@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Topology.Sheaves.Stalks
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Basic
 import Mathlib.Algebra.Module.FunLike
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # The stalks of the sheaf of locally constant module-valued functions
@@ -78,9 +79,8 @@ private theorem map_locallyConstantModuleCatSheafEvalAt (x : X) {U V : Opens X} 
       locallyConstantModuleCatSheafEvalAt x U (i.le hx) := by
   refine ConcreteCategory.hom_ext _ _ fun t ↦ ?_
   rw [ConcreteCategory.comp_apply, locallyConstantModuleCatSheafEvalAt_apply,
-    locallyConstantModuleCatSheafEvalAt_apply, locallyConstantModuleCatSheafObjEquiv_symm_map]
-  exact congrArg ((locallyConstantModuleCatSheafObjEquiv X k M (op U)).symm t)
-    (Subtype.ext (ContinuousMap.inclusion_apply_coe _ _))
+    locallyConstantModuleCatSheafEvalAt_apply, locallyConstantModuleCatSheafObjEquiv_symm_map,
+    LocallyConstant.coe_comap_apply, ContinuousMap.inclusion_apply_of_opens_le]
 
 /-- Evaluation at `x` of the germs of the sheaf of locally constant `M`-valued functions. -/
 private def locallyConstantModuleCatSheafStalkEval (x : X) :

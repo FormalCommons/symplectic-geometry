@@ -10,8 +10,13 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Interi
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.LocallyOrientable.Basic
-public import TauCeti.Topology.ImplicitAtlas.LocallyOrientable.Transport
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Twist
+import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.TransportPow
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
+import TauCeti.GroupTheory.OrderOfElement.Cauchy
 import TauCeti.RepresentationTheory.SignDet
+import TauCeti.SetTheory.Cardinal.Finite
 
 /-!
 # Locally orientable implicit atlases with boundary
@@ -46,6 +51,13 @@ Tau Ceti's predicate for the boundary atlas `𝒜.boundaryAtlas`.
   (`SymplecticGeometry.EquivariantStructure.twist`). This is one direction of the comparison of
   the predicate with Pardon's condition on the stalks of `o_(X_I^reg) ⊗ o_(E_I)^∨`, and holds
   over every commutative ring.
+* `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_iff_stalk`: over a nontrivial
+  commutative ring `k` in which the orders of the groups `Γ_α` are units, the predicate is
+  equivalent to that triviality of the stabilizer action, Pardon's condition. The converse uses
+  `Representation.forall_comp_baseChange_orientation_eq_iff` (an endomorphism fixed by the
+  orientation twist is a sign) and
+  `TauCeti.ImplicitAtlas.orientationTransport_eq_id_of_isUnit_orderOf` (an orientation transport
+  that is trivial over `k` is trivial, when the order of the group element is a unit of `k`).
 * `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_of_forall_eq_one` and
   `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_of_subsingleton`: an atlas whose
   stabilizers at regular zeros are trivial, in particular one with trivial isotropy groups, is
@@ -85,8 +97,8 @@ namespace ImplicitAtlasWithBoundary
 The predicate takes integral coefficients and does not depend on a ring of coefficients `k`.
 Pardon's condition, the triviality of the action of the stabilizers on the stalks of
 `o_(X_I^reg) ⊗ o_(E_I)^∨` with coefficients in `k`, agrees with it when `k` is nontrivial and
-the orders of the groups `Γ_α` are units in `k`; over the zero ring Pardon's condition always
-holds.
+the orders of the groups `Γ_α` are units in `k` (`isLocallyOrientable_iff_stalk`); over the zero
+ring Pardon's condition always holds.
 
 Milestone: *Virtual orientation sheaf* (`2JTFD`, `TRYF2@1`), the definition of local
 orientability. -/
@@ -210,14 +222,119 @@ theorem IsLocallyOrientable.stalkMap_comp_baseChange_orientation_eq
     (𝒜.regLocusStalkMap k x g hg).hom ∘ₗ φ ∘ₗ
       ((Representation.externalPi fun α : I ↦ ρ α).orientation).baseChange k g⁻¹ = φ := by
   let := 𝒜.regLocusChartedSpace I
-  have hsign : (SignType.sign (LinearMap.det (Representation.externalPi (fun α : I ↦ ρ α) g)) :
-      ℤ) * SignType.sign (LinearMap.det (Representation.externalPi (fun α : I ↦ ρ α) g⁻¹)) =
-        1 := by
-    rw [← Representation.sign_det_mul, mul_inv_cancel]
-    simp
-  rw [h.stalkMap_eq_sign_smul k x hx₀ g hg, Representation.baseChange_orientation_eq_sign_det_smul,
-    ModuleCat.hom_smul, ModuleCat.hom_id, LinearMap.smul_comp, LinearMap.id_comp,
-    LinearMap.comp_smul, LinearMap.comp_id, Int.cast_smul_eq_zsmul, smul_smul, hsign, one_smul]
+  refine (Representation.forall_comp_baseChange_orientation_eq_iff _ _ g).2 ?_ φ
+  rw [h.stalkMap_eq_sign_smul k x hx₀ g hg, ModuleCat.hom_smul, ModuleCat.hom_id,
+    Int.cast_smul_eq_zsmul]
+
+/-- **Local orientability is Pardon's condition on the stalks.** Let `k` be a nontrivial
+commutative ring in which the orders of the groups `Γ_α` are units. An atlas with boundary is
+locally orientable if and only if, for every regular zero `x` of `X_I` and every `g ∈ Γ_I` fixing
+`x`, every `k`-linear map `φ` from the orientation line `k ⊗ o_(E_I)` to the stalk at `x` of the
+orientation sheaf of `X_I^reg` (for the charts `regLocusChartedSpace I`) satisfies
+`σ_g ∘ φ ∘ τ(g⁻¹) = φ`, where `σ_g` is the endomorphism of the stalk induced by `g` and `τ` the
+action of `Γ_I` on the orientation line. In other words, each stabilizer fixes the stalk at `x`
+of `o_(X_I^reg) ⊗ o_(E_I)^∨`: this is Pardon's definition (Definition 4.1.2).
+
+The forward direction holds over every commutative ring
+(`IsLocallyOrientable.stalkMap_comp_baseChange_orientation_eq`). The hypotheses on `k` are needed
+for the converse: over the zero ring the stalk condition always holds, and over a ring in which
+`2 = 0` it cannot tell a sign from its opposite. For the converse, the stalk condition says that
+`σ_g` is multiplication by the sign of the determinant
+(`Representation.forall_comp_baseChange_orientation_eq_iff`), so that the integer
+by which the orientation transport of `g` acts on the integral local homology becomes `1` in
+`k`; since the order of `g` is a unit of `k`, that integer is `1`
+(`ImplicitAtlas.orientationTransport_eq_id_of_isUnit_orderOf`).
+
+Milestone: *Virtual orientation sheaf* (`2JTFD`, `TRYF2@1`), the definition of local
+orientability. -/
+theorem isLocallyOrientable_iff_stalk {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d}
+    (k : Type w) [CommRing k] [Nontrivial k] (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) :
+    𝒜.IsLocallyOrientable ↔
+      ∀ (I : Finset A) (x : 𝒜.regLocus I), (x : T I) ∈ kuranishiZeroSet 𝒜.kuranishi ∅ I →
+        ∀ (g : (α : I) → Γ α) (hg : act I g x = x)
+          (φ : letI := 𝒜.regLocusChartedSpace I
+            k ⊗[ℤ] orientationModule ((α : I) → E α) →ₗ[k]
+              (orientationSheaf k (𝒜.regLocus I)
+                (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk x),
+          letI := 𝒜.regLocusChartedSpace I
+          (𝒜.regLocusStalkMap k x g hg).hom ∘ₗ φ ∘ₗ
+            ((Representation.externalPi fun α : I ↦ ρ α).orientation).baseChange k g⁻¹ = φ := by
+  refine ⟨fun h I x hx₀ g hg φ ↦ h.stalkMap_comp_baseChange_orientation_eq k x hx₀ g hg φ,
+    fun H ↦ ?_⟩
+  -- the order of every element of `Γ_I` is a unit of `k`
+  have hord : ∀ {I : Finset A} (g : (α : I) → Γ α), IsUnit (orderOf g : k) := fun {I} g ↦
+    TauCeti.isUnit_natCard_iff_forall_isUnit_orderOf.1
+      (TauCeti.isUnit_natCard_pi_iff.2 fun α : I ↦ hΓ α) g
+  -- if `g` acts on the stalk by the image of `s * t`, `s` the sign of its determinant on `E_I`,
+  -- then the stalk condition says that the image of `t` acts trivially
+  have key : ∀ {I : Finset A} (x : 𝒜.regLocus I), (x : T I) ∈ kuranishiZeroSet 𝒜.kuranishi ∅ I →
+      ∀ (g : (α : I) → Γ α) (hg : act I g x = x) (t : ℤ),
+        letI := 𝒜.regLocusChartedSpace I
+        𝒜.regLocusStalkMap k x g hg =
+          ((SignType.sign (LinearMap.det (Representation.externalPi (fun α : I ↦ ρ α) g)) *
+            t : ℤ) : k) • 𝟙 _ →
+        ∀ v : (orientationSheaf k (𝒜.regLocus I)
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk x,
+          (t : k) • v = v := by
+    intro I x hx₀ g hg t hst v
+    let := 𝒜.regLocusChartedSpace I
+    set s : ℤ :=
+      (SignType.sign (LinearMap.det (Representation.externalPi (fun α : I ↦ ρ α) g)) : ℤ)
+    have hss : s * s = 1 := Representation.sign_det_mul_self _ g
+    have hv := LinearMap.congr_fun
+      ((Representation.forall_comp_baseChange_orientation_eq_iff _ _ g).1 (H I x hx₀ g hg)) v
+    rw [hst, ModuleCat.hom_smul, ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply,
+      LinearMap.smul_apply, LinearMap.id_apply] at hv
+    calc (t : k) • v = ((s * (s * t) : ℤ) : k) • v := by rw [← mul_assoc, hss, one_mul]
+      _ = s • (((s * t : ℤ) : k) • v) := by rw [Int.cast_mul, mul_smul, Int.cast_smul_eq_zsmul]
+      _ = v := by rw [hv, smul_smul, hss, one_smul]
+  refine ⟨fun I x hx hxb hx₀ g hg n hn ↦ ?_,
+    ImplicitAtlas.isLocallyOrientable_iff_orientationTransport_eq_id.2
+      fun I x hx hx₀ g hg n hn ↦ ?_⟩
+  · -- off the boundary, through the manifold interior of `X_I^reg`
+    rw [← ImplicitAtlas.orientationTransport_eq_id_iff ρ hg n]
+    let := 𝒜.regLocusChartedSpace I
+    set 𝓘 := modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)
+    let x' : 𝒜.regLocus I := ⟨x, hx⟩
+    have hint : x' ∈ 𝓘.interior (𝒜.regLocus I) := by rw [interior_regLocus]; exact hxb
+    let y : 𝓘.interior (𝒜.regLocus I) := ⟨x', hint⟩
+    have hemb : Topology.IsOpenEmbedding (fun z : 𝓘.interior (𝒜.regLocus I) ↦ (z.val : T I)) :=
+      (𝒜.isOpen_regLocus I).isOpenEmbedding_subtypeVal.comp
+        (𝓘.isOpen_interior_of_finiteDimensional _).isOpenEmbedding_subtypeVal
+    have hdim : Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I)))) = n := by
+      have := 𝒜.nonneg_of_mem_regLocus hx
+      rw [finrank_ulift, finrank_euclideanSpace_fin, regLocusDim_def]
+      omega
+    let i : localHomology (ModuleCat.of ℤ (ULift.{w} ℤ)) {x} n ≅ ModuleCat.of ℤ (ULift.{w} ℤ) :=
+      (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of ℤ (ULift.{w} ℤ)) hemb y n).symm ≪≫
+      eqToIso (congrArg (localHomology (ModuleCat.of ℤ (ULift.{w} ℤ)) {y}) hdim.symm) ≪≫
+      singularHomologyComplSingletonFinrankIso _ (chartAt _ y) (mem_chart_source _ y)
+    have := nontrivial_stalk_orientationSheaf_halfSpaceOrSelf k (N := 𝒜.regLocusDim I) x'
+    refine ImplicitAtlas.orientationTransport_eq_id_of_isUnit_orderOf ρ hg i (hord g)
+      fun t ht ↦ key x' hx₀ g hg t ?_
+    refine 𝒜.regLocusStalkMap_eq_intCast_smul k x' hxb g hg hn ?_
+    rw [mul_smul, ← ht, ImplicitAtlas.orientationTransport_def, smul_smul,
+      Representation.sign_det_mul_self, one_smul]
+  · -- on the boundary, through the boundary atlas
+    have hreg : (x : T I) ∈ 𝒜.regLocus I := by rw [regLocus_boundaryAtlas] at hx; exact hx
+    let x' : 𝒜.regLocus I := ⟨x, hreg⟩
+    have hg' : act I g x' = x' := by
+      rw [← ImplicitAtlas.coe_restrictAct_apply (hC := 𝒜.act_mem_boundary)]
+      exact congrArg Subtype.val hg
+    obtain ⟨n', hn', e, hxe⟩ := 𝒜.boundaryAtlas.exists_openPartialHomeomorph_of_mem_regLocus hx
+    have hdim : n = Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n'))) := by
+      rw [finrank_ulift, finrank_euclideanSpace_fin]; omega
+    let i : localHomology (ModuleCat.of ℤ (ULift.{w} ℤ)) {x} n ≅ ModuleCat.of ℤ (ULift.{w} ℤ) :=
+      eqToIso (congrArg (localHomology (ModuleCat.of ℤ (ULift.{w} ℤ)) {x}) hdim) ≪≫
+        singularHomologyComplSingletonFinrankIso _ (e.transHomeomorph Homeomorph.ulift.{w}.symm)
+          hxe
+    let := 𝒜.regLocusChartedSpace I
+    have := nontrivial_stalk_orientationSheaf_halfSpaceOrSelf k (N := 𝒜.regLocusDim I) x'
+    refine ImplicitAtlas.orientationTransport_eq_id_of_isUnit_orderOf ρ hg i (hord g)
+      fun t ht ↦ key x' (𝒜.mem_kuranishiZeroSet_boundaryAtlas.1 hx₀) g hg' t ?_
+    refine 𝒜.regLocusStalkMap_eq_intCast_smul_of_mem_boundary k x' x.property g hg' hn ?_
+    rw [mul_smul, ← ht, ImplicitAtlas.orientationTransport_def, smul_smul,
+      Representation.sign_det_mul_self, one_smul]
 
 end ImplicitAtlasWithBoundary
 
