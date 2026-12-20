@@ -92,7 +92,7 @@ theorem singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_zer
     TopPair.singularHomologyMap (diskBoundaryPairToComplZero.{u} 0)
         (ModuleCat.of ℤ (ULift.{u} ℤ)) 0 (diskFundamentalClass.{u} 0) =
       localHomologyPointClass (ModuleCat.of ℤ (ULift.{u} ℤ))
-        ({0} : Set (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) 0 (ULift.up 1) := by
+        ({0} : Set (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) 0 1 := by
   rw [localHomologyPointClass_def, diskFundamentalClass_def,
     singularHomologyDiskBoundaryPairIso_zero_inv, ← ConcreteCategory.comp_apply]
   -- The homology of `TopPair.ofSubset` and of the target of `diskBoundaryPairToComplZero` agree
@@ -108,7 +108,7 @@ orientation `stdULiftLocalHomologyIso` at `1`. -/
 theorem singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_succ (n : ℕ) :
     TopPair.singularHomologyMap (diskBoundaryPairToComplZero.{u} (n + 1))
         (ModuleCat.of ℤ (ULift.{u} ℤ)) (n + 1) (diskFundamentalClass.{u} (n + 1)) =
-      (stdULiftLocalHomologyIso.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)) n).inv (ULift.up 1) := by
+      (stdULiftLocalHomologyIso.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)) n).inv 1 := by
   rw [diskFundamentalClass_def, ← ConcreteCategory.comp_apply,
     singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyMap_diskBoundaryPairToComplZero]
 
@@ -131,7 +131,7 @@ private theorem uliftSingularHomologyMap_euclideanSpace_zero :
         (ULift.up.{u} (euclideanSpace 0 0 : localHomology (A := ModuleCat.{0} ℤ)
           (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set (EuclideanSpace ℝ (Fin 0))) 0)) =
       localHomologyPointClass (ModuleCat.of ℤ (ULift.{u} ℤ))
-        ({0} : Set (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) 0 (ULift.up 1) := by
+        ({0} : Set (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) 0 1 := by
   rw [coe_euclideanSpace_zero_apply_zero]
   exact LinearIsometry.uliftSingularHomologyMap_up_localHomologyPointClass_apply _
 
@@ -145,7 +145,7 @@ private theorem uliftSingularHomologyMap_euclideanSpace_succ (n : ℕ) :
         (ULift.up.{u} (euclideanSpace (n + 1) 0 : localHomology (A := ModuleCat.{0} ℤ)
           (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set (EuclideanSpace ℝ (Fin (n + 1))))
           (n + 1))) =
-      (stdULiftLocalHomologyIso.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)) n).inv (ULift.up 1) := by
+      (stdULiftLocalHomologyIso.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)) n).inv 1 := by
   rw [coe_euclideanSpace_succ_apply_zero n]
   have h := TopPair.map_singularHomologyMap_comp_uliftSingularHomologyMap (k := ℤ)
     (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (Equiv.ulift : ULift.{0} (Fin (n + 1)) ≃ Fin (n + 1))

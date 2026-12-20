@@ -108,7 +108,8 @@ from a partial flow module `M` on a set `S` of triples with a map `f : M ⟶ W` 
   `FlowCategory/PartialModule.lean`).
 * `PartialFlowModule.Hom.extendApp f`: the maps from the objects of `M.extend hS` to those of
   `W`, which commute with the product and face maps on `S`
-  (`PartialFlowModule.Hom.isHomOn_extendApp`).
+  (`PartialFlowModule.Hom.isHomOn_extendApp`), and are those of `f` on `S`
+  (`PartialFlowModule.Hom.extendObjIso_inv_comp_extendApp`).
 * `PartialFlowModule.Hom.boundaryMap f hS empty t hT`: the map from the boundary colimit of
   `M.extend hS` at `t` to `W.obj t` that is, on each boundary stratum, the map
   `FlowModule.totalObjFamilyMap` of these maps followed by the total map of `W`
@@ -141,6 +142,14 @@ from a partial flow module `M` on a set `S` of triples with a map `f : M ⟶ W` 
   `PartialFlowModule.Hom.extendCylinder_face_self`), read through the identifications
   `PartialFlowModule.Hom.extendCylinderObjIso` and
   `PartialFlowModule.Hom.extendCylinderObjSelfIso` of its objects.
+* `PartialFlowModule.Hom.cylinderInsertData_prod_π` and
+  `PartialFlowModule.Hom.cylinderInsertData_face_π`: the product and face maps into the cylinder,
+  followed by its projection `CochainComplex.mappingCylinder.π` to `W.obj t`, are those of `W`
+  after `f`. Hence `PartialFlowModule.Hom.extendCylinderHom f hT`, the map from
+  `PartialFlowModule.Hom.extendCylinder f hT` to `W` on `insert t S`, built by
+  `PartialFlowModule.InsertData.toPartialFlowModuleHom`: it is `f` on `S`
+  (`PartialFlowModule.Hom.extendCylinderHom_app_of_mem`) and the projection of the cylinder at
+  `t` (`PartialFlowModule.Hom.extendCylinderHom_app_self`).
 
 ## Implementation notes
 
@@ -768,6 +777,15 @@ theorem extendApp_of_notMem {t : Triple P} (ht : t ∉ S) : f.extendApp t = 0 :=
 variable [∀ X : C, (tensorLeft X).PreservesZeroMorphisms]
   [∀ X : C, (tensorRight X).PreservesZeroMorphisms] (hS : Triple.IsFactorConvex S)
 
+/-- On `S`, the map `Hom.extendApp f` is `f`, through the identification
+`PartialFlowModule.extendObjIso` of the object of the extension by zero of `M`. -/
+@[reassoc]
+theorem extendObjIso_inv_comp_extendApp {t : Triple P} (ht : t ∈ S) :
+    (M.extendObjIso hS ht).inv ≫ f.extendApp t = f.app t ht := by
+  rw [extendApp_of_mem ht, extendObjIso_def]
+  -- The objects of `M.extend hS` are `M.objOr 0` by definition.
+  exact Iso.inv_hom_id_assoc (M.objOrIso 0 ht) _
+
 /-- The maps `Hom.extendApp f` commute with the product and face maps of the extension by zero
 of `M` and of `W` whose triples lie in `S`. -/
 theorem isHomOn_extendApp : FlowModule.IsHomOn (W := M.extend hS) f.extendApp S where
@@ -1139,6 +1157,98 @@ theorem extendCylinder_face_self {t' : Triple P} {k : ℕ} (h : t.IsFace k t') (
     objOrIso_hom, objOrIsoOfNotMem_inv]
   -- The two sides differ only in the objects that `change` rewrote on the left, `M.objOr` of
   -- `cylinderInsertData` in place of the objects of `extendCylinder`.
+  rfl
+
+/-- The product maps into the new triple `t` of `Hom.cylinderInsertData`, followed by the
+projection `CochainComplex.mappingCylinder.π` of the cylinder onto `W.obj t`, are the product
+maps of `W` after `f` on their sources. Where the sources lie in the support of the extension by
+zero of `M`, this is `CochainComplex.mappingCylinder.ι₀_π` followed by `Hom.ι_boundaryMap` at
+the colimit injection of `FlowModule.boundaryProd`; elsewhere both sides start at a zero
+object. -/
+theorem cylinderInsertData_prod_π {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (h₁ : t₁ ∈ S)
+    (h₂ : t₂ ∈ S) :
+    (f.cylinderInsertData hT).prod h h₁ h₂ ≫ eqToHom (f.cylinderInsertData_X hT) ≫
+        mappingCylinder.π _ =
+      (f.app t₁ h₁ ⊗ₘ f.app t₂ h₂) ≫ W.prod h := by
+  rw [cylinderInsertData_prod, Category.assoc, Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp, cylinderProd_def, Category.assoc, mappingCylinder.ι₀_π]
+  by_cases hm : t₁ ∈ (M.extend hT.isFactorConvex).support IsZero ∧
+      t₂ ∈ (M.extend hT.isFactorConvex).support IsZero
+  · -- `f.extendApp` has the objects `M.objOr 0` in its type; `φ` is the same family with those
+    -- of `M.extend`, so that the rewrites below give type-correct terms.
+    obtain ⟨φ, hφ⟩ : ∃ φ : ∀ u, (M.extend hT.isFactorConvex).obj u ⟶ W.obj u,
+        φ = f.extendApp := ⟨_, rfl⟩
+    have e₁ : (M.extendObjIso hT.isFactorConvex h₁).inv ≫ φ t₁ = f.app t₁ h₁ := by
+      subst hφ; exact f.extendObjIso_inv_comp_extendApp _ h₁
+    have e₂ : (M.extendObjIso hT.isFactorConvex h₂).inv ≫ φ t₂ = f.app t₂ h₂ := by
+      subst hφ; exact f.extendObjIso_inv_comp_extendApp _ h₂
+    rw [FlowModule.boundaryProd_of_mem h hm.1 hm.2, Category.assoc, Category.assoc, ι_boundaryMap,
+      W.totalMap_prod_top h, ← hφ, FlowModule.totalObjFamilyMap_prod_top_assoc, ← e₁, ← e₂]
+    simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, ← id_tensorHom,
+      tensorHom_comp_tensorHom_assoc, Category.comp_id]
+    rw [tensorHom_id, ← rightUnitor_inv_naturality_assoc, Iso.inv_hom_id, Category.comp_id]
+  · refine IsZero.eq_of_src ?_ _ _
+    rcases not_and_or.1 hm with hm | hm
+    · exact (tensorRight _).map_isZero
+        (((M.extend _).empty_obj_of_notMem_support IsZero hm).of_iso (M.extendObjIso _ h₁).symm)
+    · exact (tensorLeft _).map_isZero
+        (((M.extend _).empty_obj_of_notMem_support IsZero hm).of_iso (M.extendObjIso _ h₂).symm)
+
+/-- The face maps into the new triple `t` of `Hom.cylinderInsertData`, followed by the
+projection `CochainComplex.mappingCylinder.π` of the cylinder onto `W.obj t`, are the face maps
+of `W` after `f` on their sources. Where the source lies in the support of the extension by zero
+of `M`, this is `CochainComplex.mappingCylinder.ι₀_π` followed by `Hom.ι_boundaryMap` at the
+colimit injection of `FlowModule.boundaryFace`; elsewhere both sides start at a zero object. -/
+theorem cylinderInsertData_face_π {t' : Triple P} {k : ℕ} (h : t.IsFace k t') (h' : t' ∈ S) :
+    (f.cylinderInsertData hT).face h h' ≫ eqToHom (f.cylinderInsertData_X hT) ≫
+        mappingCylinder.π _ = f.app t' h' ≫ W.face h := by
+  rw [cylinderInsertData_face, Category.assoc, Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp, cylinderFace_def, Category.assoc, mappingCylinder.ι₀_π]
+  by_cases hm : t' ∈ (M.extend hT.isFactorConvex).support IsZero
+  · -- As above, `φ` is `f.extendApp` with the objects of `M.extend` in its type.
+    obtain ⟨φ, hφ⟩ : ∃ φ : ∀ u, (M.extend hT.isFactorConvex).obj u ⟶ W.obj u,
+        φ = f.extendApp := ⟨_, rfl⟩
+    have e : (M.extendObjIso hT.isFactorConvex h').inv ≫ φ t' = f.app t' h' := by
+      subst hφ; exact f.extendObjIso_inv_comp_extendApp _ h'
+    rw [FlowModule.boundaryFace_of_mem h hm, Category.assoc, Category.assoc, ι_boundaryMap,
+      W.totalMap_face_top h, ← hφ, FlowModule.totalObjFamilyMap_face, ← e]
+    simp [FlowModule.totalObjFamilyMap_totalObjTopIso_hom_assoc]
+  · exact (((M.extend _).empty_obj_of_notMem_support IsZero hm).of_iso
+      (M.extendObjIso _ h').symm).eq_of_src _ _
+
+/-- One step of the cofibrant replacement extends the map `f : M ⟶ W` on `S` [Pardon2016, §7.4]:
+the map from the partial flow module extended across the new triple `t` to `W` on `insert t S`
+that is `f` on `S` (`Hom.extendCylinderHom_app_of_mem`) and the projection
+`CochainComplex.mappingCylinder.π` of the cylinder onto `W.obj t` at `t`
+(`Hom.extendCylinderHom_app_self`). -/
+noncomputable def extendCylinderHom : (f.extendCylinder hT).Hom (W.toPartial (insert t S)) :=
+  (f.cylinderInsertData hT).toPartialFlowModuleHom hT.ne_of_isProd hT.ne_of_isFace f
+    (eqToHom (f.cylinderInsertData_X hT) ≫ mappingCylinder.π _)
+    (fun h h₁ h₂ ↦ (f.cylinderInsertData_prod_π hT h h₁ h₂).symm)
+    (fun h h' ↦ (f.cylinderInsertData_face_π hT h h').symm)
+
+/-- On `S`, the map `Hom.extendCylinderHom` is `f`, up to the identifications of the objects. -/
+theorem extendCylinderHom_app_of_mem {u : Triple P} (hu : u ∈ S) :
+    (f.extendCylinderHom hT).app u (Set.mem_insert_of_mem t hu) =
+      (f.extendCylinderObjIso hT hu).hom ≫ f.app u hu := by
+  unfold extendCylinderHom
+  rw [InsertData.toPartialFlowModuleHom_app _ hT.ne_of_isProd hT.ne_of_isFace,
+    InsertData.homApp_of_mem, extendCylinderObjIso_def, eqToIso.hom, objOrIso_hom]
+  -- The two identifications are `eqToHom`s between the same objects, the objects of
+  -- `extendCylinder` on the right being those of `cylinderInsertData` on the left by definition.
+  rfl
+
+/-- At the new triple `t`, the map `Hom.extendCylinderHom` is the projection
+`CochainComplex.mappingCylinder.π` of the cylinder onto `W.obj t`, up to the identification of
+the object. -/
+theorem extendCylinderHom_app_self :
+    (f.extendCylinderHom hT).app t (Set.mem_insert t S) =
+      (f.extendCylinderObjSelfIso hT).hom ≫ mappingCylinder.π _ := by
+  unfold extendCylinderHom
+  rw [InsertData.toPartialFlowModuleHom_app _ hT.ne_of_isProd hT.ne_of_isFace,
+    InsertData.homApp_self _ hT.notMem,
+    extendCylinderObjSelfIso_def, eqToIso.hom, objOrIsoOfNotMem_hom, eqToHom_trans_assoc]
+  -- As above, the two `eqToHom`s are between the same objects by definition.
   rfl
 
 end PartialFlowModule.Hom
