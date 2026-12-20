@@ -9,7 +9,10 @@ public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import SymplecticGeometry.AlgebraicTopology.Singular.DiskSphere.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ExcisionDegree
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.IsFundamentalClass
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ULift
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Euclidean
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.SphereGenerator
+import SymplecticGeometry.AlgebraicTopology.Singular.DiskSphere.ULift
 
 /-!
 # The orientation of the boundary sphere of a disc from the disc pair
@@ -40,12 +43,25 @@ at its zeros. These are the case of `S` of
 `TauCeti.HomologicalOrientation.localHomologyMap_localHomologyIsoOfIsOpenEmbeddingOfPreimage_inv`
 and of its finite form.
 
+The first of these is stated in universe `0`. It holds in every universe `u`, starting from the
+boundary of `TauCeti.diskFundamentalClass.{u} (m + 1)` and ending in `Hₘ(ℝᵐ, ℝᵐ ∖ {0}; ULift.{u} ℤ)`
+with the local orientation carried across universes as in
+`TauCeti.singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass`. The proof applies
+the universe-`0` statement and moves each map across universes: the boundary of the disc generator
+is `TauCeti.diskBoundarySphereClass` carried to universe `u`
+(`TauCeti.singularHomologyδ_diskFundamentalClass_eq_diskBoundarySphereClass`, from
+`TauCeti.singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyIso_hom`), and the
+quotient map, the excision and the push-forward are moved by the comparison
+`TauCeti.uliftLocalHomologyMap` and its naturality.
+
 ## Main declarations
 
 * `TauCeti.isFundamentalClass_singularHomologyδ_diskFundamentalClass`: the boundary of the disc
   generator is a fundamental class of `∂Dᵐ⁺¹`.
 * `TauCeti.diskBoundarySphereClass`: that class carried to `S`, with
-  `TauCeti.isFundamentalClass_diskBoundarySphereClass`.
+  `TauCeti.isFundamentalClass_diskBoundarySphereClass`, and
+  `TauCeti.singularHomologyδ_diskFundamentalClass_eq_diskBoundarySphereClass`: the boundary of
+  `TauCeti.diskFundamentalClass.{u} (m + 1)` is that class carried to universe `u`.
 * `TauCeti.diskBoundarySphereOrientation`: the homological orientation of `S` that it gives, with
   `TauCeti.fundamentalClass_diskBoundarySphereOrientation`: its fundamental class is
   `TauCeti.diskBoundarySphereClass`.
@@ -53,6 +69,9 @@ and of its finite form.
   local homology through an open subset is a local degree, and
   `TauCeti.localHomologyMap_diskBoundarySphereClass_eq_sum_localIndex_smul`: its form as a sum of
   local indices.
+* `TauCeti.localHomologyMap_singularHomologyδ_diskFundamentalClass_eq_localDegree_smul`: the
+  same local degree in any universe `u`, read from the boundary of
+  `TauCeti.diskFundamentalClass.{u} (m + 1)`.
 
 ## References
 
@@ -114,6 +133,31 @@ theorem diskBoundarySphereClass_def (m : ℕ) :
         (((diskBoundaryPair.{0} (m + 1)).singularHomologyδ (ModuleCat.of ℤ (ULift.{0} ℤ))
           (m + 1) m).hom (diskFundamentalClass.{0} (m + 1))) :=
   (rfl)
+
+/-- **The sphere class in any universe.** In universe `u`, the boundary of the disc generator
+`TauCeti.diskFundamentalClass.{u} (m + 1)`, a class of `Hₘ(ULift S; ULift.{u} ℤ)`, is the universe
+lift of `TauCeti.diskBoundarySphereClass m` sent by the comparison `TopCat.uliftSingularHomologyIso`
+to the homology of `ULift S`, with coefficients changed from `ULift.{u} (ULift.{0} ℤ)` to
+`ULift.{u} ℤ`. -/
+theorem singularHomologyδ_diskFundamentalClass_eq_diskBoundarySphereClass (m : ℕ) :
+    ((diskBoundaryPair.{u} (m + 1)).singularHomologyδ (ModuleCat.of ℤ (ULift.{u} ℤ))
+        (m + 1) m) (diskFundamentalClass.{u} (m + 1)) =
+      ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} ℤ) m).map
+          (ModuleCat.uliftFunctorObjULiftIso.{0, 0, u} ℤ).hom).app
+          (TopCat.of (ULift.{u} (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)))
+        ((TopCat.uliftSingularHomologyIso.{0, 0, u}
+          (TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))
+          (ModuleCat.of ℤ (ULift.{0} ℤ)) m).hom (ULift.up (diskBoundarySphereClass m))) := by
+  have hc := ConcreteCategory.congr_hom
+    (TopCat.map_homologyMap_comp_uliftSingularHomologyIso_hom.{0, 0, u}
+      (TopCat.ofHom (Homeomorph.ulift.{0, 0}
+        (X := sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)).toContinuousMap)
+      (ModuleCat.of ℤ (ULift.{0} ℤ)) m)
+    (ULift.up (((diskBoundaryPair.{0} (m + 1)).singularHomologyδ (ModuleCat.of ℤ (ULift.{0} ℤ))
+      (m + 1) m) (diskFundamentalClass.{0} (m + 1))))
+  rw [singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyIso_hom.{0, u} m,
+    diskBoundaryPairULiftHom_snd, diskBoundarySphereClass_def]
+  exact congrArg _ hc.symm
 
 /-- The class `TauCeti.diskBoundarySphereClass m` is a fundamental class of the sphere
 `S ⊆ EuclideanSpace ℝ (Fin (m + 1))`, for every `m`. -/
@@ -206,6 +250,113 @@ theorem localHomologyMap_diskBoundarySphereClass_eq_sum_localIndex_smul
     o' finrank_euclideanSpace_fin W.isOpenEmbedding' hF g hK
 
 end LocalDegree
+section ULift
+
+open Set Topology HomologicalOrientation
+
+variable {m : ℕ} (W : TopologicalSpace.Opens (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))
+  (g : C(W, EuclideanSpace ℝ (Fin m)))
+
+/-- **The sphere class in local homology is a local degree, in any universe.** Let
+`S = sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1`, let `W ⊆ S` be open, and let
+`g : W → ℝᵐ` have compact zero set `K`. In universe `u`, the boundary of the disc generator
+`TauCeti.diskFundamentalClass.{u} (m + 1)` lies in the homology of `∂Dᵐ⁺¹ = ULift S`. Send it to
+`Hₘ(∂Dᵐ⁺¹, ∂Dᵐ⁺¹ ∖ K; ℤ)`, carry it back by excision to `Hₘ(ULift W, ULift W ∖ K; ℤ)`, and push
+it forward to `Hₘ(ℝᵐ, ℝᵐ ∖ {0}; ℤ)`, with `ℝᵐ` written `EuclideanSpace ℝ (ULift.{u} (Fin m))`, by
+`g` followed by the relabelling of the coordinates. The result is the local degree of `g` at `0`,
+for the orientation `TauCeti.diskBoundarySphereOrientation m` restricted to `W` and the standard
+orientation of `ℝᵐ`, times the standard local orientation at `0` carried to universe `u` by
+`TopPair.uliftSingularHomologyMap` of `LinearIsometry.uliftComplZeroPairHom`, as in
+`TauCeti.singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass`. This is
+`TauCeti.localHomologyMap_diskBoundarySphereClass_eq_localDegree_smul`, which is stated in
+universe `0`, carried to universe `u`; it holds for every `m`, including `m = 0`. -/
+theorem localHomologyMap_singularHomologyδ_diskFundamentalClass_eq_localDegree_smul
+    (hK : IsCompact (g ⁻¹' {0})) :
+    localHomologyMap (ModuleCat.of ℤ (ULift.{u} ℤ))
+        (⟨fun x ↦ LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+            (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m)) (g x.down), by fun_prop⟩ :
+          C(ULift.{u} W, EuclideanSpace ℝ (ULift.{u} (Fin m))))
+        (S := ULift.down ⁻¹' (g ⁻¹' {0})) (T := {0})
+        (fun x hx ↦ by simpa using hx) m
+      ((localHomologyIsoOfIsOpenEmbeddingOfPreimage (ModuleCat.of ℤ (ULift.{u} ℤ))
+          W.isOpenEmbedding'.uliftMap (S := ULift.down ⁻¹' (g ⁻¹' {0}))
+          (T := ULift.down ⁻¹' (Subtype.val '' (g ⁻¹' {0})))
+          (congrArg (ULift.down ⁻¹' ·) (Subtype.val_injective.preimage_image (g ⁻¹' {0})) :
+            ULift.map Subtype.val ⁻¹' (ULift.down ⁻¹' (Subtype.val '' (g ⁻¹' {0}))) =
+              ULift.down ⁻¹' (g ⁻¹' {0}))
+          ((hK.image continuous_subtypeVal).isClosed.preimage continuous_uliftDown)
+          (fun _ hx ↦ by obtain ⟨y, -, hy⟩ := hx; exact ⟨ULift.up y, ULift.ext hy⟩) m).inv
+        ((TopPair.ofSubset ((ULift.down ⁻¹' (Subtype.val '' (g ⁻¹' {0})))ᶜ :
+            Set (TopCat.diskBoundary.{u} (m + 1)))).singularHomologyπ
+          (ModuleCat.of ℤ (ULift.{u} ℤ)) m
+          (((diskBoundaryPair.{u} (m + 1)).singularHomologyδ (ModuleCat.of ℤ (ULift.{u} ℤ))
+            (m + 1) m) (diskFundamentalClass.{u} (m + 1))))) =
+      ((diskBoundarySphereOrientation m).comap W.isOpenEmbedding').localDegree
+          (euclideanSpace m) finrank_euclideanSpace_fin g 0 •
+        TopPair.uliftSingularHomologyMap (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+            (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))
+            ).toLinearIsometry.uliftComplZeroPairHom
+          m (ULift.up.{u} (euclideanSpace m 0 : localHomology (A := ModuleCat.{0} ℤ)
+            (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set (EuclideanSpace ℝ (Fin m))) m)) := by
+  have key :
+      (ModuleCat.uliftFunctor.{u} ℤ).map
+          ((TopPair.ofSubset ((Subtype.val '' (g ⁻¹' {0}))ᶜ :
+              Set (TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)))).singularHomologyπ
+            (C := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) m ≫
+          (localHomologyIsoOfIsOpenEmbeddingOfPreimage (ModuleCat.of ℤ (ULift.{0} ℤ))
+            W.isOpenEmbedding' (Subtype.val_injective.preimage_image _)
+            (hK.image continuous_subtypeVal).isClosed (image_subset_range _ _) m).inv ≫
+          localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) g (subset_refl _) m) ≫
+        TopPair.uliftSingularHomologyMap (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+            (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))
+            ).toLinearIsometry.uliftComplZeroPairHom
+          m =
+      (TopCat.uliftSingularHomologyIso.{0, 0, u}
+          (TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))
+          (ModuleCat.of ℤ (ULift.{0} ℤ)) m).hom ≫
+        ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} ℤ) m).map
+          (ModuleCat.uliftFunctorObjULiftIso.{0, 0, u} ℤ).hom).app
+          (TopCat.of (ULift.{u} (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))) ≫
+        (TopPair.ofSubset ((ULift.down ⁻¹' (Subtype.val '' (g ⁻¹' {0})))ᶜ :
+            Set (TopCat.of (ULift.{u} (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))))
+          ).singularHomologyπ
+          (ModuleCat.of ℤ (ULift.{u} ℤ)) m ≫
+        (localHomologyIsoOfIsOpenEmbeddingOfPreimage (ModuleCat.of ℤ (ULift.{u} ℤ))
+          W.isOpenEmbedding'.uliftMap (S := ULift.down ⁻¹' (g ⁻¹' {0}))
+          (T := ULift.down ⁻¹' (Subtype.val '' (g ⁻¹' {0})))
+          (congrArg (ULift.down ⁻¹' ·) (Subtype.val_injective.preimage_image (g ⁻¹' {0})))
+          ((hK.image continuous_subtypeVal).isClosed.preimage continuous_uliftDown)
+          (fun _ hx ↦ by obtain ⟨y, -, hy⟩ := hx; exact ⟨ULift.up y, ULift.ext hy⟩) m).inv ≫
+        localHomologyMap (ModuleCat.of ℤ (ULift.{u} ℤ))
+          (⟨fun x ↦ LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+              (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m)) (g x.down), by fun_prop⟩ :
+            C(ULift.{u} W, EuclideanSpace ℝ (ULift.{u} (Fin m))))
+          (S := ULift.down ⁻¹' (g ⁻¹' {0})) (T := {0})
+          (fun x hx ↦ by simpa using hx) m := by
+    rw [LinearIsometry.uliftSingularHomologyMap_uliftComplZeroPairHom_eq_uliftLocalHomologyMap_comp,
+      Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc,
+      map_localHomologyMap_comp_uliftLocalHomologyMap_assoc,
+      map_localHomologyIsoOfIsOpenEmbeddingOfPreimage_inv_comp_uliftLocalHomologyMap_assoc,
+      map_singularHomologyπ_comp_uliftLocalHomologyMap_assoc]
+    -- The spaces of the two maps of local homology agree with those of `localHomologyMap_comp` only
+    -- up to unfolding `TopCat.of`; the composite is the map of the statement by definition.
+    erw [localHomologyMap_comp]
+    rfl
+  rw [singularHomologyδ_diskFundamentalClass_eq_diskBoundarySphereClass]
+  refine (ConcreteCategory.congr_hom key (ULift.up (diskBoundarySphereClass m))).symm.trans ?_
+  refine Eq.trans (congrArg (fun x ↦ TopPair.uliftSingularHomologyMap
+      (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+        (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))).toLinearIsometry.uliftComplZeroPairHom m
+        (ULift.up.{u} x))
+    (localHomologyMap_diskBoundarySphereClass_eq_localDegree_smul (euclideanSpace m) W g hK)) ?_
+  -- `ULift.up (d • x)` is `d • ULift.up x` by definition.
+  refine Eq.symm ?_
+  exact (map_zsmul (ConcreteCategory.hom (TopPair.uliftSingularHomologyMap
+    (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+      (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))).toLinearIsometry.uliftComplZeroPairHom
+      m)) _ _).symm
+
+end ULift
 
 end TauCeti
 

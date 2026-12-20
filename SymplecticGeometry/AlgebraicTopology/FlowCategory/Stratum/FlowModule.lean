@@ -50,7 +50,9 @@ These are the maps that the coherence of a flow module composes.
   `FlowModule.prod_face_left` and `FlowModule.prod_face_right` of a flow module, on two adjacent
   entries of a list of triples.
 * `FlowModule.totalObj W s`: the product of the objects of the factors of `s`, with
-  `FlowModule.totalObjTopIso`, its identification with `W.obj t` for the top stratum.
+  `FlowModule.totalObjTopIso`, its identification with `W.obj t` for the top stratum;
+  `FlowModule.totalObj_face` and `FlowModule.totalObj_prod_top` give it on the face of a stratum
+  and on the product of two top strata.
 * `FlowModule.mergeMap W s i h₀ h₁ : totalObj W s ⟶ totalObj W (s.merge i h₀ h₁)`, the product
   map on the factors `i - 1` and `i`, and
   `FlowModule.addVertexMap W s hv : totalObj W s ⟶ totalObj W (s.addVertex hv)`, the face map
@@ -492,6 +494,21 @@ lemma totalObjTopIso_def (t : Triple P) :
       eqToIso ((W.totalObj_def _).trans (congrArg (listTensor W.obj) Stratum.factors_top)) ≪≫
         ρ_ _ :=
   (rfl)
+
+/-- The object of a flow module along the face `s.face h` of a stratum `s` is the object along
+`s`: the two strata have the same factors. -/
+lemma totalObj_face {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') (s : Stratum t') :
+    W.totalObj (s.face h) = W.totalObj s := by
+  rw [totalObj_def, totalObj_def, Stratum.factors_face]
+
+/-- The object of a flow module along the product of the top strata of the sources of a product
+map `h : t.IsProd t₁ t₂` is `W.obj t₁ ⊗ (W.obj t₂ ⊗ 𝟙_ C)`: that stratum has the factors `t₁`
+and `t₂`. -/
+lemma totalObj_prod_top {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) :
+    W.totalObj (Stratum.prod h (Stratum.top t₁) (Stratum.top t₂)) =
+      W.obj t₁ ⊗ (W.obj t₂ ⊗ 𝟙_ C) := by
+  rw [totalObj_def, Stratum.factors_prod, Stratum.factors_top, Stratum.factors_top]
+  rfl
 
 variable {t : Triple P}
 
