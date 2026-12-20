@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.RegLocus
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 
 /-!
 # The thickened section in a chart and a trivialization
@@ -33,9 +34,9 @@ point `b₀` of `B`, the extended chart `φ = extChartAt IB b₀` and the trivia
   (`SectionThickeningIndex.isOpenEmbedding_thickeningChart_symm`) whose range is
   `thickeningChartSource s I b₀`, so that a chart of `thickeningInChart s I b₀` lifts to one of
   `X_I` by `OpenPartialHomeomorph.liftOpenEmbedding`.
-* `SectionThickeningIndex.surjective_sectionLinearization_iff_fderiv_thickenedSectionInChart`:
-  at a point `x = (b, v)` of `X_I` over `φ.source ∩ e.baseSet` with `b` an interior point of `B`,
-  where `s` is differentiable, the linearization of `s_I` is onto exactly when
+* `surjective_sectionLinearization_iff_surjective_fderiv_thickenedSectionInChart` (in the same
+  namespace): at a point `x = (b, v)` of `X_I` over `φ.source ∩ e.baseSet` with `b` an interior
+  point of `B`, where `s` is differentiable, the linearization of `s_I` is onto exactly when
   `fderiv ℝ f_I (φ b, v)` is onto `F`, for a model `IB` of any kind.
 * `SectionThickeningIndex.mem_regLocus_iff_surjective_fderiv_thickenedSectionInChart`: for `B`
   modelled on the half-space, the same point is regular exactly when `fderiv ℝ f_I (φ b, v)` is
@@ -86,11 +87,11 @@ theorem thickenedSectionInChart_apply (b₀ : B) (q : EB × ((α : I) → Obstru
 
 omit [VectorBundle ℝ F V] in
 /-- The map `f_I` is the fibre coordinate `p ↦ (e ⟨p.1, s_I p⟩).2` of the thickened section in
-`e`, composed with `(y, v) ↦ (φ⁻¹ y, v)`. -/
+`e`, composed with `Prod.map φ⁻¹ id : (y, v) ↦ (φ⁻¹ y, v)`. -/
 theorem thickenedSectionInChart_eq_comp (b₀ : B) :
     thickenedSectionInChart s I b₀ =
       (fun p ↦ (trivializationAt F V b₀ ⟨p.1, thickenedSection s I p⟩).2) ∘
-        fun q : EB × ((α : I) → Obstruction α.val) ↦ ((extChartAt IB b₀).symm q.1, q.2) :=
+        Prod.map (extChartAt IB b₀).symm (id : ((α : I) → Obstruction α.val) → _) :=
   funext (thickenedSectionInChart_apply b₀)
 
 /-- Over the base set of the trivialization, `f_I` vanishes at `(y, v)` exactly when the thickened
@@ -268,7 +269,7 @@ vector bundle, and let `x = (b, v)` be a point of `X_I` with `b` an interior poi
 source of `φ = extChartAt IB b₀` and in the base set of `e = trivializationAt F V b₀`, at which `s`
 is differentiable. Then the linearization of `s_I` at `x` is onto `V b` exactly when the derivative
 of `f_I` at `(φ b, v)` is onto `F`. -/
-theorem surjective_sectionLinearization_iff_fderiv_thickenedSectionInChart
+theorem surjective_sectionLinearization_iff_surjective_fderiv_thickenedSectionInChart
     [IsManifold IB 1 B] [ContMDiffVectorBundle 1 F V IB] {b₀ : B} (x : thickening s I)
     (hφ : x.val.1 ∈ (extChartAt IB b₀).source)
     (he : x.val.1 ∈ (trivializationAt F V b₀).baseSet) (hint : IB.IsInteriorPoint x.val.1)
@@ -284,47 +285,25 @@ theorem surjective_sectionLinearization_iff_fderiv_thickenedSectionInChart
   have hg := mdifferentiableAt_trivialization_thickenedSection (I := I)
     (trivializationAt F V b₀) (p := (b, v)) he hb hs
   rw [TauCeti.surjective_sectionLinearization_iff continuousAt_fst he hg hx0]
-  -- Since `b` is an interior point, the range of `IB` is a neighbourhood of `φ b` (in the chart
-  -- at `b₀`, not the one at `b`), so the inverse chart has invertible derivative at `φ b`.
-  -- Mathlib defines `extChartAt IB b₀` as `(chartAt HB b₀).extend IB`, the form used below.
-  have hrange : range IB ∈ 𝓝 (extChartAt IB b₀ b) :=
-    mem_interior_iff_mem_nhds.1 ((chartAt HB b₀).interior_extend_target_subset_interior_range
-      ((IB.isInteriorPoint_iff_of_mem_atlas one_ne_zero (chart_mem_atlas HB b₀)
-        (by simpa only [extChartAt_source] using hφ)).1 hint))
-  have hψ' :
-      (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b₀).symm (extChartAt IB b₀ b)).IsInvertible := by
-    rw [← mfderivWithin_of_mem_nhds hrange]
-    exact isInvertible_mfderivWithin_extChartAt_symm ((extChartAt IB b₀).map_source hφ)
-  have hψ := mdifferentiableAt_of_isInvertible_mfderiv hψ'
-  have hfst := (ContinuousLinearMap.fst ℝ EB ((α : I) → Obstruction α.val)).mdifferentiableAt
-    (x := (extChartAt IB b₀ b, v))
-  have hsnd := (ContinuousLinearMap.snd ℝ EB ((α : I) → Obstruction α.val)).mdifferentiableAt
-    (x := (extChartAt IB b₀ b, v))
-  have hψq := hψ.comp (extChartAt IB b₀ b, v) hfst
-  have hP : MDifferentiableAt 𝓘(ℝ, EB × ((α : I) → Obstruction α.val))
-      (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val))
-      (fun q : EB × ((α : I) → Obstruction α.val) ↦ ((extChartAt IB b₀).symm q.1, q.2))
-      (extChartAt IB b₀ b, v) :=
-    hψq.prodMk hsnd
   -- The chain rule for `f_I = g ∘ P`, with `g` the fibre coordinate of `s_I` in `e` and
-  -- `P (y, v) = (φ⁻¹ y, v)`, whose derivative at `(φ b, v)` is onto.
-  have key := mvfderiv_comp_of_eq hg hP (Prod.ext ((extChartAt IB b₀).left_inv hφ) rfl)
+  -- `P = Prod.map φ⁻¹ id`, whose derivative at `(φ b, v)` is onto since `b` is interior.
+  have hψ' := isInvertible_mfderiv_extChartAt_symm_of_isInteriorPoint hφ hint
+  have hψ := mdifferentiableAt_of_isInvertible_mfderiv hψ'
+  have hP : MDifferentiableAt 𝓘(ℝ, EB × ((α : I) → Obstruction α.val))
+      (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) (Prod.map (extChartAt IB b₀).symm id)
+      (extChartAt IB b₀ b, v) := by
+    rw [modelWithCornersSelf_prod, ← chartedSpaceSelf_prod]
+    exact hψ.prodMap mdifferentiableAt_id
+  have hbv : Prod.map (extChartAt IB b₀).symm id (extChartAt IB b₀ b, v) = (b, v) :=
+    Prod.ext ((extChartAt IB b₀).left_inv hφ) rfl
+  have key := mvfderiv_comp_of_eq hg hP hbv
   rw [← thickenedSectionInChart_eq_comp, mvfderiv_eq_fderiv] at key
   have hPs : Surjective (mfderiv 𝓘(ℝ, EB × ((α : I) → Obstruction α.val))
-      (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val))
-      (fun q : EB × ((α : I) → Obstruction α.val) ↦ ((extChartAt IB b₀).symm q.1, q.2))
+      (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) (Prod.map (extChartAt IB b₀).symm id)
       (extChartAt IB b₀ b, v)) := by
-    have hD := hψq.mfderiv_prod hsnd
-    rw [mfderiv_comp_of_eq hψ hfst rfl, ContinuousLinearMap.mfderiv_eq,
-      ContinuousLinearMap.mfderiv_eq] at hD
-    simp only [ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', Function.comp_def] at hD
-    rw [hD]
-    intro w
-    obtain ⟨u, hu⟩ := hψ'.surjective w.1
-    exact ⟨(u, w.2), Prod.ext hu rfl⟩
-  have hbv : (((extChartAt IB b₀).symm (extChartAt IB b₀ b), v) :
-      B × ((α : I) → Obstruction α.val)) = (b, v) :=
-    Prod.ext ((extChartAt IB b₀).left_inv hφ) rfl
+    rw [modelWithCornersSelf_prod, ← chartedSpaceSelf_prod,
+      mfderiv_prodMap hψ mdifferentiableAt_id, mfderiv_id]
+    exact hψ'.surjective.prodMap surjective_id
   rw [← hbv]
   have h1 := congrArg DFunLike.coe key
   rw [ContinuousLinearMap.coe_comp, ContinuousLinearMap.coe_comp,
@@ -351,7 +330,7 @@ theorem mem_regLocus_iff_surjective_fderiv_thickenedSectionInChart {d : ℕ}
       (fun b' ↦ TotalSpace.mk' F b' (s b')) x.val.1) :
     x ∈ regLocus s I ↔ Surjective (fderiv ℝ (thickenedSectionInChart s I b₀)
       (extChartAt (𝓡∂ (d + 1)) b₀ x.val.1, x.val.2)) := by
-  rw [mem_regLocus, ← surjective_sectionLinearization_iff_fderiv_thickenedSectionInChart
+  rw [mem_regLocus, ← surjective_sectionLinearization_iff_surjective_fderiv_thickenedSectionInChart
     x hφ he hint hs]
   -- `h` says that `b` lies in `(𝓡∂ (d + 1)).boundary B`, which is the set of boundary points.
   exact and_iff_left fun h ↦
