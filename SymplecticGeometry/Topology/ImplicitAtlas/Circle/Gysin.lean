@@ -128,13 +128,10 @@ lemma baseProj_fst_apply (b : (base.obj P).fst) :
 /-- For a trivial action, the projection $E(Y) \to Y$ is the Borel projection
 $\pi : E(Y) \to B(Y)$ followed by `baseProj`. -/
 lemma app_comp_baseProj : circleBorel.app P ≫ baseProj h = forget.map (proj.app P) := by
-  refine TopPair.hom_ext_of_fst _ ?_
-  rw [TopPair.Hom.fst_comp, app_fst]
-  ext x
-  -- The points of `(base.obj P).fst` and of `baseSpace P` agree only after unfolding `base`, so
-  -- `rw` cannot rewrite the composite; `exact` checks the steps up to unfolding.
-  exact (baseProj_fst_apply h _).trans
-    ((baseSpaceProj_quotientMap h x).trans (proj_app_fst_apply x).symm)
+  refine TopPair.hom_ext_of_fst _ (ConcreteCategory.hom_ext _ _ fun x ↦ ?_)
+  rw [TopPair.Hom.fst_comp, TopCat.comp_app, baseProj_fst_apply, app_fst_apply, proj_app_fst_apply,
+    -- `x` is a point of `((total ⋙ forget).obj P).fst`, which is $E(Y)$ by definition.
+    baseSpaceProj_quotientMap h (x : totalSpace P)]
 
 end circleBorel
 
@@ -217,7 +214,8 @@ Borel pair there, which is $H_{j+2}(B(Y), B(Y'); R)$, to that of the cone `(circ
 and follow it by `circleChains.homologyIso R j` to $H_j(B(Y), B(Y'); R)$. The result is the cap
 product `TopPair.absoluteSingularCap` with the Euler class `TauCeti.eulerClass` of the Borel line
 bundle $L_Y$, taken of the class of its Thom cocycle `circleBorel.thomCocycle R P`, in
-$H^2(B(Y); R)$. This is the Thom class fixed once by `circleBorel.thomCocycle`, which
+$H^2(B(Y); R)$ and carried to the cohomology of `(base.obj P).fst` along
+`circleBorel.base_obj_fst`. This is the Thom class fixed once by `circleBorel.thomCocycle`, which
 `homologyIso` also uses; it need not be the Thom class of the complex orientation, so this Euler
 class agrees with $c_1(L_Y)$ only up to a unit of `R`. Relative to that choice, the sign is `+1`:
 Mathlib's `CochainComplex.mappingCone.inr` has none, and the sign `(-1)^(2 j)` of the cap is
@@ -236,11 +234,13 @@ theorem gysin_eq_capEulerClass (P : CirclePair.{u}) (j : ℕ) :
         (base.obj P).absoluteSingularCap R (λ_ (ModuleCat.of R R)).inv
           (λ_ (ModuleCat.of R R)).hom (finrank ℝ (ULift.{u} ℂ)) j (j + finrank ℝ (ULift.{u} ℂ))
           (add_comm _ _)
-          (eulerClass (ModuleCat.of R R) R (ModuleCat.of R R) (ULift.{u} ℂ)
-            (lineBundle P) _
-            (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
-              (ModuleCat.of R R) R (ModuleCat.of R R)).homologyπ _
-                (thomCocycle R P))) := by
+          (TopCat.singularCohomologyMap (R := ModuleCat.of R R) (M := ModuleCat.of R R)
+            (eqToHom (base_obj_fst P)) _
+            (eulerClass (ModuleCat.of R R) R (ModuleCat.of R R) (ULift.{u} ℂ)
+              (lineBundle P) _
+              (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+                (ModuleCat.of R R) R (ModuleCat.of R R)).homologyπ _
+                  (thomCocycle R P)))) := by
   have hA : homologyMap (inr R P) (-((j : ℤ) + 1)) ≫ (homologyIso R j).hom.app P =
       ((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
           (base.obj P)).extendHomologyIso (ComplexShape.embeddingUpIntLE 1)
@@ -279,11 +279,7 @@ theorem homologyMap_inr_eq_zero_of_eulerClass_eq_zero (P : CirclePair.{u}) (j : 
         (ModuleCat.of R R) R (ModuleCat.of R R)).homologyπ _ (thomCocycle R P)) = 0) :
     homologyMap (inr R P) (-((j : ℤ) + 1)) = 0 := by
   have hg := gysin_eq_capEulerClass R P j
-  rw [he] at hg
-  -- The zero class lies in the cohomology of the Borel base written as `TopCat.of` of the orbit
-  -- space, the cap product takes it in that of `(base.obj P).fst`; the two agree only after
-  -- unfolding `base`, so `rw` cannot match the cap product of zero.
-  erw [LinearMap.map_zero] at hg
+  rw [he, map_zero, map_zero] at hg
   simpa using hg
 
 /-- **The transfer to $E(Y)$ is injective when the Euler class vanishes.** Under the hypotheses of

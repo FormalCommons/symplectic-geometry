@@ -223,6 +223,11 @@ lemma quotientMap_surjective : Function.Surjective (quotientMap P) :=
 lemma isQuotientMap_quotientMap : Topology.IsQuotientMap (quotientMap P) :=
   TopCat.isQuotientMap_orbitRelQuotientMk Circle _
 
+/-- The quotient map $E(Y) \to B(Y)$ is open, as is every quotient map by a group action. -/
+lemma isOpenQuotientMap_quotientMap : IsOpenQuotientMap (quotientMap P) := by
+  rw [coe_quotientMap]
+  exact MulAction.isOpenQuotientMap_quotientMk
+
 /-- The subspace $B(Y') \subseteq B(Y)$: the image of $E(Y')$ under the quotient map. -/
 def baseSubset : Set (baseSpace P) := quotientMap P '' totalSubset P
 
@@ -346,6 +351,20 @@ lemma mapsTo_baseSpaceMap (f : P ⟶ Q) :
     Set.MapsTo (baseSpaceMap f) (baseSubset P) (baseSubset Q) := by
   rintro _ ⟨x, hx, rfl⟩
   exact ⟨_, mapsTo_totalSpaceMap f hx, (baseSpaceMap_quotientMap_apply f x).symm⟩
+
+/-- If the subspace of `P` is the preimage of that of `Q` under `f`, then the subspace $B(Y')$ of
+the Borel pair of `P` is the preimage of the subspace $B(Z')$ of that of `Q` under the map
+$B(Y) \to B(Z)$. -/
+lemma mem_baseSubset_iff_baseSpaceMap_mem (f : P ⟶ Q)
+    (hsub : ∀ y, TopPair.Hom.fst (forget.map f) y ∈ Set.range (forget.obj Q).map →
+      y ∈ Set.range (forget.obj P).map) (x : baseSpace P) :
+    x ∈ baseSubset P ↔ baseSpaceMap f x ∈ baseSubset Q := by
+  obtain ⟨y, rfl⟩ := quotientMap_surjective P x
+  rw [baseSpaceMap_quotientMap_apply, quotientMap_mem_baseSubset_iff,
+    quotientMap_mem_baseSubset_iff]
+  refine ⟨fun hy ↦ mapsTo_totalSpaceMap f hy, fun hy ↦ ?_⟩
+  rw [mem_totalSubset_iff, totalSpaceMap_fst] at hy
+  exact (mem_totalSubset_iff y).2 (hsub y.1 hy)
 
 variable (P) in
 @[simp]
@@ -484,6 +503,14 @@ lemma total_map_fst_apply (f : P ⟶ Q) (x : (forget.obj (total.obj P)).fst) :
 
 variable (P) in
 lemma base_obj : base.obj P = TopPair.ofSubset (baseSubset P) := (rfl)
+
+variable (P) in
+/-- The ambient space of the Borel pair `base.obj P` is the orbit space $B(Y) = E(Y)/S^1$
+(`baseSpace_def`), written as `TopCat.of` of the orbit space: the base of the Borel line bundle,
+where Tau Ceti's `TauCeti.eulerClass` takes its values. -/
+lemma base_obj_fst :
+    (base.obj P).fst = TopCat.of (MulAction.orbitRel.Quotient Circle (totalSpace P)) :=
+  (rfl)
 
 variable (P) in
 /-- When the subspace $Y'$ of `P` is empty, so is the subspace $B(Y')$ of its Borel pair. -/

@@ -20,7 +20,7 @@ loops converge to smooth loops `x₀` as `s → -∞` and `x₁` as `s → ∞` 
 every `t₀` there is an interval `[t₀ - ρ, t₀ + ρ]` on which eventually `u (s, t)` lies in the
 source of the extended chart at `x₀ t₀` (or `x₁ t₀`), and `loopC1Dist` there tends to `0`
 uniformly. This is the form of the conclusions of
-`SymplecticGeometry.Floer.exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atBot`
+`SymplecticGeometry.Floer.tendstoLoopC1_of_floer_of_tendsto_atBot`
 and `..._atTop`, which hold at every end of a Floer trajectory. Tau Ceti states the area of a cap
 class carried along the whole cylinder, and the energy identity of the cylinder at cap classes,
 under the `C¹` convergence in one partial diffeomorphism whose source contains the whole limit
@@ -99,15 +99,9 @@ private theorem tendsto_rectangleIntegral_area_transportAlong_transportAlong_sub
     (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) u)
     (hup : ∀ z : ℝ × ℝ, u (z.1, z.2 + 1) = u z)
     (hx₀ : ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) x₀) (hxp₀ : Periodic x₀ 1)
-    (hconv₀ : ∀ t₀, ∃ ρ > 0,
-      (∀ᶠ s in atBot, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I (x₀ t₀)).source) ∧
-        TendstoUniformlyOn (loopC1Dist (extChartAt I (x₀ t₀)) u x₀) 0 atBot
-          (Icc (t₀ - ρ) (t₀ + ρ)))
+    (hconv₀ : TendstoLoopC1 I u x₀ atBot)
     (hx₁ : ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) x₁) (hxp₁ : Periodic x₁ 1)
-    (hconv₁ : ∀ t₀, ∃ ρ > 0,
-      (∀ᶠ s in atTop, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I (x₁ t₀)).source) ∧
-        TendstoUniformlyOn (loopC1Dist (extChartAt I (x₁ t₀)) u x₁) 0 atTop
-          (Icc (t₀ - ρ) (t₀ + ρ)))
+    (hconv₁ : TendstoLoopC1 I u x₁ atTop)
     (hγ₀ : ∀ t : unitInterval, γ₀ t = x₀ t) (hγ₁ : ∀ t : unitInterval, γ₁ t = x₁ t)
     (F₁ : ContinuousMap.HomotopyWith γ₁.toContinuousMap γ.toContinuousMap fun g ↦ g 0 = g 1)
     (hF₁ : ∀ r t : unitInterval, (r : ℝ) ∈ Ioo 0 1 →
@@ -137,7 +131,7 @@ private theorem tendsto_rectangleIntegral_area_transportAlong_transportAlong_sub
       (⟨(u ∘ Prod.map Neg.neg id) p,
         curveVelocity I (fun t ↦ (u ∘ Prod.map Neg.neg id) (p.1, t)) p.2⟩ : TangentBundle I M))
       (atTop ×ˢ 𝓝[Icc 0 1] t) (𝓝 ⟨x₀ t, curveVelocity I x₀ t⟩) := by
-    obtain ⟨ρ, hρ, hsrc, hconv⟩ := hconv₀ t
+    obtain ⟨ρ, hρ, hsrc, hconv⟩ := tendstoLoopC1_iff.1 hconv₀ t
     exact ((tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist hρ (hu.of_le (by simp))
       (hx₀.of_le (by simp)) hsrc hconv).comp
       (tendsto_neg_atTop_atBot.prodMap tendsto_id)).mono_left
@@ -181,16 +175,10 @@ theorem tendsto_rectangleIntegral_area_transportAlong_sub_area_of_loopC1Dist
     (h₁ : Tendsto (cylinderLoops u hu.continuous) atTop (𝓝 γ₁.toContinuousMap))
     (hx₀ : ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) x₀) (hxp₀ : Periodic x₀ 1)
     (hγ₀ : ∀ t : unitInterval, γ₀ t = x₀ t)
-    (hconv₀ : ∀ t₀, ∃ ρ > 0,
-      (∀ᶠ s in atBot, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I (x₀ t₀)).source) ∧
-        TendstoUniformlyOn (loopC1Dist (extChartAt I (x₀ t₀)) u x₀) 0 atBot
-          (Icc (t₀ - ρ) (t₀ + ρ)))
+    (hconv₀ : TendstoLoopC1 I u x₀ atBot)
     (hx₁ : ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) x₁) (hxp₁ : Periodic x₁ 1)
     (hγ₁ : ∀ t : unitInterval, γ₁ t = x₁ t)
-    (hconv₁ : ∀ t₀, ∃ ρ > 0,
-      (∀ᶠ s in atTop, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I (x₁ t₀)).source) ∧
-        TendstoUniformlyOn (loopC1Dist (extChartAt I (x₁ t₀)) u x₁) 0 atTop
-          (Icc (t₀ - ρ) (t₀ + ρ)))
+    (hconv₁ : TendstoLoopC1 I u x₁ atTop)
     (hω₀ : ∀ a, ω (hurewiczIntHom M y₀ 1 a) = sphereIntegralHom y₀ hσ hdσ a)
     (hω₁ : ∀ a, ω (hurewiczIntHom M y₁ 1 a) = sphereIntegralHom y₁ hσ hdσ a)
     (hc₀ : ∃ v, IsSmoothBasedCap I γ₀ v) (hc₁ : ∃ v, IsSmoothBasedCap I γ₁ v)
@@ -256,16 +244,10 @@ private theorem tendsto_setIntegral_floerEnergyDensity_Icc_prod_of_loopC1Dist
     (h₁ : Tendsto (cylinderLoops u hu.continuous) atTop (𝓝 γ₁.toContinuousMap))
     (hx₀ : ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) x₀) (hxp₀ : Periodic x₀ 1)
     (hγ₀ : ∀ t : unitInterval, γ₀ t = x₀ t)
-    (hconv₀ : ∀ t₀, ∃ ρ > 0,
-      (∀ᶠ s in atBot, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I (x₀ t₀)).source) ∧
-        TendstoUniformlyOn (loopC1Dist (extChartAt I (x₀ t₀)) u x₀) 0 atBot
-          (Icc (t₀ - ρ) (t₀ + ρ)))
+    (hconv₀ : TendstoLoopC1 I u x₀ atBot)
     (hx₁ : ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) x₁) (hxp₁ : Periodic x₁ 1)
     (hγ₁ : ∀ t : unitInterval, γ₁ t = x₁ t)
-    (hconv₁ : ∀ t₀, ∃ ρ > 0,
-      (∀ᶠ s in atTop, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I (x₁ t₀)).source) ∧
-        TendstoUniformlyOn (loopC1Dist (extChartAt I (x₁ t₀)) u x₁) 0 atTop
-          (Icc (t₀ - ρ) (t₀ + ρ)))
+    (hconv₁ : TendstoLoopC1 I u x₁ atTop)
     (ha₀ : ∀ b, a (hurewiczIntHom M y₀ 1 b) = sphereIntegralHom y₀ hσ hdσ b)
     (ha₁ : ∀ b, a (hurewiczIntHom M y₁ 1 b) = sphereIntegralHom y₁ hσ hdσ b)
     (hc₀ : ∃ v, IsSmoothBasedCap I γ₀ v) (hc₁ : ∃ v, IsSmoothBasedCap I γ₁ v)
@@ -341,16 +323,10 @@ theorem integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist (hω : ω
     (h₁ : Tendsto (cylinderLoops u hu.continuous) atTop (𝓝 γ₁.toContinuousMap))
     (hx₀ : ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) x₀) (hxp₀ : Periodic x₀ 1)
     (hγ₀ : ∀ t : unitInterval, γ₀ t = x₀ t)
-    (hconv₀ : ∀ t₀, ∃ ρ > 0,
-      (∀ᶠ s in atBot, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I (x₀ t₀)).source) ∧
-        TendstoUniformlyOn (loopC1Dist (extChartAt I (x₀ t₀)) u x₀) 0 atBot
-          (Icc (t₀ - ρ) (t₀ + ρ)))
+    (hconv₀ : TendstoLoopC1 I u x₀ atBot)
     (hx₁ : ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) x₁) (hxp₁ : Periodic x₁ 1)
     (hγ₁ : ∀ t : unitInterval, γ₁ t = x₁ t)
-    (hconv₁ : ∀ t₀, ∃ ρ > 0,
-      (∀ᶠ s in atTop, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I (x₁ t₀)).source) ∧
-        TendstoUniformlyOn (loopC1Dist (extChartAt I (x₁ t₀)) u x₁) 0 atTop
-          (Icc (t₀ - ρ) (t₀ + ρ)))
+    (hconv₁ : TendstoLoopC1 I u x₁ atTop)
     (ha₀ : ∀ b, a (hurewiczIntHom M y₀ 1 b) = sphereIntegralHom y₀ hσ hdσ b)
     (ha₁ : ∀ b, a (hurewiczIntHom M y₁ 1 b) = sphereIntegralHom y₁ hσ hdσ b)
     (hc₀ : ∃ v, IsSmoothBasedCap I γ₀ v) (hc₁ : ∃ v, IsSmoothBasedCap I γ₁ v)

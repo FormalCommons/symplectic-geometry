@@ -16,7 +16,7 @@ import SymplecticGeometry.Topology.Instances.Real
 Let `x : ℝ → M` be a continuous loop in a manifold `M` modelled on `I` without boundary, and
 `u : ℝ × ℝ → M` a map whose loops `u (s, ·)` converge to `x` in `C¹` in local charts as
 `s → ∞`, in the form of the conclusion of
-`SymplecticGeometry.Floer.exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atTop`:
+`SymplecticGeometry.Floer.tendstoLoopC1_of_floer_of_tendsto_atTop`:
 for every `t₀`, on some interval `[t₀ - ρ, t₀ + ρ]`, eventually `u (s, t)` lies in the source of
 `extChartAt I (x t₀)`, and the `C¹` distance `loopC1Dist` between `u (s, ·)` and `x` in that chart
 tends to `0` uniformly.
@@ -70,9 +70,7 @@ condition for that strip bounds the next chart there; at the cut `τ n = τ 0 + 
 the first strip at `τ 0`, which a periodic `x` carries over to `τ n`. -/
 theorem exists_subdivision_extChartAt_of_tendstoUniformlyOn {x : ℝ → M} (hx : Continuous x)
     {u : ℝ × ℝ → M}
-    (hconv : ∀ t₀, ∃ ρ > 0, (∀ᶠ s in atTop, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ),
-        u (s, t) ∈ (extChartAt I (x t₀)).source) ∧
-      TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 atTop (Icc (t₀ - ρ) (t₀ + ρ))) :
+    (hconv : TendstoLoopC1 I u x atTop) :
     ∃ n : ℕ, 0 < n ∧ ∃ τ : Fin (n + 1) → ℝ, StrictMono τ ∧ τ (Fin.last n) = τ 0 + 1 ∧
       ∃ (p a b : Fin n → ℝ) (δ : ℝ), 0 < δ ∧ ∀ i : Fin n,
         a i < τ i.castSucc ∧ τ i.succ < b i ∧
@@ -81,7 +79,7 @@ theorem exists_subdivision_extChartAt_of_tendstoUniformlyOn {x : ℝ → M} (hx 
         TendstoUniformlyOn (loopC1Dist (extChartAt I (x (p i))) u x) 0 atTop (Icc (a i) (b i)) ∧
         Metric.cthickening δ (extChartAt I (x (p i)) '' (x '' Icc (a i) (b i))) ⊆
           interior (extChartAt I (x (p i))).target := by
-  choose ρ hρ hsrc hunif using hconv
+  choose ρ hρ hsrc hunif using tendstoLoopC1_iff.1 hconv
   -- Around each `t₀`, the interval of the hypothesis on which `x` also stays in the chart.
   set U : ℝ → Set ℝ := fun t₀ ↦
     Icc (t₀ - ρ t₀) (t₀ + ρ t₀) ∩ x ⁻¹' (extChartAt I (x t₀)).source

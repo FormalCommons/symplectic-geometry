@@ -22,7 +22,7 @@ converge in `C¹` to a smooth loop `x` of period one as `s → ∞`, in the char
 for every `t₀`, on an interval `[t₀ - ρ, t₀ + ρ]`, eventually `u (s, t)` lies in the source of the
 chart and `loopC1Dist (extChartAt I (x t₀)) u x` tends to `0` uniformly. This is the form of the
 conclusion of
-`SymplecticGeometry.Floer.exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atTop`.
+`SymplecticGeometry.Floer.tendstoLoopC1_of_floer_of_tendsto_atTop`.
 This file computes, under this hypothesis, the area of a cap carried along the end of `u` from its
 loop at height `0` to `x`.
 
@@ -273,10 +273,7 @@ theorem RawCap.tendsto_rectangleIntegral_area_sub_area_transportAlong_of_loopC1D
     (hφ : IsSmoothForm I 1 φ) (hdφ : mextDeriv φ = 0) {u : ℝ × ℝ → M}
     (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ u) (hup : ∀ z : ℝ × ℝ, u (z.1, z.2 + 1) = u z)
     {x : ℝ → M} (hx : ContMDiff 𝓘(ℝ) I ∞ x) (hxp : Periodic x 1)
-    (hconv : ∀ t₀, ∃ ρ > 0,
-      (∀ᶠ s in atTop, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I (x t₀)).source) ∧
-        TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 atTop
-          (Icc (t₀ - ρ) (t₀ + ρ)))
+    (hconv : TendstoLoopC1 I u x atTop)
     {y z : M} {γ₀ : Ω M y} {γ₁ : Ω M z} (hγ₁ : ∀ t : unitInterval, γ₁ t = x t)
     (F : ContinuousMap.HomotopyWith γ₀.toContinuousMap γ₁.toContinuousMap fun g ↦ g 0 = g 1)
     (hF : ∀ r t : unitInterval, (r : ℝ) ∈ Ioo 0 1 →
@@ -286,7 +283,7 @@ theorem RawCap.tendsto_rectangleIntegral_area_sub_area_transportAlong_of_loopC1D
       (𝓝 (RawCap.area φ h₀ D - RawCap.area φ h₁ (RawCap.transportAlong F D))) := by
   refine RawCap.tendsto_rectangleIntegral_area_sub_area_transportAlong_of_tendsto_tangentBundle hφ
     hdφ hu hup hx hxp (fun t _ ↦ ?_) hγ₁ F hF h₀ h₁ D
-  obtain ⟨ρ, hρ, hsrc, hc⟩ := hconv t
+  obtain ⟨ρ, hρ, hsrc, hc⟩ := tendstoLoopC1_iff.1 hconv t
   exact (tendsto_curveVelocity_of_tendstoUniformlyOn_loopC1Dist hρ (hu.of_le (by simp))
     (hx.of_le (by simp)) hsrc hc).mono_left (prod_mono le_rfl nhdsWithin_le_nhds)
 
@@ -319,10 +316,7 @@ theorem tendsto_rectangleIntegral_area_sub_area_transportAlong_of_loopC1Dist {u 
     (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) u)
     (hup : ∀ z : ℝ × ℝ, u (z.1, z.2 + 1) = u z) {x : ℝ → M}
     (hx : ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) x) (hxp : Periodic x 1)
-    (hconv : ∀ t₀, ∃ ρ > 0,
-      (∀ᶠ s in atTop, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I (x t₀)).source) ∧
-        TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 atTop
-          (Icc (t₀ - ρ) (t₀ + ρ)))
+    (hconv : TendstoLoopC1 I u x atTop)
     {y z : M} {γ₀ : Ω M y} {γ₁ : Ω M z} (hγ₁ : ∀ t : unitInterval, γ₁ t = x t)
     (F : ContinuousMap.HomotopyWith γ₀.toContinuousMap γ₁.toContinuousMap fun g ↦ g 0 = g 1)
     (hF : ∀ r t : unitInterval, (r : ℝ) ∈ Ioo 0 1 →
