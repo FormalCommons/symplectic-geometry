@@ -36,7 +36,7 @@ variable {α : Type u}
 /-- The lift of `1` is the `1` of `ULift α`. -/
 @[to_additive (attr := simp) /-- The lift of `0` is the `0` of `ULift α`. -/]
 theorem up_one [One α] : (ULift.up 1 : ULift.{v} α) = 1 :=
-  ULift.ext one_down.{u, v}.symm
+  rfl
 
 /-- An element of `ULift α` equals `1` if and only if the element under it is `1`. -/
 @[to_additive (attr := simp)

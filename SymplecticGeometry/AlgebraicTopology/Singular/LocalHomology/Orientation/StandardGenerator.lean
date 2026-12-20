@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Cube
 public import TauCeti.Topology.Category.TopPair.ContinuousLinearEquiv
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Euclidean
+import SymplecticGeometry.Algebra.Group.ULift
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 
 /-!
@@ -100,8 +101,8 @@ theorem coe_euclideanSpace_zero_apply_zero :
         (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set (EuclideanSpace ℝ (Fin 0))) 0) =
       localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ))
         ({0} : Set (EuclideanSpace ℝ (Fin 0))) 0 (ULift.up 1) := by
-  rw [euclideanSpace_zero_eq_ofUnits, coe_ofUnits_apply, Pi.one_apply, Units.val_one, one_smul]
-  exact congrArg _ (ULift.down_injective ULift.one_down)
+  rw [euclideanSpace_zero_eq_ofUnits, coe_ofUnits_apply, Pi.one_apply, Units.val_one, one_smul,
+    ULift.up_one]
 
 end TauCeti.HomologicalOrientation
 
