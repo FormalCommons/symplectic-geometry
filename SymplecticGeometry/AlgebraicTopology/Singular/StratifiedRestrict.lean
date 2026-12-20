@@ -765,8 +765,7 @@ theorem restrictPreimagePairMap_comp_ofSubsetComplSingletonIsoOfEq_hom (s : T) :
       ConcreteCategory.comp_apply, TopCat.restrictPreimagePairMap_fst_apply,
       stratumPairToBoundary_fst, TopCat.ofHom_apply]
     refine Subtype.ext ?_
-    rw [ContinuousMap.inclusion_apply_coe, TopPair.ofSubsetComplSingletonIsoOfEq_hom_fst_apply,
-      stratumPairAlongRestrictPreimageIso_hom_fst_apply])
+    simp)
 
 section Chains
 
