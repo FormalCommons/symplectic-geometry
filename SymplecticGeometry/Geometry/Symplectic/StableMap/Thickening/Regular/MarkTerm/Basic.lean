@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MovingPullback
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MovingPullback.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import TauCeti.Geometry.Manifold.MFDeriv.Pi
@@ -16,7 +16,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Pi
 This file has the mark term of a thickened map and the perturbation term that the regular locus of
 the thickened spaces of stable maps uses ([Pardon2016], Definition 9.2.5), the frozen term of
 `Thickening/Regular/Basic.lean` plus the mark term, and shows that the followed marks of
-`Thickening/Regular/MovingPullback.lean` move to first order as the mark term says.
+`Thickening/Regular/MovingPullback/Basic.lean` move to first order as the mark term says.
 
 The regular locus uses, in place of the moving term, a perturbation term that depends on the map
 `u` only through `u z` and its values at the extra marks, and has the moving term's first-order
