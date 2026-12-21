@@ -272,8 +272,7 @@ theorem singularKronecker_localCohomologyClass_relClass
     HomologicalOrientation.fundamentalClassOn_singleton,
     Manifold.Orientation.toHomologicalOrientation_neg, HomologicalOrientation.neg_apply,
     Manifold.Orientation.euclideanSpace_eq_model,
-    Manifold.Orientation.toHomologicalOrientation_model_apply,
-    ← Orientation.localOrientation_eq_localOrientationOfOrientedChart_refl,
+    Manifold.Orientation.toHomologicalOrientation_model_zero,
     LocalOrientation.coe_neg, map_neg, Orientation.kronecker_localCohomologyClass]
 
 end TauCeti.SmoothSimplex
