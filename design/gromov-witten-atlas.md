@@ -312,7 +312,7 @@ Pardon's in general.
   $\lambda_\alpha(e)(\phi_\alpha,u)$ for a map `u` from the curve
   of `x`: the points of `u⁻¹(D_α)` near the extra marks of `x`, carried by
   `φ α` to the fibre, form a tuple `y ∈ U`, and the term is the pullback
-  (`Datum.pullback`) along `iso y` after `φ α`. It has the plan's meaning
+  (`CurveChart.pullback`) along `iso y` after `φ α`. It has the plan's meaning
   only for `u` near `x.u`, where those points are transverse and unique;
   elsewhere it takes the value of the frozen term below, and no statement
   uses it there.
@@ -765,7 +765,7 @@ The thickening data and the thickened spaces. Imports `Basic.lean`,
   sections, on $\overline{\mathcal C}_\alpha\times M$, of the relative
   forms with values in `TM`, all real linear and not only antilinear ones,
   supported away from nodes and marks. Milestone line for $A^{\rm GW}$.
-  `Datum` and `Datum.pullback` are in `Thickening/Datum.lean`.
+  `Datum` and `CurveChart.pullback` are in `Thickening/Datum.lean`.
 - `ThickenedMap Jfam β I` for `I : Finset (Datum g n)`: Pardon's
   Definition 9.2.3. Its curve and map are an object of the map groupoid
   with marks `Fin n` and `R = Empty`, as for stable maps. For each
@@ -834,9 +834,9 @@ The perturbation term of a thickened map and the regular locus. Imports
   `Regular/MovingPullback.lean`, and `ThickenedMap.regPerturbation` and
   its two terms, as `Perturbation`s (*Moving marks*): the frozen term in
   `Regular/Basic.lean`, the mark term and `regPerturbation` in
-  `Regular/MarkTerm.lean`. `ThickenedMap.sectionDeriv_movingPullback_eq`
+  `Regular/MarkTerm/Basic.lean`. `ThickenedMap.sectionDeriv_movingPullback_eq`
   is in `Regular/RegPerturbationDeriv.lean`, which imports
-  `Regular/MarkTerm.lean`.
+  `Regular/MarkTerm/Basic.lean`.
 - `regLocus I`: trivial automorphism group and `IsRegularAt` for
   `regPerturbation x w`, for some unfoldings `w`, with `J := Jfam p`
   (Definition 9.2.5); `mem_regLocus_iff_forall`, `act_mem_regLocus`.
@@ -951,8 +951,8 @@ Pardon's Lemmas 9.2.7–9.2.9. Imports the files of
 
 - `exists_divisor_isTransverse_of_injective_mfderiv` (Lemma 9.2.7): near a
   point where $du$ is injective there is a small divisor transverse to $u$
-  meeting it near that point; from Sard's theorem (Tau Ceti's
-  `Geometry/Manifold/Sard/`) and a local projection.
+  meeting it near that point; a small sphere of a chart, chosen by
+  parametric transversality (Tau Ceti's `Geometry/Manifold/Sard/`).
 - `exists_divisor_stabilizes` (Lemma 9.2.8): a stable map has a divisor
   transverse to it whose preimage stabilizes the domain (for $m=0$ every
   component is constant, hence stable, and the empty divisor does); uses
@@ -1179,7 +1179,7 @@ In order; each names what it waits for.
     for 6 and 6a.
 6c. `Thickening/Regular/MovingPullback.lean`: following the marks along a
     smooth family, with the first-order motion in
-    `Thickening/Regular/MarkTerm.lean`;
+    `Thickening/Regular/MarkTerm/Basic.lean`;
     `Thickening/Regular/RegPerturbationDeriv.lean`:
     `sectionDeriv_movingPullback_eq`.
     Waits for 6b.
