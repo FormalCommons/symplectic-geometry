@@ -192,7 +192,8 @@ private lemma mem_totalSubset_iff (K : (Compacts X)ᵒᵖ)
     (x : circleBorel.totalSpace ((circleLocalPair Z hZ).obj K)) :
     x ∈ circleBorel.totalSubset ((circleLocalPair Z hZ).obj K) ↔
       totalSpaceHomeomorph Z hZ K x ∈ (borelPreimage Z K.unop)ᶜ :=
-  (circleBorel.mem_totalSubset_iff x).trans (Set.ext_iff.1 TopPair.range_ofSubset_map x.1)
+  (circleBorel.mem_totalSubset_iff x).trans
+    (Set.ext_iff.1 (CirclePair.range_forget_obj_of_map ..) x.1)
 
 include hZ in
 omit [TopologicalSpace M] [ContinuousSMul Circle M] in
