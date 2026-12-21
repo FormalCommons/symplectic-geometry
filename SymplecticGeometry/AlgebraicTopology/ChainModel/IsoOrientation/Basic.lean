@@ -301,7 +301,9 @@ theorem map_mem_pseudomanifoldBoundary_iff {σ : Finset X.triangulation.ι} {s :
       σ.map φ ∈ (Y.subcomplex t).pseudomanifoldBoundary (Y.dim t) ↔
         σ ∈ (X.subcomplex s).pseudomanifoldBoundary (X.dim s) := by
     obtain ⟨x, hx, -⟩ := X.exists_support_eq hσ
-    rw [← hx, ← support_e_symm_apply_eq_map e hφ, ← Y.stratum_lt_iff, ← X.stratum_lt_iff,
+    rw [← hx, ← support_e_symm_apply_eq_map e hφ,
+      ← AbstractSimplicialComplex.mem_realizationPolyhedron, ← Y.stratum_lt_iff,
+      ← AbstractSimplicialComplex.mem_realizationPolyhedron, ← X.stratum_lt_iff,
       stratum_apply, ← h, OrderIso.lt_iff_lt]
   refine ⟨fun hm ↦ (key (mem_of_map_mem e hφ (Y.subcomplex_le t ?_))).mp hm,
     fun hm ↦ (key (X.subcomplex_le s ?_)).mpr hm⟩
@@ -353,7 +355,7 @@ private def polyhedronPairIsoOfDimEq (t : Y.Idx) {n : ℕ} (ht : Y.dim t = n) :
     Y.triangulation.K.realizationPolyhedronPair
         ((Y.subcomplex t).pseudomanifoldBoundary_le (k := n)) ≅
       Y.closedStratumPair t :=
-  polyhedronPairIso _ _ (Y.stratum_le_iff · t) fun y ↦ by rw [← ht]; exact Y.stratum_lt_iff y t
+  polyhedronPairIso _ _ (Y.preimage_Iic t) (ht ▸ Y.preimage_Iio t)
 
 /-- Under the identifications of the pairs of closed strata with pairs of polyhedra, the map of
 pairs of `e` is the map of pairs of polyhedra of the simplicial map given by `φ`. -/

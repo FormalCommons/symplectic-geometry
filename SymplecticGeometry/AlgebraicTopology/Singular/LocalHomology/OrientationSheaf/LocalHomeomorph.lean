@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Homeomorph
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pullback
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
 public import SymplecticGeometry.Topology.IsLocalHomeomorph
@@ -160,6 +161,17 @@ of the stalks agree (`orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf
 homology isomorphisms of `g` and `f` commute with the maps of the inclusions of the interiors
 (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_comp_localHomologyMap`).
 
+For a homeomorphism `f`, the adjoint transpose of this isomorphism under the adjunction between
+pullback and pushforward along `f` is the inverse of the transport
+`orientationSheafPushforwardIsoOfIsHomeomorph` of `OrientationSheaf/Homeomorph.lean`
+(`SymplecticGeometry.homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`). The adjoint
+transpose of a composite through base change is the pushforward along `N° → N` of an adjoint
+transpose along the restriction `g : M° → N°`
+(`TopCat.Sheaf.homEquiv_map_comp_pullbackPushforwardBaseChange_app_comp`); `g` is a
+homeomorphism, so `homEquiv_orientationSheafPullbackIso_hom` computes that transpose, and what
+remains are identifications of iterated pushforwards
+(`TopCat.Sheaf.pushforwardCompPushforwardIso_hom_app`).
+
 ## Main definitions
 
 * `SymplecticGeometry.orientationSheafPullbackRestrictIso`: on an open set `U` on which `f` is an
@@ -202,6 +214,10 @@ homology isomorphisms of `g` and `f` commute with the maps of the inclusions of 
   restriction of `f` to the interiors.
 * `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_modelWithCornersSelf`:
   without boundary, the map on stalks is the inverse of the local homology isomorphism of `f`.
+* `SymplecticGeometry.homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`: with corners,
+  for a homeomorphism, the adjunction between sheaf pullback and pushforward sends
+  `orientationSheafPullbackIsoOfIsLocalHomeomorph` to the inverse of
+  `orientationSheafPushforwardIsoOfIsHomeomorph`.
 
 ## References
 
@@ -364,7 +380,7 @@ theorem pullbackPushforwardUnit_app_comp_orientationKSheafPullbackIso_germ
   erw [TauCeti.localHomologyIsoOfIsOpenEmbedding_hom,
     ← TauCeti.localHomologyMap_comp_eqToHom (ModuleCat.of k k) (f := j) (S := {x})
       (hj.injective.preimage_image _).subset (Set.image_singleton (f := j) (a := x))]
-  erw [← TopCat.KPresheaf.kRestrict_comp_eqToHom _ V hmap (by
+  rw [← TopCat.KPresheaf.kRestrict_comp_eqToHom _ V hmap (by
     rw [Compacts.coe_map]; exact Set.image_subset_iff.2 (Set.singleton_subset_iff.2 hx))]
   refine Eq.trans ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
     (whisker_eq _ (Category.assoc _ _ _))))) ?_
@@ -403,8 +419,7 @@ theorem stalkPullbackIso_inv_comp_stalkFunctor_map_orientationKSheafPullbackIso
   have := ChartedSpace.locallyCompactSpace E N
   have := ChartedSpace.locallyCompactSpace E X
   refine TopCat.Presheaf.stalk_hom_ext _ fun V hV ↦ ?_
-  -- the germ at `j x` is one at `TopCat.ofHom j x` only up to unfolding `TopCat.ofHom`
-  erw [TopCat.Sheaf.germ_stalkPullbackIso_inv_assoc, TopCat.Presheaf.stalkFunctor_map_germ_assoc]
+  rw [TopCat.Sheaf.germ_stalkPullbackIso_inv_assoc, TopCat.Presheaf.stalkFunctor_map_germ_assoc]
   exact pullbackPushforwardUnit_app_comp_orientationKSheafPullbackIso_germ k j hj V x hV (E := E)
 
 /-- The inverse of `orientationSheafRestrictIso` read on `{x}`, for a point `x` of an open `V ⊆ U`.
@@ -442,7 +457,7 @@ theorem orientationSheafRestrictIso_inv_app_kRestrict_singleton (U : Opens (TopC
   rw [← Category.assoc, ← NatTrans.comp_app, ← ObjectProperty.FullSubcategory.comp_hom,
     Iso.hom_inv_id]
   erw [Category.id_comp]
-  erw [← TopCat.KPresheaf.kRestrict_comp_eqToHom _ _
+  rw [← TopCat.KPresheaf.kRestrict_comp_eqToHom _ _
     (Compacts.map_singleton continuous_subtypeVal x)
     (Set.image_mono (Set.singleton_subset_iff.2 hx))]
   refine Eq.trans ?_ ((h.symm =≫ eqToHom (congrArg (fun K ↦
@@ -1028,6 +1043,55 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_modelWithCornersSel
   erw [← hM, ← hN, orientationSheafStalkIsoOfMemInterior_hom,
     orientationSheafStalkIsoOfMemInterior_hom, Category.assoc, ← hnat]
   exact (reassoc_of% hint) _
+
+/-- **With corners, the pullback along a homeomorphism agrees with the pushforward.** For
+Hausdorff spaces `M` and `N` charted with corners on the same finite-dimensional real normed
+space `E`, with models `I` and `I'`, and a homeomorphism `f : M → N`, the adjunction
+`TopCat.Sheaf.pullbackPushforwardAdjunction` between the sheaf pullback and the sheaf pushforward
+along `f` sends the morphism `f^* 𝔬_N ⟶ 𝔬_M` of `orientationSheafPullbackIsoOfIsLocalHomeomorph`
+to the inverse `𝔬_N ⟶ f_* 𝔬_M` of `orientationSheafPushforwardIsoOfIsHomeomorph`, `𝔬_M` and
+`𝔬_N` the orientation sheaves. -/
+theorem homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom (f : C(M, N))
+    (hf : IsHomeomorph f) :
+    (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k) (TopCat.ofHom f)).homEquiv _ _
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f
+          hf.isOpenEmbedding.isLocalHomeomorph).hom =
+      (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf).inv := by
+  have := ChartedSpace.locallyCompactSpace E (I.interior M)
+  have := ChartedSpace.locallyCompactSpace E (I'.interior N)
+  have hf' := hf.isOpenEmbedding.isLocalHomeomorph
+  -- the restriction `M° → N°` of `f` is a homeomorphism, the restriction of `hf.homeomorph f`
+  have hgg' : hf'.restrictModelWithCornersInterior I I' rfl =
+      ((hf.homeomorph f).restrictModelWithCornersInterior I I' rfl).toContinuousMap := by
+    ext x
+    simp
+  have hg : IsHomeomorph (hf'.restrictModelWithCornersInterior I I' rfl) := by
+    rw [hgg', Homeomorph.coe_toContinuousMap]
+    exact Homeomorph.isHomeomorph _
+  rw [orientationSheafPullbackIsoOfIsLocalHomeomorph_def,
+    orientationSheafPushforwardIsoOfIsHomeomorph_def, Iso.trans_hom, Iso.trans_hom]
+  -- `erw`: the interiors are written as `I.interior M` and as `I.interiorOpens M`, and `rw`
+  -- cannot abstract the terms whose types mix the two
+  erw [Iso.trans_hom]
+  rw [Functor.mapIso_hom]
+  erw [Functor.mapIso_hom]
+  rw [eqToIso.hom, eqToIso.hom]
+  -- the adjoint transpose of a composite through base change, then the boundaryless case for
+  -- the restriction `M° → N°` of `f`
+  refine Eq.trans (TopCat.Sheaf.homEquiv_map_comp_pullbackPushforwardBaseChange_app_comp _
+    (hf'.ofHom_restrictModelWithCornersInterior_comp_inclusion' I I' rfl) _
+    (orientationSheafPullbackIso k (hf'.restrictModelWithCornersInterior I I' rfl)
+      (hf'.isLocalHomeomorph_restrictModelWithCornersInterior I I' rfl) (E := E)).hom _) ?_
+  erw [homEquiv_orientationSheafPullbackIso_hom k _ hg,
+    TopCat.Sheaf.pushforwardCompPushforwardIso_hom_app]
+  rw [orientationSheafPushforwardIso_congr k hgg'.symm _ hg]
+  simp only [Iso.trans_inv, Functor.mapIso_inv, eqToIso.inv, Functor.map_comp, eqToHom_map,
+    Category.assoc]
+  erw [eqToHom_map]
+  rw [eqToHom_trans, eqToHom_trans, eqToHom_trans]
+  -- `rfl`: the two sides differ only in how the inclusion of `N°` is written,
+  -- `Opens.inclusion'` and `ContinuousMap.subtypeVal`, equal by definition
+  rfl
 
 end Corners
 
