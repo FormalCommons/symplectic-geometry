@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Restrict
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+import SymplecticGeometry.Data.Sigma.Basic
 
 /-!
 # A tree of spheres restricted to a convex set of components
@@ -64,21 +65,23 @@ namespace TreeCurve
 
 variable {L L' : Type*} (C : TreeCurve L) {S : Set C.V}
 
-open Classical in
 /-- **A tree of spheres restricted to a convex set of components.** For a convex nonempty set `S`
 of components of `C` and marks `m` on the restricted gluing data, the tree of spheres whose
 components are those of `S`, whose nodes are the nodes of `C` with both ends in `S`, and whose
-marks are `m`. It is reducible so that its components, nodes and gluing data are seen to be those
-of the restriction, also by instances. -/
-abbrev restrict (S : Set C.V) (hS : (serreGraph C.data).IsConvex S) (hne : S.Nonempty)
-    (m : Marking (C.data.restrict S) L') : TreeCurve L' where
+marks are `m`. Its finiteness and decidability instances come from the decidability of membership
+in `S`. It is reducible so that its components, nodes and gluing data are seen to be those of the
+restriction, also by instances. -/
+abbrev restrict (S : Set C.V) [DecidablePred (· ∈ S)] (hS : (serreGraph C.data).IsConvex S)
+    (hne : S.Nonempty) (m : Marking (C.data.restrict S) L') : TreeCurve L' where
   V := S
   Flag := {f : C.Flag // C.data.fst f ∈ S ∧ C.data.snd f ∈ S}
   data := C.data.restrict S
   marking := m
   isTree := isTree_serreGraph_restrict C.isTree hS hne
 
-variable (hS : (serreGraph C.data).IsConvex S) (hne : S.Nonempty)
+section Restrict
+
+variable [DecidablePred (· ∈ S)] (hS : (serreGraph C.data).IsConvex S) (hne : S.Nonempty)
   (m : Marking (C.data.restrict S) L')
 
 /-- The gluing data of the restriction is the restriction of the gluing data. -/
@@ -88,6 +91,8 @@ theorem data_restrict : (C.restrict S hS hne m).data = C.data.restrict S :=
 /-- The marks of the restriction are `m`. -/
 theorem marking_restrict : (C.restrict S hS hne m).marking = m :=
   (rfl)
+
+end Restrict
 
 /-! ### The map of normalizations -/
 
@@ -111,22 +116,21 @@ theorem restrictIncl_mk (v : S) (z : OnePoint ℂ) : C.restrictIncl S ⟨v, z⟩
 
 variable (S) in
 /-- The map of normalizations of the restriction is injective. -/
-theorem injective_restrictIncl : Function.Injective (C.restrictIncl S) :=
-  Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id
+theorem injective_restrictIncl : Function.Injective (C.restrictIncl S) := by
+  rw [restrictIncl_def]
+  exact Sigma.map_val_injective
 
 /-- A point of the normalization of `C` is in the image of the restriction exactly when it lies on
 a component of `S`. -/
 theorem mem_range_restrictIncl_iff {p : Σ _ : C.V, OnePoint ℂ} :
     p ∈ range (C.restrictIncl S) ↔ p.1 ∈ S := by
-  refine ⟨?_, fun h ↦ ⟨⟨⟨p.1, h⟩, p.2⟩, C.restrictIncl_mk _ _⟩⟩
-  rintro ⟨⟨v, z⟩, rfl⟩
-  exact v.property
+  rw [restrictIncl_def, Sigma.mem_range_map_val_iff]
 
 variable (S) in
 /-- The image of the map of normalizations of the restriction is the set of points on components
 of `S`. -/
-theorem range_restrictIncl : range (C.restrictIncl S) = {p | p.1 ∈ S} :=
-  Set.ext fun _ ↦ C.mem_range_restrictIncl_iff
+theorem range_restrictIncl : range (C.restrictIncl S) = {p | p.1 ∈ S} := by
+  rw [restrictIncl_def, Sigma.range_map_val]
 
 /-- The map of normalizations of the restriction sends each flag point of the restriction to the
 flag point of `C` of the same branch. -/
@@ -138,8 +142,12 @@ theorem restrictIncl_flagPoint (e : {f : C.Flag // C.data.fst f ∈ S ∧ C.data
 
 /-! ### Flag points and projections of the marks -/
 
+variable [DecidablePred (· ∈ S)] (hS : (serreGraph C.data).IsConvex S) (hne : S.Nonempty)
+  (m : Marking (C.data.restrict S) L')
+
 /-- **The restriction keeps the flag points.** The flag point of a component `u` of `S` toward
 another component `w` of `S` in the restriction is the flag point on `u` toward `w` in `C`. -/
+@[simp]
 theorem flagPointToward_restrict (u w : S) :
     (C.restrict S hS hne m).flagPointToward u w = C.flagPointToward u w := by
   rcases eq_or_ne u w with rfl | huw
