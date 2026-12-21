@@ -2591,9 +2591,8 @@ complete target and a function on the whole half-space.
   Reeb flow, with the openness of immersions transverse to a vector field
   from `Geometry/Manifold/Immersion/Transverse.lean`, which imports
   `Topology/Algebra/Module/ContinuousLinearMap/PiProd.lean` (itself importing
-  `LinearAlgebra/Prod.lean`), and a smooth injective
-  map of the normal bundle from
-  `Geometry/Manifold/TubularNeighborhood/Riemannian/Injective.lean`); and
+  `LinearAlgebra/Prod.lean`), and Tau Ceti's tubular diffeomorphism of the
+  normal bundle); and
   `Geometry/Manifold/DifferentialForm/Flow/Family.lean`
   (named like Tau Ceti's file: the slices of
   pullbacks along `Prod.map id f`; the rescaling of a form by a local
