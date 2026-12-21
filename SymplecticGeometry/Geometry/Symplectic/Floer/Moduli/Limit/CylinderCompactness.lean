@@ -20,7 +20,7 @@ import TauCeti.Topology.Compactness.Compact
 Let `σ` be a family of Floer data over the `n`-simplex on a closed manifold `M`, and let
 `φ : P → orderPolytope (Fin n)` be a parametrization of the simplex by a finite-dimensional normed
 space, `C²` on an open set `U` and onto the simplex from a compact `C ⊆ U`, such as the one of
-`SymplecticGeometry.exists_contDiffOn_mapsTo_surjOn_orderPolytope`. The data `σ.cylinderJ φ p`,
+`SymplecticGeometry.exists_contDiffOn_forall_exists_eq_orderPolytope`. The data `σ.cylinderJ φ p`,
 `σ.cylinderKt φ p` of `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData`
 carry, as `p` runs over `C`, the data of every shifted cylinder of every trajectory of type `σ`.
 
