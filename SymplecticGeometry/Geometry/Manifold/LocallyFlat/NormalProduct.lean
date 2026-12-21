@@ -1,0 +1,155 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalCoordinate
+
+/-!
+# The product neighbourhood of a normal slice chart
+
+Let `e : T → F × H'` be a normal slice chart (`SymplecticGeometry.IsNormalSliceChart`) of the
+slice `C ⊆ T` cut out by the normal coordinate `ν : T → F`. This file gives the point-set topology
+of `T` near an interior point of the slice that the chart sees.
+
+`SymplecticGeometry.IsNormalSliceChart.productChart` is the open partial homeomorphism
+`(u, d) ↦ e.symm (u, (e d).2)` from `F × C` to `T`, built from Tau Ceti's
+`TauCeti.IsSliceChart.subtypeChart` of the slice chart
+`SymplecticGeometry.IsNormalSliceChart.isSliceChart_trans_prodComm`.
+
+* Its source is the set of pairs `(u, d)` for which `d` is an interior point of `T` in the source
+  of `e` and `(u, (e d).2)` lies in the target of `e`
+  (`SymplecticGeometry.IsNormalSliceChart.productChart_source`). For the charts
+  `SymplecticGeometry.IsNormalCoordinate.chartedSpace` of the slice, these `d` are the points of
+  the manifold interior of `C` in the source of `e`
+  (`SymplecticGeometry.IsNormalCoordinate.interior_eq`).
+* Its target is the set of interior points `y` of `T` in the source of `e` for which
+  `(0, (e y).2)` lies in the target of `e`
+  (`SymplecticGeometry.IsNormalSliceChart.productChart_target`), and its inverse sends such a `y`
+  to `((e y).1, e.symm (0, (e y).2))`
+  (`SymplecticGeometry.IsNormalSliceChart.productChart_symm_apply_fst` and
+  `SymplecticGeometry.IsNormalSliceChart.coe_productChart_symm_apply_snd`).
+* It sends `(0, d)` to `d` (`SymplecticGeometry.IsNormalSliceChart.productChart_apply_zero`), its
+  values are interior points of `T`
+  (`SymplecticGeometry.IsNormalSliceChart.productChart_mem_interior`), and it is an open
+  embedding of its source into the manifold interior of `T`
+  (`SymplecticGeometry.IsNormalSliceChart.isOpenEmbedding_productChart`).
+
+Over `ℝ`, with `E`, `F` and `E'` finite-dimensional, the dimension count that goes with a normal
+slice chart with nonempty source, `finrank ℝ E = finrank ℝ F + finrank ℝ E'`, is
+`OpenPartialHomeomorph.finrank_eq_of_chartedSpace` for `e`, followed by `Module.finrank_prod`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.1.3,
+  for the slices.
+-/
+
+public section
+
+open Set Topology Manifold
+
+namespace SymplecticGeometry
+
+namespace IsNormalSliceChart
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E H : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [TopologicalSpace H]
+  {I : ModelWithCorners 𝕜 E H} {T : Type*} [TopologicalSpace T] [ChartedSpace H T]
+  {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [TopologicalSpace H']
+  {I' : ModelWithCorners 𝕜 E' H'} {F : Type*} [TopologicalSpace F] [Zero F]
+  {ν : T → F} {C : Set T} {e : OpenPartialHomeomorph T (F × H')}
+  (he : IsNormalSliceChart I I' ν C e) [Nonempty C]
+include he
+
+/-- **The product chart of a normal slice chart**: the open partial homeomorphism
+`(u, d) ↦ e.symm (u, (e d).2)` from `F × C` to `T`, defined where `d` is an interior point of `T`
+in the source of `e` and `(u, (e d).2)` lies in the target of `e`
+(`SymplecticGeometry.IsNormalSliceChart.productChart_source`). It moves a point `d` of the slice
+off the slice along the normal coordinate `u`. -/
+noncomputable def productChart : OpenPartialHomeomorph (F × C) T :=
+  (((OpenPartialHomeomorph.refl F).prod he.isSliceChart_trans_prodComm.subtypeChart).trans
+    e.symm).restrOpen (Prod.snd ⁻¹' (Subtype.val ⁻¹' (e.source ∩ I.interior T)))
+    ((he.isOpen_source_inter_interior.preimage continuous_subtypeVal).preimage continuous_snd)
+
+@[simp]
+theorem productChart_apply (p : F × C) : he.productChart p = e.symm (p.1, (e p.2).2) := by
+  simp [productChart]
+
+/-- The source of the product chart: the pairs `(u, d)` for which `d` is an interior point of `T`
+in the source of `e` and `(u, (e d).2)` lies in the target of `e`. -/
+theorem productChart_source :
+    he.productChart.source =
+      {p : F × C | (p.2 : T) ∈ e.source ∩ I.interior T ∧ (p.1, (e p.2).2) ∈ e.target} := by
+  ext p
+  simp [productChart, Homeomorph.coe_prodComm]
+  tauto
+
+/-- The first component of the inverse of the product chart is the first coordinate of `e`. -/
+@[simp]
+theorem productChart_symm_apply_fst (y : T) : (he.productChart.symm y).1 = (e y).1 := by
+  simp [productChart]
+
+/-- At a point `y` with `(0, (e y).2)` in the target of `e`, the second component of the inverse
+of the product chart is the point `e.symm (0, (e y).2)` of the slice. -/
+theorem coe_productChart_symm_apply_snd {y : T} (hy : ((0 : F), (e y).2) ∈ e.target) :
+    ((he.productChart.symm y).2 : T) = e.symm (0, (e y).2) := by
+  simp [productChart, Homeomorph.coe_prodComm, hy]
+
+/-- The target of the product chart: the interior points `y` of `T` in the source of `e` for which
+`(0, (e y).2)` lies in the target of `e`. -/
+theorem productChart_target :
+    he.productChart.target =
+      {y : T | y ∈ e.source ∩ I.interior T ∧ ((0 : F), (e y).2) ∈ e.target} := by
+  ext y
+  have h : y ∈ he.productChart.target ↔ (y ∈ e.source ∧ ((0 : F), (e y).2) ∈ e.target) ∧
+      ((he.productChart.symm y).2 : T) ∈ e.source ∩ I.interior T := by
+    simp [productChart, Homeomorph.coe_prodComm]
+  have h' (hy : y ∈ e.source) (ht : ((0 : F), (e y).2) ∈ e.target) :
+      ((he.productChart.symm y).2 : T) ∈ e.source ∩ I.interior T ↔ y ∈ I.interior T := by
+    have hs := e.map_target ht
+    rw [he.coe_productChart_symm_apply_snd ht, mem_inter_iff, he.mem_interior_iff _ hs,
+      e.right_inv ht, he.mem_interior_iff y hy, and_iff_right hs]
+  rw [h, mem_ofPred_eq, mem_inter_iff]
+  exact ⟨fun ⟨⟨hy, ht⟩, hi⟩ ↦ ⟨⟨hy, (h' hy ht).1 hi⟩, ht⟩,
+    fun ⟨⟨hy, hi⟩, ht⟩ ↦ ⟨⟨hy, ht⟩, (h' hy ht).2 hi⟩⟩
+
+/-- The product chart sends a point `(0, d)` with `d` in the source of `e` to `d`. -/
+theorem productChart_apply_zero {d : C} (hd : (d : T) ∈ e.source) :
+    he.productChart (0, d) = d := by
+  rw [productChart_apply, he.mk_zero_snd_eq hd d.property, e.left_inv hd]
+
+/-- A point `(0, d)` lies in the source of the product chart exactly when `d` is an interior point
+of `T` in the source of `e`. -/
+theorem mk_zero_mem_productChart_source_iff {d : C} :
+    ((0 : F), d) ∈ he.productChart.source ↔ (d : T) ∈ e.source ∩ I.interior T := by
+  rw [productChart_source, mem_ofPred_eq, and_iff_left_iff_imp]
+  rintro ⟨hd, -⟩
+  rw [he.mk_zero_snd_eq hd d.property]
+  exact e.map_source hd
+
+/-- The product chart takes its values on its source in the manifold interior of `T`: interiority
+is decided by the second coordinate of `e`, which the product chart keeps from a point of the
+interior. -/
+theorem productChart_mem_interior {p : F × C} (hp : p ∈ he.productChart.source) :
+    he.productChart p ∈ I.interior T := by
+  rw [productChart_source] at hp
+  obtain ⟨⟨hs, hi⟩, ht⟩ := hp
+  rw [productChart_apply, he.mem_interior_iff _ (e.map_target ht), e.right_inv ht]
+  exact (he.mem_interior_iff _ hs).1 hi
+
+/-- **The product chart is an open embedding** of its source into the manifold interior of `T`. -/
+theorem isOpenEmbedding_productChart :
+    IsOpenEmbedding (fun p : he.productChart.source ↦
+      (⟨he.productChart p, he.productChart_mem_interior p.property⟩ : I.interior T)) := by
+  have h := he.productChart.isOpenEmbedding_restrict
+  exact .of_isEmbedding_isOpenMap (h.isEmbedding.codRestrict _ _) (h.isOpenMap.codRestrict _)
+
+end IsNormalSliceChart
+
+end SymplecticGeometry
+
+end
