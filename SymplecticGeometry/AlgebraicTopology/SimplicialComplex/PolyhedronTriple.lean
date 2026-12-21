@@ -113,8 +113,9 @@ Tau Ceti's triple of nested subsets of `Realization K`. Its outer pair is
 definition. -/
 abbrev realizationPolyhedronTriple : TopTriple :=
   TopTriple.ofInclusions (X := TopCat.of (Realization K))
-    (s := {x : Realization K | x.val.support ∈ N}) (t := {x | x.val.support ∈ L})
-    (w := {x | x.val.support ∈ M}) (setOf_support_mem_mono hNL) (setOf_support_mem_mono hLM)
+    (s := realizationPolyhedron K N) (t := realizationPolyhedron K L)
+    (w := realizationPolyhedron K M) (realizationPolyhedron_mono hNL)
+    (realizationPolyhedron_mono hLM)
 
 variable [LinearOrder ι] {N' : PreAbstractSimplicialComplex ι} (hN'N : N' ≤ N)
 
@@ -150,7 +151,8 @@ theorem realizationPolyhedronTriple_singularHomologyδ_comp_singularHomologyMap 
       (realizationPolyhedronTriple K hNL hLM).singularHomologyδ R n m hm := by
   rw [realizationPolyhedronPairMap_id_eq_totalToOuter K hNL hN'N]
   exact TopTriple.singularHomologyδ_comp_singularHomologyMap_totalToOuter R
-    (setOf_support_mem_mono hN'N) (setOf_support_mem_mono hNL) (setOf_support_mem_mono hLM) n m hm
+    (realizationPolyhedron_mono hN'N) (realizationPolyhedron_mono hNL)
+    (realizationPolyhedron_mono hLM) n m hm
 
 
 end AbstractSimplicialComplex
@@ -204,10 +206,10 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_singularHo
   -- The comparison for the absolute structure on `|L|` is that for `E`, through the identity,
   -- which is cellular between the two structures.
   have hsE : (RelCWComplex.skeletonLT (E : Set (Realization K)) 0 : Set (Realization K)) =
-      {x | x.val.support ∈ (⊥ : PreAbstractSimplicialComplex ι)} :=
+      realizationPolyhedron K ⊥ :=
     RelCWComplex.skeletonLT_zero_eq_base.trans (by ext x; simp)
   have hsL : (RelCWComplex.skeletonLT (realizationSubcomplex K L : Set (Realization K)) 0 :
-      Set (Realization K)) = {x | x.val.support ∈ (⊥ : PreAbstractSimplicialComplex ι)} :=
+      Set (Realization K)) = realizationPolyhedron K ⊥ :=
     RelCWComplex.skeletonLT_zero_eq_base.trans (by ext x; simp)
   have h2 := cellularSingularHomologyIso_hom_naturality_ofInclusion _ _
     (RelCWComplex.Subcomplex.isCellular_inclusion_le_of_coe_eq
@@ -227,14 +229,14 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_singularHo
       (RelCWComplex.skeletonLT_zero_eq_base (C := (E : Set (Realization K)))) rfl)
   have hpL := congrArg (TopPair.singularHomology · (ModuleCat.of R R) m)
     (TopPair.ofInclusion_congr (X := TopCat.of (Realization K))
-      (s' := {x : Realization K | x.val.support ∈ (⊥ : PreAbstractSimplicialComplex ι)})
-      (t' := {x | x.val.support ∈ L}) E.base_subset (fun _ hx ↦ (bot_le : ⊥ ≤ L) hx)
+      (s' := realizationPolyhedron K ⊥)
+      (t' := realizationPolyhedron K L) E.base_subset (realizationPolyhedron_mono bot_le)
       (by ext x; simp) ((coe_realizationSubcomplexOfLE K h).trans (coe_realizationSubcomplex L)))
   have h4 := TopTriple.singularHomologyδ_ofInclusions_congr (Y := TopCat.of (Realization K))
-    (s' := {x : Realization K | x.val.support ∈ (⊥ : PreAbstractSimplicialComplex ι)})
-    (t' := {x | x.val.support ∈ L}) (x' := {x | x.val.support ∈ M})
-    (ModuleCat.of R R) E.base_subset E.subset_complex (fun _ hx ↦ (bot_le : ⊥ ≤ L) hx)
-    (fun _ hx ↦ h hx) (by ext x; simp)
+    (s' := realizationPolyhedron K ⊥)
+    (t' := realizationPolyhedron K L) (x' := realizationPolyhedron K M)
+    (ModuleCat.of R R) E.base_subset E.subset_complex (realizationPolyhedron_mono bot_le)
+    (realizationPolyhedron_mono h) (by ext x; simp)
     ((coe_realizationSubcomplexOfLE K h).trans (coe_realizationSubcomplex L))
     (coe_realizationSubcomplex (K := K) M) m hpL rfl
   rw [homologyMap_π_bot_comp_relativeOrderedSimplicialHomologyIsoSingularHomology_hom,
