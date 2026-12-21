@@ -67,7 +67,7 @@ theorem surjective_add_apply (hτ : Continuous τ) (hτb : Bornology.IsBounded (
     simpa [Real.dist_0_eq_abs] using hC (mem_range_self y)
   intro r
   have hcont : Continuous (fun s ↦ s + τ (ϕ s x)) :=
-    continuous_id.add (hτ.comp (ϕ.continuous continuous_id continuous_const))
+    continuous_id.add (hτ.comp (ϕ.continuous_eval_const _))
   refine intermediate_value_univ (r - C) (r + C) hcont ⟨?_, ?_⟩
   · linarith [(abs_le.1 (hle (ϕ (r - C) x))).2]
   · linarith [(abs_le.1 (hle (ϕ (r + C) x))).1]

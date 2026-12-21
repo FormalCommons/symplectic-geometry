@@ -151,7 +151,7 @@ theorem isOpen_inter_setOfPred_exists_flow_apply_eq {O : Set M} (hO : IsOpen O)
   have hcont (s : ℝ) : Continuous fun y ↦ g (Φ s y) :=
     hg.comp (Φ.continuous_toFun _)
   have horb (y : M) : Continuous fun s ↦ g (Φ s y) :=
-    hg.comp (Φ.continuous continuous_id continuous_const)
+    hg.comp (Φ.continuous_eval_const _)
   -- The orbit of `x` stays in `O`, where the level is crossed upwards, so it is below the level
   -- just before `t` and above it just after; so are the orbits of the nearby points of `O`, which
   -- then cross the level in between.
