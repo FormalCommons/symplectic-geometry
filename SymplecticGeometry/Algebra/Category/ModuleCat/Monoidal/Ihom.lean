@@ -28,7 +28,7 @@ public section
 
 universe u
 
-open CategoryTheory MonoidalCategory
+open CategoryTheory
 
 namespace ModuleCat
 
