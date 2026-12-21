@@ -2147,9 +2147,10 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   forward orbit under the Liouville field of $\lambda'$ does not exist for
   all times. It does not say that this set has full measure. Corollary 4
   uses neither.
-- **Compared with:** [Giroux2017], in arXiv:1803.05929v1; the published version that `references.bib` linked was
-  also read, but it cannot be told to be legally free to read, so it does
-  not count (`AGENTS.md`) and this comparison does not rest on it.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1; the published
+  version that `references.bib` linked was also read, but it cannot be
+  told to be legally free to read, so it does not count (`AGENTS.md`) and this
+  comparison does not rest on it.
 - **Issue:** #16192, #16242.
 
 ### Giroux's Lemma 12 does not reach the compactification
@@ -2269,9 +2270,10 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   compactification of Proposition 5 is then a truncated completion of a
   sublevel (`design/stein-weinstein.md`, *Giroux's Section A*). The two
   statements are not comparable.
-- **Compared with:** [Giroux2017], in arXiv:1803.05929v1; the published version that `references.bib` linked was
-  also read, but it cannot be told to be legally free to read, so it does
-  not count (`AGENTS.md`) and this comparison does not rest on it.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1; the published
+  version that `references.bib` linked was also read, but it cannot be
+  told to be legally free to read, so it does not count (`AGENTS.md`) and this
+  comparison does not rest on it.
 - **Issue:** #16192, #16242, #16349.
 
 ### Giroux's Proposition 5 only for zero sets of sections
@@ -4584,10 +4586,11 @@ Palais1960.
   derivative at the base point.
 - **Compared with:** for the implicit function theorem in Banach spaces,
   what is generally known of it, as the entry above says; [Dieudonne1960]
-  was not read in a copy that counts. Issues #20729 and #20741 only cite [Lee2013], Theorem C.40, and
-  [Pardon2016], §9.2, without describing them; the description of Lee's
-  theorem and of its use by Pardon above is from general knowledge. No copy
-  of [Lee2013] or of [Pardon2016] was read for this entry.
+  was not read in a copy that counts. Issues #20729 and #20741 only cite
+  [Lee2013], Theorem C.40, and [Pardon2016], §9.2, without describing
+  them; the description of Lee's theorem and of its use by Pardon above is
+  from general knowledge. No copy of [Lee2013] or of [Pardon2016] was read
+  for this entry.
 - **Issue:** #20741; the form for smooth families, #20730; the smooth
   solution, #20945; the derivative formula, #20946; the two together,
   #20659.
