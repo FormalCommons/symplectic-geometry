@@ -685,16 +685,7 @@ theorem boundaryInclusion_cofibrantReplacement {t : Triple P} (ht : t ∈ W.supp
 /-! ### The cofibrant replacement is cofibrant -/
 
 /-- The cofibrant replacement `Q W` is cofibrant when the objects of `W` are projective in each
-degree and `W` has finitely many strata at each triple, the hypotheses of [Pardon2016, §7.4].
-
-The proof is by well-founded induction over `FlowModule.factorLT W IsZero`. Off the support, the
-object of `Q W` and its boundary colimit are zero. At a triple `t` of the support, the boundary
-inclusion of `Q W` is the inclusion `CochainComplex.mappingCylinder.ι₀` of the source into the
-mapping cylinder of the step at `t` (`FlowModule.boundaryInclusion_cofibrantReplacement`). Its
-source, the boundary colimit, is projective in each degree since `Q W` is cofibrant at the
-triples below `t` (`FlowModule.projective_boundaryColimit_X`), so `ι₀` is in each degree a
-monomorphism with projective cokernel, and the cylinder is projective in each degree, as
-`W.obj t` is. -/
+degree and `W` has finitely many strata at each triple, the hypotheses of [Pardon2016, §7.4]. -/
 theorem isCofibrant_cofibrantReplacement (hproj : ∀ t n, Projective ((W.obj t).X n))
     (hfin : ∀ t, (W.strata IsZero t).Finite) : (W.cofibrantReplacement hwf).IsCofibrant := by
   have hsupp := support_cofibrantReplacement (hwf := hwf)
@@ -737,10 +728,8 @@ theorem isCofibrant_cofibrantReplacement (hproj : ∀ t n, Projective ((W.obj t)
     · have hO (n : ℤ) : IsZero (((W.cofibrantReplacement hwf).obj t).X n) :=
         (HomologicalComplex.eval _ _ n).map_isZero (isZero_cofibrantReplacement_obj ht)
       have hB (n : ℤ) :
-          IsZero (((W.cofibrantReplacement hwf).boundaryColimit IsZero t).X n) := by
-        refine (HomologicalComplex.eval _ _ n).map_isZero ((IsZero.iff_id_eq_zero _).2 ?_)
-        refine boundaryColimit.hom_ext fun s ↦ ?_
-        exact absurd s.property (by simp [boundaryStrata_eq_empty_of_notMem (hsupp ▸ ht)])
+          IsZero (((W.cofibrantReplacement hwf).boundaryColimit IsZero t).X n) :=
+        (HomologicalComplex.eval _ _ n).map_isZero (isZero_boundaryColimit_of_notMem (hsupp ▸ ht))
       exact ⟨fun n ↦ (hO n).projective, fun n ↦ (hB n).mono _,
         fun n ↦ ((hO n).of_epi (cokernel.π _)).projective⟩
   exact
