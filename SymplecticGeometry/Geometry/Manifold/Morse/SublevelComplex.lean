@@ -41,6 +41,10 @@ The vanishing of relative homology outside degree `k` is Tau Ceti's
   relative homology in degree `k` is the coproduct of one copy of the coefficients for each
   critical point of the band. This reindexes Tau Ceti's
   `TauCeti.IsMorse.nonempty_singularHomology_sublevelPair_iso_sigma`.
+* `TauCeti.levelIndexFinsuppEquiv`: if every critical point of index `m` lies on the level `c`,
+  the free module on the critical points of index `m` on that level is the free module on all
+  critical points of index `m`. Cell bases are indexed by the former, Morse complexes by the
+  latter.
 * For a self-indexing Morse function on a compact manifold, one whose value at each critical point
   is its index, the cut values `a k = k + 1/2` are regular and each band has the single critical
   value `k` (`TauCeti.isRegularValue_natCast_add_half_of_apply_eq_manifoldMorseIndex`,
