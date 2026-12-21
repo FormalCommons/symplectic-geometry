@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Product
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Map
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Product.Homeomorph
 
@@ -17,7 +18,8 @@ vertices relabelled through `toLex`, is identified with the product of the reali
 and `L` by Tau Ceti's `AbstractSimplicialComplex.orderedProdRealizationHomeomorph`, after the
 realization of the relabelling. Under this identification barycentric coordinates go to their
 two marginals, and the symmetry and the associator of ordered products realize the swap and the
-associator of factors.
+associator of factors. A point lies in the polyhedron of a staircase product of precomplexes
+exactly when its two factors lie in the polyhedra of the factors.
 
 ## Main definitions
 
@@ -29,6 +31,8 @@ associator of factors.
 * `AbstractSimplicialComplex.orderedProdLexRealizationHomeomorph_fst_val`,
   `AbstractSimplicialComplex.orderedProdLexRealizationHomeomorph_snd_val`: the two factors are
   the marginals of the barycentric coordinates.
+* `AbstractSimplicialComplex.mem_realizationPolyhedron_orderedProdLex_iff`: the polyhedron of
+  `A.orderedProdLex B` is the preimage of the product of the polyhedra of `A` and `B`.
 * `AbstractSimplicialComplex.orderedProdLexRealizationHomeomorph_realizationMap_comm`,
   `AbstractSimplicialComplex.orderedProdLexRealizationHomeomorph_realizationMap_assoc`: the
   symmetry and the associator of ordered products realize `Prod.swap` and `Equiv.prodAssoc`.
@@ -78,6 +82,26 @@ theorem orderedProdLexRealizationHomeomorph_snd_val (hprod : (K.orderedProd L).f
     (K.orderedProdLexRealizationHomeomorph L hprod x).2.val =
       Finsupp.mapDomain (fun p => (ofLex p).2) x.val := by
   simp [orderedProdLexRealizationHomeomorph, ← Finsupp.mapDomain_comp]
+
+/-- A point of the realization of `K.orderedProdLex L` lies in the polyhedron of the staircase
+product `A.orderedProdLex B` of precomplexes exactly when its two factors lie in the polyhedra of
+`A` and of `B`: the supports of the factors are the projections of the support of the point. -/
+theorem mem_realizationPolyhedron_orderedProdLex_iff (hprod : (K.orderedProd L).faces.Finite)
+    {A : PreAbstractSimplicialComplex α} {B : PreAbstractSimplicialComplex β}
+    (x : Realization (K.orderedProdLex L)) :
+    x ∈ realizationPolyhedron (K.orderedProdLex L) (A.orderedProdLex B) ↔
+      (K.orderedProdLexRealizationHomeomorph L hprod x).1 ∈ realizationPolyhedron K A ∧
+        (K.orderedProdLexRealizationHomeomorph L hprod x).2 ∈ realizationPolyhedron L B := by
+  have hx : x.val.support ∈
+      K.toPreAbstractSimplicialComplex.orderedProdLex L.toPreAbstractSimplicialComplex := by
+    rw [← orderedProdLex_toPreAbstractSimplicialComplex]
+    exact support_mem _ x
+  have hnn := Realization.nonneg _ x
+  rw [mem_realizationPolyhedron, mem_realizationPolyhedron, mem_realizationPolyhedron,
+    orderedProdLexRealizationHomeomorph_fst_val, orderedProdLexRealizationHomeomorph_snd_val,
+    Finsupp.support_mapDomain_of_nonneg hnn, Finsupp.support_mapDomain_of_nonneg hnn,
+    PreAbstractSimplicialComplex.mem_orderedProdLex_iff_of_mem hx, Finset.image_image,
+    Finset.image_image, Function.comp_def, Function.comp_def]
 
 /-- Under the identification of realizations with products, the symmetry of ordered products
 realizes the swap of factors. -/
