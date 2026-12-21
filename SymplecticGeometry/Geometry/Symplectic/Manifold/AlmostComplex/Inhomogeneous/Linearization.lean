@@ -42,7 +42,10 @@ vanishes only where `f` is pseudoholomorphic, and at a solution of the inhomogen
 with `ν ≠ 0` this term is needed. For `ν = 0`, at a point where `f` is pseudoholomorphic, the
 operator is Tau Ceti's `TauCeti.linearizedCauchyRiemannOperator`
 (`inhomogeneousLinearizedCauchyRiemannOperator_zero_eq_linearizedCauchyRiemannOperator`).
-Away from solutions its value depends on the charts.
+Away from solutions its value depends on the charts. Where `∂bar_J f + ν(·, f)` vanishes on all
+of `S`, the operator is a real Cauchy–Riemann operator
+(`isRealCauchyRiemannOperator_inhomogeneousLinearizedCauchyRiemannOperator`): at such a point the
+complex linear parts of the term with `dJ(ξ)` and of the derivative of `ν(x, ·)` cancel.
 
 ## Main definitions
 
@@ -63,6 +66,13 @@ Away from solutions its value depends on the charts.
   additivity on sections differentiable at the point.
 * `inhomogeneousLinearizedCauchyRiemannOperator_zero_eq_linearizedCauchyRiemannOperator`:
   for `ν = 0`, at a point where `f` is pseudoholomorphic, it is Tau Ceti's operator.
+* `SymplecticGeometry.inhomogeneousManifoldCauchyRiemannLinearization_fun_smul`: the Leibniz rule
+  in `f *ᵖ TM`.
+* `SymplecticGeometry.isComplexAntilinear_inhomogeneousManifoldCauchyRiemannLinearization`: at a
+  point where `∂bar_J f + ν(·, f)` vanishes, the linearization is complex antilinear.
+* `SymplecticGeometry.isRealCauchyRiemannOperator_inhomogeneousLinearizedCauchyRiemannOperator`:
+  where `∂bar_J f + ν(·, f)` vanishes on all of `S`, the operator is a real Cauchy–Riemann
+  operator.
 
 The definitions and most proofs adapt those of Tau Ceti's linearized Cauchy–Riemann operator, with
 `normalizedCauchyRiemannDeriv` in place of Tau Ceti's coordinate linearization and the term of `ν`
@@ -79,15 +89,20 @@ added:
   `fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator_apply` adapt
   `TauCeti.linearizedCauchyRiemannOperator` and
   `TauCeti.fiberEquiv_linearizedCauchyRiemannOperator_apply`;
-* `inhomogeneousLinearizedCauchyRiemannOperator_add` adapts the additivity step of
-  `TauCeti.isRealCauchyRiemannOperator_linearizedCauchyRiemannOperator`;
-* the vanishing of the coordinate Cauchy–Riemann operator at a pseudoholomorphic point is read off
-  as in `TauCeti.isComplexAntilinear_normalizedManifoldCauchyRiemannLinearization`.
+* `inhomogeneousLinearizedCauchyRiemannOperator_add` and
+  `isRealCauchyRiemannOperator_inhomogeneousLinearizedCauchyRiemannOperator` adapt
+  `TauCeti.isRealCauchyRiemannOperator_linearizedCauchyRiemannOperator`, the former its
+  additivity step;
+* `inhomogeneousManifoldCauchyRiemannLinearization_fun_smul` adapts
+  `TauCeti.normalizedManifoldCauchyRiemannLinearization_fun_smul`;
+* `isComplexAntilinear_inhomogeneousManifoldCauchyRiemannLinearization` adapts
+  `TauCeti.isComplexAntilinear_normalizedManifoldCauchyRiemannLinearization`, from which the
+  reading of the coordinate Cauchy–Riemann operator at a pseudoholomorphic point is also taken.
 
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
-  Proposition 3.1.1 and Section 8.1.
+  Proposition 3.1.1, Section 8.1 and Definition C.1.5.
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], proof of Lemma 9.2.9.
 -/
@@ -531,8 +546,9 @@ least `C¹`, and let `∂bar_J f + ν(·, f)` vanish on all of `S`. Then the ope
 `inhomogeneousLinearizedCauchyRiemannOperator f J ν` on the sections of `f^*(TM, J)` takes values
 in `(0,1)`-forms, is additive on sections differentiable at a point, and satisfies the Leibniz
 rule `D (g • ξ) = g • D ξ + (∂bar g) ⊗ ξ` for real functions `g` differentiable at that point.
-For `ν = 0` this is Tau Ceti's
-`TauCeti.isRealCauchyRiemannOperator_linearizedCauchyRiemannOperator`. -/
+McDuff–Salamon's proposition is the case of a pseudoholomorphic curve, `ν = 0`, which is Tau
+Ceti's `TauCeti.isRealCauchyRiemannOperator_linearizedCauchyRiemannOperator`; here `f` solves the
+inhomogeneous equation and the operator has the extra term of `ν`. -/
 theorem isRealCauchyRiemannOperator_inhomogeneousLinearizedCauchyRiemannOperator (hn : 1 ≤ n)
     (ν : Term)
     (hf : ∀ x, cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x +

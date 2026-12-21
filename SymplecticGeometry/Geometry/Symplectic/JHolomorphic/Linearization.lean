@@ -22,7 +22,9 @@ which vanishes where `CR(u) x = 0`; there it is Tau Ceti's
 real-linear in differentiable directions (`SymplecticGeometry.normalizedCauchyRiemannDeriv_add`,
 `SymplecticGeometry.normalizedCauchyRiemannDeriv_smul`), and depends only on the germ of the
 direction (`Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq`) and on that of the map
-(`Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq_of_map`).
+(`Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq_of_map`). It satisfies the Leibniz rule
+of Tau Ceti's linearization (`SymplecticGeometry.normalizedCauchyRiemannDeriv_fun_smul`), since
+the term from the derivative of `J(u x)` depends on the direction only through its value at `x`.
 
 `SymplecticGeometry.fderiv_inv_two_smul_comp_cauchyRiemannOperator` shows that it is the
 derivative along a jointly `C²` family of maps. Its proof is adapted from Tau Ceti's
@@ -48,7 +50,11 @@ differentiable directions, and depends only on the germs of the direction
 solution, the change of `ν` under a target map cancels the second-derivative term above, so it is
 carried by `dΦ` (`SymplecticGeometry.inhomogeneousCauchyRiemannDeriv_comp`). Under a source map
 it is composed with the differential, at every point
-(`SymplecticGeometry.inhomogeneousCauchyRiemannDeriv_comp_right`).
+(`SymplecticGeometry.inhomogeneousCauchyRiemannDeriv_comp_right`). If `ν x y` is complex
+antilinear for `j` and `J y`, then at a solution it is complex antilinear for `j` and `J(u x)`
+(`SymplecticGeometry.isComplexAntilinear_inhomogeneousCauchyRiemannDeriv`): the equation makes
+the complex linear parts of the term from the derivative of `J(u x)` and of the derivative of
+`ν x` cancel.
 
 The proof of `SymplecticGeometry.normalizedCauchyRiemannDeriv_comp_apply` is adapted from Tau
 Ceti's `TauCeti.cauchyRiemannLinearization_comp_apply`: it differentiates the intertwining
@@ -58,6 +64,11 @@ identity of `dΦ` in the same way, here applied to the defect, and then uses tha
 `SymplecticGeometry.inhomogeneousCauchyRiemannDeriv_comp` follows
 `TauCeti.normalizedCauchyRiemannLinearization_comp_of_cauchyRiemannOperator_eq_zero`, with the
 inhomogeneous equation in place of the vanishing of the defect.
+`SymplecticGeometry.normalizedCauchyRiemannDeriv_fun_smul` follows Tau Ceti's
+`TauCeti.cauchyRiemannLinearization_fun_smul`, and
+`SymplecticGeometry.isComplexAntilinear_inhomogeneousCauchyRiemannDeriv` extends the proof of
+`TauCeti.isComplexAntilinear_cauchyRiemannLinearization` by the derivative of the antilinearity
+of `ν x`.
 
 ## References
 
