@@ -1087,12 +1087,12 @@ omit [DecidableEq L] in
 of labels `e : L' ↪ L`, forgetting along `e.optionMap` on the universal curve maps the fibre of
 `proj` over the point of `C` into the fibre over the point of `C.forget e`. -/
 theorem mapsTo_forget_optionMap {L' : Type*} [Fintype L'] (e : L' ↪ L) (hC : C.IsStable)
-    (h : 3 ≤ Fintype.card L') (h' : 3 ≤ Fintype.card (Option L')) :
-    MapsTo (StableCurve.forget e.optionMap h')
+    (h : 3 ≤ Fintype.card L') :
+    MapsTo (StableCurve.forget e.optionMap (Fintype.le_card_option_of_le_card h))
       (proj (C.three_le_card_of_isStable hC) ⁻¹' {C.toModuli hC})
       (proj h ⁻¹' {(C.forget e).toModuli (C.isStable_forget e h)}) := fun w hw ↦ by
   rw [mem_preimage, mem_singleton_iff] at hw ⊢
-  rw [proj_forget_optionMap e h h' (C.three_le_card_of_isStable hC), hw, toModuli_forget]
+  rw [proj_forget_optionMap e h (C.three_le_card_of_isStable hC), hw, toModuli_forget]
 
 /-- **Forgetting marks on the fibre is the contraction.** For a stable tree of spheres `C` and an
 embedding of labels `e : L' ↪ L` with at least three labels in `L'`, forgetting along
@@ -1101,9 +1101,8 @@ the image under `fiberHomeomorph` of `C.contraction e x`. So on the fibres of `p
 maps into each other (`mapsTo_forget_optionMap`), forgetting marks is the contraction read
 through `fiberHomeomorph` on both sides. -/
 theorem forget_fiberHomeomorph {L' : Type*} [DecidableEq L'] [Fintype L'] (e : L' ↪ L)
-    (hC : C.IsStable) (h : 3 ≤ Fintype.card L') (h' : 3 ≤ Fintype.card (Option L'))
-    (x : GluedCurve C.data) :
-    StableCurve.forget e.optionMap h' (fiberHomeomorph hC x) =
+    (hC : C.IsStable) (h : 3 ≤ Fintype.card L') (x : GluedCurve C.data) :
+    StableCurve.forget e.optionMap (Fintype.le_card_option_of_le_card h) (fiberHomeomorph hC x) =
       fiberHomeomorph (C.isStable_forget e h) (C.contraction e x) := by
   ext q
   rw [forget_apply, fiberHomeomorph_apply, fiberHomeomorph_apply, coe_toFiber, coe_toFiber,
@@ -1119,7 +1118,7 @@ theorem forget_fiberHomeomorph_of_isStable_reindex {L' : Type*} [DecidableEq L']
     (e : L' ↪ L) (hC : C.IsStable) (h : (C.reindex e).IsStable)
     (h' : 3 ≤ Fintype.card (Option L')) (x : GluedCurve C.data) :
     StableCurve.forget e.optionMap h' (fiberHomeomorph hC x) = fiberHomeomorph h x := by
-  rw [forget_fiberHomeomorph e hC ((C.reindex e).three_le_card_of_isStable h) h', contraction_def]
+  rw [forget_fiberHomeomorph e hC ((C.reindex e).three_le_card_of_isStable h), contraction_def]
   exact stabilize_stabilizeMap_of_isStable h (motive := fun C' f ↦ ∀ hs : C'.IsStable,
     (fiberHomeomorph hs (f x) : Moduli (Option L')) = fiberHomeomorph h x) (fun _ ↦ rfl) _
 
