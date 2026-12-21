@@ -109,6 +109,66 @@ theorem orientationSheafPullbackRestrictIso_def (f : C(M, N)) (U : Opens (TopCat
         (orientationSheafRestrictIso k U (E := E)).symm :=
   (rfl)
 
+/-- The isomorphisms that `orientationSheafPullbackRestrictIso` composes on the side of `N`, read
+on a compact `L ⊆ U`. Let `g : U → N` be `f` on `U`, and `s` a section of the sheaf of the
+orientation K-sheaf of `N` over an open `V`. Take the image of `s` in the sheaf pullback along `g`
+over `g⁻¹(V)`, carry it to the sheaf of the orientation K-sheaf of `U` by
+`TopCat.Sheaf.sheafEquivKSheafInversePullbackIso` and excision, and read its component on a
+compact `L ⊆ g⁻¹(V)` in `Hₙ(N, N ∖ g(L))`, `n = dim E`, through the map that `g` induces: this is
+the component of `s` on `g(L)`. -/
+theorem sheafEquivKSheafInversePullbackIso_hom_app_comp_orientationKSheafPullbackIso_kRestrict
+    (f : C(M, N)) (U : Opens (TopCat.of M)) (hU : IsOpenEmbedding (f ∘ (Subtype.val : U → M)))
+    (V : Opens (TopCat.of N)) (L : Compacts U)
+    (hL : (L : Set U) ⊆
+      (Opens.map (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M))))).obj V) :
+    haveI := ChartedSpace.locallyCompactSpace E N
+    haveI := ChartedSpace.locallyCompactSpace E U
+    (TopCat.Sheaf.pullbackPushforwardUnit
+        (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M))))
+        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)).inverse.obj
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) N E))).app (Opposite.op V) ≫
+      ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso
+          (f := TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M))))
+          hU.injective).hom.app _ ≫
+        (TopCat.sheafEquivKSheaf _ _).inverse.map
+          (TauCeti.orientationKSheafPullbackIso (M := U) (N := N) (ModuleCat.of k k) E
+            (j := f.comp (ContinuousMap.subtypeVal (U : Set M))) hU).hom).hom.app
+        (Opposite.op
+          ((Opens.map (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M))))).obj V)) ≫
+      (TauCeti.orientationKSheaf (ModuleCat.of k k) U E).obj.kRestrict _ L hL ≫
+      CategoryStruct.comp
+        (Y := (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) U (finrank ℝ E)).obj
+          (Opposite.op L))
+        (eqToHom (congrArg (fun P ↦ P.obj (Opposite.op L))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) U E)))
+        (TauCeti.localHomologyMap (ModuleCat.of k k)
+          (f.comp (ContinuousMap.subtypeVal (U : Set M)))
+          (T := (f.comp (ContinuousMap.subtypeVal (U : Set M))) '' (L : Set U))
+          (hU.injective.preimage_image _).subset (finrank ℝ E)) =
+      CategoryStruct.comp
+        (Z := (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) N (finrank ℝ E)).obj
+          (Opposite.op (L.map _ (f.comp (ContinuousMap.subtypeVal (U : Set M))).continuous)))
+        ((TauCeti.orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict V
+          (L.map _ (f.comp (ContinuousMap.subtypeVal (U : Set M))).continuous)
+          (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hL))
+        (eqToHom (congrArg (fun P ↦ P.obj
+          (Opposite.op (L.map _ (f.comp (ContinuousMap.subtypeVal (U : Set M))).continuous)))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) N E))) := by
+  have := ChartedSpace.locallyCompactSpace E N
+  have := ChartedSpace.locallyCompactSpace E U
+  -- the goal is well typed only up to unfolding the inverse of `sheafEquivKSheaf`, so the steps
+  -- are chained by hand
+  refine (TopCat.Sheaf.sheafEquivKSheafInversePullbackIso_hom_app_comp_map_app_kRestrict_assoc
+    (X := TopCat.of U) (f := TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M))))
+    hU.injective (TauCeti.orientationKSheaf (ModuleCat.of k k) N E)
+    (TauCeti.orientationKSheafPullbackIso (M := U) (N := N) (ModuleCat.of k k) E
+      (j := f.comp (ContinuousMap.subtypeVal (U : Set M))) hU).hom V L hL _).trans ?_
+  refine (whisker_eq _ (TauCeti.orientationKSheafPullbackIso_hom_hom_app_comp_localHomologyMap
+    (M := U) (N := N) (ModuleCat.of k k) E (j := f.comp (ContinuousMap.subtypeVal (U : Set M))) hU
+    (Opposite.op L))).trans ?_
+  -- both sides are `eqToHom`s between the same objects, up to `TopCat.KSheaf.pullback_obj_obj`
+  rfl
+
 
 /-- The inverse of `orientationSheafRestrictIso` read on `{x}`, for a point `x` of an open `V ⊆ U`.
 The component on `{x}` of the image of a section of the sheaf of `U` under the inverse, read in
