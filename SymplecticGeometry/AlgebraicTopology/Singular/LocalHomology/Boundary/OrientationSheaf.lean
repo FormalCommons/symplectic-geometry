@@ -800,9 +800,10 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
           (fun _ hx ↦ he.injective ((mem_singleton_iff.1 hx).trans
             (IsCollar.homeomorphCollar_image_apply e' c z' _))) d := by
     rintro _ rfl
-    simp only [eqToHom_refl, Category.id_comp]
-    exact orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap k _ _ e
-      he V ⟨_, hpI⟩ hpU _ (IsCollar.homeomorphCollar_image_apply e' c z' _).symm _ _
+    simpa only [eqToHom_refl, Category.id_comp, orientationSheafStalkIsoOfMemInterior_hom,
+      Category.assoc] using
+      orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap k _ _ e
+        he V ⟨_, hpI⟩ hpU _ (IsCollar.homeomorphCollar_image_apply e' c z' _).symm _ _
   exact ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
       (whisker_eq _ ((Category.assoc _ _ _).trans
         (whisker_eq _ (Category.assoc _ _ _))))))).symm.trans
