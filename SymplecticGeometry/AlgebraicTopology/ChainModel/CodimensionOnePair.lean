@@ -136,7 +136,7 @@ theorem stratum_lt_and_ne_iff {t s : X.Idx} (hdim : X.dim s = X.dim t + 1) (x : 
   refine ⟨fun ⟨hs, ht⟩ ↦
       ⟨_, hs, ht, X.support_e_symm_mem_subcomplex_stratum x⟩,
     fun ⟨r, hrs, hrt, hr⟩ ↦ ?_⟩
-  have hxr := (X.stratum_le_iff x r).mpr (mem_realizationPolyhedron.mpr hr)
+  have hxr := (X.stratum_le_iff_support_mem x r).mpr hr
   refine ⟨hxr.trans_lt hrs, fun hxt ↦ ?_⟩
   have h₁ := X.dim_strictMono (lt_of_le_of_ne (hxt ▸ hxr) (Ne.symm hrt))
   have h₂ := X.dim_strictMono hrs

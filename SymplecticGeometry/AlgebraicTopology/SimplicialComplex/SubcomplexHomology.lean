@@ -303,7 +303,7 @@ theorem orderedSimplicialHomologyOnIsoSingularHomology_hom_naturality
     exact h
   rw [← orderedSimplicialChainComplexOnMap_id_eq_inclusion R hid h,
     orderedSimplicialHomologyOnIsoSingularHomology_hom_naturality_simplicialMap hP R hQ _ hid,
-    SimplicialMap.polyhedronMap_id hid h]
+    SimplicialMap.polyhedronMap_id h]
 
 end TauCeti
 
