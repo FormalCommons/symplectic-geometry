@@ -375,22 +375,22 @@ theorem continuous_fderivWithin_extend_H (σ : JHSimplex ω n) (j : Fin n) :
     Continuous fun p : orderPolytope (Fin n) × ℝ × M ↦
       fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z p.2.1 p.2.2) 0)
         (orderPolytope (Fin n)) p.1 (Pi.single j 1) := by
-  obtain ⟨H', hH', hH⟩ := σ.exists_contMDiffOn_H
-  -- `H'` as a function of a point of `Fin n → ℝ` and a point of the manifold `ℝ × M`.
+  -- The family extended by `0`, as a function of a point of `Fin n → ℝ` and of `ℝ × M`.
   have hH₂ : ContMDiffOn (𝓘(ℝ, Fin n → ℝ).prod (𝓘(ℝ).prod I)) 𝓘(ℝ) (⊤ : ℕ∞)
-      (Function.uncurry fun (z : Fin n → ℝ) (q : ℝ × M) ↦ H' z q.1 q.2)
-      (orderPolytope (Fin n) ×ˢ univ) := by
-    exact hH.comp (contMDiff_fst.prodMk_space (contMDiff_fst.comp contMDiff_snd) |>.prodMk
-      (contMDiff_snd.comp contMDiff_snd)).contMDiffOn fun p hp ↦ ⟨⟨hp.1, mem_univ _⟩, mem_univ _⟩
+      (Function.uncurry fun (z : Fin n → ℝ) (q : ℝ × M) ↦
+        Function.extend Subtype.val σ.H 0 z q.1 q.2)
+      (orderPolytope (Fin n) ×ˢ univ) :=
+    σ.contMDiffOn_extend_H le_rfl contMDiffOn_fst (contMDiff_fst.comp contMDiff_snd).contMDiffOn
+      (contMDiff_snd.comp contMDiff_snd).contMDiffOn fun _ hp ↦ hp.1
   have hc := (hH₂.continuousOn_fderivWithin_fst
     (uniqueDiffOn_convex convex_orderPolytope interior_orderPolytope_nonempty) (by simp)).clm_apply
     (continuousOn_const (c := (Pi.single j 1 : Fin n → ℝ)))
-  -- On the simplex, the function extended by `0` agrees with `H'`.
-  have heq (x : orderPolytope (Fin n)) (t : ℝ) (y : M) :
-      fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z t y) 0)
-        (orderPolytope (Fin n)) x = fderivWithin ℝ (H' · t y) (orderPolytope (Fin n)) x :=
-    fderivWithin_congr (fun z hz ↦ (Subtype.val_injective.extend_apply _ _ ⟨z, hz⟩).trans
-      (by rw [← hH'])) ((Subtype.val_injective.extend_apply _ _ x).trans (by rw [← hH']))
+  -- Extending `σ.H` by `0` commutes with evaluating at `t` and `y`.
+  have heq (t : ℝ) (y : M) : Function.extend Subtype.val (fun z ↦ σ.H z t y) 0 =
+      fun z ↦ Function.extend Subtype.val σ.H 0 z t y := by
+    funext z
+    rw [Function.apply_extend (fun h : ℝ → M → ℝ ↦ h t y)]
+    simp only [Function.comp_def, Pi.zero_def]
   simp only [heq]
   exact hc.comp_continuous (continuous_subtypeVal.comp continuous_fst |>.prodMk
     continuous_snd) fun p ↦ ⟨p.1.property, mem_univ _⟩
