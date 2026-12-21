@@ -179,25 +179,6 @@ orbifolds, and the gluing proposition (Pardon, Proposition 9.2.6).
   $J$ compares the classes of the two ends for the orientations that one
   path induces on them. ERRATA entry: *The gluing proposition for stable
   maps is a hypothesis*.
-- **Convergence in `C¹`.** The plan's proof uses, without naming it, that
-  thickened maps close in the graph topology are close in `C¹` near the
-  points sent into a divisor, which is elliptic regularity for the
-  thickened equation on a moving domain. Pardon names it in Definition
-  9.2.4 and proves the convergence in the proof of Proposition B.11.5, by
-  the Gromov–Schwarz lemma and elliptic bootstrapping. Tau Ceti has
-  that regularity from bounds on derivatives, for general inhomogeneous
-  terms, on a domain with a fixed complex structure, and isothermal
-  charts for converging domain structures
-  (`TauCeti.Beltrami.exists_isothermal_charts_tendstoUniformlyOn`), but
-  those charts are only `C¹` and converge only uniformly, which the
-  regularity theorems do not accept as data. Missing are the passage
-  from closeness of graphs to bounds on energy or derivatives, and
-  either regularity for such data or charts smooth in the parameter.
-  So it is the `Prop`-valued
-  `StableMap.FibreRegularityHypothesis Jfam g n β` of `Thickening/ChartRead.lean`
-  (*`Gromov.lean`*, *The homeomorphism axiom*, step 1), an argument of the
-  homeomorphism axiom and of the milestone theorems. ERRATA entry:
-  *Convergence of thickened maps in C¹ is a hypothesis*.
 
 The hypotheses, `IsUnfoldingCover 𝒰` and `HasTransitions 𝒰` among them,
 and the orientation
@@ -230,8 +211,8 @@ data, and the cobordism argument for the independence of $J$.
   at once. Closeness in this topology is closeness of the maps in `C⁰`,
   read on the fibres of the charts; closeness of their derivatives, which
   the homeomorphism axiom needs near the points sent into a divisor, is
-  the hypothesis `FibreRegularityHypothesis` (*`Gromov.lean`*, *The
-  homeomorphism axiom*, steps 1 and 2).
+  proved from the thickened equation (*`Gromov.lean`*, *The homeomorphism
+  axiom*, steps 1 and 2).
 - **The moduli space, $I=\varnothing$.** Pardon defines the Gromov topology
   by a neighbourhood base: add marked points that kill the automorphisms,
   and take the maps whose graphs in $M\times\overline{\mathcal C}_{g,n+\ell}$
@@ -894,19 +875,16 @@ the files of `Thickening/Regular/` and `Thickening/Unfoldable.lean`.
 
 - `isOpen_range_footprintMap`, `isQuotientMap_footprintMap`: Pardon's
   homeomorphism axiom, for `h : A ⊆ B` whose data of `B \ A` have their
-  charts in `𝒰`, under `FibreRegularityHypothesis Jfam g n β` and
-  `HasTransitions 𝒰`; *The homeomorphism axiom*, below, gives the route.
+  charts in `𝒰`, under `HasTransitions 𝒰` and
+  `TamesSmoothFamily ω IP Jfam`, which step 1 uses for the smoothness of
+  `Jfam`; *The homeomorphism axiom*, below, gives the route.
   They and their steps are in the new file
   `Thickening/FootprintHomeomorph.lean`, which imports
-  `Thickening/ChartRead.lean`, `Thickening/Restrict.lean` and
+  `Thickening/FibreRegularity.lean`, `Thickening/Restrict.lean` and
   `StableMap/Transition.lean` and needs no regular locus, so that this
   file stays small. `ImplicitAtlas.lean` applies them to `↑I ⊆ ↑J` for
   `I J : Finset (UnfoldableDatum 𝒰)`, through
   `unfoldableFootprintMap`.
-- `FibreRegularityHypothesis Jfam g n β : Prop`, the analytic hypothesis
-  of the homeomorphism axiom, in `Thickening/ChartRead.lean`, since it is
-  stated with `chartRead` (*The homeomorphism axiom*, step 1). ERRATA
-  entry: *Convergence of thickened maps in C¹ is a hypothesis*.
 - `nhds_hasBasis_graph`: the agreement with Pardon's neighbourhood base.
 - `CompactnessHypothesis Jfam g n β` (*Decisions*).
 - **The index type of the atlas**, in `Thickening/Unfoldable.lean`, which
@@ -998,29 +976,40 @@ them for `A ≠ ∅` in steps 1–5 and reduces `A = ∅` to that case in step
 datum for `A = ∅`. `curveModuli g n r` has the library's final topology
 of all `classify` maps, the one in which `CurveChart.continuous_classify`
 and the open-map clause `isOpenMap_classify` hold; no step uses another
-topology on curves, and no step uses smoothness in the base of a chart
-beyond the trivializations of step 1.
+topology on curves, and smoothness in the base of a chart enters only
+through the coefficients of the equation in step 1, where nothing is
+differentiated in the base.
 
 1. **Where closeness in `C¹` comes from.** The graph topology controls
    the images of the maps, which gives closeness in `C⁰` and nothing more
    (step 2). Closeness of derivatives near a point off the nodes is
-   elliptic regularity for the thickened equation, with the domain's
-   complex structure moving along the chart: solutions that converge
-   uniformly converge in `C^∞` on compact sets off the nodes. Neither Tau
-   Ceti nor the library has this for families of domains, so it is the
-   `Prop`-valued hypothesis `FibreRegularityHypothesis Jfam g n β`, a
-   further argument of `isOpen_range_footprintMap`,
-   `isQuotientMap_footprintMap` and the milestone theorems. To state it:
+   elliptic regularity for the thickened equation, with the complex
+   structure of the domain moving along the chart. Pardon proves it in
+   the proof of his Proposition B.11.5 ([Pardon2016]), by the
+   Gromov–Schwarz lemma, bootstrapping and Arzelà–Ascoli, along his
+   gluing construction. The library proves it instead through
+   trivializations of the charts, as the theorem
+   `thickened.continuousAt_mfderiv_chartRead`, for `Jfam` with
+   `TamesSmoothFamily ω IP Jfam`; no hypothesis is added. Its statement
+   uses:
    - `NodalCurveFamily.exists_fibreChart (y₀ : Y)`, in the new file
      `StableMap/FibreChart.lean` (imports `DomainCurve.lean`): open sets
-     `V ∋ proj (incl y₀)` of the base and `D ⊆ ℂ` and `σ : B × ℂ → Y`,
-     smooth on `V ×ˢ D`, an open embedding there, with `y₀` in its image
-     and `proj (incl (σ q)) = q.1` on `V ×ˢ D`; from the field
-     `isSubmersion_proj_comp_incl` and the local normal form of a
-     submersion (the building issue takes it from Tau Ceti or Mathlib).
-     With `σ` and a point `b₀ ∈ V`, `fibreTransport σ b₀ b` carries the
-     fibre over `b₀` to the fibre over `b`, on the image of `σ`:
-     `y ↦ σ (b, (σ⁻¹ y).2)`.
+     `V ∋ proj (incl y₀)` of the base and `D ⊆ ℂ` and `σ : B × ℂ → Y`
+     with `y₀` in its image and `proj (incl (σ q)) = q.1` on `V ×ˢ D`,
+     such that `σ` is a diffeomorphism of `V ×ˢ D` onto an open subset
+     of `Y`: smooth there, an open embedding there, and with smooth
+     inverse on its image, or what is the same, with invertible
+     differential at every point of `V ×ˢ D`. The local normal form of a
+     submersion gives this, from the field `isSubmersion_proj_comp_incl`
+     (the building issue takes it from Tau Ceti or Mathlib). A smooth
+     open embedding alone would not do: for
+     `σ (b, (x, y)) = (b, (x³ + (Re b)² x, y))` in an affine coordinate
+     of a fibre of `ℙ¹`, the transport below reads the identity map as
+     `X ↦ X + (Re b)² ∛X`, which is not differentiable at `X = 0`. Only
+     such `σ` are trivializations below. With `σ` and a point `b₀ ∈ V`,
+     `fibreTransport σ b₀ b` carries the fibre over `b₀` to the fibre
+     over `b`, on the image of `σ`: `y ↦ σ (b, (σ⁻¹ y).2)`, a
+     diffeomorphism between open sets of the two fibres.
    - `thickened.chartBase A α : thickened A → α.val.chart.B`, the class of
      `x.b α` (well defined by `b_eq_of_hom`), and
      `thickened.chartRead A α c : α.val.chart.Y → M`: at a point `y` over
@@ -1030,7 +1019,9 @@ beyond the trivializations of step 1.
      `chartRead A α (mk x) y = x.u z` when `chartPoint x α z = incl y`.
      Both in `Thickening/ChartRead.lean`, which imports
      `Thickening/Topology.lean` and `StableMap/FibreChart.lean`.
-   - The field `continuousAt_mfderiv`: for `A ≠ ∅`, `α ∈ A`, `c₀`, a
+   - `thickened.continuousAt_mfderiv_chartRead`, in the new file
+     `Thickening/FibreRegularity.lean`, which imports
+     `Thickening/ChartRead.lean`: for `A ≠ ∅`, `α ∈ A`, `c₀`, a
      trivialization `σ` as above at a point over `b₀ := chartBase A α c₀`,
      an open set `Z` of one component `C i` of the normalization of a
      representative `x₀` of `c₀`, off the flag points, whose image under
@@ -1043,51 +1034,81 @@ beyond the trivializations of step 1.
      at `(c₀, z₀)`. At `c = c₀` the slice is `x₀.u` near `z₀`, so its
      derivative at `z₀` is that of `x₀.u`, with no comparison of the
      normalization with the fibre needed.
+
    These are exactly the hypotheses `hd` and `hc` of the library's
    `exists_continuousOn_mem_range_transverse_continuation`, which takes a
-   topological parameter; the hypothesis says nothing at the nodes, which
-   transverse points avoid. It is expected to hold when `Jfam` is
-   `TamesSmoothFamily`: the thickened equation is an inhomogeneous
-   Cauchy–Riemann equation whose inhomogeneous term is smooth in the
-   point of the total space and in `u`, and Pardon proves that its
-   solutions converging uniformly to a solution converge in `C^∞` off
-   the nodes, by the Gromov–Schwarz lemma and elliptic bootstrapping
-   ([Pardon2016], proof of Proposition B.11.5). That argument is made
-   along his gluing construction rather than through the trivializations
-   above. Tau Ceti has the regularity on a domain whose complex
-   structure is fixed.
-   `TauCeti.Floer.tendstoLocallyUniformlyOn_fderiv_of_stdComplexLineImag_sub_parametric`
-   upgrades pointwise convergence of smooth solutions on `ℝ × ℝ`, with
-   derivatives bounded on compacts, to convergence in `C¹`, for an
-   arbitrary inhomogeneous term, when `J` and the term are `C¹` jointly
-   in the point, the target and a finite-dimensional parameter; the
-   `_parametric` theorems
-   `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiffOn_and_isComplexLinearMap_of_tendstoLocallyUniformlyOn_parametric`
-   and
-   `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiffOn_and_isComplexLinearMap_of_eventually_floerEnergyDensity_le_parametric`
-   start instead from energy, through
-   `TauCeti.SymplecticForm.exists_forall_norm_fderiv_le_of_isCompact_of_setLIntegral_floerEnergyDensity_le`,
-   and only that step needs Hamiltonian terms `X_{K_s} ds + X_{K_t} dt`.
-   `TauCeti.tendstoLocallyUniformlyOn_iteratedFDeriv_of_isWeakPseudoholomorphicOn`
-   gives convergence in `C^ℓ` in charts of maps into a manifold, from
-   `C⁰` convergence and `Lᵖ` bounds (`p > 2`) on the derivatives, for
-   general `InhomogeneousTerm`s converging in `C^ℓ`. The library's
-   `Distribution.IsLocallySobolevAt.of_ellipticSystem` bootstraps. Read
-   through the trivializations, the structure `j_b` of the fibre moves
-   with `b`; `TauCeti.Beltrami.exists_isothermal_charts_tendstoUniformlyOn`
-   along `𝓝 b₀` gives isothermal charts for the `j_b` on one
-   neighbourhood, which make `j_b` standard. Those charts are only `C¹`
-   in `z` and converge in `b` only uniformly with their derivatives, so
-   through them the solutions are only `C¹`, a pulled-back
-   inhomogeneous term, which carries the inverse derivative of a chart,
-   is only `C⁰` in `z`, and no datum is `C¹` in a finite-dimensional
-   parameter: the theorems above do not take such data. What is missing
-   is the passage from closeness in the Vietoris topology of graphs to
-   bounds on energy or derivatives (`Lᵖ` or uniform), which no
-   declaration of Tau Ceti, the library or Mathlib gives, and either
-   regularity theorems for data and solutions of that low regularity or
-   isothermal charts depending smoothly on `(b, z)`. Hence the
-   hypothesis.
+   topological parameter; the theorem says nothing at the nodes, which
+   transverse points avoid. Its proof runs along sequences `c k → c₀`,
+   `z k → z₀`: `thickened A` is first countable, since `graph` induces
+   its topology from `P`, the compact subsets of `M × ∀ α : A, 𝒞 α`, on
+   which the Vietoris topology is that of the Hausdorff distance, and
+   `E_A` (the building issue assumes `P` and `M` metrizable if the
+   standing assumptions do not give it). Its parts:
+   - (a) **Graph coordinates.** On a disc around the point of the fibre of
+      `α` over `z₀`, read through `σ`, write the point of `c` over `w` as
+      `W_c w = (v, u)`: `u` is the map and `v = (v_γ)_{γ ∈ A}` are the
+      `γ`-coordinates of the point, read in trivializations of the same
+      kind of the charts of the `γ`; for `γ = α`, `v_α w = w`. Off the
+      flag points no `γ`-coordinate is a node, so these trivializations
+      exist, and all components converge locally uniformly along the
+      sequence, by step 2.
+   - (b) **One structure and no inhomogeneous term.** Let `j` be the fibre
+      complex structures of the charts and `λ` the perturbation terms
+      `λ_γ (e_γ)`, both read in these trivializations. Then
+      `J̃ (w, h) = (j w, J (h + λ w) − λ (j w))` is `j ⊕ J` conjugated by
+      the shear `(w, h) ↦ (w, h + λ w)`, so `J̃² = −1`. The `v_γ` are
+      holomorphic, as restrictions of the isomorphisms `φ γ`, and the
+      thickened equation says that `du + λ dv` is complex linear, so
+      `W_c` is `J̃`-holomorphic, with no inhomogeneous term. `J̃` is
+      smooth in the target point, the bases `chartBase A γ c`, the
+      vectors `e γ` and the parameter `p`, because `Jfam`, the charts,
+      the perturbations and the inverses of the trivializations are; it
+      does not depend on the point of the domain, and along the sequence
+      it converges in every `C^ℓ` on compact sets. In a coordinate patch
+      of `M` at `x₀.u z₀`, cut off outside a compact set of the target
+      that contains the images, it is a smooth field on `ℂ × V` for a
+      real vector space `V`, as Tau Ceti's theorems take it; they ask
+      `J̃² = −1` only along the maps.
+   - (c) **A standard domain.** The structure of the domain disc is the
+      structure `j_b` of the fibre over `b = chartBase A α c`, read
+      through `σ`, smooth in `(b, w)`; so its Beltrami coefficients are
+      Lipschitz on a common disc with one constant near `b₀` and converge
+      uniformly.
+      `TauCeti.Beltrami.exists_isothermal_charts_tendstoUniformlyOn`
+      (exponent `1`, after a reflection of `ℂ` if `σ` reverses the
+      orientation of the fibres) gives isothermal charts `ε k → ε₀`,
+      with derivatives converging uniformly, on one neighbourhood; on a
+      smaller common disc their inverses converge in `C¹` too. Each
+      `W_{c k} ∘ (ε k)⁻¹` is `C¹` and solves the equation of `J̃` with
+      the standard structure, so it is a weak solution, with `η = 0`, by
+      `TauCeti.isWeakCauchyRiemannOn_of_contDiffOn`.
+   - (d) **Bounds on derivatives from closeness in `C⁰`.** A lemma on Tau
+      Ceti's equation, public, in the new file
+      `Analysis/Complex/CauchyRiemann/DerivativeBound.lean`, in the
+      namespace `TauCeti`:
+      `exists_norm_fderiv_le_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn`.
+      For `C¹` weak solutions `u n` on `Ω` of `∂ₛu + J n ∂ₜu = 0`, with
+      `J n` smooth and converging in `C^ℓ`, `1 ≤ ℓ`, on compact sets,
+      that converge locally uniformly on `Ω`, the derivatives are
+      bounded on every compact subset of `Ω`, uniformly in `n`. If not,
+      `TauCeti.exists_tendsto_hofer` (`Analysis/Hofer.lean`), applied to
+      `‖du n‖` near a point where they blow up, gives centres and radii;
+      rescaled at the centres by the reciprocal of the norm of the
+      derivative there, the maps solve the equation for rescaled
+      structures, which converge in `C^ℓ` on compact sets, on discs of
+      radii tending to infinity, with derivative at most `2` and of norm
+      `1` at `0`, and converge locally uniformly to a constant.
+      `TauCeti.exists_subseq_tendstoLocallyUniformlyOn_of_isWeakCauchyRiemannOn_of_norm_fderiv_le`
+      (`p = 3`, `η = 0`) gives a subsequence that converges in `C¹`, to
+      that constant, against the norm `1` at `0`.
+   - (e) **Convergence in `C¹`.** With these bounds the same theorem gives,
+      in every subsequence, a further one that converges in `C¹`, and
+      the limit is `W_{c₀} ∘ ε₀⁻¹`, the limit in `C⁰`; so the whole
+      sequence converges in `C¹`. Its component `v_α` is `(ε k)⁻¹`, so
+      composing back with `ε k` the maps `f (c k, ·)` converge in `C¹`
+      near `z₀`, read through `lift`, which gives the continuity of the
+      derivatives at `(c₀, z₀)`. Each slice is smooth near `z₀`, since
+      the maps of thickened maps are smooth and `σ` is a diffeomorphism.
 2. **Closeness in `C⁰`**, proved, in `Thickening/ChartRead.lean`:
    `thickened.continuous_chartBase` for `A ≠ ∅`, since the image of
    `chartImage` under the projection to the base of `α` is the point
@@ -1271,7 +1292,7 @@ and *Virtual fundamental class*.
   the integer pairing in the library and Tau Ceti). The formula is used
   for every $(g,n)$, stable or not, as in the plan.
 - `atlas (hdm : DeligneMumfordHypothesis g n) (h𝒰 : IsUnfoldingCover 𝒰)
-  (ht : HasTransitions 𝒰) (hr : FibreRegularityHypothesis …)
+  (ht : HasTransitions 𝒰)
   (hc : CompactnessHypothesis …)
   (hg : GluingHypothesis 𝒰 Jfam ∅ (virtualDim m g n β) β) :
   TauCeti.ImplicitAtlas (fun α ↦ α.val.chart.Γ) UnfoldableDatum.E
@@ -1477,27 +1498,36 @@ In order; each names what it waits for.
     `fibreTransport` with its lemmas. Waits for 4.
 8b. `StableMap/Transition.lean`: `CurveChart.remark`,
     `CurveChart.Transition` and `StableMap.HasTransitions`. Waits for 6a.
-8c. `Thickening/ChartRead.lean`: `chartBase`, `chartRead`, the lemmas of
-    `C⁰` closeness and `FibreRegularityHypothesis` (*The homeomorphism
-    axiom*, steps 1–2). Waits for 6 and 8a.
-8d. `Thickening/FootprintHomeomorph.lean`: the persistence of transverse
+8c. `Thickening/ChartRead.lean`: `chartBase`, `chartRead` and the lemmas
+    of `C⁰` closeness (*The homeomorphism axiom*, steps 1–2). Waits for
+    6 and 8a.
+8d. `Analysis/Complex/CauchyRiemann/DerivativeBound.lean`: the bound on
+    derivatives by rescaling (step 1, part (d)). Waits for nothing in
+    this part.
+8e. `Thickening/FibreRegularity.lean`: the graph coordinates, the
+    structure `J̃` and the equation of `W_c` (step 1, parts (a)–(b)).
+    Waits for 8c.
+8f. `Thickening/FibreRegularity.lean`: the standard domain and
+    `thickened.continuousAt_mfderiv_chartRead` (step 1, parts (c) and
+    (e)). Waits for 8d and 8e.
+8g. `Thickening/FootprintHomeomorph.lean`: the persistence of transverse
     intersections, `thickened.eventually_isTransverse` (step 3). Waits
-    for 8c.
-8e. `Thickening/FootprintHomeomorph.lean`: `thickened.exists_extend`,
+    for 8f.
+8h. `Thickening/FootprintHomeomorph.lean`: `thickened.exists_extend`,
     `thickened.continuousAt_extend`, and both theorems for `A ≠ ∅`
-    (steps 4–5). Waits for 8b, 8d and the continuity of the footprint
+    (steps 4–5). Waits for 8b, 8g and the continuity of the footprint
     maps (#22027).
-8f. `Thickening/Restrict.lean`: `exists_restrict_eq_of_isIsomorphic`;
+8i. `Thickening/Restrict.lean`: `exists_restrict_eq_of_isIsomorphic`;
     `Thickening/FootprintHomeomorph.lean`: the case `A = ∅` and both
-    theorems for all `A` (step 6). Waits for 8e.
-8g. `Thickening/FootprintMap.lean`: `footprintMap_eq_footprintMap_iff`
+    theorems for all `A` (step 6). Waits for 8h.
+8j. `Thickening/FootprintMap.lean`: `footprintMap_eq_footprintMap_iff`
     (step 5, last part). Waits for 6.
 9. `Stabilization.lean`, with `IsUnfoldingCover` in `DeligneMumford.lean`.
    Waits for 3 and 7.
 10. `ImplicitAtlas.lean`: `virtualDim`, `atlas` and `atlasWithBoundary`
     over `UnfoldableDatum 𝒰`, local
     orientability, `GluingOrientation` and the trivialization. Waits for
-    7, 8, 8f, 8g, 9, `Topology/ImplicitAtlas/OrientationSheaf.lean` of *Virtual
+    7, 8, 8i, 8j, 9, `Topology/ImplicitAtlas/OrientationSheaf.lean` of *Virtual
     fundamental class* (#17424), for `GluingOrientation`, and
     `Topology/ImplicitAtlas/Union.lean` of *Virtual fundamental class*
     (#17430), for the boundary atlas of `atlasWithBoundary`.
