@@ -231,24 +231,10 @@ theorem localHomologyCrossAt_comp_singularHomologyCoefficientMap_uliftTensorSelf
       TopPair.singularHomologyCoefficientMap (ModuleCat.uliftTensorSelfIso ℤ).inv _ n =
       TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
         (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q n h := by
-  have key : TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
-        (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q n h ≫
-      TopPair.singularHomologyCoefficientMap (ModuleCat.uliftTensorSelfIso ℤ).hom _ n ≫
-      TopPair.singularHomologyMap
-        (TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y) ≫
-          TopPair.ofSubsetMap _
-            (mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl x y)) _ n ≫
-      TopPair.singularHomologyCoefficientMap (ModuleCat.uliftTensorSelfIso ℤ).inv _ n =
-      TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
-        (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q n h := by
-    rw [← TopPair.prodComplSingletonIso_hom, ← TopPair.prodComplSingletonIso_inv, Iso.hom_inv_id,
-      TopPair.singularHomologyMap_id, Category.id_comp,
-      TopPair.singularHomologyCoefficientMap_hom_inv_id, Category.comp_id]
-  rw [TopPair.singularHomologyMap_comp
-    (TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y))] at key
-  rw [localHomologyCrossAt_eq, Category.assoc, Category.assoc]
-  -- `localHomology` is an abbreviation for the homology of the pair, so `key` is the goal.
-  exact key
+  rw [localHomologyCrossAt_eq, ← TopPair.prodComplSingletonIso_hom,
+    ← TopPair.prodComplSingletonIso_inv, Category.assoc, Category.assoc,
+    ← TopPair.singularHomologyMapIso_hom, ← TopPair.singularHomologyMapIso_inv,
+    Iso.hom_inv_id_assoc, TopPair.singularHomologyCoefficientMap_hom_inv_id, Category.comp_id]
 
 /-- **The cross product of local homology classes on absolute classes.** For `a ∈ Hₚ(X; ℤ)` and
 `b ∈ H_q(Y; ℤ)`, the cross product of their images in the local homology at `x` and `y` is the
