@@ -288,8 +288,7 @@ private theorem hasDerivAt_smul_multipointReading (q : κ → Σ i, C i)
   have h (w : Σ i, C i) :
       HasDerivAt (F := E') (fun t ↦ extChartAt I (u 0 w) (u t w)) (variation I u w) 0 := by
     have hγ : MDifferentiableAt 𝓘(ℝ) I (fun t ↦ u t w) 0 :=
-      ((hu.contMDiffAt (n := 1) w.1 (0, w.2)).comp (0 : ℝ)
-        (contMDiffAt_id.prodMk contMDiffAt_const)).mdifferentiableAt (by simp)
+      (hu.contMDiff_apply_left w).mdifferentiableAt (by simp)
     rw [variation_apply]
     exact TauCeti.Manifold.hasDerivAt_extChartAt_comp_curve
       (TauCeti.Manifold.hasMFDerivAt_curveVelocity hγ)
