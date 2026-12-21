@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
-public import TauCeti.Analysis.Calculus.Morse.Cerf.BirthDeath.Point
+public import TauCeti.Geometry.Manifold.Morse.Cerf.BirthDeathPoint
 import SymplecticGeometry.Analysis.Calculus.Morse.BirthDeathNormalForm
 import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Derivatives
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
@@ -17,20 +17,20 @@ import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 Let `f` be a function on a finite-dimensional manifold, smooth near a point `x`, and read it in
 the preferred chart at `x` as `F = f ∘ (extChartAt 𝓘(ℝ, E) x).symm` near
-`u = extChartAt 𝓘(ℝ, E) x x`. If `u` is a birth–death point of `F` in the sense of Tau Ceti's
-`TauCeti.IsBirthDeathPoint` (a critical point at which the kernel of the Hessian of `F` is a line
-`ℝ ∙ e` and the third derivative `D³F(u)(e, e, e)` is nonzero), then `x` is the centre of a
-birth–death chart of `f` (`SymplecticGeometry.nonempty_birthDeathChart_of_isBirthDeathPoint`). With
-the converse, `SymplecticGeometry.BirthDeathChart.isBirthDeathPoint_comp_extChartAt_symm`, this
-characterizes the centres of birth–death charts
-(`SymplecticGeometry.nonempty_birthDeathChart_iff_isBirthDeathPoint`).
+`u = extChartAt 𝓘(ℝ, E) x x`. If `x` is a birth–death point of `f` in the sense of Tau Ceti's
+`TauCeti.IsManifoldBirthDeathPoint`, that is, `u` is a critical point of `F` at which the kernel
+of the Hessian of `F` is a line `ℝ ∙ e` and the third derivative `D³F(u)(e, e, e)` is nonzero
+(`TauCeti.IsBirthDeathPoint`), then `x` is the centre of a birth–death chart of `f`
+(`SymplecticGeometry.nonempty_birthDeathChart_of_isManifoldBirthDeathPoint`). With the converse,
+`SymplecticGeometry.BirthDeathChart.isManifoldBirthDeathPoint`, this characterizes the centres of
+birth–death charts (`SymplecticGeometry.nonempty_birthDeathChart_iff_isManifoldBirthDeathPoint`).
 
 ## Main results
 
-* `SymplecticGeometry.nonempty_birthDeathChart_of_isBirthDeathPoint`: a birth–death point in the
-  preferred chart is the centre of a birth–death chart.
-* `SymplecticGeometry.nonempty_birthDeathChart_iff_isBirthDeathPoint`: `f` has a birth–death chart
-  at `x` if and only if `u` is a birth–death point of `F`.
+* `SymplecticGeometry.nonempty_birthDeathChart_of_isManifoldBirthDeathPoint`: a birth–death point
+  is the centre of a birth–death chart.
+* `SymplecticGeometry.nonempty_birthDeathChart_iff_isManifoldBirthDeathPoint`: `f` has a
+  birth–death chart at `x` if and only if `x` is a birth–death point of `f`.
 
 ## Implementation notes
 
@@ -64,14 +64,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
   {f : M → ℝ} {x : M}
 
-/-- **Birth–death charts from a birth–death point in the chart.** Let `f` be smooth near `x`, on a
-manifold modelled on a finite-dimensional real normed space `E`, and let
-`F = f ∘ (extChartAt 𝓘(ℝ, E) x).symm` be `f` read in the preferred chart at `x`. If
-`u = extChartAt 𝓘(ℝ, E) x x` is a birth–death point of `F` (`TauCeti.IsBirthDeathPoint`), then
-`f` has a birth–death chart at `x`. -/
-theorem nonempty_birthDeathChart_of_isBirthDeathPoint
+/-- **Birth–death charts at birth–death points.** Let `f` be smooth near `x`, on a manifold
+modelled on a finite-dimensional real normed space `E`. If `x` is a birth–death point of `f`
+(`TauCeti.IsManifoldBirthDeathPoint`: `f` read in the preferred chart at `x` has a birth–death
+point there), then `f` has a birth–death chart at `x`. -/
+theorem nonempty_birthDeathChart_of_isManifoldBirthDeathPoint
     (hf : ∀ᶠ y in 𝓝 x, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) ∞ f y)
-    (hx : IsBirthDeathPoint (f ∘ (extChartAt 𝓘(ℝ, E) x).symm) (extChartAt 𝓘(ℝ, E) x x)) :
+    (hx : IsManifoldBirthDeathPoint 𝓘(ℝ, E) f x) :
     Nonempty (BirthDeathChart E f x) := by
   -- `f` read in the preferred chart is smooth near `u`.
   obtain ⟨s, hfs, hsopen, hxs⟩ := _root_.eventually_nhds_iff.1 hf
@@ -88,7 +87,7 @@ theorem nonempty_birthDeathChart_of_isBirthDeathPoint
   -- The normal form in the model space.
   obtain ⟨m, σ, Φ, hm, hσ, huΦ, hΦu, hΦ, hΦsymm, hFΦ⟩ :=
     hF.exists_openPartialHomeomorph_eq_add_pow_three_div_three_add_sum_sq (hU.mem_nhds huU)
-      hx
+      (isManifoldBirthDeathPoint_iff.1 hx)
   -- The coordinates `(a, √2 b)` of `ℝ × ℝᵐ`, read in `Fin (dim E) → ℝ`.
   have h2 : Real.sqrt 2 ≠ 0 := by positivity
   let G : (ℝ × EuclideanSpace ℝ (Fin m)) ≃ₗ[ℝ] (Fin (finrank ℝ E) → ℝ) :=
@@ -156,16 +155,15 @@ theorem nonempty_birthDeathChart_of_isBirthDeathPoint
       | succ j => rw [Fin.cons_succ]; rcases hσ j with h | h <;> simp [h]
     eq_add := fun y ↦ by simp }⟩
 
-/-- **Birth–death charts are recognized in the preferred chart.** Let `f` be smooth near `x`, on a
+/-- **Birth–death charts are recognized by birth–death points.** Let `f` be smooth near `x`, on a
 manifold modelled on a finite-dimensional real normed space `E`. Then `f` has a birth–death chart
-at `x` if and only if `extChartAt 𝓘(ℝ, E) x x` is a birth–death point
-(`TauCeti.IsBirthDeathPoint`) of `f` read in the preferred chart at `x`. -/
-theorem nonempty_birthDeathChart_iff_isBirthDeathPoint
+at `x` if and only if `x` is a birth–death point of `f` (`TauCeti.IsManifoldBirthDeathPoint`). -/
+theorem nonempty_birthDeathChart_iff_isManifoldBirthDeathPoint
     (hf : ∀ᶠ y in 𝓝 x, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) ∞ f y) :
     Nonempty (BirthDeathChart E f x) ↔
-      IsBirthDeathPoint (f ∘ (extChartAt 𝓘(ℝ, E) x).symm) (extChartAt 𝓘(ℝ, E) x x) :=
-  ⟨fun ⟨φ⟩ ↦ φ.isBirthDeathPoint_comp_extChartAt_symm,
-    nonempty_birthDeathChart_of_isBirthDeathPoint hf⟩
+      IsManifoldBirthDeathPoint 𝓘(ℝ, E) f x :=
+  ⟨fun ⟨φ⟩ ↦ φ.isManifoldBirthDeathPoint,
+    nonempty_birthDeathChart_of_isManifoldBirthDeathPoint hf⟩
 
 end SymplecticGeometry
 
