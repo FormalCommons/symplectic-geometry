@@ -13,10 +13,9 @@ import TauCeti.Topology.Compactness.SigmaCompact
 
 In a locally compact space, a compact set `K` contained in an open set `U` has an open
 neighbourhood inside `U` that is σ-compact
-(`IsCompact.exists_isOpen_isSigmaCompact_subset`). Applying Mathlib's `exists_compact_between`
-repeatedly gives compact sets `K = L₀ ⊆ interior L₁ ⊆ L₁ ⊆ interior L₂ ⊆ ⋯` inside `U`, and their
-union is σ-compact, and open by Tau Ceti's `TauCeti.isOpen_of_subset_interior_succ`. No
-separation axiom is needed.
+(`IsCompact.exists_isOpen_isSigmaCompact_subset`). This adds `V ⊆ U` to Tau Ceti's
+`IsCompact.exists_isOpen_isSigmaCompact_superset`, and is proved by applying that lemma in the
+subspace `U`, which is locally compact since it is open. No separation axiom is needed.
 
 ## Main results
 
@@ -35,17 +34,8 @@ neighbourhood `V ⊆ U` that is σ-compact. -/
 theorem IsCompact.exists_isOpen_isSigmaCompact_subset [LocallyCompactSpace X] {K U : Set X}
     (hK : IsCompact K) (hU : IsOpen U) (hKU : K ⊆ U) :
     ∃ V, IsOpen V ∧ K ⊆ V ∧ V ⊆ U ∧ IsSigmaCompact V := by
-  -- A compact `L ⊆ U` lies in the interior of a larger compact subset of `U`.
-  have step (L : {L : Set X // IsCompact L ∧ L ⊆ U}) :
-      ∃ L' : {L : Set X // IsCompact L ∧ L ⊆ U}, L.val ⊆ interior L'.val := by
-    obtain ⟨L', hL', hLL', hL'U⟩ := exists_compact_between L.property.1 hU L.property.2
-    exact ⟨⟨L', hL', hL'U⟩, hLL'⟩
-  choose next hnext using step
-  let L : ℕ → {L : Set X // IsCompact L ∧ L ⊆ U} := fun n ↦ next^[n] ⟨K, hK, hKU⟩
-  have hL (n : ℕ) : (L n).val ⊆ interior (L (n + 1)).val := by
-    simp only [L, Function.iterate_succ_apply']
-    exact hnext _
-  exact ⟨⋃ n, (L n).val,
-    TauCeti.isOpen_of_subset_interior_succ (subset_iUnion (fun n ↦ (L n).val)) hL subset_rfl,
-    subset_iUnion (fun n ↦ (L n).val) 0, iUnion_subset fun n ↦ (L n).property.2,
-    isSigmaCompact_iUnion_of_isCompact _ fun n ↦ (L n).property.1⟩
+  have : LocallyCompactSpace U := hU.locallyCompactSpace
+  obtain ⟨V, hV, hσ, hKV⟩ := (hU.isOpenEmbedding_subtypeVal.isInducing.isCompact_preimage'
+    hK (by simpa using hKU)).exists_isOpen_isSigmaCompact_superset
+  exact ⟨(↑) '' V, hU.isOpenMap_subtypeVal V hV, fun x hx ↦ ⟨⟨x, hKU hx⟩, hKV hx, rfl⟩,
+    fun _ ⟨x, _, hx⟩ ↦ hx ▸ x.property, hσ.image continuous_subtypeVal⟩
