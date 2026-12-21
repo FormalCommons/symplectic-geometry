@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
 import Mathlib.Algebra.Ring.Periodic
-import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 
 /-!
 # The Floer data along the shifted cylinders of a trajectory
@@ -44,7 +43,7 @@ one family of parameters then carries the data of every cylinder of every trajec
   point at time `c` of the flow line of the cylinder `i` of a trajectory, then the shifted map
   `(s, t) ↦ x.cylinderMap i (c + s, t)` solves the Floer equation for the data at `r`, written as
   complex linearity of its perturbed derivative, as the parametric compactness theorem takes it.
-  It follows from `Floer.Trajectory.floerOperator_cylinderMap` and Tau Ceti's
+  It follows from `Floer.Trajectory.isComplexLinearMap_perturbedMFDeriv_cylinderMap` and Tau Ceti's
   `TauCeti.SmoothTwoForm.perturbedMFDeriv_comp_add_right`; the proof adapts that of Tau Ceti's
   `TauCeti.SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_comp_add_right`, with the data
   translated together with the map instead of being invariant under the translation.
@@ -175,11 +174,7 @@ theorem isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt (φ : P → ord
   have hshift (w : ℝ × ℝ) : (c + w.1, w.2) = w + (c, 0) := by
     rw [Prod.ext_iff, Prod.fst_add, Prod.snd_add, add_zero, add_comm]
     exact ⟨rfl, rfl⟩
-  have hu : MDifferentiableAt 𝓘(ℝ, ℝ × ℝ) I (x.cylinderMap i) (z + (c, 0)) :=
-    ((x.contMDiff_cylinderMap i).mdifferentiable (by simp)).mdifferentiableAt
-  have hF := (ω.floerOperator_toEndomorphism_eq_zero_iff
-    (fun w ↦ σ.J ((x.flowLine i).curve w.1)) _ _ hu).1
-    (x.floerOperator_cylinderMap i (z + (c, 0)))
+  have hF := x.isComplexLinearMap_perturbedMFDeriv_cylinderMap i (z + (c, 0))
   have hK : σ.cylinderKt φ r = fun w ↦ σ.flowLineHamiltonian (x.flowLine i) (w + (c, 0)) :=
     funext fun w ↦ by rw [JHSimplex.cylinderKt_eq_of_eq σ φ h, hshift]
   have hu' : (fun w ↦ x.cylinderMap i (c + w.1, w.2)) = fun w ↦ x.cylinderMap i (w + (c, 0)) :=

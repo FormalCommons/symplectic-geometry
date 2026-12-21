@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import TauCeti.Topology.Homotopy.CylinderLoops
-import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Topology.Homotopy.CylinderLoopHomotopy
 import SymplecticGeometry.Topology.Algebra.Periodic
 
@@ -107,10 +106,7 @@ theorem isComplexLinearMap_perturbedMFDeriv_of_eq (i : Fin (x.domain.length + 1)
       ((σ.vertexJ v).almostComplexStructureAt (x.cylinderMap i (s, t)))
       (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ (-σ.vertexH v) w.2) (x.cylinderMap i)
         (s, t)).toLinearMap := by
-  have hu : MDifferentiableAt 𝓘(ℝ, ℝ × ℝ) I (x.cylinderMap i) (s, t) :=
-    ((x.contMDiff_cylinderMap i).mdifferentiable (by simp)).mdifferentiableAt
-  have h := (ω.floerOperator_toEndomorphism_eq_zero_iff (fun w ↦ σ.J ((x.flowLine i).curve w.1))
-    _ _ hu).1 (x.floerOperator_cylinderMap i (s, t))
+  have h := x.isComplexLinearMap_perturbedMFDeriv_cylinderMap i (s, t)
   rwa [hJ, ω.perturbedMFDeriv_congr_perturbation (Ks' := fun _ _ ↦ 0)
     (Kt' := fun w ↦ (-σ.vertexH v) w.2) _ rfl (hH.trans (Pi.neg_apply _ _).symm)] at h
 
