@@ -1074,6 +1074,25 @@ theorem markDirection_apply (ys : Fin α.val.r → M) (k : Fin α.val.r) :
       (x.markCorrection α k (x.markDisplacement α k (ys k))) :=
   (rfl)
 
+/-- The linear map behind the `k`-th entry of the motion of the extra marks: the mark correction
+(`ThickenedMap.markCorrection`) followed by the differential of `x.φ α` at the `k`-th extra mark,
+read as a map `ℂ →L[ℝ] ℂ`. -/
+def markDirectionL (k : Fin α.val.r) : F →L[ℝ] ℂ :=
+  LinearMap.toContinuousLinearMap
+    ((mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr k)) :
+      ℂ →L[ℝ] ℂ).toLinearMap ∘ₗ x.markCorrection α k)
+
+theorem markDirectionL_apply (k : Fin α.val.r) (v : F) :
+    x.markDirectionL α k v = mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr k))
+      (x.markCorrection α k v) :=
+  (rfl)
+
+/-- The `k`-th entry of the motion of the extra marks is `ThickenedMap.markDirectionL` applied to
+the displacement of `ys k`. -/
+theorem markDirection_apply_eq_markDirectionL (ys : Fin α.val.r → M) (k : Fin α.val.r) :
+    x.markDirection α ys k = x.markDirectionL α k (x.markDisplacement α k (ys k)) :=
+  (x.markDirectionL_apply α k _).symm
+
 /-- At the values of `x.u` at the extra marks, the extra marks do not move. -/
 @[simp]
 theorem markDirection_u : x.markDirection α (fun k ↦ x.u ((x.marking α).point (.inr k))) = 0 := by
@@ -1129,14 +1148,8 @@ theorem contMDiff_markDirection :
     ContMDiff (ModelWithCorners.pi fun _ : Fin α.val.r ↦ I) 𝓘(ℝ, Fin α.val.r → ℂ) ∞
       (x.markDirection α) := by
   refine contMDiff_pi_module_iff.2 fun k ↦ ?_
-  refine (((LinearMap.toContinuousLinearMap
-    ((mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr k)) :
-      ℂ →L[ℝ] ℂ).toLinearMap ∘ₗ x.markCorrection α k)).contMDiff.comp
-    (x.contMDiff_markDisplacement α k)).comp (contMDiff_apply (i := k))).congr fun ys ↦ ?_
-  rw [markDirection_apply]
-  -- The two sides agree only up to the identification of the tangent spaces of the curve with
-  -- `ℂ`, under which the differential of `x.φ α` is read as a map `ℂ →L[ℝ] ℂ`.
-  rfl
+  exact (((x.markDirectionL α k).contMDiff.comp (x.contMDiff_markDisplacement α k)).comp
+    (contMDiff_apply (i := k))).congr fun ys ↦ x.markDirection_apply_eq_markDirectionL α ys k
 
 /-- **The mark terms are multipoint terms**: for each `e`, they are complex antilinear, and their
 reading in a trivialization of the tangent bundle of `M` is smooth in the target point and the
@@ -1314,23 +1327,17 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks (hu : IsSmoothFamily I u)
   set σ := (x.φ α).perm.symm
   set D : Fin α.val.r → ℝ → F :=
     fun k t ↦ x.markDisplacement α k (u t ((x.marking α).point (.inr k)))
-  set L : Fin α.val.r → F →L[ℝ] ℂ := fun k ↦ LinearMap.toContinuousLinearMap
-    ((mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr k)) :
-      ℂ →L[ℝ] ℂ).toLinearMap ∘ₗ x.markCorrection α k)
   have hD (k : Fin α.val.r) : DifferentiableAt ℝ (D k) 0 :=
     mdifferentiableAt_iff_differentiableAt.1 <| (((x.contMDiff_markDisplacement α k).comp
       ((isSmoothFamily_iff.1 hu _).comp (contMDiff_id.prodMk contMDiff_const))).mdifferentiable
         (by simp)) 0
   have hG : HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, Fin α.val.r → ℂ)
       (fun t ↦ x.markDirection α (fun k ↦ u t ((x.marking α).point (.inr k))) ∘ σ) 0
-      (ContinuousLinearMap.pi fun j ↦ L (σ j) ∘L fderiv ℝ (D (σ j)) 0) := by
+      (ContinuousLinearMap.pi fun j ↦ x.markDirectionL α (σ j) ∘L fderiv ℝ (D (σ j)) 0) := by
     refine hasMFDerivAt_iff_hasFDerivAt.2 (hasFDerivAt_pi.2 fun j ↦
-      ((L (σ j)).hasFDerivAt.comp (0 : ℝ) (hD (σ j)).hasFDerivAt).congr_of_eventuallyEq
-        (.of_forall fun t ↦ ?_))
-    simp only [Function.comp_apply, markDirection_apply]
-    -- The two sides agree up to the identification of the tangent spaces of the curve with
-    -- `ℂ`, under which the differential of `x.φ α` is read as a map `ℂ →L[ℝ] ℂ`.
-    rfl
+      ((x.markDirectionL α (σ j)).hasFDerivAt.comp (0 : ℝ)
+        (hD (σ j)).hasFDerivAt).congr_of_eventuallyEq
+          (.of_forall fun t ↦ x.markDirection_apply_eq_markDirectionL α _ (σ j)))
   have hφd (k : Fin α.val.r) : HasMFDerivAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) (ζ k 0)
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr k)) : ℂ →L[ℝ] ℂ) := by
     rw [hζ0]
@@ -1341,10 +1348,11 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks (hu : IsSmoothFamily I u)
       (ContinuousLinearMap.ext fun v ↦ ?_)
   have h := hζd (σ j) v
   rw [mfderiv_eq_fderiv] at h
-  -- Both sides are read through the definitions of the composite and of `L`, and through the
-  -- identification of the tangent spaces of the curve with `ℂ`.
-  exact congrArg
-    (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr (σ j))) : ℂ →L[ℝ] ℂ) h
+  -- The left side is read through the identification of the tangent spaces of the curve with
+  -- `ℂ`, under which `ζ (σ j) 0` is the extra mark (`hζ0`) and `h` is stated in `F`.
+  exact (congrArg
+    (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr (σ j))) : ℂ →L[ℝ] ℂ) h).trans
+      ((x.markDirectionL_apply α (σ j) _).symm.trans (ContinuousLinearMap.comp_apply _ _ _).symm)
 
 end MarkTerm
 
