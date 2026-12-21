@@ -31,6 +31,9 @@ affine singular simplex `c.affineSingularSimplex` of an `n`-cell `c` takes value
 values in the `(n - 1)`-skeleton `|K|ⁿ⁻¹`. So it is a relative cycle of the skeletal pair
 `TauCeti.skeletonPair _ n = (|K|ⁿ, |K|ⁿ⁻¹)`, and has a class in its singular homology
 `Hₙ(|K|ⁿ, |K|ⁿ⁻¹; R)`, the cellular chain group `TauCeti.cellularChainGroup _ (ModuleCat.of R R) n`.
+This class is defined as the special case, for `|K|` and the family of all faces of `K`, of a
+class `AbstractSimplicialComplex.RealizationCell.affineCellularClassOn` in any relative CW
+structure on a subset of `|K|`, described below.
 In degree `n + 1` the class is the relative class `SSetPair.relClass` of the simplex in the
 singular simplicial-set pair of the skeletal pair
 (`AbstractSimplicialComplex.RealizationCell.affineCellularClass_eq_relClass`).
@@ -50,7 +53,9 @@ map of `f` sends the class of `c` to the class of `c.map f _`
 the counterpart, for affine simplices, of Tau Ceti's
 `TauCeti.cellularChainGroupMap_realization_cellularChainBasis` for the cellular basis vectors
 given by characteristic maps; its proof is the naturality of relative classes,
-`SSetPair.relClass_homologyMap`, in the form of `HomologicalComplex.liftCycles_comp_cyclesMap`.
+`SSetPair.relClass_homologyMap`, in the form of `HomologicalComplex.liftCycles_comp_cyclesMap`,
+for any cellular map that sends one affine singular simplex to another
+(`RealizationCell.cellularChainGroupMap_affineCellularClassOn_of_toSSet_map`).
 
 The class of an `n`-cell is `sₙ⁻¹` times its cellular basis vector, for the unit
 `sₙ = TauCeti.realizationChainScale R n` by which Tau Ceti rescales the cellular basis into
@@ -90,7 +95,8 @@ The same class makes sense for any relative CW structure `(C, D)` on a subset of
 `n`-skeleton the closed simplex of each `n`-cell of a family `M` lies
 (`AbstractSimplicialComplex.RealizationCell.affineCellularClassOn`). Cellular maps that fix
 every point carry these classes to each other
-(`AbstractSimplicialComplex.RealizationCell.cellularChainGroupMap_affineCellularClassOn`). Two
+(`AbstractSimplicialComplex.RealizationCell.cellularChainGroupMap_affineCellularClassOn`), by the
+same naturality lemma as for simplicial maps. Two
 such maps carry the absolute computation to the polyhedra of `L ≤ M`: the inclusion of the
 polyhedron of `M`, with its structure as a subcomplex, into `|K|`, and the identity of the
 polyhedron of `M` from that structure to the one relative to the polyhedron of `L`
@@ -106,8 +112,14 @@ relative ordered chains of `(M, L)`; the unit `sₙ` cancels as in the absolute 
   of an `n`-cell lies in the `n`-skeleton, so the affine singular simplex of the cell in a
   subspace, `AbstractSimplicialComplex.RealizationCell.affineSingularSimplexOn`, is a singular
   simplex of the `n`-skeleton.
-* `AbstractSimplicialComplex.RealizationCell.affineCellularClass`: the class of that simplex in
-  the cellular chain group, the homology of the skeletal pair.
+* `AbstractSimplicialComplex.RealizationCell.affineCellularClassOn`: the class of the affine
+  simplex of a cell in the cellular chain group of a CW structure on a subset of `|K|`, natural
+  under cellular maps that send one affine simplex to another
+  (`RealizationCell.cellularChainGroupMap_affineCellularClassOn_of_toSSet_map`),
+  in particular under cellular maps that fix points
+  (`AbstractSimplicialComplex.RealizationCell.cellularChainGroupMap_affineCellularClassOn`).
+* `AbstractSimplicialComplex.RealizationCell.affineCellularClass`: its special case for `|K|`, the
+  class of the affine simplex in the cellular chain group, the homology of the skeletal pair.
 * `AbstractSimplicialComplex.RealizationCell.cellularDifferential_affineCellularClass`: its
   cellular differential is the alternating sum of the classes of the faces.
 * `AbstractSimplicialComplex.RealizationCell.cellularChainGroupMap_affineCellularClass`: its
@@ -120,10 +132,6 @@ relative ordered chains of `(M, L)`; the unit `sₙ` cancels as in the absolute 
 * `cellularChainRealizationLinearEquiv_affineCellularClass`, in the namespace
   `AbstractSimplicialComplex.RealizationCell`: in ordered simplicial chains the class of every
   `n`-cell is the cell with coefficient `1`.
-* `AbstractSimplicialComplex.RealizationCell.affineCellularClassOn`: the class of the affine
-  simplex of a cell in the cellular chain group of another CW structure on a subset of `|K|`,
-  natural under cellular maps that fix points
-  (`AbstractSimplicialComplex.RealizationCell.cellularChainGroupMap_affineCellularClassOn`).
 * `cellularChainRealizationSubcomplexLinearEquiv_affineCellularClassOn` and
   `cellularChainRealizationPairLinearEquiv_affineCellularClassOn`, in the namespace
   `AbstractSimplicialComplex.RealizationCell`: in the cellular chains of the polyhedron of `M`,
@@ -167,66 +175,182 @@ theorem affineSimplexMap_mem_skeletonLT (c : RealizationCell K n)
 
 variable (R : Type u) [Ring R]
 
-/-- The affine singular simplex of an `n`-cell `c`, read in the relative singular chains of the
-skeletal pair `skeletonPair _ n`, is a cycle: in degree `0` every chain is, and in degree `n + 1`
-its faces lie in the subspace `skeletonObj _ (n + 1)` of the pair. -/
-theorem affineSingularSimplexOn_skeletonLT_cycle (c : RealizationCell K n) :
-    letI := realizationCWComplex K
-    ((TopCat.toSSet.obj (skeletonObj (univ : Set (Realization K)) (n + 1))).ιChainComplex
-          (R := ModuleCat.of R R) (c.affineSingularSimplexOn c.affineSimplexMap_mem_skeletonLT) ≫
-        ((skeletonPair (univ : Set (Realization K)) n).singularChainComplexπ
-          (ModuleCat.of R R)).f n) ≫
-      ((skeletonPair (univ : Set (Realization K)) n).singularChainComplex
-        (ModuleCat.of R R)).d n (n - 1) = 0 := by
-  let := realizationCWComplex K
+/-! ### The class of the affine simplex of a cell in CW structures on subsets of `|K|` -/
+
+section On
+
+variable {C D : Set (Realization K)} [RelCWComplex C D] {M : PreAbstractSimplicialComplex ι}
+
+/-- Let `(C, D)` be a relative CW complex in `|K|` in whose `k`-skeleton `skeletonLT C (k + 1)`
+the closed simplex of every `k`-cell of `M` lies. Then the affine singular simplex of an `n`-cell
+`c` of `M`, read in the relative singular chains of the skeletal pair `skeletonPair C n`, is a
+cycle. -/
+theorem affineSingularSimplexOn_skeletonLT_cycle_of_mem
+    (hM : ∀ {k : ℕ} (d : RealizationCell K k), d.val.val ∈ M →
+      ∀ w, d.affineSimplexMap w ∈ skeletonLT C ((k + 1 : ℕ) : ℕ∞))
+    (c : RealizationCell K n) (hc : c.val.val ∈ M) :
+    ((TopCat.toSSet.obj (skeletonObj C (n + 1))).ιChainComplex
+          (R := ModuleCat.of R R) (c.affineSingularSimplexOn (hM c hc)) ≫
+        ((skeletonPair C n).singularChainComplexπ (ModuleCat.of R R)).f n) ≫
+      ((skeletonPair C n).singularChainComplex (ModuleCat.of R R)).d n (n - 1) = 0 := by
   cases n with
   | zero =>
     have h : ¬ (ComplexShape.down ℕ).Rel 0 (0 - 1) := by simp
     rw [HomologicalComplex.shape _ _ _ h, Limits.comp_zero]
   | succ n =>
-    -- The faces of the simplex lie in the `n`-skeleton, the subspace of the pair.
+    -- The faces of the simplex are cells of `M`, so they lie in the subspace of the pair.
     exact SSetPair.relClass_cycle _ _ _ fun j ↦
       c.δ_affineSingularSimplexOn_eq_toSSet_map_inclusion _ j
-        (skeletonLT_subset_skeletonLT_succ _ (n + 1)) (c.face j).affineSimplexMap_mem_skeletonLT
+        (skeletonLT_subset_skeletonLT_succ _ (n + 1)) (hM _ (c.val_val_face_mem hc j))
+
+/-- The **class of the affine simplex of an `n`-cell `c` of `M`** in the cellular chain group
+`Hₙ(Cⁿ, Cⁿ⁻¹; R)` of a relative CW complex `(C, D)` in `|K|`, in whose `k`-skeleton the closed
+simplex of every `k`-cell of `M` lies: the homology class of the relative cycle that the affine
+singular simplex of `c` defines. For `C = |K|` with its CW structure this is
+`AbstractSimplicialComplex.RealizationCell.affineCellularClass`
+(`affineCellularClass_eq_affineCellularClassOn`). -/
+def affineCellularClassOn
+    (hM : ∀ {k : ℕ} (d : RealizationCell K k), d.val.val ∈ M →
+      ∀ w, d.affineSimplexMap w ∈ skeletonLT C ((k + 1 : ℕ) : ℕ∞))
+    (c : RealizationCell K n) (hc : c.val.val ∈ M) :
+    (cellularChainGroup C (ModuleCat.of R R) n : ModuleCat R) :=
+  ModuleCat.Hom.hom
+  (((skeletonPair C n).singularChainComplex (ModuleCat.of R R)).liftCycles
+      ((TopCat.toSSet.obj (skeletonObj C (n + 1))).ιChainComplex
+          (R := ModuleCat.of R R) (c.affineSingularSimplexOn (hM c hc)) ≫
+        ((skeletonPair C n).singularChainComplexπ (ModuleCat.of R R)).f n)
+      (n - 1) (ChainComplex.next_nat n)
+        (affineSingularSimplexOn_skeletonLT_cycle_of_mem R hM c hc) ≫
+    ((skeletonPair C n).singularChainComplex (ModuleCat.of R R)).homologyπ n) (1 : R)
+
+/-- The class of the affine simplex of `c` in the cellular chain group of `(C, D)` is the
+homology class of the relative cycle that its affine singular simplex in the `n`-skeleton of `C`
+defines, evaluated at `1 : R`. -/
+theorem affineCellularClassOn_def
+    (hM : ∀ {k : ℕ} (d : RealizationCell K k), d.val.val ∈ M →
+      ∀ w, d.affineSimplexMap w ∈ skeletonLT C ((k + 1 : ℕ) : ℕ∞))
+    (c : RealizationCell K n) (hc : c.val.val ∈ M) :
+    c.affineCellularClassOn R hM hc =
+      ModuleCat.Hom.hom
+      (((skeletonPair C n).singularChainComplex (ModuleCat.of R R)).liftCycles
+        ((TopCat.toSSet.obj (skeletonObj C (n + 1))).ιChainComplex
+            (R := ModuleCat.of R R) (c.affineSingularSimplexOn (hM c hc)) ≫
+          ((skeletonPair C n).singularChainComplexπ (ModuleCat.of R R)).f n)
+        (n - 1) (ChainComplex.next_nat n)
+          (affineSingularSimplexOn_skeletonLT_cycle_of_mem R hM c hc) ≫
+      ((skeletonPair C n).singularChainComplex (ModuleCat.of R R)).homologyπ n) (1 : R) :=
+  (rfl)
+
+section Naturality
+
+/-- **Naturality of the class of the affine simplex of a cell.** Let `f` be a cellular map from a
+relative CW complex `(C, D)` in `|K|` to a relative CW complex `(C', D')` in `|L|`, whose
+restriction to the `n`-skeleta sends the affine singular simplex of an `n`-cell `c` of `M` to the
+affine singular simplex of an `n`-cell `c'` of `M'`. Then the cellular map of `f` sends the class
+of the affine simplex of `c` to the class of the affine simplex of `c'`. -/
+theorem cellularChainGroupMap_affineCellularClassOn_of_toSSet_map
+    {κ : Type u} [LinearOrder κ] {L : AbstractSimplicialComplex κ}
+    {C' D' : Set (Realization L)} [RelCWComplex C' D'] {M' : PreAbstractSimplicialComplex κ}
+    {f : TopCat.of C ⟶ TopCat.of C'} (hf : IsCellular C C' f)
+    (hM : ∀ {k : ℕ} (d : RealizationCell K k), d.val.val ∈ M →
+      ∀ w, d.affineSimplexMap w ∈ skeletonLT C ((k + 1 : ℕ) : ℕ∞))
+    (hM' : ∀ {k : ℕ} (d : RealizationCell L k), d.val.val ∈ M' →
+      ∀ w, d.affineSimplexMap w ∈ skeletonLT C' ((k + 1 : ℕ) : ℕ∞))
+    {c : RealizationCell K n} (hc : c.val.val ∈ M) {c' : RealizationCell L n}
+    (hc' : c'.val.val ∈ M')
+    (h : (TopCat.toSSet.map (skeletonMap C C' hf (n + 1))).app _
+        (c.affineSingularSimplexOn (hM c hc)) = c'.affineSingularSimplexOn (hM' c' hc')) :
+    cellularChainGroupMap C C' hf (ModuleCat.of R R) n (c.affineCellularClassOn R hM hc) =
+      c'.affineCellularClassOn R hM' hc' := by
+  rw [affineCellularClassOn_def, affineCellularClassOn_def, cellularChainGroupMap_def,
+    ← ModuleCat.comp_apply, Category.assoc, TopPair.singularHomologyMap, SSetPair.homologyMap,
+    HomologicalComplex.homologyπ_naturality, ← Category.assoc,
+    HomologicalComplex.liftCycles_comp_cyclesMap]
+  have h' : ((TopCat.toSSet.obj (skeletonObj C (n + 1))).ιChainComplex
+          (R := ModuleCat.of R R) (c.affineSingularSimplexOn (hM c hc)) ≫
+        ((skeletonPair C n).singularChainComplexπ (ModuleCat.of R R)).f n) ≫
+      (SSetPair.chainComplexMap (TopPair.toSSetPair.map
+        (skeletonPairMap C C' hf n)) (ModuleCat.of R R)).f n =
+      (TopCat.toSSet.obj (skeletonObj C' (n + 1))).ιChainComplex
+          (R := ModuleCat.of R R) (c'.affineSingularSimplexOn (hM' c' hc')) ≫
+        ((skeletonPair C' n).singularChainComplexπ (ModuleCat.of R R)).f n := by
+    have e := TopPair.ιChainComplex_singularChainComplexπ_f_singularChainComplexMap_f
+      (skeletonPairMap C C' hf n) (ModuleCat.of R R) (c.affineSingularSimplexOn (hM c hc))
+    rw [skeletonPairMap_fst, h] at e
+    exact (Category.assoc _ _ _).trans e
+  simp only [h']
+
+variable {C' D' : Set (Realization K)} [RelCWComplex C' D']
+
+/-- Let `f` be a cellular map from `(C, D)` to `(C', D')`, two relative CW complexes in `|K|`,
+that fixes every point of `C`. The restriction of `f` to the `n`-skeleta sends the affine singular
+simplex of an `n`-cell `c` in the `n`-skeleton of `C` to the affine singular simplex of `c` in the
+`n`-skeleton of `C'`. -/
+theorem toSSet_map_skeletonMap_affineSingularSimplexOn_of_val
+    {f : TopCat.of C ⟶ TopCat.of C'} (hf : IsCellular C C' f) (hfv : ∀ x, (f x).val = x.val)
+    (c : RealizationCell K n) (hS : ∀ w, c.affineSimplexMap w ∈ skeletonLT C ((n + 1 : ℕ) : ℕ∞))
+    (hS' : ∀ w, c.affineSimplexMap w ∈ skeletonLT C' ((n + 1 : ℕ) : ℕ∞)) :
+    (TopCat.toSSet.map (skeletonMap C C' hf (n + 1))).app _ (c.affineSingularSimplexOn hS) =
+      c.affineSingularSimplexOn hS' := by
+  rw [affineSingularSimplexOn_def, affineSingularSimplexOn_def,
+    TauCeti.TopCat.toSSet_map_app_toSSetObjEquiv_symm]
+  congr 1
+  ext1 w
+  apply Subtype.ext
+  refine (congrArg Subtype.val (skeletonMap_apply _ _ hf (n + 1)
+    (c.affineSimplexMap.codRestrict _ hS w))).trans ?_
+  exact (hfv _).trans ((ContinuousMap.coe_codRestrict_apply _ _ _ w).trans
+    (ContinuousMap.coe_codRestrict_apply _ _ _ w).symm)
+
+/-- **Naturality of the class of the affine simplex of a cell under maps that fix points.** Let
+`f` be a cellular map from `(C, D)` to `(C', D')`, two relative CW complexes in `|K|`, that fixes
+every point of `C`, such as the inclusion of a subcomplex or the identity from an absolute
+structure to a relative one. Then the cellular map of `f` sends the class of the affine simplex of
+a cell `c` of `M` in the cellular chain group of `(C, D)` to its class in that of `(C', D')`. -/
+theorem cellularChainGroupMap_affineCellularClassOn
+    {f : TopCat.of C ⟶ TopCat.of C'} (hf : IsCellular C C' f) (hfv : ∀ x, (f x).val = x.val)
+    (hM : ∀ {k : ℕ} (d : RealizationCell K k), d.val.val ∈ M →
+      ∀ w, d.affineSimplexMap w ∈ skeletonLT C ((k + 1 : ℕ) : ℕ∞))
+    (hM' : ∀ {k : ℕ} (d : RealizationCell K k), d.val.val ∈ M →
+      ∀ w, d.affineSimplexMap w ∈ skeletonLT C' ((k + 1 : ℕ) : ℕ∞))
+    (c : RealizationCell K n) (hc : c.val.val ∈ M) :
+    cellularChainGroupMap C C' hf (ModuleCat.of R R) n (c.affineCellularClassOn R hM hc) =
+      c.affineCellularClassOn R hM' hc :=
+  cellularChainGroupMap_affineCellularClassOn_of_toSSet_map R hf hM hM' hc hc
+    (toSSet_map_skeletonMap_affineSingularSimplexOn_of_val hf hfv c (hM c hc) (hM' c hc))
+
+end Naturality
+
+end On
 
 /-- The **class of the affine simplex of an `n`-cell** `c` in the cellular chain group
 `Hₙ(|K|ⁿ, |K|ⁿ⁻¹; R)`, the singular homology of the skeletal pair `skeletonPair _ n` with
 coefficients in `R`: the homology class of the relative cycle that the affine singular simplex of
-`c` defines. -/
+`c` defines. It is `affineCellularClassOn` for the CW structure on `|K|` and the family of all
+faces of `K`. -/
 def affineCellularClass (c : RealizationCell K n) :
     letI := realizationCWComplex K
     (cellularChainGroup (univ : Set (Realization K)) (ModuleCat.of R R) n : ModuleCat R) :=
   letI := realizationCWComplex K
-  ModuleCat.Hom.hom
-  (((skeletonPair (univ : Set (Realization K)) n).singularChainComplex
-      (ModuleCat.of R R)).liftCycles
-      ((TopCat.toSSet.obj (skeletonObj (univ : Set (Realization K)) (n + 1))).ιChainComplex
-          (R := ModuleCat.of R R) (c.affineSingularSimplexOn c.affineSimplexMap_mem_skeletonLT) ≫
-        ((skeletonPair (univ : Set (Realization K)) n).singularChainComplexπ
-          (ModuleCat.of R R)).f n)
-      (n - 1) (ChainComplex.next_nat n)
-        (c.affineSingularSimplexOn_skeletonLT_cycle R) ≫
-    ((skeletonPair (univ : Set (Realization K)) n).singularChainComplex
-      (ModuleCat.of R R)).homologyπ n) (1 : R)
+  c.affineCellularClassOn R (M := K.toPreAbstractSimplicialComplex)
+    (fun d _ ↦ d.affineSimplexMap_mem_skeletonLT) c.val.property
 
-/-- The class of the affine simplex of `c` is the homology class of the relative cycle that its
-affine singular simplex in the `n`-skeleton defines, evaluated at `1 : R`. -/
+/-- The class of the affine simplex of `c` in the cellular chain group of `|K|` is its class
+`affineCellularClassOn` for the family of all faces of `K`. -/
 theorem affineCellularClass_def (c : RealizationCell K n) :
     letI := realizationCWComplex K
-    c.affineCellularClass R =
-      ModuleCat.Hom.hom
-      (((skeletonPair (univ : Set (Realization K)) n).singularChainComplex
-          (ModuleCat.of R R)).liftCycles
-        ((TopCat.toSSet.obj (skeletonObj (univ : Set (Realization K)) (n + 1))).ιChainComplex
-            (R := ModuleCat.of R R)
-            (c.affineSingularSimplexOn c.affineSimplexMap_mem_skeletonLT) ≫
-          ((skeletonPair (univ : Set (Realization K)) n).singularChainComplexπ
-            (ModuleCat.of R R)).f n)
-        (n - 1) (ChainComplex.next_nat n)
-        (c.affineSingularSimplexOn_skeletonLT_cycle R) ≫
-      ((skeletonPair (univ : Set (Realization K)) n).singularChainComplex
-        (ModuleCat.of R R)).homologyπ n) (1 : R) :=
+    c.affineCellularClass R = c.affineCellularClassOn R (M := K.toPreAbstractSimplicialComplex)
+      (fun d _ ↦ d.affineSimplexMap_mem_skeletonLT) c.val.property :=
   (rfl)
+
+/-- For the CW structure on `|K|`, the class of the affine simplex of `c` defined through any
+family `M` that contains `c` is `affineCellularClass`. -/
+theorem affineCellularClass_eq_affineCellularClassOn {M : PreAbstractSimplicialComplex ι}
+    (c : RealizationCell K n) (hc : c.val.val ∈ M) :
+    letI := realizationCWComplex K
+    c.affineCellularClass R = c.affineCellularClassOn R (M := M)
+      (fun d _ ↦ d.affineSimplexMap_mem_skeletonLT) hc := by
+  rw [affineCellularClass_def, affineCellularClassOn_def, affineCellularClassOn_def]
 
 /-- In degree `n + 1`, the class of the affine simplex of a cell `c` is the relative class
 `SSetPair.relClass`, evaluated at `1 : R`, of its affine singular simplex in the
@@ -242,7 +366,7 @@ theorem affineCellularClass_eq_relClass (c : RealizationCell K (n + 1)) :
           c.δ_affineSingularSimplexOn_eq_toSSet_map_inclusion _ j
             (skeletonLT_subset_skeletonLT_succ _ (n + 1))
             (c.face j).affineSimplexMap_mem_skeletonLT)) (1 : R) := by
-  rw [affineCellularClass_def]
+  rw [affineCellularClass_def, affineCellularClassOn_def]
   -- The relative chains of the pair are written `TopPair.singularChainComplex` on the left and
   -- `SSetPair.chainComplex` on the right, and the degree below `n + 1` is `n + 1 - 1` on the left.
   erw [SSetPair.relClass_def]
@@ -290,10 +414,11 @@ theorem affineCellularClass_zero_eq_ιHomology₀ (c : RealizationCell K 0) :
         (skeletonPair (univ : Set (Realization K)) 0).singularHomologyπ (ModuleCat.of R R) 0)
         (1 : R) :=
   -- The relative chains of the pair are written `TopPair.singularChainComplex` in
-  -- `affineCellularClass` and `SSetPair.chainComplex` in `SSetPair.ιHomology₀_homologyπ`, and
+  -- `affineCellularClassOn` and `SSetPair.chainComplex` in `SSetPair.ιHomology₀_homologyπ`, and
   -- the degree below `0` is `0 - 1` in the former; these agree only up to unfolding. The map
   -- `TopPair.singularHomologyπ` abbreviates `SSetPair.homologyπ` of the singular pair.
-  (affineCellularClass_def R c).trans
+  letI := realizationCWComplex K
+  ((affineCellularClass_def R c).trans (affineCellularClassOn_def R _ c _)).trans
     (ConcreteCategory.congr_hom (SSetPair.ιHomology₀_homologyπ _ _) 1).symm
 
 /-- **The class of the affine simplex of a `0`-cell is its cellular basis vector.** Both are the
@@ -327,6 +452,10 @@ theorem cellularDifferential_affineCellularClass (c : RealizationCell K (n + 1))
       ∑ j : Fin (n + 2), (-1 : ℤ) ^ (j : ℕ) • (c.face j).affineCellularClass R := by
   let := realizationCWComplex K
   have hn : (ComplexShape.down ℕ).next n = n - 1 := ChainComplex.next_nat n
+  -- The affine simplex of each face of `c` is a relative cycle of `(|K|ⁿ, |K|ⁿ⁻¹)`.
+  have hcyc := fun j ↦ affineSingularSimplexOn_skeletonLT_cycle_of_mem R
+    (M := K.toPreAbstractSimplicialComplex) (fun d _ ↦ d.affineSimplexMap_mem_skeletonLT)
+    (c.face j) (c.face j).val.property
   -- The connecting morphism of the pair `(|K|ⁿ⁺¹, |K|ⁿ)` sends the relative class of the simplex
   -- to the class of the alternating sum of its faces in `|K|ⁿ`.
   have hδ := SSetPair.relClass_homologyδ_assoc (ModuleCat.of R R)
@@ -350,7 +479,7 @@ theorem cellularDifferential_affineCellularClass (c : RealizationCell K (n + 1))
         rw [Preadditive.sum_comp, Preadditive.sum_comp]
         refine Finset.sum_eq_zero fun j _ ↦ ?_
         rw [Preadditive.zsmul_comp, Preadditive.zsmul_comp]
-        exact (congrArg _ ((c.face j).affineSingularSimplexOn_skeletonLT_cycle R)).trans
+        exact (congrArg _ (hcyc j)).trans
           (smul_zero _)) =
       ∑ j : Fin (n + 2), (-1 : ℤ) ^ (j : ℕ) •
         ((skeletonPair (univ : Set (Realization K)) n).singularChainComplex
@@ -360,21 +489,21 @@ theorem cellularDifferential_affineCellularClass (c : RealizationCell K (n + 1))
               ((c.face j).affineSingularSimplexOn (c.face j).affineSimplexMap_mem_skeletonLT) ≫
           ((skeletonPair (univ : Set (Realization K)) n).singularChainComplexπ
             (ModuleCat.of R R)).f n)
-        (n - 1) hn ((c.face j).affineSingularSimplexOn_skeletonLT_cycle R) := by
+        (n - 1) hn (hcyc j) := by
     simp only [Preadditive.sum_comp, Preadditive.zsmul_comp]
     rw [HomologicalComplex.liftCycles_sum _ _ _ _ _ _ fun j ↦ by
       rw [Preadditive.zsmul_comp]
-      exact (congrArg _ ((c.face j).affineSingularSimplexOn_skeletonLT_cycle R)).trans
+      exact (congrArg _ (hcyc j)).trans
         (smul_zero _)]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     -- The two sides differ only in writing the ambient space of the pair `(|K|ⁿ, |K|ⁿ⁻¹)`, as
     -- `(toSSetPair.obj _).right` and as `toSSet.obj _`, equal by `TopPair.toSSetPair_obj_right`.
     exact HomologicalComplex.liftCycles_zsmul _ _ _ _ _ _
-      ((c.face j).affineSingularSimplexOn_skeletonLT_cycle R)
+      (hcyc j)
   rw [affineCellularClass_eq_relClass, cellularDifferential_eq_skeletonPairδ_comp_skeletonPairπ,
     ← ModuleCat.comp_apply]
   refine (congrArg (fun f ↦ ModuleCat.Hom.hom f (1 : R)) hδ).trans ?_
-  simp only [affineCellularClass_def]
+  simp only [affineCellularClass_def, affineCellularClassOn_def]
   rw [skeletonPairπ, TopPair.singularHomologyπ, SSetPair.homologyπ]
   -- The subspace `|K|ⁿ` of the pair `(|K|ⁿ⁺¹, |K|ⁿ)` is written `(toSSetPair.obj _).left` here,
   -- and the ambient space of the pair `(|K|ⁿ, |K|ⁿ⁻¹)` is written `(toSSetPair.obj _).right`.
@@ -428,28 +557,9 @@ theorem cellularChainGroupMap_affineCellularClass
       (c.map f hf.injOn).affineCellularClass R := by
   let := realizationCWComplex K
   let := realizationCWComplex L
-  rw [affineCellularClass_def, affineCellularClass_def, cellularChainGroupMap_def,
-    ← ModuleCat.comp_apply, Category.assoc, TopPair.singularHomologyMap, SSetPair.homologyMap,
-    HomologicalComplex.homologyπ_naturality, ← Category.assoc,
-    HomologicalComplex.liftCycles_comp_cyclesMap]
-  have h : ((TopCat.toSSet.obj (skeletonObj (univ : Set (Realization K)) (n + 1))).ιChainComplex
-          (R := ModuleCat.of R R) (c.affineSingularSimplexOn c.affineSimplexMap_mem_skeletonLT) ≫
-        ((skeletonPair (univ : Set (Realization K)) n).singularChainComplexπ
-          (ModuleCat.of R R)).f n) ≫
-      (SSetPair.chainComplexMap (TopPair.toSSetPair.map
-        (skeletonPairMap _ _ f.isCellular_realizationMap n)) (ModuleCat.of R R)).f n =
-      (TopCat.toSSet.obj (skeletonObj (univ : Set (Realization L)) (n + 1))).ιChainComplex
-          (R := ModuleCat.of R R) ((c.map f hf.injOn).affineSingularSimplexOn
-            (c.map f hf.injOn).affineSimplexMap_mem_skeletonLT) ≫
-        ((skeletonPair (univ : Set (Realization L)) n).singularChainComplexπ
-          (ModuleCat.of R R)).f n := by
-    have e := HomologicalComplex.congr_hom (TopPair.singularChainComplexπ_pair_naturality
-      (skeletonPairMap _ _ f.isCellular_realizationMap n) (ModuleCat.of R R)) n
-    rw [skeletonPairMap_fst] at e
-    rw [← toSSet_map_skeletonMap_affineSingularSimplexOn f c hf, ← SSet.ι_chainComplexMap_f]
-    exact (Category.assoc _ _ _).trans
-      ((congrArg (_ ≫ ·) e.symm).trans (Category.assoc _ _ _).symm)
-  simp only [h]
+  rw [affineCellularClass_def, affineCellularClass_def]
+  exact cellularChainGroupMap_affineCellularClassOn_of_toSSet_map R _ _ _ _ _
+    (toSSet_map_skeletonMap_affineSingularSimplexOn f c hf)
 
 end Naturality
 
@@ -616,143 +726,13 @@ theorem cellularChainRealizationLinearEquiv_affineCellularClass (c : Realization
 
 end AbstractSimplicialComplex.RealizationCell
 
-/-! ### The class of the affine simplex of a cell in other CW structures on subsets of `|K|` -/
+/-! ### The class of the affine simplex of a cell of `M` in the polyhedra of `M` and `(M, L)` -/
 
 namespace AbstractSimplicialComplex.RealizationCell
 
 variable {ι : Type u} [LinearOrder ι] {K : AbstractSimplicialComplex ι} {n : ℕ}
   (R : Type u) [Ring R] {C D : Set (Realization K)} [RelCWComplex C D]
   {M : PreAbstractSimplicialComplex ι}
-
-/-- Let `(C, D)` be a relative CW complex in `|K|` in whose `k`-skeleton `skeletonLT C (k + 1)`
-the closed simplex of every `k`-cell of `M` lies. Then the affine singular simplex of an `n`-cell
-`c` of `M`, read in the relative singular chains of the skeletal pair `skeletonPair C n`, is a
-cycle. -/
-theorem affineSingularSimplexOn_skeletonLT_cycle_of_mem
-    (hM : ∀ {k : ℕ} (d : RealizationCell K k), d.val.val ∈ M →
-      ∀ w, d.affineSimplexMap w ∈ skeletonLT C ((k + 1 : ℕ) : ℕ∞))
-    (c : RealizationCell K n) (hc : c.val.val ∈ M) :
-    ((TopCat.toSSet.obj (skeletonObj C (n + 1))).ιChainComplex
-          (R := ModuleCat.of R R) (c.affineSingularSimplexOn (hM c hc)) ≫
-        ((skeletonPair C n).singularChainComplexπ (ModuleCat.of R R)).f n) ≫
-      ((skeletonPair C n).singularChainComplex (ModuleCat.of R R)).d n (n - 1) = 0 := by
-  cases n with
-  | zero =>
-    have h : ¬ (ComplexShape.down ℕ).Rel 0 (0 - 1) := by simp
-    rw [HomologicalComplex.shape _ _ _ h, Limits.comp_zero]
-  | succ n =>
-    -- The faces of the simplex are cells of `M`, so they lie in the subspace of the pair.
-    exact SSetPair.relClass_cycle _ _ _ fun j ↦
-      c.δ_affineSingularSimplexOn_eq_toSSet_map_inclusion _ j
-        (skeletonLT_subset_skeletonLT_succ _ (n + 1)) (hM _ (c.val_val_face_mem hc j))
-
-/-- The **class of the affine simplex of an `n`-cell `c` of `M`** in the cellular chain group
-`Hₙ(Cⁿ, Cⁿ⁻¹; R)` of a relative CW complex `(C, D)` in `|K|`, in whose `k`-skeleton the closed
-simplex of every `k`-cell of `M` lies: the homology class of the relative cycle that the affine
-singular simplex of `c` defines. For `C = |K|` with its CW structure this is
-`AbstractSimplicialComplex.RealizationCell.affineCellularClass`
-(`affineCellularClass_eq_affineCellularClassOn`). -/
-def affineCellularClassOn
-    (hM : ∀ {k : ℕ} (d : RealizationCell K k), d.val.val ∈ M →
-      ∀ w, d.affineSimplexMap w ∈ skeletonLT C ((k + 1 : ℕ) : ℕ∞))
-    (c : RealizationCell K n) (hc : c.val.val ∈ M) :
-    (cellularChainGroup C (ModuleCat.of R R) n : ModuleCat R) :=
-  ModuleCat.Hom.hom
-  (((skeletonPair C n).singularChainComplex (ModuleCat.of R R)).liftCycles
-      ((TopCat.toSSet.obj (skeletonObj C (n + 1))).ιChainComplex
-          (R := ModuleCat.of R R) (c.affineSingularSimplexOn (hM c hc)) ≫
-        ((skeletonPair C n).singularChainComplexπ (ModuleCat.of R R)).f n)
-      (n - 1) (ChainComplex.next_nat n)
-        (affineSingularSimplexOn_skeletonLT_cycle_of_mem R hM c hc) ≫
-    ((skeletonPair C n).singularChainComplex (ModuleCat.of R R)).homologyπ n) (1 : R)
-
-/-- The class of the affine simplex of `c` in the cellular chain group of `(C, D)` is the
-homology class of the relative cycle that its affine singular simplex in the `n`-skeleton of `C`
-defines, evaluated at `1 : R`. -/
-theorem affineCellularClassOn_def
-    (hM : ∀ {k : ℕ} (d : RealizationCell K k), d.val.val ∈ M →
-      ∀ w, d.affineSimplexMap w ∈ skeletonLT C ((k + 1 : ℕ) : ℕ∞))
-    (c : RealizationCell K n) (hc : c.val.val ∈ M) :
-    c.affineCellularClassOn R hM hc =
-      ModuleCat.Hom.hom
-      (((skeletonPair C n).singularChainComplex (ModuleCat.of R R)).liftCycles
-        ((TopCat.toSSet.obj (skeletonObj C (n + 1))).ιChainComplex
-            (R := ModuleCat.of R R) (c.affineSingularSimplexOn (hM c hc)) ≫
-          ((skeletonPair C n).singularChainComplexπ (ModuleCat.of R R)).f n)
-        (n - 1) (ChainComplex.next_nat n)
-          (affineSingularSimplexOn_skeletonLT_cycle_of_mem R hM c hc) ≫
-      ((skeletonPair C n).singularChainComplex (ModuleCat.of R R)).homologyπ n) (1 : R) :=
-  (rfl)
-
-/-- For the CW structure on `|K|`, the class of the affine simplex of `c` defined through any
-family `M` that contains `c` is `affineCellularClass`. -/
-theorem affineCellularClass_eq_affineCellularClassOn (c : RealizationCell K n)
-    (hc : c.val.val ∈ M) :
-    letI := realizationCWComplex K
-    c.affineCellularClass R = c.affineCellularClassOn R (M := M)
-      (fun d _ ↦ d.affineSimplexMap_mem_skeletonLT) hc := by
-  rw [affineCellularClass_def, affineCellularClassOn_def]
-
-section Naturality
-
-variable {C' D' : Set (Realization K)} [RelCWComplex C' D']
-
-/-- Let `f` be a cellular map from `(C, D)` to `(C', D')`, two relative CW complexes in `|K|`,
-that fixes every point of `C`. The restriction of `f` to the `n`-skeleta sends the affine singular
-simplex of an `n`-cell `c` in the `n`-skeleton of `C` to the affine singular simplex of `c` in the
-`n`-skeleton of `C'`. -/
-theorem toSSet_map_skeletonMap_affineSingularSimplexOn_of_val
-    {f : TopCat.of C ⟶ TopCat.of C'} (hf : IsCellular C C' f) (hfv : ∀ x, (f x).val = x.val)
-    (c : RealizationCell K n) (hS : ∀ w, c.affineSimplexMap w ∈ skeletonLT C ((n + 1 : ℕ) : ℕ∞))
-    (hS' : ∀ w, c.affineSimplexMap w ∈ skeletonLT C' ((n + 1 : ℕ) : ℕ∞)) :
-    (TopCat.toSSet.map (skeletonMap C C' hf (n + 1))).app _ (c.affineSingularSimplexOn hS) =
-      c.affineSingularSimplexOn hS' := by
-  rw [affineSingularSimplexOn_def, affineSingularSimplexOn_def,
-    TauCeti.TopCat.toSSet_map_app_toSSetObjEquiv_symm]
-  congr 1
-  ext1 w
-  apply Subtype.ext
-  refine (congrArg Subtype.val (skeletonMap_apply _ _ hf (n + 1)
-    (c.affineSimplexMap.codRestrict _ hS w))).trans ?_
-  exact (hfv _).trans ((ContinuousMap.coe_codRestrict_apply _ _ _ w).trans
-    (ContinuousMap.coe_codRestrict_apply _ _ _ w).symm)
-
-/-- **Naturality of the class of the affine simplex of a cell under maps that fix points.** Let
-`f` be a cellular map from `(C, D)` to `(C', D')`, two relative CW complexes in `|K|`, that fixes
-every point of `C`, such as the inclusion of a subcomplex or the identity from an absolute
-structure to a relative one. Then the cellular map of `f` sends the class of the affine simplex of
-a cell `c` of `M` in the cellular chain group of `(C, D)` to its class in that of `(C', D')`. -/
-theorem cellularChainGroupMap_affineCellularClassOn
-    {f : TopCat.of C ⟶ TopCat.of C'} (hf : IsCellular C C' f) (hfv : ∀ x, (f x).val = x.val)
-    (hM : ∀ {k : ℕ} (d : RealizationCell K k), d.val.val ∈ M →
-      ∀ w, d.affineSimplexMap w ∈ skeletonLT C ((k + 1 : ℕ) : ℕ∞))
-    (hM' : ∀ {k : ℕ} (d : RealizationCell K k), d.val.val ∈ M →
-      ∀ w, d.affineSimplexMap w ∈ skeletonLT C' ((k + 1 : ℕ) : ℕ∞))
-    (c : RealizationCell K n) (hc : c.val.val ∈ M) :
-    cellularChainGroupMap C C' hf (ModuleCat.of R R) n (c.affineCellularClassOn R hM hc) =
-      c.affineCellularClassOn R hM' hc := by
-  rw [affineCellularClassOn_def, affineCellularClassOn_def, cellularChainGroupMap_def,
-    ← ModuleCat.comp_apply, Category.assoc, TopPair.singularHomologyMap, SSetPair.homologyMap,
-    HomologicalComplex.homologyπ_naturality, ← Category.assoc,
-    HomologicalComplex.liftCycles_comp_cyclesMap]
-  have h : ((TopCat.toSSet.obj (skeletonObj C (n + 1))).ιChainComplex
-          (R := ModuleCat.of R R) (c.affineSingularSimplexOn (hM c hc)) ≫
-        ((skeletonPair C n).singularChainComplexπ (ModuleCat.of R R)).f n) ≫
-      (SSetPair.chainComplexMap (TopPair.toSSetPair.map
-        (skeletonPairMap C C' hf n)) (ModuleCat.of R R)).f n =
-      (TopCat.toSSet.obj (skeletonObj C' (n + 1))).ιChainComplex
-          (R := ModuleCat.of R R) (c.affineSingularSimplexOn (hM' c hc)) ≫
-        ((skeletonPair C' n).singularChainComplexπ (ModuleCat.of R R)).f n := by
-    have e := HomologicalComplex.congr_hom (TopPair.singularChainComplexπ_pair_naturality
-      (skeletonPairMap C C' hf n) (ModuleCat.of R R)) n
-    rw [skeletonPairMap_fst] at e
-    rw [← toSSet_map_skeletonMap_affineSingularSimplexOn_of_val hf hfv c (hM c hc) (hM' c hc),
-      ← SSet.ι_chainComplexMap_f]
-    exact (Category.assoc _ _ _).trans
-      ((congrArg (_ ≫ ·) e.symm).trans (Category.assoc _ _ _).symm)
-  simp only [h]
-
-end Naturality
 
 section Pair
 
