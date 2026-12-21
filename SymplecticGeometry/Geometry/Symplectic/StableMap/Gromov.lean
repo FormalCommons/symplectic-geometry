@@ -302,12 +302,8 @@ private theorem exists_openPartialHomeomorph_inclusion {S T : Finset (Unfoldable
   let c := Homeomorph.cast (fun A ↦ thickened Jfam g n β A) (map_subtype_map_inclusion h𝒰 T)
   -- The data of `T \ S` correspond to those of the image of `T` minus the image of `S`.
   let σ : ↥(T \ S) ≃ ↥(T.map (inclusion h𝒰) \ S.map (inclusion h𝒰)) :=
-    Equiv.ofBijective (fun α ↦ ⟨inclusion h𝒰 α.val, by
-        rw [← Finset.map_sdiff]; exact Finset.mem_map_of_mem _ α.property⟩) ⟨fun α β h ↦
-      Subtype.ext ((inclusion h𝒰).injective (congrArg Subtype.val h)), fun β ↦ by
-        have hβ : β.val ∈ (T \ S).map (inclusion h𝒰) := by rw [Finset.map_sdiff]; exact β.property
-        obtain ⟨α, hα, hαβ⟩ := Finset.mem_map.1 hβ
-        exact ⟨⟨α, hα⟩, Subtype.ext hαβ⟩⟩
+    ((T \ S).equivMap (inclusion h𝒰)).trans
+      (Equiv.subtypeEquivRight fun _ ↦ by rw [Finset.map_sdiff])
   -- The first coordinate of the new chart is that of `e`, and its second coordinate at `α` is
   -- that of `e` at `σ α`, by the definitions of the compositions and of `σ`.
   refine ⟨(c.toOpenPartialHomeomorph.trans e).transHomeomorph ((Homeomorph.refl _).prodCongr
@@ -319,18 +315,10 @@ private theorem exists_openPartialHomeomorph_inclusion {S T : Finset (Unfoldable
       simpa [OpenPartialHomeomorph.transHomeomorph_source, OpenPartialHomeomorph.trans_source]
         using hy
     refine (rfl : _ = (e (c y)).2 (σ α)).trans ((congrFun (he (c y) hy') (σ α)).trans ?_)
-    refine (kuranishiSdiff_apply _ _ _ _ _).trans <| (relabelKuranishi_apply _ _ _ _ _).trans <|
-      (liftKuranishi_apply _ _ _).trans <| (congrArg ULift.up
-        (kuranishi_cast (map_subtype_map_inclusion h𝒰 T) α.val.val
-          (Finset.mem_map_of_mem _ (Finset.mem_sdiff.1 α.property).1) _ y)).trans ?_
-    have hα : α.val.val ∈ T.map (Function.Embedding.subtype _) :=
-      Finset.mem_map_of_mem _ (Finset.mem_sdiff.1 α.property).1
-    have h1 : kuranishiSdiff (E := fun α ↦ ULift (Datum.E (Function.Embedding.subtype _ α)))
-        𝒦[Jfam, β] S T y α =
-        ULift.up (kuranishi _ ⟨α.val.val, hα⟩ y) := by
-      rw [kuranishiSdiff_apply, relabelKuranishi_apply, liftKuranishi_apply]
-      simp only [Function.Embedding.coe_subtype]
-    exact h1.symm
+    exact (kuranishiSdiff_relabelKuranishi_liftKuranishi _ _ _ _).trans <|
+      (congrArg ULift.up (kuranishi_cast (map_subtype_map_inclusion h𝒰 T) α.val.val
+        (Finset.mem_map_of_mem _ (Finset.mem_sdiff.1 α.property).1) _ y)).trans
+        (kuranishiSdiff_relabelKuranishi_liftKuranishi _ _ _ _).symm
 
 omit [FiniteDimensional ℝ F] [T2Space M] [I.Boundaryless] [DecidableEq (UnfoldableDatum I M 𝒰)]
   [DecidableEq (UnfoldableDatum I M 𝒰')] in
