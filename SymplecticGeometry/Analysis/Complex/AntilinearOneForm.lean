@@ -8,15 +8,19 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Operator.Mul
 public import TauCeti.Analysis.Complex.OperatorNorm
+public import TauCeti.LinearAlgebra.Complex.LinearPart
 
 /-!
 # Antilinear one-forms on `ℂ` for a real endomorphism
 
 For a real endomorphism `T` of a real normed space `V` and a vector `e : V`, this file defines
 the real-linear map `antilinearOneForm T e : ℂ →L[ℝ] V`, `a + b i ↦ a • e - b • T e`, which sends
-`1` to `e` and `i` to `-T e`. When `T` is a complex structure (`T ∘ T = -1`), it anticommutes
-with multiplication by `i` (`SymplecticGeometry.antilinearOneForm_I_mul`): it is the complex
-antilinear map with value `e` at `1`. For the complex structure given by multiplication by `i`
+`1` to `e` and `i` to `-T e`. When `T` is a complex structure (`T ∘ T = -1`), it is complex
+antilinear from multiplication by `i` to `T`, in the sense of Tau Ceti's
+`TauCeti.IsComplexAntilinear` (`SymplecticGeometry.isComplexAntilinear_antilinearOneForm`).
+Every real-linear map `F : ℂ → V` that is antilinear in this sense is `antilinearOneForm T (F 1)`
+(`SymplecticGeometry.eq_antilinearOneForm`), so it is the complex antilinear map with value `e`
+at `1`. For the complex structure given by multiplication by `i`
 on a complex space it is Tau Ceti's `ContinuousLinearMap.antilinearOfOneL`
 (`SymplecticGeometry.antilinearOneForm_lsmul_I`). Unlike that map, `antilinearOneForm` asks for
 no complex structure on `V`, so it applies to a complex structure `T` that varies, such as an
@@ -29,7 +33,10 @@ almost complex structure read in a chart.
 
 ## Main results
 
-* `SymplecticGeometry.antilinearOneForm_I_mul`: for `T ∘ T = -1`, the map anticommutes with `i`.
+* `SymplecticGeometry.isComplexAntilinear_antilinearOneForm`: for `T ∘ T = -1`, the map is
+  complex antilinear from multiplication by `i` to `T`.
+* `SymplecticGeometry.eq_antilinearOneForm`: a real-linear map `F : ℂ → V` that is complex
+  antilinear from multiplication by `i` to `T` is `antilinearOneForm T (F 1)`.
 * `SymplecticGeometry.antilinearOneForm_lsmul_I`: for `T` multiplication by `i`, it is
   `ContinuousLinearMap.antilinearOfOneL`.
 -/
@@ -44,7 +51,7 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- The real-linear map `ℂ → V` that sends `1` to `e` and `i` to `-T e`:
 `a + b i ↦ a • e - b • T e`. When `T` is a complex structure, it is the complex antilinear map
-with value `e` at `1` (`antilinearOneForm_I_mul`). -/
+with value `e` at `1` (`isComplexAntilinear_antilinearOneForm`, `eq_antilinearOneForm`). -/
 noncomputable def antilinearOneForm (T : V →L[ℝ] V) (e : V) : ℂ →L[ℝ] V :=
   Complex.reCLM.smulRight e - Complex.imCLM.smulRight (T e)
 
@@ -74,13 +81,30 @@ theorem antilinearOneForm_zero (T : V →L[ℝ] V) : antilinearOneForm T 0 = 0 :
   ext w
   simp
 
-/-- **Antilinearity.** For a complex structure `T`, `antilinearOneForm T e` anticommutes with
-multiplication by `i`: its value at `i w` is `-T` of its value at `w`. -/
-theorem antilinearOneForm_I_mul {T : V →L[ℝ] V} (hT : T ∘L T = -1) (e : V) (w : ℂ) :
-    antilinearOneForm T e (Complex.I * w) = -T (antilinearOneForm T e w) := by
+/-- **Antilinearity.** For a complex structure `T`, `antilinearOneForm T e` is complex
+antilinear from multiplication by `i` on `ℂ` to `T`: its value at `i w` is `-T` of its value at
+`w`. -/
+theorem isComplexAntilinear_antilinearOneForm {T : V →L[ℝ] V} (hT : T ∘L T = -1) (e : V) :
+    TauCeti.IsComplexAntilinear (lsmul ℝ ℂ Complex.I : ℂ →L[ℝ] ℂ).toLinearMap T.toLinearMap
+      (antilinearOneForm T e).toLinearMap := by
   have h : T (T e) = -e := by simpa using congr($hT e)
-  simp only [antilinearOneForm_apply, Complex.mul_re, Complex.I_re, Complex.I_im, zero_mul,
-    one_mul, zero_sub, Complex.mul_im, zero_add, map_sub, map_smul, h, neg_smul, smul_neg]
+  refine TauCeti.isComplexAntilinear_of_apply fun w => ?_
+  simp only [ContinuousLinearMap.coe_coe, lsmul_apply, smul_eq_mul, antilinearOneForm_apply,
+    Complex.mul_re, Complex.I_re, Complex.I_im, zero_mul, one_mul, zero_sub, Complex.mul_im,
+    zero_add, map_sub, map_smul, h, neg_smul, smul_neg]
+  module
+
+/-- **Uniqueness.** A real-linear map `F : ℂ → V` that is complex antilinear from multiplication
+by `i` on `ℂ` to `T` is `antilinearOneForm T (F 1)`. No condition on `T` is needed. -/
+theorem eq_antilinearOneForm {T : V →L[ℝ] V} {F : ℂ →L[ℝ] V}
+    (hF : TauCeti.IsComplexAntilinear (lsmul ℝ ℂ Complex.I : ℂ →L[ℝ] ℂ).toLinearMap
+      T.toLinearMap F.toLinearMap) : F = antilinearOneForm T (F 1) := by
+  ext w
+  have hI : F Complex.I = -T (F 1) := by simpa using hF.apply 1
+  have hw : w = w.re • (1 : ℂ) + w.im • Complex.I := by
+    apply Complex.ext <;> simp
+  conv_lhs => rw [hw]
+  rw [map_add, map_smul, map_smul, hI, antilinearOneForm_apply]
   module
 
 /-- For multiplication by `i` on a complex space, `antilinearOneForm` is Tau Ceti's antilinear
