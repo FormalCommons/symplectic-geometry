@@ -46,10 +46,11 @@ variable {k : Type w} [Ring k] {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   {M : Type w} [TopologicalSpace M] [ChartedSpace H M]
 
 /-- **The pushforward from the interior of a sheaf that is constant near each point.** Let `M`
-be charted with corners `I` on a finite-dimensional real normed space, and `G` a sheaf of
-`k`-modules on the interior `M°`. If every point of `M` has an open neighbourhood `U` such that
-the restriction of `G` to `U ∩ M°` is isomorphic to the constant sheaf `k`, then the pushforward
-of `G` along the inclusion `M° → M` is locally constant with value `k`. -/
+have charts on `H`, modelled with corners by `I` on a real normed space `E` of finite dimension,
+and let `G` be a sheaf of `k`-modules on the interior `M°`. If every point of `M` has an open
+neighbourhood `U` such that the restriction of `G` to `U ∩ M°` is isomorphic to the constant
+sheaf `k`, then the pushforward of `G` along the inclusion `M° → M` is locally constant with
+value `k`. -/
 theorem isLocallyConstantIn_pushforward_interior
     (G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of (I.interior M)))
     (hG : ∀ x : M, ∃ U : Opens (TopCat.of M), x ∈ U ∧

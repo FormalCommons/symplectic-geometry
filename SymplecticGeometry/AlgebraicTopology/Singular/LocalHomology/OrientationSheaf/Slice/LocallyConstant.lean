@@ -73,9 +73,9 @@ variable (k : Type w) [Ring k]
   {T : Type w} [TopologicalSpace T] [T2Space T] [ChartedSpace H T]
 
 /-- **The pullback of the orientation sheaf to a subset is locally constant.** For a Hausdorff
-space `T` charted with corners `I` on a finite-dimensional real normed space and a subset
-`C ⊆ T`, the pullback of the orientation sheaf `orientationSheaf k T I` along the inclusion
-`C → T` is locally constant with value `k`. -/
+space `T` with charts on `H`, modelled with corners by `I` on a real normed space `E` of finite
+dimension, and for any subset `C ⊆ T`, the pullback of the orientation sheaf
+`orientationSheaf k T I` along the inclusion `C → T` is locally constant with value `k`. -/
 theorem isLocallyConstantIn_pullback_orientationSheaf (C : Set T) :
     ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
         (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
