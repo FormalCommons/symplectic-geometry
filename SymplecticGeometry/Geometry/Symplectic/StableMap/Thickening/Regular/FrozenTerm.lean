@@ -9,6 +9,8 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regula
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
+import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
+import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
 
 /-!
 # Smoothness of the pullback of a datum in the point of the curve
@@ -96,6 +98,37 @@ theorem contMDiffAt_normalizationLift {z : Σ i, (c.fibre b).X i}
 end Unfolding
 
 end CurveChart
+
+section SectionAlong
+
+variable {𝕜 B N F EB HB EN HN : Type*} [NontriviallyNormedField 𝕜]
+  [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] [TopologicalSpace HB] {IB : ModelWithCorners 𝕜 EB HB}
+  [TopologicalSpace B] [ChartedSpace HB B]
+  [NormedAddCommGroup EN] [NormedSpace 𝕜 EN] [TopologicalSpace HN] {IN : ModelWithCorners 𝕜 EN HN}
+  [TopologicalSpace N] [ChartedSpace HN N]
+  [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {V : B → Type*} [TopologicalSpace (TotalSpace F V)] [∀ x, TopologicalSpace (V x)]
+  [FiberBundle F V] [∀ x, AddCommGroup (V x)] [∀ x, Module 𝕜 (V x)] [VectorBundle 𝕜 F V]
+  {n : WithTop ℕ∞} {b : N → B} {s : ∀ x, V (b x)}
+
+/-- A constant multiple of a `C^n` section along a map is `C^n` at a point. -/
+theorem ContMDiffAt.const_smul_sectionAlong {x₀ : N}
+    (hs : ContMDiffAt IN (IB.prod 𝓘(𝕜, F)) n (fun x ↦ TotalSpace.mk' F (b x) (s x)) x₀) (c : 𝕜) :
+    ContMDiffAt IN (IB.prod 𝓘(𝕜, F)) n (fun x ↦ TotalSpace.mk' F (b x) (c • s x)) x₀ := by
+  rw [contMDiffAt_totalSpace_iff] at hs ⊢
+  refine ⟨hs.1, ((contMDiffAt_const (I' := 𝓘(𝕜)) (c := c)).smul hs.2).congr_of_eventuallyEq ?_⟩
+  filter_upwards [hs.1.continuousAt.preimage_mem_nhds
+    ((trivializationAt F V (b x₀)).open_baseSet.mem_nhds
+      (FiberBundle.mem_baseSet_trivializationAt' (b x₀)))] with x hx
+  exact ((trivializationAt F V (b x₀)).linear 𝕜 hx).map_smul c (s x)
+
+/-- A constant multiple of a `C^n` section along a map is `C^n`. -/
+theorem ContMDiff.const_smul_sectionAlong
+    (hs : ContMDiff IN (IB.prod 𝓘(𝕜, F)) n (fun x ↦ TotalSpace.mk' F (b x) (s x))) (c : 𝕜) :
+    ContMDiff IN (IB.prod 𝓘(𝕜, F)) n (fun x ↦ TotalSpace.mk' F (b x) (c • s x)) :=
+  fun x ↦ ContMDiffAt.const_smul_sectionAlong (hs x) c
+
+end SectionAlong
 
 namespace StableMap
 
@@ -228,7 +261,93 @@ theorem contMDiff_pullback_tangentBundle (w : α.chart.Unfolding b) (i : ι) :
   rw [← Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) _ hq']
   exact congrArg _ ((pullback_apply ..).trans ((hy _).trans (congrArg _ (hV.trans hvec.symm))))
 
+
+/-- **The antilinear part of the pullback is smooth jointly in the point of the curve and the
+target point.** If the chart of `α` has an unfolding `w` at `b`, then on each component `X i` the
+map that sends a tangent vector `v` at `z` and a point `q` of `M` to the value on `v` of the
+complex-antilinear part, for the complex structure of `X i` and for `J` at `q`, of the pullback
+of the perturbation of `e` along `φ` at `⟨i, z⟩` for the constant map with value `q`, is smooth
+from `TX_i × M` to `TM`. -/
+theorem contMDiff_complexAntilinearPart_pullback_tangentBundle
+    (J : SmoothAlmostComplexStructure I M) (w : α.chart.Unfolding b) (i : ι) :
+    ContMDiff (𝓘(ℝ, ℂ).tangent.prod I) I.tangent ∞
+      fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦
+        (⟨p.2, complexAntilinearPart
+          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X i)).almostComplexStructureAt
+            p.1.proj).toLinearMap
+          (J.almostComplexStructureAt p.2).toLinearMap
+          (α.pullback e φ (fun _ ↦ p.2) ⟨i, p.1.proj⟩) p.1.snd⟩ : TangentBundle I M) := by
+  have h := α.contMDiff_pullback_tangentBundle e φ w i
+  -- The complex structure of `X i`, applied to the tangent vectors, is smooth on `TX_i`.
+  have hj : ContMDiff 𝓘(ℝ, ℂ).tangent 𝓘(ℝ, ℂ).tangent ∞
+      fun v : TangentBundle 𝓘(ℝ, ℂ) (X i) ↦ (⟨v.proj,
+        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (X i)) v.proj v.snd⟩ :
+          TangentBundle 𝓘(ℝ, ℂ) (X i)) :=
+    ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X i)).toEndomorphism.contMDiff.comp
+      (contMDiff_proj (TangentSpace 𝓘(ℝ, ℂ)))).clm_bundle_apply contMDiff_id
+  -- The pullback on the rotated vector, and `J` at `q` applied to it.
+  have h2 : ContMDiff (𝓘(ℝ, ℂ).tangent.prod I) I.tangent ∞
+      fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦ (⟨p.2, α.pullback e φ (fun _ ↦ p.2)
+        ⟨i, p.1.proj⟩ ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X i)) p.1.proj
+          p.1.snd)⟩ : TangentBundle I M) :=
+    h.comp ((hj.comp contMDiff_fst).prodMk contMDiff_snd)
+  have hJ := (J.toEndomorphism.contMDiff.comp contMDiff_snd).clm_bundle_apply h2
+  refine (ContMDiff.const_smul_sectionAlong (h.add_sectionAlong hJ) (2⁻¹ : ℝ)).congr fun p ↦ ?_
+  rw [complexAntilinearPart_apply, SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
+    SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap]
+  rfl
+
 end Datum
+
+namespace ThickenedMap
+
+variable {P : Type} {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
+  {A : Finset (Datum I M g n)} (x : ThickenedMap Jfam β A)
+
+/-- The frozen perturbation term at `z` depends on the map `u` only through its value `u z`: it is
+the term at the constant map with that value. -/
+theorem frozenPerturbation_toFun_eq_const (u : (Σ i, x.curve.X i) → M) (z : Σ i, x.curve.X i) :
+    x.frozenPerturbation.toFun u z = x.frozenPerturbation.toFun (fun _ ↦ u z) z := by
+  ext e : 1
+  rw [frozenPerturbation_toFun_apply, frozenPerturbation_toFun_apply]
+  refine Finset.sum_congr rfl fun α _ ↦ ?_
+  rw [α.val.pullback_eq_pullback_const (e α) (x.φ α) u z]
+
+/-- **The frozen term is smooth jointly in the point of the curve and the target point.** Let
+`x` be a thickened map whose data have unfoldings `w α` at the points `x.b α`. On each component
+`X i` of the curve of `x`, and for every parameter `e`, the map that sends a tangent vector `v` at
+`z` and a point `q` of `M` to the value on `v` of the frozen perturbation term at the constant map
+with value `q`, at `⟨i, z⟩` and `e`, is smooth from `TX_i × M` to `TM`. -/
+theorem contMDiff_frozenPerturbation_toFun (w : ∀ α : A, α.val.chart.Unfolding (x.b α))
+    (i : x.curve.ι) (e : (α : A) → α.val.E) :
+    ContMDiff (𝓘(ℝ, ℂ).tangent.prod I) I.tangent ∞
+      fun p : TangentBundle 𝓘(ℝ, ℂ) (x.curve.X i) × M ↦
+        (⟨p.2, x.frozenPerturbation.toFun (fun _ ↦ p.2) ⟨i, p.1.proj⟩ e p.1.snd⟩ :
+          TangentBundle I M) := by
+  refine (ContMDiff.sum_sectionAlong Finset.univ _ contMDiff_snd fun (α : A) _ ↦
+    α.val.contMDiff_complexAntilinearPart_pullback_tangentBundle (e α) (x.φ α) (Jfam x.p)
+      (w α) i).congr fun p ↦ ?_
+  rw [frozenPerturbation_toFun_apply, sum_apply]
+  rfl
+
+/-- **The frozen term along a map smooth on a component is smooth.** Let `x` be a thickened map
+whose data have unfoldings `w α` at the points `x.b α`, and `u` a map from the curve of `x` to
+`M` that is smooth on the component `X i`. Then for every parameter `e` the frozen perturbation
+term at `u` and `e`, on `X i`, is a smooth map `TX_i → TM` over `u`: this is the hypothesis of
+`SymplecticGeometry.StableMap.LinearizationSplitting.ofDelbarEqZero` for this term. -/
+theorem contMDiff_frozenPerturbation_toFun_comp (w : ∀ α : A, α.val.chart.Unfolding (x.b α))
+    {u : (Σ i, x.curve.X i) → M} {i : x.curve.ι}
+    (hu : ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : x.curve.X i ↦ u ⟨i, y⟩) (e : (α : A) → α.val.E) :
+    ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞
+      fun v : TangentBundle 𝓘(ℝ, ℂ) (x.curve.X i) ↦
+        (⟨u ⟨i, v.proj⟩, x.frozenPerturbation.toFun u ⟨i, v.proj⟩ e v.snd⟩ :
+          TangentBundle I M) := by
+  refine ((x.contMDiff_frozenPerturbation_toFun w i e).comp
+    (contMDiff_id.prodMk (hu.comp (contMDiff_proj (TangentSpace 𝓘(ℝ, ℂ)))))).congr fun v ↦ ?_
+  simp only [Function.comp_apply]
+  rw [x.frozenPerturbation_toFun_eq_const u, id]
+
+end ThickenedMap
 
 end StableMap
 
