@@ -284,11 +284,12 @@ to the point read from `(Γ' τ p s u, u)`, with this property.
 If `‖Γ' 0 p 0 0‖ < D.r (k + 1)` for `p ∈ A`, there are `τ₁ ∈ (0, τ₀]`, `δ₁' ∈ (0, δ₁]`
 and `δ₂' ∈ (0, δ₂]` such that, whenever `0 < D.ρ₀ (k + 1) ≤ min δ₂' (D.r (k + 1))` and the box
 estimates of `BoxChainData.exists_continuousOn_mem_boxPieces_univ` hold at box `k + 1` for a
-slope bound `S₁ ≥ L'`, there are `T₁ ≥ 0` and exit graphs `h₁` of box `k + 1` along the discs `Γ'`, over the
-compact set of members `A₁ = [0, τ₁] × A × closedBall 0 δ₁'`, with the properties that the step
-asks of `h` (so that it can be repeated), such that for every `a' ≤ min a (min τ₁ (e ^ (-T₁)))`
-with `[0, a'] ⊆ I` and every family of discs `Γ` along which the chains of `P` run and whose disc
-at box `k + 1` is `Γ'` on the chains that occur, there are maps `σ` and `P'` as in
+slope bound `S₁ ≥ L'`, there are `T₁ ≥ 0` and exit graphs `h₁` of box `k + 1` along the discs
+`Γ'`, over the compact set of members `A₁ = [0, τ₁] × A × closedBall 0 δ₁'`, with the properties
+that the step asks of `h` (so that it can be repeated), such that for every
+`a' ≤ min a (min τ₁ (e ^ (-T₁)))` with `[0, a'] ⊆ I` and every family of discs `Γ` along which
+the chains of `P` run and whose disc at box `k + 1` is `Γ'` on the chains that occur, there are
+maps `σ` and `P'` as in
 `BoxChainData.exists_continuousOn_mem_paramChains_succ_of_exits`: `σ` keeps `y` and puts in place
 of the exit coordinate the value of `ν` at a point of the entrance ball of radius `D.ρ₀ (k + 1)`,
 the first `k + 1` pieces of `P' (τ', x')` are those of `P (Fin.init τ', σ (τ', x'))`, and `P'`
