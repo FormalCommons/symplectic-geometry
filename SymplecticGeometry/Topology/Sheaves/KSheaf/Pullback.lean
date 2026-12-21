@@ -51,6 +51,10 @@ This is the analogue, for injective maps, of the comparison for open embeddings
   isomorphism at `G` sends the image under the unit `P ⟶ f_* f^* P` of a section `s` over `U`
   of the sheaf `P` of `G` to the section of the sheaf of `f^* G` whose component on a compact
   `L ⊆ f⁻¹(U)` is the component of `s` on `f(L)`.
+* `TopCat.Sheaf.sheafEquivKSheafInversePullbackIso_hom_app_comp_map_app_kRestrict`: the same,
+  followed by the morphism of sheaves that a morphism of K-sheaves `f^* G ⟶ H` gives, as
+  `TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict` does for
+  open embeddings.
 
 ## References
 

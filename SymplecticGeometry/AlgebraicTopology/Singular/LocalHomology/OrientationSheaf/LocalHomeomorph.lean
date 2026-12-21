@@ -20,7 +20,8 @@ identifies the restriction to `U` of the sheaf pullback `f^* O_N` with the restr
 to `U`. It is the composite of
 
 * `TopologicalSpace.Opens.pullbackCompSheafRestrictIso`: the restriction to `U` of `f^* O_N` is
-  the pullback of `O_N` along `g : U → M → N`;
+  the pullback of `O_N` along `g : U → M → N`, written as Tau Ceti's map
+  `TopCat.ofHom (f.comp (ContinuousMap.subtypeVal U))` so that excision applies to it as it is;
 * `TopCat.Sheaf.sheafEquivKSheafInversePullbackIso`: since `g` is injective, that pullback is the
   sheaf of the K-sheaf pullback `g^* (orientation K-sheaf of N)`;
 * `TauCeti.orientationKSheafPullbackIso`: since `g` is an open embedding, excision identifies that
@@ -32,6 +33,17 @@ to `U`. It is the composite of
 `orientationSheafRestrictIso` on a point `x` of `U`: the component on `{x}` of the image of a
 section, in `Hₙ(M, M ∖ {x})`, `n = dim E`, is its component in `Hₙ(U, U ∖ {x})` carried by the
 excision isomorphism `TauCeti.localHomologyIsoOfIsOpenEmbedding` of the inclusion `U → M`.
+`SymplecticGeometry.pullbackPushforwardUnit_app_comp_orientationKSheafPullbackIso_kRestrict`
+reads the first three steps on a compact set, and together they give
+`SymplecticGeometry.orientationSheafPullbackRestrictIso_hom_app_kRestrict_singleton`, the whole
+isomorphism on a point.
+
+When `f` is a local homeomorphism, `SymplecticGeometry.orientationSheafPullbackRestrictIso_stalk`
+computes the map on stalks: read through `TopCat.Sheaf.stalkPullbackIso`,
+`TopologicalSpace.Opens.sheafRestrictStalkIso` and `TopCat.KSheaf.stalkIso`, it is the inverse of
+Tau Ceti's local homology isomorphism `TauCeti.localHomologyIsoOfIsLocalHomeomorph` at `x`, which
+does not depend on `U` (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_symm_trans`). So these
+isomorphisms, over the open sets on which `f` is an open embedding, agree on stalks.
 
 ## Main definitions
 
@@ -42,6 +54,10 @@ excision isomorphism `TauCeti.localHomologyIsoOfIsOpenEmbedding` of the inclusio
 
 * `SymplecticGeometry.orientationSheafRestrictIso_inv_app_kRestrict_singleton`: the inverse of
   `orientationSheafRestrictIso` on a point, through excision.
+* `SymplecticGeometry.orientationSheafPullbackRestrictIso_hom_app_kRestrict_singleton`:
+  `orientationSheafPullbackRestrictIso` on a point, through excision.
+* `SymplecticGeometry.orientationSheafPullbackRestrictIso_stalk`: for a local homeomorphism, the
+  map on stalks is the inverse of the local homology isomorphism of `f`.
 
 ## References
 
@@ -117,7 +133,7 @@ over `g⁻¹(V)`, carry it to the sheaf of the orientation K-sheaf of `U` by
 `TopCat.Sheaf.sheafEquivKSheafInversePullbackIso` and excision, and read its component on a
 compact `L ⊆ g⁻¹(V)` in `Hₙ(N, N ∖ g(L))`, `n = dim E`, through the map that `g` induces: this is
 the component of `s` on `g(L)`. -/
-theorem sheafEquivKSheafInversePullbackIso_hom_app_comp_orientationKSheafPullbackIso_kRestrict
+theorem pullbackPushforwardUnit_app_comp_orientationKSheafPullbackIso_kRestrict
     (f : C(M, N)) (U : Opens (TopCat.of M)) (hU : IsOpenEmbedding (f ∘ (Subtype.val : U → M)))
     (V : Opens (TopCat.of N)) (L : Compacts U)
     (hL : (L : Set U) ⊆
@@ -293,7 +309,7 @@ theorem orientationSheafPullbackRestrictIso_hom_app_kRestrict_singleton (f : C(M
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (eq_whisker ((Category.assoc _ _ _).trans hu) _).trans ?_
-  have h2 := sheafEquivKSheafInversePullbackIso_hom_app_comp_orientationKSheafPullbackIso_kRestrict
+  have h2 := pullbackPushforwardUnit_app_comp_orientationKSheafPullbackIso_kRestrict
     k f U hU V {x} (Set.singleton_subset_iff.2 hx) (E := E)
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc] at h2
   refine Eq.trans ?_ (Category.assoc _ _ _)
@@ -377,7 +393,8 @@ theorem orientationSheafPullbackRestrictIso_stalk (f : C(M, N)) (hf : IsLocalHom
   have := ChartedSpace.locallyCompactSpace E M
   have := ChartedSpace.locallyCompactSpace E N
   refine TopCat.Presheaf.stalk_hom_ext _ fun V hV ↦ ?_
-  have hxW : x ∈ (Opens.map (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M))))).obj V :=
+  have hxW :
+      x ∈ (Opens.map (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M))))).obj V :=
     hV
   erw [TopCat.KSheaf.germ_stalkIso_hom_assoc, TopCat.Sheaf.germ_stalkPullbackIso_inv_assoc,
     ← TopCat.Presheaf.germ_res_assoc _
