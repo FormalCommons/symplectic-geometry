@@ -162,7 +162,7 @@ theorem preimage_Iic (s : X.Idx) :
     X.stratum ⁻¹' Iic s =
       X.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
         (X.subcomplex s) :=
-  X.triangulation.e.image_eq_preimage_symm _ ▸ Set.ext fun x => X.stratum_le_iff x s
+  by rw [X.triangulation.e.image_eq_preimage_symm]; exact Set.ext fun x => X.stratum_le_iff x s
 
 /-- The closed strata of a cell are closed. -/
 theorem isClosed_preimage_Iic (s : X.Idx) : IsClosed (X.stratum ⁻¹' Iic s) := by
@@ -847,7 +847,7 @@ def circle : PLCell.{0} where
   stratum _ := ()
   subcomplex _ := OrderedTriangulation.addCircle.K.toPreAbstractSimplicialComplex
   subcomplex_le _ := le_rfl
-  stratum_le_iff x _ := iff_of_true le_rfl (realizationPolyhedron_self _ ▸ mem_univ _)
+  stratum_le_iff x _ := iff_of_true le_rfl (mem_realizationPolyhedron.mpr (support_mem _ _))
   closure_preimage_singleton _ := by simp
   dim _ := 1
   -- The complex of `OrderedTriangulation.addCircle` is `standardSuccSimplexBoundary 1` by
