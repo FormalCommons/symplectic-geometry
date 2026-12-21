@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.RegularHom.Marks
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 
 /-!
@@ -19,16 +20,17 @@ locus of the thickened spaces under isomorphisms of thickened maps ([Pardon2016]
 Definitions 9.2.3 and 9.2.5).
 
 The proof reads `ε` as an arrow from the curve marked by `x.marking α` to the one marked by
-`y.marking α` (`SymplecticGeometry.StableMap.ThickenedMap.markingIso`), since `y.u ∘ ε = x.u`.
+`y.marking α` (`SymplecticGeometry.StableMap.ThickenedMap.markingIso`), since `y.u ∘ ε = x.u`
+(`ThickenedMap.u_comp_hom`).
 
 * `SymplecticGeometry.StableMap.ThickenedMap.pullback_comp_hom`: for every map `v` from the
   normalization of `y`, the pullback along `x.φ α` for `v ∘ ε` at `z` is the pullback along
   `y.φ α` for `v` at `ε z`, composed with the differential of `ε` at `z`. The isomorphisms
   `x.φ α` and `y.φ α` land in the fibres over `x.b α` and `y.b α`, which are equal only
   propositionally (`ThickenedMap.b_eq_of_hom`); the arrow
-  `(x.φ α).symm.trans ((markingIso ε _ α).trans (y.φ α))` between these fibres fixes every
-  point of the total space of the chart (`ThickenedMap.chartPoint_map_hom_apply`), so
-  `SymplecticGeometry.StableMap.Datum.pullback_trans_eq_of_fibreHomeomorph` removes it, and
+  `(x.φ α).symm.trans ((markingIso ε _ α).trans (y.φ α))` between these fibres is the `eqToHom`
+  of this equality (`ThickenedMap.symm_trans_markingIso_trans_φ`), so
+  `SymplecticGeometry.StableMap.Datum.pullback_comp_eqToHom` removes it, and
   `Datum.pullback_trans` splits off the differential of `ε`.
 * `SymplecticGeometry.StableMap.ThickenedMap.pullbackPerturbation_toFun_comp_hom`: the same for
   the perturbation terms `Datum.pullbackPerturbation J α (x.φ α)` and
@@ -74,23 +76,15 @@ theorem pullback_comp_hom (f : x ⟶ y) (α : A) (e : α.val.E) (v : (Σ i, y.cu
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (homToElements f).hom.toIso z :
           TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ]
             TangentSpace 𝓘(ℝ, ℂ) ((homToElements f).hom.toIso z)) := by
-  have hu : y.u ∘ DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking)
-      (homToElements f).hom = x.u :=
-    funext fun w ↦ SmoothNodalMap.u_map_hom_apply (homToElements f) w
-  set ε := markingIso _ hu α
-  -- The arrow between the fibres over `x.b α` and `y.b α` that `ε` induces through the `φ α`
-  -- fixes every point of the total space of the chart, so it can be removed.
-  have hfib := α.val.pullback_trans_eq_of_fibreHomeomorph e (x.φ α)
-    ((x.φ α).symm.trans (ε.trans (y.φ α))) (x.φ α) (fun _ ↦ rfl) (fun w ↦ by
-      obtain ⟨z', rfl⟩ := EquivLike.surjective (x.φ α) w
-      rw [AuxiliaryIso.trans_apply, AuxiliaryIso.symm_apply_apply, AuxiliaryIso.trans_apply,
-        ← chartPoint_def, ← chartPoint_def, coe_markingIso, chartPoint_map_hom_apply])
-    (v ∘ ε)
-  have hcongr : α.val.pullback e ((x.φ α).trans ((x.φ α).symm.trans (ε.trans (y.φ α)))) =
-      α.val.pullback e (ε.trans (y.φ α)) :=
-    funext fun u ↦ α.val.pullback_congr e (funext fun w ↦ by
-      simp only [AuxiliaryIso.trans_apply, AuxiliaryIso.symm_apply_apply]) u
-  rw [← toIso_markingIso _ hu α, AuxiliaryIso.coe_toIso, ← hfib, hcongr, α.val.pullback_trans,
+  set ε := markingIso _ (u_comp_hom f) α
+  -- `ε` followed by `y.φ α` is `x.φ α` followed by the arrow `eqToHom` of `x.b α = y.b α`
+  -- (`symm_trans_markingIso_trans_φ`), which does not change the pullback.
+  have h : α.val.pullback e (ε.trans (y.φ α)) (v ∘ ε) z = α.val.pullback e (x.φ α) (v ∘ ε) z := by
+    refine Eq.trans ?_ (α.val.pullback_comp_eqToHom e (b_eq_of_hom f α)
+      (D := ⟨_, _, _, _, x.marking α⟩) (x.φ α) (v ∘ ε) z)
+    rw [← symm_trans_markingIso_trans_φ f α, AuxiliaryMarkedCurve.comp_def,
+      ← AuxiliaryIso.trans_assoc, AuxiliaryIso.self_trans_symm, AuxiliaryIso.refl_trans]
+  rw [← toIso_markingIso _ (u_comp_hom f) α, AuxiliaryIso.coe_toIso, ← h, α.val.pullback_trans,
     α.val.pullback_eq_pullback_const e (y.φ α) v]
   -- The two sides differ only by `Function.comp_apply` and the abbreviation `ε`.
   rfl
