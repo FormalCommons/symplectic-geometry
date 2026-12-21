@@ -120,11 +120,12 @@ theorem homologyZeroIso_hom (hc : ∀ j, ∃ i, c.Rel i j) (i j : ι) (hij : c.R
     (homologyZeroIso F hc i j hij).hom = (coneShortComplex_shortExact (𝟙 F) hc).δ i j hij := by
   rw [← cancel_epi ((homotopyCofiber (0 : F ⟶ 0)).homologyπ i), homologyπ_homologyZeroIso_hom]
   have e : (homotopyCofiber (0 : F ⟶ 0)).liftCycles ((homotopyCofiber (0 : F ⟶ 0)).iCycles i) j
-      (c.next_eq' hij) (by simp) = 𝟙 _ := by
+      (c.next_eq' hij) ((homotopyCofiber (0 : F ⟶ 0)).iCycles_d i j) = 𝟙 _ := by
     rw [← cancel_mono ((homotopyCofiber (0 : F ⟶ 0)).iCycles i)]
     simp
   have h := liftCycles_homologyπ_δ_coneShortComplex_id F hc hij
-    ((homotopyCofiber (0 : F ⟶ 0)).iCycles i) (by simp) (c.next j) rfl
+    ((homotopyCofiber (0 : F ⟶ 0)).iCycles i) ((homotopyCofiber (0 : F ⟶ 0)).iCycles_d i j)
+    (c.next j) rfl
   rw [e, Category.id_comp] at h
   exact h.symm
 

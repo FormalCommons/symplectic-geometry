@@ -344,7 +344,7 @@ private lemma sign_mul_sign_eq_of_rightEquiv
         #{z ∈ (rightEquiv y).val.2 ×ˢ ((rightEquiv y).val.1 ∪ (rightEquiv y).val.2)ᶜ |
           z.2 < z.1}) := by
   obtain ⟨⟨c', hc'⟩, ⟨d', hd'⟩⟩ := y
-  set f := d'ᶜ.orderEmbOfFin (card_compl_of_card_eq (by simp [add_assoc]) hd')
+  set f := d'ᶜ.orderEmbOfFin (card_compl_of_card_eq (n := q + r) (by simp [add_assoc]) hd')
   have hY : (rightEquiv (⟨c', hc'⟩, ⟨d', hd'⟩)).val.2 = c'.map f.toEmbedding := by
     rw [rightEquiv_apply_val]
   have hX : (rightEquiv (⟨c', hc'⟩, ⟨d', hd'⟩)).val.1 = d' := by

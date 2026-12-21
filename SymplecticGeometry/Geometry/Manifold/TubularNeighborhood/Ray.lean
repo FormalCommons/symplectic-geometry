@@ -152,7 +152,7 @@ theorem exists_rayTube (γ : SmoothEmbedding 𝓘(ℝ) I ∞ ℝ M)
   let := γ.normalSpaceFiberBundle hn hdim
   let := γ.normalSpaceVectorBundle hn hdim
   have := γ.normalSpaceContMDiffVectorBundle (m := ∞) hn (by simp) hdim
-  obtain ⟨W, hWO, Φ₀, hΦ₀⟩ := γ.exists_diffeomorph_normalBundle_subset hdim hO hγO
+  obtain ⟨W, hWO, Φ₀, hΦ₀, -⟩ := γ.exists_diffeomorph_normalBundle_subset hdim hO hγO
   obtain ⟨h, L, hL⟩ :=
     Bundle.exists_diffeomorph_prod_of_real (F := V) (T := fun x ↦ γ.isImmersion.NormalSpace x hn)
   -- `h` covers the identity of `ℝ` and is linear on the fibres.

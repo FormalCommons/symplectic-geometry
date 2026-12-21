@@ -61,7 +61,7 @@ theorem exists_contMDiff_ae_eq_coord_of_locally {w : SobolevSection A μ p k}
     ∃ t : ∀ x, V x, ContMDiff 𝓘(ℝ, E) (𝓘(ℝ, E).prod 𝓘(ℝ, F)) n (fun x ↦ TotalSpace.mk' F x (t x)) ∧
       ∀ i, A.sectionChartData.chartValueL μ p k i w =ᵐ[μ.restrict (A.image i)] A.coord i t := by
   choose g hg hgw using fun i ↦ exists_contDiffOn_ae_eq_of_locally (h i)
-  obtain ⟨s, hs⟩ := SobolevSection.exists_section_ae_eq_coord _ _ _ _ w
+  obtain ⟨s, hs⟩ := SobolevSection.exists_ae_eq_coord _ _ _ _ w
   obtain ⟨t, -, ht⟩ := FiniteBundleAtlas.exists_continuous_coord_eqOn_of_ae_eq (μ := μ)
     (fun i ↦ (hg i).continuousOn) fun i ↦ (hs i).symm.trans (hgw i)
   refine ⟨t, A.contMDiff_of_forall_contDiffOn_coord fun i ↦ (hg i).congr (ht i), fun i ↦ ?_⟩

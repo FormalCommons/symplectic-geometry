@@ -23,8 +23,6 @@ For a function `f` on an open set `Ω`, Mathlib's `Distribution.ofFun Ω f μ` i
   the derivative along `v` of the distribution of `f` is the distribution of the derivative
   `x ↦ fderiv ℝ f x v`, since by Tau Ceti's `ContDiffOn.hasWeakFDerivOn_fderiv` the classical
   derivative of `f` is a weak one.
-* `Distribution.smulLeftCLM_ofFun`: if `f` is locally integrable on `Ω`, the product of its
-  distribution with a smooth function `g` is the distribution of `g • f`.
 * `Distribution.ofFun_finsetSum`: the distribution of a finite sum of locally integrable
   functions is the sum of their distributions.
 
@@ -62,17 +60,6 @@ theorem lineDerivOp_ofFun [FiniteDimensional ℝ E] [CompleteSpace F] [μ.IsAddH
     (hf : ContDiffOn ℝ 1 f Ω) (v : E) :
     ∂_{v} (ofFun Ω f μ ⊤) = ofFun Ω (fun x ↦ fderiv ℝ f x v) μ ⊤ :=
   (hf.hasWeakFDerivOn_fderiv.hasWeakLineDerivOn v).lineDerivOp_ofFun
-
-/-- The product of the distribution of a function `f`, locally integrable on `Ω`, with a `C^n`
-function `g` is the distribution of `g • f`. -/
-theorem smulLeftCLM_ofFun [FiniteDimensional ℝ E] {n : ℕ∞} {g : E → ℝ} (hg : ContDiff ℝ n g)
-    (hf : LocallyIntegrableOn f Ω μ) :
-    smulLeftCLM _ _ n g (ofFun Ω f μ n) = ofFun Ω (fun x ↦ g x • f x) μ n := by
-  ext φ
-  have hgf : LocallyIntegrableOn (fun x ↦ g x • f x) Ω μ :=
-    hf.continuousOn_smul Ω.isOpen.isLocallyClosed hg.continuous.continuousOn
-  rw [smulLeftCLM_apply_apply, ofFun_apply hf, ofFun_apply hgf]
-  simp [TestFunction.smulLeftCLM_apply_apply hg, smul_smul, mul_comm]
 
 /-- The distribution of a finite sum of functions locally integrable on `Ω` is the sum of their
 distributions. -/

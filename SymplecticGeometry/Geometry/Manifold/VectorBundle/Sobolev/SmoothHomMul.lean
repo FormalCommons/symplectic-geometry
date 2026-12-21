@@ -43,7 +43,7 @@ convergence gives that of the chart readings by
 `TauCeti.FiniteBundleAtlas.tendstoUniformlyOn_iteratedFDeriv_coord_of_tendsto`.
 
 Everything is proved from Tau Ceti's description of `bundleMapL` through a section
-representative (`TauCeti.SobolevSection.exists_section_ae_eq_coord`,
+representative (`TauCeti.SobolevSection.exists_ae_eq_coord`,
 `TauCeti.SobolevSection.chartValueL_bundleMapL_ae_coord`): two elements with the same section
 are equal (`TauCeti.SobolevSection.eq_of_ae_eq_coord`), and the reading of `Φ s` in chart `i`
 is the chart reading of `Φ` applied to that of `s`
@@ -127,7 +127,7 @@ theorem chartValueL_bundleMapL_ae (w : SobolevSection A μ p k) (i : Fin A.n) :
     (A.ofBaseSet h).sectionChartData.chartValueL μ p k i (bundleMapL A h hΦ μ p k w)
       =ᵐ[μ.restrict (A.image i)] fun y ↦
         (A.hom (𝕜 := ℝ) h).coord i Φ y (A.sectionChartData.chartValueL μ p k i w y) := by
-  obtain ⟨s, hs⟩ := exists_section_ae_eq_coord _ _ _ _ w
+  obtain ⟨s, hs⟩ := exists_ae_eq_coord _ _ _ _ w
   filter_upwards [(A.ae_image_ofBaseSet_iff μ h i).1
       (chartValueL_bundleMapL_ae_coord (h := h) (hΦ := hΦ) hs i), hs i,
     ae_restrict_mem (A.image i).isOpen.measurableSet] with y hy hsy hyi
@@ -223,7 +223,7 @@ theorem bundleMapL_add
       fun x ↦ TotalSpace.mk' (F₁ →L[ℝ] F₂) x ((Φ + Ψ) x)) :
     bundleMapL A h hΦΨ μ p k = bundleMapL A h hΦ μ p k + bundleMapL A h hΨ μ p k := by
   ext1 w
-  obtain ⟨s, hs⟩ := exists_section_ae_eq_coord _ _ _ _ w
+  obtain ⟨s, hs⟩ := exists_ae_eq_coord _ _ _ _ w
   have hsec : (fun x ↦ (Φ + Ψ) x (s x)) = (fun x ↦ Φ x (s x)) + fun x ↦ Ψ x (s x) :=
     funext fun x ↦ by simp
   refine eq_of_ae_eq_coord (fun i ↦ chartValueL_bundleMapL_ae_coord hs i) fun i ↦ ?_
@@ -246,7 +246,7 @@ theorem bundleMapL_smul (c : ℝ)
       fun x ↦ TotalSpace.mk' (F₁ →L[ℝ] F₂) x ((c • Φ) x)) :
     bundleMapL A h hcΦ μ p k = c • bundleMapL A h hΦ μ p k := by
   ext1 w
-  obtain ⟨s, hs⟩ := exists_section_ae_eq_coord _ _ _ _ w
+  obtain ⟨s, hs⟩ := exists_ae_eq_coord _ _ _ _ w
   have hsec : (fun x ↦ (c • Φ) x (s x)) = c • fun x ↦ Φ x (s x) := funext fun x ↦ by simp
   refine eq_of_ae_eq_coord (fun i ↦ chartValueL_bundleMapL_ae_coord hs i) fun i ↦ ?_
   rw [hsec, smul_apply]
@@ -272,7 +272,7 @@ theorem bundleMapL_zero
 theorem lowerOrderL_bundleMapL (w : SobolevSection A μ p (k + 1)) :
     (A.ofBaseSet h).sectionChartData.lowerOrderL μ p k (bundleMapL A h hΦ μ p (k + 1) w) =
       bundleMapL A h hΦ μ p k (A.sectionChartData.lowerOrderL μ p k w) := by
-  obtain ⟨s, hs⟩ := exists_section_ae_eq_coord _ _ _ _ w
+  obtain ⟨s, hs⟩ := exists_ae_eq_coord _ _ _ _ w
   exact eq_of_ae_eq_coord (s := fun x ↦ Φ x (s x))
     (SobolevSection.Represents.lowerOrderL fun i ↦ chartValueL_bundleMapL_ae_coord hs i)
     (chartValueL_bundleMapL_ae_coord (SobolevSection.Represents.lowerOrderL hs))
