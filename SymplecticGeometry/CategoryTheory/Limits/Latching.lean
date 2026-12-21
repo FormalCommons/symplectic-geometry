@@ -25,6 +25,10 @@ are Mathlib's `(Set.principalSegIio b).monotone.functor ⋙ F` and
 
 * `CategoryTheory.Functor.latchingDiagram`, `CategoryTheory.Functor.latchingObj`,
   `CategoryTheory.Functor.latchingMap`: the latching diagram, object and map at a point `b`.
+* `CategoryTheory.Functor.latchingDiagramIso`: for an order embedding `f : J ↪o I` with `f b = b'`
+  whose range contains every element below `b'`, and a diagram `G` over `J` isomorphic to the
+  restriction of `F` along `f`, the latching diagram of `F` at `b'`, reindexed along
+  `OrderEmbedding.iioOrderIso`, is isomorphic to that of `G` at `b`.
 
 ## Main results
 
@@ -38,7 +42,9 @@ are Mathlib's `(Set.principalSegIio b).monotone.functor ⋙ F` and
   along `f`, the latching map of `G` at `b` is isomorphic as an arrow to that of `F` at `b'`.
   This covers the restriction of `F` to a subposet that contains everything below a point, and
   the transport of `F` along an order isomorphism. It goes through the order isomorphism
-  `OrderEmbedding.iioOrderIso` between the elements below `b` and those below `b'`.
+  `OrderEmbedding.iioOrderIso` between the elements below `b` and those below `b'`. In the same
+  setting, `CategoryTheory.Functor.hasColimit_latchingDiagram_of_iso` says that `F` has a
+  latching object at `b'` when `G` has one at `b`.
 * `CategoryTheory.Functor.latchingMapCompArrowIso`: a functor `G` that preserves the colimit
   defining the latching object of `F` at `b` carries the latching map of `F` at `b` to that of
   `F ⋙ G`, up to isomorphism of arrows.
@@ -95,7 +101,62 @@ variable {J : Type*} [PartialOrder J] (f : J ↪o I) {b : J} {b' : I} (hb : f b 
   (hf : ∀ i < b', ∃ j, f j = i)
 
 variable {F : I ⥤ C} {G : J ⥤ C} (φ : G ≅ f.monotone.functor ⋙ F)
-  [HasColimit (G.latchingDiagram b)] [HasColimit (F.latchingDiagram b')]
+
+/-- For an order embedding `f : J ↪o I` with `f b = b'`, whose range contains every element below
+`b'`, and an isomorphism `φ` from `G : J ⥤ C` to the restriction of `F : I ⥤ C` along `f`, the
+latching diagram of `F` at `b'`, reindexed along `OrderEmbedding.iioOrderIso`, is isomorphic to
+the latching diagram of `G` at `b`, by `φ⁻¹` at each `j < b`. -/
+noncomputable def latchingDiagramIso :
+    (f.iioOrderIso hb hf).equivalence.functor ⋙ F.latchingDiagram b' ≅ G.latchingDiagram b :=
+  isoWhiskerRight (H := Monotone.functor
+        (f := fun j : Set.Iio b ↦ (⟨f j, hb ▸ f.lt_iff_lt.2 j.property⟩ : Set.Iio b'))
+        fun _ _ h ↦ f.monotone h)
+      (NatIso.ofComponents (fun j ↦ eqToIso (f.iioOrderIso_apply hb hf j))
+        fun _ ↦ Subsingleton.elim _ _) (F.latchingDiagram b') ≪≫
+    (NatIso.ofComponents (fun j : Set.Iio b ↦ φ.app j.val)
+      fun {j₁ j₂} g ↦ φ.hom.naturality (homOfLE (leOfHom g) : j₁.val ⟶ j₂.val)).symm
+
+/-- The object of the latching diagram of `F` at `b'` at the image of `j < b` under
+`OrderEmbedding.iioOrderIso` is the object of the restriction of `F` along `f` at `j`. Both sides
+are written as the endpoints of the components of `Functor.latchingDiagramIso` and `φ`, so that an
+`eqToHom` along this equation composes with those components without unfolding. -/
+lemma latchingDiagram_obj_iioOrderIso (j : Set.Iio b) :
+    (F.latchingDiagram b').obj ((f.iioOrderIso hb hf).equivalence.functor.obj j) =
+      (f.monotone.functor ⋙ F).obj j.val :=
+  congrArg F.obj (f.coe_iioOrderIso_apply hb hf j)
+
+/-- The component of `Functor.latchingDiagramIso` at `j < b` is `φ⁻¹` at `j`, after the
+identification `Functor.latchingDiagram_obj_iioOrderIso`. -/
+@[simp]
+lemma latchingDiagramIso_hom_app (j : Set.Iio b) :
+    (latchingDiagramIso f hb hf φ).hom.app j =
+      eqToHom (latchingDiagram_obj_iioOrderIso f hb hf j) ≫ φ.inv.app j.val := by
+  simp only [latchingDiagramIso, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
+    isoWhiskerRight_hom, whiskerRight_app, NatIso.ofComponents_inv_app, comp_map, Iso.app_inv]
+  exact congrArg (· ≫ _) ((congrArg F.map
+    (Subsingleton.elim _ (eqToHom (f.coe_iioOrderIso_apply hb hf j)))).trans (eqToHom_map F _))
+
+/-- The component of the inverse of `Functor.latchingDiagramIso` at `j < b` is `φ` at `j`,
+followed by the inverse of the identification `Functor.latchingDiagram_obj_iioOrderIso`. -/
+@[simp]
+lemma latchingDiagramIso_inv_app (j : Set.Iio b) :
+    (latchingDiagramIso f hb hf φ).inv.app j =
+      φ.hom.app j.val ≫ eqToHom (latchingDiagram_obj_iioOrderIso f hb hf j).symm := by
+  simp only [latchingDiagramIso, Iso.trans_inv, Iso.symm_inv, NatTrans.comp_app,
+    isoWhiskerRight_inv, whiskerRight_app, NatIso.ofComponents_hom_app, comp_map, Iso.app_hom]
+  exact congrArg (_ ≫ ·) ((congrArg F.map
+    (Subsingleton.elim _ (eqToHom (f.coe_iioOrderIso_apply hb hf j).symm))).trans (eqToHom_map F _))
+
+include hb hf φ in
+/-- For an order embedding `f : J ↪o I` with `f b = b'`, whose range contains every element below
+`b'`, and an isomorphism from `G : J ⥤ C` to the restriction of `F : I ⥤ C` along `f`, the
+latching object of `F` at `b'` exists when that of `G` at `b` does. -/
+lemma hasColimit_latchingDiagram_of_iso [HasColimit (G.latchingDiagram b)] :
+    HasColimit (F.latchingDiagram b') :=
+  have := hasColimit_of_iso (latchingDiagramIso f hb hf φ)
+  hasColimit_of_equivalence_comp (f.iioOrderIso hb hf).equivalence
+
+variable [HasColimit (G.latchingDiagram b)] [HasColimit (F.latchingDiagram b')]
 
 /-- The latching map of a diagram at a point depends only on the elements below that point: for
 an order embedding `f : J ↪o I` with `f b = b'`, whose range contains every element below `b'`,
@@ -106,22 +167,15 @@ noncomputable def latchingMapArrowIso :
     Arrow.mk (G.latchingMap b) ≅ Arrow.mk (F.latchingMap b') :=
   Arrow.isoMk
     (HasColimit.isoOfEquivalence (f.iioOrderIso hb hf).equivalence
-      (isoWhiskerRight (H := Monotone.functor
-            (f := fun j : Set.Iio b ↦ (⟨f j, hb ▸ f.lt_iff_lt.2 j.property⟩ : Set.Iio b'))
-            fun _ _ h ↦ f.monotone h)
-          (NatIso.ofComponents (fun j ↦ eqToIso (f.iioOrderIso_apply hb hf j))
-            fun _ ↦ Subsingleton.elim _ _) (F.latchingDiagram b') ≪≫
-        (NatIso.ofComponents (fun j : Set.Iio b ↦ φ.app j.val)
-          fun {j₁ j₂} g ↦ φ.hom.naturality (homOfLE (leOfHom g) : j₁.val ⟶ j₂.val)).symm))
+      (latchingDiagramIso f hb hf φ))
     (φ.app b ≪≫ eqToIso (congrArg F.obj hb)) (colimit.hom_ext fun j ↦ by
-      subst hb
-      simp only [comp_obj, Monotone.functor_obj, Set.principalSegIio_apply, Arrow.mk_right,
-        Arrow.mk_left, Arrow.mk_hom, HasColimit.ι_isoOfEquivalence_hom_assoc, Iso.trans_inv,
-        Iso.symm_inv, isoWhiskerRight_inv, NatTrans.comp_app, NatIso.ofComponents_hom_app,
-        Iso.app_hom, whiskerRight_app, NatIso.ofComponents_inv_app, comp_map, ι_latchingMap,
-        Category.assoc, ← F.map_comp, eqToIso_refl, Iso.trans_refl, ι_latchingMap_assoc,
-        NatTrans.naturality, Monotone.functor_map_homOfLE, NatIso.cancel_natIso_hom_left]
-      exact congrArg F.map (Subsingleton.elim _ _))
+      simp only [Arrow.mk_left, Arrow.mk_right, Arrow.mk_hom,
+        HasColimit.ι_isoOfEquivalence_hom_assoc, latchingDiagramIso_inv_app, Category.assoc]
+      rw [ι_latchingMap, ι_latchingMap_assoc, Iso.trans_hom, Iso.app_hom, eqToIso.hom,
+        NatTrans.naturality_assoc, cancel_epi, comp_map, ← eqToHom_map F hb, ← F.map_comp]
+      -- the `eqToHom` along `latchingDiagram_obj_iioOrderIso` is `F.map` of an `eqToHom` in `I`
+      exact (congrArg (· ≫ _) (eqToHom_map F (f.coe_iioOrderIso_apply hb hf j).symm).symm).trans
+        ((F.map_comp _ _).symm.trans (congrArg F.map (Subsingleton.elim _ _))))
 
 @[simp]
 lemma latchingMapArrowIso_hom_right :
@@ -140,12 +194,11 @@ lemma ι_latchingMapArrowIso_hom_left (j : Set.Iio b) :
     colimit.ι (G.latchingDiagram b) j ≫ (latchingMapArrowIso f hb hf φ).hom.left =
       φ.hom.app j.val ≫
         colimit.ι (F.latchingDiagram b') ⟨f j, hb ▸ f.lt_iff_lt.2 j.property⟩ := by
-  simp only [latchingMapArrowIso, comp_obj, Monotone.functor_obj, Set.principalSegIio_apply,
-    Arrow.mk_left, Arrow.mk_right, Arrow.isoMk_hom_left, HasColimit.ι_isoOfEquivalence_hom,
-    Iso.trans_inv, Iso.symm_inv, isoWhiskerRight_inv, NatTrans.comp_app,
-    NatIso.ofComponents_hom_app, Iso.app_hom, whiskerRight_app, NatIso.ofComponents_inv_app,
-    comp_map, Category.assoc, NatIso.cancel_natIso_hom_left]
-  exact colimit.w (F.latchingDiagram b') _
+  simp only [latchingMapArrowIso, Arrow.mk_left, Arrow.isoMk_hom_left,
+    HasColimit.ι_isoOfEquivalence_hom, latchingDiagramIso_inv_app, Category.assoc]
+  -- the `eqToHom` along `latchingDiagram_obj_iioOrderIso` is that of
+  -- `colimit.eqToHom_comp_ι`, up to proof irrelevance
+  exact congrArg (_ ≫ ·) (colimit.eqToHom_comp_ι _ (f.iioOrderIso_apply hb hf j))
 
 /-- On the colimit injection at `f j`, for `j < b`, the inverse map of latching objects of
 `Functor.latchingMapArrowIso` is `φ⁻¹` at `j` followed by the colimit injection at `j`. -/

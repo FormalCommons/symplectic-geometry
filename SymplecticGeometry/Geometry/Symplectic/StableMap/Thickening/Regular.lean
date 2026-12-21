@@ -1249,8 +1249,7 @@ theorem exists_contMDiffAt_followedMarks_eq_markCorrection (hu : IsSmoothFamily 
   · filter_upwards [hζ] with t ⟨hN, hiff⟩ h
     exact (eq_followedMarks h hN ((hiff _ hN).2 rfl)).symm
   have hg : MDifferentiableAt 𝓘(ℝ) I (fun t ↦ u t ((x.marking α).point (.inr k))) 0 :=
-    (((isSmoothFamily_iff.1 hu _).comp (contMDiff_id.prodMk contMDiff_const)).mdifferentiable
-      (by simp)) 0
+    (hu.contMDiff_apply_left _).mdifferentiable (by simp) 0
   have hd : HasMFDerivAt I 𝓘(ℝ, F) (x.markDisplacement α k) (u 0 ((x.marking α).point (.inr k)))
       (ContinuousLinearMap.id ℝ F) := congrFun h0 _ ▸ x.hasMFDerivAt_markDisplacement α k
   have hc : HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, F)
