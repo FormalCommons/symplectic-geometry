@@ -166,12 +166,8 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
               (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2)))) ∧
       (∀ᶠ δ in 𝓝[>] 0, ∀ t : ℝ, ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
           Φ t x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ →
-          negGradientFlow g hf t (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-              ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))) ∈ B.q.source ∧
-            negGradientFlow g hf t (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-              ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))) =
-              B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-                (((Φ t x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ t x).2))) ∧
+          negGradientFlow g hf t (B.read x) ∈ B.q.source ∧
+            negGradientFlow g hf t (B.read x) = B.read (Φ t x)) ∧
       ∀ σ : ℝ≥0, 0 < σ → ∃ L ≥ σ, ∀ᶠ δ in 𝓝[>] 0, ∀ ρ₀ : ℝ, 0 < ρ₀ → ρ₀ ≤ δ →
         ∀ (X : Type*) [TopologicalSpace X] (Q : Set X) (γ : X → B.unstable → B.stable),
           (∀ p ∈ Q, LipschitzOnWith L (γ p) (closedBall 0 ρ₀)) →
@@ -196,44 +192,36 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
               ∃ w ∈ closedBall (0 : B.unstable) ρ₀,
                 (∀ u ∈ Icc 0 (-Real.log τ),
                   Φ u (γ p w, w) ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ ∧
-                  negGradientFlow g hf u (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-                      ((γ p w : TangentSpace 𝓘(ℝ, E) c) + w))) ∈ B.q.source ∧
-                  negGradientFlow g hf u (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-                      ((γ p w : TangentSpace 𝓘(ℝ, E) c) + w))) =
-                    B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-                      (((Φ u (γ p w, w)).1 : TangentSpace 𝓘(ℝ, E) c) +
-                        (Φ u (γ p w, w)).2))) ∧
-                negGradientFlow g hf (-Real.log τ) (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-                    ((γ p w : TangentSpace 𝓘(ℝ, E) c) + w))) =
-                  B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-                    ((h p τ z : TangentSpace 𝓘(ℝ, E) c) + z))) ∧
+                  negGradientFlow g hf u (B.read (γ p w, w)) ∈ B.q.source ∧
+                  negGradientFlow g hf u (B.read (γ p w, w)) = B.read (Φ u (γ p w, w))) ∧
+                negGradientFlow g hf (-Real.log τ) (B.read (γ p w, w)) = B.read (h p τ z, z)) ∧
             (∀ (S' : ℝ≥0) (ρ₀' : ℝ), 0 < ρ₀' → ∀ η : X → B.stable → B.unstable,
               (∀ p ∈ Q, LipschitzOnWith S' (η p) (closedBall 0 ρ₀')) →
               (∀ p ∈ Q, MapsTo (η p) (closedBall 0 ρ₀') (closedBall 0 δ)) →
               (∀ z ∈ closedBall (0 : B.stable) ρ₀', ContinuousOn (fun p ↦ η p z) Q) → IsCompact Q →
               ∀ a a' : ℝ,
-              (∀ p ∈ Q, B.q.symm (B.addL (γ p 0, 0)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
-                ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (γ p 0, 0)))) = a) →
-              (∀ p ∈ Q, B.q.symm (B.addL (0, η p 0)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
-                ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (0, η p 0)))) = a') →
+              (∀ p ∈ Q, B.read (γ p 0, 0) ∉ criticalPoints 𝓘(ℝ, E) f ∧
+                ∃ u, f (negGradientFlow g hf u (B.read (γ p 0, 0))) = a) →
+              (∀ p ∈ Q, B.read (0, η p 0) ∉ criticalPoints 𝓘(ℝ, E) f ∧
+                ∃ u, f (negGradientFlow g hf u (B.read (0, η p 0))) = a') →
               (∀ θ : ℝ, 0 < θ → ∃ T₁ : ℝ, ∀ p ∈ Q, ∀ s ≥ T₁, ∀ t ≥ T₁,
                 ∀ x ∈ boxGluingPairs Φ δ ρ₀ ρ₀' {s} (γ p) (η p),
                 ∀ y ∈ boxGluingPairs Φ δ ρ₀ ρ₀' {t} (γ p) (η p),
                   |(t + Flow.levelCrossingTime (negGradientFlow g hf) f a'
-                        (B.q.symm (B.addL y.2)) -
-                      Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL y.1))) -
+                        (B.read y.2) -
+                      Flow.levelCrossingTime (negGradientFlow g hf) f a (B.read y.1)) -
                     (s + Flow.levelCrossingTime (negGradientFlow g hf) f a'
-                        (B.q.symm (B.addL x.2)) -
-                      Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x.1))) -
+                        (B.read x.2) -
+                      Flow.levelCrossingTime (negGradientFlow g hf) f a (B.read x.1)) -
                     (t - s)| ≤ θ * |t - s|) ∧
               ∃ T₁ R : ℝ,
                 ContinuousOn (fun x : (B.stable × B.unstable) × (B.stable × B.unstable) ↦
-                    Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.q.symm (B.addL x.2)) -
-                      Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x.1)))
+                    Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.read x.2) -
+                      Flow.levelCrossingTime (negGradientFlow g hf) f a (B.read x.1))
                   (⋃ p ∈ Q, boxGluingPairs Φ δ ρ₀ ρ₀' (Ici T₁) (γ p) (η p)) ∧
                 ∀ x ∈ ⋃ p ∈ Q, boxGluingPairs Φ δ ρ₀ ρ₀' (Ici T₁) (γ p) (η p),
-                  |Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.q.symm (B.addL x.2)) -
-                      Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x.1))| ≤
+                  |Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.read x.2) -
+                      Flow.levelCrossingTime (negGradientFlow g hf) f a (B.read x.1)| ≤
                     R) ∧
             ∀ S' : ℝ≥0, L * S' < 1 → ∀ (ρ₀' : ℝ), 0 < ρ₀' → ∀ η : X → B.stable → B.unstable,
               (∀ p ∈ Q, LipschitzOnWith S' (η p) (closedBall 0 ρ₀')) →
@@ -251,10 +239,10 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
                 ∀ p (hp : p ∈ Q), (e ⟨(0, p), left_mem_Icc.2 (Real.exp_pos _).le, hp⟩).val =
                   ((γ p 0, 0), (0, η p 0))) ∧
               (∀ a a' : ℝ,
-              (∀ p ∈ Q, B.q.symm (B.addL (γ p 0, 0)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
-                ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (γ p 0, 0)))) = a) →
-              (∀ p ∈ Q, B.q.symm (B.addL (0, η p 0)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
-                ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (0, η p 0)))) = a') →
+              (∀ p ∈ Q, B.read (γ p 0, 0) ∉ criticalPoints 𝓘(ℝ, E) f ∧
+                ∃ u, f (negGradientFlow g hf u (B.read (γ p 0, 0))) = a) →
+              (∀ p ∈ Q, B.read (0, η p 0) ∉ criticalPoints 𝓘(ℝ, E) f ∧
+                ∃ u, f (negGradientFlow g hf u (B.read (0, η p 0))) = a') →
               ∃ T₁ : ℝ, ∀ T ≥ T₁, ∀ e : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)) ≃ₜ
                   closure (⋃ p ∈ Q, boxGluingPairs Φ δ ρ₀ ρ₀' (Ici T) (γ p) (η p)),
                 (∀ x : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)), 0 < (x : ℝ × X).1 →
@@ -269,9 +257,9 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
                     (∀ x : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)), 0 < (x : ℝ × X).1 →
                       (G x : ℝ × X) = (Real.exp (-(-Real.log (x : ℝ × X).1 +
                         (Flow.levelCrossingTime (negGradientFlow g hf) f a'
-                            (B.q.symm (B.addL (e x).val.2)) -
+                            (B.read (e x).val.2) -
                           Flow.levelCrossingTime (negGradientFlow g hf) f a
-                            (B.q.symm (B.addL (e x).val.1))))), (x : ℝ × X).2)) ∧
+                            (B.read (e x).val.1)))), (x : ℝ × X).2)) ∧
                     ∀ p (hp : p ∈ Q),
                       (G ⟨(0, p), left_mem_Icc.2 (Real.exp_pos _).le, hp⟩ : ℝ × X) = (0, p)) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -281,14 +269,12 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
   replace hchart : ∀ᶠ δ in 𝓝[>] 0, ∀ t : ℝ,
       ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
         Φ t x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ →
-        negGradientFlow g hf t (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-            ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))) ∈ B.q.source ∧
-          negGradientFlow g hf t (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-            ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))) =
-            B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-              (((Φ t x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ t x).2)) := by
+        negGradientFlow g hf t (B.read x) ∈ B.q.source ∧
+          negGradientFlow g hf t (B.read x) = B.read (Φ t x) := by
     filter_upwards [hchart] with δ hδ t x hx hxt
     obtain ⟨hmem, heq⟩ := hδ t x hx hxt
+    rw [NegGradientBoxChart.read_def, NegGradientBoxChart.read_def,
+      NegGradientBoxChart.addL_apply, NegGradientBoxChart.addL_apply]
     refine ⟨hmem, ?_⟩
     rw [heq, ContinuousLinearEquiv.apply_symm_apply, comp_apply, comp_apply, B.q.left_inv hmem]
   refine ⟨Φ, hsum, hchart, fun σ hσ ↦ ?_⟩
@@ -341,8 +327,8 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
       (fun p p' h ↦ by simpa [Subtype.ext_iff] using e.injective h)
       (e.continuous.comp ((continuous_const.prodMk continuous_subtypeVal).subtype_mk _))
     obtain ⟨r, hr, hr0, hrc, hrn, G, hG, hG0⟩ := exists_homeomorph_exp_neg_of_mem_boxGluingPairs
-      (ℓ := fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x)))
-      (ℓ' := fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.q.symm (B.addL x)))
+      (ℓ := fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a (B.read x))
+      (ℓ' := fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.read x))
       hQ (continuous_subtypeVal.comp e.continuous) he ((le_max_right _ _).trans hT) hκc
       (fun x hx ↦ (abs_le.1 (hκR x hx)).1) (by norm_num : (1 / 2 : ℝ) < 1)
       fun p hp s hs t ht ↦ hT₂ p hp s (hT₂T.trans hs) t (hT₂T.trans ht)
