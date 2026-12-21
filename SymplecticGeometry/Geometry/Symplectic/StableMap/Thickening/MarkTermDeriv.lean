@@ -17,15 +17,9 @@ The mark term `SymplecticGeometry.StableMap.ThickenedMap.markPerturbation x w` o
 (`ThickenedMap.markDirection`), which vanishes at the values of `x.u` at the marks
 (`ThickenedMap.markDirection_u`). This file computes its derivative along a smooth family
 `t ↦ (u t, e t)` through `x.u`, with `e` only continuous at `0`. The derivatives are stated with
-
-* `SymplecticGeometry.StableMap.ThickenedMap.markTermIn x w α z y d e`: the mark terms of `α` in
-  an arbitrary direction `d` of the auxiliary marks, bilinear in `d` and `e`: the antilinear part,
-  for `Jfam x.p` at `y`, of the derivative in the marks of the pullback
-  (`Datum.pullbackIsoDeriv`) of the perturbation of `e`, in the direction `d`, composed with the
-  differential of `x.φ α`. The mark terms themselves are these in the direction of the motion of
-  the marks (`ThickenedMap.markTerm_eq_markTermIn`).
-
-The derivatives:
+the mark terms of a datum in an arbitrary direction of the auxiliary marks
+(`SymplecticGeometry.StableMap.ThickenedMap.markTermIn`), of which the mark terms are the case of
+the motion of the marks (`ThickenedMap.markTerm_def`):
 
 * `SymplecticGeometry.StableMap.ThickenedMap.sectionDeriv_markTerm`: for one datum `α`, the
   derivative at `t = 0` of the mark terms of `α` (`ThickenedMap.markTerm`) at `u t z` and the
@@ -76,54 +70,6 @@ namespace ThickenedMap
 variable {P : Type} {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
   {A : Finset (Datum I M g n)} {x : ThickenedMap Jfam β A}
   {w : ∀ α : A, α.val.chart.Unfolding (x.b α)} {α : A}
-
-section MarkTermIn
-
-variable (w α)
-
-/-- **The mark terms of a datum in a given direction** of the auxiliary marks: for a point `z`, a
-target point `y`, a tuple `d` of tangent vectors at the auxiliary marks of the curve over `x.b α`
-and a vector `e` of the obstruction space, the antilinear part, for the complex structure of the
-curve at `z` and for `Jfam x.p` at `y`, of the derivative in the marks of the pullback of the
-perturbation of `e` (`Datum.pullbackIsoDeriv`), at `x.φ α z` and for the constant map with value
-`y`, in the direction `d`, composed with the differential of `x.φ α` at `z`. It is real bilinear
-in `d` and `e`. The mark terms `ThickenedMap.markTerm` are these in the direction of the motion
-of the extra marks (`ThickenedMap.markTerm_eq_markTermIn`). -/
-def markTermIn (z : Σ i, x.curve.X i) (y : M) :
-    (Fin α.val.r → ℂ) →ₗ[ℝ] α.val.E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y :=
-  (((ContinuousLinearMap.coeLM ℝ).comp (α.val.pullbackIsoDerivₗ (w α) (x.φ α z) y)).flip).compr₂
-    (LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ complexAntilinearPart
-      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
-        z.2).toLinearMap
-      ((Jfam x.p).almostComplexStructureAt y).toLinearMap ∘ₗ
-      (ContinuousLinearMap.coeLM ℝ : (ℂ →L[ℝ] F) →ₗ[ℝ] ℂ →ₗ[ℝ] F) ∘ₗ
-      ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)).toLinearMap)
-
-/-- The value of the mark terms of a datum in a given direction, unbundled. -/
-theorem markTermIn_apply (z : Σ i, x.curve.X i) (y : M) (d : Fin α.val.r → ℂ) (e : α.val.E) :
-    x.markTermIn w α z y d e = LinearMap.toContinuousLinearMap (complexAntilinearPart
-      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
-        z.2).toLinearMap
-      ((Jfam x.p).almostComplexStructureAt y).toLinearMap
-      ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)
-        (α.val.pullbackIsoDeriv e (w α) (x.φ α z) y d) : ℂ →ₗ[ℝ] F)) := by
-  simp only [markTermIn, LinearMap.compr₂_apply, LinearMap.flip_apply, LinearMap.comp_apply,
-    ContinuousLinearMap.coeLM_apply, Datum.pullbackIsoDerivₗ_apply, LinearEquiv.coe_toLinearMap,
-    ContinuousLinearMap.coe_coe]
-  -- `LinearMap.comp_apply` does not fire on the last composition, whose middle space is
-  -- `ℂ →ₗ[ℝ] F` on one side and the tangent spaces on the other.
-  rfl
-
-variable [FiniteDimensional ℝ F] in
-/-- The mark terms of a datum are its mark terms in the direction of the motion of the extra
-marks, reindexed as the auxiliary marks of the fibre. -/
-theorem markTerm_eq_markTermIn (z : Σ i, x.curve.X i) (y : M) (ys : Fin α.val.r → M) :
-    x.markTerm w α z y ys = x.markTermIn w α z y (x.markDirection α ys ∘ (x.φ α).perm.symm) := by
-  ext e : 1
-  rw [markTerm_apply, markTermIn_apply]
-
-end MarkTermIn
 
 variable [FiniteDimensional ℝ F] [T2Space M] {u : ℝ → (Σ i, x.curve.X i) → M}
 
@@ -176,7 +122,7 @@ private theorem sectionDeriv_markTerm_const (hu : IsSmoothFamily I u) (h0 : u 0 
     (x.contMDiff_markDirection_comp α (x.φ α).perm.symm).mdifferentiableAt (by simp)
   have hGΛ : (fun p ↦ G p q₀) = fun p ↦ Λ (md p) := by
     funext p
-    simp only [G, markTerm_eq_markTermIn]
+    simp only [G, markTerm_def]
     exact (hΛ _).symm
   have h1 : HasMFDerivAt (ModelWithCorners.pi fun _ : Fin α.val.r ↦ I) 𝓘(ℝ, ℂ →L[ℝ] F)
       (fun p ↦ Λ (md p)) (ys 0) (Λ ∘L mfderiv (ModelWithCorners.pi fun _ : Fin α.val.r ↦ I)
