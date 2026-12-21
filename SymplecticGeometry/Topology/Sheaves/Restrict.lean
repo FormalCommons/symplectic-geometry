@@ -82,7 +82,9 @@ isomorphisms together.
   `IsOpen.sheafRestrictPushforwardIsoPushforwardInclusion`, with the lemmas above about them: the
   same for an open subset `s` given as a set with `hs : IsOpen s`, restricting to the open
   `⟨s, hs⟩` and pushing forward along `TopCat.ofHom (ContinuousMap.subtypeVal s)` in place of
-  `Opens.inclusion'`. Each is the declaration for `⟨s, hs⟩`, as its `_def` lemma says.
+  `Opens.inclusion'`. The first two are the declarations for `⟨s, hs⟩`, as their `_def` lemmas
+  say; the third, like the one for opens, is `sheafRestrictPushforwardIso` of `V` at the
+  pushforward along `s → V`, as its `_def` lemma says.
 * `TopologicalSpace.Opens.pullbackCompSheafRestrictIso`: for a continuous map `f : X ⟶ Y`, the
   sheaf pullback along `f` followed by restriction to `U` is the pullback along any map equal to
   `U → X → Y`, by uniqueness of left adjoints, with its action on images of sections under the
@@ -901,11 +903,13 @@ namespace IsOpen
 The isomorphisms and the adjunction above, for an open subset `s` of `X` given as a set with
 `hs : IsOpen s`, with the pushforward along `TopCat.ofHom (ContinuousMap.subtypeVal s)` in place
 of the pushforward along `Opens.inclusion'` of the open `⟨s, hs⟩`. The two inclusions agree by
-definition (`Opens.inclusion'` is exposed), so each declaration here is the one for `⟨s, hs⟩`,
-as its `_def` lemma says, and each lemma is the one for `⟨s, hs⟩`, whose statement Lean matches
-with this one by unfolding `Opens.inclusion'`. Stated for `ContinuousMap.subtypeVal`, they can be
-rewritten with in goals about a sheaf pushed forward along it, where `rw` does not unfold
-`Opens.inclusion'`. -/
+definition (`Opens.inclusion'` is exposed), so `IsOpen.sheafRestrictPushforwardIso` and
+`IsOpen.sheafRestrictPushforwardAdjunction` are the ones for `⟨s, hs⟩`, as their `_def` lemmas
+say, while `IsOpen.sheafRestrictPushforwardIsoPushforwardInclusion`, like the one for opens, is
+`sheafRestrictPushforwardIso` of `V`, as its `_def` lemma says. Each lemma is the one for
+`⟨s, hs⟩`, whose statement Lean matches with this one by unfolding `Opens.inclusion'`. Stated
+for `ContinuousMap.subtypeVal`, they can be rewritten with in goals about a sheaf pushed forward
+along it, where `rw` does not unfold `Opens.inclusion'`. -/
 
 variable {X : TopCat.{u}} {s : Set X} (hs : IsOpen s) {A : Type v} [Category.{w} A]
 
@@ -977,6 +981,11 @@ lemma sheafRestrictPushforwardAdjunction_counit_app (G : (TopCat.of s).Sheaf A) 
     (hs.sheafRestrictPushforwardAdjunction A).counit.app G =
       (hs.sheafRestrictPushforwardIso G).hom :=
   Opens.sheafRestrictPushforwardAdjunction_counit_app ⟨s, hs⟩ G
+
+/-- The counit of `IsOpen.sheafRestrictPushforwardAdjunction` is an isomorphism, so the
+pushforward of sheaves along `ContinuousMap.subtypeVal s` is fully faithful. -/
+instance : IsIso (hs.sheafRestrictPushforwardAdjunction A).counit :=
+  inferInstanceAs (IsIso (Opens.sheafRestrictPushforwardAdjunction ⟨s, hs⟩ A).counit)
 
 /-- The restriction to `s` of the morphism `F ⟶ ι_* G` that
 `IsOpen.sheafRestrictPushforwardAdjunction` attaches to the composite of a morphism
