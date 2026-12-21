@@ -118,22 +118,21 @@ theorem totalIsoProdRight_inv_fst_apply (x : (forget.obj (total.obj P)).fst) :
 
 /-- **The section of the projection $E(Y) \to Y$ at a point $e$ of $ES^1$**: the map of pairs
 $(Y, Y') \to (E(Y), E(Y'))$, $y \mapsto (y, e)$. It is not equivariant when $Y$ is nonempty, since
-`Circle` acts freely on $ES^1$. It is the section `TopPair.prodRightSection` of the product pair,
-read on $(E(Y), E(Y'))$ through `totalIsoProdRight`. -/
+`Circle` acts freely on $ES^1$. -/
 def projSection : forget.obj P ⟶ forget.obj (total.obj P) :=
-  (TopPair.isoOfSubsetRange (forget.obj P)).hom ≫
-    (TopPair.ofSubset (Set.range (forget.obj P).map)).prodRightSection
-      (TopCat.of (ULift.{u} circleUniversalSpace)) (ULift.up e) ≫ (totalIsoProdRight P).hom
+  -- The pair `forget.obj (total.obj P)` is `TopPair.ofSubset (totalSubset P)`
+  -- (`forget_obj_total`), and `(y, e)` lies in `totalSubset P` when `y` lies in the range of
+  -- `(forget.obj P).map` (`mem_totalSubset_iff`).
+  TopPair.toOfSubset (B' := totalSubset P)
+    (TopCat.ofHom ((ContinuousMap.id _).prodMk (ContinuousMap.const _ (ULift.up e))))
+    fun y hy ↦ (mem_totalSubset_iff (y, ULift.up e)).2 hy
 
 @[simp]
 theorem projSection_fst_apply (y : (forget.obj P).fst) :
     TopPair.Hom.fst (projSection P e) y = ((y, ULift.up e) : totalSpace P) :=
-  -- `rw` cannot rewrite inside the composite, whose objects agree with the stated types only up
-  -- to unfolding `totalSpace`; the composite is applied pointwise by definition.
-  (totalIsoProdRight_hom_fst_apply P _).trans <|
-    (TopPair.prodRightSection_fst_apply (TopPair.ofSubset (Set.range (forget.obj P).map))
-      (TopCat.of (ULift.{u} circleUniversalSpace)) _ _).trans
-    (congrArg (fun z ↦ (z, ULift.up e)) (TopPair.isoOfSubsetRange_hom_fst_apply _ y))
+  -- `projSection` is `TopPair.toOfSubset` by definition, and the map it is built from sends `y`
+  -- to `(y, e)` by definition.
+  TopPair.toOfSubset_fst_apply (B' := totalSubset P) _ _ y
 
 /-- The section $y \mapsto (y, e)$ followed by the projection $E(Y) \to Y$ is the identity of the
 pair $(Y, Y')$. -/
