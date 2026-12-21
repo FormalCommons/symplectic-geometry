@@ -5,10 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Analysis.Complex.AntilinearOneForm
 public import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Linearization
-public import TauCeti.Geometry.Manifold.ExtChartAt.ExtendTrans
-public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Chart
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Chart
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Pullback
@@ -34,7 +32,8 @@ At a point `x`, read in the extended charts at `x` and at `f x`, its value is th
   reading of `ν(x, ·)` as a field of one-forms on `ℂ`. Tau Ceti's
   `TauCeti.InhomogeneousTerm.chartTerm` reads `ν` in charts as twice its value on the coordinate
   vector `∂ₛ`; half of it is the value on `1` of the one-form, which, being antilinear, sends
-  `i` to `-J` of that value (`SymplecticGeometry.antilinearOneForm`).
+  `i` to `-J` of that value (`SymplecticGeometry.antilinearOneForm`). This field is
+  `SymplecticGeometry.inhomogeneousTermInChart`.
 
 The derivative of `∂bar_J` is taken with `normalizedCauchyRiemannDeriv`, not with Tau Ceti's
 `TauCeti.normalizedCauchyRiemannLinearization`: the two differ by `½ dJ(ξ) ∘ CR(f)`, which
@@ -141,19 +140,17 @@ local notation "Term" => InhomogeneousTerm (I := I) (M := M) (IP := 𝓘(ℝ, �
 `normalizedCauchyRiemannDeriv` of the chart representative of `f` in the direction of the
 coordinate reading of `ξ`, and of the derivative at the chart reading of `f x`, in the direction
 of `ξ x`, of the chart reading `y ↦ antilinearOneForm (J y) (½ η y)` of `ν(x, ·)` as a field of
-one-forms on `ℂ`, where `η` is Tau Ceti's `InhomogeneousTerm.chartTerm`. This sum, with values
-in the model space `E`, is carried to the fibre of `f *ᵖ TM` at `x` by the inverse of the
-preferred trivialization at `x`, which is the identity of `E`
-(`inhomogeneousManifoldCauchyRiemannLinearization_apply`). -/
+one-forms on `ℂ` (`inhomogeneousTermInChart`), where `η` is Tau Ceti's
+`InhomogeneousTerm.chartTerm`. This sum, with values in the model space `E`, is carried to the
+fibre of `f *ᵖ TM` at `x` by the inverse of the preferred trivialization at `x`, which is the
+identity of `E` (`inhomogeneousManifoldCauchyRiemannLinearization_apply`). -/
 def inhomogeneousManifoldCauchyRiemannLinearization (ν : Term) (ξ : ∀ y : S, V y) (x : S) :
     ℂ →L[ℝ] V x :=
   (trivializationAt E V x).symmL ℝ x ∘L
     (normalizedCauchyRiemannDeriv j (J.inChart (f x)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
         (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm)
         (extChartAt 𝓘(ℝ, ℂ) x x) +
-      fderiv ℝ (fun y ↦ antilinearOneForm (J.inChart (f x) y) ((2⁻¹ : ℝ) •
-          ν.chartTerm (chartAt ℂ x) ((chartAt H (f x)).extendTrans I (Homeomorph.refl E))
-            (extChartAt 𝓘(ℝ, ℂ) x x) y))
+      fderiv ℝ (inhomogeneousTermInChart J ν x (f x) (extChartAt 𝓘(ℝ, ℂ) x x))
         (extChartAt I (f x) (f x)) (Manifold.sectionCoord ℝ (F := E) f ξ (f x) x))
 
 /-- The definition of `inhomogeneousManifoldCauchyRiemannLinearization`. -/
@@ -164,9 +161,7 @@ theorem inhomogeneousManifoldCauchyRiemannLinearization_def (ν : Term) (ξ : �
         (normalizedCauchyRiemannDeriv j (J.inChart (f x)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
             (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm)
             (extChartAt 𝓘(ℝ, ℂ) x x) +
-          fderiv ℝ (fun y ↦ antilinearOneForm (J.inChart (f x) y) ((2⁻¹ : ℝ) •
-              ν.chartTerm (chartAt ℂ x) ((chartAt H (f x)).extendTrans I (Homeomorph.refl E))
-                (extChartAt 𝓘(ℝ, ℂ) x x) y))
+          fderiv ℝ (inhomogeneousTermInChart J ν x (f x) (extChartAt 𝓘(ℝ, ℂ) x x))
             (extChartAt I (f x) (f x)) (Manifold.sectionCoord ℝ (F := E) f ξ (f x) x)) :=
   (rfl)
 
@@ -178,9 +173,7 @@ theorem inhomogeneousManifoldCauchyRiemannLinearization_apply (ν : Term) (ξ : 
       ((normalizedCauchyRiemannDeriv j (J.inChart (f x)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
             (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm)
             (extChartAt 𝓘(ℝ, ℂ) x x) +
-          fderiv ℝ (fun y ↦ antilinearOneForm (J.inChart (f x) y) ((2⁻¹ : ℝ) •
-              ν.chartTerm (chartAt ℂ x) ((chartAt H (f x)).extendTrans I (Homeomorph.refl E))
-                (extChartAt 𝓘(ℝ, ℂ) x x) y))
+          fderiv ℝ (inhomogeneousTermInChart J ν x (f x) (extChartAt 𝓘(ℝ, ℂ) x x))
             (extChartAt I (f x) (f x)) (Manifold.sectionCoord ℝ (F := E) f ξ (f x) x)) v :
         V x) := by
   rw [inhomogeneousManifoldCauchyRiemannLinearization_def, comp_apply]
@@ -259,16 +252,14 @@ theorem inhomogeneousManifoldCauchyRiemannLinearization_zero_eq_normalized
   have hE : normalizedCauchyRiemannDeriv j (J.inChart (f x)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
         (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm)
         (extChartAt 𝓘(ℝ, ℂ) x x) +
-      fderiv ℝ (fun y ↦ antilinearOneForm (J.inChart (f x) y) ((2⁻¹ : ℝ) •
-          (0 : Term).chartTerm (chartAt ℂ x)
-            ((chartAt H (f x)).extendTrans I (Homeomorph.refl E)) (extChartAt 𝓘(ℝ, ℂ) x x) y))
+      fderiv ℝ (inhomogeneousTermInChart J (0 : Term) x (f x) (extChartAt 𝓘(ℝ, ℂ) x x))
         (extChartAt I (f x) (f x)) (Manifold.sectionCoord ℝ (F := E) f ξ (f x) x) =
       normalizedCauchyRiemannLinearization j (J.inChart (f x))
         (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
         (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm)
         (extChartAt 𝓘(ℝ, ℂ) x x) := by
     rw [normalizedCauchyRiemannDeriv_eq_normalizedCauchyRiemannLinearization hhol,
-      InhomogeneousTerm.chartTerm_zero]
+      inhomogeneousTermInChart_zero]
     simp
   ext v
   rw [inhomogeneousManifoldCauchyRiemannLinearization_apply,

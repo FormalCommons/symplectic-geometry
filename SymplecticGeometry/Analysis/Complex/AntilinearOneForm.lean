@@ -38,6 +38,11 @@ almost complex structure read in a chart.
   complex antilinear from multiplication by `i` to `T`.
 * `SymplecticGeometry.eq_antilinearOneForm`: a real-linear map `F : ℂ → V` that is complex
   antilinear from multiplication by `i` to `T` is `antilinearOneForm T (F 1)`.
+* `SymplecticGeometry.antilinearOneForm_add` and `SymplecticGeometry.antilinearOneForm_smul`:
+  the map is real linear in the vector `e`.
+* `SymplecticGeometry.comp_antilinearOneForm` and
+  `SymplecticGeometry.antilinearOneForm_comp_lsmul`: composition on the left with a map that
+  intertwines the endomorphisms, and on the right with a complex multiplication of `ℂ`.
 * `SymplecticGeometry.antilinearOneForm_lsmul_I`: for `T` multiplication by `i`, it is
   `ContinuousLinearMap.antilinearOfOneL`.
 * `ContDiffAt.antilinearOneForm`: it is `Cⁿ` in `T` and `e` jointly.
@@ -83,6 +88,22 @@ theorem antilinearOneForm_zero (T : V →L[ℝ] V) : antilinearOneForm T 0 = 0 :
   ext w
   simp
 
+/-- `antilinearOneForm T` is additive in the vector. -/
+@[simp]
+theorem antilinearOneForm_add (T : V →L[ℝ] V) (e e' : V) :
+    antilinearOneForm T (e + e') = antilinearOneForm T e + antilinearOneForm T e' := by
+  ext w
+  simp only [antilinearOneForm_apply, map_add, add_apply]
+  module
+
+/-- `antilinearOneForm T` commutes with real scalar multiplication of the vector. -/
+@[simp]
+theorem antilinearOneForm_smul (T : V →L[ℝ] V) (c : ℝ) (e : V) :
+    antilinearOneForm T (c • e) = c • antilinearOneForm T e := by
+  ext w
+  simp only [antilinearOneForm_apply, map_smul, smul_apply]
+  module
+
 /-- **Antilinearity.** For a complex structure `T`, `antilinearOneForm T e` is complex
 antilinear from multiplication by `i` on `ℂ` to `T`: its value at `i w` is `-T` of its value at
 `w`. -/
@@ -107,6 +128,27 @@ theorem eq_antilinearOneForm {T : V →L[ℝ] V} {F : ℂ →L[ℝ] V}
     apply Complex.ext <;> simp
   conv_lhs => rw [hw]
   rw [map_add, map_smul, map_smul, hI, antilinearOneForm_apply]
+  module
+
+/-- A real-linear map `L` that intertwines `T` and `T'` carries `antilinearOneForm T e` to
+`antilinearOneForm T' (L e)`. -/
+theorem comp_antilinearOneForm {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    {T : V →L[ℝ] V} {T' : W →L[ℝ] W} {L : V →L[ℝ] W} (h : L ∘L T = T' ∘L L) (e : V) :
+    L ∘L antilinearOneForm T e = antilinearOneForm T' (L e) := by
+  ext w
+  have hT : L (T e) = T' (L e) := congr($h e)
+  simp [hT]
+
+/-- **Precomposition with a complex multiplication.** For a complex structure `T`,
+`antilinearOneForm T e` composed with multiplication by `c = a + b i` on `ℂ` is
+`antilinearOneForm T (a • e - b • T e)`. -/
+theorem antilinearOneForm_comp_lsmul {T : V →L[ℝ] V} (hT : T ∘L T = -1) (e : V) (c : ℂ) :
+    antilinearOneForm T e ∘L (lsmul ℝ ℂ c : ℂ →L[ℝ] ℂ) =
+      antilinearOneForm T (c.re • e - c.im • T e) := by
+  have h : T (T e) = -e := by simpa using congr($hT e)
+  ext w
+  simp only [comp_apply, lsmul_apply, smul_eq_mul, antilinearOneForm_apply, Complex.mul_re,
+    Complex.mul_im, map_sub, map_smul, h]
   module
 
 /-- For multiplication by `i` on a complex space, `antilinearOneForm` is Tau Ceti's antilinear
