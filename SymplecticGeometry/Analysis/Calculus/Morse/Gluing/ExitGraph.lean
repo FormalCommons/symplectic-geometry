@@ -43,14 +43,15 @@ the place of that derivative.
   transit times the graph of exits moves by at most `η * h` when the transit time grows by `h ≤ 1`.
 * `SymplecticGeometry.exists_continuousOn_pairs_and_graph_eq_exits`: the orbit segments from a
   continuous family of entrance discs to a free exit point, as pairs of points chosen continuously
-  in the transit time, the disc and the exit coordinate, with the broken pairs at `τ = 0`; their
-  exits form the graphs `{(h p τ z, z)}` of the sets `boxExits` over the ball of `Eᵤ`, where the
-  exit coordinate `h` vanishes at `τ = 0`, is continuous in `((τ, p), z)`, and for `τ` near `0`
-  makes `h p τ` `δ`-Lipschitz with sup norm at most `δ`, uniformly in `p`.
+  in the transit time, the disc and the exit coordinate, with the broken pairs at `τ = 0`. For
+  `p ∈ Q` and `0 < τ ≤ e ^ (-T)`, their exits form the graph `{(h p τ z, z)}` of the set
+  `boxExits` over the ball of `Eᵤ`, where the exit coordinate `h` vanishes at `τ = 0`, is
+  continuous on `([0, e ^ (-T)] × Q) × closedBall 0 r`, and for every `δ > 0` and all `τ ≥ 0`
+  near `0` makes `h p τ` `δ`-Lipschitz with sup norm at most `δ`, uniformly in `p ∈ Q`.
 * `SymplecticGeometry.exists_graph_eq_exits`: the same exit coordinate `h` without the pairs, to
   which it adds that `h p τ` tends to `h p₀ τ₀` uniformly on the ball as `(τ, p)` tends to
-  `(τ₀, p₀)`, and that the exit point of every glued pair of transit time `t` lies on the graph of
-  `h p (e ^ (-t))`.
+  `(τ₀, p₀)` in `[0, e ^ (-T₀)] × Q`, and that for `p ∈ Q`, every exit disc and every `t ≥ T₀`,
+  the exit point of a glued pair of transit time `t` lies on the graph of `h p (e ^ (-t))`.
 
 ## Implementation notes
 
