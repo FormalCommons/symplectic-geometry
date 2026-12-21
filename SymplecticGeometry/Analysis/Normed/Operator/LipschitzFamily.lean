@@ -33,6 +33,8 @@ decompositions of a space into a pair of complementary subspaces.
 
 * `SymplecticGeometry.EventuallyFlatOn`: a family of maps that become flat on a set along a filter,
   uniformly over a set of members.
+* `SymplecticGeometry.EventuallyFlatOn.norm_apply_eq_zero`: such a family vanishes in norm at a
+  parameter that every set of the filter contains.
 * `SymplecticGeometry.EventuallyFlatOn.comp`: the transport of such families.
 -/
 
@@ -70,6 +72,15 @@ theorem mono (hh : EventuallyFlatOn l Q h s) {Q' : Set X} {s' : Set F} (hQ : Q' 
     (hs : s' ⊆ s) : EventuallyFlatOn l Q' h s' :=
   eventuallyFlatOn_iff.2 fun δ hδ ↦ (eventuallyFlatOn_iff.1 hh δ hδ).mono fun _ hτ p hp ↦
     ⟨(hτ p (hQ hp)).1.mono hs, fun z hz ↦ (hτ p (hQ hp)).2 z (hs hz)⟩
+
+/-- If every set of `l` contains `τ` (`pure τ ≤ l`), a family that becomes flat on `s` along `l`
+has norm `0` on `s` at `τ`, for every member. -/
+theorem norm_apply_eq_zero (hh : EventuallyFlatOn l Q h s) {τ : ι} (hl : pure τ ≤ l) {p : X}
+    (hp : p ∈ Q) {z : F} (hz : z ∈ s) : ‖h τ p z‖ = 0 := by
+  refine le_antisymm (le_of_forall_gt_imp_ge_of_dense fun δ hδ ↦ ?_) (norm_nonneg _)
+  have := (mem_pure.1 (hl (eventuallyFlatOn_iff.1 hh δ.toNNReal (Real.toNNReal_pos.2 hδ))) p
+    hp).2 z hz
+  rwa [Real.coe_toNNReal δ hδ.le] at this
 
 /-- Let the maps `h τ p : F → G`, for `p ∈ Q`, become flat on `s` along `l`. Let
 `e' : G →L[𝕜] G'` be a continuous linear map, and `φ : F' → F` a map that is Lipschitz on `s'`
