@@ -4591,8 +4591,8 @@ parallel with the level-0 parts.
 Every milestone of `atlas/linear-symplectic-geometry.md` except the deferred
 *Gelfand–Robbin quotient (deferred)*. "Existing" means that a declaration of
 Tau Ceti already proves it in full, at the commit pinned when the row was
-written (`e0e414ce5752`) or last changed by a move (`75c8aed5fea6`, #12055,
-or `2843bb3f0450`, #15754), so the library adds no
+written (`e0e414ce5752`), or when it was last changed: by the move to
+`75c8aed5fea6` (#12055), or at `2843bb3f0450` (#15754), so the library adds no
 theorem; the close-out of #3 cites that declaration. Otherwise the part named
 proves it, using what is listed in the part.
 
@@ -4683,8 +4683,8 @@ compact).
 Every milestone of `atlas/almost-complex-structures.md` except the two
 deferred ones, *Integrability theorem of Newlander–Nirenberg (deferred)* and
 *Moduli spaces of simple J-holomorphic spheres (deferred)*. None is existing
-in full at Tau Ceti `e0e414ce5752`, pinned when this was written (the moves to
-`0651fdbae946`, #2905, and `994bb2246b86`, #6107, changed rows below); where
+in full at Tau Ceti `e0e414ce5752`, pinned when this was written (rows below
+were changed at `0651fdbae946`, #2905, and at `994bb2246b86`, #6107); where
 Tau Ceti or the library has a part, the
 row names it, and the part adds the rest and states the milestone as one
 theorem in the page's conventions (*Almost complex structures, Kähler
