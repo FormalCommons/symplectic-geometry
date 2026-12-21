@@ -578,13 +578,15 @@ copy that the publisher or the authors deposited in an open repository
 (HAL, Numdam, a national library), or a copy of a work that is in the
 public domain. A copy also counts when the plan itself links it for the
 source, in the `references` of an item or in its text: the plan's authors
-chose that copy. Any other copy that is merely available on the web does
-not count, and a label on the page that hosts it does not settle the
-question.
-When the plan does not link a copy and you cannot tell that it is legally
-free to read, it does not count: do not open it. A source that you read in
-no copy that counts was not read. Then any entry on the statement says so,
-and names what the statement was compared with in its place.
+chose that copy. That is the copy at the link's address, or the one that
+the page there offers; not one found from there by further links, by a
+search or in a cache, and not one behind a login or a paywall. Any other
+copy that is merely available on the web does not count, and a label on
+the page that hosts it does not settle the question.
+When a copy is not one that the plan links, and you cannot tell that it is
+legally free to read, it does not count: do not open it. A source that you
+read in no copy that counts was not read. Then any entry on the statement
+says so, and names what the statement was compared with in its place.
 
 When you add a milestone's theorem or definition, change its statement, or
 state it in a design, first read each result that the plan cites for it,
