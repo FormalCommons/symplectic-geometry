@@ -1010,9 +1010,8 @@ a piece of box `j` with parameter `τ` along `γ' p` with free exit (`BoxChainDa
 broken pair read from `(γ' p 0, 0)` and `(0, v)`. For `0 < τ ≤ e ^ (-T)`, every piece of box `j`
 with parameter `τ` along `γ' p` with free exit is `F (τ, p, v)` for some `v`, and the graph of
 `h p τ` over the ball of radius `D.r j` of the unstable factor is the set of exits
-`boxExits (D.Φ j) (D.r j) (D.ρ₀ j) (-log τ) (γ' p)`, so that `h p τ` agrees there with the map
-of `SymplecticGeometry.exists_graph_eq_exits`. Moreover, for every `δ' > 0` and all `τ ≥ 0` near
-`0`, every `h p τ`, `p ∈ A`, is `δ'`-Lipschitz with sup norm at most `δ'` on that ball.
+`boxExits (D.Φ j) (D.r j) (D.ρ₀ j) (-log τ) (γ' p)`. Moreover, for every `δ' > 0` and all
+`τ ≥ 0` near `0`, every `h p τ`, `p ∈ A`, is `δ'`-Lipschitz with sup norm at most `δ'` on that ball.
 
 The flatness of `h` near `τ = 0` and the continuity of `h`, stated on
 `([0, e ^ (-T)] × A) × closedBall 0 (D.r j)`, are the hypotheses `hsmall` and `hjoint` of

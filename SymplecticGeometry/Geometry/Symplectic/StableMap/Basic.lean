@@ -17,6 +17,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.SupRange
 import TauCeti.Geometry.Manifold.MFDeriv.Coincidence
+import TauCeti.Geometry.Manifold.ContMDiff.Sigma
 
 /-!
 # Stable maps, their moduli set, and divisors
@@ -212,6 +213,10 @@ theorem isPrestableDomain (x : SmoothNodalMap I M g n β) : IsPrestableDomain g 
 /-- The map is continuous on the normalization. -/
 theorem continuous_u (x : SmoothNodalMap I M g n β) : Continuous x.u :=
   continuous_sigma fun i ↦ (x.contMDiff i).continuous
+
+/-- The map is smooth on the normalization, the components being read as real surfaces. -/
+theorem contMDiff_u (x : SmoothNodalMap I M g n β) : ContMDiff 𝓘(ℝ, ℂ) I ∞ x.u :=
+  contMDiff_sigma_iff.2 x.contMDiff
 
 -- Exposed so that `x.toElements.obj` is `x.curve` by definition: the arrows of the map groupoid
 -- between `x.toElements` and `y.toElements` are then isomorphisms of `x.curve` and `y.curve`.

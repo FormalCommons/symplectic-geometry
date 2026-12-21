@@ -7,8 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTerm
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.RegularHom.Marks
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
-import TauCeti.Geometry.Manifold.ContMDiff.Sigma
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 
 /-!
 # The motion of the extra marks under an arrow of thickened maps
@@ -89,9 +88,8 @@ theorem mfderiv_markCorrection (e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y
   set z := (x.marking α).point (.inr k)
   have hz := apply_marking_point_inr e he α k
   have hyu : MDifferentiableAt 𝓘(ℝ, ℂ) I y.u (e z) :=
-    (contMDiff_sigma_iff.2 y.contMDiff).mdifferentiableAt (by simp)
-  have he' : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e z := by
-    simpa only [AuxiliaryIso.coe_toIso] using e.toIso.mdifferentiableAt_real z
+    y.contMDiff_u.mdifferentiableAt (by simp)
+  have he' : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e z := e.mdifferentiableAt_real z
   have hchain : (mfderiv 𝓘(ℝ, ℂ) I y.u (e z)).comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e z) =
       mfderiv 𝓘(ℝ, ℂ) I x.u z := by
     rw [← mfderiv_comp z hyu he', he]
@@ -151,10 +149,9 @@ theorem markDirection_comp_perm_symm_hom (f : x ⟶ y)
     obtain rfl : φ' = x.φ α := funext fun w ↦ by
       rw [hφ', eqToHom_refl, AuxiliaryMarkedCurve.id_def, AuxiliaryIso.refl_apply]
     rfl
-  have hyφ : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (y.φ α) (ε z) := by
-    simpa only [AuxiliaryIso.coe_toIso] using (y.φ α).toIso.mdifferentiableAt_real (ε z)
-  have hε : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ε z := by
-    simpa only [AuxiliaryIso.coe_toIso] using ε.toIso.mdifferentiableAt_real z
+  have hyφ : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (y.φ α) (ε z) :=
+    (y.φ α).mdifferentiableAt_real (ε z)
+  have hε : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ε z := ε.mdifferentiableAt_real z
   have key : ∀ p, ε z = p → mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (y.φ α) p
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ε z c) = mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z c := by
     rintro _ rfl
