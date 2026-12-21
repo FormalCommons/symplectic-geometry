@@ -191,7 +191,7 @@ theorem contMDiffAt_mpullback_inclusion_iff_of_family {m : WithTop ℕ∞} {U W 
     mdifferentiableAt_id.prodMap (mdifferentiableAt_inclusion h)
   rw [mpullback_verticalForm_apply _ hq, Prod.map_snd',
     mpullback_comp_at mdifferentiableAt_snd (mdifferentiableAt_inclusion h), Prod.map_fst, id_eq,
-    verticalForm_apply_eq_mpullback_snd]
+    verticalForm_eq_mpullback_snd]
 
 end TauCeti
 

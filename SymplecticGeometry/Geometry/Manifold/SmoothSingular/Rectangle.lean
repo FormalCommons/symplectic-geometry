@@ -29,9 +29,10 @@ surjective local diffeomorphism (`AddCircle.isLocalDiffeomorph_prodMap_coe`), to
 the torus is the integral over the square `[0, 1) × [0, 1)` of `v^* σ` on the standard frame
 (`AddCircle.integralTopForm_prod_eq_setIntegral`, applied as in Tau Ceti's
 `AddCircle.integralTopForm_wedge_timeForm`). Since the quotient map has the identity as derivative
-(`AddCircle.mfderiv_prodMap_coe`), that integrand is the one of `u^* σ`. Up to a null set the square
-is `[0, 1]²`, where Fubini's theorem (`TauCeti.IsSmoothForm.setIntegral_eq_rectangleIntegral`)
-turns the integral into the rectangle integral.
+(`AddCircle.mpullback_prodMap_coe_apply`), that integrand is the one of `u^* σ`. Up to a null set
+the square is `[0, 1]²`, where Fubini's theorem
+(`TauCeti.IsSmoothForm.setIntegral_eq_rectangleIntegral`) turns the integral into the rectangle
+integral.
 
 A smooth map `u` of the plane that only agrees on opposite edges of the unit square,
 `u (1, t) = u (0, t)` and `u (s, 1) = u (s, 0)` for `s, t ∈ [0, 1]` (the edge conditions of
@@ -113,10 +114,8 @@ theorem rectangleIntegral_mem_range_closedFormHomologyPeriod_of_periodic (σ : c
         ![(1, 0), (0, 1)] = mpullback 𝓘(ℝ, ℝ × ℝ) I u σ.val.val z ![(1, 0), (0, 1)] := by
     symm
     rw [← hvQ, mpullback_comp_at (hQ.contMDiff.mdifferentiableAt (by simp) (x := z))
-      (hv.mdifferentiableAt (by simp)), mpullback_apply, AddCircle.mfderiv_prodMap_coe]
-    -- The identity of `ℝ × ℝ` is stated between tangent spaces, which are `ℝ × ℝ` by definition,
-    -- so the lemmas about `ContinuousLinearMap.id` do not apply as rewrites here.
-    rfl
+      (hv.mdifferentiableAt (by simp))]
+    exact AddCircle.mpullback_prodMap_coe_apply _ z _
   simp_rw [hpt, zero_add] at hper
   -- By Fubini (`IsSmoothForm.setIntegral_eq_rectangleIntegral`) the rectangle integral is the
   -- integral over the closed square, which differs from the half-open one by a null set.
