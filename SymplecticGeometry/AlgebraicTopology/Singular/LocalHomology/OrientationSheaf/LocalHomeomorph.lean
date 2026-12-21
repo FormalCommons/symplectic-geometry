@@ -903,22 +903,6 @@ variable (k : Type w) [Ring k] {M N : Type w} [TopologicalSpace M] [TopologicalS
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [ChartedSpace H M]
   {H' : Type*} [TopologicalSpace H'] (I' : ModelWithCorners ℝ E H') [ChartedSpace H' N]
 
-omit [T2Space M] in
-/-- For a local homeomorphism `f : M → N`, the base change morphism of the square formed by `f`,
-its restriction `M° → N°` to the interiors and the inclusions of the interiors, at the sheaf of
-the orientation K-sheaf of `N°`, is an isomorphism: the interior of `M` is the preimage of the
-interior of `N`. -/
-theorem isIso_pullbackPushforwardBaseChange_app_orientationKSheaf (f : C(M, N))
-    (hf : IsLocalHomeomorph f) :
-    haveI := ChartedSpace.locallyCompactSpace E (I'.interior N)
-    IsIso ((TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
-      (hf.ofHom_restrictModelWithCornersInterior_comp_inclusion' I I' rfl)).app
-        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I'.interior N))).inverse.obj
-          (TauCeti.orientationKSheaf (ModuleCat.of k k) (I'.interior N) E))) :=
-  haveI := ChartedSpace.locallyCompactSpace E (I'.interior N)
-  Opens.isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph_of_eq _
-    (f := TopCat.ofHom f) hf (hf.opensMap_interiorOpens I I' rfl) _ _
-
 /-- **The pullback of orientation sheaves along a local homeomorphism**, for Hausdorff spaces `M`
 and `N` charted with corners on the same finite-dimensional real normed space `E`, with models
 `I` and `I'`: for a local homeomorphism `f : M → N`, the sheaf pullback along `f` of the
@@ -936,7 +920,8 @@ def orientationSheafPullbackIsoOfIsLocalHomeomorph (f : C(M, N)) (hf : IsLocalHo
       (hf.ofHom_restrictModelWithCornersInterior_comp_inclusion' I I' rfl)).app
         ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I'.interior N))).inverse.obj
           (TauCeti.orientationKSheaf (ModuleCat.of k k) (I'.interior N) E)))
-      (isIso_pullbackPushforwardBaseChange_app_orientationKSheaf k I I' f hf) ≪≫
+      (Opens.isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph_of_eq _
+        (f := TopCat.ofHom f) hf (hf.opensMap_interiorOpens I I' rfl) _ _) ≪≫
     (TopCat.Sheaf.pushforward _ (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).mapIso
       (orientationSheafPullbackIso k (hf.restrictModelWithCornersInterior I I' rfl)
         (hf.isLocalHomeomorph_restrictModelWithCornersInterior I I' rfl) (E := E)) ≪≫
@@ -952,7 +937,8 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_def (f : C(M, N))
           (hf.ofHom_restrictModelWithCornersInterior_comp_inclusion' I I' rfl)).app
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I'.interior N))).inverse.obj
               (TauCeti.orientationKSheaf (ModuleCat.of k k) (I'.interior N) E)))
-          (isIso_pullbackPushforwardBaseChange_app_orientationKSheaf k I I' f hf) ≪≫
+          (Opens.isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph_of_eq _
+            (f := TopCat.ofHom f) hf (hf.opensMap_interiorOpens I I' rfl) _ _) ≪≫
         (TopCat.Sheaf.pushforward _
             (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).mapIso
           (orientationSheafPullbackIso k (hf.restrictModelWithCornersInterior I I' rfl)

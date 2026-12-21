@@ -274,7 +274,7 @@ theorem orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf
   -- unfolding
   erw [Category.assoc, Category.assoc, Category.assoc, eqToHom_trans, eqToHom_refl,
     Category.comp_id]
-  -- the two sides differ only in how the inclusion `MÂ° â M` is written and in the proofs of the
+  -- the two sides differ only in how the inclusion `M° → M` is written and in the proofs of the
   -- equalities in `eqToHom`
   rfl
 
