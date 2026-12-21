@@ -1068,11 +1068,9 @@ theorem germ_orientationSheafInteriorStalkIso_hom (x : I.interior M) (U : Opens 
     (hx : x.val ∈ U) :
     (orientationSheaf k M I).presheaf.germ U x.val hx ≫
         (orientationSheafInteriorStalkIso k M I x).hom =
-      eqToHom (congrArg (fun F ↦ F.presheaf.obj (Opposite.op U))
-        (orientationSheaf_eq_pushforward_inclusion' k M I)) ≫
+      eqToHom (congrArg (fun F ↦ F.presheaf.obj (Opposite.op U)) (orientationSheaf_def k M I)) ≫
       (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E).obj.kRestrict
-        ((Opens.map (Opens.inclusion' (X := TopCat.of M)
-          (I.interiorOpens M))).obj U) {x}
+        ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj U) {x}
         (Set.singleton_subset_iff.2 hx) ≫
       eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of (I.interior M)))))
         (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) (I.interior M) E)) := by
@@ -1082,10 +1080,9 @@ theorem germ_orientationSheafInteriorStalkIso_hom (x : I.interior M) (U : Opens 
   -- definitions (the presheaf of `TopCat.Sheaf.pushforward`,
   -- `TopCat.sheafEquivKSheaf_inverse_obj_obj`), which `rw`'s motive does not do
   refine (TopCat.Presheaf.germ_eqToHom_stalk_assoc
-    (congrArg TopCat.Sheaf.presheaf (orientationSheaf_eq_pushforward_inclusion' k M I)) U x.val hx
-      _).trans
+    (congrArg TopCat.Sheaf.presheaf (orientationSheaf_def k M I)) U x.val hx _).trans
     (congrArg _ ((TopCat.Presheaf.germ_stalkPushforwardIso_hom_assoc
-      (Opens.isOpenEmbedding (X := TopCat.of M) (I.interiorOpens M)).isInducing
+      (TopCat.isInducing_ofHom_subtypeVal (I.interior M))
       ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
         (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E)).presheaf U x hx _).trans
       ?_))
