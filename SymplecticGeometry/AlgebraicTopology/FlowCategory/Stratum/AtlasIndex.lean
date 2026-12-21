@@ -6,19 +6,21 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Order
+import Mathlib.Basic.Finite.Sigma
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Data.Set.Finite.Range
 import SymplecticGeometry.Order.Fin.StrictMono
 
 /-!
-# Places of a triple and of the factors of its strata
+# Places of a triple, and the index sets of atlases over its strata
 
 A place of a triple `t = (σ, p, q)` is a triple on a face of `σ` together with that face: an order
 embedding `e` of the vertices of a simplex into those of `σ`, with generators over its first and
 last vertex. The factors of a stratum of `t` are triples on faces of `σ`, so each sits at a place
 of `t`. Two factors with the same triple on different faces of `σ` sit at different places.
 The index sets of the implicit atlases on a flow category diagram run over places
-[Pardon2016, §7.2].
+[Pardon2016, §7.2]: over a stratum `s`, an index is a place above `s` together with an index of
+a family `Abar` of types at the triple of that place.
 
 ## Main definitions and results
 
@@ -40,6 +42,20 @@ The index sets of the implicit atlases on a flow category diagram run over place
   `s` (`Stratum.placesAbove_anti`), the top stratum has only the place of `t` itself
   (`Stratum.placesAbove_top`), and it is finite (`Stratum.finite_placesAbove`): the ends of such
   a place are cut pairs of `s`, and its face is an order embedding into `Fin (t.n + 1)`.
+* `Stratum.mapsTo_face_placesAbove`, `Stratum.mapsTo_prodLeft_placesAbove` and
+  `Stratum.mapsTo_prodRight_placesAbove`: face and product maps carry places above strata of their
+  sources to places above the strata `s.face h` and `prod h s₁ s₂`. A place from the first source
+  and one from the second differ (`Stratum.prodLeft_ne_prodRight`), since both are places of
+  factors of one product stratum.
+* `Stratum.atlasIndex Abar s`: the index set over `s`, the sum over the places `x` above `s` of
+  `Abar x.triple`, with `Stratum.atlasIndex.place` and `Stratum.atlasIndex.ext_iff`. It is
+  finite when `Abar` is.
+* The inclusions of index sets, as embeddings: `Stratum.atlasIndex.inclusion` for a larger stratum,
+  with `inclusion_refl` and `inclusion_trans`; `Stratum.atlasIndex.faceInclusion` along a face
+  map; and `Stratum.atlasIndex.prodInclusion` along a product map, from the sum of the index sets
+  of the two sources, the `Sum.elim` of `atlasIndex.prodLeft` and `atlasIndex.prodRight`. The
+  face and product inclusions commute with `inclusion` (`atlasIndex.faceInclusion_inclusion`,
+  `atlasIndex.prodInclusion_inclusion`).
 
 ## References
 
@@ -505,6 +521,235 @@ theorem finite_placesAbove (s : Stratum t) : s.placesAbove.Finite := by
   obtain ⟨hk, he⟩ := Fin.exists_eq_cast_of_strictMono_of_range_eq x.val.e.strictMono
     y.val.e.strictMono he
   exact Triple.Place.ext_of_ends (by simpa using hk) (fun i _ _ ↦ he _) hp hq
+
+/-! #### The places above the strata of faces and products -/
+
+/-- A face map carries the places above a stratum `s` of its source to places above
+`s.face h`. -/
+lemma mapsTo_face_placesAbove (h : t.IsFace k t') (s : Stratum t') :
+    Set.MapsTo (Triple.Place.face h) s.placesAbove (s.face h).placesAbove := by
+  rintro _ ⟨s', hs, i, rfl⟩
+  have := place_mem_placesAbove (face_mono h hs) (Fin.cast (s'.m_face h).symm i)
+  rwa [place_face, Fin.cast_cast, Fin.cast_eq_self] at this
+
+/-- A product map carries the places above a stratum `s₁` of its first source to places above
+`prod h s₁ s₂`. -/
+lemma mapsTo_prodLeft_placesAbove (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂) :
+    Set.MapsTo (Triple.Place.prodLeft h) s₁.placesAbove (prod h s₁ s₂).placesAbove := by
+  rintro _ ⟨s', hs, i, rfl⟩
+  have := place_mem_placesAbove (prod_le_prod h hs (le_refl s₂))
+    ⟨i, by rw [m_prod]; exact Nat.lt_add_right _ i.isLt⟩
+  rwa [place_prod_of_lt h s' s₂ _ i.isLt] at this
+
+/-- A product map carries the places above a stratum `s₂` of its second source to places above
+`prod h s₁ s₂`. -/
+lemma mapsTo_prodRight_placesAbove (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂) :
+    Set.MapsTo (Triple.Place.prodRight h) s₂.placesAbove (prod h s₁ s₂).placesAbove := by
+  rintro _ ⟨s', hs, i, rfl⟩
+  have := place_mem_placesAbove (prod_le_prod h (le_refl s₁) hs)
+    ⟨s₁.m + i, by rw [m_prod]; exact Nat.add_lt_add_left i.isLt _⟩
+  rw [place_prod_of_ge h s₁ s' _ (Nat.le_add_right _ _)] at this
+  convert this using 3
+  ext; simp
+
+/-- A place above a stratum of the first source of a product map and a place above a stratum of
+its second source are different places of `t`: both are places of factors of one product
+stratum, the first of a factor from the first source and the second of one from the second. -/
+lemma prodLeft_ne_prodRight (h : t.IsProd t₁ t₂) {s₁ : Stratum t₁} {s₂ : Stratum t₂}
+    {x : t₁.Place} {y : t₂.Place} (hx : x ∈ s₁.placesAbove) (hy : y ∈ s₂.placesAbove) :
+    Triple.Place.prodLeft h x ≠ Triple.Place.prodRight h y := by
+  obtain ⟨s₁', -, i, rfl⟩ := mem_placesAbove_iff.1 hx
+  obtain ⟨s₂', -, j, rfl⟩ := mem_placesAbove_iff.1 hy
+  intro hij
+  have hl := place_prod_of_lt h s₁' s₂' ⟨i, by rw [m_prod]; exact Nat.lt_add_right _ i.isLt⟩
+    i.isLt
+  have hr := place_prod_of_ge h s₁' s₂'
+    ⟨s₁'.m + j, by rw [m_prod]; exact Nat.add_lt_add_left j.isLt _⟩ (Nat.le_add_right _ _)
+  have := congrArg Fin.val <| (prod h s₁' s₂').place_injective <| hl.trans <| hij.trans <|
+    (congrArg _ (congrArg s₂'.place (Fin.ext (by simp)))).trans hr.symm
+  have := i.isLt
+  simp only at *
+  omega
+
+/-! #### The index sets of the atlases -/
+
+universe w
+
+variable (Abar : Triple P → Type w)
+
+/-- The index set over a stratum `s` of the atlases on a flow category diagram: the pairs of a
+place above `s` and an index of `Abar` at the triple of that place. -/
+abbrev atlasIndex (s : Stratum t) := Σ x : s.placesAbove, Abar x.val.triple
+
+/-- The index set over a stratum is finite when `Abar` is finite at every triple, since there are
+finitely many places above the stratum (`Stratum.finite_placesAbove`). -/
+instance [∀ t, Finite (Abar t)] (s : Stratum t) : Finite (atlasIndex Abar s) := by
+  have := (finite_placesAbove s).to_subtype
+  infer_instance
+
+namespace atlasIndex
+
+variable {Abar} {s s' s'' : Stratum t}
+
+/-- The place of an index over `s`, a place above `s`. -/
+def place (a : atlasIndex Abar s) : t.Place := a.fst.val
+
+lemma place_def (a : atlasIndex Abar s) : a.place = a.fst.val := (rfl)
+
+lemma place_mem_placesAbove (a : atlasIndex Abar s) : a.place ∈ s.placesAbove := a.fst.property
+
+/-- An index over `s` is determined by its place and its index of `Abar`. -/
+@[ext]
+protected lemma ext {a b : atlasIndex Abar s} (h : a.place = b.place) (h' : a.snd ≍ b.snd) :
+    a = b :=
+  Sigma.ext (Subtype.ext h) h'
+
+/-! #### The inclusion for a larger stratum -/
+
+variable (Abar) in
+/-- For strata `s ≤ s'`, the index set over `s'` is a part of that over `s`, since the places
+above `s'` lie above `s` (`Stratum.placesAbove_anti`). -/
+def inclusion (hst : s ≤ s') : atlasIndex Abar s' ↪ atlasIndex Abar s :=
+  .sigmaMap ⟨Set.inclusion (placesAbove_anti hst), Set.inclusion_injective _⟩ fun _ ↦ .refl _
+
+@[simp]
+lemma place_inclusion (hst : s ≤ s') (a : atlasIndex Abar s') :
+    (inclusion Abar hst a).place = a.place := (rfl)
+
+@[simp]
+lemma snd_inclusion (hst : s ≤ s') (a : atlasIndex Abar s') :
+    (inclusion Abar hst a).snd ≍ a.snd := HEq.rfl
+
+@[simp]
+lemma inclusion_refl : inclusion Abar (le_refl s) = .refl _ :=
+  DFunLike.ext _ _ fun a ↦ (atlasIndex.ext (place_inclusion _ a) (snd_inclusion _ a)).trans
+    (Function.Embedding.refl_apply (α := atlasIndex Abar s) a).symm
+
+@[simp]
+lemma inclusion_inclusion (hst : s ≤ s') (hst' : s' ≤ s'') (a : atlasIndex Abar s'') :
+    inclusion Abar hst (inclusion Abar hst' a) = inclusion Abar (hst.trans hst') a :=
+  atlasIndex.ext (by simp only [place_inclusion])
+    ((snd_inclusion ..).trans ((snd_inclusion ..).trans (snd_inclusion ..).symm))
+
+lemma inclusion_trans (hst : s ≤ s') (hst' : s' ≤ s'') :
+    (inclusion Abar hst').trans (inclusion Abar hst) = inclusion Abar (hst.trans hst') :=
+  DFunLike.ext _ _ (inclusion_inclusion hst hst')
+
+/-! #### The inclusion along a face map -/
+
+variable {t' t₁ t₂ : Triple P} {k : ℕ}
+
+variable (Abar) in
+/-- The index set over a stratum `s` of the source of a face map `h` is a part of that over
+`s.face h`: a place above `s` is carried into `t` along `h`, and keeps its triple. -/
+def faceInclusion (h : t.IsFace k t') (s : Stratum t') :
+    atlasIndex Abar s ↪ atlasIndex Abar (s.face h) :=
+  .sigmaMap (Function.Embedding.subtypeMap ⟨_, Triple.Place.face_injective h⟩
+      (mapsTo_face_placesAbove h s))
+    fun x ↦ (Equiv.cast (congrArg Abar (Triple.Place.triple_face h x.val).symm)).toEmbedding
+
+@[simp]
+lemma place_faceInclusion (h : t.IsFace k t') (s : Stratum t') (a : atlasIndex Abar s) :
+    (faceInclusion Abar h s a).place = Triple.Place.face h a.place := (rfl)
+
+@[simp]
+lemma snd_faceInclusion (h : t.IsFace k t') (s : Stratum t') (a : atlasIndex Abar s) :
+    (faceInclusion Abar h s a).snd ≍ a.snd := cast_heq _ _
+
+/-- The inclusion along a face map commutes with the inclusions for larger strata. -/
+lemma faceInclusion_inclusion (h : t.IsFace k t') {s s' : Stratum t'} (hst : s ≤ s')
+    (a : atlasIndex Abar s') :
+    faceInclusion Abar h s (inclusion Abar hst a) =
+      inclusion Abar (face_mono h hst) (faceInclusion Abar h s' a) := by
+  ext : 1
+  · simp
+  · exact (snd_faceInclusion ..).trans <| (snd_inclusion ..).trans <|
+      ((snd_inclusion ..).trans (snd_faceInclusion ..)).symm
+
+/-! #### The inclusion along a product map -/
+
+variable (Abar) in
+/-- The index set over a stratum `s₁` of the first source of a product map `h` is a part of that
+over `prod h s₁ s₂`. -/
+def prodLeft (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂) :
+    atlasIndex Abar s₁ ↪ atlasIndex Abar (prod h s₁ s₂) :=
+  .sigmaMap (Function.Embedding.subtypeMap ⟨_, Triple.Place.prodLeft_injective h⟩
+      (mapsTo_prodLeft_placesAbove h s₁ s₂))
+    fun x ↦ (Equiv.cast (congrArg Abar (Triple.Place.triple_prodLeft h x.val).symm)).toEmbedding
+
+variable (Abar) in
+/-- The index set over a stratum `s₂` of the second source of a product map `h` is a part of
+that over `prod h s₁ s₂`. -/
+def prodRight (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂) :
+    atlasIndex Abar s₂ ↪ atlasIndex Abar (prod h s₁ s₂) :=
+  .sigmaMap (Function.Embedding.subtypeMap ⟨_, Triple.Place.prodRight_injective h⟩
+      (mapsTo_prodRight_placesAbove h s₁ s₂))
+    fun x ↦ (Equiv.cast (congrArg Abar (Triple.Place.triple_prodRight h x.val).symm)).toEmbedding
+
+section prod
+
+variable (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂)
+
+@[simp]
+lemma place_prodLeft (a : atlasIndex Abar s₁) :
+    (prodLeft Abar h s₁ s₂ a).place = Triple.Place.prodLeft h a.place := (rfl)
+
+@[simp]
+lemma snd_prodLeft (a : atlasIndex Abar s₁) : (prodLeft Abar h s₁ s₂ a).snd ≍ a.snd :=
+  cast_heq _ _
+
+@[simp]
+lemma place_prodRight (a : atlasIndex Abar s₂) :
+    (prodRight Abar h s₁ s₂ a).place = Triple.Place.prodRight h a.place := (rfl)
+
+@[simp]
+lemma snd_prodRight (a : atlasIndex Abar s₂) : (prodRight Abar h s₁ s₂ a).snd ≍ a.snd :=
+  cast_heq _ _
+
+/-- An index from the first source and one from the second have different places
+(`Stratum.prodLeft_ne_prodRight`). -/
+lemma prodLeft_ne_prodRight (a : atlasIndex Abar s₁) (b : atlasIndex Abar s₂) :
+    prodLeft Abar h s₁ s₂ a ≠ prodRight Abar h s₁ s₂ b := fun hab ↦
+  Stratum.prodLeft_ne_prodRight h a.place_mem_placesAbove b.place_mem_placesAbove <| by
+    rw [← place_prodLeft, hab, place_prodRight]
+
+variable (Abar) in
+/-- The index sets over strata `s₁` and `s₂` of the two sources of a product map `h` are disjoint
+parts of that over `prod h s₁ s₂`: the map is `Sum.elim` of `atlasIndex.prodLeft` and
+`atlasIndex.prodRight`, injective by `atlasIndex.prodLeft_ne_prodRight`. -/
+def prodInclusion : atlasIndex Abar s₁ ⊕ atlasIndex Abar s₂ ↪ atlasIndex Abar (prod h s₁ s₂) :=
+  ⟨Sum.elim (prodLeft Abar h s₁ s₂) (prodRight Abar h s₁ s₂),
+    (prodLeft Abar h s₁ s₂).injective.sumElim (prodRight Abar h s₁ s₂).injective
+      (prodLeft_ne_prodRight h s₁ s₂)⟩
+
+lemma prodInclusion_apply (a : atlasIndex Abar s₁ ⊕ atlasIndex Abar s₂) :
+    prodInclusion Abar h s₁ s₂ a = Sum.elim (prodLeft Abar h s₁ s₂) (prodRight Abar h s₁ s₂) a :=
+  (rfl)
+
+@[simp]
+lemma prodInclusion_inl (a : atlasIndex Abar s₁) :
+    prodInclusion Abar h s₁ s₂ (.inl a) = prodLeft Abar h s₁ s₂ a := (rfl)
+
+@[simp]
+lemma prodInclusion_inr (a : atlasIndex Abar s₂) :
+    prodInclusion Abar h s₁ s₂ (.inr a) = prodRight Abar h s₁ s₂ a := (rfl)
+
+end prod
+
+/-- The inclusion along a product map commutes with the inclusions for larger strata. -/
+lemma prodInclusion_inclusion (h : t.IsProd t₁ t₂) {s₁ s₁' : Stratum t₁} {s₂ s₂' : Stratum t₂}
+    (hs₁ : s₁ ≤ s₁') (hs₂ : s₂ ≤ s₂') (a : atlasIndex Abar s₁' ⊕ atlasIndex Abar s₂') :
+    prodInclusion Abar h s₁ s₂ (Sum.map (inclusion Abar hs₁) (inclusion Abar hs₂) a) =
+      inclusion Abar (prod_le_prod h hs₁ hs₂) (prodInclusion Abar h s₁' s₂' a) := by
+  rcases a with a | a <;> ext : 1
+  · simp
+  · exact (snd_prodLeft ..).trans <| (snd_inclusion ..).trans <|
+      ((snd_inclusion ..).trans (snd_prodLeft ..)).symm
+  · simp
+  · exact (snd_prodRight ..).trans <| (snd_inclusion ..).trans <|
+      ((snd_inclusion ..).trans (snd_prodRight ..)).symm
+
+end atlasIndex
 
 end Stratum
 
