@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
 public import TauCeti.Geometry.Manifold.ExtChartAt.ExtendTrans
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Chart
 import TauCeti.Geometry.Manifold.Complex.Chart
-import TauCeti.Topology.VectorBundle.Coordinates
 
 /-!
 # Inhomogeneous terms read in charts as fields of one-forms

@@ -8,7 +8,6 @@ module
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Coordinates
-import TauCeti.Topology.VectorBundle.Coordinates
 
 /-!
 # The Cauchy–Riemann section in charts
