@@ -7,10 +7,8 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.StaircaseBoundary
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeChain
-public import TauCeti.Algebra.Homology.ModuleCat.Basic
 import Mathlib.LinearAlgebra.Quotient.Bilinear
-import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Pure
-import SymplecticGeometry.Order.Extension.Linear
+import TauCeti.Algebra.Homology.ModuleCat.Basic
 
 /-!
 # The staircase product of relative ordered chains
@@ -27,6 +25,8 @@ The staircase product `TauCeti.OrderedSimplicialChain.staircaseProd k` of a chai
 on `L` or the second on `L'`. So it descends to a `k`-bilinear map of relative chains
 `C_p(M, L) × C_q(M', L') → C_{p+q}(P, Q)`, the relative staircase product, built with Mathlib's
 `LinearMap.liftQ₂`, which is the class of the staircase product on classes of supported chains.
+The descent has the same shape as Tau Ceti's cross product of relative cubical chains,
+`TauCeti.RelativeCubicalChain.crossProduct`.
 
 The boundary formula of the staircase product
 (`TauCeti.OrderedSimplicialChain.boundary_staircaseProd`) passes to the quotients, so the
@@ -45,8 +45,6 @@ map on the cycles of the relative chain complexes, in the form of Tau Ceti's pro
 
 ## Main results
 
-* `AbstractSimplicialComplex.RealizationCell.staircaseCell_val_val_mem_orderedProdLex`: the
-  staircase cells of a cell of `M` and a cell of `M'` are faces of `M.orderedProdLex M'`.
 * `TauCeti.OrderedSimplicialChain.staircaseProd_mem_supportedOn`: the staircase product of chains
   supported on `M` and `M'` is supported on `M.orderedProdLex M'`.
 * `TauCeti.OrderedSimplicialChain.relativeStaircaseProd_mk`,
@@ -73,39 +71,6 @@ noncomputable section
 universe u
 
 open Finset CategoryTheory
-
-namespace AbstractSimplicialComplex.RealizationCell
-
-variable {α β : Type u} [LinearOrder α] [LinearOrder β] {K : AbstractSimplicialComplex α}
-  {L : AbstractSimplicialComplex β} {p q : ℕ} {c : Finset (Fin (p + q))}
-
-/-- The staircase cells of a `p`-cell `σ` of `K` whose vertex set lies in `M` and a `q`-cell `τ`
-of `L` whose vertex set lies in `M'` are faces of `M.orderedProdLex M'`. -/
-theorem staircaseCell_val_val_mem_orderedProdLex {M : PreAbstractSimplicialComplex α}
-    {M' : PreAbstractSimplicialComplex β} (σ : RealizationCell K p) (τ : RealizationCell L q)
-    (hc : #c = p) (hσ : σ.val.val ∈ M) (hτ : τ.val.val ∈ M') :
-    (σ.staircaseCell τ hc).val.val ∈ M.orderedProdLex M' := by
-  have h₀ : (σ.staircaseCell τ hc).val.val ∈
-      K.toPreAbstractSimplicialComplex.orderedProdLex L.toPreAbstractSimplicialComplex := by
-    rw [← orderedProdLex_toPreAbstractSimplicialComplex]
-    exact (σ.staircaseCell τ hc).val.property
-  have hσ' := σ.card_finsetCongr_linearExtensionEquiv
-  have hτ' := τ.card_finsetCongr_linearExtensionEquiv
-  have hsub := TauCeti.IntervalDiagram.image_ofLinearExtension_staircaseFlag_subset hσ' hτ' hc
-  simp only [Equiv.finsetCongr_apply, TauCeti.image_ofLinearExtension_map_linearExtensionEquiv]
-    at hsub
-  have hsub' : ((σ.staircaseCell τ hc).val.val.image ofLex) ⊆ σ.val.val ×ˢ τ.val.val := by
-    rwa [staircaseCell_val_val,
-      TauCeti.image_ofLex_finsetCongr_linearExtensionEquiv_symm_trans_toLex]
-  have hne : ((σ.staircaseCell τ hc).val.val.image ofLex).Nonempty :=
-    (card_pos.mp (by rw [(σ.staircaseCell τ hc).property]; omega)).image _
-  refine (PreAbstractSimplicialComplex.mem_orderedProdLex_iff_of_mem h₀).mpr ⟨?_, ?_⟩
-  · exact (M.isRelLowerSet_faces hσ).2 ((image_subset_image hsub').trans subset_product_image_fst)
-      (hne.image _)
-  · exact (M'.isRelLowerSet_faces hτ).2 ((image_subset_image hsub').trans subset_product_image_snd)
-      (hne.image _)
-
-end AbstractSimplicialComplex.RealizationCell
 
 namespace TauCeti.OrderedSimplicialChain
 
