@@ -15,7 +15,7 @@ import TauCeti.Topology.MetricSpace.Annulus
 /-!
 # Collar control in a chart for Floer data over a parameter window
 
-Let `ω` be a nondegenerate two-form on a manifold `M`, and let the Floer data `J_p(z, x)`,
+On a manifold `M` with a nondegenerate two-form `ω`, let the Floer data `J_p(z, x)`,
 `K_{s,p}`, `K_{t,p}` depend on a parameter `p` of a finite-dimensional real normed space `P`.
 Tau Ceti controls the energy of a neck `a ≤ |w - w₀| ≤ b` of a Floer solution mapped into one
 chart by the energies of its two collars, for data without a parameter
@@ -218,7 +218,7 @@ theorem IsNondegenerate.exists_coordinates_parametric [I.Boundaryless] (hω : ω
 
 open SymplecticGeometry.Floer in
 /-- **The energy of a neck of a Floer solution in a chart is controlled by its collars, uniformly
-over nearby parameters.** Let `ω` be a nondegenerate two-form on `M`, and let the structures
+over nearby parameters.** Fix a nondegenerate two-form `ω` on `M`, and let the structures
 `J_p(z, x)` and the Hamiltonian vector fields of `K_{s,p}` and `K_{t,p}`, read in the chart at `α`,
 be `C²` on an open set `W` of triples `((p, z), y)` of a parameter in a finite-dimensional real
 normed space `P`, a domain point and a chart coordinate, with `J_p(z, x)` tamed by `ω` at the
