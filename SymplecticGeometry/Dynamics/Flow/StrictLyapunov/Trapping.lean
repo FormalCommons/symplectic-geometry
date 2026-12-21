@@ -87,7 +87,7 @@ theorem exists_mem_nhds_forall_apply_mem_of_sub_le (hf : Continuous f)
     {U : Set M} (hU : U ∈ 𝓝 m) :
     ∃ V ∈ 𝓝 m, ∃ ε > 0, ∀ y ∈ V, ∀ t, 0 ≤ t → f y - f (φ t y) ≤ ε → φ t y ∈ U := by
   -- For short times the orbits of the points close to `m` stay in `U`.
-  have hcont : Continuous fun p : ℝ × M ↦ φ p.1 p.2 := φ.continuous continuous_fst continuous_snd
+  have hcont : Continuous fun p : ℝ × M ↦ φ p.1 p.2 := φ.cont'
   have hev : {p : ℝ × M | φ p.1 p.2 ∈ U} ∈ 𝓝 ((0 : ℝ), m) :=
     hcont.continuousAt.preimage_mem_nhds (by simpa only [map_zero_apply] using hU)
   rw [nhds_prod_eq] at hev

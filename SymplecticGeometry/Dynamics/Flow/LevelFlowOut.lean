@@ -123,14 +123,14 @@ theorem tsupport_levelFlowOut_subset [T2Space M] (hβ : HasCompactSupport β)
       (fun p : ℝ × M ↦ Φ p.1 p.2) '' (tsupport β ×ˢ (tsupport f ∩ G ⁻¹' {0})) :=
   closure_minimal (support_levelFlowOut_subset.trans (image_mono
       (prod_mono (subset_tsupport β) (inter_subset_inter_left _ (subset_tsupport f)))))
-    ((hβ.isCompact.prod hK).image (Φ.continuous continuous_fst continuous_snd)).isClosed
+    ((hβ.isCompact.prod hK).image Φ.cont').isClosed
 
 /-- **The weighted flow-out has compact support**, if `β` has compact support and
 `tsupport f ∩ G ⁻¹' {0}` is compact. -/
 theorem hasCompactSupport_levelFlowOut [T2Space M] (hβ : HasCompactSupport β)
     (hK : IsCompact (tsupport f ∩ G ⁻¹' {0})) : HasCompactSupport (levelFlowOut Φ G O f β) :=
   .of_tsupport_subset_image (hβ.isCompact.prod hK)
-    (Φ.continuous continuous_fst continuous_snd).continuousOn (tsupport_levelFlowOut_subset hβ hK)
+    Φ.cont'.continuousOn (tsupport_levelFlowOut_subset hβ hK)
 
 end Flow
 
