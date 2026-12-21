@@ -482,7 +482,7 @@ theorem stdComplexStructure_eq_toEuclideanLin_J [DecidableEq ι] :
   refine LinearMap.ext fun z ↦
     StdSpace.ext ((stdComplexStructure_x z).trans ?_) ((stdComplexStructure_y z).trans ?_) <;>
     ext i <;>
-    simp [Matrix.J, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Matrix.one_apply]
+    simp [x_apply, y_apply]
 
 /-- The metric `ω₀(·, J₀ ·)` of the standard model is its inner product. -/
 theorem stdForm_apply_stdComplexStructure (z w : StdSpace ι) :
@@ -539,8 +539,8 @@ theorem stdForm_toBilinForm [DecidableEq ι] :
       -(Matrix.toBilin' (Matrix.J ι ℝ)).compl₁₂ (WithLp.linearEquiv 2 ℝ (ι ⊕ ι → ℝ)).toLinearMap
         (WithLp.linearEquiv 2 ℝ (ι ⊕ ι → ℝ)).toLinearMap := by
   ext z w
-  simp [Matrix.toBilin'_apply', Matrix.J, Matrix.mulVec, dotProduct, Fintype.sum_sum_type,
-    Matrix.one_apply, Finset.sum_sub_distrib]
+  simp [Matrix.toBilin'_apply', dotProduct, Fintype.sum_sum_type, Finset.sum_sub_distrib,
+    x_apply, y_apply]
   ring
 
 /-- `J₀` is compatible with `ω₀`. -/

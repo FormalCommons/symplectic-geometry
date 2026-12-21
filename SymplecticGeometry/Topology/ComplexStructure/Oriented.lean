@@ -418,12 +418,10 @@ and `y₂ = imK q`. -/
 @[simp]
 theorem stdSpaceQuaternionIsometry_symm_apply (q : ℍ[ℝ]) (i : Fin 2 ⊕ Fin 2) :
     stdSpaceQuaternionIsometry.symm q i = Sum.elim ![q.re, q.imJ] ![q.imI, q.imK] i := by
-  have hl (i : Fin 2) : TauCeti.finSumFinInterleaveEquiv 2 (.inl i) = ⟨2 * i, by omega⟩ :=
-    Fin.ext (TauCeti.val_finSumFinInterleaveEquiv_inl i)
-  have hr (i : Fin 2) : TauCeti.finSumFinInterleaveEquiv 2 (.inr i) = ⟨2 * i + 1, by omega⟩ :=
-    Fin.ext (TauCeti.val_finSumFinInterleaveEquiv_inr i)
   rcases i with i | i <;> fin_cases i <;>
-    simp [stdSpaceQuaternionIsometry, LinearIsometryEquiv.piLpCongrLeft_symm, hl, hr]
+    simp [stdSpaceQuaternionIsometry, LinearIsometryEquiv.piLpCongrLeft_symm,
+      TauCeti.finSumFinInterleaveEquiv_inl_eq (k := 2),
+      TauCeti.finSumFinInterleaveEquiv_inr_eq (k := 2)]
 
 /-- The quaternion of `z ∈ StdSpace (Fin 2)` is `x₁ + y₁ i + x₂ j + y₂ k`. -/
 @[simp]

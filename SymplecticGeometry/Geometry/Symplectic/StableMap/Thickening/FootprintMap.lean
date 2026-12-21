@@ -34,6 +34,10 @@ restrictions of the `B`-thickened maps with finite automorphism group whose vect
 the data of `B \ A`; equivalently (`mk_mem_range_footprintMap_iff`), the classes of the
 `A`-thickened maps that are isomorphic to such a restriction.
 
+Through the graph maps, the footprint map of `A ⊆ B` forgets the charts and the vectors of the
+data of `B \ A` (`graph_footprintMap`); the topological spaces use this to show that it is
+continuous.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -124,6 +128,24 @@ theorem kuranishi_footprintMap (h : A ⊆ B)
   obtain ⟨c, hc⟩ := c
   induction c with | h x hx => ?_
   rw [footprintMap_mk, kuranishi_mk, kuranishi_mk, ThickenedMap.restrict_e]
+
+/-- **The graph map of the image of the footprint map** of `A ⊆ B`: the parameter, the image in
+the charts and the vectors of the graph of a point of the zero set, with the charts and vectors
+of the data of `B \ A` forgotten. -/
+theorem graph_footprintMap (h : A ⊆ B)
+    (c : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B) :
+    graph Jfam β A (footprintMap h c) =
+      ((graph Jfam β B c.val).1,
+        (graph Jfam β B c.val).2.1.map
+          (Prod.map id (Finset.restrict₂ (π := fun α : Datum I M g n ↦ α.chart.X) h))
+          (continuous_id.prodMap (Finset.continuous_restrict₂ h)),
+        Finset.restrict₂ (π := fun α : Datum I M g n ↦ α.E) h
+          (graph Jfam β B c.val).2.2) := by
+  obtain ⟨c, hc⟩ := c
+  induction c with | h x hx => ?_
+  rw [footprintMap_mk, graph_mk, graph_mk, ThickenedMap.chartImage_restrict,
+    ThickenedMap.restrict_p]
+  exact congrArg (fun e ↦ (x.p, _, e)) (funext fun α ↦ ThickenedMap.restrict_e h x _ α)
 
 /-- **The footprint map of `A ⊆ A` is the identity.** -/
 @[simp]
