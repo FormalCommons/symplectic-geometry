@@ -98,7 +98,7 @@ isomorphisms together.
   factorization `q ∘ p` of `U → X → Y`, `TopCat.Sheaf.pullbackCompIsoOfEq` followed by the inverse
   of `pullbackCompSheafRestrictIso` is, on stalks, the identification of the stalks of `F` at the
   equal points `q (p x)` and `f x`
-  (`stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackComp_trans_pullbackCompSheafRestrictIso`).
+  (`stalkPullbackIso_stalkFunctor_map_pullbackCompIsoOfEq_trans_pullbackCompSheafRestrictIso`).
 * `TopologicalSpace.Opens.pullbackCompSheafRestrictIsoRestrictPreimage`: for a continuous map
   `f : X ⟶ Y` and an open `V ⊆ Y`, the pullback along `f` followed by restriction to `f⁻¹(V)` is
   isomorphic to restriction to `V` followed by the pullback along `f⁻¹(V) → V`.
@@ -934,7 +934,7 @@ follows: after `TopCat.Sheaf.stalkPullbackIso` for `p` and `q^* F`, its map, fol
 `stalkPullbackIso` for `q` and `F` at `p x`, then the identification of the stalks of `F` at the
 equal points `q (p x)` and `f x`. -/
 @[reassoc]
-theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackComp_trans_pullbackCompSheafRestrictIso
+theorem stalkPullbackIso_stalkFunctor_map_pullbackCompIsoOfEq_trans_pullbackCompSheafRestrictIso
     {W : TopCat.{u}} (f : C(X, Y)) (U : Opens (TopCat.of X)) (p : C(U, W))
     (q : W ⟶ TopCat.of Y) (hpq : TopCat.ofHom p ≫ q = U.inclusion' ≫ TopCat.ofHom f)
     (F : (TopCat.of Y).Sheaf C) (x : U) :

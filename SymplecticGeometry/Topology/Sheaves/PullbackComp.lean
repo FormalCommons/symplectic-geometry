@@ -15,7 +15,8 @@ public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 
 For continuous maps `f : X ⟶ Y` and `g : Y ⟶ Z`, the sheaf pullbacks `TopCat.Sheaf.pullback`
 compose: `g^* ⋙ f^* ≅ (f ≫ g)^*`, by Tau Ceti's `TopCat.Sheaf.pullbackCompIsoOfEq` for the
-equality `f ≫ g = f ≫ g`. By `TopCat.Sheaf.pullbackCompIsoOfEq_rfl`, this is Tau Ceti's
+equality `f ≫ g = f ≫ g`. By Tau Ceti's `TopCat.Sheaf.pullbackCompIsoOfEq_eq`, Mathlib's
+`TopologicalSpace.Opens.mapIso_refl` and `CategoryTheory.Iso.trans_refl`, this is Tau Ceti's
 `CategoryTheory.Functor.sheafPullbackComp'` for the isomorphism
 `(TopologicalSpace.Opens.mapComp f g).symm : Opens.map g ⋙ Opens.map f ≅ Opens.map (f ≫ g)`
 of preimage functors. Likewise, the pullback along the identity of `Y` is the identity functor,
@@ -49,8 +50,6 @@ written as it is rather than as one along `TopCat.ofHom f ≫ TopCat.ofHom g`.
 
 ## Main declarations
 
-* `TopCat.Sheaf.pullbackCompIsoOfEq_rfl`: Tau Ceti's isomorphism `g^* ⋙ f^* ≅ (f ≫ g)^*` is
-  `CategoryTheory.Functor.sheafPullbackComp'` for `(TopologicalSpace.Opens.mapComp f g).symm`.
 * `TopCat.Sheaf.pullbackPushforwardAdjunction_comp_unit_app`: the unit of the adjunction for
   `f ≫ g` through the units for `g` and `f`, the isomorphism `g^* ⋙ f^* ≅ (f ≫ g)^*` and
   `TopCat.Sheaf.pushforwardComp`.
@@ -86,17 +85,6 @@ variable {A : Type u} [Category.{v} A] {FA : A → A → Type*} {CA : A → Type
   [PreservesFilteredColimits (CategoryTheory.forget A)]
   [(CategoryTheory.forget A).ReflectsIsomorphisms] {X Y Z : TopCat.{v}}
 
-/-- Tau Ceti's `TopCat.Sheaf.pullbackCompIsoOfEq` for the equality `f ≫ g = f ≫ g` is
-Tau Ceti's `CategoryTheory.Functor.sheafPullbackComp'` for the isomorphism
-`(TopologicalSpace.Opens.mapComp f g).symm` of preimage functors. -/
-theorem pullbackCompIsoOfEq_rfl (f : X ⟶ Y) (g : Y ⟶ Z) :
-    pullbackCompIsoOfEq A (f := f) (g := g) rfl =
-      Functor.sheafPullbackComp' (Opens.mapComp f g).symm A (Opens.grothendieckTopology Z)
-        (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X) := by
-  rw [pullbackCompIsoOfEq_eq]
-  -- the two isomorphisms of preimage functors agree, as any two morphisms of opens do
-  congr 1
-
 /-- The unit of the adjunction `(f ≫ g)^* ⊣ (f ≫ g)_*` at a sheaf `F` on `Z` is the unit for `g`
 at `F`, followed by `g_*` of the unit for `f` at `g^* F` and of `f_*` of the isomorphism
 `f^* g^* F ≅ (f ≫ g)^* F` of `TopCat.Sheaf.pullbackCompIsoOfEq`, and by the identification
@@ -110,7 +98,7 @@ theorem pullbackPushforwardAdjunction_comp_unit_app (f : X ⟶ Y) (g : Y ⟶ Z) 
   -- Tau Ceti's lemmas on `sheafPullbackComp'` are stated for the adjunctions
   -- `sheafAdjunctionContinuous`, of which `pullbackPushforwardAdjunction` is the instance
   unfold pullbackPushforwardAdjunction
-  rw [pushforwardComp_def, Iso.symm_inv, pullbackCompIsoOfEq_rfl]
+  rw [pushforwardComp_def, Iso.symm_inv, pullbackCompIsoOfEq_eq, Opens.mapIso_refl, Iso.trans_refl]
   have h := unit_conjugateEquiv (((Opens.map g).sheafAdjunctionContinuous A _ _).comp
     ((Opens.map f).sheafAdjunctionContinuous A _ _))
     ((Opens.map (f ≫ g)).sheafAdjunctionContinuous A _ _)

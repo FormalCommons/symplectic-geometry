@@ -522,7 +522,7 @@ theorem stalkFunctor_map_sliceRestrictPullbackIso_hom (y : h.interiorSliceSource
   -- the stalk maps of the last two isomorphisms are the inverse of `stalkPullbackIso` along the
   -- inclusion `W' → F × C°` at the point `(0, y)` of `W'`
   have hT :=
-    stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackComp_trans_pullbackCompSheafRestrictIso
+    stalkPullbackIso_stalkFunctor_map_pullbackCompIsoOfEq_trans_pullbackCompSheafRestrictIso
       (C := ModuleCat.{w} k) (TopCat.zeroSectionProd F (I'.interior C)).hom
       (h.interiorSliceSource e) (zeroSectionInteriorSlice h he)
       (Opens.inclusion' (X := TopCat.of _) (productChartInteriorSource h he))
