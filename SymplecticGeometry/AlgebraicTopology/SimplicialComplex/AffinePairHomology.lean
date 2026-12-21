@@ -117,13 +117,8 @@ theorem ιChainComplex_affineSingularSimplexOn_comp_singularChainComplexMap
         (ModuleCat.of R R)).f k := by
   have hσ : (TopCat.toSSet.map (TopPair.Hom.fst f)).app _ (c.affineSingularSimplexOn ht) =
       c.affineSingularSimplexOn ht' := by
-    rw [RealizationCell.affineSingularSimplexOn_def, RealizationCell.affineSingularSimplexOn_def]
-    refine (TauCeti.TopCat.toSSet_map_app_toSSetObjEquiv_symm (X := TopCat.of t)
-      (Y := TopCat.of t') (TopPair.Hom.fst f) _).trans ?_
-    congr 1
-    ext1 w
-    exact Subtype.ext ((hf _).trans ((ContinuousMap.coe_codRestrict_apply _ _ _ w).trans
-      (ContinuousMap.coe_codRestrict_apply _ _ _ w).symm))
+    rw [← TopCat.ofHom_hom (TopPair.Hom.fst f)]
+    exact RealizationCell.toSSet_map_affineSingularSimplexOn_of_val _ hf c ht ht'
   exact (Category.assoc _ _ _).trans
     ((TopPair.ιChainComplex_singularChainComplexπ_f_singularChainComplexMap_f f _ _).trans
       -- The singular simplicial set of the pair is that of `t'` only after unfolding the pair.
