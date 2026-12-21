@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Sum
-import SymplecticGeometry.Order.Extension.Linear
 
 /-!
 # Associativity of staircase flags and of the signed staircase sum
@@ -74,7 +73,7 @@ theorem staircaseVertex_shuffleAssocEquiv (hσ' : IsFlag σ) (hτ' : IsFlag τ) 
     (hσ : #σ = p + 1) (hτ : #τ = q + 1) (hυ : #υ = r + 1)
     (x : {c : Finset (Fin (p + q)) // #c = p} × {d : Finset (Fin (p + q + r)) // #d = p + q})
     (k : Fin (p + q + r + 1)) :
-    (linearExtensionEquiv.symm.trans ((Equiv.prodAssoc S T U).trans linearExtensionEquiv))
+    (Equiv.prodAssoc S T U).linearExtensionCongr
         (staircaseVertex (card_staircaseFlag hσ hτ x.1.property) hυ x.2.property k) =
       staircaseVertex hσ (card_staircaseFlag hτ hυ (shuffleAssocEquiv p q r x).1.property)
         ((card_map (finCongr (add_assoc p q r)).toEmbedding).trans
@@ -108,8 +107,7 @@ theorem staircaseVertex_shuffleAssocEquiv (hσ' : IsFlag σ) (hτ' : IsFlag τ) 
     rw [← staircaseFst_compl d hk, ← hZ, staircaseFst_map_orderEmbOfFin,
       staircaseFst_compl c' hd'₁, staircaseFst_compl d' hk]
   apply ofLinearExtension_injective
-  simp only [Equiv.trans_apply, coe_linearExtensionEquiv, coe_linearExtensionEquiv_symm,
-    ofLinearExtension_toLinearExtension]
+  rw [Equiv.ofLinearExtension_linearExtensionCongr]
   refine Prod.ext ?_ (Prod.ext ?_ ?_)
   · simp only [Equiv.prodAssoc_apply, ofLinearExtension_staircaseVertex_fst,
       orderEmbOfFin_staircaseFlag hσ' hτ', Fin.val_cast, staircaseFst_map_finCongr]
@@ -132,7 +130,7 @@ theorem finsetCongr_staircaseFlag_shuffleAssocEquiv (hσ' : IsFlag σ) (hτ' : I
     (hυ' : IsFlag υ) (hσ : #σ = p + 1) (hτ : #τ = q + 1) (hυ : #υ = r + 1)
     (x : {c : Finset (Fin (p + q)) // #c = p} × {d : Finset (Fin (p + q + r)) // #d = p + q}) :
     Equiv.finsetCongr
-        (linearExtensionEquiv.symm.trans ((Equiv.prodAssoc S T U).trans linearExtensionEquiv))
+        (Equiv.prodAssoc S T U).linearExtensionCongr
         (staircaseFlag (card_staircaseFlag hσ hτ x.1.property) hυ x.2.property) =
       staircaseFlag hσ (card_staircaseFlag hτ hυ (shuffleAssocEquiv p q r x).1.property)
         ((card_map (finCongr (add_assoc p q r)).toEmbedding).trans
@@ -160,7 +158,7 @@ Both sides expand (`staircaseSum_eq`) into sums over pairs of shuffles, which
 `Finset.sign_shufflePerm_mul_sign_shufflePerm_shuffleAssocEquiv`. -/
 theorem staircaseSum_assoc (hσ' : IsFlag σ) (hτ' : IsFlag τ) (hυ' : IsFlag υ) :
     Finsupp.domCongr (Equiv.finsetCongr
-        (linearExtensionEquiv.symm.trans ((Equiv.prodAssoc S T U).trans linearExtensionEquiv)))
+        (Equiv.prodAssoc S T U).linearExtensionCongr)
         ((staircaseSum σ τ).sum fun ρ n ↦ n • staircaseSum ρ υ) =
       (staircaseSum τ υ).sum fun ρ n ↦ n • staircaseSum σ ρ := by
   obtain ⟨p, hσ⟩ := Nat.exists_eq_add_one.2 hσ'.nonempty.card_pos
