@@ -638,6 +638,33 @@ theorem isPseudoholomorphic_of_eq_empty (x : ThickenedMap Jfam β A) (hA : A = �
   rw [Finset.univ_eq_empty, Finset.sum_empty, add_zero] at h
   exact ContinuousLinearMap.coe_injective h
 
+/-- An isomorphism `e` of the marked curves of thickened maps `x` and `y` with `y.u ∘ e = x.u`
+carries the points that `x.u` sends into the divisor of a datum `α` onto those that `y.u` sends
+there, so it is an isomorphism from the curve marked by `x.marking α` to the curve marked by
+`y.marking α`. -/
+def markingIso {x y : ThickenedMap Jfam β A}
+    (e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) (he : y.u ∘ e = x.u) (α : A) :
+    AuxiliaryIso 𝓘(ℂ) ∞ (x.marking α) (y.marking α) :=
+  AuxiliaryIso.ofImageRangeEq e.toIso
+    (fun a ↦ by rw [x.marking_point_inl, y.marking_point_inl, AuxiliaryIso.coe_toIso,
+      AuxiliaryIso.apply_inl])
+    (by rw [x.range_marking_point_inr, y.range_marking_point_inr, AuxiliaryIso.coe_toIso, ← he,
+      image_transversePoints_comp (EquivLike.surjective e)])
+
+/-- The isomorphism of nodal curves underlying `markingIso e he α` is that of `e`. -/
+@[simp]
+theorem toIso_markingIso {x y : ThickenedMap Jfam β A}
+    (e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) (he : y.u ∘ e = x.u) (α : A) :
+    (markingIso e he α).toIso = e.toIso :=
+  AuxiliaryIso.toIso_ofImageRangeEq ..
+
+/-- The isomorphism `markingIso e he α` acts as `e`. -/
+@[simp]
+theorem coe_markingIso {x y : ThickenedMap Jfam β A}
+    (e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) (he : y.u ∘ e = x.u) (α : A) :
+    ⇑(markingIso e he α) = ⇑e :=
+  AuxiliaryIso.coe_ofImageRangeEq ..
+
 /-- The homomorphism that sends an automorphism of the marked curve of a thickened map that
 intertwines its map to the same map, as an automorphism of the curve marked by `x.marking α`: it
 keeps the set of points sent into the divisor of `α`, the extra marks of `x.marking α`, and

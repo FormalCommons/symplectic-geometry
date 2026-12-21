@@ -7,6 +7,8 @@ module
 
 public import TauCeti.Geometry.Manifold.IsManifold.Interior.Connected
 public import TauCeti.Geometry.Manifold.Boundary.Interior
+public import Mathlib.Topology.Category.TopCat.Opens
+public import Mathlib.Topology.IsLocalHomeomorph
 import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
 import TauCeti.Geometry.Manifold.Boundary.Basic
 import TauCeti.Geometry.Manifold.Boundary.Invariance
@@ -67,6 +69,14 @@ chart of the maximal atlas.
   `IsHomeomorph.mem_modelWithCorners_boundary_iff` and
   `IsHomeomorph.preimage_modelWithCorners_boundary` are the same two statements for the
   boundary.
+* `IsLocalHomeomorph.mem_modelWithCorners_interior_iff`: the same for a local homeomorphism,
+  from Tau Ceti's `OpenPartialHomeomorph.isInteriorPoint_iff` applied at each point to an open
+  partial homeomorphism that is `f` near it, with
+  `IsLocalHomeomorph.preimage_modelWithCorners_interior`,
+  `IsLocalHomeomorph.mem_modelWithCorners_boundary_iff` and
+  `IsLocalHomeomorph.preimage_modelWithCorners_boundary` as above.
+  `IsLocalHomeomorph.opensMap_interiorOpens` is the form for open subsets, through
+  `TopologicalSpace.Opens.map`.
 * `Homeomorph.restrictModelWithCornersInterior`: such a homeomorphism restricts to a homeomorphism
   of the interiors. This adapts Tau Ceti's `Homeomorph.restrictInterior`, for a single model, to
   two models; the proofs of its lemmas follow those of `Homeomorph.restrictInterior_refl`,
@@ -354,6 +364,69 @@ theorem preimage_modelWithCorners_boundary [FiniteDimensional 𝕜 E] [FiniteDim
   Set.ext (hf.mem_modelWithCorners_boundary_iff I I' hEE')
 
 end IsHomeomorph
+
+universe u
+
+namespace IsLocalHomeomorph
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E E' H H' : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [FiniteDimensional 𝕜 E]
+  [FiniteDimensional 𝕜 E'] [TopologicalSpace H] [TopologicalSpace H']
+  (I : ModelWithCorners 𝕜 E H) (I' : ModelWithCorners 𝕜 E' H')
+
+section
+
+variable {M N : Type*} [TopologicalSpace M] [TopologicalSpace N] [ChartedSpace H M]
+  [ChartedSpace H' N]
+
+/-- **Topological invariance of the interior** for a local homeomorphism. A local homeomorphism
+`f : M → N` between spaces charted with corners on finite-dimensional spaces of the same
+dimension, with models `I` and `I'`, sends a point to the interior of `N` exactly when the point
+is in the interior of `M`. -/
+theorem mem_modelWithCorners_interior_iff {f : M → N} (hf : IsLocalHomeomorph f)
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') (x : M) :
+    f x ∈ I'.interior N ↔ x ∈ I.interior M := by
+  obtain ⟨e, hx, rfl⟩ := hf x
+  exact (e.isInteriorPoint_iff I I' hEE' hx).symm
+
+/-- A local homeomorphism `f : M → N` between spaces charted with corners on finite-dimensional
+spaces of the same dimension pulls the interior of `N` back to the interior of `M`. -/
+theorem preimage_modelWithCorners_interior {f : M → N} (hf : IsLocalHomeomorph f)
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    f ⁻¹' I'.interior N = I.interior M :=
+  Set.ext (hf.mem_modelWithCorners_interior_iff I I' hEE')
+
+/-- **Topological invariance of the boundary** for a local homeomorphism. A local homeomorphism
+`f : M → N` between spaces charted with corners on finite-dimensional spaces of the same
+dimension, with models `I` and `I'`, sends a point to the boundary of `N` exactly when the point
+is in the boundary of `M`. -/
+theorem mem_modelWithCorners_boundary_iff {f : M → N} (hf : IsLocalHomeomorph f)
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') (x : M) :
+    f x ∈ I'.boundary N ↔ x ∈ I.boundary M := by
+  rw [← I'.compl_interior, ← I.compl_interior, mem_compl_iff, mem_compl_iff,
+    hf.mem_modelWithCorners_interior_iff I I' hEE']
+
+/-- A local homeomorphism `f : M → N` between spaces charted with corners on finite-dimensional
+spaces of the same dimension pulls the boundary of `N` back to the boundary of `M`. -/
+theorem preimage_modelWithCorners_boundary {f : M → N} (hf : IsLocalHomeomorph f)
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    f ⁻¹' I'.boundary N = I.boundary M :=
+  Set.ext (hf.mem_modelWithCorners_boundary_iff I I' hEE')
+
+end
+
+/-- A continuous map `f : M → N` that is a local homeomorphism between spaces charted with corners
+on finite-dimensional spaces of the same dimension pulls the interior of `N`, as an open subset,
+back to the interior of `M`, as an open subset. -/
+theorem opensMap_interiorOpens {M N : Type u} [TopologicalSpace M] [TopologicalSpace N]
+    [ChartedSpace H M] [ChartedSpace H' N] {f : C(M, N)} (hf : IsLocalHomeomorph f)
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    (Opens.map (TopCat.ofHom f)).obj (I'.interiorOpens N) = I.interiorOpens M :=
+  SetLike.coe_injective <| by
+    rw [Opens.map_coe, ModelWithCorners.coe_interiorOpens, ModelWithCorners.coe_interiorOpens]
+    exact hf.preimage_modelWithCorners_interior I I' hEE'
+
+end IsLocalHomeomorph
 
 namespace Homeomorph
 
