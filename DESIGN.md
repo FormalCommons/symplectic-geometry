@@ -661,7 +661,7 @@ part 75 defines and part 76 uses.
 | Flow category diagram, its implicit atlases and homology groups | `AlgebraicTopology/FlowCategory/` | *Flow category diagrams* |
 | Stable genus-zero curves $\overline{\mathcal M}_{0,N}$ with universal curves | `AlgebraicGeometry/Curves/StableCurve/` | *Stable curves* |
 | Negative gradient flow of a function for a smooth metric; the Morse–Smale condition for it | `SymplecticGeometry.negGradientFlow` (`Geometry/Manifold/Morse/Gradient/Basic.lean`), `SymplecticGeometry.IsMorseSmaleGradient` (`Geometry/Manifold/Morse/Gradient/MorseSmale.lean`) | *Hamiltonian Floer cohomology* |
-| Orientation line of a real vector space, with coefficients in a ring | `TauCeti.orientationLine` (`LinearAlgebra/Orientation/Line.lean`) | Tau Ceti |
+| Orientation line of a module over an ordered commutative ring, with coefficients in a ring | `TauCeti.orientationLine` (`LinearAlgebra/Orientation/Line.lean`) | Tau Ceti |
 
 ### Standard model: the definitions and their API
 
@@ -4437,13 +4437,13 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
 
 ### 76. Morse cochains (needs `design/morse-cochains.md`)
 
-- **Files:** under `Geometry/Manifold/Morse/Cochain/`: `OrientationLine.lean`
-  (for a Morse function and a smooth metric, the orientation line of a
-  critical point, that of the tangent space at the point of its unstable
-  manifold, and the integral cochains $CM^k$, the sum of these lines over
-  the critical points of index $k$, with their identification with the
-  duals of the chains once generators are chosen), `TrajectorySign.lean`
-  (the sign of a rigid trajectory in Mescher's convention, the map of
+- **Files:** under `Geometry/Manifold/Morse/Gradient/Cochain/`:
+  `OrientationLine.lean` (for a Morse function and a smooth metric, the
+  orientation line of a critical point, that of the tangent space at the
+  point of its unstable manifold), `Basic.lean` (the integral cochains
+  $CM^k$, the sum of these lines over the critical points of index $k$,
+  with their identification with the duals of the chains),
+  `TrajectorySign.lean` (the sign of a rigid trajectory in Mescher's convention, the map of
   orientation lines that it gives, and its relation to Weber's sign),
   `Coboundary.lean` (the coboundary $\delta_{\rm M}$ and the unary
   operation $\mu^1$), `Square.lean` ($\delta_{\rm M}^2=0$, $(\mu^1)^2=0$,

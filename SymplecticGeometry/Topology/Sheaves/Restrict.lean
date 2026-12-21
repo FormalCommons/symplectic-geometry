@@ -10,6 +10,7 @@ public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.CategoryTheory.Sites.LocallyConstant.Basic
+public import TauCeti.CategoryTheory.Sites.Pullback
 public import TauCeti.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
@@ -81,6 +82,9 @@ isomorphisms together.
   `U → X → Y`, by uniqueness of left adjoints, with its action on images of sections under the
   units
   (`pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app`).
+* `TopologicalSpace.Opens.pullbackCompSheafRestrictIsoRestrictPreimage`: for a continuous map
+  `f : X ⟶ Y` and an open `V ⊆ Y`, the pullback along `f` followed by restriction to `f⁻¹(V)` is
+  isomorphic to restriction to `V` followed by the pullback along `f⁻¹(V) → V`.
 * `TopologicalSpace.Opens.constantSheafCompSheafRestrictIso`: restricting a constant sheaf on `X`
   to `U` gives the constant sheaf on `U` with the same value, naturally in the value.
 * `TopologicalSpace.Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map`: a morphism of sheaves
@@ -112,6 +116,8 @@ isomorphisms together.
 * `CategoryTheory.Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff'` and
   `locallyConstantSieve_opensGrothendieckTopology_iff'`: the same, with the constant sheaf on the
   smaller open in place of the restriction of the constant sheaf on `X`.
+* `CategoryTheory.Sheaf.IsLocallyConstantIn.pullback`: the pullback of a locally constant sheaf
+  along a continuous map is locally constant, with values in the same object property.
 
 The isomorphism is built, like Tau Ceti's `TopologicalSpace.Opens.sheafRestrictionCompositionIso`,
 from Mathlib's `CategoryTheory.Functor.sheafPushforwardContinuousComp'`, applied to
@@ -131,6 +137,16 @@ isomorphism, which Tau Ceti obtains from `CategoryTheory.Functor.sheafPullbackCo
 it is built directly by the uniqueness of left adjoints: the constant sheaf functor on `X`
 followed by restriction to `U`, and the constant sheaf functor on `U`, are both left adjoint to
 taking sections over `U`.
+
+The proof of `IsLocallyConstantIn.pullback` adapts that of Tau Ceti's
+`CategoryTheory.Sheaf.IsLocallyConstantIn.smallEtalePullback`, with the preimage `f⁻¹(V)` of an
+open `V` of `Y` in place of the fibre product of an étale `V ⟶ Y` with `f`. On `f⁻¹(V)`, the
+restriction of `f^* F` is the pullback along `f⁻¹(V) → V` of the restriction of `F` to `V`, by
+`pullbackCompSheafRestrictIsoRestrictPreimage`, which is built from `pullbackCompSheafRestrictIso`,
+Tau Ceti's `CategoryTheory.Functor.sheafPullbackComp'` and Mathlib's
+`Topology.IsOpenEmbedding.sheafPullbackIso`, and
+the pullback of a constant sheaf is constant by Tau Ceti's
+`CategoryTheory.Functor.sheafPullbackConstantSheafIso`.
 
 The proof of `isIso_sheafRestrict_map_of_isIso_stalkFunctor_map` follows that of Mathlib's
 `TopCat.Presheaf.isIso_of_stalkFunctor_map_iso`, with its steps taken on the opens of `U`.
@@ -566,6 +582,34 @@ theorem pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app
   exact congrArg (· ≫ _)
     (sheafRestrictPushforwardAdjunction_unit_app_hom_app U _ ((Opens.map f).obj V)).symm
 
+variable (C) in
+/-- For a continuous map `f : X ⟶ Y` and an open `V ⊆ Y`, pulling a sheaf back along `f` and
+restricting it to `f⁻¹(V)` is the same as restricting it to `V` and pulling it back along the
+restriction `f⁻¹(V) → V` of `f`, naturally in the sheaf. This is the counterpart for pullbacks of
+`pushforwardCompSheafRestrictIsoRestrictPreimage`. -/
+noncomputable def pullbackCompSheafRestrictIsoRestrictPreimage (V : Opens Y) :
+    TopCat.Sheaf.pullback C f ⋙ ((Opens.map f).obj V).sheafRestrict ≅
+      V.sheafRestrict ⋙ TopCat.Sheaf.pullback C (TopCat.ofHom (f.hom.restrictPreimage V) :
+        TopCat.of ((Opens.map f).obj V) ⟶ TopCat.of V) :=
+  -- both maps send a point `x` of `f⁻¹(V)` to `f x`
+  ((Opens.map f).obj V).pullbackCompSheafRestrictIso C f
+      (g := TopCat.ofHom (f.hom.restrictPreimage V) ≫ V.inclusion') rfl ≪≫
+    (Functor.sheafPullbackComp' (Opens.mapComp _ V.inclusion').symm C
+      (Opens.grothendieckTopology Y) (Opens.grothendieckTopology ((Opens.toTopCat Y).obj V))
+      (Opens.grothendieckTopology (TopCat.of ((Opens.map f).obj V)))).symm ≪≫
+    Functor.isoWhiskerRight (V.isOpenEmbedding.sheafPullbackIso C) _
+
+variable (C) in
+theorem pullbackCompSheafRestrictIsoRestrictPreimage_def (V : Opens Y) :
+    pullbackCompSheafRestrictIsoRestrictPreimage C f V =
+      ((Opens.map f).obj V).pullbackCompSheafRestrictIso C f
+          (g := TopCat.ofHom (f.hom.restrictPreimage V) ≫ V.inclusion') rfl ≪≫
+        (Functor.sheafPullbackComp' (Opens.mapComp _ V.inclusion').symm C
+          (Opens.grothendieckTopology Y) (Opens.grothendieckTopology ((Opens.toTopCat Y).obj V))
+          (Opens.grothendieckTopology (TopCat.of ((Opens.map f).obj V)))).symm ≪≫
+        Functor.isoWhiskerRight (V.isOpenEmbedding.sheafPullbackIso C) _ :=
+  (rfl)
+
 end Pullback
 
 section Stalks
@@ -822,5 +866,29 @@ lemma isLocallyConstantIn_opensGrothendieckTopology_iff'
     exists_congr fun M ↦ and_congr_right fun _ ↦
       ⟨fun ⟨i⟩ ↦ ⟨i ≪≫ (U.constantSheafCompSheafRestrictIso A).app M⟩,
         fun ⟨i⟩ ↦ ⟨i ≪≫ ((U.constantSheafCompSheafRestrictIso A).app M).symm⟩⟩
+
+section Pullback
+
+variable {C : Type v} [Category.{u} C] {FC : C → C → Type*} {CC : C → Type u}
+  [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)] [ConcreteCategory.{u} C FC] [Limits.HasColimits C]
+  [Limits.HasLimits C] [Limits.PreservesLimits (forget C)]
+  [Limits.PreservesFilteredColimits (forget C)] [(forget C).ReflectsIsomorphisms]
+  {X Y : TopCat.{u}}
+
+/-- **Pullbacks of locally constant sheaves.** For a continuous map `f : X ⟶ Y`, the pullback
+`f^* F` of a sheaf `F` on `Y` that is locally constant with values in `P` is locally constant with
+values in `P`. -/
+theorem IsLocallyConstantIn.pullback {P : ObjectProperty C} {F : Y.Sheaf C}
+    (hF : F.IsLocallyConstantIn (Opens.grothendieckTopology Y) P) (f : X ⟶ Y) :
+    ((TopCat.Sheaf.pullback C f).obj F).IsLocallyConstantIn (Opens.grothendieckTopology X) P := by
+  rw [isLocallyConstantIn_opensGrothendieckTopology_iff] at hF ⊢
+  intro x
+  obtain ⟨V, hx, M, hM, ⟨e⟩⟩ := hF (f x)
+  let s := Opens.pullbackCompSheafRestrictIsoRestrictPreimage C f V
+  exact ⟨(Opens.map f).obj V, hx, M, hM, ⟨s.app F ≪≫ (TopCat.Sheaf.pullback C _).mapIso e ≪≫
+    (s.app _).symm ≪≫ ((Opens.map f).obj V).sheafRestrict.mapIso
+      ((Opens.map f).sheafPullbackConstantSheafIso C _ _ M)⟩⟩
+
+end Pullback
 
 end CategoryTheory.Sheaf
