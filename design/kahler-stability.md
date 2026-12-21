@@ -276,8 +276,8 @@ All in `SymplecticGeometry`, with `C : LieComplexification I G IC Gc`.
   `IsComplexifiedAction.fundamentalVectorField_cplx` and
   `isMIntegralCurve_expI_smul` (the velocity of $t\mapsto\exp(it\xi)p$ is
   $JX_\xi$ at the moving point).
-- `momentSharp B hB μ x`, in any finite-dimensional real vector space (here
-  `𝔤`), with `B (momentSharp …) ξ = μ x ξ`. The norm
+- Tau Ceti's `lieAlgebraMomentMap B hB μ x`, in any finite-dimensional vector space (here
+  `𝔤`), with `B (lieAlgebraMomentMap …) = μ x`. The norm
   square is Tau Ceti's `momentNormSq μ (B.toDual hB).symm x : ℝ`, with its
   invariance under `G` and smoothness; here `momentNormSq_nonneg` and
   `momentNormSq_eq_zero_iff`.
@@ -446,7 +446,7 @@ so no statement takes it.
 The moment limit theorem follows, by decision 7, in this order. A *flow
 curve* from `p` on a set `s` of times is a `g : ℝ → Gc` with
 left-trivialized derivative
-`-2 • C.cplx (C.lieMap (momentSharp B hB μ ((g t)⁻¹ • p)))` on `s`
+`-2 • C.cplx (C.lieMap (lieAlgebraMomentMap B hB μ ((g t)⁻¹ • p)))` on `s`
 (`HasLeftTrivializedDerivOn`), as `exists_mem_orbit_maximalIntegralCurve`
 gives it on `univ`; the flow there is that
 of `momentNormSq`, which is $\|\mu\|^2$ and not $f$, hence the factor 2.
@@ -459,7 +459,7 @@ This is a hypothesis of the statements below, not a definition.
   `4 * (μ (x t) (η t) - μ (C.expI (-η t) • x t) (η t))`. Proof:
   `hasDerivAt_polar_symm_fst_comp`, applied to `g̃ t` as a right factor
   and, through `polar_symm_inv`, to `g t` as a left factor, together with
-  `apply_momentSharp` and the equivariance `moment_toHom_smul`, using
+  `apply_lieAlgebraMomentMap` and the equivariance `moment_toHom_smul`, using
   `C.expI (-η t) • x t = C.toHom (u t) • (g̃ t)⁻¹ • p`. The two terms are
   the end slopes at `s = 0` and `s = 1` of
   `s ↦ Φ_p (g t * C.expI (s • η t))`.
@@ -471,10 +471,10 @@ This is a hypothesis of the statements below, not a definition.
   vanishes at `x` and at `y`, then `y = u • x` for some `u : G`. Proof (the
   Calabi–Chen proof of [GeorgoulasRobbinSalamon2021], Theorem 6.3): a
   critical point `x` has $X_{\mu^\sharp(x)}(x)=0$ (`mgradient_momentNormSq`),
-  hence $X_{i\mu^\sharp(x)}(x)=JX_{\mu^\sharp(x)}(x)=0$, so `C.expI (s • momentSharp B hB μ x)`
+  hence $X_{i\mu^\sharp(x)}(x)=JX_{\mu^\sharp(x)}(x)=0$, so `C.expI (s • lieAlgebraMomentMap B hB μ x)`
   fixes `x` (`mulInvariantExp_smul_smul_eq_iff`, for the action of `Gc`).
-  So `g t = C.expI (-(2 * t) • momentSharp B hB μ x)` and
-  `g̃ t = g₀ * C.expI (-(2 * t) • momentSharp B hB μ y)` are flow curves
+  So `g t = C.expI (-(2 * t) • lieAlgebraMomentMap B hB μ x)` and
+  `g̃ t = g₀ * C.expI (-(2 * t) • lieAlgebraMomentMap B hB μ y)` are flow curves
   from `x`, with `(g t)⁻¹ • x = x` and `(g̃ t)⁻¹ • x = y`, and
   `y = C.toHom (u t)⁻¹ • C.expI (-η t) • x`. The function `N t = B (η t) (η t)` is
   antitone and nonnegative, with derivative `4 * F (η t, u t)` for
@@ -1049,7 +1049,7 @@ proof that needs it as a `Submodule` builds it there.
   be the maximum of `√(momentNormSq μ (B.toDual hB).symm)` on `M`; `L ≥ m > 0`.
   1. `r t ≤ 2 * L * t`, by `sqrt_polar_symm_fst_le_add_mul`, since the
      imaginary part of the left-trivialized derivative is
-     `-2 • momentSharp B hB μ ((g t)⁻¹ • p)` (`im_cplx_lieMap`).
+     `-2 • lieAlgebraMomentMap B hB μ ((g t)⁻¹ • p)` (`im_cplx_lieMap`).
   2. `r t ≥ 2 * m² * t / √(momentNormSq μ (B.toDual hB).symm p)`, by
      `kempfNessFunction_sub_sqrt_momentNormSq_mul_sqrt_le` at `g = 1`; so
      `r t → ∞`.

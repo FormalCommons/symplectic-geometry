@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Lie.Subgroup.IdentityComponent
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.LinearNormalForm
 import SymplecticGeometry.Algebra.Lie.Coadjoint
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Action
-import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.Smooth
+import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.Slice.Module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
@@ -37,9 +37,10 @@ linear isomorphism `eV`, since the model asks for a normed space. The representa
 `TauCeti.SmoothTwoForm.IsNondegenerate.symplecticSliceRepresentation`, `[u] ↦ [dh_x u]`, carried
 to `V` by `eV`.
 
-The smoothness of the representation comes from that of the tangent representation `h ↦ dh_x`
-(`TauCeti.contMDiff_tangentRepresentation_apply`), through continuous linear maps
-`T_x M → V` and `V → T_x M` that read the quotient `W^σ ⧸ (W ∩ W^σ)` on `W^σ`.
+The representation is smooth because the stabilizer acts smoothly on Tau Ceti's symplectic slice
+module `TauCeti.SmoothTwoForm.IsNondegenerate.SymplecticSliceModule`
+(`TauCeti.SmoothTwoForm.IsNondegenerate.SymplecticSliceModule.instContMDiffSMul`), which `eV`
+identifies with `V` by a continuous linear isomorphism.
 
 ## Main definitions
 
@@ -108,31 +109,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
   {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
 
-omit [I'.Boundaryless] [T2Space M] in
-/-- A linear isomorphism `V ≃ W^σ ⧸ (W ∩ W^σ)` is read through continuous linear maps
-`L : T_x M → V` and `S : V → T_x M`: `L u = [u]` on `W^σ`, and `S v ∈ W^σ` lifts `v`. -/
-private theorem exists_clm_symplecticSlice (hσ : σ.IsNondegenerate)
-    {𝔤 : Type*} [LieRing 𝔤] [LieAlgebra ℝ 𝔤] {a : InfinitesimalAction 𝔤 I' M}
-    (eV : V ≃ₗ[ℝ] hσ.SymplecticSlice a x) :
-    ∃ (L : E' →L[ℝ] V) (S : V →L[ℝ] E'),
-      (∀ (u : TangentSpace I' x) (hu : u ∈ (hσ.symplecticFormAt x).orthogonal (a.orbitTangent x)),
-        L u = eV.symm (Submodule.Quotient.mk ⟨u, hu⟩)) ∧
-      ∀ v, ∃ hv : S v ∈ (hσ.symplecticFormAt x).orthogonal (a.orbitTangent x),
-        (Submodule.Quotient.mk ⟨S v, hv⟩ : hσ.SymplecticSlice a x) = eV v := by
-  set W := (hσ.symplecticFormAt x).orthogonal (a.orbitTangent x)
-  obtain ⟨C, hC⟩ := Submodule.exists_isCompl W
-  obtain ⟨s, hs⟩ := (LinearMap.ker ((hσ.symplecticFormAt x).toBilinForm.restrict W)).mkQ
-    |>.exists_rightInverse_of_surjective (Submodule.range_mkQ _)
-  refine ⟨LinearMap.toContinuousLinearMap (eV.symm.toLinearMap ∘ₗ Submodule.mkQ _ ∘ₗ
-      Submodule.projectionOnto W C hC),
-    LinearMap.toContinuousLinearMap (W.subtype ∘ₗ s ∘ₗ eV.toLinearMap), fun u hu ↦ ?_,
-    fun v ↦ ⟨(s (eV v)).property, ?_⟩⟩
-  · simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.coe_comp,
-      LinearEquiv.coe_toLinearMap]
-    exact congrArg (fun w ↦ eV.symm (Submodule.Quotient.mk w))
-      (Submodule.projectionOnto_apply_left hC ⟨u, hu⟩)
-  · exact LinearMap.congr_fun hs (eV v)
-
 section SliceRepresentation
 
 variable (hσ : σ.IsNondegenerate)
@@ -140,28 +116,8 @@ variable (hσ : σ.IsNondegenerate)
     (ContMDiffSMul.contMDiff_const_smul (I := I) g) σ = σ)
   (eV : V ≃ₗ[ℝ] hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x)
 
-omit [I'.Boundaryless] [T2Space M] [FiniteDimensional ℝ V] in
-/-- Read through maps `L`, `S` as in `exists_clm_symplecticSlice`, the representation of the
-stabilizer on the symplectic slice is the tangent representation. -/
-private theorem symm_symplecticSliceRepresentation_apply_eq {L : E' →L[ℝ] V} {S : V →L[ℝ] E'}
-    (hL : ∀ (u : TangentSpace I' x)
-      (hu : u ∈ (hσ.symplecticFormAt x).orthogonal
-        ((InfinitesimalAction.fundamental I G I' M).orbitTangent x)),
-      L u = eV.symm (Submodule.Quotient.mk ⟨u, hu⟩))
-    (hS : ∀ v, ∃ hv : S v ∈ (hσ.symplecticFormAt x).orthogonal
-        ((InfinitesimalAction.fundamental I G I' M).orbitTangent x),
-      (Submodule.Quotient.mk ⟨S v, hv⟩ :
-        hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x) = eV v)
-    (k : stabilizer G x) (v : V) :
-    eV.symm (hσ.symplecticSliceRepresentation hσG k (eV v)) =
-      L (tangentRepresentation (fun g _ ↦
-        ContMDiffSMul.mdifferentiable_const_smul (I := I) (I' := I') (n := ∞) (by simp) g x) k
-        (S v)) := by
-  obtain ⟨hv, hv'⟩ := hS v
-  rw [← hv', SmoothTwoForm.IsNondegenerate.symplecticSliceRepresentation_mk]
-  exact (hL _ _).symm
-
 omit [I'.Boundaryless] [T2Space M] [FiniteDimensional ℝ F] in
+open TauCeti.SmoothTwoForm.IsNondegenerate in
 /-- For an embedded Lie subgroup structure `d` on the stabilizer `G_x` and a linear isomorphism
 `eV` of `V` with the symplectic slice at `x`, the representation `[u] ↦ [dh_x u]` of `G_x` on the
 slice, read on `V` through `eV`, is jointly smooth on `G_x × V`. -/
@@ -171,10 +127,17 @@ theorem _root_.TauCeti.SmoothTwoForm.IsNondegenerate.contMDiff_symplecticSliceRe
     ContMDiff (𝓘(ℝ, F).prod 𝓘(ℝ, V)) 𝓘(ℝ, V) ∞ fun p : stabilizer G x × V ↦
       eV.symm (hσ.symplecticSliceRepresentation hσG p.1 (eV p.2)) := by
   intro _
-  obtain ⟨L, S, hL, hS⟩ := exists_clm_symplecticSlice hσ eV
-  exact (L.contMDiff.comp ((contMDiff_tangentRepresentation_apply d _).comp
-    (contMDiff_fst.prodMk (S.contMDiff.comp contMDiff_snd)))).congr fun p ↦
-      symm_symplecticSliceRepresentation_apply_eq hσ hσG eV hL hS p.1 p.2
+  -- Read `V` as Tau Ceti's slice module, on which the stabilizer acts smoothly.
+  have : ContMDiffSMul 𝓘(ℝ, F) I ∞ (stabilizer G x) G := d.contMDiffSMul
+  have : Fact (∀ g ∈ stabilizer G x, SmoothForm.mpullback (fun y : M ↦ g • y)
+      (ContMDiffSMul.contMDiff_const_smul (I := I) g) σ = σ) := ⟨hσG⟩
+  let e : V ≃L[ℝ] SymplecticSliceModule I G hσ x :=
+    (eV.trans (SymplecticSliceModule.linearEquiv hσ).symm).toContinuousLinearEquiv
+  refine ((e.symm : SymplecticSliceModule I G hσ x →L[ℝ] V).contMDiff.comp
+    ((ContMDiffSMul.contMDiff_smul (I := 𝓘(ℝ, F))).comp
+      (contMDiff_fst.prodMk ((e : V →L[ℝ] SymplecticSliceModule I G hσ x).contMDiff.comp
+        contMDiff_snd)))).congr fun p ↦ ?_
+  simp [e, SymplecticSliceModule.linearEquiv_smul]
 
 end SliceRepresentation
 
