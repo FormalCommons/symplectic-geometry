@@ -129,6 +129,14 @@ theorem sectionInChart_smul (y : M) (u : ℝ → (Σ i, C i) → M)
   ext v
   exact map_smul (mfderiv I 𝓘(ℝ, E') (extChartAt I y) (u t z)) c (s t z v)
 
+omit [IsManifold I 1 M] in
+/-- The chart reading of a finite sum of families is the sum of their chart readings. -/
+theorem sectionInChart_sum {κ : Type*} (S : Finset κ) (y : M) (u : ℝ → (Σ i, C i) → M)
+    (s : κ → ∀ t z, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u t z)) (z : Σ i, C i) :
+    sectionInChart y u (fun t z ↦ ∑ k ∈ S, s k t z) z =
+      fun t ↦ ∑ k ∈ S, sectionInChart y u (s k) z t :=
+  funext fun _ ↦ map_sum (ContinuousLinearMap.compL ℝ ℂ E' E' (mfderiv I _ _ _)) _ S
+
 /-- The **derivative at `t = 0` of a family of sections** `s t z : T_z C →L[ℝ] T_{u t z} M` over
 the normalization, at the point `z`: a map `T_z C →L[ℝ] T_{u 0 z} M`. It is Tau Ceti's
 linearization of `t ↦ s t z`, as a section along `t ↦ u t z` of the bundle of continuous linear

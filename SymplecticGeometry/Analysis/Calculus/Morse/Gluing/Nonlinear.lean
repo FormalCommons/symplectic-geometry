@@ -406,7 +406,7 @@ of the existence and uniqueness of orbit segments through the box
 `(t, x) ↦ Φ t x` continuous on `[0, 1] × box`, let `g p` and `h p`, for `p` in a set `A` of a
 topological space, be entrance discs over the ball of radius `ρ₀` of `Eᵤ` and exit discs over
 the ball of radius `ρ₀'` of `Eₛ`, with common Lipschitz constants `S` and `S'`, `S * S' < 1`,
-continuous in `p` at each point. Then there are `T` and a map `F` continuous on
+continuous in `p` at each point. Then there are `T ≥ 0` and a map `F` continuous on
 `[0, e ^ (-T)] × A` such that for `τ > 0`, `F (τ, p)` is a pair `((g p w, w), (z, h p z))` of a
 point of the entrance disc of `p` whose orbit segment over `[0, -log τ]` lies in the box and of its
 image by `Φ (-log τ)`, on the exit disc of `p`, and `F (0, p)` is the broken pair
@@ -433,7 +433,7 @@ theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional �
     (hhr : ∀ p ∈ A, MapsTo (h p) (closedBall 0 ρ₀') (closedBall 0 r))
     (hgc : ∀ w ∈ closedBall (0 : Eᵤ) ρ₀, ContinuousOn (fun p ↦ g p w) A)
     (hhc : ∀ z ∈ closedBall (0 : Eₛ) ρ₀', ContinuousOn (fun p ↦ h p z) A) :
-    ∃ T : ℝ, ∃ F : ℝ × P → (Eₛ × Eᵤ) × (Eₛ × Eᵤ),
+    ∃ T : ℝ, 0 ≤ T ∧ ∃ F : ℝ × P → (Eₛ × Eᵤ) × (Eₛ × Eᵤ),
       ContinuousOn F (Icc 0 (Real.exp (-T)) ×ˢ A) ∧
       (∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A, ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
         (∀ u ∈ Icc 0 (-Real.log τ),
@@ -481,7 +481,7 @@ theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional �
   have hh0 := hhc 0 (mem_closedBall_self hρ₀'.le)
   have hbk : ContinuousOn (fun p ↦ ((g p 0, (0 : Eᵤ)), ((0 : Eₛ), h p 0))) A :=
     (hg0.prodMk continuousOn_const).prodMk (continuousOn_const.prodMk hh0)
-  refine ⟨T, _, hGc.ite_neg_log hbk fun p hp ↦
+  refine ⟨T, le_max_right _ _, _, hGc.ite_neg_log hbk fun p hp ↦
     tendsto_atTop_of_forall_flow_mem_box_and_flow_mem_graph hΦ hΦ₁.toBoxEstimates hk hm
       (add_le_of_add_mul_one_add_le hmS) hρ₀r hg hgr hh
       hg0 hh0 hV hp,
@@ -612,11 +612,10 @@ private theorem exists_image_eq_closure_biUnion_boxGluingPairs [FiniteDimensiona
       (∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A,
         F (τ, p) ∈ boxGluingPairs Φ r ρ₀ ρ₀' {-Real.log τ} (g p) (h p)) ∧
       ∀ p ∈ A, F (0, p) = ((g p 0, 0), (0, h p 0)) := by
-  obtain ⟨T₀, F, hFc, hFs, hF0⟩ := exists_continuousOn_flow_mem_box_and_flow_mem_graph hΦ hΦc
-    hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hSS' hρ₀' hg hgr hh hhr hgc hhc
-  refine ⟨max T₀ 0, fun T hT ↦ ⟨le_of_max_le_right hT, F, ?_⟩⟩
-  have hTT : Real.exp (-T) ≤ Real.exp (-T₀) :=
-    Real.exp_le_exp.2 (neg_le_neg (le_of_max_le_left hT))
+  obtain ⟨T₀, hT₀, F, hFc, hFs, hF0⟩ := exists_continuousOn_flow_mem_box_and_flow_mem_graph hΦ
+    hΦc hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hSS' hρ₀' hg hgr hh hhr hgc hhc
+  refine ⟨T₀, fun T hT ↦ ⟨hT₀.trans hT, F, ?_⟩⟩
+  have hTT : Real.exp (-T) ≤ Real.exp (-T₀) := Real.exp_le_exp.2 (neg_le_neg hT)
   have hc : ContinuousOn F (Icc 0 (Real.exp (-T)) ×ˢ A) :=
     hFc.mono (prod_mono (Icc_subset_Icc_right hTT) le_rfl)
   have hs : ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A,
@@ -639,7 +638,7 @@ private theorem exists_image_eq_closure_biUnion_boxGluingPairs [FiniteDimensiona
       rw [Real.log_exp, neg_neg] at hseg' heq'
       obtain rfl := eq_of_flow_eq_of_flow_eq hΦ hΦs.flowConeEstimates hSS'
         (closedBall_subset_closedBall hρ₀r) (hg p hp) (hgr p hp) (hh p hp)
-        ((le_of_max_le_right hT).trans ht) hw' hw hseg' hseg hz' hz heq' heq
+        ((hT₀.trans hT).trans ht) hw' hw hseg' hseg hz' hz heq' heq
       obtain rfl : z' = z := congrArg Prod.fst (heq'.symm.trans heq)
       exact ⟨(Real.exp (-t), p), ⟨hτ, hp⟩, hF⟩
   have hsub : Ioc 0 (Real.exp (-T)) ×ˢ A ⊆ Icc 0 (Real.exp (-T)) ×ˢ A :=

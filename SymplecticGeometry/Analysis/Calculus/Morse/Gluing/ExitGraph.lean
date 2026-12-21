@@ -285,15 +285,12 @@ theorem exists_graph_eq_exits [FiniteDimensional ℝ Eᵤ]
   set box := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
   have hr : 0 < r := hρ₀.trans_le hρ₀r
   -- The exit over `z` is the gluing of `γ p` with the exit disc `{(x, z)}`, indexed by `(p, z)`.
-  obtain ⟨T, F, hFc, hF, hF0⟩ := exists_continuousOn_flow_mem_box_and_flow_mem_graph hΦ hΦc hΦs
-    hΦ₁ hk hm hmS hS hρ₀ hρ₀r (S' := 0) (by simp) hr (A := Q ×ˢ closedBall (0 : Eᵤ) r)
+  obtain ⟨T₀, hT₀, F, hFc, hF, hF0⟩ := exists_continuousOn_flow_mem_box_and_flow_mem_graph hΦ hΦc
+    hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r (S' := 0) (by simp) hr (A := Q ×ˢ closedBall (0 : Eᵤ) r)
     (g := fun q ↦ γ q.1) (h := fun q _ ↦ q.2) (fun q hq ↦ hγ q.1 hq.1)
     (fun q hq ↦ hγr q.1 hq.1) (fun _ _ ↦ LipschitzWith.const' _ |>.lipschitzOnWith)
     (fun q hq _ _ ↦ hq.2) (fun w hw ↦ (hγc w hw).comp continuousOn_fst fun _ hq ↦ hq.1)
     (fun _ _ ↦ continuousOn_snd)
-  set T₀ := max T 0
-  have hT₀ : Icc 0 (Real.exp (-T₀)) ⊆ Icc 0 (Real.exp (-T)) :=
-    Icc_subset_Icc_right (Real.exp_le_exp.2 (neg_le_neg (le_max_left _ _)))
   have hlog : ∀ τ ∈ Ioc 0 (Real.exp (-T₀)), T₀ ≤ -Real.log τ := fun τ hτ ↦
     le_neg.2 ((Real.log_le_iff_le_exp hτ.1).2 hτ.2)
   classical
@@ -308,20 +305,19 @@ theorem exists_graph_eq_exits [FiniteDimensional ℝ Eᵤ]
       (fun z ↦ (h p τ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ (-Real.log τ) (γ p) :=
     fun p hp τ hτ ↦
       image_closedBall_eq_boxExits hΦ hΦs.flowConeEstimates hρ₀r (hγ p hp) (hγr p hp)
-        ((le_max_right _ _).trans (hlog τ hτ)) fun z hz ↦ by
-          obtain ⟨w, hw, hseg, x, -, heq, hFq⟩ :=
-            hF τ ⟨hτ.1, (hT₀ (Ioc_subset_Icc_self hτ)).2⟩ (p, z) ⟨hp, hz⟩
+        (hT₀.trans (hlog τ hτ)) fun z hz ↦ by
+          obtain ⟨w, hw, hseg, x, -, heq, hFq⟩ := hF τ hτ (p, z) ⟨hp, hz⟩
           exact mem_boxExits.2 ⟨w, hw, hseg, by rw [hhF τ p hp z hz, hFq]; exact heq⟩
   have hjoint : ContinuousOn (fun q : (ℝ × P) × Eᵤ ↦ h q.1.2 q.1.1 q.2)
       ((Icc 0 (Real.exp (-T₀)) ×ˢ Q) ×ˢ closedBall 0 r) := by
     have hmaps : MapsTo (fun q : (ℝ × P) × Eᵤ ↦ (q.1.1, (q.1.2, q.2)))
         ((Icc 0 (Real.exp (-T₀)) ×ˢ Q) ×ˢ closedBall 0 r)
-        (Icc 0 (Real.exp (-T)) ×ˢ (Q ×ˢ closedBall 0 r)) :=
-      fun q hq ↦ ⟨hT₀ hq.1.1, hq.1.2, hq.2⟩
+        (Icc 0 (Real.exp (-T₀)) ×ˢ (Q ×ˢ closedBall 0 r)) :=
+      fun q hq ↦ ⟨hq.1.1, hq.1.2, hq.2⟩
     refine ((continuous_fst.comp continuous_snd).comp_continuousOn
       (hFc.comp (by fun_prop) hmaps)).congr fun q hq ↦ ?_
     exact hhF _ _ hq.1.2 _ hq.2
-  refine ⟨T₀, le_max_right _ _, h, hgraph, fun p ↦ by ext; simp [h], fun δ hδ ↦ ?_,
+  refine ⟨T₀, hT₀, h, hgraph, fun p ↦ by ext; simp [h], fun δ hδ ↦ ?_,
     hjoint, fun q hq ↦
       (isCompact_closedBall (0 : Eᵤ) r).tendstoUniformlyOn_nhdsWithin_of_continuousOn
       (f := fun q' : ℝ × P ↦ h q'.2 q'.1) hjoint hq, ?_⟩
