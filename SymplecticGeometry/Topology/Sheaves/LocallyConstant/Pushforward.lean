@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.Algebra.Module.HalfSpace
 public import Mathlib.Topology.Category.TopCat.Opens
 public import Mathlib.Topology.Sheaves.Functors
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Basic
+public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Stalks
 import Mathlib.Algebra.Category.ModuleCat.Basic
 import SymplecticGeometry.Topology.LocallyConstant.DenseExtend
 import SymplecticGeometry.CategoryTheory.Sites.Sheaf
@@ -39,6 +40,9 @@ which is for abelian groups of locally constant ring-valued functions.
 
 ## Main results
 
+* `TopCat.Hom.stalkFunctor_map_locallyConstantModuleCatComap_comp_stalkPushforward`: on stalks,
+  read as `M` by evaluation at `f x` and at `x`, the morphism at `f x` followed by Mathlib's
+  comparison map `TopCat.Presheaf.stalkPushforward` is the identity of `M`.
 * `TopCat.Hom.isIso_locallyConstantModuleCatComap`: the morphism is an isomorphism for an
   inducing map with dense range whose range has arbitrarily small preconnected traces.
 * `TopCat.isIso_locallyConstantModuleCatComap_halfSpace`: the case of the open half-space
@@ -194,6 +198,34 @@ theorem
       (locallyConstantModuleCatSheafObjEquiv Y k M (op V)).symm t ⟨f x, x.property⟩ :=
   locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app_apply k M f
     (op V) t x
+
+section Stalks
+
+variable {X' Y' : TopCat.{w}} (g : X' ⟶ Y')
+
+/-- On stalks, `g.locallyConstantModuleCatComap k M` at `g x` followed by Mathlib's comparison map
+`TopCat.Presheaf.stalkPushforward` to the stalk at `x` is evaluation at `g x` followed by the
+inverse of evaluation at `x`: the germ at `g x` of a locally constant function `t` goes to the
+germ at `x` of `t ∘ g`, whose value at `x` is `t (g x)`. -/
+theorem Hom.stalkFunctor_map_locallyConstantModuleCatComap_comp_stalkPushforward (x : X') :
+    (Presheaf.stalkFunctor (ModuleCat.{w} k) (g x)).map
+          (g.locallyConstantModuleCatComap k M).hom ≫
+        (locallyConstantModuleCatSheaf X' k M).presheaf.stalkPushforward _ g x =
+      (locallyConstantModuleCatSheafStalkEquiv Y' k M (g x)).toModuleIso.hom ≫
+        (locallyConstantModuleCatSheafStalkEquiv X' k M x).toModuleIso.inv := by
+  rw [Iso.eq_comp_inv]
+  refine Presheaf.stalk_hom_ext _ fun V hx ↦ ?_
+  refine (whisker_eq _ (Category.assoc _ _ _)).trans <|
+    (Presheaf.stalkFunctor_map_germ_assoc _ _ _ _ _).trans <|
+      (whisker_eq _ (Presheaf.stalkPushforward_germ_assoc _ _ _ _ _ _ _)).trans ?_
+  ext t
+  refine (ConcreteCategory.comp_apply _ _ t).trans <|
+    (ConcreteCategory.comp_apply _ _ _).trans <| .trans ?_ (ConcreteCategory.comp_apply _ _ t).symm
+  exact (locallyConstantModuleCatSheafStalkEquiv_germ x _ hx _).trans <|
+    (Hom.locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app_op_apply
+      k M g V t ⟨x, hx⟩).trans (locallyConstantModuleCatSheafStalkEquiv_germ (g x) V hx t).symm
+
+end Stalks
 
 /-- Composition with an inducing map `f` with dense range is an isomorphism from the sheaf of
 locally constant functions on `Y` to the pushforward of that on `X`, when every point of `Y` has
