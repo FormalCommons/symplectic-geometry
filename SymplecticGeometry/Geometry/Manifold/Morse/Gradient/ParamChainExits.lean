@@ -583,7 +583,10 @@ injective on `[0, a] ^ (k + 1) × (S × closedBall 0 (D.r k))`, then `P'` is inj
 `[0, a'] ^ (k + 2) × ((S × closedBall 0 δ₁') × closedBall 0 (D.r (k + 1)))`
 (`BoxChainData.injOn_succ_of_injOn`). The faces of `P'` then follow from those of `P` by
 `BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs`, as the discs `Γ'`
-miss `0`.
+miss `0`. If `S` is compact and closed and `a' > 0`, the injective family `P'` is a homeomorphism
+from `[0, a'] ^ (k + 2) × ((S × closedBall 0 δ₁') × closedBall 0 (D.r (k + 1)))` onto the
+closure of the image of the part where every box parameter is positive
+(`SymplecticGeometry.exists_homeomorph_closure_image_univ_pi_Ioc_prod`).
 
 The order of the choices lets the caller take the entrance radius `ρ₂`, the slope bound `S₁`, the
 bound `a'` and the disc `Γ (k + 1)` after the discs `Γ'`. The chains of `P` through the first
