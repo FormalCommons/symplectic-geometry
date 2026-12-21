@@ -100,7 +100,7 @@ identification `(g ∘ f)^* O_P ≅ f^* g^* O_P` of Tau Ceti's
 isomorphism of `f`. Two morphisms of sheaves agree when they agree on stalks; on stalks the
 identification is the identity, so the right side acts on stalks as the isomorphisms of `g` and
 of `f` in turn
-(`TopCat.Sheaf.stalkPullbackIso_ofHom_comp_inv_comp_stalkFunctor_map_sheafPullbackComp'_trans`),
+(`TopCat.Sheaf.stalkPullbackIso_ofHom_comp_inv_comp_stalkFunctor_map_pullbackComp_trans`),
 and the local homology isomorphisms of local homeomorphisms compose
 (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_comp`).
 
@@ -109,7 +109,7 @@ For the identity of `M`, `SymplecticGeometry.orientationSheafPullbackIso_id` sho
 `CategoryTheory.Functor.sheafPullbackId'` of the sheaf pullback along the identity with the
 identity functor. Both are the identity on stalks: the first because the local homology
 isomorphism of the identity is the identity (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_id`), the
-second by `TopCat.Sheaf.stalkPullbackIso_inv_comp_stalkFunctor_map_sheafPullbackId'_hom_app`.
+second by `TopCat.Sheaf.stalkPullbackIso_inv_comp_stalkFunctor_map_pullbackId_hom_app`.
 
 For an open embedding `j : M → E` and an orientation `ω` of `E`, the sheaves of orientation
 K-sheaves of `E` and of `M` are trivialized by
@@ -737,9 +737,11 @@ theorem orientationSheafPullbackIso_comp {P : Type w} [TopologicalSpace P] [T2Sp
     (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x (finrank ℝ E)).hom ≫
     (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hg (f x)
       (finrank ℝ E)).hom)).1 ?_
-  refine Eq.trans ?_ (eq_whisker
-    (TopCat.Sheaf.stalkPullbackIso_ofHom_comp_inv_comp_stalkFunctor_map_sheafPullbackComp'_trans
-      f g _ _ _ x) _).symm
+  have hs := TopCat.Sheaf.stalkPullbackIso_ofHom_comp_inv_comp_stalkFunctor_map_pullbackComp_trans
+    f g _ (orientationSheafPullbackIso k g hg (E := E))
+    (orientationSheafPullbackIso k f hf (E := E)) x
+  rw [TopCat.Sheaf.pullbackComp_def] at hs
+  refine Eq.trans ?_ (eq_whisker hs _).symm
   have hgf := orientationSheafPullbackIso_stalk k (g.comp f) (hg.comp hf) x (E := E)
   rw [TauCeti.localHomologyIsoOfIsLocalHomeomorph_comp _ hg hf, Iso.trans_hom] at hgf
   simp only [Category.assoc]
@@ -769,7 +771,8 @@ theorem orientationSheafPullbackIso_id (hid : IsLocalHomeomorph (ContinuousMap.i
   refine (cancel_epi (TopCat.Sheaf.stalkPullbackIso (𝟙 (TopCat.of M)) _ x).inv).1 ?_
   -- `erw`: `TopCat.ofHom (ContinuousMap.id M)` is `𝟙 (TopCat.of M)`, and the sheaf pullback along
   -- it is Tau Ceti's `sheafPullback`, only up to unfolding
-  erw [TopCat.Sheaf.stalkPullbackIso_inv_comp_stalkFunctor_map_sheafPullbackId'_hom_app]
+  rw [← TopCat.Sheaf.pullbackId_def]
+  erw [TopCat.Sheaf.stalkPullbackIso_inv_comp_stalkFunctor_map_pullbackId_hom_app]
   refine (Iso.cancel_iso_hom_right _ _ (orientationKSheafStalkIso k M x (E := E) ≪≫
     TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hid x (finrank ℝ E))).1 ?_
   simp only [Iso.trans_hom, Category.assoc]
