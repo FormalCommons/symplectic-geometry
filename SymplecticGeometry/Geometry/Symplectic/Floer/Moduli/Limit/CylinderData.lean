@@ -7,12 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
-import Mathlib.Algebra.Field.Periodic
 import Mathlib.Algebra.Ring.Periodic
-import SymplecticGeometry.Analysis.Convex.OrderPolytope
-import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
-import TauCeti.Geometry.Symplectic.Floer.Tameness
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 
 /-!
 # The Floer data along the shifted cylinders of a trajectory
@@ -82,15 +79,8 @@ one family of parameters then carries the data of every cylinder of every trajec
   `c ‖d e v‖² ≤ ω(v, J v)` and `‖d e (X_K)‖ ≤ B`: the tameness and bounds that the parametric
   compactness theorem asks for. They hold because every structure and Hamiltonian is one of `σ`
   over the compact simplex (`Floer.JHSimplex.exists_pos_forall_mul_norm_mvfderiv_sq_le`,
-  `Floer.JHSimplex.exists_forall_norm_mvfderiv_hamiltonianVectorField_neg_H_le`), from Tau Ceti's
-  `IsNondegenerate.exists_pos_forall_mul_norm_mvfderiv_sq_le` and
-  `IsNondegenerate.exists_forall_norm_mvfderiv_hamiltonianVectorField_le_of_isCompact`, in the
-  namespace `TauCeti.SmoothTwoForm`.
-  For the second, the Hamiltonians are read through the reparametrization of
-  `SymplecticGeometry.exists_contDiffOn_mapsTo_surjOn_orderPolytope`, as in
-  `Floer.JHSimplex.exists_pos_forall_le_energy`, and the reduction to times in `[0, 1]` adapts the
-  proof of Tau Ceti's
-  `TauCeti.SmoothTwoForm.IsNondegenerate.exists_forall_norm_mvfderiv_hamiltonianVectorField_le`.
+  `Floer.JHSimplex.exists_forall_norm_mvfderiv_hamiltonianVectorField_neg_H_le`, in
+  `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds`).
 
 ## References
 
@@ -227,16 +217,16 @@ theorem contDiffOn_almostComplexInChartAt_uncurry_cylinderJ (σ : JHSimplex ω n
     (J := fun y ↦ (J' y).almostComplexStructureAt) ((hJ' α).of_le (by exact_mod_cast le_top)) hg
     (fun _ hq ↦ hq.1) fun q hq ↦ ⟨simplexFlow_mem_orderPolytope _ (φ q.1.1).property, hq.2⟩
 
-/-- **Joint regularity of the Hamiltonian vector fields along the shifted cylinders.** Let `ω` be
-nondegenerate. If `φ` is `Cᵏ` on a set `U` of parameters, then the Hamiltonian vector
-fields of the Hamiltonians `σ.cylinderKt φ`, as one family over the parameters `(p, z) ∈ U × ℝ²`
-and read in the chart at any `α`, are `Cᵏ` on `(U × ℝ²) × (extChartAt I α).target`. With `k = 2`
-this is the regularity of the `dt` part of the perturbation that the parametric compactness
-theorem of `SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Parametric` asks for; for its
-`ds` part, which is `0`, that regularity is Tau Ceti's
+/-- **Joint regularity of the Hamiltonian vector fields along the shifted cylinders.** If `φ` is
+`Cᵏ` on a set `U` of parameters, then the Hamiltonian vector fields of the Hamiltonians
+`σ.cylinderKt φ`, as one family over the parameters `(p, z) ∈ U × ℝ²` and read in the chart at
+any `α`, are `Cᵏ` on `(U × ℝ²) × (extChartAt I α).target`. With `k = 2` this is the regularity of
+the `dt` part of the perturbation that the parametric compactness theorem of
+`SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Parametric` asks for; for its `ds` part,
+which is `0`, that regularity is Tau Ceti's
 `TauCeti.SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_zero`. -/
-theorem contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (hω : ω.IsNondegenerate)
-    (σ : JHSimplex ω n) {φ : P → orderPolytope (Fin n)} {U : Set P} {k : ℕ∞}
+theorem contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (σ : JHSimplex ω n)
+    {φ : P → orderPolytope (Fin n)} {U : Set P} {k : ℕ∞}
     (hφ : ContDiffOn ℝ k (fun p ↦ (φ p : Fin n → ℝ)) U) (α : M) :
     ContDiffOn ℝ k (ω.hamiltonianVectorFieldInChartAt α (uncurry (σ.cylinderKt φ)))
       ((U ×ˢ univ) ×ˢ (extChartAt I α).target) := by
@@ -261,7 +251,7 @@ theorem contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (hω : ω.
         ⟨_, simplexFlow_mem_orderPolytope q.2.1 (φ q.1).property⟩]
   rw [hKt]
   exact SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_comp_of_contDiffOn
-    ((hω.contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn hK α).of_le
+    ((σ.isNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn hK α).of_le
       (by exact_mod_cast le_top)) (hg.prodMk contDiff_snd.snd.contDiffOn)
     (fun _ hq ↦ hq.1) fun q hq ↦
       ⟨⟨simplexFlow_mem_orderPolytope _ (φ q.1.1).property, mem_univ _⟩, hq.2⟩
@@ -276,7 +266,7 @@ theorem tames_symplecticFormAt_cylinderJ (hω : ω.IsNondegenerate) (σ : JHSimp
     (φ : P → orderPolytope (Fin n)) (p : P) (z : ℝ × ℝ) (x : M) :
     (hω.symplecticFormAt x).Tames (σ.cylinderJ φ p z x) := by
   rw [cylinderJ_apply]
-  exact hω.tames_iff.1 (σ.tames _) x
+  exact σ.tames_symplecticFormAt_J hω _ x
 
 /-- The energy density of a map `u` that solves the Floer equation at `z` for the structure
 `σ.cylinderJ φ p z`, with any perturbation, is nonnegative at `z`. -/
@@ -298,69 +288,6 @@ theorem continuous_floerEnergyDensity_cylinderKt (σ : JHSimplex ω n)
   exact σ.isNondegenerate.continuous_floerEnergyDensity_zero_left
     ((σ.contMDiff_flowLineHamiltonian _).of_le (by simp)) hu
 
-/-- **Uniform tameness of a family of Floer data over the simplex.** On a compact manifold `M`,
-for a nondegenerate `ω`, a family `σ` of Floer data over the simplex and a `C¹` map `e : M → F`
-into a normed space, there is `c > 0` with `c ‖d e v‖² ≤ ω(v, J v)` for the structure `J = σ.J b`
-of every point `b` of the simplex and every tangent vector `v` of `M`. -/
-theorem exists_pos_forall_mul_norm_mvfderiv_sq_le [CompactSpace M] (hω : ω.IsNondegenerate)
-    (σ : JHSimplex ω n) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {e : M → F}
-    (he : ContMDiff I 𝓘(ℝ, F) 1 e) :
-    ∃ c > 0, ∀ (b : orderPolytope (Fin n)) (x : M) (v : TangentSpace I x),
-      c * ‖mvfderiv I e x v‖ ^ 2 ≤
-        hω.symplecticFormAt x v ((σ.J b).almostComplexStructureAt x v) := by
-  obtain ⟨J', hJ'σ, hJ'⟩ := σ.exists_contDiffOn_J
-  obtain ⟨c, hc, h⟩ := hω.exists_pos_forall_mul_norm_mvfderiv_sq_le
-    (J := fun y ↦ (J' y).almostComplexStructureAt) isCompact_orderPolytope isCompact_univ
-    (fun α _ ↦ (hJ' α).continuousOn)
-    (fun y hy x _ ↦ by
-      rw [hJ'σ ⟨y, hy⟩]
-      exact hω.tames_iff.1 (σ.tames _) x) he
-  refine ⟨c, hc, fun b x v ↦ ?_⟩
-  have := h b b.property x (mem_univ x) v
-  rwa [hJ'σ b] at this
-
-/-- **Uniform bound on the Hamiltonian vector fields of a family of Floer data over the
-simplex.** On a compact manifold `M`, for a nondegenerate `ω`, a family `σ` of Floer data over the
-simplex and a `C¹` map `e : M → F` into a normed space, there is `B ≥ 0` such that the pushforward
-by `e` of the Hamiltonian vector field of `-σ.H b t` (the field `X_{H_t}` of the sign convention
-of `σ`) has norm at most `B`, for every point `b` of the simplex, every time `t` and every point
-of `M`. -/
-theorem exists_forall_norm_mvfderiv_hamiltonianVectorField_neg_H_le [CompactSpace M]
-    (hω : ω.IsNondegenerate) (σ : JHSimplex ω n) {F : Type*} [NormedAddCommGroup F]
-    [NormedSpace ℝ F] {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) :
-    ∃ B, 0 ≤ B ∧ ∀ (b : orderPolytope (Fin n)) (t : ℝ) (x : M),
-      ‖mvfderiv I e x (ω.hamiltonianVectorField (-σ.H b t) x)‖ ≤ B := by
-  -- The Hamiltonians are smooth only on the simplex, so they are read through a map `ψ`, smooth
-  -- on an open set `U`, that maps a compact set `C ⊆ U` onto the simplex.
-  obtain ⟨U, C, ψ, hU, hCU, hC, hψ, hψU, hψC⟩ := exists_contDiffOn_mapsTo_surjOn_orderPolytope n
-  set f : (Fin (n + 1) → ℝ) × ℝ → M → ℝ :=
-    fun r x ↦ -Function.extend Subtype.val σ.H 0 (ψ r.1) r.2 x with hf_def
-  have hH := σ.contMDiffOn_extend_H (I' := 𝓘(ℝ, (Fin (n + 1) → ℝ) × ℝ).prod I)
-    (s := (U ×ˢ univ) ×ˢ univ) (k := 1)
-    (g := fun r : ((Fin (n + 1) → ℝ) × ℝ) × M ↦ ψ r.1.1)
-    (τ := fun r : ((Fin (n + 1) → ℝ) × ℝ) × M ↦ r.1.2)
-    (f := fun r : ((Fin (n + 1) → ℝ) × ℝ) × M ↦ r.2) (by exact_mod_cast le_top)
-    ((hψ.of_le (by exact_mod_cast le_top)).contMDiffOn.comp
-      (contDiff_fst.contMDiff.comp contMDiff_fst).contMDiffOn fun _ hr ↦ hr.1.1)
-    (contDiff_snd.contMDiff.comp contMDiff_fst).contMDiffOn contMDiff_snd.contMDiffOn
-    fun r hr ↦ hψU hr.1.1
-  obtain ⟨B, hB⟩ := hω.exists_forall_norm_mvfderiv_hamiltonianVectorField_le_of_isCompact
-    (f := f) (hC.prod (isCompact_Icc (a := (0 : ℝ)) (b := 1))) he fun r hr x ↦
-      hH.neg.contMDiffAt (((hU.prod isOpen_univ).prod isOpen_univ).mem_nhds
-        ⟨⟨hCU hr.1, mem_univ _⟩, mem_univ _⟩)
-  -- Every point of the simplex is reached from `C`, and every time is a time of `[0, 1)` up to
-  -- the period.
-  have hb (b : orderPolytope (Fin n)) (t : ℝ) (x : M) :
-      ‖mvfderiv I e x (ω.hamiltonianVectorField (-σ.H b t) x)‖ ≤ B := by
-    obtain ⟨y, hy, hyb⟩ := hψC b.property
-    obtain ⟨t₀, ht₀, hHt₀⟩ := Function.Periodic.exists_mem_Ico₀ (σ.periodic b) one_pos t
-    have hf : f (y, t₀) = -σ.H b t := by
-      funext x
-      simp only [hf_def, Pi.neg_apply, hyb, Subtype.val_injective.extend_apply σ.H 0 b, hHt₀]
-    rw [← hf]
-    exact hB (y, t₀) ⟨hy, Ico_subset_Icc_self ht₀⟩ x
-  exact ⟨max B 0, le_max_right _ _, fun b t x ↦ (hb b t x).trans (le_max_left _ _)⟩
-
 /-- **Uniform tameness along the shifted cylinders.** On a compact manifold `M`, for a
 nondegenerate `ω` and a `C¹` map `e : M → F` into a normed space, there is `c > 0` with
 `c ‖d e v‖² ≤ ω(v, J v)` for the structure `J = σ.cylinderJ φ p z x` at every parameter `p`, every
@@ -376,18 +303,18 @@ theorem exists_pos_forall_mul_norm_mvfderiv_sq_le_cylinderJ [CompactSpace M]
   exact ⟨c, hc, fun p z x v ↦ by rw [cylinderJ_apply]; exact h _ x v⟩
 
 /-- **Uniform bound on the Hamiltonian vector fields along the shifted cylinders.** On a compact
-manifold `M`, for a nondegenerate `ω` and a `C¹` map `e : M → F` into a normed space, there is
-`B ≥ 0` such that the pushforward by `e` of the Hamiltonian vector field of `σ.cylinderKt φ p z`
-has norm at most `B` at every point of `M`, for every parameter `p` and domain point `z`. With
+manifold `M` and a `C¹` map `e : M → F` into a normed space, there is `B ≥ 0` such that the
+pushforward by `e` of the Hamiltonian vector field of `σ.cylinderKt φ p z` has norm at most `B` at
+every point of `M`, for every parameter `p` and domain point `z`. With
 Tau Ceti's `TauCeti.SmoothTwoForm.norm_mvfderiv_hamiltonianVectorField_zero_le_zero` for the `ds`
 part `0`, these are the bounds on the perturbation of the parametric compactness theorem of
 `SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Parametric`. -/
 theorem exists_forall_norm_mvfderiv_hamiltonianVectorField_cylinderKt_le [CompactSpace M]
-    (hω : ω.IsNondegenerate) (σ : JHSimplex ω n) (φ : P → orderPolytope (Fin n)) {F : Type*}
-    [NormedAddCommGroup F] [NormedSpace ℝ F] {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) :
+    (σ : JHSimplex ω n) (φ : P → orderPolytope (Fin n)) {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) :
     ∃ B, 0 ≤ B ∧ ∀ (p : P) (z : ℝ × ℝ) (x : M),
       ‖mvfderiv I e x (ω.hamiltonianVectorField (σ.cylinderKt φ p z) x)‖ ≤ B := by
-  obtain ⟨B, hB, h⟩ := σ.exists_forall_norm_mvfderiv_hamiltonianVectorField_neg_H_le hω he
+  obtain ⟨B, hB, h⟩ := σ.exists_forall_norm_mvfderiv_hamiltonianVectorField_neg_H_le he
   refine ⟨B, hB, fun p z x ↦ ?_⟩
   have hK : σ.cylinderKt φ p z = -σ.H _ z.2 := funext (σ.cylinderKt_apply φ p z)
   rw [hK]
