@@ -178,6 +178,12 @@ theorem cylinderKt_add (σ : JHSimplex ω n) (φ : P → orderPolytope (Fin n)) 
   simp only [flowLineHamiltonian_apply, Prod.fst_add, Prod.snd_add, add_comm a]
   rw [← mul_one (k : ℝ), Function.Periodic.int_mul (σ.periodic _) k z.2]
 
+/-- The Hamiltonians along the shifted cylinders have period `1` in `t`. -/
+theorem cylinderKt_add_one (σ : JHSimplex ω n) (φ : P → orderPolytope (Fin n)) (p : P)
+    (s t : ℝ) : σ.cylinderKt φ p (s, t + 1) = σ.cylinderKt φ p (s, t) := by
+  rw [cylinderKt_def]
+  exact σ.flowLineHamiltonian_add_one _ s t
+
 /-! ### Joint regularity over sets of parameters -/
 
 section Regularity
@@ -250,6 +256,26 @@ theorem tames_symplecticFormAt_cylinderJ (hω : ω.IsNondegenerate) (σ : JHSimp
     (hω.symplecticFormAt x).Tames (σ.cylinderJ φ p z x) := by
   rw [cylinderJ_apply]
   exact σ.tames_symplecticFormAt_J hω _ x
+
+/-- The energy density of a map `u` that solves the Floer equation at `z` for the structure
+`σ.cylinderJ φ p z`, with any perturbation, is nonnegative at `z`. -/
+theorem floerEnergyDensity_nonneg_of_isComplexLinearMap_cylinderJ (σ : JHSimplex ω n)
+    (φ : P → orderPolytope (Fin n)) {p : P} {Ks Kt : ℝ × ℝ → M → ℝ} {u : ℝ × ℝ → M}
+    {z : ℝ × ℝ} (h : IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (σ.cylinderJ φ p z (u z)) (ω.perturbedMFDeriv Ks Kt u z).toLinearMap) :
+    0 ≤ ω.floerEnergyDensity Ks Kt u z :=
+  SmoothTwoForm.floerEnergyDensity_nonneg σ.isNondegenerate
+    (σ.tames_symplecticFormAt_cylinderJ σ.isNondegenerate φ p z (u z)) h
+
+/-- For a `C¹` map `u`, the energy density of `u` with the perturbation `σ.cylinderKt φ p dt` is
+continuous. -/
+theorem continuous_floerEnergyDensity_cylinderKt (σ : JHSimplex ω n)
+    (φ : P → orderPolytope (Fin n)) (p : P) {u : ℝ × ℝ → M}
+    (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I 1 u) :
+    Continuous (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ p) u) := by
+  rw [cylinderKt_def]
+  exact σ.isNondegenerate.continuous_floerEnergyDensity_zero_left
+    ((σ.contMDiff_flowLineHamiltonian _).of_le (by simp)) hu
 
 /-- **Uniform tameness along the shifted cylinders.** On a compact manifold `M`, for a
 nondegenerate `ω` and a `C¹` map `e : M → F` into a normed space, there is `c > 0` with
