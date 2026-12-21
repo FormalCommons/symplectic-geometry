@@ -263,8 +263,7 @@ theorem isClosedEmbedding_mk_sigmaMk (w : C.V) :
 
 variable (C) in
 /-- **Cofinite sets are dense in the glued curve** of a tree of spheres: the complement of a
-finite set of points is dense. On each sphere, which embeds in the glued curve, the set meets only
-finitely many points, and the complement of a finite set is dense in a sphere. -/
+finite set of points is dense. -/
 theorem dense_compl_of_finite {B : Set (GluedCurve C.data)} (hB : B.Finite) : Dense Bᶜ := by
   intro x
   obtain ⟨⟨w, z⟩, rfl⟩ := Quotient.exists_rep x
