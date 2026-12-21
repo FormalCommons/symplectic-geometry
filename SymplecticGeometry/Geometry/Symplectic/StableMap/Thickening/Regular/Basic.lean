@@ -14,13 +14,15 @@ import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 
 /-!
-# The regular locus of the thickened spaces: the frozen term
+# The regular locus of the thickened spaces: the frozen term and the pullback along an unfolding
 
 This file begins the regular locus of the thickened spaces of stable maps ([Pardon2016],
-Definition 9.2.5) with the frozen perturbation term of a thickened map, and with the smoothness of
-the pullback along an unfolding of a chart and its derivative in the marks, which the moving term
-(`Thickening/Regular/MovingPullback.lean`) and the mark term (`Thickening/Regular/MarkTerm.lean`)
-are built from.
+Definition 9.2.5). It studies the pullback along an unfolding of a chart: how it changes under a
+homeomorphism of fibres, which the moving term (`Thickening/Regular/MovingPullback.lean`) uses,
+and its smoothness and its derivative in the marks, which serve the mark term
+(`Thickening/Regular/MarkTerm.lean`) and the derivative of the moving term
+(`Thickening/MovingPullbackDeriv.lean`). It ends with the frozen perturbation term of a thickened
+map.
 
 * `SymplecticGeometry.StableMap.Datum.pullbackPerturbation J α φ`: for a thickening datum `α`
   and an isomorphism `φ` from a marked curve to a fibre of its chart, the perturbation term with

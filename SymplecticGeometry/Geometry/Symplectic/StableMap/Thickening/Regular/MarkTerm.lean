@@ -440,7 +440,7 @@ theorem exists_contMDiffAt_followedMarks_eq_markCorrection (hu : IsSmoothFamily 
       ∀ v : ℝ, mfderiv 𝓘(ℝ) 𝓘(ℝ, ℂ) ζ 0 v = x.markCorrection α k
         (mfderiv 𝓘(ℝ) 𝓘(ℝ, F)
           (fun t ↦ x.markDisplacement α k (u t ((x.marking α).point (.inr k)))) 0 v) := by
-  obtain ⟨ζ, hζ0, hζs, hζd, hζ⟩ := x.exists_contMDiffAt_mem_markNbhd_iff w α hu h0 k
+  obtain ⟨ζ, hζ0, hζs, hζd, hζ⟩ := x.exists_contMDiffAt_continuation_mem_markNbhd w α hu h0 k
   refine ⟨ζ, hζ0, hζs, ?_, fun v ↦ ?_⟩
   · filter_upwards [hζ] with t ⟨hN, hiff⟩ h
     exact (eq_followedMarks h hN ((hiff _ hN).2 rfl)).symm

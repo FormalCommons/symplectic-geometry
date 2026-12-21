@@ -388,7 +388,7 @@ variable [FiniteDimensional ℝ F] [T2Space M] {u : ℝ → (Σ i, x.curve.X i) 
 point `ζ t`, smooth near `t = 0`, that is the only point of the `k`-th neighbourhood sent into the
 divisor by `u t`, for `t` near `0`. Its derivative at `0`, carried by the differential of `x.u`
 at `x_k`, plus the derivative at `0` of `t ↦ u t x_k`, is tangent to the divisor. -/
-theorem exists_contMDiffAt_mem_markNbhd_iff (hu : IsSmoothFamily I u) (h0 : u 0 = x.u)
+theorem exists_contMDiffAt_continuation_mem_markNbhd (hu : IsSmoothFamily I u) (h0 : u 0 = x.u)
     (k : Fin α.val.r) :
     ∃ ζ : ℝ → Σ i, x.curve.X i, ζ 0 = (x.marking α).point (.inr k) ∧
       (∀ᶠ t in 𝓝 0, ContMDiffAt 𝓘(ℝ) 𝓘(ℝ, ℂ) ∞ ζ t) ∧
@@ -493,7 +493,7 @@ divisor too. -/
 theorem exists_continuousAt_followedMarks_eq (hu : IsSmoothFamily I u) (h0 : u 0 = x.u) :
     ∃ ζ : ℝ → Fin α.val.r → Σ i, x.curve.X i, ζ 0 = (x.marking α).point ∘ Sum.inr ∧
       ContinuousAt ζ 0 ∧ ∀ᶠ t in 𝓝 0, ∃ h : x.FollowsMarks w α (u t), followedMarks h = ζ t := by
-  choose ζ hζ0 hζs _ hζ using fun k ↦ x.exists_contMDiffAt_mem_markNbhd_iff w α hu h0 k
+  choose ζ hζ0 hζs _ hζ using fun k ↦ x.exists_contMDiffAt_continuation_mem_markNbhd w α hu h0 k
   refine ⟨fun t k ↦ ζ k t, funext hζ0,
     continuousAt_pi.2 fun k ↦ (hζs k).self_of_nhds.continuousAt, ?_⟩
   filter_upwards [Filter.eventually_all.2 hζ] with t ht

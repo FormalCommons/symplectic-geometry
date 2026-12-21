@@ -911,7 +911,8 @@ In order; each names what it waits for.
     term and `regPerturbation`, with the fields of `Perturbation`. Waits
     for 6 and 6a.
 6c. `Thickening/Regular/MovingPullback.lean`: following the marks along a
-    smooth family;
+    smooth family, with the first-order motion in
+    `Thickening/Regular/MarkTerm.lean`;
     `Thickening/RegPerturbationDeriv.lean`: `sectionDeriv_movingPullback_eq`.
     Waits for 6b.
 7. `Thickening/Regular/`: the regular locus. Waits for 2 and 6c.
