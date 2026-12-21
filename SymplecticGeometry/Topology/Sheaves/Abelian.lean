@@ -27,8 +27,7 @@ on the outside, which the same result reads on stalks.
 
 ## References
 
-* R. Hartshorne, *Algebraic Geometry*, Graduate Texts in Mathematics 52, Springer, 1977,
-  Exercise II.1.2.
+* [R. Hartshorne, *Algebraic Geometry*, Exercise II.1.2][Hartshorne1977]
 -/
 
 public section
