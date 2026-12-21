@@ -9,9 +9,11 @@ public import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.RealChernClass
 public import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CurvatureIntegral
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.StandardTransition
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.CoordinateDisc
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.ClutchingConnection
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.MomentMap
+import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.EulerClass
+import SymplecticGeometry.Analysis.InnerProductSpace.Basic
+import TauCeti.Geometry.Manifold.VectorBundle.Associated.CovariantDerivative.HermitianLine
 
 /-!
 # The Chern–Weil formula for circle bundles over surfaces
@@ -24,17 +26,24 @@ file proves that the first Chern number of `V` is `-(2π)⁻¹` times the integr
 of any connection form on `P`, and that over a connected `M` every `2`-form with integral
 `-2π` times the Chern number is such a curvature.
 
-The integral of the curvature does not depend on the connection form
-(`SymplecticGeometry.IsCircleConnectionForm.integralTopForm_curvature_eq`), so it suffices to
-compute it for one. Take unit sections over finitely many oriented coordinate discs and off their
-centres, with transitions `(z / ‖z‖) ^ k i` and `∑ i, k i` the Chern number
-(`SymplecticGeometry.Bundle.exists_coordinateDisc_unitSection_eq_phase_zpow_smul`), and the
-connection form that they give, flat for the outer section, whose curvature reads
-`-k i d(β(‖z‖) dθ)` in the `i`-th disc
-(`SymplecticGeometry.exists_isCircleConnectionForm_of_collar_eq_zpow_smul`). Each disc contributes
-`-2π k i` to the integral
-(`SymplecticGeometry.CoordinateDisc.integralTopForm_eq_sum_of_mpullback_ofChart_eq`). The
-converse follows from the statement for one connection form and
+The first statement is the case of the circle acting on the line `𝕃 1` by multiplication of Tau
+Ceti's rank-one Chern–Weil theorem for associated bundles,
+`TauCeti.AssociatedBundle.`
+`integralTopForm_mpullback_curvaturePairing_eq_neg_two_pi_mul_evalFundamentalClass_eulerClass`,
+taken along the identity of `M`. The curvature of a circle connection form is by definition Tau
+Ceti's central curvature form `curvaturePairing` for the linear form
+`circleLieGeneratorEquiv.symm` (`SymplecticGeometry.IsCircleConnectionForm.curvature_def`), and the
+infinitesimal action of the circle on `𝕃 1` is that form times multiplication by `i`
+(`TauCeti.CharacterLine.fundamentalLinearMap_smul_circleLieGenerator`). The associated line is
+`SymplecticGeometry.PowerBundle P 1`, which `SymplecticGeometry.PowerBundle.powerOneEquiv`
+identifies with `V`, so they have the same Chern number; its fibres have orthonormal bases
+`(v, i v)` positive for the orientation of a complex line
+(`SymplecticGeometry.PowerBundle.exists_orthonormalBasis_orientation_eq_complex`), and for that
+orientation the Euler class is the first Chern class
+(`SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass`). The hypotheses on the
+representation are checked as in Tau Ceti's
+`TauCeti.AssociatedBundle.evalFundamentalClass_eulerClass_eq_zero_of_gaugeCurvature_eq_zero_circle`.
+The converse follows from the statement for one connection form and
 `SymplecticGeometry.IsCircleConnectionForm.isCircleConnectionCurvature_of_integralTopForm_eq`.
 
 ## Main results
@@ -50,6 +59,8 @@ converse follows from the statement for one connection form and
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], Theorem 2.7.4.
+* S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. II, Interscience, 1969,
+  Chapter XII (Chern–Weil theory).
 -/
 
 public section
@@ -95,24 +106,47 @@ theorem chernNumber_eq_integral_curvature (o : Manifold.Orientation (𝓡 2) M (
         -(2 * π)⁻¹ * integralTopForm o hα.curvature.val := by
   intro α hα
   let : ContMDiffHermitianMetric (𝓡 2) ∞ F V := ⟨g, hI⟩
-  obtain ⟨ι, _, e, r, hr, hc, he, φ, hφe, hatlas, hdisj, k, σ, σout, hσ, hσout, hrel, hsum⟩ :=
-    exists_coordinateDisc_unitSection_eq_phase_zpow_smul g hI o
-  obtain rfl : φ = fun i ↦ CoordinateDisc.ofChart (e i) (hr i) (hc i) (he i) := funext hφe
-  -- a smooth cut-off `β`, `0` up to `1 / 4` and `1` from `1 / 2` on
-  obtain ⟨β, hβ, -, hβa, hβb, -⟩ := TauCeti.exists_contDiff_step (by norm_num : (1 / 4 : ℝ) < 1 / 2)
-  obtain ⟨α₁, hα₁, hout, hpull⟩ := exists_isCircleConnectionForm_of_collar_eq_zpow_smul
-    (fun i ↦ (CoordinateDisc.contMDiff_ofChart (e i) (hr i) (hc i) (he i)
-      (hatlas i)).mdifferentiable (by simp))
-    (fun i ↦ CoordinateDisc.contMDiffOn_coord_ofChart (e i) (hr i) (hc i) (he i) (hatlas i))
-    hdisj k hσ hσout hrel hβ (by norm_num : (0 : ℝ) < 1 / 4) (by norm_num : (1 / 2 : ℝ) < 1)
-    hβa hβb
-  have hint : integralTopForm o hα₁.curvature.val = 2 * π * ∑ i, (-(k i : ℝ)) :=
-    CoordinateDisc.integralTopForm_eq_sum_of_mpullback_ofChart_eq e hr hc he
-      (fun i ↦ IsManifold.maximalAtlas_subset_of_le (by simp) (hatlas i)) hdisj
-      (hβ.of_le (by simp)) (by norm_num : (0 : ℝ) < 1 / 4) (by norm_num : (1 / 2 : ℝ) < 2)
-      hβa hβb (hα₁.curvature.isSmoothForm.of_le (by simp)) hout hpull
-  rw [hα₁.integralTopForm_curvature_eq hα o, hint, ← hsum, Finset.sum_neg_distrib]
-  push_cast
+  -- The line associated to `P` by the circle acting on `𝕃 1`, with `J₀` multiplication by `i`.
+  let E := PowerBundle (Fiber ℂ F V ℂ) 1
+  have hJ₀ (z : Circle) (w : 𝕃 1) : ContinuousLinearMap.lsmul ℝ ℂ Complex.I (z • w) =
+      z • ContinuousLinearMap.lsmul ℝ ℂ Complex.I w := by
+    rw [ContinuousLinearMap.lsmul_apply, ContinuousLinearMap.lsmul_apply, smul_comm z Complex.I w]
+  have hJ (x : M) (v : E x) : AssociatedBundle.continuousLinearMap (P := Fiber ℂ F V ℂ)
+      (ContinuousLinearMap.lsmul ℝ ℂ Complex.I) hJ₀ x v = Complex.I • v := by
+    obtain ⟨p, v, rfl⟩ := AssociatedBundle.exists_mk v
+    rw [AssociatedBundle.continuousLinearMap_mk, ContinuousLinearMap.lsmul_apply,
+      AssociatedBundle.mk_smul_scalar]
+  -- `ξ` acts on `𝕃 1` as `circleLieGeneratorEquiv.symm ξ` times multiplication by `i`.
+  have hLJ (ξ : EuclideanSpace ℝ (Fin 1)) (v : 𝕃 1) :
+      fundamentalLinearMap (𝓡 1) Circle (𝕃 1) ξ v =
+        (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ) ξ •
+          ContinuousLinearMap.lsmul ℝ ℂ Complex.I v := by
+    obtain ⟨r, rfl⟩ := exists_smul_eq_of_finrank_eq_one finrank_groupLieAlgebra_circle
+      circleLieGenerator_ne_zero (ξ : GroupLieAlgebra (𝓡 1) Circle)
+    rw [CharacterLine.fundamentalLinearMap_smul_circleLieGenerator,
+      ← smul_circleLieGeneratorModel, ContinuousLinearEquiv.coe_coe,
+      circleLieGeneratorEquiv_symm_smul, ContinuousLinearMap.lsmul_apply, ← Complex.coe_smul,
+      smul_smul]
+    congr 1
+    push_cast
+    ring
+  have key := open AssociatedBundle in
+    integralTopForm_mpullback_curvaturePairing_eq_neg_two_pi_mul_evalFundamentalClass_eulerClass
+    hJ₀ (CharacterLine.finrank_real_eq_two _) (fun a b ↦ by simp [real_inner_complex_smul_right])
+    (fun a ↦ by simp [smul_smul]) GroupLieAlgebra.bracketL_apply_eq_lie
+    (isConnectionForm_mapCoeff_iff.mpr hα) hLJ finrank_euclideanSpace_fin o
+    (VectorBundleOrientation.reindex (finCongr (by rw [CharacterLine.finrank_eq_one]))
+      (VectorBundleOrientation.complex (𝕃 1) E))
+    (fun x ↦ (PowerBundle.exists_orthonormalBasis_orientation_eq_complex 1 x).imp
+      fun b hb ↦ ⟨hb.1, by rw [hJ, hb.2]⟩) ContMDiffMap.id
+  -- `ContMDiffMap.id` is the identity map, as a function and as a continuous map.
+  rw [show ((ContMDiffMap.id : C^∞⟮𝓡 2, M; 𝓡 2, M⟯) : M → M) = id from rfl,
+    show ContinuousMap.ofClass (ContMDiffMap.id : C^∞⟮𝓡 2, M; 𝓡 2, M⟯) = ContinuousMap.id M
+      from rfl, TauCeti.mpullback_id, ← hα.curvature_def] at key
+  rw [key, chernNumber_congr _ _
+      (fun x ↦ (PowerBundle.powerOneEquiv F V x).symm.toContinuousLinearEquiv)
+      PowerBundle.continuous_powerOneEquiv_symm, chernNumber_def,
+    firstChernClass_eq_complexEulerClass E (CharacterLine.finrank_eq_one _), complexEulerClass_def]
   field_simp
 
 open scoped ContMDiffHermitianMetric in

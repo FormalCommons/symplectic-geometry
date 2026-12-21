@@ -37,6 +37,13 @@ For the unitary frames of a Hermitian line bundle `V`, the bundle of weight one 
   `e(PowerBundle P k) = k • e(PowerBundle P 1)`.
 * `SymplecticGeometry.PowerBundle.complexEulerClass_prod_self`:
   `e(PowerBundle P k ×ᵇ PowerBundle P k) = k ^ 2 • (e(PowerBundle P 1) ⌣ e(PowerBundle P 1))`.
+* `SymplecticGeometry.PowerBundle.exists_orthonormalBasis_orientation_eq_complex`: each fibre
+  has an orthonormal real basis `(v, i v)` that is positive for the orientation of a complex line,
+  the orientation for which the Euler class is defined.
+
+The orientation computation in the last result follows the proof of Tau Ceti's
+`TauCeti.VectorBundleOrientation.map_orientation_eq_reindex_complex`, which treats line bundles
+with model fibre `ℂ`, here applied to the model fibre `𝕃 k`.
 
 ## References
 
@@ -84,6 +91,32 @@ theorem complexEulerClass_prod_self (k : ℤ) :
   rw [complexEulerClass_prod (CharacterLine.finrank_eq_one _) (CharacterLine.finrank_eq_one _),
     complexEulerClass_eq_zsmul, map_zsmul, map_zsmul, ← LinearMap.evalAddMonoidHom_apply,
     map_zsmul, LinearMap.evalAddMonoidHom_apply, smul_smul, ← sq]
+
+variable {P} in
+/-- **Positive unitary frames of the bundle of weight `k`.** Every fibre of `PowerBundle P k` has
+an orthonormal real basis of the form `(v, i v)` whose orientation is the canonical orientation of
+a complex line (`TauCeti.VectorBundleOrientation.complex`), indexed by `Fin 2`. -/
+theorem exists_orthonormalBasis_orientation_eq_complex (k : ℤ) (x : B) :
+    ∃ b : OrthonormalBasis (Fin 2) ℝ (PowerBundle P k x),
+      b.toBasis.orientation = VectorBundleOrientation.reindex
+        (finCongr (by rw [CharacterLine.finrank_eq_one]))
+        (VectorBundleOrientation.complex (𝕃 k) (PowerBundle P k)) x ∧
+      b 1 = Complex.I • b 0 := by
+  -- The basis `(1, i)` of `ℂ`, carried to the fibre by the frame `[p, 1]` of a point `p`.
+  let e := (frameEquiv (k := k) ((FiberBundle.homeomorphAt Circle P x).symm 1)).symm
+  let f : ℂ ≃ₗᵢ[ℝ] PowerBundle P k x :=
+    { e.toLinearEquiv.restrictScalars ℝ with norm_map' := e.norm_map }
+  have hf (z : ℂ) : f z = e z := (rfl)
+  refine ⟨Complex.orthonormalBasisOneI.map f, ?_, ?_⟩
+  · rw [OrthonormalBasis.toBasis_map, Basis.orientation_map, Complex.toBasis_orthonormalBasisOneI,
+      ← Complex.orientation, VectorBundleOrientation.reindex_apply,
+      VectorBundleOrientation.complex_apply, Orientation.reindex_finCongr_reindex_finCongr,
+      ← reindex_complexOrientation_complex, Orientation.map_reindex]
+    -- `f` is `e` with its scalars restricted to `ℝ`.
+    rw [show f.toLinearEquiv = e.toLinearEquiv.restrictScalars ℝ from rfl,
+      e.toLinearEquiv.map_complexOrientation, Orientation.reindex_finCongr_reindex_finCongr]
+  · rw [OrthonormalBasis.map_apply, OrthonormalBasis.map_apply, hf, hf, ← _root_.map_smul]
+    simp
 
 end PowerBundle
 
