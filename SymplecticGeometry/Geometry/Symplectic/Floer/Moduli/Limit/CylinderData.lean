@@ -49,9 +49,10 @@ one family of parameters then carries the data of every cylinder of every trajec
   `TauCeti.SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_comp_add_right`, with the data
   translated together with the map instead of being invariant under the translation.
 * `Floer.JHSimplex.cylinderJ_add`, `Floer.JHSimplex.cylinderKt_add`: the translation rule. For a
-  real `a` and an integer `k`, the data at `p` read at `z + (a, k)` are the data at any `p'` with
-  `φ p' = simplexFlow n a (φ p)` read at `z`, by `simplexFlow_simplexFlow` and the periodicity of
-  `σ.H` in time.
+  real `a`, the structures at `p` read at `z + (a, b)`, for any real `b`, and the Hamiltonians
+  at `p` read at `z + (a, k)`, for any integer `k`, are those at any `p'` with
+  `φ p' = simplexFlow n a (φ p)` read at `z`. Both follow from the link with flow lines, applied
+  to the flow line through `φ p`, and the second also from the periodicity of `σ.H` in time.
 
 ## References
 
@@ -131,19 +132,14 @@ theorem cylinderKt_eq_of_eq (σ : JHSimplex ω n) (φ : P → orderPolytope (Fin
 
 /-! ### The translation rule -/
 
-/-- **Translation rule for the structures.** For a real `a` and an integer `k`, the structure at
-`p` read at `z + (a, k)` is the structure at any `p'` with `φ p' = simplexFlow n a (φ p)` read at
-`z`. -/
+/-- **Translation rule for the structures.** For reals `a` and `b`, the structure at `p` read at
+`z + (a, b)` is the structure at any `p'` with `φ p' = simplexFlow n a (φ p)` read at `z`. -/
 theorem cylinderJ_add (σ : JHSimplex ω n) (φ : P → orderPolytope (Fin n)) {p p' : P} {a : ℝ}
-    (h : (φ p' : Fin n → ℝ) = simplexFlow n a (φ p)) (k : ℤ) (z : ℝ × ℝ) :
-    σ.cylinderJ (I := I) φ p (z + (a, (k : ℝ))) = σ.cylinderJ φ p' z := by
-  have hx : (⟨simplexFlow n (z + (a, (k : ℝ))).1 (φ p),
-      simplexFlow_mem_orderPolytope _ (φ p).property⟩ : orderPolytope (Fin n)) =
-        ⟨simplexFlow n z.1 (φ p'), simplexFlow_mem_orderPolytope _ (φ p').property⟩ :=
-    Subtype.ext <| by
-      dsimp only
-      rw [h, simplexFlow_simplexFlow _ _ (φ p).property, Prod.fst_add]
-  rw [cylinderJ_apply, cylinderJ_apply, hx]
+    (h : (φ p' : Fin n → ℝ) = simplexFlow n a (φ p)) (b : ℝ) (z : ℝ × ℝ) :
+    σ.cylinderJ (I := I) φ p (z + (a, b)) = σ.cylinderJ φ p' z := by
+  rw [cylinderJ_eq_of_eq σ φ (h.trans (SimplexFlowLine.through_apply _ (φ p).property a).symm),
+    cylinderJ_def]
+  simp only [Prod.fst_add, add_comm]
 
 /-- **Translation rule for the Hamiltonians.** For a real `a` and an integer `k`, the Hamiltonian
 at `p` read at `z + (a, k)` is the Hamiltonian at any `p'` with `φ p' = simplexFlow n a (φ p)` read
@@ -151,15 +147,11 @@ at `z`, since `σ.H` has period `1` in time. -/
 theorem cylinderKt_add (σ : JHSimplex ω n) (φ : P → orderPolytope (Fin n)) {p p' : P} {a : ℝ}
     (h : (φ p' : Fin n → ℝ) = simplexFlow n a (φ p)) (k : ℤ) (z : ℝ × ℝ) :
     σ.cylinderKt φ p (z + (a, (k : ℝ))) = σ.cylinderKt φ p' z := by
+  rw [cylinderKt_eq_of_eq σ φ (h.trans (SimplexFlowLine.through_apply _ (φ p).property a).symm),
+    cylinderKt_def]
   funext y
-  have hx : (⟨simplexFlow n (z + (a, (k : ℝ))).1 (φ p),
-      simplexFlow_mem_orderPolytope _ (φ p).property⟩ : orderPolytope (Fin n)) =
-        ⟨simplexFlow n z.1 (φ p'), simplexFlow_mem_orderPolytope _ (φ p').property⟩ :=
-    Subtype.ext <| by
-      dsimp only
-      rw [h, simplexFlow_simplexFlow _ _ (φ p).property, Prod.fst_add]
-  have ht : (z + (a, (k : ℝ))).2 = z.2 + k * 1 := by rw [Prod.snd_add, mul_one]
-  rw [cylinderKt_apply, cylinderKt_apply, hx, ht, Function.Periodic.int_mul (σ.periodic _) k z.2]
+  simp only [flowLineHamiltonian_apply, Prod.fst_add, Prod.snd_add, add_comm a]
+  rw [← mul_one (k : ℝ), Function.Periodic.int_mul (σ.periodic _) k z.2]
 
 end JHSimplex
 
