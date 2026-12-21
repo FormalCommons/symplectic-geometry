@@ -27,11 +27,10 @@ the interior onto the interior, even for two different models
 (`IsLocalHomeomorph.mem_modelWithCorners_interior_iff`). So `f` restricts to a homeomorphism
 `M° → N°`, `Homeomorph.restrictModelWithCornersInterior`; for a single model this is Tau Ceti's
 `Homeomorph.restrictInterior`. Both orientation sheaves are pushforwards from the interiors
-(`SymplecticGeometry.orientationSheaf_eq_pushforward_subtypeVal`, a form of
-`orientationSheaf_def`), and the restriction commutes with the inclusions of the interiors. So the
-pushforward along `f` of `orientationSheaf k M I` is the pushforward along `N° → N` of the
-pushforward along `M° → N°` of the sheaf of the orientation K-sheaf of `M°` (by Tau Ceti's
-`TopCat.Sheaf.pushforward_obj_of_eq_comp`), and
+(`SymplecticGeometry.orientationSheaf_def`), and the restriction commutes with the inclusions of
+the interiors. So the pushforward along `f` of `orientationSheaf k M I` is the pushforward along
+`N° → N` of the pushforward along `M° → N°` of the sheaf of the orientation K-sheaf of `M°` (by Tau
+Ceti's `TopCat.Sheaf.pushforward_obj_of_eq_comp`), and
 `orientationSheafPushforwardIso` for the restriction identifies that with the sheaf of the
 orientation K-sheaf of `N°`.
 
@@ -116,19 +115,6 @@ variable [T2Space M] [T2Space N]
 
 variable [FiniteDimensional ℝ E]
 
-/-- The orientation sheaf of `M` is the pushforward along the inclusion `M° → M` of the sheaf of
-the orientation K-sheaf of the interior `M°`. This is `orientationSheaf_def`, with the inclusion
-written as `ContinuousMap.subtypeVal` from `TopCat.of M°`. -/
-theorem orientationSheaf_eq_pushforward_subtypeVal :
-    orientationSheaf k M I =
-      haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
-      (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
-          (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj
-        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
-          (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E)) := by
-  -- `exact`: `Opens.inclusion'` of the interior is `ContinuousMap.subtypeVal` up to unfolding
-  exact orientationSheaf_def k M I
-
 /-- For a homeomorphism `f : M → N`, the pushforward along `f` of the orientation sheaf of `M` is
 isomorphic to the orientation sheaf of `N`, through `orientationSheafPushforwardIso` for the
 homeomorphism `M° → N°` that `f` restricts to. -/
@@ -138,7 +124,7 @@ def orientationSheafPushforwardIsoOfIsHomeomorph (f : C(M, N)) (hf : IsHomeomorp
   haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
   haveI := ChartedSpace.locallyCompactSpace E (I'.interior N)
   (TopCat.Sheaf.pushforward _ (TopCat.ofHom f)).mapIso
-      (eqToIso (orientationSheaf_eq_pushforward_subtypeVal k I)) ≪≫
+      (eqToIso (orientationSheaf_def k M I)) ≪≫
     eqToIso ((TopCat.Sheaf.pushforward_obj_of_eq_comp rfl _).symm.trans
       (TopCat.Sheaf.pushforward_obj_of_eq_comp (by ext; simp) _
         (f := TopCat.ofHom
@@ -150,7 +136,7 @@ def orientationSheafPushforwardIsoOfIsHomeomorph (f : C(M, N)) (hf : IsHomeomorp
         -- not `Homeomorph.isHomeomorph _`: its type mentions `⇑h` and not `⇑h.toContinuousMap`,
         -- and the `rw`s with `orientationSheafPushforwardIso_congr` below then fail to unify
         (by rw [Homeomorph.coe_toContinuousMap]; exact Homeomorph.isHomeomorph _)) ≪≫
-    eqToIso (orientationSheaf_eq_pushforward_subtypeVal k I').symm
+    eqToIso (orientationSheaf_def k N I').symm
 
 /-- The isomorphism `orientationSheafPushforwardIsoOfIsHomeomorph` writes both orientation sheaves
 as pushforwards from the interiors, and applies the pushforward along `N° → N` of
@@ -160,7 +146,7 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_def (f : C(M, N)) (hf : IsH
       haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
       haveI := ChartedSpace.locallyCompactSpace E (I'.interior N)
       (TopCat.Sheaf.pushforward _ (TopCat.ofHom f)).mapIso
-          (eqToIso (orientationSheaf_eq_pushforward_subtypeVal k I)) ≪≫
+          (eqToIso (orientationSheaf_def k M I)) ≪≫
         eqToIso ((TopCat.Sheaf.pushforward_obj_of_eq_comp rfl _).symm.trans
           (TopCat.Sheaf.pushforward_obj_of_eq_comp (by ext; simp) _
             (f := TopCat.ofHom
@@ -171,7 +157,7 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_def (f : C(M, N)) (hf : IsH
           (orientationSheafPushforwardIso k (E := E)
             ((hf.homeomorph f).restrictModelWithCornersInterior I I' rfl).toContinuousMap
             (by rw [Homeomorph.coe_toContinuousMap]; exact Homeomorph.isHomeomorph _)) ≪≫
-        eqToIso (orientationSheaf_eq_pushforward_subtypeVal k I').symm :=
+        eqToIso (orientationSheaf_def k N I').symm :=
   (rfl)
 
 /-- **The transport respects composition.** For homeomorphisms `f : M → N` and `g : N → P`, the

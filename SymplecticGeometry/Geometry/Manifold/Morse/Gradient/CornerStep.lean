@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BoxTransition
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelCrossing
-import SymplecticGeometry.Analysis.Normed.Operator.LipschitzFamily
+public import SymplecticGeometry.Analysis.Normed.Operator.LipschitzFamily
 import SymplecticGeometry.LinearAlgebra.Projection
 
 /-!
@@ -161,9 +161,7 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
       (B'.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c' ↔ w ∈ range B'.P))
     {δ ρ₀ T₀ : ℝ} {X : Type*} [TopologicalSpace X] {Q : Set X} {γ : X → B.unstable → B.stable}
     {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable} {h : X → ℝ → B.unstable → B.stable}
-    (hsmall : ∀ δ' : ℝ≥0, 0 < δ' → ∀ᶠ τ in 𝓝[≥] 0, ∀ p ∈ Q,
-      LipschitzOnWith δ' (h p τ) (closedBall 0 δ) ∧
-        ∀ v ∈ closedBall (0 : B.unstable) δ, ‖h p τ v‖ ≤ δ')
+    (hsmall : EventuallyFlatOn (𝓝[≥] 0) Q (fun τ p ↦ h p τ) (closedBall 0 δ))
     (hjoint : ContinuousOn (fun x : (ℝ × X) × B.unstable ↦ h x.1.2 x.1.1 x.2)
       ((Icc 0 (Real.exp (-T₀)) ×ˢ Q) ×ˢ closedBall 0 δ))
     (hexit : ∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T₀)), ∀ v ∈ closedBall (0 : B.unstable) δ,
@@ -274,22 +272,20 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
       ContinuousOn (fun x : ℝ × X ↦ k x.1 x.2 u) (Icc 0 (Real.exp (-T₀)) ×ˢ Q) := fun u hu ↦
     B.stableEquivRange.continuous.comp_continuousOn
       (hjoint.comp (continuousOn_id.prodMk continuousOn_const) fun x hx ↦ ⟨hx, hmaps hu⟩)
-  have hk : ∀ δ' : ℝ≥0, 0 < δ' → ∀ᶠ τ in 𝓝[≥] 0, ∀ p ∈ Q,
-      LipschitzOnWith δ' (k τ p) (closedBall ⟨z₁, hPz⟩ R) ∧
-        ∀ u ∈ closedBall (⟨z₁, hPz⟩ : LinearMap.ker (B.P : E →ₗ[ℝ] E)) R, ‖k τ p u‖ ≤ δ' := by
+  have hk : EventuallyFlatOn (𝓝[≥] 0) Q k (closedBall ⟨z₁, hPz⟩ R) := by
     simpa only [ContinuousLinearEquiv.coe_coe, eL, k, comp_def] using
-      (B.stableEquivRange : B.stable →L[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E)
-        ).eventually_forall_lipschitzOnWith_comp_and_norm_le (h := fun τ p ↦ h p τ)
-          eL.lipschitzWith.lipschitzOnWith hmaps hsmall
+      hsmall.comp (B.stableEquivRange : B.stable →L[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E))
+        eL.lipschitzWith.lipschitzOnWith hmaps
   obtain ⟨L', ρ₁, hρ₁, hρ₁R, δ₁, hδ₁, τ₀, hτ₀, Γ, hΓL, hΓ, hΓconv, hΓc, hΓ0, hΓu, hΓhomeo⟩ :=
     exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_uniform g hMS hf
       hc hc' B.isIdempotentElem_P B'.isIdempotentElem_P
       (IsManifold.maximalAtlas_subset_of_le one_le_two B.mem_maximalAtlas)
       (IsManifold.maximalAtlas_subset_of_le one_le_two B'.mem_maximalAtlas) hρq hU hρq' hS'
-      hzρ hPz hz' hPz' hT hΨ hV hC hR (Real.exp_pos (-T₀)) hkc hk
+      hzρ hPz hz' hPz' hT hΨ hV hC hR (Real.exp_pos (-T₀)) hkc
+      (eventuallyFlatOn_iff.1 hk)
   -- For small `τ` the graphs stay within `r / 4` of `ker B.P`.
   obtain ⟨ε, hε, hεk⟩ := mem_nhdsGE_iff_exists_Ico_subset.1
-    (hk (r / 4).toNNReal (Real.toNNReal_pos.2 (by linarith)))
+    (eventuallyFlatOn_iff.1 hk (r / 4).toNNReal (Real.toNNReal_pos.2 (by linarith)))
   set τ₂ := min (min τ₀ (ε / 2)) (Real.exp (-T₀))
   have hτ₂ : 0 < τ₂ := lt_min (lt_min hτ₀ (half_pos hε)) (Real.exp_pos _)
   have hτ₂₀ : Icc 0 τ₂ ⊆ Icc 0 τ₀ :=
@@ -384,9 +380,7 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
       (B'.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c' ↔ w ∈ range B'.P))
     {δ ρ₀ T₀ : ℝ} {X : Type*} [TopologicalSpace X] {Q : Set X} {γ : X → B.unstable → B.stable}
     {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable} {h : X → ℝ → B.unstable → B.stable}
-    (hsmall : ∀ δ' : ℝ≥0, 0 < δ' → ∀ᶠ τ in 𝓝[≥] 0, ∀ p ∈ Q,
-      LipschitzOnWith δ' (h p τ) (closedBall 0 δ) ∧
-        ∀ v ∈ closedBall (0 : B.unstable) δ, ‖h p τ v‖ ≤ δ')
+    (hsmall : EventuallyFlatOn (𝓝[≥] 0) Q (fun τ p ↦ h p τ) (closedBall 0 δ))
     (hjoint : ContinuousOn (fun x : (ℝ × X) × B.unstable ↦ h x.1.2 x.1.1 x.2)
       ((Icc 0 (Real.exp (-T₀)) ×ˢ Q) ×ˢ closedBall 0 δ))
     (hexit : ∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T₀)), ∀ v ∈ closedBall (0 : B.unstable) δ,
