@@ -623,7 +623,7 @@ theorem sheafRestrictStalkMap_def {F G : X.Sheaf C}
 /-- For a morphism `φ` of the restrictions of `F` and `G` to `U` and an open `V` of `U`, the
 germ of `F` at a point `x` of the image of `V` in `X` followed by `sheafRestrictStalkMap φ x` is
 the component of `φ` at `V` followed by the germ of `G` at `x`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem germ_sheafRestrictStalkMap {F G : X.Sheaf C}
     (φ : U.sheafRestrict.obj F ⟶ U.sheafRestrict.obj G) (V : Opens U) (x : U)
     (hx : (x : X) ∈ U.isOpenEmbedding_ofHom_val.functor.obj V) :
