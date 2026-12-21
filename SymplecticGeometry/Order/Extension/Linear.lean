@@ -23,6 +23,13 @@ An embedding `φ` acts on the linear extensions as Mathlib's
 when `φ` is (`Function.Embedding.strictMono_congr_linearExtensionEquiv`), and reading `s.map φ`
 in the linear extension is mapping `s`, read there, along it
 (`TauCeti.finsetCongr_linearExtensionEquiv_map`).
+
+An equivalence `e : α ≃ β` of partial orders induces the equivalence
+`Equiv.linearExtensionCongr e : LinearExtension α ≃ LinearExtension β`, which is `e` read on the
+linear extensions through `TauCeti.linearExtensionEquiv` at both ends. It commutes
+with `toLinearExtension` and `TauCeti.ofLinearExtension`, with inverses and composites, and as an
+embedding it is `e.toEmbedding.congr linearExtensionEquiv linearExtensionEquiv`
+(`Equiv.toEmbedding_linearExtensionCongr`).
 -/
 
 public section
@@ -84,5 +91,66 @@ theorem TauCeti.finsetCongr_linearExtensionEquiv_map {β : Type*} [PartialOrder 
   rw [Equiv.finsetCongr_apply, Equiv.finsetCongr_apply, Finset.map_map, Finset.map_map]
   refine congrArg (Finset.map · s) (Function.Embedding.ext fun a ↦ ?_)
   simp
+
+namespace Equiv
+
+variable {β γ : Type*} [PartialOrder β] [PartialOrder γ]
+
+/-- The equivalence of linear extensions induced by an equivalence `e : α ≃ β` of partial orders:
+`e` read on `LinearExtension α` and `LinearExtension β` through `TauCeti.linearExtensionEquiv`. -/
+noncomputable def linearExtensionCongr (e : α ≃ β) : LinearExtension α ≃ LinearExtension β :=
+  TauCeti.linearExtensionEquiv.symm.trans (e.trans TauCeti.linearExtensionEquiv)
+
+theorem linearExtensionCongr_def (e : α ≃ β) :
+    e.linearExtensionCongr =
+      TauCeti.linearExtensionEquiv.symm.trans (e.trans TauCeti.linearExtensionEquiv) :=
+  (rfl)
+
+theorem linearExtensionCongr_apply (e : α ≃ β) (a : LinearExtension α) :
+    e.linearExtensionCongr a = toLinearExtension (e (TauCeti.ofLinearExtension a)) := by
+  rw [linearExtensionCongr_def, trans_apply, trans_apply, TauCeti.coe_linearExtensionEquiv_symm,
+    TauCeti.coe_linearExtensionEquiv]
+
+@[simp]
+theorem linearExtensionCongr_toLinearExtension (e : α ≃ β) (a : α) :
+    e.linearExtensionCongr (toLinearExtension a) = toLinearExtension (e a) := by
+  rw [linearExtensionCongr_apply, TauCeti.ofLinearExtension_toLinearExtension]
+
+@[simp]
+theorem ofLinearExtension_linearExtensionCongr (e : α ≃ β) (a : LinearExtension α) :
+    TauCeti.ofLinearExtension (e.linearExtensionCongr a) = e (TauCeti.ofLinearExtension a) := by
+  rw [linearExtensionCongr_apply, TauCeti.ofLinearExtension_toLinearExtension]
+
+@[simp]
+theorem linearExtensionCongr_refl : (Equiv.refl α).linearExtensionCongr = Equiv.refl _ :=
+  Equiv.ext fun a ↦ by
+    rw [linearExtensionCongr_apply, refl_apply, refl_apply,
+      TauCeti.toLinearExtension_ofLinearExtension]
+
+@[simp]
+theorem linearExtensionCongr_symm (e : α ≃ β) :
+    e.linearExtensionCongr.symm = e.symm.linearExtensionCongr := by
+  rw [symm_eq_iff_trans_eq_refl]
+  ext a
+  rw [trans_apply, linearExtensionCongr_apply, ofLinearExtension_linearExtensionCongr,
+    symm_apply_apply, TauCeti.toLinearExtension_ofLinearExtension, refl_apply]
+
+@[simp]
+theorem linearExtensionCongr_trans (e : α ≃ β) (f : β ≃ γ) :
+    e.linearExtensionCongr.trans f.linearExtensionCongr = (e.trans f).linearExtensionCongr :=
+  Equiv.ext fun a ↦ by
+    rw [trans_apply, linearExtensionCongr_apply, ofLinearExtension_linearExtensionCongr,
+      linearExtensionCongr_apply, trans_apply]
+
+/-- As an embedding, the equivalence of linear extensions induced by `e` is the embedding
+`e.toEmbedding` read on the linear extensions. -/
+theorem toEmbedding_linearExtensionCongr (e : α ≃ β) :
+    e.linearExtensionCongr.toEmbedding =
+      e.toEmbedding.congr TauCeti.linearExtensionEquiv TauCeti.linearExtensionEquiv :=
+  Function.Embedding.ext fun a ↦ by
+    rw [coe_toEmbedding, Function.Embedding.congr_apply, coe_toEmbedding,
+      linearExtensionCongr_def, trans_apply, trans_apply, Function.comp_apply, Function.comp_apply]
+
+end Equiv
 
 end
