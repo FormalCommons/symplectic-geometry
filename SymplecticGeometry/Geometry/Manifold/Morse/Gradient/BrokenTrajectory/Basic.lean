@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Space
-public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 
 /-!
 # Spaces of broken trajectories of a negative gradient flow

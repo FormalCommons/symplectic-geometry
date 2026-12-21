@@ -660,7 +660,7 @@ part 75 defines and part 76 uses.
 | Virtual orientation sheaf $\mathfrak o_X$, virtual fundamental class | `Topology/ImplicitAtlas/OrientationSheaf.lean`, `Topology/ImplicitAtlas/VirtualClass/Basic.lean` | *Virtual fundamental class* |
 | Flow category diagram, its implicit atlases and homology groups | `AlgebraicTopology/FlowCategory/` | *Flow category diagrams* |
 | Stable genus-zero curves $\overline{\mathcal M}_{0,N}$ with universal curves | `AlgebraicGeometry/Curves/StableCurve/` | *Stable curves* |
-| Negative gradient flow of a function for a smooth metric; the Morse–Smale condition for it | `SymplecticGeometry.negGradientFlow`, `SymplecticGeometry.IsMorseSmaleGradient` (`Geometry/Manifold/Morse/GradientMorseSmale.lean`) | *Hamiltonian Floer cohomology* |
+| Negative gradient flow of a function for a smooth metric; the Morse–Smale condition for it | `SymplecticGeometry.negGradientFlow`, `SymplecticGeometry.IsMorseSmaleGradient` (`Geometry/Manifold/Morse/Gradient/Basic.lean`) | *Hamiltonian Floer cohomology* |
 | Orientation line of a module over an ordered commutative ring, with coefficients in a ring | `TauCeti.orientationLine` (`LinearAlgebra/Orientation/Line.lean`) | Tau Ceti |
 
 ### Standard model: the definitions and their API
@@ -4928,7 +4928,7 @@ Weber (arXiv:math/0411465) and Mescher (arXiv:1611.07916).
 
 | Item | Where |
 |---|---|
-| *The Morse–Smale condition for a gradient flow* (`GXJRG`, `39DVX@1`) | Existing: `SymplecticGeometry.IsMorseSmaleGradient g f` (`Geometry/Manifold/Morse/GradientMorseSmale.lean`), applied to a Morse function `f`. It writes the tangent spaces of the stable and unstable sets as spans of their tangent cones, which are the tangent spaces of these embedded submanifolds (`Morse/Gradient/StableManifold.lean`). *Morse cochains* adds the milestone line to its docstring. |
+| *The Morse–Smale condition for a gradient flow* (`GXJRG`, `39DVX@1`) | Existing: `SymplecticGeometry.IsMorseSmaleGradient g f` (`Geometry/Manifold/Morse/Gradient/Basic.lean`), applied to a Morse function `f`. It writes the tangent spaces of the stable and unstable sets as spans of their tangent cones, which are the tangent spaces of these embedded submanifolds (`Morse/Gradient/StableManifold.lean`). *Morse cochains* adds the milestone line to its docstring. |
 | *Existence of a Morse–Smale metric for a fixed Morse function* (`VSEHZ`, `WRD00@1`) | *Morse cochains* (`MorseSmaleMetric.lean`). |
 | *The integral Morse differential squares to zero* (`0BGT2`, `DW9XC@3`) | *Morse cochains* (`Cochain/Square.lean`). Existing in part: for an adapted pseudo-gradient, Tau Ceti's integral boundary squares to zero (`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.signedMorseBoundary_comp_signedMorseBoundary`, `Geometry/Manifold/Morse/Boundary/SignedDifferential.lean`), which does not cover a general metric. |
 | *Comparing the Morse unary operation with Tau Ceti for adapted fields* (`CH30X`, `CH30X@3`) | *Morse cochains* (`Cochain/Adapted.lean`). |

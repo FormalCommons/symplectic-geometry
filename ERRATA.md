@@ -4595,6 +4595,36 @@ Palais1960.
   solution, #20945; the derivative formula, #20946; the two together,
   #20659.
 
+### Milnor's cellular boundary as the integral Morse boundary, up to a sign in each degree
+
+- **Kind:** `difference`.
+- **Where:** [Milnor1965], §7 (the boundary of the chain complex of the
+  sublevels of a Morse function, computed as intersection numbers of the
+  attaching sphere of one critical point with the belt sphere of the
+  next); [BanyagaHurtubise2004], the comparison of the Morse complex with
+  the cellular complex.
+- **Difference:** the sources identify the boundary of the cellular
+  complex of the sublevels with an intersection count of attaching and
+  belt spheres. The library's
+  `TauCeti.MorseOrientation.conj_singularHomologyδ_eq_neg_one_pow_smul_signedMorseBoundaryAt`
+  and its self-indexing case
+  (`Geometry/Manifold/Morse/SublevelBoundary/MorseBoundary.lean`) fix the
+  cell orientations through `TauCeti.diskFundamentalClass` and the data
+  `𝔬`, count the trajectories from $p$ to $q$ with Tau Ceti's signs, and
+  find that the connecting map from degree $m + 1$ to degree $m$ is
+  $(-1)^m$ times `TauCeti.IsAdaptedPseudoGradient.signedMorseBoundaryAt`.
+  The sign depends only on the degree:
+  `TauCeti.IsAdaptedPseudoGradient.neg_one_pow_smul_signedMorseBoundaryAt`
+  (`Geometry/Manifold/Morse/Boundary/GradedIntegral.lean`)
+  turns it into the boundary for the orientations reversed at the critical
+  points of index $2$ or $3$ modulo $4$, so the homology is the same. The
+  theorem also asks that all critical points of index $m$, and of index
+  $m + 1$, lie on the single critical level of their band. Whether the
+  sources' conventions give the sign $+1$ or $(-1)^m$ was not checked.
+- **Compared with:** the account of the sources in #17568 and #20097; the
+  sources themselves were not read.
+- **Issue:** #20097.
+
 ### Milnor's rearrangement theorem in a band of a closed manifold
 
 - **Kind:** `difference`.

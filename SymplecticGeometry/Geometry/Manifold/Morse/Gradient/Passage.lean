@@ -162,8 +162,8 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
       (∀ᶠ δ in 𝓝[>] 0, ∀ s ∈ Icc (-1 : ℝ) 1,
         ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
           ((Φ s x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ s x).2 =
-            (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf s ∘ B.q.symm)
-              (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2)))) ∧
+            (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
+              ((B.q ∘ negGradientFlow g hf s ∘ B.q.symm) (B.addL x))) ∧
       (∀ᶠ δ in 𝓝[>] 0, ∀ t : ℝ, ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
           Φ t x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ →
           negGradientFlow g hf t (B.read x) ∈ B.q.source ∧
@@ -274,9 +274,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
     filter_upwards [hchart] with δ hδ t x hx hxt
     obtain ⟨hmem, heq⟩ := hδ t x hx hxt
     refine ⟨hmem, ?_⟩
-    rw [B.read_def (Φ t x), NegGradientBoxChart.addL_apply, heq,
-      ContinuousLinearEquiv.apply_symm_apply, comp_apply, comp_apply,
-      ← NegGradientBoxChart.addL_apply, ← NegGradientBoxChart.read_def, B.q.left_inv hmem]
+    rw [B.read_def (Φ t x), heq, B.q.left_inv hmem]
   refine ⟨Φ, hsum, hchart, fun σ hσ ↦ ?_⟩
   obtain ⟨k, m, ε, L, T, -, hk, hm, hσL, hmL, hL, hev⟩ := hfwd σ hσ
   refine ⟨L, hσL, ?_⟩
@@ -290,9 +288,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
     exists_graph_eq_exits hΦ hcont hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ hγ hγr hγc
   have h0ρ₀ : (0 : B.unstable) ∈ closedBall 0 ρ₀ := mem_closedBall_self hρ₀.le
   -- The two estimates of the time between the levels, for `Φ` and this box.
-  have hδlev' := hδlev Φ (fun s hs x hx ↦ by
-      simpa only [NegGradientBoxChart.addL_apply] using
-        hδsum s ⟨by linarith [hs.1], hs.2⟩ x hx)
+  have hδlev' := hδlev Φ (fun s hs x hx ↦ hδsum s ⟨by linarith [hs.1], hs.2⟩ x hx)
     hΦ (fun x hx ↦ hcont.uncurry_right (f := Φ) x hx) hΦs hΦ₁ hk hm hmL hL ρ₀ hρ₀ hρ₀δ
   have hδcorr' := hδcorr Φ hΦ hΦ₁.toBoxEstimates hk hm (add_le_of_add_mul_one_add_le hmL) L ρ₀
     hρ₀ hρ₀δ

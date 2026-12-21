@@ -38,6 +38,13 @@ disc with `τ > 0` reached by `φ` from the entrance disc of `p` along an orbit 
 stable set of `c'` in points that a homeomorphism matches with the slice ball. These are the
 entrance discs of the next box when one glues through several boxes.
 
+These discs are maps `ker B'.P → range B'.P`, the coordinates in which the uniform box transition
+works. The chains of `CornerModel.lean` and the gluing through one box take entrance discs as maps
+`B'.unstable → B'.stable`, read on `M` by `B'.read`.
+`SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` restates the
+result for the discs carried to these factors by `B'.stableEquivRange` and `B'.unstableEquivKer`
+(`SymplecticGeometry.NegGradientBoxChart.read_eq_symm_add`).
+
 Uniformity over `p` at `τ = 0` needs no finite cover of `Q`: the graphs `h p τ` tend to the
 unstable factor uniformly in `p`, and the uniform box transition takes the whole family at once.
 So no compactness of `Q` is needed.
@@ -53,6 +60,8 @@ uniform box transition takes its place.
 
 * `SymplecticGeometry.exists_lipschitzOnWith_image_exits_comp_negGradientFlow`: the entrance
   discs at `c'` obtained from the exits of box `c` of a family of entrance discs.
+* `SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow`: the same
+  discs as maps `B'.unstable → B'.stable`, read on `M` by `B'.read`.
 
 ## References
 
@@ -290,6 +299,153 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
         _ < r := by linarith
     rw [NegGradientBoxChart.read_def, hadd, ← hFu]
     exact (B'.q.left_inv (hrN hmem)).symm
+
+/-- **The entrance discs at the next box, read in its box coordinates.** This is
+`exists_lipschitzOnWith_image_exits_comp_negGradientFlow`, under the same hypotheses, with the
+discs `Γ τ p s : ker B'.P → range B'.P` that it gives turned into maps
+`Γ' τ p s = B'.stableEquivRange.symm ∘ Γ τ p s ∘ B'.unstableEquivKer` from `B'.unstable` to
+`B'.stable`, whose points are read on `M` by `B'.read`. There are `τ₀ > 0`, a constant `L'`,
+radii `ρ₁, δ₁, δ₂ > 0` and such maps `Γ' τ p s`, for `s` in the slice space `W` of that theorem,
+such that for `τ ∈ [0, τ₀]`, `p ∈ Q`, `s` in the ball of radius `δ₁` of `W` and `v` in the ball
+of radius `δ₂` of `B'.unstable`:
+
+* each `Γ' τ p s` is `L'`-Lipschitz on the ball of radius `δ₂`, and `Γ'` is continuous in
+  `(τ, p, s, v)`;
+* for `τ > 0`, the point `B'.read (Γ' τ p s v, v)` is `φ T` of an exit `B.read (h p τ v', v')`,
+  `‖v'‖ ≤ δ`, of box `c`, and that exit is the point at time `-log τ` of the orbit from a point
+  `B.read (γ p w₀, w₀)`, `‖w₀‖ ≤ ρ₀`, of the entrance disc of `p`, an orbit that stays in the box
+  `B.read y`, `‖y.1‖, ‖y.2‖ ≤ δ`, over `[0, -log τ]`;
+* at `τ = 0`, `Γ' 0 p` does not depend on `p ∈ Q`, the points `B'.read (Γ' 0 p s v, v)` lie in
+  the unstable set of `c`, and `B'.read (Γ' 0 p s 0, 0)` lies in the stable set of `c'`; moreover
+  `s ↦ Γ' 0 p s 0` is a homeomorphism from the ball of radius `δ₁` of `W` onto the points `y` of
+  `B'.stable` such that `x = B'.stableEquivRange y` has `(x, 0)` in the image under `Ψ` of
+  `{0} × closedBall (B.unstableEquivKer z) ρ₁` and `C`-component of `x - z'` of norm at most
+  `δ₁`. -/
+theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
+    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (hMS : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c c' : M}
+    (hc : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f c = 0) (hc' : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f c' = 0)
+    (B : NegGradientBoxChart g hf c) (B' : NegGradientBoxChart g hf c') {ρ ρ' : ℝ}
+    (hρq : closedBall (0 : E) ρ ⊆ B.q.target)
+    (hU : ∀ w ∈ closedBall (0 : E) ρ,
+      (B.q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) c ↔ B.P w = 0))
+    (hρq' : closedBall (0 : E) ρ' ⊆ B'.q.target)
+    (hS' : ∀ w ∈ closedBall (0 : E) ρ',
+      (B'.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c' ↔ w ∈ range B'.P))
+    {δ ρ₀ T₀ : ℝ} {X : Type*} [TopologicalSpace X] {Q : Set X} {γ : X → B.unstable → B.stable}
+    {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable} {h : X → ℝ → B.unstable → B.stable}
+    (hsmall : ∀ δ' : ℝ≥0, 0 < δ' → ∀ᶠ τ in 𝓝[≥] 0, ∀ p ∈ Q,
+      LipschitzOnWith δ' (h p τ) (closedBall 0 δ) ∧
+        ∀ v ∈ closedBall (0 : B.unstable) δ, ‖h p τ v‖ ≤ δ')
+    (hjoint : ContinuousOn (fun x : (ℝ × X) × B.unstable ↦ h x.1.2 x.1.1 x.2)
+      ((Icc 0 (Real.exp (-T₀)) ×ˢ Q) ×ˢ closedBall 0 δ))
+    (hexit : ∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T₀)), ∀ v ∈ closedBall (0 : B.unstable) δ,
+      ∃ w ∈ closedBall (0 : B.unstable) ρ₀,
+        (∀ u ∈ Icc 0 (-Real.log τ),
+          Φ u (γ p w, w) ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ ∧
+          negGradientFlow g hf u (B.read (γ p w, w)) ∈ B.q.source ∧
+          negGradientFlow g hf u (B.read (γ p w, w)) = B.read (Φ u (γ p w, w))) ∧
+        negGradientFlow g hf (-Real.log τ) (B.read (γ p w, w)) = B.read (h p τ v, v))
+    {z : B.unstable} (hzδ : ‖z‖ < δ) (hzρ : ‖(B.unstableEquivKer z : E)‖ < ρ)
+    {z' : E} (hz' : ‖z'‖ < ρ') (hPz' : z' ∈ range B'.P) {T : ℝ}
+    (hT : negGradientFlow g hf T (B.q.symm (B.unstableEquivKer z)) = B'.q.symm z')
+    {Ψ : LinearMap.range (B.P : E →ₗ[ℝ] E) × LinearMap.ker (B.P : E →ₗ[ℝ] E) →
+      LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E)}
+    (hΨ : ∀ x, Ψ x = (Submodule.prodEquivOfIsCompl _ _
+      (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm
+        ((B'.q ∘ negGradientFlow g hf T ∘ B.q.symm)
+          (Submodule.prodEquivOfIsCompl _ _
+            (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P) x)))
+    {V : Submodule ℝ (LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E))}
+    (hV : V = ((LinearMap.ker (B.P : E →ₗ[ℝ] E)).map
+        (fderiv ℝ (B'.q ∘ negGradientFlow g hf T ∘ B.q.symm) (B.unstableEquivKer z) :
+          E →ₗ[ℝ] E)).map
+        ((Submodule.prodEquivOfIsCompl _ _
+          (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm :
+          E →ₗ[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E)))
+    {C : Submodule ℝ (LinearMap.range (B'.P : E →ₗ[ℝ] E))}
+    (hC : IsCompl (V.comap (LinearMap.inl ℝ _ _)) C) :
+    ∃ τ₀ > (0 : ℝ), ∃ L' : ℝ≥0, ∃ ρ₁ > (0 : ℝ), ∃ δ₁ > (0 : ℝ), ∃ δ₂ > (0 : ℝ),
+      ∃ Γ' : ℝ → X → V.comap (LinearMap.inl ℝ _ _) → B'.unstable → B'.stable,
+      (∀ τ ∈ Icc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
+        LipschitzOnWith L' (Γ' τ p s) (closedBall 0 δ₂)) ∧
+      ContinuousOn (fun x : (ℝ × X) × V.comap (LinearMap.inl ℝ _ _) × B'.unstable ↦
+          Γ' x.1.1 x.1.2 x.2.1 x.2.2)
+        ((Icc 0 τ₀ ×ˢ Q) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂) ∧
+      (∀ τ ∈ Ioc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
+        ∀ v ∈ closedBall (0 : B'.unstable) δ₂,
+        ∃ v' ∈ closedBall (0 : B.unstable) δ, ∃ w₀ ∈ closedBall (0 : B.unstable) ρ₀,
+          (∀ u ∈ Icc 0 (-Real.log τ),
+            ∃ y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
+              negGradientFlow g hf u (B.read (γ p w₀, w₀)) = B.read y) ∧
+          negGradientFlow g hf (-Real.log τ) (B.read (γ p w₀, w₀)) =
+            B.read (h p τ v', v') ∧
+          negGradientFlow g hf T (B.read (h p τ v', v')) = B'.read (Γ' τ p s v, v)) ∧
+      (∀ p ∈ Q, ∀ p' ∈ Q, Γ' 0 p = Γ' 0 p') ∧
+      (∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
+        ∀ v ∈ closedBall (0 : B'.unstable) δ₂,
+        B'.read (Γ' 0 p s v, v) ∈ Flow.unstableSet (negGradientFlow g hf) c ∧
+          (v = 0 → B'.read (Γ' 0 p s v, v) ∈ Flow.stableSet (negGradientFlow g hf) c')) ∧
+      (∀ p ∈ Q, ∃ G : closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁ ≃ₜ
+          {y : B'.stable |
+            (B'.stableEquivRange y, 0) ∈
+                Ψ '' ((fun u ↦ (0, u)) '' closedBall (B.unstableEquivKer z) ρ₁) ∧
+              ‖Submodule.projectionOnto _ C hC (B'.stableEquivRange y - ⟨z', hPz'⟩)‖ ≤ δ₁},
+        ∀ s, (G s : B'.stable) = Γ' 0 p s 0) := by
+  obtain ⟨τ₀, hτ₀, L, ρ₁, hρ₁, δ₁, hδ₁, Γ, hΓL, hΓc, -, -, hΓexit, hΓ0, hΓu, hΓhomeo⟩ :=
+    exists_lipschitzOnWith_image_exits_comp_negGradientFlow g hMS hf hc hc' B B' hρq hU hρq' hS'
+      hsmall hjoint hexit hzδ hzρ hz' hPz' hT hΨ hV hC
+  -- The identifications of the factors of `B'` with `range B'.P` and `ker B'.P`, as maps.
+  set eS : LinearMap.range (B'.P : E →ₗ[ℝ] E) →L[ℝ] B'.stable :=
+    B'.stableEquivRange.symm.toContinuousLinearMap
+  set eU : B'.unstable →L[ℝ] LinearMap.ker (B'.P : E →ₗ[ℝ] E) :=
+    B'.unstableEquivKer.toContinuousLinearMap
+  have heS' : ∀ x, eS x = B'.stableEquivRange.symm x := fun x ↦
+    congrFun (ContinuousLinearEquiv.coe_coe _) x
+  have heU' : ∀ v, eU v = B'.unstableEquivKer v := fun v ↦
+    congrFun (ContinuousLinearEquiv.coe_coe _) v
+  -- A ball of `B'.unstable` that `eU` sends into the ball of radius `δ₁`.
+  have hK : 0 ≤ ‖eU‖ := eU.opNorm_nonneg
+  set δ₂ := δ₁ / (‖eU‖ + 1)
+  have hδ₂ : 0 < δ₂ := div_pos hδ₁ (by linarith)
+  have hmaps : MapsTo eU (closedBall 0 δ₂) (closedBall 0 δ₁) := fun v hv ↦ by
+    rw [mem_closedBall_zero_iff] at hv ⊢
+    calc ‖eU v‖ ≤ ‖eU‖ * ‖v‖ := eU.le_opNorm v
+      _ ≤ (‖eU‖ + 1) * δ₂ := mul_le_mul (by linarith) hv (norm_nonneg _) (by linarith)
+      _ = δ₁ := mul_div_cancel₀ _ (by linarith)
+  -- The discs read in `B'.stable × B'.unstable`.
+  have hread : ∀ τ p s v, B'.read (eS (Γ τ p s (eU v)), v) =
+      B'.q.symm ((Γ τ p s (eU v) : E) + eU v) := fun τ p s v ↦ by
+    rw [NegGradientBoxChart.read_eq_symm_add, heS', ContinuousLinearEquiv.apply_symm_apply, heU']
+  have hcont : ContinuousOn
+      (fun x : (ℝ × X) × V.comap (LinearMap.inl ℝ _ _) × B'.unstable ↦
+        eS (Γ x.1.1 x.1.2 x.2.1 (eU x.2.2)))
+      ((Icc 0 τ₀ ×ˢ Q) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂) := by
+    refine eS.continuous.comp_continuousOn (hΓc.comp (f :=
+      fun x : (ℝ × X) × V.comap (LinearMap.inl ℝ _ _) × B'.unstable ↦
+        (x.1, x.2.1, eU x.2.2)) (by fun_prop) ?_)
+    rintro x ⟨hx₁, hx₂, hx₃⟩
+    exact ⟨hx₁, hx₂, hmaps hx₃⟩
+  refine ⟨τ₀, hτ₀, ‖eS‖₊ * (L * ‖eU‖₊), ρ₁, hρ₁, δ₁, hδ₁, δ₂, hδ₂,
+    fun τ p s v ↦ eS (Γ τ p s (eU v)),
+    fun τ hτ p hp s hs ↦ eS.lipschitzWith.comp_lipschitzOnWith
+      ((hΓL τ hτ p hp s hs).comp eU.lipschitzWith.lipschitzOnWith hmaps),
+    hcont, fun τ hτ p hp s hs v hv ↦ ?_, fun p hp p' hp' ↦ by simp only [hΓ0 p hp p' hp'],
+    fun p hp s hs v hv ↦ ?_, fun p hp ↦ ?_⟩
+  · obtain ⟨v', hv', w₀, hw₀, hseg, hend, hT'⟩ := hΓexit τ hτ p hp s hs (eU v) (hmaps hv)
+    exact ⟨v', hv', w₀, hw₀, hseg, hend, by rw [hT', hread]⟩
+  · obtain ⟨hu, hs'⟩ := hΓu p hp s hs (eU v) (hmaps hv)
+    refine ⟨by rwa [hread], fun hv0 ↦ ?_⟩
+    subst hv0
+    have h1 := hs' (map_zero _)
+    rw [hread]
+    simpa only [map_zero, ZeroMemClass.coe_zero, add_zero] using h1
+  · obtain ⟨G, hG⟩ := hΓhomeo p hp
+    refine ⟨G.trans (B'.stableEquivRange.toHomeomorph.symm.subtype fun x ↦ by simp),
+      fun s ↦ ?_⟩
+    rw [Homeomorph.trans_apply, Homeomorph.subtype_apply_coe, hG]
+    beta_reduce
+    rw [map_zero, heS', ContinuousLinearEquiv.coe_symm_toHomeomorph]
 
 end SymplecticGeometry
 

@@ -46,6 +46,8 @@ through `TopCat.locallyConstantModuleCatSheafObjEquiv`.
   and only if their values at `x` agree.
 * `TopCat.locallyConstantModuleCatSheafStalkEquiv_naturality`: the equivalence is natural in `M`,
   for the morphisms of sheaves `TopCat.locallyConstantModuleCatSheafMap X f` given by linear maps.
+* `TopCat.isIso_stalkFunctor_map_locallyConstantModuleCatSheafMap_iff`: in particular the stalk map
+  of that morphism at any point is an isomorphism if and only if `f` is bijective.
 -/
 
 public section
@@ -215,6 +217,19 @@ theorem locallyConstantModuleCatSheafStalkEquiv_naturality (x : X) (f : M →ₗ
     locallyConstantModuleCatSheafStalkEquiv_germ,
     locallyConstantModuleCatSheafObjEquiv_symm_hom_app]
   simp
+
+/-- The stalk map at `x` of the morphism of sheaves given by a linear map `f : M →ₗ[k] N` is an
+isomorphism if and only if `f` is bijective. -/
+theorem isIso_stalkFunctor_map_locallyConstantModuleCatSheafMap_iff (x : X) (f : M →ₗ[k] N) :
+    IsIso ((Presheaf.stalkFunctor _ x).map (locallyConstantModuleCatSheafMap X f).hom) ↔
+      Function.Bijective f := by
+  have h : locallyConstantModuleCatSheafStalkEquiv X k N x ∘
+      (Presheaf.stalkFunctor _ x).map (locallyConstantModuleCatSheafMap X f).hom =
+        f ∘ locallyConstantModuleCatSheafStalkEquiv X k M x :=
+    funext (locallyConstantModuleCatSheafStalkEquiv_naturality x f)
+  rw [ConcreteCategory.isIso_iff_bijective,
+    ← EquivLike.comp_bijective _ (locallyConstantModuleCatSheafStalkEquiv X k N x), h,
+    EquivLike.bijective_comp]
 
 end TopCat
 

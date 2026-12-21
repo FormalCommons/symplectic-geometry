@@ -78,8 +78,8 @@ theorem exists_norm_sub_le_comp_negGradientFlow_comp_symm
     ∃ K : ℝ≥0, ∃ r₁ > 0, ∀ r ≤ r₁, ∀ Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable,
       (∀ h ∈ Icc (0 : ℝ) 1, ∀ p ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
         ((Φ h p).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ h p).2 =
-          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf h ∘ B.q.symm)
-            (tangentSpaceCastModel 𝓘(ℝ, E) c ((p.1 : TangentSpace 𝓘(ℝ, E) c) + p.2)))) →
+          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
+            ((B.q ∘ negGradientFlow g hf h ∘ B.q.symm) (B.addL p))) →
       (∀ p ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r, ∀ h ∈ Icc (0 : ℝ) 1,
         ‖(Φ h p).2 - p.2‖ ≤ K * h) ∧
       ∀ p ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r, ∀ h ∈ Icc (0 : ℝ) 1,
