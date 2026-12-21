@@ -230,8 +230,8 @@ which every point `z` of the finite set `Z` of bubbling points carries a bubble 
 with mass gap `η`, for the structure `J₀ = J_{p₀}(z, ·)` frozen at `z` and the energies of the data
 at the parameters `p_{φ n}`.
 
-Tau Ceti's theorem gives a gap at each point, which depends on the point and is not bounded
-by a given threshold. -/
+Tau Ceti's theorem gives each point a gap of its own. Here a single gap serves every point of
+`Z`, and it may be any `η` with `0 < η ≤ η₁`. -/
 theorem exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_parametric
     (hω : ω.IsNondegenerate)
     (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x) (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))}

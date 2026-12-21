@@ -24,11 +24,11 @@ point of a flow line `ℓ`, and the shifted cylinder maps
 `u_ν (s, t) = x_ν.cylinderMap i_ν (c_ν + s, t)` converge off the translates of a finite set `Z` of
 the strip `ℝ × [0, 1)`, every `z ∈ Z` carrying a mass `m z > 0`.
 
-This file proves that a further subsequence carries at every `z ∈ Z`, all at once, a bubble tree of
-mass `m z` (Tau Ceti's `TauCeti.SmoothTwoForm.IsBubbleTree`) for the structure `σ.J (ℓ (z.1))`: the
-structure of the family frozen at the point of `ℓ` over `z`, which is the limit of the points
-`ℓ_{i_ν}(c_ν + z.1)` of the shifted flow lines. The trees at all the points have one mass gap,
-which can be any `η` below a threshold `η₁ > 0`.
+This file proves that there is `η₁ > 0` such that, for every `η` with `0 < η ≤ η₁`, a further
+subsequence, chosen after `η`, carries at every `z ∈ Z`, all at once, a bubble tree of mass `m z`
+with mass gap `η` (Tau Ceti's `TauCeti.SmoothTwoForm.IsBubbleTree`) for the structure
+`σ.J (ℓ (z.1))`: the structure of the family frozen at the point of `ℓ` over `z`, which is the
+limit of the points `ℓ_{i_ν}(c_ν + z.1)` of the shifted flow lines.
 
 ## Main results
 
