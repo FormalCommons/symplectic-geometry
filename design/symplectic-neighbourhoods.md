@@ -19,9 +19,9 @@ Tau Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`, as in
 *Manifolds, families and signs* of `DESIGN.md`. Every manifold here is
 boundaryless, finite-dimensional, Hausdorff and second countable, as Tau
 Ceti's tubular neighbourhoods and Moser theorems need it to be, except the
-targets `M₁` of `exists_diffeomorph_opens_mfderiv_eq`,
-`exists_symplectomorphism_opens_mfderiv_eq`,
-`exists_symplectomorphism_opens_of_mpullback_eq` and the isotropic,
+targets `M₁` of `TauCeti.SmoothEmbedding.exists_diffeomorph_opens_mfderiv_eq`,
+`TauCeti.SmoothEmbedding.exists_symplectomorphism_opens_mfderiv_eq`,
+`TauCeti.SmoothEmbedding.exists_symplectomorphism_opens_of_mpullback_eq` and the isotropic,
 coisotropic, symplectic and codimension-two neighbourhood theorems, which
 need not be second countable.
 
@@ -35,7 +35,8 @@ theorems about a neighbourhood of a whole submanifold.
   two-form is involutive. If the rank is constant, which Tau Ceti states as
   `hk : ∀ x, finrank ℝ (LinearMap.ker (σ.bilinFormAt x)) = k`,
   `TauCeti.SmoothForm.characteristicFoliation` is the foliation of the
-  kernel. For a coisotropic immersion, `IsCoisotropicMap.characteristicFoliation`
+  kernel. For coisotropic immersions,
+  `TauCeti.SmoothTwoForm.IsNondegenerate.IsCoisotropicMap.characteristicFoliation`
   and `map_characteristicFoliation_distribution`
   (`Geometry/Symplectic/Lagrangian/Presymplectic.lean`) identify the kernel
   with $(TQ)^\omega$. Frobenius is
@@ -103,14 +104,29 @@ theorems about a neighbourhood of a whole submanifold.
   construction, and a choice made point by point is not enough.
 - **Cotangent bundles.** `TauCeti.CotangentBundle.symplecticForm`, which is
   $-d\lambda_{\mathrm{can}}$, and `isLagrangianMap_zeroSection`
-  (`Geometry/Symplectic/Cotangent/Bundle/Graph.lean`). Tau Ceti has no
-  bundled `SmoothEmbedding` for a zero section.
+  (`Geometry/Symplectic/Cotangent/Bundle/Graph.lean`). The zero section of a
+  vector bundle as a bundled `SmoothEmbedding` is
+  `Bundle.zeroSectionSmoothEmbedding`
+  (`Geometry/Manifold/SmoothEmbedding/LeftInverse.lean`).
 
 The part adds four things. The first is the descent of a closed form of
 constant rank along any submersion with connected fibres onto a ball, with
 the charts. The second is a smooth construction of the linear
-symplectomorphism along the submanifold. The third is a diffeomorphism of
-neighbourhoods with a prescribed derivative along the submanifold. The last
+symplectomorphism along the submanifold. The third is a form of Tau Ceti's
+diffeomorphisms of neighbourhoods with a prescribed derivative along the
+submanifold, `TauCeti.SmoothEmbedding.exists_partialDiffeomorph_mfderiv_eq`
+(`Geometry/Manifold/TubularNeighborhood/PrescribedDifferential.lean`) and
+`TauCeti.SmoothTwoForm.exists_diffeomorph_opens_mfderiv_eq`
+(`Geometry/Symplectic/Manifold/PrescribedDerivative.lean`), both of which
+ask the target to be second countable. The library's
+`TauCeti.SmoothEmbedding.exists_diffeomorph_opens_mfderiv_eq` and
+`TauCeti.SmoothEmbedding.exists_symplectomorphism_opens_mfderiv_eq` drop
+that hypothesis on `M₁`, and take the smoothness of `A` as that of a
+section of the hom bundle of the pull-backs rather than in tangent
+coordinates. The first gives a diffeomorphism between open sets where Tau
+Ceti's gives a partial diffeomorphism, and allows an empty `Q`. The second
+asks both forms to be symplectic, where Tau Ceti's asks only closed forms
+with `θ` nondegenerate along the submanifold. The last
 is one comparison theorem for submanifolds whose restricted form has
 constant rank, of which the symplectic, isotropic and coisotropic
 neighbourhood milestones are corollaries. The Lagrangian milestone comes from
