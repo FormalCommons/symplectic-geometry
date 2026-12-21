@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Sum
-import SymplecticGeometry.Data.Fin.Count
 import SymplecticGeometry.GroupTheory.Perm.Shuffle
 import SymplecticGeometry.Order.Extension.Linear
 
@@ -23,7 +22,9 @@ whose coordinates are the two counts `staircaseFst c k` and `staircaseSnd c k`, 
 count of `cᶜ` before `k` is `staircaseSnd c k` (`TauCeti.IntervalDiagram.staircaseFst_compl`).
 
 The shuffle permutations of `c` and of `cᶜ` differ by the exchange of a block of `p` and a block
-of `q` positions, of sign `(-1) ^ (p * q)` (`Finset.sign_shufflePerm_compl_mul_sign_shufflePerm`).
+of `q` positions, of sign `(-1) ^ (p * q)`: matching each `(p, q)`-shuffle with the
+`(q, p)`-shuffle of its complement is `Finset.shuffleCommEquiv`, and
+`Finset.sign_shufflePerm_shuffleCommEquiv` gives the change of sign.
 So the signed staircase sum `TauCeti.IntervalDiagram.staircaseSum` is graded commutative: carried
 to `T × S`, the signed staircase sum of `σ` and `τ` is `(-1) ^ (p * q)` times that of `τ` and `σ`.
 This is the graded commutativity of the Eilenberg–Zilber shuffle product of simplices
@@ -64,20 +65,17 @@ variable {S : Type w₁} {T : Type w₂} [PartialOrder S] [PartialOrder T]
 
 /-- The `k`-th vertex of the staircase flag of `σ` and `τ` along the `(p, q)`-shuffle `c`, carried
 to `T × S` along `Equiv.prodComm`, is the `k`-th vertex of the staircase flag of `τ` and `σ` along
-the `(q, p)`-shuffle `cᶜ`, renamed along `p + q = q + p`. -/
+the `(q, p)`-shuffle `cᶜ`, renamed along `p + q = q + p` (`Finset.shuffleCommEquiv`). -/
 theorem staircaseVertex_prodComm (hσ : #σ = p + 1) (hτ : #τ = q + 1)
     {c : Finset (Fin (p + q))} (hc : #c = p) (k : Fin (p + q + 1)) :
     (linearExtensionEquiv.symm.trans ((Equiv.prodComm S T).trans linearExtensionEquiv))
         (staircaseVertex hσ hτ hc k) =
-      staircaseVertex hτ hσ ((card_map (finCongr (Nat.add_comm p q)).toEmbedding).trans
-        (card_compl_of_card_eq hc rfl))
+      staircaseVertex hτ hσ (shuffleCommEquiv p q ⟨c, hc⟩).property
         (Fin.cast (by omega) k) := by
   have hk : k.val ≤ p + q := Nat.lt_succ_iff.1 k.isLt
-  have h₁ : staircaseFst (cᶜ.map (finCongr (Nat.add_comm p q)).toEmbedding) k =
-      staircaseSnd c k := by
-    rw [staircaseFst_map_finCongr, staircaseFst_compl c hk]
-  have h₂ : staircaseSnd (cᶜ.map (finCongr (Nat.add_comm p q)).toEmbedding) k =
-      staircaseFst c k := by
+  have h₁ : staircaseFst (shuffleCommEquiv p q ⟨c, hc⟩).val k = staircaseSnd c k := by
+    rw [shuffleCommEquiv_apply_coe, staircaseFst_map_finCongr, staircaseFst_compl c hk]
+  have h₂ : staircaseSnd (shuffleCommEquiv p q ⟨c, hc⟩).val k = staircaseFst c k := by
     rw [staircaseSnd_def, h₁]
     have := staircaseFst_add_staircaseSnd c k
     omega
@@ -94,14 +92,14 @@ theorem staircaseVertex_prodComm (hσ : #σ = p + 1) (hτ : #τ = q + 1)
 
 /-- The **graded commutativity of staircase flags**. The staircase flag of `σ` and `τ` along the
 `(p, q)`-shuffle `c`, carried to `T × S` along `Equiv.prodComm`, is the staircase flag of `τ`
-and `σ` along the `(q, p)`-shuffle `cᶜ`, renamed along `p + q = q + p`. -/
+and `σ` along the `(q, p)`-shuffle `cᶜ`, renamed along `p + q = q + p`
+(`Finset.shuffleCommEquiv`). -/
 theorem finsetCongr_staircaseFlag_prodComm (hσ : #σ = p + 1) (hτ : #τ = q + 1)
     {c : Finset (Fin (p + q))} (hc : #c = p) :
     Equiv.finsetCongr
         (linearExtensionEquiv.symm.trans ((Equiv.prodComm S T).trans linearExtensionEquiv))
         (staircaseFlag hσ hτ hc) =
-      staircaseFlag hτ hσ ((card_map (finCongr (Nat.add_comm p q)).toEmbedding).trans
-        (card_compl_of_card_eq hc rfl)) := by
+      staircaseFlag hτ hσ (shuffleCommEquiv p q ⟨c, hc⟩).property := by
   ext a
   simp only [Equiv.finsetCongr_apply, mem_map_equiv, mem_staircaseFlag]
   constructor
@@ -119,32 +117,19 @@ staircase sum of `σ` and `τ`, carried to `T × S` along `Equiv.prodComm`, is `
 times the signed staircase sum of `τ` and `σ`.
 
 Both sides are sums over shuffles (`staircaseSum_eq`), matched by taking complements
-(`finsetCongr_staircaseFlag_prodComm`); the signs of the shuffle permutations of a set and of its
-complement differ by `(-1) ^ (p * q)` (`Finset.sign_shufflePerm_compl_mul_sign_shufflePerm`). -/
+(`Finset.shuffleCommEquiv`, `finsetCongr_staircaseFlag_prodComm`); this multiplies the sign of
+each shuffle by `(-1) ^ (p * q)` (`Finset.sign_shufflePerm_shuffleCommEquiv`). -/
 theorem staircaseSum_comm (hσ : #σ = p + 1) (hτ : #τ = q + 1) :
     Finsupp.domCongr (Equiv.finsetCongr
         (linearExtensionEquiv.symm.trans ((Equiv.prodComm S T).trans linearExtensionEquiv)))
         (staircaseSum σ τ) =
       (-1 : ℤ) ^ (p * q) • staircaseSum τ σ := by
   rw [staircaseSum_eq hσ hτ, staircaseSum_eq hτ hσ, map_sum, smul_sum]
-  -- Match the `(p, q)`-shuffles with the `(q, p)`-shuffles by taking complements.
-  let e : {c : Finset (Fin (p + q)) // #c = p} ≃ {c : Finset (Fin (q + p)) // #c = q} :=
-    { toFun c := ⟨c.valᶜ.map (finCongr (Nat.add_comm p q)).toEmbedding,
-        (card_map _).trans (card_compl_of_card_eq c.property rfl)⟩
-      invFun c := ⟨c.valᶜ.map (finCongr (Nat.add_comm q p)).toEmbedding,
-        (card_map _).trans (card_compl_of_card_eq c.property rfl)⟩
-      left_inv c := Subtype.ext (by ext; simp)
-      right_inv c := Subtype.ext (by ext; simp) }
-  refine Fintype.sum_equiv e _ _ fun c ↦ ?_
-  simp only [e, Equiv.coe_fn_mk]
+  refine Fintype.sum_equiv (shuffleCommEquiv p q) _ _ fun c ↦ ?_
   rw [map_zsmul, Finsupp.domCongr_apply, Finsupp.equivMapDomain_single,
-    finsetCongr_staircaseFlag_prodComm, smul_smul]
-  congr 1
-  have h := sign_shufflePerm_compl_mul_sign_shufflePerm c.val
-  rw [← sign_shufflePerm_map_finCongr c.valᶜ (Nat.add_comm p q), c.property,
-    card_compl_of_card_eq c.property rfl] at h
-  rw [show (-1 : ℤ) ^ (p * q) = (((-1 : ℤˣ) ^ (p * q) : ℤˣ) : ℤ) by simp, ← h,
-    ← Units.val_mul, mul_right_comm, Int.units_mul_self, one_mul]
+    finsetCongr_staircaseFlag_prodComm, smul_smul, sign_shufflePerm_shuffleCommEquiv,
+    Units.val_mul, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, ← mul_assoc, ← mul_pow,
+    neg_one_mul, neg_neg, one_pow, one_mul]
 
 end IntervalDiagram
 
