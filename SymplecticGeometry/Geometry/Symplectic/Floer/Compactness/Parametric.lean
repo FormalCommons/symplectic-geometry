@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Floer.Chart
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
 import TauCeti.Geometry.Symplectic.Floer.Compactness.Bubbling
 import TauCeti.Geometry.Symplectic.Floer.Compactness.Closed
+import TauCeti.Geometry.Symplectic.Floer.Compactness.EnergyDensity
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
@@ -26,16 +27,18 @@ accounting of the energy at the bubbling points. The theorem is
 the namespace `TauCeti.SmoothTwoForm.IsNondegenerate` of the other declarations named below. It
 gives a threshold `δ > 0` chosen before the sequence, a subsequence, a finite set `Z` of bubbling
 points with `#Z δ ≤ A`, `C¹` convergence off `Z` to a solution `v` of the equation for the limit
-data `J_{p₀}`, `K_{p₀}`, and masses `m z ≥ δ` at the points of `Z`, such that the energies over
-small discs about `z` converge to `m z` plus the energy of `v` over the punctured disc.
+data `J_{p₀}`, `K_{p₀}`, with locally uniform convergence of the energy densities there, and
+masses `m z ≥ δ` at the points of `Z`, such that the energies over small discs about `z` converge
+to `m z` plus the energy of `v` over the punctured disc.
 
 The bubbling analysis of a sequence of Floer trajectories needs this form on each cylinder, where
 the data move with a converging parameter. Tau Ceti proves it for data fixed along the sequence
 (`exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_subseq_off_finset_of_mapsTo`)
-and, over a parameter window, for rescaled discs whose scales tend to zero
+and for rescaled discs whose scales tend to zero
 (`exists_pos_forall_tendstoLocallyUniformlyOn_comp_rescale_subseq_off_finset`, in
-`TauCeti.Geometry.Symplectic.Floer.Rescaling.Soft`). The proof adapts the proof of the latter,
-without the rescaling: it applies, over the same family of data and along the same sequence,
+`TauCeti.Geometry.Symplectic.Floer.Rescaling.Soft`), whose proof runs over a parameter window.
+The proof adapts the proof of the latter, without the rescaling: it applies, over the same family
+of data and along the same sequence,
 
 * compactness off finitely many points over a compact parameter window
   (`exists_pos_forall_tendsto_tendstoLocallyUniformlyOn_comp_subseq_off_finset`), whose
@@ -43,13 +46,14 @@ without the rescaling: it applies, over the same family of data and along the sa
 * the upgrade of the convergence to `C¹`, with the equation of the limit for the limit data
   (`contMDiffOn_and_isComplexLinearMap_of_eventually_floerEnergyDensity_le_parametric`);
 * the accounting of the energy at the bubbling points over converging parameters
-  (`exists_strictMono_tendsto_setIntegral_floerEnergyDensity_ball_and_setIntegral_add_sum_le`).
+  (`exists_strictMono_tendsto_setIntegral_floerEnergyDensity_ball_and_setIntegral_add_sum_le`);
+* the locally uniform convergence of the energy densities over converging parameters
+  (`TauCeti.SmoothTwoForm.tendstoLocallyUniformlyOn_floerEnergyDensity_of_mapsTo_parametric`).
 
 ## References
 
-* D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*, 2nd ed., AMS
-  Colloquium Publications **52**, 2012, Section 4.6 (bubbling off finitely many points) and
-  Section 8.1 (inhomogeneous equations).
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  Section 4.6 (bubbling off finitely many points) and Section 8.1 (inhomogeneous equations).
 -/
 
 public section
@@ -90,6 +94,8 @@ map `v` and masses `m` such that, along `φ`,
   with the derivatives of their coordinate expressions in every chart;
 * `v` is `C¹` on `Ω \ Z` and solves there the Floer equation for the limit data `J_{p₀}`,
   `K_{p₀}`, and its energy density for `K_{p₀}` is integrable over `Ω \ Z`;
+* on `Ω \ Z` the energy densities of the `uₙ` for `K_{pₙ}` converge locally uniformly to that of
+  `v` for `K_{p₀}`;
 * every `z ∈ Z` carries a mass `m z ≥ δ`: for small `ε > 0` the energies over `B_ε(z)` converge to
   `m z` plus the energy of `v` over the punctured disc `B_ε(z) \ {z}`;
 * the energy of `v` over `Ω \ Z` and the masses together are at most `A`.
@@ -130,6 +136,9 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_subseq_off
         (∀ y ∈ Ω \ ↑Z, IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J p₀ y (v y))
           (ω.perturbedMFDeriv (Ks p₀) (Kt p₀) v y).toLinearMap) ∧
         IntegrableOn (ω.floerEnergyDensity (Ks p₀) (Kt p₀) v) (Ω \ ↑Z) ∧
+        TendstoLocallyUniformlyOn
+          (fun n ↦ ω.floerEnergyDensity (Ks (p (φ n))) (Kt (p (φ n))) (u (φ n)))
+          (ω.floerEnergyDensity (Ks p₀) (Kt p₀) v) atTop (Ω \ ↑Z) ∧
         (∀ z ∈ Z, δ ≤ m z) ∧
         (∀ z ∈ Z, ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun n ↦ ∫ y in ball z ε,
             ω.floerEnergyDensity (Ks (p (φ n))) (Kt (p (φ n))) (u (φ n)) y) atTop
@@ -169,9 +178,16 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_subseq_off
       (fun n ↦ (hu (φ₁ n)).mdifferentiableOn (by simp)) (fun _ ↦ mapsTo_univ _ _)
       (fun n ↦ hfl (φ₁ n)) (fun n ↦ hint (φ₁ n)) (fun n ↦ hA (φ₁ n)) hconc hvC1
       (mapsTo_univ _ _) hconv hdconv
+  -- The energy densities converge locally uniformly off the bubbling points.
+  have hdens := tendstoLocallyUniformlyOn_floerEnergyDensity_of_mapsTo_parametric isCompact_univ
+    (fun α _ ↦ (hXs α).continuousOn) (fun α _ ↦ (hXt α).continuousOn) he' he_inj.injOn hS
+    (hp.comp hφ₁.tendsto_atTop) (fun z hz ↦ hW.mem_nhds (hCDW ⟨hp₁C, hΩD hz.1⟩))
+    (fun n ↦ ((hu (φ₁ n)).mono sdiff_subset).mdifferentiableOn (by simp))
+    (fun _ ↦ mapsTo_univ _ _) hvC1 (mapsTo_univ _ _) hconv hdconv
   exact ⟨φ₁ ∘ ψ, Z, v, m, hφ₁.comp hψ, hZ, hcard, hconcψ, hvC1,
     hconv.comp_tendsto hψ.tendsto_atTop, fun y hy ↦ (hpt y hy).comp hψ.tendsto_atTop,
-    fun α ↦ (hdconv α (mem_univ α)).comp_tendsto hψ.tendsto_atTop, hveq, hintv, hδm, hm, hmE⟩
+    fun α ↦ (hdconv α (mem_univ α)).comp_tendsto hψ.tendsto_atTop, hveq, hintv,
+    hdens.comp_tendsto hψ.tendsto_atTop, hδm, hm, hmE⟩
 
 end IsNondegenerate
 
