@@ -212,28 +212,28 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
               (∀ p ∈ Q, MapsTo (η p) (closedBall 0 ρ₀') (closedBall 0 δ)) →
               (∀ z ∈ closedBall (0 : B.stable) ρ₀', ContinuousOn (fun p ↦ η p z) Q) → IsCompact Q →
               ∀ a a' : ℝ,
-              (∀ p ∈ Q, B.q.symm (B.addL (γ p 0, 0)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
-                ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (γ p 0, 0)))) = a) →
-              (∀ p ∈ Q, B.q.symm (B.addL (0, η p 0)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
-                ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (0, η p 0)))) = a') →
+              (∀ p ∈ Q, B.read (γ p 0, 0) ∉ criticalPoints 𝓘(ℝ, E) f ∧
+                ∃ u, f (negGradientFlow g hf u (B.read (γ p 0, 0))) = a) →
+              (∀ p ∈ Q, B.read (0, η p 0) ∉ criticalPoints 𝓘(ℝ, E) f ∧
+                ∃ u, f (negGradientFlow g hf u (B.read (0, η p 0))) = a') →
               (∀ θ : ℝ, 0 < θ → ∃ T₁ : ℝ, ∀ p ∈ Q, ∀ s ≥ T₁, ∀ t ≥ T₁,
                 ∀ x ∈ boxGluingPairs Φ δ ρ₀ ρ₀' {s} (γ p) (η p),
                 ∀ y ∈ boxGluingPairs Φ δ ρ₀ ρ₀' {t} (γ p) (η p),
                   |(t + Flow.levelCrossingTime (negGradientFlow g hf) f a'
-                        (B.q.symm (B.addL y.2)) -
-                      Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL y.1))) -
+                        (B.read y.2) -
+                      Flow.levelCrossingTime (negGradientFlow g hf) f a (B.read y.1)) -
                     (s + Flow.levelCrossingTime (negGradientFlow g hf) f a'
-                        (B.q.symm (B.addL x.2)) -
-                      Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x.1))) -
+                        (B.read x.2) -
+                      Flow.levelCrossingTime (negGradientFlow g hf) f a (B.read x.1)) -
                     (t - s)| ≤ θ * |t - s|) ∧
               ∃ T₁ R : ℝ,
                 ContinuousOn (fun x : (B.stable × B.unstable) × (B.stable × B.unstable) ↦
-                    Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.q.symm (B.addL x.2)) -
-                      Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x.1)))
+                    Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.read x.2) -
+                      Flow.levelCrossingTime (negGradientFlow g hf) f a (B.read x.1))
                   (⋃ p ∈ Q, boxGluingPairs Φ δ ρ₀ ρ₀' (Ici T₁) (γ p) (η p)) ∧
                 ∀ x ∈ ⋃ p ∈ Q, boxGluingPairs Φ δ ρ₀ ρ₀' (Ici T₁) (γ p) (η p),
-                  |Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.q.symm (B.addL x.2)) -
-                      Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x.1))| ≤
+                  |Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.read x.2) -
+                      Flow.levelCrossingTime (negGradientFlow g hf) f a (B.read x.1)| ≤
                     R) ∧
             ∀ S' : ℝ≥0, L * S' < 1 → ∀ (ρ₀' : ℝ), 0 < ρ₀' → ∀ η : X → B.stable → B.unstable,
               (∀ p ∈ Q, LipschitzOnWith S' (η p) (closedBall 0 ρ₀')) →
@@ -251,10 +251,10 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
                 ∀ p (hp : p ∈ Q), (e ⟨(0, p), left_mem_Icc.2 (Real.exp_pos _).le, hp⟩).val =
                   ((γ p 0, 0), (0, η p 0))) ∧
               (∀ a a' : ℝ,
-              (∀ p ∈ Q, B.q.symm (B.addL (γ p 0, 0)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
-                ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (γ p 0, 0)))) = a) →
-              (∀ p ∈ Q, B.q.symm (B.addL (0, η p 0)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
-                ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (0, η p 0)))) = a') →
+              (∀ p ∈ Q, B.read (γ p 0, 0) ∉ criticalPoints 𝓘(ℝ, E) f ∧
+                ∃ u, f (negGradientFlow g hf u (B.read (γ p 0, 0))) = a) →
+              (∀ p ∈ Q, B.read (0, η p 0) ∉ criticalPoints 𝓘(ℝ, E) f ∧
+                ∃ u, f (negGradientFlow g hf u (B.read (0, η p 0))) = a') →
               ∃ T₁ : ℝ, ∀ T ≥ T₁, ∀ e : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)) ≃ₜ
                   closure (⋃ p ∈ Q, boxGluingPairs Φ δ ρ₀ ρ₀' (Ici T) (γ p) (η p)),
                 (∀ x : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)), 0 < (x : ℝ × X).1 →
@@ -269,9 +269,9 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
                     (∀ x : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)), 0 < (x : ℝ × X).1 →
                       (G x : ℝ × X) = (Real.exp (-(-Real.log (x : ℝ × X).1 +
                         (Flow.levelCrossingTime (negGradientFlow g hf) f a'
-                            (B.q.symm (B.addL (e x).val.2)) -
+                            (B.read (e x).val.2) -
                           Flow.levelCrossingTime (negGradientFlow g hf) f a
-                            (B.q.symm (B.addL (e x).val.1))))), (x : ℝ × X).2)) ∧
+                            (B.read (e x).val.1)))), (x : ℝ × X).2)) ∧
                     ∀ p (hp : p ∈ Q),
                       (G ⟨(0, p), left_mem_Icc.2 (Real.exp_pos _).le, hp⟩ : ℝ × X) = (0, p)) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -341,8 +341,8 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
       (fun p p' h ↦ by simpa [Subtype.ext_iff] using e.injective h)
       (e.continuous.comp ((continuous_const.prodMk continuous_subtypeVal).subtype_mk _))
     obtain ⟨r, hr, hr0, hrc, hrn, G, hG, hG0⟩ := exists_homeomorph_exp_neg_of_mem_boxGluingPairs
-      (ℓ := fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x)))
-      (ℓ' := fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.q.symm (B.addL x)))
+      (ℓ := fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a (B.read x))
+      (ℓ' := fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.read x))
       hQ (continuous_subtypeVal.comp e.continuous) he ((le_max_right _ _).trans hT) hκc
       (fun x hx ↦ (abs_le.1 (hκR x hx)).1) (by norm_num : (1 / 2 : ℝ) < 1)
       fun p hp s hs t ht ↦ hT₂ p hp s (hT₂T.trans hs) t (hT₂T.trans ht)

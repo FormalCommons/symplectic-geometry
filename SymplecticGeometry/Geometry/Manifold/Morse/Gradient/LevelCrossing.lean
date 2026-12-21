@@ -277,19 +277,19 @@ a radius `ρ > 0` such that `x ↦ Flow.levelCrossingTime φ f a (B.q.symm (x.1 
 theorem exists_forall_lipschitzOnWith_levelCrossingTime (a : ℝ) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ K : Set (B.stable × B.unstable), IsCompact K → (∀ x ∈ K, B.addL x ∈ B.q.target) →
-      (∀ x ∈ K, B.q.symm (B.addL x) ∉ criticalPoints 𝓘(ℝ, E) f ∧
-        ∃ t, f (negGradientFlow g hf t (B.q.symm (B.addL x))) = a) →
+      (∀ x ∈ K, B.read x ∉ criticalPoints 𝓘(ℝ, E) f ∧
+        ∃ t, f (negGradientFlow g hf t (B.read x)) = a) →
       ∃ C : ℝ≥0, ∃ ρ > 0, ∀ x₀ ∈ K, LipschitzOnWith C
-        (fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x)))
+        (fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a (B.read x))
         (closedBall x₀ ρ) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   intro K hK hKt hKc
   refine hK.exists_forall_lipschitzOnWith_closedBall fun x hx ↦ ?_
   have hx₀ := hKt x hx
   rw [addL_apply] at hx₀
-  simpa only [addL_apply] using B.exists_lipschitzOnWith_levelCrossingTime hx₀
-    (by simpa only [addL_apply] using (hKc x hx).1)
-    (by simpa only [addL_apply] using (hKc x hx).2)
+  simpa only [read_def, addL_apply] using B.exists_lipschitzOnWith_levelCrossingTime hx₀
+    (by simpa only [read_def, addL_apply] using (hKc x hx).1)
+    (by simpa only [read_def, addL_apply] using (hKc x hx).2)
 
 end NegGradientBoxChart
 
