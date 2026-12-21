@@ -7,9 +7,8 @@ module
 
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
-import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
-import TauCeti.Geometry.Symplectic.Floer.Manifold.Regularity
-import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic.OnePoint
+import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Energy.Sphere
 
 /-!
 # The levels of a bubble tree are pseudoholomorphic spheres
@@ -21,38 +20,31 @@ at `0`, is smooth and `J₀`-holomorphic near `0`. This file reads these data as
 Riemann sphere: the map `V : OnePoint ℂ → M` equal to `v` on the plane, read in the real
 coordinates `Complex.equivRealProdCLM`, and to `q` at `∞`, is smooth and pseudoholomorphic for the
 complex structure of the Riemann sphere and `J₀`
-(`TauCeti.SmoothTwoForm.IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint`). Both
-properties are tested in the two charts of the Riemann sphere (`TauCeti.contMDiff_onePoint_iff`,
-`TauCeti.isPseudoholomorphic_onePoint_iff`): on the plane, a `C¹` `J₀`-holomorphic map is smooth
-(`TauCeti.SmoothTwoForm.contMDiffOn_of_isComplexLinearMap_perturbedMFDeriv_zero`), and at `∞` the
-level records what is needed. No removal of singularities is needed, so neither tameness nor
+(`TauCeti.SmoothTwoForm.IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint`). This is
+`TauCeti.SmoothTwoForm.exists_contMDiff_isPseudoholomorphic_onePoint_of_contMDiffAt_inv`, whose
+hypotheses are fields of the level. No removal of singularities is needed, so neither tameness nor
 compactness of `M` is assumed.
 
-When `ω` is closed and `M` is compact and Hausdorff, the energy `TauCeti.SmoothTwoForm.energy` of
-`V`, and the symplectic area of its class `V_*[S²] ∈ π₂(M, q)`, are the area
-`∫ ω(∂ₛv, ∂ₜv)` of `v` over the plane
+The energy `TauCeti.SmoothTwoForm.energy` of `V` is the area `∫ ω(∂ₛv, ∂ₜv)` of `v` over the
+plane, for every two-form `ω`
 (`TauCeti.SmoothTwoForm.IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq`),
-by Tau Ceti's `TauCeti.SmoothTwoForm.energy_eq_sphereIntegral` and
-`TauCeti.SmoothTwoForm.sphereIntegral_eq_integral_eval₂_of_forall_eq`.
+by `TauCeti.SmoothTwoForm.energy_eq_integral_eval₂_of_forall_eq`. When `ω` is closed and `M` is
+compact and Hausdorff, the symplectic area of the class `V_*[S²] ∈ π₂(M, q)` is that area too
+(`TauCeti.SmoothTwoForm.IsBubbleLevel.exists_isPseudoholomorphic_onePoint_sphereIntegral_eq`),
+by Tau Ceti's `TauCeti.SmoothTwoForm.sphereIntegral_eq_integral_eval₂_of_forall_eq`.
 
 Each level of a bubble tree (`TauCeti.SmoothTwoForm.IsBubbleTree`) is such a level, by the
-constructor `TauCeti.SmoothTwoForm.IsBubbleTree.intro`, so both statements apply to every level of
+constructor `TauCeti.SmoothTwoForm.IsBubbleTree.intro`, so these statements apply to every level of
 a tree; no statement about trees is needed.
-
-The proof of the first statement follows the end of the proof of Tau Ceti's
-`TauCeti.SmoothTwoForm.IsNondegenerate.exists_tendsto_cocompact_and_contMDiff_onePoint`
-(`TauCeti.Geometry.Symplectic.Floer.Compactness.Sphere`), which builds the same sphere once the
-singularity at infinity is removed, and the end of the proof of
-`TauCeti.SmoothTwoForm.IsNondegenerate.exists_contMDiff_isPseudoholomorphic_onePoint`, for the
-plane chart.
 
 ## Main results
 
 * `TauCeti.SmoothTwoForm.IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint`: the map of
   a level, extended by its limit at infinity, is a smooth pseudoholomorphic sphere.
 * `TauCeti.SmoothTwoForm.IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq`:
-  for a closed `ω` on a compact manifold, its energy and the area of its class are the area of the
-  map of the level over the plane.
+  its energy is the area of the map of the level over the plane.
+* `TauCeti.SmoothTwoForm.IsBubbleLevel.exists_isPseudoholomorphic_onePoint_sphereIntegral_eq`:
+  for a closed `ω` on a compact manifold, so is the area of its class.
 
 ## References
 
@@ -63,7 +55,7 @@ plane chart.
 
 public section
 
-open Complex Filter Function MeasureTheory Metric OnePoint Set Topology
+open Complex Metric OnePoint Set Topology
 open scoped Manifold TauCeti.ComplexManifold
 
 namespace TauCeti.SmoothTwoForm
@@ -85,59 +77,46 @@ theorem IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint
     ∃ V : OnePoint ℂ → M, (∀ z : ℂ, V z = v (equivRealProdCLM z)) ∧ V ∞ = q ∧
       ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) V ∧
       IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀ V := by
-  -- On the plane, the `C¹` `J₀`-holomorphic map `v` is smooth.
-  have hvs : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) v := contMDiffOn_univ.1 <|
-    ω.contMDiffOn_of_isComplexLinearMap_perturbedMFDeriv_zero J₀ isOpen_univ
-      h.contMDiff.contMDiffOn fun y _ ↦ h.isComplexLinearMap y
-  set g : ℝ × ℝ → M := update (fun y ↦ v (Complex.realChart (fun ζ ↦ ζ⁻¹) y)) 0 q
-  set D : Set (ℝ × ℝ) := equivRealProdCLM.symm ⁻¹' ball 0 2⁻¹
-  have h0D : equivRealProdCLM 0 ∈ D := by
-    rw [mem_preimage, ContinuousLinearEquiv.symm_apply_apply]
+  have h0 : (0 : ℝ × ℝ) ∈ equivRealProdCLM.symm ⁻¹' ball 0 2⁻¹ := by
+    rw [mem_preimage, map_zero]
     exact mem_ball_self (by norm_num)
-  have hgD := h.contMDiffOn_inv.contMDiffAt
-    ((isOpen_ball.preimage equivRealProdCLM.symm.continuous).mem_nhds h0D)
-  -- In the inverted chart of the Riemann sphere, the extension of `v` by `q` at `∞` is the filled
-  -- map `g` read in complex coordinates.
-  have hg : (fun x : OnePoint ℂ ↦ x.elim q fun z ↦ v (equivRealProdCLM z)) ∘ invChart.symm =
-      g ∘ equivRealProdCLM := by
-    funext z
-    rcases eq_or_ne z 0 with rfl | hz
-    · simp only [comp_apply, invChart_symm_zero, elim_infty, map_zero, g, update_self]
-    · have hz' : equivRealProdCLM z ≠ 0 := (map_ne_zero_iff _ equivRealProdCLM.injective).2 hz
-      simp only [comp_apply, invChart_symm_of_ne_zero hz, elim_some, g, update_of_ne hz',
-        Complex.realChart_apply, ContinuousLinearEquiv.symm_apply_apply]
-  -- The filled map `g` is `J₀`-holomorphic at `0`.
-  have hgh₀ : IsPseudoholomorphicAt (SmoothAlmostComplexStructure.product ℝ) J₀ g
-      (equivRealProdCLM 0) := by
-    refine isPseudoholomorphicAt_iff_isComplexLinearMap.2
-      ⟨_, (hgD.mdifferentiableAt (by simp)).hasMFDerivAt, ?_⟩
-    rw [SmoothAlmostComplexStructure.product_almostComplexStructureAt, ← perturbedMFDeriv_zero]
-    exact h.isComplexLinearMap_inv _ h0D
-  -- On the plane, `v` is `J₀`-holomorphic.
-  have hvh (y : ℝ × ℝ) : IsPseudoholomorphicAt (SmoothAlmostComplexStructure.product ℝ) J₀ v y := by
-    refine isPseudoholomorphicAt_iff_isComplexLinearMap.2
-      ⟨_, ((hvs y).mdifferentiableAt (by simp)).hasMFDerivAt, ?_⟩
-    rw [SmoothAlmostComplexStructure.product_almostComplexStructureAt, ← perturbedMFDeriv_zero]
-    exact h.isComplexLinearMap y
-  have hRs : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ × ℝ) (⊤ : ℕ∞) equivRealProdCLM :=
-    equivRealProdCLM.contDiff.contMDiff
-  have hRe := isPseudoholomorphic_iff.1 isPseudoholomorphic_equivRealProdCLM
-  exact ⟨fun x ↦ x.elim q fun z ↦ v (equivRealProdCLM z), fun _ ↦ rfl, rfl,
-    contMDiff_onePoint_iff.2 ⟨hvs.comp hRs, hg ▸ hgD.comp 0 (hRs 0)⟩,
-    isPseudoholomorphic_onePoint_iff.2
-      ⟨isPseudoholomorphic_iff.2 fun z ↦ (hvh _).comp (hRe z),
-        hg ▸ hgh₀.comp (hRe 0)⟩⟩
+  exact exists_contMDiff_isPseudoholomorphic_onePoint_of_contMDiffAt_inv h.contMDiff
+    h.isComplexLinearMap (h.contMDiffOn_inv.contMDiffAt
+      ((isOpen_ball.preimage equivRealProdCLM.symm.continuous).mem_nhds h0))
+    (h.isComplexLinearMap_inv 0 h0)
 
 attribute [local instance] Complex.finrank_real_complex_fact in
 /-- **The energy of the sphere of a level of a bubble tree is the area of the level.** Let `ω` be
+a two-form on `M`, and let `v` be the map of a level of a bubble tree, with limit `q` at infinity,
+holomorphic for the frozen structure `J₀`. Then the map `V` of the Riemann sphere which is `v` on
+the plane, read in the real coordinates `Complex.equivRealProdCLM`, and `q` at `∞`, is smooth and
+pseudoholomorphic, and its energy is the area `∫ ω(∂ₛv, ∂ₜv)` of `v` over the plane. -/
+theorem IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq
+    (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) :
+    ∃ V : OnePoint ℂ → M, (∀ z : ℂ, V z = v (equivRealProdCLM z)) ∧ V ∞ = q ∧
+      ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) V ∧
+      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀ V ∧
+      ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+          ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
+            (finCongr ((finrank_real_of_complex ℂ).symm.trans
+              Complex.finrank_real_complex))) V =
+        ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y := by
+  obtain ⟨V, hVv, hVq, hV, hVh⟩ := h.exists_contMDiff_isPseudoholomorphic_onePoint
+  refine ⟨V, hVv, hVq, hV, hVh, ?_⟩
+  simp only [floerEnergyDensity_zero]
+  exact energy_eq_integral_eval₂_of_forall_eq hV hVh hVv
+
+attribute [local instance] Complex.finrank_real_complex_fact in
+/-- **The class of the sphere of a level of a bubble tree has the area of the level.** Let `ω` be
 a closed two-form on a compact Hausdorff manifold `M`, and let `v` be the map of a level of a
 bubble tree, with limit `q` at infinity, holomorphic for the frozen structure `J₀`. Then the map
 `V` of the Riemann sphere which is `v` on the plane, read in the real coordinates
 `Complex.equivRealProdCLM`, and `q` at `∞`, is smooth and pseudoholomorphic, and both its energy
 and the integral of `ω` over its class `V_*[S²] ∈ π₂(M, q)` are the area `∫ ω(∂ₛv, ∂ₜv)` of `v`
 over the plane. -/
-theorem IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq [CompactSpace M]
-    [T2Space M] (hω : ω.IsClosed) (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) :
+theorem IsBubbleLevel.exists_isPseudoholomorphic_onePoint_sphereIntegral_eq
+    [CompactSpace M] [T2Space M] (hω : ω.IsClosed)
+    (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) :
     ∃ V : OnePoint ℂ → M, (∀ z : ℂ, V z = v (equivRealProdCLM z)) ∧ V ∞ = q ∧
       ∃ hV : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) V,
       IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J₀ V ∧
@@ -148,13 +127,10 @@ theorem IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq [C
         ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y ∧
       sphereIntegral ω.val (V ∞) (HomotopyGroup.map ⟨V, hV.continuous⟩ rfl ⟦riemannSphereSquare⟧) =
         ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y := by
-  obtain ⟨V, hVv, hVq, hV, hVh⟩ := h.exists_contMDiff_isPseudoholomorphic_onePoint
-  have harea : sphereIntegral ω.val (V ∞)
-      (HomotopyGroup.map ⟨V, hV.continuous⟩ rfl ⟦riemannSphereSquare⟧) =
-        ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y := by
-    simp only [floerEnergyDensity_zero]
-    exact sphereIntegral_eq_integral_eval₂_of_forall_eq hω hV hVv
-  exact ⟨V, hVv, hVq, hV, hVh, (energy_eq_sphereIntegral hω hV hVh).trans harea, harea⟩
+  obtain ⟨V, hVv, hVq, hV, hVh, hE⟩ := h.exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq
+  refine ⟨V, hVv, hVq, hV, hVh, hE, ?_⟩
+  simp only [floerEnergyDensity_zero]
+  exact sphereIntegral_eq_integral_eval₂_of_forall_eq hω hV hVv
 
 end TauCeti.SmoothTwoForm
 
