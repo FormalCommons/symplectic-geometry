@@ -9,6 +9,7 @@ public import Mathlib.Geometry.Manifold.Instances.Icc
 public import SymplecticGeometry.Analysis.Calculus.ContDiff.Seeley.Extension
 public import Mathlib.Geometry.Manifold.VectorBundle.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Prod
+import TauCeti.Geometry.Manifold.ExtChartAt
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 
 /-!
@@ -293,9 +294,8 @@ theorem Continuous.exists_Icc_prod_extChartAt [BoundarylessManifold I M]
         f (s, (extChartAt I x₀).symm u) ∈ (extChartAt J (f (t₀, x₀))).source := by
   set e := extChartAt I x₀
   have htarget : e.target ∈ 𝓝 (e x₀) :=
-    nhdsWithin_eq_nhds.2 (range_mem_nhds_isInteriorPoint
-      (BoundarylessManifold.isInteriorPoint (I := I) (x := x₀))) ▸
-      extChartAt_target_mem_nhdsWithin x₀
+    TauCeti.extChartAt_target_mem_nhds_of_mem_interior (mem_extChartAt_target x₀)
+      (BoundarylessManifold.isInteriorPoint (I := I) (x := x₀))
   have hc : ContinuousAt (fun q : unitInterval × E ↦ f (q.1, e.symm q.2)) (t₀, e x₀) :=
     hf.continuousAt.comp (continuousAt_fst.prodMk (ContinuousAt.comp (f := Prod.snd)
       (continuousAt_extChartAt_symm'' (mem_extChartAt_target x₀)) continuousAt_snd))

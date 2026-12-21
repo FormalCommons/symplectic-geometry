@@ -664,7 +664,7 @@ theorem eventually_eventually_flow_mem_image_ball {Y : Type*} [TopologicalSpace 
     ∀ᶠ T in atTop, ∀ᶠ z in 𝓝 y, hW.flow T (γ z) ∈ D.ι '' ball 0 D.ρ := by
   obtain ⟨O, hO, hpO, hOι⟩ := D.exists_isOpen_stableSet_inter_subset_image_ball
   filter_upwards [(Flow.mem_stableSet.1 hs.self_of_nhds).eventually (hO.mem_nhds hpO)] with T hT
-  filter_upwards [hs, ((hW.flow.continuous continuous_const continuous_id).continuousAt.comp
+  filter_upwards [hs, ((hW.flow.continuous_toFun _).continuousAt.comp
     hγ).preimage_mem_nhds (hO.mem_nhds hT)] with z hzs hz
   exact hOι ⟨(Flow.apply_mem_stableSet_iff _ _).2 hzs, hz⟩
 

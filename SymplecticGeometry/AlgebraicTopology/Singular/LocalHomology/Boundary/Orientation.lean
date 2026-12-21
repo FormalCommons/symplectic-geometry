@@ -103,7 +103,7 @@ theorem singularHomologyToLocalHomology_boundaryClass (hk : k ≠ 0)
     (hf : IsCollared (Subtype.val : (𝓡∂ (m + 1 + 1)).boundary S → S))
     (z : ↥((range (Subtype.val : (𝓡∂ (m + 1 + 1)).interior S → S))ᶜ)) :
     singularHomologyToLocalHomology (ModuleCat.of ℤ (ULift.{0} ℤ)) z (m + 1)
-        (((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
+        ((o.interior.toHomologicalOrientation
           finrank_euclideanSpace_fin).boundaryClass finrank_euclideanSpace_fin
           ((𝓡∂ (m + 1 + 1)).isOpenEmbedding_subtypeVal_interior S)
           (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior hf) =
@@ -135,7 +135,7 @@ theorem coe_boundary_apply_eq_neg_one_pow_smul {F : Type} [NormedAddCommGroup F]
     [ChartedSpace F ↥((range (Subtype.val : (𝓡∂ (m + 1 + 1)).interior S → S))ᶜ)] (hk : k ≠ 0)
     (hf : IsCollared (Subtype.val : (𝓡∂ (m + 1 + 1)).boundary S → S))
     (z : ↥((range (Subtype.val : (𝓡∂ (m + 1 + 1)).interior S → S))ᶜ)) :
-    ((((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
+    (((o.interior.toHomologicalOrientation
         finrank_euclideanSpace_fin).boundary (F := F) finrank_euclideanSpace_fin
         ((𝓡∂ (m + 1 + 1)).isOpenEmbedding_subtypeVal_interior S)
         (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior hf rfl) z).val =
@@ -158,7 +158,7 @@ times the image in `∂S` of the fundamental class of `(𝓡∂ (m + 2)).boundar
 boundary orientation `boundaryOrientation o`. -/
 theorem boundaryClass_eq_neg_one_pow_smul_mapFundamentalClass (hk : k ≠ 0)
     (hf : IsCollared (Subtype.val : (𝓡∂ (m + 1 + 1)).boundary S → S)) :
-    ((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
+    (o.interior.toHomologicalOrientation
         finrank_euclideanSpace_fin).boundaryClass finrank_euclideanSpace_fin
         ((𝓡∂ (m + 1 + 1)).isOpenEmbedding_subtypeVal_interior S)
         (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior hf =
@@ -171,7 +171,7 @@ theorem boundaryClass_eq_neg_one_pow_smul_mapFundamentalClass (hk : k ≠ 0)
     ((𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior (M := S)).symm.subset
   set H := (AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) (m + 1)).obj
     (ModuleCat.of ℤ (ULift.{0} ℤ))
-  set oS := (o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
+  set oS := o.interior.toHomologicalOrientation
     finrank_euclideanSpace_fin
   set oB := (boundaryOrientation o).toHomologicalOrientation finrank_euclideanSpace_fin
   -- The image of the boundary class in `(𝓡∂ (m + 2)).boundary S` is `(-1) ^ m • [∂S]`: compare
@@ -234,7 +234,7 @@ theorem coe_boundary_apply_eq_neg_one_pow_smul {F : Type} [NormedAddCommGroup F]
     (o : Manifold.Orientation (𝓡∂ (m + 1 + 1)) S (Fin (m + 1 + 1)))
     (hf : IsCollared (Subtype.val : (𝓡∂ (m + 1 + 1)).boundary S → S))
     (z : ↥((range (Subtype.val : (𝓡∂ (m + 1 + 1)).interior S → S))ᶜ)) :
-    ((((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
+    (((o.interior.toHomologicalOrientation
         finrank_euclideanSpace_fin).boundary (F := F) finrank_euclideanSpace_fin
         ((𝓡∂ (m + 1 + 1)).isOpenEmbedding_subtypeVal_interior S)
         (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior hf rfl) z).val =
@@ -257,7 +257,7 @@ the fundamental class of `(𝓡∂ (m + 2)).boundary S` for the smooth boundary 
 theorem boundaryClass_eq_neg_one_pow_smul_mapFundamentalClass
     (o : Manifold.Orientation (𝓡∂ (m + 1 + 1)) S (Fin (m + 1 + 1)))
     (hf : IsCollared (Subtype.val : (𝓡∂ (m + 1 + 1)).boundary S → S)) :
-    ((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
+    (o.interior.toHomologicalOrientation
         finrank_euclideanSpace_fin).boundaryClass finrank_euclideanSpace_fin
         ((𝓡∂ (m + 1 + 1)).isOpenEmbedding_subtypeVal_interior S)
         (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior hf =
@@ -281,7 +281,7 @@ theorem coe_boundary_apply_eq_of_surface {S : Type} [TopologicalSpace S]
     [ChartedSpace F ↥((range (Subtype.val : (𝓡∂ 2).interior S → S))ᶜ)]
     (o : Manifold.Orientation (𝓡∂ 2) S (Fin 2))
     (z : ↥((range (Subtype.val : (𝓡∂ 2).interior S → S))ᶜ)) :
-    ((((o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior.toHomologicalOrientation
+    (((o.interior.toHomologicalOrientation
         finrank_euclideanSpace_fin).boundary (F := F) finrank_euclideanSpace_fin
         ((𝓡∂ 2).isOpenEmbedding_subtypeVal_interior S)
         (𝓡∂ 2).range_subtypeVal_interior isCollared_subtypeVal_boundary_of_compactSpace rfl)
@@ -305,7 +305,7 @@ smooth boundary orientation `boundaryOrientation o`. -/
 theorem boundaryClass_eq_mapFundamentalClass_of_surface {S : Type} [TopologicalSpace S]
     [ChartedSpace (EuclideanHalfSpace 2) S] [IsManifold (𝓡∂ 2) ∞ S] [T2Space S] [CompactSpace S]
     (o : Manifold.Orientation (𝓡∂ 2) S (Fin 2)) :
-    ((o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior.toHomologicalOrientation
+    (o.interior.toHomologicalOrientation
         finrank_euclideanSpace_fin).boundaryClass finrank_euclideanSpace_fin
         ((𝓡∂ 2).isOpenEmbedding_subtypeVal_interior S)
         (𝓡∂ 2).range_subtypeVal_interior isCollared_subtypeVal_boundary_of_compactSpace =

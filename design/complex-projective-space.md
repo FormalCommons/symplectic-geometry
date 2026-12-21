@@ -440,8 +440,9 @@ $\omega_0=$ `stdComplexPiSymplecticForm (Fin (n + 1))`:
 - `mpullback_radialProjection_sphereStdForm`:
   `mpullback (radialProjection n) _ (sphereStdForm n) = fubiniStudyLift n`.
 - the rotation `stdRotation ι t : StdSpace ι ≃ₗᵢ[ℝ] StdSpace ι`,
-  $z\mapsto\cos t\,z+\sin t\,J_0z$, with `stdRotation_apply` and
-  `stdForm_stdRotation`, is placed with `stdForm` in
+  $z\mapsto\cos t\,z+\sin t\,J_0z$, with `stdRotation_apply` (that it
+  preserves `stdForm` is Tau Ceti's
+  `SymplecticForm.apply_rotation_rotation_self`), is placed with `stdForm` in
   `LinearAlgebra/Symplectic/Standard/Basic.lean` of *Standard model*.
 - `fubiniStudyForm n : TauCeti.SmoothTwoForm 𝓘(ℝ, Fin n → ℂ) (ℙ ℂ (Fin (n + 1) → ℂ))`,
   `Real.pi •` Tau Ceti's

@@ -14,7 +14,7 @@ import TauCeti.MeasureTheory.Integral.Lebesgue.Strip
 # The reflection of a finite-energy Floer half-cylinder
 
 This file is a part of Tau Ceti's file `TauCeti/Geometry/Symplectic/Floer/HalfCylinder/Closed.lean`,
-as of the commit `ee9a02b7a0` of Tau Ceti, the version that this library is pinned to. It contains
+as of the commit `ee9a02b7a0` of Tau Ceti, from which it was copied. It contains
 one step of the proof of Tau Ceti's theorem
 `exists_mem_periodicSolutions_tendstoUniformly_atBot_of_floer_of_cylindrical`, in the namespace
 `TauCeti.SmoothTwoForm.IsNondegenerate`, and not that theorem itself, which the library takes from
