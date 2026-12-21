@@ -210,6 +210,14 @@ theorem coe_readStable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E
       (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (B.P (B.q x)) := by
   rw [readStable_def, coe_stableEquivRange_symm_apply]
 
+/-- The image of the stable coordinate of `x` in the range of `P` is the projection `P (B.q x)` of
+the chart value of `x`. -/
+@[simp]
+theorem stableEquivRange_readStable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (x : M) :
+    B.stableEquivRange (B.readStable x) = ⟨B.P (B.q x), LinearMap.mem_range_self _ _⟩ := by
+  rw [readStable_def, ContinuousLinearEquiv.apply_symm_apply]
+
 /-- The projection `P` of a box chart sends the sum `B.addL x` of a stable and an unstable vector
 to the image of the stable vector `x.1` in the range of `P`. -/
 theorem P_addL [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
