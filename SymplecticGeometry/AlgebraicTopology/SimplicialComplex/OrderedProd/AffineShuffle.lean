@@ -36,7 +36,19 @@ chain of `Δ[p] ⊗ Δ[q]` as a signed sum of lattice paths, `SSet.shuffleChain_
 the lattice path of `c` is the singular simplex `w ↦ (σ (w.map f), τ (w.map g))`, with `f` and `g`
 the two coordinates of the path, and
 `RealizationCell.orderedProdLexRealizationHomeomorph_affineSimplexMap_staircaseCell`
-identifies it with the affine simplex of the staircase cell.
+identifies it with the affine simplex of the staircase cell. The shuffle lands in the singular
+chains of the monoidal product `|K| ⊗ |L|` in `TopCat`, so the inverse homeomorphism is used as
+a morphism `orderedProdLexRealizationTensorHom` out of it.
+
+With coefficients in a commutative ring `k`, Tau Ceti's cross product
+`TauCeti.singularCrossProduct` is the shuffle followed by the unitor `k ⊗ k ≅ k` on
+coefficients. Extending bilinearly, the cross product of the affine singular chains of ordered
+chains `x` of `K` and `y` of `L` is the affine singular chain of their staircase product
+`TauCeti.OrderedSimplicialChain.staircaseProd k x y`, the bilinear map that sends two cells to
+their staircase chain. With integer coefficients its function on finite sets is the signed
+staircase product of those of `x` and `y`. The step that moves the unitor past the map of spaces
+follows the proof of Tau Ceti's `TauCeti.singularCrossProduct_naturality`, and the evaluation at
+`1 ⊗ₜ 1` that of `TauCeti.singularAugment_singularCrossProduct`.
 
 ## Main definitions and results
 
@@ -49,6 +61,13 @@ identifies it with the affine simplex of the staircase cell.
   the singular shuffle of the affine singular simplices of `σ` and `τ`, carried to the
   realization of `K.orderedProdLex L`, is the signed sum of the affine singular simplices of the
   staircase cells.
+* `AbstractSimplicialComplex.RealizationCell.singularCrossProduct_affineSingularSimplex`: the
+  same with coefficients in `k`, for the cross product.
+* `TauCeti.OrderedSimplicialChain.staircaseProd`: the staircase product of ordered chains, with
+  `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_staircaseProd` comparing it with the signed
+  staircase product of functions on finite sets.
+* `TauCeti.OrderedSimplicialChain.singularCrossProduct_affineSingularChainLinearMap`: the cross
+  product of the affine chains of `x` and `y` is the affine chain of their staircase product.
 
 ## References
 
@@ -147,20 +166,23 @@ theorem toSSet_map_μ_latticePath (hprod : (K.orderedProd L).faces.Finite)
       (σ.staircaseCell τ hc).affineSingularSimplex := by
   apply ((TopCat.of (Realization (K.orderedProdLex L))).toSSetObjEquiv _).injective
   ext w : 1
-  rw [toSSetObjEquiv_affineSingularSimplex]
-  erw [TopCat.toSSetObjEquiv_toSSet_map_app]
-  rw [ContinuousMap.comp_apply]
+  rw [toSSetObjEquiv_affineSingularSimplex, TopCat.toSSetObjEquiv_toSSet_map_app,
+    ContinuousMap.comp_apply]
+  -- the point lies in the carrier of `|K| ⊗ |L|`, which is `|K| × |L|` only up to unfolding
   erw [Homeomorph.symm_apply_eq]
   rw [orderedProdLexRealizationHomeomorph_affineSimplexMap_staircaseCell]
+  -- the simplex `(f ⊗ₘ g).app _ z` of the product is the pair `(f.app _ z.1, g.app _ z.2)`
   erw [TopCat.toSSetObjEquiv_μ_apply]
   refine Prod.ext ?_ ?_
   · dsimp only
+    -- the component of the pair is read as a simplex of `Sing |K|` through the binary fan
     erw [TopCat.toSSetObjEquiv_yonedaEquiv_symm_app]
     rw [toSSetObjEquiv_affineSingularSimplex]
     congr 2
     funext k
     exact Fin.ext (SSet.stdSimplex.latticePath_fst_apply c hc rfl k)
   · dsimp only
+    -- the component of the pair is read as a simplex of `Sing |K|` through the binary fan
     erw [TopCat.toSSetObjEquiv_yonedaEquiv_symm_app]
     rw [toSSetObjEquiv_affineSingularSimplex]
     congr 2
@@ -183,23 +205,67 @@ theorem shuffle_affineSingularSimplex (hprod : (K.orderedProd L).faces.Finite)
       HomologicalComplex.ιTensorObj _ _ p q (p + q) rfl ≫
         (TopCat.shuffle (TopCat.of (Realization K)) (TopCat.of (Realization L)) R S).f
           (p + q) ≫
-          (SSet.chainComplexMap (TopCat.toSSet.map (K.orderedProdLexRealizationTensorHom L hprod)) (R ⊗ S)).f
+          (SSet.chainComplexMap (TopCat.toSSet.map
+            (K.orderedProdLexRealizationTensorHom L hprod)) (R ⊗ S)).f
             (p + q) =
       ∑ c : {c : Finset (Fin (p + q)) // #c = p},
         ((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) •
           (TopCat.toSSet.obj (TopCat.of (Realization (K.orderedProdLex L)))).ιChainComplex
             (R := R ⊗ S) (σ.staircaseCell τ c.property).affineSingularSimplex := by
-  have h := TopCat.ιChainComplex_tensorHom_ιChainComplex_shuffle_f R S σ.affineSingularSimplex
-    τ.affineSingularSimplex (rfl : p + q = p + q)
-  erw [reassoc_of% h]
-  rw [SSet.shuffleChain_eq_sum,
+  rw [TopCat.ιChainComplex_tensorHom_ιChainComplex_shuffle_f_assoc, SSet.shuffleChain_eq_sum,
     Preadditive.sum_comp]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
-  rw [Preadditive.zsmul_comp]
-  erw [SSet.ι_chainComplexMap_f_assoc]
-  erw [
-    SSet.ι_chainComplexMap_f, NatTrans.comp_app, ConcreteCategory.comp_apply,
-    toSSet_map_μ_latticePath]
+  rw [Preadditive.zsmul_comp, SSet.ι_chainComplexMap_f_assoc, SSet.ι_chainComplexMap_f,
+    NatTrans.comp_app, ConcreteCategory.comp_apply, toSSet_map_μ_latticePath]
+
+/-- The singular shuffle of two affine simplices, with coefficients in a commutative ring `k`
+and read through Tau Ceti's cross product `TauCeti.singularCrossProduct` (the shuffle followed by
+the unitor `k ⊗ k ≅ k`): carried to the realization of `K.orderedProdLex L`, the cross product of
+the affine singular simplices of `σ` and `τ` is the signed sum of the affine singular simplices
+of the staircase cells, after the unitor on coefficients. -/
+theorem singularCrossProduct_affineSingularSimplex {k : Type u} [CommRing k]
+    (hprod : (K.orderedProd L).faces.Finite) (σ : RealizationCell K p) (τ : RealizationCell L q) :
+    ((TopCat.toSSet.obj (TopCat.of (Realization K))).ιChainComplex
+        (R := 𝟙_ (ModuleCat.{u} k)) σ.affineSingularSimplex ⊗ₘ
+      (TopCat.toSSet.obj (TopCat.of (Realization L))).ιChainComplex
+        (R := 𝟙_ (ModuleCat.{u} k)) τ.affineSingularSimplex) ≫
+      HomologicalComplex.ιTensorObj ((singularChains k).obj (TopCat.of (Realization K)))
+        ((singularChains k).obj (TopCat.of (Realization L))) p q (p + q) rfl ≫
+      (singularCrossProduct k (TopCat.of (Realization K)) (TopCat.of (Realization L)) ≫
+        (singularChains k).map (K.orderedProdLexRealizationTensorHom L hprod)).f (p + q) =
+    (λ_ (𝟙_ (ModuleCat.{u} k))).hom ≫ ∑ c : {c : Finset (Fin (p + q)) // #c = p},
+      ((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) •
+        (TopCat.toSSet.obj (TopCat.of (Realization (K.orderedProdLex L)))).ιChainComplex
+          (R := 𝟙_ (ModuleCat.{u} k)) (σ.staircaseCell τ c.property).affineSingularSimplex := by
+  have hmor := shuffle_affineSingularSimplex_assoc hprod σ τ (𝟙_ (ModuleCat.{u} k))
+    (𝟙_ (ModuleCat.{u} k)) ((((AlgebraicTopology.singularChainComplexFunctor
+      (ModuleCat.{u} k)).map (λ_ (𝟙_ (ModuleCat.{u} k))).hom).app _).f (p + q))
+  have hnat := ((AlgebraicTopology.singularChainComplexFunctor (ModuleCat.{u} k)).map
+    (λ_ (𝟙_ (ModuleCat.{u} k))).hom).naturality (K.orderedProdLexRealizationTensorHom L hprod)
+  have hcross : singularCrossProduct k (TopCat.of (Realization K))
+        (TopCat.of (Realization L)) ≫
+        (singularChains k).map (K.orderedProdLexRealizationTensorHom L hprod) =
+      TopCat.shuffle (TopCat.of (Realization K)) (TopCat.of (Realization L))
+          (𝟙_ (ModuleCat.{u} k)) (𝟙_ (ModuleCat.{u} k)) ≫
+        SSet.chainComplexMap (TopCat.toSSet.map
+          (K.orderedProdLexRealizationTensorHom L hprod)) (𝟙_ (ModuleCat.{u} k) ⊗ 𝟙_ _) ≫
+        ((AlgebraicTopology.singularChainComplexFunctor (ModuleCat.{u} k)).map
+          (λ_ (𝟙_ (ModuleCat.{u} k))).hom).app _ := by
+    -- `singularCrossProduct` is the shuffle followed by the change of coefficients along the
+    -- unitor, which commutes with the map of spaces
+    rw [singularCrossProduct_def]
+    exact (Category.assoc (TopCat.shuffle (TopCat.of (Realization K))
+      (TopCat.of (Realization L)) (𝟙_ (ModuleCat.{u} k)) (𝟙_ (ModuleCat.{u} k))) _ _).trans
+        (congrArg (TopCat.shuffle (TopCat.of (Realization K)) (TopCat.of (Realization L))
+          (𝟙_ (ModuleCat.{u} k)) (𝟙_ (ModuleCat.{u} k)) ≫ ·) hnat.symm)
+  -- `singularChains k` is the singular chain functor at `ModuleCat.of k k`, which is `𝟙_ _`
+  -- only up to unfolding, so the composite and `hmor` match up to it
+  rw [hcross, HomologicalComplex.comp_f]
+  erw [HomologicalComplex.comp_f, hmor]
+  simp only [Preadditive.comp_sum, Preadditive.comp_zsmul, singularChainComplexFunctor_map_app]
+  refine (Preadditive.sum_comp _ _ _).trans (Finset.sum_congr rfl fun c _ ↦ ?_)
+  refine (Preadditive.zsmul_comp _ _ _).trans ?_
+  exact congrArg (_ • ·) (SSet.ιChainComplex_chainComplexFunctor_map_app_f _ _)
 
 end AbstractSimplicialComplex.RealizationCell
 
@@ -287,46 +353,8 @@ theorem singularCrossProduct_affineSingularChainLinearMap {k : Type u} [CommRing
       (staircaseProd k).compr₂ (affineSingularChainLinearMap (K.orderedProdLex L) k (p + q)) := by
     refine Finsupp.lhom_ext' fun σ ↦ LinearMap.ext_ring <| Finsupp.lhom_ext' fun τ ↦
       LinearMap.ext_ring ?_
-    have hmor := RealizationCell.shuffle_affineSingularSimplex_assoc hprod σ τ (𝟙_ (ModuleCat.{u} k))
-      (𝟙_ (ModuleCat.{u} k)) ((((AlgebraicTopology.singularChainComplexFunctor
-        (ModuleCat.{u} k)).map (λ_ (𝟙_ (ModuleCat.{u} k))).hom).app _).f (p + q))
-    have hnat := ((AlgebraicTopology.singularChainComplexFunctor (ModuleCat.{u} k)).map
-      (λ_ (𝟙_ (ModuleCat.{u} k))).hom).naturality (K.orderedProdLexRealizationTensorHom L hprod)
-    have hmor2 : ((TopCat.toSSet.obj (TopCat.of (Realization K))).ιChainComplex
-          (R := 𝟙_ (ModuleCat.{u} k)) σ.affineSingularSimplex ⊗ₘ
-        (TopCat.toSSet.obj (TopCat.of (Realization L))).ιChainComplex
-          (R := 𝟙_ (ModuleCat.{u} k)) τ.affineSingularSimplex) ≫
-        HomologicalComplex.ιTensorObj ((singularChains k).obj (TopCat.of (Realization K)))
-          ((singularChains k).obj (TopCat.of (Realization L))) p q (p + q) rfl ≫
-        (singularCrossProduct k (TopCat.of (Realization K)) (TopCat.of (Realization L)) ≫
-          (singularChains k).map (K.orderedProdLexRealizationTensorHom L hprod)).f (p + q) =
-      (λ_ (𝟙_ (ModuleCat.{u} k))).hom ≫ ∑ c : {c : Finset (Fin (p + q)) // #c = p},
-        ((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) •
-          (TopCat.toSSet.obj (TopCat.of (Realization (K.orderedProdLex L)))).ιChainComplex
-            (R := 𝟙_ (ModuleCat.{u} k)) (σ.staircaseCell τ c.property).affineSingularSimplex := by
-      have hcross : singularCrossProduct k (TopCat.of (Realization K))
-            (TopCat.of (Realization L)) ≫
-            (singularChains k).map (K.orderedProdLexRealizationTensorHom L hprod) =
-          TopCat.shuffle (TopCat.of (Realization K)) (TopCat.of (Realization L))
-              (𝟙_ (ModuleCat.{u} k)) (𝟙_ (ModuleCat.{u} k)) ≫
-            SSet.chainComplexMap (TopCat.toSSet.map
-              (K.orderedProdLexRealizationTensorHom L hprod)) (𝟙_ (ModuleCat.{u} k) ⊗ 𝟙_ _) ≫
-            ((AlgebraicTopology.singularChainComplexFunctor (ModuleCat.{u} k)).map
-              (λ_ (𝟙_ (ModuleCat.{u} k))).hom).app _ := by
-        -- `singularCrossProduct` is the shuffle followed by the change of coefficients along the
-        -- unitor, which commutes with the map of spaces
-        rw [singularCrossProduct_def]
-        exact (Category.assoc (TopCat.shuffle (TopCat.of (Realization K))
-          (TopCat.of (Realization L)) (𝟙_ (ModuleCat.{u} k)) (𝟙_ (ModuleCat.{u} k))) _ _).trans
-            (congrArg (TopCat.shuffle (TopCat.of (Realization K)) (TopCat.of (Realization L))
-              (𝟙_ (ModuleCat.{u} k)) (𝟙_ (ModuleCat.{u} k)) ≫ ·) hnat.symm)
-      rw [hcross, HomologicalComplex.comp_f]
-      erw [HomologicalComplex.comp_f]
-      erw [hmor]
-      simp only [Preadditive.comp_sum, Preadditive.comp_zsmul, singularChainComplexFunctor_map_app]
-      refine (Preadditive.sum_comp _ _ _).trans (Finset.sum_congr rfl fun c _ ↦ ?_)
-      refine (Preadditive.zsmul_comp _ _ _).trans ?_
-      exact congrArg (_ • ·) (SSet.ιChainComplex_chainComplexFunctor_map_app_f _ _)
+    have hmor2 := RealizationCell.singularCrossProduct_affineSingularSimplex hprod σ τ (k := k)
+    -- unfold the compositions of bilinear maps at the two cells
     change ((singularCrossProduct k (TopCat.of (Realization K)) (TopCat.of (Realization L)) ≫
           (singularChains k).map (K.orderedProdLexRealizationTensorHom L hprod)).f (p + q)).hom
         ((HomologicalComplex.ιTensorObj ((singularChains k).obj (TopCat.of (Realization K)))
