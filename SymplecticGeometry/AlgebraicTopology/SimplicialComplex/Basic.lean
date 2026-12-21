@@ -51,8 +51,9 @@ Supplementary API for Mathlib's abstract simplicial complexes.
   `AbstractSimplicialComplex.RealizationCell.card_filter_lt_vertexEmbedding`: the vertex
   enumeration of a cell is the increasing enumeration `Finset.orderEmbOfFin` of its vertex set,
   so its `j`-th vertex has exactly `j` smaller vertices in the cell.
-* `AbstractSimplicialComplex.RealizationCell.val_val_face_mem`: each face of a cell of a
-  precomplex `M` is a cell of `M`.
+* `AbstractSimplicialComplex.RealizationCell.val_val_mem_of_subset`,
+  `AbstractSimplicialComplex.RealizationCell.val_val_face_mem`: a cell whose vertices lie among
+  those of a cell of a precomplex `M`, such as a face, is a cell of `M`.
 * `PreAbstractSimplicialComplex.addSingletonsMap`: a vertex map `f` with `K.map f ≤ L` as a
   simplicial map from `addSingletons ι K` to `addSingletons κ L`; it sends the identity to the
   identity and composites to composites (`PreAbstractSimplicialComplex.addSingletonsMap_id`,
@@ -94,6 +95,12 @@ theorem map_injective
 theorem val_val_injective : Function.Injective fun c : RealizationCell K n ↦ c.val.val :=
   fun _ _ ↦ RealizationCell.ext
 
+/-- A cell whose vertices lie among those of a cell of `M` is a cell of `M`. -/
+theorem val_val_mem_of_subset {M : PreAbstractSimplicialComplex α} {k : ℕ}
+    {c : RealizationCell K n} (hc : c.val.val ∈ M) (d : RealizationCell K k)
+    (h : d.val.val ⊆ c.val.val) : d.val.val ∈ M :=
+  (M.isRelLowerSet_faces hc).2 h (d.val.val.card_pos.mp (by rw [d.property]; omega))
+
 section LinearOrder
 
 variable [LinearOrder α]
@@ -111,8 +118,7 @@ theorem card_filter_lt_vertexEmbedding (c : RealizationCell K n) (j : Fin (n + 1
 /-- Each face of a cell of `M` is a cell of `M`. -/
 theorem val_val_face_mem {M : PreAbstractSimplicialComplex α} (c : RealizationCell K (n + 1))
     (hc : c.val.val ∈ M) (j : Fin (n + 2)) : (c.face j).val.val ∈ M :=
-  (M.isRelLowerSet_faces hc).2 (c.face_val_subset j)
-    ((c.face j).val.val.card_pos.mp (by rw [(c.face j).property]; omega))
+  val_val_mem_of_subset hc _ (c.face_val_subset j)
 
 end LinearOrder
 
