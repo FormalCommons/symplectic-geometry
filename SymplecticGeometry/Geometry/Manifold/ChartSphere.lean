@@ -415,13 +415,7 @@ target of the extended chart at `x`. Let `u : X → M` be `C¹` at an interior p
 `u z₀ = chartSphereFamily I x A r U (y₀, s₀)`, such that the ranges of the differentials of `u` at
 `z₀` and of `y ↦ chartSphereFamily I x A r U (y, s₀)` at `y₀` span the tangent space of `M`, and
 `dim X + n = dim M`. Then for every neighbourhood `V` of `z₀`, every `s ∈ U` near `s₀` has a
-point `z ∈ V` at which `u` meets the sphere `y ↦ chartSphereFamily I x A r U (y, s)`.
-
-Read in the chart at `x`, `u z` lies on the sphere of parameter `s` exactly when `u z` translated
-by `s₀ - s` lies on the sphere of parameter `s₀`; so this is
-`SymplecticGeometry.exists_continuousOn_mem_range_continuation_of_contMDiffAt`, applied to the
-family `(s, z) ↦ (extChartAt I x).symm (extChartAt I x (u z) - s + s₀)` over `E` and to the
-sphere of parameter `s₀`, which is a smooth embedding. -/
+point `z ∈ V` at which `u` meets the sphere `y ↦ chartSphereFamily I x A r U (y, s)`. -/
 theorem eventually_exists_eq_chartSphereFamily [FiniteDimensional ℝ E] [IsManifold I 1 M]
     {EX HX X : Type*} [NormedAddCommGroup EX] [NormedSpace ℝ EX] [FiniteDimensional ℝ EX]
     [TopologicalSpace HX] {IX : ModelWithCorners ℝ EX HX} [TopologicalSpace X]
@@ -436,6 +430,11 @@ theorem eventually_exists_eq_chartSphereFamily [FiniteDimensional ℝ E] [IsMani
         EuclideanSpace ℝ (Fin n) →L[ℝ] E).toLinearMap = ⊤)
     (hdim : Module.finrank ℝ EX + n = Module.finrank ℝ E) :
     ∀ V ∈ 𝓝 z₀, ∀ᶠ s in 𝓝 s₀, ∃ z ∈ V, ∃ y, u z = chartSphereFamily I x A r U (y, s) := by
+  -- Read in the chart at `x`, `u z` lies on the sphere of parameter `s` exactly when `u z`
+  -- translated by `s₀ - s` lies on the sphere of parameter `s₀`. So we apply
+  -- `exists_continuousOn_mem_range_continuation_of_contMDiffAt` to the family
+  -- `(s, z) ↦ φ.symm (φ (u z) - s + s₀)` over `E` and to the sphere of parameter `s₀`, which is a
+  -- smooth embedding.
   have := Fact.mk (@finrank_euclideanSpace_fin ℝ _ (n + 1))
   set φ := extChartAt I x
   set f : E × X → M := fun q ↦ φ.symm (φ (u q.2) - q.1 + s₀)
