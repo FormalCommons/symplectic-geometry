@@ -163,6 +163,14 @@ theorem apply_eq_of_apply_eq_manifoldMorseIndex (k : ℕ) :
     ∀ x ∈ criticalPoints I f, f x ∈ Icc ((k : ℝ) - 1 / 2) (k + 1 / 2) → f x = k := fun x hx hfx ↦ by
   rw [hself x hx, (manifoldMorseIndex_eq_iff_of_apply_eq_manifoldMorseIndex hself k hx).2 hfx]
 
+/-- If the value of `f` at each critical point is its Morse index, the only critical value of `f`
+in `[(k - 1) + 1/2, k + 1/2]`, with the cut values written as casts of integers, is `k`. -/
+theorem apply_eq_of_apply_eq_manifoldMorseIndex_intCast (k : ℕ) :
+    ∀ x ∈ criticalPoints I f,
+      f x ∈ Icc ((((k : ℤ) - 1 : ℤ) : ℝ) + 1 / 2) (((k : ℤ) : ℝ) + 1 / 2) → f x = k :=
+  fun x hx hfx ↦ apply_eq_of_apply_eq_manifoldMorseIndex hself k x hx
+    (by push_cast at hfx ⊢; constructor <;> linarith [hfx.1, hfx.2])
+
 end SelfIndexingValues
 
 /-- The sublevels `{f ≤ q + 1/2}`, `q : ℤ`, of a real function form an increasing family of
@@ -461,6 +469,24 @@ abbrev sublevelChainComplex (f : M → ℝ) {a : ℤ → ℝ} (ha : Monotone a) 
     [Category.{w} A] [Abelian A] [HasCoproducts.{u} A] (R : A) : ChainComplex A ℕ :=
   filteredSpaceChainComplex R (Y := TopCat.of M) (X := fun j ↦ {x | f x ≤ a j})
     fun _ _ h ↦ sublevel_mono f (ha h)
+
+omit [T2Space M] [CompactSpace M] in
+/-- The differential of the sublevel complex from degree `n + 1` to degree `n` is the connecting
+morphism of the triple `({f ≤ a (n + 1)}, {f ≤ a n}, {f ≤ a (n - 1)})`, after the identification
+of the chain group in degree `n + 1` with `Hₙ₊₁({f ≤ a (n + 1)}, {f ≤ a n}; R)`. -/
+lemma sublevelChainComplex_d (f : M → ℝ) {a : ℤ → ℝ} (ha : Monotone a) {A : Type v}
+    [Category.{w} A] [Abelian A] [HasCoproducts.{u} A] (R : A) (n : ℕ) :
+    (sublevelChainComplex f ha R).d (n + 1) n =
+      eqToHom (filteredSpaceChainComplex_X R (Y := TopCat.of M) (X := fun j ↦ {x | f x ≤ a j})
+          (fun _ _ h ↦ sublevel_mono f (ha h)) (n + 1)) ≫
+        (filteredSpaceChainGroupSuccIso R (fun _ _ h ↦ sublevel_mono f (ha h)) n).hom ≫
+        (filteredSpaceTriple (Y := TopCat.of M) (fun _ _ h ↦ sublevel_mono f (ha h)) n
+          ).singularHomologyδ R (n + 1) n ≫
+        eqToHom (filteredSpaceChainComplex_X R (Y := TopCat.of M) (X := fun j ↦ {x | f x ≤ a j})
+          (fun _ _ h ↦ sublevel_mono f (ha h)) n).symm := by
+  rw [filteredSpaceChainComplex_d R (Y := TopCat.of M) (X := fun j ↦ {x | f x ≤ a j})
+    (fun _ _ h ↦ sublevel_mono f (ha h)) n, filteredSpaceChainComplexD_def R (Y := TopCat.of M)
+    (X := fun j ↦ {x | f x ≤ a j}) (fun _ _ h ↦ sublevel_mono f (ha h)) n, Category.assoc]
 
 /-- **The steps of the sublevel complex carry homology in one degree.** If `f` is a Morse function
 on a compact manifold, the values `a j` are regular and every critical point in the band

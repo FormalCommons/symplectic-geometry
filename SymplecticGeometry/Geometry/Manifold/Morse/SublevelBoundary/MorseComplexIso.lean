@@ -45,9 +45,12 @@ which is the graded boundary of the orientation data `𝔬.reverse {p | Odd (ind
 * `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.sublevelCellEquiv_d_symm_apply`: in the cell bases,
   the differential of the sublevel complex is the graded boundary of
   `𝔬.reverse {p | Odd (ind p / 2)}`.
-* `TauCeti.MorseOrientation.bandCellEquiv_eqToHom_apply`: the cell basis of a band is compatible
-  with the transport along an equality of lower cut values, which matches the chain group in
-  degree `n + 1`, cut at `((n + 1) - 1) + 1/2`, with the upper band of the triple in degree `n`.
+* `TauCeti.MorseOrientation.sublevelCellEquiv_apply`,
+  `TauCeti.MorseOrientation.sublevelCellEquiv_symm_apply` and
+  `TauCeti.MorseOrientation.sublevelCellEquiv_symm_single`: `sublevelCellEquiv` and its inverse
+  computed with any choice of band data, and its basis vectors.
+* `…IsMorseSmale.sublevelChainComplexIsoSignedMorseComplex_hom_f_apply` and `…_inv_f_apply`: the
+  components of the isomorphism with the integral Morse complex of `𝔬`.
 
 The degree `0` needs no separate treatment: its band is `f⁻¹[-1/2, 1/2]`, and its lower sublevel
 is empty.
@@ -56,7 +59,9 @@ Milnor (§7) compares the chain complex of the sublevels with a complex built fr
 numbers of attaching and belt spheres, and Banyaga and Hurtubise compare it with the Morse complex;
 here the comparison is with Tau Ceti's signed trajectory counts, which changes the sign
 conventions, as explained in the module docstring of
-`SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.MorseBoundary`.
+`SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.MorseBoundary`. The isomorphisms are
+assembled from their components with `HomologicalComplex.Hom.isoOfComponents`, as Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.signedMorseComplexIso` is.
 
 ## References
 
@@ -82,42 +87,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
   {f : M → ℝ} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
 
-omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M] in
-/-- If the value of `f` at each critical point is its Morse index, the only critical value of `f`
-in `[(n - 1) + 1/2, n + 1/2]`, with the cut values written as casts of integers, is `n`. -/
-theorem apply_eq_of_apply_eq_manifoldMorseIndex_intCast
-    (hself : ∀ p ∈ criticalPoints 𝓘(ℝ, E) f, f p = manifoldMorseIndex 𝓘(ℝ, E) f p) (n : ℕ) :
-    ∀ x ∈ criticalPoints 𝓘(ℝ, E) f,
-      f x ∈ Icc ((((n : ℤ) - 1 : ℤ) : ℝ) + 1 / 2) (((n : ℤ) : ℝ) + 1 / 2) → f x = n :=
-  fun x hx hfx ↦ apply_eq_of_apply_eq_manifoldMorseIndex hself n x hx
-    (by push_cast at hfx ⊢; constructor <;> linarith [hfx.1, hfx.2])
-
 namespace MorseOrientation
 
-variable {𝔬 : MorseOrientation f X} (hf : IsMorse 𝓘(ℝ, E) f)
-
-omit [CompactSpace M] in
-/-- **The oriented cell basis does not see how the lower cut value is written.** For two equal
-lower cut values `a = a'` of a band and choices `D` and `D'` for the two bands, the transport
-from the homology of the first sublevel pair to that of the second, followed by the cell basis of
-`D'`, is the cell basis of `D`. -/
-theorem bandCellEquiv_eqToHom_apply {a a' b c : ℝ} (h : a = a') (m : ℕ)
-    (D : 𝔬.BandCellChoice a b c) (D' : 𝔬.BandCellChoice a' b c)
-    (hcompact : IsCompact (f ⁻¹' Icc a b)) (hcompact' : IsCompact (f ⁻¹' Icc a' b))
-    (hcrit : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ∈ Icc a b → f x = c)
-    (hcrit' : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ∈ Icc a' b → f x = c)
-    (hP : (sublevelPair f (D.le_sub_ε.trans D.sub_ε_le)).singularHomology (C := ModuleCat.{u} ℤ)
-        (ModuleCat.of ℤ (ULift.{u} ℤ)) m =
-      (sublevelPair f (D'.le_sub_ε.trans D'.sub_ε_le)).singularHomology (C := ModuleCat.{u} ℤ)
-        (ModuleCat.of ℤ (ULift.{u} ℤ)) m)
-    (x : (sublevelPair f (D.le_sub_ε.trans D.sub_ε_le)).singularHomology
-        (C := ModuleCat.{u} ℤ) (ModuleCat.of ℤ (ULift.{u} ℤ)) m) :
-    bandCellEquiv D' m hcompact' hcrit' hf ((eqToHom hP).hom x) =
-      bandCellEquiv D m hcompact hcrit hf x := by
-  subst h
-  rw [eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply, bandCellEquiv_eq]
-
-variable (𝔬)
+variable (𝔬 : MorseOrientation f X) (hf : IsMorse 𝓘(ℝ, E) f)
 variable (hself : ∀ p ∈ criticalPoints 𝓘(ℝ, E) f, f p = manifoldMorseIndex 𝓘(ℝ, E) f p)
 
 /-- **The cell basis of the sublevel complex in degree `n`.** For a self-indexing Morse function,
@@ -145,6 +117,65 @@ def sublevelCellEquiv (n : ℕ) :
       (q := fun x ↦ manifoldMorseIndex 𝓘(ℝ, E) f (x : M) = n)
       fun {x} hx ↦ by rw [hself x x.property, hx])
 
+/-- `TauCeti.MorseOrientation.sublevelCellEquiv` may be computed with any choice `D` of a width
+and of restrictions of the normalized Morse charts for the band of degree `n`: it is the cell basis
+`TauCeti.MorseOrientation.bandCellEquiv` of `D`, followed by the identification of the critical
+points of index `n` on the level `n` with all those of index `n`. -/
+theorem sublevelCellEquiv_apply (n : ℕ)
+    (D : 𝔬.BandCellChoice ((((n : ℤ) - 1 : ℤ) : ℝ) + 1 / 2) (((n : ℤ) : ℝ) + 1 / 2) n)
+    (x : (sublevelChainComplex f (a := fun j : ℤ ↦ (j : ℝ) + 1 / 2)
+        (Int.cast_mono.add_const (1 / 2 : ℝ)) (ModuleCat.of ℤ (ULift.{u} ℤ))).X n) :
+    sublevelCellEquiv 𝔬 hf hself n x =
+      Finsupp.domLCongr (M := ℤ) (R := ℤ) (Equiv.subtypeSubtypeEquivSubtype
+          (p := fun x : criticalPoints 𝓘(ℝ, E) f ↦ f x = n)
+          (q := fun x ↦ manifoldMorseIndex 𝓘(ℝ, E) f (x : M) = n)
+          fun {x} hx ↦ by rw [hself x x.property, hx])
+        (bandCellEquiv D n (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
+          (apply_eq_of_apply_eq_manifoldMorseIndex_intCast hself n) hf
+          (ConcreteCategory.hom (eqToHom (filteredSpaceChainComplex_X
+            (ModuleCat.of ℤ (ULift.{u} ℤ))
+            (monotone_setOfPred_le_intCast_add_half f) n)) x)) := by
+  rw [sublevelCellEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
+    bandCellEquiv_eq _ _ _ _ D, Iso.toLinearEquiv_apply, eqToIso.hom]
+
+/-- The inverse of `TauCeti.MorseOrientation.sublevelCellEquiv`, computed with any choice `D` for
+the band of degree `n`: the inverse of the cell basis `TauCeti.MorseOrientation.bandCellEquiv`
+of `D`, after the identification of the critical points of index `n` with those of index `n` on
+the level `n`. -/
+theorem sublevelCellEquiv_symm_apply (n : ℕ)
+    (D : 𝔬.BandCellChoice ((((n : ℤ) - 1 : ℤ) : ℝ) + 1 / 2) (((n : ℤ) : ℝ) + 1 / 2) n)
+    (y : {p : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f p = n} →₀ ℤ) :
+    (sublevelCellEquiv 𝔬 hf hself n).symm y =
+      ConcreteCategory.hom (eqToHom (filteredSpaceChainComplex_X (ModuleCat.of ℤ (ULift.{u} ℤ))
+          (monotone_setOfPred_le_intCast_add_half f) n).symm)
+        ((bandCellEquiv D n (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
+          (apply_eq_of_apply_eq_manifoldMorseIndex_intCast hself n) hf).symm
+          ((Finsupp.domLCongr (M := ℤ) (R := ℤ) (Equiv.subtypeSubtypeEquivSubtype
+            (p := fun x : criticalPoints 𝓘(ℝ, E) f ↦ f x = n)
+            (q := fun x ↦ manifoldMorseIndex 𝓘(ℝ, E) f (x : M) = n)
+            fun {x} hx ↦ by rw [hself x x.property, hx])).symm y)) := by
+  rw [LinearEquiv.symm_apply_eq, sublevelCellEquiv_apply 𝔬 hf hself n D,
+    ← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl, ConcreteCategory.id_apply,
+    LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
+
+/-- **The basis vector of a critical point in the sublevel complex.** The inverse of
+`TauCeti.MorseOrientation.sublevelCellEquiv` sends `Finsupp.single p 1` to the sign of `𝔬` at `p`
+times the class of the cell of `p` (`TauCeti.MorseOrientation.bandCellClass`), for any choice `D`
+for the band of degree `n`. -/
+theorem sublevelCellEquiv_symm_single (n : ℕ)
+    (D : 𝔬.BandCellChoice ((((n : ℤ) - 1 : ℤ) : ℝ) + 1 / 2) (((n : ℤ) : ℝ) + 1 / 2) n)
+    (p : {p : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f p = n}) :
+    (sublevelCellEquiv 𝔬 hf hself n).symm (Finsupp.single p 1) =
+      ConcreteCategory.hom (eqToHom (filteredSpaceChainComplex_X (ModuleCat.of ℤ (ULift.{u} ℤ))
+          (monotone_setOfPred_le_intCast_add_half f) n).symm)
+        (((𝔬.normalizedSign p.val : ℤˣ) : ℤ) •
+          bandCellClass D n hf.contMDiff (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
+            (apply_eq_of_apply_eq_manifoldMorseIndex_intCast hself n)
+            ⟨⟨p.val, by rw [hself _ p.val.property, p.property]⟩, p.property⟩) := by
+  rw [sublevelCellEquiv_symm_apply 𝔬 hf hself n D, Finsupp.domLCongr_symm,
+    Finsupp.domLCongr_single, bandCellEquiv_symm_single]
+  rfl
+
 end MorseOrientation
 
 namespace IsAdaptedPseudoGradient.IsMorseSmale
@@ -167,17 +198,20 @@ theorem sublevelCellEquiv_d_symm_apply (n : ℕ)
       hX.signedMorseBoundaryAt
         (𝔬.reverse {p | Odd (manifoldMorseIndex 𝓘(ℝ, E) f (p : M) / 2)}) hf ℤ n y := by
   rw [← neg_one_pow_smul_signedMorseBoundaryAt]
-  -- The bands of degrees `n` and `n + 1` used by `sublevelCellEquiv`, and the band of the triple
-  -- between `n + 1/2` and `(n + 1) + 1/2`, written with the lower cut value of degree `n`.
-  let Dn : 𝔬.BandCellChoice ((((n : ℤ) - 1 : ℤ) : ℝ) + 1 / 2) (((n : ℤ) : ℝ) + 1 / 2) (n : ℝ) :=
-    Classical.choice (MorseOrientation.BandCellChoice.nonempty hf
-      (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
-      (by push_cast; linarith) (by push_cast; linarith))
-  let D : 𝔬.BandCellChoice (((n : ℤ) : ℝ) + 1 / 2) ((((n + 1 : ℕ) : ℤ) : ℝ) + 1 / 2)
-      ((n + 1 : ℕ) : ℝ) :=
-    Classical.choice (MorseOrientation.BandCellChoice.nonempty hf
-      (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
-      (by push_cast; linarith) (by push_cast; linarith))
+  -- The bands of degrees `n` and `n + 1`, and the band of the triple between `n + 1/2` and
+  -- `(n + 1) + 1/2`, written with the lower cut value of degree `n`.
+  obtain ⟨Dn⟩ := MorseOrientation.BandCellChoice.nonempty (𝔬 := 𝔬)
+    (a := (((n : ℤ) - 1 : ℤ) : ℝ) + 1 / 2) (b := ((n : ℤ) : ℝ) + 1 / 2) (c := (n : ℝ)) hf
+    (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
+    (by push_cast; linarith) (by push_cast; linarith)
+  obtain ⟨Dn₁⟩ := MorseOrientation.BandCellChoice.nonempty (𝔬 := 𝔬)
+    (a := ((((n + 1 : ℕ) : ℤ) - 1 : ℤ) : ℝ) + 1 / 2) (b := (((n + 1 : ℕ) : ℤ) : ℝ) + 1 / 2)
+    (c := ((n + 1 : ℕ) : ℝ)) hf (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
+    (by push_cast; linarith) (by push_cast; linarith)
+  obtain ⟨D⟩ := MorseOrientation.BandCellChoice.nonempty (𝔬 := 𝔬)
+    (a := ((n : ℤ) : ℝ) + 1 / 2) (b := (((n + 1 : ℕ) : ℤ) : ℝ) + 1 / 2)
+    (c := ((n + 1 : ℕ) : ℝ)) hf (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
+    (by push_cast; linarith) (by push_cast; linarith)
   have hcrit : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f,
       f x ∈ Icc (((n : ℤ) : ℝ) + 1 / 2) ((((n + 1 : ℕ) : ℤ) : ℝ) + 1 / 2) →
         f x = ((n + 1 : ℕ) : ℝ) := fun x hx hfx ↦
@@ -192,18 +226,14 @@ theorem sublevelCellEquiv_d_symm_apply (n : ℕ)
       (p := fun x : criticalPoints 𝓘(ℝ, E) f ↦ f x = ((n + 1 : ℕ) : ℝ))
       (q := fun x ↦ manifoldMorseIndex 𝓘(ℝ, E) f (x : M) = n + 1)
       fun {x} hx ↦ (by rw [hself x x.property, hx]))).symm y)
-  simp only [MorseOrientation.sublevelCellEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_symm,
-    Iso.toLinearEquiv_apply, Iso.toLinearEquiv_symm, Iso.symm_hom, eqToIso.hom, eqToIso.inv]
-  have hd := filteredSpaceChainComplex_d (ModuleCat.of ℤ (ULift.{u} ℤ)) (Y := TopCat.of M)
-    (X := fun j : ℤ ↦ {x | f x ≤ (j : ℝ) + 1 / 2})
-    (fun _ _ h ↦ sublevel_mono f (Int.cast_mono.add_const (1 / 2 : ℝ) h)) n
-  erw [hd, filteredSpaceChainComplexD_def]
-  simp only [Category.assoc, ConcreteCategory.comp_apply]
+  rw [MorseOrientation.sublevelCellEquiv_symm_apply 𝔬 hf hself (n + 1) Dn₁,
+    MorseOrientation.sublevelCellEquiv_apply 𝔬 hf hself n Dn, sublevelChainComplex_d]
+  simp only [ConcreteCategory.comp_apply]
   rw [← ConcreteCategory.comp_apply (eqToHom _) (eqToHom _), eqToHom_trans, eqToHom_refl]
   rw [← ConcreteCategory.comp_apply (eqToHom _) (eqToHom _), eqToHom_trans, eqToHom_refl]
   simp only [ConcreteCategory.id_apply, eqToIso.hom]
   rw [((MorseOrientation.bandCellEquiv D (n + 1) _ hcrit hf).eq_symm_apply).2
-    (MorseOrientation.bandCellEquiv_eqToHom_apply hf (by push_cast; ring) (n + 1) _ D
+    (MorseOrientation.bandCellEquiv_eqToHom_apply hf (by push_cast; ring) (n + 1) Dn₁ D
       (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
       (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
       (apply_eq_of_apply_eq_manifoldMorseIndex_intCast hself (n + 1)) hcrit _ _),
@@ -268,7 +298,7 @@ cut at the values `j + 1/2`, with coefficients in `ℤ`, is isomorphic to the in
 of `𝔬`: the isomorphism with the complex of `𝔬.reverse {p | Odd (ind p / 2)}` followed by
 Tau Ceti's change of orientation data
 `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.signedMorseComplexIso`
-(`sublevelChainComplexIsoSignedMorseComplex_hom_f`). -/
+(`sublevelChainComplexIsoSignedMorseComplex_hom_f_apply`). -/
 def sublevelChainComplexIsoSignedMorseComplex
     [DecidablePred (· ∈ (𝔬.reverse {p | Odd (manifoldMorseIndex 𝓘(ℝ, E) f (p : M) / 2)}).reversalSet
       𝔬)] :
@@ -281,13 +311,44 @@ def sublevelChainComplexIsoSignedMorseComplex
 /-- In degree `n`, the isomorphism of the sublevel complex with the integral Morse complex of `𝔬`
 is the cell basis `TauCeti.MorseOrientation.sublevelCellEquiv` followed by the negation of the
 coefficients of the critical points where `𝔬.reverse {p | Odd (ind p / 2)}` and `𝔬` differ. -/
-theorem sublevelChainComplexIsoSignedMorseComplex_hom_f
+@[simp]
+theorem sublevelChainComplexIsoSignedMorseComplex_hom_f_apply
     [DecidablePred (· ∈ (𝔬.reverse {p | Odd (manifoldMorseIndex 𝓘(ℝ, E) f (p : M) / 2)}).reversalSet
-      𝔬)] (n : ℕ) :
-    (h.sublevelChainComplexIsoSignedMorseComplex hf 𝔬 hself).hom.f n =
-      (h.sublevelChainComplexIsoSignedMorseComplexReverse hf 𝔬 hself).hom.f n ≫
-        (h.signedMorseComplexIso _ 𝔬 hf ℤ).hom.f n := by
-  rw [sublevelChainComplexIsoSignedMorseComplex, Iso.trans_hom, HomologicalComplex.comp_f]
+      𝔬)] (n : ℕ)
+    (c : (sublevelChainComplex f (a := fun j : ℤ ↦ (j : ℝ) + 1 / 2)
+        (Int.cast_mono.add_const (1 / 2 : ℝ)) (ModuleCat.of ℤ (ULift.{u} ℤ))).X n) :
+    (h.sublevelChainComplexIsoSignedMorseComplex hf 𝔬 hself).hom.f n c =
+      Finsupp.signReversal ℤ
+        {p : {p : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f p = n} |
+          ↑p ∈ (𝔬.reverse {p | Odd (manifoldMorseIndex 𝓘(ℝ, E) f (p : M) / 2)}).reversalSet 𝔬}
+        (MorseOrientation.sublevelCellEquiv 𝔬 hf hself n c) := by
+  rw [sublevelChainComplexIsoSignedMorseComplex, Iso.trans_hom, HomologicalComplex.comp_f,
+    CategoryTheory.comp_apply, sublevelChainComplexIsoSignedMorseComplexReverse_hom_f_apply]
+  -- The terms of `signedMorseComplex` are the free modules only by definition, so the component
+  -- of `signedMorseComplexIso` is applied to the chain `sublevelCellEquiv 𝔬 hf hself n c`.
+  exact signedMorseComplexIso_hom_f_apply h n _
+
+/-- In degree `n`, the inverse isomorphism of the integral Morse complex of `𝔬` with the sublevel
+complex negates the coefficients of the critical points where `𝔬.reverse {p | Odd (ind p / 2)}`
+and `𝔬` differ, and then applies the inverse of the cell basis
+`TauCeti.MorseOrientation.sublevelCellEquiv`. -/
+@[simp]
+theorem sublevelChainComplexIsoSignedMorseComplex_inv_f_apply
+    [DecidablePred (· ∈ (𝔬.reverse {p | Odd (manifoldMorseIndex 𝓘(ℝ, E) f (p : M) / 2)}).reversalSet
+      𝔬)] (n : ℕ)
+    (c : {p : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f p = n} →₀ ℤ) :
+    (h.sublevelChainComplexIsoSignedMorseComplex hf 𝔬 hself).inv.f n c =
+      (MorseOrientation.sublevelCellEquiv 𝔬 hf hself n).symm
+        (Finsupp.signReversal ℤ
+          {p : {p : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f p = n} |
+            ↑p ∈ (𝔬.reverse {p | Odd (manifoldMorseIndex 𝓘(ℝ, E) f (p : M) / 2)}).reversalSet 𝔬}
+          c) := by
+  rw [sublevelChainComplexIsoSignedMorseComplex, Iso.trans_inv, HomologicalComplex.comp_f]
+  -- The terms of `signedMorseComplex` are the free modules only by definition, so `c` is read as a
+  -- chain of the Morse complex of `𝔬` to apply the components one after the other.
+  refine (CategoryTheory.comp_apply (X := (h.signedMorseComplex 𝔬 hf ℤ).X n) _ _ c).trans ?_
+  exact (sublevelChainComplexIsoSignedMorseComplexReverse_inv_f_apply h hf 𝔬 hself n _).trans
+    (congrArg _ (signedMorseComplexIso_inv_f_apply h n c))
 
 end IsAdaptedPseudoGradient.IsMorseSmale
 
