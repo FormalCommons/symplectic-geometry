@@ -159,7 +159,7 @@ on `[0, 1]` times the box; for `s ∈ [-1, 1]`, `Φ s` maps the points of the bo
 that axis; `(Φ s x).1 + (Φ s x).2` is the image of `x.1 + x.2` under the time-`s` map
 `q ∘ φ s ∘ q.symm` read through `ι`, that is, `ι ((q ∘ φ s ∘ q.symm) (ι.symm (x.1 + x.2)))`;
 and the same holds at every real time `t` at which `Φ t x` lies in the box, where moreover
-`φ t` keeps `q.symm (ι.symm (x.1 + x.2))` in the source of `q`.
+`φ t` keeps `B.read x = q.symm (ι.symm (x.1 + x.2))` in the source of `q`.
 The first four give the hypotheses on the flow of `exists_forall_flow_lipschitzOnWith` and
 `exists_forall_flow_neg_lipschitzOnWith`. The two axis properties give, for `0 < |s| ≤ 1`, the
 axis fields `fst_apply_zero_left` and `snd_apply_zero_right` of the `BoxEstimates` that those
@@ -182,8 +182,7 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
               ((x.1 : TangentSpace 𝓘(ℝ, E) c) + (x.2 : TangentSpace 𝓘(ℝ, E) c))))) ∧
       ∀ t : ℝ, ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
         Φ t x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ →
-        negGradientFlow g hf t (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-            ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))) ∈ B.q.source ∧
+        negGradientFlow g hf t (B.read x) ∈ B.q.source ∧
           ((Φ t x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ t x).2 =
             (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf t ∘ B.q.symm)
               (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))) := by
@@ -213,7 +212,7 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
     h₁, h₂, fun s hs x hx ↦ ?_, fun t x hx hxt ↦ ?_⟩⟩
   · rw [h₃ s hs x hx, hq', ContinuousLinearEquiv.symm_symm]
   · obtain ⟨hmem, heq⟩ := h₄ t x hx hxt
-    refine ⟨by simpa [q', ι] using hmem, ?_⟩
+    refine ⟨by simpa [q', ι, NegGradientBoxChart.read_def] using hmem, ?_⟩
     rw [heq, hq', ContinuousLinearEquiv.symm_symm]
 
 end SymplecticGeometry
