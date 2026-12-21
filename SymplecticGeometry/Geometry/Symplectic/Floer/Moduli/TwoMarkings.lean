@@ -12,6 +12,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Branch
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Iso
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.ProjOpen
+import SymplecticGeometry.Topology.Perfect
 import TauCeti.Topology.Sets.OuterInnerLimit
 
 /-!
@@ -450,8 +451,7 @@ theorem isTrivialComponent_vertexEquiv_of_isContractedBy {ys : ℕ → MarkedTra
     have hγ : Continuous γ := (hΦc.comp continuous_subtypeVal).subtype_mk _
     have hcl : IsClosed (γ ⁻¹' (x₂.map ⁻¹' K)) := (hKc.preimage x₂.continuous_map).preimage hγ
     have hden : Dense (Subtype.val ⁻¹' Bᶜ : Set (Φ ⁻¹' x₂.domain.punctured)) :=
-      (by simpa only [← Set.compl_eq_univ_sdiff] using dense_univ.sdiff_finite hB :
-        Dense Bᶜ).preimage (x₂.domain.punctured.isOpen.preimage hΦc).isOpenMap_subtypeVal
+      hB.dense_compl.preimage (x₂.domain.punctured.isOpen.preimage hΦc).isOpenMap_subtypeVal
     have hsub : (Subtype.val ⁻¹' Bᶜ : Set (Φ ⁻¹' x₂.domain.punctured)) ⊆ γ ⁻¹' (x₂.map ⁻¹' K) :=
       fun z hzB ↦ hgood z.val hzB z.property
     exact closure_minimal hsub hcl
@@ -581,12 +581,8 @@ theorem nonempty_hom_toTrajectory {ys : ℕ → MarkedTrajectory σ p q k}
   -- continuous.
   have hB : B.Finite :=
     ((NodalGluing.nodeSet_finite (d := C.data)).union (Set.finite_range _)).image _
-  -- Stated by hand: through the `∀ x` of the density lemma, the search for this instance exceeds
-  -- the size limit of instance answers, `x₁.domain.data` being a large term.
-  have : PerfectSpace (NodalGluing.GluedCurve x₁.domain.data) := inferInstance
-  have hBc : Dense Bᶜ := by simpa [Set.compl_eq_univ_sdiff] using dense_univ.sdiff_finite hB
   have hden : Dense (Subtype.val ⁻¹' Bᶜ : Set x₁.domain.punctured) :=
-    hBc.preimage x₁.domain.punctured.isOpen.isOpenMap_subtypeVal
+    hB.dense_compl.preimage x₁.domain.punctured.isOpen.isOpenMap_subtypeVal
   exact congrFun (Continuous.ext_on hden
     (x₂.continuous_map.comp (TrajectoryDomain.puncturedHomeomorph ι).continuous)
     x₁.continuous_map hgood) z
