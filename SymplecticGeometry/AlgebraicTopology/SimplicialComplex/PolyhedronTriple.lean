@@ -264,7 +264,7 @@ is the identification for `(M, L)` followed by the connecting morphism
 `Hₙ(|M|, |L|) ⟶ Hₘ(|L|, |N|)` of the triple of polyhedra `|N| ⊆ |L| ⊆ |M|`. -/
 @[reassoc]
 theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_triple_singularHomologyδ
-    (n m : ℕ) (hm : m + 1 = n) :
+    (n m : ℕ) (hm : m + 1 = n := by lia) :
     (relativeOrderedSimplicialChainComplexTripleShortComplex_shortExact (K := K) R hNL h).δ
         n m hm ≫
         (relativeOrderedSimplicialHomologyIsoSingularHomology K R hNL m).hom =
@@ -286,7 +286,7 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_triple_sin
     relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality R _ (bot_le : ⊥ ≤ L) hNL,
     relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_singularHomologyδ_assoc,
     realizationPolyhedronTriple_singularHomologyδ_comp_singularHomologyMap K (ModuleCat.of R R)
-      hNL h bot_le (m + 1) m rfl]
+      hNL h bot_le (m + 1) m]
 
 end TauCeti
 
