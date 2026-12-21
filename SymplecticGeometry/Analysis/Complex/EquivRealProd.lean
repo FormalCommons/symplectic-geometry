@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Complex.Basic
+public import TauCeti.Analysis.Complex.ClosedAnnulus
 import TauCeti.Analysis.Complex.EquivRealProd
 
 /-!
@@ -17,7 +18,7 @@ norm and twice it (Tau Ceti's `TauCeti.norm_equivRealProdCLM_sub_le` and
 `TauCeti.norm_sub_equivRealProdCLM_symm_le_two_mul`), the annulus `a ≤ |w - σ| ≤ b` lies in the
 square of radius `b + d` about any point `c` with `‖σ - c‖ < d`, and outside the square of radius
 `a / 2` about `σ`. For `κ > 0`, the annulus of radii `κ a` and `κ b` about `σ` is also the image
-of the annulus of radii `a` and `b` about `0` under `y ↦ σ + κ y`.
+of the annulus `Complex.closedAnnulus a b` about `0` under `y ↦ σ + κ y`.
 
 ## Main results
 
@@ -48,15 +49,16 @@ theorem preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset {σ c : ℝ �
   constructor <;> linarith
 
 /-- For `κ > 0`, the annulus `κ a ≤ |w - σ| ≤ κ b` of `ℂ`, read in the real coordinates, is the
-image of the annulus `a ≤ |w| ≤ b` under the homothety `y ↦ σ + κ y` of `ℝ × ℝ`. -/
+image of the annulus `closedAnnulus a b`, where `a ≤ |w| ≤ b`, under the homothety
+`y ↦ σ + κ y` of `ℝ × ℝ`. -/
 theorem preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_eq_image (σ : ℝ × ℝ) {κ : ℝ}
     (hκ : 0 < κ) (a b : ℝ) :
     equivRealProdCLM.symm ⁻¹'
         {w : ℂ | κ * a ≤ ‖w - equivRealProdCLM.symm σ‖ ∧
           ‖w - equivRealProdCLM.symm σ‖ ≤ κ * b} =
-      (fun y ↦ σ + κ • y) '' (equivRealProdCLM.symm ⁻¹' {w : ℂ | a ≤ ‖w‖ ∧ ‖w‖ ≤ b}) := by
+      (fun y ↦ σ + κ • y) '' (equivRealProdCLM.symm ⁻¹' closedAnnulus a b) := by
   ext y
-  simp only [Set.mem_preimage, Set.mem_ofPred_eq, Set.mem_image]
+  simp only [Set.mem_preimage, Set.mem_ofPred_eq, Set.mem_image, mem_closedAnnulus]
   constructor
   · rintro ⟨h₁, h₂⟩
     refine ⟨κ⁻¹ • (y - σ), ?_, by rw [smul_inv_smul₀ hκ.ne', add_sub_cancel]⟩

@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 import TauCeti.Analysis.Complex.EquivRealProd
+import TauCeti.Geometry.Symplectic.Floer.Compactness.EnergyDensity
 import TauCeti.MeasureTheory.Integral.Bochner.Convergence
 import TauCeti.MeasureTheory.Integral.DominatedConvergence
 import TauCeti.MeasureTheory.Integral.EnergyConcentration
@@ -41,7 +42,11 @@ In the namespace `TauCeti.SmoothTwoForm`:
 * `IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop`: if the energy densities of the
   rescaled maps converge locally uniformly off `Z` to the area density of `v`, then for every
   `η > 0` and large `R`, the inner collars `R κₙ / 2 ≤ |w - (sₙ + εₙ s'ₙ)| ≤ 3 R κₙ / 2`
-  eventually carry less than `η`.
+  eventually carry less than `η`;
+* `IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop_of_parametric`: the same bound, when the
+  rescaled data move with parameters converging to a parameter of zero data, the maps take values
+  in a compact set on which `e` is continuous and injective, and the Hamiltonian vector fields are
+  continuous there in charts.
 
 The first two proofs bound the integral over a part of a difference of nested balls with
 `MeasureTheory.setIntegral_le_sub_of_subset_sdiff`
@@ -75,7 +80,8 @@ mass converges and the area of `v` is small, bound the energy of the large ball,
 inside the large ball minus the unit disc of the child, and subtract the energy `a''` of that
 disc.
 
-For the third bound, the inner collar is the image of the annulus `R / 2 ≤ |ζ| ≤ 3 R / 2` under
+For the third bound, the inner collar is the image of the annulus
+`Complex.closedAnnulus (R / 2) (3 * R / 2)` under
 `ζ ↦ sₙ + εₙ s'ₙ + κₙ ζ` (`Complex.preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_eq_image`),
 so by the change of variables `TauCeti.SmoothTwoForm.setIntegral_floerEnergyDensity_rescale` its
 energy is that of the rescaled map over this annulus. For large `R` the annulus is a compact set
@@ -83,7 +89,10 @@ that avoids `Z`, so the rescaled densities converge uniformly on it, and their i
 to the area of `v` over the annulus (`tendsto_integral_of_L1`, with Tau Ceti's
 `TendstoUniformlyOn.tendsto_setLIntegral_enorm_sub`). That area is at most the integral of the
 absolute value of the area density of `v` outside the ball of radius `R / 4`, which tends to `0`
-as `R → ∞` since the density is integrable (`TauCeti.tendsto_setIntegral_compl_ball`).
+as `R → ∞` since the density is integrable (`TauCeti.tendsto_setIntegral_compl_ball`). For data
+with converging parameters, Tau Ceti's
+`TauCeti.SmoothTwoForm.tendstoLocallyUniformlyOn_floerEnergyDensity_of_mapsTo_parametric` turns
+the `C¹` convergence of the level into the convergence of the rescaled densities.
 
 ## References
 
@@ -94,6 +103,7 @@ as `R → ∞` since the density is integrable (`TauCeti.tendsto_setIntegral_com
 public section
 
 open Filter Function MeasureTheory Metric Set Topology
+open scoped Manifold
 
 open Complex (equivRealProdCLM preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_eq_image
   preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset
@@ -231,14 +241,14 @@ with eventually positive composed scales `κₙ = εₙ ε'ₙ` and composed cen
 Suppose that, for large `R`, the energy densities of the `uₙ` are eventually integrable on the
 balls of radius `R κₙ` about `σₙ`, and that off the bubbling points `Z` the energy densities of
 the rescaled maps `w ↦ uₙ(σₙ + κₙ w)`, for the rescaled data `κₙ K(σₙ + κₙ w)`, converge locally
-uniformly to the area density of `v`. Tau Ceti's
-`tendstoLocallyUniformlyOn_floerEnergyDensity_of_mapsTo_parametric` gives this last hypothesis
-from the `C¹` convergence of the level when the rescaled data move with converging parameters.
-Then for every `η > 0` and large `R`, the energy of `uₙ` over the annulus
-`R κₙ / 2 ≤ |w - σₙ| ≤ 3 R κₙ / 2` of `ℂ` about `σₙ` is eventually less than `η`.
+uniformly to the area density of `v`. Then for every `η > 0` and large `R`, the energy of `uₙ` over
+the annulus `R κₙ / 2 ≤ |w - σₙ| ≤ 3 R κₙ / 2` of `ℂ` about `σₙ` is eventually less than `η`.
 
 Since `R ↦ c R` tends to infinity for `c > 0`, the same holds for the annuli
-`R (c κₙ) / 2 ≤ |w - σₙ| ≤ 3 R (c κₙ) / 2`, such as at the scales `c κₙ` with `c = 8`. -/
+`R (c κₙ) / 2 ≤ |w - σₙ| ≤ 3 R (c κₙ) / 2`, such as at the scales `c κₙ` with `c = 8`.
+`IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop_of_parametric` derives the hypothesis on
+the energy densities from the `C¹` convergence of the level, for rescaled data that move with
+converging parameters. -/
 theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop
     (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a)
     (hκ : ∀ᶠ n in atTop, 0 < ε n * ε' n)
@@ -260,7 +270,7 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop
   set f := ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v
   -- The annulus `R / 2 ≤ |ζ| ≤ 3 R / 2` in the coordinate of the level.
   set A : ℝ → Set (ℝ × ℝ) := fun R ↦
-    equivRealProdCLM.symm ⁻¹' {w : ℂ | R / 2 ≤ ‖w‖ ∧ ‖w‖ ≤ 3 * R / 2}
+    equivRealProdCLM.symm ⁻¹' Complex.closedAnnulus (R / 2) (3 * R / 2)
   -- The area of `v` outside the balls `ball 0 R` tends to `0`.
   have hT := tendsto_setIntegral_compl_ball h.integrable.norm (0 : ℝ × ℝ)
   -- For large `R`, the annulus avoids `Z` and the area of `v` over it is less than `η`.
@@ -274,7 +284,7 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop
       (lt_of_le_of_lt ?_ hR)
     refine setIntegral_mono_set h.integrable.norm.integrableOn
       (.of_forall fun _ ↦ norm_nonneg _) (.of_forall fun y (hy : y ∈ A R) ↦ ?_)
-    have h1 : R / 2 ≤ ‖equivRealProdCLM.symm y‖ := hy.1
+    have h1 : R / 2 ≤ ‖equivRealProdCLM.symm y‖ := (Complex.mem_closedAnnulus.1 hy).1
     have h2 := norm_equivRealProdCLM_symm_le_two_mul y
     simp only [mem_compl_iff, mem_ball_zero_iff, not_lt, id]
     linarith
@@ -283,11 +293,8 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop
   simp only [id] at hloc2
   -- The annulus is compact and lies off `Z`, so the rescaled densities converge uniformly on it.
   have hAc : IsCompact (A R) :=
-    (isCompact_setOf_norm_equivRealProdCLM_symm_le (3 * R / 2)).of_isClosed_subset
-      (((isClosed_le continuous_const continuous_norm).inter
-        (isClosed_le continuous_norm continuous_const)).preimage equivRealProdCLM.symm.continuous)
-      fun _ hy ↦ hy.2
-  have hAZ : A R ⊆ (↑Z)ᶜ := fun y hy hyZ ↦ (hRZ y hyZ).not_ge hy.1
+    equivRealProdCLM.symm.toHomeomorph.isCompact_preimage.2 (Complex.isCompact_closedAnnulus _ _)
+  have hAZ : A R ⊆ (↑Z)ᶜ := fun y hy hyZ ↦ (hRZ y hyZ).not_ge (Complex.mem_closedAnnulus.1 hy).1
   have hunif := (tendstoLocallyUniformlyOn_iff_forall_isCompact
     Z.finite_toSet.isClosed.isOpen_compl).1 hdens (A R) hAZ hAc
   -- The rescaled densities are eventually integrable on the annulus.
@@ -299,7 +306,7 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop
     refine integrableOn_floerEnergyDensity_rescale ω (hn.mono_set ?_)
     rintro _ ⟨y, hy, rfl⟩
     have h1 := norm_le_norm_equivRealProdCLM_symm y
-    have h2 : ‖equivRealProdCLM.symm y‖ ≤ 3 * R / 2 := hy.2
+    have h2 : ‖equivRealProdCLM.symm y‖ ≤ 3 * R / 2 := (Complex.mem_closedAnnulus.1 hy).2
     rw [mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hκn.le]
     exact mul_lt_mul_of_pos_left (by linarith) hκn
   have hlim := tendsto_integral_of_L1 (μ := volume.restrict (A R)) f
@@ -318,6 +325,60 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop
     preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_eq_image _ hκn,
     ← setIntegral_floerEnergyDensity_rescale]
   exact hn
+
+/-- **The inner collars of a level, for data with converging parameters.** Let
+`IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` be a level with eventually positive composed scales
+`κₙ = εₙ ε'ₙ` and composed centres `σₙ = sₙ + εₙ s'ₙ`, and suppose that, for large `R`, the energy
+densities of the `uₙ` are eventually integrable on the balls of radius `R κₙ` about `σₙ`. Suppose
+also that:
+
+* the rescaled data `κₙ K_s(σₙ + κₙ w)` and `κₙ K_t(σₙ + κₙ w)` are `K'_s(pₙ)` and `K'_t(pₙ)` for
+  families `K'_s`, `K'_t` over a topological space `P` and parameters `pₙ → p₀`, with
+  `K'_s(p₀) = K'_t(p₀) = 0`;
+* the Hamiltonian vector fields of `K'_s` and `K'_t`, read in the chart at every point of a
+  compact set `K ⊆ M`, are continuous on `W × (extChartAt I x).target`, where `W` is a
+  neighbourhood of `(p₀, z)` for every `z ∉ Z`;
+* `e` is continuous and injective on `K`;
+* off `Z`, the rescaled maps `w ↦ uₙ(σₙ + κₙ w)` are differentiable and take values in `K`, and so
+  does `v`.
+
+Then for every `η > 0` and large `R`, the energy of `uₙ` over the annulus
+`R κₙ / 2 ≤ |w - σₙ| ≤ 3 R κₙ / 2` of `ℂ` about `σₙ` is eventually less than `η`. The energy
+densities of the rescaled maps converge by Tau Ceti's
+`tendstoLocallyUniformlyOn_floerEnergyDensity_of_mapsTo_parametric`, applied to the `C¹`
+convergence of the level, and `IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop` applies. -/
+theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop_of_parametric [I.Boundaryless]
+    (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a)
+    (hκ : ∀ᶠ n in atTop, 0 < ε n * ε' n)
+    (hloc : ∀ᶠ R in atTop, ∀ᶠ n in atTop,
+      IntegrableOn (ω.floerEnergyDensity (Ks n) (Kt n) (u n))
+        (ball (s n + ε n • s' n) (ε n * ε' n * R)))
+    {P : Type*} [TopologicalSpace P] {Ks' Kt' : P → ℝ × ℝ → M → ℝ} {p : ℕ → P} {p₀ : P}
+    (hp : Tendsto p atTop (𝓝 p₀))
+    (hKs : ∀ n, Ks' (p n) = fun w x ↦ (ε n * ε' n) * Ks n (s n + ε n • s' n + (ε n * ε' n) • w) x)
+    (hKt : ∀ n, Kt' (p n) = fun w x ↦ (ε n * ε' n) * Kt n (s n + ε n • s' n + (ε n * ε' n) • w) x)
+    (hKs₀ : Ks' p₀ = fun _ _ ↦ 0) (hKt₀ : Kt' p₀ = fun _ _ ↦ 0)
+    {K : Set M} (hK : IsCompact K) {W : Set (P × (ℝ × ℝ))}
+    (hXs : ∀ x ∈ K, ContinuousOn (ω.hamiltonianVectorFieldInChartAt x (uncurry Ks'))
+      (W ×ˢ (extChartAt I x).target))
+    (hXt : ∀ x ∈ K, ContinuousOn (ω.hamiltonianVectorFieldInChartAt x (uncurry Kt'))
+      (W ×ˢ (extChartAt I x).target))
+    (hW : ∀ z ∉ Z, W ∈ 𝓝 (p₀, z)) (he : ContinuousOn e K) (he_inj : InjOn e K)
+    (hu : ∀ n, MDifferentiableOn 𝓘(ℝ, ℝ × ℝ) I
+      (fun w ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w)) (↑Z)ᶜ)
+    (huK : ∀ n, MapsTo (fun w ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w)) (↑Z)ᶜ K)
+    (hvK : MapsTo v (↑Z)ᶜ K) :
+    ∀ η > 0, ∀ᶠ R in atTop, ∀ᶠ n in atTop,
+      ∫ w in {w : ℂ |
+          R * (ε n * ε' n) / 2 ≤ ‖w - equivRealProdCLM.symm (s n + ε n • s' n)‖ ∧
+          ‖w - equivRealProdCLM.symm (s n + ε n • s' n)‖ ≤ 3 * (R * (ε n * ε' n)) / 2},
+        ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η := by
+  have hdens := tendstoLocallyUniformlyOn_floerEnergyDensity_of_mapsTo_parametric hK hXs hXt he
+    he_inj Z.finite_toSet.isClosed.isOpen_compl hp (fun z hz ↦ hW z hz) hu huK
+    h.contMDiff.contMDiffOn hvK h.tendstoLocallyUniformlyOn
+    fun α _ ↦ h.tendstoLocallyUniformlyOn_fderiv α
+  simp only [hKs, hKt, hKs₀, hKt₀] at hdens
+  exact h.eventually_setIntegral_annulus_lt_atTop hκ hloc hdens
 
 end TauCeti.SmoothTwoForm
 
