@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
 public import SymplecticGeometry.Topology.OpenPartialHomeomorph.SourceRestrict
 import Mathlib.Topology.LocallyConstant.Basic
 import SymplecticGeometry.Topology.ContinuousMap.Basic
@@ -56,6 +57,10 @@ homology of `M` along compact subsets of the source of `c`.
   neighbourhood of the point.
 * `TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal`: for the inclusion of a subset, the
   isomorphism at a point is the map induced by `ContinuousMap.subtypeVal`.
+* `TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_continuousMap` and
+  `TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_continuousMap`: for a bundled continuous map
+  that is an open embedding, the isomorphism at a point, of excision or of the map seen as a
+  local homeomorphism, is the map induced by the bundled map.
 * `TauCeti.localHomologyRestriction_eq_zero_of_isPreconnected_of_isOpenEmbedding`: along an open
   embedding of a manifold, vanishing of the local images of a class propagates over a
   preconnected set.
@@ -154,6 +159,27 @@ lemma localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal [T1Space N] {s : Set N}
         (by rintro y hy; exact Subtype.ext hy) k := by
   rw [localHomologyIsoOfIsOpenEmbedding_hom]
   exact localHomologyMap_congr R (ContinuousMap.mk_val_eq_subtypeVal _) _ k
+
+/-- For a continuous map `f : C(M, N)` into a `T₁` space that is an open embedding, the forward
+map of `TauCeti.localHomologyIsoOfIsOpenEmbedding` at `x` is the map
+`Hₖ(M, M ∖ {x}) ⟶ Hₖ(N, N ∖ {f x})` induced by `f`. This is Tau Ceti's
+`TauCeti.localHomologyIsoOfIsOpenEmbedding_hom` with the map written as `f` itself. -/
+lemma localHomologyIsoOfIsOpenEmbedding_hom_continuousMap [T1Space N] (f : C(M, N))
+    (hf : IsOpenEmbedding f) (x : M) (k : ℕ) :
+    (localHomologyIsoOfIsOpenEmbedding R hf x k).hom =
+      localHomologyMap R f (S := {x}) (T := {f x}) (fun _ hy ↦ hf.injective hy) k := by
+  rw [localHomologyIsoOfIsOpenEmbedding_hom]
+  exact localHomologyMap_congr R (ContinuousMap.ext fun _ ↦ rfl) _ k
+
+/-- For a continuous map `f : C(M, N)` between `T₁` spaces that is an open embedding, the forward
+map at `x` of the local homology isomorphism `TauCeti.localHomologyIsoOfIsLocalHomeomorph` of `f`,
+seen as a local homeomorphism, is the map `Hₖ(M, M ∖ {x}) ⟶ Hₖ(N, N ∖ {f x})` induced by `f`. -/
+lemma localHomologyIsoOfIsLocalHomeomorph_hom_continuousMap [T1Space M] [T1Space N]
+    (f : C(M, N)) (hf : IsOpenEmbedding f) (x : M) (k : ℕ) :
+    (localHomologyIsoOfIsLocalHomeomorph R hf.isLocalHomeomorph x k).hom =
+      localHomologyMap R f (S := {x}) (T := {f x}) (fun _ hy ↦ hf.injective hy) k := by
+  rw [localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding R _ hf,
+    localHomologyIsoOfIsOpenEmbedding_hom_continuousMap]
 
 end Excision
 

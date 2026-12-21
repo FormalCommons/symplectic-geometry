@@ -607,14 +607,11 @@ theorem exists_continuousOn_mem_boxPieces {j : ℕ}
       ContinuousOn F (Icc 0 (Real.exp (-T)) ×ˢ A) ∧
       ∀ τ ∈ Icc 0 (Real.exp (-T)), ∀ p ∈ A, F (τ, p) ∈ D.boxPieces j (γ' p) τ := by
   set box := closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j)
-  obtain ⟨T₀, F, hFc, hFs, hF0⟩ := exists_continuousOn_flow_mem_box_and_flow_mem_graph hΦ hΦc
+  obtain ⟨T, hT, F, hFc, hFs, hF0⟩ := exists_continuousOn_flow_mem_box_and_flow_mem_graph hΦ hΦc
     hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hSS' hρ₀' (h := fun _ ↦ D.η j) hγ hγr (fun _ _ ↦ hη)
     (fun _ _ ↦ hηr) hγc (fun _ _ ↦ continuousOn_const)
-  set T := max T₀ 0
-  have hT : Real.exp (-T) ≤ Real.exp (-T₀) := Real.exp_le_exp.2 (neg_le_neg (le_max_left _ _))
-  have hT1 : Real.exp (-T) ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 (le_max_right _ _))
+  have hT1 : Real.exp (-T) ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 hT)
   set I := Icc 0 (Real.exp (-T)) ×ˢ A
-  have hI : I ⊆ Icc 0 (Real.exp (-T₀)) ×ˢ A := prod_mono (Icc_subset_Icc_right hT) le_rfl
   -- Both points of `F (τ, p)` lie in the box: for `τ > 0` they are the ends of an orbit segment
   -- in the box, and for `τ = 0` they are the points of the discs over `0`.
   have hbox : ∀ q ∈ I, (F q).1 ∈ box ∧ (F q).2 ∈ box := by
@@ -623,21 +620,21 @@ theorem exists_continuousOn_mem_boxPieces {j : ℕ}
     · rw [hF0 p hp]
       exact ⟨⟨hγr p hp (mem_closedBall_self hρ₀.le), mem_closedBall_self (hρ₀.le.trans hρ₀r)⟩,
         ⟨mem_closedBall_self (hρ₀.le.trans hρ₀r), hηr (mem_closedBall_self hρ₀'.le)⟩⟩
-    · obtain ⟨w, hw, hseg, z, -, heq, hF⟩ := hFs τ ⟨hτ0, hτ.2.trans hT⟩ p hp
+    · obtain ⟨w, hw, hseg, z, -, heq, hF⟩ := hFs τ ⟨hτ0, hτ.2⟩ p hp
       have hlog : 0 ≤ -Real.log τ := neg_nonneg.2 (Real.log_nonpos hτ0.le (hτ.2.trans hT1))
       rw [hF]
       refine ⟨⟨hγr p hp hw, closedBall_subset_closedBall hρ₀r hw⟩, ?_⟩
       rw [← heq]
       exact hseg _ ⟨hlog, le_rfl⟩
   have hrc : ContinuousOn (D.B j).read box := (D.B j).continuousOn_read hread
-  refine ⟨T, le_max_right _ _, fun q ↦ ((D.B j).read (F q).1, (D.B j).read (F q).2),
-    (hrc.comp (continuous_fst.comp_continuousOn (hFc.mono hI)) fun q hq ↦ (hbox q hq).1).prodMk
-      (hrc.comp (continuous_snd.comp_continuousOn (hFc.mono hI)) fun q hq ↦ (hbox q hq).2),
+  refine ⟨T, hT, fun q ↦ ((D.B j).read (F q).1, (D.B j).read (F q).2),
+    (hrc.comp (continuous_fst.comp_continuousOn hFc) fun q hq ↦ (hbox q hq).1).prodMk
+      (hrc.comp (continuous_snd.comp_continuousOn hFc) fun q hq ↦ (hbox q hq).2),
     fun τ hτ p hp ↦ ?_⟩
   rcases hτ.1.eq_or_lt with rfl | hτ0
   · dsimp only
     rw [D.boxPieces_of_nonpos le_rfl, hF0 p hp, mem_singleton_iff]
-  · obtain ⟨w, hw, hseg, z, hz, heq, hF⟩ := hFs τ ⟨hτ0, hτ.2.trans hT⟩ p hp
+  · obtain ⟨w, hw, hseg, z, hz, heq, hF⟩ := hFs τ ⟨hτ0, hτ.2⟩ p hp
     rw [D.boxPieces_of_pos hτ0]
     exact D.mem_gluedPieces.2 ⟨F (τ, p), mem_boxGluingPairs.2
       ⟨_, rfl, w, hw, hseg, z, hz, heq, hF⟩, rfl⟩

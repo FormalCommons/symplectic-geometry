@@ -42,6 +42,16 @@ section is `G'`-invariant.
 * `coe_invariantPushforwardObjEquiv_invariantPushforwardPullbackCompIso_hom_app_apply`: on
   sections, the isomorphism sends an invariant section of `F'` over `q⁻¹ U` to its pullback
   along `p`.
+* `toInvariantPushforwardPullbackComp_comp_toInvariantPushforwardPullbackComp` and
+  `invariantPushforwardPullbackCompIso_trans_invariantPushforwardPullbackCompIso`: for maps
+  `p : Y ⟶ Y'` and `p' : Y' ⟶ Y''`, equivariant along `π : G →* G'` and `π' : G' →* G''`, the
+  morphism for `p'` followed by that for `p` is the morphism for `p ≫ p'` followed by the map of
+  invariant pushforwards that the equivariant identification `(p ≫ p')^* F'' ≅ p^* p'^* F''`
+  induces (`EquivariantStructure.IsHom.sheafPullbackComp'_inv_app`). On sections both send an
+  invariant section to its pullback along `p ≫ p'`, by
+  `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv_app`. The
+  hypotheses of the isomorphism for `p ≫ p'` follow from those for `p` and `p'`
+  (`exists_comp_apply_eq_one_of_comp_apply_eq` for the fibres).
 * `toInvariantPushforwardPullbackComp_comp_invariantPushforwardMap` and
   `invariantPushforwardPullbackCompIso_trans_invariantPushforwardMapIso`: both are natural in the
   equivariant sheaf `F'`, for the maps of invariant pushforwards
@@ -392,6 +402,114 @@ theorem invariantPushforwardPullbackCompIso_trans_invariantPushforwardMapIso
 end Naturality
 
 end Quotient
+
+section Comp
+
+variable {G G' G'' : Type*} [Group G] [Group G'] [Group G''] {Y Y' Y'' X : TopCat.{u}}
+  {ρ : G →* (Y ≃ₜ Y)} {ρ' : G' →* (Y' ≃ₜ Y')} {ρ'' : G'' →* (Y'' ≃ₜ Y'')} {k : Type u} [Ring k]
+  {F'' : Y''.Sheaf (ModuleCat.{u} k)} (e'' : EquivariantStructure ρ'' F'') {π : G →* G'}
+  {π' : G' →* G''} {p : Y ⟶ Y'} {p' : Y' ⟶ Y''} (hp : ∀ g y, p (ρ g y) = (ρ'.comp π) g (p y))
+  (hp' : ∀ g y, p' (ρ' g y) = (ρ''.comp π') g (p' y)) (q : Y'' ⟶ X)
+  (hq : ∀ g y, q (ρ'' g y) = q y)
+
+/-- `toInvariantPushforwardPullbackComp` composes: for maps `p : Y ⟶ Y'` and `p' : Y' ⟶ Y''`,
+equivariant along `π : G →* G'` and `π' : G' →* G''`, the morphism for `p'` followed by the
+morphism for `p` is the morphism for `p ≫ p'`, equivariant along `π' ∘ π`, followed by the map of
+`G`-invariant pushforwards along `p ≫ p' ≫ q` that the equivariant identification
+`(p ≫ p')^* F'' ≅ p^* p'^* F''` (`IsHom.sheafPullbackComp'_inv_app`) induces. The maps
+`(p ≫ p') ≫ q` and `p ≫ (p' ≫ q)` agree by definition, so no transport is needed between them. -/
+@[reassoc]
+theorem toInvariantPushforwardPullbackComp_comp_toInvariantPushforwardPullbackComp :
+    toInvariantPushforwardPullbackComp e'' π' p' hp' q hq ≫
+        toInvariantPushforwardPullbackComp ((e''.comap π').pullback p' hp') π p hp (p' ≫ q)
+          (comp_apply_eq_comp_apply π' p' q hp' hq) =
+      toInvariantPushforwardPullbackComp e'' (π'.comp π) (p ≫ p')
+          (comp_apply_eq_comp_comp_apply π π' p p' hp hp') q hq ≫
+        invariantPushforwardMap (p ≫ p' ≫ q)
+          (comp_apply_eq_comp_apply π p (p' ≫ q) hp (comp_apply_eq_comp_apply π' p' q hp' hq))
+          ((Functor.sheafPullbackComp' (Opens.mapComp p p').symm (ModuleCat.{u} k)
+            (Opens.grothendieckTopology Y'') (Opens.grothendieckTopology Y')
+            (Opens.grothendieckTopology Y)).inv.app F'')
+          (IsHom.sheafPullbackComp'_inv_app hp hp') := by
+  -- on sections, both sides send an invariant section of `F''` to its pullback along `p ≫ p'`
+  refine Sheaf.hom_ext (NatTrans.ext (funext fun ⟨V⟩ ↦ ?_))
+  ext s
+  apply ((((e''.comap π').pullback p' hp').comap π |>.pullback p hp).invariantPushforwardObjEquiv
+    (p ≫ p' ≫ q) (comp_apply_eq_comp_apply π p (p' ≫ q) hp
+      (comp_apply_eq_comp_apply π' p' q hp' hq)) V).injective
+  refine Subtype.ext ?_
+  have h5 := ConcreteCategory.congr_hom
+    (Sheaf.pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv_app p p' F''
+      ((Opens.map q).obj V)) (e''.invariantPushforwardObjEquiv q hq V s)
+  replace h5 := (ConcreteCategory.comp_apply _ _ _).symm.trans
+    (h5.trans (ConcreteCategory.comp_apply _ _ _))
+  rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app_apply,
+    coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullbackComp_hom_app_apply,
+    coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullbackComp_hom_app_apply]
+  refine h5.symm.trans ?_
+  -- `ext` states the right side with `ModuleCat.Hom.hom`, which `rw` does not see as the
+  -- `ConcreteCategory.hom` of `NatTrans.comp_app_apply`
+  erw [NatTrans.comp_app_apply]
+  refine Eq.trans ?_ (coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply
+    (p ≫ p' ≫ q) (comp_apply_eq_comp_apply π p (p' ≫ q) hp
+      (comp_apply_eq_comp_apply π' p' q hp' hq)) (IsHom.sheafPullbackComp'_inv_app hp hp') V
+    ((toInvariantPushforwardPullbackComp e'' (π'.comp π) (p ≫ p')
+      (comp_apply_eq_comp_comp_apply π π' p p' hp hp') q hq).hom.app (op V) s)).symm
+  exact congrArg _
+    (coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullbackComp_hom_app_apply e''
+      (π'.comp π) (p ≫ p') (comp_apply_eq_comp_comp_apply π π' p p' hp hp') q hq V s).symm
+
+include hp in
+/-- If `π` is surjective, each fibre of `p` lies in an orbit of the kernel of `π`, and each fibre
+of `p'` lies in an orbit of the kernel of `π'`, then each fibre of `p ≫ p'` lies in an orbit of
+the kernel of `π' ∘ π`. -/
+theorem exists_comp_apply_eq_one_of_comp_apply_eq (hπ : Function.Surjective π)
+    (horb : ∀ y z, p y = p z → ∃ g : G, π g = 1 ∧ ρ g y = z)
+    (horb' : ∀ y z, p' y = p' z → ∃ g : G', π' g = 1 ∧ ρ' g y = z) :
+    ∀ y z, (p ≫ p') y = (p ≫ p') z → ∃ g : G, (π'.comp π) g = 1 ∧ ρ g y = z := by
+  intro y z h
+  obtain ⟨g', hg', hy⟩ := horb' (p y) (p z) h
+  obtain ⟨g₀, rfl⟩ := hπ g'
+  obtain ⟨g₁, hg₁, rfl⟩ := horb (ρ g₀ y) z (by rw [hp, MonoidHom.comp_apply, hy])
+  exact ⟨g₁ * g₀, by simp [hg₁, hg'], by simp⟩
+
+/-- `invariantPushforwardPullbackCompIso` composes: for two quotient maps `p` and `p'`, the
+isomorphism for `p'` followed by that for `p` is the isomorphism for `p ≫ p'` followed by the
+isomorphism of invariant pushforwards that the equivariant identification
+`(p ≫ p')^* F'' ≅ p^* p'^* F''` of `CategoryTheory.Functor.sheafPullbackComp'` induces. The
+hypotheses for `p ≫ p'` follow from those for `p` and `p'`. -/
+theorem invariantPushforwardPullbackCompIso_trans_invariantPushforwardPullbackCompIso
+    (hπ : Function.Surjective π) (hopen : IsOpenMap p) (hsurj : Function.Surjective p)
+    (horb : ∀ y z, p y = p z → ∃ g : G, π g = 1 ∧ ρ g y = z) (hπ' : Function.Surjective π')
+    (hopen' : IsOpenMap p') (hsurj' : Function.Surjective p')
+    (horb' : ∀ y z, p' y = p' z → ∃ g : G', π' g = 1 ∧ ρ' g y = z) :
+    invariantPushforwardPullbackCompIso e'' π' p' hp' q hq hπ' hopen' hsurj' horb' ≪≫
+        invariantPushforwardPullbackCompIso ((e''.comap π').pullback p' hp') π p hp (p' ≫ q)
+          (comp_apply_eq_comp_apply π' p' q hp' hq) hπ hopen hsurj horb =
+      invariantPushforwardPullbackCompIso e'' (π'.comp π) (p ≫ p')
+          (comp_apply_eq_comp_comp_apply π π' p p' hp hp') q hq (hπ'.comp hπ)
+          (hopen'.comp hopen) (hsurj'.comp hsurj)
+          (exists_comp_apply_eq_one_of_comp_apply_eq hp hπ horb horb') ≪≫
+        invariantPushforwardMapIso (p ≫ p' ≫ q)
+          (comp_apply_eq_comp_apply π p (p' ≫ q) hp (comp_apply_eq_comp_apply π' p' q hp' hq))
+          ((Functor.sheafPullbackComp' (Opens.mapComp p p').symm (ModuleCat.{u} k)
+            (Opens.grothendieckTopology Y'') (Opens.grothendieckTopology Y')
+            (Opens.grothendieckTopology Y)).app F'').symm
+          (IsHom.sheafPullbackComp'_inv_app hp hp') := by
+  ext1
+  rw [Iso.trans_hom, Iso.trans_hom, invariantPushforwardPullbackCompIso_hom,
+    invariantPushforwardPullbackCompIso_hom, invariantPushforwardPullbackCompIso_hom]
+  -- `rw` cannot use `invariantPushforwardMapIso_hom`, since the two pullbacks in its type agree
+  -- only by unfolding `Sheaf.pullback`
+  exact (toInvariantPushforwardPullbackComp_comp_toInvariantPushforwardPullbackComp e'' hp hp' q
+    hq).trans (congrArg (_ ≫ ·) (invariantPushforwardMapIso_hom (p ≫ p' ≫ q)
+    (comp_apply_eq_comp_apply π p (p' ≫ q) hp (comp_apply_eq_comp_apply π' p' q hp' hq))
+    ((Functor.sheafPullbackComp' (Opens.mapComp p p').symm (ModuleCat.{u} k)
+      (Opens.grothendieckTopology Y'') (Opens.grothendieckTopology Y')
+      (Opens.grothendieckTopology Y)).app F'').symm (IsHom.sheafPullbackComp'_inv_app hp hp')).symm)
+
+end Comp
 
 end EquivariantStructure
 
