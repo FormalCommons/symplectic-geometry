@@ -34,22 +34,28 @@ result is the relative affine chain of the relative staircase product
 (`TauCeti.OrderedSimplicialChain.shufflePair_relativeAffineSingularChainMap`). This is the
 relative form of `TauCeti.OrderedSimplicialChain.singularCrossProduct_affineSingularChainLinearMap`.
 
-The proof passes to chains of the spaces through the quotient maps: on classes of supported
-chains, the relative affine chain map is the class of the affine chain in the polyhedron
-(`TauCeti.relativeOrderedSimplicialChainComplexπ_comp_relativeAffineSingularChainMap_comp_inv`),
-and `TopCat.singularChainComplexπOfSubset_tensorHom_singularChainComplexπOfSubset_shufflePair`
-writes the shuffle map of the pairs as the shuffle map followed by the quotient map. The change of
-coefficients along the unitor commutes with the quotient map
-(`TopPair.singularChainComplexπOfSubset_coefficient_naturality`), which turns the shuffle map into
-Tau Ceti's cross product `TauCeti.singularCrossProduct`. What remains is the absolute statement
-for the polyhedra `|M|` and `|M'|`, which follows from that for `|K|` and `|K'|` by the naturality
-of the cross product, `TauCeti.singularCrossProduct_naturality`, along the inclusions of the
-polyhedra, since these inclusions are injective on chains.
+The proof passes to chains of the spaces through the quotient maps. On classes of supported
+chains, the relative affine chain map is the class of the affine chain in the polyhedron:
+`relativeOrderedSimplicialChainComplexπ_relativeAffineSingularChainMap_ofSubsetPreimageValIso_inv`
+and its elementwise form
+`TauCeti.relativeAffineSingularChainMap_comp_ofSubsetPreimageValIso_inv_f_quotientMk`.
+On the chains of the spaces, the shuffle map of the pairs followed by the change of coefficients
+along the unitor is Tau Ceti's cross product `TauCeti.singularCrossProduct` followed by the
+quotient map (`TopCat.singularChainComplexπOfSubset_tensorHom_shufflePair_leftUnitor`). What
+remains is the absolute statement for the polyhedra `|M|` and `|M'|`
+(`TauCeti.OrderedSimplicialChain.singularCrossProduct_affineSingularChainMapOn`), which follows
+from that for `|K|` and `|K'|` by the naturality of the cross product,
+`TauCeti.singularCrossProduct_naturality`, along the inclusions of the polyhedra, since these
+inclusions are injective on chains.
 
 ## Main results
 
-* `TauCeti.relativeOrderedSimplicialChainComplexπ_comp_relativeAffineSingularChainMap_comp_inv`:
-  the relative affine chain map, moved to the pair `(|M|, A)`, on classes of supported chains.
+* `relativeOrderedSimplicialChainComplexπ_relativeAffineSingularChainMap_ofSubsetPreimageValIso_inv`
+  describes the relative affine chain map, moved to the pair `(|M|, A)`, on classes of supported
+  chains.
+* `TauCeti.OrderedSimplicialChain.singularCrossProduct_affineSingularChainMapOn`: the cross
+  product of the affine chains in the polyhedra of `M` and `M'` is the affine chain of the
+  staircase product in the polyhedron of the staircase product.
 * `TauCeti.OrderedSimplicialChain.shufflePair_relativeAffineSingularChainMap`: the shuffle map of
   the pairs carries the relative affine chains of `x` and `y` to the relative affine chain of
   their relative staircase product.
@@ -80,7 +86,8 @@ variable {ι : Type u} [LinearOrder ι] {K : _root_.AbstractSimplicialComplex ι
 pair of the polyhedron of `M` and the preimage of the polyhedron of `L`, sends the class of a chain
 supported on `M` to the class of its affine chain in the polyhedron of `M`. -/
 @[reassoc]
-theorem relativeOrderedSimplicialChainComplexπ_comp_relativeAffineSingularChainMap_comp_inv
+theorem
+    relativeOrderedSimplicialChainComplexπ_relativeAffineSingularChainMap_ofSubsetPreimageValIso_inv
     (h : L ≤ M) :
     relativeOrderedSimplicialChainComplexπ k M L ≫ relativeAffineSingularChainMap k h ≫
         TopPair.singularChainComplexMap (TopPair.ofSubsetPreimageValIso
@@ -100,10 +107,10 @@ theorem relativeOrderedSimplicialChainComplexπ_comp_relativeAffineSingularChain
   exact congrArg (affineSingularChainMapOn K k M ≫ ·) this.symm
 
 /-- The elementwise form of
-`relativeOrderedSimplicialChainComplexπ_comp_relativeAffineSingularChainMap_comp_inv`, on the class
-of a chain supported on `M`. -/
-private theorem relativeAffineSingularChainMap_comp_inv_f_mk (h : L ≤ M) {p : ℕ}
-    (x : supportedOn K k M p) :
+`relativeOrderedSimplicialChainComplexπ_relativeAffineSingularChainMap_ofSubsetPreimageValIso_inv`,
+on the class of a chain supported on `M`. -/
+theorem relativeAffineSingularChainMap_comp_ofSubsetPreimageValIso_inv_f_quotientMk (h : L ≤ M)
+    {p : ℕ} (x : supportedOn K k M p) :
     ((relativeAffineSingularChainMap k h ≫ TopPair.singularChainComplexMap
         (TopPair.ofSubsetPreimageValIso (X := TopCat.of (Realization K))
           (realizationPolyhedron_mono h)).inv (ModuleCat.of k k)).f p).hom
@@ -112,35 +119,12 @@ private theorem relativeAffineSingularChainMap_comp_inv_f_mk (h : L ≤ M) {p : 
         (Subtype.val ⁻¹' realizationPolyhedron K L :
           Set (TopCat.of (realizationPolyhedron K M)))).f p).hom
         (((affineSingularChainMapOn K k M).f p).hom x) := by
-  have := congrArg (fun φ ↦ (φ.f p).hom x)
-    (relativeOrderedSimplicialChainComplexπ_comp_relativeAffineSingularChainMap_comp_inv (k := k) h)
+  have := congrArg (fun φ ↦ (φ.f p).hom x) <|
+    relativeOrderedSimplicialChainComplexπ_relativeAffineSingularChainMap_ofSubsetPreimageValIso_inv
+      (k := k) h
   simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
     relativeOrderedSimplicialChainComplexπ_f_apply] at this
   exact this
-
-/-- The elementwise form of
-`relativeOrderedSimplicialChainComplexπ_comp_relativeAffineSingularChainMap`, on the class of a
-chain supported on `M`. -/
-private theorem relativeAffineSingularChainMap_f_quotientMk (h : L ≤ M) {p : ℕ}
-    (x : supportedOn K k M p) :
-    ((relativeAffineSingularChainMap k h).f p).hom (Submodule.Quotient.mk x) =
-      (((realizationPolyhedronPair K h).singularChainComplexπ (ModuleCat.of k k)).f p).hom
-        (((affineSingularChainMapOn K k M).f p).hom x) := by
-  have := congrArg (fun φ ↦ (φ.f p).hom x)
-    (relativeOrderedSimplicialChainComplexπ_comp_relativeAffineSingularChainMap (R := k) h)
-  simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
-    relativeOrderedSimplicialChainComplexπ_f_apply] at this
-  exact this
-
-/-- The inclusion of the polyhedron of `M` into `|K|` carries the affine chain in the polyhedron of
-a chain supported on `M` to its affine chain in `|K|`. -/
-private theorem singularChains_map_subtypeVal_affineSingularChainMapOn {p : ℕ}
-    (x : supportedOn K k M p) :
-    (((singularChains k).map (TopCat.ofHom (ContinuousMap.subtypeVal
-        (realizationPolyhedron K M)))).f p).hom (((affineSingularChainMapOn K k M).f p).hom x) =
-      affineSingularChainLinearMap K k p x := by
-  rw [affineSingularChainMapOn_f, ModuleCat.hom_ofHom]
-  exact LinearMap.congr_fun (chainComplexMap_subtypeVal_comp_affineSingularChainLinearMapIn _) x
 
 end TauCeti
 
@@ -172,8 +156,11 @@ private theorem orderedProdLexPolyhedronPairIso_hom_fst_comp_subtypeVal
 /-- The **cross product of affine chains in polyhedra**: the cross product of the affine chains in
 the polyhedra of `M` and `M'` of chains `x` and `y` supported on `M` and `M'`, carried to the
 polyhedron of the staircase product by `orderedProdLexPolyhedronPairIso`, is the affine chain in
-that polyhedron of their staircase product. -/
-private theorem singularCrossProduct_affineSingularChainMapOn
+that polyhedron of their staircase product. This is the form of
+`singularCrossProduct_affineSingularChainLinearMap` for polyhedra. The families `L` and `L'` and
+the hypotheses `h` and `h'` play no part in the statement except through the map on ambient
+spaces, which is that of `orderedProdLexPolyhedronPairIso`. -/
+theorem singularCrossProduct_affineSingularChainMapOn
     (hprod : (K.orderedProd K').faces.Finite) (h : L ≤ M) (h' : L' ≤ M')
     (x : supportedOn K k M p) (y : supportedOn K' k M' q) :
     ((singularCrossProduct k (TopCat.of (realizationPolyhedron K M))
@@ -248,15 +235,12 @@ private theorem singularChainComplexπOfSubset_tensorHom_shufflePair_comp
         (singularChains k).map
           (TopPair.Hom.fst (K.orderedProdLexPolyhedronPairIso K' hprod h h').hom)) ≫
         TopPair.singularChainComplexπFst (ModuleCat.of k k) _ := by
-  rw [
-    TopCat.singularChainComplexπOfSubset_tensorHom_singularChainComplexπOfSubset_shufflePair_assoc,
-    ← TopPair.singularChainComplexπOfSubset_coefficient_naturality_assoc]
-  refine (congrArg (_ ≫ _ ≫ ·) (TopPair.singularChainComplexπFst_pair_naturality
+  rw [TopCat.singularChainComplexπOfSubset_tensorHom_shufflePair_leftUnitor_assoc]
+  refine (congrArg (_ ≫ ·) (TopPair.singularChainComplexπFst_pair_naturality
     (ModuleCat.of k k) (K.orderedProdLexPolyhedronPairIso K' hprod h h').hom).symm).trans ?_
-  rw [singularCrossProduct_def]
-  -- the two sides differ by associativity, and by `ModuleCat.of k k` against `𝟙_ (ModuleCat k)`
-  -- and `(singularChains k).map` against `SSet.chainComplexMap`, which agree by unfolding
-  exact ((Category.assoc _ _ _).trans (Category.assoc _ _ _)).symm
+  -- the two sides differ by associativity, and by `(singularChains k).map` against
+  -- `SSet.chainComplexMap`, which agree by unfolding
+  exact (Category.assoc _ _ _).symm
 
 /-- **The shuffle map of pairs on relative affine chains.** Let `x` be a relative ordered `p`-chain
 of `(M, L)` and `y` a relative ordered `q`-chain of `(M', L')`, with `L ≤ M` and `L' ≤ M'`. Their
@@ -294,7 +278,8 @@ theorem shufflePair_relativeAffineSingularChainMap (hprod : (K.orderedProd K').f
         (p + q)).hom (relativeStaircaseProd k M L M' L' x y) := by
   induction x using Submodule.Quotient.induction_on with | H x =>
   induction y using Submodule.Quotient.induction_on with | H y =>
-  rw [relativeAffineSingularChainMap_comp_inv_f_mk, relativeAffineSingularChainMap_comp_inv_f_mk,
+  rw [relativeAffineSingularChainMap_comp_ofSubsetPreimageValIso_inv_f_quotientMk,
+    relativeAffineSingularChainMap_comp_ofSubsetPreimageValIso_inv_f_quotientMk,
     relativeStaircaseProd_mk, relativeAffineSingularChainMap_f_quotientMk]
   -- the chain modules of the pairs are those of `TopPair.singularChainComplexπOfSubset` only up
   -- to unfolding, so `rw` does not see the pure tensor
