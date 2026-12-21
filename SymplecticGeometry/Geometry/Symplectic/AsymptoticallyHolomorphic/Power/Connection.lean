@@ -185,13 +185,13 @@ every `α`, at each point `x` it is the operator `d + i k σ_x^* α` read in the
 has this form in every local section of `P` (`SymplecticGeometry.powerConnection_apply_frame`). -/
 def powerConnection : CovariantDerivative IB (𝕃 k) (PowerBundle P k) :=
   AssociatedBundle.covariantDerivative
-    (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) α)
+    (SmoothForm.mapCoeff realToCircleLieAlgebra α)
 
 /-- `D_k` is Tau Ceti's covariant derivative on the associated bundle for the form `α ξ₀`, where
 `ξ₀ = circleLieGenerator`. -/
 theorem powerConnection_def :
     powerConnection α k = AssociatedBundle.covariantDerivative
-      (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel) α) :=
+      (SmoothForm.mapCoeff realToCircleLieAlgebra α) :=
   (rfl)
 
 /-- At `x`, `D_k` is the flat derivative of the preferred frame of `PowerBundle P k` at `x` plus
@@ -209,7 +209,7 @@ theorem powerConnection_apply (s : Π x, PowerBundle P k x) (x : B) :
   ext v
   rw [AssociatedBundle.connectionTerm_apply_apply, AssociatedBundle.localPotential_apply,
     SmoothForm.coe_mapCoeff, TauCeti.mpullback_mapCoeff,
-    RoughForm.mapCoeff_apply, ContinuousLinearMap.toSpanSingleton_apply,
+    RoughForm.mapCoeff_apply, realToCircleLieAlgebra_apply_eq_smul,
     smul_circleLieGeneratorModel,
     CharacterLine.fundamentalLinearMap_smul_circleLieGenerator, powerConnectionForm_apply]
   rw [AssociatedBundle.trivializationAt_symmL_smul, e.symmL_continuousLinearMapAt hxe]
@@ -311,7 +311,7 @@ theorem powerConnection_apply_frame (hα : IsCircleConnectionForm α) {σ : ∀ 
   rw [powerConnection_def, AssociatedBundle.covariantDerivative_apply_of_eventuallyEq_mk
       (isConnectionForm_mapCoeff_iff.2 hα) hσ hf hs v,
     SmoothForm.coe_mapCoeff, TauCeti.mpullback_mapCoeff, RoughForm.mapCoeff_apply,
-    ContinuousLinearMap.toSpanSingleton_apply, smul_circleLieGeneratorModel,
+    realToCircleLieAlgebra_apply_eq_smul, smul_circleLieGeneratorModel,
     CharacterLine.fundamentalLinearMap_smul_circleLieGenerator]
 
 /-! ### Smoothness -/
@@ -402,6 +402,7 @@ theorem curvatureOperator_powerConnection_of_frame [CompleteSpace EB]
     AssociatedBundle.curvatureOperator_covariantDerivative_of_eventuallyEq_mk
       (GroupLieAlgebra.bracketL (𝓡 1) Circle) GroupLieAlgebra.bracketL_apply_eq_lie
       (isConnectionForm_mapCoeff_iff.2 hα) hσ hf hX hY hs,
+    realToCircleLieAlgebra_eq_toSpanSingleton,
     gaugeCurvature_mapCoeff_toSpanSingleton _ (GroupLieAlgebra.bracketL_self _),
     SmoothForm.coe_mapCoeff, TauCeti.mpullback_mapCoeff, RoughForm.mapCoeff_apply,
     ContinuousLinearMap.toSpanSingleton_apply, smul_circleLieGeneratorModel,
