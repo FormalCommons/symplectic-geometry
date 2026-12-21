@@ -19,6 +19,8 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Tangent
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Geometry.Manifold.Morse.ChartHessian
+import SymplecticGeometry.Geometry.Manifold.Morse.Stable.ChartChange
+import TauCeti.Topology.Algebra.Module.Determinant
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
@@ -62,6 +64,9 @@ orient the Morse complex: by the orientations of the unstable manifolds at the c
 * `SymplecticGeometry.criticalHessian_apply_self_neg_of_mem_unstableTangent`: at a nondegenerate
   critical point `p`, the critical Hessian of `f` is negative definite on the unstable tangent
   space.
+* `SymplecticGeometry.unstableOrientationLineChartEquiv_trans_negativeChange`: for two Morse
+  charts `φ`, `φ'` at `p`, the isomorphism of the orientation line of `p` with that of `φ`, followed
+  by the transport along `TauCeti.MorseChart.negativeChange`, is the isomorphism with that of `φ'`.
 
 ## Implementation notes
 
@@ -69,6 +74,19 @@ That `SymplecticGeometry.unstableTangentChartEquiv` is injective is
 `TauCeti.MorseChart.injective_negativeCoord_mfderiv_of_criticalHessian_neg`, applied to the
 unstable tangent space, on which the Hessian is negative definite; both spaces have dimension the
 Morse index.
+
+The two isomorphisms of the unstable tangent space with the coordinates of negative weight of `φ'`
+that `SymplecticGeometry.unstableOrientationLineChartEquiv_trans_negativeChange` compares differ
+in general. They are the ends `s = 0` and `s = 1` of the family
+`v ↦ φ'.negativeCoord (D (P (dφ v) + s (dφ v - P (dφ v))))`, where `D` is the derivative at `0` of
+the transition map `φ' ∘ φ⁻¹` and `P` the projection onto the coordinates of negative weight of
+`φ`. Each member is injective
+(`TauCeti.MorseChart.injective_negativeCoord_fderiv_transition_mfderiv_of_criticalHessian_neg`), so,
+composed with the inverse of the end `s = 0`, the family keeps a positive determinant
+(`TauCeti.det_pos_of_continuous_of_forall_det_ne_zero`), and the two ends carry each orientation to
+the same orientation (`Orientation.map_eq_map_iff_det_pos`). That `s = 1` gives the map of `φ'` is
+the chain rule `TauCeti.MorseChart.mfderiv_eq_fderiv_comp`, a step of Tau Ceti's
+`TauCeti.Geometry.Manifold.Morse.Stable.ChartChange` that the library copies.
 
 ## References
 
@@ -208,6 +226,84 @@ theorem unstableOrientationLineChartEquiv_apply {p : M}
     (unstableOrientationLineChartEquiv g hf hp φ R c : _ → R) o =
       (c : _ → R) (Orientation.map _ (unstableTangentChartEquiv g hf hp φ).symm o) := by
   rw [unstableOrientationLineChartEquiv, LinearEquiv.orientationLineCongr_apply]
+
+variable {g hf} in
+/-- **The chart isomorphisms of the orientation line agree.** For two Morse charts `φ`, `φ'` at a
+nondegenerate critical point `p`, the isomorphism of the orientation line of `p` with that of `φ`,
+followed by the transport along the change of negative coordinates `φ.negativeChange φ'`, is the
+isomorphism of the orientation line of `p` with that of `φ'`. The two underlying isomorphisms of
+the unstable tangent space with the coordinates of negative weight of `φ'` differ in general, but
+they carry each orientation to the same orientation. -/
+theorem unstableOrientationLineChartEquiv_trans_negativeChange {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) (φ φ' : MorseChart E f p)
+    (R : Type*) [Ring R] :
+    (unstableOrientationLineChartEquiv g hf hp φ R).trans
+        ((φ.negativeChange φ').orientationLineCongr R) =
+      unstableOrientationLineChartEquiv g hf hp φ' R := by
+  set S := (unstableTangentChartEquiv g hf hp φ).trans (φ.negativeChange φ')
+  set T := unstableTangentChartEquiv g hf hp φ'
+  -- The maps `K s` join `S = K 0` to `T = K 1` through injective maps (by
+  -- `TauCeti.MorseChart.injective_negativeCoord_fderiv_transition_mfderiv_of_criticalHessian_neg`).
+  set P : E →ₗ[ℝ] E := φ.negativeExtend ∘ₗ φ.negativeCoord
+  let Q (s : ℝ) : E →ₗ[ℝ] E := P + s • (LinearMap.id - P)
+  have hQ (s : ℝ) (u : E) : Q s u = P u + s • (u - P u) := by simp [Q]
+  let J : unstableTangent g hf p →ₗ[ℝ] E :=
+    (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart p).toLinearMap ∘ₗ (unstableTangent g hf p).subtype
+  have hJ (v : unstableTangent g hf p) : J v = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart p v :=
+    LinearMap.comp_apply _ _ _
+  let K (s : ℝ) : unstableTangent g hf p →ₗ[ℝ] ({i // φ'.weight i < 0} → ℝ) :=
+    φ'.negativeCoord ∘ₗ (fderiv ℝ (φ.toChart.symm.trans φ'.toChart) 0).toLinearMap ∘ₗ
+      Q s ∘ₗ J
+  have hK (s : ℝ) (v : unstableTangent g hf p) : K s v = φ'.negativeCoord
+      (fderiv ℝ (φ.toChart.symm.trans φ'.toChart) 0 (P (J v) + s • (J v - P (J v)))) := by
+    simp only [K, LinearMap.comp_apply, ContinuousLinearMap.coe_coe]
+    rw [hQ]
+  have hK0 : K 0 = S := by
+    ext v : 1
+    rw [hK, zero_smul, add_zero, hJ, LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
+      unstableTangentChartEquiv_apply, MorseChart.negativeChange_apply]
+    -- `P` is `φ.negativeExtend ∘ₗ φ.negativeCoord`.
+    exact congrArg (fun u ↦ φ'.negativeCoord (fderiv ℝ (φ.toChart.symm.trans φ'.toChart) 0 u))
+      (LinearMap.comp_apply _ _ _)
+  have hK1 : K 1 = T := by
+    ext v : 1
+    rw [hK, one_smul, add_sub_cancel, hJ, LinearEquiv.coe_toLinearMap,
+      unstableTangentChartEquiv_apply, φ.mfderiv_eq_fderiv_comp φ' φ.mem_source, φ.apply_self]
+  have hKs (s : ℝ) : K s = K 0 + s • (K 1 - K 0) := by
+    ext v : 1
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sub_apply, hK, map_add,
+      map_smul, map_sub, zero_smul, one_smul, add_zero]
+    module
+  let A (t : unitInterval) : ({i // φ'.weight i < 0} → ℝ) →L[ℝ] ({i // φ'.weight i < 0} → ℝ) :=
+    LinearMap.toContinuousLinearMap (K t ∘ₗ S.symm.toLinearMap)
+  have hA : Continuous A := by
+    have h (t : unitInterval) : A t = LinearMap.toContinuousLinearMap (K 0 ∘ₗ S.symm.toLinearMap) +
+        (t : ℝ) • LinearMap.toContinuousLinearMap ((K 1 - K 0) ∘ₗ S.symm.toLinearMap) := by
+      rw [← map_smul, ← map_add, ← LinearMap.smul_comp, ← LinearMap.add_comp, ← hKs]
+    exact (continuous_congr h).2 (by fun_prop)
+  have hdet (t : unitInterval) : (A t).det = LinearMap.det (K t ∘ₗ S.symm.toLinearMap) := by
+    rw [ContinuousLinearMap.det, LinearMap.coe_toContinuousLinearMap]
+  have hne (t : unitInterval) : (A t).det ≠ 0 := by
+    rw [hdet, ne_eq, LinearMap.det_eq_zero_iff_ker_ne_bot, not_not, LinearMap.ker_eq_bot]
+    refine (φ.injective_negativeCoord_fderiv_transition_mfderiv_of_criticalHessian_neg φ'
+      (fun _ hv hv0 ↦ criticalHessian_apply_self_neg_of_mem_unstableTangent hp hv hv0) ?_).comp
+      S.symm.injective
+    nlinarith [unitInterval.nonneg t, unitInterval.le_one t]
+  have h₀ : 0 < (A 0).det := by
+    rw [hdet, Set.Icc.coe_zero, hK0, ← LinearEquiv.coe_trans, LinearEquiv.symm_trans_self,
+      LinearEquiv.refl_toLinearMap, LinearMap.det_id]
+    exact one_pos
+  have h₁ := det_pos_of_continuous_of_forall_det_ne_zero hA hne h₀ 1
+  rw [hdet, Set.Icc.coe_one, hK1, ← LinearEquiv.coe_trans] at h₁
+  have hmap (o : Orientation ℝ ({i // φ'.weight i < 0} → ℝ)
+      (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p))) :
+      Orientation.map _ S.symm o = Orientation.map _ T.symm o := by
+    refine (o.map_eq_map_iff_det_pos S.symm T.symm ?_).2 (by rwa [LinearEquiv.symm_symm])
+    rw [Fintype.card_fin, φ'.finrank_negativeWeight_fun]
+  rw [unstableOrientationLineChartEquiv, unstableOrientationLineChartEquiv,
+    ← LinearEquiv.orientationLineCongr_trans]
+  ext c o
+  rw [LinearEquiv.orientationLineCongr_apply, LinearEquiv.orientationLineCongr_apply, hmap]
 
 end SymplecticGeometry
 
