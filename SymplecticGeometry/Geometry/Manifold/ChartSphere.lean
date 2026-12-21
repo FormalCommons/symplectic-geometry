@@ -369,8 +369,8 @@ theorem range_mfderiv_chartSphereFamily_fst [IsManifold I 1 M] (hr : r ≠ 0)
     -- by definition.
     rfl
 
-/-- **Each sphere of the family is a smooth embedding.** On a `C^m` manifold without boundary
-modelled on a finite-dimensional space, `1 ≤ m`, for `A` injective and `r ≠ 0`, if the sphere
+/-- **Each sphere of the family is a smooth embedding.** Let `E` be finite-dimensional, `1 ≤ m`, and
+`M` a boundaryless `C^m` manifold. For `A` injective and `r ≠ 0`, if the sphere
 `y ↦ chartSphereCoord I x A r y s` lies in the target of the extended chart at `x`, then
 `y ↦ chartSphereFamily I x A r U (y, s)` is a `C^m` embedding of the unit sphere into `M`. No
 separation axiom on `M` is needed. -/
