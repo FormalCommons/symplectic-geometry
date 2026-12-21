@@ -158,10 +158,9 @@ polyhedron of its subcomplex. -/
 theorem preimage_Iic (s : X.Idx) :
     X.stratum ⁻¹' Iic s =
       X.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
-        (X.subcomplex s) := by
-  rw [X.triangulation.e.image_eq_preimage_symm]
-  ext x
-  exact (X.stratum_le_iff x s).trans AbstractSimplicialComplex.mem_realizationPolyhedron.symm
+        (X.subcomplex s) :=
+  Set.ext fun x =>
+    (X.stratum_le_iff x s).trans X.triangulation.mem_image_e_realizationPolyhedron.symm
 
 /-- The closed strata of a cell are closed. -/
 theorem isClosed_preimage_Iic (s : X.Idx) : IsClosed (X.stratum ⁻¹' Iic s) := by
@@ -234,7 +233,7 @@ poset are the closed stratum and `Iic s` by definition. -/
 def face (s : X.Idx) : PLCell.{u} where
   carrier := X.stratum ⁻¹' Iic s
   triangulation := X.triangulation.restrict (X.subcomplex s) (X.subcomplex_le s)
-    (X.stratum ⁻¹' Iic s) fun x => X.stratum_le_iff x s
+    (X.stratum ⁻¹' Iic s) (X.preimage_Iic s)
   Idx := Iic s
   stratum := (Iic s).restrictPreimage X.stratum
   subcomplex t := (X.subcomplex t).restrict (X.subcomplex s).vertices
@@ -244,7 +243,7 @@ def face (s : X.Idx) : PLCell.{u} where
   stratum_le_iff x t := by
     refine Subtype.coe_le_coe.symm.trans ((X.stratum_le_iff x t).trans ?_)
     rw [← X.triangulation.map_support_restrict_e_symm (X.subcomplex_le s)
-      (A := X.stratum ⁻¹' Iic s) (fun x => X.stratum_le_iff x s) x]
+      (A := X.stratum ⁻¹' Iic s) (X.preimage_Iic s) x]
     exact (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ _).symm
   closure_preimage_singleton t := by
     rw [Topology.IsInducing.subtypeVal.closure_eq_preimage_closure_image,
@@ -295,7 +294,7 @@ theorem strictMono_faceVertexEmb : StrictMono (X.faceVertexEmb s) := Subtype.val
 the subcomplex of `s`. -/
 theorem face_triangulation :
     (X.face s).triangulation = X.triangulation.restrict (X.subcomplex s) (X.subcomplex_le s)
-      (X.stratum ⁻¹' Iic s) fun x => X.stratum_le_iff x s :=
+      (X.stratum ⁻¹' Iic s) (X.preimage_Iic s) :=
   (rfl)
 
 /-- The stratification of the face of `X` at `s` is that of `X`, restricted to the closed stratum
@@ -345,7 +344,7 @@ the face of `X` at `s` are those of `x` in `X`. -/
 theorem face_e_symm_val (x : X.face s) :
     Finsupp.mapDomain (X.faceVertexEmb s) ((X.face s).triangulation.e.symm x).val =
       (X.triangulation.e.symm x.val).val :=
-  X.triangulation.restrict_e_symm_val (X.subcomplex_le s) (fun x => X.stratum_le_iff x s) x
+  X.triangulation.restrict_e_symm_val (X.subcomplex_le s) (X.preimage_Iic s) x
 
 /-- The point of `X` given by a point `y` of the realization of the complex of the face of `X`
 at `s` has the barycentric coordinates of `y`, pushed forward along the inclusion of
@@ -354,7 +353,7 @@ theorem symm_face_e_val (y : AbstractSimplicialComplex.Realization (X.face s).tr
     (X.triangulation.e.symm ((X.face s).triangulation.e y).val).val =
       Finsupp.mapDomain (X.faceVertexEmb s) y.val :=
   X.triangulation.symm_restrict_e_val (X.subcomplex_le s) (A := X.stratum ⁻¹' Iic s)
-    (fun x => X.stratum_le_iff x s) y
+    (X.preimage_Iic s) y
 
 /-- The stratification of the face of `X` at `s` is the restriction of the stratification of `X`
 to the closed stratum of `s` (`TauCeti.IsStratification.restrictPreimage`). -/
@@ -365,7 +364,7 @@ theorem isStratification_face :
 /-- The inclusion of the face of `X` at `s` into `X` is piecewise linear. -/
 theorem isPLMap_face_val :
     (X.face s).triangulation.IsPLMap X.triangulation (Subtype.val : X.face s → X) :=
-  X.triangulation.isPLMap_restrict_val (X.subcomplex_le s) fun x => X.stratum_le_iff x s
+  X.triangulation.isPLMap_restrict_val (X.subcomplex_le s) (X.preimage_Iic s)
 
 /-- The inclusion of the face of `X` at `s` into `X` maps the stratum of index `t` of the face
 onto the stratum of index `t` of `X`. -/

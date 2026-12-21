@@ -14,6 +14,7 @@ public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.
 import SymplecticGeometry.Algebra.Homology.ShortComplex.HomologicalComplex
 import TauCeti.Algebra.Homology.ComplexShape.Basic
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.AlternatingIncidence
+import TauCeti.AlgebraicTopology.Singular.ReducedRelative
 
 /-!
 # The class of the affine simplex of a cell in the cellular chain group
@@ -57,6 +58,16 @@ increasing vertex map `TauCeti.modelMap c` onto any cell `c`, next to Tau Ceti's
 follows the way Tau Ceti defines `TauCeti.realizationFaceIncidence` and proves
 `TauCeti.cellularIncidence_realization_face_eq_neg_one_pow_mul_realizationFaceIncidence`.
 
+In degree `0` the class of a `0`-cell is its cellular basis vector `TauCeti.cellularChainBasis`
+(`AbstractSimplicialComplex.RealizationCell.affineCellularClass_eq_cellularChainBasis`): both are
+the class of the vertex of the cell, since the affine simplex of a `0`-cell is the constant
+simplex at its vertex, and the characteristic map of a `0`-cell sends the point of `D⁰` there
+(`AbstractSimplicialComplex.RealizationCell.characteristicMap_zero`).
+The proof goes through Tau Ceti's description of the basis vector by the characteristic map,
+`TauCeti.cellularChainBasis_eq_singularHomologyMap_characteristicCellPairMap`, and of the
+generator of `H₀(D⁰, ∅)` as the class of the point,
+`TauCeti.singularHomologyDiskBoundaryPairIso_zero_inv`.
+
 ## Main definitions and results
 
 * `AbstractSimplicialComplex.RealizationCell.affineSimplexMap_mem_skeletonLT`: the closed simplex
@@ -73,6 +84,8 @@ follows the way Tau Ceti defines `TauCeti.realizationFaceIncidence` and proves
   of the cell of all vertices of the standard `n`-simplex.
 * `AbstractSimplicialComplex.RealizationCell.affineCellularClass_eq_smul_cellularChainBasis`: the
   class of every `n`-cell of every complex is `tₙ` times its cellular basis vector.
+* `AbstractSimplicialComplex.RealizationCell.affineCellularClass_eq_cellularChainBasis`: for a
+  `0`-cell it is the cellular basis vector of the cell.
 
 ## References
 
@@ -188,6 +201,74 @@ theorem affineCellularClass_eq_relClass (c : RealizationCell K (n + 1)) :
   -- `SSetPair.chainComplex` on the right, and the degree below `n + 1` is `n + 1 - 1` on the left.
   erw [SSetPair.relClass_def]
   rfl
+
+section Zero
+
+/-- The characteristic map of a `0`-cell `c` is constant at the vertex of `c`. -/
+theorem characteristicMap_zero (c : RealizationCell K 0) (x : Fin 0 → ℝ) :
+    c.characteristicMap x = AbstractSimplicialComplex.vertex K (c.vertexEmbedding 0) := by
+  have hc : c.val.val = {c.vertexEmbedding 0} :=
+    (congrArg (fun d ↦ d.val.val) c.eq_vertex).trans (vertex_val K _)
+  refine Realization.eq_vertex_of_support_eq K _ ?_
+  rw [← hc]
+  have h := c.characteristicMap.map_source
+    (by rw [characteristicMap_source]; exact Metric.mem_ball_self one_pos)
+  rw [characteristicMap_target] at h
+  rwa [Subsingleton.elim x 0]
+
+/-- The affine singular simplex of a `0`-cell `c` in the `0`-skeleton is the `0`-simplex at the
+image of the point of the disk `D⁰` under the characteristic map of the CW cell of `c`. -/
+theorem affineSingularSimplexOn_skeletonLT_eq_toSSetObj₀Equiv_symm (c : RealizationCell K 0) :
+    letI := realizationCWComplex K
+    c.affineSingularSimplexOn c.affineSimplexMap_mem_skeletonLT = TopCat.toSSetObj₀Equiv.symm
+      (TopPair.Hom.fst (characteristicCellPairMap (univ : Set (Realization K))
+        ((realizationCellEquiv K 0).symm c)) (diskCenter 0)) := by
+  let := realizationCWComplex K
+  apply TopCat.toSSetObj₀Equiv.injective
+  rw [Equiv.apply_symm_apply, TopCat.toSSetObj₀Equiv_apply, affineSingularSimplexOn_def,
+    Equiv.apply_symm_apply]
+  apply Subtype.ext
+  rw [coe_characteristicCellPairMap_fst_diskCenter]
+  rw [ContinuousMap.coe_codRestrict_apply, map_realizationCellEquiv_symm,
+    Subsingleton.elim default (StdSimplex.single 0), affineSimplexMap_single]
+  exact (characteristicMap_zero c _).symm
+
+/-- In degree `0`, the class of the affine simplex of a `0`-cell `c` is the image in relative
+homology of the class `SSet.ιHomology₀` of its affine singular simplex, a vertex of the singular
+simplicial set of the `0`-skeleton, evaluated at `1 : R`. -/
+theorem affineCellularClass_zero_eq_ιHomology₀ (c : RealizationCell K 0) :
+    letI := realizationCWComplex K
+    c.affineCellularClass R =
+      ModuleCat.Hom.hom (SSet.ιHomology₀ (ModuleCat.of R R)
+          (c.affineSingularSimplexOn c.affineSimplexMap_mem_skeletonLT) ≫
+        (skeletonPair (univ : Set (Realization K)) 0).singularHomologyπ (ModuleCat.of R R) 0)
+        (1 : R) :=
+  -- The relative chains of the pair are written `TopPair.singularChainComplex` in
+  -- `affineCellularClass` and `SSetPair.chainComplex` in `SSetPair.ιHomology₀_homologyπ`, and
+  -- the degree below `0` is `0 - 1` in the former; these agree only up to unfolding. The map
+  -- `TopPair.singularHomologyπ` abbreviates `SSetPair.homologyπ` of the singular pair.
+  (affineCellularClass_def R c).trans
+    (ConcreteCategory.congr_hom (SSetPair.ιHomology₀_homologyπ _ _) 1).symm
+
+/-- **The class of the affine simplex of a `0`-cell is its cellular basis vector.** Both are the
+class of the vertex of `c` in `H₀(|K|⁰, ∅; R)`: the affine singular simplex of a `0`-cell is
+the constant simplex at its vertex, and the characteristic map of its CW cell sends the point of
+`D⁰` to the same vertex. -/
+theorem affineCellularClass_eq_cellularChainBasis (c : RealizationCell K 0) :
+    letI := realizationCWComplex K
+    c.affineCellularClass R =
+      cellularChainBasis (univ : Set (Realization K)) R 0 ((realizationCellEquiv K 0).symm c) := by
+  let := realizationCWComplex K
+  have h := TopPair.singularHomology₀Section_singularHomologyMap (diskBoundaryPair 0)
+    (ModuleCat.of R R) (characteristicCellPairMap (univ : Set (Realization K))
+      ((realizationCellEquiv K 0).symm c)) (diskCenter 0) _ rfl
+  rw [cellularChainBasis_eq_singularHomologyMap_characteristicCellPairMap,
+    singularHomologyDiskBoundaryPairIso_zero_inv]
+  refine Eq.trans ?_ (ConcreteCategory.congr_hom h 1).symm
+  rw [singularHomology₀Section_def, ← affineSingularSimplexOn_skeletonLT_eq_toSSetObj₀Equiv_symm]
+  exact affineCellularClass_zero_eq_ιHomology₀ R c
+
+end Zero
 
 /-- **The cellular differential of the class of the affine simplex of a cell.** The cellular
 differential `Hₙ₊₁(|K|ⁿ⁺¹, |K|ⁿ; R) ⟶ Hₙ(|K|ⁿ, |K|ⁿ⁻¹; R)` sends the class of the affine simplex

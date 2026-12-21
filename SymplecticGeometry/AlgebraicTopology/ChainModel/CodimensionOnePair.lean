@@ -126,12 +126,13 @@ theorem lowerStrataSubcomplex_le_pseudomanifoldBoundary (t s : X.Idx) :
 
 variable {X} in
 /-- If `X.dim s = X.dim t + 1`, a point lies in a closed stratum below `s` but not in the open
-stratum of `t` exactly when its barycentric coordinates are supported on a face of
-`PLCell.lowerStrataSubcomplex t s`. -/
+stratum of `t` exactly when it corresponds, under the triangulation homeomorphism, to a point of
+the polyhedron of `PLCell.lowerStrataSubcomplex t s`. -/
 theorem stratum_lt_and_ne_iff {t s : X.Idx} (hdim : X.dim s = X.dim t + 1) (x : X) :
     X.stratum x < s ∧ X.stratum x ≠ t ↔
-      (X.triangulation.e.symm x).val.support ∈ X.lowerStrataSubcomplex t s := by
-  rw [mem_lowerStrataSubcomplex]
+      X.triangulation.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron
+        X.triangulation.K (X.lowerStrataSubcomplex t s) := by
+  rw [AbstractSimplicialComplex.mem_realizationPolyhedron, mem_lowerStrataSubcomplex]
   refine ⟨fun ⟨hs, ht⟩ ↦ ⟨_, hs, ht, (X.stratum_le_iff x _).mp le_rfl⟩,
     fun ⟨r, hrs, hrt, hr⟩ ↦ ?_⟩
   have hxr := (X.stratum_le_iff x r).mpr hr
@@ -148,7 +149,9 @@ def lowerStrataPolyhedronPairIso {t s : X.Idx} (hdim : X.dim s = X.dim t + 1) :
     X.triangulation.K.realizationPolyhedronPair
         (X.lowerStrataSubcomplex_le_pseudomanifoldBoundary t s) ≅
       X.lowerStrataPair t s :=
-  polyhedronPairIso _ _ (X.stratum_lt_iff · s) (stratum_lt_and_ne_iff hdim)
+  polyhedronPairIso _ _ (X.preimage_Iio s) <| Set.ext fun x =>
+    ((stratum_lt_and_ne_iff hdim x).trans mem_realizationPolyhedron).trans
+      X.triangulation.mem_image_e_realizationPolyhedron.symm
 
 variable {X} in
 /-- On ambient spaces, `PLCell.lowerStrataPolyhedronPairIso` is the triangulation

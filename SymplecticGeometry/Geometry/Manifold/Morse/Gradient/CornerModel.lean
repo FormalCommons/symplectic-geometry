@@ -9,6 +9,7 @@ public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.Nonlinear
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelCrossing
 public import TauCeti.Dynamics.Flow.Stable
 import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ExitGraph
+import SymplecticGeometry.Analysis.SpecialFunctions.Log.ContinuousOn
 
 /-!
 # Glued chains through several boxes
@@ -607,7 +608,7 @@ theorem exists_negGradientFlow_eq_read_of_image_eq_boxExits (hΦ : D.ReadsFlow) 
   have hx : (h p τ v, v) ∈ boxExits (D.Φ j) (D.r j) (D.ρ₀ j) (-Real.log τ) (γ' p) :=
     hgraph τ hτ p hp ▸ mem_image_of_mem _ hv
   exact D.exists_negGradientFlow_eq_read_of_mem_boxExits hΦ hread
-    (hT.trans (le_neg.2 ((Real.log_le_iff_le_exp hτ.1).2 hτ.2))) hx
+    (hT.trans (Real.le_neg_log_of_le_exp_neg hτ.1 hτ.2)) hx
 
 /-- If each `Φ j` reads the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`),
 then in a chain with box times `≥ 0` the exit point of each box is the image of its entrance
