@@ -311,8 +311,8 @@ theorem range_toCurve : range x.toCurve =
 @[simp]
 theorem proj_toCurve (z : GluedCurve x.domain.data) :
     proj x.three_le_card (x.toCurve z) =
-      x.markedDomain.toModuli x.isStable_markedDomain :=
-  (TreeCurve.fiberHomeomorph x.isStable_markedDomain z).property
+      x.markedDomain.toModuli x.isStable_markedDomain := by
+  rw [toCurve_def, TreeCurve.proj_fiberHomeomorph]
 
 /-- **`toCurve` sends each mark to its section.** The mark of a label `l` goes to the value of
 the section `StableCurve.markSection l` of the universal curve at the point of the marked

@@ -139,8 +139,7 @@ theorem floerEnergyDensity_cylinderMap_nonneg (i : Fin (x.domain.length + 1)) (z
     0 ≤ ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
       (x.cylinderMap i) z :=
   ω.floerEnergyDensity_nonneg_of_floerOperator_eq_zero (σ.tames _)
-    ((x.contMDiff_cylinderMap i).mdifferentiable (by simp)).mdifferentiableAt
-    (x.floerOperator_cylinderMap i z)
+    (x.mdifferentiableAt_cylinderMap i z) (x.floerOperator_cylinderMap i z)
 
 /-- The energy of a cylinder is nonnegative. -/
 theorem cylinderEnergy_nonneg (i : Fin (x.domain.length + 1)) : 0 ≤ x.cylinderEnergy i := by

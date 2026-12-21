@@ -993,9 +993,11 @@ def fiberHomeomorph (hC : C.IsStable) :
     GluedCurve C.data ≃ₜ proj (C.three_le_card_of_isStable hC) ⁻¹' {C.toModuli hC} :=
   (continuous_toFiber hC).homeoOfEquivCompactToT2 (f := Equiv.ofBijective _ (toFiber_bijective hC))
 
+-- Not `@[simp]`, so that `proj_fiberHomeomorph` can be: once `fiberHomeomorph hC x` is unfolded,
+-- `hC` occurs only in proofs, from which `simp` cannot recover it to rewrite with
+-- `proj_toModuli_addMark`.
 /-- The value of `fiberHomeomorph` at `x` is `toFiber hC x`, the point of the tree `C.addMark x`
 with a new mark at `x` (`coe_toFiber`). -/
-@[simp]
 theorem fiberHomeomorph_apply (hC : C.IsStable) (x : GluedCurve C.data) :
     fiberHomeomorph hC x = toFiber hC x :=
   (rfl)
@@ -1038,6 +1040,7 @@ theorem fiberHomeomorph_mark (hC : C.IsStable) (i : L) :
 
 /-- **`fiberHomeomorph` lands in the fibre.** For a stable tree of spheres `C`, `proj` sends the
 image under `fiberHomeomorph` of each point of the glued curve to the point of `C`. -/
+@[simp]
 theorem proj_fiberHomeomorph (hC : C.IsStable) (x : GluedCurve C.data) :
     proj (C.three_le_card_of_isStable hC) (fiberHomeomorph hC x) = C.toModuli hC :=
   (fiberHomeomorph hC x).property
@@ -1135,9 +1138,10 @@ stable, forgetting along `e.optionMap` sends the image under `fiberHomeomorph` o
 stabilization takes no step (`stabilize_stabilizeMap_of_isStable`), so the contraction of
 `forget_fiberHomeomorph` is the identity. -/
 theorem forget_fiberHomeomorph_of_isStable_reindex {L' : Type*} [DecidableEq L'] [Fintype L']
-    (e : L' ↪ L) (hC : C.IsStable) (h : (C.reindex e).IsStable)
-    (h' : 3 ≤ Fintype.card (Option L')) (x : GluedCurve C.data) :
-    StableCurve.forget e.optionMap h' (fiberHomeomorph hC x) = fiberHomeomorph h x := by
+    (e : L' ↪ L) (hC : C.IsStable) (h : (C.reindex e).IsStable) (x : GluedCurve C.data) :
+    StableCurve.forget e.optionMap
+        (Fintype.le_card_option_of_le_card ((C.reindex e).three_le_card_of_isStable h))
+        (fiberHomeomorph hC x) = fiberHomeomorph h x := by
   rw [forget_fiberHomeomorph e hC ((C.reindex e).three_le_card_of_isStable h), contraction_def]
   exact stabilize_stabilizeMap_of_isStable h (motive := fun C' f ↦ ∀ hs : C'.IsStable,
     (fiberHomeomorph hs (f x) : Moduli (Option L')) = fiberHomeomorph h x) (fun _ ↦ rfl) _
@@ -1149,15 +1153,18 @@ the labels of `L'` is still stable, forgetting along `e.optionMap` is injective 
 `proj` over the point of `C`: read through `fiberHomeomorph` on both sides, it is the identity of
 the glued curve (`forget_fiberHomeomorph_of_isStable_reindex`). -/
 theorem injOn_forget_of_isStable_reindex {L' : Type*} [Fintype L']
-    (e : L' ↪ L) (hC : C.IsStable) (h : (C.reindex e).IsStable) (h₃ : 3 ≤ Fintype.card L)
-    (h' : 3 ≤ Fintype.card (Option L')) :
-    Set.InjOn (StableCurve.forget e.optionMap h') (proj h₃ ⁻¹' {C.toModuli hC}) := by
+    (e : L' ↪ L) (hC : C.IsStable) (h : (C.reindex e).IsStable) :
+    Set.InjOn
+      (StableCurve.forget e.optionMap
+        (Fintype.le_card_option_of_le_card ((C.reindex e).three_le_card_of_isStable h)))
+      (proj (C.three_le_card_of_isStable hC) ⁻¹' {C.toModuli hC}) := by
   classical
+  have h₃ := C.three_le_card_of_isStable hC
   intro w hw w' hw' hww'
   obtain ⟨x, hx⟩ := (fiberHomeomorph hC).surjective ⟨w, hw⟩
   obtain ⟨x', hx'⟩ := (fiberHomeomorph hC).surjective ⟨w', hw'⟩
-  have hw₁ := forget_fiberHomeomorph_of_isStable_reindex e hC h h' x
-  have hw₂ := forget_fiberHomeomorph_of_isStable_reindex e hC h h' x'
+  have hw₁ := forget_fiberHomeomorph_of_isStable_reindex e hC h x
+  have hw₂ := forget_fiberHomeomorph_of_isStable_reindex e hC h x'
   rw [hx] at hw₁
   rw [hx'] at hw₂
   have : x = x' := (fiberHomeomorph h).injective (Subtype.ext (hw₁.symm.trans (hww'.trans hw₂)))

@@ -31,7 +31,10 @@ of `T` near an interior point of the slice that the chart sees.
   (`SymplecticGeometry.IsNormalSliceChart.productChart_target`), and its inverse sends such a `y`
   to `((e y).1, e.symm (0, (e y).2))`
   (`SymplecticGeometry.IsNormalSliceChart.productChart_symm_apply_fst` and
-  `SymplecticGeometry.IsNormalSliceChart.coe_productChart_symm_apply_snd`).
+  `SymplecticGeometry.IsNormalSliceChart.coe_productChart_symm_apply_snd`). On its source, the
+  product chart lands in the source of `e` and keeps the first coordinate of `e`
+  (`SymplecticGeometry.IsNormalSliceChart.productChart_mem_source` and
+  `SymplecticGeometry.IsNormalSliceChart.apply_productChart_fst`).
 * It sends `(0, d)` to `d` (`SymplecticGeometry.IsNormalSliceChart.productChart_apply_zero`), its
   values are interior points of `T`
   (`SymplecticGeometry.IsNormalSliceChart.productChart_mem_interior`), and it is an open
@@ -121,6 +124,20 @@ theorem productChart_target :
   rw [h, mem_ofPred_eq, mem_inter_iff]
   exact ⟨fun ⟨⟨hy, ht⟩, hi⟩ ↦ ⟨⟨hy, (h' hy ht).1 hi⟩, ht⟩,
     fun ⟨⟨hy, hi⟩, ht⟩ ↦ ⟨⟨hy, ht⟩, (h' hy ht).2 hi⟩⟩
+
+/-- The product chart sends a point of its source into the source of `e`. -/
+theorem productChart_mem_source {p : F × C} (hp : p ∈ he.productChart.source) :
+    he.productChart p ∈ e.source := by
+  rw [productChart_source] at hp
+  rw [productChart_apply]
+  exact e.map_target hp.2
+
+/-- On its source, the product chart keeps the first coordinate: the first coordinate of `e` at
+the image of `(u, d)` is `u`. -/
+theorem apply_productChart_fst {p : F × C} (hp : p ∈ he.productChart.source) :
+    (e (he.productChart p)).1 = p.1 := by
+  rw [productChart_source] at hp
+  rw [productChart_apply, e.right_inv hp.2]
 
 /-- The product chart sends a point `(0, d)` with `d` in the source of `e` to `d`. -/
 theorem productChart_apply_zero {d : C} (hd : (d : T) ∈ e.source) :
