@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Chart
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
+public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
@@ -879,8 +880,7 @@ theorem isRealCauchyRiemannOperator_inhomogeneousLinearizedCauchyRiemannOperator
   · rw [SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace]
     exact inhomogeneousManifoldCauchyRiemannLinearization_fun_smul f J ν hg hξ v
 
-/-- `f^*(TM, J)` as a real vector bundle, by restriction of scalars. -/
-local instance : VectorBundle ℝ G (Jf).Fiber := VectorBundle.restrictScalars ℝ ℂ G (Jf).Fiber
+open scoped VectorBundle.ComplexToReal
 
 variable (G) in
 /-- **At a solution of the inhomogeneous equation the linearized operator is smooth**
