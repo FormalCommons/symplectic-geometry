@@ -66,6 +66,30 @@ open scoped Simplicial
 
 universe v u w
 
+namespace AbstractSimplicialComplex
+
+variable {α β : Type u} [LinearOrder α] [LinearOrder β] (K : AbstractSimplicialComplex α)
+  (L : AbstractSimplicialComplex β)
+
+/-- The inverse of `orderedProdLexRealizationHomeomorph`, as a morphism of topological spaces
+from the monoidal product `|K| ⊗ |L|` in `TopCat`, the target of the singular shuffle map, to
+the realization of `K.orderedProdLex L`. -/
+def orderedProdLexRealizationTensorHom (hprod : (K.orderedProd L).faces.Finite) :
+    TopCat.of (Realization K) ⊗ TopCat.of (Realization L) ⟶
+      TopCat.of (Realization (K.orderedProdLex L)) :=
+  TopCat.ofHom (K.orderedProdLexRealizationHomeomorph L hprod).symm.toContinuousMap
+
+/-- The morphism `orderedProdLexRealizationTensorHom` is the inverse of
+`orderedProdLexRealizationHomeomorph`. -/
+@[simp]
+lemma orderedProdLexRealizationTensorHom_apply (hprod : (K.orderedProd L).faces.Finite)
+    (z : ↑(TopCat.of (Realization K) ⊗ TopCat.of (Realization L))) :
+    K.orderedProdLexRealizationTensorHom L hprod z =
+      (K.orderedProdLexRealizationHomeomorph L hprod).symm z :=
+  (rfl)
+
+end AbstractSimplicialComplex
+
 namespace AbstractSimplicialComplex.RealizationCell
 
 variable {α β : Type u} [LinearOrder α] [LinearOrder β] {K : AbstractSimplicialComplex α}
@@ -114,9 +138,7 @@ the affine singular simplex of the staircase cell of `σ` and `τ` along `c`. -/
 theorem toSSet_map_μ_latticePath (hprod : (K.orderedProd L).faces.Finite)
     (σ : RealizationCell K p) (τ : RealizationCell L q) {c : Finset (Fin (p + q))}
     (hc : #c = p) :
-    (TopCat.toSSet.map (TopCat.ofHom
-        (K.orderedProdLexRealizationHomeomorph L hprod).symm.toContinuousMap :
-        TopCat.of (Realization K) ⊗ TopCat.of (Realization L) ⟶ _)).app _
+    (TopCat.toSSet.map (K.orderedProdLexRealizationTensorHom L hprod)).app _
       ((Functor.LaxMonoidal.μ TopCat.toSSet (TopCat.of (Realization K))
           (TopCat.of (Realization L))).app _
         ((SSet.yonedaEquiv.symm σ.affineSingularSimplex ⊗ₘ
@@ -161,9 +183,7 @@ theorem shuffle_affineSingularSimplex (hprod : (K.orderedProd L).faces.Finite)
       HomologicalComplex.ιTensorObj _ _ p q (p + q) rfl ≫
         (TopCat.shuffle (TopCat.of (Realization K)) (TopCat.of (Realization L)) R S).f
           (p + q) ≫
-          (SSet.chainComplexMap (TopCat.toSSet.map (TopCat.ofHom
-              (K.orderedProdLexRealizationHomeomorph L hprod).symm.toContinuousMap :
-              TopCat.of (Realization K) ⊗ TopCat.of (Realization L) ⟶ _)) (R ⊗ S)).f
+          (SSet.chainComplexMap (TopCat.toSSet.map (K.orderedProdLexRealizationTensorHom L hprod)) (R ⊗ S)).f
             (p + q) =
       ∑ c : {c : Finset (Fin (p + q)) // #c = p},
         ((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) •
@@ -251,9 +271,7 @@ theorem singularCrossProduct_affineSingularChainLinearMap {k : Type u} [CommRing
     (hprod : (K.orderedProd L).faces.Finite) (x : OrderedSimplicialChain K k p)
     (y : OrderedSimplicialChain L k q) :
     ((singularCrossProduct k (TopCat.of (Realization K)) (TopCat.of (Realization L)) ≫
-        (singularChains k).map (TopCat.ofHom
-          (K.orderedProdLexRealizationHomeomorph L hprod).symm.toContinuousMap :
-          TopCat.of (Realization K) ⊗ TopCat.of (Realization L) ⟶ _)).f (p + q)).hom
+        (singularChains k).map (K.orderedProdLexRealizationTensorHom L hprod)).f (p + q)).hom
       ((HomologicalComplex.ιTensorObj ((singularChains k).obj (TopCat.of (Realization K)))
           ((singularChains k).obj (TopCat.of (Realization L))) p q (p + q) rfl).hom
         (affineSingularChainLinearMap K k p x ⊗ₜ[k] affineSingularChainLinearMap L k q y)) =
@@ -262,9 +280,7 @@ theorem singularCrossProduct_affineSingularChainLinearMap {k : Type u} [CommRing
   have key : ((TensorProduct.mk k (((singularChains k).obj (TopCat.of (Realization K))).X p)
       (((singularChains k).obj (TopCat.of (Realization L))).X q)).compr₂
         (((singularCrossProduct k (TopCat.of (Realization K)) (TopCat.of (Realization L)) ≫
-          (singularChains k).map (TopCat.ofHom
-            (K.orderedProdLexRealizationHomeomorph L hprod).symm.toContinuousMap :
-            TopCat.of (Realization K) ⊗ TopCat.of (Realization L) ⟶ _)).f (p + q)).hom ∘ₗ
+          (singularChains k).map (K.orderedProdLexRealizationTensorHom L hprod)).f (p + q)).hom ∘ₗ
           (HomologicalComplex.ιTensorObj ((singularChains k).obj (TopCat.of (Realization K)))
             ((singularChains k).obj (TopCat.of (Realization L))) p q (p + q) rfl).hom)).compl₁₂
         (affineSingularChainLinearMap K k p) (affineSingularChainLinearMap L k q) =
@@ -275,13 +291,73 @@ theorem singularCrossProduct_affineSingularChainLinearMap {k : Type u} [CommRing
       (𝟙_ (ModuleCat.{u} k)) ((((AlgebraicTopology.singularChainComplexFunctor
         (ModuleCat.{u} k)).map (λ_ (𝟙_ (ModuleCat.{u} k))).hom).app _).f (p + q))
     have hnat := ((AlgebraicTopology.singularChainComplexFunctor (ModuleCat.{u} k)).map
-      (λ_ (𝟙_ (ModuleCat.{u} k))).hom).naturality (TopCat.ofHom
-        (K.orderedProdLexRealizationHomeomorph L hprod).symm.toContinuousMap :
-        TopCat.of (Realization K) ⊗ TopCat.of (Realization L) ⟶ _)
-    simp only [LinearMap.compl₁₂_apply, LinearMap.compr₂_apply, TensorProduct.mk_apply,
-      LinearMap.comp_apply, Finsupp.lsingle_apply, affineSingularChainLinearMap_single,
-      staircaseProd_single_single, one_mul]
-    done
+      (λ_ (𝟙_ (ModuleCat.{u} k))).hom).naturality (K.orderedProdLexRealizationTensorHom L hprod)
+    have hmor2 : ((TopCat.toSSet.obj (TopCat.of (Realization K))).ιChainComplex
+          (R := 𝟙_ (ModuleCat.{u} k)) σ.affineSingularSimplex ⊗ₘ
+        (TopCat.toSSet.obj (TopCat.of (Realization L))).ιChainComplex
+          (R := 𝟙_ (ModuleCat.{u} k)) τ.affineSingularSimplex) ≫
+        HomologicalComplex.ιTensorObj ((singularChains k).obj (TopCat.of (Realization K)))
+          ((singularChains k).obj (TopCat.of (Realization L))) p q (p + q) rfl ≫
+        (singularCrossProduct k (TopCat.of (Realization K)) (TopCat.of (Realization L)) ≫
+          (singularChains k).map (K.orderedProdLexRealizationTensorHom L hprod)).f (p + q) =
+      (λ_ (𝟙_ (ModuleCat.{u} k))).hom ≫ ∑ c : {c : Finset (Fin (p + q)) // #c = p},
+        ((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) •
+          (TopCat.toSSet.obj (TopCat.of (Realization (K.orderedProdLex L)))).ιChainComplex
+            (R := 𝟙_ (ModuleCat.{u} k)) (σ.staircaseCell τ c.property).affineSingularSimplex := by
+      have hcross : singularCrossProduct k (TopCat.of (Realization K))
+            (TopCat.of (Realization L)) ≫
+            (singularChains k).map (K.orderedProdLexRealizationTensorHom L hprod) =
+          TopCat.shuffle (TopCat.of (Realization K)) (TopCat.of (Realization L))
+              (𝟙_ (ModuleCat.{u} k)) (𝟙_ (ModuleCat.{u} k)) ≫
+            SSet.chainComplexMap (TopCat.toSSet.map
+              (K.orderedProdLexRealizationTensorHom L hprod)) (𝟙_ (ModuleCat.{u} k) ⊗ 𝟙_ _) ≫
+            ((AlgebraicTopology.singularChainComplexFunctor (ModuleCat.{u} k)).map
+              (λ_ (𝟙_ (ModuleCat.{u} k))).hom).app _ := by
+        -- `singularCrossProduct` is the shuffle followed by the change of coefficients along the
+        -- unitor, which commutes with the map of spaces
+        rw [singularCrossProduct_def]
+        exact (Category.assoc (TopCat.shuffle (TopCat.of (Realization K))
+          (TopCat.of (Realization L)) (𝟙_ (ModuleCat.{u} k)) (𝟙_ (ModuleCat.{u} k))) _ _).trans
+            (congrArg (TopCat.shuffle (TopCat.of (Realization K)) (TopCat.of (Realization L))
+              (𝟙_ (ModuleCat.{u} k)) (𝟙_ (ModuleCat.{u} k)) ≫ ·) hnat.symm)
+      rw [hcross, HomologicalComplex.comp_f]
+      erw [HomologicalComplex.comp_f]
+      erw [hmor]
+      simp only [Preadditive.comp_sum, Preadditive.comp_zsmul, singularChainComplexFunctor_map_app]
+      refine (Preadditive.sum_comp _ _ _).trans (Finset.sum_congr rfl fun c _ ↦ ?_)
+      refine (Preadditive.zsmul_comp _ _ _).trans ?_
+      exact congrArg (_ • ·) (SSet.ιChainComplex_chainComplexFunctor_map_app_f _ _)
+    change ((singularCrossProduct k (TopCat.of (Realization K)) (TopCat.of (Realization L)) ≫
+          (singularChains k).map (K.orderedProdLexRealizationTensorHom L hprod)).f (p + q)).hom
+        ((HomologicalComplex.ιTensorObj ((singularChains k).obj (TopCat.of (Realization K)))
+            ((singularChains k).obj (TopCat.of (Realization L))) p q (p + q) rfl).hom
+          (affineSingularChainLinearMap K k p (Finsupp.single σ 1) ⊗ₜ[k]
+            affineSingularChainLinearMap L k q (Finsupp.single τ 1))) =
+      affineSingularChainLinearMap (K.orderedProdLex L) k (p + q)
+        (staircaseProd k (Finsupp.single σ 1) (Finsupp.single τ 1))
+    rw [affineSingularChainLinearMap_single, affineSingularChainLinearMap_single,
+      staircaseProd_single_single, one_mul, one_smul]
+    have hR : ((λ_ (𝟙_ (ModuleCat.{u} k))).hom ≫ ∑ c : {c : Finset (Fin (p + q)) // #c = p},
+        ((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) •
+          (TopCat.toSSet.obj (TopCat.of (Realization (K.orderedProdLex L)))).ιChainComplex
+            (R := 𝟙_ (ModuleCat.{u} k))
+              (σ.staircaseCell τ c.property).affineSingularSimplex).hom ((1 : k) ⊗ₜ[k] (1 : k)) =
+        affineSingularChainLinearMap (K.orderedProdLex L) k (p + q)
+          (Finsupp.mapRange (Int.cast : ℤ → k) Int.cast_zero (σ.staircaseChain τ)) := by
+      have hmap : Finsupp.mapRange (Int.cast : ℤ → k) Int.cast_zero (σ.staircaseChain τ) =
+          ∑ c : {c : Finset (Fin (p + q)) // #c = p}, Finsupp.single (σ.staircaseCell τ c.property)
+            (((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) : k) := by
+        ext d
+        simp [RealizationCell.staircaseChain_def, Finsupp.single_apply,
+          apply_ite]
+      rw [hmap, map_sum, ModuleCat.hom_comp, LinearMap.comp_apply,
+        ModuleCat.MonoidalCategory.leftUnitor_hom_apply, ModuleCat.hom_sum]
+      simp only [affineSingularChainLinearMap_single, LinearMap.sum_apply,
+        ModuleCat.hom_zsmul, LinearMap.smul_apply]
+      refine Finset.sum_congr rfl fun c _ ↦ ?_
+      rw [one_smul, ← map_zsmul, zsmul_eq_mul, mul_one]
+    -- the left side is the morphism of `hmor2` evaluated at `1 ⊗ₜ 1`
+    exact (congrArg (fun φ ↦ φ.hom ((1 : k) ⊗ₜ[k] (1 : k))) hmor2).trans hR
   exact LinearMap.congr_fun₂ key x y
 
 end TauCeti.OrderedSimplicialChain
