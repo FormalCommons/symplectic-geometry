@@ -73,6 +73,10 @@ cofinal among those of `x` in `X`.
   through it, the restriction to `V` of the morphism that the adjunction attaches to `g` is the
   restricted unit followed by the pushforward of `g` along `U → V`
   (`sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIsoPushforwardInclusion_hom`).
+* `TopologicalSpace.Opens.pullbackCompSheafRestrictIso`: for a continuous map `f : X ⟶ Y`, the
+  sheaf pullback along `f` followed by restriction to `U` is the pullback along `U → X → Y`, by
+  uniqueness of left adjoints, with its action on images of sections under the units
+  (`pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app`).
 * `TopologicalSpace.Opens.constantSheafCompSheafRestrictIso`: restricting a constant sheaf on `X`
   to `U` gives the constant sheaf on `U` with the same value, naturally in the value.
 * `TopologicalSpace.Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map`: a morphism of sheaves

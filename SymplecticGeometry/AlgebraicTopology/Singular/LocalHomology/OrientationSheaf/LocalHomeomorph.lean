@@ -27,15 +27,10 @@ to `U`. It is the composite of
 * the inverse of `SymplecticGeometry.orientationSheafRestrictIso`: the sheaf of the orientation
   K-sheaf of `U` is the restriction of `O_M` to `U`, again by excision.
 
-When `f` is moreover a local homeomorphism,
-`SymplecticGeometry.orientationSheafPullbackRestrictIso_stalk` computes its map on the stalks at
-a point `x` of `U`. Read the stalk of the restriction of `f^* O_N` at `x` as the stalk of `O_N` at
-`f x` (`TopologicalSpace.Opens.sheafRestrictStalkIso`, `TopCat.Sheaf.stalkPullbackIso`), hence as
-`Hₙ(N, N ∖ {f x})`, `n = dim E` (`TopCat.KSheaf.stalkIso`), and the stalk of the restriction of
-`O_M` as `Hₙ(M, M ∖ {x})` in the same way. Then the map on stalks, followed by Tau Ceti's
-isomorphism `TauCeti.localHomologyIsoOfIsLocalHomeomorph` of `f` at `x`, is that reading of the
-stalk of `f^* O_N`: the map on stalks is the inverse of the local homology isomorphism of `f`. This
-form does not mention `U`, so that the isomorphisms for the open sets of a cover agree on stalks.
+`SymplecticGeometry.orientationSheafRestrictIso_inv_app_kRestrict_singleton` reads the inverse of
+`orientationSheafRestrictIso` on a point `x` of `U`: the component on `{x}` of the image of a
+section, in `Hₙ(M, M ∖ {x})`, `n = dim E`, is its component in `Hₙ(U, U ∖ {x})` carried by the
+excision isomorphism `TauCeti.localHomologyIsoOfIsOpenEmbedding` of the inclusion `U → M`.
 
 ## Main definitions
 
@@ -44,8 +39,8 @@ form does not mention `U`, so that the isomorphisms for the open sets of a cover
 
 ## Main results
 
-* `SymplecticGeometry.orientationSheafPullbackRestrictIso_stalk`: for a local homeomorphism `f`,
-  its map on the stalks at `x` is the inverse of the local homology isomorphism of `f` at `x`.
+* `SymplecticGeometry.orientationSheafRestrictIso_inv_app_kRestrict_singleton`: the inverse of
+  `orientationSheafRestrictIso` on a point, through excision.
 
 ## References
 
