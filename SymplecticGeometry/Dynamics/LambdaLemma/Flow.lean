@@ -25,6 +25,8 @@ on the box is `SymplecticGeometry.IsBoxSemiflow` (`SymplecticGeometry.Dynamics.F
 
 ## Main definitions
 
+* `SymplecticGeometry.boxSegmentPairs Φ r ρ₀ I g X`: the pairs of an entrance point `(g w, w)`
+  and its image along an orbit segment in the box with transit time in `I` and exit in `X`.
 * `SymplecticGeometry.boxExits Φ r ρ₀ t g`: the exits of the entrance disc `{(g w, w)}` after the
   transit time `t`, that is, the points `Φ t (g w, w)` whose orbit segment over `[0, t]` stays in
   the box.
@@ -517,24 +519,78 @@ theorem norm_fst_flow_sub_le_and_pow_mul_norm_snd_sub_le [NormedSpace ℝ Eᵤ]
       _ ≤ m * ‖(Φ (n + b) p).2 - (Φ (n + b) q).2‖ := by gcongr
       _ ≤ _ := hy
 
+/-- The orbit segments through the box with transit time in `I` and exit in `X`: the pairs
+`((g w, w), Φ t (g w, w))` of a point of the entrance disc, `w` in the ball of radius `ρ₀` of
+`Eᵤ`, and its image under `Φ t` for some `t ∈ I`, such that the orbit segment of `(g w, w)` over
+`[0, t]` lies in the box `‖x‖, ‖y‖ ≤ r` and `Φ t (g w, w) ∈ X`.
+
+Their exit points for `I = {t}` and `X = univ` are the exits `SymplecticGeometry.boxExits`. For
+`t < 0` the condition on the orbit segment is empty. -/
+def boxSegmentPairs (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r ρ₀ : ℝ) (I : Set ℝ) (g : Eᵤ → Eₛ)
+    (X : Set (Eₛ × Eᵤ)) : Set ((Eₛ × Eᵤ) × (Eₛ × Eᵤ)) :=
+  {q | ∃ t ∈ I, ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
+    (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+      Φ t (g w, w) ∈ X ∧ q = ((g w, w), Φ t (g w, w))}
+
+theorem boxSegmentPairs_def (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r ρ₀ : ℝ) (I : Set ℝ) (g : Eᵤ → Eₛ)
+    (X : Set (Eₛ × Eᵤ)) :
+    boxSegmentPairs Φ r ρ₀ I g X = {q | ∃ t ∈ I, ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
+      (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+        Φ t (g w, w) ∈ X ∧ q = ((g w, w), Φ t (g w, w))} :=
+  (rfl)
+
+/-- The conditions defining the orbit segments through the box with exits in `X`. -/
+@[simp]
+theorem mem_boxSegmentPairs {ρ₀ : ℝ} {I : Set ℝ} {g : Eᵤ → Eₛ} {X : Set (Eₛ × Eᵤ)}
+    {q : (Eₛ × Eᵤ) × (Eₛ × Eᵤ)} :
+    q ∈ boxSegmentPairs Φ r ρ₀ I g X ↔ ∃ t ∈ I, ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
+      (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+        Φ t (g w, w) ∈ X ∧ q = ((g w, w), Φ t (g w, w)) := by
+  rw [boxSegmentPairs_def, mem_ofPred_eq]
+
+/-- The orbit segments through the box are monotone in the set of transit times and in the set of
+exits. -/
+theorem boxSegmentPairs_mono {ρ₀ : ℝ} {I J : Set ℝ} (hIJ : I ⊆ J) (g : Eᵤ → Eₛ)
+    {X Y : Set (Eₛ × Eᵤ)} (hXY : X ⊆ Y) :
+    boxSegmentPairs Φ r ρ₀ I g X ⊆ boxSegmentPairs Φ r ρ₀ J g Y := fun _ hq ↦ by
+  obtain ⟨t, ht, w, hw, hseg, hX, hq⟩ := mem_boxSegmentPairs.1 hq
+  exact mem_boxSegmentPairs.2 ⟨t, hIJ ht, w, hw, hseg, hXY hX, hq⟩
+
 /-- The exits of an entrance disc through the box after the transit time `t`: the points
 `Φ t (g w, w)`, `w` in the ball of radius `ρ₀` of `Eᵤ`, whose orbit segment over `[0, t]` lies in
-the box `‖x‖, ‖y‖ ≤ r`.
+the box `‖x‖, ‖y‖ ≤ r`; that is, the exit points of the orbit segments
+`SymplecticGeometry.boxSegmentPairs` of transit time `t` with free exit.
 
 For `t < 0` the condition on the orbit segment is empty; the results about these sets take
 `t ≥ 0`. -/
 def boxExits (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r ρ₀ t : ℝ) (g : Eᵤ → Eₛ) : Set (Eₛ × Eᵤ) :=
-  {x | ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
-    (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-      Φ t (g w, w) = x}
+  Prod.snd '' boxSegmentPairs Φ r ρ₀ {t} g univ
+
+theorem boxExits_def (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r ρ₀ t : ℝ) (g : Eᵤ → Eₛ) :
+    boxExits Φ r ρ₀ t g = Prod.snd '' boxSegmentPairs Φ r ρ₀ {t} g univ :=
+  (rfl)
 
 /-- The conditions defining the exits of an entrance disc through the box. -/
 @[simp]
 theorem mem_boxExits {ρ₀ t : ℝ} {g : Eᵤ → Eₛ} {x : Eₛ × Eᵤ} :
     x ∈ boxExits Φ r ρ₀ t g ↔ ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
       (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-        Φ t (g w, w) = x :=
-  Iff.rfl
+        Φ t (g w, w) = x := by
+  rw [boxExits_def]
+  constructor
+  · rintro ⟨_, hq, rfl⟩
+    obtain ⟨_, rfl, w, hw, hseg, -, rfl⟩ := mem_boxSegmentPairs.1 hq
+    exact ⟨w, hw, hseg, rfl⟩
+  · rintro ⟨w, hw, hseg, rfl⟩
+    exact ⟨_, mem_boxSegmentPairs.2 ⟨t, rfl, w, hw, hseg, mem_univ _, rfl⟩, rfl⟩
+
+/-- The exit point of an orbit segment through the box with transit time in `I` and exit in `X`
+is, for some transit time `t ∈ I`, an exit of the entrance disc after `t`, and lies in `X`. -/
+theorem exists_snd_mem_boxExits_of_mem_boxSegmentPairs {ρ₀ : ℝ} {I : Set ℝ} {g : Eᵤ → Eₛ}
+    {X : Set (Eₛ × Eᵤ)} {q : (Eₛ × Eᵤ) × (Eₛ × Eᵤ)} (hq : q ∈ boxSegmentPairs Φ r ρ₀ I g X) :
+    ∃ t ∈ I, q.2 ∈ boxExits Φ r ρ₀ t g ∧ q.2 ∈ X := by
+  obtain ⟨t, ht, w, hw, hseg, hX, rfl⟩ := mem_boxSegmentPairs.1 hq
+  exact ⟨t, ht, mem_boxExits.2 ⟨w, hw, hseg, rfl⟩, hX⟩
 
 /-- For a nonnegative transit time, the exits of an entrance disc lie in the box. -/
 theorem boxExits_subset {ρ₀ t : ℝ} (ht : 0 ≤ t) (g : Eᵤ → Eₛ) :

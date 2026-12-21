@@ -911,22 +911,26 @@ theorem pointToward_eq_flagPoint_iff {v : C.V} {i : L} {e : (serreGraph C.data).
     exact Sigma.ext (hi.trans (hv.symm.trans (serreGraph_src e))) (heq_of_eq h)
   rw [pointToward_of_fst_ne hi, flagPointToward_eq_flagPoint_iff (Ne.symm hi) hv]
 
+/-- The flag point on a component `v` toward another component `x` is a special point of `v`. -/
+theorem flagPointToward_mem_specialPoints {v x : C.V} (hxv : x ≠ v) :
+    C.flagPointToward v x ∈ C.marking.specialPoints v := by
+  obtain ⟨e, hv, he⟩ := exists_crosses_of_ne hxv.symm
+  rw [flagPointToward_eq_flagPoint hv he, Marking.mem_specialPoints_iff, flagPointSet_eq_range]
+  exact .inl ⟨e, Sigma.ext ((serreGraph_src e).symm.trans hv) (heq_of_eq rfl)⟩
+
 /-- The projection of a mark onto a component is a special point of that component. -/
 theorem pointToward_mem_specialPoints (v : C.V) (i : L) :
     C.pointToward v i ∈ C.marking.specialPoints v := by
-  rw [Marking.mem_specialPoints_iff]
   by_cases hi : (C.marking.point i).1 = v
-  · rw [pointToward_of_fst_eq hi]
+  · rw [pointToward_of_fst_eq hi, Marking.mem_specialPoints_iff]
     exact .inr ⟨i, Sigma.ext hi (heq_of_eq rfl)⟩
-  · obtain ⟨e, hv, he⟩ := exists_crosses_of_fst_ne hi
-    rw [pointToward_eq_flagPoint hv he]
-    rw [flagPointSet_eq_range]
-    exact .inl ⟨e, Sigma.ext ((serreGraph_src e).symm.trans hv) (heq_of_eq rfl)⟩
+  · rw [pointToward_of_fst_ne hi]
+    exact flagPointToward_mem_specialPoints hi
 
 /-- **Special points are flag points toward other components or projections of marks.** Each
 special point of a component `v` is the flag point on `v` toward some other component, or the
-projection onto `v` of the mark of some label. The converse of the second case is
-`pointToward_mem_specialPoints`. -/
+projection onto `v` of the mark of some label. Conversely, such points are special points of `v`
+(`flagPointToward_mem_specialPoints`, `pointToward_mem_specialPoints`). -/
 theorem exists_flagPointToward_eq_or_exists_pointToward_eq {v : C.V} {z : OnePoint ℂ}
     (hz : z ∈ C.marking.specialPoints v) :
     (∃ x, x ≠ v ∧ C.flagPointToward v x = z) ∨ ∃ i, C.pointToward v i = z := by
