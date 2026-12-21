@@ -86,9 +86,15 @@ two rest points of `w₀` meets each component of `w`, and the points of `w` on 
 proofs of Tau Ceti's private lemma `eq_of_morseLevelPoint_eq`
 (`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Face/Chart.lean`) and of
 `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.eq_of_morseLevelPoint_eq_corner`
-(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Face/TwiceBroken.lean`), which treat records near
-a trajectory broken once and twice, for an adapted pseudo-gradient; here the number of breaks is
-arbitrary and the components of `w` are found from those of `w₀`.
+(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Face/TwiceBroken.lean`) at Tau Ceti's commit
+`ee9a02b7a0`, which treat records near a trajectory broken once and twice, for an adapted
+pseudo-gradient; here the number of breaks is arbitrary and the components of `w` are found from
+those of `w₀`. Tau Ceti has since replaced both lemmas by
+`TauCeti.IsAdaptedPseudoGradient.eq_of_forall_morseLevelPoint_eq` and
+`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.exists_isOpen_injOn_morseLevelPoint`
+(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Face/Breaks.lean`), for any number of breaks.
+These still ask for an adapted pseudo-gradient of a Morse function, and the second also for the
+Morse–Smale condition; the statements here ask for neither.
 
 ## Main declarations
 
