@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Prod.Basic
 public import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 public import TauCeti.Geometry.Manifold.Diffeomorph.OpenSubset
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
-import TauCeti.Geometry.Manifold.Diffeomorph.Prod
 import TauCeti.Topology.Frontier
 
 /-!
