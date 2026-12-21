@@ -196,13 +196,115 @@ private theorem localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductC
     he.localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom,
     localHomologyMap_comp]
 
-variable {e₂ : OpenPartialHomeomorph T (F × H')} (he₂ : IsNormalSliceChart I I' ν C e₂)
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [FiniteDimensional ℝ F] [T1Space T] in
+/-- The homotopy between the product chart `Ψ` of `e` and that of a second chart `e₂`, read in
+`e₂`: `(t, v, c) ↦ (v, (e₂ (Ψ (t v, c))).2)`. -/
+private def chartHomotopyRead [Nonempty C] (e₂ : OpenPartialHomeomorph T (F × H'))
+    (p : unitInterval × (F × C)) : F × H' :=
+  (p.2.1, (e₂ (he.productChart ((p.1 : ℝ) • p.2.1, p.2.2))).2)
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [FiniteDimensional ℝ F] [T1Space T] in
-/-- The straight-line homotopy between the product charts of two normal slice charts `e` and `e₂`
-near `(0, x)`: on an open neighbourhood `U` of `(0, x)` in the sources of both, the map
-`(t, v, c) ↦ e₂⁻¹(v, (e₂ (e⁻¹(t v, (e c).2))).2)` runs from the product chart of `e₂` to that of
-`e`, and sends no point but `(0, x)` to `x`. -/
+/-- The set of `(t, v, c)` on which `chartHomotopyRead` is defined and lands in the target
+of `e₂`. -/
+private def chartHomotopyDomain [Nonempty C] (e₂ : OpenPartialHomeomorph T (F × H')) :
+    Set (unitInterval × (F × C)) :=
+  (fun p ↦ ((p.1 : ℝ) • p.2.1, p.2.2)) ⁻¹'
+      (he.productChart.source ∩ he.productChart ⁻¹' e₂.source) ∩
+    he.chartHomotopyRead e₂ ⁻¹' e₂.target
+
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [FiniteDimensional ℝ F] [T1Space T] in
+private theorem isOpen_chartHomotopyDomain_and_continuousOn [Nonempty C]
+    (e₂ : OpenPartialHomeomorph T (F × H')) :
+    IsOpen (he.chartHomotopyDomain e₂) ∧
+      ContinuousOn (he.chartHomotopyRead e₂) (he.chartHomotopyDomain e₂) := by
+  unfold chartHomotopyDomain chartHomotopyRead
+  set Ψ := he.productChart
+  let A : unitInterval × (F × C) → F × C := fun p ↦ ((p.1 : ℝ) • p.2.1, p.2.2)
+  have hA : Continuous A :=
+    ((continuous_subtypeVal.comp continuous_fst).smul continuous_snd.fst).prodMk
+      continuous_snd.snd
+  let S₀ : Set (unitInterval × (F × C)) := A ⁻¹' (Ψ.source ∩ Ψ ⁻¹' e₂.source)
+  have hS₀ : IsOpen S₀ :=
+    (Ψ.continuousOn.isOpen_inter_preimage Ψ.open_source e₂.open_source).preimage hA
+  have hQ : ContinuousOn (fun p : unitInterval × (F × C) ↦ (p.2.1, (e₂ (Ψ (A p))).2)) S₀ :=
+    continuous_snd.fst.continuousOn.prodMk ((e₂.continuousOn.comp
+      (Ψ.continuousOn.comp hA.continuousOn fun _ (hp : _ ∈ S₀) ↦ hp.1)
+        fun _ (hp : _ ∈ S₀) ↦ hp.2).snd)
+  exact ⟨hQ.isOpen_inter_preimage hS₀ e₂.open_target, hQ.mono inter_subset_left⟩
+
+variable {e₂ : OpenPartialHomeomorph T (F × H')} (he₂ : IsNormalSliceChart I I' ν C e₂)
+include he₂
+
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [FiniteDimensional ℝ F] [T1Space T] in
+private theorem mk_mk_zero_mem_chartHomotopyDomain [Nonempty C] {x : C}
+    (hx : (x : T) ∈ e.source) (hx₂ : (x : T) ∈ e₂.source) (hxT : (x : T) ∈ I.interior T)
+    (t : unitInterval) : (t, ((0 : F), x)) ∈ he.chartHomotopyDomain e₂ := by
+  have hΨ := he.productChart_apply_zero hx
+  simp only [chartHomotopyDomain, chartHomotopyRead, mem_inter_iff, mem_preimage, smul_zero, hΨ]
+  refine ⟨⟨he.mk_zero_mem_productChart_source_iff.2 ⟨hx, hxT⟩, hx₂⟩, ?_⟩
+  rw [he₂.mk_zero_snd_eq hx₂ x.property]
+  exact e₂.map_source hx₂
+
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [FiniteDimensional ℝ F] [T1Space T] in
+/-- At `t = 0` the homotopy is the product chart of `e₂`. -/
+private theorem chartHomotopy_zero [Nonempty C] {w : F × C}
+    (hw : ((0 : unitInterval), w) ∈ he.chartHomotopyDomain e₂) :
+    w ∈ he₂.productChart.source ∧
+      e₂.symm (he.chartHomotopyRead e₂ (0, w)) = he₂.productChart w := by
+  simp only [chartHomotopyDomain, chartHomotopyRead, mem_inter_iff, mem_preimage,
+    Icc.coe_zero, zero_smul] at hw ⊢
+  obtain ⟨⟨h1, h2⟩, h3⟩ := hw
+  have hd := he.mk_zero_mem_productChart_source_iff.1 h1
+  rw [he.productChart_apply_zero hd.1] at h2 h3 ⊢
+  rw [he₂.productChart_source, he₂.productChart_apply]
+  exact ⟨⟨⟨h2, hd.2⟩, h3⟩, rfl⟩
+
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [FiniteDimensional ℝ F] [T1Space T] in
+/-- At `t = 1` the homotopy is the product chart of `e`, whose first coordinate `e₂` keeps. -/
+private theorem chartHomotopy_one [Nonempty C] {w : F × C}
+    (hw : ((1 : unitInterval), w) ∈ he.chartHomotopyDomain e₂) :
+    w ∈ he.productChart.source ∧
+      e₂.symm (he.chartHomotopyRead e₂ (1, w)) = he.productChart w := by
+  simp only [chartHomotopyDomain, chartHomotopyRead, mem_inter_iff, mem_preimage,
+    Icc.coe_one, one_smul, Prod.mk.eta] at hw ⊢
+  obtain ⟨⟨h1, h2⟩, -⟩ := hw
+  refine ⟨h1, ?_⟩
+  rw [← he.apply_productChart_fst h1, he.fst_eq _ (he.productChart_mem_source h1),
+    ← he₂.fst_eq _ h2, Prod.mk.eta, e₂.left_inv h2]
+
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [FiniteDimensional ℝ F] [T1Space T] in
+/-- The homotopy takes its values in the manifold interior of `T`. -/
+private theorem chartHomotopy_mem_interior [Nonempty C] {p : unitInterval × (F × C)}
+    (hp : p ∈ he.chartHomotopyDomain e₂) :
+    e₂.symm (he.chartHomotopyRead e₂ p) ∈ I.interior T := by
+  simp only [chartHomotopyDomain, chartHomotopyRead, mem_inter_iff, mem_preimage] at hp ⊢
+  obtain ⟨⟨h1, h2⟩, h3⟩ := hp
+  rw [he₂.mem_interior_iff _ (e₂.map_target h3), e₂.right_inv h3, ← he₂.mem_interior_iff _ h2]
+  exact he.productChart_mem_interior h1
+
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [FiniteDimensional ℝ F] [T1Space T] in
+/-- The homotopy sends no point but `(t, 0, x)` to a point `x` of the slice. -/
+private theorem chartHomotopy_eq_mk_zero [Nonempty C] {x : C} (hx₂ : (x : T) ∈ e₂.source)
+    {p : unitInterval × (F × C)} (hp : p ∈ he.chartHomotopyDomain e₂)
+    (hpx : e₂.symm (he.chartHomotopyRead e₂ p) = x) : p.2 = ((0 : F), x) := by
+  simp only [chartHomotopyDomain, chartHomotopyRead, mem_inter_iff, mem_preimage] at hp hpx
+  obtain ⟨⟨h1, h2⟩, h3⟩ := hp
+  have hQx : (p.2.1, (e₂ (he.productChart ((p.1 : ℝ) • p.2.1, p.2.2))).2) = e₂ x := by
+    rw [← hpx, e₂.right_inv h3]
+  have hv : p.2.1 = 0 := by
+    rw [congrArg Prod.fst hQx, he₂.fst_eq _ hx₂]
+    exact (he₂.mem_iff hx₂).1 x.property
+  simp only [hv, smul_zero] at h1 h2 hQx
+  rw [he.productChart_apply_zero (he.mk_zero_mem_productChart_source_iff.1 h1).1] at h2 hQx
+  have hc : e₂ x = e₂ p.2.2 := by rw [← hQx, ← he₂.mk_zero_snd_eq h2 p.2.2.property]
+  exact Prod.ext hv (Subtype.ext (e₂.injOn h2 hx₂ hc.symm))
+
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] [FiniteDimensional ℝ F] [T1Space T] in
+/-- The homotopy between the product charts of two normal slice charts `e` and `e₂` near
+`(0, x)`: on an open neighbourhood `U` of `(0, x)` in the sources of both, the map
+`(t, v, c) ↦ e₂⁻¹(v, (e₂ (e⁻¹(t v, (e c).2))).2)`, which scales the normal coordinate by `t`
+inside the product chart of `e`, runs from the product chart of `e₂` to that of `e`, and sends no
+point but `(0, x)` to `x`. -/
 private theorem exists_productChart_homotopy (x : C) (hx : (x : T) ∈ e.source)
     (hx₂ : (x : T) ∈ e₂.source) (hxT : (x : T) ∈ I.interior T) :
     haveI : Nonempty C := ⟨x⟩
@@ -213,104 +315,34 @@ private theorem exists_productChart_homotopy (x : C) (hx : (x : T) ∈ e.source)
       (∀ w, G (1, w) = he.productChartInterior ⟨w, hU₁ w.property⟩) ∧
       ∀ t w, G (t, w) = ⟨x, hxT⟩ → (w : F × C) = ((0 : F), x) := by
   have : Nonempty C := ⟨x⟩
-  set Ψ := he.productChart
-  -- `A (t, v, c) = (t v, c)`, and `Q (t, v, c) = (v, (e₂ (Ψ (t v, c))).2)`
-  let A : unitInterval × (F × C) → F × C := fun p ↦ ((p.1 : ℝ) • p.2.1, p.2.2)
-  have hA : Continuous A :=
-    ((continuous_subtypeVal.comp continuous_fst).smul continuous_snd.fst).prodMk
-      continuous_snd.snd
-  let Q : unitInterval × (F × C) → F × H' := fun p ↦ (p.2.1, (e₂ (Ψ (A p))).2)
-  let S₀ : Set (unitInterval × (F × C)) := A ⁻¹' (Ψ.source ∩ Ψ ⁻¹' e₂.source)
-  have hS₀ : IsOpen S₀ :=
-    (Ψ.continuousOn.isOpen_inter_preimage Ψ.open_source e₂.open_source).preimage hA
-  have hQ : ContinuousOn Q S₀ :=
-    continuous_snd.fst.continuousOn.prodMk ((e₂.continuousOn.comp
-      (Ψ.continuousOn.comp hA.continuousOn fun _ (hp : _ ∈ S₀) ↦ hp.1)
-        fun _ (hp : _ ∈ S₀) ↦ hp.2).snd)
-  let S : Set (unitInterval × (F × C)) := S₀ ∩ Q ⁻¹' e₂.target
-  have hS : IsOpen S := hQ.isOpen_inter_preimage hS₀ e₂.open_target
-  -- `U` is the set of `w` with `(t, w) ∈ S` for every `t`, open since `[0, 1]` is compact
-  let U : Set (F × C) := {w | ∀ t, (t, w) ∈ S}
+  obtain ⟨hD, hR⟩ := he.isOpen_chartHomotopyDomain_and_continuousOn e₂
+  -- `U` is the set of `w` with `(t, w)` in the domain for every `t`, open since `[0, 1]` is compact
+  let U : Set (F × C) := {w | ∀ t, (t, w) ∈ he.chartHomotopyDomain e₂}
   have hU : IsOpen U := by
-    have hc := isClosedMap_snd_of_compactSpace (X := unitInterval) _ hS.isClosed_compl
+    have hc := isClosedMap_snd_of_compactSpace (X := unitInterval) _ hD.isClosed_compl
     rw [← isClosed_compl_iff]
     convert hc using 1
     ext w
     simp only [U, mem_compl_iff, mem_ofPred_eq, not_forall, mem_image, Prod.exists,
       exists_eq_right]
-  have hA0 (w : F × C) : A (0, w) = ((0 : F), w.2) := by simp [A]
-  have hA1 (w : F × C) : A (1, w) = w := by simp [A]
-  have hΨ0 {c : C} (hc : ((0 : F), c) ∈ Ψ.source) : Ψ ((0 : F), c) = c :=
-    he.productChart_apply_zero (he.mk_zero_mem_productChart_source_iff.1 hc).1
-  have hxS (t : unitInterval) : (t, ((0 : F), x)) ∈ S := by
-    have hA' : A (t, ((0 : F), x)) = ((0 : F), x) := by simp [A]
-    have hs := he.mk_zero_mem_productChart_source_iff.2 ⟨hx, hxT⟩
-    refine ⟨⟨?_, ?_⟩, ?_⟩
-    · simpa [hA'] using hs
-    · simpa [hA', hΨ0 hs] using hx₂
-    · simp only [Q, mem_preimage, hA', hΨ0 hs]
-      rw [he₂.mk_zero_snd_eq hx₂ x.property]
-      exact e₂.map_source hx₂
-  have hU₁ : U ⊆ Ψ.source := fun w hw ↦ by simpa [hA1] using (hw 1).1.1
-  have hU₂ : U ⊆ he₂.productChart.source := fun w hw ↦ by
-    obtain ⟨⟨h1, h2⟩, h3⟩ := hw 0
-    simp only [mem_preimage, hA0] at h1 h2
-    rw [hΨ0 h1] at h2
-    rw [he₂.productChart_source]
-    refine ⟨⟨h2, (he.mk_zero_mem_productChart_source_iff.1 h1).2⟩, ?_⟩
-    simpa [Q, hA0, hΨ0 h1] using h3
-  -- the homotopy takes its values in the interior of `T`
-  have hGT (p : unitInterval × U) : e₂.symm (Q (p.1, p.2)) ∈ I.interior T := by
-    obtain ⟨⟨h1, h2⟩, h3⟩ := p.2.property p.1
-    rw [he₂.mem_interior_iff _ (e₂.map_target h3), e₂.right_inv h3,
-      ← he₂.mem_interior_iff _ h2]
-    exact he.productChart_mem_interior h1
-  have hGc : Continuous fun p : unitInterval × U ↦ e₂.symm (Q (p.1, p.2)) := by
-    refine e₂.continuousOn_symm.comp_continuous
-      (hQ.comp_continuous (continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd))
-        fun p ↦ (p.2.property p.1).1) fun p ↦ (p.2.property p.1).2
-  refine ⟨U, hU, hxS, hU₁, hU₂, ⟨fun p ↦ ⟨_, hGT p⟩, hGc.subtype_mk _⟩, fun w ↦ ?_, fun w ↦ ?_,
-    fun t w hw ↦ ?_⟩
-  · -- at `t = 0`, the map is the product chart of `e₂`
-    obtain ⟨⟨h1, -⟩, -⟩ := w.property 0
-    simp only [hA0] at h1
-    refine Subtype.ext ?_
-    simp only [ContinuousMap.coe_mk, coe_productChartInterior_apply, productChart_apply]
-    simp only [Q, hA0, hΨ0 h1]
-  · -- at `t = 1`, it is the product chart of `e`, whose first coordinate `e₂` keeps
-    obtain ⟨⟨h1, h2⟩, -⟩ := w.property 1
-    simp only [mem_preimage, hA1] at h1 h2
-    refine Subtype.ext ?_
-    simp only [ContinuousMap.coe_mk, coe_productChartInterior_apply, Q, hA1]
-    have hΨe : Ψ w ∈ e.source := ((he.productChart_target ▸ Ψ.map_source h1) : _).1.1
-    have hfst : (e₂ (Ψ w)).1 = (w : F × C).1 := by
-      rw [he₂.fst_eq _ h2, ← he.fst_eq _ hΨe, ← he.productChart_symm_apply_fst, Ψ.left_inv h1]
-    rw [← hfst, Prod.mk.eta, e₂.left_inv h2]
-  · -- only `(0, x)` goes to `x`
-    obtain ⟨⟨h1, h2⟩, h3⟩ := w.property t
-    have hw' : e₂.symm (Q (t, w)) = x := congrArg Subtype.val hw
-    have hQx : Q (t, w) = e₂ x := by rw [← hw', e₂.right_inv h3]
-    have hv : (w : F × C).1 = 0 := by
-      have := congrArg Prod.fst hQx
-      simp only [Q] at this
-      rw [this, he₂.fst_eq _ hx₂, ← (he₂.mem_iff hx₂).1 x.property]
-    have hA' : A (t, w) = ((0 : F), (w : F × C).2) := by simp [A, hv]
-    simp only [mem_preimage, hA'] at h1 h2
-    rw [hΨ0 h1] at h2
-    have hc : e₂ x = e₂ (w : F × C).2 := by
-      rw [← hQx, ← he₂.mk_zero_snd_eq h2 (w : F × C).2.property]
-      simp only [Q, hA', hΨ0 h1, hv]
-    have hcx : (w : F × C).2 = x := Subtype.ext (e₂.injOn h2 hx₂ hc.symm)
-    exact Prod.ext hv hcx
+  have hGc : Continuous fun p : unitInterval × U ↦ e₂.symm (he.chartHomotopyRead e₂ (p.1, p.2)) :=
+    e₂.continuousOn_symm.comp_continuous
+      (hR.comp_continuous (continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd))
+        fun p ↦ p.2.property p.1) fun p ↦ (p.2.property p.1).2
+  refine ⟨U, hU, he.mk_mk_zero_mem_chartHomotopyDomain he₂ hx hx₂ hxT,
+    fun w hw ↦ (he.chartHomotopy_one he₂ (hw 1)).1,
+    fun w hw ↦ (he.chartHomotopy_zero he₂ (hw 0)).1,
+    ⟨fun p ↦ ⟨_, he.chartHomotopy_mem_interior he₂ (p.2.property p.1)⟩, hGc.subtype_mk _⟩,
+    fun w ↦ Subtype.ext ((he.chartHomotopy_zero he₂ (w.property 0)).2.trans
+      (he₂.coe_productChartInterior_apply ⟨w, _⟩).symm),
+    fun w ↦ Subtype.ext ((he.chartHomotopy_one he₂ (w.property 1)).2.trans
+      (he.coe_productChartInterior_apply ⟨w, _⟩).symm),
+    fun t w hw ↦ he.chartHomotopy_eq_mk_zero he₂ hx₂ (w.property t) (congrArg Subtype.val hw)⟩
 
 /-- **The product chart isomorphism does not depend on the normal slice chart.** For two normal
 slice charts `e` and `e₂` of the same slice `C` with the same normal coordinate `ν`, and a point
 `x` of `C` in both sources and in the manifold interior of `T`, the isomorphisms
-`H_(b+a)(F × C, F × C ∖ {(0, x)}) ≅ Hₙ(T°, T° ∖ {x})` that their product charts give are equal.
-Near `(0, x)` the product charts `(v, c) ↦ e⁻¹(v, (e c).2)` and `(v, c) ↦ e₂⁻¹(v, (e₂ c).2)` both
-send `(0, c)` to `c` and have `ν` as first coordinate, and the straight-line homotopy
-`(t, v, c) ↦ e₂⁻¹(v, (e₂ (e⁻¹(t v, (e c).2))).2)` joins them through maps that send no point but
-`(0, x)` to `x`. -/
+`H_(b+a)(F × C, F × C ∖ {(0, x)}) ≅ Hₙ(T°, T° ∖ {x})` that their product charts give are equal. -/
 theorem localHomologyProductChartIso_eq (x : C) (hx : (x : T) ∈ e.source)
     (hx₂ : (x : T) ∈ e₂.source) (hxT : (x : T) ∈ I.interior T) :
     he.localHomologyProductChartIso k x hx hxT = he₂.localHomologyProductChartIso k x hx₂ hxT := by
@@ -407,9 +439,7 @@ theorem orientationLineCross_map_orientationSheafStalkEquiv_germ (x : C)
 /-- **The stalk isomorphism does not depend on the normal slice chart.** Two normal slice charts
 `e` and `e₂` of the same slice `C` with the same normal coordinate `ν`, at a point `x` of `C` in
 both sources, in the manifold interior of `T` and in that of `C`, give the same isomorphism
-`(orientationSheaf k T I)_x ≃ (k ⊗ o_F) ⊗ (orientationSheaf k C I')_x`: their product charts give
-the same isomorphism of local homology
-(`SymplecticGeometry.IsNormalSliceChart.localHomologyProductChartIso_eq`). -/
+`(orientationSheaf k T I)_x ≃ (k ⊗ o_F) ⊗ (orientationSheaf k C I')_x`. -/
 theorem orientationSheafStalkEquiv_eq {e₂ : OpenPartialHomeomorph T (F × H')}
     (he₂ : IsNormalSliceChart I I' ν C e₂) (x : C) (hx : (x : T) ∈ e.source)
     (hx₂ : (x : T) ∈ e₂.source) (hxT : (x : T) ∈ I.interior T) (hxC : x ∈ I'.interior C) :
