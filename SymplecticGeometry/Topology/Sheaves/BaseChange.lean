@@ -64,7 +64,10 @@ outside `U`: near any point, `f` is an open embedding on an open set `O`, and on
 `O` the morphism is, up to the isomorphisms of
 `TopCat.Sheaf.isIso_pullbackPushforwardUnit_app_comp_map` for `f` and for `f|_U`, the identity
 of the sections of `G` over `f(O) ∩ V`
-(`TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`).
+(`TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`). The same holds for the
+square of an open `W` that is equal to `U` without being that term, such as the interior of a
+manifold with corners, and of a restriction `W → V` of `f`
+(`TopologicalSpace.Opens.isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph_of_eq`).
 
 For the square `𝟙 Y' ≫ i = i ≫ 𝟙 Y`, with identities as the two vertical maps, the base change
 morphism `(𝟙 Y)^* i_* G ⟶ i_* (𝟙 Y')^* G` is the isomorphism `(𝟙 Y)^* ≅ 𝟭` at `i_* G` followed

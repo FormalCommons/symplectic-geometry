@@ -78,6 +78,10 @@ chart of the maximal atlas.
   `IsLocalHomeomorph.preimage_modelWithCorners_boundary` as above.
   `IsLocalHomeomorph.opensMap_interiorOpens` is the form for open subsets, through
   `TopologicalSpace.Opens.map`.
+* `IsLocalHomeomorph.restrictModelWithCornersInterior`: such a local homeomorphism restricts to
+  a continuous map of the interiors, which is a local homeomorphism
+  (`IsLocalHomeomorph.isLocalHomeomorph_restrictModelWithCornersInterior`, from Tau Ceti's
+  `IsLocalHomeomorph.of_isEmbedding_of_range_eq`).
 * `Homeomorph.restrictModelWithCornersInterior`: such a homeomorphism restricts to a homeomorphism
   of the interiors. This adapts Tau Ceti's `Homeomorph.restrictInterior`, for a single model, to
   two models; the proofs of its lemmas follow those of `Homeomorph.restrictInterior_refl`,

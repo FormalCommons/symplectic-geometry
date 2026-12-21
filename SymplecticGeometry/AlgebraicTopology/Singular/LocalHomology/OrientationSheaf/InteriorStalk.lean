@@ -20,7 +20,11 @@ file reads the stalk of the orientation sheaf of `M` as the local homology `Hₙ
 `SymplecticGeometry.orientationSheafInteriorStalkIso` to `Hₙ(M°, M° ∖ {x}; k)`, followed by
 excision along the open set `M° ⊆ M` (`TauCeti.localHomologyIsoOfIsOpenEmbedding`).
 `SymplecticGeometry.germ_orientationSheafStalkIsoOfMemInterior_hom` says what it does to the germ
-at `x` of a section over an open `U ∋ x`.
+at `x` of a section over an open `U ∋ x`. For a manifold without boundary, with the model
+`𝓘(ℝ, E)`, this is the isomorphism `SymplecticGeometry.orientationSheafStalkLocalHomologyIso`
+that reads the stalk through `orientationSheafIso`
+(`SymplecticGeometry.orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf`): both send a
+germ to the image of its component on `{x}` under the map of the inclusion `M° → M`.
 
 When `M` is charted on a half-space `{x : E | 0 ≤ f x}`, the stalk at `x ∈ M°` of the orientation
 sheaf relative to the boundary is `Hₙ(M, M ∖ {x}; k)` too
