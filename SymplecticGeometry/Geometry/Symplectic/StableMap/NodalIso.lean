@@ -7,8 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Iso
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Sigma
-import TauCeti.Geometry.Manifold.ContMDiff.RestrictScalars
 import TauCeti.Geometry.Manifold.ContMDiff.Sigma
 
 /-!
@@ -86,10 +86,8 @@ of the components. -/
 theorem IsSmoothFamily.comp_iso {Flag Flag' : Type*} {d : NodalGluing.FlagPairData ι Flag C}
     {d' : NodalGluing.FlagPairData ι' Flag' C'} {u' : ℝ → (Σ j, C' j) → M}
     (hu : IsSmoothFamily I u') (e : NodalGluing.Iso 𝓘(ℂ) ∞ d d') :
-    IsSmoothFamily I fun t ↦ u' t ∘ e := by
-  refine hu.comp ?_
-  simpa only [NodalGluing.Iso.coe_toDiffeomorph, modelWithCornersSelf_restrictScalars] using
-    e.toDiffeomorph.contMDiff.restrictScalars ℝ
+    IsSmoothFamily I fun t ↦ u' t ∘ e :=
+  hu.comp e.contMDiff_real
 
 /-- A map out of the normalization of `d'` that is smooth on each component stays smooth on each
 component after precomposition with an isomorphism `e` of nodal curves. -/
