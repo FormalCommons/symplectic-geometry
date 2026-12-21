@@ -250,6 +250,19 @@ lemma staircaseFst_map_orderEmbOfFin {m : ℕ} {s : Finset (Fin n)} (h : #s = m)
       staircaseFst a (staircaseFst s k) := by
   simpa only [staircaseFst_def] using card_filter_val_lt_map_orderEmbOfFin h a k
 
+variable {c} in
+/-- For a set `c` of `p` positions, the number of steps in the first factor stays at most `p`. -/
+lemma staircaseFst_lt {p : ℕ} (hc : #c = p) (k : ℕ) : staircaseFst c k < p + 1 :=
+  Nat.lt_succ_of_le ((staircaseFst_le_card c k).trans_eq hc)
+
+variable {c} in
+/-- For a set `c` of `p` positions of `Fin n` with `p + q = n`, the number of steps in the second
+factor among the first `k ≤ n` steps stays at most `q`. -/
+lemma staircaseSnd_lt {p q : ℕ} (hc : #c = p) (h : p + q = n) (k : Fin (n + 1)) :
+    staircaseSnd c k < q + 1 :=
+  Nat.lt_succ_of_le ((staircaseSnd_le_card_compl c (Nat.lt_succ_iff.1 k.isLt)).trans_eq
+    (card_compl_of_card_eq hc h.symm))
+
 end Count
 
 /-! ### The position of the `j`-th step in one factor -/
@@ -506,28 +519,19 @@ variable {S : Type w₁} {T : Type w₂} [PartialOrder S] [PartialOrder T]
   {σ : Finset (LinearExtension S)} {τ : Finset (LinearExtension T)} {p q : ℕ}
   {c : Finset (Fin (p + q))}
 
-/-- The number of steps in the first factor stays at most `p`. -/
-lemma staircaseFst_lt (hc : #c = p) (k : Fin (p + q + 1)) : staircaseFst c k < p + 1 :=
-  Nat.lt_succ_of_le ((staircaseFst_le_card c k).trans_eq hc)
-
-/-- The number of steps in the second factor stays at most `q`. -/
-lemma staircaseSnd_lt (hc : #c = p) (k : Fin (p + q + 1)) : staircaseSnd c k < q + 1 :=
-  Nat.lt_succ_of_le ((staircaseSnd_le_card_compl c (Nat.lt_succ_iff.1 k.isLt)).trans_eq
-    (card_compl_of_card_eq hc rfl))
-
 /-- The `k`-th vertex `(sᵢ, t_(k - i))`, with `i = #{l ∈ c | l < k}`, of the staircase flag of
 the flags `σ = {s₀ < ⋯ < sₚ}` and `τ = {t₀ < ⋯ < t_q}` along the `(p, q)`-shuffle `c`. -/
 def staircaseVertex (hσ : #σ = p + 1) (hτ : #τ = q + 1) (hc : #c = p) (k : Fin (p + q + 1)) :
     LinearExtension (S × T) :=
   toLinearExtension
     (ofLinearExtension (σ.orderEmbOfFin hσ ⟨staircaseFst c k, staircaseFst_lt hc k⟩),
-     ofLinearExtension (τ.orderEmbOfFin hτ ⟨staircaseSnd c k, staircaseSnd_lt hc k⟩))
+     ofLinearExtension (τ.orderEmbOfFin hτ ⟨staircaseSnd c k, staircaseSnd_lt hc rfl k⟩))
 
 lemma staircaseVertex_def (hσ : #σ = p + 1) (hτ : #τ = q + 1) (hc : #c = p)
     (k : Fin (p + q + 1)) :
     staircaseVertex hσ hτ hc k = toLinearExtension
       (ofLinearExtension (σ.orderEmbOfFin hσ ⟨staircaseFst c k, staircaseFst_lt hc k⟩),
-       ofLinearExtension (τ.orderEmbOfFin hτ ⟨staircaseSnd c k, staircaseSnd_lt hc k⟩)) := (rfl)
+       ofLinearExtension (τ.orderEmbOfFin hτ ⟨staircaseSnd c k, staircaseSnd_lt hc rfl k⟩)) := (rfl)
 
 @[simp]
 lemma ofLinearExtension_staircaseVertex_fst (hσ : #σ = p + 1) (hτ : #τ = q + 1) (hc : #c = p)
@@ -540,7 +544,7 @@ lemma ofLinearExtension_staircaseVertex_fst (hσ : #σ = p + 1) (hτ : #τ = q +
 lemma ofLinearExtension_staircaseVertex_snd (hσ : #σ = p + 1) (hτ : #τ = q + 1) (hc : #c = p)
     (k : Fin (p + q + 1)) :
     (ofLinearExtension (staircaseVertex hσ hτ hc k)).2 =
-      ofLinearExtension (τ.orderEmbOfFin hτ ⟨staircaseSnd c k, staircaseSnd_lt hc k⟩) := by
+      ofLinearExtension (τ.orderEmbOfFin hτ ⟨staircaseSnd c k, staircaseSnd_lt hc rfl k⟩) := by
   rw [staircaseVertex_def, ofLinearExtension_toLinearExtension]
 
 /-- The first vertex of a staircase flag is `(s₀, t₀)`. -/
@@ -697,7 +701,7 @@ theorem exists_image_staircaseFst_staircaseSnd_eq {ρ : Finset (Fin (p + 1) × F
     ∃ (c : Finset (Fin (p + q))) (hc : #c = p),
       univ.image (fun k : Fin (p + q + 1) ↦
         ((⟨staircaseFst c k, staircaseFst_lt hc k⟩ : Fin (p + 1)),
-          (⟨staircaseSnd c k, staircaseSnd_lt hc k⟩ : Fin (q + 1)))) = ρ := by
+          (⟨staircaseSnd c k, staircaseSnd_lt hc rfl k⟩ : Fin (q + 1)))) = ρ := by
   classical
   obtain ⟨r, hr, hrρ, hrk⟩ := hρ.exists_strictMono_val_add_val_eq hρc
   let c : Finset (Fin (p + q)) := univ.filter fun l ↦ (r l.succ).1 ≠ (r l.castSucc).1
@@ -912,7 +916,7 @@ theorem staircaseFlag_map_succAboveEmb_erase_succ (hσ : #σ = p + 1) (hτ : #τ
     (hc : #c = p) (k : Fin (p + q + 1)) (hk : ∀ l : Fin (p + q), l.val = k.val → l ∉ c)
     (hc' : #(c.map k.succAboveEmb) = p)
     (hτ' : #(τ.erase (τ.orderEmbOfFin hτ
-      ⟨staircaseSnd c k + 1, Nat.succ_lt_succ (staircaseSnd_lt hc k)⟩)) = q + 1) :
+      ⟨staircaseSnd c k + 1, Nat.succ_lt_succ (staircaseSnd_lt hc rfl k)⟩)) = q + 1) :
     (staircaseFlag hσ hτ hc').erase (staircaseVertex hσ hτ hc' k.succ) =
       staircaseFlag hσ hτ' hc := by
   rw [staircaseFlag_erase_staircaseVertex, staircaseFlag_def]
@@ -938,7 +942,7 @@ theorem staircaseFlag_map_succAboveEmb_erase_castSucc (hσ : #σ = p + 1) (hτ :
     (hc : #c = p) (k : Fin (p + q + 1)) (hk : ∀ l : Fin (p + q), l.val + 1 = k.val → l ∉ c)
     (hc' : #(c.map k.succAboveEmb) = p)
     (hτ' : #(τ.erase (τ.orderEmbOfFin hτ
-      ⟨staircaseSnd c k, Nat.lt_succ_of_lt (staircaseSnd_lt hc k)⟩)) = q + 1) :
+      ⟨staircaseSnd c k, Nat.lt_succ_of_lt (staircaseSnd_lt hc rfl k)⟩)) = q + 1) :
     (staircaseFlag hσ hτ hc').erase (staircaseVertex hσ hτ hc' k.castSucc) =
       staircaseFlag hσ hτ' hc := by
   rw [staircaseFlag_erase_staircaseVertex, staircaseFlag_def]
@@ -1075,7 +1079,7 @@ theorem staircaseFlag_map_succAboveEmb_zero_erase_zero (hσ : #σ = p + 1) (hτ 
     (hc : #c = p) (hc' : #(c.map (0 : Fin (p + q + 1)).succAboveEmb) = p)
     (hτ' : #(τ.erase (τ.orderEmbOfFin hτ 0)) = q + 1) :
     (staircaseFlag hσ hτ hc').erase (staircaseVertex hσ hτ hc' 0) = staircaseFlag hσ hτ' hc := by
-  have e : (⟨staircaseSnd c (0 : Fin (p + q + 1)), Nat.lt_succ_of_lt (staircaseSnd_lt hc 0)⟩ :
+  have e : (⟨staircaseSnd c (0 : Fin (p + q + 1)), Nat.lt_succ_of_lt (staircaseSnd_lt hc rfl 0)⟩ :
       Fin (q + 1 + 1)) = 0 := Fin.ext (by simp [staircaseSnd_zero])
   have h := staircaseFlag_map_succAboveEmb_erase_castSucc hσ hτ hc 0
     (fun l hl ↦ absurd hl (by simp)) hc' (e ▸ hτ')
@@ -1094,7 +1098,7 @@ theorem staircaseFlag_map_succAboveEmb_staircaseStep_compl_erase_succ (hσ : #σ
         (staircaseVertex hσ hτ hc' (staircaseStep (card_compl_of_card_eq hc rfl) j).succ) =
       staircaseFlag hσ hτ' hc := by
   have e : (⟨staircaseSnd c (staircaseStep (card_compl_of_card_eq hc rfl) j) + 1,
-      Nat.succ_lt_succ (staircaseSnd_lt hc _)⟩ : Fin (q + 1 + 1)) = j.succ :=
+      Nat.succ_lt_succ (staircaseSnd_lt hc rfl _)⟩ : Fin (q + 1 + 1)) = j.succ :=
     Fin.ext (by simp)
   have h := staircaseFlag_map_succAboveEmb_erase_succ hσ hτ hc _
     (fun l hl ↦ mem_compl.1 (mem_of_val_eq_staircaseStep _ j hl)) hc' (e ▸ hτ')

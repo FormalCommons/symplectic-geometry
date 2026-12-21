@@ -82,11 +82,9 @@ that the lattice path from `(0, 0)` to `(p, q)` whose steps in the first factor 
 of `c` reaches after `k` steps. -/
 def latticePath (c : Finset (Fin n)) (hc : #c = p) (h : p + q = n) :
     ((Δ[p] : SSet.{w}) ⊗ Δ[q]) _⦋n⦌ :=
-  (objMk ⟨fun k ↦ ⟨staircaseFst c k, Nat.lt_succ_of_le ((staircaseFst_le_card c k).trans_eq hc)⟩,
+  (objMk ⟨fun k ↦ ⟨staircaseFst c k, staircaseFst_lt hc k⟩,
       fun _ _ hkl ↦ Fin.mk_le_mk.2 (monotone_staircaseFst c hkl)⟩,
-    objMk ⟨fun k ↦ ⟨staircaseSnd c k, Nat.lt_succ_of_le
-        ((staircaseSnd_le_card_compl c (Nat.lt_succ_iff.1 k.isLt)).trans_eq
-          (card_compl_of_card_eq hc h.symm))⟩,
+    objMk ⟨fun k ↦ ⟨staircaseSnd c k, staircaseSnd_lt hc h k⟩,
       fun _ _ hkl ↦ Fin.mk_le_mk.2 (monotone_staircaseSnd c hkl)⟩)
 
 @[simp]
