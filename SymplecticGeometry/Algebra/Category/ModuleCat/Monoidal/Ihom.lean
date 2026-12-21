@@ -1,0 +1,46 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+
+/-!
+# The internal hom of modules on elements
+
+For a commutative ring `R` and `R`-modules `M`, `N`, `P`, the internal hom functor `ihom M` of
+`ModuleCat R` sends `f : N ⟶ P` to postcomposition with `f`. Mathlib states this as
+`ModuleCat.ihom_map_apply`, with the element typed as a term of `ModuleCat.of R (M ⟶ N)`, so that
+`rw` finds it only where that element is given. This file states it for a term of
+`(ihom M).obj N`, applied to an element of `M`, in the form that `rw` matches.
+
+It needs only Mathlib's closed monoidal structure on `ModuleCat R`, and not the filtered colimits
+of `SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed`.
+
+## Main declarations
+
+* `ModuleCat.ihom_map_hom_apply`: `(ihom M).map f` sends `g : M ⟶ N` to `x ↦ f (g x)`.
+-/
+
+public section
+
+universe u
+
+open CategoryTheory MonoidalCategory
+
+namespace ModuleCat
+
+variable {R : Type u} [CommRing R]
+
+/-- The internal hom functor `ihom M` maps `f : N ⟶ P` to postcomposition with `f`: the image of
+`g : M ⟶ N` sends `x` to `f (g x)`. This is `ModuleCat.ihom_map_apply` applied to `x`, with `g`
+an element of `(ihom M).obj N`. -/
+theorem ihom_map_hom_apply {M N P : ModuleCat.{u} R} (f : N ⟶ P) (g : (ihom M).obj N) (x : M) :
+    ((ihom M).map f g).hom x = f (g.hom x) :=
+  (rfl)
+
+end ModuleCat
+
+end
