@@ -16,7 +16,7 @@ public import TauCeti.AlgebraicTopology.Singular.Reduced
 # The shuffle product with a vertex, on chains
 
 This file is a part of Tau Ceti's file `TauCeti/AlgebraicTopology/Singular/CrossProduct.lean`, as
-of the commit `ee9a02b7a0`, the version of Tau Ceti that the library is pinned to. It contains only
+of the commit `ee9a02b7a0` of Tau Ceti, from which it was copied. It contains only
 one lemma of that file, `TopCat.rightUnitor_inv_whiskerLeft_shuffle_f_fst`: on chains in degree
 `p`, the shuffle product with a vertex `y`, weighted by `t : 𝟙_ C ⟶ S`, followed by the projection
 `X × Y ⟶ X`, is the coefficient map `r ↦ r ⊗ t`. Tau Ceti uses it to compute the cross product
