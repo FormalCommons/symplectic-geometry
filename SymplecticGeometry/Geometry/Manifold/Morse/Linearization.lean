@@ -892,7 +892,8 @@ theorem exists_pos_mul_norm_sq_le_fderiv_fderiv_of_neg_mgradient
   set V := LinearMap.range (P : E →ₗ[ℝ] E)
   have hpos (v : E) (hvV : v ∈ V) (hv : v ≠ 0) : 0 < H v v := by
     have hvs : v ∈ A.stableSubspace := by
-      rwa [← ContinuousLinearMap.range_eq_stableSubspace_of_exponential_bounds hα hP hAP hs hu]
+      rwa [← ContinuousLinearMap.range_eq_stableSubspace_of_exponential_bounds
+        (NNReal.coe_pos.2 hα) hP hAP hs hu]
     have h := ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace
       hp.neg.isSymmSndFDerivAt_comp_extChartAt_symm hc hcB hvs hv
     rw [Pi.neg_comp, fderiv_fderiv_neg] at h
