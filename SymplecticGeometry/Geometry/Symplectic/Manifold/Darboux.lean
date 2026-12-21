@@ -52,11 +52,11 @@ derivatives preserve that form.
   neighbourhood of it: a chart of Tau Ceti's
   `IsSymplectic.exists_darbouxChart_of_symplecticForm_of_finrank_eq_of_isInteriorPoint`, shrunk
   by `exists_darbouxChart_source_subset`.
-* `TauCeti.SmoothTwoForm.IsSymplectic.darboux`: the Darboux theorem on a boundaryless symplectic
-  manifold, for charts into a symplectic vector space of the dimension of the model: charts with a
-  prescribed derivative at a point (Tau Ceti's `exists_darbouxChart_mvfderiv_eq`), charts
-  centred at every point, and symplectic derivatives of their transition maps
-  (`apply_fderiv_transition_eq`).
+* `IsSymplectic.exists_darbouxChart_mvfderiv_eq_and_exists_and_apply_fderiv_transition_eq`:
+  the Darboux theorem on a boundaryless symplectic manifold, for charts into a symplectic vector
+  space of the dimension of the model: charts with a prescribed derivative at a point (Tau Ceti's
+  `exists_darbouxChart_mvfderiv_eq`), charts centred at every point, and symplectic derivatives of
+  their transition maps (`apply_fderiv_transition_eq`).
 * `TauCeti.SmoothTwoForm.IsSymplectic.exists_mem_maximalAtlas_mpullback_symm_eq_constSmooth`: on a
   symplectic manifold modelled on `E`, every point has a chart of the maximal smooth atlas, with
   source in a given neighbourhood, whose inverse pulls the form back to a constant form on `E`.
@@ -280,8 +280,9 @@ dimension `2 * n`. Call a smooth partial diffeomorphism from `M` to `W` a Darbou
   transition map `ψ ∘ φ⁻¹` at `φ x` preserves `form₀`.
 
 Milestone: *Darboux theorem with prescribed derivative* (`MVFAA`, `JE7CN@1`). -/
-theorem IsSymplectic.darboux [BoundarylessManifold I M] {W : Type*} [NormedAddCommGroup W]
-    [NormedSpace ℝ W] [FiniteDimensional ℝ W]
+theorem IsSymplectic.exists_darbouxChart_mvfderiv_eq_and_exists_and_apply_fderiv_transition_eq
+    [BoundarylessManifold I M] {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    [FiniteDimensional ℝ W]
     (hW : Module.finrank ℝ W = Module.finrank ℝ E) {σ : SmoothTwoForm I M}
     (hσ : σ.IsSymplectic) (form₀ : SymplecticForm W) :
     (∀ (p : M) (A : TangentSpace I p ≃L[ℝ] W), (∀ v w, form₀ (A v) (A w) = σ.eval₂ p v w) →
@@ -300,13 +301,11 @@ theorem IsSymplectic.darboux [BoundarylessManifold I M] {W : Type*} [NormedAddCo
         σ.eval₂ x v w = form₀ (mvfderiv I ψ x v) (mvfderiv I ψ x w)) →
       ∀ x ∈ φ.source, x ∈ ψ.source → ∀ v w : W,
         form₀ (fderiv ℝ (fun z ↦ ψ (φ.symm z)) (φ x) v)
-          (fderiv ℝ (fun z ↦ ψ (φ.symm z)) (φ x) w) = form₀ v w := by
-  refine ⟨fun p A hA ↦ exists_darbouxChart_mvfderiv_eq hσ.isClosed p form₀ A hA, fun p ↦ ?_,
+          (fderiv ℝ (fun z ↦ ψ (φ.symm z)) (φ x) w) = form₀ v w :=
+  ⟨fun p A hA ↦ exists_darbouxChart_mvfderiv_eq hσ.isClosed p form₀ A hA,
+    fun p ↦ hσ.exists_darbouxChart_of_symplecticForm_of_finrank_eq hW form₀ p,
     fun φ ψ hφ hψ x hxφ hxψ ↦
       form₀.apply_fderiv_transition_eq hxφ hxψ (hφ x hxφ) (hψ x hxψ)⟩
-  obtain ⟨chart, hp, -, hp0, hchart⟩ :=
-    hσ.exists_darbouxChart_source_subset_of_finrank_eq hW form₀ (Filter.univ_mem (f := 𝓝 p))
-  exact ⟨chart, hp, hp0, hchart⟩
 
 end SmoothTwoForm
 

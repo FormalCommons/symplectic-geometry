@@ -407,11 +407,14 @@ The file has the name of Tau Ceti's file. It is in the namespace
 `StdSpace (Fin n)` and `form₀` is `stdForm (Fin n)`.
 
 Milestone: *Darboux theorem with prescribed derivative*, stated as one
-theorem, `IsSymplectic.darboux`, for charts into any `(F, form₀)` with
+theorem,
+`IsSymplectic.exists_darbouxChart_mvfderiv_eq_and_exists_and_apply_fderiv_transition_eq`,
+for charts into any `(F, form₀)` with
 `finrank ℝ F = finrank ℝ E` on a boundaryless manifold. Its chart with a
 prescribed derivative is Tau Ceti's `exists_darbouxChart_mvfderiv_eq`; its
-transitions are the transition lemma below; its cover is
-`IsSymplectic.exists_darbouxChart_source_subset_of_finrank_eq` at each point.
+transitions are the transition lemma below; its cover is Tau Ceti's
+`IsSymplectic.exists_darbouxChart_of_symplecticForm_of_finrank_eq` at each
+point.
 The
 composition with a linear symplectomorphism is Tau Ceti's private
 `trans_toDiffeomorph_darboux` (`chart.trans L.toDiffeomorph.toPartialDiffeomorph`).
