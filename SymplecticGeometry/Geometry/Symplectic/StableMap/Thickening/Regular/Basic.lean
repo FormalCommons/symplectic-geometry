@@ -21,8 +21,8 @@ Definition 9.2.5). It studies the pullback along an unfolding of a chart: how it
 homeomorphism of fibres, which the moving term (`Thickening/Regular/MovingPullback.lean`) uses,
 and its smoothness and its derivative in the marks, which serve the mark term
 (`Thickening/Regular/MarkTerm.lean`) and the derivative of the moving term
-(`Thickening/MovingPullbackDeriv.lean`). It ends with the frozen perturbation term of a thickened
-map.
+(`Thickening/Regular/MovingPullbackDeriv.lean`). It ends with the frozen perturbation term of a
+thickened map.
 
 * `SymplecticGeometry.StableMap.Datum.pullbackPerturbation J α φ`: for a thickening datum `α`
   and an isomorphism `φ` from a marked curve to a fibre of its chart, the perturbation term with
