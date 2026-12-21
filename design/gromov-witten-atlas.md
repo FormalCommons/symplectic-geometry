@@ -1047,7 +1047,8 @@ beyond the trivializations of step 1.
    `α`-coordinate in `W` (the upper half of the Vietoris topology,
    applied to the complement of `S ×ˢ Wᶜ`).
 3. **Transverse intersections persist** (`thickened.eventually_isTransverse`,
-   in `Thickening/FootprintHomeomorph.lean`): for `A ≠ ∅`, `α ∈ A`, `c₀` with a representative
+   in `Thickening/FootprintHomeomorph.lean`): for `A ≠ ∅`, `α ∈ A`, `c₀`
+   with a representative
    `x₀` transverse to the divisor of a datum `β` with exactly `β.r`
    points, there are a neighbourhood `O` of `c₀` and continuous
    `ζ k : O → Y` of the chart of `α`, `k : Fin β.r`, such that every
@@ -1109,7 +1110,8 @@ beyond the trivializations of step 1.
    With `ψ₀ := φ β` composed with the isomorphism that the arrow of
    `x₀` gives, `κ (chartBase A α c, ζ · c)` is the point `b β` of the
    extension of `c` and `ψ` gives `φ β`; this is
-   `thickened.exists_extend` in `Thickening/FootprintHomeomorph.lean`. The open-map clause of
+   `thickened.exists_extend` in `Thickening/FootprintHomeomorph.lean`.
+   The open-map clause of
    `DeligneMumfordHypothesis` is not needed for this step: the transition
    gives the point of the base directly, and with it its continuity,
    which step 5 needs.
