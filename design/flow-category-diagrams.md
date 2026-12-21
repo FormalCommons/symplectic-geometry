@@ -188,9 +188,13 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
    (`Topology.IsClosedEmbedding` with range the preimage of `Set.Iic s`).
 6. **The atlases of a diagram use Tau Ceti's atlases as they are.** For a
    triple and a stratum, the index type of the atlas
-   $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$ is the sigma type over the
-   triples that occur as factors of some $\mathfrak t\succeq\mathfrak s$ of
-   their index sets, and the atlas is a
+   $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$ is the sigma type, over the
+   places of the factors of the strata $\mathfrak t\succeq\mathfrak s$, of
+   the index sets of these factors. A place is a face of $\sigma$ with the
+   generators at its two ends, so that equal factors on different faces
+   stay apart. The index type depends only on the index sets of the triples
+   and on the stratum, not on the diagram (`Stratum.atlasIndex`,
+   `Stratum/AtlasIndex.lean`). The atlas is a
    `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification` on
    $X(\sigma,p,q)^{\le\mathfrak s}$ with poset the strata below
    $\mathfrak s$, dimension
@@ -352,6 +356,7 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
 | `AlgebraicTopology/SemiSimplicialSet/Basic.lean` | `SemiSSet`, standard simplices and boundaries, `SSet.toSemiSSet`, `IsTrivialFibration` | 250 lines |
 | `Module.lean` | generators, triples, flow modules, support | 600 lines |
 | `Basic.lean` | flow category diagrams, equivariance, pullback, well-founded order on triples | 400 lines |
+| `Stratum/AtlasIndex.lean` | places of the factors of strata, the index sets of the atlases and their inclusions | 350 lines |
 | `ImplicitAtlas.lean` | implicit atlases on a diagram, pullback, equivariant lifts | 500 lines |
 | `Orientation.lean` | coherent orientations | 300 lines |
 | `Augmented.lean` | vertex complexes with model chains, enlargement by fixed cycles, augmented complexes, their flow module structure, $s_*$ | 700 lines |
@@ -442,6 +447,57 @@ Imports `Stratum/Order.lean`.
 - `FlowModule.totalMap W s : totalObj W s ⟶ W.obj t`, with
   `FlowModule.totalMap_eq` (Decision 2) and `totalMap_top`.
 
+### `Stratum/AtlasIndex.lean`
+
+Imports `Stratum/Order.lean`, with the strata of products and faces, and
+nothing of *Stratified virtual complexes* or of `Basic.lean`: the index
+sets need only generators, index types on triples, a triple and a stratum,
+so that *Floer trajectories* can use them before any diagram exists.
+
+- `structure Triple.Place (t : Triple P)`, `@[ext]`: a face
+  `e : Fin (k + 1) ↪o Fin (t.n + 1)` of `t.σ` with generators
+  `p : P.P (vertex t.σ (e 0))` and `q : P.P (vertex t.σ (e (Fin.last k)))`,
+  and `lt : k = 0 → P.a p < P.a q`. `Place.triple x : Triple P` is
+  `t.restrict x.e rfl rfl x.p x.q x.lt`, with `n_triple` and
+  `σ_triple : x.triple.σ = face t.σ x.e`. A place is a triple together with
+  where it sits in `t.σ`: two places with equal triples on different faces
+  differ.
+- `Stratum.place s i : t.Place` for `i : Fin s.m` (the face
+  `s.factorEmb i` with `s.p i.castSucc` and `s.p i.succ`), with
+  `Stratum.triple_place : (s.place i).triple = s.factor i` and
+  `Stratum.place_injective`, from `Stratum.strictMono_toLex_cut`.
+- The places under the face and product operations: `Place.face h`,
+  `Place.prodLeft h` and `Place.prodRight h` compose the face with
+  `Triple.IsFace.emb`, `Triple.IsProd.embLeft` and `embRight`; each is
+  injective and keeps the triple. `Stratum.place_face` and
+  `Stratum.place_prod`: the places of `s.face h` are the images of those of
+  `s`, and those of `prod h s₁ s₂` are the images of those of `s₁` followed
+  by those of `s₂`.
+- `Stratum.placesAbove s : Set t.Place`, the places of the factors of the
+  strata `s' ≥ s`, with `mem_placesAbove_iff`, `placesAbove_anti`
+  (`s ≤ s'` gives `placesAbove s' ⊆ placesAbove s`), `placesAbove_top` and
+  `finite_placesAbove` (the ends of such a place are cut pairs of `s`, by
+  `Stratum.le_iff`).
+- `Stratum.atlasIndex Abar s := Σ x : s.placesAbove, Abar x.1.triple`, for
+  `Abar : Triple P → Type w`: the index set
+  $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$ of Decision 6, with
+  `atlasIndex.place` and `atlasIndex.ext_iff`.
+- The inclusions, each injective: `atlasIndex.inclusion Abar hst` from
+  `atlasIndex Abar s'` to `atlasIndex Abar s` for `hst : s ≤ s'`, with
+  `inclusion_refl` and `inclusion_trans` (compatibility 1 of the plan);
+  `atlasIndex.faceInclusion Abar h s` into `atlasIndex Abar (s.face h)`
+  (compatibility 2); and `atlasIndex.prodInclusion Abar h s₁ s₂` from the
+  sum `atlasIndex Abar s₁ ⊕ atlasIndex Abar s₂` into
+  `atlasIndex Abar (prod h s₁ s₂)` (compatibility 3). The last is injective
+  because a place from the left ends at or before the cut pair `h.cut`, one
+  from the right starts at or after it, and a place starts strictly before
+  it ends. The face and product inclusions commute with `inclusion`, by
+  `Stratum.face_mono` and `Stratum.prod_le_prod`. The product inclusion is
+  `Sum.elim` of two maps, so that `ImplicitAtlas.lean` relabels the product
+  atlas of `CellLikeStratification.prod` along it and compares it with the
+  subatlas through `CellLikeStratification.restrictAtlas` and
+  `restrictCellLikeStratification`.
+
 ### `Basic.lean`
 
 - `structure FlowCategoryDiagram (Z : SemiSSet)`: generators `P`, a flow
@@ -467,13 +523,13 @@ Imports `Stratum/Order.lean`.
 
 ### `ImplicitAtlas.lean`
 
-- `FlowCategoryDiagram.atlasIndex X Abar t s`: the sigma type of
-  Decision 6, with `atlasIndex.inclusion` for $\mathfrak s\preceq\mathfrak t$,
-  for a face and for a product (into the sum type), and their injectivity.
+Imports `Basic.lean` and `Stratum/AtlasIndex.lean`.
+
 - `structure FlowCategoryDiagram.ImplicitAtlas X`: index types
   `Abar : Triple P → Type w`, groups, obstruction spaces and thickenings as
   Tau Ceti's atlases ask, for every `t` and `s` a
-  `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification` on
+  `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification` with index
+  type `Stratum.atlasIndex Abar s.1`, for the strata `s` of `X`, on
   `stratum ⁻¹' Set.Iic s` as in Decision 6, the local model, the
   orientation data `CellLikeStratification.Orientation` of each atlas with
   the field `orientation_model` (its lines and normal isomorphisms are
@@ -482,6 +538,12 @@ Imports `Stratum/Order.lean`.
   Milestone `3CR0Y`, the atlases.
 - `ImplicitAtlas.EquivariantStructure`, a structure: a lift of the action of
   `H` to the index sets and atlases, compatible with the identifications.
+  On the index sets the lift goes through `Triple.Place.translate` and
+  `Stratum.atlasIndex.translate`, defined here from `Triple.translate` and
+  `Stratum.translate` of `Basic.lean` and from equivalences
+  `Abar t ≃ Abar (t.translate a a_vadd h)`: a place keeps its face and
+  translates its generators (`Stratum.place_translate`), and the
+  translation commutes with the three inclusions.
 - `ImplicitAtlas.pullback`, and `ImplicitAtlas.restrict` to a family of
   sub-index-sets, which is again an atlas when it satisfies the covering
   axiom on every triple (`ImplicitAtlas.restrict_of_covers`), for the
@@ -717,8 +779,9 @@ Each is a few hundred lines; each is blocked by the issues it names.
 2. **Flow modules and strata.** `Module.lean` and the files under `Stratum/`.
    Blocked by 1.
 3. **Flow category diagrams.** `Basic.lean`. Blocked by 2.
-4. **Implicit atlases on a diagram.** `ImplicitAtlas.lean`. Blocked by 3
-   and by `CellLike/Orientation.lean` of *Stratified virtual complexes*.
+4. **Implicit atlases on a diagram.** `ImplicitAtlas.lean`. Blocked by 3,
+   by 13 and by `CellLike/Orientation.lean` of *Stratified virtual
+   complexes*.
 5. **Coherent orientations.** `Orientation.lean`. Blocked by 4, by
    `Topology/ImplicitAtlas/OrientationSheaf.lean` of *Virtual fundamental
    class*, and by the issue
@@ -746,8 +809,9 @@ Each is a few hundred lines; each is blocked by the issues it names.
 11. **Homology groups.** `Homology.lean`. Blocked by 9 and 10.
 12. **Transverse flow spaces.** `Transverse.lean`. Blocked by 11 and by
     `VirtualClass/Properties.lean` of *Virtual fundamental class*.
+13. **Index sets of the atlases.** `Stratum/AtlasIndex.lean`. Blocked by 2.
 
-Issues 1 and 10 can start at once, and 7 once 2 is done.
+Issues 1 and 10 can start at once, and 7 and 13 once 2 is done.
 
 ## References
 
