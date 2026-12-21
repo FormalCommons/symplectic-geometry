@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Topology.VectorBundle.Associated.EulerClass
 public import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.Power
+import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.LineBundle
 
 /-!
 # Euler classes of the line bundles of weight `k` of a principal circle bundle
@@ -40,10 +41,6 @@ For the unitary frames of a Hermitian line bundle `V`, the bundle of weight one 
 * `SymplecticGeometry.PowerBundle.exists_orthonormalBasis_orientation_eq_complex`: each fibre
   has an orthonormal real basis `(v, i v)` that is positive for the orientation of a complex line,
   the orientation for which the Euler class is defined.
-
-The orientation computation in the last result follows the proof of Tau Ceti's
-`TauCeti.VectorBundleOrientation.map_orientation_eq_reindex_complex`, which treats line bundles
-with model fibre `ℂ`, here applied to the model fibre `𝕃 k`.
 
 ## References
 
@@ -109,12 +106,11 @@ theorem exists_orthonormalBasis_orientation_eq_complex (k : ℤ) (x : B) :
   have hf (z : ℂ) : f z = e z := (rfl)
   refine ⟨Complex.orthonormalBasisOneI.map f, ?_, ?_⟩
   · rw [OrthonormalBasis.toBasis_map, Basis.orientation_map, Complex.toBasis_orthonormalBasisOneI,
-      ← Complex.orientation, VectorBundleOrientation.reindex_apply,
-      VectorBundleOrientation.complex_apply, Orientation.reindex_finCongr_reindex_finCongr,
-      ← reindex_complexOrientation_complex, Orientation.map_reindex]
-    -- `f` is `e` with its scalars restricted to `ℝ`.
-    rw [show f.toLinearEquiv = e.toLinearEquiv.restrictScalars ℝ from rfl,
-      e.toLinearEquiv.map_complexOrientation, Orientation.reindex_finCongr_reindex_finCongr]
+      ← Complex.orientation, ← VectorBundleOrientation.map_lineCoord_symm
+        (CharacterLine.finrank_eq_one _) (show e 1 ≠ 0 by simp)]
+    congr 2
+    ext z
+    simp [hf, VectorBundle.lineCoord_symm_apply, ← _root_.map_smul]
   · rw [OrthonormalBasis.map_apply, OrthonormalBasis.map_apply, hf, hf, ← _root_.map_smul]
     simp
 

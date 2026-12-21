@@ -34,7 +34,9 @@ taken along the identity of `M`. The curvature of a circle connection form is by
 Ceti's central curvature form `curvaturePairing` for the linear form
 `circleLieGeneratorEquiv.symm` (`SymplecticGeometry.IsCircleConnectionForm.curvature_def`), and the
 infinitesimal action of the circle on `𝕃 1` is that form times multiplication by `i`
-(`TauCeti.CharacterLine.fundamentalLinearMap_smul_circleLieGenerator`). The associated line is
+(`TauCeti.CharacterLine.fundamentalLinearMap_eq_circleLieGeneratorEquiv_symm_smul`), and
+multiplication by `i` descends to the associated line
+(`SymplecticGeometry.PowerBundle.continuousLinearMap_lsmul_apply`). The associated line is
 `SymplecticGeometry.PowerBundle P 1`, which `SymplecticGeometry.PowerBundle.powerOneEquiv`
 identifies with `V`, so they have the same Chern number; its fibres have orthonormal bases
 `(v, i v)` positive for the orientation of a complex line
@@ -111,34 +113,20 @@ theorem chernNumber_eq_integral_curvature (o : Manifold.Orientation (𝓡 2) M (
   have hJ₀ (z : Circle) (w : 𝕃 1) : ContinuousLinearMap.lsmul ℝ ℂ Complex.I (z • w) =
       z • ContinuousLinearMap.lsmul ℝ ℂ Complex.I w := by
     rw [ContinuousLinearMap.lsmul_apply, ContinuousLinearMap.lsmul_apply, smul_comm z Complex.I w]
-  have hJ (x : M) (v : E x) : AssociatedBundle.continuousLinearMap (P := Fiber ℂ F V ℂ)
-      (ContinuousLinearMap.lsmul ℝ ℂ Complex.I) hJ₀ x v = Complex.I • v := by
-    obtain ⟨p, v, rfl⟩ := AssociatedBundle.exists_mk v
-    rw [AssociatedBundle.continuousLinearMap_mk, ContinuousLinearMap.lsmul_apply,
-      AssociatedBundle.mk_smul_scalar]
-  -- `ξ` acts on `𝕃 1` as `circleLieGeneratorEquiv.symm ξ` times multiplication by `i`.
-  have hLJ (ξ : EuclideanSpace ℝ (Fin 1)) (v : 𝕃 1) :
-      fundamentalLinearMap (𝓡 1) Circle (𝕃 1) ξ v =
-        (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ) ξ •
-          ContinuousLinearMap.lsmul ℝ ℂ Complex.I v := by
-    obtain ⟨r, rfl⟩ := exists_smul_eq_of_finrank_eq_one finrank_groupLieAlgebra_circle
-      circleLieGenerator_ne_zero (ξ : GroupLieAlgebra (𝓡 1) Circle)
-    rw [CharacterLine.fundamentalLinearMap_smul_circleLieGenerator,
-      ← smul_circleLieGeneratorModel, ContinuousLinearEquiv.coe_coe,
-      circleLieGeneratorEquiv_symm_smul, ContinuousLinearMap.lsmul_apply, ← Complex.coe_smul,
-      smul_smul]
-    congr 1
-    push_cast
-    ring
   have key := open AssociatedBundle in
     integralTopForm_mpullback_curvaturePairing_eq_neg_two_pi_mul_evalFundamentalClass_eulerClass
     hJ₀ (CharacterLine.finrank_real_eq_two _) (fun a b ↦ by simp [real_inner_complex_smul_right])
     (fun a ↦ by simp [smul_smul]) GroupLieAlgebra.bracketL_apply_eq_lie
-    (isConnectionForm_mapCoeff_iff.mpr hα) hLJ finrank_euclideanSpace_fin o
+    (isConnectionForm_mapCoeff_iff.mpr hα)
+    (fun ξ v ↦ by
+      rw [CharacterLine.fundamentalLinearMap_eq_circleLieGeneratorEquiv_symm_smul, Int.cast_one,
+        one_mul])
+    finrank_euclideanSpace_fin o
     (VectorBundleOrientation.reindex (finCongr (by rw [CharacterLine.finrank_eq_one]))
       (VectorBundleOrientation.complex (𝕃 1) E))
     (fun x ↦ (PowerBundle.exists_orthonormalBasis_orientation_eq_complex 1 x).imp
-      fun b hb ↦ ⟨hb.1, by rw [hJ, hb.2]⟩) ContMDiffMap.id
+      fun b hb ↦ ⟨hb.1, by rw [PowerBundle.continuousLinearMap_lsmul_apply, hb.2]⟩)
+    ContMDiffMap.id
   -- `ContMDiffMap.id` is the identity map, as a function and as a continuous map.
   rw [show ((ContMDiffMap.id : C^∞⟮𝓡 2, M; 𝓡 2, M⟯) : M → M) = id from rfl,
     show ContinuousMap.ofClass (ContMDiffMap.id : C^∞⟮𝓡 2, M; 𝓡 2, M⟯) = ContinuousMap.id M
