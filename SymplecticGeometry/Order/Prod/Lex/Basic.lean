@@ -22,6 +22,9 @@ Supplementary facts about the type synonym `Lex` and lexicographic products:
 * `Prod.Lex.swapEquiv α β`: the exchange of the coordinates, an equivalence `α ×ₗ β ≃ β ×ₗ α`
   of types; it is in general not monotone (for example on `ℕ ×ₗ ℕ`), so not an order
   isomorphism.
+* `Function.Embedding.strictMono_congr_toLex_prodMap`: the coordinatewise map of two strictly
+  monotone embeddings, read on the lexicographic products as `(φ.prodMap ψ).congr toLex toLex`, is
+  strictly monotone.
 -/
 
 public section
@@ -76,5 +79,17 @@ theorem swapEquiv_symm : (swapEquiv α β).symm = swapEquiv β α :=
   (rfl)
 
 end Prod.Lex
+
+/-- The coordinatewise map `(a, b) ↦ (φ a, ψ b)` of embeddings `φ` and `ψ`, read on the
+lexicographic products as `(φ.prodMap ψ).congr toLex toLex`, is strictly monotone when `φ` and
+`ψ` are. -/
+theorem Function.Embedding.strictMono_congr_toLex_prodMap {α β γ δ : Type*} [Preorder α]
+    [Preorder β] [Preorder γ] [Preorder δ] {φ : α ↪ γ} {ψ : β ↪ δ} (hφ : StrictMono φ)
+    (hψ : StrictMono ψ) : StrictMono ((φ.prodMap ψ).congr toLex toLex) := by
+  intro x y h
+  rw [Prod.Lex.lt_iff] at h
+  simp only [Function.Embedding.congr_apply, toLex_symm_eq, Function.comp_apply,
+    Function.Embedding.coe_prodMap, Prod.map_fst, Prod.map_snd, Prod.Lex.toLex_lt_toLex]
+  exact h.imp (fun h ↦ hφ h) fun h ↦ ⟨congrArg φ h.1, hψ h.2⟩
 
 end

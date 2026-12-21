@@ -500,8 +500,7 @@ enumerations of `s.map φ` and `t.map ψ` are those of `s` and `t` followed by `
 theorem staircaseProdFinset_map (hφ : StrictMono φ) (hψ : StrictMono ψ) (s : Finset α)
     (t : Finset β) :
     staircaseProdFinset (s.map φ) (t.map ψ) =
-      Finsupp.mapDomain
-        (Finset.map (ofLex.toEmbedding.trans ((φ.prodMap ψ).trans toLex.toEmbedding)))
+      Finsupp.mapDomain (Finset.map ((φ.prodMap ψ).congr toLex toLex))
         (staircaseProdFinset s t) := by
   rcases s.eq_empty_or_nonempty with rfl | hs
   · rw [map_empty, staircaseProdFinset_empty_left, staircaseProdFinset_empty_left,
@@ -530,9 +529,9 @@ theorem staircaseProdFinset_map (hφ : StrictMono φ) (hψ : StrictMono ψ) (s :
   simp only [Finset.map_eq_image, image_image]
   refine image_congr fun k _ ↦ ?_
   simp only [Function.comp_apply, Equiv.coe_toEmbedding, Equiv.trans_apply,
-    Function.Embedding.trans_apply, staircaseVertex_def, coe_linearExtensionEquiv_symm,
+    staircaseVertex_def, coe_linearExtensionEquiv_symm,
     ofLinearExtension_toLinearExtension, Function.Embedding.coe_prodMap, Prod.map_apply,
-    ofLex_toLex, Function.Embedding.congr_apply, coe_linearExtensionEquiv,
+    toLex_symm_eq, ofLex_toLex, Function.Embedding.congr_apply, coe_linearExtensionEquiv,
     orderEmbOfFin_map_of_strictMonoOn
       ((Function.Embedding.strictMono_congr_linearExtensionEquiv hφ).strictMonoOn _),
     orderEmbOfFin_map_of_strictMonoOn
@@ -545,9 +544,7 @@ map `(a, b) ↦ (φ a, ψ b)` of `α ×ₗ β`. By bilinearity this is `staircas
 theorem staircaseProd_mapDomain_map (hφ : StrictMono φ) (hψ : StrictMono ψ)
     (f : Finset α →₀ ℤ) (g : Finset β →₀ ℤ) :
     staircaseProd (Finsupp.mapDomain (Finset.map φ) f) (Finsupp.mapDomain (Finset.map ψ) g) =
-      Finsupp.mapDomain
-        (Finset.map (ofLex.toEmbedding.trans ((φ.prodMap ψ).trans toLex.toEmbedding)))
-        (staircaseProd f g) := by
+      Finsupp.mapDomain (Finset.map ((φ.prodMap ψ).congr toLex toLex)) (staircaseProd f g) := by
   induction f using Finsupp.induction_linear with
   | zero => rw [Finsupp.mapDomain_zero, map_zero, LinearMap.zero_apply, map_zero,
       LinearMap.zero_apply, Finsupp.mapDomain_zero]
