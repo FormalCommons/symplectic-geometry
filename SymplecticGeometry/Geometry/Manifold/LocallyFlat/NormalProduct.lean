@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalCoordinate
 public import SymplecticGeometry.Geometry.Manifold.ModelDimension
+import Mathlib.Topology.LocalAtTarget
+import TauCeti.Geometry.Manifold.Boundary.Invariance
 
 /-!
 # The product neighbourhood of a normal slice chart
@@ -43,11 +45,22 @@ of `T` near an interior point of the slice that the chart sees.
   (`SymplecticGeometry.IsNormalSliceChart.isOpenEmbedding_productChartInterior`). The only point of
   its source that it sends to a point `x` of the slice is `(0, x)`
   (`SymplecticGeometry.IsNormalSliceChart.productChartInterior_preimage_singleton`).
+* For the charts `SymplecticGeometry.IsNormalCoordinate.chartedSpace` of the slice, with manifold
+  interior `C°`, the points of `C°` in the source of `e` form an open set `V_e`
+  (`SymplecticGeometry.IsNormalCoordinate.interiorSliceSource`), and the points `(u, y)` of
+  `F × C°` with `(u, y)` in the source of the product chart form an open set `W'`
+  (`SymplecticGeometry.IsNormalSliceChart.productChartInteriorSource`). On `W'` the product chart
+  is an open embedding into the manifold interior of `T`
+  (`SymplecticGeometry.IsNormalSliceChart.isOpenEmbedding_productChartInteriorSlice`), and the
+  zero section `y ↦ (0, y)` maps `V_e` into `W'`
+  (`SymplecticGeometry.IsNormalSliceChart.zeroSectionInteriorSlice`).
 
 Over `ℝ`, with `E`, `F` and `E'` finite-dimensional, the dimension count that goes with a normal
 slice chart with nonempty source, `finrank ℝ E = finrank ℝ F + finrank ℝ E'`, is
 `OpenPartialHomeomorph.finrank_eq_of_chartedSpace` for `e`, followed by `Module.finrank_prod`
-(`SymplecticGeometry.IsNormalSliceChart.finrank_eq_add`).
+(`SymplecticGeometry.IsNormalSliceChart.finrank_eq_add`). For a normal coordinate of a nonempty
+slice, every point of the slice lies in the source of such a chart, so the count holds
+(`SymplecticGeometry.IsNormalCoordinate.finrank_eq_add`).
 
 ## References
 
@@ -58,7 +71,7 @@ slice chart with nonempty source, `finrank ℝ E = finrank ℝ F + finrank ℝ E
 
 public section
 
-open Set Topology Manifold
+open Set Topology Manifold TopologicalSpace
 
 namespace SymplecticGeometry
 
@@ -196,7 +209,113 @@ theorem productChartInterior_preimage_singleton {x : C} (hx : (x : T) ∈ e.sour
 
 end IsNormalSliceChart
 
+section Interior
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E H : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [TopologicalSpace H]
+  {I : ModelWithCorners 𝕜 E H} {T : Type*} [TopologicalSpace T] [ChartedSpace H T]
+  {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [TopologicalSpace H']
+  {I' : ModelWithCorners 𝕜 E' H'} {F : Type*} [TopologicalSpace F] [Zero F]
+  {ν : T → F} {C : Set T} {e : OpenPartialHomeomorph T (F × H')}
+  (h : IsNormalCoordinate I I' ν C) (he : IsNormalSliceChart I I' ν C e)
+
+namespace IsNormalCoordinate
+
+variable (e) in
+/-- The open set `V_e` of the points of the manifold interior `C°` of the slice, for the charts
+`IsNormalCoordinate.chartedSpace`, that lie in the source of `e`. -/
+def interiorSliceSource :
+    letI := h.chartedSpace
+    Opens (I'.interior C) :=
+  letI := h.chartedSpace
+  ⟨{y | ((y : C) : T) ∈ e.source},
+    e.open_source.preimage (continuous_subtypeVal.comp continuous_subtypeVal)⟩
+
+@[simp]
+theorem mem_interiorSliceSource_iff
+    (y : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace) :
+    y ∈ h.interiorSliceSource e ↔ ((y : C) : T) ∈ e.source :=
+  Iff.rfl
+
+end IsNormalCoordinate
+
 namespace IsNormalSliceChart
+
+variable [Nonempty C]
+
+include he in
+/-- The open set `W' ⊆ F × C°` of the points `(u, y)` such that `(u, y)` lies in the source of
+the product chart `IsNormalSliceChart.productChart` of `e`, where `C°` is the manifold interior of
+the slice for the charts `IsNormalCoordinate.chartedSpace`. -/
+noncomputable def productChartInteriorSource :
+    letI := h.chartedSpace
+    Opens (F × I'.interior C) :=
+  letI := h.chartedSpace
+  ⟨Prod.map id Subtype.val ⁻¹' he.productChart.source,
+    he.productChart.open_source.preimage (continuous_id.prodMap continuous_subtypeVal)⟩
+
+@[simp]
+theorem mem_productChartInteriorSource_iff
+    (p : F × @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace) :
+    p ∈ productChartInteriorSource h he ↔ (p.1, (p.2 : C)) ∈ he.productChart.source :=
+  Iff.rfl
+
+/-- The product chart `(u, y) ↦ e.symm (u, (e y).2)` on `W' ⊆ F × C°`, as a continuous map to
+the manifold interior `T°` of `T`. -/
+noncomputable def productChartInteriorSlice :
+    letI := h.chartedSpace
+    C(productChartInteriorSource h he, I.interior T) :=
+  letI := h.chartedSpace
+  he.productChartInterior.comp
+    (((ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal (I'.interior C))).restrictPreimage
+      he.productChart.source)
+
+@[simp]
+theorem coe_productChartInteriorSlice_apply (p : productChartInteriorSource h he) :
+    letI := h.chartedSpace
+    (productChartInteriorSlice h he p : T) =
+      he.productChart ((p : F × I'.interior C).1, ((p : F × I'.interior C).2 : C)) :=
+  he.coe_productChartInterior_apply _
+
+variable [FiniteDimensional 𝕜 E'] in
+/-- **The product chart on `W' ⊆ F × C°` is an open embedding** into `T°`. -/
+theorem isOpenEmbedding_productChartInteriorSlice :
+    IsOpenEmbedding (productChartInteriorSlice h he) := by
+  let := h.chartedSpace
+  refine he.isOpenEmbedding_productChartInterior.comp ?_
+  -- the map `W' → W` is the restriction of the open embedding `F × C° → F × C`
+  have hι : IsOpenEmbedding (Prod.map (id : F → F) (Subtype.val : I'.interior C → C)) :=
+    IsOpenEmbedding.id.prodMap
+      (I'.isOpen_interior_of_finiteDimensional C).isOpenEmbedding_subtypeVal
+  exact hι.restrictPreimage he.productChart.source
+
+include he in
+theorem mk_zero_mem_productChartInteriorSource
+    (y : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace)
+    (hy : y ∈ h.interiorSliceSource e) :
+    ((0 : F), y) ∈ productChartInteriorSource h he :=
+  he.mk_zero_mem_productChart_source_iff.2 ⟨hy, (h.mem_interior_iff y.val).1 y.property⟩
+
+/-- The zero section `y ↦ (0, y)` from `V_e` to `W' ⊆ F × C°`. -/
+noncomputable def zeroSectionInteriorSlice :
+    letI := h.chartedSpace
+    C(h.interiorSliceSource e, productChartInteriorSource h he) :=
+  letI := h.chartedSpace
+  ⟨fun y ↦ ⟨((0 : F), y), mk_zero_mem_productChartInteriorSource h he y y.property⟩,
+    by fun_prop⟩
+
+@[simp]
+theorem coe_zeroSectionInteriorSlice_apply (y : h.interiorSliceSource e) :
+    letI := h.chartedSpace
+    (zeroSectionInteriorSlice h he y : F × I'.interior C) = ((0 : F), (y : I'.interior C)) :=
+  (rfl)
+
+end IsNormalSliceChart
+
+end Interior
+
+section FiniteDimensional
+
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {T : Type*} [TopologicalSpace T]
@@ -204,6 +323,8 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [FiniteDimensional ℝ E'] [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
   {ν : T → F} {C : Set T} {e : OpenPartialHomeomorph T (F × H')}
+
+namespace IsNormalSliceChart
 
 /-- **The dimension count of a normal slice chart.** If the source of a normal slice chart `e` is
 nonempty, the dimension of the model of `T` is the sum of the dimensions of the normal space `F`
@@ -215,6 +336,17 @@ theorem finrank_eq_add (_he : IsNormalSliceChart I I' ν C e) {x : T} (hx : x �
     Module.finrank_prod]
 
 end IsNormalSliceChart
+
+/-- **The dimension count of a normal coordinate.** If the slice `C` cut out by a normal
+coordinate is nonempty, the dimension of the model of `T` is the sum of the dimensions of the
+normal space `F` and of the model of the slice: a point of `C` lies in the source of a normal
+slice chart (`IsNormalSliceChart.finrank_eq_add`). -/
+theorem IsNormalCoordinate.finrank_eq_add [Nonempty C] (h : IsNormalCoordinate I I' ν C) :
+    Module.finrank ℝ E = Module.finrank ℝ F + Module.finrank ℝ E' := by
+  obtain ⟨x⟩ := ‹Nonempty C›
+  exact (h.isNormalSliceChart_chart x).finrank_eq_add (h.mem_chart_source x)
+
+end FiniteDimensional
 
 end SymplecticGeometry
 
