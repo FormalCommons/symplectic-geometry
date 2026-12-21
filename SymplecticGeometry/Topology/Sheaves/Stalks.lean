@@ -51,8 +51,8 @@ restriction from `f⁻¹ (f '' O)` to `O` is bijective. Injectivity compares ger
 `stalkPullbackIso`. For surjectivity, a section of `f^* F` over `O` agrees near each point with
 the image of a section of `F`; these local sections agree on overlaps because `f` is injective
 on `O`, and they glue. The gluing follows Mathlib's
-`TopCat.Presheaf.app_surjective_of_injective_of_locally_surjective`, and the local step follows
-the library's `SymplecticGeometry.EquivariantStructure.exists_pullbackPushforwardUnit_app_eq`.
+`TopCat.Presheaf.app_surjective_of_injective_of_locally_surjective`, and the local step is
+`TopCat.Sheaf.exists_map_pullbackPushforwardUnit_app_eq_map`.
 
 Two morphisms of sheaves with values in a concrete category, whose forgetful functor preserves
 limits and filtered colimits and reflects isomorphisms, are equal once they agree on every stalk:
@@ -457,11 +457,10 @@ theorem injective_pullbackPushforwardUnit_app_comp_map {f : X ⟶ Y} (F : Y.Shea
   intro s t h
   refine Presheaf.section_ext F W s t fun y hy ↦ ?_
   obtain ⟨x, hx, rfl⟩ := hW hy
-  have e := ConcreteCategory.congr_hom
-    (((pullback A f).obj F).presheaf.germ_res i x hx =≫ (stalkPullbackIso f F x).hom)
-  simp only [ConcreteCategory.comp_apply] at e h
+  simp only [ConcreteCategory.comp_apply] at h
   rw [← germ_stalkPullbackIso_hom_apply f F x W (i.le hx) s,
-    ← germ_stalkPullbackIso_hom_apply f F x W (i.le hx) t, ← e, ← e, h]
+    ← germ_stalkPullbackIso_hom_apply f F x W (i.le hx) t, ← Presheaf.germ_res_apply _ i x hx,
+    ← Presheaf.germ_res_apply _ i x hx, h]
 
 /-- For a surjective `f`, the unit `F ⟶ f_* f^* F` is injective on sections: this is
 `injective_pullbackPushforwardUnit_app_comp_map` for `O = f⁻¹ U`, since every point of `U` is
@@ -487,23 +486,23 @@ theorem exists_germ_eq_stalkPullbackIso_hom {f : X ⟶ Y} (F : Y.Sheaf A) {O : O
       ∀ x' (hx' : x' ∈ O) (hV : f x' ∈ V), F.presheaf.germ V (f x') hV s =
         (stalkPullbackIso f F x').hom (((pullback A f).obj F).presheaf.germ O x' hx' t) := by
   have hinj : Set.InjOn f O := Set.injOn_iff_injective.2 hf.injective
-  obtain ⟨W₀, s₀, N, hxN, iU, iV, hN⟩ :=
+  obtain ⟨W₀, s₀, N, hxN, iW, iU, hN⟩ :=
     exists_map_pullbackPushforwardUnit_app_eq_map f F t x hx
   have himage : f '' N = (f ∘ ((↑) : O → X)) '' (((↑) : O → X) ⁻¹' N) := by
     rw [Set.image_comp, Set.image_preimage_eq_inter_range, Subtype.range_coe_subtype,
-      SetLike.setOfPred_mem_eq, Set.inter_eq_left.2 iV.le]
+      SetLike.setOfPred_mem_eq, Set.inter_eq_left.2 iU.le]
   let V : Opens Y :=
     ⟨f '' N, himage ▸ hf.isOpenMap _ (N.isOpen.preimage continuous_subtypeVal)⟩
   have hVW₀ : V ≤ W₀ := by
     rintro _ ⟨n, hn, rfl⟩
-    exact iU.le hn
-  refine ⟨V, ⟨x, hxN, rfl⟩, Set.image_mono iV.le, F.presheaf.map (homOfLE hVW₀).op s₀, ?_⟩
+    exact iW.le hn
+  refine ⟨V, ⟨x, hxN, rfl⟩, Set.image_mono iU.le, F.presheaf.map (homOfLE hVW₀).op s₀, ?_⟩
   intro x' hx' hV
   -- destructure a copy of `hV`: the germ over `V` in the goal refers to `hV` itself
   obtain ⟨n, hn, hnx'⟩ := id hV
-  obtain rfl := hinj (iV.le hn) hx' hnx'
-  rw [Presheaf.germ_res_apply, ← germ_stalkPullbackIso_hom_apply f F n W₀ (iU.le hn),
-    ← Presheaf.germ_res_apply ((pullback A f).obj F).presheaf iU n hn, hN,
+  obtain rfl := hinj (iU.le hn) hx' hnx'
+  rw [Presheaf.germ_res_apply, ← germ_stalkPullbackIso_hom_apply f F n W₀ (iW.le hn),
+    ← Presheaf.germ_res_apply ((pullback A f).obj F).presheaf iW n hn, hN,
     Presheaf.germ_res_apply]
 
 /-- Let `O` be an open set of `X` on which `f` is an open embedding, and `W` the open set

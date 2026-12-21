@@ -145,16 +145,16 @@ theorem exists_pullbackPushforwardUnit_app_eq (hopen : IsOpenMap p)
         ((Sheaf.pullback _ p).obj F').obj.map ((Opens.map p).op.map i.op)
           (t : ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map p).obj V))) := by
   obtain ⟨y, rfl⟩ := hsurj x
-  obtain ⟨W₀, s₀, N, hyN, iU, iV, hN⟩ := Sheaf.exists_map_pullbackPushforwardUnit_app_eq_map p F'
+  obtain ⟨W₀, s₀, N, hyN, iW, iU, hN⟩ := Sheaf.exists_map_pullbackPushforwardUnit_app_eq_map p F'
     (t : ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map p).obj V))) y hx
   let W : Opens Y' := ⟨p '' N, hopen _ N.isOpen⟩
   have hNW : N ≤ (Opens.map p).obj W := fun n hn ↦ ⟨n, hn, rfl⟩
   have hWV : W ≤ V := by
     rintro _ ⟨n, hn, rfl⟩
-    exact iV.le hn
+    exact iU.le hn
   have hWW₀ : W ≤ W₀ := by
     rintro _ ⟨n, hn, rfl⟩
-    exact iU.le hn
+    exact iW.le hn
   refine ⟨W, ⟨y, hyN, rfl⟩, homOfLE hWV, F'.obj.map (homOfLE hWW₀).op s₀, ?_⟩
   obtain ⟨u, hu⟩ : ∃ u : ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map p).obj W)),
       u = (Sheaf.pullbackPushforwardUnit p F').app (op W) (F'.obj.map (homOfLE hWW₀).op s₀) :=
@@ -170,14 +170,14 @@ theorem exists_pullbackPushforwardUnit_app_eq (hopen : IsOpenMap p)
     exact Subtype.property _
   have h0 : ((Sheaf.pullback _ p).obj F').obj.map (homOfLE hNW).op (u - t') = 0 := by
     have h1 : ((Sheaf.pullback _ p).obj F').obj.map (homOfLE hNW).op u =
-        ((Sheaf.pullback _ p).obj F').obj.map iU.op
+        ((Sheaf.pullback _ p).obj F').obj.map iW.op
           ((Sheaf.pullbackPushforwardUnit p F').app (op W₀) s₀) := by
       rw [hu, NatTrans.naturality_apply, Presheaf.pushforward_obj_map,
         ← ConcreteCategory.comp_apply, ← Functor.map_comp]
       -- morphisms between two opens are equal by proof irrelevance
       rfl
     have h2 : ((Sheaf.pullback _ p).obj F').obj.map (homOfLE hNW).op t' =
-        ((Sheaf.pullback _ p).obj F').obj.map iV.op
+        ((Sheaf.pullback _ p).obj F').obj.map iU.op
           (t : ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map p).obj V))) := by
       rw [ht', ← ConcreteCategory.comp_apply, ← Functor.map_comp]
       -- morphisms between two opens are equal by proof irrelevance
