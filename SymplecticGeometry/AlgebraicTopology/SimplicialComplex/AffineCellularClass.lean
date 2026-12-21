@@ -49,10 +49,18 @@ the counterpart, for affine simplices, of Tau Ceti's
 given by characteristic maps; its proof is the naturality of relative classes,
 `SSetPair.relClass_homologyMap`, in the form of `HomologicalComplex.liftCycles_comp_cyclesMap`.
 
-The class of an `n`-cell is `tₙ` times its cellular basis vector, for a coefficient
-`tₙ = SymplecticGeometry.affineCellularClassCoeff R n` that depends only on `n` and `R`
-(`AbstractSimplicialComplex.RealizationCell.affineCellularClass_eq_smul_cellularChainBasis`).
-The coefficient is computed on the standard `n`-simplex, whose only `n`-cell is the cell
+The class of an `n`-cell is `sₙ⁻¹` times its cellular basis vector, for the unit
+`sₙ = TauCeti.realizationChainScale R n` by which Tau Ceti rescales the cellular basis into
+ordered simplicial chains. Equivalently, the isomorphism
+`TauCeti.cellularChainRealizationLinearEquiv` sends the class of the affine simplex of `c` to the
+ordered simplex `c` with coefficient `1`. These are the theorems
+`affineCellularClass_eq_realizationChainScale_inv_smul` and
+`cellularChainRealizationLinearEquiv_affineCellularClass` in the namespace
+`AbstractSimplicialComplex.RealizationCell`.
+
+The proof first shows that the class of an `n`-cell is `tₙ` times its cellular basis vector, for
+a coefficient `tₙ` that depends only on `n` and `R`. This coefficient is computed on the
+standard `n`-simplex, whose only `n`-cell is the cell
 `TauCeti.modelCell' n` of all its vertices, and the naturality above transports it along the
 increasing vertex map `TauCeti.modelMap c` onto any cell `c`, next to Tau Ceti's
 `TauCeti.cellularChainGroupMap_realization_cellularChainBasis` for the basis vectors. This
@@ -69,13 +77,7 @@ The proof goes through Tau Ceti's description of the basis vector by the charact
 generator of `H₀(D⁰, ∅)` as the class of the point,
 `TauCeti.singularHomologyDiskBoundaryPairIso_zero_inv`.
 
-The coefficient is `tₙ = sₙ⁻¹`, for the unit `sₙ = TauCeti.realizationChainScale R n` by which
-Tau Ceti rescales the cellular basis into ordered simplicial chains
-(`SymplecticGeometry.affineCellularClassCoeff_eq`). Equivalently, the isomorphism
-`TauCeti.cellularChainRealizationLinearEquiv` sends the class of the affine simplex of `c` to the
-ordered simplex `c` with coefficient `1`
-(`RealizationCell.cellularChainRealizationLinearEquiv_affineCellularClass`).
-The proof shows `tₙ sₙ = 1` by induction: in degree `0` both factors are `1`, and in degree
+It then shows `tₙ sₙ = 1` by induction: in degree `0` both factors are `1`, and in degree
 `n + 1` the coefficient on the face `0` of a cell `c` of the ordered boundary of the image of the
 class of `c`, which is `tₙ₊₁ sₙ₊₁`, equals that of the image of the cellular differential of the
 class, which is `tₙ sₙ`, since Tau Ceti's isomorphism carries the cellular differential to the
@@ -93,17 +95,14 @@ ordered boundary (`TauCeti.boundary_cellularChainRealizationLinearEquiv`).
   cellular differential is the alternating sum of the classes of the faces.
 * `AbstractSimplicialComplex.RealizationCell.cellularChainGroupMap_affineCellularClass`: its
   naturality under simplicial maps increasing on the cell.
-* `SymplecticGeometry.affineCellularClassCoeff`: the coefficient `tₙ`, the coordinate of the class
-  of the cell of all vertices of the standard `n`-simplex.
-* `AbstractSimplicialComplex.RealizationCell.affineCellularClass_eq_smul_cellularChainBasis`: the
-  class of every `n`-cell of every complex is `tₙ` times its cellular basis vector.
 * `AbstractSimplicialComplex.RealizationCell.affineCellularClass_eq_cellularChainBasis`: for a
   `0`-cell it is the cellular basis vector of the cell.
-* `SymplecticGeometry.affineCellularClassCoeff_eq`: `tₙ = sₙ⁻¹`.
-* `RealizationCell.affineCellularClass_eq_realizationChainScale_inv_smul`:
-  the class of every `n`-cell is `sₙ⁻¹` times its cellular basis vector, and
-  `RealizationCell.cellularChainRealizationLinearEquiv_affineCellularClass`:
-  in ordered simplicial chains it is the cell with coefficient `1`.
+* `affineCellularClass_eq_realizationChainScale_inv_smul`, in the namespace
+  `AbstractSimplicialComplex.RealizationCell`: the class of every `n`-cell is `sₙ⁻¹` times its
+  cellular basis vector.
+* `cellularChainRealizationLinearEquiv_affineCellularClass`, in the namespace
+  `AbstractSimplicialComplex.RealizationCell`: in ordered simplicial chains the class of every
+  `n`-cell is the cell with coefficient `1`.
 
 ## References
 
@@ -433,13 +432,10 @@ open AbstractSimplicialComplex
 
 variable (R : Type u) [Ring R] (n : ℕ)
 
-/-- The coefficient `tₙ` of the class of the affine simplex of an `n`-cell in its cellular basis
-vector: the coordinate, in the cellular basis, of the class of the affine simplex of the cell of
-all vertices of the standard `n`-simplex, the full complex on `ULift (Fin (n + 1))`. By
-`AbstractSimplicialComplex.RealizationCell.affineCellularClass_eq_smul_cellularChainBasis`, the
-class of the affine simplex of every `n`-cell of every complex is `tₙ` times its cellular basis
-vector. -/
-def affineCellularClassCoeff : R :=
+/-- The coefficient `tₙ`: the coordinate, in the cellular basis, of the class of the affine
+simplex of the cell of all vertices of the standard `n`-simplex, the full complex on
+`ULift (Fin (n + 1))`. It is `sₙ⁻¹` (`affineCellularClassCoeff_eq`). -/
+private def affineCellularClassCoeff : R :=
   letI := realizationCWComplex (⊤ : AbstractSimplicialComplex (ULift.{u} (Fin (n + 1))))
   (cellularChainBasis
       (univ : Set (Realization (⊤ : AbstractSimplicialComplex (ULift.{u} (Fin (n + 1)))))) R n).repr
@@ -447,7 +443,7 @@ def affineCellularClassCoeff : R :=
 
 /-- `tₙ` is the coordinate, in the cellular basis, of the class of the affine simplex of the cell
 of all vertices of the standard `n`-simplex. -/
-theorem affineCellularClassCoeff_def :
+private theorem affineCellularClassCoeff_def :
     letI := realizationCWComplex (⊤ : AbstractSimplicialComplex (ULift.{u} (Fin (n + 1))))
     affineCellularClassCoeff R n =
       (cellularChainBasis
@@ -486,11 +482,10 @@ private theorem affineCellularClass_modelCell' :
   rw [map_smul, Module.Basis.repr_self, smul_apply, Finsupp.single_eq_same, smul_eq_mul,
     mul_one, affineCellularClassCoeff_def]
 
-/-- **The class of the affine simplex of an `n`-cell is a fixed multiple of its cellular basis
-vector.** For every `n`-cell `c` of every complex `K`, the class of the affine simplex of `c` in
+/-- For every `n`-cell `c` of every complex `K`, the class of the affine simplex of `c` in
 the cellular chain group is `tₙ = affineCellularClassCoeff R n` times the cellular basis vector of
 `c`, where `tₙ` depends only on `n` and `R`. -/
-theorem affineCellularClass_eq_smul_cellularChainBasis (c : RealizationCell K n) :
+private theorem affineCellularClass_eq_smul_cellularChainBasis (c : RealizationCell K n) :
     letI := realizationCWComplex K
     c.affineCellularClass R =
       affineCellularClassCoeff R n •
@@ -524,15 +519,12 @@ open AbstractSimplicialComplex AbstractSimplicialComplex.RealizationCell
 variable (R : Type u) [Ring R]
 
 /-- `tₙ * sₙ = 1`, where `tₙ = affineCellularClassCoeff R n` and
-`sₙ = TauCeti.realizationChainScale R n`. In degree `0` both are `1`, since the class of a
-`0`-cell is its cellular basis vector. In degree `n + 1`, the ordered boundary of the image
-`tₙ₊₁ sₙ₊₁ • c` of the class of an `(n + 1)`-cell `c` in ordered chains has coefficient
-`tₙ₊₁ sₙ₊₁` on the face `0` of `c`, and it is the image of the cellular differential of the class,
-the alternating sum of the classes of the faces, which has coefficient `tₙ sₙ` there. -/
-theorem affineCellularClassCoeff_mul_realizationChainScale (n : ℕ) :
+`sₙ = TauCeti.realizationChainScale R n`. -/
+private theorem affineCellularClassCoeff_mul_realizationChainScale (n : ℕ) :
     affineCellularClassCoeff R n * realizationChainScale R n = 1 := by
   induction n with
   | zero =>
+    -- Both are `1`, since the class of a `0`-cell is its cellular basis vector.
     let := realizationCWComplex (⊤ : AbstractSimplicialComplex (ULift.{u} (Fin 1)))
     have h := affineCellularClass_eq_smul_cellularChainBasis R (modelCell' 0)
     rw [affineCellularClass_eq_cellularChainBasis] at h
@@ -542,6 +534,10 @@ theorem affineCellularClassCoeff_mul_realizationChainScale (n : ℕ) :
       smul_eq_mul, mul_one] at h0
     rw [realizationChainScale_zero, Units.val_one, mul_one, ← h0]
   | succ n ih =>
+    -- The ordered boundary of the image `tₙ₊₁ sₙ₊₁ • c` of the class of an `(n + 1)`-cell `c`
+    -- has coefficient `tₙ₊₁ sₙ₊₁` on the face `0` of `c`; it is the image of the cellular
+    -- differential of the class, the alternating sum of the classes of the faces, whose
+    -- coefficient there is `tₙ sₙ`.
     let K := (⊤ : AbstractSimplicialComplex (ULift.{u} (Fin (n + 2))))
     let := realizationCWComplex K
     let c : RealizationCell K (n + 1) := modelCell' (n + 1)
@@ -554,10 +550,8 @@ theorem affineCellularClassCoeff_mul_realizationChainScale (n : ℕ) :
     have h0 := congrArg (fun z ↦ z (c.face 0)) h
     simpa [Finsupp.single_apply, c.face_injective.eq_iff] using h0.symm
 
-/-- **The coefficient of the class of the affine simplex of an `n`-cell is `sₙ⁻¹`**, the inverse
-of the unit `sₙ = TauCeti.realizationChainScale R n` that rescales the cellular basis into ordered
-simplicial chains. -/
-theorem affineCellularClassCoeff_eq (n : ℕ) :
+/-- `tₙ = sₙ⁻¹`, where `sₙ = TauCeti.realizationChainScale R n`. -/
+private theorem affineCellularClassCoeff_eq (n : ℕ) :
     affineCellularClassCoeff R n = ↑(realizationChainScale R n)⁻¹ :=
   Units.eq_inv_of_mul_eq_one_right (affineCellularClassCoeff_mul_realizationChainScale R n)
 
