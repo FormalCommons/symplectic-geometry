@@ -8,7 +8,8 @@ module
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
-import TauCeti.Algebra.Homology.ModuleCat.Basic
+public import TauCeti.Algebra.Homology.ModuleCat.Basic
+import SymplecticGeometry.Algebra.Homology.ModuleCat.HomologyDesc
 
 /-!
 # Products on the homology of chain complexes of modules
@@ -34,8 +35,16 @@ product of relative ordered simplicial chains,
 This is the analogue for chain complexes of Tau Ceti's products on the cohomology of cochain
 complexes, `TauCeti.CochainComplex.moduleCatCyclesMap₂` and
 `TauCeti.CochainComplex.moduleCatHomologyMap₂`, and the constructions and proofs here adapt
-theirs: the descent to homology goes through the presentation of homology as the cokernel of the
-map from boundaries to cycles, first in the second variable and then in the first.
+theirs, among them `TauCeti.CochainComplex.moduleCatHomologyMap₂_homologyπ_moduleCatCyclesMk` and
+`TauCeti.CochainComplex.homologyMap_moduleCatHomologyMap₂_of_sub_mem_range`. The descent to
+homology is the step shared with cochain complexes,
+`HomologicalComplex.moduleCatHomologyDesc₂`, applied to the product of cycles followed by the
+class map.
+
+Tau Ceti's `HomologicalComplex.homologyCross` is the product on homology of a chain map out of the
+tensor product complex `K₁ ⊗ K₂`. The product here is meant for families given degree by degree,
+such as the staircase product, whose target is not a tensor product complex; where a product is a
+chain map out of `K₁ ⊗ K₂`, use `homologyCross` and its API instead.
 
 ## Main definitions
 
@@ -48,6 +57,12 @@ map from boundaries to cycles, first in the second variable and then in the firs
   underlying chains.
 * `ChainComplex.moduleCatHomologyMap₂_homologyπ`: the product of the classes of two cycles is the
   class of their product.
+* `ChainComplex.moduleCatHomologyMap₂_homologyπ_moduleCatCyclesMk`: the same for cycles given as
+  elements of the chain modules.
+* `ChainComplex.homologyMap_moduleCatHomologyMap₂`: naturality under chain maps intertwining the
+  products.
+* `ChainComplex.homologyMap_moduleCatHomologyMap₂_of_sub_mem_range`: naturality under chain maps
+  intertwining the products up to boundaries on cycles.
 
 ## References
 
@@ -158,51 +173,14 @@ private lemma homologyπ_moduleCatCyclesMap₂_toCycles_right {p q n : ℕ} (h :
   · rw [K₂.toCycles_eq_zero hiq]
     simp
 
-/-- The product with a fixed cycle on the left, on homology. -/
-private def moduleCatHomologyMap₂Left (p q n : ℕ) (h : p + q = n) (a : K₁.cycles p) :
-    K₂.homology q ⟶ K₀.homology n :=
-  (CokernelCofork.IsColimit.desc' (K₂.homologyIsCokernel _ q rfl)
-    (ModuleCat.ofHom (moduleCatCyclesMap₂ μ hμ hμl hμr p q n h a) ≫ K₀.homologyπ n) (by
-      ext y
-      exact homologyπ_moduleCatCyclesMap₂_toCycles_right μ hμ hμl hμr h a _ y)).val
-
-private lemma moduleCatHomologyMap₂Left_homologyπ (p q n : ℕ) (h : p + q = n) (a : K₁.cycles p)
-    (b : K₂.cycles q) :
-    (moduleCatHomologyMap₂Left μ hμ hμl hμr p q n h a).hom ((K₂.homologyπ q).hom b) =
-      (K₀.homologyπ n).hom (moduleCatCyclesMap₂ μ hμ hμl hμr p q n h a b) :=
-  ConcreteCategory.congr_hom (CokernelCofork.IsColimit.desc' (K₂.homologyIsCokernel _ q rfl)
-    (ModuleCat.ofHom (moduleCatCyclesMap₂ μ hμ hμl hμr p q n h a) ≫ K₀.homologyπ n) _).property b
-
-/-- The product on the left with a cycle, on homology, as a linear function of the cycle. -/
-private def moduleCatHomologyMap₂Cycles (p q n : ℕ) (h : p + q = n) :
-    K₁.cycles p ⟶ ModuleCat.of R (K₂.homology q →ₗ[R] K₀.homology n) :=
-  ModuleCat.ofHom (X := K₁.cycles p)
-    { toFun a := (moduleCatHomologyMap₂Left μ hμ hμl hμr p q n h a).hom
-      map_add' a a' := LinearMap.ext fun β ↦ by
-        obtain ⟨b, rfl⟩ := K₂.moduleCat_homologyπ_surjective q β
-        simp only [moduleCatHomologyMap₂Left_homologyπ, map_add, LinearMap.add_apply]
-      map_smul' r a := LinearMap.ext fun β ↦ by
-        obtain ⟨b, rfl⟩ := K₂.moduleCat_homologyπ_surjective q β
-        simp only [moduleCatHomologyMap₂Left_homologyπ, LinearMap.smul_apply, RingHom.id_apply]
-        rw [map_smul, LinearMap.smul_apply, map_smul] }
-
-private lemma toCycles_comp_moduleCatHomologyMap₂Cycles (p q n : ℕ) (h : p + q = n) :
-    K₁.toCycles ((ComplexShape.down ℕ).prev p) p ≫
-      moduleCatHomologyMap₂Cycles μ hμ hμl hμr p q n h = 0 := by
-  ext y : 2
-  refine LinearMap.ext fun β ↦ ?_
-  obtain ⟨b, rfl⟩ := K₂.moduleCat_homologyπ_surjective q β
-  exact (moduleCatHomologyMap₂Left_homologyπ μ hμ hμl hμr p q n h _ b).trans
-    (homologyπ_moduleCatCyclesMap₂_toCycles_left μ hμ hμl hμr h _ y b)
-
 /-- **The product on homology** `H_p(K₁) × H_q(K₂) → H_n(K₀)`, `p + q = n`, of a family of
 products of chains obeying the Leibniz rule: the class of the product of representing cycles
 (`ChainComplex.moduleCatHomologyMap₂_homologyπ`). -/
 def moduleCatHomologyMap₂ (p q n : ℕ) (h : p + q = n) :
     K₁.homology p →ₗ[R] K₂.homology q →ₗ[R] K₀.homology n :=
-  (CokernelCofork.IsColimit.desc' (K₁.homologyIsCokernel _ p rfl)
-    (moduleCatHomologyMap₂Cycles μ hμ hμl hμr p q n h)
-    (toCycles_comp_moduleCatHomologyMap₂Cycles μ hμ hμl hμr p q n h)).val.hom
+  moduleCatHomologyDesc₂ ((moduleCatCyclesMap₂ μ hμ hμl hμr p q n h).compr₂ (K₀.homologyπ n).hom)
+    (fun y b ↦ homologyπ_moduleCatCyclesMap₂_toCycles_left μ hμ hμl hμr h _ y b)
+    (fun a y ↦ homologyπ_moduleCatCyclesMap₂_toCycles_right μ hμ hμl hμr h a _ y)
 
 /-- **The product on classes**: the product of the classes of two cycles is the class of their
 product. -/
@@ -212,11 +190,73 @@ theorem moduleCatHomologyMap₂_homologyπ (p q n : ℕ) (h : p + q = n) (a : K�
     moduleCatHomologyMap₂ μ hμ hμl hμr p q n h ((K₁.homologyπ p).hom a)
         ((K₂.homologyπ q).hom b) =
       (K₀.homologyπ n).hom (moduleCatCyclesMap₂ μ hμ hμl hμr p q n h a b) := by
-  have hfac := ConcreteCategory.congr_hom (CokernelCofork.IsColimit.desc'
-    (K₁.homologyIsCokernel _ p rfl) (moduleCatHomologyMap₂Cycles μ hμ hμl hμr p q n h)
-    (toCycles_comp_moduleCatHomologyMap₂Cycles μ hμ hμl hμr p q n h)).property a
-  rw [moduleCatHomologyMap₂, ← moduleCatHomologyMap₂Left_homologyπ]
-  exact LinearMap.congr_fun hfac _
+  -- `rw` with `moduleCatHomologyDesc₂_homologyπ` fails to match the instances on `K₀.homology n`
+  rw [moduleCatHomologyMap₂]
+  exact (moduleCatHomologyDesc₂_homologyπ _ _ _ a b).trans (LinearMap.compr₂_apply _ _ a b)
+
+/-- **The product on classes of elements**: the product of the classes of two cycles given as
+elements of the chain modules is the class of their product. -/
+theorem moduleCatHomologyMap₂_homologyπ_moduleCatCyclesMk {p q n : ℕ} (h : p + q = n)
+    (x : K₁.X p) (m₁ : ℕ) (hm₁ : (ComplexShape.down ℕ).next p = m₁) (hx : (K₁.d p m₁).hom x = 0)
+    (y : K₂.X q) (m₂ : ℕ) (hm₂ : (ComplexShape.down ℕ).next q = m₂) (hy : (K₂.d q m₂).hom y = 0) :
+    moduleCatHomologyMap₂ μ hμ hμl hμr p q n h
+        ((K₁.homologyπ p).hom (K₁.moduleCatCyclesMk x m₁ hm₁ hx))
+        ((K₂.homologyπ q).hom (K₂.moduleCatCyclesMk y m₂ hm₂ hy)) =
+      (K₀.homologyπ n).hom (K₀.moduleCatCyclesMk (μ p q n h x y) _ rfl (by
+        simpa using d_apply_μ_iCycles μ hμ hμl hμr h (K₁.moduleCatCyclesMk x m₁ hm₁ hx)
+          (K₂.moduleCatCyclesMk y m₂ hm₂ hy) ((ComplexShape.down ℕ).next n))) := by
+  rw [moduleCatHomologyMap₂_homologyπ]
+  congr 1
+  apply K₀.moduleCat_iCycles_injective
+  simp
+
+section Naturality
+
+variable {L₁ L₂ L₀ : ChainComplex (ModuleCat.{v} R) ℕ}
+  (ν : ∀ p q n : ℕ, p + q = n → L₁.X p →ₗ[R] L₂.X q →ₗ[R] L₀.X n)
+  (hν : ∀ (p q n : ℕ) (h : p + q + 1 = n) (a : L₁.X (p + 1)) (b : L₂.X (q + 1)),
+    (L₀.d (n + 1) n).hom (ν (p + 1) (q + 1) (n + 1) (by omega) a b) =
+      ν p (q + 1) n (by omega) ((L₁.d (p + 1) p).hom a) b +
+        (-1 : ℤ) ^ (p + 1) • ν (p + 1) q n (by omega) a ((L₂.d (q + 1) q).hom b))
+  (hνl : ∀ (q : ℕ) (a : L₁.X 0) (b : L₂.X (q + 1)),
+    (L₀.d (q + 1) q).hom (ν 0 (q + 1) (q + 1) (zero_add _) a b) =
+      ν 0 q q (zero_add q) a ((L₂.d (q + 1) q).hom b))
+  (hνr : ∀ (p : ℕ) (a : L₁.X (p + 1)) (b : L₂.X 0),
+    (L₀.d (p + 1) p).hom (ν (p + 1) 0 (p + 1) (add_zero _) a b) =
+      ν p 0 p (add_zero p) ((L₁.d (p + 1) p).hom a) b)
+  (f₁ : K₁ ⟶ L₁) (f₂ : K₂ ⟶ L₂) (f₀ : K₀ ⟶ L₀)
+
+/-- **Naturality of the product on homology, up to boundaries.** Chain maps `f₁`, `f₂` and `f₀`
+such that, for all cycles `a` and `b`, the difference `f₀ (μ a b) - ν (f₁ a) (f₂ b)` is a boundary
+intertwine the induced products on homology. The boundary may be taken from any degree `k`; the
+differential `d k n` vanishes unless `k = n + 1`. -/
+theorem homologyMap_moduleCatHomologyMap₂_of_sub_mem_range {p q n : ℕ} (k : ℕ) (h : p + q = n)
+    (hf : ∀ (a : K₁.X p) (b : K₂.X q), (K₁.d p (p - 1)).hom a = 0 → (K₂.d q (q - 1)).hom b = 0 →
+      (f₀.f n).hom (μ p q n h a b) - ν p q n h ((f₁.f p).hom a) ((f₂.f q).hom b) ∈
+        LinearMap.range (L₀.d k n).hom)
+    (α : K₁.homology p) (β : K₂.homology q) :
+    (homologyMap f₀ n).hom (moduleCatHomologyMap₂ μ hμ hμl hμr p q n h α β) =
+      moduleCatHomologyMap₂ ν hν hνl hνr p q n h ((homologyMap f₁ p).hom α)
+        ((homologyMap f₂ q).hom β) := by
+  obtain ⟨a, rfl⟩ := K₁.moduleCat_homologyπ_surjective p α
+  obtain ⟨b, rfl⟩ := K₂.moduleCat_homologyπ_surjective q β
+  obtain ⟨x, hx⟩ := hf ((K₁.iCycles p).hom a) ((K₂.iCycles q).hom b) (by simp) (by simp)
+  simp only [moduleCat_homologyMap_homologyπ, moduleCatHomologyMap₂_homologyπ]
+  exact L₀.moduleCat_homologyπ_eq_of_iCycles_sub_eq_d x (by simp [hx])
+
+/-- **Naturality of the product on homology.** Chain maps `f₁`, `f₂` and `f₀` such that
+`f₀ (μ a b) = ν (f₁ a) (f₂ b)` on chains intertwine the induced products on homology. -/
+theorem homologyMap_moduleCatHomologyMap₂
+    (hf : ∀ (p q n : ℕ) (h : p + q = n) (a : K₁.X p) (b : K₂.X q),
+      (f₀.f n).hom (μ p q n h a b) = ν p q n h ((f₁.f p).hom a) ((f₂.f q).hom b))
+    (p q n : ℕ) (h : p + q = n) (α : K₁.homology p) (β : K₂.homology q) :
+    (homologyMap f₀ n).hom (moduleCatHomologyMap₂ μ hμ hμl hμr p q n h α β) =
+      moduleCatHomologyMap₂ ν hν hνl hνr p q n h ((homologyMap f₁ p).hom α)
+        ((homologyMap f₂ q).hom β) :=
+  homologyMap_moduleCatHomologyMap₂_of_sub_mem_range μ hμ hμl hμr ν hν hνl hνr f₁ f₂ f₀ n h
+    (fun a b _ _ ↦ by simp [hf]) α β
+
+end Naturality
 
 end ChainComplex
 
