@@ -448,6 +448,35 @@ theorem pullback_eq_pullback_const (α : Datum I M g n) (e : α.E)
   ext v
   rw [pullback_apply, pullback_apply]
 
+/-- **The pullback along a composite**: for an arrow `φ` from a marked curve to another and an
+arrow `ψ` from that curve to the fibre of the chart over `b`, the pullback of the perturbation of
+`e` along `φ` followed by `ψ`, for a map `u`, at `z` and on `v`, is the pullback along `ψ` at
+`φ z`, for the constant map with value `u z`, on the image of `v` under the differential of `φ`
+at `z`. -/
+theorem pullback_trans_apply (α : Datum I M g n) (e : α.E) {ι' Flag' : Type*} {X' : ι' → Type*}
+    [∀ i, TopologicalSpace (X' i)] [∀ i, ChartedSpace ℂ (X' i)] {d' : FlagPairData ι' Flag' X'}
+    {m' : Marking d' (Fin n ⊕ Fin α.r)} {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m' m) (ψ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking)
+    (u : (Σ i, X' i) → M) (z : Σ i, X' i) (v : TangentSpace 𝓘(ℝ, ℂ) z.2) :
+    α.pullback e (φ.trans ψ) u z v =
+      α.pullback e ψ (fun _ ↦ u z) (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v) := by
+  -- Generalize the point of the fibre and the vector there, which the dependent types fix.
+  have key : ∀ w, w = ψ (φ z) → ∀ v' : TangentSpace 𝓘(ℝ, ℂ) w.2,
+      v' = mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ψ (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v) →
+      (α.perturbation e : α.chart.family.RelativeForms I M)
+          (α.chart.normalizationLift b w, u z) (α.chart.verticalDeriv b w v') =
+        α.pullback e ψ (fun _ ↦ u z) (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v) := by
+    rintro _ rfl _ rfl
+    exact (α.pullback_apply e ψ (fun _ ↦ u z) (φ z) _).symm
+  have hcomp : (⇑(φ.trans ψ) : (Σ i, X' i) → _) = ψ ∘ φ :=
+    funext fun w ↦ AuxiliaryIso.trans_apply φ ψ w
+  rw [pullback_apply]
+  refine key _ (AuxiliaryIso.trans_apply φ ψ z) _ ?_
+  rw [hcomp]
+  exact mfderiv_comp_apply z
+    (by simpa only [AuxiliaryIso.coe_toIso] using ψ.toIso.mdifferentiableAt_real (φ z))
+    (by simpa only [AuxiliaryIso.coe_toIso] using φ.toIso.mdifferentiableAt_real z) _
+
 /-- The pullback along an isomorphism depends on it only through its function on points: two
 isomorphisms to the same fibre of the chart, from curves with any markings, that act alike give
 the same pullback. -/
