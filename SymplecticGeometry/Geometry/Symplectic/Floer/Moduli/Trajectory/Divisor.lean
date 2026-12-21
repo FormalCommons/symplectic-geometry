@@ -274,7 +274,7 @@ theorem exists_subset_posTangentConeAt_divisorSet :
 
 /-! ### Recentring a model at a point -/
 
-/-- The model of a chart recentred at a point `z` of the ambient model: the `corners` coordinates
+/-- The model of a chart recentred at a point `z`: the `corners` coordinates
 and the `extra` coordinate that vanish at `z`, with the same normal coordinates. -/
 noncomputable def recenter (z : Fin N → ℝ) : DivisorModel N where
   corners := m.corners.filter (z · = 0)
