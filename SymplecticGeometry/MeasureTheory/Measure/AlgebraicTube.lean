@@ -16,6 +16,7 @@ import SymplecticGeometry.RingTheory.MvPolynomial.LineRestriction
 import SymplecticGeometry.Topology.Algebra.MvPolynomial
 import TauCeti.MeasureTheory.Measure.Haar.Average
 import TauCeti.MeasureTheory.Measure.OpenPos
+import TauCeti.MeasureTheory.Measure.Prod
 import TauCeti.RingTheory.MvPolynomial.Homogeneous.Basic
 import TauCeti.RingTheory.MvPolynomial.Rescale
 import SymplecticGeometry.Topology.Algebra.Module.LineReach
@@ -69,11 +70,12 @@ Let `T` be the part of the `t`-thickening of the zero set `Z` in the unit ball `
 `ρ = 4 * (K * D * t)`. Each `c ∈ T` is within `t` of a zero, so by the change of centre at least
 `1 / (2 * D)` of the directions `v ∈ B` give a line `s ↦ c + s • v` that meets `Z` within
 `‖s‖ ≤ ρ`. The pairs `(c, v)` with this property form a closed set
-(`IsClosed.setOfPred_exists_mem_fst_add_smul_snd_mem`), so Tonelli's theorem applies to its
-indicator on `T × B`, and `volume B * volume T` is at most `2 * D` times the integral over
-`v ∈ B` of the volume of the `c ∈ T` that reach `Z` along `v`. For almost every `v` the top
-homogeneous component of `P` does not vanish at `v` (`MvPolynomial.ae_eval_ne_zero`), so every
-line in the direction `v` meets `Z` in at most `D` points
+(`IsClosed.setOfPred_exists_mem_fst_add_smul_snd_mem`). Leave out the directions `v` at
+which the top homogeneous component of `P` vanishes, a null set (`MvPolynomial.ae_eval_ne_zero`).
+Counting the remaining pairs in two ways, Tau Ceti's
+`MeasureTheory.mul_measure_le_of_fiber_bounds` bounds `volume B * volume T` by `2 * D` times
+`volume B` times a bound, uniform in `v`, on the volume of the `c ∈ T` that reach `Z` along
+`v`. For each remaining `v`, every line in the direction `v` meets `Z` in at most `D` points
 (`MvPolynomial.encard_setOfPred_eval_add_smul_eq_zero_le`), and
 `MeasureTheory.volume_setOfPred_exists_add_smul_mem_le` bounds that volume by a constant times
 `D * ρ ^ 2`. This gives `C * D ^ 4 * t ^ 2`. As the volume is also at most that of `B`, it is at
@@ -299,50 +301,48 @@ theorem volume_thickening_zeroLocus_le_pow_four_mul_sq : ∃ C : ℝ, ∀ P : Mv
   have hBt : volume B ≠ ∞ := measure_ball_lt_top.ne
   set N : ℝ≥0∞ :=
     ENNReal.ofReal (volume.real (ball (0 : EuclideanSpace ℂ ι) 2) * D * (2 * ρ) ^ 2)
+  set Q := homogeneousComponent P.totalDegree P
+  -- The pairs `(c, v)` of `T × B`, with `v` off the zero set of `Q`, such that the complex line
+  -- through `c` in the direction `v` meets `Z` within `ρ`.
+  set E := T ×ˢ (B ∩ {v | eval v.ofLp Q ≠ 0}) ∩ F
+  have hE : MeasurableSet E := (hTm.prod (measurableSet_ball.inter
+    (isOpen_ne_fun (by fun_prop) continuous_const).measurableSet)).inter hF
   -- The change of centre, at each point of `T`.
-  have h4 : ∀ c ∈ T, volume B ≤ 2 * D * ∫⁻ v in B, F.indicator 1 (c, v) := by
+  have hl : ∀ c ∈ T, volume B ≤ ((2 * D : ℝ≥0∞) • volume) (Prod.mk c ⁻¹' E) := by
     intro c hc
     obtain ⟨y, hy, hcy⟩ := mem_thickening_iff.1 hc.1
     refine (volume_ball_le_mul_volume_setOfPred_exists_root hP hD le_rfl hy hcy).trans ?_
-    have hm : MeasurableSet (Prod.mk c ⁻¹' F) := measurable_prodMk_left hF
-    rw [show (fun v ↦ F.indicator 1 (c, v)) = (Prod.mk c ⁻¹' F).indicator 1 by
-        funext v; exact (indicator_comp_right (g := 1) (Prod.mk c)).symm,
-      lintegral_indicator_one hm, Measure.restrict_apply hm]
+    rw [smul_apply, smul_eq_mul, ← measure_sdiff_null
+      (ae_iff.1 (ae_eval_ne_zero (homogeneousComponent_totalDegree_ne_zero P hP)))]
     gcongr
-    rintro v ⟨hv, s, hs, h⟩
-    exact ⟨⟨s, hs.le, h⟩, hv⟩
-  -- The slices, in every direction off the zero set of the top homogeneous component.
-  have h5 : ∀ᵐ v ∂volume.restrict B, ∫⁻ c in T, F.indicator 1 (c, v) ≤ N := by
-    filter_upwards [ae_restrict_mem measurableSet_ball, ae_restrict_of_ae
-      (ae_eval_ne_zero (homogeneousComponent_totalDegree_ne_zero P hP))] with v hvB hv
-    have hm : MeasurableSet ((fun c ↦ (c, v)) ⁻¹' F) := measurable_prodMk_right hF
-    rw [show (fun c ↦ F.indicator 1 (c, v)) = ((fun c ↦ (c, v)) ⁻¹' F).indicator 1 by
-        funext c; exact (indicator_comp_right (g := 1) fun c ↦ (c, v)).symm,
-      lintegral_indicator_one hm, Measure.restrict_apply hm]
+    rintro v ⟨⟨hv, s, hs, h⟩, hvQ⟩
+    exact ⟨⟨hc, hv, by simpa using hvQ⟩, s, hs.le, h⟩
+  -- The slices, in every direction off the zero set of `Q`.
+  have hu : ∀ v, volume ((fun c ↦ (c, v)) ⁻¹' E) ≤ N := by
+    intro v
+    by_cases hv : v ∈ B ∧ eval v.ofLp Q ≠ 0
+    swap
+    · rw [show (fun c ↦ (c, v)) ⁻¹' E = ∅ from eq_empty_of_forall_notMem fun c h ↦ hv h.1.2,
+        measure_empty]
+      exact zero_le
+    obtain ⟨hvB, hv⟩ := hv
     have hN : ∀ c : EuclideanSpace ℂ ι, {s : ℂ | c + s • v ∈ Z}.encard ≤ D := fun c ↦ by
       refine le_trans ?_ (Nat.cast_le.2 hD)
       simpa [Z] using encard_setOfPred_eval_add_smul_eq_zero_le c.ofLp v.ofLp hv
-    calc volume ((fun c ↦ (c, v)) ⁻¹' F ∩ T)
+    calc volume ((fun c ↦ (c, v)) ⁻¹' E)
         ≤ volume {c ∈ B | ∃ s : ℂ, ‖s‖ < 2 * ρ ∧ c + s • v ∈ Z} :=
-          measure_mono fun c ⟨⟨s, hs, h⟩, hc⟩ ↦ ⟨hc.2, s, by linarith, h⟩
+          measure_mono fun c ⟨⟨hc, _⟩, s, hs, h⟩ ↦ ⟨hc.2, s, by linarith, h⟩
       _ ≤ ENNReal.ofReal (volume.real (ball (0 : EuclideanSpace ℂ ι) 2) * D * (2 * ρ) ^ 2 *
           ‖v‖ ^ 2) := volume_setOfPred_exists_add_smul_mem_le hZ v D hN (2 * ρ)
       _ ≤ N := by
         refine ENNReal.ofReal_le_ofReal (mul_le_of_le_one_right (by positivity) ?_)
         have := mem_ball_zero_iff.1 hvB
         nlinarith [norm_nonneg v]
-  -- Tonelli's theorem on `T × B`.
+  -- Double counting on `T × B`.
   have key : volume B * volume T ≤ volume B * (2 * D * N) := by
-    calc volume B * volume T = ∫⁻ _ in T, volume B := by rw [setLIntegral_const, mul_comm]
-      _ ≤ ∫⁻ c in T, 2 * D * ∫⁻ v in B, F.indicator 1 (c, v) := setLIntegral_mono' hTm h4
-      _ = 2 * D * ∫⁻ v in B, ∫⁻ c in T, F.indicator 1 (c, v) := by
-        rw [lintegral_const_mul' _ _ (ENNReal.mul_ne_top ENNReal.ofNat_ne_top
-          (ENNReal.natCast_ne_top D)), lintegral_lintegral_swap
-          (f := fun c v ↦ F.indicator 1 (c, v))
-          -- `Function.uncurry` of this function is `F.indicator 1` up to the eta rule for pairs
-          (by exact (measurable_one.indicator hF).aemeasurable)]
-      _ ≤ 2 * D * ∫⁻ _ in B, N := by gcongr 1; exact lintegral_mono_ae h5
-      _ = volume B * (2 * D * N) := by rw [setLIntegral_const]; ring
+    calc volume B * volume T ≤ N * ((2 * D : ℝ≥0∞) • volume) B :=
+          mul_measure_le_of_fiber_bounds hE hl hu fun _ _ _ h ↦ h.1.2.1
+      _ = volume B * (2 * D * N) := by rw [smul_apply, smul_eq_mul]; ring
   refine ((ENNReal.mul_le_mul_iff_right hB0 hBt).1 key).trans_eq ?_
   rw [show (2 * D : ℝ≥0∞) = ENNReal.ofReal (2 * D) by
       rw [ENNReal.ofReal_mul (by norm_num)]; simp, ← ENNReal.ofReal_mul (by positivity)]
