@@ -96,18 +96,11 @@ private theorem param_toLp_paramPoint (x : V) (p : P) :
     param V P (WithLp.toLp 2 (x, paramPoint p)) = p := by
   simp [param, paramPoint]
 
-variable (V P) in
-/-- The direct sum of `0` on the first factor and of the standard structure on the second. -/
-private noncomputable def stdPart : Target V P →L[ℝ] Target V P :=
-  WithLp.inrL2 ℝ V (ParamSpace P) ∘L
-    LinearMap.toContinuousLinearMap
-      (AlmostComplexStructure.productL2 (EuclideanSpace ℝ (Fin (finrank ℝ P)))).toLinearMap ∘L
-    WithLp.sndL 2 ℝ _ _
-
-omit [FiniteDimensional ℝ P] in
-private theorem stdPart_apply (y : Target V P) :
-    stdPart V P y = WithLp.toLp 2 (0, AlmostComplexStructure.productL2 _ y.snd) := by
-  simp [stdPart]
+variable (P) in
+/-- The standard structure `J_std` on the parameter factor. -/
+private noncomputable def stdJ : ParamSpace P →L[ℝ] ParamSpace P :=
+  LinearMap.toContinuousLinearMap
+    (AlmostComplexStructure.productL2 (EuclideanSpace ℝ (Fin (finrank ℝ P)))).toLinearMap
 
 /-- The point of `P × ℂ × V` at which the suspended data read the data. -/
 private noncomputable def base (q : ℂ × Target V P) : P × ℂ × V :=
@@ -120,7 +113,7 @@ private theorem contDiff_base : ContDiff ℝ 2 (base (V := V) (P := P)) :=
 /-- The suspended structure `J (q₁, z, x) ⊕ J_std` on the target. -/
 private noncomputable def suspJ (J : P × ℂ × V → V →L[ℝ] V) (q : ℂ × Target V P) :
     Target V P →L[ℝ] Target V P :=
-  WithLp.inlL2 ℝ V (ParamSpace P) ∘L J (base q) ∘L WithLp.fstL 2 ℝ _ _ + stdPart V P
+  (J (base q)).withLpProdMap 2 (stdJ P)
 
 /-- The suspended one-form `X (q₁, z, x) ⊕ 0` on the target. -/
 private noncomputable def suspX (X : P × ℂ × V → ℂ →L[ℝ] V) (q : ℂ × Target V P) :
@@ -131,7 +124,7 @@ private theorem suspJ_apply (J : P × ℂ × V → V →L[ℝ] V) (q : ℂ × Ta
     (y : Target V P) :
     suspJ J q y = WithLp.toLp 2 (J (base q) y.fst,
       AlmostComplexStructure.productL2 _ y.snd) := by
-  refine (WithLp.ext_iff 2).2 (Prod.ext ?_ ?_) <;> simp [suspJ, WithLp.inlL2_apply, stdPart_apply]
+  simp [suspJ, stdJ]
 
 /-- The compact set of points `(x, (p, 0))` with `x ∈ K` and `p ∈ S`. -/
 private noncomputable def suspK (S : Set P) (K : Set V) : Set (Target V P) :=
@@ -178,7 +171,7 @@ private theorem hasFDerivAt_susp (p : P) {u : ℂ → V} {z : ℂ} {u' : ℂ →
   have h := (WithLp.prodContinuousLinearEquiv 2 ℝ V (ParamSpace P)).symm.hasFDerivAt.comp z
     (hu.prodMk (hasFDerivAt_const (paramPoint p) z))
   refine h.congr_fderiv (ContinuousLinearMap.ext fun v ↦ ?_)
-  simp [WithLp.inlL2_apply]
+  simp
 
 private theorem fderiv_susp_apply (p : P) {u : ℂ → V} {z : ℂ} (hu : DifferentiableAt ℝ u z)
     (v : ℂ) : fderiv ℝ (susp p u) z v = WithLp.toLp 2 (fderiv ℝ u z v, 0) := by
@@ -224,7 +217,16 @@ private theorem susp_hypotheses (hW : IsOpen W) (hJ : ContDiffOn ℝ 2 J W)
     IsOpen (base ⁻¹' W) ∧ ContDiffOn ℝ 2 (suspJ J) (base ⁻¹' W) ∧
       ContDiffOn ℝ 2 (suspX X) (base ⁻¹' W) ∧ D ×ˢ suspK S K ⊆ base ⁻¹' W := by
   refine ⟨hW.preimage contDiff_base.continuous, ?_, ?_, ?_⟩
-  · exact (contDiffOn_const.clm_comp
+  · -- Tau Ceti has no `ContDiffOn` lemma for `withLpProdMap`: split the block sum into its two
+    -- blocks, each a composition with fixed maps.
+    have h : suspJ J = fun q : ℂ × Target V P ↦
+        WithLp.inlL2 ℝ V (ParamSpace P) ∘L J (base q) ∘L WithLp.fstL 2 ℝ _ _ +
+          WithLp.inrL2 ℝ V (ParamSpace P) ∘L stdJ P ∘L WithLp.sndL 2 ℝ _ _ := by
+      funext q
+      ext y : 1
+      refine (WithLp.ext_iff 2).2 (Prod.ext ?_ ?_) <;> simp [suspJ]
+    rw [h]
+    exact (contDiffOn_const.clm_comp
       ((hJ.comp contDiff_base.contDiffOn (mapsTo_preimage _ _)).clm_comp
         contDiffOn_const)).add contDiffOn_const
   · exact contDiffOn_const.clm_comp (hX.comp contDiff_base.contDiffOn (mapsTo_preimage _ _))
