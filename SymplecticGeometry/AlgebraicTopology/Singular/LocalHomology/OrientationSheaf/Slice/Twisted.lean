@@ -493,7 +493,8 @@ private theorem stalk_sliceRestrictPullbackIso_final (y : h.interiorSliceSource 
       eqToHom (congrArg (TopCat.Presheaf.stalk
         ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
           (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)).presheaf) hab) ≫
-        (TopCat.KSheaf.sheafStalkIso (orientationKSheaf (ModuleCat.of k k) (I.interior T) E) b).hom =
+        (TopCat.KSheaf.sheafStalkIso
+          (orientationKSheaf (ModuleCat.of k k) (I.interior T) E) b).hom =
       (TopCat.KSheaf.sheafStalkIso (orientationKSheaf (ModuleCat.of k k) (I.interior T) E) a).hom ≫
         (orientationKSheaf (ModuleCat.of k k) (I.interior T) E).obj.map
           (eqToHom (congrArg (fun x ↦ Opposite.op ({x} : Compacts (I.interior T))) hab)) := by
@@ -504,17 +505,32 @@ private theorem stalk_sliceRestrictPullbackIso_final (y : h.interiorSliceSource 
       (TopCat.ofHom h.interiorInclusion y)
       (productChartInteriorSlice_zeroSectionInteriorSlice h he y) =≫ _).trans
       (Category.assoc _ _ _)))).symm
-  refine (whisker_eq _ ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).symm.trans
-    ((trP _ _ (inclusion'_zeroSectionInteriorSlice h he y) =≫ _).trans
-      (Category.assoc _ _ _)))))).trans ?_
+  refine (whisker_eq _ ((Category.assoc _ _ _).trans
+    (whisker_eq _ ((Category.assoc _ _ _).symm.trans
+      ((trP _ _ (inclusion'_zeroSectionInteriorSlice h he y) =≫ _).trans
+        (Category.assoc _ _ _)))))).trans ?_
   refine ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).symm.trans ?_
   refine (hα =≫ _).trans ?_
-  refine (Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans (whisker_eq _ ?_)))
-  -- TODO: what is left is an identity of maps between values of the two K-sheaves: the maps of
-  -- `prodOrientationKSheaf` along two `eqToHom`s cancel, and the two maps of the orientation
-  -- K-sheaf along `eqToHom`s compose to the one on the left. Every attempt so far exceeded the
-  -- default heartbeats; see the pull request.
-  sorry
+  refine (Category.assoc _ _ _).trans
+    (whisker_eq _ ((Category.assoc _ _ _).trans (whisker_eq _ ?_)))
+  -- What is left is an identity of maps between values of the two K-sheaves: the two maps of
+  -- `prodOrientationKSheaf` along `eqToHom`s after `φ` cancel, and the two maps of the
+  -- orientation K-sheaf along `eqToHom`s compose to the one on the left.
+  have key : ∀ {a b c : (Compacts (I.interior T))ᵒᵖ} {a' b' c' : (Compacts (F × I'.interior C))ᵒᵖ}
+      (p : a = b) (p₁ : a = c) (p₂ : c = b)
+      (φ : (orientationKSheaf (ModuleCat.of k k) (I.interior T) E).obj.obj b ⟶
+        (prodOrientationKSheaf k F (I'.interior C) E').obj.obj a')
+      (q₁ : a' = b') (q₂ : b' = c') (q₃ : c' = a'),
+      ((orientationKSheaf (ModuleCat.of k k) (I.interior T) E).obj.map (eqToHom p) ≫ φ ≫
+          (prodOrientationKSheaf k F (I'.interior C) E').obj.map (eqToHom q₁)) ≫
+          (prodOrientationKSheaf k F (I'.interior C) E').obj.map (eqToHom q₂) ≫
+          (prodOrientationKSheaf k F (I'.interior C) E').obj.map (eqToHom q₃) =
+        (orientationKSheaf (ModuleCat.of k k) (I.interior T) E).obj.map (eqToHom p₁) ≫
+          (orientationKSheaf (ModuleCat.of k k) (I.interior T) E).obj.map (eqToHom p₂) ≫ φ := by
+    intros
+    subst_vars
+    simp
+  exact key _ _ _ _ _ _ _
 
 open Opens TopCat.Sheaf in
 /-- **The stalks of `sliceRestrictPullbackIso`.** At a point `y` of `V_e`, read the stalks of both
