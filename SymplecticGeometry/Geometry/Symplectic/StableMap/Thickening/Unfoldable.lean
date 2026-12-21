@@ -42,7 +42,9 @@ file sets up that index type and the data of the atlas on it, in the form that T
 * The Kuranishi maps and the actions of the atlas are Tau Ceti's relabellings
   `TauCeti.ImplicitAtlas.relabelKuranishi (Function.Embedding.subtype _) liftKuranishi` and
   `TauCeti.ImplicitAtlas.relabelAct (Function.Embedding.subtype _) (act Jfam β)`, which get no new
-  name here.
+  name here. The notations `𝒦[Jfam, β]` and `𝒵[Jfam, β]`, scoped in
+  `SymplecticGeometry.StableMap.UnfoldableDatum`, stand for these Kuranishi maps and their zero
+  sets, in this file and in `Gromov.lean`.
 * `SymplecticGeometry.StableMap.unfoldableFootprintMap h`, for finite sets `S ⊆ T` of the index
   type, the footprint map `SymplecticGeometry.StableMap.footprintMap` of their images, read on the
   zero set of the relabelled Kuranishi maps through the equality of zero sets
@@ -145,17 +147,23 @@ theorem kuranishiZeroSet_liftKuranishi (A B : Finset (Datum I M g n)) :
 
 /-! ### The relabelled data -/
 
+namespace UnfoldableDatum
+
 /-- The Kuranishi maps of the atlas: Tau Ceti's relabelling of the lifted Kuranishi maps along the
 embedding of the index type in the data. -/
-local notation "𝒦[" Jfam ", " β "]" =>
+scoped notation "𝒦[" Jfam ", " β "]" =>
   relabelKuranishi (T := fun A ↦ thickened Jfam _ _ β A)
     (E := fun α : Datum _ _ _ _ ↦ ULift (Datum.E α)) (Function.Embedding.subtype _)
     (liftKuranishi Jfam β)
 
 /-- The zero sets of the Kuranishi maps of the atlas. -/
-local notation "𝒵[" Jfam ", " β "]" =>
+scoped notation "𝒵[" Jfam ", " β "]" =>
   kuranishiZeroSet (T := fun S ↦ thickened Jfam _ _ β (Finset.map (Function.Embedding.subtype _) S))
     (E := fun α ↦ ULift (Datum.E (Function.Embedding.subtype _ α))) 𝒦[Jfam, β]
+
+end UnfoldableDatum
+
+open scoped UnfoldableDatum
 
 variable {S T U : Finset (UnfoldableDatum I M 𝒰)}
 
