@@ -30,7 +30,11 @@ standard model: the standard basis of `k²ⁿ`, reordered by `Sum.swap`, has Gra
 `Module.Basis.isometryEquivOfToMatrixEq` gives the isometry.
 
 If the matrix of `B` in a basis `b` is `Matrix.J`, then McDuff–Salamon's normalization
-`B(uⱼ, vₖ) = δⱼₖ` holds for `uⱼ = b (Sum.inr j)` and `vⱼ = b (Sum.inl j)`.
+`B(uⱼ, vₖ) = δⱼₖ` holds for `uⱼ = b (Sum.inr j)` and `vⱼ = b (Sum.inl j)`
+(`LinearMap.BilinForm.apply_basis_of_toMatrix_eq_J`): this evaluates Tau Ceti's
+`LinearMap.BilinForm.apply_inr_eq_coord_of_toMatrix_eq_J` and
+`LinearMap.BilinForm.apply_inl_eq_neg_coord_of_toMatrix_eq_J`, which give `B(uⱼ, ·)` and
+`B(vⱼ, ·)` as coordinate functions of `b`, on the vectors of `b`.
 
 Over `ℝ` the same holds with Tau Ceti's `TauCeti.SymplecticForm` and the library's standard
 model `SymplecticGeometry.stdForm` on `SymplecticGeometry.StdSpace ι`; it follows from Tau Ceti's
@@ -115,8 +119,8 @@ theorem apply_basis_of_toMatrix_eq_J {m : ℕ} {b : Basis (Fin m ⊕ Fin m) R M}
     (hb : toMatrix b B = Matrix.J (Fin m) R) (i j : Fin m) :
     B (b (.inr i)) (b (.inr j)) = 0 ∧ B (b (.inl i)) (b (.inl j)) = 0 ∧
       B (b (.inr i)) (b (.inl j)) = if i = j then 1 else 0 := by
-  simp only [← toMatrix_apply, hb]
-  simp [Matrix.one_apply]
+  rw [apply_inr_eq_coord_of_toMatrix_eq_J hb, apply_inl_eq_neg_coord_of_toMatrix_eq_J hb]
+  simp [Finsupp.single_apply, eq_comm]
 
 /-- Let the `bᵢ` be pairwise `B`-orthogonal, with `B(aᵢ, bⱼ) = δᵢⱼ`. Then pairing
 `∑ᵢ (cᵢ aᵢ + dᵢ bᵢ)` with `bⱼ` on the right gives the coefficient `cⱼ`. -/
