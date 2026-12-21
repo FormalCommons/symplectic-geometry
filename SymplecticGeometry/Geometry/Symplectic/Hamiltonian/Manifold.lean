@@ -169,11 +169,11 @@ theorem contMDiff_of_isHamiltonianVectorField (h : σ.IsNondegenerate) {n : With
   exact h.contMDiff_hamiltonianVectorField hn hf
 
 /-- **Joint regularity of Hamiltonian vector fields of a family, within a set of parameters.**
-For a nondegenerate two-form `σ` on a manifold modelled on a finite-dimensional space and a family
-of Hamiltonians `H : N → M → ℝ` which is jointly `C^(n+1)` within `S × M` at a point `q` with
-`q.1 ∈ S`, the Hamiltonian vector fields `(p, x) ↦ X_{H p}(x)` are jointly `C^n` within `S × M`
-at `q`, for `n ≤ ∞`. Only the point of `M` is differentiated, so `S` may be any set of
-parameters; for an open `S` this is Tau Ceti's
+Let `σ` be a nondegenerate two-form on `M`, whose model space is finite-dimensional, and let
+`H : N → M → ℝ` be a family of Hamiltonians which is jointly `C^(n+1)` within `S × M` at a point
+`q` with `q.1 ∈ S`. Then the Hamiltonian vector fields `(p, x) ↦ X_{H p}(x)` are jointly `C^n`
+within `S × M` at `q`, for `n ≤ ∞`. Only the point of `M` is differentiated, so `S` may be any
+set of parameters; for an open `S` this is Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiffAt_hamiltonianVectorField_uncurry`. -/
 theorem contMDiffWithinAt_hamiltonianVectorField_uncurry (h : σ.IsNondegenerate)
     {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
