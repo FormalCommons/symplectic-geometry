@@ -8,12 +8,14 @@ module
 public import SymplecticGeometry.Analysis.Complex.GaussianDel.Basic
 public import SymplecticGeometry.Analysis.Complex.QuadraticPerturbation
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
+import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import SymplecticGeometry.Analysis.InnerProductSpace.LinearMap
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.LinearAlgebra.Matrix.Cramer
 import TauCeti.Analysis.InnerProductSpace.PiL2
+import TauCeti.LinearAlgebra.Matrix.AbsoluteValue
 
 /-!
 # The equations of bad parameters
@@ -755,9 +757,12 @@ theorem norm_inv_det_smul_cramer_badParameterMatrix_le
   have hdet := one_le_norm_det_badParameterMatrix hz hk hu hμ
   refine (mul_le_of_le_one_left (norm_nonneg _) (inv_le_one_of_one_le₀ hdet)).trans ?_
   refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i ↦ ?_
-  refine (norm_cramer_apply_le (norm_badParameterMatrix_apply_le hz hu hμ)
-    (norm_le_pi_norm y) i).trans ?_
-  rw [mul_comm (‖y‖), ← mul_assoc]
+  have h := abv_cramer_apply_le (A := badParameterMatrix c z u μ k) (b := y)
+    (abv := NormedField.toAbsoluteValue ℂ) (norm_badParameterMatrix_apply_le hz hu hμ)
+    (norm_le_pi_norm y) i
+  rw [NormedField.toAbsoluteValue_apply] at h
+  refine h.trans ?_
+  rw [← mul_assoc]
   gcongr
   exacts [by norm_num, Nat.sub_le _ _]
 
