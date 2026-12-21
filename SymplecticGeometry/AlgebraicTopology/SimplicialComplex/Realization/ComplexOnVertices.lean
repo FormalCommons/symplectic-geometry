@@ -8,8 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Restriction
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
-public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
-import SymplecticGeometry.Topology.ContinuousMap.Basic
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.PolyhedronMap
 
 /-!
 # A precomplex as a simplicial complex on its own vertices
@@ -27,8 +26,10 @@ whose barycentric coordinates are supported on a face of `P`
 (`PreAbstractSimplicialComplex.realizationHomeomorphPolyhedron`, from Tau Ceti's
 `PreAbstractSimplicialComplex.realizationRelabelingHomeomorph`). A simplicial map `f : K → K'`
 that sends `P` into a subcomplex `P'` of `K'` restricts to a simplicial map of these complexes on
-vertices, and its realization restricts to a map of polyhedra; the homeomorphisms carry the one to
-the other.
+vertices, and its realization restricts to a map of polyhedra
+(`PreAbstractSimplicialComplex.SimplicialMap.polyhedronMap`, in
+`SymplecticGeometry/AlgebraicTopology/SimplicialComplex/Realization/PolyhedronMap.lean`); the
+homeomorphisms carry the one to the other.
 
 ## Main definitions
 
@@ -40,13 +41,9 @@ the other.
   simplicial map into `K`.
 * `PreAbstractSimplicialComplex.realizationHomeomorphPolyhedron`: the realization of
   `P.toComplexOnVertices` is the polyhedron of `P` in the realization of `K`.
-* `PreAbstractSimplicialComplex.SimplicialMap.polyhedronMap`: for a simplicial map `f : K → K'`
-  with `P.map f ≤ P'`, the realization of `f` restricted to the polyhedra of `P` and `P'`.
 
 ## Main results
 
-* `PreAbstractSimplicialComplex.SimplicialMap.mapsTo_realizationMap_realizationPolyhedron`: for
-  `P.map f ≤ P'`, the realization of `f` maps the polyhedron of `P` into that of `P'`.
 * `realizationHomeomorphPolyhedron_realizationMap_toComplexOnVerticesMap`, in the namespace
   `PreAbstractSimplicialComplex`: the homeomorphisms onto the polyhedra carry the realization of
   `toComplexOnVerticesMap f` to `f.polyhedronMap`.
@@ -188,32 +185,6 @@ theorem verticesInclusion_comp_toComplexOnVerticesMap (h : P.map f ≤ P') :
   DFunLike.ext _ _ fun _ ↦ by
     simp only [SimplicialMap.comp_apply, coe_verticesInclusion, coe_toComplexOnVerticesMap_apply]
 
-omit [DecidableEq ι] [DecidableEq P'.vertices] in
-/-- For a simplicial map `f : K → K'` and families of faces `P` of `K` and `P'` of `K'` with
-`P.map f ≤ P'`, the realization of `f` sends the polyhedron of `P` into that of `P'`. -/
-theorem SimplicialMap.mapsTo_realizationMap_realizationPolyhedron (h : P.map f ≤ P') :
-    Set.MapsTo f.realizationMap (realizationPolyhedron K P) (realizationPolyhedron K' P') :=
-  fun x hx ↦ mem_realizationPolyhedron.mpr <| h <| by
-    rw [TauCeti.PreAbstractSimplicialComplex.SimplicialMap.support_realizationMap]
-    exact mem_map_iff.mpr ⟨_, mem_realizationPolyhedron.mp hx, rfl⟩
-
-omit [DecidableEq ι] [DecidableEq P'.vertices] in
-/-- For a simplicial map `f : K → K'` and families of faces `P` of `K` and `P'` of `K'` with
-`P.map f ≤ P'`, the realization of `f` restricted to a continuous map from the polyhedron of `P`
-to that of `P'` (`SimplicialMap.mapsTo_realizationMap_realizationPolyhedron`). -/
-def SimplicialMap.polyhedronMap (h : P.map f ≤ P') :
-    C(realizationPolyhedron K P, realizationPolyhedron K' P') where
-  toFun := Subtype.map f.realizationMap (f.mapsTo_realizationMap_realizationPolyhedron h)
-  continuous_toFun := f.realizationMap.continuous.subtype_map _
-
-omit [DecidableEq ι] [DecidableEq P'.vertices] in
-/-- The map of polyhedra of `f` is the realization of `f`. -/
-@[simp]
-theorem SimplicialMap.coe_polyhedronMap_apply (h : P.map f ≤ P')
-    (x : realizationPolyhedron K P) :
-    (f.polyhedronMap h x : Realization K') = f.realizationMap x :=
-  (rfl)
-
 /-- The homeomorphisms onto the polyhedra carry the realization of the restriction of `f` to the
 vertices to the map of polyhedra of `f`. -/
 theorem realizationHomeomorphPolyhedron_realizationMap_toComplexOnVerticesMap (h : P.map f ≤ P')
@@ -227,18 +198,6 @@ theorem realizationHomeomorphPolyhedron_realizationMap_toComplexOnVerticesMap (h
     SimplicialMap.realizationMap_comp, ContinuousMap.comp_apply]
 
 end Map
-
-/-- For `P ≤ Q`, the map of polyhedra of the identity of `K` is the inclusion of the polyhedron of
-`P` into that of `Q`. -/
-theorem SimplicialMap.polyhedronMap_id {Q : PreAbstractSimplicialComplex ι}
-    (hid : P.map (SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤ Q) (h : P ≤ Q) :
-    (SimplicialMap.id K.toPreAbstractSimplicialComplex).polyhedronMap hid =
-      ContinuousMap.inclusion (s := realizationPolyhedron K P)
-        (t := realizationPolyhedron K Q)
-        (realizationPolyhedron_mono h) := by
-  ext x : 2
-  rw [coe_polyhedronMap_apply, realizationMap_id, ContinuousMap.id_apply,
-    ContinuousMap.inclusion_apply]
 
 end PreAbstractSimplicialComplex
 
