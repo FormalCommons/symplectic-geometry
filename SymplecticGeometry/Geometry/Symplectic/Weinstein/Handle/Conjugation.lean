@@ -671,8 +671,8 @@ theorem IsWeinsteinStructure.exists_forall_ge_mapsTo_flowOf_neg (hW : IsWeinstei
     exact hT₀ T ((le_max_left _ _).trans hT) hx
   -- Step 4: the set is a continuous image of the compact set `K`.
   rw [himage]
-  exact ((hK.image (Φ.continuous continuous_const continuous_id)).image
-    continuous_subtypeVal).image (hW.flow.continuous continuous_const continuous_id)
+  exact ((hK.image (Φ.continuous_toFun _)).image
+    continuous_subtypeVal).image (hW.flow.continuous_toFun _)
 
 /-- **A conjugation of one Liouville structure onto another.** Let `σ` be a smooth two-form and
 `X` a field on `M`, and `σ'` a smooth two-form and `X'` a field on an open set `W` of `M`. A map
