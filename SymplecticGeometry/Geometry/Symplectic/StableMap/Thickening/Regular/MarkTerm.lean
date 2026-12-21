@@ -408,6 +408,9 @@ at `x.u`. -/
 def regPerturbation : Perturbation x.curve.X ((α : A) → α.val.E) (Jfam x.p) :=
   x.frozenPerturbation + x.markPerturbation w
 
+theorem regPerturbation_def : x.regPerturbation w = x.frozenPerturbation + x.markPerturbation w :=
+  (rfl)
+
 /-- The value of the perturbation term of the regular locus: the value of the frozen term plus
 that of the mark term. -/
 @[simp]
