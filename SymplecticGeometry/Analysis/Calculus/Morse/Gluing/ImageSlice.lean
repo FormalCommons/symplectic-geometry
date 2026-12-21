@@ -25,9 +25,9 @@ the affine subspaces `s₀ + s + C × Eᵤ'` for `s` in `W = {x | (x, 0) ∈ V}`
 `(p, s, z)`.
 
 In the gluing of broken trajectories through several boxes, `h` is the family of exits of one box
-(`SymplecticGeometry.exists_graph_eq_exits`, indexed by the gluing parameter and the disc, with
-limit at the gluing parameter `0`), and `Ψ` is the transition to the next box; the slices are the
-entrance discs of that box.
+(`SymplecticGeometry.exists_continuousOn_pairs_and_graph_eq_exits`, indexed by the gluing
+parameter and the disc, with limit at the gluing parameter `0`), and `Ψ` is the transition to the
+next box; the slices are the entrance discs of that box.
 
 ## Main results
 

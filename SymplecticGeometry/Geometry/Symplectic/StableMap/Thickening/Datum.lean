@@ -321,7 +321,7 @@ theorem pullback_apply_eq_of_coe_eq (α : Datum I M g n) (e : α.E)
   ext
   rw [hw]
   exact α.chart.coe_verticalDeriv_mfderiv_apply b
-    (by simpa only [AuxiliaryIso.coe_toIso] using φ.toIso.mdifferentiableAt_real z) hz v
+    (φ.mdifferentiableAt_real z) hz v
 
 /-- The pullback at `z` depends on the map `u` only through its value `u z`: it is the pullback
 for the constant map with that value. -/
