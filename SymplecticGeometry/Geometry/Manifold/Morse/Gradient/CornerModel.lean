@@ -237,7 +237,7 @@ theorem mem_segmentPieces_exitGraph {j : ℕ} {γ' : (D.B j).unstable → (D.B j
     q ∈ D.segmentPieces j γ' (D.exitGraph j) t ↔
       ∃ y ∈ boxGluingPairs (D.Φ j) (D.r j) (D.ρ₀ j) (D.ρ₀' j) {t} γ' (D.η j),
         q = ((D.B j).read y.1, (D.B j).read y.2) := by
-  rw [segmentPieces_def, exitGraph, ← boxGluingPairs_eq_boxSegmentPairs, mem_ofPred_eq]
+  rw [segmentPieces_def, exitGraph, ← boxGluingPairs_def, mem_ofPred_eq]
 
 /-- The chains through the first `k` boxes along the piece sets `P` with parameters in `I`:
 triples `(x₀, τ, p)` of a point `x₀`, parameters `τ j ∈ I` and, for each box `j < k`, a pair
