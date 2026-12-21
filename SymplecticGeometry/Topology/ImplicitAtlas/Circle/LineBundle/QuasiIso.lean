@@ -84,10 +84,8 @@ def lineBundleZeroSectionChainHomotopyEquiv :
     HomotopyEquiv ((base.obj P).singularChainComplex R)
       ((lineBundlePair.obj P).singularChainComplex R) :=
   TopPair.singularChainComplexHomotopyEquiv (lineBundleZeroSection.app P) (lineBundleProj.app P)
-    (by
-      -- The constant homotopy, transported along the identity `s ≫ p = 𝟙`.
-      rw [← NatTrans.comp_app, lineBundleZeroSection_comp_lineBundleProj, NatTrans.id_app]
-      exact .refl _)
+    (.ofEq (by
+      rw [← NatTrans.comp_app, lineBundleZeroSection_comp_lineBundleProj, NatTrans.id_app]))
     (lineBundleHomotopy P) R
 
 @[simp]
