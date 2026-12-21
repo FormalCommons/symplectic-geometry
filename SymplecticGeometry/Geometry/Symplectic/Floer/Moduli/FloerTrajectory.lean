@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Orbit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Iso
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
@@ -184,136 +184,37 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 
 /-- **A Floer trajectory** of type `(σ, p, q)`, for a family `σ = (J, H)` of Floer data over the
 `n`-simplex, a capped orbit `p` of the Hamiltonian at the vertex `0` and a capped orbit `q` of
-the Hamiltonian at the vertex `n`. It consists of
+the Hamiltonian at the vertex `n`: a pre-trajectory (`PreTrajectory`), with domain `D`, flow
+lines `ℓ i` and map `u`, such that
 
-* a domain `D = domain`, whose cylinders `D.cylinders i`, `i ≤ k := D.length`, carry the
-  coordinates `(s, t)` of `TrajectoryDomain.cylinderPoint`;
-* a flow line `ℓ i = flowLine i` on the simplex for each cylinder, possibly constant at a vertex;
-* capped orbits `γ 0, …, γ (k + 1)`, `γ j = orbit j`, each recorded with the vertex of the
-  Hamiltonian whose orbit it is: `γ 0` is `q` at the vertex `n`, `γ (k + 1)` is `p` at the vertex
-  `0`, and the vertices of `γ i` and `γ (i + 1)` are the start and end vertices of `ℓ i`, so that
-  the flow lines run from the vertex `n` to the vertex `0` (`startVertex_flowLine_zero`,
-  `startVertex_flowLine_succ`, `endVertex_flowLine_last`);
-* a continuous map `u` to `M` on the punctured domain `D.punctured`;
-
-such that
-
-* on the cylinder `i`, the map `(s, t) ↦ u (D.cylinderPoint i (s, t))` is smooth and solves the
-  Floer equation `∂ₛu + J_{ℓ i s}(u) (∂ₜu - X_{H_{ℓ i s, t}}(u)) = 0`, written as the vanishing of
-  Tau Ceti's `TauCeti.SmoothTwoForm.floerOperator` with `Ks = 0` and `Kt = -H_{ℓ i s, t}`
+* on the cylinder `i`, the map `(s, t) ↦ u (D.cylinderPoint i (s, t))` solves the Floer equation
+  `∂ₛu + J_{ℓ i s}(u) (∂ₜu - X_{H_{ℓ i s, t}}(u)) = 0`, written as the vanishing of Tau Ceti's
+  `TauCeti.SmoothTwoForm.floerOperator` with `Ks = 0` and `Kt = -H_{ℓ i s, t}`
   (`σ.flowLineHamiltonian (ℓ i)`): the field `X_{H_t}` of the library is
   `ω.hamiltonianVectorField (-H_t)`, the convention of `JHSimplex` and `DiscCappedOrbit`;
 * on every component `v` that is not a cylinder, the map `z ↦ u (D.spherePoint _ z)` from the
-  Riemann sphere is smooth and pseudoholomorphic for `J_{ℓ i s}`, where `i = D.attachedIndex v` is
-  the cylinder to which `v` is attached and `s` the first coordinate of its point of attachment;
-* on the cylinder `i`, the loops `t ↦ u (D.cylinderPoint i (s, t))` converge, jointly in `t`, to
-  the loop of the orbit of `γ i` as `s → -∞` and to that of `γ (i + 1)` as `s → +∞`;
-* the disc class of `γ (i + 1)` is that of `γ i`, carried along the cylinder `i`
-  (`DiscClass.transportCylinder`), with the spheres attached to the cylinder `i` added to the
-  disc. A disc class `⟦(D, h)⟧` stands for `D - h`, and a spherical class `h` acts by
-  `⟦(D, h')⟧ ↦ ⟦(D, h' + h)⟧`, so that adding spheres of total class `A` is the action of `-A`. -/
+  Riemann sphere is pseudoholomorphic for `J_{ℓ i s}`, where `i = D.attachedIndex v` is the
+  cylinder to which `v` is attached and `s` the first coordinate of its point of attachment. -/
 @[ext]
 structure Trajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
-    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) : Type 1 where
-  /-- The domain. -/
-  domain : TrajectoryDomain
-  /-- The flow line on the simplex of each cylinder. -/
-  flowLine : Fin (domain.length + 1) → SimplexFlowLine n
-  /-- The capped orbits at the ends of the cylinders, each with the vertex of its Hamiltonian. -/
-  orbit : Fin (domain.length + 2) → Σ v : Fin (n + 1), DiscCappedOrbit ω (σ.vertexH v)
-  orbit_zero : orbit 0 = ⟨Fin.last n, q⟩
-  orbit_last : orbit (Fin.last _) = ⟨0, p⟩
-  fst_orbit_castSucc : ∀ i, (orbit i.castSucc).1 = (flowLine i).startVertex
-  fst_orbit_succ : ∀ i, (orbit i.succ).1 = (flowLine i).endVertex
-  /-- The map on the punctured domain. -/
-  u : domain.punctured → M
-  continuous_u : Continuous u
-  contMDiff_cylinder : ∀ i, ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) fun z ↦ u (domain.cylinderPoint i z)
+    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) : Type 1 extends PreTrajectory σ p q where
   floerOperator_cylinder : ∀ i z, ω.floerOperator
     (fun z x ↦ (σ.J ((flowLine i).curve z.1)).toEndomorphism x)
     (fun _ _ ↦ 0)
     (σ.flowLineHamiltonian (flowLine i))
     (fun z ↦ u (domain.cylinderPoint i z)) z = 0
-  contMDiff_sphere : ∀ v (hv : v ∉ range domain.cylinders),
-    ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) fun z ↦ u (domain.spherePoint hv z)
   isPseudoholomorphic_sphere : ∀ v (hv : v ∉ range domain.cylinders),
     IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
       (σ.J ((flowLine (domain.attachedIndex v)).curve
         (OnePoint.cylinderCoord (domain.attachmentPoint v)).1))
       fun z ↦ u (domain.spherePoint hv z)
-  tendsto_atBot : ∀ i (t : unitInterval),
-    Tendsto (fun z ↦ u (domain.cylinderPoint i z)) (atBot ×ˢ 𝓝 (t : ℝ))
-      (𝓝 (orbitLoop (orbit i.castSucc).2.1 t))
-  tendsto_atTop : ∀ i (t : unitInterval),
-    Tendsto (fun z ↦ u (domain.cylinderPoint i z)) (atTop ×ˢ 𝓝 (t : ℝ))
-      (𝓝 (orbitLoop (orbit i.succ).2.1 t))
-  discClass_succ : ∀ i, (orbit i.succ).2.2 =
-    -(∑ᶠ (v) (hv : v ∉ range domain.cylinders) (_ : domain.attachedIndex v = i),
-      sphericalClass ⟨fun z ↦ u (domain.spherePoint hv z),
-        continuous_u.comp (domain.continuous_spherePoint hv)⟩) +ᵥ
-      DiscClass.transportCylinder (continuous_u.comp (domain.continuous_cylinderPoint i))
-        (fun s ↦ congrArg u (domain.cylinderPoint_one i s).symm)
-        (tendsto_atBot i) (tendsto_atTop i) (orbit i.castSucc).2.2
 
 namespace Trajectory
 
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : Trajectory σ p q)
 
-/-! #### The flow lines run from the vertex `n` to the vertex `0` -/
-
-/-- The flow line of the first cylinder starts at the vertex `n`. -/
-theorem startVertex_flowLine_zero : (x.flowLine 0).startVertex = Fin.last n := by
-  rw [← x.fst_orbit_castSucc, Fin.castSucc_zero, x.orbit_zero]
-
-/-- The flow line of the last cylinder ends at the vertex `0`. -/
-theorem endVertex_flowLine_last : (x.flowLine (Fin.last _)).endVertex = 0 := by
-  rw [← x.fst_orbit_succ, Fin.succ_last, x.orbit_last]
-
-/-- The flow line of each cylinder starts where the flow line of the cylinder before ends. -/
-theorem startVertex_flowLine_succ (i : Fin x.domain.length) :
-    (x.flowLine i.succ).startVertex = (x.flowLine i.castSucc).endVertex := by
-  rw [← x.fst_orbit_castSucc, ← x.fst_orbit_succ, Fin.succ_castSucc]
-
-/-! #### The maps of the cylinders -/
-
-/-- **The map of the cylinder `i`** in its coordinates `(s, t)`: the value of `u` at the point
-`TrajectoryDomain.cylinderPoint` of the cylinder with these coordinates. -/
-def cylinderMap (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) : M :=
-  x.u (x.domain.cylinderPoint i z)
-
-theorem cylinderMap_def (i : Fin (x.domain.length + 1)) :
-    x.cylinderMap i = fun z ↦ x.u (x.domain.cylinderPoint i z) :=
-  (rfl)
-
-theorem cylinderMap_apply (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    x.cylinderMap i z = x.u (x.domain.cylinderPoint i z) := by
-  rw [cylinderMap_def]
-
-/-- The map of a cylinder is `1`-periodic in `t`. -/
-@[simp]
-theorem cylinderMap_add_one (i : Fin (x.domain.length + 1)) (s t : ℝ) :
-    x.cylinderMap i (s, t + 1) = x.cylinderMap i (s, t) := by
-  rw [cylinderMap_apply, cylinderMap_apply, TrajectoryDomain.cylinderPoint_add_one]
-
-/-- The map of a cylinder takes the same values at `(s, 1)` and `(s, 0)`. -/
-@[simp]
-theorem cylinderMap_one (i : Fin (x.domain.length + 1)) (s : ℝ) :
-    x.cylinderMap i (s, 1) = x.cylinderMap i (s, 0) := by
-  rw [cylinderMap_apply, cylinderMap_apply, TrajectoryDomain.cylinderPoint_one]
-
-/-- The map of a cylinder is continuous. -/
-@[fun_prop]
-theorem continuous_cylinderMap (i : Fin (x.domain.length + 1)) :
-    Continuous (x.cylinderMap i) := by
-  rw [cylinderMap_def]
-  exact x.continuous_u.comp (x.domain.continuous_cylinderPoint i)
-
-/-- The map of a cylinder is smooth. -/
-theorem contMDiff_cylinderMap (i : Fin (x.domain.length + 1)) :
-    ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) (x.cylinderMap i) := by
-  rw [cylinderMap_def]
-  exact x.contMDiff_cylinder i
+/-! #### The equations, through the maps of the cylinders and of the spheres -/
 
 /-- **The Floer equation on a cylinder.** The map of the cylinder `i` solves
 `∂ₛu + J_{ℓ i s}(u) (∂ₜu - X_{H_{ℓ i s, t}}(u)) = 0`, for the field
@@ -325,13 +226,8 @@ theorem floerOperator_cylinderMap (i : Fin (x.domain.length + 1)) (z : ℝ × �
       (fun _ _ ↦ 0)
       (σ.flowLineHamiltonian (x.flowLine i))
       (x.cylinderMap i) z = 0 := by
-  rw [cylinderMap_def]
+  rw [PreTrajectory.cylinderMap_def]
   exact x.floerOperator_cylinder i z
-
-/-- The map of a cylinder is differentiable at every point. -/
-theorem mdifferentiableAt_cylinderMap (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    MDifferentiableAt 𝓘(ℝ, ℝ × ℝ) I (x.cylinderMap i) z :=
-  ((x.contMDiff_cylinderMap i).mdifferentiable (by simp)).mdifferentiableAt
 
 /-- **The Floer equation on a cylinder, in complex-linear form.** At every point `z = (s, t)` the
 perturbed derivative of the map `u` of the cylinder `i`, for the perturbation
@@ -345,44 +241,6 @@ theorem isComplexLinearMap_perturbedMFDeriv_cylinderMap (i : Fin (x.domain.lengt
   (ω.floerOperator_toEndomorphism_eq_zero_iff (fun w ↦ σ.J ((x.flowLine i).curve w.1)) _ _
     (x.mdifferentiableAt_cylinderMap i z)).1 (x.floerOperator_cylinderMap i z)
 
-/-- At `s → -∞` the map of the cylinder `i` converges, jointly in `t`, to the loop of the orbit
-of `γ i`. -/
-theorem tendsto_cylinderMap_atBot (i : Fin (x.domain.length + 1)) (t : unitInterval) :
-    Tendsto (x.cylinderMap i) (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (orbitLoop (x.orbit i.castSucc).2.1 t)) := by
-  rw [cylinderMap_def]
-  exact x.tendsto_atBot i t
-
-/-- At `s → +∞` the map of the cylinder `i` converges, jointly in `t`, to the loop of the orbit
-of `γ (i + 1)`. -/
-theorem tendsto_cylinderMap_atTop (i : Fin (x.domain.length + 1)) (t : unitInterval) :
-    Tendsto (x.cylinderMap i) (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (orbitLoop (x.orbit i.succ).2.1 t)) := by
-  rw [cylinderMap_def]
-  exact x.tendsto_atTop i t
-
-/-! #### The maps of the spheres -/
-
-/-- **The map of a sphere**: on a component `v` that is not a cylinder, the continuous map
-`z ↦ u (TrajectoryDomain.spherePoint _ z)` from the Riemann sphere. -/
-def sphereMap {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) : C(OnePoint ℂ, M) :=
-  ⟨fun z ↦ x.u (x.domain.spherePoint hv z),
-    x.continuous_u.comp (x.domain.continuous_spherePoint hv)⟩
-
-theorem sphereMap_def {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) :
-    x.sphereMap hv = ⟨fun z ↦ x.u (x.domain.spherePoint hv z),
-      x.continuous_u.comp (x.domain.continuous_spherePoint hv)⟩ :=
-  (rfl)
-
-@[simp]
-theorem sphereMap_apply {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
-    x.sphereMap hv z = x.u (x.domain.spherePoint hv z) := by
-  rw [sphereMap_def, ContinuousMap.coe_mk]
-
-/-- The map of a sphere is smooth. -/
-theorem contMDiff_sphereMap {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) :
-    ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (x.sphereMap hv) := by
-  rw [sphereMap_def, ContinuousMap.coe_mk]
-  exact x.contMDiff_sphere v hv
-
 /-- **The spheres are pseudoholomorphic.** The map of a component `v` that is not a cylinder is
 pseudoholomorphic for `J` at the point `ℓ i s`, for the cylinder `i` to which `v` is attached and
 the first coordinate `s` of its point of attachment. -/
@@ -390,443 +248,53 @@ theorem isPseudoholomorphic_sphereMap {v : x.domain.V} (hv : v ∉ range x.domai
     IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
       (σ.J ((x.flowLine (x.domain.attachedIndex v)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1)) (x.sphereMap hv) := by
-  rw [sphereMap_def, ContinuousMap.coe_mk]
+  rw [PreTrajectory.sphereMap_def, ContinuousMap.coe_mk]
   exact x.isPseudoholomorphic_sphere v hv
 
-/-- **The class of the spheres attached to the cylinder `i`**: the sum, in the spherical classes
-of `M`, of the spherical classes `sphericalClass` of the maps of the components that are not
-cylinders and are attached to the cylinder `i` (`TrajectoryDomain.attachedIndex`). -/
-def attachedSphereClass (i : Fin (x.domain.length + 1)) : sphericalClasses M 1 :=
-  ∑ᶠ (v) (hv : v ∉ range x.domain.cylinders) (_ : x.domain.attachedIndex v = i),
-    sphericalClass (x.sphereMap hv)
-
-theorem attachedSphereClass_def (i : Fin (x.domain.length + 1)) :
-    x.attachedSphereClass i =
-      ∑ᶠ (v) (hv : v ∉ range x.domain.cylinders) (_ : x.domain.attachedIndex v = i),
-        sphericalClass (x.sphereMap hv) :=
-  (rfl)
-
-/-- Each sphere is attached to exactly one cylinder, so the classes of the spheres attached to the
-cylinders add up to the sum of the spherical classes of all the spheres. -/
-theorem sum_attachedSphereClass :
-    ∑ i, x.attachedSphereClass i =
-      ∑ᶠ (v) (hv : v ∉ range x.domain.cylinders), sphericalClass (x.sphereMap hv) := by
-  simp only [attachedSphereClass_def, finsum_eq_sum_of_fintype, finsum_eq_dif]
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun v _ ↦ by simp
-
-/-- **The disc classes along the chain**, through the maps of the cylinders and of the spheres:
-the disc class of `γ (i + 1)` is that of `γ i` carried along the map of the cylinder `i`, translated
-by minus the class `attachedSphereClass i` of the spheres attached to the cylinder `i`, that is
-with these spheres added to the disc. -/
-theorem snd_snd_orbit_succ (i : Fin (x.domain.length + 1)) : (x.orbit i.succ).2.2 =
-    -x.attachedSphereClass i +ᵥ
-      DiscClass.transportCylinder (x.continuous_cylinderMap i)
-        (fun s ↦ (x.cylinderMap_one i s).symm)
-        (x.tendsto_cylinderMap_atBot i) (x.tendsto_cylinderMap_atTop i)
-        (x.orbit i.castSucc).2.2 := by
-  rw [attachedSphereClass_def]
-  exact x.discClass_succ i
-
-/-! #### The map `w` of a trajectory -/
-
-/-- **The map `w = (u, t, ℓ(s))` of a trajectory**, from the punctured domain to
-`M × S¹ × Δⁿ`: its first component is `u`, its second the coordinate `t` of
-`TrajectoryDomain.cylinderCoord`, and its third the flow lines `ℓ i` of the trajectory, as curves
-in `orderPolytope (Fin n)` (`SimplexFlowLine.curve`), read along the cylinders
-(`TrajectoryDomain.alongCylinders`). On the cylinder `i` it is `(u, t, ℓ i s)` in the
-coordinates `(s, t)` (`map_cylinderPoint`); on a tree of spheres, `s` and `t` are those of its
-point of attachment (`map_spherePoint`). It is continuous (`continuous_map`). -/
-def map (z : x.domain.punctured) : M × AddCircle (1 : ℝ) × orderPolytope (Fin n) :=
-  (x.u z, (x.domain.cylinderCoord z).2,
-    x.domain.alongCylinders (fun i s ↦ (x.flowLine i).curve s) z)
-
-theorem map_def : x.map = fun z ↦ (x.u z, (x.domain.cylinderCoord z).2,
-    x.domain.alongCylinders (fun i s ↦ (x.flowLine i).curve s) z) :=
-  (rfl)
-
-theorem map_apply (z : x.domain.punctured) :
-    x.map z = (x.u z, (x.domain.cylinderCoord z).2,
-      x.domain.alongCylinders (fun i s ↦ (x.flowLine i).curve s) z) := by
-  rw [map_def]
-
-/-- The first component of the map `w` is `u`. -/
-@[simp]
-theorem fst_map (z : x.domain.punctured) : (x.map z).1 = x.u z := by
-  rw [map_apply]
-
-/-- The second component of the map `w` is the coordinate `t` of the punctured domain. -/
-@[simp]
-theorem fst_snd_map (z : x.domain.punctured) :
-    (x.map z).2.1 = (x.domain.cylinderCoord z).2 := by
-  rw [map_apply]
-
-/-- The third component of the map `w` is given by the flow lines `ℓ i`, as curves in
-`orderPolytope (Fin n)`, read along the cylinders. -/
-@[simp]
-theorem snd_snd_map (z : x.domain.punctured) :
-    (x.map z).2.2 = x.domain.alongCylinders (fun i s ↦ (x.flowLine i).curve s) z := by
-  rw [map_apply]
-
-/-- **The map `w` on a cylinder.** At the class of a point `z ≠ 0` of the cylinder `i`, the map
-`w` is `(u, t, ℓ i s)`, with `(s, t)` the cylindrical coordinates of `z`, given by
-`z = e^{2π(s + i t)}`. -/
-theorem map_mk_cylinders (i : Fin (x.domain.length + 1)) {z : ℂ} (hz : z ≠ 0) :
-    x.map ⟨Quotient.mk _ ⟨x.domain.cylinders i, (z : OnePoint ℂ)⟩,
-        x.domain.mk_coe_mem_punctured _ hz⟩ =
-      (x.u ⟨Quotient.mk _ ⟨x.domain.cylinders i, (z : OnePoint ℂ)⟩,
-          x.domain.mk_coe_mem_punctured _ hz⟩, (Complex.cylinderCoord z).2,
-        (x.flowLine i).curve (Complex.cylinderCoord z).1) := by
-  rw [map_apply, TrajectoryDomain.cylinderCoord_mk_cylinders,
-    TrajectoryDomain.alongCylinders_mk_cylinders _ _ _ hz]
-
-/-- **The map `w` in the coordinates of a cylinder.** At the point with coordinates `(s, t)` of
-the cylinder `i`, the map `w` is `(u, t, ℓ i s)`. -/
-@[simp]
-theorem map_cylinderPoint (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    x.map (x.domain.cylinderPoint i z) =
-      (x.u (x.domain.cylinderPoint i z), (z.2 : AddCircle (1 : ℝ)),
-        (x.flowLine i).curve z.1) := by
-  rw [map_apply, TrajectoryDomain.cylinderCoord_cylinderPoint,
-    TrajectoryDomain.alongCylinders_cylinderPoint]
-
-/-- **The map `w` on a tree of spheres.** At the point `z` of a component `v` that is not a
-cylinder, the map `w` is `(u, t, ℓ i s)`, where `i` is the cylinder to which `v` is attached and
-`(s, t)` are the cylindrical coordinates of its point of attachment. -/
-@[simp]
-theorem map_spherePoint {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
-    x.map (x.domain.spherePoint hv z) =
-      (x.u (x.domain.spherePoint hv z), (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).2,
-        (x.flowLine (x.domain.attachedIndex v)).curve
-          (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1) := by
-  rw [map_apply, TrajectoryDomain.cylinderCoord_spherePoint,
-    TrajectoryDomain.alongCylinders_spherePoint]
-
-/-- The map `w` of a trajectory is continuous on the punctured domain. -/
-@[fun_prop]
-theorem continuous_map : Continuous x.map := by
-  rw [map_def]
-  refine x.continuous_u.prodMk (Continuous.prodMk ?_ ?_)
-  · exact continuous_snd.comp
-      (continuousOn_iff_continuous_domRestrict.1 x.domain.continuousOn_cylinderCoord)
-  · exact continuousOn_iff_continuous_domRestrict.1 (x.domain.continuousOn_alongCylinders
-      fun i ↦ (x.flowLine i).curve.continuous)
-
-/-! #### The map `w` at the ends of the cylinders -/
-
-/-- **The loop over the puncture `j`**, for `j ≤ k + 1`: the loop
-`t ↦ (γ_j(t), t, e_{v_j})` in `M × S¹ × Δⁿ`, with `γ_j` the loop of the orbit of `γ j`
-(`orbitLoop`) and `e_{v_j}` the vertex of the simplex of its Hamiltonian
-(`simplexVertexPt`). At the negative end of the cylinder `i` the map `w` accumulates exactly on
-the loop over `i`, and at its positive end on the loop over `i + 1`
-(`mapClusterPt_map_cylinderPoint_atBot_iff`, `mapClusterPt_map_cylinderPoint_atTop_iff`). -/
-def punctureLoop (j : Fin (x.domain.length + 2)) :
-    C(unitInterval, M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) where
-  toFun t := (orbitLoop (x.orbit j).2.1 t, ((t : ℝ) : AddCircle (1 : ℝ)),
-    simplexVertexPt n (x.orbit j).1)
-  continuous_toFun := (orbitLoop (x.orbit j).2.1).continuous.prodMk
-    (((AddCircle.continuous_mk' 1).comp continuous_subtypeVal).prodMk continuous_const)
-
-theorem punctureLoop_apply (j : Fin (x.domain.length + 2)) (t : unitInterval) :
-    x.punctureLoop j t = (orbitLoop (x.orbit j).2.1 t, ((t : ℝ) : AddCircle (1 : ℝ)),
-      simplexVertexPt n (x.orbit j).1) :=
-  (rfl)
-
-/-- The first component of the loop over a puncture is the loop of its orbit. -/
-@[simp]
-theorem fst_punctureLoop (j : Fin (x.domain.length + 2)) (t : unitInterval) :
-    (x.punctureLoop j t).1 = orbitLoop (x.orbit j).2.1 t := by
-  rw [punctureLoop_apply]
-
-/-- The second component of the loop over a puncture is the class of `t` in the circle. -/
-@[simp]
-theorem fst_snd_punctureLoop (j : Fin (x.domain.length + 2)) (t : unitInterval) :
-    (x.punctureLoop j t).2.1 = ((t : ℝ) : AddCircle (1 : ℝ)) := by
-  rw [punctureLoop_apply]
-
-/-- The third component of the loop over a puncture is the vertex of the simplex of the
-Hamiltonian of its orbit. -/
-@[simp]
-theorem snd_snd_punctureLoop (j : Fin (x.domain.length + 2)) (t : unitInterval) :
-    (x.punctureLoop j t).2.2 = simplexVertexPt n (x.orbit j).1 := by
-  rw [punctureLoop_apply]
-
-/-- **A point of the loop over a puncture is determined by its coordinate `t`.** Two points of the
-loop `x.punctureLoop j` with the same second component in the circle are equal: the loop of the
-orbit is closed, so the values at `0` and `1` agree. -/
-theorem punctureLoop_eq_of_fst_snd_eq (j : Fin (x.domain.length + 2)) {a b : unitInterval}
-    (h : (x.punctureLoop j a).2.1 = (x.punctureLoop j b).2.1) :
-    x.punctureLoop j a = x.punctureLoop j b := by
-  have hp := periodic_of_mem_periodicSolutions
-    (contractiblePeriodicSolutions_subset (x.orbit j).2.1.property)
-  rw [fst_snd_punctureLoop, fst_snd_punctureLoop] at h
-  rw [punctureLoop_apply, punctureLoop_apply, orbitLoop_apply, orbitLoop_apply,
-    ← hp.lift_coe, ← hp.lift_coe, h]
-
-/-- At `s → -∞` the map `w` on the cylinder `i`, in the coordinates `(s, t)`, converges, jointly
-in `t`, to the loop over the puncture `i`. -/
-theorem tendsto_map_cylinderPoint_atBot (i : Fin (x.domain.length + 1)) (t : unitInterval) :
-    Tendsto (fun z ↦ x.map (x.domain.cylinderPoint i z)) (atBot ×ˢ 𝓝 (t : ℝ))
-      (𝓝 (x.punctureLoop i.castSucc t)) := by
-  simp only [map_cylinderPoint, punctureLoop_apply]
-  refine (x.tendsto_atBot i t).prodMk_nhds
-    ((((AddCircle.continuous_mk' 1).tendsto _).comp tendsto_snd).prodMk_nhds ?_)
-  rw [x.fst_orbit_castSucc]
-  exact (x.flowLine i).tendsto_curve_atBot.comp tendsto_fst
-
-/-- At `s → +∞` the map `w` on the cylinder `i`, in the coordinates `(s, t)`, converges, jointly
-in `t`, to the loop over the puncture `i + 1`. -/
-theorem tendsto_map_cylinderPoint_atTop (i : Fin (x.domain.length + 1)) (t : unitInterval) :
-    Tendsto (fun z ↦ x.map (x.domain.cylinderPoint i z)) (atTop ×ˢ 𝓝 (t : ℝ))
-      (𝓝 (x.punctureLoop i.succ t)) := by
-  simp only [map_cylinderPoint, punctureLoop_apply]
-  refine (x.tendsto_atTop i t).prodMk_nhds
-    ((((AddCircle.continuous_mk' 1).tendsto _).comp tendsto_snd).prodMk_nhds ?_)
-  rw [x.fst_orbit_succ]
-  exact (x.flowLine i).tendsto_curve_atTop.comp tendsto_fst
-
-/-- **Cluster points of `w` along a filter in `s`.** Let `l` be a nontrivial filter on the
-coordinate `s` such that along `l ×ˢ 𝓝 t` the map `w` on the cylinder `i` converges to the point
-of the loop over the puncture `j` at `t`, for every `t ∈ [0, 1]`. If `M` is Hausdorff, the cluster
-points of `w` on the cylinder `i` along `l`, with `t` arbitrary, are exactly the points of that
-loop. -/
-theorem mapClusterPt_map_cylinderPoint_iff [T2Space M] {l : Filter ℝ} [l.NeBot]
-    (i : Fin (x.domain.length + 1)) (j : Fin (x.domain.length + 2))
-    (h : ∀ t : unitInterval, Tendsto (fun z ↦ x.map (x.domain.cylinderPoint i z))
-      (l ×ˢ 𝓝 (t : ℝ)) (𝓝 (x.punctureLoop j t)))
-    (y : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
-    MapClusterPt y (l ×ˢ ⊤) (fun z ↦ x.map (x.domain.cylinderPoint i z)) ↔
-      y ∈ range (x.punctureLoop j) := by
-  -- `w` is periodic in `t`, so its values along `l ×ˢ ⊤` are those along `l ×ˢ 𝓟 [0, 1]`
-  have hfract : (fun z ↦ x.map (x.domain.cylinderPoint i z)) ∘
-      (fun z : ℝ × ℝ ↦ (z.1, Int.fract z.2)) = fun z ↦ x.map (x.domain.cylinderPoint i z) := by
-    ext1 z
-    exact congrArg x.map (Function.Periodic.apply_fract
-      (f := fun t ↦ x.domain.cylinderPoint i (z.1, t)) (x.domain.cylinderPoint_add_one i z.1) z.2)
-  have hφ : Tendsto (fun z : ℝ × ℝ ↦ (z.1, Int.fract z.2)) (l ×ˢ ⊤) (l ×ˢ 𝓟 (Icc 0 1)) :=
-    tendsto_fst.prodMk (tendsto_principal.2 (Eventually.of_forall fun z ↦
-      ⟨Int.fract_nonneg _, (Int.fract_lt_one _).le⟩))
-  have himage : x.punctureLoop j ∘ projIcc 0 1 zero_le_one '' Icc 0 1 =
-      range (x.punctureLoop j) := by
-    rw [image_comp, (projIcc_surjOn (h := zero_le_one)).image_eq_of_mapsTo (mapsTo_univ _ _),
-      image_univ]
-  rw [← himage, ← mapClusterPt_prod_principal_iff (l := l) isCompact_Icc
-    (fun t ht ↦ by simpa only [Function.comp_apply, projIcc_of_mem _ ht] using h ⟨t, ht⟩)]
-  refine ⟨fun hy ↦ ?_, fun hy ↦ hy.mono (map_mono (prod_mono le_rfl le_top))⟩
-  rw [← hfract] at hy
-  exact hy.of_comp hφ
-
-/-- **Cluster points of `w` at the negative end of a cylinder.** If `M` is Hausdorff, the cluster
-points of the map `w` on the cylinder `i` as `s → -∞`, with `t` arbitrary, are exactly the points
-of the loop over the puncture `i`. -/
-theorem mapClusterPt_map_cylinderPoint_atBot_iff [T2Space M] (i : Fin (x.domain.length + 1))
-    (y : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
-    MapClusterPt y (atBot ×ˢ ⊤) (fun z ↦ x.map (x.domain.cylinderPoint i z)) ↔
-      y ∈ range (x.punctureLoop i.castSucc) :=
-  x.mapClusterPt_map_cylinderPoint_iff i _ (x.tendsto_map_cylinderPoint_atBot i) y
-
-/-- **Cluster points of `w` at the positive end of a cylinder.** If `M` is Hausdorff, the cluster
-points of the map `w` on the cylinder `i` as `s → +∞`, with `t` arbitrary, are exactly the points
-of the loop over the puncture `i + 1`. -/
-theorem mapClusterPt_map_cylinderPoint_atTop_iff [T2Space M] (i : Fin (x.domain.length + 1))
-    (y : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
-    MapClusterPt y (atTop ×ˢ ⊤) (fun z ↦ x.map (x.domain.cylinderPoint i z)) ↔
-      y ∈ range (x.punctureLoop i.succ) :=
-  x.mapClusterPt_map_cylinderPoint_iff i _ (x.tendsto_map_cylinderPoint_atTop i) y
-
-/-! #### Isomorphisms of trajectories -/
-
-/-- **An isomorphism of Floer trajectories** `x ⟶ y`, an arrow of the groupoid of trajectories: an
-isomorphism `ι` of their domains, as trees of spheres with the marks `x⁻` and `x⁺` (so `ι` carries
-`x⁻` to `x⁻` and `x⁺` to `x⁺`), such that `w_y ∘ ι = w_x` on the punctured domain, for the maps
-`w = (u, t, ℓ(s))` of the two trajectories (`Trajectory.map`). On the punctured domains, `ι`
-acts by the restriction of the homeomorphism of glued curves that it induces
-(`TrajectoryDomain.puncturedHomeomorph`). The isomorphism of domains
-is a `StableCurve.TreeCurve.Iso`, that is Tau Ceti's `NodalGluing.AuxiliaryIso` with no auxiliary
-marks: the notion of isomorphism of *Stable curves*, and the one of Tau Ceti's isotropy groups
-`NodalGluing.AuxiliaryAut.isotropy`. -/
-@[ext]
-structure Iso (x y : Trajectory σ p q) : Type where
-  /-- The isomorphism of the domains. -/
-  domainIso : x.domain.toTreeCurve.Iso y.domain.toTreeCurve
-  /-- The isomorphism intertwines the maps `w` of the two trajectories. -/
-  map_puncturedHomeomorph :
-    ∀ z, y.map (TrajectoryDomain.puncturedHomeomorph domainIso z) = x.map z
-
-attribute [simp] Iso.map_puncturedHomeomorph
-
-namespace Iso
-
-variable {x} {y z : Trajectory σ p q}
-
-/-- An isomorphism of trajectories intertwines their maps `u`. -/
-@[simp]
-theorem u_puncturedHomeomorph (e : x.Iso y) (w : x.domain.punctured) :
-    y.u (TrajectoryDomain.puncturedHomeomorph e.domainIso w) = x.u w := by
-  rw [← fst_map, e.map_puncturedHomeomorph, fst_map]
-
-end Iso
+/-! #### The groupoid of trajectories -/
 
 section Groupoid
 
 variable {x} {y z : Trajectory σ p q}
 
-/-- **The groupoid of Floer trajectories** of type `(σ, p, q)`: its arrows `x ⟶ y` are the
-isomorphisms of trajectories `Trajectory.Iso x y`. The identities, composites and inverses act on
-the domains by the identities, composites and inverses of the isomorphisms of domains
-(`domainIso_id`, `domainIso_comp`, `domainIso_inv`). -/
+/-- **The groupoid of Floer trajectories** of type `(σ, p, q)`, the full subgroupoid of the
+groupoid of pre-trajectories: its arrows `x ⟶ y` are the isomorphisms
+`PreTrajectory.Iso x.toPreTrajectory y.toPreTrajectory` of the underlying pre-trajectories, with
+their identities, composites and inverses (`id_def`, `comp_def`, `inv_def`). -/
 instance : Groupoid.{0} (Trajectory σ p q) where
-  Hom := Iso
-  id x := ⟨NodalGluing.AuxiliaryIso.refl _ _ _, fun w ↦ by simp⟩
-  comp e e' := ⟨e.domainIso.trans e'.domainIso, fun w ↦ by simp⟩
-  inv e := ⟨e.domainIso.symm, fun w ↦ by simp [← e.map_puncturedHomeomorph]⟩
-  id_comp _ := Iso.ext (by simp)
-  comp_id _ := Iso.ext (by simp)
-  assoc _ _ _ := Iso.ext (by simp [NodalGluing.AuxiliaryIso.trans_assoc])
-  inv_comp _ := Iso.ext (by simp)
-  comp_inv _ := Iso.ext (by simp)
-
-/-- Two arrows of trajectories are equal when they act in the same way on the domains. -/
-@[ext]
-theorem hom_ext {e e' : x ⟶ y} (h : Iso.domainIso e = Iso.domainIso e') : e = e' :=
-  Iso.ext h
+  Hom x y := x.toPreTrajectory ⟶ y.toPreTrajectory
+  id x := 𝟙 x.toPreTrajectory
+  comp {x y z} (e : x.toPreTrajectory ⟶ y.toPreTrajectory)
+    (e' : y.toPreTrajectory ⟶ z.toPreTrajectory) := e ≫ e'
+  inv {x y} (e : x.toPreTrajectory ⟶ y.toPreTrajectory) := Groupoid.inv e
+  id_comp := Category.id_comp (obj := PreTrajectory σ p q)
+  comp_id := Category.comp_id (obj := PreTrajectory σ p q)
+  assoc := Category.assoc (obj := PreTrajectory σ p q)
+  inv_comp := Groupoid.inv_comp (obj := PreTrajectory σ p q)
+  comp_inv := Groupoid.comp_inv (obj := PreTrajectory σ p q)
 
 variable (x) in
-/-- The identity of a trajectory acts on its domain by the identity. -/
+/-- The identity of a trajectory is that of its pre-trajectory. -/
 @[simp]
-theorem domainIso_id : Iso.domainIso (𝟙 x) = NodalGluing.AuxiliaryIso.refl _ _ _ :=
+theorem id_def : 𝟙 x = 𝟙 x.toPreTrajectory :=
   (rfl)
 
-/-- A composite of arrows of trajectories acts on the domains by the composite. -/
+/-- The composite of arrows of trajectories is their composite as arrows of pre-trajectories. -/
 @[simp]
-theorem domainIso_comp (e : x ⟶ y) (e' : y ⟶ z) :
-    Iso.domainIso (e ≫ e') = (Iso.domainIso e).trans (Iso.domainIso e') :=
+theorem comp_def (e : x ⟶ y) (e' : y ⟶ z) :
+    e ≫ e' = CategoryStruct.comp (obj := PreTrajectory σ p q) (X := x.toPreTrajectory)
+      (Y := y.toPreTrajectory) (Z := z.toPreTrajectory) e e' :=
   (rfl)
 
-/-- The inverse of an arrow of trajectories acts on the domains by the inverse. -/
+/-- The inverse of an arrow of trajectories is its inverse as an arrow of pre-trajectories. -/
 @[simp]
-theorem domainIso_inv (e : x ⟶ y) : Iso.domainIso (inv e) = (Iso.domainIso e).symm := by
-  rw [← Groupoid.inv_eq_inv]
-  -- `Groupoid.inv e` is the field `inv` of the instance above, whose `domainIso` is the inverse.
+theorem inv_def (e : x ⟶ y) :
+    inv e = inv (C := PreTrajectory σ p q) (X := x.toPreTrajectory) (Y := y.toPreTrajectory) e := by
+  rw [← Groupoid.inv_eq_inv, ← Groupoid.inv_eq_inv]
+  -- `Groupoid.inv e` is the field `inv` of the instance above, the inverse in `PreTrajectory`.
   rfl
 
 end Groupoid
-
-namespace Iso
-
-variable {x} {y z : Trajectory σ p q}
-
-/-! #### On a cylinder, an isomorphism is a translation in `s` -/
-
-/-- **An isomorphism of trajectories does not rotate the cylinders**: the second cylindrical
-coordinate `arg a / (2π)` of the unit `a = TrajectoryDomain.cylinderScaling e.domainIso i` by which
-it dilates the `i`-th cylinder is `0` in `ℝ / ℤ`. The isomorphism of domains alone may rotate a
-cylinder; an isomorphism of trajectories also preserves the coordinate `t`, the second component
-of the maps `w`. -/
-theorem snd_cylinderCoord_cylinderScaling (e : x ⟶ y) (i : Fin (x.domain.length + 1)) :
-    (Complex.cylinderCoord (TrajectoryDomain.cylinderScaling e.domainIso i : ℂ)).2 = 0 := by
-  have h := congrArg (fun w ↦ w.2.1) (e.map_puncturedHomeomorph (x.domain.cylinderPoint i 0))
-  simp only [fst_snd_map, TrajectoryDomain.coe_puncturedHomeomorph_apply,
-    TrajectoryDomain.coe_cylinderPoint] at h
-  rw [TrajectoryDomain.cylinderCoord_gluedCurveHomeomorph_mk _
-      (x.domain.mk_coe_mem_punctured _ (Complex.cylinderExp_ne_zero _)),
-    ← TrajectoryDomain.coe_cylinderPoint, TrajectoryDomain.cylinderCoord_cylinderPoint,
-    TrajectoryDomain.attachedIndex_cylinders] at h
-  simpa using h
-
-/-- **The translation in `s`** by which an isomorphism of trajectories acts on the `i`-th
-cylinder: the first cylindrical coordinate `log ‖a‖ / (2π)` of the unit `a` by which it dilates
-that cylinder (`TrajectoryDomain.cylinderScaling`). In the coordinates `(s, t)` the isomorphism is
-`(s, t) ↦ (s + cylinderShift e i, t)` (`puncturedHomeomorph_cylinderPoint`). -/
-def cylinderShift (e : x ⟶ y) (i : Fin (x.domain.length + 1)) : ℝ :=
-  (Complex.cylinderCoord (TrajectoryDomain.cylinderScaling e.domainIso i : ℂ)).1
-
-theorem cylinderShift_def (e : x ⟶ y) (i : Fin (x.domain.length + 1)) :
-    e.cylinderShift i =
-      (Complex.cylinderCoord (TrajectoryDomain.cylinderScaling e.domainIso i : ℂ)).1 :=
-  (rfl)
-
-/-- The cylindrical coordinates of the unit by which an isomorphism of trajectories dilates the
-`i`-th cylinder are `(cylinderShift e i, 0)`. -/
-theorem cylinderCoord_cylinderScaling (e : x ⟶ y) (i : Fin (x.domain.length + 1)) :
-    Complex.cylinderCoord (TrajectoryDomain.cylinderScaling e.domainIso i : ℂ) =
-      (e.cylinderShift i, 0) :=
-  Prod.ext (e.cylinderShift_def i).symm (e.snd_cylinderCoord_cylinderScaling i)
-
-/-- **On a cylinder, an isomorphism of trajectories is a translation in `s`.** It carries the
-point with coordinates `z = (s, t)` of the `i`-th cylinder of `x` to the point with coordinates
-`(s + cylinderShift e i, t)` of the `i`-th cylinder of `y`. -/
-theorem puncturedHomeomorph_cylinderPoint (e : x ⟶ y) (i : Fin (x.domain.length + 1))
-    (z : ℝ × ℝ) :
-    TrajectoryDomain.puncturedHomeomorph e.domainIso (x.domain.cylinderPoint i z) =
-      y.domain.cylinderPoint
-        (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i)
-        (z.1 + e.cylinderShift i, z.2) := by
-  have ha : (TrajectoryDomain.cylinderScaling e.domainIso i : ℂ) =
-      Complex.cylinderExp (e.cylinderShift i, 0) := by
-    rw [← cylinderCoord_cylinderScaling, Complex.cylinderExp_cylinderCoord (Units.ne_zero _)]
-  ext1
-  rw [TrajectoryDomain.puncturedHomeomorph_cylinderPoint, TrajectoryDomain.coe_cylinderPoint, ha,
-    ← Complex.cylinderExp_add, Prod.mk_add_mk, zero_add, add_comm (e.cylinderShift i)]
-
-/-- The translation in `s` by which an isomorphism of trajectories acts on the `i`-th cylinder is
-the first coordinate of the image of the point with coordinates `(0, 0)` of that cylinder. -/
-theorem cylinderShift_eq_fst_cylinderCoord (e : x ⟶ y)
-    (i : Fin (x.domain.length + 1)) :
-    e.cylinderShift i = (y.domain.cylinderCoord
-      (TrajectoryDomain.puncturedHomeomorph e.domainIso (x.domain.cylinderPoint i (0, 0)))).1 := by
-  rw [puncturedHomeomorph_cylinderPoint, TrajectoryDomain.cylinderCoord_cylinderPoint, zero_add]
-
-variable (x) in
-/-- The identity of a trajectory translates each cylinder by `0`. -/
-@[simp]
-theorem cylinderShift_id (i : Fin (x.domain.length + 1)) : cylinderShift (𝟙 x) i = 0 := by
-  simp [cylinderShift_def, Complex.cylinderCoord_fst]
-
-/-- A composite of isomorphisms of trajectories translates the `i`-th cylinder by the sum of the
-translations of the two isomorphisms, the second one at the image of that cylinder. -/
-@[simp]
-theorem cylinderShift_comp (e : x ⟶ y) (e' : y ⟶ z) (i : Fin (x.domain.length + 1)) :
-    cylinderShift (e ≫ e') i = e.cylinderShift i +
-      e'.cylinderShift
-        (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i) := by
-  simp [cylinderShift_def, Complex.cylinderCoord_mul]
-
-/-- The inverse of an isomorphism of trajectories translates the `j`-th cylinder of `y` by the
-negative of the translation of the isomorphism on the cylinder of `x` that it comes from. -/
-@[simp]
-theorem cylinderShift_inv (e : x ⟶ y) (j : Fin (y.domain.length + 1)) :
-    cylinderShift (inv e) j = -e.cylinderShift
-      (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)).symm j) := by
-  have h := cylinderShift_comp (inv e) e j
-  rw [IsIso.inv_hom_id, cylinderShift_id] at h
-  linarith
-
-/-- **An isomorphism of trajectories carries the flow lines along the translation in `s`**: the
-flow line of the `i`-th cylinder of `y`, translated by `cylinderShift e i`, is that of `x`. -/
-@[simp]
-theorem cylinderShift_vadd_flowLine (e : x ⟶ y) (i : Fin (x.domain.length + 1)) :
-    e.cylinderShift i +ᵥ
-      y.flowLine (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i) =
-      x.flowLine i := by
-  ext1 s
-  have h := congrArg (fun w ↦ w.2.2) (e.map_puncturedHomeomorph (x.domain.cylinderPoint i (s, 0)))
-  simp only [puncturedHomeomorph_cylinderPoint, map_cylinderPoint] at h
-  rw [SimplexFlowLine.vadd_apply, ← SimplexFlowLine.coe_curve_apply,
-    ← SimplexFlowLine.coe_curve_apply, h]
-
-/-- **An isomorphism of trajectories carries the maps of the cylinders along the translation in
-`s`**: the map of the `i`-th cylinder of `y` at `(s + cylinderShift e i, t)` is the map of the
-`i`-th cylinder of `x` at `(s, t)`. -/
-@[simp]
-theorem cylinderMap_add_cylinderShift (e : x ⟶ y) (i : Fin (x.domain.length + 1)) (s t : ℝ) :
-    y.cylinderMap
-        (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i)
-        (s + e.cylinderShift i, t) = x.cylinderMap i (s, t) := by
-  rw [cylinderMap_apply, cylinderMap_apply, ← u_puncturedHomeomorph e,
-    puncturedHomeomorph_cylinderPoint]
-
-end Iso
 
 /-! #### Stability -/
 
@@ -941,11 +409,12 @@ their automorphisms of the domain, as for Tau Ceti's
 def autMulEquivIsotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
     Aut x ≃* NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
       (x.normalizationMap y₀) where
-  toFun g := ⟨Iso.domainIso g.asIso.hom,
-    (x.mem_isotropy_normalizationMap_iff y₀ _).2 (Iso.map_puncturedHomeomorph g.asIso.hom)⟩
+  toFun g := ⟨PreTrajectory.Iso.domainIso g.asIso.hom,
+    (x.mem_isotropy_normalizationMap_iff y₀ _).2
+      (PreTrajectory.Iso.map_puncturedHomeomorph g.asIso.hom)⟩
   invFun g := .of <| (Groupoid.isoEquivHom x x).symm
     ⟨g.val, (x.mem_isotropy_normalizationMap_iff y₀ _).1 g.property⟩
-  left_inv _ := Aut.ext <| CategoryTheory.Iso.ext <| hom_ext rfl
+  left_inv _ := Aut.ext <| CategoryTheory.Iso.ext <| PreTrajectory.hom_ext rfl
   right_inv _ := rfl
   map_mul' g g' := Subtype.ext <| by
     simp [Aut.mul_asIso, NodalGluing.AuxiliaryAut.mul_def]
@@ -955,7 +424,7 @@ def autMulEquivIsotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n
 theorem coe_autMulEquivIsotropy_apply (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
     (g : Aut x) :
     (x.autMulEquivIsotropy y₀ g : x.domain.toTreeCurve.Iso x.domain.toTreeCurve) =
-      Iso.domainIso g.asIso.hom :=
+      PreTrajectory.Iso.domainIso g.asIso.hom :=
   (rfl)
 
 /-- The automorphism of a trajectory given by an isotropy element acts on the domain by that
@@ -965,7 +434,7 @@ theorem domainIso_autMulEquivIsotropy_symm_apply_hom
     (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
     (g : NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
       (x.normalizationMap y₀)) :
-    Iso.domainIso ((x.autMulEquivIsotropy y₀).symm g).asIso.hom = g :=
+    PreTrajectory.Iso.domainIso ((x.autMulEquivIsotropy y₀).symm g).asIso.hom = g :=
   (rfl)
 
 /-- **Stability is finiteness of automorphisms.** A trajectory is stable exactly when it has
@@ -1041,18 +510,19 @@ theorem isTrivialComponent_of_injOn {v : x.domain.V}
         x.map (x.domain.cylinderPoint i (s', t)) :=
       hK (hv _ ⟨_, TrajectoryDomain.coe_cylinderPoint _ i _⟩)
         (hv _ ⟨_, TrajectoryDomain.coe_cylinderPoint _ i _⟩)
-        (by rw [map_cylinderPoint, map_cylinderPoint])
+        (by rw [PreTrajectory.map_cylinderPoint, PreTrajectory.map_cylinderPoint])
     rw [isTrivialComponent_cylinders_iff]
     refine ⟨fun s s' ↦ ?_, fun s s' t ↦ ?_⟩
-    · simpa only [map_cylinderPoint, SimplexFlowLine.coe_curve_apply] using
+    · simpa only [PreTrajectory.map_cylinderPoint, SimplexFlowLine.coe_curve_apply] using
         congrArg (fun y ↦ ((y.2.2 : orderPolytope (Fin n)) : Fin n → ℝ)) (hc s s' 0)
-    · simpa only [map_cylinderPoint, cylinderMap_apply] using congrArg Prod.fst (hc s s' t)
+    · simpa only [PreTrajectory.map_cylinderPoint, PreTrajectory.cylinderMap_apply] using
+        congrArg Prod.fst (hc s s' t)
   · rw [isTrivialComponent_iff_of_notMem_range _ hcyl]
     intro z z'
-    simpa only [sphereMap_apply, fst_map] using congrArg Prod.fst
+    simpa only [PreTrajectory.sphereMap_apply, PreTrajectory.fst_map] using congrArg Prod.fst
       (hK (hv _ ⟨z, TrajectoryDomain.coe_spherePoint _ hcyl z⟩)
         (hv _ ⟨z', TrajectoryDomain.coe_spherePoint _ hcyl z'⟩)
-        (by rw [map_spherePoint, map_spherePoint]))
+        (by rw [PreTrajectory.map_spherePoint, PreTrajectory.map_spherePoint]))
 
 /-- **On a trivial cylinder, `w` is invariant under the translations in `s`**: if the cylinder
 `i` is trivial, the map `w` takes the same value at the points with coordinates `(s + c, t)` and
@@ -1061,7 +531,8 @@ theorem IsTrivialComponent.map_cylinderPoint_add {i : Fin (x.domain.length + 1)}
     (h : x.IsTrivialComponent (x.domain.cylinders i)) (c s t : ℝ) :
     x.map (x.domain.cylinderPoint i (s + c, t)) = x.map (x.domain.cylinderPoint i (s, t)) := by
   obtain ⟨hℓ, hu⟩ := (x.isTrivialComponent_cylinders_iff i).1 h
-  simp only [map_cylinderPoint, ← cylinderMap_apply, hu (s + c) s t, Prod.mk.injEq, true_and]
+  simp only [PreTrajectory.map_cylinderPoint, ← PreTrajectory.cylinderMap_apply, hu (s + c) s t,
+    Prod.mk.injEq, true_and]
   exact Subtype.ext (by rw [SimplexFlowLine.coe_curve_apply, SimplexFlowLine.coe_curve_apply, hℓ])
 
 /-- **The cylinder lemma.** If a translation by `c ≠ 0` in `s` preserves the map of the cylinder
@@ -1140,7 +611,7 @@ theorem exists_apply_coe_eq_exp_mul_of_normalizationMap_eq
   · have hpt (s : ℝ) : x.domain.cylinderPoint i (s, t) = ⟨_, x.domain.mk_coe_mem_punctured _
         (Complex.cylinderExp_ne_zero (s, (t : AddCircle (1 : ℝ))))⟩ :=
       Subtype.ext (x.domain.coe_cylinderPoint i _)
-    rw [cylinderMap_apply, cylinderMap_apply, hpt, hpt]
+    rw [PreTrajectory.cylinderMap_apply, PreTrajectory.cylinderMap_apply, hpt, hpt]
     exact (hw s t).1
   · rw [SimplexFlowLine.vadd_apply, ← SimplexFlowLine.coe_curve_apply,
       ← SimplexFlowLine.coe_curve_apply, (hw s 0).2.2]
@@ -1279,7 +750,7 @@ theorem IsStable.two_lt_encard_specialPoints (hx : x.IsStable) {v : x.domain.V}
       not_finite_iff_infinite.2 (hv.infinite_isotropy_of_encard_specialPoints_le_two y₀ hs) this
   · refine NodalGluing.AuxiliaryAut.two_lt_encard_specialPoints_of_finite_isotropy
       (u := x.normalizationMap y₀) (fun z z' ↦ ?_) (Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞)
-    simp [normalizationMap_spherePoint x y₀ hcyl, ← sphereMap_apply,
+    simp [normalizationMap_spherePoint x y₀ hcyl, ← PreTrajectory.sphereMap_apply,
       (x.isTrivialComponent_iff_of_notMem_range hcyl).1 hv z z']
 
 /-- **On a sphere where `u` is not constant, finitely many symmetries preserve `w`.** On a

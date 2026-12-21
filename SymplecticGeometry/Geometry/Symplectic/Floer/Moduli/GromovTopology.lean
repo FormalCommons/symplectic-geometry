@@ -41,8 +41,8 @@ point of the marked domain, through `StableCurve.TreeCurve.fiberHomeomorph`; thi
 `MarkedTrajectory.toCurve`.
 
 The graph of a marked trajectory, for compact `M`, is the closure of the points `(toCurve z, w z)`
-for `z` in the punctured domain, with `w = Trajectory.map`. Over the punctures `y_j` of the domain
-(`TrajectoryDomain.puncture`) it adds the loops `Trajectory.punctureLoop j` and nothing else. The
+for `z` in the punctured domain, with `w = PreTrajectory.map`. Over the punctures `y_j` of the domain
+(`TrajectoryDomain.puncture`) it adds the loops `PreTrajectory.punctureLoop j` and nothing else. The
 proof splits a point of the closure by the point of the glued curve below it: off the punctures
 `w` is continuous there, and at a puncture the punctured neighbourhoods are the ends of the
 cylinders that meet there (`TrajectoryDomain.nhdsNE_puncture`), where the cluster points of `w`
@@ -376,11 +376,11 @@ theorem mk_toCurve_map_mem_graph [CompactSpace M] (z : x.domain.punctured) :
 
 /-- **A point of the graph over a puncture lies on the loop over it.** For Hausdorff `M`, if
 `(toCurve y_j, y)` lies in the closure of the points `(toCurve z, w z)`, for `z` in the punctured
-domain, then `y` lies on the loop `Trajectory.punctureLoop j`. The punctured neighbourhoods of
+domain, then `y` lies on the loop `PreTrajectory.punctureLoop j`. The punctured neighbourhoods of
 `y_j` are the ends of the cylinders that meet there (`TrajectoryDomain.nhdsNE_puncture`), and the
 cluster points of `w` along such an end are the points of the loop
-(`Trajectory.mapClusterPt_map_cylinderPoint_atBot_iff`,
-`Trajectory.mapClusterPt_map_cylinderPoint_atTop_iff`). -/
+(`PreTrajectory.mapClusterPt_map_cylinderPoint_atBot_iff`,
+`PreTrajectory.mapClusterPt_map_cylinderPoint_atTop_iff`). -/
 theorem mem_range_punctureLoop_of_mem_closure [T2Space M] {j : Fin (x.domain.length + 2)}
     {y : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)}
     (h : (x.toCurve (x.domain.puncture j), y) ∈
@@ -414,7 +414,7 @@ theorem mem_range_punctureLoop_of_mem_closure [T2Space M] {j : Fin (x.domain.len
     (x.mapClusterPt_map_cylinderPoint_atTop_iff i y).1 (hcl hi)]
 
 /-- **The loop over a puncture lies in the graph.** If `y` lies on the loop
-`Trajectory.punctureLoop j`, then `(toCurve y_j, y)` lies in the closure of the points
+`PreTrajectory.punctureLoop j`, then `(toCurve y_j, y)` lies in the closure of the points
 `(toCurve z, w z)`, for `z` in the punctured domain: it is their limit along the end at `y_j` of
 a cylinder that meets there. -/
 theorem mem_closure_of_mem_range_punctureLoop {j : Fin (x.domain.length + 2)}
@@ -442,7 +442,7 @@ theorem mem_closure_of_mem_range_punctureLoop {j : Fin (x.domain.length + 2)}
 /-- **The points of the graph.** For compact Hausdorff `M`, a point `(c, y)` lies in the graph of
 a marked trajectory exactly when it is `(toCurve z, w z)` for a point `z` of the punctured domain,
 or when `c` is `toCurve` of a puncture and `y` lies on the loop over that puncture
-(`Trajectory.punctureLoop`). The punctures are the marks `x⁻`, `x⁺` and the nodes between
+(`PreTrajectory.punctureLoop`). The punctures are the marks `x⁻`, `x⁺` and the nodes between
 consecutive cylinders; the two directions over a puncture are
 `mem_range_punctureLoop_of_mem_closure` and `mem_closure_of_mem_range_punctureLoop`. -/
 theorem mem_graph_iff [CompactSpace M] [T2Space M]
@@ -482,7 +482,7 @@ structure Iso (x y : MarkedTrajectory σ p q r) : Type where
   toHom : x.toTrajectory ⟶ y.toTrajectory
   /-- The isomorphism carries each extra mark to the extra mark of the same label. -/
   apply_marking_point_inr : ∀ i : Fin r,
-    Trajectory.Iso.domainIso toHom (x.marking.point (.inr i)) = y.marking.point (.inr i)
+    PreTrajectory.Iso.domainIso toHom (x.marking.point (.inr i)) = y.marking.point (.inr i)
 
 /-- **The isomorphism of domains** given by an isomorphism `f` of the marked domains of `x` and `y`
 with their extra marks forgotten, where `x` has `r` extra marks and `y` has `s`: `f`, with the
@@ -560,7 +560,7 @@ variable {x} {y z : MarkedTrajectory σ p q r}
 label. -/
 @[simp]
 theorem apply_marking_point (e : x.Iso y) (l : Fin 2 ⊕ Fin r) :
-    Trajectory.Iso.domainIso e.toHom (x.marking.point l) = y.marking.point l := by
+    PreTrajectory.Iso.domainIso e.toHom (x.marking.point l) = y.marking.point l := by
   rcases l with l | i
   · rw [x.marking_point_inl, y.marking_point_inl]
     exact TreeCurve.Iso.apply_point _ l
@@ -569,7 +569,7 @@ theorem apply_marking_point (e : x.Iso y) (l : Fin 2 ⊕ Fin r) :
 /-- **The isomorphism of marked domains** of an isomorphism of marked trajectories: the
 isomorphism of domains, which carries every mark of `x` to the mark of the same label of `y`. -/
 def markedDomainIso (e : x.Iso y) : x.markedDomain.Iso y.markedDomain :=
-  TreeCurve.Iso.mk' (Trajectory.Iso.domainIso e.toHom).toIso fun l ↦ by
+  TreeCurve.Iso.mk' (PreTrajectory.Iso.domainIso e.toHom).toIso fun l ↦ by
     rw [AuxiliaryIso.coe_toIso]
     exact e.apply_marking_point l
 
@@ -577,12 +577,12 @@ def markedDomainIso (e : x.Iso y) : x.markedDomain.Iso y.markedDomain :=
 domains. -/
 @[simp]
 theorem toIso_markedDomainIso (e : x.Iso y) :
-    e.markedDomainIso.toIso = (Trajectory.Iso.domainIso e.toHom).toIso :=
+    e.markedDomainIso.toIso = (PreTrajectory.Iso.domainIso e.toHom).toIso :=
   TreeCurve.Iso.toIso_mk' ..
 
 /-- **An isomorphism of marked trajectories from one of marked domains.** An isomorphism `f` of
 the marked domains such that `w_y ∘ f = w_x` on the punctured domain of `x`, for the maps
-`w = Trajectory.map`, is an isomorphism of marked trajectories. It carries the extra marks of `x`
+`w = PreTrajectory.map`, is an isomorphism of marked trajectories. It carries the extra marks of `x`
 to those of `y`, since `f` carries every mark to the mark of the same label. This is the converse
 of `markedDomainIso` (`markedDomainIso_ofMarkedDomainIso`). -/
 def ofMarkedDomainIso (f : x.markedDomain.Iso y.markedDomain)
@@ -599,7 +599,7 @@ that forgets the extra marks of `f`. -/
 theorem domainIso_toHom_ofMarkedDomainIso (f : x.markedDomain.Iso y.markedDomain)
     (hf : ∀ z, y.map (TrajectoryDomain.puncturedHomeomorph (x.domainIsoOfMarkedDomainIso f) z) =
       x.map z) :
-    Trajectory.Iso.domainIso (ofMarkedDomainIso f hf).toHom = x.domainIsoOfMarkedDomainIso f :=
+    PreTrajectory.Iso.domainIso (ofMarkedDomainIso f hf).toHom = x.domainIsoOfMarkedDomainIso f :=
   (rfl)
 
 /-- The isomorphism of marked domains of `ofMarkedDomainIso f hf` is `f`. -/
@@ -620,7 +620,7 @@ instance instSubsingleton : Subsingleton (x.Iso y) where
     have := TreeCurve.Iso.subsingleton_of_isStable (C' := y.markedDomain) x.isStable_markedDomain
     have h := congrArg AuxiliaryIso.toIso (Subsingleton.elim e.markedDomainIso e'.markedDomainIso)
     rw [toIso_markedDomainIso, toIso_markedDomainIso] at h
-    exact Iso.ext (Trajectory.hom_ext (AuxiliaryIso.toIso_injective h))
+    exact Iso.ext (PreTrajectory.hom_ext (AuxiliaryIso.toIso_injective h))
 
 end Iso
 
@@ -637,10 +637,10 @@ instance : Groupoid.{0} (MarkedTrajectory σ p q r) where
   Hom := Iso
   id x := ⟨𝟙 x.toTrajectory, fun i ↦ by simp⟩
   comp e e' := ⟨e.toHom ≫ e'.toHom, fun i ↦ by
-    rw [Trajectory.domainIso_comp, AuxiliaryIso.trans_apply, e.apply_marking_point_inr,
+    rw [PreTrajectory.domainIso_comp, AuxiliaryIso.trans_apply, e.apply_marking_point_inr,
       e'.apply_marking_point_inr]⟩
   inv e := ⟨inv e.toHom, fun i ↦ by
-    rw [Trajectory.domainIso_inv, ← e.apply_marking_point_inr, AuxiliaryIso.symm_apply_apply]⟩
+    rw [PreTrajectory.domainIso_inv, ← e.apply_marking_point_inr, AuxiliaryIso.symm_apply_apply]⟩
   id_comp _ := Subsingleton.elim _ _
   comp_id _ := Subsingleton.elim _ _
   assoc _ _ _ := Subsingleton.elim _ _
@@ -692,7 +692,7 @@ trajectories, `toCurve` of `y` at the image of a point `z` of the glued curve of
 isomorphism of domains is `toCurve` of `x` at `z`. -/
 @[simp]
 theorem toCurve_gluedCurveHomeomorph (e : x ⟶ y) (w : GluedCurve x.domain.data) :
-    y.toCurve ((Trajectory.Iso.domainIso e.toHom).toIso.gluedCurveHomeomorph w) = x.toCurve w := by
+    y.toCurve ((PreTrajectory.Iso.domainIso e.toHom).toIso.gluedCurveHomeomorph w) = x.toCurve w := by
   rw [← toIso_markedDomainIso]
   exact toCurve_gluedCurveHomeomorph_of_iso _ w
 
@@ -788,10 +788,10 @@ theorem Iso.graph_eq [CompactSpace M] (e : x ⟶ y) : x.graph = y.graph := by
   -- (`TrajectoryDomain.puncturedHomeomorph`), compatibly with `toCurve` and with the maps `w`.
   refine TopologicalSpace.NonemptyCompacts.ext ?_
   rw [coe_graph, coe_graph, ← (TrajectoryDomain.puncturedHomeomorph
-    (Trajectory.Iso.domainIso e.toHom)).surjective.range_comp]
+    (PreTrajectory.Iso.domainIso e.toHom)).surjective.range_comp]
   refine congrArg (closure ∘ range) (funext fun z ↦ ?_)
   rw [Function.comp_apply, TrajectoryDomain.coe_puncturedHomeomorph_apply,
-    toCurve_gluedCurveHomeomorph, Trajectory.Iso.map_puncturedHomeomorph]
+    toCurve_gluedCurveHomeomorph, PreTrajectory.Iso.map_puncturedHomeomorph]
 
 /-- **The projection of the graph** to the universal curve is the range of `toCurve`, for compact
 Hausdorff `M`. -/
