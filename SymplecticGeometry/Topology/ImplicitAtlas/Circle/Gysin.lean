@@ -171,19 +171,15 @@ theorem exact_transfer_borelChainMap (n : ℤ) :
       ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) n)).Exact :=
   mappingCone.homology_exact₁ _ n
 
-/-- On homology, the transfer is the transfer to $E(Y)$ (the third map of the mapping cone
-triangle of the Borel chain map) followed by the map that the projection $E(Y) \to Y$ induces. -/
+/-- On homology, the transfer is the transfer to $E(Y)$ (`circleChains.triangleMor₃`, the third
+map of the mapping cone triangle of the Borel chain map) followed by the map that the projection
+$E(Y) \to Y$ induces. -/
 lemma homologyMap_transfer_app (n : ℤ) :
     homologyMap ((transfer R).app P) n =
-      homologyMap (mappingCone.triangle
-        ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))).mor₃ n ≫
+      homologyMap (triangleMor₃ R P) n ≫
       homologyMap (((chainsFunctor (ModuleCat.{u} R) 1).map
         (𝟙 (ModuleCat.of R R) ×ₘ forget.map (circleBorel.proj.app P)))⟦(1 : ℤ)⟧') n := by
-  rw [transfer_app, homologyMap_comp, triangleMor₃_def]
-  -- `circleChains.triangleMor₃` writes its source as `(circleChains R).obj P`, and the mapping
-  -- cone triangle as the cone, which is that object by definition; the two sides differ only in
-  -- how the first map on homology writes this object.
-  rfl
+  rw [transfer_app, homologyMap_comp]
 
 /-- **The transfer vanishes for a trivial action.** If `Circle` acts trivially on the circle pair
 `P`, then the transfer $\pi^! : H^{S^1}_{j-1}(Y, Y') \to H_j(Y, Y')$ (`circleChains.transfer`) is
@@ -198,11 +194,12 @@ theorem transfer_homology_eq_zero_of_trivial (h : ∀ g : Circle, act P g = 𝟙
           (𝟙 (ModuleCat.of R R) ×ₘ circleBorel.baseProj h) := by
     rw [borelChainMap_app, ← Functor.map_comp, ← circleBorel.app_comp_baseProj h]
     simp only [prod_comp, Category.id_comp]
-  rw [homologyMap_transfer_app, hφ, Functor.map_comp, homologyMap_comp,
-    mappingCone.homologyMap_triangle_mor₃_comp_homologyMap_shift_map_assoc]
-  -- The zero on the left is a map out of the homology of the mapping cone, the one on the right
-  -- a map out of the homology of `(circleChains R).obj P`, which is that cone by definition.
-  exact zero_comp
+  rw [homologyMap_transfer_app, hφ, Functor.map_comp, homologyMap_comp, triangleMor₃_def]
+  -- After `triangleMor₃_def`, the first map is out of the homology of `(circleChains R).obj P`,
+  -- which is the mapping cone by definition, so the lemma on the cone applies up to unfolding.
+  exact (mappingCone.homologyMap_triangle_mor₃_comp_homologyMap_shift_map_assoc
+    ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) n _).trans
+    zero_comp
 
 end circleChains
 
@@ -313,18 +310,19 @@ theorem homologyMap_inr_eq_zero_of_eulerClass_eq_zero (P : CirclePair.{u}) (j : 
   simpa using hg
 
 /-- **The transfer to $E(Y)$ is injective when the Euler class vanishes.** Under the hypotheses of
-`homologyMap_inr_eq_zero_of_eulerClass_eq_zero`, the transfer to $E(Y)$ (the third map of the
-mapping cone triangle of the Borel chain map), from the homology of `(circleChains R).obj P` in
+`homologyMap_inr_eq_zero_of_eulerClass_eq_zero`, the transfer to $E(Y)$
+(`circleChains.triangleMor₃`, the third map of the mapping cone triangle of the Borel chain map),
+from the homology of `(circleChains R).obj P` in
 cochain degree $-(j+1)$ to $H_{j+1}(E(Y), E(Y'); R)$, is a monomorphism: the map before it in the
 exact sequence (`exact_transfer`) is zero. -/
 theorem mono_homologyMap_triangle_mor₃_of_eulerClass_eq_zero (P : CirclePair.{u}) (j : ℕ)
     (he : eulerClass (ModuleCat.of R R) R (ModuleCat.of R R) (ULift.{u} ℂ) (lineBundle P) _
       (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
         (ModuleCat.of R R) R (ModuleCat.of R R)).homologyπ _ (thomCocycle R P)) = 0) :
-    Mono (homologyMap (CochainComplex.mappingCone.triangle
-      ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))).mor₃ (-((j : ℤ) + 1))) := by
+    Mono (homologyMap (triangleMor₃ R P) (-((j : ℤ) + 1))) := by
   have h0 := homologyMap_inr_eq_zero_of_eulerClass_eq_zero R P j he
   rw [inr_def] at h0
+  rw [triangleMor₃_def]
   exact (exact_transfer R P _).mono_g h0
 
 end circleChains
