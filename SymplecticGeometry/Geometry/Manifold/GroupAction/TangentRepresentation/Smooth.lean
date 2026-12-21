@@ -48,7 +48,8 @@ adapt the proof of Tau Ceti's `TauCeti.continuous_tangentRepresentation`, with M
 at `1` is computed along the exponential line of `ξ`, which stays in `G_x`, where Tau Ceti's
 `TauCeti.hasDerivAt_mfderiv_mulInvariantExp_smul_smul_isotropyLinearization` applies. On a
 subgroup of `G_x` the tangent representation is the composite of this map with the inclusion,
-which gives the smoothness of the former and, by the chain rule, its derivative at `1`.
+by Tau Ceti's `TauCeti.inTangentCoordinates_comp_subtypeVal_eq_tangentRepresentation`, which
+gives the smoothness of the former and, by the chain rule, its derivative at `1`.
 
 ## References
 
@@ -148,10 +149,12 @@ theorem contMDiff_tangentRepresentation_restrict_inclusion [IsManifold I ∞ G] 
   have hcomp : tangentRepresentationInCoordinates I' x (h₀ : G) ∘ Subtype.val =
       fun h : K ↦ show E' →L[ℝ] E' from
         (tangentRepresentation hd).restrict (Subgroup.inclusion hK) h :=
-    funext fun g ↦ (tangentRepresentationInCoordinates_of_mem_stabilizer (hK h₀.property)
-      (hK g.property)).trans
-        ((ContRepresentation.restrict_apply _ (Subgroup.inclusion hK) g).trans
-          (tangentRepresentation_apply hd _)).symm
+    funext fun g ↦ by
+      rw [Function.comp_apply, tangentRepresentationInCoordinates_def,
+        ContRepresentation.restrict_apply]
+      simpa only [Function.comp_apply, Subgroup.coe_inclusion] using congrFun
+        (inTangentCoordinates_comp_subtypeVal_eq_tangentRepresentation hd
+          (Subgroup.inclusion hK h₀)) (Subgroup.inclusion hK g)
   rw [← hcomp]
   exact (contMDiffAt_tangentRepresentationInCoordinates (I := I) _).comp h₀
     (d.contMDiff_subtypeVal h₀)
