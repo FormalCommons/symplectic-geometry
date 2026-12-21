@@ -370,7 +370,8 @@ theorem localHomologyCrossAt_assoc (x : X) (y : Y) (z : Z) (p q r pq qr n : ℕ)
   have h := TopCat.singularHomologyCrossRelPair_compl_singleton_mul_assoc x y z p q r pq qr n
     hpq hqr hn hn' (ModuleCat.uliftTensorSelfIso ℤ).hom
     (MonObj.mul_assoc (ModuleCat.of ℤ (ULift.{0} ℤ)))
-  simp only [TopPair.singularHomologyMap_singularHomologyCoefficientMap,
+  simp only [TopPair.prodComplSingletonIso_hom,
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap,
     TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc] at h
   simp only [localHomologyCrossAt_eq, localHomologyMap_def, Category.assoc]
   exact h

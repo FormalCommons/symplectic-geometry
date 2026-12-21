@@ -199,6 +199,7 @@ theorem singularHomologyComplZeroPairCross_assoc (R S T : ModuleCat.{w} k)
   -- `complZeroProdPairIso` and the map of the associator as maps of pairs.
   have h := TopCat.singularHomologyCrossRelPair_compl_singleton_assoc (0 : E) (0 : F) (0 : G)
     p q r pq qr n hpq hqr hn hn' R S T
+  simp only [TopPair.prodComplSingletonIso_hom] at h
   simp only [singularHomologyComplZeroPairCross_def, ← Category.assoc,
     ← TopCat.singularHomologyCrossRelPair_def, TopPair.singularHomologyMapIso_hom]
   simp only [complZeroProdPairIso_hom_eq_ofSubsetMap, ContinuousLinearEquiv.complZeroPairIso_hom,
@@ -233,6 +234,7 @@ theorem singularHomologyComplZeroPairCross_mul_assoc {R : ModuleCat.{w} k} (μ :
   -- The same, with the multiplication `μ` after each cross product.
   have h := TopCat.singularHomologyCrossRelPair_compl_singleton_mul_assoc (0 : E) (0 : F) (0 : G)
     p q r pq qr n hpq hqr hn hn' μ hμ
+  simp only [TopPair.prodComplSingletonIso_hom] at h
   simp only [singularHomologyComplZeroPairCross_def, ← Category.assoc,
     ← TopCat.singularHomologyCrossRelPair_def, TopPair.singularHomologyMapIso_hom]
   simp only [complZeroProdPairIso_hom_eq_ofSubsetMap, ContinuousLinearEquiv.complZeroPairIso_hom,

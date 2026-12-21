@@ -30,7 +30,8 @@ and its inverse carries that complement back
 (`TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl`,
 `TopCat.mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl`). The homeomorphism
 `(X × Y) × Z ≃ₜ X × (Y × Z)` carries the complement of `((x, y), z)` into that of `(x, (y, z))`
-(`TopCat.mapsTo_prodAssoc_compl_singleton`).
+(`TopCat.mapsTo_prodAssoc_compl_singleton`), and under `TopCat.tensorObjIsoProd` it is the
+associator of `TopCat` (`TopCat.tensorObjIsoProd_hom_whiskerRight_comp_ofHom_prodAssoc`).
 -/
 
 public section
@@ -202,6 +203,19 @@ theorem mapsTo_prodAssoc_compl_singleton {X Y Z : Type w} [TopologicalSpace X]
       ({((x, y), z)}ᶜ : Set (TopCat.of ((X × Y) × Z)))
       ({(x, (y, z))}ᶜ : Set (TopCat.of (X × (Y × Z)))) :=
   fun _ h h' ↦ h ((Homeomorph.prodAssoc X Y Z).injective h')
+
+/-- The isomorphisms `TopCat.tensorObjIsoProd` are compatible with the associators: the
+associator of `TopCat` corresponds to the homeomorphism `(X × Y) × Z ≃ₜ X × (Y × Z)`. -/
+@[reassoc]
+theorem tensorObjIsoProd_hom_whiskerRight_comp_ofHom_prodAssoc (X Y Z : Type w)
+    [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z] :
+    (tensorObjIsoProd X Y).hom ▷ of Z ≫ (tensorObjIsoProd (X × Y) Z).hom ≫
+        ofHom (Homeomorph.prodAssoc X Y Z).toContinuousMap =
+      (α_ (of X) (of Y) (of Z)).hom ≫ of X ◁ (tensorObjIsoProd Y Z).hom ≫
+        (tensorObjIsoProd X (Y × Z)).hom := by
+  -- Both sides send `((a, b), c)` to `(a, (b, c))`; the associator of `TopCat` unfolds to that
+  -- of the product, which is why the remaining goals close by `rfl`.
+  ext p <;> simp [tensorObjIsoProd_hom_apply] <;> rfl
 
 /-- The isomorphism `TopCat.of X ⊗ TopCat.of Y ≅ TopCat.of (X × Y)` is natural: it turns the
 monoidal product `TopCat.ofHom f ⊗ₘ TopCat.ofHom g` into the product map `f.prodMap g`. -/
