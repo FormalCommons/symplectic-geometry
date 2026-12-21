@@ -41,16 +41,10 @@ cycles, `TauCeti.homologyπ_comp_cellularSingularHomologyIso_hom`: a cellular cy
 * Its image in `Hₙ(C, D) = Hₙ(|M|, |L|)` is the class of the affine chain of `z` in the
   polyhedron of `M`, which is the value of `TauCeti.relativeAffineSingularChainMap` on `z`.
 
-Along the way the file defines the affine singular chains in any subspace of `|K|` that contains
-the closed simplices of the cells of `M` of a given dimension
-(`TauCeti.affineSingularChainLinearMapIn`), with their boundary formula.
-
 ## Main results
 
 * `TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap`: the
   comparison is the homology map of the relative affine singular chain map.
-* `TauCeti.affineSingularChainLinearMapIn`: the affine singular chains in a subspace, with
-  `TauCeti.d_comp_affineSingularChainLinearMapIn`.
 * `TauCeti.ιChainComplex_affineSingularSimplexOn_comp_singularChainComplexMap` and
   `TauCeti.singularChainComplexπ_affineSingularSimplexOn_eq_zero`: a map of pairs of subspaces
   of `|K|` that fixes points carries the relative class of an affine simplex to its relative
@@ -77,104 +71,31 @@ namespace TauCeti
 open _root_.AbstractSimplicialComplex OrderedSimplicialChain
 
 variable {ι : Type u} [LinearOrder ι] {K : _root_.AbstractSimplicialComplex ι}
-  {R : Type u} [Ring R] {M : PreAbstractSimplicialComplex ι} {S T : Set (Realization K)}
-
-variable (R M) in
-/-- The **affine singular chains in a subspace**: for a subspace `S` of `|K|` that contains the
-closed simplex of every `k`-cell of `M`, the linear map from the ordered `k`-chains supported on
-`M` to the singular `k`-chains of `S` that sends a cell to its affine singular simplex in `S`.
-For the polyhedron of `M` it is `TauCeti.affineSingularChainLinearMapOn`
-(`TauCeti.affineSingularChainLinearMapOn_eq_affineSingularChainLinearMapIn`). -/
-def affineSingularChainLinearMapIn (k : ℕ)
-    (hS : ∀ c : RealizationCell K k, c.val.val ∈ M → ∀ w, c.affineSimplexMap w ∈ S) :
-    supportedOn K R M k →ₗ[R]
-      ((TopCat.toSSet.obj (TopCat.of S)).chainComplex (ModuleCat.of R R)).X k :=
-  open scoped Classical in
-  linearCombination R (fun c : RealizationCell K k ↦ if hc : c.val.val ∈ M then
-      ((TopCat.toSSet.obj (TopCat.of S)).ιChainComplex
-        (R := ModuleCat.of R R) (c.affineSingularSimplexOn (hS c hc))).hom 1
-      else 0) ∘ₗ
-    (supportedOn K R M k).subtype
-
-/-- The affine singular chains in `S` send `a` times a cell `c` of `M` to the chain with
-coefficient `a` at the affine singular simplex of `c` in `S`. -/
-theorem affineSingularChainLinearMapIn_single {k : ℕ}
-    (hS : ∀ c : RealizationCell K k, c.val.val ∈ M → ∀ w, c.affineSimplexMap w ∈ S)
-    (c : RealizationCell K k) (hc : c.val.val ∈ M) (a : R) :
-    affineSingularChainLinearMapIn R M k hS ⟨single c a, single_mem_supportedOn hc a⟩ =
-      ((TopCat.toSSet.obj (TopCat.of S)).ιChainComplex
-        (R := ModuleCat.of R R) (c.affineSingularSimplexOn (hS c hc))).hom a := by
-  rw [affineSingularChainLinearMapIn, LinearMap.comp_apply, Submodule.subtype_apply,
-    linearCombination_single, dite_eq_left_of_eq_true (eq_true hc), ← LinearMap.map_smul,
-    smul_eq_mul, mul_one]
-
-/-- For the polyhedron of `M`, the affine singular chains in a subspace are
-`TauCeti.affineSingularChainLinearMapOn`. -/
-theorem affineSingularChainLinearMapOn_eq_affineSingularChainLinearMapIn (k : ℕ) :
-    affineSingularChainLinearMapOn K R M k = affineSingularChainLinearMapIn R M k
-      (fun c hc ↦ c.affineSimplexMap_mem_realizationPolyhedron hc) :=
-  supportedOn_hom_ext fun c hc a ↦ by
-    rw [affineSingularChainLinearMapOn_single c hc,
-      affineSingularChainLinearMapIn_single _ c hc]
-
-/-- The inclusion of `S` into `|K|` carries the affine singular chain in `S` of a chain supported
-on `M` to its affine singular chain in `|K|`. -/
-theorem chainComplexMap_subtypeVal_comp_affineSingularChainLinearMapIn {k : ℕ}
-    (hS : ∀ c : RealizationCell K k, c.val.val ∈ M → ∀ w, c.affineSimplexMap w ∈ S) :
-    ((SSet.chainComplexMap (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal S)))
-        (ModuleCat.of R R)).f k).hom ∘ₗ affineSingularChainLinearMapIn R M k hS =
-      affineSingularChainLinearMap K R k ∘ₗ (supportedOn K R M k).subtype :=
-  supportedOn_hom_ext fun c hc a ↦ by
-    rw [LinearMap.comp_apply, affineSingularChainLinearMapIn_single hS c hc,
-      ← ModuleCat.comp_apply,
-      SSet.ι_chainComplexMap_f, RealizationCell.toSSet_map_subtypeVal_affineSingularSimplexOn]
-    exact (affineSingularChainLinearMap_single c a).symm
-
-/-- The affine singular chains in `S` commute with the boundaries, when `S` contains the closed
-simplices of the cells of `M` in degrees `k + 1` and `k`. -/
-theorem d_comp_affineSingularChainLinearMapIn {k : ℕ}
-    (hS₁ : ∀ c : RealizationCell K (k + 1), c.val.val ∈ M → ∀ w, c.affineSimplexMap w ∈ S)
-    (hS₀ : ∀ c : RealizationCell K k, c.val.val ∈ M → ∀ w, c.affineSimplexMap w ∈ S) :
-    (((TopCat.toSSet.obj (TopCat.of S)).chainComplex (ModuleCat.of R R)).d (k + 1) k).hom ∘ₗ
-        affineSingularChainLinearMapIn R M (k + 1) hS₁ =
-      affineSingularChainLinearMapIn R M k hS₀ ∘ₗ boundaryOn M k := by
-  have : Mono (TopCat.ofHom (ContinuousMap.subtypeVal S)) :=
-    (TopCat.mono_iff_injective _).mpr Subtype.val_injective
-  have hinj := (ModuleCat.mono_iff_injective ((SSet.chainComplexMap (TopCat.toSSet.map
-    (TopCat.ofHom (ContinuousMap.subtypeVal S))) (ModuleCat.of R R)).f k)).mp inferInstance
-  refine LinearMap.ext fun x ↦ hinj ?_
-  have h₁ := LinearMap.congr_fun
-    (chainComplexMap_subtypeVal_comp_affineSingularChainLinearMapIn (R := R) hS₀)
-    (boundaryOn M k x)
-  have h₂ := LinearMap.congr_fun
-    (chainComplexMap_subtypeVal_comp_affineSingularChainLinearMapIn (R := R) hS₁) x
-  have h₃ := LinearMap.congr_fun (d_comp_affineSingularChainLinearMap K R k) x.val
-  have h₄ := congrArg
-    (fun f ↦ ModuleCat.Hom.hom f (affineSingularChainLinearMapIn R M (k + 1) hS₁ x))
-    ((SSet.chainComplexMap (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal S)))
-        (ModuleCat.of R R)).comm (k + 1) k)
-  simp only [LinearMap.comp_apply, Submodule.coe_subtype, coe_boundaryOn_apply,
-    ModuleCat.hom_comp] at h₁ h₂ h₃ h₄ ⊢
-  rw [← h₄, h₂, h₃, h₁]
+  {R : Type u} [Ring R] {M : PreAbstractSimplicialComplex ι}
 
 /-- In the relative singular chains of a pair of nested subspaces `s ⊆ t` of `|K|`, the affine
 singular simplex in `t` of a cell whose closed simplex lies in `s` vanishes. -/
 theorem singularChainComplexπ_affineSingularSimplexOn_eq_zero {s t : Set (Realization K)}
     (hst : s ⊆ t) {k : ℕ} (c : RealizationCell K k) (hs : ∀ w, c.affineSimplexMap w ∈ s)
-    (ht : ∀ w, c.affineSimplexMap w ∈ t) (a : R) :
+    (a : R) :
     (((TopPair.ofInclusion (X := TopCat.of (Realization K)) hst).singularChainComplexπ
         (ModuleCat.of R R)).f k).hom
       (((TopCat.toSSet.obj (TopCat.of t)).ιChainComplex (R := ModuleCat.of R R)
-        (c.affineSingularSimplexOn ht)).hom a) = 0 := by
-  have e : c.affineSingularSimplexOn ht = (TopCat.toSSet.map
-      (TopCat.ofHom (ContinuousMap.inclusion hst))).app _ (c.affineSingularSimplexOn hs) :=
-    (RealizationCell.toSSet_map_inclusion_affineSingularSimplexOn hst c hs).symm
-  have h0 := (TopPair.toSSetPair.obj
-    (TopPair.ofInclusion (X := TopCat.of (Realization K)) hst)).chainComplex_condition_f
-      (ModuleCat.of R R) k
-  rw [e, ← SSet.ι_chainComplexMap_f, ModuleCat.comp_apply, ← ModuleCat.comp_apply]
-  exact congrArg (fun f ↦ ModuleCat.Hom.hom f _) h0 |>.trans
-    rfl
+        (c.affineSingularSimplexOn fun w ↦ hst (hs w))).hom a) = 0 := by
+  have hσ : Set.range ((TopCat.of t).toSSetObjEquiv _
+      (c.affineSingularSimplexOn fun w ↦ hst (hs w))) ⊆
+        Set.range (TopPair.ofInclusion (X := TopCat.of (Realization K)) hst).map := by
+    rw [TopPair.range_ofInclusion_map]
+    rintro _ ⟨w, rfl⟩
+    simpa using hs w
+  have h0 : (TopCat.toSSet.obj (TopCat.of t)).ιChainComplex (R := ModuleCat.of R R)
+      (c.affineSingularSimplexOn fun w ↦ hst (hs w)) ≫
+        ((TopPair.ofInclusion (X := TopCat.of (Realization K)) hst).singularChainComplexπ
+          (ModuleCat.of R R)).f k = 0 :=
+    TopPair.ιChainComplex_comp_singularChainComplexπ_eq_zero _ (ModuleCat.of R R) _ hσ
+  -- The source of the quotient map of the pair is the singular chains of `t` only after unfolding
+  -- the pair, so the composite is evaluated by `congrArg` and not rewritten.
+  exact (congrArg (fun f ↦ ModuleCat.Hom.hom f a) h0).trans (by rw [ModuleCat.hom_zero])
 
 variable (R) in
 /-- A map of pairs of nested subspaces of `|K|` that fixes every point carries the class of the
@@ -183,7 +104,7 @@ theorem ιChainComplex_affineSingularSimplexOn_comp_singularChainComplexMap
     {s t s' t' : Set (Realization K)} {hst : s ⊆ t} {hst' : s' ⊆ t'}
     (f : TopPair.ofInclusion (X := TopCat.of (Realization K)) hst ⟶
       TopPair.ofInclusion (X := TopCat.of (Realization K)) hst')
-    (g : C(t, t')) (hfg : TopPair.Hom.fst f = TopCat.ofHom g) (hg : ∀ x, (g x).val = x.val)
+    (hf : ∀ x : t, (TopPair.Hom.fst f x).val = x.val)
     {k : ℕ} (c : RealizationCell K k)
     (ht : ∀ w, c.affineSimplexMap w ∈ t) (ht' : ∀ w, c.affineSimplexMap w ∈ t') :
     ((TopCat.toSSet.obj (TopCat.of t)).ιChainComplex (R := ModuleCat.of R R)
@@ -194,51 +115,23 @@ theorem ιChainComplex_affineSingularSimplexOn_comp_singularChainComplexMap
         (c.affineSingularSimplexOn ht') ≫
       ((TopPair.ofInclusion (X := TopCat.of (Realization K)) hst').singularChainComplexπ
         (ModuleCat.of R R)).f k := by
-  have hσ : (TopCat.toSSet.map (TopCat.ofHom g)).app _ (c.affineSingularSimplexOn ht) =
+  have hσ : (TopCat.toSSet.map (TopPair.Hom.fst f)).app _ (c.affineSingularSimplexOn ht) =
       c.affineSingularSimplexOn ht' := by
-    rw [RealizationCell.affineSingularSimplexOn_def, RealizationCell.affineSingularSimplexOn_def,
-      TauCeti.TopCat.toSSet_map_app_toSSetObjEquiv_symm]
+    rw [RealizationCell.affineSingularSimplexOn_def, RealizationCell.affineSingularSimplexOn_def]
+    refine (TauCeti.TopCat.toSSet_map_app_toSSetObjEquiv_symm (X := TopCat.of t)
+      (Y := TopCat.of t') (TopPair.Hom.fst f) _).trans ?_
     congr 1
     ext1 w
-    apply Subtype.ext
-    exact (hg _).trans ((ContinuousMap.coe_codRestrict_apply _ _ _ w).trans
-      (ContinuousMap.coe_codRestrict_apply _ _ _ w).symm)
-  have e := HomologicalComplex.congr_hom (TopPair.singularChainComplexπ_pair_naturality f
-    (ModuleCat.of R R)) k
-  rw [hfg] at e
-  rw [← hσ, ← SSet.ι_chainComplexMap_f]
+    exact Subtype.ext ((hf _).trans ((ContinuousMap.coe_codRestrict_apply _ _ _ w).trans
+      (ContinuousMap.coe_codRestrict_apply _ _ _ w).symm))
   exact (Category.assoc _ _ _).trans
-    ((congrArg (_ ≫ ·) e.symm).trans (Category.assoc _ _ _).symm)
+    ((TopPair.ιChainComplex_singularChainComplexπ_f_singularChainComplexMap_f f _ _).trans
+      -- The singular simplicial set of the pair is that of `t'` only after unfolding the pair.
+      (by rw [hσ]; rfl))
 
 section Pair
 
 variable (R) {L : PreAbstractSimplicialComplex ι} (h : L ≤ M)
-
-/-- The closed simplex of a `k`-cell of `M` lies in the `n`-skeleton of the polyhedron of `M`
-relative to that of `L`, for `k ≤ n`. -/
-private theorem affineSimplexMap_mem_skeletonLT_of_le {k n : ℕ} (hk : k ≤ n)
-    (c : RealizationCell K k) (hc : c.val.val ∈ M) (w : Convexity.StdSimplex ℝ (Fin (k + 1))) :
-    letI := realizationCWComplex K
-    c.affineSimplexMap w ∈
-      @skeletonLT _ _ _ _ _ (realizationSubcomplexRelCWComplex K h) ((n + 1 : ℕ) : ℕ∞) :=
-  letI := realizationCWComplex K
-  letI := realizationSubcomplexRelCWComplex K h
-  skeletonLT_mono (C := (realizationSubcomplex K M : Set (Realization K)))
-    (by exact_mod_cast Nat.succ_le_succ hk)
-    (c.affineSimplexMap_mem_skeletonLT_realizationSubcomplexRelCWComplex h hc w)
-
-/-- The closed simplex of a cell of `L` lies in the base of the polyhedron of `M` relative to that
-of `L`. -/
-private theorem affineSimplexMap_mem_skeletonLT_zero {k : ℕ}
-    (c : RealizationCell K k) (hc : c.val.val ∈ L) (w : Convexity.StdSimplex ℝ (Fin (k + 1))) :
-    letI := realizationCWComplex K
-    c.affineSimplexMap w ∈
-      @skeletonLT _ _ _ _ _ (realizationSubcomplexRelCWComplex K h) ((0 : ℕ) : ℕ∞) := by
-  let := realizationCWComplex K
-  rw [← SetLike.mem_coe, Nat.cast_zero,
-    @skeletonLT_zero_eq_base _ _ _ _ _ (realizationSubcomplexRelCWComplex K h),
-    coe_realizationSubcomplex]
-  exact c.affineSimplexMap_mem_realizationPolyhedron hc w
 
 /-- The degree `k` map, for `k ≤ n`, from the relative chains of `(M, L)` to the relative singular
 chains of the pair `(Cⁿ, D)` of the `n`-skeleton of the polyhedron of `M` relative to the polyhedron
@@ -255,20 +148,23 @@ private def relAffineChainSkeleton (n k : ℕ) (hk : k ≤ n) :
       (realizationSubcomplex K M : Set (Realization K)) n).singularChainComplexπ
         (ModuleCat.of R R)).f k).hom ∘ₗ
       affineSingularChainLinearMapIn R M k
-        (fun c hc w ↦ affineSimplexMap_mem_skeletonLT_of_le h hk c hc w)) <| by
+        (RealizationCell.affineSimplexMap_mem_skeletonLT_realizationSubcomplexRelCWComplex_of_le
+          h hk)) <| by
     intro x hx
     rw [LinearMap.mem_ker]
     have hv : (((skeletonBasePair (realizationSubcomplex K M : Set (Realization K)) n
         ).singularChainComplexπ (ModuleCat.of R R)).f k).hom ∘ₗ
           affineSingularChainLinearMapIn R M k
-            (fun c hc w ↦ affineSimplexMap_mem_skeletonLT_of_le h hk c hc w) ∘ₗ
+        (RealizationCell.affineSimplexMap_mem_skeletonLT_realizationSubcomplexRelCWComplex_of_le
+          h hk) ∘ₗ
             Submodule.inclusion (supportedOn_mono h k) = 0 :=
       supportedOn_hom_ext fun c hc a ↦ by
         simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.zero_apply]
         refine (congrArg _
           (affineSingularChainLinearMapIn_single _ c (mem_of_le_of_mem h hc) a)).trans ?_
         exact singularChainComplexπ_affineSingularSimplexOn_eq_zero _ c
-          (affineSimplexMap_mem_skeletonLT_zero h c hc) _ a
+          (RealizationCell.affineSimplexMap_mem_skeletonLT_zero_realizationSubcomplexRelCWComplex
+            h c hc) a
     exact LinearMap.congr_fun hv ⟨x.val, hx⟩)
 
 /-- `relAffineChainSkeleton` on the class of a chain supported on `M`. -/
@@ -279,7 +175,8 @@ private theorem relAffineChainSkeleton_mk (n k : ℕ) (hk : k ≤ n) (x : suppor
       (((skeletonBasePair (realizationSubcomplex K M : Set (Realization K))
         n).singularChainComplexπ (ModuleCat.of R R)).f k).hom
         (affineSingularChainLinearMapIn R M k
-          (fun c hc w ↦ affineSimplexMap_mem_skeletonLT_of_le h hk c hc w) x) :=
+        (RealizationCell.affineSimplexMap_mem_skeletonLT_realizationSubcomplexRelCWComplex_of_le
+          h hk) x) :=
   (rfl)
 
 /-- `relAffineChainSkeleton` commutes with the differentials in degrees `k + 1 ≤ n`. -/
@@ -358,12 +255,13 @@ private theorem relAffineChainSkeleton_comp_eq_zero (j : ℕ) :
   refine (congrArg (fun f ↦ ModuleCat.Hom.hom f a)
     (ιChainComplex_affineSingularSimplexOn_comp_singularChainComplexMap R
       (skeletonBasePairToSkeletonPair (realizationSubcomplex K M : Set (Realization K))
-        (j + 1)) (ContinuousMap.id _)
-        (by rw [skeletonBasePairToSkeletonPair_fst]; rfl)
-      (fun _ ↦ rfl) c _
-      (fun w ↦ affineSimplexMap_mem_skeletonLT_of_le h (Nat.le_succ j) c hc w))).trans ?_
+        (j + 1))
+        -- The identity map fixes each point by definition; `TopCat.id_app` does not match here.
+        (fun x ↦ by rw [skeletonBasePairToSkeletonPair_fst]; rfl) c _
+      (RealizationCell.affineSimplexMap_mem_skeletonLT_realizationSubcomplexRelCWComplex_of_le
+        h (Nat.le_succ j) c hc))).trans ?_
   exact singularChainComplexπ_affineSingularSimplexOn_eq_zero _ c
-    (c.affineSimplexMap_mem_skeletonLT_realizationSubcomplexRelCWComplex h hc) _ a
+    (c.affineSimplexMap_mem_skeletonLT_realizationSubcomplexRelCWComplex h hc) a
 
 /-- In the relative chains of `(Cⁿ, Cⁿ⁻¹)`, the affine chain of every relative chain of `(M, L)`
 of degree `n` is a cycle. -/
@@ -448,8 +346,8 @@ private theorem cellClassMap_mk_single (n : ℕ) (c : RealizationCell K n) (hc :
     exact congrArg (fun f ↦ ModuleCat.Hom.hom f (1 : R))
       (ιChainComplex_affineSingularSimplexOn_comp_singularChainComplexMap R
         (skeletonBasePairToSkeletonPair (realizationSubcomplex K M : Set (Realization K)) n)
-        (ContinuousMap.id _) (by rw [skeletonBasePairToSkeletonPair_fst]; rfl)
-        (fun _ ↦ rfl) c _ _)
+        -- The identity map fixes each point by definition; `TopCat.id_app` does not match here.
+        (fun x ↦ by rw [skeletonBasePairToSkeletonPair_fst]; rfl) c _ _)
   rw [RealizationCell.affineCellularClassOn_def, hs, map_smul]
   congr 1
   refine (congrArg (cellClassMap R h n).hom
@@ -581,8 +479,12 @@ private theorem relAffineCycleClass_comp_singularHomologyMap (n : ℕ) :
       (affineSingularChainLinearMapIn_single _ c hc a)).trans ?_
     refine (congrArg (fun f ↦ ModuleCat.Hom.hom f a)
       (ιChainComplex_affineSingularSimplexOn_comp_singularChainComplexMap R
-        (skeletonBasePairToPolyhedronPair h n) _ (TopPair.ofInclusionMap_fst _ _)
-        (fun _ ↦ rfl) c _ (c.affineSimplexMap_mem_realizationPolyhedron hc))).trans ?_
+        (skeletonBasePairToPolyhedronPair h n)
+        (fun x ↦ by
+          rw [skeletonBasePairToPolyhedronPair, TopPair.ofInclusionMap_fst_apply]
+          -- `ContinuousMap.inclusion` keeps the underlying point by definition.
+          rfl) c _
+        (c.affineSimplexMap_mem_realizationPolyhedron hc))).trans ?_
     exact (relativeAffineSingularChainMap_f_mk h c hc a).symm
   dsimp only [TopPair.singularHomologyMap, SSetPair.homologyMap]
   rw [relAffineCycleClass, Category.assoc, HomologicalComplex.homologyπ_naturality,

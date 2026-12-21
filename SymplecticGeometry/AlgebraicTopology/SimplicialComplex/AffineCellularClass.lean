@@ -762,6 +762,32 @@ theorem affineSimplexMap_mem_skeletonLT_realizationSubcomplexRelCWComplex (c : R
   (realizationSubcomplexOfLE K h).skeletonLT_subset_skeletonLT_relCWComplex _
     (c.affineSimplexMap_mem_skeletonLT_realizationSubcomplex hc w)
 
+/-- The closed simplex of an `n`-cell `c` of `M` lies in the `m`-skeleton of the polyhedron of
+`M` relative to the polyhedron of `L`, for `n ≤ m`. -/
+theorem affineSimplexMap_mem_skeletonLT_realizationSubcomplexRelCWComplex_of_le {m : ℕ}
+    (hm : n ≤ m) (c : RealizationCell K n) (hc : c.val.val ∈ M) (w : StdSimplex ℝ (Fin (n + 1))) :
+    letI := realizationCWComplex K
+    c.affineSimplexMap w ∈
+      @skeletonLT _ _ _ _ _ (realizationSubcomplexRelCWComplex K h) ((m + 1 : ℕ) : ℕ∞) :=
+  letI := realizationCWComplex K
+  letI := realizationSubcomplexRelCWComplex K h
+  skeletonLT_mono (C := (realizationSubcomplex K M : Set (Realization K)))
+    (by exact_mod_cast Nat.succ_le_succ hm)
+    (c.affineSimplexMap_mem_skeletonLT_realizationSubcomplexRelCWComplex h hc w)
+
+/-- The closed simplex of a cell `c` of `L` lies in the base of the polyhedron of `M` relative to
+the polyhedron of `L`. -/
+theorem affineSimplexMap_mem_skeletonLT_zero_realizationSubcomplexRelCWComplex
+    (c : RealizationCell K n) (hc : c.val.val ∈ L) (w : StdSimplex ℝ (Fin (n + 1))) :
+    letI := realizationCWComplex K
+    c.affineSimplexMap w ∈
+      @skeletonLT _ _ _ _ _ (realizationSubcomplexRelCWComplex K h) ((0 : ℕ) : ℕ∞) := by
+  let := realizationCWComplex K
+  rw [← SetLike.mem_coe, Nat.cast_zero,
+    @skeletonLT_zero_eq_base _ _ _ _ _ (realizationSubcomplexRelCWComplex K h),
+    coe_realizationSubcomplex]
+  exact c.affineSimplexMap_mem_realizationPolyhedron hc w
+
 /-- The isomorphism `TauCeti.cellularChainRealizationSubcomplexLinearEquiv` of the cellular chain
 group of the polyhedron of `M` with the ordered chains of `K` supported on `M` sends the class of
 the affine simplex of an `n`-cell `c` of `M` to the ordered simplex `c` with coefficient `1`. -/
