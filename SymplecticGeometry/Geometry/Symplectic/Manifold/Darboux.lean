@@ -221,10 +221,9 @@ end SymplecticForm
 
 namespace SmoothTwoForm
 
-variable {E H M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M]
-  [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- **Darboux charts with source in a neighbourhood of an interior point.** Let `(M, σ)` be a
 symplectic manifold modelled on a finite-dimensional space `E`, let `form₀` be a symplectic form

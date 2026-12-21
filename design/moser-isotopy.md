@@ -1,10 +1,14 @@
 # Moser isotopy
 
 This is the detailed design of part 17 of `DESIGN.md`, *Moser isotopy*. It
-covers the milestones *Moser stability*, *Relative Moser theorem with
-prescribed first derivative*, *Darboux theorem with prescribed derivative*
-and *Relative Moser theorem fixing a submanifold* of
-`atlas/symplectic-manifolds.md`. They follow McDuff–Salamon
+covers the milestones *Moser stability*, *Darboux theorem with prescribed
+derivative* and *Relative Moser theorem fixing a submanifold* of
+`atlas/symplectic-manifolds.md`. Tau Ceti has the milestone *Relative
+Moser theorem with prescribed first derivative* in full, as
+`TauCeti.SmoothTwoForm.exists_diffeomorph_opens_of_eq_along`. It also has
+the charts of the Darboux milestone, as
+`TauCeti.SmoothTwoForm.exists_darbouxChart_mvfderiv_eq`; this part adds
+the rest of that milestone. They follow McDuff–Salamon
 [McDuffSalamon2017], §3.2 (Lemma 3.2.1, Theorem 3.2.2, Corollary 3.2.3,
 Theorem 3.2.4 and Exercise 3.2.6), with the stronger first-order
 conclusion of the relative theorem from the authors' errata
@@ -57,33 +61,15 @@ written out in the Lean statements, as Tau Ceti writes it.
   manifold, with a compact or non-compact source and a closed or non-closed
   image. Its tube comes from Tau Ceti's tubular neighbourhood theorem. Its
   primitive vanishes along `f(Q)`, and its first jet vanishes where the form
-  does. The Moser flow is then not complete. The relative theorem works on
-  the open set of points whose trajectory exists up to time one, which is
-  the source of Tau Ceti's `TauCeti.timeDependentFlowPartialDiffeomorph`,
-  and uses the local versions of Moser's principle
-  (`TauCeti.mpullback_timeDependentFlowOf_mpullback_prodMk_apply_eq_of_mem`)
-  and of the first-jet statement
-  (`TauCeti.mfderiv_timeDependentFlowOf_eq_id_of_forall_eq_zero`), which need
-  no completeness. *Symplectic neighbourhoods* uses Tau Ceti's
+  does. Tau Ceti's relative theorem with prescribed first derivative,
+  `TauCeti.SmoothTwoForm.exists_diffeomorph_opens_of_eq_along`, already
+  holds for a non-compact `Q`. *Symplectic neighbourhoods* uses Tau Ceti's
   `TauCeti.SmoothTwoForm.exists_diffeomorph_opens_mfderiv_eq_of_eval₂_eq`
   and Tau Ceti's tubular neighbourhoods
   (`Geometry/Manifold/TubularNeighborhood/`) directly.
 
 Further choices of this design:
 
-- **The relative theorem has no closedness hypothesis.** The milestone
-  assumes a properly embedded submanifold. The proof above does not use
-  this, so the library's theorem is stated for every embedded submanifold.
-  That is more general than the plan, and needs no entry in `ERRATA.md`.
-- **Darboux charts with a prescribed derivative.** These come from Tau
-  Ceti's Darboux charts and not from the relative theorem for a point. Take
-  a Tau Ceti chart `χ` with `χ p = 0` that pulls some constant form back to
-  `ω`. Its derivative at `p` is a linear symplectomorphism. So
-  `B := A ∘ (dχ_p)⁻¹` is a linear symplectomorphism, and `B ∘ χ` is a
-  Darboux chart with derivative `A` at `p`. The derivative is prescribed
-  only at the centre, and only a linear map is composed, so this is the
-  milestone with no Moser step. The plan's route through the relative
-  theorem is not needed.
 - **Fixing a submanifold, with a weaker hypothesis.** The milestone assumes
   a primitive `σ` of `ω₁ - ω₀` with `f^*σ = 0`. The proof needs only
   `f^*ω₁ = f^*ω₀`, together with closedness. Tau Ceti's relative primitive
@@ -92,14 +78,7 @@ Further choices of this design:
   with a function `F` built in tubular coordinates. The general theorem
   takes `f^*ω₁ = f^*ω₀`. The milestone is its corollary in the plan's form,
   since `f^*(dσ) = d(f^*σ) = 0`.
-- **Two fields, two time parametrizations.** The relative theorem needs
-  only the time-one map. It runs along the path
-  $\sigma_0+c(t)(\sigma_1-\sigma_0)$ with `c = Real.smoothTransition`, as
-  Tau Ceti's relative theorem does. Then $c(t)\in[0,1]$ for every real
-  `t`, so on the open set where the whole segment is nondegenerate every
-  slice is nondegenerate. Tau Ceti's public
-  `TauCeti.SmoothTwoForm.contMDiff_interiorEquiv_symm_mpullback_prodMk`
-  then gives a smooth Moser field, and no cutoff is needed. The theorem
+- **A cut-off field with no time reparametrization.** The theorem
   fixing a submanifold needs $\psi_t^*\omega_t=\omega_0$ for every
   $t\in[0,1]$, so it cannot use a time reparametrization that is flat at
   the ends (see *Manifolds, families and signs*). It runs along the path
@@ -562,11 +541,12 @@ It gives `ψ : ℝ → M ≃ₘ⟮I, I⟯ M`, which item 3 restricts to `Ψ`.
   of `Darboux.lean`. The general statement does not mention it.
 
 Mathlib and Tau Ceti were searched, at the pinned versions, for each result
-above. Tau Ceti has the compact relative theorem, ordinary Darboux charts,
-Moser's theorem over `ℝ` with given primitives, and the time-one relative
-theorem. The non-compact relative theorem, Darboux charts with a prescribed
-derivative, symplectic transition derivatives, Moser isotopies for every
-time, and stability for cohomologous families over $[0,1]$ are not there.
+above. Tau Ceti has the relative theorem with prescribed first derivative
+for compact and non-compact submanifolds, Darboux charts with and without a
+prescribed derivative, Moser's theorem over `ℝ` with given primitives, and
+the time-one relative theorem. Symplectic transition derivatives, Moser
+isotopies for every time, and stability for cohomologous families over
+$[0,1]$ are not there.
 The pieces that Tau Ceti has only as `private` steps (`moserField`,
 `exists_isOpen_isInvertible_flat`, `trans_toDiffeomorph_darboux`) are made public here, in a more general form,
 and credited.

@@ -2403,13 +2403,12 @@ complete target and a function on the whole half-space.
   those names.
 - **Builds on:** *Smooth families* (only `Stability.lean`); *Isotopy extension*
   (only `Isotopy.lean`, through `Moser/Family.lean`);
-  Tau Ceti (Moser's theorem with given primitives, the compact relative
+  Tau Ceti (Moser's theorem with given primitives, the relative
   theorem, tubular neighbourhoods and relative primitives, Darboux charts
   `TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_of_symplecticForm`).
-- **Milestones:** *Moser stability*, *Relative Moser theorem fixing a
-  submanifold*. Tau Ceti has the *Darboux theorem with prescribed
-  derivative* and the *Relative Moser theorem with prescribed first
-  derivative*.
+- **Milestones:** *Moser stability*, *Darboux theorem with prescribed
+  derivative*, *Relative Moser theorem fixing a submanifold*. Tau Ceti has
+  the *Relative Moser theorem with prescribed first derivative*.
 - **The design file decides:** the statement of "cohomologous" (exactness of
   $\omega_t-\omega_0$ for each $t$, with Tau Ceti's exact forms), how the
   isotopy of embeddings of `Isotopy.lean`, a `TauCeti.SmoothIsotopy` of a
@@ -4638,12 +4637,14 @@ milestone as one theorem with the plan's hypotheses and conclusion.
 ### `atlas/symplectic-manifolds.md`
 
 Every milestone of `atlas/symplectic-manifolds.md`, and the milestone of
-`auxiliary/smooth-primitives.md` that it needs. None is existing in full at
-the pinned Tau Ceti: where Tau Ceti has a part, the row names it and the
-part adds the rest and states the milestone as one theorem, in the page's
-signs (*Manifolds, families and signs*) and with the page's hypotheses (for
-instance properly embedded, not necessarily compact, submanifolds where Tau
-Ceti assumes them compact).
+`auxiliary/smooth-primitives.md` that it needs. One of them, the
+relative theorem with a prescribed first derivative, is existing in full at
+the pinned Tau Ceti, and its row names Tau Ceti's theorem. For the others, where
+Tau Ceti has a part, the row names it and the part adds the rest and
+states the milestone as one theorem, in the page's signs (*Manifolds,
+families and signs*) and with the page's hypotheses (for instance properly
+embedded, not necessarily compact, submanifolds where Tau Ceti assumes them
+compact).
 
 | Milestone | Where |
 |---|---|
@@ -4654,7 +4655,7 @@ Ceti assumes them compact).
 | *Canonical cotangent structure and cotangent lifts* | *Cotangent bundles*. Existing parts: `TauCeti.CotangentBundle.liouvilleForm`, `mpullback_liouvilleForm`, `symplecticForm`, `inChartAt_liouvilleForm`, `inChartAt_symplecticForm_apply`, `Diffeomorph.mpullback_cotangent_liouvilleForm`, `Diffeomorph.mpullback_cotangent_symplecticForm`, `Diffeomorph.existsUnique_cotangent_eq_of_mpullback_liouvilleForm`. |
 | *Moser stability* | *Moser isotopy*. Existing part: `TauCeti.SmoothTwoForm.exists_isotopy_mpullback_eq`, given primitives of the velocity. |
 | *Relative Moser theorem with prescribed first derivative* | Tau Ceti: `TauCeti.SmoothTwoForm.exists_diffeomorph_opens_of_eq_along`. |
-| *Darboux theorem with prescribed derivative* | Tau Ceti: `TauCeti.SmoothTwoForm.exists_darbouxChart_mvfderiv_eq`. |
+| *Darboux theorem with prescribed derivative* | *Moser isotopy*. Existing part: the chart with a prescribed derivative, `TauCeti.SmoothTwoForm.exists_darbouxChart_mvfderiv_eq`. The transitions are the library's `TauCeti.SymplecticForm.apply_fderiv_transition_eq`, and the cover comes from Tau Ceti's theorem at each point, with `A` from `SymplecticGeometry.exists_isSymplectomorphism_stdForm_fin` (linear Darboux). |
 | *Relative Moser theorem fixing a submanifold* | *Moser isotopy*. Existing part: the time-one map, `TauCeti.SmoothTwoForm.exists_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`, for a primitive vanishing as a full covector. |
 | *Symplectic ball extension* | *Isotopy extension*. |
 | *Symplectic isotopy extension* | *Isotopy extension*. |

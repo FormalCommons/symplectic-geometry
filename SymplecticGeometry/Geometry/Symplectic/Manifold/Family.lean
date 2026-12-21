@@ -22,10 +22,11 @@ For a smooth family of two-forms on `M`, given as a smooth two-form `σ` on `N �
 having an invertible flat map at `x` is the same as being nondegenerate at `x`
 (`TauCeti.SmoothTwoForm.isInvertible_flat_iff`). In that case the points at which a single
 two-form is nondegenerate form an open set (Tau Ceti's
-`TauCeti.SmoothTwoForm.isOpen_setOf_nondegenerate_bilinFormAt`), and, for two two-forms
-`σ₀`, `σ₁` on `M`, the points at which every form `σ₀ + s (σ₁ - σ₀)`, `s ∈ [0, 1]`, is
-nondegenerate form an open subset of `M`. The latter are the open sets on which the Moser
-fields of Moser's argument are defined ([McDuffSalamon2017], §3.2).
+`TauCeti.SmoothTwoForm.isOpen_setOf_nondegenerate_bilinFormAt`). For two two-forms `σ₀`, `σ₁`
+on `M`, the points at which every form `σ₀ + s (σ₁ - σ₀)`, `s ∈ [0, 1]`, is nondegenerate form
+an open subset of `M`: Tau Ceti's `TauCeti.SmoothTwoForm.exists_isOpen_forall_nondegenerate`
+puts any set of such points inside an open set of such points. These are the open sets on which
+the Moser fields of Moser's argument are defined ([McDuffSalamon2017], §3.2).
 
 Openness also holds for the family `τ + K f^* β` of the proof of Thurston's theorem on symplectic
 fibrations ([McDuffSalamon2017], Theorem 6.1.4, step 2), for a `C^1` map `f : M → B` and

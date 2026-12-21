@@ -512,10 +512,11 @@ The second half of the common step of `DESIGN.md`. Namespace
   symplectomorphism, now with `ψ` also pulling the restriction of `ω₁` back
   to that of `ω₀` (in the form of `exists_diffeomorph_opens_of_eq_along`).
   Route: the first theorem gives `ψ'`, with `ψ'^*ω₁` and `ω₀` equal on
-  $TM_0$ along `f₀`. The relative Moser theorem of *Moser isotopy*, applied
-  on `U₀` along `f₀.codRestrict U₀` (Tau Ceti's `codRestrict`), gives `χ`
-  with derivative the identity along `f₀`; then `ψ = ψ' ∘ χ`. This is the
-  place where the errata's derivative conclusion
+  $TM_0$ along `f₀`. Read through `liftOpens` as a partial
+  diffeomorphism from `M₀` to `M₁`, `ψ'` is the input of Tau Ceti's
+  `TauCeti.SmoothTwoForm.exists_diffeomorph_opens_mfderiv_eq_of_eval₂_eq`,
+  which corrects it to `ψ` with the same derivative along `f₀`. This is
+  the place where the errata's derivative conclusion
   [McDuffSalamon2019Errata] enters.
 
 ### `Geometry/Symplectic/Neighborhood/Basic.lean`
@@ -697,9 +698,8 @@ four theorems share.
 
 ## What the part uses
 
-- From *Moser isotopy*: `Geometry/Manifold/DifferentialForm/Opens.lean` and
-  `Geometry/Symplectic/Manifold/TwoForm.lean`, only in `Tubular.lean`, and `Opens.lean`
-  also in `Symplectic.lean`.
+- From *Moser isotopy*: `Geometry/Manifold/DifferentialForm/Opens.lean`, in
+  `Symplectic.lean`.
 - From *Liouville structures*: `Geometry/Manifold/MFDeriv/Opens.lean`
   (`mdifferentiable_subtypeVal`), in `CharacteristicFoliation.lean`.
 - From *Symplectic vector bundles*:
