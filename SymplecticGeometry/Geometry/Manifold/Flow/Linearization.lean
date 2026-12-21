@@ -100,7 +100,7 @@ theorem _root_.Flow.hasFDerivAt_extChartAt_comp_comp_symm_of_eq_zero {ϕ : Flow 
   -- The group law, read in the chart near `z`.
   have hadd (s u : ℝ) : ψ (s + u) =ᶠ[𝓝 z] ψ s ∘ ψ u := by
     have hcont : ContinuousAt (fun q ↦ ϕ u (e.symm q)) z :=
-      ((ϕ.continuous continuous_const continuous_id).continuousAt).comp
+      ((ϕ.continuous_toFun _).continuousAt).comp
         (continuousAt_extChartAt_symm c)
     have hsrc : ∀ᶠ q in 𝓝 z, ϕ u (e.symm q) ∈ e.source :=
       hcont.preimage_mem_nhds (by rw [hzc, hfix]; exact extChartAt_source_mem_nhds c)
