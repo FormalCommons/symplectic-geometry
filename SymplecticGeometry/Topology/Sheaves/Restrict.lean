@@ -10,12 +10,12 @@ public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.CategoryTheory.Sites.LocallyConstant.Basic
+public import TauCeti.CategoryTheory.Sites.Pullback
 public import TauCeti.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 import Mathlib.Topology.Sheaves.Over
-import TauCeti.Topology.Sheaves.Functors
 import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!
@@ -82,8 +82,6 @@ isomorphisms together.
   `U → X → Y`, by uniqueness of left adjoints, with its action on images of sections under the
   units
   (`pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app`).
-* `TopologicalSpace.Opens.pullbackInclusionIsoSheafRestrict`: the pullback along the inclusion of
-  an open `V ⊆ Y` is restriction to `V`.
 * `TopologicalSpace.Opens.pullbackCompSheafRestrictIsoRestrictPreimage`: for a continuous map
   `f : X ⟶ Y` and an open `V ⊆ Y`, the pullback along `f` followed by restriction to `f⁻¹(V)` is
   isomorphic to restriction to `V` followed by the pullback along `f⁻¹(V) → V`.
@@ -144,8 +142,9 @@ The proof of `IsLocallyConstantIn.pullback` adapts that of Tau Ceti's
 `CategoryTheory.Sheaf.IsLocallyConstantIn.smallEtalePullback`, with the preimage `f⁻¹(V)` of an
 open `V` of `Y` in place of the fibre product of an étale `V ⟶ Y` with `f`. On `f⁻¹(V)`, the
 restriction of `f^* F` is the pullback along `f⁻¹(V) → V` of the restriction of `F` to `V`, by
-`pullbackCompSheafRestrictIsoRestrictPreimage`, which is built from `pullbackCompSheafRestrictIso`
-and Tau Ceti's `CategoryTheory.Functor.sheafPullbackComp'`, and
+`pullbackCompSheafRestrictIsoRestrictPreimage`, which is built from `pullbackCompSheafRestrictIso`,
+Tau Ceti's `CategoryTheory.Functor.sheafPullbackComp'` and Mathlib's
+`Topology.IsOpenEmbedding.sheafPullbackIso`, and
 the pullback of a constant sheaf is constant by Tau Ceti's
 `CategoryTheory.Functor.sheafPullbackConstantSheafIso`.
 
@@ -584,14 +583,6 @@ theorem pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app
     (sheafRestrictPushforwardAdjunction_unit_app_hom_app U _ ((Opens.map f).obj V)).symm
 
 variable (C) in
-/-- For an open `V ⊆ Y`, pulling a sheaf back along the inclusion `V → Y` is the same as
-restricting it to `V`, naturally in the sheaf. -/
-noncomputable def pullbackInclusionIsoSheafRestrict (V : Opens Y) :
-    TopCat.Sheaf.pullback C V.inclusion' ≅ V.sheafRestrict :=
-  (V.pullbackCompSheafRestrictIso C (𝟙 Y) (Category.comp_id _)).symm ≪≫
-    Functor.isoWhiskerRight (Functor.sheafPullbackId' (Opens.mapId Y) C _) _
-
-variable (C) in
 /-- For a continuous map `f : X ⟶ Y` and an open `V ⊆ Y`, pulling a sheaf back along `f` and
 restricting it to `f⁻¹(V)` is the same as restricting it to `V` and pulling it back along the
 restriction `f⁻¹(V) → V` of `f`, naturally in the sheaf. This is the counterpart for pullbacks of
@@ -606,7 +597,18 @@ noncomputable def pullbackCompSheafRestrictIsoRestrictPreimage (V : Opens Y) :
     (Functor.sheafPullbackComp' (Opens.mapComp _ V.inclusion').symm C
       (Opens.grothendieckTopology Y) (Opens.grothendieckTopology ((Opens.toTopCat Y).obj V))
       (Opens.grothendieckTopology (TopCat.of ((Opens.map f).obj V)))).symm ≪≫
-    Functor.isoWhiskerRight (pullbackInclusionIsoSheafRestrict C V) _
+    Functor.isoWhiskerRight (V.isOpenEmbedding.sheafPullbackIso C) _
+
+variable (C) in
+theorem pullbackCompSheafRestrictIsoRestrictPreimage_def (V : Opens Y) :
+    pullbackCompSheafRestrictIsoRestrictPreimage C f V =
+      ((Opens.map f).obj V).pullbackCompSheafRestrictIso C f
+          (g := TopCat.ofHom (f.hom.restrictPreimage V) ≫ V.inclusion') rfl ≪≫
+        (Functor.sheafPullbackComp' (Opens.mapComp _ V.inclusion').symm C
+          (Opens.grothendieckTopology Y) (Opens.grothendieckTopology ((Opens.toTopCat Y).obj V))
+          (Opens.grothendieckTopology (TopCat.of ((Opens.map f).obj V)))).symm ≪≫
+        Functor.isoWhiskerRight (V.isOpenEmbedding.sheafPullbackIso C) _ :=
+  (rfl)
 
 end Pullback
 
