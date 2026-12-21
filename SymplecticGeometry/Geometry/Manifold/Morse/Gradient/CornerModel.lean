@@ -754,6 +754,22 @@ parameter `τ j` (`BoxChainData.boxPieces`) along the entrance disc `Γ j x₀ �
 noncomputable abbrev paramChains (I : Set ℝ) (k : ℕ) : Set (M × (Fin k → ℝ) × (Fin k → M × M)) :=
   D.pieceChains (fun j x₀ τ p s ↦ D.boxPieces j (Γ j x₀ τ p s) univ s) I k
 
+/-- The chains through the first `k` boxes do not depend on the entrance radius `ρ₀ j` of a box
+`j ≥ k`: changing it leaves `BoxChainData.paramChains` unchanged. -/
+theorem paramChains_update_ρ₀ {I : Set ℝ} {j : ℕ} (ρ : ℝ) :
+    ∀ {k : ℕ}, k ≤ j →
+      ({ D with ρ₀ := Function.update D.ρ₀ j ρ } : BoxChainData g hf).paramChains Γ I k =
+        D.paramChains Γ I k
+  | 0, _ => rfl
+  | k + 1, hk => by
+    have hρ : Function.update D.ρ₀ j ρ k = D.ρ₀ k := Function.update_of_ne (by omega) _ _
+    have hb : ∀ γ' s, ({ D with ρ₀ := Function.update D.ρ₀ j ρ } : BoxChainData g hf).boxPieces k
+        γ' univ s = D.boxPieces k γ' univ s := fun γ' s ↦ by
+      simp only [boxPieces, segmentPieces_def, hρ]
+    ext x
+    rw [mem_pieceChains_succ, mem_pieceChains_succ, hb]
+    exact and_congr (Set.ext_iff.1 (paramChains_update_ρ₀ ρ (k := k) (by omega)) _) Iff.rfl
+
 variable (Γ) in
 /-- The chains with box parameters in `I` along the entrance discs `Γ`, closed off at their last
 box: the chains of `BoxChainData.paramChains` whose piece of the last box `k - 1`, for `k ≥ 1`,

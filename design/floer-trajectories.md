@@ -335,7 +335,7 @@ category diagram of trajectories (`Cohomology/Diagram.lean`) exists.
   symplectic `ω` on a compact `M`, the area and the Chern number on
   spherical classes); the smoothness of the vertex Hamiltonians and of
   their vector fields that they ask for comes from the fields of
-  `JHSimplex`, through the chart lemmas of `Floer/Chart.lean`. API:
+  `JHSimplex`, through the smoothness lemmas of `Simplex/Basic.lean`. API:
   `P_orbitGenerators`, `gr_orbitGenerators`, `a_orbitGenerators`, and the
   free action of `sphericalClasses M 1` on each fibre, with the recapping
   laws `grading_vadd` and `action_vadd` in the form that
