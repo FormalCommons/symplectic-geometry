@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.Opens
 
 /-!
 # The derivative of the pullback along an unfolding moved by the group of the chart
@@ -143,10 +143,8 @@ theorem pullbackIsoDeriv_smul_unfolding_apply (z : Σ i, (α.chart.fibre b).X i)
       (mfderiv (ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ))
         (ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ)) (Groupoid.inv ε).mapPosition
         ((α.chart.fibre (γ • b)).marking.point ∘ Sum.inr)) := by
-    refine ((hm.mdifferentiable (by simp) c).hasMFDerivAt).congr_mfderiv
-      (ContinuousLinearMap.ext fun v₁ ↦ ?_)
-    rw [← TauCeti.Manifold.mfderiv_subtype_val_comp_apply]
-    exact TauCeti.Manifold.mfderiv_comp_subtype_val_apply (f := (Groupoid.inv ε).mapPosition) v₁
+    exact ((hm.mdifferentiable (by simp) c).hasMFDerivAt).congr_mfderiv
+      (TauCeti.Manifold.mfderiv_restrictPreimage (AuxiliaryIso.continuous_mapPosition _) w.U)
   have hP := ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip D).hasMFDerivAt (x := G (m c))
   have h : HasMFDerivAt (ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ →L[ℝ] F)
       (fun y ↦ (G (m y)).comp D) c _ := hP.comp c (hG.comp c hmd)
