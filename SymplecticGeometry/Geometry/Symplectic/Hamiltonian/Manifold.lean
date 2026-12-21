@@ -65,7 +65,7 @@ For a family of Hamiltonians `H : N → M → ℝ` that is jointly `C^(n+1)` wit
 set `S` of parameters, the Hamiltonian vector fields `(p, x) ↦ X_{H p}(x)` are jointly `C^n` within
 `S × M` at each point `q` where the flat map of `σ` at `q.2` is invertible
 (`TauCeti.SmoothTwoForm.contMDiffWithinAt_hamiltonianVectorField_uncurry_of_isInvertible`), so at
-every point for a nondegenerate `σ` on a finite-dimensional manifold
+every point when `σ` is nondegenerate and `E` is finite-dimensional
 (`TauCeti.SmoothTwoForm.IsNondegenerate.contMDiffWithinAt_hamiltonianVectorField_uncurry`). The
 proof of the first adapts that of Tau Ceti's
 `TauCeti.SmoothTwoForm.contMDiffAt_hamiltonianVectorField_uncurry_of_isInvertible`: the
