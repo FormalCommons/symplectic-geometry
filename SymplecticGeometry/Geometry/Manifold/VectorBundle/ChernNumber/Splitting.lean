@@ -61,7 +61,7 @@ index is defined for maps on the boundary `(𝓡∂ 2).boundary S` itself.
 When the orientation of the interior is the restriction of an orientation `o` of all of `S`,
 loops that run once around the components of `∂S` in the direction of the boundary orientation
 represent the boundary class, so the boundary Maslov index adds up the Maslov indices along them
-(`TauCeti.Manifold.Orientation.boundaryMaslovIndex_restrict_eq_sum`). On a surface the boundary
+(`TauCeti.Manifold.Orientation.boundaryMaslovIndex_interior_eq_sum`). On a surface the boundary
 class `∂[S, ∂S]` is the fundamental class of the smooth boundary orientation
 (`TauCeti.Manifold.Orientation.boundaryClass_eq_mapFundamentalClass_of_surface`). Cut into the
 ranges of the loops
@@ -146,13 +146,13 @@ indices of `Ψ` along loops that run positively around the components of `g⁻¹
   `TauCeti.Manifold.Orientation.boundaryMaslovIndex_eq_of_homotopy`: the same properties for a
   compact surface with boundary; `TauCeti.Manifold.Orientation.boundaryMaslovIndex_reindex`:
   reindexing the matrices keeps the index.
-* `TauCeti.Manifold.Orientation.boundaryMaslovIndex_restrict_eq_sum`: for an orientation of `S`
+* `TauCeti.Manifold.Orientation.boundaryMaslovIndex_interior_eq_sum`: for an orientation of `S`
   and loops `φ i : Circle → ∂S` that run once around the components of `∂S` in the direction of
   the boundary orientation `TauCeti.boundaryOrientation`, the boundary Maslov index adds up the
   Maslov indices of the loops `Ψ ∘ φ i`.
 * `TauCeti.Manifold.Orientation.exists_boundaryMaslovIndex_eq_sum`: the same sum for any
   orientation of the interior, which comes from an orientation of `S`
-  (`TauCeti.Manifold.Orientation.exists_toInterior_restrict_eq`).
+  (`TauCeti.Manifold.Orientation.exists_interior_eq`).
 * `TauCeti.HomologicalOrientation.sublevelBoundaryMaslovIndex_mul`,
   `TauCeti.HomologicalOrientation.sublevelBoundaryMaslovIndex_eq_of_homotopy`,
   `TauCeti.HomologicalOrientation.sublevelBoundaryMaslovIndex_eq_zero_of_extend_Iic`: the product
@@ -417,14 +417,14 @@ disjoint ranges that cover `∂S`, each preserving orientation from the counterc
 point: the loops `φ i` run once, positively, around the components of `∂S`. Then the boundary
 Maslov index of `Ψ : ∂S → Sp(2n)` is `∑ i, maslovIndex γᵢ`, where `γᵢ` is the loop
 `t ↦ Ψ (φ i (exp (2πit)))`. -/
-theorem boundaryMaslovIndex_restrict_eq_sum (o : Manifold.Orientation (𝓡∂ 2) S (Fin 2))
+theorem boundaryMaslovIndex_interior_eq_sum (o : Manifold.Orientation (𝓡∂ 2) S (Fin 2))
     {κ : Type*} [Fintype κ] (φ : κ → C(Circle, (𝓡∂ 2).boundary S))
     (hφ : ∀ i, IsOpenEmbedding (φ i))
     (hφo : ∀ i z, IsOrientationPreservingAt circleOrientation (boundaryOrientation o) (φ i) z)
     (hdisj : Pairwise fun i k ↦ Disjoint (range (φ i)) (range (φ k)))
     (hcover : ∀ z, ∃ i, z ∈ range (φ i))
     (Ψ : C((𝓡∂ 2).boundary S, GLSymplectic n ℝ)) :
-    (o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior.boundaryMaslovIndex Ψ =
+    o.interior.boundaryMaslovIndex Ψ =
       ∑ i, maslovIndex (Ψ.comp (φ i)).toBasedLoop := by
   let j : C((𝓡∂ 2).boundary S, ↥((range (Subtype.val : (𝓡∂ 2).interior S → S))ᶜ)) :=
     .inclusion (𝓡∂ 2).compl_range_subtypeVal_interior.symm.subset
@@ -437,7 +437,7 @@ theorem boundaryMaslovIndex_restrict_eq_sum (o : Manifold.Orientation (𝓡∂ 2
   -- The boundary class is the image of the fundamental class of the smooth boundary orientation,
   -- which is the sum of the images of the fundamental classes of the circles.
   have hE : Module.finrank ℝ (EuclideanSpace ℝ (Fin 1)) = 0 + 1 := finrank_euclideanSpace_fin
-  have hcl : ((o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior.toHomologicalOrientation
+  have hcl : (o.interior.toHomologicalOrientation
       finrank_euclideanSpace_fin).boundaryClass finrank_euclideanSpace_fin
       ((𝓡∂ 2).isOpenEmbedding_subtypeVal_interior S)
       (𝓡∂ 2).range_subtypeVal_interior isCollared_subtypeVal_boundary_of_compactSpace =
@@ -458,15 +458,15 @@ theorem boundaryMaslovIndex_restrict_eq_sum (o : Manifold.Orientation (𝓡∂ 2
 
 /-- **The boundary Maslov index for any orientation of the interior, as a sum.** Let `S` be a
 compact smooth surface with boundary, modelled on the half-plane, and `o` any orientation of its
-interior. Then `o` comes from an orientation `oS` of `S` (`exists_toInterior_restrict_eq`), and
+interior. Then `o` comes from an orientation `oS` of `S` (`exists_interior_eq`), and
 for finitely many open embeddings `φ i : Circle → ∂S` with pairwise disjoint ranges that cover
 `∂S`, each preserving orientation from `circleOrientation` to `boundaryOrientation oS`, the
 boundary Maslov index of `Ψ : ∂S → Sp(2n)` for `o` is `∑ i, maslovIndex γᵢ`, where `γᵢ` is the
-loop `t ↦ Ψ (φ i (exp (2πit)))`. This is `boundaryMaslovIndex_restrict_eq_sum` for `oS`. -/
+loop `t ↦ Ψ (φ i (exp (2πit)))`. This is `boundaryMaslovIndex_interior_eq_sum` for `oS`. -/
 theorem exists_boundaryMaslovIndex_eq_sum
     (o : Manifold.Orientation (𝓡 2) ((𝓡∂ 2).interior S) (Fin 2)) :
     ∃ oS : Manifold.Orientation (𝓡∂ 2) S (Fin 2),
-      (oS.restrict ((𝓡∂ 2).interiorOpens S)).toInterior = o ∧
+      oS.interior = o ∧
       ∀ {κ : Type*} [Fintype κ] (φ : κ → C(Circle, (𝓡∂ 2).boundary S)),
         (∀ i, IsOpenEmbedding (φ i)) →
         (∀ i z, IsOrientationPreservingAt circleOrientation (boundaryOrientation oS) (φ i) z) →
@@ -474,10 +474,10 @@ theorem exists_boundaryMaslovIndex_eq_sum
         (∀ z, ∃ i, z ∈ range (φ i)) →
         ∀ Ψ : C((𝓡∂ 2).boundary S, GLSymplectic n ℝ),
           o.boundaryMaslovIndex Ψ = ∑ i, maslovIndex (Ψ.comp (φ i)).toBasedLoop := by
-  obtain ⟨oS, hoS⟩ := exists_toInterior_restrict_eq o
+  obtain ⟨oS, hoS⟩ := exists_interior_eq o
   refine ⟨oS, hoS, fun φ hφ hφo hdisj hcover Ψ ↦ ?_⟩
   rw [← hoS]
-  exact boundaryMaslovIndex_restrict_eq_sum oS φ hφ hφo hdisj hcover Ψ
+  exact boundaryMaslovIndex_interior_eq_sum oS φ hφ hφo hdisj hcover Ψ
 
 end TauCeti.Manifold.Orientation
 
@@ -596,8 +596,7 @@ theorem sublevelBoundaryMaslovIndex_toHomologicalOrientation
     haveI := isManifold_scalarRegularSublevel h0 hn (m := ∞) (by simp) hg
     haveI := hg.continuous.compactSpace_setOfPred_le 0
     (o.toHomologicalOrientation hn).sublevelBoundaryMaslovIndex hn hg h0 Ψ =
-      ((o.scalarRegularSublevel (hg.of_le (by simp)) h0 hn).restrict
-          ((𝓡∂ 2).interiorOpens _)).toInterior.boundaryMaslovIndex
+      (o.scalarRegularSublevel (hg.of_le (by simp)) h0 hn).interior.boundaryMaslovIndex
         (Ψ.comp (.inclusion
           (boundary_scalarRegularSublevel_eq_sublevelBoundary h0 hn (by simp) hg).subset)) := by
   let := scalarRegularSublevelChartedSpace (hg.of_le (by simp)) h0 hn
@@ -623,16 +622,15 @@ theorem sublevelBoundaryMaslovIndex_toHomologicalOrientation
   -- The orientation of `U` restricted from `o`, read on `ℝ²`, pulls back along `φ` to that of
   -- the interior, since `φ` followed by the inclusion of `U` is the inclusion of the interior.
   have hA : (((o.toHomologicalOrientation hn).comap U.isOpenEmbedding').changeModel _).comap
-      φ.isOpenEmbedding = ((o.scalarRegularSublevel (hg.of_le (by simp)) h0 hn).restrict
-        ((𝓡∂ 2).interiorOpens _)).toInterior.toHomologicalOrientation
-          finrank_euclideanSpace_fin := by
+      φ.isOpenEmbedding = ((o.scalarRegularSublevel (hg.of_le (by simp)) h0 hn).interior
+        ).toHomologicalOrientation finrank_euclideanSpace_fin := by
     rw [comap_toHomologicalOrientation hn U.isOpenEmbedding'
       (o.isOrientationPreservingAt_restrict U)]
     refine comap_changeModel_toHomologicalOrientation _ hn φ.isOpenEmbedding fun x ↦ ?_
     refine (isOrientationPreservingAt_restrict_iff_subtype_val_comp _ _ _ _).2 ?_
     rw [show Subtype.val ∘ φ = (Subtype.val : S → M) ∘ Subtype.val from funext hφ]
     exact (isOrientationPreservingAt_scalarRegularSublevel _ _ _ _ _).comp
-      (isOrientationPreservingAt_subtypeVal_toInterior _ x)
+      (isOrientationPreservingAt_interior _ x)
   -- Both sides are the boundary Maslov index on `{g ≤ 0}`, for interiors identified by `φ`.
   rw [HomologicalOrientation.sublevelBoundaryMaslovIndex_def, boundaryMaslovIndex_def, ← hA,
     ← HomologicalOrientation.boundaryMaslovIndex_changeModel (h := hn2)
@@ -842,7 +840,7 @@ theorem symplecticChernNumber_eq_sum_maslovIndex
   intro φ hφ hφo hdisj hcover
   rw [symplecticChernNumber_eq_boundaryMaslovIndex G _ hn hg h0 hΦ₁ hΦ₁σ hΦ₂ hΦ₂σ Ψ hΨ,
     Manifold.Orientation.sublevelBoundaryMaslovIndex_toHomologicalOrientation]
-  exact Manifold.Orientation.boundaryMaslovIndex_restrict_eq_sum _ φ hφ hφo hdisj hcover _
+  exact Manifold.Orientation.boundaryMaslovIndex_interior_eq_sum _ φ hφ hφo hdisj hcover _
 
 end Symplectic
 

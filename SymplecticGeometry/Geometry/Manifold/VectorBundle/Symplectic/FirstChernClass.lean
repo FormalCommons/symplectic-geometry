@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Classification
-import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
+import TauCeti.Topology.VectorBundle.Complex.Conjugation
 import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass.Conjugate
 
 /-!
@@ -104,15 +104,10 @@ conjugate-linear isomorphism between the two bundles. -/
 theorem firstChernClass_neg (J : ContMDiffComplexStructure I n F V) :
     firstChernClass G (-J).toContinuousComplexStructure.Fiber =
       -firstChernClass G J.toContinuousComplexStructure.Fiber := by
-  -- The identity of `V` intertwines `-J` with `-J`.
-  have hc : ∀ x v, ContinuousLinearEquiv.refl ℝ (V x) ((-J).toContinuousComplexStructure x v) =
-      -J.toContinuousComplexStructure x (ContinuousLinearEquiv.refl ℝ (V x) v) := fun x v ↦ by
-    rw [ContinuousLinearEquiv.refl_apply, ContinuousLinearEquiv.refl_apply,
-      toContinuousComplexStructure_apply, toContinuousComplexStructure_apply, neg_apply,
-      _root_.neg_apply]
+  rw [toContinuousComplexStructure_neg]
   exact TauCeti.firstChernClass_eq_neg_of_conjugateFiberwise
-    (φ := fiberEquivConjOfAnticommute _ _ _ hc)
-    (continuous_fiberEquivConjOfAnticommute _ _ _ hc (continuous_id.congr fun _ ↦ rfl))
+    (φ := J.toContinuousComplexStructure.negFiberEquiv)
+    (J.toContinuousComplexStructure.continuous_negFiberEquiv G G)
 
 end ContMDiffComplexStructure
 

@@ -240,7 +240,7 @@ Each entry has this form:
   orientation for the boundary orientation of
   `TauCeti.Manifold.Orientation.scalarRegularSublevel`. For a surface with
   boundary and an orientation of the whole surface,
-  `TauCeti.Manifold.Orientation.boundaryMaslovIndex_restrict_eq_sum` writes
+  `TauCeti.Manifold.Orientation.boundaryMaslovIndex_interior_eq_sum` writes
   the boundary Maslov index as the same kind of sum over loops `Circle → ∂S`,
   and `TauCeti.Manifold.Orientation.exists_extension_iff_sum_maslovIndex_eq_zero`
   is the extension lemma with that sum. These take the loops as hypotheses,
@@ -3476,10 +3476,26 @@ Palais1960.
   (entry *The Deligne–Mumford spaces are a hypothesis*). For that family
   the index type is the source's index set; for another family the
   hypotheses may hold too, and nothing in the design shows that two such
-  families give the same class. Independence of `𝒰` is not stated.
+  families give the same class. Independence of `𝒰` is not stated. The
+  homeomorphism axiom of the footprint maps takes a further hypothesis on
+  `𝒰`, `SymplecticGeometry.StableMap.HasTransitions 𝒰`: for any chart, a
+  point of its base and extra marks in the smooth part of that fibre, an
+  isomorphism of the curve so marked, with the chart's own auxiliary
+  marks forgotten, onto a fibre of a chart of `𝒰` extends to nearby base
+  points and marks, with a continuous map to the base of the chart of
+  `𝒰` and isomorphisms whose images in the total space are continuous.
+  The source has this from the universality of the Deligne–Mumford
+  family and the étaleness of its orbifold charts; for the orbifold
+  charts it is that universality, in the account of [RobbinSalamon2006],
+  §§5–6 that the design gives, not checked against the fields of
+  `SymplecticGeometry.CurveChart`. The homeomorphism axiom is then
+  stated for inclusions `A ⊆ B` whose data of `B \ A` have charts in
+  `𝒰`, which covers every inclusion of the atlas.
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
-  arXiv:1309.2370, Definition 9.2.1 and Theorem 9.2.10.
-- **Issue:** #21934.
+  arXiv:1309.2370, Definition 9.2.1 and Theorem 9.2.10; the universality
+  of the Deligne–Mumford family with the account of [RobbinSalamon2006],
+  §§5–6, in the design, not read for this entry.
+- **Issue:** #21934, #22026.
 
 ### The Gromov–Witten class is a functional on Čech cohomology
 

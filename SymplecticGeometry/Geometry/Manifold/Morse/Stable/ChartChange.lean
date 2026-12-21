@@ -12,7 +12,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 # Changing the Morse chart: the transition map at the centre
 
 This file is a part of Tau Ceti's file `TauCeti/Geometry/Manifold/Morse/Stable/ChartChange.lean`,
-as of the commit `ee9a02b7a0` of Tau Ceti, the version that this library is pinned to. It contains
+as of the commit `ee9a02b7a0` of Tau Ceti, from which it was copied. It contains
 the following steps of that file, which Tau Ceti uses there to build the change of negative
 coordinates `TauCeti.MorseChart.negativeChange` between two Morse charts `φ`, `φ'` at the same
 point:

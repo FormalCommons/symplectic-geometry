@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.Covering.Quotient
 import TauCeti.Topology.Algebra.GroupAction.CleanNeighbourhood
+import TauCeti.Topology.Covering.Quotient
 
 /-!
 # Quotient coverings by free actions of finite groups
@@ -18,10 +19,12 @@ Mathlib's `Topology.IsQuotientMap.isQuotientCoveringMap_of_properlyDiscontinuous
 its hypothesis that the space is locally compact. The neighbourhoods whose translates are
 pairwise disjoint are Tau Ceti's clean neighbourhoods (`TauCeti.MulAction.exists_isGClean`).
 
-A quotient covering map stays one when it is precomposed with an equivariant homeomorphism
+A quotient covering map stays one when it is precomposed with a homeomorphism that commutes
+with an action of `G` that the new space already has
 (`IsQuotientCoveringMap.comp_homeomorph_of_map_smul`), such as `Homeomorph.ulift`, which moves the
-covering space to another universe. Tau Ceti's `IsQuotientCoveringMap.comp_homeomorph` instead
-transports the action along the homeomorphism. Mathlib has the composition on the other side,
+covering space to another universe. This is Tau Ceti's `IsQuotientCoveringMap.comp_homeomorph`,
+which transports the action along the homeomorphism, since that transported action is then the
+given one. Mathlib has the composition on the other side,
 `IsQuotientCoveringMap.homeomorph_comp`.
 -/
 
@@ -60,22 +63,10 @@ variable {E E' X G : Type*} [TopologicalSpace E] [TopologicalSpace E'] [Topologi
 /-- A quotient covering map for an action of `G`, precomposed with a `G`-equivariant
 homeomorphism, is a quotient covering map for `G`. -/
 theorem comp_homeomorph_of_map_smul (hf : IsQuotientCoveringMap f G) (φ : E' ≃ₜ E)
-    (hφ : ∀ (g : G) (e : E'), φ (g • e) = g • φ e) : IsQuotientCoveringMap (f ∘ φ) G where
-  __ := hf.toIsQuotientMap.comp φ.isQuotientMap
-  continuous_const_smul g := by
-    have : (g • · : E' → E') = φ.symm ∘ (g • ·) ∘ φ := by
-      funext e
-      simp [← hφ]
-    rw [this]
-    exact φ.symm.continuous.comp ((hf.continuous_const_smul g).comp φ.continuous)
-  apply_eq_iff_mem_orbit {e₁ e₂} := by
-    simp only [Function.comp_apply, hf.apply_eq_iff_mem_orbit, MulAction.mem_orbit_iff, ← hφ,
-      φ.injective.eq_iff]
-  disjoint e := by
-    obtain ⟨U, hU, hdisj⟩ := hf.disjoint (φ e)
-    refine ⟨φ ⁻¹' U, φ.continuous.continuousAt.preimage_mem_nhds hU,
-      fun g ⟨y, ⟨z, hz, hzy⟩, hy⟩ ↦ hdisj g ⟨φ y, ⟨φ z, hz, ?_⟩, hy⟩⟩
-    simp only [← hφ, ← hzy]
+    (hφ : ∀ (g : G) (e : E'), φ (g • e) = g • φ e) : IsQuotientCoveringMap (f ∘ φ) G := by
+  convert hf.comp_homeomorph φ
+  refine MulAction.ext (funext₂ fun g e ↦ φ.injective ?_)
+  exact (hφ g e).trans (φ.toEquiv.apply_symm_apply _).symm
 
 end IsQuotientCoveringMap
 

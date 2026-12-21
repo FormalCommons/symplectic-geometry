@@ -138,8 +138,7 @@ For a partial diffeomorphism `Φ` from `M` to `M'` itself, read as a diffeomorph
 source and its target, the same holds with no lift: this is one direction of Tau Ceti's
 `TauCeti.SmoothForm.mpullback_toDiffeomorphSourceTarget_eq_iff`. The version with a lift is the
 case `Φ.liftOpens` of it, with Tau Ceti's `TauCeti.mpullback_liftOpens_apply_coe` to read the
-pull-back along the lift. The tubular neighbourhood theorem
-`TauCeti.SmoothEmbedding.exists_symplectomorphism_opens_mfderiv_eq` uses that version.
+pull-back along the lift.
 
 A partial diffeomorphism `Φ` from `X` to `M'` can also be read on another manifold `Y`, through an
 injective local diffeomorphism `e : X → Y`: the partial diffeomorphism `e` defines on `X` has an

@@ -92,8 +92,8 @@ those of `D`; those outside `J` record the parameter.
   theorem on `D'`, in the directions `J` and for the datum transported by `familyCubeEquiv`, read
   back on `L × D`. The diffeotopy is the conjugate of the one on `D'`, built from its slices by
   `TauCeti.Diffeotopy.ofContMDiff`, since Tau Ceti's `TauCeti.Diffeotopy.transDiffeomorph` keeps
-  the model and `familyCubeEquiv` changes it. It keeps the parameter, and the bound on the space
-  derivative is `SymplecticGeometry.norm_fderiv_comp_familyCubeEquiv_sub_le`.
+  the model vector space and `familyCubeEquiv` changes it. It keeps the parameter, and the bound
+  on the space derivative is `SymplecticGeometry.norm_fderiv_comp_familyCubeEquiv_sub_le`.
 * `SymplecticGeometry.contDiff_lineMap_fderiv`: for a smooth cutoff `χ` on `L × E`, the
   blend `lineMap G ∂ₓf χ` of a datum is smooth, holonomic where `χ = 1`, equal to `G` where the
   datum is holonomic, and differs from `G` by `‖χ‖ * ‖∂ₓf - G‖`. The two smooth cutoffs below

@@ -12,11 +12,11 @@ public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.CategoryTheory.Sites.LocallyConstant.Basic
 public import TauCeti.CategoryTheory.Sites.Pullback
 public import TauCeti.Topology.Category.TopCat.Opens
+public import TauCeti.Topology.Sheaves.Over
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.PullbackComp
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 public import SymplecticGeometry.Topology.Sheaves.Stalks
-import Mathlib.Topology.Sheaves.Over
 import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!
@@ -95,10 +95,10 @@ isomorphisms together.
   (`stalkPullbackIso_hom_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map_of_comp_eq`), and
   the identity for the composite written as a bundled continuous map
   (`stalkPullbackIso_hom_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map`). For a
-  factorization `q ∘ p` of `U → X → Y`, `TopCat.Sheaf.pullbackComp` followed by the inverse of
-  `pullbackCompSheafRestrictIso` is, on stalks, the identification of the stalks of `F` at the
+  factorization `q ∘ p` of `U → X → Y`, `TopCat.Sheaf.pullbackCompIsoOfEq` followed by the inverse
+  of `pullbackCompSheafRestrictIso` is, on stalks, the identification of the stalks of `F` at the
   equal points `q (p x)` and `f x`
-  (`stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackComp_trans_pullbackCompSheafRestrictIso`).
+  (`stalkPullbackIso_stalkFunctor_map_pullbackCompIsoOfEq_trans_pullbackCompSheafRestrictIso`).
 * `TopologicalSpace.Opens.pullbackCompSheafRestrictIsoRestrictPreimage`: for a continuous map
   `f : X ⟶ Y` and an open `V ⊆ Y`, the pullback along `f` followed by restriction to `f⁻¹(V)` is
   isomorphic to restriction to `V` followed by the pullback along `f⁻¹(V) → V`.
@@ -160,7 +160,7 @@ The proof of `IsLocallyConstantIn.pullback` adapts that of Tau Ceti's
 open `V` of `Y` in place of the fibre product of an étale `V ⟶ Y` with `f`. On `f⁻¹(V)`, the
 restriction of `f^* F` is the pullback along `f⁻¹(V) → V` of the restriction of `F` to `V`, by
 `pullbackCompSheafRestrictIsoRestrictPreimage`, which is built from `pullbackCompSheafRestrictIso`,
-`TopCat.Sheaf.pullbackComp` and Mathlib's
+`TopCat.Sheaf.pullbackCompIsoOfEq` and Mathlib's
 `Topology.IsOpenEmbedding.sheafPullbackIso`, and
 the pullback of a constant sheaf is constant by Tau Ceti's
 `CategoryTheory.Functor.sheafPullbackConstantSheafIso`.
@@ -197,10 +197,8 @@ variable (A : Type v) [Category.{w} A]
 /-- For an open embedding `f : X ⟶ Y`, pushing a sheaf on `X` forward along `f` and then pulling
 it back along the image functor `hf.functor` gives back that sheaf, naturally in the sheaf. -/
 noncomputable def pushforwardCompSheafPushforwardIso :
-    haveI := hf.functor_isContinuous
     TopCat.Sheaf.pushforward A f ⋙ hf.functor.sheafPushforwardContinuous A
       (Opens.grothendieckTopology X) (Opens.grothendieckTopology Y) ≅ 𝟭 (X.Sheaf A) :=
-  haveI := hf.functor_isContinuous
   Functor.sheafPushforwardContinuousComp' hf.functorCompMapIso A _ _ _ ≪≫
     Functor.sheafPushforwardContinuousId _ _
 
@@ -212,7 +210,6 @@ the restriction map of `G` along the equality of `V` with the preimage of its im
 lemma pushforwardCompSheafPushforwardIso_hom_app_hom_app (G : X.Sheaf A) (V : Opens X) :
     ((hf.pushforwardCompSheafPushforwardIso A).hom.app G).hom.app (op V) =
       G.obj.map (eqToHom (Opens.map_functor_eq' f hf V).symm).op := by
-  have := hf.functor_isContinuous
   exact (Category.comp_id _).trans
     (Functor.sheafPushforwardContinuousComp'_hom_app_hom_app _ _ _ _ _ _ _)
 
@@ -222,7 +219,6 @@ the restriction map of `G` along the equality of the preimage of the image of `V
 lemma pushforwardCompSheafPushforwardIso_inv_app_hom_app (G : X.Sheaf A) (V : Opens X) :
     ((hf.pushforwardCompSheafPushforwardIso A).inv.app G).hom.app (op V) =
       G.obj.map (eqToHom (Opens.map_functor_eq' f hf V)).op := by
-  have := hf.functor_isContinuous
   exact (Category.id_comp _).trans
     (Functor.sheafPushforwardContinuousComp'_inv_app_hom_app _ _ _ _ _ _ _)
 
@@ -238,9 +234,8 @@ to the open subset `f(X)` of `Y`, naturally in the sheaf. -/
 noncomputable def sheafPullbackCompPushforwardIso :
     hf.sheafPullback C ⋙ TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom ≅
       (hf.isOpenMap.functor.obj ⊤).sheafRestrict :=
-  haveI := hf.functor_isContinuous
   Functor.sheafPushforwardContinuousComp' (F := Opens.map hf.isoFunctorObjTop.hom)
-    (G := hf.isOpenMap.functor)
+    (G := hf.functor)
     (FG := (hf.isOpenMap.functor.obj ⊤).isOpenEmbedding_ofHom_val.functor)
     (NatIso.ofComponents fun V ↦ eqToIso (hf.functor_obj_map_isoFunctorObjTop_hom V)) _ _ _ _
 
@@ -254,7 +249,6 @@ lemma sheafPullbackCompPushforwardIso_hom_app_hom_app (G : Y.Sheaf C)
     (V : Opens (hf.isOpenMap.functor.obj ⊤)) :
     ((hf.sheafPullbackCompPushforwardIso C).hom.app G).hom.app (op V) =
       G.obj.map (eqToHom (hf.functor_obj_map_isoFunctorObjTop_hom V).symm).op := by
-  have := hf.functor_isContinuous
   exact Functor.sheafPushforwardContinuousComp'_hom_app_hom_app _ _ _ _ _ _ _
 
 /-- On an open `V` of `f(X)`, the inverse of `sheafPullbackCompPushforwardIso` at a sheaf `G` on
@@ -265,7 +259,6 @@ lemma sheafPullbackCompPushforwardIso_inv_app_hom_app (G : Y.Sheaf C)
     (V : Opens (hf.isOpenMap.functor.obj ⊤)) :
     ((hf.sheafPullbackCompPushforwardIso C).inv.app G).hom.app (op V) =
       G.obj.map (eqToHom (hf.functor_obj_map_isoFunctorObjTop_hom V)).op := by
-  have := hf.functor_isContinuous
   exact Functor.sheafPushforwardContinuousComp'_inv_app_hom_app _ _ _ _ _ _ _
 
 end SheafPullback
@@ -611,7 +604,7 @@ noncomputable def pullbackCompSheafRestrictIsoRestrictPreimage (V : Opens Y) :
   -- both maps send a point `x` of `f⁻¹(V)` to `f x`
   ((Opens.map f).obj V).pullbackCompSheafRestrictIso C f
       (g := TopCat.ofHom (f.hom.restrictPreimage V) ≫ V.inclusion') rfl ≪≫
-    (TopCat.Sheaf.pullbackComp C _ V.inclusion').symm ≪≫
+    (TopCat.Sheaf.pullbackCompIsoOfEq C (f := _) (g := V.inclusion') rfl).symm ≪≫
     Functor.isoWhiskerRight (V.isOpenEmbedding.sheafPullbackIso C) _
 
 variable (C) in
@@ -619,7 +612,7 @@ theorem pullbackCompSheafRestrictIsoRestrictPreimage_def (V : Opens Y) :
     pullbackCompSheafRestrictIsoRestrictPreimage C f V =
       ((Opens.map f).obj V).pullbackCompSheafRestrictIso C f
           (g := TopCat.ofHom (f.hom.restrictPreimage V) ≫ V.inclusion') rfl ≪≫
-        (TopCat.Sheaf.pullbackComp C _ V.inclusion').symm ≪≫
+        (TopCat.Sheaf.pullbackCompIsoOfEq C (f := _) (g := V.inclusion') rfl).symm ≪≫
         Functor.isoWhiskerRight (V.isOpenEmbedding.sheafPullbackIso C) _ :=
   (rfl)
 
@@ -925,8 +918,8 @@ theorem stalkPullbackIso_hom_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_ma
   erw [eqToHom_refl, Category.id_comp] at h
   exact h
 
-/-- `TopCat.Sheaf.pullbackComp` followed by the inverse of `pullbackCompSheafRestrictIso`, on
-stalks. Let `U ⊆ X` be open, `f : X → Y` and `p : U → W` continuous, and `q : W ⟶ Y` a continuous
+/-- `TopCat.Sheaf.pullbackCompIsoOfEq` followed by the inverse of `pullbackCompSheafRestrictIso`,
+on stalks. Let `U ⊆ X` be open, `f : X → Y` and `p : U → W` continuous, and `q : W ⟶ Y` a continuous
 map with `q ∘ p` equal to the composite `U → X → Y`. For a sheaf `F` on `Y`, the composite
 isomorphism `p^* q^* F ≅ (q ∘ p)^* F ≅ (f^* F)|_U` acts on stalks at a point `x` of `U` as
 follows: after `TopCat.Sheaf.stalkPullbackIso` for `p` and `q^* F`, its map, followed by
@@ -934,13 +927,13 @@ follows: after `TopCat.Sheaf.stalkPullbackIso` for `p` and `q^* F`, its map, fol
 `stalkPullbackIso` for `q` and `F` at `p x`, then the identification of the stalks of `F` at the
 equal points `q (p x)` and `f x`. -/
 @[reassoc]
-theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackComp_trans_pullbackCompSheafRestrictIso
+theorem stalkPullbackIso_stalkFunctor_map_pullbackCompIsoOfEq_trans_pullbackCompSheafRestrictIso
     {W : TopCat.{u}} (f : C(X, Y)) (U : Opens (TopCat.of X)) (p : C(U, W))
     (q : W ⟶ TopCat.of Y) (hpq : TopCat.ofHom p ≫ q = U.inclusion' ≫ TopCat.ofHom f)
     (F : (TopCat.of Y).Sheaf C) (x : U) :
     (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom p) ((TopCat.Sheaf.pullback C q).obj F) x).hom ≫
         (TopCat.Presheaf.stalkFunctor C x).map
-          ((TopCat.Sheaf.pullbackComp C _ _).app F ≪≫
+          ((TopCat.Sheaf.pullbackCompIsoOfEq C rfl).app F ≪≫
             ((U.pullbackCompSheafRestrictIso C (TopCat.ofHom f) hpq.symm).app F).symm).hom.hom ≫
         (U.sheafRestrictStalkIso ((TopCat.Sheaf.pullback C (TopCat.ofHom f)).obj F) x).hom ≫
         (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom f) F x).inv =
@@ -951,13 +944,14 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackComp_trans_pullbackCo
   have K :=
     (stalkPullbackIso_hom_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map_of_comp_eq_assoc
       f U hpq.symm F x ((TopCat.Presheaf.stalkFunctor C x).map
-        ((TopCat.Sheaf.pullbackComp C (TopCat.ofHom p) q).inv.app F).hom)).trans
+        ((TopCat.Sheaf.pullbackCompIsoOfEq C (f := TopCat.ofHom p) (g := q) rfl).inv.app
+          F).hom)).trans
     ((Category.assoc _ _ _).trans (whisker_eq _
-      (TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackComp_inv_app
+      (TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app
         (TopCat.ofHom p) q F x)))
   -- the stalk maps of the composite and of its inverse cancel
   have hΦ := Functor.map_inv_hom' (sheafToPresheaf _ _ ⋙ TopCat.Presheaf.stalkFunctor C x)
-    ((TopCat.Sheaf.pullbackComp C (TopCat.ofHom p) q).app F ≪≫
+    ((TopCat.Sheaf.pullbackCompIsoOfEq C (f := TopCat.ofHom p) (g := q) rfl).app F ≪≫
       ((U.pullbackCompSheafRestrictIso C (TopCat.ofHom f) hpq.symm).app F).symm)
   rw [Functor.comp_map, Functor.comp_map, ObjectProperty.ι_map, ObjectProperty.ι_map,
     Iso.trans_inv, Iso.symm_inv, ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp,
@@ -973,7 +967,7 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackComp_trans_pullbackCo
       (TopCat.Presheaf.stalkFunctor C x).map
         ((U.pullbackCompSheafRestrictIso C (TopCat.ofHom f) hpq.symm).app F).hom.hom ≫
       (TopCat.Presheaf.stalkFunctor C x).map
-        ((TopCat.Sheaf.pullbackComp C (TopCat.ofHom p) q).app F).inv.hom :=
+        ((TopCat.Sheaf.pullbackCompIsoOfEq C (f := TopCat.ofHom p) (g := q) rfl).app F).inv.hom :=
     (eqToHom_comp_iff _ _ _).1 K.symm
   refine (Iso.eq_inv_comp _).2 ?_
   -- The goal is not type correct at reducible transparency, so `hK` and `hΦ` cannot be used by

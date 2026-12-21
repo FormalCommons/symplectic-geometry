@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BoxTransition
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelCrossing
 public import SymplecticGeometry.Analysis.Normed.Operator.LipschitzFamily
+import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.LinearAlgebra.Projection
 
 /-!
@@ -244,12 +245,10 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
   -- A ball around `z₁`, in the target of `B.q`, on which the time-`T` map lands in the source
   -- of `B'.q`.
   have hz₁t : z₁ ∈ B.q.target := hρq (mem_closedBall_zero_iff.2 hzρ.le)
-  have hTs : φ T (B.q.symm z₁) ∈ B'.q.source := by
-    rw [hT]
-    exact B'.q.map_target (hρq' (mem_closedBall_zero_iff.2 hz'.le))
+  obtain ⟨hTs, hFc, -, -⟩ := (negGradientFlow g hf).mem_source_and_continuousAt_comp_comp_symm hz₁t
+    (hρq' (mem_closedBall_zero_iff.2 hz'.le)) hT
   have hN : (φ T ∘ B.q.symm) ⁻¹' B'.q.source ∩ B.q.target ∈ 𝓝 z₁ :=
-    inter_mem (((φ.continuous continuous_const continuous_id).continuousAt.comp
-      (B.q.continuousAt_symm hz₁t)).preimage_mem_nhds (B'.q.open_source.mem_nhds hTs))
+    inter_mem (hFc.preimage_mem_nhds (B'.q.open_source.mem_nhds hTs))
       (B.q.open_target.mem_nhds hz₁t)
   obtain ⟨r, hr, hrN⟩ := Metric.mem_nhds_iff.1 hN
   -- The radius `R` of the ball around `e z` in `ker B.P` on which the graphs are carried.
@@ -288,7 +287,7 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
       hzρ hPz hz' hPz' hT hΨ hV hC hR (Real.exp_pos (-T₀)) hkc hk
   -- For small `τ` the graphs stay within `r / 4` of `ker B.P`.
   obtain ⟨ε, hε, hεk⟩ := mem_nhdsGE_iff_exists_Ico_subset.1
-    (eventuallyFlatOn_iff.1 hk (r / 4).toNNReal (Real.toNNReal_pos.2 (by linarith)))
+    (hk.eventually_norm_le (by linarith : (0 : ℝ) < r / 4))
   set τ₂ := min (min τ₀ (ε / 2)) (Real.exp (-T₀))
   have hτ₂ : 0 < τ₂ := lt_min (lt_min hτ₀ (half_pos hε)) (Real.exp_pos _)
   have hτ₂₀ : Icc 0 τ₂ ⊆ Icc 0 τ₀ :=
@@ -310,10 +309,8 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
     have hFu : (B'.q ∘ φ T ∘ B.q.symm) ((k τ p u : E) + u) = (Γ τ p s w : E) + w := by
       rw [hΨ, LinearEquiv.symm_apply_eq] at hΨu
       simpa [Submodule.coe_prodEquivOfIsCompl'] using hΨu
-    have hsmallk : ‖k τ p u‖ ≤ r / 4 := by
-      have := ((hεk ⟨hτ.1, hτ.2.trans_lt ((min_le_left _ _).trans_lt
-        ((min_le_right _ _).trans_lt (half_lt_self hε)))⟩) p hp).2 u huR
-      rwa [Real.coe_toNNReal _ (by linarith)] at this
+    have hsmallk : ‖k τ p u‖ ≤ r / 4 := hεk ⟨hτ.1, hτ.2.trans_lt ((min_le_left _ _).trans_lt
+      ((min_le_right _ _).trans_lt (half_lt_self hε)))⟩ p hp u huR
     have hmem : (k τ p u : E) + u ∈ ball z₁ r := by
       rw [mem_ball_iff_norm]
       have hu' : ‖(u : E) - z₁‖ ≤ r / 2 := by
@@ -397,12 +394,9 @@ private theorem exists_eq_of_mem_closedBall_exits
         (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm
         (B'.q (φ T (B.q.symm y))) := ⟨_, rfl⟩
   have hz₁t : z₁ ∈ B.q.target := hρq (mem_closedBall_zero_iff.2 hzρ.le)
-  have hz't : z' ∈ B'.q.target := hρq' (mem_closedBall_zero_iff.2 hz'.le)
-  have hTs : φ T (B.q.symm z₁) ∈ B'.q.source := by
-    rw [hT]
-    exact B'.q.map_target hz't
-  have hFc : ContinuousAt (φ T ∘ B.q.symm) z₁ :=
-    (φ.continuous continuous_const continuous_id).continuousAt.comp (B.q.continuousAt_symm hz₁t)
+  obtain ⟨hTs, hFc, hF'c, hFz⟩ := (negGradientFlow g hf).mem_source_and_continuousAt_comp_comp_symm
+    hz₁t (hρq' (mem_closedBall_zero_iff.2 hz'.le)) hT
+  simp only [comp_apply] at hFz
   have hsymm : Continuous (Submodule.prodEquivOfIsCompl _ _
       (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm :=
     LinearMap.continuous_of_finiteDimensional ((Submodule.prodEquivOfIsCompl _ _
@@ -410,11 +404,11 @@ private theorem exists_eq_of_mem_closedBall_exits
         E →ₗ[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E))
   have hGc : ContinuousAt G z₁ := by
     rw [hG_def]
-    exact hsymm.continuousAt.comp ((B'.q.continuousAt hTs).comp (f := φ T ∘ B.q.symm) hFc)
+    exact hsymm.continuousAt.comp (f := B'.q ∘ φ T ∘ B.q.symm) hF'c
   have hG0 : G z₁ = (⟨z', hPz'⟩, 0) := by
     rw [hG_def]
     dsimp only
-    rw [hT, B'.q.right_inv hz't]
+    rw [hFz]
     exact Submodule.prodEquivOfIsCompl_symm_apply_left _ _ _ ⟨z', hPz'⟩
   -- Near `z₁`, the transition is defined and its image is as close to `(z', 0)` as needed.
   have hP : Continuous (Submodule.projectionOnto _ C hC) :=
@@ -455,7 +449,7 @@ private theorem exists_eq_of_mem_closedBall_exits
       field_simp
     nlinarith
   obtain ⟨ε₀, hε₀, hε₀h⟩ := mem_nhdsGE_iff_exists_Ico_subset.1
-    (eventuallyFlatOn_iff.1 hsmall η.toNNReal (Real.toNNReal_pos.2 hη))
+    (hsmall.eventually_norm_le hη)
   obtain ⟨ke, hke, hkele⟩ : ∃ ke : ℝ, 0 ≤ ke ∧
       ∀ x, ‖B.unstableEquivKer x‖ ≤ ke * ‖x‖ :=
     ⟨_, ContinuousLinearMap.opNorm_nonneg _,
@@ -470,10 +464,8 @@ private theorem exists_eq_of_mem_closedBall_exits
     calc ‖v‖ = ‖(v - z) + z‖ := by rw [sub_add_cancel]
       _ ≤ ‖v - z‖ + ‖z‖ := norm_add_le _ _
       _ ≤ δ := by linarith [hvz.trans ((min_le_left _ _).trans (min_le_right _ _))]
-  have hhη : ‖h p τ v‖ ≤ η := by
-    have := ((hε₀h ⟨hτ.1, hτ.2.trans_lt ((min_le_right _ _).trans_lt
-      (half_lt_self hε₀))⟩) p hp).2 v hvδ
-    rwa [Real.coe_toNNReal _ hη.le] at this
+  have hhη : ‖h p τ v‖ ≤ η :=
+    hε₀h ⟨hτ.1, hτ.2.trans_lt ((min_le_right _ _).trans_lt (half_lt_self hε₀))⟩ p hp v hvδ
   have hz₁ : B.addL (0, z) = z₁ := by
     rw [NegGradientBoxChart.addL_apply_eq_add]
     simp [z₁]
@@ -731,9 +723,8 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
   · obtain ⟨hu, hs'⟩ := hΓu p hp s hs (eU v) (hmaps hv)
     refine ⟨by rwa [hread], fun hv0 ↦ ?_⟩
     subst hv0
-    have h1 := hs' (map_zero _)
     rw [hread]
-    simpa only [map_zero, ZeroMemClass.coe_zero, add_zero] using h1
+    simpa only [map_zero, ZeroMemClass.coe_zero, add_zero] using hs' (map_zero _)
   · obtain ⟨G, hG⟩ := hΓhomeo p hp
     refine ⟨G.trans (B'.stableEquivRange.toHomeomorph.symm.subtype fun x ↦ by simp),
       fun s ↦ ?_⟩
@@ -742,9 +733,10 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
     rw [map_zero, heS', ContinuousLinearEquiv.coe_symm_toHomeomorph]
   · -- `Ψ (0, z) = (z', 0)`, so `z' = G s₀`, and `s₀ = 0` by the slice clause.
     obtain ⟨G, hG⟩ := hΓhomeo p hp
+    obtain ⟨-, -, -, hFz⟩ := (negGradientFlow g hf).mem_source_and_continuousAt_comp_comp_symm
+      (hρq (mem_closedBall_zero_iff.2 hzρ.le)) (hρq' (mem_closedBall_zero_iff.2 hz'.le)) hT
     obtain ⟨s₀, hs₀⟩ := G.surjective ⟨⟨z', hPz'⟩, ⟨_, ⟨_, mem_closedBall_self hρ₁.le, rfl⟩, by
-      rw [hΨ, Function.comp_apply, Function.comp_apply, Submodule.coe_prodEquivOfIsCompl',
-        Submodule.coe_zero, zero_add, hT, B'.q.right_inv (hρq' (mem_closedBall_zero_iff.2 hz'.le))]
+      rw [hΨ, Submodule.coe_prodEquivOfIsCompl', Submodule.coe_zero, zero_add, hFz]
       exact Submodule.prodEquivOfIsCompl_symm_apply_left _ _ _ ⟨z', hPz'⟩⟩, by simp [hδ₁.le]⟩
     have hs₀0 := (Submodule.projectionOnto_apply_eq_iff_sub_mem hC).2
       (hΓslice 0 (left_mem_Icc.2 hτ₀.le) p hp s₀ s₀.property 0 (mem_closedBall_self hδ₁.le))

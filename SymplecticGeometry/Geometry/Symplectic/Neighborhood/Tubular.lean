@@ -8,13 +8,10 @@ module
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.MFDeriv
-import SymplecticGeometry.Geometry.Symplectic.Moser.Relative
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
+import TauCeti.Geometry.Symplectic.Manifold.PrescribedDerivative
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Topology.Sets.Opens
-import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
-import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 
 /-!
 # Symplectomorphisms of neighbourhoods with a prescribed derivative
@@ -34,15 +31,15 @@ derivative that the errata [McDuffSalamon2019Errata] add to the relative Moser l
 ## Proof
 
 `TauCeti.SmoothEmbedding.exists_diffeomorph_opens_mfderiv_eq` gives a diffeomorphism
-`ψ' : U₀ ≃ U₁` with `ψ' ∘ f₀ = f₁` and derivative `A q` at `f₀ q`. Since each `A q` is
-symplectic, `ψ'^* ω₁` and `ω₀` agree on the whole tangent space of `U₀` at each point `f₀ q`
-(`TauCeti.SmoothTwoForm.coe_mpullback_apply_eq_of_mfderiv_eq`).
-The relative Moser theorem `TauCeti.SmoothEmbedding.exists_diffeomorph_opens_of_eq_along`,
-applied on `U₀` along `f₀` with image restricted to `U₀`, gives a diffeomorphism `χ` between
-open subsets of `U₀` that pulls `ψ'^* ω₁` back to `ω₀`, fixes `f₀ (Q)` and has derivative the
-identity there. Then `ψ = ψ' ∘ χ`, read as a diffeomorphism between open subsets of `M₀` and
-`M₁`, and `PartialDiffeomorph.mpullback_toDiffeomorphSourceTarget_liftOpens` turns the
-equality of forms on the source of `ψ' ∘ χ` into the equality of restricted forms for `ψ`.
+`ψ' : U₀ ≃ U₁` with `ψ' ∘ f₀ = f₁` and derivative `A q` at `f₀ q`. Read as a partial
+diffeomorphism `Ψ` from `M₀` to `M₁` with source `U₀`, its differential at each point `f₀ q` is the
+linear symplectomorphism `A q`. Tau Ceti's
+`TauCeti.SmoothTwoForm.exists_diffeomorph_opens_mfderiv_eq_of_eval₂_eq`, which asks for second
+countability of the source `M₀` only, then corrects `Ψ` by the relative Moser theorem to a
+diffeomorphism of neighbourhoods that pulls `ω₁` back to `ω₀` and agrees with `Ψ` to first order
+along `f₀ (Q)`. Its statement for a given family `A`, Tau Ceti's
+`TauCeti.SmoothTwoForm.exists_diffeomorph_opens_mfderiv_eq`, also asks `M₁` to be second
+countable; the theorem here does not.
 
 ## Main results
 
@@ -104,92 +101,36 @@ theorem exists_symplectomorphism_opens_mfderiv_eq [SecondCountableTopology M₀]
         SmoothForm.mpullback (Subtype.val : U₀ → M₀) contMDiff_subtypeVal ω₀ := by
   obtain ⟨U₀, U₁, ψ', hψ'⟩ := exists_diffeomorph_opens_mfderiv_eq f₀ f₁ A hA hAf
   choose hfU hψ'f hψ'd using hψ'
-  -- The forms `ω₀` and `ψ'^* ω₁` on `U₀`, and `f₀` as an embedding into `U₀`.
-  set σ₀ := SmoothForm.mpullback (Subtype.val : U₀ → M₀) contMDiff_subtypeVal ω₀
-  set σ₁ := SmoothForm.mpullback ψ' ψ'.contMDiff
-    (SmoothForm.mpullback (Subtype.val : U₁ → M₁) contMDiff_subtypeVal ω₁)
-  set g := f₀.codRestrict U₀ hfU
-  have hg (q : Q) : g q = ⟨f₀ q, hfU q⟩ := Subtype.ext (f₀.val_codRestrict_apply U₀ hfU q)
-  -- Since `A q` is symplectic, the two forms agree at `f₀ q`.
-  have heq (q : Q) : σ₁.val (g q) = σ₀.val (g q) := by
-    rw [hg q]
-    exact SmoothTwoForm.coe_mpullback_apply_eq_of_mfderiv_eq ψ'.contMDiff _ _ (A q)
-      (hω₀.isNondegenerate.isSymplectomorphism_mpullback_subtypeVal hω₁.isNondegenerate
-        (hψ'f q) (A q) (hAω q)) rfl (hψ'd q)
-  obtain ⟨V₀, V₁, χ, hχf, hχ⟩ := g.exists_diffeomorph_opens_of_eq_along
-    (hω₀.isClosed.mpullback _ _) ((hω₁.isClosed.mpullback _ _).mpullback _ _)
-    (fun q ↦ (SmoothTwoForm.nondegenerate_bilinFormAt_mpullback_subtype_val_iff _).2
-      (hω₀.isNondegenerate.nondegenerate_bilinFormAt _)) heq
-  choose hgV hχfix hχd using hχf
   rcases isEmpty_or_nonempty Q with hQ | ⟨⟨q₀⟩⟩
   · -- Without points to work along, the empty open sets will do.
     exact ⟨⊥, ⊥, Diffeomorph.ofIsEmpty, fun q ↦ (hQ.false q).elim, Subsingleton.elim _ _⟩
-  have hU₀ : Nonempty U₀ := ⟨g q₀⟩
-  have hV₀ : Nonempty V₀ := ⟨⟨g q₀, hgV q₀⟩⟩
-  -- `ψ = ψ' ∘ χ`, first as a partial diffeomorphism of `U₀` into `U₁`, then read in `M₀` and `M₁`,
-  -- and finally as a diffeomorphism between the source and the target.
-  let χ' : PartialDiffeomorph I₀ I₀ U₀ U₀ ∞ := χ.toPartialDiffeomorph.liftOpens hV₀
-  let Θ' : PartialDiffeomorph I₀ I₁ U₀ U₁ ∞ := χ'.trans ψ'.toPartialDiffeomorph
-  let Θ : PartialDiffeomorph I₀ I₁ M₀ M₁ ∞ := Θ'.liftOpens hU₀
-  let ψ := Θ.toDiffeomorphSourceTarget
-  have hχχ' : Subtype.val ∘ ⇑χ = ⇑χ' ∘ Subtype.val :=
-    funext fun w ↦ by simp [χ']
-  have hΘ' : ⇑Θ' = ⇑ψ' ∘ ⇑χ' := by simp [Θ']
-  have hχ'source (w : V₀) : (w : U₀) ∈ χ'.source :=
-    (χ.toPartialDiffeomorph_liftOpens_source hV₀).symm.subset w.property
-  have hΘ'source {y : U₀} (hy : y ∈ χ'.source) : y ∈ Θ'.source := by
-    simp [Θ', hy]
-  -- At the points of `f₀ (Q)`, `χ'` is the identity, with identity derivative.
-  have hχ'fix (q : Q) : χ' (g q) = g q :=
-    (congrFun hχχ' ⟨g q, hgV q⟩).symm.trans (hχfix q)
-  have hχ'd (q : Q) : mfderiv I₀ I₀ χ' (g q) = ContinuousLinearMap.id ℝ _ :=
-    (Manifold.mfderiv_eq_id_iff_of_comp_subtype_val hχχ').1 (hχd q)
-  have hgΘ (q : Q) : f₀ q ∈ Θ.source := by
-    rw [PartialDiffeomorph.liftOpens_source]
-    exact ⟨g q, hΘ'source (hχ'source ⟨g q, hgV q⟩), f₀.val_codRestrict_apply U₀ hfU q⟩
-  refine ⟨_, _, ψ, fun q ↦ ⟨hgΘ q, ?_, ?_⟩, ?_⟩
-  · -- `ψ (f₀ q) = ψ' (χ' (f₀ q)) = ψ' (f₀ q) = f₁ q`.
-    have h := congrFun (Θ'.liftOpens_comp_subtypeVal hU₀) (g q)
-    rw [Function.comp_apply, Function.comp_apply, f₀.val_codRestrict_apply U₀ hfU q] at h
-    rw [Θ.toDiffeomorphSourceTarget_apply_coe, h, hΘ', Function.comp_apply, hχ'fix, hg q,
-      hψ'f q]
-  · -- The derivative of `ψ` at `f₀ q` is that of `ψ' ∘ χ'`, that is, of `ψ'`.
-    have hfix := hχ'fix q
-    have hd := hχ'd q
-    have hs : (⟨f₀ q, hfU q⟩ : U₀) ∈ χ'.source := by
-      rw [← hg q]
-      exact hχ'source ⟨g q, hgV q⟩
-    rw [hg q] at hfix hd
-    refine ContinuousLinearMap.ext fun v ↦ ?_
-    have h₁ : mfderiv I₀ I₁ ψ ⟨f₀ q, hgΘ q⟩ v = mfderiv I₀ I₁ Θ (f₀ q) v :=
-      Θ.mfderiv_toDiffeomorphSourceTarget_apply _ v
-    have hdu (u : TangentSpace I₀ (⟨f₀ q, hfU q⟩ : U₀)) : mfderiv I₀ I₀ χ' ⟨f₀ q, hfU q⟩ u = u := by
-      rw [hd]
-      exact ContinuousLinearMap.id_apply u
-    have h₃ : mfderiv I₀ I₁ Θ' ⟨f₀ q, hfU q⟩ =
-        (A q : TangentSpace I₀ (f₀ q) →L[ℝ] TangentSpace I₁ (f₁ q)) := by
-      refine ContinuousLinearMap.ext fun u ↦ ?_
-      rw [hΘ', mfderiv_comp_apply _ (ψ'.contMDiff.mdifferentiableAt (by simp))
-        (χ'.mdifferentiableAt (by simp) hs), hdu, hfix, hψ'd q]
-      -- The two sides differ only in the base points of the tangent spaces, which are `E₁`.
-      rfl
-    -- The vector `v` is tangent to the source of `Θ`; read it as tangent to `U₀`.
-    rw [h₁, Θ'.mfderiv_liftOpens_apply_coe ⟨f₀ q, hfU q⟩ v, h₃]
-    rfl
-  · -- At a point `y` of the source of `Θ'`, `Θ'^* ω₁` is `χ^* ψ'^* ω₁` at the point of `V₀`
-    -- that `y` is.
-    refine Θ'.mpullback_toDiffeomorphSourceTarget_liftOpens hU₀ fun y hy ↦ ?_
-    have hyχ : y ∈ χ'.source := by simpa [Θ'] using hy
-    obtain ⟨w, hwy⟩ : ∃ w : V₀, (w : U₀) = y :=
-      ⟨⟨y, (χ.toPartialDiffeomorph_liftOpens_source hV₀).subset hyχ⟩, rfl⟩
-    have h := congrFun (congrArg Subtype.val hχ) w
-    rw [SmoothForm.coe_mpullback_subtype_val_apply, SmoothForm.coe_mpullback_subtype_val_apply] at h
-    rw [hΘ', mpullback_comp_at (χ'.mdifferentiableAt (by simp) hyχ)
-        (ψ'.contMDiff.mdifferentiableAt (by simp)), ← hwy,
-      mpullback_liftOpens_apply_coe χ.toPartialDiffeomorph _ w]
-    simp only [SmoothForm.coe_mpullback] at h
-    rw [Diffeomorph.coe_toPartialDiffeomorph]
+  have hU₀ : Nonempty U₀ := ⟨⟨f₀ q₀, hfU q₀⟩⟩
+  -- `ψ'`, read as a partial diffeomorphism from `M₀` to `M₁` with source `U₀`.
+  let Ψ : PartialDiffeomorph I₀ I₁ M₀ M₁ ∞ := ψ'.toPartialDiffeomorph.liftOpens hU₀
+  have hsrc (q : Q) : f₀ q ∈ Ψ.source := by
+    rw [ψ'.toPartialDiffeomorph_liftOpens_source hU₀]
+    exact hfU q
+  have hΨf (q : Q) : Ψ (f₀ q) = f₁ q :=
+    (congrFun (ψ'.toPartialDiffeomorph.liftOpens_comp_subtypeVal hU₀) ⟨f₀ q, hfU q⟩).trans <| by
+      rw [Function.comp_apply, Diffeomorph.coe_toPartialDiffeomorph]
+      exact hψ'f q
+  have hΨd (q : Q) (v : TangentSpace I₀ (f₀ q)) : mfderiv I₀ I₁ Ψ (f₀ q) v = A q v := by
+    have h := ψ'.toPartialDiffeomorph.mfderiv_liftOpens_apply_coe (⟨f₀ q, hfU q⟩ : U₀) v
+    rw [Diffeomorph.coe_toPartialDiffeomorph, hψ'd q] at h
     exact h
+  -- Since each `A q` is symplectic, so is the differential of `Ψ` along `f₀ (Q)`, and Tau Ceti's
+  -- relative Moser theorem with prescribed differential corrects `Ψ`.
+  obtain ⟨V₀, V₁, φ, hφ, hpull⟩ := SmoothTwoForm.exists_diffeomorph_opens_mfderiv_eq_of_eval₂_eq
+    f₀ hω₀.isClosed (fun q ↦ hω₀.isNondegenerate.nondegenerate_bilinFormAt _) hω₁.isClosed Ψ
+    hsrc fun q v w ↦ by
+      rw [hΨd, hΨd]
+      refine (SmoothForm.eval₂_congr_basePoint ω₁ (hΨf q) (A q v) (A q w)).trans ?_
+      have h := (hAω q).apply v w
+      simp only [SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply] at h
+      exact h
+  refine ⟨V₀, V₁, φ, fun q ↦ ?_, hpull⟩
+  obtain ⟨h, hφf, hφd⟩ := hφ q
+  exact ⟨h, hφf.trans (hΨf q), ContinuousLinearMap.ext fun v ↦ (hφd v).trans (hΨd q v)⟩
 
 end TauCeti.SmoothEmbedding
 

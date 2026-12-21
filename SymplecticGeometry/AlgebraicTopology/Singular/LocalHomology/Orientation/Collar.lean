@@ -24,8 +24,8 @@ import TauCeti.Topology.Homeomorph.Action
 Let `S` be a manifold modelled on the half-space `𝓡∂ (m + 2)`, so of dimension at least two,
 oriented by `o`, and let `c : ∂S × [0, 1) → S` be a smooth collar (`TauCeti.SmoothCollar`).
 Tau Ceti's homological orientations need a boundaryless model, so the interior of `S` is oriented
-by the restriction of `o` to the charted interior, re-modelled on `ℝ^(m + 2)`:
-`(o.restrict ((𝓡∂ (m + 2)).interiorOpens S)).toInterior`. For a surface (`m = 0`) this is an
+by the orientation that `o` induces on the charted interior, modelled on `ℝ^(m + 2)`:
+Tau Ceti's `o.interior`. For a surface (`m = 0`) this is an
 orientation of the kind that `TauCeti.Manifold.Orientation.boundaryMaslovIndex` takes. The
 boundary carries Tau Ceti's outward-first orientation `TauCeti.boundaryOrientation o`, and the
 interior `(0, 1)` of the depth interval the restriction of its standard orientation.
@@ -117,15 +117,13 @@ theorem localHomologyMap_interiorMap_localHomologyCross_toHomologicalOrientation
         (m + 1 + 1)
       (localHomologyCross {y} {t} (m + 1) 1
         (((boundaryOrientation o).toHomologicalOrientation finrank_euclideanSpace_fin y).val ⊗ₜ
-          (((normalIioOpensOrientation 1).restrict
-            ((𝓡∂ 1).interiorOpens (normalIioOpens 1))).toInterior.toHomologicalOrientation
+          ((normalIioOpensOrientation 1).interior.toHomologicalOrientation
               finrank_euclideanSpace_fin t).val)) =
-      -((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
+      -(o.interior.toHomologicalOrientation
           finrank_euclideanSpace_fin (c.interiorMap (y, t))).val := by
   set oB := boundaryOrientation o
-  set oI := ((normalIioOpensOrientation 1).restrict
-    ((𝓡∂ 1).interiorOpens (normalIioOpens 1))).toInterior
-  set oS := (o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior
+  set oI := (normalIioOpensOrientation 1).interior
+  set oS := o.interior
   -- The collar sign `(-1) ^ (m + 2)` and the Koszul sign `(-1) ^ (m + 1)` multiply to `-1`.
   have hsign := c.orientationSign_interiorMap o hk (y, t)
   rw [← normalIioOpensOrientation_one] at hsign
@@ -191,7 +189,7 @@ theorem localHomologyMap_localHomologyCross_pathPairHom (hk : k ≠ 0)
       localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.subtypeVal _)
         (fun _ hq ↦ Subtype.ext ((Set.mem_singleton_iff.1 hq).trans
           (c.coe_interiorMap_apply (y, t)).symm)) (m + 1 + 1)
-        ((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
+        (o.interior.toHomologicalOrientation
           finrank_euclideanSpace_fin (c.interiorMap (y, t))).val := by
   -- Read in `[0, 1)`, the local orientation of the depth interval at `t` is minus the path class.
   have hI := coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom t τ h₀ h₁
@@ -205,8 +203,7 @@ theorem localHomologyMap_localHomologyCross_pathPairHom (hk : k ≠ 0)
   have hnat := ConcreteCategory.congr_hom
     (localHomologyCross_comp_localHomologyMap (ContinuousMap.id _) j hid hj (m + 1) 1)
     (((boundaryOrientation o).toHomologicalOrientation finrank_euclideanSpace_fin y).val ⊗ₜ
-      (((normalIioOpensOrientation 1).restrict
-        ((𝓡∂ 1).interiorOpens (normalIioOpens 1))).toInterior.toHomologicalOrientation
+      ((normalIioOpensOrientation 1).interior.toHomologicalOrientation
           finrank_euclideanSpace_fin t).val)
   rw [localHomologyMap_eq_id (ModuleCat.of ℤ (ULift.{0} ℤ)) rfl hid] at hnat
   simp only [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
@@ -355,7 +352,7 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass [C
     localHomologyRestriction (ModuleCat.of ℤ (ULift.{0} ℤ))
         (singleton_subset_iff.2 (notMem_compl_iff.1 (c.isCollar_complCollar.apply_half_notMem z)))
         (m + 1 + 1)
-      (((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
+      ((o.interior.toHomologicalOrientation
           finrank_euclideanSpace_fin).fundamentalClassRel finrank_euclideanSpace_fin
         ((𝓡∂ (m + 1 + 1)).isOpenEmbedding_subtypeVal_interior S)
         (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior c.isCollared) =
@@ -406,7 +403,7 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass [C
       localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.subtypeVal _)
         (fun _ hq ↦ Subtype.ext ((mem_singleton_iff.1 hq).trans
           ((c.coe_interiorMap_apply (y, t)).trans hpq).symm)) (m + 1 + 1)
-        ((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
+        (o.interior.toHomologicalOrientation
           finrank_euclideanSpace_fin (c.interiorMap (y, t))).val := by
     rintro _ rfl
     exact hC
@@ -414,14 +411,14 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass [C
   have hL : ∀ (p : S) (hpx : (c.interiorMap (y, t) : S) = p)
       (hp' : ({p} : Set S) ⊆ range (Subtype.val : (𝓡∂ (m + 1 + 1)).interior S → S)),
       localHomologyRestriction (ModuleCat.of ℤ (ULift.{0} ℤ)) hp' (m + 1 + 1)
-        (((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
+        ((o.interior.toHomologicalOrientation
           finrank_euclideanSpace_fin).fundamentalClassRel finrank_euclideanSpace_fin
         ((𝓡∂ (m + 1 + 1)).isOpenEmbedding_subtypeVal_interior S)
         (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior c.isCollared) =
       localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.subtypeVal _)
         (T := {p})
         (fun _ hq ↦ Subtype.ext ((mem_singleton_iff.1 hq).trans hpx.symm)) (m + 1 + 1)
-        ((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
+        (o.interior.toHomologicalOrientation
           finrank_euclideanSpace_fin (c.interiorMap (y, t))).val := by
     rintro _ rfl hp'
     rw [HomologicalOrientation.localHomologyRestriction_fundamentalClassRel,

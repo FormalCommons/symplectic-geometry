@@ -9,11 +9,11 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.HomotopyKSheaf
 public import TauCeti.Geometry.Manifold.Boundary.Charts
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
-import SymplecticGeometry.Topology.Constructions.ULift
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Closed
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 import TauCeti.Geometry.Manifold.Corners.RangeChart
+import TauCeti.Topology.Homeomorph.ULift
 
 /-!
 # Tame boundary subsets and their local homology
