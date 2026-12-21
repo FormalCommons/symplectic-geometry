@@ -91,8 +91,6 @@ theorem mpullback_smul_areaForm (g : Circle) :
   exact (imInnerSymplecticForm (𝕃 k)).mpullback_smul_constSmooth (𝓡 1)
     (imInnerSymplecticForm_smul_smul g)
 
-attribute [local instance] finrank_real_complex_fact' LieGroup.minSmoothness_of_isRCLikeNormedField
-
 /-! ### The moment map -/
 
 variable (k) in

@@ -16,7 +16,6 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.GaugeCurvature
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
 import TauCeti.Geometry.Manifold.VectorBundle.Associated.CovariantDerivative.Curvature
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.MomentMap
 import TauCeti.Geometry.Manifold.MFDeriv.Inner
 public import SymplecticGeometry.Topology.FiberBundle.Circle
 

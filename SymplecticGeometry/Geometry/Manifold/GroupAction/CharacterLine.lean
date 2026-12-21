@@ -35,8 +35,9 @@ takes.
 * `TauCeti.CharacterLine.instContMDiffSMulIdZPow`: the circle acts smoothly on the line of the
   character `z ↦ zᵏ`.
 * `TauCeti.CharacterLine.fundamentalVectorField_circlePeriodOneGenerator`,
-  `TauCeti.CharacterLine.fundamentalVectorField_apply`: the fundamental
-  vector field of `ξ₁` at `z` is `2πi k z`, and that of `ξ` is `2πi k ξ₁*(ξ) z`.
+  `TauCeti.CharacterLine.fundamentalVectorField_apply`: the fundamental vector field of `ξ₁` at
+  `z` is `2πi k z`, and that of `ξ` is `2πi k ξ₁*(ξ) z`, where `ξ₁*` is
+  `SymplecticGeometry.circlePeriodOneCoord`.
 * `TauCeti.CharacterLine.fundamentalLinearMap_smul_circleLieGenerator`: the infinitesimal
   action of `r • ξ₀` is multiplication by `i k r`.
 * `TauCeti.CharacterLine.fundamentalLinearMap_eq_circleLieGeneratorEquiv_symm_smul`: the same,
@@ -76,8 +77,6 @@ instance instContMDiffSMulIdZPow {n : ℕ∞ω} :
 section FundamentalVectorField
 
 open SymplecticGeometry Real Complex
-
-attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 
 /-- The orbit of `z` under the one-parameter subgroup of `circlePeriodOneGenerator` is
 `t ↦ exp (2πi k t) z`. -/
