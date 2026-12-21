@@ -53,6 +53,17 @@ one family of parameters then carries the data of every cylinder of every trajec
   at `p` read at `z + (a, k)`, for any integer `k`, are those at any `p'` with
   `φ p' = simplexFlow n a (φ p)` read at `z`. Both follow from the link with flow lines, applied
   to the flow line through `φ p`, and the second also from the periodicity of `σ.H` in time.
+* `Floer.JHSimplex.contDiffOn_almostComplexInChartAt_uncurry_cylinderJ`,
+  `Floer.JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt`: if the parameter
+  space is a normed space and `φ` is `Cᵏ` (`Cᵏ⁺¹` for the Hamiltonians, on an open set `U`), the
+  structures and the Hamiltonian vector fields, read in the charts of `M`, are `Cᵏ` jointly in
+  `(p, z) ∈ U × ℝ²` and the point of the chart. For `k = 2` these, with Tau Ceti's
+  `TauCeti.SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_zero` for the `ds` part, are
+  the regularity hypotheses of the parametric compactness theorem on `U × ℝ²`. The flow is smooth
+  on `ℝ` times the simplex (`Floer.contDiffOn_simplexFlow`), so the data are the smooth extensions
+  of `σ.J` and `σ.H` composed with a smooth map into the simplex, as in
+  `Floer.JHSimplex.exists_pos_forall_le_energy`; the vector fields then follow from Tau Ceti's
+  `TauCeti.SmoothTwoForm.IsNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt`.
 
 ## References
 
@@ -152,6 +163,73 @@ theorem cylinderKt_add (σ : JHSimplex ω n) (φ : P → orderPolytope (Fin n)) 
   funext y
   simp only [flowLineHamiltonian_apply, Prod.fst_add, Prod.snd_add, add_comm a]
   rw [← mul_one (k : ℝ), Function.Periodic.int_mul (σ.periodic _) k z.2]
+
+/-! ### Joint regularity over open sets of parameters -/
+
+section Regularity
+
+variable [NormedAddCommGroup P] [NormedSpace ℝ P]
+
+/-- If `φ` is `Cᵏ` on `U`, so is `(p, (s, t)) ↦ simplexFlow n s (φ p)` on `U × ℝ²`. -/
+private theorem contDiffOn_simplexFlow_snd_fst {φ : P → orderPolytope (Fin n)} {U : Set P}
+    {k : ℕ∞} (hφ : ContDiffOn ℝ k (fun p ↦ (φ p : Fin n → ℝ)) U) :
+    ContDiffOn ℝ k (fun q : P × (ℝ × ℝ) ↦ simplexFlow n q.2.1 (φ q.1)) (U ×ˢ univ) :=
+  contDiffOn_simplexFlow_comp contDiff_snd.fst.contDiffOn
+    (hφ.comp contDiff_fst.contDiffOn fun _ (hq : _ ∈ U ×ˢ univ) ↦ hq.1)
+    fun q _ ↦ (φ q.1).property
+
+/-- **Joint regularity of the structures along the shifted cylinders.** If `φ` is `Cᵏ` on a set
+`U` of parameters, then the structures `σ.cylinderJ φ`, as one family over the parameters
+`(p, z) ∈ U × ℝ²` and read in the chart at any `α`, are `Cᵏ` on
+`(U × ℝ²) × (extChartAt I α).target`. With `k = 2` this is the regularity of the structures that
+the parametric compactness theorem of
+`SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Parametric` asks for. -/
+theorem contDiffOn_almostComplexInChartAt_uncurry_cylinderJ (σ : JHSimplex ω n)
+    {φ : P → orderPolytope (Fin n)} {U : Set P} {k : ℕ∞}
+    (hφ : ContDiffOn ℝ k (fun p ↦ (φ p : Fin n → ℝ)) U) (α : M) :
+    ContDiffOn ℝ k (Floer.almostComplexInChartAt I α (uncurry (σ.cylinderJ φ)))
+      ((U ×ˢ univ) ×ˢ (extChartAt I α).target) := by
+  obtain ⟨J', hJ'σ, hJ'⟩ := σ.exists_contDiffOn_J
+  have hJ : uncurry (σ.cylinderJ (I := I) φ) =
+      fun q ↦ (J' (simplexFlow n q.2.1 (φ q.1))).almostComplexStructureAt :=
+    funext fun q ↦ by rw [uncurry_apply_pair, cylinderJ_apply, ← hJ'σ]
+  rw [hJ]
+  exact (((hJ' α).of_le (by exact_mod_cast le_top)).comp
+    ((contDiffOn_simplexFlow_snd_fst hφ).prodMap contDiffOn_id)
+    fun q hq ↦ ⟨simplexFlow_mem_orderPolytope _ (φ q.1.1).property, hq.2⟩).congr
+    fun q _ ↦ Floer.almostComplexInChartAt_comp (J := fun y ↦ (J' y).almostComplexStructureAt)
+      (fun q : P × (ℝ × ℝ) ↦ simplexFlow n q.2.1 (φ q.1)) q
+
+/-- **Joint regularity of the Hamiltonian vector fields along the shifted cylinders.** Let `ω` be
+nondegenerate. If `φ` is `Cᵏ⁺¹` on an open set `U` of parameters, then the Hamiltonian vector
+fields of the Hamiltonians `σ.cylinderKt φ`, as one family over the parameters `(p, z) ∈ U × ℝ²`
+and read in the chart at any `α`, are `Cᵏ` on `(U × ℝ²) × (extChartAt I α).target`. With `k = 2`
+this is the regularity of the `dt` part of the perturbation that the parametric compactness
+theorem of `SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Parametric` asks for; for its
+`ds` part, which is `0`, that regularity is Tau Ceti's
+`TauCeti.SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_zero`. -/
+theorem contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (hω : ω.IsNondegenerate)
+    (σ : JHSimplex ω n) {φ : P → orderPolytope (Fin n)} {U : Set P} (hU : IsOpen U) {k : ℕ∞}
+    (hφ : ContDiffOn ℝ (k + 1) (fun p ↦ (φ p : Fin n → ℝ)) U) (α : M) :
+    ContDiffOn ℝ k (ω.hamiltonianVectorFieldInChartAt α (uncurry (σ.cylinderKt φ)))
+      ((U ×ˢ univ) ×ˢ (extChartAt I α).target) := by
+  obtain ⟨H', hH'σ, hH'⟩ := σ.exists_contMDiffOn_H
+  refine hω.contDiffOn_hamiltonianVectorFieldInChartAt (fun q hq x ↦ ?_) α
+  have hK : uncurry (uncurry (σ.cylinderKt φ)) =
+      fun r : (P × (ℝ × ℝ)) × M ↦ -H' (simplexFlow n r.1.2.1 (φ r.1.1)) r.1.2.2 r.2 :=
+    funext fun r ↦ by rw [uncurry_apply_pair, uncurry_apply_pair, cylinderKt_apply, ← hH'σ]
+  have hF : ContMDiffOn (𝓘(ℝ, P × (ℝ × ℝ)).prod I) (𝓘(ℝ, (Fin n → ℝ) × ℝ).prod I) (k + 1)
+      (fun r : (P × (ℝ × ℝ)) × M ↦ ((simplexFlow n r.1.2.1 (φ r.1.1), r.1.2.2), r.2))
+      ((U ×ˢ univ) ×ˢ univ) :=
+    ((((contDiffOn_simplexFlow_snd_fst (k := k + 1) (by exact_mod_cast hφ)).prodMk
+      contDiff_snd.snd.contDiffOn).contMDiffOn.comp contMDiff_fst.contMDiffOn
+      fun _ (hr : _ ∈ (U ×ˢ univ) ×ˢ univ) ↦ hr.1).prodMk contMDiff_snd.contMDiffOn)
+  rw [hK]
+  exact (((hH'.of_le (by exact_mod_cast le_top)).comp hF fun r _ ↦
+    ⟨⟨simplexFlow_mem_orderPolytope _ (φ r.1.1).property, mem_univ _⟩, mem_univ _⟩).neg
+    ).contMDiffAt (((hU.prod isOpen_univ).prod isOpen_univ).mem_nhds ⟨hq, mem_univ _⟩)
+
+end Regularity
 
 end JHSimplex
 
