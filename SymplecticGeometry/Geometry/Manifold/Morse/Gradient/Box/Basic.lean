@@ -385,6 +385,14 @@ noncomputable def read [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E
 theorem read_def [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (y : B.stable × B.unstable) : B.read y = B.q.symm (B.addL y) := (rfl)
 
+/-- The reading of a box chart is continuous on every set that `B.addL` maps into the target of
+the chart `B.q`. -/
+theorem continuousOn_read [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    {s : Set (B.stable × B.unstable)} (hs : MapsTo B.addL s B.q.target) :
+    ContinuousOn B.read s := by
+  rw [show B.read = B.q.symm ∘ B.addL from funext B.read_def]
+  exact B.q.continuousOn_symm.comp B.addL.continuous.continuousOn hs
+
 end NegGradientBoxChart
 
 /-- **Box charts exist.** A `C³` function `f` has a box chart, for the negative gradient flow of
