@@ -88,7 +88,7 @@ lemma openCoverTupleIntersection_subset_comp_of_le {X : TopCat.{u}} {ι κ : Typ
     (b : J → κ) :
     openCoverTupleIntersection V b ⊆ openCoverTupleIntersection U (r ∘ b) := by
   simpa using (mapsTo_openCoverTupleIntersection V U (𝟙 X) r
-    (fun j ↦ by simpa using (Set.mapsTo_id _).mono_right (SetLike.coe_subset_coe.2 (h j)))
+    (fun j _ hx ↦ h j hx)
     b).subset_preimage
 
 end TauCeti.TopCat
@@ -374,8 +374,7 @@ def cechSingularBicomplexPullback :
     (fun _ b ↦
       restrictCochainComplexPullback L f
         (mapsTo_openCoverTupleIntersection V U f r
-          (fun j ↦ by simpa only [Set.mapsTo_iff_subset_preimage, ← Opens.map_coe,
-            SetLike.coe_subset_coe] using h j) b).subset_preimage)
+          (fun j _ hx ↦ h j hx) b).subset_preimage)
     fun _ _ _ _ ↦ by
       simp only [subsetCochainComplexPullback_comp_restrictCochainComplexPullback,
         restrictCochainComplexPullback_comp_subsetCochainComplexPullback]
@@ -389,8 +388,7 @@ lemma cechSingularBicomplexPullback_π (p : ℕ) (b : Fin (p + 1) → κ) :
       cechSingularBicomplexπ L U p (r ∘ b) ≫
         restrictCochainComplexPullback L f
           (mapsTo_openCoverTupleIntersection V U f r
-            (fun j ↦ by simpa only [Set.mapsTo_iff_subset_preimage, ← Opens.map_coe,
-              SetLike.coe_subset_coe] using h j) b).subset_preimage :=
+            (fun j _ hx ↦ h j hx) b).subset_preimage :=
   cechSingularBicomplexMap_π L U _ V r _ _ p b
 
 /-- The pullback map commutes with the coaugmentations: Tau Ceti's pullback of the cochains of
