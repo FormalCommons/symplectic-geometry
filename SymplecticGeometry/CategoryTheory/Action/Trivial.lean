@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Action.Basic
+public import TauCeti.CategoryTheory.Action.FunctorLift
 
 /-!
 # The functor of trivial actions
@@ -13,8 +13,9 @@ public import Mathlib.CategoryTheory.Action.Basic
 For a monoid `G` and a category `V`, Mathlib's `Action.trivial G X` is the object `X` of `V` with
 the action of `G` by which every element acts as the identity. Every morphism of `V` is then
 equivariant, so these actions form a functor `Action.trivialFunctor V G : V ⥤ Action V G`.
-It is a section of the forgetful functor `Action.forget V G`, by identities:
-`Action.trivialFunctorCompForgetIso : trivialFunctor V G ⋙ Action.forget V G ≅ 𝟭 V`.
+It is Tau Ceti's lift `CategoryTheory.Functor.toAction` of the identity functor of `V`, with the
+trivial action on every object; so it is a section of the forgetful functor `Action.forget V G`,
+by identities, as Tau Ceti's `CategoryTheory.Functor.toActionCompForgetIso` gives.
 
 It is the counterpart, for actions on objects of any category, of Mathlib's
 `Rep.trivialFunctor : ModuleCat k ⥤ Rep k G`.
@@ -22,8 +23,6 @@ It is the counterpart, for actions on objects of any category, of Mathlib's
 ## Main definitions
 
 * `Action.trivialFunctor V G`: the functor `V ⥤ Action V G` of trivial actions.
-* `Action.trivialFunctorCompForgetIso`: the isomorphism
-  `trivialFunctor V G ⋙ Action.forget V G ≅ 𝟭 V`.
 -/
 
 public section
@@ -40,10 +39,10 @@ equivariant for these actions. -/
 -- Exposed so that the objects and morphisms underlying its values are definitionally those it
 -- starts from.
 @[expose]
-def trivialFunctor : V ⥤ Action V G where
-  obj X := trivial G X
+def trivialFunctor : V ⥤ Action V G :=
   -- Every element of `G` acts by the identity on both sides.
-  map f := { hom := f, comm := fun _ ↦ (Category.id_comp f).trans (Category.comp_id f).symm }
+  (𝟭 V).toAction (fun _ ↦ 1) fun _ _ _ f ↦
+    (Category.id_comp f).trans (Category.comp_id f).symm
 
 @[simp]
 lemma trivialFunctor_obj (X : V) : (trivialFunctor V G).obj X = trivial G X := (rfl)
@@ -58,21 +57,6 @@ lemma trivialFunctor_obj_ρ_apply (X : V) (g : G) : ((trivialFunctor V G).obj X)
 
 @[simp]
 lemma trivialFunctor_map_hom {X Y : V} (f : X ⟶ Y) : ((trivialFunctor V G).map f).hom = f :=
-  (rfl)
-
-/-- **The trivial actions are a section of the forgetful functor**: `trivialFunctor V G`
-followed by `Action.forget V G` is isomorphic to the identity functor of `V`, by identities. -/
-def trivialFunctorCompForgetIso : trivialFunctor V G ⋙ Action.forget V G ≅ 𝟭 V :=
-  Iso.refl _
-
-@[simp]
-lemma trivialFunctorCompForgetIso_hom_app (X : V) :
-    (trivialFunctorCompForgetIso V G).hom.app X = 𝟙 X :=
-  (rfl)
-
-@[simp]
-lemma trivialFunctorCompForgetIso_inv_app (X : V) :
-    (trivialFunctorCompForgetIso V G).inv.app X = 𝟙 X :=
   (rfl)
 
 end Action

@@ -98,7 +98,7 @@ theorem fermatWeierstrassCurve_Δ : fermatWeierstrassCurve.Δ = -80621568 := by
   norm_num
 
 instance fermatWeierstrassCurve.instIsElliptic : fermatWeierstrassCurve.IsElliptic :=
-  (isElliptic_iff_of_isShortNF _).2 (by norm_num [shortCurve_a₄, shortCurve_a₆])
+  isElliptic_shortCurve_zero (by norm_num)
 
 /-- The linear automorphism `(x, y, z) ↦ (-12 z, 36 (x - y), x + y)` of `ℂ³`, of determinant
 `-864`, which carries the Fermat cubic onto the Weierstrass cubic of `fermatWeierstrassCurve`. -/
