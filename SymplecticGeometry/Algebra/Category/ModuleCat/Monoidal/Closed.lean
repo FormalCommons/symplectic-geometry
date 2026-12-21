@@ -13,7 +13,7 @@ import TauCeti.Algebra.Category.ModuleCat.FinitePresentation.Presentable
 import TauCeti.CategoryTheory.Presentable.Preadditive
 
 /-!
-# The internal hom out of a finitely presented module preserves filtered colimits
+# The internal hom of modules: elements and filtered colimits
 
 For a commutative ring `R` and a finitely presented `R`-module `L`, the internal hom functor
 `ihom L = Hom_R(L, -)` of `ModuleCat R` preserves filtered colimits: the canonical map
@@ -27,10 +27,15 @@ abelian groups preserves filtered colimits
 That functor is `ihom L` followed by the forgetful functor to abelian groups, which preserves and
 reflects filtered colimits.
 
+It also records how `ihom L` acts on elements, in the form that `rw` matches on terms of
+`(ihom L).obj N` (`ModuleCat.ihom_map_hom_apply`); Mathlib's `ModuleCat.ihom_map_apply` types the
+element as `ModuleCat.of R (L ⟶ N)`, so `rw` finds it there only when the element is given.
+
 ## Main declarations
 
 * `ModuleCat.preservesFilteredColimits_ihom`: `ihom L` preserves filtered colimits for a finitely
   presented module `L`.
+* `ModuleCat.ihom_map_hom_apply`: `(ihom L).map f` sends `g : L ⟶ N` to `l ↦ f (g l)`.
 -/
 
 public section
@@ -42,6 +47,13 @@ open CategoryTheory Limits Opposite
 namespace ModuleCat
 
 variable {R : Type u} [CommRing R]
+
+/-- The internal hom functor `ihom M` maps `f : N ⟶ P` to postcomposition with `f`: the image of
+`g : M ⟶ N` sends `x` to `f (g x)`. This is `ModuleCat.ihom_map_apply` applied to `x`, with `g`
+an element of `(ihom M).obj N`. -/
+theorem ihom_map_hom_apply {M N P : ModuleCat.{u} R} (f : N ⟶ P) (g : (ihom M).obj N) (x : M) :
+    ((ihom M).map f g).hom x = f (g.hom x) :=
+  (rfl)
 
 /-- For a finitely presented module `L` over a commutative ring, the internal hom functor
 `ihom L = Hom(L, -)` of `ModuleCat R` preserves filtered colimits. -/
