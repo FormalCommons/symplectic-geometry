@@ -44,6 +44,13 @@ thickened space (given by `Homeomorph.smulHom`), and the Kuranishi maps are cont
 (`SymplecticGeometry.StableMap.continuous_kuranishi`): these are the forms of the data `act` and
 `continuous_kuranishi` of `TauCeti.ImplicitAtlas.Core`.
 
+The parameter of a point of a thickened space, `SymplecticGeometry.StableMap.thickened.param`, is
+kept by the action and by the footprint maps, agrees on the thickened space of no data with
+`SymplecticGeometry.StableMap.moduli.param` through `thickenedEmptyEquiv`, and is continuous, as
+is the parameter of the moduli space with the Gromov topology
+(`SymplecticGeometry.StableMap.thickened.continuous_param`,
+`SymplecticGeometry.StableMap.moduli.continuous_param`).
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -204,6 +211,90 @@ theorem act_def : act Jfam β A = Homeomorph.smulHom _ _ :=
 theorem act_apply (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
     act Jfam β A γ c = γ • c := by
   rw [act_def, Homeomorph.smulHom_apply, Homeomorph.smul_apply]
+
+/-! ### The parameter of a point of a thickened space -/
+
+section
+
+omit [TopologicalSpace P]
+
+variable (A) in
+/-- **The parameter** of a point of the thickened space of `A`: the parameter `x.p` of any
+thickened map `x` of its class (`thickened.param_mk`), which is well defined since arrows of
+thickened maps keep the parameter. -/
+def thickened.param : thickened Jfam g n β A → P :=
+  thickened.lift (fun x _ ↦ x.p) fun _ _ _ _ ⟨f⟩ ↦ ThickenedMap.p_eq_of_hom f.hom
+
+@[simp]
+theorem thickened.param_mk (x : ThickenedMap Jfam β A) (hx : Finite (CategoryTheory.Aut x)) :
+    thickened.param A (thickened.mk x hx) = x.p :=
+  thickened.lift_mk _ _ x hx
+
+/-- The first coordinate of the graph map is the parameter. -/
+@[simp]
+theorem fst_graph (c : thickened Jfam g n β A) : (graph Jfam β A c).1 = thickened.param A c := by
+  induction c with | h x hx => rw [graph_mk, thickened.param_mk]
+
+/-- The groups of the data keep the parameter. -/
+@[simp]
+theorem thickened.param_smul (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
+    thickened.param A (γ • c) = thickened.param A c := by
+  induction c with
+  | h x hx => rw [thickened.smul_mk, thickened.param_mk, thickened.param_mk, ThickenedMap.smul_p]
+
+/-- **The footprint maps keep the parameter**: the parameter of the image of a point under the
+footprint map of `A ⊆ B` is the parameter of that point. -/
+@[simp]
+theorem thickened.param_footprintMap {B : Finset (Datum I M g n)} (h : A ⊆ B)
+    (c : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B) :
+    thickened.param A (footprintMap h c) = thickened.param B c.val := by
+  obtain ⟨c, hc⟩ := c
+  induction c with
+  | h x hx =>
+    rw [footprintMap_mk, thickened.param_mk, thickened.param_mk, ThickenedMap.restrict_p]
+
+/-- Through `thickenedEmptyEquiv`, the parameter of the thickened space of no data is the
+parameter of the moduli space. -/
+@[simp]
+theorem moduli.param_thickenedEmptyEquiv (c : thickened Jfam g n β ∅) :
+    (thickenedEmptyEquiv Jfam g n β c).param = thickened.param ∅ c := by
+  induction c with
+  | h x hx => rw [thickenedEmptyEquiv_mk, moduli.param_mk, ThickenedMap.toStableMap_p,
+      thickened.param_mk]
+
+end
+
+/-- **The action keeps the parameter.** -/
+theorem thickened.param_act (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
+    thickened.param A (act Jfam β A γ c) = thickened.param A c := by
+  rw [act_apply, thickened.param_smul]
+
+/-- The parameter is continuous on the thickened space of a set of data that is not empty, as the
+first coordinate of the graph map. -/
+theorem thickened.continuous_param_of_ne_empty (hA : A ≠ ∅) :
+    Continuous (thickened.param (Jfam := Jfam) (β := β) A) := by
+  simpa only [Function.comp_def, fst_graph] using
+    continuous_fst.comp (isEmbedding_graph (Jfam := Jfam) (β := β) hA).continuous
+
+/-- **The parameter is continuous on the moduli space**, with the Gromov topology. -/
+@[fun_prop]
+theorem moduli.continuous_param :
+    Continuous (moduli.param (Jfam := Jfam) (g := g) (n := n) (β := β)) := by
+  refine continuous_moduli_iff.mpr fun α ↦ ?_
+  simp only [moduli.param_thickenedEmptyEquiv, thickened.param_footprintMap]
+  exact (thickened.continuous_param_of_ne_empty (Finset.singleton_nonempty α).ne_empty).comp
+    continuous_subtypeVal
+
+/-- **The parameter is continuous** on every thickened space. -/
+@[fun_prop]
+theorem thickened.continuous_param :
+    Continuous (thickened.param (Jfam := Jfam) (β := β) A) := by
+  by_cases hA : A = ∅
+  · subst hA
+    simpa only [Function.comp_def, coe_thickenedEmptyHomeomorph,
+      moduli.param_thickenedEmptyEquiv] using
+      moduli.continuous_param.comp (thickenedEmptyHomeomorph Jfam g n β).continuous
+  · exact thickened.continuous_param_of_ne_empty hA
 
 end StableMap
 

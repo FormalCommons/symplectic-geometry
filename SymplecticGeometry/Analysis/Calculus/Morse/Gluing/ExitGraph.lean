@@ -49,6 +49,8 @@ the place of that derivative.
 * `SymplecticGeometry.IsBoxExitGraphs`: maps `h p τ`, for `p` in a set of members, that are flat
   near `τ = 0` uniformly in `p`, jointly continuous in `(τ, p, z)`, and whose graphs are the sets
   of exits of a family of entrance discs.
+* `SymplecticGeometry.IsBoxExitGraphs.mapsTo_closedBall`: for `T ≥ 0`, exit graphs map the ball
+  of radius `r` of `Eᵤ` into the ball of radius `r` of `Eₛ`.
 * `SymplecticGeometry.exists_continuousOn_pairs_and_graph_eq_exits`: the orbit segments from a
   continuous family of entrance discs to a free exit point, as pairs of points chosen continuously
   in the transit time, the disc and the exit coordinate, with the broken pairs at `τ = 0`. Their
@@ -317,6 +319,32 @@ theorem IsBoxExitGraphs.mono {P : Type*} [TopologicalSpace P] {ρ₀ T : ℝ} {�
   eventuallyFlatOn := hh.eventuallyFlatOn.mono hQ subset_rfl
   continuousOn := hh.continuousOn.mono (prod_mono (prod_mono subset_rfl hQ) subset_rfl)
   image_eq τ hτ p hp := hh.image_eq τ hτ p (hQ hp)
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- Exit graphs vanish at `τ = 0` on the ball of radius `r`, for every member. -/
+theorem IsBoxExitGraphs.apply_zero {P : Type*} [TopologicalSpace P] {ρ₀ T : ℝ} {γ : P → Eᵤ → Eₛ}
+    {Q : Set P} {h : P → ℝ → Eᵤ → Eₛ} (hh : IsBoxExitGraphs Φ r ρ₀ T γ Q h) {p : P} (hp : p ∈ Q)
+    {z : Eᵤ} (hz : z ∈ closedBall 0 r) : h p 0 z = 0 :=
+  norm_eq_zero.1 (hh.eventuallyFlatOn.norm_apply_eq_zero (pure_le_nhdsWithin (mem_Ici.2 le_rfl))
+    hp hz)
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- For `0 ≤ τ ≤ e ^ (-T)` with `T ≥ 0`, an exit graph maps the ball of radius `r` of `Eᵤ` into
+the ball of radius `r` of `Eₛ`: at `τ = 0` it vanishes there, and for `τ > 0` its graph consists
+of exits, which lie in the box. -/
+theorem IsBoxExitGraphs.mapsTo_closedBall {P : Type*} [TopologicalSpace P] {ρ₀ T : ℝ}
+    {γ : P → Eᵤ → Eₛ} {Q : Set P} {h : P → ℝ → Eᵤ → Eₛ} (hh : IsBoxExitGraphs Φ r ρ₀ T γ Q h)
+    (hT : 0 ≤ T) {τ : ℝ} (hτ : τ ∈ Icc 0 (Real.exp (-T))) {p : P} (hp : p ∈ Q) :
+    MapsTo (h p τ) (closedBall 0 r) (closedBall 0 r) := by
+  intro z hz
+  rcases hτ.1.eq_or_lt with rfl | hτ0
+  · rw [hh.apply_zero hp hz]
+    exact mem_closedBall_self (nonneg_of_mem_closedBall hz)
+  · have hmem : (h p τ z, z) ∈ boxExits Φ r ρ₀ (-Real.log τ) (γ p) := by
+      rw [← hh.image_eq τ ⟨hτ0, hτ.2⟩ p hp]
+      exact mem_image_of_mem _ hz
+    have hle : τ ≤ 1 := hτ.2.trans (Real.exp_le_one_iff.2 (neg_nonpos.2 hT))
+    exact (boxExits_subset (neg_nonneg.2 (Real.log_nonpos hτ.1 hle)) _ hmem).1
 
 /-- **The pairs of a box with free exit, continuously in the transit time, the entrance disc and
 the exit point.** Let `Φ` satisfy the hypotheses of the continuous-time λ-lemma
