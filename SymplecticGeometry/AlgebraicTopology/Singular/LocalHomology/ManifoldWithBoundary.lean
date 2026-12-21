@@ -27,12 +27,12 @@ charts of `M` there through `SymplecticGeometry.chartedSpaceHalfSpace`, as a loc
 ## Main results
 
 * `SymplecticGeometry.isZero_localHomology_of_isClosed_euclideanHalfSpace`: for a closed
-  `Z ⊆ M`, `Hₖ(M, M ∖ Z)` vanishes for `k > m`, with coefficients in a module. It is the
-  cohomology in a negative degree of the global sections of the local chains along `Z` on
-  `OnePoint Z` (`SymplecticGeometry.localChainKPresheafOnePointPreimageHomologyIso`), which are
-  pure (Tau Ceti's `TauCeti.isPure_localChainKPresheaf_onePointPreimage_halfSpace`, in the charts
-  `chartedSpaceHalfSpace`) and so exact in negative degrees (Tau Ceti's
-  `TopCat.KPresheaf.IsPure.exactAt_of_neg`, Pardon's Lemma A.5.3).
+  `Z ⊆ M`, `Hₖ(M, M ∖ Z)` vanishes for `k > m`, with coefficients in a module. The local chains
+  along `Z` on `OnePoint Z` are pure (Tau Ceti's
+  `TauCeti.isPure_localChainKPresheaf_onePointPreimage_halfSpace`, in the charts
+  `chartedSpaceHalfSpace`), and
+  `SymplecticGeometry.isZero_localHomology_of_isPure_localChainKPresheaf` turns that purity into
+  the vanishing (Pardon's Lemma A.5.3).
 * `SymplecticGeometry.exactAt_localChainKPresheaf_obj_of_isClosed`: for `M` of dimension
   `n + 1` and a monotone map `Z` from the compact subsets of a space `Y` to the subsets of `M`,
   the cohomology of `K ↦ C_(n + 1 - •)(M, M ∖ Z K)` (Tau Ceti's `TauCeti.localChainKPresheaf`)
@@ -67,20 +67,17 @@ variable {M : Type w} [TopologicalSpace M] [T2Space M] {Λ : Type w} [Ring Λ]
 attribute [local instance] chartedSpaceHalfSpace in
 /-- **Local homology of a manifold with boundary along closed sets vanishes above its
 dimension.** For a Hausdorff `m`-manifold with boundary `M` and a closed `Z ⊆ M`, compact or not,
-`Hₖ(M, M ∖ Z)` vanishes for `k > m`, with coefficients in a module. It is the cohomology in the
-negative degree `m - k` of the global sections of the local chains along `Z` on `OnePoint Z`
-(`localChainKPresheafOnePointPreimageHomologyIso`), which are pure
-(`TauCeti.isPure_localChainKPresheaf_onePointPreimage_halfSpace`) and so exact in negative
-degrees (`TopCat.KPresheaf.IsPure.exactAt_of_neg`). -/
+`Hₖ(M, M ∖ Z)` vanishes for `k > m`, with coefficients in a module, since the local chains along
+`Z` on `OnePoint Z` are pure (`TauCeti.isPure_localChainKPresheaf_onePointPreimage_halfSpace`,
+`isZero_localHomology_of_isPure_localChainKPresheaf`). -/
 theorem isZero_localHomology_of_isClosed_euclideanHalfSpace {m : ℕ} [NeZero m]
     [ChartedSpace (EuclideanHalfSpace m) M] {Z : Set M} (hZ : IsClosed Z)
     {k : ℕ} (hk : m < k) : IsZero (localHomology R Z k) :=
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ m) (M := M)
   have := hZ.weaklyLocallyCompactSpace
-  ((isPure_localChainKPresheaf_onePointPreimage_halfSpace R hZ
-      (euclideanHalfSpaceFunctional_ne_zero m) (by simp)).exactAt_of_neg ⊤
-    (i := (m : ℤ) - k) (by omega)).isZero_homology.of_iso
-      (localChainKPresheafOnePointPreimageHomologyIso R _ k rfl).symm
+  isZero_localHomology_of_isPure_localChainKPresheaf R
+    (isPure_localChainKPresheaf_onePointPreimage_halfSpace R hZ
+      (euclideanHalfSpaceFunctional_ne_zero m) (by simp)) hk
 
 /-- For a Hausdorff `(n + 1)`-manifold with boundary `M`, coefficients in a module and a monotone
 map `Z` from the compact subsets of a space `Y` to the subsets of `M`, the cohomology of

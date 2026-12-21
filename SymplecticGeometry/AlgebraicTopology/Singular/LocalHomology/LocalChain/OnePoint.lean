@@ -62,6 +62,11 @@ sheaf, in the proof of [Pardon2016, Lemma A.6.4 (Lemma A.6.3 in arXiv:1309.2370v
 
 ## Main results
 
+* `SymplecticGeometry.isZero_localHomology_of_isPure_localChainKPresheaf`: for a weakly locally
+  compact `X ⊆ M`, if the local chains `K ↦ C_(n - •)(M, M ∖ (K ∩ X))` on `OnePoint X` are
+  pure, then `Hₘ(M, M ∖ X)` vanishes for `m > n`.
+* `SymplecticGeometry.isZero_localHomology_of_isClosed_of_lt`: for a closed `X ⊆ M`, the local
+  homology `Hₘ(M, M ∖ X)` vanishes for `m > n`.
 * `SymplecticGeometry.isZero_stalk_infty_localChainOnePointHomologyZeroSheaf`: the stalk of
   `localChainOnePointHomologyZeroSheaf S hX hn` at the point at infinity is zero.
 * `SymplecticGeometry.pullback_obj_localChainKPresheaf_onePointPreimage`: for any `X ⊆ M`, the
@@ -130,9 +135,42 @@ lemma localChainKPresheafOnePointPreimageHomologyIso_def (m : ℕ) {i : ℤ} (hi
 
 end GlobalSections
 
+section Vanishing
+
+variable {Λ : Type w} [Ring Λ] (S : ModuleCat.{w} Λ) {M : Type w} [TopologicalSpace M]
+  [T2Space M] {X : Set M} [WeaklyLocallyCompactSpace X] {n : ℕ}
+
+/-- **Pure local chains along `X` give vanishing local homology above `n`.** For a weakly
+locally compact subset `X` of a Hausdorff space `M` and coefficients in a module `S`, if the
+local chains `K ↦ C_(n - •)(M, M ∖ (K ∩ X))` on `OnePoint X` are pure, then `Hₘ(M, M ∖ X; S)`
+vanishes for `m > n`. It is the cohomology in the negative degree `n - m` of their global
+sections (`localChainKPresheafOnePointPreimageHomologyIso`), and a pure K-presheaf of complexes
+of modules is exact in negative degrees (`TopCat.KPresheaf.IsPure.exactAt_of_neg`, Pardon's
+Lemma A.5.3). -/
+theorem isZero_localHomology_of_isPure_localChainKPresheaf
+    (h : (localChainKPresheaf (X := TopCat.of (OnePoint X)) S (onePointPreimage X) n).IsPure)
+    {m : ℕ} (hm : n < m) : IsZero (localHomology S X m) :=
+  (h.exactAt_of_neg ⊤ (i := n - m) (by omega)).isZero_homology.of_iso
+    (localChainKPresheafOnePointPreimageHomologyIso S n m rfl).symm
+
+end Vanishing
+
 variable {Λ : Type w} [Ring Λ] (S : ModuleCat.{w} Λ)
   {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] {n : ℕ}
   {M : Type w} [TopologicalSpace M] [T2Space M] [ChartedSpace E M] {X : Set M}
+
+/-- **Local homology along a closed subset of a manifold without boundary vanishes above the
+dimension.** For a closed subset `X` of a Hausdorff space `M` charted on a real normed space `E`
+of finite dimension `n`, coefficients in a module `S` and `m > n`, the local homology
+`Hₘ(M, M ∖ X; S)` vanishes, since the local chains along `X` on `OnePoint X` are pure
+(`TauCeti.isPure_localChainKPresheaf_onePointPreimage`,
+`isZero_localHomology_of_isPure_localChainKPresheaf`). -/
+theorem isZero_localHomology_of_isClosed_of_lt (hn : finrank ℝ E = n) (hX : IsClosed X) {m : ℕ}
+    (hm : n < m) : IsZero (localHomology S X m) :=
+  have := ChartedSpace.locallyCompactSpace E M
+  have := hX.weaklyLocallyCompactSpace
+  isZero_localHomology_of_isPure_localChainKPresheaf S
+    (isPure_localChainKPresheaf_onePointPreimage S hX hn) hm
 
 /-- The K-sheaf on the one-point compactification `OnePoint X` of a closed subset `X` of a
 Hausdorff topological `n`-manifold without boundary `M` of the cohomology in degree `0` of the
