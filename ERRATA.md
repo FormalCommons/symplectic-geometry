@@ -3246,9 +3246,12 @@ Palais1960.
   follow the extra marks in the definition of the regular locus. Since a
   chart in this sense need not have such unfoldings, the atlas is
   indexed only by the thickening data whose chart has an unfolding at
-  every point of its base (`SymplecticGeometry.CurveChart.HasUnfoldings`),
-  not by all of them as in the source; the covering argument uses only
-  such data. This does not weaken `ACZV4@1` (`3Q19D`): every thickening
+  every point of its base (`SymplecticGeometry.CurveChart.HasUnfoldings`)
+  and lies in a family of charts that the milestone theorems take as an
+  argument (entry *The gluing proposition for stable maps is a
+  hypothesis*), not by all of them as in the source; the covering
+  argument uses only such data. This does not weaken `ACZV4@1`
+  (`3Q19D`): every thickening
   datum of the source is built on an orbifold chart of the Deligne–Mumford
   space with the pullback of the universal curve, an étale chart, and
   such a chart has an unfolding at each point of its base by the
@@ -3353,7 +3356,10 @@ Palais1960.
   `SymplecticGeometry.StableMap.GluingHypothesis` of both statements of
   the item, also for a path of structures, and the third as orientation
   data `SymplecticGeometry.StableMap.GluingOrientation` over the atlas;
-  everything else in the source's proof is proved. The orientation data
+  everything else in the source's proof is proved. Local orientability of
+  the atlas is drawn from the orientation data, as the source draws it
+  from its canonical isomorphism, so the theorem stating it takes them as
+  an argument. The orientation data
   ask less than the source's canonical isomorphism: an isomorphism between
   the orientation sheaf of each regular locus and the orientation line of
   its obstruction space on the regular zero set only, invariant under the
@@ -3363,9 +3369,58 @@ Palais1960.
   uses the canonical orientation, and its independence of $J$ compares the
   classes of the two ends for the orientation data that one path of
   structures induces on them.
+  The hypothesis and the atlas are stated for the data whose chart lies
+  in a family `𝒰` of charts, an argument of the milestone theorems, and
+  has unfoldings (`UnfoldableDatum 𝒰` of the design);
+  the further hypothesis `SymplecticGeometry.StableMap.IsUnfoldingCover 𝒰`
+  asks that every curve lies in the range of a chart of `𝒰` with
+  unfoldings. Both hold when `𝒰` consists of the orbifold charts of
+  $\overline{\mathcal M}_{g,n+r}/S_r$ with the pullback of the universal
+  curve, the charts of the source's Definition 9.2.1 (iv): its data are
+  then the source's thickening data, and the hypothesis is its
+  Proposition 9.2.6. The hypothesis was first stated for all data whose
+  chart has an unfolding at each point of its base, and in that form it
+  was false (#21934). Pulling a genuine chart back along a smooth
+  homeomorphism of its base whose inverse is not smooth can keep an
+  unfolding at each point while the derivative of the unfoldings in the
+  marks is unbounded near a point; the motion of the marks enters the
+  linearization of the regular locus through that derivative. In genus
+  $0$ with four marks and maps of degree one to $\mathbb P^1$, such a
+  chart has points that are not regular converging to a regular zero, so
+  the regular locus is not open, and two such charts make the product
+  charts fail near a regular point as well.
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
-  arXiv:1309.2370.
-- **Issue:** #17340.
+  arXiv:1309.2370 (the LaTeX source of its last version, of May 2016),
+  Definition 9.2.1 (iv), Proposition 9.2.6, Theorem 9.2.10 and the setup
+  of Appendix B: the source's base of a datum is a manifold with a finite
+  group whose quotient is identified, as orbifolds, with an open part of
+  $\overline{\mathcal M}_{g,n+r}/S_r$, its proposition is stated for all
+  finite sets of such data, and its appendix moves the marks through the
+  étale map of that base to the Deligne–Mumford space.
+- **Issue:** #17340, #21934.
+
+### The Gromov–Witten atlas depends on a family of charts
+
+- **Kind:** `difference`.
+- **Where:** `3Q19D` *Implicit atlas on the space of stable maps*,
+  statement `ACZV4@1`; [Pardon2016], Definition 9.2.1 and Theorem
+  9.2.10.
+- **Difference:** the source indexes its atlas by all thickening data, so
+  the index set, the atlas and the Gromov–Witten invariant involve no
+  choice, and the plan relies on this for a single class. The design of
+  *Gromov–Witten atlas* states `atlas`, `atlasWithBoundary` and the
+  class for a family `𝒰` of charts that the milestone theorems take as
+  an argument, with the hypotheses `IsUnfoldingCover 𝒰` and
+  `GluingHypothesis 𝒰` (entry *The gluing proposition for stable maps is
+  a hypothesis*). The library cannot define the source's family of
+  orbifold charts, since the Deligne–Mumford spaces are a hypothesis
+  (entry *The Deligne–Mumford spaces are a hypothesis*). For that family
+  the index type is the source's index set; for another family the
+  hypotheses may hold too, and nothing in the design shows that two such
+  families give the same class. Independence of `𝒰` is not stated.
+- **Compared with:** [Pardon2016], read in the arXiv e-print of
+  arXiv:1309.2370, Definition 9.2.1 and Theorem 9.2.10.
+- **Issue:** #21934.
 
 ### The Gromov–Witten class is a functional on Čech cohomology
 

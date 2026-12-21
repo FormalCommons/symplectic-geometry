@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.JHolomorphic.Linearization
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import TauCeti.Geometry.Symplectic.JHolomorphic.Naturality
 
 /-!
@@ -25,11 +26,12 @@ direction (`Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq`) and on that of
 (`Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq_of_map`).
 
 `SymplecticGeometry.fderiv_inv_two_smul_comp_cauchyRiemannOperator` shows that it is the
-derivative along a jointly `C²` family of maps. Its proof is adapted from Tau Ceti's
-`TauCeti.fderiv_normalizedCauchyRiemannOperator_apply`: the same differentiability steps, then
-the product rule and Tau Ceti's `TauCeti.fderiv_cauchyRiemannOperator_apply`. The hypothesis that
-the defect vanishes, and the step that uses `J² = -1`, are removed, so the term from the
-derivative of `J(u x)` stays.
+derivative along a jointly `C²` family of maps, along which the expression is differentiable
+(`SymplecticGeometry.differentiableAt_inv_two_smul_comp_cauchyRiemannOperator`). Its proof is
+adapted from Tau Ceti's `TauCeti.fderiv_normalizedCauchyRiemannOperator_apply`: the same
+differentiability steps, then the product rule and Tau Ceti's
+`TauCeti.fderiv_cauchyRiemannOperator_apply`. The hypothesis that the defect vanishes, and the
+step that uses `J² = -1`, are removed, so the term from the derivative of `J(u x)` stays.
 
 Under changes of coordinates it transforms as follows. Under a `C²` target map `Φ` whose
 differential intertwines the endomorphism fields, it is carried by `dΦ`, up to the second
@@ -151,6 +153,18 @@ theorem _root_.Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq_of_map {j : U
   simp only [normalizedCauchyRiemannDeriv_apply, cauchyRiemannOperator_apply,
     cauchyRiemannLinearization_apply, h.fderiv_eq, h.self_of_nhds]
 
+/-- For a family `u q` of maps `U → V`, jointly `C²` near `(p, x)`, and a field `J` of
+endomorphisms differentiable at `u p x`, the expression
+`q ↦ J(u q x) ∘ (d(u q) ∘ j - J(u q x) ∘ d(u q)) / 2`, taken at `x`, is differentiable at `p`. -/
+theorem differentiableAt_inv_two_smul_comp_cauchyRiemannOperator (j : U →L[ℝ] U)
+    (J : V → V →L[ℝ] V) (u : P → U → V) (p : P) (x : U)
+    (hu : ContDiffAt ℝ 2 (Function.uncurry u) (p, x)) (hJ : DifferentiableAt ℝ J (u p x)) :
+    DifferentiableAt ℝ (fun q ↦ (2⁻¹ : ℝ) • (J (u q x)).comp (cauchyRiemannOperator j J (u q) x))
+      p :=
+  ((hJ.comp p (hu.uncurry_right.differentiableAt (by norm_num))).clm_comp
+    (differentiableAt_cauchyRiemannOperator j (fun _ : P ↦ J) u p x hu
+      (hJ.comp (p, u p x) differentiableAt_snd))).fun_const_smul _
+
 /-- **The derivative of the half-normalized Cauchy–Riemann expression along a family of maps.**
 For a family `u q` of maps `U → V`, jointly `C²` near `(p, x)`, and a field `J` of endomorphisms
 differentiable at `u p x`, the derivative at `p` in the direction `h` of
@@ -163,9 +177,7 @@ theorem fderiv_inv_two_smul_comp_cauchyRiemannOperator (j : U →L[ℝ] U) (J : 
     (hJ : DifferentiableAt ℝ J (u p x)) (h : P) :
     fderiv ℝ (fun q ↦ (2⁻¹ : ℝ) • (J (u q x)).comp (cauchyRiemannOperator j J (u q) x)) p h =
       normalizedCauchyRiemannDeriv j J (u p) (fun y ↦ fderiv ℝ (u · y) p h) x := by
-  have hup : DifferentiableAt ℝ (u · x) p := by
-    exact (hu.differentiableAt (by norm_num)).comp p
-      (hasFDerivAt_prodMk_left (𝕜 := ℝ) p x).differentiableAt
+  have hup : DifferentiableAt ℝ (u · x) p := hu.uncurry_right.differentiableAt (by norm_num)
   have hJp : DifferentiableAt ℝ (Function.uncurry fun _ : P ↦ J) (p, u p x) :=
     hJ.comp (p, u p x) differentiableAt_snd
   have hcr := differentiableAt_cauchyRiemannOperator j (fun _ : P ↦ J) u p x hu hJp
@@ -348,16 +360,8 @@ theorem fderiv_inv_two_smul_comp_cauchyRiemannOperator_add (j : U →L[ℝ] U) (
     fderiv ℝ (fun q ↦ (2⁻¹ : ℝ) • (J (u q x)).comp (cauchyRiemannOperator j J (u q) x) +
         ν x (u q x)) p h =
       inhomogeneousCauchyRiemannDeriv j J ν (u p) (fun y ↦ fderiv ℝ (u · y) p h) x := by
-  have hup : DifferentiableAt ℝ (u · x) p := by
-    exact (hu.differentiableAt (by norm_num)).comp p
-      (hasFDerivAt_prodMk_left (𝕜 := ℝ) p x).differentiableAt
-  have hJp : DifferentiableAt ℝ (Function.uncurry fun _ : P ↦ J) (p, u p x) :=
-    hJ.comp (p, u p x) differentiableAt_snd
-  have hcr := differentiableAt_cauchyRiemannOperator j (fun _ : P ↦ J) u p x hu hJp
-  have hJu : DifferentiableAt ℝ (fun q ↦ J (u q x)) p := hJ.comp p hup
-  have hs : DifferentiableAt ℝ
-      (fun q ↦ (2⁻¹ : ℝ) • (J (u q x)).comp (cauchyRiemannOperator j J (u q) x)) p :=
-    (hJu.clm_comp hcr).fun_const_smul _
+  have hup : DifferentiableAt ℝ (u · x) p := hu.uncurry_right.differentiableAt (by norm_num)
+  have hs := differentiableAt_inv_two_smul_comp_cauchyRiemannOperator j J u p x hu hJ
   have hνu : DifferentiableAt ℝ (fun q ↦ ν x (u q x)) p := hν.comp p hup
   rw [fderiv_fun_add hs hνu, add_apply,
     fderiv_inv_two_smul_comp_cauchyRiemannOperator j J u p x hu hJ h,
