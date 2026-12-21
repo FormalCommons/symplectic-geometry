@@ -8,7 +8,6 @@ module
 public import TauCeti.Geometry.Manifold.DifferentialForm.Vertical
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Slice
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Family
-import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # Vertical forms of families of forms
@@ -16,17 +15,15 @@ import TauCeti.Geometry.Manifold.MFDeriv.Prod
 Tau Ceti's `TauCeti.verticalForm J σ` is the form on `N × M` whose value at `(p, y)` evaluates
 the member `σ p` of a family of forms on `M` on the components along `M` of tangent vectors. This
 file is the library's counterpart of Tau Ceti's file
-`TauCeti/Geometry/Manifold/DifferentialForm/Vertical.lean`: it relates vertical forms to pullbacks
-along the projection `Prod.snd : N × M → M`, and characterizes their smoothness by that of the
-slice section `(t, y) ↦ σ t y` (`SymplecticGeometry.sliceSection σ`).
+`TauCeti/Geometry/Manifold/DifferentialForm/Vertical.lean`: it relates vertical forms to pullbacks,
+through Tau Ceti's `TauCeti.verticalForm_eq_mpullback_snd`, and characterizes their smoothness by
+that of the slice section `(t, y) ↦ σ t y` (`SymplecticGeometry.sliceSection σ`).
 
 ## Main results
 
 * `TauCeti.verticalForm_fun_smul_fst`: multiplying each member `σ p` by a scalar `c p` multiplies
   the vertical form by `c` of the first coordinate; the companion of Tau Ceti's
   `TauCeti.verticalForm_fun_smul`, which multiplies by a function on `M`.
-* `TauCeti.verticalForm_apply_eq_mpullback_snd`: at `p`, the vertical form is the pullback of
-  `σ p.1` along `Prod.snd`.
 * `TauCeti.mpullback_verticalForm_apply`: the pullback of a vertical form along a map
   `f : X → N × M`.
 * `TauCeti.mpullback_prodMap_verticalForm`: the pullback of a vertical form along a product map
@@ -69,14 +66,6 @@ theorem verticalForm_fun_smul_fst (c : N → ℝ) (σ : N → RoughForm I M F k)
   exact smul_apply (σ z.1 z.2) (c z.1) _
 
 omit [IsManifold I 1 M] [IsManifold J 1 N] in
-/-- The value of the vertical form `TauCeti.verticalForm J β` at `p` is the pullback of `β p.1`
-along the projection `N × M → M`, at `p`. -/
-theorem verticalForm_apply_eq_mpullback_snd (β : N → RoughForm I M F k) (p : N × M) :
-    verticalForm J β p = mpullback (J.prod I) I Prod.snd (β p.1) p := by
-  ext v
-  simp only [verticalForm_apply, mpullback_apply, TauCeti.mfderiv_snd_apply]
-
-omit [IsManifold I 1 M] [IsManifold J 1 N] in
 /-- Pulling back the vertical form `TauCeti.verticalForm J β` of a family `β` along a map `f`
 gives, at `x`, the pullback of `β (f x).1` along the second component of `f`. -/
 theorem mpullback_verticalForm_apply {EX HX X : Type*} [NormedAddCommGroup EX]
@@ -87,7 +76,7 @@ theorem mpullback_verticalForm_apply {EX HX X : Type*} [NormedAddCommGroup EX]
       mpullback IX I (Prod.snd ∘ f) (β (f x).1) x := by
   rw [mpullback_comp_at hf mdifferentiableAt_snd]
   -- Both sides only read the value at `f x` of the form on `N × M`.
-  exact mpullback_apply_congr (verticalForm_apply_eq_mpullback_snd β (f x))
+  exact mpullback_apply_congr (congrFun (verticalForm_eq_mpullback_snd β) (f x))
 
 omit [IsManifold I 1 M] [IsManifold J 1 N] in
 /-- Pulling back the vertical form of a family `β` along a product map `Prod.map f g` of
@@ -102,7 +91,9 @@ theorem mpullback_prodMap_verticalForm {EX HX X EY HY Y : Type*} [NormedAddCommG
       verticalForm IX fun t ↦ mpullback IY I g (β (f t)) := by
   funext p
   rw [mpullback_verticalForm_apply β ((hf p.1).prodMap (hg p.2)),
-    verticalForm_apply_eq_mpullback_snd, ← mpullback_comp_at mdifferentiableAt_snd (hg p.2)]
+    verticalForm_eq_mpullback_snd]
+  beta_reduce
+  rw [← mpullback_comp_at mdifferentiableAt_snd (hg p.2)]
   -- `Prod.snd ∘ Prod.map f g` is `g ∘ Prod.snd`.
   rfl
 
@@ -125,7 +116,7 @@ theorem contMDiffAt_verticalForm_iff {m : WithTop ℕ∞} (β : N → RoughForm 
       (h.comp (p, p.2) ((contMDiffAt_fst.comp _ contMDiffAt_fst).prodMk contMDiffAt_snd))
       (contMDiff_snd.comp contMDiff_snd).contMDiffAt contMDiffAt_id le_top
     refine this.congr_of_eventuallyEq (Eventually.of_forall fun q ↦ ?_)
-    simp only [id_eq, verticalForm_apply_eq_mpullback_snd]
+    simp only [id_eq, verticalForm_eq_mpullback_snd]
 
 
 end TauCeti
