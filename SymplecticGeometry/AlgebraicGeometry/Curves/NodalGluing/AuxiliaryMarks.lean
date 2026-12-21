@@ -8,8 +8,8 @@ module
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Geometry.Manifold.ContMDiff.Constructions
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import TauCeti.Geometry.Manifold.MFDeriv.Pi
 
 /-!
@@ -55,7 +55,12 @@ merge.
   auxiliary marks moved to a tuple and to the tuple that it carries.
 
 The arrow `CategoryTheory.eqToHom` given by an equality of curves has the identity permutation
-(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.perm_eqToHom`).
+(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.perm_eqToHom`). The inverse of an arrow in the
+groupoid has the inverse isomorphism of nodal curves
+(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.toIso_groupoid_inv`, and
+`TauCeti.NodalGluing.AuxiliaryMarkedCurve.toIso_inv` for `CategoryTheory.inv`), so that its
+real derivative at `e z` undoes that of the arrow at `z`
+(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.realMFDeriv_inv_comp_realMFDeriv`).
 -/
 
 public section
@@ -335,6 +340,31 @@ theorem perm_eqToHom {C C' : AuxiliaryMarkedCurve I n N R} (h : C = C') :
       Equiv.refl R := by
   subst h
   rw [CategoryTheory.eqToHom_refl, id_def, AuxiliaryIso.perm_refl]
+
+/-- The isomorphism of nodal curves underlying the inverse of an arrow in the groupoid is the
+inverse of the isomorphism underlying the arrow. The simp normal form, with
+`CategoryTheory.inv` in place of `CategoryTheory.Groupoid.inv`, is `toIso_inv`. -/
+theorem toIso_groupoid_inv {C C' : AuxiliaryMarkedCurve I n N R} (e : C ⟶ C') :
+    AuxiliaryIso.toIso (m := C'.marking) (m' := C.marking) (CategoryTheory.Groupoid.inv e) =
+      (AuxiliaryIso.toIso (m := C.marking) (m' := C'.marking) e).symm := by
+  rw [inv_def, AuxiliaryIso.toIso_symm]
+
+/-- The isomorphism of nodal curves underlying the inverse of an arrow is the inverse of the
+isomorphism underlying the arrow. -/
+@[simp]
+theorem toIso_inv {C C' : AuxiliaryMarkedCurve I n N R} (e : C ⟶ C') :
+    AuxiliaryIso.toIso (m := C'.marking) (m' := C.marking) (CategoryTheory.inv e) =
+      (AuxiliaryIso.toIso (m := C.marking) (m' := C'.marking) e).symm := by
+  rw [← CategoryTheory.Groupoid.inv_eq_inv, toIso_groupoid_inv]
+
+/-- The real derivative of the inverse of an arrow of auxiliary marked curves at `e z`, composed
+with the real derivative of the arrow at `z`, is the identity. -/
+theorem realMFDeriv_inv_comp_realMFDeriv {C C' : AuxiliaryMarkedCurve 𝓘(ℂ) ∞ N R}
+    (e : C ⟶ C') (z : Σ i, C.X i) :
+    ((CategoryTheory.Groupoid.inv e).toIso.realMFDeriv (e.toIso z)).comp
+      (e.toIso.realMFDeriv z) = ContinuousLinearMap.id ℝ _ := by
+  rw [toIso_groupoid_inv]
+  exact Iso.realMFDeriv_symm_comp_realMFDeriv _ z
 
 end TauCeti.NodalGluing.AuxiliaryMarkedCurve
 

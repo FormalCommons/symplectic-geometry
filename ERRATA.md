@@ -72,7 +72,7 @@ Each entry has this form:
 
 ## atlas/linear-symplectic-geometry.md
 
-**Sources not read:** McDuffSalamon2017, RobbinSalamon1993.
+**Sources not read:** McDuffSalamon2017.
 
 ### Circle connection forms are real one-forms
 
@@ -137,9 +137,10 @@ Each entry has this form:
   $\Lambda(t)$ with $\Lambda(0)=\Lambda$ induces on $\Lambda$ as the image
   of its velocity under an identification of the tangent space
   $T_\Lambda\mathcal{L}(n)$ with the quadratic forms on $\Lambda$, which they
-  set up before Theorem 1.1. The library does not set up that
-  identification. It defines $Q$ by the frame expression of part (2) of the
-  theorem: `SymplecticGeometry.lagrangianCrossingForm Z Z' V` is
+  announce just before Theorem 1.1 and define through it. The library does
+  not set up that identification. It defines $Q$ by the frame expression
+  of part (2) of the theorem:
+  `SymplecticGeometry.lagrangianCrossingForm Z Z' V` is
   $u\mapsto\omega_0(Zu,Z'u)$ on the $u$ with $Zu\in V$
   (`LinearAlgebra/Symplectic/Lagrangian/Maslov/Crossing/Form.lean`). It
   proves that this does not depend on the frame
@@ -156,19 +157,15 @@ Each entry has this form:
   with a differentiable frame, not a function of a tangent vector of
   $\mathcal{L}(n)$. The milestone's statement, which asks for the frame
   expression and its independence of the frame, is met.
-- **Compared with:** for #16379, the plan's account of Theorem 1.1 under the
-  milestone, and what is generally known of the result. [RobbinSalamon1993]
-  was not read in a copy that counts (`AGENTS.md`). The August 1992
-  preprint that the plan links is posted on a third party's page, not by
-  the authors or the publisher, so it does not count; the account of
-  Theorem 1.1 above was first written from that copy. The published
-  version at the DOI that the plan gives does count, since Elsevier has
-  made it free to read in its open archive since 2013, but it has not been
-  read: the publisher's site refused access when this entry was revised,
-  so the account above has not been checked against it. For #16533,
-  part (1) was compared with the account of it in the earlier text of
-  this entry, not with the source.
-- **Issue:** #16379, #16533.
+- **Compared with:** the source itself: Theorem 1.1, its three parts and
+  its proof, and the sentence before it, read in the preprint of
+  [RobbinSalamon1993] dated August 1992, which the plan links in the
+  text of the milestone and so counts (`AGENTS.md`); by the plan, its
+  numbering is that of the published version. #16379 first wrote the
+  account from that copy; #16533 compared part (1) with the earlier text
+  of this entry; #21474 checked the whole account, part (1) included,
+  against the preprint again. The published version was not read.
+- **Issue:** #16379, #16533, #21474.
 
 ### Hörmander index: only its independence of the path
 
@@ -194,18 +191,13 @@ Each entry has this form:
   the library nor `design/maslov-index.md` defines $s$ as a function of four
   Lagrangians, or proves parts (2) and (3). The milestone's statement is met;
   the rest of Theorem 3.5 is not.
-- **Compared with:** the plan's account of Theorem 3.5 under the milestone,
-  and what is generally known of the Hörmander index. [RobbinSalamon1993]
-  was not read in a copy that counts (`AGENTS.md`). The August 1992
-  preprint that the plan links is posted on a third party's page, not by
-  the authors or the publisher, so it does not count; the account of the
-  three parts of Theorem 3.5 above was first written from that copy, and
-  the plan's account does not give parts (2) and (3). The published
-  version at the DOI that the plan gives does count, since Elsevier has
-  made it free to read in its open archive since 2013, but it has not been
-  read: the publisher's site refused access when this entry was revised,
-  so the account above has not been checked against it.
-- **Issue:** #16155, #16278.
+- **Compared with:** the source itself: Theorem 3.5 and its proof, read in
+  the preprint of [RobbinSalamon1993] dated August 1992, which the plan
+  links in the text of the milestone and so counts (`AGENTS.md`); by the
+  plan, its numbering is that of the published version. #21474 checked the
+  account of the three parts above against it again. The published version
+  was not read.
+- **Issue:** #16155, #16278, #21474.
 
 ### Maslov indices along a splitting are paired with the boundary class
 
@@ -2158,10 +2150,15 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   forward orbit under the Liouville field of $\lambda'$ does not exist for
   all times. It does not say that this set has full measure. Corollary 4
   uses neither.
-- **Compared with:** [Giroux2017], in arXiv:1803.05929v1; the published
-  version that `references.bib` linked was also read, but it cannot be
-  told to be legally free to read, so it does not count (`AGENTS.md`) and this
-  comparison does not rest on it.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1, on which the
+  comparison rests.
+  The plan links the published version by its DOI,
+  https://doi.org/10.4310/pamq.2017.v13.n3.a1, so that copy would count
+  if the page there offers it without a login or a paywall; on
+  2026-12-21 the page refused the job's requests with a challenge page
+  (HTTP 403), so whether it does could not be told. An earlier job read
+  the published version at the address that `references.bib` gave, but
+  this comparison does not rest on it.
 - **Issue:** #16192, #16242.
 
 ### Giroux's Lemma 12 does not reach the compactification
@@ -2252,9 +2249,14 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   the Levi-form estimate it uses $F(1+cF)$ with $F=w\phi_1$ in place of
   $(w+c\phi_1)\phi_1$; the two agree to first order along the level.
 - **Compared with:** [Giroux2017], in arXiv:1803.05929v1, for all three
-  slips; the published version that `references.bib` linked was
-  also read, but it cannot be told to be legally free to read, so it does
-  not count (`AGENTS.md`) and this comparison does not rest on it.
+  slips, on which the comparison rests.
+  The plan links the published version by its DOI,
+  https://doi.org/10.4310/pamq.2017.v13.n3.a1, so that copy would count
+  if the page there offers it without a login or a paywall; on
+  2026-12-21 the page refused the job's requests with a challenge page
+  (HTTP 403), so whether it does could not be told. An earlier job read
+  the published version at the address that `references.bib` gave, but
+  this comparison does not rest on it.
 - **Issue:** #14761, #16106.
 
 ### Giroux's Lemma 7 replaced by a correction near the zero set
@@ -2281,10 +2283,15 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   compactification of Proposition 5 is then a truncated completion of a
   sublevel (`design/stein-weinstein.md`, *Giroux's Section A*). The two
   statements are not comparable.
-- **Compared with:** [Giroux2017], in arXiv:1803.05929v1; the published
-  version that `references.bib` linked was also read, but it cannot be
-  told to be legally free to read, so it does not count (`AGENTS.md`) and this
-  comparison does not rest on it.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1, on which the
+  comparison rests.
+  The plan links the published version by its DOI,
+  https://doi.org/10.4310/pamq.2017.v13.n3.a1, so that copy would count
+  if the page there offers it without a login or a paywall; on
+  2026-12-21 the page refused the job's requests with a challenge page
+  (HTTP 403), so whether it does could not be told. An earlier job read
+  the published version at the address that `references.bib` gave, but
+  this comparison does not rest on it.
 - **Issue:** #16192, #16242, #16349.
 
 ### Giroux's Proposition 5 only for zero sets of sections
@@ -2371,11 +2378,16 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   in place of $1-r$ the fibre form is $-dx\wedge dy/\pi$, which is smooth.
   No error is claimed.
 - **Compared with:** [Giroux2017], in arXiv:1803.05929v1, which fixes no
-  radial coordinate. The published version was read at the `url` that
-  `references.bib` gave, but that copy cannot be told to be legally free
-  to read, so it does not count (`AGENTS.md`): its wording on the fibre
-  coordinate was not read in a copy that counts, and this entry does not
-  rest on it.
+  radial coordinate, and on which the comparison rests.
+  The plan links the published version by its DOI,
+  https://doi.org/10.4310/pamq.2017.v13.n3.a1, so that copy would count
+  if the page there offers it without a login or a paywall; on
+  2026-12-21 the page refused the job's requests with a challenge page
+  (HTTP 403), so whether it does could not be told. An earlier job read
+  the published version at the address that `references.bib` gave, but
+  that reading is not known to have been of a copy that counts, so the
+  published wording on the fibre coordinate was not read in such a copy,
+  and this entry does not rest on it.
 - **Issue:** #16242.
 
 ### Giroux's Theorem 1 is exhausting by compact negative sublevels
@@ -3598,6 +3610,34 @@ Palais1960.
 - **Compared with:** [Pardon2016], read in the LaTeX source of the arXiv
   e-print arXiv:1309.2370, Definition 9.2.1; and the plan's statement.
 - **Issue:** #19131.
+
+### Regular loci of thickened spaces ask for smooth variations
+
+- **Kind:** `difference`.
+- **Where:** `Q40JG` *Thickened moduli spaces of stable maps*, statement
+  `KS994@1`, the regular loci; [Pardon2016], Definition 9.2.5.
+- **Difference:** the source puts a point in the regular locus when its
+  automorphism group is trivial and the thickened Cauchy–Riemann section,
+  on maps of class $W^{k,p}$ from the fixed curve and the vectors $e_\alpha$,
+  with $\phi_\alpha$ following the marks, is transverse to the zero section
+  there. The library's `SymplecticGeometry.StableMap.regLocus` asks for the
+  trivial automorphism group and for
+  `SymplecticGeometry.StableMap.IsRegularAt` of the perturbation term
+  `SymplecticGeometry.StableMap.ThickenedMap.regPerturbation x w` for some
+  family `w` of unfoldings: every smooth antilinear section is the
+  derivative along a smooth family through the point, with the curve and
+  the parameter fixed. This term has the derivative of the source's term
+  along such families (`ThickenedMap.sectionDeriv_movingPullback_eq`), so
+  the two conditions ask for the same linearization, the library's on
+  smooth variations and the source's on Sobolev completions.
+  `SymplecticGeometry.StableMap.LinearizationSplitting.isRegularAt_iff_surjective_sobolevL`
+  shows the two readings equivalent for a perturbation that has a
+  splitting of its linearization, but the library does not yet build one
+  for `regPerturbation`, so for now it has not proved that `regLocus` is
+  the source's set.
+- **Compared with:** [Pardon2016], read in the LaTeX source of the arXiv
+  e-print arXiv:1309.2370, Definition 9.2.5; and the plan's statement.
+- **Issue:** #17597.
 
 ### Regularity over a path of structures is taken at a fixed parameter
 
