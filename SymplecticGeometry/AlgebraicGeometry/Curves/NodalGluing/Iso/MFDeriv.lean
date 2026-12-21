@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Iso
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.LinearAlgebra.Complex.LinearPart
-import Mathlib.Geometry.Manifold.LocalDiffeomorph
+public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
@@ -32,6 +32,8 @@ curve.
 
 * `TauCeti.NodalGluing.Iso.contMDiff_real`: `e` is smooth when the components are read as real
   surfaces;
+* `TauCeti.NodalGluing.Iso.isLocalDiffeomorph_real`: `e` is a local diffeomorphism at each point
+  when the components are read as real surfaces;
 * `TauCeti.NodalGluing.Iso.isPseudoholomorphicAt`: `e` is pseudoholomorphic for the structures of
   the normalizations as complex manifolds.
 * `TauCeti.NodalGluing.Iso.isComplexLinear_realMFDeriv`: its derivative is complex linear for the
@@ -95,6 +97,11 @@ theorem realMFDeriv_def (z : Σ i, C i) :
 real surfaces. -/
 theorem contMDiff_real : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ e := by
   simpa using (e.toDiffeomorph.restrictScalars' ℝ).contMDiff
+
+/-- An isomorphism of nodal curves is a local diffeomorphism at each point of the normalization,
+the components being read as real surfaces. -/
+theorem isLocalDiffeomorph_real : IsLocalDiffeomorph 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ e := by
+  simpa using (e.toDiffeomorph.restrictScalars' ℝ).isLocalDiffeomorph
 
 /-- An isomorphism of nodal curves is real differentiable on the normalizations. -/
 theorem mdifferentiableAt_real (z : Σ i, C i) : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e z :=

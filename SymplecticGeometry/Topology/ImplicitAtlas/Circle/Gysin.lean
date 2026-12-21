@@ -146,13 +146,25 @@ open CochainComplex HomologicalComplex Limits
 
 variable (R : Type u) [Ring R] (P : CirclePair.{u})
 
+/-- On homology, $\pi_*$ followed by the map `circleChains.inr` into the cone is zero. (The
+composite of the chain maps is in general only null-homotopic, not zero.) -/
+@[reassoc (attr := simp)]
+lemma homologyMap_borelChainMap_comp_homologyMap_inr (n : ℤ) :
+    homologyMap ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) n ≫
+      homologyMap (inr R P) n = 0 := by
+  rw [inr_def]
+  exact mappingCone.homologyMap_comp_homologyMap_inr _ n
+
 /-- **Exactness at the base** of the exact sequence of the equivariant chains: in cochain degree
 `n = -j`, the sequence $H_{j+1}(E(Y), E(Y')) \to H_{j+1}(B(Y), B(Y')) \to
 H^{S^1}_{j-1}(Y, Y')$, by $\pi_*$ and the map into the cone `circleChains R`, is exact. -/
 theorem exact_borelChainMap (n : ℤ) :
-    (ShortComplex.mk _ _ (mappingCone.homologyMap_comp_homologyMap_inr
-      ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) n)).Exact :=
-  mappingCone.homology_exact₂ _ n
+    (ShortComplex.mk
+      (homologyMap ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) n)
+      (homologyMap (inr R P) n)
+      (homologyMap_borelChainMap_comp_homologyMap_inr R P n)).Exact := by
+  simp only [inr_def]
+  exact mappingCone.homology_exact₂ _ n
 
 /-- **Exactness at the equivariant chains**: in cochain degree `n = -j`, the sequence
 $H_{j+1}(B(Y), B(Y')) \to H^{S^1}_{j-1}(Y, Y') \to H_j(E(Y), E(Y'))$, by the map into the cone
@@ -166,7 +178,7 @@ theorem exact_transfer (n : ℤ) :
 
 /-- On homology, the transfer to $E(Y)$ (`circleChains.triangleMor₃`) followed by the shift of
 $\pi_*$ is zero. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 lemma homologyMap_triangleMor₃_comp_homologyMap_shift_map (n : ℤ) :
     homologyMap (triangleMor₃ R P) n ≫
       homologyMap ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)⟦(1 : ℤ)⟧') n =
