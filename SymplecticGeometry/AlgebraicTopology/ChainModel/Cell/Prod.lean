@@ -132,7 +132,8 @@ protected def prod : PLCell.{u} where
       (Y.subcomplex_le s.2)
   stratum_le_iff p s := by
     rw [Prod.le_def, Prod.map_fst, Prod.map_snd, X.stratum_le_iff, Y.stratum_le_iff]
-    exact (OrderedTriangulation.support_symm_prod_e_mem_orderedProdLex_iff _ _ p).symm
+    simpa only [AbstractSimplicialComplex.mem_realizationPolyhedron] using
+      (OrderedTriangulation.prod_e_symm_mem_realizationPolyhedron_orderedProdLex_iff _ _ p).symm
   closure_preimage_singleton := fun ⟨s, t⟩ => by
     rw [← singleton_prod_singleton, preimage_prod_map_prod, closure_prod_eq,
       X.closure_preimage_singleton, Y.closure_preimage_singleton, Iic_prod_eq,

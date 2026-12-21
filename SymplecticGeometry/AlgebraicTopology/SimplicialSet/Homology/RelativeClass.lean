@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Relative.Class
+public import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Zero
 
 /-!
 # Relative classes of simplices
@@ -25,12 +26,17 @@ The proofs adapt those of `SSetPair.relClass₁_cycle`, `SSetPair.relClass₁_ho
 `SSetPair.relClass₁_homologyδ` from one to every degree; the last is
 `ShortComplex.ShortExact.δ_eq` for the short exact sequence of chain complexes of the pair.
 
+In degree `0` every chain is a cycle, and the image in relative homology of the class of a vertex
+of `Q.right` is the class of the relative cycle of the vertex (`SSetPair.ιHomology₀_homologyπ`);
+its proof is that of Tau Ceti's `SSetPair.ιHomology₁_homologyπ`, one degree lower.
+
 ## Main definitions and results
 
 * `SSetPair.relClass`: the relative class of a simplex whose faces lie in the subcomplex.
 * `SSetPair.relClass_homologyMap`: naturality in maps of pairs.
 * `SSetPair.relClass_homologyδ`: its image under the connecting morphism.
 * `SSetPair.relClass_zero`: in degree one it is `SSetPair.relClass₁`.
+* `SSetPair.ιHomology₀_homologyπ`: the relative class of a vertex in degree `0`.
 
 ## References
 
@@ -147,6 +153,16 @@ lemma relClass_zero (s : Q.right _⦋1⦌) (v₀ v₁ : Q.left _⦋0⦌)
     (h₀ : Q.right.δ 1 s = Q.hom.app _ v₀) (h₁ : Q.right.δ 0 s = Q.hom.app _ v₁) :
     relClass R s ![v₁, v₀] (Fin.forall_fin_two.2 ⟨h₁, h₀⟩) = relClass₁ R Q s v₀ v₁ h₀ h₁ := by
   rw [relClass_def, relClass₁_eq]
+
+/-- The image in relative homology of the class `SSet.ιHomology₀ R x` of a vertex `x` of the
+ambient simplicial set is the homology class of the relative cycle that `x` defines. -/
+lemma ιHomology₀_homologyπ (x : Q.right _⦋0⦌) :
+    SSet.ιHomology₀ R x ≫ Q.homologyπ R 0 =
+      (Q.chainComplex R).liftCycles (Q.right.ιChainComplex x ≫ (Q.chainComplexπ R).f 0) 0
+        (by simp) (by simp) ≫ (Q.chainComplex R).homologyπ 0 := by
+  rw [SSet.ιHomology₀_def, Category.assoc, SSetPair.homologyπ,
+    HomologicalComplex.homologyπ_naturality, ← Category.assoc,
+    HomologicalComplex.liftCycles_comp_cyclesMap]
 
 end Preadditive
 
