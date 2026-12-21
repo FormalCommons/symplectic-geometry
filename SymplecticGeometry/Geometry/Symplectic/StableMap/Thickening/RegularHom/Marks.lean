@@ -30,12 +30,14 @@ and 9.2.5).
   `SymplecticGeometry.CurveChart.exists_eq_eqToHom_of_fibreHomeomorph` applies; the argument is
   that of `ThickenedMap.pullback_comp_hom`.
 * `SymplecticGeometry.StableMap.ThickenedMap.φ_hom_apply`: the same, point by point.
-* `SymplecticGeometry.StableMap.ThickenedMap.hom_marking_point_inr`: `ε` sends the `k`-th extra
-  mark of `x` for `α` to the `σ k`-th one of `y`, where `σ` is the permutation of
-  `markingIso ε hu α`.
+* `SymplecticGeometry.StableMap.ThickenedMap.apply_marking_point_inr`: an isomorphism `e` of the
+  marked curves with `y.u ∘ e = x.u` sends the `k`-th extra mark of `x` for `α` to the `σ k`-th
+  one of `y`, where `σ` is the permutation of `markingIso e he α`; for `e = ε` this is the case
+  of the arrow `f`.
 * `SymplecticGeometry.StableMap.ThickenedMap.perm_markingIso_trans_perm_φ`: the permutations of
-  the extra marks satisfy `σ.trans (y.φ α).perm = (x.φ α).perm`, since an arrow `eqToHom` has
-  the identity permutation (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.perm_eqToHom`).
+  the extra marks satisfy `σ.trans (y.φ α).perm = (x.φ α).perm` for the permutation `σ` of
+  `markingIso ε hu α`, since an arrow `eqToHom` has the identity permutation
+  (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.perm_eqToHom`).
 
 ## Unfoldings at the base points of `x` and of `y`
 
@@ -110,16 +112,14 @@ theorem φ_hom_apply (f : x ⟶ y) (α : A) (z : Σ i, x.curve.X i) :
   rw [← symm_trans_markingIso_trans_φ f hu α, AuxiliaryIso.trans_apply,
     AuxiliaryIso.symm_apply_apply, AuxiliaryIso.trans_apply, coe_markingIso]
 
-/-- **An arrow of thickened maps carries the extra marks to the extra marks**: the underlying
-isomorphism of curves `ε` sends the `k`-th extra mark of `x` for a datum `α` to the `σ k`-th
-extra mark of `y` for `α`, where `σ` is the permutation of `markingIso ε hu α`. -/
-theorem hom_marking_point_inr (f : x ⟶ y)
-    (hu : y.u ∘ DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking)
-      (homToElements f).hom = x.u) (α : A) (k : Fin α.val.r) :
-    DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) (homToElements f).hom
-        ((x.marking α).point (.inr k)) =
-      (y.marking α).point (.inr ((markingIso _ hu α).perm k)) := by
-  rw [← (markingIso _ hu α).apply_inr k, coe_markingIso]
+/-- **The extra marks under an isomorphism of thickened maps**: an isomorphism `e` of the marked
+curves of `x` and `y` with `y.u ∘ e = x.u` sends the `k`-th extra mark of `x` for a datum `α` to
+the `σ k`-th extra mark of `y` for `α`, where `σ` is the permutation of `markingIso e he α`. -/
+theorem apply_marking_point_inr (e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking)
+    (he : y.u ∘ e = x.u) (α : A) (k : Fin α.val.r) :
+    e ((x.marking α).point (.inr k)) =
+      (y.marking α).point (.inr ((markingIso e he α).perm k)) := by
+  rw [← (markingIso e he α).apply_inr k, coe_markingIso]
 
 /-- **The permutations of the extra marks under an arrow of thickened maps**: for the permutation
 `σ` of `markingIso ε hu α`, the permutation of `x.φ α` is `σ` followed by the permutation of
