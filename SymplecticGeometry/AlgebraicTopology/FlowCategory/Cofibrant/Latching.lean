@@ -332,14 +332,7 @@ end Top
 
 section SingleFactor
 
-variable {W empty} {u : Triple P}
-
-/-- The single factor `u` of a stratum `s` of `W` is in the support of `W`. -/
-lemma mem_support_of_factors_eq_singleton {s : W.strata empty t} (e : s.val.factors = [u]) :
-    u ∈ W.support empty :=
-  mem_strata_iff.1 s.property u (by simp [e])
-
-variable {s : W.strata empty t} (e : s.val.factors = [u])
+variable {W empty} {u : Triple P} {s : W.strata empty t} (e : s.val.factors = [u])
 
 /-- For a stratum `s` of `W` at `t` with the single factor `u`, the embedding
 `Stratum.singleFactorEmbedding`, from the strata of `W` at `u` to the strata of `W` at `t` below
@@ -350,19 +343,18 @@ stratum of `W` below `s` is in its range (`FlowModule.exists_iicSingleFactorEmbe
 -- `iicDiagramSingleFactorIso_hom_app`.
 @[expose]
 noncomputable def iicSingleFactorEmbedding :
-    Set.Iic (⟨Stratum.top u, top_mem_strata_iff.2 (mem_support_of_factors_eq_singleton e)⟩ :
-      W.strata empty u) ↪o Set.Iic s :=
+    Set.Iic (⟨Stratum.top u, top_mem_strata_iff.2
+      (mem_support_of_factors_eq_singleton s.property e)⟩ : W.strata empty u) ↪o Set.Iic s :=
   OrderEmbedding.ofMapLEIff
-    (fun r ↦ ⟨⟨Stratum.singleFactorEmbedding e r.val.val, mem_strata_iff.2 fun x hx ↦
-        mem_strata_iff.1 r.val.property x
-          (by rwa [Stratum.factors_singleFactorEmbedding] at hx)⟩,
+    (fun r ↦ ⟨⟨Stratum.singleFactorEmbedding e r.val.val,
+        (singleFactorEmbedding_mem_strata_iff e).2 r.val.property⟩,
       Stratum.singleFactorEmbedding_le e _⟩)
     fun _ _ ↦ (Stratum.singleFactorEmbedding e).le_iff_le
 
 @[simp]
 lemma coe_iicSingleFactorEmbedding_apply
-    (r : Set.Iic (⟨Stratum.top u, top_mem_strata_iff.2 (mem_support_of_factors_eq_singleton e)⟩ :
-      W.strata empty u)) :
+    (r : Set.Iic (⟨Stratum.top u, top_mem_strata_iff.2
+      (mem_support_of_factors_eq_singleton s.property e)⟩ : W.strata empty u)) :
     ((iicSingleFactorEmbedding e r).val.val : Stratum t) =
       Stratum.singleFactorEmbedding e r.val.val :=
   (rfl)
@@ -375,9 +367,8 @@ lemma iicSingleFactorEmbedding_top : iicSingleFactorEmbedding e ⊤ = ⊤ :=
 lemma exists_iicSingleFactorEmbedding_eq (r : Set.Iic s) :
     ∃ x, iicSingleFactorEmbedding e x = r := by
   obtain ⟨x, hx⟩ := Stratum.exists_singleFactorEmbedding_eq e r.property
-  have hxW : x ∈ W.strata empty u := mem_strata_iff.2 fun y hy ↦
-    mem_strata_iff.1 r.val.property y
-      (by rw [← hx, Stratum.factors_singleFactorEmbedding]; exact hy)
+  have hxW : x ∈ W.strata empty u :=
+    (singleFactorEmbedding_mem_strata_iff e).1 (hx ▸ r.val.property)
   exact ⟨⟨⟨x, hxW⟩, Stratum.le_top x⟩, Subtype.ext (Subtype.ext hx)⟩
 
 variable (W empty) in
@@ -388,7 +379,8 @@ of the objects along `r` and along its image, natural by
 `FlowModule.stratumMap_singleFactorEmbedding`. -/
 noncomputable def iicDiagramSingleFactorIso :
     W.iicDiagram empty
-        ⟨Stratum.top u, top_mem_strata_iff.2 (mem_support_of_factors_eq_singleton e)⟩ ≅
+        ⟨Stratum.top u,
+          top_mem_strata_iff.2 (mem_support_of_factors_eq_singleton s.property e)⟩ ≅
       (iicSingleFactorEmbedding e).monotone.functor ⋙ W.iicDiagram empty s :=
   NatIso.ofComponents
     (fun r ↦ eqToIso (W.totalObj_eq_of_factors_eq
@@ -404,8 +396,8 @@ noncomputable def iicDiagramSingleFactorIso :
 
 @[simp]
 lemma iicDiagramSingleFactorIso_hom_app
-    (r : Set.Iic (⟨Stratum.top u, top_mem_strata_iff.2 (mem_support_of_factors_eq_singleton e)⟩ :
-      W.strata empty u)) :
+    (r : Set.Iic (⟨Stratum.top u, top_mem_strata_iff.2
+      (mem_support_of_factors_eq_singleton s.property e)⟩ : W.strata empty u)) :
     (W.iicDiagramSingleFactorIso empty e).hom.app r =
       eqToHom (W.totalObj_eq_of_factors_eq
         (Stratum.factors_singleFactorEmbedding e r.val.val)).symm :=
@@ -413,8 +405,8 @@ lemma iicDiagramSingleFactorIso_hom_app
 
 @[simp]
 lemma iicDiagramSingleFactorIso_inv_app
-    (r : Set.Iic (⟨Stratum.top u, top_mem_strata_iff.2 (mem_support_of_factors_eq_singleton e)⟩ :
-      W.strata empty u)) :
+    (r : Set.Iic (⟨Stratum.top u, top_mem_strata_iff.2
+      (mem_support_of_factors_eq_singleton s.property e)⟩ : W.strata empty u)) :
     (W.iicDiagramSingleFactorIso empty e).inv.app r =
       eqToHom (W.totalObj_eq_of_factors_eq
         (Stratum.factors_singleFactorEmbedding e r.val.val)) :=
@@ -432,12 +424,13 @@ noncomputable def stratumLatchingMapArrowIsoBoundaryInclusion
     [HasColimit ((W.iicDiagram empty s).latchingDiagram ⊤)]
     [HasColimit (W.boundaryDiagram empty u)] :
     Arrow.mk (W.stratumLatchingMap empty s) ≅ Arrow.mk (W.boundaryInclusion empty u) :=
-  haveI := hasColimit_latchingDiagram_iicDiagram_top (mem_support_of_factors_eq_singleton e)
+  haveI := hasColimit_latchingDiagram_iicDiagram_top
+    (mem_support_of_factors_eq_singleton s.property e)
   (Functor.latchingMapArrowIso (iicSingleFactorEmbedding e) (iicSingleFactorEmbedding_top e)
       (fun r _ ↦ exists_iicSingleFactorEmbedding_eq e r)
       (W.iicDiagramSingleFactorIso empty e)).symm ≪≫
     (W.boundaryInclusionArrowIsoStratumLatchingMap empty
-      (mem_support_of_factors_eq_singleton e)).symm
+      (mem_support_of_factors_eq_singleton s.property e)).symm
 
 section
 
@@ -477,14 +470,16 @@ lemma ι_stratumLatchingMapArrowIsoBoundaryInclusion_inv_left (r : W.boundaryStr
         (W.stratumLatchingMapArrowIsoBoundaryInclusion empty e).inv.left =
       eqToHom (W.totalObj_eq_of_factors_eq ((Stratum.factors_singleFactorEmbedding e _).trans
           (congrArg Stratum.factors (coe_boundaryStrataOrderIsoIioTop_apply
-            (mem_support_of_factors_eq_singleton e) r)))).symm ≫
+            (mem_support_of_factors_eq_singleton s.property e) r)))).symm ≫
         colimit.ι ((W.iicDiagram empty s).latchingDiagram ⊤)
           ⟨iicSingleFactorEmbedding e
-              (boundaryStrataOrderIsoIioTop (mem_support_of_factors_eq_singleton e) r).val,
+              (boundaryStrataOrderIsoIioTop
+                (mem_support_of_factors_eq_singleton s.property e) r).val,
             iicSingleFactorEmbedding_top e ▸ (iicSingleFactorEmbedding e).lt_iff_lt.2
-              (boundaryStrataOrderIsoIioTop (mem_support_of_factors_eq_singleton e)
+              (boundaryStrataOrderIsoIioTop (mem_support_of_factors_eq_singleton s.property e)
                 r).property⟩ := by
-  have := hasColimit_latchingDiagram_iicDiagram_top (mem_support_of_factors_eq_singleton e)
+  have := hasColimit_latchingDiagram_iicDiagram_top
+    (mem_support_of_factors_eq_singleton s.property e)
   simp only [Arrow.mk_left, stratumLatchingMapArrowIsoBoundaryInclusion, Set.Iic.coe_top,
     Iso.trans_inv, Iso.symm_inv, Arrow.comp_left,
     ι_boundaryInclusionArrowIsoStratumLatchingMap_hom_left_assoc,
@@ -501,7 +496,8 @@ image. -/
 @[reassoc (attr := simp)]
 lemma ι_stratumLatchingMapArrowIsoBoundaryInclusion_hom_left
     (j : Set.Iio (⊤ : Set.Iic (⟨Stratum.top u,
-      top_mem_strata_iff.2 (mem_support_of_factors_eq_singleton e)⟩ : W.strata empty u))) :
+      top_mem_strata_iff.2 (mem_support_of_factors_eq_singleton s.property e)⟩ :
+        W.strata empty u))) :
     colimit.ι ((W.iicDiagram empty s).latchingDiagram ⊤)
           ⟨iicSingleFactorEmbedding e j.val,
             iicSingleFactorEmbedding_top e ▸ (iicSingleFactorEmbedding e).lt_iff_lt.2
@@ -509,10 +505,12 @@ lemma ι_stratumLatchingMapArrowIsoBoundaryInclusion_hom_left
         (W.stratumLatchingMapArrowIsoBoundaryInclusion empty e).hom.left =
       eqToHom (W.totalObj_eq_of_factors_eq ((Stratum.factors_singleFactorEmbedding e _).trans
           (congrArg Stratum.factors (coe_boundaryStrataOrderIsoIioTop_symm_apply
-            (mem_support_of_factors_eq_singleton e) j).symm))) ≫
+            (mem_support_of_factors_eq_singleton s.property e) j).symm))) ≫
         colimit.ι (W.boundaryDiagram empty u)
-          ((boundaryStrataOrderIsoIioTop (mem_support_of_factors_eq_singleton e)).symm j) := by
-  have := hasColimit_latchingDiagram_iicDiagram_top (mem_support_of_factors_eq_singleton e)
+          ((boundaryStrataOrderIsoIioTop
+            (mem_support_of_factors_eq_singleton s.property e)).symm j) := by
+  have := hasColimit_latchingDiagram_iicDiagram_top
+    (mem_support_of_factors_eq_singleton s.property e)
   simp only [Functor.comp_obj, Monotone.functor_obj, Set.principalSegIio_apply, Arrow.mk_left,
     stratumLatchingMapArrowIsoBoundaryInclusion, Set.Iic.coe_top, Iso.trans_hom, Iso.symm_hom,
     Arrow.comp_left, Functor.ι_latchingMapArrowIso_inv_left_assoc,

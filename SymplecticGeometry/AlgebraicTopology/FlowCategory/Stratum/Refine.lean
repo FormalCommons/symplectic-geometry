@@ -24,7 +24,9 @@ putting the factors of `s'` in place of `s.factor i` gives the factors of a stra
 * `Stratum.singleFactorEmbedding e`: for a stratum `s` of `t` with the single factor `u`
   (`e : s.factors = [u]`), an order embedding of the strata of `u` into those of `t` that is a
   composite of face maps, sends the top stratum of `u` to `s` and has every stratum below `s` in
-  its range (`Stratum.exists_isFaceComposite_of_factors_eq_singleton`).
+  its range (`Stratum.exists_isFaceComposite_of_factors_eq_singleton`); it sends a stratum to a
+  stratum of a flow module `W` exactly when the stratum is one
+  (`FlowModule.singleFactorEmbedding_mem_strata_iff`).
 * `Stratum.exists_le_factors_eq_of_m_eq_one`: below a stratum with a single factor lies, for
   each stratum of that factor, a stratum of `t` with the same factors.
 * `Stratum.exists_le_factors_eq`: for a stratum `s` of `t`, an index `i` and a stratum `s'` of
@@ -245,6 +247,15 @@ open CategoryTheory
 
 variable {C : Type*} [Category C] [MonoidalCategory C] {W : FlowModule P C} {empty : C → Prop}
   {t : Triple P}
+
+/-- For a stratum `s` of `t` with the single factor `u`, the image of a stratum `r` of `u` under
+`Stratum.singleFactorEmbedding` is a stratum of `W` exactly when `r` is: the embedding keeps
+factors. -/
+@[simp]
+theorem singleFactorEmbedding_mem_strata_iff {s : Stratum t} {u : Triple P}
+    (e : s.factors = [u]) {r : Stratum u} :
+    Stratum.singleFactorEmbedding e r ∈ W.strata empty t ↔ r ∈ W.strata empty u :=
+  mem_strata_iff_of_factors_eq (Stratum.factors_singleFactorEmbedding e r)
 
 /-- Refining a stratum `s` of a flow module `W` at its factor `i` by a stratum `s'` of `W` at
 that factor gives a stratum of `W` below `s`, whose factors are those of `s` with the factors of
