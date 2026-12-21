@@ -77,8 +77,7 @@ theorem IsHom.comm_app (hφ : IsHom e₁ e₂ φ) (g : G) (V : Opens Y) :
 @[reassoc]
 theorem IsHom.comm_inv (hφ : IsHom e₁ e₂ φ) (g : G) :
     φ.hom ≫ (e₂.iso g).inv = (e₁.iso g).inv ≫ (Presheaf.pushforward C (actionHom ρ g)).map φ.hom :=
-  by rw [Iso.eq_inv_comp, ← Category.assoc, ← hφ.comm g, Category.assoc, Iso.hom_inv_id,
-    Category.comp_id]
+  (CommSq.vert_inv ⟨hφ.comm g⟩).w
 
 /-- On sections over `V`, an equivariant morphism commutes with the inverses of the isomorphisms
 of `g`. -/
@@ -96,8 +95,9 @@ theorem IsHom.of_comm_inv
       (e₁.iso g).inv ≫ (Presheaf.pushforward C (actionHom ρ g)).map φ.hom) :
     IsHom e₁ e₂ φ where
   comm g := by
-    rw [← Iso.inv_comp_eq, ← Category.assoc, ← h g, Category.assoc, Iso.inv_hom_id,
-      Category.comp_id]
+    simpa only [Iso.symm_inv] using
+      (CommSq.vert_inv (g := (e₁.iso g).symm) (h := (e₂.iso g).symm)
+        ⟨by simpa only [Iso.symm_hom] using h g⟩).w
 
 variable (e₁) in
 /-- The identity is equivariant. -/
@@ -116,16 +116,10 @@ theorem IsHom.comp {ψ : F₂ ⟶ F₃} (hφ : IsHom e₁ e₂ φ) (hψ : IsHom 
 /-- The inverse of an equivariant isomorphism is equivariant. -/
 theorem IsHom.inv {φ : F₁ ≅ F₂} (hφ : IsHom e₁ e₂ φ.hom) : IsHom e₂ e₁ φ.inv := .of_comm_inv
   fun g ↦ by
-    have h₁ : φ.inv.hom ≫ φ.hom.hom = 𝟙 _ := by
-      rw [← ObjectProperty.FullSubcategory.comp_hom, φ.inv_hom_id,
-        ObjectProperty.FullSubcategory.id_hom]
-    have h₂ : (Presheaf.pushforward C (actionHom ρ g)).map φ.hom.hom ≫
-        (Presheaf.pushforward C (actionHom ρ g)).map φ.inv.hom = 𝟙 _ := by
-      rw [← Functor.map_comp, ← ObjectProperty.FullSubcategory.comp_hom, φ.hom_inv_id,
-        ObjectProperty.FullSubcategory.id_hom, CategoryTheory.Functor.map_id]
-    conv_lhs => rw [← Category.comp_id (φ.inv.hom ≫ _), ← h₂]
-    rw [Category.assoc, ← Category.assoc (e₁.iso g).inv, ← hφ.comm_inv g, ← Category.assoc,
-      ← Category.assoc, h₁, Category.id_comp]
+    simpa only [Functor.mapIso_inv, ObjectProperty.ι_map] using
+      (CommSq.horiz_inv (f := (ObjectProperty.ι _).mapIso φ)
+        (i := (Presheaf.pushforward C (actionHom ρ g)).mapIso ((ObjectProperty.ι _).mapIso φ))
+        ⟨by simpa only [Functor.mapIso_hom, ObjectProperty.ι_map] using hφ.comm_inv g⟩).w
 
 variable {H : Type*} [Monoid H]
 
@@ -140,14 +134,16 @@ end General
 
 section Pullback
 
-variable {G : Type*} [Group G] {X Y : TopCat.{u}} {σ : G →* (X ≃ₜ X)} {ρ : G →* (Y ≃ₜ Y)}
-  {A : Type*} [Category.{u} A] {FA : A → A → Type*} {CA : A → Type u}
+variable {X Y : TopCat.{u}} {A : Type*} [Category.{u} A] {FA : A → A → Type*} {CA : A → Type u}
   [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)] [ConcreteCategory.{u} A FA] [Limits.HasColimits A]
   [Limits.HasLimits A] [Limits.PreservesLimits (CategoryTheory.forget A)]
   [Limits.PreservesFilteredColimits (CategoryTheory.forget A)]
-  [(CategoryTheory.forget A).ReflectsIsomorphisms]
-  {F₁ F₂ : Y.Sheaf A} {e₁ : EquivariantStructure ρ F₁} {e₂ : EquivariantStructure ρ F₂}
-  {φ : F₁ ⟶ F₂} (f : X ⟶ Y)
+  [(CategoryTheory.forget A).ReflectsIsomorphisms] {F₁ F₂ : Y.Sheaf A} {φ : F₁ ⟶ F₂} (f : X ⟶ Y)
+
+section Monoid
+
+variable {G : Type*} [Monoid G] {σ : G →* (X ≃ₜ X)} {ρ : G →* (Y ≃ₜ Y)}
+  {e₁ : EquivariantStructure ρ F₁} {e₂ : EquivariantStructure ρ F₂}
 
 /-- The pullback of an equivariant morphism commutes with the actions `pullbackAction` of `g` on
 the two pullbacks. -/
@@ -174,6 +170,13 @@ theorem IsHom.pullback_map_comp_pullbackAction (hφ : IsHom e₁ e₂ φ)
   simp only [Functor.op_obj, Opposite.unop_op]
   rw [← reassoc_of% (hunit ((Opens.map (actionHom ρ g)).obj U)), hφ.comm_inv_app_assoc]
 
+end Monoid
+
+section Group
+
+variable {G : Type*} [Group G] {σ : G →* (X ≃ₜ X)} {ρ : G →* (Y ≃ₜ Y)}
+  {e₁ : EquivariantStructure ρ F₁} {e₂ : EquivariantStructure ρ F₂}
+
 /-- The pullback of an equivariant morphism along an equivariant map is equivariant for the
 pulled-back structures. -/
 theorem IsHom.pullback (hφ : IsHom e₁ e₂ φ) (hf : ∀ g x, f (σ g x) = ρ g (f x)) :
@@ -188,6 +191,8 @@ theorem IsHom.pullback (hφ : IsHom e₁ e₂ φ) (hf : ∀ g x, f (σ g x) = ρ
       Sheaf.pushforwardObjIso_hom_app, Sheaf.pushforwardObjIso_hom_app, ← Category.assoc,
       this, Category.assoc, Category.assoc,
       Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom])
+
+end Group
 
 end Pullback
 
@@ -242,21 +247,40 @@ theorem invariantPushforwardMap_unique (hφ : IsHom e₁ e₂ φ)
   rw [← cancel_mono (e₂.invariantPushforwardι p hp), hψ,
     invariantPushforwardMap_comp_invariantPushforwardι]
 
+-- not `@[simp]`: `simp` rewrites the type `p_* F₂` of its left side, so `simpNF` rejects it
+/-- The inclusion of the invariant sections of `p_* F₂` maps the image of an invariant section `s`
+under the induced morphism to the image under `p_* φ` of the inclusion of `s`. -/
+theorem invariantPushforwardι_hom_app_invariantPushforwardMap_hom_app (hφ : IsHom e₁ e₂ φ)
+    (U : Opens X) (s : (e₁.invariantPushforward p hp).obj.obj (op U)) :
+    (e₂.invariantPushforwardι p hp).hom.app (op U)
+        ((invariantPushforwardMap p hp φ hφ).hom.app (op U) s) =
+      ((Sheaf.pushforward _ p).map φ).hom.app (op U)
+        ((e₁.invariantPushforwardι p hp).hom.app (op U) s) := by
+  rw [← NatTrans.comp_app_apply, ← ObjectProperty.FullSubcategory.comp_hom,
+    invariantPushforwardMap_comp_invariantPushforwardι, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app_apply]
+
+/-- Read in `invariantSubmodule`, the image of an invariant section under the induced morphism
+is the image under `φ` of the section of `F₁` over `p⁻¹ U`. -/
+@[simp]
+theorem coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply
+    (hφ : IsHom e₁ e₂ φ) (U : Opens X) (s : (e₁.invariantPushforward p hp).obj.obj (op U)) :
+    (e₂.invariantPushforwardObjEquiv p hp U ((invariantPushforwardMap p hp φ hφ).hom.app (op U) s) :
+        F₂.obj.obj (op ((Opens.map p).obj U))) =
+      φ.hom.app (op ((Opens.map p).obj U)) (e₁.invariantPushforwardObjEquiv p hp U s) := by
+  rw [coe_invariantPushforwardObjEquiv_apply, coe_invariantPushforwardObjEquiv_apply,
+    invariantPushforwardι_hom_app_invariantPushforwardMap_hom_app, ← ConcreteCategory.comp_apply,
+    Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom, ConcreteCategory.comp_apply]
+
 /-- An equivariant morphism maps invariant sections of `F₁` over `p⁻¹ U` to invariant sections of
 `F₂`. -/
 theorem IsHom.apply_mem_invariantSubmodule (hφ : IsHom e₁ e₂ φ) {U : Opens X}
     {s : F₁.obj.obj (op ((Opens.map p).obj U))} (hs : s ∈ e₁.invariantSubmodule p hp U) :
     φ.hom.app (op ((Opens.map p).obj U)) s ∈ e₂.invariantSubmodule p hp U := by
-  have := (e₂.invariantPushforwardObjEquiv p hp U
-    ((invariantPushforwardMap p hp φ hφ).hom.app (op U)
-      ((e₁.invariantPushforwardObjEquiv p hp U).symm ⟨s, hs⟩))).property
-  rwa [coe_invariantPushforwardObjEquiv_apply, ← NatTrans.comp_app_apply,
-    ← ObjectProperty.FullSubcategory.comp_hom, invariantPushforwardMap_comp_invariantPushforwardι,
-    ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app_apply,
-    ← ConcreteCategory.comp_apply, Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom,
-    ConcreteCategory.comp_apply,
-    pushforwardObjObjIso_hom_invariantPushforwardι_hom_app_invariantPushforwardObjEquiv_symm_apply]
-    at this
+  rw [mem_invariantSubmodule_iff_iso_inv] at hs ⊢
+  intro g
+  rw [← ConcreteCategory.comp_apply, hφ.comm_inv_app, ConcreteCategory.comp_apply, hs g,
+    NatTrans.naturality_apply]
 
 /-- On sections, read in `invariantSubmodule`, the induced morphism maps an invariant section `s`
 of `F₁` over `p⁻¹ U` to its image under `φ`. -/
@@ -270,22 +294,8 @@ theorem invariantPushforwardMap_hom_app_invariantPushforwardObjEquiv_symm_apply
   by
   apply (e₂.invariantPushforwardObjEquiv p hp U).injective
   ext1
-  rw [LinearEquiv.apply_symm_apply, coe_invariantPushforwardObjEquiv_apply,
-    ← NatTrans.comp_app_apply, ← ObjectProperty.FullSubcategory.comp_hom,
-    invariantPushforwardMap_comp_invariantPushforwardι, ObjectProperty.FullSubcategory.comp_hom,
-    NatTrans.comp_app_apply, ← ConcreteCategory.comp_apply,
-    Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom, ConcreteCategory.comp_apply,
-    pushforwardObjObjIso_hom_invariantPushforwardι_hom_app_invariantPushforwardObjEquiv_symm_apply]
-
-/-- Read in `invariantSubmodule`, the image of an invariant section under the induced morphism
-is the image under `φ` of the section of `F₁` over `p⁻¹ U`. -/
-theorem coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply
-    (hφ : IsHom e₁ e₂ φ) (U : Opens X) (s : (e₁.invariantPushforward p hp).obj.obj (op U)) :
-    (e₂.invariantPushforwardObjEquiv p hp U ((invariantPushforwardMap p hp φ hφ).hom.app (op U) s) :
-        F₂.obj.obj (op ((Opens.map p).obj U))) =
-      φ.hom.app (op ((Opens.map p).obj U)) (e₁.invariantPushforwardObjEquiv p hp U s) := by
-  conv_lhs => rw [← (e₁.invariantPushforwardObjEquiv p hp U).symm_apply_apply s]
-  rw [invariantPushforwardMap_hom_app_invariantPushforwardObjEquiv_symm_apply,
+  rw [LinearEquiv.apply_symm_apply,
+    coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply,
     LinearEquiv.apply_symm_apply]
 
 /-- The identity induces the identity of the sheaf of invariant sections. -/

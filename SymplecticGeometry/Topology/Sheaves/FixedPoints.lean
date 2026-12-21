@@ -234,6 +234,14 @@ theorem fixedPointsMap_comp_fixedPointsι (f : F ⟶ F') (hf : ∀ i, φ i ≫ f
     fixedPointsMap f hf ≫ fixedPointsι F' φ' = fixedPointsι F φ ≫ f :=
   fixedPointsLift_comp_fixedPointsι _ _
 
+/-- The map of fixed sections is the only morphism of the subsheaves of fixed sections that,
+followed by the inclusion, is the inclusion followed by `f`. -/
+theorem fixedPointsMap_unique (f : F ⟶ F') (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i)
+    (g : fixedPoints F φ ⟶ fixedPoints F' φ')
+    (hg : g ≫ fixedPointsι F' φ' = fixedPointsι F φ ≫ f) :
+    g = fixedPointsMap f hf := by
+  rw [← cancel_mono (fixedPointsι F' φ'), hg, fixedPointsMap_comp_fixedPointsι]
+
 @[simp]
 theorem fixedPointsι_hom_app_fixedPointsMap_hom_app (f : F ⟶ F')
     (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i) (U : Opens X) (s : (fixedPoints F φ).obj.obj (op U)) :
