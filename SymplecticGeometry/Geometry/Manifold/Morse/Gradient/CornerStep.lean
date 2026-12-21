@@ -55,10 +55,10 @@ several boxes, this reads the exit of the earlier box off the entrance discs of 
 Uniformity over `p` at `τ = 0` needs no finite cover of `Q`: the graphs `h p τ` tend to the
 unstable factor uniformly in `p`, and the uniform box transition takes the whole family at once.
 So no compactness of `Q` is needed. Compactness enters only for the size of the discs: over a
-compact set `K ⊆ Q` of members, the discs near `τ = 0`, `s = 0` on a small ball stay in a ball
-around `0` whose radius is larger than the norms of the points `Γ' 0 p 0 0`
-(`SymplecticGeometry.exists_lipschitzOnWith_mapsTo_ball_of_isCompact`), so they can serve as the
-entrance discs of the next box in `CornerModel.lean`.
+compact set `K ⊆ Q` of members, the discs near `τ = 0`, `s = 0` on a small ball stay in an open
+set that contains the points `Γ' 0 p 0 0`, such as a ball around `0` whose radius is larger than
+their norms (`SymplecticGeometry.exists_lipschitzOnWith_mapsTo_of_isCompact`), so they can serve
+as the entrance discs of the next box in `CornerModel.lean`.
 
 The step follows Tau Ceti's model of the gluing through two boxes,
 `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs_corner`
@@ -74,8 +74,8 @@ uniform box transition takes its place.
 * `SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow`: the same
   discs as maps `B'.unstable → B'.stable`, read on `M` by `B'.read`, with the continuous exit
   coordinate `ν` at box `c` of their points.
-* `SymplecticGeometry.exists_lipschitzOnWith_mapsTo_ball_of_isCompact`: over a compact set of
-  members, jointly continuous discs whose points `Γ' 0 p 0 0` lie in a ball stay in it near
+* `SymplecticGeometry.exists_lipschitzOnWith_mapsTo_of_isCompact`: over a compact set of
+  members, jointly continuous discs whose points `Γ' 0 p 0 0` lie in an open set stay in it near
   `τ = 0`, `s = 0` on a small ball: the hypotheses on entrance discs in `CornerModel.lean`.
 
 ## References
@@ -574,42 +574,43 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
     simp only [← hG, hs₀, sub_self, map_zero] at hs₀0
     simp only [map_zero, hs₀0, ← hG, hs₀, heS']
 
-/-- **The discs over a compact set of members are bounded near `τ = 0`.** Let `Γ' τ p s` be
-maps `U → W`, for `τ ∈ [0, τ₀]`, `p ∈ Q` and `s` in the closed ball of radius `δ₁`, all
-`L'`-Lipschitz on the closed ball of radius `δ₂`, and jointly continuous in `(τ, p, s, v)`
-there, as `exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` gives them. Let `K ⊆ Q`
-be compact with `‖Γ' 0 p 0 0‖ < R` for every `p ∈ K`. Then there are `τ₁ ∈ (0, τ₀]`,
-`δ₁' ∈ (0, δ₁]` and `δ₂' ∈ (0, δ₂]` such that, for every `ρ ≤ δ₂'`, the family
-`(τ, p, s) ↦ Γ' τ p s` on `[0, τ₁] × K × closedBall 0 δ₁'` is `L'`-Lipschitz on the closed
-ball of radius `ρ`, maps it into the open ball of radius `R`, and is continuous in `(τ, p, s)`
-at each of its points. These are the hypotheses on the entrance discs of
-`BoxChainData.exists_continuousOn_mem_boxPieces_univ` (`CornerModel.lean`), with radius `R`.
+/-- **The discs over a compact set of members stay in an open set near `τ = 0`.** Let
+`Γ' τ p s` be maps `U → W`, for `τ ∈ [0, τ₀]`, `p ∈ Q` and `s` in the closed ball of radius
+`δ₁`, all `L'`-Lipschitz on the closed ball of radius `δ₂`, and jointly continuous in
+`(τ, p, s, v)` there, as `exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` gives
+them. Let `K ⊆ Q` be compact and `O` an open set with `Γ' 0 p 0 0 ∈ O` for every `p ∈ K`. Then
+there are `τ₁ ∈ (0, τ₀]`, `δ₁' ∈ (0, δ₁]` and `δ₂' ∈ (0, δ₂]` such that, for every `ρ ≤ δ₂'`, the
+family `(τ, p, s) ↦ Γ' τ p s` on `[0, τ₁] × K × closedBall 0 δ₁'` is `L'`-Lipschitz on the
+closed ball of radius `ρ`, maps it into `O`, and is continuous in `(τ, p, s)` at each of its
+points. When `O` is the open ball of radius `R`, these are the hypotheses on the entrance discs
+of `BoxChainData.exists_continuousOn_mem_boxPieces_univ` (`CornerModel.lean`), with radius `R`;
+when `W` is a normed group and `0 ∉ O`, the discs also miss `0`.
 
 The bound uses only the joint continuity, through Mathlib's
 `IsCompact.eventually_forall_of_forall_eventually`. -/
-theorem exists_lipschitzOnWith_mapsTo_ball_of_isCompact {X V U W : Type*}
+theorem exists_lipschitzOnWith_mapsTo_of_isCompact {X V U W : Type*}
     [TopologicalSpace X] [SeminormedAddCommGroup V] [SeminormedAddCommGroup U]
-    [SeminormedAddCommGroup W] {Γ' : ℝ → X → V → U → W} {Q K : Set X} {τ₀ δ₁ δ₂ R : ℝ}
+    [PseudoEMetricSpace W] {Γ' : ℝ → X → V → U → W} {Q K : Set X} {O : Set W} {τ₀ δ₁ δ₂ : ℝ}
     {L' : ℝ≥0} (hτ₀ : 0 < τ₀) (hδ₁ : 0 < δ₁) (hδ₂ : 0 < δ₂)
     (hL : ∀ τ ∈ Icc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V) δ₁,
       LipschitzOnWith L' (Γ' τ p s) (closedBall 0 δ₂))
     (hc : ContinuousOn (fun x : (ℝ × X) × V × U ↦ Γ' x.1.1 x.1.2 x.2.1 x.2.2)
       ((Icc 0 τ₀ ×ˢ Q) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂))
-    (hK : IsCompact K) (hKQ : K ⊆ Q) (hR : ∀ p ∈ K, ‖Γ' 0 p 0 0‖ < R) :
+    (hK : IsCompact K) (hKQ : K ⊆ Q) (hO : IsOpen O) (hR : ∀ p ∈ K, Γ' 0 p 0 0 ∈ O) :
     ∃ τ₁ ∈ Ioc 0 τ₀, ∃ δ₁' ∈ Ioc 0 δ₁, ∃ δ₂' ∈ Ioc 0 δ₂, ∀ ρ ≤ δ₂',
       (∀ x ∈ Icc 0 τ₁ ×ˢ K ×ˢ closedBall (0 : V) δ₁',
         LipschitzOnWith L' (Γ' x.1 x.2.1 x.2.2) (closedBall 0 ρ)) ∧
       (∀ x ∈ Icc 0 τ₁ ×ˢ K ×ˢ closedBall (0 : V) δ₁',
-        MapsTo (Γ' x.1 x.2.1 x.2.2) (closedBall 0 ρ) (ball 0 R)) ∧
+        MapsTo (Γ' x.1 x.2.1 x.2.2) (closedBall 0 ρ) O) ∧
       ∀ w ∈ closedBall (0 : U) ρ, ContinuousOn (fun x : ℝ × X × V ↦ Γ' x.1 x.2.1 x.2.2 w)
         (Icc 0 τ₁ ×ˢ K ×ˢ closedBall (0 : V) δ₁') := by
   set D := (Icc 0 τ₀ ×ˢ Q) ×ˢ closedBall (0 : V) δ₁ ×ˢ closedBall (0 : U) δ₂
   have hev : ∀ᶠ y : ℝ × V × U in 𝓝 (0, 0, 0), ∀ p ∈ K,
-      ((y.1, p), y.2.1, y.2.2) ∈ D → ‖Γ' y.1 p y.2.1 y.2.2‖ < R :=
+      ((y.1, p), y.2.1, y.2.2) ∈ D → Γ' y.1 p y.2.1 y.2.2 ∈ O :=
     hK.eventually_forall_of_forall_eventually fun p hp ↦ by
       have h := eventually_nhdsWithin_iff.1 ((hc ((0, p), 0, 0)
         ⟨⟨⟨le_rfl, hτ₀.le⟩, hKQ hp⟩, mem_closedBall_self hδ₁.le,
-          mem_closedBall_self hδ₂.le⟩).norm.eventually_lt_const (hR p hp))
+          mem_closedBall_self hδ₂.le⟩).eventually (hO.mem_nhds (hR p hp)))
       exact ((by fun_prop : Continuous fun z : (ℝ × V × U) × X ↦
         ((z.1.1, z.2), z.1.2.1, z.1.2.2)).tendsto ((0, 0, 0), p)).eventually h
   obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1 hev
@@ -627,7 +628,6 @@ theorem exists_lipschitzOnWith_mapsTo_ball_of_isCompact {X V U W : Type*}
     fun x hx v hv ↦ ?_, fun w hw ↦ ?_⟩
   · have hlt : ∀ a b : ℝ, a ≤ min b (ε / 2) → a < ε := fun a _ ha ↦
       (ha.trans (min_le_right _ _)).trans_lt (half_lt_self hε)
-    rw [mem_ball_zero_iff]
     refine hball (y := (x.1, x.2.2, v)) ?_ x.2.1 hx.2.1
       ⟨⟨(hA x hx).1, (hA x hx).2.1⟩, (hA x hx).2.2, hρδ hv⟩
     simp only [Prod.dist_eq, dist_zero_right, Real.norm_eq_abs, abs_of_nonneg hx.1.1]
