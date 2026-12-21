@@ -12,6 +12,7 @@ public import Mathlib.Topology.Sheaves.Stalks
 public import SymplecticGeometry.CategoryTheory.Sites.Continuous
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Restrict
+import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 
 /-!
 # Stalks, pushforwards and restrictions of a sheaf composed with a functor
@@ -135,8 +136,7 @@ theorem stalkCompIso_ihom_hom_germ_apply (F : X.Presheaf (ModuleCat.{u} k)) (U :
     ((stalkCompIso (ihom L) x F).hom (germ (F ⋙ ihom L) U x hx φ)).hom l =
       F.germ U x hx ((φ : L ⟶ F.obj (op U)).hom l) := by
   rw [← ConcreteCategory.comp_apply, germ_stalkCompIso_hom]
-  -- `ihom L` maps a morphism `g` to postcomposition with `g` (`ModuleCat.ihom_map_apply`).
-  exact congrArg (fun ψ : L ⟶ F.stalk x ↦ ψ.hom l) (ModuleCat.ihom_map_apply _ φ)
+  exact ModuleCat.ihom_map_hom_apply _ φ l
 
 end Ihom
 
@@ -234,6 +234,33 @@ theorem stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_h
       (U.sheafRestrict.obj F).obj W hx _).trans <|
       (G.map_comp _ _).symm.trans (congrArg G.map (germ_sheafRestrictStalkIso_hom U F W x hx))).symm
 
+/-- `stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom` for the inverse:
+read through the same identifications of stalks, the stalk map at `x` of the isomorphism
+`(G ∘ F)|_U ≅ G ∘ F|_U` is also the identity of `G(F_x)`. It is stated with the stalk map
+first, so that its `_assoc` form rewrites a composite that starts with it. -/
+@[reassoc]
+theorem stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_inv_app_hom
+    (F : X.Sheaf A) :
+    (TopCat.Presheaf.stalkFunctor B (X := TopCat.of U) x).map
+        ((U.isOpenEmbedding_ofHom_val.functor.sheafPushforwardContinuousCompSheafComposeIso G _
+          _).inv.app F).hom ≫
+        (TopCat.Presheaf.stalkCompIso G (X := TopCat.of U) x (U.sheafRestrict.obj F).obj).hom =
+      (U.sheafRestrictStalkIso ((sheafCompose _ G).obj F) x).hom ≫
+        (TopCat.Presheaf.stalkCompIso G (x : X) F.presheaf).hom ≫
+          G.map (U.sheafRestrictStalkIso F x).inv := by
+  rw [← Functor.mapIso_inv, ← Category.assoc (U.sheafRestrictStalkIso _ x).hom]
+  refine (Iso.eq_comp_inv _).2 ?_
+  refine (Category.assoc _ _ _).trans ?_
+  -- `erw`, and `refine` in place of `rw` above: as in
+  -- `stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom`, the objects of
+  -- these composites agree only by unfolding, which `rw` does not see
+  erw [← stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom,
+    ← Functor.map_comp_assoc, ← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id_app]
+  -- the identity of the sheaf is the identity of its presheaf
+  erw [ObjectProperty.FullSubcategory.id_hom, CategoryTheory.Functor.map_id, Category.id_comp]
+  -- the two sides agree only by unfolding, for the same reason
+  rfl
+
 end Stalk
 
 section Ihom
@@ -267,7 +294,7 @@ theorem stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_ihom_germ
   -- are chained as terms: the left side is that lemma applied to the germ of `φ`, but `rw` cannot
   -- see it as such, since Mathlib states `sheafRestrictStalkIso` through `U.sheafRestrict` and not
   -- through its `sheafPushforwardContinuous`. The last step is that `ihom L` maps a morphism `g` to
-  -- postcomposition with `g` (`ModuleCat.ihom_map_apply`).
+  -- postcomposition with `g` (`ModuleCat.ihom_map_hom_apply`).
   refine (congrArg (fun m ↦ (m (TopCat.Presheaf.germ (X := TopCat.of U)
     ((sheafCompose _ (ihom L)).obj (U.sheafRestrict.obj F)).obj V x hx φ)).hom l)
     (stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom (ihom L) U x
@@ -277,7 +304,7 @@ theorem stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_ihom_germ
       (U.sheafRestrict.obj F).obj V hx _).trans <|
       ((ihom L).map_comp _ _).symm.trans
         (congrArg (ihom L).map (germ_sheafRestrictStalkIso_hom U F V x hx)))).trans
-    (congrArg (fun ψ : L ⟶ F.presheaf.stalk x ↦ ψ.hom l) (ModuleCat.ihom_map_apply _ φ))
+    (ModuleCat.ihom_map_hom_apply _ φ l)
 
 end Ihom
 

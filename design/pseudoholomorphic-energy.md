@@ -111,7 +111,8 @@ Tau Ceti files are relative to `.lake/packages/TauCeti/TauCeti/`.
   smooth orientation, `TauCeti.Manifold.Orientation.toHomologicalOrientation`
   (`Orientation/Smooth.lean`), with `toHomologicalOrientation_neg`.
 
-Missing at the pin: the first display of the milestone for maps that are
+Missing at Tau Ceti `c9d170eed5a8`: the first display of the milestone for
+maps that are
 not pseudoholomorphic (the $\bar\partial$ term), the reading of the energy
 through an area form and its independence of it, and the comparison
 $\int_\Sigma\varphi=\langle[\varphi],[\Sigma]\rangle$ of `integralTopForm`
@@ -224,8 +225,8 @@ real singular cohomology.
    `TauCeti.quasiIso_chainComplexMap_smoothSingularPairι`; it is one lemma.
 8. **Tau Ceti's energy is used as it is.** The energy of a map from a
    surface is Tau Ceti's `Energy/Surface.lean`, and the library defines no
-   `energyForm` or `energy` of its own. Before the pinned version had that
-   file, issue 2 copied it, through its section on compact surfaces, with
+   `energyForm` or `energy` of its own. Before the version then pinned had
+   that file, issue 2 copied it, through its section on compact surfaces, with
    `SmoothBundleForm.contMDiffAt_eval₂`, as *Files* in `AGENTS.md` says,
    rather than block issue 3 and the milestone on a move of Tau Ceti. The
    move to `c9d170eed5a8` (#2025) deleted both copies, and the library uses
@@ -562,7 +563,8 @@ Each is a few hundred lines; each is blocked by the issues it names.
    About 200 lines. Blocked by 3 and 8.
 
 Issues 1, 5, 6 and 7 can start at once. Before starting, 5–8 check whether
-Tau Ceti has done their work since the pin; if a move of Tau Ceti brings it,
+Tau Ceti has done their work since `e0e414ce5752`, the commit pinned when
+this list was written; if a move of Tau Ceti brings it,
 the issue uses it instead and this file is updated.
 
 ## References

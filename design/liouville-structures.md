@@ -699,7 +699,8 @@ Expected size: 300 lines.
   theorems, `ModelWithCorners.isClosed_boundary_of_finiteDimensional`,
   smooth bump functions on manifolds.
 
-Searched at the pinned versions, in Mathlib, Tau Ceti and this library,
+Searched at the versions pinned when this file was written (Tau Ceti
+`e0e414ce5752`), in Mathlib, Tau Ceti and this library,
 before this part was built: a
 converse to `IsContactType.isContactForm_mpullback`, a neighbourhood model
 or converse normal form for stable Hamiltonian structures, smoothness of

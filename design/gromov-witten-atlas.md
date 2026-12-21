@@ -415,14 +415,42 @@ would be vacuous.
   (*`DomainCurve.lean`*), they cover, and they have unfoldings by the
   universality of the family, so `IsUnfoldingCover 𝒰` holds (the
   argument of the ERRATA entry *The Deligne–Mumford spaces are a
-  hypothesis* for the covering clause). `HasTransitions 𝒰` is the same
-  universality, applied to the family over the base of any chart with
-  extra marks added in its smooth locus: near a point, such a family is
-  pulled back from the universal family by a classifying map, unique near
-  a given isomorphism, together with isomorphisms of fibres
-  ([RobbinSalamon2006], §§5–6, in the design's account; not checked
-  against the fields of `CurveChart` as #20246 checked the other
-  clauses). The data of `UnfoldableDatum 𝒰`
+  hypothesis* for the covering clause). For `HasTransitions 𝒰` the
+  universality of the Deligne–Mumford family is not enough by itself:
+  it concerns holomorphic families, while the source chart is only a
+  continuous family of curves, and continuity at the nodes is a further
+  point. The argument, from adamtopaz's note on #22038, runs as follows.
+  (1) Near the centre, fix an order of the new marks, and transport it to
+  the auxiliary marks of the target fibre by `ψ₀`; choose finitely many
+  further points in the smooth part of the central source fibre, enough
+  to make each component stable and to kill every automorphism of the
+  central curve, and extend them to disjoint local sections of the
+  smooth locus. (2) The class of the marked and rigidified source fibre
+  in the moduli space of curves with these labelled marks is continuous
+  in `(b, y)`, by the argument for the continuity of classifying maps:
+  convergence on compact sets away from the nodes and the model
+  `zw = t` at them ([RobbinSalamon2006], §13, in the account of that
+  note; not read for this design). (3) On the target, the map from the
+  base together with the same number of points of the smooth part of the
+  fibre to that moduli space is continuous, and injective near the
+  transported centre: two points with the same class differ by an
+  element of the chart's group (`isIsomorphic_fibre_iff`,
+  `bijective_fibreIso`), and no non-trivial element fixes the
+  rigidified tuple near the centre. Near a curve without automorphisms
+  the moduli space is a manifold of the dimension of the source of this
+  map, so invariance of domain gives a continuous local inverse.
+  (4) Composing it with (2) gives the map to the target base and, by
+  uniqueness of the isomorphism of rigidified curves, the arrows, equal
+  to `ψ₀` at the centre; the extra points are then forgotten, which
+  contracts no component. (5) Adding one more labelled point and
+  repeating (2)–(4) shows that the image of a point of the total space is
+  continuous away from the nodes and the marks. (6) At a node or a mark,
+  separate the finitely many special points of the central target fibre
+  by small neighbourhoods; properness of the projection keeps the rest of
+  nearby target fibres away from them, and by (5) and connectedness of
+  the slices of a small neighbourhood of the source point (discs, or
+  the slices of the model `zw = t`) its image stays in the neighbourhood
+  of the right special point. The data of `UnfoldableDatum 𝒰`
   are then Pardon's thickening data, and the thickened spaces and their
   regular loci are his (*Regular locus*, *Moving marks*), so the fields
   of `GluingHypothesis 𝒰` are his Proposition 9.2.6, proved in his
@@ -574,14 +602,11 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   Deligne–Mumford and Knudsen, and not the finiteness of
   `TauCeti.NodalGluing.AuxiliaryAut.ordered`: in every genus the
   equivalence of the two needs analytic input, uniformization in genus
-  0 and 1 and the Hurwitz finiteness theorem in higher genus. Tau Ceti
-  has uniformization in genus 0 and 1 and the finiteness of the
-  automorphisms of a torus that fix a nonempty set, the reduction of
-  the finiteness for a nodal curve to its components, and the
-  equivalence for curves whose components are all tori; the library has
-  it for curves whose components all have genus 0. Neither has it for
-  curves that mix components of genus 0 and 1, nor Hurwitz finiteness
-  in genus at least 2. In general,
+  0 and 1 and the Hurwitz finiteness theorem in higher genus. From Tau
+  Ceti's uniformization in genus 0 and 1, the library has it for
+  curves whose components all have genus at most 1. Neither Tau Ceti
+  nor the library has Hurwitz finiteness in genus at least 2. In
+  general,
   finiteness of the automorphisms of a stable curve follows from
   `DeligneMumfordHypothesis g n`: the curve is a fibre of a chart, whose
   finite group has its automorphisms as stabilizer.
@@ -1090,24 +1115,29 @@ differentiated in the base.
       `TauCeti.isWeakCauchyRiemannOn_of_contDiffOn`.
    - (d) **Bounds on derivatives from closeness in `C⁰`.** A lemma on Tau
       Ceti's equation, public, in the new file
-      `Analysis/Complex/CauchyRiemann/DerivativeBound.lean`, in the
+      `SymplecticGeometry/Analysis/Complex/CauchyRiemann/DerivativeBound.lean`,
+      in the
       namespace `TauCeti`:
       `exists_norm_fderiv_le_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn`.
-      For `C¹` weak solutions `u n` on `Ω` of `∂ₛu + J n ∂ₜu = 0`, with
-      `J n` smooth and converging in `C^ℓ`, `1 ≤ ℓ`, on compact sets,
-      that converge locally uniformly on `Ω`, the derivatives are
-      bounded on every compact subset of `Ω`, uniformly in `n`. If not,
-      `TauCeti.exists_tendsto_hofer` (`Analysis/Hofer.lean`), applied to
-      `‖du n‖` near a point where they blow up, gives centres and radii;
+      For weak solutions `u n` on `Ω`, for `p > 2`, of
+      `∂ₛu + J n ∂ₜu = 0`, with `J n` of class `C¹`, converging in `C¹`
+      on compact sets and squaring to `−1` along the maps, that converge
+      locally uniformly on `Ω`, the derivatives are bounded on every
+      compact subset of `Ω`, uniformly in `n`. If not,
+      `TauCeti.exists_tendsto_norm_fderiv_rescale_le`
+      (`Analysis/Hofer.lean`), applied to `‖du n‖` near a point where they
+      blow up, gives centres and radii;
       rescaled at the centres by the reciprocal of the norm of the
       derivative there, the maps solve the equation for rescaled
-      structures, which converge in `C^ℓ` on compact sets, on discs of
+      structures, which converge in `C¹` on compact sets, on discs of
       radii tending to infinity, with derivative at most `2` and of norm
       `1` at `0`, and converge locally uniformly to a constant.
+      `TauCeti.forall_le_tendstoLocallyUniformlyOn_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn`
+      (`p = 3`, `ℓ = 1`, `η = 0`) makes them converge in `C¹` to that
+      constant, against the norm `1` at `0`.
+   - (e) **Convergence in `C¹`.** With these bounds
       `TauCeti.exists_subseq_tendstoLocallyUniformlyOn_of_isWeakCauchyRiemannOn_of_norm_fderiv_le`
-      (`p = 3`, `η = 0`) gives a subsequence that converges in `C¹`, to
-      that constant, against the norm `1` at `0`.
-   - (e) **Convergence in `C¹`.** With these bounds the same theorem gives,
+      gives,
       in every subsequence, a further one that converges in `C¹`, and
       the limit is `W_{c₀} ∘ ε₀⁻¹`, the limit in `C⁰`; so the whole
       sequence converges in `C¹`. Its component `v_α` is `(ε k)⁻¹`, so
@@ -1164,20 +1194,24 @@ differentiated in the base.
    `CurveChart.Unfolding` moves marks on one fixed curve, while here the
    curve moves along the chart of `α`, so the bridge is a new datum, the
    universality of the target chart for remarked fibres of any chart:
-   - `CurveChart.remark c b y hy`, in the new file `StableMap/Transition.lean`
-     (imports `DeligneMumford.lean`): for `y : Fin r' → c.Y` over `b`,
-     distinct and off the ordered marks, the curve `c.fibre b` with the
+   - `CurveChart.fibreWithMarks c b y hy`, in the new file
+     `StableMap/Transition.lean` (imports `DomainCurve.lean`): for
+     `y : Fin r' → c.Y` over `b`, distinct and off the ordered marks
+     (`hy : (b, y) ∈ c.newMarkPositions r'`), the curve `c.fibre b` with the
      ordered marks kept, its auxiliary marks dropped and the points of
      the normalization over the `y k` as auxiliary marks (marks
      `Fin n ⊕ Fin r'`).
-   - `CurveChart.Transition c c' b₀ y₀ b'₀ ψ₀`, same file, for
+   - `CurveChart.Transition c c' b₀ y₀ h₀ b'₀ ψ₀`, same file, for
      `c : CurveChart g n r`, `c' : CurveChart g n r'` and an
-     `AuxiliaryIso` `ψ₀` from `c.remark b₀ y₀ _` to `c'.fibre b'₀`: an
+     `AuxiliaryIso` `ψ₀` from `c.fibreWithMarks b₀ y₀ h₀` to
+     `c'.fibre b'₀`: an
      open neighbourhood `O` of `(b₀, y₀)` in the set of pairs `(b, y)`
      with every `y k` over `b`, distinct and off the ordered marks; a map
-     `κ : O → c'.B`, continuous, with `κ (b₀, y₀) = b'₀`; for each
-     `s ∈ O` an `AuxiliaryIso` `ψ s` from `c.remark s.1 s.2 _` to
-     `c'.fibre (κ s)`, equal to `ψ₀` at `(b₀, y₀)`; and continuity of
+     `κ : O → c'.B` (the field `base`), continuous; for each
+     `s ∈ O` an `AuxiliaryIso` `ψ s` (the field `iso`) from
+     `c.fibreWithMarks s.1 s.2 _` to `c'.fibre (κ s)`, equal to `ψ₀` at
+     `(b₀, y₀)` in the total space of `c'`, so that
+     `κ (b₀, y₀) = b'₀` (`Transition.base_center`); and continuity of
      the image in the total space, `(s, x) ↦ c'.fibreHomeomorph (κ s)
      ((ψ s).toIso.gluedCurveHomeomorph ((c.fibreHomeomorph s.1).symm x))`
      on the pairs with `x` over `s.1`, nodes included. Only continuity is
@@ -1187,8 +1221,8 @@ differentiated in the base.
      same file: for every chart `c` and every `c' ∈ 𝒰 r'`, every `ψ₀` as
      above has a `Transition`. The target lies in `𝒰`, the source is any
      chart, since step 6 uses the final topology over all data. For
-     Pardon's orbifold charts (*Which charts*) this is the universality
-     of the Deligne–Mumford family for the remarked family, and the
+     Pardon's orbifold charts this follows from the universality of the
+     Deligne–Mumford family by the argument of *Which charts*, and the
      milestone theorems take it as a further hypothesis, beside
      `IsUnfoldingCover 𝒰`. ERRATA entry: *The Gromov–Witten atlas
      depends on a family of charts*.
@@ -1504,13 +1538,13 @@ In order; each names what it waits for.
 8a. `StableMap/FibreChart.lean`: `NodalCurveFamily.exists_fibreChart`, and
     `Geometry/Manifold/Submersion/FiberChart.lean`: `fiberTransport` with its
     lemmas. Waits for 4.
-8b. `StableMap/Transition.lean`: `CurveChart.remark`,
-    `CurveChart.Transition` and `StableMap.HasTransitions`. Waits for 6a.
+8b. `StableMap/Transition.lean`: `CurveChart.fibreWithMarks`,
+    `CurveChart.Transition` and `StableMap.HasTransitions`. Waits for 4.
 8c. `Thickening/ChartRead.lean`: `chartBase`, `chartRead` and the lemmas
     of `C⁰` closeness (*The homeomorphism axiom*, steps 1–2). Waits for
     6 and 8a.
-8d. `Analysis/Complex/CauchyRiemann/DerivativeBound.lean`: the bound on
-    derivatives by rescaling (step 1, part (d)). Waits for nothing in
+8d. `SymplecticGeometry/Analysis/Complex/CauchyRiemann/DerivativeBound.lean`:
+    the bound on derivatives by rescaling (step 1, part (d)). Waits for nothing in
     this part.
 8e. `Thickening/FibreRegularity.lean`: the graph coordinates, the
     structure `J̃` and the equation of `W_c` (step 1, parts (a)–(b)).

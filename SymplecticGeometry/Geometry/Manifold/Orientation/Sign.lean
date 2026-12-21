@@ -25,8 +25,8 @@ This file adds to Tau Ceti's orientation sign `TauCeti.Manifold.Orientation.orie
 * it is constant on a preconnected set on which the map is `C¹` with invertible derivative
   (`IsPreconnected.orientationSign_eq`), since so is preservation of orientation (Tau Ceti's
   `IsPreconnected.isOrientationPreservingAt_iff`), applied to the orientation on the target and
-  to its opposite. It gives
-  `TauCeti.SmoothCollar.orientationSign_eq_neg_one_pow` on the slices of a collar.
+  to its opposite. It gives the sign of a collar on the slices of the double of a manifold
+  (`Boundary/Collar/Double/Orientation.lean`).
 
 Applied to the identity, local constancy of the sign
 (`TauCeti.Manifold.Orientation.eventually_orientationSign_eq`) shows that two orientations which
