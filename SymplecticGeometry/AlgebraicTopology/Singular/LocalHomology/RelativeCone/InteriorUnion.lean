@@ -114,7 +114,7 @@ theorem isIso_sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf
         (hN.subset_boundary_of_interiorOpens_eq hI) hN)) := by
   have hle := (𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens_of_interiorOpens_eq hI N
   -- the unit along `M° → M` is an isomorphism on the stalks at the points of `W`
-  have : IsIso (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
+  have h0 : IsIso (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
       Opens (TopCat.of M)).sheafRestrict.map
       ((Opens.sheafRestrictPushforwardAdjunction (X := TopCat.of M)
         (I.interiorOpens M) _).unit.app
@@ -124,11 +124,27 @@ theorem isIso_sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf
         hI ▸ exists_isIso_relativeConeHomologyZeroSheaf_map_inf_interiorOpens _ hN hx W hxW
   have : IsIso (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
       Opens (TopCat.of M)).sheafRestrict.map
+      (((I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardAdjunction
+        (X := TopCat.of M) _).unit.app
+          (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN))) := by
+    rw [IsOpen.sheafRestrictPushforwardAdjunction_def]
+    -- `unfold`: `h0` and the goal differ in `I.interiorOpens M` against its body, and
+    -- `exact` alone does not find that by unfolding it
+    unfold ModelWithCorners.interiorOpens at h0
+    exact h0
+  have : IsIso (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
+      Opens (TopCat.of M)).sheafRestrict.map
         (relativeConeHomologyZeroSheafToOrientationSheaf k hE
           (hN.subset_boundary_of_interiorOpens_eq hI) hN) ≫
       (orientationSheafRestrictIsoPushforward k M I _ hle).hom) := by
     rw [sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf_comp_restrictIso]
-    infer_instance
+    -- the instances are given: the last two factors are stated for the restriction to the open
+    -- `⟨I.interior M, _⟩`, which the instance search does not identify with `I.interiorOpens M`
+    exact IsIso.comp_isIso' this (IsIso.comp_isIso' (Iso.isIso_hom _)
+      (Iso.isIso_hom ((TopCat.Sheaf.pushforward _
+        (TopCat.ofHom (ContinuousMap.inclusion hle))).mapIso
+          (relativeConeHomologyZeroSheafRestrictIso k hE
+            (hN.subset_boundary_of_interiorOpens_eq hI) hN))))
   exact IsIso.of_isIso_comp_right _
     (orientationSheafRestrictIsoPushforward k M I _ hle).hom
 
