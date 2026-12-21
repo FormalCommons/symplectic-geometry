@@ -298,7 +298,7 @@ theorem orientationSheaf_eq_pushforward_inclusion' :
 /-- For an open `V ⊆ M` that contains the interior `M°`, the restriction to `V` of the orientation
 sheaf is the pushforward of its restriction to `M°` along the inclusion `M° → V`: the
 orientation sheaf is a pushforward from `M°`, and restricting it to `V` is pushing forward to
-`V` (`TopologicalSpace.Opens.sheafRestrictPushforwardIsoPushforwardInclusion`). -/
+`V` (`IsOpen.sheafRestrictPushforwardIsoPushforwardInclusion`). -/
 def orientationSheafRestrictIsoPushforward (V : Opens (TopCat.of M))
     (hV : I.interiorOpens M ≤ V) :
     V.sheafRestrict.obj (orientationSheaf k M I) ≅
@@ -307,14 +307,15 @@ def orientationSheafRestrictIsoPushforward (V : Opens (TopCat.of M))
             TopCat.of (I.interiorOpens M) ⟶ TopCat.of V)).obj
         ((I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.obj (orientationSheaf k M I)) :=
   haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
-  V.sheafRestrict.mapIso (eqToIso (orientationSheaf_eq_pushforward_inclusion' k M I)) ≪≫
-    Opens.sheafRestrictPushforwardIsoPushforwardInclusion hV _ ≪≫
+  V.sheafRestrict.mapIso (eqToIso (orientationSheaf_def k M I)) ≪≫
+    (I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardIsoPushforwardInclusion
+      hV _ ≪≫
     (TopCat.Sheaf.pushforward _ _).mapIso
-      ((Opens.sheafRestrictPushforwardIso (X := TopCat.of M) (I.interiorOpens M)
+      (((I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardIso (X := TopCat.of M)
         ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
           (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E))).symm ≪≫
         (I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso
-          (eqToIso (orientationSheaf_eq_pushforward_inclusion' k M I)).symm)
+          (eqToIso (orientationSheaf_def k M I)).symm)
 
 /-- The isomorphism `orientationSheafRestrictIsoPushforward` unfolds the orientation sheaf as a
 pushforward from `M°`, restricts the pushforward to `V`, and identifies the sheaf it pushes forward
@@ -323,14 +324,14 @@ theorem orientationSheafRestrictIsoPushforward_def (V : Opens (TopCat.of M))
     (hV : I.interiorOpens M ≤ V) :
     orientationSheafRestrictIsoPushforward k M I V hV =
       haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
-      V.sheafRestrict.mapIso (eqToIso (orientationSheaf_eq_pushforward_inclusion' k M I)) ≪≫
-        Opens.sheafRestrictPushforwardIsoPushforwardInclusion hV _ ≪≫
+      V.sheafRestrict.mapIso (eqToIso (orientationSheaf_def k M I)) ≪≫
+        (I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardIsoPushforwardInclusion
+          hV _ ≪≫
         (TopCat.Sheaf.pushforward _ _).mapIso
-          ((Opens.sheafRestrictPushforwardIso (X := TopCat.of M) (I.interiorOpens M)
-            ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
-              (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E))).symm ≪≫
+          (((I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardIso
+            (X := TopCat.of M) _).symm ≪≫
             (I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso
-              (eqToIso (orientationSheaf_eq_pushforward_inclusion' k M I)).symm) :=
+              (eqToIso (orientationSheaf_def k M I)).symm) :=
   (rfl)
 
 end Interior
