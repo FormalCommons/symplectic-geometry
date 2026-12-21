@@ -24,8 +24,10 @@ of `AbstractSimplicialComplex.orderedProdLexRealizationHomeomorph`, restricted t
 
 The key step is `AbstractSimplicialComplex.mem_realizationPolyhedron_orderedProdLex_iff`: a point
 lies in the polyhedron of a staircase product exactly when its two factors lie in the polyhedra of
-the factors. The construction follows that of `SymplecticGeometry.PLCell.prodClosedStratumPairIso`
-for the closed strata of a product of cells.
+the factors. The isomorphism is `TopPair.prodOfInclusionIso` for the inverse of
+`AbstractSimplicialComplex.orderedProdLexRealizationHomeomorph`, as
+`SymplecticGeometry.PLCell.prodClosedStratumPairIso` is for the closed strata of a product of
+cells.
 
 ## Main definitions
 
@@ -107,7 +109,8 @@ product through `TopCat.prodHomeomorphTensorObj`
 (`AbstractSimplicialComplex.orderedProdLexPolyhedronPairIso_hom_fst_apply`). The source is the
 target of `TopCat.singularHomologyCrossRelPair` for the pairs `TopPair.ofSubset A` and
 `TopPair.ofSubset B`, which are `K.realizationPolyhedronPair h` and
-`K'.realizationPolyhedronPair h'` up to `TopPair.ofSubsetPreimageValIso`. -/
+`K'.realizationPolyhedronPair h'` up to `TopPair.ofSubsetPreimageValIso`. It is
+`TopPair.prodOfInclusionIso` for the inverse of `orderedProdLexRealizationHomeomorph`. -/
 def orderedProdLexPolyhedronPairIso :
     TopPair.ofSubset
         (fst (TopCat.of (realizationPolyhedron K M)) (TopCat.of (realizationPolyhedron K' M')) ⁻¹'
@@ -115,60 +118,31 @@ def orderedProdLexPolyhedronPairIso :
           snd (TopCat.of (realizationPolyhedron K M)) (TopCat.of (realizationPolyhedron K' M')) ⁻¹'
             (Subtype.val ⁻¹' realizationPolyhedron K' L')) ≅
       (K.orderedProdLex K').realizationPolyhedronPair (orderedProdLex_sup_orderedProdLex_le h h') :=
-  TopPair.ofSubsetIso
-      ((TopCat.prodHomeomorphTensorObj _ _).symm.trans
-        (K.orderedProdLexRealizationPolyhedronHomeomorph K' hprod))
-      (fun p ↦ by
-        -- A point `(x, y)` of the product of the polyhedra of `M` and `M'` lies in the lower part
-        -- exactly when `x` lies in the polyhedron of `L` or `y` in that of `L'`.
-        rw [Set.mem_preimage,
-          mem_realizationPolyhedron_orderedProdLex_sup_orderedProdLex_iff K K' hprod,
-          Homeomorph.trans_apply, coe_orderedProdLexRealizationPolyhedronHomeomorph_apply,
-          Homeomorph.apply_symm_apply, TopCat.prodHomeomorphTensorObj_symm_apply]
-        exact (or_congr (and_iff_left p.2.property) (and_iff_right p.1.property)).symm) ≪≫
-    TopPair.ofSubsetPreimageValIso _
+  TopPair.prodOfInclusionIso (K.orderedProdLexRealizationHomeomorph K' hprod).symm _
+    (Set.ext fun p ↦ by
+      rw [Set.mem_preimage, mem_realizationPolyhedron_orderedProdLex_iff K K' hprod,
+        Homeomorph.apply_symm_apply]
+      exact Set.mem_prod.symm)
+    fun x hx y hy ↦ by
+      -- A point `(x, y)` of the product of the polyhedra of `M` and `M'` lies in the lower part
+      -- exactly when `x` lies in the polyhedron of `L` or `y` in that of `L'`.
+      rw [mem_realizationPolyhedron_orderedProdLex_sup_orderedProdLex_iff K K' hprod,
+        Homeomorph.apply_symm_apply]
+      exact or_congr (and_iff_left hy) (and_iff_right hx)
 
 variable {K K'}
-
-/-- On ambient spaces, `orderedProdLexPolyhedronPairIso` is
-`orderedProdLexRealizationPolyhedronHomeomorph`, after the identification of the monoidal product
-in `TopCat` with the product. -/
-theorem orderedProdLexPolyhedronPairIso_hom_fst_apply
-    (p : ↑(TopCat.of (realizationPolyhedron K M) ⊗ TopCat.of (realizationPolyhedron K' M'))) :
-    TopPair.Hom.fst (K.orderedProdLexPolyhedronPairIso K' hprod h h').hom p =
-      K.orderedProdLexRealizationPolyhedronHomeomorph K' hprod
-        ((TopCat.prodHomeomorphTensorObj _ _).symm p) := by
-  rw [orderedProdLexPolyhedronPairIso, Iso.trans_hom, TopPair.Hom.fst_comp,
-    ConcreteCategory.comp_apply, TopPair.ofSubsetPreimageValIso_hom_fst_apply,
-    TopPair.ofSubsetIso_hom_fst_apply, Homeomorph.trans_apply]
-
-/-- On ambient spaces, the inverse of `orderedProdLexPolyhedronPairIso` is the inverse of
-`orderedProdLexRealizationPolyhedronHomeomorph`, followed by the identification of the product
-with the monoidal product in `TopCat`. -/
-theorem orderedProdLexPolyhedronPairIso_inv_fst_apply
-    (q : ((K.orderedProdLex K').realizationPolyhedronPair
-      (orderedProdLex_sup_orderedProdLex_le h h')).fst) :
-    TopPair.Hom.fst (K.orderedProdLexPolyhedronPairIso K' hprod h h').inv q =
-      TopCat.prodHomeomorphTensorObj _ _
-        ((K.orderedProdLexRealizationPolyhedronHomeomorph K' hprod).symm q) := by
-  rw [orderedProdLexPolyhedronPairIso, Iso.trans_inv, TopPair.Hom.fst_comp,
-    ConcreteCategory.comp_apply, TopPair.ofSubsetPreimageValIso_inv_fst_apply,
-    TopPair.ofSubsetIso_inv_fst_apply, Homeomorph.symm_trans_apply, Homeomorph.symm_symm]
 
 /-- On ambient spaces, `orderedProdLexPolyhedronPairIso` sends `p` to the point that
 `orderedProdLexRealizationHomeomorph` identifies with the pair of the coordinates of `p`. -/
 -- The type of `Subtype.val` is given, and the point is `no_index`, so that `simp` uses this
--- lemma: `simp` reduces `↑(TopCat.of T)` to `T` in the goal but not in the types of the
--- continuous map that its index records for the lemma's left side.
+-- lemma, as for `TopPair.coe_prodOfInclusionIso_hom_fst_apply`.
 @[simp]
 theorem coe_orderedProdLexPolyhedronPairIso_hom_fst_apply
     (p : ↑(TopCat.of (realizationPolyhedron K M) ⊗ TopCat.of (realizationPolyhedron K' M'))) :
     Subtype.val (α := Realization (K.orderedProdLex K'))
         (no_index (TopPair.Hom.fst (K.orderedProdLexPolyhedronPairIso K' hprod h h').hom p)) =
       (K.orderedProdLexRealizationHomeomorph K' hprod).symm (p.1.val, p.2.val) := by
-  rw [orderedProdLexPolyhedronPairIso_hom_fst_apply,
-    coe_orderedProdLexRealizationPolyhedronHomeomorph_apply,
-    TopCat.prodHomeomorphTensorObj_symm_apply]
+  rw [orderedProdLexPolyhedronPairIso, TopPair.coe_prodOfInclusionIso_hom_fst_apply]
 
 /-- On ambient spaces, the first coordinate of the inverse of `orderedProdLexPolyhedronPairIso` at
 a point `q` is the first factor of `q` under `orderedProdLexRealizationHomeomorph`. -/
@@ -181,8 +155,8 @@ theorem fst_orderedProdLexPolyhedronPairIso_inv_fst_apply
     (Prod.fst (α := realizationPolyhedron K M) (β := realizationPolyhedron K' M')
         (no_index (TopPair.Hom.fst (K.orderedProdLexPolyhedronPairIso K' hprod h h').inv q))).val =
       (K.orderedProdLexRealizationHomeomorph K' hprod q.val).1 := by
-  rw [orderedProdLexPolyhedronPairIso_inv_fst_apply, TopCat.fst_prodHomeomorphTensorObj,
-    fst_orderedProdLexRealizationPolyhedronHomeomorph_symm_apply]
+  rw [orderedProdLexPolyhedronPairIso, TopPair.fst_prodOfInclusionIso_inv_fst_apply,
+    Homeomorph.symm_symm]
 
 /-- On ambient spaces, the second coordinate of the inverse of `orderedProdLexPolyhedronPairIso`
 at a point `q` is the second factor of `q` under `orderedProdLexRealizationHomeomorph`. -/
@@ -195,8 +169,38 @@ theorem snd_orderedProdLexPolyhedronPairIso_inv_fst_apply
     (Prod.snd (α := realizationPolyhedron K M) (β := realizationPolyhedron K' M')
         (no_index (TopPair.Hom.fst (K.orderedProdLexPolyhedronPairIso K' hprod h h').inv q))).val =
       (K.orderedProdLexRealizationHomeomorph K' hprod q.val).2 := by
-  rw [orderedProdLexPolyhedronPairIso_inv_fst_apply, TopCat.snd_prodHomeomorphTensorObj,
-    snd_orderedProdLexRealizationPolyhedronHomeomorph_symm_apply]
+  rw [orderedProdLexPolyhedronPairIso, TopPair.snd_prodOfInclusionIso_inv_fst_apply,
+    Homeomorph.symm_symm]
+
+/-- On ambient spaces, `orderedProdLexPolyhedronPairIso` is
+`orderedProdLexRealizationPolyhedronHomeomorph`, after the identification of the monoidal product
+in `TopCat` with the product. -/
+theorem orderedProdLexPolyhedronPairIso_hom_fst_apply
+    (p : ↑(TopCat.of (realizationPolyhedron K M) ⊗ TopCat.of (realizationPolyhedron K' M'))) :
+    TopPair.Hom.fst (K.orderedProdLexPolyhedronPairIso K' hprod h h').hom p =
+      K.orderedProdLexRealizationPolyhedronHomeomorph K' hprod
+        ((TopCat.prodHomeomorphTensorObj _ _).symm p) :=
+  Subtype.ext <| by
+    rw [coe_orderedProdLexPolyhedronPairIso_hom_fst_apply,
+      coe_orderedProdLexRealizationPolyhedronHomeomorph_apply,
+      TopCat.prodHomeomorphTensorObj_symm_apply]
+
+/-- On ambient spaces, the inverse of `orderedProdLexPolyhedronPairIso` is the inverse of
+`orderedProdLexRealizationPolyhedronHomeomorph`, followed by the identification of the product
+with the monoidal product in `TopCat`. -/
+theorem orderedProdLexPolyhedronPairIso_inv_fst_apply
+    (q : ((K.orderedProdLex K').realizationPolyhedronPair
+      (orderedProdLex_sup_orderedProdLex_le h h')).fst) :
+    TopPair.Hom.fst (K.orderedProdLexPolyhedronPairIso K' hprod h h').inv q =
+      TopCat.prodHomeomorphTensorObj _ _
+        ((K.orderedProdLexRealizationPolyhedronHomeomorph K' hprod).symm q) :=
+  Prod.ext
+    (Subtype.ext <| by
+      rw [fst_orderedProdLexPolyhedronPairIso_inv_fst_apply, TopCat.fst_prodHomeomorphTensorObj,
+        fst_orderedProdLexRealizationPolyhedronHomeomorph_symm_apply])
+    (Subtype.ext <| by
+      rw [snd_orderedProdLexPolyhedronPairIso_inv_fst_apply, TopCat.snd_prodHomeomorphTensorObj,
+        snd_orderedProdLexRealizationPolyhedronHomeomorph_symm_apply])
 
 end AbstractSimplicialComplex
 
