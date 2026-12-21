@@ -28,9 +28,7 @@ arXiv:1309.2370 (the LaTeX source of its last version, of May 2016).
 ## Setting and conventions
 
 - **Target.** `M` with `I : ModelWithCorners ℝ E H`, `[IsManifold I ∞ M]`,
-  `[CompactSpace M]`, `[I.Boundaryless]`, `Module.finrank ℝ E = 2 * m`,
-  with `0 < m` wherever a divisor must exist (the compactness hypothesis
-  in *What the part proves and what it takes as hypotheses* says why); a
+  `[CompactSpace M]`, `[I.Boundaryless]`, `Module.finrank ℝ E = 2 * m`; a
   closed nondegenerate `ω : TauCeti.SmoothTwoForm I M`, as `DESIGN.md`
   gives symplectic manifolds; `J : TauCeti.SmoothAlmostComplexStructure I M`
   with `ω.Tames J` (Tau Ceti's `TauCeti.SmoothTwoForm.Tames`). The class
@@ -144,19 +142,13 @@ orbifolds, and the gluing proposition (Pardon, Proposition 9.2.6).
   $I=\varnothing$. ERRATA entry: *Gromov compactness of stable maps is a
   hypothesis*.
 
-  The stabilization lemmas, the atlas, the class and
-  `StableMap.nhds_hasBasis_graph` take `0 < m`, because of how the
-  library models divisors, not because the plan fails for $m=0$.
-  `Divisor.Parametrization.finrank_add_two` asks every divisor, empty
-  or not, to be modelled on a space of dimension $2m-2$, so when $m=0$,
-  where `M` is a finite set of points, there is no divisor, not even the
-  empty one, and so no thickening datum. The Gromov topology, the final
-  topology of no maps, is then discrete. For $g=0$, $n=4$, $\beta=0$ the
-  moduli space is $\overline{\mathcal M}_{0,4}$ with the discrete
-  topology, which is infinite and so not compact, and the milestone
-  theorems would hold only vacuously. The plan and Pardon do cover
-  $m=0$, with the empty divisor and no extra marks. ERRATA entry: *The
-  Gromov–Witten atlas is stated for a target of positive dimension*.
+  The hypothesis can hold for a target of dimension zero. There `M` is
+  a finite set of points and $\beta=0$, and the empty set is a divisor
+  (*Divisors*, below). So the data with the empty divisor and no extra
+  marks exist, their footprints cover the moduli space, and its Gromov
+  topology is the plan's and not the discrete one: for $g=0$, $n=4$ the
+  moduli space is $\overline{\mathcal M}_{0,4}$ with its compact
+  topology.
 - **Gluing.** The three statements of Pardon's Proposition 9.2.6 (openness
   of each regular locus $X_I^{\rm reg}$; the local product form of
   $s_{J\setminus I}$ above the preimage of $X_I^{\rm reg}$, in the expected
@@ -225,8 +217,7 @@ data, and the cobordism argument for the independence of $J$.
   that the two agree under `DeligneMumfordHypothesis g n`, with the
   universal curve read through the charts of `DomainCurve.lean`: at every
   stable map, Pardon's sets form a basis of the neighbourhood filter
-  (`StableMap.nhds_hasBasis_graph`, for `0 < m`), so for `0 < m` the
-  definition is the plan's.
+  (`StableMap.nhds_hasBasis_graph`), so the definition is the plan's.
 
 ### Regular locus
 
@@ -506,8 +497,11 @@ A compact codimension-two submanifold with boundary $D\subset M$ is given
 by the sets $D$ and $\partial D$, for which a smooth embedding
 $\iota\colon N\to M$ exists of a compact manifold `N : Type`, modelled on
 any model with corners (Mathlib's half-space has no dimension zero), of
-dimension $2m-2$, with $D=\iota(N)$ and $\partial D=\iota(\partial N)$
-(`StableMap.Divisor`); the embedding is not part of the data.
+dimension $2m-2$ if it is nonempty, with $D=\iota(N)$ and
+$\partial D=\iota(\partial N)$ (`StableMap.Divisor`); the embedding is
+not part of the data. An empty `N` may have a model of any dimension, so
+the empty set is a divisor for every $m$, $m=0$ included, where a
+$0$-manifold has no codimension-two submanifold but the empty one.
 Transversality $u\pitchfork D$ is Pardon's
 Definition 9.2.2: $u$ misses $\partial D$, and at each $z\in u^{-1}(D)$,
 which is neither a node nor a mark, $du(T_zC)+d\iota(T N)=T_{u(z)}M$
@@ -867,8 +861,7 @@ the files of `Thickening/Regular/` and `Thickening/Unfoldable.lean`.
   homeomorphism axiom, from the stability of transverse intersections and
   the open-embedding part of `DeligneMumfordHypothesis g n`, which takes
   the place of the étaleness of orbifold charts (the plan's Step 1).
-- `nhds_hasBasis_graph`: for `0 < m`, the agreement with Pardon's
-  neighbourhood base.
+- `nhds_hasBasis_graph`: the agreement with Pardon's neighbourhood base.
 - `CompactnessHypothesis Jfam g n β` (*Decisions*).
 - **The index type of the atlas**, in `Thickening/Unfoldable.lean`, which
   imports `Thickening/Topology.lean` and `Thickening/Regular/RegLocus.lean`:
@@ -959,10 +952,9 @@ Pardon's Lemmas 9.2.7–9.2.9. Imports the files of
   point where $du$ is injective there is a small divisor transverse to $u$
   meeting it near that point; from Sard's theorem (Tau Ceti's
   `Geometry/Manifold/Sard/`) and a local projection.
-- `exists_divisor_stabilizes` (Lemma 9.2.8): for `0 < m`, a stable map
-  has a divisor transverse to it whose preimage stabilizes the domain
-  (for $m=0$ the library has no divisor, *What the part proves and what
-  it takes as hypotheses*); uses
+- `exists_divisor_stabilizes` (Lemma 9.2.8): a stable map has a divisor
+  transverse to it whose preimage stabilizes the domain (for $m=0$ every
+  component is constant, hence stable, and the empty divisor does); uses
   `TauCeti.IsPrestableMap.finite_isotropy_iff` to see that unstable
   components are not constant, and Tau Ceti's injectivity of $du$ off a
   discrete set
@@ -991,8 +983,8 @@ and *Virtual fundamental class*.
   `Algebra/Homology/Kronecker.lean`; the building issue first looks for
   the integer pairing in the library and Tau Ceti). The formula is used
   for every $(g,n)$, stable or not, as in the plan.
-- `atlas (hm : 0 < m) (hdm : DeligneMumfordHypothesis g n)
-  (h𝒰 : IsUnfoldingCover 𝒰) (hc : CompactnessHypothesis …)
+- `atlas (hdm : DeligneMumfordHypothesis g n) (h𝒰 : IsUnfoldingCover 𝒰)
+  (hc : CompactnessHypothesis …)
   (hg : GluingHypothesis 𝒰 Jfam ∅ (virtualDim m g n β) g n β) :
   TauCeti.ImplicitAtlas (fun α ↦ α.val.chart.Γ) UnfoldableDatum.E
   UnfoldableDatum.ρ (fun I ↦ thickened … ↑I) (relabelAct f act) (moduli …)
@@ -1001,7 +993,7 @@ and *Virtual fundamental class*.
   Kuranishi maps `relabelKuranishi f liftKuranishi` and the footprint maps
   `unfoldableFootprintMap` of `Thickening/Unfoldable.lean` (*Which
   unfolding*); and
-  `atlasWithBoundary`, from `hm` and
+  `atlasWithBoundary`, from
   `GluingHypothesis 𝒰 Jfam {0, 1} (virtualDim m g n β + 1) g n β`, a
   `TauCeti.ImplicitAtlasWithBoundary` of dimension
   `virtualDim m g n β + 1` for `P = unitInterval`, with boundaries the

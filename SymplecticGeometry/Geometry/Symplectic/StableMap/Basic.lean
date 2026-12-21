@@ -468,8 +468,9 @@ omit [IsManifold I ∞ M]
 
 /-- **A parametrized divisor**: a smooth embedding `ι : N → M` (a `TauCeti.SmoothEmbedding`) of a
 compact smooth manifold `N`, possibly with boundary, modelled on a finite-dimensional real space
-`F` with `dim F + 2 = dim E`. Its image is a compact submanifold of `M` of codimension two, whose
-boundary is the image of the boundary of `N`.
+`F` with `dim F + 2 = dim E` if `N` is nonempty. Its image is a compact submanifold of `M` of
+codimension two, whose boundary is the image of the boundary of `N`. An empty `N` may have a model
+of any dimension, so the empty set is a divisor of every `M`, of dimension zero included.
 
 The model `J` of `N` is any model with corners: Mathlib's half-space `𝓡∂ k` needs `k ≠ 0`, so it
 does not cover the divisors of a surface, which are finite sets of points; the boundaryless
@@ -494,8 +495,8 @@ structure Divisor.Parametrization (I : ModelWithCorners ℝ E H) (M : Type) [Top
   [compactSpace : CompactSpace N]
   /-- The embedding. -/
   ι : SmoothEmbedding J I ∞ N M
-  /-- The image has codimension two. -/
-  finrank_add_two : finrank ℝ F + 2 = finrank ℝ E
+  /-- The image has codimension two, unless it is empty. -/
+  finrank_add_two : Nonempty N → finrank ℝ F + 2 = finrank ℝ E
 
 attribute [instance] Divisor.Parametrization.normedAddCommGroup
   Divisor.Parametrization.normedSpace Divisor.Parametrization.finiteDimensional
@@ -503,11 +504,12 @@ attribute [instance] Divisor.Parametrization.normedAddCommGroup
   Divisor.Parametrization.chartedSpace Divisor.Parametrization.isManifold
   Divisor.Parametrization.compactSpace
 
-/-- The real dimension of `ℂ` and that of the model of the parametrizing manifold of a divisor
-add up to that of the model of `M`. -/
+/-- The real dimension of `ℂ` and that of the model of the parametrizing manifold of a nonempty
+divisor add up to that of the model of `M`. -/
 theorem Divisor.Parametrization.finrank_real_complex_add_finrank
-    (p : Divisor.Parametrization I M) : finrank ℝ ℂ + finrank ℝ p.F = finrank ℝ E := by
-  rw [Complex.finrank_real_complex, add_comm, p.finrank_add_two]
+    (p : Divisor.Parametrization I M) (hN : Nonempty p.N) :
+    finrank ℝ ℂ + finrank ℝ p.F = finrank ℝ E := by
+  rw [Complex.finrank_real_complex, add_comm, p.finrank_add_two hN]
 
 /-- **A divisor** `D ⊆ M`: a compact codimension-two submanifold, possibly with boundary, given
 by its set `D.carrier` and its boundary `D.boundary`, which are the image of some smooth embedding
@@ -555,6 +557,35 @@ boundary. -/
 theorem Divisor.Parametrization.boundary_toDivisor_eq_empty (p : Divisor.Parametrization I M)
     [BoundarylessManifold p.J p.N] : p.toDivisor.boundary = ∅ :=
   p.boundary_toDivisor_eq_empty_iff.2 ‹_›
+
+/-- **The empty divisor**, parametrized by the empty manifold, modelled on
+`EuclideanSpace ℝ (Fin 0)`. It is a divisor of every `M`, of dimension zero included, since
+`SymplecticGeometry.StableMap.Divisor.Parametrization.finrank_add_two` asks nothing of an empty
+parametrizing manifold. -/
+noncomputable instance Divisor.instEmptyCollection : EmptyCollection (Divisor I M) where
+  emptyCollection :=
+    letI := ChartedSpace.empty (EuclideanSpace ℝ (Fin 0)) Empty
+    { carrier := ∅
+      boundary := ∅
+      exists_parametrization :=
+        ⟨{ F := EuclideanSpace ℝ (Fin 0)
+           G := EuclideanSpace ℝ (Fin 0)
+           N := Empty
+           J := 𝓘(ℝ, EuclideanSpace ℝ (Fin 0))
+           -- an immersion of an empty manifold asks nothing at any point
+           ι := .ofIsSmoothEmbedding Empty.elim
+             ⟨IsImmersionOfComplement.isImmersion (F := EuclideanSpace ℝ (Fin 0)) (·.elim),
+               .of_subsingleton _⟩
+           finrank_add_two := fun ⟨x⟩ ↦ x.elim },
+          range_eq_empty _, image_eq_empty.2 (eq_empty_of_isEmpty _)⟩ }
+
+@[simp]
+theorem Divisor.carrier_empty : (∅ : Divisor I M).carrier = ∅ :=
+  (rfl)
+
+@[simp]
+theorem Divisor.boundary_empty : (∅ : Divisor I M).boundary = ∅ :=
+  (rfl)
 
 namespace Divisor
 
@@ -609,6 +640,11 @@ theorem isTransverse_of_forall_notMem (h : ∀ z, u z ∉ D.carrier) : IsTransve
   notMem_flagPointSet_union_range z hz := (h z hz).elim
   range_mfderiv_sup_range_mfderiv z _ hp y hy := (h z (hp ▸ hy ▸ mem_range_self y)).elim
 
+/-- **Every map is transverse to the empty divisor.** -/
+@[simp]
+theorem isTransverse_empty : IsTransverse m u (∅ : Divisor I M) :=
+  isTransverse_of_forall_notMem fun _ ↦ notMem_empty _
+
 /-- **Transversality can be checked on one parametrization.** For a parametrization `p` of `D`,
 `u ⋔ D` exactly when `u` misses the boundary of `D`, sends no flag point and no mark into `D`,
 and at every `z` and every `y` with `p.ι y = u z` the tangent images of `u` at `z` and of `p.ι`
@@ -646,14 +682,14 @@ theorem finite_transversePoints [Finite ι] [∀ i, CompactSpace (X i)] [T2Space
     (h : IsTransverse m u D) (hu : Continuous u) :
     (transversePoints u D).Finite := by
   obtain ⟨p, hc, -⟩ := D.exists_parametrization
-  have hd := p.finrank_real_complex_add_finrank
+  have hd (y : p.N) := p.finrank_real_complex_add_finrank ⟨y⟩
   have hs (z : Σ i, X i) (y : p.N) (hzy : u z = p.ι y) :=
     h.range_mfderiv_sup_range_mfderiv z p hc y hzy.symm
   refine ((finite_setOf_apply_eq_apply_of_disjoint_range_mfderiv hu (map_continuous p.ι)
-    (fun z y hzy ↦ LinearMap.injective_of_sup_range_eq_top (hs z y hzy) hd.le)
+    (fun z y hzy ↦ LinearMap.injective_of_sup_range_eq_top (hs z y hzy) (hd y).le)
     (fun z y hzy ↦ LinearMap.injective_of_sup_range_eq_top ((sup_comm _ _).trans (hs z y hzy))
-      ((add_comm _ _).trans hd).le)
-    (fun z y hzy ↦ LinearMap.disjoint_range_of_sup_range_eq_top (hs z y hzy) hd.le)).image
+      ((add_comm _ _).trans (hd y)).le)
+    (fun z y hzy ↦ LinearMap.disjoint_range_of_sup_range_eq_top (hs z y hzy) (hd y).le)).image
     Prod.fst).subset fun z hz ↦ ?_
   obtain ⟨y, hy⟩ : u z ∈ range p.ι := hc ▸ hz
   exact ⟨(z, y), hy.symm, rfl⟩
@@ -671,7 +707,7 @@ noncomputable def IsTransverse.mfderivEquivQuotient (h : IsTransverse m u D) {z 
     (codisjoint_iff.mpr (h.range_mfderiv_sup_range_mfderiv z p hp y hy))
     -- the tangent spaces for `I`, `𝓘(ℝ, ℂ)` and `p.J` are `E`, `ℂ` and `p.F` by definition
     ((Nat.add_le_add_left (LinearMap.finrank_range_le (mfderiv p.J I p.ι y).toLinearMap) _).trans
-      p.finrank_real_complex_add_finrank.le)
+      (p.finrank_real_complex_add_finrank ⟨y⟩).le)
 
 @[simp]
 theorem IsTransverse.mfderivEquivQuotient_apply (h : IsTransverse m u D) {z : Σ i, X i}
