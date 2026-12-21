@@ -32,8 +32,10 @@ with the relative cellular chains in place of the absolute ones.
 
 Hatcher proves the comparison for pairs of Δ-complexes, of which the pairs here are a case, from
 the absolute one by the five lemma, for the map induced by the chain map from simplicial to
-singular chains. This file goes through cellular homology instead, and does not show that its
-isomorphism is the one induced by that chain map.
+singular chains. This file goes through cellular homology instead. That its isomorphism is the
+one induced by that chain map, `TauCeti.relativeAffineSingularChainMap`, is
+`TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap` in
+`AffinePairHomology.lean`.
 
 The identification is natural in simplicial maps `f : K → K'` of pairs, that is with
 `M.map f ≤ M'` and `L.map f ≤ L'`. This follows from the naturality of the identification of
