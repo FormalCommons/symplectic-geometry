@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Measure
 public import TauCeti.Geometry.Manifold.RegularValue
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
+import SymplecticGeometry.Geometry.Manifold.RegularValue.Basic
 import TauCeti.Geometry.Manifold.Sard.Transversality.Basic
 
 /-!
@@ -70,9 +71,7 @@ theorem ContMDiff.isNullSet_setOf_exists_not_transverse_of_isRegularPoint
     IsNullSet IS {s | ∃ p : M × Z, F (p.1, s) = g p.2 ∧
       (mfderiv IZ IN g p.2).range ⊔ (mfderiv IM IN (fun x ↦ F (x, s)) p.1).range ≠ ⊤} := by
   refine (hF.isNullSet_setOf_exists_not_transverse_of_secondCountableTopology hg hk
-    fun p hp ↦ by
-      rw [LinearMap.range_eq_top.2 (isRegularPoint_iff.1 (hreg p.1 ⟨p.2, hp.symm⟩)),
-        top_sup_eq]).mono ?_
+    fun p hp ↦ (hreg p.1 ⟨p.2, hp.symm⟩).range_mfderiv_sup_eq_top _).mono ?_
   rintro s ⟨p, hp, hne⟩
   refine ⟨p, hp, fun htop ↦ hne ?_⟩
   rw [range_tangentSpaceCast_comp] at htop
