@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.OrientationLine
 public import Mathlib.LinearAlgebra.Dual.Basis
 public import TauCeti.LinearAlgebra.Finsupp.SignReversal
-import Mathlib.Algebra.BigOperators.Finprod
 import TauCeti.LinearAlgebra.BilinearForm.BasisToDual
 
 /-!
@@ -66,7 +65,9 @@ orientation lines, `TauCeti.orientationLineChainsAt`,
 `TauCeti.MorseOrientation.orientationLineEquiv` and
 `TauCeti.MorseOrientation.orientationLineEquivAt`, with the orientation line of the unstable
 tangent space in place of that of the coordinates of negative weight of a Morse chart; the effect
-of reversing orientations is proved as `TauCeti.MorseOrientation.orientationLineEquiv_reverse` is.
+of reversing orientations is proved as `TauCeti.MorseOrientation.orientationLineEquiv_reverse` is,
+`morseCochainsEquiv_symm_apply` as `TauCeti.MorseOrientation.orientationLineEquiv_symm_apply`, and
+`mapDomain_morseCochainsAtEquiv` as `TauCeti.MorseOrientation.mapDomain_orientationLineEquivAt`.
 The duality is defined as `Module.Basis.toDualEquiv` of the basis of some orientations; that it
 does not depend on them is `morseCochainsAtDualEquiv_apply`, from Tau Ceti's
 `Module.Basis.toDual_apply_eq_sum`.
@@ -145,6 +146,15 @@ theorem morseCochainsEquiv_apply (c : morseCochains g hf R) (p : criticalPoints 
     morseCochainsEquiv R hm o c p = (c p : _ → R) (o p) := by
   simp [morseCochainsEquiv]
 
+variable {R hm o} in
+/-- The cochain that the inverse of the evaluation at chosen orientations gives takes the values of
+`c` at the chosen orientations. -/
+@[simp]
+theorem morseCochainsEquiv_symm_apply (c : criticalPoints 𝓘(ℝ, E) f →₀ R)
+    (p : criticalPoints 𝓘(ℝ, E) f) :
+    (((morseCochainsEquiv R hm o).symm c) p : _ → R) (o p) = c p := by
+  rw [← morseCochainsEquiv_apply (hm := hm), LinearEquiv.apply_symm_apply]
+
 /-- Evaluation at chosen orientations maps the cochains of degree `k` onto the functions supported
 on the critical points of index `k`. -/
 private theorem map_morseCochainsEquiv_morseCochainsAt (k : ℕ) :
@@ -156,9 +166,7 @@ private theorem map_morseCochainsEquiv_morseCochainsAt (k : ℕ) :
   rw [Submodule.mem_comap, mem_morseCochainsAt, Finsupp.mem_supported']
   refine forall_congr' fun p ↦ imp_congr Iff.rfl ?_
   -- An element of an orientation line vanishes exactly when its value at an orientation does.
-  have h := morseCochainsEquiv_apply (hm := hm) (o := o) ((morseCochainsEquiv R hm o).symm c) p
-  rw [LinearEquiv.apply_symm_apply] at h
-  rw [LinearEquiv.coe_toLinearMap, h]
+  rw [LinearEquiv.coe_toLinearMap, ← morseCochainsEquiv_symm_apply (hm := hm) (o := o) c p]
   exact ⟨fun h ↦ by rw [h, ZeroMemClass.coe_zero, Pi.zero_apply], fun h ↦ orientationLine_ext
     (card_fin_manifoldMorseIndex_eq_finrank_unstableTangent
       (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property)) (o p)
@@ -193,6 +201,18 @@ theorem morseCochainsAtEquiv_symm_apply {k : ℕ}
     (((morseCochainsAtEquiv R hm o k).symm c).val p.val : _ → R) (o p.val) = c p := by
   rw [← morseCochainsAtEquiv_apply (hm := hm), LinearEquiv.apply_symm_apply]
 
+/-- The evaluation at chosen orientations of a cochain of degree `k`, extended by zero to all
+critical points, is the evaluation of the cochain on all critical points. -/
+theorem mapDomain_morseCochainsAtEquiv {k : ℕ} (c : morseCochainsAt g hf R k) :
+    (morseCochainsAtEquiv R hm o k c).mapDomain Subtype.val = morseCochainsEquiv R hm o c.val := by
+  ext p
+  by_cases hp : manifoldMorseIndex 𝓘(ℝ, E) f p = k
+  · rw [Finsupp.mapDomain_apply_of_injective Subtype.val_injective _ ⟨p, hp⟩,
+      morseCochainsAtEquiv_apply, morseCochainsEquiv_apply]
+  · rw [Finsupp.mapDomain_of_notMem_range _ _ fun ⟨q, hq⟩ ↦ hp (hq ▸ q.property),
+      morseCochainsEquiv_apply, mem_morseCochainsAt.1 c.property p hp, ZeroMemClass.coe_zero,
+      Pi.zero_apply]
+
 /-- **Reversing orientations changes the evaluation by a sign reversal**: evaluating at the
 orientations reversed at the critical points of `S` negates the coefficients of the points of `S`.
 -/
@@ -220,6 +240,14 @@ theorem morseCochainsAtBasis_repr {k : ℕ} :
     (morseCochainsAtBasis R hm o k).repr = morseCochainsAtEquiv R hm o k :=
   (rfl)
 
+/-- The vector of the basis given by chosen orientations at a critical point `p` of index `k` takes
+the value `1` at `o p` and vanishes at the other critical points of index `k`. -/
+@[simp]
+theorem morseCochainsAtBasis_apply {k : ℕ}
+    (p q : {p : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f p = k}) :
+    ((morseCochainsAtBasis R hm o k p).val q.val : _ → R) (o q.val) = Finsupp.single p 1 q := by
+  rw [← morseCochainsAtEquiv_apply (hm := hm), ← morseCochainsAtBasis_repr, Basis.repr_self]
+
 end Orientations
 
 section Duality
@@ -229,8 +257,8 @@ variable {g hf} (R : Type*) [CommRing R] (hm : IsMorse 𝓘(ℝ, E) f)
 /-- Some orientation of the unstable tangent space at every critical point of a Morse function. -/
 private noncomputable def someOrientation (p : criticalPoints 𝓘(ℝ, E) f) :
     Orientation ℝ (unstableTangent g hf p) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) :=
-  (nonempty_orientation_unstableTangent
-    (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property)).some
+  (Orientation.nonempty_of_card_eq_finrank (card_fin_manifoldMorseIndex_eq_finrank_unstableTangent
+    (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property))).some
 
 /-- **The cochains of degree `k` are their own dual.** For a Morse function and a commutative ring
 `R`, the isomorphism of the cochains of degree `k` with their dual that sends `a` to the linear form
