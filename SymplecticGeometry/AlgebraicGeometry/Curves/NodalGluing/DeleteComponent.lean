@@ -19,9 +19,8 @@ import SymplecticGeometry.Combinatorics.Graph.Serre.Leaf
 
 Deleting a component `v` from flag-pair data `d` (Tau Ceti's
 `TauCeti.NodalGluing.FlagPairData.deleteComponent`) keeps the other components and the nodes
-with no branch on `v`: it is the restriction of `d` to the components other than `v`
-(`TauCeti.NodalGluing.FlagPairData.deleteComponent_eq_restrict`), so its Serre graph is the
-subgraph of `serreGraph d` induced on those components
+with no branch on `v`: it is the restriction of `d` to the components other than `v`, so its
+Serre graph is the subgraph of `serreGraph d` induced on those components
 (`TauCeti.NodalGluing.serreGraphRestrictIso`).
 
 When `v` is a tail, it is a leaf of the Serre graph, so the other components form a convex set.
@@ -34,8 +33,6 @@ the complement of a tail of `TauCeti.NodalGluing.isTree_serreGraph_restrict` and
 
 ## Main results
 
-* `TauCeti.NodalGluing.FlagPairData.deleteComponent_eq_restrict`: deleting a component is
-  restricting to the other components.
 * `TauCeti.NodalGluing.crosses_flagPoint_of_tail`: the branch of a tail leads to the component
   that the tail is attached to.
 * `TauCeti.NodalGluing.isTree_serreGraph_deleteComponent_of_tail`: deleting a tail of a tree of
@@ -56,10 +53,10 @@ open SerreGraph
 
 variable {ι Flag : Type*} {X : ι → Type*} (d : FlagPairData ι Flag X) (v : ι)
 
-/-- **Deleting a component is restricting to the others.** Tau Ceti's `d.deleteComponent v` is
-`d.restrict {v}ᶜ`, with the type `{i // i ≠ v}` of the components other than `v` read as the
-subtype of the set `{v}ᶜ`. -/
-theorem FlagPairData.deleteComponent_eq_restrict : d.deleteComponent v = d.restrict {v}ᶜ :=
+/-- Deleting a component is restricting to the others: `d.deleteComponent v = d.restrict {v}ᶜ`.
+The types of the two sides agree only up to unfolding membership in `{v}ᶜ`, so this transports
+the `restrict` theorems by `▸`; after `rw` or `simp` with it the `restrict` lemmas do not apply. -/
+private theorem FlagPairData.deleteComponent_eq_restrict : d.deleteComponent v = d.restrict {v}ᶜ :=
   FlagPairData.ext fun p ↦ (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id)
     ((sigmaMap_flagPoint_deleteComponent p).trans
       (sigmaMap_flagPoint_restrict (d := d) (S := {v}ᶜ) p).symm)
