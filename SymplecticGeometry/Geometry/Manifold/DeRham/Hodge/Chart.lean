@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Calculus.FDeriv.Det.Basic
-public import TauCeti.Analysis.Matrix.Normed
 public import TauCeti.Geometry.Manifold.ContMDiff.ContinuousAlternatingMap
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
 public import TauCeti.Geometry.Manifold.Riemannian.Codifferential.Basic
@@ -344,7 +343,6 @@ theorem contDiffOn_hodgeStarInChart
   refine ((hF _ _ ?_).comp_contDiffWithinAt y (hP y hy)).congr (fun z hz ↦ hSF z hz) (hSF y hy)
   exact (ψ.posDef_gramInChart (by simp) b hy).det_pos.ne'
 
-open scoped Matrix.Norms.Operator in
 /-- **The star in a chart where the metric is flat to first order.** At a point of the target of
 the chart where the derivative of the metric in the chart vanishes, the derivative of the star in
 the chart vanishes too. -/
@@ -370,10 +368,8 @@ theorem fderiv_hodgeStarInChart_eq_zero
   -- differentiable and does not vanish, its derivative vanishes too.
   have hdet : HasFDerivAt (𝕜 := ℝ)
       (fun z ↦ (Matrix.of fun i j ↦ gramInChart ψ z (b i) (b j)).det) 0 y := by
-    have hd : ContDiff ℝ ∞ fun g : Fin m → Fin m → ℝ ↦ (Matrix.of g).det := by
-      simpa [Function.comp_def] using
-        Matrix.contDiff_det.comp (Matrix.ofContinuousLinearEquiv ℝ :
-          (Fin m → Fin m → ℝ) ≃L[ℝ] Matrix (Fin m) (Fin m) ℝ).contDiff
+    have hd : ContDiff ℝ ∞ fun g : Fin m → Fin m → ℝ ↦ (Matrix.of g).det :=
+      ContDiff.matrix_det (M := Matrix.of) fun i j ↦ by simp only [Matrix.of_apply]; fun_prop
     have h0 := ((hd.differentiable (by simp)) _).hasFDerivAt.comp y hG
     rw [ContinuousLinearMap.comp_zero] at h0
     exact h0
