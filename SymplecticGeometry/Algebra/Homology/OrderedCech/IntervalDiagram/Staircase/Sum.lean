@@ -610,22 +610,22 @@ private lemma sum_erase_staircaseVertex_zero (hσ : #σ = p + 1 + 1) (hτ : #τ 
       ((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) •
         Finsupp.single ((staircaseFlag hσ hτ c.property).erase
           (staircaseVertex hσ hτ c.property 0)) 1 := by
-  let g (c : Finset (Fin (p + 1 + q))) : Finset (LinearExtension (S × T)) →₀ ℤ :=
-    if hc : #c = p + 1 then ((Equiv.Perm.sign c.shufflePerm : ℤˣ) : ℤ) •
-      Finsupp.single ((staircaseFlag hσ hτ hc).erase (staircaseVertex hσ hτ hc 0)) 1 else 0
-  refine ((sum_congr rfl fun c _ ↦ ?_).trans (sum_subtype_card_insert_map_succAboveEmb 0
-    fun c ↦ g (c.map (finCongr (Nat.add_right_comm p q 1)).toEmbedding))).trans
-    ((Fintype.sum_equiv ((Equiv.finsetCongr (finCongr (Nat.add_right_comm p q 1))).subtypeEquiv
-      (by simp)) _ _ fun c ↦ ?_).trans (sum_filter _ _).symm)
-  · simp only [g, card_map, card_insert_map_succAboveEmb, c.property, dite_true]
+  let e : {c : Finset (Fin (p + q + 1)) // #c = p + 1} ≃
+      {c : Finset (Fin (p + 1 + q)) // #c = p + 1} :=
+    (Equiv.finsetCongr (finCongr (Nat.add_right_comm p q 1))).subtypeEquiv (by simp)
+  refine (sum_congr rfl fun c _ ↦ ?_).trans ((sum_filter_subtype_card_insert_map_succAboveEmb 0
+    fun c ↦ ((Equiv.Perm.sign (e c).val.shufflePerm : ℤˣ) : ℤ) •
+      Finsupp.single ((staircaseFlag hσ hτ (e c).property).erase
+        (staircaseVertex hσ hτ (e c).property 0)) 1).trans
+    (sum_equiv e (fun c ↦ ?_) fun _ _ ↦ rfl))
+  · simp only [e, Equiv.subtypeEquiv_apply, Equiv.finsetCongr_apply]
     rw [staircaseFlag_insert_map_succAboveEmb_zero_erase_zero hσ hτ c.property _
       (card_erase_orderEmbOfFin hσ 0),
       sign_shufflePerm_map_finCongr, sign_shufflePerm_insert_map_succAboveEmb_eq_staircaseSnd]
     simp
-  · simp only [g, Equiv.subtypeEquiv_apply, Equiv.finsetCongr_apply, card_map, c.property,
-      dite_true]
-    refine if_congr ⟨fun h l hl ↦ mem_map_equiv.2 ?_,
-      fun h ↦ by simpa using h ⟨0, by omega⟩ (Or.inr rfl)⟩ rfl rfl
+  · simp only [e, mem_filter, mem_univ, true_and, Equiv.subtypeEquiv_apply,
+      Equiv.finsetCongr_apply]
+    refine ⟨fun h l hl ↦ mem_map_equiv.2 ?_, fun h ↦ by simpa using h ⟨0, by omega⟩ (Or.inr rfl)⟩
     convert h using 1
     ext
     simp only [finCongr_symm, finCongr_apply, Fin.val_cast, Fin.val_zero]
@@ -770,15 +770,9 @@ private lemma sum_erase_staircaseVertex_zero_snd (hσ : #σ = p + 1) (hτ : #τ 
           (staircaseVertex hσ hτ c.property 0)) 1 =
       (-1 : ℤ) ^ p • staircaseSum σ (τ.erase (τ.orderEmbOfFin hτ 0)) := by
   have hτ' : #(τ.erase (τ.orderEmbOfFin hτ 0)) = q + 1 := card_erase_orderEmbOfFin hτ _
-  let g (c : Finset (Fin (p + (q + 1)))) : Finset (LinearExtension (S × T)) →₀ ℤ :=
-    if hc : #c = p then ((Equiv.Perm.sign c.shufflePerm : ℤˣ) : ℤ) •
-      Finsupp.single ((staircaseFlag hσ hτ hc).erase (staircaseVertex hσ hτ hc 0)) 1 else 0
-  rw [staircaseSum_eq hσ hτ', smul_sum, sum_filter]
-  trans ∑ c : {c : Finset (Fin (p + (q + 1))) // #c = p}, if 0 ∈ c.val then 0 else g c.val
-  · exact sum_congr rfl fun c _ ↦ by simp [g, c.property]
-  refine (sum_subtype_card_map_succAboveEmb (0 : Fin (p + q + 1)) g).symm.trans
+  rw [staircaseSum_eq hσ hτ', smul_sum]
+  refine (sum_filter_subtype_card_map_succAboveEmb (0 : Fin (p + q + 1)) _).symm.trans
     (sum_congr rfl fun c _ ↦ ?_)
-  simp only [g, card_map, c.property, dite_true]
   rw [staircaseFlag_map_succAboveEmb_zero_erase_zero hσ hτ c.property _ hτ',
     sign_shufflePerm_map_succAboveEmb_eq_staircaseFst, c.property]
   simp [mul_smul]
