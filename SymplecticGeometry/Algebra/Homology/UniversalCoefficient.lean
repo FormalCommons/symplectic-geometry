@@ -26,7 +26,9 @@ is not natural, so neither is the resulting isomorphism: it is not induced by a 
 ## Main declarations
 
 * `ChainComplex.linearYonedaObjHomologyLinearEquivOfHomologyIso`: the `k`-linear equivalence
-  `Hⁿ(Hom(X, Y)) ≃ₗ[k] Hⁿ(Hom(X', Y))` built from isomorphisms `Hⱼ(X) ≅ Hⱼ(X')` for `j ≤ n`.
+  `Hⁿ(Hom(X, Y)) ≃ₗ[k] Hⁿ(Hom(X', Y))` built from isomorphisms `Hⱼ(X) ≅ Hⱼ(X')` for all `j`.
+* `ChainComplex.kronecker_linearYonedaObjHomologyLinearEquivOfHomologyIso`: it commutes with the
+  Kronecker maps, up to the inverse of the isomorphism in degree `n`.
 
 ## References
 
@@ -69,6 +71,24 @@ def linearYonedaObjHomologyLinearEquivOfHomologyIso (e : ∀ j, X.homology j ≅
       ((TauCeti.extLinearEquivOfIso k (e n) (Iso.refl Y) 1).prodCongr
           (Linear.homCongr k (e (n + 1)) (Iso.refl Y))).trans
         (TauCeti.ChainComplex.universalCoefficientEquiv.{w} k X' Y rfl).symm
+
+/-- The equivalence `linearYonedaObjHomologyLinearEquivOfHomologyIso` commutes with the Kronecker
+maps: the Kronecker map sends the image of a class `x` of `Hⁿ(Hom(X, Y))` to the Kronecker map of
+`x` precomposed with the inverse of the isomorphism `Hₙ(X) ≅ Hₙ(X')`. -/
+@[simp]
+theorem kronecker_linearYonedaObjHomologyLinearEquivOfHomologyIso
+    (e : ∀ j, X.homology j ≅ X'.homology j) (n : ℕ) (x : (X.linearYonedaObj k Y).homology n) :
+    TauCeti.ChainComplex.kronecker k X' Y n
+        (linearYonedaObjHomologyLinearEquivOfHomologyIso k Y e n x) =
+      (e n).inv ≫ TauCeti.ChainComplex.kronecker k X Y n x := by
+  cases n with
+  | zero => simp [linearYonedaObjHomologyLinearEquivOfHomologyIso, Linear.homCongr_apply]
+  | succ n =>
+    rw [← TauCeti.ChainComplex.universalCoefficientEquiv_apply_snd.{w} (k := k) (X := X') (Y := Y)
+        rfl,
+      ← TauCeti.ChainComplex.universalCoefficientEquiv_apply_snd.{w} (k := k) (X := X) (Y := Y)
+        rfl]
+    simp [linearYonedaObjHomologyLinearEquivOfHomologyIso, Linear.homCongr_apply]
 
 end ChainComplex
 

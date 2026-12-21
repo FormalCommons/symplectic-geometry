@@ -129,15 +129,7 @@ theorem nonempty_signedMorseCohomologyIsoSingular (n : ℕ) :
     Nonempty ((h.signedMorseCochainComplex 𝔬 hf ℤ).homology n ≅
       (TopCat.of M).singularCohomology (ModuleCat.of ℤ (ULift.{u} ℤ)) ℤ
         (ModuleCat.of ℤ (ULift.{u} ℤ)) n) := by
-  classical
-  -- The cycles of both chain complexes are projective and split off, as their terms are free
-  -- over `ℤ`; for the singular complex, instance search needs the complex named.
   let S := (TopCat.toSSet.obj (TopCat.of M)).chainComplex (ModuleCat.of ℤ (ULift.{u} ℤ))
-  have (j : ℕ) : Projective (S.cycles j) :=
-    HomologicalComplex.projective_cycles_of_hasProjectiveDimensionLE_one _ _
-  have (j : ℕ) : Projective ((h.signedMorseComplex 𝔬 hf ℤ).X j) := by
-    rw [signedMorseComplex_X]
-    infer_instance
   exact ⟨(HomologicalComplex.homologyFunctor _ _ n).mapIso
       (h.signedMorseCochainComplexIso 𝔬 hf ℤ) ≪≫
     (ChainComplex.linearYonedaObjHomologyLinearEquivOfHomologyIso.{u} ℤ (X' := S) _
