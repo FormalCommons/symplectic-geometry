@@ -122,9 +122,7 @@ theorem isIso_sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf
     Opens.isIso_sheafRestrict_map_of_isIso_stalkFunctor_map _ _ fun _ hx ↦
       IsOpen.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app _ _ fun W hxW ↦ by
         -- the hypothesis of the unit lemma is stated for the open `⟨I.interior M, _⟩`
-        have e : I.interiorOpens M = ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩ :=
-          Opens.ext I.coe_interiorOpens
-        exact e ▸ hI ▸
+        exact I.interiorOpens_def M ▸ hI ▸
           exists_isIso_relativeConeHomologyZeroSheaf_map_inf_interiorOpens _ hN hx W hxW
   have : IsIso (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
       Opens (TopCat.of M)).sheafRestrict.map

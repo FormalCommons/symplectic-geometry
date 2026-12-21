@@ -17,6 +17,7 @@ public import TauCeti.Geometry.Manifold.ConnectedSum.Basic
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.ComplementaryBall
 import TauCeti.Geometry.Euclidean.Inversion
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
+import TauCeti.Geometry.Symplectic.Manifold.Opens
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Sphere
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens

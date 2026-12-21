@@ -138,9 +138,7 @@ theorem IsAdaptedPseudoGradient.exists_mem_Icc_apply_flowOf_mem_Ioo
   set g : ℝ → ℝ := fun t ↦ f (hX₀.flow t x)
   have hanti : StrictAnti g := hX₀.strictAnti_flow_of_mfderiv_ne_zero hx
   have hg0 : g 0 = f x := by simp [g]
-  have hg : Continuous g :=
-    hX₀.mdifferentiable.continuous.comp
-      (hX₀.contMDiff_flow_uncurry.continuous.comp (continuous_id.prodMk continuous_const))
+  have hg : Continuous g := hX₀.mdifferentiable.continuous.comp (hX₀.flow.continuous_eval_const x)
   have hgT : g T < g 0 := hanti hT
   -- A value of `(c₁, c₂)` between `g T` and `g 0`.
   have hlt : max c₁ (g T) < min c₂ (g 0) := by
