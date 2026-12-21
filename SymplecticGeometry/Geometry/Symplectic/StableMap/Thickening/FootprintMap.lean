@@ -27,7 +27,10 @@ of the atlas:
 * `footprintMap_self`: the footprint map of `A ⊆ A` is the identity;
 * `footprintMap_footprintMap`: the cocycle condition for `A ⊆ B ⊆ C`;
 * `footprintMap_act`: the footprint map is equivariant, the groups of the data of `B` acting on
-  the thickened space of `A` through their restriction to `A`.
+  the thickened space of `A` through their restriction to `A`;
+* `footprintMap_eq_footprintMap_iff`: two points of the zero set have the same image exactly when
+  a family of elements of the groups of the data of `B`, trivial on `A`, carries one to the
+  other (`ThickenedMap.exists_isIsomorphic_smul_of_isIsomorphic_restrict`).
 
 `range_footprintMap` describes the image of the footprint map of `A ⊆ B`: the classes of the
 restrictions of the `B`-thickened maps with finite automorphism group whose vectors vanish at
@@ -179,6 +182,29 @@ theorem footprintMap_act (h : A ⊆ B) (γ : (α : B) → α.val.Γ)
   induction c with | h x hx => ?_
   simp only [thickened.smul_mk, footprintMap_mk]
   exact thickened.mk_eq_mk_of_iso (eqToIso (ThickenedMap.restrict_smul h γ x _))
+
+/-- **The fibres of the footprint map are the orbits of the groups of the forgotten data**: two
+points of the zero set over `B` have the same image under the footprint map of `A ⊆ B` exactly
+when a family `γ` of elements of the groups of the data of `B`, trivial at the data of `A`, sends
+the first to the second. This is the form of the field
+`TauCeti.ImplicitAtlas.Core.footprintMap_eq_footprintMap_iff`. -/
+theorem footprintMap_eq_footprintMap_iff (h : A ⊆ B)
+    (c c' : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B) :
+    footprintMap h c = footprintMap h c' ↔
+      ∃ γ : (α : B) → α.val.Γ, Finset.restrict₂ (π := fun α : Datum I M g n ↦ α.Γ) h γ = 1 ∧
+        γ • c.val = c'.val := by
+  refine ⟨fun hcc' ↦ ?_, fun ⟨γ, hγ, hcc'⟩ ↦ ?_⟩
+  · obtain ⟨c, hc⟩ := c
+    obtain ⟨c', hc'⟩ := c'
+    induction c with | h x hx => ?_
+    induction c' with | h y hy => ?_
+    rw [footprintMap_mk, footprintMap_mk, thickened.mk_eq_mk_iff] at hcc'
+    obtain ⟨γ, hγ, hxy⟩ := ThickenedMap.exists_isIsomorphic_smul_of_isIsomorphic_restrict _ _ hcc'
+    exact ⟨γ, hγ, by rwa [thickened.smul_mk, thickened.mk_eq_mk_iff]⟩
+  · have := footprintMap_act h γ c (hcc' ▸ c'.property)
+    rw [hγ, one_smul] at this
+    rw [← this]
+    exact congrArg (footprintMap h) (Subtype.ext hcc')
 
 /-- **The image of the footprint map** of `A ⊆ B`: the classes of the restrictions to `A` of the
 `B`-thickened maps with finite automorphism group whose vectors vanish at the data of `B \ A`. -/

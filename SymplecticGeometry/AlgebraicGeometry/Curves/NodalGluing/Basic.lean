@@ -25,7 +25,8 @@ component (`TauCeti.NodalGluing.Marking.specialPoints_reindex_of_forall_notMem_r
 A point of the glued curve is a node, a mark, or the image of a point that is not special
 (`TauCeti.NodalGluing.Marking.exists_eq_nodeOfFlag_or`); in the last case its chosen lift is not
 special (`TauCeti.NodalGluing.Marking.out_snd_notMem_specialPoints`).
-A marking is determined by its marks (`TauCeti.NodalGluing.Marking.ext`), and relabelling along
+Flag-pair data is determined by its flag points (`TauCeti.NodalGluing.FlagPairData.ext`) and a
+marking by its marks (`TauCeti.NodalGluing.Marking.ext`); relabelling along
 embeddings of labels is functorial (`TauCeti.NodalGluing.Marking.reindex_refl`,
 `TauCeti.NodalGluing.Marking.reindex_reindex`). An isomorphism of nodal curves carries a marking
 to a marking of its target (`TauCeti.NodalGluing.Marking.map`), compatibly with relabelling
@@ -67,6 +68,24 @@ open Set
 namespace TauCeti.NodalGluing
 
 variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X} {L : Type*}
+
+/-- Flag-pair data is determined by its flag points: the flag points of a flag pair give its two
+components and the points on them. -/
+@[ext]
+theorem FlagPairData.ext {d' : FlagPairData ι Flag X} (h : ∀ p, flagPoint d p = flagPoint d' p) :
+    d = d' := by
+  revert h
+  obtain ⟨fst, snd, fstPt, sndPt, -⟩ := d
+  obtain ⟨fst', snd', fstPt', sndPt', -⟩ := d'
+  intro h
+  simp only [Prod.forall, Bool.forall_bool, flagPoint_false, flagPoint_true, fstPoint_def,
+    sndPoint_def, Sigma.mk.injEq, forall_and] at h
+  obtain ⟨⟨h₁, h₁'⟩, h₂, h₂'⟩ := h
+  obtain rfl : fst = fst' := funext h₁
+  obtain rfl : snd = snd' := funext h₂
+  congr
+  · exact funext fun f ↦ eq_of_heq (h₁' f)
+  · exact funext fun f ↦ eq_of_heq (h₂' f)
 
 /-- When the flag pairs are finitely many and the components are T1 spaces without isolated
 points, the points of the normalization that are not flag points are dense. -/

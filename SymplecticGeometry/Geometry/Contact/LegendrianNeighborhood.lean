@@ -7,9 +7,10 @@ module
 
 public import TauCeti.Geometry.Contact.Legendrian.Neighborhood
 import SymplecticGeometry.Geometry.Manifold.Immersion.Transverse
-import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.Riemannian.Injective
 import TauCeti.Geometry.Contact.Family
 import TauCeti.Geometry.Contact.OneJet.Connection
+import TauCeti.Geometry.Manifold.TubularNeighborhood.Existence
+import SymplecticGeometry.Data.ENat.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
@@ -49,7 +50,9 @@ The construction:
   whose image lies in `ker α ⧸ df(T L)`.
 * A smooth injective map `T : ν → M`, equal to `f` on the zero section, whose differential
   sends the vertical vector `v` at `0_q` to a vector of normal class `c q • v` with `c q > 0`,
-  comes from `TauCeti.SmoothEmbedding.exists_contMDiff_injective_normalBundle`.
+  is Tau Ceti's tubular diffeomorphism of `ν` onto an open subset of `M`
+  (`TauCeti.SmoothEmbedding.exists_diffeomorph_normalBundle_subset`), followed by the inclusion
+  of that subset.
 * The slice is `ι = T ∘ j`. At `0_q` its differential is `df_q` horizontally and lands in
   `ker α` vertically, and it is injective; as `T_(0_q)(T^* L)` and `ker α_(f q)` both have
   dimension `2 n`, its range is `ker α_(f q)`. So the Reeb field is not in it, and the set where
@@ -234,8 +237,9 @@ private theorem sliceDeriv_apply (hf : IsLegendrianEmbedding J α.kerDistributio
         (zeroSection (E' →L[ℝ] ℝ) (fun q : L ↦ TangentSpace J q →L[ℝ] ℝ) q) X :=
   fun _ _ _ ↦ rfl
 
-/-- For a map `T` as in `TauCeti.SmoothEmbedding.exists_contMDiff_injective_normalBundle`, the
-differential of `T ∘ j` at `0_q` takes values in `ker α` and is injective. -/
+/-- Let `T` be a smooth map of the normal bundle, equal to `g` on the zero section, whose
+differential at `0_q` sends each vertical vector `v` to a vector of normal class `c q • v`, with
+`c q > 0`. Then the differential of `T ∘ j` at `0_q` takes values in `ker α` and is injective. -/
 private theorem sliceDeriv_mem_kerDistribution_and_injective
     (hf : IsLegendrianEmbedding J α.kerDistribution g)
     (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E') :
@@ -244,7 +248,9 @@ private theorem sliceDeriv_mem_kerDistribution_and_injective
     ∀ T : TotalSpace P (fun q ↦ g.isImmersion.NormalSpace q ENat.coe_top_ne_zero) → M,
       ContMDiff (J.prod 𝓘(ℝ, P)) I ∞ T → (∀ q, T (zeroSection P _ q) = g q) →
       ∀ c : L → ℝ, (∀ q, 0 < c q) → (∀ q (v : g.isImmersion.NormalSpace q ENat.coe_top_ne_zero),
-        g.normalFiberDeriv ENat.coe_top_ne_zero hdim T q v = c q • v) →
+        g.isImmersion.normalClass q ENat.coe_top_ne_zero
+          (mfderiv (J.prod 𝓘(ℝ, P)) I T (zeroSection P _ q)
+            ((Bundle.zeroSectionTangentEquiv (I := J) q).symm (0, v))) = c q • v) →
       ∀ q, (∀ X, sliceDeriv hf hdim T q X ∈ α.kerDistribution (g q)) ∧
         Injective (sliceDeriv hf hdim T q) := by
   let := g.normalSpaceFiberBundle ENat.coe_top_ne_zero hdim
@@ -270,13 +276,8 @@ private theorem sliceDeriv_mem_kerDistribution_and_injective
       add_zero, zero_add]
   have hvert (p : TangentSpace J q →L[ℝ] ℝ) :
       g.isImmersion.normalClass q ENat.coe_top_ne_zero (D (e (0, p))) = c q • en.symm (p, 0) := by
-    have h := hTd q (en.symm (p, 0))
-    rw [SmoothEmbedding.normalFiberDeriv_apply] at h
     rw [hver]
-    -- `exact`, not `rw`: the vector lies in the tangent space at `T 0_q`, which `rw` does not
-    -- identify with the tangent space at `g q` that `Manifold.IsImmersion.normalClassL_apply`
-    -- expects.
-    exact (Manifold.IsImmersion.normalClassL_apply ..).symm.trans h
+    exact hTd q (en.symm (p, 0))
   have hαvert (p : TangentSpace J q →L[ℝ] ℝ) : α.val (g q) ![D (e (0, p))] = 0 := by
     have h := g.normalSpaceEquivOfIsLegendrianImmersion_normalClass hf.toIsLegendrianImmersion
       ENat.coe_top_ne_zero q (D (e (0, p)))
@@ -326,7 +327,11 @@ theorem exists_contactSlice [I.Boundaryless] [J.Boundaryless] [T2Space M]
   have hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E' := finrank_euclideanSpace_fin
   let := g.normalSpaceFiberBundle ENat.coe_top_ne_zero hdim
   let := g.normalSpaceVectorBundle ENat.coe_top_ne_zero hdim
-  obtain ⟨T, hT, hTinj, hT0, c, hc, hTd⟩ := g.exists_contMDiff_injective_normalBundle hdim
+  obtain ⟨W, -, Φ, hT0, c, hc, hTd⟩ :=
+    g.exists_diffeomorph_normalBundle_subset (P := P) hdim isOpen_univ (subset_univ _)
+  let T := fun p ↦ (Φ p : M)
+  have hT : ContMDiff (J.prod 𝓘(ℝ, P)) I ∞ T := contMDiff_subtypeVal.comp Φ.contMDiff
+  have hTinj : Injective T := Subtype.val_injective.comp Φ.injective
   let ι : CotangentBundle J L → M := T ∘ cotangentToNormal hf' hdim
   have hι : ContMDiff (J.prod 𝓘(ℝ, E' →L[ℝ] ℝ)) I ∞ ι :=
     hT.comp (contMDiff_cotangentToNormal hf' hdim)
