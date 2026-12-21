@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import SymplecticGeometry.Analysis.Calculus.ProjectionGraph
+import SymplecticGeometry.LinearAlgebra.Prod
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Dynamics.Flow.Reverse
@@ -370,11 +371,24 @@ noncomputable def addL [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E
   (tangentSpaceCastModel 𝓘(ℝ, E) c).toContinuousLinearMap.comp
     (B.stable.subtypeL.coprod B.unstable.subtypeL)
 
-@[simp]
 theorem addL_apply [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (x : B.stable × B.unstable) :
     B.addL x = tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2) := by
   simp [addL]
+
+/-- `B.addL x = v` exactly when the sum `x.1 + x.2` in the tangent space at `c` is the vector `v`
+of the model space read in that tangent space. -/
+theorem addL_eq_iff [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    {x : B.stable × B.unstable} {v : E} :
+    B.addL x = v ↔
+      (x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2 = (tangentSpaceCastModel 𝓘(ℝ, E) c).symm v := by
+  rw [addL_apply, ContinuousLinearEquiv.eq_symm_apply]
+
+/-- The map `B.addL` is injective, since `B.stable` and `B.unstable` are complements. -/
+theorem addL_injective [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] :
+    Function.Injective B.addL := fun x y hxy ↦
+  Submodule.injective_coprod_subtype_of_disjoint B.isCompl_stable_unstable.disjoint
+    ((tangentSpaceCastModel 𝓘(ℝ, E) c).injective (by simpa [addL_apply] using hxy))
 
 /-- The point of `M` that the box chart `B` reads as `y ∈ B.stable × B.unstable`: the image of
 `B.addL y` under the inverse of the chart `B.q`. -/
@@ -384,6 +398,14 @@ noncomputable def read [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E
 
 theorem read_def [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (y : B.stable × B.unstable) : B.read y = B.q.symm (B.addL y) := (rfl)
+
+/-- The reading of a box chart is continuous on every set that `B.addL` maps into the target of
+the chart `B.q`. -/
+theorem continuousOn_read [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    {s : Set (B.stable × B.unstable)} (hs : MapsTo B.addL s B.q.target) :
+    ContinuousOn B.read s := by
+  rw [show B.read = B.q.symm ∘ B.addL from funext B.read_def]
+  exact B.q.continuousOn_symm.comp B.addL.continuous.continuousOn hs
 
 end NegGradientBoxChart
 

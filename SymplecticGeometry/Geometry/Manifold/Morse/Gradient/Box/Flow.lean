@@ -112,26 +112,26 @@ theorem eventually_forall_mem_unstable (hc : c ∈ criticalPoints 𝓘(ℝ, E) f
   exact hv t ht (B.mem_unstable_iff.1 hvu)
 
 /-- **A map that agrees with the flow in a box chart keeps the unstable axis.** Let `B` be a box
-chart at a critical point `c`, `ι = (tangentSpaceCastModel 𝓘(ℝ, E) c).symm`, and `K` a compact
-set of times. There is `r₀ > 0` such that for every `r ≤ r₀`, every `s ∈ K` and every
+chart at a critical point `c` and `K` a compact set of times. There is `r₀ > 0` such that for
+every `r ≤ r₀`, every `s ∈ K` and every
 `F : B.stable × B.unstable → B.stable × B.unstable` that agrees on the box of radius `r` with the
-time-`s` map `ι ∘ B.q ∘ φ s ∘ B.q.symm ∘ ι⁻¹` read through `(x, y) ↦ x + y`, the map `F` sends
-the points `(0, y)` of that box into the unstable axis: `(F (0, y)).1 = 0`. -/
+time-`s` map of the negative gradient flow `φ` read in the chart,
+`B.addL (F p) = B.q (φ s (B.read p))`, the map `F` sends the points `(0, y)` of that box into the
+unstable axis: `(F (0, y)).1 = 0`. -/
 theorem exists_forall_fst_apply_zero_left (hc : c ∈ criticalPoints 𝓘(ℝ, E) f) {K : Set ℝ}
     (hK : IsCompact K) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∃ r₀ > 0, ∀ r ≤ r₀, ∀ s ∈ K, ∀ F : B.stable × B.unstable → B.stable × B.unstable,
       (∀ p ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
-        ((F p).1 : TangentSpace 𝓘(ℝ, E) c) + (F p).2 =
-          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
-            ((B.q ∘ negGradientFlow g hf s ∘ B.q.symm) (B.addL p))) →
+        B.addL (F p) = B.q (negGradientFlow g hf s (B.read p))) →
       ∀ y ∈ closedBall (0 : B.unstable) r, (F (0, y)).1 = 0 := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨ε, hε, hεu⟩ := Metric.eventually_nhds_iff.1 (B.eventually_forall_mem_unstable hc hK)
   refine ⟨ε / 2, half_pos hε, fun r hr s hs F hF y hy ↦ ?_⟩
   have hr0 : 0 ≤ r := (norm_nonneg _).trans (mem_closedBall_zero_iff.1 hy)
   have hsum := hF (0, y) ⟨mem_closedBall_self hr0, hy⟩
-  rw [addL_apply, ← eq_sub_iff_add_eq, ZeroMemClass.coe_zero, zero_add] at hsum
+  rw [addL_eq_iff, read_def, addL_apply, ← eq_sub_iff_add_eq, ZeroMemClass.coe_zero,
+    zero_add] at hsum
   have hmem : ((F (0, y)).1 : TangentSpace 𝓘(ℝ, E) c) ∈ B.unstable := by
     rw [hsum]
     refine B.unstable.sub_mem (hεu ?_ s hs y.property) (F (0, y)).2.property
@@ -156,11 +156,10 @@ Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` such that on the box 
 for every small enough `δ > 0`: `Φ` and `t ↦ Φ (-t)` are semiflows on the box
 (`SymplecticGeometry.IsBoxSemiflow`); `(t, x) ↦ Φ t x` and `(t, x) ↦ Φ (-t) x` are continuous
 on `[0, 1]` times the box; for `s ∈ [-1, 1]`, `Φ s` maps the points of the box on each axis into
-that axis; `(Φ s x).1 + (Φ s x).2` is the image of `x.1 + x.2` under the time-`s` map
-`q ∘ φ s ∘ q.symm` read through `ι`, that is, `ι ((q ∘ φ s ∘ q.symm) (B.addL x))`, where
-`B.addL x = ι.symm (x.1 + x.2)`; and at every real time `t` at which `Φ t x` lies in the box,
-`φ t` keeps `B.read x = q.symm (B.addL x)` in the source of `q`, and
-`B.addL (Φ t x) = q (φ t (B.read x))`.
+that axis; `Φ s` is the time-`s` map `q ∘ φ s ∘ q.symm` read through `B.addL`, where
+`B.addL x = ι.symm (x.1 + x.2)`: `B.addL (Φ s x) = q (φ s (B.read x))`, with
+`B.read x = q.symm (B.addL x)`; and at every real time `t` at which `Φ t x` lies in the box,
+`φ t` keeps `B.read x` in the source of `q`, and `B.addL (Φ t x) = q (φ t (B.read x))`.
 The first four give the hypotheses on the flow of `exists_forall_flow_lipschitzOnWith` and
 `exists_forall_flow_neg_lipschitzOnWith`. The two axis properties give, for `0 < |s| ≤ 1`, the
 axis fields `fst_apply_zero_left` and `snd_apply_zero_right` of the `BoxEstimates` that those
@@ -177,9 +176,7 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
       (∀ s ∈ Icc (-1 : ℝ) 1, ∀ y ∈ closedBall (0 : B.unstable) δ, (Φ s (0, y)).1 = 0) ∧
       (∀ s ∈ Icc (-1 : ℝ) 1, ∀ x ∈ closedBall (0 : B.stable) δ, (Φ s (x, 0)).2 = 0) ∧
       (∀ s ∈ Icc (-1 : ℝ) 1, ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
-        ((Φ s x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ s x).2 =
-          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
-            ((B.q ∘ negGradientFlow g hf s ∘ B.q.symm) (B.addL x))) ∧
+        B.addL (Φ s x) = B.q (negGradientFlow g hf s (B.read x))) ∧
       ∀ t : ℝ, ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
         Φ t x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ →
         negGradientFlow g hf t (B.read x) ∈ B.q.source ∧
@@ -201,19 +198,22 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
     ((B.eventually_forall_mem_unstable hc isCompact_Icc).mono fun z hz t ht hzu ↦ by
       rw [hq', ContinuousLinearEquiv.symm_symm]
       exact hz t ht hzu)
+  -- Both identities of `hΦ` read `Φ` through `q'`; restate them through `B.addL` and `B.read`.
+  have hread {t : ℝ} {x : B.stable × B.unstable}
+      (h : ((Φ t x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ t x).2 = (q' ∘ φ t ∘ q'.symm) (x.1 + x.2)) :
+      B.addL (Φ t x) = B.q (φ t (B.read x)) := by
+    rw [NegGradientBoxChart.addL_eq_iff, h, hq']
+    simp [ι, NegGradientBoxChart.read_def, NegGradientBoxChart.addL_apply]
   refine ⟨Φ, hΦ.mono fun δ ⟨h₀, hadd, hcont, h₁, h₂, h₃, h₄⟩ ↦
     have ⟨hfwd, hbwd⟩ := isBoxSemiflow_and_isBoxSemiflow_neg h₀ hadd
     ⟨hfwd, hbwd,
     hcont.mono (prod_mono (Icc_subset_Icc (by norm_num) le_rfl) subset_rfl),
     hcont.comp (continuous_fst.neg.prodMk continuous_snd).continuousOn fun p hp ↦
       ⟨by simp only [Pi.neg_apply, mem_Icc]; constructor <;> linarith [hp.1.1, hp.1.2], hp.2⟩,
-    h₁, h₂, fun s hs x hx ↦ ?_, fun t x hx hxt ↦ ?_⟩⟩
-  · rw [h₃ s hs x hx, hq', ContinuousLinearEquiv.symm_symm, NegGradientBoxChart.addL_apply]
-  · obtain ⟨hmem, heq⟩ := h₄ t x hx hxt
-    refine ⟨by simpa [q', ι, NegGradientBoxChart.read_def] using hmem, ?_⟩
-    rw [NegGradientBoxChart.addL_apply, heq, hq', ContinuousLinearEquiv.symm_symm,
-      ContinuousLinearEquiv.apply_symm_apply, comp_apply, comp_apply,
-      ← NegGradientBoxChart.addL_apply, ← NegGradientBoxChart.read_def]
+    h₁, h₂, fun s hs x hx ↦ hread (h₃ s hs x hx), fun t x hx hxt ↦ ?_⟩⟩
+  obtain ⟨hmem, heq⟩ := h₄ t x hx hxt
+  exact ⟨by simpa [q', ι, NegGradientBoxChart.read_def, NegGradientBoxChart.addL_apply] using hmem,
+    hread heq⟩
 
 end SymplecticGeometry
 
