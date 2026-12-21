@@ -24,14 +24,16 @@ along the two unfoldings (`SymplecticGeometry.StableMap.Datum.pullbackIsoDeriv`)
   marks over `γ • b`, the pullback of `α.ρ γ e` at `ε z` along `(w.smul γ).iso y` is the pullback
   of `e` at `z` along `w.iso x`, `x` the position that `ε⁻¹` carries `y` to, composed with the real
   differential of `ε⁻¹` at `ε z`. The arrow of `w.smul γ` is `ε⁻¹`, then `w.iso x`, then
-  `α.chart.fibreIso γ`, so this is the pullback along a composite (`Datum.pullback_trans`) and the
-  invariance of the perturbations (`Datum.pullback_trans_fibreIso`).
-* `SymplecticGeometry.StableMap.Datum.pullbackIsoDeriv_smul_unfolding_apply`: the derivative of the first
-  pullback in the marks, on a tuple `v` of tangent vectors, is the derivative of the second at the
-  image of `v` under the differential of `AuxiliaryIso.mapPosition` for `ε⁻¹`, composed with the
-  real differential of `ε⁻¹` at `ε z`. The differential of `ε⁻¹` at `ε z` does not depend on the
-  marks, and `mapPosition` carries the present position of the marks over `γ • b` to the one over
-  `b`, so this is the chain rule. The differential of `mapPosition` is given entrywise by
+  `α.chart.fibreIso γ`, so this is the pullback along a composite
+  (`Datum.pullback_trans_apply`) and the invariance of the perturbations
+  (`Datum.pullback_trans_fibreIso`).
+* `SymplecticGeometry.StableMap.Datum.pullbackIsoDeriv_smul_unfolding_apply`: the derivative of
+  the first pullback in the marks, on a tuple `v` of tangent vectors, is the derivative of the
+  second at the image of `v` under the differential of `AuxiliaryIso.mapPosition` for `ε⁻¹`,
+  composed with the real differential of `ε⁻¹` at `ε z`. The differential of `ε⁻¹` at `ε z`
+  does not depend on the marks, and `mapPosition` carries the present position of the marks over
+  `γ • b` to the one over `b`, so this is the chain rule. The differential of `mapPosition` is
+  given entrywise by
   `TauCeti.NodalGluing.AuxiliaryIso.mfderiv_mapPosition_apply`.
 
 This is a step of the regularity of the perturbation of a thickened map under the groups of the
