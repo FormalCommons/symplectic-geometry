@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.FaceOrientation
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoStratumDim
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.SingularIncidence
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopCyclesMap
 
 /-!
@@ -57,7 +58,18 @@ The isomorphisms of cells `SymplecticGeometry.PLCell.faceTopIso` and
 which are strictly increasing. So the transport along them moves functions on finite sets of
 vertices along these inclusions, as the isomorphisms
 `SymplecticGeometry.PLCell.faceOrientationEquiv` of the orientation modules of faces do, and the
-last section expresses the transport by those isomorphisms.
+section on faces expresses the transport by those isomorphisms.
+
+The last section shows that the transport commutes with the incidence maps
+`SymplecticGeometry.PLCell.incidence`. For strata `t < s` of `X` of codimension one, the
+incidence map from `s` to `t` is read off from the connecting morphism of the triple
+`SymplecticGeometry.PLCell.lowerStrataTriple t s`
+(`SymplecticGeometry.PLCell.lowerStrataTriple_singularHomologyδ_orientationEquivSingularHomology`).
+The homeomorphism of `e` maps this triple to the triple of `e.idxIso t < e.idxIso s` in `Y`
+(`SymplecticGeometry.PLCell.Iso.lowerStrataTripleHom`), compatibly with the maps of pairs of
+closed strata and their inclusions, so the naturality of connecting morphisms of triples
+(`TauCeti.TopTriple.singularHomologyδ_naturality`) carries the incidence map of `X` to that of
+`Y`.
 
 ## Main definitions
 
@@ -65,6 +77,8 @@ last section expresses the transport by those isomorphisms.
   stratum along an isomorphism of cells.
 * `SymplecticGeometry.PLCell.Iso.vertexSimplicialMap`: a map of vertices that realizes an
   isomorphism of cells, as a simplicial map of the triangulating complexes.
+* `SymplecticGeometry.PLCell.Iso.lowerStrataTripleHom`: the map of triples of strata induced by an
+  isomorphism of cells.
 
 ## Main results
 
@@ -90,11 +104,16 @@ last section expresses the transport by those isomorphisms.
 * `SymplecticGeometry.PLCell.orientationEquiv_faceFaceIso_trans_faceOrientationEquiv`: the
   transport along `X.faceFaceIso s t`, followed by the isomorphism of the face of `X` at `t.val`,
   is the composite of the isomorphisms of the face of the face and of the face of `X` at `s`.
+* `SymplecticGeometry.PLCell.Iso.orientationEquiv_incidence`,
+  `SymplecticGeometry.PLCell.Iso.incidence_trans_orientationEquiv`: the transport along `e`
+  commutes with the incidence maps of `X` and of `Y`.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1–8.7.2
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 2.1 (the long exact sequence of a
+  triple and its naturality)
 -/
 
 public section
@@ -482,6 +501,135 @@ theorem orientationEquiv_faceFaceIso_trans_faceOrientationEquiv (X : PLCell.{u})
   exact (toFinsetFinsupp_faceOrientationEquiv _).trans <| congrArg (Finsupp.mapDomain _) <|
     Iso.toFinsetFinsupp_orientationEquiv_apply _ (face_e_symm_faceFaceIso_val X s t)
       (strictMono_faceFaceVertexEmb X s t) _ z
+
+/-! ### Transport and incidence -/
+
+namespace Iso
+
+/-- The map of triples `X.lowerStrataTriple t s ⟶ Y.lowerStrataTriple t' s'` induced by an
+isomorphism of cells `e` with `e.idxIso t = t'` and `e.idxIso s = s'`: on each of the three
+subsets of the triple, the homeomorphism of `e`, restricted. -/
+def lowerStrataTripleHom (e : X.Iso Y) {t s : X.Idx} {t' s' : Y.Idx} (ht : e.idxIso t = t')
+    (hs : e.idxIso s = s') : X.lowerStrataTriple t s ⟶ Y.lowerStrataTriple t' s' :=
+  TopTriple.homMk
+    (TopCat.ofHom ⟨fun x ↦ ⟨e x.val, by
+      simpa only [Set.mem_sdiff, Set.mem_preimage, Set.mem_Iio, Set.mem_singleton_iff,
+        stratum_apply, ← hs, ← ht, OrderIso.lt_iff_lt, EmbeddingLike.apply_eq_iff_eq]
+        using x.property⟩, by fun_prop⟩)
+    (TopCat.ofHom ⟨fun x ↦ ⟨e x.val, by
+      simpa only [Set.mem_preimage, Set.mem_Iio, stratum_apply, ← hs, OrderIso.lt_iff_lt]
+        using x.property⟩, by fun_prop⟩)
+    (TopCat.ofHom ⟨fun x ↦ ⟨e x.val, by
+      simpa only [Set.mem_preimage, Set.mem_Iic, stratum_apply, ← hs, OrderIso.le_iff_le]
+        using x.property⟩, by fun_prop⟩)
+
+/-- On the middle subsets, `PLCell.Iso.lowerStrataTripleHom` is the homeomorphism of `e`. -/
+@[simp]
+theorem coe_homSnd_lowerStrataTripleHom_apply (e : X.Iso Y) {t s : X.Idx} {t' s' : Y.Idx}
+    (ht : e.idxIso t = t') (hs : e.idxIso s = s') (x : (X.lowerStrataTriple t s).snd) :
+    (TopTriple.homSnd (e.lowerStrataTripleHom ht hs) x).val = e x.val :=
+  (rfl)
+
+/-- On the closed strata, `PLCell.Iso.lowerStrataTripleHom` is the homeomorphism of `e`. -/
+@[simp]
+theorem coe_homFst_lowerStrataTripleHom_apply (e : X.Iso Y) {t s : X.Idx} {t' s' : Y.Idx}
+    (ht : e.idxIso t = t') (hs : e.idxIso s = s') (x : (X.lowerStrataTriple t s).fst) :
+    (TopTriple.homFst (e.lowerStrataTripleHom ht hs) x).val = e x.val :=
+  (rfl)
+
+/-- On outer pairs, `PLCell.Iso.lowerStrataTripleHom` is the map of pairs
+`PLCell.Iso.closedStratumPairHom` of the closed strata of `s` and `s'`. -/
+theorem outerPair_map_lowerStrataTripleHom (e : X.Iso Y) {t s : X.Idx} {t' s' : Y.Idx}
+    (ht : e.idxIso t = t') (hs : e.idxIso s = s') :
+    TopTriple.outerPair.map (e.lowerStrataTripleHom ht hs) = e.closedStratumPairHom hs :=
+  TopPair.hom_ext_of_fst _ <| by
+    ext x
+    rw [TopTriple.outerPair_map_fst]
+    exact Subtype.ext ((coe_homFst_lowerStrataTripleHom_apply e ht hs x).trans
+      (closedStratumPairHom_fst_apply e hs x).symm)
+
+/-- The map of pairs that `PLCell.Iso.lowerStrataTripleHom` induces on inner pairs commutes with
+the inclusions `PLCell.closedStratumPairToLowerStrataPair` of the pairs of the closed strata of
+`t` and `t'`. -/
+theorem closedStratumPairToLowerStrataPair_comp_innerPair_map (e : X.Iso Y) {t s : X.Idx}
+    {t' s' : Y.Idx} (ht : e.idxIso t = t') (hs : e.idxIso s = s') (hts : t < s)
+    (hts' : t' < s') :
+    X.closedStratumPairToLowerStrataPair hts ≫
+        TopTriple.innerPair.map (e.lowerStrataTripleHom ht hs) =
+      e.closedStratumPairHom ht ≫ Y.closedStratumPairToLowerStrataPair hts' :=
+  TopPair.hom_ext_of_fst _ <| by
+    ext x
+    apply Subtype.ext
+    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopCat.comp_app, TopCat.comp_app,
+      TopTriple.innerPair_map_fst, coe_homSnd_lowerStrataTripleHom_apply,
+      coe_closedStratumPairToLowerStrataPair_fst_apply,
+      coe_closedStratumPairToLowerStrataPair_fst_apply, closedStratumPairHom_fst_apply]
+
+/-- **Transport of orientation modules commutes with incidence.** Let `e : X.Iso Y` be an
+isomorphism of cells, `t < s` strata of `X` with `X.dim s = X.dim t + 1`, and `t' = e.idxIso t`,
+`s' = e.idxIso s`, so that `t' < s'` and `Y.dim s' = Y.dim t' + 1`. Then transporting the
+incidence of `z : X.orientation s` along `e` gives the incidence of the transport of `z`. -/
+theorem orientationEquiv_incidence (e : X.Iso Y) {t s : X.Idx} {t' s' : Y.Idx}
+    (ht : e.idxIso t = t') (hs : e.idxIso s = s') (hts : t < s) (hdim : X.dim s = X.dim t + 1)
+    (hts' : t' < s') (hdim' : Y.dim s' = Y.dim t' + 1) (z : X.orientation s) :
+    e.orientationEquiv ht (X.incidence hts hdim z) =
+      Y.incidence hts' hdim' (e.orientationEquiv hs z) := by
+  have hsd : X.dim s = Y.dim s' := by rw [← hs, dim_idxIso]
+  have htd : X.dim t = Y.dim t' := by rw [← ht, dim_idxIso]
+  -- Compare both sides in `H_{Y.dim t'}(Y.lowerStrataPair t' s')`, where the right side is the
+  -- connecting morphism of the triple of `Y`.
+  apply (Y.orientationEquivSingularHomology t').injective
+  apply injective_singularHomologyMap_closedStratumPairToLowerStrataPair (ULift.{u} ℤ) hts' hdim'
+  rw [← lowerStrataTriple_singularHomologyδ_orientationEquivSingularHomology hts' hdim',
+    orientationEquivSingularHomology_orientationEquiv e ht htd rfl,
+    orientationEquivSingularHomology_orientationEquiv e hs hsd rfl,
+    TopPair.singularHomologyCongrDegreeIso_inv, TopPair.singularHomologyCongrDegreeIso_inv,
+    eqToHom_refl, eqToHom_refl, ModuleCat.hom_id, ModuleCat.hom_id, LinearMap.id_apply,
+    LinearMap.id_apply]
+  -- The degrees of `X` and of `Y` agree only propositionally: generalize them, then move the
+  -- connecting morphism of `X` to that of `Y` by naturality along `e.lowerStrataTripleHom`.
+  have key : ∀ (a b : ℕ) (ha : X.dim s = a) (hb : X.dim t = b) (hab : b + 1 = a),
+      (TopPair.singularHomologyMap (Y.closedStratumPairToLowerStrataPair hts')
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) b).hom
+        ((TopPair.singularHomologyMap (e.closedStratumPairHom ht)
+            (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) b).hom
+          (((X.closedStratumPair t).singularHomologyCongrDegreeIso
+              (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) hb).hom.hom
+            (X.orientationEquivSingularHomology t (X.incidence hts hdim z)))) =
+      ((Y.lowerStrataTriple t' s').singularHomologyδ (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
+          a b hab).hom
+        ((TopPair.singularHomologyMap (e.closedStratumPairHom hs)
+            (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) a).hom
+          (((X.closedStratumPair s).singularHomologyCongrDegreeIso
+              (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) ha).hom.hom
+            (X.orientationEquivSingularHomology s z))) := by
+    rintro _ _ rfl rfl hab
+    have hnat := TopTriple.singularHomologyδ_naturality (e.lowerStrataTripleHom ht hs)
+      (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) (X.dim t) hab
+    rw [outerPair_map_lowerStrataTripleHom] at hnat
+    rw [TopPair.singularHomologyCongrDegreeIso_hom, TopPair.singularHomologyCongrDegreeIso_hom,
+      eqToHom_refl, eqToHom_refl, ModuleCat.hom_id, ModuleCat.hom_id, LinearMap.id_apply,
+      LinearMap.id_apply, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
+      ← TopPair.singularHomologyMap_comp,
+      ← closedStratumPairToLowerStrataPair_comp_innerPair_map e ht hs hts hts',
+      TopPair.singularHomologyMap_comp, ModuleCat.hom_comp, LinearMap.comp_apply,
+      ← lowerStrataTriple_singularHomologyδ_orientationEquivSingularHomology hts hdim z,
+      ← LinearMap.comp_apply, ← ModuleCat.hom_comp, hnat, ModuleCat.hom_comp,
+      LinearMap.comp_apply]
+  exact key _ _ hsd htd hdim'.symm
+
+/-- **Transport of orientation modules commutes with incidence**, as an equality of linear
+isomorphisms `X.orientation s ≃ₗ[ℤ] Y.orientation t'`: the incidence map of `X` from `s` to `t`
+followed by the transport along `e` is the transport along `e` followed by the incidence map of
+`Y` from `s' = e.idxIso s` to `t' = e.idxIso t`. -/
+theorem incidence_trans_orientationEquiv (e : X.Iso Y) {t s : X.Idx} {t' s' : Y.Idx}
+    (ht : e.idxIso t = t') (hs : e.idxIso s = s') (hts : t < s) (hdim : X.dim s = X.dim t + 1)
+    (hts' : t' < s') (hdim' : Y.dim s' = Y.dim t' + 1) :
+    (X.incidence hts hdim).trans (e.orientationEquiv ht) =
+      (e.orientationEquiv hs).trans (Y.incidence hts' hdim') :=
+  LinearEquiv.ext (orientationEquiv_incidence e ht hs hts hdim hts' hdim')
+
+end Iso
 
 end PLCell
 
