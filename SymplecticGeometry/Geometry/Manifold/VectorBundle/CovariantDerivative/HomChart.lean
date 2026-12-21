@@ -238,8 +238,8 @@ theorem mdifferentiableAt_hom_of_differentiableAt_arrowCongr
       inverse_equiv]
     ext u
     simp [hg y' hy'U, ← ΦT.coe_continuousLinearEquivAt_eq' hy'T,
-      ← Φ.symm_continuousLinearEquivAt_eq' hy'Φ, Φ.symm_apply_mk_apply hy'Φ,
-      ΦT.symm_apply_mk_apply hy'T]
+      ← Φ.symm_continuousLinearEquivAt_eq' hy'Φ, Φ.symm_apply_apply_mk hy'Φ,
+      ΦT.symm_apply_apply_mk hy'T]
   rw [hBx, Φh.continuousLinearMapAt_symmL ⟨hy'T, hy'Φ⟩]
 
 end Real

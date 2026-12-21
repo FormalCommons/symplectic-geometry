@@ -326,7 +326,7 @@ theorem symmL_mem_submodule {b₀ : B} {p : ProjectiveBundle 𝕜 G E} {w : G}
   · rw [trivializationAt_apply _ hp, ContinuousLinearEquiv.submodule_mapProjectivization] at hw
     obtain ⟨u, hu, rfl⟩ := hw
     rw [← Trivialization.symm_continuousLinearEquivAt_eq' _ hp, ContinuousLinearEquiv.coe_coe]
-    simpa [Trivialization.symm_apply_mk_apply _ hp] using hu
+    simpa [Trivialization.symm_apply_apply_mk _ hp] using hu
   · rw [Trivialization.symmL_apply_of_notMem _ hp]
     exact zero_mem _
 

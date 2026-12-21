@@ -424,7 +424,7 @@ theorem map_orientationAt_normalTubeChartDeriv (hΦ : f.IsNormalizedTube hn hdim
       have h := normalClassL_normalTubeChartDeriv_symm_apply Φ z hΦ (e.linearEquivAt ℝ z hz v) u
       have h2 : e.symmL ℝ z (e.linearEquivAt ℝ z hz v) = v := by
         rw [Trivialization.linearEquivAt_apply, Trivialization.symmL_apply,
-          e.symm_apply_mk_apply hz]
+          e.symm_apply_apply_mk hz]
         exact hz
       rw [hS]
       exact (Manifold.IsImmersion.normalClassL_apply _ _ _ _).symm.trans (h.trans h2))

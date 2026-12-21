@@ -176,7 +176,7 @@ theorem roughForm_family_apply [IsManifold J 1 F] {n : WithTop ℕ∞}
   refine (L.contMDiff.contMDiffAt.comp q₀.1 hc).congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun p ↦ ?_)
   exact ((Trivialization.symmL_apply _ hb _).trans
-    (Trivialization.symm_apply_mk_apply _ hb _)).symm
+    (Trivialization.symm_apply_apply_mk _ hb _)).symm
 
 variable [FiniteDimensional ℝ E]
 

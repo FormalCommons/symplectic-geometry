@@ -80,7 +80,7 @@ theorem ContinuousAt.lowerSemicontinuousAt_norm_bundle {x₀ : X}
   set c := (e ⟨b x₀, v₀⟩).2
   have hv : ContinuousAt (fun x ↦ TotalSpace.mk' F₁ (b x) (e.symm (b x) c)) x₀ :=
     (e.continuousAt_totalSpaceMk_symm hx₀ c).comp hb
-  have hc : e.symm (b x₀) c = v₀ := e.symm_apply_mk_apply hx₀ v₀
+  have hc : e.symm (b x₀) c = v₀ := e.symm_apply_apply_mk hx₀ v₀
   have h₁ : ContinuousAt (fun x ↦ ‖e.symm (b x) c‖) x₀ :=
     hv.norm_bundle_of_continuousFiberNorm
   have h₂ : ContinuousAt (fun x ↦ ‖ϕ x (e.symm (b x) c)‖) x₀ :=

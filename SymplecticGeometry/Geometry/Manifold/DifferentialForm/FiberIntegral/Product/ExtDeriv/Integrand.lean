@@ -109,7 +109,7 @@ theorem inChartAt_prodFiberIntegrand_apply_opens
     exact mem_chart_source E b'
   -- The tangent trivializations of an open subset of `E` are the identity.
   have ht (i : Fin r) : (trivializationAt E (TangentSpace 𝓘(ℝ, E)) b ⟨b', u i⟩).2 = u i := by
-    have h := (trivializationAt E (TangentSpace 𝓘(ℝ, E)) b).symm_apply_mk_apply
+    have h := (trivializationAt E (TangentSpace 𝓘(ℝ, E)) b).symm_apply_apply_mk
       (Manifold.mem_trivializationAt_opens_model_space_baseSet (𝕜 := ℝ) b b') (u i)
     rw [← Trivialization.symmL_apply (R := ℝ), Manifold.trivializationAt_opens_model_space_symmL]
       at h
