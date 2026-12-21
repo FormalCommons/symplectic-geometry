@@ -71,7 +71,7 @@ Each entry has this form:
 
 ## atlas/linear-symplectic-geometry.md
 
-**Sources not read:** McDuffSalamon2017.
+**Sources not read:** McDuffSalamon2017, RobbinSalamon1993.
 
 ### Circle connection forms are real one-forms
 
@@ -4597,9 +4597,9 @@ Palais1960.
   what is generally known of it; [Dieudonne1960] was not read in a copy
   that counts, and the entry above says where its account of it came
   from. Issues #20729 and #20741 only cite [Lee2013], Theorem C.40, and
-  [Pardon2016], §9.2, without describing them; the description of Lee's theorem and of its use by Pardon above is
-  from general knowledge. No copy of [Lee2013] or of [Pardon2016] was read
-  for this entry.
+  [Pardon2016], §9.2, without describing them; the description of Lee's
+  theorem and of its use by Pardon above is from general knowledge. No
+  copy of [Lee2013] or of [Pardon2016] was read for this entry.
 - **Issue:** #20741; the form for smooth families, #20730; the smooth
   solution, #20945; the derivative formula, #20946; the two together,
   #20659.
