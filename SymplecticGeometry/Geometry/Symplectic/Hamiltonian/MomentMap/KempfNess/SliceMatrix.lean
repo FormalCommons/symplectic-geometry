@@ -134,9 +134,9 @@ private theorem sliceEntry_apply_apply
       OrthonormalBasis ι ℂ (complexOrbitNormal I G J x)) (i : ι) (w : TangentSpace I' x) :
     sliceEntry b i (J x w) = Complex.I * sliceEntry b i w := by
   have hJ : ∀ v : TangentSpace I' x, ‖J.almostComplexStructureAt x v‖ = ‖v‖ :=
-    AlmostComplexStructure.norm_apply fun u w ↦ by
-      simpa only [SmoothAlmostComplexStructure.almostComplexStructureAt_apply] using
-        SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg x u w
+    AlmostComplexStructure.norm_apply <|
+      SmoothAlmostComplexStructure.inner_almostComplexStructureAt_almostComplexStructureAt
+        (SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg) x
   let := (J.almostComplexStructureAt x).complexInnerProductSpace hJ
   have hinner (v : TangentSpace I' x) :
       sliceEntry b i v = inner ℂ ((b i : complexOrbitNormal I G J x) : TangentSpace I' x) v := by

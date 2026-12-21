@@ -345,12 +345,9 @@ theorem norm_ofSmooth_sq_eq_integral [MeasurableSpace M] [BorelSpace M]
   rw [← real_inner_self_eq_norm_sq, inner_ofSmooth_eq_integral]
 
 /-- The inclusion of the smooth forms into `L2Form I M k` is injective. -/
-theorem ofSmooth_injective : Function.Injective (ofSmooth : SmoothForm I M ℝ k → L2Form I M k) := by
-  have := I.secondCountableTopology_of_sigmaCompact M
-  intro α β h
-  have h' := congrArg toTauCeti h
-  rw [toTauCeti_ofSmooth, toTauCeti_ofSmooth] at h'
-  exact (LinearEquiv.injective _) (compactlySupportedForms.toL2Form_injective h')
+theorem ofSmooth_injective : Function.Injective (ofSmooth : SmoothForm I M ℝ k → L2Form I M k) :=
+  haveI := I.secondCountableTopology_of_sigmaCompact M
+  compactlySupportedForms.toL2Form_comp_ofCompactSpace_injective
 
 /-- The smooth forms are dense in `L2Form I M k`. -/
 theorem denseRange_ofSmooth [T2Space M] :

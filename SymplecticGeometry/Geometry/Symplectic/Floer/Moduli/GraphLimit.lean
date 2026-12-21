@@ -27,7 +27,7 @@ of the universal curve with `M × S¹ × Δⁿ`, whose first coordinates `u ν` 
   compact, so a family whose only cluster point is `w z` tends to it.
 * `SymplecticGeometry.Floer.MarkedTrajectory.mem_range_punctureLoop_of_mapClusterPt`: if `z` is
   the puncture `j` of `x`, then every cluster point of `y ν` lies on the loop
-  `Trajectory.punctureLoop j` of `x` (`MarkedTrajectory.mem_range_punctureLoop_of_mem_closure`).
+  `PreTrajectory.punctureLoop j` of `x` (`MarkedTrajectory.mem_range_punctureLoop_of_mem_closure`).
 
 The results hold along any filter, not only for sequences. They are steps of the proof that the
 space of Floer trajectories is Hausdorff.
@@ -95,7 +95,7 @@ theorem tendsto_map_of_tendsto_toCurve
 /-- **The limit rule at a puncture.** Let the classes of marked trajectories `xs ν` tend to the
 class of `x` along `l`, for compact Hausdorff `M`, and let `(u ν, y ν)` lie in the graph of `xs ν`
 eventually along `l`. If `u ν` tends to `x.toCurve` of the puncture `j` of `x`, then every
-cluster point of `y ν` lies on the loop `Trajectory.punctureLoop j` of `x`. -/
+cluster point of `y ν` lies on the loop `PreTrajectory.punctureLoop j` of `x`. -/
 theorem mem_range_punctureLoop_of_mapClusterPt
     (hc : Tendsto (fun ν ↦ markedModuli.mk (xs ν)) l (𝓝 (markedModuli.mk x)))
     (hmem : ∀ᶠ ν in l, (u ν, y ν) ∈ (xs ν).graph) {j : Fin (x.domain.length + 2)}
