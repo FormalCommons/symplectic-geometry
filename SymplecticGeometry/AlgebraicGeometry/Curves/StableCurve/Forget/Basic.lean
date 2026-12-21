@@ -11,7 +11,6 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DeleteComp
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBridge
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DualGraph
-import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
 /-!
 # Forgetting marks on trees of spheres
