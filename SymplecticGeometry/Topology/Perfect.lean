@@ -9,7 +9,10 @@ public import Mathlib.Topology.Perfect
 public import Mathlib.Topology.Constructions
 
 /-!
-# Perfect spaces: disjoint unions
+# Perfect spaces: finite sets and disjoint unions
+
+In a T1 space without isolated points, the complement of a finite set is dense
+(`Set.Finite.dense_compl`), a special case of Mathlib's `Dense.sdiff_finite`.
 
 A disjoint union `Σ i, X i` of spaces without isolated points has no isolated points
 (`Sigma.perfectSpace`): each summand is embedded in it as an open set, so a punctured
@@ -20,6 +23,11 @@ of that point in its summand.
 public section
 
 open Topology
+
+/-- In a T1 space without isolated points, the complement of a finite set is dense. -/
+theorem Set.Finite.dense_compl {X : Type*} [TopologicalSpace X] [T1Space X] [PerfectSpace X]
+    {s : Set X} (hs : s.Finite) : Dense sᶜ := by
+  simpa only [Set.compl_eq_univ_sdiff] using dense_univ.sdiff_finite hs
 
 /-- A disjoint union of perfect spaces is a perfect space. -/
 instance Sigma.perfectSpace {ι : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)]

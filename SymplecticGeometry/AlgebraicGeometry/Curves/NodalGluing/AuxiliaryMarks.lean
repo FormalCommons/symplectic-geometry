@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Geometry.Manifold.ContMDiff.Constructions
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
+import TauCeti.Geometry.Manifold.MFDeriv.Pi
 
 /-!
 # Arrows with no auxiliary labels, and arrows from the sets of auxiliary marks
@@ -46,7 +47,10 @@ merge.
   marks moved to such a tuple.
 * `TauCeti.NodalGluing.AuxiliaryIso.mapPosition`: a tuple of positions of the auxiliary marks
   carried by an arrow, with the auxiliary labels permuted as the arrow permutes them. For curves
-  modelled on `ℂ` it is smooth (`TauCeti.NodalGluing.AuxiliaryIso.contMDiff_mapPosition`).
+  modelled on `ℂ` it is smooth (`TauCeti.NodalGluing.AuxiliaryIso.contMDiff_mapPosition`), and
+  its differential moves each entry by the real differential of the arrow and permutes the entries
+  (`TauCeti.NodalGluing.AuxiliaryIso.hasMFDerivAt_mapPosition`,
+  `TauCeti.NodalGluing.AuxiliaryIso.mfderiv_mapPosition_apply`).
 * `TauCeti.NodalGluing.AuxiliaryIso.withAuxiliary`: an arrow, read between the curves with their
   auxiliary marks moved to a tuple and to the tuple that it carries.
 
@@ -376,6 +380,42 @@ theorem contMDiff_mapPosition [Fintype R] {X : ι → Type*} [∀ i, Topological
     ContMDiff (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ))
       (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ)) ∞ e.mapPosition :=
   contMDiff_pi_iff.2 fun _ ↦ e.toIso.contMDiff_real.comp contMDiff_apply
+
+/-- **The differential of `mapPosition`**: for curves modelled on `ℂ`, read as real surfaces, the
+differential at `x` of the map carrying tuples by an arrow `e` sends a tuple `v` of tangent
+vectors to the tuple whose entry `j` is the real differential of `e` at `x (e.perm.symm j)`
+applied to `v (e.perm.symm j)`: each entry is moved by the differential of `e`, and the entries
+are permuted as `e` permutes the auxiliary labels. -/
+theorem hasMFDerivAt_mapPosition [Fintype R] {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
+    [∀ i, ChartedSpace ℂ (X i)] {X' : ι' → Type*} [∀ i, TopologicalSpace (X' i)]
+    [∀ i, ChartedSpace ℂ (X' i)] {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'}
+    {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)} (e : AuxiliaryIso 𝓘(ℂ) ∞ m m')
+    (x : R → Σ i, X i) :
+    HasMFDerivAt (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ))
+      (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ)) e.mapPosition x
+      (ContinuousLinearMap.pi fun j ↦
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e (x (e.perm.symm j)) : ℂ →L[ℝ] ℂ) ∘L
+          ContinuousLinearMap.proj (e.perm.symm j)) :=
+  TauCeti.hasMFDerivAt_pi fun j ↦
+    ((e.toIso.mdifferentiableAt_real _).hasMFDerivAt.comp x
+      (TauCeti.hasMFDerivAt_apply (I := fun _ : R ↦ 𝓘(ℝ, ℂ)) (e.perm.symm j) x))
+
+/-- The entry `j` of the differential of `mapPosition` on a tuple `v` of tangent vectors is the
+real differential of `e` at `x (e.perm.symm j)` applied to `v (e.perm.symm j)`
+(`AuxiliaryIso.hasMFDerivAt_mapPosition`). -/
+theorem mfderiv_mapPosition_apply [Fintype R] {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
+    [∀ i, ChartedSpace ℂ (X i)] {X' : ι' → Type*} [∀ i, TopologicalSpace (X' i)]
+    [∀ i, ChartedSpace ℂ (X' i)] {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'}
+    {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)} (e : AuxiliaryIso 𝓘(ℂ) ∞ m m')
+    (x : R → Σ i, X i) (v : R → ℂ) (j : R) :
+    mfderiv (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ)) (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ))
+        e.mapPosition x v j =
+      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e (x (e.perm.symm j)) (v (e.perm.symm j)) := by
+  rw [(e.hasMFDerivAt_mapPosition x).mfderiv]
+  -- `rfl`: the entries of `ContinuousLinearMap.pi` and the differential of `e` take values in the
+  -- tangent spaces of the curve, which are `ℂ` only after unfolding `TangentSpace`, so
+  -- `rw [ContinuousLinearMap.pi_apply]` fails on the motive.
+  rfl
 
 /-- **An arrow carries positions of the auxiliary marks exactly to positions**: a tuple is a
 position of the auxiliary marks of `m` if and only if its image under `e` is one of `m'`. -/

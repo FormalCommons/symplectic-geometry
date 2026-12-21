@@ -19,6 +19,9 @@ Mathlib's file of the same name.
   the lift through `K.liftCycles` of its composite `a ≫ K.iCycles i` with the inclusion.
 * `HomologicalComplex.liftCycles_iCycles`: lifting the inclusion `K.iCycles i` of the cycles
   back through `K.liftCycles` gives the identity of `K.cycles i`.
+* `HomologicalComplex.liftCycles_sum`, `HomologicalComplex.liftCycles_zsmul`: in a preadditive
+  category, the lift to the cycles of a finite sum of morphisms is the sum of their lifts, and the
+  lift of an integer multiple is that multiple of the lift.
 * `HomologicalComplex.mono_homologyMap_of_mono_of_d_eq_zero`: a morphism of complexes `K ⟶ L`
   that is a monomorphism in degree `j` is one on homology in degree `j` when the differential of
   `L` into degree `j` vanishes. Its proof adapts Mathlib's
@@ -48,6 +51,27 @@ theorem liftCycles_iCycles {C ι : Type*} [Category* C] [HasZeroMorphisms C] {c 
     (K : HomologicalComplex C c) (i j : ι) [K.HasHomology i] (hj : c.next i = j) :
     K.liftCycles (K.iCycles i) j hj (K.iCycles_d i j) = 𝟙 _ := by
   simpa using K.liftCycles_comp_iCycles (𝟙 _) j hj (by simp)
+
+/-- In a preadditive category, the lift to the cycles of a complex `K` of a finite sum of
+morphisms `f k`, each of whose composites with the differential vanishes, is the sum of their
+lifts. -/
+theorem liftCycles_sum {C ι : Type*} [Category* C] [Preadditive C] {c : ComplexShape ι}
+    (K : HomologicalComplex C c) {i : ι} [K.HasHomology i] {A : C} {α : Type*} (s : Finset α)
+    (f : α → (A ⟶ K.X i)) (j : ι) (hj : c.next i = j) (hz : (∑ k ∈ s, f k) ≫ K.d i j = 0)
+    (hf : ∀ k, f k ≫ K.d i j = 0) :
+    K.liftCycles (∑ k ∈ s, f k) j hj hz = ∑ k ∈ s, K.liftCycles (f k) j hj (hf k) := by
+  rw [← cancel_mono (K.iCycles i)]
+  simp [Preadditive.sum_comp]
+
+/-- In a preadditive category, the lift to the cycles of a complex `K` of an integer multiple
+`m • f` of a morphism `f` whose composite with the differential vanishes is `m` times the lift
+of `f`. -/
+theorem liftCycles_zsmul {C ι : Type*} [Category* C] [Preadditive C] {c : ComplexShape ι}
+    (K : HomologicalComplex C c) {i : ι} [K.HasHomology i] {A : C} (m : ℤ) (f : A ⟶ K.X i)
+    (j : ι) (hj : c.next i = j) (hz : (m • f) ≫ K.d i j = 0) (hf : f ≫ K.d i j = 0) :
+    K.liftCycles (m • f) j hj hz = m • K.liftCycles f j hj hf := by
+  rw [← cancel_mono (K.iCycles i)]
+  simp [Preadditive.zsmul_comp]
 
 /-- A morphism of complexes `φ : K ⟶ L` that is a monomorphism in degree `j` is a monomorphism on
 homology in degree `j` when the differential `L.d i j` into degree `j` vanishes: then so does

@@ -305,8 +305,8 @@ All files are under `SymplecticGeometry/AlgebraicGeometry/Curves/StableCurve/`.
 ### `Forget/Basic.lean`
 
 - `TreeCurve.forget e C`, `TreeCurve.contraction e C`,
-  `TreeCurve.crossRatios_forget`, `toModuli_forget`, and the
-  characterization of the contracted components.
+  `TreeCurve.crossRatios_forget`, `toModuli_forget`; the characterization
+  of the contracted components is in `Forget/Components.lean`.
 
 ### `UniversalCurve.lean`
 

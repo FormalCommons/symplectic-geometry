@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Clutch
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Components
 
 /-!
 # Bubbling off a mark of a tree of spheres
