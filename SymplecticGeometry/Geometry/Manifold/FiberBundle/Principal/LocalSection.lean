@@ -42,11 +42,11 @@ public section
 noncomputable section
 
 open Bundle
-open scoped ContDiff Topology
+open scoped Topology
 
 namespace TauCeti.PrincipalBundle
 
-variable {n : ℕ∞ω} {𝕜 B : Type*} [NontriviallyNormedField 𝕜]
+variable {𝕜 B : Type*} [NontriviallyNormedField 𝕜]
   {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] {HB : Type*} [TopologicalSpace HB]
   {IB : ModelWithCorners 𝕜 EB HB} [TopologicalSpace B] [ChartedSpace HB B]
   (G : Type*) {EG : Type*} [NormedAddCommGroup EG] [NormedSpace 𝕜 EG] {HG : Type*}
