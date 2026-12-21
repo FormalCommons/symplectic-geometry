@@ -247,6 +247,11 @@ theorem vadd_through (a : ℝ) (x : Fin n → ℝ) (hx : x ∈ orderPolytope (Fi
     a +ᵥ through x hx = through (simplexFlow n a x) (simplexFlow_mem_orderPolytope a hx) :=
   ext fun s ↦ by simp [simplexFlow_simplexFlow s a hx]
 
+/-- The flow line through the point `ℓ c` of a flow line `ℓ` is the translate `c +ᵥ ℓ`. -/
+theorem through_eq_vadd {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n)) {ℓ : SimplexFlowLine n}
+    {c : ℝ} (h : x = ℓ c) : through x hx = c +ᵥ ℓ :=
+  ext_apply_zero (by rw [through_apply_zero, vadd_apply_zero, h])
+
 /-! #### The end vertices of a flow line -/
 
 /-- Along a flow line, a coordinate is positive at one time exactly when it is positive at time
