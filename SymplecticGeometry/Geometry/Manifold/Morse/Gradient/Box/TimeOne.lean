@@ -291,8 +291,8 @@ theorem exists_box_estimates_comp_negGradientFlow_one_comp_symm
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∃ F : B.stable × B.unstable → B.stable × B.unstable,
       (∀ x : B.stable, ∀ y : B.unstable, ((F (x, y)).1 : TangentSpace 𝓘(ℝ, E) c) + (F (x, y)).2 =
-        (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf 1 ∘ B.q.symm)
-          (tangentSpaceCastModel 𝓘(ℝ, E) c ((x : TangentSpace 𝓘(ℝ, E) c) + y)))) ∧
+        (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
+          ((B.q ∘ negGradientFlow g hf 1 ∘ B.q.symm) (B.addL (x, y)))) ∧
       ∃ T : B.unstable ≃L[ℝ] B.unstable,
         (∀ y : B.unstable, (T y : TangentSpace 𝓘(ℝ, E) c) =
           (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (exp B.A (tangentSpaceCastModel 𝓘(ℝ, E) c y))) ∧
@@ -307,7 +307,8 @@ theorem exists_box_estimates_comp_negGradientFlow_one_comp_symm
       (IsManifold.maximalAtlas_subset_of_le (by norm_num) B.mem_maximalAtlas) B.mem_source
       B.apply_self B.hasFDerivAt hρ hr hPq _ _ B.stable_def B.unstable_def
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  exact ⟨F, hF, T, hTA, hFc.exists_box_estimates hFd hFs hFu hS hT⟩
+  exact ⟨F, fun x y ↦ by rw [hF, NegGradientBoxChart.addL_apply], T, hTA,
+    hFc.exists_box_estimates hFd hFs hFu hS hT⟩
 
 /-- **The box estimates of the λ-lemma for the time-`(-1)` map of the negative gradient flow in
 the box chart, with the factors exchanged.** With the hypotheses and notation of
@@ -328,8 +329,8 @@ theorem exists_box_estimates_comp_negGradientFlow_neg_one_comp_symm
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∃ F : B.unstable × B.stable → B.unstable × B.stable,
       (∀ x : B.stable, ∀ y : B.unstable, ((F (y, x)).1 : TangentSpace 𝓘(ℝ, E) c) + (F (y, x)).2 =
-        (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf (-1) ∘ B.q.symm)
-          (tangentSpaceCastModel 𝓘(ℝ, E) c ((x : TangentSpace 𝓘(ℝ, E) c) + y)))) ∧
+        (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
+          ((B.q ∘ negGradientFlow g hf (-1) ∘ B.q.symm) (B.addL (x, y)))) ∧
       ∃ S : B.stable ≃L[ℝ] B.stable,
         (∀ x : B.stable, (S x : TangentSpace 𝓘(ℝ, E) c) =
           (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
@@ -374,7 +375,7 @@ theorem exists_box_estimates_comp_negGradientFlow_neg_one_comp_symm
       (hran ▸ B.stable_def)
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   refine ⟨F, fun x y ↦ ?_, S, hSA, hFc.exists_box_estimates hFd hFs hFu hT hS⟩
-  rw [hF, add_comm (y : TangentSpace 𝓘(ℝ, E) c)]
+  rw [hF, NegGradientBoxChart.addL_apply, add_comm (y : TangentSpace 𝓘(ℝ, E) c)]
   simp only [Function.comp_apply, hflow]
 
 end SymplecticGeometry
