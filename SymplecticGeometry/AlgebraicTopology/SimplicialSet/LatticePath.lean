@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.SimplicialSet.Shuffle
 import all TauCeti.AlgebraicTopology.SimplicialSet.Shuffle
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Basic
+import SymplecticGeometry.AlgebraicTopology.SimplicialSet.StdSimplex
 import SymplecticGeometry.Data.Fin.Finset
 
 /-!
@@ -37,11 +38,17 @@ recursion. Tau Ceti's module does not expose the definition of the cone
 `SSet.stdSimplex.prodCone`, whose components the key steps read; this file imports it with
 `import all` for that reason.
 
+The closed form generalizes Tau Ceti's `SSet.shuffleChain_right_interval`, the case `q = 1`,
+which Tau Ceti's module docstring for the shuffle chain states in words for all `p` and `q`, and
+the proof follows the same route. The two cone lemmas generalize Tau Ceti's
+`SSet.stdSimplex.prodCone_horizontal_prism` and `SSet.stdSimplex.prodCone_vertical_top`, with the
+same proof, and the case split of the induction follows that of
+`SSet.shuffleChain_chainComplexMap_braiding`.
+
 ## Main definitions and results
 
 * `SSet.stdSimplex.latticePath`: the simplex of `Δ[p] ⊗ Δ[q]` of a `(p, q)`-shuffle, with its
   components `SSet.stdSimplex.latticePath_fst_apply` and `SSet.stdSimplex.latticePath_snd_apply`.
-* `SSet.stdSimplex.δ_app_apply`: the face maps of standard simplices on vertices.
 * `SSet.shuffleChain_eq_sum`: the shuffle chain is the signed sum of the lattice paths.
 
 ## References
@@ -79,7 +86,7 @@ def latticePath (c : Finset (Fin n)) (hc : #c = p) (h : p + q = n) :
       fun _ _ hkl ↦ Fin.mk_le_mk.2 (monotone_staircaseFst c hkl)⟩,
     objMk ⟨fun k ↦ ⟨staircaseSnd c k, Nat.lt_succ_of_le
         ((staircaseSnd_le_card_compl c (Nat.lt_succ_iff.1 k.isLt)).trans_eq
-          (by rw [card_compl, Fintype.card_fin, hc, SimplexCategory.len_mk]; omega))⟩,
+          (card_compl_of_card_eq hc h.symm))⟩,
       fun _ _ hkl ↦ Fin.mk_le_mk.2 (monotone_staircaseSnd c hkl)⟩)
 
 @[simp]
@@ -90,13 +97,6 @@ lemma latticePath_fst_apply (c : Finset (Fin n)) (hc : #c = p) (h : p + q = n)
 @[simp]
 lemma latticePath_snd_apply (c : Finset (Fin n)) (hc : #c = p) (h : p + q = n)
     (k : Fin (n + 1)) : ((latticePath.{w} c hc h).2 k : ℕ) = staircaseSnd c k :=
-  (rfl)
-
-/-- The face map `Δ[a] ⟶ Δ[a + 1]` that misses the vertex `j` sends each vertex `v` of a simplex to
-`j.succAbove v`. -/
-@[simp]
-lemma δ_app_apply {a m : ℕ} (j : Fin (a + 2)) (x : (Δ[a] : SSet.{w}) _⦋m⦌) (i : Fin (m + 1)) :
-    (stdSimplex.δ j).app _ x i = j.succAbove (x i) :=
   (rfl)
 
 /-- The cone from `(0, 0)` on the lattice path of `c`, pushed along the zeroth face in the first
