@@ -98,7 +98,9 @@ theorem isIso_pullbackPushforwardBaseChange_app_orientationSheaf :
           (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior T) E))) := by
   let := h.chartedSpace
   have := ChartedSpace.locallyCompactSpace E (I.interior T)
-  have hfin := ModuleCat.isoClosure_singleton_le_finite (ModuleCat.of k k)
+  have hfin : (ObjectProperty.singleton (ModuleCat.of k k)).isoClosure ≤
+      fun N : ModuleCat k ↦ Module.Finite k N :=
+    (ObjectProperty.isoClosure_le_iff _ _).2 (ObjectProperty.singleton_le_iff.2 (.self k))
   have hF := isLocallyConstantIn_pullback_orientationSheaf k I C
   rw [orientationSheaf_def] at hF
   refine Sheaf.IsLocallyConstantIn.isIso_of_dense (hF.mono hfin)
