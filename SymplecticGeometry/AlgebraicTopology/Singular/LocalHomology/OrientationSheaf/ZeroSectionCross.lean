@@ -15,6 +15,7 @@ public import SymplecticGeometry.LinearAlgebra.TensorProduct.Invertible
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Compose
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pullback
 public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed
+import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 import TauCeti.Topology.Sheaves.KSheaf.ToPresheaf
