@@ -122,7 +122,6 @@ theorem exists_norm_sub_le_comp_negGradientFlow_comp_symm
       ‖L w - w‖ ≤ a * h * ‖w‖ := by
     rw [← Submodule.norm_coe, Submodule.coe_sub, hL, ← Submodule.norm_coe]
     exact hexp hh w
-  have hq0 : B.q.symm 0 = c := by rw [← B.apply_self, B.q.left_inv B.mem_source]
   suffices H : ∀ p ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
       ∀ h ∈ Icc (0 : ℝ) 1,
         ‖(Φ h p).2 - p.2‖ ≤ (2 + a) * h ∧ ‖(Φ h p).1 - p.1‖ ≤ (2 + a) * h * ‖p.1‖ from
@@ -141,7 +140,7 @@ theorem exists_norm_sub_le_comp_negGradientFlow_comp_symm
   -- The time maps fix `0`.
   have hΦ0 : Φ h 0 = 0 := B.addL_injective (by
     rw [hΦ h hh 0 h0box]
-    simp [NegGradientBoxChart.read_def, hq0, φ, negGradientFlow_eq_self g hf hc, B.apply_self])
+    simp [φ, negGradientFlow_eq_self g hf hc, B.apply_self])
   -- The time maps keep the unstable axis.
   have hΦax : (Φ h (0, p.2)).1 = 0 := hax r hr₂' h hh (Φ h) (hΦ h hh) p.2 hp.2
   refine ⟨?_, ?_⟩
