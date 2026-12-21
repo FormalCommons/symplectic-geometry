@@ -185,25 +185,6 @@ theorem pseudomanifoldBoundary_le_lowerStrataSubcomplex {t s : X.Idx} (hts : t <
     exact mem_lowerStrataSubcomplex.mpr ⟨r, hrt.trans hts, hrt.ne, hr⟩
 
 variable {X} in
-/-- For `t < s`, the image of the subcomplex of `t` under the identity of the triangulating
-complex lies in the boundary subcomplex of the subcomplex of `s`. -/
-theorem subcomplex_map_id_le_pseudomanifoldBoundary {t s : X.Idx} (hts : t < s) :
-    (X.subcomplex t).map (SimplicialMap.id X.triangulation.K.toPreAbstractSimplicialComplex) ≤
-      (X.subcomplex s).pseudomanifoldBoundary (X.dim s) := by
-  rw [SimplicialMap.coe_id, PreAbstractSimplicialComplex.map_id]
-  exact X.subcomplex_le_pseudomanifoldBoundary hts
-
-variable {X} in
-/-- For `t < s`, the image of the boundary subcomplex of the subcomplex of `t` under the identity
-of the triangulating complex lies in `PLCell.lowerStrataSubcomplex t s`. -/
-theorem pseudomanifoldBoundary_map_id_le_lowerStrataSubcomplex {t s : X.Idx} (hts : t < s) :
-    ((X.subcomplex t).pseudomanifoldBoundary (X.dim t)).map
-        (SimplicialMap.id X.triangulation.K.toPreAbstractSimplicialComplex) ≤
-      X.lowerStrataSubcomplex t s := by
-  rw [SimplicialMap.coe_id, PreAbstractSimplicialComplex.map_id]
-  exact pseudomanifoldBoundary_le_lowerStrataSubcomplex hts
-
-variable {X} in
 /-- **The inclusion of pairs is a map of pairs of polyhedra.** If `X.dim s = X.dim t + 1`, then
 under `PLCell.realizationPolyhedronPairIso` and `PLCell.lowerStrataPolyhedronPairIso`, the
 inclusion `X.closedStratumPair t ⟶ X.lowerStrataPair t s` is the map of pairs of polyhedra induced
@@ -212,8 +193,9 @@ theorem closedStratumPairToLowerStrataPair_eq {t s : X.Idx} (hts : t < s)
     (hdim : X.dim s = X.dim t + 1) :
     X.closedStratumPairToLowerStrataPair hts =
       (X.realizationPolyhedronPairIso t).inv ≫
-        realizationPolyhedronPairMap _ _ _ (subcomplex_map_id_le_pseudomanifoldBoundary hts)
-          (pseudomanifoldBoundary_map_id_le_lowerStrataSubcomplex hts) ≫
+        realizationPolyhedronPairMap _ _ _
+          (SimplicialMap.map_id_le _ (X.subcomplex_le_pseudomanifoldBoundary hts))
+          (SimplicialMap.map_id_le _ (pseudomanifoldBoundary_le_lowerStrataSubcomplex hts)) ≫
         (lowerStrataPolyhedronPairIso hdim).hom := by
   refine TopPair.hom_ext_of_fst _ ?_
   ext x
@@ -245,8 +227,8 @@ theorem closedStratumPairToLowerStrataPair_singularHomology_naturality (R : Type
   have hnat := relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality R
     _ ((X.subcomplex t).pseudomanifoldBoundary_le (k := X.dim t))
     (X.lowerStrataSubcomplex_le_pseudomanifoldBoundary t s)
-    (subcomplex_map_id_le_pseudomanifoldBoundary hts)
-    (pseudomanifoldBoundary_map_id_le_lowerStrataSubcomplex hts) n
+    (SimplicialMap.map_id_le _ (X.subcomplex_le_pseudomanifoldBoundary hts))
+    (SimplicialMap.map_id_le _ (pseudomanifoldBoundary_le_lowerStrataSubcomplex hts)) n
   rw [relativeOrderedSimplicialChainComplexSimplicialMap_id_eq_map _
     (X.subcomplex_le_pseudomanifoldBoundary hts)
     (pseudomanifoldBoundary_le_lowerStrataSubcomplex hts)] at hnat
