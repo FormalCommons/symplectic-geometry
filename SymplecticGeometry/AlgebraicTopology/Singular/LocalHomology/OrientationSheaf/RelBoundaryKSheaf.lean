@@ -26,13 +26,11 @@ relative to its boundary, `SymplecticGeometry.orientationRelBoundarySheaf`.
 On the interior `M°`, a manifold without boundary modelled on `E`, excision along the open
 inclusion `M° → M` identifies the pullback of this K-sheaf with Tau Ceti's orientation K-sheaf
 `TauCeti.orientationKSheaf` of `M°`: this is
-`SymplecticGeometry.orientationRelBoundaryKSheafPullbackIso`, built on
-`TauCeti.localHomologyKPresheafPullbackIso`. Its component at a compact `K ⊆ M°`, followed by the
-map `Hₙ(M°, M° ∖ K; k) → Hₙ(M, M ∖ K; k)` that the inclusion induces, is the identity
+`SymplecticGeometry.orientationRelBoundaryKSheafPullbackIso`, the case of the open inclusion
+`M° → M` of `TauCeti.localHomologyKSheafPullbackIso`, as `TauCeti.orientationKSheafPullbackIso` is
+for open embeddings of manifolds without boundary. Its component at a compact `K ⊆ M°`, followed
+by the map `Hₙ(M°, M° ∖ K; k) → Hₙ(M, M ∖ K; k)` that the inclusion induces, is the identity
 (`SymplecticGeometry.orientationRelBoundaryKSheafPullbackIso_hom_hom_app_comp_localHomologyMap`).
-Its proof follows that of
-`TauCeti.orientationKSheafPullbackIso_hom_hom_app_comp_localHomologyMap`, the same statement for
-the pullback of the orientation K-sheaf along an open embedding of manifolds without boundary.
 
 ## References
 
@@ -72,8 +70,8 @@ theorem orientationRelBoundaryKSheaf_obj :
 /-- **Excision for the relative orientation K-sheaf.** For `M` charted on the half-space
 `{x | 0 ≤ f x}`, `f ≠ 0`, the pullback to the interior `M°` of the K-sheaf
 `K ↦ Hₙ(M, M ∖ K; k)` of `M`, `n = dim E`, is the orientation K-sheaf `K ↦ Hₙ(M°, M° ∖ K; k)`
-of `M°`: it is `TauCeti.localHomologyKPresheafPullbackIso` for the open inclusion `M° → M`, read
-through `TauCeti.orientationKSheaf_obj`. -/
+of `M°`: it is `TauCeti.localHomologyKSheafPullbackIso` for the open inclusion `M° → M`, read
+through `orientationRelBoundaryKSheaf_obj` and `TauCeti.orientationKSheaf_obj`. -/
 def orientationRelBoundaryKSheafPullbackIso :
     haveI := ChartedSpace.locallyCompactSpace E ((f.halfSpaceModelWithCorners hf).interior M)
     (TopCat.KSheaf.pullback
@@ -82,12 +80,12 @@ def orientationRelBoundaryKSheafPullbackIso :
       TauCeti.orientationKSheaf (ModuleCat.of k k)
         ((f.halfSpaceModelWithCorners hf).interior M) E :=
   haveI := ChartedSpace.locallyCompactSpace E ((f.halfSpaceModelWithCorners hf).interior M)
-  ObjectProperty.isoMk _ (TauCeti.localHomologyKPresheafPullbackIso (ModuleCat.of k k)
-    (j := ContinuousMap.subtypeVal _)
+  TauCeti.localHomologyKSheafPullbackIso (ModuleCat.of k k)
+    (j := ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).interior M))
     ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens M).isOpenEmbedding'
-    (Module.finrank ℝ E) ≪≫
-    eqToIso (TauCeti.orientationKSheaf_obj (ModuleCat.of k k)
-      ((f.halfSpaceModelWithCorners hf).interior M) E).symm)
+    (Module.finrank ℝ E) (orientationRelBoundaryKSheaf_obj k M hf)
+    (TauCeti.orientationKSheaf_obj (ModuleCat.of k k)
+      ((f.halfSpaceModelWithCorners hf).interior M) E)
 
 /-- The component at a compact `K ⊆ M°` of `orientationRelBoundaryKSheafPullbackIso` is that of
 `TauCeti.localHomologyKPresheafPullbackIso`, followed by the identification
@@ -102,8 +100,19 @@ theorem orientationRelBoundaryKSheafPullbackIso_hom_hom_app
           ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens M).isOpenEmbedding'
           (Module.finrank ℝ E)).hom.app K ≫
         (eqToHom (TauCeti.orientationKSheaf_obj (ModuleCat.of k k)
-          ((f.halfSpaceModelWithCorners hf).interior M) E).symm).app K :=
-  (rfl)
+          ((f.halfSpaceModelWithCorners hf).interior M) E).symm).app K := by
+  have := ChartedSpace.locallyCompactSpace E ((f.halfSpaceModelWithCorners hf).interior M)
+  refine (TauCeti.localHomologyKSheafPullbackIso_hom_hom_app (ModuleCat.of k k)
+    (j := ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).interior M))
+    ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens M).isOpenEmbedding'
+    (Module.finrank ℝ E) (orientationRelBoundaryKSheaf_obj k M hf)
+    (TauCeti.orientationKSheaf_obj (ModuleCat.of k k)
+      ((f.halfSpaceModelWithCorners hf).interior M) E) K).trans ?_
+  rw [eqToHom_app]
+  -- `erw`: the first `eqToHom` is between two ways of writing the value at `K` of the pullback
+  -- of the local homology K-presheaf of `M`, which agree only by unfolding
+  -- `orientationRelBoundaryKSheaf`
+  erw [eqToHom_refl, Category.id_comp]
 
 /-- For a compact `K ⊆ M°` with image `T` in `M`, the component at `K` of
 `orientationRelBoundaryKSheafPullbackIso`, followed by the identification
@@ -121,18 +130,14 @@ theorem orientationRelBoundaryKSheafPullbackIso_hom_hom_app_comp_localHomologyMa
           (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).interior M))
           (S := (K.unop : Set ((f.halfSpaceModelWithCorners hf).interior M))) (T := T)
           (hT ▸ (Subtype.val_injective.preimage_image _).subset) (Module.finrank ℝ E) =
-      eqToHom (by subst hT; rfl) := by
-  subst hT
-  rw [orientationRelBoundaryKSheafPullbackIso_hom_hom_app, eqToHom_app]
-  refine (Category.assoc (obj := ModuleCat.{w} k) _ _ _).trans ?_
-  refine (congrArg _ (Category.assoc (obj := ModuleCat.{w} k) _ _ _)).trans ?_
-  -- `erw`: the two K-sheaves on `M°` live on `TopCat.of (interior M)` and on the subtype of
-  -- `interiorOpens M`, so the objects of the composite agree only by unfolding
-  erw [eqToHom_trans_assoc, eqToHom_refl, eqToHom_refl, Category.id_comp]
-  exact TauCeti.localHomologyKPresheafPullbackIso_hom_app_comp_localHomologyMap
-    (ModuleCat.of k k) (j := ContinuousMap.subtypeVal _)
+      eqToHom (by subst hT; rfl) :=
+  haveI := ChartedSpace.locallyCompactSpace E ((f.halfSpaceModelWithCorners hf).interior M)
+  TauCeti.localHomologyKSheafPullbackIso_hom_hom_app_comp_localHomologyMap (ModuleCat.of k k)
+    (j := ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).interior M))
     ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens M).isOpenEmbedding'
-    (Module.finrank ℝ E) K
+    (Module.finrank ℝ E) (orientationRelBoundaryKSheaf_obj k M hf)
+    (TauCeti.orientationKSheaf_obj (ModuleCat.of k k)
+      ((f.halfSpaceModelWithCorners hf).interior M) E) K hT
 
 end SymplecticGeometry
 
