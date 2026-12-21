@@ -149,7 +149,7 @@ theorem isOpen_inter_setOfPred_exists_flow_apply_eq {O : Set M} (hO : IsOpen O)
     IsOpen (O ∩ {x | ∃ t, g (Φ t x) = c}) := by
   refine isOpen_iff_mem_nhds.2 fun x ⟨hxO, t, ht⟩ ↦ ?_
   have hcont (s : ℝ) : Continuous fun y ↦ g (Φ s y) :=
-    hg.comp (Φ.continuous continuous_const continuous_id)
+    hg.comp (Φ.continuous_toFun _)
   have horb (y : M) : Continuous fun s ↦ g (Φ s y) :=
     hg.comp (Φ.continuous continuous_id continuous_const)
   -- The orbit of `x` stays in `O`, where the level is crossed upwards, so it is below the level

@@ -38,6 +38,8 @@ decompositions of a space into a pair of complementary subspaces.
   uniformly over a set of members.
 * `SymplecticGeometry.eventuallyFlatOn_univ_unit_iff`: the property for a family indexed by the
   parameter alone.
+* `SymplecticGeometry.EventuallyFlatOn.eventually_norm_le`: the norm bound of such a family, for
+  a real bound.
 * `SymplecticGeometry.EventuallyFlatOn.norm_apply_eq_zero`: such a family vanishes in norm at a
   parameter that every set of the filter contains.
 * `SymplecticGeometry.EventuallyFlatOn.apply_eq_zero`: for a normed codomain, such a family
@@ -88,14 +90,19 @@ theorem mono (hh : EventuallyFlatOn l Q h s) {Q' : Set X} {s' : Set F} (hQ : Q' 
   eventuallyFlatOn_iff.2 fun δ hδ ↦ (eventuallyFlatOn_iff.1 hh δ hδ).mono fun _ hτ p hp ↦
     ⟨(hτ p (hQ hp)).1.mono hs, fun z hz ↦ (hτ p (hQ hp)).2 z (hs hz)⟩
 
+/-- The norm bound of a family that becomes flat on `s` along `l`, for a real bound: for every
+real `η > 0`, eventually along `l`, every `h τ p` with `p ∈ Q` has norm at most `η` on `s`. -/
+theorem eventually_norm_le (hh : EventuallyFlatOn l Q h s) {η : ℝ} (hη : 0 < η) :
+    ∀ᶠ τ in l, ∀ p ∈ Q, ∀ z ∈ s, ‖h τ p z‖ ≤ η :=
+  (eventuallyFlatOn_iff.1 hh η.toNNReal (Real.toNNReal_pos.2 hη)).mono fun _ hτ p hp z hz ↦
+    Real.coe_toNNReal η hη.le ▸ (hτ p hp).2 z hz
+
 /-- If every set of `l` contains `τ` (`pure τ ≤ l`), a family that becomes flat on `s` along `l`
 has norm `0` on `s` at `τ`, for every member. -/
 theorem norm_apply_eq_zero (hh : EventuallyFlatOn l Q h s) {τ : ι} (hl : pure τ ≤ l) {p : X}
-    (hp : p ∈ Q) {z : F} (hz : z ∈ s) : ‖h τ p z‖ = 0 := by
-  refine le_antisymm (le_of_forall_gt_imp_ge_of_dense fun δ hδ ↦ ?_) (norm_nonneg _)
-  have := (mem_pure.1 (hl (eventuallyFlatOn_iff.1 hh δ.toNNReal (Real.toNNReal_pos.2 hδ))) p
-    hp).2 z hz
-  rwa [Real.coe_toNNReal δ hδ.le] at this
+    (hp : p ∈ Q) {z : F} (hz : z ∈ s) : ‖h τ p z‖ = 0 :=
+  le_antisymm (le_of_forall_gt_imp_ge_of_dense fun _ hδ ↦
+    mem_pure.1 (hl (hh.eventually_norm_le hδ)) p hp z hz) (norm_nonneg _)
 
 /-- If every set of `l` contains `τ` (`pure τ ≤ l`), a family of maps into a normed group that
 becomes flat on `s` along `l` vanishes on `s` at `τ`, for every member. -/

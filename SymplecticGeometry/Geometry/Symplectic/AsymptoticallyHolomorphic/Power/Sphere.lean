@@ -53,7 +53,7 @@ smooth (`PowerBundle.isSmoothForm_sphereConnectionFormAt`): this is
 
 The right action of `z : Circle` on frames fixes the base point, and with it the differential of
 the projection (`TauCeti.PrincipalBundle.proj_comp_op_smul`,
-`TauCeti.PrincipalBundle.mfderiv_proj_op_smul`), and multiplies the unit vector of a
+`TauCeti.PrincipalBundle.mfderiv_proj_mfderiv_op_smul`), and multiplies the unit vector of a
 frame by `z`, which rotates its real coordinates by `z`
 (`TauCeti.OrthonormalFrameBundle.Fiber.real_inner_frame_one_op_circle_smul`). In the local
 formula above, it rotates `(a, b)` by the angle of `z` and leaves the last term unchanged, so the
@@ -526,7 +526,7 @@ theorem sphereConnectionFormAt_op_smul_apply_mfderiv (z : Circle)
     ((Bundle.contMDiffOn_real_inner_smul_frame_one hU hτ c).contMDiffAt
       ((hU.preimage hp.continuous).mem_nhds hψ)).mdifferentiableAt (by simp)
   -- The action preserves the differential of the projection.
-  have hdp := PrincipalBundle.mfderiv_proj_op_smul (IB := IB) z φ ξ
+  have hdp := PrincipalBundle.mfderiv_proj_mfderiv_op_smul (IB := IB) z φ ξ
   -- `a` and `b` are the coefficients that `sphereConnectionFormAt_apply_eq_of_contMDiffOn` writes
   -- out, at `g φ` on the left and at `φ` on the right.
   change a (g φ) * _ - b (g φ) * _ + _ = a φ * _ - b φ * _ + _

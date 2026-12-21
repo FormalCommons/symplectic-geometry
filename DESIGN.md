@@ -2380,15 +2380,7 @@ complete target and a function on the whole half-space.
   that interval, Tau Ceti's
   `TauCeti.SmoothTwoForm.exists_isotopy_mpullback_eq_of_isCompact` applies, and
   `Diffeotopy/Real.lean` restricts its isotopy to a `Diffeotopy`),
-  `Geometry/Symplectic/Moser/Relative.lean` (the relative theorem with
-  prescribed first derivative along an embedded, not necessarily compact
-  or properly embedded, submanifold: Tau Ceti's
-  `TauCeti.SmoothTwoForm.exists_diffeomorph_opens_of_eq_along` is the compact
-  case; the non-compact case uses Tau Ceti's tubular neighbourhoods of
-  variable radius, `Geometry/Manifold/TubularNeighborhood/`, the relative
-  Poincaré primitive with zero first jet of
-  `Geometry/Manifold/DifferentialForm/Relative/FirstJet.lean`, and the domain
-  of the Moser flow up to time one), `Geometry/Symplectic/Moser/Field.lean`
+  `Geometry/Symplectic/Moser/Field.lean`
   (the cut-off Moser field of a family of two-forms, the segment
   $\omega_0+t(\omega_1-\omega_0)$ among them), `Geometry/Symplectic/Moser/Isotopy.lean`
   (the isotopy of embeddings fixing a compact submanifold, with Tau Ceti's
@@ -2396,10 +2388,9 @@ complete target and a function on the whole half-space.
   of the correction by $dF$; the trajectory argument is that of
   `Moser/Family.lean` of *Isotopy extension*, for the segment), and
   `Geometry/Symplectic/Manifold/Darboux.lean` (named
-  like Tau Ceti's file: Darboux charts with a prescribed derivative at the
-  centre, for any linear symplectic form on the target, from Tau Ceti's
-  Darboux charts followed by a linear symplectomorphism; and that transition
-  maps of such charts have symplectic derivatives), with lemmas on
+  like Tau Ceti's file: Darboux charts followed by a linear
+  symplectomorphism, and that transition maps of such charts have
+  symplectic derivatives), with lemmas on
   nondegenerate two-forms in
   `Geometry/Symplectic/Manifold/Family.lean` and `Flat.lean`, and the bilinear forms
   of sums, multiples and differences of smooth two-forms in
@@ -2412,12 +2403,12 @@ complete target and a function on the whole half-space.
   those names.
 - **Builds on:** *Smooth families* (only `Stability.lean`); *Isotopy extension*
   (only `Isotopy.lean`, through `Moser/Family.lean`);
-  Tau Ceti (Moser's theorem with given primitives, the compact relative
+  Tau Ceti (Moser's theorem with given primitives, the relative
   theorem, tubular neighbourhoods and relative primitives, Darboux charts
   `TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_of_symplecticForm`).
-- **Milestones:** *Moser stability*, *Relative Moser theorem with prescribed
-  first derivative*, *Darboux theorem with prescribed derivative*, *Relative
-  Moser theorem fixing a submanifold*.
+- **Milestones:** *Moser stability*, *Darboux theorem with prescribed
+  derivative*, *Relative Moser theorem fixing a submanifold*. Tau Ceti has
+  the *Relative Moser theorem with prescribed first derivative*.
 - **The design file decides:** the statement of "cohomologous" (exactness of
   $\omega_t-\omega_0$ for each $t$, with Tau Ceti's exact forms), how the
   isotopy of embeddings of `Isotopy.lean`, a `TauCeti.SmoothIsotopy` of a
@@ -2495,7 +2486,7 @@ complete target and a function on the whole half-space.
   is a linear symplectomorphism on each fibre, some diffeomorphism of
   neighbourhoods has that bundle map as its derivative along $Q_0$, proved
   without symplectic forms in `Geometry/Manifold/TubularNeighborhood/MFDeriv.lean`,
-  which *Moser isotopy*'s relative theorem
+  which Tau Ceti's relative Moser theorem
   then corrects to a symplectomorphism with the same first jet),
   `Basic.lean` (the comparison theorem for submanifolds whose restricted
   form has constant rank, from the two files before it, of which the
@@ -2524,8 +2515,7 @@ complete target and a function on the whole half-space.
   symplectic normal bundle $(TQ)^\omega/TQ$ of an isotropic one is a
   quotient of Tau Ceti's prebundles, whose maps have smooth lifts (see the
   design file).
-- **Builds on:** *Moser isotopy* (`Relative.lean`, only for `Tubular.lean` and
-  what follows it), *Symplectic
+- **Builds on:** *Symplectic
   vector spaces* (`Reduction.lean` and `Subspace.lean`, merged), *Compatible
   complex structures* (`LinearAlgebra/Symplectic/Compatible.lean` and
   `Topology/Algebra/Module/BilinearForm.lean`, merged), Tau Ceti (tubular
@@ -4567,7 +4557,7 @@ behind.
 | 2 | *Compatible complex structures* | *Standard model*, *Symplectic vector spaces*; *Linear complex structures* (only `LinearAlgebra/ComplexStructure/Action.lean`, which imports only Mathlib and Tau Ceti, `Topology/ComplexStructure/Basic.lean`, which besides it imports only Tau Ceti and merged files that import no file of this part, and `LinearAlgebra/ComplexStructure/Standard.lean`, which besides `Action.lean` imports only `LinearAlgebra/ComplexStructure/Hom.lean`, which imports only Tau Ceti, `LinearAlgebra/Symplectic/Compatible.lean` of this part, `LinearAlgebra/Symplectic/Standard/Basic.lean` and `LinearAlgebra/Symplectic/Standard/Matrix.lean` of *Standard model*, the library's `Geometry/Symplectic/Orientation.lean`, a merged file that imports no file of this part, and Tau Ceti; and `Topology/ComplexStructure/Orthogonal.lean`, which besides `Topology/ComplexStructure/Basic.lean` imports only `LinearAlgebra/Symplectic/Standard/Basic.lean` of *Standard model*, `Analysis/Matrix/Polar/Deformation.lean` of *Symplectic group* and Tau Ceti; all of them are merged); *Symplectic group* (only `LinearAlgebra/Matrix/SymplecticGroup/Basic.lean`, which imports only Mathlib and Tau Ceti and is merged, and `Analysis/Matrix/Polar/Deformation.lean`, through `Orthogonal.lean`, which is merged) |
 | 2 | *Maslov index* | *Standard model*, *Symplectic group*, *Unitary group topology*; its Lagrangian issues also *Lagrangian Grassmannian* |
 | 2 | *Isotopy extension* | *Hamiltonian flows* (only `DeRham/FamilyPrimitive.lean`, `Flux/Hamiltonian.lean` and `Flux/CompactSupport.lean`), *Smooth families* (only `ContMDiff/TimeExtension.lean`, `DifferentialForm/TimeExtension.lean` and `DeRham/SmoothFamily/GoodCover.lean`), *Moser isotopy* (only `Moser/Field.lean`); the merged *Standard model* and *Linear Moser*; the issues of its design file that use none of these can start at once |
-| 2 | *Symplectic neighbourhoods* | *Moser isotopy* (only `Relative.lean`); *Symplectic vector spaces* (only `LinearAlgebra/Symplectic/Reduction.lean` and `LinearAlgebra/Symplectic/Subspace.lean`, which are merged); *Compatible complex structures* (only `LinearAlgebra/Symplectic/Compatible.lean`, which is merged); `CharacteristicFoliation.lean` and `AdaptedDarboux.lean` can start at once |
+| 2 | *Symplectic neighbourhoods* | *Symplectic vector spaces* (only `LinearAlgebra/Symplectic/Reduction.lean` and `LinearAlgebra/Symplectic/Subspace.lean`, which are merged); *Compatible complex structures* (only `LinearAlgebra/Symplectic/Compatible.lean`, which is merged); `CharacteristicFoliation.lean` and `AdaptedDarboux.lean` can start at once |
 | 2 | *Complex projective space* | *Complex submanifolds* (only for the corollary in `Kahler.lean`; the other files can start at once) |
 | 2 | *Compatible symplectic forms* | *Symplectic fibrations* (only `Basic.lean` and `HorizontalDistribution.lean`), *Minimal coupling* (only `RealChernClass.lean`); merged files of *Symplectic vector bundles*, *First Chern number*, *Moser isotopy* and *Smooth families* |
 | 2 | *Integration over the fibre* | *Symplectic fibrations* (only `StructureGroup.lean`) |
@@ -4648,12 +4638,14 @@ milestone as one theorem with the plan's hypotheses and conclusion.
 ### `atlas/symplectic-manifolds.md`
 
 Every milestone of `atlas/symplectic-manifolds.md`, and the milestone of
-`auxiliary/smooth-primitives.md` that it needs. None is existing in full at
-the pinned Tau Ceti: where Tau Ceti has a part, the row names it and the
-part adds the rest and states the milestone as one theorem, in the page's
-signs (*Manifolds, families and signs*) and with the page's hypotheses (for
-instance properly embedded, not necessarily compact, submanifolds where Tau
-Ceti assumes them compact).
+`auxiliary/smooth-primitives.md` that it needs. One of them, the
+relative theorem with a prescribed first derivative, is existing in full at
+the pinned Tau Ceti, and its row names Tau Ceti's theorem. For the others, where
+Tau Ceti has a part, the row names it and the part adds the rest and
+states the milestone as one theorem, in the page's signs (*Manifolds,
+families and signs*) and with the page's hypotheses (for instance properly
+embedded, not necessarily compact, submanifolds where Tau Ceti assumes them
+compact).
 
 | Milestone | Where |
 |---|---|
@@ -4663,8 +4655,8 @@ Ceti assumes them compact).
 | *Hamiltonian isotopies and their composition* | *Hamiltonian flows*. Existing parts: `TauCeti.Diffeotopy.IsHamiltonian` and `HasHamiltonian` with `.trans`, `.symm` and `.transDiffeomorph`, `TauCeti.SmoothForm.hamiltonianGroup` with `mul_mul_inv_mem_hamiltonianGroup` and `normal_hamiltonianGroup_subgroupOf_diffeomorphStabilizer`. A jointly smooth family of diffeomorphisms over $[0,1]$ starting at the identity enters through the constructor of `Diffeotopy/OfContMDiff.lean`. |
 | *Canonical cotangent structure and cotangent lifts* | *Cotangent bundles*. Existing parts: `TauCeti.CotangentBundle.liouvilleForm`, `mpullback_liouvilleForm`, `symplecticForm`, `inChartAt_liouvilleForm`, `inChartAt_symplecticForm_apply`, `Diffeomorph.mpullback_cotangent_liouvilleForm`, `Diffeomorph.mpullback_cotangent_symplecticForm`, `Diffeomorph.existsUnique_cotangent_eq_of_mpullback_liouvilleForm`. |
 | *Moser stability* | *Moser isotopy*. Existing part: `TauCeti.SmoothTwoForm.exists_isotopy_mpullback_eq`, given primitives of the velocity. |
-| *Relative Moser theorem with prescribed first derivative* | *Moser isotopy*. Existing part: the compact case, `TauCeti.SmoothTwoForm.exists_diffeomorph_opens_of_eq_along`. |
-| *Darboux theorem with prescribed derivative* | *Moser isotopy*. Existing part: Darboux charts without the prescribed derivative, `TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_of_symplecticForm`. |
+| *Relative Moser theorem with prescribed first derivative* | Tau Ceti: `TauCeti.SmoothTwoForm.exists_diffeomorph_opens_of_eq_along`. |
+| *Darboux theorem with prescribed derivative* | *Moser isotopy*. Existing part: the chart with a prescribed derivative, `TauCeti.SmoothTwoForm.exists_darbouxChart_mvfderiv_eq`. The transitions are the library's `TauCeti.SymplecticForm.apply_fderiv_transition_eq`, and the cover comes from Tau Ceti's theorem at each point, with `A` from `SymplecticGeometry.exists_isSymplectomorphism_stdForm_fin` (linear Darboux). |
 | *Relative Moser theorem fixing a submanifold* | *Moser isotopy*. Existing part: the time-one map, `TauCeti.SmoothTwoForm.exists_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`, for a primitive vanishing as a full covector. |
 | *Symplectic ball extension* | *Isotopy extension*. |
 | *Symplectic isotopy extension* | *Isotopy extension*. |
