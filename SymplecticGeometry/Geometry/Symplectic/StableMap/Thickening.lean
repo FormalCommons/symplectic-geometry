@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Datum
 public import Mathlib.CategoryTheory.IsomorphismClasses
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.CategoryTheory.Conj
+import SymplecticGeometry.CategoryTheory.Endomorphism
 
 /-!
 # Thickened maps of the Gromov–Witten atlas
@@ -839,14 +840,22 @@ def invSmulSmulIso (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) : 
 automorphism group exactly when `x` has. -/
 theorem finite_aut_smul_iff (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) :
     Finite (Aut (γ • x)) ↔ Finite (Aut x) := by
-  -- The faithful functor `smulFunctor δ` embeds the automorphism group of `y` into that of
-  -- `δ • y`.
   have h : ∀ (δ : (α : A) → α.val.Γ) (y : ThickenedMap Jfam β A),
       Finite (Aut (δ • y)) → Finite (Aut y) := fun δ y hy ↦
     have : Finite (Aut ((smulFunctor δ).obj y)) := by rwa [smulFunctor_obj]
-    Finite.of_injective ((smulFunctor δ).mapAut y) fun a b hab ↦
-      Aut.ext ((smulFunctor δ).mapIso_injective congr(($hab).asIso))
+    Finite.of_injective _ ((smulFunctor δ).mapAut_injective y)
   exact ⟨h γ x, fun hx ↦ h γ⁻¹ _ ((CategoryTheory.Iso.finite_aut_iff (invSmulSmulIso γ x)).mpr hx)⟩
+
+/-- **The action keeps the triviality of the automorphism group**: `γ • x` has a trivial
+automorphism group exactly when `x` has. -/
+theorem subsingleton_aut_smul_iff (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) :
+    Subsingleton (Aut (γ • x)) ↔ Subsingleton (Aut x) := by
+  have h : ∀ (δ : (α : A) → α.val.Γ) (y : ThickenedMap Jfam β A),
+      Subsingleton (Aut (δ • y)) → Subsingleton (Aut y) := fun δ y hy ↦
+    have : Subsingleton (Aut ((smulFunctor δ).obj y)) := by rwa [smulFunctor_obj]
+    ((smulFunctor δ).mapAut_injective y).subsingleton
+  exact ⟨h γ x, fun hx ↦
+    h γ⁻¹ _ ((CategoryTheory.Iso.subsingleton_aut_iff (invSmulSmulIso γ x)).mpr hx)⟩
 
 end ThickenedMap
 
