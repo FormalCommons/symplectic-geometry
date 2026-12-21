@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Hausdorff
 import Mathlib.Topology.Sequences
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GraphLimit
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 
 /-!
@@ -33,6 +34,15 @@ and is isomorphic to the marked domain of each representative of `c₁`; likewis
 `C.contraction (markLabelEmbedding e')`, followed by these isomorphisms, map `C` onto the two
 limits.
 
+The limits of `w` read through these maps follow from those for one convergent sequence
+(`MarkedTrajectory.tendsto_map_of_tendsto_toCurve`,
+`MarkedTrajectory.mem_range_punctureLoop_of_mapClusterPt`). Keeping marks does not change the
+trajectory, so `w` of a marked trajectory is `w` of the one with fewer marks, and points of the
+universal curve that tend to the point of `z` in the fibre over `C` give, with fewer marks, points
+that tend to the image of `z` in the domain of the limit
+(`MarkedTrajectory.tendsto_toCurve_restrictMarks`). Off the punctures `w (zs ν)` then tends to `w`
+there, and at a puncture its cluster points lie on the loop over it.
+
 ## Main results
 
 * `SymplecticGeometry.Floer.markedModuli.exists_strictMono_restrictMarks_eq_and_eq`: two
@@ -45,6 +55,9 @@ limits.
   domain of the limit of the classes with only the marks along `e` kept.
 * `SymplecticGeometry.Floer.markedModuli.exists_strictMono_tendsto_markedDomain`: the common limit
   curve of two marked limits, along a subsequence.
+* `SymplecticGeometry.Floer.MarkedTrajectory.tendsto_map_of_tendsto_toCurve_contraction`,
+  `SymplecticGeometry.Floer.MarkedTrajectory.mem_range_punctureLoop_of_mapClusterPt_contraction`:
+  the limit rules for `w` through the contraction, off the punctures and at a puncture.
 
 ## References
 
@@ -183,6 +196,59 @@ theorem exists_strictMono_tendsto_markedDomain {e : Fin r ↪ Fin k} {e' : Fin s
     toModuli_forget_eq_markedDomain (fun ν ↦ hd' (ψ ν)) hC hw (h₂.comp hψ.tendsto_atTop)⟩
 
 end markedModuli
+
+namespace MarkedTrajectory
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {m k : ℕ} {e : Fin m ↪ Fin k}
+  {ι : Type*} {l : Filter ι} {ys : ι → MarkedTrajectory σ p q k}
+  (hys : ∀ i, ((ys i).markedDomain.reindex (markLabelEmbedding e)).IsStable)
+  {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable} {x : MarkedTrajectory σ p q m}
+  (f : (C.forget (markLabelEmbedding e)).Iso x.markedDomain) {z : NodalGluing.GluedCurve C.data}
+
+variable [CompactSpace M] [T2Space M]
+
+/-- **The limit rule off the punctures, through the contraction.** Let `ys i` be marked
+trajectories with `k` extra marks whose kept marks along `e` are stable, and such that the classes
+of the marked trajectories with only these marks kept tend to the class of `x`. Let `f` be an
+isomorphism from a stable tree `C`, with the marks outside the range of `markLabelEmbedding e`
+forgotten, to the marked domain of `x`, and let the points `zs i` of the punctured domains of
+`ys i` have images on the universal curve that tend to the point of `z` in the fibre over `C`. If
+`C.contraction (markLabelEmbedding e)` followed by `f` sends `z` to a point `z'` of the punctured
+domain of `x`, then `w` of `ys i` at `zs i` tends to `w` of `x` at `z'`. -/
+theorem tendsto_map_of_tendsto_toCurve_contraction
+    (hx : Tendsto (fun i ↦ markedModuli.mk ((ys i).restrictMarks e (hys i))) l
+      (𝓝 (markedModuli.mk x)))
+    {zs : ∀ i, (ys i).domain.punctured}
+    (hz : Tendsto (fun i ↦ (ys i).toCurve (zs i)) l (𝓝 (TreeCurve.fiberHomeomorph hC z)))
+    {z' : x.domain.punctured}
+    (hz' : (z' : NodalGluing.GluedCurve x.domain.data) =
+      f.toIso.gluedCurveHomeomorph (C.contraction (markLabelEmbedding e) z)) :
+    Tendsto (fun i ↦ (ys i).map (zs i)) l (𝓝 (x.map z')) :=
+  tendsto_map_of_tendsto_toCurve hx
+    (.of_forall fun i ↦ (mem_graph_iff _).2 (.inl ⟨zs i, rfl, rfl⟩))
+    (hz' ▸ tendsto_toCurve_restrictMarks hys f hz)
+
+/-- **The limit rule at a puncture, through the contraction.** Under the hypotheses of
+`tendsto_map_of_tendsto_toCurve_contraction`, if `C.contraction (markLabelEmbedding e)` followed
+by `f` sends `z` to the puncture `j` of `x`, then every cluster point of `w` of `ys i` at `zs i`
+lies on the loop `Trajectory.punctureLoop j` of `x`. -/
+theorem mem_range_punctureLoop_of_mapClusterPt_contraction
+    (hx : Tendsto (fun i ↦ markedModuli.mk ((ys i).restrictMarks e (hys i))) l
+      (𝓝 (markedModuli.mk x)))
+    {zs : ∀ i, (ys i).domain.punctured}
+    (hz : Tendsto (fun i ↦ (ys i).toCurve (zs i)) l (𝓝 (TreeCurve.fiberHomeomorph hC z)))
+    {j : Fin (x.domain.length + 2)}
+    (hj : x.domain.puncture j =
+      f.toIso.gluedCurveHomeomorph (C.contraction (markLabelEmbedding e) z))
+    {y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)}
+    (hy : MapClusterPt y₀ l fun i ↦ (ys i).map (zs i)) :
+    y₀ ∈ Set.range (x.punctureLoop j) :=
+  mem_range_punctureLoop_of_mapClusterPt hx
+    (.of_forall fun i ↦ (mem_graph_iff _).2 (.inl ⟨zs i, rfl, rfl⟩))
+    (hj ▸ tendsto_toCurve_restrictMarks hys f hz) hy
+
+end MarkedTrajectory
 
 end Floer
 
