@@ -7,12 +7,12 @@ module
 
 public import Mathlib.Data.Finset.Sort
 public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
+public import SymplecticGeometry.Order.Extension.Linear
 public import SymplecticGeometry.Order.Interval.Basic
 public import SymplecticGeometry.Data.Fin.Count
 public import SymplecticGeometry.GroupTheory.Perm.Shuffle
 public import TauCeti.Data.Finset.Sort
 import SymplecticGeometry.Data.Finset.Sort
-import SymplecticGeometry.Order.Extension.Linear
 import SymplecticGeometry.Order.Prod.Chain
 import TauCeti.Data.Fin.Basic
 import TauCeti.Data.Fin.PrefixCount
@@ -753,34 +753,30 @@ variable {S' : Type*} {T' : Type*} [PartialOrder S'] [PartialOrder T']
 that are strictly increasing on `σ` and on `τ` for the orders of the linear extensions relabels
 the vertices of each staircase flag along `e × e'`. -/
 theorem staircaseVertex_finsetCongr (e : S ≃ S') (e' : T ≃ T')
-    (he : StrictMonoOn (linearExtensionEquiv.symm.trans (e.trans linearExtensionEquiv)) σ)
-    (he' : StrictMonoOn (linearExtensionEquiv.symm.trans (e'.trans linearExtensionEquiv)) τ)
+    (he : StrictMonoOn e.linearExtensionCongr σ)
+    (he' : StrictMonoOn e'.linearExtensionCongr τ)
     (hσ : #σ = p + 1) (hτ : #τ = q + 1)
-    (hσ' : #(Equiv.finsetCongr (linearExtensionEquiv.symm.trans (e.trans linearExtensionEquiv))
-      σ) = p + 1)
-    (hτ' : #(Equiv.finsetCongr (linearExtensionEquiv.symm.trans (e'.trans linearExtensionEquiv))
-      τ) = q + 1) (hc : #c = p) (k : Fin (p + q + 1)) :
+    (hσ' : #(Equiv.finsetCongr e.linearExtensionCongr σ) = p + 1)
+    (hτ' : #(Equiv.finsetCongr e'.linearExtensionCongr τ) = q + 1)
+    (hc : #c = p) (k : Fin (p + q + 1)) :
     staircaseVertex hσ' hτ' hc k =
-      (linearExtensionEquiv.symm.trans ((e.prodCongr e').trans linearExtensionEquiv))
-        (staircaseVertex hσ hτ hc k) := by
+      (e.prodCongr e').linearExtensionCongr (staircaseVertex hσ hτ hc k) := by
   rw [staircaseVertex_def, staircaseVertex_def]
   simp only [Equiv.finsetCongr_apply]
   rw [orderEmbOfFin_map_of_strictMonoOn he, orderEmbOfFin_map_of_strictMonoOn he']
-  simp [coe_linearExtensionEquiv, coe_linearExtensionEquiv_symm]
+  simp [Equiv.linearExtensionCongr_apply]
 
 /-- Relabelling the vertices of `σ` and `τ` along equivalences `e : S ≃ S'` and `e' : T ≃ T'`
 that are strictly increasing on `σ` and on `τ` for the orders of the linear extensions relabels
 each staircase flag along `e × e'`. -/
 theorem finsetCongr_staircaseFlag (e : S ≃ S') (e' : T ≃ T')
-    (he : StrictMonoOn (linearExtensionEquiv.symm.trans (e.trans linearExtensionEquiv)) σ)
-    (he' : StrictMonoOn (linearExtensionEquiv.symm.trans (e'.trans linearExtensionEquiv)) τ)
+    (he : StrictMonoOn e.linearExtensionCongr σ)
+    (he' : StrictMonoOn e'.linearExtensionCongr τ)
     (hσ : #σ = p + 1) (hτ : #τ = q + 1)
-    (hσ' : #(Equiv.finsetCongr (linearExtensionEquiv.symm.trans (e.trans linearExtensionEquiv))
-      σ) = p + 1)
-    (hτ' : #(Equiv.finsetCongr (linearExtensionEquiv.symm.trans (e'.trans linearExtensionEquiv))
-      τ) = q + 1) (hc : #c = p) :
-    Equiv.finsetCongr (linearExtensionEquiv.symm.trans ((e.prodCongr e').trans
-        linearExtensionEquiv)) (staircaseFlag hσ hτ hc) = staircaseFlag hσ' hτ' hc := by
+    (hσ' : #(Equiv.finsetCongr e.linearExtensionCongr σ) = p + 1)
+    (hτ' : #(Equiv.finsetCongr e'.linearExtensionCongr τ) = q + 1) (hc : #c = p) :
+    Equiv.finsetCongr (e.prodCongr e').linearExtensionCongr (staircaseFlag hσ hτ hc) =
+      staircaseFlag hσ' hτ' hc := by
   classical
   rw [Equiv.finsetCongr_apply, staircaseFlag_def, staircaseFlag_def, map_eq_image, image_image]
   exact image_congr fun k _ ↦ (staircaseVertex_finsetCongr e e' he he' hσ hτ hσ' hτ' hc k).symm

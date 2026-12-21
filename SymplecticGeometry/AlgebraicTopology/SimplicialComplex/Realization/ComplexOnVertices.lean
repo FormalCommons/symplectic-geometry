@@ -147,9 +147,10 @@ theorem coe_verticesInclusion : ⇑(verticesInclusion hP) = Subtype.val :=
 is homeomorphic to the subspace of the realization of `K` of the points whose barycentric
 coordinates are supported on a face of `P`. -/
 def realizationHomeomorphPolyhedron :
-    Realization P.toComplexOnVertices ≃ₜ {x : Realization K // x.val.support ∈ P} :=
+    Realization P.toComplexOnVertices ≃ₜ realizationPolyhedron K P :=
   P.toComplexOnVertices.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph
-    (Function.Embedding.subtype _) (map_val_toComplexOnVertices P) rfl hP
+    (Function.Embedding.subtype _) (map_val_toComplexOnVertices P) rfl hP |>.trans
+    (Homeomorph.setCongr (realizationPolyhedron_def K P).symm)
 
 /-- The barycentric coordinates of the image of `x` in the polyhedron of `P` are those of `x`,
 pushed forward along the inclusion of vertices. This is not a `simp` lemma: `simp` proves it from
@@ -157,8 +158,9 @@ pushed forward along the inclusion of vertices. This is not a `simp` lemma: `sim
 `coe_verticesInclusion`. -/
 theorem realizationHomeomorphPolyhedron_val (x : Realization P.toComplexOnVertices) :
     ((realizationHomeomorphPolyhedron hP x : Realization K) : ι →₀ ℝ) =
-      Finsupp.mapDomain Subtype.val x.val :=
-  P.toComplexOnVertices.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_val _
+      Finsupp.mapDomain Subtype.val x.val := by
+  rw [realizationHomeomorphPolyhedron, Homeomorph.trans_apply, Homeomorph.setCongr_apply]
+  exact P.toComplexOnVertices.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_val _
     (map_val_toComplexOnVertices P) rfl hP x
 
 /-- The homeomorphism onto the polyhedron of `P` is the realization of the inclusion of
@@ -189,17 +191,17 @@ omit [DecidableEq ι] [DecidableEq P'.vertices] in
 `P.map f ≤ P'`, the realization of `f` sends the polyhedron of `P` into that of `P'`: this is the
 restricted continuous map. -/
 def SimplicialMap.polyhedronMap (h : P.map f ≤ P') :
-    C({x : Realization K // x.val.support ∈ P}, {y : Realization K' // y.val.support ∈ P'}) where
-  toFun := Subtype.map f.realizationMap fun x hx ↦ h <| by
+    C(realizationPolyhedron K P, realizationPolyhedron K' P') where
+  toFun := Subtype.map f.realizationMap fun x hx ↦ mem_realizationPolyhedron.mpr <| h <| by
     rw [TauCeti.PreAbstractSimplicialComplex.SimplicialMap.support_realizationMap]
-    exact mem_map_iff.mpr ⟨_, hx, rfl⟩
+    exact mem_map_iff.mpr ⟨_, mem_realizationPolyhedron.mp hx, rfl⟩
   continuous_toFun := f.realizationMap.continuous.subtype_map _
 
 omit [DecidableEq ι] [DecidableEq P'.vertices] in
 /-- The map of polyhedra of `f` is the realization of `f`. -/
 @[simp]
 theorem SimplicialMap.coe_polyhedronMap_apply (h : P.map f ≤ P')
-    (x : {x : Realization K // x.val.support ∈ P}) :
+    (x : realizationPolyhedron K P) :
     (f.polyhedronMap h x : Realization K') = f.realizationMap x :=
   (rfl)
 
@@ -222,9 +224,9 @@ end Map
 theorem SimplicialMap.polyhedronMap_id {Q : PreAbstractSimplicialComplex ι}
     (hid : P.map (SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤ Q) (h : P ≤ Q) :
     (SimplicialMap.id K.toPreAbstractSimplicialComplex).polyhedronMap hid =
-      ContinuousMap.inclusion (s := {x : Realization K | x.val.support ∈ P})
-        (t := {x | x.val.support ∈ Q})
-        (setOf_support_mem_mono h) := by
+      ContinuousMap.inclusion (s := realizationPolyhedron K P)
+        (t := realizationPolyhedron K Q)
+        (realizationPolyhedron_mono h) := by
   ext x : 2
   rw [coe_polyhedronMap_apply, realizationMap_id, ContinuousMap.id_apply,
     ContinuousMap.inclusion_apply]
