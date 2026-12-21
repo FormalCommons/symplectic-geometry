@@ -41,8 +41,10 @@ structure of the family frozen at the point of `ℓ` over `z`, which is the limi
 The shifted cylinder maps solve the Floer equation for the data `σ.cylinderJ φ r_ν`,
 `σ.cylinderKt φ r_ν dt` of `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData`
 at parameters `r_ν` of a parametrization `φ` of the simplex, smooth on an open set and onto the
-simplex from a compact set `C`, with `φ r_ν = ℓ_{i_ν}(c_ν)`; along a subsequence `r_ν` converges
-to some `r₀ ∈ C`, and then `φ r₀ = ℓ 0`. Tau Ceti's
+simplex from a compact set `C`
+(`SymplecticGeometry.exists_contDiffOn_forall_exists_eq_orderPolytope`), with
+`φ r_ν = ℓ_{i_ν}(c_ν)` (`Floer.Trajectory.exists_mem_cylinderKt_eq`); along a subsequence `r_ν`
+converges to some `r₀ ∈ C`, and then `φ r₀ = ℓ 0`. Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.exists_strictMono_forall_mem_exists_isBubbleTree_parametric`
 applies to this family on a bounded open set about `Z` of height two in `t`, on which the energy
 densities are integrable: those of the `u_ν` because they are continuous, and that of the limit
@@ -50,9 +52,7 @@ because it has period one in `t` and is integrable over the strip. This follows 
 Ceti's `exists_pos_forall_exists_isBubbleTree_subseq_off_finset_translates_of_ends_Icc`, in the
 namespace `TauCeti.SmoothTwoForm.IsNondegenerate`
 (`TauCeti.Geometry.Symplectic.Floer.Trajectory.Compactness.Tree`), which does the same for fixed
-data of period one in `t`; the parametrization of the simplex and the choice of the parameters
-`r_ν` follow the proof of
-`exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMap_subseq_off_finset`.
+data of period one in `t`.
 
 ## References
 
@@ -119,30 +119,16 @@ theorem exists_strictMono_forall_mem_exists_isBubbleTree_cylinderMap
   classical
   have hω := σ.isNondegenerate
   -- A parametrization of the simplex, smooth on an open set and onto from a compact subset.
-  obtain ⟨U, C, φ₀, hU, hCU, hC, hφ₀, hφ₀U, hφ₀C⟩ := exists_contDiffOn_mapsTo_surjOn_orderPolytope n
-  set φ : (Fin (n + 1) → ℝ) → orderPolytope (Fin n) :=
-    fun r ↦ if h : r ∈ U then ⟨φ₀ r, hφ₀U h⟩ else simplexVertexPt n 0 with hφ_def
-  have hφU (r : Fin (n + 1) → ℝ) (hr : r ∈ U) : (φ r : Fin n → ℝ) = φ₀ r := by
-    simp [hφ_def, hr]
-  have hφ : ContDiffOn ℝ 2 (fun r ↦ (φ r : Fin n → ℝ)) U :=
-    (hφ₀.of_le (by simp)).congr hφU
-  have hφC (b : orderPolytope (Fin n)) : ∃ r ∈ C, φ r = b := by
-    obtain ⟨r, hr, hrb⟩ := hφ₀C b.property
-    exact ⟨r, hr, Subtype.ext ((hφU r (hCU hr)).trans hrb)⟩
+  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
+  replace hφ : ContDiffOn ℝ 2 (fun r ↦ (φ r : Fin n → ℝ)) U := hφ.of_le (by simp)
   -- Parameters of the shifted cylinders, converging along a subsequence to `r₀` with
   -- `φ r₀ = ℓ 0`.
-  choose r hrC hr using fun k ↦
-    hφC ⟨(x k).flowLine (i k) (c k), ((x k).flowLine (i k)).apply_mem_orderPolytope (c k)⟩
-  have hr' (k : ℕ) : (φ (r k) : Fin n → ℝ) = (x k).flowLine (i k) (c k) :=
-    congrArg Subtype.val (hr k)
+  choose r hrC hr' hKt using fun k ↦ (x k).exists_mem_cylinderKt_eq hφC (i k) (c k)
   obtain ⟨r₀, hr₀C, ψ, hψ, hrψ⟩ := hC.tendsto_subseq hrC
   have hr₀ : (φ r₀ : Fin n → ℝ) = ℓ 0 := by
     refine tendsto_nhds_unique (((hφ.continuousOn.continuousAt
       (hU.mem_nhds (hCU hr₀C))).tendsto).comp hrψ) ?_
     simpa only [comp_def, hr'] using hℓ.comp hψ.tendsto_atTop
-  have hKt (k : ℕ) : σ.cylinderKt φ (r k) =
-      fun w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2) :=
-    funext (σ.cylinderKt_eq_of_eq φ (hr' k))
   have hK₀ : σ.cylinderKt φ r₀ = σ.flowLineHamiltonian ℓ :=
     funext fun w ↦ by rw [σ.cylinderKt_eq_of_eq φ hr₀, zero_add]
   -- The trees are built on a bounded open set `V` about `Z`, of height two in `t`.
