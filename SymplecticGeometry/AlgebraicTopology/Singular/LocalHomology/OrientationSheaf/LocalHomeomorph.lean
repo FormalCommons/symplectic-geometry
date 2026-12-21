@@ -8,10 +8,12 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pullback
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
+public import SymplecticGeometry.Topology.IsLocalHomeomorph
+public import SymplecticGeometry.Topology.Sheaves.GlueHom
 import SymplecticGeometry.Topology.Sheaves.KSheaf.ToPresheaf
 
 /-!
-# Pulling orientation sheaves back along a map that is an open embedding on an open set
+# Pulling orientation sheaves back along a local homeomorphism
 
 Let `M` and `N` be Hausdorff spaces charted on a finite-dimensional real normed space `E`,
 manifolds without boundary, and write `O_M`, `O_N` for the sheaves of their orientation K-sheaves
@@ -51,10 +53,23 @@ Tau Ceti's local homology isomorphism `TauCeti.localHomologyIsoOfIsLocalHomeomor
 does not depend on `U` (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_symm_trans`). So these
 isomorphisms, over the open sets on which `f` is an open embedding, agree on stalks.
 
+These open sets cover `M` (`IsLocalHomeomorph.isOpenCover_isOpenEmbedding_comp_val`), and
+since the isomorphisms over them agree on stalks they agree on the overlaps
+(`SymplecticGeometry.agreeOnOverlaps_orientationSheafPullbackRestrictIso`, by
+`TopCat.Sheaf.agreeOnOverlaps_of_sheafRestrictStalkMap_eq`). Gluing them with
+`TopCat.Sheaf.glueHom` gives `SymplecticGeometry.orientationSheafPullbackIso`, an isomorphism
+between `f^* O_N` and `O_M` for a local homeomorphism `f`, which need not be injective. Its
+restriction to each of these open sets is the isomorphism over it
+(`SymplecticGeometry.sheafRestrict_map_orientationSheafPullbackIso_hom`), and its map on stalks
+at `x` is again the inverse of the local homology isomorphism of `f` at `x`
+(`SymplecticGeometry.orientationSheafPullbackIso_stalk`).
+
 ## Main definitions
 
 * `SymplecticGeometry.orientationSheafPullbackRestrictIso`: on an open set `U` on which `f` is an
   open embedding, the restriction of `f^* O_N` to `U` is the restriction of `O_M` to `U`.
+* `SymplecticGeometry.orientationSheafPullbackIso`: for a local homeomorphism `f`, the sheaf
+  pullback `f^* O_N` is isomorphic to `O_M`.
 
 ## Main results
 
@@ -64,6 +79,8 @@ isomorphisms, over the open sets on which `f` is an open embedding, agree on sta
   `orientationSheafPullbackRestrictIso` on a point, through excision.
 * `SymplecticGeometry.orientationSheafPullbackRestrictIso_stalk`: for a local homeomorphism, the
   map on stalks is the inverse of the local homology isomorphism of `f`.
+* `SymplecticGeometry.orientationSheafPullbackIso_stalk`: the map on stalks of
+  `orientationSheafPullbackIso` is the inverse of the local homology isomorphism of `f`.
 
 ## References
 
@@ -416,6 +433,144 @@ theorem orientationSheafPullbackRestrictIso_stalk (f : C(M, N)) (hf : IsLocalHom
   exact (Category.assoc _ _ _).trans ((whisker_eq _ (Iso.hom_inv_id_assoc _ _)).trans
     (Iso.inv_hom_id _))
 
+/-- The map on stalks of `orientationSheafPullbackRestrictIso` at a point `x` of `U`, read through
+`TopologicalSpace.Opens.sheafRestrictStalkMap`, for a local homeomorphism `f`: followed by the
+reading of the stalk of the sheaf of the orientation K-sheaf of `M` at `x` as `Hₙ(M, M ∖ {x})`,
+`n = dim E` (`TopCat.KSheaf.stalkIso`), and by the local homology isomorphism
+`TauCeti.localHomologyIsoOfIsLocalHomeomorph` of `f` at `x`, it is the reading of the stalk of
+`f^* O_N` at `x` as `Hₙ(N, N ∖ {f x})` (`TopCat.Sheaf.stalkPullbackIso`, then
+`TopCat.KSheaf.stalkIso`). The right-hand side does not depend on `U`. -/
+theorem sheafRestrictStalkMap_orientationSheafPullbackRestrictIso_hom_comp (f : C(M, N))
+    (hf : IsLocalHomeomorph f) (U : Opens (TopCat.of M))
+    (hU : IsOpenEmbedding (f ∘ (Subtype.val : U → M))) (x : U) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    haveI := ChartedSpace.locallyCompactSpace E N
+    U.sheafRestrictStalkMap (orientationSheafPullbackRestrictIso k f U hU (E := E)).hom x ≫
+      CategoryStruct.comp
+        (Z := (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (finrank ℝ E)).obj
+          (Opposite.op ({(x : M)} : Compacts (TopCat.of M))))
+        (TopCat.KSheaf.stalkIso (TauCeti.orientationKSheaf (ModuleCat.of k k) M E) x).hom
+        (eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({(x : M)} : Compacts (TopCat.of M))))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E))) ≫
+      (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x (finrank ℝ E)).hom =
+      (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom f)
+        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)).inverse.obj
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) N E)) x).hom ≫
+      CategoryStruct.comp
+        (Z := (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) N (finrank ℝ E)).obj
+          (Opposite.op ({f x} : Compacts (TopCat.of N))))
+        (TopCat.KSheaf.stalkIso (TauCeti.orientationKSheaf (ModuleCat.of k k) N E) (f x)).hom
+        (eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({f x} : Compacts (TopCat.of N))))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) N E))) := by
+  rw [Opens.sheafRestrictStalkMap_def]
+  have h := orientationSheafPullbackRestrictIso_stalk k f hf U hU x (E := E)
+  simp only [Category.assoc] at h ⊢
+  exact (Iso.inv_comp_eq _).1 h
+
+/-- For a local homeomorphism `f`, the isomorphisms `orientationSheafPullbackRestrictIso` over the
+open sets on which `f` is an open embedding agree on the overlaps (`TopCat.Sheaf.AgreeOnOverlaps`),
+since their maps on stalks are all given by the local homology isomorphism of `f`
+(`sheafRestrictStalkMap_orientationSheafPullbackRestrictIso_hom_comp`). -/
+theorem agreeOnOverlaps_orientationSheafPullbackRestrictIso (f : C(M, N))
+    (hf : IsLocalHomeomorph f) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    haveI := ChartedSpace.locallyCompactSpace E N
+    TopCat.Sheaf.AgreeOnOverlaps (X := TopCat.of M)
+      (U := fun U : {U : Opens (TopCat.of M) // IsOpenEmbedding (f ∘ (Subtype.val : U → M))} ↦
+        U.val)
+      (fun U ↦ (orientationSheafPullbackRestrictIso k f U.val U.property (E := E)).hom) := by
+  have := ChartedSpace.locallyCompactSpace E M
+  have := ChartedSpace.locallyCompactSpace E N
+  refine TopCat.Sheaf.agreeOnOverlaps_of_sheafRestrictStalkMap_eq fun U V x hU hV ↦ ?_
+  have hUx := sheafRestrictStalkMap_orientationSheafPullbackRestrictIso_hom_comp k f hf U.val
+    U.property ⟨x, hU⟩ (E := E)
+  have hVx := sheafRestrictStalkMap_orientationSheafPullbackRestrictIso_hom_comp k f hf V.val
+    V.property ⟨x, hV⟩ (E := E)
+  -- the composite after the stalk maps is the morphism of an isomorphism, which is cancelled
+  exact (Iso.cancel_iso_hom_right _ _
+    ((TopCat.KSheaf.stalkIso (TauCeti.orientationKSheaf (ModuleCat.of k k) M E) x ≪≫
+      eqToIso (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of M))))
+        (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E))) ≪≫
+      TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x (finrank ℝ E))).1
+    (hUx.trans hVx.symm)
+
+/-- For Hausdorff spaces `M` and `N` charted on a finite-dimensional real normed space `E` and a
+local homeomorphism `f : M → N`, the sheaf pullback along `f` of the sheaf of the orientation
+K-sheaf of `N` is isomorphic to the sheaf of the orientation K-sheaf of `M`. It is glued
+(`TopCat.Sheaf.glueHom`) from the isomorphisms `orientationSheafPullbackRestrictIso` over the open
+sets on which `f` is an open embedding (`orientationSheafPullbackIso_def`). -/
+def orientationSheafPullbackIso (f : C(M, N)) (hf : IsLocalHomeomorph f) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    haveI := ChartedSpace.locallyCompactSpace E N
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom f)).obj
+        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)).inverse.obj
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) N E)) ≅
+      (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).inverse.obj
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) M E) :=
+  haveI := ChartedSpace.locallyCompactSpace E M
+  haveI := ChartedSpace.locallyCompactSpace E N
+  -- the instance `TopCat.Sheaf.isIso_glueHom` is not found by `asIso` alone, so it is passed
+  @asIso _ _ _ _ (TopCat.Sheaf.glueHom (X := TopCat.of M) hf.isOpenCover_isOpenEmbedding_comp_val
+      (fun U ↦ (orientationSheafPullbackRestrictIso k f U.val U.property (E := E)).hom)
+      (agreeOnOverlaps_orientationSheafPullbackRestrictIso k f hf))
+    (TopCat.Sheaf.isIso_glueHom _ _)
+
+theorem orientationSheafPullbackIso_def (f : C(M, N)) (hf : IsLocalHomeomorph f) :
+    orientationSheafPullbackIso k f hf (E := E) =
+      haveI := ChartedSpace.locallyCompactSpace E M
+      haveI := ChartedSpace.locallyCompactSpace E N
+      @asIso _ _ _ _
+        (TopCat.Sheaf.glueHom (X := TopCat.of M) hf.isOpenCover_isOpenEmbedding_comp_val
+          (fun U ↦ (orientationSheafPullbackRestrictIso k f U.val U.property (E := E)).hom)
+          (agreeOnOverlaps_orientationSheafPullbackRestrictIso k f hf))
+        (TopCat.Sheaf.isIso_glueHom _ _) :=
+  (rfl)
+
+/-- The restriction of `orientationSheafPullbackIso` to an open set `U` on which `f` is an open
+embedding is `orientationSheafPullbackRestrictIso`. -/
+theorem sheafRestrict_map_orientationSheafPullbackIso_hom (f : C(M, N))
+    (hf : IsLocalHomeomorph f) (U : Opens (TopCat.of M))
+    (hU : IsOpenEmbedding (f ∘ (Subtype.val : U → M))) :
+    U.sheafRestrict.map (orientationSheafPullbackIso k f hf (E := E)).hom =
+      (orientationSheafPullbackRestrictIso k f U hU (E := E)).hom := by
+  rw [orientationSheafPullbackIso_def, asIso_hom]
+  exact TopCat.Sheaf.sheafRestrict_map_glueHom hf.isOpenCover_isOpenEmbedding_comp_val
+    (agreeOnOverlaps_orientationSheafPullbackRestrictIso k f hf) ⟨U, hU⟩
+
+/-- The map on stalks of `orientationSheafPullbackIso` at a point `x` of `M`. Read the stalk of
+`f^* O_N` at `x` as the stalk of `O_N` at `f x` (`TopCat.Sheaf.stalkPullbackIso`) and the stalks
+of the sheaves of orientation K-sheaves as their values on points (`TopCat.KSheaf.stalkIso`): the
+map `Hₙ(N, N ∖ {f x}) → Hₙ(M, M ∖ {x})`, `n = dim E`, that it gives is the inverse of the local
+homology isomorphism `TauCeti.localHomologyIsoOfIsLocalHomeomorph` of `f` at `x`. -/
+theorem orientationSheafPullbackIso_stalk (f : C(M, N)) (hf : IsLocalHomeomorph f) (x : M) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    haveI := ChartedSpace.locallyCompactSpace E N
+    (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom f)
+        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)).inverse.obj
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) N E)) x).inv ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of M) x).map
+        (orientationSheafPullbackIso k f hf (E := E)).hom.hom ≫
+      CategoryStruct.comp
+        (Z := (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (finrank ℝ E)).obj
+          (Opposite.op ({x} : Compacts (TopCat.of M))))
+        (TopCat.KSheaf.stalkIso (TauCeti.orientationKSheaf (ModuleCat.of k k) M E) x).hom
+        (eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of M))))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E))) ≫
+      (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x (finrank ℝ E)).hom =
+      CategoryStruct.comp
+        (Z := (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) N (finrank ℝ E)).obj
+          (Opposite.op ({f x} : Compacts (TopCat.of N))))
+        (TopCat.KSheaf.stalkIso (TauCeti.orientationKSheaf (ModuleCat.of k k) N E) (f x)).hom
+        (eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({f x} : Compacts (TopCat.of N))))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) N E))) := by
+  have := ChartedSpace.locallyCompactSpace E M
+  have := ChartedSpace.locallyCompactSpace E N
+  obtain ⟨U, hx⟩ := hf.isOpenCover_isOpenEmbedding_comp_val.exists_mem x
+  rw [orientationSheafPullbackIso_def, asIso_hom,
+    TopCat.Sheaf.stalkFunctor_map_glueHom_assoc _ _ U hx]
+  exact (Iso.inv_comp_eq _).2
+    (sheafRestrictStalkMap_orientationSheafPullbackRestrictIso_hom_comp k f hf U.val U.property
+      ⟨x, hx⟩ (E := E))
 
 end SymplecticGeometry
 
