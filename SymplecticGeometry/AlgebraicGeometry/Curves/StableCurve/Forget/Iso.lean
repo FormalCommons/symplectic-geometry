@@ -120,6 +120,7 @@ private theorem contraction_mk_eq_forgetVertexMap
     C.contraction e₂ (Quotient.mk _ ⟨u, z⟩) = Quotient.mk _ ⟨forgetVertexMap h w₁, z⟩ := by
   obtain ⟨u', hu', hu''⟩ := (exists_contraction_mk_eq_and_contraction_mk_eq h w₁).choose_spec
   obtain rfl := eq_of_contraction_mk_eq e₁ hu hu'
+  unfold forgetVertexMap
   exact hu'' z
 
 /-- The bijection of the components of the two forgotten trees. -/
