@@ -243,7 +243,7 @@ review of #420 raise four more.
      (`TauCeti.SmoothEmbedding.exists_partialDiffeomorph_normalExp_norm_lt_subset`,
      with derivative from `TauCeti.SmoothEmbedding.mfderiv_normalExp_zeroSection_apply`),
      precomposed with a radial compression
-     `TauCeti.vectorBundleRadialPartialDiffeomorphOfRadius` into its domain,
+     from `TauCeti.exists_diffeomorph_subset_zeroSection` into its domain,
      a smooth injective $\Psi:\nu\to M$ with $\Psi\circ0=f$ whose derivative
      on the vertical vector $v$ at $0_q$ has class $c(q)\,v$, $c(q)>0$
      (`TauCeti.SmoothEmbedding.exists_contMDiff_injective_normalBundle`, in

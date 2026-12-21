@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.Normalized
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
 import SymplecticGeometry.GroupTheory.GroupAction.Hom
 import TauCeti.Geometry.Manifold.TubularNeighborhood.Riemannian.Noncompact
@@ -24,12 +23,11 @@ on vertical vectors) is `c x` times the identity, for a function `c > 0`
 (`TauCeti.SmoothEmbedding.exists_contMDiff_injective_normalBundle`).
 
 The map is the normal exponential of an auxiliary Riemannian metric on `N`, which is a
-diffeomorphism on the bundle of open normal discs of some positive smooth radius `r`, measured in
+diffeomorphism on the bundle of open normal discs of some positive smooth radius, measured in
 the metric that `ν` inherits from `N` (Tau Ceti's
 `TauCeti.SmoothEmbedding.exists_partialDiffeomorph_normalExp_norm_lt_subset`), precomposed with
-the fibrewise radial compression `TauCeti.vectorBundleRadialPartialDiffeomorphOfRadius` of `ν`
-onto that disc bundle. The compression follows the proof of Tau Ceti's
-`TauCeti.SmoothEmbedding.exists_diffeomorph_normalBundle_riemannian_subset`; the differential along
+a fibrewise radial compression `v ↦ r(x) (1 + ‖v‖²)^(-1/2) v` of `ν` into that disc bundle, which
+Tau Ceti's `TauCeti.exists_diffeomorph_subset_zeroSection` provides; the differential along
 the zero section comes from `TauCeti.SmoothEmbedding.mfderiv_normalExp_zeroSection_apply` and the
 chain rule. Unlike Tau Ceti's tubular diffeomorphisms, the statement records that differential.
 
@@ -91,41 +89,40 @@ theorem exists_contMDiff_injective_normalBundle (f : SmoothEmbedding I J ∞ M N
   obtain ⟨gN⟩ := nonempty_contMDiffRiemannianMetric (IB := J) (n := ⊤) (F := V)
     (E := fun y : N ↦ TangentSpace J y)
   let : RiemannianBundle (fun y : N ↦ TangentSpace J y) := ⟨gN.toRiemannianMetric⟩
-  obtain ⟨Ψ, r, hΨ, hr, hsrc, -⟩ := f.exists_partialDiffeomorph_normalExp_norm_lt_subset (P := P)
+  obtain ⟨Ψ, ρ, hΨ, hρ, hsrc, -⟩ := f.exists_partialDiffeomorph_normalExp_norm_lt_subset (P := P)
     hdim isOpen_univ (subset_univ _)
-  -- A radial compression of `ν` onto that disc bundle.
+  -- A radial compression of `ν` onto an open subset of the source of `Ψ`.
   let : RiemannianBundle ν := ⟨f.normalRiemannianMetric hn⟩
   let : ∀ x, NormedAddCommGroup (ν x) := fun x => inferInstance
   let : ∀ x, InnerProductSpace ℝ (ν x) := fun x => inferInstance
   let : IsContMDiffRiemannianBundle I ∞ P ν :=
     f.isContMDiffRiemannianBundle_normalRiemannianMetric (m := ∞) hn (by simp) hdim
-  let R := vectorBundleRadialPartialDiffeomorphOfRadius (F := P) (V := ν) r.contMDiff hr
-  have hRapply (p : TotalSpace P ν) :
-      R p = ⟨p.proj, r p.proj • (Real.sqrt (1 + ‖p.snd‖ ^ 2))⁻¹ • p.snd⟩ := by
-    rw [vectorBundleRadialPartialDiffeomorphOfRadius_apply, TotalSpace.radialMap_apply,
-      vectorBundleScalarDiffeomorph_apply]
-  have hRsrc (p : TotalSpace P ν) : p ∈ R.source := by
-    rw [vectorBundleRadialPartialDiffeomorphOfRadius_source]
-    exact mem_univ p
-  have hRS (p : TotalSpace P ν) : R p ∈ Ψ.source := by
-    rw [hsrc, ← vectorBundleRadialPartialDiffeomorphOfRadius_target r.contMDiff hr]
-    exact R.map_source (hRsrc p)
-  have hR : ContMDiff (I.prod 𝓘(ℝ, P)) (I.prod 𝓘(ℝ, P)) ∞ R := fun p ↦
-    R.contMDiffAt (hRsrc p)
+  have : T2Space M := f.isEmbedding.t2Space
+  have : SecondCountableTopology M := f.isEmbedding.isInducing.secondCountableTopology
+  have : LocallyCompactSpace H := I.locallyCompactSpace
+  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace H M
+  have hzeroΨ (x : M) : zeroSection P ν x ∈ Ψ.source := by
+    rw [hsrc]
+    -- `simp` does not unfold membership in this disc bundle, so state it as an inequality.
+    change ‖(0 : ν x)‖ < ρ x
+    simpa using hρ x
+  obtain ⟨W, hWΨ, Φ, -, hzeroR, r, hr, hRapply⟩ :=
+    exists_diffeomorph_subset_zeroSection (I := I) (n := ⊤) Ψ.open_source hzeroΨ
+  let R : TotalSpace P ν → TotalSpace P ν := fun p ↦ (Φ p).val
+  have hRS (p : TotalSpace P ν) : R p ∈ Ψ.source := hWΨ (Φ p).property
+  have hR : ContMDiff (I.prod 𝓘(ℝ, P)) (I.prod 𝓘(ℝ, P)) ∞ R :=
+    contMDiff_subtypeVal.comp Φ.contMDiff
   have hT : ContMDiff (I.prod 𝓘(ℝ, P)) J ∞ (fun p ↦ Ψ (R p)) :=
     Ψ.contMDiffOn.comp_contMDiff hR hRS
-  have hzeroR (x : M) : R (zeroSection P ν x) = zeroSection P ν x := by
-    rw [hRapply]
-    exact congrArg (TotalSpace.mk' P x) (smul_eq_zero_of_right _ (smul_zero _))
-  refine ⟨fun p ↦ Ψ (R p), hT, fun p p' h ↦ R.injOn (hRsrc p) (hRsrc p')
-    (Ψ.injOn (hRS p) (hRS p') h), fun x ↦ ?_, r, hr, fun x v ↦ ?_⟩
-  · dsimp only
+  refine ⟨fun p ↦ Ψ (R p), hT, fun p p' h ↦ Φ.injective (Subtype.ext
+    (Ψ.injOn (hRS p) (hRS p') h)), fun x ↦ ?_, r, hr, fun x v ↦ ?_⟩
+  · dsimp only [R]
     rw [hzeroR, hΨ, SmoothEmbedding.normalExp_zeroSection]
   -- The vertical vector of `v` is the velocity at `0` of the image of the line `t ↦ t • v`. The
   -- map sends this line to the image under `Ψ` of the reparametrized line `t ↦ s t • v`, with
   -- `s' 0 = r x`.
   have hΨ0 : MDifferentiableAt (I.prod 𝓘(ℝ, P)) J Ψ (zeroSection P ν x) :=
-    Ψ.mdifferentiableAt (by simp) (hzeroR x ▸ hRS _)
+    Ψ.mdifferentiableAt (by simp) (hzeroΨ x)
   rw [normalFiberDeriv_apply_eq_mfderiv_smul f hn hdim ((hT _).mdifferentiableAt (by simp))]
   let line : ℝ → TotalSpace P ν := fun t ↦ ⟨x, t • v⟩
   have hl : ContMDiff 𝓘(ℝ) (I.prod 𝓘(ℝ, P)) 1 line :=
@@ -142,7 +139,7 @@ theorem exists_contMDiff_injective_normalBundle (f : SmoothEmbedding I J ∞ M N
     simp
   have hfun : (fun t : ℝ ↦ Ψ (R ⟨x, t • v⟩)) = (Ψ ∘ line) ∘ s := by
     funext t
-    simp only [Function.comp_apply, line, hRapply, smul_smul, s, norm_smul, mul_pow,
+    simp only [Function.comp_apply, line, R, hRapply, smul_smul, s, norm_smul, mul_pow,
       Real.norm_eq_abs, sq_abs, mul_assoc]
   have h2 := mfderiv_comp_apply_of_eq (0 : ℝ) hΨl
     hs.hasFDerivAt.hasMFDerivAt.mdifferentiableAt (by simp [s]) (1 : ℝ)
