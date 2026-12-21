@@ -222,8 +222,8 @@ chart `B` at a critical point `c` (`SymplecticGeometry.NegGradientBoxChart`), wi
 For every `η > 0` there is `r₁ > 0` such that for every `t ∈ [-1, 1]`, with `Sₜ` and `Tₜ` the
 restrictions of `ι ∘ exp (t • A) ∘ ι⁻¹` to `Eₛ` and `Eᵤ` (with inverses the restrictions of
 `ι ∘ exp (-(t • A)) ∘ ι⁻¹`), every map `F` of `Eₛ × Eᵤ` that agrees on the box of radius
-`r ≤ r₁` with the time-`t` map `ι ∘ q ∘ φ t ∘ q.symm ∘ ι⁻¹` read through `(x, y) ↦ x + y`
-approximates `Sₜ × Tₜ` there with constant `η * |t|`. -/
+`r ≤ r₁` with the time-`t` map `q ∘ φ t ∘ q.symm` read through `B.addL`,
+`B.addL (F p) = q (φ t (B.read p))`, approximates `Sₜ × Tₜ` there with constant `η * |t|`. -/
 theorem NegGradientBoxChart.exists_approximatesLinearOn_prodMap
     {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M} (B : NegGradientBoxChart g hf c)
     (hc : c ∈ criticalPoints 𝓘(ℝ, E) f) :
@@ -243,9 +243,7 @@ theorem NegGradientBoxChart.exists_approximatesLinearOn_prodMap
             (exp (-(t • B.A)) (tangentSpaceCastModel 𝓘(ℝ, E) c y))) ∧
         ∀ r ≤ r₁, ∀ F : B.stable × B.unstable → B.stable × B.unstable,
           (∀ p ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
-            ((F p).1 : TangentSpace 𝓘(ℝ, E) c) + (F p).2 =
-              (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
-                ((B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL p))) →
+            B.addL (F p) = B.q (negGradientFlow g hf t (B.read p))) →
           ApproximatesLinearOn F
             ((Sₜ : B.stable →L[ℝ] B.stable).prodMap (Tₜ : B.unstable →L[ℝ] B.unstable))
             (closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r)
@@ -254,7 +252,9 @@ theorem NegGradientBoxChart.exists_approximatesLinearOn_prodMap
     B.isIdempotentElem_P B.commute_A_P B.mem_maximalAtlas B.mem_source B.apply_self B.hasFDerivAt
     _ _ B.stable_def B.unstable_def η hη).imp fun _ ⟨hr₁, h⟩ ↦ ⟨hr₁, fun t ht ↦
       (h t ht).imp fun _ ⟨Tₜ, hS, hS', hT, hT', happ⟩ ↦ ⟨Tₜ, hS, hS', hT, hT',
-        fun r hr F hF ↦ happ r hr F fun p hp ↦ by rw [hF p hp, addL_apply]⟩⟩
+        fun r hr F hF ↦ happ r hr F fun p hp ↦ by
+          let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+          rw [← addL_eq_iff, hF p hp, read_def, addL_apply, comp_apply, comp_apply]⟩⟩
 
 /-- **The time-`s` maps of the negative gradient flow satisfy the box estimates of the
 continuous-time λ-lemma.** Let `c` be a nondegenerate critical point of positive Morse index of
@@ -266,9 +266,9 @@ and `Eᵤ = B.unstable` be the images under `ι` of the range and the kernel of 
 
 Then for every slope bound `S > 0` there is `r₁ > 0` such that for every `r ≤ r₁` and every
 `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` whose time-`s` maps, `0 < s ≤ 1`, agree on the box of radius `r` with
-the time-`s` map `ι ∘ q ∘ φ s ∘ q.symm ∘ ι⁻¹` read through `(x, y) ↦ x + y` and keep both axes
-of the box, `Φ` satisfies `SymplecticGeometry.FlowBoxEstimates` on the box of radius `r` with slope
-bound `S`, the condition on the time-`s` maps of
+the time-`s` map `q ∘ φ s ∘ q.symm` read through `B.addL`, `B.addL (Φ s p) = q (φ s (B.read p))`,
+and keep both axes of the box, `Φ` satisfies `SymplecticGeometry.FlowBoxEstimates` on the box
+of radius `r` with slope bound `S`, the condition on the time-`s` maps of
 `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`. The map `Φ` of
 `SymplecticGeometry.exists_semiflow_prod_comp_negGradientFlow_comp_symm` satisfies these
 hypotheses on every small enough box. -/
@@ -279,9 +279,7 @@ theorem exists_boxEstimates_comp_negGradientFlow_comp_symm
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ S : ℝ≥0, 0 < S → ∃ r₁ > 0, ∀ r ≤ r₁, ∀ Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable,
       (∀ s ∈ Ioc (0 : ℝ) 1, ∀ p ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
-        ((Φ s p).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ s p).2 =
-          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
-            ((B.q ∘ negGradientFlow g hf s ∘ B.q.symm) (B.addL p))) →
+        B.addL (Φ s p) = B.q (negGradientFlow g hf s (B.read p))) →
       (∀ s ∈ Ioc (0 : ℝ) 1, ∀ y ∈ closedBall (0 : B.unstable) r, (Φ s (0, y)).1 = 0) →
       (∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : B.stable) r, (Φ s (x, 0)).2 = 0) →
       FlowBoxEstimates Φ r S := by
@@ -318,12 +316,12 @@ index is less than the dimension, and `B`, `q`, `A`, `ι`, `Eₛ` and `Eᵤ` as 
 
 Then for every slope bound `S > 0` there is `r₁ > 0` such that for every `r ≤ r₁` and every
 `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` whose time-`(-s)` maps, `0 < s ≤ 1`, agree on the box of radius `r`
-with the time-`(-s)` map `ι ∘ q ∘ φ (-s) ∘ q.symm ∘ ι⁻¹` read through `(x, y) ↦ x + y` and keep
-both axes of the box, the reversed and swapped maps `t ↦ Prod.swap ∘ Φ (-t) ∘ Prod.swap` of
-`Eᵤ × Eₛ` satisfy `SymplecticGeometry.FlowBoxEstimates` on the box of radius `r` with slope
-bound `S`, the condition on the time-`s` maps of
-`SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`. The roles of the factors are
-exchanged: `Eₛ` is the expanded factor of the reversed flow. -/
+with the time-`(-s)` map `q ∘ φ (-s) ∘ q.symm` read through `B.addL`,
+`B.addL (Φ (-s) p) = q (φ (-s) (B.read p))`, and keep both axes of the box, the reversed and
+swapped maps `t ↦ Prod.swap ∘ Φ (-t) ∘ Prod.swap` of `Eᵤ × Eₛ` satisfy
+`SymplecticGeometry.FlowBoxEstimates` on the box of radius `r` with slope bound `S`, the
+condition on the time-`s` maps of `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`.
+The roles of the factors are exchanged: `Eₛ` is the expanded factor of the reversed flow. -/
 theorem exists_boxEstimates_comp_negGradientFlow_neg_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
@@ -332,9 +330,7 @@ theorem exists_boxEstimates_comp_negGradientFlow_neg_comp_symm
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ S : ℝ≥0, 0 < S → ∃ r₁ > 0, ∀ r ≤ r₁, ∀ Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable,
       (∀ s ∈ Ioc (0 : ℝ) 1, ∀ p ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
-        ((Φ (-s) p).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ (-s) p).2 =
-          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
-            ((B.q ∘ negGradientFlow g hf (-s) ∘ B.q.symm) (B.addL p))) →
+        B.addL (Φ (-s) p) = B.q (negGradientFlow g hf (-s) (B.read p))) →
       (∀ s ∈ Ioc (0 : ℝ) 1, ∀ y ∈ closedBall (0 : B.unstable) r, (Φ (-s) (0, y)).1 = 0) →
       (∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : B.stable) r, (Φ (-s) (x, 0)).2 = 0) →
       FlowBoxEstimates (fun t (p : B.unstable × B.stable) ↦ (Φ (-t) p.swap).swap) r S := by
