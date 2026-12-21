@@ -325,8 +325,7 @@ omit [NormedSpace ℝ Eᵤ] in
 theorem IsBoxExitGraphs.apply_zero {P : Type*} [TopologicalSpace P] {ρ₀ T : ℝ} {γ : P → Eᵤ → Eₛ}
     {Q : Set P} {h : P → ℝ → Eᵤ → Eₛ} (hh : IsBoxExitGraphs Φ r ρ₀ T γ Q h) {p : P} (hp : p ∈ Q)
     {z : Eᵤ} (hz : z ∈ closedBall 0 r) : h p 0 z = 0 :=
-  norm_eq_zero.1 (hh.eventuallyFlatOn.norm_apply_eq_zero (pure_le_nhdsWithin (mem_Ici.2 le_rfl))
-    hp hz)
+  hh.eventuallyFlatOn.apply_eq_zero (pure_le_nhdsWithin (mem_Ici.2 le_rfl)) hp hz
 
 omit [NormedSpace ℝ Eᵤ] in
 /-- For `0 ≤ τ ≤ e ^ (-T)` with `T ≥ 0`, an exit graph maps the ball of radius `r` of `Eᵤ` into

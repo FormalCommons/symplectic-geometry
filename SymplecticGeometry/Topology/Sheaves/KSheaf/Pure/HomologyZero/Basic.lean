@@ -22,7 +22,7 @@ This file bundles it as a K-sheaf and as the sheaf on `X` that corresponds to it
 * `TopCat.KPresheaf.IsPure.homologyZeroKSheaf hF`: the K-sheaf `F ⋙ H⁰` for a pure `F`.
 * `TopCat.KPresheaf.IsPure.homologyZeroSheaf hF`: the sheaf on `X` that corresponds to it.
 * `TopCat.KPresheaf.IsPure.homologyZeroSheafStalkIso hF x`: the stalk at `x` of that sheaf is the
-  cohomology in degree `0` of `F {x}` (`TopCat.KSheaf.stalkIso`);
+  cohomology in degree `0` of `F {x}` (`TopCat.KSheaf.sheafStalkIso`);
   `TopCat.KPresheaf.IsPure.germ_homologyZeroSheafStalkIso_hom` says that it sends a germ to the
   restriction of its section to `{x}`.
 * `TopCat.KPresheaf.IsPure.homologyZeroIsoOfSheafIso hF e`: an isomorphism of sheaves
@@ -84,7 +84,7 @@ lemma homologyZeroSheaf_presheaf :
 /-- The stalk at `x` of `hF.homologyZeroSheaf` is the cohomology in degree `0` of `F {x}`. -/
 def homologyZeroSheafStalkIso (x : X) :
     hF.homologyZeroSheaf.presheaf.stalk x ≅ (F.obj (op {x})).homology 0 :=
-  KSheaf.stalkIso hF.homologyZeroKSheaf x
+  KSheaf.sheafStalkIso hF.homologyZeroKSheaf x
 
 /-- `hF.homologyZeroSheafStalkIso x` sends the germ at `x` of a section over `U` to its component
 on `{x}`, in the cohomology in degree `0` of `F {x}`. -/
@@ -95,7 +95,7 @@ lemma germ_homologyZeroSheafStalkIso_hom (x : X) (U : Opens X) (hx : x ∈ U) :
         hF.homologyZeroKSheaf.obj.kRestrict U {x} (Set.singleton_subset_iff.2 hx) ≫
         eqToHom (congrArg (fun P ↦ P.obj (op {x})) hF.homologyZeroKSheaf_obj) :=
   -- the presheaves agree by definition, so the `eqToHom` is an identity
-  (KSheaf.germ_stalkIso_hom hF.homologyZeroKSheaf x U hx).trans
+  (KSheaf.germ_sheafStalkIso_hom hF.homologyZeroKSheaf x U hx).trans
     ((Category.id_comp _).trans (Category.comp_id _)).symm
 
 /-- The stalk at `x` of `hF.homologyZeroSheaf` is zero if and only if the cohomology in degree
