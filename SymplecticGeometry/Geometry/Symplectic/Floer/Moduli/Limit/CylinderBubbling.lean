@@ -113,12 +113,7 @@ theorem integrableOn_floerEnergyDensity_cylinderMap_comp_add_and_setIntegral_le_
           setIntegral_mono_set hint (.of_forall (x.floerEnergyDensity_cylinderMap_nonneg i))
             (.of_forall fun w hw ↦ prod_mono subset_rfl Ico_subset_Icc_self hw)
       _ = x.cylinderEnergy i := (x.cylinderEnergy_def i).symm
-      _ ≤ ∑ j, x.cylinderEnergy j :=
-          Finset.single_le_sum (fun j _ ↦ x.cylinderEnergy_nonneg j) (Finset.mem_univ i)
-      _ ≤ x.energy := by
-          rw [energy_def]
-          exact le_add_of_nonneg_right
-            (finsum_nonneg fun v ↦ finsum_nonneg fun hv ↦ x.sphereEnergy_nonneg hv)
+      _ ≤ x.energy := x.cylinderEnergy_le_energy i
 
 /-- **Convergence off bubbling points on the cylinders of a sequence of trajectories.** Let `M`
 be a compact boundaryless Hausdorff manifold with a closed two-form `ω`, `σ` a family of Floer
