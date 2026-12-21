@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTerm
-import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.RegPerturbationDeriv
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.RegPerturbationDeriv
 
 /-!
 # Regularity for the perturbation term of the regular locus does not depend on the unfoldings

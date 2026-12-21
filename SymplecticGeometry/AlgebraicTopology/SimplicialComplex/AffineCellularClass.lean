@@ -11,6 +11,8 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization
 public import TauCeti.AlgebraicTopology.Cellular.Incidence
 public import TauCeti.AlgebraicTopology.Cellular.Map
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Map
+import SymplecticGeometry.Algebra.Homology.ShortComplex.HomologicalComplex
+import TauCeti.Algebra.Homology.ComplexShape.Basic
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.AlternatingIncidence
 
 /-!
@@ -27,6 +29,13 @@ values in the `(n - 1)`-skeleton `|K|ⁿ⁻¹`. So it is a relative cycle of the
 In degree `n + 1` the class is the relative class `SSetPair.relClass` of the simplex in the
 singular simplicial-set pair of the skeletal pair
 (`AbstractSimplicialComplex.RealizationCell.affineCellularClass_eq_relClass`).
+
+The cellular differential sends the class of an `(n + 1)`-cell `c` to the alternating sum
+`∑ j, (-1) ^ j • [c.face j]` of the classes of its faces
+(`AbstractSimplicialComplex.RealizationCell.cellularDifferential_affineCellularClass`), for any
+ring `R`. The cellular differential is the connecting morphism of the skeletal pair followed by
+the map to the next skeletal pair, and the connecting morphism sends a relative class to the
+class of the alternating sum of the faces of the simplex (`SSetPair.relClass_homologyδ`).
 
 The class is natural: a simplicial map `f : K → L` that is strictly increasing on `c` sends the
 affine simplex of `c` to the affine simplex of the image cell `c.map f _`
@@ -56,6 +65,8 @@ follows the way Tau Ceti defines `TauCeti.realizationFaceIncidence` and proves
   simplex of the `n`-skeleton.
 * `AbstractSimplicialComplex.RealizationCell.affineCellularClass`: the class of that simplex in
   the cellular chain group, the homology of the skeletal pair.
+* `AbstractSimplicialComplex.RealizationCell.cellularDifferential_affineCellularClass`: its
+  cellular differential is the alternating sum of the classes of the faces.
 * `AbstractSimplicialComplex.RealizationCell.cellularChainGroupMap_affineCellularClass`: its
   naturality under simplicial maps increasing on the cell.
 * `SymplecticGeometry.affineCellularClassCoeff`: the coefficient `tₙ`, the coordinate of the class
@@ -68,7 +79,7 @@ follows the way Tau Ceti defines `TauCeti.realizationFaceIncidence` and proves
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
   ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §2.1, the proof of
   Theorem 2.27, and §2.2, the proof of Theorem 2.35, where the simplices of a `Δ`-complex
-  represent the cellular generators.
+  represent the cellular generators, and the cellular boundary formula.
 -/
 
 public section
@@ -177,6 +188,72 @@ theorem affineCellularClass_eq_relClass (c : RealizationCell K (n + 1)) :
   -- `SSetPair.chainComplex` on the right, and the degree below `n + 1` is `n + 1 - 1` on the left.
   erw [SSetPair.relClass_def]
   rfl
+
+/-- **The cellular differential of the class of the affine simplex of a cell.** The cellular
+differential `Hₙ₊₁(|K|ⁿ⁺¹, |K|ⁿ; R) ⟶ Hₙ(|K|ⁿ, |K|ⁿ⁻¹; R)` sends the class of the affine simplex
+of an `(n + 1)`-cell `c` to the alternating sum `∑ j, (-1) ^ j • [c.face j]` of the classes of
+the affine simplices of its faces. -/
+theorem cellularDifferential_affineCellularClass (c : RealizationCell K (n + 1)) :
+    letI := realizationCWComplex K
+    cellularDifferential (univ : Set (Realization K)) (ModuleCat.of R R) n
+        (c.affineCellularClass R) =
+      ∑ j : Fin (n + 2), (-1 : ℤ) ^ (j : ℕ) • (c.face j).affineCellularClass R := by
+  let := realizationCWComplex K
+  have hn : (ComplexShape.down ℕ).next n = n - 1 := ChainComplex.next_nat n
+  -- The connecting morphism of the pair `(|K|ⁿ⁺¹, |K|ⁿ)` sends the relative class of the simplex
+  -- to the class of the alternating sum of its faces in `|K|ⁿ`.
+  have hδ := SSetPair.relClass_homologyδ_assoc (ModuleCat.of R R)
+    (Q := TopPair.toSSetPair.obj (skeletonPair (univ : Set (Realization K)) (n + 1)))
+    (c.affineSingularSimplexOn c.affineSimplexMap_mem_skeletonLT)
+    (fun j ↦ (c.face j).affineSingularSimplexOn (c.face j).affineSimplexMap_mem_skeletonLT)
+    (fun j ↦ c.δ_affineSingularSimplexOn_eq_toSSet_map_inclusion _ j
+      (skeletonLT_subset_skeletonLT_succ _ (n + 1)) (c.face j).affineSimplexMap_mem_skeletonLT)
+    _ rfl
+    (skeletonPairπ (univ : Set (Realization K)) (ModuleCat.of R R) n)
+  -- The class of a sum of relative cycles is the sum of their classes.
+  have hsum : ((skeletonPair (univ : Set (Realization K)) n).singularChainComplex
+        (ModuleCat.of R R)).liftCycles
+      ((∑ j : Fin (n + 2), (-1 : ℤ) ^ (j : ℕ) •
+          (TopPair.toSSetPair.obj (skeletonPair (univ : Set (Realization K)) n)).right.ιChainComplex
+            (R := ModuleCat.of R R)
+              ((c.face j).affineSingularSimplexOn (c.face j).affineSimplexMap_mem_skeletonLT)) ≫
+        ((skeletonPair (univ : Set (Realization K)) n).singularChainComplexπ
+          (ModuleCat.of R R)).f n) (n - 1) hn
+      (by
+        rw [Preadditive.sum_comp, Preadditive.sum_comp]
+        refine Finset.sum_eq_zero fun j _ ↦ ?_
+        rw [Preadditive.zsmul_comp, Preadditive.zsmul_comp]
+        exact (congrArg _ ((c.face j).affineSingularSimplexOn_skeletonLT_cycle R)).trans
+          (smul_zero _)) =
+      ∑ j : Fin (n + 2), (-1 : ℤ) ^ (j : ℕ) •
+        ((skeletonPair (univ : Set (Realization K)) n).singularChainComplex
+          (ModuleCat.of R R)).liftCycles
+        ((TopCat.toSSet.obj (skeletonObj (univ : Set (Realization K)) (n + 1))).ιChainComplex
+            (R := ModuleCat.of R R)
+              ((c.face j).affineSingularSimplexOn (c.face j).affineSimplexMap_mem_skeletonLT) ≫
+          ((skeletonPair (univ : Set (Realization K)) n).singularChainComplexπ
+            (ModuleCat.of R R)).f n)
+        (n - 1) hn ((c.face j).affineSingularSimplexOn_skeletonLT_cycle R) := by
+    simp only [Preadditive.sum_comp, Preadditive.zsmul_comp]
+    rw [HomologicalComplex.liftCycles_sum _ _ _ _ _ _ fun j ↦ by
+      rw [Preadditive.zsmul_comp]
+      exact (congrArg _ ((c.face j).affineSingularSimplexOn_skeletonLT_cycle R)).trans
+        (smul_zero _)]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    -- The two sides differ only in writing the ambient space of the pair `(|K|ⁿ, |K|ⁿ⁻¹)`, as
+    -- `(toSSetPair.obj _).right` and as `toSSet.obj _`, equal by `TopPair.toSSetPair_obj_right`.
+    exact HomologicalComplex.liftCycles_zsmul _ _ _ _ _ _
+      ((c.face j).affineSingularSimplexOn_skeletonLT_cycle R)
+  rw [affineCellularClass_eq_relClass, cellularDifferential_eq_skeletonPairδ_comp_skeletonPairπ,
+    ← ModuleCat.comp_apply]
+  refine (congrArg (fun f ↦ ModuleCat.Hom.hom f (1 : R)) hδ).trans ?_
+  simp only [affineCellularClass_def]
+  rw [skeletonPairπ, TopPair.singularHomologyπ, SSetPair.homologyπ]
+  -- The subspace `|K|ⁿ` of the pair `(|K|ⁿ⁺¹, |K|ⁿ)` is written `(toSSetPair.obj _).left` here,
+  -- and the ambient space of the pair `(|K|ⁿ, |K|ⁿ⁻¹)` is written `(toSSetPair.obj _).right`.
+  erw [HomologicalComplex.homologyπ_naturality, ← Category.assoc,
+    HomologicalComplex.liftCycles_comp_cyclesMap, hsum]
+  simp [Preadditive.sum_comp]
 
 section Naturality
 
