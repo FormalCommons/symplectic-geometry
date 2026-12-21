@@ -384,10 +384,9 @@ variable [CompactSpace M] [T2Space M]
 /-- **The graph of a class lies over the point of its marked domain**: the projection of the
 universal curve to the space of stable curves sends the first component of every point of the
 graph to it (`MarkedTrajectory.image_fst_graph`, `MarkedTrajectory.proj_toCurve`). -/
-theorem proj_fst_of_mem_graph (h₃ : 3 ≤ Fintype.card (Fin 2 ⊕ Fin r))
-    {c : markedModuli σ p q r}
+theorem proj_fst_of_mem_graph {c : markedModuli σ p q r}
     {y : Moduli (Option (Fin 2 ⊕ Fin r)) × (M × AddCircle (1 : ℝ) × orderPolytope (Fin n))}
-    (hy : y ∈ graph c) : proj h₃ y.1 = markedDomain c := by
+    (hy : y ∈ graph c) : proj c.three_le_card y.1 = markedDomain c := by
   induction c with | h x => ?_
   rw [graph_mk] at hy
   obtain ⟨z, hz⟩ : y.1 ∈ range x.toCurve := x.image_fst_graph ▸ mem_image_of_mem _ hy
@@ -401,13 +400,10 @@ the preimage of `U`, an open condition for the Vietoris topology. -/
 @[fun_prop]
 theorem continuous_markedDomain :
     Continuous (markedDomain : markedModuli σ p q r → Moduli (Fin 2 ⊕ Fin r)) := by
-  rcases Nat.lt_or_ge r 1 with hr | hr
-  · -- Without extra marks there are no classes, so the domain is empty.
-    obtain rfl : r = 0 := by omega
-    exact continuous_of_discreteTopology
+  rcases isEmpty_or_nonempty (markedModuli σ p q r) with _ | ⟨⟨c₀⟩⟩
+  · exact continuous_of_discreteTopology
   refine continuous_def.2 fun U hU ↦ ?_
-  have h₃ : 3 ≤ Fintype.card (Fin 2 ⊕ Fin r) := by
-    simp only [Fintype.card_sum, Fintype.card_fin]; omega
+  have h₃ := c₀.three_le_card
   have hV : IsOpen (Prod.fst ⁻¹' (proj h₃ ⁻¹' U) :
       Set (Moduli (Option (Fin 2 ⊕ Fin r)) × (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)))) :=
     (hU.preimage (continuous_proj h₃)).preimage continuous_fst
@@ -415,9 +411,9 @@ theorem continuous_markedDomain :
     continuous_graph using 1
   ext c
   refine ⟨fun hc y hy ↦ ?_, fun hc ↦ ?_⟩
-  · simpa [proj_fst_of_mem_graph h₃ hy] using hc
+  · simpa [proj_fst_of_mem_graph hy] using hc
   · obtain ⟨y, hy⟩ := (graph c).nonempty
-    simpa [proj_fst_of_mem_graph h₃ hy] using hc hy
+    simpa [proj_fst_of_mem_graph hy] using hc hy
 
 end markedModuli
 
@@ -471,10 +467,9 @@ theorem forgetMarks_restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q :
 
 /-- **The point of the marked domain of the class with fewer marks** is the point of the marked
 domain of the class with the other marks forgotten (`StableCurve.TreeCurve.toModuli_reindex`). -/
-theorem markedDomain_restrictMarks (h' : 3 ≤ Fintype.card (Fin 2 ⊕ Fin m))
-    (c : restrictMarksSet (σ := σ) (p := p) (q := q) e) :
-    markedDomain (restrictMarks c) =
-      StableCurve.forget (markLabelEmbedding e) h' (markedDomain (c : markedModuli σ p q r)) := by
+theorem markedDomain_restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q := q) e) :
+    markedDomain (restrictMarks c) = StableCurve.forget (markLabelEmbedding e)
+      (restrictMarks c).three_le_card (markedDomain (c : markedModuli σ p q r)) := by
   obtain ⟨c, hc⟩ := c
   induction c with | h x => ?_
   rw [restrictMarks_mk, markedDomain_mk, markedDomain_mk]
@@ -553,9 +548,7 @@ theorem isInducing_restrictMarks_markedDomain :
   refine isInducing_iff_nhds.2 fun c ↦ le_antisymm (hcont.tendsto c).le_comap ?_
   obtain ⟨c, hc⟩ := c
   induction c with | h x => ?_
-  have h₃ : 3 ≤ Fintype.card (Fin 2 ⊕ Fin r) := by
-    have := x.one_le
-    simp only [Fintype.card_sum, Fintype.card_fin]; omega
+  have h₃ := x.three_le_card
   have hl := Filter.tendsto_comap (f := fun c : restrictMarksSet (σ := σ) (p := p) (q := q) e ↦
       (restrictMarks c, markedDomain (c : markedModuli σ p q r)))
     (x := 𝓝 (restrictMarks ⟨mk x, hc⟩, markedDomain (mk x)))
@@ -564,8 +557,8 @@ theorem isInducing_restrictMarks_markedDomain :
   rw [← Filter.tendsto_id', (isInducing_graph.comp IsInducing.subtypeVal).tendsto_nhds_iff]
   refine TopologicalSpace.NonemptyCompacts.tendsto_of_tendsto_map_of_injOn _
     ((continuous_proj h₃).comp continuous_fst) (b := fun c ↦ markedDomain c.val)
-    (Filter.Eventually.of_forall fun c y hy ↦ proj_fst_of_mem_graph h₃ hy)
-    (fun y hy ↦ proj_fst_of_mem_graph h₃ hy)
+    (Filter.Eventually.of_forall fun c y hy ↦ proj_fst_of_mem_graph hy)
+    (fun y hy ↦ proj_fst_of_mem_graph hy)
     ((continuous_snd.tendsto _).comp hl) hgraph ?_
   rintro ⟨w, y⟩ hw ⟨w', y'⟩ hw' hww'
   simp only [Prod.map, Prod.mk.injEq, id] at hww'
@@ -591,8 +584,7 @@ theorem isOpenMap_restrictMarks :
   refine IsOpenMap.of_nhds_le fun c ↦ Filter.le_map fun U hU ↦ ?_
   obtain ⟨c, hc⟩ := c
   induction c with | h x => ?_
-  have h' : 3 ≤ Fintype.card (Fin 2 ⊕ Fin m) :=
-    TreeCurve.three_le_card_of_isStable _ (mk_mem_restrictMarksSet_iff.1 hc)
+  have h' := (restrictMarks ⟨mk x, hc⟩).three_le_card
   -- A neighbourhood `V × W` of the class with fewer marks and of the point of the marked domain
   -- whose preimage lies in `U`.
   rw [isInducing_restrictMarks_markedDomain.nhds_eq_comap, Filter.mem_comap] at hU
@@ -604,7 +596,7 @@ theorem isOpenMap_restrictMarks :
     exact mk_mem_restrictMarksSet_iff.1 hc
   have hWS := image_forget_mem_nhds (markLabelEmbedding e) h' hxS
     (Filter.inter_mem hW ((isOpen_reindexStableLocus _).mem_nhds hxS))
-  rw [← markedDomain_restrictMarks h' ⟨mk x, hc⟩] at hWS
+  rw [← markedDomain_restrictMarks ⟨mk x, hc⟩] at hWS
   refine Filter.mem_of_superset (Filter.inter_mem hV (continuous_markedDomain.continuousAt hWS)) ?_
   rintro d ⟨hdV, w, ⟨hwW, hwS⟩, hwd⟩
   induction d with | h y => ?_

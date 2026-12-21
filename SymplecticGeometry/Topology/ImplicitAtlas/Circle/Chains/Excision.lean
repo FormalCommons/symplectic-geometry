@@ -154,14 +154,16 @@ theorem isIso_homologyMap_map_subMulAction {X : Type u} [TopologicalSpace X] [Mu
         (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩) (fun _ _ ↦ rfl)
         (fun _ hx ↦ hx))) n) := by
   refine isIso_homologyMap_map_of_excision R _ ?_ (fun y hy ↦ ?_) ?_ n
-  -- `erw`: the pair `forget.obj (of _ S _)` is `TopPair.ofSubset S` only after unfolding `forget`
-  -- and `of`, so `rw` does not match `forget_map_ofHom` and `TopPair.range_ofSubset_map`.
+  -- `erw`: the invariance proofs `hS` and `hT` in the statement elaborate to functions whose
+  -- types unfold `Set.MapsTo`, so the goals are not type-correct at the transparency at which
+  -- `rw` checks its motive, and `rw` matches neither `forget_map_ofHom` nor
+  -- `range_forget_obj_of_map`.
   · erw [forget_map_ofHom, TopPair.ofSubsetMap_fst]
     exact IsEmbedding.subtypeVal
-  · erw [TopPair.range_ofSubset_map, forget_map_ofHom, TopPair.ofSubsetMap_fst_apply] at hy
-    erw [TopPair.range_ofSubset_map]
+  · erw [range_forget_obj_of_map, forget_map_ofHom, TopPair.ofSubsetMap_fst_apply] at hy
+    erw [range_forget_obj_of_map]
     exact hy
-  · erw [TopPair.range_ofSubset_map, forget_map_ofHom, TopPair.ofSubsetMap_fst]
+  · erw [range_forget_obj_of_map, forget_map_ofHom, TopPair.ofSubsetMap_fst]
     exact (congrArg (fun s : Set X ↦ interior s ∪ interior (B : Set X) = Set.univ)
       Subtype.range_coe).mpr h
 
