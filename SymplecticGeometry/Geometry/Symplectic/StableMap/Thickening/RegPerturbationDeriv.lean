@@ -30,12 +30,13 @@ regular locus ([Pardon2016], §9.1 and Definition 9.2.5).
 
 The proof adds the derivatives over the data. The derivative of the moving term of one datum is
 that of its frozen term plus the mark term of the datum in the direction of the motion of the
-marks (`ThickenedMap.sectionDeriv_movingPullback`, through `ThickenedMap.markTermIn`), and that
-is the derivative of the mark terms of the datum (`ThickenedMap.sectionDeriv_markTerm`). The
-frozen term (`ThickenedMap.frozenPerturbation`) and the mark term
-(`ThickenedMap.markPerturbation`) are sums over the data of these, and the derivative of a sum
-of families whose chart readings are differentiable is the sum of their derivatives
-(`SymplecticGeometry.StableMap.sectionDeriv_sum`, `SymplecticGeometry.StableMap.sectionDeriv_add`).
+marks (`ThickenedMap.sectionDeriv_movingPullback`, through `ThickenedMap.markTermIn`). The sum
+over the data of these mark terms is the derivative of the mark term
+`ThickenedMap.markPerturbation` (`ThickenedMap.sectionDeriv_markPerturbation`). The frozen term
+`ThickenedMap.frozenPerturbation` is the sum over the data of the frozen terms, and the
+derivative of a sum of families whose chart readings are differentiable is the sum of their
+derivatives (`SymplecticGeometry.StableMap.sectionDeriv_sum`,
+`SymplecticGeometry.StableMap.sectionDeriv_add`).
 
 ## References
 
@@ -96,19 +97,21 @@ theorem sectionDeriv_movingPullback_eq (hu : IsSmoothFamily I u) (h0 : u 0 = x.u
   -- The chart reading of the mark terms of one datum is differentiable.
   have hM (α : A) := (hasDerivAt_sectionInChart_markTerm (w := w) hu h0
     (he' α).continuous.continuousAt z).differentiableAt
-  simp only [regPerturbation_toFun_apply, add_apply, frozenPerturbation_toFun_apply,
-    markPerturbation_toFun_apply]
+  simp only [regPerturbation_toFun_apply, add_apply]
   rw [sectionDeriv_sum _ hc fun α _ ↦ (hasDerivAt_sectionInChart_movingPullback hu h0
       ((he' α).differentiable (by simp) 0) z).differentiableAt,
-    sectionDeriv_add hc (by rw [sectionInChart_sum]; exact .fun_sum fun α _ ↦ hF α)
-      (by rw [sectionInChart_sum]; exact .fun_sum fun α _ ↦ hM α),
-    sectionDeriv_sum _ hc fun α _ ↦ hF α, sectionDeriv_sum _ hc fun α _ ↦ hM α,
-    ← Finset.sum_add_distrib]
-  -- The derivative of the moving term of each datum is that of its frozen term plus that of its
-  -- mark terms.
-  exact Finset.sum_congr rfl fun α _ ↦ (sectionDeriv_movingPullback hu h0
-    ((he' α).differentiable (by simp) 0) z).trans
-      (congrArg _ (sectionDeriv_markTerm hu h0 (he' α).continuous.continuousAt z).symm)
+    sectionDeriv_add hc
+      (by simp only [frozenPerturbation_toFun_apply, sectionInChart_sum]
+          exact .fun_sum fun α _ ↦ hF α)
+      (by simp only [markPerturbation_toFun_apply, sectionInChart_sum]
+          exact .fun_sum fun α _ ↦ hM α),
+    sectionDeriv_markPerturbation hu h0 he.continuous.continuousAt]
+  simp only [frozenPerturbation_toFun_apply]
+  rw [sectionDeriv_sum _ hc fun α _ ↦ hF α, ← Finset.sum_add_distrib]
+  -- The derivative of the moving term of each datum is that of its frozen term plus its mark
+  -- term in the direction of the motion of the marks.
+  exact Finset.sum_congr rfl fun α _ ↦
+    sectionDeriv_movingPullback hu h0 ((he' α).differentiable (by simp) 0) z
 
 end ThickenedMap
 
