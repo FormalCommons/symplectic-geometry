@@ -54,6 +54,15 @@ images of the punctured domain (`MarkedTrajectory.exists_toCurve_eq_of_notMem_no
 every neighbourhood of the point of `z` eventually meets these images, and a sequence of such
 points is chosen by `TauCeti.exists_seq_of_mem_innerLimit`.
 
+Together the two rules control a component `v` of `C` that the contraction along `e` collapses
+to one point while the contraction along `e'` keeps it as a component `w`. At each point of `v`
+off a finite set, the value of `w` of the second limit, at the image of that point, is a limit of
+values of `w` of the `ys ν`; read through the first contraction, these values tend to one point,
+or cluster on one loop over a puncture. In either case they lie in a closed set on which the
+coordinate `t` of the circle is injective (`Trajectory.punctureLoop_eq_of_fst_snd_eq`). By
+continuity this holds on the whole image of `w`, where `t` is constant on a sphere and is the
+coordinate `t` on a cylinder. So the image of `w` is a trivial component of the second limit.
+
 ## Main results
 
 * `SymplecticGeometry.Floer.markedModuli.exists_strictMono_restrictMarks_eq_and_eq`: two
@@ -72,6 +81,9 @@ points is chosen by `TauCeti.exists_seq_of_mem_innerLimit`.
 * `SymplecticGeometry.Floer.MarkedTrajectory.exists_tendsto_toCurve`: points of the punctured
   domains whose images on the universal curve tend to the point of a given point of the limit
   curve that is neither a node nor `x⁻`, `x⁺`.
+* `SymplecticGeometry.Floer.MarkedTrajectory.isTrivialComponent_vertexEquiv_of_isContractedBy`:
+  a component of the common limit curve collapsed by one contraction and kept by the other is
+  sent to a trivial component of the second limit.
 
 ## References
 
@@ -314,38 +326,6 @@ theorem mem_range_punctureLoop_of_mapClusterPt_contraction
     (hj ▸ tendsto_toCurve_restrictMarks hys f hz) hy
 
 end MarkedTrajectory
-
-namespace Trajectory
-
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : Trajectory σ p q)
-
-/-- **A point of the loop over a puncture is determined by its coordinate `t`.** Two points of the
-loop `x.punctureLoop j` with the same second component in the circle are equal: the loop of the
-orbit is closed, so the values at `0` and `1` agree. -/
-theorem punctureLoop_eq_of_fst_snd_eq (j : Fin (x.domain.length + 2)) {a b : unitInterval}
-    (h : (x.punctureLoop j a).2.1 = (x.punctureLoop j b).2.1) :
-    x.punctureLoop j a = x.punctureLoop j b := by
-  rw [fst_snd_punctureLoop, fst_snd_punctureLoop] at h
-  -- Each parameter can be moved into `[0, 1)` without changing the point of the loop or its
-  -- class in the circle.
-  have hnorm (c : unitInterval) : ∃ c' : unitInterval, (c' : ℝ) < 1 ∧
-      ((c' : ℝ) : AddCircle (1 : ℝ)) = (c : ℝ) ∧ x.punctureLoop j c' = x.punctureLoop j c := by
-    rcases eq_or_lt_of_le c.property.2 with hc | hc
-    · obtain rfl : c = 1 := Subtype.ext hc
-      refine ⟨0, by simp, by simpa using (AddCircle.coe_period (p := (1 : ℝ))).symm, ?_⟩
-      rw [punctureLoop_apply, punctureLoop_apply, Path.source, Path.target]
-      simpa using (AddCircle.coe_period (p := (1 : ℝ))).symm
-    · exact ⟨c, hc, rfl, rfl⟩
-  obtain ⟨a', ha', haa', hfa⟩ := hnorm a
-  obtain ⟨b', hb', hbb', hfb⟩ := hnorm b
-  have : Fact ((0 : ℝ) < 1) := ⟨one_pos⟩
-  have hab : a' = b' := Subtype.ext ((AddCircle.coe_eq_coe_iff_of_mem_Ico (a := 0)
-    ⟨a'.property.1, by rw [zero_add]; exact ha'⟩ ⟨b'.property.1, by rw [zero_add]; exact hb'⟩).1
-      (haa'.trans (h.trans hbb'.symm)))
-  rw [← hfa, ← hfb, hab]
-
-end Trajectory
 
 namespace MarkedTrajectory
 

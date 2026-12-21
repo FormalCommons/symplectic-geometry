@@ -529,6 +529,30 @@ theorem snd_snd_punctureLoop (j : Fin (x.domain.length + 2)) (t : unitInterval) 
     (x.punctureLoop j t).2.2 = simplexVertexPt n (x.orbit j).1 := by
   rw [punctureLoop_apply]
 
+/-- **A point of the loop over a puncture is determined by its coordinate `t`.** Two points of the
+loop `x.punctureLoop j` with the same second component in the circle are equal: the loop of the
+orbit is closed, so the values at `0` and `1` agree. -/
+theorem punctureLoop_eq_of_fst_snd_eq (j : Fin (x.domain.length + 2)) {a b : unitInterval}
+    (h : (x.punctureLoop j a).2.1 = (x.punctureLoop j b).2.1) :
+    x.punctureLoop j a = x.punctureLoop j b := by
+  rw [fst_snd_punctureLoop, fst_snd_punctureLoop] at h
+  -- Each parameter can be moved into `[0, 1)` without changing the point of the loop or its
+  -- class in the circle.
+  have hnorm (c : unitInterval) : ∃ c' : unitInterval, (c' : ℝ) < 1 ∧
+      ((c' : ℝ) : AddCircle (1 : ℝ)) = (c : ℝ) ∧ x.punctureLoop j c' = x.punctureLoop j c := by
+    rcases eq_or_lt_of_le c.property.2 with hc | hc
+    · obtain rfl : c = 1 := Subtype.ext hc
+      refine ⟨0, by simp, by simpa using (AddCircle.coe_period (p := (1 : ℝ))).symm, ?_⟩
+      rw [punctureLoop_apply, punctureLoop_apply, Path.source, Path.target]
+      simpa using (AddCircle.coe_period (p := (1 : ℝ))).symm
+    · exact ⟨c, hc, rfl, rfl⟩
+  obtain ⟨a', ha', haa', hfa⟩ := hnorm a
+  obtain ⟨b', hb', hbb', hfb⟩ := hnorm b
+  have hab : a' = b' := Subtype.ext ((AddCircle.coe_eq_coe_iff_of_mem_Ico (a := 0)
+    ⟨a'.property.1, by rw [zero_add]; exact ha'⟩ ⟨b'.property.1, by rw [zero_add]; exact hb'⟩).1
+      (haa'.trans (h.trans hbb'.symm)))
+  rw [← hfa, ← hfb, hab]
+
 /-- At `s → -∞` the map `w` on the cylinder `i`, in the coordinates `(s, t)`, converges, jointly
 in `t`, to the loop over the puncture `i`. -/
 theorem tendsto_map_cylinderPoint_atBot (i : Fin (x.domain.length + 1)) (t : unitInterval) :
