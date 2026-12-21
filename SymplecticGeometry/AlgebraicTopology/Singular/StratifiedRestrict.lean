@@ -23,9 +23,9 @@ proof of Proposition 6.2.3 are `T = Iic t`, the closed stratum `M^{≤t}`, and `
 boundary `M^{<t}`. This file passes the data of the stratified chains along a family,
 `SymplecticGeometry.stratifiedChainsAlong`, and of those at a point,
 `SymplecticGeometry.stratifiedChains`, from `M` to `σ ⁻¹' T`. The restriction of the stratified
-chains to a closed stratum built from these data,
-`SymplecticGeometry.stratifiedChainsAlongRestrictIic`, and its case at a point,
-`SymplecticGeometry.stratifiedChainsRestrictIic`, are in `StratifiedChains/AlongRestrict.lean`.
+chains to the preimage of a lower set of strata built from these data,
+`SymplecticGeometry.stratifiedChainsAlongRestrict`, and its case at a point,
+`SymplecticGeometry.stratifiedChainsRestrict`, are in `StratifiedChains/AlongRestrict.lean`.
 
 * `SymplecticGeometry.StratumLines.restrictPreimage L T`: the lines of `L` on the strata in `T`,
   with the same coboundaries. Its sign condition is that of `L`, since a stratum of `σ ⁻¹' T` is
@@ -298,8 +298,8 @@ theorem stratumPairAlongRestrictPreimageIso_hom_comp_stratumPairAlongMap {K₁ K
         stratumPairAlongMap K₁ K₂ (Subtype.coe_le_coe.2 hst) hK =
       stratumPairAlongMap K₁' K₂' hst hK' ≫
         (stratumPairAlongRestrictPreimageIso σ hT K₂ K₂' t hKK'₂ hK'K₂).hom := by
-  rw [stratumPairAlongMap_def, stratumPairAlongMap_def]
-  exact TopPair.ofInclusionMap_comp_ofInclusionMap_eq _ _ _ _ _ _ _ _ fun _ ↦ rfl
+  refine TopPair.hom_ext_of_fst _ (TopCat.ext fun x ↦ Subtype.ext ?_)
+  simp [TopPair.Hom.fst_comp, stratumPairAlongMap_fst]
 
 end Pairs
 
@@ -765,8 +765,7 @@ theorem restrictPreimagePairMap_comp_ofSubsetComplSingletonIsoOfEq_hom (s : T) :
       ConcreteCategory.comp_apply, TopCat.restrictPreimagePairMap_fst_apply,
       stratumPairToBoundary_fst, TopCat.ofHom_apply]
     refine Subtype.ext ?_
-    rw [ContinuousMap.inclusion_apply_coe, TopPair.ofSubsetComplSingletonIsoOfEq_hom_fst_apply,
-      stratumPairAlongRestrictPreimageIso_hom_fst_apply])
+    simp)
 
 section Chains
 

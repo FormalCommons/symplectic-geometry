@@ -11,6 +11,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import TauCeti.Analysis.Normed.Operator.Surjective
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
+import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
 
 /-!
@@ -121,16 +122,12 @@ theorem eventually_range_mfderiv_sup_range_eq_top {f : P × X → M} {ι : N →
       (FiberBundle.mem_baseSet_trivializationAt' z₀)
       (FiberBundle.mem_baseSet_trivializationAt' y₀)
       (FiberBundle.mem_baseSet_trivializationAt' (ι y₀)) hfy).2 htr
-  filter_upwards [hCc.preimage_mem_nhds (TauCeti.isOpen_setOf_surjective.mem_nhds hC₀),
-    (continuous_snd.comp continuous_fst).continuousAt.preimage_mem_nhds
-      ((trivializationAt E (TangentSpace I) z₀).open_baseSet.mem_nhds
-        (FiberBundle.mem_baseSet_trivializationAt' z₀)),
-    continuousAt_snd.preimage_mem_nhds
-      ((trivializationAt E' (TangentSpace IN) y₀).open_baseSet.mem_nhds
-        (FiberBundle.mem_baseSet_trivializationAt' y₀)),
-    (hι.continuousAt.comp continuousAt_snd).preimage_mem_nhds
-      ((trivializationAt F (TangentSpace J) (ι y₀)).open_baseSet.mem_nhds
-        (FiberBundle.mem_baseSet_trivializationAt' (ι y₀)))]
+  filter_upwards [hCc.eventually_mem (TauCeti.isOpen_setOf_surjective.mem_nhds hC₀),
+    (continuousAt_snd.comp continuousAt_fst).eventually_mem_baseSet_trivializationAt E
+      (TangentSpace I),
+    continuousAt_snd.eventually_mem_baseSet_trivializationAt E' (TangentSpace IN),
+    (hι.continuousAt.comp continuousAt_snd).eventually_mem_baseSet_trivializationAt F
+      (TangentSpace J)]
     with x hC hx hy hιy hfx
   exact (surjective_coprod_inTangentCoordinates_iff hfy hx hy hιy hfx).1 hC
 
