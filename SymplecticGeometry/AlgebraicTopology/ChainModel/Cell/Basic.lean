@@ -181,11 +181,17 @@ theorem e_symm_mem_realizationPolyhedron_subcomplex_top (x : X) :
       AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K (X.subcomplex ⊤) :=
   (X.stratum_le_iff x ⊤).mp le_top
 
+/-- A point lies in the closed stratum of `s` exactly when the support of its barycentric
+coordinates is a face of the subcomplex of `s`. -/
+theorem stratum_le_iff_support_mem (x : X) (s : X.Idx) :
+    X.stratum x ≤ s ↔ (X.triangulation.e.symm x).val.support ∈ X.subcomplex s :=
+  (X.stratum_le_iff x s).trans AbstractSimplicialComplex.mem_realizationPolyhedron
+
 /-- The barycentric coordinates of each point of a cell are supported on a face of the
 subcomplex of the point's own stratum. -/
 theorem support_e_symm_mem_subcomplex_stratum (x : X) :
     (X.triangulation.e.symm x).val.support ∈ X.subcomplex (X.stratum x) :=
-  AbstractSimplicialComplex.mem_realizationPolyhedron.mp ((X.stratum_le_iff x _).mp le_rfl)
+  (X.stratum_le_iff_support_mem x _).mp le_rfl
 
 /-- Every face `σ` of the triangulating complex of a cell is the support of the barycentric
 coordinates of some point `x`, and the stratum of such a point lies below `s` exactly when `σ`
@@ -197,8 +203,7 @@ theorem exists_support_eq {σ : Finset X.triangulation.ι}
   obtain ⟨y, hy⟩ := AbstractSimplicialComplex.exists_support_eq hσ
   have hx : (X.triangulation.e.symm (X.triangulation.e y)).val.support = σ := by
     rw [Homeomorph.symm_apply_apply, hy]
-  exact ⟨X.triangulation.e y, hx, fun s => hx ▸
-    (X.stratum_le_iff _ s).trans AbstractSimplicialComplex.mem_realizationPolyhedron⟩
+  exact ⟨X.triangulation.e y, hx, fun s => hx ▸ X.stratum_le_iff_support_mem _ s⟩
 
 /-- The subcomplexes of the strata of a cell are monotone in the stratum. -/
 theorem subcomplex_mono {s t : X.Idx} (hst : s ≤ t) : X.subcomplex s ≤ X.subcomplex t := by
@@ -251,10 +256,9 @@ def face (s : X.Idx) : PLCell.{u} where
     (OrderedTriangulation.mem_restrict_K_iff _ _ _ σ).mpr <| X.subcomplex_mono t.property <|
       (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ σ).mp hσ
   stratum_le_iff x t := by
-    refine Subtype.coe_le_coe.symm.trans ((X.stratum_le_iff x t).trans ?_)
+    refine Subtype.coe_le_coe.symm.trans ((X.stratum_le_iff_support_mem x t).trans ?_)
     refine Iff.trans ?_ AbstractSimplicialComplex.mem_realizationPolyhedron.symm
-    rw [AbstractSimplicialComplex.mem_realizationPolyhedron,
-      ← X.triangulation.map_support_restrict_e_symm (X.subcomplex_le s)
+    rw [← X.triangulation.map_support_restrict_e_symm (X.subcomplex_le s)
         (A := X.stratum ⁻¹' Iic s) (X.preimage_Iic s) x]
     exact (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ _).symm
   closure_preimage_singleton t := by
