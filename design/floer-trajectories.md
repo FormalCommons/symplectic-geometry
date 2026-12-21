@@ -379,9 +379,10 @@ need `Stratum/AtlasIndex.lean` of *Flow category diagrams*, are in
   Floer equation on each cylinder for $(J,H)$ at $\ell_i(s)$, holomorphic
   spheres for $J$ at the point of attachment, limits $\gamma_i$ at the ends
   of the cylinders running from $q$ to $p$, and the disc classes glued
-  along the chain (through `DiscClass`). API: `Floer.Trajectory.map w`
-  (the map to $X=M\times S^1\times\Delta^n$ of `4YYDM`, defined here since
-  isomorphisms use it), `Floer.Trajectory.Iso` (a Tau Ceti
+  along the chain (through `DiscClass`). API: `Floer.PreTrajectory.map w`
+  (the map to $X=M\times S^1\times\Delta^n$ of `4YYDM`, defined with
+  `PreTrajectory` in `Trajectory/PreTrajectory.lean` since isomorphisms
+  use it), `Floer.PreTrajectory.Iso` (a Tau Ceti
   `NodalGluing.AuxiliaryIso` of the domains, with `x^±` as ordered marks and
   no auxiliary ones, such that $w'\circ\iota=w$; on a cylinder it is then a
   translation in $s$, carried along by $\ell_i$), `Floer.Trajectory.IsStable`
