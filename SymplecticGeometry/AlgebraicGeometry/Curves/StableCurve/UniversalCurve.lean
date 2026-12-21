@@ -993,9 +993,11 @@ def fiberHomeomorph (hC : C.IsStable) :
     GluedCurve C.data ≃ₜ proj (C.three_le_card_of_isStable hC) ⁻¹' {C.toModuli hC} :=
   (continuous_toFiber hC).homeoOfEquivCompactToT2 (f := Equiv.ofBijective _ (toFiber_bijective hC))
 
+-- Not `@[simp]`, so that `proj_fiberHomeomorph` can be: once `fiberHomeomorph hC x` is unfolded,
+-- `hC` occurs only in proofs, from which `simp` cannot recover it to rewrite with
+-- `proj_toModuli_addMark`.
 /-- The value of `fiberHomeomorph` at `x` is `toFiber hC x`, the point of the tree `C.addMark x`
 with a new mark at `x` (`coe_toFiber`). -/
-@[simp]
 theorem fiberHomeomorph_apply (hC : C.IsStable) (x : GluedCurve C.data) :
     fiberHomeomorph hC x = toFiber hC x :=
   (rfl)
@@ -1038,6 +1040,7 @@ theorem fiberHomeomorph_mark (hC : C.IsStable) (i : L) :
 
 /-- **`fiberHomeomorph` lands in the fibre.** For a stable tree of spheres `C`, `proj` sends the
 image under `fiberHomeomorph` of each point of the glued curve to the point of `C`. -/
+@[simp]
 theorem proj_fiberHomeomorph (hC : C.IsStable) (x : GluedCurve C.data) :
     proj (C.three_le_card_of_isStable hC) (fiberHomeomorph hC x) = C.toModuli hC :=
   (fiberHomeomorph hC x).property
