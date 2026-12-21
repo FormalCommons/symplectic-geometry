@@ -20,7 +20,8 @@ of `φ j` at `W` are equal once the sections over `V` and over `W` are identifie
 their common image (`TopCat.Sheaf.AgreeOnOverlaps`). Such a family is the family of restrictions
 of a unique morphism `F ⟶ G` (`TopCat.Sheaf.glueHom`, `TopCat.Sheaf.sheafRestrict_map_glueHom` and
 `TopCat.Sheaf.hom_ext_of_isOpenCover`), and that morphism is an isomorphism when every `φ i` is
-one (`TopCat.Sheaf.isIso_glueHom`).
+one (`TopCat.Sheaf.isIso_glueHom`); so isomorphisms of the restrictions that agree on the
+overlaps glue to an isomorphism `F ≅ G` (`TopCat.Sheaf.glueIso`).
 
 The images in `X` of the opens of the members `U i` are the opens of `X` that lie in some `U i`,
 and they form a basis of the topology of `X`
@@ -45,6 +46,8 @@ through the same isomorphisms, is that of `φ i` (`TopCat.Sheaf.stalkFunctor_map
   open cover agrees on the overlaps.
 * `TopCat.Sheaf.glueHom`: the morphism `F ⟶ G` glued from morphisms of the restrictions to the
   members of an open cover that agree on the overlaps.
+* `TopCat.Sheaf.glueIso`: the isomorphism `F ≅ G` glued from isomorphisms of the restrictions to
+  the members of an open cover whose morphisms agree on the overlaps.
 
 ## Main results
 
@@ -196,6 +199,20 @@ instance isIso_glueHom [∀ i, IsIso (φ i)] : IsIso (glueHom hU φ hφ) := by
     fun p ↦ ?_
   rw [glueHom_hom_app]
   exact NatIso.isIso_app_of_isIso _ _
+
+/-- The isomorphism `F ≅ G` glued from isomorphisms `φ i` of the restrictions of `F` and `G` to
+the members of an open cover `U` whose morphisms agree on the overlaps. -/
+noncomputable def glueIso (hU : IsOpenCover U)
+    (φ : ∀ i, (U i).sheafRestrict.obj F ≅ (U i).sheafRestrict.obj G)
+    (hφ : AgreeOnOverlaps fun i ↦ (φ i).hom) : F ≅ G :=
+  asIso (glueHom hU (fun i ↦ (φ i).hom) hφ)
+
+@[simp]
+theorem glueIso_hom (hU : IsOpenCover U)
+    (φ : ∀ i, (U i).sheafRestrict.obj F ≅ (U i).sheafRestrict.obj G)
+    (hφ : AgreeOnOverlaps fun i ↦ (φ i).hom) :
+    (glueIso hU φ hφ).hom = glueHom hU (fun i ↦ (φ i).hom) hφ :=
+  (rfl)
 
 end TopCat.Sheaf
 
