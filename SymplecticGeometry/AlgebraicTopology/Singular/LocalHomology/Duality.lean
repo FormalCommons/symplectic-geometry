@@ -81,8 +81,6 @@ compact space `OnePoint X`. The statements have not yet been restated through th
 * `SymplecticGeometry.isZero_compactCoverCechCohomology_onePointOrientationRelBoundarySheaf` and
   `SymplecticGeometry.isZero_cechCohomology_onePointOrientationRelBoundarySheaf`: the Čech
   cohomology of `ι_! i^* 𝔬_(M rel ∂)` on `OnePoint X` vanishes in degrees above `n + 1`.
-* `SymplecticGeometry.isZero_localHomology_of_isClosed_of_add_one_lt`: the local homology
-  `Hₘ(M, M ∖ X)` vanishes for `m > n + 1`.
 * `SymplecticGeometry.isZero_localHomology_of_isClosed_of_lt`: for a closed subset `X` of a
   Hausdorff `n`-manifold `M` without boundary, the local homology `Hₘ(M, M ∖ X)` vanishes for
   `m > n`.
@@ -182,27 +180,6 @@ lemma relativeConeHomologyIsoCompactCoverCechCohomology_cechCohomology_def
 
 section Empty
 
-attribute [local instance] chartedSpaceHalfSpace in
-/-- **Local homology along a closed subset vanishes above the dimension.** For a closed subset
-`X` of a Hausdorff `(n + 1)`-manifold with boundary `M`, coefficients in a module `S` and
-`m > n + 1`, the local homology `Hₘ(M, M ∖ X; S)` vanishes. It is the cohomology in the negative
-degree `n + 1 - m` of the global sections of the local chains along `X` on `OnePoint X`
-(`localChainKPresheafOnePointPreimageHomologyIso`), which are pure
-(`TauCeti.isPure_localChainKPresheaf_onePointPreimage_halfSpace`, in the charts
-`chartedSpaceHalfSpace`) and so exact in negative degrees (Tau Ceti's
-`TopCat.KPresheaf.IsPure.exactAt_of_neg`, Pardon's Lemma A.5.3). With
-`localHomologyIsoCompactCoverCechCohomology`, this is the case `N = ∅` of the duality in the
-negative Čech degrees. -/
-theorem isZero_localHomology_of_isClosed_of_add_one_lt {Λ : Type w} [Ring Λ]
-    (S : ModuleCat.{w} Λ) (hX : IsClosed X) {m : ℕ} (hm : n + 1 < m) :
-    IsZero (TauCeti.localHomology S X m) :=
-  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
-  have := hX.weaklyLocallyCompactSpace
-  ((TauCeti.isPure_localChainKPresheaf_onePointPreimage_halfSpace S hX
-      (euclideanHalfSpaceFunctional_ne_zero (n + 1)) (by simp)).exactAt_of_neg ⊤
-    (i := ((n + 1 : ℕ) : ℤ) - m) (by omega)).isZero_homology.of_iso
-      (localChainKPresheafOnePointPreimageHomologyIso S _ m rfl).symm
-
 variable {f : StrongDual ℝ E} [ChartedSpace {x : E | 0 ≤ f x} M]
 
 /-- For `N = ∅`, under the hypotheses of `localHomologyIsoCompactCoverCechCohomology` and for
@@ -252,7 +229,7 @@ its boundary, `i : X → M` and `ι : X → OnePoint X` are the inclusions. In t
 that no `m` reaches, the right side vanishes
 (`isZero_compactCoverCechCohomology_onePointOrientationRelBoundarySheaf`), and in the degrees
 `m > n + 1` that no `p` reaches, the left side does
-(`isZero_localHomology_of_isClosed_of_add_one_lt`).
+(`isZero_localHomology_of_isClosed_euclideanHalfSpace`).
 
 This is the case `N = ∅` of `relativeConeHomologyIsoCompactCoverCechCohomology`, the first
 statement of [Pardon2016, Lemma A.6.4 (Lemma A.6.3 in arXiv:1309.2370v4)], with Čech cohomology
@@ -364,7 +341,7 @@ sections of the local chains along `X` on `OnePoint X`
 (`localChainKPresheafOnePointPreimageHomologyIso`), which are pure
 (`TauCeti.isPure_localChainKPresheaf_onePointPreimage`) and so exact in negative degrees
 (`TopCat.KPresheaf.IsPure.exactAt_of_neg`). This is the analogue without boundary of
-`isZero_localHomology_of_isClosed_of_add_one_lt`, with the same proof. -/
+`isZero_localHomology_of_isClosed_euclideanHalfSpace`, with the same proof. -/
 theorem isZero_localHomology_of_isClosed_of_lt {Λ : Type w} [Ring Λ] (S : ModuleCat.{w} Λ)
     (hn : Module.finrank ℝ E = n) (hX : IsClosed X) {m : ℕ} (hm : n < m) :
     IsZero (TauCeti.localHomology S X m) :=

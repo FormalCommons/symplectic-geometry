@@ -406,13 +406,16 @@ The file has the name of Tau Ceti's file. It is in the namespace
 `form₀ : TauCeti.SymplecticForm F`. For the plan's statement, `F` is
 `StdSpace (Fin n)` and `form₀` is `stdForm (Fin n)`.
 
-Milestone: *Darboux theorem with prescribed derivative*. It is Tau Ceti's
-`exists_darbouxChart_mvfderiv_eq`, for a closed form on a boundaryless
-manifold, with `exists_darbouxChart_mvfderiv_eq_of_isInteriorPoint` at an
-interior point. The milestone's other two conclusions are the transition
-lemma below, and, for charts into `StdSpace (Fin n)` at every point, that
-theorem at each point with `A` from the linear Darboux theorem
-`exists_isSymplectomorphism_stdForm`. The
+Milestone: *Darboux theorem with prescribed derivative*, stated as one
+theorem,
+`IsSymplectic.exists_darbouxChart_mvfderiv_eq_and_exists_and_apply_fderiv_transition_eq`,
+for charts into any `(F, form₀)` with
+`finrank ℝ F = finrank ℝ E` on a boundaryless manifold. Its chart with a
+prescribed derivative is Tau Ceti's `exists_darbouxChart_mvfderiv_eq`; its
+transitions are the transition lemma below; its cover is Tau Ceti's
+`IsSymplectic.exists_darbouxChart_of_symplecticForm_of_finrank_eq` at each
+point.
+The
 composition with a linear symplectomorphism is Tau Ceti's private
 `trans_toDiffeomorph_darboux` (`chart.trans L.toDiffeomorph.toPartialDiffeomorph`).
 This file restates it as a public lemma, `trans_toDiffeomorph_darbouxChart`,
@@ -540,8 +543,10 @@ It gives `ψ : ℝ → M ≃ₘ⟮I, I⟯ M`, which item 3 restricts to `Ψ`.
 - *Standard model*, merged, only for the plan's case `F = StdSpace (Fin n)`
   of `Darboux.lean`. The general statement does not mention it.
 
-Mathlib and Tau Ceti were searched, at the pinned versions, for each result
-above. Tau Ceti has the relative theorem with prescribed first derivative
+Mathlib and Tau Ceti were searched, at the versions pinned when this file was written
+(Tau Ceti `e0e414ce5752`), for each result
+above; what it says Tau Ceti has was updated at Tau Ceti `9417c6f053b8`
+(#22293). Tau Ceti has the relative theorem with prescribed first derivative
 for compact and non-compact submanifolds, Darboux charts with and without a
 prescribed derivative, Moser's theorem over `ℝ` with given primitives, and
 the time-one relative theorem. Symplectic transition derivatives, Moser

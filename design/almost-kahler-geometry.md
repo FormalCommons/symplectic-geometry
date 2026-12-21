@@ -14,9 +14,9 @@ also equation (7) of Apostolov–Drăghici [ApostolovDraghici2003], §3.3.
 Paths of new files are under `SymplecticGeometry/`. Tau Ceti paths are
 relative to `.lake/packages/TauCeti/TauCeti/` and Mathlib paths to
 `.lake/packages/mathlib/Mathlib/`. All declarations of Tau Ceti and
-Mathlib named below were checked against the pinned versions, and the
-statements of *Main results* were checked to elaborate there, with the
-proofs left out. Throughout, `I : ModelWithCorners ℝ E H` with
+Mathlib named below were checked, when they were added here, against the
+versions then pinned: at first Tau Ceti `e0e414ce5752`. The statements of
+*Main results* were checked to elaborate there, with the proofs left out. Throughout, `I : ModelWithCorners ℝ E H` with
 `[FiniteDimensional ℝ E]` and `[IsManifold I ∞ M]`; boundary is allowed,
 since nothing below uses charts. `σ : TauCeti.SmoothTwoForm I M` is the
 two-form, called $\omega$ on the page (in Lean, `ω` is notation once

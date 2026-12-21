@@ -234,6 +234,33 @@ theorem stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_h
       (U.sheafRestrict.obj F).obj W hx _).trans <|
       (G.map_comp _ _).symm.trans (congrArg G.map (germ_sheafRestrictStalkIso_hom U F W x hx))).symm
 
+/-- `stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom` for the inverse:
+read through the same identifications of stalks, the stalk map at `x` of the isomorphism
+`(G ∘ F)|_U ≅ G ∘ F|_U` is also the identity of `G(F_x)`. It is stated with the stalk map
+first, so that its `_assoc` form rewrites a composite that starts with it. -/
+@[reassoc]
+theorem stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_inv_app_hom
+    (F : X.Sheaf A) :
+    (TopCat.Presheaf.stalkFunctor B (X := TopCat.of U) x).map
+        ((U.isOpenEmbedding_ofHom_val.functor.sheafPushforwardContinuousCompSheafComposeIso G _
+          _).inv.app F).hom ≫
+        (TopCat.Presheaf.stalkCompIso G (X := TopCat.of U) x (U.sheafRestrict.obj F).obj).hom =
+      (U.sheafRestrictStalkIso ((sheafCompose _ G).obj F) x).hom ≫
+        (TopCat.Presheaf.stalkCompIso G (x : X) F.presheaf).hom ≫
+          G.map (U.sheafRestrictStalkIso F x).inv := by
+  rw [← Functor.mapIso_inv, ← Category.assoc (U.sheafRestrictStalkIso _ x).hom]
+  refine (Iso.eq_comp_inv _).2 ?_
+  refine (Category.assoc _ _ _).trans ?_
+  -- `erw`, and `refine` in place of `rw` above: as in
+  -- `stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom`, the objects of
+  -- these composites agree only by unfolding, which `rw` does not see
+  erw [← stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom,
+    ← Functor.map_comp_assoc, ← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id_app]
+  -- the identity of the sheaf is the identity of its presheaf
+  erw [ObjectProperty.FullSubcategory.id_hom, CategoryTheory.Functor.map_id, Category.id_comp]
+  -- the two sides agree only by unfolding, for the same reason
+  rfl
+
 end Stalk
 
 section Ihom
