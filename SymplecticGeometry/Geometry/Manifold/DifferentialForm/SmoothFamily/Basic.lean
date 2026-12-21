@@ -41,8 +41,8 @@ The slice section of a family of slices is smooth (Tau Ceti's
 `TauCeti.contMDiff_mpullback_prodMk_form`). Conversely, if the slice section of `α` is smooth,
 then Tau Ceti's vertical form `TauCeti.verticalForm J` of the family, the form on `N × M` whose
 value at `(t, y)` evaluates `α t` on the components along `M`, is smooth
-(`TauCeti.contMDiffAt_verticalForm_iff`, `TauCeti.SmoothForm.ofSlices`), and its slices are the
-`α t` (Tau Ceti's `TauCeti.mpullback_prodMk_verticalForm`). So a family is
+(`TauCeti.isSmoothForm_verticalForm_of_contMDiff`, `TauCeti.SmoothForm.ofSlices`), and its
+slices are the `α t` (Tau Ceti's `TauCeti.mpullback_prodMk_verticalForm`). So a family is
 smooth exactly when its slice section is (`SymplecticGeometry.isSmoothFamily_iff_contMDiff`).
 This makes smoothness of a family a local property in `M`, and gives the closure properties of
 smooth families: under the linear operations, multiplication by smooth functions of the parameter
@@ -118,10 +118,11 @@ Families live on `N × M`, the parameter first. A form on `M × N` is turned aro
 
 ## Implementation notes
 
-The form with prescribed slices is smooth by `TauCeti.contMDiffAt_verticalForm_iff`
-(`Geometry/Manifold/DifferentialForm/Vertical.lean`). The constant family is the pullback along
-the projection, whose slices Tau Ceti's `TauCeti.SmoothForm.mpullback_prodMk_mpullback_snd`
-computes. Locality in `M` comes from Tau Ceti's
+The form with prescribed slices is smooth by Tau Ceti's
+`TauCeti.isSmoothForm_verticalForm_of_contMDiff`
+(`TauCeti/Geometry/Manifold/DifferentialForm/Vertical.lean`). The constant family is the
+pullback along the projection, whose slices Tau Ceti's
+`TauCeti.SmoothForm.mpullback_prodMk_mpullback_snd` computes. Locality in `M` comes from Tau Ceti's
 `IsLocalDiffeomorphAt.contMDiffAt_mpullback_form_iff`, applied to `id × (U ↪ W)`, and the proof
 of `SymplecticGeometry.IsSmoothFamily.extendByZero_smul` follows that of Tau Ceti's
 `TauCeti.IsSmoothForm.extendByZero`.
@@ -215,8 +216,8 @@ def ofSlices (α : N → SmoothForm I M F k)
       (sliceSection fun t ↦ (α t).val)) :
     SmoothForm (J.prod I) (N × M) F k :=
   ⟨verticalForm J fun t ↦ (α t).val,
-    IsSmoothForm.mem_smoothBundleForms <| (isSmoothForm_def _ _).mpr fun p ↦
-      (contMDiffAt_verticalForm_iff (fun t ↦ (α t).val) p).mpr (hα p)⟩
+    (isSmoothForm_verticalForm_of_contMDiff <| by
+      rwa [sliceSection_def] at hα).mem_smoothBundleForms⟩
 
 variable {α : N → SmoothForm I M F k}
   {hα : ContMDiff (J.prod I) (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F)) ∞
