@@ -41,6 +41,7 @@ For a hyperbolic operator on a finite-dimensional space, the same splitting is T
 public section
 
 open NormedSpace
+open scoped NNReal
 
 namespace ContinuousLinearMap
 
@@ -52,22 +53,22 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X
 with rate `α > 0`, then the kernel of `P` is the unstable subspace of `A`. This is Tau Ceti's
 `ContinuousLinearMap.range_id_sub_eq_unstableSubspace_of_exponential_bounds`, since the kernel
 of `P` is the range of `1 - P`. -/
-theorem ker_eq_unstableSubspace_of_exponential_bounds {A P : X →L[ℝ] X} {K α : ℝ} (hα : 0 < α)
-    (hP : IsIdempotentElem P) (hAP : Commute A P)
+theorem ker_eq_unstableSubspace_of_exponential_bounds {A P : X →L[ℝ] X} {K α : ℝ≥0}
+    (hα : 0 < α) (hP : IsIdempotentElem P) (hAP : Commute A P)
     (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : X, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : X, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
     P.ker = A.unstableSubspace := by
   rw [IsIdempotentElem.ker_eq_range_one_sub hP, one_def,
-    range_id_sub_eq_unstableSubspace_of_exponential_bounds hα hP hAP hs hu]
+    range_id_sub_eq_unstableSubspace_of_exponential_bounds (NNReal.coe_pos.2 hα) hP hAP hs hu]
 
 /-- If an idempotent `P` commuting with `A` gives an exponential dichotomy of the flow of `A`
 with rate `α > 0`, then the stable and unstable subspaces of `A` are complementary. -/
 theorem isCompl_stableSubspace_unstableSubspace_of_exponential_bounds {A P : X →L[ℝ] X}
-    {K α : ℝ} (hα : 0 < α) (hP : IsIdempotentElem P) (hAP : Commute A P)
+    {K α : ℝ≥0} (hα : 0 < α) (hP : IsIdempotentElem P) (hAP : Commute A P)
     (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : X, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : X, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
     IsCompl A.stableSubspace A.unstableSubspace := by
-  rw [← range_eq_stableSubspace_of_exponential_bounds hα hP hAP hs hu,
+  rw [← range_eq_stableSubspace_of_exponential_bounds (NNReal.coe_pos.2 hα) hP hAP hs hu,
     ← ker_eq_unstableSubspace_of_exponential_bounds hα hP hAP hs hu]
   exact IsIdempotentElem.isCompl hP
 

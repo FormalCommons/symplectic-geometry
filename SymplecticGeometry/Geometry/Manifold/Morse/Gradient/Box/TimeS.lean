@@ -287,7 +287,7 @@ theorem exists_boxEstimates_comp_negGradientFlow_comp_symm
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨K, α, hα, hs, hu⟩ := B.exists_dichotomy
   obtain ⟨η₀, hη₀, hbox⟩ := exists_boxEstimates_of_approximatesLinearOn_prodMap
-    (Eₛ := B.stable) (Eᵤ := B.unstable) (NNReal.coe_pos.2 hα) hS
+    (Eₛ := B.stable) (Eᵤ := B.unstable) hα hS
   obtain ⟨r₁, hr₁, happ⟩ := B.exists_approximatesLinearOn_prodMap hc.mem_criticalPoints η₀ hη₀
   have : Nontrivial B.unstable := Submodule.nontrivial_iff_ne_bot.2
     (hc.ne_bot_of_eq_map_ker_of_neg_mgradient g B.coe_A B.isIdempotentElem_P B.commute_A_P hα hs
@@ -338,7 +338,7 @@ theorem exists_boxEstimates_comp_negGradientFlow_neg_comp_symm
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨K, α, hα, hs, hu⟩ := B.exists_dichotomy
   obtain ⟨η₀, hη₀, hbox⟩ := exists_boxEstimates_swap_of_approximatesLinearOn_prodMap
-    (Eₛ := B.stable) (Eᵤ := B.unstable) (NNReal.coe_pos.2 hα) hS
+    (Eₛ := B.stable) (Eᵤ := B.unstable) hα hS
   obtain ⟨r₁, hr₁, happ⟩ := B.exists_approximatesLinearOn_prodMap hc.mem_criticalPoints η₀ hη₀
   have : Nontrivial B.stable := Submodule.nontrivial_iff_ne_bot.2
     (hc.ne_bot_of_eq_map_range_of_neg_mgradient g B.coe_A B.isIdempotentElem_P B.commute_A_P hα
