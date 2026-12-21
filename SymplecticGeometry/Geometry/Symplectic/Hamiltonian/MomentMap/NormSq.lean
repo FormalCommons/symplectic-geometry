@@ -15,10 +15,10 @@ import SymplecticGeometry.LinearAlgebra.BilinearForm.CauchySchwarz
 
 Let `𝔤` be a finite-dimensional real vector space, usually the Lie algebra `GroupLieAlgebra I G`
 of a Lie group `G`, and fix a nondegenerate bilinear form `B` on `𝔤`. A map `μ : M → 𝔤*`, such as
-a moment map, then has a dual `μ_B : M → 𝔤`, Tau Ceti's `TauCeti.lieAlgebraMomentMap B hB μ`,
-characterized by `B (μ_B x) = μ x` (`TauCeti.apply_lieAlgebraMomentMap`), so `μ_B x = K (μ x)`
+a moment map, then has a dual `μ♯ : M → 𝔤`, Tau Ceti's `TauCeti.lieAlgebraMomentMap B hB μ`,
+characterized by `B (μ♯ x) = μ x` (`TauCeti.apply_lieAlgebraMomentMap`), so `μ♯ x = K (μ x)`
 for the inverse `K = (B.toDual hB).symm` of `ξ ↦ B ξ`. The norm square of `μ` is Tau Ceti's
-`TauCeti.momentNormSq μ K`, `x ↦ μ x (K (μ x)) = B (μ_B x) (μ_B x)`
+`TauCeti.momentNormSq μ K`, `x ↦ μ x (K (μ x)) = B (μ♯ x) (μ♯ x)`
 (`SymplecticGeometry.momentNormSq_toDual_symm_eq_apply_lieAlgebraMomentMap`, from Tau Ceti's
 `TauCeti.momentNormSq_toDual_symm`). Tau Ceti also proves that, for a moment map `μ`, it is
 smooth, and computes its derivative and gradient
@@ -27,7 +27,7 @@ smooth, and computes its derivative and gradient
 `TauCeti.SmoothTwoForm.IsMomentMap.mgradient_momentNormSq`); and that it is `G`-invariant when
 `μ` is equivariant for the dual of a representation `ρ` and `K` intertwines that dual with `ρ`
 (`TauCeti.momentNormSq_smul`). This file adds the results that use the form `B`, and the
-behaviour of `μ_B` and of the norm square under `μ ↦ -μ`. None of them uses a Lie bracket on `𝔤`.
+behaviour of `μ♯` and of the norm square under `μ ↦ -μ`. None of them uses a Lie bracket on `𝔤`.
 Usually `B` is an `Ad`-invariant inner product, such as the one that
 `TauCeti.Lie.exists_isSymm_posDef_continuousBilinearMap_adjoint_invariant`
 gives on a compact group; the results take any nondegenerate `B`, and each assumes only what it
@@ -35,10 +35,10 @@ uses. Nothing here uses a symplectic form.
 
 ## Main results
 
-* `SymplecticGeometry.lieAlgebraMomentMap_eq_zero_iff`: `μ_B x` vanishes exactly where `μ x`
+* `SymplecticGeometry.lieAlgebraMomentMap_eq_zero_iff`: `μ♯ x` vanishes exactly where `μ x`
   does.
 * `SymplecticGeometry.momentNormSq_toDual_symm_eq_apply_lieAlgebraMomentMap`: the norm square at
-  `x` is `B (μ_B x) (μ_B x)`.
+  `x` is `B (μ♯ x) (μ♯ x)`.
 * `SymplecticGeometry.momentNormSq_toDual_symm_eq_dualForm`: the norm square is the value of
   Tau Ceti's form `LinearMap.BilinForm.dualForm` on `𝔤*` at `(μ x, μ x)`.
 * `SymplecticGeometry.momentNormSq_nonneg`, `SymplecticGeometry.momentNormSq_eq_zero_iff`: for a
@@ -48,7 +48,7 @@ uses. Nothing here uses a symplectic form.
 * `SymplecticGeometry.abs_apply_le_sqrt_momentNormSq_mul_sqrt`: the Cauchy–Schwarz inequality
   `|μ x ξ| ≤ √(‖μ x‖²) √(B ξ ξ)` for a symmetric nonnegative `B`.
 * `SymplecticGeometry.lieAlgebraMomentMap_neg`, `SymplecticGeometry.momentNormSq_neg`: replacing
-  `μ` by `-μ`, as the sign convention of an equivariant moment map may require, negates `μ_B`
+  `μ` by `-μ`, as the sign convention of an equivariant moment map may require, negates `μ♯`
   and leaves the norm square unchanged; `SymplecticGeometry.momentNormSq_neg'` states the latter
   as an equality of functions.
 
@@ -72,7 +72,7 @@ section LieAlgebraMomentMap
 variable {M 𝔤 : Type*} [AddCommGroup 𝔤] [Module ℝ 𝔤] [FiniteDimensional ℝ 𝔤]
   {B : LinearMap.BilinForm ℝ 𝔤} {hB : B.Nondegenerate} {μ : M → Module.Dual ℝ 𝔤} {x : M}
 
-/-- The vector `μ_B x` of `𝔤` dual to `μ x` under `B` vanishes exactly when `μ x` does. -/
+/-- The vector `μ♯ x` of `𝔤` dual to `μ x` under `B` vanishes exactly when `μ x` does. -/
 @[simp]
 theorem lieAlgebraMomentMap_eq_zero_iff : lieAlgebraMomentMap B hB μ x = 0 ↔ μ x = 0 := by
   rw [lieAlgebraMomentMap_apply, LinearEquiv.map_eq_zero_iff]
@@ -83,7 +83,7 @@ theorem lieAlgebraMomentMap_neg :
     lieAlgebraMomentMap B hB (fun x ↦ -μ x) x = -lieAlgebraMomentMap B hB μ x := by
   simp [lieAlgebraMomentMap_apply]
 
-/-- The norm square of `μ x` for the inverse of `ξ ↦ B ξ` is `B (μ_B x) (μ_B x)`. -/
+/-- The norm square of `μ x` for the inverse of `ξ ↦ B ξ` is `B (μ♯ x) (μ♯ x)`. -/
 theorem momentNormSq_toDual_symm_eq_apply_lieAlgebraMomentMap :
     momentNormSq μ (B.toDual hB).symm x =
       B (lieAlgebraMomentMap B hB μ x) (lieAlgebraMomentMap B hB μ x) := by

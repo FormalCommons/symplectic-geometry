@@ -244,9 +244,10 @@ adjust implicit arguments and instance arguments to what elaborates.
 - `Geometry/Manifold/Riemannian/Gradient/Lojasiewicz.lean`: decision 4 (e).
 - `Geometry/Symplectic/Hamiltonian/MomentMap/LocalNormalForm.lean`:
   decision 4 (c).
-- `Geometry/Symplectic/Hamiltonian/MomentMap/NormSq.lean`: $\mu^\sharp$,
-  and what $\|\mu\|^2$ needs beyond Tau Ceti's `MomentMap/NormSq/Basic.lean`, for
-  any Lie group and any map `μ`.
+- `Geometry/Symplectic/Hamiltonian/MomentMap/NormSq.lean`: lemmas on
+  Tau Ceti's `lieAlgebraMomentMap` ($\mu^\sharp$), and what $\|\mu\|^2$
+  needs beyond Tau Ceti's `MomentMap/NormSq/Basic.lean`, for any Lie group
+  and any map `μ`.
 - In `Geometry/Symplectic/Hamiltonian/MomentMap/KempfNess/`:
   `Basic.lean` (`IsComplexifiedAction`, the stability predicates, the
   gradient of $\langle\mu,\xi\rangle$ and the
