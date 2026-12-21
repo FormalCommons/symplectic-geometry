@@ -19,7 +19,7 @@ equivariant when the structures are restricted along a monoid hom (`EquivariantS
 or pulled back along an equivariant map (`EquivariantStructure.pullback`). For groups, and maps
 `p : Y ⟶ Y'` and `p' : Y' ⟶ Y''` equivariant along `π : G →* G'` and `π' : G' →* G''`, the
 identification `(p ≫ p')^* F'' ≅ p^* p'^* F''` of the two pullbacks of a `G''`-equivariant sheaf,
-given by `TopCat.Sheaf.pullbackComp`, is equivariant; the proof checks
+given by `TopCat.Sheaf.pullbackCompIsoOfEq`, is equivariant; the proof checks
 this on the images of sections under the units of the pullback adjunctions, through
 `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackComp_inv_app`.
 
@@ -293,26 +293,27 @@ private theorem comp_pullbackAction_of_pullbackPushforwardUnit
   exact (congrArg (_ ≫ _ ≫ ·) inner).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _).symm)
 
 /-- The identification `(p ≫ p')^* F'' ≅ p^* p'^* F''` of the two pullbacks of a `G''`-equivariant
-sheaf, the inverse of the isomorphism of `TopCat.Sheaf.pullbackComp`, is equivariant: from the
-structure of the pullback along `p ≫ p'`, equivariant along `π' ∘ π`, to that of the pullback
+sheaf, the inverse of the isomorphism of `TopCat.Sheaf.pullbackCompIsoOfEq`, is equivariant: from
+the structure of the pullback along `p ≫ p'`, equivariant along `π' ∘ π`, to that of the pullback
 along `p` of the pullback along `p'`, restricted along `π`. -/
 theorem IsHom.pullbackComp_inv_app :
     IsHom ((e''.comap (π'.comp π)).pullback (p ≫ p')
         (comp_apply_eq_comp_comp_apply π π' p p' hp hp'))
       (((e''.comap π').pullback p' hp').comap π |>.pullback p hp)
-      ((Sheaf.pullbackComp A p p').inv.app F'') :=
+      ((Sheaf.pullbackCompIsoOfEq A (f := p) (g := p') rfl).inv.app F'') :=
   .of_comp_pullbackAction _ hp _ (comp_pullbackAction_of_pullbackPushforwardUnit hp hp' _
     (Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackComp_inv_app p p' F''))
 
-/-- The isomorphism `p^* p'^* F'' ≅ (p ≫ p')^* F''` of `TopCat.Sheaf.pullbackComp` is
+/-- The isomorphism `p^* p'^* F'' ≅ (p ≫ p')^* F''` of `TopCat.Sheaf.pullbackCompIsoOfEq` is
 equivariant: from the structure of the pullback along `p` of the pullback along `p'`, restricted
 along `π`, to that of the pullback along `p ≫ p'`, equivariant along `π' ∘ π`. -/
 theorem IsHom.pullbackComp_hom_app :
     IsHom (((e''.comap π').pullback p' hp').comap π |>.pullback p hp)
       ((e''.comap (π'.comp π)).pullback (p ≫ p')
         (comp_apply_eq_comp_comp_apply π π' p p' hp hp'))
-      ((Sheaf.pullbackComp A p p').hom.app F'') :=
-  IsHom.inv (φ := ((Sheaf.pullbackComp A p p').app F'').symm) (IsHom.pullbackComp_inv_app hp hp')
+      ((Sheaf.pullbackCompIsoOfEq A (f := p) (g := p') rfl).hom.app F'') :=
+  IsHom.inv (φ := ((Sheaf.pullbackCompIsoOfEq A (f := p) (g := p') rfl).app F'').symm)
+    (IsHom.pullbackComp_inv_app hp hp')
 
 end PullbackComp
 

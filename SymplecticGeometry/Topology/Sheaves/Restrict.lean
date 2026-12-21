@@ -156,7 +156,7 @@ The proof of `IsLocallyConstantIn.pullback` adapts that of Tau Ceti's
 open `V` of `Y` in place of the fibre product of an étale `V ⟶ Y` with `f`. On `f⁻¹(V)`, the
 restriction of `f^* F` is the pullback along `f⁻¹(V) → V` of the restriction of `F` to `V`, by
 `pullbackCompSheafRestrictIsoRestrictPreimage`, which is built from `pullbackCompSheafRestrictIso`,
-`TopCat.Sheaf.pullbackComp` and Mathlib's
+`TopCat.Sheaf.pullbackCompIsoOfEq` and Mathlib's
 `Topology.IsOpenEmbedding.sheafPullbackIso`, and
 the pullback of a constant sheaf is constant by Tau Ceti's
 `CategoryTheory.Functor.sheafPullbackConstantSheafIso`.
@@ -607,7 +607,7 @@ noncomputable def pullbackCompSheafRestrictIsoRestrictPreimage (V : Opens Y) :
   -- both maps send a point `x` of `f⁻¹(V)` to `f x`
   ((Opens.map f).obj V).pullbackCompSheafRestrictIso C f
       (g := TopCat.ofHom (f.hom.restrictPreimage V) ≫ V.inclusion') rfl ≪≫
-    (TopCat.Sheaf.pullbackComp C _ V.inclusion').symm ≪≫
+    (TopCat.Sheaf.pullbackCompIsoOfEq C (f := _) (g := V.inclusion') rfl).symm ≪≫
     Functor.isoWhiskerRight (V.isOpenEmbedding.sheafPullbackIso C) _
 
 variable (C) in
@@ -615,7 +615,7 @@ theorem pullbackCompSheafRestrictIsoRestrictPreimage_def (V : Opens Y) :
     pullbackCompSheafRestrictIsoRestrictPreimage C f V =
       ((Opens.map f).obj V).pullbackCompSheafRestrictIso C f
           (g := TopCat.ofHom (f.hom.restrictPreimage V) ≫ V.inclusion') rfl ≪≫
-        (TopCat.Sheaf.pullbackComp C _ V.inclusion').symm ≪≫
+        (TopCat.Sheaf.pullbackCompIsoOfEq C (f := _) (g := V.inclusion') rfl).symm ≪≫
         Functor.isoWhiskerRight (V.isOpenEmbedding.sheafPullbackIso C) _ :=
   (rfl)
 

@@ -321,7 +321,7 @@ def sliceRestrictPullbackIso :
     (productChartInteriorSource h he).isOpen.locallyCompactSpace
   (Opens.pullbackCompSheafRestrictIso (ModuleCat.{w} k) _ _
       (inclusion'_comp_interiorInclusion h he)).app _ ≪≫
-    ((TopCat.Sheaf.pullbackComp (ModuleCat.{w} k) _ _).app _).symm ≪≫
+    ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).app _).symm ≪≫
     (TopCat.Sheaf.pullback (ModuleCat.{w} k) _).mapIso
       ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso
           (isOpenEmbedding_productChartInteriorSlice h he).injective).app _ ≪≫
@@ -329,7 +329,7 @@ def sliceRestrictPullbackIso :
         ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso
           (Opens.isOpenEmbedding (X := TopCat.of _)
             (productChartInteriorSource h he)).injective).app _).symm) ≪≫
-    (TopCat.Sheaf.pullbackComp (ModuleCat.{w} k) _ _).app _ ≪≫
+    (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).app _ ≪≫
     ((Opens.pullbackCompSheafRestrictIso (ModuleCat.{w} k) _ _
       (zeroSectionInteriorSlice_comp_inclusion' h he).symm).app _).symm
 
@@ -343,7 +343,7 @@ theorem sliceRestrictPullbackIso_def :
     sliceRestrictPullbackIso h he k =
       (Opens.pullbackCompSheafRestrictIso (ModuleCat.{w} k) _ _
           (inclusion'_comp_interiorInclusion h he)).app _ ≪≫
-        ((TopCat.Sheaf.pullbackComp (ModuleCat.{w} k) _ _).app _).symm ≪≫
+        ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).app _).symm ≪≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k) _).mapIso
           ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso
               (isOpenEmbedding_productChartInteriorSlice h he).injective).app _ ≪≫
@@ -352,7 +352,7 @@ theorem sliceRestrictPullbackIso_def :
             ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso
               (Opens.isOpenEmbedding (X := TopCat.of _)
                 (productChartInteriorSource h he)).injective).app _).symm) ≪≫
-        (TopCat.Sheaf.pullbackComp (ModuleCat.{w} k) _ _).app _ ≪≫
+        (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).app _ ≪≫
         ((Opens.pullbackCompSheafRestrictIso (ModuleCat.{w} k) _ _
           (zeroSectionInteriorSlice_comp_inclusion' h he).symm).app _).symm :=
   (rfl)
@@ -375,7 +375,7 @@ private theorem stalk_sliceRestrictPullbackIso_target (y : h.interiorSliceSource
         ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × I'.interior C))).inverse.obj
           (prodOrientationKSheaf k F (I'.interior C) E'))) y).hom ≫
     (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
-      ((TopCat.Sheaf.pullbackComp (ModuleCat.{w} k) _ _).app _ ≪≫
+      ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).app _ ≪≫
         ((Opens.pullbackCompSheafRestrictIso (ModuleCat.{w} k) _ _
           (zeroSectionInteriorSlice_comp_inclusion' h he).symm).app
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × I'.interior C))).inverse.obj
@@ -403,8 +403,9 @@ private theorem stalk_sliceRestrictPullbackIso_target (y : h.interiorSliceSource
     (TopCat.zeroSectionProd F (I'.interior C)).hom _
     (zeroSectionInteriorSlice_comp_inclusion' h he).symm _ y
     ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
-      ((TopCat.Sheaf.pullbackComp (ModuleCat.{w} k) (TopCat.ofHom (zeroSectionInteriorSlice h he))
-        (Opens.inclusion' (X := TopCat.of _) (productChartInteriorSource h he))).inv.app
+      ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+        (f := TopCat.ofHom (zeroSectionInteriorSlice h he))
+        (g := (Opens.inclusion' (X := TopCat.of _) (productChartInteriorSource h he))) rfl).inv.app
         ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × I'.interior C))).inverse.obj
           (prodOrientationKSheaf k F (I'.interior C) E'))).hom)).trans
     ((Category.assoc _ _ _).trans (whisker_eq _
@@ -414,7 +415,7 @@ private theorem stalk_sliceRestrictPullbackIso_target (y : h.interiorSliceSource
   -- the stalk maps of the composite and of its inverse cancel
   have hΦ := Functor.map_inv_hom'
     (sheafToPresheaf _ _ ⋙ TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y)
-    ((TopCat.Sheaf.pullbackComp (ModuleCat.{w} k) _ _).app _ ≪≫
+    ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).app _ ≪≫
       ((Opens.pullbackCompSheafRestrictIso (ModuleCat.{w} k) _ _
         (zeroSectionInteriorSlice_comp_inclusion' h he).symm).app
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × I'.interior C))).inverse.obj
@@ -448,8 +449,9 @@ private theorem stalk_sliceRestrictPullbackIso_target (y : h.interiorSliceSource
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × I'.interior C))).inverse.obj
               (prodOrientationKSheaf k F (I'.interior C) E'))).hom.hom ≫
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
-        ((TopCat.Sheaf.pullbackComp (ModuleCat.{w} k) (TopCat.ofHom (zeroSectionInteriorSlice h he))
-          (Opens.inclusion' (X := TopCat.of _) (productChartInteriorSource h he))).app
+        ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+          (f := TopCat.ofHom (zeroSectionInteriorSlice h he))
+          (g := (Opens.inclusion' (X := TopCat.of _) (productChartInteriorSource h he))) rfl).app
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × I'.interior C))).inverse.obj
               (prodOrientationKSheaf k F (I'.interior C) E'))).inv.hom :=
     (eqToHom_comp_iff _ _ _).1 K.symm
@@ -658,7 +660,7 @@ theorem stalkFunctor_map_sliceRestrictPullbackIso_hom (y : h.interiorSliceSource
   have hsplit : (sliceRestrictPullbackIso h he k).hom.hom =
       ((Opens.pullbackCompSheafRestrictIso (ModuleCat.{w} k) _ _
           (inclusion'_comp_interiorInclusion h he)).app _).hom.hom ≫
-        (((TopCat.Sheaf.pullbackComp (ModuleCat.{w} k) _ _).app _).symm ≪≫
+        (((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).app _).symm ≪≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k) _).mapIso
           ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso
               (isOpenEmbedding_productChartInteriorSlice h he).injective).app _ ≪≫
@@ -667,7 +669,7 @@ theorem stalkFunctor_map_sliceRestrictPullbackIso_hom (y : h.interiorSliceSource
             ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso
               (Opens.isOpenEmbedding (X := TopCat.of _)
                 (productChartInteriorSource h he)).injective).app _).symm) ≪≫
-        ((TopCat.Sheaf.pullbackComp (ModuleCat.{w} k) _ _).app _ ≪≫
+        ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).app _ ≪≫
         ((Opens.pullbackCompSheafRestrictIso (ModuleCat.{w} k) _ _
           (zeroSectionInteriorSlice_comp_inclusion' h he).symm).app _).symm)).hom.hom := by
     rw [sliceRestrictPullbackIso_def, Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom]

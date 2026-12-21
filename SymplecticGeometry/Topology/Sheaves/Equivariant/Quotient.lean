@@ -427,7 +427,7 @@ theorem toInvariantPushforwardPullbackComp_comp_toInvariantPushforwardPullbackCo
           (comp_apply_eq_comp_comp_apply π π' p p' hp hp') q hq ≫
         invariantPushforwardMap (p ≫ p' ≫ q)
           (comp_apply_eq_comp_apply π p (p' ≫ q) hp (comp_apply_eq_comp_apply π' p' q hp' hq))
-          ((Sheaf.pullbackComp (ModuleCat.{u} k) p p').inv.app F'')
+          ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := p) (g := p') rfl).inv.app F'')
           (IsHom.pullbackComp_inv_app hp hp') := by
   -- on sections, both sides send an invariant section of `F''` to its pullback along `p ≫ p'`
   refine Sheaf.hom_ext (NatTrans.ext (funext fun ⟨V⟩ ↦ ?_))
@@ -472,7 +472,7 @@ theorem exists_comp_apply_eq_one_of_comp_apply_eq (hπ : Function.Surjective π)
 /-- `invariantPushforwardPullbackCompIso` composes: for two quotient maps `p` and `p'`, the
 isomorphism for `p'` followed by that for `p` is the isomorphism for `p ≫ p'` followed by the
 isomorphism of invariant pushforwards that the equivariant identification
-`(p ≫ p')^* F'' ≅ p^* p'^* F''` of `TopCat.Sheaf.pullbackComp` induces. The
+`(p ≫ p')^* F'' ≅ p^* p'^* F''` of `TopCat.Sheaf.pullbackCompIsoOfEq` induces. The
 hypotheses for `p ≫ p'` follow from those for `p` and `p'`. -/
 theorem invariantPushforwardPullbackCompIso_trans_invariantPushforwardPullbackCompIso
     (hπ : Function.Surjective π) (hopen : IsOpenMap p) (hsurj : Function.Surjective p)
@@ -488,7 +488,7 @@ theorem invariantPushforwardPullbackCompIso_trans_invariantPushforwardPullbackCo
           (exists_comp_apply_eq_one_of_comp_apply_eq hp hπ horb horb') ≪≫
         invariantPushforwardMapIso (p ≫ p' ≫ q)
           (comp_apply_eq_comp_apply π p (p' ≫ q) hp (comp_apply_eq_comp_apply π' p' q hp' hq))
-          ((Sheaf.pullbackComp (ModuleCat.{u} k) p p').app F'').symm
+          ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := p) (g := p') rfl).app F'').symm
           (IsHom.pullbackComp_inv_app hp hp') := by
   ext1
   rw [Iso.trans_hom, Iso.trans_hom, invariantPushforwardPullbackCompIso_hom,

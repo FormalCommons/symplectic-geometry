@@ -106,7 +106,7 @@ restriction to an open set is needed: `orientationSheafPullbackIso` is then the 
 For local homeomorphisms `f : M → N` and `g : N → P`, these isomorphisms compose
 (`SymplecticGeometry.orientationSheafPullbackIso_comp`): the isomorphism of `g ∘ f` is the
 identification `(g ∘ f)^* O_P ≅ f^* g^* O_P` of
-`TopCat.Sheaf.pullbackComp`, then `f^*` of the isomorphism of `g`, then the
+`TopCat.Sheaf.pullbackCompIsoOfEq`, then `f^*` of the isomorphism of `g`, then the
 isomorphism of `f`. Two morphisms of sheaves agree when they agree on stalks; on stalks the
 identification is the identity, so the right side acts on stalks as the isomorphisms of `g` and
 of `f` in turn
@@ -116,7 +116,7 @@ and the local homology isomorphisms of local homeomorphisms compose
 
 For the identity of `M`, `SymplecticGeometry.orientationSheafPullbackIso_id` shows that
 `orientationSheafPullbackIso` is the identification
-`TopCat.Sheaf.pullbackId` of the sheaf pullback along the identity with the
+`TopCat.Sheaf.pullbackIdIso` of the sheaf pullback along the identity with the
 identity functor. Both are the identity on stalks: the first because the local homology
 isomorphism of the identity is the identity (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_id`), the
 second by `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackId_hom_app`.
@@ -796,7 +796,7 @@ theorem orientationSheafPullbackIso_eq_of_isOpenEmbedding (f : C(M, N))
 
 /-- **Composition law of `orientationSheafPullbackIso`.** For local homeomorphisms `f : M → N` and
 `g : N → P`, the isomorphism `(g ∘ f)^* O_P ≅ O_M` is the identification
-`(g ∘ f)^* O_P ≅ f^* g^* O_P` of `TopCat.Sheaf.pullbackComp`, followed by the
+`(g ∘ f)^* O_P ≅ f^* g^* O_P` of `TopCat.Sheaf.pullbackCompIsoOfEq`, followed by the
 pullback along `f` of the isomorphism `g^* O_P ≅ O_N` and by the isomorphism `f^* O_N ≅ O_M`. -/
 theorem orientationSheafPullbackIso_comp {P : Type w} [TopologicalSpace P] [T2Space P]
     [ChartedSpace E P] (f : C(M, N)) (g : C(N, P)) (hf : IsLocalHomeomorph f)
@@ -805,7 +805,8 @@ theorem orientationSheafPullbackIso_comp {P : Type w} [TopologicalSpace P] [T2Sp
     haveI := ChartedSpace.locallyCompactSpace E N
     haveI := ChartedSpace.locallyCompactSpace E P
     orientationSheafPullbackIso k (g.comp f) (hg.comp hf) (E := E) =
-      (TopCat.Sheaf.pullbackComp (ModuleCat.{w} k) (TopCat.ofHom f) (TopCat.ofHom g)).symm.app
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom f)
+          (g := TopCat.ofHom g) rfl).symm.app
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of P)).inverse.obj
             (TauCeti.orientationKSheaf (ModuleCat.of k k) P E)) ≪≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom f)).mapIso
@@ -835,11 +836,11 @@ theorem orientationSheafPullbackIso_comp {P : Type w} [TopologicalSpace P] [T2Sp
 
 /-- **Identity law of `orientationSheafPullbackIso`.** For the identity of `M`, the isomorphism
 `(𝟙 M)^* O_M ≅ O_M` is the identification of the sheaf pullback along the identity with the
-identity functor, `TopCat.Sheaf.pullbackId`, at `O_M`. -/
+identity functor, `TopCat.Sheaf.pullbackIdIso`, at `O_M`. -/
 theorem orientationSheafPullbackIso_id (hid : IsLocalHomeomorph (ContinuousMap.id M)) :
     haveI := ChartedSpace.locallyCompactSpace E M
     orientationSheafPullbackIso k (ContinuousMap.id M) hid (E := E) =
-      (TopCat.Sheaf.pullbackId (ModuleCat.{w} k) (TopCat.of M)).app
+      (TopCat.Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of M)).app
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).inverse.obj
             (TauCeti.orientationKSheaf (ModuleCat.of k k) M E)) := by
   have := ChartedSpace.locallyCompactSpace E M
@@ -1066,14 +1067,15 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_modelWithCornersSel
 /-- **Composition law of `orientationSheafPullbackIsoOfIsLocalHomeomorph`.** For local
 homeomorphisms `f : M → N` and `g : N → P` of spaces charted with corners on `E`, with models
 `I`, `I'` and `I''`, the isomorphism `(g ∘ f)^* 𝔬_P ≅ 𝔬_M` of orientation sheaves is the
-identification `(g ∘ f)^* 𝔬_P ≅ f^* g^* 𝔬_P` of `TopCat.Sheaf.pullbackComp`, followed by the
+identification `(g ∘ f)^* 𝔬_P ≅ f^* g^* 𝔬_P` of `TopCat.Sheaf.pullbackCompIsoOfEq`, followed by the
 pullback along `f` of the isomorphism `g^* 𝔬_P ≅ 𝔬_N` and by the isomorphism `f^* 𝔬_N ≅ 𝔬_M`. -/
 theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_comp {P : Type w} [TopologicalSpace P]
     [T2Space P] {H'' : Type*} [TopologicalSpace H''] (I'' : ModelWithCorners ℝ E H'')
     [ChartedSpace H'' P] (f : C(M, N)) (g : C(N, P)) (hf : IsLocalHomeomorph f)
     (hg : IsLocalHomeomorph g) :
     orientationSheafPullbackIsoOfIsLocalHomeomorph k I I'' (g.comp f) (hg.comp hf) =
-      (TopCat.Sheaf.pullbackComp (ModuleCat.{w} k) (TopCat.ofHom f) (TopCat.ofHom g)).symm.app
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom f)
+          (g := TopCat.ofHom g) rfl).symm.app
           (orientationSheaf k P I'') ≪≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom f)).mapIso
           (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I'' g hg) ≪≫
@@ -1115,11 +1117,12 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_comp {P : Type w} [Topolo
 /-- **Identity law of `orientationSheafPullbackIsoOfIsLocalHomeomorph`.** For the identity of a
 space `M` charted with corners, the isomorphism `(𝟙 M)^* 𝔬_M ≅ 𝔬_M` of orientation sheaves is
 the identification of the sheaf pullback along the identity with the identity functor,
-`TopCat.Sheaf.pullbackId`, at `𝔬_M`. -/
+`TopCat.Sheaf.pullbackIdIso`, at `𝔬_M`. -/
 theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_id
     (hid : IsLocalHomeomorph (ContinuousMap.id M)) :
     orientationSheafPullbackIsoOfIsLocalHomeomorph k I I (ContinuousMap.id M) hid =
-      (TopCat.Sheaf.pullbackId (ModuleCat.{w} k) (TopCat.of M)).app (orientationSheaf k M I) := by
+      (TopCat.Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of M)).app
+        (orientationSheaf k M I) := by
   have hid' := hid.isLocalHomeomorph_restrictModelWithCornersInterior I I rfl
   refine Iso.ext (orientationSheaf_hom_ext k M I fun x ↦ ?_)
   have hx := orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk k I I (ContinuousMap.id M) hid x
