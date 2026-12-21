@@ -32,9 +32,9 @@ The proof uses that the image of `(y, z)` in the total space is continuous joint
 `z`, flag points included
 (`SymplecticGeometry.CurveChart.Unfolding.continuous_fibreHomeomorph_iso`). At a flag point the
 pullback vanishes by definition (`SymplecticGeometry.StableMap.Datum.pullback_eq_zero_of_mem`);
-elsewhere it is the perturbation at the lift of the image to the smooth locus. The argument is
-that of `SymplecticGeometry.StableMap.Datum.pullbackIsoDeriv_eq_zero`, with the point of the
-curve moving as well as the marks.
+elsewhere it is the perturbation at the lift of the image to the smooth locus. The derivative
+in the marks, `SymplecticGeometry.StableMap.Datum.pullbackIsoDeriv_eq_zero`
+(`Thickening/Regular/Basic.lean`), is proved from the first theorem by fixing the point.
 
 ## References
 
