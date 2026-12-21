@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTerm
-import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.MarkTermDeriv
-import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.MovingPullbackDeriv
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTermDeriv
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MovingPullbackDeriv
 
 /-!
 # The moving terms and the perturbation term of the regular locus have the same derivative

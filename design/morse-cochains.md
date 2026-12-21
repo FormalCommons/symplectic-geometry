@@ -257,20 +257,20 @@ Under `Gradient/`, next to part 75's files on the same flow:
 - `morseCochainsAt g hf R k : Submodule R (morseCochains g hf R)`, the
   families vanishing off index `k`, with `mem_morseCochainsAt`, as
   `TauCeti.orientationLineChainsAt`.
-- `morseCochainsAtEquiv (o : ∀ p, Orientation ℝ (unstableTangent g hf p) (Fin (ind p))) k : morseCochainsAt g hf R k ≃ₗ[R] ({p : criticalPoints 𝓘(ℝ, E) f // ind p = k} →₀ R)`,
+- `morseCochainsAtEquiv R hm (o : ∀ p, Orientation ℝ (unstableTangent g hf p) (Fin (ind p))) k : morseCochainsAt g hf R k ≃ₗ[R] ({p : criticalPoints 𝓘(ℝ, E) f // ind p = k} →₀ R)`,
   evaluation at the chosen orientations, with `_apply`, `_symm_apply`,
   and the effect of reversing the orientations on a set (by
   `Finsupp.signReversal`, as `TauCeti.MorseOrientation.orientationLineEquiv_reverse`).
   It needs `IsMorse 𝓘(ℝ, E) f` for the finiteness of the critical points
   (`TauCeti.IsMorse.finite_criticalPoints_inter`).
-- `morseCochainsAtDualEquiv k : morseCochainsAt g hf R k ≃ₗ[R] Module.Dual R (morseCochainsAt g hf R k)`
-  for commutative `R`: the sum over the critical points of index `k` of
+- `morseCochainsAtDualEquiv R hm k : morseCochainsAt g hf R k ≃ₗ[R] Module.Dual R (morseCochainsAt g hf R k)`
+  for commutative `R` and `hm : IsMorse 𝓘(ℝ, E) f`: the sum over the critical points of index `k` of
   the pairing $(a,b)\mapsto a(o)\,b(o)$ of a line with itself, which does
   not depend on the orientation $o$. `morseCochainsAtDualEquiv_apply` and
   the lemma that a chosen generator goes to its dual basis vector. This
   is the canonical identification of the cochains with the dual of the
   chains that the plan uses.
-- `isZero_morseCochainsAt_of_finrank_lt`: no cochains above $n$.
+- `morseCochainsAt_eq_bot_of_finrank_lt`: no cochains above $n$.
 
 ### `Cochain/TrajectorySign.lean`
 

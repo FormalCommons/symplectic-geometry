@@ -131,6 +131,14 @@ theorem finrank_unstableTangent {p : M} (hp : IsManifoldNondegenerateCriticalPoi
     (Flow.self_mem_unstableSet_iff.2 (negGradientFlow_eq_self g hf hp.mem_criticalPoints))
 
 variable {g hf} in
+/-- At a nondegenerate critical point `p`, the orientations of the unstable tangent space indexed by
+`Fin` of the Morse index are orientations of the whole space: the Morse index is its dimension. -/
+theorem card_fin_manifoldMorseIndex_eq_finrank_unstableTangent {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) :
+    Fintype.card (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) = finrank ℝ (unstableTangent g hf p) := by
+  rw [Fintype.card_fin, finrank_unstableTangent hp]
+
+variable {g hf} in
 /-- **The unstable tangent space at a critical point is the unstable subspace.** At a
 nondegenerate critical point `p` of `f`, the unstable tangent space of the negative gradient flow
 is the unstable subspace of the chart derivative `A` at `p` of `-∇f`. -/
