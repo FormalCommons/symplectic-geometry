@@ -36,6 +36,17 @@ directions:
   the inverse of `fiberEquiv`, is a `(0,1)`-form exactly when it is complex antilinear from
   `(T_x X, j)` to `(T_{f x} M, J)`.
 
+From the last of these follows
+`TauCeti.SmoothAlmostComplexStructure.isRealCauchyRiemannOperator_pullback_fiberEquiv_symm_comp`:
+an operator on the sections of `f^*(TM, J)` of the form
+`ξ ↦ (fiberEquiv x)⁻¹ ∘ L (fiberEquiv ∘ ξ) x` is a real Cauchy–Riemann operator
+(McDuff–Salamon, Definition C.1.5) once `L` takes complex antilinear values, is additive on
+sections differentiable at a point, and satisfies a Leibniz rule with remainder
+`½ J (dg (j v) • η x - dg v • J η x)`. Linearized Cauchy–Riemann operators read in charts have
+this form. Its proof adapts the proof of Tau Ceti's
+`TauCeti.isRealCauchyRiemannOperator_linearizedCauchyRiemannOperator`, which is the case of
+Tau Ceti's linearization of a pseudoholomorphic curve on a Riemann surface.
+
 ## Implementation notes
 
 `pullbackFiberEquivModel` is Tau Ceti's `Bundle.ContinuousComplexStructure.fiberEquiv` with its
@@ -43,6 +54,11 @@ codomain, the fibre of the pullback of `TM`, written as `E'`. The two are the sa
 after unfolding `Bundle.Pullback`, and a composition whose stated codomain differs from the
 inferred one in this way cannot be rewritten with `ContinuousLinearMap.comp_apply`. So a map
 into `E'` built from a fibre of `f^*(TM, J)` is best composed with this equivalence.
+
+## References
+
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  Definition C.1.5.
 -/
 
 public section
@@ -170,6 +186,85 @@ theorem isZeroOneForm_pullback_fiberEquiv_symm_comp_iff
     -- As above, the two sides differ from `hv` only in the type of the vector, the fibre of the
     -- pull-back of `TM` at `x` or the tangent space at `f x`; both are `E'`.
     exact hv
+
+variable [FiniteDimensional ℝ E'] [Fact (Module.finrank ℝ E' = 2 * Module.finrank ℂ G)]
+
+/-- **An operator read in `TM` along `f` through `fiberEquiv` is a real Cauchy–Riemann operator**
+under three conditions on its reading. Given `j`, a smooth almost complex structure of `X`, let `f` be
+`C¹`, and let `L` send each section `η` of `TM` along `f` to a family of real linear maps
+`T_x X → T_{f x} M`. Suppose that
+
+* each `L η x` is complex antilinear from `(T_x X, j x)` to `(T_{f x} M, J (f x))`;
+* `L` is additive at `x` on sections differentiable at `x`;
+* for `g : X → ℝ` and `η` differentiable at `x`, `L (g • η) x v - g x • L η x v` equals
+  `½ J (dg (j v) • η x - dg v • J η x)`.
+
+Then the operator `ξ ↦ (x ↦ (fiberEquiv x)⁻¹ ∘ L (fiberEquiv ∘ ξ) x)` on the sections of the
+complex bundle `f^*(TM, J)` is a real Cauchy–Riemann operator for `j`. -/
+theorem isRealCauchyRiemannOperator_pullback_fiberEquiv_symm_comp [IsManifold IX ∞ X]
+    (J : SmoothAlmostComplexStructure I M) (j : SmoothAlmostComplexStructure IX X) {f : K}
+    (hf : ∀ x, ContMDiffAt IX I 1 f x)
+    (L : (Π x, ((f : X → M) *ᵖ (TangentSpace I)) x) →
+      Π x, TangentSpace IX x →L[ℝ] ((f : X → M) *ᵖ (TangentSpace I)) x)
+    (hanti : ∀ η x, IsComplexAntilinear (j.toEndomorphism x).toLinearMap
+      (J.toEndomorphism (f x)).toLinearMap (L η x).toLinearMap)
+    (hadd : ∀ {η η' : Π x, ((f : X → M) *ᵖ (TangentSpace I)) x} {x : X},
+      MDifferentiableAt IX (IX.prod 𝓘(ℝ, E'))
+        (fun y ↦ TotalSpace.mk' E' (E := (f : X → M) *ᵖ (TangentSpace I)) y (η y)) x →
+      MDifferentiableAt IX (IX.prod 𝓘(ℝ, E'))
+        (fun y ↦ TotalSpace.mk' E' (E := (f : X → M) *ᵖ (TangentSpace I)) y (η' y)) x →
+      L (η + η') x = L η x + L η' x)
+    (hleibniz : ∀ {g : X → ℝ} {η : Π x, ((f : X → M) *ᵖ (TangentSpace I)) x} {x : X},
+      MDifferentiableAt IX 𝓘(ℝ, ℝ) g x →
+      MDifferentiableAt IX (IX.prod 𝓘(ℝ, E'))
+        (fun y ↦ TotalSpace.mk' E' (E := (f : X → M) *ᵖ (TangentSpace I)) y (η y)) x →
+      ∀ v, L (fun y ↦ g y • η y) x v - g x • L η x v =
+        (2⁻¹ : ℝ) • (J.toEndomorphism (f x) (mvfderiv IX g x (j x v) • η x) -
+          J.toEndomorphism (f x) (mvfderiv IX g x v • J.toEndomorphism (f x) (η x)))) :
+    IsRealCauchyRiemannOperator G j fun ξ x ↦
+      (((J.pullbackComplexStructure f).fiberEquiv x).symm :
+        ((f : X → M) *ᵖ (TangentSpace I)) x →L[ℝ] (J.pullbackComplexStructure f).Fiber x).comp
+          (L (fun y ↦ (J.pullbackComplexStructure f).fiberEquiv y (ξ y)) x) := by
+  set Jf := J.pullbackComplexStructure f
+  -- Reading the operator back through `fiberEquiv` gives `L`.
+  have happly (η : Π x, ((f : X → M) *ᵖ (TangentSpace I)) x) (x : X) (v : TangentSpace IX x) :
+      Jf.fiberEquiv x (((Jf.fiberEquiv x).symm :
+        ((f : X → M) *ᵖ (TangentSpace I)) x →L[ℝ] Jf.Fiber x).comp (L η x) v) = L η x v :=
+    (Jf.fiberEquiv x).apply_symm_apply _
+  -- A section of `f^*(TM, J)` differentiable in its complex charts is differentiable in `f *ᵖ TM`.
+  have hdiff {ξ : Π x, Jf.Fiber x} {x : X}
+      (hξ : MDifferentiableAt IX (IX.prod 𝓘(ℝ, G)) (fun y ↦ TotalSpace.mk' G y (ξ y)) x) :=
+    J.mdifferentiableAt_pullbackComplexStructure_section_fiberEquiv G (hf x) hξ
+  refine ⟨fun ξ x ↦ ?_, fun {ξ ξ' x} hξ hξ' ↦ ?_, fun {ξ g x} hξ hg ↦ ?_⟩
+  · refine (isZeroOneForm_pullback_fiberEquiv_symm_comp_iff J j f _).2 ?_
+    rw [almostComplexStructureAt_toLinearMap, almostComplexStructureAt_toLinearMap]
+    exact hanti _ x
+  · have hsum : (fun y ↦ Jf.fiberEquiv y ((ξ + ξ') y)) =
+        (fun y ↦ Jf.fiberEquiv y (ξ y)) + fun y ↦ Jf.fiberEquiv y (ξ' y) :=
+      funext fun y ↦ map_add _ _ _
+    refine ContinuousLinearMap.ext fun v ↦ (Jf.fiberEquiv x).injective ?_
+    rw [add_apply, map_add, happly, happly, happly, hsum,
+      hadd (hdiff hξ) (hdiff hξ')]
+    -- `v` lies in `TangentSpace IX x`, which is `EX` only by definition, so `rw [add_apply]`
+    -- does not match it; the term `add_apply` elaborates against the definition.
+    exact add_apply _ _ v
+  · -- Both sides are `g x • L ξ v + ½ (dg v • ξ x + dg (j v) • J ξ x)`, since `J² = -1`.
+    have hsmul : (fun y ↦ Jf.fiberEquiv y ((g • ξ) y)) = fun y ↦ g y • Jf.fiberEquiv y (ξ y) :=
+      funext fun y ↦ by rw [Pi.smul_apply', map_smul]
+    refine ContinuousLinearMap.ext fun v ↦ (Jf.fiberEquiv x).injective ?_
+    have hL := hleibniz hg (hdiff hξ) v
+    rw [← pullbackComplexStructure_apply J f x] at hL
+    simp only [add_apply, smul_apply, map_add, map_smul,
+      happly, Bundle.ContinuousComplexStructure.fiberEquiv_dbarSMulRight_apply, hsmul]
+    rw [← sub_eq_iff_eq_add', hL]
+    -- With `T = J (f x)` acting on the fibre of `f *ᵖ TM`, the two sides are
+    -- `½ (T (b • u) - T (a • T u))` and `½ (a • u + b • T u)`, which agree since `T² = -1`.
+    have key (T : ((f : X → M) *ᵖ (TangentSpace I)) x →L[ℝ] ((f : X → M) *ᵖ (TangentSpace I)) x)
+        (hT : ∀ u, T (T u) = -u) (a b : ℝ) (u : ((f : X → M) *ᵖ (TangentSpace I)) x) :
+        (2⁻¹ : ℝ) • (T (b • u) - T (a • T u)) = (2⁻¹ : ℝ) • (a • u + b • T u) := by
+      rw [map_smul, map_smul, hT]
+      module
+    exact key _ (Jf.apply_apply x) _ _ _
 
 end Translations
 

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Chart
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.PullbackFiber
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Pullback
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
@@ -88,10 +89,11 @@ added:
   `fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator_apply` adapt
   `TauCeti.linearizedCauchyRiemannOperator` and
   `TauCeti.fiberEquiv_linearizedCauchyRiemannOperator_apply`;
-* `inhomogeneousLinearizedCauchyRiemannOperator_add` and
-  `isRealCauchyRiemannOperator_inhomogeneousLinearizedCauchyRiemannOperator` adapt
-  `TauCeti.isRealCauchyRiemannOperator_linearizedCauchyRiemannOperator`, the former its
-  additivity step;
+* `inhomogeneousLinearizedCauchyRiemannOperator_add` adapts the additivity step of
+  `TauCeti.isRealCauchyRiemannOperator_linearizedCauchyRiemannOperator`;
+* `isRealCauchyRiemannOperator_inhomogeneousLinearizedCauchyRiemannOperator` is an instance of
+  `TauCeti.SmoothAlmostComplexStructure.isRealCauchyRiemannOperator_pullback_fiberEquiv_symm_comp`,
+  whose hypotheses are the antilinearity, additivity and Leibniz rule of the linearization;
 * `inhomogeneousManifoldCauchyRiemannLinearization_fun_smul` is reduced to
   `TauCeti.normalizedManifoldCauchyRiemannLinearization_fun_smul`, since the extra terms see the
   section only through its value at the point;
@@ -507,46 +509,27 @@ theorem isRealCauchyRiemannOperator_inhomogeneousLinearizedCauchyRiemannOperator
       ν.val.tangentHom (x, f x) = 0) :
     IsRealCauchyRiemannOperator G (SmoothAlmostComplexStructure.ofComplexManifold ℂ S)
       (inhomogeneousLinearizedCauchyRiemannOperator f J ν) := by
-  -- A section of `f^*(TM, J)` differentiable in its complex charts is differentiable in `f *ᵖ TM`.
-  have hdiff {ξ : Π x : S, (Jf).Fiber x} {x : S}
-      (hξ : MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, G))
-        (fun y ↦ TotalSpace.mk' G y (ξ y)) x) :=
-    J.mdifferentiableAt_pullbackComplexStructure_section_fiberEquiv G
-      ((f.contMDiff x).of_le (by simp)) hξ
-  refine ⟨fun ξ x ↦ ?_, fun {ξ ξ' x} hξ hξ' ↦
-    inhomogeneousLinearizedCauchyRiemannOperator_add f J G ν hξ hξ', fun {ξ g x} hξ hg ↦ ?_⟩
-  · -- `D ξ (i v) = -J (D ξ v)` is the antilinearity of the linearization at `x`.
-    rw [SmoothAlmostComplexStructure.isZeroOneForm_iff]
-    intro v
-    have h (w : ℂ) := (isComplexAntilinear_inhomogeneousManifoldCauchyRiemannLinearization f J hn
-      ν (fun y ↦ (Jf).fiberEquiv y (ξ y)) (hf x)).apply w
-    simp only [ContinuousLinearMap.coe_coe, ContinuousLinearMap.lsmul_apply, smul_eq_mul] at h
-    apply ((Jf).fiberEquiv x).injective
-    rw [map_neg, (Jf).fiberEquiv_I_smul,
-      fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator_apply,
-      fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator_apply]
-    simp only [SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace,
-      SmoothAlmostComplexStructure.pullbackComplexStructure_apply]
-    exact h v
-  · -- Both sides are `g x • D ξ v + ½ (dg v • ξ x + dg (i v) • J ξ x)`, since `J² = -1`.
-    have hsmul : (fun y ↦ (Jf).fiberEquiv y ((g • ξ) y)) =
-        fun y ↦ g y • (Jf).fiberEquiv y (ξ y) :=
-      funext fun y ↦ by rw [Pi.smul_apply', map_smul]
-    refine ContinuousLinearMap.ext fun v ↦ ((Jf).fiberEquiv x).injective ?_
-    have hL := inhomogeneousManifoldCauchyRiemannLinearization_fun_smul f J ν hg (hdiff hξ) v
-    rw [← SmoothAlmostComplexStructure.pullbackComplexStructure_apply J f x] at hL
-    simp only [add_apply, smul_apply, map_add, map_smul,
-      fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator_apply,
-      Bundle.ContinuousComplexStructure.fiberEquiv_dbarSMulRight_apply, hsmul,
-      SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace]
-    rw [← sub_eq_iff_eq_add', hL]
-    -- With `T = J (f x)` acting on the fibre of `f *ᵖ TM`, the two sides are
-    -- `½ (T (b • u) - T (a • T u))` and `½ (a • u + b • T u)`, which agree since `T² = -1`.
-    have key (T : V x →L[ℝ] V x) (hT : ∀ u, T (T u) = -u) (a b : ℝ) (u : V x) :
-        (2⁻¹ : ℝ) • (T (b • u) - T (a • T u)) = (2⁻¹ : ℝ) • (a • u + b • T u) := by
-      rw [map_smul, map_smul, hT]
-      module
-    exact key _ ((Jf).apply_apply x) _ _ _
+  have hD : inhomogeneousLinearizedCauchyRiemannOperator f J ν = fun ξ x ↦
+      (((Jf).fiberEquiv x).symm : V x →L[ℝ] (Jf).Fiber x).comp
+        (inhomogeneousManifoldCauchyRiemannLinearization f J ν
+          (fun y ↦ (Jf).fiberEquiv y (ξ y)) x) :=
+    funext fun ξ ↦ funext (inhomogeneousLinearizedCauchyRiemannOperator_def f J ν ξ)
+  rw [hD]
+  refine J.isRealCauchyRiemannOperator_pullback_fiberEquiv_symm_comp G _
+    (fun x ↦ (f.contMDiff x).of_le (by simp)) _ (fun ξ x ↦ ?_)
+    (inhomogeneousManifoldCauchyRiemannLinearization_add f J ν) fun hg hξ v ↦ ?_
+  · -- The structure of the Riemann surface is multiplication by `i`.
+    have h := isComplexAntilinear_inhomogeneousManifoldCauchyRiemannLinearization f J hn ν ξ (hf x)
+    refine isComplexAntilinear_of_apply fun v ↦ ?_
+    -- `ofComplexManifold_apply_tangentSpace` is stated for the coercion of the structure to a
+    -- function, which this goal shows unfolded to `toEndomorphism`.
+    have hj : (SmoothAlmostComplexStructure.ofComplexManifold ℂ S).toEndomorphism x v =
+        Complex.I * (show ℂ from v) :=
+      SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace x v
+    rw [ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_coe, hj]
+    exact h.apply v
+  · rw [SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace]
+    exact inhomogeneousManifoldCauchyRiemannLinearization_fun_smul f J ν hg hξ v
 
 end SymplecticGeometry
 
