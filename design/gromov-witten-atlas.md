@@ -242,7 +242,12 @@ Pardon's in general.
   `iso x` from the curve remarked by `x` to `c.fibre (base x)`, the
   identity at the marks' tuple; and smoothness of
   `(x, z) ↦ c.normalizationLift (base x) (iso x z)` on `U` times the
-  normalization off the flag points. A `CurveChart` need not have
+  normalization off the flag points; and continuity of
+  `(x, z) ↦ c.fibreHomeomorph (base x) ⟦iso x z⟧` on all of `U` times the
+  normalization, flag points included, which the smoothness does not
+  give near a flag point, since it says nothing of how fast the image of
+  `z` reaches the node as `x` varies; Pardon has it from the universal
+  curve. A `CurveChart` need not have
   unfoldings: pulled back along a smooth homeomorphism of its base whose
   inverse is not smooth, a chart is still a chart, and has none where the
   inverse fails to be smooth. A chart with an unfolding at every point of
@@ -705,7 +710,9 @@ Imports `DomainCurve.lean`. `DeligneMumfordHypothesis` and its lemmas move
 here from `DomainCurve.lean`, which is close to the limit of 1500 lines.
 
 - `CurveChart.Unfolding c b` (*Moving marks*), with `base`, `iso`, the
-  curve remarked by a tuple, and the smoothness of the lift.
+  curve remarked by a tuple, the smoothness of the lift, and the joint
+  continuity of the image in the total space, flag points included
+  (`continuous_fibreHomeomorph_iso`).
 - `CurveChart.unfolding_eventuallyEq`: for two unfoldings at one point
   `b` of any chart, eventually near the marks' tuple the two `base`
   agree and the two `iso` agree (after the `eqToHom` that the first
