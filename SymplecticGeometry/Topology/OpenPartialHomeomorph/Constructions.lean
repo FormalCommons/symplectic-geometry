@@ -8,7 +8,7 @@ module
 public import Mathlib.Topology.OpenPartialHomeomorph.Constructions
 
 /-!
-# The disjoint union of two open partial homeomorphisms
+# Disjoint unions and restricted translates of open partial homeomorphisms
 
 API for Mathlib's `OpenPartialHomeomorph.disjointUnion`, which glues two open partial
 homeomorphisms `e`, `e'` with disjoint sources and disjoint targets into one with source
@@ -27,6 +27,10 @@ underlying `PartialEquiv.disjointUnion`.
   `OpenPartialHomeomorph.disjointUnion_symm_apply_of_mem_left`, `_right`: the map agrees with `e`
   on the source of `e` and with `e'` on that of `e'`, and its inverse with the inverse of `e` on
   the target of `e` and with that of `e'` on the target of `e'`.
+* `OpenPartialHomeomorph.symm_restrOpen_symm_transHomeomorph_source`, `_target`, and
+  `OpenPartialHomeomorph.image_symm_restrOpen_symm_transHomeomorph_source_inter`: the source,
+  target and images of `e` cut down to the points that it sends into an open set `W` (that is,
+  `(e.symm.restrOpen W hW).symm`) and then followed by a homeomorphism `h`, such as a translation.
 -/
 
 public section
@@ -92,6 +96,37 @@ theorem disjointUnion_symm_apply_of_mem_right {y : Y} (hy : y ∈ e'.target) :
   rw [coe_disjointUnion_symm, piecewise_eq_of_notMem _ _ _ (disjoint_right.1 Ht hy)]
 
 end disjointUnion
+
+section restrOpenTransHomeomorph
+
+variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
+  (e : OpenPartialHomeomorph X Y) {W : Set Y} (hW : IsOpen W) (h : Y ≃ₜ Z)
+
+/-- Cutting `e` down to the points that it sends into `W` and following it by `h` leaves as
+source the points of the source of `e` that `e` sends into `W`. -/
+theorem symm_restrOpen_symm_transHomeomorph_source :
+    ((e.symm.restrOpen W hW).symm.transHomeomorph h).source = e.source ∩ e ⁻¹' W := by
+  simp
+
+/-- Cut `e` down to the points that it sends into `W` and follow it by `h`. The image of the
+points of its source in `S` is the image under `h` of the points of `W` in
+`e '' (e.source ∩ S)`. -/
+theorem image_symm_restrOpen_symm_transHomeomorph_source_inter (S : Set X) :
+    (e.symm.restrOpen W hW).symm.transHomeomorph h ''
+        (((e.symm.restrOpen W hW).symm.transHomeomorph h).source ∩ S) =
+      h '' (e '' (e.source ∩ S) ∩ W) := by
+  rw [symm_restrOpen_symm_transHomeomorph_source, transHomeomorph_apply, coe_restrOpen_symm,
+    symm_symm, image_comp, inter_right_comm, image_inter_preimage]
+
+/-- Cutting `e` down to the points that it sends into `W` and following it by `h` leaves as
+target the image under `h` of the points of `W` in the target of `e`. -/
+theorem symm_restrOpen_symm_transHomeomorph_target :
+    ((e.symm.restrOpen W hW).symm.transHomeomorph h).target = h '' (e.target ∩ W) := by
+  rw [← image_source_eq_target, ← inter_univ (PartialEquiv.source _),
+    image_symm_restrOpen_symm_transHomeomorph_source_inter, inter_univ,
+    e.image_source_eq_target]
+
+end restrOpenTransHomeomorph
 
 end OpenPartialHomeomorph
 
