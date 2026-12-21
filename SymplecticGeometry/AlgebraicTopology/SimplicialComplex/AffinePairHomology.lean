@@ -309,9 +309,9 @@ private theorem cellClassMap_mk_single (n : ℕ) (c : RealizationCell K n) (hc :
     letI := realizationSubcomplexRelCWComplex K h
     (cellClassMap R h n).hom (Submodule.Quotient.mk ⟨single c a, single_mem_supportedOn hc a⟩) =
       a • @RealizationCell.affineCellularClassOn _ _ K n R _ _ _
-        (realizationSubcomplexRelCWComplex K h) M
-        (fun d hd ↦ d.affineSimplexMap_mem_skeletonLT_realizationSubcomplexRelCWComplex h hd)
-        c hc := by
+        (realizationSubcomplexRelCWComplex K h) c
+        (fun d hd ↦ d.affineSimplexMap_mem_skeletonLT_realizationSubcomplexRelCWComplex h
+          (RealizationCell.val_val_mem_of_subset hc d hd)) := by
   let := realizationCWComplex K
   let := realizationSubcomplexRelCWComplex K h
   have hs : (Submodule.Quotient.mk ⟨single c a, single_mem_supportedOn hc a⟩ :
@@ -372,7 +372,7 @@ private theorem cellularChainRealizationPairLinearEquiv_cellClassMap (n : ℕ)
       simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       refine (congrArg _ (cellClassMap_mk_single R h n c hc a)).trans ?_
       rw [map_smul,
-        RealizationCell.cellularChainRealizationPairLinearEquiv_affineCellularClassOn,
+        RealizationCell.cellularChainRealizationPairLinearEquiv_affineCellularClassOn R h c hc,
         ← Submodule.Quotient.mk_smul]
       congr 1
       ext1
