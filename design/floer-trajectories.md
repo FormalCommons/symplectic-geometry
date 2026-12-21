@@ -490,7 +490,8 @@ continuous `w` and a graph map, and then apply it twice (to `trajectoryModuli` a
 - `Floer.tendsto_nhds_iff_exists_marks`: for `(x, P)` in `markedModuli`, a
   sequence `x_ν` tends to `x` exactly when for large `ν` there are marks
   `P_ν` with `(x_ν, P_ν) → (x, P)`;
-- `Floer.trajectoryModuli.t2Space` (instance);
+- `Floer.trajectoryModuli.t2Space` (instance), in `Separation.lean`, which
+  imports `TwoMarkings.lean`;
 - `Floer.thickenedModuli.isOpenMap_forgetMarks`, `.secondCountableTopology`,
   `.tendsto_nhds_iff_exists_marks`, `.t2Space`.
 
