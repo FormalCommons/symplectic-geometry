@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Category.FGModuleCat.Basic
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.CategoryTheory.Sites.LocallyConstant.Module
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.ConstantSheaf
@@ -89,15 +90,15 @@ sheaves of `k`-modules on `X` that are locally constant of finite type. If the s
 is an isomorphism at every point of a set `D`, then it is an isomorphism at every point of the
 closure of `D`. -/
 theorem isIso_stalkFunctor_map_of_mem_closure
-    (hF : F.IsLocallyConstantIn (Opens.grothendieckTopology X)
-      fun M : ModuleCat.{u} k ↦ Module.Finite k M)
-    (hG : G.IsLocallyConstantIn (Opens.grothendieckTopology X)
-      fun M : ModuleCat.{u} k ↦ Module.Finite k M)
+    (hF : F.IsLocallyConstantIn (Opens.grothendieckTopology X) (ModuleCat.isFG.{u} k))
+    (hG : G.IsLocallyConstantIn (Opens.grothendieckTopology X) (ModuleCat.isFG.{u} k))
     (φ : F ⟶ G) {D : Set X} (hD : ∀ y ∈ D, IsIso ((TopCat.Presheaf.stalkFunctor _ y).map φ.hom))
     {x : X} (hx : x ∈ closure D) :
     IsIso ((TopCat.Presheaf.stalkFunctor _ x).map φ.hom) := by
+  -- Tau Ceti's `locallyConstantMapSieve_mem` spells out `Module.Finite` in place of `isFG`
   obtain ⟨V, f, hf, hxV⟩ := (Opens.mem_grothendieckTopology X).1
-    (hF.locallyConstantMapSieve_mem hG φ ⊤) x (Opens.mem_top x)
+    ((hF.mono fun M ↦ (ModuleCat.isFG_iff M).1).locallyConstantMapSieve_mem
+      (hG.mono fun M ↦ (ModuleCat.isFG_iff M).1) φ ⊤) x (Opens.mem_top x)
   obtain ⟨M, N, -, -, g, eF, eG, w⟩ := (locallyConstantMapSieve_apply φ f).1 hf
   -- on `V`, `φ` is the constant morphism given by `g`, up to isomorphisms
   have e : Arrow.mk (((Opens.grothendieckTopology X).overPullback _ V).map φ) ≅
@@ -115,10 +116,8 @@ theorem isIso_stalkFunctor_map_of_mem_closure
 morphism of sheaves of `k`-modules on `X` that are locally constant of finite type is an
 isomorphism if its stalk maps are isomorphisms at the points of a dense set. -/
 theorem isIso_of_dense
-    (hF : F.IsLocallyConstantIn (Opens.grothendieckTopology X)
-      fun M : ModuleCat.{u} k ↦ Module.Finite k M)
-    (hG : G.IsLocallyConstantIn (Opens.grothendieckTopology X)
-      fun M : ModuleCat.{u} k ↦ Module.Finite k M)
+    (hF : F.IsLocallyConstantIn (Opens.grothendieckTopology X) (ModuleCat.isFG.{u} k))
+    (hG : G.IsLocallyConstantIn (Opens.grothendieckTopology X) (ModuleCat.isFG.{u} k))
     (φ : F ⟶ G) {D : Set X} (hD : Dense D)
     (hφ : ∀ y ∈ D, IsIso ((TopCat.Presheaf.stalkFunctor _ y).map φ.hom)) :
     IsIso φ :=
