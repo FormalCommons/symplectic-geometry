@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ZeroSectionCross
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Stalk
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.KSheaf
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalProduct
 public import SymplecticGeometry.Topology.Sheaves.Compose
@@ -71,6 +72,17 @@ map `φ : L → Hₙ(T°, T° ∖ {i° y})`, and its image, read as a class `u` 
 `a = dim E'`, satisfy that `φ l` is the image under the product chart of the class of
 `Hₙ(W', W' ∖ {(0, y)})` that excision along the inclusion `W' → F × C°` sends to the cross
 product `orientationLineCross` of `l` and `u`.
+
+Finally, `orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk` compares the stalk map
+with the stalk isomorphism `IsNormalSliceChart.orientationSheafStalkEquiv` of `e` at `y`,
+`(orientationSheaf k T I)_y ≃ L ⊗ (orientationSheaf k C I')_y`. Read the germ `t` as a linear
+map `L → (orientationSheaf k T I)_y`, and its image in `(orientationSheaf k C I')_y`, through
+`orientationSheafInteriorStalkIso`. Since `L` is invertible, a linear map `L → P` with
+`P ≃ L ⊗ N` amounts to an element of `N` (`Module.Invertible.linearMapEquivOfEquivTensor`), and
+the image of `t` is the element that the map of `t` gives. The proof puts
+`twistedSliceIso_stalk_apply` together with
+`IsNormalSliceChart.orientationSheafStalkEquiv_productChartInteriorSlice`, which reads the stalk
+isomorphism through the same product chart on `W'`.
 
 ## References
 
@@ -940,6 +952,109 @@ theorem twistedSliceIso_stalk_apply (y : h.interiorSliceSource e)
     ← orientationLineCrossSheafIso_stalk_apply k F (I'.interior C) E' (y : I'.interior C) _ l]
   erw [Iso.inv_hom_id_apply, ModuleCat.ihom_map_apply]
   exact sliceRestrictPullbackIso_stalk_apply h he k y _
+
+/-- **The stalks of `twistedSliceIso`, compared with the stalk isomorphism of the chart.** Let `y`
+be a point of `V_e`. Read a germ `t` at `y` of the source of `twistedSliceIso` as a linear map
+`φ : L → (orientationSheaf k T I)_y`: through `TopologicalSpace.Opens.sheafRestrictStalkIso` and
+`TopCat.Presheaf.stalkCompIso` as a map into the stalk at `y` of `i°^* G`, then through the
+inverse of `TopCat.Sheaf.stalkPullbackIso` along `i°`, `orientationKSheafStalkIso` for `T°` and
+the inverse of `orientationSheafInteriorStalkIso` for `T`. Read the image of `t` in the stalk at
+`y` of `orientationSheaf k C I'`, through `sheafRestrictStalkIso`, `orientationKSheafStalkIso`
+for `C°` and the inverse of `orientationSheafInteriorStalkIso` for `C`. Then that image is the
+element that `Module.Invertible.linearMapEquivOfEquivTensor` attaches to `φ` through the stalk
+isomorphism `IsNormalSliceChart.orientationSheafStalkEquiv` of `e` at `y`: the stalk map of
+`twistedSliceIso` is that stalk isomorphism with the invertible factor `L` cancelled. -/
+theorem orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk (y : h.interiorSliceSource e)
+    (t : letI := h.chartedSpace
+      haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
+      haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
+      ↑((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k)
+        (X := TopCat.of (h.interiorSliceSource e)) y).obj
+        ((Opens.sheafRestrict (X := TopCat.of _) (h.interiorSliceSource e)).obj
+          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+            ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
+              ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
+                (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))))).obj)) :
+    letI := h.chartedSpace
+    haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
+    haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
+    (orientationSheafInteriorStalkIso k C I' (y : I'.interior C)).inv
+        ((orientationKSheafStalkIso k (I'.interior C) (y : I'.interior C)).hom
+          (((h.interiorSliceSource e).sheafRestrictStalkIso
+            ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
+              (TopCat.of (I'.interior C))).inverse.obj
+              (orientationKSheaf (ModuleCat.of k k) (I'.interior C) E')) y).hom
+            ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k)
+              (X := TopCat.of (h.interiorSliceSource e)) y).map
+              (twistedSliceIso h he k).hom.hom t))) =
+      Module.Invertible.linearMapEquivOfEquivTensor
+        (he.orientationSheafStalkEquiv k ((y : I'.interior C) : C)
+          ((h.mem_interiorSliceSource_iff (y : I'.interior C)).1 y.property)
+          ((h.mem_interior_iff _).1 (y : I'.interior C).property) (y : I'.interior C).property)
+        (((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+            (y : I'.interior C)
+            ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
+              ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
+                (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))).presheaf).hom
+            (((h.interiorSliceSource e).sheafRestrictStalkIso
+              ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+                ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
+                  ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
+                    (TopCat.of (I.interior T))).inverse.obj
+                    (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)))) y).hom t) ≫
+          (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)
+            ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
+              (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)) y).inv ≫
+          (orientationKSheafStalkIso k (I.interior T) (TopCat.ofHom h.interiorInclusion y)).hom ≫
+          (orientationSheafInteriorStalkIso k T I
+            ⟨((y : I'.interior C) : C),
+              (h.mem_interior_iff _).1 (y : I'.interior C).property⟩).inv).hom) := by
+  let := h.chartedSpace
+  have := ChartedSpace.locallyCompactSpace E (I.interior T)
+  have := ChartedSpace.locallyCompactSpace E' (I'.interior C)
+  rw [← LinearEquiv.symm_apply_eq]
+  refine LinearMap.ext fun l ↦ ?_
+  rw [Module.Invertible.linearMapEquivOfEquivTensor_symm_apply, LinearEquiv.symm_apply_eq]
+  have hy := mk_zero_mem_productChartInteriorSource h he (y : I'.interior C) y.property
+  have hx := (h.mem_interiorSliceSource_iff (y : I'.interior C)).1 y.property
+  have h₂ := productChartInteriorSlice_preimage_singleton h he (y : I'.interior C) hx
+    ((h.mem_interior_iff _).1 (y : I'.interior C).property)
+  -- the change of degree commutes with excision along `W'` and with the product chart
+  have key : ∀ (m : ℕ) (hm : finrank ℝ F + finrank ℝ E' = m)
+      (X : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
+        ({((0 : F), (y : I'.interior C))} : Set (F × I'.interior C))
+        (finrank ℝ F + finrank ℝ E')),
+      (eqToHom (congrArg (localHomology (ModuleCat.of k k)
+          ({⟨((y : I'.interior C) : C), (h.mem_interior_iff _).1 (y : I'.interior C).property⟩} :
+            Set (I.interior T))) hm))
+        (localHomologyMap (ModuleCat.of k k) (productChartInteriorSlice h he) h₂ _
+          ((localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+            (productChartInteriorSource h he).isOpenEmbedding' ⟨((0 : F), y), hy⟩ _).inv X)) =
+      localHomologyMap (ModuleCat.of k k) (productChartInteriorSlice h he) h₂ m
+        ((localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+          (productChartInteriorSource h he).isOpenEmbedding' ⟨((0 : F), y), hy⟩ m).inv
+          (eqToHom (congrArg (localHomology (ModuleCat.of k k)
+            ({((0 : F), (y : I'.interior C))} : Set (F × I'.interior C))) hm) X)) := by
+    rintro m rfl X
+    simp only [eqToHom_refl, ModuleCat.id_apply]
+  rw [← he.orientationSheafStalkEquiv_productChartInteriorSlice k h (y : I'.interior C) hx _ hy h₂,
+    ← key _ (he.finrank_eq_add hx).symm]
+  refine congrArg _ ?_
+  have hT := twistedSliceIso_stalk_apply h he k y t l
+  have hA := localHomologyIsoOfIsOpenEmbeddingOfPreimage_singleton_inv_comp
+    (ModuleCat.of k k)
+    (Opens.isOpenEmbedding (X := TopCat.of _) (productChartInteriorSource h he))
+    (productChartInteriorSlice h he) (x' := ⟨((0 : F), (y : I'.interior C)), hy⟩)
+    (Subtype.ext (coe_zeroSectionInteriorSlice_apply h he y))
+    (preimage_inclusion'_zeroSectionProd h he y) isClosed_singleton
+    (singleton_subset_iff.2 ⟨_, inclusion'_zeroSectionInteriorSlice h he y⟩)
+    (fun _ hx ↦ (isOpenEmbedding_productChartInteriorSlice h he).injective
+      ((mem_singleton_iff.1 hx).trans
+        (productChartInteriorSlice_zeroSectionInteriorSlice h he y).symm)) h₂
+    (finrank ℝ F + finrank ℝ E')
+  have hA' := ConcreteCategory.congr_hom hA
+  simp only [ConcreteCategory.comp_apply] at hA'
+  exact congrArg _ (hT.trans (congrArg _ (hA' _))).symm
 
 end Sheaves
 
