@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Prod
 public import SymplecticGeometry.Topology.PL.Triangulation.Prod
 
 /-!
@@ -61,7 +61,7 @@ theorem prod_toPLHomeomorph (f : Iso X X') (g : Iso Y Y') :
   (rfl)
 
 -- `prod_idxIso` is not `@[simp]`: after it, Mathlib's simp lemmas on `OrderIso.prodCongr` do not
--- apply at the type `(X.prod Y).Idx`, as for `prodComm_idxIso` in `Cell.lean`. `coe_prod` is not
+-- apply at `(X.prod Y).Idx`, as for `prodComm_idxIso` in `Cell/Prod.lean`. `coe_prod` is not
 -- `@[simp]` either: `simp` rewrites the inner `f.prod g p` first, and the outer map is then left
 -- facing `Prod.map f g p`, so `Iso.symm_apply_apply` no longer applies. The `@[simp]` lemmas below
 -- give the coordinates of the images instead, and `prod_apply_prod_apply` and `prod_comp_prod`
