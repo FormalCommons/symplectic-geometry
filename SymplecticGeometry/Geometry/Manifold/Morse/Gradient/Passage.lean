@@ -166,12 +166,8 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
               (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2)))) ∧
       (∀ᶠ δ in 𝓝[>] 0, ∀ t : ℝ, ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
           Φ t x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ →
-          negGradientFlow g hf t (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-              ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))) ∈ B.q.source ∧
-            negGradientFlow g hf t (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-              ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))) =
-              B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-                (((Φ t x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ t x).2))) ∧
+          negGradientFlow g hf t (B.read x) ∈ B.q.source ∧
+            negGradientFlow g hf t (B.read x) = B.read (Φ t x)) ∧
       ∀ σ : ℝ≥0, 0 < σ → ∃ L ≥ σ, ∀ᶠ δ in 𝓝[>] 0, ∀ ρ₀ : ℝ, 0 < ρ₀ → ρ₀ ≤ δ →
         ∀ (X : Type*) [TopologicalSpace X] (Q : Set X) (γ : X → B.unstable → B.stable),
           (∀ p ∈ Q, LipschitzOnWith L (γ p) (closedBall 0 ρ₀)) →
@@ -196,17 +192,9 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
               ∃ w ∈ closedBall (0 : B.unstable) ρ₀,
                 (∀ u ∈ Icc 0 (-Real.log τ),
                   Φ u (γ p w, w) ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ ∧
-                  negGradientFlow g hf u (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-                      ((γ p w : TangentSpace 𝓘(ℝ, E) c) + w))) ∈ B.q.source ∧
-                  negGradientFlow g hf u (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-                      ((γ p w : TangentSpace 𝓘(ℝ, E) c) + w))) =
-                    B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-                      (((Φ u (γ p w, w)).1 : TangentSpace 𝓘(ℝ, E) c) +
-                        (Φ u (γ p w, w)).2))) ∧
-                negGradientFlow g hf (-Real.log τ) (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-                    ((γ p w : TangentSpace 𝓘(ℝ, E) c) + w))) =
-                  B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-                    ((h p τ z : TangentSpace 𝓘(ℝ, E) c) + z))) ∧
+                  negGradientFlow g hf u (B.read (γ p w, w)) ∈ B.q.source ∧
+                  negGradientFlow g hf u (B.read (γ p w, w)) = B.read (Φ u (γ p w, w))) ∧
+                negGradientFlow g hf (-Real.log τ) (B.read (γ p w, w)) = B.read (h p τ z, z)) ∧
             (∀ (S' : ℝ≥0) (ρ₀' : ℝ), 0 < ρ₀' → ∀ η : X → B.stable → B.unstable,
               (∀ p ∈ Q, LipschitzOnWith S' (η p) (closedBall 0 ρ₀')) →
               (∀ p ∈ Q, MapsTo (η p) (closedBall 0 ρ₀') (closedBall 0 δ)) →
@@ -281,14 +269,12 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
   replace hchart : ∀ᶠ δ in 𝓝[>] 0, ∀ t : ℝ,
       ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
         Φ t x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ →
-        negGradientFlow g hf t (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-            ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))) ∈ B.q.source ∧
-          negGradientFlow g hf t (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-            ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))) =
-            B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-              (((Φ t x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ t x).2)) := by
+        negGradientFlow g hf t (B.read x) ∈ B.q.source ∧
+          negGradientFlow g hf t (B.read x) = B.read (Φ t x) := by
     filter_upwards [hchart] with δ hδ t x hx hxt
     obtain ⟨hmem, heq⟩ := hδ t x hx hxt
+    rw [NegGradientBoxChart.read_def, NegGradientBoxChart.read_def,
+      NegGradientBoxChart.addL_apply, NegGradientBoxChart.addL_apply]
     refine ⟨hmem, ?_⟩
     rw [heq, ContinuousLinearEquiv.apply_symm_apply, comp_apply, comp_apply, B.q.left_inv hmem]
   refine ⟨Φ, hsum, hchart, fun σ hσ ↦ ?_⟩
