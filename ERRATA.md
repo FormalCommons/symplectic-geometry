@@ -3426,6 +3426,26 @@ Palais1960.
   LaTeX source of the e-print, Definition 4.1.2.
 - **Issue:** #19148.
 
+### Morse–Smale metrics for a fixed Morse function: existence, not genericity
+
+- **Kind:** `difference`.
+- **Where:** `VSEHZ` *Existence of a Morse–Smale metric for a fixed Morse
+  function*, statement `WRD00@1`; [Mescher2016], the remark after
+  Definition 1.2.
+- **Difference:** Mescher remarks, citing Schwarz and Banyaga–Hurtubise,
+  that for a fixed Morse function the metrics that make it Morse–Smale
+  form a generic subset of all metrics. The plan asks only for one such
+  metric, and `design/morse-cochains.md` states only that:
+  `exists_isMorseSmaleGradient`, which neither puts a topology on the
+  metrics nor says that the Morse–Smale ones are dense or residual. Its
+  route goes through adapted pseudo-gradients, whose Morse–Smale
+  perturbation in the library
+  (`TauCeti.IsAdaptedPseudoGradient.exists_isMorseSmale_eqOn`) states no
+  density either.
+- **Compared with:** [Mescher2016], arXiv:1611.07916, the LaTeX source of
+  the e-print, Definition 1.2 and the paragraph after it.
+- **Issue:** #21371.
+
 ### Normalization of the Floer grading for small multiples of one Morse function
 
 - **Kind:** `difference`.
