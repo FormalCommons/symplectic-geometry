@@ -1,0 +1,68 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.RingTheory.PicardGroup
+
+/-!
+# Cancelling an invertible factor from a space of linear maps
+
+Let `M` be an invertible module over a commutative semiring `R` (`Module.Invertible R M`), for
+instance a free module of rank one (Tau Ceti's `Module.Invertible.of_finrank_eq_one`) or the base
+change of an invertible module. Tensoring with `M` is then an auto-equivalence of the category of
+`R`-modules (Mathlib's `Module.Invertible.rTensorEquiv`), so linear maps `M → M ⊗ N` are the same
+as linear maps `R → N`, that is, elements of `N`. More generally, a linear equivalence
+`e : P ≃ M ⊗ N` identifies the linear maps `M → P` with `N`
+(`Module.Invertible.linearMapEquivOfEquivTensor`); the element `n` corresponds to the map
+`m ↦ e⁻¹ (m ⊗ n)`.
+
+## Main definitions
+
+* `Module.Invertible.linearMapEquivOfEquivTensor`: for invertible `M` and `e : P ≃ M ⊗ N`, the
+  linear equivalence `(M →ₗ P) ≃ N`.
+
+## Main results
+
+* `Module.Invertible.linearMapEquivOfEquivTensor_symm_apply`: the inverse sends `n` to
+  `m ↦ e⁻¹ (m ⊗ n)`.
+* `Module.Invertible.apply_linearMapEquivOfEquivTensor`: a linear map `f : M → P` satisfies
+  `e (f m) = m ⊗ n` for the element `n` that corresponds to it.
+-/
+
+public section
+
+open TensorProduct
+
+namespace Module.Invertible
+
+variable {R M N P : Type*} [CommSemiring R] [AddCommMonoid M] [AddCommMonoid N]
+  [AddCommMonoid P] [Module R M] [Module R N] [Module R P] [Module.Invertible R M]
+
+/-- For an invertible module `M` and a linear equivalence `e : P ≃ M ⊗ N`, the linear maps
+`M → P` are identified with `N`: the element `n` corresponds to the map `m ↦ e⁻¹ (m ⊗ n)`
+(`linearMapEquivOfEquivTensor_symm_apply`). -/
+noncomputable def linearMapEquivOfEquivTensor (e : P ≃ₗ[R] M ⊗[R] N) :
+    (M →ₗ[R] P) ≃ₗ[R] N :=
+  LinearEquiv.arrowCongr (TensorProduct.lid R M).symm (e ≪≫ₗ TensorProduct.comm R M N) ≪≫ₗ
+    (rTensorEquiv R N (TensorProduct.comm R M (Dual R M) ≪≫ₗ linearEquiv R M)).symm ≪≫ₗ
+    LinearMap.ringLmapEquivSelf R R N
+
+/-- The inverse of `linearMapEquivOfEquivTensor e` sends `n` to the map `m ↦ e⁻¹ (m ⊗ n)`. -/
+@[simp]
+theorem linearMapEquivOfEquivTensor_symm_apply (e : P ≃ₗ[R] M ⊗[R] N) (n : N) (m : M) :
+    (linearMapEquivOfEquivTensor e).symm n m = e.symm (m ⊗ₜ n) := by
+  simp [linearMapEquivOfEquivTensor, rTensorEquiv]
+
+/-- The element `n` of `N` that corresponds to a linear map `f : M → P` is the one with
+`e (f m) = m ⊗ n` for every `m`. -/
+theorem apply_linearMapEquivOfEquivTensor (e : P ≃ₗ[R] M ⊗[R] N) (f : M →ₗ[R] P) (m : M) :
+    e (f m) = m ⊗ₜ linearMapEquivOfEquivTensor e f := by
+  conv_lhs => rw [← (linearMapEquivOfEquivTensor e).symm_apply_apply f]
+  rw [linearMapEquivOfEquivTensor_symm_apply, LinearEquiv.apply_symm_apply]
+
+end Module.Invertible
+
+end

@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTerm
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.RegPerturbationDeriv
 
 /-!
