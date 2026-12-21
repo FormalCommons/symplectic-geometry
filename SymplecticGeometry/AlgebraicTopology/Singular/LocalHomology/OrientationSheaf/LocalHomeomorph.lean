@@ -901,6 +901,61 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_def (f : C(M, N))
         eqToIso (orientationSheaf_def k M I).symm :=
   (rfl)
 
+
+/-- The map on stalks of `orientationSheafPullbackIsoOfIsLocalHomeomorph` at a point `x` of the
+interior `M°`. Read the stalk of the pullback at `x` as the stalk of the orientation sheaf of `N`
+at `f x` (`TopCat.Sheaf.stalkPullbackIso`), and the stalks of the orientation sheaves at interior
+points as local homology of the interiors (`orientationSheafInteriorStalkIso`): the map
+`Hₙ(N°, N° ∖ {f x}) → Hₙ(M°, M° ∖ {x})`, `n = dim E`, that it gives is the inverse of the local
+homology isomorphism `TauCeti.localHomologyIsoOfIsLocalHomeomorph` of the restriction
+`M° → N°` of `f` at `x`. -/
+@[reassoc]
+theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk (f : C(M, N))
+    (hf : IsLocalHomeomorph f) (x : I.interior M) :
+    (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom f) (orientationSheaf k N I') x.val).inv ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of M) x.val).map
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f hf).hom.hom ≫
+      (orientationSheafInteriorStalkIso k M I x).hom ≫
+      (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k)
+        (hf.isLocalHomeomorph_restrictModelWithCornersInterior I I' rfl) x (finrank ℝ E)).hom =
+      (orientationSheafInteriorStalkIso k N I'
+        (hf.restrictModelWithCornersInterior I I' rfl x)).hom := by
+  have := ChartedSpace.locallyCompactSpace E (I.interior M)
+  have := ChartedSpace.locallyCompactSpace E (I'.interior N)
+  -- the map on stalks of `eqToHom` between equal sheaves
+  have hs {X : TopCat.{w}} {F G : TopCat.Sheaf (ModuleCat.{w} k) X} (h : F = G) (y : X) :
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map (eqToHom h).hom =
+        eqToHom (congrArg (fun F : TopCat.Sheaf (ModuleCat.{w} k) X ↦ F.presheaf.stalk y) h) := by
+    subst h
+    simp
+  rw [orientationSheafPullbackIsoOfIsLocalHomeomorph_def, orientationSheafInteriorStalkIso_def,
+    orientationSheafInteriorStalkIso_def]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom]
+  erw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    ObjectProperty.FullSubcategory.comp_hom]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [← TopCat.Sheaf.stalkPullbackIso_inv_naturality_assoc, hs, eqToIso.hom, hs,
+    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  erw [asIso_hom, Functor.mapIso_hom, Iso.trans_hom, Iso.trans_hom]
+  have hφ := orientationSheafPullbackIso_stalk k (hf.restrictModelWithCornersInterior I I' rfl)
+    (hf.isLocalHomeomorph_restrictModelWithCornersInterior I I' rfl) x (E := E)
+  rw [Iso.inv_comp_eq] at hφ
+  simp only [Category.assoc]
+  have key := TopCat.Presheaf.stalkPushforwardIso_hom_naturality
+    (Opens.isOpenEmbedding (X := TopCat.of M) (I.interiorOpens M)).isInducing
+    (orientationSheafPullbackIso k (hf.restrictModelWithCornersInterior I I' rfl)
+      (hf.isLocalHomeomorph_restrictModelWithCornersInterior I I' rfl) (E := E)).hom.hom x
+  erw [reassoc_of% key, hφ, TopCat.Presheaf.stalkPushforwardIso_hom,
+    TopCat.Presheaf.stalkPushforwardIso_hom]
+  have hbc := TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app
+    (ModuleCat.{w} k) (hf.ofHom_restrictModelWithCornersInterior_comp_inclusion' I I' rfl)
+    ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I'.interior N))).inverse.obj
+      (TauCeti.orientationKSheaf (ModuleCat.of k k) (I'.interior N) E)) x
+  erw [reassoc_of% hbc, Iso.inv_hom_id_assoc, TopCat.Presheaf.stalkSpecializes_refl,
+    Category.id_comp]
+  -- the two sides differ only in how the image of `x` in `N°` is written
+  rfl
+
 end Corners
 
 end SymplecticGeometry
