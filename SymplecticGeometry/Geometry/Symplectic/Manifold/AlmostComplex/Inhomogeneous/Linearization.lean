@@ -331,7 +331,7 @@ in the charts at `x` and `f x`, the chart representative `u` of `f` satisfies
 of `ν(x, ·)` in these charts as a field of one-forms on `ℂ` (`inhomogeneousTermInChart`). -/
 theorem inv_two_smul_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart_eq_zero
     (ν : Term) {x : S}
-    (hfx : SolvesInhomogeneousCauchyRiemannAt J ν f x) :
+    (hfx : SolvesInhomogeneousCauchyRiemannAt ν f x) :
     (2⁻¹ : ℝ) • (J.inChart (f x)
         (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f (extChartAt 𝓘(ℝ, ℂ) x x))).comp
       (cauchyRiemannOperator j (J.inChart (f x)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
@@ -346,7 +346,7 @@ theorem inv_two_smul_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart_eq_
   obtain ⟨J₀, hJ₀⟩ : ∃ T : E →L[ℝ] E, T = J.toEndomorphism (f x) := ⟨_, rfl⟩
   have hfx' : S₀ + ν₀ = 0 := by
     rw [hS₀, hν₀]
-    exact (solvesInhomogeneousCauchyRiemannAt_iff J ν f x).1 hfx
+    exact (solvesInhomogeneousCauchyRiemannAt_iff ν f x).1 hfx
   have hJc₀ : J.inChart (f x) (extChartAt I (f x) (f x)) = J₀ := by
     rw [hJ₀]
     exact SmoothAlmostComplexStructure.inChart_extChartAt_self J (f x)
@@ -395,7 +395,7 @@ charts at `x` and `f x` this is `isComplexAntilinear_inhomogeneousCauchyRiemannD
 it is Tau Ceti's `TauCeti.isComplexAntilinear_normalizedManifoldCauchyRiemannLinearization`. -/
 theorem isComplexAntilinear_inhomogeneousManifoldCauchyRiemannLinearization (hn : 1 ≤ n)
     (ν : Term) (ξ : ∀ y : S, V y) {x : S}
-    (hfx : SolvesInhomogeneousCauchyRiemannAt J ν f x) :
+    (hfx : SolvesInhomogeneousCauchyRiemannAt ν f x) :
     IsComplexAntilinear (j : ℂ →L[ℝ] ℂ).toLinearMap (J.toEndomorphism (f x)).toLinearMap
       (inhomogeneousManifoldCauchyRiemannLinearization f J ν ξ x).toLinearMap := by
   have hwx : writtenInExtChartAt 𝓘(ℝ, ℂ) I x f (extChartAt 𝓘(ℝ, ℂ) x x) =
@@ -436,7 +436,7 @@ intertwines the readings of `J` and of `ν` in the two charts, and the chart rep
 solves the equation at `c`. -/
 private theorem inhomogeneousCauchyRiemannDeriv_extChartAt_comp_writtenInExtChartAt
     (hn : 1 ≤ n) (ν : Term) {η : ℂ → E} {b x : S}
-    (hfx : SolvesInhomogeneousCauchyRiemannAt J ν f x)
+    (hfx : SolvesInhomogeneousCauchyRiemannAt ν f x)
     (hb : x ∈ (extChartAt 𝓘(ℝ, ℂ) b).source) (hfb : f x ∈ (extChartAt I (f b)).source)
     (hdw : DifferentiableAt ℝ (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f) (extChartAt 𝓘(ℝ, ℂ) b x))
     (hdη : DifferentiableAt ℝ η (extChartAt 𝓘(ℝ, ℂ) b x))
@@ -546,7 +546,7 @@ theorem inhomogeneousCauchyRiemannDeriv_writtenInExtChartAt_eq_tangentCoordChang
     (hn : 1 ≤ n) (ν : Term) {ξ : ∀ y : S, V y} {b x : S}
     (hξ : MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, E))
       (fun y ↦ TotalSpace.mk' E (E := V) y (ξ y)) x)
-    (hfx : SolvesInhomogeneousCauchyRiemannAt J ν f x)
+    (hfx : SolvesInhomogeneousCauchyRiemannAt ν f x)
     (hb : x ∈ (extChartAt 𝓘(ℝ, ℂ) b).source) (hfb : f x ∈ (extChartAt I (f b)).source) :
     inhomogeneousCauchyRiemannDeriv j (J.inChart (f x)) (inhomogeneousTermInChart J ν x (f x))
         (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
@@ -615,7 +615,7 @@ theorem inCoordinates_inhomogeneousManifoldCauchyRiemannLinearization (hn : 1 �
     {ξ : ∀ y : S, V y} {b x : S}
     (hξ : MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, E))
       (fun y ↦ TotalSpace.mk' E (E := V) y (ξ y)) x)
-    (hfx : SolvesInhomogeneousCauchyRiemannAt J ν f x)
+    (hfx : SolvesInhomogeneousCauchyRiemannAt ν f x)
     (hb : x ∈ (extChartAt 𝓘(ℝ, ℂ) b).source) (hfb : f x ∈ (extChartAt I (f b)).source) :
     inCoordinates ℂ (TangentSpace 𝓘(ℝ, ℂ)) E V b x b x
         (inhomogeneousManifoldCauchyRiemannLinearization f J ν ξ x) =
@@ -764,7 +764,7 @@ Ceti's `TauCeti.isRealCauchyRiemannOperator_linearizedCauchyRiemannOperator`; he
 inhomogeneous equation and the operator has the extra term of `ν`. -/
 theorem isRealCauchyRiemannOperator_inhomogeneousLinearizedCauchyRiemannOperator (hn : 1 ≤ n)
     (ν : Term)
-    (hf : ∀ x, SolvesInhomogeneousCauchyRiemannAt J ν f x) :
+    (hf : ∀ x, SolvesInhomogeneousCauchyRiemannAt ν f x) :
     IsRealCauchyRiemannOperator G (SmoothAlmostComplexStructure.ofComplexManifold ℂ S)
       (inhomogeneousLinearizedCauchyRiemannOperator f J ν) := by
   have hD : inhomogeneousLinearizedCauchyRiemannOperator f J ν = fun ξ x ↦

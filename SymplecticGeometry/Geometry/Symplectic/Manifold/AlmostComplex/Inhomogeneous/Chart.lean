@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Complex.AntilinearOneForm
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Solution
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
 public import TauCeti.Geometry.Manifold.ExtChartAt.ExtendTrans
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Chart
@@ -29,13 +30,9 @@ linearized inhomogeneous Cauchy–Riemann operator differentiates.
 ## Main definitions
 
 * `SymplecticGeometry.inhomogeneousTermInChart J ν p q`: this field of one-forms on `ℂ`.
-* `SymplecticGeometry.SolvesInhomogeneousCauchyRiemannAt J ν f x`: `f` solves
-  `∂bar_J f + ν(·, f) = 0` at `x`.
 
 ## Main results
 
-* `SymplecticGeometry.solvesInhomogeneousCauchyRiemannAt_zero_iff`: with `ν = 0`, a map
-  differentiable at `x` solves the equation at `x` exactly when it is pseudoholomorphic there.
 * `SymplecticGeometry.contDiffAt_inhomogeneousTermInChart`: the field is as regular as `ν` on the
   chart target.
 * `TauCeti.InhomogeneousTerm.isComplexAntilinear_inCoordinates_tangentHom`: `ν (x, y)` read in
@@ -324,41 +321,6 @@ theorem inhomogeneousTermInChart_eq_comp_fderiv (ν : Term) {p p' : S} (q : M) {
     antilinearOneForm_comp_lsmul hT, h, map_smul, smul_sub, smul_comm (2⁻¹ : ℝ),
     smul_comm (2⁻¹ : ℝ)]
 
-/-! ### Solutions of the inhomogeneous Cauchy–Riemann equation at a point -/
-
-section Solution
-
-omit [I.Boundaryless]
-
-/-- **A solution of the inhomogeneous Cauchy–Riemann equation at a point.** A map `f : S → M`
-solves `∂bar_J f + ν(·, f) = 0` at `x` when Tau Ceti's Cauchy–Riemann section
-`∂bar_J f (x) = ½ (df_x + J df_x ∘ j)`, for the complex structure `j` of `S`, plus
-`ν (x, f x)` is the zero map `T_x S → T_{f x} M`. The sign of `ν` is the opposite of that in
-Tau Ceti's almost everywhere equation `TauCeti.IsCauchyRiemannEquationAEOn`, which asks that
-`du + J du ∘ j = 2 ν`. Where `f` is not differentiable at `x`, `mfderiv` is zero, so the condition
-reads `ν (x, f x) = 0`. -/
-def SolvesInhomogeneousCauchyRiemannAt (ν : Term) (f : S → M) (x : S) : Prop :=
-  cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x +
-    ν.val.tangentHom (x, f x) = 0
-
-/-- The definition of `SolvesInhomogeneousCauchyRiemannAt`. -/
-theorem solvesInhomogeneousCauchyRiemannAt_iff (ν : Term) (f : S → M) (x : S) :
-    SolvesInhomogeneousCauchyRiemannAt J ν f x ↔
-      cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x +
-        ν.val.tangentHom (x, f x) = 0 :=
-  Iff.rfl
-
-/-- With the zero inhomogeneous term, a map differentiable at `x` solves the equation at `x`
-exactly when it is pseudoholomorphic there. -/
-theorem solvesInhomogeneousCauchyRiemannAt_zero_iff {f : S → M} {x : S}
-    (hf : MDifferentiableAt 𝓘(ℝ, ℂ) I f x) :
-    SolvesInhomogeneousCauchyRiemannAt J (0 : Term) f x ↔
-      IsPseudoholomorphicAt (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x := by
-  rw [solvesInhomogeneousCauchyRiemannAt_iff, ← cauchyRiemannSection_eq_zero_iff hf]
-  simp
-
-end Solution
-
 /-! ### The inhomogeneous Cauchy–Riemann equation in charts -/
 
 /-- **The inhomogeneous Cauchy–Riemann expression in charts.** Let `x` lie in the chart source at
@@ -407,7 +369,7 @@ chain rule `inhomogeneousCauchyRiemannDeriv_comp` asks for the equation. -/
 theorem inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart_eq_zero (ν : Term)
     {f : S → M} {b x : S} (hx : x ∈ (extChartAt 𝓘(ℝ, ℂ) b).source)
     (hfx : f x ∈ (extChartAt I (f b)).source) (hf : MDifferentiableAt 𝓘(ℝ, ℂ) I f x)
-    (h : SolvesInhomogeneousCauchyRiemannAt J ν f x) :
+    (h : SolvesInhomogeneousCauchyRiemannAt ν f x) :
     (2⁻¹ : ℝ) •
         (J.inChart (f b) (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f (extChartAt 𝓘(ℝ, ℂ) b x))).comp
           (cauchyRiemannOperator (lsmul ℝ ℂ Complex.I) (J.inChart (f b))
@@ -415,7 +377,7 @@ theorem inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart_eq_zero 
       inhomogeneousTermInChart J ν b (f b) (extChartAt 𝓘(ℝ, ℂ) b x)
         (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f (extChartAt 𝓘(ℝ, ℂ) b x)) = 0 := by
   rw [inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart J ν hx hfx hf,
-    (solvesInhomogeneousCauchyRiemannAt_iff J ν f x).1 h, inCoordinates_zero]
+    (solvesInhomogeneousCauchyRiemannAt_iff ν f x).1 h, inCoordinates_zero]
 
 end SymplecticGeometry
 
