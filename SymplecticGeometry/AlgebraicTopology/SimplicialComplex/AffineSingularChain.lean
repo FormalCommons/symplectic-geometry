@@ -280,6 +280,28 @@ theorem coe_affineSimplexMapOn_apply (c : RealizationCell K n) (hc : c.val.val �
     (c.affineSimplexMapOn hc w : Realization K) = c.affineSimplexMap w :=
   (rfl)
 
+/-- The affine map of a cell into the polyhedron of `M`, followed by the inclusion into `|K|`, is
+the affine map of the cell. -/
+@[simp]
+theorem subtypeVal_comp_affineSimplexMapOn (c : RealizationCell K n) (hc : c.val.val ∈ M) :
+    (ContinuousMap.subtypeVal ({x | x.val.support ∈ M} : Set (Realization K))).comp
+        (c.affineSimplexMapOn hc) =
+      c.affineSimplexMap :=
+  ContinuousMap.ext fun w ↦ c.coe_affineSimplexMapOn_apply hc w
+
+/-- For `L ≤ M`, the affine map of a cell `c` into the polyhedron of `L`, followed by the inclusion
+of that polyhedron into the polyhedron of `M`, is the affine map of `c` into the polyhedron of
+`M`. -/
+@[simp]
+theorem inclusion_comp_affineSimplexMapOn {L : PreAbstractSimplicialComplex ι} (h : L ≤ M)
+    (c : RealizationCell K n) (hc : c.val.val ∈ L) :
+    (ContinuousMap.inclusion (setOf_support_mem_mono (K := K) h)).comp
+        (c.affineSimplexMapOn hc) =
+      c.affineSimplexMapOn (h hc) :=
+  ContinuousMap.ext fun w ↦ Subtype.ext <| by
+    rw [ContinuousMap.comp_apply, ContinuousMap.inclusion_apply_coe, coe_affineSimplexMapOn_apply,
+      coe_affineSimplexMapOn_apply]
+
 /-- On the `j`-th facet of the standard simplex, the affine map of a cell `c` of `M` into the
 polyhedron of `M` is that of its face `c.face j`. -/
 theorem affineSimplexMapOn_map_succAbove (c : RealizationCell K (n + 1)) (hc : c.val.val ∈ M)
@@ -305,6 +327,15 @@ theorem affineSingularSimplexOn_def (c : RealizationCell K n) (hc : c.val.val �
         (c.affineSimplexMapOn hc) :=
   (rfl)
 
+/-- The continuous map that the affine singular simplex of `c` in the polyhedron of `M` stands
+for is the affine map of `c` into that polyhedron. -/
+@[simp]
+theorem toSSetObjEquiv_affineSingularSimplexOn (c : RealizationCell K n) (hc : c.val.val ∈ M) :
+    (TopCat.of ({x | x.val.support ∈ M} : Set (Realization K))).toSSetObjEquiv _
+        (c.affineSingularSimplexOn hc) =
+      c.affineSimplexMapOn hc := by
+  rw [affineSingularSimplexOn_def, Equiv.apply_symm_apply]
+
 /-- The `j`-th face of the affine singular simplex of a cell `c` of `M` in the polyhedron of `M`
 is the affine singular simplex of the face `c.face j`. -/
 @[simp]
@@ -324,8 +355,7 @@ theorem toSSet_map_subtypeVal_affineSingularSimplexOn (c : RealizationCell K n)
         ({x | x.val.support ∈ M} : Set (Realization K))))).app _ (c.affineSingularSimplexOn hc) =
       c.affineSingularSimplex := by
   rw [affineSingularSimplexOn_def, TauCeti.TopCat.toSSet_map_app_toSSetObjEquiv_symm,
-    affineSingularSimplex_def]
-  congr 1
+    affineSingularSimplex_def, ConcreteCategory.hom_ofHom, subtypeVal_comp_affineSimplexMapOn]
 
 /-- For `L ≤ M`, the inclusion of the polyhedron of `L` into that of `M` sends the affine singular
 simplex of a cell `c` of `L` to the affine singular simplex of `c` in the polyhedron of `M`. -/
@@ -336,8 +366,7 @@ theorem toSSet_map_inclusion_affineSingularSimplexOn {L : PreAbstractSimplicialC
         (setOf_support_mem_mono (K := K) h)))).app _ (c.affineSingularSimplexOn hc) =
       c.affineSingularSimplexOn (h hc) := by
   rw [affineSingularSimplexOn_def, TauCeti.TopCat.toSSet_map_app_toSSetObjEquiv_symm,
-    affineSingularSimplexOn_def]
-  congr 1
+    affineSingularSimplexOn_def, ConcreteCategory.hom_ofHom, inclusion_comp_affineSimplexMapOn]
 
 end AbstractSimplicialComplex.RealizationCell
 
@@ -514,6 +543,7 @@ theorem relativeOrderedSimplicialChainComplexπ_comp_relativeAffineSingularChain
 /-- The relative affine singular chain map sends the class of `a` times a cell `c` of `M` to the
 class of the singular chain with coefficient `a` at the affine singular simplex of `c` in the
 polyhedron of `M`. -/
+@[simp]
 theorem relativeAffineSingularChainMap_f_mk {n : ℕ} (c : RealizationCell K n)
     (hc : c.val.val ∈ M) (a : R) :
     ((relativeAffineSingularChainMap R h).f n).hom

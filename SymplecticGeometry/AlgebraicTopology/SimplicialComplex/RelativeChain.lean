@@ -137,19 +137,6 @@ open CategoryTheory Finsupp
 
 universe u v
 
-namespace AbstractSimplicialComplex.RealizationCell
-
-variable {ι : Type u} [LinearOrder ι] {K : AbstractSimplicialComplex ι} {n : ℕ}
-  {M : PreAbstractSimplicialComplex ι}
-
-/-- Each face of a cell of `M` is a cell of `M`. -/
-theorem val_val_face_mem (c : RealizationCell K (n + 1)) (hc : c.val.val ∈ M)
-    (j : Fin (n + 2)) : (c.face j).val.val ∈ M :=
-  (M.isRelLowerSet_faces hc).2 (c.face_val_subset j)
-    ((c.face j).val.val.card_pos.mp (by rw [(c.face j).property]; omega))
-
-end AbstractSimplicialComplex.RealizationCell
-
 namespace TauCeti
 
 variable {ι : Type u} [LinearOrder ι] (K : AbstractSimplicialComplex ι)
