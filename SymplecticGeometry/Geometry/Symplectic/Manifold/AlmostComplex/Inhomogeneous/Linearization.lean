@@ -8,12 +8,12 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Chart
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
+import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
 import TauCeti.Geometry.Manifold.ExtChartAt.Comp
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.CoordChange
-import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Pullback
-import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Tangent
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!
@@ -122,7 +122,10 @@ added:
   and `TauCeti.normalizedCauchyRiemannLinearization_comp_right`, the changes of chart of
   `inhomogeneousTermInChart` for those of `ν`, and the equation read in the charts at `b` and
   `f b` (`inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart_eq_zero`) in place of
-  pseudoholomorphy.
+  pseudoholomorphy. The change of the target chart and that of the source chart are private
+  lemmas of their own, and the germs of the coordinate readings are matched by Tau Ceti's
+  `ContinuousAt.writtenInExtChartAt_eventuallyEq_coordChange` and its analogue for sections,
+  `ContinuousAt.sectionCoord_comp_extChartAt_symm_eventuallyEq_coordChange`.
 
 ## References
 
@@ -424,6 +427,115 @@ theorem inhomogeneousManifoldCauchyRiemannLinearization_apply_eq_inhomogeneousCa
     writtenInExtChartAt_apply_extChartAt (mem_extChartAt_source x), Function.comp_apply,
     extChartAt_to_inv]
 
+/-- The change of the target chart in
+`inhomogeneousCauchyRiemannDeriv_writtenInExtChartAt_eq_tangentCoordChange_comp`: with the source
+chart at `b` fixed, the transition from the chart at `f b` to the chart at `f x` carries the chart
+formula in the charts at `b` and `f b`, for a direction `η` differentiable at the chart image `c`
+of `x`, to the chart formula in the charts at `b` and `f x`. It holds because the transition
+intertwines the readings of `J` and of `ν` in the two charts, and the chart representative of `f`
+solves the equation at `c`. -/
+private theorem inhomogeneousCauchyRiemannDeriv_extChartAt_comp_writtenInExtChartAt
+    (hn : 1 ≤ n) (ν : Term) {η : ℂ → E} {b x : S}
+    (hfx : cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x +
+      ν.val.tangentHom (x, f x) = 0)
+    (hb : x ∈ (extChartAt 𝓘(ℝ, ℂ) b).source) (hfb : f x ∈ (extChartAt I (f b)).source)
+    (hdw : DifferentiableAt ℝ (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f) (extChartAt 𝓘(ℝ, ℂ) b x))
+    (hdη : DifferentiableAt ℝ η (extChartAt 𝓘(ℝ, ℂ) b x))
+    (hdΦ : ContDiffAt ℝ 2 (extChartAt I (f x) ∘ (extChartAt I (f b)).symm)
+      (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f (extChartAt 𝓘(ℝ, ℂ) b x))) :
+    inhomogeneousCauchyRiemannDeriv j (J.inChart (f x)) (inhomogeneousTermInChart J ν b (f x))
+        ((extChartAt I (f x) ∘ (extChartAt I (f b)).symm) ∘ writtenInExtChartAt 𝓘(ℝ, ℂ) I b f)
+        (fun z ↦ fderiv ℝ (extChartAt I (f x) ∘ (extChartAt I (f b)).symm)
+          (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f z) (η z))
+        (extChartAt 𝓘(ℝ, ℂ) b x) =
+      tangentCoordChange I (f b) (f x) (f x) ∘L
+        inhomogeneousCauchyRiemannDeriv j (J.inChart (f b))
+          (inhomogeneousTermInChart J ν b (f b)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f) η
+          (extChartAt 𝓘(ℝ, ℂ) b x) := by
+  let c := extChartAt 𝓘(ℝ, ℂ) b x
+  let Φ := extChartAt I (f x) ∘ (extChartAt I (f b)).symm
+  let w := writtenInExtChartAt 𝓘(ℝ, ℂ) I b f
+  have hn0 : (n : WithTop ℕ∞) ≠ 0 := by exact_mod_cast (zero_lt_one.trans_le hn).ne'
+  have hct : c ∈ (extChartAt 𝓘(ℝ, ℂ) b).target := (extChartAt 𝓘(ℝ, ℂ) b).map_source hb
+  have hwb : w c = extChartAt I (f b) (f x) := writtenInExtChartAt_apply_extChartAt hb
+  have hwx : Φ (w c) = extChartAt I (f x) (f x) := by
+    simp only [hwb, Φ, Function.comp_apply, (extChartAt I (f b)).left_inv hfb]
+  have hDZ : DifferentiableAt ℝ (J.inChart (f b)) (w c) := hwb ▸
+    (J.contDiffAt_inChart (f b) ((extChartAt I (f b)).map_source hfb)).differentiableAt (by simp)
+  have hDW : DifferentiableAt ℝ (J.inChart (f x)) (Φ (w c)) := hwx ▸
+    (J.contDiffAt_inChart (f x) (mem_extChartAt_target (f x))).differentiableAt (by simp)
+  have hDB : DifferentiableAt ℝ (inhomogeneousTermInChart J ν b (f b) c) (w c) := hwb ▸
+    (contDiffAt_inhomogeneousTermInChart J ν (f b) hct
+      ((extChartAt I (f b)).map_source hfb)).differentiableAt hn0
+  have hDB' : DifferentiableAt ℝ (inhomogeneousTermInChart J ν b (f x) c) (Φ (w c)) := hwx ▸
+    (contDiffAt_inhomogeneousTermInChart J ν (f x) hct
+      (mem_extChartAt_target (f x))).differentiableAt hn0
+  -- Near `w c` the transition intertwines the chart fields and the readings of `ν`.
+  have hcompat : ∀ᶠ z in 𝓝 (w c),
+      fderiv ℝ Φ z ∘L J.inChart (f b) z = J.inChart (f x) (Φ z) ∘L fderiv ℝ Φ z := by
+    rw [hwb]
+    exact J.eventually_fderiv_extChartAt_comp_extChartAt_symm_comp_inChart hfb
+      (mem_extChartAt_source (f x))
+  have hBB' : ∀ᶠ y in 𝓝 (w c), inhomogeneousTermInChart J ν b (f x) c (Φ y) =
+      fderiv ℝ Φ y ∘L inhomogeneousTermInChart J ν b (f b) c y := by
+    rw [hwb]
+    exact eventually_inhomogeneousTermInChart_comp_extChartAt_symm J ν b c hfb
+      (mem_extChartAt_source (f x))
+  have hsol := inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart_eq_zero J ν hb hfb
+    ((f.contMDiff x).mdifferentiableAt (by simp)) hfx
+  have hfD : fderiv ℝ Φ (w c) = tangentCoordChange I (f b) (f x) (f x) := by
+    rw [hwb]
+    exact fderiv_extChartAt_comp_extChartAt_symm _ _ _
+  rw [inhomogeneousCauchyRiemannDeriv_comp j _ _ _ _ w η Φ c hdw hdη hdΦ hDZ hDW hcompat hDB hDB'
+    hBB' hsol, hfD]
+
+/-- The change of the source chart in
+`inhomogeneousCauchyRiemannDeriv_writtenInExtChartAt_eq_tangentCoordChange_comp`: with the target
+chart at `f x` fixed, precomposing a map `u` and a direction `ζ`, differentiable at the image `c`
+of `x` in the chart at `b`, with the transition from the chart at `x` to the chart at `b` changes
+the chart formula by the tangent coordinate change, provided `u` sends `c` to the chart image of
+`f x`. It holds because the transition is complex linear and changes the reading of `ν` by
+precomposition with its derivative. -/
+private theorem inhomogeneousCauchyRiemannDeriv_comp_extChartAt_comp_extChartAt_symm
+    (hn : 1 ≤ n) (ν : Term) {u ζ : ℂ → E} {b x : S} (hb : x ∈ (extChartAt 𝓘(ℝ, ℂ) b).source)
+    (hu : DifferentiableAt ℝ u (extChartAt 𝓘(ℝ, ℂ) b x))
+    (hζ : DifferentiableAt ℝ ζ (extChartAt 𝓘(ℝ, ℂ) b x))
+    (hux : u (extChartAt 𝓘(ℝ, ℂ) b x) = extChartAt I (f x) (f x)) :
+    inhomogeneousCauchyRiemannDeriv j (J.inChart (f x)) (inhomogeneousTermInChart J ν x (f x))
+        (u ∘ (extChartAt 𝓘(ℝ, ℂ) b ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm))
+        (ζ ∘ (extChartAt 𝓘(ℝ, ℂ) b ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm)) (extChartAt 𝓘(ℝ, ℂ) x x) =
+      inhomogeneousCauchyRiemannDeriv j (J.inChart (f x)) (inhomogeneousTermInChart J ν b (f x))
+          u ζ (extChartAt 𝓘(ℝ, ℂ) b x) ∘L
+        tangentCoordChange 𝓘(ℝ, ℂ) x b x := by
+  let a := extChartAt 𝓘(ℝ, ℂ) x x
+  let Ψ := extChartAt 𝓘(ℝ, ℂ) b ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm
+  have hn0 : (n : WithTop ℕ∞) ≠ 0 := by exact_mod_cast (zero_lt_one.trans_le hn).ne'
+  have hc : Ψ a = extChartAt 𝓘(ℝ, ℂ) b x := congrArg (extChartAt 𝓘(ℝ, ℂ) b) (extChartAt_to_inv x)
+  have hdΨ : fderiv ℝ Ψ a = tangentCoordChange 𝓘(ℝ, ℂ) x b x :=
+    fderiv_extChartAt_comp_extChartAt_symm x b x
+  have hΨ : fderiv ℝ Ψ a ∘L j = j ∘L fderiv ℝ Ψ a := by
+    ext v
+    simpa only [hdΨ, ContinuousLinearMap.comp_apply, lsmul_apply] using
+      tangentCoordChange_complex_smul
+        ⟨mem_chart_source ℂ x, by simpa only [extChartAt_source] using hb⟩ Complex.I v
+  have hcdΨ : ContDiffAt ℝ 1 Ψ a := contDiffAt_ext_coord_change_extChartAt
+    (by simpa only [extChartAt_source] using hb)
+    (by simpa only [extChartAt_source] using mem_extChartAt_source (I := 𝓘(ℝ, ℂ)) x)
+  have hAB' : ∀ᶠ y in 𝓝 (u (Ψ a)), inhomogeneousTermInChart J ν x (f x) a y =
+      (inhomogeneousTermInChart J ν b (f x) (Ψ a) y).comp (fderiv ℝ Ψ a) := by
+    rw [(congrArg u hc).trans hux]
+    filter_upwards [extChartAt_target_mem_nhds (f x)] with y hy
+    exact inhomogeneousTermInChart_eq_comp_fderiv J ν (f x) (mem_extChartAt_target x)
+      (by rw [extChartAt_to_inv]; exact hb) hy
+  have hs := inhomogeneousCauchyRiemannDeriv_comp_right j j (J.inChart (f x)) _ _ u ζ Ψ a
+    (hc.symm ▸ hu) (hc.symm ▸ hζ) (hcdΨ.differentiableAt one_ne_zero) hΨ
+    (by
+      rw [hc, hux]
+      exact (contDiffAt_inhomogeneousTermInChart J ν (f x) ((extChartAt 𝓘(ℝ, ℂ) b).map_source hb)
+        (mem_extChartAt_target (f x))).differentiableAt hn0)
+    hAB'
+  rwa [hc, hdΨ] at hs
+
 /-- **Independence of the charts at a solution.** Let `ν` be at least `C¹`, let
 `∂bar_J f + ν(·, f)` vanish at `x`, and let the section `ξ` of `f *ᵖ TM` be differentiable at
 `x`. For `b : S` with `x` in the chart source at `b` and `f x` in the chart source at `f b`, the
@@ -454,17 +566,7 @@ theorem inhomogeneousCauchyRiemannDeriv_writtenInExtChartAt_eq_tangentCoordChang
   let Φ := extChartAt I (f x) ∘ (extChartAt I (f b)).symm
   let w := writtenInExtChartAt 𝓘(ℝ, ℂ) I b f
   let η := Manifold.sectionCoord ℝ (F := E) f ξ (f b) ∘ (extChartAt 𝓘(ℝ, ℂ) b).symm
-  let Z := J.inChart (f b)
-  let W := J.inChart (f x)
-  -- `ν` read in the charts at `b` and `f b`, at `b` and `f x`, and at `x` and `f x`.
-  let B := inhomogeneousTermInChart J ν b (f b)
-  let B' := inhomogeneousTermInChart J ν b (f x)
-  let A := inhomogeneousTermInChart J ν x (f x)
-  have hn0 : (n : WithTop ℕ∞) ≠ 0 := by exact_mod_cast (zero_lt_one.trans_le hn).ne'
-  have hc : Ψ a = c := congrArg (extChartAt 𝓘(ℝ, ℂ) b) (extChartAt_to_inv x)
   have hwb : w c = extChartAt I (f b) (f x) := writtenInExtChartAt_apply_extChartAt hb
-  have hwx : Φ (w c) = extChartAt I (f x) (f x) := by
-    simp only [hwb, Φ, Function.comp_apply, (extChartAt I (f b)).left_inv hfb]
   -- Regularity of the data in the fixed charts at `c`, and of the target transition at `w c`.
   obtain ⟨hU, -, hw, _⟩ := isOpen_mem_contDiffOn_mapsTo_writtenInExtChartAt f.contMDiff b
   have hUmem : c ∈ (extChartAt 𝓘(ℝ, ℂ) b).target ∩
@@ -484,82 +586,25 @@ theorem inhomogeneousCauchyRiemannDeriv_writtenInExtChartAt_eq_tangentCoordChang
     exact contDiffAt_ext_coord_change_extChartAt
       (by simpa only [extChartAt_source] using mem_extChartAt_source (I := I) (f x))
       (by simpa only [extChartAt_source] using hfb)
-  have hDZ : DifferentiableAt ℝ Z (w c) := hwb ▸
-    (J.contDiffAt_inChart (f b) ((extChartAt I (f b)).map_source hfb)).differentiableAt (by simp)
-  have hDW : DifferentiableAt ℝ W (Φ (w c)) := hwx ▸
-    (J.contDiffAt_inChart (f x) (mem_extChartAt_target (f x))).differentiableAt (by simp)
-  have hDB : DifferentiableAt ℝ (B c) (w c) := hwb ▸
-    (contDiffAt_inhomogeneousTermInChart J ν (f b) hUmem.1
-      ((extChartAt I (f b)).map_source hfb)).differentiableAt hn0
-  have hDB' : DifferentiableAt ℝ (B' c) (extChartAt I (f x) (f x)) :=
-    (contDiffAt_inhomogeneousTermInChart J ν (f x) hUmem.1
-      (mem_extChartAt_target (f x))).differentiableAt hn0
-  -- Target chain rule: near `w c` the target transition intertwines the chart fields and the
-  -- readings of `ν`, and `w` solves the inhomogeneous equation at `c`, so `Φ` transports the
-  -- linearization.
-  have hcompat : ∀ᶠ z in 𝓝 (w c), fderiv ℝ Φ z ∘L Z z = W (Φ z) ∘L fderiv ℝ Φ z := by
-    rw [hwb]
-    exact J.eventually_fderiv_extChartAt_comp_extChartAt_symm_comp_inChart hfb
-      (mem_extChartAt_source (f x))
-  have hBB' : ∀ᶠ y in 𝓝 (w c), B' c (Φ y) = fderiv ℝ Φ y ∘L B c y := by
-    rw [hwb]
-    exact eventually_inhomogeneousTermInChart_comp_extChartAt_symm J ν b c hfb
-      (mem_extChartAt_source (f x))
-  have hsol := inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart_eq_zero J ν hb hfb
-    ((f.contMDiff x).mdifferentiableAt (by simp)) hfx
-  have ht := inhomogeneousCauchyRiemannDeriv_comp j Z W B B' w η Φ c hdw hdη hdΦ hDZ hDW hcompat
-    hDB (hwx ▸ hDB') hBB' hsol
-  have hfD : fderiv ℝ Φ (w c) = tangentCoordChange I (f b) (f x) (f x) := by
-    rw [hwb]
-    exact fderiv_extChartAt_comp_extChartAt_symm _ _ _
-  -- Source chain rule: the source transition is complex linear, and it changes the reading of `ν`
-  -- by precomposition.
-  have hdΨ : fderiv ℝ Ψ a = tangentCoordChange 𝓘(ℝ, ℂ) x b x :=
-    fderiv_extChartAt_comp_extChartAt_symm x b x
-  have hΨ : fderiv ℝ Ψ a ∘L j = j ∘L fderiv ℝ Ψ a := by
-    have hs : x ∈ (chartAt ℂ x).source ∩ (chartAt ℂ b).source := by
-      simp only [← extChartAt_source (I := 𝓘(ℝ, ℂ))]
-      exact ⟨mem_extChartAt_source x, hb⟩
-    ext v
-    simpa only [hdΨ, ContinuousLinearMap.comp_apply, lsmul_apply,
-      modelWithCornersSelf_restrictScalars] using 𝓘(ℂ).tangentCoordChange_smul ℝ hs Complex.I v
-  have hcdΨ : ContDiffAt ℝ 1 Ψ a := contDiffAt_ext_coord_change_extChartAt
-    (by simpa only [extChartAt_source] using hb)
-    (by simpa only [extChartAt_source] using mem_extChartAt_source (I := 𝓘(ℝ, ℂ)) x)
-  have hwd : DifferentiableAt ℝ (Φ ∘ w) c := hdΦ.differentiableAt (by norm_num) |>.comp c hdw
-  have hηd : DifferentiableAt ℝ (fun z ↦ fderiv ℝ Φ (w z) (η z)) c :=
-    ((hdΦ.fderiv_right (m := 1) (by norm_num)).differentiableAt (by simp)
-      |>.comp c hdw).clm_apply hdη
-  have hwa : (Φ ∘ w) (Ψ a) = extChartAt I (f x) (f x) := by
-    rw [Function.comp_apply, hc, hwx]
-  have hAB' : ∀ᶠ y in 𝓝 ((Φ ∘ w) (Ψ a)), A a y = (B' (Ψ a) y).comp (fderiv ℝ Ψ a) := by
-    rw [hwa]
-    filter_upwards [extChartAt_target_mem_nhds (f x)] with y hy
-    exact inhomogeneousTermInChart_eq_comp_fderiv J ν (f x) (mem_extChartAt_target x)
-      (by rw [extChartAt_to_inv]; exact hb) hy
-  have hs := inhomogeneousCauchyRiemannDeriv_comp_right j j W B' A
-    (Φ ∘ w) (fun z ↦ fderiv ℝ Φ (w z) (η z)) Ψ a
-    (hc.symm ▸ hwd) (hc.symm ▸ hηd) (hcdΨ.differentiableAt one_ne_zero) hΨ
-    (by rw [hwa, hc]; exact hDB') hAB'
-  rw [hc, ht, hfD, hdΨ] at hs
+  -- Change the source chart from `x` to `b`, then the target chart from `f x` to `f b`.
+  have hs := inhomogeneousCauchyRiemannDeriv_comp_extChartAt_comp_extChartAt_symm f J hn ν
+    (u := Φ ∘ w) (ζ := fun z ↦ fderiv ℝ Φ (w z) (η z)) hb
+    (hdΦ.differentiableAt (by norm_num) |>.comp c hdw)
+    (((hdΦ.fderiv_right (m := 1) (by norm_num)).differentiableAt (by simp) |>.comp c hdw).clm_apply
+      hdη)
+    (by
+      change Φ (w c) = _
+      simp only [hwb, Φ, Function.comp_apply, (extChartAt I (f b)).left_inv hfb])
+  rw [inhomogeneousCauchyRiemannDeriv_extChartAt_comp_writtenInExtChartAt f J hn ν hfx hb hfb hdw
+    hdη hdΦ] at hs
   -- Matching the germs: near `a` the coordinate expressions at `x` are those at `b`, transported
   -- by the two chart transitions.
   have hew : writtenInExtChartAt 𝓘(ℝ, ℂ) I x f =ᶠ[𝓝 a] (Φ ∘ w) ∘ Ψ :=
     f.contMDiff.continuous.continuousAt.writtenInExtChartAt_eventuallyEq_coordChange hb hfb
-  have hfbB : f x ∈ (trivializationAt E (TangentSpace I) (f b)).baseSet := by
-    simpa only [TangentBundle.trivializationAt_baseSet, ← extChartAt_source I] using hfb
-  have hsec := Manifold.sectionCoord_eventuallyEq_coordChange (𝕜 := ℝ) f ξ (s := Set.univ)
-    f.contMDiff.continuous.continuousWithinAt hfbB (FiberBundle.mem_baseSet_trivializationAt' (f x))
-  rw [nhdsWithin_univ] at hsec
-  have hsym : Tendsto (extChartAt 𝓘(ℝ, ℂ) x).symm (𝓝 a) (𝓝 x) := by
-    simpa only [a, extChartAt_to_inv] using (continuousAt_extChartAt_symm (I := 𝓘(ℝ, ℂ)) x).tendsto
   have heη : Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm
-      =ᶠ[𝓝 a] (fun z ↦ fderiv ℝ Φ (w z) (η z)) ∘ Ψ := by
-    filter_upwards [hsec.comp_tendsto hsym,
-      extChartAt_preimage_mem_nhds (I := 𝓘(ℝ, ℂ)) (extChartAt_source_mem_nhds' hb)] with z hz hzb
-    simp only [Function.comp_apply, Ψ, Φ, w, η, writtenInExtChartAt,
-      (extChartAt 𝓘(ℝ, ℂ) b).left_inv hzb, fderiv_extChartAt_comp_extChartAt_symm (I := I)]
-    exact hz
+      =ᶠ[𝓝 a] (fun z ↦ fderiv ℝ Φ (w z) (η z)) ∘ Ψ :=
+    f.contMDiff.continuous.continuousAt.sectionCoord_comp_extChartAt_symm_eventuallyEq_coordChange
+      ξ hb hfb
   rw [heη.inhomogeneousCauchyRiemannDeriv_eq, hew.inhomogeneousCauchyRiemannDeriv_eq_of_map,
     ← ContinuousLinearMap.comp_assoc, ← hs]
 
