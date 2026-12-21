@@ -3960,11 +3960,19 @@ Palais1960.
   zero, and `design/homotopy-k-sheaves.md` states the milestone in that
   form: `SymplecticGeometry.relativeConeHomologyIsoCompactCoverCechCohomology`
   and `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology` take
-  values in the compact-cover Čech cohomology of `OnePoint X`. Lemma A.4.7
-  is proved neither here nor in Tau Ceti, whose
-  `TopologicalSpace.Opens.compactSupportCechCohomologyExtendByZero` is the
-  map but is not shown to be an isomorphism, so the milestone is not
-  related to Pardon's form, `TauCeti.Topology.compactSupportCechCohomology`.
+  values in the compact-cover Čech cohomology of `OnePoint X`. Tau Ceti
+  now proves Lemma A.4.7
+  (`TopologicalSpace.Opens.isIso_compactSupportCechCohomologyExtendByZero`,
+  and `TopologicalSpace.Opens.isIso_compactSupportCechCohomologyExtend` for
+  a sheaf whose stalks vanish off an open set), and shows that on a compact
+  Hausdorff space Čech cohomology with compact supports is Čech cohomology
+  (`TauCeti.Topology.isIso_compactSupportCechCohomologyToCech_app_sheaf`).
+  The milestone is still not related to Pardon's form,
+  `TauCeti.Topology.compactSupportCechCohomology` of `X`: that needs, in
+  addition, the passage from the compact-support Čech cohomology of the
+  open subspace `X` of `OnePoint X`, with coefficients the restriction of
+  the extension by zero of a sheaf `G` on `X`, to that of the space `X`
+  with coefficients `G`, along the homeomorphism between the two.
 - **Compared with:** Pardon2016, in the source of arXiv:1309.2370v4.
 - **Issue:** #17333.
 

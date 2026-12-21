@@ -43,9 +43,13 @@ there is the inclusion `X → OnePoint X`), the sheaf `j_! j^* 𝔬` is the orie
 `OnePoint X`, and that cohomology vanishes in the degrees above `n + 1`, where the chains do.
 
 Pardon defines Čech cohomology with compact supports as a colimit over the compact subsets of
-`X` of Čech cohomology with supports in them, and passes to the one-point compactification by his
-Lemma A.4.7, which neither the library nor Tau Ceti proves; the statements here take the
-cohomology on `OnePoint X`.
+`X` of Čech cohomology with supports in them (Tau Ceti's
+`TauCeti.Topology.compactSupportCechCohomology`), and passes to the one-point compactification by
+his Lemma A.4.7, which Tau Ceti proves
+(`TopologicalSpace.Opens.isIso_compactSupportCechCohomologyExtendByZero`). The statements here
+take the cohomology on `OnePoint X`. They are not yet related to Pardon's colimit on `X` itself,
+which also needs the compact-support Čech cohomology of the open subspace `X` of `OnePoint X` to
+be carried to that of the space `X` along the homeomorphism between them.
 
 ## Main definitions
 
