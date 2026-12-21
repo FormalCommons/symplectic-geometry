@@ -304,7 +304,7 @@ theorem IsSymplectic.exists_darbouxChart_mvfderiv_eq_and_exists_and_apply_fderiv
           (fderiv ℝ (fun z ↦ ψ (φ.symm z)) (φ x) w) = form₀ v w :=
   ⟨fun p A hA ↦ exists_darbouxChart_mvfderiv_eq hσ.isClosed p form₀ A hA,
     fun p ↦ hσ.exists_darbouxChart_of_symplecticForm_of_finrank_eq hW form₀ p,
-    fun φ ψ hφ hψ x hxφ hxψ ↦
+    fun _ _ hφ hψ x hxφ hxψ ↦
       form₀.apply_fderiv_transition_eq hxφ hxψ (hφ x hxφ) (hψ x hxψ)⟩
 
 end SmoothTwoForm
