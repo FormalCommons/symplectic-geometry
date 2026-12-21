@@ -39,7 +39,9 @@ thickened map.
   the `α`-th factor of the parameters `(α : A) → α.val.E`, for the structure `Jfam x.p`. It is
   linear in the parameters, as every perturbation term is, and by the thickened equation
   `∂bar_{J_p} x.u` plus its value at `(x.u, x.e)` vanishes
-  (`SymplecticGeometry.StableMap.ThickenedMap.delbar_add_frozenPerturbation_eq_zero`).
+  (`SymplecticGeometry.StableMap.ThickenedMap.delbar_add_frozenPerturbation_eq_zero`). At a
+  point `z` it depends on the map `u` only through `u z`
+  (`SymplecticGeometry.StableMap.ThickenedMap.frozenPerturbation_toFun_eq_const`).
 
 
 Along an unfolding `w` of a chart at `b`, the pullback at a point `z` of the curve over `b`, off
@@ -345,7 +347,10 @@ theorem pullbackIsoDeriv_eq_zero {z : Σ i, (α.chart.fibre b).X i}
   by_cases hz : z ∈ flagPointSet (α.chart.fibre b).data
   · exact α.pullbackIsoDeriv_eq_zero_of_mem e w hz q
   refine α.pullbackIsoDeriv_eq_zero_of_eventually e w ?_
-  have hc := (w.continuous_fibreHomeomorph_iso hz).continuousAt (x := ⟨_, w.center_mem⟩)
+  have hc : ContinuousAt (fun y : w.U ↦
+      (α.chart.fibreHomeomorph (w.base y) (Quotient.mk _ ((w.iso y).toIso z)) : α.chart.X))
+      ⟨_, w.center_mem⟩ :=
+    (w.continuous_fibreHomeomorph_iso.comp (Continuous.prodMk_left z)).continuousAt
   rw [ContinuousAt, w.fibreHomeomorph_iso_center z] at hc
   filter_upwards [hc h] with y hy
   have hzy : (w.iso y).toIso z ∉ flagPointSet (α.chart.fibre (w.base y)).data :=
@@ -510,6 +515,15 @@ theorem frozenPerturbation_toFun_apply (u : (Σ i, x.curve.X i) → M) (z : Σ i
         ((Jfam x.p).almostComplexStructureAt (u z)).toLinearMap
         (α.val.pullback (e α) (x.φ α) u z)) := by
   simp [frozenPerturbation, sum_apply]
+
+/-- The frozen perturbation term at `z` depends on the map `u` only through its value `u z`: it is
+the term at the constant map with that value. -/
+theorem frozenPerturbation_toFun_eq_const (u : (Σ i, x.curve.X i) → M) (z : Σ i, x.curve.X i) :
+    x.frozenPerturbation.toFun u z = x.frozenPerturbation.toFun (fun _ ↦ u z) z := by
+  ext e : 1
+  rw [frozenPerturbation_toFun_apply, frozenPerturbation_toFun_apply]
+  refine Finset.sum_congr rfl fun α _ ↦ ?_
+  rw [α.val.pullback_eq_pullback_const (e α) (x.φ α) u z]
 
 /-- **The thickened equation through the frozen term**: at the map and the vectors of a thickened
 map `x`, `∂bar_{J_p} x.u` plus the frozen perturbation term vanishes at every point. -/

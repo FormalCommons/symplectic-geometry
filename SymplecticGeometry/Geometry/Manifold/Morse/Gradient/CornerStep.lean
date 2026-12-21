@@ -366,7 +366,7 @@ ball of radius `δ₁` of `W` and `v` in the ball of radius `δ₂` of `B'.unsta
   `s ↦ Γ' 0 p s 0` is a homeomorphism from the ball of radius `δ₁` of `W` onto the points `y` of
   `B'.stable` such that `x = B'.stableEquivRange y` has `(x, 0)` in the image under `Ψ` of
   `{0} × closedBall (B.unstableEquivKer z) ρ₁` and `C`-component of `x - z'` of norm at most
-  `δ₁`. -/
+  `δ₁`, which takes `0` to `Γ' 0 p 0 0 = B'.stableEquivRange.symm z'`. -/
 theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
     [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (hMS : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c c' : M}
@@ -440,6 +440,7 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
                 Ψ '' ((fun u ↦ (0, u)) '' closedBall (B.unstableEquivKer z) ρ₁) ∧
               ‖Submodule.projectionOnto _ C hC (B'.stableEquivRange y - ⟨z', hPz'⟩)‖ ≤ δ₁},
         ∀ s, (G s : B'.stable) = Γ' 0 p s 0) ∧
+      (∀ p ∈ Q, Γ' 0 p 0 0 = B'.stableEquivRange.symm ⟨z', hPz'⟩) ∧
       ContinuousOn (fun x : (ℝ × X) × V.comap (LinearMap.inl ℝ _ _) × B'.unstable ↦
           ν x.1.1 x.1.2 x.2.1 x.2.2)
         ((Icc 0 τ₀ ×ˢ Q) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂) ∧
@@ -540,7 +541,7 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
       ((hΓL τ hτ p hp s hs).comp eU.lipschitzWith.lipschitzOnWith hmaps),
     eS.continuous.comp_continuousOn hΓc', fun τ hτ p hp s hs v hv ↦ ?_,
     fun τ hτ p hp s hs v hv ↦ ?_, fun p hp p' hp' ↦ by simp only [hΓ0 p hp p' hp'],
-    fun p hp s hs v hv ↦ ?_, fun p hp ↦ ?_,
+    fun p hp s hs v hv ↦ ?_, fun p hp ↦ ?_, fun p hp ↦ ?_,
     hνc, fun τ hτ p hp s hs v hv ↦ (hν τ hτ p hp s hs v hv).2.2⟩
   · -- The slice clause of the first theorem, and the projection onto the slice space along `C`,
     -- which it determines.
@@ -563,6 +564,16 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
     rw [Homeomorph.trans_apply, Homeomorph.subtype_apply_coe, hG]
     beta_reduce
     rw [map_zero, heS', ContinuousLinearEquiv.coe_symm_toHomeomorph]
+  · -- `Ψ (0, z) = (z', 0)`, so `z' = G s₀`, and `s₀ = 0` by the slice clause.
+    obtain ⟨G, hG⟩ := hΓhomeo p hp
+    obtain ⟨s₀, hs₀⟩ := G.surjective ⟨⟨z', hPz'⟩, ⟨_, ⟨_, mem_closedBall_self hρ₁.le, rfl⟩, by
+      rw [hΨ, Function.comp_apply, Function.comp_apply, Submodule.coe_prodEquivOfIsCompl',
+        Submodule.coe_zero, zero_add, hT, B'.q.right_inv (hρq' (mem_closedBall_zero_iff.2 hz'.le))]
+      exact Submodule.prodEquivOfIsCompl_symm_apply_left _ _ _ ⟨z', hPz'⟩⟩, by simp [hδ₁.le]⟩
+    have hs₀0 := (Submodule.projectionOnto_apply_eq_iff_sub_mem hC).2
+      (hΓslice 0 (left_mem_Icc.2 hτ₀.le) p hp s₀ s₀.property 0 (mem_closedBall_self hδ₁.le))
+    simp only [← hG, hs₀, sub_self, map_zero] at hs₀0
+    simp only [map_zero, hs₀0, ← hG, hs₀, heS']
 
 /-- **The discs over a compact set of members are bounded near `τ = 0`.** Let `Γ' τ p s` be
 maps `U → W`, for `τ ∈ [0, τ₀]`, `p ∈ Q` and `s` in the closed ball of radius `δ₁`, all
