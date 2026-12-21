@@ -448,11 +448,11 @@ theorem pullback_eq_pullback_const (α : Datum I M g n) (e : α.E)
   ext v
   rw [pullback_apply, pullback_apply]
 
-/-- **The pullback along a composite**: for an arrow `φ` from a marked curve to another and an
-arrow `ψ` from that curve to the fibre of the chart over `b`, the pullback of the perturbation of
-`e` along `φ` followed by `ψ`, for a map `u`, at `z` and on `v`, is the pullback along `ψ` at
-`φ z`, for the constant map with value `u z`, on the image of `v` under the differential of `φ`
-at `z`. -/
+/-- **The pullback along a composite**, on a tangent vector: for an arrow `φ` from a marked curve
+to another and an arrow `ψ` from that curve to the fibre of the chart over `b`, the pullback of
+the perturbation of `e` along `φ` followed by `ψ`, for a map `u`, at `z` and on `v`, is the
+pullback along `ψ` at `φ z`, for the constant map with value `u z`, on the image of `v` under the
+differential of `φ` at `z`. -/
 theorem pullback_trans_apply (α : Datum I M g n) (e : α.E) {ι' Flag' : Type*} {X' : ι' → Type*}
     [∀ i, TopologicalSpace (X' i)] [∀ i, ChartedSpace ℂ (X' i)] {d' : FlagPairData ι' Flag' X'}
     {m' : Marking d' (Fin n ⊕ Fin α.r)} {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
@@ -476,6 +476,20 @@ theorem pullback_trans_apply (α : Datum I M g n) (e : α.E) {ι' Flag' : Type*}
   exact mfderiv_comp_apply z
     (by simpa only [AuxiliaryIso.coe_toIso] using ψ.toIso.mdifferentiableAt_real (φ z))
     (by simpa only [AuxiliaryIso.coe_toIso] using φ.toIso.mdifferentiableAt_real z) _
+
+/-- **The pullback along a composite**, as linear maps: for an arrow `φ` from a marked curve to
+another and an arrow `ψ` from that curve to the fibre of the chart over `b`, the pullback of the
+perturbation of `e` along `φ` followed by `ψ`, for a map `u`, at `z`, is the pullback along `ψ` at
+`φ z`, for the constant map with value `u z`, composed with the differential of `φ` at `z`. -/
+theorem pullback_trans (α : Datum I M g n) (e : α.E) {ι' Flag' : Type*} {X' : ι' → Type*}
+    [∀ i, TopologicalSpace (X' i)] [∀ i, ChartedSpace ℂ (X' i)] {d' : FlagPairData ι' Flag' X'}
+    {m' : Marking d' (Fin n ⊕ Fin α.r)} {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m' m) (ψ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking)
+    (u : (Σ i, X' i) → M) (z : Σ i, X' i) :
+    α.pullback e (φ.trans ψ) u z = α.pullback e ψ (fun _ ↦ u z) (φ z) ∘ₗ
+      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (φ z)) := by
+  ext v
+  exact α.pullback_trans_apply e φ ψ u z v
 
 /-- The pullback along an isomorphism depends on it only through its function on points: two
 isomorphisms to the same fibre of the chart, from curves with any markings, that act alike give
