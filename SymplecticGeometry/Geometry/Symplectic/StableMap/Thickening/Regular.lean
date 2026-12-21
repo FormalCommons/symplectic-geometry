@@ -138,15 +138,15 @@ behaviour at `x.u`:
   `ThickenedMap.contMDiff_markDirection_comp`, `ThickenedMap.markDirection_u`). Its entries are
   indexed by the extra marks: the `k`-th one is a tangent vector at the auxiliary mark
   `(x.φ α).perm k` of the fibre.
-* `SymplecticGeometry.StableMap.ThickenedMap.markTerm x w α z y ys`: the linear map sending `e`
+* `SymplecticGeometry.StableMap.ThickenedMap.markTermIn x w α z y d`: the linear map sending `e`
   to the antilinear part, for `Jfam x.p` at `y`, of the derivative in the marks of the pullback
-  (`Datum.pullbackIsoDeriv`) at `x.φ α z`, for the constant map with value `y`, in the direction
-  `markDirection x α ys ∘ (x.φ α).perm.symm`, composed with the differential of `x.φ α` at `z`.
-  The reindexing makes the `j`-th entry of the direction the one of the extra mark that `x.φ α`
-  carries to the `j`-th auxiliary mark of the fibre, the mark that `Datum.pullbackIsoDeriv` moves
-  in its `j`-th entry. These are multipoint
-  terms (`ThickenedMap.isMultipointTerm_markTerm`), by the smoothness of the derivative in the
-  target point.
+  (`Datum.pullbackIsoDeriv`) at `x.φ α z`, for the constant map with value `y`, in a direction
+  `d` of the auxiliary marks, composed with the differential of `x.φ α` at `z`; linear in `d`.
+* `SymplecticGeometry.StableMap.ThickenedMap.markTerm x w α z y ys`: `markTermIn` in the direction
+  `markDirection x α ys ∘ (x.φ α).perm.symm`, whose `j`-th entry is the one of the extra mark that
+  `x.φ α` carries to the `j`-th auxiliary mark of the fibre, the mark that `Datum.pullbackIsoDeriv`
+  moves in its `j`-th entry. These are multipoint terms (`ThickenedMap.isMultipointTerm_markTerm`),
+  by the smoothness of the derivative in the target point.
 * `SymplecticGeometry.StableMap.ThickenedMap.markPerturbation x w`: the mark term, the sum over the
   data `α` of the perturbation terms of these (`Perturbation.ofMultipointLinear`), each read on
   the `α`-th parameter, at the extra marks of `α`. It vanishes at `u = x.u`
@@ -1108,6 +1108,47 @@ theorem eq_markCorrection_of_mfderiv_add_mem (k : Fin α.val.r) {a : ℂ}
   ((x.isTransverse α).eq_neg_mfderivEquivQuotient_symm_mk_of_add_mem _ _ h).trans
     (x.markCorrection_apply α k v).symm
 
+/-- **The mark terms of a datum in a given direction**: for a point `z`, a target point `y`, a
+direction `d` of the auxiliary marks of the curve over `x.b α` and a vector `e`, the antilinear
+part, for the structure of the curve at `z` and `Jfam x.p` at `y`, of the derivative in the marks
+along `d` of the pullback of the perturbation of `e` (`Datum.pullbackIsoDeriv`) at `x.φ α z`, for
+the constant map with value `y`, composed with the differential of `x.φ α` at `z`. -/
+def markTermIn (z : Σ i, x.curve.X i) (y : M) :
+    (Fin α.val.r → ℂ) →ₗ[ℝ] α.val.E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y :=
+  (((ContinuousLinearMap.coeLM ℝ).comp (α.val.pullbackIsoDerivₗ (w α) (x.φ α z) y)).flip).compr₂
+    (LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ complexAntilinearPart
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
+        z.2).toLinearMap
+      ((Jfam x.p).almostComplexStructureAt y).toLinearMap ∘ₗ
+      (ContinuousLinearMap.coeLM ℝ : (ℂ →L[ℝ] F) →ₗ[ℝ] ℂ →ₗ[ℝ] F) ∘ₗ
+      ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)).toLinearMap)
+
+theorem markTermIn_def (z : Σ i, x.curve.X i) (y : M) : x.markTermIn w α z y =
+    (((ContinuousLinearMap.coeLM ℝ).comp (α.val.pullbackIsoDerivₗ (w α) (x.φ α z) y)).flip).compr₂
+      (LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ complexAntilinearPart
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
+          z.2).toLinearMap
+        ((Jfam x.p).almostComplexStructureAt y).toLinearMap ∘ₗ
+        (ContinuousLinearMap.coeLM ℝ : (ℂ →L[ℝ] F) →ₗ[ℝ] ℂ →ₗ[ℝ] F) ∘ₗ
+        ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
+          (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)).toLinearMap) :=
+  (rfl)
+
+/-- The value of the mark terms of a datum in a given direction, unbundled. -/
+theorem markTermIn_apply (z : Σ i, x.curve.X i) (y : M) (d : Fin α.val.r → ℂ) (e : α.val.E) :
+    x.markTermIn w α z y d e = LinearMap.toContinuousLinearMap (complexAntilinearPart
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
+        z.2).toLinearMap
+      ((Jfam x.p).almostComplexStructureAt y).toLinearMap
+      ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)
+        (α.val.pullbackIsoDeriv e (w α) (x.φ α z) y d) : ℂ →ₗ[ℝ] F)) := by
+  simp only [markTermIn_def, LinearMap.compr₂_apply, LinearMap.flip_apply, LinearMap.comp_apply,
+    ContinuousLinearMap.coeLM_apply, Datum.pullbackIsoDerivₗ_apply, LinearEquiv.coe_toLinearMap,
+    ContinuousLinearMap.coe_coe]
+  -- `LinearMap.comp_apply` misses the last composition: its middle space is typed in two ways.
+  rfl
+
 variable [FiniteDimensional ℝ F]
 
 /-- The cut-off at the `k`-th extra mark of a datum `α`: a smooth bump function of `M` at the
@@ -1190,27 +1231,17 @@ theorem markDirection_u : x.markDirection α (fun k ↦ x.u ((x.marking α).poin
   simp only [markDirection_apply, markDisplacement_self, map_zero, Pi.zero_apply]
   exact map_zero (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr k)))
 
-/-- **The mark terms** of a datum `α`, for unfoldings `w` of the charts at the points `x.b α`: at
-a point `z`, a target point `y` and values `ys` at the extra marks, the linear map that sends `e`
-to the antilinear part, for the complex structure of the curve at `z` and for `Jfam x.p` at `y`,
-of the derivative of the pullback of the perturbation of `e` along the unfolding
-(`Datum.pullbackIsoDeriv`), at `x.φ α z`, for the constant map with value `y`, in the direction
-of the motion of the extra marks (`ThickenedMap.markDirection`), composed with the differential
-of `x.φ α` at `z`. The direction is indexed as the auxiliary marks of the fibre: its `j`-th entry
-is the entry of the extra mark `(x.φ α).perm.symm j`, which `x.φ α` carries to the `j`-th
-auxiliary mark of the fibre. -/
+/-- **The mark terms** of a datum `α`, for unfoldings `w` of the charts at the points `x.b α`, at
+values `ys` at the extra marks: `ThickenedMap.markTermIn` in the direction of the motion of the
+extra marks (`ThickenedMap.markDirection`), reindexed so that its `j`-th entry is that of the extra
+mark `(x.φ α).perm.symm j`, which `x.φ α` carries to the `j`-th auxiliary mark of the fibre. -/
 def markTerm (z : Σ i, x.curve.X i) (y : M) (ys : Fin α.val.r → M) :
     α.val.E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y :=
-  LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ complexAntilinearPart
-      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
-        z.2).toLinearMap
-      ((Jfam x.p).almostComplexStructureAt y).toLinearMap ∘ₗ
-    (ContinuousLinearMap.coeLM ℝ : (ℂ →L[ℝ] F) →ₗ[ℝ] ℂ →ₗ[ℝ] F) ∘ₗ
-    ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
-      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)).toLinearMap ∘ₗ
-    (ContinuousLinearMap.apply ℝ (ℂ →L[ℝ] F)
-      (x.markDirection α ys ∘ (x.φ α).perm.symm)).toLinearMap ∘ₗ
-    α.val.pullbackIsoDerivₗ (w α) (x.φ α z) y
+  x.markTermIn w α z y (x.markDirection α ys ∘ (x.φ α).perm.symm)
+
+theorem markTerm_def (z : Σ i, x.curve.X i) (y : M) (ys : Fin α.val.r → M) :
+    x.markTerm w α z y ys = x.markTermIn w α z y (x.markDirection α ys ∘ (x.φ α).perm.symm) :=
+  (rfl)
 
 theorem markTerm_apply (z : Σ i, x.curve.X i) (y : M) (ys : Fin α.val.r → M) (e : α.val.E) :
     x.markTerm w α z y ys e = LinearMap.toContinuousLinearMap (complexAntilinearPart
@@ -1219,8 +1250,8 @@ theorem markTerm_apply (z : Σ i, x.curve.X i) (y : M) (ys : Fin α.val.r → M)
       ((Jfam x.p).almostComplexStructureAt y).toLinearMap
       ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)
         (α.val.pullbackIsoDeriv e (w α) (x.φ α z) y
-          (x.markDirection α ys ∘ (x.φ α).perm.symm)) : ℂ →ₗ[ℝ] F)) :=
-  (rfl)
+          (x.markDirection α ys ∘ (x.φ α).perm.symm)) : ℂ →ₗ[ℝ] F)) := by
+  rw [markTerm_def, markTermIn_apply]
 
 /-- At the values of `x.u` at the extra marks, the mark terms vanish. -/
 @[simp]
