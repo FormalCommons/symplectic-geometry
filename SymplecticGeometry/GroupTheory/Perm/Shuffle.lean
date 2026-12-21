@@ -44,6 +44,12 @@ Eilenberg–Zilber shuffle map.
 * `Finset.sign_shufflePerm_map_finCongr`: renaming the positions along `n = m` keeps the sign.
 * `Finset.sign_shufflePerm_eq_neg_one_pow`: the sign of `s.shufflePerm` is `(-1) ^ N`, where
   `N` counts the pairs `(a, b) ∈ s × sᶜ` with `b < a`.
+* `Finset.sign_shufflePerm_compl_mul_sign_shufflePerm`: the signs of the shuffle permutations of
+  `s` and of `sᶜ` differ by `(-1) ^ (#s * #sᶜ)`, from Tau Ceti's
+  `Finset.koszulSign_compl_shufflePerm_mul_koszulSign_shufflePerm`.
+* `Finset.shuffleCommEquiv`: the equivalence between `(p, q)`- and `(q, p)`-shuffles that takes
+  a set of positions to its complement; `Finset.sign_shufflePerm_shuffleCommEquiv`: it
+  multiplies the sign by `(-1) ^ (p * q)`.
 * `Finset.shuffleAssocEquiv`: the equivalence between pairs of a `(p, q)`- and a
   `(p + q, r)`-shuffle and pairs of a `(q, r)`- and a `(p, q + r)`-shuffle that describe the
   same splitting of `Fin (p + q + r)`; `Finset.shuffleAssocEquiv_snd`,
@@ -146,6 +152,53 @@ theorem sign_shufflePerm_eq_neg_one_pow (s : Finset (Fin n)) :
   rw [sign_shufflePerm, prod_pow_eq_pow_sum, card_filter, sum_product]
   congr 1
   exact sum_congr rfl fun a _ ↦ card_filter _ _
+
+/-- **Exchanging the two blocks.** The signs of the shuffle permutations of `s` and of its
+complement multiply to `(-1) ^ (#s * #sᶜ)`, the sign of exchanging a block of `#s` positions
+with a block of `#sᶜ` positions. -/
+theorem sign_shufflePerm_compl_mul_sign_shufflePerm (s : Finset (Fin n)) :
+    Perm.sign sᶜ.shufflePerm * Perm.sign s.shufflePerm = (-1) ^ (#s * #sᶜ) := by
+  rw [← sᶜ.shufflePerm.koszulSign_eq_sign (d := fun _ ↦ (1 : ℤ)) (fun _ ↦ by simp),
+    ← s.shufflePerm.koszulSign_eq_sign (d := fun _ ↦ (1 : ℤ)) (fun _ ↦ by simp),
+    koszulSign_compl_shufflePerm_mul_koszulSign_shufflePerm]
+  simp [prod_const, ← pow_mul, mul_comm]
+
+section Comm
+
+variable {p q : ℕ}
+
+/-- The **exchange of the two factors of a shuffle**: the equivalence between `(p, q)`-shuffles and
+`(q, p)`-shuffles that takes a set `c` of `p` positions of `Fin (p + q)` to its complement,
+renamed along `p + q = q + p`. -/
+def shuffleCommEquiv (p q : ℕ) :
+    {c : Finset (Fin (p + q)) // #c = p} ≃ {c : Finset (Fin (q + p)) // #c = q} where
+  toFun c := ⟨c.valᶜ.map (finCongr (Nat.add_comm p q)).toEmbedding,
+    (card_map _).trans (card_compl_of_card_eq c.property rfl)⟩
+  invFun c := ⟨c.valᶜ.map (finCongr (Nat.add_comm q p)).toEmbedding,
+    (card_map _).trans (card_compl_of_card_eq c.property rfl)⟩
+  left_inv c := Subtype.ext (by ext; simp)
+  right_inv c := Subtype.ext (by ext; simp)
+
+@[simp]
+theorem shuffleCommEquiv_apply_coe (c : {c : Finset (Fin (p + q)) // #c = p}) :
+    (shuffleCommEquiv p q c).val = c.valᶜ.map (finCongr (Nat.add_comm p q)).toEmbedding :=
+  (rfl)
+
+@[simp]
+theorem shuffleCommEquiv_symm (p q : ℕ) : (shuffleCommEquiv p q).symm = shuffleCommEquiv q p :=
+  (rfl)
+
+/-- The **graded commutativity of shuffle signs**: exchanging the two factors of a
+`(p, q)`-shuffle multiplies the sign of its shuffle permutation by `(-1) ^ (p * q)`. -/
+theorem sign_shufflePerm_shuffleCommEquiv (c : {c : Finset (Fin (p + q)) // #c = p}) :
+    Perm.sign (shuffleCommEquiv p q c).val.shufflePerm =
+      (-1) ^ (p * q) * Perm.sign c.val.shufflePerm := by
+  have h := sign_shufflePerm_compl_mul_sign_shufflePerm c.val
+  rw [c.property, card_compl_of_card_eq c.property rfl] at h
+  rw [shuffleCommEquiv_apply_coe, sign_shufflePerm_map_finCongr, ← h, mul_assoc,
+    Int.units_mul_self, mul_one]
+
+end Comm
 
 section Assoc
 

@@ -18,6 +18,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+import SymplecticGeometry.Combinatorics.Graph.Serre.Leaf
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Logic.Embedding.Option
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
@@ -151,6 +152,9 @@ the previous paragraph.
   the flag point on `u` toward `w` to the flag point on `u'` toward `w'`.
 * `SymplecticGeometry.StableCurve.TreeCurve.isBetween_iff_flagPointToward_ne`: a component lies
   between two others exactly when its flag points toward them differ.
+* `TreeCurve.exists_flagPointToward_eq_and_forall_flagPointToward_eq`:
+  the components beyond a branch out of `v` include one with a single node, whose flag points
+  toward all other components agree.
 * `SymplecticGeometry.StableCurve.TreeCurve.eq_of_forall_pointTowardPoint_eq`: a point of the
   glued curve is determined by its projections onto the components.
 * `SymplecticGeometry.StableCurve.TreeCurve.three_le_encard_specialPoints_of_injective_pointToward`:
@@ -1041,6 +1045,27 @@ theorem pointToward_eq_flagPointToward_of_pointToward_ne {a x : C.V} {i : L} (hx
   rw [flagPointToward_eq_flagPoint hes he] at hi
   rw [flagPointToward_eq_flagPoint hfs hf]
   exact (pointToward_eq_flagPoint_or he hes hf hfs i).resolve_left hi
+
+/-- **The part of the tree beyond a branch has a leaf.** For components `u ≠ v`, consider the
+components `u' ≠ v` whose flag point on `v` is the flag point on `v` toward `u`. One of them, `u'`,
+has a single node: the flag point on `u'` toward every other component is its flag point toward
+`v`. -/
+theorem exists_flagPointToward_eq_and_forall_flagPointToward_eq {u v : C.V} (hu : u ≠ v) :
+    ∃ u', u' ≠ v ∧ C.flagPointToward v u' = C.flagPointToward v u ∧
+      ∀ w, w ≠ u' → C.flagPointToward u' w = C.flagPointToward u' v := by
+  -- A leaf beyond the branch out of `v` toward `u` has a single branch, so all its flag points
+  -- toward other components are the flag point of that branch.
+  obtain ⟨e, hes, he⟩ := exists_crosses_of_ne hu.symm
+  obtain ⟨u', hu', hdeg⟩ := C.isTree.exists_crosses_and_degree_eq_one e
+  rw [hes] at hu'
+  have hu'v : u' ≠ v := by rintro rfl; exact SerreGraph.not_crosses_self _ e hu'
+  obtain ⟨g, -, hg⟩ := SerreGraph.degree_eq_one_iff.1 hdeg
+  refine ⟨u', hu'v, (flagPointToward_eq_flagPoint hes hu').trans
+    (flagPointToward_eq_flagPoint hes he).symm, fun w hw ↦ ?_⟩
+  obtain ⟨d, hds, hd⟩ := exists_crosses_of_ne hw.symm
+  obtain ⟨d', hd's, hd'⟩ := exists_crosses_of_ne hu'v
+  rw [flagPointToward_eq_flagPoint hds hd, flagPointToward_eq_flagPoint hd's hd', hg d hds,
+    hg d' hd's]
 
 end PointToward
 
