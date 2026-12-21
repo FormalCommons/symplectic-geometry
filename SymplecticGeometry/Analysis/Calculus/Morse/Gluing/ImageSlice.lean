@@ -10,6 +10,7 @@ public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.TransverseSlice
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
+import SymplecticGeometry.LinearAlgebra.Projection
 
 /-!
 # Slicing the image of Lipschitz graphs under a strictly differentiable map
@@ -331,15 +332,13 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
   have hp₀U : p₀ ∈ U ∩ A := ⟨mem_of_mem_nhds hU, hp₀⟩
   have h0 : (0 : Eᵤ') ∈ closedBall 0 (ρ₁ * δ₁) := mem_closedBall_self (by positivity)
   have hpr : ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ Eₛ' Eᵤ')) (ρ₁ * δ₁),
-      pr (s₀ + γ p₀ s 0 - s₀) = s := fun s hs ↦ by
-    have hC' := (Submodule.projectionOnto_apply_eq_zero_iff hC).2 (hgraph p₀ hp₀U s hs 0 h0).2
-    rwa [map_sub, Submodule.projectionOnto_apply_left, sub_eq_zero] at hC'
+      pr (s₀ + γ p₀ s 0 - s₀) = s := fun s hs ↦
+    (Submodule.projectionOnto_apply_eq_iff_sub_mem hC).2 (hgraph p₀ hp₀U s hs 0 h0).2
   have hright : ∀ x : Eₛ', (x, 0) ∈ Ψ '' ((fun u ↦ ((0 : Eₛ), u)) '' closedBall u₀ ρ) →
       ‖pr (x - s₀)‖ ≤ ρ₁ * δ₁ → s₀ + γ p₀ (pr (x - s₀)) 0 = x := by
     rintro x ⟨_, ⟨u, hu, rfl⟩, hΨu⟩ hxδ
-    have hsC : x - s₀ - pr (x - s₀) ∈ C := by
-      rw [← Submodule.projectionOnto_apply_eq_zero_iff hC, map_sub,
-        Submodule.projectionOnto_apply_left, sub_self]
+    have hsC : x - s₀ - pr (x - s₀) ∈ C :=
+      (Submodule.projectionOnto_apply_eq_iff_sub_mem hC).1 rfl
     have := hγu' p₀ hp₀U _ (mem_closedBall_zero_iff.2 hxδ) u hu
     simp only [hh0 hp₀ u (closedBall_subset_closedBall hρR hu), hΨu] at this
     exact this hsC h0

@@ -12,6 +12,7 @@ public import Mathlib.Topology.EMetricSpace.Lipschitz
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Pointwise
 import SymplecticGeometry.LinearAlgebra.Prod
+import SymplecticGeometry.LinearAlgebra.Projection
 import SymplecticGeometry.Topology.EMetricSpace.Lipschitz
 import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
 
@@ -110,9 +111,8 @@ private theorem exists_lipschitzOnWith_slice_of_radius {V : Submodule ℝ (Eₛ 
   set Pr : Eₛ × Eᵤ →L[ℝ] W × Eᵤ := LinearMap.toContinuousLinearMap (π.prodMap LinearMap.id)
   have hPr : ∀ x : Eₛ × Eᵤ, Pr x = (π x.1, x.2) := fun x ↦ by simp [Pr]
   have he : ∀ v : V, e v = Pr v := fun v ↦ by simp [e, Pr, π, W]
-  have hπ : ∀ (x : Eₛ) (s : W), x - s ∈ C ↔ π x = s := fun x s ↦ by
-    rw [← Submodule.projectionOnto_apply_eq_zero_iff hC, map_sub,
-      Submodule.projectionOnto_apply_left, sub_eq_zero]
+  have hπ : ∀ (x : Eₛ) (s : W), x - s ∈ C ↔ π x = s := fun _ _ ↦
+    (Submodule.projectionOnto_apply_eq_iff_sub_mem hC).symm
   -- The linear slice `σ` of `V` through `0`.
   obtain ⟨σ₀, hσ₀, -⟩ := Submodule.existsUnique_linearMap_mem_and_prodMk_mem hV hC
   set σ : Eᵤ →L[ℝ] Eₛ := LinearMap.toContinuousLinearMap σ₀
