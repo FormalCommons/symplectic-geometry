@@ -40,12 +40,14 @@ one family of parameters then carries the data of every cylinder of every trajec
 * `Floer.JHSimplex.cylinderJ_eq_of_eq`, `Floer.JHSimplex.cylinderKt_eq_of_eq`: if `φ p` is the
   point `ℓ c` of a flow line `ℓ`, the data at `p` read at `(s, t)` are those along `ℓ` at
   `(c + s, t)`.
-* `Floer.Trajectory.isComplexLinearMap_perturbedMFDeriv_cylinderData`: if `φ r` is the point at
-  time `c` of the flow line of the cylinder `i` of a trajectory, then the shifted map
+* `Floer.Trajectory.isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt`: if `φ r` is the
+  point at time `c` of the flow line of the cylinder `i` of a trajectory, then the shifted map
   `(s, t) ↦ x.cylinderMap i (c + s, t)` solves the Floer equation for the data at `r`, written as
   complex linearity of its perturbed derivative, as the parametric compactness theorem takes it.
   It follows from `Floer.Trajectory.floerOperator_cylinderMap` and Tau Ceti's
-  `TauCeti.SmoothTwoForm.perturbedMFDeriv_comp_add_right`.
+  `TauCeti.SmoothTwoForm.perturbedMFDeriv_comp_add_right`; the proof adapts that of Tau Ceti's
+  `TauCeti.SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_comp_add_right`, with the data
+  translated together with the map instead of being invariant under the translation.
 * `Floer.JHSimplex.cylinderJ_add`, `Floer.JHSimplex.cylinderKt_add`: the translation rule. For a
   real `a` and an integer `k`, the data at `p` read at `z + (a, k)` are the data at any `p'` with
   `φ p' = simplexFlow n a (φ p)` read at `z`, by `simplexFlow_simplexFlow` and the periodicity of
@@ -56,8 +58,6 @@ one family of parameters then carries the data of every cylinder of every trajec
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], §10, for Floer trajectories over families of Floer
   data indexed by simplices.
-* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
-  Section 4.6 (bubbling off finitely many points) and Section 8.1 (inhomogeneous equations).
 -/
 
 public section
@@ -173,8 +173,8 @@ family.** If `φ r` is the point at time `c` of the flow line of the cylinder `i
 `x`, then the shifted map `(s, t) ↦ x.cylinderMap i (c + s, t)` solves at every point the Floer
 equation for the structures `σ.cylinderJ φ r` and the perturbation `σ.cylinderKt φ r dt`, written
 as complex linearity of its perturbed derivative. -/
-theorem isComplexLinearMap_perturbedMFDeriv_cylinderData (φ : P → orderPolytope (Fin n)) {r : P}
-    (i : Fin (x.domain.length + 1)) {c : ℝ} (h : (φ r : Fin n → ℝ) = x.flowLine i c)
+theorem isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt (φ : P → orderPolytope (Fin n))
+    {r : P} (i : Fin (x.domain.length + 1)) {c : ℝ} (h : (φ r : Fin n → ℝ) = x.flowLine i c)
     (z : ℝ × ℝ) :
     IsComplexLinearMap (AlmostComplexStructure.product ℝ)
       (σ.cylinderJ φ r z (x.cylinderMap i (c + z.1, z.2)))
