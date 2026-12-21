@@ -340,9 +340,9 @@ theorem norm_hamiltonianVectorField_of_inner_eq (hJ : ∀ x u v, ⟪u, v⟫ = σ
     ← SmoothAlmostComplexStructure.apply_eq_mgradient_of_eval₂_eq hJ
       ((compatible_of_inner_eq hJ).isNondegenerate.eval₂_hamiltonianVectorField f x),
     ← SmoothAlmostComplexStructure.almostComplexStructureAt_apply]
-  refine (AlmostComplexStructure.norm_apply (fun u v ↦ ?_) _).symm
-  simpa only [SmoothAlmostComplexStructure.almostComplexStructureAt_apply] using
-    SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hJ x u v
+  exact (AlmostComplexStructure.norm_apply
+    (SmoothAlmostComplexStructure.inner_almostComplexStructureAt_almostComplexStructureAt
+      (SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hJ) x) _).symm
 
 /-- If `⟪u, v⟫ = σ(u, J v)`, then at each point `x` the form `σ` is the Kähler form
 `(u, w) ↦ ⟪J u, w⟫` of the linear complex structure `J x`: the alternating form of its Kähler
