@@ -69,7 +69,12 @@ The product case, in `FlowCategory/Cofibrant/LatchingProd.lean`, is built the sa
 ## Implementation notes
 
 The latching objects are taken under `HasColimit` hypotheses on their diagrams, as the boundary
-colimit is in `FlowCategory/Cofibrant/Basic.lean`.
+colimit is in `FlowCategory/Cofibrant/Basic.lean`. At the top stratum of `u`, and at a stratum
+with the single factor `u`, the latching object exists when the boundary colimit of `W` at `u`
+does (`FlowModule.hasColimit_latchingDiagram_iicDiagram_top`,
+`FlowModule.hasColimit_latchingDiagram_iicDiagram_of_factors_eq_singleton`), so the isomorphisms
+with the boundary inclusion take only the hypothesis on the boundary diagram, and their
+statements use these instances.
 
 ## References
 
@@ -252,11 +257,11 @@ of `FlowModule.totalObjTopIso` on targets, and on colimits by the colimit inject
 `FlowModule.boundaryStrataOrderIsoIioTop`
 (`FlowModule.ι_boundaryInclusionArrowIsoStratumLatchingMap_hom_left` and its inverse). -/
 noncomputable def boundaryInclusionArrowIsoStratumLatchingMap
-    [HasColimit (W.boundaryDiagram empty u)]
-    [HasColimit ((W.iicDiagram empty ⟨Stratum.top u, top_mem_strata_iff.2 hu⟩).latchingDiagram
-      ⊤)] :
+    [HasColimit (W.boundaryDiagram empty u)] :
+    haveI := hasColimit_latchingDiagram_iicDiagram_top hu
     Arrow.mk (W.boundaryInclusion empty u) ≅
       Arrow.mk (W.stratumLatchingMap empty ⟨Stratum.top u, top_mem_strata_iff.2 hu⟩) :=
+  haveI := hasColimit_latchingDiagram_iicDiagram_top hu
   Arrow.isoMk
     (HasColimit.isoOfEquivalence (F := W.boundaryDiagram empty u)
       (boundaryStrataOrderIsoIioTop hu).equivalence
@@ -278,7 +283,6 @@ noncomputable def boundaryInclusionArrowIsoStratumLatchingMap
 section
 
 variable [HasColimit (W.boundaryDiagram empty u)]
-  [HasColimit ((W.iicDiagram empty ⟨Stratum.top u, top_mem_strata_iff.2 hu⟩).latchingDiagram ⊤)]
 
 @[simp]
 lemma boundaryInclusionArrowIsoStratumLatchingMap_hom_right :
@@ -298,12 +302,14 @@ stratum of `W` strictly below the top stratum, after the identification of the o
 and along its image under `FlowModule.boundaryStrataOrderIsoIioTop`. -/
 @[reassoc (attr := simp)]
 lemma ι_boundaryInclusionArrowIsoStratumLatchingMap_hom_left (r : W.boundaryStrata empty u) :
+    haveI := hasColimit_latchingDiagram_iicDiagram_top hu
     colimit.ι (W.boundaryDiagram empty u) r ≫
         (W.boundaryInclusionArrowIsoStratumLatchingMap empty hu).hom.left =
       eqToHom (congrArg W.totalObj (coe_boundaryStrataOrderIsoIioTop_apply hu r).symm) ≫
         colimit.ι
           ((W.iicDiagram empty ⟨Stratum.top u, top_mem_strata_iff.2 hu⟩).latchingDiagram ⊤)
           (boundaryStrataOrderIsoIioTop hu r) :=
+  haveI := hasColimit_latchingDiagram_iicDiagram_top hu
   HasColimit.ι_isoOfEquivalence_hom _ _ r
 
 /-- On the colimit injection at a stratum `j` of `W` strictly below the top stratum of `u`, the
@@ -313,11 +319,13 @@ and along its preimage under `FlowModule.boundaryStrataOrderIsoIioTop`. -/
 @[reassoc (attr := simp)]
 lemma ι_boundaryInclusionArrowIsoStratumLatchingMap_inv_left
     (j : Set.Iio (⊤ : Set.Iic (⟨Stratum.top u, top_mem_strata_iff.2 hu⟩ : W.strata empty u))) :
+    haveI := hasColimit_latchingDiagram_iicDiagram_top hu
     colimit.ι ((W.iicDiagram empty ⟨Stratum.top u, top_mem_strata_iff.2 hu⟩).latchingDiagram ⊤)
           j ≫
         (W.boundaryInclusionArrowIsoStratumLatchingMap empty hu).inv.left =
       eqToHom (congrArg W.totalObj (coe_boundaryStrataOrderIsoIioTop_symm_apply hu j).symm) ≫
         colimit.ι (W.boundaryDiagram empty u) ((boundaryStrataOrderIsoIioTop hu).symm j) := by
+  have := hasColimit_latchingDiagram_iicDiagram_top hu
   rw [← cancel_mono (W.boundaryInclusionArrowIsoStratumLatchingMap empty hu).hom.left]
   simp only [Arrow.mk_left, Category.assoc, Arrow.inv_hom_id_left, Category.comp_id,
     ι_boundaryInclusionArrowIsoStratumLatchingMap_hom_left, eqToHom_trans_assoc]
@@ -412,6 +420,20 @@ lemma iicDiagramSingleFactorIso_inv_app
         (Stratum.factors_singleFactorEmbedding e r.val.val)) :=
   (rfl)
 
+include e in
+/-- For a stratum `s` of `W` with the single factor `u`, if the boundary diagram of `W` at `u` has
+a colimit, so has the diagram of `W` along the strata strictly below `s`: along
+`FlowModule.iicSingleFactorEmbedding`, it is the diagram of `W` along the strata strictly below
+the top stratum of `u`, which has one by `FlowModule.hasColimit_latchingDiagram_iicDiagram_top`. -/
+lemma hasColimit_latchingDiagram_iicDiagram_of_factors_eq_singleton
+    [HasColimit (W.boundaryDiagram empty u)] :
+    HasColimit ((W.iicDiagram empty s).latchingDiagram ⊤) :=
+  haveI := hasColimit_latchingDiagram_iicDiagram_top
+    (mem_support_of_factors_eq_singleton s.property e)
+  Functor.hasColimit_latchingDiagram_of_iso (iicSingleFactorEmbedding e)
+    (iicSingleFactorEmbedding_top e) (fun r _ ↦ exists_iicSingleFactorEmbedding_eq e r)
+    (W.iicDiagramSingleFactorIso empty e)
+
 variable (W empty) in
 /-- The latching map of a flow module `W` at a stratum `s` of `W` at `t` with the single factor
 `u` is isomorphic as an arrow to the boundary inclusion of `W` at `u` [Pardon2016, §7.4], by
@@ -419,13 +441,15 @@ variable (W empty) in
 (`FlowModule.stratumLatchingMapArrowIsoBoundaryInclusion_hom_right`). It is the latching map of
 `W` at the top stratum of `u`, by `CategoryTheory.Functor.latchingMapArrowIso` along
 `FlowModule.iicSingleFactorEmbedding`, followed by the inverse of
-`FlowModule.boundaryInclusionArrowIsoStratumLatchingMap`. -/
+`FlowModule.boundaryInclusionArrowIsoStratumLatchingMap`. The latching object of `W` at `s` is
+taken to exist by `FlowModule.hasColimit_latchingDiagram_iicDiagram_of_factors_eq_singleton`. -/
 noncomputable def stratumLatchingMapArrowIsoBoundaryInclusion
-    [HasColimit ((W.iicDiagram empty s).latchingDiagram ⊤)]
     [HasColimit (W.boundaryDiagram empty u)] :
+    haveI := hasColimit_latchingDiagram_iicDiagram_of_factors_eq_singleton e
     Arrow.mk (W.stratumLatchingMap empty s) ≅ Arrow.mk (W.boundaryInclusion empty u) :=
   haveI := hasColimit_latchingDiagram_iicDiagram_top
     (mem_support_of_factors_eq_singleton s.property e)
+  haveI := hasColimit_latchingDiagram_iicDiagram_of_factors_eq_singleton e
   (Functor.latchingMapArrowIso (iicSingleFactorEmbedding e) (iicSingleFactorEmbedding_top e)
       (fun r _ ↦ exists_iicSingleFactorEmbedding_eq e r)
       (W.iicDiagramSingleFactorIso empty e)).symm ≪≫
@@ -434,8 +458,7 @@ noncomputable def stratumLatchingMapArrowIsoBoundaryInclusion
 
 section
 
-variable [HasColimit ((W.iicDiagram empty s).latchingDiagram ⊤)]
-  [HasColimit (W.boundaryDiagram empty u)]
+variable [HasColimit (W.boundaryDiagram empty u)]
 
 @[simp]
 lemma stratumLatchingMapArrowIsoBoundaryInclusion_hom_right :
@@ -466,6 +489,7 @@ injection at the image of `r` under `Stratum.singleFactorEmbedding`, as a stratu
 below `s`, after the identification of the objects along `r` and along its image. -/
 @[reassoc (attr := simp)]
 lemma ι_stratumLatchingMapArrowIsoBoundaryInclusion_inv_left (r : W.boundaryStrata empty u) :
+    haveI := hasColimit_latchingDiagram_iicDiagram_of_factors_eq_singleton e
     colimit.ι (W.boundaryDiagram empty u) r ≫
         (W.stratumLatchingMapArrowIsoBoundaryInclusion empty e).inv.left =
       eqToHom (W.totalObj_eq_of_factors_eq ((Stratum.factors_singleFactorEmbedding e _).trans
@@ -478,6 +502,7 @@ lemma ι_stratumLatchingMapArrowIsoBoundaryInclusion_inv_left (r : W.boundaryStr
             iicSingleFactorEmbedding_top e ▸ (iicSingleFactorEmbedding e).lt_iff_lt.2
               (boundaryStrataOrderIsoIioTop (mem_support_of_factors_eq_singleton s.property e)
                 r).property⟩ := by
+  have := hasColimit_latchingDiagram_iicDiagram_of_factors_eq_singleton e
   have := hasColimit_latchingDiagram_iicDiagram_top
     (mem_support_of_factors_eq_singleton s.property e)
   simp only [Arrow.mk_left, stratumLatchingMapArrowIsoBoundaryInclusion, Set.Iic.coe_top,
@@ -498,6 +523,7 @@ lemma ι_stratumLatchingMapArrowIsoBoundaryInclusion_hom_left
     (j : Set.Iio (⊤ : Set.Iic (⟨Stratum.top u,
       top_mem_strata_iff.2 (mem_support_of_factors_eq_singleton s.property e)⟩ :
         W.strata empty u))) :
+    haveI := hasColimit_latchingDiagram_iicDiagram_of_factors_eq_singleton e
     colimit.ι ((W.iicDiagram empty s).latchingDiagram ⊤)
           ⟨iicSingleFactorEmbedding e j.val,
             iicSingleFactorEmbedding_top e ▸ (iicSingleFactorEmbedding e).lt_iff_lt.2
@@ -509,6 +535,7 @@ lemma ι_stratumLatchingMapArrowIsoBoundaryInclusion_hom_left
         colimit.ι (W.boundaryDiagram empty u)
           ((boundaryStrataOrderIsoIioTop
             (mem_support_of_factors_eq_singleton s.property e)).symm j) := by
+  have := hasColimit_latchingDiagram_iicDiagram_of_factors_eq_singleton e
   have := hasColimit_latchingDiagram_iicDiagram_top
     (mem_support_of_factors_eq_singleton s.property e)
   simp only [Functor.comp_obj, Monotone.functor_obj, Set.principalSegIio_apply, Arrow.mk_left,
