@@ -12,9 +12,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.PairHomolog
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.ChangeOfCoefficients
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopHomology
 public import Mathlib.Topology.Category.TopCat.Monoidal
-import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 import SymplecticGeometry.Topology.Category.TopPair
-import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
 # The orientation module of a stratum as relative singular homology
@@ -271,7 +269,8 @@ the closed strata below `(s, t)`. On ambient spaces it is `(x, y) ↦ (x, y)`
 (`SymplecticGeometry.PLCell.prodClosedStratumPairIso_hom_fst_apply`). The source is the target of
 `TopCat.singularHomologyCrossRelPair` for the pairs `TopPair.ofSubset A` and `TopPair.ofSubset B`,
 which are `X.closedStratumPair s` and `Y.closedStratumPair t` up to
-`TopPair.ofSubsetPreimageValIso`. -/
+`TopPair.ofSubsetPreimageValIso`. It is `TopPair.prodOfInclusionIso` for the identity of the
+product. -/
 def prodClosedStratumPairIso (s : X.Idx) (t : Y.Idx) :
     TopPair.ofSubset
         (fst (TopCat.of ↥(X.stratum ⁻¹' Iic s)) (TopCat.of ↥(Y.stratum ⁻¹' Iic t)) ⁻¹'
@@ -279,34 +278,27 @@ def prodClosedStratumPairIso (s : X.Idx) (t : Y.Idx) :
           snd (TopCat.of ↥(X.stratum ⁻¹' Iic s)) (TopCat.of ↥(Y.stratum ⁻¹' Iic t)) ⁻¹'
             (Subtype.val ⁻¹' (Y.stratum ⁻¹' Iio t))) ≅
       (X.prod Y).closedStratumPair (s, t) :=
-  TopPair.ofSubsetIso
-      ((TopCat.prodHomeomorphTensorObj _ _).symm.trans <|
-        (Homeomorph.Set.prod _ _).symm.trans (Homeomorph.setCongr (prod_preimage_Iic s t).symm))
-      (fun p ↦ by
-        -- A point `(x, y)` of the product of the closed strata lies below `(s, t)` exactly when
-        -- `x` lies below `s` or `y` below `t`, since `x ≤ s` and `y ≤ t`.
-        rw [mem_preimage, Homeomorph.trans_apply, Homeomorph.trans_apply,
-          TopCat.prodHomeomorphTensorObj_symm_apply, Homeomorph.setCongr_apply,
-          Homeomorph.Set.prod_symm_apply_coe, prod_preimage_Iio]
-        exact (or_congr (and_iff_left p.2.property) (and_iff_right p.1.property)).symm) ≪≫
-    TopPair.ofSubsetPreimageValIso _
+  TopPair.prodOfInclusionIso (Homeomorph.refl (X × Y)) _
+    (by rw [Homeomorph.refl_apply, preimage_id]; exact prod_preimage_Iic s t)
+    fun x hx y hy ↦ by
+      -- A point `(x, y)` of the product of the closed strata lies below `(s, t)` exactly when
+      -- `x` lies below `s` or `y` below `t`, since `x ≤ s` and `y ≤ t`.
+      rw [Homeomorph.refl_apply, id, prod_preimage_Iio, mem_union, mem_prod, mem_prod]
+      exact or_congr (and_iff_left hy) (and_iff_right hx)
 
 variable {X Y}
 
 /-- On ambient spaces, `PLCell.prodClosedStratumPairIso` sends `(x, y)` to `(x, y)`. -/
 -- The type of `Subtype.val` is given, and the point is `no_index`, so that `simp` uses this
--- lemma: `simp` reduces `↑(TopCat.of T)` to `T` in the goal but not in the types of the
--- continuous map that its index records for the lemma's left side.
+-- lemma, as for `TopPair.coe_prodOfInclusionIso_hom_fst_apply`.
 @[simp]
 theorem prodClosedStratumPairIso_hom_fst_apply (s : X.Idx) (t : Y.Idx)
     (p : ↑(TopCat.of ↥(X.stratum ⁻¹' Iic s) ⊗ TopCat.of ↥(Y.stratum ⁻¹' Iic t))) :
     Subtype.val (α := X.prod Y)
         (no_index (TopPair.Hom.fst (X.prodClosedStratumPairIso Y s t).hom p)) =
       ((p.1.val, p.2.val) : X.prod Y) := by
-  rw [prodClosedStratumPairIso, Iso.trans_hom, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
-    TopPair.ofSubsetPreimageValIso_hom_fst_apply, TopPair.ofSubsetIso_hom_fst_apply,
-    Homeomorph.trans_apply, Homeomorph.trans_apply, TopCat.prodHomeomorphTensorObj_symm_apply,
-    Homeomorph.setCongr_apply, Homeomorph.Set.prod_symm_apply_coe]
+  rw [prodClosedStratumPairIso, TopPair.coe_prodOfInclusionIso_hom_fst_apply,
+    Homeomorph.refl_apply, id]
 
 /-- On ambient spaces, the first coordinate of the inverse of `PLCell.prodClosedStratumPairIso`
 at a point of the closed stratum of `(s, t)` is the first coordinate of the point. -/
@@ -318,12 +310,8 @@ theorem fst_prodClosedStratumPairIso_inv_fst_apply (s : X.Idx) (t : Y.Idx)
     (Prod.fst (α := ↥(X.stratum ⁻¹' Iic s)) (β := ↥(Y.stratum ⁻¹' Iic t))
         (no_index (TopPair.Hom.fst (X.prodClosedStratumPairIso Y s t).inv q))).val =
       q.val.1 := by
-  rw [prodClosedStratumPairIso, Iso.trans_inv, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
-    TopPair.ofSubsetPreimageValIso_inv_fst_apply, TopPair.ofSubsetIso_inv_fst_apply,
-    Homeomorph.symm_trans_apply, Homeomorph.symm_trans_apply, Homeomorph.symm_symm,
-    Homeomorph.setCongr_symm_apply, TopCat.fst_prodHomeomorphTensorObj]
-  exact congrArg (fun p ↦ p.1.val)
-    (Homeomorph.Set.prod_apply (X.stratum ⁻¹' Iic s) (Y.stratum ⁻¹' Iic t) _)
+  rw [prodClosedStratumPairIso, TopPair.fst_prodOfInclusionIso_inv_fst_apply,
+    Homeomorph.refl_symm, Homeomorph.refl_apply, id]
 
 /-- On ambient spaces, the second coordinate of the inverse of `PLCell.prodClosedStratumPairIso`
 at a point of the closed stratum of `(s, t)` is the second coordinate of the point. -/
@@ -335,12 +323,8 @@ theorem snd_prodClosedStratumPairIso_inv_fst_apply (s : X.Idx) (t : Y.Idx)
     (Prod.snd (α := ↥(X.stratum ⁻¹' Iic s)) (β := ↥(Y.stratum ⁻¹' Iic t))
         (no_index (TopPair.Hom.fst (X.prodClosedStratumPairIso Y s t).inv q))).val =
       q.val.2 := by
-  rw [prodClosedStratumPairIso, Iso.trans_inv, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
-    TopPair.ofSubsetPreimageValIso_inv_fst_apply, TopPair.ofSubsetIso_inv_fst_apply,
-    Homeomorph.symm_trans_apply, Homeomorph.symm_trans_apply, Homeomorph.symm_symm,
-    Homeomorph.setCongr_symm_apply, TopCat.snd_prodHomeomorphTensorObj]
-  exact congrArg (fun p ↦ p.2.val)
-    (Homeomorph.Set.prod_apply (X.stratum ⁻¹' Iic s) (Y.stratum ⁻¹' Iic t) _)
+  rw [prodClosedStratumPairIso, TopPair.snd_prodOfInclusionIso_inv_fst_apply,
+    Homeomorph.refl_symm, Homeomorph.refl_apply, id]
 
 end prod
 

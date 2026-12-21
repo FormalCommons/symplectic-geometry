@@ -17,8 +17,8 @@ import TauCeti.Topology.Homeomorph.SetCongr
 Supplements to Tau Ceti's `TauCeti/Topology/Category/TopPair.lean`: homotopies of maps of
 pairs, where maps of pairs send subspaces, where isomorphisms of pairs of the form `(X, A)`
 send points, how the associator of `TopCat` matches the subspaces of iterated products of
-pairs, and how the product of the complements of two points, as pairs, is the complement of a
-point of the product.
+pairs, how the product of the complements of two points, as pairs, is the complement of a
+point of the product, and how a product of pairs of subsets is a pair of nested subsets.
 
 ## Main results
 
@@ -110,6 +110,11 @@ point of the product.
   is the pair `(X × Y, X × Y ∖ {(x, y)})`; built from Tau Ceti's `TopPair.ofSubsetIso` and
   `TopCat.preimage_fst_compl_union_preimage_snd_compl`, as Tau Ceti builds
   `TauCeti.complZeroProdPairIso`.
+* `TopPair.prodOfInclusionIso`: for a homeomorphism `e : X × Y ≃ₜ Z` that carries `S × T` onto
+  `U`, and `V ⊆ U` whose points in `S × T` are those `(x, y)` with `x ∈ A` or `y ∈ B`, the product
+  of the pairs of subsets `(S, S ∩ A)` and `(T, T ∩ B)` is the pair `(U, V)`. Its point lemmas
+  `TopPair.coe_prodOfInclusionIso_hom_fst_apply`, `TopPair.fst_prodOfInclusionIso_inv_fst_apply`
+  and `TopPair.snd_prodOfInclusionIso_inv_fst_apply` are stated in the form that `simp` uses.
 
 ## References
 
@@ -996,6 +1001,86 @@ theorem prodComplSingletonIso_inv {X Y : Type w} [TopologicalSpace X] [Topologic
   refine hom_ext_of_fst _ ?_
   rw [prodComplSingletonIso, ofSubsetIso_inv_fst, ofSubsetMap_fst, TopCat.tensorObjIsoProd_def,
     TopCat.isoOfHomeo_inv]
+
+section prodOfInclusionIso
+
+variable {X Y Z : Type w} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
+  {S A : Set X} {T B : Set Y} {U V : Set Z}
+
+/-- **A product of pairs as a pair of nested subsets.** Let `e : X × Y ≃ₜ Z` be a homeomorphism
+that carries `S × T` onto `U`, and let `V ⊆ U` be such that a point `(x, y)` of `S × T` lands in
+`V` exactly when `x ∈ A` or `y ∈ B`. Then the product of the spaces `S` and `T`, with the
+subspace `(S ∩ A) × T ∪ S × (T ∩ B)`, is isomorphic to the pair `(U, V)`; on ambient spaces it
+is `(x, y) ↦ e (x, y)` (`TopPair.coe_prodOfInclusionIso_hom_fst_apply`). The source is the
+target of `TopCat.singularHomologyCrossRelPair` for the pairs `ofSubset (Subtype.val ⁻¹' A)` and
+`ofSubset (Subtype.val ⁻¹' B)` of subsets of `S` and `T`. -/
+def prodOfInclusionIso (e : X × Y ≃ₜ Z) (hVU : V ⊆ U) (hU : e ⁻¹' U = S ×ˢ T)
+    (hV : ∀ x ∈ S, ∀ y ∈ T, e (x, y) ∈ V ↔ x ∈ A ∨ y ∈ B) :
+    ofSubset (CartesianMonoidalCategory.fst (TopCat.of S) (TopCat.of T) ⁻¹'
+          (Subtype.val ⁻¹' A) ∪
+        CartesianMonoidalCategory.snd (TopCat.of S) (TopCat.of T) ⁻¹' (Subtype.val ⁻¹' B)) ≅
+      ofInclusion (X := TopCat.of Z) hVU :=
+  ofSubsetIso
+      ((TopCat.prodHomeomorphTensorObj S T).symm.trans <|
+        (Homeomorph.Set.prod S T).symm.trans (e.sets hU.symm))
+      (fun p ↦ by
+        rw [Set.mem_preimage, Homeomorph.trans_apply, Homeomorph.trans_apply,
+          Homeomorph.subtype_apply_coe, Homeomorph.Set.prod_symm_apply_coe,
+          TopCat.prodHomeomorphTensorObj_symm_apply, hV _ p.1.property _ p.2.property]
+        simp only [Set.mem_union, Set.mem_preimage]
+        rw [TopCat.fst_apply, TopCat.snd_apply]) ≪≫
+    ofSubsetPreimageValIso hVU
+
+
+variable (e : X × Y ≃ₜ Z) (hVU : V ⊆ U) (hU : e ⁻¹' U = S ×ˢ T)
+  (hV : ∀ x ∈ S, ∀ y ∈ T, e (x, y) ∈ V ↔ x ∈ A ∨ y ∈ B)
+
+/-- On ambient spaces, `TopPair.prodOfInclusionIso` sends `(x, y)` to `e (x, y)`. -/
+-- The type of `Subtype.val` is given, and the point is `no_index`, so that `simp` uses this
+-- lemma: `simp` reduces `↑(TopCat.of T)` to `T` in the goal but not in the types of the
+-- continuous map that its index records for the lemma's left side.
+@[simp]
+theorem coe_prodOfInclusionIso_hom_fst_apply (p : ↑(TopCat.of S ⊗ TopCat.of T)) :
+    Subtype.val (α := Z) (no_index (Hom.fst (prodOfInclusionIso e hVU hU hV).hom p)) =
+      e (p.1.val, p.2.val) := by
+  rw [prodOfInclusionIso, Iso.trans_hom, Hom.fst_comp, ConcreteCategory.comp_apply,
+    ofSubsetPreimageValIso_hom_fst_apply, ofSubsetIso_hom_fst_apply, Homeomorph.trans_apply,
+    Homeomorph.trans_apply, Homeomorph.subtype_apply_coe, Homeomorph.Set.prod_symm_apply_coe,
+    TopCat.prodHomeomorphTensorObj_symm_apply]
+
+/-- On ambient spaces, the first coordinate of the inverse of `TopPair.prodOfInclusionIso` at a
+point `q` of `U` is the first coordinate of `e.symm q`. -/
+-- The types of `Prod.fst` are given, and the point is `no_index`, so that `simp` uses this
+-- lemma, as for `TopPair.coe_prodOfInclusionIso_hom_fst_apply`.
+@[simp]
+theorem fst_prodOfInclusionIso_inv_fst_apply (q : (ofInclusion (X := TopCat.of Z) hVU).fst) :
+    (Prod.fst (α := S) (β := T)
+        (no_index (Hom.fst (prodOfInclusionIso e hVU hU hV).inv q))).val =
+      (e.symm q.val).1 := by
+  rw [prodOfInclusionIso, Iso.trans_inv, Hom.fst_comp, ConcreteCategory.comp_apply,
+    ofSubsetPreimageValIso_inv_fst_apply, ofSubsetIso_inv_fst_apply,
+    Homeomorph.symm_trans_apply, Homeomorph.symm_trans_apply, Homeomorph.symm_symm,
+    Homeomorph.symm_symm, TopCat.fst_prodHomeomorphTensorObj]
+  exact (congrArg (fun p ↦ p.1.val) (Homeomorph.Set.prod_apply S T _)).trans
+    (congrArg Prod.fst (e.subtype_symm_apply_coe _ _))
+
+/-- On ambient spaces, the second coordinate of the inverse of `TopPair.prodOfInclusionIso` at a
+point `q` of `U` is the second coordinate of `e.symm q`. -/
+-- The types of `Prod.snd` are given, and the point is `no_index`, so that `simp` uses this
+-- lemma, as for `TopPair.coe_prodOfInclusionIso_hom_fst_apply`.
+@[simp]
+theorem snd_prodOfInclusionIso_inv_fst_apply (q : (ofInclusion (X := TopCat.of Z) hVU).fst) :
+    (Prod.snd (α := S) (β := T)
+        (no_index (Hom.fst (prodOfInclusionIso e hVU hU hV).inv q))).val =
+      (e.symm q.val).2 := by
+  rw [prodOfInclusionIso, Iso.trans_inv, Hom.fst_comp, ConcreteCategory.comp_apply,
+    ofSubsetPreimageValIso_inv_fst_apply, ofSubsetIso_inv_fst_apply,
+    Homeomorph.symm_trans_apply, Homeomorph.symm_trans_apply, Homeomorph.symm_symm,
+    Homeomorph.symm_symm, TopCat.snd_prodHomeomorphTensorObj]
+  exact (congrArg (fun p ↦ p.2.val) (Homeomorph.Set.prod_apply S T _)).trans
+    (congrArg Prod.snd (e.subtype_symm_apply_coe _ _))
+
+end prodOfInclusionIso
 
 end TopPair
 
