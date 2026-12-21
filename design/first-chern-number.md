@@ -476,35 +476,24 @@ Bundles from clutching data, and isomorphisms from homotopies.
   forms from prerequisites 3 and 4.
 - `chernNumber_eq_integral_curvature`: for every connection form `α` on `P`
   (`hα : IsCircleConnectionForm α`), `(chernNumber (o.toHomologicalOrientation hn) hn F V :
-  ℝ) = -(2 * π)⁻¹ * TauCeti.integralTopForm o hα.curvature.val`. Proof: two connection forms
-  differ by `π^* a`, so their curvatures differ by `d a`, whose integral is
-  $0$ (`TauCeti.integralTopForm_mextDeriv_eq_zero`; no connectedness needed).
-  So it suffices to compute one connection. Choose frames as in the clutching
-  formula, finitely many disjoint discs, normalized so that each transition
-  is exactly $\Psi=\Phi_D^{-1}\Phi_{out}=e^{ik_j\theta}$
-  (`Bundle.exists_coordinateDisc_unitSection_eq_phase_zpow_smul`).
-  Take the connection that is flat for the outer frame. Since
-  $\Phi_{out}=\Phi_D\Psi$, in the disc frame it reads
-  $-k_j\beta(r)\,d\theta$, with $\beta$ a smooth cut-off equal to $1$ near
-  the circle and $0$ near the centre. Its curvature is supported in the
-  discs, where the integral is computed in polar coordinates: $-2\pi k_j$
-  for each disc (`CoordinateDisc.integralTopForm_eq_sum_of_mpullback_ofChart_eq`), so the
-  right-hand side is $\sum_j k_j$, the Chern number by the clutching formula.
+  ℝ) = -(2 * π)⁻¹ * TauCeti.integralTopForm o hα.curvature.val`. Proof: it is
+  Tau Ceti's rank-one Chern–Weil theorem for associated bundles,
+  `TauCeti.AssociatedBundle.integralTopForm_mpullback_curvaturePairing_eq_neg_two_pi_mul_evalFundamentalClass_eulerClass`,
+  for the circle acting on `𝕃 1` by multiplication and the identity of `M`.
+  `hα.curvature` is that theorem's `curvaturePairing` for
+  `circleLieGeneratorEquiv.symm`, the associated line is `PowerBundle P 1`,
+  which `PowerBundle.powerOneEquiv` identifies with `V`, and its fibres have
+  orthonormal bases $(v, iv)$ positive for the complex orientation, for which
+  the Euler class is the first Chern class.
 - **Which homological orientation.** The statement uses
   `o.toHomologicalOrientation hn`, not the opposite one that Decision 6 of
   `design/pseudoholomorphic-energy.md` calls correctly signed ($s=-1$). The
   sign $s$ compares Tau Ceti's local orientations with the class of a
   positively oriented singular simplex, so only a comparison through
   singular chains meets it, such as
-  `integralTopForm_eq_closedFormHomologyPeriod`. This proof forms no singular
-  chain. The integral is computed in polar coordinates in charts positive
-  for `o`. The Chern number is computed by the clutching formula, whose
-  signs come from Tau Ceti's local indices for `o.toHomologicalOrientation`
-  (`sectionIndex_eq_sign_det_of_hasFDerivAt`, as in
-  `chernNumber_eq_sum_sign_of_transverse`). The discs join the two
-  computations: they are taken as `CoordinateDisc.ofChart` of charts
-  positive for `o`, which are coordinate discs for
-  `o.toHomologicalOrientation`. Check on $S^2$ with the orientation of its
+  `integralTopForm_eq_closedFormHomologyPeriod`. This proof takes the sign
+  from Tau Ceti's theorem, which evaluates the Euler class on the fundamental
+  class of `o.toHomologicalOrientation`. Check on $S^2$ with the orientation of its
   complex structure: the Chern number of $TS^2$ for
   `o.toHomologicalOrientation` is $\chi(S^2)=2$ by the Euler-number
   milestone, and the integral side is $2$ by the computation in
@@ -1398,7 +1387,7 @@ The extension lemma, issue 18, comes after its own issues 18a–18h, in the
 route of `Extension.lean`. For a manifold `W` over `𝓡∂ (n + 1)` with a
 smooth collar `c`, the double `c.Double` is Tau Ceti's topological double
 `TauCeti.DoubleAlong ((𝓡∂ (n + 1)).boundary W)` (by
-`Double.homeomorphDoubleAlong`, with copies `Double.inl` and `Double.inr`),
+`TauCeti.BoundaryDouble.homeomorphDoubleAlong`, with copies `Double.inl` and `Double.inr`),
 as Tau Ceti's `TauCeti.SchottkyDouble` is, so its topology (`DoubleAlong.inl`,
 `DoubleAlong.inr`, `inl_coe_eq_inr`, `inl_eq_inr_iff`, compactness,
 `isClosedEmbedding_inl`, `isOpenEmbedding_inl_compl`,
@@ -1453,10 +1442,10 @@ proved again. Its smooth structure is Tau Ceti's
     at `v` is the first at `T x v`. Can start at once.
 18d. **The double along a collar.**
     `Geometry/Manifold/Boundary/Collar/Double/Basic.lean`:
-    `TauCeti.SmoothCollar.Double c`, a `def` for Tau Ceti's
-    `BoundaryPushout e.toHomeomorph`, for `e` the identity diffeomorphism
-    `Diffeomorph.refl` of `∂W`, that keeps `c`, in the universe of
-    `W`. The band is Tau Ceti's seam collar
+    `TauCeti.SmoothCollar.Double c`, a `def` for Tau Ceti's double
+    `TauCeti.BoundaryDouble n W`, that keeps `c`, in the universe of `W`;
+    `e` is the identity diffeomorphism `Diffeomorph.refl` of `∂W`. The band
+    is Tau Ceti's seam collar
     `BoundaryPushout.seamCollar c c e` on `∂W × BoundaryPushout.signedDepth`,
     whose point `(x, t)` is `Double.inl c (c (x, t))` for `t ≥ 0` and
     `Double.inr c (c (x, -t))` for `t ≤ 0` (`seamCollar_eq_inl`,
