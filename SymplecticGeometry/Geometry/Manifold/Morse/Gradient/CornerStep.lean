@@ -65,7 +65,8 @@ uniform box transition takes its place.
 * `SymplecticGeometry.exists_lipschitzOnWith_image_exits_comp_negGradientFlow`: the entrance
   discs at `c'` obtained from the exits of box `c` of a family of entrance discs.
 * `SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow`: the same
-  discs as maps `B'.unstable → B'.stable`, read on `M` by `B'.read`.
+  discs as maps `B'.unstable → B'.stable`, read on `M` by `B'.read`, with the continuous exit
+  coordinate `ν` at box `c` of their points.
 
 ## References
 
@@ -124,7 +125,8 @@ in the balls of radius `δ₁`:
   exit lies in the slice of `s` and its second component `w'` has norm at most `δ₁`, then it is
   the point `(Γ τ p s w', w')` of the disc of `s`;
 * for `τ > 0`, the point `B'.q.symm (Γ τ p s w + w)` is `φ T` of an exit
-  `B.read (h p τ v, v)`, `‖v‖ ≤ δ`, of box `c`, and that exit is the point at time
+  `B.read (h p τ v, v)`, `‖v‖ ≤ δ`, of box `c` with `B.addL (h p τ v, v)` in the target of
+  `B.q`, and that exit is the point at time
   `-log τ` of the orbit from a point `B.read (γ p w₀, w₀)`, `‖w₀‖ ≤ ρ₀`, of the
   entrance disc of `p`, an orbit that stays in the box `B.read y`,
   `‖y.1‖, ‖y.2‖ ≤ δ`, over `[0, -log τ]`;
@@ -199,7 +201,8 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
           (Ψ (B.stableEquivRange (h p τ (B.unstableEquivKer.symm u)), u)).1) ∧
       (∀ τ ∈ Ioc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
         ∀ w ∈ closedBall (0 : LinearMap.ker (B'.P : E →ₗ[ℝ] E)) δ₁,
-        ∃ v ∈ closedBall (0 : B.unstable) δ, ∃ w₀ ∈ closedBall (0 : B.unstable) ρ₀,
+        ∃ v ∈ closedBall (0 : B.unstable) δ, B.addL (h p τ v, v) ∈ B.q.target ∧
+          ∃ w₀ ∈ closedBall (0 : B.unstable) ρ₀,
           (∀ u ∈ Icc 0 (-Real.log τ),
             ∃ y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
               negGradientFlow g hf u (B.read (γ p w₀, w₀)) = B.read y) ∧
@@ -321,10 +324,11 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
     fun τ hτ p hp s hs u hu ↦ hΓconv τ (hτ₂₀ hτ) p hp s hs u hu,
     fun τ hτ p hp s hs w hw ↦ ?_, hΓ0, hΓu, hΓhomeo,
     fun τ hτ p hp s hs w hw ↦ ?_⟩
-  · obtain ⟨u, huR, -, -, hφ⟩ := hkey τ (Ioc_subset_Icc_self hτ) p hp s hs w hw
+  · obtain ⟨u, huR, hut, -, hφ⟩ := hkey τ (Ioc_subset_Icc_self hτ) p hp s hs w hw
     obtain ⟨w₀, hw₀, hseg, hend⟩ := hexit p hp τ ⟨hτ.1, hτ.2.trans (min_le_right _ _)⟩
       (e.symm u) (hmaps huR)
-    exact ⟨e.symm u, hmaps huR, w₀, hw₀, fun t ht ↦ ⟨_, (hseg t ht).1, (hseg t ht).2.2⟩, hend,
+    exact ⟨e.symm u, hmaps huR, by rwa [haddk], w₀, hw₀,
+      fun t ht ↦ ⟨_, (hseg t ht).1, (hseg t ht).2.2⟩, hend,
       by rw [NegGradientBoxChart.read_def, haddk, hφ]⟩
   · obtain ⟨u, huR, hut, hΓt, hφ⟩ := hkey τ hτ p hp s hs w hw
     exact ⟨hΓt, e.symm u, hmaps huR, by rwa [haddk],
@@ -341,14 +345,13 @@ ball of radius `δ₁` of `W` and `v` in the ball of radius `δ₂` of `B'.unsta
 
 * each `Γ' τ p s` is `L'`-Lipschitz on the ball of radius `δ₂`, and `Γ'` is continuous in
   `(τ, p, s, v)`;
-* for `τ > 0`, the point `B'.read (Γ' τ p s v, v)` is `φ T` of an exit `B.read (h p τ v', v')`,
-  `‖v'‖ ≤ δ`, of box `c`, and that exit is the point at time `-log τ` of the orbit from a point
-  `B.read (γ p w₀, w₀)`, `‖w₀‖ ≤ ρ₀`, of the entrance disc of `p`, an orbit that stays in the box
-  `B.read y`, `‖y.1‖, ‖y.2‖ ≤ δ`, over `[0, -log τ]`;
 * `ν` is continuous in `(τ, p, s, v)`, with values in the ball of radius `δ`, and for every
   `τ ∈ [0, τ₀]`, `τ = 0` included, `B'.read (Γ' τ p s v, v)` is `φ T` of the point
   `B.read (h p τ (ν τ p s v), ν τ p s v)` of the graph of `h p τ`: `ν` reads off a point of a
   disc the unstable coordinate at box `c` of the point that `φ T` carries to it;
+* for `τ > 0`, that exit `B.read (h p τ (ν τ p s v), ν τ p s v)` of box `c` is the point at time
+  `-log τ` of the orbit from a point `B.read (γ p w₀, w₀)`, `‖w₀‖ ≤ ρ₀`, of the entrance disc of
+  `p`, an orbit that stays in the box `B.read y`, `‖y.1‖, ‖y.2‖ ≤ δ`, over `[0, -log τ]`;
 * at `τ = 0`, `Γ' 0 p` does not depend on `p ∈ Q`, the points `B'.read (Γ' 0 p s v, v)` lie in
   the unstable set of `c`, and `B'.read (Γ' 0 p s 0, 0)` lies in the stable set of `c'`; moreover
   `s ↦ Γ' 0 p s 0` is a homeomorphism from the ball of radius `δ₁` of `W` onto the points `y` of
@@ -409,13 +412,12 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
         ((Icc 0 τ₀ ×ˢ Q) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂) ∧
       (∀ τ ∈ Ioc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
         ∀ v ∈ closedBall (0 : B'.unstable) δ₂,
-        ∃ v' ∈ closedBall (0 : B.unstable) δ, ∃ w₀ ∈ closedBall (0 : B.unstable) ρ₀,
+        ∃ w₀ ∈ closedBall (0 : B.unstable) ρ₀,
           (∀ u ∈ Icc 0 (-Real.log τ),
             ∃ y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
               negGradientFlow g hf u (B.read (γ p w₀, w₀)) = B.read y) ∧
           negGradientFlow g hf (-Real.log τ) (B.read (γ p w₀, w₀)) =
-            B.read (h p τ v', v') ∧
-          negGradientFlow g hf T (B.read (h p τ v', v')) = B'.read (Γ' τ p s v, v)) ∧
+            B.read (h p τ (ν τ p s v), ν τ p s v)) ∧
       (∀ p ∈ Q, ∀ p' ∈ Q, Γ' 0 p = Γ' 0 p') ∧
       (∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
         ∀ v ∈ closedBall (0 : B'.unstable) δ₂,
@@ -480,6 +482,19 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
       Submodule.projectionOnto_apply_left, zero_add]
   set ν : ℝ → X → V.comap (LinearMap.inl ℝ _ _) → B'.unstable → B.unstable := fun τ p s v ↦
     B.unstableEquivKer.symm (πK (B.q (φ (-T) (B'.read (eS (Γ τ p s (eU v)), v)))))
+  -- At a disc point that `φ T` carries an exit `B.read (h p τ v', v')` to, with
+  -- `B.addL (h p τ v', v')` in the target of `B.q`, the flow goes back to that exit and `ν` is
+  -- `v'`.
+  have hνeq : ∀ τ p s v (v' : B.unstable), B.addL (h p τ v', v') ∈ B.q.target →
+      φ T (B.read (h p τ v', v')) = B'.q.symm ((Γ τ p s (eU v) : E) + eU v) →
+      φ (-T) (B'.read (eS (Γ τ p s (eU v)), v)) = B.read (h p τ v', v') ∧ ν τ p s v = v' := by
+    intro τ p s v v' hvt hφ
+    have hback : φ (-T) (B'.read (eS (Γ τ p s (eU v)), v)) = B.read (h p τ v', v') := by
+      rw [hread, ← hφ, Flow.map_neg_apply_map]
+    refine ⟨hback, ?_⟩
+    dsimp only [ν]
+    rw [hback, NegGradientBoxChart.read_def, B.q.right_inv hvt, hπK,
+      ContinuousLinearEquiv.symm_apply_apply]
   have hν : ∀ τ ∈ Icc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
       ∀ v ∈ closedBall (0 : B'.unstable) δ₂,
       (Γ τ p s (eU v) : E) + eU v ∈ B'.q.target ∧
@@ -488,12 +503,7 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
         φ T (B.read (h p τ (ν τ p s v), ν τ p s v)) = B'.read (eS (Γ τ p s (eU v)), v) := by
     intro τ hτ p hp s hs v hv
     obtain ⟨ht, v', hv', hvt, hφ⟩ := hΓback τ hτ p hp s hs (eU v) (hmaps hv)
-    have hback : φ (-T) (B'.read (eS (Γ τ p s (eU v)), v)) = B.read (h p τ v', v') := by
-      rw [hread, ← hφ, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
-    have hνv : ν τ p s v = v' := by
-      dsimp only [ν]
-      rw [hback, NegGradientBoxChart.read_def, B.q.right_inv hvt, hπK,
-        ContinuousLinearEquiv.symm_apply_apply]
+    obtain ⟨hback, hνv⟩ := hνeq τ p s v v' hvt hφ
     rw [hνv]
     refine ⟨ht, ?_, hv', by rw [hφ, hread]⟩
     rw [hback, NegGradientBoxChart.read_def]
@@ -519,8 +529,9 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
     eS.continuous.comp_continuousOn hΓc', fun τ hτ p hp s hs v hv ↦ ?_,
     fun p hp p' hp' ↦ by simp only [hΓ0 p hp p' hp'], fun p hp s hs v hv ↦ ?_, fun p hp ↦ ?_,
     hνc, fun τ hτ p hp s hs v hv ↦ (hν τ hτ p hp s hs v hv).2.2⟩
-  · obtain ⟨v', hv', w₀, hw₀, hseg, hend, hT'⟩ := hΓexit τ hτ p hp s hs (eU v) (hmaps hv)
-    exact ⟨v', hv', w₀, hw₀, hseg, hend, by rw [hT', hread]⟩
+  · obtain ⟨v', -, hvt, w₀, hw₀, hseg, hend, hT'⟩ := hΓexit τ hτ p hp s hs (eU v) (hmaps hv)
+    rw [(hνeq τ p s v v' hvt hT').2]
+    exact ⟨w₀, hw₀, hseg, hend⟩
   · obtain ⟨hu, hs'⟩ := hΓu p hp s hs (eU v) (hmaps hv)
     refine ⟨by rwa [hread], fun hv0 ↦ ?_⟩
     subst hv0
