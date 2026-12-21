@@ -5,7 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Energy
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
+public import TauCeti.Geometry.Symplectic.Floer.Manifold
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndEnergy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.TrajectoryEnds
 
