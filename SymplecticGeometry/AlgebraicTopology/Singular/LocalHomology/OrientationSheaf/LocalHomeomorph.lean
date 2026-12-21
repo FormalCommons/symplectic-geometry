@@ -10,7 +10,10 @@ public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pullback
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
 public import SymplecticGeometry.Topology.IsLocalHomeomorph
 public import SymplecticGeometry.Topology.Sheaves.GlueHom
+public import TauCeti.CategoryTheory.Sites.Pullback
 import SymplecticGeometry.Topology.Sheaves.KSheaf.ToPresheaf
+import SymplecticGeometry.Topology.Sheaves.PullbackComp
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
 
 /-!
 # Pulling orientation sheaves back along a local homeomorphism
@@ -65,6 +68,16 @@ restriction to each of these open sets is the isomorphism over it
 at `x` is again the inverse of the local homology isomorphism of `f` at `x`
 (`SymplecticGeometry.orientationSheafPullbackIso_stalk`).
 
+For local homeomorphisms `f : M → N` and `g : N → P`, these isomorphisms compose
+(`SymplecticGeometry.orientationSheafPullbackIso_comp`): the isomorphism of `g ∘ f` is the
+identification `(g ∘ f)^* O_P ≅ f^* g^* O_P` of Tau Ceti's
+`CategoryTheory.Functor.sheafPullbackComp'`, then `f^*` of the isomorphism of `g`, then the
+isomorphism of `f`. Two morphisms of sheaves agree when they agree on stalks; on stalks the
+identification is the identity
+(`TopCat.Sheaf.stalkPullbackIso_inv_comp_stalkFunctor_map_sheafPullbackComp'_inv_app`),
+and the local homology isomorphisms of local homeomorphisms compose
+(`TauCeti.localHomologyIsoOfIsLocalHomeomorph_comp`).
+
 ## Main definitions
 
 * `SymplecticGeometry.orientationSheafPullbackRestrictIso`: on an open set `U` on which `f` is an
@@ -82,6 +95,8 @@ at `x` is again the inverse of the local homology isomorphism of `f` at `x`
   map on stalks is the inverse of the local homology isomorphism of `f`.
 * `SymplecticGeometry.orientationSheafPullbackIso_stalk`: the map on stalks of
   `orientationSheafPullbackIso` is the inverse of the local homology isomorphism of `f`.
+* `SymplecticGeometry.orientationSheafPullbackIso_comp`: the composition law of
+  `orientationSheafPullbackIso`.
 
 ## References
 
@@ -512,6 +527,102 @@ theorem orientationSheafPullbackIso_stalk (f : C(M, N)) (hf : IsLocalHomeomorph 
     TopCat.Sheaf.stalkFunctor_map_glueHom_assoc _ _ U hx, Opens.sheafRestrictStalkMap_def]
   simpa only [Category.assoc] using
     orientationSheafPullbackRestrictIso_stalk k f hf U.val U.property ⟨x, hx⟩ (E := E)
+
+
+/-- **Composition law of `orientationSheafPullbackIso`.** For local homeomorphisms `f : M → N` and
+`g : N → P`, the isomorphism `(g ∘ f)^* O_P ≅ O_M` is the identification
+`(g ∘ f)^* O_P ≅ f^* g^* O_P` of `CategoryTheory.Functor.sheafPullbackComp'`, followed by the
+pullback along `f` of the isomorphism `g^* O_P ≅ O_N` and by the isomorphism `f^* O_N ≅ O_M`. -/
+theorem orientationSheafPullbackIso_comp {P : Type w} [TopologicalSpace P] [T2Space P]
+    [ChartedSpace E P] (f : C(M, N)) (g : C(N, P)) (hf : IsLocalHomeomorph f)
+    (hg : IsLocalHomeomorph g) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    haveI := ChartedSpace.locallyCompactSpace E N
+    haveI := ChartedSpace.locallyCompactSpace E P
+    orientationSheafPullbackIso k (g.comp f) (hg.comp hf) (E := E) =
+      (Functor.sheafPullbackComp' (Opens.mapComp (TopCat.ofHom f) (TopCat.ofHom g)).symm
+          (ModuleCat.{w} k) (Opens.grothendieckTopology (TopCat.of P))
+          (Opens.grothendieckTopology (TopCat.of N)) (Opens.grothendieckTopology (TopCat.of M))).symm.app
+          ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of P)).inverse.obj
+            (TauCeti.orientationKSheaf (ModuleCat.of k k) P E)) ≪≫
+        (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom f)).mapIso
+          (orientationSheafPullbackIso k g hg (E := E)) ≪≫
+        orientationSheafPullbackIso k f hf (E := E) := by
+  have := ChartedSpace.locallyCompactSpace E M
+  have := ChartedSpace.locallyCompactSpace E N
+  have := ChartedSpace.locallyCompactSpace E P
+  refine Iso.ext (TopCat.Sheaf.hom_ext_of_stalkFunctor_map fun x ↦ ?_)
+  let OP := (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of P)).inverse.obj
+    (TauCeti.orientationKSheaf (ModuleCat.of k k) P E)
+  let ON := (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)).inverse.obj
+    (TauCeti.orientationKSheaf (ModuleCat.of k k) N E)
+  have hgf := orientationSheafPullbackIso_stalk k (g.comp f) (hg.comp hf) x (E := E)
+  have hf' := orientationSheafPullbackIso_stalk k f hf x (E := E)
+  have hg' := orientationSheafPullbackIso_stalk k g hg (f x) (E := E)
+  rw [TauCeti.localHomologyIsoOfIsLocalHomeomorph_comp _ hg hf] at hgf
+  simp only [Iso.trans_hom] at hgf
+  -- the stalk map of `f^*` of the isomorphism of `g`, read through `stalkPullbackIso`
+  have hn := TopCat.Sheaf.stalkPullbackIso_hom_naturality (TopCat.ofHom f)
+    (orientationSheafPullbackIso k g hg (E := E)).hom x
+  rw [← Iso.inv_comp_eq, ← Category.assoc, ← Iso.eq_comp_inv] at hn
+  refine (cancel_epi (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom (g.comp f)) OP x).inv).1 ?_
+  refine (cancel_mono ((orientationKSheafStalkIso k M x (E := E)).hom ≫
+    (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x (finrank ℝ E)).hom ≫
+    (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hg (f x)
+      (finrank ℝ E)).hom)).1 ?_
+  simp only [Category.assoc]
+  rw [hgf]
+  calc (orientationKSheafStalkIso k P (g (f x)) (E := E)).hom
+      = _ := hg'.symm
+    _ = (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom g) OP (f x)).inv ≫
+          (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (f x)).map
+            (orientationSheafPullbackIso k g hg (E := E)).hom.hom ≫
+          (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom f) ON x).inv ≫
+          (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
+            (orientationSheafPullbackIso k f hf (E := E)).hom.hom ≫
+          (orientationKSheafStalkIso k M x (E := E)).hom ≫
+          (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x (finrank ℝ E)).hom ≫
+          (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hg (f x)
+            (finrank ℝ E)).hom := by
+      rw [reassoc_of% hf']
+    _ = (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom g) OP (f x)).inv ≫
+          (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom f)
+            ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom g)).obj OP) x).inv ≫
+          (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
+            ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom f)).map
+              (orientationSheafPullbackIso k g hg (E := E)).hom).hom ≫
+          (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
+            (orientationSheafPullbackIso k f hf (E := E)).hom.hom ≫
+          (orientationKSheafStalkIso k M x (E := E)).hom ≫
+          (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x (finrank ℝ E)).hom ≫
+          (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hg (f x)
+            (finrank ℝ E)).hom := by
+      -- `rfl`: the point `f x` appears as `TopCat.ofHom f x` in `hn`
+      rw [reassoc_of% hn]
+      rfl
+    _ = (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom f ≫ TopCat.ofHom g) OP x).inv ≫
+          (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
+            ((Functor.sheafPullbackComp' (Opens.mapComp (TopCat.ofHom f) (TopCat.ofHom g)).symm
+              (ModuleCat.{w} k) (Opens.grothendieckTopology (TopCat.of P))
+              (Opens.grothendieckTopology (TopCat.of N))
+              (Opens.grothendieckTopology (TopCat.of M))).inv.app OP).hom ≫
+          (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
+            ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom f)).map
+              (orientationSheafPullbackIso k g hg (E := E)).hom).hom ≫
+          (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
+            (orientationSheafPullbackIso k f hf (E := E)).hom.hom ≫
+          (orientationKSheafStalkIso k M x (E := E)).hom ≫
+          (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x (finrank ℝ E)).hom ≫
+          (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hg (f x)
+            (finrank ℝ E)).hom := by
+      -- `rfl`: `TopCat.ofHom f ≫ TopCat.ofHom g` is `TopCat.ofHom (g.comp f)` by definition
+      rw [TopCat.Sheaf.stalkPullbackIso_inv_comp_stalkFunctor_map_sheafPullbackComp'_inv_app_assoc]
+      rfl
+    _ = _ := by
+      -- `erw`: the sheaf pullbacks along `TopCat.ofHom (g.comp f)` and along the composite agree
+      -- only up to unfolding, so the composite isomorphism is taken apart by `erw`
+      erw [Iso.trans_hom, Iso.trans_hom, Functor.map_comp, Functor.map_comp]
+      exact whisker_eq _ ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).symm
 
 end SymplecticGeometry
 
