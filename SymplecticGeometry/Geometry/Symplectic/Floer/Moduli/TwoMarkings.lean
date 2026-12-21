@@ -11,7 +11,6 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GraphLimit
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Branch
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.ProjOpen
-import SymplecticGeometry.Data.Fin.Tuple.Injective
 import TauCeti.Topology.Sets.OuterInnerLimit
 
 /-!
@@ -479,11 +478,9 @@ theorem exists_three_special_of_isTrivialComponent {x₂ : MarkedTrajectory σ p
         f₂.pointToward_vertexEquiv, Diffeomorph.symm_apply_apply]
   have h3 := Trajectory.IsStable.two_lt_encard_specialPoints _ x₂.isStable hw
   rw [TreeCurve.specialPoints_markingSumEmpty] at h3
-  obtain ⟨t, hts, ht⟩ := Set.exists_subset_encard_eq (Order.add_one_le_of_lt h3)
-  obtain ⟨a, b, c, hab, hac, hbc, rfl⟩ := Set.encard_eq_three.1 ht
-  exact ⟨⟨![φ.symm a, φ.symm b, φ.symm c],
-      Fin.injective_three_iff.2 ⟨by simpa using hab, by simpa using hac, by simpa using hbc⟩⟩,
-    fun i ↦ by fin_cases i <;> exact key _ (hts (by simp))⟩
+  obtain ⟨P, hP, hPinj⟩ :=
+    (Set.le_encard_iff_exists_fin_injective _ 3).1 (Order.add_one_le_of_lt h3)
+  exact ⟨⟨φ.symm ∘ P, φ.symm.injective.comp hPinj⟩, fun i ↦ key _ (hP i)⟩
 
 /-- **The two contractions of the common limit curve collapse the same components.** Let the
 marked domains of marked trajectories `ys ν` with `k` extra marks tend to the point of a stable
