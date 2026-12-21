@@ -26,7 +26,10 @@ data ([Pardon2016], Definitions 9.2.4 and 9.2.5).
 * `SymplecticGeometry.StableMap.ThickenedMap.frozenPerturbation_eq_smul_comp`: the converse
   form, the frozen term of `x` as that of `γ • x` composed with the maps `α.val.ρ (γ α)`, whose
   value at `x.e` is `(γ • x).e`; this is the form that
-  `SymplecticGeometry.StableMap.IsRegularAt.of_comp` takes.
+  `SymplecticGeometry.StableMap.IsRegularAt.of_comp` takes. It follows from the first by
+  `SymplecticGeometry.StableMap.Perturbation.comp_piMap_ρ_inv_comp_piMap_ρ`: reading any
+  perturbation term through the maps `α.val.ρ (γ α)⁻¹` and then through the maps `α.val.ρ (γ α)`
+  gives it back.
 
 ## References
 
@@ -47,6 +50,22 @@ open TauCeti
 variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
   {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M] {g n : ℕ}
+
+/-- Reading a perturbation term with parameters in `(α : A) → α.val.E` through the inverses
+`α.val.ρ (γ α)⁻¹` and then through the maps `α.val.ρ (γ α)`, factor by factor, gives the term
+back. -/
+theorem Perturbation.comp_piMap_ρ_inv_comp_piMap_ρ {ι : Type*} {C : ι → Type*}
+    [∀ i, TopologicalSpace (C i)] [∀ i, ChartedSpace ℂ (C i)] [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)]
+    {J : SmoothAlmostComplexStructure I M} {A : Finset (Datum I M g n)}
+    (γ : (α : A) → α.val.Γ) (η : Perturbation C ((α : A) → α.val.E) J) :
+    (η.comp (ContinuousLinearMap.piMap fun α : A ↦
+        LinearMap.toContinuousLinearMap (α.val.ρ (γ α)⁻¹))).comp
+      (ContinuousLinearMap.piMap fun α : A ↦
+        LinearMap.toContinuousLinearMap (α.val.ρ (γ α))) = η := by
+  rw [Perturbation.comp_comp]
+  convert Perturbation.comp_id η
+  ext e α
+  simp
 
 namespace ThickenedMap
 
@@ -78,10 +97,7 @@ sends `x.e` to `(γ • x).e` (`ThickenedMap.smul_e`). -/
 theorem frozenPerturbation_eq_smul_comp (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) :
     x.frozenPerturbation = (γ • x).frozenPerturbation.comp
       (ContinuousLinearMap.piMap fun α ↦ LinearMap.toContinuousLinearMap (α.val.ρ (γ α))) := by
-  rw [smul_frozenPerturbation, Perturbation.comp_comp]
-  convert (Perturbation.comp_id _).symm
-  ext e α
-  simp
+  rw [smul_frozenPerturbation, Perturbation.comp_piMap_ρ_inv_comp_piMap_ρ]
 
 end ThickenedMap
 

@@ -366,6 +366,24 @@ theorem mapPosition_apply (x : R → Σ i, X i) (j : R) :
 theorem mapPosition_point_comp_inr : e.mapPosition (m.point ∘ Sum.inr) = m'.point ∘ Sum.inr :=
   funext fun j ↦ by simp [mapPosition_apply]
 
+/-- An arrow of marked curves modelled on `ℂ` is smooth on the normalizations, the components
+being read as real surfaces. -/
+theorem contMDiff_real {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace ℂ (X i)]
+    {X' : ι' → Type*} [∀ i, TopologicalSpace (X' i)] [∀ i, ChartedSpace ℂ (X' i)]
+    {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'} {m : Marking d (N ⊕ R)}
+    {m' : Marking d' (N ⊕ R)} (e : AuxiliaryIso 𝓘(ℂ) ∞ m m') :
+    ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ e := by
+  simpa only [coe_toIso] using e.toIso.contMDiff_real
+
+/-- An arrow of marked curves modelled on `ℂ` is real differentiable at every point of the
+normalization, the components being read as real surfaces. -/
+theorem mdifferentiableAt_real {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
+    [∀ i, ChartedSpace ℂ (X i)] {X' : ι' → Type*} [∀ i, TopologicalSpace (X' i)]
+    [∀ i, ChartedSpace ℂ (X' i)] {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'}
+    {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)} (e : AuxiliaryIso 𝓘(ℂ) ∞ m m')
+    (z : Σ i, X i) : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e z :=
+  e.contMDiff_real.mdifferentiableAt (by simp)
+
 /-- The map `mapPosition` is continuous on tuples. -/
 theorem continuous_mapPosition : Continuous e.mapPosition :=
   continuous_pi fun _ ↦ e.toIso.continuous.comp (continuous_apply _)
@@ -379,7 +397,7 @@ theorem contMDiff_mapPosition [Fintype R] {X : ι → Type*} [∀ i, Topological
     {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)} (e : AuxiliaryIso 𝓘(ℂ) ∞ m m') :
     ContMDiff (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ))
       (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ)) ∞ e.mapPosition :=
-  contMDiff_pi_iff.2 fun _ ↦ e.toIso.contMDiff_real.comp contMDiff_apply
+  contMDiff_pi_iff.2 fun _ ↦ e.contMDiff_real.comp contMDiff_apply
 
 /-- **The differential of `mapPosition`**: for curves modelled on `ℂ`, read as real surfaces, the
 differential at `x` of the map carrying tuples by an arrow `e` sends a tuple `v` of tangent
@@ -397,7 +415,7 @@ theorem hasMFDerivAt_mapPosition [Fintype R] {X : ι → Type*} [∀ i, Topologi
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e (x (e.perm.symm j)) : ℂ →L[ℝ] ℂ) ∘L
           ContinuousLinearMap.proj (e.perm.symm j)) :=
   TauCeti.hasMFDerivAt_pi fun j ↦
-    ((e.toIso.mdifferentiableAt_real _).hasMFDerivAt.comp x
+    ((e.mdifferentiableAt_real _).hasMFDerivAt.comp x
       (TauCeti.hasMFDerivAt_apply (I := fun _ : R ↦ 𝓘(ℝ, ℂ)) (e.perm.symm j) x))
 
 /-- The entry `j` of the differential of `mapPosition` on a tuple `v` of tangent vectors is the
