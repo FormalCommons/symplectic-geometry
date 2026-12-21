@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalCoordinate
 public import SymplecticGeometry.Geometry.Manifold.ModelDimension
 import Mathlib.Topology.LocalAtTarget
 import TauCeti.Geometry.Manifold.Boundary.Invariance
+import TauCeti.Topology.Constructions.Basic
 
 /-!
 # The product neighbourhood of a normal slice chart
@@ -190,7 +191,7 @@ theorem coe_productChartInterior_apply (p : he.productChart.source) :
 /-- **The product chart is an open embedding** of its source into the manifold interior of `T`. -/
 theorem isOpenEmbedding_productChartInterior : IsOpenEmbedding he.productChartInterior := by
   have h := he.productChart.isOpenEmbedding_restrict
-  exact .of_isEmbedding_isOpenMap (h.isEmbedding.codRestrict _ _) (h.isOpenMap.codRestrict _)
+  exact h.codRestrict _ _
 
 /-- The product chart sends the point `(0, x)` of its source to `x`. -/
 theorem productChartInterior_mk_zero {x : C} (hx : (x : T) ∈ e.source)
