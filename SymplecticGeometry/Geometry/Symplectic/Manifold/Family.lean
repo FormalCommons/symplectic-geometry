@@ -47,8 +47,6 @@ point thus gives one `K₀` such that `τ + K f^* β` is nondegenerate on all of
   `M`, the set of parameters whose slice has invertible flat maps everywhere is open.
 * `TauCeti.SmoothTwoForm.isOpen_setOfPred_isInvertible_flat_add_smul_sub`: the same openness for the
   segment `σ₀ + s (σ₁ - σ₀)`, as a set of points `(s, x)` of `ℝ × M`.
-* `TauCeti.SmoothTwoForm.isOpen_setOfPred_forall_mem_Icc_nondegenerate`: in finite dimensions, the
-  set of points at which the whole segment from `σ₀` to `σ₁` is nondegenerate is open.
 * `TauCeti.SmoothTwoForm.isOpen_setOfPred_forall_nondegenerate_bilinFormAt_add_smul`: in finite
   dimensions, for two-forms `σ₀`, `σ` on `M × N` with `M` compact, the set of pairs `(s, y)` of
   `ℝ × N` such that `σ₀ + s σ` is nondegenerate at every point of `M × {y}` is open.
@@ -68,12 +66,10 @@ point thus gives one `K₀` such that `τ + K f^* β` is nondegenerate on all of
   of two-forms over a compact manifold, the set of points at which every member of the family
   has an invertible flat map is open.
 
-The proofs of `isOpen_setOfPred_isInvertible_flat_mpullback_prodMk` and
-`isOpen_setOfPred_forall_mem_Icc_nondegenerate` follow Tau Ceti's private
+The proof of `isOpen_setOfPred_isInvertible_flat_mpullback_prodMk` follows Tau Ceti's private
 `exists_isOpen_isInvertible_flat`
 (`TauCeti/Geometry/Symplectic/Manifold/RelativeMoser.lean`): the flat maps form a continuous
-section along a projection, the invertible ones form an open set, and the tube lemma passes to
-the compact parameter interval.
+section along a projection, and the invertible ones form an open set.
 
 The passage from the open set to a bound `K₀` follows this library's
 `LinearMap.BilinForm.exists_forall_ge_nondegenerate_add_smul_comp`
@@ -145,24 +141,6 @@ theorem isOpen_setOfPred_isInvertible_flat_add_smul_sub [CompleteSpace E]
   simpa only [SmoothForm.mpullback_prodMk_lineMapFamily, id_eq] using
     isOpen_setOfPred_isInvertible_flat_mpullback_prodMk
       (SmoothForm.lineMapFamily σ₀ σ₁ (contDiff_id (n := ∞)))
-
-/-- **Nondegeneracy of a segment of two-forms is an open condition.** For two-forms `σ₀`, `σ₁`
-on a finite-dimensional manifold, the set of points `x` at which every form
-`σ₀ + s (σ₁ - σ₀)` with `s ∈ [0, 1]` is nondegenerate is open. -/
-theorem isOpen_setOfPred_forall_mem_Icc_nondegenerate [FiniteDimensional ℝ E]
-    (σ₀ σ₁ : SmoothTwoForm I M) :
-    IsOpen {x : M | ∀ s ∈ Icc (0 : ℝ) 1,
-      ((σ₀ + s • (σ₁ - σ₀)).bilinFormAt x).Nondegenerate} := by
-  have hO := isOpen_setOfPred_isInvertible_flat_add_smul_sub σ₀ σ₁
-  refine isOpen_iff_forall_mem_open.2 fun x hx ↦ ?_
-  have hsub : Icc (0 : ℝ) 1 ×ˢ {x} ⊆
-      {p : ℝ × M | ((σ₀ + p.1 • (σ₁ - σ₀)).flat p.2).IsInvertible} := by
-    rintro ⟨s, y⟩ ⟨hs, rfl : y = x⟩
-    exact isInvertible_flat_iff.2 (hx s hs)
-  obtain ⟨u, V, -, hV, hu, hxV, huV⟩ :=
-    generalized_tube_lemma isCompact_Icc isCompact_singleton hO hsub
-  exact ⟨V, fun y hy s hs ↦ isInvertible_flat_iff.1 (huV (mk_mem_prod (hu hs) hy)), hV,
-    hxV rfl⟩
 
 /-- **Nondegeneracy on whole slices along a line of two-forms is an open condition.** For
 two-forms `σ₀`, `σ` on `M × N`, with `M` compact and both model spaces finite-dimensional, the set

@@ -13,17 +13,15 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Symplectic.Manifold.NeighborhoodGerm
 
 /-!
-# Darboux charts with a prescribed derivative
+# Operations on Darboux charts
 
-Let `σ` be a closed two-form on a manifold `M` modelled on a finite-dimensional real space `E`,
-let `p` be an interior point of `M`, let `(F, form₀)` be a symplectic vector space, and let
-`A : T_p M ≃ F` be a linear isomorphism with `form₀ (A v) (A w) = σ_p v w`. Then there is a smooth
-partial diffeomorphism `chart` from `M` to `F`, defined near `p`, with `chart p = 0`, with
-derivative `A` at `p`, which pulls the constant form `form₀` back to `σ` on its source.
-
-The proof composes a Darboux chart `χ` of Tau Ceti with the linear map `A ∘ (dχ_p)⁻¹`, which is a
-linear symplectomorphism because `χ` already pulls a constant form back to `σ`. Only the centre of
-the chart is constrained, so no Moser argument is needed beyond the one in Tau Ceti's theorem.
+A Darboux chart of a closed two-form `σ` on `M` is here a smooth partial diffeomorphism `chart`
+from `M` to a symplectic vector space `(F, form₀)` that pulls the constant form `form₀` back to
+`σ` on its source. This file composes such charts with linear symplectomorphisms and with affine
+maps whose linear part preserves `form₀`, restricts and shrinks them, and compares two of them.
+Darboux charts with a prescribed value and derivative at a point are Tau Ceti's
+`TauCeti.SmoothTwoForm.exists_darbouxChart_mvfderiv_eq` and
+`TauCeti.SmoothTwoForm.exists_darbouxChart_mvfderiv_eq_of_isInteriorPoint`.
 
 Any two charts that pull the same constant form back to `σ` have transition maps whose
 derivatives preserve that form.
@@ -48,8 +46,6 @@ derivatives preserve that form.
   its values, so that its source lies in a given neighbourhood of a point of it.
 * `TauCeti.SymplecticForm.apply_fderiv_transition_eq`: the derivatives of transition maps between
   two Darboux charts for the same constant form preserve that form.
-* `TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_mvfderiv_eq`: Darboux charts with a
-  prescribed derivative on a boundaryless symplectic manifold.
 * `TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_source_subset_of_finrank_eq`, and
   its form `..._of_isInteriorPoint` at an interior point: Darboux charts into any symplectic
   vector space of the dimension of the model, centred at a point and with source in a given
@@ -229,32 +225,6 @@ variable {E H M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDim
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
-
-/-- **Darboux charts with a prescribed derivative.** Let `(M, σ)` be a boundaryless symplectic
-manifold modelled on a finite-dimensional space, `p : M`, and `A : T_p M ≃ F` a linear
-symplectomorphism onto a symplectic vector space `(F, form₀)`, that is
-`form₀ (A v) (A w) = σ_p v w`. Then there is a smooth partial diffeomorphism `chart` from `M` to
-`F` whose source contains `p`, with `chart p = 0` and `d chart_p = A`, which pulls `form₀` back to
-`σ` on its source.
-
-For `F = StdSpace (Fin n)` and `form₀ = stdForm (Fin n)`, such charts cover `M`:
-at each point `p`, a linear symplectomorphism `A` from `T_p M` onto the standard model exists by
-the linear Darboux theorem `SymplecticGeometry.exists_isSymplectomorphism_stdForm`, applied to the
-symplectic form `σ_p`. Their transition maps have symplectic derivatives by
-`TauCeti.SymplecticForm.apply_fderiv_transition_eq`. Darboux charts into the model space `E` at
-every point are Tau Ceti's
-`TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_of_symplecticForm`.
-
-Milestone: *Darboux theorem with prescribed derivative*. -/
-theorem IsSymplectic.exists_darbouxChart_mvfderiv_eq [BoundarylessManifold I M]
-    {σ : SmoothTwoForm I M} (hσ : σ.IsSymplectic) (form₀ : SymplecticForm F) {p : M}
-    (A : TangentSpace I p ≃L[ℝ] F) (hA : ∀ v w, form₀ (A v) (A w) = σ.eval₂ p v w) :
-    ∃ chart : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞,
-      p ∈ chart.source ∧ chart p = 0 ∧ mvfderiv I chart p = A.toContinuousLinearMap ∧
-      ∀ x ∈ chart.source, ∀ v w : TangentSpace I x,
-        σ.eval₂ x v w = form₀ (mvfderiv I chart x v) (mvfderiv I chart x w) :=
-  exists_darbouxChart_mvfderiv_eq_of_isInteriorPoint hσ.isClosed
-    BoundarylessManifold.isInteriorPoint form₀ A hA
 
 /-- **Darboux charts with source in a neighbourhood of an interior point.** Let `(M, σ)` be a
 symplectic manifold modelled on a finite-dimensional space `E`, let `form₀` be a symplectic form

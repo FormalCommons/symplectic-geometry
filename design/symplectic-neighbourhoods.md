@@ -76,10 +76,9 @@ theorems about a neighbourhood of a whole submanifold.
 - **Moser.** Tau Ceti's relative Moser theorem
   `TauCeti.SmoothTwoForm.exists_diffeomorph_opens_of_eq_along`
   (`Geometry/Symplectic/Manifold/RelativeMoser.lean`) gives a diffeomorphism
-  of neighbourhoods with derivative the identity along the submanifold, but
-  only for `[CompactSpace Q]`. The non-compact theorem is the milestone
-  *Relative Moser theorem with prescribed first derivative* of *Moser
-  isotopy* (`Geometry/Symplectic/Moser/Relative.lean`).
+  of neighbourhoods with derivative the identity along the submanifold, for
+  any `Q`. It is the milestone *Relative Moser theorem with prescribed first
+  derivative*.
 - **Local results.** The pointwise relative Darboux theorem
   `TauCeti.SmoothTwoForm.exists_partialDiffeomorph_fix_immersion_mpullback_eq`
   (`Geometry/Symplectic/Manifold/RelativeDarboux.lean`), and the Darboux
@@ -207,15 +206,14 @@ following choices.
   `IsCoisotropicMap`). Tau Ceti's `...Embedding` structures are equivalent
   for a smooth embedding (`is…Embedding_iff_of_isSmoothEmbedding`).
   *Properly embedded* is `IsClosed (Set.range f)`. `Tubular.lean` does not
-  need it, since the relative Moser theorem of *Moser isotopy* assumes no
+  need it, since Tau Ceti's relative Moser theorem assumes no
   closed image; the theorems never assume it of $f_1$, and the symplectic and
   Lagrangian theorems not of $f_0$ either.
-- **The relative Moser theorem that the part uses.** `Tubular.lean` needs
-  the milestone *Relative Moser theorem with prescribed first derivative*
-  in the form of Tau Ceti's `exists_diffeomorph_opens_of_eq_along`, without
-  `[CompactSpace Q]`. Its Lean name and
-  exact form are for `design/moser-isotopy.md` to fix; issue 6 below uses
-  whatever that file gives.
+- **The relative Moser theorem that the part uses.** `Tubular.lean` uses
+  Tau Ceti's
+  `TauCeti.SmoothTwoForm.exists_diffeomorph_opens_mfderiv_eq_of_eval₂_eq`,
+  the relative Moser theorem with a prescribed differential, which assumes
+  no `[CompactSpace Q]`.
 
 ## Departures from `DESIGN.md`
 
@@ -699,7 +697,7 @@ four theorems share.
 
 ## What the part uses
 
-- From *Moser isotopy*: `Relative.lean`, `Geometry/Manifold/DifferentialForm/Opens.lean` and
+- From *Moser isotopy*: `Geometry/Manifold/DifferentialForm/Opens.lean` and
   `Geometry/Symplectic/Manifold/TwoForm.lean`, only in `Tubular.lean`, and `Opens.lean`
   also in `Symplectic.lean`.
 - From *Liouville structures*: `Geometry/Manifold/MFDeriv/Opens.lean`
