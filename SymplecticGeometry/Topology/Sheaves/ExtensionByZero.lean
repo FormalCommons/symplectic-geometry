@@ -100,7 +100,7 @@ range misses only the point at infinity, it is enough that the stalk at `∞` va
 
 ## References
 
-* R. Hartshorne, *Algebraic Geometry*, Exercise II.1.19.
+* [R. Hartshorne, *Algebraic Geometry*, Exercise II.1.19][Hartshorne1977]
 -/
 
 public section

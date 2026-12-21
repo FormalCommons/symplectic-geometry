@@ -616,6 +616,26 @@ theorem bandCellEquiv_eq (D D' : 𝔬.BandCellChoice a b c) :
     LinearEquiv.coe_toLinearMap, bandCellEquiv_symm_single, bandCellEquiv_symm_single,
     bandCellClass_eq m hf.contMDiff hcompact hcrit D D' p]
 
+/-- **The oriented cell basis does not see how the lower cut value is written.** For two equal
+lower cut values `a = a'` of a band and choices `D` and `D'` for the two bands, the transport
+from the homology of the first sublevel pair to that of the second, followed by the cell basis of
+`D'`, is the cell basis of `D`. -/
+theorem bandCellEquiv_eqToHom_apply (hf : IsMorse 𝓘(ℝ, E) f) {a a' b c : ℝ} (h : a = a')
+    (m : ℕ) (D : 𝔬.BandCellChoice a b c) (D' : 𝔬.BandCellChoice a' b c)
+    (hcompact : IsCompact (f ⁻¹' Icc a b)) (hcompact' : IsCompact (f ⁻¹' Icc a' b))
+    (hcrit : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ∈ Icc a b → f x = c)
+    (hcrit' : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ∈ Icc a' b → f x = c)
+    (hP : (sublevelPair f (D.le_sub_ε.trans D.sub_ε_le)).singularHomology (C := ModuleCat.{u} ℤ)
+        (ModuleCat.of ℤ (ULift.{u} ℤ)) m =
+      (sublevelPair f (D'.le_sub_ε.trans D'.sub_ε_le)).singularHomology (C := ModuleCat.{u} ℤ)
+        (ModuleCat.of ℤ (ULift.{u} ℤ)) m)
+    (x : (sublevelPair f (D.le_sub_ε.trans D.sub_ε_le)).singularHomology
+        (C := ModuleCat.{u} ℤ) (ModuleCat.of ℤ (ULift.{u} ℤ)) m) :
+    bandCellEquiv D' m hcompact' hcrit' hf ((eqToHom hP).hom x) =
+      bandCellEquiv D m hcompact hcrit hf x := by
+  subst h
+  rw [eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply, bandCellEquiv_eq]
+
 end MorseOrientation
 
 end TauCeti
