@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Morse.Bott.Chart.StableSubspace
 public import TauCeti.Geometry.Manifold.Morse.Hessian
 public import TauCeti.Geometry.Manifold.Morse.Lemma
 public import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
+import SymplecticGeometry.Geometry.Manifold.Morse.Bott.Chart.StableSubspace
 import SymplecticGeometry.Geometry.Manifold.Morse.Stable.ChartChange
 import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Existence
 
@@ -19,10 +20,10 @@ Let `φ` be a Morse chart of `f` at a critical point `x`, with weights `wᵢ` an
 Read through the derivative `dφ` of the chart at `x`, the critical Hessian of `f` at `x` is the
 diagonal form `v ↦ Σᵢ wᵢ cᵢ(dφ v)²` (`TauCeti.MorseChart.hessianQuadraticForm_extChartAt`). So it
 is nonnegative on the vectors whose coordinates of negative weight vanish, since `dφ` sends them
-into the stable subspace of `φ`, where Tau Ceti's `TauCeti.MorseChart.sum_weight_mul_coord_sq_pos`
-applies. Hence on a subspace `V` of the tangent space at `x` on which the critical Hessian is
-negative definite, the derivative of the chart followed by the coordinates of negative weight is
-injective.
+into the stable subspace of `φ`, where the diagonal form is nonnegative
+(`TauCeti.MorseBottChart.sum_weight_mul_coord_sq_nonneg`). Hence on a subspace `V` of the tangent
+space at `x` on which the critical Hessian is negative definite, the derivative of the chart
+followed by the coordinates of negative weight is injective.
 
 ## Main results
 
@@ -78,11 +79,7 @@ theorem injective_negativeCoord_mfderiv_of_criticalHessian_neg (φ : MorseChart 
   -- So the chart vector of `v` lies in the stable subspace of `φ`, where the quadratic form of
   -- the weights is nonnegative.
   refine hneg.not_ge ?_
-  set u : E := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart x v
-  rcases eq_or_ne u 0 with hz | hz
-  · rw [hz]; simp
-  · exact (φ.sum_weight_mul_coord_sq_pos
-      (φ.mem_stableSubspace_iff_negativeCoord_eq_zero.2 hv) hz).le
+  exact φ.sum_weight_mul_coord_sq_nonneg (φ.mem_stableSubspace_iff_negativeCoord_eq_zero.2 hv)
 
 /-- **Deforming the chart change keeps it injective.** Let `φ`, `φ'` be Morse charts at `x`, `D`
 the derivative at `0` of the transition map `φ' ∘ φ⁻¹`, and `P` the projection of the model onto
@@ -111,11 +108,8 @@ theorem injective_negativeCoord_fderiv_transition_mfderiv_of_criticalHessian_neg
   -- The image of `y` under the transition has vanishing coordinates of negative weight in `φ'`,
   -- so it lies in the stable subspace of `φ'`, where the quadratic form of `φ'` is nonnegative.
   have hl : 0 ≤ ∑ i, φ'.weight i *
-      φ'.coord (fderiv ℝ (φ.toChart.symm.trans φ'.toChart) 0 y) i ^ 2 := by
-    rcases eq_or_ne (fderiv ℝ (φ.toChart.symm.trans φ'.toChart) 0 y) 0 with hz | hz
-    · rw [hz]; simp
-    · exact (φ'.sum_weight_mul_coord_sq_pos
-        (φ'.mem_stableSubspace_iff_negativeCoord_eq_zero.2 hy) hz).le
+      φ'.coord (fderiv ℝ (φ.toChart.symm.trans φ'.toChart) 0 y) i ^ 2 :=
+    φ'.sum_weight_mul_coord_sq_nonneg (φ'.mem_stableSubspace_iff_negativeCoord_eq_zero.2 hy)
   -- The coordinates of `y` in `φ` are those of `u`, scaled by `s` at the nonnegative weights.
   have hr (i : Fin (Module.finrank ℝ E)) :
       φ.weight i * φ.coord y i ^ 2 ≤ φ.weight i * φ.coord u i ^ 2 := by

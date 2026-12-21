@@ -115,7 +115,9 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
   and jointly continuous, as `CornerStep.lean` takes them;
   `SymplecticGeometry.BoxChainData.exists_negGradientFlow_eq_read_of_mem_segmentPieces`: along a
   piece, the flow on `M` stays in the chart and is read from the orbit in the box, when each
-  `Φ j` reads the flow in its box.
+  `Φ j` reads the flow in its box, and
+  `SymplecticGeometry.BoxChainData.exists_negGradientFlow_eq_read_of_image_eq_boxExits`: each
+  point of an exit graph is the end of such a segment, as `CornerStep.lean` takes them.
 
 ## References
 
@@ -508,6 +510,24 @@ theorem snd_eq_negGradientFlow_fst_of_mem_segmentPieces (hΦ : D.ReadsFlow) {j :
   rw [hΦ j _ _ ht hseg]
 
 /-- If each `Φ j` reads the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`)
+and the chart of box `j` is defined on the box of radius `r j`, then along an orbit of `Φ j` that
+stays in the box over `[0, t]`, the flow on `M` from the reading of its first point `y` is, at
+every time `u ∈ [0, t]`, in the source of the chart and at the reading of `Φ j u y`. -/
+theorem negGradientFlow_mem_source_and_eq_read (hΦ : D.ReadsFlow) {j : ℕ}
+    (hread : MapsTo (D.B j).addL
+      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
+      (D.B j).q.target)
+    {y : (D.B j).stable × (D.B j).unstable} {t : ℝ}
+    (hseg : ∀ u ∈ Icc 0 t, D.Φ j u y ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) :
+    ∀ u ∈ Icc 0 t, negGradientFlow g hf u ((D.B j).read y) ∈ (D.B j).q.source ∧
+      negGradientFlow g hf u ((D.B j).read y) = (D.B j).read (D.Φ j u y) := by
+  intro u hu
+  have hflow := hΦ j u y hu.1 fun u' hu' ↦ hseg u' ⟨hu'.1, hu'.2.trans hu.2⟩
+  refine ⟨?_, hflow⟩
+  rw [hflow, NegGradientBoxChart.read_def]
+  exact (D.B j).q.map_target (hread (hseg u hu))
+
+/-- If each `Φ j` reads the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`)
 and the chart of box `j` is defined on the box of radius `r j`, then along a piece of box `j` of
 box time `t`, from `(γ' w, w)`, the flow on `M` from its entrance point stays in the source of
 the chart at every time `u ∈ [0, t]`, where it is the reading of `Φ j u (γ' w, w)`. This is
@@ -526,11 +546,68 @@ theorem exists_negGradientFlow_eq_read_of_mem_segmentPieces (hΦ : D.ReadsFlow) 
       D.Φ j t (γ' w, w) ∈ X ∧
         q = ((D.B j).read (γ' w, w), (D.B j).read (D.Φ j t (γ' w, w))) := by
   obtain ⟨w, hw, hseg, hX, rfl⟩ := D.mem_segmentPieces.1 hq
-  refine ⟨w, hw, fun u hu ↦ ?_, hX, rfl⟩
-  have hflow := hΦ j u _ hu.1 fun u' hu' ↦ hseg u' ⟨hu'.1, hu'.2.trans hu.2⟩
-  refine ⟨hseg u hu, ?_, hflow⟩
-  rw [hflow, NegGradientBoxChart.read_def]
-  exact (D.B j).q.map_target (hread (hseg u hu))
+  exact ⟨w, hw, fun u hu ↦ ⟨hseg u hu, D.negGradientFlow_mem_source_and_eq_read hΦ hread hseg u hu⟩,
+    hX, rfl⟩
+
+/-- If each `Φ j` reads the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`)
+and the chart of box `j` is defined on the box of radius `r j`, then every exit `x` of an entrance
+disc `γ'` of box `j` with box time `t ≥ 0` (`SymplecticGeometry.boxExits`) is reached from a point
+`(γ' w, w)` of the disc, `‖w‖ ≤ ρ₀ j`, along which, at every time `u ∈ [0, t]`, the orbit of `Φ j`
+is in the box and the flow on `M` from the reading of `(γ' w, w)` is in the source of the chart
+and is the reading of `Φ j u (γ' w, w)`; at `u = t` the flow is at the reading of `x`. -/
+theorem exists_negGradientFlow_eq_read_of_mem_boxExits (hΦ : D.ReadsFlow) {j : ℕ}
+    (hread : MapsTo (D.B j).addL
+      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
+      (D.B j).q.target)
+    {γ' : (D.B j).unstable → (D.B j).stable} {t : ℝ} (ht : 0 ≤ t)
+    {x : (D.B j).stable × (D.B j).unstable} (hx : x ∈ boxExits (D.Φ j) (D.r j) (D.ρ₀ j) t γ') :
+    ∃ w ∈ closedBall (0 : (D.B j).unstable) (D.ρ₀ j),
+      (∀ u ∈ Icc 0 t, D.Φ j u (γ' w, w) ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) ∧
+        negGradientFlow g hf u ((D.B j).read (γ' w, w)) ∈ (D.B j).q.source ∧
+        negGradientFlow g hf u ((D.B j).read (γ' w, w)) = (D.B j).read (D.Φ j u (γ' w, w))) ∧
+      negGradientFlow g hf t ((D.B j).read (γ' w, w)) = (D.B j).read x := by
+  obtain ⟨w, hw, hseg, rfl⟩ := mem_boxExits.1 hx
+  have hflow := D.negGradientFlow_mem_source_and_eq_read hΦ hread hseg
+  exact ⟨w, hw, fun u hu ↦ ⟨hseg u hu, hflow u hu⟩, (hflow t ⟨ht, le_rfl⟩).2⟩
+
+/-- **The exits of a box as graphs, read on `M`.** Let each `Φ j` read the negative gradient flow
+forward in box `j` (`BoxChainData.ReadsFlow`), let the chart of box `j` be defined on the box of
+radius `r j`, and let `T ≥ 0`. Let `γ' p`, for `p` in a set `A`, be entrance discs of box `j`, and
+let `h p τ` be maps whose graph over the ball of radius `r j` of the unstable factor is the set of
+exits `boxExits (D.Φ j) (D.r j) (D.ρ₀ j) (-log τ) (γ' p)` for `p ∈ A` and `0 < τ ≤ e ^ (-T)`, as
+the maps `h` of `BoxChainData.exists_continuousOn_mem_boxPieces_univ` are. Then for such `p` and
+`τ` and every `v` in that ball, the point `(h p τ v, v)` is reached from a point `(γ' p w, w)` of
+the entrance disc, `‖w‖ ≤ ρ₀ j`, along which, at every time `u ∈ [0, -log τ]`, the orbit of `Φ j`
+is in the box and the flow on `M` from the reading of `(γ' p w, w)` is in the source of the chart
+and is the reading of the orbit; at `u = -log τ` the flow is at the reading of `(h p τ v, v)`.
+
+This is the hypothesis `hexit` of
+`SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` for `Q = A`,
+`Φ = D.Φ j`, `δ = D.r j`, `ρ₀ = D.ρ₀ j`, `γ = γ'` and `T₀ = T`. -/
+theorem exists_negGradientFlow_eq_read_of_image_eq_boxExits (hΦ : D.ReadsFlow) {j : ℕ}
+    (hread : MapsTo (D.B j).addL
+      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
+      (D.B j).q.target)
+    {X : Type*} {A : Set X} {γ' : X → (D.B j).unstable → (D.B j).stable} {T : ℝ} (hT : 0 ≤ T)
+    {h : X → ℝ → (D.B j).unstable → (D.B j).stable}
+    (hgraph : ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A,
+      (fun v ↦ (h p τ v, v)) '' closedBall 0 (D.r j) =
+        boxExits (D.Φ j) (D.r j) (D.ρ₀ j) (-Real.log τ) (γ' p)) :
+    ∀ p ∈ A, ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ v ∈ closedBall (0 : (D.B j).unstable) (D.r j),
+      ∃ w ∈ closedBall (0 : (D.B j).unstable) (D.ρ₀ j),
+        (∀ u ∈ Icc 0 (-Real.log τ),
+          D.Φ j u (γ' p w, w) ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
+              closedBall (0 : (D.B j).unstable) (D.r j) ∧
+            negGradientFlow g hf u ((D.B j).read (γ' p w, w)) ∈ (D.B j).q.source ∧
+            negGradientFlow g hf u ((D.B j).read (γ' p w, w)) =
+              (D.B j).read (D.Φ j u (γ' p w, w))) ∧
+          negGradientFlow g hf (-Real.log τ) ((D.B j).read (γ' p w, w)) =
+            (D.B j).read (h p τ v, v) := by
+  intro p hp τ hτ v hv
+  have hx : (h p τ v, v) ∈ boxExits (D.Φ j) (D.r j) (D.ρ₀ j) (-Real.log τ) (γ' p) :=
+    hgraph τ hτ p hp ▸ mem_image_of_mem _ hv
+  exact D.exists_negGradientFlow_eq_read_of_mem_boxExits hΦ hread
+    (hT.trans (le_neg.2 ((Real.log_le_iff_le_exp hτ.1).2 hτ.2))) hx
 
 /-- If each `Φ j` reads the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`),
 then in a chain with box times `≥ 0` the exit point of each box is the image of its entrance
@@ -940,12 +1017,11 @@ The flatness of `h` near `τ = 0` and the continuity of `h`, stated on
 `([0, e ^ (-T)] × A) × closedBall 0 (D.r j)`, are the hypotheses `hsmall` and `hjoint` of
 `SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` for `Q = A`,
 `Φ = D.Φ j`, `δ = D.r j`, `ρ₀ = D.ρ₀ j`, `γ = γ'` and `T₀ = T`; its hypothesis `hexit` follows
-from `BoxChainData.exists_negGradientFlow_eq_read_of_mem_segmentPieces` when each `Φ j` reads
-the flow in its box.
+from the graph of `h` by `BoxChainData.exists_negGradientFlow_eq_read_of_image_eq_boxExits` when
+each `Φ j` reads the flow in its box.
 
 This is `SymplecticGeometry.exists_continuousOn_pairs_and_graph_eq_exits` for the flow of box `j`,
-read on `M` through the box chart, with the flatness given by
-`SymplecticGeometry.exists_forall_lipschitzOnWith_of_image_closedBall_eq`. -/
+read on `M` through the box chart. -/
 theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
     (hread : MapsTo (D.B j).addL
       (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
@@ -981,16 +1057,14 @@ theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
           ∀ v ∈ closedBall (0 : (D.B j).unstable) (D.r j), ‖h p τ v‖ ≤ δ') ∧
       ContinuousOn (fun x : (ℝ × X) × (D.B j).unstable ↦ h x.1.2 x.1.1 x.2)
         ((Icc 0 (Real.exp (-T)) ×ˢ A) ×ˢ closedBall 0 (D.r j)) := by
-  obtain ⟨T, hT, F, h, hFc, hhc, hpair, hF0, hh0, hFpos, hsurj, hgraph⟩ :=
+  obtain ⟨T, hT, F, h, hFc, hhc, hpair, hF0, hh0, hFpos, hsurj, hgraph, hsmall⟩ :=
     exists_continuousOn_pairs_and_graph_eq_exits hΦ hΦc hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hγ hγr hγc
   have hrc := (D.B j).continuousOn_read hread
   refine ⟨T, hT, fun q ↦ ((D.B j).read (F q).1, (D.B j).read (F q).2), h,
     (hrc.comp (continuous_fst.comp_continuousOn hFc) fun q hq ↦ (hpair q hq).1).prodMk
       (hrc.comp (continuous_snd.comp_continuousOn hFc) fun q hq ↦ (hpair q hq).2.1),
     fun τ hτ p hp v hv ↦ ⟨?_, congrArg (D.B j).read (hpair (τ, p, v) ⟨hτ, hp, hv⟩).2.2⟩, hh0,
-    fun τ hτ p hp q hq ↦ ?_, fun τ hτ p hp ↦ hgraph p hp τ hτ, fun δ' hδ' ↦ ?_,
-    hhc.comp (f := fun x : (ℝ × X) × (D.B j).unstable ↦ (x.1.1, x.1.2, x.2))
-      (by fun_prop) fun x hx ↦ ⟨hx.1.1, hx.1.2, hx.2⟩⟩
+    fun τ hτ p hp q hq ↦ ?_, fun τ hτ p hp ↦ hgraph p hp τ hτ, hsmall, hhc⟩
   · rcases hτ.1.eq_or_lt with rfl | hτ0
     · rw [D.boxPieces_of_nonpos le_rfl]
       exact ⟨v, hv, mem_univ _, by simp only [hF0 p hp v hv]⟩
@@ -1001,17 +1075,6 @@ theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
     obtain ⟨w, hw, hseg, -, rfl⟩ := hq
     obtain ⟨v, hv, hFq⟩ := hsurj τ hτ p hp w hw hseg
     exact ⟨v, hv, by simp only [hFq]⟩
-  · -- At `τ = 0` the map `h p 0` vanishes; for `τ > 0` its graph over the ball is the set of
-    -- exits, which is the graph of a small map once `τ` is small.
-    obtain ⟨Tδ, hTδ⟩ := exists_forall_lipschitzOnWith_of_image_closedBall_eq hΦ
-      (fun x hx ↦ hΦc.uncurry_right x hx) hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hδ'
-    filter_upwards [Ico_mem_nhdsGE (Real.exp_pos (-max Tδ T))] with τ hτ p hp
-    rcases hτ.1.eq_or_lt with rfl | hτ0
-    · rw [hh0]
-      exact ⟨(LipschitzWith.const' 0).lipschitzOnWith.weaken hδ'.le, fun _ _ ↦ by simp⟩
-    exact hTδ (γ' p) (hγ p hp) (hγr p hp) _ (le_neg.2 ((Real.log_le_iff_le_exp hτ0).2
-      (hτ.2.le.trans (Real.exp_le_exp.2 (neg_le_neg (le_max_left _ _)))))) _
-      (hgraph p hp τ ⟨hτ0, hτ.2.le.trans (Real.exp_le_exp.2 (neg_le_neg (le_max_right _ _)))⟩)
 
 end BoxChainData
 
