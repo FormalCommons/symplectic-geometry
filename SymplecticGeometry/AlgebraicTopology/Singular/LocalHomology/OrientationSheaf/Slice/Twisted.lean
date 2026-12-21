@@ -36,7 +36,8 @@ sheaves of `k`-modules on `V_e`
 (`SymplecticGeometry.IsNormalSliceChart.twistedSliceIso_def`):
 
 * moving the twist `Hom_k(L, -)` past the restriction to `V_e`
-  (`TopologicalSpace.Opens.sheafComposeSheafRestrictIso`);
+  (`CategoryTheory.Functor.sheafPushforwardContinuousCompSheafComposeIso` at the inclusion of
+  `V_e`);
 * on `V_e`, the map `i°` is the product chart `W' → T°` after the zero section `V_e → W'`, where
   `W' ⊆ F × C°` is the set of points `(u, y)` with `(u, y)` in the source of
   `SymplecticGeometry.IsNormalSliceChart.productChart`
@@ -257,7 +258,8 @@ for the sheaves of the orientation K-sheaves of `T°` and `C°`, `i° : C° → 
 `L = k ⊗ o_F`, and `V_e` for the points of `C°` in the source of `e`. Then the restriction to
 `V_e` of `Hom_k(L, i°^* G)` is isomorphic to the restriction to `V_e` of `G_C`.
 
-It moves the twist past the restriction (`Opens.sheafComposeSheafRestrictIso`), identifies
+It moves the twist past the restriction (`Functor.sheafPushforwardContinuousCompSheafComposeIso`
+at the inclusion of `V_e`), identifies
 `(i°^* G)|_{V_e}` with `(z^* P)|_{V_e}` (`sliceRestrictPullbackIso`), and restricts to `V_e` the
 cross product with the orientation line of `F` along the zero section
 (`orientationLineCrossSheafIso`); see `twistedSliceIso_def`. -/
@@ -276,9 +278,17 @@ def twistedSliceIso :
   letI := h.chartedSpace
   haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
   haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
-  ((Opens.sheafComposeSheafRestrictIso _ _).app _).symm ≪≫
+  -- Instance search does not find `Opens.isContinuous_functor_isOpenEmbedding_ofHom_val` for
+  -- the open `V_e` of `C°`, so the instance is given here.
+  haveI := (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
+    (h.interiorSliceSource e)).functor_isContinuous
+  ((Functor.sheafPushforwardContinuousCompSheafComposeIso
+      (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
+        (h.interiorSliceSource e)).functor _ _ _).app _).symm ≪≫
     (sheafCompose _ _).mapIso (sliceRestrictPullbackIso h he k) ≪≫
-    (Opens.sheafComposeSheafRestrictIso _ _).app _ ≪≫
+    (Functor.sheafPushforwardContinuousCompSheafComposeIso
+      (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
+        (h.interiorSliceSource e)).functor _ _ _).app _ ≪≫
     (Opens.sheafRestrict (X := TopCat.of _) (h.interiorSliceSource e)).mapIso
       (orientationLineCrossSheafIso k F (I'.interior C) E')
 
@@ -286,10 +296,16 @@ theorem twistedSliceIso_def :
     letI := h.chartedSpace
     haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
     haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
+    haveI := (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
+      (h.interiorSliceSource e)).functor_isContinuous
     twistedSliceIso h he k =
-      ((Opens.sheafComposeSheafRestrictIso _ _).app _).symm ≪≫
+      ((Functor.sheafPushforwardContinuousCompSheafComposeIso
+          (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
+            (h.interiorSliceSource e)).functor _ _ _).app _).symm ≪≫
         (sheafCompose _ _).mapIso (sliceRestrictPullbackIso h he k) ≪≫
-        (Opens.sheafComposeSheafRestrictIso _ _).app _ ≪≫
+        (Functor.sheafPushforwardContinuousCompSheafComposeIso
+          (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
+            (h.interiorSliceSource e)).functor _ _ _).app _ ≪≫
         (Opens.sheafRestrict (X := TopCat.of _) (h.interiorSliceSource e)).mapIso
           (orientationLineCrossSheafIso k F (I'.interior C) E') :=
   (rfl)

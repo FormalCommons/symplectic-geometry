@@ -85,7 +85,7 @@ def Divisor.Parametrization.chartSphere (hE : finrank ℝ E = k + 2) (x : M)
     J := 𝓡 k
     ι := SmoothEmbedding.ofIsSmoothEmbedding (fun y ↦ chartSphereFamily I x A r U (y, s))
       (isSmoothEmbedding_chartSphereFamily_fst (by simp) hA hr s hs)
-    finrank_add_two := by rw [finrank_euclideanSpace_fin, hE] }
+    finrank_add_two _ := by rw [finrank_euclideanSpace_fin, hE] }
 
 variable {hE : finrank ℝ E = k + 2} {x : M} {A : EuclideanSpace ℝ (Fin (k + 1)) →L[ℝ] E}
   {hA : Function.Injective A} {r : ℝ} {hr : r ≠ 0} {U : TopologicalSpace.Opens E} {s : U}
