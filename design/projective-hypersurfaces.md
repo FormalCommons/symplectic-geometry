@@ -88,8 +88,9 @@ were written, against the versions then pinned: at first Tau Ceti
   `AlgebraicTopology/Cohomology/Cap/PoincareDuality.lean`. The numbers
   $b^\pm$ are the indices of inertia `sigPos` and `sigNeg` of its quadratic
   form `TauCeti.HomologicalOrientation.intersectionQuadraticForm` (Mathlib's
-  `LinearAlgebra/QuadraticForm/Signature.lean`, at the pin in the root
-  namespace), and the signature `TauCeti.HomologicalOrientation.signature` is
+  `LinearAlgebra/QuadraticForm/Signature.lean`, in the root namespace,
+  re-checked at the Mathlib that Tau Ceti `9417c6f053b8` pins), and the
+  signature `TauCeti.HomologicalOrientation.signature` is
   $b^+-b^-$; this is how Tau
   Ceti's `AlgebraicTopology/Cohomology/Sphere/IntersectionForm.lean` reads
   $b_2^+$. Over `ℚ` the indices agree with those over `ℝ` (Sylvester), and
