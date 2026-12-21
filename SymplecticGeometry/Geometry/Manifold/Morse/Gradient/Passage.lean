@@ -99,13 +99,13 @@ graph `{(γ p w, w)}` of an `L`-Lipschitz map `γ p` on the ball of radius `ρ�
 in the ball of radius `δ`, continuous in `p` at each point. Then there are `T₀ ≥ 0` and maps
 `h p τ : Eᵤ → Eₛ` such that, for `p ∈ Q`:
 
-* for `0 < τ ≤ e ^ (-T₀)` and `t = -log τ`, the graph `{(h p τ z, z)}` over the ball of radius
+* the maps `h p τ` are exit graphs of the box over `Q` (`SymplecticGeometry.IsBoxExitGraphs`):
+  for `0 < τ ≤ e ^ (-T₀)` and `t = -log τ`, the graph `{(h p τ z, z)}` over the ball of radius
   `δ` is exactly the set of points `Φ t (γ p w, w)`, `‖w‖ ≤ ρ₀`, whose orbit segment over
-  `[0, t]` stays in the box;
+  `[0, t]` stays in the box; for every `δ' > 0` and all `τ ≥ 0` close enough to `0`, `h p τ`
+  is `δ'`-Lipschitz with sup norm at most `δ'` on the ball of radius `δ`, for every `p ∈ Q` at
+  once; and `(τ, p, z) ↦ h p τ z` is continuous on `[0, e ^ (-T₀)] × Q × closedBall 0 δ`;
 * `h p 0 = 0`, so that at `τ = 0` the graph is the unstable factor;
-* for every `δ' > 0` and all `τ ≥ 0` close enough to `0`, `h p τ` is `δ'`-Lipschitz with sup
-  norm at most `δ'` on the ball of radius `δ`, for every `p ∈ Q` at once;
-* `(τ, p, z) ↦ h p τ z` is continuous on `[0, e ^ (-T₀)] × Q × closedBall 0 δ`;
 * for `0 < τ ≤ e ^ (-T₀)`, `t = -log τ` and `‖z‖ ≤ δ`, there is `w` with `‖w‖ ≤ ρ₀` such that,
   for every `u ∈ [0, t]`, `Φ u (γ p w, w)` lies in the box and the orbit of `φ` on `M` from the
   entrance point `B.read (γ p w, w)` is at time `u` in the source of `q` and equal to the point
@@ -169,14 +169,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
           (∀ p ∈ Q, MapsTo (γ p) (closedBall 0 ρ₀) (closedBall 0 δ)) →
           (∀ w ∈ closedBall (0 : B.unstable) ρ₀, ContinuousOn (fun p ↦ γ p w) Q) →
           ∃ T₀ : ℝ, 0 ≤ T₀ ∧ ∃ h : X → ℝ → B.unstable → B.stable,
-            (∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T₀)),
-              (fun z ↦ (h p τ z, z)) '' closedBall 0 δ = boxExits Φ δ ρ₀ (-Real.log τ) (γ p)) ∧
-            (∀ p, h p 0 = 0) ∧
-            (∀ δ' : ℝ≥0, 0 < δ' → ∀ᶠ τ in 𝓝[≥] 0, ∀ p ∈ Q,
-              LipschitzOnWith δ' (h p τ) (closedBall 0 δ) ∧
-                ∀ z ∈ closedBall (0 : B.unstable) δ, ‖h p τ z‖ ≤ δ') ∧
-            ContinuousOn (fun x : (ℝ × X) × B.unstable ↦ h x.1.2 x.1.1 x.2)
-              ((Icc 0 (Real.exp (-T₀)) ×ˢ Q) ×ˢ closedBall 0 δ) ∧
+            IsBoxExitGraphs Φ δ ρ₀ T₀ γ Q h ∧ (∀ p, h p 0 = 0) ∧
             (∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T₀)), ∀ z ∈ closedBall (0 : B.unstable) δ,
               ∃ w ∈ closedBall (0 : B.unstable) ρ₀,
                 (∀ u ∈ Icc 0 (-Real.log τ),
@@ -281,7 +274,9 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
     hΦ (fun x hx ↦ hcont.uncurry_right (f := Φ) x hx) hΦs hΦ₁ hk hm hmL hL ρ₀ hρ₀ hρ₀δ
   have hδcorr' := hδcorr Φ hΦ hΦ₁.toBoxEstimates hk hm (add_le_of_add_mul_one_add_le hmL) L ρ₀
     hρ₀ hρ₀δ
-  refine ⟨T₀, hT₀, h, hgraph, h0, hsmall, hjoint, fun p hp τ hτ z hz ↦ ?_,
+  refine ⟨T₀, hT₀, h,
+    ⟨eventuallyFlatOn_iff.2 hsmall, hjoint, fun τ hτ p hp ↦ hgraph p hp τ hτ⟩, h0,
+    fun p hp τ hτ z hz ↦ ?_,
     fun S' ρ₀' hρ₀' η hη hηr hηc hQ a a' hin hout ↦
       ⟨hδlev' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr hγc hη hηr hηc a a' hin hout,
       hδcorr' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀) hη hηr

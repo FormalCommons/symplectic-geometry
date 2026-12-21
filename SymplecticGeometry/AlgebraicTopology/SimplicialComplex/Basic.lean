@@ -62,6 +62,11 @@ Supplementary API for Mathlib's abstract simplicial complexes.
   the faces of `L` with such vertices come from `K`
   (`PreAbstractSimplicialComplex.exists_addSingletonsCellMap_eq`); for `L = K.map f` the map is
   onto in positive degree.
+* `PreAbstractSimplicialComplex.map_mono`: the image of a precomplex under a vertex map is
+  monotone in the precomplex.
+* `PreAbstractSimplicialComplex.SimplicialMap.map_id_le`,
+  `PreAbstractSimplicialComplex.SimplicialMap.map_comp_le`: the bound `P.map f ≤ P'` for the
+  identity, from `P ≤ P'`, and for a composite, from the bounds of its factors.
 -/
 
 public section
@@ -343,6 +348,36 @@ theorem addSingletonsCellMap_surjective (hf : Function.Injective f) (n : ℕ) :
     exact ⟨v, rfl⟩
 
 end AddSingletonsMap
+
+section MapLE
+
+variable {κ τ : Type*} [DecidableEq κ] [DecidableEq τ]
+
+/-- The image of a precomplex under a vertex map is monotone in the precomplex. -/
+theorem map_mono {K L : PreAbstractSimplicialComplex ι} (f : ι → κ) (h : K ≤ L) :
+    K.map f ≤ L.map f :=
+  Set.image_mono h
+
+namespace SimplicialMap
+
+/-- For `P ≤ Q`, the image of `P` under the identity simplicial map lies in `Q`. -/
+theorem map_id_le [DecidableEq ι] (K : PreAbstractSimplicialComplex ι)
+    {P Q : PreAbstractSimplicialComplex ι} (h : P ≤ Q) : P.map (id K) ≤ Q := by
+  rwa [coe_id, map_id]
+
+/-- For simplicial maps `f : K → K'` and `g : K' → K''`, if `f` sends `P` into `P'` and `g` sends
+`P'` into `P''`, then `g ∘ f` sends `P` into `P''`. -/
+theorem map_comp_le {K : PreAbstractSimplicialComplex ι} {K' : PreAbstractSimplicialComplex κ}
+    {K'' : PreAbstractSimplicialComplex τ} {f : SimplicialMap K K'} {g : SimplicialMap K' K''}
+    {P : PreAbstractSimplicialComplex ι} {P' : PreAbstractSimplicialComplex κ}
+    {P'' : PreAbstractSimplicialComplex τ} (hf : P.map f ≤ P') (hg : P'.map g ≤ P'') :
+    P.map (g.comp f) ≤ P'' := by
+  rw [coe_comp, ← map_map]
+  exact (map_mono g hf).trans hg
+
+end SimplicialMap
+
+end MapLE
 
 end PreAbstractSimplicialComplex
 
