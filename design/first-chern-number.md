@@ -481,7 +481,7 @@ Bundles from clutching data, and isomorphisms from homotopies.
   `TauCeti.AssociatedBundle.integralTopForm_mpullback_curvaturePairing_eq_neg_two_pi_mul_evalFundamentalClass_eulerClass`,
   for the circle acting on `𝕃 1` by multiplication and the identity of `M`.
   `hα.curvature` is that theorem's `curvaturePairing` for
-  `circleLieGeneratorEquiv.symm`, the associated line is `PowerBundle P 1`,
+  `circleGroupLieAlgebraEquiv`, the associated line is `PowerBundle P 1`,
   which `PowerBundle.powerOneEquiv` identifies with `V`, and its fibres have
   orthonormal bases $(v, iv)$ positive for the complex orientation, for which
   the Euler class is the first Chern class.
