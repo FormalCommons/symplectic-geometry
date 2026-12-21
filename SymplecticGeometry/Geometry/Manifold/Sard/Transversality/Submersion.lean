@@ -19,8 +19,8 @@ finite-dimensional models, and `g : Z → N` a `C^n` map, with `M` and `Z` secon
 range of `g`, then the parameters `s` for which the slice `F (·, s)` fails to be transverse to
 `g` form a null set of `S` (`ContMDiff.isNullSet_setOf_exists_not_transverse_of_isRegularPoint`).
 
-The transversality condition is stated with the tangent image of `g` first, as the library's
-other transversality conditions are, and compares the two tangent images in the model space of
+The transversality condition is stated with the tangent image of `g` first, as
+`StableMap.IsTransverse` has it, and compares the two tangent images in the model space of
 `N`, without Mathlib's identification `tangentSpaceCast` of the tangent spaces at the equal
 points `g z` and `F (x, s)`.
 
