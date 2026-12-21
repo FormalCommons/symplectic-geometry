@@ -97,7 +97,7 @@ for the cone along any support map and used for both cones.
   Hausdorff `(n + 1)`-manifold with boundary `M` and coefficients in a module, the K-sheaf on `M`
   of the cohomology in degree `0` of the cone on `M`, and the sheaf that corresponds to it.
   `SymplecticGeometry.relativeConeHomologyZeroSheafStalkIso` identifies the stalk of the sheaf at
-  `x` with the cohomology in degree `0` of the cone on `{x}` (`TopCat.KSheaf.stalkIso`), and
+  `x` with the cohomology in degree `0` of the cone on `{x}` (`TopCat.KSheaf.sheafStalkIso`), and
   `SymplecticGeometry.germ_relativeConeHomologyZeroSheafStalkIso_hom` says that it sends a germ to
   the restriction of its section to `{x}`. These are the constructions of
   `SymplecticGeometry/Topology/Sheaves/KSheaf/Pure/HomologyZero/Basic.lean` for any pure K-presheaf
