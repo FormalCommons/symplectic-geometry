@@ -12,6 +12,7 @@ public import Mathlib.Topology.Sheaves.Stalks
 public import SymplecticGeometry.CategoryTheory.Sites.Continuous
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Restrict
+import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 
 /-!
 # Stalks, pushforwards and restrictions of a sheaf composed with a functor
@@ -135,8 +136,7 @@ theorem stalkCompIso_ihom_hom_germ_apply (F : X.Presheaf (ModuleCat.{u} k)) (U :
     ((stalkCompIso (ihom L) x F).hom (germ (F ⋙ ihom L) U x hx φ)).hom l =
       F.germ U x hx ((φ : L ⟶ F.obj (op U)).hom l) := by
   rw [← ConcreteCategory.comp_apply, germ_stalkCompIso_hom]
-  -- `ihom L` maps a morphism `g` to postcomposition with `g` (`ModuleCat.ihom_map_apply`).
-  exact congrArg (fun ψ : L ⟶ F.stalk x ↦ ψ.hom l) (ModuleCat.ihom_map_apply _ φ)
+  exact ModuleCat.ihom_map_hom_apply _ φ l
 
 end Ihom
 
@@ -267,7 +267,7 @@ theorem stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_ihom_germ
   -- are chained as terms: the left side is that lemma applied to the germ of `φ`, but `rw` cannot
   -- see it as such, since Mathlib states `sheafRestrictStalkIso` through `U.sheafRestrict` and not
   -- through its `sheafPushforwardContinuous`. The last step is that `ihom L` maps a morphism `g` to
-  -- postcomposition with `g` (`ModuleCat.ihom_map_apply`).
+  -- postcomposition with `g` (`ModuleCat.ihom_map_hom_apply`).
   refine (congrArg (fun m ↦ (m (TopCat.Presheaf.germ (X := TopCat.of U)
     ((sheafCompose _ (ihom L)).obj (U.sheafRestrict.obj F)).obj V x hx φ)).hom l)
     (stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom (ihom L) U x
@@ -277,7 +277,7 @@ theorem stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_ihom_germ
       (U.sheafRestrict.obj F).obj V hx _).trans <|
       ((ihom L).map_comp _ _).symm.trans
         (congrArg (ihom L).map (germ_sheafRestrictStalkIso_hom U F V x hx)))).trans
-    (congrArg (fun ψ : L ⟶ F.presheaf.stalk x ↦ ψ.hom l) (ModuleCat.ihom_map_apply _ φ))
+    (ModuleCat.ihom_map_hom_apply _ φ l)
 
 end Ihom
 

@@ -699,7 +699,7 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
         (by fun_prop : Continuous fun x : (ℝ × X) × V.comap (LinearMap.inl ℝ _ _) ×
           B'.unstable ↦ (eU x.2.2 : E)).continuousOn)
         fun x hx ↦ (hν _ hx.1.1 _ hx.1.2 _ hx.2.1 _ hx.2.2).1
-    have h2 := (φ.continuous (continuous_const (y := -T)) continuous_id).comp_continuousOn h1
+    have h2 := (φ.continuous_toFun (-T)).comp_continuousOn h1
     exact (B.unstableEquivKer.symm.continuous.comp
       (LinearMap.continuous_of_finiteDimensional πK)).comp_continuousOn
       (B.q.continuousOn.comp h2 fun x hx ↦ (hν _ hx.1.1 _ hx.1.2 _ hx.2.1 _ hx.2.2).2.1)

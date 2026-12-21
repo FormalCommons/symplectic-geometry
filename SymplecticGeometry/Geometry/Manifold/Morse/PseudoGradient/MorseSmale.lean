@@ -248,7 +248,7 @@ private theorem AeBelow.step (hX₀ : IsAdaptedPseudoGradient f X₀) (hf : IsMo
   have hqc : f q < c := hv q hq (hpv ▸ hqp)
   -- The trajectory through `y` crosses the level `c₃`, inside `C`.
   obtain ⟨t₀, ht₀⟩ := Flow.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet (f := f)
-    (hfc.comp (φ.continuous continuous_id continuous_const)) hfc.continuousAt hfc.continuousAt hy
+    (hfc.comp (φ.continuous_eval_const _)) hfc.continuousAt hfc.continuousAt hy
     ⟨hqc.trans hc3, hpv ▸ h3v⟩
   have hxu : φ t₀ y ∈ φ.unstableSet p := Flow.isInvariant_unstableSet φ p t₀ hy.1
   have hxu₀ : φ t₀ y ∈ hX₀.flow.unstableSet p :=

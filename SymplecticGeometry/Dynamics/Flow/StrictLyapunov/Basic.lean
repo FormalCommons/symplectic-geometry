@@ -237,7 +237,7 @@ theorem exists_tendsto_flow_of_mem_unstableSet_inter_stableSet {ι : Type*} {l :
     linarith [hc.1, hc.2, tendsto_nhds_unique tendsto_const_nhds ha,
       tendsto_nhds_unique tendsto_const_nhds hb]
   obtain ⟨σ, hσ⟩ := exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
-    (hg.comp (φ.continuous continuous_id continuous_const)) hg.continuousAt hg.continuousAt hy
+    (hg.comp (φ.continuous_eval_const _)) hg.continuousAt hg.continuousAt hy
     ⟨hc.1, hc.2⟩
   exact ⟨σ, hσ, tendsto_flow_of_tendsto_flow hg (fun y ↦ antitone_apply_of_strictAnti (hstrict y))
     (hstrict y hmove) hσ hw hτ⟩

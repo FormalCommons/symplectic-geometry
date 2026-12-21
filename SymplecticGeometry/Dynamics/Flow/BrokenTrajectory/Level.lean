@@ -396,7 +396,7 @@ theorem brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet
     φ.brokenTrajectoryLevelPoint f p r c w a ∈
       φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ) ∩ f ⁻¹' {a} := by
   obtain ⟨t, rfl⟩ := exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
-    (hf.comp (φ.continuous continuous_id continuous_const)) hf.continuousAt hf.continuousAt
+    (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt
     (hz j) ⟨ha.1, ha.2⟩
   rw [brokenTrajectoryLevelPoint_eq hf hstrict hdense hx0 hxk hxc hxne hz hw
     (Or.inr ⟨j, t, rfl⟩)]
@@ -495,7 +495,7 @@ theorem brokenTrajectoryLevelPoint_eq_of_eq {w' : ι → M}
     by_contra! hfix
     exact hq ((eq_of_mem_unstableSet hfix hm.1).symm.trans (eq_of_mem_stableSet hfix hm.2))
   obtain ⟨t, rfl⟩ := exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
-    (hf.comp (φ.continuous continuous_id continuous_const)) hf.continuousAt hf.continuousAt hm
+    (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt hm
     ⟨hb.1, hb.2⟩
   rw [brokenTrajectoryLevelPoint_apply_flow hf hstrict hdense hw hmove, heq,
     brokenTrajectoryLevelPoint_apply_flow hf hstrict hdense hw' (heq ▸ hmove)]
@@ -574,7 +574,7 @@ private theorem exists_lt_apply_mem_of_flow (hdense : Ioo (f r) (f p) ⊆ closur
     ∃ i, c i ∈ Ioo (f (φ t₀ (z j))) (f (φ t₀ (z j)) + δ) ∧ w i ∈ V := by
   have hanti := strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet hstrict (hxne j) (hz j)
   obtain ⟨η, hη, hηV⟩ := Metric.mem_nhds_iff.1
-    ((φ.continuous continuous_id continuous_const).continuousAt.preimage_mem_nhds hV)
+    ((φ.continuous_eval_const _).continuousAt.preimage_mem_nhds hV)
   set g := fun t ↦ f (φ t (z j))
   have hlt : g t₀ < g (t₀ - η / 2) := hanti (by linarith)
   obtain ⟨i, hi⟩ := TauCeti.exists_mem_Ioo_of_Ioo_subset_closure_range
