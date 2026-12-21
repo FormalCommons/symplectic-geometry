@@ -67,6 +67,8 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   next), if there is one; at the ends, where the point is a mark, no other point is glued to it.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_iff`: the punctured domain, by
   representatives.
+* `SymplecticGeometry.Floer.TrajectoryDomain.mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured`
+  says that the points outside the punctured domain are nodes or the marks `x⁻` and `x⁺`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_of_notMem_range` and
   `SymplecticGeometry.Floer.TrajectoryDomain.mk_coe_mem_punctured`: the components that are not
   cylinders, and the points of `ℂ \ {0}` of every component, lie in the punctured domain.
@@ -355,6 +357,27 @@ theorem mk_mem_punctured_iff {x : Σ _ : D.V, OnePoint ℂ} :
 theorem finite_compl_punctured : (D.punctured : Set (GluedCurve D.data))ᶜ.Finite := by
   rw [coe_punctured, compl_compl]
   exact (finite_range _).union (finite_range _)
+
+/-- **The points outside the punctured domain** are nodes or the marks `x⁻` and `x⁺`: the point
+`0` of the first cylinder is `x⁻`, the point `∞` of the last is `x⁺`, and the other points `0`
+and `∞` of cylinders are the nodes between consecutive cylinders. -/
+theorem mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured {x : GluedCurve D.data}
+    (hx : x ∉ D.punctured) :
+    x ∈ nodeSet D.data ∨ ∃ l, x = Quotient.mk _ (D.marking.point l) := by
+  simp only [mem_punctured_iff, not_forall, not_and_or, not_not] at hx
+  obtain ⟨i, rfl | rfl⟩ := hx
+  · induction i using Fin.cases with
+    | zero => exact .inr ⟨0, by rw [marking_point_zero]⟩
+    | succ j =>
+      obtain ⟨e, -, he⟩ := D.exists_flagPoint_eq_cylinders j
+      rw [← he, mk_flagPoint]
+      exact .inl ((mem_nodeSet _ _).2 ⟨_, rfl⟩)
+  · induction i using Fin.lastCases with
+    | last => exact .inr ⟨1, by rw [marking_point_one]⟩
+    | cast j =>
+      obtain ⟨e, he, -⟩ := D.exists_flagPoint_eq_cylinders j
+      rw [← he, mk_flagPoint]
+      exact .inl ((mem_nodeSet _ _).2 ⟨_, rfl⟩)
 
 /-- The point `0` of a cylinder does not lie in the punctured domain. -/
 @[simp]

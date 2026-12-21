@@ -9,6 +9,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Hausdorff
 import Mathlib.Topology.Sequences
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GraphLimit
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.ProjOpen
+import TauCeti.Topology.Sets.OuterInnerLimit
 
 /-!
 # Two markings of one sequence of Floer trajectories
@@ -43,6 +45,15 @@ that tend to the image of `z` in the domain of the limit
 (`MarkedTrajectory.tendsto_toCurve_restrictMarks`). Off the punctures `w (zs ν)` then tends to `w`
 there, and at a puncture its cluster points lie on the loop over it.
 
+The limit rules need points of the domains whose images on the universal curve tend to the point
+of a given `z` in the fibre over `C`. When `z` is neither a node nor one of the marks `x⁻`, `x⁺`,
+its point lies off the closed set of the node locus and of the sections of these two marks; off
+the node locus the projection of the universal curve sends neighbourhoods to neighbourhoods
+(`StableCurve.image_proj_mem_nhds`), and in each fibre the points off that closed set are the
+images of the punctured domain (`MarkedTrajectory.exists_toCurve_eq_of_notMem_nodeLocus`). So
+every neighbourhood of the point of `z` eventually meets these images, and a sequence of such
+points is chosen by `TauCeti.exists_seq_of_mem_innerLimit`.
+
 ## Main results
 
 * `SymplecticGeometry.Floer.markedModuli.exists_strictMono_restrictMarks_eq_and_eq`: two
@@ -58,6 +69,9 @@ there, and at a puncture its cluster points lie on the loop over it.
 * `SymplecticGeometry.Floer.MarkedTrajectory.tendsto_map_of_tendsto_toCurve_contraction`,
   `SymplecticGeometry.Floer.MarkedTrajectory.mem_range_punctureLoop_of_mapClusterPt_contraction`:
   the limit rules for `w` through the contraction, off the punctures and at a puncture.
+* `SymplecticGeometry.Floer.MarkedTrajectory.exists_tendsto_toCurve`: points of the punctured
+  domains whose images on the universal curve tend to the point of a given point of the limit
+  curve that is neither a node nor `x⁻`, `x⁺`.
 
 ## References
 
@@ -205,6 +219,57 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   (hys : ∀ i, ((ys i).markedDomain.reindex (markLabelEmbedding e)).IsStable)
   {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable} {x : MarkedTrajectory σ p q m}
   (f : (C.forget (markLabelEmbedding e)).Iso x.markedDomain) {z : NodalGluing.GluedCurve C.data}
+
+/-- **Points of the domains that tend to a given point of the limit curve.** Let the marked
+domains of a sequence of marked trajectories `ys ν` tend to the point of a stable tree `C`, and
+let `z` be a point of the glued curve of `C` that is neither a node nor one of the marks `x⁻`,
+`x⁺`. Then there are points `zs ν` of the punctured domains of the `ys ν` whose images on the
+universal curve tend to the point of `z` in the fibre over `C`. -/
+theorem exists_tendsto_toCurve {ys : ℕ → MarkedTrajectory σ p q k}
+    (hd : Tendsto (fun ν ↦ (ys ν).markedDomain.toModuli (ys ν).isStable_markedDomain) atTop
+      (𝓝 (C.toModuli hC)))
+    (hz : z ∉ NodalGluing.nodeSet C.data)
+    (hzm : ∀ j : Fin 2, z ≠ Quotient.mk _ (C.marking.point (.inl j))) :
+    ∃ zs : ∀ ν, (ys ν).domain.punctured,
+      Tendsto (fun ν ↦ (ys ν).toCurve (zs ν)) atTop (𝓝 (TreeCurve.fiberHomeomorph hC z)) := by
+  -- The closed set of the nodes and of the marks `x⁻` and `x⁺` in all fibres.
+  set B : Set (Moduli (Option (Fin 2 ⊕ Fin k))) :=
+    nodeLocus _ ∪ ⋃ j : Fin 2, Set.range (markSection (.inl j))
+  have hBc : IsClosed B := isClosed_nodeLocus.union (isClosed_iUnion_of_finite fun _ ↦
+    (isCompact_range (continuous_markSection _)).isClosed)
+  have hwn : (TreeCurve.fiberHomeomorph hC z : Moduli (Option (Fin 2 ⊕ Fin k))) ∉
+      nodeLocus _ := by
+    rwa [TreeCurve.coe_fiberHomeomorph_mem_nodeLocus_iff]
+  have hwB : (TreeCurve.fiberHomeomorph hC z : Moduli (Option (Fin 2 ⊕ Fin k))) ∉ B := by
+    rintro (h | h)
+    · exact hwn h
+    · obtain ⟨j, w', hw'⟩ := Set.mem_iUnion.1 h
+      obtain rfl : w' = C.toModuli hC := by
+        rw [← proj_markSection (C.three_le_card_of_isStable hC) (.inl j) w', hw',
+          TreeCurve.proj_fiberHomeomorph]
+      exact hzm j ((TreeCurve.coe_fiberHomeomorph_eq_markSection_iff hC z _).1 hw'.symm)
+  -- The points of the fibre over the marked domain of `ys ν` off `B` come from its punctured
+  -- domain.
+  have hS : ∀ ν, proj (ys ν).three_le_card ⁻¹'
+      {(ys ν).markedDomain.toModuli (ys ν).isStable_markedDomain} \ B ⊆
+        Set.range fun y : (ys ν).domain.punctured ↦ (ys ν).toCurve y := fun ν u ⟨hu, huB⟩ ↦
+    (ys ν).exists_toCurve_eq_of_notMem_nodeLocus hu (fun h ↦ huB (.inl h))
+      fun j h ↦ huB (.inr (Set.mem_iUnion.2 ⟨j, h ▸ Set.mem_range_self _⟩))
+  -- Every neighbourhood of the point of `z` eventually meets these images.
+  have hev : ∀ U ∈ 𝓝 (TreeCurve.fiberHomeomorph hC z : Moduli (Option (Fin 2 ⊕ Fin k))),
+      ∀ᶠ ν in atTop,
+        ((Set.range fun y : (ys ν).domain.punctured ↦ (ys ν).toCurve y) ∩ U).Nonempty := by
+    intro U hU
+    have h := image_proj_mem_nhds (C.three_le_card_of_isStable hC) hwn
+      (inter_mem hU (hBc.isOpen_compl.mem_nhds hwB))
+    rw [TreeCurve.proj_fiberHomeomorph] at h
+    filter_upwards [hd h] with ν ⟨u, ⟨huU, huB⟩, hu⟩
+    exact ⟨u, hS ν ⟨hu, huB⟩, huU⟩
+  obtain ⟨u, hu, hut⟩ := exists_seq_of_mem_innerLimit
+    (A := fun ν ↦ Set.range fun y : (ys ν).domain.punctured ↦ (ys ν).toCurve y)
+    (fun ν ↦ ⟨_, (ys ν).markPoint ⟨0, (ys ν).one_le⟩, rfl⟩) (mem_innerLimit_iff.2 hev)
+  choose zs hzs using hu
+  exact ⟨zs, (tendsto_congr hzs).2 hut⟩
 
 variable [CompactSpace M] [T2Space M]
 
