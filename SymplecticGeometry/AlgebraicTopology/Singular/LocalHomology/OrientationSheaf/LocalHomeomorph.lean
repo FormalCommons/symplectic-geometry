@@ -82,9 +82,10 @@ def orientationSheafPullbackRestrictIso (f : C(M, N)) (U : Opens (TopCat.of M))
   haveI := ChartedSpace.locallyCompactSpace E U
   haveI : LocallyCompactSpace ((Opens.toTopCat (TopCat.of M)).obj U) :=
     ChartedSpace.locallyCompactSpace E U
-  (U.pullbackCompSheafRestrictIso _ (TopCat.ofHom f)).app _ ≪≫
-    (TopCat.Sheaf.sheafEquivKSheafInversePullbackIso (f := U.inclusion' ≫ TopCat.ofHom f)
-      hU.injective).app _ ≪≫
+  (U.pullbackCompSheafRestrictIso _ (TopCat.ofHom f)
+      (g := TopCat.ofHom (f.comp (ContinuousMap.subtypeVal _))) rfl).app _ ≪≫
+    (TopCat.Sheaf.sheafEquivKSheafInversePullbackIso
+      (f := TopCat.ofHom (f.comp (ContinuousMap.subtypeVal _))) hU.injective).app _ ≪≫
     (TopCat.sheafEquivKSheaf _ _).inverse.mapIso
       (TauCeti.orientationKSheafPullbackIso (M := U) (N := N) (ModuleCat.of k k) E
         (j := f.comp (ContinuousMap.subtypeVal _)) hU) ≪≫
@@ -98,9 +99,10 @@ theorem orientationSheafPullbackRestrictIso_def (f : C(M, N)) (U : Opens (TopCat
       haveI := ChartedSpace.locallyCompactSpace E U
       haveI : LocallyCompactSpace ((Opens.toTopCat (TopCat.of M)).obj U) :=
         ChartedSpace.locallyCompactSpace E U
-      (U.pullbackCompSheafRestrictIso _ (TopCat.ofHom f)).app _ ≪≫
-        (TopCat.Sheaf.sheafEquivKSheafInversePullbackIso (f := U.inclusion' ≫ TopCat.ofHom f)
-          hU.injective).app _ ≪≫
+      (U.pullbackCompSheafRestrictIso _ (TopCat.ofHom f)
+          (g := TopCat.ofHom (f.comp (ContinuousMap.subtypeVal _))) rfl).app _ ≪≫
+        (TopCat.Sheaf.sheafEquivKSheafInversePullbackIso
+          (f := TopCat.ofHom (f.comp (ContinuousMap.subtypeVal _))) hU.injective).app _ ≪≫
         (TopCat.sheafEquivKSheaf _ _).inverse.mapIso
           (TauCeti.orientationKSheafPullbackIso (M := U) (N := N) (ModuleCat.of k k) E
             (j := f.comp (ContinuousMap.subtypeVal _)) hU) ≪≫
