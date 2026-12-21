@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Cochain
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.FlagSum
+public import SymplecticGeometry.Order.Extension.Linear
 public import SymplecticGeometry.Order.Interval.Basic
 import SymplecticGeometry.Data.Finsupp.Basic
 
@@ -96,14 +97,13 @@ the equivalence of linear extensions that `e` induces is the push-forward along 
 `flagEmbedding`. -/
 lemma domCongr_finsetCongr_eq_mapDomain_map_flagEmbedding {M : Type*} [AddCommMonoid M]
     (e : S ≃o S') (g : Finset (LinearExtension S) →₀ M) :
-    Finsupp.domCongr (Equiv.finsetCongr
-        (linearExtensionEquiv.symm.trans (e.toEquiv.trans linearExtensionEquiv))) g =
+    Finsupp.domCongr (Equiv.finsetCongr e.toEquiv.linearExtensionCongr) g =
       Finsupp.mapDomain (Finset.map (flagEmbedding e.toOrderHom fun _ _ h ↦ e.le_iff_le.1 h))
         g := by
   rw [Finsupp.domCongr_finsetCongr]
   refine congrArg (Finsupp.mapDomain · g) (funext fun s ↦ ?_)
   refine congrArg (Finset.map · s) (Function.Embedding.ext fun x ↦ ?_)
-  simp
+  simp [Equiv.linearExtensionCongr_apply]
 
 variable {s : Finset (LinearExtension S)}
 
