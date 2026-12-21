@@ -41,7 +41,7 @@ check these structures. The relation between the Euler classes of the weights `k
 `SymplecticGeometry/Topology/VectorBundle/Associated/Circle/EulerClass.lean`. The smooth
 structure, the identification of the bundle of weight one of the unitary frames of a Hermitian
 line bundle with that bundle, and the Euler classes that it gives are in
-`SymplecticGeometry/Geometry/Symplectic/AsymptoticallyHolomorphic/Power/Basic.lean`.
+`SymplecticGeometry/Geometry/Manifold/VectorBundle/Associated/Circle/Power.lean`.
 
 `PowerBundle P k` is built as an associated bundle, not as a tensor power, so that its model fibre
 is `ℂ` for every `k`. The declarations adapt Tau Ceti's for the determinant line of a `Spinᶜ`

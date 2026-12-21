@@ -9,8 +9,8 @@ public import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.RealChernClass
 public import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CurvatureIntegral
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.MomentMap
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Associated.Circle.Power
+import SymplecticGeometry.Geometry.Manifold.GroupAction.CharacterLine
 import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.EulerClass
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Associated.CovariantDerivative.HermitianLine

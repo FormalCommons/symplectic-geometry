@@ -12,7 +12,6 @@ public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Complex.CharacterLine
 import SymplecticGeometry.Geometry.Symplectic.Complex.ImInner
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.FinrankOne
-import TauCeti.Analysis.SpecialFunctions.Complex.Exp.RealParameter
 
 /-!
 # The invariant area form and the moment map of the model fibre of weight `k`
@@ -31,9 +30,9 @@ the bundle `SymplecticGeometry.PowerBundle P k`.
   isometric and commutes with the complex scalars
   (`TauCeti.imInnerSymplecticForm_smul_smul`, in `Geometry/Symplectic/Complex/ImInner.lean`);
   hence the form is invariant (Tau Ceti's `TauCeti.SymplecticForm.mpullback_smul_constSmooth`).
-* The flow of the period-one generator `ξ₁ = circlePeriodOneGenerator` is
-  `(t, z) ↦ exp (2πi k t) z`, so its fundamental vector field is `z ↦ 2πi k z`, the velocity of
-  the orbit at time zero (`TauCeti.mfderiv_fundamentalVectorField_eq_of_hasDerivAt`).
+* The fundamental vector field of the period-one generator `ξ₁ = circlePeriodOneGenerator` is
+  `z ↦ 2πi k z` (`TauCeti.CharacterLine.fundamentalVectorField_circlePeriodOneGenerator`, in
+  `Geometry/Manifold/GroupAction/CharacterLine.lean`).
 * The moment map is `μ z = π k ‖z‖² · ξ₁*`, where `ξ₁*` is the coordinate along `ξ₁`
   (`SymplecticGeometry.circlePeriodOneCoord`). In the sign convention of `associatedForm`, `-μ` is
   a moment map in Tau Ceti's sense: `σ (X_ξ, ·) = -d ⟨μ, ξ⟩`. Indeed `-μ` is Tau Ceti's quadratic
@@ -55,15 +54,6 @@ whose coordinate along `circleLieGenerator` is `α` (the coordinate along `ξ₁
 
 * `TauCeti.CharacterLine.mpullback_smul_areaForm`: the area form is invariant under the
   action of weight `k`.
-* `TauCeti.CharacterLine.fundamentalVectorField_circlePeriodOneGenerator`,
-  `TauCeti.CharacterLine.fundamentalVectorField_apply`: the fundamental
-  vector field of `ξ₁` at `z` is `2πi k z`, and that of `ξ` is `2πi k ξ₁*(ξ) z`.
-* `TauCeti.CharacterLine.fundamentalLinearMap_smul_circleLieGenerator`: the infinitesimal
-  action of `r • ξ₀`, for `ξ₀ = circleLieGenerator`, is multiplication by `i k r`.
-* `TauCeti.CharacterLine.fundamentalLinearMap_eq_circleLieGeneratorEquiv_symm_smul`: the same,
-  for a vector `ξ` of the model space `ℝ¹`, with `r = circleLieGeneratorEquiv.symm ξ`.
-* `TauCeti.CharacterLine.fundamentalVectorField_zero`: the fundamental vector fields
-  vanish at the origin.
 * `TauCeti.CharacterLine.mvfderiv_momentMap_apply_zero`: the moment map vanishes to second
   order at the origin.
 * `TauCeti.CharacterLine.linearActionMomentMap_eq_neg_momentMap`: `-μ` is Tau Ceti's
@@ -101,90 +91,7 @@ theorem mpullback_smul_areaForm (g : Circle) :
   exact (imInnerSymplecticForm (𝕃 k)).mpullback_smul_constSmooth (𝓡 1)
     (imInnerSymplecticForm_smul_smul g)
 
-/-! ### The fundamental vector field -/
-
 attribute [local instance] finrank_real_complex_fact' LieGroup.minSmoothness_of_isRCLikeNormedField
-
-/-- The orbit of `z` under the one-parameter subgroup of `circlePeriodOneGenerator` is
-`t ↦ exp (2πi k t) z`. -/
-private theorem mulInvariantExp_smul_circlePeriodOneGenerator_smul (z : 𝕃 k) (t : ℝ) :
-    mulInvariantExp (I := 𝓡 1) (G := Circle) (t • circlePeriodOneGenerator) • z =
-      Complex.exp ((t : ℂ) * (2 * π * k * I)) • z := by
-  rw [mulInvariantExp_smul_circlePeriodOneGenerator, smul_def_id_zpow, Circle.coe_exp,
-    ← Complex.exp_intCast_mul]
-  congr 2
-  push_cast
-  ring
-
-variable (k) in
-/-- **The fundamental vector field of the action of weight `k`**: for the period-one generator
-`ξ₁ = circlePeriodOneGenerator`, its value at `z` is `2πi k z`. -/
-theorem fundamentalVectorField_circlePeriodOneGenerator (z : 𝕃 k) :
-    NormedSpace.fromTangentSpace z
-        (fundamentalVectorField 𝓘(ℝ, 𝕃 k) circlePeriodOneGenerator z) =
-      (2 * π * k * I : ℂ) • z := by
-  -- The orbit `t ↦ exp (t ξ₁) • z` is `t ↦ exp (2πi k t) z`, whose velocity at time zero is
-  -- `2πi k z`; Tau Ceti's lemma identifies that velocity with the fundamental vector field.
-  have h : HasDerivAt (fun t : ℝ ↦ id (mulInvariantExp (I := 𝓡 1) (G := Circle)
-      (t • circlePeriodOneGenerator) • z)) ((2 * π * k * I : ℂ) • z) 0 := by
-    simp only [id, mulInvariantExp_smul_circlePeriodOneGenerator_smul]
-    simpa [mul_comm] using (Complex.hasDerivAt_exp_mul_ofReal (2 * π * k * I) 0).smul_const z
-  have hX := mfderiv_fundamentalVectorField_eq_of_hasDerivAt mdifferentiableAt_id h
-  rw [mfderiv_id, ContinuousLinearMap.id_apply] at hX
-  rw [NormedSpace.fromTangentSpace_apply]
-  exact hX
-
-variable (k) in
-/-- The fundamental vector field of `ξ` for the action of weight `k` at `z` is
-`2πi k ξ₁*(ξ) z`, where `ξ₁*` is the coordinate along `circlePeriodOneGenerator`. -/
-theorem fundamentalVectorField_apply (ξ : GroupLieAlgebra (𝓡 1) Circle) (z : 𝕃 k) :
-    NormedSpace.fromTangentSpace z (fundamentalVectorField 𝓘(ℝ, 𝕃 k) ξ z) =
-      (2 * π * k * circlePeriodOneCoord ξ * I : ℂ) • z := by
-  rw [fundamentalVectorField_eq_circlePeriodOneCoord_smul, Pi.smul_apply, map_smul,
-    fundamentalVectorField_circlePeriodOneGenerator, ← Complex.coe_smul, smul_smul]
-  congr 1
-  ring
-
-variable (k) in
-/-- **The infinitesimal action of weight `k`**: the element `r • circleLieGenerator` of the Lie
-algebra of `Circle` acts on the model fibre of weight `k` by multiplication by `i k r`, in the form
-of Tau Ceti's `TauCeti.fundamentalLinearMap`. -/
-theorem fundamentalLinearMap_smul_circleLieGenerator (r : ℝ) (z : 𝕃 k) :
-    fundamentalLinearMap (𝓡 1) Circle (𝕃 k) (r • circleLieGenerator) z =
-      (I * k * r : ℂ) • z := by
-  rw [fundamentalLinearMap_apply_eq_fundamentalVectorField, fundamentalVectorField_apply, map_smul,
-    circlePeriodOneCoord_circleLieGenerator, smul_eq_mul]
-  congr 1
-  push_cast
-  field_simp
-
-variable (k) in
-/-- **The infinitesimal action of weight `k`, in coordinates**: a vector `ξ` of the model space
-`ℝ¹` of the Lie algebra of `Circle` acts on the model fibre of weight `k` by multiplication by
-`i k r`, where `r = circleLieGeneratorEquiv.symm ξ` is its coordinate along `circleLieGenerator`.
-This is the form of the infinitesimal action that Tau Ceti's Chern–Weil theorem for associated
-line bundles asks for. -/
-theorem fundamentalLinearMap_eq_circleLieGeneratorEquiv_symm_smul (ξ : EuclideanSpace ℝ (Fin 1))
-    (z : 𝕃 k) :
-    fundamentalLinearMap (𝓡 1) Circle (𝕃 k) ξ z =
-      (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ) ξ •
-        ContinuousLinearMap.lsmul ℝ ℂ (k * I) z := by
-  obtain ⟨r, rfl⟩ := exists_smul_eq_of_finrank_eq_one finrank_groupLieAlgebra_circle
-    circleLieGenerator_ne_zero (ξ : GroupLieAlgebra (𝓡 1) Circle)
-  rw [fundamentalLinearMap_smul_circleLieGenerator, ← smul_circleLieGeneratorModel,
-    ContinuousLinearEquiv.coe_coe, circleLieGeneratorEquiv_symm_smul,
-    ContinuousLinearMap.lsmul_apply, ← Complex.coe_smul, smul_smul]
-  congr 1
-  ring
-
-variable (k) in
-/-- The fundamental vector fields of the action of weight `k` vanish at the origin, a fixed point
-of the action. -/
-@[simp]
-theorem fundamentalVectorField_zero (ξ : GroupLieAlgebra (𝓡 1) Circle) :
-    fundamentalVectorField (I := 𝓡 1) (G := Circle) 𝓘(ℝ, 𝕃 k) ξ (0 : 𝕃 k) =
-      0 :=
-  fundamentalVectorField_eq_zero_of_forall_smul_eq (fun g ↦ smul_zero g) ξ
 
 /-! ### The moment map -/
 
