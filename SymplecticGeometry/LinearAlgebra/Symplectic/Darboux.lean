@@ -34,7 +34,7 @@ If the matrix of `B` in a basis `b` is `Matrix.J`, then McDuff–Salamon's norma
 (`LinearMap.BilinForm.apply_basis_of_toMatrix_eq_J`): this evaluates Tau Ceti's
 `LinearMap.BilinForm.apply_inr_eq_coord_of_toMatrix_eq_J` and
 `LinearMap.BilinForm.apply_inl_eq_neg_coord_of_toMatrix_eq_J`, which give `B(uⱼ, ·)` and
-`B(vⱼ, ·)` as coordinate functions of `b`, on the vectors of `b`.
+`B(vⱼ, ·)` as coordinate functions of `b` up to sign, on the vectors of `b`.
 
 Over `ℝ` the same holds with Tau Ceti's `TauCeti.SymplecticForm` and the library's standard
 model `SymplecticGeometry.stdForm` on `SymplecticGeometry.StdSpace ι`; it follows from Tau Ceti's
