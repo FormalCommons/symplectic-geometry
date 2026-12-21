@@ -25,8 +25,8 @@ K-presheaf on `OnePoint X` uses
   (`TauCeti.onePointPreimage_map_coe`), so that, pulled back to the compact subsets of `X`, the
   trace is the coercion of compact subsets of `X` to subsets of `M`
   (`TauCeti.coeOrderHom_comp_map_subtypeVal_eq_onePointPreimage_comp_map_coe`);
-* for `X` closed, Hausdorff and weakly locally compact, a compact subset of `M` disjoint from the
-  trace of `K` is disjoint from the trace of some compact neighbourhood of `K`
+* for `X` closed, with `OnePoint X` Hausdorff, a compact subset of `M` disjoint from the trace
+  of `K` is disjoint from the trace of some compact neighbourhood of `K`
   (`TauCeti.exists_mem_compactNhds_disjoint_onePointPreimage`).
 
 The last one is the step that Tau Ceti proves inside
@@ -82,9 +82,10 @@ theorem coeOrderHom_comp_map_subtypeVal_eq_onePointPreimage_comp_map_coe :
   simp
 
 /-- A compact subset of `M` disjoint from the trace `K ∩ X` is disjoint from the trace `L ∩ X`
-for some compact neighbourhood `L` of `K` in `OnePoint X`, when `X` is closed. -/
-lemma exists_mem_compactNhds_disjoint_onePointPreimage [WeaklyLocallyCompactSpace X]
-    [T2Space X] (hX : IsClosed X) (K : Compacts (OnePoint X)) {T : Set M} (hT : IsCompact T)
+for some compact neighbourhood `L` of `K` in `OnePoint X`, when `X` is closed and `OnePoint X` is
+Hausdorff. -/
+lemma exists_mem_compactNhds_disjoint_onePointPreimage [T2Space (OnePoint X)]
+    (hX : IsClosed X) (K : Compacts (OnePoint X)) {T : Set M} (hT : IsCompact T)
     (hTK : Disjoint T (onePointPreimage X K)) :
     ∃ L ∈ K.compactNhds, Disjoint T (onePointPreimage X L) := by
   have hT' : IsCompact (((↑) : X → OnePoint X) '' ((↑) ⁻¹' T)) :=
