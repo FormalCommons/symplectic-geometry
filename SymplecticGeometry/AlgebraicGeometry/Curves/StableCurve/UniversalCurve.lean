@@ -1135,9 +1135,10 @@ stable, forgetting along `e.optionMap` sends the image under `fiberHomeomorph` o
 stabilization takes no step (`stabilize_stabilizeMap_of_isStable`), so the contraction of
 `forget_fiberHomeomorph` is the identity. -/
 theorem forget_fiberHomeomorph_of_isStable_reindex {L' : Type*} [DecidableEq L'] [Fintype L']
-    (e : L' ↪ L) (hC : C.IsStable) (h : (C.reindex e).IsStable)
-    (h' : 3 ≤ Fintype.card (Option L')) (x : GluedCurve C.data) :
-    StableCurve.forget e.optionMap h' (fiberHomeomorph hC x) = fiberHomeomorph h x := by
+    (e : L' ↪ L) (hC : C.IsStable) (h : (C.reindex e).IsStable) (x : GluedCurve C.data) :
+    StableCurve.forget e.optionMap
+        (Fintype.le_card_option_of_le_card ((C.reindex e).three_le_card_of_isStable h))
+        (fiberHomeomorph hC x) = fiberHomeomorph h x := by
   rw [forget_fiberHomeomorph e hC ((C.reindex e).three_le_card_of_isStable h), contraction_def]
   exact stabilize_stabilizeMap_of_isStable h (motive := fun C' f ↦ ∀ hs : C'.IsStable,
     (fiberHomeomorph hs (f x) : Moduli (Option L')) = fiberHomeomorph h x) (fun _ ↦ rfl) _
@@ -1149,15 +1150,18 @@ the labels of `L'` is still stable, forgetting along `e.optionMap` is injective 
 `proj` over the point of `C`: read through `fiberHomeomorph` on both sides, it is the identity of
 the glued curve (`forget_fiberHomeomorph_of_isStable_reindex`). -/
 theorem injOn_forget_of_isStable_reindex {L' : Type*} [Fintype L']
-    (e : L' ↪ L) (hC : C.IsStable) (h : (C.reindex e).IsStable) (h₃ : 3 ≤ Fintype.card L)
-    (h' : 3 ≤ Fintype.card (Option L')) :
-    Set.InjOn (StableCurve.forget e.optionMap h') (proj h₃ ⁻¹' {C.toModuli hC}) := by
+    (e : L' ↪ L) (hC : C.IsStable) (h : (C.reindex e).IsStable) :
+    Set.InjOn
+      (StableCurve.forget e.optionMap
+        (Fintype.le_card_option_of_le_card ((C.reindex e).three_le_card_of_isStable h)))
+      (proj (C.three_le_card_of_isStable hC) ⁻¹' {C.toModuli hC}) := by
   classical
+  have h₃ := C.three_le_card_of_isStable hC
   intro w hw w' hw' hww'
   obtain ⟨x, hx⟩ := (fiberHomeomorph hC).surjective ⟨w, hw⟩
   obtain ⟨x', hx'⟩ := (fiberHomeomorph hC).surjective ⟨w', hw'⟩
-  have hw₁ := forget_fiberHomeomorph_of_isStable_reindex e hC h h' x
-  have hw₂ := forget_fiberHomeomorph_of_isStable_reindex e hC h h' x'
+  have hw₁ := forget_fiberHomeomorph_of_isStable_reindex e hC h x
+  have hw₂ := forget_fiberHomeomorph_of_isStable_reindex e hC h x'
   rw [hx] at hw₁
   rw [hx'] at hw₂
   have : x = x' := (fiberHomeomorph h).injective (Subtype.ext (hw₁.symm.trans (hww'.trans hw₂)))
