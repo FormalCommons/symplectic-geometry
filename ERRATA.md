@@ -71,7 +71,7 @@ Each entry has this form:
 
 ## atlas/linear-symplectic-geometry.md
 
-**Sources not read:** McDuffSalamon2017.
+**Sources not read:** McDuffSalamon2017, RobbinSalamon1993.
 
 ### Circle connection forms are real one-forms
 
@@ -155,11 +155,13 @@ Each entry has this form:
   with a differentiable frame, not a function of a tangent vector of
   $\mathcal{L}(n)$. The milestone's statement, which asks for the frame
   expression and its independence of the frame, is met.
-- **Compared with:** for #16379, the source itself: Theorem 1.1 and its
-  proof, read in the preprint of [RobbinSalamon1993] dated August 1992, the
-  free copy that the plan links under the milestone. For #16533, part (1)
-  was compared with the account of it in the earlier text of this entry,
-  not with the source.
+- **Compared with:** for #16379, the plan's account of Theorem 1.1 under the
+  milestone, and what is generally known of the result. [RobbinSalamon1993]
+  was not read in a copy that counts (`AGENTS.md`): the August 1992
+  preprint that the plan links is posted on a third party's page, not by
+  the authors or the publisher. The account of Theorem 1.1 above was first
+  written from that copy. For #16533, part (1) was compared with the
+  account of it in the earlier text of this entry, not with the source.
 - **Issue:** #16379, #16533.
 
 ### Hörmander index: only its independence of the path
@@ -186,9 +188,12 @@ Each entry has this form:
   the library nor `design/maslov-index.md` defines $s$ as a function of four
   Lagrangians, or proves parts (2) and (3). The milestone's statement is met;
   the rest of Theorem 3.5 is not.
-- **Compared with:** the source itself: Theorem 3.5 and its proof, read in
-  the preprint of [RobbinSalamon1993] dated August 1992, the free copy that
-  the plan links under the milestone.
+- **Compared with:** the plan's account of Theorem 3.5 under the milestone,
+  and what is generally known of the Hörmander index. [RobbinSalamon1993]
+  was not read in a copy that counts (`AGENTS.md`): the August 1992
+  preprint that the plan links is posted on a third party's page, not by
+  the authors or the publisher. The account of the three parts of
+  Theorem 3.5 above was first written from that copy.
 - **Issue:** #16155, #16278.
 
 ### Maslov indices along a splitting are paired with the boundary class
@@ -2142,8 +2147,9 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   forward orbit under the Liouville field of $\lambda'$ does not exist for
   all times. It does not say that this set has full measure. Corollary 4
   uses neither.
-- **Compared with:** [Giroux2017], in arXiv:1803.05929v1 and in the
-  published version at the `url` of `references.bib`.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1; the published version that `references.bib` linked was
+  also read, but it cannot be told to be legally free to read, so it does
+  not count (`AGENTS.md`) and this comparison does not rest on it.
 - **Issue:** #16192, #16242.
 
 ### Giroux's Lemma 12 does not reach the compactification
@@ -2233,9 +2239,10 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   $\phi_1$; it does not claim the Morse property or the equivalence. For
   the Levi-form estimate it uses $F(1+cF)$ with $F=w\phi_1$ in place of
   $(w+c\phi_1)\phi_1$; the two agree to first order along the level.
-- **Compared with:** [Giroux2017], in arXiv:1803.05929v1 and in the
-  published version at the `url` of `references.bib` (pp. 386–387),
-  which have the same text in all three places.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1, in all three
+  places; the published version that `references.bib` linked was
+  also read, but it cannot be told to be legally free to read, so it does
+  not count (`AGENTS.md`) and this comparison does not rest on it.
 - **Issue:** #14761, #16106.
 
 ### Giroux's Lemma 7 replaced by a correction near the zero set
@@ -2262,8 +2269,9 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   compactification of Proposition 5 is then a truncated completion of a
   sublevel (`design/stein-weinstein.md`, *Giroux's Section A*). The two
   statements are not comparable.
-- **Compared with:** [Giroux2017], in arXiv:1803.05929v1 and in the
-  published version at the `url` of `references.bib`.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1; the published version that `references.bib` linked was
+  also read, but it cannot be told to be legally free to read, so it does
+  not count (`AGENTS.md`) and this comparison does not rest on it.
 - **Issue:** #16192, #16242, #16349.
 
 ### Giroux's Proposition 5 only for zero sets of sections
@@ -2350,8 +2358,13 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   `PowerBundle.exists_discBundleOpens_diffeomorph_compl_zeroSet`
   (`Weinstein/Complement/DiscBundle/Basic.lean`), is stated for this
   disc bundle.
-- **Compared with:** [Giroux2017], in the published version at the `url`
-  of `references.bib` and in arXiv:1803.05929v1.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1, which has no
+  such sentence. The published version was read at the `url` that
+  `references.bib` gave, but that copy cannot be told to be legally free
+  to read, so it does not count (`AGENTS.md`): the account above of the
+  published sentence rests on that reading alone, and the published
+  version was not read in a copy that counts. The computation that shows
+  the form unbounded in the coordinate $1-r$ does not depend on it.
 - **Issue:** #16242.
 
 ### Giroux's Theorem 1 is exhausting by compact negative sublevels
@@ -4510,10 +4523,13 @@ Palais1960.
   on connected neighbourhoods. So neither statement contains the other. The
   continuation to manifolds that the theorem is for (#20671) needs only
   continuity and uniqueness in a ball.
-- **Compared with:** [Dieudonne1960] itself, in the 1969 enlarged and
-  corrected printing (*Treatise on Analysis*, vol. I), where (10.2.1) keeps
-  its number: the Digital Library of India scan on the Internet Archive,
-  item `in.ernet.dli.2015.160723`, page 270.
+- **Compared with:** what is generally known of the implicit function
+  theorem in Banach spaces, which #20670 cites as standard, naming
+  Dieudonné's Chapter X. [Dieudonne1960] was not read in a copy that counts
+  (`AGENTS.md`): the scan of a later printing that the account of (10.2.1)
+  above was first written from is of a work still in copyright, whatever
+  the page that hosts it says. That account is kept only as the usual
+  statement of the theorem.
 - **Issue:** #20670.
 
 ### Lee's implicit function theorem for a transverse intersection point, over a topological parameter
@@ -4566,8 +4582,9 @@ Palais1960.
   form. `SymplecticGeometry.exists_contMDiffOn_mem_range_continuation_mfderiv`
   (same file) gives the $C^n$ solution together with both forms of its
   derivative at the base point.
-- **Compared with:** [Dieudonne1960], (10.2.1), read as the entry above
-  says. Issues #20729 and #20741 only cite [Lee2013], Theorem C.40, and
+- **Compared with:** for the implicit function theorem in Banach spaces,
+  what is generally known of it, as the entry above says; [Dieudonne1960]
+  was not read in a copy that counts. Issues #20729 and #20741 only cite [Lee2013], Theorem C.40, and
   [Pardon2016], §9.2, without describing them; the description of Lee's
   theorem and of its use by Pardon above is from general knowledge. No copy
   of [Lee2013] or of [Pardon2016] was read for this entry.
