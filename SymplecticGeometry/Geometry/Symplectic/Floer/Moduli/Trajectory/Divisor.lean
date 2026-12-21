@@ -7,7 +7,10 @@ module
 
 public import Mathlib.Analysis.Calculus.TangentCone.Defs
 public import Mathlib.Analysis.Convex.Basic
+public import Mathlib.Geometry.Manifold.ContMDiff.Defs
 public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import TauCeti.Combinatorics.PosetPolytope.Basic
+public import TauCeti.Geometry.Manifold.Instances.AddCircle
 import SymplecticGeometry.Analysis.Calculus.TangentCone.Coordinate
 
 /-!
@@ -17,7 +20,14 @@ A thickening datum of a Floer trajectory carries a divisor `D` of codimension tw
 `M × S¹ × Δⁿ`, which near each of its points looks, in suitable coordinates on an open subset of
 `ℝ^N`, like one of two models: `[0, ∞)^a × ℝ^(b + 2)` with the divisor `[0, ∞)^a × ℝ^b`, or
 `[0, ∞)^a × ℝ^(b + 3)` with the divisor `[0, ∞)^(a + 1) × ℝ^b`. This file sets up these models;
-they are pure analysis on `Fin N → ℝ`.
+they are pure analysis on `Fin N → ℝ`. It then defines the charts of `D` that are modelled on
+them, the predicate that `D` has such a chart at each of its points, and the two boundaries of
+`D` that the charts single out.
+
+The charts live on `X = M × S¹ × ℝⁿ`, a manifold without boundary that contains
+`M × S¹ × Δⁿ`, where `Δⁿ` is Tau Ceti's `orderPolytope (Fin n)`, which has no structure of a
+manifold with corners in Mathlib or Tau Ceti. So the corners of `M × S¹ × Δⁿ` are seen only
+through the models: a chart carries `M × S¹ × Δⁿ` onto the ambient set of its model.
 
 A model `SymplecticGeometry.Floer.DivisorModel N` picks a finset `corners` of coordinates that are
 nonnegative on the ambient model, two coordinates `normal₁ ≠ normal₂` that vanish on the divisor,
@@ -43,6 +53,16 @@ so these numbers do not depend on the chart. The bounds are those of
   `normal₁` and `normal₂` coordinates vanish and whose `extra` coordinate is nonnegative.
 * `SymplecticGeometry.Floer.DivisorModel.divisorCoords`: the coordinates that are constrained on
   the divisor set, `corners`, `normal₁`, `normal₂` and `extra`.
+* `SymplecticGeometry.Floer.simplexIncl`: the inclusion of `M × S¹ × Δⁿ` in `X`.
+* `SymplecticGeometry.Floer.DivisorChart I D p`: a chart of `D` at `p`, that is a model together
+  with a smooth diffeomorphism from an open subset of `X` onto an open subset of `ℝ^N`,
+  `N = dim M + 1 + n`, sending `p` to `0`, `M × S¹ × Δⁿ` onto the ambient set and `D` onto the
+  divisor set.
+* `SymplecticGeometry.Floer.IsDivisorModel I D`: `D` has a chart at each of its points.
+* `SymplecticGeometry.Floer.essBoundary I D`: the points of `D` with a chart whose model has an
+  `extra` coordinate.
+* `SymplecticGeometry.Floer.divisorBoundary I D`: the points of `D` with a chart whose model has
+  an `extra` coordinate or a corner coordinate, the boundary of `D` as a manifold with corners.
 
 ## Main results
 
@@ -54,6 +74,9 @@ so these numbers do not depend on the chart. The bounds are those of
   `SymplecticGeometry.Floer.DivisorModel.exists_subset_posTangentConeAt_divisorSet`: that of the
   divisor set has dimension `N - #divisorCoords`, where
   `#divisorCoords = #corners + 2 + #extra.toFinset` (`card_divisorCoords`).
+* `SymplecticGeometry.Floer.DivisorChart.mem`: a point at which `D` has a chart lies in `D`.
+* `SymplecticGeometry.Floer.essBoundary_subset_divisorBoundary` and
+  `SymplecticGeometry.Floer.divisorBoundary_subset`.
 
 ## References
 
@@ -65,6 +88,7 @@ so these numbers do not depend on the chart. The bounds are those of
 public section
 
 open Set Module
+open scoped Manifold ContDiff
 
 namespace SymplecticGeometry.Floer
 
@@ -235,6 +259,142 @@ theorem exists_subset_posTangentConeAt_divisorSet :
     fun c hc ↦ (hz c (.inr (.inr (.inr hc)))).ge⟩
 
 end DivisorModel
+
+/-! ### Charts of a divisor -/
+
+local instance : Fact ((0 : ℝ) < 1) := ⟨one_pos⟩
+
+section Charts
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (I : ModelWithCorners ℝ E E)
+  {M : Type*} {n : ℕ}
+
+variable (M n) in
+/-- The inclusion of `M × S¹ × Δⁿ` in `M × S¹ × ℝⁿ`, where the simplex `Δⁿ` is the order
+polytope of `Fin n`, the points `0 ≤ x₁ ≤ ⋯ ≤ xₙ ≤ 1` of `ℝⁿ`. -/
+def simplexIncl :
+    M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n) → M × AddCircle (1 : ℝ) × (Fin n → ℝ) :=
+  Prod.map id (Prod.map id Subtype.val)
+
+@[simp]
+theorem simplexIncl_apply (p : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)) :
+    simplexIncl M n p = (p.1, p.2.1, (p.2.2 : Fin n → ℝ)) :=
+  (rfl)
+
+variable (M n) in
+theorem simplexIncl_injective : Function.Injective (simplexIncl M n) :=
+  Function.injective_id.prodMap (Function.injective_id.prodMap Subtype.val_injective)
+
+variable (M n) in
+theorem range_simplexIncl :
+    range (simplexIncl M n) = univ ×ˢ univ ×ˢ TauCeti.orderPolytope (Fin n) := by
+  ext ⟨x, t, y⟩
+  simp only [mem_range, simplexIncl_apply, Prod.exists, Prod.mk.injEq, mem_prod, mem_univ,
+    true_and]
+  exact ⟨fun ⟨_, _, z, _, _, hy⟩ ↦ hy ▸ z.property, fun hy ↦ ⟨x, t, ⟨y, hy⟩, rfl, rfl, rfl⟩⟩
+
+variable [TopologicalSpace M] [ChartedSpace E M]
+
+/-- A chart of a divisor `D ⊆ M × S¹ × Δⁿ` at a point `p`, where `M` is modelled on `E` through
+`I`: a model `model` in `ℝ^N`, `N = dim E + 1 + n`, and a homeomorphism `chart` from an open
+subset of `X = M × S¹ × ℝⁿ` onto an open subset of `ℝ^N` that is smooth in both directions,
+sends `p` to `0`, and carries the points of `M × S¹ × Δⁿ` in its source onto those of the
+ambient set of `model` in its target, and those of `D` onto those of the divisor set. -/
+structure DivisorChart (D : Set (M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)))
+    (p : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)) where
+  /-- The local model of the chart. -/
+  model : DivisorModel (finrank ℝ E + 1 + n)
+  /-- The chart, from an open subset of `M × S¹ × ℝⁿ` to an open subset of `ℝ^N`. -/
+  chart : OpenPartialHomeomorph (M × AddCircle (1 : ℝ) × (Fin n → ℝ))
+    (Fin (finrank ℝ E + 1 + n) → ℝ)
+  contMDiffOn_chart :
+    ContMDiffOn (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) 𝓘(ℝ, Fin (finrank ℝ E + 1 + n) → ℝ) ∞
+      chart chart.source
+  contMDiffOn_chart_symm :
+    ContMDiffOn 𝓘(ℝ, Fin (finrank ℝ E + 1 + n) → ℝ) (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) ∞
+      chart.symm chart.target
+  mem_source : simplexIncl M n p ∈ chart.source
+  chart_apply : chart (simplexIncl M n p) = 0
+  image_source_inter_range :
+    chart '' (chart.source ∩ range (simplexIncl M n)) = chart.target ∩ model.ambientSet
+  image_source_inter_image :
+    chart '' (chart.source ∩ simplexIncl M n '' D) = chart.target ∩ model.divisorSet
+
+variable {I}
+
+/-- A point at which `D` has a chart lies in `D`: the chart sends it to `0`, which lies in the
+divisor set. -/
+theorem DivisorChart.mem {D : Set (M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n))}
+    {p : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)} (c : DivisorChart I D p) :
+    p ∈ D := by
+  have h0 : (0 : Fin (finrank ℝ E + 1 + n) → ℝ) ∈ c.chart.target ∩ c.model.divisorSet :=
+    ⟨c.chart_apply ▸ c.chart.map_source c.mem_source, c.model.zero_mem_divisorSet⟩
+  rw [← c.image_source_inter_image] at h0
+  obtain ⟨_, ⟨hq, q, hqD, rfl⟩, hq0⟩ := h0
+  rw [← c.chart_apply] at hq0
+  rwa [← simplexIncl_injective M n (c.chart.injOn hq c.mem_source hq0)]
+
+variable (I)
+
+/-- A divisor `D ⊆ M × S¹ × Δⁿ` is locally modelled on the two divisor models if it has a chart
+at each of its points. -/
+def IsDivisorModel (D : Set (M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n))) : Prop :=
+  ∀ p ∈ D, Nonempty (DivisorChart I D p)
+
+/-- The essential boundary of a divisor `D ⊆ M × S¹ × Δⁿ`: the points of `D` with a chart whose
+model has an `extra` coordinate, that is a chart of the second kind. -/
+def essBoundary (D : Set (M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n))) :
+    Set (M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)) :=
+  {p | p ∈ D ∧ ∃ c : DivisorChart I D p, c.model.extra.isSome}
+
+/-- The boundary of a divisor `D ⊆ M × S¹ × Δⁿ` as a manifold with corners: the points of `D` with
+a chart whose model has an `extra` coordinate or a corner coordinate. -/
+def divisorBoundary (D : Set (M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n))) :
+    Set (M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)) :=
+  {p | p ∈ D ∧ ∃ c : DivisorChart I D p, c.model.extra.isSome ∨ c.model.corners.Nonempty}
+
+variable {I} {D : Set (M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n))}
+  {p : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)}
+
+theorem isDivisorModel_iff : IsDivisorModel I D ↔ ∀ p ∈ D, Nonempty (DivisorChart I D p) :=
+  Iff.rfl
+
+theorem mem_essBoundary_iff :
+    p ∈ essBoundary I D ↔ ∃ c : DivisorChart I D p, c.model.extra.isSome :=
+  ⟨fun h ↦ h.2, fun ⟨c, hc⟩ ↦ ⟨c.mem, c, hc⟩⟩
+
+theorem mem_divisorBoundary_iff :
+    p ∈ divisorBoundary I D ↔
+      ∃ c : DivisorChart I D p, c.model.extra.isSome ∨ c.model.corners.Nonempty :=
+  ⟨fun h ↦ h.2, fun ⟨c, hc⟩ ↦ ⟨c.mem, c, hc⟩⟩
+
+variable (I D)
+
+theorem divisorBoundary_subset : divisorBoundary I D ⊆ D :=
+  fun _ h ↦ h.1
+
+theorem essBoundary_subset_divisorBoundary : essBoundary I D ⊆ divisorBoundary I D :=
+  fun _ ⟨hp, c, hc⟩ ↦ ⟨hp, c, .inl hc⟩
+
+theorem essBoundary_subset : essBoundary I D ⊆ D :=
+  (essBoundary_subset_divisorBoundary I D).trans (divisorBoundary_subset I D)
+
+/-- The empty divisor is locally modelled on the divisor models, vacuously. -/
+theorem isDivisorModel_empty : IsDivisorModel I (∅ : Set (M × AddCircle (1 : ℝ) ×
+    TauCeti.orderPolytope (Fin n))) :=
+  fun _ h ↦ h.elim
+
+@[simp]
+theorem essBoundary_empty : essBoundary I (∅ : Set (M × AddCircle (1 : ℝ) ×
+    TauCeti.orderPolytope (Fin n))) = ∅ :=
+  subset_empty_iff.1 (essBoundary_subset I ∅)
+
+@[simp]
+theorem divisorBoundary_empty : divisorBoundary I (∅ : Set (M × AddCircle (1 : ℝ) ×
+    TauCeti.orderPolytope (Fin n))) = ∅ :=
+  subset_empty_iff.1 (divisorBoundary_subset I ∅)
+
+end Charts
 
 end SymplecticGeometry.Floer
 
