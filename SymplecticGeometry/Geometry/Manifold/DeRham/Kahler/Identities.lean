@@ -291,9 +291,9 @@ theorem lefschetz_codifferential_sub (o : Manifold.Orientation I M (Fin m))
     symbolInChart_lefschetz hg ψ α hy
       (ψ.fderiv_mpullback_symm_eq_zero_of_fderiv_gramInChart_eq_zero hg hψ hy hgr)]
   convert AlmostComplexStructure.formLefschetzCLM_smul_formHodgeStar_alternatizeUncurryFin_sub
-    (J := J.almostComplexStructureAt (ψ.symm y)) (fun u v ↦ by
-      simpa only [SmoothAlmostComplexStructure.almostComplexStructureAt_apply] using
-        SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg _ u v)
+    (J := J.almostComplexStructureAt (ψ.symm y))
+    (SmoothAlmostComplexStructure.inner_almostComplexStructureAt_almostComplexStructureAt
+      (SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg) _)
     (o.orientationAt (ψ.symm y))
     (l := l) (l' := l') (by omega) (by omega) (by omega) (by omega) (ψ.symbolInChart α.val y)
     using 4
@@ -328,9 +328,9 @@ theorem lefschetz_codifferential_of_lt (o : Manifold.Orientation I M (Fin m))
   rw [ψ.val_mextDerivₗ_symm_eq_alternatizeUncurryFin_symbolInChart α hy,
     ψ.val_mextDerivₗ_symm_eq_alternatizeUncurryFin_symbolInChart _ hy]
   convert AlmostComplexStructure.formLefschetzCLM_smul_formHodgeStar_alternatizeUncurryFin_of_lt
-    (J := J.almostComplexStructureAt (ψ.symm y)) (fun u v ↦ by
-      simpa only [SmoothAlmostComplexStructure.almostComplexStructureAt_apply] using
-        SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg _ u v)
+    (J := J.almostComplexStructureAt (ψ.symm y))
+    (SmoothAlmostComplexStructure.inner_almostComplexStructureAt_almostComplexStructureAt
+      (SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg) _)
     (o.orientationAt (ψ.symm y))
     (l := l) (by omega) (by omega) (by omega) (ψ.symbolInChart α.val y) using 4
   · rw [hm]
@@ -362,9 +362,9 @@ theorem codifferential_lefschetz (o : Manifold.Orientation I M (Fin m))
     symbolInChart_lefschetz hg ψ f hy
       (ψ.fderiv_mpullback_symm_eq_zero_of_fderiv_gramInChart_eq_zero hg hψ hy hgr)]
   convert AlmostComplexStructure.smul_formHodgeStar_alternatizeUncurryFin_formLefschetzCLM_fin_zero
-    (J := J.almostComplexStructureAt (ψ.symm y)) (fun u v ↦ by
-      simpa only [SmoothAlmostComplexStructure.almostComplexStructureAt_apply] using
-        SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg _ u v)
+    (J := J.almostComplexStructureAt (ψ.symm y))
+    (SmoothAlmostComplexStructure.inner_almostComplexStructureAt_almostComplexStructureAt
+      (SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg) _)
     (o.orientationAt (ψ.symm y))
     (l := l) (by omega) (by omega) (ψ.symbolInChart f.val y) using 3
   · rw [hm]

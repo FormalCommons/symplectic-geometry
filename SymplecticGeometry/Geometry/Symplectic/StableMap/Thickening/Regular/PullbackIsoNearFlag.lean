@@ -31,7 +31,7 @@ point.
 The proof uses that the image of `(y, z)` in the total space is continuous jointly in `y` and
 `z`, flag points included
 (`SymplecticGeometry.CurveChart.Unfolding.continuous_fibreHomeomorph_iso`). At a flag point the
-pullback vanishes by definition (`SymplecticGeometry.StableMap.Datum.pullback_eq_zero_of_mem`);
+pullback vanishes by definition (`SymplecticGeometry.CurveChart.pullback_eq_zero_of_mem`);
 elsewhere it is the perturbation at the lift of the image to the smooth locus. The derivative
 in the marks, `SymplecticGeometry.StableMap.Datum.pullbackIsoDeriv_eq_zero`
 (`Thickening/Regular/Basic.lean`), is proved from the first theorem by fixing the point.
@@ -71,12 +71,13 @@ theorem eventually_pullback_iso_eq_zero_of_eventually {y₀ : w.U}
         (Quotient.mk _ ((w.iso y₀).toIso z₀)) : α.chart.X),
       ∀ p : α.chart.Y × M, α.chart.family.incl p.1 = x →
         (α.perturbation e : α.chart.family.RelativeForms I M) p = 0) :
-    ∀ᶠ p in 𝓝 (y₀, z₀), ∀ q : M, α.pullback e (w.iso p.1) (fun _ ↦ q) p.2 = 0 := by
+    ∀ᶠ p in 𝓝 (y₀, z₀), ∀ q : M,
+      α.chart.pullback (α.perturbation e).val (w.iso p.1) (fun _ ↦ q) p.2 = 0 := by
   filter_upwards [w.continuous_fibreHomeomorph_iso.continuousAt.eventually h] with p hp q
   by_cases hz : (w.iso p.1).toIso p.2 ∈ flagPointSet (α.chart.fibre (w.base p.1)).data
-  · exact α.pullback_eq_zero_of_mem e (w.iso p.1) _ hz
+  · exact α.chart.pullback_eq_zero_of_mem _ (w.iso p.1) _ hz
   ext v
-  exact (pullback_apply ..).trans (LinearMap.congr_fun
+  exact (CurveChart.pullback_apply ..).trans (LinearMap.congr_fun
     (hp (α.chart.normalizationLift (w.base p.1) ((w.iso p.1).toIso p.2), q)
       (α.chart.normalizationLift_spec _ hz).1) _)
 
@@ -87,7 +88,8 @@ map with value `q`, vanishes for every `q` and every `(y, z)` near `(y₀, z₀)
 theorem eventually_pullback_iso_eq_zero_of_mem {y₀ : w.U} {z₀ : Σ i, (α.chart.fibre b).X i}
     (h : (α.chart.fibreHomeomorph (w.base y₀) (Quotient.mk _ ((w.iso y₀).toIso z₀)) : α.chart.X) ∈
       α.chart.family.nodes ∪ α.chart.markSet) :
-    ∀ᶠ p in 𝓝 (y₀, z₀), ∀ q : M, α.pullback e (w.iso p.1) (fun _ ↦ q) p.2 = 0 :=
+    ∀ᶠ p in 𝓝 (y₀, z₀), ∀ q : M,
+      α.chart.pullback (α.perturbation e).val (w.iso p.1) (fun _ ↦ q) p.2 = 0 :=
   eventually_pullback_iso_eq_zero_of_eventually <|
     (NodalCurveFamily.mem_relativeFormsVanishingNear_iff.mp
       (α.perturbation_mem_relativeFormsVanishingNear e)).filter_mono (nhds_le_nhdsSet h)
@@ -98,7 +100,8 @@ marks, the pullback of the perturbation of `e` at `z` along `w.iso y`, for the c
 value `q`, vanishes for every `q` and every `(y, z)` near `(y₀, z₀)`. -/
 theorem eventually_pullback_iso_eq_zero (y₀ : w.U) {z₀ : Σ i, (α.chart.fibre b).X i}
     (hz₀ : z₀ ∈ flagPointSet (α.chart.fibre b).data) :
-    ∀ᶠ p in 𝓝 (y₀, z₀), ∀ q : M, α.pullback e (w.iso p.1) (fun _ ↦ q) p.2 = 0 := by
+    ∀ᶠ p in 𝓝 (y₀, z₀), ∀ q : M,
+      α.chart.pullback (α.perturbation e).val (w.iso p.1) (fun _ ↦ q) p.2 = 0 := by
   refine eventually_pullback_iso_eq_zero_of_mem (Or.inl ?_)
   rw [α.chart.fibreHomeomorph_mem_nodes_iff, ← Set.mem_preimage, preimage_nodeSet]
   exact (Iso.apply_mem_flagPointSet_iff _ z₀).mpr hz₀

@@ -8,9 +8,8 @@ module
 public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Mathlib.Algebra.Homology.TotalComplexSymmetry
-public import SymplecticGeometry.Algebra.Homology.Embedding.TruncAdditive
+public import TauCeti.Algebra.Homology.Embedding.TruncLE
 public import TauCeti.Algebra.Homology.TotalComplex.AcyclicAssembly
-import SymplecticGeometry.Algebra.Homology.Embedding.CochainComplex
 import TauCeti.Algebra.Homology.Embedding.CochainComplex
 import TauCeti.Algebra.Homology.TotalComplex.Basic
 
@@ -32,7 +31,7 @@ the rows `q ≠ 0` vanish, so the total complex exists (by Tau Ceti's
 `HomologicalComplex₂.hasTotal_of_isZero_X` applied to the flip, and Mathlib's
 `HomologicalComplex₂.flip_hasTotal_iff`), and it is the complex of the cohomology
 objects `H⁰(B.X p)` of the columns (`HomologicalComplex₂.totalTruncLETruncGEColumnsIso`),
-naturally in `B`.
+naturally in `B`, by Tau Ceti's `CochainComplex.truncGETruncLEXIsoHomologyNatIso` in each column.
 -/
 
 public section
@@ -101,8 +100,9 @@ noncomputable def totalTruncLETruncGEColumnsIso (B : HomologicalComplex₂ C (up
   (shiftFlipXIsoTotalOfIsZero _ 0 fun _ ↦ isZero_flip_X_truncLETruncGEColumns B).symm ≪≫
     (shiftFunctorZero' _ (-0 : ℤ) (by simp)).app _ ≪≫
     HomologicalComplex.Hom.isoOfComponents
-      (fun p ↦ CochainComplex.truncLETruncGEXIsoHomology (B.X p) 0)
-      (fun p p' _ ↦ (CochainComplex.truncLETruncGEXIsoHomology_hom_naturality (B.d p p') 0).symm)
+      (fun p ↦ (CochainComplex.truncGETruncLEXIsoHomologyNatIso C 0).app (B.X p))
+      (fun p p' _ ↦ ((CochainComplex.truncGETruncLEXIsoHomologyNatIso C 0).hom.naturality
+        (B.d p p')).symm)
 
 /-- The isomorphism `totalTruncLETruncGEColumnsIso` is natural in `B`. -/
 @[reassoc]
@@ -124,7 +124,7 @@ lemma totalTruncLETruncGEColumnsIso_hom_naturality {B B' : HomologicalComplex₂
   erw [NatTrans.naturality_assoc]
   congr 1
   ext p : 1
-  exact CochainComplex.truncLETruncGEXIsoHomology_hom_naturality (f.f p) 0
+  exact (CochainComplex.truncGETruncLEXIsoHomologyNatIso C 0).hom.naturality (f.f p)
 
 end TruncColumns
 
