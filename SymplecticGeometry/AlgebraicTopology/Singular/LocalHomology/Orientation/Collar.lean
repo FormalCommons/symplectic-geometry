@@ -127,6 +127,7 @@ theorem localHomologyMap_interiorMap_localHomologyCross_toHomologicalOrientation
   set oS := (o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior
   -- The collar sign `(-1) ^ (m + 2)` and the Koszul sign `(-1) ^ (m + 1)` multiply to `-1`.
   have hsign := c.orientationSign_interiorMap o hk (y, t)
+  rw [← normalIioOpensOrientation_one] at hsign
   let _ : ChartedSpace (EuclideanSpace ℝ (Fin (m + 1)) × EuclideanSpace ℝ (Fin 1))
       ((𝓡∂ (m + 1 + 1)).boundary S × (𝓡∂ 1).interior (normalIioOpens 1)) :=
     prodChartedSpace _ _ _ _

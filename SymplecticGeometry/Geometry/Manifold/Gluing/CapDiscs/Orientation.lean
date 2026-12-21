@@ -40,9 +40,10 @@ pieces agree on each annulus `1 < ‖z‖ < 2`. Parametrize it by `(θ, t)`, `t 
 (`SymplecticGeometry.capDiscs.inr_ofReal_mul_toCircle_eq_inl`). Polar coordinates reverse
 orientation (`AddCircle.isOrientationReversingAt_ofReal_mul_toCircle`). The map
 `(θ, t) ↦ (γ i θ, t)` reverses it, by the hypothesis on `γ i`, and on a surface the collar
-preserves it (`TauCeti.SmoothCollar.isOrientationPreservingAt_of_odd`). So both parametrizations
-reverse orientation, and the two pieces carry their orientations to the same orientation of the
-capped surface (`TauCeti.Manifold.Orientation.map_orientationAt_eq_of_comp_eventuallyEq`).
+preserves it (`TauCeti.SmoothCollar.isOrientationPreservingAt_boundaryOrientation_prod`). So both
+parametrizations reverse orientation, and the two pieces carry their orientations to the same
+orientation of the capped surface
+(`TauCeti.Manifold.Orientation.map_orientationAt_eq_of_comp_eventuallyEq`).
 Geometrically, the outward direction of `S` points to the centre of the disc, which is why the
 loops must run against the boundary orientation of `S`.
 
@@ -196,7 +197,7 @@ private theorem mem_annulusParam {u : AddCircle (1 : ℝ) × normalIioOpens 1} :
 /-- The orientation of the parameters: the product of the standard orientations of the circle
 and of `[0, 1)`. -/
 private def annulusOrientation : Manifold.Orientation (𝓘(ℝ).prod (𝓡∂ 1)) annulusParam (Fin 2) :=
-  ((AddCircle.orientation 1).prod (normalIioOpensOrientation 1)).restrict annulusParam
+  ((AddCircle.orientation 1).prod normalIioOrientation).restrict annulusParam
 
 variable {c γ} in
 /-- The point `c (γ i θ, t)` of the interior of `S`. -/
@@ -238,16 +239,16 @@ private theorem isOrientationPreservingAt_collarPoint (i : ι) (u : annulusParam
     IsOrientationPreservingAt (-annulusOrientation) (o.restrict ((𝓡∂ 2).interiorOpens S))
       (collarPoint (c := c) (γ := γ) i) u := by
   have hprod : IsOrientationPreservingAt
-      ((AddCircle.orientation 1).prod (normalIioOpensOrientation 1))
-      (-((boundaryOrientation o).prod (normalIioOpensOrientation 1))) (Prod.map (γ i) id)
+      ((AddCircle.orientation 1).prod normalIioOrientation)
+      (-((boundaryOrientation o).prod normalIioOrientation)) (Prod.map (γ i) id)
       u.val := by
     rw [← prod_neg_left]
     exact ((isOrientationPreservingAt_neg_right _ _ _ _).2 (hrev i u.val.1)).prodMap
       (isOrientationPreservingAt_id _ u.val.2)
   have hc : IsOrientationPreservingAt
-      (-((boundaryOrientation o).prod (normalIioOpensOrientation 1)))
+      (-((boundaryOrientation o).prod normalIioOrientation))
       (-o) c (Prod.map (γ i) id u.val) := by
-    simpa using c.isOrientationPreservingAt_of_odd o (by simp) odd_one _
+    simpa using c.isOrientationPreservingAt_boundaryOrientation_prod (by simp) o odd_one _
   rw [annulusOrientation, ← restrict_neg,
     isOrientationPreservingAt_restrict_iff_of_comp_eq (val_comp_collarPoint (c := c) (γ := γ) i),
     ← isOrientationReversingAt_neg_right, isOrientationReversingAt_neg_left]
@@ -258,12 +259,12 @@ private theorem isOrientationPreservingAt_polarPoint (u : annulusParam) :
     IsOrientationPreservingAt (-annulusOrientation)
       (Manifold.Orientation.complex.restrict ball)
       polarPoint u := by
-  have hd (s : normalIioOpens 1) : IsOrientationPreservingAt (normalIioOpensOrientation 1)
+  have hd (s : normalIioOpens 1) : IsOrientationPreservingAt normalIioOrientation
       real (fun s : normalIioOpens 1 ↦ 1 + (s : EuclideanHalfSpace 1).val 0) s := by
     have he : (fun s : normalIioOpens 1 ↦ 1 + (s : EuclideanHalfSpace 1).val 0) =
         (· + 1) ∘ fun s : normalIioOpens 1 ↦ (s : EuclideanHalfSpace 1).val 0 :=
       funext fun _ ↦ add_comm _ _
-    rw [he]
+    rw [he, ← normalIioOpensOrientation_one]
     exact (isOrientationPreservingAt_add_const 1 _).comp
       (isOrientationPreservingAt_normalIioOpens_val_zero s)
   have hpol : IsOrientationReversingAt ((AddCircle.orientation 1).prod real)
