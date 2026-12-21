@@ -58,7 +58,7 @@ disc `{(x, z)}`, the graph of a constant map over `Eₛ`, which is `0`-Lipschitz
 `SymplecticGeometry.exists_continuousOn_flow_mem_box_and_flow_mem_graph`, applied to the family of
 these pairs of discs indexed by `(p, z)`, gives the pairs of
 `SymplecticGeometry.exists_continuousOn_pairs_and_graph_eq_exits`, continuous in `(τ, p, z)`, whose
-exit coordinate is `0` at `τ = 0`; `SymplecticGeometry.exists_graph_eq_exits` reads `h` off them.
+exit coordinate is `0` at `τ = 0`; the same theorem reads `h` off them.
 That no other exit lies over `z` is `SymplecticGeometry.eq_of_flow_eq_of_flow_eq`, applied to the
 same constant exit disc. The Lipschitz bound comes from the λ-lemma
 `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`, whose graph is then the graph of
@@ -245,19 +245,20 @@ the exit point.** Let `Φ` satisfy the hypotheses of the continuous-time λ-lemm
 `(t, x) ↦ Φ t x` continuous on `[0, 1] × box`, and let `γ p`, for `p` in a set `Q` of a
 topological space, be `S`-Lipschitz maps on the ball of radius `ρ₀` of `Eᵤ` with values in the
 ball of radius `r`, continuous in `p` at each point. Then there are `T ≥ 0` and maps
-`F : ℝ × P × Eᵤ → (Eₛ × Eᵤ) × (Eₛ × Eᵤ)` and `h p τ : Eᵤ → Eₛ`, with `F` and
-`(τ, p, z) ↦ h p τ z` continuous on `[0, e ^ (-T)] × Q × closedBall 0 r`, such that for `p ∈ Q`
-and `‖z‖ ≤ r`:
+`F : ℝ × P × Eᵤ → (Eₛ × Eᵤ) × (Eₛ × Eᵤ)` and `h p τ : Eᵤ → Eₛ`, with `F` continuous on
+`[0, e ^ (-T)] × Q × closedBall 0 r` and `((τ, p), z) ↦ h p τ z` continuous on
+`([0, e ^ (-T)] × Q) × closedBall 0 r`, such that for `p ∈ Q` and `‖z‖ ≤ r`:
 
 * both points of `F (τ, p, z)` lie in the box, and its second point is `(h p τ z, z)`;
 * `F (0, p, z)` is the broken pair `((γ p 0, 0), (0, z))`, and `h p 0 = 0` for every `p`;
 * for `0 < τ ≤ e ^ (-T)` and `t = -log τ`, `F (τ, p, z)` is a pair `((γ p w, w), Φ t (γ p w, w))`
   of a point of the entrance disc of `p` whose orbit segment over `[0, t]` lies in the box and of
   its image; every such pair is `F (τ, p, z)` for some `z` in the ball; and the graph
-  `{(h p τ z, z)}` over the ball is the set of exits `boxExits Φ r ρ₀ t (γ p)`.
+  `{(h p τ z, z)}` over the ball is the set of exits `boxExits Φ r ρ₀ t (γ p)`;
+* for every `δ > 0` and all `τ ≥ 0` close enough to `0`, `h p τ` is `δ`-Lipschitz on the ball of
+  radius `r` with sup norm at most `δ` there, for every `p ∈ Q` at once.
 
-`SymplecticGeometry.exists_graph_eq_exits` takes `h` from this statement and adds bounds on
-`h p τ`. -/
+`SymplecticGeometry.exists_graph_eq_exits` takes `h` from this statement. -/
 theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ]
     (hΦ : IsBoxSemiflow Φ r)
     (hΦc : ContinuousOn (fun q : ℝ × (Eₛ × Eᵤ) ↦ Φ q.1 q.2)
@@ -273,8 +274,8 @@ theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ
     (hγc : ∀ w ∈ closedBall (0 : Eᵤ) ρ₀, ContinuousOn (fun p ↦ γ p w) Q) :
     ∃ T : ℝ, 0 ≤ T ∧ ∃ (F : ℝ × P × Eᵤ → (Eₛ × Eᵤ) × (Eₛ × Eᵤ)) (h : P → ℝ → Eᵤ → Eₛ),
       ContinuousOn F (Icc 0 (Real.exp (-T)) ×ˢ Q ×ˢ closedBall 0 r) ∧
-      ContinuousOn (fun q : ℝ × P × Eᵤ ↦ h q.2.1 q.1 q.2.2)
-        (Icc 0 (Real.exp (-T)) ×ˢ Q ×ˢ closedBall 0 r) ∧
+      ContinuousOn (fun q : (ℝ × P) × Eᵤ ↦ h q.1.2 q.1.1 q.2)
+        ((Icc 0 (Real.exp (-T)) ×ˢ Q) ×ˢ closedBall 0 r) ∧
       (∀ q ∈ Icc 0 (Real.exp (-T)) ×ˢ Q ×ˢ closedBall (0 : Eᵤ) r,
         (F q).1 ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧
           (F q).2 ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧
@@ -291,8 +292,11 @@ theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ
           Φ u (γ p w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
         ∃ z ∈ closedBall (0 : Eᵤ) r,
           F (τ, p, z) = ((γ p w, w), Φ (-Real.log τ) (γ p w, w))) ∧
-      ∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T)),
-        (fun z ↦ (h p τ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ (-Real.log τ) (γ p) := by
+      (∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T)),
+        (fun z ↦ (h p τ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ (-Real.log τ) (γ p)) ∧
+      ∀ δ : ℝ≥0, 0 < δ → ∀ᶠ τ in 𝓝[≥] 0, ∀ p ∈ Q,
+        LipschitzOnWith δ (h p τ) (closedBall 0 r) ∧
+          ∀ z ∈ closedBall (0 : Eᵤ) r, ‖h p τ z‖ ≤ δ := by
   set box := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
   have hr : 0 < r := hρ₀.trans_le hρ₀r
   -- The pair over `z` glues `γ p` with the exit disc `{(x, z)}`, indexed by `(p, z)`.
@@ -345,18 +349,39 @@ theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ
       (Icc 0 (Real.exp (-T)) ×ˢ Q ×ˢ closedBall 0 r) :=
     ((continuous_fst.comp continuous_snd).comp_continuousOn hFc).congr fun q hq ↦
       (congrArg Prod.fst (hpair q hq).2.2).symm
-  refine ⟨T, hT, F, h, hFc, hhc, hpair, fun p hp z hz ↦ hF0 (p, z) ⟨hp, hz⟩,
-    fun p ↦ by ext; simp [h], fun τ hτ p hp z hz ↦ ?_, hsurj, fun p hp τ hτ ↦ ?_⟩
-  · obtain ⟨w, hw, hseg, -, hFq⟩ := hpos τ hτ p hp z hz
-    exact ⟨w, hw, hseg, hFq⟩
-  · refine image_closedBall_eq_boxExits hΦ hΦs.flowConeEstimates hρ₀r (hγ p hp) (hγr p hp)
+  -- The same continuity, with the variables grouped as `((τ, p), z)`.
+  have hjoint : ContinuousOn (fun q : (ℝ × P) × Eᵤ ↦ h q.1.2 q.1.1 q.2)
+      ((Icc 0 (Real.exp (-T)) ×ˢ Q) ×ˢ closedBall 0 r) :=
+    hhc.comp (f := fun q : (ℝ × P) × Eᵤ ↦ (q.1.1, (q.1.2, q.2))) (by fun_prop)
+      fun _ hq ↦ ⟨hq.1.1, hq.1.2, hq.2⟩
+  have hgraph : ∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T)),
+      (fun z ↦ (h p τ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ (-Real.log τ) (γ p) := by
+    intro p hp τ hτ
+    refine image_closedBall_eq_boxExits hΦ hΦs.flowConeEstimates hρ₀r (hγ p hp) (hγr p hp)
       (hlog τ hτ) fun z hz ↦ ?_
     obtain ⟨w, hw, hseg, -, hFq⟩ := hpos τ hτ p hp z hz
     refine mem_boxExits.2 ⟨w, hw, hseg, ?_⟩
     have h2 := (hpair (τ, p, z) ⟨Ioc_subset_Icc_self hτ, hp, hz⟩).2.2
     simp only [hFq] at h2
     exact h2
-
+  have hh0 : ∀ p, h p 0 = 0 := fun p ↦ by ext; simp [h]
+  refine ⟨T, hT, F, h, hFc, hjoint, hpair, fun p hp z hz ↦ hF0 (p, z) ⟨hp, hz⟩, hh0,
+    fun τ hτ p hp z hz ↦ ?_, hsurj, hgraph, fun δ hδ ↦ ?_⟩
+  · obtain ⟨w, hw, hseg, -, hFq⟩ := hpos τ hτ p hp z hz
+    exact ⟨w, hw, hseg, hFq⟩
+  · -- At `τ = 0` the map `h p 0` vanishes; for `τ > 0` its graph over the ball is the set of
+    -- exits, which is the graph of a flat map once `τ` is small.
+    obtain ⟨Tδ, hTδ⟩ := exists_forall_lipschitzOnWith_of_image_closedBall_eq hΦ
+      (fun x hx ↦ hΦc.uncurry_right x hx) hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hδ
+    filter_upwards [Ico_mem_nhdsGE (Real.exp_pos (-max Tδ T))] with τ hτ p hp
+    rcases hτ.1.eq_or_lt with rfl | hτ0
+    · rw [hh0]
+      exact ⟨(LipschitzWith.const' 0).lipschitzOnWith.weaken hδ.le, fun _ _ ↦ by simp⟩
+    have hτ' : τ ∈ Ioc 0 (Real.exp (-T)) :=
+      ⟨hτ0, hτ.2.le.trans (Real.exp_le_exp.2 (neg_le_neg (le_max_right _ _)))⟩
+    have hTτ : Tδ ≤ -Real.log τ := le_neg.2 ((Real.log_le_iff_le_exp hτ0).2
+      (hτ.2.le.trans (Real.exp_le_exp.2 (neg_le_neg (le_max_left _ _)))))
+    exact hTδ (γ p) (hγ p hp) (hγr p hp) _ hTτ _ (hgraph p hp τ hτ')
 
 /-- **The exits of a box as a continuous family of Lipschitz graphs.** Let `Φ` satisfy the
 hypotheses of the continuous-time λ-lemma `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`,
@@ -406,28 +431,11 @@ theorem exists_graph_eq_exits [FiniteDimensional ℝ Eᵤ]
       ∀ p ∈ Q, ∀ t ≥ T₀, ∀ (ρ₀' : ℝ) (h' : Eₛ → Eᵤ),
         ∀ x ∈ boxGluingPairs Φ r ρ₀ ρ₀' {t} (γ p) h', x.2 = (h p (Real.exp (-t)) x.2.2, x.2.2) := by
   -- The graph is the exit coordinate of the pairs of the box with free exit.
-  obtain ⟨T₀, hT₀, -, h, -, hhc, -, -, hh0, -, -, hgraph⟩ :=
+  obtain ⟨T₀, hT₀, -, h, -, hjoint, -, -, hh0, -, -, hgraph, hsmall⟩ :=
     exists_continuousOn_pairs_and_graph_eq_exits hΦ hΦc hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hγ hγr hγc
-  -- The same continuity, with the variables grouped as `((τ, p), z)`.
-  have hjoint : ContinuousOn (fun q : (ℝ × P) × Eᵤ ↦ h q.1.2 q.1.1 q.2)
-      ((Icc 0 (Real.exp (-T₀)) ×ˢ Q) ×ˢ closedBall 0 r) :=
-    hhc.comp (f := fun q : (ℝ × P) × Eᵤ ↦ (q.1.1, (q.1.2, q.2))) (by fun_prop)
-      fun _ hq ↦ ⟨hq.1.1, hq.1.2, hq.2⟩
-  refine ⟨T₀, hT₀, h, hgraph, hh0, fun δ hδ ↦ ?_,
-    hjoint, fun q hq ↦
+  refine ⟨T₀, hT₀, h, hgraph, hh0, hsmall, hjoint, fun q hq ↦
       (isCompact_closedBall (0 : Eᵤ) r).tendstoUniformlyOn_nhdsWithin_of_continuousOn
       (f := fun q' : ℝ × P ↦ h q'.2 q'.1) hjoint hq, ?_⟩
-  · obtain ⟨Tδ, hTδ⟩ := exists_forall_lipschitzOnWith_of_image_closedBall_eq hΦ
-      (fun x hx ↦ hΦc.uncurry_right x hx) hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hδ
-    filter_upwards [Ico_mem_nhdsGE (Real.exp_pos (-max Tδ T₀))] with τ hτ p hp
-    rcases hτ.1.eq_or_lt with rfl | hτ0
-    · rw [hh0]
-      exact ⟨(LipschitzWith.const' 0).lipschitzOnWith.weaken hδ.le, fun _ _ ↦ by simp⟩
-    have hτ' : τ ∈ Ioc 0 (Real.exp (-T₀)) :=
-      ⟨hτ0, hτ.2.le.trans (Real.exp_le_exp.2 (neg_le_neg (le_max_right _ _)))⟩
-    have hTτ : Tδ ≤ -Real.log τ := le_neg.2 ((Real.log_le_iff_le_exp hτ0).2
-      (hτ.2.le.trans (Real.exp_le_exp.2 (neg_le_neg (le_max_left _ _)))))
-    exact hTδ (γ p) (hγ p hp) (hγr p hp) _ hTτ _ (hgraph p hp τ hτ')
   · intro p hp t ht ρ₀' h' x hx
     obtain ⟨t', rfl, hexit⟩ := exists_snd_mem_boxExits_of_mem_boxGluingPairs hx
     have hτ : Real.exp (-t') ∈ Ioc 0 (Real.exp (-T₀)) :=

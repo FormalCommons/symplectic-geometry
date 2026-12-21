@@ -11,24 +11,19 @@ import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Sigma
 /-!
 # Forgetting marks along two embeddings that collapse the same components
 
-Let `C` be a tree of spheres with marks labelled by `L`. A point of the glued curve of
-`C.forget e` is determined by its projections onto the components of `C.forget e`
-(`TreeCurve.eq_of_forall_pointTowardPoint_eq`), each of which is a component `u` of `C` kept in
-coordinates by the contraction map, with the same projections
-(`TreeCurve.exists_contraction_mk_eq`, `TreeCurve.pointTowardPoint_forget_of_contraction_mk_eq`).
-So two points of the glued curve of `C` have the same image under `C.contraction e` exactly when
-they have the same projections onto every component of `C` that `e` does not collapse
-(`TreeCurve.contraction_eq_contraction_iff`). Only the set of collapsed components enters here:
-for two embeddings of labels `e₁ : L₁ ↪ L` and `e₂ : L₂ ↪ L` that collapse the same components,
-the two contraction maps have the same fibres
+Let `C` be a tree of spheres with marks labelled by `L`. Two points of the glued curve of `C`
+have the same image under `C.contraction e` exactly when they have the same projections onto every
+component of `C` that `e` does not collapse (`TreeCurve.contraction_eq_contraction_iff`). Only
+the set of collapsed components enters here: for two embeddings of labels `e₁ : L₁ ↪ L` and
+`e₂ : L₂ ↪ L` that collapse the same components, the two contraction maps have the same fibres
 (`TreeCurve.contraction_eq_contraction_iff_of_isContractedBy_iff`).
 
-The two forgotten trees are then isomorphic, compatibly with the contractions. A component of
-`C.forget e₁` is the image of a component `u` of `C` that `e₁` keeps; then `e₂` keeps `u` too, as
-a component of `C.forget e₂`. This is a bijection of components, and the map that is the identity
-of the sphere of each component in these coordinates is an isomorphism of nodal curves, since two
-points of the normalization are identified in the glued curve of `C.forget e₁` exactly when the
-corresponding points of `C` have the same image under `C.contraction e₁`, hence under
+The two forgotten trees are then isomorphic, compatibly with the contractions. The components of
+`C.forget e₁` and of `C.forget e₂` are both the components of `C` that `e₁` and `e₂` keep
+(`TreeCurve.forgetComponentEquiv`), which gives a bijection of components. The map that is the
+identity of the sphere of each component in these coordinates is an isomorphism of nodal curves,
+since two points of the normalization are identified in the glued curve of `C.forget e₁` exactly
+when the corresponding points of `C` have the same image under `C.contraction e₁`, hence under
 `C.contraction e₂`. Its map of glued curves sends `C.contraction e₁ x` to `C.contraction e₂ x`.
 If a type of labels `L₀` names the same marks on both sides, through `a₁ : L₀ ↪ L₁` and
 `a₂ : L₀ ↪ L₂` with `a₁.trans e₁ = a₂.trans e₂`, it carries marks to marks, and so is an
@@ -40,8 +35,8 @@ collapsed.
 
 ## Main results
 
-* `SymplecticGeometry.StableCurve.TreeCurve.contraction_eq_contraction_iff`: the fibres of the
-  contraction map, through the projections onto the components that it keeps.
+* `SymplecticGeometry.StableCurve.TreeCurve.contraction_eq_contraction_iff_of_isContractedBy_iff`:
+  two contraction maps that collapse the same components have the same fibres.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_iso_reindex_forget_of_isContractedBy_iff`:
   forgetting marks along two embeddings that collapse the same components gives isomorphic
   trees, by an isomorphism that commutes with the two contraction maps.
@@ -61,30 +56,7 @@ namespace TreeCurve
 open TauCeti NodalGluing
 open scoped Manifold ContDiff
 
-variable {L L₁ L₂ : Type*} {C : TreeCurve L}
-
-section Fibres
-
-variable (e : L₁ ↪ L)
-
-/-- **The fibres of the contraction map.** Two points of the glued curve of `C` have the same
-image under the contraction map of forgetting the marks outside the range of `e` exactly when
-they have the same projection onto every component of `C` that this map does not collapse. -/
-theorem contraction_eq_contraction_iff {x y : GluedCurve C.data} :
-    C.contraction e x = C.contraction e y ↔
-      ∀ v, ¬ C.IsContractedBy e v → C.pointTowardPoint v x = C.pointTowardPoint v y := by
-  refine ⟨fun h v hv ↦ ?_, fun h ↦ eq_of_forall_pointTowardPoint_eq fun w ↦ ?_⟩
-  · obtain ⟨w, hw⟩ := (not_isContractedBy_iff e).1 hv
-    rw [← pointTowardPoint_forget_of_contraction_mk_eq e hw x, h,
-      pointTowardPoint_forget_of_contraction_mk_eq e hw y]
-  · obtain ⟨u, hu⟩ := exists_contraction_mk_eq e w
-    rw [pointTowardPoint_forget_of_contraction_mk_eq e hu,
-      pointTowardPoint_forget_of_contraction_mk_eq e hu]
-    exact h u ((not_isContractedBy_iff e).2 ⟨w, hu⟩)
-
-end Fibres
-
-variable {e₁ : L₁ ↪ L} {e₂ : L₂ ↪ L}
+variable {L L₁ L₂ : Type*} {C : TreeCurve L} {e₁ : L₁ ↪ L} {e₂ : L₂ ↪ L}
 
 /-- **Contractions that collapse the same components have the same fibres.** If the embeddings of
 labels `e₁` and `e₂` collapse the same components of `C`, then two points of the glued curve of
@@ -95,55 +67,20 @@ theorem contraction_eq_contraction_iff_of_isContractedBy_iff
     C.contraction e₁ x = C.contraction e₁ y ↔ C.contraction e₂ x = C.contraction e₂ y := by
   simp only [contraction_eq_contraction_iff, h]
 
-/-- A component of `C.forget e₁` comes from a component `u` of `C` that `e₁` keeps; if every
-component collapsed by `e₂` is collapsed by `e₁`, then `e₂` keeps `u` as well. -/
-private theorem exists_contraction_mk_eq_and_contraction_mk_eq
-    (h : ∀ v, C.IsContractedBy e₂ v → C.IsContractedBy e₁ v) (w₁ : (C.forget e₁).V) :
-    ∃ w₂ : (C.forget e₂).V, ∃ u : C.V,
-      (∀ z, C.contraction e₁ (Quotient.mk _ ⟨u, z⟩) = Quotient.mk _ ⟨w₁, z⟩) ∧
-        ∀ z, C.contraction e₂ (Quotient.mk _ ⟨u, z⟩) = Quotient.mk _ ⟨w₂, z⟩ := by
-  obtain ⟨u, hu⟩ := exists_contraction_mk_eq e₁ w₁
-  obtain ⟨w₂, hw₂⟩ := (not_isContractedBy_iff e₂).1 fun hc ↦
-    (not_isContractedBy_iff e₁).2 ⟨w₁, hu⟩ (h u hc)
-  exact ⟨w₂, u, hu, hw₂⟩
-
-/-- The component of `C.forget e₂` that corresponds to a component of `C.forget e₁`. -/
-private noncomputable def forgetVertexMap
-    (h : ∀ v, C.IsContractedBy e₂ v → C.IsContractedBy e₁ v) (w₁ : (C.forget e₁).V) :
-    (C.forget e₂).V :=
-  (exists_contraction_mk_eq_and_contraction_mk_eq h w₁).choose
-
-/-- A component of `C` kept by `e₁` as `w₁` is kept by `e₂` as `forgetVertexMap h w₁`. -/
-private theorem contraction_mk_eq_forgetVertexMap
-    (h : ∀ v, C.IsContractedBy e₂ v → C.IsContractedBy e₁ v) {u : C.V} {w₁ : (C.forget e₁).V}
-    (hu : ∀ z, C.contraction e₁ (Quotient.mk _ ⟨u, z⟩) = Quotient.mk _ ⟨w₁, z⟩) (z : OnePoint ℂ) :
-    C.contraction e₂ (Quotient.mk _ ⟨u, z⟩) = Quotient.mk _ ⟨forgetVertexMap h w₁, z⟩ := by
-  obtain ⟨u', hu', hu''⟩ := (exists_contraction_mk_eq_and_contraction_mk_eq h w₁).choose_spec
-  obtain rfl := eq_of_contraction_mk_eq e₁ hu hu'
-  unfold forgetVertexMap
-  exact hu'' z
-
-/-- The bijection of the components of the two forgotten trees. -/
+/-- The bijection of the components of the two forgotten trees: a component of `C.forget e₁` is a
+component of `C` that `e₁` keeps, hence that `e₂` keeps, and so a component of `C.forget e₂`. -/
 private noncomputable def forgetVertexEquiv
     (h : ∀ v, C.IsContractedBy e₁ v ↔ C.IsContractedBy e₂ v) :
-    (C.forget e₁).V ≃ (C.forget e₂).V where
-  toFun := forgetVertexMap fun v ↦ (h v).2
-  invFun := forgetVertexMap fun v ↦ (h v).1
-  left_inv w₁ := by
-    obtain ⟨u, hu⟩ := exists_contraction_mk_eq e₁ w₁
-    exact eq_of_forall_mk_sigmaMk_eq fun z ↦
-      (contraction_mk_eq_forgetVertexMap _ (contraction_mk_eq_forgetVertexMap _ hu) z).symm.trans
-        (hu z)
-  right_inv w₂ := by
-    obtain ⟨u, hu⟩ := exists_contraction_mk_eq e₂ w₂
-    exact eq_of_forall_mk_sigmaMk_eq fun z ↦
-      (contraction_mk_eq_forgetVertexMap _ (contraction_mk_eq_forgetVertexMap _ hu) z).symm.trans
-        (hu z)
+    (C.forget e₁).V ≃ (C.forget e₂).V :=
+  (forgetComponentEquiv e₁).symm.trans
+    ((Equiv.subtypeEquivRight fun v ↦ not_congr (h v)).trans (forgetComponentEquiv e₂))
 
-/-- The bijection of components acts as `forgetVertexMap`. -/
+/-- The bijection of components sends `w₁` to the component of `C.forget e₂` as which `e₂` keeps
+the component of `C` that `e₁` keeps as `w₁`. -/
 private theorem forgetVertexEquiv_apply (h : ∀ v, C.IsContractedBy e₁ v ↔ C.IsContractedBy e₂ v)
     (w₁ : (C.forget e₁).V) :
-    forgetVertexEquiv h w₁ = forgetVertexMap (fun v ↦ (h v).2) w₁ :=
+    forgetVertexEquiv h w₁ = forgetComponentEquiv e₂ ⟨(forgetComponentEquiv e₁).symm w₁,
+      (not_congr (h _)).1 ((forgetComponentEquiv e₁).symm w₁).property⟩ :=
   rfl
 
 /-- Each point `⟨w₁, z⟩` of the normalization of `C.forget e₁` and its image `⟨w₂, z⟩` under the
@@ -153,9 +90,9 @@ private theorem exists_contraction_eq_mk_and_contraction_eq_mk
     (z : OnePoint ℂ) :
     ∃ y : GluedCurve C.data, C.contraction e₁ y = Quotient.mk _ ⟨w₁, z⟩ ∧
       C.contraction e₂ y = Quotient.mk _ ⟨forgetVertexEquiv h w₁, z⟩ := by
-  obtain ⟨u, hu⟩ := exists_contraction_mk_eq e₁ w₁
   rw [forgetVertexEquiv_apply]
-  exact ⟨_, hu z, contraction_mk_eq_forgetVertexMap _ hu z⟩
+  exact ⟨_, contraction_mk_forgetComponentEquiv_symm e₁ w₁ z,
+    contraction_mk_forgetComponentEquiv e₂ ⟨_, _⟩ z⟩
 
 /-- The isomorphism of nodal curves between the two forgotten trees: the identity of the sphere of
 each component, over the bijection of components. -/
