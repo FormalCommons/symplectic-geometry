@@ -33,8 +33,11 @@ It then gives the shuffle map of a pair `(X, A)` with an arbitrary topological p
 Tau Ceti's `TopPair.isoOfSubsetRange` identifies with the pair `(Q.fst, Set.range Q.map)`,
 followed by a map of coefficients `R ⊗ S ⟶ T`
 (`TopCat.singularChainComplexFunctorShuffleTopPair`), with its naturality in both pairs. It has
-the shape of Tau Ceti's `TopPair.shufflePairMap`, which is stated for
-`TopPair.singularChainComplex` and has no naturality in the pairs. The shuffle map of two
+the shape of Tau Ceti's `TopPair.shufflePairMap`, whose naturality in the pairs,
+`TopPair.shufflePairMap_naturality`, is stated for `TopPair.singularChainComplex` and pairs given
+by fixed subsets. The version here is for the values of `TopPair.singularChainComplexFunctor`,
+which agree with those only up to `eqToHom`, and for an arbitrary pair `Q`, through
+`TopPair.isoOfSubsetRange`. The shuffle map of two
 topological pairs `Q` and `Q'`, both read through `TopPair.isoOfSubsetRange`, is
 `TopPair.singularChainComplexFunctorShuffle`: the cross product of chains
 `C(Q) ⊗ C(Q') ⟶ C(Q × Q')`, with values in the pair `TopPair.prodSubspace Q Q'`.

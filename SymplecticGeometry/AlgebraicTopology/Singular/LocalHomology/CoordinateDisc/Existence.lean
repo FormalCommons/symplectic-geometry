@@ -99,12 +99,12 @@ theorem _root_.TauCeti.HomologicalOrientation.forall_localOrientationEquiv_eq_or
   -- If `o'`, read with the model `ℂ`, pulls back to the canonical orientation of `U`, then `f`
   -- carries the canonical orientation to `o'`: the two readings have the same local orientations.
   have key (o' : HomologicalOrientation M E 2)
-      (ho : (o'.changeModel ℂ h).comap hf = complexHomologicalOrientation U) (z : U) :
+      (ho : (o'.changeModel ℂ).comap hf = complexHomologicalOrientation U) (z : U) :
       hf.localOrientationEquiv z 2 (complexHomologicalOrientation U z) = o' (f z) := by
     rw [← ho, HomologicalOrientation.localOrientationEquiv_comap_apply,
       HomologicalOrientation.changeModel_apply]
   rcases HomologicalOrientation.eq_or_eq_neg Complex.finrank_real_complex
-    (complexHomologicalOrientation U) ((o.changeModel ℂ h).comap hf) with ho | ho
+    (complexHomologicalOrientation U) ((o.changeModel ℂ).comap hf) with ho | ho
   · exact Or.inl (key o ho)
   · refine Or.inr (key (-o) ?_)
     rw [HomologicalOrientation.changeModel_neg, HomologicalOrientation.comap_neg, ho, neg_neg]

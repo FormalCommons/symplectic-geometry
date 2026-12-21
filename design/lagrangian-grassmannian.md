@@ -572,8 +572,9 @@ matrix in `Matrix.symplecticGroup` as invariance of `stdForm` under
   (`@[simp]`), by `realImage_realOrthonormalize`. Every passage from a
   Lagrangian frame to a unitary frame goes through this construction; its
   continuity in the frame is `continuous_unitaryOfFrame` (`Quotient.lean`).
-- `ℒ.unitaryFrame_surjective`: transitivity of $\mathrm{U}(n)$. Take any basis
-  of `Λ` as a frame (`Frame.lean`) and apply `unitaryFrame_unitaryOfFrame`. It gives the
+- `ℒ.unitaryFrame_surjective`: transitivity of $\mathrm{U}(n)$. Carry `Λ` to
+  `ℂⁿ` by the symplectomorphism `complexToRealEuclideanIsometry ι` and apply Tau Ceti's
+  `Matrix.UnitaryGroup.exists_realImage_eq_of_isLagrangian` there. It gives the
   instances `MulAction.IsPretransitive (unitaryGroup ι ℂ) (ℒ ι)` and
   `MulAction.IsPretransitive (GLSymplectic ι ℝ) (ℒ ι)`. Transitivity is then
   Mathlib's `MulAction.exists_smul_eq`, with no restatement here.

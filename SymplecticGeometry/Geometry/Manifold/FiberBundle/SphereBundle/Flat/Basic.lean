@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
 import SymplecticGeometry.Topology.Covering.AssociatedBundle
 import TauCeti.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Vertical
+import TauCeti.Analysis.InnerProductSpace.PiL2
 
 /-!
 # The flat sphere bundle over the torus
@@ -644,8 +645,8 @@ theorem fiberEquiv_flatCrossUnitS (x : torus) (w : flatVectorBundleCore.Fiber x)
 theorem inner_flatUnitS_flatCrossUnitS (x : torus) (w : flatVectorBundleCore.Fiber x) :
     ⟪flatUnitS x, flatCrossUnitS x w⟫ = 0 := by
   rw [← IsQuotientCoveringMap.inner_associatedCore_fiberEquiv, fiberEquiv_flatCrossUnitS,
-    euclideanCrossProduct_apply, EuclideanSpace.inner_eq_star_dotProduct, star_trivial,
-    WithLp.ofLp_toLp, dotProduct_comm, dot_self_cross]
+    euclideanCrossProduct_apply, ← EuclideanSpace.ofLp_dotProduct_ofLp, WithLp.ofLp_toLp,
+    dot_self_cross]
 
 /-- `ŝ × w` lies in `ŝ^⊥`. -/
 theorem flatCrossUnitS_mem_flatUnitSOrthogonal (x : torus) (w : flatVectorBundleCore.Fiber x) :
@@ -660,13 +661,12 @@ theorem flatCrossUnitS_flatCrossUnitS {x : torus} {w : flatVectorBundleCore.Fibe
   have h₂ := (IsQuotientCoveringMap.inner_associatedCore_fiberEquiv _ _ (flatUnitS x)
     (flatUnitS x)).trans (real_inner_self_eq_norm_sq _)
   rw [norm_flatUnitS, one_pow] at h₂
-  rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial] at h₁ h₂
+  rw [← EuclideanSpace.ofLp_dotProduct_ofLp] at h₁ h₂
   apply (flatVectorBundleCore.fiberEquiv x).injective
   rw [fiberEquiv_flatCrossUnitS, fiberEquiv_flatCrossUnitS, map_neg]
   ext i
   simp only [euclideanCrossProduct_apply, WithLp.ofLp_toLp, cross_cross_eq_smul_sub_smul',
-    dotProduct_comm _ (WithLp.ofLp (flatVectorBundleCore.fiberEquiv x w)), h₁,
-    dotProduct_comm _ (WithLp.ofLp (flatVectorBundleCore.fiberEquiv x (flatUnitS x))), h₂]
+    h₁, h₂]
   simp
 
 /-- The cross product with `ŝ` is a smooth map from the total space of the flat rank-three bundle
