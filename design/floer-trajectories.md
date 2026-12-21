@@ -521,7 +521,8 @@ every use of `Datum.pullback` to it.
     and the closure of its image misses `essBoundary`;
   - `e α : α.E`, a point `b α` of the base of the chart of `α`, and
     `φ α : AuxiliaryIso (marking α) (α.chart.fibre (b α)).marking` with
-    `perm_φ_eq_one : (φ α).perm = 1`, so that `φ α` keeps the label of each mark.
+    `perm_φ_eq_one : (φ α).perm = 1`, so that `φ α` keeps the label of
+    each mark.
     Then `b α` and `φ α` are determined by the marked segment, by
     `surjective_classify`, `perm_fibreIso`, `isIsomorphic_fibre_iff`,
     `bijective_fibreIso` and the injectivity of `permEquiv`. Without
