@@ -412,21 +412,21 @@ file states its own data in the same shape.
   that it is.
 - `Trajectory/Divisor.lean`: the divisors of the thickening data. It
   needs nothing about curves, trajectories or `ω`, and imports only
-  Mathlib's manifolds and Tau Ceti's `Combinatorics/PosetPolytope/Basic.lean`
-  and `Analysis/Calculus/TangentCone/Basic.lean`. Its statements hold for
+  Mathlib's manifolds and Tau Ceti's `Combinatorics/PosetPolytope/Basic.lean`,
+  `Analysis/Calculus/TangentCone/Basic.lean` and
+  `Geometry/Manifold/Instances/AddCircle.lean`. Its statements hold for
   any `M` with `[IsManifold I ∞ M]` over a boundaryless
   `I : ModelWithCorners ℝ E E`, `[FiniteDimensional ℝ E]`. Write
-  `F := E × ℝ × (Fin n → ℝ)`, `N := finrank ℝ E + 1 + n`, and `incl` for
+  `X := M × AddCircle (1 : ℝ) × (Fin n → ℝ)`, a manifold without boundary
+  over `J := I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))` by Tau Ceti's
+  `AddCircle.instChartedSpace` and `AddCircle.instIsManifold` (whose charts
+  are local lifts to `ℝ`) and Mathlib's product instances;
+  `N := finrank ℝ E + 1 + n`; and `incl` for
   `Prod.map id (Prod.map id Subtype.val)` from
-  `M × AddCircle (1 : ℝ) × orderPolytope (Fin n)` to
-  `M × AddCircle (1 : ℝ) × (Fin n → ℝ)`.
-  - *Frames.* Neither Mathlib nor Tau Ceti puts charts on `AddCircle`, so
-    the ambient space has no manifold-with-corners structure, and a chart
-    is read through a frame. For `x₀ : M` and `w : ℝ`,
-    `Floer.frameDomain x₀ w := (extChartAt I x₀).target ×ˢ Ioo w (w + 1) ×ˢ univ`
-    and `Floer.frame x₀ w : F → M × AddCircle (1 : ℝ) × (Fin n → ℝ)`,
-    `(v, s, y) ↦ ((extChartAt I x₀).symm v, (s : AddCircle (1 : ℝ)), y)`,
-    which carries `frameDomain x₀ w` homeomorphically onto an open set.
+  `M × AddCircle (1 : ℝ) × orderPolytope (Fin n)` to `X`. The simplex
+  `orderPolytope (Fin n)` has no manifold-with-corners structure in Mathlib
+  or Tau Ceti, so the corners are stated through the models below rather
+  than through a model with corners on the product.
   - *Models.* `Floer.DivisorModel N`, a structure with a finset `corners`
     of coordinates, `extra : Option (Fin N)` and two coordinates
     `normal₁ ≠ normal₂`, the three kinds pairwise disjoint. Its sets in
@@ -439,30 +439,29 @@ file states its own data in the same shape.
     permutation.
   - *Charts.* `Floer.DivisorChart D p`, for
     `D : Set (M × AddCircle (1 : ℝ) × orderPolytope (Fin n))` and a point
-    `p`: a base point `x₀ : M`, a window `w : ℝ`, a model
-    `m : DivisorModel N`, and `φ : OpenPartialHomeomorph F (Fin N → ℝ)` with
-    `φ.source ⊆ frameDomain x₀ w`, `ContDiffOn ℝ ∞ φ φ.source`,
-    `ContDiffOn ℝ ∞ φ.symm φ.target`, a point `q ∈ φ.source` with
-    `frame x₀ w q = incl p` and `φ q = 0`,
-    `φ '' (φ.source ∩ {v | v.2.2 ∈ orderPolytope (Fin n)}) = φ.target ∩ m.ambientSet`
+    `p`: a model `m : DivisorModel N` and
+    `φ : OpenPartialHomeomorph X (Fin N → ℝ)` with
+    `ContMDiffOn J 𝓘(ℝ, Fin N → ℝ) ∞ φ φ.source`,
+    `ContMDiffOn 𝓘(ℝ, Fin N → ℝ) J ∞ φ.symm φ.target`,
+    `incl p ∈ φ.source`, `φ (incl p) = 0`,
+    `φ '' (φ.source ∩ range incl) = φ.target ∩ m.ambientSet`
     and
-    `φ '' (φ.source ∩ frame x₀ w ⁻¹' (incl '' D)) = φ.target ∩ m.divisorSet`.
-    So a chart is a smooth diffeomorphism between open sets of `F` and
+    `φ '' (φ.source ∩ incl '' D) = φ.target ∩ m.divisorSet`.
+    So a chart is a smooth diffeomorphism between open sets of `X` and
     `Fin N → ℝ`, centred at `p`; it is defined on both sides of the
     simplex's boundary, which makes every statement about the ambient
     boundary topological. Charts defined only on the simplex's side give
     the same predicate, since smooth maps on a quadrant extend (Seeley's
-    extension theorem); nothing here needs that. Only preferred charts of
-    `M` are used; by `contDiffOn_ext_coord_change` they lose nothing.
+    extension theorem); nothing here needs that.
     `corners.card` is not required to be the number of the inequalities
     $0\le x_1\le\dots\le x_n\le1$ that are equalities at `p`; every chart
     has that number, but no statement needs it. API:
     `Floer.DivisorChart.recenter`, which turns a chart at `p` into one at
-    each `p' ∈ D` whose frame point `q'` lies in `φ.source`, with the same
-    frame, the translate of `φ` by `-φ q'` restricted to the open set where
-    the coordinates of `corners` and `extra` that are positive at `φ q'`
-    stay positive, `corners` cut down to those vanishing at `φ q'`, and
-    `extra` kept if it vanishes at `φ q'` and dropped otherwise.
+    each `p' ∈ D` with `incl p' ∈ φ.source`: the translate of `φ` by
+    `-φ (incl p')` restricted to the open set where the coordinates of
+    `corners` and `extra` that are positive at `φ (incl p')` stay positive,
+    `corners` cut down to those vanishing at `φ (incl p')`, and `extra`
+    kept if it vanishes at `φ (incl p')` and dropped otherwise.
   - `Floer.IsDivisorModel D := ∀ p ∈ D, Nonempty (DivisorChart D p)`, with
     `isDivisorModel_iff`; `Floer.essBoundary D`, the `p ∈ D` with a chart
     whose `extra` is `some`, with `mem_essBoundary_iff`; and
@@ -473,11 +472,10 @@ file states its own data in the same shape.
     is all of `D`.
   - *Uniqueness.* `Floer.DivisorChart.card_corners_eq` and
     `Floer.DivisorChart.isSome_extra_eq`: two charts at one point have
-    as many corners and are of the same kind. The transition from one to
-    the other is the second `φ` after the change of frame (a coordinate
-    change of `M`, smooth by `contDiffOn_ext_coord_change`, and a
-    translation by an integer in `ℝ`) after the inverse of the first; it
-    is smooth near `0` with a smooth inverse, so its derivative `L` at `0`
+    as many corners and are of the same kind. The transition
+    `φ₂ ∘ φ₁.symm` between open sets of `Fin N → ℝ` is smooth near `0`,
+    by composing the `ContMDiffOn` fields, and so is its inverse
+    `φ₁ ∘ φ₂.symm`; so its derivative `L` at `0`
     is injective. Near `0` it maps each of the two model sets of the first
     chart into that of the second, so `L` maps their positive tangent
     cones at `0` into each other
@@ -507,7 +505,10 @@ file states its own data in the same shape.
     `n := 0`, the set of `p` with `p.1.2 = (0, 0)` and `0 ≤ p.1.1`, a ray
     times the circle, satisfies `IsDivisorModel`, and its essential
     boundary is the set of `p` with `p.1 = 0`; it has points of both
-    kinds. The product $D_0\times S^1\times\Delta^n$ for a codimension-two
+    kinds. Its charts pair the coordinates of `ℝ × ℝ × ℝ` with a chart of
+    `AddCircle (1 : ℝ)` from Tau Ceti's atlas, read through
+    `AddCircle.coe_apply_of_mem_atlas`. The product
+    $D_0\times S^1\times\Delta^n$ for a codimension-two
     submanifold $D_0$ of $M$ is not built: it needs charts of $M$ adapted
     to $D_0$ and charts of the simplex at its faces, which nothing else
     here uses.
