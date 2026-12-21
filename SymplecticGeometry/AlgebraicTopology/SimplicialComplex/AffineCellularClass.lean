@@ -207,14 +207,14 @@ theorem characteristicMap_zero (c : RealizationCell K 0) (x : Fin 0 → ℝ) :
 
 /-- The affine singular simplex of a `0`-cell `c` in the `0`-skeleton is the `0`-simplex at the
 image of the point of the disk `D⁰` under the characteristic map of the CW cell of `c`. -/
-theorem skeletonAffineSingularSimplex_eq_toSSetObj₀Equiv_symm (c : RealizationCell K 0) :
+theorem affineSingularSimplexOn_skeletonLT_eq_toSSetObj₀Equiv_symm (c : RealizationCell K 0) :
     letI := realizationCWComplex K
-    c.skeletonAffineSingularSimplex = TopCat.toSSetObj₀Equiv.symm
+    c.affineSingularSimplexOn c.affineSimplexMap_mem_skeletonLT = TopCat.toSSetObj₀Equiv.symm
       (TopPair.Hom.fst (characteristicCellPairMap (univ : Set (Realization K))
         ((realizationCellEquiv K 0).symm c)) (diskCenter 0)) := by
   let := realizationCWComplex K
   apply TopCat.toSSetObj₀Equiv.injective
-  rw [Equiv.apply_symm_apply, TopCat.toSSetObj₀Equiv_apply, skeletonAffineSingularSimplex_def,
+  rw [Equiv.apply_symm_apply, TopCat.toSSetObj₀Equiv_apply, affineSingularSimplexOn_def,
     Equiv.apply_symm_apply]
   apply Subtype.ext
   rw [coe_characteristicCellPairMap_fst_diskCenter]
@@ -228,7 +228,8 @@ simplicial set of the `0`-skeleton, evaluated at `1 : R`. -/
 theorem affineCellularClass_zero_eq_ιHomology₀ (c : RealizationCell K 0) :
     letI := realizationCWComplex K
     c.affineCellularClass R =
-      ModuleCat.Hom.hom (SSet.ιHomology₀ (ModuleCat.of R R) c.skeletonAffineSingularSimplex ≫
+      ModuleCat.Hom.hom (SSet.ιHomology₀ (ModuleCat.of R R)
+          (c.affineSingularSimplexOn c.affineSimplexMap_mem_skeletonLT) ≫
         (skeletonPair (univ : Set (Realization K)) 0).singularHomologyπ (ModuleCat.of R R) 0)
         (1 : R) :=
   -- The relative chains of the pair are written `TopPair.singularChainComplex` in
@@ -253,7 +254,7 @@ theorem affineCellularClass_eq_cellularChainBasis (c : RealizationCell K 0) :
   rw [cellularChainBasis_eq_singularHomologyMap_characteristicCellPairMap,
     singularHomologyDiskBoundaryPairIso_zero_inv]
   refine Eq.trans ?_ (ConcreteCategory.congr_hom h 1).symm
-  rw [singularHomology₀Section_def, ← skeletonAffineSingularSimplex_eq_toSSetObj₀Equiv_symm]
+  rw [singularHomology₀Section_def, ← affineSingularSimplexOn_skeletonLT_eq_toSSetObj₀Equiv_symm]
   exact affineCellularClass_zero_eq_ιHomology₀ R c
 
 end Zero
