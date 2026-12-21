@@ -234,7 +234,7 @@ Under `Gradient/`, next to part 75's files on the same flow:
   `orientationLine R ℝ (unstableTangent g hf p) (Fin (ind p))`. It takes
   its API from Tau Ceti: `TauCeti.mem_orientationLine_iff`,
   `TauCeti.orientationLine_ext`, `Orientation.orientationLineEquiv`.
-- `unstableTangentChartEquiv (φ : MorseChart E f p) : unstableTangent g hf p ≃ₗ[ℝ] ({i // φ.weight i < 0} → ℝ)`:
+- `unstableTangentChartEquiv g hf (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) (φ : MorseChart E f p) : unstableTangent g hf p ≃ₗ[ℝ] ({i // φ.weight i < 0} → ℝ)`:
   the derivative of the chart followed by the coordinates of negative
   weight (`φ.negativeCoord`). It is an isomorphism because the Hessian is
   negative definite on `unstableTangent g hf p` (the unstable space of the
@@ -242,7 +242,7 @@ Under `Gradient/`, next to part 75's files on the same flow:
   `TauCeti.IsManifoldNondegenerateCriticalPoint.exists_projection_exponential_bounds_neg_mgradient`)
   and positive definite on the coordinates of positive weight.
   `unstableTangentChartEquiv_apply`.
-- `unstableOrientationLineChartEquiv φ : unstableOrientationLine g hf p R ≃ₗ[R] φ.unstableOrientationLine R`,
+- `unstableOrientationLineChartEquiv g hf hp φ R : unstableOrientationLine g hf p R ≃ₗ[R] φ.unstableOrientationLine R`,
   `LinearEquiv.orientationLineCongr` of the above, with
   `unstableOrientationLineChartEquiv_apply`, and
   `unstableOrientationLineChartEquiv_trans_negativeChange`: followed by
