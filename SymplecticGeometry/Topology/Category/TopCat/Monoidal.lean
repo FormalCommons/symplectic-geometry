@@ -34,6 +34,10 @@ for sets `S ⊆ X` and `T ⊆ Y` it carries `(X ∖ S) × Y ∪ X × (Y ∖ T)` 
 `(X × Y) × Z ≃ₜ X × (Y × Z)` carries the complement of `((x, y), z)` into that of `(x, (y, z))`
 (`TopCat.mapsTo_prodAssoc_compl_singleton`), and under `TopCat.tensorObjIsoProd` it is the
 associator of `TopCat` (`TopCat.tensorObjIsoProd_hom_whiskerRight_comp_ofHom_prodAssoc`).
+
+For a space `F` with a point `0`, `TopCat.zeroSectionProd F Y : TopCat.of Y ⟶ TopCat.of (F × Y)`
+is the zero section `y ↦ (0, y)`; it is injective (`TopCat.injective_zeroSectionProd`) and sends
+a set `K` onto `{0} × K` (`TopCat.image_zeroSectionProd`).
 -/
 
 public section
@@ -170,19 +174,6 @@ lemma tensorObjIsoProd_inv_apply (X Y : Type w) [TopologicalSpace X] [Topologica
   simp [tensorObjIsoProd_def]
 
 /-- The isomorphism `TopCat.of X ⊗ TopCat.of Y ≅ TopCat.of (X × Y)` carries
-`(X ∖ {x}) × Y ∪ X × (Y ∖ {y})` into the complement of `(x, y)`. -/
-theorem mapsTo_preimage_fst_compl_union_preimage_snd_compl {X Y : Type w} [TopologicalSpace X]
-    [TopologicalSpace Y] (x : X) (y : Y) :
-    Set.MapsTo (tensorObjIsoProd X Y).hom
-      (fst (TopCat.of X) (TopCat.of Y) ⁻¹' ({x}ᶜ : Set (TopCat.of X)) ∪
-        snd (TopCat.of X) (TopCat.of Y) ⁻¹' ({y}ᶜ : Set (TopCat.of Y)))
-      ({(x, y)}ᶜ : Set (TopCat.of (X × Y))) := by
-  rintro p (hz | hz) h <;>
-    simp only [tensorObjIsoProd_hom_apply, Set.mem_singleton_iff, Prod.mk.injEq] at h
-  · exact hz h.1
-  · exact hz h.2
-
-/-- The isomorphism `TopCat.of X ⊗ TopCat.of Y ≅ TopCat.of (X × Y)` carries
 `(X ∖ S) × Y ∪ X × (Y ∖ T)` into the complement of `S × T`. -/
 theorem mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod {X Y : Type w}
     [TopologicalSpace X] [TopologicalSpace Y] (S : Set X) (T : Set Y) :
@@ -193,6 +184,17 @@ theorem mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod {X Y : Type w}
   rintro p (hz | hz) h <;> simp only [Set.mem_prod, tensorObjIsoProd_hom_apply] at h
   · exact hz h.1
   · exact hz h.2
+
+/-- The isomorphism `TopCat.of X ⊗ TopCat.of Y ≅ TopCat.of (X × Y)` carries
+`(X ∖ {x}) × Y ∪ X × (Y ∖ {y})` into the complement of `(x, y)`. -/
+theorem mapsTo_preimage_fst_compl_union_preimage_snd_compl {X Y : Type w} [TopologicalSpace X]
+    [TopologicalSpace Y] (x : X) (y : Y) :
+    Set.MapsTo (tensorObjIsoProd X Y).hom
+      (fst (TopCat.of X) (TopCat.of Y) ⁻¹' ({x}ᶜ : Set (TopCat.of X)) ∪
+        snd (TopCat.of X) (TopCat.of Y) ⁻¹' ({y}ᶜ : Set (TopCat.of Y)))
+      ({(x, y)}ᶜ : Set (TopCat.of (X × Y))) := by
+  simpa only [Set.singleton_prod_singleton] using
+    mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod ({x} : Set X) ({y} : Set Y)
 
 /-- The inverse of `TopCat.tensorObjIsoProd X Y` carries the complement of `(x, y)` into
 `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})`: the converse of
@@ -254,6 +256,28 @@ lemma prodFiberRetraction_prodHomeomorphTensorObj (ι : Type w) [TopologicalSpac
         (prodHomeomorphTensorObj ι X p) =
       if p.1 = i then p.2 else x₀ := by
   rw [prodFiberRetraction_apply, fst_prodHomeomorphTensorObj, snd_prodHomeomorphTensorObj]
+
+/-- The **zero section** `y ↦ (0, y)` of the product `F × Y`, as a morphism of `TopCat`. -/
+def zeroSectionProd (F Y : Type w) [Zero F] [TopologicalSpace F] [TopologicalSpace Y] :
+    TopCat.of Y ⟶ TopCat.of (F × Y) :=
+  ofHom ((ContinuousMap.const Y (0 : F)).prodMk (ContinuousMap.id Y))
+
+/-- The zero section sends `y` to `(0, y)`. -/
+@[simp]
+theorem zeroSectionProd_apply {F Y : Type w} [Zero F] [TopologicalSpace F] [TopologicalSpace Y]
+    (y : Y) : zeroSectionProd F Y y = ((0 : F), y) :=
+  (rfl)
+
+/-- The zero section is injective. -/
+theorem injective_zeroSectionProd (F Y : Type w) [Zero F] [TopologicalSpace F]
+    [TopologicalSpace Y] : Function.Injective (zeroSectionProd F Y) :=
+  Prod.mk_right_injective (0 : F)
+
+/-- The image of a set `K` under the zero section is `{0} × K`. -/
+theorem image_zeroSectionProd (F : Type w) {Y : Type w} [Zero F] [TopologicalSpace F]
+    [TopologicalSpace Y] (K : Set Y) : zeroSectionProd F Y '' K = {(0 : F)} ×ˢ K := by
+  rw [Set.singleton_prod]
+  exact Set.image_congr fun y _ ↦ zeroSectionProd_apply y
 
 end TopCat
 

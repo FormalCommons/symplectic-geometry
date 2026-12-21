@@ -7,11 +7,12 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Line
+public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.KSheaf
 public import TauCeti.Topology.Sheaves.KSheaf.Pullback
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed
+import SymplecticGeometry.LinearAlgebra.TensorProduct.Invertible
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
-import SymplecticGeometry.LinearAlgebra.TensorProduct.RankOne
 import TauCeti.Topology.Sheaves.KSheaf.ToPresheaf
 
 /-!
@@ -19,7 +20,7 @@ import TauCeti.Topology.Sheaves.KSheaf.ToPresheaf
 
 Let `k` be a commutative ring, `F` a finite-dimensional real normed space of dimension `b`, with
 integral orientation line `o_F`, and `L = k ⊗ o_F`. Let `Y` be a space and
-`z : Y → F × Y`, `y ↦ (0, y)`, the zero section (`SymplecticGeometry.zeroSectionProd`). For a
+`z : Y → F × Y`, `y ↦ (0, y)`, the zero section (`TopCat.zeroSectionProd`). For a
 compact set `K ⊆ Y`, the cross product with the orientation line of `F`
 
 `L ⊗ Hₐ(Y, Y ∖ K; k) → H_(b+a)(F × Y, F × Y ∖ z(K); k)`
@@ -53,7 +54,6 @@ isomorphism of K-presheaves (`SymplecticGeometry.isIso_orientationLineCrossKPres
 
 ## Main definitions
 
-* `SymplecticGeometry.zeroSectionProd`: the zero section `y ↦ (0, y)` of `F × Y`.
 * `SymplecticGeometry.orientationLineCrossKPresheafHom`: the cross product with the orientation
   line of `F`, as a morphism of K-presheaves on `Y`.
 
@@ -88,29 +88,11 @@ universe w
 namespace SymplecticGeometry
 
 open TauCeti
+open TopCat (zeroSectionProd zeroSectionProd_apply injective_zeroSectionProd
+  image_zeroSectionProd)
 
 variable (k : Type w) [CommRing k] (F : Type w) [NormedAddCommGroup F] (Y : Type w)
   [TopologicalSpace Y]
-
-/-- The **zero section** `y ↦ (0, y)` of the product `F × Y`, as a morphism of `TopCat`. -/
-def zeroSectionProd : TopCat.of Y ⟶ TopCat.of (F × Y) :=
-  TopCat.ofHom ((ContinuousMap.const Y (0 : F)).prodMk (ContinuousMap.id Y))
-
-variable {F Y} in
-/-- The zero section sends `y` to `(0, y)`. -/
-@[simp]
-theorem zeroSectionProd_apply (y : Y) : zeroSectionProd F Y y = ((0 : F), y) :=
-  (rfl)
-
-/-- The zero section is injective. -/
-theorem injective_zeroSectionProd : Function.Injective (zeroSectionProd F Y) := fun y y' h ↦ by
-  rw [zeroSectionProd_apply, zeroSectionProd_apply] at h
-  exact (Prod.mk.inj h).2
-
-/-- The image of a set `K` under the zero section is `{0} × K`. -/
-theorem image_zeroSectionProd (K : Set Y) : zeroSectionProd F Y '' K = {(0 : F)} ×ˢ K := by
-  rw [singleton_prod]
-  exact image_congr fun y _ ↦ zeroSectionProd_apply y
 
 variable [NormedSpace ℝ F] [FiniteDimensional ℝ F] (a : ℕ)
 
@@ -132,7 +114,7 @@ private def orientationLineCrossKPresheafHomApp (K : Set Y) :
         (finrank ℝ F + a) :=
   (baseChangeOrientationModuleLocalHomologyHom k F ▷ _) ≫
     localHomologyLinearCrossProd k {(0 : F)} K (finrank ℝ F) a ≫
-    localHomologyRestriction (ModuleCat.of k k) (image_zeroSectionProd F Y K).subset
+    localHomologyRestriction (ModuleCat.of k k) (image_zeroSectionProd F K).subset
       (finrank ℝ F + a)
 
 private theorem orientationLineCrossKPresheafHomApp_naturality {K K' : Set Y} (h : K' ⊆ K) :
@@ -192,7 +174,7 @@ theorem orientationLineCrossKPresheafHom_app_apply (K : Compacts (TopCat.of Y))
     (u : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) (K : Set Y) a)
     (l : k ⊗[ℤ] orientationModule F) :
     (((orientationLineCrossKPresheafHom k F Y a).app (op K)).hom u).hom l =
-      localHomologyRestriction (ModuleCat.of k k) (image_zeroSectionProd F Y (K : Set Y)).subset
+      localHomologyRestriction (ModuleCat.of k k) (image_zeroSectionProd F (K : Set Y)).subset
         (finrank ℝ F + a)
         (localHomologyLinearCrossProd k {(0 : F)} (K : Set Y) (finrank ℝ F) a
           (baseChangeOrientationModuleLocalHomologyEquiv k F l ⊗ₜ u)) :=
@@ -215,7 +197,7 @@ theorem orientationLineCrossKPresheafHom_app_singleton_apply (y : Y)
     (baseChangeOrientationModuleLocalHomologyEquiv k F l ⊗ₜ u)
   rw [orientationLineCrossKPresheafHom_app_apply, orientationLineCross_tmul]
   exact (congrArg (localHomologyRestriction (ModuleCat.of k k)
-    (image_zeroSectionProd F Y {y}).subset (finrank ℝ F + a)).hom h.symm).trans
+    (image_zeroSectionProd F {y}).subset (finrank ℝ F + a)).hom h.symm).trans
       (localHomologyRestriction_comp_apply _ _ _ _ _)
 
 /-- At a singleton `{y}` of a `T₁` space, the component of `orientationLineCrossKPresheafHom` is
@@ -238,19 +220,25 @@ theorem isIso_orientationLineCrossKPresheafHom_app_singleton [T1Space Y] (y : Y)
         (localHomologyRestriction_refl _ _ _)
       inv_hom_id := (localHomologyRestriction_comp _ _ _ _).trans
         (localHomologyRestriction_refl _ _ _) }
-  have hΦ := ((orientationModuleBasis F).baseChange k).bijective_flip_mk_compr₂
-    (g := r.toLinearEquiv.toLinearMap ∘ₗ orientationLineCross k F y a)
-    (by rw [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap]
-        exact r.toLinearEquiv.bijective.comp (bijective_orientationLineCross k F y a))
+  -- The component sends `u` to `l ↦ g (l ⊗ u)`, which is bijective in `u` because `L` is
+  -- invertible and `g` is an equivalence.
+  let g := orientationLineCrossEquiv k F y a ≪≫ₗ r.toLinearEquiv
+  have hg (u : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y} : Set Y) a)
+      (l : k ⊗[ℤ] orientationModule F) :
+      (Module.Invertible.linearMapEquivOfEquivTensor g.symm).symm u l =
+        localHomologyRestriction (ModuleCat.of k k) h₁ (finrank ℝ F + a)
+          (orientationLineCross k F y a (l ⊗ₜ u)) := by
+    rw [Module.Invertible.linearMapEquivOfEquivTensor_symm_apply, LinearEquiv.symm_symm,
+      LinearEquiv.trans_apply, coe_orientationLineCrossEquiv, Iso.toLinearEquiv_apply]
   rw [ConcreteCategory.isIso_iff_bijective]
   have he : ⇑((orientationLineCrossKPresheafHom k F Y a).app (op {y})).hom =
-      (ModuleCat.homLinearEquiv (S := k)).symm ∘ (TensorProduct.mk k _ _).flip.compr₂
-        (r.toLinearEquiv.toLinearMap ∘ₗ orientationLineCross k F y a) := by
+      (ModuleCat.homLinearEquiv (S := k)).symm ∘
+        (Module.Invertible.linearMapEquivOfEquivTensor g.symm).symm := by
     funext u
     refine ModuleCat.hom_ext (LinearMap.ext fun l ↦ ?_)
-    exact orientationLineCrossKPresheafHom_app_singleton_apply k F Y a y u l
+    exact (orientationLineCrossKPresheafHom_app_singleton_apply k F Y a y u l).trans (hg u l).symm
   rw [he]
-  exact (ModuleCat.homLinearEquiv (S := k)).symm.bijective.comp hΦ
+  exact (ModuleCat.homLinearEquiv (S := k)).symm.bijective.comp (LinearEquiv.bijective _)
 
 variable {E' : Type w} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
   [T2Space Y] [ChartedSpace E' Y]
@@ -266,11 +254,7 @@ theorem isIso_orientationLineCrossKPresheafHom :
   have hP := isKSheaf_localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (E := F × E')
     (Module.finrank_prod (R := ℝ) (M := F) (M' := E'))
   have : Module.FinitePresentation k (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) :=
-    have : Module.Free k (k ⊗[ℤ] orientationModule F) :=
-      .of_basis ((orientationModuleBasis F).baseChange k)
-    have : Module.Finite k (k ⊗[ℤ] orientationModule F) :=
-      .of_basis ((orientationModuleBasis F).baseChange k)
-    Module.finitePresentation_of_projective k (k ⊗[ℤ] orientationModule F)
+    Module.finitePresentation_of_projective _ _
   exact TopCat.KPresheaf.IsKSheaf.isIso_of_forall_isIso_app_singleton
     (isKSheaf_localHomologyKPresheaf (ModuleCat.of k k) Y rfl)
     ((hP.pullback (injective_zeroSectionProd F Y)).comp _) _
