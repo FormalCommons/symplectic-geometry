@@ -93,8 +93,7 @@ theorem eq_zero_of_rieszIdempotent_spectrumBallClopens_apply_eq_zero {T : E →L
       fun hr ↦ disjoint_right.1 h x.property (mem_sphere.2 hr))
     (Module.End.eigenspace_le_maxGenEigenspace (Module.End.mem_eigenspace_iff.2 hT))
   rw [coe_coe] at hu
-  rw [← hu, ← mul_apply_eq_comp, (isIdempotentElem_rieszIdempotent T _).eq, hu] at hP
-  exact hP
+  rwa [← hu, ← mul_apply_eq_comp, (isIdempotentElem_rieszIdempotent T _).eq, hu] at hP
 
 end ContinuousLinearMap
 
