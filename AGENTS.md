@@ -574,8 +574,14 @@ When you add a milestone's theorem or definition, change its statement, or
 state it in a design, first read each result that the plan cites for it,
 wherever the `references` of its item, or its text, give a link that leads
 to a free copy of the source, and compare the statements. Say in the pull
-request's description in which copy you read it. If they lead to no free
-copy of a source, and you read it in no other copy, add its key to the line
+request's description in which copy you read it. A copy counts, here and
+wherever you read a source, only if it is legally free to read: an
+open-access or publisher's free edition, the authors' own posting such as
+an arXiv e-print, or a work in the public domain. A copy that is merely
+available on the web, such as a scan of a book in copyright with no
+licence, is not one: do not open it, and treat the source as not read. If
+the links lead to no free copy of a source, and you read it in no other
+such copy, add its key to the line
 that begins the milestone's section of `ERRATA.md`,
 `**Sources not read:** Key1, Key2.`, unless it is there. That line lists the
 sources of the section's milestones that were read in no copy when those
