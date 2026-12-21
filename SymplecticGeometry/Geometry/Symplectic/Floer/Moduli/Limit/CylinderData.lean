@@ -28,7 +28,7 @@ They have the shape of the families `J`, `Ks`, `Kt` of the parametric compactnes
 in the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`
 (`SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Parametric`), with `Ks = 0`. Over
 a parametrization `φ` of the simplex that is smooth on an open set, such as the one of
-`SymplecticGeometry.exists_contDiffOn_mapsTo_surjOn_orderPolytope` made into a map to the subtype,
+`SymplecticGeometry.exists_contDiffOn_forall_exists_eq_orderPolytope`,
 one family of parameters then carries the data of every cylinder of every trajectory, shifted in
 `s` in any way. This file proves the identities that link the family with the trajectories.
 
@@ -81,6 +81,9 @@ one family of parameters then carries the data of every cylinder of every trajec
   over the compact simplex (`Floer.JHSimplex.exists_pos_forall_mul_norm_mvfderiv_sq_le`,
   `Floer.JHSimplex.exists_forall_norm_mvfderiv_hamiltonianVectorField_neg_H_le`, in
   `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds`).
+* `Floer.Trajectory.exists_mem_cylinderKt_eq`: if `φ` sends a set `C` onto the simplex, every
+  shifted cylinder of a trajectory has a parameter `r ∈ C`, with `φ r` the starting point of its
+  shifted flow line and its Hamiltonian the one at `r`.
 
 ## References
 
@@ -353,6 +356,19 @@ theorem isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt (φ : P → ord
   rw [JHSimplex.cylinderJ_eq_of_eq σ φ h, hK, hu', e, hshift z]
   have hc : (z + (c, 0)).1 = c + z.1 := by rw [Prod.fst_add, add_comm]
   rwa [hc] at hF
+
+/-- **The parameter of a shifted cylinder.** If `φ` sends a set `C` of parameters onto the
+simplex, then for a cylinder `i` of a trajectory `x` and a real `c` some `r ∈ C` has `φ r` equal
+to the point at time `c` of the flow line of the cylinder, and the Hamiltonian at `r` read at
+`(s, t)` is then that along this flow line at `(c + s, t)`. -/
+theorem exists_mem_cylinderKt_eq {φ : P → orderPolytope (Fin n)} {C : Set P}
+    (hφC : ∀ b : orderPolytope (Fin n), ∃ r ∈ C, φ r = b) (i : Fin (x.domain.length + 1))
+    (c : ℝ) :
+    ∃ r ∈ C, (φ r : Fin n → ℝ) = x.flowLine i c ∧
+      σ.cylinderKt φ r = fun w ↦ σ.flowLineHamiltonian (x.flowLine i) (c + w.1, w.2) := by
+  obtain ⟨r, hrC, hr⟩ := hφC ⟨x.flowLine i c, (x.flowLine i).apply_mem_orderPolytope c⟩
+  have hr' : (φ r : Fin n → ℝ) = x.flowLine i c := congrArg Subtype.val hr
+  exact ⟨r, hrC, hr', funext (JHSimplex.cylinderKt_eq_of_eq σ φ hr')⟩
 
 end Trajectory
 

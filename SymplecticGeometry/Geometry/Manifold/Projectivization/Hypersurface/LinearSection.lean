@@ -144,9 +144,7 @@ theorem twistTransition_mul_linearSection_mk (ℓ : (Fin (m + 1) → 𝕜) →�
     twistTransition 1 ((twistCore (𝕜 := 𝕜) 1).indexAt (mk 𝕜 v hv)) j (mk 𝕜 v hv) *
         linearSection ℓ (mk 𝕜 v hv) k = ℓ v k / v j := by
   rw [twistTransition_mul_linearSection]
-  obtain ⟨a, ha⟩ := exists_smul_eq_mk_rep 𝕜 v hv
-  rw [← ha, Units.smul_def, map_smul, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul,
-    mul_div_mul_left _ _ a.ne_zero]
+  simpa using map_rep_div_map_rep_mk (LinearMap.proj k ∘ₗ ℓ) (LinearMap.proj j) hv
 
 /-- The section given by `ℓ` vanishes at `x` exactly when all the forms `v ↦ ℓ v k` vanish on
 the line `x`. -/
