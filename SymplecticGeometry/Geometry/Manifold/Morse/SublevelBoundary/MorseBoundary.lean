@@ -21,8 +21,8 @@ the level `c₁`. The oriented cell bases `TauCeti.MorseOrientation.bandCellEqui
 points. We show that, under these identifications, the connecting map of the triple
 `M_a ⊆ M_b ⊆ M_c` is `(-1) ^ m` times the graded integral Morse boundary
 `TauCeti.IsAdaptedPseudoGradient.signedMorseBoundaryAt ℤ m`
-(in the namespace `TauCeti.MorseOrientation`:
-`bandCellEquiv_singularHomologyδ_bandCellEquiv_symm_eq_neg_one_pow_smul_signedMorseBoundaryAt`).
+(`TauCeti.MorseOrientation.conj_singularHomologyδ_eq_neg_one_pow_smul_signedMorseBoundaryAt`; the
+name says that the connecting map is conjugated by the two cell bases).
 For a self-indexing `f` this is the triple `M_{m - 1/2} ⊆ M_{m + 1/2} ⊆ M_{m + 3/2}`: the theorem
 of the same name with the suffix `_of_apply_eq_manifoldMorseIndex`.
 
@@ -87,8 +87,6 @@ variable {𝔬 : MorseOrientation f X} {a b c c₀ c₁ : ℝ}
   (hidx : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, manifoldMorseIndex 𝓘(ℝ, E) f x = m + 1 → f x = c₁)
   (hX : IsAdaptedPseudoGradient f X) (h : hX.IsMorseSmale)
 
--- The name of this theorem is longer than the line limit of 100 characters.
-set_option linter.style.longLine false in
 include h in
 /-- **The connecting maps of the sublevel triples are the integral Morse boundary.** Let `X` be
 Morse–Smale, let the critical points of `f` in the band `f⁻¹[a, b]` lie on the level `c₀` and
@@ -103,7 +101,7 @@ Milnor (§7) computes these connecting maps as intersection numbers of attaching
 this theorem counts the trajectories from `p` to `q` instead, with Tau Ceti's signs and with the
 cells oriented through `TauCeti.diskFundamentalClass` and `𝔬`, which gives the sign
 `(-1) ^ m`. -/
-theorem bandCellEquiv_singularHomologyδ_bandCellEquiv_symm_eq_neg_one_pow_smul_signedMorseBoundaryAt :
+theorem conj_singularHomologyδ_eq_neg_one_pow_smul_signedMorseBoundaryAt :
     (bandCellEquiv D' m ((isClosed_Icc.preimage hf.contMDiff.continuous).isCompact) hcrit'
         hf).toLinearMap ∘ₗ
       ((TopTriple.ofInclusions (X := TopCat.of M)
@@ -123,12 +121,11 @@ theorem bandCellEquiv_singularHomologyδ_bandCellEquiv_symm_eq_neg_one_pow_smul_
             (q := fun x ↦ manifoldMorseIndex 𝓘(ℝ, E) f (x : M) = m + 1)
             fun {x} hx ↦ hidx x x.property hx)).toLinearMap) := by
   ext p q
-  refine (bandCellEquiv_singularHomologyδ_bandCellEquiv_symm_single_eq_neg_one_pow_mul_boundaryCoeff
-    D' D hf hcrit' hcrit hX h p q).trans ?_
+  refine Eq.trans
+    (bandCellEquiv_singularHomologyδ_bandCellEquiv_symm_single_eq_neg_one_pow_mul_boundaryCoeff
+      D' D hf hcrit' hcrit hX h p q) ?_
   simp [Finsupp.equivMapDomain_apply]
 
--- The name of this theorem is longer than the line limit of 100 characters.
-set_option linter.style.longLine false in
 omit hcrit' hcrit hidx' hidx in
 include h in
 /-- **The connecting maps of a self-indexing Morse function are the integral Morse boundary.** Let
@@ -137,7 +134,8 @@ connecting map `H_{m+1}(M_{m+3/2}, M_{m+1/2}; ℤ) ⟶ H_m(M_{m+1/2}, M_{m-1/2};
 `M_{m-1/2} ⊆ M_{m+1/2} ⊆ M_{m+3/2}` in the oriented cell bases of the two bands, whose index sets
 are identified with all critical points of index `m + 1` and of index `m`. Then it is `(-1) ^ m`
 times the graded integral Morse boundary `hX.signedMorseBoundaryAt 𝔬 hf ℤ m`. -/
-theorem bandCellEquiv_singularHomologyδ_bandCellEquiv_symm_eq_neg_one_pow_smul_signedMorseBoundaryAt_of_apply_eq_manifoldMorseIndex
+theorem
+    conj_singularHomologyδ_eq_neg_one_pow_smul_signedMorseBoundaryAt_of_apply_eq_manifoldMorseIndex
     (hself : ∀ p ∈ criticalPoints 𝓘(ℝ, E) f, f p = manifoldMorseIndex 𝓘(ℝ, E) f p)
     (D' : 𝔬.BandCellChoice ((m : ℝ) - 1 / 2) (m + 1 / 2) m)
     (D : 𝔬.BandCellChoice ((m : ℝ) + 1 / 2) (m + 3 / 2) (m + 1)) :
@@ -163,7 +161,7 @@ theorem bandCellEquiv_singularHomologyδ_bandCellEquiv_symm_eq_neg_one_pow_smul_
             (p := fun x : criticalPoints 𝓘(ℝ, E) f ↦ f x = m + 1)
             (q := fun x ↦ manifoldMorseIndex 𝓘(ℝ, E) f (x : M) = m + 1)
             fun {x} hx ↦ by rw [hself x x.property, hx, Nat.cast_succ])).toLinearMap) :=
-  bandCellEquiv_singularHomologyδ_bandCellEquiv_symm_eq_neg_one_pow_smul_signedMorseBoundaryAt D' D hf _ _
+  conj_singularHomologyδ_eq_neg_one_pow_smul_signedMorseBoundaryAt D' D hf _ _
     (fun x hx hm ↦ by rw [hself x hx, hm]) (fun x hx hm ↦ by rw [hself x hx, hm, Nat.cast_succ])
     hX h
 

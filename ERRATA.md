@@ -4586,7 +4586,7 @@ Palais1960.
 - **Difference:** the sources identify the boundary of the cellular
   complex of the sublevels with an intersection count of attaching and
   belt spheres. The library's
-  `TauCeti.MorseOrientation.bandCellEquiv_singularHomologyδ_bandCellEquiv_symm_eq_neg_one_pow_smul_signedMorseBoundaryAt`
+  `TauCeti.MorseOrientation.conj_singularHomologyδ_eq_neg_one_pow_smul_signedMorseBoundaryAt`
   and its self-indexing case
   (`Geometry/Manifold/Morse/SublevelBoundary/MorseBoundary.lean`) fix the
   cell orientations through `TauCeti.diskFundamentalClass` and the data
