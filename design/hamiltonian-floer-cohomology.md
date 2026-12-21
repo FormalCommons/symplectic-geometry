@@ -564,9 +564,12 @@ Definitions 10.2.1–10.2.3):
 
 - `Floer.trajectoryDiagram ω`: the $\pi$-equivariant flow category diagram
   over the simplicial set $\mathcal{JH}$ of *Floer trajectories*
-  (`Moduli/Simplex/Basic.lean`) whose generators over a vertex $(J,H)$ are the
-  capped orbits $\mathcal P_H$ (`Moduli/Orbit.lean`) and whose flow spaces
-  are the stable trajectories of `Moduli/Trajectory/` with the Gromov
+  (`Moduli/Simplex/Basic.lean`) whose generators are
+  `Floer.orbitGenerators` of *Floer trajectories* (`Moduli/Generators.lean`),
+  the capped orbits $\mathcal P_H$ (`Moduli/Orbit.lean`) over a vertex
+  $(J,H)$, and whose flow space over the triple
+  `Floer.trajectoryTriple σ p q h` (`Generators.lean`) is made of the stable
+  trajectories of `Moduli/Trajectory/` with the Gromov
   topology (`GromovTopology.lean`), in the structure of a flow category
   diagram of *Flow category diagrams* (`Basic.lean`).
 - The product and face maps, `Floer.trajectoryProduct`,

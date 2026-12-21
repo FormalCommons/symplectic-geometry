@@ -133,9 +133,10 @@ theorem mfderiv_φ_eq_comp_hom (f : x ⟶ y) (α : A) (z : Σ i, x.curve.X i) :
     intro b h ψ hψ
     subst h
     simp only [eqToHom_refl, AuxiliaryMarkedCurve.id_def, AuxiliaryIso.refl_apply] at hψ
-    have hc : (x.φ α : (Σ i, x.curve.X i) → _) = ψ ∘ ε := funext fun z ↦ (hψ z).symm
-    rw [hc, Iso.realMFDeriv_def]
-    exact mfderiv_comp z (ψ.mdifferentiableAt_real (ε z)) (ε.mdifferentiableAt_real z)
+    have hc : (x.φ α : (Σ i, x.curve.X i) → _) = ε.trans ψ.toIso := funext fun z ↦ by
+      rw [Iso.trans_apply, AuxiliaryIso.coe_toIso, hψ]
+    rw [hc, ← Iso.realMFDeriv_def, ← AuxiliaryIso.coe_toIso ψ, ← Iso.realMFDeriv_def]
+    exact Iso.realMFDeriv_trans ε ψ.toIso z
   exact key (b_eq_of_hom f α) (y.φ α) fun z ↦ φ_hom_apply f α z
 
 /-- **The extra marks under an isomorphism of thickened maps**: an isomorphism `e` of the marked

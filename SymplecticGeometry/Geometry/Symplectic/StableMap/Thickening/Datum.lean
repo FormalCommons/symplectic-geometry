@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import Mathlib.RepresentationTheory.Basic
 public import TauCeti.LinearAlgebra.Complex.LinearPart
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
@@ -351,14 +352,13 @@ theorem pullback_trans_apply (α : Datum I M g n) (e : α.E) {ι' Flag' : Type*}
         α.pullback e ψ (fun _ ↦ u z) (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v) := by
     rintro _ rfl _ rfl
     exact (α.pullback_apply e ψ (fun _ ↦ u z) (φ z) _).symm
-  have hcomp : (⇑(φ.trans ψ) : (Σ i, X' i) → _) = ψ ∘ φ :=
-    funext fun w ↦ AuxiliaryIso.trans_apply φ ψ w
   rw [pullback_apply]
   refine key _ (AuxiliaryIso.trans_apply φ ψ z) _ ?_
-  rw [hcomp]
-  exact mfderiv_comp_apply z
-    (ψ.mdifferentiableAt_real (φ z))
-    (φ.mdifferentiableAt_real z) _
+  rw [← AuxiliaryIso.coe_toIso, ← AuxiliaryIso.coe_toIso, ← AuxiliaryIso.coe_toIso,
+    ← Iso.realMFDeriv_def, ← Iso.realMFDeriv_def, ← Iso.realMFDeriv_def, AuxiliaryIso.toIso_trans]
+  -- The chain rule, applied to `v`. `ContinuousLinearMap.comp_apply` cannot be rewritten here:
+  -- the tangent spaces of the composite and of its factors differ in their dependent types.
+  exact DFunLike.congr_fun (Iso.realMFDeriv_trans φ.toIso ψ.toIso z) v
 
 /-- **The pullback along a composite**, as linear maps: for an arrow `φ` from a marked curve to
 another and an arrow `ψ` from that curve to the fibre of the chart over `b`, the pullback of the
