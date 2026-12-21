@@ -78,14 +78,15 @@ omit [I'.Boundaryless] [T2Space M] in
 /-- **The directions divided out are the orbit directions.** At a point `z` of the zero level,
 the null directions `ker dμ_z ∩ (ker dμ_z)^σ` of `σ_z` on `ker dμ_z`, which the reduced space of
 `ker dμ_z` divides out, are the orbit tangent space `𝔤 · z`. -/
-theorem map_subtype_ker_restrict_zeroLevel (z : h.zeroLevel) :
+theorem map_subtype_ker_restrict_zeroLevel (z : h.orbitPreimageSubMulAction 0) :
     (LinearMap.ker ((hσ.symplecticFormAt (z : M)).toBilinForm.restrict
         (LinearMap.ker (h.differential z)))).map (LinearMap.ker (h.differential z)).subtype =
       (InfinitesimalAction.fundamental I G I' M).orbitTangent z := by
   rw [SymplecticForm.map_subtype_ker_restrict, SymplecticForm.orthogonal_def,
     hσ.toBilinForm_symplecticFormAt,
     h.toIsMomentMap.ker_differential_inf_orthogonal (hσ.nondegenerate_bilinFormAt z)
-      (h.momentCocycle_eq_zero z), h.mem_zeroLevel.1 z.property, lieAnnihilator_zero,
+      (h.momentCocycle_eq_zero z), h.mem_orbitPreimageSubMulAction_zero.1 z.property,
+          lieAnnihilator_zero,
     LieSubalgebra.top_toSubmodule, Submodule.map_top, InfinitesimalAction.orbitTangent_eq_range]
 
 end IsEquivariantMomentMap
@@ -134,7 +135,8 @@ theorem symplecticReduction_zeroLevel [ConnectedSpace G] {σ : SmoothTwoForm I' 
     (hG : ∀ g : G, SmoothForm.mpullback (fun x : M ↦ g • x)
       (ContMDiffSMul.contMDiff_const_smul (I := I) g) σ = σ)
     (h : σ.IsEquivariantMomentMap fun x ↦ -μ x)
-    (hfree : ∀ x, μ x = 0 → MulAction.stabilizer G x = ⊥) [ProperSMul G h.zeroLevel]
+    (hfree : ∀ x, μ x = 0 → MulAction.stabilizer G x = ⊥)
+        [ProperSMul G (h.orbitPreimageSubMulAction 0)]
     (hn : finrank ℝ E' - finrank ℝ (GroupLieAlgebra I G) = n) :
     have hfree' : ∀ x, -μ x = 0 → MulAction.stabilizer G x = ⊥ :=
       fun x hx ↦ hfree x (neg_eq_zero.1 hx)
@@ -143,40 +145,43 @@ theorem symplecticReduction_zeroLevel [ConnectedSpace G] {σ : SmoothTwoForm I' 
     haveI := h.isManifold_zeroLevel hσ.isNondegenerate hfree' hn
     haveI := h.isManifold_zeroLevelQuotient hσ.isNondegenerate hfree' hn
     (∀ x, μ x = 0 → Function.Surjective (h.differential x)) ∧
-    (IsManifold 𝓘(ℝ, Fin n → ℝ) ∞ h.zeroLevel ∧
-      Manifold.IsSmoothEmbedding 𝓘(ℝ, Fin n → ℝ) I' ∞ (Subtype.val : h.zeroLevel → M) ∧
-      (Nonempty h.zeroLevel → n + finrank ℝ (GroupLieAlgebra I G) = finrank ℝ E')) ∧
-    hσ.isNondegenerate.IsCoisotropicMap 𝓘(ℝ, Fin n → ℝ) (Subtype.val : h.zeroLevel → M) ∧
-    (∀ z : h.zeroLevel,
+    (IsManifold 𝓘(ℝ, Fin n → ℝ) ∞ (h.orbitPreimageSubMulAction 0) ∧
+      Manifold.IsSmoothEmbedding 𝓘(ℝ, Fin n → ℝ) I' ∞
+          (Subtype.val : (h.orbitPreimageSubMulAction 0) → M) ∧
+      (Nonempty (h.orbitPreimageSubMulAction 0) → n + finrank ℝ (GroupLieAlgebra I G) = finrank ℝ
+          E')) ∧
+    hσ.isNondegenerate.IsCoisotropicMap 𝓘(ℝ, Fin n → ℝ)
+        (Subtype.val : (h.orbitPreimageSubMulAction 0) → M) ∧
+    (∀ z : (h.orbitPreimageSubMulAction 0),
       ((h.isCoisotropicMap_coe_zeroLevel hσ.isNondegenerate hfree' hn).characteristicFoliation
         (h.isSmoothEmbedding_coe_zeroLevel hσ.isNondegenerate hfree' hn).isImmersion
         (h.isSmoothEmbedding_coe_zeroLevel hσ.isNondegenerate hfree' hn).contMDiff hσ.isClosed
         le_rfl).leaf z = MulAction.orbit G z) ∧
     (IsManifold 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ)) ∞
-        (MulAction.orbitRel.Quotient G h.zeroLevel) ∧
+        (MulAction.orbitRel.Quotient G (h.orbitPreimageSubMulAction 0)) ∧
       ∃ η : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ))
-          (MulAction.orbitRel.Quotient G h.zeroLevel),
+          (MulAction.orbitRel.Quotient G (h.orbitPreimageSubMulAction 0)),
         η.IsSymplectic ∧
           SmoothForm.mpullback _
               (h.isSubmersion_quotientMk_zeroLevel hσ.isNondegenerate hfree' hn).contMDiff η =
             SmoothForm.mpullback Subtype.val
               (h.isSmoothEmbedding_coe_zeroLevel hσ.isNondegenerate hfree' hn).contMDiff σ ∧
           ∀ η' : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ))
-              (MulAction.orbitRel.Quotient G h.zeroLevel),
+              (MulAction.orbitRel.Quotient G (h.orbitPreimageSubMulAction 0)),
             SmoothForm.mpullback _
                 (h.isSubmersion_quotientMk_zeroLevel hσ.isNondegenerate hfree' hn).contMDiff η' =
               SmoothForm.mpullback Subtype.val
                 (h.isSmoothEmbedding_coe_zeroLevel hσ.isNondegenerate hfree' hn).contMDiff σ →
             η' = η) ∧
-    (Nonempty h.zeroLevel →
+    (Nonempty (h.orbitPreimageSubMulAction 0) →
       finrank ℝ (ProperSMul.QuotientModelSpace E (Fin n → ℝ)) +
         2 * finrank ℝ (GroupLieAlgebra I G) = finrank ℝ E') ∧
-    ∀ z : h.zeroLevel,
+    ∀ z : (h.orbitPreimageSubMulAction 0),
       (LinearMap.ker ((hσ.isNondegenerate.symplecticFormAt (z : M)).toBilinForm.restrict
           (LinearMap.ker (h.differential z)))).map (LinearMap.ker (h.differential z)).subtype =
         (InfinitesimalAction.fundamental I G I' M).orbitTangent z ∧
       ∀ (η : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ))
-          (MulAction.orbitRel.Quotient G h.zeroLevel)) (hη : η.IsSymplectic),
+          (MulAction.orbitRel.Quotient G (h.orbitPreimageSubMulAction 0))) (hη : η.IsSymplectic),
         SmoothForm.mpullback _
             (h.isSubmersion_quotientMk_zeroLevel hσ.isNondegenerate hfree' hn).contMDiff η =
           SmoothForm.mpullback Subtype.val
@@ -184,7 +189,8 @@ theorem symplecticReduction_zeroLevel [ConnectedSpace G] {σ : SmoothTwoForm I' 
         SymplecticForm.IsSymplectomorphism
           ((hσ.isNondegenerate.symplecticFormAt (z : M)).reduction
             (LinearMap.ker (h.differential z)))
-          (hη.isNondegenerate.symplecticFormAt (Quotient.mk (MulAction.orbitRel G h.zeroLevel) z))
+          (hη.isNondegenerate.symplecticFormAt
+              (Quotient.mk (MulAction.orbitRel G (h.orbitPreimageSubMulAction 0)) z))
           (hσ.isNondegenerate.reducedSpaceEquivTangentSpace
             (h.isSmoothEmbedding_coe_zeroLevel hσ.isNondegenerate hfree' hn).contMDiff z
             (h.range_mfderiv_coe_zeroLevel hσ.isNondegenerate hfree' hn z)
