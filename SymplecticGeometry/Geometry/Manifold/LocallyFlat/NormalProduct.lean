@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalCoordinate
+public import SymplecticGeometry.Geometry.Manifold.ModelDimension
 
 /-!
 # The product neighbourhood of a normal slice chart
@@ -35,11 +36,15 @@ of `T` near an interior point of the slice that the chart sees.
   values are interior points of `T`
   (`SymplecticGeometry.IsNormalSliceChart.productChart_mem_interior`), and it is an open
   embedding of its source into the manifold interior of `T`
-  (`SymplecticGeometry.IsNormalSliceChart.isOpenEmbedding_productChart`).
+  (`SymplecticGeometry.IsNormalSliceChart.isOpenEmbedding_productChart`), bundled as the continuous
+  map `SymplecticGeometry.IsNormalSliceChart.productChartInterior`. The only point of its source
+  that it sends to a point `x` of the slice is `(0, x)`
+  (`SymplecticGeometry.IsNormalSliceChart.productChartInterior_preimage_singleton`).
 
 Over `ℝ`, with `E`, `F` and `E'` finite-dimensional, the dimension count that goes with a normal
 slice chart with nonempty source, `finrank ℝ E = finrank ℝ F + finrank ℝ E'`, is
-`OpenPartialHomeomorph.finrank_eq_of_chartedSpace` for `e`, followed by `Module.finrank_prod`.
+`OpenPartialHomeomorph.finrank_eq_of_chartedSpace` for `e`, followed by `Module.finrank_prod`
+(`SymplecticGeometry.IsNormalSliceChart.finrank_eq_add`).
 
 ## References
 
@@ -147,6 +152,58 @@ theorem isOpenEmbedding_productChart :
       (⟨he.productChart p, he.productChart_mem_interior p.property⟩ : I.interior T)) := by
   have h := he.productChart.isOpenEmbedding_restrict
   exact .of_isEmbedding_isOpenMap (h.isEmbedding.codRestrict _ _) (h.isOpenMap.codRestrict _)
+
+/-- The product chart `(u, d) ↦ e.symm (u, (e d).2)` of a normal slice chart, as a continuous map
+from its source to the manifold interior of `T`. -/
+noncomputable def productChartInterior : C(he.productChart.source, I.interior T) :=
+  ⟨fun p ↦ ⟨he.productChart p, he.productChart_mem_interior p.property⟩,
+    he.isOpenEmbedding_productChart.continuous⟩
+
+@[simp]
+theorem coe_productChartInterior_apply (p : he.productChart.source) :
+    (he.productChartInterior p : T) = he.productChart p :=
+  (rfl)
+
+/-- The product chart, as a map from its source to the manifold interior of `T`, is an open
+embedding. -/
+theorem isOpenEmbedding_productChartInterior : IsOpenEmbedding he.productChartInterior :=
+  -- `productChartInterior` bundles the map of `isOpenEmbedding_productChart`
+  he.isOpenEmbedding_productChart
+
+/-- The product chart sends the point `(0, x)` of its source to `x`. -/
+theorem productChartInterior_mk_zero {x : C} (hx : (x : T) ∈ e.source)
+    (hxT : (x : T) ∈ I.interior T) :
+    he.productChartInterior ⟨((0 : F), x), he.mk_zero_mem_productChart_source_iff.2 ⟨hx, hxT⟩⟩ =
+      ⟨x, hxT⟩ :=
+  Subtype.ext ((he.coe_productChartInterior_apply _).trans (he.productChart_apply_zero hx))
+
+/-- The only point of the source of the product chart that it sends to `x` is `(0, x)`. -/
+theorem productChartInterior_preimage_singleton {x : C} (hx : (x : T) ∈ e.source)
+    (hxT : (x : T) ∈ I.interior T) :
+    he.productChartInterior ⁻¹' {⟨x, hxT⟩} ⊆
+      {⟨((0 : F), x), he.mk_zero_mem_productChart_source_iff.2 ⟨hx, hxT⟩⟩} := fun _ hq ↦
+  he.isOpenEmbedding_productChartInterior.injective
+    ((mem_singleton_iff.1 hq).trans (he.productChartInterior_mk_zero hx hxT).symm)
+
+end IsNormalSliceChart
+
+namespace IsNormalSliceChart
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {T : Type*} [TopologicalSpace T]
+  [ChartedSpace H T] {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+  [FiniteDimensional ℝ E'] [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  {ν : T → F} {C : Set T} {e : OpenPartialHomeomorph T (F × H')}
+
+/-- **The dimension count of a normal slice chart.** If the source of a normal slice chart `e` is
+nonempty, the dimension of the model of `T` is the sum of the dimensions of the normal space `F`
+and of the model of the slice. This is invariance of dimension for `e`, and holds for any open
+partial homeomorphism from `T` to `F × H'`. -/
+theorem finrank_eq_add (_he : IsNormalSliceChart I I' ν C e) {x : T} (hx : x ∈ e.source) :
+    Module.finrank ℝ E = Module.finrank ℝ F + Module.finrank ℝ E' := by
+  rw [OpenPartialHomeomorph.finrank_eq_of_chartedSpace e I (𝓘(ℝ, F).prod I') ⟨x, hx⟩,
+    Module.finrank_prod]
 
 end IsNormalSliceChart
 

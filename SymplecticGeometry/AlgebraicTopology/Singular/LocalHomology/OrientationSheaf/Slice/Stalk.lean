@@ -5,12 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorStalk
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Line
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalProduct
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
-import SymplecticGeometry.Geometry.Manifold.ModelDimension
 
 /-!
 # The stalk isomorphism of a normal slice chart
@@ -30,7 +29,7 @@ isomorphism
 (`SymplecticGeometry.IsNormalSliceChart.orientationSheafStalkEquiv`), where `o_F` is the integral
 orientation line of `F` (`TauCeti.orientationModule`). Write `n = dim E`, `b = dim F` and
 `a = dim E'`; invariance of dimension for `e` gives `n = b + a`
-(`OpenPartialHomeomorph.finrank_eq_of_chartedSpace`). The isomorphism is the composite of
+(`SymplecticGeometry.IsNormalSliceChart.finrank_eq_add`). The isomorphism is the composite of
 
 * `SymplecticGeometry.orientationSheafInteriorStalkIso` for `T`, from the stalk to
   `Hₙ(T°, T° ∖ {x})`;
@@ -82,43 +81,11 @@ universe w
 
 namespace SymplecticGeometry
 
-section Interior
-
-variable (k : Type w) [Ring k] (M : Type w) [TopologicalSpace M] [T2Space M]
-  {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [ChartedSpace H M]
-
-/-- At a point `x` of the manifold interior `M°` of `M`, the stalk of the orientation sheaf of `M`
-is the local homology `Hₙ(M, M ∖ {x}; k)` of `M` itself, `n = dim E`: the isomorphism
-`SymplecticGeometry.orientationSheafInteriorStalkIso` to `Hₙ(M°, M° ∖ {x}; k)`, followed by the
-excision isomorphism `TauCeti.localHomologyIsoOfIsOpenEmbedding` of the inclusion of the open set
-`M° ⊆ M`. -/
-def orientationSheafStalkIsoOfMemInterior (x : I.interior M) :
-    (orientationSheaf k M I).presheaf.stalk x.val ≅
-      localHomology (ModuleCat.of k k) ({x.val} : Set M) (finrank ℝ E) :=
-  orientationSheafInteriorStalkIso k M I x ≪≫
-    localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) (I.isOpenEmbedding_subtypeVal_interior M)
-      x _
-
-/-- The forward map of `orientationSheafStalkIsoOfMemInterior` is that of
-`orientationSheafInteriorStalkIso` followed by the map of local homology induced by the inclusion
-`M° → M`. -/
-theorem orientationSheafStalkIsoOfMemInterior_hom (x : I.interior M) :
-    (orientationSheafStalkIsoOfMemInterior k M I x).hom =
-      (orientationSheafInteriorStalkIso k M I x).hom ≫
-        localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
-          (S := {x}) (T := {x.val}) (Subtype.val_injective.preimage_singleton x).subset
-          (finrank ℝ E) := by
-  rw [orientationSheafStalkIsoOfMemInterior, Iso.trans_hom,
-    localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal]
-
-end Interior
-
 namespace IsNormalSliceChart
 
 variable {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {T : Type w} [TopologicalSpace T] [T2Space T] [ChartedSpace H T]
+  {T : Type w} [TopologicalSpace T] [ChartedSpace H T]
   {E' : Type w} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
   {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
   {F : Type w} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
@@ -126,40 +93,11 @@ variable {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensio
   (he : IsNormalSliceChart I I' ν C e)
 include he
 
-/-- The product chart `(u, d) ↦ e.symm (u, (e d).2)` of a normal slice chart, as a continuous map
-from its source to the manifold interior of `T`; it is an open embedding
-(`SymplecticGeometry.IsNormalSliceChart.isOpenEmbedding_productChart`). -/
-def productChartInterior [Nonempty C] : C(he.productChart.source, I.interior T) :=
-  ⟨fun p ↦ ⟨he.productChart p, he.productChart_mem_interior p.property⟩,
-    he.isOpenEmbedding_productChart.continuous⟩
-
-omit [FiniteDimensional ℝ E] [T2Space T] [FiniteDimensional ℝ E'] [NormedSpace ℝ F]
-  [FiniteDimensional ℝ F] in
-@[simp]
-theorem coe_productChartInterior_apply [Nonempty C] (p : he.productChart.source) :
-    (he.productChartInterior p : T) = he.productChart p :=
-  (rfl)
-
-omit [FiniteDimensional ℝ E] [T2Space T] [FiniteDimensional ℝ E'] [NormedSpace ℝ F]
-  [FiniteDimensional ℝ F] in
-/-- The product chart sends the point `(0, x)` of its source to `x`. -/
-theorem productChartInterior_mk_zero [Nonempty C] {x : C} (hx : (x : T) ∈ e.source)
-    (hxT : (x : T) ∈ I.interior T) :
-    he.productChartInterior ⟨((0 : F), x), he.mk_zero_mem_productChart_source_iff.2 ⟨hx, hxT⟩⟩ =
-      ⟨x, hxT⟩ :=
-  Subtype.ext ((he.coe_productChartInterior_apply _).trans (he.productChart_apply_zero hx))
-
-omit [FiniteDimensional ℝ E] [T2Space T] [FiniteDimensional ℝ E'] [NormedSpace ℝ F]
-  [FiniteDimensional ℝ F] in
-/-- The only point of the source of the product chart that it sends to `x` is `(0, x)`. -/
-theorem productChartInterior_preimage_singleton [Nonempty C] {x : C} (hx : (x : T) ∈ e.source)
-    (hxT : (x : T) ∈ I.interior T) :
-    he.productChartInterior ⁻¹' {⟨x, hxT⟩} ⊆
-      {⟨((0 : F), x), he.mk_zero_mem_productChart_source_iff.2 ⟨hx, hxT⟩⟩} := fun _ hq ↦
-  he.isOpenEmbedding_productChart.injective
-    ((mem_singleton_iff.1 hq).trans (he.productChartInterior_mk_zero hx hxT).symm)
-
 variable (k : Type w) [CommRing k]
+
+section LocalHomology
+
+variable [T1Space T]
 
 /-- **The local homology of `T` at a point of the slice, read through the product chart.** For a
 point `x` of `C` in the source of `e` and in the manifold interior `T°` of `T`, the isomorphism
@@ -174,11 +112,11 @@ def localHomologyProductChartIso (x : C) (hx : (x : T) ∈ e.source)
       localHomology (ModuleCat.of k k) ({⟨x, hxT⟩} : Set (I.interior T)) (finrank ℝ E) :=
   haveI : Nonempty C := ⟨x⟩
   have hΨ := isIso_localHomologyMap_singleton_of_isOpenEmbedding (ModuleCat.of k k)
-    he.productChartInterior he.isOpenEmbedding_productChart (he.productChartInterior_mk_zero hx hxT)
+    he.productChartInterior he.isOpenEmbedding_productChartInterior
+    (he.productChartInterior_mk_zero hx hxT)
     (he.productChartInterior_preimage_singleton hx hxT) (finrank ℝ E)
   eqToIso (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), x)} : Set (F × C)))
-      (by rw [OpenPartialHomeomorph.finrank_eq_of_chartedSpace e I (𝓘(ℝ, F).prod I') ⟨x, hx⟩,
-        Module.finrank_prod])) ≪≫
+      (he.finrank_eq_add hx).symm) ≪≫
     (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
       he.productChart.open_source.isOpenEmbedding_subtypeVal
       ⟨((0 : F), x), he.mk_zero_mem_productChart_source_iff.2 ⟨hx, hxT⟩⟩ _).symm ≪≫
@@ -188,20 +126,21 @@ def localHomologyProductChartIso (x : C) (hx : (x : T) ∈ e.source)
 of the product chart, followed by the change of degree and by `localHomologyProductChartIso`, is
 the map of local homology of the product chart `W → T°`. -/
 theorem localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom (x : C)
-    (hx : (x : T) ∈ e.source) (hxT : (x : T) ∈ I.interior T)
-    (hn : finrank ℝ E = finrank ℝ F + finrank ℝ E') :
+    (hx : (x : T) ∈ e.source) (hxT : (x : T) ∈ I.interior T) :
     haveI : Nonempty C := ⟨x⟩
     (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
         he.productChart.open_source.isOpenEmbedding_subtypeVal
         ⟨((0 : F), x), he.mk_zero_mem_productChart_source_iff.2 ⟨hx, hxT⟩⟩ _).hom ≫
       eqToHom (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), x)} : Set (F × C)))
-        hn) ≫ (he.localHomologyProductChartIso k x hx hxT).hom =
+        (he.finrank_eq_add hx)) ≫ (he.localHomologyProductChartIso k x hx hxT).hom =
       localHomologyMap (ModuleCat.of k k) he.productChartInterior
         (he.productChartInterior_preimage_singleton hx hxT) (finrank ℝ E) := by
   simp only [localHomologyProductChartIso, Iso.trans_hom, eqToIso.hom, eqToHom_trans_assoc,
     eqToHom_refl, Category.id_comp, Iso.symm_hom, Iso.hom_inv_id_assoc, asIso_hom]
 
-variable [ChartedSpace H' C]
+end LocalHomology
+
+variable [T2Space T] [ChartedSpace H' C]
 
 /-- **The stalk isomorphism of a normal slice chart.** At a point `x` of `C` in the source of the
 normal slice chart `e`, in the manifold interior of `T` and in that of `C` (for the charts
@@ -260,10 +199,10 @@ theorem orientationLineCross_map_orientationSheafStalkEquiv_germ (x : C)
       TensorProduct.map LinearMap.id
           (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).hom.hom
           (TensorProduct.congr (LinearEquiv.refl k _)
-            (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).toLinearEquiv.symm z) = z := by
-    induction z using TensorProduct.inductionOn with
-    | tmul a b => simp
-    | add a b ha hb => simp only [map_add, ha, hb]
+            (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).toLinearEquiv.symm z) = z :=
+    -- `TensorProduct.congr` of two equivalences is `TensorProduct.map` of their maps
+    (TensorProduct.congr (LinearEquiv.refl k _)
+      (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).toLinearEquiv).apply_symm_apply z
   rw [key, ← coe_orientationLineCrossEquiv, LinearEquiv.apply_symm_apply]
   rw [Iso.toLinearEquiv_apply, Iso.trans_hom, Iso.symm_hom, ConcreteCategory.comp_apply]
 
