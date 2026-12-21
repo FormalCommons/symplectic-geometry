@@ -1,10 +1,14 @@
 # Moser isotopy
 
 This is the detailed design of part 17 of `DESIGN.md`, *Moser isotopy*. It
-covers the milestones *Moser stability*, *Relative Moser theorem with
-prescribed first derivative*, *Darboux theorem with prescribed derivative*
-and *Relative Moser theorem fixing a submanifold* of
-`atlas/symplectic-manifolds.md`. They follow McDuff–Salamon
+covers the milestones *Moser stability*, *Darboux theorem with prescribed
+derivative* and *Relative Moser theorem fixing a submanifold* of
+`atlas/symplectic-manifolds.md`. Tau Ceti has the milestone *Relative
+Moser theorem with prescribed first derivative* in full, as
+`TauCeti.SmoothTwoForm.exists_diffeomorph_opens_of_eq_along`. It also has
+the charts of the Darboux milestone, as
+`TauCeti.SmoothTwoForm.exists_darbouxChart_mvfderiv_eq`; this part adds
+the rest of that milestone. They follow McDuff–Salamon
 [McDuffSalamon2017], §3.2 (Lemma 3.2.1, Theorem 3.2.2, Corollary 3.2.3,
 Theorem 3.2.4 and Exercise 3.2.6), with the stronger first-order
 conclusion of the relative theorem from the authors' errata
@@ -57,32 +61,15 @@ written out in the Lean statements, as Tau Ceti writes it.
   manifold, with a compact or non-compact source and a closed or non-closed
   image. Its tube comes from Tau Ceti's tubular neighbourhood theorem. Its
   primitive vanishes along `f(Q)`, and its first jet vanishes where the form
-  does. The Moser flow is then not complete. The relative theorem works on
-  the open set of points whose trajectory exists up to time one, which is
-  the source of Tau Ceti's `TauCeti.timeDependentFlowPartialDiffeomorph`,
-  and uses the local versions of Moser's principle
-  (`TauCeti.mpullback_timeDependentFlowOf_mpullback_prodMk_apply_eq_of_mem`)
-  and of the first-jet statement
-  (`TauCeti.mfderiv_timeDependentFlowOf_eq_id_of_forall_eq_zero`), which need
-  no completeness. *Symplectic neighbourhoods* uses the theorem of
-  `Relative.lean` and Tau Ceti's tubular neighbourhoods
+  does. Tau Ceti's relative theorem with prescribed first derivative,
+  `TauCeti.SmoothTwoForm.exists_diffeomorph_opens_of_eq_along`, already
+  holds for a non-compact `Q`. *Symplectic neighbourhoods* uses Tau Ceti's
+  `TauCeti.SmoothTwoForm.exists_diffeomorph_opens_mfderiv_eq_of_eval₂_eq`
+  and Tau Ceti's tubular neighbourhoods
   (`Geometry/Manifold/TubularNeighborhood/`) directly.
 
 Further choices of this design:
 
-- **The relative theorem has no closedness hypothesis.** The milestone
-  assumes a properly embedded submanifold. The proof above does not use
-  this, so the library's theorem is stated for every embedded submanifold.
-  That is more general than the plan, and needs no entry in `ERRATA.md`.
-- **Darboux charts with a prescribed derivative.** These come from Tau
-  Ceti's Darboux charts and not from the relative theorem for a point. Take
-  a Tau Ceti chart `χ` with `χ p = 0` that pulls some constant form back to
-  `ω`. Its derivative at `p` is a linear symplectomorphism. So
-  `B := A ∘ (dχ_p)⁻¹` is a linear symplectomorphism, and `B ∘ χ` is a
-  Darboux chart with derivative `A` at `p`. The derivative is prescribed
-  only at the centre, and only a linear map is composed, so this is the
-  milestone with no Moser step. The plan's route through the relative
-  theorem is not needed.
 - **Fixing a submanifold, with a weaker hypothesis.** The milestone assumes
   a primitive `σ` of `ω₁ - ω₀` with `f^*σ = 0`. The proof needs only
   `f^*ω₁ = f^*ω₀`, together with closedness. Tau Ceti's relative primitive
@@ -91,14 +78,7 @@ Further choices of this design:
   with a function `F` built in tubular coordinates. The general theorem
   takes `f^*ω₁ = f^*ω₀`. The milestone is its corollary in the plan's form,
   since `f^*(dσ) = d(f^*σ) = 0`.
-- **Two fields, two time parametrizations.** The relative theorem needs
-  only the time-one map. It runs along the path
-  $\sigma_0+c(t)(\sigma_1-\sigma_0)$ with `c = Real.smoothTransition`, as
-  Tau Ceti's relative theorem does. Then $c(t)\in[0,1]$ for every real
-  `t`, so on the open set where the whole segment is nondegenerate every
-  slice is nondegenerate. Tau Ceti's public
-  `TauCeti.SmoothTwoForm.contMDiff_interiorEquiv_symm_mpullback_prodMk`
-  then gives a smooth Moser field, and no cutoff is needed. The theorem
+- **A cut-off field with no time reparametrization.** The theorem
   fixing a submanifold needs $\psi_t^*\omega_t=\omega_0$ for every
   $t\in[0,1]$, so it cannot use a time reparametrization that is flat at
   the ends (see *Manifolds, families and signs*). It runs along the path
@@ -132,13 +112,12 @@ change different lines.
 | `Geometry/Manifold/DifferentialForm/Smooth.lean` | `TauCeti.SmoothForm.bilinFormAt` of sums, real multiples, zero, negatives and differences of two-forms; `TauCeti.SmoothForm.funSMulₗ` under sums and constants of functions and under pullback | — |
 | `Geometry/Manifold/LocalDiffeomorph/MFDeriv.lean` | the differential of the inverse of a partial diffeomorphism at a point of its target, as a continuous linear equivalence (`PartialDiffeomorph.mfderivSymmEquiv`) | 5 |
 | `Geometry/Manifold/TubularNeighborhood/RelativePoincare.lean` | a primitive of the difference of two closed forms with the same pullback to `f(Q)`, as a smooth form on a tube around `f(Q)` | — |
-| `Geometry/Symplectic/Manifold/Darboux.lean` | Darboux charts with prescribed derivative, symplectic transitions, the milestone | 5 |
+| `Geometry/Symplectic/Manifold/Darboux.lean` | Darboux charts followed by linear symplectomorphisms, symplectic transitions | 5 |
 | `Geometry/Symplectic/Manifold/Family.lean` | openness of nondegeneracy for families and segments of two-forms | 1 |
 | `Geometry/Symplectic/Manifold/Flat.lean` | inverse flat maps of covector fields smooth only near a set | 1 |
 | `Geometry/Symplectic/Manifold/TwoForm.lean` | a smooth map whose differential at a point is a linear symplectomorphism for two nondegenerate two-forms pulls the second back to the first at that point (`TauCeti.SmoothTwoForm.coe_mpullback_apply_eq_of_mfderiv_eq`) | — |
 | `Geometry/Symplectic/Moser/Field.lean` | `moserField`, the cut-off Moser field of a family of two-forms | 3 |
 | `Geometry/Symplectic/Moser/Isotopy.lean` | the Moser isotopy fixing a compact submanifold, the milestone | 4 |
-| `Geometry/Symplectic/Moser/Relative.lean` | the relative Moser theorem with prescribed first derivative, the milestone | 2 |
 | `Geometry/Symplectic/Moser/Stability.lean` | Moser stability, the milestone | 6 |
 
 ### `Geometry/Symplectic/Manifold/Family.lean`
@@ -157,13 +136,6 @@ two-forms. It is in the namespace `TauCeti.SmoothTwoForm`.
   `σ₀ σ₁ : SmoothTwoForm I M`, the set of `p : ℝ × M` at which
   `σ₀ + p.1 • (σ₁ - σ₀)` has an invertible flat map at `p.2` is open. It is
   the previous lemma for `SmoothForm.lineMapFamily σ₀ σ₁ contDiff_id`.
-- `isOpen_setOfPred_forall_mem_Icc_nondegenerate`: for `σ₀ σ₁ : SmoothTwoForm I M`,
-  the set
-  `{x | ∀ s ∈ Icc (0 : ℝ) 1, ((σ₀ + s • (σ₁ - σ₀)).bilinFormAt x).Nondegenerate}`
-  is open. The proof starts from
-  `isOpen_setOfPred_isInvertible_flat_add_smul_sub` and applies Mathlib's
-  `generalized_tube_lemma` over `isCompact_Icc`, using
-  `isInvertible_flat_iff` to pass between the flat map and nondegeneracy.
 
 ### `Geometry/Manifold/DifferentialForm/Pullback/Family.lean`
 
@@ -243,8 +215,8 @@ extends a primitive from an open subset with the lemmas of
   open `O ⊇ range f`, a tube `W` with `range f ⊆ W ⊆ O` and
   `β : SmoothForm I W F k` with `dβ` the difference of the restrictions of
   `η₁` and `η₀` to `W`. It vanishes at every `f q`, and its chart expression
-  has zero derivative at each `f q` where `η₁` and `η₀` agree. Step 1 of
-  `Relative.lean` and of `Isotopy.lean` both use it.
+  has zero derivative at each `f q` where `η₁` and `η₀` agree. `Isotopy.lean`
+  uses it through `exists_smoothForm_relative_primitive_sub_eq_zero_of_eqOn`.
 
 ### `Geometry/Symplectic/Manifold/Flat.lean`
 
@@ -273,61 +245,11 @@ except the second:
   `m ↦ ⟨b m, ((σ m).flat (b m)).inverse (c m)⟩` into the tangent bundle is
   `C^n` at `m₀`. `contMDiffAt_moserField` uses it along `Prod.snd`.
 
-### `Geometry/Symplectic/Moser/Relative.lean`
+### The relative Moser theorem with prescribed first derivative
 
-In the namespace `TauCeti.SmoothEmbedding`. The milestone's name is that of Tau Ceti's
-compact theorem `TauCeti.SmoothTwoForm.exists_diffeomorph_opens_of_eq_along`,
-in another namespace. It generalizes that theorem and would replace it
-upstream. It is reached by dot notation on `f`, as the relative primitive
-is.
-
-```lean
-theorem exists_diffeomorph_opens_of_eq_along (f : SmoothEmbedding J I ∞ Q M)
-    {σ₀ σ₁ : SmoothTwoForm I M} (h₀ : σ₀.IsClosed) (h₁ : σ₁.IsClosed)
-    (hnd : ∀ q, (σ₀.bilinFormAt (f q)).Nondegenerate)
-    (heq : ∀ q, σ₁.val (f q) = σ₀.val (f q)) :
-    ∃ (U₀ U₁ : Opens M) (φ : U₀ ≃ₘ⟮I, I⟯ U₁),
-      (∀ q, ∃ h : f q ∈ U₀, (φ ⟨f q, h⟩ : M) = f q ∧
-        mfderiv I I φ ⟨f q, h⟩ = ContinuousLinearMap.id ℝ (TangentSpace I (⟨f q, h⟩ : U₀))) ∧
-      SmoothForm.mpullback φ φ.contMDiff
-          (SmoothForm.mpullback (Subtype.val : U₁ → M) contMDiff_subtypeVal σ₁) =
-        SmoothForm.mpullback (Subtype.val : U₀ → M) contMDiff_subtypeVal σ₀
-```
-
-Milestone: *Relative Moser theorem with prescribed first derivative*. `Q` is
-not assumed compact, and `range f` is not assumed closed (see *Decisions*).
-The source is `Q` with its own topology, so an injectively immersed
-submanifold that is not embedded is excluded.
-
-Proof, in four steps.
-
-1. *Primitive.* `f.exists_isSmoothForm_relative_primitive` with `O = univ`
-   gives a tube `W ⊇ range f` and a smooth `β` on `W`. It has
-   `dβ = (σ₁ - σ₀)|_W`, it vanishes at `f q`, and its first jet is zero
-   there, because `heq` makes `σ₁ - σ₀` vanish at `f q`. The closedness
-   input is `h₁.sub h₀`. The pullback `f^*(σ₁ - σ₀)` vanishes by `heq`.
-2. *Nondegeneracy region.* `N := W ∩ {x | ∀ s ∈ Icc 0 1, …}` is open by
-   `isOpen_setOfPred_forall_mem_Icc_nondegenerate`. It contains `range f`,
-   because along `f(Q)` every point of the segment is `σ₀`
-   (Tau Ceti's `bilinFormAt_add_smul_sub_of_eq`, in
-   `Manifold/RelativeMoser.lean`).
-3. *Moser flow.* Tau Ceti's
-   `SmoothTwoForm.exists_partialDiffeomorph_fix_mpullback_eq_of_opens`, on
-   `N` with `β`, gives a partial diffeomorphism `Φ` of `M`, the time-one
-   map of the Moser field without cutoff. Its source contains `f(Q)`,
-   where `β` vanishes, `Φ` fixes `f(Q)` with identity differential there,
-   since `β` has zero first jet, and `Φ^* σ₁ = σ₀` on its source.
-4. *Reading in `M`.* Tau Ceti's `PartialDiffeomorph.toDiffeomorphSourceTarget`
-   makes `Φ` a diffeomorphism `φ` between the opens `U₀`, `U₁` of `M`
-   given by its source and target, and
-   `SmoothForm.mpullback_toDiffeomorphSourceTarget_eq_iff` gives the
-   pull-back. The differential is compared through Tau Ceti's
-   `Manifold.mfderiv_eq_id_iff_of_comp_subtype_val`.
-
-The module docstring credits Tau Ceti's
-`TauCeti.SmoothTwoForm.exists_diffeomorph_fix_embedding_eventually_mpullback_eq`
-and `exists_diffeomorph_opens_of_eq_along`, whose proofs this one adapts to
-the local flow.
+Milestone: *Relative Moser theorem with prescribed first derivative*. It is
+Tau Ceti's `TauCeti.SmoothTwoForm.exists_diffeomorph_opens_of_eq_along`,
+which does not assume `Q` compact or `range f` closed.
 
 ### `Geometry/Symplectic/Moser/Field.lean`
 
@@ -484,28 +406,13 @@ The file has the name of Tau Ceti's file. It is in the namespace
 `form₀ : TauCeti.SymplecticForm F`. For the plan's statement, `F` is
 `StdSpace (Fin n)` and `form₀` is `stdForm (Fin n)`.
 
-```lean
-theorem IsSymplectic.exists_darbouxChart_mvfderiv_eq {ω : SmoothTwoForm I M}
-    (hω : ω.IsSymplectic) (form₀ : SymplecticForm F) {p : M} (A : TangentSpace I p ≃L[ℝ] F)
-    (hA : ∀ v w, form₀ (A v) (A w) = ω.eval₂ p v w) :
-    ∃ chart : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞,
-      p ∈ chart.source ∧ chart p = 0 ∧ mvfderiv I chart p = A.toContinuousLinearMap ∧
-      ∀ x ∈ chart.source, ∀ v w : TangentSpace I x,
-        ω.eval₂ x v w = form₀ (mvfderiv I chart x v) (mvfderiv I chart x w)
-```
-
-It is the corollary, for `[BoundarylessManifold I M]`, of Tau Ceti's
-`exists_darbouxChart_mvfderiv_eq_of_isInteriorPoint`, which assumes only
-`ω.IsClosed` and `I.IsInteriorPoint p`, as Tau Ceti's
-`exists_darbouxChart_of_nondegenerate_of_isInteriorPoint` does: `hA` makes
-`ω` nondegenerate at `p`.
-
-Milestone: *Darboux theorem with prescribed derivative*. The milestone's
-other two conclusions are the transition lemma below, and, for charts into
-`StdSpace (Fin n)` at every point, this theorem at each point with `A` from
-the linear Darboux theorem `exists_isSymplectomorphism_stdForm`. The
-docstring names both. Take Tau Ceti's chart `χ` for some constant form on
-`E`, and compose with `A ∘ (mvfderiv I χ p)⁻¹` as in *Decisions*. The
+Milestone: *Darboux theorem with prescribed derivative*. It is Tau Ceti's
+`exists_darbouxChart_mvfderiv_eq`, for a closed form on a boundaryless
+manifold, with `exists_darbouxChart_mvfderiv_eq_of_isInteriorPoint` at an
+interior point. The milestone's other two conclusions are the transition
+lemma below, and, for charts into `StdSpace (Fin n)` at every point, that
+theorem at each point with `A` from the linear Darboux theorem
+`exists_isSymplectomorphism_stdForm`. The
 composition with a linear symplectomorphism is Tau Ceti's private
 `trans_toDiffeomorph_darboux` (`chart.trans L.toDiffeomorph.toPartialDiffeomorph`).
 This file restates it as a public lemma, `trans_toDiffeomorph_darbouxChart`,
@@ -592,7 +499,7 @@ It gives `ψ : ℝ → M ≃ₘ⟮I, I⟯ M`, which item 3 restricts to `Ψ`.
 ## What the part uses
 
 - Tau Ceti, Moser and Darboux: `TauCeti.SmoothTwoForm.exists_isotopy_mpullback_eq`,
-  `exists_diffeomorph_opens_of_eq_along` (as the model for `Relative.lean`),
+  `exists_diffeomorph_opens_of_eq_along`,
   `IsSymplectic.exists_darbouxChart_of_symplecticForm`,
   `IsSymplectic.mlieDerivForm_interiorEquiv_symm`,
   `contMDiff_interiorEquiv_symm_mpullback_prodMk`,
@@ -634,11 +541,12 @@ It gives `ψ : ℝ → M ≃ₘ⟮I, I⟯ M`, which item 3 restricts to `Ψ`.
   of `Darboux.lean`. The general statement does not mention it.
 
 Mathlib and Tau Ceti were searched, at the pinned versions, for each result
-above. Tau Ceti has the compact relative theorem, ordinary Darboux charts,
-Moser's theorem over `ℝ` with given primitives, and the time-one relative
-theorem. The non-compact relative theorem, Darboux charts with a prescribed
-derivative, symplectic transition derivatives, Moser isotopies for every
-time, and stability for cohomologous families over $[0,1]$ are not there.
+above. Tau Ceti has the relative theorem with prescribed first derivative
+for compact and non-compact submanifolds, Darboux charts with and without a
+prescribed derivative, Moser's theorem over `ℝ` with given primitives, and
+the time-one relative theorem. Symplectic transition derivatives, Moser
+isotopies for every time, and stability for cohomologous families over
+$[0,1]$ are not there.
 The pieces that Tau Ceti has only as `private` steps (`moserField`,
 `exists_isOpen_isInvertible_flat`, `trans_toDiffeomorph_darboux`) are made public here, in a more general form,
 and credited.

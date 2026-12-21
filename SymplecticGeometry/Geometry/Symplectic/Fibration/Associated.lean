@@ -166,8 +166,7 @@ public section
 noncomputable section
 
 open Bundle Manifold MulOpposite TauCeti TauCeti.Lie
-open TauCeti.PrincipalBundle (IsConnectionForm preferredSection
-  mdifferentiableAt_preferredSection_of_mem_baseSet)
+open TauCeti.PrincipalBundle (IsConnectionForm preferredSection)
 open scoped Manifold ContDiff Topology
 
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
@@ -976,8 +975,6 @@ theorem IsCircleConnectionForm.associatedForm_trivAt_symm_apply
                 ![mfderiv IB (IB.prod (𝓡 1)) (preferredSection Circle P b) y.1 v₂.1] •
               fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator y.2] +
         μ y.2 circleLieGenerator * hα.curvature.val y.1 ![v₁.1, v₂.1] := by
-  have hs :=
-    mdifferentiableAt_preferredSection_of_mem_baseSet (IB := IB) (IG := 𝓡 1) (n := ∞) (by simp) hy
   rw [SymplecticGeometry.associatedForm_trivAt_symm_apply hμ hσG _ hy, hα.weinsteinForm_apply hμ]
   simp only [add_apply, smul_apply,
     ContinuousAlternatingMap.compContinuousLinearMap_apply, Matrix.comp_vec2,
@@ -988,22 +985,15 @@ theorem IsCircleConnectionForm.associatedForm_trivAt_symm_apply
     ext i
     fin_cases i <;> simp
   · -- The curvature term: the derivative of the projection after `ds` is the identity.
-    -- Tau Ceti's lemmas on sections are stated for `fun y ↦ homeomorph ⟨y, τ y⟩`.
-    have hsec : preferredSection Circle P b =ᶠ[𝓝 y.1] fun y ↦
-        ManifoldTotalSpace.homeomorph Circle P ⟨y, PrincipalBundle.localSection Circle P b y⟩ :=
-      .of_eq (PrincipalBundle.preferredSection_eq_homeomorph_mk_localSection Circle P b)
-    replace hs := hs.congr_of_eventuallyEq hsec.symm
-    rw [SmoothForm.coe_mpullback, TauCeti.mpullback_apply, hsec.mfderiv_eq, hsec.eq_of_nhds]
+    rw [SmoothForm.coe_mpullback, TauCeti.mpullback_apply]
     congr 1
     refine (congrArg (hα.curvature.val _) ?_).trans (congrArg
-      (fun z : B ↦ hα.curvature.val z ![v₁.1, v₂.1])
-      (congrFun (ManifoldTotalSpace.proj_comp_homeomorph_mk
-        (PrincipalBundle.localSection Circle P b)) y.1))
+      (fun z : B ↦ hα.curvature.val z ![v₁.1, v₂.1]) (PrincipalBundle.proj_preferredSection hy))
     funext i
     rw [ManifoldTotalSpace.coe_projContMDiffMap]
     -- What is left is `v = v`, its two sides typed in the tangent spaces at `π (s b')` and at
     -- `b'`, which are both the model space `EB`.
-    fin_cases i <;> simp [ManifoldTotalSpace.mfderiv_proj_mfderiv_section_apply hs] <;> rfl
+    fin_cases i <;> simp [PrincipalBundle.mfderiv_proj_mfderiv_preferredSection hy] <;> rfl
 
 /-- **The associated form of a circle bundle through the derivative of a chart.** Let `α` be a
 circle connection form on a principal `Circle`-bundle `P`, `ξ₀ = circleLieGenerator`, `e` the chart

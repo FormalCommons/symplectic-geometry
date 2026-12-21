@@ -183,7 +183,7 @@ theorem hasFDerivAt_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘(ℝ, E) 
       (extChartAt 𝓘(ℝ, E) c c)) (t : ℝ) :
     HasFDerivAt (q ∘ negGradientFlow g hf t ∘ q.symm) (exp (t • A)) (q c) :=
   q.hasFDerivAt_comp_comp_symm_of_extChartAt (negGradientFlow_eq_self g hf hc t)
-    ((negGradientFlow g hf).continuous continuous_const continuous_id).continuousAt
+    ((negGradientFlow g hf).continuous_toFun _).continuousAt
     (hasFDerivAt_extChartAt_comp_negGradientFlow_comp_symm g hf hc hA t) hcq hqd
 
 /-- **The variational equation of the time maps of the negative gradient flow in a chart.** Let
