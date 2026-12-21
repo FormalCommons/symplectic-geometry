@@ -725,8 +725,7 @@ in `f *ᵖ TM`: near each point `b` it is, in the trivializations at `b`, the ch
 charts at `b` and `f b` (`inCoordinates_inhomogeneousManifoldCauchyRiemannLinearization`), which
 is smooth (`contDiffOn_inhomogeneousCauchyRiemannDeriv_writtenInExtChartAt`). -/
 theorem contMDiff_inhomogeneousManifoldCauchyRiemannLinearization (ν : SmoothTerm)
-    (hf : ∀ x, cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x +
-      ν.val.tangentHom (x, f x) = 0)
+    (hf : ∀ x, SolvesInhomogeneousCauchyRiemannAt ν f x)
     {ξ : ∀ y : S, V y} (hξ : ContMDiff 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, E)) ∞
       (fun y ↦ TotalSpace.mk' E (E := V) y (ξ y))) :
     ContMDiff 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, ℂ →L[ℝ] E)) ∞
@@ -886,8 +885,7 @@ is Tau Ceti's `TauCeti.contMDiffCovariantDerivativeOn_linearizedCauchyRiemannOpe
 solves the inhomogeneous equation and the operator has the extra term of `ν`. -/
 theorem contMDiffCovariantDerivativeOn_inhomogeneousLinearizedCauchyRiemannOperator
     (ν : SmoothTerm)
-    (hf : ∀ x, cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x +
-      ν.val.tangentHom (x, f x) = 0) :
+    (hf : ∀ x, SolvesInhomogeneousCauchyRiemannAt ν f x) :
     ContMDiffCovariantDerivativeOn G ∞ (inhomogeneousLinearizedCauchyRiemannOperator f J ν)
       Set.univ where
   contMDiff {ξ} hξ := by
