@@ -9,7 +9,7 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Iso
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
-import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
+public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 
@@ -25,6 +25,9 @@ curve.
 
 ## Main definitions
 
+* `TauCeti.NodalGluing.Iso.toRealDiffeomorph e`: `e` as a smooth diffeomorphism of the
+  normalizations for the real models `𝓘(ℝ, ℂ)`, the restriction of scalars
+  `Diffeomorph.restrictScalars'` of the biholomorphism underlying `e`.
 * `TauCeti.NodalGluing.Iso.realMFDeriv e z`: the derivative of `e` at `z`, as a real-linear map
   from the tangent space of the component of `z` to that of the component of `e z`.
 
@@ -53,7 +56,7 @@ curve.
   precomposed with `e` and its derivative, has antilinear values along `u₀`.
 
 The two inverse lemmas are Tau Ceti's `Diffeomorph.mfderiv_symm_apply_mfderiv_apply` for the real
-diffeomorphism `Diffeomorph.restrictScalars'` that underlies `e`, and the commutation with `i` is
+diffeomorphism `TauCeti.NodalGluing.Iso.toRealDiffeomorph e`, and the commutation with `i` is
 Tau Ceti's `MDifferentiableAt.mfderiv_modelWithCornersSelf_smul`. Invertibility is Mathlib's
 `Diffeomorph.isInvertible_mfderiv` for the same real diffeomorphism.
 
@@ -80,6 +83,49 @@ namespace TauCeti.NodalGluing.Iso
 
 variable (e : Iso 𝓘(ℂ) ∞ d d')
 
+/-- An isomorphism of nodal curves as a smooth diffeomorphism of the normalizations, the
+components being read as real surfaces modelled on `𝓘(ℝ, ℂ)`. -/
+def toRealDiffeomorph : (Σ i, C i) ≃ₘ^∞⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ (Σ j, C' j) :=
+  e.toDiffeomorph.restrictScalars' ℝ
+
+/-- The definition of the real diffeomorphism of an isomorphism of nodal curves. -/
+theorem toRealDiffeomorph_def : e.toRealDiffeomorph = e.toDiffeomorph.restrictScalars' ℝ :=
+  (rfl)
+
+/-- The real diffeomorphism of an isomorphism of nodal curves has the same underlying map. -/
+@[simp]
+theorem coe_toRealDiffeomorph : ⇑e.toRealDiffeomorph = e := by
+  rw [toRealDiffeomorph_def, Diffeomorph.coe_restrictScalars', coe_toDiffeomorph]
+
+/-- The real diffeomorphism of the inverse of an isomorphism of nodal curves is the inverse of
+its real diffeomorphism. -/
+@[simp]
+theorem symm_toRealDiffeomorph : e.symm.toRealDiffeomorph = e.toRealDiffeomorph.symm := by
+  rw [toRealDiffeomorph_def, toRealDiffeomorph_def, Diffeomorph.restrictScalars'_symm,
+    symm_toDiffeomorph]
+
+/-- The inverse of the real diffeomorphism of an isomorphism of nodal curves has the same
+underlying map as the inverse isomorphism. -/
+@[simp]
+theorem coe_toRealDiffeomorph_symm : ⇑e.toRealDiffeomorph.symm = e.symm := by
+  rw [← symm_toRealDiffeomorph, coe_toRealDiffeomorph]
+
+/-- The real diffeomorphism of the identity isomorphism is the identity. -/
+@[simp]
+theorem refl_toRealDiffeomorph :
+    (Iso.refl 𝓘(ℂ) ∞ d).toRealDiffeomorph = Diffeomorph.refl 𝓘(ℝ, ℂ) (Σ i, C i) ∞ := by
+  rw [toRealDiffeomorph_def, refl_toDiffeomorph, Diffeomorph.restrictScalars'_refl]
+
+/-- The real diffeomorphism of a composition of isomorphisms of nodal curves is the composition
+of their real diffeomorphisms. -/
+@[simp]
+theorem trans_toRealDiffeomorph {ι'' Flag'' : Type*} {C'' : ι'' → Type*}
+    [∀ i, TopologicalSpace (C'' i)] [∀ i, ChartedSpace ℂ (C'' i)]
+    {d'' : NodalGluing.FlagPairData ι'' Flag'' C''} (e' : Iso 𝓘(ℂ) ∞ d' d'') :
+    (e.trans e').toRealDiffeomorph = e.toRealDiffeomorph.trans e'.toRealDiffeomorph := by
+  rw [toRealDiffeomorph_def, toRealDiffeomorph_def, toRealDiffeomorph_def, trans_toDiffeomorph,
+    Diffeomorph.restrictScalars'_trans]
+
 /-- The derivative of an isomorphism of nodal curves `e` at a point `z` of the normalization, as a
 real-linear map from the tangent space of the component of `z` to that of the component of `e z`,
 the components being read as real surfaces. It is the real manifold derivative of `e` on the
@@ -96,12 +142,12 @@ theorem realMFDeriv_def (z : Σ i, C i) :
 /-- An isomorphism of nodal curves is smooth on the normalizations, the components being read as
 real surfaces. -/
 theorem contMDiff_real : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ e := by
-  simpa using (e.toDiffeomorph.restrictScalars' ℝ).contMDiff
+  simpa using e.toRealDiffeomorph.contMDiff
 
 /-- An isomorphism of nodal curves is a local diffeomorphism at each point of the normalization,
 the components being read as real surfaces. -/
 theorem isLocalDiffeomorph_real : IsLocalDiffeomorph 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ e := by
-  simpa using (e.toDiffeomorph.restrictScalars' ℝ).isLocalDiffeomorph
+  simpa using e.toRealDiffeomorph.isLocalDiffeomorph
 
 /-- An isomorphism of nodal curves is real differentiable on the normalizations. -/
 theorem mdifferentiableAt_real (z : Σ i, C i) : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e z :=
@@ -121,22 +167,18 @@ of the isomorphism at `z`. -/
 @[simp]
 theorem realMFDeriv_symm_apply_realMFDeriv (z : Σ i, C i) (v : TangentSpace 𝓘(ℝ, ℂ) z.2) :
     e.symm.realMFDeriv (e z) (e.realMFDeriv z v) = v := by
-  have h := (e.toDiffeomorph.restrictScalars' ℝ).mfderiv_symm_apply_mfderiv_apply (by simp) z v
-  rw [Diffeomorph.restrictScalars'_symm, Diffeomorph.coe_restrictScalars',
-    Diffeomorph.coe_restrictScalars', ← symm_toDiffeomorph, coe_toDiffeomorph,
-    coe_toDiffeomorph] at h
-  rwa [realMFDeriv_def, realMFDeriv_def]
+  have h := e.toRealDiffeomorph.mfderiv_symm_apply_mfderiv_apply (by simp) z v
+  rwa [coe_toRealDiffeomorph_symm, coe_toRealDiffeomorph, ← realMFDeriv_def,
+    ← realMFDeriv_def] at h
 
 /-- The derivative of an isomorphism of nodal curves at `e.symm w` undoes the derivative of its
 inverse at `w`. -/
 @[simp]
 theorem realMFDeriv_realMFDeriv_symm_apply (w : Σ i, C' i) (v : TangentSpace 𝓘(ℝ, ℂ) w.2) :
     e.realMFDeriv (e.symm w) (e.symm.realMFDeriv w v) = v := by
-  have h := (e.toDiffeomorph.restrictScalars' ℝ).symm.mfderiv_symm_apply_mfderiv_apply (by simp) w v
-  rw [Diffeomorph.symm_symm, Diffeomorph.restrictScalars'_symm, Diffeomorph.coe_restrictScalars',
-    Diffeomorph.coe_restrictScalars', ← symm_toDiffeomorph, coe_toDiffeomorph,
-    coe_toDiffeomorph] at h
-  rwa [realMFDeriv_def, realMFDeriv_def]
+  have h := e.toRealDiffeomorph.symm.mfderiv_symm_apply_mfderiv_apply (by simp) w v
+  rwa [Diffeomorph.symm_symm, coe_toRealDiffeomorph_symm, coe_toRealDiffeomorph,
+    ← realMFDeriv_def, ← realMFDeriv_def] at h
 
 /-- A family `A` of real-linear maps out of the tangent spaces of the normalization, with values
 in the tangent spaces of a manifold `M` along a map `f`, takes the same value at `e.symm (e z)` on
@@ -156,9 +198,8 @@ theorem apply_realMFDeriv_symm_apply_realMFDeriv {E' H' M : Type*} [NormedAddCom
 
 /-- The real derivative of an isomorphism of nodal curves at any point is invertible. -/
 theorem isInvertible_realMFDeriv (z : Σ i, C i) : (e.realMFDeriv z).IsInvertible := by
-  have h := (e.toDiffeomorph.restrictScalars' ℝ).isInvertible_mfderiv (by simp) (x := z)
-  rw [Diffeomorph.coe_restrictScalars', coe_toDiffeomorph] at h
-  rwa [realMFDeriv_def]
+  have h := e.toRealDiffeomorph.isInvertible_mfderiv (by simp) (x := z)
+  rwa [coe_toRealDiffeomorph, ← realMFDeriv_def] at h
 
 /-- Precomposition with the derivative of an isomorphism of nodal curves at `z` is injective,
 since that derivative is onto. -/

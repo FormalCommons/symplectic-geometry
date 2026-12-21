@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 import SymplecticGeometry.Analysis.ODE.ExpComparison
 import SymplecticGeometry.Geometry.Manifold.Flow.Linearization
