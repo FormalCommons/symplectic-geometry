@@ -36,7 +36,8 @@ Followed by the swap of the factors, a normal slice chart is a slice chart onto 
 `SymplecticGeometry.IsNormalCoordinate.chartedSpace`, a `ChartedSpace H'` structure on `C` whose
 chart at `x` reads `y ↦ (e y).2` (`SymplecticGeometry.IsNormalCoordinate.chartAt_apply`). For it,
 the manifold interior and boundary of `C` are the traces on `C` of those of `T`
-(`SymplecticGeometry.IsNormalCoordinate.interior_eq` and `boundary_eq`).
+(`SymplecticGeometry.IsNormalCoordinate.interior_eq` and `boundary_eq`), and the inclusion of the
+interior of `C` into that of `T` is `SymplecticGeometry.IsNormalCoordinate.interiorInclusion`.
 
 The product `F × H'`, with its product charts, with normal coordinate `Prod.fst` and slice
 `{0} × H'`, is an example (`SymplecticGeometry.isNormalCoordinate_fst`); for the half-space
@@ -196,6 +197,21 @@ theorem boundary_eq :
   let := h.chartedSpace
   rw [← ModelWithCorners.compl_interior, ← ModelWithCorners.compl_interior, h.interior_eq,
     preimage_compl]
+
+/-- **The inclusion of the interior of the slice into the interior of `T`**, for the charts
+`chartedSpace` of the slice: a point of the manifold interior of `C` lies in the manifold interior
+of `T` (`IsNormalCoordinate.mem_interior_iff`). -/
+@[expose] def interiorInclusion :
+    C(@ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace, I.interior T) where
+  toFun x := ⟨x.val.val, (h.mem_interior_iff x.val).1 x.property⟩
+  continuous_toFun := by fun_prop
+
+/-- The inclusion of the interior of the slice into the interior of `T` sends a point to itself. -/
+@[simp]
+theorem coe_interiorInclusion_apply
+    (x : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace) :
+    (h.interiorInclusion x : T) = x :=
+  (rfl)
 
 end IsNormalCoordinate
 
