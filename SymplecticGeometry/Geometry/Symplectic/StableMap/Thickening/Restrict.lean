@@ -35,6 +35,10 @@ thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
   of `B`. It is inverse to `ThickenedMap.restrictHom`, so the endomorphism monoids of `x` and of
   its restriction are isomorphic (`ThickenedMap.endRestrictMulEquiv`), and `x` has finite
   automorphism group exactly when its restriction has (`ThickenedMap.finite_aut_restrict_iff`).
+* `ThickenedMap.exists_isIsomorphic_smul_of_isIsomorphic_restrict`: two `B`-thickened maps with
+  isomorphic restrictions to `A` differ, up to isomorphism, by the action of a family of elements
+  of the groups of the data of `B` that is trivial on `A`; at a datum of `B \ A`, it is the
+  element of the group of its chart given by `CurveChart.exists_smul_fibreHomeomorph_eq`.
 * `ThickenedMap.finite_aut_restrict`: for any `A`, empty or not, the restriction of a thickened
   map with finite automorphism group has finite automorphism group.
 
@@ -298,6 +302,45 @@ theorem finite_aut_restrict (hx' : Finite (Aut x)) : Finite (Aut (x.restrict h h
     · rw [finite_aut_iff_of_empty, restrict_toSmoothNodalMap]
       exact x.finite_isotropy hB
   · exact (finite_aut_restrict_iff h hx hA).mpr hx'
+
+/-! ### Isomorphic restrictions -/
+
+variable (hx hy) in
+/-- **Thickened maps with isomorphic restrictions differ by the groups of the forgotten data**:
+if the restrictions to `A` of two `B`-thickened maps `x` and `y` are isomorphic, then for some
+family `γ` of elements of the groups of the data of `B`, trivial at the data of `A`, `γ • x` is
+isomorphic to `y`. -/
+theorem exists_isIsomorphic_smul_of_isIsomorphic_restrict
+    (hxy : IsIsomorphic (x.restrict h hx) (y.restrict h hy)) :
+    ∃ γ : (α : B) → α.val.Γ, Finset.restrict₂ (π := fun α : Datum I M g n ↦ α.Γ) h γ = 1 ∧
+      IsIsomorphic (γ • x) y := by
+  obtain ⟨hp, he, f, hf⟩ := isIsomorphic_iff.mp hxy
+  have key : ∀ α : B, ∃ δ : α.val.Γ, (α.val ∈ A → δ = 1) ∧ ∀ w, y.chartPoint α
+      (DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) f.hom w) =
+        δ • x.chartPoint α w := by
+    intro α
+    by_cases hα : α.val ∈ A
+    · refine ⟨1, fun _ ↦ rfl, fun w ↦ ?_⟩
+      rw [one_smul]
+      exact (chartPoint_restrict h y hy ⟨α, hα⟩ _).symm.trans
+        ((hf ⟨α, hα⟩ w).trans (chartPoint_restrict h x hx ⟨α, hα⟩ w))
+    · obtain ⟨δ, -, hδ⟩ := exists_chartPoint_apply_eq_smul (x := x) (y := y) f.hom
+        (AuxiliaryMarkedCurve.val_comp_hom f) α
+      exact ⟨δ, fun hα' ↦ absurd hα' hα, hδ⟩
+  choose γ hγA hγ using key
+  -- `f` relates the restrictions, whose curves and maps are those of `x` and `y`, so it is also an
+  -- arrow from `(γ • x).toElements`, whose curve and map are those of `x`, to `y.toElements`.
+  refine ⟨γ, funext fun α ↦ by
+    simpa only [Finset.restrict₂_def, Pi.one_apply] using hγA _ α.property,
+    isIsomorphic_iff.mpr
+      ⟨by rw [smul_p]; simpa only [restrict_p] using hp, funext fun α ↦ ?_, f, fun α w ↦ ?_⟩⟩
+  · rw [smul_e]
+    by_cases hα : α.val ∈ A
+    · rw [hγA α hα, map_one, one_apply_eq_self]
+      simpa only [restrict_e] using congrFun he ⟨α, hα⟩
+    · rw [hx α hα, hy α hα, map_zero]
+  · rw [chartPoint_smul]
+    exact hγ α w
 
 end ThickenedMap
 

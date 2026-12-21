@@ -3968,11 +3968,22 @@ Palais1960.
   zero, and `design/homotopy-k-sheaves.md` states the milestone in that
   form: `SymplecticGeometry.relativeConeHomologyIsoCompactCoverCechCohomology`
   and `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology` take
-  values in the compact-cover Čech cohomology of `OnePoint X`. Lemma A.4.7
-  is proved neither here nor in Tau Ceti, whose
-  `TopologicalSpace.Opens.compactSupportCechCohomologyExtendByZero` is the
-  map but is not shown to be an isomorphism, so the milestone is not
-  related to Pardon's form, `TauCeti.Topology.compactSupportCechCohomology`.
+  values in the compact-cover Čech cohomology of `OnePoint X`. Tau Ceti
+  now proves Lemma A.4.7
+  (`TopologicalSpace.Opens.isIso_compactSupportCechCohomologyExtendByZero`,
+  and `TopologicalSpace.Opens.isIso_compactSupportCechCohomologyExtend` for
+  a sheaf whose stalks vanish off an open set), and shows that on a compact
+  Hausdorff space Čech cohomology with compact supports is Čech cohomology
+  (`TauCeti.Topology.isIso_compactSupportCechCohomologyToCech_app_sheaf`).
+  Tau Ceti also has the remaining step, Lemma A.4.8
+  (`TauCeti.Topology.compactSupportCechCohomologyPushforwardIsoOfIsProperMapOfFiniteFibers`),
+  which applies to the homeomorphism `e = hf.isoFunctorObjTop.hom` from `X`
+  onto its range `W` in `OnePoint X`: by
+  `Topology.IsOpenEmbedding.extendByZero_def`, the library's `f_! G` is
+  `W.extendByZero (e_* G)`, so `Hⁿ_c(X; G) ≅ Hⁿ_c(W; e_* G)` by A.4.8 and
+  `≅ Hⁿ_c(OnePoint X; f_! G)` by A.4.7. So every ingredient exists, but the
+  milestone has not yet been restated through them in Pardon's form,
+  `TauCeti.Topology.compactSupportCechCohomology` of `X`.
 - **Compared with:** Pardon2016, in the source of arXiv:1309.2370v4.
 - **Issue:** #17333.
 
