@@ -589,6 +589,14 @@ theorem flagPointToward_eq_flagPoint_iff {u w : C.V} {e : (serreGraph C.data).E}
       (heq_of_eq h)
   exact he'
 
+/-- **The flag point toward a component beyond another.** If a component `a ≠ x` lies between `x`
+and `w`, the flag point on `x` toward `w` is the flag point on `x` toward `a`. -/
+theorem flagPointToward_eq_of_isBetween {x a w : C.V} (hxa : x ≠ a)
+    (h : (serreGraph C.data).IsBetween x a w) : C.flagPointToward x w = C.flagPointToward x a := by
+  obtain ⟨e, hs, he⟩ := exists_crosses_of_ne hxa
+  rw [flagPointToward_eq_flagPoint hs he,
+    flagPointToward_eq_flagPoint hs (h.crosses_of_crosses_left he)]
+
 /-- **Carrying the flag point toward a component to another tree.** Let `u ≠ w` be components of
 `C` and `u'`, `w'` components of a tree `C'`. Suppose that a map `g` of branches sends each branch
 out of `u` on the path from `u` to `w` to a branch out of `u'` on the path from `u'` to `w'`, whose
