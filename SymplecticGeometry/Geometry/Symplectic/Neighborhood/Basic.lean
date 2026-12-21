@@ -44,8 +44,8 @@ to `U`, is a smooth family of linear symplectomorphisms `A q` with `A q ∘ df�
 with `L` modulo `W₁` on `W₀^ω` (`TauCeti.SmoothEmbedding.contMDiff_smoothExtendAlong`). Read
 along `f₁` again (`Bundle.Pullback.contMDiffAt_hom_section_subtypeVal_iff`), this is
 `TauCeti.SmoothEmbedding.exists_symplectomorphism_extension`. Then
-`TauCeti.SmoothEmbedding.exists_symplectomorphism_opens_mfderiv_eq` gives `ψ` with derivative
-`A q` at each `f₀ q`.
+`TauCeti.SmoothEmbedding.exists_diffeomorph_opens_mfderiv_eq_and_mpullback_eq` gives `ψ` with
+derivative `A q` at each `f₀ q`.
 
 ## Main results
 
@@ -231,7 +231,9 @@ theorem exists_symplectomorphism_opens_of_mpullback_eq [SecondCountableTopology 
   obtain ⟨A, hA, hAf, hAω, hAL⟩ :=
     exists_symplectomorphism_extension f₀ f₁ hω₀ hω₁ hσ hk hdim L hLs hL hLω
   obtain ⟨U₀, U₁, ψ, hψ, hψω⟩ :=
-    exists_symplectomorphism_opens_mfderiv_eq f₀ f₁ hω₀ hω₁ A hA hAf hAω
+    exists_diffeomorph_opens_mfderiv_eq_and_mpullback_eq f₀ f₁ hω₀.isClosed
+      (fun q ↦ hω₀.isNondegenerate.nondegenerate_bilinFormAt _) hω₁.isClosed A hA hAf
+      fun q v w ↦ by simpa using (hAω q).apply v w
   refine ⟨U₀, U₁, ψ, fun q ↦ ?_, hψω⟩
   obtain ⟨h, hf, hd⟩ := hψ q
   -- `dψ` at `f₀ q` is `A q`; its tangent spaces are those of `M₀` and `M₁` at `f₀ q`, `f₁ q`.

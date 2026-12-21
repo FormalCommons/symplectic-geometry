@@ -36,7 +36,7 @@ For an open subset `U` of a manifold `M`, a rough form on `M` restricts to `U` b
 `Subtype.val : U → M`. Tau Ceti's file of the same name treats restriction along
 `TopologicalSpace.Opens.inclusion` between two open subsets, and pull-backs along
 `PartialDiffeomorph.liftOpens`; this file gives the counterparts for restriction from `M` itself,
-and the pull-back of restricted forms along a partial diffeomorphism of open subsets.
+and the pull-back and push-forward of forms along partial diffeomorphisms.
 
 ## Restriction along `Subtype.val`
 
@@ -119,28 +119,9 @@ The proofs of the last item adapt those of Tau Ceti's `TauCeti.mpullback_inclusi
 proof of `TauCeti.RoughForm.mextDeriv_extendByZeroOfOpens` adapts that of Tau Ceti's
 `TauCeti.RoughForm.mextDeriv_extendByZero` to extension along `Subtype.val`.
 
-## Pull-back along a partial diffeomorphism of open subsets
+## Pull-back and push-forward along partial diffeomorphisms
 
-Let `Φ` be a partial diffeomorphism from an open subset `U` of `M` to an open subset `V` of `M'`.
-Tau Ceti reads `Φ` in the ambient manifolds as `PartialDiffeomorph.liftOpens`, and a partial
-diffeomorphism as a diffeomorphism between its source and its target as
-`PartialDiffeomorph.toDiffeomorphSourceTarget`. Composing the two gives a diffeomorphism `φ`
-between open subsets of `M` and `M'`.
-
-An identity `Φ^* (σ|_V) = τ|_U` between forms, known at the points of the source of `Φ`, becomes
-the identity `φ^* (σ|_{target}) = τ|_{source}` between the smooth forms restricted to the source
-and the target of `φ` (`PartialDiffeomorph.mpullback_toDiffeomorphSourceTarget_liftOpens`). This
-is how a construction carried out on an open submanifold, such as a Moser flow defined only on
-part of a tube, gives a diffeomorphism of open subsets of the ambient manifold that pulls one form
-back to another.
-
-For a partial diffeomorphism `Φ` from `M` to `M'` itself, read as a diffeomorphism between its
-source and its target, the same holds with no lift: this is one direction of Tau Ceti's
-`TauCeti.SmoothForm.mpullback_toDiffeomorphSourceTarget_eq_iff`. The version with a lift is the
-case `Φ.liftOpens` of it, with Tau Ceti's `TauCeti.mpullback_liftOpens_apply_coe` to read the
-pull-back along the lift.
-
-A partial diffeomorphism `Φ` from `X` to `M'` can also be read on another manifold `Y`, through an
+A partial diffeomorphism `Φ` from `X` to `M'` can be read on another manifold `Y`, through an
 injective local diffeomorphism `e : X → Y`: the partial diffeomorphism `e` defines on `X` has an
 inverse, and composing `Φ` with it gives a diffeomorphism from an open subset of `Y` onto an open
 subset of `M'` that sends `e x` to `Φ x`. If `Φ` pulls `σ` back to `e^* τ` on its source, this
@@ -708,24 +689,6 @@ variable {E H M E' H' M' F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [IsManifold I ∞ M] [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
   {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace M'] [ChartedSpace H' M'] [IsManifold I' ∞ M']
   [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ}
-
-/-- Let `Φ` be a partial diffeomorphism from an open subset `U` of `M` to an open subset `V` of
-`M'`, and let `φ` be its reading in the ambient manifolds as a diffeomorphism between its source
-and its target. If, at every point of the source of `Φ`, `Φ` pulls the restriction of a form `σ`
-on `M'` to `V` back to the value of a form `τ` on `M`, then `φ` pulls the restriction of `σ` to
-the target of `φ` back to the restriction of `τ` to the source of `φ`. -/
-theorem mpullback_toDiffeomorphSourceTarget_liftOpens {U : Opens M} {V : Opens M'}
-    (Φ : PartialDiffeomorph I I' U V ∞) (hU : Nonempty U)
-    {σ : TauCeti.SmoothForm I' M' F k} {τ : TauCeti.SmoothForm I M F k}
-    (h : ∀ x ∈ Φ.source, TauCeti.mpullback I I' Φ
-      (TauCeti.mpullback I' I' (Subtype.val : V → M') σ.val) x = τ.val x) :
-    TauCeti.SmoothForm.mpullback (Φ.liftOpens hU).toDiffeomorphSourceTarget
-        (Φ.liftOpens hU).toDiffeomorphSourceTarget.contMDiff
-        (TauCeti.SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) =
-      TauCeti.SmoothForm.mpullback Subtype.val contMDiff_subtypeVal τ := by
-  refine (TauCeti.SmoothForm.mpullback_toDiffeomorphSourceTarget_eq_iff _).2 fun z hz ↦ ?_
-  obtain ⟨y, hy, rfl⟩ : z ∈ Subtype.val '' Φ.source := Φ.liftOpens_source hU ▸ hz
-  rw [TauCeti.mpullback_liftOpens_apply_coe Φ _ y, h y hy]
 
 /-- **Push-forward along a partial diffeomorphism, glued with a global form.** Let `Φ` be a
 partial diffeomorphism from `M` to `M'`, and `C` a closed subset of `M'` inside the target of
