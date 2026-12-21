@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
+import TauCeti.Topology.Sheaves.Functors
 
 /-!
 # The stalk of the orientation sheaf at an interior point
@@ -236,6 +237,43 @@ theorem orientationSheafRelBoundaryStalkIso_inv (hf : f ≠ 0)
     stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf_comp_hom]
 
 end RelBoundary
+
+section Boundaryless
+
+open Manifold
+
+variable {M} [ChartedSpace E M]
+
+/-- For a manifold `M` without boundary, charted on `E` with the model `𝓘(ℝ, E)`, the two
+readings of the stalk of the orientation sheaf at `x` as `Hₙ(M, M ∖ {x}; k)`, `n = dim E`, agree:
+`orientationSheafStalkIsoOfMemInterior`, through the interior `M°`, and
+`orientationSheafStalkLocalHomologyIso`, through `orientationSheafIso`. -/
+theorem orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf
+    (x : 𝓘(ℝ, E).interior M) :
+    orientationSheafStalkIsoOfMemInterior k M 𝓘(ℝ, E) x =
+      orientationSheafStalkLocalHomologyIso k M x.val := by
+  have := ChartedSpace.locallyCompactSpace E M
+  have := ChartedSpace.locallyCompactSpace E (𝓘(ℝ, E).interior M)
+  refine Iso.ext (TopCat.Presheaf.stalk_hom_ext _ fun U hx ↦ ?_)
+  rw [germ_orientationSheafStalkIsoOfMemInterior_hom, germ_orientationSheafStalkLocalHomologyIso_hom,
+    orientationSheafIso_def]
+  simp only [Iso.trans_hom, eqToIso.hom]
+  -- `erw`: a composite of morphisms of sheaves is the composite of the morphisms of presheaves
+  -- only by unfolding the full subcategory of sheaves
+  erw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
+  simp only [TopCat.Sheaf.eqToHom_hom_app, Category.assoc]
+  erw [orientationSheafPushforwardIso_hom_app_kRestrict_assoc k (E := E) (L := {x})]
+  case hL => exact Set.singleton_subset_iff.2 hx
+  case hKL => exact (Subtype.val_injective.preimage_singleton x).subset
+  -- `erw`: the `eqToHom`s are between two descriptions of the same values, which agree only by
+  -- unfolding
+  erw [Category.assoc, Category.assoc, Category.assoc, eqToHom_trans, eqToHom_refl,
+    Category.comp_id]
+  -- the two sides differ only in how the inclusion `MÂ° â M` is written and in the proofs of the
+  -- equalities in `eqToHom`
+  rfl
+
+end Boundaryless
 
 end SymplecticGeometry
 
