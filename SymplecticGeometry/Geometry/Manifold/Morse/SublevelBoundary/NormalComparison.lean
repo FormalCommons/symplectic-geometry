@@ -31,10 +31,8 @@ gives the local index of the normal map at a zero
 comparison map `TauCeti.IsAdaptedPseudoGradient.trajectoryComparison φ φ_q x` at `x`, whose sign
 is the sign of the trajectory through `x`:
 
-* `TauCeti.IsAdaptedPseudoGradient.morseCellMap_mem_unstableSet_inter_stableSet_of_mem_stableSet`:
-  if `F w ∈ W^s(q)`, then `x ∈ W^u(p) ∩ W^s(q)`, `p ≠ q` and `f q < d`;
 * `TauCeti.IsAdaptedPseudoGradient.innerSL_prod_mfderiv_normalizedChartTake_comp_apply`: if
-  moreover `0` is a time of linear forward flow of `y` in `φ_q`, then for every `v`,
+  `F w ∈ W^s(q)` and `0` is a time of linear forward flow of `y` in `φ_q`, then for every `v`,
   `(⟪w, v⟫, D v) = (-(2ε)⁻¹ a, e^τ N_q b)`, where `(a, b)` is the comparison map at `x` applied to
   `C v`, `C = TauCeti.MorseChart.cellFrameEquiv φ hε` read on `ℝᵐ⁺¹`, and `N_q` is the negative
   normalized coordinates of `φ_q`.
@@ -42,7 +40,7 @@ is the sign of the trajectory through `x`:
 The first component is the derivative of `f` along the cell
 (`TauCeti.MorseChart.mvfderiv_mfderiv_morseCellMap`), since the differential of the cell is the
 unstable frame after `C`
-(`TauCeti.IsAdaptedPseudoGradient.mfderiv_morseCellMap_eq_unstableFrame_of_eq`). The second
+(`TauCeti.IsAdaptedPseudoGradient.mfderiv_morseCellMap_eq_unstableFrame`). The second
 follows the differential of `F` through the level point
 (`TauCeti.IsAdaptedPseudoGradient.mfderiv_pushedMorseCellMap`), which rescales the stable normal
 coordinates by `e^τ` (`TauCeti.IsAdaptedPseudoGradient.stableNormal_mfderiv_levelPoint`), and
@@ -76,29 +74,6 @@ namespace IsAdaptedPseudoGradient
 variable (hX : IsAdaptedPseudoGradient f X) {p q : M} (φ : MorseChart E f p)
   (hφ : ∀ y ∈ φ.toChart.source, φ.coord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart y (X y)) =
     fun i ↦ -(φ.weight i * φ.coord (φ.toChart y) i))
-
-include hφ in
-/-- **The cell point of a pushed-down point on `W^s(q)` flows from `p` to `q`.**
-Under the hypotheses of
-`TauCeti.IsAdaptedPseudoGradient.exists_morseCellMap_mem_unstableSet_inter_stableSet`, if the
-point `F w` where the orbit of `x = ψ⁻¹(√ε • (w, 0))` crosses the level `d` lies in `W^s(q)`, for
-`w` on the unit sphere, then `x ∈ W^u(p) ∩ W^s(q)`, `p ≠ q` and `f q < d`. -/
-theorem morseCellMap_mem_unstableSet_inter_stableSet_of_mem_stableSet {k : ℕ}
-    (hk : k ≤ finrank ℝ E) (hkp : manifoldMorseIndex 𝓘(ℝ, E) f p = k) {ε : ℝ} (hε : 0 < ε)
-    (hdisc : closedBall 0 √ε ∩ {y | ∀ j : Fin (finrank ℝ E), k ≤ j.val → y j = 0} ⊆
-      φ.normalizedChart.toOpenPartialHomeomorph.target)
-    {d : ℝ} (hgap : ∀ r ∈ criticalPoints 𝓘(ℝ, E) f, f r ∉ Icc d (f p - ε))
-    {w : EuclideanSpace ℝ (Fin k)} (hw : ‖w‖ = 1)
-    (hq : hX.pushedMorseCellMap φ hk ε d w ∈ hX.flow.stableSet q) :
-    φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w ∈
-      hX.flow.unstableSet p ∩ hX.flow.stableSet q ∧ p ≠ q ∧ f q < d := by
-  obtain ⟨b, hpb, hxb, hbd⟩ :=
-    hX.exists_morseCellMap_mem_unstableSet_inter_stableSet φ hφ hk hkp hε hdisc hgap hw
-  rw [pushedMorseCellMap_apply, levelPoint_def, Flow.apply_mem_stableSet_iff] at hq
-  obtain rfl : b = q := by
-    by_contra hbq
-    exact disjoint_left.1 (Flow.disjoint_stableSet hbq) hxb.2 hq
-  exact ⟨hxb, hpb, hbd⟩
 
 variable (φq : MorseChart E f q)
   (hφq : ∀ y ∈ φq.toChart.source, φq.coord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φq.toChart y (X y)) =
@@ -151,7 +126,7 @@ theorem innerSL_prod_mfderiv_normalizedChartTake_comp_apply
   obtain ⟨hxpq, -, hqd⟩ :=
     hX.morseCellMap_mem_unstableSet_inter_stableSet_of_mem_stableSet φ hφ hk hkp hε hdisc hgap
       hw hq
-  have hU := hX.mfderiv_morseCellMap_eq_unstableFrame_of_eq φ hφ hk hkp hε hdisc hw.le v
+  have hU := hX.mfderiv_morseCellMap_eq_unstableFrame φ hφ hk hkp hε hdisc hw.le v
   have h1 := φ.mvfderiv_mfderiv_morseCellMap hk hkp hε hdisc hw.le v
   rw [hU] at h1
   rw [ContinuousLinearMap.prod_apply, innerSL_apply_apply, trajectoryComparison_apply]
