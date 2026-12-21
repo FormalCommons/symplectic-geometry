@@ -9,7 +9,7 @@ public import SymplecticGeometry.Data.Fintype.Option
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GromovTopology
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ExtraMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.ForgetOpen
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Open
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.InjectiveContraction
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Topology.Maps.Open
