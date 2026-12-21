@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Cochain
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.FlagSum
 public import SymplecticGeometry.Order.Interval.Basic
+import SymplecticGeometry.Data.Finsupp.Basic
 
 /-!
 # Reindexing the homotopy colimit along an order embedding
@@ -108,9 +109,8 @@ lemma domCongr_finsetCongr_eq_mapDomain_map_flagEmbedding {M : Type*} [AddCommMo
         (linearExtensionEquiv.symm.trans (e.toEquiv.trans linearExtensionEquiv))) g =
       Finsupp.mapDomain (Finset.map (flagEmbedding e.toOrderHom fun _ _ h ↦ e.le_iff_le.1 h))
         g := by
-  rw [Finsupp.domCongr_apply, Finsupp.equivMapDomain_eq_mapDomain]
+  rw [Finsupp.domCongr_finsetCongr]
   refine congrArg (Finsupp.mapDomain · g) (funext fun s ↦ ?_)
-  rw [Equiv.finsetCongr_apply]
   refine congrArg (Finset.map · s) (Function.Embedding.ext fun x ↦ ?_)
   simp [flagEmbedding_apply]
 

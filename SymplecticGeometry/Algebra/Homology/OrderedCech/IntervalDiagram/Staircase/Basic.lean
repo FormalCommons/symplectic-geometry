@@ -54,6 +54,9 @@ Ceti's API for `Finset.collapse`, in `TauCeti/Data/Finset/Sort.lean`.
 * `TauCeti.IntervalDiagram.flagInterval_staircaseFlag`: it spans the interval of
   `S × T` that corresponds to the pair of intervals spanned by `σ` and `τ`.
 * `TauCeti.IntervalDiagram.staircaseFlag_inj`: distinct shuffles give distinct staircase flags.
+* `TauCeti.IntervalDiagram.finsetCongr_staircaseFlag`: relabelling the vertices of `σ` and `τ`
+  along maps that are strictly increasing on them relabels the staircase flag, since the
+  increasing enumerations of the relabelled flags are the relabelled enumerations.
 * `TauCeti.IntervalDiagram.isChain_image_ofLinearExtension_staircaseFlag`,
   `TauCeti.IntervalDiagram.image_ofLinearExtension_staircaseFlag_subset`,
   `TauCeti.IntervalDiagram.card_image_ofLinearExtension_staircaseFlag`: read in `S × T`, a
@@ -741,6 +744,48 @@ theorem exists_image_staircaseFst_staircaseSnd_eq {ρ : Finset (Fin (p + 1) × F
   have := hfst k
   simp only [staircaseSnd_def]
   omega
+
+section Relabel
+
+variable {S' : Type*} {T' : Type*} [PartialOrder S'] [PartialOrder T']
+
+/-- Relabelling the vertices of `σ` and `τ` along equivalences `e : S ≃ S'` and `e' : T ≃ T'`
+that are strictly increasing on `σ` and on `τ` for the orders of the linear extensions relabels
+the vertices of each staircase flag along `e × e'`. -/
+theorem staircaseVertex_finsetCongr (e : S ≃ S') (e' : T ≃ T')
+    (he : StrictMonoOn (linearExtensionEquiv.symm.trans (e.trans linearExtensionEquiv)) σ)
+    (he' : StrictMonoOn (linearExtensionEquiv.symm.trans (e'.trans linearExtensionEquiv)) τ)
+    (hσ : #σ = p + 1) (hτ : #τ = q + 1)
+    (hσ' : #(Equiv.finsetCongr (linearExtensionEquiv.symm.trans (e.trans linearExtensionEquiv))
+      σ) = p + 1)
+    (hτ' : #(Equiv.finsetCongr (linearExtensionEquiv.symm.trans (e'.trans linearExtensionEquiv))
+      τ) = q + 1) (hc : #c = p) (k : Fin (p + q + 1)) :
+    staircaseVertex hσ' hτ' hc k =
+      (linearExtensionEquiv.symm.trans ((e.prodCongr e').trans linearExtensionEquiv))
+        (staircaseVertex hσ hτ hc k) := by
+  rw [staircaseVertex_def, staircaseVertex_def]
+  simp only [Equiv.finsetCongr_apply]
+  rw [orderEmbOfFin_map_of_strictMonoOn he, orderEmbOfFin_map_of_strictMonoOn he']
+  simp [coe_linearExtensionEquiv, coe_linearExtensionEquiv_symm]
+
+/-- Relabelling the vertices of `σ` and `τ` along equivalences `e : S ≃ S'` and `e' : T ≃ T'`
+that are strictly increasing on `σ` and on `τ` for the orders of the linear extensions relabels
+each staircase flag along `e × e'`. -/
+theorem finsetCongr_staircaseFlag (e : S ≃ S') (e' : T ≃ T')
+    (he : StrictMonoOn (linearExtensionEquiv.symm.trans (e.trans linearExtensionEquiv)) σ)
+    (he' : StrictMonoOn (linearExtensionEquiv.symm.trans (e'.trans linearExtensionEquiv)) τ)
+    (hσ : #σ = p + 1) (hτ : #τ = q + 1)
+    (hσ' : #(Equiv.finsetCongr (linearExtensionEquiv.symm.trans (e.trans linearExtensionEquiv))
+      σ) = p + 1)
+    (hτ' : #(Equiv.finsetCongr (linearExtensionEquiv.symm.trans (e'.trans linearExtensionEquiv))
+      τ) = q + 1) (hc : #c = p) :
+    Equiv.finsetCongr (linearExtensionEquiv.symm.trans ((e.prodCongr e').trans
+        linearExtensionEquiv)) (staircaseFlag hσ hτ hc) = staircaseFlag hσ' hτ' hc := by
+  classical
+  rw [Equiv.finsetCongr_apply, staircaseFlag_def, staircaseFlag_def, map_eq_image, image_image]
+  exact image_congr fun k _ ↦ (staircaseVertex_finsetCongr e e' he he' hσ hτ hσ' hτ' hc k).symm
+
+end Relabel
 
 section Decidable
 
