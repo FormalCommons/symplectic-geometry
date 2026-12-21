@@ -166,13 +166,20 @@ theorem exact_borelChainMap (n : ℤ) :
   simp only [inr_def]
   exact mappingCone.homology_exact₂ _ n
 
+/-- On homology, the map `circleChains.inr` into the cone followed by the transfer to $E(Y)$
+(`circleChains.triangleMor₃`) is zero. -/
+@[reassoc (attr := simp)]
+lemma homologyMap_inr_comp_homologyMap_triangleMor₃ (n : ℤ) :
+    homologyMap (inr R P) n ≫ homologyMap (triangleMor₃ R P) n = 0 := by
+  rw [← homologyMap_comp, inr_triangleMor₃, homologyMap_zero]
+
 /-- **Exactness at the equivariant chains**: in cochain degree `n = -j`, the sequence
 $H_{j+1}(B(Y), B(Y')) \to H^{S^1}_{j-1}(Y, Y') \to H_j(E(Y), E(Y'))$, by the map into the cone
 `circleChains R` and the transfer to $E(Y)$ (the third map of the mapping cone triangle, which
 `circleChains.transfer` follows by the projection to $Y$), is exact. -/
 theorem exact_transfer (n : ℤ) :
     (ShortComplex.mk (homologyMap (inr R P) n) (homologyMap (triangleMor₃ R P) n)
-      (by rw [← homologyMap_comp, inr_triangleMor₃, homologyMap_zero])).Exact := by
+      (homologyMap_inr_comp_homologyMap_triangleMor₃ R P n)).Exact := by
   simp only [inr_def, triangleMor₃_def]
   exact mappingCone.homology_exact₃ _ n
 
