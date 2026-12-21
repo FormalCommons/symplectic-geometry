@@ -39,9 +39,9 @@ recursion. Tau Ceti's module does not expose the definition of the cone
 
 ## Main definitions and results
 
-* `SSet.stdSimplex.latticePath`: the simplex of `Δ[p] ⊗ Δ[q]` of a
-  `(p, q)`-shuffle, with its components `SSet.stdSimplex.latticePath_fst_apply` and
-  `SSet.stdSimplex.latticePath_snd_apply`.
+* `SSet.stdSimplex.latticePath`: the simplex of `Δ[p] ⊗ Δ[q]` of a `(p, q)`-shuffle, with its
+  components `SSet.stdSimplex.latticePath_fst_apply` and `SSet.stdSimplex.latticePath_snd_apply`.
+* `SSet.stdSimplex.δ_app_apply`: the face maps of standard simplices on vertices.
 * `SSet.shuffleChain_eq_sum`: the shuffle chain is the signed sum of the lattice paths.
 
 ## References
