@@ -12,6 +12,7 @@ public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import TauCeti.Combinatorics.PosetPolytope.Basic
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
 import SymplecticGeometry.Analysis.Calculus.TangentCone.Coordinate
+import SymplecticGeometry.Analysis.Convex.OrderPolytope
 
 /-!
 # The local models of the divisors of Floer thickening data
@@ -293,6 +294,11 @@ theorem range_simplexIncl :
     range (simplexIncl M n) = univ ×ˢ univ ×ˢ TauCeti.orderPolytope (Fin n) := by
   rw [simplexIncl, range_prodMap, range_prodMap, range_id, range_id, Subtype.range_coe]
 
+variable (M) in
+/-- For `n = 0`, `Δ⁰` is all of `ℝ⁰`, so the inclusion of `M × S¹ × Δ⁰` in `X` is onto. -/
+theorem range_simplexIncl_zero : range (simplexIncl M 0) = univ := by
+  rw [range_simplexIncl, TauCeti.orderPolytope_eq_univ, univ_prod_univ, univ_prod_univ]
+
 variable [TopologicalSpace M] [ChartedSpace E M]
 
 /-- A chart of a divisor `D ⊆ M × S¹ × Δⁿ` at a point `p`, where `M` is modelled on `E` through
@@ -525,12 +531,6 @@ private noncomputable def halfLineModel (x : ℝ × ℝ × ℝ) :
 private abbrev halfLine : Set ((ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0)) :=
   {p | p.1.2 = 0 ∧ 0 ≤ p.1.1}
 
-private theorem orderPolytope_fin_zero : TauCeti.orderPolytope (Fin 0) = univ :=
-  eq_univ_of_forall fun _ ↦ TauCeti.mem_orderPolytope.2 ⟨fun i ↦ i.elim0, fun i ↦ i.elim0⟩
-
-private theorem range_simplexIncl_halfLine : range (simplexIncl (ℝ × ℝ × ℝ) 0) = univ := by
-  rw [range_simplexIncl, orderPolytope_fin_zero, univ_prod_univ, univ_prod_univ]
-
 private theorem image_simplexIncl_halfLine :
     simplexIncl (ℝ × ℝ × ℝ) 0 '' halfLine = {q | q.1.2 = 0 ∧ 0 ≤ q.1.1} := by
   ext ⟨y, φ, v⟩
@@ -539,7 +539,7 @@ private theorem image_simplexIncl_halfLine :
     rw [← h]
     exact hp
   · intro hq
-    exact ⟨(y, φ, ⟨v, orderPolytope_fin_zero ▸ mem_univ v⟩), hq, rfl⟩
+    exact ⟨(y, φ, ⟨v, (TauCeti.orderPolytope_eq_univ (P := Fin 0)) ▸ mem_univ v⟩), hq, rfl⟩
 
 /-- The chart of the example at a point `p` of the divisor. -/
 private noncomputable def halfLineDivisorChart
@@ -561,7 +561,7 @@ private noncomputable def halfLineDivisorChart
     obtain ⟨j, rfl⟩ := (finCongr finrank_halfLine.symm).surjective i
     exact (halfLineChart_apply _ _ _ j).trans (sub_self _)
   image_source_inter_range := by
-    rw [range_simplexIncl_halfLine, inter_univ,
+    rw [range_simplexIncl_zero, inter_univ,
       (halfLineChart _ _).image_source_eq_target]
     simp [halfLineModel, DivisorModel.ambientSet]
   image_source_inter_image := by
