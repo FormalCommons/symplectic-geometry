@@ -3203,30 +3203,38 @@ Palais1960.
   meet every stable curve, and takes the perturbation with values in
   `SymplecticGeometry.CurveChart.perturbationForms` of that chart. Such a
   chart is a smooth model of the universal curve with its action of
-  $S_r$, but it is chosen by the datum, so the index set is larger than
+  $S_r$, but it is chosen by the datum, so the set of data is larger than
   the source's; and the library does not show that such a chart exists
   for each $r\ge1$, which the covering axiom needs. The design of
   *Hamiltonian Floer cohomology* (`design/hamiltonian-floer-cohomology.md`,
-  Decision 11) therefore takes that existence as the hypothesis
-  `SymplecticGeometry.Floer.GenusZeroChartHypothesis`: for every
-  $r\ge1$ a chart as above that also has unfoldings
-  (`SymplecticGeometry.CurveChart.HasUnfoldings`), as the charts of the
-  covering axiom for stable maps do. It is an argument of
-  `SymplecticGeometry.Floer.trajectoryAtlas` and of every milestone
-  theorem that uses the atlas, so those theorems, the Arnold conjecture
-  among them, hold under it, where the source has no such hypothesis:
-  there the chart is the universal curve over
-  $\overline{\mathcal M}_{0,2+r}$, a complex manifold that it quotes,
-  which satisfies the hypothesis. As for the
+  Decision 11) therefore gives the atlas a family
+  `𝒞 : ∀ r, Set (SymplecticGeometry.CurveChart 0 2 r)` as an argument,
+  indexes it only by the data whose chart lies in `𝒞` and has unfoldings
+  (`SymplecticGeometry.CurveChart.HasUnfoldings`), as *Gromov–Witten
+  atlas* does for stable maps, and takes the hypothesis
+  `SymplecticGeometry.Floer.GenusZeroChartHypothesis 𝒞`: for every
+  $r\ge1$ a chart of `𝒞` as above with unfoldings, and every chart of
+  `𝒞` satisfies `SymplecticGeometry.Floer.IsGluingChart`, the
+  properties of the universal curve that the part's proof of the gluing
+  proposition uses (unfoldings smooth jointly in the base point, and the
+  standard model of a smoothed node). `𝒞` and the hypothesis are
+  arguments of `SymplecticGeometry.Floer.trajectoryAtlas` and of every
+  milestone theorem that uses the atlas, so those theorems, the Arnold
+  conjecture among them, hold under it, where the source has no such
+  hypothesis: there the chart is the universal curve over
+  $\overline{\mathcal M}_{0,2+r}$, a complex manifold that it quotes.
+  Taking for `𝒞 r` that universal curve alone satisfies the hypothesis,
+  and the index set of the atlas is then the source's. As for the
   Gromov–Witten data (entry *Perturbations of the Gromov–Witten
   thickening data are not antilinear*), the values are all real linear
   maps from the tangent spaces of the fibres to $TM$, and the thickened
   equation uses their $J$-antilinear parts, which is the projection that
   the source makes in its Definition 10.3.2.
 - **Compared with:** [Pardon2016], read in the LaTeX source of the arXiv
-  e-print arXiv:1309.2370, Definitions 10.3.1 and 10.3.2, Lemma 10.3.4
-  and the covering argument that follows it; and the plan's
-  statement.
+  e-print arXiv:1309.2370, Definitions 10.3.1 and 10.3.2, Proposition
+  10.3.3, Lemma 10.3.4 and the covering argument that follows it; and the
+  plan's statements `D7YBY@4`, `6XYWZ@1`, `EZVVT@2`, `ZZGDX@1` and
+  `JBC45@1`.
 - **Issue:** #21999, #22018.
 
 ### Gromov compactness of stable maps is a hypothesis
