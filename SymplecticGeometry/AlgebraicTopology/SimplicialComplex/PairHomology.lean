@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ComplexOnVertices
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.PolyhedronMap
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.PairCellularChain
 public import TauCeti.AlgebraicTopology.Cellular.Comparison
 import SymplecticGeometry.AlgebraicTopology.Cellular.Naturality

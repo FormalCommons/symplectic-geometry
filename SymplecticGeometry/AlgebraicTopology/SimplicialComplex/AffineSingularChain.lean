@@ -18,6 +18,7 @@ import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Realization
 import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Coproduct
 import TauCeti.AlgebraicTopology.SimplicialSet.TopAdj
 import TauCeti.Geometry.Convex.ConvexSpace.Defs
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!

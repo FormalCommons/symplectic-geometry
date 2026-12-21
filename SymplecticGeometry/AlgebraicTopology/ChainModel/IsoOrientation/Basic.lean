@@ -285,7 +285,9 @@ theorem map_mem_subcomplex_iff {σ : Finset X.triangulation.ι} {s : X.Idx} {t :
   have key (hσ : σ ∈ X.triangulation.K.toPreAbstractSimplicialComplex) :
       σ.map φ ∈ Y.subcomplex t ↔ σ ∈ X.subcomplex s := by
     obtain ⟨x, hx, -⟩ := X.exists_support_eq hσ
-    rw [← hx, ← support_e_symm_apply_eq_map e hφ, ← Y.stratum_le_iff, ← X.stratum_le_iff,
+    rw [← hx, ← support_e_symm_apply_eq_map e hφ,
+      ← AbstractSimplicialComplex.mem_realizationPolyhedron, ← Y.stratum_le_iff,
+      ← AbstractSimplicialComplex.mem_realizationPolyhedron, ← X.stratum_le_iff,
       stratum_apply, ← h, OrderIso.le_iff_le]
   exact ⟨fun hm ↦ (key (mem_of_map_mem e hφ (Y.subcomplex_le t hm))).mp hm,
     fun hm ↦ (key (X.subcomplex_le s hm)).mpr hm⟩
