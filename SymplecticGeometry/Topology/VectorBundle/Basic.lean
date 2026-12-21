@@ -23,6 +23,10 @@ Mathlib's `Mathlib/Topology/VectorBundle/Basic.lean` and Tau Ceti's
   open set (Mathlib's `Bundle.Trivialization.restrOpen`) is linear.
 * `Bundle.Trivialization.inverse_symmL`: for a linear trivialization `e` and a point `b` of its
   base set, the inverse of `e⁻¹_b : F → E b` is `e_b`.
+* `Bundle.Trivialization.symmL_comp_continuousLinearMapAt`: for a linear trivialization `e` and a
+  point `b` of its base set, `e⁻¹_b ∘ e_b` is the identity of `E b`, so that
+  `(f ∘ e⁻¹_b) ∘ e_b = f` for a continuous linear map `f` on `E b`
+  (`Bundle.Trivialization.comp_symmL_comp_continuousLinearMapAt`).
 * `Bundle.zeroSection_def`: Mathlib's zero section `Bundle.zeroSection F E` sends `x` to
   `⟨x, 0⟩`, which Mathlib's `zeroSection_proj` and `zeroSection_snd` state only componentwise.
 -/
@@ -72,6 +76,22 @@ theorem inverse_symmL (e : Trivialization F (π F E)) [e.IsLinear R] {b : B}
     (hb : b ∈ e.baseSet) : (e.symmL R b).inverse = e.continuousLinearMapAt R b := by
   rw [← e.symm_continuousLinearEquivAt_eq' hb, ContinuousLinearMap.inverse_equiv,
     ContinuousLinearEquiv.symm_symm, e.coe_continuousLinearEquivAt_eq' hb]
+
+/-- For a linear trivialization `e` and a point `b` of its base set, the map `e_b : E b → F`
+followed by its inverse `e⁻¹_b : F → E b` is the identity of `E b`. -/
+theorem symmL_comp_continuousLinearMapAt (e : Trivialization F (π F E)) [e.IsLinear R] {b : B}
+    (hb : b ∈ e.baseSet) :
+    e.symmL R b ∘L e.continuousLinearMapAt R b = ContinuousLinearMap.id R (E b) :=
+  ContinuousLinearMap.ext (e.symmL_continuousLinearMapAt hb)
+
+/-- For a linear trivialization `e` and a point `b` of its base set, a continuous linear map `f`
+on `E b`, read on `F` through `e⁻¹_b` and then pulled back to `E b` through `e_b`, is `f`. -/
+theorem comp_symmL_comp_continuousLinearMapAt {G : Type*} [AddCommMonoid G] [Module R G]
+    [TopologicalSpace G] (e : Trivialization F (π F E)) [e.IsLinear R] {b : B}
+    (hb : b ∈ e.baseSet) (f : E b →L[R] G) :
+    (f ∘L e.symmL R b) ∘L e.continuousLinearMapAt R b = f := by
+  rw [ContinuousLinearMap.comp_assoc, e.symmL_comp_continuousLinearMapAt hb,
+    ContinuousLinearMap.comp_id]
 
 end Normed
 

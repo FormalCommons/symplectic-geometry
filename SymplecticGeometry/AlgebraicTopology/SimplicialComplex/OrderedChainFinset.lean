@@ -126,6 +126,19 @@ lemma mem_range_toFinsetFinsupp_iff {f : Finset ι →₀ R} :
     exact ⟨Finsupp.comapDomain _ f RealizationCell.val_val_injective.injOn,
       Finsupp.mapDomain_comapDomain _ RealizationCell.val_val_injective f hrange⟩
 
+/-- Each set in the support of the function of an ordered `n`-chain has `n + 1` elements. -/
+lemma card_of_mem_support_toFinsetFinsupp (x : OrderedSimplicialChain K R n) {s : Finset ι}
+    (hs : s ∈ (toFinsetFinsupp R n x).support) : #s = n + 1 :=
+  (mem_range_toFinsetFinsupp_iff.1 (LinearMap.mem_range_self _ x) s hs).2
+
+/-- Moving a chain to an equal degree with `LinearEquiv.cast` does not change its function on
+finite sets. -/
+lemma toFinsetFinsupp_cast {m : ℕ} (h : m = n) (x : OrderedSimplicialChain K R m) :
+    toFinsetFinsupp R n (LinearEquiv.cast (R := R) (M := OrderedSimplicialChain K R) h x) =
+      toFinsetFinsupp R m x := by
+  subst h
+  rfl
+
 end Semiring
 
 variable [LinearOrder ι]
@@ -254,7 +267,7 @@ theorem mem_and_card_of_mem_support_of_mem_relativeTopCycles [LinearOrder ι]
     (hz : z ∈ K.relativeTopCycles ℤ k) {σ : Finset ι} (hσ : σ ∈ (toFinsetFinsupp ℤ k z).support) :
     σ ∈ K ∧ #σ = k + 1 :=
   ⟨(mem_relativeTopCycles_iff_toFinsetFinsupp.1 hz).1 σ hσ,
-    (mem_range_toFinsetFinsupp_iff.1 (LinearMap.mem_range_self _ z) σ hσ).2⟩
+    card_of_mem_support_toFinsetFinsupp z hσ⟩
 
 open TauCeti.OrderedSimplicialChain in
 /-- The function on finite sets of a relative top cycle `z` of `K` is supported on the faces of

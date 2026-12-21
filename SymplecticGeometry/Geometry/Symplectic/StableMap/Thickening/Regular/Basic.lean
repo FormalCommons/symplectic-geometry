@@ -15,6 +15,7 @@ import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.PullbackIsoNearFlag
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
+import SymplecticGeometry.Topology.VectorBundle.Basic
 
 /-!
 # The regular locus of the thickened spaces: the frozen term and the pullback along an unfolding
@@ -304,16 +305,10 @@ theorem contMDiffOn_continuousLinearMapAt_comp_pullback_iso
     (y₀, q₁) (contMDiffAt_fst.prodMk (contMDiffAt_const.prodMk contMDiffAt_snd))).clm_comp
     (contMDiffAt_const (M' := ℂ →L[ℝ] ℂ) (c := Tz.continuousLinearMapAt ℝ z))
   refine (h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun p ↦ ?_)).contMDiffWithinAt
-  ext v
-  -- `change` exposes the vector `Tz.symmL ℝ z (Tz.continuousLinearMapAt ℝ z v)` hidden in the
-  -- compositions, so that `Trivialization.symmL_continuousLinearMapAt` can rewrite it.
-  change _ = (trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ p.2
-    (LinearMap.toContinuousLinearMap (α.pullback e (w.iso p.1) (fun _ ↦ p.2) z)
-      (Tz.symmL ℝ z (Tz.continuousLinearMapAt ℝ z v)))
-  rw [Tz.symmL_continuousLinearMapAt (R := ℝ) (FiberBundle.mem_baseSet_trivializationAt' z) v]
-  -- The two sides print alike; they differ in implicit arguments typed on the tangent space at a
-  -- point, which is `ℂ` only by definition.
-  rfl
+  -- `exact` rather than `rw`: the lemma matches the right side only up to the association of the
+  -- compositions and to the tangent spaces of `ℂ` at points, which are `ℂ` by definition.
+  exact (Tz.comp_symmL_comp_continuousLinearMapAt
+    (FiberBundle.mem_baseSet_trivializationAt' z) _).symm
 
 /-- **The antilinear part of the pullback along an unfolding is smooth in the marks and the
 target point.** For a point `z` of the normalization of the curve over `b`, not a flag point, the
