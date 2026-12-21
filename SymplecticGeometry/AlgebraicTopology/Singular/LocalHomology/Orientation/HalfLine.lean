@@ -25,7 +25,7 @@ The initial segment `[0, ε)` of the half-line, Tau Ceti's
 `SymplecticGeometry.EuclideanHalfSpace.normalIioOpensOrientation ε`. Its interior, the points of
 positive depth (`TauCeti.ModelWithCorners.isInteriorPoint_euclideanHalfSpace_iff`), is a
 manifold without boundary modelled on `ℝ¹` (Tau Ceti's charted interior), oriented by the
-restriction of this orientation carried there by `TauCeti.Manifold.Orientation.toInterior`;
+orientation that this one induces there (`TauCeti.Manifold.Orientation.interior`);
 so Tau Ceti's `TauCeti.Manifold.Orientation.toHomologicalOrientation` gives a generator of the
 local homology of the interior at each of its points, and, through the inclusion of the interior,
 an open embedding, a generator of `H₁([0, ε), [0, ε) ∖ {x}; ℤ)`.
@@ -92,8 +92,7 @@ theorem coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom {�
     (h₁ : ((x : normalIioOpens ε) : EuclideanHalfSpace 1).val 0 <
       (τ 1 : EuclideanHalfSpace 1).val 0) :
     (((𝓡∂ 1).isOpenEmbedding_subtypeVal_interior _).localOrientationEquiv x 1
-        (((normalIioOpensOrientation ε).restrict
-          ((𝓡∂ 1).interiorOpens (normalIioOpens ε))).toInterior.toHomologicalOrientation
+        ((normalIioOpensOrientation ε).interior.toHomologicalOrientation
           (by simp) x)).val =
       -TopPair.singularHomologyMap
         (pathPairHom (X := TopCat.of (normalIioOpens ε)) (B := {(x : normalIioOpens ε)}ᶜ) τ
@@ -139,8 +138,7 @@ by the depth `s ↦ s 0`, as a coordinate on any open set `W` of the interior co
 theorem toHomologicalOrientation_apply_eq_localOrientationOfCoordinate {ε : ℝ}
     {W : Set ((𝓡∂ 1).interior (normalIioOpens ε))} (hW : IsOpen W)
     {x : (𝓡∂ 1).interior (normalIioOpens ε)} (hx : x ∈ W) :
-    ((normalIioOpensOrientation ε).restrict
-        ((𝓡∂ 1).interiorOpens (normalIioOpens ε))).toInterior.toHomologicalOrientation
+    (normalIioOpensOrientation ε).interior.toHomologicalOrientation
         (by simp) x =
       localOrientationOfCoordinate finrank_euclideanSpace_fin hW
         (isOpenEmbedding_interior_opens_val_zero _).continuous.continuousOn

@@ -47,7 +47,7 @@ The book glues discs into the boundary circles of `S` instead. The double avoids
 * `TauCeti.Manifold.Orientation.exists_extension_iff_sum_maslovIndex_eq_zero`: the extension
   lemma with the boundary Maslov index written as the sum of the Maslov indices along loops that
   run once, positively, around the components of `∂S`
-  (`TauCeti.Manifold.Orientation.boundaryMaslovIndex_restrict_eq_sum`).
+  (`TauCeti.Manifold.Orientation.boundaryMaslovIndex_interior_eq_sum`).
 
 ## References
 
@@ -185,7 +185,7 @@ continuous map `Ψ : ∂S → Sp(2n)` is the restriction of a continuous map `S 
 if the Maslov indices of the loops `t ↦ Ψ (φ i (exp (2πit)))` add up to `0`.
 
 This is `exists_extension_iff_boundaryMaslovIndex_eq_zero` with the boundary Maslov index written
-as a sum by `boundaryMaslovIndex_restrict_eq_sum`. The boundary may be empty, and then both sides
+as a sum by `boundaryMaslovIndex_interior_eq_sum`. The boundary may be empty, and then both sides
 hold.
 
 Milestone: *First Chern number of symplectic vector bundles over surfaces*. -/
@@ -199,7 +199,7 @@ theorem exists_extension_iff_sum_maslovIndex_eq_zero (o : Manifold.Orientation (
     (∃ Φ : C(S, GLSymplectic n ℝ), ∀ z : (𝓡∂ 2).boundary S, Φ z = Ψ z) ↔
       ∑ i, maslovIndex (Ψ.comp (φ i)).toBasedLoop = 0 := by
   rw [exists_extension_iff_boundaryMaslovIndex_eq_zero,
-    boundaryMaslovIndex_restrict_eq_sum o φ hφ hφo hdisj hcover]
+    boundaryMaslovIndex_interior_eq_sum o φ hφ hφo hdisj hcover]
 
 end TauCeti.Manifold.Orientation
 

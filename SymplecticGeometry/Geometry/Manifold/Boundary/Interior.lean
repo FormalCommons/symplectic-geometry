@@ -6,9 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
-public import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
+import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
 public import TauCeti.Geometry.Manifold.Boundary.Interior
 public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
+public import TauCeti.Geometry.Manifold.Orientation.Interior
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.Orientation.OpenSubset
@@ -30,17 +31,15 @@ the chart of the interior it is the map followed by an extended chart of `M`. Th
 identity between them is a `C^n` diffeomorphism at every `n`, with no smoothness of `M`
 (`ModelWithCorners.interiorOpensDiffeomorph`): into `I.interior M` by the previous result, and
 into `I.interiorOpens M` by Tau Ceti's `TauCeti.ContMDiff.subtypeVal_comp_iff` and
-`ModelWithCorners.contMDiff_subtypeVal_interior`. Orientations of `I.interiorOpens M` are carried
-across it by `TauCeti.Manifold.Orientation.map`.
+`ModelWithCorners.contMDiff_subtypeVal_interior`. An orientation `o` of `M` induces Tau Ceti's
+orientation `o.interior` of `I.interior M` (`TauCeti.Manifold.Orientation.interior`); the last
+section characterizes it and shows that every orientation of the interior arises so.
 
 ## Main definitions
 
 * `ModelWithCorners.interiorOpensDiffeomorph I M n`: for `E` finite-dimensional, the identity of
   the interior of `M`, as a `C^n` diffeomorphism, at every regularity `n`, from
   the open subset `I.interiorOpens M` to Tau Ceti's charted interior `I.interior M`.
-* `TauCeti.Manifold.Orientation.toInterior`: an orientation of `I.interiorOpens M`, carried to
-  `I.interior M`. For the interior of a manifold `S` with boundary oriented by `o`, the
-  orientation of `I.interior S` is `(o.restrict (I.interiorOpens S)).toInterior`.
 
 ## Main results
 
@@ -54,20 +53,18 @@ across it by `TauCeti.Manifold.Orientation.map`.
 * `ModelWithCorners.mfderiv_comp_subtypeVal_interior`: since the differential of the inclusion
   is the identity (Tau Ceti's `ModelWithCorners.mfderiv_subtypeVal_interior`), precomposing a map
   on `M` with it does not change its differential at a point of the interior.
+* `TauCeti.Manifold.Orientation.eq_interior_iff`: for an orientation `o` of `M`, Tau Ceti's
+  `o.interior` is the only orientation of `I.interior M` from which the inclusion
+  `I.interior M → M` preserves orientation into `o` at every point.
 * `TauCeti.Manifold.Orientation.isOrientationPreservingAt_interiorOpensDiffeomorph`,
   `TauCeti.Manifold.Orientation.isOrientationPreservingAt_interiorOpensDiffeomorph_symm`: the
-  diffeomorphism `I.interiorOpens M ≃ I.interior M` and its inverse preserve orientation;
-  `TauCeti.Manifold.Orientation.eq_toInterior_iff`: the carried orientation is the only one for
-  which the inverse does. `TauCeti.Manifold.Orientation.toInterior_neg`: carrying commutes with
-  reversing the orientation.
-* `TauCeti.Manifold.Orientation.isOrientationPreservingAt_subtypeVal_toInterior`: for an
-  orientation `o` of `M`, the inclusion `I.interior M → M` preserves orientation from
-  `(o.restrict (I.interiorOpens M)).toInterior` to `o`.
+  identification `I.interiorOpens M ≃ I.interior M` and its inverse preserve orientation, between
+  the restriction of `o` to the open interior and `o.interior`.
 * `TauCeti.Manifold.Orientation.exists_restrict_interiorOpens_eq`,
-  `TauCeti.Manifold.Orientation.exists_toInterior_restrict_eq`: every orientation of the
-  interior, as the open subset `I.interiorOpens M` or as Tau Ceti's charted interior, comes from
-  an orientation of `M`. The interior is dense (Tau Ceti's `ModelWithCorners.dense_interior`)
-  and locally preconnected near every point of `M`.
+  `TauCeti.Manifold.Orientation.exists_interior_eq`: every orientation of the interior, as the
+  open subset `I.interiorOpens M` or as Tau Ceti's charted interior, comes from an orientation of
+  `M`. The interior is dense (Tau Ceti's `ModelWithCorners.dense_interior`) and locally
+  preconnected near every point of `M`.
 
 ## References
 
@@ -176,62 +173,42 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I 1 M] {ι : Type*} [Fintype ι]
 
-/-- An orientation `o` of the interior of `M`, as the open subset `I.interiorOpens M`, carried to
-Tau Ceti's charted interior `I.interior M`: the orientation for which the identification
-`ModelWithCorners.interiorOpensDiffeomorph I M n` preserves orientation
-(`isOrientationPreservingAt_interiorOpensDiffeomorph`). -/
-def toInterior (o : Orientation I (I.interiorOpens M) ι) : Orientation 𝓘(ℝ, E) (I.interior M) ι :=
-  o.map (I.interiorOpensDiffeomorph M 1) one_ne_zero o.card_eq
+/-- The orientation `o.interior` of Tau Ceti's charted interior `I.interior M` is the only one
+from which the inclusion `I.interior M → M` preserves orientation into `o` at every point. -/
+theorem eq_interior_iff {o : Orientation I M ι} {o' : Orientation 𝓘(ℝ, E) (I.interior M) ι} :
+    o' = o.interior ↔ ∀ x, IsOrientationPreservingAt o' o Subtype.val x :=
+  ⟨fun h ↦ h ▸ o.isOrientationPreservingAt_interior, fun h ↦ ext fun x ↦
+    (h x).orientationAt_eq_left (o.isOrientationPreservingAt_interior x)⟩
 
-theorem toInterior_def (o : Orientation I (I.interiorOpens M) ι) :
-    o.toInterior = o.map (I.interiorOpensDiffeomorph M 1) one_ne_zero o.card_eq :=
-  (rfl)
-
-/-- The inverse `I.interior M → I.interiorOpens M` of the identification preserves orientation,
-from the carried orientation to `o`, at every regularity `n`. -/
-theorem isOrientationPreservingAt_interiorOpensDiffeomorph_symm
-    (o : Orientation I (I.interiorOpens M) ι) (n : ℕ∞ω)
-    (x : I.interior M) :
-    IsOrientationPreservingAt o.toInterior o (I.interiorOpensDiffeomorph M n).symm x := by
-  rw [ModelWithCorners.coe_interiorOpensDiffeomorph_symm,
-    ← ModelWithCorners.coe_interiorOpensDiffeomorph_symm (n := 1), toInterior_def]
-  exact isOrientationPreservingAt_map_symm _ _ _ _ x
-
-/-- The identification `I.interiorOpens M → I.interior M` preserves orientation, from `o` to the
-carried orientation, at every regularity `n`. -/
-theorem isOrientationPreservingAt_interiorOpensDiffeomorph
-    (o : Orientation I (I.interiorOpens M) ι) (n : ℕ∞ω)
+/-- The identification `I.interiorOpens M → I.interior M` preserves orientation, from the
+restriction of `o` to the open interior to `o.interior`, at every regularity `n`. -/
+theorem isOrientationPreservingAt_interiorOpensDiffeomorph (o : Orientation I M ι) (n : ℕ∞ω)
     (p : I.interiorOpens M) :
-    IsOrientationPreservingAt o o.toInterior (I.interiorOpensDiffeomorph M n) p := by
+    IsOrientationPreservingAt (o.restrict (I.interiorOpens M)) o.interior
+      (I.interiorOpensDiffeomorph M n) p := by
   rw [ModelWithCorners.coe_interiorOpensDiffeomorph,
     ← ModelWithCorners.coe_interiorOpensDiffeomorph (n := 1)]
-  exact isOrientationPreservingAt_map _ _ _ _ p
+  refine (o.isOrientationPreservingAt_interior _).of_comp ?_
+    ((I.interiorOpensDiffeomorph M 1).contMDiff.mdifferentiableAt one_ne_zero)
+  -- The identification followed by the inclusion of the charted interior is the inclusion of the
+  -- open interior.
+  convert o.isOrientationPreservingAt_restrict (I.interiorOpens M) p using 1
+  ext y
+  simp only [Function.comp_apply, ModelWithCorners.coe_interiorOpensDiffeomorph_apply]
 
-/-- The carried orientation is the only orientation of `I.interior M` from which the inverse of
-the identification, at any regularity `n`, preserves orientation at every point. -/
-theorem eq_toInterior_iff {o : Orientation I (I.interiorOpens M) ι}
-    {o' : Orientation 𝓘(ℝ, E) (I.interior M) ι} (n : ℕ∞ω) :
-    o' = o.toInterior ↔
-      ∀ x, IsOrientationPreservingAt o' o (I.interiorOpensDiffeomorph M n).symm x := by
-  rw [toInterior_def, eq_map_iff, ModelWithCorners.coe_interiorOpensDiffeomorph_symm,
-    ModelWithCorners.coe_interiorOpensDiffeomorph_symm]
-
-/-- Carrying the opposite orientation gives the opposite of the carried orientation. -/
-@[simp]
-theorem toInterior_neg (o : Orientation I (I.interiorOpens M) ι) :
-    (-o).toInterior = -o.toInterior := by
-  simp only [toInterior_def, map_neg]
-
-/-- For an orientation `o` of `M`, the inclusion of Tau Ceti's charted interior `I.interior M`
-into `M` preserves orientation, from the restriction of `o` to the interior carried to
-`I.interior M`, to `o`. -/
-theorem isOrientationPreservingAt_subtypeVal_toInterior (o : Orientation I M ι)
-    (x : I.interior M) :
-    IsOrientationPreservingAt (o.restrict (I.interiorOpens M)).toInterior o Subtype.val x := by
-  have h := (o.isOrientationPreservingAt_restrict (I.interiorOpens M) _).comp
-    (isOrientationPreservingAt_interiorOpensDiffeomorph_symm (o.restrict (I.interiorOpens M)) 1 x)
-  -- The identification followed by the inclusion of the open interior is the inclusion.
-  convert h using 1
+/-- The inverse `I.interior M → I.interiorOpens M` of the identification preserves orientation,
+from `o.interior` to the restriction of `o` to the open interior, at every regularity `n`. -/
+theorem isOrientationPreservingAt_interiorOpensDiffeomorph_symm (o : Orientation I M ι)
+    (n : ℕ∞ω) (x : I.interior M) :
+    IsOrientationPreservingAt o.interior (o.restrict (I.interiorOpens M))
+      (I.interiorOpensDiffeomorph M n).symm x := by
+  rw [ModelWithCorners.coe_interiorOpensDiffeomorph_symm,
+    ← ModelWithCorners.coe_interiorOpensDiffeomorph_symm (n := 1)]
+  refine (o.isOrientationPreservingAt_restrict (I.interiorOpens M) _).of_comp ?_
+    ((I.interiorOpensDiffeomorph M 1).symm.contMDiff.mdifferentiableAt one_ne_zero)
+  -- The inverse followed by the inclusion of the open interior is the inclusion of the charted
+  -- interior.
+  convert o.isOrientationPreservingAt_interior x using 1
   ext y
   simp only [Function.comp_apply, ModelWithCorners.coe_interiorOpensDiffeomorph_symm_apply]
 
@@ -247,16 +224,21 @@ theorem exists_restrict_interiorOpens_eq (o' : Orientation I (I.interiorOpens M)
   · rw [ModelWithCorners.coe_interiorOpens]
     exact I.exists_isOpen_isPreconnected_inter_interior one_ne_zero x hN
 
-/-- Every orientation of Tau Ceti's charted interior `I.interior M` is carried, by
-`TauCeti.Manifold.Orientation.toInterior`, from the restriction of an orientation of `M` to the
-interior. -/
-theorem exists_toInterior_restrict_eq (o' : Orientation 𝓘(ℝ, E) (I.interior M) ι) :
-    ∃ o : Orientation I M ι, (o.restrict (I.interiorOpens M)).toInterior = o' := by
+/-- Every orientation of Tau Ceti's charted interior `I.interior M` is the orientation
+`o.interior` induced by an orientation `o` of `M`. -/
+theorem exists_interior_eq (o' : Orientation 𝓘(ℝ, E) (I.interior M) ι) :
+    ∃ o : Orientation I M ι, o.interior = o' := by
   obtain ⟨o, ho⟩ := exists_restrict_interiorOpens_eq
     (o'.map (I.interiorOpensDiffeomorph M 1).symm one_ne_zero o'.card_eq)
-  refine ⟨o, ((eq_toInterior_iff 1).2 fun x ↦ ?_).symm⟩
-  rw [ho]
-  exact isOrientationPreservingAt_map _ _ _ _ x
+  refine ⟨o, (eq_interior_iff.2 fun x ↦ ?_).symm⟩
+  have h := (o.isOrientationPreservingAt_restrict (I.interiorOpens M) _).comp
+    (ho ▸ isOrientationPreservingAt_map o' (I.interiorOpensDiffeomorph M 1).symm one_ne_zero
+      o'.card_eq x)
+  -- The inverse of the identification followed by the inclusion of the open interior is the
+  -- inclusion of the charted interior.
+  convert h using 1
+  ext y
+  simp only [Function.comp_apply, ModelWithCorners.coe_interiorOpensDiffeomorph_symm_apply]
 
 end TauCeti.Manifold.Orientation
 
