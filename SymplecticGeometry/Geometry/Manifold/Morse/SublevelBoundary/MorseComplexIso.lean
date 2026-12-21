@@ -202,16 +202,10 @@ theorem sublevelCellEquiv_d_symm_apply (n : ℕ)
     (a := ((n : ℤ) : ℝ) + 1 / 2) (b := (((n + 1 : ℕ) : ℤ) : ℝ) + 1 / 2)
     (c := ((n + 1 : ℕ) : ℝ)) hf (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
     (by push_cast; linarith) (by push_cast; linarith)
-  have hcrit : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f,
-      f x ∈ Icc (((n : ℤ) : ℝ) + 1 / 2) ((((n + 1 : ℕ) : ℤ) : ℝ) + 1 / 2) →
-        f x = ((n + 1 : ℕ) : ℝ) := fun x hx hfx ↦
-    apply_eq_of_apply_eq_manifoldMorseIndex_intCast hself (n + 1) x hx
-      (by push_cast at hfx ⊢; constructor <;> linarith [hfx.1, hfx.2])
+  open MorseOrientation in
   have key := LinearMap.congr_fun
-    (MorseOrientation.conj_singularHomologyδ_eq_neg_one_pow_smul_signedMorseBoundaryAt
-      (m := n) Dn D hf (apply_eq_of_apply_eq_manifoldMorseIndex_intCast hself n)
-      hcrit (apply_eq_of_manifoldMorseIndex_eq hself n)
-      (apply_eq_of_manifoldMorseIndex_eq hself (n + 1)) hX h)
+    (conj_singularHomologyδ_eq_neg_one_pow_smul_signedMorseBoundaryAt_of_apply_eq_manifoldMorseIndex
+      hf hX h hself Dn D)
     ((levelIndexFinsuppEquiv ℤ ℤ (apply_eq_of_manifoldMorseIndex_eq hself (n + 1))).symm y)
   rw [MorseOrientation.sublevelCellEquiv_symm_apply 𝔬 hf hself (n + 1) Dn₁,
     MorseOrientation.sublevelCellEquiv_apply 𝔬 hf hself n Dn, sublevelChainComplex_d]
@@ -219,11 +213,11 @@ theorem sublevelCellEquiv_d_symm_apply (n : ℕ)
   rw [← ConcreteCategory.comp_apply (eqToHom _) (eqToHom _), eqToHom_trans, eqToHom_refl]
   rw [← ConcreteCategory.comp_apply (eqToHom _) (eqToHom _), eqToHom_trans, eqToHom_refl]
   simp only [ConcreteCategory.id_apply, eqToIso.hom]
-  rw [((MorseOrientation.bandCellEquiv D (n + 1) _ hcrit hf).eq_symm_apply).2
+  rw [((MorseOrientation.bandCellEquiv D (n + 1) _ _ hf).eq_symm_apply).2
     (MorseOrientation.bandCellEquiv_eqToHom_apply hf (by push_cast; ring) (n + 1) Dn₁ D
       (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
       (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
-      (apply_eq_of_apply_eq_manifoldMorseIndex_intCast hself (n + 1)) hcrit _ _),
+      (apply_eq_of_apply_eq_manifoldMorseIndex_intCast hself (n + 1)) _ _ _),
     LinearEquiv.apply_symm_apply]
   refine (congrArg (levelIndexFinsuppEquiv ℤ ℤ _) key).trans ?_
   simp only [LinearMap.smul_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,

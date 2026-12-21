@@ -127,33 +127,34 @@ include h in
 connecting map `H_{m+1}(M_{m+3/2}, M_{m+1/2}; ℤ) ⟶ H_m(M_{m+1/2}, M_{m-1/2}; ℤ)` of the triple
 `M_{m-1/2} ⊆ M_{m+1/2} ⊆ M_{m+3/2}` in the oriented cell bases of the two bands, whose index sets
 are identified with all critical points of index `m + 1` and of index `m`. Then it is `(-1) ^ m`
-times the graded integral Morse boundary `hX.signedMorseBoundaryAt 𝔬 hf ℤ m`. -/
+times the graded integral Morse boundary `hX.signedMorseBoundaryAt 𝔬 hf ℤ m`.
+
+The cut values are written as `j + 1/2` with `j` the cast of an integer, as in the sublevel
+complex `TauCeti.sublevelChainComplex f (a := fun j : ℤ ↦ (j : ℝ) + 1 / 2)`. -/
 theorem
     conj_singularHomologyδ_eq_neg_one_pow_smul_signedMorseBoundaryAt_of_apply_eq_manifoldMorseIndex
     (hself : ∀ p ∈ criticalPoints 𝓘(ℝ, E) f, f p = manifoldMorseIndex 𝓘(ℝ, E) f p)
-    (D' : 𝔬.BandCellChoice ((m : ℝ) - 1 / 2) (m + 1 / 2) m)
-    (D : 𝔬.BandCellChoice ((m : ℝ) + 1 / 2) (m + 3 / 2) (m + 1)) :
+    (D' : 𝔬.BandCellChoice ((((m : ℤ) - 1 : ℤ) : ℝ) + 1 / 2) (((m : ℤ) : ℝ) + 1 / 2) m)
+    (D : 𝔬.BandCellChoice (((m : ℤ) : ℝ) + 1 / 2) ((((m + 1 : ℕ) : ℤ) : ℝ) + 1 / 2)
+      ((m + 1 : ℕ) : ℝ)) :
     (bandCellEquiv D' m ((isClosed_Icc.preimage hf.contMDiff.continuous).isCompact)
-        (apply_eq_of_apply_eq_manifoldMorseIndex hself m) hf).toLinearMap ∘ₗ
+        (apply_eq_of_apply_eq_manifoldMorseIndex_intCast hself m) hf).toLinearMap ∘ₗ
       ((TopTriple.ofInclusions (X := TopCat.of M)
           (sublevel_mono f (D'.le_sub_ε.trans D'.sub_ε_le))
           (sublevel_mono f (D.le_sub_ε.trans D.sub_ε_le))).singularHomologyδ
         (ModuleCat.of ℤ (ULift.{u} ℤ)) (m + 1) m rfl).hom ∘ₗ
       (bandCellEquiv D (m + 1) ((isClosed_Icc.preimage hf.contMDiff.continuous).isCompact)
-        (fun x hx hfx ↦ by
-          have := apply_eq_of_apply_eq_manifoldMorseIndex hself (m + 1) x hx
-            (by push_cast; constructor <;> linarith [hfx.1, hfx.2])
-          push_cast at this
-          exact this) hf).symm.toLinearMap =
+        (fun x hx hfx ↦ apply_eq_of_apply_eq_manifoldMorseIndex_intCast hself (m + 1) x hx
+          (by push_cast at hfx ⊢; constructor <;> linarith [hfx.1, hfx.2])) hf).symm.toLinearMap =
       ((-1 : ℤ) ^ m) •
         ((levelIndexFinsuppEquiv ℤ ℤ
             (apply_eq_of_manifoldMorseIndex_eq hself m)).symm.toLinearMap ∘ₗ
           hX.signedMorseBoundaryAt 𝔬 hf ℤ m ∘ₗ
-          (levelIndexFinsuppEquiv ℤ ℤ (c := (m : ℝ) + 1)
-            (fun x hx hm ↦ by rw [hself x hx, hm, Nat.cast_succ])).toLinearMap) :=
+          (levelIndexFinsuppEquiv ℤ ℤ
+            (apply_eq_of_manifoldMorseIndex_eq hself (m + 1))).toLinearMap) :=
   conj_singularHomologyδ_eq_neg_one_pow_smul_signedMorseBoundaryAt D' D hf _ _
     (apply_eq_of_manifoldMorseIndex_eq hself m)
-    (fun x hx hm ↦ by rw [hself x hx, hm, Nat.cast_succ]) hX h
+    (apply_eq_of_manifoldMorseIndex_eq hself (m + 1)) hX h
 
 end MorseOrientation
 

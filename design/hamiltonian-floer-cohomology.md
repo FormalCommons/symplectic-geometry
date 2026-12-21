@@ -296,10 +296,11 @@ $-\nabla f$ (`-mgradient 𝓘(ℝ, E) f`) is complete
   space: the formula of Tau Ceti's `IsMorseSmale`, with the flow of
   $-\nabla f$ in place of that of a pseudo-gradient. It needs no
   adaptedness.
-- `isMorseSmaleGradient_iff_isMorseSmale`: if the metric is Euclidean in
-  a Morse chart at each critical point, so that Tau Ceti's
-  `TauCeti.isAdaptedPseudoGradient_neg_mgradient` gives `hX`, then
-  `IsMorseSmaleGradient g f ↔ hX.IsMorseSmale`, both flows being
+- `TauCeti.IsAdaptedPseudoGradient.isMorseSmaleGradient_iff`: for any
+  proof `hX` that $-\nabla f$ is an adapted pseudo-gradient, such as the
+  one that Tau Ceti's `TauCeti.isAdaptedPseudoGradient_neg_mgradient`
+  gives when the metric is Euclidean in a Morse chart at each critical
+  point, `IsMorseSmaleGradient g f ↔ hX.IsMorseSmale`, both flows being
   `TauCeti.globalFlow` of the same field. With Tau Ceti's sufficient
   conditions for `IsMorseSmale` (such as
   `IsMorseSmale.of_manifoldMorseIndex_eq_zero_or_eq_finrank`) this gives
