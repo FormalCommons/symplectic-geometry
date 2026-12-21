@@ -78,6 +78,8 @@ space through the differential of `q.symm`, using
 
 ## Main results
 
+* `SymplecticGeometry.mem_source_and_continuousAt_comp_negGradientFlow_comp_symm`: the transition
+  is defined and continuous at `z`, and sends it to `z'`, for any two partial homeomorphisms.
 * `SymplecticGeometry.map_ker_fderiv_comp_negGradientFlow_comp_symm`: `D` carries `ker P` onto the
   tangent space of `W^u(c)` at the end point, read in `q'`.
 * `SymplecticGeometry.map_ker_fderiv_comp_negGradientFlow_comp_symm_sup_range_eq_top`: the image
@@ -294,11 +296,31 @@ theorem map_ker_fderiv_comp_negGradientFlow_comp_symm_sup_range_inl_eq_top
     map_ker_fderiv_comp_negGradientFlow_comp_symm_sup_range_eq_top g h hf hc hc' hq hq' hρq hU
       hρq' hS' hz hPz hz' hPz' hT
 
+/-- **The transition at a point of an orbit between two charts.** Let `q`, `q'` be partial
+homeomorphisms from `M` to `E`, `z` a point of the target of `q` and `z'` one of the target of
+`q'`, and `T` a time with `φ T (q.symm z) = q'.symm z'`, `φ` being the negative gradient flow.
+Then `φ T (q.symm z)` lies in the source of `q'`, the maps `φ T ∘ q.symm` and
+`q' ∘ φ T ∘ q.symm` are continuous at `z`, and the transition `q' ∘ φ T ∘ q.symm` sends `z` to
+`z'`. -/
+theorem mem_source_and_continuousAt_comp_negGradientFlow_comp_symm
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {q q' : OpenPartialHomeomorph M E} {z z' : E}
+    (hzt : z ∈ q.target) (hz't : z' ∈ q'.target) {T : ℝ}
+    (hT : negGradientFlow g hf T (q.symm z) = q'.symm z') :
+    negGradientFlow g hf T (q.symm z) ∈ q'.source ∧
+      ContinuousAt (negGradientFlow g hf T ∘ q.symm) z ∧
+      ContinuousAt (q' ∘ negGradientFlow g hf T ∘ q.symm) z ∧
+      (q' ∘ negGradientFlow g hf T ∘ q.symm) z = z' := by
+  have hTa : negGradientFlow g hf T (q.symm z) ∈ q'.source := hT ▸ q'.map_target hz't
+  have hc : ContinuousAt (negGradientFlow g hf T ∘ q.symm) z :=
+    ((negGradientFlow g hf).continuous continuous_const continuous_id).continuousAt.comp
+      (q.continuousAt_symm hzt)
+  exact ⟨hTa, hc, (q'.continuousAt hTa).comp (f := negGradientFlow g hf T ∘ q.symm) hc, by
+    rw [comp_apply, comp_apply, hT, q'.right_inv hz't]⟩
+
 /-- The transition `q' ∘ φ T ∘ q.symm`, read in `range P × ker P` and `range P' × ker P'`, is
 strictly differentiable at `(0, z)` and sends it to `(z', 0)`; its derivative is injective on
 the second factor, and sends that factor onto the image of `ker P` under the derivative of the
-transition, read in `range P' × ker P'`. The transition itself is defined at `z`, continuous
-there, and sends `z` to `z'`. -/
+transition, read in `range P' × ker P'`. -/
 private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {P P' : E →L[ℝ] E} (hP : IsIdempotentElem P)
     (hP' : IsIdempotentElem P') {q q' : OpenPartialHomeomorph M E}
@@ -323,10 +345,9 @@ private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow
       HasStrictFDerivAt Ψ Dt (0, ⟨z, hPz⟩) ∧ Ψ (0, ⟨z, hPz⟩) = (⟨z', hPz'⟩, 0) ∧
       Injective (Dt ∘L ContinuousLinearMap.inr ℝ _ _) ∧
       (LinearMap.range (LinearMap.inr ℝ _ _)).map
-        (Dt : LinearMap.range (P : E →ₗ[ℝ] E) × LinearMap.ker (P : E →ₗ[ℝ] E) →ₗ[ℝ] _) = V ∧
-      negGradientFlow g hf T (q.symm z) ∈ q'.source ∧
-      ContinuousAt (q' ∘ negGradientFlow g hf T ∘ q.symm) z ∧
-      (q' ∘ negGradientFlow g hf T ∘ q.symm) z = z' := by
+        (Dt : LinearMap.range (P : E →ₗ[ℝ] E) × LinearMap.ker (P : E →ₗ[ℝ] E) →ₗ[ℝ] _) = V := by
+  obtain ⟨hTa, -, -, hFz⟩ :=
+    mem_source_and_continuousAt_comp_negGradientFlow_comp_symm g hf hzt hz't hT
   set F := q' ∘ negGradientFlow g hf T ∘ q.symm
   set e := (Submodule.prodEquivOfIsCompl _ _
     (ContinuousLinearMap.IsIdempotentElem.isCompl hP)).toContinuousLinearEquiv
@@ -337,9 +358,7 @@ private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow
   have hΨe : ∀ x, Ψ x = e'.symm (F (e x)) := fun x ↦ by
     rw [hΨ, LinearEquiv.coe_toContinuousLinearEquiv_symm', LinearEquiv.coe_toContinuousLinearEquiv']
   have ha : q.symm z ∈ q.source := q.map_target hzt
-  have hTa : negGradientFlow g hf T (q.symm z) ∈ q'.source := hT ▸ q'.map_target hz't
   have he₀ : e (0, ⟨z, hPz⟩) = z := by simp [he]
-  have hFz : F z = z' := by simp [F, hT, q'.right_inv hz't]
   obtain ⟨D, hD, -⟩ := exists_hasStrictFDerivAt_comp_negGradientFlow_comp_symm g hf hq hq' T ha
     hTa
   rw [q.right_inv hzt] at hD
@@ -352,7 +371,7 @@ private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow
     ext x
     simp [he]
   refine ⟨e'.symm.toContinuousLinearMap ∘L D.toContinuousLinearMap ∘L e.toContinuousLinearMap,
-    ?_, ?_, fun a b hab ↦ ?_, ?_, hTa, hD.continuousAt, hFz⟩
+    ?_, ?_, fun a b hab ↦ ?_, ?_⟩
   · rw [← he₀] at hD
     exact (funext hΨe) ▸ e'.symm.hasStrictFDerivAt.comp _ (hD.comp _ e.hasStrictFDerivAt)
   · rw [hΨe, he₀, hFz]
@@ -451,9 +470,12 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm
               ‖Submodule.projectionOnto _ C hC (x - ⟨z', hPz'⟩)‖ ≤ δ},
         ∀ s, (Φ s : LinearMap.range (P' : E →ₗ[ℝ] E)) = γ p₀ s 0) := by
   have hzt : z ∈ q.target := hρq (mem_closedBall_zero_iff.2 hz.le)
-  obtain ⟨Dt, hΨD, hΨ₀, hDi, hDV, hTa, hFc, hFz⟩ :=
+  have hz't : z' ∈ q'.target := hρq' (mem_closedBall_zero_iff.2 hz'.le)
+  obtain ⟨Dt, hΨD, hΨ₀, hDi, hDV⟩ :=
     exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow_comp_symm g hf hP hP' hq hq'
-      hzt (hρq' (mem_closedBall_zero_iff.2 hz'.le)) hPz hPz' hT hΨ hV
+      hzt hz't hPz hPz' hT hΨ hV
+  obtain ⟨hTa, hφc, hFc, hFz⟩ :=
+    mem_source_and_continuousAt_comp_negGradientFlow_comp_symm g hf hzt hz't hT
   set φ := negGradientFlow g hf
   set F := q' ∘ φ T ∘ q.symm
   set u₀ : LinearMap.ker (P : E →ₗ[ℝ] E) := ⟨z, hPz⟩
@@ -464,8 +486,7 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm
   have hN : {x : E | x ∈ ball 0 ρ ∧ φ T (q.symm x) ∈ q'.source ∧ F x ∈ ball 0 ρ'} ∈ 𝓝 z := by
     refine (inter_mem (isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hz)) (inter_mem ?_ ?_) :
       ball 0 ρ ∩ ((φ T ∘ q.symm) ⁻¹' q'.source ∩ F ⁻¹' ball 0 ρ') ∈ 𝓝 z)
-    · exact ((φ.continuous continuous_const continuous_id).continuousAt.comp
-        (q.continuousAt_symm hzt)).preimage_mem_nhds (q'.open_source.mem_nhds hTa)
+    · exact hφc.preimage_mem_nhds (q'.open_source.mem_nhds hTa)
     · exact hFc.preimage_mem_nhds
         (isOpen_ball.mem_nhds (show F z ∈ ball 0 ρ' by rw [hFz]; exact mem_ball_zero_iff.2 hz'))
   obtain ⟨r, hr, hrN⟩ := Metric.mem_nhds_iff.1 hN
