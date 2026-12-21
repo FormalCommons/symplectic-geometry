@@ -290,9 +290,10 @@ interior `M°` and `s` a section of `orientationSheaf k M I` over an open `U ∋
 `N = ∂M`, and read its germ at `x` in `H_(n+1)(M, M ∖ x)`: the stalk is the cohomology in degree
 `0` of the cone at `{x}` (`relativeConeHomologyZeroSheafStalkIso`), which is
 `H_(n+1)(M, M ∖ x)` since `{x}` misses `∂M` (`relativeConeHomologyZeroIsoOfDisjoint`). The result
-is the germ of `s` at `x`, read in `H_(n+1)(M°, M° ∖ x)` (`orientationSheafInteriorStalkIso`) and
-sent to `H_(n+1)(M, M ∖ x)` by the map that the inclusion `M° → M` induces, as in
-`orientationSheafRelBoundaryStalkIso_hom`. -/
+is the germ of `s` at `x`, read in `H_(n+1)(M, M ∖ x)` through
+`orientationSheafStalkIsoOfMemInterior`: in `H_(n+1)(M°, M° ∖ x)` through
+`orientationSheafInteriorStalkIso`, then sent to `H_(n+1)(M, M ∖ x)` by the map that the
+inclusion `M° → M` induces (`orientationSheafStalkIsoOfMemInterior_hom`). -/
 theorem orientationSheafRelativeConeIso_hom_app_comp_germ (hE : Module.finrank ℝ E = n + 1)
     (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) (U : Opens M) (x : I.interior M)
     (hx : x.val ∈ U) :
@@ -306,11 +307,8 @@ theorem orientationSheafRelativeConeIso_hom_app_comp_germ (hE : Module.finrank �
             ((isTameBoundarySubset_boundary (n := n) M).subset_boundary_of_interiorOpens_eq hI)
             x)).hom =
       (orientationSheaf k M I).presheaf.germ U x.val hx ≫
-        (orientationSheafInteriorStalkIso k M I x).hom ≫
-        eqToHom (by rw [hE]) ≫
-        TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
-          (S := {x}) (T := {x.val})
-          (Subtype.val_injective.preimage_singleton x).subset (n + 1) := by
+        (orientationSheafStalkIsoOfMemInterior k M I x).hom ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set M)) hE) := by
   have h : (orientationSheafRelativeConeIso k hE hI).hom.hom.app (op U) ≫
       (orientationSheafRelativeConeIso k hE hI).inv.hom.app (op U) = 𝟙 _ := by
     rw [← NatTrans.comp_app, ← ObjectProperty.FullSubcategory.comp_hom, Iso.hom_inv_id,
@@ -425,7 +423,7 @@ open `U ⊇ σ`. Send `s` by `orientationSheafBoundaryMap` to a section of the o
 `∂M` over `U ∩ ∂M`, and take its germ at `z` in `H_n(∂M, ∂M ∖ z; k)`: its component on `{z}`,
 read through `orientationSheafIso` (the germ, by `TopCat.KSheaf.germ_stalkIso_hom`). This germ is
 the image of the germ of `s` at the interior point `p`, read in `H_(n+1)(M, M ∖ p; k)` through
-`orientationSheafInteriorStalkIso` and the inclusion `M° → M`, under the inverse of the collar
+`orientationSheafStalkIsoOfMemInterior`, under the inverse of the collar
 suspension `TauCeti.IsCollar.localHomologyCollarSuspensionIso`
 `H_n(∂M, ∂M ∖ z; k) ≅ H_(n+1)(M, M ∖ p; k)`. -/
 theorem orientationSheafBoundaryMap_germ (hn : Module.finrank ℝ E = n + 1) {D : Set M}
@@ -446,14 +444,10 @@ theorem orientationSheafBoundaryMap_germ (hn : Module.finrank ℝ E = n + 1) {D 
           rfl) =
       (orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.germ U
           (c (z, CollarModel.half)) (hσU (IsCollar.apply_half_mem_collarSegment c z)) ≫
-        (orientationSheafInteriorStalkIso k M _
+        (orientationSheafStalkIsoOfMemInterior k M _
           ⟨c (z, CollarModel.half), hcI _ CollarModel.coe_half_pos⟩).hom ≫
-        eqToHom (by rw [hn]) ≫
-        TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
-          (S := {⟨c (z, CollarModel.half), hcI _ CollarModel.coe_half_pos⟩})
-          (Subtype.val_injective.preimage_singleton
-            (⟨c (z, CollarModel.half), hcI _ CollarModel.coe_half_pos⟩ :
-              (f.halfSpaceModelWithCorners hf).interior M)).subset (n + 1) ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({c (z, CollarModel.half)} : Set M))
+          hn) ≫
         (IsCollar.localHomologyCollarSuspensionIso hc z hDB
           (hc.inter_collarSegment_subset_of_disjoint z
             (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary hcI)
@@ -531,7 +525,7 @@ Let `Q ⊆ P` be subsets of `M`, `α ∈ H_(n+1)(M, P; k)`, and `β ∈ H_n(∂M
 `B'` of `∂M` with `∂M ⊆ P` and `B' ⊆ Q`, whose image in `H_n(P, Q; k)` is the image of `α` under
 the connecting morphism of the triple `(M, P, Q)`. Let `s` be a section of `orientationSheaf k M I`
 over an open `U` whose germ at every interior point `x ∈ U ∖ P`, read in `H_(n+1)(M, M ∖ x; k)`
-through `orientationSheafInteriorStalkIso` and the inclusion `M° → M`, is the image of `α`. Let
+through `orientationSheafStalkIsoOfMemInterior`, is the image of `α`. Let
 `z ∈ U ∩ ∂M`, `z ∉ B'`, be a point near which every point of `P` lies on `∂M` and every point of
 `Q` lies on `∂M ∖ {z}`. Then the germ at `z` of the image of `s` under
 `orientationSheafBoundaryMap`, read in `H_n(∂M, ∂M ∖ z; k)` as in
@@ -558,11 +552,8 @@ theorem orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset
       (TopTriple.singularHomologyδOfSubset (ModuleCat.of k k) (X := TopCat.of M) hQP (n + 1) n) α)
     (hs : ∀ (x : (f.halfSpaceModelWithCorners hf).interior M) (hxU : x.val ∈ U) (hxP : x.val ∉ P),
       ((orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.germ U x.val hxU ≫
-        (orientationSheafInteriorStalkIso k M _ x).hom ≫
-        eqToHom (by rw [hn]) ≫
-        TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
-          (S := {x}) (T := {x.val}) (Subtype.val_injective.preimage_singleton x).subset (n + 1))
-          s =
+        (orientationSheafStalkIsoOfMemInterior k M _ x).hom ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set M)) hn)) s =
         TopPair.singularHomologyMap
           (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) (subset_compl_singleton_iff.2 hxP))
           (ModuleCat.of k k) (n + 1) α)
@@ -764,8 +755,7 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
     (fun _ hx ↦ eB.injective (Subtype.ext (congrArg Subtype.val (mem_singleton_iff.1 hx))))
     (Module.finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ)))
   refine ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
-    (whisker_eq _ ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
-      (whisker_eq _ hN)))))))).trans ?_
+    (whisker_eq _ ((Category.assoc _ _ _).trans (whisker_eq _ hN)))))).trans ?_
   -- The right side: the germ at `e z` is computed by the collar carried by `e`.
   have e3' := germ_orientationSheafStalkLocalHomologyIso_hom k
     (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
@@ -784,32 +774,27 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
           (f.halfSpaceModelWithCorners hf) e he).hom.hom.app (op V) ≫
         (orientationSheaf k M' (f.halfSpaceModelWithCorners hf)).presheaf.germ V _
           (hσV (IsCollar.apply_half_mem_collarSegment _ _)) ≫
-        (orientationSheafInteriorStalkIso k M' _ ⟨_, hcI' _ CollarModel.coe_half_pos⟩).hom ≫
-        eqToHom (by rw [h]) ≫
-        localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
-          (Subtype.val_injective.preimage_singleton
-            (⟨_, hcI' (e'.image D z', CollarModel.half) CollarModel.coe_half_pos⟩ :
-              (f.halfSpaceModelWithCorners hf).interior M')).subset d =
+        (orientationSheafStalkIsoOfMemInterior k M' _
+          ⟨_, hcI' _ CollarModel.coe_half_pos⟩).hom ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k)
+          ({IsCollar.homeomorphCollar e' c (e'.image D z', CollarModel.half)} : Set M')) h) =
       (orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.germ _ _ hpU ≫
-        (orientationSheafInteriorStalkIso k M _ ⟨_, hpI⟩).hom ≫ eqToHom (by rw [h]) ≫
-        localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
-          (Subtype.val_injective.preimage_singleton
-            (⟨_, hpI⟩ : (f.halfSpaceModelWithCorners hf).interior M)).subset d ≫
+        (orientationSheafStalkIsoOfMemInterior k M _ ⟨_, hpI⟩).hom ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k)
+          ({c (z', CollarModel.half)} : Set M)) h) ≫
         localHomologyMap (ModuleCat.of k k) e (S := {c (z', CollarModel.half)})
           (T := {IsCollar.homeomorphCollar e' c (e'.image D z', CollarModel.half)})
           (fun _ hx ↦ he.injective ((mem_singleton_iff.1 hx).trans
             (IsCollar.homeomorphCollar_image_apply e' c z' _))) d := by
     rintro _ rfl
-    simpa only [eqToHom_refl, Category.id_comp, orientationSheafStalkIsoOfMemInterior_hom,
-      Category.assoc] using
+    simpa only [eqToHom_refl, Category.id_comp, Category.comp_id, Category.assoc] using
       orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap k _ _ e
         he V ⟨_, hpI⟩ hpU _ (IsCollar.homeomorphCollar_image_apply e' c z' _).symm _ _
   exact ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
-      (whisker_eq _ ((Category.assoc _ _ _).trans
-        (whisker_eq _ (Category.assoc _ _ _))))))).symm.trans
+      (whisker_eq _ (Category.assoc _ _ _))))).symm.trans
     ((eq_whisker (hP _ hn) _).trans
       ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
-        (whisker_eq _ ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))))))))
+        (whisker_eq _ (Category.assoc _ _ _))))))
 
 end Homeomorph
 
