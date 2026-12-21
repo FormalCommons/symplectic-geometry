@@ -12,6 +12,8 @@ public import Mathlib.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Analysis.InnerProductSpace.Orientation
 public import TauCeti.Geometry.Manifold.Instances.Sphere
+public import TauCeti.LinearAlgebra.Orientation.LinearMapSign
+public import TauCeti.LinearAlgebra.Orientation.Prod
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.LinearAlgebra.Alternating.Uncurry.Fin
 import TauCeti.Analysis.SpecialFunctions.Complex.Arg
@@ -19,6 +21,7 @@ import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 import TauCeti.LinearAlgebra.Determinant.Cons
+import SymplecticGeometry.LinearAlgebra.Orientation.LinearMapSign
 
 /-!
 # Maps into a unit sphere that are smooth within a set, on a set or at a point
@@ -67,7 +70,10 @@ continuous linear map `L : ℝⁿ⁺² → ℝⁿ⁺¹`, the determinant of `L �
 `TauCeti.det_cons_of_apply_eq_zero`. That matrix sends `u` to `(⟪w, u⟫, L u)`
 (`innerConsMatrix_mulVec`), so its determinant is nonzero exactly when no nonzero `u` orthogonal
 to `w` has `L u = 0` (`det_innerConsMatrix_ne_zero_iff`, by Mathlib's
-`Matrix.exists_mulVec_eq_zero_iff`).
+`Matrix.exists_mulVec_eq_zero_iff`). Its sign is the sign `Orientation.linearMapSign` of that map,
+for the standard orientation of the source and, on `ℝ × ℝⁿ`, the product of the standard
+orientations of `ℝ` and `ℝⁿ` in this order (`sign_det_innerConsMatrix_eq_linearMapSign`, from
+`Orientation.linearMapSign_orientation_eq_sign_det`).
 
 In these coordinates, the radial map `(u, s) ↦ (1 - s) • ψ u` of the sphere times a depth `s`,
 with `ψ` the inverse of the chart read in `E`, has at `(0, t)` the derivative
@@ -497,6 +503,35 @@ theorem det_innerConsMatrix_ne_zero_iff {n : ℕ} (w : EuclideanSpace ℝ (Fin (
     exact h v.ofLp ⟨by simpa using hv0, (hM v).2 ⟨hw, hv⟩⟩
   · obtain ⟨hw, hLv⟩ := (hM (WithLp.toLp 2 v)).1 hMv
     exact hv (by simpa using congrArg WithLp.ofLp (h _ hw hLv))
+
+/-- The sign of the determinant of `innerConsMatrix w L` is the sign
+`Orientation.linearMapSign` of `u ↦ (⟪w, u⟫, L u)`, for the standard orientation of `ℝⁿ⁺¹` and
+the orientation of `ℝ × ℝⁿ` that lists the standard basis vector of `ℝ` first and then the
+standard basis of `ℝⁿ`, indexed by `Fin (n + 1)` along `1 + n = n + 1`. The coordinates of
+`(a, y)` in that ordered basis are `Fin.cons a y`, so the matrix of the map in these bases is
+`innerConsMatrix w L` (`innerConsMatrix_mulVec`). -/
+theorem sign_det_innerConsMatrix_eq_linearMapSign {n : ℕ} (w : EuclideanSpace ℝ (Fin (n + 1)))
+    (L : EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] EuclideanSpace ℝ (Fin n)) :
+    (SignType.sign (innerConsMatrix w L).det : ℤ) =
+      Orientation.linearMapSign (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis.orientation
+        (Orientation.reindex ℝ _ (finCongr (Nat.add_comm 1 n))
+          ((Basis.singleton (Fin 1) ℝ).orientation.prod
+            (EuclideanSpace.basisFun (Fin n) ℝ).toBasis.orientation (finrank_self ℝ)
+            finrank_euclideanSpace_fin))
+        ((innerSL ℝ w).prod L).toLinearMap := by
+  rw [Orientation.prod_basis_orientation, ← Basis.orientation_reindex,
+    Orientation.linearMapSign_orientation_eq_sign_det]
+  congr 3
+  ext i j
+  rw [LinearMap.toMatrix_apply, Basis.repr_reindex_apply, Basis.repr_reindex_apply]
+  refine Fin.cases ?_ (fun k ↦ ?_) i
+  · have h0 : (finCongr (Nat.add_comm 1 n)).symm 0 = Fin.castAdd n 0 := Fin.ext (by simp)
+    rw [h0, finSumFinEquiv_symm_apply_castAdd]
+    simp [EuclideanSpace.inner_single_right]
+  · have hk : (finCongr (Nat.add_comm 1 n)).symm k.succ = Fin.natAdd 1 k :=
+      Fin.ext (by simp [Nat.add_comm])
+    rw [hk, finSumFinEquiv_symm_apply_natAdd]
+    simp
 
 /-- Let `w` be a unit vector of `ℝⁿ⁺²`, `v₀, …, vₙ` vectors orthogonal to `w`, and
 `L : ℝⁿ⁺² → ℝⁿ⁺¹` a continuous linear map. Then the determinant of the matrix
