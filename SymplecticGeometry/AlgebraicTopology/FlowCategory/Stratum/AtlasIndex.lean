@@ -1,0 +1,347 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Basic
+
+/-!
+# Places of a triple and of the factors of its strata
+
+A place of a triple `t = (σ, p, q)` is a triple on a face of `σ` together with that face: an order
+embedding `e` of the vertices of a simplex into those of `σ`, with generators over its first and
+last vertex. The factors of a stratum of `t` are triples on faces of `σ`, so each sits at a place
+of `t`. Two factors with the same triple on different faces of `σ` sit at different places.
+The index sets of the implicit atlases on a flow category diagram run over places
+[Pardon2016, §7.2].
+
+## Main definitions and results
+
+* `Triple.Place t`: a place of `t`, and `Triple.Place.triple`, the triple on its face.
+  `Triple.Place.ext_of_triple`: a place is determined by its triple and its face.
+* `Triple.Place.map f hf`: a place of `t'` carried into `t` along an embedding `f` of the
+  vertices of `t'.σ` into those of `t.σ` with `face t.σ f = t'.σ`. It is injective and keeps the
+  triple. Its cases `Triple.Place.face`, `Triple.Place.prodLeft` and `Triple.Place.prodRight`
+  carry places along the embeddings `Triple.IsFace.emb`, `Triple.IsProd.embLeft` and
+  `Triple.IsProd.embRight` of the sources of a face or a product map.
+* `Stratum.place s i`: the place of the `i`-th factor of a stratum `s`, whose triple is that
+  factor (`Stratum.triple_place`). Distinct factors sit at distinct places
+  (`Stratum.place_injective`), since their first cut pairs differ.
+* `Stratum.place_face` and `Stratum.place_prod`: the places of the strata `s.face h` and
+  `prod h s₁ s₂` are those of `s`, and those of `s₁` followed by those of `s₂`, carried into `t`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016]
+-/
+
+public section
+
+open Simplicial
+
+universe v u
+
+namespace SymplecticGeometry
+
+open SemiSSet
+
+variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z}
+
+namespace Triple
+
+/-- A place of a triple `t = (σ, p, q)`: a face `e` of `σ`, given by an order embedding of the
+vertices of a `k`-simplex into those of `σ`, with a generator `p` over its first vertex and a
+generator `q` over its last one, and `a p < a q` if `k = 0`. The triple on that face is
+`Place.triple`; two places with the same triple on different faces of `σ` differ. -/
+@[ext]
+structure Place (t : Triple P) where
+  /-- The dimension of the face. -/
+  k : ℕ
+  /-- The vertices of `t.σ` that the face takes. -/
+  e : Fin (k + 1) ↪o Fin (t.n + 1)
+  /-- The generator over the first vertex of the face. -/
+  p : P.P (vertex t.σ (e 0))
+  /-- The generator over the last vertex of the face. -/
+  q : P.P (vertex t.σ (e (Fin.last k)))
+  /-- On a face with a single vertex, the action increases strictly. -/
+  lt : k = 0 → P.a p < P.a q
+
+namespace Place
+
+variable {t : Triple P}
+
+/-- The triple at a place: the face of `t.σ` along `x.e`, with the generators of `x`. -/
+@[expose] def triple (x : t.Place) : Triple P :=
+  t.restrict x.e rfl rfl x.p x.q x.lt
+
+lemma triple_def (x : t.Place) : x.triple = t.restrict x.e rfl rfl x.p x.q x.lt := (rfl)
+
+@[simp]
+lemma n_triple (x : t.Place) : x.triple.n = x.k := (rfl)
+
+@[simp]
+lemma σ_triple (x : t.Place) : x.triple.σ = SemiSSet.face t.σ x.e := (rfl)
+
+lemma p_triple_heq (x : t.Place) : x.triple.p ≍ x.p := p_restrict_heq ..
+
+lemma q_triple_heq (x : t.Place) : x.triple.q ≍ x.q := q_restrict_heq ..
+
+/-- Equal places take the same vertices of `t.σ`. -/
+lemma e_eq_of_eq {x y : t.Place} (hxy : x = y) (i : ℕ) (hx : i ≤ x.k) (hy : i ≤ y.k) :
+    x.e ⟨i, Nat.lt_succ_of_le hx⟩ = y.e ⟨i, Nat.lt_succ_of_le hy⟩ := by
+  subst hxy; rfl
+
+/-- A place is determined by its triple and the vertices of `t.σ` that its face takes. -/
+lemma ext_of_triple {x y : t.Place} (h : x.triple = y.triple)
+    (he : ∀ (i : ℕ) (hx : i ≤ x.k) (hy : i ≤ y.k),
+      x.e ⟨i, Nat.lt_succ_of_le hx⟩ = y.e ⟨i, Nat.lt_succ_of_le hy⟩) : x = y := by
+  obtain ⟨k, e, p, q, lt⟩ := x
+  obtain ⟨k', e', p', q', lt'⟩ := y
+  obtain rfl : k = k' := congrArg Triple.n h
+  obtain rfl : e = e' := by
+    ext i; exact congrArg Fin.val (he i (Nat.lt_succ_iff.1 i.isLt) (Nat.lt_succ_iff.1 i.isLt))
+  have hp := (p_triple_heq _).symm.trans ((Triple.ext_iff.1 h).2.2.1.trans (p_triple_heq _))
+  have hq := (q_triple_heq _).symm.trans ((Triple.ext_iff.1 h).2.2.2.trans (q_triple_heq _))
+  obtain rfl := eq_of_heq hp
+  obtain rfl := eq_of_heq hq
+  rfl
+
+/-! #### Places carried along an embedding of simplices -/
+
+section map
+
+variable {t' : Triple P} (f : Fin (t'.n + 1) ↪o Fin (t.n + 1))
+
+/-- A place of `t'` carried into `t` along an embedding `f` of the vertices of `t'.σ` into those
+of `t.σ` with `face t.σ f = t'.σ`: the face `x.e` followed by `f`, with the same generators. -/
+@[expose] def map (hf : SemiSSet.face t.σ f = t'.σ) (x : t'.Place) : t.Place where
+  k := x.k
+  e := x.e.trans f
+  p := P.cast (by rw [← hf, vertex_face]; rfl) x.p
+  q := P.cast (by rw [← hf, vertex_face]; rfl) x.q
+  lt hk := (Generators.a_cast _ _).trans_lt ((x.lt hk).trans_eq (Generators.a_cast _ _).symm)
+
+variable (hf : SemiSSet.face t.σ f = t'.σ)
+
+@[simp]
+lemma k_map (x : t'.Place) : (map f hf x).k = x.k := (rfl)
+
+@[simp]
+lemma e_map (x : t'.Place) : (map f hf x).e = x.e.trans f := (rfl)
+
+lemma p_map_heq (x : t'.Place) : (map f hf x).p ≍ x.p := Generators.cast_heq ..
+
+lemma q_map_heq (x : t'.Place) : (map f hf x).q ≍ x.q := Generators.cast_heq ..
+
+/-- Carrying a place along `f` keeps its triple. -/
+@[simp]
+lemma triple_map (x : t'.Place) : (map f hf x).triple = x.triple :=
+  Triple.ext rfl (heq_of_eq ((σ_triple _).trans ((face_face t.σ f x.e).symm.trans
+    ((congrArg (SemiSSet.face · x.e) hf).trans (σ_triple x).symm))))
+    ((p_triple_heq _).trans ((p_map_heq f hf x).trans (p_triple_heq _).symm))
+    ((q_triple_heq _).trans ((q_map_heq f hf x).trans (q_triple_heq _).symm))
+
+lemma map_injective : Function.Injective (map f hf) := fun x y hxy ↦
+  ext_of_triple (by rw [← triple_map f hf x, hxy, triple_map]) fun i hx hy ↦
+    f.injective (e_eq_of_eq hxy i hx hy)
+
+end map
+
+/-! #### Places under face and product maps -/
+
+variable {t' t₁ t₂ : Triple P} {k : ℕ}
+
+/-- A place of the source `t'` of the face map of `t` at `k`, as a place of `t`. -/
+@[expose] def face (h : t.IsFace k t') : t'.Place → t.Place := map h.emb h.face_emb
+
+/-- A place of the first source `t₁` of a product map into `t`, as a place of `t`. -/
+@[expose] def prodLeft (h : t.IsProd t₁ t₂) : t₁.Place → t.Place := map h.embLeft h.face_embLeft
+
+/-- A place of the second source `t₂` of a product map into `t`, as a place of `t`. -/
+@[expose] def prodRight (h : t.IsProd t₁ t₂) : t₂.Place → t.Place := map h.embRight h.face_embRight
+
+lemma face_def (h : t.IsFace k t') : face h = map h.emb h.face_emb := (rfl)
+
+lemma prodLeft_def (h : t.IsProd t₁ t₂) : prodLeft h = map h.embLeft h.face_embLeft := (rfl)
+
+lemma prodRight_def (h : t.IsProd t₁ t₂) : prodRight h = map h.embRight h.face_embRight := (rfl)
+
+@[simp]
+lemma e_face (h : t.IsFace k t') (x : t'.Place) : (face h x).e = x.e.trans h.emb := (rfl)
+
+@[simp]
+lemma e_prodLeft (h : t.IsProd t₁ t₂) (x : t₁.Place) : (prodLeft h x).e = x.e.trans h.embLeft :=
+  (rfl)
+
+@[simp]
+lemma e_prodRight (h : t.IsProd t₁ t₂) (x : t₂.Place) :
+    (prodRight h x).e = x.e.trans h.embRight :=
+  (rfl)
+
+@[simp]
+lemma k_face (h : t.IsFace k t') (x : t'.Place) : (face h x).k = x.k := (rfl)
+
+@[simp]
+lemma k_prodLeft (h : t.IsProd t₁ t₂) (x : t₁.Place) : (prodLeft h x).k = x.k := (rfl)
+
+@[simp]
+lemma k_prodRight (h : t.IsProd t₁ t₂) (x : t₂.Place) : (prodRight h x).k = x.k := (rfl)
+
+lemma e_face_mk (h : t.IsFace k t') (y : t'.Place) (x : ℕ) (hx : x < (face h y).k + 1)
+    (hx' : x < y.k + 1) : (face h y).e ⟨x, hx⟩ = h.emb (y.e ⟨x, hx'⟩) := (rfl)
+
+lemma e_prodLeft_mk (h : t.IsProd t₁ t₂) (y : t₁.Place) (x : ℕ) (hx : x < (prodLeft h y).k + 1)
+    (hx' : x < y.k + 1) : (prodLeft h y).e ⟨x, hx⟩ = h.embLeft (y.e ⟨x, hx'⟩) := (rfl)
+
+lemma e_prodRight_mk (h : t.IsProd t₁ t₂) (y : t₂.Place) (x : ℕ)
+    (hx : x < (prodRight h y).k + 1) (hx' : x < y.k + 1) :
+    (prodRight h y).e ⟨x, hx⟩ = h.embRight (y.e ⟨x, hx'⟩) := (rfl)
+
+@[simp]
+lemma triple_face (h : t.IsFace k t') (x : t'.Place) : (face h x).triple = x.triple :=
+  triple_map ..
+
+@[simp]
+lemma triple_prodLeft (h : t.IsProd t₁ t₂) (x : t₁.Place) : (prodLeft h x).triple = x.triple :=
+  triple_map ..
+
+@[simp]
+lemma triple_prodRight (h : t.IsProd t₁ t₂) (x : t₂.Place) :
+    (prodRight h x).triple = x.triple :=
+  triple_map ..
+
+lemma face_injective (h : t.IsFace k t') : Function.Injective (face h) := map_injective ..
+
+lemma prodLeft_injective (h : t.IsProd t₁ t₂) : Function.Injective (prodLeft h) :=
+  map_injective ..
+
+lemma prodRight_injective (h : t.IsProd t₁ t₂) : Function.Injective (prodRight h) :=
+  map_injective ..
+
+end Place
+
+end Triple
+
+namespace Stratum
+
+variable {t : Triple P} (s : Stratum t)
+
+/-- The place of the `i`-th factor of a stratum: the face `s.factorEmb i` of `t.σ`, with the
+generators `s.p i.castSucc` and `s.p i.succ`. -/
+@[expose] def place (i : Fin s.m) : t.Place where
+  k := (s.a i.succ : ℕ) - s.a i.castSucc
+  e := s.factorEmb i
+  p := P.cast (by rw [factorEmb_zero]) (s.p i.castSucc)
+  q := P.cast (by rw [factorEmb_last]) (s.p i.succ)
+  lt hk := by simpa using (s.factor i).lt hk
+
+@[simp]
+lemma k_place (i : Fin s.m) : (s.place i).k = (s.a i.succ : ℕ) - s.a i.castSucc := (rfl)
+
+@[simp]
+lemma e_place (i : Fin s.m) : (s.place i).e = s.factorEmb i := (rfl)
+
+lemma e_place_mk (i : Fin s.m) (x : ℕ) (hx : x < (s.place i).k + 1) :
+    (s.place i).e ⟨x, hx⟩ = s.j ⟨s.a i.castSucc + x, by
+      have := s.a_castSucc_le_succ i; have := (s.a i.succ).isLt; simp at hx; omega⟩ :=
+  s.factorEmb_apply i ⟨x, hx⟩
+
+lemma p_place_heq (i : Fin s.m) : (s.place i).p ≍ s.p i.castSucc := Generators.cast_heq ..
+
+lemma q_place_heq (i : Fin s.m) : (s.place i).q ≍ s.p i.succ := Generators.cast_heq ..
+
+/-- The triple at the place of the `i`-th factor of a stratum is that factor. -/
+@[simp]
+lemma triple_place (i : Fin s.m) : (s.place i).triple = s.factor i :=
+  Triple.ext rfl HEq.rfl
+    ((Triple.Place.p_triple_heq _).trans ((s.p_place_heq i).trans (s.p_factor_heq i).symm))
+    ((Triple.Place.q_triple_heq _).trans ((s.q_place_heq i).trans (s.q_factor_heq i).symm))
+
+/-- The first vertex of the place of the `i`-th factor, with its generator, is the `i`-th cut
+pair. -/
+lemma sigma_mk_place (i : Fin s.m) :
+    (⟨(s.place i).e 0, (s.place i).p⟩ : Σ v : Fin (t.n + 1), P.P (vertex t.σ v)) =
+      s.cut i.castSucc :=
+  by rw [cut_def]; exact Sigma.ext (s.factorEmb_zero i) (s.p_place_heq i)
+
+/-- Distinct factors of a stratum sit at distinct places of `t`, even where they are the same
+triple: their first cut pairs differ (`Stratum.strictMono_toLex_cut`). -/
+lemma place_injective : Function.Injective s.place := fun i i' h ↦
+  Fin.castSucc_injective _ <| s.cut_injective <| by
+    rw [← sigma_mk_place, ← sigma_mk_place, h]
+
+/-! #### The places of the strata of faces and products -/
+
+variable {t' t₁ t₂ : Triple P} {k : ℕ}
+
+/-- The places of the factors of `s.face h` are those of `s`, carried into `t`. -/
+lemma place_face (h : t.IsFace k t') (s : Stratum t') (i : Fin (s.face h).m) :
+    (s.face h).place i = Triple.Place.face h (s.place (Fin.cast (s.m_face h) i)) := by
+  refine Triple.Place.ext_of_triple (by simp [factor_face]) fun x hx hy ↦ ?_
+  rw [Triple.Place.e_face_mk _ _ _ (Nat.lt_succ_of_le hy)
+    (Nat.lt_succ_of_le (by simpa using hy)), e_place_mk, e_place_mk, j_face]
+  exact congrArg (fun y ↦ h.emb (s.j y)) (Fin.ext (by simp))
+
+/-- The first places of `prod h s₁ s₂` are those of `s₁`, carried into `t`. -/
+lemma place_prod_of_lt (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂)
+    (i : Fin (prod h s₁ s₂).m) (hi : (i : ℕ) < s₁.m) :
+    (prod h s₁ s₂).place i = Triple.Place.prodLeft h (s₁.place ⟨i, hi⟩) := by
+  have h₁ : (i.castSucc : ℕ) ≤ s₁.m := by simp; omega
+  have h₂ : (i.succ : ℕ) ≤ s₁.m := by simp; omega
+  have e₁ := val_a_prod_of_le h s₁ s₂ h₁
+  have e₂ := val_a_prod_of_le h s₁ s₂ h₂
+  refine Triple.Place.ext_of_triple (by simp [factor_prod_of_lt h s₁ s₂ i hi])
+    fun x hx hy ↦ Fin.ext ?_
+  have := (s₁.a ⟨_, Nat.lt_succ_of_le h₂⟩).isLt
+  simp only [k_place] at hx
+  rw [Triple.Place.e_prodLeft_mk _ _ _ (Nat.lt_succ_of_le hy)
+    (Nat.lt_succ_of_le (by simpa using hy)), e_place_mk]
+  refine (val_j_prod_of_le h s₁ s₂ (by simp only [e₁, e₂] at hx this ⊢; omega)).trans ?_
+  rw [Triple.IsProd.val_embLeft, e_place_mk]
+  congr 3
+  simp [e₁]
+
+/-- The last places of `prod h s₁ s₂` are those of `s₂`, carried into `t`. -/
+lemma place_prod_of_ge (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂)
+    (i : Fin (prod h s₁ s₂).m) (hi : s₁.m ≤ (i : ℕ)) :
+    (prod h s₁ s₂).place i = Triple.Place.prodRight h
+      (s₂.place ⟨i - s₁.m, by have := i.isLt; simp at this; omega⟩) := by
+  have := i.isLt; simp only [m_prod] at this
+  have h₁ : s₁.m ≤ (i.castSucc : ℕ) := by simp; omega
+  have e₁ := val_a_prod_of_ge h s₁ s₂ h₁
+  have i₁ : (⟨i.castSucc - s₁.m, by simp; omega⟩ : Fin (s₂.m + 1)) =
+      (⟨i - s₁.m, by omega⟩ : Fin s₂.m).castSucc := Fin.ext (by simp)
+  rw [i₁] at e₁
+  refine Triple.Place.ext_of_triple (by simp [factor_prod_of_ge h s₁ s₂ i hi])
+    fun x _ hy ↦ Fin.ext ?_
+  rw [Triple.Place.e_prodRight_mk _ _ _ (Nat.lt_succ_of_le hy)
+    (Nat.lt_succ_of_le (by simpa using hy)), e_place_mk]
+  refine (val_j_prod_of_ge h s₁ s₂ (by simp only [e₁]; omega)).trans ?_
+  rw [Triple.IsProd.val_embRight, e_place_mk]
+  congr 3
+  ext; simp [e₁]; omega
+
+/-- The places of the factors of `prod h s₁ s₂` are those of `s₁` followed by those of `s₂`,
+carried into `t`. -/
+lemma place_prod (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂) :
+    (prod h s₁ s₂).place ∘ Fin.cast (m_prod h s₁ s₂).symm =
+      Fin.append (Triple.Place.prodLeft h ∘ s₁.place)
+        (Triple.Place.prodRight h ∘ s₂.place) := by
+  funext i
+  refine Fin.addCases (fun i ↦ ?_) (fun i ↦ ?_) i
+  · rw [Fin.append_left, Function.comp_apply, Function.comp_apply,
+      place_prod_of_lt h s₁ s₂ _ (by simp)]
+    exact congrArg _ (congrArg s₁.place (Fin.ext (by simp)))
+  · rw [Fin.append_right, Function.comp_apply, Function.comp_apply,
+      place_prod_of_ge h s₁ s₂ _ (by simp)]
+    congr 2
+    ext; simp
+
+end Stratum
+
+end SymplecticGeometry
+
+end
