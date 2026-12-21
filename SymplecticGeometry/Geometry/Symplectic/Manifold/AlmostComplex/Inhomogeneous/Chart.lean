@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Complex.AntilinearOneForm
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Solution
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
 public import TauCeti.Geometry.Manifold.ExtChartAt.ExtendTrans
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Chart
@@ -48,8 +49,8 @@ linearized inhomogeneous Cauchy–Riemann operator differentiates.
   extended charts at any `b : S` and at `f b`, the coordinate form of `∂bar_J f + ν(·, f)` at
   the chart image of `x` is its intrinsic value at `x` read in the tangent coordinates.
 * `SymplecticGeometry.inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart_eq_zero`:
-  so a solution of `∂bar_J f (x) + ν (x, f x) = 0` solves the coordinate equation in any such
-  charts.
+  so a solution of `∂bar_J f (x) + ν (x, f x) = 0` (`SolvesInhomogeneousCauchyRiemannAt`)
+  solves the coordinate equation in any such charts.
 
 The two changes of chart are the transformation rules that the chain rules
 `SymplecticGeometry.inhomogeneousCauchyRiemannDeriv_comp` and
@@ -381,16 +382,15 @@ chain rule `inhomogeneousCauchyRiemannDeriv_comp` asks for the equation. -/
 theorem inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart_eq_zero (ν : Term)
     {f : S → M} {b x : S} (hx : x ∈ (extChartAt 𝓘(ℝ, ℂ) b).source)
     (hfx : f x ∈ (extChartAt I (f b)).source) (hf : MDifferentiableAt 𝓘(ℝ, ℂ) I f x)
-    (h : cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x +
-      ν.val.tangentHom (x, f x) = 0) :
+    (h : SolvesInhomogeneousCauchyRiemannAt ν f x) :
     (2⁻¹ : ℝ) •
         (J.inChart (f b) (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f (extChartAt 𝓘(ℝ, ℂ) b x))).comp
           (cauchyRiemannOperator (lsmul ℝ ℂ Complex.I) (J.inChart (f b))
             (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f) (extChartAt 𝓘(ℝ, ℂ) b x)) +
       inhomogeneousTermInChart J ν b (f b) (extChartAt 𝓘(ℝ, ℂ) b x)
         (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f (extChartAt 𝓘(ℝ, ℂ) b x)) = 0 := by
-  rw [inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart J ν hx hfx hf, h,
-    inCoordinates_zero]
+  rw [inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart J ν hx hfx hf,
+    (solvesInhomogeneousCauchyRiemannAt_iff ν f x).1 h, inCoordinates_zero]
 
 end SymplecticGeometry
 

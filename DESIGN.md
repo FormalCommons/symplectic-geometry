@@ -2582,9 +2582,8 @@ complete target and a function on the whole half-space.
   Reeb flow, with the openness of immersions transverse to a vector field
   from `Geometry/Manifold/Immersion/Transverse.lean`, which imports
   `Topology/Algebra/Module/ContinuousLinearMap/PiProd.lean` (itself importing
-  `LinearAlgebra/Prod.lean`), and a smooth injective
-  map of the normal bundle from
-  `Geometry/Manifold/TubularNeighborhood/Riemannian/Injective.lean`); and
+  `LinearAlgebra/Prod.lean`), and Tau Ceti's tubular diffeomorphism of the
+  normal bundle); and
   `Geometry/Manifold/DifferentialForm/Flow/Family.lean`
   (named like Tau Ceti's file: the slices of
   pullbacks along `Prod.map id f`; the rescaling of a form by a local
@@ -4656,7 +4655,7 @@ compact).
 | *Canonical cotangent structure and cotangent lifts* | *Cotangent bundles*. Existing parts: `TauCeti.CotangentBundle.liouvilleForm`, `mpullback_liouvilleForm`, `symplecticForm`, `inChartAt_liouvilleForm`, `inChartAt_symplecticForm_apply`, `Diffeomorph.mpullback_cotangent_liouvilleForm`, `Diffeomorph.mpullback_cotangent_symplecticForm`, `Diffeomorph.existsUnique_cotangent_eq_of_mpullback_liouvilleForm`. |
 | *Moser stability* | *Moser isotopy*. Existing part: `TauCeti.SmoothTwoForm.exists_isotopy_mpullback_eq`, given primitives of the velocity. |
 | *Relative Moser theorem with prescribed first derivative* | Tau Ceti: `TauCeti.SmoothTwoForm.exists_diffeomorph_opens_of_eq_along`. |
-| *Darboux theorem with prescribed derivative* | *Moser isotopy*. Existing part: the chart with a prescribed derivative, `TauCeti.SmoothTwoForm.exists_darbouxChart_mvfderiv_eq`. The transitions are the library's `TauCeti.SymplecticForm.apply_fderiv_transition_eq`, and the cover comes from Tau Ceti's theorem at each point, with `A` from `SymplecticGeometry.exists_isSymplectomorphism_stdForm_fin` (linear Darboux). |
+| *Darboux theorem with prescribed derivative* | *Moser isotopy*: `TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_mvfderiv_eq_and_exists_and_apply_fderiv_transition_eq`. Existing part: the chart with a prescribed derivative, `TauCeti.SmoothTwoForm.exists_darbouxChart_mvfderiv_eq`. The transitions are the library's `TauCeti.SymplecticForm.apply_fderiv_transition_eq`, and the cover is Tau Ceti's `TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_of_symplecticForm_of_finrank_eq` at each point. |
 | *Relative Moser theorem fixing a submanifold* | *Moser isotopy*. Existing part: the time-one map, `TauCeti.SmoothTwoForm.exists_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`, for a primitive vanishing as a full covector. |
 | *Symplectic ball extension* | *Isotopy extension*. |
 | *Symplectic isotopy extension* | *Isotopy extension*. |

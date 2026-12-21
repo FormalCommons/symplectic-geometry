@@ -78,25 +78,18 @@ universe u v w
 
 namespace TauCeti.TopCat
 
-/-- If every member `V j` of a family of opens of `X` lies in the preimage under `f` of the
-member `U (r j)` of a family of opens of `Y`, the intersection of the members of `V` selected by a
-tuple `b` lies in the preimage of that of the members of `U` selected by `r ∘ b`. -/
-lemma openCoverTupleIntersection_subset_preimage_of_le {X Y : TopCat.{u}} {ι κ : Type u}
-    {U : ι → Opens Y} {V : κ → Opens X} {f : X ⟶ Y} {r : κ → ι}
-    (h : ∀ j, V j ≤ (Opens.map f).obj (U (r j))) {J : Type} (b : J → κ) :
-    openCoverTupleIntersection V b ⊆ f ⁻¹' openCoverTupleIntersection U (r ∘ b) :=
-  fun x hx ↦ (mem_openCoverTupleIntersection U (r ∘ b) (f x)).2 fun j ↦
-    h (b j) ((mem_openCoverTupleIntersection V b x).1 hx j)
-
 /-- If every member `V j` of a family lies in the member `U (r j)` of another, the intersection
 of the members of `V` selected by a tuple `b` lies in that of the members of `U` selected by
-`r ∘ b`: the case `f = 𝟙 X` of `openCoverTupleIntersection_subset_preimage_of_le`, stated without
-the identity, so that the sets in it are those that the restriction lemmas match. -/
+`r ∘ b`: the case `f = 𝟙 X` of Tau Ceti's `mapsTo_openCoverTupleIntersection`, stated as an
+inclusion without the identity, so that the sets in it are those that the restriction lemmas
+match. -/
 lemma openCoverTupleIntersection_subset_comp_of_le {X : TopCat.{u}} {ι κ : Type u}
     {U : ι → Opens X} {V : κ → Opens X} {r : κ → ι} (h : ∀ j, V j ≤ U (r j)) {J : Type}
     (b : J → κ) :
-    openCoverTupleIntersection V b ⊆ openCoverTupleIntersection U (r ∘ b) :=
-  by simpa using openCoverTupleIntersection_subset_preimage_of_le (f := 𝟙 X) (by simpa using h) b
+    openCoverTupleIntersection V b ⊆ openCoverTupleIntersection U (r ∘ b) := by
+  simpa using (mapsTo_openCoverTupleIntersection V U (𝟙 X) r
+    (fun j _ hx ↦ h j hx)
+    b).subset_preimage
 
 end TauCeti.TopCat
 
@@ -379,7 +372,9 @@ def cechSingularBicomplexPullback :
       cechSingularBicomplex ((LocalCoefficientSystem.pullback f.hom).obj L) V :=
   cechSingularBicomplexMap L U _ V r
     (fun _ b ↦
-      restrictCochainComplexPullback L f (openCoverTupleIntersection_subset_preimage_of_le h b))
+      restrictCochainComplexPullback L f
+        (mapsTo_openCoverTupleIntersection V U f r
+          (fun j _ hx ↦ h j hx) b).subset_preimage)
     fun _ _ _ _ ↦ by
       simp only [subsetCochainComplexPullback_comp_restrictCochainComplexPullback,
         restrictCochainComplexPullback_comp_subsetCochainComplexPullback]
@@ -391,7 +386,9 @@ lemma cechSingularBicomplexPullback_π (p : ℕ) (b : Fin (p + 1) → κ) :
     (cechSingularBicomplexPullback L U V f r h).f p ≫
         cechSingularBicomplexπ ((LocalCoefficientSystem.pullback f.hom).obj L) V p b =
       cechSingularBicomplexπ L U p (r ∘ b) ≫
-        restrictCochainComplexPullback L f (openCoverTupleIntersection_subset_preimage_of_le h b) :=
+        restrictCochainComplexPullback L f
+          (mapsTo_openCoverTupleIntersection V U f r
+            (fun j _ hx ↦ h j hx) b).subset_preimage :=
   cechSingularBicomplexMap_π L U _ V r _ _ p b
 
 /-- The pullback map commutes with the coaugmentations: Tau Ceti's pullback of the cochains of

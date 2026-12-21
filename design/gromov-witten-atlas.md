@@ -1011,9 +1011,10 @@ differentiated in the base.
      `σ (b, (x, y)) = (b, (x³ + (Re b)² x, y))` in an affine coordinate
      of a fibre of `ℙ¹`, the transport below reads the identity map as
      `X ↦ X + (Re b)² ∛X`, which is not differentiable at `X = 0`. Only
-     such `σ` are trivializations below. With `σ` and a point `b₀ ∈ V`,
-     `fibreTransport σ b₀ b` carries the fibre over `b₀` to the fibre
-     over `b`, on the image of `σ`: `y ↦ σ (b, (σ⁻¹ y).2)`, a
+     such `σ` are trivializations below. With `σ` and points `b₀, b ∈ V`,
+     `PartialDiffeomorph.fiberTransport σ b`, in the new file
+     `Geometry/Manifold/Submersion/FiberChart.lean`, carries the fibre over
+     `b₀` to the fibre over `b`, on the image of `σ`: `y ↦ σ (b, (σ⁻¹ y).2)`, a
      diffeomorphism between open sets of the two fibres.
    - `thickened.chartBase A α : thickened A → α.val.chart.B`, the class of
      `x.b α` (well defined by `b_eq_of_hom`), and
@@ -1032,7 +1033,7 @@ differentiated in the base.
      representative `x₀` of `c₀`, off the flag points, whose image under
      `lift` (`α.val.chart.normalizationLift b₀` after the map of
      normalizations that `x₀.φ α` gives) lies in that of `σ`,
-     the map `f (c, z) := chartRead A α c (fibreTransport σ b₀
+     the map `f (c, z) := chartRead A α c (fiberTransport σ
      (chartBase A α c) (lift z))` on `thickened A × C i` has, at every
      `(c₀, z₀)` with `z₀ ∈ Z`, slices `f (c, ·)` differentiable near
      `(c₀, z₀)` whose derivatives, in tangent coordinates, are continuous
@@ -1089,24 +1090,29 @@ differentiated in the base.
       `TauCeti.isWeakCauchyRiemannOn_of_contDiffOn`.
    - (d) **Bounds on derivatives from closeness in `C⁰`.** A lemma on Tau
       Ceti's equation, public, in the new file
-      `Analysis/Complex/CauchyRiemann/DerivativeBound.lean`, in the
+      `SymplecticGeometry/Analysis/Complex/CauchyRiemann/DerivativeBound.lean`,
+      in the
       namespace `TauCeti`:
       `exists_norm_fderiv_le_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn`.
-      For `C¹` weak solutions `u n` on `Ω` of `∂ₛu + J n ∂ₜu = 0`, with
-      `J n` smooth and converging in `C^ℓ`, `1 ≤ ℓ`, on compact sets,
-      that converge locally uniformly on `Ω`, the derivatives are
-      bounded on every compact subset of `Ω`, uniformly in `n`. If not,
-      `TauCeti.exists_tendsto_hofer` (`Analysis/Hofer.lean`), applied to
-      `‖du n‖` near a point where they blow up, gives centres and radii;
+      For weak solutions `u n` on `Ω`, for `p > 2`, of
+      `∂ₛu + J n ∂ₜu = 0`, with `J n` of class `C¹`, converging in `C¹`
+      on compact sets and squaring to `−1` along the maps, that converge
+      locally uniformly on `Ω`, the derivatives are bounded on every
+      compact subset of `Ω`, uniformly in `n`. If not,
+      `TauCeti.exists_tendsto_norm_fderiv_rescale_le`
+      (`Analysis/Hofer.lean`), applied to `‖du n‖` near a point where they
+      blow up, gives centres and radii;
       rescaled at the centres by the reciprocal of the norm of the
       derivative there, the maps solve the equation for rescaled
-      structures, which converge in `C^ℓ` on compact sets, on discs of
+      structures, which converge in `C¹` on compact sets, on discs of
       radii tending to infinity, with derivative at most `2` and of norm
       `1` at `0`, and converge locally uniformly to a constant.
+      `TauCeti.forall_le_tendstoLocallyUniformlyOn_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn`
+      (`p = 3`, `ℓ = 1`, `η = 0`) makes them converge in `C¹` to that
+      constant, against the norm `1` at `0`.
+   - (e) **Convergence in `C¹`.** With these bounds
       `TauCeti.exists_subseq_tendstoLocallyUniformlyOn_of_isWeakCauchyRiemannOn_of_norm_fderiv_le`
-      (`p = 3`, `η = 0`) gives a subsequence that converges in `C¹`, to
-      that constant, against the norm `1` at `0`.
-   - (e) **Convergence in `C¹`.** With these bounds the same theorem gives,
+      gives,
       in every subsequence, a further one that converges in `C¹`, and
       the limit is `W_{c₀} ∘ ε₀⁻¹`, the limit in `C⁰`; so the whole
       sequence converges in `C¹`. Its component `v_α` is `(ε k)⁻¹`, so
@@ -1227,7 +1233,8 @@ differentiated in the base.
    orbit, `γ • b = b'`, and by `bijective_fibreIso` the second
    isomorphism is the first followed by `fibreIso γ b` and an
    automorphism of the fibre that the stabilizer of `b'` induces. This
-   is Tau Ceti's field `footprintMap_eq_footprintMap_iff` (the fibres
+   is Tau Ceti's field
+   `TauCeti.ImplicitAtlas.Core.footprintMap_eq_footprintMap_iff` (the fibres
    of the footprint map are the orbits of the group of `B \ A`),
    `StableMap.footprintMap_eq_footprintMap_iff` in
    `Thickening/FootprintMap.lean`, which needs no topology.
@@ -1499,15 +1506,16 @@ In order; each names what it waits for.
 7. `Thickening/Regular/`: the regular locus. Waits for 2 and 6c.
 8. `Gromov.lean`, with `Thickening/Unfoldable.lean`. Waits for 7, for the
    regular loci of the gluing hypothesis.
-8a. `StableMap/FibreChart.lean`: `NodalCurveFamily.exists_fibreChart` and
-    `fibreTransport` with its lemmas. Waits for 4.
+8a. `StableMap/FibreChart.lean`: `NodalCurveFamily.exists_fibreChart`, and
+    `Geometry/Manifold/Submersion/FiberChart.lean`: `fiberTransport` with its
+    lemmas. Waits for 4.
 8b. `StableMap/Transition.lean`: `CurveChart.remark`,
     `CurveChart.Transition` and `StableMap.HasTransitions`. Waits for 6a.
 8c. `Thickening/ChartRead.lean`: `chartBase`, `chartRead` and the lemmas
     of `C⁰` closeness (*The homeomorphism axiom*, steps 1–2). Waits for
     6 and 8a.
-8d. `Analysis/Complex/CauchyRiemann/DerivativeBound.lean`: the bound on
-    derivatives by rescaling (step 1, part (d)). Waits for nothing in
+8d. `SymplecticGeometry/Analysis/Complex/CauchyRiemann/DerivativeBound.lean`:
+    the bound on derivatives by rescaling (step 1, part (d)). Waits for nothing in
     this part.
 8e. `Thickening/FibreRegularity.lean`: the graph coordinates, the
     structure `J̃` and the equation of `W_c` (step 1, parts (a)–(b)).

@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Topology.VectorBundle.Associated.EulerClass
 public import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.Power
+import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.LineBundle
 
 /-!
 # Euler classes of the line bundles of weight `k` of a principal circle bundle
@@ -37,6 +38,9 @@ For the unitary frames of a Hermitian line bundle `V`, the bundle of weight one 
   `e(PowerBundle P k) = k • e(PowerBundle P 1)`.
 * `SymplecticGeometry.PowerBundle.complexEulerClass_prod_self`:
   `e(PowerBundle P k ×ᵇ PowerBundle P k) = k ^ 2 • (e(PowerBundle P 1) ⌣ e(PowerBundle P 1))`.
+* `SymplecticGeometry.PowerBundle.exists_orthonormalBasis_orientation_eq_complex`: each fibre
+  has an orthonormal real basis `(v, i v)` that is positive for the orientation of a complex line,
+  the orientation for which the Euler class is defined.
 
 ## References
 
@@ -84,6 +88,31 @@ theorem complexEulerClass_prod_self (k : ℤ) :
   rw [complexEulerClass_prod (CharacterLine.finrank_eq_one _) (CharacterLine.finrank_eq_one _),
     complexEulerClass_eq_zsmul, map_zsmul, map_zsmul, ← LinearMap.evalAddMonoidHom_apply,
     map_zsmul, LinearMap.evalAddMonoidHom_apply, smul_smul, ← sq]
+
+variable {P} in
+/-- **Positive unitary frames of the bundle of weight `k`.** Every fibre of `PowerBundle P k` has
+an orthonormal real basis of the form `(v, i v)` whose orientation is the canonical orientation of
+a complex line (`TauCeti.VectorBundleOrientation.complex`), indexed by `Fin 2`. -/
+theorem exists_orthonormalBasis_orientation_eq_complex (k : ℤ) (x : B) :
+    ∃ b : OrthonormalBasis (Fin 2) ℝ (PowerBundle P k x),
+      b.toBasis.orientation = VectorBundleOrientation.reindex
+        (finCongr (by rw [CharacterLine.finrank_eq_one]))
+        (VectorBundleOrientation.complex (𝕃 k) (PowerBundle P k)) x ∧
+      b 1 = Complex.I • b 0 := by
+  -- The basis `(1, i)` of `ℂ`, carried to the fibre by the frame `[p, 1]` of a point `p`.
+  let e := (frameEquiv (k := k) ((FiberBundle.homeomorphAt Circle P x).symm 1)).symm
+  let f : ℂ ≃ₗᵢ[ℝ] PowerBundle P k x :=
+    { e.toLinearEquiv.restrictScalars ℝ with norm_map' := e.norm_map }
+  have hf (z : ℂ) : f z = e z := (rfl)
+  refine ⟨Complex.orthonormalBasisOneI.map f, ?_, ?_⟩
+  · rw [OrthonormalBasis.toBasis_map, Basis.orientation_map, Complex.toBasis_orthonormalBasisOneI,
+      ← Complex.orientation, ← VectorBundleOrientation.map_lineCoord_symm
+        (CharacterLine.finrank_eq_one _) (show e 1 ≠ 0 by simp)]
+    congr 2
+    ext z
+    simp [hf, VectorBundle.lineCoord_symm_apply, ← _root_.map_smul]
+  · rw [OrthonormalBasis.map_apply, OrthonormalBasis.map_apply, hf, hf, ← _root_.map_smul]
+    simp
 
 end PowerBundle
 

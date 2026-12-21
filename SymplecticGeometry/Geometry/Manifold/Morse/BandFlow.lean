@@ -119,7 +119,7 @@ theorem exists_flow_apply_eq_sub_diff (hf : ContMDiff I 𝓘(ℝ) ∞ f)
   -- time before `t` the orbit runs in `f⁻¹[a, b] \ W`, hence in `U`, for a while.
   let S := {u : ℝ | f (φ u x) = f x - u}
   have hS : IsClosed S := isClosed_eq (hf.continuous.comp
-    (φ.continuous continuous_id continuous_const)) (continuous_const.sub continuous_id)
+    (φ.continuous_eval_const _)) (continuous_const.sub continuous_id)
   suffices Icc 0 t ⊆ S from this ⟨ht, le_rfl⟩
   refine (hS.inter isClosed_Icc).Icc_subset_of_forall_mem_nhdsWithin (by simp [S]) ?_
   rintro u ⟨hu, hu0, hut⟩

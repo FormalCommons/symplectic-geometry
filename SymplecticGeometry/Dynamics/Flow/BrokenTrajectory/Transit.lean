@@ -127,7 +127,7 @@ theorem brokenTrajectoryTransitTime_eq_ofReal_sub_levelCrossingTime
     (ha : a ∈ Ioo (f r) (f p)) (hb : b ∈ Ioo (f r) (f p)) (hba : b < a) :
     φ.brokenTrajectoryTransitTime f p r c w a b =
       ENNReal.ofReal (levelCrossingTime φ f b z - levelCrossingTime φ f a z) := by
-  have hcont : Continuous fun t ↦ f (φ t z) := hf.comp (φ.continuous continuous_id continuous_const)
+  have hcont : Continuous fun t ↦ f (φ t z) := hf.comp (φ.continuous_eval_const _)
   have hτa := apply_flow_levelCrossingTime (exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
     hcont hf.continuousAt hf.continuousAt hz ⟨ha.1, ha.2⟩)
   have hτb := apply_flow_levelCrossingTime (exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
@@ -192,7 +192,7 @@ theorem brokenTrajectoryTransitTime_eq_top_iff (hdense : Ioo (f r) (f p) ⊆ clo
     rintro ⟨d, hd, hfix⟩ t ht
     refine not_lt.1 fun hlt ↦ ?_
     have hcont : Continuous fun t ↦ f (φ t m) :=
-      hf.comp (φ.continuous continuous_id continuous_const)
+      hf.comp (φ.continuous_eval_const _)
     obtain ⟨s, -, hs⟩ := intermediate_value_Icc' ht hcont.continuousOn
       ⟨hlt.le.trans hd.1, by rw [φ.map_zero_apply, hfm]; exact hd.2⟩
     have hmove : ∃ s, φ s m ≠ m := ⟨t, fun h ↦ by rw [h, hfm] at hlt; exact hlt.not_gt hba⟩

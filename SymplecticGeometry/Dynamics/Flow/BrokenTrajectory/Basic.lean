@@ -312,7 +312,7 @@ theorem mem_of_forall_apply_flow_mem_of_chain [T1Space M] (hf : Continuous f)
     {t₁ t₂ : ℝ} (ht : t₁ ≤ t₂) {V : Set M} (hV : ∀ s ∈ Icc t₁ t₂, φ s (z j) ∈ V) {i : ι}
     (hi : c i ∈ Icc (f (φ t₂ (z j))) (f (φ t₁ (z j)))) : w i ∈ V := by
   have hg : Continuous fun t ↦ f (φ t (z j)) :=
-    hf.comp (φ.continuous continuous_id continuous_const)
+    hf.comp (φ.continuous_eval_const _)
   obtain ⟨s, hs, hsi⟩ := intermediate_value_Icc' ht hg.continuousOn hi
   obtain ⟨hwc, hwz⟩ := hw i
   rw [eq_of_value_eq_of_chain hf hstrict hxne hz (m := w i) (m' := φ s (z j)) (Or.inr hwz)
@@ -334,7 +334,7 @@ theorem exists_value_eq_of_chain (hf : Continuous f) {k : ℕ} {x : Fin (k + 1) 
   obtain ⟨j, hj₁, hj₂⟩ := Fin.exists_succ_lt_lt_castSucc (g := fun l ↦ f (x l)) hrest
     (lt_of_le_of_ne ha.2 (hrest 0).symm) (lt_of_le_of_ne ha.1 (hrest _))
   obtain ⟨t, ht⟩ := exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
-    (hf.comp (φ.continuous continuous_id continuous_const)) hf.continuousAt hf.continuousAt
+    (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt
     (hz j) ⟨hj₁, hj₂⟩
   exact ⟨_, Or.inr ⟨j, t, rfl⟩, ht⟩
 
