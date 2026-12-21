@@ -27,6 +27,10 @@ file identifies the two, and through the counit of Tau Ceti's equivalence of she
   isomorphism between the stalk at `x` of `(TopCat.sheafEquivKSheaf C X).inverse.obj F` and
   `F({x})`, sending the germ at `x` of a section over `U` to its component on `{x}`
   (`TopCat.KSheaf.germ_stalkIso_hom`).
+* `TopCat.KSheaf.sheafStalkIso`: the same isomorphism, with its source written as the stalk of the
+  presheaf of the sheaf rather than of `F.obj.toPresheaf`, the form in which the stalks of sheaves
+  and their maps occur (`TopCat.KSheaf.germ_sheafStalkIso_hom`,
+  `TopCat.KSheaf.sheafStalkIso_hom_naturality`).
 
 Both are natural: in the presheaf (`TopCat.Presheaf.stalkIsoToKPresheafObj_hom_naturality`) and in
 the K-sheaf (`TopCat.KSheaf.stalkIso_hom_naturality`). So a morphism of presheaves is an isomorphism
@@ -177,18 +181,59 @@ theorem stalkIso_hom_naturality {F G : KSheaf C X} (φ : F ⟶ G) (x : X) :
   refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
   simp [Presheaf.stalkFunctor_map_germ_assoc]
 
+/-- `stalkIso F x` with its source written as the stalk of the presheaf of the sheaf
+`(TopCat.sheafEquivKSheaf C X).inverse.obj F`, rather than of `F.obj.toPresheaf`: on a locally
+compact Hausdorff space, the stalk at `x` of the sheaf attached to a K-sheaf `F` is `F({x})`.
+The stalks of sheaves, and the maps on stalks of morphisms of sheaves, have this source, so
+composites of them with this isomorphism can be rewritten and reassociated. -/
+noncomputable def sheafStalkIso (F : KSheaf C X) (x : X) :
+    ((sheafEquivKSheaf C X).inverse.obj F).presheaf.stalk x ≅ F.obj.obj (op {x}) :=
+  -- the presheaf of the sheaf is `F.obj.toPresheaf` by `sheafEquivKSheaf_inverse_obj_obj`, which
+  -- holds by definition
+  stalkIso F x
+
+/-- `sheafStalkIso F x` is `stalkIso F x`; their sources are the same presheaf's stalk, written in
+two ways. -/
+theorem sheafStalkIso_eq_stalkIso (F : KSheaf C X) (x : X) : sheafStalkIso F x = stalkIso F x :=
+  (rfl)
+
+/-- `sheafStalkIso F x` sends the germ at `x` of a section over `U` to its component on `{x}`. -/
+@[reassoc (attr := simp), elementwise (attr := simp)]
+theorem germ_sheafStalkIso_hom (F : KSheaf C X) (x : X) (U : Opens X) (hx : x ∈ U) :
+    ((sheafEquivKSheaf C X).inverse.obj F).presheaf.germ U x hx ≫ (sheafStalkIso F x).hom =
+      F.obj.kRestrict U {x} (Set.singleton_subset_iff.2 hx) :=
+  germ_stalkIso_hom F x U hx
+
+/-- `(sheafStalkIso F x).inv` sends the component on `{x}` of a section over `U` to its germ at
+`x`. -/
+@[reassoc (attr := simp), elementwise (attr := simp)]
+theorem kRestrict_sheafStalkIso_inv (F : KSheaf C X) (x : X) (U : Opens X)
+    (h : (({x} : Compacts X) : Set X) ⊆ U) :
+    F.obj.kRestrict U {x} h ≫ (sheafStalkIso F x).inv =
+      ((sheafEquivKSheaf C X).inverse.obj F).presheaf.germ U x (Set.singleton_subset_iff.1 h) :=
+  kRestrict_stalkIso_inv F x U h
+
+/-- The isomorphisms `sheafStalkIso` are natural in the K-sheaf: the map on stalks at `x` of the
+sheaf of a morphism of K-sheaves `φ` is the component of `φ` on `{x}`. -/
+@[reassoc]
+theorem sheafStalkIso_hom_naturality {F G : KSheaf C X} (φ : F ⟶ G) (x : X) :
+    (Presheaf.stalkFunctor C x).map ((sheafEquivKSheaf C X).inverse.map φ).hom ≫
+        (sheafStalkIso G x).hom =
+      (sheafStalkIso F x).hom ≫ φ.hom.app (op {x}) := by
+  refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
+  rw [Presheaf.stalkFunctor_map_germ_assoc, germ_sheafStalkIso_hom, germ_sheafStalkIso_hom_assoc,
+    sheafEquivKSheaf_inverse_map_hom]
+  exact KPresheaf.toPresheafFunctorMap_app_kRestrict φ.hom U {x} _
+
 /-- The map on stalks at `x` of the sheaf of a morphism of K-sheaves `φ` is an isomorphism
 exactly when the component of `φ` on the compact set `{x}` is an isomorphism. -/
 theorem isIso_stalkFunctor_map_sheafEquivKSheaf_inverse_map_iff {F G : KSheaf C X} (φ : F ⟶ G)
     (x : X) :
     IsIso ((Presheaf.stalkFunctor C x).map ((sheafEquivKSheaf C X).inverse.map φ).hom) ↔
-      IsIso (φ.hom.app (op {x})) := by
-  -- `sheafEquivKSheaf_inverse_map_hom` leaves the stalks typed as those of
-  -- `(sheafEquivKSheaf C X).inverse.obj F`, which `exact` identifies with those of
-  -- `F.obj.toPresheaf` (`sheafEquivKSheaf_inverse_obj_obj`); rewriting further would not typecheck.
-  rw [sheafEquivKSheaf_inverse_map_hom]
-  exact (MorphismProperty.isomorphisms C).arrow_mk_iso_iff
-    (Arrow.isoMk (stalkIso F x) (stalkIso G x) (stalkIso_hom_naturality φ x).symm)
+      IsIso (φ.hom.app (op {x})) :=
+  (MorphismProperty.isomorphisms C).arrow_mk_iso_iff
+    (Arrow.isoMk (sheafStalkIso F x) (sheafStalkIso G x)
+      (sheafStalkIso_hom_naturality φ x).symm)
 
 include instCC in
 /-- On a locally compact Hausdorff space, a morphism of K-sheaves is an isomorphism as soon as its
