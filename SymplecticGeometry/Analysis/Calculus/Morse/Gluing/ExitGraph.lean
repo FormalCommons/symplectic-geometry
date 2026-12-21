@@ -477,11 +477,9 @@ omit [NormedSpace ℝ Eᵤ] in
 /-- Exit graphs vanish at `τ = 0` on the ball of radius `r`, for every member. -/
 theorem IsBoxExitGraphs.apply_zero {P : Type*} [TopologicalSpace P] {ρ₀ T : ℝ} {γ : P → Eᵤ → Eₛ}
     {Q : Set P} {h : P → ℝ → Eᵤ → Eₛ} (hh : IsBoxExitGraphs Φ r ρ₀ T γ Q h) {p : P} (hp : p ∈ Q)
-    {z : Eᵤ} (hz : z ∈ closedBall 0 r) : h p 0 z = 0 := by
-  refine norm_le_zero_iff.1 (le_of_forall_gt_imp_ge_of_dense fun δ hδ ↦ ?_)
-  have := ((eventuallyFlatOn_iff.1 hh.eventuallyFlatOn δ.toNNReal
-    (Real.toNNReal_pos.2 hδ)).self_of_nhdsWithin (mem_Ici.2 le_rfl) p hp).2 z hz
-  rwa [Real.coe_toNNReal δ hδ.le] at this
+    {z : Eᵤ} (hz : z ∈ closedBall 0 r) : h p 0 z = 0 :=
+  norm_eq_zero.1 (hh.eventuallyFlatOn.norm_apply_eq_zero (pure_le_nhdsWithin (mem_Ici.2 le_rfl))
+    hp hz)
 
 omit [NormedSpace ℝ Eᵤ] in
 /-- For `0 ≤ τ ≤ e ^ (-T)` with `T ≥ 0`, an exit graph maps the ball of radius `r` of `Eᵤ` into
