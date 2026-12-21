@@ -25,8 +25,8 @@ equation `f (p, x) = 0` has exactly one solution `x = ζ p` in the ball, `ζ p�
 continuous on `V` (`SymplecticGeometry.exists_continuousOn_zero_continuation`). Every
 sufficiently small radius `r` serves, and `V` can be taken inside any given neighbourhood of `p₀`.
 
-The proof is the contraction argument of the implicit function theorem
-[Dieudonne1960, (10.2.1)]. On a ball where `f' (p, x)` stays within `(2 C)⁻¹` of
+The proof is the usual contraction argument of the implicit function theorem in Banach spaces
+(see [Dieudonne1960], Chapter X). On a ball where `f' (p, x)` stays within `(2 C)⁻¹` of
 `A = f' (p₀, x₀)`, `C` bounding `‖A⁻¹‖`, the mean value inequality
 (`Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le'`) shows that each slice approximates `A`,
 so it has a unique zero in the ball once it is small at the centre (Tau Ceti's
@@ -48,7 +48,8 @@ differentiability.
 
 ## References
 
-* [J. Dieudonné, *Foundations of Modern Analysis*][Dieudonne1960], Chapter X, (10.2.1).
+* [J. Dieudonné, *Foundations of Modern Analysis*][Dieudonne1960], Chapter X, cited for the
+  implicit function theorem in Banach spaces as it is generally known.
 -/
 
 public section
@@ -71,10 +72,10 @@ Then for every small enough `r > 0` and every neighbourhood `U` of `p₀` there 
 neighbourhood `V ⊆ U` of `p₀` and a map `ζ : P → E`, continuous on `V`, with `ζ p₀ = x₀`, such
 that for `p ∈ V` the point `ζ p` is the only `x ∈ closedBall x₀ r` with `f (p, x) = 0`.
 
-Dieudonné [Dieudonne1960, (10.2.1)] proves the theorem for `f` continuously differentiable on an
-open subset of a product of two Banach spaces, and also gives the derivative of the solution and
-its uniqueness among continuous solutions on connected neighbourhoods. Here the parameters form
-any topological space, `f` need only be continuous in `p` and `f'` only continuous at `(p₀, x₀)`,
+The usual implicit function theorem in Banach spaces (see [Dieudonne1960], Chapter X) takes a
+continuously differentiable `f` on an open subset of a product of two Banach spaces, and also
+gives a differentiable solution with a formula for its derivative. Here the parameters form any
+topological space, `f` need only be continuous in `p` and `f'` only continuous at `(p₀, x₀)`,
 the solution is unique among the points of a ball, and nothing is said about its derivative. -/
 theorem exists_continuousOn_zero_continuation {f : P × E → G} {f' : P × E → E →L[𝕜] G}
     {p₀ : P} {x₀ : E} (hf₀ : f (p₀, x₀) = 0)

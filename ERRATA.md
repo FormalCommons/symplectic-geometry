@@ -4521,11 +4521,14 @@ Palais1960.
   `IsJOrthogonallyAttached.exists_surround_critical`
   (`Geometry/Manifold/Complex/JConvex/Surround/Basic.lean`) use none of the
   five statements, nor the bound (4.1).
-- **Compared with:** [CieliebakEliashberg2012] itself, in the open-access
-  copy of the published book at https://d-nb.info/1245792601/34; the
+- **Compared with:** [CieliebakEliashberg2012] itself, in the
+  authors' preprint deposited in the Augsburg OPUS repository
+  (urn:nbn:de:bvb:384-opus4-372881) and archived at
+  https://d-nb.info/1245792601/34; the
   bullets on Propositions 4.33 and 4.34 with the authors' version that
   `references.bib` links (page 81 for Lemma 4.26, 84 for Proposition 4.27,
-  89–90 for Propositions 4.33 and 4.34).
+  89–90 for Propositions 4.33 and 4.34, which are also the pages of the
+  deposited preprint).
 - **Issue:** #16145, #16262.
 
 ### Dieudonné's implicit function theorem over a topological parameter, without the derivative
@@ -4898,8 +4901,10 @@ Palais1960.
 - **Compared with:** the source itself, `CieliebakEliashberg2012`, in the
   authors' version that `references.bib` links (page 73 for `Q_λ`, 76–77
   for Lemma 4.19 and Remark 4.20, 89 for the proof of Proposition 4.33),
-  and in the open-access copy of the published book at
-  https://d-nb.info/1245792601/34, which has the same text on those pages;
+  and in the authors' preprint deposited in the
+  Augsburg OPUS repository (urn:nbn:de:bvb:384-opus4-372881) and archived
+  at https://d-nb.info/1245792601/34, which has the same text on those
+  pages, under the same page numbers;
   noticed while working on #16146.
 - **Issue:** #16231.
 
@@ -5036,8 +5041,10 @@ Palais1960.
   hypothesis fails. No result of the library uses the lift: row 18f does
   without it.
 - **Compared with:** `CieliebakEliashberg2012`, read in both the authors'
-  free version linked from `references.bib` and the open-access copy of the
-  published book (https://d-nb.info/1245792601/34), which agree here.
+  free version linked from `references.bib` and the authors' preprint
+  deposited in the Augsburg OPUS repository (urn:nbn:de:bvb:384-opus4-372881)
+  and archived at https://d-nb.info/1245792601/34, which agree here; the
+  pages above are those of the deposited preprint.
 - **Issue:** #16147.
 
 ### The local normal form needs forms of the same orientation
@@ -5148,8 +5155,10 @@ Palais1960.
   docstring credits Lemma 4.26, does not follow the book's path either: it
   rescales one shape, `ℓ ψ (r / ℓ)`, with `ψ` from
   `exists_isConvexShapeAt_eq_linear_eq_sqrt`.
-- **Compared with:** [CieliebakEliashberg2012] itself, in the open-access
-  copy of the published book at https://d-nb.info/1245792601/34.
+- **Compared with:** [CieliebakEliashberg2012] itself, in the
+  authors' preprint deposited in the Augsburg OPUS repository
+  (urn:nbn:de:bvb:384-opus4-372881) and archived at
+  https://d-nb.info/1245792601/34.
 - **Issue:** #16145.
 
 ### The proof of Corollary 4.3 loses the tolerance at small scales
@@ -5183,8 +5192,10 @@ Palais1960.
   `IsJOrthogonallyAttached.exists_surround` and
   `IsJOrthogonallyAttached.exists_surround_critical`
   (`Geometry/Manifold/Complex/JConvex/Surround/Basic.lean`) are built on it.
-- **Compared with:** [CieliebakEliashberg2012] itself, in the open-access
-  copy of the published book at https://d-nb.info/1245792601/34.
+- **Compared with:** [CieliebakEliashberg2012] itself, in the
+  authors' preprint deposited in the Augsburg OPUS repository
+  (urn:nbn:de:bvb:384-opus4-372881) and archived at
+  https://d-nb.info/1245792601/34.
 - **Issue:** #16145.
 
 ### The slope and the constant of the Struwe piece in Proposition 4.33
@@ -5294,8 +5305,10 @@ Palais1960.
   it deduces Theorem 8.4 from Theorem 8.5 through Lemma 8.7, a route the
   library does not take.
 - **Compared with:** [CieliebakEliashberg2012] itself, Definition 8.2 and
-  Theorems 8.4 and 8.5 (pp. 156–157), in the open-access copy of the
-  published book (https://d-nb.info/1245792601/34); and, for (P1) and
+  Theorems 8.4 and 8.5 (pp. 156–157), in the authors' preprint
+  deposited in the Augsburg OPUS repository (urn:nbn:de:bvb:384-opus4-372881)
+  and archived at https://d-nb.info/1245792601/34, whose page numbers these
+  are; and, for (P1) and
   (P2), the account in `design/stein-weinstein.md`, *Comparison with `φ`*
   under issue 14d and step 4 of the route of row 14d7.
 - **Issue:** #16144.
@@ -5321,8 +5334,10 @@ Palais1960.
   deformation to the Stein germ that comes before the surrounding; it does
   not join `ψ'` to the germ through J-convex functions.
 - **Compared with:** [CieliebakEliashberg2012] itself, Theorem 8.5
-  (p. 157), in the open-access copy of the published book
-  (https://d-nb.info/1245792601/34).
+  (p. 157), in the authors' preprint
+  deposited in the Augsburg OPUS repository (urn:nbn:de:bvb:384-opus4-372881)
+  and archived at https://d-nb.info/1245792601/34, whose page numbers these
+  are.
 - **Issue:** #16144.
 
 ### The surrounding is not J-orthogonal to a larger totally real submanifold
@@ -5342,8 +5357,10 @@ Palais1960.
   *Cieliebak–Eliashberg's Theorem 8.5 in a relative form* (#16215) records
   the same.
 - **Compared with:** [CieliebakEliashberg2012] itself, Theorems 8.4 and 8.5
-  (pp. 156–157), in the open-access copy of the published book
-  (https://d-nb.info/1245792601/34).
+  (pp. 156–157), in the authors' preprint
+  deposited in the Augsburg OPUS repository (urn:nbn:de:bvb:384-opus4-372881)
+  and archived at https://d-nb.info/1245792601/34, whose page numbers these
+  are.
 - **Issue:** #16144.
 
 ### The surrounding keeps the critical point and its stable disc only in part (Theorem 8.5 (b))
@@ -5368,8 +5385,10 @@ Palais1960.
   structure, of each critical point `q` with `ψ' q ≤ c₀` lies in the open set where
   the structure is unchanged.
 - **Compared with:** [CieliebakEliashberg2012] itself, Theorem 8.5
-  (p. 157), in the open-access copy of the published book
-  (https://d-nb.info/1245792601/34).
+  (p. 157), in the authors' preprint
+  deposited in the Augsburg OPUS repository (urn:nbn:de:bvb:384-opus4-372881)
+  and archived at https://d-nb.info/1245792601/34, whose page numbers these
+  are.
 - **Issue:** #16144.
 
 ### The surrounding of Theorem 8.5 starts from a germ and agrees with it in part
@@ -5403,6 +5422,8 @@ Palais1960.
   that compact set, nothing ties `ψ'` to `φ` or `φ'` beyond the lower
   bound `a₂ ≤ ψ'` wherever `a₂ ≤ φ`.
 - **Compared with:** [CieliebakEliashberg2012] itself, Theorem 8.5
-  (p. 157), in the open-access copy of the published book
-  (https://d-nb.info/1245792601/34).
+  (p. 157), in the authors' preprint
+  deposited in the Augsburg OPUS repository (urn:nbn:de:bvb:384-opus4-372881)
+  and archived at https://d-nb.info/1245792601/34, whose page numbers these
+  are.
 - **Issue:** #16144.
