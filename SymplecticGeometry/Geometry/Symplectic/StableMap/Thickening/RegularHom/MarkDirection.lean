@@ -123,20 +123,21 @@ theorem markDisplacement_markingIso (e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.mark
 /-- **The motion of the extra marks under an arrow of thickened maps**: for an arrow `f : x ⟶ y`
 with underlying isomorphism of curves `ε`, a datum `α` and values `ys` at the extra marks of `y`
 for `α`, the motion of the extra marks of `x` for the values `ys ∘ σ`, where `σ` is the
-permutation of `markingIso ε hu α`, read with its entries indexed by the auxiliary marks of the
+permutation of `markingIso ε _ α`, read with its entries indexed by the auxiliary marks of the
 fibre over `x.b α` through the permutation of `x.φ α`, is the motion of the extra marks of `y`
 for `ys`, read with its entries indexed by the auxiliary marks of the fibre over `y.b α` through
 the permutation of `y.φ α`. -/
-theorem markDirection_comp_perm_symm_hom (f : x ⟶ y)
-    (hu : y.u ∘ DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking)
-      (homToElements f).hom = x.u) (α : A) (ys : Fin α.val.r → M) :
-    x.markDirection α (ys ∘ (markingIso _ hu α).perm) ∘ (x.φ α).perm.symm =
+theorem markDirection_comp_perm_symm_hom (f : x ⟶ y) (α : A) (ys : Fin α.val.r → M) :
+    x.markDirection α
+        (ys ∘ (markingIso _ (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) α).perm) ∘
+          (x.φ α).perm.symm =
       y.markDirection α ys ∘ (y.φ α).perm.symm := by
   set ε : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking := (homToElements f).hom
+  have hu : y.u ∘ ε = x.u := AuxiliaryMarkedCurve.val_comp_hom (homToElements f)
   funext j
   obtain ⟨k, rfl⟩ := (x.φ α).perm.surjective j
   have hσ : (y.φ α).perm.symm ((x.φ α).perm k) = (markingIso ε hu α).perm k := by
-    rw [← perm_markingIso_trans_perm_φ f hu α, Equiv.trans_apply, Equiv.symm_apply_apply]
+    rw [← perm_markingIso_trans_perm_φ f α, Equiv.trans_apply, Equiv.symm_apply_apply]
   set z := (x.marking α).point (.inr k)
   set c := x.markCorrection α k (y.markDisplacement α ((markingIso ε hu α).perm k)
     (ys ((markingIso ε hu α).perm k)))
