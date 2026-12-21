@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Sheaves.Functors
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.KSheaf
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.KSheaf
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelBoundaryKSheaf
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Restrict
 public import TauCeti.Geometry.Manifold.Boundary.Interior
@@ -46,7 +47,8 @@ finite-dimensional real normed space `E`, for a nonzero continuous linear functi
 * `SymplecticGeometry.orientationRelBoundarySheaf k M hf`, the orientation sheaf of `M` relative
   to its boundary. The local homology groups `Hₙ(M, M ∖ K; k)` along the compact sets `K`,
   `n = dim E`, form a K-sheaf by Tau Ceti
-  (`TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace`), and the sheaf is the one that Tau Ceti's
+  (`TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace`), named
+  `SymplecticGeometry.orientationRelBoundaryKSheaf`, and the sheaf is the one that Tau Ceti's
   equivalence of sheaves and K-sheaves `TopCat.sheafEquivKSheaf` attaches to it.
 * `SymplecticGeometry.orientationSheaf k M I`, the orientation sheaf of `M`: the pushforward along
   the inclusion `I.interior M → M` of the sheaf of the orientation K-sheaf
@@ -182,10 +184,12 @@ sections along a compact set.
 
 The last section shows that the relative orientation sheaf is an extension by zero. On the
 interior `M°` the two sheaves agree: excision along the open inclusion `j : M° → M`
-(`TauCeti.localHomologyKPresheafPullbackIso`) identifies the pullback of the K-sheaf of the first
-with the orientation K-sheaf of `M°`, so `orientationSheafInteriorRestrictIsoOf` identifies the
-restrictions of the two sheaves; this is
-`SymplecticGeometry.orientationRelBoundarySheafRestrictIso`. Since the stalks of the relative
+(`SymplecticGeometry.orientationRelBoundaryKSheafPullbackIso`) identifies the pullback of the
+K-sheaf of the first with the orientation K-sheaf of `M°`, so
+`orientationSheafInteriorRestrictIsoOf` identifies the restrictions of the two sheaves; this is
+`SymplecticGeometry.orientationRelBoundarySheafRestrictIso`, which
+`SymplecticGeometry.orientationRelBoundarySheafRestrictIso_hom_app_kRestrict` computes on sections
+along a compact set of `M°`. Since the stalks of the relative
 sheaf vanish at the boundary points, `TopologicalSpace.Opens.isoExtendByZeroObj` turns this
 isomorphism into `SymplecticGeometry.orientationRelBoundarySheafIso`, which identifies the
 relative sheaf with `j_! j^* 𝔬_M` (`SymplecticGeometry.interiorOrientationSheaf`), `𝔬_M` the
@@ -231,8 +235,7 @@ variable {f : StrongDual ℝ E} [ChartedSpace {x : E | 0 ≤ f x} M]
 def orientationRelBoundarySheaf (hf : f ≠ 0) : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of M) :=
   haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
   (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).inverse.obj
-    ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
-      TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩
+    (orientationRelBoundaryKSheaf k M hf)
 
 /-- The relative orientation sheaf is the sheaf that corresponds to the K-sheaf of local homology
 in the dimension. -/
@@ -240,8 +243,7 @@ theorem orientationRelBoundarySheaf_def (hf : f ≠ 0) :
     orientationRelBoundarySheaf k M hf =
       haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
       (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).inverse.obj
-        ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
-          TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ :=
+        (orientationRelBoundaryKSheaf k M hf) :=
   (rfl)
 
 /-- The presheaf underlying the orientation sheaf relative to the boundary is the presheaf of
@@ -1358,7 +1360,8 @@ variable {f : StrongDual ℝ E} [ChartedSpace {x : E | 0 ≤ f x} M] (hf : f ≠
 /-- For `M` charted on the half-space `{x | 0 ≤ f x}`, `f ≠ 0`, the restrictions of the two
 orientation sheaves to the interior `M°` of `M` are isomorphic. The restriction of the relative
 orientation sheaf is the sheaf of the K-sheaf `K ↦ Hₙ(M, M ∖ K; k)` of compact subsets `K ⊆ M°`,
-`n = dim E`; excision along the open inclusion of `M°` identifies it with the orientation K-sheaf
+`n = dim E`; excision along the open inclusion of `M°`
+(`orientationRelBoundaryKSheafPullbackIso`) identifies it with the orientation K-sheaf
 `K ↦ Hₙ(M°, M° ∖ K; k)` of `M°`, whose sheaf is the restriction of the orientation sheaf. -/
 def orientationRelBoundarySheafRestrictIso :
     ((f.halfSpaceModelWithCorners hf).interiorOpens M :
@@ -1367,40 +1370,63 @@ def orientationRelBoundarySheafRestrictIso :
         Opens (TopCat.of M)).sheafRestrict.obj
         (orientationSheaf k M (f.halfSpaceModelWithCorners hf)) :=
   haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
-  haveI := ChartedSpace.locallyCompactSpace E ((f.halfSpaceModelWithCorners hf).interior M)
   ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso
       (eqToIso (orientationRelBoundarySheaf_def k M hf)) ≪≫
     orientationSheafInteriorRestrictIsoOf k M (f.halfSpaceModelWithCorners hf)
-      ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
-        TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩
-      -- excision: the pullback to `M°` of the local homology K-sheaf of `M` is that of `M°`
-      (ObjectProperty.isoMk _ (TauCeti.localHomologyKPresheafPullbackIso (ModuleCat.of k k)
-        (j := ContinuousMap.subtypeVal _)
-        ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens M).isOpenEmbedding'
-        (Module.finrank ℝ E) ≪≫
-        eqToIso (TauCeti.orientationKSheaf_obj (ModuleCat.of k k)
-          ((f.halfSpaceModelWithCorners hf).interior M) E).symm))
+      (orientationRelBoundaryKSheaf k M hf) (orientationRelBoundaryKSheafPullbackIso k M hf)
 
 /-- The isomorphism `orientationRelBoundarySheafRestrictIso` is
-`orientationSheafInteriorRestrictIsoOf` for the local homology K-sheaf `K ↦ Hₙ(M, M ∖ K; k)` of
-`M`, whose sheaf is the relative orientation sheaf, and for excision along the inclusion of the
-interior. -/
+`orientationSheafInteriorRestrictIsoOf` for the K-sheaf `orientationRelBoundaryKSheaf`, whose
+sheaf is the relative orientation sheaf, and for the excision isomorphism
+`orientationRelBoundaryKSheafPullbackIso`. -/
 theorem orientationRelBoundarySheafRestrictIso_def :
     orientationRelBoundarySheafRestrictIso k M hf =
       haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
-      haveI := ChartedSpace.locallyCompactSpace E ((f.halfSpaceModelWithCorners hf).interior M)
       ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso
           (eqToIso (orientationRelBoundarySheaf_def k M hf)) ≪≫
         orientationSheafInteriorRestrictIsoOf k M (f.halfSpaceModelWithCorners hf)
-          ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
-            TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩
-          (ObjectProperty.isoMk _ (TauCeti.localHomologyKPresheafPullbackIso (ModuleCat.of k k)
-            (j := ContinuousMap.subtypeVal _)
-            ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens M).isOpenEmbedding'
-            (Module.finrank ℝ E) ≪≫
-            eqToIso (TauCeti.orientationKSheaf_obj (ModuleCat.of k k)
-              ((f.halfSpaceModelWithCorners hf).interior M) E).symm)) :=
+          (orientationRelBoundaryKSheaf k M hf) (orientationRelBoundaryKSheafPullbackIso k M hf) :=
   (rfl)
+
+/-- On sections over an open `V` of the interior `M°`: send a section of the relative orientation
+sheaf over `V ⊆ M` by `orientationRelBoundarySheafRestrictIso`, read the result as a section of
+the orientation K-sheaf of `M°` (`orientationSheaf_presheaf`), and take its component on a compact
+`L ⊆ V`. The result is the component on `L ⊆ M` of the given section, read as a section of the
+local homology K-presheaf of `M` (`orientationRelBoundarySheaf_presheaf`), followed by the
+excision isomorphism `orientationRelBoundaryKSheafPullbackIso` at `L`. -/
+@[reassoc]
+theorem orientationRelBoundarySheafRestrictIso_hom_app_kRestrict
+    (V : Opens ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)))
+    (L : Compacts ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)))
+    (hL : (L : Set ((f.halfSpaceModelWithCorners hf).interiorOpens M)) ⊆ V) :
+    haveI := ChartedSpace.locallyCompactSpace E ((f.halfSpaceModelWithCorners hf).interior M)
+    let U : Opens (TopCat.of M) := (f.halfSpaceModelWithCorners hf).interiorOpens M
+    (orientationRelBoundarySheafRestrictIso k M hf).hom.hom.app (Opposite.op V) ≫
+        eqToHom (congrArg (fun P ↦ P.obj (Opposite.op (U.isOpenEmbedding_ofHom_val.functor.obj V)))
+          (orientationSheaf_presheaf k M (f.halfSpaceModelWithCorners hf))) ≫
+        (TauCeti.orientationKSheaf (ModuleCat.of k k)
+          ((f.halfSpaceModelWithCorners hf).interior M) E).obj.kRestrict
+          ((Opens.map (Opens.inclusion' (X := TopCat.of M) U)).obj
+            (U.isOpenEmbedding_ofHom_val.functor.obj V)) L
+          (fun z hz ↦ ⟨z, hL hz, rfl⟩) =
+      eqToHom (congrArg (fun P ↦ P.obj (Opposite.op (U.isOpenEmbedding_ofHom_val.functor.obj V)))
+          (orientationRelBoundarySheaf_presheaf k M hf)) ≫
+        (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E)).kRestrict
+          (U.isOpenEmbedding_ofHom_val.functor.obj V) (L.map _ continuous_subtypeVal)
+          (Set.image_mono hL) ≫
+        (orientationRelBoundaryKSheafPullbackIso k M hf).hom.hom.app (Opposite.op L) := by
+  have := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
+  have h := orientationSheafInteriorRestrictIsoOf_hom_app_kRestrict k M
+    (f.halfSpaceModelWithCorners hf) (orientationRelBoundaryKSheaf k M hf)
+    (orientationRelBoundaryKSheafPullbackIso k M hf) V L hL
+  rw [orientationRelBoundarySheafRestrictIso_def, Iso.trans_hom]
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Functor.mapIso_hom,
+    eqToIso.hom] at h ⊢
+  erw [Opens.sheafRestrictPushforwardIso_hom_hom_app, TopCat.KPresheaf.toPresheaf_map_kRestrict,
+    eqToHom_refl, CategoryTheory.Functor.map_id] at h
+  simp only [ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app] at h
+  erw [Category.id_comp] at h
+  exact h
 
 /-- For `M` charted on the half-space `{x | 0 ≤ f x}`, `f ≠ 0`, the orientation sheaf of `M`
 relative to its boundary is the extension by zero `interiorOrientationSheaf k M I = j_! j^* 𝔬_M`
