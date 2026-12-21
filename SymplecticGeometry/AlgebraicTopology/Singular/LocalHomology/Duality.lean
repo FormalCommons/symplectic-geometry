@@ -47,9 +47,13 @@ Pardon defines Čech cohomology with compact supports as a colimit over the comp
 `TauCeti.Topology.compactSupportCechCohomology`), and passes to the one-point compactification by
 his Lemma A.4.7, which Tau Ceti proves
 (`TopologicalSpace.Opens.isIso_compactSupportCechCohomologyExtendByZero`). The statements here
-take the cohomology on `OnePoint X`. They are not yet related to Pardon's colimit on `X` itself,
-which also needs the compact-support Čech cohomology of the open subspace `X` of `OnePoint X` to
-be carried to that of the space `X` along the homeomorphism between them.
+take the cohomology on `OnePoint X`. Tau Ceti has every step needed to relate them to Pardon's
+colimit on `X` itself: his Lemma A.4.8
+(`TauCeti.Topology.compactSupportCechCohomologyPushforwardIsoOfIsProperMapOfFiniteFibers`) for the
+homeomorphism `e` from `X` onto its range, with coefficients `e_* G` (the library's extension by
+zero of `G` is extension by zero of `e_* G`, by `Topology.IsOpenEmbedding.extendByZero_def`), then
+Lemma A.4.7, then `TauCeti.Topology.isIso_compactSupportCechCohomologyToCech_app_sheaf` on the
+compact space `OnePoint X`. The statements have not yet been restated through these.
 
 ## Main definitions
 

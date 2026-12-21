@@ -3967,12 +3967,15 @@ Palais1960.
   a sheaf whose stalks vanish off an open set), and shows that on a compact
   Hausdorff space Čech cohomology with compact supports is Čech cohomology
   (`TauCeti.Topology.isIso_compactSupportCechCohomologyToCech_app_sheaf`).
-  The milestone is still not related to Pardon's form,
-  `TauCeti.Topology.compactSupportCechCohomology` of `X`: that needs, in
-  addition, the passage from the compact-support Čech cohomology of the
-  open subspace `X` of `OnePoint X`, with coefficients the restriction of
-  the extension by zero of a sheaf `G` on `X`, to that of the space `X`
-  with coefficients `G`, along the homeomorphism between the two.
+  Tau Ceti also has the remaining step, Lemma A.4.8
+  (`TauCeti.Topology.compactSupportCechCohomologyPushforwardIsoOfIsProperMapOfFiniteFibers`),
+  which applies to the homeomorphism `e = hf.isoFunctorObjTop.hom` from `X`
+  onto its range `W` in `OnePoint X`: by
+  `Topology.IsOpenEmbedding.extendByZero_def`, the library's `f_! G` is
+  `W.extendByZero (e_* G)`, so `Hⁿ_c(X; G) ≅ Hⁿ_c(W; e_* G)` by A.4.8 and
+  `≅ Hⁿ_c(OnePoint X; f_! G)` by A.4.7. So every ingredient exists, but the
+  milestone has not yet been restated through them in Pardon's form,
+  `TauCeti.Topology.compactSupportCechCohomology` of `X`.
 - **Compared with:** Pardon2016, in the source of arXiv:1309.2370v4.
 - **Issue:** #17333.
 
