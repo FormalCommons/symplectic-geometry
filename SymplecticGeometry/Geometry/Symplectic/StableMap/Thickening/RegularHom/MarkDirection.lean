@@ -151,16 +151,18 @@ theorem markDirection_comp_perm_symm_hom (f : x ⟶ y)
     obtain rfl : φ' = x.φ α := funext fun w ↦ by
       rw [hφ', eqToHom_refl, AuxiliaryMarkedCurve.id_def, AuxiliaryIso.refl_apply]
     rfl
-  have hyφ : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (y.φ α) (ε z) := by
-    simpa only [AuxiliaryIso.coe_toIso] using (y.φ α).toIso.mdifferentiableAt_real (ε z)
-  have hε : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ε z := by
-    simpa only [AuxiliaryIso.coe_toIso] using ε.toIso.mdifferentiableAt_real z
   have key : ∀ p, ε z = p → mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (y.φ α) p
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ε z c) = mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z c := by
     rintro _ rfl
-    have h := hfib _ (b_eq_of_hom f α) (y.φ α ∘ ε) (φ_hom_apply f α)
-    rw [mfderiv_comp z hyφ hε] at h
-    exact (ContinuousLinearMap.comp_apply _ _ _).symm.trans h
+    have hcomp : mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (ε.toIso.trans (y.φ α).toIso) z =
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (y.φ α) (ε z)).comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ε z) := by
+      rw [← AuxiliaryIso.coe_toIso (y.φ α), ← AuxiliaryIso.coe_toIso ε, ← Iso.realMFDeriv_def,
+        ← Iso.realMFDeriv_def, ← Iso.realMFDeriv_def]
+      exact Iso.realMFDeriv_trans _ _ z
+    refine (ContinuousLinearMap.comp_apply _ _ _).symm.trans ?_
+    rw [← hcomp]
+    exact hfib _ (b_eq_of_hom f α) _ fun w ↦ by
+      rw [Iso.trans_apply, AuxiliaryIso.coe_toIso, AuxiliaryIso.coe_toIso, φ_hom_apply]
   rw [Function.comp_apply, Equiv.symm_apply_apply, Function.comp_apply, hσ, markDirection_apply,
     markDirection_apply, Function.comp_apply, markDisplacement_markingIso ε hu α k,
     ← mfderiv_markCorrection ε hu α k]

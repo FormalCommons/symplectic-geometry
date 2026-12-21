@@ -39,6 +39,8 @@ curve.
   when the components are read as real surfaces;
 * `TauCeti.NodalGluing.Iso.isPseudoholomorphicAt`: `e` is pseudoholomorphic for the structures of
   the normalizations as complex manifolds.
+* `TauCeti.NodalGluing.Iso.realMFDeriv_trans` and `TauCeti.NodalGluing.Iso.realMFDeriv_refl`:
+  the chain rule for a composition of isomorphisms, and the derivative of the identity;
 * `TauCeti.NodalGluing.Iso.isComplexLinear_realMFDeriv`: its derivative is complex linear for the
   almost complex structures of the two components;
 * `TauCeti.NodalGluing.Iso.realMFDeriv_symm_apply_realMFDeriv` and
@@ -152,6 +154,24 @@ theorem isLocalDiffeomorph_real : IsLocalDiffeomorph 𝓘(ℝ, ℂ) 𝓘(ℝ, �
 /-- An isomorphism of nodal curves is real differentiable on the normalizations. -/
 theorem mdifferentiableAt_real (z : Σ i, C i) : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e z :=
   e.contMDiff_real.mdifferentiableAt (by simp)
+
+/-- **The chain rule for isomorphisms of nodal curves**: the real derivative of `e.trans e'` at
+`z` is the real derivative of `e'` at `e z` composed with that of `e` at `z`. -/
+theorem realMFDeriv_trans {ι'' Flag'' : Type*} {C'' : ι'' → Type*}
+    [∀ i, TopologicalSpace (C'' i)] [∀ i, ChartedSpace ℂ (C'' i)]
+    {d'' : NodalGluing.FlagPairData ι'' Flag'' C''} (e' : Iso 𝓘(ℂ) ∞ d' d'') (z : Σ i, C i) :
+    (e.trans e').realMFDeriv z = (e'.realMFDeriv (e z)).comp (e.realMFDeriv z) := by
+  have hc : ⇑(e.trans e') = e' ∘ e := funext fun w ↦ trans_apply e e' w
+  rw [realMFDeriv_def, realMFDeriv_def, realMFDeriv_def, hc]
+  exact mfderiv_comp z (e'.mdifferentiableAt_real (e z)) (e.mdifferentiableAt_real z)
+
+/-- The real derivative of the identity isomorphism of nodal curves is the identity. -/
+@[simp]
+theorem realMFDeriv_refl (z : Σ i, C i) :
+    (Iso.refl 𝓘(ℂ) ∞ d).realMFDeriv z = ContinuousLinearMap.id ℝ (TangentSpace 𝓘(ℝ, ℂ) z.2) := by
+  have hc : ⇑(Iso.refl 𝓘(ℂ) ∞ d) = id := funext fun w ↦ refl_apply w
+  rw [realMFDeriv_def, hc]
+  exact mfderiv_id
 
 /-- The real derivative of an isomorphism of nodal curves commutes with multiplication by `i`. -/
 theorem realMFDeriv_I_smul (z : Σ i, C i) (v : TangentSpace 𝓘(ℝ, ℂ) z.2) :
