@@ -24,7 +24,10 @@ homology along two descriptions of one set, such as `{x} × {y}` and `{(x, y)}`,
 * `SymplecticGeometry.localHomologyRestrictionIso`: for `S = T`, the isomorphism
   `Hₖ(M, M ∖ T) ≅ Hₖ(M, M ∖ S)` given by restriction, with inverse the restriction back
   (`SymplecticGeometry.localHomologyRestrictionIso_hom`,
-  `SymplecticGeometry.localHomologyRestrictionIso_inv`).
+  `SymplecticGeometry.localHomologyRestrictionIso_inv`). It is the identification of local
+  homology along the equality of the sets
+  (`SymplecticGeometry.localHomologyRestrictionIso_eq_eqToIso`,
+  `SymplecticGeometry.localHomologyRestriction_eq_eqToHom`).
 
 ## References
 
@@ -66,6 +69,22 @@ theorem localHomologyRestrictionIso_hom {S T : Set M} (h : S = T) (k : ℕ) :
 theorem localHomologyRestrictionIso_inv {S T : Set M} (h : S = T) (k : ℕ) :
     (localHomologyRestrictionIso R h k).inv = localHomologyRestriction R h.superset k :=
   (rfl)
+
+/-- The restriction isomorphism between equal sets is the identification of local homology along
+the equality of the sets. -/
+theorem localHomologyRestrictionIso_eq_eqToIso {S T : Set M} (h : S = T) (k : ℕ) :
+    localHomologyRestrictionIso R h k =
+      eqToIso (congrArg (fun s ↦ localHomology R s k) h.symm) := by
+  subst h
+  ext
+  simp
+
+/-- The restriction along an inclusion `S ⊆ T` of equal sets is the identification of local
+homology along the equality of the sets. -/
+theorem localHomologyRestriction_eq_eqToHom {S T : Set M} (h : S = T) (k : ℕ) :
+    localHomologyRestriction R h.subset k =
+      eqToHom (congrArg (fun s ↦ localHomology R s k) h.symm) := by
+  rw [← localHomologyRestrictionIso_hom R h, localHomologyRestrictionIso_eq_eqToIso, eqToIso.hom]
 
 end SymplecticGeometry
 
