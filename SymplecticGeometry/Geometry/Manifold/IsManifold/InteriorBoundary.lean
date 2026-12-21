@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.IsManifold.Interior.Connected
 public import TauCeti.Geometry.Manifold.Boundary.Interior
-public import Mathlib.Topology.Category.TopCat.Opens
+public import Mathlib.Topology.Category.TopCat.Basic
 public import Mathlib.Topology.IsLocalHomeomorph
 import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
 import TauCeti.Geometry.Manifold.Boundary.Basic
@@ -71,12 +71,12 @@ chart of the maximal atlas.
   Tau Ceti's `OpenPartialHomeomorph.isBoundaryPoint_iff` in the same way, and
   `IsLocalHomeomorph.preimage_modelWithCorners_boundary` are the same two statements for the
   boundary. A homeomorphism is a local homeomorphism (`Homeomorph.isLocalHomeomorph`).
-  `IsLocalHomeomorph.opensMap_interiorOpens` is the form for open subsets, through
-  `TopologicalSpace.Opens.map`.
 * `IsLocalHomeomorph.restrictModelWithCornersInterior`: such a local homeomorphism restricts to
   a continuous map of the interiors, which is a local homeomorphism
   (`IsLocalHomeomorph.isLocalHomeomorph_restrictModelWithCornersInterior`, from Tau Ceti's
   `IsLocalHomeomorph.of_isEmbedding_of_range_eq`).
+  `IsLocalHomeomorph.ofHom_restrictModelWithCornersInterior_comp_subtypeVal` says that this
+  restriction commutes with the inclusions of the interiors, as morphisms of `TopCat`.
 * `Homeomorph.restrictModelWithCornersInterior`: such a homeomorphism restricts to a homeomorphism
   of the interiors. This adapts Tau Ceti's `Homeomorph.restrictInterior`, for a single model, to
   two models; the proofs of its lemmas follow those of `Homeomorph.restrictInterior_refl`,
@@ -403,29 +403,17 @@ theorem isLocalHomeomorph_restrictModelWithCornersInterior {f : C(M, N)}
 
 end
 
-/-- A continuous map `f : M → N` that is a local homeomorphism between spaces charted with corners
-on finite-dimensional spaces of the same dimension pulls the interior of `N`, as an open subset,
-back to the interior of `M`, as an open subset. -/
-theorem opensMap_interiorOpens {M N : Type u} [TopologicalSpace M] [TopologicalSpace N]
-    [ChartedSpace H M] [ChartedSpace H' N] {f : C(M, N)} (hf : IsLocalHomeomorph f)
-    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
-    (Opens.map (TopCat.ofHom f)).obj (I'.interiorOpens N) = I.interiorOpens M :=
-  SetLike.coe_injective <| by
-    rw [Opens.map_coe, ModelWithCorners.coe_interiorOpens, ModelWithCorners.coe_interiorOpens]
-    exact hf.preimage_modelWithCorners_interior I I' hEE'
-
 open CategoryTheory in
 /-- For a continuous map `f : M → N` that is a local homeomorphism between spaces charted with
 corners on finite-dimensional spaces of the same dimension, the restriction of `f` to the
-interiors followed by the inclusion of the interior of `N` is the inclusion of the interior of
-`M` followed by `f`, as morphisms of topological spaces. -/
-theorem ofHom_restrictModelWithCornersInterior_comp_inclusion' {M N : Type u}
+interiors followed by the inclusion `ContinuousMap.subtypeVal` of the interior of `N` is the
+inclusion of the interior of `M` followed by `f`, as morphisms of topological spaces. -/
+theorem ofHom_restrictModelWithCornersInterior_comp_subtypeVal {M N : Type u}
     [TopologicalSpace M] [TopologicalSpace N] [ChartedSpace H M] [ChartedSpace H' N]
     {f : C(M, N)} (hf : IsLocalHomeomorph f) (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
-    (TopCat.ofHom (hf.restrictModelWithCornersInterior I I' hEE') :
-        TopCat.of (I.interiorOpens M) ⟶ TopCat.of (I'.interiorOpens N)) ≫
-      Opens.inclusion' (X := TopCat.of N) (I'.interiorOpens N) =
-        Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M) ≫ TopCat.ofHom f :=
+    TopCat.ofHom (hf.restrictModelWithCornersInterior I I' hEE') ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior N)) =
+      TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)) ≫ TopCat.ofHom f :=
   rfl
 
 end IsLocalHomeomorph
