@@ -65,6 +65,18 @@ restriction to each of these open sets is the isomorphism over it
 at `x` is again the inverse of the local homology isomorphism of `f` at `x`
 (`SymplecticGeometry.orientationSheafPullbackIso_stalk`).
 
+When `f` is a homeomorphism, `SymplecticGeometry.homEquiv_orientationSheafPullbackIso_hom` says
+that `orientationSheafPullbackIso` and the isomorphism `orientationSheafPushforwardIso` of
+`f_* O_M` with `O_N` determine each other: the adjunction
+`TopCat.Sheaf.pullbackPushforwardAdjunction` sends the morphism `f^* O_N ⟶ O_M` of the first to
+the inverse `O_N ⟶ f_* O_M` of the second. Both are compared on stalks at the points `f x`: on a
+section over `V ⊆ N`, the component on `{f x}` of the composite with
+`orientationSheafPushforwardIso` is, by `orientationSheafPushforwardIso_hom_app_kRestrict`, the
+component on `{x}` sent by the map of local homology of `f`. That map is the local homology
+isomorphism of `f` at `x`
+(`TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding`), which
+`orientationSheafPullbackIso_stalk` undoes.
+
 ## Main definitions
 
 * `SymplecticGeometry.orientationSheafPullbackRestrictIso`: on an open set `U` on which `f` is an
@@ -82,6 +94,9 @@ at `x` is again the inverse of the local homology isomorphism of `f` at `x`
   map on stalks is the inverse of the local homology isomorphism of `f`.
 * `SymplecticGeometry.orientationSheafPullbackIso_stalk`: the map on stalks of
   `orientationSheafPullbackIso` is the inverse of the local homology isomorphism of `f`.
+* `SymplecticGeometry.homEquiv_orientationSheafPullbackIso_hom`: for a homeomorphism, the
+  adjunction between sheaf pullback and pushforward sends `orientationSheafPullbackIso` to the
+  inverse of `orientationSheafPushforwardIso`.
 
 ## References
 
@@ -512,6 +527,64 @@ theorem orientationSheafPullbackIso_stalk (f : C(M, N)) (hf : IsLocalHomeomorph 
     TopCat.Sheaf.stalkFunctor_map_glueHom_assoc _ _ U hx, Opens.sheafRestrictStalkMap_def]
   simpa only [Category.assoc] using
     orientationSheafPullbackRestrictIso_stalk k f hf U.val U.property ⟨x, hx⟩ (E := E)
+
+/-- **The pullback along a homeomorphism agrees with the pushforward.** For Hausdorff spaces `M`
+and `N` charted on a finite-dimensional real normed space `E`, manifolds without boundary, and a
+homeomorphism `f : M → N`, the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction` between the
+sheaf pullback and the sheaf pushforward along `f` sends the morphism `f^* O_N ⟶ O_M` of
+`orientationSheafPullbackIso` to the inverse `O_N ⟶ f_* O_M` of
+`orientationSheafPushforwardIso`, `O_M` and `O_N` the sheaves of the orientation K-sheaves. -/
+theorem homEquiv_orientationSheafPullbackIso_hom (f : C(M, N)) (hf : IsHomeomorph f) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    haveI := ChartedSpace.locallyCompactSpace E N
+    (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k) (TopCat.ofHom f)).homEquiv _ _
+        (orientationSheafPullbackIso k f hf.isOpenEmbedding.isLocalHomeomorph (E := E)).hom =
+      (orientationSheafPushforwardIso k f hf (E := E)).inv := by
+  have := ChartedSpace.locallyCompactSpace E M
+  have := ChartedSpace.locallyCompactSpace E N
+  -- the composite with `orientationSheafPushforwardIso` is the identity on the stalk at each
+  -- point `f x`, which `orientationKSheafStalkIso` reads in `Hₙ(N, N ∖ {f x})`
+  rw [← Iso.comp_hom_eq_id]
+  refine TopCat.Sheaf.hom_ext_of_stalkFunctor_map fun y ↦ ?_
+  obtain ⟨x, rfl⟩ := hf.surjective y
+  refine TopCat.Presheaf.stalk_hom_ext _ fun V hV ↦ (cancel_mono
+    (orientationKSheafStalkIso k N (f x) (E := E)).hom).1 ?_
+  simp only [Category.assoc, TopCat.Presheaf.stalkFunctor_map_germ_assoc,
+    germ_orientationKSheafStalkIso_hom, ObjectProperty.FullSubcategory.id_hom,
+    CategoryTheory.Functor.map_id]
+  -- `erw`: the identity is that of the stalk written as the image of the stalk functor
+  erw [Category.id_comp, germ_orientationKSheafStalkIso_hom]
+  -- the local homology isomorphism of the homeomorphism `f` is its map of local homology
+  have hLHI : (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k)
+      hf.isOpenEmbedding.isLocalHomeomorph x (finrank ℝ E)).hom =
+      TauCeti.localHomologyMap (ModuleCat.of k k) f (S := {x}) (T := {f x})
+        (fun _ hy ↦ hf.injective hy) (finrank ℝ E) := by
+    rw [TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding _ _
+      hf.isOpenEmbedding, TauCeti.localHomologyIsoOfIsOpenEmbedding_hom]
+    -- `rfl`: the continuous map `⟨f, _⟩` that Tau Ceti builds is `f`
+    rfl
+  have hstalk := orientationSheafPullbackIso_stalk k f hf.isOpenEmbedding.isLocalHomeomorph x
+    (E := E)
+  rw [hLHI] at hstalk
+  -- read the right side through the stalk lemma of `orientationSheafPullbackIso`, then back on
+  -- sections over `f⁻¹ V`; the steps are composed as terms, since the sections of the sheaf of a
+  -- K-sheaf are those of the K-sheaf only by unfolding
+  conv_rhs => rw [← germ_orientationKSheafStalkIso_hom k N (f x) V hV, ← hstalk]
+  refine Eq.trans ?_ ((TopCat.Sheaf.germ_stalkPullbackIso_inv_assoc (TopCat.ofHom f) _ x V hV
+    _).trans (whisker_eq _ ((TopCat.Presheaf.stalkFunctor_map_germ_assoc _ _ _ _ _).trans
+      (whisker_eq _ (germ_orientationKSheafStalkIso_hom_assoc k M x _ _ _))))).symm
+  refine (Category.assoc _ _ _).symm.trans ((comp_eqToHom_iff _ _ _).2 ?_)
+  have hP := orientationSheafPushforwardIso_hom_app_kRestrict k f hf V {f x}
+    (Set.singleton_subset_iff.2 hV) {x}
+    (Set.singleton_subset_iff.2 (Opens.mem_map.2 hV)) (fun _ hy ↦ hf.injective hy) (E := E)
+  rw [Adjunction.homEquiv_unit, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    ← TopCat.Sheaf.pullbackPushforwardUnit_def]
+  refine (Category.assoc _ _ _).trans ((whisker_eq _ ((Category.assoc _ _ _).trans
+    (whisker_eq _ hP))).trans ?_)
+  -- `rfl`: the two sides differ only in their bracketing and in how the pushforward of a
+  -- morphism is written on `V`, by definition its component on `f⁻¹ V`
+  rfl
 
 end SymplecticGeometry
 
