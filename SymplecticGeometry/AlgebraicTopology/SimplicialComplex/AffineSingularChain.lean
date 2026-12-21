@@ -491,7 +491,6 @@ theorem affineSingularChainMapOn_f (n : ℕ) :
 
 /-- The affine singular chain map of `M` sends `a` times a cell `c` of `M` to the singular chain
 of the polyhedron of `M` with coefficient `a` at the affine singular simplex of `c`. -/
-@[simp]
 theorem affineSingularChainMapOn_f_single {n : ℕ} (c : RealizationCell K n)
     (hc : c.val.val ∈ M) (a : R) :
     ((affineSingularChainMapOn K R M).f n).hom ⟨single c a, single_mem_supportedOn hc a⟩ =
@@ -499,15 +498,6 @@ theorem affineSingularChainMapOn_f_single {n : ℕ} (c : RealizationCell K n)
         (TopCat.of (realizationPolyhedron K M))).ιChainComplex
         (R := ModuleCat.of R R) (c.affineSingularSimplexOn hc)).hom a := by
   rw [affineSingularChainMapOn_f, ModuleCat.hom_ofHom, affineSingularChainLinearMapOn_single]
-
--- `simp` uses the lemma above when it is given `hc`: the left side of the lemma mentions `hc`
--- only inside a proof, so `simp` does not learn it by matching and must discharge it.
-example {n : ℕ} (c : RealizationCell K n) (hc : c.val.val ∈ M) (a : R) :
-    ((affineSingularChainMapOn K R M).f n).hom ⟨single c a, single_mem_supportedOn hc a⟩ =
-      ((TopCat.toSSet.obj
-        (TopCat.of (realizationPolyhedron K M))).ιChainComplex
-        (R := ModuleCat.of R R) (c.affineSingularSimplexOn hc)).hom a := by
-  simp [hc]
 
 /-- The affine singular chain map of `M`, followed by the inclusion of the polyhedron of `M` into
 `|K|`, is the inclusion of the chains supported on `M` into all chains followed by the affine
@@ -586,7 +576,6 @@ theorem relativeOrderedSimplicialChainComplexπ_comp_relativeAffineSingularChain
 /-- The relative affine singular chain map sends the class of `a` times a cell `c` of `M` to the
 class of the singular chain with coefficient `a` at the affine singular simplex of `c` in the
 polyhedron of `M`. -/
-@[simp]
 theorem relativeAffineSingularChainMap_f_mk {n : ℕ} (c : RealizationCell K n)
     (hc : c.val.val ∈ M) (a : R) :
     ((relativeAffineSingularChainMap R h).f n).hom
@@ -602,17 +591,6 @@ theorem relativeAffineSingularChainMap_f_mk {n : ℕ} (c : RealizationCell K n)
   exact this.trans (congrArg
     (((realizationPolyhedronPair K h).singularChainComplexπ (ModuleCat.of R R)).f n).hom
     (affineSingularChainMapOn_f_single c hc a))
-
--- `simp` uses the lemma above when it is given `hc`: the left side of the lemma mentions `hc`
--- only inside a proof, so `simp` does not learn it by matching and must discharge it.
-example {n : ℕ} (c : RealizationCell K n) (hc : c.val.val ∈ M) (a : R) :
-    ((relativeAffineSingularChainMap R h).f n).hom
-        (Submodule.Quotient.mk ⟨single c a, single_mem_supportedOn hc a⟩) =
-      (((realizationPolyhedronPair K h).singularChainComplexπ (ModuleCat.of R R)).f n).hom
-        (((TopCat.toSSet.obj
-          (TopCat.of (realizationPolyhedron K M))).ιChainComplex
-          (R := ModuleCat.of R R) (c.affineSingularSimplexOn hc)).hom a) := by
-  simp [hc]
 
 end TauCeti
 
