@@ -418,10 +418,16 @@ theorem germ_stalkPullbackIso_hom (f : X ⟶ Y) (F : Y.Sheaf A) (x : X) (U : Ope
   rw [pullbackPushforwardUnit_eq, stalkPullbackIso_hom]
   simp only [Category.assoc, Presheaf.germ_stalkPullbackHom_assoc, Presheaf.pushforward_obj_obj,
     Functor.id_obj, NatTrans.comp_app, Presheaf.pushforward_map_app]
-  -- the inverse of `(pullbackIso A f).app F`, read through `sheafToPresheaf`, by definition
+  -- The germ lemma is applied to each map by name: `rw` does not find it in the goal, where the
+  -- maps are elaborated in the category of functors rather than of presheaves.
   refine congrArg _ ?_
-  simp only [← Functor.map_comp_assoc, ← Functor.map_comp, Presheaf.stalkFunctor_map_germ]
-  rfl
+  have h1 := Presheaf.stalkFunctor_map_germ (C := A) ((Opens.map f).obj U) x (Opens.mem_map.2 hx)
+    (CategoryTheory.toSheafify (Opens.grothendieckTopology X)
+      ((Presheaf.pullback A f).obj F.presheaf))
+  have h2 := Presheaf.stalkFunctor_map_germ (C := A) ((Opens.map f).obj U) x (Opens.mem_map.2 hx)
+    ((pullbackIso A f).inv.app F).hom
+  rw [reassoc_of% h1]
+  exact congrArg _ h2
 
 /-- The inverse of `stalkPullbackIso` sends the germ at `x` of the image of a section `s` of `F`
 over `U` under the unit `F ⟶ f_* f^* F` to the germ of `s` at `f x`. The hypothesis is

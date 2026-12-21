@@ -131,7 +131,8 @@ theorem mem_source_and_norm_centeredExtChartAt_le_of_tendsto (hX : IsGradientLik
   -- `a` is the last time before `b` at which `γ` is within `s` of `p` in the chart.
   have hcont : ContinuousOn (fun τ ↦ κ (γ τ)) (Icc 0 b) :=
     κ.continuousOn.comp hγc.continuousOn fun τ h ↦ (hsrc τ h).1
-  obtain ⟨a, haI, haeq, hge⟩ := hcont.norm.exists_last_eq_of_le_of_lt hb0.le hs (hsr.trans_le hbr)
+  obtain ⟨a, haI, haeq, hge⟩ := hcont.norm.exists_last_eq_of_le_of_le hb0.le hs
+    (hsr.trans_le hbr).le
   have haB' : ‖κ (γ a)‖ ≤ s := haeq.le
   have hab : a < b := lt_of_le_of_ne haI.2 fun h ↦ by rw [h] at haB'; linarith
   have hafter : Icc a b ⊆ Icc 0 b ∩ (fun τ ↦ κ (γ τ)) ⁻¹' {w | s ≤ ‖w‖} :=
