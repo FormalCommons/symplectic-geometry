@@ -111,10 +111,9 @@ universe u v
 
 namespace TopologicalSpace.Opens
 
-variable {D : Type*} [Category* D] [HasZeroObject D] [HasZeroMorphisms D] {X : TopCat.{u}}
+variable {D : Type*} [Category* D] [HasZeroObject D] {X : TopCat.{u}}
   [HasSheafify (Opens.grothendieckTopology X) D]
 
-omit [HasZeroMorphisms D] in
 /-- For open subsets `V ≤ W`, the restriction to `V` of the counit `j_! j^* F → F` of extension by
 zero along `W` is an isomorphism. -/
 theorem isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app {V W : Opens X} (h : V ≤ W)
@@ -125,7 +124,6 @@ theorem isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app {V W : Opens X
   exact (NatIso.isIso_map_iff (sheafRestrictionCompositionIso h) _).1
     (inferInstanceAs (IsIso ((restrictAlongInclusion h).map (W.sheafRestrict.map _))))
 
-omit [HasZeroMorphisms D] in
 /-- For open subsets `V ≤ W`, the counit `j_! j^* F → F` of extension by zero along `W` is an
 isomorphism on the sections over `V`. -/
 theorem isIso_extendByZeroAdjunction_counit_app_hom_app {V W : Opens X} (h : V ≤ W)
@@ -148,7 +146,6 @@ noncomputable def extendByZeroRestrictMap {V W : Opens X} (h : V ≤ W) (F : X.S
   ((V.extendByZeroAdjunction D).homEquiv _ _).symm
     (inv (V.sheafRestrict.map ((W.extendByZeroAdjunction D).counit.app F)))
 
-omit [HasZeroMorphisms D] in
 /-- Two morphisms `j_{V!} j_V^* F → j_{W!} j_W^* F`, for `V ≤ W`, agree if their composites with
 the counit `j_{W!} j_W^* F → F` agree. -/
 theorem extendByZero_obj_sheafRestrict_hom_ext {V W : Opens X} (h : V ≤ W) {F : X.Sheaf D}
@@ -161,7 +158,6 @@ theorem extendByZero_obj_sheafRestrict_hom_ext {V W : Opens X} (h : V ≤ W) {F 
   rw [← cancel_mono (V.sheafRestrict.map ((W.extendByZeroAdjunction D).counit.app F)),
     ← Adjunction.homEquiv_naturality_right, ← Adjunction.homEquiv_naturality_right, hfg]
 
-omit [HasZeroMorphisms D] in
 /-- The morphism `j_{V!} j_V^* F → j_{W!} j_W^* F`, followed by the counit of `W`, is the counit
 of `V`. -/
 @[reassoc (attr := simp)]
@@ -173,14 +169,12 @@ theorem extendByZeroRestrictMap_comp_counit {V W : Opens X} (h : V ≤ W) (F : X
   rw [Adjunction.homEquiv_naturality_right, extendByZeroRestrictMap, Equiv.apply_symm_apply,
     IsIso.inv_hom_id, Adjunction.homEquiv_apply, Adjunction.right_triangle_components]
 
-omit [HasZeroMorphisms D] in
 /-- For an open subset `V`, the morphism `j_{V!} j_V^* F → j_{V!} j_V^* F` is the identity. -/
 @[simp]
 theorem extendByZeroRestrictMap_refl (V : Opens X) (F : X.Sheaf D) :
     extendByZeroRestrictMap le_rfl F = 𝟙 ((V.extendByZero D).obj (V.sheafRestrict.obj F)) :=
   extendByZero_obj_sheafRestrict_hom_ext le_rfl (by simp)
 
-omit [HasZeroMorphisms D] in
 /-- For open subsets `V ≤ W ≤ W'`, the morphisms `j_{V!} j_V^* F → j_{W!} j_W^* F` and
 `j_{W!} j_W^* F → j_{W'!} j_{W'}^* F` compose to `j_{V!} j_V^* F → j_{W'!} j_{W'}^* F`. -/
 @[reassoc (attr := simp)]
@@ -194,10 +188,9 @@ end TopologicalSpace.Opens
 
 namespace TopologicalSpace.Opens
 
-variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasZeroMorphisms C] [HasColimits C]
+variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasColimits C]
   {X : TopCat.{v}} [HasSheafify (Opens.grothendieckTopology X) C] (U : Opens X)
 
-omit [HasZeroMorphisms C] in
 /-- At a point of `U`, the counit `j_! j^* F → F` of extension by zero along `U` is an isomorphism
 on stalks. -/
 theorem isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app (F : X.Sheaf C) {x : X}
@@ -207,7 +200,6 @@ theorem isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app (F : X.Sheaf C)
   have := isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app (le_refl U) F
   U.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map _ hx
 
-omit [HasZeroMorphisms C] in
 /-- On a compact subset `K` of `U`, the counit `j_! j^* F → F` of extension by zero along `U` is an
 isomorphism of the values of the K-presheaves on `K`. -/
 theorem isIso_toKPresheafFunctorMapApp_extendByZeroAdjunction_counit_app (F : X.Sheaf C)
@@ -224,13 +216,11 @@ noncomputable def extendByZeroRestrictStalkIso (F : X.Sheaf C) {x : X} (hx : x �
   have := U.isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app F hx
   asIso ((TopCat.Presheaf.stalkFunctor C x).map ((U.extendByZeroAdjunction C).counit.app F).hom)
 
-omit [HasZeroMorphisms C] in
 theorem extendByZeroRestrictStalkIso_hom (F : X.Sheaf C) {x : X} (hx : x ∈ U) :
     (U.extendByZeroRestrictStalkIso F hx).hom =
       (TopCat.Presheaf.stalkFunctor C x).map ((U.extendByZeroAdjunction C).counit.app F).hom :=
   (rfl)
 
-omit [HasZeroMorphisms C] in
 /-- For open subsets `V ≤ W` and a point `x` of `V`, the morphism
 `TopologicalSpace.Opens.extendByZeroRestrictMap` on the stalks at `x`, followed by the
 identification of the stalk of `j_{W!} j_W^* F` with that of `F`, is the identification of the
@@ -244,7 +234,6 @@ theorem stalkFunctor_map_extendByZeroRestrictMap_comp_extendByZeroRestrictStalkI
   rw [extendByZeroRestrictStalkIso_hom, extendByZeroRestrictStalkIso_hom, ← Functor.map_comp,
     ← ObjectProperty.FullSubcategory.comp_hom, extendByZeroRestrictMap_comp_counit]
 
-omit [HasZeroMorphisms C] in
 /-- For open subsets `V ≤ W`, the morphism `j_{V!} j_V^* F → j_{W!} j_W^* F` is an isomorphism on
 the stalks at the points of `V`. -/
 theorem isIso_stalkFunctor_map_extendByZeroRestrictMap {V W : Opens X} (h : V ≤ W)
@@ -271,7 +260,8 @@ theorem isIso_extendByZeroAdjunction_counit_app {FC : C → C → Type*} {CC : C
   refine (TopCat.Presheaf.isIso_iff_stalkFunctor_map_iso _).2 fun x ↦ ?_
   by_cases hx : x ∈ U
   · exact U.isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app F hx
-  · exact ⟨0, (U.isZero_stalk_extendByZero_obj _ hx).eq_of_src _ _, (hF x hx).eq_of_src _ _⟩
+  · exact ⟨(hF x hx).to_ _, (U.isZero_stalk_extendByZero_obj _ hx).eq_of_src _ _,
+      (hF x hx).eq_of_src _ _⟩
 
 section IsoExtendByZeroObj
 
@@ -353,7 +343,7 @@ namespace TopCat.Sheaf
 
 open TopologicalSpace.Opens
 
-variable {D : Type*} [Category* D] [HasZeroObject D] [HasZeroMorphisms D] {X : TopCat.{u}}
+variable {D : Type*} [Category* D] [HasZeroObject D] {X : TopCat.{u}}
   [HasSheafify (Opens.grothendieckTopology X) D]
 
 /-- The functor `V ↦ j_{V!} j_V^* F` on the open subsets of `X`, sending `V` to the extension by
@@ -365,18 +355,15 @@ noncomputable abbrev extendByZeroRestrictFunctor (F : X.Sheaf D) : Opens X ⥤ X
   map_id V := extendByZeroRestrictMap_refl V F
   map_comp _ _ := (extendByZeroRestrictMap_comp _ _ F).symm
 
-omit [HasZeroMorphisms D] in
 @[simp]
 theorem extendByZeroRestrictFunctor_obj (F : X.Sheaf D) (V : Opens X) :
     (extendByZeroRestrictFunctor F).obj V = (V.extendByZero D).obj (V.sheafRestrict.obj F) :=
   (rfl)
 
-omit [HasZeroMorphisms D] in
 theorem extendByZeroRestrictFunctor_map (F : X.Sheaf D) {V W : Opens X} (f : V ⟶ W) :
     (extendByZeroRestrictFunctor F).map f = extendByZeroRestrictMap (leOfHom f) F :=
   (rfl)
 
-omit [HasZeroMorphisms D] in
 /-- The map of `TopCat.Sheaf.extendByZeroRestrictFunctor` for `V ≤ W`, followed by the counit of
 `W`, is the counit of `V`. -/
 @[reassoc]
@@ -386,7 +373,6 @@ theorem extendByZeroRestrictFunctor_map_comp_counit (F : X.Sheaf D) {V W : Opens
       (V.extendByZeroAdjunction D).counit.app F :=
   extendByZeroRestrictMap_comp_counit (leOfHom f) F
 
-omit [HasZeroMorphisms D] in
 /-- Two morphisms between values of `TopCat.Sheaf.extendByZeroRestrictFunctor`, at `V ≤ W`, agree
 if their composites with the counit of `W` agree. -/
 theorem extendByZeroRestrictFunctor_hom_ext (F : X.Sheaf D) {V W : Opens X} (h : V ≤ W)
@@ -400,7 +386,7 @@ end TopCat.Sheaf
 namespace Topology.IsOpenEmbedding
 
 variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f) (C : Type*) [Category* C]
-  [HasZeroObject C] [HasZeroMorphisms C] [HasSheafify (Opens.grothendieckTopology Y) C]
+  [HasZeroObject C] [HasSheafify (Opens.grothendieckTopology Y) C]
 
 /-- **Extension by zero along an open embedding** `f : X ⟶ Y`: the pushforward of sheaves along
 the homeomorphism `X ≅ f(X)` of `X` with the range of `f`, followed by Tau Ceti's extension by
@@ -409,7 +395,6 @@ noncomputable def extendByZero : X.Sheaf C ⥤ Y.Sheaf C :=
   TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom ⋙
     (hf.isOpenMap.functor.obj ⊤).extendByZero C
 
-omit [HasZeroMorphisms C] in
 theorem extendByZero_def : hf.extendByZero C =
     TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom ⋙
       (hf.isOpenMap.functor.obj ⊤).extendByZero C :=
@@ -431,7 +416,7 @@ end Topology.IsOpenEmbedding
 
 namespace TopologicalSpace.Opens
 
-variable {Y : TopCat.{u}} (C : Type*) [Category* C] [HasZeroObject C] [HasZeroMorphisms C]
+variable {Y : TopCat.{u}} (C : Type*) [Category* C] [HasZeroObject C]
   [HasSheafify (Opens.grothendieckTopology Y) C]
 
 /-- For equal open subsets `U = V` and a continuous map `g : U ⟶ V` over the identity of `Y`, the
@@ -460,7 +445,7 @@ namespace Topology.IsOpenEmbedding
 section Adjunction
 
 variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f) (C : Type*) [Category.{u} C]
-  [HasZeroObject C] [HasZeroMorphisms C] [HasSheafify (Opens.grothendieckTopology Y) C]
+  [HasZeroObject C] [HasSheafify (Opens.grothendieckTopology Y) C]
 
 /-- Extension by zero along an open embedding is fully faithful. -/
 noncomputable def fullyFaithfulExtendByZero : (hf.extendByZero C).FullyFaithful :=
@@ -478,7 +463,6 @@ noncomputable def extendByZeroAdjunction : hf.extendByZero C ⊣ hf.sheafPullbac
     ((hf.extendByZeroIsoPushforwardCompExtendByZero C).symm ≪≫ (Functor.rightUnitor _).symm)
     (Functor.leftUnitor _ ≪≫ (hf.sheafPullbackCompPushforwardIso C).symm)
 
-omit [HasZeroMorphisms C] in
 /-- The counit `f_! f^* G ⟶ G` of `Topology.IsOpenEmbedding.extendByZeroAdjunction` identifies the
 pullback `f^* G` with the restriction of `G` to the range `f(X)`
 (`Topology.IsOpenEmbedding.sheafPullbackCompPushforwardIso`), and then applies the counit of
@@ -515,7 +499,6 @@ noncomputable def extendByZeroCompSheafPullbackIso :
     hf.extendByZero C ⋙ hf.sheafPullback C ≅ 𝟭 _ :=
   (asIso (hf.extendByZeroAdjunction C).unit).symm
 
-omit [HasZeroMorphisms C] in
 /-- The inverse of `Topology.IsOpenEmbedding.extendByZeroCompSheafPullbackIso` is the unit of
 `Topology.IsOpenEmbedding.extendByZeroAdjunction`. -/
 @[simp]
@@ -528,7 +511,7 @@ end Adjunction
 section Stalks
 
 variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f) {C : Type*} [Category.{u} C]
-  [HasZeroObject C] [HasZeroMorphisms C] [HasColimits C]
+  [HasZeroObject C] [HasColimits C]
   [HasSheafify (Opens.grothendieckTopology Y) C]
 
 /-- For an open embedding `f` and a point `x` of `X`, the stalk at `f x` of the extension by zero
@@ -542,7 +525,6 @@ noncomputable def extendByZeroStalkIso (F : X.Sheaf C) (x : X) :
     TopCat.Presheaf.stalkPushforwardIso
       (TopCat.homeoOfIso hf.isoFunctorObjTop).isInducing F.presheaf x
 
-omit [HasZeroMorphisms C] in
 /-- The stalk of the extension by zero of a sheaf along an open embedding `f` vanishes at the
 points outside the range of `f`. -/
 theorem isZero_stalk_extendByZero_obj (F : X.Sheaf C) {y : Y} (hy : y ∉ Set.range f) :
@@ -555,7 +537,7 @@ section Pullback
 
 variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f) {C : Type*} [Category.{u} C]
   {FC : C → C → Type*} {CC : C → Type u} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)]
-  [ConcreteCategory.{u} C FC] [HasLimits C] [HasColimits C] [HasZeroObject C] [HasZeroMorphisms C]
+  [ConcreteCategory.{u} C FC] [HasLimits C] [HasColimits C] [HasZeroObject C]
   [PreservesLimits (CategoryTheory.forget C)] [PreservesFilteredColimits (CategoryTheory.forget C)]
   [(CategoryTheory.forget C).ReflectsIsomorphisms]
 
@@ -570,7 +552,6 @@ noncomputable def pullbackCompExtendByZeroCounit :
   Functor.whiskerRight (sheafPullbackIso C hf).hom _ ≫ (hf.extendByZeroAdjunction C).counit
 
 variable (C) in
-omit [HasZeroMorphisms C] in
 theorem pullbackCompExtendByZeroCounit_def :
     hf.pullbackCompExtendByZeroCounit C =
       Functor.whiskerRight (sheafPullbackIso C hf).hom _ ≫ (hf.extendByZeroAdjunction C).counit :=
@@ -614,7 +595,7 @@ namespace OnePoint
 
 variable {Y : Type u} [TopologicalSpace Y] {C : Type*} [Category.{u} C]
   {FC : C → C → Type*} {CC : C → Type u} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)]
-  [ConcreteCategory.{u} C FC] [HasLimits C] [HasColimits C] [HasZeroObject C] [HasZeroMorphisms C]
+  [ConcreteCategory.{u} C FC] [HasLimits C] [HasColimits C] [HasZeroObject C]
   [PreservesLimits (CategoryTheory.forget C)] [PreservesFilteredColimits (CategoryTheory.forget C)]
   [(CategoryTheory.forget C).ReflectsIsomorphisms]
 
@@ -650,21 +631,18 @@ noncomputable def extendByZeroPullbackSubtype (X : Set M) :
     isOpenEmbedding_coeHom.extendByZero C
 
 variable (C) in
-omit [HasZeroMorphisms C] in
 theorem extendByZeroPullbackSubtype_def (X : Set M) :
     extendByZeroPullbackSubtype C X =
       TopCat.Sheaf.pullback C (TopCat.ofHom (ContinuousMap.subtypeVal X)) ⋙
         isOpenEmbedding_coeHom.extendByZero C :=
   (rfl)
 
-omit [HasZeroMorphisms C] in
 theorem extendByZeroPullbackSubtype_obj (X : Set M) (F : (TopCat.of M).Sheaf C) :
     (extendByZeroPullbackSubtype C X).obj F =
       (isOpenEmbedding_coeHom.extendByZero C).obj
         ((TopCat.Sheaf.pullback C (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj F) :=
   (rfl)
 
-omit [HasZeroMorphisms C] in
 theorem extendByZeroPullbackSubtype_map (X : Set M) {F G : (TopCat.of M).Sheaf C} (φ : F ⟶ G) :
     (extendByZeroPullbackSubtype C X).map φ =
       eqToHom (extendByZeroPullbackSubtype_obj X F) ≫
