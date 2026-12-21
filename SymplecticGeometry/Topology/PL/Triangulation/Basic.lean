@@ -918,7 +918,6 @@ private theorem bijective_addCircleToRange : Function.Bijective addCircleToRange
 `AddCircle 1`, by the map that sends the edge from the vertex `j` to the vertex `j + 1` affinely
 onto the arc `[j/3, (j+1)/3]`. -/
 def addCircleHomeomorph : Realization (standardSuccSimplexBoundary 1) ≃ₜ AddCircle (1 : ℝ) :=
-  haveI : Fact ((0 : ℝ) < 1) := ⟨one_pos⟩
   ((standardSuccSimplexBoundary 1).realizationHomeomorphRange (Set.toFinite _)).trans
     (continuous_addCircleToRange.homeoOfEquivCompactToT2
       (f := Equiv.ofBijective _ bijective_addCircleToRange)).symm
