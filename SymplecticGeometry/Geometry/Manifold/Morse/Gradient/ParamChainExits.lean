@@ -53,7 +53,8 @@ smoothness and with exit graphs in place of the exit disc.
   chains of `P` at `σ` followed by the pieces `F₁` form a continuous family of chains through
   one more box, with exit graphs at the new box.
 * `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_paramChains_succ`: the same, with the
-  discs, the map `ν` and the new pieces built from the exit graphs of the last box.
+  discs, the map `ν` and the new pieces built from the exit graphs of the last box; the family
+  through one more box is injective whenever `P` is.
 * `SymplecticGeometry.BoxChainData.injOn_succ_of_injOn`: if `P` is injective, so is the family
   through one more box, since the entrance and exit points of its last piece, read in the chart
   of the new box, give back the slice and the exit coordinate.
@@ -335,19 +336,18 @@ theorem exists_continuousOn_mem_paramChains_succ_of_exits {Y X W : Type*} [Topol
 first point and the first `k + 1` pieces of the chain `P (Fin.init τ', σ (τ', x'))`. Its last
 piece, in box `k + 1`, has the following properties at `x' = ((y, s), v')`:
 
-* `σ` keeps `y`, and the entrance point of the last piece is read from `(Γ' τ' y s u, u)` for some
-  `u` in the closed ball of radius `r (k + 1)`, the value `Γ' τ' y s u` lying in that ball too
-  and being sent to `s` by a map `pr`;
-* the exit point of the last piece is read from `(h' τ' (y, s) v', v')`, with `h' τ' (y, s) v'` in
-  the closed ball of radius `r (k + 1)`.
+* `σ` keeps `y`, and the entrance point of the last piece is read from `(w, u)` for some `u` and
+  `w` in the closed balls of radius `r (k + 1)`, where a map `pr` sends `w` to `s`;
+* the exit point of the last piece is read from `(w, v')` for some `w` in the closed ball of
+  radius `r (k + 1)`.
 
 If the chart of box `k + 1` reads the closed balls of radius `r (k + 1)` within its target, then
 `P'` is injective on `[0, a'] ^ (k + 2) × ((S × closedBall 0 δ₁') × closedBall 0 (r (k + 1)))`.
 
 Two equal values of `P'` have the same box parameters `τ'`, and the old chains at their values of
 `σ` agree, so these values agree and give the same `y`. The chart reads the box injectively
-(`NegGradientBoxChart.injOn_read`), so the entrance points give the same `u` and the same disc
-point, which `pr` sends to the same `s`, and the exit points give the same `v'`. -/
+(`NegGradientBoxChart.injOn_read`), so the entrance points give the same `u` and the same `w`,
+which `pr` sends to the same `s`, and the exit points give the same `v'`. -/
 theorem injOn_succ_of_injOn {Y W : Type*} {k : ℕ} {a a' δ₁' : ℝ} [SeminormedAddCommGroup W]
     (ha : a' ≤ a) {S : Set Y}
     (hread' : MapsTo (D.B (k + 1)).addL
@@ -364,19 +364,17 @@ theorem injOn_succ_of_injOn {Y W : Type*} {k : ℕ} {a a' δ₁' : ℝ} [Seminor
       M × (Fin (k + 2) → ℝ) × (Fin (k + 2) → M × M)}
     (hP' : ∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧ (P' (τ', x)).2.1 = τ' ∧
       Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2)
-    {Γ' : (Fin (k + 2) → ℝ) → Y → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
     {pr : (D.B (k + 1)).stable → W}
     (hentr : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S,
       ∀ s ∈ closedBall (0 : W) δ₁', ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
       ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
-        (σ (τ', (y, s), v')).1 = y ∧ Γ' τ' y s u ∈ closedBall 0 (D.r (k + 1)) ∧
-          pr (Γ' τ' y s u) = s ∧
-          ((P' (τ', (y, s), v')).2.2 (Fin.last (k + 1))).1 = (D.B (k + 1)).read (Γ' τ' y s u, u))
-    {h' : (Fin (k + 2) → ℝ) → Y × W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
+      ∃ w ∈ closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)),
+        (σ (τ', (y, s), v')).1 = y ∧ pr w = s ∧
+          ((P' (τ', (y, s), v')).2.2 (Fin.last (k + 1))).1 = (D.B (k + 1)).read (w, u))
     (hexit : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
       ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
-        h' τ' x v' ∈ closedBall 0 (D.r (k + 1)) ∧
-          ((P' (τ', x, v')).2.2 (Fin.last (k + 1))).2 = (D.B (k + 1)).read (h' τ' x v', v')) :
+      ∃ w ∈ closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)),
+        ((P' (τ', x, v')).2.2 (Fin.last (k + 1))).2 = (D.B (k + 1)).read (w, v')) :
     InjOn P' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
       ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))) := by
   have hrd := (D.B (k + 1)).injOn_read hread'
@@ -399,16 +397,16 @@ theorem injOn_succ_of_injOn {Y W : Type*} {k : ℕ} {a a' δ₁' : ℝ} [Seminor
     (Prod.ext (by rw [← (hP' τ' ((y, s), v')).1, ← (hP' τ' ((y', s'), v'')).1, heq])
       (Prod.ext (by rw [hPτ _ ⟨⟨hy, hs⟩, hv'⟩, hPτ _ ⟨⟨hy', hs'⟩, hv''⟩])
         (by rw [← (hP' τ' ((y, s), v')).2.2, ← (hP' τ' ((y', s'), v'')).2.2, heq])))
-  obtain ⟨u₁, hu₁, hσy₁, hΓ₁, hπ₁, he₁⟩ := hentr τ' hτ' y hy s hs v' hv'
-  obtain ⟨u₂, hu₂, hσy₂, hΓ₂, hπ₂, he₂⟩ := hentr τ' hτ' y' hy' s' hs' v'' hv''
+  obtain ⟨u₁, hu₁, w₁, hw₁, hσy₁, hπ₁, he₁⟩ := hentr τ' hτ' y hy s hs v' hv'
+  obtain ⟨u₂, hu₂, w₂, hw₂, hσy₂, hπ₂, he₂⟩ := hentr τ' hτ' y' hy' s' hs' v'' hv''
   obtain rfl : y = y' :=
     hσy₁.symm.trans ((congrArg Prod.fst (Prod.mk.inj hσeq).2).trans hσy₂)
   -- The entrance points of the last pieces agree, hence the disc points and the slices.
-  obtain ⟨hΓeq, rfl⟩ := Prod.mk.inj (hrd ⟨hΓ₁, hu₁⟩ ⟨hΓ₂, hu₂⟩ (by rw [← he₁, ← he₂, heq]))
-  obtain rfl : s = s' := hπ₁.symm.trans ((congrArg pr hΓeq).trans hπ₂)
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj (hrd ⟨hw₁, hu₁⟩ ⟨hw₂, hu₂⟩ (by rw [← he₁, ← he₂, heq]))
+  obtain rfl : s = s' := hπ₁.symm.trans hπ₂
   -- The exit points of the last pieces agree, hence the exit coordinates.
-  obtain ⟨hh₁, hx₁⟩ := hexit τ' hτ' (y, s) ⟨hy, hs⟩ v' hv'
-  obtain ⟨hh₂, hx₂⟩ := hexit τ' hτ' (y, s) ⟨hy, hs⟩ v'' hv''
+  obtain ⟨w₃, hh₁, hx₁⟩ := hexit τ' hτ' (y, s) ⟨hy, hs⟩ v' hv'
+  obtain ⟨w₄, hh₂, hx₂⟩ := hexit τ' hτ' (y, s) ⟨hy, hs⟩ v'' hv''
   obtain ⟨-, rfl⟩ := Prod.mk.inj (hrd ⟨hh₁, hv'⟩ ⟨hh₂, hv''⟩ (by rw [← hx₁, ← hx₂, heq]))
   rfl
 
@@ -452,7 +450,10 @@ piece of `P' (τ', ((y, s), v'))` enters box `k + 1` at the point read from `(Γ
 `p = m (Fin.init τ', y)`, with `Γ' (τ' k) p s u` in the closed ball of radius `D.r (k + 1)`, the
 first `k + 1` pieces of `P' (τ', x')` are those of `P (Fin.init τ', σ (τ', x'))`, and `P'` has, with
 the member map `(τ', (y, s)) ↦ (τ' k, m (Fin.init τ', y), s)` into `A₁` and the exit graphs
-`h₁`, the properties asked of `P` for the chains of `D'`, one box further.
+`h₁`, the properties asked of `P` for the chains of `D'`, one box further. Moreover, if `P` is
+injective on `[0, a] ^ (k + 1) × (S × closedBall 0 (D.r k))`, then `P'` is injective on
+`[0, a'] ^ (k + 2) × ((S × closedBall 0 δ₁') × closedBall 0 (D.r (k + 1)))`
+(`BoxChainData.injOn_succ_of_injOn`).
 
 The order of the choices lets the caller take the entrance radius `ρ₂`, the slope bound `S₁`, the
 bound `a'` and the disc `Γ (k + 1)` after the discs `Γ'`. The chains of `P` through the first
@@ -599,12 +600,15 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
                 (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
               ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁'))
               (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') ∧
-            ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'),
+            (∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'),
               ∀ x ∈ S ×ˢ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
               ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
                 ((P' (τ', x, v')).2.2 (Fin.last (k + 1))).2 = (D.B (k + 1)).read
                   (h₁ (τ' (Fin.last k).castSucc, m (Fin.init τ', x.1), x.2)
-                    (τ' (Fin.last (k + 1))) v', v')) := by
+                    (τ' (Fin.last (k + 1))) v', v')) ∧
+            (InjOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))) →
+              InjOn P' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
+                ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))))) := by
   obtain ⟨τ₀, hτ₀, L', ρ₁, hρ₁, δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hΓL, hΓc, hslice, -, hΓ0, -, hG, hνc,
       hν⟩ :=
     exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow g hMS hf hc hc' (D.B k)
@@ -647,8 +651,23 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
       (hνc.mono (prod_mono subset_rfl (prod_mono subset_rfl hρδ)))
       (fun τ hτ p hp s hs u hu ↦ hν τ hτ p hp s hs u (hρδ hu)) hF₁c hw₁c hF₁
       (fun q hq ↦ ((hball _ (le_min_iff.1 hρ₂.2).1).2.1 q hq).mono_right ball_subset_closedBall) hΓ
-  refine ⟨σ, P', hP'e, hσc, hσm, fun τ' x ↦ by rw [hP']; exact ⟨rfl, rfl, Fin.init_snoc _ _⟩,
-    hP'c, hP'mem, hm'c, hm'm, hP'h⟩
+  have hP'' : ∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧ (P' (τ', x)).2.1 = τ' ∧
+      Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2 := fun τ' x ↦ by
+    rw [hP']; exact ⟨rfl, rfl, Fin.init_snoc _ _⟩
+  refine ⟨σ, P', hP'e, hσc, hσm, hP'', hP'c, hP'mem, hm'c, hm'm, hP'h, fun hinj ↦ ?_⟩
+  -- Injectivity: the slice of a disc point is its projection onto the slice space along `C`, and
+  -- the exit graphs `h₁` take their values in the box.
+  refine D.injOn_succ_of_injOn ha hread' hinj (fun τ hτ y hy v hv ↦ (hP τ hτ y hy v hv).2) hσm hP''
+    (pr := fun w ↦ Submodule.projectionOnto _ C hC
+      ((D.B (k + 1)).stableEquivRange w - ⟨z', hPz'⟩))
+    (fun τ' hτ' y hy s hs v' hv' ↦ ?_) (fun τ' hτ' x hx v' hv' ↦ ?_)
+  · obtain ⟨u, hu, hσ, hΓr, hent⟩ := hP'e τ' hτ' y hy s hs v' hv'
+    obtain ⟨hτk, hp, -⟩ := hm'm (mk_mem_prod hτ' (mk_mem_prod hy hs))
+    exact ⟨u, closedBall_subset_closedBall (le_min_iff.1 hρ₂.2).2 hu, _, hΓr, by rw [hσ],
+      (hslice _ (Icc_subset_Icc_right hτ₁.2 hτk) _ hp s
+        (closedBall_subset_closedBall hδ₁'.2 hs) u (hρδ hu)).2, hent⟩
+  · exact ⟨_, hh₁.mapsTo_closedBall hT₁ ⟨(hτ' _ (mem_univ _)).1, (hτ' _ (mem_univ _)).2.trans he⟩
+      (hm'm (mk_mem_prod hτ' hx)) hv', hP'h τ' hτ' x hx v' hv'⟩
 
 end BoxChainData
 
