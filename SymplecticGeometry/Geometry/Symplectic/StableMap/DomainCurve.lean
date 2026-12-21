@@ -62,9 +62,14 @@ genus `TauCeti.surfaceGenus` is zero is biholomorphic to the Riemann sphere
 (`TauCeti.RiemannSurface.surfaceGenus_eq_zero_iff_nonempty_diffeomorph_onePoint`), so for curves
 whose components all have genus `0` the two agree
 (`SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_iff_finite_ordered`, from
-`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_isStable_dualGraph`). Missing are
-uniformization in genus `1`, since `TauCeti.surfaceGenus` is homological, and the finiteness of
-the automorphisms of a compact Riemann surface (Hurwitz) in higher genus. In general, the
+`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_isStable_dualGraph`). Tau Ceti also has
+uniformization in genus `1`
+(`TauCeti.RiemannSurface.exists_zlattice_nonempty_diffeomorph_of_genus_eq_one`, whose genus
+`TauCeti.RiemannSurface.genus_eq_surfaceGenus` identifies with `TauCeti.surfaceGenus`) and the
+finiteness of the automorphisms of a torus that fix a nonempty set
+(`Diffeomorph.finite_fixingSubgroup_iff_nonempty`). Missing are the equivalence for nodal curves
+with components of genus `1`, and the finiteness of the automorphisms of a compact Riemann
+surface (Hurwitz) in genus at least `2`. In general, the
 finiteness for a point of `curveModuli` follows from the properties of the Deligne–Mumford spaces
 assumed in `SymplecticGeometry/Geometry/Symplectic/StableMap/DeligneMumford.lean`, since a chart
 through it has a finite group whose stabilizers are the automorphism groups of the fibres.
