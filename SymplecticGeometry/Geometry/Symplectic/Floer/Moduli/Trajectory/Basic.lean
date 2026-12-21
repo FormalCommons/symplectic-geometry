@@ -67,8 +67,8 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   next), if there is one; at the ends, where the point is a mark, no other point is glued to it.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_iff`: the punctured domain, by
   representatives.
-* `TrajectoryDomain.mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured`: the points outside
-  the punctured domain are nodes or the marks `x⁻` and `x⁺`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured`
+  says that the points outside the punctured domain are nodes or the marks `x⁻` and `x⁺`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_of_notMem_range` and
   `SymplecticGeometry.Floer.TrajectoryDomain.mk_coe_mem_punctured`: the components that are not
   cylinders, and the points of `ℂ \ {0}` of every component, lie in the punctured domain.

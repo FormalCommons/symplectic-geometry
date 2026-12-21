@@ -232,9 +232,6 @@ theorem exists_tendsto_toCurve {ys : ℕ → MarkedTrajectory σ p q k}
     (hzm : ∀ j : Fin 2, z ≠ Quotient.mk _ (C.marking.point (.inl j))) :
     ∃ zs : ∀ ν, (ys ν).domain.punctured,
       Tendsto (fun ν ↦ (ys ν).toCurve (zs ν)) atTop (𝓝 (TreeCurve.fiberHomeomorph hC z)) := by
-  have hwC : proj (C.three_le_card_of_isStable hC) (TreeCurve.fiberHomeomorph hC z) =
-      C.toModuli hC :=
-    Set.mem_singleton_iff.1 (Set.mem_preimage.1 (TreeCurve.fiberHomeomorph hC z).property)
   -- The closed set of the nodes and of the marks `x⁻` and `x⁺` in all fibres.
   set B : Set (Moduli (Option (Fin 2 ⊕ Fin k))) :=
     nodeLocus _ ∪ ⋃ j : Fin 2, Set.range (markSection (.inl j))
@@ -242,15 +239,15 @@ theorem exists_tendsto_toCurve {ys : ℕ → MarkedTrajectory σ p q k}
     (isCompact_range (continuous_markSection _)).isClosed)
   have hwn : (TreeCurve.fiberHomeomorph hC z : Moduli (Option (Fin 2 ⊕ Fin k))) ∉
       nodeLocus _ := by
-    rwa [← TreeCurve.fiberHomeomorph_symm_mem_nodeSet_iff hC, Homeomorph.symm_apply_apply]
+    rwa [TreeCurve.coe_fiberHomeomorph_mem_nodeLocus_iff]
   have hwB : (TreeCurve.fiberHomeomorph hC z : Moduli (Option (Fin 2 ⊕ Fin k))) ∉ B := by
     rintro (h | h)
     · exact hwn h
     · obtain ⟨j, w', hw'⟩ := Set.mem_iUnion.1 h
       obtain rfl : w' = C.toModuli hC := by
-        rw [← proj_markSection (C.three_le_card_of_isStable hC) (.inl j) w', hw', hwC]
-      rw [← TreeCurve.fiberHomeomorph_mark hC] at hw'
-      exact hzm j ((TreeCurve.fiberHomeomorph hC).injective (Subtype.val_injective hw')).symm
+        rw [← proj_markSection (C.three_le_card_of_isStable hC) (.inl j) w', hw',
+          TreeCurve.proj_fiberHomeomorph]
+      exact hzm j ((TreeCurve.coe_fiberHomeomorph_eq_markSection_iff hC z _).1 hw'.symm)
   -- The points of the fibre over the marked domain of `ys ν` off `B` come from its punctured
   -- domain.
   have hS : ∀ ν, proj (ys ν).three_le_card ⁻¹'
@@ -265,7 +262,7 @@ theorem exists_tendsto_toCurve {ys : ℕ → MarkedTrajectory σ p q k}
     intro U hU
     have h := image_proj_mem_nhds (C.three_le_card_of_isStable hC) hwn
       (inter_mem hU (hBc.isOpen_compl.mem_nhds hwB))
-    rw [hwC] at h
+    rw [TreeCurve.proj_fiberHomeomorph] at h
     filter_upwards [hd h] with ν ⟨u, ⟨huU, huB⟩, hu⟩
     exact ⟨u, hS ν ⟨hu, huB⟩, huU⟩
   obtain ⟨u, hu, hut⟩ := exists_seq_of_mem_innerLimit

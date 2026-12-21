@@ -336,8 +336,7 @@ theorem exists_toCurve_eq_of_notMem_nodeLocus {u : StableCurve.Moduli (Option (F
   by_cases hy : y ∈ x.domain.punctured
   · exact ⟨⟨y, hy⟩, rfl⟩
   rcases x.domain.mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured hy with hy | ⟨l, rfl⟩
-  · rw [toCurve_def, ← TreeCurve.fiberHomeomorph_symm_mem_nodeSet_iff,
-      Homeomorph.symm_apply_apply] at hun
+  · rw [toCurve_def, TreeCurve.coe_fiberHomeomorph_mem_nodeLocus_iff] at hun
     exact (hun hy).elim
   · exact (hum l (by rw [← marking_point_inl, toCurve_mk_marking_point])).elim
 

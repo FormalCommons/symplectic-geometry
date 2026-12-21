@@ -207,6 +207,9 @@ whose four projections are distinct, or distinct away from the last two, with cr
 * `SymplecticGeometry.StableCurve.TreeCurve.fiberHomeomorph_apply`,
   `SymplecticGeometry.StableCurve.TreeCurve.fiberHomeomorph_mark`: the value of `fiberHomeomorph`,
   and its value at a mark.
+* `SymplecticGeometry.StableCurve.TreeCurve.proj_fiberHomeomorph`,
+  `SymplecticGeometry.StableCurve.TreeCurve.coe_fiberHomeomorph_eq_markSection_iff`: the image of
+  a point lies over the point of the tree, and it is on the section of a label only at its mark.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark_contraction`,
   `SymplecticGeometry.StableCurve.TreeCurve.mapsTo_forget_optionMap`,
   `SymplecticGeometry.StableCurve.TreeCurve.forget_fiberHomeomorph`: forgetting marks maps the
@@ -223,6 +226,8 @@ whose four projections are distinct, or distinct away from the last two, with cr
   `SymplecticGeometry.StableCurve.TreeCurve.fiberHomeomorph_symm_mem_nodeSet_iff`: the new mark at a
   point of the glued curve of a stable tree is in the node locus exactly at a node, so the node
   locus meets the fibre in the image of the nodes.
+* `SymplecticGeometry.StableCurve.TreeCurve.coe_fiberHomeomorph_mem_nodeLocus_iff`: the image of a
+  point under `fiberHomeomorph` is in the node locus exactly when the point is a node.
 * `SymplecticGeometry.StableCurve.TreeCurve.not_isStable_reindex_some_addMark`,
   `SymplecticGeometry.StableCurve.notMem_nodeLocus_of_mem_reindexStableLocus`: forgetting the new
   mark at a node leaves an unmarked bridge, so a point of the universal curve whose stable trees
@@ -1031,6 +1036,21 @@ theorem fiberHomeomorph_mark (hC : C.IsStable) (i : L) :
       coe_toModuli]
     congr
 
+/-- **`fiberHomeomorph` lands in the fibre.** For a stable tree of spheres `C`, `proj` sends the
+image under `fiberHomeomorph` of each point of the glued curve to the point of `C`. -/
+theorem proj_fiberHomeomorph (hC : C.IsStable) (x : GluedCurve C.data) :
+    proj (C.three_le_card_of_isStable hC) (fiberHomeomorph hC x) = C.toModuli hC :=
+  (fiberHomeomorph hC x).property
+
+/-- **Only the mark of `i` goes to the section of `i`.** For a stable tree of spheres `C`, the
+image under `fiberHomeomorph` of a point `x` of the glued curve is the value of `markSection i` at
+the point of `C` exactly when `x` is the mark of `i`. -/
+theorem coe_fiberHomeomorph_eq_markSection_iff (hC : C.IsStable) (x : GluedCurve C.data)
+    (i : L) :
+    (fiberHomeomorph hC x : Moduli (Option L)) = markSection i (C.toModuli hC) ↔
+      x = Quotient.mk _ (C.marking.point i) := by
+  rw [← fiberHomeomorph_mark hC, Subtype.val_inj, (fiberHomeomorph hC).injective.eq_iff]
+
 end FiberHomeomorph
 
 /-! ### Forgetting marks and isomorphisms on the fibres -/
@@ -1367,6 +1387,13 @@ theorem fiberHomeomorph_symm_mem_nodeSet_iff (hC : C.IsStable)
     (fiberHomeomorph hC).symm w ∈ nodeSet C.data ↔ (w : Moduli (Option L)) ∈ nodeLocus L := by
   conv_rhs => rw [← (fiberHomeomorph hC).apply_symm_apply w]
   rw [fiberHomeomorph_apply, coe_toFiber, toModuli_addMark_mem_nodeLocus_iff hC]
+
+/-- **The image of a point is in the node locus exactly at a node.** For a stable tree of spheres
+`C`, the image under `fiberHomeomorph` of a point `x` of the glued curve lies in `nodeLocus L`
+exactly when `x` is a node. -/
+theorem coe_fiberHomeomorph_mem_nodeLocus_iff (hC : C.IsStable) (x : GluedCurve C.data) :
+    (fiberHomeomorph hC x : Moduli (Option L)) ∈ nodeLocus L ↔ x ∈ nodeSet C.data := by
+  rw [← fiberHomeomorph_symm_mem_nodeSet_iff, Homeomorph.symm_apply_apply]
 
 /-- **Forgetting the new mark at a node does not keep the tree stable.** For a node `x` of the
 glued curve of `C`, the tree `C.addMark x` with the mark `none` forgotten is not stable: the new
