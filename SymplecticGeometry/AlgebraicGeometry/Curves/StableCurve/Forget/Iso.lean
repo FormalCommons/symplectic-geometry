@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Components
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Sigma
 
 /-!
