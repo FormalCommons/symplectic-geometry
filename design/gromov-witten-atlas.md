@@ -144,11 +144,12 @@ orbifolds, and the gluing proposition (Pardon, Proposition 9.2.6).
 
   The hypothesis can hold for a target of dimension zero. There `M` is
   a finite set of points and $\beta=0$, and the empty set is a divisor
-  (*Divisors*, below). So the data with the empty divisor and no extra
-  marks exist, their footprints cover the moduli space, and its Gromov
-  topology is the plan's and not the discrete one: for $g=0$, $n=4$ the
-  moduli space is $\overline{\mathcal M}_{0,4}$ with its compact
-  topology.
+  (*Divisors*, below). For $2g+n>2$ (otherwise the moduli space is
+  empty) and under `DeligneMumfordHypothesis g n`, the data with the
+  empty divisor and no extra marks exist, their footprints cover the
+  moduli space, and its Gromov topology is the plan's and not the
+  discrete one: for $g=0$, $n=4$ the moduli space is
+  $\overline{\mathcal M}_{0,4}\times M$ with its compact topology.
 - **Gluing.** The three statements of Pardon's Proposition 9.2.6 (openness
   of each regular locus $X_I^{\rm reg}$; the local product form of
   $s_{J\setminus I}$ above the preimage of $X_I^{\rm reg}$, in the expected

@@ -12,6 +12,7 @@ public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PrestableDomain
+public import SymplecticGeometry.Geometry.Manifold.Immersion.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
@@ -71,8 +72,10 @@ the set $\overline{\mathcal M}^\beta_{g,n}$ of the parameter family. It comes wi
 
 A **divisor** `D ⊆ M` (`SymplecticGeometry.StableMap.Divisor`) is a compact codimension-two
 submanifold, possibly with boundary: a set and its boundary that are the image of a smooth
-embedding of a compact manifold of dimension `dim M - 2` and the image of that manifold's
-boundary. The embedding is asked to exist and is not part of the data.
+embedding of a compact manifold, of dimension `dim M - 2` if it is nonempty, and the image of
+that manifold's boundary. The embedding is asked to exist and is not part of the data. The empty
+set is a divisor of every `M` (`∅ : SymplecticGeometry.StableMap.Divisor I M`), of dimension zero
+included.
 
 A map `u` out of the normalization of a marked nodal curve is **transverse** to `D`
 (`SymplecticGeometry.StableMap.IsTransverse`, Pardon's Definition 9.2.2) when it misses the
@@ -119,6 +122,7 @@ in that universe; every curve of the source is isomorphic to one of them.
 * `SymplecticGeometry.StableMap.Divisor`: compact codimension-two submanifolds with boundary, with
   their parametrizations `SymplecticGeometry.StableMap.Divisor.Parametrization` and the divisor
   `SymplecticGeometry.StableMap.Divisor.Parametrization.toDivisor` that one realizes.
+* The empty divisor `∅ : SymplecticGeometry.StableMap.Divisor I M`, which exists for every `M`.
 * `SymplecticGeometry.StableMap.IsTransverse m u D`: transversality of a map to a divisor.
 * `SymplecticGeometry.StableMap.transversePoints u D`: the points that `u` sends into `D`.
 * `SymplecticGeometry.StableMap.IsTransverse.mfderivEquivQuotient`: at a point sent into a divisor,
@@ -558,8 +562,8 @@ theorem Divisor.Parametrization.boundary_toDivisor_eq_empty (p : Divisor.Paramet
     [BoundarylessManifold p.J p.N] : p.toDivisor.boundary = ∅ :=
   p.boundary_toDivisor_eq_empty_iff.2 ‹_›
 
-/-- **The empty divisor**, parametrized by the empty manifold, modelled on
-`EuclideanSpace ℝ (Fin 0)`. It is a divisor of every `M`, of dimension zero included, since
+/-- **The empty divisor** `∅`: the divisor with empty carrier and empty boundary. It exists for
+every `M`, of dimension zero included, since
 `SymplecticGeometry.StableMap.Divisor.Parametrization.finrank_add_two` asks nothing of an empty
 parametrizing manifold. -/
 noncomputable instance Divisor.instEmptyCollection : EmptyCollection (Divisor I M) where
@@ -572,10 +576,7 @@ noncomputable instance Divisor.instEmptyCollection : EmptyCollection (Divisor I 
            G := EuclideanSpace ℝ (Fin 0)
            N := Empty
            J := 𝓘(ℝ, EuclideanSpace ℝ (Fin 0))
-           -- an immersion of an empty manifold asks nothing at any point
-           ι := .ofIsSmoothEmbedding Empty.elim
-             ⟨IsImmersionOfComplement.isImmersion (F := EuclideanSpace ℝ (Fin 0)) (·.elim),
-               .of_subsingleton _⟩
+           ι := .ofIsSmoothEmbedding Empty.elim (IsSmoothEmbedding.of_isEmpty _ _ _ _)
            finrank_add_two := fun ⟨x⟩ ↦ x.elim },
           range_eq_empty _, image_eq_empty.2 (eq_empty_of_isEmpty _)⟩ }
 
@@ -586,6 +587,21 @@ theorem Divisor.carrier_empty : (∅ : Divisor I M).carrier = ∅ :=
 @[simp]
 theorem Divisor.boundary_empty : (∅ : Divisor I M).boundary = ∅ :=
   (rfl)
+
+/-- The divisor that a parametrization realizes is empty exactly when the parametrizing manifold
+is empty. -/
+theorem Divisor.Parametrization.toDivisor_eq_empty_iff (p : Divisor.Parametrization I M) :
+    p.toDivisor = ∅ ↔ IsEmpty p.N := by
+  rw [Divisor.ext_iff, carrier_toDivisor, boundary_toDivisor, Divisor.carrier_empty,
+    Divisor.boundary_empty, range_eq_empty_iff, and_iff_left_iff_imp]
+  intro h
+  exact image_eq_empty.2 (eq_empty_of_isEmpty _)
+
+/-- A parametrization by an empty manifold realizes the empty divisor. -/
+@[simp]
+theorem Divisor.Parametrization.toDivisor_eq_empty (p : Divisor.Parametrization I M)
+    [IsEmpty p.N] : p.toDivisor = ∅ :=
+  p.toDivisor_eq_empty_iff.2 ‹_›
 
 namespace Divisor
 
@@ -602,6 +618,12 @@ theorem isCompact_carrier : IsCompact D.carrier := by
   obtain ⟨p, hc, -⟩ := D.exists_parametrization
   rw [← hc]
   exact isCompact_range (map_continuous p.ι)
+
+/-- A divisor is empty exactly when its carrier is: its boundary lies in its carrier. -/
+theorem carrier_eq_empty_iff : D.carrier = ∅ ↔ D = ∅ := by
+  refine ⟨fun h ↦ Divisor.ext (h.trans carrier_empty.symm) ?_, fun h ↦ h ▸ carrier_empty⟩
+  rw [boundary_empty, ← subset_empty_iff, ← h]
+  exact D.boundary_subset_carrier
 
 end Divisor
 
@@ -674,6 +696,13 @@ def transversePoints {α : Type*} (u : α → M) (D : Divisor I M) : Set α :=
 theorem mem_transversePoints {α : Type*} {u : α → M} {z : α} :
     z ∈ transversePoints u D ↔ u z ∈ D.carrier :=
   Iff.rfl
+
+/-- No point is sent into the empty divisor. -/
+@[simp]
+theorem transversePoints_empty {α : Type*} (u : α → M) :
+    transversePoints u (∅ : Divisor I M) = ∅ := by
+  ext z
+  simp
 
 /-- **A transverse map meets a divisor in finitely many points.** If `M` is Hausdorff, `u` is
 continuous on the normalization of a curve with finitely many compact components and `u ⋔ D`,
