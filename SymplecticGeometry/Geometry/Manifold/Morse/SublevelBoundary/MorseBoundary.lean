@@ -31,7 +31,7 @@ the namespace `TauCeti.MorseOrientation`:
 (`bandCellEquiv_singularHomologyδ_bandCellEquiv_symm_single_eq_neg_one_pow_mul_boundaryCoeff`).
 The cell bases are indexed by the critical points of the right index on the level of the band, the
 graded boundary by all critical points of that index; the two index sets are matched by
-`Equiv.subtypeSubtypeEquivSubtype`.
+`TauCeti.levelIndexFinsuppEquiv`.
 
 ## The sign
 
@@ -111,20 +111,14 @@ theorem conj_singularHomologyδ_eq_neg_one_pow_smul_signedMorseBoundaryAt :
       (bandCellEquiv D (m + 1) ((isClosed_Icc.preimage hf.contMDiff.continuous).isCompact)
         hcrit hf).symm.toLinearMap =
       ((-1 : ℤ) ^ m) •
-        ((Finsupp.domLCongr (Equiv.subtypeSubtypeEquivSubtype
-            (p := fun x : criticalPoints 𝓘(ℝ, E) f ↦ f x = c₀)
-            (q := fun x ↦ manifoldMorseIndex 𝓘(ℝ, E) f (x : M) = m)
-            fun {x} hx ↦ hidx' x x.property hx)).symm.toLinearMap ∘ₗ
+        ((levelIndexFinsuppEquiv ℤ ℤ hidx').symm.toLinearMap ∘ₗ
           hX.signedMorseBoundaryAt 𝔬 hf ℤ m ∘ₗ
-          (Finsupp.domLCongr (Equiv.subtypeSubtypeEquivSubtype
-            (p := fun x : criticalPoints 𝓘(ℝ, E) f ↦ f x = c₁)
-            (q := fun x ↦ manifoldMorseIndex 𝓘(ℝ, E) f (x : M) = m + 1)
-            fun {x} hx ↦ hidx x x.property hx)).toLinearMap) := by
+          (levelIndexFinsuppEquiv ℤ ℤ hidx).toLinearMap) := by
   ext p q
   refine Eq.trans
     (bandCellEquiv_singularHomologyδ_bandCellEquiv_symm_single_eq_neg_one_pow_mul_boundaryCoeff
       D' D hf hcrit' hcrit hX h p q) ?_
-  simp [Finsupp.equivMapDomain_apply]
+  simp
 
 omit hcrit' hcrit hidx' hidx in
 include h in
@@ -152,18 +146,14 @@ theorem
           push_cast at this
           exact this) hf).symm.toLinearMap =
       ((-1 : ℤ) ^ m) •
-        ((Finsupp.domLCongr (Equiv.subtypeSubtypeEquivSubtype
-            (p := fun x : criticalPoints 𝓘(ℝ, E) f ↦ f x = m)
-            (q := fun x ↦ manifoldMorseIndex 𝓘(ℝ, E) f (x : M) = m)
-            fun {x} hx ↦ by rw [hself x x.property, hx])).symm.toLinearMap ∘ₗ
+        ((levelIndexFinsuppEquiv ℤ ℤ
+            (apply_eq_of_manifoldMorseIndex_eq hself m)).symm.toLinearMap ∘ₗ
           hX.signedMorseBoundaryAt 𝔬 hf ℤ m ∘ₗ
-          (Finsupp.domLCongr (Equiv.subtypeSubtypeEquivSubtype
-            (p := fun x : criticalPoints 𝓘(ℝ, E) f ↦ f x = m + 1)
-            (q := fun x ↦ manifoldMorseIndex 𝓘(ℝ, E) f (x : M) = m + 1)
-            fun {x} hx ↦ by rw [hself x x.property, hx, Nat.cast_succ])).toLinearMap) :=
+          (levelIndexFinsuppEquiv ℤ ℤ (c := (m : ℝ) + 1)
+            (fun x hx hm ↦ by rw [hself x hx, hm, Nat.cast_succ])).toLinearMap) :=
   conj_singularHomologyδ_eq_neg_one_pow_smul_signedMorseBoundaryAt D' D hf _ _
-    (fun x hx hm ↦ by rw [hself x hx, hm]) (fun x hx hm ↦ by rw [hself x hx, hm, Nat.cast_succ])
-    hX h
+    (apply_eq_of_manifoldMorseIndex_eq hself m)
+    (fun x hx hm ↦ by rw [hself x hx, hm, Nat.cast_succ]) hX h
 
 end MorseOrientation
 

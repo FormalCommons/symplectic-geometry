@@ -171,7 +171,72 @@ theorem apply_eq_of_apply_eq_manifoldMorseIndex_intCast (k : ℕ) :
   fun x hx hfx ↦ apply_eq_of_apply_eq_manifoldMorseIndex hself k x hx
     (by push_cast at hfx ⊢; constructor <;> linarith [hfx.1, hfx.2])
 
+/-- If the value of `f` at each critical point is its Morse index, every critical point of index
+`k` lies on the level `k`. -/
+theorem apply_eq_of_manifoldMorseIndex_eq (k : ℕ) :
+    ∀ x ∈ criticalPoints I f, manifoldMorseIndex I f x = k → f x = k := fun x hx hk ↦ by
+  rw [hself x hx, hk]
+
 end SelfIndexingValues
+
+/-! ### Critical points of one index on one level -/
+
+section LevelIndex
+
+variable (R N : Type*) [Semiring R] [AddCommMonoid N] [Module R N] {m : ℕ}
+  (h : ∀ x ∈ criticalPoints I f, manifoldMorseIndex I f x = m → f x = c)
+
+/-- If every critical point of `f` of index `m` lies on the level `c`, the free module on the
+critical points of index `m` on the level `c` is the free module on all critical points of index
+`m`: the two index sets are matched by `Equiv.subtypeSubtypeEquivSubtype`. For a self-indexing
+function, `h` is `TauCeti.apply_eq_of_manifoldMorseIndex_eq`. -/
+def levelIndexFinsuppEquiv :
+    ({x : {x : criticalPoints I f // f x = c} // manifoldMorseIndex I f (x : M) = m} →₀ N) ≃ₗ[R]
+      ({x : criticalPoints I f // manifoldMorseIndex I f (x : M) = m} →₀ N) :=
+  Finsupp.domLCongr (Equiv.subtypeSubtypeEquivSubtype (p := fun x : criticalPoints I f ↦ f x = c)
+    (q := fun x ↦ manifoldMorseIndex I f (x : M) = m) fun {x} hx ↦ h x x.property hx)
+
+/-- The coefficient of `TauCeti.levelIndexFinsuppEquiv` at a critical point of index `m` is that
+of the same point, on the level `c`. -/
+@[simp]
+theorem levelIndexFinsuppEquiv_apply
+    (y : {x : {x : criticalPoints I f // f x = c} // manifoldMorseIndex I f (x : M) = m} →₀ N)
+    (p : {x : criticalPoints I f // manifoldMorseIndex I f (x : M) = m}) :
+    levelIndexFinsuppEquiv R N h y p = y ⟨⟨p.val, h _ p.val.property p.property⟩, p.property⟩ :=
+  (rfl)
+
+/-- The coefficient of the inverse of `TauCeti.levelIndexFinsuppEquiv` at a critical point of
+index `m` on the level `c` is that of the same point. -/
+@[simp]
+theorem levelIndexFinsuppEquiv_symm_apply
+    (y : {x : criticalPoints I f // manifoldMorseIndex I f (x : M) = m} →₀ N)
+    (p : {x : {x : criticalPoints I f // f x = c} // manifoldMorseIndex I f (x : M) = m}) :
+    (levelIndexFinsuppEquiv R N h).symm y p = y ⟨p.val.val, p.property⟩ :=
+  (rfl)
+
+/-- `TauCeti.levelIndexFinsuppEquiv` sends the basis vector of a critical point to the basis
+vector of the same point. -/
+@[simp]
+theorem levelIndexFinsuppEquiv_single
+    (p : {x : {x : criticalPoints I f // f x = c} // manifoldMorseIndex I f (x : M) = m}) (a : N) :
+    levelIndexFinsuppEquiv R N h (Finsupp.single p a) =
+      Finsupp.single ⟨p.val.val, p.property⟩ a := by
+  ext q
+  classical
+  simp only [levelIndexFinsuppEquiv_apply, Finsupp.single_apply, Subtype.ext_iff]
+
+/-- The inverse of `TauCeti.levelIndexFinsuppEquiv` sends the basis vector of a critical point to
+the basis vector of the same point. -/
+@[simp]
+theorem levelIndexFinsuppEquiv_symm_single
+    (p : {x : criticalPoints I f // manifoldMorseIndex I f (x : M) = m}) (a : N) :
+    (levelIndexFinsuppEquiv R N h).symm (Finsupp.single p a) =
+      Finsupp.single ⟨⟨p.val, h _ p.val.property p.property⟩, p.property⟩ a := by
+  ext q
+  classical
+  simp only [levelIndexFinsuppEquiv_symm_apply, Finsupp.single_apply, Subtype.ext_iff]
+
+end LevelIndex
 
 /-- The sublevels `{f ≤ q + 1/2}`, `q : ℤ`, of a real function form an increasing family of
 subsets. -/
