@@ -25,8 +25,6 @@ barycentric coordinates, use the theory of geometric simplicial complexes and th
 
 ## Main results
 
-* `AbstractSimplicialComplex.linearExtension_piSingle_apply`: the linear extension of the standard
-  basis vectors sends a point of the realization to its barycentric coordinates.
 * `AbstractSimplicialComplex.space_coordComplex`: the underlying space of the coordinate complex
   is the set of barycentric coordinate vectors of the realization.
 * `AbstractSimplicialComplex.finite_faces_coordComplex`: for a finite vertex type it has finitely
@@ -34,10 +32,10 @@ barycentric coordinates, use the theory of geometric simplicial complexes and th
 
 ## Implementation notes
 
-`linearExtension_piSingle_apply` and `injective_linearExtension_piSingle` state two steps of the
-proof of Tau Ceti's `AbstractSimplicialComplex.exists_space_eq_range_coe`, and `coordComplex`
-names the complex that this proof constructs. Tau Ceti states that result only as an existence
-statement.
+`coordComplex` names the complex that the proof of Tau Ceti's
+`AbstractSimplicialComplex.exists_space_eq_range_coe` constructs, which Tau Ceti states only as an
+existence statement. That the standard basis vectors have an injective linear extension is Tau
+Ceti's `AbstractSimplicialComplex.injective_linearExtension_single`.
 -/
 
 public section
@@ -50,31 +48,16 @@ namespace AbstractSimplicialComplex
 
 variable {ι : Type*} [DecidableEq ι] (K : AbstractSimplicialComplex ι)
 
-/-- The linear extension of the standard basis vectors `Pi.single v 1` over the realization of
-`K` sends a point to its vector of barycentric coordinates. -/
-theorem linearExtension_piSingle_apply (y : Realization K) :
-    K.linearExtension (fun v : ι => Pi.single v (1 : ℝ)) y = (y.val : ι → ℝ) := by
-  ext w
-  simp [linearExtension_apply, Finsupp.linearCombination_apply, Finsupp.sum, Finset.sum_apply,
-    Pi.single_apply, eq_comm]
-
-/-- The linear extension of the standard basis vectors over the realization of `K` is
-injective. -/
-theorem injective_linearExtension_piSingle :
-    Function.Injective (K.linearExtension fun v : ι => Pi.single v (1 : ℝ)) := fun y y' h =>
-  Subtype.ext (DFunLike.coe_injective (by
-    rwa [linearExtension_piSingle_apply, linearExtension_piSingle_apply] at h))
-
 /-- The **coordinate complex** of `K`: the geometric simplicial complex in the coordinate space
 `ι → ℝ` whose simplices are spanned by the standard basis vectors `Pi.single v 1` of the vertices
 `v` of the simplices of `K`. Its underlying space is the set of barycentric coordinate vectors of
 the realization of `K` (`AbstractSimplicialComplex.space_coordComplex`). -/
 def coordComplex : Geometry.SimplicialComplex ℝ (ι → ℝ) :=
-  K.imageComplex (fun v => Pi.single v 1) K.injective_linearExtension_piSingle
+  K.imageComplex (fun v => Pi.single v 1) (injective_linearExtension_single K)
 
 /-- The coordinate complex is the image complex of the standard basis vectors. -/
 theorem coordComplex_def :
-    K.coordComplex = K.imageComplex (fun v => Pi.single v 1) K.injective_linearExtension_piSingle :=
+    K.coordComplex = K.imageComplex (fun v => Pi.single v 1) (injective_linearExtension_single K) :=
   (rfl)
 
 variable {K} in
@@ -91,7 +74,7 @@ of the realization of `K`. -/
 theorem space_coordComplex :
     K.coordComplex.space = range fun y : Realization K => (y.val : ι → ℝ) := by
   rw [coordComplex_def, space_imageComplex]
-  exact congrArg range (funext K.linearExtension_piSingle_apply)
+  exact congrArg range (funext linearExtension_single_apply)
 
 /-- The vertices of the coordinate complex are the standard basis vectors `Pi.single v 1`. -/
 @[simp]
