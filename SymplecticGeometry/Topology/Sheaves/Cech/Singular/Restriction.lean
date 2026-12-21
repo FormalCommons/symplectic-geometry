@@ -136,7 +136,7 @@ instance isIso_singularToCech_univ (hY : LocallyContractibleSpace Y) (n : ℕ) :
           ((pullback (TopCat.ofHom (ContinuousMap.subtypeVal Set.univ)).hom).obj
             L).flatSectionsSheaf.presheaf)
         (L.flatSectionsPullbackMap (TopCat.ofHom (ContinuousMap.subtypeVal Set.univ))).hom :=
-      isIso_flatSectionsPullbackMap_univ L
+      inferInstanceAs (IsIso (L.flatSectionsPullbackMap _).hom)
     have := TopCat.Hom.isIso_cechCohomologyPullback_of_isInducing_of_isClosed_range n
       (L.flatSectionsPullbackMap (TopCat.ofHom (ContinuousMap.subtypeVal Set.univ))).hom
       Topology.IsInducing.subtypeVal

@@ -502,10 +502,8 @@ theorem isIso_stalkFunctor_map_of_isIso_sheafRestrict_map {F G : TopCat.Sheaf C 
   -- the image in `X` of `W ∩ U`, seen as an open of `U`
   refine ⟨U.isOpenEmbedding.functor.obj ((Opens.map U.inclusion').obj W),
     Set.image_preimage_subset _ _, ⟨⟨x, hx⟩, hxW, rfl⟩, ?_⟩
-  have : IsIso (U.sheafRestrict.map φ).hom :=
-    inferInstanceAs (IsIso ((sheafToPresheaf _ _).map (U.sheafRestrict.map φ)))
-  have := NatIso.isIso_app_of_isIso (U.sheafRestrict.map φ).hom
-    (op ((Opens.map U.inclusion').obj W))
+  have : IsIso ((U.sheafRestrict.map φ).hom.app (op ((Opens.map U.inclusion').obj W))) :=
+    inferInstance
   rwa [Opens.sheafRestrict_map_hom_app] at this
 
 /-- Let `F` be a sheaf on `X` and `x` a point of `X`, not necessarily in `U`. If every open
