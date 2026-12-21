@@ -21,7 +21,7 @@ Definitions 9.2.3 and 9.2.5).
 
 The proof reads `ε` as an arrow from the curve marked by `x.marking α` to the one marked by
 `y.marking α` (`SymplecticGeometry.StableMap.ThickenedMap.markingIso`), since `y.u ∘ ε = x.u`
-(`ThickenedMap.u_comp_hom`).
+(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.val_comp_hom`).
 
 * `SymplecticGeometry.StableMap.ThickenedMap.pullback_comp_hom`: for every map `v` from the
   normalization of `y`, the pullback along `x.φ α` for `v ∘ ε` at `z` is the pullback along
@@ -76,7 +76,7 @@ theorem pullback_comp_hom (f : x ⟶ y) (α : A) (e : α.val.E) (v : (Σ i, y.cu
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (homToElements f).hom.toIso z :
           TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ]
             TangentSpace 𝓘(ℝ, ℂ) ((homToElements f).hom.toIso z)) := by
-  set ε := markingIso _ (u_comp_hom f) α
+  set ε := markingIso _ (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) α
   -- `ε` followed by `y.φ α` is `x.φ α` followed by the arrow `eqToHom` of `x.b α = y.b α`
   -- (`symm_trans_markingIso_trans_φ`), which does not change the pullback.
   have h : α.val.pullback e (ε.trans (y.φ α)) (v ∘ ε) z = α.val.pullback e (x.φ α) (v ∘ ε) z := by
@@ -84,8 +84,8 @@ theorem pullback_comp_hom (f : x ⟶ y) (α : A) (e : α.val.E) (v : (Σ i, y.cu
       (D := ⟨_, _, _, _, x.marking α⟩) (x.φ α) (v ∘ ε) z)
     rw [← symm_trans_markingIso_trans_φ f α, AuxiliaryMarkedCurve.comp_def,
       ← AuxiliaryIso.trans_assoc, AuxiliaryIso.self_trans_symm, AuxiliaryIso.refl_trans]
-  rw [← toIso_markingIso _ (u_comp_hom f) α, AuxiliaryIso.coe_toIso, ← h, α.val.pullback_trans,
-    α.val.pullback_eq_pullback_const e (y.φ α) v]
+  rw [← toIso_markingIso _ (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) α,
+    AuxiliaryIso.coe_toIso, ← h, α.val.pullback_trans, α.val.pullback_eq_pullback_const e (y.φ α) v]
   -- The two sides differ only by `Function.comp_apply` and the abbreviation `ε`.
   rfl
 

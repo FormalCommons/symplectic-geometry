@@ -430,13 +430,6 @@ theorem chartPoint_map_hom_apply (f : x ⟶ y) (α : A) (w : Σ i, x.curve.X i) 
   by simpa only [homToElements_hom, toChartElements_val] using
     congrFun (congrArg Prod.snd (AuxiliaryMarkedCurve.val_hom_apply (homToChartElements f) w)) α
 
-/-- **An arrow of thickened maps intertwines the maps**: `y.u ∘ ε = x.u` for the underlying
-isomorphism `ε` of curves. -/
-theorem u_comp_hom (f : x ⟶ y) :
-    y.u ∘ DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking)
-      (homToElements f).hom = x.u :=
-  funext fun w ↦ SmoothNodalMap.u_map_hom_apply (homToElements f) w
-
 /-- An arrow of thickened maps preserves the points of the bases of the charts. -/
 theorem b_eq_of_hom (f : x ⟶ y) (α : A) : x.b α = y.b α := by
   obtain ⟨q⟩ := (inferInstance : Nonempty (GluedCurve x.curve.data))
@@ -777,7 +770,7 @@ arrow `γ • x ⟶ γ • y` with the same isomorphism of curves. -/
 def smulHom (γ : (α : A) → α.val.Γ) (f : x ⟶ y) : γ • x ⟶ γ • y :=
   homMkOfAuxiliaryIso ((smul_p γ x).trans ((p_eq_of_hom f).trans (smul_p γ y).symm))
     (funext fun α ↦ by simp [e_eq_of_hom f])
-    (homToElements f).hom (u_comp_hom f)
+    (homToElements f).hom (AuxiliaryMarkedCurve.val_comp_hom (homToElements f))
     fun α w ↦ by rw [chartPoint_smul, chartPoint_smul, chartPoint_map_hom_apply]
 
 @[simp]

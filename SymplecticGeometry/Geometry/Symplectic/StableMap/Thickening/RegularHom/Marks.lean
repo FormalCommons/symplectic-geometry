@@ -14,18 +14,17 @@ import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
 
 Let `f : x ⟶ y` be an arrow of thickened maps, with underlying isomorphism of curves
 `ε = (ThickenedMap.homToElements f).hom`, so that `y.u ∘ ε = x.u`
-(`ThickenedMap.u_comp_hom f`). For each datum `α`, `ε` is an arrow
-`ThickenedMap.markingIso ε (u_comp_hom f) α` from the curve marked by `x.marking α` to the one
-marked by `y.marking α`. This file compares the isomorphisms `x.φ α` and `y.φ α` to the fibres
-of the chart of `α` through this arrow, a step towards the invariance of the regular locus of the
-thickened spaces under isomorphisms of thickened maps ([Pardon2016], Definitions 9.2.3 and
-9.2.5).
+(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.val_comp_hom`). For each datum `α`, `ε` is an arrow
+`ThickenedMap.markingIso ε _ α` from the curve marked by `x.marking α` to the one marked by
+`y.marking α`. This file compares the isomorphisms `x.φ α` and `y.φ α` to the fibres of the chart
+of `α` through this arrow, a step towards the invariance of the regular locus of the thickened
+spaces under isomorphisms of thickened maps ([Pardon2016], Definitions 9.2.3 and 9.2.5).
 
 ## Main results
 
 * `SymplecticGeometry.StableMap.ThickenedMap.symm_trans_markingIso_trans_φ`: the arrow
-  `(x.φ α).symm.trans ((markingIso ε (u_comp_hom f) α).trans (y.φ α))` from the fibre over
-  `x.b α` to the fibre over `y.b α` is the arrow `eqToHom` given by the equality of base points
+  `(x.φ α).symm.trans ((markingIso ε _ α).trans (y.φ α))` from the fibre over `x.b α` to the
+  fibre over `y.b α` is the arrow `eqToHom` given by the equality of base points
   `ThickenedMap.b_eq_of_hom f α`. It fixes every point of the total space of the chart
   (`ThickenedMap.chartPoint_map_hom_apply`), so
   `SymplecticGeometry.CurveChart.exists_eq_eqToHom_of_fibreHomeomorph` applies.
@@ -36,7 +35,7 @@ thickened spaces under isomorphisms of thickened maps ([Pardon2016], Definitions
   of the arrow `f`.
 * `SymplecticGeometry.StableMap.ThickenedMap.perm_markingIso_trans_perm_φ`: the permutations of
   the extra marks satisfy `σ.trans (y.φ α).perm = (x.φ α).perm` for the permutation `σ` of
-  `markingIso ε (u_comp_hom f) α`, since an arrow `eqToHom` has the identity permutation
+  `markingIso ε _ α`, since an arrow `eqToHom` has the identity permutation
   (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.perm_eqToHom`).
 
 ## Unfoldings at the base points of `x` and of `y`
@@ -79,15 +78,17 @@ variable {P : Type} {Jfam : P → SmoothAlmostComplexStructure I M} {β : second
 
 /-- **The arrow between the fibres induced by an arrow of thickened maps is an identity.** For an
 arrow `f : x ⟶ y` of thickened maps with underlying isomorphism of curves `ε` and a datum `α`,
-the arrow `(x.φ α).symm.trans ((markingIso ε (u_comp_hom f) α).trans (y.φ α))` from the curve
-over `x.b α` to the curve over `y.b α` is the arrow `eqToHom` given by the equality
-`x.b α = y.b α`. -/
+the arrow `(x.φ α).symm.trans ((markingIso ε _ α).trans (y.φ α))` from the curve over `x.b α` to
+the curve over `y.b α` is the arrow `eqToHom` given by the equality `x.b α = y.b α`. -/
 theorem symm_trans_markingIso_trans_φ (f : x ⟶ y) (α : A) :
-    ((x.φ α).symm.trans ((markingIso _ (u_comp_hom f) α).trans (y.φ α)) :
+    ((x.φ α).symm.trans
+        ((markingIso _ (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) α).trans (y.φ α)) :
         α.val.chart.fibre (x.b α) ⟶ α.val.chart.fibre (y.b α)) =
       eqToHom (congrArg α.val.chart.fibre (b_eq_of_hom f α)) := by
   obtain ⟨_, h⟩ := α.val.chart.exists_eq_eqToHom_of_fibreHomeomorph
-    ((x.φ α).symm.trans ((markingIso _ (u_comp_hom f) α).trans (y.φ α))) fun q ↦ by
+    ((x.φ α).symm.trans
+        ((markingIso _ (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) α).trans (y.φ α)))
+      fun q ↦ by
       obtain ⟨w, rfl⟩ := Quotient.exists_rep q
       obtain ⟨z, rfl⟩ := EquivLike.surjective (x.φ α) w
       rw [Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.coe_toIso, AuxiliaryIso.trans_apply,
@@ -118,10 +119,11 @@ theorem apply_marking_point_inr (e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking 
   rw [← (markingIso e he α).apply_inr k, coe_markingIso]
 
 /-- **The permutations of the extra marks under an arrow of thickened maps**: for the permutation
-`σ` of `markingIso ε (u_comp_hom f) α`, the permutation of `x.φ α` is `σ` followed by the
-permutation of `y.φ α`. -/
+`σ` of `markingIso ε _ α`, the permutation of `x.φ α` is `σ` followed by the permutation of
+`y.φ α`. -/
 theorem perm_markingIso_trans_perm_φ (f : x ⟶ y) (α : A) :
-    (markingIso _ (u_comp_hom f) α).perm.trans (y.φ α).perm = (x.φ α).perm := by
+    (markingIso _ (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) α).perm.trans (y.φ α).perm =
+      (x.φ α).perm := by
   have h := congrArg (AuxiliaryIso.perm (m := (α.val.chart.fibre (x.b α)).marking)
     (m' := (α.val.chart.fibre (y.b α)).marking)) (symm_trans_markingIso_trans_φ f α)
   rw [AuxiliaryMarkedCurve.perm_eqToHom, AuxiliaryIso.perm_trans, AuxiliaryIso.perm_trans,
