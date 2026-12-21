@@ -86,6 +86,9 @@ in degree `1`.
   `(X, X ∖ {x})` are acyclic at a point `x ∈ B`, and at a point `x ∉ B` they are exact outside
   the dimension
   (`exactAt_singularChainComplex_ofSubset_compl_singleton_of_notMem`, in the same namespace).
+  The first is also stated for the chains of Tau Ceti's functor
+  `TopPair.singularChainComplexFunctor`
+  (`acyclic_singularChainComplexFunctor_ofSubset_compl_singleton_of_mem`).
 * `TauCeti.IsManifoldBoundaryPair.exists_collarSuspension`: the collar suspension at a boundary
   point, through a segment of a local collar.
 
@@ -202,6 +205,17 @@ theorem acyclic_singularChainComplex_ofSubset_compl_singleton_of_mem
   exact (h.isZero_singularHomology_ofInclusion_of_mem R hxB k).of_iso
     (TopPair.singularHomologyMapIso R
       (TopPair.ofInclusionIsoOfSubset _ mem_univ fun _ ↦ by simp) k).symm
+
+/-- If the whole space `X` is a topological manifold with boundary `B` and `x ∈ B`, then the
+relative chains of `(X, X ∖ {x})`, as Tau Ceti's chain complex functor
+`TopPair.singularChainComplexFunctor` gives them, are acyclic. This is
+`acyclic_singularChainComplex_ofSubset_compl_singleton_of_mem`, stated for the functor. -/
+theorem acyclic_singularChainComplexFunctor_ofSubset_compl_singleton_of_mem
+    (h : IsManifoldBoundaryPair (univ : Set X) B n) {x : X} (hxB : x ∈ B) :
+    (((TopPair.singularChainComplexFunctor A).obj R).obj
+      (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of X)))).Acyclic := by
+  rw [TopPair.singularChainComplexFunctor_obj_obj]
+  exact h.acyclic_singularChainComplex_ofSubset_compl_singleton_of_mem R hxB
 
 /-- **The relative chains of a manifold with boundary at an interior point are exact outside the
 dimension.** If the whole space `X` is an `n`-dimensional topological manifold with boundary `B`

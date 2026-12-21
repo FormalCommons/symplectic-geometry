@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Basic
 public import SymplecticGeometry.Algebra.Homology.HomotopyCofiber.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.ChainComplexFunctor
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldBoundaryPair
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldBoundaryPair
 import SymplecticGeometry.Topology.Stratification.ManifoldBoundaryPair
 
 /-!
@@ -61,17 +61,6 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [HasCoproducts.{w} C] (R : C)
 
 variable (p B)
 
-/-- At a point `p` of the boundary `B` of a topological manifold `M`, the relative chains of
-`(M, M \ {p})`, the target of `boundaryPointChainsMap p B R`, are acyclic. This is
-`TauCeti.IsManifoldBoundaryPair.acyclic_singularChainComplex_ofSubset_compl_singleton_of_mem`,
-stated for the chain complex functor. -/
-theorem acyclic_singularChainComplexFunctor_ofSubset_compl_singleton_of_mem
-    (hM : TauCeti.IsManifoldBoundaryPair (univ : Set M) B d) (hp : p ∈ B) :
-    (((TopPair.singularChainComplexFunctor C).obj R).obj
-      (TopPair.ofSubset ({p}ᶜ : Set (TopCat.of M)))).Acyclic := by
-  rw [TopPair.singularChainComplexFunctor_obj_obj]
-  exact hM.acyclic_singularChainComplex_ofSubset_compl_singleton_of_mem R hp
-
 /-- **The homology of the homotopy cofiber at a boundary point, in positive degrees.** If the space
 `M` is a topological manifold with boundary `B` and `p ∈ B`, the homology in degree `k + 1` of the
 homotopy cofiber of `boundaryPointChainsMap p B R : C(B, B \ {p}) ⟶ C(M, M \ {p})` is isomorphic to
@@ -81,7 +70,7 @@ def homotopyCofiberBoundaryPointChainsMapHomologyIso
     (HomologicalComplex.homotopyCofiber (boundaryPointChainsMap p B R)).homology (k + 1) ≅
       (boundaryPointPair p B).singularHomology R k :=
   HomologicalComplex.homotopyCofiber.homologyIsoOfAcyclic _ (fun j ↦ ⟨j + 1, rfl⟩)
-    (acyclic_singularChainComplexFunctor_ofSubset_compl_singleton_of_mem R p B hM hp) (k + 1) k
+    (hM.acyclic_singularChainComplexFunctor_ofSubset_compl_singleton_of_mem R hp) (k + 1) k
       rfl ≪≫
     TopPair.singularChainComplexFunctorHomologyIso _ R k
 
@@ -92,7 +81,7 @@ theorem homotopyCofiberBoundaryPointChainsMapHomologyIso_hom
     (hM : TauCeti.IsManifoldBoundaryPair (univ : Set M) B d) (hp : p ∈ B) (k : ℕ) :
     (homotopyCofiberBoundaryPointChainsMapHomologyIso R p B hM hp k).hom =
       (HomologicalComplex.homotopyCofiber.homologyIsoOfAcyclic _ (fun j ↦ ⟨j + 1, rfl⟩)
-        (acyclic_singularChainComplexFunctor_ofSubset_compl_singleton_of_mem R p B hM hp)
+        (hM.acyclic_singularChainComplexFunctor_ofSubset_compl_singleton_of_mem R hp)
           (k + 1) k rfl).hom ≫
         (TopPair.singularChainComplexFunctorHomologyIso _ R k).hom :=
   (rfl)
@@ -107,7 +96,7 @@ theorem isZero_homology_homotopyCofiber_boundaryPointChainsMap
   rcases n with _ | k
   · exact HomologicalComplex.homotopyCofiber.isZero_homology_of_acyclic_of_not_rel _
       (fun j ↦ ⟨j + 1, rfl⟩)
-      (acyclic_singularChainComplexFunctor_ofSubset_compl_singleton_of_mem R p B hM hp) 0
+      (hM.acyclic_singularChainComplexFunctor_ofSubset_compl_singleton_of_mem R hp) 0
       (by simp)
   · exact (hM.boundary.isZero_singularHomology_ofInclusion_of_notMem R hp (notMem_empty p)
       (by push_cast at hn ⊢; omega)).of_iso

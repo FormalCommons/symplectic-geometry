@@ -172,7 +172,7 @@ theorem homologyMap_stratifiedChainsToHomotopyCofiber_comp_homologyIsoOfAcyclic_
     homologyMap (stratifiedChainsToHomotopyCofiber p.val B L d h hM e f he hef hf) m ≫
         (homotopyCofiber.homologyIsoOfAcyclic (boundaryPointChainsMap p.val B R)
           (fun j ↦ ⟨j + 1, rfl⟩)
-          (acyclic_singularChainComplexFunctor_ofSubset_compl_singleton_of_mem R p.val B hM
+          (hM.acyclic_singularChainComplexFunctor_ofSubset_compl_singleton_of_mem R
             (hTB ▸ p.property)) m n hnm).hom =
       ((-1 : ℤ) ^ n) •
         (homologyMap (stratifiedChainsRestrict L d h hT p (k := 1) (d' := d - 1) (by simp)) m ≫
