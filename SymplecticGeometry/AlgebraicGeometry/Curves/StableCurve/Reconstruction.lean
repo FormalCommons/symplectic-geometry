@@ -299,32 +299,22 @@ spheres, each special point of a component `v`, a mark on `v` or the flag point 
 `v`, is the projection onto `v` of the mark of some label. -/
 theorem exists_pointToward_eq [Fintype L] (hC : C.IsStable) {v : C.V} {x : OnePoint ℂ}
     (hx : x ∈ C.marking.specialPoints v) : ∃ i, C.pointToward v i = x := by
-  rcases Marking.mem_specialPoints_iff.1 hx with hx | ⟨i, hi⟩
-  · rw [flagPointSet_eq_range] at hx
-    obtain ⟨e, he⟩ := hx
-    have hes : (serreGraph C.data).src e = v := (serreGraph_src e).trans (congrArg Sigma.fst he)
+  rcases exists_flagPointToward_eq_or_exists_pointToward_eq hx with ⟨w, hwv, rfl⟩ | h
+  · obtain ⟨e, hes, he⟩ := exists_crosses_of_ne hwv.symm
     obtain ⟨i, -, -, hi, -⟩ := exists_ne_crosses hC e
-    refine ⟨i, ?_⟩
-    rw [pointToward_eq_flagPoint hes (hes ▸ hi)]
-    exact (Sigma.ext_iff.1 he).2.eq ▸ rfl
-  · refine ⟨i, ?_⟩
-    rw [pointToward_of_fst_eq (congrArg Sigma.fst hi), hi]
+    exact ⟨i, by rw [pointToward_eq_flagPoint hes (hes ▸ hi), flagPointToward_eq_flagPoint hes he]⟩
+  · exact h
 
 /-- **Every component of a stable tree is seen by three labels.** For each component `v` of a
 stable tree of spheres there are three distinct labels whose marks project onto `v` to pairwise
 distinct points. -/
 theorem exists_embedding_injective_pointToward [Fintype L] (hC : C.IsStable) (v : C.V) :
     ∃ q : Fin 3 ↪ L, Injective fun k ↦ C.pointToward v (q k) := by
-  have h3 : (3 : ℕ∞) ≤ (C.marking.specialPoints v).encard :=
-    Order.add_one_le_of_lt (C.isStable_iff_forall_two_lt_encard.1 hC v)
-  obtain ⟨t, hts, ht⟩ := Set.exists_subset_encard_eq h3
-  obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := Set.encard_eq_three.1 ht
-  obtain ⟨i, hi⟩ := exists_pointToward_eq hC (hts (by simp : x ∈ ({x, y, z} : Set _)))
-  obtain ⟨j, hj⟩ := exists_pointToward_eq hC (hts (by simp : y ∈ ({x, y, z} : Set _)))
-  obtain ⟨k, hk⟩ := exists_pointToward_eq hC (hts (by simp : z ∈ ({x, y, z} : Set _)))
-  have hinj : Injective fun m ↦ C.pointToward v (![i, j, k] m) :=
-    Fin.injective_three_iff.2 ⟨by simp [hi, hj, hxy], by simp [hi, hk, hxz], by simp [hj, hk, hyz]⟩
-  exact ⟨⟨![i, j, k], hinj.of_comp⟩, hinj⟩
+  obtain ⟨p, hp, hpinj⟩ := (Set.le_encard_iff_exists_fin_injective _ 3).1
+    (Order.add_one_le_of_lt (C.isStable_iff_forall_two_lt_encard.1 hC v))
+  choose q hq using fun k ↦ exists_pointToward_eq hC (hp k)
+  have hinj : Injective fun k ↦ C.pointToward v (q k) := by simpa only [hq] using hpinj
+  exact ⟨⟨q, hinj.of_comp⟩, hinj⟩
 
 /-- **A tree is stable exactly when every component is seen by three labels.** A tree of spheres
 is stable exactly when, for each component `v`, the marks of three distinct labels project onto
