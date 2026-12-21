@@ -145,19 +145,8 @@ theorem exists_pullbackPushforwardUnit_app_eq (hopen : IsOpenMap p)
         ((Sheaf.pullback _ p).obj F').obj.map ((Opens.map p).op.map i.op)
           (t : ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map p).obj V))) := by
   obtain ⟨y, rfl⟩ := hsurj x
-  have hy : y ∈ (Opens.map p).obj V := hx
-  obtain ⟨W₀, hyW₀, s₀, hs₀⟩ := F'.presheaf.exists_germ_eq ((Sheaf.stalkPullbackIso p F' y).hom
-    (((Sheaf.pullback _ p).obj F').presheaf.germ _ y hy t))
-  -- the images of `s₀` and `t` have the same germ at `y`
-  have hgerm : ((Sheaf.pullback _ p).obj F').presheaf.germ ((Opens.map p).obj W₀) y hyW₀
-      ((Sheaf.pullbackPushforwardUnit p F').app (op W₀) s₀) =
-      ((Sheaf.pullback _ p).obj F').presheaf.germ _ y hy t := by
-    apply (ConcreteCategory.bijective_of_isIso (Sheaf.stalkPullbackIso p F' y).hom).injective
-    have e := ConcreteCategory.congr_hom (Sheaf.germ_stalkPullbackIso_hom p F' y W₀ hyW₀) s₀
-    simp only [ConcreteCategory.comp_apply] at e
-    rw [e, hs₀]
-  obtain ⟨N, hyN, iU, iV, hN⟩ :=
-    ((Sheaf.pullback _ p).obj F').presheaf.germ_eq y hyW₀ hy _ _ hgerm
+  obtain ⟨W₀, s₀, N, hyN, iU, iV, hN⟩ := Sheaf.exists_map_pullbackPushforwardUnit_app_eq_map p F'
+    (t : ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map p).obj V))) y hx
   let W : Opens Y' := ⟨p '' N, hopen _ N.isOpen⟩
   have hNW : N ≤ (Opens.map p).obj W := fun n hn ↦ ⟨n, hn, rfl⟩
   have hWV : W ≤ V := by
