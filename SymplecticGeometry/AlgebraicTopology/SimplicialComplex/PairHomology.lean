@@ -196,10 +196,10 @@ theorem homologyMap_π_bot_comp_relativeOrderedSimplicialHomologyIsoSingularHomo
       (realizationSubcomplexRelCWComplex K (bot_le : ⊥ ≤ L))).trans
       (coe_realizationSubcomplex (K := K) ⊥)
   -- The identity of `|L|` is cellular from the absolute structure to the one relative to `|⊥|`.
-  have hpair := @cellularSingularHomologyIso_hom_naturality_ofInclusion _ _ _ _ _ _ _ _ _ _ _
-    (realizationSubcomplexRelCWComplex K bot_le) _
-    (isCellular_id_realizationSubcomplexRelCWComplex K bot_le) _ _ _ _ (ModuleCat.of R R) _ _ n
-    _ _ _ _ _ _ _ _ hs (coe_realizationSubcomplex (K := K) L) hs'
+  have hpair := cellularSingularHomologyIso_hom_naturality_ofInclusion
+    (instC' := realizationSubcomplexRelCWComplex K bot_le) _ _
+    (isCellular_id_realizationSubcomplexRelCWComplex K bot_le) (ModuleCat.of R R) n
+    hs (coe_realizationSubcomplex (K := K) L) hs'
     (coe_realizationSubcomplex (K := K) L) (𝟙 (realizationPolyhedronPair K (bot_le : ⊥ ≤ L)))
     (fun _ ↦ by rw [TopPair.Hom.fst_id, ConcreteCategory.id_apply, ConcreteCategory.id_apply])
   rw [TopPair.singularHomologyMap_id, Category.comp_id] at hpair

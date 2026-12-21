@@ -53,7 +53,7 @@ namespace TauCeti
 
 variable {X Y : Type w} [TopologicalSpace X] [T2Space X]
   [TopologicalSpace Y] [T2Space Y] {D : Set X} {E : Set Y}
-  (C : Set X) [RelCWComplex C D] (C' : Set Y) [RelCWComplex C' E]
+  (C : Set X) [instC : RelCWComplex C D] (C' : Set Y) [instC' : RelCWComplex C' E]
   {f : TopCat.of C ⟶ TopCat.of C'} (hf : IsCellular C C' f)
   {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
   [∀ m, HasExactColimitsOfShape (Discrete (cell C m)) A]
