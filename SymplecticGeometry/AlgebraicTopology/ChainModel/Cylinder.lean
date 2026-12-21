@@ -47,7 +47,7 @@ closed stratum is the closure of its open one by
 `Convexity.StdSimplex.closure_setOfPred_support_eq` and
 `AbstractSimplicialComplex.closure_setOf_support_eq`. A closed stratum is the set of points whose
 barycentric coordinates are supported on its subcomplex by
-`SymplecticGeometry.OrderedTriangulation.support_symm_prod_e_mem_orderedProdLex_iff`.
+`SymplecticGeometry.OrderedTriangulation.symm_prod_e_mem_realizationPolyhedron_orderedProdLex_iff`.
 
 The two ends of the cylinder are the maps `x ↦ (x, 0)` and `x ↦ (x, 1)` from `X`, where `0` and
 `1` are the vertices of `Δ¹`. Each pairs the identity with a constant map, so both are piecewise
@@ -503,15 +503,19 @@ noncomputable def cylinder : PLCell.{u} where
       exact orderedProdLex_mono (simplex_le_iff.mpr fun _ => σ.property)
         fun _ h => (mem_simplex.mp h).1
   stratum_le_iff p c := by
+    rw [← AbstractSimplicialComplex.mem_realizationPolyhedron]
     have hw : ((OrderedTriangulation.simplex 1).e.symm p.2).val.support = p.2.weights.support :=
       congrArg Finsupp.support (OrderedTriangulation.coe_simplex_e_symm_apply 1 p.2)
     have key : ∀ (A : PreAbstractSimplicialComplex X.triangulation.ι)
         (B : PreAbstractSimplicialComplex (Fin 2)),
-        ((X.triangulation.prod (OrderedTriangulation.simplex 1)).e.symm p).val.support ∈
-            A.orderedProdLex B ↔
-          (X.triangulation.e.symm p.1).val.support ∈ A ∧ p.2.weights.support ∈ B :=
-      fun A B => (OrderedTriangulation.support_symm_prod_e_mem_orderedProdLex_iff _ _ p).trans
-        (by rw [hw])
+        (X.triangulation.prod (OrderedTriangulation.simplex 1)).e.symm p ∈
+            AbstractSimplicialComplex.realizationPolyhedron _ (A.orderedProdLex B) ↔
+          X.triangulation.e.symm p.1 ∈ AbstractSimplicialComplex.realizationPolyhedron _ A ∧
+            p.2.weights.support ∈ B :=
+      fun A B =>
+        (OrderedTriangulation.symm_prod_e_mem_realizationPolyhedron_orderedProdLex_iff _ _ p).trans
+          (by rw [AbstractSimplicialComplex.mem_realizationPolyhedron
+              (x := (OrderedTriangulation.simplex 1).e.symm p.2), hw])
     have hne := p.2.support_weights_nonempty
     have hx := AbstractSimplicialComplex.support_nonempty _ (X.triangulation.e.symm p.1)
     cases c with
@@ -525,7 +529,8 @@ noncomputable def cylinder : PLCell.{u} where
       simp [hne, X.stratum_le_iff, and_comm]
     | atOne σ =>
       refine Iff.trans ?_ (key _ (PreAbstractSimplicialComplex.simplex {(1 : Fin 2)})).symm
-      rw [mem_simplex, mem_simplex, p.2.support_weights_subset_singleton_one_iff]
+      rw [AbstractSimplicialComplex.mem_realizationPolyhedron, mem_simplex, mem_simplex,
+        p.2.support_weights_subset_singleton_one_iff]
       simp [hne, hx, and_comm]
   closure_preimage_singleton c := by
     have hcl := Convexity.StdSimplex.closure_setOfPred_support_eq (ι := Fin 2)

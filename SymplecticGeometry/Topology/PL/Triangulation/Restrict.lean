@@ -12,8 +12,10 @@ public import SymplecticGeometry.Topology.PL.Triangulation.Basic
 # Restricting an ordered triangulation to a subcomplex
 
 Let `s` be an ordered triangulation of `M`, let `P` be a subcomplex of its complex `s.K` (a
-precomplex `P ≤ s.K`), and let `A ⊆ M` be the set of points whose barycentric coordinates are
-supported on a face of `P`. Then `A` is triangulated by `P` (`OrderedTriangulation.restrict`):
+precomplex `P ≤ s.K`), and let `A ⊆ M` be the image under `s.e` of the polyhedron
+`AbstractSimplicialComplex.realizationPolyhedron s.K P` of `P`, the set of points whose
+barycentric coordinates are supported on a face of `P`. Then `A` is triangulated by `P`
+(`OrderedTriangulation.restrict`):
 
 * the vertices are the vertices `P.vertices` of `P`, those `v` of `s` with `{v} ∈ P`, ordered as
   in `s`. A subcomplex may leave out vertices of `s.K`, while every vertex of an
@@ -23,9 +25,8 @@ supported on a face of `P`. Then `A` is triangulated by `P` (`OrderedTriangulati
   identifies the realization of `P.toComplexOnVertices` with the polyhedron of `P` inside the
   realization of `s.K`, followed by `s.e`.
 
-The set `A` is given together with the condition that characterizes it, rather than as an image
-under `s.e`, so that a set described by another condition, such as a closed stratum of a cell,
-can be used as it is.
+The set `A` is a parameter, given with a proof that it is this image, so that a set described
+in another way, such as a closed stratum of a cell, can be used as it is.
 
 In barycentric coordinates the triangulation homeomorphism of the restriction pushes the weights
 forward along the inclusion of vertices (`OrderedTriangulation.restrict_e_symm_val`). So the
@@ -69,24 +70,24 @@ universe u
 variable {M : Type u} [TopologicalSpace M]
 
 /-- The **restriction of an ordered triangulation to a subcomplex**. For a subcomplex `P` of
-`s.K` and the set `A` of the points of `M` whose barycentric coordinates are supported on a face
-of `P`, this is the ordered triangulation of `A` whose vertices are the vertices `v` of `P`
-(those with `{v} ∈ P`), ordered as in `s`, whose complex is `P` on these vertices, and whose
-homeomorphism is the identification of the realization of that complex with the polyhedron of
-`P` in the realization of `s.K`, followed by `s.e`. The body is exposed so that the vertex type
-and the complex are these by definition. -/
+`s.K` and the image `A` under `s.e` of the polyhedron of `P`, the set of the points of `M`
+whose barycentric coordinates are supported on a face of `P`, this is the ordered triangulation
+of `A` whose vertices are the vertices `v` of `P` (those with `{v} ∈ P`), ordered as in `s`,
+whose complex is `P` on these vertices, and whose homeomorphism is the identification of the
+realization of that complex with the polyhedron of `P` in the realization of `s.K`, followed by
+`s.e`. The body is exposed so that the vertex type and the complex are these by definition. -/
 @[expose] def restrict (s : OrderedTriangulation M) (P : PreAbstractSimplicialComplex s.ι)
     (hP : P ≤ s.K.toPreAbstractSimplicialComplex) (A : Set M)
-    (hA : ∀ x, x ∈ A ↔ (s.e.symm x).val.support ∈ P) : OrderedTriangulation A :=
+    (hA : A = s.e '' realizationPolyhedron s.K P) : OrderedTriangulation A :=
   { ι := P.vertices
     K := P.toComplexOnVertices
     e := (PreAbstractSimplicialComplex.realizationHomeomorphPolyhedron hP).trans
-      (s.e.subtype fun y => by rw [hA, Homeomorph.symm_apply_apply, mem_realizationPolyhedron]) }
+      (s.e.subtype fun y => by rw [hA, s.e.injective.mem_set_image]) }
 
 variable (s : OrderedTriangulation M) {P Q : PreAbstractSimplicialComplex s.ι}
   (hP : P ≤ s.K.toPreAbstractSimplicialComplex) (hQ : Q ≤ s.K.toPreAbstractSimplicialComplex)
-  {A B : Set M} (hA : ∀ x, x ∈ A ↔ (s.e.symm x).val.support ∈ P)
-  (hB : ∀ x, x ∈ B ↔ (s.e.symm x).val.support ∈ Q)
+  {A B : Set M} (hA : A = s.e '' realizationPolyhedron s.K P)
+  (hB : B = s.e '' realizationPolyhedron s.K Q)
 
 /-- A face of the restriction of `s` to `P` is a set of vertices of `P` that is a face of `P`. -/
 theorem mem_restrict_K_iff (σ : Finset P.vertices) :
@@ -143,17 +144,12 @@ theorem isPLMap_restrict_inclusion (hPQ : P ≤ Q) (hAB : A ⊆ B) :
   exact (congrArg (Finsupp.mapDomain · (y.val : P.vertices →₀ ℝ))
     (Set.val_comp_inclusion hV)).symm.trans Finsupp.mapDomain_comp
 
-/-- Every point of `M` is supported on a face of `s.K`. -/
-theorem mem_univ_iff_support_mem (x : M) :
-    x ∈ (univ : Set M) ↔ (s.e.symm x).val.support ∈ s.K.toPreAbstractSimplicialComplex :=
-  iff_of_true (mem_univ x) (s.K.support_mem _)
-
 /-- The restriction of `s` to its whole complex, on `univ`, is piecewise-linearly homeomorphic to
 `s` by the inclusion `univ → M`. -/
 def restrictTopPLHomeomorph :
-    PLHomeomorph (s.restrict _ le_rfl univ s.mem_univ_iff_support_mem) s where
+    PLHomeomorph (s.restrict _ le_rfl univ (by simp)) s where
   toHomeomorph := Homeomorph.Set.univ M
-  isPLMap := s.isPLMap_restrict_val le_rfl s.mem_univ_iff_support_mem
+  isPLMap := s.isPLMap_restrict_val le_rfl (by simp)
 
 @[simp]
 theorem coe_restrictTopPLHomeomorph : ⇑s.restrictTopPLHomeomorph = Subtype.val :=

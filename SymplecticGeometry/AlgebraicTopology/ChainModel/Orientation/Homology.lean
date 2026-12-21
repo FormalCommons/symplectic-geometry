@@ -49,10 +49,11 @@ coefficientwise (`PreAbstractSimplicialComplex.relativeTopCyclesAddEquiv`).
 * `SymplecticGeometry.PLCell.closedStratumPair`: the pair of a closed stratum and the union of the
   closed strata below it.
 * `SymplecticGeometry.PLCell.polyhedronPairIso`: the triangulation homeomorphism identifies the
-  pair of polyhedra of subcomplexes `L ≤ M` with a pair of subsets of the cell, made of the points
-  whose barycentric support lies in `M` and in `L`.
+  pair of polyhedra of subcomplexes `L ≤ M` with the pair of their images in the cell.
 * `SymplecticGeometry.PLCell.realizationPolyhedronPairIso`: the pair of polyhedra of the
-  subcomplex of a stratum and of its boundary subcomplex is that pair.
+  subcomplex of a stratum `s` and of its boundary subcomplex is `closedStratumPair s`, since the
+  union of the closed strata below `s` is the image of the polyhedron of the boundary subcomplex
+  (`SymplecticGeometry.PLCell.preimage_Iio`).
 * `SymplecticGeometry.PLCell.orientationEquivSingularHomology`: the orientation module of a stratum
   is the relative singular homology of that pair in the dimension of the stratum.
 * `SymplecticGeometry.PLCell.prodClosedStratumPairIso`: for strata `s` of `X` and `t` of `Y`, the
@@ -93,15 +94,26 @@ open TauCeti PreAbstractSimplicialComplex
 
 variable (X : PLCell.{u})
 
-/-- A point lies in a closed stratum below `s` exactly when its barycentric coordinates are
-supported on a face of the boundary subcomplex of the subcomplex of `s`. -/
+/-- A point lies in a closed stratum below `s` exactly when it corresponds, under the
+triangulation homeomorphism, to a point of the polyhedron of the boundary subcomplex of the
+subcomplex of `s`. -/
 theorem stratum_lt_iff (x : X) (s : X.Idx) :
     X.stratum x < s ↔
-      (X.triangulation.e.symm x).val.support ∈
-        (X.subcomplex s).pseudomanifoldBoundary (X.dim s) := by
-  rw [X.mem_pseudomanifoldBoundary_iff]
+      X.triangulation.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron
+        X.triangulation.K ((X.subcomplex s).pseudomanifoldBoundary (X.dim s)) := by
+  rw [AbstractSimplicialComplex.mem_realizationPolyhedron, X.mem_pseudomanifoldBoundary_iff]
   exact ⟨fun h ↦ ⟨_, h, (X.stratum_le_iff x _).mp le_rfl⟩,
     fun ⟨t, ht, hx⟩ ↦ ((X.stratum_le_iff x t).mpr hx).trans_lt ht⟩
+
+/-- The union of the closed strata below `s` is the image, under the triangulation homeomorphism,
+of the polyhedron of the boundary subcomplex of the subcomplex of `s`. -/
+theorem preimage_Iio (s : X.Idx) :
+    X.stratum ⁻¹' Iio s =
+      X.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
+        ((X.subcomplex s).pseudomanifoldBoundary (X.dim s)) := by
+  rw [X.triangulation.e.image_eq_preimage_symm]
+  ext x
+  exact X.stratum_lt_iff x s
 
 /-- The pair formed by the closed stratum `X.stratum ⁻¹' Iic s` and the union
 `X.stratum ⁻¹' Iio s` of the closed strata below `s` (the preimage of
@@ -112,23 +124,20 @@ abbrev closedStratumPair (s : X.Idx) : TopPair.{u} :=
 
 variable {X} in
 /-- The triangulation homeomorphism identifies the pair of polyhedra of subcomplexes `L ≤ M` of
-the triangulating complex, in its realization, with a pair `(B, A)` of subsets of `X`, when a
-point of `X` lies in `B`, respectively `A`, exactly when its barycentric coordinates are supported
-on a face of `M`, respectively `L`. -/
+the triangulating complex, in its realization, with a pair `(B, A)` of subsets of `X`, when `B`
+and `A` are the images of these polyhedra under the triangulation homeomorphism. -/
 def polyhedronPairIso {L M : PreAbstractSimplicialComplex X.triangulation.ι} (hLM : L ≤ M)
     {A B : Set X} (hAB : A ⊆ B)
-    (hB : ∀ x, x ∈ B ↔ (X.triangulation.e.symm x).val.support ∈ M)
-    (hA : ∀ x, x ∈ A ↔ (X.triangulation.e.symm x).val.support ∈ L) :
+    (hB : B = X.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron _ M)
+    (hA : A = X.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron _ L) :
     X.triangulation.K.realizationPolyhedronPair hLM ≅ TopPair.ofInclusion (X := TopCat.of X) hAB :=
   (TopPair.ofSubsetPreimageValIso
       (AbstractSimplicialComplex.realizationPolyhedron_mono (K := X.triangulation.K) hLM)).symm ≪≫
     TopPair.ofSubsetIso
-      (X.triangulation.e.subtype fun y ↦ by
-        simp only [AbstractSimplicialComplex.mem_realizationPolyhedron, hB,
-          Homeomorph.symm_apply_apply])
+      (X.triangulation.e.subtype fun y ↦ by rw [hB, X.triangulation.e.injective.mem_set_image])
       (fun y ↦ by
-        simp only [mem_preimage, AbstractSimplicialComplex.mem_realizationPolyhedron,
-          Homeomorph.subtype_apply_coe, hA, Homeomorph.symm_apply_apply]) ≪≫
+        simp only [mem_preimage, Homeomorph.subtype_apply_coe, hA,
+          X.triangulation.e.injective.mem_set_image]) ≪≫
     TopPair.ofSubsetPreimageValIso _
 
 variable {X} in
@@ -136,8 +145,8 @@ variable {X} in
 @[simp]
 theorem polyhedronPairIso_hom_fst_apply {L M : PreAbstractSimplicialComplex X.triangulation.ι}
     (hLM : L ≤ M) {A B : Set X} (hAB : A ⊆ B)
-    (hB : ∀ x, x ∈ B ↔ (X.triangulation.e.symm x).val.support ∈ M)
-    (hA : ∀ x, x ∈ A ↔ (X.triangulation.e.symm x).val.support ∈ L)
+    (hB : B = X.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron _ M)
+    (hA : A = X.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron _ L)
     (x : (X.triangulation.K.realizationPolyhedronPair hLM).fst) :
     (TopPair.Hom.fst (polyhedronPairIso hLM hAB hB hA).hom x).val = X.triangulation.e x.val := by
   rw [polyhedronPairIso, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom,
@@ -152,8 +161,8 @@ triangulation homeomorphism. -/
 @[simp]
 theorem polyhedronPairIso_inv_fst_apply {L M : PreAbstractSimplicialComplex X.triangulation.ι}
     (hLM : L ≤ M) {A B : Set X} (hAB : A ⊆ B)
-    (hB : ∀ x, x ∈ B ↔ (X.triangulation.e.symm x).val.support ∈ M)
-    (hA : ∀ x, x ∈ A ↔ (X.triangulation.e.symm x).val.support ∈ L)
+    (hB : B = X.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron _ M)
+    (hA : A = X.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron _ L)
     (x : (TopPair.ofInclusion (X := TopCat.of X) hAB).fst) :
     (TopPair.Hom.fst (polyhedronPairIso hLM hAB hB hA).inv x).val =
       X.triangulation.e.symm x.val := by
@@ -170,7 +179,7 @@ def realizationPolyhedronPairIso (s : X.Idx) :
     X.triangulation.K.realizationPolyhedronPair
         ((X.subcomplex s).pseudomanifoldBoundary_le (k := X.dim s)) ≅
       X.closedStratumPair s :=
-  polyhedronPairIso _ _ (X.stratum_le_iff · s) (X.stratum_lt_iff · s)
+  polyhedronPairIso _ _ (X.preimage_Iic s) (X.preimage_Iio s)
 
 /-- On ambient spaces, `PLCell.realizationPolyhedronPairIso` is the triangulation homeomorphism. -/
 @[simp]

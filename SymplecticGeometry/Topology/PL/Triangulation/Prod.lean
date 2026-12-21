@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Product.Homeomorph
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 public import SymplecticGeometry.Order.Prod.Lex.Basic
 public import SymplecticGeometry.Topology.PL.Triangulation.Basic
 public import SymplecticGeometry.Topology.Algebra.Monoid.FunOnFinite
@@ -163,14 +164,15 @@ theorem prod_e_symm_snd_val (p : M' × N') :
   conv_lhs => rw [← (s.prod t).e.apply_symm_apply p]
   exact symm_prod_e_snd_val s t _
 
-/-- A point `p` of `M' × N'` has its barycentric coordinates for the product triangulation
-`s.prod t` supported on a face of the staircase product of `A` and `B` exactly when the
-barycentric coordinates of `p.1` for `s` are supported on a face of `A` and those of `p.2` for `t`
-on a face of `B`. -/
-theorem support_symm_prod_e_mem_orderedProdLex_iff (p : M' × N')
+/-- A point `p` of `M' × N'` corresponds, under the product triangulation `s.prod t`, to a point
+of the polyhedron of the staircase product of `A` and `B` exactly when `p.1` corresponds under
+`s` to a point of the polyhedron of `A` and `p.2` under `t` to a point of the polyhedron of
+`B`. -/
+theorem symm_prod_e_mem_realizationPolyhedron_orderedProdLex_iff (p : M' × N')
     {A : PreAbstractSimplicialComplex s.ι} {B : PreAbstractSimplicialComplex t.ι} :
-    ((s.prod t).e.symm p).val.support ∈ A.orderedProdLex B ↔
-      (s.e.symm p.1).val.support ∈ A ∧ (t.e.symm p.2).val.support ∈ B := by
+    (s.prod t).e.symm p ∈ realizationPolyhedron (s.prod t).K (A.orderedProdLex B) ↔
+      s.e.symm p.1 ∈ realizationPolyhedron s.K A ∧ t.e.symm p.2 ∈ realizationPolyhedron t.K B := by
+  simp only [mem_realizationPolyhedron]
   set y := (s.prod t).e.symm p
   have hy : y.val.support ∈
       s.K.toPreAbstractSimplicialComplex.orderedProdLex t.K.toPreAbstractSimplicialComplex := by
