@@ -230,6 +230,8 @@ theorem localIndex_normalMap_eq_neg_one_pow_mul_trajectorySign
     ((LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (finCongr hpq.symm)).toLinearEquiv.trans
       ((𝔬.chart p).cellFrameEquiv hε))
     (LinearEquiv.refl ℝ _)
+    -- `hA v` is stated with `-(2ε)⁻¹ * a` and `e^τ • N_q b`, which `G` gives by its definition
+    -- (`smulOfNeZero` on `ℝ` is multiplication); its left side is `D` before the `set`.
     (fun v ↦ (hA v).symm)
   rw [Orientation.linearMapSign_reindex, Orientation.map_refl, Equiv.refl_apply,
     MorseChart.map_cellFrameEquiv_reindex (𝔬.chart p) (𝔬.orientation p)
