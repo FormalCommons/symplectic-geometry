@@ -11,6 +11,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Morse.QuadraticNormalForm
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.EuclideanDarboux
+import TauCeti.Analysis.InnerProductSpace.PiL2
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.Morse.Generic.Strong
 import TauCeti.LinearAlgebra.QuadraticForm.Diagonal.Basic
@@ -155,8 +156,7 @@ theorem IsSymplectic.exists_compatible_isMorse_isEuclidean [T2Space M] [CompactS
     rw [hφL, hφc, hψc x hx, mfderiv_comp_apply y A.symm.mdifferentiableAt
       ((χ x hx).mdifferentiableAt (by simp) hy'), A.symm.mfderiv_eq, mvfderiv_eq_mfderiv]
     exact hL _
-  rw [hχg x hx y hy' u v, hD, hD, EuclideanSpace.inner_eq_star_dotProduct, star_trivial,
-    dotProduct_comm]
+  rw [hχg x hx y hy' u v, hD, hD, EuclideanSpace.ofLp_dotProduct_ofLp]
 
 end SmoothTwoForm
 

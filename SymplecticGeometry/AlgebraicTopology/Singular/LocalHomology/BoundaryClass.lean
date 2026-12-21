@@ -117,8 +117,8 @@ variable {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensiona
 model `F` of the same dimension. -/
 @[simp]
 theorem boundaryClass_changeModel (h : finrank ℝ E = finrank ℝ F) (hF : finrank ℝ F = n + 1) :
-    (o.changeModel F h).boundaryClass hF hι hιf hf = o.boundaryClass (h.trans hF) hι hιf hf := by
-  rw [boundaryClass_def, boundaryClass_def, fundamentalClassRel_changeModel]
+    (o.changeModel F).boundaryClass hF hι hιf hf = o.boundaryClass (h.trans hF) hι hιf hf := by
+  rw [boundaryClass_def, boundaryClass_def, fundamentalClassRel_changeModel (h := h)]
 
 end ChangeModel
 
