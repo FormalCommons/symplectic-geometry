@@ -112,7 +112,10 @@ the charts. The second is a smooth construction of the linear
 symplectomorphism along the submanifold. The third is a diffeomorphism of
 neighbourhoods with a prescribed derivative along the submanifold. The last
 is one comparison theorem for submanifolds whose restricted form has
-constant rank, of which the four neighbourhood milestones are corollaries.
+constant rank, of which the symplectic, isotropic and coisotropic
+neighbourhood milestones are corollaries. The Lagrangian milestone comes from
+Tau Ceti's
+`TauCeti.SmoothTwoForm.IsSymplectic.exists_diffeomorph_opens_cotangent_of_isLagrangianEmbedding`.
 
 ## Decisions
 
@@ -120,7 +123,7 @@ constant rank, of which the four neighbourhood milestones are corollaries.
 *Symplectic vector bundles* the part waits for. The answer comes from the
 following choices.
 
-- **One theorem behind the four neighbourhood theorems.** Each of the four
+- **One theorem behind three of the neighbourhood theorems.** Each of the four
   types has a restricted form $\sigma=f^*\omega$ of constant rank: rank
   $\dim Q$ for a symplectic submanifold, $0$ for an isotropic or Lagrangian
   one, and corank the codimension for a coisotropic one. Write
@@ -136,7 +139,7 @@ following choices.
   df_0=df_1$, and $d\psi(v)-L(v)\in W_1$ for $v\in W_0^\omega$, that is,
   $d\psi$ induces the same map as $L$ on the reduced normal spaces. A
   diffeomorphism $\varphi:Q_0\to Q_1$ of the milestones enters as
-  `f₁ := f₁' ∘ φ`. For the Lagrangian and coisotropic theorems $W^\omega=K$
+  `f₁ := f₁' ∘ φ`. For the coisotropic theorem $W^\omega=K$
   and $L=0$. For the symplectic theorem $L$ is $\Phi$ read through the
   symplectic normal representatives. For the isotropic theorem $L$ is the
   datum itself (next point).
@@ -261,8 +264,8 @@ and two rows of its milestone table.
   - The `IsEmpty` instance of `⊥ : Opens X` is Tau Ceti's
     `TopologicalSpace.Opens.isEmpty_bot`, in `TauCeti/Topology/Sets/Opens.lean`.
 - `Lagrangian.lean` no longer uses *Cotangent bundles* or
-  `normalBundleDiffeomorphOfIsLagrangianMap`, since the comparison theorem
-  needs only that the zero section is Lagrangian. The part therefore no
+  `normalBundleDiffeomorphOfIsLagrangianMap`, since it takes the chart from
+  Tau Ceti's Weinstein theorem. The part therefore no
   longer builds on *Cotangent bundles*. No open issue has a blocker that
   this changes: #476 is blocked only by its design issue.
 - This part adds nothing to `Analysis/Calculus/DifferentialForm/LieDeriv.lean`:
@@ -579,11 +582,10 @@ the milestone. For a Lagrangian `f : SmoothEmbedding J I ∞ L M`:
 `ψ : U ≃ₘ V` with `ψ ⟨zeroSection _ _ q, _⟩ = ⟨f q, _⟩` and `ψ` pulling the
 restriction of `ω` back to the restriction of
 `TauCeti.CotangentBundle.symplecticForm J L`, which is
-$-d\lambda_{\mathrm{can}}$, the page's sign. Route: the comparison theorem
-for `f₀ = Bundle.zeroSectionSmoothEmbedding` (Lagrangian by Tau Ceti's
-`TauCeti.CotangentBundle.isLagrangianMap_zeroSection`) and `f₁ = f`, with `L = 0`. Both restricted
-forms are `0`. The dimensions agree by Tau Ceti's
-`IsLagrangianMap.two_mul_finrank`. Milestone:
+$-d\lambda_{\mathrm{can}}$, the page's sign. Route: the inverse of the map that Tau
+Ceti's
+`TauCeti.SmoothTwoForm.IsSymplectic.exists_diffeomorph_opens_cotangent_of_isLagrangianEmbedding`
+gives, which holds for noncompact `L`. Milestone:
 *Lagrangian neighbourhood theorem*.
 
 ### `Geometry/Manifold/SmoothEmbedding/Diffeomorph.lean`
@@ -727,8 +729,7 @@ four theorems share.
   `LinearAlgebra/Symplectic/Standard/Basic.lean`, in `AdaptedDarboux.lean`;
   `StdSpace` also in `CharacteristicFoliation.lean`.
 - *Cotangent bundles* is not used: `Lagrangian.lean` needs only Tau Ceti's
-  `symplecticForm` and `isLagrangianMap_zeroSection`, because the comparison
-  theorem replaces the zero-section splitting.
+  Weinstein theorem.
 - Tau Ceti and Mathlib, as listed in *What exists, and what the part adds*.
 
 ## Building issues
