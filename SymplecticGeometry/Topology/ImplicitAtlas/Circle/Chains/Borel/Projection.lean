@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.PairHomotopy
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
-import TauCeti.Topology.Homotopy.Contractible
 
 /-!
 # The projection of the Borel total pair is a homotopy equivalence of pairs
@@ -21,11 +20,13 @@ is contractible (`TauCeti.MilnorTotalSpace.instContractibleSpace`). For a point 
 * the map of pairs $s_e : (Y, Y') \to (E(Y), E(Y'))$, $y \mapsto (y, e)$
   (`SymplecticGeometry.circleBorel.projSection`), is a section of $p$
   (`SymplecticGeometry.circleBorel.projSection_comp_proj_app`);
-* a contraction of $ES^1$ to $e$ (Tau Ceti's `ContinuousMap.homotopic_of_contractibleSpace`),
-  applied to the second factor, is a homotopy of maps of pairs
+* a contraction of $ES^1$ to $e$, applied to the second factor, is a homotopy of maps of pairs
   from $s_e \circ p$ to the identity of $(E(Y), E(Y'))$
   (`SymplecticGeometry.circleBorel.projHomotopy`), which keeps $E(Y')$ inside $E(Y')$ since it
-  does not move the first factor.
+  does not move the first factor. It is `TopPair.prodRightHomotopy`, the homotopy that deforms
+  the product of any pair with a contractible space onto a slice, carried to $(E(Y), E(Y'))$ by
+  Tau Ceti's `TopPair.ofSubsetProdRightIso`, since $E(Y')$ is the subset of $E(Y) = Y \times ES^1$
+  over $Y'$.
 
 So, by `TopPair.singularChainComplexHomotopyEquiv`, the relative singular chain maps of $p$ and
 $s_e$ are inverse chain homotopy equivalences, with coefficients in any object of a preadditive
@@ -42,6 +43,8 @@ equivalence of pairs.
 
 ## Main definitions
 
+* `SymplecticGeometry.circleBorel.totalIsoProdRight`: the Borel total pair $(E(Y), E(Y'))$ as
+  the product pair $(Y \times ES^1, Y' \times ES^1)$.
 * `SymplecticGeometry.circleBorel.projSection`: the section $y \mapsto (y, e)$ of the projection,
   as a map of pairs.
 * `SymplecticGeometry.circleBorel.projHomotopy`: the homotopy of maps of pairs from the projection
@@ -79,31 +82,58 @@ open CirclePair
 
 variable (P : CirclePair.{u}) (e : circleUniversalSpace)
 
+/-! ### The Borel total pair as a product pair -/
+
+/-- **The Borel total pair is a product pair**: $(E(Y), E(Y'))$ is the product
+$(Y \times ES^1, Y' \times ES^1)$ of the pair $(Y, Y')$, taken as a pair of a subset, with
+$ES^1$ (Tau Ceti's `TopPair.prodRight`). It is Tau Ceti's `TopPair.ofSubsetProdRightIso`, read
+on `totalSubset P` through `mem_totalSubset_iff`, and is the identity on points. -/
+def totalIsoProdRight :
+    (TopPair.ofSubset (Set.range (forget.obj P).map)).prodRight
+        (TopCat.of (ULift.{u} circleUniversalSpace)) ≅ forget.obj (total.obj P) :=
+  -- The pair `forget.obj (total.obj P)` is `TopPair.ofSubset (totalSubset P)`
+  -- (`forget_obj_total`), and `totalSubset P` is the preimage of `Set.range (forget.obj P).map`
+  -- (`mem_totalSubset_iff`).
+  TopPair.ofSubsetProdRightIso _ _ ≪≫
+    TopPair.ofSubsetIso (B' := totalSubset P) (Homeomorph.refl _)
+      fun x ↦ (mem_totalSubset_iff x).symm
+
+@[simp]
+theorem totalIsoProdRight_hom_fst_apply
+    (x : ((TopPair.ofSubset (Set.range (forget.obj P).map)).prodRight
+      (TopCat.of (ULift.{u} circleUniversalSpace))).fst) :
+    TopPair.Hom.fst (totalIsoProdRight P).hom x = (x : totalSpace P) :=
+  -- The composite of the two isomorphisms is applied pointwise by definition.
+  (TopPair.ofSubsetIso_hom_fst_apply (Homeomorph.refl _) _ _).trans
+    (TopPair.ofSubsetProdRightIso_hom_fst_apply _ _ x)
+
+@[simp]
+theorem totalIsoProdRight_inv_fst_apply (x : (forget.obj (total.obj P)).fst) :
+    TopPair.Hom.fst (totalIsoProdRight P).inv x = (x : totalSpace P) :=
+  -- As in `totalIsoProdRight_hom_fst_apply`.
+  (TopPair.ofSubsetProdRightIso_inv_fst_apply _ _ _).trans
+    (TopPair.ofSubsetIso_inv_fst_apply (Homeomorph.refl _) _ x)
+
 /-! ### The section of the projection -/
-
-/-- The map $y \mapsto (y, e)$ from $Y$ to $E(Y)$. -/
-private def projSectionHom : (forget.obj P).fst ⟶ totalSpace P :=
-  TopCat.ofHom ((ContinuousMap.id _).prodMk (ContinuousMap.const _ (ULift.up e)))
-
-private lemma mapsTo_projSectionHom :
-    Set.MapsTo (projSectionHom P e) (Set.range (forget.obj P).map) (totalSubset P) :=
-  fun _ hy ↦ (mem_totalSubset_iff _).2 hy
 
 /-- **The section of the projection $E(Y) \to Y$ at a point $e$ of $ES^1$**: the map of pairs
 $(Y, Y') \to (E(Y), E(Y'))$, $y \mapsto (y, e)$. It is not equivariant when $Y$ is nonempty, since
-`Circle` acts freely on $ES^1$. -/
+`Circle` acts freely on $ES^1$. It is the section `TopPair.prodRightSection` of the product pair,
+read on $(E(Y), E(Y'))$ through `totalIsoProdRight`. -/
 def projSection : forget.obj P ⟶ forget.obj (total.obj P) :=
   (TopPair.isoOfSubsetRange (forget.obj P)).hom ≫
-    TopPair.ofSubsetMap (B' := totalSubset P) (projSectionHom P e)
-      (mapsTo_projSectionHom P e)
+    (TopPair.ofSubset (Set.range (forget.obj P).map)).prodRightSection
+      (TopCat.of (ULift.{u} circleUniversalSpace)) (ULift.up e) ≫ (totalIsoProdRight P).hom
 
 @[simp]
 theorem projSection_fst_apply (y : (forget.obj P).fst) :
     TopPair.Hom.fst (projSection P e) y = ((y, ULift.up e) : totalSpace P) :=
-  -- `projSectionHom` is private to this file and is `y ↦ (y, e)` by definition.
-  (congrArg (TopPair.Hom.fst (TopPair.ofSubsetMap (B' := totalSubset P) (projSectionHom P e)
-    (mapsTo_projSectionHom P e))) (TopPair.isoOfSubsetRange_hom_fst_apply _ y)).trans
-    (TopPair.ofSubsetMap_fst_apply _ _ y)
+  -- `rw` cannot rewrite inside the composite, whose objects agree with the stated types only up
+  -- to unfolding `totalSpace`; the composite is applied pointwise by definition.
+  (totalIsoProdRight_hom_fst_apply P _).trans <|
+    (TopPair.prodRightSection_fst_apply (TopPair.ofSubset (Set.range (forget.obj P).map))
+      (TopCat.of (ULift.{u} circleUniversalSpace)) _ _).trans
+    (congrArg (fun z ↦ (z, ULift.up e)) (TopPair.isoOfSubsetRange_hom_fst_apply _ y))
 
 /-- The section $y \mapsto (y, e)$ followed by the projection $E(Y) \to Y$ is the identity of the
 pair $(Y, Y')$. -/
@@ -124,40 +154,61 @@ theorem proj_app_comp_projSection_fst_apply (x : (forget.obj (total.obj P)).fst)
 
 /-! ### The contraction of the second factor -/
 
-/-- The contraction of $E(Y) = Y \times ES^1$ onto $Y \times \{e\}$, on the second factor: a
-homotopy on $ES^1$ from the constant map at $e$ to the identity, which exists since $ES^1$ is
-contractible (`ContinuousMap.homotopic_of_contractibleSpace`), taken in product with the constant
-homotopy on $Y$ (`ContinuousMap.Homotopy.prodMap`). -/
-private def totalSpaceContraction :
-    ((ContinuousMap.id (forget.obj P).fst).prodMap
-      (ContinuousMap.const (ULift.{u} circleUniversalSpace) (ULift.up e))).Homotopy
-      (ContinuousMap.id _) :=
-  (ContinuousMap.Homotopy.refl _).prodMap
-    (ContinuousMap.homotopic_of_contractibleSpace _ (ContinuousMap.id _)).some
+/-- The projection $E(Y) \to Y$ followed by the section at $e$ is the projection of the product
+pair followed by its section, read on $(E(Y), E(Y'))$ through `totalIsoProdRight`. -/
+private theorem proj_app_comp_projSection_eq :
+    forget.map (proj.app P) ≫ projSection P e =
+      ((totalIsoProdRight P).inv ≫
+        ((TopPair.ofSubset (Set.range (forget.obj P).map)).prodRightFst
+            (TopCat.of (ULift.{u} circleUniversalSpace)) ≫
+          (TopPair.ofSubset (Set.range (forget.obj P).map)).prodRightSection
+            (TopCat.of (ULift.{u} circleUniversalSpace)) (ULift.up e))) ≫
+        (totalIsoProdRight P).hom := by
+  refine TopPair.hom_ext_of_fst _ (ConcreteCategory.hom_ext _ _ fun x ↦ ?_)
+  simp only [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply]
+  rw [projSection_fst_apply, proj_app_fst_apply]
+  -- The right side, step by step; `rw` cannot see through the product's types here.
+  exact ((congrArg (fun z ↦ ((z, ULift.up e) : totalSpace P))
+    ((TopPair.prodRightFst_fst_apply (TopPair.ofSubset (Set.range (forget.obj P).map))
+      (TopCat.of (ULift.{u} circleUniversalSpace)) _).trans
+      (congrArg Prod.fst (totalIsoProdRight_inv_fst_apply P x)))).symm.trans
+    (TopPair.prodRightSection_fst_apply (TopPair.ofSubset (Set.range (forget.obj P).map))
+      (TopCat.of (ULift.{u} circleUniversalSpace)) _ _).symm).trans
+    (totalIsoProdRight_hom_fst_apply P _).symm
 
 /-- **The contraction of the Borel total pair onto the section at $e$**: the homotopy of maps of
 pairs from the projection $E(Y) \to Y$ followed by the section $y \mapsto (y, e)$ to the
 identity of $(E(Y), E(Y'))$, which contracts the second factor $ES^1$ to $e$ and does not move
-the first. -/
+the first. It is the homotopy `TopPair.prodRightHomotopy` of the product pair, read on
+$(E(Y), E(Y'))$ through `totalIsoProdRight`. -/
 def projHomotopy :
     TopPair.Homotopy (forget.map (proj.app P) ≫ projSection P e) (𝟙 (forget.obj (total.obj P))) :=
-  TopPair.Homotopy.ofHomotopyFst (A := totalSubset P)
-    ((totalSpaceContraction P e).cast
-      (ContinuousMap.ext fun x ↦ (proj_app_comp_projSection_fst_apply P e x).symm)
-      (ContinuousMap.ext fun x ↦
-        (ConcreteCategory.congr_hom (TopPair.Hom.fst_id (forget.obj (total.obj P))) x).symm))
-    fun _ s ↦ (mem_totalSubset_iff _).2 ((mem_totalSubset_iff s.val).1 s.property)
+  (TopPair.Homotopy.ofEq (proj_app_comp_projSection_eq P e)).trans <|
+    ((TopPair.Homotopy.refl (totalIsoProdRight P).hom).comp
+      (((TopPair.ofSubset (Set.range (forget.obj P).map)).prodRightHomotopy
+          (TopCat.of (ULift.{u} circleUniversalSpace)) (ULift.up e)).comp
+        (TopPair.Homotopy.refl (totalIsoProdRight P).inv))).trans
+      (.ofEq ((congrArg (· ≫ (totalIsoProdRight P).hom) (Category.comp_id _)).trans
+        (totalIsoProdRight P).inv_hom_id))
 
 /-- On ambient spaces, the contraction does not move the first coordinate. -/
 @[simp]
 theorem projHomotopy_fst_apply_fst (p : unitInterval × (forget.obj (total.obj P)).fst) :
     ((projHomotopy P e).fst p : totalSpace P).1 = (p.2 : totalSpace P).1 := by
-  -- The contraction `totalSpaceContraction` is private to this file and fixes the first factor
-  -- by definition.
-  have h : (projHomotopy P e).fst p = totalSpaceContraction P e p :=
-    (TopPair.Homotopy.ofHomotopyFst_fst_apply _ _ p).trans
-      (ContinuousMap.Homotopy.cast_apply _ _ _ p)
-  exact (congrArg (fun x : totalSpace P ↦ x.1) h).trans rfl
+  -- Each of the three pieces of the homotopy fixes the first coordinate.
+  rw [projHomotopy, TopPair.Homotopy.trans_fst, ContinuousMap.Homotopy.trans_apply]
+  split_ifs
+  · rw [TopPair.Homotopy.ofEq_fst_apply]
+    exact (congrArg Prod.fst (projSection_fst_apply P e _)).trans (proj_app_fst_apply _)
+  · rw [TopPair.Homotopy.trans_fst, ContinuousMap.Homotopy.trans_apply]
+    split_ifs
+    · exact ((congrArg Prod.fst (totalIsoProdRight_hom_fst_apply P _)).trans
+        (TopPair.prodRightHomotopy_fst_apply_fst _ _ _ _)).trans
+        (congrArg Prod.fst (totalIsoProdRight_inv_fst_apply P _))
+    · -- The last piece is the constant homotopy of `totalIsoProdRight` followed by its inverse.
+      rw [TopPair.Homotopy.ofEq_fst_apply]
+      exact (congrArg Prod.fst (totalIsoProdRight_hom_fst_apply P _)).trans
+        (congrArg Prod.fst (totalIsoProdRight_inv_fst_apply P _))
 
 /-! ### The chain homotopy equivalence -/
 
@@ -174,10 +225,7 @@ def projChainHomotopyEquiv :
       ((forget.obj P).singularChainComplex R) :=
   TopPair.singularChainComplexHomotopyEquiv (forget.map (proj.app P)) (projSection P e)
     (projHomotopy P e)
-    (by
-      -- The constant homotopy, transported along the identity `s ≫ p = 𝟙`.
-      rw [projSection_comp_proj_app]
-      exact .refl _)
+    (.ofEq (projSection_comp_proj_app P e))
     R
 
 @[simp]
