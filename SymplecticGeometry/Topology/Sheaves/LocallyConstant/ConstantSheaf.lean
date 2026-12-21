@@ -61,8 +61,7 @@ sheafification of presheaves of modules on `X`.
 
 ## References
 
-* R. Hartshorne, *Algebraic Geometry*, Graduate Texts in Mathematics 52, Springer, 1977,
-  Chapter II, §1 and Exercise 1.1.
+* [R. Hartshorne, *Algebraic Geometry*, Section II.1 and Exercise II.1.1][Hartshorne1977]
 -/
 
 public section

@@ -168,7 +168,7 @@ chart as the sum, in the model space, of their images in the range and the kerne
 theorem addL_apply_eq_add [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (x : B.stable × B.unstable) :
     B.addL x = (B.stableEquivRange x.1 : E) + B.unstableEquivKer x.2 := by
-  simp
+  simp [addL_apply]
 
 /-- The map `B.addL` from `B.stable × B.unstable` to the model space is the decomposition
 `range P × ker P ≃ E` of the projection `P`, after the identifications `stableEquivRange` and

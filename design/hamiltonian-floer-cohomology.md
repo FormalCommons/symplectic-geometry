@@ -62,7 +62,7 @@ part's design file once it is merged.
   (`TauCeti.not_isAdaptedPseudoGradient_sq_real_neg_mgradient`), so Tau
   Ceti's `IsMorseSmale`, which takes an `IsAdaptedPseudoGradient` proof,
   cannot state the hypothesis of `EZVVT`. The hypothesis is
-  `IsMorseSmaleGradient g f` of `Morse/Gradient/Basic.lean` (Decision
+  `IsMorseSmaleGradient g f` of `Morse/Gradient/MorseSmale.lean` (Decision
   10), stated with the flow of $-\nabla f$ alone.
 - **The group $\pi$ and the ring $\mathbb Q[[\pi]]$.** $\pi$ is Tau Ceti's
   `TauCeti.sphericalClasses M 1`
@@ -219,7 +219,7 @@ part's design file once it is merged.
     holds for every compatible `J` and every Morse $H_0$ whose negative
     gradient for $g_J$ is Morse–Smale, so its hypothesis is stated in that
     generality, with `IsMorseSmaleGradient`
-    (`Morse/Gradient/Basic.lean`), and no entry in `ERRATA.md` is
+    (`Morse/Gradient/MorseSmale.lean`), and no entry in `ERRATA.md` is
     needed. At such a vertex $-\nabla_{g_J}H_0$ is in general not an
     adapted pseudo-gradient, so Tau Ceti's broken trajectory spaces
     (`TauCeti.IsAdaptedPseudoGradient.morseBrokenTrajectorySpace`) and
@@ -280,7 +280,7 @@ orientations `𝔬 : TauCeti.MorseOrientation f X`:
 The issue that writes this file may split it into the sublevel step and
 the identification of the connecting maps with the trajectory counts.
 
-### `Geometry/Manifold/Morse/Gradient/Basic.lean`
+### `Geometry/Manifold/Morse/Gradient/MorseSmale.lean`
 
 Morse theory only (Decision 10). For a smooth function `f` on a compact
 boundaryless manifold with a smooth Riemannian metric, the field
@@ -837,7 +837,7 @@ replaces them by those issues once they exist. Sizes are estimates.
 |---|---|---|---|---|
 | 1 | The rank of homology; the milestone `V8GAY` | `HomologyRank.lean` | — | 150 |
 | 2 | Morse homology and singular homology (may be split) | `Morse/SingularCohomology.lean` | — | 900 |
-| 3 | Morse–Smale negative gradients | `Morse/Gradient/Basic.lean` | — | 200 |
+| 3 | Morse–Smale negative gradients | `Morse/Gradient/Basic.lean`, `Morse/Gradient/MorseSmale.lean` | — | 200 |
 | 4 | Stable and unstable manifolds, broken trajectories and orientations of a negative gradient (may be split) | `Morse/GradientTrajectories.lean` | 3 | see its section |
 | 5 | The flow category diagram of trajectories | `Cohomology/Diagram.lean` | P70 `Basic.lean`, P73 | 500 |
 | 6 | Linear theory of the gluing | `Gluing/Linear.lean` | P73 `Trajectory/` | 600 |

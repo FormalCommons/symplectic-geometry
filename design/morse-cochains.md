@@ -13,7 +13,7 @@ Morse–Smale metric. Its milestones are:
 
 | Item | Declaration | File |
 |---|---|---|
-| *The Morse–Smale condition for a gradient flow* (`GXJRG`, `39DVX@1`) | existing: `IsMorse 𝓘(ℝ, E) f ∧ IsMorseSmaleGradient g f`; the issue of `MorseSmaleMetric.lean` adds the milestone line to the docstring of `IsMorseSmaleGradient` | `Morse/Gradient/Basic.lean` (part 75) |
+| *The Morse–Smale condition for a gradient flow* (`GXJRG`, `39DVX@1`) | existing: `IsMorse 𝓘(ℝ, E) f ∧ IsMorseSmaleGradient g f`; the issue of `MorseSmaleMetric.lean` adds the milestone line to the docstring of `IsMorseSmaleGradient` | `Morse/Gradient/MorseSmale.lean` (part 75) |
 | *Existence of a Morse–Smale metric for a fixed Morse function* (`VSEHZ`, `WRD00@1`) | `exists_isMorseSmaleGradient` | `Morse/MorseSmaleMetric.lean` |
 | *The integral Morse differential squares to zero* (`0BGT2`, `DW9XC@3`) | `IsMorseSmaleGradient.morseCoboundaryAt_comp_morseCoboundaryAt`, `IsMorseSmaleGradient.morseUnaryAt_comp_morseUnaryAt`, `IsMorseSmaleGradient.morseCochainComplex`, `IsMorseSmaleGradient.morseUnaryCochainComplex` | `Gradient/Cochain/Square.lean` |
 | *Comparing the Morse unary operation with Tau Ceti for adapted fields* (`CH30X`, `CH30X@3`) | `IsMorseSmaleGradient.adaptedCochainEquiv_morseUnaryAt`, `IsMorseSmaleGradient.adaptedCochainIso` | `Gradient/Cochain/Adapted.lean` |
@@ -219,7 +219,7 @@ Under `Gradient/`, next to part 75's files on the same flow:
   `exists_isMorseSmale_perturb`, which perturbs a potential on a vector
   space; the proof does not use it.
 - The milestone line of `GXJRG` goes into the docstring of
-  `IsMorseSmaleGradient`, in `Morse/Gradient/Basic.lean`, read as
+  `IsMorseSmaleGradient`, in `Morse/Gradient/MorseSmale.lean`, read as
   `IsMorse 𝓘(ℝ, E) f ∧ IsMorseSmaleGradient g f`: `39DVX@1` asks for a
   Morse function, which `IsMorseSmaleGradient` does not include.
 
@@ -417,7 +417,7 @@ Riemannian bundle of `g`, `h : IsMorseSmaleGradient g f`, and
 the proof of `hX.IsMorseSmale` that the first lemma derives from `h`.
 
 - `TauCeti.IsAdaptedPseudoGradient.isMorseSmaleGradient_iff`
-  (`Morse/Gradient/Basic.lean`, existing):
+  (`Morse/Gradient/MorseSmale.lean`, existing):
   `IsMorseSmaleGradient g f ↔ hX.IsMorseSmale`, for any `hX`.
 - `IsMorseSmaleGradient.trajectorySign_eq_neg_weberSign`: Tau Ceti's
   `trajectorySign` of `𝔬` at a point of a rigid trajectory is
