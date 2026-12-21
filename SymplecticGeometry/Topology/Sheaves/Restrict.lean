@@ -1087,6 +1087,23 @@ lemma sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIso_hom (F : X.She
       (f ≫ (hs.sheafRestrictPushforwardIso G).hom)) = f :=
   Opens.sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIso_hom ⟨s, hs⟩ F G f
 
+section Stalks
+
+variable {C : Type*} [Category.{u} C] [Limits.HasColimits C]
+
+/-- Let `F` be a sheaf on `X` and `x` a point of `X`, not necessarily in `s`. If every open
+neighbourhood of `x` contains an open neighbourhood `V` of `x` on which the restriction map of `F`
+from `V` to `V ⊓ ⟨s, hs⟩` is an isomorphism, then the unit `F ⟶ ι_* ι^* F` of
+`IsOpen.sheafRestrictPushforwardAdjunction` induces an isomorphism on the stalks at `x`. -/
+theorem isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app (F : TopCat.Sheaf C X)
+    {x : X} (h : ∀ W : Opens X, x ∈ W → ∃ V ≤ W, x ∈ V ∧
+      IsIso (F.presheaf.map (homOfLE (inf_le_left : V ⊓ ⟨s, hs⟩ ≤ V)).op)) :
+    IsIso ((TopCat.Presheaf.stalkFunctor C x).map
+      ((hs.sheafRestrictPushforwardAdjunction C).unit.app F).hom) :=
+  Opens.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app ⟨s, hs⟩ F h
+
+end Stalks
+
 variable {V : Opens X} (h : s ⊆ V)
 
 /-- For an open subset `s` of `X` and an open `V ⊇ s`, restricting to `V` the pushforward of a
