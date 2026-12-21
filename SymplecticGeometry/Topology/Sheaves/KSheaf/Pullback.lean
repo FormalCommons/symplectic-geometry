@@ -62,6 +62,9 @@ This is the analogue, for injective maps, of the comparison for open embeddings
 * `stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_map_comp_inv_app`: for a
   morphism `α : f^* G ⟶ g^* H` of pulled-back K-sheaves, the morphism of sheaf pullbacks that it
   gives, on stalks at `x`, read in the same way, is the component of `α` on `{x}`.
+* `TopCat.Sheaf.stalkFunctor_map_pullbackObjIsoOfKSheafPullbackIso_hom_comp_sheafStalkIso_hom`:
+  the same for the isomorphism `pullbackObjIsoOfKSheafPullbackIso hf hg e` and the component of
+  `e` on `{x}`.
 
 ## References
 
@@ -404,6 +407,28 @@ theorem stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_map_com
   refine (whisker_eq _ (KSheaf.sheafStalkIso_hom_naturality_assoc _ _ _)).trans ?_
   refine ((Category.assoc _ _ _).symm.trans (Pf =≫ _)).trans ?_
   exact (Category.assoc _ _ _).trans (Category.assoc _ _ _)
+
+/-- Let `f : X ⟶ Y` and `g : X ⟶ Z` be injective continuous maps of locally compact Hausdorff
+spaces, and `e : f^* G ≅ g^* H` an isomorphism between the pullbacks of K-sheaves `G` on `Y` and
+`H` on `Z`. On stalks at a point `x`, read through `TopCat.Sheaf.stalkPullbackIso` and
+`TopCat.KSheaf.sheafStalkIso` as a map `G({f x}) ⟶ H({g x})`,
+`pullbackObjIsoOfKSheafPullbackIso hf hg e` is the map of `G` along `f({x}) = {f x}`, then the
+component of `e` on `{x}`, then the map of `H` along `g({x}) = {g x}`. -/
+@[reassoc]
+theorem stalkFunctor_map_pullbackObjIsoOfKSheafPullbackIso_hom_comp_sheafStalkIso_hom
+    (e : (KSheaf.pullback f hf).obj G ≅ (KSheaf.pullback g hg).obj H) (x : X) :
+    (Presheaf.stalkFunctor C x).map (pullbackObjIsoOfKSheafPullbackIso hf hg e).hom.hom ≫
+      (stalkPullbackIso _ g ((sheafEquivKSheaf C Z).inverse.obj H) x).inv ≫
+      (KSheaf.sheafStalkIso H (g x)).hom =
+    (stalkPullbackIso _ f ((sheafEquivKSheaf C Y).inverse.obj G) x).inv ≫
+      (KSheaf.sheafStalkIso G (f x)).hom ≫
+      G.obj.map (eqToHom (congrArg op (Compacts.map_singleton f.hom.continuous x).symm)) ≫
+      e.hom.hom.app (op {x}) ≫
+      H.obj.map (eqToHom (congrArg op (Compacts.map_singleton g.hom.continuous x))) := by
+  rw [pullbackObjIsoOfKSheafPullbackIso_def, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom,
+    Iso.app_hom, Iso.app_inv, Functor.mapIso_hom]
+  exact stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_map_comp_inv_app
+    hf hg e.hom x
 
 end Sheaf
 
