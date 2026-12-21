@@ -77,14 +77,14 @@ component collapsed along `e` is collapsed along `e'`, and by symmetry the conve
 With the same components collapsed, forgetting along the two embeddings gives isomorphic trees
 once only `x⁻` and `x⁺` are kept, by an isomorphism that commutes with the two contractions
 (`TreeCurve.exists_iso_reindex_forget_of_isContractedBy_iff`). Read through `f₁` and `f₂` with
-the extra marks forgotten, it is an isomorphism `ι` of the domains of the two limits. Let `z` be
-a point of the punctured domain of the first limit that is not the image of a node of `C` or of
-`x⁻`, `x⁺`. It is the image of a point `ζ` of `C`, and points of the domains of the `ys ν` tend to
-`ζ`; along them `w` of the `ys ν` tends both to `w` of the first limit at `z` and to `w` of the
-second at `ι z`, which are therefore equal, `M` being Hausdorff. The remaining points are finitely
-many, and cofinite sets are dense in the glued curve of a tree
-(`TreeCurve.dense_compl_of_finite`), so by continuity `ι` is an isomorphism of trajectories
-(`MarkedTrajectory.nonempty_hom_toTrajectory`).
+the extra marks forgotten, it is an isomorphism `ι` of the domains of the two limits
+(`MarkedTrajectory.domainIsoOfReindexIso`). Let `z` be a point of the punctured domain of the
+first limit that is not the image of a node of `C` or of `x⁻`, `x⁺`. It is the image of a point
+`ζ` of `C`, and points of the domains of the `ys ν` tend to `ζ`; along them `w` of the `ys ν`
+tends both to `w` of the first limit at `z` and to `w` of the second at `ι z`, which are therefore
+equal, `M` being Hausdorff. The remaining points are finitely many, and the glued curve of a tree
+is a perfect space, in which cofinite sets are dense, so by continuity (`Continuous.ext_on`) `ι`
+is an isomorphism of trajectories (`MarkedTrajectory.nonempty_hom_toTrajectory`).
 
 ## Main results
 
@@ -117,7 +117,8 @@ many, and cofinite sets are dense in the glued curve of a tree
 
 * [J. Pardon, *Contact homology and virtual fundamental cycles*][Pardon2019], Lemma 2.26: the
   idea of its proof of putting the added marks of two markings of one domain together, here for
-  a sequence of domains, after passing to a subsequence along which the pattern is fixed.
+  a sequence of domains, after passing to a subsequence along which the pattern is fixed; and the
+  end of that proof, which compares the two limits and finds them isomorphic.
 -/
 
 public section
@@ -553,25 +554,7 @@ theorem nonempty_hom_toTrajectory {ys : ℕ → MarkedTrajectory σ p q k}
     (isContractedBy_iff_isContractedBy hys hys' hx₁ hx₂ hd f₁ f₂) .inl .inl
     (Function.Embedding.ext fun _ ↦ rfl)
   -- Read through `f₁` and `f₂`, it is an isomorphism `ι` of the domains of `x₁` and `x₂`.
-  let F := ((f₁.reindex .inl).symm.trans g).trans (f₂.reindex .inl)
-  obtain ⟨ι, hιF⟩ : ∃ ι : x₁.domain.toTreeCurve.Iso x₂.domain.toTreeCurve, ι.toIso = F.toIso :=
-    ⟨TreeCurve.Iso.mk' F.toIso fun l ↦ by
-      have h := TreeCurve.Iso.apply_point F l
-      simp only [TreeCurve.marking_point_reindex,
-        Function.Embedding.inl_apply, marking_point_inl] at h
-      rwa [← NodalGluing.AuxiliaryIso.coe_toIso] at h, TreeCurve.Iso.toIso_mk' ..⟩
-  have hF (ζ : NodalGluing.GluedCurve C.data) :
-      F.toIso.gluedCurveHomeomorph
-          ((f₁.reindex .inl).toIso.gluedCurveHomeomorph (C.contraction (markLabelEmbedding e) ζ)) =
-        (f₂.reindex .inl).toIso.gluedCurveHomeomorph
-          (C.contraction (markLabelEmbedding e') ζ) := by
-    rw [← hg ζ, NodalGluing.AuxiliaryIso.toIso_trans, NodalGluing.AuxiliaryIso.toIso_trans,
-      NodalGluing.AuxiliaryIso.toIso_symm, NodalGluing.Iso.gluedCurveHomeomorph_trans,
-      NodalGluing.Iso.gluedCurveHomeomorph_trans, Homeomorph.trans_apply, Homeomorph.trans_apply,
-      NodalGluing.Iso.gluedCurveHomeomorph_symm]
-    exact congrArg
-      (fun y ↦ (f₂.reindex .inl).toIso.gluedCurveHomeomorph (g.toIso.gluedCurveHomeomorph y))
-      (Homeomorph.symm_apply_apply _ _)
+  set ι := x₁.domainIsoOfReindexIso (((f₁.reindex .inl).symm.trans g).trans (f₂.reindex .inl))
   refine ⟨⟨ι, fun z ↦ ?_⟩⟩
   -- The points of the punctured domain of `x₁` that are images of points of `C` neither nodes
   -- nor `x⁻`, `x⁺`: there `w` of `x₁` and `w` of `x₂` through `ι` are limits of `w` of the `ys ν`
@@ -592,23 +575,21 @@ theorem nonempty_hom_toTrajectory {ys : ℕ → MarkedTrajectory σ p q k}
     refine tendsto_nhds_unique
       (tendsto_map_of_tendsto_toCurve_contraction hys' f₂ hx₂ hzs ?_)
       (tendsto_map_of_tendsto_toCurve_contraction hys f₁ hx₁ hzs hζ.symm)
-    rw [TrajectoryDomain.coe_puncturedHomeomorph_apply, hιF, ← hζ, Function.comp_apply]
-    have h := hF ζ
-    rw [TreeCurve.Iso.toIso_reindex, TreeCurve.Iso.toIso_reindex] at h
-    -- The glued curves of the reindexed domains are those of the domains.
-    exact h
+    rw [TrajectoryDomain.coe_puncturedHomeomorph_apply, ← hζ, Function.comp_apply,
+      gluedCurveHomeomorph_domainIsoOfReindexIso_trans, hg]
   -- `B` is finite, so the points off `B` are dense in the punctured domain, and both sides are
   -- continuous.
   have hB : B.Finite :=
     ((NodalGluing.nodeSet_finite (d := C.data)).union (Set.finite_range _)).image _
+  -- Stated by hand: through the `∀ x` of the density lemma, the search for this instance exceeds
+  -- the size limit of instance answers, `x₁.domain.data` being a large term.
+  have : PerfectSpace (NodalGluing.GluedCurve x₁.domain.data) := inferInstance
+  have hBc : Dense Bᶜ := by simpa [Set.compl_eq_univ_sdiff] using dense_univ.sdiff_finite hB
   have hden : Dense (Subtype.val ⁻¹' Bᶜ : Set x₁.domain.punctured) :=
-    (x₁.domain.toTreeCurve.dense_compl_of_finite hB).preimage
-      x₁.domain.punctured.isOpen.isOpenMap_subtypeVal
-  have hcl : IsClosed {y : x₁.domain.punctured |
-      x₂.map (TrajectoryDomain.puncturedHomeomorph ι y) = x₁.map y} :=
-    isClosed_eq (x₂.continuous_map.comp (TrajectoryDomain.puncturedHomeomorph ι).continuous)
-      x₁.continuous_map
-  exact closure_minimal (fun y hy ↦ hgood y hy) hcl (hden.closure_eq ▸ Set.mem_univ z)
+    hBc.preimage x₁.domain.punctured.isOpen.isOpenMap_subtypeVal
+  exact congrFun (Continuous.ext_on hden
+    (x₂.continuous_map.comp (TrajectoryDomain.puncturedHomeomorph ι).continuous)
+    x₁.continuous_map hgood) z
 
 /-- **The two marked limits have the same trajectory class.** Under the hypotheses of
 `nonempty_hom_toTrajectory`, forgetting the extra marks of the classes of `x₁` and `x₂` gives the
