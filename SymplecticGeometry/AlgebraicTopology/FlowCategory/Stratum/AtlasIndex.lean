@@ -595,7 +595,7 @@ namespace atlasIndex
 variable {Abar} {s s' s'' : Stratum t}
 
 /-- The place of an index over `s`, a place above `s`. -/
-@[expose] def place (a : atlasIndex Abar s) : t.Place := a.fst.val
+def place (a : atlasIndex Abar s) : t.Place := a.fst.val
 
 lemma place_def (a : atlasIndex Abar s) : a.place = a.fst.val := (rfl)
 
@@ -616,7 +616,7 @@ protected lemma ext {a b : atlasIndex Abar s} (h : a.place = b.place) (h' : a.sn
 variable (Abar) in
 /-- For strata `s ≤ s'`, the index set over `s'` is a part of that over `s`, since the places
 above `s'` lie above `s` (`Stratum.placesAbove_anti`). -/
-@[expose] def inclusion (hst : s ≤ s') : atlasIndex Abar s' ↪ atlasIndex Abar s :=
+def inclusion (hst : s ≤ s') : atlasIndex Abar s' ↪ atlasIndex Abar s :=
   .sigmaMap ⟨Set.inclusion (placesAbove_anti hst), Set.inclusion_injective _⟩ fun _ ↦ .refl _
 
 @[simp]
@@ -625,25 +625,19 @@ lemma place_inclusion (hst : s ≤ s') (a : atlasIndex Abar s') :
 
 @[simp]
 lemma snd_inclusion (hst : s ≤ s') (a : atlasIndex Abar s') :
-    (inclusion Abar hst a).snd = a.snd := (rfl)
+    (inclusion Abar hst a).snd = cast (by simp only [← place_def, place_inclusion]) a.snd :=
+      (rfl)
 
 @[simp]
 lemma inclusion_refl : inclusion Abar (le_refl s) = .refl _ := by
-  -- `simp` leaves `a.snd ≍ a.snd` at two types that agree only up to unfolding `inclusion`;
-  -- `rfl` closes it
-  ext a : 2
-  · simp
-  · simp
-    rfl
+  ext a : 1
+  rw [Function.Embedding.refl_apply]
+  ext : 1 <;> simp
 
 @[simp]
 lemma inclusion_inclusion (hst : s ≤ s') (hst' : s' ≤ s'') (a : atlasIndex Abar s'') :
     inclusion Abar hst (inclusion Abar hst' a) = inclusion Abar (hst.trans hst') a := by
-  -- as in `inclusion_refl`, `rfl` closes `a.snd ≍ a.snd` at definitionally equal types
-  ext : 1
-  · simp
-  · simp
-    rfl
+  ext : 1 <;> simp
 
 lemma inclusion_trans (hst : s ≤ s') (hst' : s' ≤ s'') :
     (inclusion Abar hst').trans (inclusion Abar hst) = inclusion Abar (hst.trans hst') :=
@@ -661,7 +655,7 @@ variable (Abar) in
 and strata `s` of `t'` and `u` of `t` such that `Triple.Place.map f hf` carries the places above
 `s` to places above `u`, the index set over `s` is a part of that over `u`: a place is carried
 along `f` (`Triple.Place.map`), and keeps its triple (`Triple.Place.triple_map`). -/
-@[expose] def map (hs : Set.MapsTo (Triple.Place.map f hf) s.placesAbove u.placesAbove) :
+def map (hs : Set.MapsTo (Triple.Place.map f hf) s.placesAbove u.placesAbove) :
     atlasIndex Abar s ↪ atlasIndex Abar u :=
   .sigmaMap (Function.Embedding.subtypeMap ⟨_, Triple.Place.map_injective f hf⟩ hs)
     fun x ↦ (Equiv.cast (congrArg Abar (Triple.Place.triple_map f hf x.val).symm)).toEmbedding
@@ -675,18 +669,14 @@ lemma place_map (a : atlasIndex Abar s) :
 @[simp]
 lemma snd_map (a : atlasIndex Abar s) :
     (map Abar f hf hs a).snd =
-      cast (congrArg Abar (Triple.Place.triple_map f hf a.place).symm) a.snd := (rfl)
+      cast (by simp only [← place_def, place_map, Triple.Place.triple_map]) a.snd := (rfl)
 
 /-- The inclusion along an embedding of simplices commutes with the inclusions for larger
 strata. -/
 lemma map_inclusion (hs' : Set.MapsTo (Triple.Place.map f hf) s'.placesAbove u'.placesAbove)
     (hss' : s ≤ s') (huu' : u ≤ u') (a : atlasIndex Abar s') :
     map Abar f hf hs (inclusion Abar hss' a) = inclusion Abar huu' (map Abar f hf hs' a) := by
-  -- as in `inclusion_refl`, `rfl` closes `a.snd ≍ a.snd` at definitionally equal types
-  ext : 1
-  · simp
-  · simp
-    rfl
+  ext : 1 <;> simp
 
 end map
 
@@ -697,7 +687,7 @@ variable {t' t₁ t₂ : Triple P} {k : ℕ}
 variable (Abar) in
 /-- The index set over a stratum `s` of the source of a face map `h` is a part of that over
 `s.face h`: a place above `s` is carried into `t` along `h`, and keeps its triple. -/
-@[expose] def faceInclusion (h : t.IsFace k t') (s : Stratum t') :
+def faceInclusion (h : t.IsFace k t') (s : Stratum t') :
     atlasIndex Abar s ↪ atlasIndex Abar (s.face h) :=
   map Abar h.emb h.face_emb (mapsTo_face_placesAbove h s)
 
@@ -711,7 +701,8 @@ lemma place_faceInclusion (h : t.IsFace k t') (s : Stratum t') (a : atlasIndex A
 @[simp]
 lemma snd_faceInclusion (h : t.IsFace k t') (s : Stratum t') (a : atlasIndex Abar s) :
     (faceInclusion Abar h s a).snd =
-      cast (congrArg Abar (Triple.Place.triple_face h a.place).symm) a.snd := (rfl)
+      cast (by simp only [← place_def, place_faceInclusion, Triple.Place.triple_face]) a.snd :=
+        (rfl)
 
 /-- The inclusion along a face map commutes with the inclusions for larger strata. -/
 lemma faceInclusion_inclusion (h : t.IsFace k t') {s s' : Stratum t'} (hst : s ≤ s')
@@ -725,14 +716,14 @@ lemma faceInclusion_inclusion (h : t.IsFace k t') {s s' : Stratum t'} (hst : s �
 variable (Abar) in
 /-- The index set over a stratum `s₁` of the first source of a product map `h` is a part of that
 over `prod h s₁ s₂`. -/
-@[expose] def prodLeft (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂) :
+def prodLeft (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂) :
     atlasIndex Abar s₁ ↪ atlasIndex Abar (prod h s₁ s₂) :=
   map Abar h.embLeft h.face_embLeft (mapsTo_prodLeft_placesAbove h s₁ s₂)
 
 variable (Abar) in
 /-- The index set over a stratum `s₂` of the second source of a product map `h` is a part of
 that over `prod h s₁ s₂`. -/
-@[expose] def prodRight (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂) :
+def prodRight (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂) :
     atlasIndex Abar s₂ ↪ atlasIndex Abar (prod h s₁ s₂) :=
   map Abar h.embRight h.face_embRight (mapsTo_prodRight_placesAbove h s₁ s₂)
 
@@ -755,7 +746,8 @@ lemma place_prodLeft (a : atlasIndex Abar s₁) :
 @[simp]
 lemma snd_prodLeft (a : atlasIndex Abar s₁) :
     (prodLeft Abar h s₁ s₂ a).snd =
-      cast (congrArg Abar (Triple.Place.triple_prodLeft h a.place).symm) a.snd := (rfl)
+      cast (by simp only [← place_def, place_prodLeft, Triple.Place.triple_prodLeft]) a.snd :=
+        (rfl)
 
 @[simp]
 lemma place_prodRight (a : atlasIndex Abar s₂) :
@@ -764,7 +756,8 @@ lemma place_prodRight (a : atlasIndex Abar s₂) :
 @[simp]
 lemma snd_prodRight (a : atlasIndex Abar s₂) :
     (prodRight Abar h s₁ s₂ a).snd =
-      cast (congrArg Abar (Triple.Place.triple_prodRight h a.place).symm) a.snd := (rfl)
+      cast (by simp only [← place_def, place_prodRight, Triple.Place.triple_prodRight]) a.snd :=
+        (rfl)
 
 /-- An index from the first source and one from the second have different places
 (`Stratum.prodLeft_ne_prodRight`). -/
