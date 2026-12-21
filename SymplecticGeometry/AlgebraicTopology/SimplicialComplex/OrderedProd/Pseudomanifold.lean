@@ -75,6 +75,8 @@ is `simplex univ` (`PreAbstractSimplicialComplex.simplex_univ`), the product of 
 * `PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProd_iff`,
   `PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProdLex_iff`: the boundary
   subcomplex of the product.
+* `PreAbstractSimplicialComplex.pseudomanifoldBoundary_orderedProdLex`: the same, as an equality
+  of families of faces.
 * `PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProdLex_simplex_iff`: the
   boundary subcomplex of the product with a simplex.
 * `PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProdLex_top_iff`: the
@@ -405,6 +407,26 @@ theorem mem_pseudomanifoldBoundary_orderedProdLex_iff (hK : K.IsPure k) (hL : L.
           (σ.image ofLex).image Prod.snd ∈ L.pseudomanifoldBoundary l) := by
   rw [mem_pseudomanifoldBoundary_orderedProdLex_iff_image_ofLex,
     mem_pseudomanifoldBoundary_orderedProd_iff hK hL, mem_orderedProdLex_iff]
+
+/-- If `K` is pure of dimension `k` and `L` pure of dimension `l`, the boundary subcomplex of
+`K.orderedProdLex L`, as a pseudomanifold of dimension `k + l`, is the union of
+`(K.pseudomanifoldBoundary k).orderedProdLex L` and `K.orderedProdLex (L.pseudomanifoldBoundary l)`.
+-/
+theorem pseudomanifoldBoundary_orderedProdLex (hK : K.IsPure k) (hL : L.IsPure l) :
+    (K.orderedProdLex L).pseudomanifoldBoundary (k + l) =
+      (K.pseudomanifoldBoundary k).orderedProdLex L ⊔
+        K.orderedProdLex (L.pseudomanifoldBoundary l) := by
+  refine SetLike.ext fun σ => ?_
+  rw [mem_sup, mem_pseudomanifoldBoundary_orderedProdLex_iff hK hL]
+  refine ⟨fun ⟨hσ, h⟩ => ?_, fun h => ?_⟩
+  · have hσ' := (mem_orderedProdLex_iff_of_mem hσ).mp hσ
+    exact h.imp (fun h => (mem_orderedProdLex_iff_of_mem hσ).mpr ⟨h, hσ'.2⟩)
+      fun h => (mem_orderedProdLex_iff_of_mem hσ).mpr ⟨hσ'.1, h⟩
+  · rcases h with h | h
+    · exact ⟨orderedProdLex_mono (pseudomanifoldBoundary_le _ _) le_rfl h,
+        Or.inl ((mem_orderedProdLex_iff_of_mem h).mp h).1⟩
+    · exact ⟨orderedProdLex_mono le_rfl (pseudomanifoldBoundary_le _ _) h,
+        Or.inr ((mem_orderedProdLex_iff_of_mem h).mp h).2⟩
 
 
 /-- If `K` is pure of dimension `k` and `V` has `l + 1` elements, the boundary subcomplex of
