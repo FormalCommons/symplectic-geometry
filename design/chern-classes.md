@@ -31,9 +31,9 @@ $h$ and its value of $c_1(T\mathbb CP^{n-1})$ follow Bott–Tu, §20 and
 Example 21.13, and the Whitney formula for $c_1$ Hatcher [Hatcher2017],
 Theorem 3.2.
 
-All statements about Tau Ceti and Mathlib below were checked against the
-versions pinned when this file was written (Tau Ceti `e0e414ce5752`), as
-for `DESIGN.md`. Tau Ceti paths are relative to
+All statements about Tau Ceti and Mathlib below were checked, when they
+were written, against the versions then pinned: at first Tau Ceti
+`e0e414ce5752`, as for `DESIGN.md`. Tau Ceti paths are relative to
 `.lake/packages/TauCeti/TauCeti/`.
 
 ## The decisions

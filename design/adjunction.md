@@ -10,9 +10,9 @@ Milnor–Stasheff, *Characteristic Classes*, §14 (the top Chern class of a
 complex bundle is the Euler class of its realification, oriented by the
 complex structure), through *First Chern number*.
 
-All statements about Tau Ceti and Mathlib below were checked against the
-versions pinned when this file was written (Tau Ceti `e0e414ce5752`), as
-for `DESIGN.md`. Tau Ceti paths are relative to
+All statements about Tau Ceti and Mathlib below were checked, when they
+were written, against the versions then pinned: at first Tau Ceti
+`e0e414ce5752`, as for `DESIGN.md`. Tau Ceti paths are relative to
 `.lake/packages/TauCeti/TauCeti/`, and paths of new files are under
 `SymplecticGeometry/`.
 

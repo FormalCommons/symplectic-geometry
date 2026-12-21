@@ -25,9 +25,9 @@ alone, which `F4NH9` contains. The compactness theorems of BEHWZ and
 Pardon2019 give compact moduli spaces and finitely many nonempty types
 below an energy bound, which `Compactness.lean` states.
 
-All Tau Ceti declarations named below were checked against Tau Ceti
-`ee9a02b7a01f`, the version pinned when this file was written, and its
-Mathlib. Paths of Tau Ceti files are
+All Tau Ceti declarations named below were checked, when they were added
+here, against the versions then pinned: at first Tau Ceti
+`ee9a02b7a01f` and its Mathlib. Paths of Tau Ceti files are
 relative to `.lake/packages/TauCeti/TauCeti/`; the library's files are under
 `SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/`, and their
 declarations are in the namespace `SymplecticGeometry.Floer`.

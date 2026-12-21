@@ -15,9 +15,9 @@ Theorem 6.24 (tubular neighbourhoods); A. Hatcher, *Algebraic Topology*,
 (`design/chern-classes.md`), whose sources are Bott–Tu [BottTu1982], §20, and
 Milnor–Stasheff.
 
-All statements about Tau Ceti and Mathlib below were checked against the
-versions pinned when this file was written (Tau Ceti `e0e414ce5752`), as
-for `DESIGN.md`. Tau Ceti paths are relative to
+All statements about Tau Ceti and Mathlib below were checked, when they
+were written, against the versions then pinned: at first Tau Ceti
+`e0e414ce5752`, as for `DESIGN.md`. Tau Ceti paths are relative to
 `.lake/packages/TauCeti/TauCeti/`, and paths of new files are under
 `SymplecticGeometry/`.
 

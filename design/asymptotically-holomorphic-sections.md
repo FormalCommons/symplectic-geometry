@@ -29,8 +29,9 @@ ed., Theorem 18.14 (the de Rham theorem by Mayer–Vietoris induction), and
 A. Hatcher, *Algebraic Topology*, §4.2–4.3 (the Hopf fibration and maps into
 $\mathbb CP^N$); module docstrings cite them in full.
 
-All statements about Tau Ceti and Mathlib below were checked against the
-versions pinned when this file was written (Tau Ceti `0651fdbae946`). Tau
+All statements about Tau Ceti and Mathlib below were checked, when they
+were written, against the versions then pinned: at first Tau Ceti
+`0651fdbae946`. Tau
 Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`.
 
 ## The decisions
