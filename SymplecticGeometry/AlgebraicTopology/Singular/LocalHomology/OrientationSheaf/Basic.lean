@@ -153,11 +153,9 @@ The section `Stalks` computes stalks. `SymplecticGeometry.orientationRelBoundary
 identifies the stalk of the relative sheaf at `x` with `Hₙ(M, M ∖ {x}; k)`, and
 `SymplecticGeometry.isZero_stalk_orientationRelBoundarySheaf` shows that it vanishes at the
 boundary points. `SymplecticGeometry.orientationSheafInteriorStalkIso` identifies the stalk of
-`orientationSheaf k M I` at a point `x` of the interior `M°` with `Hₙ(M°, M° ∖ {x}; k)`, and at
-such a point `SymplecticGeometry.orientationSheafRelBoundaryStalkIso` compares the stalks of the
-two sheaves through the excision map `Hₙ(M°, M° ∖ {x}; k) → Hₙ(M, M ∖ {x}; k)`. For a manifold
-without boundary, `SymplecticGeometry.orientationSheafStalkLocalHomologyIso` identifies the stalk
-at `x` with `Hₙ(M, M ∖ {x}; k)` through `orientationSheafIso` and
+`orientationSheaf k M I` at a point `x` of the interior `M°` with `Hₙ(M°, M° ∖ {x}; k)`. For a
+manifold without boundary, `SymplecticGeometry.orientationSheafStalkLocalHomologyIso` identifies
+the stalk at `x` with `Hₙ(M, M ∖ {x}; k)` through `orientationSheafIso` and
 `SymplecticGeometry.orientationKSheafStalkIso`, its analogue for the sheaf of the orientation
 K-sheaf. Each comes with a lemma that computes it on germs. Over a nontrivial ring `k`, a chart
 identifies these local homology groups with `k` (`TauCeti.nontrivial_localHomology_singleton`), so
@@ -1118,73 +1116,6 @@ theorem nontrivial_stalk_orientationSheaf_modelWithCornersSelf (x : M) :
   (orientationSheafStalkLocalHomologyIso k M x).toLinearEquiv.toEquiv.nontrivial
 
 end Boundaryless
-
-section Comparison
-
-variable {f : StrongDual ℝ E} [ChartedSpace {x : E | 0 ≤ f x} M]
-  (I : ModelWithCorners ℝ E {x : E | 0 ≤ f x})
-
-/-- At a point `x` of the interior `M°` of `M`, the stalks of the orientation sheaf of `M` and of
-the orientation sheaf relative to the boundary are isomorphic through excision: the map
-`Hₙ(M°, M° ∖ {x}; k) → Hₙ(M, M ∖ {x}; k)` that the inclusion of `M°` induces
-(`orientationSheafRelBoundaryStalkIso_hom`). -/
-def orientationSheafRelBoundaryStalkIso (hf : f ≠ 0) (x : I.interior M) :
-    (orientationSheaf k M I).presheaf.stalk x.val ≅
-      (orientationRelBoundarySheaf k M hf).presheaf.stalk x.val :=
-  orientationSheafInteriorStalkIso k M I x ≪≫
-    TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-      (I.isOpenEmbedding_subtypeVal_interior M) x _ ≪≫
-    (orientationRelBoundarySheafStalkIso k M hf x.val).symm
-
-/-- The isomorphism `orientationSheafRelBoundaryStalkIso` is `orientationSheafInteriorStalkIso`,
-followed by excision and the inverse of `orientationRelBoundarySheafStalkIso`. -/
-theorem orientationSheafRelBoundaryStalkIso_def (hf : f ≠ 0) (x : I.interior M) :
-    orientationSheafRelBoundaryStalkIso k M I hf x =
-      orientationSheafInteriorStalkIso k M I x ≪≫
-        TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-          (I.isOpenEmbedding_subtypeVal_interior M) x _ ≪≫
-        (orientationRelBoundarySheafStalkIso k M hf x.val).symm :=
-  (rfl)
-
-/-- The forward map of `orientationSheafRelBoundaryStalkIso` is the map of local homology at `x`
-that the inclusion of the interior induces, read through the two stalk isomorphisms. -/
-theorem orientationSheafRelBoundaryStalkIso_hom (hf : f ≠ 0) (x : I.interior M) :
-    (orientationSheafRelBoundaryStalkIso k M I hf x).hom =
-      (orientationSheafInteriorStalkIso k M I x).hom ≫
-        TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
-          (S := {x}) (T := {x.val})
-          (Subtype.val_injective.preimage_singleton x).subset
-          (Module.finrank ℝ E) ≫
-        (orientationRelBoundarySheafStalkIso k M hf x.val).inv := by
-  rw [orientationSheafRelBoundaryStalkIso_def, Iso.trans_hom, Iso.trans_hom,
-    TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal, Iso.symm_hom]
-
-/-- On germs, `orientationSheafRelBoundaryStalkIso` followed by
-`orientationRelBoundarySheafStalkIso` takes the component on `{x}` of a section over `U ∩ M°`
-in `Hₙ(M°, M° ∖ {x}; k)` and maps it to `Hₙ(M, M ∖ {x}; k)` by the inclusion of the interior. -/
-@[reassoc (attr := simp)]
-theorem germ_orientationSheafRelBoundaryStalkIso_hom_comp (hf : f ≠ 0) (x : I.interior M)
-    (U : Opens M) (hx : x.val ∈ U) :
-    (orientationSheaf k M I).presheaf.germ U x.val hx ≫
-        (orientationSheafRelBoundaryStalkIso k M I hf x).hom ≫
-        (orientationRelBoundarySheafStalkIso k M hf x.val).hom =
-      eqToHom (congrArg (fun P ↦ P.obj (Opposite.op U)) (orientationSheaf_presheaf k M I)) ≫
-      (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E).obj.kRestrict
-        ((Opens.map (Opens.inclusion' (X := TopCat.of M)
-          (I.interiorOpens M))).obj U) {x}
-        (Set.singleton_subset_iff.2 hx) ≫
-      eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of (I.interior M)))))
-        (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) (I.interior M) E)) ≫
-      TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
-          (S := {x}) (T := {x.val})
-        (Subtype.val_injective.preimage_singleton x).subset
-        (Module.finrank ℝ E) := by
-  rw [orientationSheafRelBoundaryStalkIso_hom, Category.assoc, Category.assoc, Iso.inv_hom_id,
-    Category.comp_id, germ_orientationSheafInteriorStalkIso_hom_assoc]
-  -- the two sides differ only in proofs of the inclusions of compact sets
-  rfl
-
-end Comparison
 
 end Stalks
 
