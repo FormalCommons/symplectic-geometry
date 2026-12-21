@@ -264,6 +264,54 @@ lemma triple_prodRight (h : t.IsProd t₁ t₂) (x : t₂.Place) :
     (prodRight h x).triple = x.triple :=
   triple_map ..
 
+@[simp]
+lemma a_p_face (h : t.IsFace k t') (x : t'.Place) : P.a (face h x).p = P.a x.p :=
+  a_p_map ..
+
+@[simp]
+lemma a_q_face (h : t.IsFace k t') (x : t'.Place) : P.a (face h x).q = P.a x.q :=
+  a_q_map ..
+
+@[simp]
+lemma gr_p_face (h : t.IsFace k t') (x : t'.Place) : P.gr (face h x).p = P.gr x.p :=
+  gr_p_map ..
+
+@[simp]
+lemma gr_q_face (h : t.IsFace k t') (x : t'.Place) : P.gr (face h x).q = P.gr x.q :=
+  gr_q_map ..
+
+@[simp]
+lemma a_p_prodLeft (h : t.IsProd t₁ t₂) (x : t₁.Place) : P.a (prodLeft h x).p = P.a x.p :=
+  a_p_map ..
+
+@[simp]
+lemma a_q_prodLeft (h : t.IsProd t₁ t₂) (x : t₁.Place) : P.a (prodLeft h x).q = P.a x.q :=
+  a_q_map ..
+
+@[simp]
+lemma gr_p_prodLeft (h : t.IsProd t₁ t₂) (x : t₁.Place) : P.gr (prodLeft h x).p = P.gr x.p :=
+  gr_p_map ..
+
+@[simp]
+lemma gr_q_prodLeft (h : t.IsProd t₁ t₂) (x : t₁.Place) : P.gr (prodLeft h x).q = P.gr x.q :=
+  gr_q_map ..
+
+@[simp]
+lemma a_p_prodRight (h : t.IsProd t₁ t₂) (x : t₂.Place) : P.a (prodRight h x).p = P.a x.p :=
+  a_p_map ..
+
+@[simp]
+lemma a_q_prodRight (h : t.IsProd t₁ t₂) (x : t₂.Place) : P.a (prodRight h x).q = P.a x.q :=
+  a_q_map ..
+
+@[simp]
+lemma gr_p_prodRight (h : t.IsProd t₁ t₂) (x : t₂.Place) : P.gr (prodRight h x).p = P.gr x.p :=
+  gr_p_map ..
+
+@[simp]
+lemma gr_q_prodRight (h : t.IsProd t₁ t₂) (x : t₂.Place) : P.gr (prodRight h x).q = P.gr x.q :=
+  gr_q_map ..
+
 lemma face_injective (h : t.IsFace k t') : Function.Injective (face h) := map_injective ..
 
 lemma prodLeft_injective (h : t.IsProd t₁ t₂) : Function.Injective (prodLeft h) :=
