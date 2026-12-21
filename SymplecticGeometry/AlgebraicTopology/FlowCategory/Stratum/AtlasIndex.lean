@@ -5,7 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Basic
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Order
+import Mathlib.Data.Fintype.Powerset
+import Mathlib.Data.Set.Finite.Range
+import SymplecticGeometry.Order.Fin.StrictMono
 
 /-!
 # Places of a triple and of the factors of its strata
@@ -33,6 +36,10 @@ The index sets of the implicit atlases on a flow category diagram run over place
   (`Stratum.place_injective`), since their first cut pairs differ.
 * `Stratum.place_face` and `Stratum.place_prod`: the places of the strata `s.face h` and
   `prod h s₁ s₂` are those of `s`, and those of `s₁` followed by those of `s₂`, carried into `t`.
+* `Stratum.placesAbove s`: the places of the factors of the strata `s' ≥ s`. It is antitone in
+  `s` (`Stratum.placesAbove_anti`), the top stratum has only the place of `t` itself
+  (`Stratum.placesAbove_top`), and it is finite (`Stratum.finite_placesAbove`): the ends of such
+  a place are cut pairs of `s`, and its face is an order embedding into `Fin (t.n + 1)`.
 
 ## References
 
@@ -438,6 +445,66 @@ lemma place_prod (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum 
       place_prod_of_ge h s₁ s₂ _ (by simp)]
     congr 2
     ext; simp
+
+/-! #### The places above a stratum -/
+
+/-- The places above a stratum `s`: the places of the factors of the strata `s' ≥ s`. -/
+def placesAbove (s : Stratum t) : Set t.Place := {x | ∃ s', s ≤ s' ∧ ∃ i, s'.place i = x}
+
+/-- A place lies above `s` when it is the place of a factor of a stratum `s' ≥ s`. -/
+lemma mem_placesAbove_iff {s : Stratum t} {x : t.Place} :
+    x ∈ s.placesAbove ↔ ∃ s', s ≤ s' ∧ ∃ i, s'.place i = x := Iff.rfl
+
+/-- The places of the factors of a stratum `s' ≥ s` lie above `s`. -/
+lemma place_mem_placesAbove {s s' : Stratum t} (h : s ≤ s') (i : Fin s'.m) :
+    s'.place i ∈ s.placesAbove :=
+  mem_placesAbove_iff.2 ⟨s', h, i, rfl⟩
+
+/-- The places above a stratum shrink as the stratum goes up: `s ≤ s'` gives
+`s'.placesAbove ⊆ s.placesAbove`. -/
+lemma placesAbove_anti : Antitone (placesAbove : Stratum t → Set t.Place) :=
+  fun _ _ h _ hx ↦
+    have ⟨s'', h', i, hx⟩ := mem_placesAbove_iff.1 hx
+    mem_placesAbove_iff.2 ⟨s'', h.trans h', i, hx⟩
+
+/-- The only place above the top stratum is the place of its one factor, which is `t` itself
+(`Stratum.factor_top`). -/
+lemma placesAbove_top : (top t).placesAbove = {(top t).place ⟨0, by simp⟩} := by
+  ext x
+  refine ⟨fun hx ↦ ?_, fun hx ↦ hx ▸ place_mem_placesAbove le_rfl _⟩
+  obtain ⟨s', h, i, hx⟩ := mem_placesAbove_iff.1 hx
+  obtain rfl := Stratum.top_le_iff.1 h
+  rw [← hx, Set.mem_singleton_iff]
+  exact congrArg _ (Fin.ext (by have := i.isLt; simp at this; simp [this]))
+
+/-- The first vertex of a place above `s`, with its generator, is a cut pair of `s`. -/
+lemma sigma_mk_mem_cuts_of_mem_placesAbove {s : Stratum t} {x : t.Place}
+    (hx : x ∈ s.placesAbove) :
+    (⟨x.e 0, x.p⟩ : Σ v : Fin (t.n + 1), P.P (vertex t.σ v)) ∈ s.cuts := by
+  obtain ⟨s', h, i, rfl⟩ := mem_placesAbove_iff.1 hx
+  exact cuts_subset_of_le h <| s'.mem_cuts.2 ⟨i.castSucc, (s'.sigma_mk_place i).symm⟩
+
+/-- The last vertex of a place above `s`, with its generator, is a cut pair of `s`. -/
+lemma sigma_mk_last_mem_cuts_of_mem_placesAbove {s : Stratum t} {x : t.Place}
+    (hx : x ∈ s.placesAbove) :
+    (⟨x.e (Fin.last _), x.q⟩ : Σ v : Fin (t.n + 1), P.P (vertex t.σ v)) ∈ s.cuts := by
+  obtain ⟨s', h, i, rfl⟩ := mem_placesAbove_iff.1 hx
+  exact cuts_subset_of_le h <| s'.mem_cuts.2 ⟨i.succ, (s'.sigma_mk_place_last i).symm⟩
+
+/-- There are finitely many places above a stratum `s`: such a place is given by its face, an
+order embedding into the finite type `Fin (t.n + 1)`, and its two ends, which are among the
+finitely many cut pairs of `s`. -/
+theorem finite_placesAbove (s : Stratum t) : s.placesAbove.Finite := by
+  have := (s.cuts_def ▸ Set.finite_range s.cut : s.cuts.Finite).to_subtype
+  let F (x : s.placesAbove) : Set (Fin (t.n + 1)) × s.cuts × s.cuts :=
+    (Set.range x.val.e, ⟨_, sigma_mk_mem_cuts_of_mem_placesAbove x.property⟩,
+      ⟨_, sigma_mk_last_mem_cuts_of_mem_placesAbove x.property⟩)
+  refine Set.finite_coe_iff.1 (Finite.of_injective F fun x y h ↦ Subtype.ext ?_)
+  simp only [F, Prod.mk.injEq, Subtype.mk.injEq] at h
+  obtain ⟨he, hp, hq⟩ := h
+  obtain ⟨hk, he⟩ := Fin.exists_eq_cast_of_strictMono_of_range_eq x.val.e.strictMono
+    y.val.e.strictMono he
+  exact Triple.Place.ext_of_ends (by simpa using hk) (fun i _ _ ↦ he _) hp hq
 
 end Stratum
 
