@@ -15,7 +15,6 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.FamilyVariation
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.PiProd
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Topology.Homeomorph.Sigma
 
 /-!
