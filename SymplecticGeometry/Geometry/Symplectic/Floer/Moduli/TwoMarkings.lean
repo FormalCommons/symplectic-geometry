@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Hausdorff
 import Mathlib.Topology.Sequences
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GraphLimit
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Branch
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.ProjOpen
 import TauCeti.Topology.Sets.OuterInnerLimit
 
@@ -64,6 +65,14 @@ cluster on one loop over a puncture. In either case they lie in a closed set on 
 where `t` is constant on a sphere and is the coordinate `t` on a cylinder. So the image of `w` is
 a trivial component of the second limit (`Trajectory.isTrivialComponent_of_injOn`).
 
+The second limit is stable, so that trivial component carries three special points, nodes or the
+marks `x⁻`, `x⁺`. Read back on `w` through the isomorphism, they are flag points of `w` or
+projections onto `w` of marks of labels `inl j`, which both embeddings keep
+(`MarkedTrajectory.exists_three_special_of_isTrivialComponent`). This is what the criterion for
+trees of spheres `TreeCurve.isContractedBy_of_isContractedBy_of_three_special` needs, so a
+component collapsed along `e` is collapsed along `e'`, and by symmetry the converse holds
+(`MarkedTrajectory.isContractedBy_iff_isContractedBy`).
+
 ## Main results
 
 * `SymplecticGeometry.Floer.markedModuli.exists_strictMono_restrictMarks_eq_and_eq`: two
@@ -85,6 +94,8 @@ a trivial component of the second limit (`Trajectory.isTrivialComponent_of_injOn
 * `SymplecticGeometry.Floer.MarkedTrajectory.isTrivialComponent_vertexEquiv_of_isContractedBy`:
   a component of the common limit curve collapsed by one contraction and kept by the other is
   sent to a trivial component of the second limit.
+* `SymplecticGeometry.Floer.MarkedTrajectory.isContractedBy_iff_isContractedBy`: the two
+  contractions of the common limit curve collapse the same components.
 
 ## References
 
@@ -438,6 +449,79 @@ theorem isTrivialComponent_vertexEquiv_of_isContractedBy {ys : ℕ → MarkedTra
       ← NodalGluing.Iso.mk_componentDiffeomorph_apply, Diffeomorph.apply_symm_apply]
   convert hall _ (hz ▸ hy) using 2
   exact Subtype.ext hz.symm
+
+omit [CompactSpace M] [T2Space M] in
+/-- **Three special points of a component sent to a trivial one.** Let `f₂` be an isomorphism from
+`C` with the marks outside the range of `markLabelEmbedding e'` forgotten to the marked domain of
+`x₂`. If `f₂` sends a component `w` to a trivial component of `x₂`, then `w` has the special points
+that `TreeCurve.isContractedBy_of_isContractedBy_of_three_special` asks for: three pairwise
+distinct points of `w`, each a flag point of `w` toward another component, or the projection onto
+`w` of the mark of a label whose image under `markLabelEmbedding e'` is in the range of
+`markLabelEmbedding e`. -/
+theorem exists_three_special_of_isTrivialComponent {x₂ : MarkedTrajectory σ p q s}
+    {C : TreeCurve (Fin 2 ⊕ Fin k)} (f₂ : (C.forget (markLabelEmbedding e')).Iso x₂.markedDomain)
+    {w : (C.forget (markLabelEmbedding e')).V}
+    (hw : x₂.IsTrivialComponent (f₂.toIso.vertexEquiv w)) :
+    ∃ P : Fin 3 ↪ OnePoint ℂ, ∀ i,
+      (∃ x, x ≠ w ∧ (C.forget (markLabelEmbedding e')).flagPointToward w x = P i) ∨
+        ∃ l₂, markLabelEmbedding e' l₂ ∈ Set.range (markLabelEmbedding e) ∧
+          (C.forget (markLabelEmbedding e')).pointToward w l₂ = P i := by
+  set φ := f₂.toIso.componentDiffeomorph w
+  -- Each special point of the image of `w` is the image under `φ` of such a point of `w`.
+  have key (z : OnePoint ℂ)
+      (hz : z ∈ x₂.domain.toTreeCurve.marking.specialPoints (f₂.toIso.vertexEquiv w)) :
+      (∃ x, x ≠ w ∧ (C.forget (markLabelEmbedding e')).flagPointToward w x = φ.symm z) ∨
+        ∃ l₂, markLabelEmbedding e' l₂ ∈ Set.range (markLabelEmbedding e) ∧
+          (C.forget (markLabelEmbedding e')).pointToward w l₂ = φ.symm z := by
+    rcases TreeCurve.exists_flagPointToward_eq_or_exists_pointToward_eq hz with
+      ⟨x, hx, hxz⟩ | ⟨j, hj⟩
+    · obtain ⟨x, rfl⟩ := f₂.toIso.vertexEquiv.surjective x
+      have hxw : x ≠ w := fun h ↦ hx (congrArg _ h)
+      refine .inl ⟨x, hxw, ?_⟩
+      rw [← hxz, ← TreeCurve.flagPointToward_withMarking _ x₂.marking,
+        f₂.flagPointToward_vertexEquiv hxw.symm, Diffeomorph.symm_apply_apply]
+    · refine .inr ⟨.inl j, ⟨.inl j, rfl⟩, ?_⟩
+      rw [← hj, ← TreeCurve.pointToward_withMarking_of_point_eq _ (x₂.marking_point_inl j),
+        f₂.pointToward_vertexEquiv, Diffeomorph.symm_apply_apply]
+  have h3 := Trajectory.IsStable.two_lt_encard_specialPoints _ x₂.isStable hw
+  rw [TreeCurve.specialPoints_markingSumEmpty] at h3
+  obtain ⟨t, hts, ht⟩ := Set.exists_subset_encard_eq (Order.add_one_le_of_lt h3)
+  obtain ⟨a, b, c, hab, hac, hbc, rfl⟩ := Set.encard_eq_three.1 ht
+  refine ⟨⟨fun i ↦ φ.symm (![a, b, c] i), φ.symm.injective.comp ?_⟩, fun i ↦ key _ (hts ?_)⟩
+  · intro i j hij
+    fin_cases i <;> fin_cases j <;>
+      simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val] at hij ⊢ <;>
+      first | exact absurd hij ‹_› | exact absurd hij.symm ‹_›
+  · fin_cases i <;> simp
+
+/-- **The two contractions of the common limit curve collapse the same components.** Let the
+marked domains of marked trajectories `ys ν` with `k` extra marks tend to the point of a stable
+tree `C`, and let the classes of the `ys ν` with only the marks along `e` (resp. `e'`) kept tend
+to the class of `x₁` (resp. `x₂`), with isomorphisms `f₁`, `f₂` from `C` with the other marks
+forgotten to the marked domains of `x₁` and `x₂`. Then a component of `C` is collapsed by
+forgetting the marks outside the range of `markLabelEmbedding e` exactly when it is collapsed by
+forgetting those outside the range of `markLabelEmbedding e'`. -/
+theorem isContractedBy_iff_isContractedBy {ys : ℕ → MarkedTrajectory σ p q k}
+    (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
+    (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
+    {x₁ : MarkedTrajectory σ p q r} {x₂ : MarkedTrajectory σ p q s}
+    (hx₁ : Tendsto (fun ν ↦ markedModuli.mk ((ys ν).restrictMarks e (hys ν))) atTop
+      (𝓝 (markedModuli.mk x₁)))
+    (hx₂ : Tendsto (fun ν ↦ markedModuli.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
+      (𝓝 (markedModuli.mk x₂)))
+    {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable}
+    (hd : Tendsto (fun ν ↦ (ys ν).markedDomain.toModuli (ys ν).isStable_markedDomain) atTop
+      (𝓝 (C.toModuli hC)))
+    (f₁ : (C.forget (markLabelEmbedding e)).Iso x₁.markedDomain)
+    (f₂ : (C.forget (markLabelEmbedding e')).Iso x₂.markedDomain) (v : C.V) :
+    C.IsContractedBy (markLabelEmbedding e) v ↔ C.IsContractedBy (markLabelEmbedding e') v :=
+  ⟨TreeCurve.isContractedBy_of_isContractedBy_of_three_special x₁.three_le_card
+      (fun _ _ hu huw ↦ exists_three_special_of_isTrivialComponent f₂
+        (isTrivialComponent_vertexEquiv_of_isContractedBy hys hys' hx₁ hx₂ hd f₁ f₂ hu huw)),
+    TreeCurve.isContractedBy_of_isContractedBy_of_three_special x₂.three_le_card
+      (fun _ _ hu huw ↦ exists_three_special_of_isTrivialComponent f₁
+        (isTrivialComponent_vertexEquiv_of_isContractedBy hys' hys hx₂ hx₁ hd f₂ f₁ hu huw))⟩
+
 
 end MarkedTrajectory
 
