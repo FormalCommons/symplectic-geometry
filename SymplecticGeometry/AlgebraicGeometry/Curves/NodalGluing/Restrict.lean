@@ -1,0 +1,221 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
+public import TauCeti.Combinatorics.Graph.Serre.Between
+public import TauCeti.Combinatorics.Graph.Serre.Induce
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+
+/-!
+# Flag-pair data restricted to a set of components
+
+For flag-pair data `d` and a set `S` of components, `d.restrict S` is the flag-pair data on the
+components in `S` whose flag pairs are the nodes of `d` with both branches on components of `S`.
+It is the curve made of the components of `S` and the nodes between them; Tau Ceti's
+`TauCeti.NodalGluing.FlagPairData.deleteComponent` is the case of the complement of one
+component, up to the choice of index types.
+
+The flag points of the restriction are flag points of `d`, and two points on components of `S`
+are glued by the restriction exactly when they are glued by `d`. The Serre graph of the
+restriction is the subgraph of `serreGraph d` induced on `S`
+(`TauCeti.NodalGluing.serreGraphRestrictIso`). So when the Serre graph of `d` is a tree and `S`
+is convex and nonempty, the Serre graph of the restriction is a tree, and when `S` is convex the
+paths of the restriction between components of `S` cross the same branches as those of `d`.
+
+The definition, its first lemmas and their proofs follow those of Tau Ceti's
+`TauCeti.NodalGluing.FlagPairData.deleteComponent`, `sigmaMap_flagPoint_deleteComponent`,
+`flagRel_deleteComponent_iff` and `gluedRel_deleteComponent_iff`, with a set of components in
+place of the complement of one component.
+
+## Main definitions
+
+* `TauCeti.NodalGluing.FlagPairData.restrict`: the flag-pair data on a set of components.
+* `TauCeti.NodalGluing.serreGraphRestrictIso`: the Serre graph of the restriction is the
+  subgraph of the Serre graph induced on the set.
+
+## Main results
+
+* `TauCeti.NodalGluing.flagRel_restrict_iff`, `TauCeti.NodalGluing.gluedRel_restrict_iff`: the
+  restriction glues two points of its components exactly when `d` does.
+* `TauCeti.NodalGluing.isTree_serreGraph_restrict`: the restriction of a tree of components to a
+  convex nonempty set is a tree.
+* `TauCeti.NodalGluing.crosses_serreGraph_restrict_iff`: on a convex set, the paths of the
+  restriction cross the same branches as those of `d`.
+
+## References
+
+* J.-P. Serre, *Trees*, Chapter I, §2.2, for subtrees.
+-/
+
+public section
+
+namespace TauCeti.NodalGluing
+
+open SerreGraph
+
+variable {ι Flag : Type*} {X : ι → Type*}
+
+namespace FlagPairData
+
+variable (d : FlagPairData ι Flag X) (S : Set ι)
+
+/-- **Restricting to a set of components.** The flag-pair data on the components `X i` with
+`i ∈ S`, keeping exactly the flag pairs whose two points both lie on components of `S`. -/
+def restrict : FlagPairData S {f : Flag // d.fst f ∈ S ∧ d.snd f ∈ S} (fun i ↦ X i) where
+  fst f := ⟨d.fst f, f.property.1⟩
+  snd f := ⟨d.snd f, f.property.2⟩
+  fstPt f := d.fstPt f
+  sndPt f := d.sndPt f
+  flagPointOf_injective' := by
+    rintro ⟨⟨f, hf⟩, b⟩ ⟨⟨f', hf'⟩, b'⟩ h
+    replace h := congrArg (Sigma.map Subtype.val fun _ ↦ id) h
+    have h' : flagPoint d (f, b) = flagPoint d (f', b') := by
+      cases b <;> cases b' <;> simp only [flagPointOf_false, flagPointOf_true] at h <;>
+        simpa [Sigma.map, fstPoint_def, sndPoint_def] using h
+    simpa using flagPoint_injective d h'
+
+end FlagPairData
+
+variable {d : FlagPairData ι Flag X} {S : Set ι}
+
+/-- The first component of a flag pair of the restriction is its first component in `d`. -/
+@[simp]
+theorem FlagPairData.fst_restrict (f : {f : Flag // d.fst f ∈ S ∧ d.snd f ∈ S}) :
+    (d.restrict S).fst f = ⟨d.fst f, f.property.1⟩ :=
+  (rfl)
+
+/-- The second component of a flag pair of the restriction is its second component in `d`. -/
+@[simp]
+theorem FlagPairData.snd_restrict (f : {f : Flag // d.fst f ∈ S ∧ d.snd f ∈ S}) :
+    (d.restrict S).snd f = ⟨d.snd f, f.property.2⟩ :=
+  (rfl)
+
+/-- The flag points of the restriction are flag points of `d`. -/
+@[simp]
+theorem sigmaMap_flagPoint_restrict (p : {f : Flag // d.fst f ∈ S ∧ d.snd f ∈ S} × Bool) :
+    Sigma.map Subtype.val (fun _ ↦ id) (flagPoint (d.restrict S) p) =
+      flagPoint d (p.1.val, p.2) := by
+  obtain ⟨f, _ | _⟩ := p
+  · rw [flagPoint_false, flagPoint_false, fstPoint_def, fstPoint_def]
+    rfl
+  · rw [flagPoint_true, flagPoint_true, sndPoint_def, sndPoint_def]
+    rfl
+
+/-- A flag point of the restriction is a flag point of `d`. -/
+theorem sigmaMap_mem_flagPointSet_of_mem_flagPointSet_restrict
+    {y : Σ i : S, X i} (hy : y ∈ flagPointSet (d.restrict S)) :
+    Sigma.map Subtype.val (fun _ ↦ id) y ∈ flagPointSet d := by
+  rw [flagPointSet_eq_range] at hy ⊢
+  obtain ⟨p, rfl⟩ := hy
+  exact ⟨_, (sigmaMap_flagPoint_restrict p).symm⟩
+
+/-- **Restricting does not change the gluing of the remaining points.** Two points on components
+of `S` are the two points of a flag pair of the restriction exactly when they are the two points
+of a flag pair of `d`. -/
+theorem flagRel_restrict_iff (x y : Σ i : S, X i) :
+    flagRel (d.restrict S) x y ↔
+      flagRel d (Sigma.map Subtype.val (fun _ ↦ id) x)
+        (Sigma.map Subtype.val (fun _ ↦ id) y) := by
+  have hinj : Function.Injective (Sigma.map Subtype.val fun (i : S) ↦ (id : X i → X i)) :=
+    Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id
+  have hon (z : Σ i : S, X i) (w : Σ i, X i)
+      (h : Sigma.map Subtype.val (fun _ ↦ id) z = w) : w.1 ∈ S := by
+    subst h
+    exact z.1.property
+  rw [flagRel_def, flagRel_def]
+  constructor
+  · rintro ⟨f, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
+    · exact ⟨f.val, Or.inl ⟨by simpa using sigmaMap_flagPoint_restrict (f, false),
+        by simpa using sigmaMap_flagPoint_restrict (f, true)⟩⟩
+    · exact ⟨f.val, Or.inr ⟨by simpa using sigmaMap_flagPoint_restrict (f, true),
+        by simpa using sigmaMap_flagPoint_restrict (f, false)⟩⟩
+  · rintro ⟨f, ⟨hx, hy⟩ | ⟨hx, hy⟩⟩
+    · have hf : d.fst f ∈ S ∧ d.snd f ∈ S :=
+        ⟨by simpa [fstPoint_def] using hon x _ hx, by simpa [sndPoint_def] using hon y _ hy⟩
+      refine ⟨⟨f, hf⟩, Or.inl ⟨hinj ?_, hinj ?_⟩⟩
+      · simpa [← flagPoint_false] using hx
+      · simpa [← flagPoint_true] using hy
+    · have hf : d.fst f ∈ S ∧ d.snd f ∈ S :=
+        ⟨by simpa [fstPoint_def] using hon y _ hy, by simpa [sndPoint_def] using hon x _ hx⟩
+      refine ⟨⟨f, hf⟩, Or.inr ⟨hinj ?_, hinj ?_⟩⟩
+      · simpa [← flagPoint_true] using hx
+      · simpa [← flagPoint_false] using hy
+
+/-- **Restricting does not change the gluing of the remaining points**, for the generated
+relation. -/
+theorem gluedRel_restrict_iff (x y : Σ i : S, X i) :
+    gluedRel (d.restrict S) x y ↔
+      gluedRel d (Sigma.map Subtype.val (fun _ ↦ id) x)
+        (Sigma.map Subtype.val (fun _ ↦ id) y) := by
+  rw [gluedRel_def, gluedRel_def, flagRel_restrict_iff,
+    (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id).eq_iff]
+
+/-! ### The Serre graph of the restriction -/
+
+variable (d S)
+
+/-- A branch of `serreGraph d` has both ends in `S` exactly when both points of its node lie on
+components of `S`. -/
+theorem mem_inducedDarts_serreGraph_iff {p : (serreGraph d).E} :
+    p ∈ (serreGraph d).inducedDarts S ↔ d.fst p.1 ∈ S ∧ d.snd p.1 ∈ S := by
+  obtain ⟨f, _ | _⟩ := p
+  · refine mem_inducedDarts_iff.trans ?_
+    rw [serreGraph_src_false, serreGraph_tgt_false]
+    exact .rfl
+  · refine mem_inducedDarts_iff.trans ?_
+    rw [serreGraph_src_true, serreGraph_tgt_true]
+    exact and_comm
+
+/-- **The Serre graph of the restriction.** The Serre graph of `d.restrict S` is the subgraph of
+`serreGraph d` induced on `S`: the components are the same, and a branch of a node with both
+points on components of `S` is the same branch. -/
+def serreGraphRestrictIso : ((serreGraph d).induce S).Iso (serreGraph (d.restrict S)) where
+  equivV := Equiv.refl S
+  equivE :=
+    { toFun p := (⟨p.val.1, (mem_inducedDarts_serreGraph_iff d S).1 p.property⟩, p.val.2)
+      invFun p := ⟨(p.1.val, p.2), (mem_inducedDarts_serreGraph_iff d S).2 p.1.property⟩
+      left_inv _ := rfl
+      right_inv _ := rfl }
+  map_src p := Subtype.ext
+    (congrArg Sigma.fst (sigmaMap_flagPoint_restrict (d := d) (S := S)
+      (⟨p.val.1, (mem_inducedDarts_serreGraph_iff d S).1 p.property⟩, p.val.2)))
+  map_rev _ := rfl
+
+/-- The isomorphism `serreGraphRestrictIso` keeps each component. -/
+@[simp]
+theorem serreGraphRestrictIso_equivV (i : ((serreGraph d).induce S).V) :
+    (serreGraphRestrictIso d S).equivV i = i :=
+  (rfl)
+
+/-- The isomorphism `serreGraphRestrictIso` keeps each branch. -/
+@[simp]
+theorem serreGraphRestrictIso_equivE (p : ((serreGraph d).induce S).E) :
+    (serreGraphRestrictIso d S).equivE p =
+      (⟨p.val.1, (mem_inducedDarts_serreGraph_iff d S).1 p.property⟩, p.val.2) :=
+  (rfl)
+
+variable {d S}
+
+/-- **Restricting a tree to a convex set leaves a tree.** If the Serre graph of `d` is a tree and
+`S` is a convex nonempty set of its components, the Serre graph of `d.restrict S` is a tree. -/
+theorem isTree_serreGraph_restrict (hT : (serreGraph d).IsTree) (hS : (serreGraph d).IsConvex S)
+    (hne : S.Nonempty) : (serreGraph (d.restrict S)).IsTree :=
+  (serreGraphRestrictIso d S).isTree_iff.1 (hT.induce hS hne)
+
+/-- **Restricting to a convex set keeps the crossings.** For a convex set `S` and components `a`,
+`b` in `S`, a branch of the restriction is crossed from `a` to `b` exactly when the same branch of
+`d` is. -/
+theorem crosses_serreGraph_restrict_iff (hS : (serreGraph d).IsConvex S) {a b : S}
+    {p : {f : Flag // d.fst f ∈ S ∧ d.snd f ∈ S} × Bool} :
+    (serreGraph (d.restrict S)).Crosses a b p ↔ (serreGraph d).Crosses a.val b.val (p.1.val, p.2) :=
+  ((serreGraphRestrictIso d S).symm.crosses_equivV_iff (a := a) (b := b) (e := p)).symm.trans
+    hS.crosses_induce_iff
+
+end TauCeti.NodalGluing
+
+end
