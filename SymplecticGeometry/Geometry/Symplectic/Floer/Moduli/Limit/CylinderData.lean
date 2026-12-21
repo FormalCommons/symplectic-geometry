@@ -284,8 +284,8 @@ Floer data over the simplex, the Hamiltonian at the parameter `q = (κ, b, τ)`,
 a point `b` of the simplex and a time `τ`, is `κ` times `-σ.H` at the point at time `κ s` of the
 flow line through `b` and the time `τ + κ t`, as a function of `w = (s, t)` and of the point of `M`
 (`rescaledKt_apply`). The rescaled Hamiltonians `w ↦ κ · σ.cylinderKt φ p (c + κ w)` of every
-parameter `p` and centre `c` are members of this family (`rescaledKt_eq_mul_cylinderKt`), at a
-parameter that does not depend on `φ`. -/
+parameter `p` and centre `c` are members of this family (`rescaledKt_eq_mul_cylinderKt`), which
+itself depends neither on `φ` nor on the centres. -/
 noncomputable def rescaledKt (σ : JHSimplex ω n) :
     ℝ × orderPolytope (Fin n) × ℝ → ℝ × ℝ → M → ℝ :=
   fun q w y ↦ q.1 * -σ.H ⟨simplexFlow n (q.1 * w.1) q.2.1,
