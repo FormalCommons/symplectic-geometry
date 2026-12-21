@@ -837,13 +837,6 @@ def smulFunctor (γ : (α : A) → α.val.Γ) : ThickenedMap Jfam β A ⥤ Thick
   map_id := smulHom_id γ
   map_comp := smulHom_comp γ
 
-/-- `ThickenedMap.smulHom` keeps the isomorphism of curves, so the functor
-`ThickenedMap.smulFunctor γ` is faithful. -/
-instance (γ : (α : A) → α.val.Γ) : (smulFunctor (Jfam := Jfam) (β := β) γ).Faithful where
-  map_injective {_ _} f f' h := hom_ext (Functor.Elements.Hom.ext (by
-    rw [← homToElements_smulHom_hom γ f, ← homToElements_smulHom_hom γ f']
-    exact congrArg (fun g ↦ (homToElements g).hom) h))
-
 /-- An arrow `γ • x ⟶ γ • y` gives an arrow `x ⟶ y` with the same isomorphism of curves, since
 the action of `γ` on the vectors and on the total spaces of the charts is injective. -/
 def homOfSmulHom (γ : (α : A) → α.val.Γ) (f : γ • x ⟶ γ • y) : x ⟶ y :=
@@ -867,21 +860,42 @@ theorem smulHom_homOfSmulHom (γ : (α : A) → α.val.Γ) (f : γ • x ⟶ γ 
   hom_ext (Functor.Elements.Hom.ext (by
     rw [homToElements_smulHom_hom, homToElements_homOfSmulHom_hom]))
 
-/-- The functor `ThickenedMap.smulFunctor γ` is full: an arrow `f : γ • x ⟶ γ • y` is the image
-of `ThickenedMap.homOfSmulHom γ f : x ⟶ y`. -/
-instance (γ : (α : A) → α.val.Γ) : (smulFunctor (Jfam := Jfam) (β := β) γ).Full where
-  map_surjective f := ⟨homOfSmulHom γ f, smulHom_homOfSmulHom γ f⟩
+@[simp]
+theorem homOfSmulHom_smulHom (γ : (α : A) → α.val.Γ) (f : x ⟶ y) :
+    homOfSmulHom γ (smulHom γ f) = f :=
+  hom_ext (Functor.Elements.Hom.ext (by
+    rw [homToElements_homOfSmulHom_hom, homToElements_smulHom_hom]))
+
+/-- The functor `ThickenedMap.smulFunctor γ` is fully faithful: an arrow `f : γ • x ⟶ γ • y` is
+the image of exactly one arrow `x ⟶ y`, namely `ThickenedMap.homOfSmulHom γ f`. -/
+noncomputable def fullyFaithfulSmulFunctor (γ : (α : A) → α.val.Γ) :
+    (smulFunctor (Jfam := Jfam) (β := β) γ).FullyFaithful where
+  preimage := homOfSmulHom γ
+  map_preimage := smulHom_homOfSmulHom γ
+  preimage_map := homOfSmulHom_smulHom γ
+
+instance (γ : (α : A) → α.val.Γ) : (smulFunctor (Jfam := Jfam) (β := β) γ).Full :=
+  (fullyFaithfulSmulFunctor γ).full
+
+instance (γ : (α : A) → α.val.Γ) : (smulFunctor (Jfam := Jfam) (β := β) γ).Faithful :=
+  (fullyFaithfulSmulFunctor γ).faithful
 
 /-- **The action of `γ` on automorphism groups**: the functor `ThickenedMap.smulFunctor γ` is
 full and faithful, so it maps the automorphism group of `x` isomorphically onto that of
 `γ • x`. -/
 def autSmulMulEquiv (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) :
     Aut x ≃* Aut (γ • x) :=
-  (Functor.FullyFaithful.ofFullyFaithful (smulFunctor γ)).autMulEquivOfFullyFaithful x
+  (fullyFaithfulSmulFunctor γ).autMulEquivOfFullyFaithful x
 
 @[simp]
 theorem autSmulMulEquiv_apply (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) (f : Aut x) :
     autSmulMulEquiv γ x f = (smulFunctor γ).mapAut x f :=
+  (rfl)
+
+@[simp]
+theorem autSmulMulEquiv_symm_apply_hom (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A)
+    (g : Aut (γ • x)) :
+    ((autSmulMulEquiv γ x).symm g).asIso.hom = homOfSmulHom γ g.asIso.hom :=
   (rfl)
 
 /-- **The action keeps the finiteness of the automorphism group**: `γ • x` has finite
