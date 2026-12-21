@@ -714,15 +714,18 @@ here from `DomainCurve.lean`, which is close to the limit of 1500 lines.
 - `DeligneMumfordHypothesis g n`, with `exists_hasUnfoldings_classify_eq` giving a
   chart with `HasUnfoldings`, and otherwise the clauses of *Decisions*.
 
-### `Thickening/Regular.lean`
+### `Thickening/Regular/`
 
 The perturbation term of a thickened map and the regular locus. Imports
 `Thickening.lean`, `DeligneMumford.lean` and `VerticalLinearization.lean`.
 
-- `ThickenedMap.movingPullback`, a plain function of the map, and
-  `ThickenedMap.regPerturbation` and its two terms, as `Perturbation`s
-  (*Moving marks*). `ThickenedMap.sectionDeriv_movingPullback_eq` is in
-  `Thickening/RegPerturbationDeriv.lean`, which imports this file.
+- `ThickenedMap.movingPullback`, a plain function of the map, in
+  `Regular/MovingPullback.lean`, and `ThickenedMap.regPerturbation` and
+  its two terms, as `Perturbation`s (*Moving marks*): the frozen term in
+  `Regular/Basic.lean`, the mark term and `regPerturbation` in
+  `Regular/MarkTerm.lean`. `ThickenedMap.sectionDeriv_movingPullback_eq`
+  is in `Thickening/RegPerturbationDeriv.lean`, which imports
+  `Regular/MarkTerm.lean`.
 - `regLocus I`: trivial automorphism group and `IsRegularAt` for
   `regPerturbation x w`, for some unfoldings `w`, with `J := Jfam p`
   (Definition 9.2.5); `mem_regLocus_iff_forall`, `act_mem_regLocus`.
@@ -730,7 +733,7 @@ The perturbation term of a thickened map and the regular locus. Imports
 
 ### `Sobolev/Thickening.lean`
 
-Imports `Sobolev/Basic.lean` and `Thickening/Regular.lean`.
+Imports `Sobolev/Basic.lean` and the files of `Thickening/Regular/`.
 
 - `ThickenedMap.linearizationSplitting`: at a point of `thickened I`, a
   `LinearizationSplitting` of `regPerturbation x w`, the perturbation
@@ -742,7 +745,7 @@ Imports `Sobolev/Basic.lean` and `Thickening/Regular.lean`.
 ### `Gromov.lean`
 
 The properties of the Gromov topology, and the hypotheses. Imports
-`Thickening/Regular.lean`.
+the files of `Thickening/Regular/`.
 
 - `isOpen_range_footprintMap`, `isQuotientMap_footprintMap`: Pardon's
   homeomorphism axiom, from the stability of transverse intersections and
@@ -758,7 +761,8 @@ The properties of the Gromov topology, and the hypotheses. Imports
 
 ### `Stabilization.lean`
 
-Pardon's Lemmas 9.2.7–9.2.9. Imports `Thickening/Regular.lean`.
+Pardon's Lemmas 9.2.7–9.2.9. Imports the files of
+`Thickening/Regular/`.
 
 - `exists_divisor_isTransverse_of_injective_mfderiv` (Lemma 9.2.7): near a
   point where $du$ is injective there is a small divisor transverse to $u$
@@ -903,13 +907,14 @@ In order; each names what it waits for.
     and `DeligneMumfordHypothesis` moved there, with `HasUnfoldings` in
     its covering clause.
     Waits for 5.
-6b. `Thickening/Regular.lean`: `movingPullback`, the frozen term, the mark
+6b. `Thickening/Regular/`: `movingPullback`, the frozen term, the mark
     term and `regPerturbation`, with the fields of `Perturbation`. Waits
     for 6 and 6a.
-6c. `Thickening/Regular.lean`: following the marks along a smooth family;
+6c. `Thickening/Regular/MovingPullback.lean`: following the marks along a
+    smooth family;
     `Thickening/RegPerturbationDeriv.lean`: `sectionDeriv_movingPullback_eq`.
     Waits for 6b.
-7. `Thickening/Regular.lean`: the regular locus. Waits for 2 and 6c.
+7. `Thickening/Regular/`: the regular locus. Waits for 2 and 6c.
 8. `Gromov.lean`. Waits for 7, for the regular loci of the gluing
    hypothesis, and for
    `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean` of
