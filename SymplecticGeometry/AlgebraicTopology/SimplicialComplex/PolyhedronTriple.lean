@@ -176,7 +176,8 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_singularHo
       HomologicalComplex.homologyMap (cellularChainComplexRealizationPairIso K R h).inv (n + 1) ≫
         (E.shortExact_cellularChainComplexShortComplex (ModuleCat.of R R)).δ (n + 1) n rfl ≫
         HomologicalComplex.homologyMap
-          (cellularChainComplexRealizationSubcomplexOfLEIso K h (ModuleCat.of R R)).hom n := by
+          (RelCWComplex.Subcomplex.cellularChainComplexIsoOfCoeEq
+            (coe_realizationSubcomplexOfLE K h) (ModuleCat.of R R)).hom n := by
     have hδ := realizationSubcomplexOfLE_δ_comp_homologyMap K h R n =≫
       HomologicalComplex.homologyMap (cellularChainComplexRealizationSubcomplexIso K R L).inv n
     simp only [Category.assoc, ← HomologicalComplex.homologyMap_comp, Iso.hom_inv_id,
@@ -190,7 +191,8 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_singularHo
   -- which is cellular between the two structures.
   have h2 := cellularSingularHomologyIso_hom_naturality (E : Set (Realization K))
     (realizationSubcomplex K L : Set (Realization K))
-    (isCellular_inclusion_realizationSubcomplexOfLE_realizationSubcomplex K h) (ModuleCat.of R R) n
+    (RelCWComplex.Subcomplex.isCellular_inclusion_le_of_coe_eq
+      (coe_realizationSubcomplexOfLE K h)) (ModuleCat.of R R) n
   have hsE : (RelCWComplex.skeletonLT (E : Set (Realization K)) 0 : Set (Realization K)) =
       {x | x.val.support ∈ (⊥ : PreAbstractSimplicialComplex ι)} :=
     RelCWComplex.skeletonLT_zero_eq_base.trans (by ext x; simp)
@@ -201,7 +203,8 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_singularHo
     hsE ((coe_realizationSubcomplexOfLE K h).trans (coe_realizationSubcomplex L)) hsL
     (coe_realizationSubcomplex (K := K) L)
     (complexBasePairMap _ _
-      (isCellular_inclusion_realizationSubcomplexOfLE_realizationSubcomplex K h))
+      (RelCWComplex.Subcomplex.isCellular_inclusion_le_of_coe_eq
+        (coe_realizationSubcomplexOfLE K h)))
     (𝟙 (realizationPolyhedronPair K (bot_le : ⊥ ≤ L))) (fun _ ↦ by
       simp only [complexBasePairMap_fst, TopPair.Hom.fst_id, ConcreteCategory.id_apply,
         TopCat.hom_ofHom]
@@ -227,7 +230,7 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_singularHo
     ((coe_realizationSubcomplexOfLE K h).trans (coe_realizationSubcomplex L))
     (coe_realizationSubcomplex (K := K) M) n hpL rfl
   rw [homologyMap_π_bot_comp_relativeOrderedSimplicialHomologyIsoSingularHomology_hom,
-    reassoc_of% h1, cellularChainComplexRealizationSubcomplexOfLEIso_hom]
+    reassoc_of% h1, RelCWComplex.Subcomplex.cellularChainComplexIsoOfCoeEq_hom]
   -- The source of `homologyMap` and the target of the cellular connecting morphism are the same
   -- object written differently, so `rw` cannot reassociate here; the steps below are
   -- whiskerings of `h2`, …, `h5`.
