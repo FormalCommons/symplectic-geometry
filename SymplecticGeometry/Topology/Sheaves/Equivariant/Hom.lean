@@ -19,9 +19,9 @@ equivariant when the structures are restricted along a monoid hom (`EquivariantS
 or pulled back along an equivariant map (`EquivariantStructure.pullback`). For groups, and maps
 `p : Y ⟶ Y'` and `p' : Y' ⟶ Y''` equivariant along `π : G →* G'` and `π' : G' →* G''`, the
 identification `(p ≫ p')^* F'' ≅ p^* p'^* F''` of the two pullbacks of a `G''`-equivariant sheaf,
-given by `TopCat.Sheaf.pullbackComp`, is equivariant; the proof checks
+given by `TopCat.Sheaf.pullbackCompIsoOfEq`, is equivariant; the proof checks
 this on the images of sections under the units of the pullback adjunctions, through
-`TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackComp_inv_app`.
+`TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app`.
 
 For a map `p : Y → X` with `p ∘ ρ g = p`, the pushforward `p_* φ` intertwines the actions of `G`
 on `p_* F₁` and `p_* F₂`, so it maps invariant sections to invariant sections. This is the
@@ -34,7 +34,7 @@ functorial in `φ`.
 * `SymplecticGeometry.EquivariantStructure.IsHom`: a morphism of sheaves is equivariant for two
   equivariant structures, with `IsHom.id`, `IsHom.comp`, `IsHom.inv`, `IsHom.comap`,
   `IsHom.pullback` and its criterion `IsHom.of_comp_pullbackAction` for a morphism between two
-  pullbacks; and `IsHom.pullbackComp_inv_app` and `IsHom.pullbackComp_hom_app` for the
+  pullbacks; and `IsHom.pullbackCompIsoOfEq_inv_app` and `IsHom.pullbackCompIsoOfEq_hom_app` for the
   identification of the pullbacks along two composable equivariant maps, which
   `EquivariantStructure.comp_apply_eq_comp_comp_apply` shows to compose to an equivariant map.
 * `SymplecticGeometry.EquivariantStructure.invariantPushforwardMap`: the morphism of sheaves of
@@ -293,26 +293,27 @@ private theorem comp_pullbackAction_of_pullbackPushforwardUnit
   exact (congrArg (_ ≫ _ ≫ ·) inner).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _).symm)
 
 /-- The identification `(p ≫ p')^* F'' ≅ p^* p'^* F''` of the two pullbacks of a `G''`-equivariant
-sheaf, the inverse of the isomorphism of `TopCat.Sheaf.pullbackComp`, is equivariant: from the
-structure of the pullback along `p ≫ p'`, equivariant along `π' ∘ π`, to that of the pullback
+sheaf, the inverse of the isomorphism of `TopCat.Sheaf.pullbackCompIsoOfEq`, is equivariant: from
+the structure of the pullback along `p ≫ p'`, equivariant along `π' ∘ π`, to that of the pullback
 along `p` of the pullback along `p'`, restricted along `π`. -/
-theorem IsHom.pullbackComp_inv_app :
+theorem IsHom.pullbackCompIsoOfEq_inv_app :
     IsHom ((e''.comap (π'.comp π)).pullback (p ≫ p')
         (comp_apply_eq_comp_comp_apply π π' p p' hp hp'))
       (((e''.comap π').pullback p' hp').comap π |>.pullback p hp)
-      ((Sheaf.pullbackComp A p p').inv.app F'') :=
+      ((Sheaf.pullbackCompIsoOfEq A (f := p) (g := p') rfl).inv.app F'') :=
   .of_comp_pullbackAction _ hp _ (comp_pullbackAction_of_pullbackPushforwardUnit hp hp' _
-    (Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackComp_inv_app p p' F''))
+    (Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app p p' F''))
 
-/-- The isomorphism `p^* p'^* F'' ≅ (p ≫ p')^* F''` of `TopCat.Sheaf.pullbackComp` is
+/-- The isomorphism `p^* p'^* F'' ≅ (p ≫ p')^* F''` of `TopCat.Sheaf.pullbackCompIsoOfEq` is
 equivariant: from the structure of the pullback along `p` of the pullback along `p'`, restricted
 along `π`, to that of the pullback along `p ≫ p'`, equivariant along `π' ∘ π`. -/
-theorem IsHom.pullbackComp_hom_app :
+theorem IsHom.pullbackCompIsoOfEq_hom_app :
     IsHom (((e''.comap π').pullback p' hp').comap π |>.pullback p hp)
       ((e''.comap (π'.comp π)).pullback (p ≫ p')
         (comp_apply_eq_comp_comp_apply π π' p p' hp hp'))
-      ((Sheaf.pullbackComp A p p').hom.app F'') :=
-  IsHom.inv (φ := ((Sheaf.pullbackComp A p p').app F'').symm) (IsHom.pullbackComp_inv_app hp hp')
+      ((Sheaf.pullbackCompIsoOfEq A (f := p) (g := p') rfl).hom.app F'') :=
+  IsHom.inv (φ := ((Sheaf.pullbackCompIsoOfEq A (f := p) (g := p') rfl).app F'').symm)
+    (IsHom.pullbackCompIsoOfEq_inv_app hp hp')
 
 end PullbackComp
 

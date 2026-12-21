@@ -118,10 +118,9 @@ theorem germ_orientationSheafStalkIsoOfMemInterior_hom (x : I.interior M) (U : O
     (hx : x.val ∈ U) :
     (orientationSheaf k M I).presheaf.germ U x.val hx ≫
         (orientationSheafStalkIsoOfMemInterior k M I x).hom =
-      eqToHom (congrArg (fun F ↦ F.presheaf.obj (Opposite.op U))
-        (orientationSheaf_eq_pushforward_inclusion' k M I)) ≫
+      eqToHom (congrArg (fun F ↦ F.presheaf.obj (Opposite.op U)) (orientationSheaf_def k M I)) ≫
       (orientationKSheaf (ModuleCat.of k k) (I.interior M) E).obj.kRestrict
-        ((Opens.map (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj U) {x}
+        ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj U) {x}
         (Set.singleton_subset_iff.2 hx) ≫
       eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of (I.interior M)))))
         (orientationKSheaf_obj (ModuleCat.of k k) (I.interior M) E)) ≫
@@ -141,7 +140,7 @@ theorem orientationSheaf_hom_ext {F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of 
     (h : ∀ x : I.interior M, (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x.val).map φ.hom =
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x.val).map ψ.hom) :
     φ = ψ := by
-  rw [← cancel_mono (eqToHom (orientationSheaf_eq_pushforward_inclusion' k M I))]
+  rw [← cancel_mono (eqToHom (orientationSheaf_def k M I))]
   refine TopCat.Sheaf.hom_ext_pushforward_of_stalkFunctor_map fun x ↦ ?_
   rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
     Functor.map_comp, Functor.map_comp]

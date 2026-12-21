@@ -20,6 +20,7 @@ import TauCeti.Geometry.Manifold.ModelTransport.Homeomorph
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ProjKerAlong
 import TauCeti.Topology.Algebra.Module.Equiv.Basic
 import TauCeti.Topology.Constructions.Basic
+import TauCeti.Topology.Homeomorph.ULift
 
 /-!
 # The half-space cut out by a continuous linear functional as a model with corners
@@ -370,7 +371,7 @@ variable {m}
 lemma coe_euclideanHalfSpaceHomeomorph_apply (x : EuclideanHalfSpace m) :
     (euclideanHalfSpaceHomeomorph.{w} m x : ULift (EuclideanSpace ℝ (Fin m))) =
       ULift.up (Subtype.val x) := by
-  rw [euclideanHalfSpaceHomeomorph, Homeomorph.subtype_apply_coe, Homeomorph.coe_ulift_symm]
+  rw [euclideanHalfSpaceHomeomorph, Homeomorph.subtype_apply_coe, Homeomorph.ulift_symm_apply]
 
 /-- The inverse of `euclideanHalfSpaceHomeomorph m` sends `x` to `x.down`. -/
 @[simp]

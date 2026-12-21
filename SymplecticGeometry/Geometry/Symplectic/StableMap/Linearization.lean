@@ -370,15 +370,14 @@ omit [IsManifold I ∞ M] [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)] in
 /-- The reading `(t, w) ↦ φ (u t ⟨i, ψ⁻¹ w⟩)` of a family of maps in the extended charts `ψ` of
 `C i` at `x` and `φ` of `M` at `u 0 ⟨i, x⟩` is jointly `C²` near `(0, ψ x)` when the family is
 jointly `C²` near `(0, x)` on `C i`. -/
-theorem contDiffAt_uncurry_extChartAt [I.Boundaryless]
+theorem contDiffAt_uncurry_extChartAt
     (hu : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I 2 (fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩) (0, x)) :
     ContDiffAt ℝ 2 (Function.uncurry fun t w ↦
       extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, (extChartAt 𝓘(ℝ, ℂ) x).symm w⟩))
       (0, extChartAt 𝓘(ℝ, ℂ) x x) := by
-  have h := ((contMDiffAt_extChartAt (x := u 0 ⟨i, x⟩)).comp (0, x)
-    hu).contDiffAt_comp_prod_extChartAt_symm
-  simp only [extChartAt_model_space_eq_id, PartialEquiv.refl_symm, PartialEquiv.refl_coe, id_eq,
-    Function.comp_apply] at h
+  have h := hu.contDiffAt_extChartAt_comp_prod_extChartAt_symm
+  simp only [extChartAt_model_space_eq_id, PartialEquiv.refl_symm, PartialEquiv.refl_coe,
+    id_eq] at h
   -- `h` is the claim with `Function.uncurry` unfolded.
   exact h
 

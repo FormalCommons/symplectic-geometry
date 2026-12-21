@@ -714,19 +714,23 @@ private theorem exists_approximation_family_of_chart (c : BandCore I g a₀ a b)
       happrox⟩ :=
     exists_holonomic_approximation_family (Nat.sub_pos_of_lt (c.dim_lt i)) hf hG' hK hP₀ hR hSR hU
       (fun p hp ↦ .inl ⟨mem_univ _, hRN hp.2⟩) (fun p hp ↦ .inr ⟨hP₀O hp.1, mem_univ _⟩) hUf hε₁ hδ
-  refine ⟨h.toProdModel, fun p ↦ f' p - f p, C, N', V, fun t p ↦ ?_, fun t p ↦ ?_, hf'.sub hf,
-    hC, hCQ, fun p hp ↦ ?_, hN', fun p hp ↦ ?_, fun l hl z ↦ ?_, hV, fun l hl y hy ↦ ?_, ?_⟩
-  · rw [Diffeotopy.toProdModel_apply]
+  refine ⟨h.transDiffeomorph (Diffeomorph.prodModelSelf ℝ _ _), fun p ↦ f' p - f p, C, N', V,
+    fun t p ↦ ?_, fun t p ↦ ?_, hf'.sub hf, hC, hCQ, fun p hp ↦ ?_, hN', fun p hp ↦ ?_,
+    fun l hl z ↦ ?_, hV, fun l hl y hy ↦ ?_, ?_⟩
+  · rw [Diffeotopy.transDiffeomorph_prodModelSelf_apply]
     exact hfst t p
-  · rw [Diffeotopy.toProdModel_apply]
+  · rw [Diffeotopy.transDiffeomorph_prodModelSelf_apply]
     exact hdist t p
-  · simp only [Diffeotopy.toProdModel_apply, (hCfix p hp).1, implies_true, true_and]
+  · simp only [Diffeotopy.transDiffeomorph_prodModelSelf_apply, (hCfix p hp).1, implies_true,
+      true_and]
     exact sub_eq_zero.2 (hCfix p hp).2
-  · simp only [Diffeotopy.toProdModel_apply, (hN'fix p hp).1, implies_true, true_and]
+  · simp only [Diffeotopy.transDiffeomorph_prodModelSelf_apply, (hN'fix p hp).1, implies_true,
+      true_and]
     exact sub_eq_zero.2 (hN'fix p hp).2
-  · simp only [Diffeotopy.toProdModel_apply, (hP₀fix (l, z) hl).1, implies_true, true_and]
+  · simp only [Diffeotopy.transDiffeomorph_prodModelSelf_apply, (hP₀fix (l, z) hl).1,
+      implies_true, true_and]
     exact sub_eq_zero.2 (hP₀fix (l, z) hl).2
-  · rw [Diffeotopy.toProdModel_apply]
+  · rw [Diffeotopy.transDiffeomorph_prodModelSelf_apply]
     convert hQV l hl y hy using 1
     exact Prod.ext (hfst 1 (l, y)).symm rfl
   -- The estimate and the nondegeneracy on `V`.
@@ -907,16 +911,17 @@ private theorem exists_approximation_continuous_family_of_chart (c : BandCore I 
     exists_holonomic_approximation_continuous_family (Nat.sub_pos_of_lt (c.dim_lt i)) hf hG' hdf
       hcG' hP₀ hR hSR hU (fun p hp ↦ .inl ⟨mem_univ _, hRN hp.2⟩)
       (fun p hp ↦ .inr ⟨hP₀O hp.1, mem_univ _⟩) hUf hε₁ hδ
-  refine ⟨n, σ, h.toProdModel, corr, C, N', V, hσ, fun t p ↦ ?_, fun t p ↦ ?_, hcorr,
-    hC, hCQ, fun p hp ↦ ?_, hN', fun p hp ↦ ?_, fun l hl z ↦ ?_, hV, fun l y hy ↦ ?_, ?_⟩
-  · rw [Diffeotopy.toProdModel_apply]
+  refine ⟨n, σ, h.transDiffeomorph (Diffeomorph.prodModelSelf ℝ _ _), corr, C, N', V, hσ,
+    fun t p ↦ ?_, fun t p ↦ ?_, hcorr, hC, hCQ, fun p hp ↦ ?_, hN', fun p hp ↦ ?_, fun l hl z ↦ ?_,
+    hV, fun l y hy ↦ ?_, ?_⟩
+  · rw [Diffeotopy.transDiffeomorph_prodModelSelf_apply]
     exact hfst t p
-  · rw [Diffeotopy.toProdModel_apply]
+  · rw [Diffeotopy.transDiffeomorph_prodModelSelf_apply]
     exact hdist t p
-  · simpa only [Diffeotopy.toProdModel_apply] using hCfix p hp
-  · simpa only [Diffeotopy.toProdModel_apply] using hN'fix p hp
-  · simpa only [Diffeotopy.toProdModel_apply] using hP₀fix l hl z
-  · rw [Diffeotopy.toProdModel_apply]
+  · simpa only [Diffeotopy.transDiffeomorph_prodModelSelf_apply] using hCfix p hp
+  · simpa only [Diffeotopy.transDiffeomorph_prodModelSelf_apply] using hN'fix p hp
+  · simpa only [Diffeotopy.transDiffeomorph_prodModelSelf_apply] using hP₀fix l hl z
+  · rw [Diffeotopy.transDiffeomorph_prodModelSelf_apply]
     exact hQV l y hy
   -- The estimate and the nondegeneracy on `V`.
   rintro ⟨l, z⟩ hp hz r hr

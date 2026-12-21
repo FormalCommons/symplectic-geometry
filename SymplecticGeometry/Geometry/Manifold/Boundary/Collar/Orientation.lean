@@ -54,10 +54,10 @@ and each slice `{y} × [0, 1)` is preconnected, so the sign at `(y, 0)` holds on
   `n` is odd and reverses it when `n` is even.
 * `TauCeti.SmoothCollar.orientationSign_interiorMap`: the collar on positive depth, as a map
   `c.interiorMap` between the boundaryless models (`Boundary/Collar/Interior.lean`), has the
-  same sign `(-1) ^ (n + 1)`, for the orientations of the charted interiors carried by
-  `TauCeti.Manifold.Orientation.toInterior`. The inclusions of the charted interiors preserve
-  orientation (`TauCeti.Manifold.Orientation.isOrientationPreservingAt_subtypeVal_toInterior`),
-  so its sign is that of the collar.
+  same sign `(-1) ^ (n + 1)`, for the orientations of the charted interiors induced by Tau
+  Ceti's `TauCeti.Manifold.Orientation.interior`. The inclusions of the charted interiors preserve
+  orientation (`TauCeti.Manifold.Orientation.isOrientationPreservingAt_interior`), so its sign
+  is that of the collar.
 
 ## References
 
@@ -273,26 +273,25 @@ theorem isOrientationReversingAt_of_even (hk : k ≠ 0) (hn : Even n)
 
 open Manifold.Orientation in
 /-- **The orientation sign of a collar between the boundaryless models.** Orient the charted
-interior of `M` by the restriction of `o`, and the charted interior of `[0, 1)` by the
-restriction of its standard orientation, each carried by `toInterior`. Then the collar on
+interior of `M` by `o.interior`, and the charted interior of `[0, 1)` by the orientation that
+its standard orientation induces there (`TauCeti.Manifold.Orientation.interior`). Then the collar on
 positive depth `c.interiorMap`, `k ≠ 0`, has orientation sign `(-1) ^ (n + 1)` at every point,
 from the product of the boundary orientation and the orientation of the interior of `[0, 1)`. -/
 theorem orientationSign_interiorMap (hk : k ≠ 0)
     (p : (𝓡∂ (n + 1)).boundary M × (𝓡∂ 1).interior (normalIioOpens 1)) :
-    orientationSign ((boundaryOrientation o).prod ((normalIioOpensOrientation 1).restrict
-        ((𝓡∂ 1).interiorOpens (normalIioOpens 1))).toInterior)
-      (o.restrict ((𝓡∂ (n + 1)).interiorOpens M)).toInterior c.interiorMap p =
+    orientationSign ((boundaryOrientation o).prod (normalIioOpensOrientation 1).interior)
+      o.interior c.interiorMap p =
       (-1) ^ (n + 1) := by
   -- The inclusions of the interiors preserve orientation, so the sign is that of
   -- `Subtype.val ∘ c.interiorMap = c ∘ Prod.map id Subtype.val`, which is the sign of `c`.
   have h := orientationSign_comp (o := (boundaryOrientation o).prod
-      ((normalIioOpensOrientation 1).restrict ((𝓡∂ 1).interiorOpens (normalIioOpens 1))).toInterior)
-    (o' := (o.restrict ((𝓡∂ (n + 1)).interiorOpens M)).toInterior) (o'' := o)
+      (normalIioOpensOrientation 1).interior)
+    (o' := o.interior) (o'' := o)
     ((ModelWithCorners.contMDiff_subtypeVal_interior (𝓡∂ (n + 1)) (n := 1) _).mdifferentiableAt
       one_ne_zero)
     ((c.contMDiff_interiorMap p).mdifferentiableAt hk)
   rw [orientationSign_of_isOrientationPreservingAt
-    (isOrientationPreservingAt_subtypeVal_toInterior _ _), one_mul,
+    (isOrientationPreservingAt_interior _ _), one_mul,
     subtypeVal_comp_interiorMap] at h
   rw [← h, orientationSign_comp (o' := (boundaryOrientation o).prod (normalIioOpensOrientation 1))
     ((c.contMDiff _).mdifferentiableAt hk)
@@ -301,7 +300,7 @@ theorem orientationSign_interiorMap (hk : k ≠ 0)
         one_ne_zero)),
     orientationSign_of_isOrientationPreservingAt
       ((isOrientationPreservingAt_id _ _).prodMap
-        (isOrientationPreservingAt_subtypeVal_toInterior _ _)),
+        (isOrientationPreservingAt_interior _ _)),
     mul_one, c.orientationSign_eq_neg_one_pow o hk]
 
 end SmoothCollar
