@@ -24,7 +24,7 @@ along `f` of `orientationSheaf k M I` with `orientationSheaf k N I'`, with its d
 
 A homeomorphism between spaces charted with corners on spaces of the same finite dimension maps
 the interior onto the interior, even for two different models
-(`IsHomeomorph.mem_modelWithCorners_interior_iff`). So `f` restricts to a homeomorphism
+(`IsLocalHomeomorph.mem_modelWithCorners_interior_iff`). So `f` restricts to a homeomorphism
 `M° → N°`, `Homeomorph.restrictModelWithCornersInterior`; for a single model this is Tau Ceti's
 `Homeomorph.restrictInterior`. Both orientation sheaves are pushforwards from the interiors
 (`SymplecticGeometry.orientationSheaf_eq_pushforward_subtypeVal`, a form of
