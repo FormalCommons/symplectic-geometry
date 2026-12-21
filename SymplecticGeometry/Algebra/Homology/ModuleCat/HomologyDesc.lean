@@ -60,11 +60,10 @@ variable {R : Type u} [Ring R] {M : Type w} [AddCommGroup M] [Module R M]
 /-- A linear map out of the degree-`p` cycles of a complex of modules which vanishes on the
 boundaries, as a linear map out of the degree-`p` homology. -/
 def moduleCatDescHomology : K.homology p →ₗ[R] M :=
-  (LinearMap.ker (K.homologyπ p).hom).liftQ g (fun z hz ↦ by
+  (K.homologyπ p).hom.liftOfSurjective (K.moduleCat_homologyπ_surjective p)
+    ⟨g, fun z hz ↦ by
       obtain ⟨y, rfl⟩ := (K.moduleCat_homologyπ_eq_zero_iff rfl z).1 hz
-      exact hg y) ∘ₗ
-    ((K.homologyπ p).hom.quotKerEquivOfSurjective
-      (K.moduleCat_homologyπ_surjective p)).symm.toLinearMap
+      exact hg y⟩
 
 /-- On the class of a cycle, the map on homology is the given map on cycles. -/
 @[simp]
@@ -83,7 +82,8 @@ variable {R : Type u} [CommRing R] {M : Type w} [AddCommGroup M] [Module R M]
 
 /-- Two bilinear maps out of the homology of two complexes of modules agree once they agree on
 pairs of classes of cycles. -/
-theorem moduleCat_linearMap_ext₂_homologyπ {f f' : K₁.homology p →ₗ[R] K₂.homology q →ₗ[R] M}
+theorem moduleCat_linearMap_ext₂_homologyπ {N : Type w} [AddCommMonoid N] [Module R N]
+    {f f' : K₁.homology p →ₗ[R] K₂.homology q →ₗ[R] N}
     (h : ∀ a b, f ((K₁.homologyπ p).hom a) ((K₂.homologyπ q).hom b) =
       f' ((K₁.homologyπ p).hom a) ((K₂.homologyπ q).hom b)) : f = f' :=
   moduleCat_linearMap_ext_homologyπ fun a ↦ moduleCat_linearMap_ext_homologyπ fun b ↦ h a b
