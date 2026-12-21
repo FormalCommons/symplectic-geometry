@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # The derivative of a perturbation term and the vertical linearization are linear in the variation
@@ -31,6 +32,18 @@ the existential:
   smooth family with `e 0 = 0`, the derivative of the perturbation term is `η (u 0) z (∂_t e t)`.
   It follows from the first, applied to the families `t ↦ (u t, 0)` and `t ↦ (u 0, e t)`.
 
+The derivative of a perturbation term along an unfolding also changes through the parameter on
+which the term depends, such as the positions of marks. For this:
+
+* `SymplecticGeometry.StableMap.sectionDeriv_eq_sectionDeriv_add_mfderiv`: for a family of the
+  form `s t z = G (y t) (u t z)`, with `y t` a point of a manifold `P` moving differentiably and
+  `G` differentiable in the trivialization of the tangent bundle at `u 0 z`, the derivative of
+  `s` is that of the family with the parameter frozen at `y 0`, plus the derivative of
+  `p ↦ G p (u 0 z)` on the velocity of `y`. Both sides are read in the chart at `u 0 z`
+  (`SymplecticGeometry.StableMap.sectionDeriv_eq_deriv_self`), where this is the chain rule
+  through `t ↦ (y t, u t z)`, split into partial derivatives
+  (`MDifferentiableAt.hasMFDerivAt_comp_prodMk`).
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -39,7 +52,7 @@ the existential:
 
 public section
 
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff Topology
 
 noncomputable section
 
@@ -55,6 +68,82 @@ variable {E' H' M : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Topolog
   [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {J : SmoothAlmostComplexStructure I M}
   {u u₁ u₂ : ℝ → (Σ i, C i) → M} {e e₁ e₂ : ℝ → E}
+
+section Parameter
+
+variable {EP HP P : Type*} [NormedAddCommGroup EP] [NormedSpace ℝ EP] [TopologicalSpace HP]
+  {IP : ModelWithCorners ℝ EP HP} [TopologicalSpace P] [ChartedSpace HP P] [IsManifold I 1 M]
+  {s s₀ : ∀ t z, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u t z)} {z : Σ i, C i}
+
+omit [IsManifold I ∞ M] [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)] in
+/-- **The derivative of a family of sections through a moving parameter.** Let
+`G p q : ℂ →L[ℝ] T_q M` depend on a point `p` of a manifold `P` and on `q : M`, and let
+`q₀ = u 0 z`. Suppose that the reading `(p, q) ↦ τ_q ∘ G p q` of `G` in the trivialization `τ`
+of the tangent bundle at `q₀` is differentiable at `(y 0, q₀)`, and that `t ↦ y t` and
+`t ↦ u t z` are differentiable at `0`. If `s t z = G (y t) (u t z)` and
+`s₀ t z = G (y 0) (u t z)` for `t` near `0`, then the derivative of `s` at `z` is that of `s₀`,
+in which the parameter is frozen at `y 0`, plus the derivative of `p ↦ G p q₀` at `y 0` on the
+velocity of `y` at `0`: the sum of the two partial derivatives. -/
+theorem sectionDeriv_eq_sectionDeriv_add_mfderiv (G : P → ∀ q : M, ℂ →L[ℝ] TangentSpace I q)
+    {y : ℝ → P}
+    (hG : MDifferentiableAt (IP.prod I) 𝓘(ℝ, ℂ →L[ℝ] E')
+      (fun x : P × M ↦ (trivializationAt E' (TangentSpace I) (u 0 z)).continuousLinearMapAt ℝ
+        x.2 ∘L G x.1 x.2) (y 0, u 0 z))
+    (hy : MDifferentiableAt 𝓘(ℝ) IP y 0) (hu : MDifferentiableAt 𝓘(ℝ) I (fun t ↦ u t z) 0)
+    (hs : ∀ᶠ t in 𝓝 0, s t z = G (y t) (u t z))
+    (hs₀ : ∀ᶠ t in 𝓝 0, s₀ t z = G (y 0) (u t z)) :
+    sectionDeriv u s z =
+      HAdd.hAdd (α := TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u 0 z))
+        (β := TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u 0 z))
+        (sectionDeriv u s₀ z)
+        (mfderiv (M' := ℂ →L[ℝ] E') IP 𝓘(ℝ, ℂ →L[ℝ] E') (fun p ↦ G p (u 0 z)) (y 0)
+          (mfderiv 𝓘(ℝ) IP y 0 (1 : ℝ))) := by
+  set q₀ := u 0 z
+  set Φ : P × M → ℂ →L[ℝ] E' := fun x ↦
+    (trivializationAt E' (TangentSpace I) q₀).continuousLinearMapAt ℝ x.2 ∘L G x.1 x.2
+  have hsrc : ∀ᶠ t in 𝓝 (0 : ℝ), u t z ∈ (chartAt H' q₀).source :=
+    hu.continuousAt.preimage_mem_nhds ((chartAt H' q₀).open_source.mem_nhds
+      (mem_chart_source H' q₀))
+  -- In the chart at `q₀`, the two families read as `Φ` along `t ↦ (y t, u t z)` and
+  -- `t ↦ (y 0, u t z)`.
+  have h₁ : sectionInChart q₀ u s z =ᶠ[𝓝 0] fun t ↦ Φ (y t, u t z) := by
+    filter_upwards [hsrc, hs] with t ht hst
+    rw [sectionInChart_def, hst, ← TangentBundle.continuousLinearMapAt_trivializationAt ht]
+    -- `Φ` is this composite by definition.
+    rfl
+  have h₂ : sectionInChart q₀ u s₀ z =ᶠ[𝓝 0] fun t ↦ Φ (y 0, u t z) := by
+    filter_upwards [hsrc, hs₀] with t ht hst
+    rw [sectionInChart_def, hst, ← TangentBundle.continuousLinearMapAt_trivializationAt ht]
+    -- `Φ` is this composite by definition.
+    rfl
+  have hG₂ : MDifferentiableAt I 𝓘(ℝ, ℂ →L[ℝ] E') (fun q ↦ Φ (y 0, q)) q₀ :=
+    hG.comp q₀ (mdifferentiableAt_const.prodMk mdifferentiableAt_id)
+  -- The chain rule through `t ↦ (y t, u t z)`, split into the two partial derivatives.
+  have hd₁ : deriv (fun t ↦ Φ (y t, u t z)) 0 =
+      mfderiv IP 𝓘(ℝ, ℂ →L[ℝ] E') (fun p ↦ Φ (p, q₀)) (y 0) (mfderiv 𝓘(ℝ) IP y 0 (1 : ℝ)) +
+        mfderiv I 𝓘(ℝ, ℂ →L[ℝ] E') (fun q ↦ Φ (y 0, q)) q₀
+          (mfderiv 𝓘(ℝ) I (fun t ↦ u t z) 0 (1 : ℝ)) := by
+    rw [← mvfderiv_apply_one_eq_deriv]
+    refine (congrArg (fun L ↦ L (1 : ℝ))
+      (hG.hasMFDerivAt_comp_prodMk hy.hasMFDerivAt hu.hasMFDerivAt).mfderiv).trans ?_
+    exact (IsAddApply.add_apply _ _ _).trans (congrArg₂ _ (ContinuousLinearMap.comp_apply _ _ _)
+      (ContinuousLinearMap.comp_apply _ _ _))
+  have hd₂ : deriv (fun t ↦ Φ (y 0, u t z)) 0 =
+      mfderiv I 𝓘(ℝ, ℂ →L[ℝ] E') (fun q ↦ Φ (y 0, q)) q₀
+        (mfderiv 𝓘(ℝ) I (fun t ↦ u t z) 0 (1 : ℝ)) := by
+    rw [← mvfderiv_apply_one_eq_deriv]
+    exact (congrArg (fun L ↦ L (1 : ℝ))
+      (hG₂.hasMFDerivAt.comp (0 : ℝ) hu.hasMFDerivAt).mfderiv).trans
+        (ContinuousLinearMap.comp_apply _ _ _)
+  have hself : (fun p ↦ Φ (p, q₀)) = fun p ↦ G p q₀ := by
+    funext p
+    ext v
+    exact Manifold.continuousLinearMapAt_trivializationAt_self q₀ _
+  rw [sectionDeriv_eq_deriv_self hu.continuousAt, sectionDeriv_eq_deriv_self hu.continuousAt,
+    h₁.deriv_eq, h₂.deriv_eq, hd₁, hd₂, hself]
+  exact add_comm _ _
+
+end Parameter
 
 namespace Perturbation
 
