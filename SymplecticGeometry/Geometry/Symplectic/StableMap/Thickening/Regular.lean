@@ -1327,9 +1327,9 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks (hu : IsSmoothFamily I u)
   set D : Fin α.val.r → ℝ → F :=
     fun k t ↦ x.markDisplacement α k (u t ((x.marking α).point (.inr k)))
   have hD (k : Fin α.val.r) : DifferentiableAt ℝ (D k) 0 :=
-    mdifferentiableAt_iff_differentiableAt.1 <| (((x.contMDiff_markDisplacement α k).comp
-      ((isSmoothFamily_iff.1 hu _).comp (contMDiff_id.prodMk contMDiff_const))).mdifferentiable
-        (by simp)) 0
+    mdifferentiableAt_iff_differentiableAt.1 <|
+      ((x.contMDiff_markDisplacement α k).comp (hu.contMDiff_apply_left _)).mdifferentiable
+        (by simp) 0
   have hG : HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, Fin α.val.r → ℂ)
       (fun t ↦ x.markDirection α (fun k ↦ u t ((x.marking α).point (.inr k))) ∘ σ) 0
       (ContinuousLinearMap.pi fun j ↦ x.markDirectionL α (σ j) ∘L fderiv ℝ (D (σ j)) 0) := by
