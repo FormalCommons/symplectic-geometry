@@ -106,7 +106,7 @@ private theorem exists_pos_forall_subseq_ball_add_int (hω : ω.IsNondegenerate)
           ((· - ((m.1 : ℝ), (m.2 : ℝ))) ⁻¹' (ball 0 1 \ ↑Z)) := by
   -- The threshold of the compactness theorem over the window `C × closedBall 0 1`.
   obtain ⟨c, hc, hJc⟩ := σ.exists_pos_forall_mul_norm_mvfderiv_sq_le_cylinderJ hω φ he
-  obtain ⟨B, hB, hBt⟩ := σ.exists_forall_norm_mvfderiv_hamiltonianVectorField_cylinderKt_le hω φ he
+  obtain ⟨B, hB, hBt⟩ := σ.exists_forall_norm_mvfderiv_hamiltonianVectorField_cylinderKt_le φ he
   obtain ⟨δ, hδ, hwin⟩ :=
     hω.exists_pos_forall_tendsto_tendstoLocallyUniformlyOn_comp_subseq_off_finset
       (Ks := fun _ _ _ ↦ 0) (Kt := σ.cylinderKt φ) (J := σ.cylinderJ φ)
@@ -114,7 +114,7 @@ private theorem exists_pos_forall_subseq_ball_add_int (hω : ω.IsNondegenerate)
       (isCompact_closedBall (0 : ℝ × ℝ) 1) (prod_mono hCU (subset_univ _))
       (fun α ↦ σ.contDiffOn_almostComplexInChartAt_uncurry_cylinderJ (hφ.of_le (by norm_num)) α)
       (fun α ↦ ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero α)
-      (fun α ↦ σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt hω (k := 2)
+      (fun α ↦ σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (k := 2)
         (by exact_mod_cast hφ) α)
       (fun p _ z _ x ↦ σ.tames_symplecticFormAt_cylinderJ hω φ p z x) hc
       (fun p _ z _ x v ↦ hJc p z x v)
