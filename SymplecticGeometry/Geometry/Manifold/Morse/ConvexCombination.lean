@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
-import SymplecticGeometry.Analysis.Calculus.Morse.BirthDeathNormalForm
+import SymplecticGeometry.Analysis.Calculus.Morse.BirthDeathPoint
 import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.OfCubic
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 import SymplecticGeometry.Analysis.Normed.Operator.Functional

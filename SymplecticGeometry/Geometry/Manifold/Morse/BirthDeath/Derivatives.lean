@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
 public import TauCeti.Geometry.Manifold.Morse.Cerf.BirthDeathPoint
 import Mathlib.Analysis.Calculus.FDeriv.Pow
-import SymplecticGeometry.Analysis.Calculus.Morse.BirthDeathNormalForm
+import SymplecticGeometry.Analysis.Calculus.Morse.BirthDeathPoint
 import SymplecticGeometry.Geometry.Manifold.Morse.Bott.Chart.Hessian
 
 /-!

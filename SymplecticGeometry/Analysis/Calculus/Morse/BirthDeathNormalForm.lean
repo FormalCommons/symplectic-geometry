@@ -45,8 +45,6 @@ The proof has three steps.
 
 ## Main results
 
-* `TauCeti.IsBirthDeathPoint.of_ker_eq_span_singleton`: a critical point whose Hessian has the
-  kernel `ℝ ∙ e`, with `D³F(u)(e, e, e) ≠ 0`, is a birth–death point.
 * `ContDiffOn.exists_openPartialHomeomorph_eq_add_pow_three_div_three_add_sum_sq`: the
   birth–death normal form of `F` near `u`.
 
@@ -124,24 +122,6 @@ private theorem exists_splitting_chart_and_cubic {F : E → ℝ} {u e : E} {W : 
   refine ⟨ψ, φ, hψ0, hψ00, hψ1, hψ1', hψ, hψsymm, hφ0, hφ00, hφ, hφsymm, fun a w hz ha ↦ ?_⟩
   rw [hψF _ hz, ← sub_add_cancel (g 0 a) (g 0 0), hφg a ha, hg00]
   ring
-
-omit [FiniteDimensional ℝ E] in
-/-- **Birth–death points from a kernel vector.** If `F` is `C³` at a critical point `u`, the
-kernel of the Hessian `D²F(u)` is the line spanned by `e`, and `D³F(u)(e, e, e) ≠ 0`, then `u` is a
-birth–death point of `F`. -/
-theorem TauCeti.IsBirthDeathPoint.of_ker_eq_span_singleton {F : E → ℝ} {u e : E}
-    (hF : ContDiffAt ℝ 3 F u) (hc : fderiv ℝ F u = 0)
-    (hker : (fderiv ℝ (fderiv ℝ F) u).ker = ℝ ∙ e)
-    (h3 : fderiv ℝ (fderiv ℝ (fderiv ℝ F)) u e e e ≠ 0) : TauCeti.IsBirthDeathPoint F u := by
-  have he : e ≠ 0 := by
-    rintro rfl
-    simp at h3
-  refine ⟨hF, hc, by rw [hker, finrank_span_singleton he], fun v hv h0 ↦ ?_⟩
-  have hvK : v ∈ (fderiv ℝ (fderiv ℝ F) u).ker := LinearMap.mem_ker.2 hv
-  rw [hker] at hvK
-  obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hvK
-  simp [h3] at h0
-  simp [h0]
 
 /-- **The birth–death normal form in a chart.** Let `F : E → ℝ` be smooth on a neighbourhood of
 a birth–death point `u` (`TauCeti.IsBirthDeathPoint`) of a finite-dimensional real normed space
