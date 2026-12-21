@@ -50,8 +50,10 @@ over a set `K`. Then `g` is continuous on `K` (`ContinuousOn.continuousOn_of_tot
 and `L`, read in the trivializations at `x₀ ∈ K` and at `g x₀`, is continuous within `K` at `x₀`
 (`ContinuousOn.continuousWithinAt_inCoordinates`). Its proof follows that of Tau Ceti's
 `TauCeti.continuousOn_continuousLinearMapAt_comp_symmL`, which asks for continuity on the whole
-total space. Finally, reading linear maps in coordinates commutes with subtraction
-(`ContinuousLinearMap.inCoordinates_sub`), as Tau Ceti's `ContinuousLinearMap.inCoordinates_smul`
+total space. Finally, reading linear maps in coordinates commutes with addition, negation and
+subtraction and sends zero to zero (`ContinuousLinearMap.inCoordinates_add`,
+`ContinuousLinearMap.inCoordinates_neg`, `ContinuousLinearMap.inCoordinates_sub`,
+`ContinuousLinearMap.inCoordinates_zero`), as Tau Ceti's `ContinuousLinearMap.inCoordinates_smul`
 does with scalar multiplication.
 -/
 
@@ -257,6 +259,28 @@ theorem ContinuousLinearMap.inCoordinates_sub {x₀ x : B} {y₀ y : B'} (ϕ ψ 
     inCoordinates F V F' W x₀ x y₀ y (ϕ - ψ) =
       inCoordinates F V F' W x₀ x y₀ y ϕ - inCoordinates F V F' W x₀ x y₀ y ψ := by
   simp only [inCoordinates, comp_sub, sub_comp]
+
+/-- Reading continuous linear maps `V x →L[𝕜] W y` in the trivializations at `x₀` and `y₀`
+commutes with addition. -/
+@[simp]
+theorem ContinuousLinearMap.inCoordinates_add {x₀ x : B} {y₀ y : B'} (ϕ ψ : V x →L[𝕜] W y) :
+    inCoordinates F V F' W x₀ x y₀ y (ϕ + ψ) =
+      inCoordinates F V F' W x₀ x y₀ y ϕ + inCoordinates F V F' W x₀ x y₀ y ψ := by
+  simp only [inCoordinates, comp_add, add_comp]
+
+/-- Reading continuous linear maps `V x →L[𝕜] W y` in the trivializations at `x₀` and `y₀`
+commutes with negation. -/
+@[simp]
+theorem ContinuousLinearMap.inCoordinates_neg {x₀ x : B} {y₀ y : B'} (ϕ : V x →L[𝕜] W y) :
+    inCoordinates F V F' W x₀ x y₀ y (-ϕ) = -inCoordinates F V F' W x₀ x y₀ y ϕ := by
+  simp only [inCoordinates, comp_neg, neg_comp]
+
+omit [∀ x, IsTopologicalAddGroup (W x)] in
+/-- The zero map reads as zero in the trivializations at any points. -/
+@[simp]
+theorem ContinuousLinearMap.inCoordinates_zero {x₀ x : B} {y₀ y : B'} :
+    inCoordinates F V F' W x₀ x y₀ y (0 : V x →L[𝕜] W y) = 0 := by
+  simp only [inCoordinates, comp_zero, zero_comp]
 
 end Sub
 

@@ -9,6 +9,8 @@ public import SymplecticGeometry.Analysis.Complex.AntilinearOneForm
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
 public import TauCeti.Geometry.Manifold.ExtChartAt.ExtendTrans
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Chart
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
+import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import TauCeti.Geometry.Manifold.Complex.Chart
 
 /-!
@@ -323,12 +325,6 @@ theorem inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart (ν : Te
       inCoordinates ℂ (TangentSpace 𝓘(ℝ, ℂ)) E (TangentSpace I) b x (f b) (f x)
         (cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x +
           ν.val.tangentHom (x, f x)) := by
-  have hfb : f x ∈ (trivializationAt E (TangentSpace I) (f b)).baseSet := by
-    rwa [TangentBundle.trivializationAt_baseSet, ← extChartAt_source I]
-  have hw : writtenInExtChartAt 𝓘(ℝ, ℂ) I b f (extChartAt 𝓘(ℝ, ℂ) b x) =
-      extChartAt I (f b) (f x) := by
-    rw [writtenInExtChartAt, Function.comp_apply, Function.comp_apply,
-      (extChartAt 𝓘(ℝ, ℂ) b).left_inv hx]
   -- The complex structure of `S` reads as multiplication by `i` in every holomorphic chart.
   have hj : (lsmul ℝ ℂ Complex.I : ℂ →L[ℝ] ℂ) =
       (SmoothAlmostComplexStructure.ofComplexManifold ℂ S).inChart b
@@ -337,14 +333,13 @@ theorem inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart (ν : Te
       ((extChartAt 𝓘(ℝ, ℂ) b).map_source hx)]
     ext
     simp
-  have hJ : J.inChart (f b) (extChartAt I (f b) (f x)) =
-      inCoordinates E (TangentSpace I) E (TangentSpace I) (f b) (f x) (f b) (f x)
-        (J.toEndomorphism (f x)) := by
-    rw [SmoothAlmostComplexStructure.inChart_def, (extChartAt I (f b)).left_inv hfx]
   rw [hj, cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_inCoordinates _ J hx hfx hf,
-    hw, inhomogeneousTermInChart_extChartAt J ν hx hfx, hJ, comp_smul,
-    ← inCoordinates_comp _ _ hfb, ← comp_assoc, J.square_neg, neg_comp, id_comp, smul_smul]
-  simp only [inCoordinates, comp_add, add_comp, neg_comp, comp_neg]
+    writtenInExtChartAt_apply_extChartAt hx, inhomogeneousTermInChart_extChartAt J ν hx hfx,
+    J.inChart_extChartAt hfx, comp_smul,
+    ← inCoordinates_comp _ _
+      (TangentBundle.mem_trivializationAt_baseSet_of_mem_extChartAt_source hfx),
+    ← comp_assoc, J.square_neg, neg_comp, id_comp]
+  simp only [inCoordinates_neg, inCoordinates_add, smul_neg, neg_smul, neg_neg, smul_smul]
   norm_num
 
 /-- **A solution of the inhomogeneous Cauchy–Riemann equation solves it in any charts.** If
@@ -365,8 +360,8 @@ theorem inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart_eq_zero 
             (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f) (extChartAt 𝓘(ℝ, ℂ) b x)) +
       inhomogeneousTermInChart J ν b (f b) (extChartAt 𝓘(ℝ, ℂ) b x)
         (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f (extChartAt 𝓘(ℝ, ℂ) b x)) = 0 := by
-  rw [inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart J ν hx hfx hf, h]
-  simp only [inCoordinates, zero_comp, comp_zero]
+  rw [inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart J ν hx hfx hf, h,
+    inCoordinates_zero]
 
 end SymplecticGeometry
 
