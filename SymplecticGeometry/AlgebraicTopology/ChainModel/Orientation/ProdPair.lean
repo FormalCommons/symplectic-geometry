@@ -48,9 +48,6 @@ stratum.
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.mapsTo_realizationPolyhedronPairIso_hom_fst`: on ambient spaces,
-  `realizationPolyhedronPairIso` sends the polyhedron of the boundary subcomplex into the union of
-  the lower closed strata, so that it is a map of pairs of subsets.
 * `orderedProdLexPolyhedronPairIso_hom_comp_realizationPolyhedronPairIso_hom`, in the namespace
   `SymplecticGeometry.PLCell`: the two maps of pairs above agree.
 
@@ -95,16 +92,6 @@ theorem realizationPolyhedron_orderedProdLex_sup_subset_prod_pseudomanifoldBound
   · exact Or.inl ((mem_orderedProdLex_iff_of_mem hσ').mp hσ).1
   · exact Or.inr ((mem_orderedProdLex_iff_of_mem hσ').mp hσ).2
 
-/-- On ambient spaces, `PLCell.realizationPolyhedronPairIso` sends the polyhedron of the boundary
-subcomplex of the subcomplex of `s` into the union of the closed strata below `s`. -/
-theorem mapsTo_realizationPolyhedronPairIso_hom_fst (s : X.Idx) :
-    MapsTo (TopPair.Hom.fst (X.realizationPolyhedronPairIso s).hom)
-      (Subtype.val ⁻¹' AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
-        ((X.subcomplex s).pseudomanifoldBoundary (X.dim s)))
-      (Subtype.val ⁻¹' (X.stratum ⁻¹' Iio s)) := fun x hx ↦ by
-  rw [mem_preimage, realizationPolyhedronPairIso_hom_fst_apply, X.preimage_Iio s]
-  exact mem_image_of_mem _ hx
-
 /-- **The pair of a product stratum, read through the product triangulation, is the product of
 the pairs.** For strata `s` of `X` and `t` of `Y`, the following two morphisms of pairs, from the
 product of the pairs of polyhedra of the subcomplexes of `s` and `t` and their boundary
@@ -130,8 +117,10 @@ theorem orderedProdLexPolyhedronPairIso_hom_comp_realizationPolyhedronPairIso_ho
         (TopPair.Hom.fst (X.realizationPolyhedronPairIso s).hom ⊗ₘ
           TopPair.Hom.fst (Y.realizationPolyhedronPairIso t).hom)
         (TopCat.mapsTo_tensorHom_preimage_union _ _
-          (X.mapsTo_realizationPolyhedronPairIso_hom_fst s)
-          (Y.mapsTo_realizationPolyhedronPairIso_hom_fst t)) ≫
+          (by simpa only [TopPair.range_ofInclusion_map] using
+            TopPair.mapsTo_range_map (X.realizationPolyhedronPairIso s).hom)
+          (by simpa only [TopPair.range_ofInclusion_map] using
+            TopPair.mapsTo_range_map (Y.realizationPolyhedronPairIso t).hom)) ≫
       (X.prodClosedStratumPairIso Y s t).hom := by
   refine TopPair.hom_ext_of_fst _ ?_
   ext p
