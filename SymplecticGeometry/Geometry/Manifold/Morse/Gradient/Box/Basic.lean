@@ -412,6 +412,14 @@ theorem continuousOn_read [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ
   rw [show B.read = B.q.symm ∘ B.addL from funext B.read_def]
   exact B.q.continuousOn_symm.comp B.addL.continuous.continuousOn hs
 
+/-- The reading of a box chart is injective on every set that `B.addL` maps into the target of
+the chart `B.q`. -/
+theorem injOn_read [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    {s : Set (B.stable × B.unstable)} (hs : MapsTo B.addL s B.q.target) :
+    InjOn B.read s := by
+  rw [show B.read = B.q.symm ∘ B.addL from funext B.read_def]
+  exact B.q.symm.injOn.comp B.addL_injective.injOn (B.q.symm_source ▸ hs)
+
 end NegGradientBoxChart
 
 /-- **Box charts exist.** A `C³` function `f` has a box chart, for the negative gradient flow of
