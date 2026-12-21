@@ -3485,17 +3485,29 @@ Palais1960.
   points and marks, with a continuous map to the base of the chart of
   `𝒰` and isomorphisms whose images in the total space are continuous.
   The source has this from the universality of the Deligne–Mumford
-  family and the étaleness of its orbifold charts; for the orbifold
-  charts it is that universality, in the account of [RobbinSalamon2006],
-  §§5–6 that the design gives, not checked against the fields of
-  `SymplecticGeometry.CurveChart`. The homeomorphism axiom is then
+  family and the étaleness of its orbifold charts. That universality
+  concerns holomorphic families, while the source chart of
+  `HasTransitions` is only a continuous family, and continuity at the
+  nodes is a separate step; so the design (*Which charts*) gives an
+  argument for the orbifold charts: rigidify by finitely many extra
+  marks so that the central curve has no automorphism, use that the
+  class of a rigidified fibre in the moduli space of labelled curves is
+  continuous on the base of any chart, invert the target chart's map to
+  that moduli space near the centre by invariance of domain, read off
+  the map to the base and the isomorphisms, get continuity in the total
+  space off the nodes and marks by one more mark, and at the nodes and
+  marks from properness and connected small neighbourhoods. The
+  continuity of classes is taken from [RobbinSalamon2006], §13, as cited
+  in a review comment, not from a reading of it. The homeomorphism
+  axiom is then
   stated for inclusions `A ⊆ B` whose data of `B \ A` have charts in
   `𝒰`, which covers every inclusion of the atlas.
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
   arXiv:1309.2370, Definition 9.2.1 and Theorem 9.2.10; the universality
   of the Deligne–Mumford family with the account of [RobbinSalamon2006],
-  §§5–6, in the design, not read for this entry.
-- **Issue:** #21934, #22026.
+  §§5–6 and §13, in the design and in adamtopaz's review comment on
+  #22038, not read for this entry.
+- **Issue:** #21934, #22026, #22335.
 
 ### The Gromov–Witten class is a functional on Čech cohomology
 

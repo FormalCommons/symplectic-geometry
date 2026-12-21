@@ -1,0 +1,331 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+
+/-!
+# Transitions of charts of stable curves
+
+A chart of stable curves (`SymplecticGeometry.CurveChart`) gives a family of curves over its base.
+Given a point `b` of the base and points `y k` of the smooth locus over `b`, pairwise distinct and
+off the distinguished marks, one gets a new marked curve: the curve over `b` with its distinguished
+marks, its own auxiliary marks forgotten, and the points over the `y k` as auxiliary marks. Pardon
+compares such a curve with a fibre of another chart in the proof of the homeomorphism axiom of his
+implicit atlas on stable maps ([Pardon2016], proof of Theorem 9.2.10): the new marks are the points
+where a map meets the divisor of a further thickening datum. A transition follows a given
+isomorphism of this curve onto a fibre of the second chart as the base point and the new marks
+move: over a neighbourhood, a continuous map to the base of the second chart, and isomorphisms onto
+its fibres whose images in the total spaces depend continuously on the point, nodes included.
+
+For Pardon's charts, orbifold charts of the Deligne–Mumford spaces with the universal curve, such
+transitions exist; a chart in the sense of `CurveChart` need not be universal in this sense, so the
+existence of transitions into a family of charts is a property of the family,
+`SymplecticGeometry.StableMap.HasTransitions`. The fields of `CurveChart.Transition` are parallel to
+those of `SymplecticGeometry.CurveChart.Unfolding`, which moves the auxiliary marks on one fixed
+curve; here the curve moves along the base of the first chart.
+
+## Main definitions
+
+* `SymplecticGeometry.CurveChart.fibrePoint c b y hy`: the point of the normalization of the curve
+  over `b` that lies over a point `y` of the smooth locus in the fibre over `b`.
+* `SymplecticGeometry.CurveChart.newMarkPositions c r'`: the pairs `(b, y)` of a point of the base
+  and an `r'`-tuple of points of the smooth locus over `b`, pairwise distinct and off the
+  distinguished marks.
+* `SymplecticGeometry.CurveChart.fibreWithMarks c b y hy`: the curve over `b` with its
+  distinguished marks, and with the points over the `y k` as its auxiliary marks.
+* `SymplecticGeometry.CurveChart.Transition c c' b₀ y₀ h₀ b'₀ ψ₀`: a transition from the first
+  chart to the second, near `(b₀, y₀)`, through an arrow `ψ₀` from `c.fibreWithMarks b₀ y₀ h₀` to
+  `c'.fibre b'₀`.
+* `SymplecticGeometry.StableMap.HasTransitions 𝒰`: every such arrow, from a curve of any chart
+  with new marks to a fibre of a chart of the family `𝒰`, has a transition.
+
+## Main results
+
+* `SymplecticGeometry.CurveChart.fibreWithMarks_markSection_inr`: marking the curve over `b` by
+  the chart's own auxiliary marks gives the curve over `b` back.
+* `SymplecticGeometry.CurveChart.Transition.base_center`: a transition sends the centre to `b'₀`.
+* `SymplecticGeometry.StableMap.HasTransitions.mono`: a subfamily of a family with transitions has
+  transitions.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016)][Pardon2016], Definition 9.2.1 and the proof
+  of Theorem 9.2.10.
+* [J. W. Robbin, D. A. Salamon, *A construction of the Deligne–Mumford orbifold*,
+  J. Eur. Math. Soc. 8 (2006)][RobbinSalamon2006], §§5–6.
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory TauCeti TauCeti.NodalGluing
+open scoped Manifold ContDiff Topology
+
+namespace SymplecticGeometry
+
+namespace CurveChart
+
+variable {g n r r' : ℕ} (c : CurveChart g n r)
+
+/-! ### Points of the smooth locus as points of the normalization -/
+
+section FibrePoint
+
+/-- **Off the flag points, a point of the normalization is determined by its image in the total
+space**: if `z` is not a flag point and has the image of `z'`, then `z = z'`. -/
+theorem eq_of_fibreHomeomorph_mk_eq {b : c.B} {z z' : Σ i, (c.fibre b).X i}
+    (hz : z ∉ flagPointSet (c.fibre b).data)
+    (h : (c.fibreHomeomorph b (Quotient.mk _ z) : c.X) = c.fibreHomeomorph b (Quotient.mk _ z')) :
+    z = z' :=
+  eq_of_mk_eq_of_notMem_flagPointSet hz ((c.fibreHomeomorph b).injective (Subtype.ext h))
+
+variable (b : c.B) {y : c.Y} (hy : c.family.proj (c.family.incl y) = b)
+
+/-- **The point of the normalization over a point of the smooth locus**: for a point `y` of the
+smooth locus that lies over `b`, a point of the normalization of `c.fibre b` whose image in the
+total space is `y` (`CurveChart.fibreHomeomorph_mk_fibrePoint`). It is not a flag point, so it is
+the only such point. -/
+def fibrePoint (y : c.Y) (hy : c.family.proj (c.family.incl y) = b) : Σ i, (c.fibre b).X i :=
+  ((c.fibreHomeomorph b).symm ⟨c.family.incl y, c.family.mem_fibre_iff.mpr hy⟩).out
+
+/-- The image of `c.fibrePoint b y hy` in the total space is `y`. -/
+@[simp]
+theorem fibreHomeomorph_mk_fibrePoint :
+    (c.fibreHomeomorph b (Quotient.mk _ (c.fibrePoint b y hy)) : c.X) = c.family.incl y := by
+  rw [fibrePoint, Quotient.out_eq, Homeomorph.apply_symm_apply]
+
+/-- The point of the normalization over a point of the smooth locus is not a flag point. -/
+theorem fibrePoint_notMem_flagPointSet :
+    c.fibrePoint b y hy ∉ flagPointSet (c.fibre b).data := by
+  rw [← preimage_nodeSet, Set.mem_preimage, ← c.fibreHomeomorph_mem_nodes_iff,
+    fibreHomeomorph_mk_fibrePoint, c.family.mem_nodes_iff]
+  exact fun h ↦ h y rfl
+
+/-- The lift `CurveChart.normalizationLift` sends the point of the normalization over `y` back
+to `y`. -/
+@[simp]
+theorem normalizationLift_fibrePoint : c.normalizationLift b (c.fibrePoint b y hy) = y :=
+  c.family.isOpenEmbedding_incl.injective <|
+    (c.normalizationLift_spec b (c.fibrePoint_notMem_flagPointSet b hy)).1.trans
+      (c.fibreHomeomorph_mk_fibrePoint b hy)
+
+/-- Two points of the smooth locus over `b` have the same point of the normalization exactly when
+they are equal. -/
+theorem fibrePoint_inj {y' : c.Y} (hy' : c.family.proj (c.family.incl y') = b) :
+    c.fibrePoint b y hy = c.fibrePoint b y' hy' ↔ y = y' := by
+  refine ⟨fun h ↦ ?_, fun h ↦ by subst h; rfl⟩
+  rw [← c.normalizationLift_fibrePoint b hy, h, normalizationLift_fibrePoint]
+
+/-- A point of the smooth locus over `b` that is not the value of a mark at `b` lies over a point
+of the normalization other than that mark. -/
+theorem fibrePoint_ne_point (k : Fin n ⊕ Fin r) (h : y ≠ c.markSection k b) :
+    c.fibrePoint b y hy ≠ (c.fibre b).marking.point k := fun h' ↦ h <|
+  c.family.isOpenEmbedding_incl.injective <| by
+    rw [← c.fibreHomeomorph_mk_fibrePoint b hy, h', c.incl_markSection]
+
+/-- The point of the normalization over the value of a mark at `b` is that mark. -/
+theorem fibrePoint_markSection (k : Fin n ⊕ Fin r) :
+    c.fibrePoint b (c.markSection k b) (c.proj_incl_markSection k b) =
+      (c.fibre b).marking.point k :=
+  (c.eq_of_fibreHomeomorph_mk_eq ((c.fibre b).marking.point_notMem_flagPointSet k) <| by
+    rw [fibreHomeomorph_mk_fibrePoint, c.incl_markSection]).symm
+
+end FibrePoint
+
+/-! ### New marks on a fibre -/
+
+/-- **The positions of new marks**: the pairs `(b, y)` of a point `b` of the base and a tuple
+`y` of `r'` points of the smooth locus, each over `b`, pairwise distinct, and none of them the
+value at `b` of a distinguished mark. These are the tuples that can serve as the auxiliary marks of
+the curve over `b` (`CurveChart.fibreWithMarks`). -/
+def newMarkPositions (r' : ℕ) : Set (c.B × (Fin r' → c.Y)) :=
+  {s | (∀ k, c.family.proj (c.family.incl (s.2 k)) = s.1) ∧ Function.Injective s.2 ∧
+    ∀ k a, s.2 k ≠ c.markSection (.inl a) s.1}
+
+/-- A pair `(b, y)` is a position of new marks when every `y k` lies over `b`, the `y k` are
+pairwise distinct, and none is the value at `b` of a distinguished mark. -/
+theorem mem_newMarkPositions_iff {b : c.B} {y : Fin r' → c.Y} :
+    (b, y) ∈ c.newMarkPositions r' ↔ (∀ k, c.family.proj (c.family.incl (y k)) = b) ∧
+      Function.Injective y ∧ ∀ k a, y k ≠ c.markSection (.inl a) b :=
+  Iff.rfl
+
+/-- The values at `b` of the chart's own auxiliary marks are a position of new marks. -/
+theorem markSection_inr_mem_newMarkPositions (b : c.B) :
+    (b, fun j : Fin r ↦ c.markSection (.inr j) b) ∈ c.newMarkPositions r := by
+  refine ⟨fun j ↦ c.proj_incl_markSection _ b, fun j j' h ↦ ?_, fun j a h ↦ ?_⟩
+  · have := congrArg c.family.incl h
+    rw [c.incl_markSection, c.incl_markSection] at this
+    exact Sum.inr_injective <| (c.fibre b).marking.point_injective <|
+      c.eq_of_fibreHomeomorph_mk_eq ((c.fibre b).marking.point_notMem_flagPointSet _) this
+  · have := congrArg c.family.incl h
+    rw [c.incl_markSection, c.incl_markSection] at this
+    exact Sum.inr_ne_inl <| (c.fibre b).marking.point_injective <|
+      c.eq_of_fibreHomeomorph_mk_eq ((c.fibre b).marking.point_notMem_flagPointSet _) this
+
+variable {c} {b : c.B} {y : Fin r' → c.Y} (hy : (b, y) ∈ c.newMarkPositions r')
+
+include hy in
+/-- Every entry of a position `(b, y)` of new marks lies over `b`. -/
+theorem proj_incl_of_mem_newMarkPositions (k : Fin r') :
+    c.family.proj (c.family.incl (y k)) = b :=
+  (c.mem_newMarkPositions_iff.mp hy).1 k
+
+variable (c b y) in
+/-- **A fibre with new marks.** For a position `(b, y)` of new marks, the nodal curve of
+`c.fibre b` with its distinguished marks, its auxiliary marks forgotten, and the point of the
+normalization over `y k` as the auxiliary mark `k`: the new marks of `Marking.sumElim` added to
+the distinguished marks, as in `Marking.withAuxiliary`. -/
+@[expose]
+def fibreWithMarks (hy : (b, y) ∈ c.newMarkPositions r') :
+    AuxiliaryMarkedCurve 𝓘(ℂ) ∞ (Fin n) (Fin r') :=
+  { c.fibre b with
+    marking := ((c.fibre b).marking.reindex .inl).sumElim
+      (fun k ↦ c.fibrePoint b (y k) (proj_incl_of_mem_newMarkPositions hy k))
+      (fun _ _ h ↦ (c.mem_newMarkPositions_iff.mp hy).2.1 ((c.fibrePoint_inj b _ _).mp h))
+      fun k ↦ ⟨c.fibrePoint_notMem_flagPointSet b _, fun a ↦ by
+        simpa only [Marking.point_reindex, Function.Embedding.inl_apply] using
+          c.fibrePoint_ne_point b _ (.inl a) ((c.mem_newMarkPositions_iff.mp hy).2.2 k a)⟩ }
+
+/-- The distinguished marks of a fibre with new marks are those of the fibre. -/
+@[simp]
+theorem point_fibreWithMarks_inl (a : Fin n) :
+    (c.fibreWithMarks b y hy).marking.point (.inl a) = (c.fibre b).marking.point (.inl a) :=
+  (Marking.point_sumElim_inl ..).trans (Marking.point_reindex ..)
+
+/-- The auxiliary mark `k` of a fibre with new marks is the point of the normalization over
+`y k`. -/
+@[simp]
+theorem point_fibreWithMarks_inr (k : Fin r') :
+    (c.fibreWithMarks b y hy).marking.point (.inr k) =
+      c.fibrePoint b (y k) (proj_incl_of_mem_newMarkPositions hy k) :=
+  Marking.point_sumElim_inr ..
+
+variable (c b) in
+/-- **Marking the curve over `b` by the chart's own auxiliary marks gives it back.** -/
+@[simp]
+theorem fibreWithMarks_markSection_inr :
+    c.fibreWithMarks b (fun j ↦ c.markSection (.inr j) b)
+      (c.markSection_inr_mem_newMarkPositions b) = c.fibre b := by
+  have h : (c.fibreWithMarks b _ (c.markSection_inr_mem_newMarkPositions b)).marking =
+      (c.fibre b).marking :=
+    Marking.ext fun l ↦ by
+      cases l with
+      | inl a => exact point_fibreWithMarks_inl _ a
+      | inr j => exact (point_fibreWithMarks_inr _ j).trans (c.fibrePoint_markSection b _)
+  simp only [fibreWithMarks] at h ⊢
+  rw [h]
+
+/-! ### Transitions -/
+
+variable (c) in
+/-- **A transition from a chart to another**, near a position `(b₀, y₀)` of new marks of the
+first chart `c`, through an arrow `ψ₀` from the fibre of `c` over `b₀` with the new marks `y₀`
+(`CurveChart.fibreWithMarks`) to the fibre of the second chart `c'` over `b'₀`.
+
+* `O` is an open neighbourhood of `(b₀, y₀)` in the set of positions of new marks.
+* `base` is a continuous map from `O` to the base of `c'`.
+* For each `s ∈ O`, `iso s` is an arrow, which may permute the new marks, from the fibre of `c`
+  with the new marks given by `s` to the fibre of `c'` over `base s`.
+* At `(b₀, y₀)`, `iso` is `ψ₀`, read in the total space of `c'`; hence `base` sends `(b₀, y₀)` to
+  `b'₀` (`Transition.base_center`).
+* The point of the total space of `c'` that `iso s` gives to a point `x` of the total space of `c`
+  over the base point of `s` depends continuously on `(s, x)`, nodes included.
+
+Only continuity is asked, so a chart pulled back along a homeomorphism of its base keeps its
+transitions. The fields are those of `CurveChart.Unfolding`, which moves the auxiliary marks on
+the fixed curve over a point, with the smoothness left out. -/
+structure Transition (c' : CurveChart g n r') (b₀ : c.B) (y₀ : Fin r' → c.Y)
+    (h₀ : (b₀, y₀) ∈ c.newMarkPositions r') (b'₀ : c'.B)
+    (ψ₀ : c.fibreWithMarks b₀ y₀ h₀ ⟶ c'.fibre b'₀) where
+  /-- The open neighbourhood of `(b₀, y₀)` in the positions of new marks. -/
+  O : TopologicalSpace.Opens (c.newMarkPositions r')
+  /-- The position `(b₀, y₀)` is in `O`. -/
+  center_mem : ⟨(b₀, y₀), h₀⟩ ∈ O
+  /-- The point of the base of `c'` over which the fibre with the new marks given by `s` lies. -/
+  base : O → c'.B
+  /-- The map `base` is continuous. -/
+  continuous_base : Continuous base
+  /-- The arrow from the fibre with the new marks given by `s` to the fibre over `base s`. -/
+  iso : ∀ s : O, c.fibreWithMarks s.val.val.1 s.val.val.2 s.val.property ⟶ c'.fibre (base s)
+  /-- At `(b₀, y₀)`, `iso` is `ψ₀`, read in the total space of `c'`. -/
+  fibreHomeomorph_iso_center : ∀ z,
+    (c'.fibreHomeomorph (base ⟨_, center_mem⟩)
+        (Quotient.mk _ ((iso ⟨_, center_mem⟩).toIso z)) : c'.X) =
+      c'.fibreHomeomorph b'₀ (Quotient.mk _ (ψ₀.toIso z))
+  /-- The image under `iso s` of a point of the total space of `c` over the base point of `s`
+  depends continuously on the pair, nodes included. -/
+  continuous_fibreHomeomorph_iso :
+    Continuous fun p : {p : O × c.X // c.family.proj p.2 = p.1.val.val.1} ↦
+      (c'.fibreHomeomorph (base p.val.1) ((iso p.val.1).toIso.gluedCurveHomeomorph
+        ((c.fibreHomeomorph p.val.1.val.val.1).symm
+          ⟨p.val.2, c.family.mem_fibre_iff.mpr p.property⟩)) : c'.X)
+
+namespace Transition
+
+variable {c' : CurveChart g n r'} {b₀ : c.B} {y₀ : Fin r' → c.Y}
+  {h₀ : (b₀, y₀) ∈ c.newMarkPositions r'} {b'₀ : c'.B}
+  {ψ₀ : c.fibreWithMarks b₀ y₀ h₀ ⟶ c'.fibre b'₀}
+
+/-- **A transition sends `(b₀, y₀)` to `b'₀`.** -/
+@[simp]
+theorem base_center (t : c.Transition c' b₀ y₀ h₀ b'₀ ψ₀) : t.base ⟨_, t.center_mem⟩ = b'₀ :=
+  c'.eq_of_fibreHomeomorph (fun z ↦ (t.iso ⟨_, t.center_mem⟩).toIso (ψ₀.toIso.symm z)) fun z ↦ by
+    rw [t.fibreHomeomorph_iso_center, Iso.apply_symm_apply]
+
+end Transition
+
+end CurveChart
+
+namespace StableMap
+
+variable {g n : ℕ}
+
+/-- **A family of charts with transitions**: for every chart `c`, with any number of auxiliary
+marks, and every chart `c'` of the family `𝒰`, every arrow from a fibre of `c` with new marks to
+a fibre of `c'` has a transition (`CurveChart.Transition`). The source is any chart, not only one
+of `𝒰`. Pardon's orbifold charts of the Deligne–Mumford spaces with the universal curve form such
+a family ([Pardon2016], proof of Theorem 9.2.10); a family of charts in the sense of `CurveChart`
+need not. -/
+def HasTransitions (𝒰 : ∀ r, Set (CurveChart g n r)) : Prop :=
+  ∀ ⦃r r' : ℕ⦄ (c : CurveChart g n r) (c' : CurveChart g n r'), c' ∈ 𝒰 r' →
+    ∀ (b₀ : c.B) (y₀ : Fin r' → c.Y) (h₀ : (b₀, y₀) ∈ c.newMarkPositions r') (b'₀ : c'.B)
+      (ψ₀ : c.fibreWithMarks b₀ y₀ h₀ ⟶ c'.fibre b'₀),
+      Nonempty (c.Transition c' b₀ y₀ h₀ b'₀ ψ₀)
+
+/-- A family of charts has transitions exactly when every arrow from a fibre of any chart with
+new marks to a fibre of a chart of the family has a transition. -/
+theorem hasTransitions_def {𝒰 : ∀ r, Set (CurveChart g n r)} :
+    HasTransitions 𝒰 ↔ ∀ ⦃r r' : ℕ⦄ (c : CurveChart g n r) (c' : CurveChart g n r'),
+      c' ∈ 𝒰 r' → ∀ (b₀ : c.B) (y₀ : Fin r' → c.Y) (h₀ : (b₀, y₀) ∈ c.newMarkPositions r')
+        (b'₀ : c'.B) (ψ₀ : c.fibreWithMarks b₀ y₀ h₀ ⟶ c'.fibre b'₀),
+        Nonempty (c.Transition c' b₀ y₀ h₀ b'₀ ψ₀) :=
+  Iff.rfl
+
+/-- A chosen transition into a chart of a family with transitions. -/
+def HasTransitions.transition {𝒰 : ∀ r, Set (CurveChart g n r)} (h : HasTransitions 𝒰)
+    {r r' : ℕ} {c : CurveChart g n r} {c' : CurveChart g n r'} (hc' : c' ∈ 𝒰 r') {b₀ : c.B}
+    {y₀ : Fin r' → c.Y} {h₀ : (b₀, y₀) ∈ c.newMarkPositions r'} {b'₀ : c'.B}
+    (ψ₀ : c.fibreWithMarks b₀ y₀ h₀ ⟶ c'.fibre b'₀) : c.Transition c' b₀ y₀ h₀ b'₀ ψ₀ :=
+  (h c c' hc' b₀ y₀ h₀ b'₀ ψ₀).some
+
+/-- **A subfamily of a family with transitions has transitions.** -/
+theorem HasTransitions.mono {𝒰 𝒱 : ∀ r, Set (CurveChart g n r)} (h : HasTransitions 𝒱)
+    (h𝒰 : ∀ r, 𝒰 r ⊆ 𝒱 r) : HasTransitions 𝒰 :=
+  fun _ _ c c' hc' ↦ h c c' (h𝒰 _ hc')
+
+/-- The empty family of charts has transitions. -/
+theorem hasTransitions_empty : HasTransitions fun r ↦ (∅ : Set (CurveChart g n r)) :=
+  fun _ _ _ _ hc' ↦ hc'.elim
+
+end StableMap
+
+end SymplecticGeometry
+
+end
