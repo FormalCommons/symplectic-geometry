@@ -32,7 +32,7 @@ The proof has a local and a global step.
 * So the map `(f, x) ↦ (f, f x)` is injective near every point `(g, x)`. Evaluation is jointly
   continuous in the map and the point (Tau Ceti's
   `ContMDiffMap.continuous_eval_manifoldWeakWhitney`), and Tau Ceti's
-  `TauCeti.eventually_injective_of_injOn_fst_prodMk`, for families out of the compact space `M`,
+  `TauCeti.eventually_injOn_of_injOn_fst_prodMk`, applied to the compact set `univ` of `M`,
   turns this local injectivity and the injectivity of `g` into injectivity of every map near `g`.
 
 This is the openness of injective immersions of a compact manifold in the `C^1` topology, as in
