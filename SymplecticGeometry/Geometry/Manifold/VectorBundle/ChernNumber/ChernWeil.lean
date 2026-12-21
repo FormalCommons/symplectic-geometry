@@ -32,9 +32,9 @@ Ceti's rank-one Chern–Weil theorem for associated bundles,
 `integralTopForm_mpullback_curvaturePairing_eq_neg_two_pi_mul_evalFundamentalClass_eulerClass`,
 taken along the identity of `M`. The curvature of a circle connection form is by definition Tau
 Ceti's central curvature form `curvaturePairing` for the linear form
-`circleLieGeneratorEquiv.symm` (`SymplecticGeometry.IsCircleConnectionForm.curvature_def`), and the
+`circleGroupLieAlgebraEquiv` (`SymplecticGeometry.IsCircleConnectionForm.curvature_def`), and the
 infinitesimal action of the circle on `𝕃 1` is that form times multiplication by `i`
-(`TauCeti.CharacterLine.fundamentalLinearMap_eq_circleLieGeneratorEquiv_symm_smul`), and
+(`TauCeti.CharacterLine.fundamentalLinearMap_eq_circleGroupLieAlgebraEquiv_smul`), and
 multiplication by `i` descends to the associated line
 (`SymplecticGeometry.PowerBundle.continuousLinearMap_lsmul_apply`). The associated line is
 `SymplecticGeometry.PowerBundle P 1`, which `SymplecticGeometry.PowerBundle.powerOneEquiv`
@@ -119,7 +119,7 @@ theorem chernNumber_eq_integral_curvature (o : Manifold.Orientation (𝓡 2) M (
     (fun a ↦ by simp [smul_smul]) GroupLieAlgebra.bracketL_apply_eq_lie
     (isConnectionForm_mapCoeff_iff.mpr hα)
     (fun ξ v ↦ by
-      rw [CharacterLine.fundamentalLinearMap_eq_circleLieGeneratorEquiv_symm_smul, Int.cast_one,
+      rw [CharacterLine.fundamentalLinearMap_eq_circleGroupLieAlgebraEquiv_smul, Int.cast_one,
         one_mul])
     finrank_euclideanSpace_fin o
     (VectorBundleOrientation.reindex (finCongr (by rw [CharacterLine.finrank_eq_one]))

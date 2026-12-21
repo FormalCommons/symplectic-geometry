@@ -130,13 +130,13 @@ variable {m}
 
 @[simp]
 theorem mem_ambientSet_iff {z : Fin N → ℝ} : z ∈ m.ambientSet ↔ ∀ i ∈ m.corners, 0 ≤ z i :=
-  Iff.rfl
+  (Iff.rfl)
 
 @[simp]
 theorem mem_divisorSet_iff {z : Fin N → ℝ} :
     z ∈ m.divisorSet ↔
       z ∈ m.ambientSet ∧ z m.normal₁ = 0 ∧ z m.normal₂ = 0 ∧ ∀ c ∈ m.extra, 0 ≤ z c :=
-  Iff.rfl
+  (Iff.rfl)
 
 variable (m)
 
