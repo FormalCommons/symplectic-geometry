@@ -60,7 +60,14 @@ computes the map on stalks: read through `TopCat.Sheaf.stalkPullbackIso`,
 it is the inverse of Tau Ceti's local homology isomorphism
 `TauCeti.localHomologyIsoOfIsLocalHomeomorph` at `x`, which does not depend on `U`
 (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_symm_trans`). So these
-isomorphisms, over the open sets on which `f` is an open embedding, agree on stalks.
+isomorphisms, over the open sets on which `f` is an open embedding, agree on stalks. The proof
+reads each step on stalks: the first by
+`Opens.stalkPullbackIso_inv_comp_sheafRestrictStalkIso_inv_comp_pullbackCompSheafRestrictIso`,
+which makes it the identity of the stalk of `O_N` at `f x`, the next two by the excision stalk
+lemma above, and the last by
+`stalkFunctor_map_orientationSheafRestrictIso_inv_comp_sheafRestrictStalkIso_hom`:
+on stalks, the inverse of `orientationSheafRestrictIso` is the excision isomorphism of `U → M`
+at `x`.
 
 These open sets cover `M` (`IsLocalHomeomorph.isOpenCover_isOpenEmbedding_comp_val`), and
 since the isomorphisms over them agree on stalks they agree on the overlaps
@@ -141,6 +148,9 @@ the class at `x` to the class at `j x`
 * `SymplecticGeometry.stalkPullbackIso_inv_comp_stalkFunctor_map_orientationKSheafPullbackIso`:
   for an open embedding `j`, the map on stalks of the excision pullback is the inverse of the
   excision isomorphism of local homology.
+* `stalkFunctor_map_orientationSheafRestrictIso_inv_comp_sheafRestrictStalkIso_hom`:
+  the map on stalks of the inverse of `orientationSheafRestrictIso` is the excision isomorphism of
+  local homology.
 * `SymplecticGeometry.orientationSheafPullbackRestrictIso_stalk`: for a local homeomorphism, the
   map on stalks is the inverse of the local homology isomorphism of `f`.
 * `SymplecticGeometry.orientationSheafPullbackIso_stalk`: the map on stalks of
@@ -410,6 +420,33 @@ theorem orientationSheafRestrictIso_inv_app_kRestrict_singleton (U : Opens (TopC
   · rfl
   · exact Set.image_singleton
 
+/-- **Stalks of the inverse of `orientationSheafRestrictIso`.** At a point `x` of an open `U ⊆ M`,
+read the stalks of the sheaves of orientation K-sheaves as local homology at points
+(`orientationKSheafStalkIso`), and the stalk of the restriction to `U` as the stalk on `M`
+(`TopologicalSpace.Opens.sheafRestrictStalkIso`): the map `Hₙ(U, U ∖ {x}) → Hₙ(M, M ∖ {x})`,
+`n = dim E`, that the inverse of `orientationSheafRestrictIso` gives is the excision isomorphism
+`TauCeti.localHomologyIsoOfIsOpenEmbedding` of the inclusion `U → M` at `x`. -/
+@[reassoc]
+theorem stalkFunctor_map_orientationSheafRestrictIso_inv_comp_sheafRestrictStalkIso_hom
+    (U : Opens (TopCat.of M)) (x : U) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    haveI := ChartedSpace.locallyCompactSpace E U
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of U) x).map
+        (orientationSheafRestrictIso k U (E := E)).inv.hom ≫
+      (U.sheafRestrictStalkIso _ x).hom ≫ (orientationKSheafStalkIso k M (x : M) (E := E)).hom =
+      (orientationKSheafStalkIso k U x (E := E)).hom ≫
+        (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) U.isOpenEmbedding' x
+          (finrank ℝ E)).hom := by
+  have := ChartedSpace.locallyCompactSpace E M
+  have := ChartedSpace.locallyCompactSpace E U
+  refine TopCat.Presheaf.stalk_hom_ext _ fun V hV ↦ ?_
+  rw [TopCat.Presheaf.stalkFunctor_map_germ_assoc, Opens.germ_sheafRestrictStalkIso_hom_assoc]
+  -- `erw`: the open set `U.isOpenEmbedding_ofHom_val.functor.obj V` carries the topology of
+  -- `TopCat.of M` rather than that of `M`, which `rw` does not identify
+  erw [germ_orientationKSheafStalkIso_hom]
+  rw [germ_orientationKSheafStalkIso_hom_assoc]
+  exact orientationSheafRestrictIso_inv_app_kRestrict_singleton k U V x hV
+
 /-- `orientationSheafPullbackRestrictIso` read on a point `x` of `U`. Let `s` be a section of the
 sheaf of the orientation K-sheaf of `N` over an open `V ∋ f x`. Take its image in the sheaf
 pullback along `f`, restrict it to the image in `M` of the preimage of `V` in `U`, and carry it
@@ -507,36 +544,25 @@ theorem orientationSheafPullbackRestrictIso_stalk (f : C(M, N)) (hf : IsLocalHom
       (orientationKSheafStalkIso k N (f x) (E := E)).hom := by
   have := ChartedSpace.locallyCompactSpace E M
   have := ChartedSpace.locallyCompactSpace E N
-  refine TopCat.Presheaf.stalk_hom_ext _ fun V hV ↦ ?_
-  have hxW :
-      x ∈ (Opens.map (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M))))).obj V :=
-    hV
-  erw [germ_orientationKSheafStalkIso_hom, TopCat.Sheaf.germ_stalkPullbackIso_inv_assoc,
-    ← TopCat.Presheaf.germ_res_assoc _
-      (homOfLE (by rintro _ ⟨_, hy, rfl⟩; exact hy) :
-        U.isOpenEmbedding.isOpenMap.functor.obj
-          ((Opens.map (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M))))).obj V) ⟶
-        (Opens.map (TopCat.ofHom f)).obj V) (x : M) ⟨x, hxW, rfl⟩,
-    Opens.germ_sheafRestrictStalkIso_inv_assoc, TopCat.Presheaf.stalkFunctor_map_germ_assoc,
-    Opens.germ_sheafRestrictStalkIso_hom_assoc]
-  have h3 := eq_whisker (orientationSheafPullbackRestrictIso_hom_app_kRestrict_singleton k f U hU
-    V x hV (E := E)) (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x
-      (finrank ℝ E)).hom
-  refine Eq.trans ?_ (h3.trans ?_)
-  · refine Eq.trans ?_ (Category.assoc _ _ _).symm
-    refine whisker_eq _ ?_
-    refine Eq.trans ?_ (Category.assoc _ _ _).symm
-    refine whisker_eq _ ?_
-    refine Eq.trans ?_ (Category.assoc _ _ _).symm
-    refine whisker_eq _ ?_
-    exact (Category.assoc _ _ _).symm.trans
-      (eq_whisker (germ_orientationKSheafStalkIso_hom _ _ _ _ _) _)
+  -- split the stalk map into the steps of `orientationSheafPullbackRestrictIso`, keeping the two
+  -- steps on the side of `N` together, as the excision stalk lemma has them
+  rw [orientationSheafPullbackRestrictIso_def, Iso.trans_hom, ← Iso.trans_assoc, Iso.trans_hom,
+    Iso.symm_hom, ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    Functor.map_comp, Functor.map_comp, Iso.app_hom]
+  simp only [Category.assoc]
+  rw [
+    U.stalkPullbackIso_inv_comp_sheafRestrictStalkIso_inv_comp_pullbackCompSheafRestrictIso_assoc,
+    stalkFunctor_map_orientationSheafRestrictIso_inv_comp_sheafRestrictStalkIso_hom_assoc]
+  -- `erw`: the K-sheaf pullback in `orientationSheafPullbackRestrictIso` is along `U` seen as the
+  -- type `↑↑U`, and the excision stalk lemma has `↥U`
+  erw [stalkPullbackIso_inv_comp_stalkFunctor_map_orientationKSheafPullbackIso_assoc]
   rw [TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_symm_trans (ModuleCat.of k k) hf U.isOpen hU
-    x.property]
-  simp only [Iso.trans_hom, Iso.symm_hom]
-  refine (Category.assoc _ _ _).trans ((whisker_eq _ ?_).trans (Category.comp_id _))
-  exact (Category.assoc _ _ _).trans ((whisker_eq _ (Iso.hom_inv_id_assoc _ _)).trans
-    (Iso.inv_hom_id _))
+    x.property, Iso.trans_hom, Iso.symm_hom]
+  -- `erw`: the point `⟨↑x, _⟩` of `U` that Tau Ceti's lemma gives is `x` only up to eta
+  erw [Iso.hom_inv_id_assoc, Iso.inv_hom_id, Category.comp_id]
+  -- the point `(f.comp (ContinuousMap.subtypeVal U)) x` is `f x` by definition, and it occurs in
+  -- the type of the stalk, so it is not rewritten
+  rfl
 
 /-- For a local homeomorphism `f`, the isomorphisms `orientationSheafPullbackRestrictIso` over the
 open sets on which `f` is an open embedding agree on the overlaps (`TopCat.Sheaf.AgreeOnOverlaps`),
