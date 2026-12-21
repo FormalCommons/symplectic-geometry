@@ -277,7 +277,10 @@ for all critical points `a` and `b` of `f` and each point `y` of the unstable se
 the stable set of `b` for the flow of `-∇f`, the spans of the tangent cones of these two sets at
 `y` together are the whole tangent space at `y`. This is the condition of Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale` for the flow of `-∇f`, which need not be an
-adapted pseudo-gradient. -/
+adapted pseudo-gradient.
+
+Milestone: *The Morse–Smale condition for a gradient flow* (`GXJRG`, `39DVX@1`), as the
+conjunction `IsMorse 𝓘(ℝ, E) f ∧ IsMorseSmaleGradient g f`. -/
 def IsMorseSmaleGradient (f : M → ℝ) : Prop :=
   ∃ hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f,
     ∀ ⦃a b y : M⦄, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f a = 0 → mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f b = 0 →
