@@ -185,13 +185,13 @@ private lemma pullbackToSheafPullback_naturality {G G' : KSheaf C Y} (φ : G ⟶
 private lemma isIso_stalkFunctor_map_pullbackToSheafPullback (x : X) :
     IsIso ((Presheaf.stalkFunctor C x).map (pullbackToSheafPullback hf G).hom) := by
   have he : Compacts.map f f.hom.continuous {x} = {f x} := Compacts.map_singleton _ x
-  have key : (stalkPullbackIso f ((sheafEquivKSheaf C Y).inverse.obj G) x).inv ≫
+  have key : (stalkPullbackIso _ f ((sheafEquivKSheaf C Y).inverse.obj G) x).hom ≫
       (Presheaf.stalkFunctor C x).map (pullbackToSheafPullback hf G).hom ≫
         (KSheaf.stalkIso ((KSheaf.pullback f hf).obj G) x).hom =
       (KSheaf.stalkIso G (f x) ≪≫ G.obj.mapIso (eqToIso (congrArg op he.symm))).hom := by
     rw [Iso.trans_hom]
     refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
-    rw [germ_stalkPullbackIso_inv_assoc]
+    rw [germ_stalkPullbackIso_hom_assoc]
     -- `erw`: the germs are those of the presheaves of sheaves, while the lemmas are stated for
     -- their underlying presheaves (`TopCat.KPresheaf.toPresheaf` in the case of `stalkIso`),
     -- which agree with them only by unfolding
@@ -202,13 +202,13 @@ private lemma isIso_stalkFunctor_map_pullbackToSheafPullback (x : X) :
     -- `KPresheaf.toPresheafPushforwardPullback f G.obj` by `ObjectProperty.homMk`
     exact (KPresheaf.toPresheafPushforwardPullback_app_kRestrict f G.obj U {x} _).trans
       (G.obj.kRestrict_map _ _ _).symm
-  have : IsIso ((stalkPullbackIso f ((sheafEquivKSheaf C Y).inverse.obj G) x).inv ≫
+  have : IsIso ((stalkPullbackIso _ f ((sheafEquivKSheaf C Y).inverse.obj G) x).hom ≫
       (Presheaf.stalkFunctor C x).map (pullbackToSheafPullback hf G).hom ≫
         (KSheaf.stalkIso ((KSheaf.pullback f hf).obj G) x).hom) := by
     rw [key]
     exact Iso.isIso_hom _
   have := IsIso.of_isIso_comp_left
-    (f := (stalkPullbackIso f ((sheafEquivKSheaf C Y).inverse.obj G) x).inv)
+    (f := (stalkPullbackIso _ f ((sheafEquivKSheaf C Y).inverse.obj G) x).hom)
     (g := (Presheaf.stalkFunctor C x).map (pullbackToSheafPullback hf G).hom ≫
         (KSheaf.stalkIso ((KSheaf.pullback f hf).obj G) x).hom)
   -- the instance `Iso.isIso_hom` is not found by unification at reducible transparency, since the

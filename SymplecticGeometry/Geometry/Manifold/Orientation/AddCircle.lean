@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Orientation.Complex
 public import TauCeti.Geometry.Manifold.Orientation.AddCircle
-public import TauCeti.Geometry.Manifold.Orientation.Euclidean
+public import TauCeti.Geometry.Manifold.Orientation.Euclidean.Basic
 import SymplecticGeometry.Geometry.Manifold.Instances.AddCircle
 import SymplecticGeometry.LinearAlgebra.Complex.Orientation
 

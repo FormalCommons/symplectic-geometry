@@ -187,7 +187,7 @@ theorem isQuotientCoveringMap_orbit_ulift [Finite (stabilizer Circle x)] :
           ((ofSpaceHomeomorph (TopCat.of (orbit Circle x))).symm
             ⟨x, mem_orbit_self x⟩, e))
       (ULift.{u} (stabilizer Circle x)) :=
-  ((isQuotientCoveringMap_orbit x).comp_homeomorph Homeomorph.ulift fun _ _ ↦ rfl).ulift
+  ((isQuotientCoveringMap_orbit x).comp_homeomorph_of_map_smul Homeomorph.ulift fun _ _ ↦ rfl).ulift
 
 /-- Let `Circle` act continuously on a Hausdorff space, and let $x$ be a point whose stabilizer
 has order (`Nat.card`) a unit of the commutative ring $R$. Then the Borel construction $B(O)$ of

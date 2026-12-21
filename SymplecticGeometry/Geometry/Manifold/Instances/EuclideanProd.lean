@@ -8,17 +8,13 @@ module
 public import TauCeti.Geometry.Manifold.Instances.EuclideanProd
 
 /-!
-# Projections and pairs for Euclidean charts on products
+# Differentials of the projections for Euclidean charts on products
 
 Tau Ceti's `TauCeti.prodEuclideanChartedSpace` charts a product `M × N` of spaces charted on
-`𝕜ⁿ` and `𝕜ᵐ` on the single Euclidean space `𝕜ⁿ⁺ᵐ`. This file gives the basic smooth maps for
-these charts, from Mathlib's facts about the product charts through Tau Ceti's diffeomorphism
-`TauCeti.prodEuclideanDiffeomorph`, whose underlying map is the identity:
+`𝕜ⁿ` and `𝕜ᵐ` on the single Euclidean space `𝕜ⁿ⁺ᵐ`. This file gives the differentials
+of the projections for these charts, from Mathlib's facts about the product charts through Tau
+Ceti's diffeomorphism `TauCeti.prodEuclideanDiffeomorph`, whose underlying map is the identity:
 
-* `TauCeti.contMDiff_fst_prodEuclideanChartedSpace` and
-  `TauCeti.contMDiff_snd_prodEuclideanChartedSpace`: the two projections are `C^r`;
-* `TauCeti.contMDiff_prodMk_prodEuclideanChartedSpace`: a pair `x ↦ (f x, g x)` of `C^r` maps is
-  `C^r`;
 * `TauCeti.mfderiv_fst_prodEuclideanChartedSpace_apply`,
   `TauCeti.mfderiv_snd_prodEuclideanChartedSpace_apply`: the differentials of the projections are
   the components of the differential of `TauCeti.prodEuclideanDiffeomorph`.
@@ -33,40 +29,6 @@ namespace TauCeti
 variable {𝕜 : Type*} [RCLike 𝕜] {n m : ℕ} {M N : Type*} [TopologicalSpace M] [TopologicalSpace N]
   [ChartedSpace (EuclideanSpace 𝕜 (Fin n)) M] [ChartedSpace (EuclideanSpace 𝕜 (Fin m)) N]
   {r : WithTop ℕ∞}
-
-/-- For the charts `TauCeti.prodEuclideanChartedSpace`, the first projection `M × N → M` is
-`C^r`. -/
-theorem contMDiff_fst_prodEuclideanChartedSpace :
-    letI := prodEuclideanChartedSpace (𝕜 := 𝕜) (n := n) (m := m) (M := M) (N := N)
-    ContMDiff 𝓘(𝕜, EuclideanSpace 𝕜 (Fin (n + m))) 𝓘(𝕜, EuclideanSpace 𝕜 (Fin n)) r
-      (Prod.fst : M × N → M) := by
-  let := prodEuclideanChartedSpace (𝕜 := 𝕜) (n := n) (m := m) (M := M) (N := N)
-  simpa using contMDiff_fst.comp
-    (prodEuclideanDiffeomorph (𝕜 := 𝕜) (n := n) (m := m) (M := M) (N := N) r).contMDiff
-
-/-- For the charts `TauCeti.prodEuclideanChartedSpace`, the second projection `M × N → N` is
-`C^r`. -/
-theorem contMDiff_snd_prodEuclideanChartedSpace :
-    letI := prodEuclideanChartedSpace (𝕜 := 𝕜) (n := n) (m := m) (M := M) (N := N)
-    ContMDiff 𝓘(𝕜, EuclideanSpace 𝕜 (Fin (n + m))) 𝓘(𝕜, EuclideanSpace 𝕜 (Fin m)) r
-      (Prod.snd : M × N → N) := by
-  let := prodEuclideanChartedSpace (𝕜 := 𝕜) (n := n) (m := m) (M := M) (N := N)
-  simpa using contMDiff_snd.comp
-    (prodEuclideanDiffeomorph (𝕜 := 𝕜) (n := n) (m := m) (M := M) (N := N) r).contMDiff
-
-/-- For the charts `TauCeti.prodEuclideanChartedSpace` on `M × N`, a pair `x ↦ (f x, g x)` of
-`C^r` maps `f : X → M` and `g : X → N` is `C^r`. -/
-theorem contMDiff_prodMk_prodEuclideanChartedSpace {E H X : Type*} [NormedAddCommGroup E]
-    [NormedSpace 𝕜 E] [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} [TopologicalSpace X]
-    [ChartedSpace H X] {f : X → M} {g : X → N}
-    (hf : ContMDiff I 𝓘(𝕜, EuclideanSpace 𝕜 (Fin n)) r f)
-    (hg : ContMDiff I 𝓘(𝕜, EuclideanSpace 𝕜 (Fin m)) r g) :
-    letI := prodEuclideanChartedSpace (𝕜 := 𝕜) (n := n) (m := m) (M := M) (N := N)
-    ContMDiff I 𝓘(𝕜, EuclideanSpace 𝕜 (Fin (n + m))) r (fun x ↦ (f x, g x)) := by
-  let := prodEuclideanChartedSpace (𝕜 := 𝕜) (n := n) (m := m) (M := M) (N := N)
-  simpa using
-    (prodEuclideanDiffeomorph (𝕜 := 𝕜) (n := n) (m := m) (M := M) (N := N) r).symm.contMDiff.comp
-      (hf.prodMk hg)
 
 /-- For the charts `TauCeti.prodEuclideanChartedSpace`, the differential of the first projection
 `M × N → M` at `x` is the first component of the differential of the identity

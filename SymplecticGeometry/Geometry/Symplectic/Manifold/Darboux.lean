@@ -48,8 +48,6 @@ derivatives preserve that form.
   its values, so that its source lies in a given neighbourhood of a point of it.
 * `TauCeti.SymplecticForm.apply_fderiv_transition_eq`: the derivatives of transition maps between
   two Darboux charts for the same constant form preserve that form.
-* `TauCeti.SmoothTwoForm.exists_darbouxChart_mvfderiv_eq_of_isInteriorPoint`: Darboux charts with
-  a prescribed derivative at an interior point, for a closed two-form.
 * `TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_mvfderiv_eq`: Darboux charts with a
   prescribed derivative on a boundaryless symplectic manifold.
 * `TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart_source_subset_of_finrank_eq`, and
@@ -232,47 +230,6 @@ variable {E H M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDim
   [IsManifold I ∞ M]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- **Darboux charts with a prescribed derivative, at an interior point.** Let `σ` be a closed
-two-form on `M`, `p` an interior point, and `A : T_p M ≃ F` a linear isomorphism onto a symplectic
-vector space `(F, form₀)` with `form₀ (A v) (A w) = σ_p v w`. Then there is a smooth partial
-diffeomorphism `chart` from `M` to `F` whose source contains `p`, with `chart p = 0` and
-`d chart_p = A`, which pulls `form₀` back to `σ` on its source. -/
-theorem exists_darbouxChart_mvfderiv_eq_of_isInteriorPoint {σ : SmoothTwoForm I M}
-    (hσ : σ.IsClosed) (form₀ : SymplecticForm F) {p : M} (hp : I.IsInteriorPoint p)
-    (A : TangentSpace I p ≃L[ℝ] F) (hA : ∀ v w, form₀ (A v) (A w) = σ.eval₂ p v w) :
-    ∃ chart : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞,
-      p ∈ chart.source ∧ chart p = 0 ∧ mvfderiv I chart p = A.toContinuousLinearMap ∧
-      ∀ x ∈ chart.source, ∀ v w : TangentSpace I x,
-        σ.eval₂ x v w = form₀ (mvfderiv I chart x v) (mvfderiv I chart x w) := by
-  -- `σ_p` is `form₀` transported along `A⁻¹`, hence nondegenerate.
-  have hbil : σ.bilinFormAt p = (form₀.transport A.symm.toLinearEquiv).toBilinForm := by
-    ext v w
-    rw [SmoothForm.bilinFormAt_apply, ← hA]
-    simp
-  obtain ⟨χ, form₁, hpχ, hχp, hχ⟩ := exists_darbouxChart_of_nondegenerate_of_isInteriorPoint hσ
-    (hbil ▸ (form₀.transport A.symm.toLinearEquiv).nondegenerate) hp
-  -- The derivative of `χ` at `p` is a linear isomorphism `D`.
-  let D : TangentSpace I p ≃L[ℝ] E :=
-    (LinearEquiv.ofBijective _ (χ.bijective_mvfderiv (by simp) hpχ)).toContinuousLinearEquiv
-  have hD (v : TangentSpace I p) : D v = mvfderiv I χ p v := by
-    rw [LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.ofBijective_apply,
-      ContinuousLinearMap.coe_coe]
-  -- `B := A ∘ D⁻¹` is a linear symplectomorphism from `(E, form₁)` to `(F, form₀)`.
-  let B : E ≃L[ℝ] F := D.symm.trans A
-  have hB : SymplecticForm.IsSymplectomorphism form₁ form₀ B.toLinearEquiv := by
-    refine SymplecticForm.isSymplectomorphism_iff.2 fun u w ↦ ?_
-    obtain ⟨a, rfl⟩ := D.surjective u
-    obtain ⟨b, rfl⟩ := D.surjective w
-    rw [ContinuousLinearEquiv.coe_toLinearEquiv, ContinuousLinearEquiv.trans_apply,
-      ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.symm_apply_apply,
-      ContinuousLinearEquiv.symm_apply_apply, hA, hD, hD]
-    exact hχ p hpχ a b
-  obtain ⟨hsrc, hcoe, hderiv, hpull⟩ := trans_toDiffeomorph_darbouxChart hχ B hB
-  refine ⟨_, hsrc ▸ hpχ, by rw [hcoe, hχp, map_zero], ?_, fun x hx ↦ hpull x (hsrc ▸ hx)⟩
-  ext v
-  rw [hderiv p, ContinuousLinearMap.comp_apply, ← hD]
-  simp [B]
-
 /-- **Darboux charts with a prescribed derivative.** Let `(M, σ)` be a boundaryless symplectic
 manifold modelled on a finite-dimensional space, `p : M`, and `A : T_p M ≃ F` a linear
 symplectomorphism onto a symplectic vector space `(F, form₀)`, that is
@@ -296,8 +253,8 @@ theorem IsSymplectic.exists_darbouxChart_mvfderiv_eq [BoundarylessManifold I M]
       p ∈ chart.source ∧ chart p = 0 ∧ mvfderiv I chart p = A.toContinuousLinearMap ∧
       ∀ x ∈ chart.source, ∀ v w : TangentSpace I x,
         σ.eval₂ x v w = form₀ (mvfderiv I chart x v) (mvfderiv I chart x w) :=
-  exists_darbouxChart_mvfderiv_eq_of_isInteriorPoint hσ.isClosed form₀
-    BoundarylessManifold.isInteriorPoint A hA
+  exists_darbouxChart_mvfderiv_eq_of_isInteriorPoint hσ.isClosed
+    BoundarylessManifold.isInteriorPoint form₀ A hA
 
 /-- **Darboux charts with source in a neighbourhood of an interior point.** Let `(M, σ)` be a
 symplectic manifold modelled on a finite-dimensional space `E`, let `form₀` be a symplectic form

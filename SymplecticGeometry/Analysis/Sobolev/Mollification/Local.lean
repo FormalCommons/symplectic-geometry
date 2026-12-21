@@ -259,7 +259,7 @@ theorem exists_subset_tendsto_eLpNorm_sum_apply_fderiv_convolution_sub [μ.IsAdd
   set u : ι → E → F := fun i ↦ (φ i).normed μ ⋆[lsmul ℝ ℝ, μ] g
   have hsupp : ∀ᶠ i in l, tsupport (u i) ⊆ K' := by
     filter_upwards [hφ.eventually (gt_mem_nhds (half_pos hδ))] with i hi
-    exact ((φ i).tsupport_normed_convolution_subset_cthickening hgK).trans
+    exact ((φ i).tsupport_normed_convolution_subset_cthickening_of_ae hgK).trans
       (cthickening_mono hi.le K)
   have hu (i : ι) : ContDiff ℝ (⊤ : ℕ∞) (u i) :=
     (φ i).contDiff_normed_convolution (hg.locallyIntegrable Fact.out)

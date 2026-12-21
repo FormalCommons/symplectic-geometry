@@ -3730,7 +3730,7 @@ Palais1960.
   `JWDR3@1`, the third statement; [Pardon2016], Proposition A.5.4.
 - **Difference:** Pardon's appendix works over locally compact Hausdorff
   spaces, and his Proposition A.5.4 is stated there. The plan, and
-  `TopCat.KPresheaf.homologyTotalComplexIsoCompactCoverCechHypercohomology`,
+  `TopCat.KPresheaf.homologyTotalComplexIsoCompactCoverCechHypercohomology'`,
   take `X` compact Hausdorff, since Tau Ceti's compact-cover Čech
   hypercohomology, and the results of Tau Ceti that the proof uses, are
   stated for compact spaces. So the library does not have the case of a

@@ -17,7 +17,7 @@ import SymplecticGeometry.Geometry.Lie.Subgroup.BalancedProduct
 import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.Induced.Model
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.OfPoint
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
-import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.NormalForm
+import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.NormalForm.Basic
 import TauCeti.Topology.Algebra.ProperAction.Basic
 import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 

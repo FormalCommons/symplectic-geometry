@@ -31,7 +31,7 @@ outer radius `δ / 2`. The mollification keeps the Lipschitz constant
 (Tau Ceti's `LipschitzWith.normed_convolution`), the values in `[0, 1]`
 (`ContDiffBump.normed_convolution_mem_Icc`), and moves the level sets by at most the radius
 (`ContDiffBump.normed_convolution_eq_right`,
-`ContDiffBump.tsupport_normed_convolution_subset_cthickening`).
+`ContDiffBump.tsupport_normed_convolution_subset_cthickening_of_ae`).
 
 Averaging these cut-offs over many scales gives one whose derivative is small against the distance
 to `K`: for `r, η > 0` there is a smooth `β` with values in `[0, 1]`, equal to `1` on a closed
@@ -120,7 +120,7 @@ theorem exists_contDiff_cutoff_cthickening (K : Set E) {δ : ℝ} (hδ : 0 < δ)
       exact (TauCeti.mem_cthickening_iff_infDist_le hK (by positivity)).2 hlt.le
     have hρ : ρ.rOut = δ / 2 := TauCeti.ballBump_rOut 0 hδ
     rw [show 3 * δ = δ / 2 + 5 / 2 * δ by ring, ← hρ]
-    refine (ρ.tsupport_normed_convolution_subset_cthickening (μ := μ) (K := tsupport g)
+    refine (ρ.tsupport_normed_convolution_subset_cthickening_of_ae (μ := μ) (K := tsupport g)
       (ae_of_all _ fun _ ↦ image_eq_zero_of_notMem_tsupport)).trans ?_
     exact (cthickening_subset_of_subset _ hsupp).trans
       (cthickening_cthickening_subset ρ.rOut_pos.le (by positivity) K)

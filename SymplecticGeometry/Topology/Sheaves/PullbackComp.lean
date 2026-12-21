@@ -68,11 +68,11 @@ written as it is rather than as one along `TopCat.ofHom f ≫ TopCat.ofHom g`.
   on sections, with the inverse of the isomorphism `g^* ⋙ f^* ≅ (f ≫ g)^*` on the left side, and
   `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackComp_inv_app_apply`: what it
   does to a section.
-* `TopCat.Sheaf.stalkPullbackIso_inv_comp_stalkFunctor_map_pullbackComp_inv_app`: the
+* `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackComp_inv_app`: the
   isomorphism `(f ≫ g)^* F ≅ f^* g^* F` on stalks, read through `TopCat.Sheaf.stalkPullbackIso`.
-* `TopCat.Sheaf.stalkPullbackIso_ofHom_comp_inv_comp_stalkFunctor_map_pullbackComp_trans`:
+* `TopCat.Sheaf.stalkPullbackIso_ofHom_comp_hom_comp_stalkFunctor_map_pullbackComp_trans`:
   the isomorphism `(g ∘ f)^* F ≅ f^* g^* F ≅ f^* G ≅ H` on stalks.
-* `TopCat.Sheaf.stalkPullbackIso_inv_comp_stalkFunctor_map_pullbackId_hom_app`: the
+* `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackId_hom_app`: the
   isomorphism `(𝟙 Y)^* F ≅ F` on stalks, read through `TopCat.Sheaf.stalkPullbackIso`.
 -/
 
@@ -267,16 +267,16 @@ theorem pullbackPushforwardAdjunction_id_unit_app (F : Y.Sheaf A) :
 `TopCat.Sheaf.stalkPullbackIso`, the stalks of both sheaves at a point `x` of `X` are the stalk of
 `F` at `g (f x)`, and the map between them is the identity. -/
 @[reassoc]
-theorem stalkPullbackIso_inv_comp_stalkFunctor_map_pullbackComp_inv_app (f : X ⟶ Y)
+theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackComp_inv_app (f : X ⟶ Y)
     (g : Y ⟶ Z) (F : Z.Sheaf A) (x : X) :
-    (stalkPullbackIso (f ≫ g) F x).inv ≫
+    (stalkPullbackIso _ (f ≫ g) F x).hom ≫
         (Presheaf.stalkFunctor A x).map ((pullbackComp A f g).inv.app F).hom =
-      (stalkPullbackIso g F (f x)).inv ≫ (stalkPullbackIso f ((pullback A g).obj F) x).inv := by
+      (stalkPullbackIso _ g F (f x)).hom ≫ (stalkPullbackIso _ f ((pullback A g).obj F) x).hom := by
   refine Presheaf.stalk_hom_ext _ fun U hU ↦ ?_
-  rw [germ_stalkPullbackIso_inv_assoc, Presheaf.stalkFunctor_map_germ]
+  rw [germ_stalkPullbackIso_hom_assoc, Presheaf.stalkFunctor_map_germ]
   -- the point `(f ≫ g) x` is `g (f x)` only up to unfolding
   rw [show F.presheaf.germ U ((f ≫ g) x) hU = F.presheaf.germ U (g (f x)) hU from rfl]
-  rw [germ_stalkPullbackIso_inv_assoc, germ_stalkPullbackIso_inv]
+  rw [germ_stalkPullbackIso_hom_assoc, germ_stalkPullbackIso_hom]
   -- the unit for `f ≫ g`, followed by the inverse of the isomorphism, is the unit for `g` and
   -- then for `f`
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
@@ -286,44 +286,43 @@ theorem stalkPullbackIso_inv_comp_stalkFunctor_map_pullbackComp_inv_app (f : X �
 /-- For continuous maps `f : C(X, Y)` and `g : C(Y, Z)` of topological spaces, a sheaf `F` on `Z`
 and isomorphisms `α : g^* F ≅ G` and `β : f^* G ≅ H`, the isomorphism `(g ∘ f)^* F ≅ H` made of
 the inverse of `TopCat.Sheaf.pullbackComp` at `F`, `f^* α` and `β` acts on stalks at `x` as
-follows: after the inverse of `TopCat.Sheaf.stalkPullbackIso` for `g ∘ f` and `F`, its map is the
-inverse of `stalkPullbackIso` for `g` and `F` at `f x`, then the map of `α` on stalks at `f x`,
-then the inverse of `stalkPullbackIso` for `f` and `G` at `x`, then the map of `β` on stalks
-at `x`. -/
+follows: after `TopCat.Sheaf.stalkPullbackIso` for `g ∘ f` and `F`, its map is
+`stalkPullbackIso` for `g` and `F` at `f x`, then the map of `α` on stalks at `f x`, then
+`stalkPullbackIso` for `f` and `G` at `x`, then the map of `β` on stalks at `x`. -/
 @[reassoc]
-theorem stalkPullbackIso_ofHom_comp_inv_comp_stalkFunctor_map_pullbackComp_trans
+theorem stalkPullbackIso_ofHom_comp_hom_comp_stalkFunctor_map_pullbackComp_trans
     {X Y Z : Type v} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
     (f : C(X, Y)) (g : C(Y, Z)) (F : (TopCat.of Z).Sheaf A) {G : (TopCat.of Y).Sheaf A}
     {H : (TopCat.of X).Sheaf A} (α : (pullback A (TopCat.ofHom g)).obj F ≅ G)
     (β : (pullback A (TopCat.ofHom f)).obj G ≅ H) (x : X) :
-    (stalkPullbackIso (TopCat.ofHom (g.comp f)) F x).inv ≫
+    (stalkPullbackIso _ (TopCat.ofHom (g.comp f)) F x).hom ≫
         (Presheaf.stalkFunctor A x).map
           ((pullbackComp A (TopCat.ofHom f) (TopCat.ofHom g)).symm.app F ≪≫
             (pullback A (TopCat.ofHom f)).mapIso α ≪≫ β).hom.hom =
-      (stalkPullbackIso (TopCat.ofHom g) F (f x)).inv ≫
+      (stalkPullbackIso _ (TopCat.ofHom g) F (f x)).hom ≫
         (Presheaf.stalkFunctor A (f x)).map α.hom.hom ≫
-          (stalkPullbackIso (TopCat.ofHom f) G x).inv ≫
+          (stalkPullbackIso _ (TopCat.ofHom f) G x).hom ≫
             (Presheaf.stalkFunctor A x).map β.hom.hom := by
   rw [Iso.trans_hom, Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom,
     ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Functor.map_comp, Iso.app_hom,
     Iso.symm_hom, Functor.mapIso_hom]
   -- `TopCat.ofHom (g.comp f)` is `TopCat.ofHom f ≫ TopCat.ofHom g` (`TopCat.ofHom_comp`) only by
   -- definition, and it occurs in the types of the stalks, so the lemma is applied by `trans`
-  refine (stalkPullbackIso_inv_comp_stalkFunctor_map_pullbackComp_inv_app_assoc (TopCat.ofHom f)
+  refine (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackComp_inv_app_assoc (TopCat.ofHom f)
     (TopCat.ofHom g) F x _).trans ?_
   -- this closes the goal up to `TopCat.ofHom f x = f x` (`TopCat.ofHom_apply`), which holds by
   -- definition
-  exact whisker_eq _ (stalkPullbackIso_inv_naturality_assoc (TopCat.ofHom f) α.hom x _).symm
+  exact whisker_eq _ (stalkPullbackIso_hom_naturality_assoc (TopCat.ofHom f) α.hom x _).symm
 
 /-- On stalks, the isomorphism `(𝟙 Y)^* F ≅ F` of `TopCat.Sheaf.pullbackId` is the identity: read
 through `TopCat.Sheaf.stalkPullbackIso`, the stalk at `y` of `(𝟙 Y)^* F` is the stalk of `F` at
 `y`, and the map that the isomorphism induces on it is the identity. -/
 @[reassoc]
-theorem stalkPullbackIso_inv_comp_stalkFunctor_map_pullbackId_hom_app (F : Y.Sheaf A) (y : Y) :
-    (stalkPullbackIso (𝟙 Y) F y).inv ≫
+theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackId_hom_app (F : Y.Sheaf A) (y : Y) :
+    (stalkPullbackIso _ (𝟙 Y) F y).hom ≫
         (Presheaf.stalkFunctor A y).map ((pullbackId A Y).hom.app F).hom = 𝟙 _ := by
   refine Presheaf.stalk_hom_ext _ fun U hU ↦ ?_
-  rw [germ_stalkPullbackIso_inv_assoc, Presheaf.stalkFunctor_map_germ]
+  rw [germ_stalkPullbackIso_hom_assoc, Presheaf.stalkFunctor_map_germ]
   -- the unit for `𝟙 Y` followed by the isomorphism is the restriction along `U = (𝟙 Y)⁻¹ U`
   have h : (pullbackPushforwardUnit (𝟙 Y) F).app (op U) ≫
       ((pullbackId A Y).hom.app F).hom.app (op ((Opens.map (𝟙 Y)).obj U)) =

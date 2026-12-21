@@ -6,11 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Instances.Surface.Genus
-public import TauCeti.Geometry.Manifold.Orientation.Euclidean
+public import TauCeti.Geometry.Manifold.Orientation.Euclidean.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.Surface
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.OrientationPreserving
 import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
-import TauCeti.Geometry.Manifold.Orientation.Sphere
+import TauCeti.Geometry.Manifold.Orientation.Sphere.Basic
 import TauCeti.Geometry.Manifold.Orientation.Torus
 
 /-!

@@ -167,11 +167,11 @@ theorem stalkFunctor_map_pullbackOrientationSheafIso_hom
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
               (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior T) E))).presheaf x ≫
-        (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom h.interiorInclusion) _ x).hom =
+        (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom h.interiorInclusion) _ x).inv =
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (x : C)).map
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).map
             (eqToHom (orientationSheaf_def k T I))).hom ≫
-        (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom (ContinuousMap.subtypeVal C)) _ x).hom ≫
+        (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (ContinuousMap.subtypeVal C)) _ x).inv ≫
         TopCat.Presheaf.stalkPushforward (ModuleCat.{w} k)
           (Opens.inclusion' (X := TopCat.of T) (I.interiorOpens T))
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj

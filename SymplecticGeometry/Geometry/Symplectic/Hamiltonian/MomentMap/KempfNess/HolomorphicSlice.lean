@@ -81,7 +81,7 @@ is onto near `0`; here the same count is made through the kernel: read through t
 
 At a zero of the moment map, for a complement `K` of the isotropy algebra `𝔥` of `x` (such as
 its orthogonal complement `𝔥ᗮ` for a positive definite symmetric form `B`,
-`LinearMap.BilinForm.isCompl_orthogonal_of_anisotropic`), the linear map
+`LinearMap.BilinForm.isCompl_orthogonal_of_anisotropic'`), the linear map
 `(α, β, v) ↦ J x (X_α x) + X_β x + v` from `K × K × S` to `T_x M`
 (`SymplecticGeometry.complexOrbitSliceMap`) is bijective
 (`SymplecticGeometry.bijective_complexOrbitSliceMap`). For a complexified action it is the

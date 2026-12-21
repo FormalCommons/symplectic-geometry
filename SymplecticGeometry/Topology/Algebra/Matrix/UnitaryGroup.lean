@@ -8,7 +8,6 @@ module
 public import TauCeti.LinearAlgebra.Matrix.UnitaryGroup.Projective
 public import TauCeti.LinearAlgebra.Matrix.OrthogonalGroup.Unitary
 public import TauCeti.LinearAlgebra.Matrix.OrthogonalGroup.Basic
-import SymplecticGeometry.LinearAlgebra.Matrix.OrthogonalGroup.Unitary
 
 /-!
 # Continuity of maps into the unitary group

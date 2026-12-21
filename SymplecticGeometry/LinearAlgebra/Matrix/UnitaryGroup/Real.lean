@@ -8,7 +8,6 @@ module
 public import TauCeti.Algebra.Star.Unitary.Basic
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Orthogonal.Basic
 public import TauCeti.LinearAlgebra.Matrix.OrthogonalGroup.Unitary
-import SymplecticGeometry.LinearAlgebra.Matrix.OrthogonalGroup.Unitary
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Orthogonal.Unitary
 import TauCeti.Topology.Algebra.Star.Unitary
 

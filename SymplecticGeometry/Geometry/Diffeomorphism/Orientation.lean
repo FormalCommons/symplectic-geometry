@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Diffeomorphism.Congr
-public import TauCeti.Geometry.Manifold.Orientation.Sphere
+public import TauCeti.Geometry.Manifold.Orientation.Sphere.Basic
 public import SymplecticGeometry.Geometry.Diffeomorphism.OrthogonalSphere
 public import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
 import SymplecticGeometry.Geometry.Manifold.Orientation.Reindex

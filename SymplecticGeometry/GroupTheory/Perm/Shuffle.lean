@@ -7,7 +7,7 @@ module
 
 public import Mathlib.GroupTheory.Perm.Sign
 public import TauCeti.GroupTheory.Perm.Shuffle
-import SymplecticGeometry.Data.Fin.Count
+import TauCeti.Data.Finset.Card
 import SymplecticGeometry.Data.Fin.Finset
 import SymplecticGeometry.Data.Finset.Prod
 import SymplecticGeometry.Data.Finset.Sort
@@ -173,9 +173,9 @@ renamed along `p + q = q + p`. -/
 def shuffleCommEquiv (p q : ℕ) :
     {c : Finset (Fin (p + q)) // #c = p} ≃ {c : Finset (Fin (q + p)) // #c = q} where
   toFun c := ⟨c.valᶜ.map (finCongr (Nat.add_comm p q)).toEmbedding,
-    (card_map _).trans (card_compl_of_card_eq c.property rfl)⟩
+    (card_map _).trans (card_compl_of_card_eq (by simp) c.property)⟩
   invFun c := ⟨c.valᶜ.map (finCongr (Nat.add_comm q p)).toEmbedding,
-    (card_map _).trans (card_compl_of_card_eq c.property rfl)⟩
+    (card_map _).trans (card_compl_of_card_eq (by simp) c.property)⟩
   left_inv c := Subtype.ext (by ext; simp)
   right_inv c := Subtype.ext (by ext; simp)
 
@@ -194,7 +194,7 @@ theorem sign_shufflePerm_shuffleCommEquiv (c : {c : Finset (Fin (p + q)) // #c =
     Perm.sign (shuffleCommEquiv p q c).val.shufflePerm =
       (-1) ^ (p * q) * Perm.sign c.val.shufflePerm := by
   have h := sign_shufflePerm_compl_mul_sign_shufflePerm c.val
-  rw [c.property, card_compl_of_card_eq c.property rfl] at h
+  rw [c.property, card_compl_of_card_eq (Fintype.card_fin (p + q)) c.property] at h
   rw [shuffleCommEquiv_apply_coe, sign_shufflePerm_map_finCongr, ← h, mul_assoc,
     Int.units_mul_self, mul_one]
 
@@ -275,7 +275,7 @@ private noncomputable def leftEquiv :
 private lemma disjoint_map_orderEmbOfFin_compl {d' : Finset (Fin (p + q + r))} (h : #d' = p)
     (c' : Finset (Fin (q + r))) :
     Disjoint d'
-      (c'.map (d'ᶜ.orderEmbOfFin (card_compl_of_card_eq h (add_assoc ..))).toEmbedding) :=
+      (c'.map (d'ᶜ.orderEmbOfFin (card_compl_of_card_eq (by simp [add_assoc]) h)).toEmbedding) :=
   disjoint_of_subset_right (map_orderEmbOfFin_subset _ c') disjoint_compl_right
 
 /-- Pairs `(c', d')` with `#c' = q` and `#d' = p` are the splittings of `Fin (p + q + r)`:
@@ -285,14 +285,15 @@ private noncomputable def rightEquiv :
       Splitting p q r where
   toFun y := ⟨(y.2.val,
       y.1.val.map
-        (y.2.valᶜ.orderEmbOfFin (card_compl_of_card_eq y.2.property (add_assoc ..))).toEmbedding),
+        (y.2.valᶜ.orderEmbOfFin
+          (card_compl_of_card_eq (by simp [add_assoc]) y.2.property)).toEmbedding),
     disjoint_map_orderEmbOfFin_compl y.2.property _, y.2.property, by simp [y.1.property]⟩
   invFun s := (⟨s.val.2.preimage
-      (s.val.1ᶜ.orderEmbOfFin (card_compl_of_card_eq s.property.2.1 (add_assoc ..)))
+      (s.val.1ᶜ.orderEmbOfFin (card_compl_of_card_eq (by simp [add_assoc]) s.property.2.1))
       (s.val.1ᶜ.orderEmbOfFin _).injective.injOn, by
       rw [← card_map (s.val.1ᶜ.orderEmbOfFin
-          (card_compl_of_card_eq s.property.2.1 (add_assoc ..))).toEmbedding,
-        map_preimage_orderEmbOfFin (card_compl_of_card_eq s.property.2.1 (add_assoc ..))
+          (card_compl_of_card_eq (by simp [add_assoc]) s.property.2.1)).toEmbedding,
+        map_preimage_orderEmbOfFin (card_compl_of_card_eq (by simp [add_assoc]) s.property.2.1)
           (subset_compl_iff_disjoint_left.2 s.property.1), s.property.2.2]⟩,
     ⟨s.val.1, s.property.2.1⟩)
   left_inv y := by
@@ -330,7 +331,8 @@ private lemma rightEquiv_apply_val
     (y : {c' : Finset (Fin (q + r)) // #c' = q} × {d' : Finset (Fin (p + q + r)) // #d' = p}) :
     (rightEquiv y).val = (y.2.val,
       y.1.val.map
-        (y.2.valᶜ.orderEmbOfFin (card_compl_of_card_eq y.2.property (add_assoc ..))).toEmbedding) :=
+        (y.2.valᶜ.orderEmbOfFin
+          (card_compl_of_card_eq (by simp [add_assoc]) y.2.property)).toEmbedding) :=
   (rfl)
 
 /-- The sign of `c'` and `d'` for the splitting of a pair `(c', d')`. -/
@@ -342,7 +344,7 @@ private lemma sign_mul_sign_eq_of_rightEquiv
         #{z ∈ (rightEquiv y).val.2 ×ˢ ((rightEquiv y).val.1 ∪ (rightEquiv y).val.2)ᶜ |
           z.2 < z.1}) := by
   obtain ⟨⟨c', hc'⟩, ⟨d', hd'⟩⟩ := y
-  set f := d'ᶜ.orderEmbOfFin (card_compl_of_card_eq hd' (add_assoc ..))
+  set f := d'ᶜ.orderEmbOfFin (card_compl_of_card_eq (by simp [add_assoc]) hd')
   have hY : (rightEquiv (⟨c', hc'⟩, ⟨d', hd'⟩)).val.2 = c'.map f.toEmbedding := by
     rw [rightEquiv_apply_val]
   have hX : (rightEquiv (⟨c', hc'⟩, ⟨d', hd'⟩)).val.1 = d' := by

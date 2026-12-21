@@ -85,7 +85,7 @@ is the tensor product of `F` with the dual of `L`, sectionwise, by Mathlib's `du
   `f ∘ σ(g) = ρ(g) ∘ f`, the morphism `f^* F ⟶ σ(g)_* f^* F` by which `g` acts on the pullback,
   characterized on the images of sections of `F` under the unit
   (`EquivariantStructure.pullbackPushforwardUnit_app_comp_pullbackAction_app`) and on germs
-  (`EquivariantStructure.pullbackAction_hom_app_germ_stalkPullbackIso_hom`): there `g` acts
+  (`EquivariantStructure.pullbackAction_hom_app_germ_stalkPullbackIso_inv`): there `g` acts
   through the equivariant structure of `F`.
 * `SymplecticGeometry.EquivariantStructure.pullback`: for a group `G`, the equivariant structure
   of `f^* F`, whose isomorphism of `g` has inverse `pullbackAction`, read through
@@ -95,7 +95,7 @@ is the tensor product of `F` with the dual of `L`, sectionwise, by Mathlib's `du
 * `SymplecticGeometry.EquivariantStructure.restrict`: the restriction of an equivariant sheaf to
   a subset that each `ρ g` maps into itself, for the restricted action `TopCat.restrictAction`
   (`EquivariantStructure.restrict_def`), with its action on stalks
-  (`EquivariantStructure.restrict_iso_inv_app_germ_stalkPullbackIso_hom`).
+  (`EquivariantStructure.restrict_iso_inv_app_germ_stalkPullbackIso_inv`).
 * `SymplecticGeometry.EquivariantStructure.twist`: the equivariant structure of the twist
   `Hom(L, F)` of an equivariant sheaf `F` by the dual of a module `L` with a linear action, with the
   action on sections (`EquivariantStructure.twist_iso_hom_app_apply`); for `L = k` with the trivial
@@ -874,18 +874,18 @@ theorem pullbackAction_hom_app_comp_hom_app_of_mul_eq_one (hf : ∀ g x, f (σ g
 `s`, read as a section over `σ(g)⁻¹ (f⁻¹ U)` through `TopCat.Sheaf.pushforwardObjObjIso` and in
 the stalk of `F` at `f x` through `TopCat.Sheaf.stalkPullbackIso`, is the germ at `f x` of the
 image of `s` under the inverse of the isomorphism of `g` of `e`. -/
-theorem pullbackAction_hom_app_germ_stalkPullbackIso_hom (hf : ∀ g x, f (σ g x) = ρ g (f x))
+theorem pullbackAction_hom_app_germ_stalkPullbackIso_inv (hf : ∀ g x, f (σ g x) = ρ g (f x))
     (g : G) (U : Opens Y) (x : X)
     (hx : x ∈ (Opens.map (actionHom σ g)).obj ((Opens.map f).obj U)) :
     (Sheaf.pullbackPushforwardUnit f F).app (op U) ≫
       (e.pullbackAction f hf g).hom.app (op ((Opens.map f).obj U)) ≫
         (Sheaf.pushforwardObjObjIso (actionHom σ g) _ _).hom ≫
-        ((Sheaf.pullback A f).obj F).presheaf.germ _ x hx ≫ (Sheaf.stalkPullbackIso f F x).hom =
+        ((Sheaf.pullback A f).obj F).presheaf.germ _ x hx ≫ (Sheaf.stalkPullbackIso _ f F x).inv =
       (e.iso g).inv.app (op U) ≫ F.presheaf.germ ((Opens.map (actionHom ρ g)).obj U) (f x)
         (by simpa [actionHom, ← hf] using hx) := by
   rw [pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc]
   -- the restriction followed by the germ is a germ, and its image in the stalk of `F` is a germ
-  refine whisker_eq _ (Eq.trans ?_ (Sheaf.germ_stalkPullbackIso_hom f F x _
+  refine whisker_eq _ (Eq.trans ?_ (Sheaf.germ_stalkPullbackIso_inv f F x _
     (by rwa [map_map_actionHom_obj f hf])))
   exact whisker_eq _ (Presheaf.germ_res'_assoc _ _ _ _ _)
 
@@ -1128,7 +1128,7 @@ over `U` and a point `z` of `Z` with `ρ g z ∈ U`, the germ at `z` of the imag
 restriction of `s` under the inverse of the isomorphism of `g`, read in the stalk of `F` at `z`
 through `TopCat.Sheaf.stalkPullbackIso`, is the germ at `z` of the image of `s` under the
 inverse of the isomorphism of `g` of `e`. -/
-theorem restrict_iso_inv_app_germ_stalkPullbackIso_hom (Z : Set Y)
+theorem restrict_iso_inv_app_germ_stalkPullbackIso_inv (Z : Set Y)
     (hZ : ∀ g, Set.MapsTo (ρ g) Z Z) (g : G) (U : Opens Y) (z : TopCat.of Z)
     (hz : z ∈ (Opens.map (actionHom (restrictAction ρ Z hZ) g)).obj
       ((Opens.map (ofHom (ContinuousMap.subtypeVal Z))).obj U)) :
@@ -1136,13 +1136,13 @@ theorem restrict_iso_inv_app_germ_stalkPullbackIso_hom (Z : Set Y)
       ((e.restrict Z hZ).iso g).inv.app
           (op ((Opens.map (ofHom (ContinuousMap.subtypeVal Z))).obj U)) ≫
         ((Sheaf.pullback A (ofHom (ContinuousMap.subtypeVal Z))).obj F).presheaf.germ _ z hz ≫
-          (Sheaf.stalkPullbackIso (ofHom (ContinuousMap.subtypeVal Z)) F z).hom =
+          (Sheaf.stalkPullbackIso _ (ofHom (ContinuousMap.subtypeVal Z)) F z).inv =
       (e.iso g).inv.app (op U) ≫ F.presheaf.germ ((Opens.map (actionHom ρ g)).obj U)
         (ofHom (ContinuousMap.subtypeVal Z) z)
         (by rw [← map_map_actionHom_obj _ (ofHom_subtypeVal_restrictAction ρ Z hZ)] at hz
             exact hz) := by
   rw [restrict_iso_inv, NatTrans.comp_app, Sheaf.pushforwardObjIso_hom_app, Category.assoc]
-  exact e.pullbackAction_hom_app_germ_stalkPullbackIso_hom _ _ g U z hz
+  exact e.pullbackAction_hom_app_germ_stalkPullbackIso_inv _ _ g U z hz
 
 end EquivariantStructure
 
@@ -1159,9 +1159,9 @@ example {k : Type u} [CommRing k] {G : Type*} [Group G] {Y : TopCat.{u}} {ρ : G
           (op ((Opens.map (ofHom (ContinuousMap.subtypeVal (W : Set Y)))).obj U)) ≫
         ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (W : Set Y)))).obj F).presheaf.germ
             _ z hz ≫
-          (Sheaf.stalkPullbackIso (ofHom (ContinuousMap.subtypeVal (W : Set Y))) F z).hom =
+          (Sheaf.stalkPullbackIso _ (ofHom (ContinuousMap.subtypeVal (W : Set Y))) F z).inv =
       (e.iso g).inv.app (op U) ≫ F.presheaf.germ ((Opens.map (actionHom ρ g)).obj U) (z : Y) hz' :=
-  e.restrict_iso_inv_app_germ_stalkPullbackIso_hom W hW g U z hz
+  e.restrict_iso_inv_app_germ_stalkPullbackIso_inv W hW g U z hz
 
 end Group
 

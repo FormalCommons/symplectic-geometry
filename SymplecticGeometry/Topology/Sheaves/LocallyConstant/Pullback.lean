@@ -127,7 +127,7 @@ theorem Hom.locallyConstantModuleCatSheafPullbackIso_hom_hom_app_pullbackPushfor
 theorem Hom.stalkFunctor_map_locallyConstantModuleCatSheafPullbackIso_hom (x : X) :
     (Presheaf.stalkFunctor (ModuleCat.{u} k) x).map
         (f.locallyConstantModuleCatSheafPullbackIso k M).hom.hom =
-      (Sheaf.stalkPullbackIso f (locallyConstantModuleCatSheaf Y k M) x).hom ≫
+      (Sheaf.stalkPullbackIso _ f (locallyConstantModuleCatSheaf Y k M) x).inv ≫
         (locallyConstantModuleCatSheafStalkEquiv Y k M (f x)).toModuleIso.hom ≫
           (locallyConstantModuleCatSheafStalkEquiv X k M x).toModuleIso.inv := by
   rw [locallyConstantModuleCatSheafPullbackIso_hom,
@@ -141,12 +141,12 @@ theorem Hom.locallyConstantModuleCatSheafPullbackIso_stalk (x : X) (m : M) :
     locallyConstantModuleCatSheafStalkEquiv X k M x
         ((Presheaf.stalkFunctor (ModuleCat.{u} k) x).map
           (f.locallyConstantModuleCatSheafPullbackIso k M).hom.hom
-          ((Sheaf.stalkPullbackIso f (locallyConstantModuleCatSheaf Y k M) x).inv
+          ((Sheaf.stalkPullbackIso _ f (locallyConstantModuleCatSheaf Y k M) x).hom
             ((locallyConstantModuleCatSheafStalkEquiv Y k M (f x)).symm m))) = m := by
   have h := congr(ModuleCat.Hom.hom $(stalkFunctor_map_locallyConstantModuleCatSheafPullbackIso_hom
-    k M f x) ((Sheaf.stalkPullbackIso f (locallyConstantModuleCatSheaf Y k M) x).inv
+    k M f x) ((Sheaf.stalkPullbackIso _ f (locallyConstantModuleCatSheaf Y k M) x).hom
       ((locallyConstantModuleCatSheafStalkEquiv Y k M (f x)).symm m)))
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, Iso.inv_hom_id_apply] at h
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, Iso.hom_inv_id_apply] at h
   refine (congrArg (locallyConstantModuleCatSheafStalkEquiv X k M x) h).trans ?_
   simp
 

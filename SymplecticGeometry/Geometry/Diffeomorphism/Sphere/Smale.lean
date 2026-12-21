@@ -10,7 +10,7 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Sphere
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Trivialization
 public import SymplecticGeometry.Geometry.Diffeomorphism.OrthogonalSphere
 import SymplecticGeometry.Geometry.Diffeomorphism.Orientation
-import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
+import TauCeti.Geometry.Manifold.Diffeomorph.Regularity
 import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
 import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
 import TauCeti.Topology.Algebra.CliffordAlgebra.Spin.UniversalCover

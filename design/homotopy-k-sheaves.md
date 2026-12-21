@@ -328,7 +328,7 @@ a ring, `G : KPresheaf (HomologicalComplex₂ (ModuleCat R) (up ℤ) (up ℤ)) X
 `G ⋙ eval _ _ p` vanish for `p ∉ [a, b]` and are pure for `p ∈ [a, b]`:
 the complex `F₀ ⟶ ⋯ ⟶ Fₙ` of the plan when `[a, b] = [0, n]`.
 
-- `TopCat.KPresheaf.homologyTotalComplexIsoCompactCoverCechHypercohomology (m : ℤ) :
+- `TopCat.KPresheaf.homologyTotalComplexIsoCompactCoverCechHypercohomology' (m : ℤ) :
   ((G.totalComplex (up ℤ)).obj (op ⊤)).homology m ≅
   (compactCoverCechHypercohomology X (ModuleCat R) m).obj
   (G ⋙ (homologyFunctor (ModuleCat R) (up ℤ) 0).mapHomologicalComplex (up ℤ))`,
@@ -357,7 +357,7 @@ the complex `F₀ ⟶ ⋯ ⟶ Fₙ` of the plan when `[a, b] = [0, n]`.
   `(embeddingUpIntLE 0).truncLEFunctor`. Tau Ceti proves these as
   `private` steps of `homologyIsoCompactCoverCechCohomology`, so they are
   not available; the module docstring says that they follow those steps.
-- `homologyTotalComplexIsoCompactCoverCechHypercohomology_naturality`, in
+- `homologyTotalComplexIsoCompactCoverCechHypercohomology'_naturality`, in
   `G`, for a map to a second such `G'`, whose columns may lie in another
   interval.
 
@@ -467,7 +467,7 @@ from Pardon's.
 
 | Item | Declaration | File |
 |---|---|---|
-| *Cohomology of a pure homotopy sheaf* (`4CXYN`, `JWDR3@1`) | first statement: `TopCat.KPresheaf.IsPure.exactAt_of_neg`, `IsPure.isKSheaf_homology_zero`; second: `IsPure.homologyIsoCompactCoverCechCohomology`; fourth: `TopCat.KPresheaf.forall_quasiIso_app_iff_forall_quasiIso_app_singleton` (all Tau Ceti); third: `TopCat.KPresheaf.homologyTotalComplexIsoCompactCoverCechHypercohomology` | `Pure/Complex.lean` |
+| *Cohomology of a pure homotopy sheaf* (`4CXYN`, `JWDR3@1`) | first statement: `TopCat.KPresheaf.IsPure.exactAt_of_neg`, `IsPure.isKSheaf_homology_zero`; second: `IsPure.homologyIsoCompactCoverCechCohomology`; fourth: `TopCat.KPresheaf.forall_quasiIso_app_iff_forall_quasiIso_app_singleton` (all Tau Ceti); third: `TopCat.KPresheaf.homologyTotalComplexIsoCompactCoverCechHypercohomology'` | `Pure/Complex.lean` |
 | *Poincaré–Lefschetz duality for closed subsets* (`97HF4`, `7GXWP@1`) | `SymplecticGeometry.relativeConeHomologyIsoCompactCoverCechCohomology` (the general statement), `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology` (the case `N = ∅`) | `LocalHomology/Duality.lean` |
 | *Homotopy colimit over a finite partially ordered set* (`9J86N`, `6DBAK@1`) | the diagrams: `TauCeti.IntervalDiagram`; the homotopy colimit: `TauCeti.IntervalDiagram.hocolim`; the products: `TauCeti.IntervalDiagram.hocolimTensor` with `hocolimTensor_assoc` | `IntervalDiagram/Cochain.lean`, `IntervalDiagram/Product/Basic.lean`, `IntervalDiagram/Product/Assoc.lean` |
 | *Gluing pure homotopy sheaves* (`R4NBB`, `TX7RC@1`) | first statement: `TauCeti.IntervalDiagram.quasiIso_hocolimMap`; second: `quasiIso_vertexHocolimι_top`; third: `TopCat.KPresheaf.isPure_comp_hocolimFunctor` and `hocolimHomologyZeroIso` | `IntervalDiagram/Cochain.lean`, `Pure/GluingIso.lean` |

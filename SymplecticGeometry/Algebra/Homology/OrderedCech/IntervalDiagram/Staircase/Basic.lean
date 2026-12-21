@@ -10,6 +10,7 @@ public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import SymplecticGeometry.Order.Extension.Linear
 public import SymplecticGeometry.Order.Interval.Basic
 public import SymplecticGeometry.Data.Fin.Count
+public import TauCeti.Data.Finset.Card
 public import SymplecticGeometry.GroupTheory.Perm.Shuffle
 public import TauCeti.Data.Finset.Sort
 import SymplecticGeometry.Data.Finset.Sort
@@ -261,7 +262,7 @@ factor among the first `k ≤ n` steps stays at most `q`. -/
 lemma staircaseSnd_lt {p q : ℕ} (hc : #c = p) (h : p + q = n) (k : Fin (n + 1)) :
     staircaseSnd c k < q + 1 :=
   Nat.lt_succ_of_le ((staircaseSnd_le_card_compl c (Nat.lt_succ_iff.1 k.isLt)).trans_eq
-    (card_compl_of_card_eq hc h.symm))
+    (card_compl_of_card_eq (by simp [h]) hc))
 
 end Count
 
@@ -1084,19 +1085,20 @@ theorem staircaseFlag_map_succAboveEmb_zero_erase_zero (hσ : #σ = p + 1) (hτ 
     (fun l hl ↦ absurd hl (by simp)) hc' (e ▸ hτ')
   convert h using 3 <;> first | exact Fin.ext (by simp) | rw [e]
 
-/-- Inserting a step in the second factor into a `(p, q)`-shuffle `c` at the position
-`k = staircaseStep (card_compl_of_card_eq hc rfl) j` of its step from `tⱼ` to `t_(j + 1)` (or at its
-end if `j = q`), and removing the vertex after the inserted step from the staircase flag along the
-new shuffle, gives the staircase flag along `c` of `σ` and of `τ` with its vertex `t_(j + 1)`
-removed. By `notMem_map_succAboveEmb_staircaseStep_compl`, the removed vertex is not a corner. -/
+/-- Inserting a step in the second factor into a `(p, q)`-shuffle `c` at the
+position `k = staircaseStep (card_compl_of_card_eq (by simp) hc) j` of its step from `tⱼ` to
+`t_(j + 1)` (or at its end if `j = q`), and removing the vertex after the inserted step from the
+staircase flag along the new shuffle, gives the staircase flag along `c` of `σ` and of `τ` with
+its vertex `t_(j + 1)` removed. By `notMem_map_succAboveEmb_staircaseStep_compl`, the removed
+vertex is not a corner. -/
 theorem staircaseFlag_map_succAboveEmb_staircaseStep_compl_erase_succ (hσ : #σ = p + 1)
     (hτ : #τ = q + 1 + 1) (hc : #c = p) (j : Fin (q + 1))
-    (hc' : #(c.map (staircaseStep (card_compl_of_card_eq hc rfl) j).succAboveEmb) = p)
+    (hc' : #(c.map (staircaseStep (card_compl_of_card_eq (by simp) hc) j).succAboveEmb) = p)
     (hτ' : #(τ.erase (τ.orderEmbOfFin hτ j.succ)) = q + 1) :
     (staircaseFlag hσ hτ hc').erase
-        (staircaseVertex hσ hτ hc' (staircaseStep (card_compl_of_card_eq hc rfl) j).succ) =
+        (staircaseVertex hσ hτ hc' (staircaseStep (card_compl_of_card_eq (by simp) hc) j).succ) =
       staircaseFlag hσ hτ' hc := by
-  have e : (⟨staircaseSnd c (staircaseStep (card_compl_of_card_eq hc rfl) j) + 1,
+  have e : (⟨staircaseSnd c (staircaseStep (card_compl_of_card_eq (by simp) hc) j) + 1,
       Nat.succ_lt_succ (staircaseSnd_lt hc rfl _)⟩ : Fin (q + 1 + 1)) = j.succ :=
     Fin.ext (by simp)
   have h := staircaseFlag_map_succAboveEmb_erase_succ hσ hτ hc _

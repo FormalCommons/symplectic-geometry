@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import TauCeti.Analysis.Calculus.IteratedFDeriv.SymmetricFinite
+import TauCeti.Analysis.Calculus.IteratedFDeriv.Symmetric
 
 /-!
 # Iterated derivatives on tuples with one entry changed
@@ -21,7 +21,7 @@ direction `u`.
 
 * `ContDiffAt.sum_iteratedFDeriv_update_const`:
   `∑ᵢ D^(k+1) f(x) (y, …, u, …, y) = (k + 1) • D^(k+1) f(x) (u, y, …, y)`. It follows from Tau
-  Ceti's `ContDiffAt.iteratedFDeriv_comp_perm_of_le`.
+  Ceti's `ContDiffAt.iteratedFDeriv_comp_perm_of_minSmoothness_le`.
 -/
 
 public section
@@ -41,7 +41,7 @@ theorem ContDiffAt.sum_iteratedFDeriv_update_const {𝕜 E F : Type*}
     cases l using Fin.cases <;> cases i using Fin.cases <;>
       simp [Equiv.swap_apply_def, Function.update_apply, Fin.succ_ne_zero, eq_comm]
     split_ifs <;> simp
-  simp_rw [hupd, hf.iteratedFDeriv_comp_perm_of_le (k := k + 1) hk]
+  simp_rw [hupd, hf.iteratedFDeriv_comp_perm_of_minSmoothness_le (k := k + 1) hk]
   simp
 
 end

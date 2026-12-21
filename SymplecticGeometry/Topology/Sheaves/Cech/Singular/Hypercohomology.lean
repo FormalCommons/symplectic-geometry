@@ -24,7 +24,8 @@ For a local system `L` on a space `Y` and a family `U : ι → Opens Y`, Mathlib
 categorical product `∏ᶜ fun j ↦ U (a j)` in `Opens Y`. The library's double complex
 `TauCeti.LocalCoefficientSystem.cechSingularBicomplex L U` takes the cochains of the intersections
 `TauCeti.TopCat.openCoverTupleIntersection U a` instead. The two open sets have the same points
-(Tau Ceti's `TopologicalSpace.Opens.coe_piObj`), so the two double complexes are isomorphic.
+(Tau Ceti's `TauCeti.TopCat.coe_piObj_eq_openCoverTupleIntersection`), so the two double complexes
+are isomorphic.
 This file builds that isomorphism, extends it to the totals over `ℤ` that Tau Ceti's Čech
 hypercohomology uses, and deduces that the total Čech augmentation of the presheaf of `ℤ`-indexed
 cochain complexes is a quasi-isomorphism for every family that covers `Y`. Passing to the colimit
@@ -92,18 +93,6 @@ open CategoryTheory Limits Opposite TopologicalSpace TauCeti TauCeti.TopCat
   TauCeti.CategoryTheory
 
 universe u v w
-
-namespace TauCeti.TopCat
-
-/-- The categorical product in `Opens X` of the members of `U` selected by a finite tuple `a`
-has the points of their intersection. -/
-lemma coe_piObj_eq_openCoverTupleIntersection {X : _root_.TopCat.{v}} {ι : Type v}
-    (U : ι → Opens X) {J : Type} [Finite J] (a : J → ι) :
-    ((∏ᶜ fun j ↦ U (a j) : Opens X) : Set X) = openCoverTupleIntersection U a := by
-  ext x
-  simp [Opens.coe_piObj]
-
-end TauCeti.TopCat
 
 namespace TauCeti.LocalCoefficientSystem
 

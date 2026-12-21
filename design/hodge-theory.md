@@ -332,7 +332,7 @@ compatibility with $d$ (`mpullback_mextDeriv_on`) and with the wedge product
   manifold, finitely many charts `extChartPartialDiffeomorph I ∞ x` with a
   subordinate smooth partition of unity.
 
-### `Analysis/Calculus/ContDiff/Matrix.lean`
+### Tau Ceti's `TauCeti/Analysis/Calculus/ContDiff/Matrix.lean`
 
 - `ContDiffOn.matrix_inv_apply`: a matrix-valued map with `C^n` entries on a
   set, whose determinant does not vanish there, has an inverse with `C^n`
