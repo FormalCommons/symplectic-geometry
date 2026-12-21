@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import TauCeti.Topology.Category.TopPair
+public import TauCeti.Topology.Homotopy.Contractible
 import SymplecticGeometry.Topology.ContinuousMap.Basic
 import TauCeti.Topology.Homeomorph.SetCongr
 
@@ -56,6 +57,15 @@ point of the product.
   and `TopPair.homotopic_of_homotopy_fst_ofInclusion`: the same for maps into a pair `(t, s)` given
   by nested subsets `s ⊆ t`, following Tau Ceti's `TopPair.ofInclusionHomotopy` for any source
   pair.
+* `TopPair.Homotopy.ofEq`: the constant homotopy between two equal maps of pairs, without a
+  rewrite in its data.
+* `TopPair.prodRightFst` and `TopPair.prodRightSection`: for a pair `P = (X, A)` and a space `Y`,
+  the projection `(X × Y, A × Y) ⟶ (X, A)` from Tau Ceti's product pair `TopPair.prodRight`, and
+  its section `x ↦ (x, y)` at a point `y`.
+* `TopPair.prodRightHomotopy`: for contractible `Y`, a homotopy of maps of pairs from the
+  projection followed by the section to the identity, which fixes the first coordinate. It is
+  the version for pairs of Tau Ceti's `ContinuousMap.HomotopyEquiv.prodContractibleAt`, with the
+  same homotopy.
 * `TopPair.ofInclusionInclusion`: for nested subsets `s ⊆ t` and `s' ⊆ t'` with `s ⊆ s'` and
   `t ⊆ t'`, the inclusion of pairs `(t, s) ⟶ (t', s')`, with its identity and composition lemmas
   `TopPair.ofInclusionInclusion_id` and `TopPair.ofInclusionInclusion_comp`; on ambient spaces it
@@ -402,6 +412,107 @@ theorem homotopic_of_homotopy_fst_ofInclusion {φ ψ : P ⟶ ofInclusion hst}
   ⟨Homotopy.ofHomotopyFstOfInclusion F fun τ p ↦ hF τ _ ⟨p, rfl⟩⟩
 
 end ofInclusion
+
+section ofEq
+
+variable {Q : TopPair.{w}} {f g : P ⟶ Q}
+
+/-- The homotopy of maps of pairs between two equal maps `f = g`: the constant homotopy of `f`,
+on ambient spaces and on subspaces, with its end read as `g`. -/
+def Homotopy.ofEq (h : f = g) : Homotopy f g where
+  fst := (ContinuousMap.Homotopy.refl (Hom.fst f).hom).cast rfl (by rw [h])
+  snd := (ContinuousMap.Homotopy.refl (Hom.snd f).hom).cast rfl (by rw [h])
+  -- `ContinuousMap.Homotopy.cast` keeps the underlying maps, so the square is that of `refl f`.
+  w := (Homotopy.refl f).w
+
+@[simp]
+theorem Homotopy.ofEq_fst_apply (h : f = g) (p : unitInterval × P.fst) :
+    (Homotopy.ofEq h).fst p = Hom.fst f p.2 :=
+  (rfl)
+
+@[simp]
+theorem Homotopy.ofEq_snd_apply (h : f = g) (p : unitInterval × P.snd) :
+    (Homotopy.ofEq h).snd p = Hom.snd f p.2 :=
+  (rfl)
+
+@[simp]
+theorem Homotopy.ofEq_rfl (f : P ⟶ Q) : Homotopy.ofEq (rfl : f = f) = Homotopy.refl f := by
+  ext <;> rfl
+
+end ofEq
+
+section prodRight
+
+variable (P) (Y : TopCat.{w})
+
+/-- The projection `(X × Y, A × Y) ⟶ (X, A)` from the product `P.prodRight Y` of a pair
+`P = (X, A)` with a space `Y` to `P`. -/
+def prodRightFst : P.prodRight Y ⟶ P :=
+  ofHom (CartesianMonoidalCategory.fst P.fst Y) (CartesianMonoidalCategory.fst P.snd Y)
+    (CartesianMonoidalCategory.whiskerRight_fst P.map Y).symm
+
+@[simp]
+theorem prodRightFst_fst_apply (x : (P.prodRight Y).fst) : Hom.fst (P.prodRightFst Y) x = x.1 :=
+  (rfl)
+
+@[simp]
+theorem prodRightFst_snd_apply (a : (P.prodRight Y).snd) : Hom.snd (P.prodRightFst Y) a = a.1 :=
+  (rfl)
+
+/-- The section `x ↦ (x, y)` of the projection `(X × Y, A × Y) ⟶ (X, A)`, at a point `y` of
+`Y`. -/
+def prodRightSection (y : Y) : P ⟶ P.prodRight Y :=
+  ofHom (CartesianMonoidalCategory.lift (𝟙 P.fst) (TopCat.ofHom (ContinuousMap.const _ y)))
+    (CartesianMonoidalCategory.lift (𝟙 P.snd) (TopCat.ofHom (ContinuousMap.const _ y)))
+    (by ext; rfl)
+
+@[simp]
+theorem prodRightSection_fst_apply (y : Y) (x : P.fst) :
+    Hom.fst (P.prodRightSection Y y) x = (x, y) :=
+  (rfl)
+
+@[simp]
+theorem prodRightSection_snd_apply (y : Y) (a : P.snd) :
+    Hom.snd (P.prodRightSection Y y) a = (a, y) :=
+  (rfl)
+
+/-- The section at `y` followed by the projection is the identity of `P`. -/
+@[reassoc (attr := simp)]
+theorem prodRightSection_comp_prodRightFst (y : Y) :
+    P.prodRightSection Y y ≫ P.prodRightFst Y = 𝟙 P :=
+  hom_ext_of_fst _ (by ext; rfl)
+
+/-- **The product of a pair with a contractible space deforms onto a slice.** For a contractible
+space `Y` and a point `y` of `Y`, this is a homotopy of maps of pairs from the projection
+`(X × Y, A × Y) ⟶ (X, A)` followed by the section `x ↦ (x, y)` to the identity of
+`(X × Y, A × Y)`. It is the product of the constant homotopy of `X`, and of `A`, with a
+homotopy on `Y` from the constant map at `y` to the identity, so it does not move the first
+coordinate (`TopPair.prodRightHomotopy_fst_apply_fst`). -/
+noncomputable def prodRightHomotopy [ContractibleSpace Y] (y : Y) :
+    Homotopy (P.prodRightFst Y ≫ P.prodRightSection Y y) (𝟙 (P.prodRight Y)) :=
+  let F := (ContinuousMap.homotopic_of_contractibleSpace (.const Y y) (.id Y)).some
+  -- The endpoints of the products are `id × const y` and `id × id`, which are the maps of
+  -- ambient spaces and of subspaces of the two maps of pairs by definition.
+  { fst := ((ContinuousMap.Homotopy.refl (ContinuousMap.id P.fst)).prodMap F).cast rfl rfl
+    snd := ((ContinuousMap.Homotopy.refl (ContinuousMap.id P.snd)).prodMap F).cast rfl rfl
+    w := by ext; rfl }
+
+/-- On ambient spaces, the homotopy `P.prodRightHomotopy Y y` does not move the first
+coordinate. -/
+@[simp]
+theorem prodRightHomotopy_fst_apply_fst [ContractibleSpace Y] (y : Y)
+    (p : unitInterval × (P.prodRight Y).fst) :
+    ((P.prodRightHomotopy Y y).fst p).1 = p.2.1 :=
+  (rfl)
+
+/-- On subspaces, the homotopy `P.prodRightHomotopy Y y` does not move the first coordinate. -/
+@[simp]
+theorem prodRightHomotopy_snd_apply_fst [ContractibleSpace Y] (y : Y)
+    (p : unitInterval × (P.prodRight Y).snd) :
+    ((P.prodRightHomotopy Y y).snd p).1 = p.2.1 :=
+  (rfl)
+
+end prodRight
 
 section ofInclusionInclusion
 

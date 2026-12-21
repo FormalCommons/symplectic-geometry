@@ -251,6 +251,16 @@ lemma isZero_homology_shift_chainsFunctor_obj (M : C) (Q : TopPair.{u}) (j : ℕ
   (((homologyFunctor C (ComplexShape.up ℤ) 0).shiftIso 1 _ _ rfl).app _ ≪≫
     chainsFunctorHomologyIso 1 M Q (j + 1) (by push_cast; ring)).isZero_iff.2 hQ
 
+/-- A map of pairs `g` that induces isomorphisms on relative singular homology with coefficients
+in `M` in every degree induces a quasi-isomorphism of the chains `chainsFunctor C N` at `M`. -/
+lemma quasiIso_chainsFunctor_map_of_isIso_singularHomologyMap (N : ℤ) (M : C)
+    {Q Q' : TopPair.{u}} (g : Q ⟶ Q') (hg : ∀ n, IsIso (TopPair.singularHomologyMap g M n)) :
+    QuasiIso ((chainsFunctor C N).map (𝟙 M ×ₘ g)) := by
+  have : QuasiIso (TopPair.singularChainComplexMap g M) :=
+    (quasiIso_iff _).2 fun n ↦ (quasiIsoAt_iff_isIso_homologyMap _ n).2 (hg n)
+  rw [chainsFunctor_map_id_prod, TopPair.singularChainComplexFunctor_obj_map]
+  infer_instance
+
 end Homology
 
 /-- The map of relative singular chains $\pi_* : C_\bullet(E(Y), E(Y')) \to
