@@ -757,9 +757,10 @@ theorem norm_inv_det_smul_cramer_badParameterMatrix_le
   have hdet := one_le_norm_det_badParameterMatrix hz hk hu hμ
   refine (mul_le_of_le_one_left (norm_nonneg _) (inv_le_one_of_one_le₀ hdet)).trans ?_
   refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i ↦ ?_
-  have h := abv_cramer_apply_le (A := badParameterMatrix c z u μ k) (b := y)
-    (abv := NormedField.toAbsoluteValue ℂ) (norm_badParameterMatrix_apply_le hz hu hμ)
-    (norm_le_pi_norm y) i
+  have h := abv_cramer_apply_le (abv := NormedField.toAbsoluteValue ℂ)
+    (fun i j ↦ (NormedField.toAbsoluteValue_apply ℂ _).trans_le
+      (norm_badParameterMatrix_apply_le (k := k) hz hu hμ i j))
+    (fun j ↦ (NormedField.toAbsoluteValue_apply ℂ _).trans_le (norm_le_pi_norm y j)) i
   rw [NormedField.toAbsoluteValue_apply] at h
   refine h.trans ?_
   rw [← mul_assoc]
