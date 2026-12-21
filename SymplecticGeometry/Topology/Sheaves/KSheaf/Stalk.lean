@@ -24,26 +24,27 @@ file identifies the two, and through the counit of Tau Ceti's equivalence of she
   `P.stalk x ≅ P.toKPresheaf.obj (op {x})`, sending the germ at `x` of a section to its germ along
   `{x}` (`TopCat.Presheaf.germ_stalkIsoToKPresheafObj_hom`).
 * `TopCat.KSheaf.stalkIso`: on a locally compact Hausdorff space, for a K-sheaf `F`, the
-  isomorphism between the stalk at `x` of `(TopCat.sheafEquivKSheaf C X).inverse.obj F` and
-  `F({x})`, sending the germ at `x` of a section over `U` to its component on `{x}`
-  (`TopCat.KSheaf.germ_stalkIso_hom`).
+  isomorphism between the stalk at `x` of `F.obj.toPresheaf`, the presheaf underlying the sheaf
+  `(TopCat.sheafEquivKSheaf C X).inverse.obj F`, and `F({x})`, sending the germ at `x` of a section
+  over `U` to its component on `{x}` (`TopCat.KSheaf.germ_stalkIso_hom`).
 * `TopCat.KSheaf.sheafStalkIso`: the same isomorphism, with its source written as the stalk of the
   presheaf of the sheaf rather than of `F.obj.toPresheaf`, the form in which the stalks of sheaves
-  and their maps occur (`TopCat.KSheaf.germ_sheafStalkIso_hom`,
-  `TopCat.KSheaf.sheafStalkIso_hom_naturality`).
+  and their maps occur (`TopCat.KSheaf.germ_sheafStalkIso_hom`).
 
-Both are natural: in the presheaf (`TopCat.Presheaf.stalkIsoToKPresheafObj_hom_naturality`) and in
-the K-sheaf (`TopCat.KSheaf.stalkIso_hom_naturality`). So a morphism of presheaves is an isomorphism
-on the values on `{x}` exactly when it is one on the stalks at `x`
-(`TopCat.Presheaf.isIso_toKPresheafFunctorMapApp_singleton_iff`), and the sheaf of a morphism of
-K-sheaves `φ` is an isomorphism on the stalks at `x` exactly when `φ` is one on `{x}`
-(`TopCat.KSheaf.isIso_stalkFunctor_map_sheafEquivKSheaf_inverse_map_iff`).
+These isomorphisms are natural. `TopCat.Presheaf.stalkIsoToKPresheafObj_hom_naturality` gives the
+naturality in the presheaf, so a morphism of presheaves is an isomorphism on the values on `{x}`
+exactly when it is one on the stalks at `x`
+(`TopCat.Presheaf.isIso_toKPresheafFunctorMapApp_singleton_iff`). In the K-sheaf,
+`TopCat.KSheaf.stalkIso_hom_naturality` states it on the stalks of `F.obj.toPresheaf`, and
+`TopCat.KSheaf.sheafStalkIso_hom_naturality` on the stalks of the sheaf of `F`. By the latter, the
+sheaf of a morphism of K-sheaves `φ` is an isomorphism on the stalks at `x` exactly when `φ` is one
+on `{x}` (`TopCat.KSheaf.isIso_stalkFunctor_map_sheafEquivKSheaf_inverse_map_iff`).
 
 ## Main results
 
 * `TopCat.KSheaf.isIso_of_forall_isIso_app_singleton`: on a locally compact Hausdorff space, a
   morphism of K-sheaves whose components on all the sets `{x}` are isomorphisms is an isomorphism.
-  Through `stalkIso`, this is Mathlib's `TopCat.Presheaf.isIso_of_stalkFunctor_map_iso` for the
+  Through `sheafStalkIso`, this is Mathlib's `TopCat.Presheaf.isIso_of_stalkFunctor_map_iso` for the
   attached sheaves.
 * `TopCat.KPresheaf.IsKSheaf.isIso_of_forall_isIso_app_singleton`: the same for a morphism of
   K-presheaves between two K-presheaves that are K-sheaves.
