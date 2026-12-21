@@ -10,6 +10,7 @@ import Mathlib.Topology.Sequences
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GraphLimit
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Branch
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Iso
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.ProjOpen
 import TauCeti.Topology.Sets.OuterInnerLimit
 
@@ -73,6 +74,18 @@ trees of spheres `TreeCurve.isContractedBy_of_isContractedBy_of_three_special` n
 component collapsed along `e` is collapsed along `e'`, and by symmetry the converse holds
 (`MarkedTrajectory.isContractedBy_iff_isContractedBy`).
 
+With the same components collapsed, forgetting along the two embeddings gives isomorphic trees
+once only `x⁻` and `x⁺` are kept, by an isomorphism that commutes with the two contractions
+(`TreeCurve.exists_iso_reindex_forget_of_isContractedBy_iff`). Read through `f₁` and `f₂` with
+the extra marks forgotten, it is an isomorphism `ι` of the domains of the two limits. Let `z` be
+a point of the punctured domain of the first limit that is not the image of a node of `C` or of
+`x⁻`, `x⁺`. It is the image of a point `ζ` of `C`, and points of the domains of the `ys ν` tend to
+`ζ`; along them `w` of the `ys ν` tends both to `w` of the first limit at `z` and to `w` of the
+second at `ι z`, which are therefore equal, `M` being Hausdorff. The remaining points are finitely
+many, and cofinite sets are dense in the glued curve of a tree
+(`TreeCurve.dense_compl_of_finite`), so by continuity `ι` is an isomorphism of trajectories
+(`MarkedTrajectory.nonempty_hom_toTrajectory`).
+
 ## Main results
 
 * `SymplecticGeometry.Floer.markedModuli.exists_strictMono_restrictMarks_eq_and_eq`: two
@@ -96,6 +109,9 @@ component collapsed along `e` is collapsed along `e'`, and by symmetry the conve
   sent to a trivial component of the second limit.
 * `SymplecticGeometry.Floer.MarkedTrajectory.isContractedBy_iff_isContractedBy`: the two
   contractions of the common limit curve collapse the same components.
+* `SymplecticGeometry.Floer.MarkedTrajectory.nonempty_hom_toTrajectory`,
+  `SymplecticGeometry.Floer.MarkedTrajectory.forgetMarks_mk_eq_forgetMarks_mk`: the two limits
+  have isomorphic trajectories, so the same class in `trajectoryModuli σ p q`.
 
 ## References
 
@@ -512,6 +528,108 @@ theorem isContractedBy_iff_isContractedBy {ys : ℕ → MarkedTrajectory σ p q 
         (isTrivialComponent_vertexEquiv_of_isContractedBy hys' hys hx₂ hx₁ hd f₂ f₁ hu huw)).imp
           fun _ h i ↦ (h i).imp_right fun ⟨j, hj⟩ ↦ ⟨.inl j, ⟨.inl j, rfl⟩, hj⟩)⟩
 
+/-- **The two marked limits have isomorphic trajectories.** Let the marked domains of marked
+trajectories `ys ν` with `k` extra marks tend to the point of a stable tree `C`, and let the
+classes of the `ys ν` with only the marks along `e` (resp. `e'`) kept tend to the class of `x₁`
+(resp. `x₂`), with isomorphisms `f₁`, `f₂` from `C` with the other marks forgotten to the marked
+domains of `x₁` and `x₂`. Then the trajectories underlying `x₁` and `x₂` are isomorphic. -/
+theorem nonempty_hom_toTrajectory {ys : ℕ → MarkedTrajectory σ p q k}
+    (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
+    (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
+    {x₁ : MarkedTrajectory σ p q r} {x₂ : MarkedTrajectory σ p q s}
+    (hx₁ : Tendsto (fun ν ↦ markedModuli.mk ((ys ν).restrictMarks e (hys ν))) atTop
+      (𝓝 (markedModuli.mk x₁)))
+    (hx₂ : Tendsto (fun ν ↦ markedModuli.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
+      (𝓝 (markedModuli.mk x₂)))
+    {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable}
+    (hd : Tendsto (fun ν ↦ (ys ν).markedDomain.toModuli (ys ν).isStable_markedDomain) atTop
+      (𝓝 (C.toModuli hC)))
+    (f₁ : (C.forget (markLabelEmbedding e)).Iso x₁.markedDomain)
+    (f₂ : (C.forget (markLabelEmbedding e')).Iso x₂.markedDomain) :
+    Nonempty (x₁.toTrajectory ⟶ x₂.toTrajectory) := by
+  -- The isomorphism of the two forgotten curves with only `x⁻` and `x⁺` kept, which commutes with
+  -- the two contractions.
+  obtain ⟨g, hg⟩ := TreeCurve.exists_iso_reindex_forget_of_isContractedBy_iff
+    (isContractedBy_iff_isContractedBy hys hys' hx₁ hx₂ hd f₁ f₂) .inl .inl
+    (Function.Embedding.ext fun _ ↦ rfl)
+  -- Read through `f₁` and `f₂`, it is an isomorphism `ι` of the domains of `x₁` and `x₂`.
+  let F := ((f₁.reindex .inl).symm.trans g).trans (f₂.reindex .inl)
+  obtain ⟨ι, hιF⟩ : ∃ ι : x₁.domain.toTreeCurve.Iso x₂.domain.toTreeCurve, ι.toIso = F.toIso :=
+    ⟨TreeCurve.Iso.mk' F.toIso fun l ↦ by
+      have h := TreeCurve.Iso.apply_point F l
+      simp only [TreeCurve.marking_point_reindex,
+        Function.Embedding.inl_apply, marking_point_inl] at h
+      rwa [← NodalGluing.AuxiliaryIso.coe_toIso] at h, TreeCurve.Iso.toIso_mk' ..⟩
+  have hF (ζ : NodalGluing.GluedCurve C.data) :
+      F.toIso.gluedCurveHomeomorph
+          ((f₁.reindex .inl).toIso.gluedCurveHomeomorph (C.contraction (markLabelEmbedding e) ζ)) =
+        (f₂.reindex .inl).toIso.gluedCurveHomeomorph
+          (C.contraction (markLabelEmbedding e') ζ) := by
+    rw [← hg ζ, NodalGluing.AuxiliaryIso.toIso_trans, NodalGluing.AuxiliaryIso.toIso_trans,
+      NodalGluing.AuxiliaryIso.toIso_symm, NodalGluing.Iso.gluedCurveHomeomorph_trans,
+      NodalGluing.Iso.gluedCurveHomeomorph_trans, Homeomorph.trans_apply, Homeomorph.trans_apply,
+      NodalGluing.Iso.gluedCurveHomeomorph_symm]
+    exact congrArg
+      (fun y ↦ (f₂.reindex .inl).toIso.gluedCurveHomeomorph (g.toIso.gluedCurveHomeomorph y))
+      (Homeomorph.symm_apply_apply _ _)
+  refine ⟨⟨ι, fun z ↦ ?_⟩⟩
+  -- The points of the punctured domain of `x₁` that are images of points of `C` neither nodes
+  -- nor `x⁻`, `x⁺`: there `w` of `x₁` and `w` of `x₂` through `ι` are limits of `w` of the `ys ν`
+  -- at the same points.
+  set B : Set (NodalGluing.GluedCurve x₁.domain.data) :=
+    (fun ζ ↦ f₁.toIso.gluedCurveHomeomorph (C.contraction (markLabelEmbedding e) ζ)) ''
+      (NodalGluing.nodeSet C.data ∪
+        Set.range fun j : Fin 2 ↦ Quotient.mk _ (C.marking.point (.inl j)))
+  have hgood (y : x₁.domain.punctured) (hyB : (y : NodalGluing.GluedCurve x₁.domain.data) ∉ B) :
+      x₂.map (TrajectoryDomain.puncturedHomeomorph ι y) = x₁.map y := by
+    obtain ⟨ζ, hζ⟩ := ((f₁.toIso.gluedCurveHomeomorph.surjective.comp
+      (C.contraction_surjective _)) (y : NodalGluing.GluedCurve x₁.domain.data))
+    have hζB : ζ ∉ NodalGluing.nodeSet C.data ∪
+        Set.range fun j : Fin 2 ↦ Quotient.mk _ (C.marking.point (.inl j)) :=
+      fun h ↦ hyB ⟨ζ, h, hζ⟩
+    simp only [Set.mem_union, Set.mem_range, not_or, not_exists] at hζB
+    obtain ⟨zs, hzs⟩ := exists_tendsto_toCurve (ys := ys) hd hζB.1 fun j h ↦ hζB.2 j h.symm
+    refine tendsto_nhds_unique
+      (tendsto_map_of_tendsto_toCurve_contraction hys' f₂ hx₂ hzs ?_)
+      (tendsto_map_of_tendsto_toCurve_contraction hys f₁ hx₁ hzs hζ.symm)
+    rw [TrajectoryDomain.coe_puncturedHomeomorph_apply, hιF, ← hζ, Function.comp_apply]
+    have h := hF ζ
+    rw [TreeCurve.Iso.toIso_reindex, TreeCurve.Iso.toIso_reindex] at h
+    -- The glued curves of the reindexed domains are those of the domains.
+    exact h
+  -- `B` is finite, so the points off `B` are dense in the punctured domain, and both sides are
+  -- continuous.
+  have hB : B.Finite :=
+    ((NodalGluing.nodeSet_finite (d := C.data)).union (Set.finite_range _)).image _
+  have hden : Dense (Subtype.val ⁻¹' Bᶜ : Set x₁.domain.punctured) :=
+    (x₁.domain.toTreeCurve.dense_compl_of_finite hB).preimage
+      x₁.domain.punctured.isOpen.isOpenMap_subtypeVal
+  have hcl : IsClosed {y : x₁.domain.punctured |
+      x₂.map (TrajectoryDomain.puncturedHomeomorph ι y) = x₁.map y} :=
+    isClosed_eq (x₂.continuous_map.comp (TrajectoryDomain.puncturedHomeomorph ι).continuous)
+      x₁.continuous_map
+  exact closure_minimal (fun y hy ↦ hgood y hy) hcl (hden.closure_eq ▸ Set.mem_univ z)
+
+/-- **The two marked limits have the same trajectory class.** Under the hypotheses of
+`nonempty_hom_toTrajectory`, forgetting the extra marks of the classes of `x₁` and `x₂` gives the
+same point of `trajectoryModuli σ p q`. -/
+theorem forgetMarks_mk_eq_forgetMarks_mk {ys : ℕ → MarkedTrajectory σ p q k}
+    (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
+    (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
+    {x₁ : MarkedTrajectory σ p q r} {x₂ : MarkedTrajectory σ p q s}
+    (hx₁ : Tendsto (fun ν ↦ markedModuli.mk ((ys ν).restrictMarks e (hys ν))) atTop
+      (𝓝 (markedModuli.mk x₁)))
+    (hx₂ : Tendsto (fun ν ↦ markedModuli.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
+      (𝓝 (markedModuli.mk x₂)))
+    {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable}
+    (hd : Tendsto (fun ν ↦ (ys ν).markedDomain.toModuli (ys ν).isStable_markedDomain) atTop
+      (𝓝 (C.toModuli hC)))
+    (f₁ : (C.forget (markLabelEmbedding e)).Iso x₁.markedDomain)
+    (f₂ : (C.forget (markLabelEmbedding e')).Iso x₂.markedDomain) :
+    forgetMarks r (markedModuli.mk x₁) = forgetMarks s (markedModuli.mk x₂) := by
+  rw [forgetMarks_mk, forgetMarks_mk]
+  exact trajectoryModuli.mk_eq_mk_of_iso _ _
+    (nonempty_hom_toTrajectory hys hys' hx₁ hx₂ hd f₁ f₂).some
 
 end MarkedTrajectory
 

@@ -139,7 +139,9 @@ the previous paragraph.
 * `SymplecticGeometry.StableCurve.TreeCurve.isClosedEmbedding_mk_sigmaMk`: the sphere of each
   component of a tree of spheres embeds in its glued curve as a closed subset;
   `SymplecticGeometry.StableCurve.TreeCurve.eq_of_forall_mk_sigmaMk_eq`: two components whose
-  spheres have the same image point by point are equal.
+  spheres have the same image point by point are equal;
+  `SymplecticGeometry.StableCurve.TreeCurve.dense_compl_of_finite`: the complement of a finite set
+  of points is dense in the glued curve.
 * `SymplecticGeometry.StableCurve.TreeCurve.three_le_card_of_isStable`: a stable tree has at
   least three labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_ofConfig_iff`: the curve of a configuration
@@ -258,6 +260,20 @@ theorem isClosedEmbedding_mk_sigmaMk (w : C.V) :
       fun z : OnePoint ℂ ↦ (Quotient.mk _ ⟨w, z⟩ : GluedCurve C.data) :=
   NodalGluing.isClosedEmbedding_mk_sigmaMk (d := C.data) w fun f h ↦
     h ▸ (data_fst_ne_data_snd f).symm
+
+variable (C) in
+/-- **Cofinite sets are dense in the glued curve** of a tree of spheres: the complement of a
+finite set of points is dense. On each sphere, which embeds in the glued curve, the set meets only
+finitely many points, and the complement of a finite set is dense in a sphere. -/
+theorem dense_compl_of_finite {B : Set (GluedCurve C.data)} (hB : B.Finite) : Dense Bᶜ := by
+  intro x
+  obtain ⟨⟨w, z⟩, rfl⟩ := Quotient.exists_rep x
+  have hw := C.isClosedEmbedding_mk_sigmaMk w
+  have hd : Dense ((fun z : OnePoint ℂ ↦ (Quotient.mk _ ⟨w, z⟩ : GluedCurve C.data)) ⁻¹' B)ᶜ := by
+    simpa only [← Set.compl_eq_univ_sdiff] using
+      dense_univ.sdiff_finite (hB.preimage hw.injective.injOn)
+  exact map_mem_closure (f := fun z : OnePoint ℂ ↦ (Quotient.mk _ ⟨w, z⟩ : GluedCurve C.data))
+    hw.continuous (hd z) fun _ h ↦ h
 
 /-- No sphere of a tree of spheres collapses to a single point in its glued curve. -/
 theorem not_forall_mk_sigmaMk_eq (w : C.V) (x : GluedCurve C.data) :
