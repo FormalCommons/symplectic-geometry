@@ -60,6 +60,16 @@ vertices along these inclusions, as the isomorphisms
 `SymplecticGeometry.PLCell.faceOrientationEquiv` of the orientation modules of faces do, and the
 section on faces expresses the transport by those isomorphisms.
 
+The isomorphism of cells `SymplecticGeometry.PLCell.faceProdIso` from the face of `X.prod Y` at
+`(s, t)` to the product of the faces is realized by the splitting of vertices
+`SymplecticGeometry.PLCell.faceProdVertexEmb`, which is strictly increasing for the
+lexicographic orders. So the transport along it moves functions on finite sets of vertices along
+that splitting; the isomorphisms of faces move them along the inclusions of vertices, and the
+product isomorphisms `SymplecticGeometry.PLCell.orientationProd` are signed staircase products,
+which commute with both relabellings (`SymplecticGeometry.staircaseProd_mapDomain_map`). Hence
+the transport along `faceProdIso` commutes with the product isomorphisms, once both sides are
+read in `X.prod Y`, `X` and `Y` by the isomorphisms of faces.
+
 The last section shows that the transport commutes with the incidence maps
 `SymplecticGeometry.PLCell.incidence`. For strata `t < s` of `X` of codimension one, the
 incidence map from `s` to `t` is read off from the connecting morphism of the triple
@@ -105,6 +115,10 @@ closed strata and their inclusions, so the naturality of connecting morphisms of
 * `SymplecticGeometry.PLCell.orientationEquiv_faceFaceIso_trans_faceOrientationEquiv`: the
   transport along `X.faceFaceIso s t`, followed by the isomorphism of the face of `X` at `t.val`,
   is the composite of the isomorphisms of the face of the face and of the face of `X` at `s`.
+* `PLCell.orientationProd_trans_faceProdIso_orientationEquiv_symm_trans_faceOrientationEquiv`,
+  `PLCell.faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_tmul`:
+  the transport along `X.faceProdIso Y s t` commutes with the product isomorphisms, read in
+  `X.prod Y`, `X` and `Y` through the isomorphisms of faces.
 * `SymplecticGeometry.PLCell.Iso.orientationEquiv_incidence`,
   `SymplecticGeometry.PLCell.Iso.incidence_trans_orientationEquiv`: the transport along `e`
   commutes with the incidence maps of `X` and of `Y`.
@@ -503,6 +517,117 @@ theorem orientationEquiv_faceFaceIso_trans_faceOrientationEquiv (X : PLCell.{u})
   exact (toFinsetFinsupp_faceOrientationEquiv _).trans <| congrArg (Finsupp.mapDomain _) <|
     Iso.toFinsetFinsupp_orientationEquiv_apply _ (face_e_symm_faceFaceIso_val X s t)
       (fun _ _ ↦ (strictMono_faceFaceVertexEmb X s t).strictMonoOn _) _ z
+
+/-! ### Transport along the faces of products -/
+
+section FaceProd
+
+open TensorProduct
+
+variable (X Y : PLCell.{u}) (s : X.Idx) (t : Y.Idx)
+
+/-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)` sends a vertex to a pair
+whose first coordinate, as a vertex of `X`, is the first coordinate of the vertex. -/
+@[simp]
+theorem faceProdVertexEmb_apply_fst_coe
+    (v : ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.ι) :
+    (ofLex (faceProdVertexEmb X Y s t v)).1.val = (ofLex v.val).1 :=
+  (rfl)
+
+/-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)` sends a vertex to a pair
+whose second coordinate, as a vertex of `Y`, is the second coordinate of the vertex. -/
+@[simp]
+theorem faceProdVertexEmb_apply_snd_coe
+    (v : ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.ι) :
+    (ofLex (faceProdVertexEmb X Y s t v)).2.val = (ofLex v.val).2 :=
+  (rfl)
+
+/-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)`, followed by the
+coordinatewise inclusions of the vertices of the faces of `X` at `s` and of `Y` at `t`, is the
+inclusion of the vertices of the face of `X.prod Y`. -/
+theorem faceProdVertexEmb_trans_faceVertexEmb :
+    (faceProdVertexEmb X Y s t).trans (ofLex.toEmbedding.trans
+        (((X.faceVertexEmb s).prodMap (Y.faceVertexEmb t)).trans toLex.toEmbedding)) =
+      (X.prod Y).faceVertexEmb ((s, t) : (X.prod Y).Idx) :=
+  Function.Embedding.ext fun _ ↦ by
+    -- Once `faceVertexEmb` is unfolded, both sides take a vertex to itself.
+    simp only [faceVertexEmb_def]
+    rfl
+
+/-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)` is strictly increasing:
+both orders are lexicographic, and the vertices of the faces carry the orders of the vertices of
+`X` and of `Y`. -/
+theorem strictMono_faceProdVertexEmb : StrictMono (faceProdVertexEmb X Y s t) := by
+  intro v w h
+  have h' : v.val < w.val := h
+  exact Prod.Lex.lt_iff.mpr
+    (Prod.Lex.lt_iff.mp h' |>.imp id fun h'' ↦ ⟨Subtype.ext h''.1, h''.2⟩)
+
+variable {X Y s t} in
+/-- The order isomorphism of the indices of `faceProdIso X Y s t` maps the stratum
+`(a.val, b.val)` of the face of `X.prod Y` at `(s, t)` to the pair `(a, b)`. -/
+theorem faceProdIso_idxIso_apply_mk (a : (X.face s).Idx) (b : (Y.face t).Idx) :
+    (faceProdIso X Y s t).idxIso
+        ⟨((a.val, b.val) : X.Idx × Y.Idx), Prod.mk_le_mk.mpr ⟨a.property, b.property⟩⟩ =
+      ((a, b) : (X.face s).Idx × (Y.face t).Idx) :=
+  Prod.ext (Subtype.ext (faceProdIso_idxIso_apply_fst_coe _))
+    (Subtype.ext (faceProdIso_idxIso_apply_snd_coe _))
+
+/-- **Product orientations and the faces of products**, on pure tensors. Let `a` and `b` be
+strata of the faces of `X` at `s` and of `Y` at `t`; the stratum `(a.val, b.val)` of the face of
+`X.prod Y` at `(s, t)` is the one that `PLCell.faceProdIso X Y s t` maps to `(a, b)`. The product
+`z ⊗ w` of orientations of `a` and `b` (`PLCell.orientationProd`), transported back along
+`faceProdIso` to that stratum and read in `X.prod Y` by `PLCell.faceOrientationEquiv`, is the
+product of `z` and `w` read in `X` and in `Y`. On functions on finite sets of vertices, the
+transport moves vertex sets along `PLCell.faceProdVertexEmb`
+(`PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply`), and the signed staircase product commutes
+with the inclusions of vertices (`SymplecticGeometry.staircaseProd_mapDomain_map`). -/
+theorem faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_tmul
+    (a : (X.face s).Idx) (b : (Y.face t).Idx)
+    (z : (X.face s).orientation a) (w : (Y.face t).orientation b) :
+    (X.prod Y).faceOrientationEquiv ((s, t) : (X.prod Y).Idx) _
+        (((faceProdIso X Y s t).orientationEquiv (faceProdIso_idxIso_apply_mk a b)).symm
+          ((X.face s).orientationProd (Y.face t) a b (z ⊗ₜ w))) =
+      X.orientationProd Y a.val b.val
+        (X.faceOrientationEquiv s a z ⊗ₜ Y.faceOrientationEquiv t b w) := by
+  set y := (X.face s).orientationProd (Y.face t) a b (z ⊗ₜ w)
+  have he := Iso.toFinsetFinsupp_orientationEquiv_apply _ prod_e_symm_faceProdIso_val
+    (fun _ _ ↦ (strictMono_faceProdVertexEmb X Y s t).strictMonoOn _)
+    (faceProdIso_idxIso_apply_mk a b)
+    (((faceProdIso X Y s t).orientationEquiv (faceProdIso_idxIso_apply_mk a b)).symm y)
+  rw [LinearEquiv.apply_symm_apply, toFinsetFinsupp_orientationProd_tmul] at he
+  -- The rewrites are done in the hypotheses: the goal mentions `a.val` with `a` in the indices of
+  -- the face, a subtype only after unfolding `PLCell.face`, which `rw` does not do.
+  have hz := toFinsetFinsupp_faceOrientationEquiv (X := X) (s := s) (t := a) z
+  have hw := toFinsetFinsupp_faceOrientationEquiv (X := Y) (s := t) (t := b) w
+  refine Subtype.ext (OrderedSimplicialChain.toFinsetFinsupp_injective
+    ((toFinsetFinsupp_faceOrientationEquiv _).trans (Eq.trans ?_
+      (toFinsetFinsupp_orientationProd_tmul _ _).symm)))
+  rw [hz, hw, staircaseProd_mapDomain_map strictMono_faceVertexEmb strictMono_faceVertexEmb, he,
+    ← Finsupp.mapDomain_comp]
+  refine congrArg (Finsupp.mapDomain · _) (funext fun σ ↦ ?_)
+  rw [Function.comp_apply, Finset.map_map]
+  exact congrArg (Finset.map · σ) (faceProdVertexEmb_trans_faceVertexEmb X Y s t).symm
+
+/-- **Product orientations and the faces of products.** For strata `a` and `b` of the faces of
+`X` at `s` and of `Y` at `t`, the product isomorphism `PLCell.orientationProd` of the faces at
+`(a, b)`, followed by the inverse of the transport along `PLCell.faceProdIso X Y s t` to the
+stratum `(a.val, b.val)` of the face of `X.prod Y` at `(s, t)` and by the isomorphism
+`PLCell.faceOrientationEquiv` of that face, is the tensor product of the isomorphisms
+`PLCell.faceOrientationEquiv` of the faces of `X` and of `Y`, followed by the product
+isomorphism of `X` and `Y` at `(a.val, b.val)`. -/
+theorem orientationProd_trans_faceProdIso_orientationEquiv_symm_trans_faceOrientationEquiv
+    (a : (X.face s).Idx) (b : (Y.face t).Idx) :
+    ((X.face s).orientationProd (Y.face t) a b).trans
+        (((faceProdIso X Y s t).orientationEquiv
+            (faceProdIso_idxIso_apply_mk a b)).symm.trans
+          ((X.prod Y).faceOrientationEquiv ((s, t) : (X.prod Y).Idx) _)) =
+      (TensorProduct.congr (X.faceOrientationEquiv s a) (Y.faceOrientationEquiv t b)).trans
+        (X.orientationProd Y a.val b.val) :=
+  LinearEquiv.toLinearMap_injective <| TensorProduct.ext' fun z w ↦
+    faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_tmul X Y s t a b z w
+
+end FaceProd
 
 /-! ### Transport and incidence -/
 

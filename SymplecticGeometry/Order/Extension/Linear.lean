@@ -17,6 +17,12 @@ Mathlib's `toLinearExtension` is a monotone map from a partial order `α` to its
 (`strictMono_toLinearExtension`). The identity map back, Tau Ceti's `TauCeti.ofLinearExtension`,
 is injective as well (`TauCeti.ofLinearExtension_injective`), and it carries a finite set read in
 the linear extension back to itself (`TauCeti.image_ofLinearExtension_map_linearExtensionEquiv`).
+
+An embedding `φ` acts on the linear extensions as Mathlib's
+`φ.congr linearExtensionEquiv linearExtensionEquiv`. For linear orders this is strictly monotone
+when `φ` is (`Function.Embedding.strictMono_congr_linearExtensionEquiv`), and reading `s.map φ`
+in the linear extension is mapping `s`, read there, along it
+(`TauCeti.finsetCongr_linearExtensionEquiv_map`).
 -/
 
 public section
@@ -53,5 +59,30 @@ theorem TauCeti.image_ofLex_finsetCongr_linearExtensionEquiv_symm_trans_toLex [D
   rw [Equiv.finsetCongr_apply, Equiv.trans_toEmbedding, ← Finset.map_map,
     Finset.image_ofLex_map_toLex, Finset.map_eq_image, Equiv.coe_toEmbedding,
     TauCeti.coe_linearExtensionEquiv_symm]
+
+/-- A strictly monotone embedding `φ` of linear orders stays strictly monotone when read on the
+linear extensions, as `φ.congr linearExtensionEquiv linearExtensionEquiv`. -/
+theorem Function.Embedding.strictMono_congr_linearExtensionEquiv {α β : Type*} [LinearOrder α]
+    [LinearOrder β] {φ : α ↪ β} (hφ : StrictMono φ) :
+    StrictMono (φ.congr TauCeti.linearExtensionEquiv TauCeti.linearExtensionEquiv) := by
+  intro a b hab
+  simp only [Function.Embedding.congr_apply, TauCeti.coe_linearExtensionEquiv,
+    TauCeti.coe_linearExtensionEquiv_symm]
+  refine strictMono_toLinearExtension (hφ ?_)
+  rwa [← TauCeti.toLinearExtension_ofLinearExtension a,
+    ← TauCeti.toLinearExtension_ofLinearExtension b,
+    (strictMono_toLinearExtension (α := α)).lt_iff_lt] at hab
+
+/-- Mapping a finite set along an embedding `φ` and reading it in the linear extension is reading
+it in the linear extension and mapping it along `φ` read on the linear extensions, that is, along
+`φ.congr linearExtensionEquiv linearExtensionEquiv`. -/
+theorem TauCeti.finsetCongr_linearExtensionEquiv_map {β : Type*} [PartialOrder β] (φ : α ↪ β)
+    (s : Finset α) :
+    Equiv.finsetCongr TauCeti.linearExtensionEquiv (s.map φ) =
+      (Equiv.finsetCongr TauCeti.linearExtensionEquiv s).map
+        (φ.congr TauCeti.linearExtensionEquiv TauCeti.linearExtensionEquiv) := by
+  rw [Equiv.finsetCongr_apply, Equiv.finsetCongr_apply, Finset.map_map, Finset.map_map]
+  refine congrArg (Finset.map · s) (Function.Embedding.ext fun a ↦ ?_)
+  simp
 
 end
