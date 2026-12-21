@@ -43,7 +43,7 @@ sheaves of `k`-modules on `V_e`
   `SymplecticGeometry.IsNormalSliceChart.productChart`
   (`SymplecticGeometry.IsNormalSliceChart.productChartInteriorSource`). The product chart
   `W' → T°` and the inclusion `W' → F × C°` are open embeddings, so both pull back the local
-  homology K-sheaves to that of `W'` (`SymplecticGeometry.localHomologyKSheafPullbackIso`), and
+  homology K-sheaves to that of `W'` (`TauCeti.localHomologyKSheafPullbackIso`), and
   `(i°^* G)|_{V_e}` is the restriction to `V_e` of the pullback along the zero section
   `C° → F × C°` of the sheaf `P` of the local homology K-sheaf of `F × C°`
   (`SymplecticGeometry.prodOrientationKSheaf`). This is
