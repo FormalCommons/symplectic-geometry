@@ -64,6 +64,13 @@ and `U` is a neighbourhood of `y`, these maps are the excision isomorphisms
   with coefficients in `k`, `Hₚ(X, X ∖ {x}; k) ⊗ H_q(Y, Y ∖ {y}; k) ⟶
   H_(p+q)(X × Y, X × Y ∖ {(x, y)}; k)`; it is natural in maps of both factors
   (`SymplecticGeometry.localHomologyMap_tensorHom_localHomologyMap_localHomologyLinearCross`).
+* `SymplecticGeometry.localHomologyLinearCrossProd`: the cross product of local homology along sets
+  `S ⊆ X` and `T ⊆ Y`, with coefficients in `k`, `Hₚ(X, X ∖ S; k) ⊗ H_q(Y, Y ∖ T; k) ⟶
+  H_(p+q)(X × Y, X × Y ∖ S × T; k)`, the analogue with coefficients in `k` of Tau Ceti's integral
+  `TauCeti.localHomologyCross`; it commutes with restriction to smaller sets
+  (`SymplecticGeometry.localHomologyLinearCrossProd_comp_localHomologyRestriction`), and at points
+  it is `SymplecticGeometry.localHomologyLinearCross` followed by the restriction from `(x, y)` to
+  `{x} × {y}` (`SymplecticGeometry.localHomologyLinearCross_comp_localHomologyRestriction`).
 * `SymplecticGeometry.orientationLineCross`: the cross product with the orientation line of `F`.
 * `SymplecticGeometry.orientationLineCrossEquiv`: the same map, as a linear equivalence, for a
   `T₁` space `Y`.

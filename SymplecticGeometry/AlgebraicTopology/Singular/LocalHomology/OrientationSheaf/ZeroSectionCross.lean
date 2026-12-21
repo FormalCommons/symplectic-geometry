@@ -92,23 +92,25 @@ open TauCeti
 variable (k : Type w) [CommRing k] (F : Type w) [NormedAddCommGroup F] (Y : Type w)
   [TopologicalSpace Y]
 
-
 /-- The **zero section** `y ↦ (0, y)` of the product `F × Y`, as a morphism of `TopCat`. -/
 def zeroSectionProd : TopCat.of Y ⟶ TopCat.of (F × Y) :=
   TopCat.ofHom ((ContinuousMap.const Y (0 : F)).prodMk (ContinuousMap.id Y))
 
 variable {F Y} in
+/-- The zero section sends `y` to `(0, y)`. -/
 @[simp]
 theorem zeroSectionProd_apply (y : Y) : zeroSectionProd F Y y = ((0 : F), y) :=
   (rfl)
 
-theorem injective_zeroSectionProd : Function.Injective (zeroSectionProd F Y) :=
-  fun _ _ h ↦ congrArg Prod.snd h
+/-- The zero section is injective. -/
+theorem injective_zeroSectionProd : Function.Injective (zeroSectionProd F Y) := fun y y' h ↦ by
+  rw [zeroSectionProd_apply, zeroSectionProd_apply] at h
+  exact (Prod.mk.inj h).2
 
 /-- The image of a set `K` under the zero section is `{0} × K`. -/
 theorem image_zeroSectionProd (K : Set Y) : zeroSectionProd F Y '' K = {(0 : F)} ×ˢ K := by
   rw [singleton_prod]
-  rfl
+  exact image_congr fun y _ ↦ zeroSectionProd_apply y
 
 variable [NormedSpace ℝ F] [FiniteDimensional ℝ F] (a : ℕ)
 

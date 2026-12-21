@@ -28,7 +28,9 @@ product map `f.prodMap g` (`TopCat.tensorObjIsoProd_hom_comp_ofHom_prodMap`). Fo
 `x : X` and `y : Y`, it carries `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})` into the complement of `(x, y)`,
 and its inverse carries that complement back
 (`TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl`,
-`TopCat.mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl`). The homeomorphism
+`TopCat.mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl`); more generally,
+for sets `S ⊆ X` and `T ⊆ Y` it carries `(X ∖ S) × Y ∪ X × (Y ∖ T)` into the complement of
+`S × T` (`TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod`). The homeomorphism
 `(X × Y) × Z ≃ₜ X × (Y × Z)` carries the complement of `((x, y), z)` into that of `(x, (y, z))`
 (`TopCat.mapsTo_prodAssoc_compl_singleton`), and under `TopCat.tensorObjIsoProd` it is the
 associator of `TopCat` (`TopCat.tensorObjIsoProd_hom_whiskerRight_comp_ofHom_prodAssoc`).
