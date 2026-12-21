@@ -6,7 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
+import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.Coordinates
 
 /-!
 # The Cauchy–Riemann section in charts
@@ -25,10 +28,20 @@ charts, and shows that two maps with the same germ at a point have the same sect
   `TauCeti.cauchyRiemannOperator` (`dv ∘ j - J ∘ dv`) of the expression of `u` in the extended
   charts at `x` and at `u x`, taken at the chart centre, is `-2 J ∘ ∂bar_J u (x)`.
 
+* `TauCeti.cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_inCoordinates`: the same in
+  the extended charts at any `b` and at `u b` whose sources contain `x` and `u x`, at the chart
+  image of `x`, with `-2 J ∘ ∂bar_J u (x)` read in the tangent coordinates of these charts.
+
+Both rest on `TauCeti.mfderiv_comp_sub_comp_mfderiv_eq_neg_two_smul_cauchyRiemannSection`, which
+says that `du ∘ j - J ∘ du = -2 J ∘ ∂bar_J u`.
+
 The germ lemma follows Tau Ceti's `Filter.EventuallyEq.cauchyRiemannLinearization_eq`, its
 counterpart for the linearization in coordinates. The chart formula follows Tau Ceti's
 `TauCeti.IsPseudoholomorphicAt.cauchyRiemannOperator_writtenInExtChartAt_eq_zero`, which is the
-case where `∂bar_J u (x) = 0`.
+case where `∂bar_J u (x) = 0`. Its form in any charts extends
+`TauCeti.IsPseudoholomorphicAt.cauchyRiemannOperator_writtenInExtChartAt_eq_zero_of_mem` in the
+same way; the derivative of the chart expression is read with Tau Ceti's
+`MDifferentiableAt.fderiv_writtenInExtChartAt_eq_inTangentCoordinates`.
 
 ## References
 
@@ -39,6 +52,8 @@ case where `∂bar_J u (x) = 0`.
 public section
 
 open scoped Manifold ContDiff
+
+open ContinuousLinearMap
 
 noncomputable section
 
@@ -59,33 +74,69 @@ theorem _root_.Filter.EventuallyEq.cauchyRiemannSection_eq (j : SmoothAlmostComp
   congr
   exact h.self_of_nhds
 
+/-- The difference `du ∘ j - J ∘ du`, the intrinsic form of Tau Ceti's coordinate operator
+`TauCeti.cauchyRiemannOperator`, is `-2 J ∘ ∂bar_J u (x)`. -/
+theorem mfderiv_comp_sub_comp_mfderiv_eq_neg_two_smul_cauchyRiemannSection
+    (j : SmoothAlmostComplexStructure I M) (J : SmoothAlmostComplexStructure I' M') (u : M → M')
+    (x : M) :
+    (mfderiv I I' u x).comp (j.toEndomorphism x) -
+        (J.toEndomorphism (u x)).comp (mfderiv I I' u x) =
+      (-2 : ℝ) • (J.toEndomorphism (u x)).comp (cauchyRiemannSection j J u x) := by
+  rw [cauchyRiemannSection_def, ContinuousLinearMap.comp_smul,
+    ContinuousLinearMap.comp_add, ← ContinuousLinearMap.comp_assoc, J.square_neg,
+    ContinuousLinearMap.neg_comp, ContinuousLinearMap.id_comp, smul_smul,
+    show (-2 : ℝ) * 2⁻¹ = -1 by norm_num, neg_one_smul, neg_add, neg_neg, sub_eq_neg_add]
+
+/-- **The Cauchy–Riemann section in any charts.** When `M` has no boundary, let `x` lie in the
+source of the extended chart at `b`, with `u x` in the source of the extended chart at `u b`, and
+let `u` be differentiable at `x`. Then Tau Ceti's coordinate Cauchy–Riemann operator of `u`,
+written in the extended charts at `b` and at `u b` and taken at the chart image of `x`, is
+`-2 J ∘ ∂bar_J u (x)` read in the tangent coordinates at `b` and at `u b`. The factor `-2 J`
+converts between the two normalizations: `cauchyRiemannOperator` is `dv ∘ j - J ∘ dv`, while the
+section is `(du + J ∘ du ∘ j) / 2`. -/
+theorem cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_inCoordinates
+    [I.Boundaryless] (j : SmoothAlmostComplexStructure I M) (J : SmoothAlmostComplexStructure I' M')
+    {u : M → M'} {b x : M} (hx : x ∈ (extChartAt I b).source)
+    (hux : u x ∈ (extChartAt I' (u b)).source) (hu : MDifferentiableAt I I' u x) :
+    cauchyRiemannOperator (j.inChart b (extChartAt I b x)) (J.inChart (u b))
+        (writtenInExtChartAt I I' b u) (extChartAt I b x) =
+      (-2 : ℝ) • inCoordinates E (TangentSpace I) E' (TangentSpace I') b x (u b) (u x)
+        ((J.toEndomorphism (u x)).comp (cauchyRiemannSection j J u x)) := by
+  have hd : fderiv ℝ (writtenInExtChartAt I I' b u) (extChartAt I b x) =
+      inCoordinates E (TangentSpace I) E' (TangentSpace I') b x (u b) (u x) (mfderiv I I' u x) :=
+    hu.fderiv_writtenInExtChartAt_eq_inTangentCoordinates (by rwa [← extChartAt_source I])
+      (by rwa [← extChartAt_source I'])
+  have hop : cauchyRiemannOperator (j.inChart b (extChartAt I b x)) (J.inChart (u b))
+        (writtenInExtChartAt I I' b u) (extChartAt I b x) =
+      (fderiv ℝ (writtenInExtChartAt I I' b u) (extChartAt I b x)).comp
+          (j.inChart b (extChartAt I b x)) -
+        (J.inChart (u b) (writtenInExtChartAt I I' b u (extChartAt I b x))).comp
+          (fderiv ℝ (writtenInExtChartAt I I' b u) (extChartAt I b x)) := by
+    ext v
+    simp only [cauchyRiemannOperator_apply, sub_apply, comp_apply]
+  rw [hop, hd, writtenInExtChartAt_apply_extChartAt hx, j.inChart_extChartAt hx,
+    J.inChart_extChartAt hux,
+    ← inCoordinates_comp _ _
+      (TangentBundle.mem_trivializationAt_baseSet_of_mem_extChartAt_source hx),
+    ← inCoordinates_comp _ _
+      (TangentBundle.mem_trivializationAt_baseSet_of_mem_extChartAt_source hux),
+    ← inCoordinates_sub, ← inCoordinates_smul,
+    ← mfderiv_comp_sub_comp_mfderiv_eq_neg_two_smul_cauchyRiemannSection]
+
 /-- **The Cauchy–Riemann section in charts.** When `M` has no boundary, at a point `x` where `u`
 is differentiable, Tau Ceti's coordinate Cauchy–Riemann operator of `u`, written in the extended
-charts at `x` and at `u x` and taken at the chart centre, is `-2 J ∘ ∂bar_J u (x)`. The factor
-`-2 J` converts between the two normalizations: `cauchyRiemannOperator` is `dv ∘ j - J ∘ dv`, while
-the section is `(du + J ∘ du ∘ j) / 2`. At the chart centre the derivatives of both charts are the
-identity, so the two sides are maps between the same spaces. -/
+charts at `x` and at `u x` and taken at the chart centre, is `-2 J ∘ ∂bar_J u (x)`. This is the
+case `b = x` of `cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_inCoordinates`: at the
+chart centre the tangent coordinates change nothing. -/
 theorem cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_cauchyRiemannSection
     [I.Boundaryless] (j : SmoothAlmostComplexStructure I M) (J : SmoothAlmostComplexStructure I' M')
     {u : M → M'} {x : M} (hu : MDifferentiableAt I I' u x) :
     cauchyRiemannOperator (j.inChart x (extChartAt I x x)) (J.inChart (u x))
         (writtenInExtChartAt I I' x u) (extChartAt I x x) =
       (-2 : ℝ) • (J.toEndomorphism (u x)).comp (cauchyRiemannSection j J u x) := by
-  have hop : cauchyRiemannOperator (j.inChart x (extChartAt I x x)) (J.inChart (u x))
-        (writtenInExtChartAt I I' x u) (extChartAt I x x) =
-      (mfderiv I I' u x).comp (j.toEndomorphism x) -
-        (J.toEndomorphism (u x)).comp (mfderiv I I' u x) := by
-    ext v
-    rw [cauchyRiemannOperator_apply, hu.fderiv_writtenInExtChartAt,
-      writtenInExtChartAt_apply_extChartAt (mem_extChartAt_source x), J.inChart_extChartAt_self,
-      j.inChart_extChartAt_self]
-    -- `ext` reads `v` in the model space `E`, while the right side is typed on the tangent spaces,
-    -- which are definitionally `E` and `E'`; so `sub_apply` and `comp_apply` do not match.
-    rfl
-  rw [hop, cauchyRiemannSection_def, ContinuousLinearMap.comp_smul,
-    ContinuousLinearMap.comp_add, ← ContinuousLinearMap.comp_assoc, J.square_neg,
-    ContinuousLinearMap.neg_comp, ContinuousLinearMap.id_comp, smul_smul,
-    show (-2 : ℝ) * 2⁻¹ = -1 by norm_num, neg_one_smul, neg_add, neg_neg, sub_eq_neg_add]
+  rw [cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_inCoordinates j J
+    (mem_extChartAt_source x) (mem_extChartAt_source (u x)) hu]
+  exact congrArg _ (Manifold.inCoordinates_tangentSpace_self x (u x) _)
 
 end TauCeti
 

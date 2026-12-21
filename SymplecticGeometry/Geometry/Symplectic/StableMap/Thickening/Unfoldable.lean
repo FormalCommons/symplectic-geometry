@@ -176,6 +176,18 @@ theorem kuranishiZeroSet_relabelKuranishi_liftKuranishi (S T : Finset (Unfoldabl
         (S.map (Function.Embedding.subtype _)) (T.map (Function.Embedding.subtype _)) :=
   (kuranishiZeroSet_relabelKuranishi _ _ S T).trans (kuranishiZeroSet_liftKuranishi _ _)
 
+/-- The Kuranishi map of `T \ S` of the atlas, at a datum `α`, is the Kuranishi map of the image
+of `T` in the data at the underlying datum of `α`, lifted to `Type 1`. -/
+theorem kuranishiSdiff_relabelKuranishi_liftKuranishi [DecidableEq (UnfoldableDatum I M 𝒰)]
+    (S T : Finset (UnfoldableDatum I M 𝒰))
+    (y : thickened Jfam g n β (T.map (Function.Embedding.subtype _))) (α : ↥(T \ S)) :
+    kuranishiSdiff (E := fun α ↦ ULift (Datum.E (Function.Embedding.subtype _ α))) 𝒦[Jfam, β]
+      S T y α =
+      ULift.up (kuranishi _
+        ⟨α.val.val, Finset.mem_map_of_mem _ (Finset.mem_sdiff.1 α.property).1⟩ y) := by
+  rw [kuranishiSdiff_apply, relabelKuranishi_apply, liftKuranishi_apply]
+  simp only [Function.Embedding.coe_subtype]
+
 variable [TopologicalSpace P]
 
 /-- The lifted Kuranishi maps are continuous. -/

@@ -141,6 +141,15 @@ orbifolds, and the gluing proposition (Pardon, Proposition 9.2.6).
   by construction (*Topologies*, below), so the hypothesis concerns only
   $I=\varnothing$. ERRATA entry: *Gromov compactness of stable maps is a
   hypothesis*.
+
+  The hypothesis can hold for a target of dimension zero. There `M` is
+  a finite set of points and $\beta=0$, and the empty set is a divisor
+  (*Divisors*, below). For $2g+n>2$ (otherwise the moduli space is
+  empty) and under `DeligneMumfordHypothesis g n`, the data with the
+  empty divisor and no extra marks exist, their footprints cover the
+  moduli space, and its Gromov topology is the plan's and not the
+  discrete one: for $g=0$, $n=4$ the moduli space is
+  $\overline{\mathcal M}_{0,4}\times M$ with its compact topology.
 - **Gluing.** The three statements of Pardon's Proposition 9.2.6 (openness
   of each regular locus $X_I^{\rm reg}$; the local product form of
   $s_{J\setminus I}$ above the preimage of $X_I^{\rm reg}$, in the expected
@@ -519,8 +528,11 @@ A compact codimension-two submanifold with boundary $D\subset M$ is given
 by the sets $D$ and $\partial D$, for which a smooth embedding
 $\iota\colon N\to M$ exists of a compact manifold `N : Type`, modelled on
 any model with corners (Mathlib's half-space has no dimension zero), of
-dimension $2m-2$, with $D=\iota(N)$ and $\partial D=\iota(\partial N)$
-(`StableMap.Divisor`); the embedding is not part of the data.
+dimension $2m-2$ if it is nonempty, with $D=\iota(N)$ and
+$\partial D=\iota(\partial N)$ (`StableMap.Divisor`); the embedding is
+not part of the data. An empty `N` may have a model of any dimension, so
+the empty set is a divisor for every $m$, $m=0$ included, where a
+$0$-manifold has no codimension-two submanifold but the empty one.
 Transversality $u\pitchfork D$ is Pardon's
 Definition 9.2.2: $u$ misses $\partial D$, and at each $z\in u^{-1}(D)$,
 which is neither a node nor a mark, $du(T_zC)+d\iota(T N)=T_{u(z)}M$
@@ -1205,7 +1217,8 @@ Pardon's Lemmas 9.2.7–9.2.9. Imports the files of
   meeting it near that point; from Sard's theorem (Tau Ceti's
   `Geometry/Manifold/Sard/`) and a local projection.
 - `exists_divisor_stabilizes` (Lemma 9.2.8): a stable map has a divisor
-  transverse to it whose preimage stabilizes the domain; uses
+  transverse to it whose preimage stabilizes the domain (for $m=0$ every
+  component is constant, hence stable, and the empty divisor does); uses
   `TauCeti.IsPrestableMap.finite_isotropy_iff` to see that unstable
   components are not constant, and Tau Ceti's injectivity of $du$ off a
   discrete set

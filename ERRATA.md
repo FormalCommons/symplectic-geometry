@@ -3239,6 +3239,39 @@ Palais1960.
   arXiv:1309.2370 (the LaTeX source of its last version).
 - **Issue:** #17627.
 
+### Floer thickening data carry their own chart of genus-zero curves
+
+- **Kind:** `difference`.
+- **Where:** `4CBV7` *Thickened moduli spaces of Floer trajectories*,
+  statement `D7YBY@4`, the thickening data; [Pardon2016], Definition
+  10.3.1.
+- **Difference:** the plan and the source take the perturbation
+  $\lambda_\alpha$ of a Floer thickening datum with values in smooth
+  sections of the relative $(0,1)$-forms, with values in $TM$, on the
+  product of $M$ with the universal curve of genus zero with $2+r_\alpha$
+  marks. The
+  library's universal curve of genus-zero curves
+  (`SymplecticGeometry.StableCurve.Moduli`) has no smooth structure, so
+  the design of *Floer trajectories* (`design/floer-trajectories.md`,
+  section `Thickening/`) gives `SymplecticGeometry.Floer.ThickeningDatum`
+  a field `chart : SymplecticGeometry.CurveChart 0 2 r`, asked to have
+  the group `Equiv.Perm (Fin r)` acting on the auxiliary marks and to
+  meet every stable curve, and takes the perturbation with values in
+  `SymplecticGeometry.CurveChart.perturbationForms` of that chart. Such a
+  chart is a smooth model of the universal curve with its action of
+  $S_r$, but it is chosen by the datum, so the index set is larger than
+  the source's; and the library does not show that such a chart exists
+  for each $r\ge1$, which the covering axiom needs. As for the
+  Gromov–Witten data (entry *Perturbations of the Gromov–Witten
+  thickening data are not antilinear*), the values are all real linear
+  maps from the tangent spaces of the fibres to $TM$, and the thickened
+  equation uses their $J$-antilinear parts, which is the projection that
+  the source makes in its Definition 10.3.2.
+- **Compared with:** [Pardon2016], read in the LaTeX source of the arXiv
+  e-print arXiv:1309.2370, Definitions 10.3.1 and 10.3.2; and the plan's
+  statement.
+- **Issue:** #21999.
+
 ### Gromov compactness of stable maps is a hypothesis
 
 - **Kind:** `difference`.
