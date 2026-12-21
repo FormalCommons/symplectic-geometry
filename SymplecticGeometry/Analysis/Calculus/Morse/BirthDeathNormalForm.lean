@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import TauCeti.Analysis.Calculus.Morse.Cerf.BirthDeath.Point
 import SymplecticGeometry.Analysis.Calculus.Morse.CubicNormalForm
 import SymplecticGeometry.Topology.Constructions.SumProd
 import TauCeti.Analysis.Calculus.Morse.Cerf.Splitting
@@ -16,10 +17,10 @@ import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 /-!
 # The birth–death normal form in a chart of a normed space
 
-Let `F : E → ℝ` be smooth near a critical point `u` of a finite-dimensional real normed space,
-let the kernel of its Hessian at `u` be the line `ℝ ∙ e`, and let the cubic term
-`D³F(u)(e, e, e)` be nonzero. Then, in a smooth chart `Φ` of `E` centred at `u`, with values in
-`ℝ × ℝᵐ` where `m + 1 = dim E`,
+Let `F : E → ℝ` be smooth near a birth–death point `u` (Tau Ceti's `TauCeti.IsBirthDeathPoint`)
+of a finite-dimensional real normed space: a critical point at which the kernel of the Hessian is
+a line `ℝ ∙ e` and the cubic term `D³F(u)(e, e, e)` is nonzero. Then, in a smooth chart `Φ` of
+`E` centred at `u`, with values in `ℝ × ℝᵐ` where `m + 1 = dim E`,
 
 `F y = F u + (Φ y).1 ^ 3 / 3 + ∑ i, σ i * (Φ y).2 i ^ 2`
 
@@ -123,26 +124,25 @@ private theorem exists_splitting_chart_and_cubic {F : E → ℝ} {u e : E} {W : 
   ring
 
 /-- **The birth–death normal form in a chart.** Let `F : E → ℝ` be smooth on a neighbourhood of
-a critical point `u` of a finite-dimensional real normed space `E`, such that the kernel of the
-Hessian `D²F(u)` is the line spanned by `e` and the cubic term `D³F(u)(e, e, e)` is nonzero. Then
-there are a smooth chart `Φ` of `E` with values in `ℝ × ℝᵐ`, where `m + 1 = dim E`, with
-`Φ u = 0` and a smooth inverse, and signs `σ i = ±1`, such that on the source of `Φ`
+a birth–death point `u` (`TauCeti.IsBirthDeathPoint`) of a finite-dimensional real normed space
+`E`: a critical point at which the kernel of the Hessian `D²F(u)` is a line `ℝ ∙ e` and the cubic
+term `D³F(u)(e, e, e)` is nonzero. Then there are a smooth chart `Φ` of `E` with values in
+`ℝ × ℝᵐ`, where `m + 1 = dim E`, with `Φ u = 0` and a smooth inverse, and signs `σ i = ±1`, such
+that on the source of `Φ`
 
 `F y = F u + (Φ y).1 ^ 3 / 3 + ∑ i, σ i * (Φ y).2 i ^ 2`. -/
 theorem ContDiffOn.exists_openPartialHomeomorph_eq_add_pow_three_div_three_add_sum_sq
-    {F : E → ℝ} {u e : E} {W : Set E} (hF : ContDiffOn ℝ ∞ F W) (hW : W ∈ 𝓝 u)
-    (hc : fderiv ℝ F u = 0) (hker : (fderiv ℝ (fderiv ℝ F) u).ker = ℝ ∙ e)
-    (h3 : fderiv ℝ (fderiv ℝ (fderiv ℝ F)) u e e e ≠ 0) :
+    {F : E → ℝ} {u : E} {W : Set E} (hF : ContDiffOn ℝ ∞ F W) (hW : W ∈ 𝓝 u)
+    (hu : TauCeti.IsBirthDeathPoint F u) :
     ∃ (m : ℕ) (σ : Fin m → ℝ) (Φ : OpenPartialHomeomorph E (ℝ × EuclideanSpace ℝ (Fin m))),
       m + 1 = finrank ℝ E ∧ (∀ i, σ i = -1 ∨ σ i = 1) ∧ u ∈ Φ.source ∧ Φ u = 0 ∧
       ContDiffOn ℝ ∞ Φ Φ.source ∧ ContDiffOn ℝ ∞ Φ.symm Φ.target ∧
       ∀ y ∈ Φ.source, F y = F u + (Φ y).1 ^ 3 / 3 + ∑ i, σ i * (Φ y).2 i ^ 2 := by
-  have he : e ≠ 0 := by
-    rintro rfl
-    simp at h3
+  obtain ⟨e, hev, he⟩ := hu.exists_ne_zero
   obtain ⟨ℓ, hℓ⟩ := SeparatingDual.exists_eq_one (R := ℝ) he
   obtain ⟨ψ, φ, hψ0, hψ00, hψ1, -, hψ, hψsymm, hφ0, hφ00, hφ, hφsymm, hFψ⟩ :=
-    exists_splitting_chart_and_cubic hF hW hc hker hℓ h3
+    exists_splitting_chart_and_cubic hF hW hu.fderiv_eq_zero (hu.ker_eq_span_singleton hev he) hℓ
+      fun h0 ↦ he (hu.eq_zero_of_fderiv_fderiv_fderiv_apply_eq_zero e hev h0)
   -- The splitting chart with the parameter split off as the first coordinate, and its slice at
   -- the parameter `0`.
   let ψ' := ((Homeomorph.prodAssoc ℝ ℝ ℓ.ker).symm.toOpenPartialHomeomorph.trans ψ).trans
