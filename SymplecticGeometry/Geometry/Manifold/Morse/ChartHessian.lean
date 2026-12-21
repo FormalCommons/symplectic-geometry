@@ -18,9 +18,11 @@ import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Existence
 Let `φ` be a Morse chart of `f` at a critical point `x`, with weights `wᵢ` and coordinates `cᵢ`.
 Read through the derivative `dφ` of the chart at `x`, the critical Hessian of `f` at `x` is the
 diagonal form `v ↦ Σᵢ wᵢ cᵢ(dφ v)²` (`TauCeti.MorseChart.hessianQuadraticForm_extChartAt`). So it
-is nonnegative on the vectors whose coordinates of negative weight vanish. Hence on a subspace `V`
-of the tangent space at `x` on which the critical Hessian is negative definite, the derivative of
-the chart followed by the coordinates of negative weight is injective.
+is nonnegative on the vectors whose coordinates of negative weight vanish, since `dφ` sends them
+into the stable subspace of `φ`, where Tau Ceti's `TauCeti.MorseChart.sum_weight_mul_coord_sq_pos`
+applies. Hence on a subspace `V` of the tangent space at `x` on which the critical Hessian is
+negative definite, the derivative of the chart followed by the coordinates of negative weight is
+injective.
 
 ## Main results
 
@@ -73,13 +75,14 @@ theorem injective_negativeCoord_mfderiv_of_criticalHessian_neg (φ : MorseChart 
   have hneg := hV v v.property (by simpa using hv0)
   rw [(criticalHessian_apply_self (v : TangentSpace 𝓘(ℝ, E) x)).trans
     (φ.hessianQuadraticForm_extChartAt _)] at hneg
-  refine hneg.not_ge (Finset.sum_nonneg fun i _ ↦ ?_)
-  by_cases hi : φ.weight i < 0
-  · have hc : φ.coord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart x v) i = 0 :=
-      (MorseBottChart.negativeCoord_apply _ _ ⟨i, hi⟩).symm.trans (congrFun hv ⟨i, hi⟩)
-    rw [hc]
-    simp
-  · exact mul_nonneg (not_lt.1 hi) (sq_nonneg _)
+  -- So the chart vector of `v` lies in the stable subspace of `φ`, where the quadratic form of
+  -- the weights is nonnegative.
+  refine hneg.not_ge ?_
+  set u : E := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart x v
+  rcases eq_or_ne u 0 with hz | hz
+  · rw [hz]; simp
+  · exact (φ.sum_weight_mul_coord_sq_pos
+      (φ.mem_stableSubspace_iff_negativeCoord_eq_zero.2 hv) hz).le
 
 /-- **Deforming the chart change keeps it injective.** Let `φ`, `φ'` be Morse charts at `x`, `D`
 the derivative at `0` of the transition map `φ' ∘ φ⁻¹`, and `P` the projection of the model onto

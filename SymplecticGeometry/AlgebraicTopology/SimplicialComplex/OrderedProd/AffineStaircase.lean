@@ -115,7 +115,7 @@ theorem vertexEmbedding_staircaseCell (σ : RealizationCell K p) (τ : Realizati
     (hc : #c = p) (k : Fin (p + q + 1)) :
     (σ.staircaseCell τ hc).vertexEmbedding k =
       toLex (σ.vertexEmbedding ⟨staircaseFst c k, staircaseFst_lt hc k⟩,
-        τ.vertexEmbedding ⟨staircaseSnd c k, staircaseSnd_lt hc k⟩) := by
+        τ.vertexEmbedding ⟨staircaseSnd c k, staircaseSnd_lt hc rfl k⟩) := by
   have hσ := σ.card_finsetCongr_linearExtensionEquiv
   have hτ := τ.card_finsetCongr_linearExtensionEquiv
   -- The vertices of the staircase flag increase in the order of `α × β`, so also in `α ×ₗ β`.
@@ -146,7 +146,7 @@ theorem orderedProdLexRealizationHomeomorph_affineSimplexMap_staircaseCell
       (σ.affineSimplexMap
           (w.map fun k : Fin (p + q + 1) ↦ ⟨staircaseFst c k, staircaseFst_lt hc k⟩),
         τ.affineSimplexMap
-          (w.map fun k : Fin (p + q + 1) ↦ ⟨staircaseSnd c k, staircaseSnd_lt hc k⟩)) := by
+          (w.map fun k : Fin (p + q + 1) ↦ ⟨staircaseSnd c k, staircaseSnd_lt hc rfl k⟩)) := by
   ext : 1 <;> apply Subtype.ext <;>
     simp [← Finsupp.mapDomain_comp, Function.comp_def]
 
