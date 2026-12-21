@@ -3246,9 +3246,12 @@ Palais1960.
   follow the extra marks in the definition of the regular locus. Since a
   chart in this sense need not have such unfoldings, the atlas is
   indexed only by the thickening data whose chart has an unfolding at
-  every point of its base (`SymplecticGeometry.CurveChart.HasUnfoldings`),
-  not by all of them as in the source; the covering argument uses only
-  such data. This does not weaken `ACZV4@1` (`3Q19D`): every thickening
+  every point of its base (`SymplecticGeometry.CurveChart.HasUnfoldings`)
+  and lies in a family of charts that the milestone theorems take as an
+  argument (entry *The gluing proposition for stable maps is a
+  hypothesis*), not by all of them as in the source; the covering
+  argument uses only such data. This does not weaken `ACZV4@1`
+  (`3Q19D`): every thickening
   datum of the source is built on an orbifold chart of the Deligne–Mumford
   space with the pullback of the universal curve, an étale chart, and
   such a chart has an unfolding at each point of its base by the
@@ -3363,9 +3366,31 @@ Palais1960.
   uses the canonical orientation, and its independence of $J$ compares the
   classes of the two ends for the orientation data that one path of
   structures induces on them.
+  The hypothesis and the atlas are stated for the data whose chart lies
+  in a family `𝒰` of charts, an argument of the milestone theorems, and
+  has unfoldings (`UnfoldableDatum 𝒰` of the design);
+  the further hypothesis `SymplecticGeometry.StableMap.IsUnfoldingCover 𝒰`
+  asks that every curve lies in the range of a chart of `𝒰` with
+  unfoldings. Both hold when `𝒰` consists of the orbifold charts of
+  $\overline{\mathcal M}_{g,n+r}/S_r$ with the pullback of the universal
+  curve, the charts of the source's Definition 9.2.1 (iv): its data are
+  then the source's thickening data, and the hypothesis is its
+  Proposition 9.2.6. The hypothesis was first stated for all data whose
+  chart has an unfolding at each point of its base, and in that form it
+  was false (#21934). Pulling a genuine chart back along a smooth
+  homeomorphism of its base whose inverse is not smooth can keep an
+  unfolding at each point while the derivative of the unfoldings in the
+  marks is unbounded near a point; the motion of the marks enters the
+  linearization of the regular locus through that derivative. In genus
+  $0$ with four marks and maps of degree one to $\mathbb P^1$, such a
+  chart has points that are not regular converging to a regular zero, so
+  the regular locus is not open, and two such charts make the product
+  charts fail near a regular point as well.
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
-  arXiv:1309.2370.
-- **Issue:** #17340.
+  arXiv:1309.2370; its Definition 9.2.1 (iv) through the plan's item
+  `KS994` *Thickened moduli spaces of stable maps — definition* and
+  #21934, not read for this change.
+- **Issue:** #17340, #21934.
 
 ### The Gromov–Witten class is a functional on Čech cohomology
 
