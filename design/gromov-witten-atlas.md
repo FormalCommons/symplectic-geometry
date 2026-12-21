@@ -185,11 +185,13 @@ orbifolds, and the gluing proposition (Pardon, Proposition 9.2.6).
   thickened equation on a moving domain. Pardon names it in Definition
   9.2.4 and proves the convergence in the proof of Proposition B.11.5, by
   the Gromov–Schwarz lemma and elliptic bootstrapping. Tau Ceti and the
-  library have that regularity for a planar domain with a fixed complex
-  structure and moving data, starting from bounds on energy or
-  derivatives; they lack holomorphic coordinates in families, or the
-  equation on a domain whose complex structure moves, and the passage
-  from closeness of graphs to those bounds. So it is the `Prop`-valued
+  library have that regularity for a planar domain with its standard
+  complex structure and moving data, starting from bounds on energy or
+  derivatives, and Tau Ceti has isothermal charts for converging domain
+  structures (`TauCeti.Beltrami.exists_isothermal_charts_tendstoUniformlyOn`);
+  they lack the passage from closeness of graphs to those bounds, and
+  the regularity for an inhomogeneous term that is a general
+  `(0,1)`-form rather than a Hamiltonian one. So it is the `Prop`-valued
   `StableMap.FibreRegularityHypothesis Jfam g n β` of `Thickening/ChartRead.lean`
   (*`Gromov.lean`*, *The homeomorphism axiom*, step 1), an argument of the
   homeomorphism axiom and of the milestone theorems. ERRATA entry:
@@ -1059,12 +1061,18 @@ beyond the trivializations of step 1.
    (`Floer.tendstoLocallyUniformlyOn_fderiv_of_stdComplexLineImag_sub_parametric`),
    `SymplecticForm.exists_forall_norm_fderiv_le_of_isCompact_of_setLIntegral_floerEnergyDensity_le`
    bounds derivatives by energy, and the library's
-   `Distribution.IsLocallySobolevAt.of_ellipticSystem` bootstraps. What
-   is missing is holomorphic coordinates depending smoothly on the point,
-   or the equation on a domain whose complex structure moves, since read
-   through the trivializations the structure `j_b` of the fibre moves
-   with `b`; and the passage from closeness in the Vietoris topology of
-   graphs to bounds on energy or derivatives. Hence the hypothesis.
+   `Distribution.IsLocallySobolevAt.of_ellipticSystem` bootstraps. Read
+   through the trivializations, the structure `j_b` of the fibre moves
+   with `b`; `TauCeti.Beltrami.exists_isothermal_charts_tendstoUniformlyOn`
+   along `𝓝 b₀` gives isothermal charts for the `j_b` on one
+   neighbourhood, converging with their derivatives, which bring the
+   equation to the standard planar domain those theorems take. What is
+   missing is the passage from closeness in the Vietoris topology of
+   graphs to bounds on energy or derivatives, which no declaration of
+   Tau Ceti, the library or Mathlib gives, and the regularity for the
+   thickened inhomogeneous term, a general `(0,1)`-form carried through
+   the charts, where the energy-based `_parametric` theorems allow only
+   Hamiltonian terms `X_{K_s} ds + X_{K_t} dt`. Hence the hypothesis.
 2. **Closeness in `C⁰`**, proved, in `Thickening/ChartRead.lean`:
    `thickened.continuous_chartBase` for `A ≠ ∅`, since the image of
    `chartImage` under the projection to the base of `α` is the point

@@ -3166,13 +3166,20 @@ Palais1960.
   bounds derivatives by energy, in the role of the Gromov–Schwarz
   lemma; and the library's
   `Distribution.IsLocallySobolevAt.of_ellipticSystem` is an interior
-  bootstrap. Two things are missing. Read through local trivializations
-  of the smooth locus of a chart, the complex structure of the fibre
-  moves with the point, so the step needs holomorphic coordinates
-  depending smoothly on the point, or the equation on a domain whose
-  complex structure moves. And those results start from bounds on
-  energy or derivatives, not from closeness in the Vietoris topology of
-  graphs, so the passage from the one to the other is needed too. The
+  bootstrap. Read through local trivializations of the smooth locus of
+  a chart, the complex structure `j_b` of the fibre moves with the
+  point; Tau Ceti's
+  `TauCeti.Beltrami.exists_isothermal_charts_tendstoUniformlyOn`, along
+  the filter of neighbourhoods of a point, gives isothermal charts for
+  the `j_b` on one neighbourhood, converging with their derivatives, and
+  so reads the fibres with the standard structure uniformly near the
+  point. Two things are missing. The results above start from bounds on
+  energy or derivatives, and no declaration of Tau Ceti, the library or
+  Mathlib passes from closeness in the Vietoris topology of graphs to
+  such bounds. And the energy-based `_parametric` theorems allow only a
+  Hamiltonian inhomogeneous term `X_{K_s} ds + X_{K_t} dt`, while the
+  thickened equation has a general `(0,1)`-form, which must also be
+  carried through the charts. The
   source, besides, proves the convergence for sequences tending to one
   fixed solution, with the maps written as exponentials of sections over
   the glued curves of its gluing construction. The design of
