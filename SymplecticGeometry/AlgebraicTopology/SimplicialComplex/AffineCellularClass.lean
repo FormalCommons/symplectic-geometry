@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.AffineSingu
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.RelativeClass
 public import TauCeti.AlgebraicTopology.Cellular.Map
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Map
-import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.OrderedMap
 
 /-!
 # The class of the affine simplex of a cell in the cellular chain group
@@ -61,27 +60,6 @@ open CategoryTheory Convexity Set Topology Topology.RelCWComplex TauCeti
 open scoped Simplicial
 
 universe u
-
-namespace PreAbstractSimplicialComplex.SimplicialMap
-
-open AbstractSimplicialComplex
-
-variable {ι κ : Type u} [LinearOrder ι] [LinearOrder κ]
-  {K : AbstractSimplicialComplex ι} {L : AbstractSimplicialComplex κ} {n : ℕ}
-
-/-- A simplicial map strictly increasing on a cell `c` sends the affine map of `c` to the affine
-map of the image cell. -/
-theorem realizationMap_affineSimplexMap
-    (f : SimplicialMap K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex)
-    (c : RealizationCell K n) (hf : StrictMonoOn f (↑c.val.val : Set ι))
-    (w : StdSimplex ℝ (Fin (n + 1))) :
-    f.realizationMap (c.affineSimplexMap w) = (c.map f hf.injOn).affineSimplexMap w := by
-  apply Subtype.ext
-  rw [realizationMap_val, RealizationCell.affineSimplexMap_apply_val,
-    RealizationCell.affineSimplexMap_apply_val, StdSimplex.weights_map, StdSimplex.weights_map,
-    ← Finsupp.mapDomain_comp, c.vertexEmbedding_map f hf]
-
-end PreAbstractSimplicialComplex.SimplicialMap
 
 namespace AbstractSimplicialComplex.RealizationCell
 

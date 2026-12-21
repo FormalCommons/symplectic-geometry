@@ -57,6 +57,8 @@ realization with the closed simplex of the cell (`realizationTopHomeomorphFace`)
 
 * `AbstractSimplicialComplex.RealizationCell.affineSimplexMap`: the affine map of the standard
   simplex onto the closed simplex of a cell.
+* `PreAbstractSimplicialComplex.SimplicialMap.realizationMap_affineSimplexMap`: a simplicial map
+  strictly increasing on a cell sends its affine map to the affine map of the image cell.
 * `AbstractSimplicialComplex.RealizationCell.affineSingularSimplex`: the same map as a singular
   simplex of the realization.
 * `AbstractSimplicialComplex.RealizationCell.δ_affineSingularSimplex`: its `j`-th face is the
@@ -133,6 +135,20 @@ theorem affineSimplexMap_map_succAbove (c : RealizationCell K (n + 1)) (j : Fin 
   apply Subtype.ext
   rw [affineSimplexMap_apply_val, affineSimplexMap_apply_val, vertexEmbedding_face,
     StdSimplex.map_comp]
+
+variable {κ : Type u} [LinearOrder κ] {L : AbstractSimplicialComplex κ} in
+/-- A simplicial map strictly increasing on a cell `c` sends the affine map of `c` to the affine
+map of the image cell. -/
+theorem _root_.PreAbstractSimplicialComplex.SimplicialMap.realizationMap_affineSimplexMap
+    (f : PreAbstractSimplicialComplex.SimplicialMap K.toPreAbstractSimplicialComplex
+      L.toPreAbstractSimplicialComplex)
+    (c : RealizationCell K n) (hf : StrictMonoOn f (↑c.val.val : Set ι))
+    (w : StdSimplex ℝ (Fin (n + 1))) :
+    f.realizationMap (c.affineSimplexMap w) = (c.map f hf.injOn).affineSimplexMap w := by
+  apply Subtype.ext
+  rw [PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val, affineSimplexMap_apply_val,
+    affineSimplexMap_apply_val, StdSimplex.weights_map, StdSimplex.weights_map,
+    ← Finsupp.mapDomain_comp, c.vertexEmbedding_map f hf]
 
 /-- The **affine singular simplex** of an `n`-cell `c` of `K`: the affine map
 `c.affineSimplexMap` of the standard `n`-simplex onto the closed simplex of `c`, as a singular
