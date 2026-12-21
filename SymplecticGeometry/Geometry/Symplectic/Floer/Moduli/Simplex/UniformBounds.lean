@@ -1,0 +1,187 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
+public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
+import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import TauCeti.Geometry.Symplectic.Floer.Compactness.Quantization.Sphere
+import TauCeti.Geometry.Symplectic.Floer.Tameness
+
+/-!
+# Uniform constants for a family of Floer data over the simplex
+
+Let `σ : Floer.JHSimplex ω n` be a family of Floer data over the `n`-simplex on a compact manifold
+`M`. The simplex is compact, so the estimates that Tau Ceti proves for one almost complex structure
+or one Hamiltonian, or for a compact family of them, hold with one constant for all the data of
+`σ`. This file proves three of them:
+
+* `Floer.JHSimplex.exists_pos_forall_mul_norm_mvfderiv_sq_le`: for a `C¹` map `e : M → F` into a
+  normed space there is `c > 0` with `c ‖d e v‖² ≤ ω(v, J v)` for the structure `J` of every point
+  of the simplex, from Tau Ceti's
+  `TauCeti.SmoothTwoForm.IsNondegenerate.exists_pos_forall_mul_norm_mvfderiv_sq_le`;
+* `Floer.JHSimplex.exists_forall_norm_mvfderiv_hamiltonianVectorField_neg_H_le`: for such `e`
+  there is `B ≥ 0` bounding the pushforward by `e` of the Hamiltonian vector fields of `σ` at every
+  point of the simplex and every time, from
+  `exists_forall_norm_mvfderiv_hamiltonianVectorField_le_of_isCompact` of Tau Ceti, in the
+  namespace `TauCeti.SmoothTwoForm.IsNondegenerate`; the reduction to times in `[0, 1]`
+  adapts the proof of Tau Ceti's
+  `TauCeti.SmoothTwoForm.IsNondegenerate.exists_forall_norm_mvfderiv_hamiltonianVectorField_le`;
+* `Floer.JHSimplex.exists_pos_forall_le_energy`: for a closed `ω` on a boundaryless Hausdorff `M`
+  there is `ħ > 0` such that every nonconstant smooth sphere `u : OnePoint ℂ → M` that is
+  pseudoholomorphic for a structure of `σ` has energy `TauCeti.SmoothTwoForm.energy` at least `ħ`.
+  The energy is that of the spheres of a trajectory,
+  `SymplecticGeometry.Floer.Trajectory.sphereEnergy`: the energy for the complex structure and the
+  complex orientation of the Riemann sphere. The bound is Tau Ceti's
+  `TauCeti.SmoothTwoForm.exists_pos_forall_le_sphereIntegral_parametric`, with the energy read as
+  the integral of `ω` over the class of the sphere by
+  `TauCeti.SmoothTwoForm.energy_eq_sphereIntegral`.
+
+Tau Ceti's parametric statements ask for families that are smooth on an open set of parameters
+containing a compact set, while a family of Floer data is smooth on the simplex itself, through
+extensions that `ContDiffOn` sees only there (`Floer.JHSimplex.exists_contDiffOn_J`,
+`Floer.JHSimplex.contMDiffOn_extend_H`). Where needed we pass between the two by reparametrizing
+the simplex: the map `z ↦ baryToSimplexCoords n (z_i ^ 2 / ∑ⱼ z_j ^ 2)` is smooth on the open set
+of nonzero `z : Fin (n + 1) → ℝ`, takes its values in the simplex, and maps a compact set onto it
+(`SymplecticGeometry.exists_contDiffOn_mapsTo_surjOn_orderPolytope`, in
+`SymplecticGeometry.Analysis.Convex.OrderedSimplex`).
+
+The second bound takes no hypothesis of nondegeneracy on `ω`, since a family of Floer data gives
+it (`Floer.JHSimplex.isNondegenerate`); the first keeps one, as its statement is written with the
+linear symplectic forms of a nondegenerate `ω`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], §10, for families of Floer data indexed by simplices.
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  §4.1, the lower bound for the energy of nonconstant pseudoholomorphic spheres.
+-/
+
+public section
+
+open Function Set TauCeti
+open scoped Manifold TauCeti.ComplexManifold
+
+namespace SymplecticGeometry.Floer.JHSimplex
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M]
+  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M] {ω : SmoothTwoForm I M} {n : ℕ}
+
+/-- **Uniform tameness of a family of Floer data over the simplex.** On a compact manifold `M`,
+for a nondegenerate `ω`, a family `σ` of Floer data over the simplex and a `C¹` map `e : M → F`
+into a normed space, there is `c > 0` with `c ‖d e v‖² ≤ ω(v, J v)` for the structure `J = σ.J b`
+of every point `b` of the simplex and every tangent vector `v` of `M`. -/
+theorem exists_pos_forall_mul_norm_mvfderiv_sq_le (hω : ω.IsNondegenerate)
+    (σ : JHSimplex ω n) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {e : M → F}
+    (he : ContMDiff I 𝓘(ℝ, F) 1 e) :
+    ∃ c > 0, ∀ (b : orderPolytope (Fin n)) (x : M) (v : TangentSpace I x),
+      c * ‖mvfderiv I e x v‖ ^ 2 ≤
+        hω.symplecticFormAt x v ((σ.J b).almostComplexStructureAt x v) := by
+  obtain ⟨J', hJ'σ, hJ'⟩ := σ.exists_contDiffOn_J
+  obtain ⟨c, hc, h⟩ := hω.exists_pos_forall_mul_norm_mvfderiv_sq_le
+    (J := fun y ↦ (J' y).almostComplexStructureAt) isCompact_orderPolytope isCompact_univ
+    (fun α _ ↦ (hJ' α).continuousOn)
+    (fun y hy x _ ↦ by
+      rw [hJ'σ ⟨y, hy⟩]
+      exact σ.tames_symplecticFormAt_J hω _ x) he
+  refine ⟨c, hc, fun b x v ↦ ?_⟩
+  have := h b b.property x (mem_univ x) v
+  rwa [hJ'σ b] at this
+
+/-- **Uniform bound on the Hamiltonian vector fields of a family of Floer data over the
+simplex.** On a compact manifold `M`, for a family `σ` of Floer data over the simplex and a
+`C¹` map `e : M → F` into a normed space, there is `B ≥ 0` such that the pushforward
+by `e` of the Hamiltonian vector field of `-σ.H b t` (the field `X_{H_t}` of the sign convention
+of `σ`) has norm at most `B`, for every point `b` of the simplex, every time `t` and every point
+of `M`. -/
+theorem exists_forall_norm_mvfderiv_hamiltonianVectorField_neg_H_le (σ : JHSimplex ω n)
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {e : M → F}
+    (he : ContMDiff I 𝓘(ℝ, F) 1 e) :
+    ∃ B, 0 ≤ B ∧ ∀ (b : orderPolytope (Fin n)) (t : ℝ) (x : M),
+      ‖mvfderiv I e x (ω.hamiltonianVectorField (-σ.H b t) x)‖ ≤ B := by
+  -- The Hamiltonians are smooth only on the simplex, so they are read through a map `ψ`, smooth
+  -- on an open set `U`, that maps a compact set `C ⊆ U` onto the simplex.
+  obtain ⟨U, C, ψ, hU, hCU, hC, hψ, hψU, hψC⟩ := exists_contDiffOn_mapsTo_surjOn_orderPolytope n
+  set f : (Fin (n + 1) → ℝ) × ℝ → M → ℝ :=
+    fun r x ↦ -Function.extend Subtype.val σ.H 0 (ψ r.1) r.2 x with hf_def
+  have hH := σ.contMDiffOn_extend_H (I' := 𝓘(ℝ, (Fin (n + 1) → ℝ) × ℝ).prod I)
+    (s := (U ×ˢ univ) ×ˢ univ) (k := 1)
+    (g := fun r : ((Fin (n + 1) → ℝ) × ℝ) × M ↦ ψ r.1.1)
+    (τ := fun r : ((Fin (n + 1) → ℝ) × ℝ) × M ↦ r.1.2)
+    (f := fun r : ((Fin (n + 1) → ℝ) × ℝ) × M ↦ r.2) (by exact_mod_cast le_top)
+    ((hψ.of_le (by exact_mod_cast le_top)).contMDiffOn.comp
+      (contDiff_fst.contMDiff.comp contMDiff_fst).contMDiffOn fun _ hr ↦ hr.1.1)
+    (contDiff_snd.contMDiff.comp contMDiff_fst).contMDiffOn contMDiff_snd.contMDiffOn
+    fun r hr ↦ hψU hr.1.1
+  obtain ⟨B, hB⟩ :=
+    σ.isNondegenerate.exists_forall_norm_mvfderiv_hamiltonianVectorField_le_of_isCompact
+      (f := f) (hC.prod (isCompact_Icc (a := (0 : ℝ)) (b := 1))) he fun r hr x ↦
+        hH.neg.contMDiffAt (((hU.prod isOpen_univ).prod isOpen_univ).mem_nhds
+          ⟨⟨hCU hr.1, mem_univ _⟩, mem_univ _⟩)
+  -- Every point of the simplex is reached from `C`, and every time is a time of `[0, 1)` up to
+  -- the period.
+  have hb (b : orderPolytope (Fin n)) (t : ℝ) (x : M) :
+      ‖mvfderiv I e x (ω.hamiltonianVectorField (-σ.H b t) x)‖ ≤ B := by
+    obtain ⟨y, hy, hyb⟩ := hψC b.property
+    obtain ⟨t₀, ht₀, hHt₀⟩ := Function.Periodic.exists_mem_Ico₀ (σ.periodic b) one_pos t
+    have hf : f (y, t₀) = -σ.H b t := by
+      funext x
+      simp only [hf_def, Pi.neg_apply, hyb, Subtype.val_injective.extend_apply σ.H 0 b, hHt₀]
+    rw [← hf]
+    exact hB (y, t₀) ⟨hy, Ico_subset_Icc_self ht₀⟩ x
+  exact ⟨max B 0, le_max_right _ _, fun b t x ↦ (hb b t x).trans (le_max_left _ _)⟩
+
+section Energy
+
+attribute [local instance] Complex.finrank_real_complex_fact
+
+variable [I.Boundaryless] [T2Space M]
+
+/-- **A uniform energy quantum for the spheres of a family of Floer data.** Let `ω` be a closed
+two-form on a compact boundaryless Hausdorff manifold `M`, and `σ` a family of Floer data over the
+`n`-simplex. There is `ħ > 0` such that for every point `b` of the simplex, every smooth sphere
+`u : OnePoint ℂ → M` that is pseudoholomorphic for `σ.J b` and not constant has energy at least
+`ħ`, the energy for the complex structure and the complex orientation of the Riemann sphere. -/
+theorem exists_pos_forall_le_energy (hω : ω.IsClosed) (σ : JHSimplex ω n) :
+    ∃ ħ > 0, ∀ (b : orderPolytope (Fin n)) (u : OnePoint ℂ → M),
+      ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) u →
+      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+          (σ.J b) u →
+        (¬ ∀ z z', u z = u z') →
+          ħ ≤ ω.energy (σ.J b) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+            ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
+              (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)))
+            u := by
+  obtain ⟨J', hJ'σ, hJ'⟩ := σ.exists_contDiffOn_J
+  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφU, hφC⟩ := exists_contDiffOn_mapsTo_surjOn_orderPolytope n
+  -- On `U`, the family `J' ∘ φ` takes the values of `σ.J`, so it is tamed by `ω` there.
+  have hJφ (p : Fin (n + 1) → ℝ) (hp : p ∈ U) : J' (φ p) = σ.J ⟨φ p, hφU hp⟩ :=
+    hJ'σ ⟨φ p, hφU hp⟩
+  obtain ⟨ħ, hħ, h⟩ := SmoothTwoForm.exists_pos_forall_le_sphereIntegral_parametric hω
+    (J := fun p ↦ J' (φ p)) hU hCU hC
+    (fun α ↦ by
+      refine (((hJ' α).of_le (by simp)).comp
+        ((hφ.of_le (by simp)).prodMap contDiffOn_id) ?_).congr ?_
+      · exact fun q hq ↦ ⟨hφU hq.1, hq.2⟩
+      · intro q _
+        simp)
+    (fun p hp ↦ by rw [hJφ p (hCU hp)]; exact σ.tames _)
+  refine ⟨ħ, hħ, fun b u hu hhol hnc ↦ ?_⟩
+  obtain ⟨p, hp, hpb⟩ := hφC b.property
+  have hb : σ.J b = J' (φ p) := by
+    rw [hJφ p (hCU hp)]
+    exact congrArg σ.J (Subtype.ext hpb.symm)
+  rw [hb] at hhol ⊢
+  rw [SmoothTwoForm.energy_eq_sphereIntegral hω hu hhol]
+  exact h hp u hu hhol hnc
+
+end Energy
+
+end SymplecticGeometry.Floer.JHSimplex
+
+end
