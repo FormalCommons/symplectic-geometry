@@ -96,7 +96,9 @@ topologies that they coinduce: a set is open when its preimage under each `forge
   `SymplecticGeometry.Floer.MarkedTrajectory.range_toCurve`: `toCurve` is a continuous injection
   whose range is the fibre of `StableCurve.proj` over the point of the marked domain. It sends
   each mark to the value of its section of the universal curve
-  (`MarkedTrajectory.toCurve_mk_marking_point`).
+  (`MarkedTrajectory.toCurve_mk_marking_point`), and the points of the fibre off the node locus
+  and off the sections of `x⁻` and `x⁺` come from the punctured domain
+  (`MarkedTrajectory.exists_toCurve_eq_of_notMem_nodeLocus`).
 * `SymplecticGeometry.Floer.MarkedTrajectory.mem_graph_iff`: for compact Hausdorff `M`, the
   points of the graph are the points `(toCurve z, w z)` and, over each puncture, the points of the
   loop over it. `SymplecticGeometry.Floer.MarkedTrajectory.isCompact_graph` gives the compactness
@@ -319,6 +321,24 @@ theorem toCurve_mk_marking_point (l : Fin 2 ⊕ Fin r) :
     x.toCurve (Quotient.mk _ (x.marking.point l)) =
       markSection l (x.markedDomain.toModuli x.isStable_markedDomain) :=
   TreeCurve.fiberHomeomorph_mark x.isStable_markedDomain l
+
+/-- **The points of the fibre that come from the punctured domain.** A point of the fibre of the
+universal curve over the point of the marked domain that is neither in the node locus nor the
+value of the section of `x⁻` or `x⁺` is the image under `toCurve` of a point of the punctured
+domain. -/
+theorem exists_toCurve_eq_of_notMem_nodeLocus {u : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r))}
+    (hu : proj x.three_le_card u = x.markedDomain.toModuli x.isStable_markedDomain)
+    (hun : u ∉ nodeLocus _)
+    (hum : ∀ l : Fin 2,
+      u ≠ markSection (.inl l) (x.markedDomain.toModuli x.isStable_markedDomain)) :
+    ∃ y : x.domain.punctured, x.toCurve y = u := by
+  obtain ⟨y, rfl⟩ : u ∈ range x.toCurve := by rw [range_toCurve]; exact hu
+  by_cases hy : y ∈ x.domain.punctured
+  · exact ⟨⟨y, hy⟩, rfl⟩
+  rcases x.domain.mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured hy with hy | ⟨l, rfl⟩
+  · rw [toCurve_def, TreeCurve.coe_fiberHomeomorph_mem_nodeLocus_iff] at hun
+    exact (hun hy).elim
+  · exact (hum l (by rw [← marking_point_inl, toCurve_mk_marking_point])).elim
 
 /-! ### The graph -/
 

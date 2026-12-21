@@ -921,10 +921,8 @@ The associativity of the cross product of pairs of `Kunneth/RelativePair.lean`,
 from the equation of `SimplicialSet/ShuffleAssoc.lean`:
 `TopCat.singularHomologyCrossRelPair_assoc`, that the
 map induced by the coefficient associator and by the associator
-`(X × Y) × Z ≅ X × (Y × Z)` sends `(a × b) × c` to `a × (b × c)`, with no sign;
-and `TopCat.singularHomologyCrossRelPair_uliftTensorSelfIso_assoc`, the same
-with coefficients in `ULift ℤ` multiplied by
-`(ModuleCat.uliftTensorSelfIso ℤ).hom`. The
+`(X × Y) × Z ≅ X × (Y × Z)` sends `(a × b) × c` to `a × (b × c)`, with no sign.
+The
 chain-level steps are `TopCat.shuffle_assoc`, the equation of
 `SSet.shuffle_assoc` on singular chains, and
 `TopCat.shufflePair_assoc`, the same for the relative chains.

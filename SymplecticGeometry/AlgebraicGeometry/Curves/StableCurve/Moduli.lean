@@ -473,7 +473,7 @@ that of `w` at the new quadruple (`markSection_apply_of_injective`); on a quadru
 `none` and `some i` at the positions `a` and `b`, it is `crossRatioOfPair ℂ a b`
 (`markSection_apply_of_eq_none_of_eq_some`). -/
 noncomputable def markSection (i : L) : Moduli L → Moduli (Option L) := fun w ↦
-  ⟨markSectionFun i w, by have := w.property.1; rw [Fintype.card_option]; omega,
+  ⟨markSectionFun i w, Fintype.le_card_option_of_le_card w.property.1,
     closure_closure (s := range (crossRatios (L := Option L))) ▸
       map_mem_closure (continuous_markSectionFun i) w.property.2
         (by rintro _ ⟨p, rfl⟩; exact markSectionFun_crossRatios_mem_closure i p)⟩
