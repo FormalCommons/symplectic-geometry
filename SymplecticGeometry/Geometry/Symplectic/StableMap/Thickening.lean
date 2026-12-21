@@ -11,8 +11,6 @@ public import Mathlib.CategoryTheory.IsomorphismClasses
 public import TauCeti.RepresentationTheory.Continuous.Intertwining
 public import TauCeti.RepresentationTheory.Pi.External
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
-import SymplecticGeometry.CategoryTheory.Conj
-import SymplecticGeometry.CategoryTheory.Endomorphism
 
 /-!
 # Thickened maps of the Gromov–Witten atlas
@@ -49,7 +47,9 @@ the pullback of the perturbation is invariant
 arrows (`SymplecticGeometry.StableMap.ThickenedMap.smulHom`, the functor
 `ThickenedMap.smulFunctor`), and its laws hold up to the arrows
 `ThickenedMap.oneSmulHom` and `ThickenedMap.mulSmulHom`, which are the identity on the curves.
-So it keeps the finiteness of the automorphism group (`ThickenedMap.finite_aut_smul_iff`) and
+The functor is full and faithful, so `x` and `γ • x` have isomorphic automorphism groups
+(`ThickenedMap.autSmulMulEquiv`). So the action keeps the finiteness of the automorphism group
+(`ThickenedMap.finite_aut_smul_iff`) and
 descends to a `MulAction` on the thickened space below (`thickened.smul_mk`), for which the
 Kuranishi maps are equivariant (`SymplecticGeometry.StableMap.kuranishi_act`).
 
@@ -844,32 +844,57 @@ instance (γ : (α : A) → α.val.Γ) : (smulFunctor (Jfam := Jfam) (β := β) 
     rw [← homToElements_smulHom_hom γ f, ← homToElements_smulHom_hom γ f']
     exact congrArg (fun g ↦ (homToElements g).hom) h))
 
-/-- The isomorphism `γ⁻¹ • γ • x ≅ x`, from the arrows `ThickenedMap.mulSmulHom` and
-`ThickenedMap.oneSmulHom`. -/
-def invSmulSmulIso (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) : γ⁻¹ • γ • x ≅ x :=
-  (Groupoid.isoEquivHom _ _).symm
-    (Groupoid.inv (mulSmulHom γ⁻¹ γ x) ≫ eqToHom (by rw [inv_mul_cancel]) ≫ oneSmulHom x)
+/-- An arrow `γ • x ⟶ γ • y` gives an arrow `x ⟶ y` with the same isomorphism of curves, since
+the action of `γ` on the vectors and on the total spaces of the charts is injective. -/
+def homOfSmulHom (γ : (α : A) → α.val.Γ) (f : γ • x ⟶ γ • y) : x ⟶ y :=
+  have he : x.e = y.e :=
+    ((Representation.externalPi fun α : A ↦ α.val.ρ).toContinuousLinearEquiv γ).injective (by
+      rw [externalPi_toContinuousLinearEquiv_e, externalPi_toContinuousLinearEquiv_e,
+        e_eq_of_hom f])
+  homMkOfAuxiliaryIso ((smul_p γ x).symm.trans ((p_eq_of_hom f).trans (smul_p γ y))) he
+    (homToElements f).hom (AuxiliaryMarkedCurve.val_comp_hom (homToElements f))
+    fun α w ↦ smul_left_cancel (γ α) (by
+      rw [← chartPoint_smul, ← chartPoint_smul, chartPoint_map_hom_apply])
+
+@[simp]
+theorem homToElements_homOfSmulHom_hom (γ : (α : A) → α.val.Γ) (f : γ • x ⟶ γ • y) :
+    (homToElements (homOfSmulHom γ f)).hom = (homToElements f).hom := by
+  rw [homOfSmulHom, homToElements_homMkOfAuxiliaryIso_hom]
+
+@[simp]
+theorem smulHom_homOfSmulHom (γ : (α : A) → α.val.Γ) (f : γ • x ⟶ γ • y) :
+    smulHom γ (homOfSmulHom γ f) = f :=
+  hom_ext (Functor.Elements.Hom.ext (by
+    rw [homToElements_smulHom_hom, homToElements_homOfSmulHom_hom]))
+
+/-- The functor `ThickenedMap.smulFunctor γ` is full: an arrow `f : γ • x ⟶ γ • y` is the image
+of `ThickenedMap.homOfSmulHom γ f : x ⟶ y`. -/
+instance (γ : (α : A) → α.val.Γ) : (smulFunctor (Jfam := Jfam) (β := β) γ).Full where
+  map_surjective f := ⟨homOfSmulHom γ f, smulHom_homOfSmulHom γ f⟩
+
+/-- **The action of `γ` on automorphism groups**: the functor `ThickenedMap.smulFunctor γ` is
+full and faithful, so it maps the automorphism group of `x` isomorphically onto that of
+`γ • x`. -/
+def autSmulMulEquiv (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) :
+    Aut x ≃* Aut (γ • x) :=
+  (Functor.FullyFaithful.ofFullyFaithful (smulFunctor γ)).autMulEquivOfFullyFaithful x
+
+@[simp]
+theorem autSmulMulEquiv_apply (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) (f : Aut x) :
+    autSmulMulEquiv γ x f = (smulFunctor γ).mapAut x f :=
+  (rfl)
 
 /-- **The action keeps the finiteness of the automorphism group**: `γ • x` has finite
 automorphism group exactly when `x` has. -/
 theorem finite_aut_smul_iff (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) :
-    Finite (Aut (γ • x)) ↔ Finite (Aut x) := by
-  have h : ∀ (δ : (α : A) → α.val.Γ) (y : ThickenedMap Jfam β A),
-      Finite (Aut (δ • y)) → Finite (Aut y) := fun δ y hy ↦
-    have : Finite (Aut ((smulFunctor δ).obj y)) := by rwa [smulFunctor_obj]
-    Finite.of_injective _ ((smulFunctor δ).mapAut_injective y)
-  exact ⟨h γ x, fun hx ↦ h γ⁻¹ _ ((CategoryTheory.Iso.finite_aut_iff (invSmulSmulIso γ x)).mpr hx)⟩
+    Finite (Aut (γ • x)) ↔ Finite (Aut x) :=
+  (autSmulMulEquiv γ x).toEquiv.finite_iff.symm
 
 /-- **The action keeps the triviality of the automorphism group**: `γ • x` has a trivial
 automorphism group exactly when `x` has. -/
 theorem subsingleton_aut_smul_iff (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) :
-    Subsingleton (Aut (γ • x)) ↔ Subsingleton (Aut x) := by
-  have h : ∀ (δ : (α : A) → α.val.Γ) (y : ThickenedMap Jfam β A),
-      Subsingleton (Aut (δ • y)) → Subsingleton (Aut y) := fun δ y hy ↦
-    have : Subsingleton (Aut ((smulFunctor δ).obj y)) := by rwa [smulFunctor_obj]
-    ((smulFunctor δ).mapAut_injective y).subsingleton
-  exact ⟨h γ x, fun hx ↦
-    h γ⁻¹ _ ((CategoryTheory.Iso.subsingleton_aut_iff (invSmulSmulIso γ x)).mpr hx)⟩
+    Subsingleton (Aut (γ • x)) ↔ Subsingleton (Aut x) :=
+  (autSmulMulEquiv γ x).toEquiv.subsingleton_congr.symm
 
 end ThickenedMap
 
