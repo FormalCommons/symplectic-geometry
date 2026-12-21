@@ -41,7 +41,9 @@ of `F` from `V` to `V ⊓ U` are isomorphisms for arbitrarily small open neighbo
 on such a `V` the unit is that restriction map.
 At a point `x` of `U`, the stalk at `x` of the restriction of a sheaf `F` to `U` is the stalk of
 `F` at `x`, naturally in `F`: the images in `X` of the open neighbourhoods of `x` in `U` are
-cofinal among those of `x` in `X`.
+cofinal among those of `x` in `X`. So two morphisms of sheaves that agree on `U` up to
+isomorphisms of their sources and targets have stalk maps at the points of `U` that are
+isomorphisms together.
 
 ## Main declarations
 
@@ -99,6 +101,9 @@ cofinal among those of `x` in `X`.
   acts on germs as the morphism acts on sections (`germ_sheafRestrictStalkMap`), and for the
   restriction of a morphism of sheaves on `X` it is the stalk map of that morphism
   (`sheafRestrictStalkMap_sheafRestrict_map`).
+* `TopologicalSpace.Opens.isIso_stalkFunctor_map_iff_of_arrowIso`: two morphisms of sheaves whose
+  pullbacks to the slice site over `U` are isomorphic arrows have stalk maps that are
+  isomorphisms at the same points of `U`.
 * `CategoryTheory.Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff`: a sheaf on `X` is
   locally constant, in the sense of Tau Ceti's `CategoryTheory.Sheaf.IsLocallyConstantIn`, if and
   only if every point has an open neighbourhood `U` on which its restriction is isomorphic to the
@@ -714,6 +719,40 @@ theorem sheafRestrictStalkMap_sheafRestrict_map {F G : X.Sheaf C} (f : F ⟶ G) 
     U.sheafRestrictStalkMap (U.sheafRestrict.map f) x =
       (TopCat.Presheaf.stalkFunctor C (x : X)).map f.hom := by
   rw [sheafRestrictStalkMap_def, sheafRestrictStalkIso_hom_naturality, Iso.inv_hom_id_assoc]
+
+/-- **Stalk maps of locally isomorphic morphisms.** Let `φ : F ⟶ G` and `ψ : F' ⟶ G'` be
+morphisms of sheaves on `X` whose pullbacks to the slice site over `U` are isomorphic as arrows.
+Then at every point of `U`, the stalk map of `φ` is an isomorphism if and only if the stalk map
+of `ψ` is. -/
+theorem isIso_stalkFunctor_map_iff_of_arrowIso {F G F' G' : X.Sheaf C} (φ : F ⟶ G)
+    (ψ : F' ⟶ G')
+    (e : Arrow.mk (((Opens.grothendieckTopology X).overPullback C U).map φ) ≅
+      Arrow.mk (((Opens.grothendieckTopology X).overPullback C U).map ψ))
+    (x : X) (hx : x ∈ U) :
+    IsIso ((TopCat.Presheaf.stalkFunctor C x).map φ.hom) ↔
+      IsIso ((TopCat.Presheaf.stalkFunctor C x).map ψ.hom) := by
+  let N := U.sheafRestrictSheafEquivOver (A := C)
+  -- the restrictions of `φ` and `ψ` to `U`, read on the slice site, are isomorphic arrows
+  let e₀ : Arrow.mk ((U.sheafEquivOver (A := C)).inverse.map (U.sheafRestrict.map φ)) ≅
+      Arrow.mk ((U.sheafEquivOver (A := C)).inverse.map (U.sheafRestrict.map ψ)) :=
+    Arrow.isoOfNatIso N (Arrow.mk φ) ≪≫ e ≪≫ (Arrow.isoOfNatIso N (Arrow.mk ψ)).symm
+  -- so the restrictions themselves are, since `mapArrow` of an equivalence is fully faithful
+  let e₁ : Arrow.mk (U.sheafRestrict.map φ) ≅ Arrow.mk (U.sheafRestrict.map ψ) :=
+    (Functor.FullyFaithful.ofFullyFaithful
+      (U.sheafEquivOver (A := C)).inverse.mapArrow).preimageIso e₀
+  -- and the stalk map of a morphism at `x` is that of its restriction to `U`
+  let s {F G : X.Sheaf C} (φ : F ⟶ G) :
+      Arrow.mk ((TopCat.Presheaf.stalkFunctor C x).map φ.hom) ≅
+        Arrow.mk ((TopCat.Presheaf.stalkFunctor C (X := TopCat.of U) ⟨x, hx⟩).map
+          (U.sheafRestrict.map φ).hom) :=
+    Arrow.isoMk (U.sheafRestrictStalkIso F ⟨x, hx⟩).symm (U.sheafRestrictStalkIso G ⟨x, hx⟩).symm
+      (by
+        dsimp only [Arrow.mk_hom, Iso.symm_hom]
+        rw [Iso.inv_comp_eq, ← sheafRestrictStalkIso_hom_naturality_assoc, Iso.hom_inv_id,
+          Category.comp_id])
+  exact (MorphismProperty.isomorphisms C).arrow_mk_iso_iff
+    (s φ ≪≫ (TopCat.Sheaf.forget C (TopCat.of U) ⋙
+      TopCat.Presheaf.stalkFunctor C (X := TopCat.of U) ⟨x, hx⟩).mapArrow.mapIso e₁ ≪≫ (s ψ).symm)
 
 end Stalks
 
