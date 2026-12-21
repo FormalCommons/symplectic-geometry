@@ -437,7 +437,8 @@ theorem exists_localStableDisc {p : M} (hp : IsManifoldNondegenerateCriticalPoin
   obtain ⟨P, hP, hAP, K, α, -, hα, hs, hu⟩ :=
     hW.isGradientLike.exists_projection_exponential_bounds hp hXp hA
   have hPS : (P : E →ₗ[ℝ] E).range = A.stableSubspace :=
-    ContinuousLinearMap.range_eq_stableSubspace_of_exponential_bounds hα hP hAP hs hu
+    ContinuousLinearMap.range_eq_stableSubspace_of_exponential_bounds
+      (NNReal.coe_pos.2 hα) hP hAP hs hu
   have hPU : (P : E →ₗ[ℝ] E).ker = A.unstableSubspace :=
     ContinuousLinearMap.ker_eq_unstableSubspace_of_exponential_bounds hα hP hAP hs hu
   obtain ⟨r₀, hr₀, hr₀t, hconf⟩ :=

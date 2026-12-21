@@ -526,53 +526,6 @@ open TensorProduct
 
 variable (X Y : PLCell.{u}) (s : X.Idx) (t : Y.Idx)
 
-/-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)` sends a vertex to a pair
-whose first coordinate, as a vertex of `X`, is the first coordinate of the vertex. -/
-@[simp]
-theorem faceProdVertexEmb_apply_fst_coe
-    (v : ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.ι) :
-    (ofLex (faceProdVertexEmb X Y s t v)).1.val = (ofLex v.val).1 :=
-  (rfl)
-
-/-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)` sends a vertex to a pair
-whose second coordinate, as a vertex of `Y`, is the second coordinate of the vertex. -/
-@[simp]
-theorem faceProdVertexEmb_apply_snd_coe
-    (v : ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.ι) :
-    (ofLex (faceProdVertexEmb X Y s t v)).2.val = (ofLex v.val).2 :=
-  (rfl)
-
-/-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)`, followed by the
-coordinatewise inclusions of the vertices of the faces of `X` at `s` and of `Y` at `t`, is the
-inclusion of the vertices of the face of `X.prod Y`. -/
-theorem faceProdVertexEmb_trans_faceVertexEmb :
-    (faceProdVertexEmb X Y s t).trans
-        (((X.faceVertexEmb s).prodMap (Y.faceVertexEmb t)).congr toLex toLex) =
-      (X.prod Y).faceVertexEmb ((s, t) : (X.prod Y).Idx) :=
-  Function.Embedding.ext fun _ ↦ by
-    -- Once `faceVertexEmb` is unfolded, both sides take a vertex to itself.
-    simp only [faceVertexEmb_def]
-    rfl
-
-/-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)` is strictly increasing:
-both orders are lexicographic, and the vertices of the faces carry the orders of the vertices of
-`X` and of `Y`. -/
-theorem strictMono_faceProdVertexEmb : StrictMono (faceProdVertexEmb X Y s t) := by
-  intro v w h
-  have h' : v.val < w.val := h
-  exact Prod.Lex.lt_iff.mpr
-    (Prod.Lex.lt_iff.mp h' |>.imp id fun h'' ↦ ⟨Subtype.ext h''.1, h''.2⟩)
-
-variable {X Y s t} in
-/-- The order isomorphism of the indices of `faceProdIso X Y s t` maps the stratum
-`(a.val, b.val)` of the face of `X.prod Y` at `(s, t)` to the pair `(a, b)`. -/
-theorem faceProdIso_idxIso_apply_mk (a : (X.face s).Idx) (b : (Y.face t).Idx) :
-    (faceProdIso X Y s t).idxIso
-        ⟨((a.val, b.val) : X.Idx × Y.Idx), Prod.mk_le_mk.mpr ⟨a.property, b.property⟩⟩ =
-      ((a, b) : (X.face s).Idx × (Y.face t).Idx) :=
-  Prod.ext (Subtype.ext (faceProdIso_idxIso_apply_fst_coe _))
-    (Subtype.ext (faceProdIso_idxIso_apply_snd_coe _))
-
 /-- **Product orientations and the faces of products**, on pure tensors. Let `a` and `b` be
 strata of the faces of `X` at `s` and of `Y` at `t`; the stratum `(a.val, b.val)` of the face of
 `X.prod Y` at `(s, t)` is the one that `PLCell.faceProdIso X Y s t` maps to `(a, b)`. The product
