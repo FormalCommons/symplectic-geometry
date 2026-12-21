@@ -26,9 +26,10 @@ The glued chains with transit times in `I` on the level `a` are those whose poin
 
 The chains are defined by recursion on `k`, so that a chain through `k + 1` boxes is a chain
 through the first `k` boxes followed by one glued pair at the last box: this is the step of the
-induction on `k` that glues through several boxes. Along a chain, when each `Φ j` reads the flow
-`φ` in its box, every point is on the orbit of `x₀`, and the chain is determined by `x₀` and its
-box times; so injectivity of the gluing comes from the chain, as `φ` is a flow.
+induction on `k` that glues through several boxes. Along a chain with box times `≥ 0`, when each
+`Φ j` reads the flow `φ` forward in its box (`SymplecticGeometry.BoxChainData.ReadsFlow`), every
+point is on the orbit of `x₀`, and the chain is determined by `x₀` and its box times; so
+injectivity of the gluing comes from the chain, as `φ` is a flow.
 
 The shape of the chains follows Tau Ceti's model of the gluing through two boxes,
 `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs_corner`
@@ -40,6 +41,8 @@ into the second by a transition map and glued there again.
 * `SymplecticGeometry.BoxChainData`: the critical points, box charts, readings of the flow,
   radii, discs and transition times along which one glues.
 * `SymplecticGeometry.BoxChainData.chainEnd`: the last point of a chain.
+* `SymplecticGeometry.BoxChainData.ReadsFlow`: each `Φ j` reads the flow forward in box `j`,
+  through the point `SymplecticGeometry.NegGradientBoxChart.read` that the box chart reads.
 * `SymplecticGeometry.BoxChainData.linkedChains`: the chains through `k` boxes with box times
   in `I`, without conditions at their two ends.
 * `SymplecticGeometry.BoxChainData.gluedChains`: those that start on a level in the unstable set
@@ -112,13 +115,6 @@ namespace BoxChainData
 variable {g} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf)
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
-/-- The point of `M` that box `j` reads as `y ∈ (B j).stable × (B j).unstable`. -/
-noncomputable def read (j : ℕ) (y : (D.B j).stable × (D.B j).unstable) : M :=
-  (D.B j).q.symm ((D.B j).addL y)
-
-theorem read_def (j : ℕ) (y : (D.B j).stable × (D.B j).unstable) :
-    D.read j y = (D.B j).q.symm ((D.B j).addL y) := (rfl)
-
 /-- The last point of a chain `(x₀, p)` through `k` boxes: `x₀` if `k = 0`, and the exit point of
 the last box otherwise. -/
 def chainEnd (x₀ : M) : {k : ℕ} → (Fin k → M × M) → M
@@ -145,7 +141,7 @@ def linkedChains (I : Set ℝ) : (k : ℕ) → Set (M × (Fin k → ℝ) × (Fin
   | k + 1 => {x | (x.1, Fin.init x.2.1, Fin.init x.2.2) ∈ linkedChains I k ∧
       x.2.1 (Fin.last k) ∈ I ∧
       (∃ y ∈ boxGluingPairs (D.Φ k) (D.r k) (D.ρ₀ k) (D.ρ₀' k) {x.2.1 (Fin.last k)} (D.γ k)
-          (D.η k), x.2.2 (Fin.last k) = (D.read k y.1, D.read k y.2)) ∧
+          (D.η k), x.2.2 (Fin.last k) = ((D.B k).read y.1, (D.B k).read y.2)) ∧
       (x.2.2 (Fin.last k)).1 = negGradientFlow g hf (D.T k) (chainEnd x.1 (Fin.init x.2.2))}
 
 @[simp]
@@ -159,7 +155,7 @@ theorem mem_linkedChains_succ {I : Set ℝ} {k : ℕ}
     x ∈ D.linkedChains I (k + 1) ↔ (x.1, Fin.init x.2.1, Fin.init x.2.2) ∈ D.linkedChains I k ∧
       x.2.1 (Fin.last k) ∈ I ∧
       (∃ y ∈ boxGluingPairs (D.Φ k) (D.r k) (D.ρ₀ k) (D.ρ₀' k) {x.2.1 (Fin.last k)} (D.γ k)
-          (D.η k), x.2.2 (Fin.last k) = (D.read k y.1, D.read k y.2)) ∧
+          (D.η k), x.2.2 (Fin.last k) = ((D.B k).read y.1, (D.B k).read y.2)) ∧
       (x.2.2 (Fin.last k)).1 = negGradientFlow g hf (D.T k) (chainEnd x.1 (Fin.init x.2.2)) :=
   Iff.rfl
 
@@ -173,7 +169,7 @@ theorem mem_linkedChains_snoc {I : Set ℝ} {k : ℕ} {x₀ : M} {t : Fin k → 
         D.linkedChains I (k + 1) ↔
       (x₀, t, p) ∈ D.linkedChains I k ∧ s ∈ I ∧
         (∃ y ∈ boxGluingPairs (D.Φ k) (D.r k) (D.ρ₀ k) (D.ρ₀' k) {s} (D.γ k) (D.η k),
-          q = (D.read k y.1, D.read k y.2)) ∧
+          q = ((D.B k).read y.1, (D.B k).read y.2)) ∧
         q.1 = negGradientFlow g hf (D.T k) (chainEnd x₀ p) := by
   simp only [mem_linkedChains_succ, Fin.init_snoc, Fin.snoc_last]
 
@@ -191,7 +187,7 @@ theorem mem_linkedChains_iff {I : Set ℝ} :
     ∀ {k : ℕ} {x : M × (Fin k → ℝ) × (Fin k → M × M)}, x ∈ D.linkedChains I k ↔
       ∀ j : Fin k, x.2.1 j ∈ I ∧
         (∃ y ∈ boxGluingPairs (D.Φ j) (D.r j) (D.ρ₀ j) (D.ρ₀' j) {x.2.1 j} (D.γ j) (D.η j),
-          x.2.2 j = (D.read j y.1, D.read j y.2)) ∧
+          x.2.2 j = ((D.B j).read y.1, (D.B j).read y.2)) ∧
         (x.2.2 j).1 = negGradientFlow g hf (D.T j)
           (chainEnd x.1 fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i))
   | 0, x => by simp
@@ -247,19 +243,33 @@ theorem mem_gluedChains_snoc {I : Set ℝ} {a : ℝ} {k : ℕ} {x₀ : M} {t : F
       ((x₀, t, p) ∈ D.linkedChains I k ∧ f x₀ = a ∧
         x₀ ∈ (negGradientFlow g hf).unstableSet (D.c 0)) ∧ s ∈ I ∧
         (∃ y ∈ boxGluingPairs (D.Φ k) (D.r k) (D.ρ₀ k) (D.ρ₀' k) {s} (D.γ k) (D.η k),
-          q = (D.read k y.1, D.read k y.2)) ∧
+          q = ((D.B k).read y.1, (D.B k).read y.2)) ∧
         q.1 = negGradientFlow g hf (D.T k) (chainEnd x₀ p) ∧
         q.2 ∈ (negGradientFlow g hf).stableSet (D.c (k + 2)) := by
   simp only [mem_gluedChains_iff, mem_linkedChains_snoc, chainEnd_succ, Fin.snoc_last]
   tauto
 
-/-- If each `Φ j` reads the negative gradient flow on orbit segments that stay in box `j`, then
-in a chain the exit point of each box is the image of its entrance point under the flow for the
-box time. -/
+/-- Each `Φ j` reads the negative gradient flow in box `j` forward in time: for `t ≥ 0` and `y`
+whose orbit under `Φ j` stays in the closed box of radius `r j` over `[0, t]`, the flow for time
+`t` sends the point that box `j` reads as `y` to the point that it reads as `Φ j t y`. Times
+`t < 0` are left out: for them `[0, t]` is empty, and the condition on the orbit would be
+void. -/
+def ReadsFlow : Prop :=
+  ∀ j t y, 0 ≤ t →
+    (∀ u ∈ Icc 0 t, D.Φ j u y ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) →
+      negGradientFlow g hf t ((D.B j).read y) = (D.B j).read (D.Φ j t y)
+
+theorem readsFlow_def : D.ReadsFlow ↔ ∀ j t y, 0 ≤ t →
+    (∀ u ∈ Icc 0 t, D.Φ j u y ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) →
+      negGradientFlow g hf t ((D.B j).read y) = (D.B j).read (D.Φ j t y) :=
+  Iff.rfl
+
+/-- If each `Φ j` reads the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`),
+then in a chain with box times `≥ 0` the exit point of each box is the image of its entrance
+point under the flow for the box time. -/
 theorem snd_eq_negGradientFlow_fst
-    (hΦ : ∀ j t y, (∀ u ∈ Icc 0 t, D.Φ j u y ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) →
-      negGradientFlow g hf t (D.read j y) = D.read j (D.Φ j t y))
-    {I : Set ℝ} : ∀ {k : ℕ} {x : M × (Fin k → ℝ) × (Fin k → M × M)},
+    (hΦ : D.ReadsFlow) {I : Set ℝ} (hI : I ⊆ Ici 0) :
+    ∀ {k : ℕ} {x : M × (Fin k → ℝ) × (Fin k → M × M)},
       x ∈ D.linkedChains I k → ∀ j, (x.2.2 j).2 = negGradientFlow g hf (x.2.1 j) (x.2.2 j).1
   | 0, _, _, j => j.elim0
   | k + 1, x, hx, j => by
@@ -267,35 +277,34 @@ theorem snd_eq_negGradientFlow_fst
     | last =>
       obtain ⟨y, hy, hq⟩ := hx.2.2.1
       obtain ⟨t, rfl, w, -, hseg, z, -, heq, rfl⟩ := mem_boxGluingPairs.1 hy
-      rw [hq, ← heq, hΦ k _ _ hseg]
-    | cast j => exact snd_eq_negGradientFlow_fst hΦ hx.1 j
+      rw [hq, ← heq, hΦ k _ _ (hI hx.2.1) hseg]
+    | cast j => exact snd_eq_negGradientFlow_fst hΦ hI hx.1 j
 
-/-- **A chain lies on one orbit.** If each `Φ j` reads the negative gradient flow on orbit
-segments that stay in box `j`, then the last point of a chain `(x₀, t, p)` through `k` boxes is
-the image of `x₀` under the flow for the sum of the transition times `T j` and the box times
-`t j`. -/
+/-- **A chain lies on one orbit.** If each `Φ j` reads the negative gradient flow
+forward in box `j` (`BoxChainData.ReadsFlow`) and the box times are `≥ 0`, then the last point
+of a chain `(x₀, t, p)` through `k` boxes is the image of `x₀` under the flow for the sum of
+the transition times `T j` and the box times `t j`. -/
 theorem chainEnd_eq_negGradientFlow
-    (hΦ : ∀ j t y, (∀ u ∈ Icc 0 t, D.Φ j u y ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) →
-      negGradientFlow g hf t (D.read j y) = D.read j (D.Φ j t y))
-    {I : Set ℝ} : ∀ {k : ℕ} {x : M × (Fin k → ℝ) × (Fin k → M × M)},
+    (hΦ : D.ReadsFlow) {I : Set ℝ} (hI : I ⊆ Ici 0) :
+    ∀ {k : ℕ} {x : M × (Fin k → ℝ) × (Fin k → M × M)},
       x ∈ D.linkedChains I k →
         chainEnd x.1 x.2.2 = negGradientFlow g hf (∑ j : Fin k, (D.T j + x.2.1 j)) x.1
   | 0, x, _ => by simp
   | k + 1, x, hx => by
-    rw [chainEnd_succ, D.snd_eq_negGradientFlow_fst hΦ hx, hx.2.2.2,
-      chainEnd_eq_negGradientFlow hΦ hx.1, Fin.sum_univ_castSucc, ← Flow.map_add,
+    rw [chainEnd_succ, D.snd_eq_negGradientFlow_fst hΦ hI hx, hx.2.2.2,
+      chainEnd_eq_negGradientFlow hΦ hI hx.1, Fin.sum_univ_castSucc, ← Flow.map_add,
       ← Flow.map_add]
     congr 1
     simp only [Fin.init, Fin.val_castSucc, Fin.val_last]
     ring
 
 /-- **Every point of a chain is on the orbit of its first point.** If each `Φ j` reads the
-negative gradient flow on orbit segments that stay in box `j`, then the entrance and exit points
-of each box of a chain `(x₀, t, p)` are images of `x₀` under the flow. -/
+negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`) and the box times are
+`≥ 0`, then the entrance and exit points of each box of a chain `(x₀, t, p)` are images of `x₀`
+under the flow. -/
 theorem exists_eq_negGradientFlow_of_mem_linkedChains
-    (hΦ : ∀ j t y, (∀ u ∈ Icc 0 t, D.Φ j u y ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) →
-      negGradientFlow g hf t (D.read j y) = D.read j (D.Φ j t y))
-    {I : Set ℝ} : ∀ {k : ℕ} {x : M × (Fin k → ℝ) × (Fin k → M × M)},
+    (hΦ : D.ReadsFlow) {I : Set ℝ} (hI : I ⊆ Ici 0) :
+    ∀ {k : ℕ} {x : M × (Fin k → ℝ) × (Fin k → M × M)},
       x ∈ D.linkedChains I k → ∀ j, ∃ s s' : ℝ,
         (x.2.2 j).1 = negGradientFlow g hf s x.1 ∧ (x.2.2 j).2 = negGradientFlow g hf s' x.1
   | 0, _, _, j => j.elim0
@@ -304,30 +313,31 @@ theorem exists_eq_negGradientFlow_of_mem_linkedChains
     | last =>
       have hfst : (x.2.2 (Fin.last k)).1 = negGradientFlow g hf
           (D.T k + ∑ j : Fin k, (D.T j + x.2.1 (Fin.castSucc j))) x.1 := by
-        rw [hx.2.2.2, D.chainEnd_eq_negGradientFlow hΦ hx.1, Flow.map_add]
+        rw [hx.2.2.2, D.chainEnd_eq_negGradientFlow hΦ hI hx.1, Flow.map_add]
         simp only [Fin.init]
       refine ⟨_, x.2.1 (Fin.last k) + (D.T k + ∑ j : Fin k, (D.T j + x.2.1 (Fin.castSucc j))),
         hfst, ?_⟩
-      rw [D.snd_eq_negGradientFlow_fst hΦ hx, hfst, ← Flow.map_add]
-    | cast j => exact exists_eq_negGradientFlow_of_mem_linkedChains hΦ hx.1 j
+      rw [D.snd_eq_negGradientFlow_fst hΦ hI hx, hfst, ← Flow.map_add]
+    | cast j => exact exists_eq_negGradientFlow_of_mem_linkedChains hΦ hI hx.1 j
 
 /-- **A chain is determined by its first point and its box times.** If each `Φ j` reads the
-negative gradient flow on orbit segments that stay in box `j`, two chains through `k` boxes with
-the same first point and the same box times are equal. -/
+negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`) and the box times are
+`≥ 0`, two chains through `k` boxes with the same first point and the same box times are
+equal. -/
 theorem eq_of_mem_linkedChains
-    (hΦ : ∀ j t y, (∀ u ∈ Icc 0 t, D.Φ j u y ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) →
-      negGradientFlow g hf t (D.read j y) = D.read j (D.Φ j t y))
-    {I : Set ℝ} : ∀ {k : ℕ} {x x' : M × (Fin k → ℝ) × (Fin k → M × M)},
+    (hΦ : D.ReadsFlow) {I : Set ℝ} (hI : I ⊆ Ici 0) :
+    ∀ {k : ℕ} {x x' : M × (Fin k → ℝ) × (Fin k → M × M)},
       x ∈ D.linkedChains I k → x' ∈ D.linkedChains I k → x.1 = x'.1 → x.2.1 = x'.2.1 → x = x'
   | 0, x, x', _, _, h₁, h₂ => Prod.ext h₁ (Prod.ext h₂ (funext fun j ↦ j.elim0))
   | k + 1, x, x', hx, hx', h₁, h₂ => by
-    have hinit := eq_of_mem_linkedChains hΦ hx.1 hx'.1 h₁ (by rw [h₂])
+    have hinit := eq_of_mem_linkedChains hΦ hI hx.1 hx'.1 h₁ (by rw [h₂])
     simp only [Prod.mk.injEq] at hinit
     have hfst : (x.2.2 (Fin.last k)).1 = (x'.2.2 (Fin.last k)).1 := by
       rw [hx.2.2.2, hx'.2.2.2, h₁, hinit.2.2]
     have hlast : x.2.2 (Fin.last k) = x'.2.2 (Fin.last k) := by
       refine Prod.ext hfst ?_
-      rw [D.snd_eq_negGradientFlow_fst hΦ hx, D.snd_eq_negGradientFlow_fst hΦ hx', hfst, h₂]
+      rw [D.snd_eq_negGradientFlow_fst hΦ hI hx, D.snd_eq_negGradientFlow_fst hΦ hI hx', hfst,
+        h₂]
     refine Prod.ext h₁ (Prod.ext h₂ ?_)
     rw [← Fin.snoc_init_self x.2.2, ← Fin.snoc_init_self x'.2.2, hinit.2.2, hlast]
 
