@@ -330,21 +330,16 @@ theorem exists_norm_conjWirtingerDeriv_comp_extChartAt_symm_sq_le_of_dbarFunctio
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   set χ := extChartAt 𝓘(ℝ, E) p
   set u₀ := χ p
-  have hu₀ : u₀ ∈ χ.target := mem_extChartAt_target p
-  have hχc : ContinuousAt χ.symm u₀ := continuousAt_extChartAt_symm p
   -- A compact ball around `u₀` in the chart target, over which the hypotheses hold.
-  have hev : ∀ᶠ u in 𝓝 u₀, u ∈ χ.target ∧ MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, F) D (χ.symm u) ∧
-      0 ≤ ρ₀ (χ.symm u) ∧
-      ∀ v : TangentSpace 𝓘(ℝ, E) (χ.symm u),
-        ‖(ofComplexManifold E M).dbarFunction D (χ.symm u) v‖ ^ 2 ≤
-          C * ρ₀ (χ.symm u) ^ k * g.inner (χ.symm u) v v :=
-    ((isOpen_extChartAt_target p).eventually_mem hu₀).and
-      (hχc.eventually (by rw [extChartAt_to_inv p]; exact hD.and (hρ0.and hDbar)))
-  obtain ⟨r, hr, hrB⟩ := Metric.eventually_nhds_iff_ball.1 hev
+  obtain ⟨r, hr, hrB⟩ : ∃ r > 0, Metric.ball u₀ r ⊆ χ.target ∩ χ.symm ⁻¹' {x |
+      MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, F) D x ∧ 0 ≤ ρ₀ x ∧ ∀ v : TangentSpace 𝓘(ℝ, E) x,
+        ‖(ofComplexManifold E M).dbarFunction D x v‖ ^ 2 ≤ C * ρ₀ x ^ k * g.inner x v v} := by
+    simpa only [ModelWithCorners.range_eq_univ, Set.inter_univ] using
+      TauCeti.exists_ball_inter_range_subset_extChartAt (I := 𝓘(ℝ, E)) (hD.and (hρ0.and hDbar))
   set ψ := extChartPartialDiffeomorph 𝓘(ℝ, E) ∞ p
   have hBψ : Metric.closedBall u₀ (r / 2) ⊆ ψ.target := fun u hu ↦ by
     rw [extChartPartialDiffeomorph_target_of_boundaryless]
-    exact (hrB u (Metric.closedBall_subset_ball (by linarith) hu)).1
+    exact (hrB (Metric.closedBall_subset_ball (by linarith) hu)).1
   -- `dχ⁻¹` is bounded by `B₁` on the ball, for the norm of `g`.
   obtain ⟨_, B₁, _, hB₁⟩ := ψ.exists_mul_norm_le_norm_mfderiv_symm_le (by simp)
     (isCompact_closedBall u₀ (r / 2)) hBψ
@@ -358,7 +353,7 @@ theorem exists_norm_conjWirtingerDeriv_comp_extChartAt_symm_sq_le_of_dbarFunctio
   refine ⟨Cp * B₁' ^ 2, ?_⟩
   filter_upwards [Metric.ball_mem_nhds u₀ (half_pos hr)] with u hu
   have hu' := Metric.ball_subset_closedBall hu
-  obtain ⟨hut, hDd, hρu, hDu⟩ := hrB u (Metric.closedBall_subset_ball (by linarith) hu')
+  obtain ⟨hut, hDd, hρu, hDu⟩ := hrB (Metric.closedBall_subset_ball (by linarith) hu')
   -- `χ.symm` is holomorphic: `χ` is also the extended chart at `p` of the complex manifold.
   have hχd : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, E) χ.symm u :=
     mdifferentiableAt_extChartAt_symm hut
