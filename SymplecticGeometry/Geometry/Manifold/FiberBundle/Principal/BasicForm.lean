@@ -25,16 +25,15 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 
 Let `P` be a smooth principal `G`-bundle over `B`, with charted total space
 `TauCeti.ManifoldTotalSpace G P` and projection `π`. The projection is invariant under the right
-action of `G`, so a form pulled back from `B` is invariant. The converse, that an invariant form
+action of `G` (Tau Ceti's `TauCeti.ManifoldTotalSpace.proj_smul`, and
+`TauCeti.PrincipalBundle.mfderiv_proj_mfderiv_op_smul` for its differential), so a form pulled
+back from `B` is invariant. The converse, that an invariant form
 vanishing on vertical vectors is basic for `π`, is Tau Ceti's
 `TauCeti.PrincipalBundle.isBasic_proj_of_mpullback_eq`. This file also computes Lie derivatives of
 invariant and equivariant forms along fundamental vector fields.
 
 ## Main results
 
-* `TauCeti.PrincipalBundle.proj_comp_op_smul`: the projection is invariant under the action;
-  Tau Ceti's `TauCeti.PrincipalBundle.mfderiv_proj_mfderiv_op_smul` says the same of its
-  differential.
 * `TauCeti.PrincipalBundle.mpullback_op_smul_mpullback_proj`: forms pulled back from the base are
   invariant under the action.
 * `TauCeti.PrincipalBundle.hasDerivAt_mpullback_op_mulInvariantExp_smul`: the Lie derivative of a
@@ -105,13 +104,6 @@ variable {B G : Type*}
   {P : B → Type*} [TopologicalSpace (TotalSpace G P)] [∀ b, TopologicalSpace (P b)]
   [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)]
 
-omit [TopologicalSpace B] [TopologicalSpace G] [∀ b, TopologicalSpace (P b)] [FiberBundle G P] in
-/-- The projection of the charted total space of a principal bundle is invariant under the right
-action. -/
-theorem proj_comp_op_smul (g : G) :
-    ManifoldTotalSpace.proj G P ∘ (fun x ↦ op g • x) = ManifoldTotalSpace.proj G P :=
-  funext (ManifoldTotalSpace.proj_smul (op g))
-
 section Basic
 
 variable [IsManifold IB ∞ B] [ContMDiffMul IG ∞ G] [ContMDiffFiberBundle ∞ G P IB IG]
@@ -128,7 +120,7 @@ theorem mpullback_op_smul_mpullback_proj {F : Type*} [NormedAddCommGroup F] [Nor
       SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ G P IB IG)
         (ManifoldTotalSpace.projContMDiffMap ∞ G P IB IG).contMDiff a := by
   simp only [SmoothForm.mpullback_mpullback, ManifoldTotalSpace.coe_projContMDiffMap,
-    proj_comp_op_smul]
+    Function.comp_def, ManifoldTotalSpace.proj_smul]
 
 end Basic
 

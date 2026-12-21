@@ -52,7 +52,7 @@ smooth (`PowerBundle.isSmoothForm_sphereConnectionFormAt`): this is
 `PowerBundle.sphereConnectionForm hα k`.
 
 The right action of `z : Circle` on frames fixes the base point, and with it the differential of
-the projection (`TauCeti.PrincipalBundle.proj_comp_op_smul`,
+the projection (`TauCeti.ManifoldTotalSpace.proj_smul`,
 `TauCeti.PrincipalBundle.mfderiv_proj_mfderiv_op_smul`), and multiplies the unit vector of a
 frame by `z`, which rotates its real coordinates by `z`
 (`TauCeti.OrthonormalFrameBundle.Fiber.real_inner_frame_one_op_circle_smul`). In the local
@@ -499,8 +499,8 @@ theorem sphereConnectionFormAt_op_smul_apply_mfderiv (z : Circle)
     op z • ψ
   obtain ⟨U, hU, hx₀, τ, hτ⟩ := Bundle.exists_contMDiffOn_circleFiber (I := IB) (n := ∞)
     (F := 𝕃 k) (V := PowerBundle Q k) (p φ)
-  have hpg : p ∘ g = p := by
-    simpa using PrincipalBundle.proj_comp_op_smul z
+  have hpg : p ∘ g = p := funext fun ψ ↦ by
+    simpa using ManifoldTotalSpace.proj_smul (op z) ψ
   have hφ' : p (g φ) ∈ U := by rwa [← Function.comp_apply (f := p), hpg]
   rw [sphereConnectionFormAt_apply_eq_of_contMDiffOn α k hU hτ hφ',
     sphereConnectionFormAt_apply_eq_of_contMDiffOn α k hU hτ hx₀]

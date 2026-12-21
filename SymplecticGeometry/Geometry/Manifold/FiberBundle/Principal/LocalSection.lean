@@ -19,18 +19,15 @@ preferred local section of `P` at `b`, as a map into the charted total space
 (`TauCeti.PrincipalBundle.contMDiffAt_preferredSection`). This file relates it to the topological
 preferred local section `TauCeti.PrincipalBundle.localSection G P b` of
 `Topology/FiberBundle/Principal/LocalSection.lean`, which it is everywhere, read in the charted
-total space, and adds what holds on the whole base set of the preferred trivialization at `b` and
-under pull-back.
+total space, and describes it under pull-back. Tau Ceti's
+`TauCeti.PrincipalBundle.contMDiffOn_preferredSection` gives its smoothness on the whole base
+set of the preferred trivialization at `b`.
 
 ## Main results
 
 * `TauCeti.PrincipalBundle.preferredSection_eq_homeomorph_mk_localSection`: the preferred section
   at `b` is `y ↦ ManifoldTotalSpace.homeomorph G P ⟨y, localSection G P b y⟩`. Tau Ceti's lemmas
   on sections, stated for maps of this form, apply to it through this equality.
-
-* `TauCeti.PrincipalBundle.mdifferentiableAt_preferredSection_of_mem_baseSet`: the preferred section
-  at `b` of a `C^n` fibre bundle is differentiable at each point of the base set of the
-  preferred trivialization at `b`.
 * `TauCeti.PrincipalBundle.preferredSection_pullback`: near `b`, the preferred section at `b` of a
   pull-back `f *ᵖ P` is that of `P` at `f b`, composed with `f`.
 
@@ -83,15 +80,6 @@ theorem preferredSection_pullback [∀ b, Nonempty (P b)] {B' : Type*} [Topologi
   filter_upwards [(map_continuous f).continuousAt.eventually_mem_baseSet_trivializationAt G P]
     with y hfy
   rw [preferredSection_apply, localSection_pullback f hfy]
-
-variable {G P} in
-/-- The preferred section of a `C^n` fibre bundle `P` at `b`, `n ≠ 0`, is differentiable at each
-point of the base set of the preferred trivialization at `b`. -/
-theorem mdifferentiableAt_preferredSection_of_mem_baseSet [ContMDiffFiberBundle n G P IB IG]
-    (hn : n ≠ 0) {b y : B} (hy : y ∈ (trivializationAt G P b).baseSet) :
-    MDifferentiableAt IB (IB.prod IG) (preferredSection G P b) y :=
-  ((contMDiffOn_preferredSection (n := n) (IB := IB) (IG := IG) b).contMDiffAt
-    ((trivializationAt G P b).open_baseSet.mem_nhds hy)).mdifferentiableAt hn
 
 end TauCeti.PrincipalBundle
 
