@@ -364,9 +364,10 @@ theorem isCompl_range_modelDisc_sup_map_range_modelDisc_ker_fst :
   rw [range_modelDisc, LinearMap.lsmul_restrictScalars_prodMap, LinearMap.prodMap_map_prod,
     Submodule.map_bot, Submodule.prod_sup_prod, isMaximalTotallyReal_realSubspace.sup_eq_top,
     bot_sup_eq, LinearMap.ker_fst]
-  convert LinearMap.isCompl_range_inl_inr
+  convert Submodule.isCompl_fst_snd ℝ (EuclideanSpace ℂ (Fin k)) (EuclideanSpace ℂ (Fin m))
+    using 2
   ext ⟨x, y⟩
-  simp [eq_comm]
+  simp
 
 /-- The model disc is a smooth embedding, of any regularity. -/
 theorem isSmoothEmbedding_modelDisc (n : WithTop ℕ∞) :
