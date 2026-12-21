@@ -96,6 +96,16 @@ theorem supportedOn_pseudomanifoldBoundary_eq_bot (A : AbstractSimplicialComplex
 
 variable {R}
 
+/-- The image of a relative top cycle of `K` under the inclusion `addSingletons ι K ≤ A` is a
+chain of `A` supported on `K`. -/
+theorem map_inclusion_mem_supportedOn_of_mem_relativeTopCycles
+    (h : (addSingletons ι K).toPreAbstractSimplicialComplex ≤ A.toPreAbstractSimplicialComplex)
+    {k : ℕ} {z : OrderedSimplicialChain (addSingletons ι K) R k}
+    (hz : z ∈ K.relativeTopCycles R k) :
+    OrderedSimplicialChain.map R (SimplicialMap.inclusion h) k z ∈ supportedOn A R K k :=
+  (map_mem_supportedOn_iff_of_injective _ (SimplicialMap.inclusion_injective _)
+    fun _ _ ↦ by simp).mpr (relativeTopCycles_le_supportedOn R k hz)
+
 /-- The class, as a relative `k`-chain of the pair `(K, K.pseudomanifoldBoundary k)` in an
 abstract simplicial complex `A` containing `K`, of a relative top cycle of `K`: the cells of
 `addSingletons ι K` are sent to the cells of `A` with the same vertices. -/
@@ -105,9 +115,7 @@ def relativeTopCyclesToRelativeChain (hKA : K ≤ A.toPreAbstractSimplicialCompl
   Submodule.mkQ _ ∘ₗ LinearMap.codRestrict (supportedOn A R K k)
     (OrderedSimplicialChain.map R (SimplicialMap.inclusion (addSingletons_le_iff.mpr hKA)) k ∘ₗ
       (K.relativeTopCycles R k).subtype)
-    fun z ↦ (map_mem_supportedOn_iff_of_injective _ (SimplicialMap.inclusion_injective _)
-        fun _ _ ↦ by simp).mpr
-      (relativeTopCycles_le_supportedOn R k z.property)
+    fun z ↦ map_inclusion_mem_supportedOn_of_mem_relativeTopCycles _ z.property
 
 /-- A relative top cycle goes to the class of its image under the inclusion
 `addSingletons ι K ≤ A`. -/
@@ -115,9 +123,7 @@ theorem relativeTopCyclesToRelativeChain_apply (hKA : K ≤ A.toPreAbstractSimpl
     {k : ℕ} (z : K.relativeTopCycles R k) :
     relativeTopCyclesToRelativeChain hKA k z = Submodule.Quotient.mk
       ⟨OrderedSimplicialChain.map R (SimplicialMap.inclusion (addSingletons_le_iff.mpr hKA)) k z,
-        (map_mem_supportedOn_iff_of_injective _ (SimplicialMap.inclusion_injective _)
-          fun _ _ ↦ by simp).mpr
-          (relativeTopCycles_le_supportedOn R k z.property)⟩ :=
+        map_inclusion_mem_supportedOn_of_mem_relativeTopCycles _ z.property⟩ :=
   (rfl)
 
 /-- Two chains of `addSingletons ι K` supported on `K` whose images in `A` have the same class as
@@ -294,10 +300,8 @@ theorem triple_δ_relativeTopCyclesEquivHomology {S : Type v} [Ring S] (e : ℤ 
       (C'.iCycles_moduleCatCyclesMk _ x' _ rfl hx'),
     HomologicalComplex.moduleCat_homologyMap_homologyπ]
   refine ShortComplex.ShortExact.moduleCat_δ_homologyπ _ _ _ _ _
-    (Submodule.Quotient.mk ⟨_, (map_mem_supportedOn_iff_of_injective (M := K) (M' := K)
-      (SimplicialMap.inclusion hιK)
-      (SimplicialMap.inclusion_injective _) fun _ _ ↦ by simp).mpr
-      (relativeTopCycles_le_supportedOn S _ (K.relativeTopCyclesAddEquiv e (m + 1) z).property)⟩)
+    (Submodule.Quotient.mk ⟨_, map_inclusion_mem_supportedOn_of_mem_relativeTopCycles hιK
+      (K.relativeTopCyclesAddEquiv e (m + 1) z).property⟩)
     ?_ _ ?_
   · rw [HomologicalComplex.iCycles_moduleCatCyclesMk, hx₃def,
       relativeTopCyclesToRelativeChain_apply]

@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Data.Fintype.Option
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GromovTopology
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ExtraMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
@@ -229,9 +230,9 @@ theorem markedDomain_restrictMarks :
 /-- **Forgetting marks on the universal curve sends `toCurve` to `toCurve`.** Forgetting along
 `(markLabelEmbedding e).optionMap` sends the point of the universal curve of a point `z` of the
 domain to the point of `z` for the marked trajectory with only the marks `e i` kept. -/
-theorem forget_toCurve (h' : 3 ≤ Fintype.card (Option (Fin 2 ⊕ Fin m)))
-    (z : GluedCurve x.domain.data) :
-    StableCurve.forget (markLabelEmbedding e).optionMap h' (x.toCurve z) =
+theorem forget_toCurve (z : GluedCurve x.domain.data) :
+    StableCurve.forget (markLabelEmbedding e).optionMap
+        (Fintype.three_le_card_option_fin_two_sum (Fin m)) (x.toCurve z) =
       (x.restrictMarks e h).toCurve z := by
   rw [toCurve_def, TreeCurve.forget_fiberHomeomorph_of_isStable_reindex _ _ h,
     (x.restrictMarks e h).toCurve_def z]
@@ -260,7 +261,18 @@ theorem tendsto_toCurve_restrictMarks {m k : ℕ} {e : Fin m ↪ Fin k} {ι : Ty
   rw [TreeCurve.forget_fiberHomeomorph _ hC x.three_le_card] at h
   rw [toCurve_def, TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph f
     (C.isStable_forget _ x.three_le_card)]
-  exact h.congr fun i ↦ forget_toCurve (hys i) h' (zs i)
+  exact h.congr fun i ↦ forget_toCurve (hys i) (zs i)
+
+/-- **The points of the graph of the marked trajectory with fewer marks over the punctured
+domain.** For a point `z` of the punctured domain of `x`, the point of `z` on the universal curve
+of `x.restrictMarks e h`, paired with the value of `w` of `x` at `z`, lies in the graph of
+`x.restrictMarks e h`. -/
+theorem mk_toCurve_map_mem_graph_restrictMarks [CompactSpace M] (z : x.domain.punctured) :
+    ((x.restrictMarks e h).toCurve (z : GluedCurve x.domain.data), x.map z) ∈
+      (x.restrictMarks e h).graph :=
+  -- `x.restrictMarks e h` has the trajectory of `x` by definition (`toTrajectory_restrictMarks`),
+  -- so the same punctured domain and the same map `w`.
+  (x.restrictMarks e h).mk_toCurve_map_mem_graph z
 
 variable [CompactSpace M] [T2Space M]
 
@@ -268,19 +280,21 @@ variable [CompactSpace M] [T2Space M]
 curves along `(markLabelEmbedding e).optionMap`, times the identity of `M × S¹ × Δⁿ`, carries
 the graph of a marked trajectory onto the graph of the marked trajectory with only the extra
 marks `e i` kept. -/
-theorem graph_restrictMarks (h' : 3 ≤ Fintype.card (Option (Fin 2 ⊕ Fin m))) :
+theorem graph_restrictMarks :
     (x.restrictMarks e h).graph = x.graph.map
-      (Prod.map (StableCurve.forget (markLabelEmbedding e).optionMap h') id)
-      ((continuous_forget _ h').prodMap continuous_id) := by
+      (Prod.map (StableCurve.forget (markLabelEmbedding e).optionMap
+        (Fintype.three_le_card_option_fin_two_sum (Fin m))) id)
+      ((continuous_forget _ (Fintype.three_le_card_option_fin_two_sum (Fin m))).prodMap
+        continuous_id) := by
   refine TopologicalSpace.NonemptyCompacts.ext ?_
   rw [TopologicalSpace.NonemptyCompacts.coe_map, coe_graph, coe_graph,
     image_closure_of_isCompact x.isCompact_graph
-      ((continuous_forget _ h').prodMap continuous_id).continuousOn, ← range_comp]
+      ((continuous_forget _ _).prodMap continuous_id).continuousOn, ← range_comp]
   congr 2
   funext z
   -- The second components agree since `x.restrictMarks e h` has the trajectory of `x`, so the
   -- same map `w`, by definition (`toTrajectory_restrictMarks`).
-  exact Prod.ext (forget_toCurve h h' z.val).symm rfl
+  exact Prod.ext (forget_toCurve h z.val).symm rfl
 
 end MarkedTrajectory
 
@@ -519,11 +533,12 @@ variable [CompactSpace M] [T2Space M]
 forgetting marks on the universal curves along `(markLabelEmbedding e).optionMap`, times the
 identity of `M × S¹ × Δⁿ`, carries the graph of a class onto the graph of the class with only the
 extra marks `e i` kept. -/
-theorem graph_restrictMarks (h' : 3 ≤ Fintype.card (Option (Fin 2 ⊕ Fin m)))
-    (c : restrictMarksSet (σ := σ) (p := p) (q := q) e) :
+theorem graph_restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q := q) e) :
     graph (restrictMarks c) = (graph (c : markedModuli σ p q r)).map
-      (Prod.map (StableCurve.forget (markLabelEmbedding e).optionMap h') id)
-      ((continuous_forget _ h').prodMap continuous_id) := by
+      (Prod.map (StableCurve.forget (markLabelEmbedding e).optionMap
+        (Fintype.three_le_card_option_fin_two_sum (Fin m))) id)
+      ((continuous_forget _ (Fintype.three_le_card_option_fin_two_sum (Fin m))).prodMap
+        continuous_id) := by
   obtain ⟨c, hc⟩ := c
   induction c with | h x => ?_
   rw [restrictMarks_mk, graph_mk, graph_mk, MarkedTrajectory.graph_restrictMarks]
@@ -548,14 +563,13 @@ marks are stable, for the Gromov topologies: on graphs, it is the image under a 
 (`graph_restrictMarks`), which is continuous for the Vietoris topology. -/
 theorem continuous_restrictMarks :
     Continuous (restrictMarks : restrictMarksSet (σ := σ) (p := p) (q := q) e → _) := by
-  have h' : 3 ≤ Fintype.card (Option (Fin 2 ⊕ Fin m)) := by
-    simp only [Fintype.card_option, Fintype.card_sum, Fintype.card_fin]; omega
+  have h' := Fintype.three_le_card_option_fin_two_sum (Fin m)
   rw [isInducing_graph.continuous_iff]
   have : (graph ∘ restrictMarks : restrictMarksSet (σ := σ) (p := p) (q := q) e → _) =
       (TopologicalSpace.NonemptyCompacts.map
         (Prod.map (StableCurve.forget (markLabelEmbedding e).optionMap h') id)
         ((continuous_forget _ h').prodMap continuous_id)) ∘ graph ∘ Subtype.val :=
-    funext fun c ↦ graph_restrictMarks h' c
+    funext fun c ↦ graph_restrictMarks c
   rw [this]
   exact ((continuous_forget _ h').prodMap continuous_id).nonemptyCompacts_map.comp
     (continuous_graph.comp continuous_subtypeVal)
@@ -576,8 +590,7 @@ universal curve is compact, so the graphs converge
 theorem isInducing_restrictMarks_markedDomain :
     IsInducing fun c : restrictMarksSet (σ := σ) (p := p) (q := q) e ↦
       (restrictMarks c, markedDomain (c : markedModuli σ p q r)) := by
-  have h' : 3 ≤ Fintype.card (Option (Fin 2 ⊕ Fin m)) := by
-    simp only [Fintype.card_option, Fintype.card_sum, Fintype.card_fin]; omega
+  have h' := Fintype.three_le_card_option_fin_two_sum (Fin m)
   have hcont : Continuous fun c : restrictMarksSet (σ := σ) (p := p) (q := q) e ↦
       (restrictMarks c, markedDomain (c : markedModuli σ p q r)) :=
     continuous_restrictMarks.prodMk (continuous_markedDomain.comp continuous_subtypeVal)
@@ -589,7 +602,7 @@ theorem isInducing_restrictMarks_markedDomain :
       (restrictMarks c, markedDomain (c : markedModuli σ p q r)))
     (x := 𝓝 (restrictMarks ⟨mk x, hc⟩, markedDomain (mk x)))
   have hgraph := (continuous_graph.tendsto _).comp ((continuous_fst.tendsto _).comp hl)
-  simp only [Function.comp_def, graph_restrictMarks h'] at hgraph
+  simp only [Function.comp_def, graph_restrictMarks] at hgraph
   rw [← Filter.tendsto_id', (isInducing_graph.comp IsInducing.subtypeVal).tendsto_nhds_iff]
   refine TopologicalSpace.NonemptyCompacts.tendsto_of_tendsto_map_of_injOn _
     ((continuous_proj h₃).comp continuous_fst) (b := fun c ↦ markedDomain c.val)
