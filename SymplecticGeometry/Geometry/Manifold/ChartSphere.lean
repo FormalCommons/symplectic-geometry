@@ -10,15 +10,14 @@ public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.Measure
 public import TauCeti.Geometry.Manifold.RegularValue
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
-import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.Sard.Transversality.Countable
+import SymplecticGeometry.Geometry.Manifold.Sard.Transversality.Submersion
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.ExtChartAt
 import SymplecticGeometry.Geometry.Manifold.Transversality.IntersectionContinuation
 import TauCeti.Geometry.Manifold.ExtChartAt
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
-import TauCeti.Geometry.Manifold.Sard.Transversality.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!
@@ -438,9 +437,8 @@ extended chart at `x`, the parameters `s ∈ U` for which the sphere
 tangent images of `g` and of the sphere do not span the tangent space of `M` form a null set
 of `U`.
 
-This is Tau Ceti's parametric transversality theorem
-(`ContMDiff.isNullSet_setOf_exists_not_transverse_of_secondCountableTopology`) applied to the
-family, which is a submersion and hence transverse to every map. -/
+This is `ContMDiff.isNullSet_setOf_exists_not_transverse_of_isRegularPoint` applied to the family,
+which is a submersion. -/
 theorem isNullSet_setOf_exists_not_transverse_chartSphereFamily
     {EZ HZ Z : Type*} [NormedAddCommGroup EZ] [NormedSpace ℝ EZ] [FiniteDimensional ℝ EZ]
     [TopologicalSpace HZ] {IZ : ModelWithCorners ℝ EZ HZ} [IZ.Boundaryless] [TopologicalSpace Z]
@@ -457,14 +455,10 @@ theorem isNullSet_setOf_exists_not_transverse_chartSphereFamily
   have : IsManifold I 1 M := .of_le (le_trans (by exact_mod_cast Nat.le_add_left 1 _) hk)
   have hk' : ((finrank ℝ (EuclideanSpace ℝ (Fin n)) + finrank ℝ EZ - finrank ℝ E + 1 : ℕ) :
       WithTop ℕ∞) ≤ k := by rwa [finrank_euclideanSpace_fin]
-  refine (ContMDiff.isNullSet_setOf_exists_not_transverse_of_secondCountableTopology
-    (contMDiff_chartSphereFamily h) hg hk' fun p _ ↦ by
-      rw [LinearMap.range_eq_top.2 (isRegularPoint_iff.1
-        (isRegularPoint_chartSphereFamily (h _ _ p.1.2.property))), top_sup_eq]).mono ?_
+  refine ((contMDiff_chartSphereFamily h).isNullSet_setOf_exists_not_transverse_of_isRegularPoint
+    hg hk' fun p _ ↦ isRegularPoint_chartSphereFamily (h _ _ p.2.property)).mono ?_
   rintro s ⟨y, z, hyz, hne⟩
-  refine ⟨(y, z), hyz, fun htop ↦ hne ?_⟩
-  rw [range_tangentSpaceCast_comp] at htop
-  exact (sup_comm _ _).trans htop
+  exact ⟨(y, z), hyz, hne⟩
 
 /-- **Generic spheres of the family miss a countable set.** Let `M` be a boundaryless `C^1`
 manifold modelled on a finite-dimensional `E` with `n < dim E`. Where the family read in the
