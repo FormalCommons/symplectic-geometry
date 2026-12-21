@@ -170,8 +170,18 @@ orbifolds, and the gluing proposition (Pardon, Proposition 9.2.6).
   $J$ compares the classes of the two ends for the orientations that one
   path induces on them. ERRATA entry: *The gluing proposition for stable
   maps is a hypothesis*.
+- **Convergence in `C¹`.** The plan's proof uses, without naming it, that
+  thickened maps close in the graph topology are close in `C¹` near the
+  points sent into a divisor, which is elliptic regularity for the
+  thickened equation on a moving domain. The library does not have it for
+  such families, so it is the `Prop`-valued
+  `StableMap.FibreRegularityHypothesis Jfam g n β` of `Thickening/ChartRead.lean`
+  (*`Gromov.lean`*, *The homeomorphism axiom*, step 1), an argument of the
+  homeomorphism axiom and of the milestone theorems. ERRATA entry:
+  *Convergence of thickened maps in C¹ is a hypothesis*.
 
-The hypotheses, `IsUnfoldingCover 𝒰` among them, and the orientation
+The hypotheses, `IsUnfoldingCover 𝒰` and `HasTransitions 𝒰` among them,
+and the orientation
 data are arguments of the
 milestone theorems, never fields of the atlas, so that a later part that
 proves them discharges them without changing a statement. Everything else
@@ -198,7 +208,11 @@ data, and the cobordism argument for the independence of $J$.
   (`Topology/UniformSpace/Closeds.lean`). This is Pardon's footnote to
   Definition 9.2.4 without a choice of metric, extended to families by the
   factor `P`; with `P` and `M` Hausdorff, it makes these spaces Hausdorff
-  at once.
+  at once. Closeness in this topology is closeness of the maps in `C⁰`,
+  read on the fibres of the charts; closeness of their derivatives, which
+  the homeomorphism axiom needs near the points sent into a divisor, is
+  the hypothesis `FibreRegularityHypothesis` (*`Gromov.lean`*, *The
+  homeomorphism axiom*, steps 1 and 2).
 - **The moduli space, $I=\varnothing$.** Pardon defines the Gromov topology
   by a neighbourhood base: add marked points that kill the automorphisms,
   and take the maps whose graphs in $M\times\overline{\mathcal C}_{g,n+\ell}$
@@ -389,7 +403,10 @@ would be vacuous.
   unfoldings. The covering argument needs, for every curve, a chart of
   `𝒰` with unfoldings through it: this is the `Prop`
   `StableMap.IsUnfoldingCover 𝒰` of `DeligneMumford.lean`, a further
-  hypothesis of the milestone theorems. Nothing else is asked of `𝒰`.
+  hypothesis of the milestone theorems. The homeomorphism axiom also asks
+  that the charts of `𝒰` be universal for remarked fibres of any chart,
+  `StableMap.HasTransitions 𝒰` of `StableMap/Transition.lean` (*`Gromov.lean`*,
+  *The homeomorphism axiom*, step 4). Nothing else is asked of `𝒰`.
 - **Why the hypotheses hold.** Take for `𝒰 r` the charts given by the
   orbifold charts of $\overline{\mathcal M}_{g,n+r}/S_r$ with the
   pullback of the universal curve: those of Pardon's Definition 9.2.1,
@@ -398,7 +415,14 @@ would be vacuous.
   (*`DomainCurve.lean`*), they cover, and they have unfoldings by the
   universality of the family, so `IsUnfoldingCover 𝒰` holds (the
   argument of the ERRATA entry *The Deligne–Mumford spaces are a
-  hypothesis* for the covering clause). The data of `UnfoldableDatum 𝒰`
+  hypothesis* for the covering clause). `HasTransitions 𝒰` is the same
+  universality, applied to the family over the base of any chart with
+  extra marks added in its smooth locus: near a point, such a family is
+  pulled back from the universal family by a classifying map, unique near
+  a given isomorphism, together with isomorphisms of fibres
+  ([RobbinSalamon2006], §§5–6, in the design's account; not checked
+  against the fields of `CurveChart` as #20246 checked the other
+  clauses). The data of `UnfoldableDatum 𝒰`
   are then Pardon's thickening data, and the thickened spaces and their
   regular loci are his (*Regular locus*, *Moving marks*), so the fields
   of `GluingHypothesis 𝒰` are his Proposition 9.2.6, proved in his
@@ -847,9 +871,20 @@ The properties of the Gromov topology, and the hypotheses. Imports
 the files of `Thickening/Regular/` and `Thickening/Unfoldable.lean`.
 
 - `isOpen_range_footprintMap`, `isQuotientMap_footprintMap`: Pardon's
-  homeomorphism axiom, from the stability of transverse intersections and
-  the open-embedding part of `DeligneMumfordHypothesis g n`, which takes
-  the place of the étaleness of orbifold charts (the plan's Step 1).
+  homeomorphism axiom, for `h : A ⊆ B` whose data of `B \ A` have their
+  charts in `𝒰`, under `FibreRegularityHypothesis Jfam g n β` and
+  `HasTransitions 𝒰`; *The homeomorphism axiom*, below, gives the route.
+  They and their steps are in the new file
+  `Thickening/FootprintHomeomorph.lean`, which imports
+  `Thickening/ChartRead.lean`, `Thickening/Restrict.lean` and
+  `StableMap/Transition.lean` and needs no regular locus, so that this
+  file stays small. `ImplicitAtlas.lean` applies them to `↑I ⊆ ↑J` for
+  `I J : Finset (UnfoldableDatum 𝒰)`, through
+  `unfoldableFootprintMap`.
+- `FibreRegularityHypothesis Jfam g n β : Prop`, the analytic hypothesis
+  of the homeomorphism axiom, in `Thickening/ChartRead.lean`, since it is
+  stated with `chartRead` (*The homeomorphism axiom*, step 1). ERRATA
+  entry: *Convergence of thickened maps in C¹ is a hypothesis*.
 - `nhds_hasBasis_graph`: the agreement with Pardon's neighbourhood base.
 - `CompactnessHypothesis Jfam g n β` (*Decisions*).
 - **The index type of the atlas**, in `Thickening/Unfoldable.lean`, which
@@ -932,6 +967,209 @@ the files of `Thickening/Regular/` and `Thickening/Unfoldable.lean`.
   `Set.disjoint_left`). The orientation part of Pardon's proposition is
   `GluingOrientation` of `ImplicitAtlas.lean` (*Decisions*).
 
+**The homeomorphism axiom.** Pardon's Step 1 gives openness and the
+quotient property in a sentence each, from the stability of transverse
+intersections and the étaleness of orbifold charts. The library proves
+them for `A ≠ ∅` in steps 1–5 and reduces `A = ∅` to that case in step
+6. Throughout, `thickened A` has the topology of *Topologies*: induced by
+`graph` for `A ≠ ∅`, the final topology of the footprint maps from one
+datum for `A = ∅`. `curveModuli g n r` has the library's final topology
+of all `classify` maps, the one in which `CurveChart.continuous_classify`
+and the open-map clause `isOpenMap_classify` hold; no step uses another
+topology on curves, and no step uses smoothness in the base of a chart
+beyond the trivializations of step 1.
+
+1. **Where closeness in `C¹` comes from.** The graph topology controls
+   the images of the maps, which gives closeness in `C⁰` and nothing more
+   (step 2). Closeness of derivatives near a point off the nodes is
+   elliptic regularity for the thickened equation, with the domain's
+   complex structure moving along the chart: solutions that converge
+   uniformly converge in `C^∞` on compact sets off the nodes. Neither Tau
+   Ceti nor the library has this for families of domains, so it is the
+   `Prop`-valued hypothesis `FibreRegularityHypothesis Jfam g n β`, a
+   further argument of `isOpen_range_footprintMap`,
+   `isQuotientMap_footprintMap` and the milestone theorems. To state it:
+   - `NodalCurveFamily.exists_fibreChart (y₀ : Y)`, in the new file
+     `StableMap/FibreChart.lean` (imports `DomainCurve.lean`): open sets
+     `V ∋ proj (incl y₀)` of the base and `D ⊆ ℂ` and `σ : B × ℂ → Y`,
+     smooth on `V ×ˢ D`, an open embedding there, with `y₀` in its image
+     and `proj (incl (σ q)) = q.1` on `V ×ˢ D`; from the field
+     `isSubmersion_proj_comp_incl` and the local normal form of a
+     submersion (the building issue takes it from Tau Ceti or Mathlib).
+     With `σ` and a point `b₀ ∈ V`, `fibreTransport σ b₀ b` carries the
+     fibre over `b₀` to the fibre over `b`, on the image of `σ`:
+     `y ↦ σ (b, (σ⁻¹ y).2)`.
+   - `thickened.chartBase A α : thickened A → α.val.chart.B`, the class of
+     `x.b α` (well defined by `b_eq_of_hom`), and
+     `thickened.chartRead A α c : α.val.chart.Y → M`: at a point `y` over
+     `chartBase A α c` that is not a node, the first coordinate of the
+     unique point of `chartImage` whose `α`-coordinate is `incl y`;
+     elsewhere any fixed value. `chartRead_mk`: for a representative `x`,
+     `chartRead A α (mk x) y = x.u z` when `chartPoint x α z = incl y`.
+     Both in `Thickening/ChartRead.lean`, which imports
+     `Thickening/Topology.lean` and `StableMap/FibreChart.lean`.
+   - The field `continuousAt_mfderiv`: for `A ≠ ∅`, `α ∈ A`, `c₀`, a
+     trivialization `σ` as above at a point over `b₀ := chartBase A α c₀`,
+     an open set `Z` of one component `C i` of the normalization of a
+     representative `x₀` of `c₀`, off the flag points, whose image under
+     `lift` (`α.val.chart.normalizationLift b₀` after the map of
+     normalizations that `x₀.φ α` gives) lies in that of `σ`,
+     the map `f (c, z) := chartRead A α c (fibreTransport σ b₀
+     (chartBase A α c) (lift z))` on `thickened A × C i` has, at every
+     `(c₀, z₀)` with `z₀ ∈ Z`, slices `f (c, ·)` differentiable near
+     `(c₀, z₀)` whose derivatives, in tangent coordinates, are continuous
+     at `(c₀, z₀)`. At `c = c₀` the slice is `x₀.u` near `z₀`, so its
+     derivative at `z₀` is that of `x₀.u`, with no comparison of the
+     normalization with the fibre needed.
+   These are exactly the hypotheses `hd` and `hc` of the library's
+   `exists_continuousOn_mem_range_transverse_continuation`, which takes a
+   topological parameter; the hypothesis says nothing at the nodes, which
+   transverse points avoid. It is expected to hold when `Jfam` is
+   `TamesSmoothFamily`: the thickened equation is an inhomogeneous
+   Cauchy–Riemann equation whose inhomogeneous term is smooth in the
+   point of the total space and in `u`, and its solutions converging
+   uniformly converge in `C^∞` off the nodes, by elliptic bootstrapping
+   ([McDuffSalamon2012], Appendix B, not read for this design).
+2. **Closeness in `C⁰`**, proved, in `Thickening/ChartRead.lean`:
+   `thickened.continuous_chartBase` for `A ≠ ∅`, since the image of
+   `chartImage` under the projection to the base of `α` is the point
+   `chartBase`, and the image of a compact set under a continuous map is
+   continuous for the Vietoris topology; and
+   `thickened.continuousAt_chartRead_fibreTransport`: `f` above is
+   continuous at `(c₀, z₀)`, and continuous in `c` at points near it (the
+   hypotheses `hf` and `hfp` of the continuation lemma), from the upper
+   and lower halves of the Vietoris topology and the continuity of `σ`,
+   since `chartImage c₀` is the graph of a continuous function on the
+   compact fibre. Also `thickened.eventually_preimage_subset`: for a
+   closed `S ⊆ M` and an open `W ⊆ α.val.chart.X` containing the
+   `α`-coordinates of the points of `chartImage c₀` over `S`, eventually
+   near `c₀` every point of `chartImage c` over `S` has its
+   `α`-coordinate in `W` (the upper half of the Vietoris topology,
+   applied to the complement of `S ×ˢ Wᶜ`).
+3. **Transverse intersections persist** (`thickened.eventually_isTransverse`,
+   in `Thickening/FootprintHomeomorph.lean`): for `A ≠ ∅`, `α ∈ A`, `c₀` with a representative
+   `x₀` transverse to the divisor of a datum `β` with exactly `β.r`
+   points, there are a neighbourhood `O` of `c₀` and continuous
+   `ζ k : O → Y` of the chart of `α`, `k : Fin β.r`, such that every
+   representative of every `c ∈ O` is transverse to that divisor, and its
+   points sent into it are exactly those with `α`-coordinates
+   `incl (ζ k c)`, distinct, off the ordered marks and the nodes. For
+   each `k`, the continuation lemma
+   `exists_continuousOn_mem_range_transverse_continuation`
+   (`Geometry/Manifold/Transversality/IntersectionContinuation.lean`),
+   with parameter space `thickened A`, the map `f` of step 1 at the
+   `k`-th point, and `ι` an embedding of the divisor
+   (`Divisor.Parametrization`), follows the point uniquely in a
+   neighbourhood `W k` and keeps it transverse; the dimensions add up
+   since the divisor has dimension `2m - 2`, and the point of the divisor
+   is interior since `x₀.u` misses the boundary. Step 2 with `S` the
+   divisor and `W` the union of the `W k` rules out other points, near
+   the nodes and marks included, since `x₀.u` sends none of those into
+   the divisor; the boundary stays missed by step 2 with `S` the
+   boundary and `W = ∅`. This uses the same lemma as
+   `Thickening/Regular/MovingPullback.lean`, whose
+   `exists_contMDiffOn_mem_range_continuation_mfderiv` is its smooth
+   case: the version with a topological parameter is the common
+   generalization that the approving review of #20078 asked for, and no
+   new implicit-function lemma is needed.
+4. **The new marks give a point of the chart of `β`.** The curve of
+   `c ∈ O` is the fibre of the chart of `α` over `chartBase A α c`,
+   remarked by the tuple `ζ · c` with its auxiliary marks forgotten.
+   `CurveChart.Unfolding` moves marks on one fixed curve, while here the
+   curve moves along the chart of `α`, so the bridge is a new datum, the
+   universality of the target chart for remarked fibres of any chart:
+   - `CurveChart.remark c b y hy`, in the new file `StableMap/Transition.lean`
+     (imports `DeligneMumford.lean`): for `y : Fin r' → c.Y` over `b`,
+     distinct and off the ordered marks, the curve `c.fibre b` with the
+     ordered marks kept, its auxiliary marks dropped and the points of
+     the normalization over the `y k` as auxiliary marks (marks
+     `Fin n ⊕ Fin r'`).
+   - `CurveChart.Transition c c' b₀ y₀ b'₀ ψ₀`, same file, for
+     `c : CurveChart g n r`, `c' : CurveChart g n r'` and an
+     `AuxiliaryIso` `ψ₀` from `c.remark b₀ y₀ _` to `c'.fibre b'₀`: an
+     open neighbourhood `O` of `(b₀, y₀)` in the set of pairs `(b, y)`
+     with every `y k` over `b`, distinct and off the ordered marks; a map
+     `κ : O → c'.B`, continuous, with `κ (b₀, y₀) = b'₀`; for each
+     `s ∈ O` an `AuxiliaryIso` `ψ s` from `c.remark s.1 s.2 _` to
+     `c'.fibre (κ s)`, equal to `ψ₀` at `(b₀, y₀)`; and continuity of
+     the image in the total space, `(s, x) ↦ c'.fibreHomeomorph (κ s)
+     ((ψ s).toIso.gluedCurveHomeomorph ((c.fibreHomeomorph s.1).symm x))`
+     on the pairs with `x` over `s.1`, nodes included. Only continuity is
+     asked, so a chart pulled back along a homeomorphism of its base
+     keeps its transitions.
+   - `StableMap.HasTransitions (𝒰 : ∀ r, Set (CurveChart g n r)) : Prop`,
+     same file: for every chart `c` and every `c' ∈ 𝒰 r'`, every `ψ₀` as
+     above has a `Transition`. The target lies in `𝒰`, the source is any
+     chart, since step 6 uses the final topology over all data. For
+     Pardon's orbifold charts (*Which charts*) this is the universality
+     of the Deligne–Mumford family for the remarked family, and the
+     milestone theorems take it as a further hypothesis, beside
+     `IsUnfoldingCover 𝒰`. ERRATA entry: *The Gromov–Witten atlas
+     depends on a family of charts*.
+   With `ψ₀ := φ β` composed with the isomorphism that the arrow of
+   `x₀` gives, `κ (chartBase A α c, ζ · c)` is the point `b β` of the
+   extension of `c` and `ψ` gives `φ β`; this is
+   `thickened.exists_extend` in `Thickening/FootprintHomeomorph.lean`. The open-map clause of
+   `DeligneMumfordHypothesis` is not needed for this step: the transition
+   gives the point of the base directly, and with it its continuity,
+   which step 5 needs.
+5. **`isOpen_range_footprintMap` and `isQuotientMap_footprintMap` for
+   `A ≠ ∅`.** Let `d` be a point of the zero set with image `c₀`. For
+   `c` near `c₀`, steps 3 and 4, one datum of `B \ A` after the other,
+   give a thickened map over `B` that restricts to a representative of
+   `c`, with `e β = 0` for `β ∈ B \ A`: the thickened equation holds
+   since `Datum.pullback` is linear in the vector, and the automorphism
+   group is finite since it is that of the restriction
+   (`endRestrictMulEquiv`). So the range is a neighbourhood of `c₀`, and
+   it is open. Its class `s c` lies in the zero set, with `s c₀ = d`,
+   and `s` is continuous at `c₀` (`thickened.continuousAt_extend`): its
+   parameter, vectors and `A`-coordinates are those of `c`, and its
+   `β`-coordinates are the images of the compact set `chartImage c`
+   under the continuous map of the last field of `Transition`, which
+   depends continuously on `c` by step 3. So `s` is a continuous local
+   section through `d`, every point of the zero set has one, and the
+   footprint map is open onto its range: for `U` open and `d ∈ U`, the
+   image of `U` contains `s⁻¹ U`. A continuous open surjection is a
+   quotient map (Mathlib's `IsOpenMap.isQuotientMap`), with the
+   continuity of the footprint maps of #22027. Since `ψ₀` is taken from
+   `d` itself, the section passes through every point of a fibre of the
+   footprint map, and neither the uniqueness of `ψ` near `ψ₀`, as in
+   `CurveChart.unfolding_eventuallyEq`, nor a comparison of two choices
+   is needed for the two theorems. Two choices of the isomorphisms
+   `φ β` for `β ∈ B \ A` over one `c` differ by an element of `Γ β`:
+   by `isIsomorphic_fibre_iff` the two points of the base lie in one
+   orbit, `γ • b = b'`, and by `bijective_fibreIso` the second
+   isomorphism is the first followed by `fibreIso γ b` and an
+   automorphism of the fibre that the stabilizer of `b'` induces. This
+   is Tau Ceti's field `footprintMap_eq_footprintMap_iff` (the fibres
+   of the footprint map are the orbits of the group of `B \ A`),
+   `StableMap.footprintMap_eq_footprintMap_iff` in
+   `Thickening/FootprintMap.lean`, which needs no topology.
+6. **The case `A = ∅`.** A set is open in `thickened ∅` when its
+   preimages under the footprint maps `ψ_{∅{α}}` from the zero sets of
+   one datum are open (`continuous_moduli_iff`, or `isOpen_iSup_iff`
+   with `isOpen_coinduced` on the definition). For `∅ ⊆ B` and any
+   datum `α`, put `B' := insert α B`. The preimage under `ψ_{∅{α}}` of
+   the range of `ψ_{∅B}` is the intersection of the zero set of `{α}`
+   with the range of `ψ_{{α}B'}`: one inclusion is
+   `footprintMap_footprintMap`; for the other, a point over `{α}` whose
+   stable map is that of a point over `B` extends to `B'`, by carrying
+   the data of `B` along the arrow of stable maps
+   (`ThickenedMap.exists_restrict_eq_of_isIsomorphic`, in
+   `Thickening/Restrict.lean`), and the `φ α` it then carries differs
+   from the given one by `Γ α`, under which the range is invariant
+   (`footprintMap_act`). So the range of `ψ_{∅B}` is open by the case
+   `{α} ⊆ B'`, whose data of `B' \ {α} ⊆ B` have their charts in `𝒰`.
+   For the quotient property, the range of `ψ_{∅B}` is
+   open, so it carries the final topology of the restrictions of the
+   `ψ_{∅{α}}` to the preimages of it; a set `U` of it whose preimage in
+   the zero set of `B` is open has, by the cocycle condition, preimage
+   under `ψ_{∅{α}}` equal to the image under `ψ_{{α}B'}` of the preimage
+   of `U` in the zero set of `B'`, which is open since `ψ_{BB'}` is
+   continuous (#22027) and `ψ_{{α}B'}` is open onto its open range
+   (step 5). Only the theorems of step 5 and the lemmas named here are
+   used, so the case `A = ∅` needs no analysis.
+
 ### `Stabilization.lean`
 
 Pardon's Lemmas 9.2.7–9.2.9. Imports the files of
@@ -972,6 +1210,7 @@ and *Virtual fundamental class*.
   the integer pairing in the library and Tau Ceti). The formula is used
   for every $(g,n)$, stable or not, as in the plan.
 - `atlas (hdm : DeligneMumfordHypothesis g n) (h𝒰 : IsUnfoldingCover 𝒰)
+  (ht : HasTransitions 𝒰) (hr : FibreRegularityHypothesis …)
   (hc : CompactnessHypothesis …)
   (hg : GluingHypothesis 𝒰 Jfam ∅ (virtualDim m g n β) β) :
   TauCeti.ImplicitAtlas (fun α ↦ α.val.chart.Γ) UnfoldableDatum.E
@@ -1173,12 +1412,31 @@ In order; each names what it waits for.
 7. `Thickening/Regular/`: the regular locus. Waits for 2 and 6c.
 8. `Gromov.lean`, with `Thickening/Unfoldable.lean`. Waits for 7, for the
    regular loci of the gluing hypothesis.
+8a. `StableMap/FibreChart.lean`: `NodalCurveFamily.exists_fibreChart` and
+    `fibreTransport` with its lemmas. Waits for 4.
+8b. `StableMap/Transition.lean`: `CurveChart.remark`,
+    `CurveChart.Transition` and `StableMap.HasTransitions`. Waits for 6a.
+8c. `Thickening/ChartRead.lean`: `chartBase`, `chartRead`, the lemmas of
+    `C⁰` closeness and `FibreRegularityHypothesis` (*The homeomorphism
+    axiom*, steps 1–2). Waits for 6 and 8a.
+8d. `Thickening/FootprintHomeomorph.lean`: the persistence of transverse
+    intersections, `thickened.eventually_isTransverse` (step 3). Waits
+    for 8c.
+8e. `Thickening/FootprintHomeomorph.lean`: `thickened.exists_extend`,
+    `thickened.continuousAt_extend`, and both theorems for `A ≠ ∅`
+    (steps 4–5). Waits for 8b, 8d and the continuity of the footprint
+    maps (#22027).
+8f. `Thickening/Restrict.lean`: `exists_restrict_eq_of_isIsomorphic`;
+    `Thickening/FootprintHomeomorph.lean`: the case `A = ∅` and both
+    theorems for all `A` (step 6). Waits for 8e.
+8g. `Thickening/FootprintMap.lean`: `footprintMap_eq_footprintMap_iff`
+    (step 5, last part). Waits for 6.
 9. `Stabilization.lean`, with `IsUnfoldingCover` in `DeligneMumford.lean`.
    Waits for 3 and 7.
 10. `ImplicitAtlas.lean`: `virtualDim`, `atlas` and `atlasWithBoundary`
     over `UnfoldableDatum 𝒰`, local
     orientability, `GluingOrientation` and the trivialization. Waits for
-    7, 8, 9, `Topology/ImplicitAtlas/OrientationSheaf.lean` of *Virtual
+    7, 8, 8f, 8g, 9, `Topology/ImplicitAtlas/OrientationSheaf.lean` of *Virtual
     fundamental class* (#17424), for `GluingOrientation`, and
     `Topology/ImplicitAtlas/Union.lean` of *Virtual fundamental class*
     (#17430), for the boundary atlas of `atlasWithBoundary`.

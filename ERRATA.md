@@ -3133,6 +3133,44 @@ Palais1960.
   and the plan's statement.
 - **Issue:** #17656.
 
+### Convergence of thickened maps in C¹ is a hypothesis
+
+- **Kind:** `difference`.
+- **Where:** `3Q19D` *Implicit atlas on the space of stable maps*,
+  statement `ACZV4@1`, the homeomorphism axiom of the footprint maps;
+  [Pardon2016], Definition 9.2.4 and the proof of Theorem 9.2.10.
+- **Difference:** the source takes the topology of the thickened spaces
+  from the Hausdorff distance of graphs, and asserts that the sets where
+  the footprint maps are defined are open, since transverse intersections
+  with a divisor persist, and that the footprint maps are homeomorphisms
+  onto them from the quotients. Persistence needs the maps to be close in
+  `C¹` near the points sent into the divisor, while closeness of graphs
+  gives only closeness in `C⁰`; the step between them is elliptic
+  regularity for the thickened Cauchy–Riemann equation over a domain
+  whose complex structure moves along a chart, which the source uses
+  without stating it. The library does not have this regularity for such
+  families. The design of *Gromov–Witten atlas*
+  (`design/gromov-witten-atlas.md`, section `Gromov.lean`, *The
+  homeomorphism axiom*) takes it as the hypothesis
+  `SymplecticGeometry.StableMap.FibreRegularityHypothesis`: read through
+  local trivializations of the smooth locus of a chart, the maps of
+  nearby points of a thickened space have derivatives along the fibre
+  that depend continuously on the point. It is an argument of the
+  homeomorphism axiom (`isOpen_range_footprintMap`,
+  `isQuotientMap_footprintMap`) and of the milestone theorems. The rest
+  of the axiom is proved from it, from the Vietoris topology and from
+  `SymplecticGeometry.StableMap.HasTransitions` (entry *The Gromov–Witten
+  atlas depends on a family of charts*). The hypothesis says nothing at
+  the nodes, and is expected to hold for every smooth family of tame
+  structures, by elliptic bootstrapping for solutions that converge
+  uniformly; this is not proved here.
+- **Compared with:** [Pardon2016], with the account of Definition 9.2.4
+  and Theorem 9.2.10 in the design, which was compared with the arXiv
+  e-print of arXiv:1309.2370; the elliptic regularity with what is
+  generally known of it, [McDuffSalamon2012] not having been read for
+  this entry.
+- **Issue:** #22026.
+
 ### Cube coordinates of broken flow lines on a simplex
 
 - **Kind:** `difference`.
@@ -3417,10 +3455,26 @@ Palais1960.
   (entry *The Deligne–Mumford spaces are a hypothesis*). For that family
   the index type is the source's index set; for another family the
   hypotheses may hold too, and nothing in the design shows that two such
-  families give the same class. Independence of `𝒰` is not stated.
+  families give the same class. Independence of `𝒰` is not stated. The
+  homeomorphism axiom of the footprint maps takes a further hypothesis on
+  `𝒰`, `SymplecticGeometry.StableMap.HasTransitions 𝒰`: for any chart, a
+  point of its base and extra marks in the smooth part of that fibre, an
+  isomorphism of the curve so marked, with the chart's own auxiliary
+  marks forgotten, onto a fibre of a chart of `𝒰` extends to nearby base
+  points and marks, with a continuous map to the base of the chart of
+  `𝒰` and isomorphisms whose images in the total space are continuous.
+  The source has this from the universality of the Deligne–Mumford
+  family and the étaleness of its orbifold charts; for the orbifold
+  charts it is that universality, in the account of [RobbinSalamon2006],
+  §§5–6 that the design gives, not checked against the fields of
+  `SymplecticGeometry.CurveChart`. The homeomorphism axiom is then
+  stated for inclusions `A ⊆ B` whose data of `B \ A` have charts in
+  `𝒰`, which covers every inclusion of the atlas.
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
-  arXiv:1309.2370, Definition 9.2.1 and Theorem 9.2.10.
-- **Issue:** #21934.
+  arXiv:1309.2370, Definition 9.2.1 and Theorem 9.2.10; the universality
+  of the Deligne–Mumford family with the account of [RobbinSalamon2006],
+  §§5–6, in the design, not read for this entry.
+- **Issue:** #21934, #22026.
 
 ### The Gromov–Witten class is a functional on Čech cohomology
 
