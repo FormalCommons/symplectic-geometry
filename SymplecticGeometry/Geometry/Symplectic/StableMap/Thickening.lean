@@ -124,7 +124,10 @@ datum `α` (`ThickenedMap.isotropyToAuxiliaryAut`), so it is an automorphism of 
 `marking α`, and through `φ α` of a fibre of the chart of `α`, whose automorphisms form a
 stabilizer of the finite group of the chart (`CurveChart.finite_auxiliaryAut_fibre`). So
 forgetting all the data of a thickened map gives a map with finite automorphism group, as the
-footprint map to the thickened space of `∅` needs.
+footprint map to the thickened space of `∅` needs. The map `isotropyToAuxiliaryAut` is the case
+`x = y` of `ThickenedMap.markingIso`: an isomorphism `e` of the marked curves of thickened maps
+`x` and `y` with `y.u ∘ e = x.u` is an isomorphism from the curve marked by `x.marking α` to the
+curve marked by `y.marking α`.
 
 ## References
 
@@ -662,10 +665,7 @@ keeps the set of points sent into the divisor of `α`, the extra marks of `x.mar
 permutes them. -/
 def isotropyToAuxiliaryAut (x : ThickenedMap Jfam β A) (α : A) :
     AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.curve.marking x.u →* AuxiliaryAut 𝓘(ℂ) ∞ (x.marking α) where
-  toFun e := AuxiliaryIso.ofImageRangeEq e.val.toIso
-    (fun a ↦ by rw [x.marking_point_inl, AuxiliaryIso.coe_toIso, AuxiliaryIso.apply_inl])
-    (by rw [x.range_marking_point_inr, AuxiliaryIso.coe_toIso,
-      image_transversePoints_of_mem_isotropy e.property])
+  toFun e := x.markingIso e.val (funext (AuxiliaryAut.mem_isotropy_iff_forall.mp e.property)) α
   map_one' := AuxiliaryIso.ext fun w ↦ by simp
   map_mul' _ _ := AuxiliaryIso.ext fun w ↦ by simp [AuxiliaryAut.mul_apply]
 
@@ -674,7 +674,7 @@ def isotropyToAuxiliaryAut (x : ThickenedMap Jfam β A) (α : A) :
 theorem coe_isotropyToAuxiliaryAut (x : ThickenedMap Jfam β A) (α : A)
     (e : AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.curve.marking x.u) :
     ⇑(x.isotropyToAuxiliaryAut α e) = ⇑e.val :=
-  AuxiliaryIso.coe_ofImageRangeEq ..
+  coe_markingIso _ (funext (AuxiliaryAut.mem_isotropy_iff_forall.mp e.property)) α
 
 /-- Distinct automorphisms intertwining the map stay distinct as automorphisms of the curve marked
 by `x.marking α`. -/
