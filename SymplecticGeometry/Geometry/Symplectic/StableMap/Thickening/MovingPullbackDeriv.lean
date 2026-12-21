@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular
+import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
 
@@ -41,9 +42,8 @@ two partial derivatives (`SymplecticGeometry.StableMap.sectionDeriv_eq_sectionDe
 the one in `y` is `Datum.pullbackIsoDeriv` by its definition, and both chart readings are
 differentiable (`SymplecticGeometry.StableMap.differentiableAt_sectionInChart_of_eventuallyEq`).
 For a family `e t`, both terms are linear in the vector and agree at `t = 0`
-(`ThickenedMap.movingPullback_u`). On the finite-dimensional obstruction space, a path of linear
-maps that is differentiable on each vector is differentiable (Tau Ceti's
-`TauCeti.differentiableAt_clm_apply`), so the product rule (`HasDerivAt.clm_apply`) reduces the
+(`ThickenedMap.movingPullback_u`). The product rule for a path of linear maps on the
+finite-dimensional obstruction space (`SymplecticGeometry.hasDerivAt_linearMap_apply`) reduces the
 derivative to the one at the fixed vector `e 0`. This is the motion of the extra marks to first
 order in Pardon's definition of the regular locus ([Pardon2016], §9.1 and Definition 9.2.5).
 
@@ -350,21 +350,11 @@ theorem hasDerivAt_sectionInChart_movingPullback (hu : IsSmoothFamily I u) (h0 :
     exact (sectionInChart_def _ _ _ _ _).trans
       ((sectionInChart_def _ _ _ _ _).symm.trans (congrFun (hLf (e t)) t).symm)
   have hc (f : α.val.E) := sectionDeriv_movingPullback_const (w := w) hu h0 f z
-  -- The product rule for a path of linear maps on the finite-dimensional obstruction space,
-  -- differentiable on each vector.
-  have hprod (L : ℝ → α.val.E →ₗ[ℝ] ℂ →L[ℝ] F) (hL : ∀ f, DifferentiableAt ℝ (fun t ↦ L t f) 0) :
-      HasDerivAt (fun t ↦ L t (e t)) (L 0 (deriv e 0) + deriv (fun t ↦ L t (e 0)) 0) 0 := by
-    have hL' : HasDerivAt (fun t ↦ LinearMap.toContinuousLinearMap (L t))
-        (deriv (fun t ↦ LinearMap.toContinuousLinearMap (L t)) 0) 0 :=
-      (differentiableAt_clm_apply.2 fun f ↦ by
-        simpa only [LinearMap.coe_toContinuousLinearMap'] using hL f).hasDerivAt
-    have h₀ := (hL'.clm_apply (hasDerivAt_const (0 : ℝ) (e 0))).deriv
-    have h := hL'.clm_apply he.hasDerivAt
-    simp only [LinearMap.coe_toContinuousLinearMap', map_zero, add_zero] at h h₀
-    rw [h₀]
-    exact h.congr_deriv (add_comm _ _)
-  have hm := hprod Lm fun f ↦ hLm f ▸ (hc f).1
-  have hf := hprod Lf fun f ↦ hLf f ▸ (hc f).2.1
+  -- The product rule for a path of linear maps on the finite-dimensional obstruction space.
+  have hm := hasDerivAt_linearMap_apply (L' := fun f ↦ deriv (fun t ↦ Lm t f) 0)
+    (fun f ↦ (hLm f ▸ (hc f).1).hasDerivAt) he.hasDerivAt
+  have hf := hasDerivAt_linearMap_apply (L' := fun f ↦ deriv (fun t ↦ Lf t f) 0)
+    (fun f ↦ (hLf f ▸ (hc f).2.1).hasDerivAt) he.hasDerivAt
   -- At `t = 0` the moving term is the frozen one.
   have hL0 : Lm 0 = Lf 0 := by
     have hmu (f : α.val.E) : x.movingPullback w α f (u 0) = α.val.pullback f (x.φ α) (u 0) := by
