@@ -1323,6 +1323,7 @@ def forgetComponentEquiv : {v : C.V // ¬ C.IsContractedBy e v} ≃ (C.forget e)
 
 /-- The contraction map sends the point `z` of the sphere of a kept component `v` of `C` to the
 point `z` of the sphere of `forgetComponentEquiv e v`. -/
+@[simp]
 theorem contraction_mk_forgetComponentEquiv (v : {v : C.V // ¬ C.IsContractedBy e v})
     (z : OnePoint ℂ) :
     C.contraction e (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨forgetComponentEquiv e v, z⟩ :=
@@ -1344,6 +1345,23 @@ theorem forgetComponentEquiv_eq_iff {v : {v : C.V // ¬ C.IsContractedBy e v}}
   refine ⟨fun h z ↦ h ▸ contraction_mk_forgetComponentEquiv e v z, fun h ↦ ?_⟩
   exact eq_of_forall_mk_sigmaMk_eq fun z ↦
     (contraction_mk_forgetComponentEquiv e v z).symm.trans (h z)
+
+/-- The projection onto the component `forgetComponentEquiv e v` of `C.forget e` of the image of a
+point `x` under the contraction map is the projection of `x` onto `v`. -/
+@[simp]
+theorem pointTowardPoint_forget_forgetComponentEquiv (v : {v : C.V // ¬ C.IsContractedBy e v})
+    (x : GluedCurve C.data) :
+    (C.forget e).pointTowardPoint (forgetComponentEquiv e v) (C.contraction e x) =
+      C.pointTowardPoint v x :=
+  pointTowardPoint_forget_of_contraction_mk_eq e (contraction_mk_forgetComponentEquiv e v) x
+
+/-- The projection of the mark of `l` onto the component `forgetComponentEquiv e v` of
+`C.forget e` is the projection of the mark of `e l` of `C` onto `v`. -/
+@[simp]
+theorem pointToward_forget_forgetComponentEquiv (v : {v : C.V // ¬ C.IsContractedBy e v})
+    (l : L') :
+    (C.forget e).pointToward (forgetComponentEquiv e v) l = C.pointToward v (e l) :=
+  pointToward_forget_of_contraction_mk_eq e (contraction_mk_forgetComponentEquiv e v) l
 
 /-- **The fibres of the contraction map.** Two points of the glued curve of `C` have the same
 image under the contraction map of forgetting the marks outside the range of `e` exactly when

@@ -19,9 +19,10 @@ spheres `C` is injective exactly when it collapses no component
 (`TreeCurve.injective_contraction_iff_forall_not_isContractedBy`). With at least three labels in
 `L'`, this is an open condition on the point of `C` in the space of stable curves.
 
-The contraction is injective exactly when `C.reindex e`, the tree `C` with only the marks of the
-labels of `L'`, is already stable (`TreeCurve.injective_contraction_iff_isStable_reindex`). If it
-is, the stabilization takes no step and the contraction is the identity
+When at least three labels remain, the contraction is injective exactly when `C.reindex e`, the
+tree `C` with only the marks of the labels of `L'`, is already stable
+(`TreeCurve.injective_contraction_iff_isStable_reindex`). If it is, the stabilization takes no
+step and the contraction is the identity
 (`TreeCurve.stabilizeAux_of_isStable`). If it is not, some component of `C` has no three labels
 of `L'` with pairwise distinct projections onto it, since a component that three labels see has
 three special points (`TreeCurve.isStable_reindex_iff_forall_exists_injective_pointToward`), so
