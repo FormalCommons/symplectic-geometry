@@ -34,6 +34,8 @@ isomorphism identifies the relative top cycles with coefficients in the two ring
   boundary.
 * `TauCeti.OrderedSimplicialChain.map_mapRange`: a change of coefficients commutes with the chain
   map of a simplicial map.
+* `TauCeti.OrderedSimplicialChain.mapRange_cast`: a change of coefficients commutes with moving a
+  chain to an equal degree.
 * `PreAbstractSimplicialComplex.mapRange_mem_relativeTopCycles_iff`: an injective change of
   coefficients preserves and reflects relative top cycles.
 -/
@@ -61,6 +63,17 @@ theorem boundary_mapRange (f : R →+* S) (n : ℕ) (c : OrderedSimplicialChain 
   | single c a =>
     ext τ
     simp [boundary_single, Finsupp.single_apply, apply_ite f]
+
+omit [LinearOrder ι] in
+/-- Applying a ring homomorphism to the coefficients of ordered simplicial chains commutes with
+moving them to an equal degree with `LinearEquiv.cast`. -/
+theorem mapRange_cast (f : R →+* S) {m n : ℕ} (h : m = n) (c : OrderedSimplicialChain K R m) :
+    Finsupp.mapRange f f.map_zero
+        (LinearEquiv.cast (R := R) (M := OrderedSimplicialChain K R) h c) =
+      LinearEquiv.cast (R := S) (M := OrderedSimplicialChain K S) h
+        (Finsupp.mapRange f f.map_zero c) := by
+  subst h
+  rfl
 
 /-- Applying a ring homomorphism to the coefficients of the chain of a tuple of vertices gives
 the chain of the same tuple: its coefficients are signs of permutations, or `0`. -/
