@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerModel
+import SymplecticGeometry.Data.Fin.Tuple.Set
 
 /-!
 # Continuous families of chains with box parameters, one box further
@@ -91,17 +92,17 @@ theorem continuousOn_snoc_and_mem_paramChains {Y Y' : Type*} [TopologicalSpace Y
         (Fin.snoc (P (Fin.init τ', σ (τ', x'))).2.2 (F (τ', x')) : Fin (k + 1) → M × M)) ∈
         D.paramChains Γ I (k + 1) := by
   -- `Fin.init` maps the cube `[0, a'] ^ (k + 1)` into the cube `[0, a] ^ k`.
-  have hinit : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a'),
-      Fin.init τ' ∈ univ.pi (fun _ : Fin k ↦ Icc 0 a) := fun τ' hτ' i _ ↦
-    Icc_subset_Icc_right ha (hτ' i.castSucc (mem_univ _))
+  have hinit : MapsTo Fin.init (univ.pi fun _ : Fin (k + 1) ↦ Icc 0 a')
+      (univ.pi fun _ : Fin k ↦ Icc 0 a) :=
+    mapsTo_finInit_univ_pi fun _ ↦ Icc_subset_Icc_right ha
   have hc : ContinuousOn (fun q : (Fin (k + 1) → ℝ) × Y' ↦ P (Fin.init q.1, σ q))
       ((univ.pi fun _ ↦ Icc 0 a') ×ˢ S') :=
     hPc.comp (continuous_fst.finInit.continuousOn.prodMk hσc)
-      fun q hq ↦ ⟨hinit q.1 hq.1, hσ hq⟩
+      fun q hq ↦ ⟨hinit hq.1, hσ hq⟩
   refine ⟨(continuous_fst.comp_continuousOn hc).prodMk (continuousOn_fst.prodMk
     (((continuous_snd.comp continuous_snd).comp_continuousOn hc).finSnoc hFc)),
     fun τ' hτ' x' hx' ↦ ?_⟩
-  obtain ⟨hmem, hτ⟩ := hP _ (hinit τ' hτ') _ (hσ (mk_mem_prod hτ' hx'))
+  obtain ⟨hmem, hτ⟩ := hP _ (hinit hτ') _ (hσ (mk_mem_prod hτ' hx'))
   obtain ⟨hFm, hF1⟩ := hF τ' hτ' x' hx'
   set c := P (Fin.init τ', σ (τ', x'))
   -- The chain `c` has parameters `Fin.init τ'`, so `c = (c.1, Fin.init τ', c.2.2)`.
