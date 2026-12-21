@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import TauCeti.Analysis.ODE.Linear
 public import TauCeti.Dynamics.Flow.Stable
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
+public import TauCeti.Geometry.Manifold.Morse.Boundary.OrientationLine.Basic
 public import TauCeti.Geometry.Manifold.Morse.Hessian
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 public import TauCeti.LinearAlgebra.Orientation.Line
@@ -19,6 +20,8 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
+import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Existence
+import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
 
 /-!
 # The orientation line of a critical point of a negative gradient flow
@@ -41,6 +44,12 @@ orient the Morse complex: by the orientations of the unstable manifolds at the c
   for orientations indexed by `Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)`. It is an abbreviation, so
   that the API of `TauCeti.orientationLine` (`TauCeti.mem_orientationLine_iff`,
   `TauCeti.orientationLine_ext`, `Orientation.orientationLineEquiv`) applies to it.
+* `SymplecticGeometry.unstableTangentChartEquiv`: at a nondegenerate critical point `p`, the
+  isomorphism of the unstable tangent space with the coordinates of negative weight of a Morse
+  chart at `p`, given by the derivative of the chart.
+* `SymplecticGeometry.unstableOrientationLineChartEquiv`: the isomorphism it induces from the
+  orientation line of `p` onto the orientation line `TauCeti.MorseChart.unstableOrientationLine`
+  of the Morse chart.
 
 ## Main results
 
@@ -53,6 +62,16 @@ orient the Morse complex: by the orientations of the unstable manifolds at the c
 * `SymplecticGeometry.criticalHessian_apply_self_neg_of_mem_unstableTangent`: at a nondegenerate
   critical point `p`, the critical Hessian of `f` is negative definite on the unstable tangent
   space.
+
+## Implementation notes
+
+That `SymplecticGeometry.unstableTangentChartEquiv` is injective is proved as Tau Ceti proves that
+its change of negative coordinates `TauCeti.MorseChart.negativeChange` is bijective (the private
+`TauCeti.MorseChart.bijective_negativeChangeAt`, in
+`TauCeti.Geometry.Manifold.Morse.Stable.ChartChange`):
+the Hessian is negative on the nonzero vectors in question, and nonnegative on the vectors whose
+coordinates of negative weight vanish, since it is `Σᵢ wᵢ zᵢ²` in the chart; both spaces have
+dimension the Morse index.
 
 ## References
 
@@ -140,6 +159,49 @@ theorem criticalHessian_apply_self_neg_of_mem_unstableTangent {p : M}
   -- `tangentSpaceCastModel 𝓘(ℝ, E) p` is the identity of `E`, which Tau Ceti states only by `rfl`.
   exact hp.fderiv_fderiv_apply_self_neg_of_mem_unstableSubspace_of_neg_mgradient g rfl hv hv0
 
+variable {g hf} in
+/-- At a nondegenerate critical point `p`, the derivative at `p` of a Morse chart `φ` at `p`,
+followed by the coordinates of negative weight, is injective on the unstable tangent space. -/
+private theorem injective_negativeCoord_mfderiv_unstableTangent {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) (φ : MorseChart E f p) :
+    Function.Injective (φ.negativeCoord ∘ₗ
+      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart p).toLinearMap ∘ₗ (unstableTangent g hf p).subtype) := by
+  refine (injective_iff_map_eq_zero _).2 fun v hv ↦ ?_
+  by_contra hv0
+  -- The Hessian is negative at `v`, but it is `Σᵢ wᵢ zᵢ²` in the coordinates `z` of `v` in the
+  -- chart, and the coordinates of negative weight of `v` vanish.
+  have hneg := criticalHessian_apply_self_neg_of_mem_unstableTangent hp v.property
+    (by simpa using hv0)
+  rw [(criticalHessian_apply_self (v : TangentSpace 𝓘(ℝ, E) p)).trans
+    (φ.hessianQuadraticForm_extChartAt _)] at hneg
+  refine hneg.not_ge (Finset.sum_nonneg fun i _ ↦ ?_)
+  by_cases hi : φ.weight i < 0
+  · have hc : φ.coord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart p v) i = 0 :=
+      (MorseBottChart.negativeCoord_apply _ _ ⟨i, hi⟩).symm.trans (congrFun hv ⟨i, hi⟩)
+    rw [hc]
+    simp
+  · exact mul_nonneg (not_lt.1 hi) (sq_nonneg _)
+
+/-- **The unstable tangent space in a Morse chart.** At a nondegenerate critical point `p`, the
+derivative at `p` of a Morse chart `φ` at `p`, followed by the coordinates of negative weight,
+is an isomorphism from the unstable tangent space onto the space of coordinates of negative
+weight. -/
+noncomputable def unstableTangentChartEquiv {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) (φ : MorseChart E f p) :
+    unstableTangent g hf p ≃ₗ[ℝ] ({i // φ.weight i < 0} → ℝ) :=
+  LinearMap.linearEquivOfInjective _ (injective_negativeCoord_mfderiv_unstableTangent hp φ)
+    (by rw [finrank_unstableTangent hp, φ.finrank_negativeWeight_fun])
+
+/-- The isomorphism `unstableTangentChartEquiv g hf hp φ` sends `v` to the coordinates of negative
+weight of its image under the derivative of the chart. -/
+theorem unstableTangentChartEquiv_apply {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) (φ : MorseChart E f p)
+    (v : unstableTangent g hf p) :
+    unstableTangentChartEquiv g hf hp φ v =
+      φ.negativeCoord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart p v) := by
+  rw [unstableTangentChartEquiv, LinearMap.linearEquivOfInjective_apply, LinearMap.comp_apply]
+  exact congrArg φ.negativeCoord (LinearMap.comp_apply _ _ _)
+
 /-- The **orientation line** of `p` with coefficients in `R`: the orientation line of the unstable
 tangent space at `p`, for orientations indexed by `Fin` of the Morse index. Its elements are the
 functions on these orientations that change sign with the orientation; at a nondegenerate critical
@@ -148,6 +210,27 @@ with `finrank_unstableTangent`). -/
 noncomputable abbrev unstableOrientationLine (p : M) (R : Type*) [Ring R] : Submodule R
     (Orientation ℝ (unstableTangent g hf p) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) → R) :=
   orientationLine R ℝ (unstableTangent g hf p) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p))
+
+/-- **The orientation line of a critical point in a Morse chart.** At a nondegenerate critical
+point `p`, the isomorphism of orientation lines induced by `unstableTangentChartEquiv g hf hp φ`,
+from the orientation line of the unstable tangent space onto that of the coordinates of negative
+weight of the Morse chart `φ`. -/
+noncomputable def unstableOrientationLineChartEquiv {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) (φ : MorseChart E f p)
+    (R : Type*) [Ring R] :
+    unstableOrientationLine g hf p R ≃ₗ[R] φ.unstableOrientationLine R :=
+  (unstableTangentChartEquiv g hf hp φ).orientationLineCongr R
+
+/-- The value of `unstableOrientationLineChartEquiv g hf hp φ R c` at an orientation `o` of the
+coordinates of negative weight is the value of `c` at the orientation of the unstable tangent space
+that `unstableTangentChartEquiv g hf hp φ` carries to `o`. -/
+theorem unstableOrientationLineChartEquiv_apply {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) (φ : MorseChart E f p)
+    (R : Type*) [Ring R] (c : unstableOrientationLine g hf p R)
+    (o : Orientation ℝ ({i // φ.weight i < 0} → ℝ) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p))) :
+    (unstableOrientationLineChartEquiv g hf hp φ R c : _ → R) o =
+      (c : _ → R) (Orientation.map _ (unstableTangentChartEquiv g hf hp φ).symm o) := by
+  rw [unstableOrientationLineChartEquiv, LinearEquiv.orientationLineCongr_apply]
 
 end SymplecticGeometry
 
