@@ -240,7 +240,7 @@ Under `Gradient/`, next to part 75's files on the same flow:
   the derivative of the chart followed by the coordinates of negative
   weight (`φ.negativeCoord`). It is an isomorphism because the Hessian is
   negative definite on `unstableTangent g hf p` (the unstable space of the
-  linearization, `Gradient/Linearization.lean` and
+  linearization, `Gradient/StableManifold.lean` and
   `TauCeti.IsManifoldNondegenerateCriticalPoint.exists_projection_exponential_bounds_neg_mgradient`)
   and positive definite on the coordinates of positive weight.
   `unstableTangentChartEquiv_apply`.

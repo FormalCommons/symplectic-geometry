@@ -8,8 +8,10 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import TauCeti.Dynamics.Flow.Stable
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
+public import TauCeti.Geometry.Manifold.Morse.Hessian
 public import TauCeti.LinearAlgebra.Orientation.Line
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
+import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 
 /-!
@@ -38,6 +40,14 @@ orient the Morse complex: by the orientations of the unstable manifolds at the c
 
 * `SymplecticGeometry.finrank_unstableTangent`: at a nondegenerate critical point `p`, the
   unstable tangent space has dimension the Morse index of `p`.
+* `SymplecticGeometry.criticalHessian_apply_self_neg_of_mem_unstableTangent`: at a nondegenerate
+  critical point `p`, the critical Hessian of `f` is negative definite on the unstable tangent
+  space. At `p` that space is the kernel of the projection of an exponential dichotomy of the
+  linearization of `-∇f`
+  (`SymplecticGeometry.span_mtangentConeAt_unstableSet_negGradientFlow_eq_ker`), on which the
+  Hessian of `f` read in the chart at `p` is negative definite
+  (`fderiv_fderiv_apply_self_neg_of_mem_ker_of_neg_mgradient`, in the namespace
+  `TauCeti.IsManifoldNondegenerateCriticalPoint`).
 
 ## References
 
@@ -49,7 +59,7 @@ orient the Morse complex: by the orientations of the unstable manifolds at the c
 
 public section
 
-open Module TauCeti
+open Module TauCeti TauCeti.Manifold
 open Bundle
 open scoped Manifold ContDiff
 
@@ -81,6 +91,27 @@ theorem finrank_unstableTangent {p : M} (hp : IsManifoldNondegenerateCriticalPoi
   rw [unstableTangent_def]
   exact finrank_span_mtangentConeAt_unstableSet_negGradientFlow g hf hp
     (Flow.self_mem_unstableSet_iff.2 (negGradientFlow_eq_self g hf hp.mem_criticalPoints))
+
+variable {g hf} in
+/-- **The Hessian is negative definite on the unstable tangent space.** At a nondegenerate critical
+point `p` of `f`, the critical Hessian of `f` is negative at `(v, v)` for every nonzero vector `v`
+of the unstable tangent space of the negative gradient flow, for any smooth metric `g`. -/
+theorem criticalHessian_apply_self_neg_of_mem_unstableTangent {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {v : TangentSpace 𝓘(ℝ, E) p}
+    (hv : v ∈ unstableTangent g hf p) (hv0 : v ≠ 0) :
+    criticalHessian 𝓘(ℝ, E) f p v v < 0 := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  let A : E →L[ℝ] E :=
+    LinearMap.toContinuousLinearMap (vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
+  obtain ⟨P, hP, hAP, K, α, -, hα, hs, hu⟩ :=
+    hp.exists_projection_exponential_bounds_neg_mgradient g (A := A) rfl
+  -- At `p`, the unstable tangent space is the kernel of `P`, the unstable subspace of `A`.
+  rw [unstableTangent_def,
+    span_mtangentConeAt_unstableSet_negGradientFlow_eq_ker g hf hp rfl hP hAP hα hs hu] at hv
+  rw [criticalHessian_apply_eq_fderiv_fderiv]
+  -- `tangentSpaceCastModel 𝓘(ℝ, E) p` is the identity of `E`, which Tau Ceti states only by `rfl`.
+  exact hp.fderiv_fderiv_apply_self_neg_of_mem_ker_of_neg_mgradient g rfl hP hAP
+    (by exact_mod_cast hα) hs hu hv hv0
 
 /-- The **orientation line** of `p` with coefficients in `R`: the orientation line of the unstable
 tangent space at `p`, for orientations indexed by `Fin` of the Morse index. Its elements are the
