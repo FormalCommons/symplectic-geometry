@@ -39,6 +39,9 @@ result then follows from `CategoryTheory.Functor.latchingMapArrowIso` and
 * `FlowModule.iicDiagramProdIso W empty h s₁ s₂`: the external product of
   `W.iicDiagram empty s₁` and `W.iicDiagram empty s₂` is the restriction of the diagram below the
   product along `FlowModule.iicProdEmbedding`, by `FlowModule.totalObjProdIso`.
+* `FlowModule.hasColimit_latchingDiagram_iicDiagram_strataProdMk W empty h s₁ s₂`: the latching
+  object of `W` at the product stratum exists when those at `s₁` and `s₂` do and tensoring
+  preserves the colimits that define them.
 * `FlowModule.stratumLatchingMapProdIso W empty h s₁ s₂`: the latching map of `W` at the product
   stratum is isomorphic, as an arrow, to the pushout-product of the latching maps at `s₁` and
   `s₂`, by `FlowModule.totalObjProdIso` on targets
@@ -157,17 +160,31 @@ variable [HasPushouts C] (h : t.IsProd t₁ t₂) (s₁ : W.strata empty t₁) (
   [HasColimit ((W.iicDiagram empty s₂).latchingDiagram ⊤)]
   [∀ X, PreservesColimit ((W.iicDiagram empty s₁).latchingDiagram ⊤) (tensorRight X)]
   [∀ X, PreservesColimit ((W.iicDiagram empty s₂).latchingDiagram ⊤) (tensorLeft X)]
-  [HasColimit ((W.iicDiagram empty (strataProdMk h s₁ s₂)).latchingDiagram ⊤)]
+
+/-- The latching object of a flow module `W` at the product `Stratum.prod h s₁ s₂` of strata of
+`W` exists when those at `s₁` and at `s₂` do, tensoring on the right preserves the colimit
+defining the one at `s₁`, and tensoring on the left that at `s₂`: along
+`FlowModule.iicDiagramProdIso`, its diagram is that of the external product of the diagrams below
+`s₁` and `s₂`, which has a colimit by
+`CategoryTheory.Functor.hasColimit_latchingDiagram_externalProductDiagram`. -/
+lemma hasColimit_latchingDiagram_iicDiagram_strataProdMk :
+    HasColimit ((W.iicDiagram empty (strataProdMk h s₁ s₂)).latchingDiagram ⊤) :=
+  Functor.hasColimit_latchingDiagram_of_iso (iicProdEmbedding h s₁ s₂)
+    (iicProdEmbedding_top h s₁ s₂) (fun r _ ↦ exists_iicProdEmbedding_eq h s₁ s₂ r)
+    (W.iicDiagramProdIso empty h s₁ s₂)
 
 /-- The latching map of a flow module `W` at the product `Stratum.prod h s₁ s₂` of strata of `W`
 is isomorphic, as an arrow, to the pushout-product of the latching maps of `W` at `s₁` and at
 `s₂` [Pardon2016, §7.4], when tensoring on the right preserves the colimit defining the latching
-object at `s₁`, and tensoring on the left that at `s₂`; the latching object at the product is
-assumed to exist, as it does when `C` has the colimits. On targets the isomorphism is
-`FlowModule.totalObjProdIso h s₁ s₂` (`FlowModule.stratumLatchingMapProdIso_hom_right`). -/
+object at `s₁`, and tensoring on the left that at `s₂`; the latching object at the product
+then exists by `FlowModule.hasColimit_latchingDiagram_iicDiagram_strataProdMk`. On targets the
+isomorphism is `FlowModule.totalObjProdIso h s₁ s₂`
+(`FlowModule.stratumLatchingMapProdIso_hom_right`). -/
 noncomputable def stratumLatchingMapProdIso :
+    haveI := W.hasColimit_latchingDiagram_iicDiagram_strataProdMk empty h s₁ s₂
     Arrow.mk (W.stratumLatchingMap empty (strataProdMk h s₁ s₂)) ≅
       (Arrow.mk (W.stratumLatchingMap empty s₁) □ Arrow.mk (W.stratumLatchingMap empty s₂)) :=
+  haveI := W.hasColimit_latchingDiagram_iicDiagram_strataProdMk empty h s₁ s₂
   (Functor.latchingMapArrowIso (iicProdEmbedding h s₁ s₂) (iicProdEmbedding_top h s₁ s₂)
       (fun r _ ↦ exists_iicProdEmbedding_eq h s₁ s₂ r) (W.iicDiagramProdIso empty h s₁ s₂)).symm ≪≫
     Functor.externalProductLatchingMapIso _ _
@@ -176,6 +193,7 @@ noncomputable def stratumLatchingMapProdIso :
 lemma stratumLatchingMapProdIso_hom_right :
     (W.stratumLatchingMapProdIso empty h s₁ s₂).hom.right =
       (W.totalObjProdIso h s₁.val s₂.val).hom := by
+  have := W.hasColimit_latchingDiagram_iicDiagram_strataProdMk empty h s₁ s₂
   rw [stratumLatchingMapProdIso, Iso.trans_hom, Iso.symm_hom, Arrow.comp_right,
     Functor.latchingMapArrowIso_inv_right, Functor.externalProductLatchingMapIso_hom_right]
   exact (Category.comp_id _).trans
@@ -185,6 +203,7 @@ lemma stratumLatchingMapProdIso_hom_right :
 lemma stratumLatchingMapProdIso_inv_right :
     (W.stratumLatchingMapProdIso empty h s₁ s₂).inv.right =
       (W.totalObjProdIso h s₁.val s₂.val).inv := by
+  have := W.hasColimit_latchingDiagram_iicDiagram_strataProdMk empty h s₁ s₂
   rw [stratumLatchingMapProdIso, Iso.trans_inv, Iso.symm_inv, Arrow.comp_right,
     Functor.latchingMapArrowIso_hom_right, Functor.externalProductLatchingMapIso_inv_right]
   exact (Category.id_comp _).trans
