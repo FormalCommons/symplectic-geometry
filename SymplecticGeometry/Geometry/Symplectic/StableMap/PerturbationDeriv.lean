@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The derivative of a perturbation term and the vertical linearization are linear in the variation
