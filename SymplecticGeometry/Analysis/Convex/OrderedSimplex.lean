@@ -66,7 +66,10 @@ one (`simplexCoordsToBary_baryToSimplexCoords`,
 `baryToSimplexCoords_simplexCoordsToBary`), by `TauCeti.sum_Iic_tupleSpacings` and the
 injectivity of `TauCeti.partialSumsLinearEquiv`. They exchange `orderPolytope (Fin n)` and the
 nonnegative weights of sum one (`simplexCoordsToBary_nonneg`,
-`sum_simplexCoordsToBary`, `baryToSimplexCoords_mem_orderPolytope`).
+`sum_simplexCoordsToBary`, `baryToSimplexCoords_mem_orderPolytope`). Normalizing the squares
+of the coordinates of a nonzero `z : Fin (n + 1) → ℝ` gives such weights, so the simplex is the
+image of a compact set by a map defined and smooth on an open neighbourhood of that set
+(`exists_contDiffOn_mapsTo_surjOn_orderPolytope`).
 
 So the simplex is the convex hull of its vertices (`convexHull_range_simplexVertex`), and the
 barycentric coordinates give a homeomorphism `orderPolytopeHomeomorphStdSimplex n` with Mathlib's
@@ -121,6 +124,12 @@ trajectories.
 * `simplexFaceRetract k`, which inverts `simplexCoordsMap k.succAbove` on its image;
 * `simplexBoundaryExtension g`, with `simplexExtCoeff`, `simplexExtFace` and `simplexExtMap`;
 * `simplexBoundaryExtensionFamily G`, the same formula for families with a parameter.
+
+## Main results
+
+* `exists_contDiffOn_mapsTo_surjOn_orderPolytope`: some `φ`, smooth on an open `U` of
+  `Fin (n + 1) → ℝ`, sends `U` into the simplex `orderPolytope (Fin n)` and a compact subset of
+  `U` onto it.
 
 ## References
 
@@ -849,6 +858,44 @@ theorem contDiff_simplexExtMap (j : SimplexExtIndex n) {k : WithTop ℕ∞} :
 theorem mapsTo_simplexExtMap (j : SimplexExtIndex n) :
     MapsTo (simplexExtMap j) (orderPolytope (Fin (n + 1))) (orderPolytope (Fin n)) :=
   (mapsTo_simplexFaceRetract _).comp (mapsTo_simplexCoordsMap _)
+
+/-- **The simplex is a smooth image of a compact set in an open set.** There are an open set `U`
+of `Fin (n + 1) → ℝ`, a compact set `C ⊆ U` and a map `φ`, smooth on `U`, that maps `U` into the
+simplex `orderPolytope (Fin n)` and `C` onto it. The map is
+`z ↦ baryToSimplexCoords n (z_i ^ 2 / ∑ⱼ z_j ^ 2)` on the nonzero `z`, and `C` is the set of
+square roots of the barycentric coordinates of the points of the simplex. -/
+theorem exists_contDiffOn_mapsTo_surjOn_orderPolytope (n : ℕ) :
+    ∃ (U C : Set (Fin (n + 1) → ℝ)) (φ : (Fin (n + 1) → ℝ) → Fin n → ℝ), IsOpen U ∧ C ⊆ U ∧
+      IsCompact C ∧ ContDiffOn ℝ (⊤ : ℕ∞) φ U ∧ MapsTo φ U (orderPolytope (Fin n)) ∧
+      SurjOn φ C (orderPolytope (Fin n)) := by
+  set U : Set (Fin (n + 1) → ℝ) := {z | ∑ j, z j ^ 2 ≠ 0}
+  set r : (Fin n → ℝ) → Fin (n + 1) → ℝ := fun b i ↦ √(simplexCoordsToBary n b i)
+  set φ : (Fin (n + 1) → ℝ) → Fin n → ℝ :=
+    fun z ↦ baryToSimplexCoords n fun i ↦ z i ^ 2 / ∑ j, z j ^ 2
+  have hr (b : Fin n → ℝ) (hb : b ∈ orderPolytope (Fin n)) :
+      (fun i ↦ r b i ^ 2) = simplexCoordsToBary n b :=
+    funext fun i ↦ Real.sq_sqrt (simplexCoordsToBary_nonneg hb i)
+  have hrsum (b : Fin n → ℝ) (hb : b ∈ orderPolytope (Fin n)) : ∑ j, r b j ^ 2 = 1 := by
+    rw [show ∑ j, r b j ^ 2 = ∑ j, simplexCoordsToBary n b j from
+      sum_congr rfl fun j _ ↦ congrFun (hr b hb) j, sum_simplexCoordsToBary]
+  refine ⟨U, r '' orderPolytope (Fin n), φ, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact isOpen_ne_fun (by fun_prop) continuous_const
+  · rintro _ ⟨b, hb, rfl⟩
+    simp only [U, mem_ofPred_eq, hrsum b hb]
+    exact one_ne_zero
+  · exact isCompact_orderPolytope.image (continuous_pi fun i ↦
+      ((continuous_apply i).comp (simplexCoordsToBary n).continuous_of_finiteDimensional).sqrt)
+  · refine (LinearMap.toContinuousLinearMap (baryToSimplexCoords n)).contDiff.comp_contDiffOn ?_
+    refine contDiffOn_pi.2 fun i ↦ ?_
+    exact ContDiffOn.div (by fun_prop) (by fun_prop) fun z hz ↦ hz
+  · intro z hz
+    refine baryToSimplexCoords_mem_orderPolytope (fun i ↦ by positivity) ?_
+    rw [← sum_div]
+    exact div_self hz
+  · rintro b hb
+    refine ⟨r b, mem_image_of_mem r hb, ?_⟩
+    simp only [φ, hrsum b hb, div_one]
+    rw [hr b hb, baryToSimplexCoords_simplexCoordsToBary]
 
 variable {F : Type*} [AddCommGroup F] [Module ℝ F]
 

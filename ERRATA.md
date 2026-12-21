@@ -4691,6 +4691,38 @@ Palais1960.
 - **Compared with:** [Pardon2016], arXiv 1309.2370v6, Lemma 7.4.7.
 - **Issue:** #19982.
 
+### Pardon's Lemma 8.1.4 through the transfer and duality in the top degree
+
+- **Kind:** `difference`.
+- **Where:** [Pardon2016], §8.1, Lemma 8.1.4 (equivariant local homology
+  of an $S^1$-manifold at an orbit), which the docstrings of
+  `SymplecticGeometry.circleChains_localHomology_orbit` and
+  `SymplecticGeometry.circleChainsOrbitIsoCechCohomology`
+  (`Topology/ImplicitAtlas/Circle/Orbit.lean`) credit.
+- **Difference:** for a $d$-manifold $M$, almost free near $p$, with
+  $\#(S^1)_p$ a unit of $R$, Pardon shows that
+  $H^{S^1}_\bullet(M, M\setminus S^1p)$ vanishes outside degree $d-1$ and
+  gives a canonical isomorphism from it in degree $d-1$ onto
+  $H^1(S^1p;\mathfrak o_M)$. His proof splits the Gysin sequence and goes
+  through $\pi_*: H_{d-1}(M, M\setminus S^1p)\to H^{S^1}_{d-1}$, using that
+  both $\pi_*$ and $\pi^!: H^{S^1}_{d-1}\to H_d$ are isomorphisms there.
+  The library asks only that the stabilizer of $p$ be finite. It proves
+  the vanishing, and that the transfer `circleChains.transfer` ($\pi^!$) is
+  an isomorphism onto $H_{j+1}(M, M\setminus O;R)$ for $j+2\ne d$
+  (`circleChains_localHomology_orbit`). In degree $d-1$ its isomorphism
+  `circleChainsOrbitIsoCechCohomology` goes onto the Čech group
+  $\check H^0$ of `onePointOrientationSheaf E O R` on `OnePoint O`, through
+  the transfer onto $H_d(M, M\setminus O;R)$ and duality in degree $d$
+  (`localHomologyIsoCompactCoverCechCohomology_of_boundaryless_cechCohomology`).
+  The two targets are isomorphic, but the maps differ: the library does not
+  state that $\pi_*$ is an isomorphism in degree $d-1$, and has no form
+  with $H^1$ of the orbit. The route through $\pi^!$ and $\check H^0$ is
+  the one that `design/circle-implicit-atlases.md` (§`Circle/Orbit.lean`)
+  names.
+- **Compared with:** [Pardon2016], the LaTeX source of the arXiv e-print
+  1309.2370v6, Lemma 8.1.4.
+- **Issue:** #20784.
+
 ### Rescaling in Lemma 12.1 (i) and Corollary 12.3 (i) only by factors that do not decrease
 
 - **Kind:** `difference`.

@@ -36,6 +36,13 @@ so that the chain maps of `f` and `g` are quasi-isomorphisms
 (`TopPair.quasiIso_singularChainComplexMap`). This is the chain-level form of Tau Ceti's
 `TopPair.isIso_singularHomologyMap`, which gives the isomorphisms on relative homology.
 
+For a pair `P = (X, A)`, a contractible space `Y` and a point `y` of `Y`, the projection
+`TopPair.prodRightFst` from Tau Ceti's product pair `TopPair.prodRight` and its section
+`TopPair.prodRightSection` at `y` are inverse homotopy equivalences of pairs, through
+`TopPair.prodRightHomotopy` (all three in `SymplecticGeometry/Topology/Category/TopPair.lean`).
+So their relative singular chain maps are inverse chain homotopy equivalences
+(`TopPair.prodRightSingularChainComplexHomotopyEquiv`), and both are quasi-isomorphisms.
+
 ## References
 
 * [S. Eilenberg, N. Steenrod, *Foundations of Algebraic Topology*][EilenbergSteenrod1952],
@@ -135,6 +142,50 @@ theorem quasiIso_singularChainComplexMap [CategoryWithHomology C] (f : P ⟶ P')
     (H : Homotopy (f ≫ g) (𝟙 P)) (H' : Homotopy (g ≫ f) (𝟙 P')) (R : C) :
     QuasiIso (singularChainComplexMap f R) :=
   (singularChainComplexHomotopyEquiv f g H H' R).quasiIso_hom
+
+section prodRight
+
+variable (P) (Y : TopCat.{w})
+
+/-- **The projection of the product of a pair with a contractible space is a chain homotopy
+equivalence.** For a pair `P = (X, A)`, a contractible space `Y` and a point `y` of `Y`, the
+relative singular chain map of the projection `(X × Y, A × Y) ⟶ (X, A)`, with coefficients in
+`R`, is a chain homotopy equivalence, with inverse the chain map of the section `x ↦ (x, y)`. -/
+noncomputable def prodRightSingularChainComplexHomotopyEquiv [ContractibleSpace Y] (y : Y)
+    (R : C) :
+    HomotopyEquiv ((P.prodRight Y).singularChainComplex R) (P.singularChainComplex R) :=
+  singularChainComplexHomotopyEquiv (P.prodRightFst Y) (P.prodRightSection Y y)
+    (P.prodRightHomotopy Y y) (.ofEq (P.prodRightSection_comp_prodRightFst Y y)) R
+
+@[simp]
+theorem prodRightSingularChainComplexHomotopyEquiv_hom [ContractibleSpace Y] (y : Y) (R : C) :
+    (P.prodRightSingularChainComplexHomotopyEquiv Y y R).hom =
+      singularChainComplexMap (P.prodRightFst Y) R :=
+  singularChainComplexHomotopyEquiv_hom _ _ _ _ R
+
+@[simp]
+theorem prodRightSingularChainComplexHomotopyEquiv_inv [ContractibleSpace Y] (y : Y) (R : C) :
+    (P.prodRightSingularChainComplexHomotopyEquiv Y y R).inv =
+      singularChainComplexMap (P.prodRightSection Y y) R :=
+  singularChainComplexHomotopyEquiv_inv _ _ _ _ R
+
+/-- The projection `(X × Y, A × Y) ⟶ (X, A)`, for a contractible space `Y`, induces a
+quasi-isomorphism of relative singular chains. -/
+theorem quasiIso_singularChainComplexMap_prodRightFst [CategoryWithHomology C]
+    [ContractibleSpace Y] (R : C) :
+    QuasiIso (singularChainComplexMap (P.prodRightFst Y) R) := by
+  rw [← P.prodRightSingularChainComplexHomotopyEquiv_hom Y (Classical.arbitrary Y)]
+  exact HomotopyEquiv.quasiIso_hom _
+
+/-- The section `x ↦ (x, y)` of the projection `(X × Y, A × Y) ⟶ (X, A)`, for a contractible space
+`Y`, induces a quasi-isomorphism of relative singular chains. -/
+theorem quasiIso_singularChainComplexMap_prodRightSection [CategoryWithHomology C]
+    [ContractibleSpace Y] (y : Y) (R : C) :
+    QuasiIso (singularChainComplexMap (P.prodRightSection Y y) R) := by
+  rw [← P.prodRightSingularChainComplexHomotopyEquiv_inv Y y]
+  exact HomotopyEquiv.quasiIso_inv _
+
+end prodRight
 
 end TopPair
 
