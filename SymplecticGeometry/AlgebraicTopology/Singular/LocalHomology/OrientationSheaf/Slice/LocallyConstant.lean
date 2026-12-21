@@ -94,7 +94,7 @@ theorem isLocallyConstantIn_pushforward_pullback_orientationSheaf :
     letI := h.chartedSpace
     haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
     ((TopCat.Sheaf.pushforward (ModuleCat.{w} k)
-        (Opens.inclusion' (X := TopCat.of C) (I'.interiorOpens C))).obj
+        (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C)))).obj
       ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
         ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
           (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior T) E)))).IsLocallyConstantIn
@@ -104,7 +104,7 @@ theorem isLocallyConstantIn_pushforward_pullback_orientationSheaf :
   have := ChartedSpace.locallyCompactSpace E (I.interior T)
   refine I'.isLocallyConstantIn_pushforward_interior _ fun x ↦ ?_
   let O : Opens (TopCat.of (I.interior T)) :=
-    (Opens.map (Opens.inclusion' (X := TopCat.of T) (I.interiorOpens T))).obj
+    (Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior T)))).obj
       ⟨(chartAt H (x : T)).source, (chartAt H (x : T)).open_source⟩
   let i' : TopCat.of (I'.interior C) ⟶ TopCat.of (I.interior T) := TopCat.ofHom h.interiorInclusion
   let g : TopCat.of ((Opens.map i').obj O) ⟶ TopCat.of O :=

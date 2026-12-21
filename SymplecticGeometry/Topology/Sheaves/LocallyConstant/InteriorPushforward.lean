@@ -55,24 +55,24 @@ constant with value `A`. -/
 theorem isLocallyConstantIn_pushforward_interior
     (G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of (I.interior M)))
     (hG : ∀ x : M, ∃ U : Opens (TopCat.of M), x ∈ U ∧
-      Nonempty (((Opens.map (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj
+      Nonempty (((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj
           U).sheafRestrict.obj G ≅
         (constantSheaf (Opens.grothendieckTopology (TopCat.of ((Opens.map
-          (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj U)))
+          (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj U)))
           (ModuleCat.{w} k)).obj
           (ModuleCat.of k A))) :
     ((TopCat.Sheaf.pushforward (ModuleCat.{w} k)
-        (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj G).IsLocallyConstantIn
+        (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj G).IsLocallyConstantIn
       (Opens.grothendieckTopology (TopCat.of M))
       (ObjectProperty.singleton (ModuleCat.of k A)).isoClosure := by
   rw [Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff']
   intro x
   obtain ⟨U, hxU, ⟨e⟩⟩ := hG x
   let ι : TopCat.of (I.interior M) ⟶ TopCat.of M :=
-    Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M)
+    TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M))
   let g : TopCat.of ((Opens.map ι).obj U) ⟶ TopCat.of U :=
     TopCat.ofHom (ι.hom.restrictPreimage U)
-  have hι : IsOpenEmbedding ι := Opens.isOpenEmbedding (X := TopCat.of M) (I.interiorOpens M)
+  have hι : IsOpenEmbedding ι := I.isOpenEmbedding_subtypeVal_interior M
   have hrange : Set.range ι = I.interior M := Subtype.range_val
   -- `U ∩ M°` is dense in `U`, and the points of `U` have arbitrarily small neighbourhoods whose
   -- interior points form a preconnected set, so locally constant functions extend from `U ∩ M°`
