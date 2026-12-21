@@ -258,9 +258,10 @@ of `Y`, the product of the closed strata of `s` and `t`, with the subspace `A ×
 for the unions `A` and `B` of the closed strata below `s` and `t`, read in the closed strata, is
 isomorphic to the pair of the closed stratum of `(s, t)` in the product of cells and the union of
 the closed strata below `(s, t)`. On ambient spaces it is `(x, y) ↦ (x, y)`
-(`SymplecticGeometry.PLCell.prodClosedStratumPairIso_hom_fst_apply`). The source is the pair that
-`TopCat.singularHomologyCrossRelPair` takes as its target for the pairs `X.closedStratumPair s`
-and `Y.closedStratumPair t`, up to `TopPair.ofSubsetPreimageValIso`. -/
+(`SymplecticGeometry.PLCell.prodClosedStratumPairIso_hom_fst_apply`). The source is the target of
+`TopCat.singularHomologyCrossRelPair` for the pairs `TopPair.ofSubset A` and `TopPair.ofSubset B`,
+which are `X.closedStratumPair s` and `Y.closedStratumPair t` up to
+`TopPair.ofSubsetPreimageValIso`. -/
 def prodClosedStratumPairIso (s : X.Idx) (t : Y.Idx) :
     TopPair.ofSubset
         (fst (TopCat.of ↥(X.stratum ⁻¹' Iic s)) (TopCat.of ↥(Y.stratum ⁻¹' Iic t)) ⁻¹'
