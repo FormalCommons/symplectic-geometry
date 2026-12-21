@@ -88,9 +88,12 @@ cofinal among those of `x` in `X`.
 * `TopologicalSpace.Opens.sheafRestrictStalkIso`: for a point `x` of `U`, the stalk at `x` of the
   restriction of a sheaf to `U` is isomorphic to its stalk at `x`, compatibly with germs
   (`germ_sheafRestrictStalkIso_hom`, `germ_sheafRestrictStalkIso_inv`) and naturally in the sheaf
-  (`sheafRestrictStalkIso_hom_naturality`). Read through it, a morphism of the restrictions of
-  two sheaves to `U` acts on germs as it acts on stalks
-  (`app_comp_germ_eq_germ_comp_stalkFunctor_map`).
+  (`sheafRestrictStalkIso_hom_naturality`).
+* `TopologicalSpace.Opens.sheafRestrictStalkMap`: the map on stalks at a point of `U` induced by a
+  morphism of the restrictions of two sheaves to `U`, read through `sheafRestrictStalkIso`. It
+  acts on germs as the morphism acts on sections (`germ_sheafRestrictStalkMap`), and for the
+  restriction of a morphism of sheaves on `X` it is the stalk map of that morphism
+  (`sheafRestrictStalkMap_sheafRestrict_map`).
 * `CategoryTheory.Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff`: a sheaf on `X` is
   locally constant, in the sense of Tau Ceti's `CategoryTheory.Sheaf.IsLocallyConstantIn`, if and
   only if every point has an open neighbourhood `U` on which its restriction is isomorphic to the
@@ -597,24 +600,48 @@ theorem sheafRestrictStalkIso_hom_naturality {F G : X.Sheaf C} (φ : F ⟶ G) (x
   exact (TopCat.Presheaf.stalkFunctor_map_germ (U.isOpenEmbedding_ofHom_val.functor.obj W) (x : X)
     ⟨x, hx, rfl⟩ φ.hom).symm
 
+/-- The map on stalks at a point `x` of `U` induced by a morphism `φ` of the restrictions of `F`
+and `G` to `U`, read as a map from the stalk of `F` at `x` to the stalk of `G` at `x` through
+the isomorphisms `sheafRestrictStalkIso`. -/
+noncomputable def sheafRestrictStalkMap {F G : X.Sheaf C}
+    (φ : U.sheafRestrict.obj F ⟶ U.sheafRestrict.obj G) (x : U) :
+    F.presheaf.stalk (x : X) ⟶ G.presheaf.stalk (x : X) :=
+  (U.sheafRestrictStalkIso F x).inv ≫
+    (TopCat.Presheaf.stalkFunctor C (X := TopCat.of U) x).map φ.hom ≫
+      (U.sheafRestrictStalkIso G x).hom
+
+theorem sheafRestrictStalkMap_def {F G : X.Sheaf C}
+    (φ : U.sheafRestrict.obj F ⟶ U.sheafRestrict.obj G) (x : U) :
+    U.sheafRestrictStalkMap φ x =
+      (U.sheafRestrictStalkIso F x).inv ≫
+        (TopCat.Presheaf.stalkFunctor C (X := TopCat.of U) x).map φ.hom ≫
+          (U.sheafRestrictStalkIso G x).hom :=
+  (rfl)
+
 /-- For a morphism `φ` of the restrictions of `F` and `G` to `U` and an open `V` of `U`, the
-component of `φ` at `V` followed by the germ of `G` at a point `x` of the image of `V` in `X` is
-the germ of `F` at `x` followed by the map on stalks at `x` induced by `φ`, read through
-`sheafRestrictStalkIso`. -/
-@[reassoc]
-theorem app_comp_germ_eq_germ_comp_stalkFunctor_map {F G : X.Sheaf C}
+germ of `F` at a point `x` of the image of `V` in `X` followed by `sheafRestrictStalkMap φ x` is
+the component of `φ` at `V` followed by the germ of `G` at `x`. -/
+@[reassoc (attr := simp)]
+theorem germ_sheafRestrictStalkMap {F G : X.Sheaf C}
     (φ : U.sheafRestrict.obj F ⟶ U.sheafRestrict.obj G) (V : Opens U) (x : U)
     (hx : (x : X) ∈ U.isOpenEmbedding_ofHom_val.functor.obj V) :
-    φ.hom.app (op V) ≫ G.presheaf.germ (U.isOpenEmbedding_ofHom_val.functor.obj V) x hx =
-      F.presheaf.germ (U.isOpenEmbedding_ofHom_val.functor.obj V) x hx ≫
-        (U.sheafRestrictStalkIso F x).inv ≫
-          (TopCat.Presheaf.stalkFunctor C (X := TopCat.of U) x).map φ.hom ≫
-            (U.sheafRestrictStalkIso G x).hom := by
-  rw [germ_sheafRestrictStalkIso_inv_assoc]
+    F.presheaf.germ (U.isOpenEmbedding_ofHom_val.functor.obj V) x hx ≫
+        U.sheafRestrictStalkMap φ x =
+      φ.hom.app (op V) ≫ G.presheaf.germ (U.isOpenEmbedding_ofHom_val.functor.obj V) x hx := by
+  rw [sheafRestrictStalkMap_def, germ_sheafRestrictStalkIso_inv_assoc]
   -- `exact` rather than `rw`: the opens of `X` in the germs of `G` are images under the open
   -- embedding with the topology of `U` given in two ways that agree only up to unfolding
-  exact ((TopCat.Presheaf.stalkFunctor_map_germ_assoc _ _ _ _ _).trans
-    (congr_arg _ (germ_sheafRestrictStalkIso_hom U G V _ _))).symm
+  exact (TopCat.Presheaf.stalkFunctor_map_germ_assoc _ _ _ _ _).trans
+    (congr_arg _ (germ_sheafRestrictStalkIso_hom U G V _ _))
+
+/-- For a morphism `f : F ⟶ G` of sheaves on `X` and a point `x` of `U`, the stalk map at `x` of
+the restriction of `f` to `U`, read through `sheafRestrictStalkIso`, is the stalk map of `f` at
+`x`. -/
+@[simp]
+theorem sheafRestrictStalkMap_sheafRestrict_map {F G : X.Sheaf C} (f : F ⟶ G) (x : U) :
+    U.sheafRestrictStalkMap (U.sheafRestrict.map f) x =
+      (TopCat.Presheaf.stalkFunctor C (x : X)).map f.hom := by
+  rw [sheafRestrictStalkMap_def, sheafRestrictStalkIso_hom_naturality, Iso.inv_hom_id_assoc]
 
 end Stalks
 

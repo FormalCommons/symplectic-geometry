@@ -654,6 +654,17 @@ theorem IsTransverse.mfderiv_mfderivEquivQuotient_symm_mk_sub_mem_range
       (mfderiv p.J I p.ι y).range :=
   LinearMap.apply_equivQuotientOfCodisjointRange_symm_mk_sub_mem _ _ w
 
+/-- A tangent vector `a` of the normalization at `z` whose image under the differential of `u`,
+plus a vector `w` of the tangent space of `M` at `u z`, is tangent to `D` (it lies in the image
+of the differential of `p.ι` at `y`) is minus the inverse of the transversality isomorphism
+`IsTransverse.mfderivEquivQuotient` applied to the class of `w`. -/
+theorem IsTransverse.eq_neg_mfderivEquivQuotient_symm_mk_of_add_mem (h : IsTransverse m u D)
+    {z : Σ i, X i} {p : Divisor.Parametrization I M} (hp : range p.ι = D.carrier) {y : p.N}
+    (hy : p.ι y = u z) {a : TangentSpace 𝓘(ℝ, ℂ) z} {w : TangentSpace I (u z)}
+    (haw : mfderiv 𝓘(ℝ, ℂ) I u z a + w ∈ (mfderiv p.J I p.ι y).range) :
+    a = -(h.mfderivEquivQuotient hp hy).symm (Submodule.Quotient.mk w) :=
+  LinearMap.eq_neg_equivQuotientOfCodisjointRange_symm_mk_of_add_mem _ _ haw
+
 /-! ### Invariance under isomorphisms of curves -/
 
 section Invariance

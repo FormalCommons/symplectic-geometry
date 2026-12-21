@@ -19,7 +19,8 @@ the support exactly when one of its strata has factors whose objects are all not
 ## Main definitions and results
 
 * `FlowModule.strata W empty t`: the strata of `t` whose factors lie in the support of `W`, with
-  `FlowModule.mem_strata_iff`.
+  `FlowModule.mem_strata_iff`; whether a stratum is one depends only on its factors
+  (`FlowModule.mem_strata_iff_of_factors_eq`).
 * `FlowModule.isUpperSet_strata`: a stratum above a stratum of `W` is a stratum of `W`, since a
   merge applies a product map and an added vertex a face map to factors in the support
   (`Stratum.Step.mem_strata`); hence `FlowModule.top_mem_strata_iff` and
@@ -63,6 +64,22 @@ variable {W empty} {t : Triple P}
 /-- A stratum is a stratum of `W` when all of its factors lie in the support of `W`. -/
 lemma mem_strata_iff {s : Stratum t} :
     s ∈ W.strata empty t ↔ ∀ t' ∈ s.factors, t' ∈ W.support empty := Iff.rfl
+
+/-- Each factor of a stratum of `W` is in the support of `W`. -/
+lemma mem_support_of_mem_factors {s : Stratum t} (hs : s ∈ W.strata empty t) {u : Triple P}
+    (hu : u ∈ s.factors) : u ∈ W.support empty :=
+  mem_strata_iff.1 hs u hu
+
+/-- The single factor of a stratum of `W` is in the support of `W`. -/
+lemma mem_support_of_factors_eq_singleton {s : Stratum t} (hs : s ∈ W.strata empty t)
+    {u : Triple P} (e : s.factors = [u]) : u ∈ W.support empty :=
+  mem_support_of_mem_factors hs (by simp [e])
+
+/-- Two strata, possibly of different triples, with the same factors are both strata of `W` or
+both not. -/
+lemma mem_strata_iff_of_factors_eq {t' : Triple P} {s : Stratum t} {s' : Stratum t'}
+    (e : s.factors = s'.factors) : s ∈ W.strata empty t ↔ s' ∈ W.strata empty t' := by
+  rw [mem_strata_iff, mem_strata_iff, e]
 
 /-- One step of the order on strata, a merge or an added vertex, keeps the strata of `W`: the
 new factor is the target of a product map or of a face map from factors in the support. -/
