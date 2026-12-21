@@ -50,6 +50,13 @@ Tau Ceti's `TauCeti.SmoothBundleForm.contMDiffAt_eval₂`. Two cases follow:
   the tangent space at `y` (`Bundle.contMDiff_totalSpaceMk_comp` for the identity), through
   Mathlib's `contMDiff_equivTangentBundleProd_symm`.
 
+For a family of functions `f : N → M → F` that is jointly `C^(n+1)` within `S × M`, for a set `S`
+of parameters, the differentials `(p, x) ↦ d(f p)_x` are jointly `C^n` within `S × M`
+(`ContMDiffWithinAt.contMDiffWithinAt_totalSpaceMk_mvfderiv_uncurry`). The proof adapts that of
+Tau Ceti's `ContMDiffAt.contMDiffAt_totalSpaceMk_mvfderiv_uncurry`, the version at a point, with
+Mathlib's `ContMDiffWithinAt.mfderivWithin` in place of `ContMDiffAt.mfderiv`; since only the point
+of `M` is differentiated, `S` need not be open.
+
 ## References
 
 * [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
@@ -169,5 +176,45 @@ theorem contMDiff_apply_prodMk_zero_prodMk {E' H' N : Type*} [NormedAddCommGroup
         ((Bundle.contMDiff_totalSpaceMk_comp y (.id ℝ E')).comp contMDiff_snd))
 
 end TauCeti.SmoothForm
+
+section Parametric
+
+open Set
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+/-- **The differential of a family which is jointly `C^(n+1)` within `S × M` is jointly `C^n`
+there.** For a family of functions `f : N → M → F` which is jointly `C^(n+1)` within `S × M` at a
+point `q` with `q.1 ∈ S`, the differentials `(p, x) ↦ d(f p)_x`, as a map into the bundle of
+linear maps `TangentSpace I x →L[ℝ] F` lying over the projection `N × M → M`, are `C^n` within
+`S × M` at `q`. Only the point of `M` is differentiated, so `S` may be any set of parameters. -/
+theorem _root_.ContMDiffWithinAt.contMDiffWithinAt_totalSpaceMk_mvfderiv_uncurry
+    {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+    {J : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold J 1 N]
+    {n : WithTop ℕ∞} {f : N → M → F} {S : Set N} {q : N × M}
+    (hf : ContMDiffWithinAt (J.prod I) 𝓘(ℝ, F) (n + 1) (Function.uncurry f) (S ×ˢ univ) q)
+    (hq : q.1 ∈ S) :
+    ContMDiffWithinAt (J.prod I) (I.prod 𝓘(ℝ, E →L[ℝ] F)) n
+      (fun q : N × M ↦ TotalSpace.mk' (E →L[ℝ] F) (E := fun x : M ↦ TangentSpace I x →L[ℝ] F)
+        q.2 (mvfderiv I (f q.1) q.2)) (S ×ˢ univ) q := by
+  have hf' : ContMDiffWithinAt ((J.prod I).prod I) 𝓘(ℝ, F) (n + 1)
+      (fun p : (N × M) × M ↦ f p.1.1 p.2) ((S ×ˢ univ) ×ˢ univ) (q, q.2) :=
+    hf.comp (q, q.2) (ContMDiffAt.contMDiffWithinAt <| ContMDiff.contMDiffAt
+      ((contMDiff_fst.comp contMDiff_fst).prodMk contMDiff_snd))
+      fun _ (hp : _ ∈ (S ×ˢ univ) ×ˢ univ) ↦ mk_mem_prod hp.1.1 (mem_univ _)
+  have hd := hf'.mfderivWithin (f := fun p : N × M ↦ f p.1) (g := Prod.snd)
+    contMDiffWithinAt_snd ⟨hq, mem_univ _⟩ (mapsTo_univ _ _) le_rfl uniqueMDiffOn_univ
+  rw [contMDiffWithinAt_hom_bundle]
+  refine ⟨contMDiffWithinAt_snd, hd.congr (fun p _ ↦ ?_) ?_⟩ <;>
+  -- In the trivial bundle and in the tangent bundle of the model space `F`, the coordinate
+  -- changes are the identity, and `mvfderiv` is `mfderiv` read in `F`.
+  · simp only [ContinuousLinearMap.inCoordinates, Trivial.fiberBundle_trivializationAt',
+      Trivial.continuousLinearMapAt_trivialization, ContinuousLinearMap.id_comp,
+      inTangentCoordinates, TangentBundle.continuousLinearMapAt_model_space, mfderivWithin_univ]
+    rfl
+
+end Parametric
 
 end
