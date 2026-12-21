@@ -151,8 +151,9 @@ velocity `TauCeti.Manifold.curveVelocity` at `0` of the curve of values there
 multiplies its variation by `c` (`SymplecticGeometry.StableMap.variation_comp_mul`, from Tau
 Ceti's `TauCeti.Manifold.curveVelocity_comp_div`) and keeps a smooth family smooth
 (`SymplecticGeometry.StableMap.IsSmoothFamily.comp_mul`). Each `u t` of a smooth family is smooth
-on each component (`SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_apply`), and the
-restriction of a map smooth on each component to `C i` is the smooth map
+on each component (`SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_apply`), its value at
+each point is smooth in `t` (`SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_apply_left`),
+and the restriction of a map smooth on each component to `C i` is the smooth map
 `SymplecticGeometry.StableMap.componentMap`. On each component, the variation of a
 smooth family is a smooth section of the tangent bundle of `M` along `u 0`
 (`SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_variation`, from
@@ -947,10 +948,15 @@ theorem IsSmoothFamily.contMDiff_apply {u : ℝ → (Σ i, C i) → M} (hu : IsS
     (t : ℝ) (i : ι) : ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u t ⟨i, y⟩ :=
   ContMDiff.curry_right (f := fun t (y : C i) ↦ u t ⟨i, y⟩) (hu i)
 
+/-- Along a smooth family, the value at each point of the normalization is smooth in `t`. -/
+theorem IsSmoothFamily.contMDiff_apply_left {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u)
+    (z : Σ i, C i) : ContMDiff 𝓘(ℝ) I ∞ fun t ↦ u t z :=
+  ContMDiff.curry_left (f := fun t (y : C z.1) ↦ u t ⟨z.1, y⟩) (hu z.1)
+
 /-- Along a smooth family, the value at each point of the normalization is continuous in `t`. -/
 theorem IsSmoothFamily.continuous {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u)
     (z : Σ i, C i) : Continuous fun t ↦ u t z :=
-  (hu z.1).continuous.comp (continuous_id.prodMk continuous_const)
+  (hu.contMDiff_apply_left z).continuous
 
 /-- A smooth family is jointly continuous in the time and the point of the normalization. -/
 theorem IsSmoothFamily.continuous_uncurry {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u) :
@@ -1229,7 +1235,7 @@ example : ∃ η : Perturbation C ℝ (SmoothAlmostComplexStructure.ofComplexMan
         (((u 0 z).re * deriv e 0 + e 0 * (variation 𝓘(ℝ, ℂ) u z).re) •
           (Complex.conjCLE : ℂ →L[ℝ] ℂ)) 0 := by
     have huz : ContDiff ℝ ∞ fun t ↦ u t z :=
-      contMDiff_iff_contDiff.1 ((hu z.1).comp (contMDiff_id.prodMk contMDiff_const))
+      contMDiff_iff_contDiff.1 (hu.contMDiff_apply_left z)
     have h1 := (huz.differentiable (by simp) 0).hasDerivAt
     have h2 := Complex.reCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) h1
     have h3 := ((he.differentiable (by simp) 0).hasDerivAt.mul h2).smul_const

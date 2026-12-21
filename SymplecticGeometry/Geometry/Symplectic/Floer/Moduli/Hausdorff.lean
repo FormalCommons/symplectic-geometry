@@ -38,6 +38,16 @@ since graphs are compact, the image of the closure is the closure of the image. 
 sets under a continuous map depend continuously on them for the Vietoris topology
 (`Continuous.nonemptyCompacts_map`), which gives the continuity.
 
+This description also follows a sequence of points through forgetting marks. Forgetting marks is
+continuous on the universal curves and sends `toCurve` to `toCurve` of the marked trajectory with
+fewer marks (`MarkedTrajectory.forget_toCurve`); on the fibre over a stable tree `C` it is the
+contraction, and an isomorphism of trees does not move the points of the fibre
+(`StableCurve.TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph`). So if the points of the
+universal curve of points `zs i` of the domains of marked trajectories tend to the point of `z` in
+the fibre over `C`, then with only the marks along `e` kept they tend to the point of the image of
+`z` under the contraction and an isomorphism onto the marked domain of a limit
+(`MarkedTrajectory.tendsto_toCurve_restrictMarks`).
+
 The projection of the universal curve to the space of stable curves sends the graph of a class
 to the single point of its marked domain, `SymplecticGeometry.Floer.markedModuli.markedDomain`
 (`markedModuli.proj_fst_of_mem_graph`). So that point lies in an open set exactly when the graph
@@ -110,6 +120,9 @@ convergent sequences along open maps, `IsOpenMap.tendsto_nhds_iff_exists_lift`.
 
 ## Main results
 
+* `SymplecticGeometry.Floer.MarkedTrajectory.tendsto_toCurve_restrictMarks`: points of the
+  universal curve that tend to a point of the fibre over a stable tree give, with fewer marks,
+  points that tend to its image under the contraction and an isomorphism.
 * `SymplecticGeometry.Floer.MarkedTrajectory.graph_restrictMarks`: forgetting marks on the
   universal curves, times the identity of the target, carries the graph onto the graph of the
   marked trajectory with fewer marks.
@@ -226,6 +239,31 @@ theorem forget_toCurve (z : GluedCurve x.domain.data) :
   -- The marked domain of `x.restrictMarks e h` is `x.markedDomain.reindex (markLabelEmbedding e)`
   -- by definition (`markedDomain_restrictMarks`), and the proofs of stability are equal.
   rfl
+
+/-- **Points of the universal curve through the contraction.** Let `ys i` be marked trajectories
+with `k` extra marks whose kept marks along `e` are stable, let `C` be a stable tree, and let `f`
+be an isomorphism from `C` with the marks outside the range of `markLabelEmbedding e` forgotten
+to the marked domain of `x`. If the points `zs i` of the domains of `ys i` have images on the
+universal curve that tend to the point of `z` in the fibre over `C`, then their images for the
+marked trajectories with only the marks along `e` kept tend to `x.toCurve` at the image of `z`
+under the contraction `C.contraction (markLabelEmbedding e)` followed by `f`. -/
+theorem tendsto_toCurve_restrictMarks {m k : ℕ} {e : Fin m ↪ Fin k} {ι : Type*}
+    {l : Filter ι} {ys : ι → MarkedTrajectory σ p q k}
+    (hys : ∀ i, ((ys i).markedDomain.reindex (markLabelEmbedding e)).IsStable)
+    {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable} {x : MarkedTrajectory σ p q m}
+    (f : (C.forget (markLabelEmbedding e)).Iso x.markedDomain) {z : GluedCurve C.data}
+    {zs : ∀ i, GluedCurve (ys i).domain.data}
+    (hz : Filter.Tendsto (fun i ↦ (ys i).toCurve (zs i)) l (𝓝 (TreeCurve.fiberHomeomorph hC z))) :
+    Filter.Tendsto (fun i ↦ ((ys i).restrictMarks e (hys i)).toCurve (zs i)) l
+      (𝓝 (x.toCurve (f.toIso.gluedCurveHomeomorph (C.contraction (markLabelEmbedding e) z)))) := by
+  have h' : 3 ≤ Fintype.card (Option (Fin 2 ⊕ Fin m)) := by
+    rw [Fintype.card_option]
+    exact x.three_le_card.trans (Nat.le_succ _)
+  have h := ((continuous_forget (markLabelEmbedding e).optionMap h').tendsto _).comp hz
+  rw [TreeCurve.forget_fiberHomeomorph _ hC x.three_le_card h'] at h
+  rw [toCurve_def, TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph f
+    (C.isStable_forget _ x.three_le_card)]
+  exact h.congr fun i ↦ forget_toCurve (hys i) h' (zs i)
 
 variable [CompactSpace M] [T2Space M]
 

@@ -39,6 +39,8 @@ finite sets, where no complex and no dimension is fixed.
 * `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_map_of_strictMonoOn`: for a simplicial map that
   is strictly increasing on every face, it carries the chain map to `Finsupp.mapDomain` of the
   image of finite sets under the vertex map.
+* `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_map_inclusion`: in particular, the inclusion
+  into a larger complex does not change the function of a chain.
 * `PreAbstractSimplicialComplex.mem_and_card_of_mem_support_toFinsetFinsupp`: for a pre-complex
   `K`, the function of an `(n + 1)`-chain of `addSingletons ι K` is supported on the faces of `K`
   with `n + 2` elements.
@@ -183,6 +185,19 @@ theorem toFinsetFinsupp_map_of_strictMonoOn {κ : Type*} [LinearOrder κ]
   congr 1
   funext c
   exact RealizationCell.val_val_map c f _
+
+/-- The inclusion of `K` into a larger complex `L` does not change the function on finite sets of
+a chain. -/
+@[simp]
+theorem toFinsetFinsupp_map_inclusion {L : AbstractSimplicialComplex ι} (R : Type*) [Ring R]
+    (h : K.toPreAbstractSimplicialComplex ≤ L.toPreAbstractSimplicialComplex) {n : ℕ}
+    (z : OrderedSimplicialChain K R n) :
+    toFinsetFinsupp R n (map R (PreAbstractSimplicialComplex.SimplicialMap.inclusion h) n z) =
+      toFinsetFinsupp R n z := by
+  rw [toFinsetFinsupp_map_of_strictMonoOn R _ fun _ _ ↦ by
+    simpa only [PreAbstractSimplicialComplex.SimplicialMap.coe_inclusion] using strictMonoOn_id]
+  simp only [PreAbstractSimplicialComplex.SimplicialMap.coe_inclusion, Finset.image_id]
+  exact Finsupp.mapDomain_id
 
 end OrderedSimplicialChain
 

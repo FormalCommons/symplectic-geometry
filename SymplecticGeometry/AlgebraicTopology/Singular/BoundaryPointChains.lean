@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Basic
-import SymplecticGeometry.Algebra.Homology.HomotopyCofiber.Basic
-import SymplecticGeometry.AlgebraicTopology.Singular.ChainComplexFunctor
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldBoundaryPair
+public import SymplecticGeometry.Algebra.Homology.HomotopyCofiber.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.ChainComplexFunctor
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldBoundaryPair
 import SymplecticGeometry.Topology.Stratification.ManifoldBoundaryPair
 
 /-!
@@ -70,10 +70,21 @@ def homotopyCofiberBoundaryPointChainsMapHomologyIso
     (HomologicalComplex.homotopyCofiber (boundaryPointChainsMap p B R)).homology (k + 1) ≅
       (boundaryPointPair p B).singularHomology R k :=
   HomologicalComplex.homotopyCofiber.homologyIsoOfAcyclic _ (fun j ↦ ⟨j + 1, rfl⟩)
-    (by
-      rw [TopPair.singularChainComplexFunctor_obj_obj]
-      exact hM.acyclic_singularChainComplex_ofSubset_compl_singleton_of_mem R hp) (k + 1) k rfl ≪≫
+    (hM.acyclic_singularChainComplexFunctor_ofSubset_compl_singleton_of_mem R hp) (k + 1) k
+      rfl ≪≫
     TopPair.singularChainComplexFunctorHomologyIso _ R k
+
+/-- The isomorphism `homotopyCofiberBoundaryPointChainsMapHomologyIso` is
+`HomologicalComplex.homotopyCofiber.homologyIsoOfAcyclic`, the chains of `(M, M \ {p})` being
+acyclic, followed by `TopPair.singularChainComplexFunctorHomologyIso`. -/
+theorem homotopyCofiberBoundaryPointChainsMapHomologyIso_hom
+    (hM : TauCeti.IsManifoldBoundaryPair (univ : Set M) B d) (hp : p ∈ B) (k : ℕ) :
+    (homotopyCofiberBoundaryPointChainsMapHomologyIso R p B hM hp k).hom =
+      (HomologicalComplex.homotopyCofiber.homologyIsoOfAcyclic _ (fun j ↦ ⟨j + 1, rfl⟩)
+        (hM.acyclic_singularChainComplexFunctor_ofSubset_compl_singleton_of_mem R hp)
+          (k + 1) k rfl).hom ≫
+        (TopPair.singularChainComplexFunctorHomologyIso _ R k).hom :=
+  (rfl)
 
 /-- **The homology of the homotopy cofiber at a boundary point vanishes outside the dimension.**
 If the space `M` is a `d`-dimensional topological manifold with boundary `B` and `p ∈ B`, the
@@ -85,9 +96,8 @@ theorem isZero_homology_homotopyCofiber_boundaryPointChainsMap
   rcases n with _ | k
   · exact HomologicalComplex.homotopyCofiber.isZero_homology_of_acyclic_of_not_rel _
       (fun j ↦ ⟨j + 1, rfl⟩)
-      (by
-        rw [TopPair.singularChainComplexFunctor_obj_obj]
-        exact hM.acyclic_singularChainComplex_ofSubset_compl_singleton_of_mem R hp) 0 (by simp)
+      (hM.acyclic_singularChainComplexFunctor_ofSubset_compl_singleton_of_mem R hp) 0
+      (by simp)
   · exact (hM.boundary.isZero_singularHomology_ofInclusion_of_notMem R hp (notMem_empty p)
       (by push_cast at hn ⊢; omega)).of_iso
       (homotopyCofiberBoundaryPointChainsMapHomologyIso R p B hM hp k)
