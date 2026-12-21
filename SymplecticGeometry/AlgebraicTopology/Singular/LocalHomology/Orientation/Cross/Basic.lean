@@ -368,52 +368,15 @@ theorem localHomologyCrossAt_assoc (x : X) (y : Y) (z : Z) (p q r pq qr n : ℕ)
         (localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({x} : Set X) p ◁
           localHomologyCrossAt y z q r qr hqr) ≫
         localHomologyCrossAt x (y, z) p qr n hn' := by
-  -- The two ambient maps from `(X ⊗ Y) ⊗ Z` to `X × (Y × Z)` agree.
-  have hK₁ : ((TopCat.tensorObjIsoProd X Y).hom ⊗ₘ 𝟙 (TopCat.of Z)) ≫
-      (TopCat.tensorObjIsoProd (X × Y) Z).hom ≫
-        TopCat.ofHom (Homeomorph.prodAssoc X Y Z).toContinuousMap =
-      (α_ (TopCat.of X) (TopCat.of Y) (TopCat.of Z)).hom ≫
-        (𝟙 (TopCat.of X) ⊗ₘ (TopCat.tensorObjIsoProd Y Z).hom) ≫
-          (TopCat.tensorObjIsoProd X (Y × Z)).hom := by
-    simp only [TopCat.tensorObjIsoProd_hom_eq_id]
-    -- Both sides are now `((a, b), c) ↦ (a, (b, c))`: the associator of `TopCat` is that of the
-    -- product, and no lemma states it as `Homeomorph.prodAssoc`.
-    rfl
-  -- The cross products of pairs are natural in the maps that identify the subspaces with the
-  -- complements of points, the identity on the other factor.
-  -- `hZ` and `hX` are stated for `𝟙`, not `id`, so that `TopPair.ofSubsetMap_id` applies below.
-  have hZ : MapsTo (𝟙 (TopCat.of Z)) ({z}ᶜ : Set (TopCat.of Z)) {z}ᶜ := fun _ h ↦ h
-  have hX : MapsTo (𝟙 (TopCat.of X)) ({x}ᶜ : Set (TopCat.of X)) {x}ᶜ := fun _ h ↦ h
-  have hnatL := TopCat.singularHomologyCrossRelPair_naturality (TopCat.of X ⊗ TopCat.of Y)
-    (TopCat.of Z) _ ({z}ᶜ : Set (TopCat.of Z)) (ModuleCat.of ℤ (ULift.{0} ℤ))
-    (ModuleCat.of ℤ (ULift.{0} ℤ)) pq r n hn (TopCat.tensorObjIsoProd X Y).hom
-    (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y) (𝟙 _) hZ
-  have hnatR := TopCat.singularHomologyCrossRelPair_naturality (TopCat.of X)
-    (TopCat.of Y ⊗ TopCat.of Z) ({x}ᶜ : Set (TopCat.of X)) _ (ModuleCat.of ℤ (ULift.{0} ℤ))
-    (ModuleCat.of ℤ (ULift.{0} ℤ)) p qr n hn' (𝟙 _) hX
-    (TopCat.tensorObjIsoProd Y Z).hom (mapsTo_preimage_fst_compl_union_preimage_snd_compl y z)
-  simp only [TopPair.ofSubsetMap_id, TopPair.singularHomologyMap_id, tensorHom_id] at hnatL
-  simp only [TopPair.ofSubsetMap_id, TopPair.singularHomologyMap_id, id_tensorHom] at hnatR
-  have hA := TopCat.singularHomologyCrossRelPair_uliftTensorSelfIso_assoc (TopCat.of X)
-    (TopCat.of Y) (TopCat.of Z) {x}ᶜ {y}ᶜ {z}ᶜ p q r pq qr n hpq hqr hn hn'
-  simp only [comp_whiskerRight, whiskerLeft_comp, Category.assoc] at hA
-  -- Write each local cross product as a cross product of pairs, then the coefficient map, then the
-  -- map of pairs, and move the maps of pairs to the end of both sides.
-  rw [localHomologyCrossAt_eq, localHomologyCrossAt_eq, localHomologyCrossAt_eq,
-    localHomologyCrossAt_eq]
-  simp only [comp_whiskerRight, whiskerLeft_comp, Category.assoc]
-  rw [reassoc_of% hnatL, reassoc_of% hnatR]
-  rw [TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc,
-    TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc]
-  simp only [localHomologyMap_def]
-  -- Both sides now start with the two sides of `hA`; the maps of pairs that follow agree.
-  rw [← reassoc_of% hA, ← TopPair.singularHomologyMap_comp,
-    ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp,
-    ← TopPair.singularHomologyMap_comp]
-  refine congrArg (fun φ ↦ _ ≫ _ ≫ _ ≫ _ ≫ TopPair.singularHomologyMap φ _ n) ?_
-  refine TopPair.hom_ext_of_fst _ ?_
-  simp only [TopPair.Hom.fst_comp, TopPair.ofSubsetMap_fst]
-  exact hK₁
+  -- The associativity of the cross product at complements of points, with the multiplication of
+  -- `ULift ℤ`, after moving each coefficient map before the map of pairs that precedes it.
+  have h := TopCat.singularHomologyCrossRelPair_compl_singleton_mul_assoc x y z p q r pq qr n
+    hpq hqr hn hn' (ModuleCat.uliftTensorSelfIso ℤ).hom
+    (MonObj.mul_assoc (ModuleCat.of ℤ (ULift.{0} ℤ)))
+  simp only [TopPair.singularHomologyMap_singularHomologyCoefficientMap,
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc] at h
+  simp only [localHomologyCrossAt_eq, localHomologyMap_def, Category.assoc]
+  exact h
 
 end Assoc
 

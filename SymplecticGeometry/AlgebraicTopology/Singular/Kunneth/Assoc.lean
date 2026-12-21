@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.ShuffleAssoc
 public import SymplecticGeometry.Topology.Category.TopPair
+public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
 import SymplecticGeometry.Algebra.Homology.Monoidal.HomologyCrossHomotopy
@@ -30,6 +31,20 @@ coefficient associator
 pairs in the coefficients (`TopCat.singularHomologyCrossRelPair_coefficient_naturality`). With
 coefficients in `ULift ℤ` and the multiplication of `ModuleCat.uliftTensorSelfIso`, this is
 `TopCat.singularHomologyCrossRelPair_uliftTensorSelfIso_assoc`.
+
+For points `x ∈ X`, `y ∈ Y` and `z ∈ Z` of spaces given as types, the cross product of the pairs
+`(X, X ∖ {x})` and `(Y, Y ∖ {y})` followed by the map of pairs given by the identity of `X × Y`
+(`TopCat.tensorObjIsoProd`) lands in the homology of `(X × Y, X × Y ∖ {(x, y)})`. This cross
+product at complements of points is associative along the homeomorphism
+`(X × Y) × Z ≃ₜ X × (Y × Z)`, for any coefficients
+(`TopCat.singularHomologyCrossRelPair_compl_singleton_assoc`) and after an associative
+multiplication of the coefficients
+(`TopCat.singularHomologyCrossRelPair_compl_singleton_mul_assoc`): by the naturality of the
+cross product of pairs in maps of pairs, the maps of pairs move to the end of both sides, where
+the associativity of pairs applies. Both the cross product of local homology classes
+(`SymplecticGeometry.localHomologyCrossAt_assoc`) and the cross product of local homology at the
+origin of a vector space (`TauCeti.singularHomologyComplZeroPairCross_assoc`) are derived from
+these.
 
 Tau Ceti proves the absolute statement `TopCat.singularHomologyCross_assoc` by cancelling the
 isomorphism that the Alexander–Whitney map induces on homology. For pairs that argument would need
@@ -59,6 +74,10 @@ of the Alexander–Whitney map.
   multiplication of the coefficients.
 * `TopCat.singularHomologyCrossRelPair_uliftTensorSelfIso_assoc`: the same with coefficients in
   `ULift ℤ`.
+* `TopCat.singularHomologyCrossRelPair_compl_singleton_assoc`,
+  `TopCat.singularHomologyCrossRelPair_compl_singleton_mul_assoc`: associativity of the cross
+  product of pairs at complements of points, followed by the identification of the product of
+  the pairs with the complement of a point of the product.
 
 ## References
 
@@ -403,6 +422,129 @@ theorem singularHomologyCrossRelPair_mul_assoc (μ : R ⊗ R ⟶ R)
     reassoc_of% h₃, ← reassoc_of% h₂, whiskerLeft_comp_assoc]
 
 end Relative
+
+section ComplSingleton
+
+variable {C : Type u} [Category.{v} C] [Abelian C] [MonoidalCategory C] [MonoidalPreadditive C]
+  [HasCoproducts.{w} C]
+  [∀ (T : C) (J : Type w), PreservesColimitsOfShape (Discrete J) (tensorLeft T)]
+  [∀ (T : C) (J : Type w), PreservesColimitsOfShape (Discrete J) (tensorRight T)]
+  [∀ T : C, PreservesColimitsOfShape WalkingParallelPair (tensorLeft T)]
+  [∀ T : C, PreservesColimitsOfShape WalkingParallelPair (tensorRight T)]
+  {X Y Z : Type w} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
+  (x : X) (y : Y) (z : Z)
+  (p q r pq qr n : ℕ) (hpq : p + q = pq) (hqr : q + r = qr) (hn : pq + r = n) (hn' : p + qr = n)
+
+/-- **Associativity of the cross product of pairs at complements of points.** Write `a × b` for
+the cross product of the pairs `(X, X ∖ {x})` and `(Y, Y ∖ {y})`
+(`TopCat.singularHomologyCrossRelPair`) followed by the map of pairs given by the identity of
+`X × Y` (`TopCat.tensorObjIsoProd`), which lands in `Hₙ(X × Y, X × Y ∖ {(x, y)}; R ⊗ S)`. Then
+for `a ∈ Hₚ(X, X ∖ {x}; R)`, `b ∈ H_q(Y, Y ∖ {y}; S)` and `c ∈ H_r(Z, Z ∖ {z}; T)`, the map
+induced by the coefficient associator `(R ⊗ S) ⊗ T ≅ R ⊗ (S ⊗ T)` and by the homeomorphism
+`(X × Y) × Z ≃ₜ X × (Y × Z)` sends `(a × b) × c` to `a × (b × c)`, with no sign. -/
+@[reassoc]
+theorem singularHomologyCrossRelPair_compl_singleton_assoc (R S T : C) :
+    (singularHomologyCrossRelPair (of X) (of Y) {x}ᶜ {y}ᶜ R S p q pq hpq ≫
+        TopPair.singularHomologyMap (TopPair.ofSubsetMap (tensorObjIsoProd X Y).hom
+          (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y)) (R ⊗ S) pq) ▷
+        (TopPair.ofSubset ({z}ᶜ : Set (of Z))).singularHomology T r ≫
+      singularHomologyCrossRelPair (of (X × Y)) (of Z) {(x, y)}ᶜ {z}ᶜ (R ⊗ S) T pq r n hn ≫
+        TopPair.singularHomologyMap (TopPair.ofSubsetMap (tensorObjIsoProd (X × Y) Z).hom
+          (mapsTo_preimage_fst_compl_union_preimage_snd_compl (x, y) z)) ((R ⊗ S) ⊗ T) n ≫
+        (TopPair.ofSubset ({((x, y), z)}ᶜ : Set (of ((X × Y) × Z)))).singularHomologyCoefficientMap
+          (α_ R S T).hom n ≫
+        TopPair.singularHomologyMap (TopPair.ofSubsetMap _
+          (mapsTo_prodAssoc_compl_singleton x y z)) (R ⊗ (S ⊗ T)) n =
+      (α_ _ _ _).hom ≫
+        (TopPair.ofSubset ({x}ᶜ : Set (of X))).singularHomology R p ◁
+          (singularHomologyCrossRelPair (of Y) (of Z) {y}ᶜ {z}ᶜ S T q r qr hqr ≫
+            TopPair.singularHomologyMap (TopPair.ofSubsetMap (tensorObjIsoProd Y Z).hom
+              (mapsTo_preimage_fst_compl_union_preimage_snd_compl y z)) (S ⊗ T) qr) ≫
+        singularHomologyCrossRelPair (of X) (of (Y × Z)) {x}ᶜ {(y, z)}ᶜ R (S ⊗ T) p qr n hn' ≫
+          TopPair.singularHomologyMap (TopPair.ofSubsetMap (tensorObjIsoProd X (Y × Z)).hom
+            (mapsTo_preimage_fst_compl_union_preimage_snd_compl x (y, z))) (R ⊗ (S ⊗ T)) n := by
+  -- The cross products of pairs are natural in the maps that identify the subspaces with the
+  -- complements of points, the identity on the other factor.
+  have hZ : Set.MapsTo (𝟙 (of Z)) ({z}ᶜ : Set (of Z)) {z}ᶜ := fun _ h ↦ h
+  have hX : Set.MapsTo (𝟙 (of X)) ({x}ᶜ : Set (of X)) {x}ᶜ := fun _ h ↦ h
+  have hnatL := singularHomologyCrossRelPair_naturality (of X ⊗ of Y) (of Z) _ ({z}ᶜ : Set (of Z))
+    (R ⊗ S) T pq r n hn (A' := ({(x, y)}ᶜ : Set (of (X × Y)))) (tensorObjIsoProd X Y).hom
+    (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y) (𝟙 _) hZ
+  have hnatR := singularHomologyCrossRelPair_naturality (of X) (of Y ⊗ of Z) ({x}ᶜ : Set (of X)) _
+    R (S ⊗ T) p qr n hn' (B' := ({(y, z)}ᶜ : Set (of (Y × Z)))) (𝟙 _) hX
+    (tensorObjIsoProd Y Z).hom (mapsTo_preimage_fst_compl_union_preimage_snd_compl y z)
+  simp only [TopPair.ofSubsetMap_id, TopPair.singularHomologyMap_id, tensorHom_id] at hnatL
+  simp only [TopPair.ofSubsetMap_id, TopPair.singularHomologyMap_id, id_tensorHom] at hnatR
+  have hA := singularHomologyCrossRelPair_assoc (of X) (of Y) (of Z) {x}ᶜ {y}ᶜ {z}ᶜ R S T
+    p q r pq qr n hpq hqr hn hn'
+  -- Move the maps of pairs to the end of both sides.
+  simp only [Category.assoc, comp_whiskerRight, whiskerLeft_comp]
+  rw [reassoc_of% hnatL, reassoc_of% hnatR, ← TopPair.singularHomologyMap_comp_assoc,
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc, ← reassoc_of% hA,
+    ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp,
+    ← TopPair.singularHomologyMap_comp]
+  -- Both sides are now the same maps followed by a map of pairs; those agree.
+  congr 4
+  refine TopPair.hom_ext_of_fst _ ?_
+  simp only [TopPair.Hom.fst_comp, TopPair.ofSubsetMap_fst]
+  -- Both sides are `((a, b), c) ↦ (a, (b, c))` on points: the associator of `TopCat` is that of
+  -- the product, and no lemma states it as `Homeomorph.prodAssoc`. The whiskerings are written
+  -- as tensor products with identities so that `tensorObjIsoProd_hom_eq_id` can rewrite them.
+  rw [← tensorHom_id, ← id_tensorHom]
+  simp only [tensorObjIsoProd_hom_eq_id]
+  rfl
+
+/-- **Associativity of the cross product at complements of points followed by a
+multiplication.** Let `μ : R ⊗ R ⟶ R` be associative,
+`(μ ▷ R) ≫ μ = (α_ R R R).hom ≫ (R ◁ μ) ≫ μ`, and write `a × b` for the cross product of the
+pairs `(X, X ∖ {x})` and `(Y, Y ∖ {y})` with coefficients in `R`, followed by the map of pairs
+given by the identity of `X × Y` and by the map induced by `μ`. Then the homeomorphism
+`(X × Y) × Z ≃ₜ X × (Y × Z)` sends `(a × b) × c` to `a × (b × c)`. -/
+theorem singularHomologyCrossRelPair_compl_singleton_mul_assoc {R : C} (μ : R ⊗ R ⟶ R)
+    (hμ : (μ ▷ R) ≫ μ = (α_ R R R).hom ≫ (R ◁ μ) ≫ μ) :
+    (singularHomologyCrossRelPair (of X) (of Y) {x}ᶜ {y}ᶜ R R p q pq hpq ≫
+        TopPair.singularHomologyMap (TopPair.ofSubsetMap (tensorObjIsoProd X Y).hom
+          (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y)) (R ⊗ R) pq ≫
+        (TopPair.ofSubset ({(x, y)}ᶜ : Set (of (X × Y)))).singularHomologyCoefficientMap μ pq) ▷
+        (TopPair.ofSubset ({z}ᶜ : Set (of Z))).singularHomology R r ≫
+      singularHomologyCrossRelPair (of (X × Y)) (of Z) {(x, y)}ᶜ {z}ᶜ R R pq r n hn ≫
+        TopPair.singularHomologyMap (TopPair.ofSubsetMap (tensorObjIsoProd (X × Y) Z).hom
+          (mapsTo_preimage_fst_compl_union_preimage_snd_compl (x, y) z)) (R ⊗ R) n ≫
+        (TopPair.ofSubset ({((x, y), z)}ᶜ : Set (of ((X × Y) × Z)))).singularHomologyCoefficientMap
+          μ n ≫
+        TopPair.singularHomologyMap (TopPair.ofSubsetMap _
+          (mapsTo_prodAssoc_compl_singleton x y z)) R n =
+      (α_ _ _ _).hom ≫
+        (TopPair.ofSubset ({x}ᶜ : Set (of X))).singularHomology R p ◁
+          (singularHomologyCrossRelPair (of Y) (of Z) {y}ᶜ {z}ᶜ R R q r qr hqr ≫
+            TopPair.singularHomologyMap (TopPair.ofSubsetMap (tensorObjIsoProd Y Z).hom
+              (mapsTo_preimage_fst_compl_union_preimage_snd_compl y z)) (R ⊗ R) qr ≫
+            (TopPair.ofSubset ({(y, z)}ᶜ : Set (of (Y × Z)))).singularHomologyCoefficientMap
+              μ qr) ≫
+        singularHomologyCrossRelPair (of X) (of (Y × Z)) {x}ᶜ {(y, z)}ᶜ R R p qr n hn' ≫
+          TopPair.singularHomologyMap (TopPair.ofSubsetMap (tensorObjIsoProd X (Y × Z)).hom
+            (mapsTo_preimage_fst_compl_union_preimage_snd_compl x (y, z))) (R ⊗ R) n ≫
+          TopPair.singularHomologyCoefficientMap μ
+            (TopPair.ofSubset ({(x, (y, z))}ᶜ : Set (of (X × (Y × Z))))) n := by
+  -- The cross products of pairs are natural in the coefficients.
+  have h₁ := singularHomologyCrossRelPair_coefficient_naturality
+    (A := ({(x, y)}ᶜ : Set (of (X × Y)))) (B := ({z}ᶜ : Set (of Z))) (p := pq) (q := r) (n := n)
+    (h := hn) μ (𝟙 R)
+  have h₂ := singularHomologyCrossRelPair_coefficient_naturality (A := ({x}ᶜ : Set (of X)))
+    (B := ({(y, z)}ᶜ : Set (of (Y × Z)))) (p := p) (q := qr) (n := n) (h := hn') (𝟙 R) μ
+  simp only [TopPair.singularHomologyCoefficientMap_id, tensorHom_id, id_tensorHom] at h₁ h₂
+  have h₃ := singularHomologyCrossRelPair_compl_singleton_assoc x y z p q r pq qr n hpq hqr hn hn'
+    R R R
+  simp only [comp_whiskerRight, whiskerLeft_comp, Category.assoc] at h₃ ⊢
+  -- Move the multiplications past the cross products and the maps of pairs, and use `hμ`.
+  rw [reassoc_of% h₁, ← TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc (μ ▷ R),
+    ← TopPair.singularHomologyCoefficientMap_comp_assoc, hμ]
+  simp only [TopPair.singularHomologyCoefficientMap_comp, Category.assoc]
+  rw [← TopPair.singularHomologyMap_singularHomologyCoefficientMap μ,
+    ← TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc (R ◁ μ), reassoc_of% h₃,
+    reassoc_of% h₂, ← TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc (R ◁ μ)]
+
+end ComplSingleton
 
 section ULift
 

@@ -28,7 +28,9 @@ product map `f.prodMap g` (`TopCat.tensorObjIsoProd_hom_comp_ofHom_prodMap`). Fo
 `x : X` and `y : Y`, it carries `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})` into the complement of `(x, y)`,
 and its inverse carries that complement back
 (`TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl`,
-`TopCat.mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl`).
+`TopCat.mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl`). The homeomorphism
+`(X × Y) × Z ≃ₜ X × (Y × Z)` carries the complement of `((x, y), z)` into that of `(x, (y, z))`
+(`TopCat.mapsTo_prodAssoc_compl_singleton`).
 -/
 
 public section
@@ -191,6 +193,15 @@ theorem mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl {X Y 
   simp only [Set.mem_union, Set.mem_preimage, Set.mem_compl_singleton_iff, not_or,
     not_not] at hc
   exact hv (Prod.ext hc.1 hc.2)
+
+/-- The associativity homeomorphism `(X × Y) × Z ≃ₜ X × (Y × Z)` carries the complement of
+`((x, y), z)` into the complement of `(x, (y, z))`. -/
+theorem mapsTo_prodAssoc_compl_singleton {X Y Z : Type w} [TopologicalSpace X]
+    [TopologicalSpace Y] [TopologicalSpace Z] (x : X) (y : Y) (z : Z) :
+    Set.MapsTo (TopCat.ofHom (Homeomorph.prodAssoc X Y Z).toContinuousMap)
+      ({((x, y), z)}ᶜ : Set (TopCat.of ((X × Y) × Z)))
+      ({(x, (y, z))}ᶜ : Set (TopCat.of (X × (Y × Z)))) :=
+  fun _ h h' ↦ h ((Homeomorph.prodAssoc X Y Z).injective h')
 
 /-- The isomorphism `TopCat.of X ⊗ TopCat.of Y ≅ TopCat.of (X × Y)` is natural: it turns the
 monoidal product `TopCat.ofHom f ⊗ₘ TopCat.ofHom g` into the product map `f.prodMap g`. -/
