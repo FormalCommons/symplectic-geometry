@@ -10,7 +10,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.SectionAlongMap.SMul
+import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
 
 /-!
@@ -24,14 +24,6 @@ point `z` of the curve and for the constant map with value `q`, a real linear ma
 shows that it is smooth jointly in the point of each component of the curve and in `q`, when the
 chart has an unfolding at `b`:
 
-* `SymplecticGeometry.CurveChart.Unfolding.normalizationLift_iso_center`: at the present position
-  of the auxiliary marks, the lift along an unfolding is the lift of the curve over `b`.
-* `SymplecticGeometry.CurveChart.Unfolding.contMDiffAt_normalizationLift`: if the chart has an
-  unfolding at `b`, the lift `CurveChart.normalizationLift b` of the normalization of the curve
-  over `b` to the smooth locus is smooth at every point off the flag points. The chart alone only
-  makes it differentiable there (`CurveChart.normalizationLift_spec`).
-* `SymplecticGeometry.StableMap.Datum.eventually_pullback_eq_zero`: where the perturbation
-  vanishes near the image of `φ z₀`, the pullback vanishes near `z₀`, for every map.
 * `SymplecticGeometry.StableMap.Datum.contMDiff_pullback_tangentBundle`: if the chart has an
   unfolding at `b`, then on each component `X i` the map `(v, q) ↦ (q, α.pullback e φ q z v)`
   from `TX_i × M` to `TM` (with `z` the base point of `v`) is smooth.
@@ -45,20 +37,21 @@ chart has an unfolding at `b`:
   component, it is a smooth map from the tangent bundle of the component to `TM` over `u`
   (`ThickenedMap.contMDiff_frozenPerturbation_toFun_comp`), the hypothesis that
   `SymplecticGeometry.StableMap.LinearizationSplitting.ofDelbarEqZero` asks of a perturbation
-  term. It depends on `u` only through `u z`
-  (`ThickenedMap.frozenPerturbation_toFun_eq_const`).
+  term.
 
 Near a point off the flag points the perturbation is the restriction of a smooth section `A` of
 `Hom(TY, TM)` over `Y × M`, and the pullback is `A` at `(L z, q)` composed with the differential
-of the lift `L` of the normalization after `φ`, which is smooth in tangent coordinates by
-`ContMDiffAt.mfderiv`; the composite is smooth by
+of the lift `L` of the normalization after `φ`. With an unfolding at `b`, `L` is smooth there
+(`SymplecticGeometry.CurveChart.Unfolding.contMDiffAt_normalizationLift`), so its differential
+is smooth in tangent coordinates by `ContMDiffAt.mfderiv`; the composite is smooth by
 `TauCeti.DomainDependentHomSection.contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp`. The
 proof follows the one in the target point and the marks,
 `SymplecticGeometry.StableMap.Datum.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`. Near a
-flag point the perturbation vanishes, since it vanishes near the nodes, and so does the pullback.
-The antilinear part `½ (P v + J (P (i v)))` and the sum over the data are then assembled with
-Tau Ceti's `ContMDiff.add_sectionAlong` and `ContMDiff.sum_sectionAlong`, Mathlib's
-`ContMDiff.clm_bundle_apply` and `ContMDiff.const_smul_sectionAlong`.
+flag point the perturbation vanishes, since it vanishes near the nodes, and so does the pullback
+(`SymplecticGeometry.StableMap.Datum.eventually_pullback_eq_zero`). The antilinear part
+`½ (P v + J (P (i v)))` and the sum over the data are then assembled with Tau Ceti's
+`ContMDiff.add_sectionAlong`, `ContMDiff.sum_sectionAlong` and `ContMDiff.smul_totalSpace`, and
+Mathlib's `ContMDiff.clm_bundle_apply`.
 
 ## References
 
@@ -75,46 +68,6 @@ namespace SymplecticGeometry
 
 open CategoryTheory TauCeti TauCeti.NodalGluing
 
-namespace CurveChart
-
-namespace Unfolding
-
-variable {g n r : ℕ} {c : CurveChart g n r} {b : c.B} (w : c.Unfolding b)
-
-/-- **The lift along an unfolding at the present position of the marks.** Off the flag points,
-the lift to the smooth locus of the image of `z` under the arrow of `w` at the present position
-of the auxiliary marks is the lift of `z` itself: both lie over the same point of the total
-space (`Unfolding.fibreHomeomorph_iso_center`), and the inclusion of the smooth locus is
-injective. -/
-theorem normalizationLift_iso_center {z : Σ i, (c.fibre b).X i}
-    (hz : z ∉ flagPointSet (c.fibre b).data) :
-    c.normalizationLift (w.base ⟨_, w.center_mem⟩) ((w.iso ⟨_, w.center_mem⟩).toIso z) =
-      c.normalizationLift b z :=
-  c.family.isOpenEmbedding_incl.injective <|
-    (c.normalizationLift_spec _ ((Iso.apply_mem_flagPointSet_iff _ z).not.mpr hz)).1.trans
-      ((w.fibreHomeomorph_iso_center z).trans (c.normalizationLift_spec b hz).1.symm)
-
-include w in
-/-- **The lift of the normalization is smooth off the flag points when the chart has an
-unfolding.** If `w` is an unfolding of the chart at `b`, the lift `c.normalizationLift b` of the
-normalization of the curve over `b` to the smooth locus is smooth at every point `z` that is not
-a flag point: near `z` it is the lift along `w` at the present position of the marks
-(`Unfolding.normalizationLift_iso_center`), which is smooth
-(`Unfolding.contMDiffAt_normalizationLift_iso`). -/
-theorem contMDiffAt_normalizationLift {z : Σ i, (c.fibre b).X i}
-    (hz : z ∉ flagPointSet (c.fibre b).data) :
-    ContMDiffAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
-      (c.normalizationLift b) z := by
-  refine ((w.contMDiffAt_normalizationLift_iso hz ⟨_, w.center_mem⟩).comp z
-    (contMDiffAt_const.prodMk contMDiffAt_id)).congr_of_eventuallyEq ?_
-  filter_upwards [(flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl.mem_nhds hz]
-    with z' hz'
-  exact (w.normalizationLift_iso_center hz').symm
-
-end Unfolding
-
-end CurveChart
-
 namespace StableMap
 
 variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
@@ -127,26 +80,6 @@ variable {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
   [∀ i, ChartedSpace ℂ (X i)] {d : FlagPairData ι Flag X}
   (α : Datum I M g n) (e : α.E) {m : Marking d (Fin n ⊕ Fin α.r)}
   {b : α.chart.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking)
-
-variable {α e φ} in
-/-- **The pullback vanishes where the perturbation does.** If the perturbation of `e` vanishes at
-every point of the smooth locus whose image in the total space is near the image of `φ z₀`, then
-the pullback along `φ` vanishes at every point near `z₀`, for every map `u`. -/
-theorem eventually_pullback_eq_zero {z₀ : Σ i, X i}
-    (h : ∀ᶠ x in 𝓝 (α.chart.fibreHomeomorph b (Quotient.mk _ (φ z₀)) : α.chart.X),
-      ∀ p : α.chart.Y × M, α.chart.family.incl p.1 = x →
-        (α.perturbation e : α.chart.family.RelativeForms I M) p = 0) :
-    ∀ᶠ z in 𝓝 z₀, ∀ u : (Σ i, X i) → M, α.pullback e φ u z = 0 := by
-  have hc : Continuous fun z : Σ i, X i ↦
-      (α.chart.fibreHomeomorph b (Quotient.mk _ (φ z)) : α.chart.X) :=
-    continuous_subtypeVal.comp ((α.chart.fibreHomeomorph b).continuous.comp
-      (continuous_quotient_mk'.comp φ.contMDiff_real.continuous))
-  filter_upwards [hc.continuousAt.preimage_mem_nhds h] with z hz u
-  by_cases hφz : φ z ∈ flagPointSet (α.chart.fibre b).data
-  · exact α.pullback_eq_zero_of_mem e φ u hφz
-  ext v
-  exact (pullback_apply ..).trans (LinearMap.congr_fun
-    (hz (α.chart.normalizationLift b (φ z), u z) (α.chart.normalizationLift_spec b hφz).1) _)
 
 variable [∀ i, IsManifold 𝓘(ℂ) ∞ (X i)]
 
@@ -276,7 +209,8 @@ theorem contMDiff_complexAntilinearPart_pullback_tangentBundle
           p.1.snd)⟩ : TangentBundle I M) :=
     h.comp ((hj.comp contMDiff_fst).prodMk contMDiff_snd)
   have hJ := (J.toEndomorphism.contMDiff.comp contMDiff_snd).clm_bundle_apply h2
-  refine (ContMDiff.const_smul_sectionAlong (h.add_sectionAlong hJ) (2⁻¹ : ℝ)).congr fun p ↦ ?_
+  refine ((contMDiff_const (c := (2⁻¹ : ℝ))).smul_totalSpace (h.add_sectionAlong hJ)).congr
+    fun p ↦ ?_
   rw [complexAntilinearPart_apply,
     SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
     SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap]
@@ -288,15 +222,6 @@ namespace ThickenedMap
 
 variable {P : Type} {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
   {A : Finset (Datum I M g n)} (x : ThickenedMap Jfam β A)
-
-/-- The frozen perturbation term at `z` depends on the map `u` only through its value `u z`: it is
-the term at the constant map with that value. -/
-theorem frozenPerturbation_toFun_eq_const (u : (Σ i, x.curve.X i) → M) (z : Σ i, x.curve.X i) :
-    x.frozenPerturbation.toFun u z = x.frozenPerturbation.toFun (fun _ ↦ u z) z := by
-  ext e : 1
-  rw [frozenPerturbation_toFun_apply, frozenPerturbation_toFun_apply]
-  refine Finset.sum_congr rfl fun α _ ↦ ?_
-  rw [α.val.pullback_eq_pullback_const (e α) (x.φ α) u z]
 
 /-- **The frozen term is smooth jointly in the point of the curve and the target point.** Let
 `x` be a thickened map whose data have unfoldings `w α` at the points `x.b α`. On each component

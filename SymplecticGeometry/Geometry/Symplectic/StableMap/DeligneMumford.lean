@@ -56,6 +56,11 @@ need not be asked.
 
 * `SymplecticGeometry.CurveChart.Unfolding.base_center`: an unfolding at `b` sends the present
   position of the auxiliary marks to `b`.
+* `SymplecticGeometry.CurveChart.Unfolding.contMDiffAt_normalizationLift`: if the chart has an
+  unfolding at `b`, the lift `CurveChart.normalizationLift b` of the normalization of the curve
+  over `b` to the smooth locus is smooth off the flag points: near such a point it is the lift
+  along the unfolding at the present position of the marks
+  (`CurveChart.Unfolding.normalizationLift_iso_center`).
 * `SymplecticGeometry.CurveChart.unfolding_eventuallyEq`: two unfoldings of any chart at one
   point have the same base point and the same arrow near the present position of the auxiliary
   marks. Uniqueness is not assumed: it follows from the finiteness of the group, the Hausdorff
@@ -424,6 +429,36 @@ theorem contMDiffAt_inTangentCoordinates_mfderiv_normalizationLift_iso (w : c.Un
     (fun (y : w.U) (z' : Σ i, (c.fibre b).X i) ↦
       c.normalizationLift (w.base y) ((w.iso y).toIso z')) (fun _ ↦ z)
     (w.contMDiffAt_normalizationLift_iso hz y₀) contMDiffAt_const (by simp)
+
+/-- **The lift along an unfolding at the present position of the marks.** Off the flag points,
+the lift to the smooth locus of the image of `z` under the arrow of `w` at the present position
+of the auxiliary marks is the lift of `z` itself: both lie over the same point of the total
+space (`Unfolding.fibreHomeomorph_iso_center`), and the inclusion of the smooth locus is
+injective. -/
+theorem normalizationLift_iso_center (w : c.Unfolding b) {z : Σ i, (c.fibre b).X i}
+    (hz : z ∉ flagPointSet (c.fibre b).data) :
+    c.normalizationLift (w.base ⟨_, w.center_mem⟩) ((w.iso ⟨_, w.center_mem⟩).toIso z) =
+      c.normalizationLift b z :=
+  c.family.isOpenEmbedding_incl.injective <|
+    (c.normalizationLift_spec _ ((Iso.apply_mem_flagPointSet_iff _ z).not.mpr hz)).1.trans
+      ((w.fibreHomeomorph_iso_center z).trans (c.normalizationLift_spec b hz).1.symm)
+
+/-- **The lift of the normalization is smooth off the flag points when the chart has an
+unfolding.** If `w` is an unfolding of the chart at `b`, the lift `c.normalizationLift b` of the
+normalization of the curve over `b` to the smooth locus is smooth at every point `z` that is not
+a flag point: near `z` it is the lift along `w` at the present position of the marks
+(`Unfolding.normalizationLift_iso_center`), which is smooth
+(`Unfolding.contMDiffAt_normalizationLift_iso`). The chart alone only makes it differentiable
+there (`CurveChart.normalizationLift_spec`). -/
+theorem contMDiffAt_normalizationLift (w : c.Unfolding b) {z : Σ i, (c.fibre b).X i}
+    (hz : z ∉ flagPointSet (c.fibre b).data) :
+    ContMDiffAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
+      (c.normalizationLift b) z := by
+  refine ((w.contMDiffAt_normalizationLift_iso hz ⟨_, w.center_mem⟩).comp z
+    (contMDiffAt_const.prodMk contMDiffAt_id)).congr_of_eventuallyEq ?_
+  filter_upwards [(flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl.mem_nhds hz]
+    with z' hz'
+  exact (w.normalizationLift_iso_center hz').symm
 
 end Unfolding
 
