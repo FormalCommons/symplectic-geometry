@@ -104,7 +104,9 @@ so is the base change isomorphism, for local homeomorphisms `f` and `g`.
 * `TopCat.Sheaf.homEquiv_pullbackPushforwardBaseChange_app`: its adjoint transpose is the
   pushforward of the unit of `f'` followed by `TopCat.Sheaf.pushforwardCompPushforwardIso`;
   `TopCat.Sheaf.pullbackPushforwardUnit_comp_pullbackPushforwardBaseChange_app` says the same on
-  underlying presheaves, with `TopCat.Sheaf.pullbackPushforwardUnit`.
+  underlying presheaves, with `TopCat.Sheaf.pullbackPushforwardUnit`, and
+  `TopCat.Sheaf.homEquiv_map_comp_pullbackPushforwardBaseChange_app_comp` gives the adjoint
+  transpose of a composite through the base change morphism.
 * `TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app`: the
   same on sections over an open of `Y`.
 * `TopologicalSpace.Opens.ofHom_restrictPreimage_comp_inclusion'`: the square formed by the
@@ -192,6 +194,29 @@ theorem homEquiv_pullbackPushforwardBaseChange_app (h : f' ≫ i = i' ≫ f) (G 
   rw [Adjunction.homEquiv_unit, pullbackPushforwardBaseChange_def]
   exact (unit_mateEquiv_symm (pullbackPushforwardAdjunction A f')
     (pullbackPushforwardAdjunction A f) (pushforwardCompPushforwardIso A h).hom G).symm
+
+/-- The adjoint transpose, under `f^* ⊣ f_*`, of a morphism `f^* F ⟶ F'` that factors as
+`f^* a`, the base change morphism at `G`, `i'_* φ` and `b`, for morphisms `a : F ⟶ i_* G`,
+`φ : f'^* G ⟶ G'` and `b : i'_* G' ⟶ F'`, is `a` followed by the pushforward along `i` of the
+adjoint transpose of `φ` under `f'^* ⊣ f'_*`, the identification `i_* f'_* ≅ f_* i'_*` at `G'`,
+and `f_* b`. -/
+theorem homEquiv_map_comp_pullbackPushforwardBaseChange_app_comp (h : f' ≫ i = i' ≫ f)
+    {F : Y.Sheaf A} {G : Y'.Sheaf A} {G' : X'.Sheaf A} {F' : X.Sheaf A}
+    (a : F ⟶ (pushforward A i).obj G) (φ : (pullback A f').obj G ⟶ G')
+    (b : (pushforward A i').obj G' ⟶ F') :
+    (pullbackPushforwardAdjunction A f).homEquiv _ _
+        ((pullback A f).map a ≫ (pullbackPushforwardBaseChange A h).app G ≫
+          (pushforward A i').map φ ≫ b) =
+      a ≫ (pushforward A i).map ((pullbackPushforwardAdjunction A f').homEquiv _ _ φ) ≫
+        (pushforwardCompPushforwardIso A h).hom.app G' ≫ (pushforward A f).map b := by
+  rw [Adjunction.homEquiv_naturality_left, ← Category.assoc, ← Category.assoc,
+    Adjunction.homEquiv_naturality_right, Adjunction.homEquiv_naturality_right]
+  -- `erw`: the target of the base change morphism is written as the image of a composite functor
+  erw [homEquiv_pullbackPushforwardBaseChange_app]
+  have := (pushforwardCompPushforwardIso A h).hom.naturality φ
+  rw [Functor.comp_map, Functor.comp_map] at this
+  rw [Category.assoc, Category.assoc, reassoc_of% this.symm, Adjunction.homEquiv_unit,
+    Functor.map_comp, Category.assoc, Category.assoc]
 
 /-- On underlying presheaves: the unit `i_* G ⟶ f_* f^* i_* G` followed by the pushforward along
 `f` of the base change morphism at `G` is the pushforward along `i` of the unit

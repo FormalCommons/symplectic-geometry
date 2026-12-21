@@ -66,10 +66,13 @@ theorem dim_strictMono : StrictMono X.dim := fun t s hts => by
 /-- A point of a cell whose barycentric coordinates are supported on a face with `X.dim t + 1`
 vertices of the subcomplex of a stratum `t` lies in the open stratum of `t`. -/
 theorem stratum_eq_of_card_eq {x : X} {t : X.Idx}
-    (ht : (X.triangulation.e.symm x).val.support ∈ X.subcomplex t)
+    (ht : X.triangulation.e.symm x ∈
+      AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K (X.subcomplex t))
     (hcard : (X.triangulation.e.symm x).val.support.card = X.dim t + 1) :
     X.stratum x = t := by
-  refine ((X.stratum_le_iff x t).mpr ht).lt_or_eq.resolve_left fun hlt => ?_
+  refine ((X.stratum_le_iff x t).mpr
+    (AbstractSimplicialComplex.mem_realizationPolyhedron.mp ht)).lt_or_eq.resolve_left
+    fun hlt => ?_
   have h₁ := (X.isPseudomanifold _).isPure.card_le ((X.stratum_le_iff x _).mp le_rfl)
   have h₂ := X.dim_strictMono hlt
   omega

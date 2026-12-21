@@ -18,12 +18,18 @@ glues the two pieces with Mathlib's `ContinuousOn.if'`.
 
 ## Main results
 
+* `Real.le_neg_log_of_le_exp_neg`: a time `τ ∈ (0, e ^ (-T)]` corresponds to `-log τ ≥ T`.
 * `ContinuousOn.ite_neg_log`: the continuity of the map in terms of `τ`.
 -/
 
 public section
 
 open Filter Set Topology
+
+/-- If `0 < τ ≤ exp (-T)`, then `T ≤ -log τ`. -/
+theorem Real.le_neg_log_of_le_exp_neg {T τ : ℝ} (hτ : 0 < τ) (h : τ ≤ Real.exp (-T)) :
+    T ≤ -Real.log τ :=
+  le_neg.2 ((Real.log_le_iff_le_exp hτ).2 h)
 
 /-- **Compactifying a half-line of times by `τ = e ^ (-t)`.** Let `G` be continuous on
 `[T, ∞) × A`, and for every `p ∈ A` let `G (t, p')` tend to `b p` as `t → ∞` and `p' → p` in `A`,
@@ -57,6 +63,6 @@ theorem ContinuousOn.ite_neg_log {P X : Type*} [TopologicalSpace P] [Topological
       (Real.tendsto_log_nhdsGT_zero.comp hfst)).prodMk hsnd)
   · refine hG.comp ((Real.continuousOn_log.comp continuousOn_fst
       fun q (hq : q ∈ S ∩ _) ↦ hq.2).neg.prodMk continuousOn_snd) fun q hq ↦ ⟨?_, hq.1.2⟩
-    exact le_neg.2 ((Real.log_le_iff_le_exp (hq.1.1.1.lt_of_ne' hq.2)).2 hq.1.1.2)
+    exact Real.le_neg_log_of_le_exp_neg (hq.1.1.1.lt_of_ne' hq.2) hq.1.1.2
 
 end
