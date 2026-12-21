@@ -44,7 +44,7 @@ and `A` are continuous and `B` is differentiable at `x`.
   derivative at `x` is `L x e' + L' (e x)`, where `e'` is the derivative of `e` and `L'` that of
   `L` on each vector. Tau Ceti's `TauCeti.differentiableAt_clm_apply` makes the family of maps
   differentiable, and Mathlib's `HasDerivAt.clm_apply` gives the product rule.
-* `HasDerivAt.linearMap_apply_of_eq_zero`: a family `L t` of linear maps on a
+* `ContinuousAt.hasDerivAt_linearMap_apply_of_eq_zero`: a family `L t` of linear maps on a
   finite-dimensional space with `L x = 0`, applied to a family `e t` that is only continuous at
   `x`, has derivative `L' (e x)` at `x`, where `L'` is the derivative of `L` on each vector. Tau
   Ceti's `TauCeti.hasDerivAt_clm_apply` turns the derivatives on each vector into one of the
@@ -158,7 +158,8 @@ theorem _root_.HasDerivAt.linearMap_apply [CompleteSpace 𝕜] [FiniteDimensiona
 derivative `L' f` at `x` for every vector `f`, and let `e` be continuous at `x`. Then
 `t ↦ L t (e t)` has derivative `L' (e x)` at `x`: the motion of `e` does not enter, since it is
 multiplied by `L x = 0`. -/
-theorem _root_.HasDerivAt.linearMap_apply_of_eq_zero [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
+theorem _root_.ContinuousAt.hasDerivAt_linearMap_apply_of_eq_zero [CompleteSpace 𝕜]
+    [FiniteDimensional 𝕜 E]
     {L : 𝕜 → E →ₗ[𝕜] G} {L' : E →ₗ[𝕜] G} {e : 𝕜 → E} {x : 𝕜}
     (hL : ∀ f, HasDerivAt (fun t ↦ L t f) (L' f) x) (hL0 : L x = 0) (he : ContinuousAt e x) :
     HasDerivAt (fun t ↦ L t (e t)) (L' (e x)) x := by
