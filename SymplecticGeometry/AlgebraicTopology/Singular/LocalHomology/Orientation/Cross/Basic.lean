@@ -230,11 +230,6 @@ theorem localHomologyCrossAt_comp_singularHomologyCoefficientMap_uliftTensorSelf
       TopPair.singularHomologyCoefficientMap (ModuleCat.uliftTensorSelfIso ℤ).inv _ n =
       TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
         (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q n h := by
-  have hpm : TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y) ≫
-      TopPair.ofSubsetMap _
-        (mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl x y) = 𝟙 _ :=
-    (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ (fun _ h ↦ h) (Iso.hom_inv_id _)).trans
-      (TopPair.ofSubsetMap_id _)
   have key : TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
         (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q n h ≫
       TopPair.singularHomologyCoefficientMap (ModuleCat.uliftTensorSelfIso ℤ).hom _ n ≫
@@ -245,7 +240,8 @@ theorem localHomologyCrossAt_comp_singularHomologyCoefficientMap_uliftTensorSelf
       TopPair.singularHomologyCoefficientMap (ModuleCat.uliftTensorSelfIso ℤ).inv _ n =
       TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
         (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q n h := by
-    rw [hpm, TopPair.singularHomologyMap_id, Category.id_comp,
+    rw [← TopPair.prodComplSingletonIso_hom, ← TopPair.prodComplSingletonIso_inv, Iso.hom_inv_id,
+      TopPair.singularHomologyMap_id, Category.id_comp,
       TopPair.singularHomologyCoefficientMap_hom_inv_id, Category.comp_id]
   rw [TopPair.singularHomologyMap_comp
     (TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y))] at key
