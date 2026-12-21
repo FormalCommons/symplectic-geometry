@@ -15,6 +15,7 @@ import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.PullbackIsoNearFlag
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
+import SymplecticGeometry.Topology.VectorBundle.Basic
 
 /-!
 # The regular locus of the thickened spaces: the frozen term and the pullback along an unfolding
@@ -284,7 +285,7 @@ in the trivialization of the tangent bundle of `M` at `q₀`, is smooth in `(y, 
 `w.U × (chartAt H q₀).source`.
 
 This is `Datum.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp` at the point `z`, where
-the source change is the identity after the trivialization at `z`. -/
+the source change, the inverse of the trivialization at `z` over `z` itself, is the identity. -/
 theorem contMDiffOn_continuousLinearMapAt_comp_pullback_iso
     (hz : z ∉ flagPointSet (α.chart.fibre b).data) (q₀ : M) :
     ContMDiffOn (M' := ℂ →L[ℝ] F) ((ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ)).prod I)
@@ -294,23 +295,13 @@ theorem contMDiffOn_continuousLinearMapAt_comp_pullback_iso
           (α.pullback e (w.iso p.1) (fun _ ↦ p.2) z : ℂ →ₗ[ℝ] TangentSpace I p.2))
       (Set.univ ×ˢ (chartAt H q₀).source) := by
   rintro ⟨y₀, q₁⟩ ⟨-, hq₁⟩
-  set Tz := trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z
-  -- The joint statement at the point `z`, along `(y, q) ↦ (y, z, q)`, composed with the
-  -- trivialization at `z` to cancel its source change.
-  have h := ((α.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp e w hz y₀ hq₁).comp
-    (y₀, q₁) (contMDiffAt_fst.prodMk (contMDiffAt_const.prodMk contMDiffAt_snd))).clm_comp
-    (contMDiffAt_const (M' := ℂ →L[ℝ] ℂ) (c := Tz.continuousLinearMapAt ℝ z))
+  -- The joint statement at the point `z`, along `(y, q) ↦ (y, z, q)`, where the source change is
+  -- the identity.
+  have h := (α.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp e w hz y₀ hq₁).comp
+    (y₀, q₁) (contMDiffAt_fst.prodMk (contMDiffAt_const.prodMk contMDiffAt_snd))
   refine (h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun p ↦ ?_)).contMDiffWithinAt
   ext v
-  -- `change` exposes the vector `Tz.symmL ℝ z (Tz.continuousLinearMapAt ℝ z v)` hidden in the
-  -- compositions, so that `Trivialization.symmL_continuousLinearMapAt` can rewrite it.
-  change _ = (trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ p.2
-    (LinearMap.toContinuousLinearMap (α.pullback e (w.iso p.1) (fun _ ↦ p.2) z)
-      (Tz.symmL ℝ z (Tz.continuousLinearMapAt ℝ z v)))
-  rw [Tz.symmL_continuousLinearMapAt (R := ℝ) (FiberBundle.mem_baseSet_trivializationAt' z) v]
-  -- The two sides print alike; they differ in implicit arguments typed on the tangent space at a
-  -- point, which is `ℂ` only by definition.
-  rfl
+  exact congrArg _ (Manifold.symmL_trivializationAt_self (I := 𝓘(ℝ, ℂ)) z v).symm
 
 /-- **The antilinear part of the pullback along an unfolding is smooth in the marks and the
 target point.** For a point `z` of the normalization of the curve over `b`, not a flag point, the
