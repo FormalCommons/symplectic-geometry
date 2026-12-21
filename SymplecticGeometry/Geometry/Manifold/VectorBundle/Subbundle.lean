@@ -305,7 +305,7 @@ theorem sectionLinearization_coe_of_eq_zero (hV : HasLocalContMDiffSubbundleFram
   generalize mvfderiv IM (fun y ↦ (eV ⟨b y, σ y⟩).2) x w = d
   obtain ⟨v, rfl⟩ : ∃ v, (eV ⟨b x, v⟩).2 = d :=
     ⟨_, congrArg Prod.snd (eV.apply_mk_symm hxV d)⟩
-  rw [eV.symm_apply_apply_mk hxV, hcoord x ⟨hxU, hxE⟩, eE.symm_apply_apply_mk hxE]
+  rw [eV.symm_apply_mk_apply hxV, hcoord x ⟨hxU, hxE⟩, eE.symm_apply_mk_apply hxE]
 
 /-- **Surjectivity of the linearization of a section of a smooth subbundle, read in the ambient
 bundle.** Under the hypotheses of `sectionLinearization_coe_of_eq_zero`, the linearization of `σ`

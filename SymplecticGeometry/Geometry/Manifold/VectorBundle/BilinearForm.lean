@@ -173,7 +173,7 @@ theorem contMDiffAt_mapBilinPairAt {n : WithTop ℕ∞} (e : ∀ x, V x ≃L[ℝ
       ← ContinuousLinearMap.inCoordinates_eq_bilinearCongr hy]
   have hT : (e₀.continuousLinearEquivAt ℝ x₀ hx₀).trans T = e x₀ := by
     ext v
-    simp [T, e₀, Trivialization.symm_apply_apply_mk _ hx₀]
+    simp [T, e₀, Trivialization.symm_apply_mk_apply _ hx₀]
   have hP₀ : (C a y₀, C b y₀) ∈ U := by
     rwa [hcarry y₀ hx₀, hcarry y₀ hx₀, hT]
   have hP := ContDiffAt.comp_contMDiffAt (f := fun y ↦ (C a y, C b y)) (x := y₀)

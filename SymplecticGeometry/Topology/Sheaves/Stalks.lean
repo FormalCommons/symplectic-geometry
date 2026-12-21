@@ -418,9 +418,9 @@ theorem germ_stalkPullbackIso_hom (f : X ⟶ Y) (F : Y.Sheaf A) (x : X) (U : Ope
   rw [pullbackPushforwardUnit_eq, stalkPullbackIso_hom]
   simp only [Category.assoc, Presheaf.germ_stalkPullbackHom_assoc, Presheaf.pushforward_obj_obj,
     Functor.id_obj, NatTrans.comp_app, Presheaf.pushforward_map_app]
-  rw [Presheaf.stalkFunctor_map_germ_assoc ((Opens.map f).obj U) x (Opens.mem_map.2 hx),
-    Presheaf.stalkFunctor_map_germ ((Opens.map f).obj U) x (Opens.mem_map.2 hx)]
   -- the inverse of `(pullbackIso A f).app F`, read through `sheafToPresheaf`, by definition
+  refine congrArg _ ?_
+  simp only [← Functor.map_comp_assoc, ← Functor.map_comp, Presheaf.stalkFunctor_map_germ]
   rfl
 
 /-- The inverse of `stalkPullbackIso` sends the germ at `x` of the image of a section `s` of `F`

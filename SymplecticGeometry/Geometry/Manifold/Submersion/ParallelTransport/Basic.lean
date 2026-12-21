@@ -283,7 +283,7 @@ private theorem eventuallyEq_of_isHorizontalMap
         (curveVelocity_apply (I := I) (γ := c) (t := u) ▸ hh.mfderiv_mem u 1)]
       refine congrArg (fun w ↦ (hD.horizontalLift (c u) w : TangentSpace I (c u))) ?_
       have hsymm : eB.symm (γ u) (v u) = curveVelocity J γ u :=
-        eB.symm_apply_apply_mk (hball hu.2) _
+        eB.symm_apply_mk_apply (hball hu.2) _
       rw [hcv, ← hsymm, hfc]
     rw [← hvel]
     exact (hasMFDerivAt_curveVelocity (hc u)).hasMFDerivWithinAt

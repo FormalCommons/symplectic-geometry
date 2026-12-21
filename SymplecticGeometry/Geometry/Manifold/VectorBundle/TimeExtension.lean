@@ -88,7 +88,7 @@ theorem timeExtendSection_def (s : unitInterval → Π x, E' x) (t : ℝ) (x : X
 theorem timeExtendSection_coe (s : unitInterval → Π x, E' x) (t : unitInterval) (x : X) :
     timeExtendSection F' s t x = s t x := by
   rw [timeExtendSection_def, timeExtend_apply_coe,
-    (trivializationAt F' E' x).symm_apply_apply_mk (FiberBundle.mem_baseSet_trivializationAt' x)]
+    (trivializationAt F' E' x).symm_apply_mk_apply (FiberBundle.mem_baseSet_trivializationAt' x)]
 
 /-- The extension of a family of sections at a point depends only on the values of the family at
 that point: two families that agree at `x` at every time have the same extension at `x`. -/
@@ -122,7 +122,7 @@ theorem trivializationAt_timeExtendSection (s : unitInterval → Π x, E' x) (x�
   have hL (w : F') : (e ⟨x, e'.symm x w⟩).2 = L w := (e'.coordChangeL_apply e ⟨hx', hx⟩ w).symm
   rw [hL, LinearMap.map_timeExtend]
   exact timeExtend_congr (fun r ↦ by
-    rw [Function.comp_apply, ← hL, e'.symm_apply_apply_mk hx']) t
+    rw [Function.comp_apply, ← hL, e'.symm_apply_mk_apply hx']) t
 
 /-- The extension of a family of sections vanishes at every time at a point where the family
 vanishes at every time. -/
@@ -190,7 +190,7 @@ theorem timeExtendSection_eq_timeExtend (s : unitInterval → X → F') (t : ℝ
   have hx : x ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt' x
   have hL (v : F') : (e ⟨x, v⟩).2 = e.linearMapAt ℝ x v :=
     (congrFun (e.coe_linearMapAt_of_mem hx) v).symm
-  rw [← e.symm_apply_apply_mk hx (timeExtendSection F' s t x), ← e.symm_apply_apply_mk hx
+  rw [← e.symm_apply_mk_apply hx (timeExtendSection F' s t x), ← e.symm_apply_mk_apply hx
     (timeExtend (fun q : unitInterval × X ↦ s q.1 q.2) (t, x)),
     trivializationAt_timeExtendSection s x hx, hL (timeExtend _ (t, x))]
   exact congrArg _ ((LinearMap.map_timeExtend (e.linearMapAt ℝ x) _ (t, x)).trans

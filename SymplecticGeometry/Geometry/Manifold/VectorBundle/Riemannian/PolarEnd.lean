@@ -328,7 +328,7 @@ theorem contMDiff_compatibleBilinAt [∀ x, IsTopologicalAddGroup (V x)]
   ext u v
   simp [gC, bC, e₀, ContinuousLinearMap.inCoordinates_eq_bilinearCongr hq,
     ContinuousLinearMap.inCoordinates_eq_conjContinuousAlgEquiv hq,
-    Trivialization.symm_apply_apply_mk _ hq]
+    Trivialization.symm_apply_mk_apply _ hq]
 
 /-- The points `(x, B)` of the endomorphism bundle at which the form `compatibleBilinAt g x B` is
 nondegenerate: the preimage of `Bundle.polarFormulaDomain F V` under `compatibleBilinAt g`. -/

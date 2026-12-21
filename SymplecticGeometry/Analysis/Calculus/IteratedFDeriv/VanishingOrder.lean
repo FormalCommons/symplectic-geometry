@@ -85,7 +85,8 @@ theorem ContDiffAt.iteratedFDeriv_eq_zero_of_isLittleO_pow {g : E → F} {a : E}
   have : HasUniqueDiv F := .of_isTorsionFree ℝ F
   refine ContinuousMultilinearMap.toMultilinearMap_injective
     (MultilinearMap.eq_zero_of_apply_const_eq_zero
-      (fun v σ ↦ hg.iteratedFDeriv_comp_perm_of_minSmoothness_le (by simpa using hj) v σ) fun v ↦ ?_)
+      (fun v σ ↦ hg.iteratedFDeriv_comp_perm_of_minSmoothness_le (by simpa using hj) v σ)
+      fun v ↦ ?_)
   have ha : a + (0 : ℝ) • v = a := by simp
   have hline : Tendsto (fun t : ℝ ↦ a + t • v) (𝓝 0) (𝓝 a) :=
     Continuous.tendsto' (by fun_prop) 0 a ha

@@ -287,7 +287,7 @@ theorem christoffelForm_powerConnection (x : B) (w : PowerBundle P k x)
   have hxe : x ∈ e.baseSet := by
     rw [AssociatedBundle.baseSet_trivializationAt]; exact mem_baseSet_trivializationAt Circle P x
   -- Write `w` as the value at `x` of the section with constant coordinate.
-  have hw : w = e.symm x (e ⟨x, w⟩).2 := (e.symm_apply_apply_mk hxe w).symm
+  have hw : w = e.symm x (e ⟨x, w⟩).2 := (e.symm_apply_mk_apply hxe w).symm
   rw [hw, ← covariantDerivative_symm_eq_christoffelForm _ _ hxe, powerConnection_apply,
     frameCovariantDerivative_symm_const, zero_add]
 

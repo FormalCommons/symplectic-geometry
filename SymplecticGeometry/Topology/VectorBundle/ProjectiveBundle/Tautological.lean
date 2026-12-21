@@ -548,7 +548,7 @@ def tautologicalTrivialization (b₀ : B) (φ : G →L[𝕜] 𝕜) :
     simp only
     rw [← ContinuousLinearMap.coe_coe φ,
       apply_smul_normalizedRep hpφ (trivializationAt_mem_submodule hp v.property),
-      Trivialization.symmL_apply _ hp, Trivialization.symm_apply_apply_mk _ hp]
+      Trivialization.symmL_apply _ hp, Trivialization.symm_apply_mk_apply _ hp]
   right_inv' := by
     rintro ⟨p, t⟩ hpt
     obtain ⟨hp, hpφ⟩ : p ∈ tautologicalBaseSet 𝕜 G E b₀ φ := hpt.1

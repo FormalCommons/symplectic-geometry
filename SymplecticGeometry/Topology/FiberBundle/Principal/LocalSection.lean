@@ -103,7 +103,7 @@ theorem localSection_pullback {B' K : Type*} [TopologicalSpace B'] [FunLike K B'
   have h' : (trivializationAt G P (f b) ⟨f y, (localSection G ((f : B' → B) *ᵖ P) b y :
       P (f y))⟩).2 = 1 := h
   rw [localSection_def G P, ← h']
-  exact (Trivialization.symm_apply_apply_mk _ hy _).symm
+  exact (Trivialization.symm_apply_mk_apply _ hy _).symm
 
 end TauCeti.PrincipalBundle
 

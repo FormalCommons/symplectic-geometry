@@ -119,7 +119,7 @@ theorem ContinuousLinearMap.inCoordinates_apply_trivializationAt {x₀ x : B} {y
   rw [inCoordinates_eq hx hy]
   simp only [comp_apply, ContinuousLinearEquiv.coe_coe,
     Trivialization.continuousLinearEquivAt_apply,
-    Trivialization.continuousLinearEquivAt_symm_apply, Trivialization.symm_apply_apply_mk _ hx]
+    Trivialization.continuousLinearEquivAt_symm_apply, Trivialization.symm_apply_mk_apply _ hx]
 
 /-- Let `b₁ : X → B` and `b₂ : X → B'` be continuous at `x`, let
 `Φ y : E₁ (b₁ y) →L[𝕜] E₂ (b₂ y)` be a field of continuous linear maps, and let `t` be a section

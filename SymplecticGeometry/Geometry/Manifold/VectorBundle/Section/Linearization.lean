@@ -677,7 +677,7 @@ theorem sectionLinearization_clm_apply_of_continuousAt_inCoordinates
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
     Trivialization.continuousLinearEquivAt_apply, Trivialization.continuousLinearEquivAt_symm_apply,
     Trivialization.symmL_apply _ h₁, Trivialization.symmL_apply _ h₂,
-    Trivialization.symm_apply_apply_mk _ h₂]
+    Trivialization.symm_apply_mk_apply _ h₂]
 
 end TwoBases
 

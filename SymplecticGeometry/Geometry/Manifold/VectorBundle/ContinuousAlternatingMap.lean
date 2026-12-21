@@ -187,7 +187,7 @@ theorem flatAt_apply {x : M} (α : V x [⋀^Fin 2]→L[𝕜] Trivial M G x) (v w
     ContinuousAlternatingMap.compContinuousLinearMap_apply]
   congr 1
   ext i
-  fin_cases i <;> simp [Trivialization.symm_apply_apply_mk _
+  fin_cases i <;> simp [Trivialization.symm_apply_mk_apply _
     (FiberBundle.mem_baseSet_trivializationAt F V x)]
 
 /-- The flat map of an alternating map vanishes on the diagonal: `α♭ v v = 0`. -/

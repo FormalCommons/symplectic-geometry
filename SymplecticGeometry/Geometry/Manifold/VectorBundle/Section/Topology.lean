@@ -552,7 +552,7 @@ private theorem continuous_pullbackMapCoord (hcover : ∀ y, ∃ i, y ∈ U i)
   have hgy : ((gy a : Ut) : M') = f ((a : P × U').1, (a : P × U').2) := by
     simp only [gy, ContMDiffMap.coe_codRestrictOpens_apply, ContMDiffMap.restrict_apply, hg]
   rw [congrArg (fun b ↦ (t ⟨b, s b⟩).2) hgy,
-    t.symm_apply_apply_mk (b := f ((a : P × U').1, (a : P × U').2)) a.property]
+    t.symm_apply_mk_apply (b := f ((a : P × U').1, (a : P × U').2)) a.property]
 
 /-- Pulling sections back along a `C^n` family `f (p, ·) : M → M'` of maps, followed by fibre maps
 `Φ p x : V' (f (p, x)) → W x` that are jointly `C^n` on the total space of `f *ᵖ V'`, is jointly

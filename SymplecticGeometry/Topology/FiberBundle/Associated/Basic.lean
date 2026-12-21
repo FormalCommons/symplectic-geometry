@@ -84,7 +84,7 @@ section of `P` at `b'`. -/
 theorem mk_localSection_trivializationAt [Nonempty F] {b' b : B}
     (hb : b ∈ (trivializationAt G P b').baseSet) (v : AssociatedBundle G P F b) :
     mk G (localSection G P b' b) (trivializationAt F (AssociatedBundle G P F) b' ⟨b, v⟩).2 = v := by
-  rw [← trivializationAt_symm_eq_mk hb, Trivialization.symm_apply_apply_mk]
+  rw [← trivializationAt_symm_eq_mk hb, Trivialization.symm_apply_mk_apply]
   rwa [baseSet_trivializationAt]
 
 /-- Near `b`, a section `s` of `P ×_G F` reads `[σ, f]`, where `σ = localSection G P b` is the

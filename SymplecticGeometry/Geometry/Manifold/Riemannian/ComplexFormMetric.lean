@@ -579,7 +579,7 @@ theorem exists_norm_le_and_norm_trivializationAt_snd_le (x : M) {K : Set E}
     (by rintro _ ⟨y, hy, rfl⟩; exact hbase y (hKt hy))
   refine ⟨C, C', fun y hy ω ↦ ?_⟩
   have hc := hC _ ⟨y, hy, rfl⟩ (e ⟨(extChartAt I x).symm y, ω⟩).2
-  rwa [e.symm_apply_apply_mk (hbase y (hKt hy))] at hc
+  rwa [e.symm_apply_mk_apply (hbase y (hKt hy))] at hc
 
 /-- Over a compact subset `K` of the target of the extended chart at `x`, the pullbacks by the
 inverse chart of forms in the copy are bounded by a constant times their Hermitian Gram norm: there

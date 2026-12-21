@@ -59,7 +59,7 @@ theorem mfderivWithin_extChartAt_symm_trivializationAt_snd {x₀ x : M}
       (trivializationAt E (TangentSpace I) x₀ ⟨x, v⟩).2 = v :=
   (congrArg (fun L : E →L[𝕜] E ↦ L (trivializationAt E (TangentSpace I) x₀ ⟨x, v⟩).2)
     (symmL_trivializationAt (I := I) hx)).symm.trans ((Trivialization.symmL_apply _ hx _).trans
-      (Trivialization.symm_apply_apply_mk (trivializationAt E (TangentSpace I) x₀) hx v))
+      (Trivialization.symm_apply_mk_apply (trivializationAt E (TangentSpace I) x₀) hx v))
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 

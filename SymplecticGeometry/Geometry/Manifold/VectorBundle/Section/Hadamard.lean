@@ -242,8 +242,8 @@ theorem hadamardQuotient_zero_eq_of_eventuallyEq_smul {x : X} {w : ∀ r : ℝ, 
     filter_upwards [huw, hbr] with r hr hr'
     rw [hr, ← (e.linear ℝ hr').map_smul]
   have hD := (((hasDerivAt_id (0 : ℝ)).smul_of_eq_zero hf rfl).congr_of_eventuallyEq heq).deriv
-  rw [← e.symm_apply_apply_mk hb (hadamardQuotient IX F g u (x, 0)),
-    ← e.symm_apply_apply_mk hb (w 0),
+  rw [← e.symm_apply_mk_apply hb (hadamardQuotient IX F g u (x, 0)),
+    ← e.symm_apply_mk_apply hb (w 0),
     snd_trivialization_hadamardQuotient_zero hg hb hd h0, fderiv_apply_one_eq_deriv, hD,
     one_smul]
 

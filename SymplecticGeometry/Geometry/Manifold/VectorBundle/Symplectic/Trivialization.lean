@@ -131,7 +131,7 @@ theorem IsNondegenerate.exists_local_darboux_sections (hω : ω.IsNondegenerate)
     e.contMDiffOn_section_symm hUe (hP.clm_apply contMDiffOn_const)
   have hrel (y : M) (hy : y ∈ U) (p q : Fin k × Fin 2) :
       ω.bilinFormAt y (s p y) (s q y) = hω.symplecticFormAt x₀ (b₀ p) (b₀ q) := by
-    rw [← hflat, hPω y hy, e.symm_apply_apply_mk hx₀, e.symm_apply_apply_mk hx₀, hflat,
+    rw [← hflat, hPω y hy, e.symm_apply_mk_apply hx₀, e.symm_apply_mk_apply hx₀, hflat,
       symplecticFormAt_apply, bilinFormAt_apply]
   refine ⟨U, hU, hx₀U, k, hk, fun i ↦ s (i, 0), fun i ↦ s (i, 1), fun _ ↦ hs _, fun _ ↦ hs _,
     fun y hy ↦ ⟨fun i j ↦ ?_, fun i j ↦ ?_, fun i j ↦ ?_⟩⟩

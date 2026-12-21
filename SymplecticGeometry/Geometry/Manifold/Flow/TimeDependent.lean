@@ -634,7 +634,7 @@ theorem exists_timeDependentField_param_eq_curveVelocity {n : ℕ∞} {Γ : N ×
     have hb : Γ (c, u) ∈ e.baseSet :=
       hχO (TauCeti.preimage_one_subset_tsupport χ hχ1)
     simp only [V, w, v, hψ1, hχ1, one_smul, e.symmL_apply hb]
-    exact e.symm_apply_apply_mk hb _
+    exact e.symm_apply_mk_apply hb _
 
 /-- **A compactly supported field through the velocities of a curve.** Let `γ` be a `C^(n+1)`
 curve in `B` that maps `Set.Icc a b` into the base set of a trivialization `e` of the tangent
