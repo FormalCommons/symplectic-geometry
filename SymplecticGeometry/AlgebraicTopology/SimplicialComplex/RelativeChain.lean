@@ -94,6 +94,8 @@ to the triple sequence given by the quotient maps (Tau Ceti's
   and `M` a family of faces of `K`, the image under the inclusion of chains `K → A` (Tau Ceti's
   `TauCeti.OrderedSimplicialChain.map` of the inclusion) of the chains of `K` supported on `M` is
   all chains of `A` supported on `M`.
+* `TauCeti.OrderedSimplicialChain.map_inclusion_mem_supportedOn_iff`: a chain of `K` is supported
+  on `M` exactly when its image under the inclusion of chains `K → A` is.
 * `TauCeti.OrderedSimplicialChain.map_mem_supportedOn_iff_of_injective`: a simplicial map that is
   injective on vertices, and under which a face lies in `M` exactly when its image lies in `M'`,
   keeps and reflects being supported: a chain is supported on `M` exactly when its image is
@@ -287,32 +289,6 @@ theorem relativeBoundary_comp_relativeBoundary (M L : PreAbstractSimplicialCompl
 
 end Boundary
 
-section Inclusion
-
-/-! ### Chains supported on `M` in a larger complex -/
-
-variable {R : Type v} [Ring R] {K} {A : AbstractSimplicialComplex ι}
-  (h : K.toPreAbstractSimplicialComplex ≤ A.toPreAbstractSimplicialComplex)
-
-/-- The chains of a larger complex `A` supported on a family `M` of faces of `K` are the images of
-the chains of `K` supported on `M`. -/
-theorem map_inclusion_supportedOn {M : PreAbstractSimplicialComplex ι}
-    (hM : M ≤ K.toPreAbstractSimplicialComplex) (n : ℕ) :
-    (supportedOn K R M n).map (map R (PreAbstractSimplicialComplex.SimplicialMap.inclusion h) n) =
-      supportedOn A R M n := by
-  rw [map_inclusion_eq_lmapDomain, supportedOn_def, lmapDomain_supported, supportedOn_def]
-  congr 1
-  ext d
-  simp only [Set.mem_image, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    rwa [AbstractSimplicialComplex.RealizationCell.val_val_map_inclusion]
-  · intro hd
-    exact ⟨⟨⟨d.val.val, hM hd⟩, d.property⟩, hd, AbstractSimplicialComplex.RealizationCell.ext
-      (AbstractSimplicialComplex.RealizationCell.val_val_map_inclusion _ h)⟩
-
-end Inclusion
-
 section SimplicialMap
 
 /-! ### Chains supported on `M` under a simplicial map -/
@@ -434,6 +410,42 @@ theorem relativeBoundary_comp_relativeMap {M L : PreAbstractSimplicialComplex ι
       (LinearMap.congr_fun (boundaryOn_comp_mapOn (R := R) f hM n) x)
 
 end SimplicialMap
+
+section Inclusion
+
+/-! ### Chains supported on `M` in a larger complex -/
+
+variable {R : Type v} [Ring R] {K} {A : AbstractSimplicialComplex ι}
+  (h : K.toPreAbstractSimplicialComplex ≤ A.toPreAbstractSimplicialComplex)
+
+/-- The chains of a larger complex `A` supported on a family `M` of faces of `K` are the images of
+the chains of `K` supported on `M`. -/
+theorem map_inclusion_supportedOn {M : PreAbstractSimplicialComplex ι}
+    (hM : M ≤ K.toPreAbstractSimplicialComplex) (n : ℕ) :
+    (supportedOn K R M n).map (map R (PreAbstractSimplicialComplex.SimplicialMap.inclusion h) n) =
+      supportedOn A R M n := by
+  rw [map_inclusion_eq_lmapDomain, supportedOn_def, lmapDomain_supported, supportedOn_def]
+  congr 1
+  ext d
+  simp only [Set.mem_image, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨c, hc, rfl⟩
+    rwa [AbstractSimplicialComplex.RealizationCell.val_val_map_inclusion]
+  · intro hd
+    exact ⟨⟨⟨d.val.val, hM hd⟩, d.property⟩, hd, AbstractSimplicialComplex.RealizationCell.ext
+      (AbstractSimplicialComplex.RealizationCell.val_val_map_inclusion _ h)⟩
+
+/-- A chain of `K` is supported on a family `M` of faces exactly when its image under the
+inclusion of chains `K → A` is supported on `M`. -/
+@[simp]
+theorem map_inclusion_mem_supportedOn_iff {M : PreAbstractSimplicialComplex ι} {n : ℕ}
+    {x : OrderedSimplicialChain K R n} :
+    map R (PreAbstractSimplicialComplex.SimplicialMap.inclusion h) n x ∈ supportedOn A R M n ↔
+      x ∈ supportedOn K R M n :=
+  map_mem_supportedOn_iff_of_injective _
+    (PreAbstractSimplicialComplex.SimplicialMap.inclusion_injective _) fun _ _ ↦ by simp
+
+end Inclusion
 
 end OrderedSimplicialChain
 
