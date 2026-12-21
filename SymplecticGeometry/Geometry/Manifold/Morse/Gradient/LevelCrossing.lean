@@ -123,6 +123,15 @@ theorem addL_apply [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
     B.addL x = tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2) := by
   simp [addL]
 
+/-- The point of `M` that the box chart `B` reads as `y ∈ B.stable × B.unstable`: the image of
+`B.addL y` under the inverse of the chart `B.q`. -/
+noncomputable def read [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (y : B.stable × B.unstable) : M :=
+  B.q.symm (B.addL y)
+
+theorem read_def [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (y : B.stable × B.unstable) : B.read y = B.q.symm (B.addL y) := (rfl)
+
 /-- The reading `tangentSpaceCastModel` of the stable subspace of a box chart is the range of its
 projection `P`. -/
 theorem map_stable : B.stable.map (tangentSpaceCastModel 𝓘(ℝ, E) c : _ →ₗ[ℝ] E) =

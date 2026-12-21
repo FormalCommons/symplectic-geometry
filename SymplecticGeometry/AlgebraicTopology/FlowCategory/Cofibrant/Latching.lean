@@ -74,7 +74,10 @@ with the single factor `u`, the latching object exists when the boundary colimit
 does (`FlowModule.hasColimit_latchingDiagram_iicDiagram_top`,
 `FlowModule.hasColimit_latchingDiagram_iicDiagram_of_factors_eq_singleton`), so the isomorphisms
 with the boundary inclusion take only the hypothesis on the boundary diagram, and their
-statements use these instances.
+statements use these instances. Likewise, at a boundary stratum `s`, the latching object of the
+boundary diagram at `s` exists when that of `W` at `s` does
+(`FlowModule.hasColimit_latchingDiagram_boundaryDiagram`), so
+`FlowModule.stratumLatchingMapArrowIso` takes only the hypothesis on the latter.
 
 ## References
 
@@ -135,16 +138,30 @@ lemma exists_iicToBoundaryStrata_eq {s : W.strata empty t}
     (hr : r < ⟨s.val, hs⟩) : ∃ s', iicToBoundaryStrata hs s' = r :=
   ⟨⟨⟨r.val, (mem_boundaryStrata_iff.1 r.property).1⟩, hr.le⟩, rfl⟩
 
+variable {W empty} in
+/-- For a stratum `s` of `W` that is a boundary stratum, if the latching object of `W` at `s`
+exists, so does that of the boundary diagram `W.boundaryDiagram empty t` at `s`: the strata of `W`
+strictly below `s` are the boundary strata strictly below `s`. -/
+lemma hasColimit_latchingDiagram_boundaryDiagram {s : W.strata empty t}
+    (hs : s.val ∈ W.boundaryStrata empty t)
+    [HasColimit ((W.iicDiagram empty s).latchingDiagram ⊤)] :
+    HasColimit ((W.boundaryDiagram empty t).latchingDiagram ⟨s.val, hs⟩) :=
+  Functor.hasColimit_latchingDiagram_of_iso (F := W.boundaryDiagram empty t)
+    (G := W.iicDiagram empty s) (b := ⊤) (b' := ⟨s.val, hs⟩)
+    (iicToBoundaryStrata hs) rfl (exists_iicToBoundaryStrata_eq hs) (Iso.refl _)
+
 /-- For a stratum `s` of `W` that is a boundary stratum, the latching map of `W` at `s` is
 isomorphic as an arrow to the latching map of the boundary diagram `W.boundaryDiagram empty t` at
 `s`, by the identity of `W.totalObj s` on targets: the strata of `W` strictly below `s` are the
-boundary strata strictly below `s`. -/
+boundary strata strictly below `s`. The latching object of the boundary diagram at `s` is taken to
+exist by `FlowModule.hasColimit_latchingDiagram_boundaryDiagram`. -/
 noncomputable def stratumLatchingMapArrowIso {s : W.strata empty t}
     (hs : s.val ∈ W.boundaryStrata empty t)
-    [HasColimit ((W.iicDiagram empty s).latchingDiagram ⊤)]
-    [HasColimit ((W.boundaryDiagram empty t).latchingDiagram ⟨s.val, hs⟩)] :
+    [HasColimit ((W.iicDiagram empty s).latchingDiagram ⊤)] :
+    haveI := hasColimit_latchingDiagram_boundaryDiagram hs
     Arrow.mk (W.stratumLatchingMap empty s) ≅
       Arrow.mk ((W.boundaryDiagram empty t).latchingMap ⟨s.val, hs⟩) :=
+  haveI := hasColimit_latchingDiagram_boundaryDiagram hs
   Functor.latchingMapArrowIso (F := W.boundaryDiagram empty t) (G := W.iicDiagram empty s)
     (b := ⊤) (b' := ⟨s.val, hs⟩)
     (iicToBoundaryStrata hs) rfl (exists_iicToBoundaryStrata_eq hs) (Iso.refl _)
@@ -153,9 +170,9 @@ variable {W empty} in
 @[simp]
 lemma stratumLatchingMapArrowIso_hom_right {s : W.strata empty t}
     (hs : s.val ∈ W.boundaryStrata empty t)
-    [HasColimit ((W.iicDiagram empty s).latchingDiagram ⊤)]
-    [HasColimit ((W.boundaryDiagram empty t).latchingDiagram ⟨s.val, hs⟩)] :
+    [HasColimit ((W.iicDiagram empty s).latchingDiagram ⊤)] :
     (W.stratumLatchingMapArrowIso empty hs).hom.right = 𝟙 _ :=
+  haveI := hasColimit_latchingDiagram_boundaryDiagram hs
   (Functor.latchingMapArrowIso_hom_right _ _ _ _).trans
     ((Category.id_comp _).trans (eqToHom_refl _ _))
 
@@ -163,9 +180,9 @@ variable {W empty} in
 @[simp]
 lemma stratumLatchingMapArrowIso_inv_right {s : W.strata empty t}
     (hs : s.val ∈ W.boundaryStrata empty t)
-    [HasColimit ((W.iicDiagram empty s).latchingDiagram ⊤)]
-    [HasColimit ((W.boundaryDiagram empty t).latchingDiagram ⟨s.val, hs⟩)] :
+    [HasColimit ((W.iicDiagram empty s).latchingDiagram ⊤)] :
     (W.stratumLatchingMapArrowIso empty hs).inv.right = 𝟙 _ :=
+  haveI := hasColimit_latchingDiagram_boundaryDiagram hs
   (Functor.latchingMapArrowIso_inv_right _ _ _ _).trans
     ((Category.comp_id _).trans (eqToHom_refl _ _))
 
@@ -177,13 +194,14 @@ stratum. -/
 lemma ι_stratumLatchingMapArrowIso_hom_left {s : W.strata empty t}
     (hs : s.val ∈ W.boundaryStrata empty t)
     [HasColimit ((W.iicDiagram empty s).latchingDiagram ⊤)]
-    [HasColimit ((W.boundaryDiagram empty t).latchingDiagram ⟨s.val, hs⟩)]
     (j : Set.Iio (⊤ : Set.Iic s)) :
+    haveI := hasColimit_latchingDiagram_boundaryDiagram hs
     colimit.ι ((W.iicDiagram empty s).latchingDiagram ⊤) j ≫
         (W.stratumLatchingMapArrowIso empty hs).hom.left =
       colimit.ι ((W.boundaryDiagram empty t).latchingDiagram ⟨s.val, hs⟩)
         ⟨⟨j.val.val.val, mem_boundaryStrata_of_le j.val.val.property j.val.property hs⟩,
           j.property⟩ :=
+  haveI := hasColimit_latchingDiagram_boundaryDiagram hs
   (Functor.ι_latchingMapArrowIso_hom_left _ _ _ _ j).trans (Category.id_comp _)
 
 variable {W empty} in
@@ -194,13 +212,14 @@ stratum of `W` below `s`. -/
 lemma ι_stratumLatchingMapArrowIso_inv_left {s : W.strata empty t}
     (hs : s.val ∈ W.boundaryStrata empty t)
     [HasColimit ((W.iicDiagram empty s).latchingDiagram ⊤)]
-    [HasColimit ((W.boundaryDiagram empty t).latchingDiagram ⟨s.val, hs⟩)]
     (j : Set.Iio (⊤ : Set.Iic s)) :
+    haveI := hasColimit_latchingDiagram_boundaryDiagram hs
     colimit.ι ((W.boundaryDiagram empty t).latchingDiagram ⟨s.val, hs⟩)
           ⟨⟨j.val.val.val, mem_boundaryStrata_of_le j.val.val.property j.val.property hs⟩,
             j.property⟩ ≫
         (W.stratumLatchingMapArrowIso empty hs).inv.left =
       colimit.ι ((W.iicDiagram empty s).latchingDiagram ⊤) j := by
+  have := hasColimit_latchingDiagram_boundaryDiagram hs
   rw [← cancel_mono (W.stratumLatchingMapArrowIso empty hs).hom.left]
   simp
 
