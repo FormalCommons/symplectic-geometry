@@ -281,8 +281,7 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
       hc hc' B.isIdempotentElem_P B'.isIdempotentElem_P
       (IsManifold.maximalAtlas_subset_of_le one_le_two B.mem_maximalAtlas)
       (IsManifold.maximalAtlas_subset_of_le one_le_two B'.mem_maximalAtlas) hρq hU hρq' hS'
-      hzρ hPz hz' hPz' hT hΨ hV hC hR (Real.exp_pos (-T₀)) hkc
-      (eventuallyFlatOn_iff.1 hk)
+      hzρ hPz hz' hPz' hT hΨ hV hC hR (Real.exp_pos (-T₀)) hkc hk
   -- For small `τ` the graphs stay within `r / 4` of `ker B.P`.
   obtain ⟨ε, hε, hεk⟩ := mem_nhdsGE_iff_exists_Ico_subset.1
     (eventuallyFlatOn_iff.1 hk (r / 4).toNNReal (Real.toNNReal_pos.2 (by linarith)))
