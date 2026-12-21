@@ -25,15 +25,19 @@ data ([Pardon2016], Definitions 9.2.4 and 9.2.5).
 ## Main results
 
 * `SymplecticGeometry.StableMap.ThickenedMap.smul_regPerturbation`: the perturbation term of
-  `γ • x` for the moved unfoldings is that of `x` composed with `ContinuousLinearMap.piMap` of the
-  maps `α.val.ρ (γ α)⁻¹`. It is the sum of the corresponding statements for the frozen term
-  (`ThickenedMap.smul_frozenPerturbation`) and the mark term
+  `γ • x` for the moved unfoldings is that of `x` composed with the inverse of the continuous
+  linear equivalence `(Representation.externalPi fun α : A ↦ α.val.ρ).toContinuousLinearEquiv γ`,
+  the action of `γ` on the obstruction spaces. It is the sum of the corresponding statements for
+  the frozen term (`ThickenedMap.smul_frozenPerturbation`) and the mark term
   (`ThickenedMap.smul_markPerturbation`); and
-  `SymplecticGeometry.StableMap.ThickenedMap.regPerturbation_eq_smul_comp` is the converse form.
+  `SymplecticGeometry.StableMap.ThickenedMap.regPerturbation_eq_smul_comp` is the converse form,
+  with the equivalence itself.
 * `SymplecticGeometry.StableMap.ThickenedMap.isRegularAt_smul_regPerturbation_iff`: the
   equivalence of the two regularity conditions. Each direction is
   `SymplecticGeometry.StableMap.IsRegularAt.of_comp`, applied to one of the two previous results:
-  the maps `α.val.ρ (γ α)` send `x.e` to `(γ • x).e`, and their inverses send it back.
+  the equivalence sends `x.e` to `(γ • x).e`
+  (`SymplecticGeometry.StableMap.ThickenedMap.externalPi_toContinuousLinearEquiv_e`), and its
+  inverse sends it back.
 
 ## References
 
@@ -64,23 +68,25 @@ variable {P : Type} {Jfam : P → SmoothAlmostComplexStructure I M} {β : second
 /-- **The perturbation term of the regular locus under the action of the groups of the data.**
 For a family `γ` of elements of the groups of the data and a family `w` of unfoldings at the
 points `x.b α`, the perturbation term of the regular locus of `γ • x` for the unfoldings
-`(w α).smul (γ α)` is that of `x` for `w` read on the parameters moved by `α.val.ρ (γ α)⁻¹` on the
-factor of each datum `α`. -/
+`(w α).smul (γ α)` is that of `x` for `w` read through the inverse of the action of `γ` on the
+obstruction spaces, that is, through `α.val.ρ (γ α)⁻¹` on the factor of each datum `α`. -/
 theorem smul_regPerturbation :
     (γ • x).regPerturbation (fun α ↦ (w α).smul (γ α)) = (x.regPerturbation w).comp
-      (ContinuousLinearMap.piMap fun α ↦ LinearMap.toContinuousLinearMap (α.val.ρ (γ α)⁻¹)) := by
+      (((Representation.externalPi fun α : A ↦ α.val.ρ).toContinuousLinearEquiv γ).symm :
+        _ →L[ℝ] _) := by
   rw [regPerturbation_def, regPerturbation_def, smul_frozenPerturbation, smul_markPerturbation,
     Perturbation.add_comp]
 
 /-- **The perturbation term of the regular locus of `x` through that of `γ • x`.** For a family
 `γ` of elements of the groups of the data and a family `w` of unfoldings at the points `x.b α`,
 the perturbation term of the regular locus of `x` for `w` is that of `γ • x` for the unfoldings
-`(w α).smul (γ α)` read on the parameters moved by `α.val.ρ (γ α)` on the factor of each datum
-`α`; this map sends `x.e` to `(γ • x).e` (`ThickenedMap.smul_e`). -/
+`(w α).smul (γ α)` read through the action of `γ` on the obstruction spaces, which sends `x.e`
+to `(γ • x).e` (`ThickenedMap.externalPi_toContinuousLinearEquiv_e`). -/
 theorem regPerturbation_eq_smul_comp :
     x.regPerturbation w = ((γ • x).regPerturbation fun α ↦ (w α).smul (γ α)).comp
-      (ContinuousLinearMap.piMap fun α ↦ LinearMap.toContinuousLinearMap (α.val.ρ (γ α))) := by
-  rw [smul_regPerturbation, Perturbation.comp_piMap_ρ_inv_comp_piMap_ρ]
+      ((Representation.externalPi fun α : A ↦ α.val.ρ).toContinuousLinearEquiv γ : _ →L[ℝ] _) := by
+  rw [smul_regPerturbation, Perturbation.comp_comp, ContinuousLinearEquiv.coe_symm_comp_coe,
+    Perturbation.comp_id]
 
 /-- **Regularity for the perturbation term of the regular locus under the action of the groups of
 the data.** For a family `γ` of elements of the groups of the data, a family `w` of unfoldings at

@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Datum
 public import Mathlib.CategoryTheory.IsomorphismClasses
+public import TauCeti.RepresentationTheory.Continuous.Intertwining
+public import TauCeti.RepresentationTheory.Pi.External
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.CategoryTheory.Conj
 import SymplecticGeometry.CategoryTheory.Endomorphism
@@ -37,8 +39,12 @@ with the map groupoid, here with target `M` times the total spaces of the charts
 
 A family `γ` of elements of the groups of the data acts on the thickened maps (an `SMul`
 instance): it moves `b α` by `γ α`, composes `φ α` with the isomorphism of fibres
-`CurveChart.fibreIso (γ α) (b α)` and applies `α.ρ (γ α)` to `e α`. The thickened equation is
-kept because the pullback of the perturbation is invariant
+`CurveChart.fibreIso (γ α) (b α)` and applies `α.ρ (γ α)` to `e α`. On the vectors, this is the
+continuous linear equivalence
+`(Representation.externalPi fun α ↦ α.val.ρ).toContinuousLinearEquiv γ` given by Tau Ceti's
+external product of the representations of the data
+(`ThickenedMap.externalPi_toContinuousLinearEquiv_e`). The thickened equation is kept because
+the pullback of the perturbation is invariant
 (`SymplecticGeometry.StableMap.Datum.pullback_trans_fibreIso`). The action carries arrows to
 arrows (`SymplecticGeometry.StableMap.ThickenedMap.smulHom`, the functor
 `ThickenedMap.smulFunctor`), and its laws hold up to the arrows
@@ -724,6 +730,14 @@ theorem smul_p : (γ • x).p = x.p :=
 theorem smul_e (α : A) : (γ • x).e α = α.val.ρ (γ α) (x.e α) :=
   (rfl)
 
+/-- The continuous linear equivalence by which `γ` acts on the product of the obstruction spaces,
+through the external product of the representations of the data, sends the vectors of `x` to
+those of `γ • x`. -/
+theorem externalPi_toContinuousLinearEquiv_e :
+    (Representation.externalPi fun α : A ↦ α.val.ρ).toContinuousLinearEquiv γ x.e = (γ • x).e :=
+  funext fun α ↦ by
+    rw [Representation.toContinuousLinearEquiv_apply, Representation.externalPi_apply, smul_e]
+
 @[simp]
 theorem smul_marking : (γ • x).marking = x.marking :=
   (rfl)
@@ -894,16 +908,17 @@ theorem kuranishi_act (α : A) (γ : (α : A) → α.val.Γ) (c : thickened Jfam
   rw [thickened.smul_mk, kuranishi_mk, kuranishi_mk, ThickenedMap.smul_e]
 
 /-- The graph map of `γ • c`: the same parameter, the image in the charts moved by the action of
-`γ α` on the total space of the chart of each datum `α`, and the vectors moved by the
-representations. -/
+`γ α` on the total space of the chart of each datum `α`, and the vectors moved by the action
+of `γ` on the obstruction spaces, through the external product of the representations. -/
 theorem graph_smul (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
     graph Jfam β A (γ • c) =
       ((graph Jfam β A c).1, (graph Jfam β A c).2.1.map (chartSMulHomeomorph γ)
         (chartSMulHomeomorph γ).continuous,
-        fun α ↦ α.val.ρ (γ α) ((graph Jfam β A c).2.2 α)) := by
+        (Representation.externalPi fun α : A ↦ α.val.ρ).toContinuousLinearEquiv γ
+          (graph Jfam β A c).2.2) := by
   induction c with | h x hx => ?_
-  rw [thickened.smul_mk, graph_mk, graph_mk, ThickenedMap.smul_p, ThickenedMap.chartImage_smul]
-  exact congrArg _ (congrArg _ (funext (ThickenedMap.smul_e γ x)))
+  rw [thickened.smul_mk, graph_mk, graph_mk, ThickenedMap.smul_p, ThickenedMap.chartImage_smul,
+    ThickenedMap.externalPi_toContinuousLinearEquiv_e]
 
 /-! ### The thickened space of no data -/
 
