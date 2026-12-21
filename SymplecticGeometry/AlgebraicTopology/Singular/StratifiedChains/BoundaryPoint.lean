@@ -184,14 +184,17 @@ theorem homologyMap_stratifiedChainsToHomotopyCofiber_comp_homologyIsoOfAcyclic_
             (hf.isTopSignCompatible_restrictPreimage h hTB.le)) n ≫
           homologyMap (boundaryPointChainsIsoOfPreimageEq p hTB R).hom n) := by
   subst hnm
-  refine (cancel_epi (homologyπ _ _)).1 ?_
-  rw [homologyπ_naturality_assoc, homotopyCofiber.homologyπ_homologyIsoOfAcyclic_hom _ _ _ _ _ rfl,
-    Preadditive.comp_zsmul, homologyπ_naturality_assoc, homologyπ_extendHomologyIso_hom_assoc,
-    homologyπ_naturality_assoc, homologyπ_naturality]
-  simp only [← Category.assoc, ← Preadditive.zsmul_comp]
-  congr 1
-  rw [← cancel_mono (iCycles _ _)]
-  simp [stratifiedChainsToHomotopyCofiber_f_comp_fstX L d h hM e f hT hTB p he hef hf hM' hpB']
+  rw [homotopyCofiber.homologyMap_comp_homologyIsoOfAcyclic_hom_of_comp_fstX _ _ _ _
+    (embeddingDownNatAdd 1)
+    (stratifiedChainsRestrict L d h hT p (k := 1) (d' := d - 1) (by simp) ≫
+      extendMap (stratifiedChainsToPointCompl p (L.restrictPreimage T) (d - 1)
+        (h.restrictPreimage hT) hM' hpB' (fun t _ ↦ f t (by omega))
+        (hf.isTopSignCompatible_restrictPreimage h hTB.le) ≫
+          (boundaryPointChainsIsoOfPreimageEq p hTB R).hom) (embeddingDownNatAdd 1))
+    ((-1 : ℤ) ^ n) rfl (embeddingDownNatAdd_f 1 n)
+    (by simp [stratifiedChainsToHomotopyCofiber_f_comp_fstX L d h hM e f hT hTB p he hef hf hM'
+      hpB', extendMap_f _ _ (embeddingDownNatAdd_f 1 n)]),
+    homologyMap_comp, Category.assoc, extendHomologyIso_hom_naturality, homologyMap_comp]
 
 open HomologicalComplex in
 /-- **The map to the homotopy cofiber at a boundary point, read on the stratified chains of the
@@ -234,40 +237,12 @@ theorem stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToHomot
             (hf.isTopSignCompatible_restrictPreimage h hTB.le)) (i' + j) ≫
           homologyMap (boundaryPointChainsIsoOfPreimageEq p hTB R).hom (i' + j) ≫
           (TopPair.singularChainComplexFunctorHomologyIso _ R (i' + j)).hom) := by
-  -- The comparison of the restriction with the two `stratifiedChainsHomologyIso`, in the
-  -- degree `i' + j + 1` of the cone rather than `i' + 1 + j`.
-  have hres : ∀ m (hm : i' + 1 + j = m),
-      homologyMap (stratifiedChainsRestrict L d h hT p (k := 1) (d' := d - 1) (by simp)) m ≫
-        ((stratifiedChains p (L.restrictPreimage T) (d - 1)
-          (h.restrictPreimage hT)).extendHomologyIso (embeddingDownNatAdd 1)
-            (by rw [embeddingDownNatAdd_f]; omega)).hom ≫
-        (stratifiedChainsHomologyIso p (L.restrictPreimage T) (d - 1) (h.restrictPreimage hT)
-          i' j (i' + j) (by rwa [Set.restrictPreimage_coe]) rfl).inv =
-      (stratifiedChainsHomologyIso p.val L d h (i' + 1) j m (by push_cast; omega) hm).inv ≫
-        homologyMap (pointStratumChainsRestrictPreimageIso hT p L).inv j := by
-    rintro m rfl
-    exact homologyMap_stratifiedChainsRestrict_comp_stratifiedChainsHomologyIso_inv L d h hT p
-      (by simp) hi' j
-  have hres' :
-      (stratifiedChainsHomologyIso p.val L d h (i' + 1) j (i' + j + 1) (by push_cast; omega)
-          (by omega)).hom ≫
-        homologyMap (stratifiedChainsRestrict L d h hT p (k := 1) (d' := d - 1) (by simp))
-          (i' + j + 1) ≫
-        ((stratifiedChains p (L.restrictPreimage T) (d - 1)
-          (h.restrictPreimage hT)).extendHomologyIso (embeddingDownNatAdd 1)
-            (by rw [embeddingDownNatAdd_f])).hom =
-      homologyMap (pointStratumChainsRestrictPreimageIso hT p L).inv j ≫
-        (stratifiedChainsHomologyIso p (L.restrictPreimage T) (d - 1) (h.restrictPreimage hT)
-          i' j (i' + j) (by rwa [Set.restrictPreimage_coe]) rfl).hom := by
-    rw [← cancel_mono (stratifiedChainsHomologyIso p (L.restrictPreimage T) (d - 1)
-      (h.restrictPreimage hT) i' j (i' + j) (by rwa [Set.restrictPreimage_coe]) rfl).inv]
-    simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
-    rw [hres _ (by omega), Iso.hom_inv_id_assoc]
   rw [homotopyCofiberBoundaryPointChainsMapHomologyIso_hom,
     homologyMap_stratifiedChainsToHomotopyCofiber_comp_homologyIsoOfAcyclic_hom_assoc L d h hM e f
       hT hTB p he hef hf hM' hpB' (i' + j + 1) (i' + j) rfl]
   simp only [Preadditive.zsmul_comp, Preadditive.comp_zsmul, Category.assoc]
-  rw [reassoc_of% hres']
+  rw [stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsRestrict_assoc L d h hT p
+    (by simp) hi' j (by omega)]
 
 end SymplecticGeometry
 

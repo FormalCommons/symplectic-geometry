@@ -238,15 +238,9 @@ theorem closedStratumHomologyIso_hom_comp_stratifiedChainsHomologyIso_inv {i : �
           (h.restrictPreimage (IsLowerSet.Iic t)) (i + 1) j (i + 1 + j)
           (by rw [Set.restrictPreimage_coe]; push_cast; omega) rfl).inv ≫
           homologyMap (closedStratumPointPieceIso p L).hom j) := by
-  have hc : cyclesMap (closedStratumChainsIsoHomotopyCofiber p L h).hom (i + 1 + j) =
-      (homotopyCofiber (closedStratumBoundaryToPointCompl p L h)).liftCycles
-        (iCycles _ _ ≫ (closedStratumChainsIsoHomotopyCofiber p L h).hom.f (i + 1 + j))
-        (i + j) (ComplexShape.next_eq' _ (ComplexShape.down_mk _ _ (by omega)))
-        (by rw [Category.assoc, Hom.comm, iCycles_d_assoc, zero_comp]) := by
-    rw [← cancel_mono (iCycles _ _), cyclesMap_i, liftCycles_i]
   refine (cancel_epi (homologyπ _ _)).1 ?_
-  rw [closedStratumHomologyIso_hom, Category.assoc, homologyπ_naturality_assoc, hc,
-    homotopyCofiber.liftCycles_homologyπ_homologyIsoOfAcyclic_hom_assoc _ _ _ _ _ _ _ rfl]
+  rw [closedStratumHomologyIso_hom, Category.assoc,
+    homotopyCofiber.homologyπ_homologyMap_comp_homologyIsoOfAcyclic_hom_assoc _ _ _ _ _ _ rfl]
   refine (comp_homologyπ_stratifiedChainsHomologyIso_inv (closedStratumPoint p)
     (L.restrictPreimage (Iic t)) (dim t) p (L.restrictPreimage (Iio t)) (dim t - 1)
     (h.restrictPreimage (IsLowerSet.Iic t)) (h.restrictPreimage (IsLowerSet.Iio t)) j (i + 1 + j)
@@ -315,8 +309,7 @@ theorem stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomol
   subst hn
   have hR := homologyMap_stratifiedChainsRestrict_comp_stratifiedChainsHomologyIso_inv L d h
     (IsLowerSet.Iic t) (closedStratumPoint p) (d' := dim t) (k := 0) (by simp [htd])
-    (i' := i + 1) (by push_cast; omega) j
-  simp only [Nat.add_zero] at hR
+    (i' := i + 1) (by push_cast; omega) j (m := i + 1 + j) rfl
   have hC := closedStratumHomologyIso_hom_comp_stratifiedChainsHomologyIso_inv p L h hi j
   rw [← Preadditive.zsmul_comp, ← Iso.comp_inv_eq]
   simp only [Category.assoc]
