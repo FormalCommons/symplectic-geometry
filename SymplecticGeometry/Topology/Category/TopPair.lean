@@ -40,6 +40,11 @@ point of the product.
   (`TopPair.ofSubsetLift_fst`); it is the only map of pairs that is `f` on ambient spaces
   (`TopPair.eq_ofSubsetLift`), and `TopPair.ofSubsetLift_comp` and
   `TopPair.ofSubsetMap_comp_ofSubsetLift` compose it with maps of pairs on either side.
+* `TopPair.toOfSubset`: dually, the map of pairs `P ⟶ (Y, B')` given by a map `g : P.fst ⟶ Y`
+  that sends the range of the embedding of `P` into `B'`; it is `g` on ambient spaces
+  (`TopPair.toOfSubset_fst`), it is the only such map of pairs (`TopPair.eq_toOfSubset`), and
+  `TopPair.comp_toOfSubset` and `TopPair.toOfSubset_comp_ofSubsetMap` compose it with maps of
+  pairs on either side.
 * `TopPair.Homotopic.comp`: composites of homotopic maps of pairs are homotopic, with the
   one-sided cases `TopPair.Homotopic.comp_left` and `TopPair.Homotopic.comp_right`; these are the
   relations that Mathlib's `TopPair.Homotopy.comp` gives.
@@ -271,6 +276,59 @@ theorem ofSubsetMap_comp_ofSubsetLift {Y : TopCat.{w}} {A : Set Y} (g : Y ⟶ X)
     exact congrArg (· ≫ f) (ofSubsetMap_fst g hg))
 
 end ofSubsetLift
+
+section toOfSubset
+
+variable {P : TopPair.{w}} {Y : TopCat.{w}} {B' : Set Y} (g : P.fst ⟶ Y)
+  (h : Set.MapsTo g (Set.range P.map) B')
+
+/-- The map of pairs `P ⟶ (Y, B')` given by a continuous map `g` from the ambient space of `P` to
+`Y` that sends the subspace of `P`, the range of its embedding, into `B'`. It is `g` on ambient
+spaces (`TopPair.toOfSubset_fst`). -/
+noncomputable def toOfSubset : P ⟶ ofSubset B' :=
+  (isoOfSubsetRange P).hom ≫ ofSubsetMap g h
+
+theorem toOfSubset_def : toOfSubset g h = (isoOfSubsetRange P).hom ≫ ofSubsetMap g h := (rfl)
+
+/-- The map of ambient spaces of `TopPair.toOfSubset g h` is `g`. -/
+theorem toOfSubset_fst : Hom.fst (toOfSubset g h) = g := by
+  rw [toOfSubset_def, Hom.fst_comp, isoOfSubsetRange_hom_fst]
+  -- Not a `rw`: as in `TopPair.ofSubsetIso_hom_fst`, the source of `Hom.fst (ofSubsetMap g h)`
+  -- is `(ofSubset (Set.range P.map)).fst`, which is `P.fst` only after unfolding
+  -- `TopPair.ofSubset`.
+  exact (Category.id_comp _).trans (ofSubsetMap_fst _ _)
+
+/-- On points of the ambient space of `P`, `TopPair.toOfSubset g h` is `g`. -/
+@[simp]
+theorem toOfSubset_fst_apply (x : P.fst) : Hom.fst (toOfSubset g h) x = g x :=
+  ConcreteCategory.congr_hom (toOfSubset_fst g h) x
+
+/-- A map of pairs `P ⟶ (Y, B')` whose map of ambient spaces is `g` is `TopPair.toOfSubset g h`:
+the map that `TopPair.toOfSubset` gives is unique. -/
+theorem eq_toOfSubset (φ : P ⟶ ofSubset B') (hφ : Hom.fst φ = g) : φ = toOfSubset g h :=
+  hom_ext_of_fst _ (hφ.trans (toOfSubset_fst g h).symm)
+
+/-- Precomposing `TopPair.toOfSubset g h` with a map of pairs `φ : P' ⟶ P` gives the map that
+`TopPair.toOfSubset` builds from the composite of the map of ambient spaces of `φ` with `g`. -/
+@[reassoc]
+theorem comp_toOfSubset {P' : TopPair.{w}} (φ : P' ⟶ P) :
+    φ ≫ toOfSubset g h = toOfSubset (Hom.fst φ ≫ g) (h.comp (mapsTo_range_map φ)) :=
+  eq_toOfSubset _ _ _ (by rw [Hom.fst_comp, toOfSubset_fst])
+
+/-- Postcomposing `TopPair.toOfSubset g h` with the map of pairs `(Y, B') ⟶ (Z, C)` that a map
+`k : Y ⟶ Z` sending `B'` into `C` induces gives the map that `TopPair.toOfSubset` builds from the
+composite `g ≫ k`. -/
+@[reassoc]
+theorem toOfSubset_comp_ofSubsetMap {Z : TopCat.{w}} {C : Set Z} (k : Y ⟶ Z)
+    (hk : Set.MapsTo k B' C) :
+    toOfSubset g h ≫ ofSubsetMap k hk = toOfSubset (g ≫ k) (hk.comp h) :=
+  eq_toOfSubset _ _ _ (by
+    rw [Hom.fst_comp, toOfSubset_fst]
+    -- Not a `rw`: as in `TopPair.toOfSubset_fst`, the source of `Hom.fst (ofSubsetMap k hk)` is
+    -- `(ofSubset B').fst`, which is `Y` only after unfolding `TopPair.ofSubset`.
+    exact congrArg (g ≫ ·) (ofSubsetMap_fst k hk))
+
+end toOfSubset
 
 variable {P : TopPair.{w}}
 

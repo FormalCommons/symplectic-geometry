@@ -256,9 +256,9 @@ theorem tendsto_toCurve_restrictMarks {m k : ℕ} {e : Fin m ↪ Fin k} {ι : Ty
     (hz : Filter.Tendsto (fun i ↦ (ys i).toCurve (zs i)) l (𝓝 (TreeCurve.fiberHomeomorph hC z))) :
     Filter.Tendsto (fun i ↦ ((ys i).restrictMarks e (hys i)).toCurve (zs i)) l
       (𝓝 (x.toCurve (f.toIso.gluedCurveHomeomorph (C.contraction (markLabelEmbedding e) z)))) := by
-  have h' := Fintype.three_le_card_option_fin_two_sum (Fin m)
+  have h' := Fintype.le_card_option_of_le_card x.three_le_card
   have h := ((continuous_forget (markLabelEmbedding e).optionMap h').tendsto _).comp hz
-  rw [TreeCurve.forget_fiberHomeomorph _ hC x.three_le_card h'] at h
+  rw [TreeCurve.forget_fiberHomeomorph _ hC x.three_le_card] at h
   rw [toCurve_def, TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph f
     (C.isStable_forget _ x.three_le_card)]
   exact h.congr fun i ↦ forget_toCurve (hys i) (zs i)

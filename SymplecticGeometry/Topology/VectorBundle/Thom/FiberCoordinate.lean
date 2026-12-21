@@ -12,7 +12,7 @@ public import TauCeti.Topology.VectorBundle.EulerClass
 public import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Local.Derivative
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Local.Restrict
-import SymplecticGeometry.Topology.Category.TopPair
+public import SymplecticGeometry.Topology.Category.TopPair
 
 /-!
 # Maps into a Thom pair over a contractible trivializing set
@@ -101,8 +101,7 @@ variable {B : Type w} [TopologicalSpace B] {F : Type*} [NormedAddCommGroup F] [N
 set of a linear trivialization `e`, read in `e` and carried into the fibre over a point `b` of the
 base set: the map of pairs `Q ⟶ (E_b, E_b ∖ {0})`, `q ↦ e.symm b (e (φ q)).2`. -/
 def fiberCoordPairMap : Q ⟶ TopPair.ofSubset (X := TopCat.of (E b)) ({0}ᶜ : Set (E b)) :=
-  (TopPair.isoOfSubsetRange Q).hom ≫ TopPair.ofSubsetMap
-    (TopCat.ofHom ⟨fun q ↦ e.symm b (e (TopPair.Hom.fst φ q)).2,
+  TopPair.toOfSubset (TopCat.ofHom ⟨fun q ↦ e.symm b (e (TopPair.Hom.fst φ q)).2,
       (e.continuousLinearEquivAt ℝ b hb).symm.continuous.comp
         (e.continuousOn.comp_continuous (TopPair.Hom.fst φ).hom.continuous
           fun q ↦ e.mem_source.2 (hφ q)).snd⟩)
@@ -110,7 +109,7 @@ def fiberCoordPairMap : Q ⟶ TopPair.ofSubset (X := TopCat.of (E b)) ({0}ᶜ : 
       mem_zeroSectionCompl.1 (TopPair.mapsTo_range_map_of_hom φ hq)
 
 theorem fiberCoordPairMap_def :
-    e.fiberCoordPairMap hb φ hφ = (TopPair.isoOfSubsetRange Q).hom ≫ TopPair.ofSubsetMap
+    e.fiberCoordPairMap hb φ hφ = TopPair.toOfSubset
       (TopCat.ofHom ⟨fun q ↦ e.symm b (e (TopPair.Hom.fst φ q)).2,
         (e.continuousLinearEquivAt ℝ b hb).symm.continuous.comp
           (e.continuousOn.comp_continuous (TopPair.Hom.fst φ).hom.continuous
@@ -122,9 +121,8 @@ theorem fiberCoordPairMap_def :
 @[simp]
 theorem fiberCoordPairMap_fst_apply (q : Q.fst) :
     TopPair.Hom.fst (e.fiberCoordPairMap hb φ hφ) q = e.symm b (e (TopPair.Hom.fst φ q)).2 := by
-  rw [fiberCoordPairMap_def, TopPair.Hom.fst_comp, TopCat.comp_app,
-    TopPair.isoOfSubsetRange_hom_fst_apply]
-  exact TopPair.ofSubsetMap_fst_apply _ _ _
+  rw [fiberCoordPairMap_def]
+  exact TopPair.toOfSubset_fst_apply _ _ _
 
 /-- Over a contractible subset `U` of the base set of a linear trivialization `e` and a point
 `b ∈ U`, a map of pairs `φ : Q ⟶ (E, E₀)` whose base points lie in `U` is homotopic, as a map of
@@ -175,8 +173,7 @@ variable {B : Type w} [TopologicalSpace B] {F : Type w} [NormedAddCommGroup F] [
 in the base set of a linear trivialization `e`: the map of pairs `Q ⟶ (F, F ∖ {0})`,
 `q ↦ (e (φ q)).2`. -/
 def coordPairMap : Q ⟶ TopPair.ofSubset (X := TopCat.of F) ({0}ᶜ : Set F) :=
-  (TopPair.isoOfSubsetRange Q).hom ≫ TopPair.ofSubsetMap
-    (TopCat.ofHom ⟨fun q ↦ (e (TopPair.Hom.fst φ q)).2,
+  TopPair.toOfSubset (TopCat.ofHom ⟨fun q ↦ (e (TopPair.Hom.fst φ q)).2,
       (e.continuousOn.comp_continuous (TopPair.Hom.fst φ).hom.continuous
         fun q ↦ e.mem_source.2 (hφ q)).snd⟩)
     fun q hq ↦ (e.snd_apply_ne_zero_iff ℝ (hφ q)).2 <|
@@ -184,7 +181,7 @@ def coordPairMap : Q ⟶ TopPair.ofSubset (X := TopCat.of F) ({0}ᶜ : Set F) :=
 
 omit [∀ b, TopologicalSpace (E b)] [FiberBundle F E] in
 theorem coordPairMap_def :
-    e.coordPairMap φ hφ = (TopPair.isoOfSubsetRange Q).hom ≫ TopPair.ofSubsetMap
+    e.coordPairMap φ hφ = TopPair.toOfSubset
       (TopCat.ofHom ⟨fun q ↦ (e (TopPair.Hom.fst φ q)).2,
         (e.continuousOn.comp_continuous (TopPair.Hom.fst φ).hom.continuous
           fun q ↦ e.mem_source.2 (hφ q)).snd⟩)
@@ -196,9 +193,8 @@ omit [∀ b, TopologicalSpace (E b)] [FiberBundle F E] in
 @[simp]
 theorem coordPairMap_fst_apply (q : Q.fst) :
     TopPair.Hom.fst (e.coordPairMap φ hφ) q = (e (TopPair.Hom.fst φ q)).2 := by
-  rw [coordPairMap_def, TopPair.Hom.fst_comp, TopCat.comp_app,
-    TopPair.isoOfSubsetRange_hom_fst_apply]
-  exact TopPair.ofSubsetMap_fst_apply _ _ _
+  rw [coordPairMap_def]
+  exact TopPair.toOfSubset_fst_apply _ _ _
 
 omit [∀ b, TopologicalSpace (E b)] [FiberBundle F E] in
 /-- The coordinate in the model fibre of the map of pairs `(X, A) ⟶ (E, E₀)` induced by a map
@@ -224,10 +220,10 @@ theorem coordPairMap_ofSubsetMap {X : Type w} [TopologicalSpace X] {A : Set X}
 theorem fiberCoordPairMap_comp_complZeroPairIso_hom :
     e.fiberCoordPairMap hb φ hφ ≫ (e.continuousLinearEquivAt ℝ b hb).complZeroPairIso.hom =
       e.coordPairMap φ hφ := by
-  rw [fiberCoordPairMap_def, coordPairMap_def, Category.assoc,
-    ContinuousLinearEquiv.complZeroPairIso_hom]
-  exact congrArg _ (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _
-    (ConcreteCategory.hom_ext _ _ fun _ ↦ (e.continuousLinearEquivAt ℝ b hb).apply_symm_apply _))
+  rw [fiberCoordPairMap_def, coordPairMap_def, ContinuousLinearEquiv.complZeroPairIso_hom]
+  refine (TopPair.toOfSubset_comp_ofSubsetMap _ _ _ _).trans ?_
+  congr 1
+  exact ConcreteCategory.hom_ext _ _ fun _ ↦ (e.continuousLinearEquivAt ℝ b hb).apply_symm_apply _
 
 end
 
