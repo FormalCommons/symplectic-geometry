@@ -3390,7 +3390,7 @@ Palais1960.
   arXiv:1309.2370 (the LaTeX source of its last version, of May 2016),
   Definition 9.2.1 (iv), Proposition 9.2.6, Theorem 9.2.10 and the setup
   of Appendix B: the source's base of a datum is a manifold with a finite
-  group whose quotient is identified, as orbifolds, with an open subset of
+  group whose quotient is identified, as orbifolds, with an open part of
   $\overline{\mathcal M}_{g,n+r}/S_r$, its proposition is stated for all
   finite sets of such data, and its appendix moves the marks through the
   étale map of that base to the Deligne–Mumford space.
