@@ -39,7 +39,7 @@ the same threshold `δ`, chosen before the sequence: along a further subsequence
 
 ## Main results
 
-* `Floer.JHSimplex.exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinder_subseq`:
+* `exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinder_subseq_off_finset`:
   the theorem above.
 
 ## Proof
@@ -115,7 +115,7 @@ complement of the translates `Z + (0, k)` of `Z`, along the subsequence
 * every `z ∈ Z` carries a mass `m z ≥ δ`: for small `ε > 0` the energies over the disc `B_ε(z)`
   converge to `m z` plus the energy of `v` over the punctured disc `B_ε(z) \ {z}`;
 * the energy of `v` over the strip and the masses together are at most `E₀`. -/
-theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinder_subseq
+theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinder_subseq_off_finset
     (hω : ω.IsNondegenerate) (σ : JHSimplex ω n) (he : ContMDiff I 𝓘(ℝ, F) 1 e)
     (he_inj : Injective e) (hU : IsOpen U) (hCU : C ⊆ U) (hC : IsCompact C)
     (hφ : ContDiffOn ℝ 3 (fun p ↦ (φ p : Fin n → ℝ)) U)
@@ -178,7 +178,7 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinder_s
       (ω.hamiltonianVectorFieldInChartAt α (uncurry fun (_ : P) (_ : ℝ × ℝ) (_ : M) ↦ (0 : ℝ)))
       ((U ×ˢ univ) ×ˢ (extChartAt I α).target) :=
     ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero α
-  have hXt (α : M) := σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt hω (k := 2)
+  have hXt (α : M) := σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (k := 2)
     (by exact_mod_cast hφ) α
   have he' : ContinuousOn e univ := he.continuous.continuousOn
   have hWp₀ (z : ℝ × ℝ) : U ×ˢ univ ∈ 𝓝 (p₀, z) := hW.mem_nhds ⟨hCU hp₀C, mem_univ z⟩
