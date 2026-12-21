@@ -41,7 +41,9 @@ identifications of pushforwards along equal maps, along the identity, and along 
   `f₁ ≫ g₁ = f₂ ≫ g₂` of continuous maps, the natural isomorphism between the composites
   `g₁_* ∘ f₁_*` and `g₂_* ∘ f₂_*` of pushforward functors, built from
   `TopCat.Sheaf.pushforwardComp` and `TopCat.Sheaf.pushforwardEq`; its components, read through
-  `TopCat.Sheaf.pushforwardObjObjIso`, are restrictions.
+  `TopCat.Sheaf.pushforwardObjObjIso`, are restrictions. For the square `𝟙 X ≫ g = g ≫ 𝟙 Y`
+  it agrees with `TopCat.Sheaf.pushforwardId`, by
+  `TopCat.Sheaf.pushforward_map_pushforwardId_inv_app_comp_pushforwardCompPushforwardIso_hom_app`.
 * `TopCat.Sheaf.sheafEquivOfIso`: the equivalence of sheaf categories given by an isomorphism of
   spaces, the sheaf version of Mathlib's `TopCat.Presheaf.presheafEquivOfIso`. Its functor is the
   pushforward (`TopCat.Sheaf.sheafEquivOfIso_functor`), which is therefore an equivalence, and
@@ -348,6 +350,29 @@ theorem pushforwardCompPushforwardIso_inv_app_hom_app_comp_pushforwardObjObjIso_
     pushforwardEq_inv_app_hom_app_comp_pushforwardObjObjIso_hom_assoc,
     pushforwardComp_inv_app_hom_app_comp_pushforwardObjObjIso_hom_assoc]
   simp only [← Functor.map_comp, eqToHom_trans]
+
+/-- For a map `g : X ⟶ Y`, read as the commutative square `𝟙 X ≫ g = g ≫ 𝟙 Y`, the
+identification `pushforwardCompPushforwardIso C h : g_* (𝟙 X)_* ≅ (𝟙 Y)_* g_*` agrees with the
+identifications `TopCat.Sheaf.pushforwardId` of the pushforwards along the identities: at a sheaf
+`F` on `X`, the inverse of `(𝟙 X)_* ≅ 𝟭` at `F`, pushed forward along `g`, followed by it, is the
+inverse of `(𝟙 Y)_* ≅ 𝟭` at `g_* F`. -/
+@[reassoc]
+theorem pushforward_map_pushforwardId_inv_app_comp_pushforwardCompPushforwardIso_hom_app
+    (g : X ⟶ Y) (h : 𝟙 X ≫ g = g ≫ 𝟙 Y) (F : X.Sheaf C) :
+    (pushforward C g).map ((pushforwardId C).inv.app F) ≫
+        (pushforwardCompPushforwardIso C h).hom.app F =
+      (pushforwardId C).inv.app ((pushforward C g).obj F) := by
+  ext ⟨U⟩ : 3
+  rw [← cancel_mono ((pushforwardObjObjIso (𝟙 Y) ((pushforward C g).obj F) U).hom ≫
+    (pushforwardObjObjIso g F ((Opens.map (𝟙 Y)).obj U)).hom)]
+  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc,
+    pushforwardCompPushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom,
+    pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc,
+    pushforwardId_inv_app_hom_app_comp_pushforwardObjObjIso_hom_assoc,
+    pushforwardId_inv_app_hom_app_comp_pushforwardObjObjIso_hom_assoc,
+    pushforwardObjObjIso_hom_naturality, ← F.obj.map_comp]
+  -- `(𝟭 _).obj F` is `F`, and two restrictions of `F` between the same opens agree
+  exact congrArg (_ ≫ F.obj.map ·) (Quiver.Hom.unop_inj (Subsingleton.elim _ _))
 
 end Pushforward
 
