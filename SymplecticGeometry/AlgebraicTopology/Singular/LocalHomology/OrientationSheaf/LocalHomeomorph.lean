@@ -441,10 +441,7 @@ theorem stalkFunctor_map_orientationSheafRestrictIso_inv_comp_sheafRestrictStalk
   have := ChartedSpace.locallyCompactSpace E U
   refine TopCat.Presheaf.stalk_hom_ext _ fun V hV ↦ ?_
   rw [TopCat.Presheaf.stalkFunctor_map_germ_assoc, Opens.germ_sheafRestrictStalkIso_hom_assoc]
-  -- `erw`: the open set `U.isOpenEmbedding_ofHom_val.functor.obj V` carries the topology of
-  -- `TopCat.of M` rather than that of `M`, which `rw` does not identify
-  erw [germ_orientationKSheafStalkIso_hom]
-  rw [germ_orientationKSheafStalkIso_hom_assoc]
+  rw [germ_orientationKSheafStalkIso_hom, germ_orientationKSheafStalkIso_hom_assoc]
   exact orientationSheafRestrictIso_inv_app_kRestrict_singleton k U V x hV
 
 /-- `orientationSheafPullbackRestrictIso` read on a point `x` of `U`. Let `s` be a section of the
@@ -678,7 +675,8 @@ theorem homEquiv_orientationSheafPullbackIso_hom (f : C(M, N)) (hf : IsHomeomorp
     germ_orientationKSheafStalkIso_hom, ObjectProperty.FullSubcategory.id_hom,
     CategoryTheory.Functor.map_id]
   -- `erw`: the identity is that of the stalk written as the image of the stalk functor
-  erw [Category.id_comp, germ_orientationKSheafStalkIso_hom]
+  erw [Category.id_comp]
+  rw [germ_orientationKSheafStalkIso_hom]
   have hstalk := orientationSheafPullbackIso_stalk k f hf.isOpenEmbedding.isLocalHomeomorph x
     (E := E)
   -- the local homology isomorphism of the homeomorphism `f` is its map of local homology
