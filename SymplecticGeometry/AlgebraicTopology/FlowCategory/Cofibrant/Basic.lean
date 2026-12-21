@@ -20,10 +20,10 @@ public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.TotalObj
 public import TauCeti.Algebra.Homology.Monoidal.Preadditive
 import Mathlib.Algebra.Category.ModuleCat.Projective
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
-import SymplecticGeometry.Algebra.Category.ModuleCat.Colimits
 import SymplecticGeometry.Algebra.Homology.ModelCategory.Projective
 import SymplecticGeometry.Algebra.Homology.TopDegreeColimits
 import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Refine
+import TauCeti.Algebra.Category.ModuleCat.Colimits
 import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 import TauCeti.CategoryTheory.Monoidal.EqToHom
 import TauCeti.CategoryTheory.ObjectProperty.Resolving.Basic
@@ -934,7 +934,7 @@ theorem iSup_range_homologyMap_ι_boundaryColimit
       (HomologicalComplex.homologyMap (colimit.ι (W.boundaryDiagram IsZero t) s) n).hom = ⊤ :=
   have := CochainComplex.preservesColimit_homologyFunctor_of_isStrictlyLE
     (W.boundaryDiagram IsZero t) n
-  ModuleCat.iSup_range_ι_eq_top
+  TauCeti.ModuleCat.iSup_range_eq_top_of_isColimit
     (isColimitOfPreserves
       (HomologicalComplex.homologyFunctor (ModuleCat.{w} R) (ComplexShape.up ℤ) n)
       (colimit.isColimit (W.boundaryDiagram IsZero t)))

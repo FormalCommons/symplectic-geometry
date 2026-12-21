@@ -18,7 +18,6 @@ import TauCeti.Analysis.Calculus.FDeriv.Prod
 import TauCeti.Analysis.Calculus.ContinuousLinearMapInverse
 import TauCeti.Analysis.Calculus.FDeriv.Mul
 import TauCeti.Analysis.Calculus.MeanValue
-import TauCeti.Analysis.ODE.Regularity
 import SymplecticGeometry.Analysis.Normed.Operator.BoundedSMul
 import SymplecticGeometry.Topology.Compactness.Compact
 import TauCeti.Geometry.Symplectic.QuasiPeriodicFrame
@@ -208,10 +207,8 @@ theorem apply_dysonSeriesLeft_moserGenerator (hω : ContDiff ℝ 1 ω)
 /-- The propagator of the Moser generator of a `Cⁿ⁺¹` path of invertible forms is `Cⁿ⁺¹`. -/
 theorem contDiff_dysonSeriesLeft_moserGenerator {n : ℕ∞} (hω : ContDiff ℝ (n + 1) ω)
     (hinv : ∀ t, (ω t).IsInvertible) :
-    ContDiff ℝ (n + 1) (dysonSeriesLeft (moserGenerator ω)) := by
-  have hA := contDiff_moserGenerator hω hinv
-  exact contDiff_succ_of_hasDerivAt_clm_apply ((ContinuousLinearMap.mul ℝ _).contDiff.comp hA)
-    fun t => by simpa using hasDerivAt_dysonSeriesLeft hA.continuous t
+    ContDiff ℝ (n + 1) (dysonSeriesLeft (moserGenerator ω)) :=
+  contDiff_dysonSeriesLeft (contDiff_moserGenerator hω hinv)
 
 /-- **Naturality of the linear Moser flow.** Moving a `C¹` path of invertible forms along a linear
 isomorphism `e : V ≃L[ℝ] W` conjugates the propagator of its Moser generator by `e`. -/
@@ -448,10 +445,8 @@ theorem dysonSeriesLeft_complexMoserGenerator_mul (hJ : ContDiff ℝ 1 J)
 
 /-- The propagator of the complex Moser generator of a `Cⁿ⁺¹` path is `Cⁿ⁺¹`. -/
 theorem contDiff_dysonSeriesLeft_complexMoserGenerator {n : ℕ∞} (hJ : ContDiff ℝ (n + 1) J) :
-    ContDiff ℝ (n + 1) (dysonSeriesLeft (complexMoserGenerator J)) := by
-  have hA := contDiff_complexMoserGenerator hJ
-  exact contDiff_succ_of_hasDerivAt_clm_apply ((ContinuousLinearMap.mul ℝ _).contDiff.comp hA)
-    fun t => by simpa using hasDerivAt_dysonSeriesLeft hA.continuous t
+    ContDiff ℝ (n + 1) (dysonSeriesLeft (complexMoserGenerator J)) :=
+  contDiff_dysonSeriesLeft (contDiff_complexMoserGenerator hJ)
 
 /-- **The linear Moser lemma for complex structures.** A `Cⁿ⁺¹` path `J t` of complex structures
 in a real Banach algebra, such as the operators on a real Banach space, is conjugate to `J 0` by
