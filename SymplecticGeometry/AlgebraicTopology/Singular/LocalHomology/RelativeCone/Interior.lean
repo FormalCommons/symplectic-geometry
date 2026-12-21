@@ -405,7 +405,7 @@ of the cohomology in degree `0` of the relative cone and of the orientation shea
 `orientationSheaf k M I` are isomorphic. The restriction of the first is the sheaf of
 the pullback of its K-sheaf (`TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso`), which is the
 orientation K-sheaf of `M°` (`relativeConeHomologyZeroKSheafPullbackIso`), whose sheaf is the
-restriction of the second (`TopologicalSpace.Opens.sheafRestrictPushforwardIso`). -/
+restriction of the second (`IsOpen.sheafRestrictPushforwardIso`). -/
 def relativeConeHomologyZeroSheafRestrictIso
     (hE : Module.finrank ℝ E = n + 1) (hNI : N ⊆ I.boundary M)
     (hN : IsTameBoundarySubset n N) :

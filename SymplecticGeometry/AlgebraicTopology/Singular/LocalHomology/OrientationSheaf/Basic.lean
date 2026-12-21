@@ -1170,7 +1170,7 @@ isomorphism `φ` from the pullback of `F` to `M°` to the orientation K-sheaf
 orientation sheaf of `M`. The restriction of the sheaf of `F` is the sheaf of the pullback of `F`
 (`TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso`), which `φ` identifies with the sheaf of
 the orientation K-sheaf of `M°`, the restriction of the orientation sheaf
-(`TopologicalSpace.Opens.sheafRestrictPushforwardIso`). -/
+(`IsOpen.sheafRestrictPushforwardIso`). -/
 def orientationSheafInteriorRestrictIsoOf
     (F : TopCat.KSheaf (ModuleCat.{w} k) (TopCat.of M))
     (φ : haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
