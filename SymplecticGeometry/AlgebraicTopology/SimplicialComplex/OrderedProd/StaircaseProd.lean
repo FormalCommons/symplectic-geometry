@@ -68,6 +68,12 @@ operator commutes with the relabellings of the vertices along `linearExtensionEq
   since its projections are `s` and `t` (`IsChain.image_fst_eq_of_card_add_one_eq`), and the
   term of `(s, t)` takes the value `sign c` there
   (`TauCeti.IntervalDiagram.staircaseSum_apply_staircaseFlag`).
+* `SymplecticGeometry.staircaseProd_mapDomain_map`: the product commutes with relabelling the
+  vertices along strictly increasing embeddings `φ` and `ψ`, the vertices of `α ×ₗ β` being
+  relabelled along `(a, b) ↦ (φ a, ψ b)`. Term by term this is
+  `SymplecticGeometry.staircaseProdFinset_map`: the increasing enumerations of the relabelled sets
+  are those of the sets followed by `φ` and `ψ` (`Finset.orderEmbOfFin_map_of_strictMonoOn`), so
+  the staircase flags correspond.
 
 ## References
 
@@ -460,6 +466,107 @@ theorem staircaseProd_apply_staircaseFlag (f : Finset α →₀ ℤ) (g : Finset
   · exact fun s' _ h ↦ sum_eq_zero fun t' _ ↦ by rw [h0 s' t' fun h' ↦ h h'.1, mul_zero]
   · intro h
     simp [Finsupp.notMem_support_iff.1 h]
+
+/-! ### Relabelling the vertices along strictly increasing maps -/
+
+section Map
+
+variable {α' β' : Type*} [LinearOrder α'] [LinearOrder β'] {φ : α ↪ α'} {ψ : β ↪ β'}
+
+/-- A strictly increasing embedding `φ` of linear orders, read on the linear extensions. -/
+private def linearExtensionEmb (φ : α ↪ α') : LinearExtension α ↪ LinearExtension α' :=
+  linearExtensionEquiv.symm.toEmbedding.trans (φ.trans linearExtensionEquiv.toEmbedding)
+
+private lemma linearExtensionEmb_apply (a : LinearExtension α) :
+    linearExtensionEmb φ a = toLinearExtension (φ (ofLinearExtension a)) := by
+  simp [linearExtensionEmb]
+
+private lemma ofLinearExtension_linearExtensionEmb (a : LinearExtension α) :
+    ofLinearExtension (linearExtensionEmb φ a) = φ (ofLinearExtension a) := by
+  rw [linearExtensionEmb_apply, ofLinearExtension_toLinearExtension]
+
+private lemma strictMono_linearExtensionEmb (hφ : StrictMono φ) :
+    StrictMono (linearExtensionEmb φ) := by
+  intro a b hab
+  rw [linearExtensionEmb_apply, linearExtensionEmb_apply]
+  refine strictMono_toLinearExtension (hφ ?_)
+  rwa [← toLinearExtension_ofLinearExtension a, ← toLinearExtension_ofLinearExtension b,
+    (strictMono_toLinearExtension (α := α)).lt_iff_lt] at hab
+
+private lemma finsetCongr_linearExtensionEquiv_map (s : Finset α) :
+    Equiv.finsetCongr linearExtensionEquiv (s.map φ) =
+      (Equiv.finsetCongr linearExtensionEquiv s).map (linearExtensionEmb φ) := by
+  rw [Equiv.finsetCongr_apply, Equiv.finsetCongr_apply, map_map, map_map]
+  refine congrArg (map · s) (Function.Embedding.ext fun a ↦ ?_)
+  simp [linearExtensionEmb_apply]
+
+/-- The **signed staircase product of finite sets commutes with relabelling** the vertices along
+strictly increasing embeddings `φ` and `ψ`: the product of `s.map φ` and `t.map ψ` is the
+product of `s` and `t` with each set mapped along `(a, b) ↦ (φ a, ψ b)`. The increasing
+enumerations of `s.map φ` and `t.map ψ` are those of `s` and `t` followed by `φ` and `ψ`
+(`Finset.orderEmbOfFin_map_of_strictMonoOn`), so the staircase flags correspond. -/
+theorem staircaseProdFinset_map (hφ : StrictMono φ) (hψ : StrictMono ψ) (s : Finset α)
+    (t : Finset β) :
+    staircaseProdFinset (s.map φ) (t.map ψ) =
+      Finsupp.mapDomain
+        (Finset.map (ofLex.toEmbedding.trans ((φ.prodMap ψ).trans toLex.toEmbedding)))
+        (staircaseProdFinset s t) := by
+  rcases s.eq_empty_or_nonempty with rfl | hs
+  · rw [map_empty, staircaseProdFinset_empty_left, staircaseProdFinset_empty_left,
+      Finsupp.mapDomain_zero]
+  rcases t.eq_empty_or_nonempty with rfl | ht
+  · rw [map_empty, staircaseProdFinset_empty_right, staircaseProdFinset_empty_right,
+      Finsupp.mapDomain_zero]
+  obtain ⟨p, hp⟩ := Nat.exists_eq_add_one.2 hs.card_pos
+  obtain ⟨q, hq⟩ := Nat.exists_eq_add_one.2 ht.card_pos
+  set σ := Equiv.finsetCongr linearExtensionEquiv s
+  set τ := Equiv.finsetCongr linearExtensionEquiv t
+  have hσ : #σ = p + 1 := by simp [σ, hp]
+  have hτ : #τ = q + 1 := by simp [τ, hq]
+  have hσ' : #(σ.map (linearExtensionEmb φ)) = p + 1 := by rw [card_map, hσ]
+  have hτ' : #(τ.map (linearExtensionEmb ψ)) = q + 1 := by rw [card_map, hτ]
+  rw [staircaseProdFinset_def, staircaseProdFinset_def, finsetCongr_linearExtensionEquiv_map,
+    finsetCongr_linearExtensionEquiv_map, staircaseSum_eq hσ' hτ', staircaseSum_eq hσ hτ,
+    map_sum, map_sum, Finsupp.mapDomain_finsetSum]
+  refine sum_congr rfl fun c _ ↦ ?_
+  rw [map_zsmul, map_zsmul, Finsupp.mapDomain_smul]
+  simp only [Finsupp.domCongr_apply, Finsupp.equivMapDomain_single, Finsupp.mapDomain_single]
+  congr 2
+  rw [Equiv.finsetCongr_apply, Equiv.finsetCongr_apply, staircaseFlag_def, staircaseFlag_def]
+  simp only [Finset.map_eq_image, image_image]
+  refine image_congr fun k _ ↦ ?_
+  simp only [Function.comp_apply, Equiv.coe_toEmbedding, Equiv.trans_apply,
+    Function.Embedding.trans_apply, staircaseVertex_def, coe_linearExtensionEquiv_symm,
+    ofLinearExtension_toLinearExtension, Function.Embedding.coe_prodMap, Prod.map_apply,
+    ofLex_toLex, ofLinearExtension_linearExtensionEmb,
+    orderEmbOfFin_map_of_strictMonoOn ((strictMono_linearExtensionEmb hφ).strictMonoOn _),
+    orderEmbOfFin_map_of_strictMonoOn ((strictMono_linearExtensionEmb hψ).strictMonoOn _)]
+
+/-- The **signed staircase product commutes with relabelling** the vertices along strictly
+increasing embeddings `φ` and `ψ`: pushing `f` and `g` forward along the images under `φ` and
+`ψ` and taking the product is pushing `f ⊠ g` forward along the images under the coordinatewise
+map `(a, b) ↦ (φ a, ψ b)` of `α ×ₗ β`. By bilinearity this is `staircaseProdFinset_map`. -/
+theorem staircaseProd_mapDomain_map (hφ : StrictMono φ) (hψ : StrictMono ψ)
+    (f : Finset α →₀ ℤ) (g : Finset β →₀ ℤ) :
+    staircaseProd (Finsupp.mapDomain (Finset.map φ) f) (Finsupp.mapDomain (Finset.map ψ) g) =
+      Finsupp.mapDomain
+        (Finset.map (ofLex.toEmbedding.trans ((φ.prodMap ψ).trans toLex.toEmbedding)))
+        (staircaseProd f g) := by
+  induction f using Finsupp.induction_linear with
+  | zero => rw [Finsupp.mapDomain_zero, map_zero, LinearMap.zero_apply, map_zero,
+      LinearMap.zero_apply, Finsupp.mapDomain_zero]
+  | add f f' hf hf' => rw [Finsupp.mapDomain_add, map_add, LinearMap.add_apply, hf, hf',
+      map_add, LinearMap.add_apply, Finsupp.mapDomain_add]
+  | single s m =>
+    induction g using Finsupp.induction_linear with
+    | zero => rw [Finsupp.mapDomain_zero, map_zero, map_zero, Finsupp.mapDomain_zero]
+    | add g g' hg hg' => rw [Finsupp.mapDomain_add, map_add, hg, hg', map_add,
+        Finsupp.mapDomain_add]
+    | single t n =>
+      rw [Finsupp.mapDomain_single, Finsupp.mapDomain_single, staircaseProd_single_single,
+        staircaseProd_single_single, Finsupp.mapDomain_smul, staircaseProdFinset_map hφ hψ]
+
+end Map
 
 end SymplecticGeometry
 
