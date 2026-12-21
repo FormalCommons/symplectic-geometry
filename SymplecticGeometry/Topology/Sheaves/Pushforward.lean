@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Sheaves.Functors
+public import TauCeti.Topology.Sheaves.Functors
 import Mathlib.CategoryTheory.Sites.Equivalence
 import TauCeti.Topology.Sheaves.Homeomorph
 
@@ -44,6 +45,8 @@ identifications of pushforwards along equal maps, along the identity, and along 
   `TopCat.Sheaf.pushforwardObjObjIso`, are restrictions. For the square `𝟙 X ≫ g = g ≫ 𝟙 Y`
   it agrees with `TopCat.Sheaf.pushforwardId`, by
   `TopCat.Sheaf.pushforward_map_pushforwardId_inv_app_comp_pushforwardCompPushforwardIso_hom_app`.
+  At a sheaf, it is the `eqToHom` of the equality of the two iterated pushforwards
+  (`TopCat.Sheaf.pushforwardCompPushforwardIso_hom_app`).
 * `TopCat.Sheaf.sheafEquivOfIso`: the equivalence of sheaf categories given by an isomorphism of
   spaces, the sheaf version of Mathlib's `TopCat.Presheaf.presheafEquivOfIso`. Its functor is the
   pushforward (`TopCat.Sheaf.sheafEquivOfIso_functor`), which is therefore an equivalence, and
@@ -373,6 +376,23 @@ theorem pushforward_map_pushforwardId_inv_app_comp_pushforwardCompPushforwardIso
     pushforwardObjObjIso_hom_naturality, ← F.obj.map_comp]
   -- `(𝟭 _).obj F` is `F`, and two restrictions of `F` between the same opens agree
   exact congrArg (_ ≫ F.obj.map ·) (Quiver.Hom.unop_inj (Subsingleton.elim _ _))
+
+/-- At a sheaf `F`, the identification `pushforwardCompPushforwardIso C h` of a commutative square
+`f₁ ≫ g₁ = f₂ ≫ g₂` is the `eqToHom` of the equality `g₁_* f₁_* F = g₂_* f₂_* F`, which goes
+through the pushforward along `f₁ ≫ g₁ = f₂ ≫ g₂` (Tau Ceti's
+`TopCat.Sheaf.pushforward_obj_of_eq_comp`). -/
+theorem pushforwardCompPushforwardIso_hom_app {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z} {f₂ : X ⟶ Y'}
+    {g₂ : Y' ⟶ Z} (h : f₁ ≫ g₁ = f₂ ≫ g₂) (F : X.Sheaf C) :
+    (pushforwardCompPushforwardIso C h).hom.app F =
+      eqToHom ((pushforward_obj_of_eq_comp rfl F).symm.trans (pushforward_obj_of_eq_comp h F)) := by
+  ext U : 3
+  have := pushforwardCompPushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom h F U.unop
+  rw [pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def,
+    eqToHom_map] at this
+  -- `erw`: the identities are those of section objects of pushforwards, written unfolded
+  erw [Category.comp_id, Category.id_comp, Category.id_comp, Category.comp_id] at this
+  rw [eqToHom_hom_app]
+  exact this
 
 end Pushforward
 
