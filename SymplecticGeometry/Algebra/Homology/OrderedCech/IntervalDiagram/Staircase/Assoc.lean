@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Sum
+import TauCeti.Data.Finset.Card
 
 /-!
 # Associativity of staircase flags and of the signed staircase sum
@@ -85,7 +86,7 @@ theorem staircaseVertex_shuffleAssocEquiv (hσ' : IsFlag σ) (hτ' : IsFlag τ) 
   have hk : k.val ≤ p + q + r := Nat.lt_succ_iff.1 k.isLt
   have hX : d' = c.map (d.orderEmbOfFin hd).toEmbedding := by
     simpa [← hy] using shuffleAssocEquiv_snd (p := p) (q := q) (r := r) (⟨c, hc⟩, ⟨d, hd⟩)
-  have hdc : #d'ᶜ = q + r := by simp [card_compl, hd']; omega
+  have hdc : #d'ᶜ = q + r := card_compl_of_card_eq (by simp; omega) hd'
   have hY : c'.map (d'ᶜ.orderEmbOfFin hdc).toEmbedding =
       cᶜ.map (d.orderEmbOfFin hd).toEmbedding := by
     have := map_shuffleAssocEquiv_fst (p := p) (q := q) (r := r) (⟨c, hc⟩, ⟨d, hd⟩)
