@@ -12,6 +12,7 @@ import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.Sard.Transversality.Basic
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diagonal
 import SymplecticGeometry.Geometry.Manifold.PerturbationFamily
+import SymplecticGeometry.Geometry.Manifold.RegularValue.Basic
 import SymplecticGeometry.Geometry.Manifold.RegularValue.Prod
 
 /-!
@@ -121,8 +122,8 @@ theorem exists_contMDiff_homotopic_forall_ne (hdim : finrank ℝ EN < finrank �
           (Φ p.val.1 p.val.2 (q.1, s))).toContinuousLinearMap).comp
           (mfderiv I (I.prod I) (fun z : M ↦ (z, z)) q.2)).range ≠ ⊤}) :=
     IsNullSet.iUnion fun p ↦ (hΦ p.val.1 p.val.2).isNullSet_setOf_exists_not_transverse hδ hδe
-      (WithTop.coe_le_coe.2 le_top) fun q _ ↦ by
-        rw [LinearMap.range_eq_top.2 (isRegularPoint_iff.1 (hΦreg _ _ p.property q.1)), top_sup_eq]
+      (WithTop.coe_le_coe.2 le_top) fun q _ ↦
+        (hΦreg _ _ p.property q.1).range_mfderiv_sup_eq_top _
   obtain ⟨s, hs⟩ := hnull.dense_compl.nonempty
   simp only [mem_compl_iff, mem_iUnion, not_exists] at hs
   -- The slices at `s`.
