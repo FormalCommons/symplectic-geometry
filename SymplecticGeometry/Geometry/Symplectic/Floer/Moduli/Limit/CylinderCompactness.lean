@@ -80,7 +80,7 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {φ : P → orderPolytope (Fin n)} {U C : Set P}
 
 /-- The windows: one threshold `δ` serves for the open unit disc about every integer point
-`c = (m, k)`. Solutions for the data at parameters `p_ν ∈ C`, with energy at most `E₀` over the
+`c = (m, k)`. Solutions for the data at any parameters `p_ν`, with energy at most `E₀` over the
 disc about `c`, have a subsequence and a finite set `Z` in the unit disc `ball 0 1` such that,
 along it, energy at least `δ` concentrates at the points of `Z + c`, and off `Z + c` the energy
 densities are bounded on compact subsets of the disc about `c` and the solutions read through `e`
@@ -89,7 +89,7 @@ private theorem exists_pos_forall_subseq_ball_add_int (hω : ω.IsNondegenerate)
     (σ : JHSimplex ω n) (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) (hU : IsOpen U)
     (hCU : C ⊆ U) (hC : IsCompact C) (hφ : ContDiffOn ℝ 3 (fun p ↦ (φ p : Fin n → ℝ)) U)
     (hφC : ∀ b : orderPolytope (Fin n), ∃ p ∈ C, φ p = b) :
-    ∃ δ > 0, ∀ (m : ℤ × ℤ) ⦃p : ℕ → P⦄ ⦃u : ℕ → ℝ × ℝ → M⦄ ⦃E₀ : ℝ⦄, (∀ k, p k ∈ C) →
+    ∃ δ > 0, ∀ (m : ℤ × ℤ) ⦃p : ℕ → P⦄ ⦃u : ℕ → ℝ × ℝ → M⦄ ⦃E₀ : ℝ⦄,
       (∀ k, ContMDiff 𝓘(ℝ, ℝ × ℝ) I 3 (u k)) →
       (∀ k z, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
         (σ.cylinderJ φ (p k) z (u k z))
@@ -114,13 +114,13 @@ private theorem exists_pos_forall_subseq_ball_add_int (hω : ω.IsNondegenerate)
       (isCompact_closedBall (0 : ℝ × ℝ) 1) (prod_mono hCU (subset_univ _))
       (fun α ↦ σ.contDiffOn_almostComplexInChartAt_uncurry_cylinderJ (hφ.of_le (by norm_num)) α)
       (fun α ↦ ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero α)
-      (fun α ↦ σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt hω hU (k := 2)
+      (fun α ↦ σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt hω (k := 2)
         (by exact_mod_cast hφ) α)
       (fun p _ z _ x ↦ σ.tames_symplecticFormAt_cylinderJ hω φ p z x) hc
       (fun p _ z _ x v ↦ hJc p z x v)
       (fun p _ z _ x ↦ (ω.norm_mvfderiv_hamiltonianVectorField_zero_le_zero e x).trans hB)
       fun p _ z _ x ↦ hBt p z x
-  refine ⟨δ, hδ, fun m p u E₀ hpC hu hfl hE ↦ ?_⟩
+  refine ⟨δ, hδ, fun m p u E₀ hu hfl hE ↦ ?_⟩
   set c : ℝ × ℝ := ((m.1 : ℝ), (m.2 : ℝ))
   -- The parameters `q k` whose data at the origin are the data of `p k` at `c`.
   have hq (k : ℕ) : ∃ q ∈ C, (φ q : Fin n → ℝ) = simplexFlow n m.1 (φ (p k)) := by
@@ -140,16 +140,10 @@ private theorem exists_pos_forall_subseq_ball_add_int (hω : ω.IsNondegenerate)
   -- The energy densities are continuous and nonnegative.
   have hcont (k : ℕ) :
       Continuous (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ (p k)) (u k)) :=
-    continuousOn_univ.1 (SmoothTwoForm.continuousOn_floerEnergyDensity_of_parametric
-      (Ks := fun _ _ _ ↦ 0) (W := U ×ˢ univ)
-      (fun α ↦ (ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero (n := 0) α).continuousOn)
-      (fun α ↦ (σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt hω hU (k := 0)
-        (hφ.of_le (by norm_num)) α).continuousOn) isOpen_univ
-      (fun _ _ ↦ ⟨hCU (hpC k), mem_univ _⟩) ((hu k).of_le (by norm_num)).contMDiffOn)
+    σ.continuous_floerEnergyDensity_cylinderKt φ _ ((hu k).of_le (by norm_num))
   have hnn (k : ℕ) (y : ℝ × ℝ) :
       0 ≤ ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ (p k)) (u k) y :=
-    SmoothTwoForm.floerEnergyDensity_nonneg hω (σ.tames_symplecticFormAt_cylinderJ hω φ _ _ _)
-      (hfl k y)
+    σ.floerEnergyDensity_nonneg_of_isComplexLinearMap_cylinderJ φ (hfl k y)
   obtain ⟨ψ, hψ, -, -, -, Z, -, -, hconc, hbd, v, -, hlim, -⟩ := hwin (Ω := ball 0 1) (p := q)
     (u := fun k y ↦ u k (y + c)) (E₀ := E₀) isOpen_ball ball_subset_closedBall hqC
     (fun k ↦ ((hu k).comp (contDiff_id.add contDiff_const).contMDiff).contMDiffOn)
@@ -238,21 +232,12 @@ theorem exists_pos_forall_tendstoLocallyUniformlyOn_comp_cylinder_subseq_off_fin
   -- The energy densities are nonnegative, continuous and of period one in `t`, and the energy
   -- over the unit disc about each integer point is at most `2 * E₀`.
   have hf0 (k : ℕ) (y : ℝ × ℝ) : 0 ≤ f k y :=
-    SmoothTwoForm.floerEnergyDensity_nonneg hω (σ.tames_symplecticFormAt_cylinderJ hω φ _ _ _)
-      (hfl _ y)
-  have hKper (q : P) (s t : ℝ) : σ.cylinderKt φ q (s, t + 1) = σ.cylinderKt φ q (s, t) := by
-    funext y
-    simp only [cylinderKt_apply]
-    rw [σ.periodic]
+    σ.floerEnergyDensity_nonneg_of_isComplexLinearMap_cylinderJ φ (hfl _ y)
   have hfper (k : ℕ) (s t : ℝ) : f k (s, t + 1) = f k (s, t) :=
-    ω.floerEnergyDensity_add_one_of_periodic (fun _ _ ↦ rfl) (hKper _) (hper _) s t
+    ω.floerEnergyDensity_add_one_of_periodic (fun _ _ ↦ rfl) (σ.cylinderKt_add_one φ _)
+      (hper _) s t
   have hcont (k : ℕ) : Continuous (f k) :=
-    continuousOn_univ.1 (SmoothTwoForm.continuousOn_floerEnergyDensity_of_parametric
-      (Ks := fun _ _ _ ↦ 0) (W := U ×ˢ univ)
-      (fun α ↦ (ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero (n := 0) α).continuousOn)
-      (fun α ↦ (σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt hω hU (k := 0)
-        (hφ.of_le (by norm_num)) α).continuousOn) isOpen_univ
-      (fun _ _ ↦ ⟨hCU (hpC _), mem_univ _⟩) ((hu _).of_le (by norm_num)).contMDiffOn)
+    σ.continuous_floerEnergyDensity_cylinderKt φ _ ((hu _).of_le (by norm_num))
   have hE2 (k : ℕ) (m : ℤ × ℤ) : ∫ z in ball ((m.1 : ℝ), (m.2 : ℝ)) 1, f k z ≤ 2 * E₀ :=
     setIntegral_ball_intCast_le_two_mul_of_periodic (μ := volume) (hf0 k) (hfper k) (hint _)
       (hE _) (m.1 : ℝ) m.2
@@ -262,7 +247,7 @@ theorem exists_pos_forall_tendstoLocallyUniformlyOn_comp_cylinder_subseq_off_fin
       (F := fun k ↦ e ∘ u (ψ₀ k)) (g := f) hδ hf0 hfper (fun k ↦ hint _) (fun k ↦ hE _)
       (fun k s t ↦ by simp [hper]) hcont fun m ψ _ ↦ by
         obtain ⟨φ, Z, v, hφ, hconc, hbd, hlim⟩ := hwin m (p := fun k ↦ p (ψ₀ (ψ k)))
-          (u := fun k ↦ u (ψ₀ (ψ k))) (fun k ↦ hpC _) (fun k ↦ hu _) (fun k ↦ hfl _)
+          (u := fun k ↦ u (ψ₀ (ψ k))) (fun k ↦ hu _) (fun k ↦ hfl _)
           fun k ↦ hE2 _ m
         exact ⟨φ, hφ, Z, v, hconc, hbd, hlim⟩
   -- The limit is read back in `M` through `e`; as a pointwise limit it has period one in `t`.
