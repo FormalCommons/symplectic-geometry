@@ -3349,10 +3349,20 @@ Palais1960.
   orientation sheaves are canonically those of the obstruction spaces, by
   a gluing analysis at nodal curves. The plan quotes this proposition and
   notes that a formalization may assume it. The design of *Gromov–Witten
-  atlas* takes the three statements as the hypothesis
+  atlas* takes the first two statements as the hypothesis
   `SymplecticGeometry.StableMap.GluingHypothesis` of both statements of
-  the item, also for a path of structures; everything else in the
-  source's proof is proved.
+  the item, also for a path of structures, and the third as orientation
+  data `SymplecticGeometry.StableMap.GluingOrientation` over the atlas;
+  everything else in the source's proof is proved. The orientation data
+  ask less than the source's canonical isomorphism: an isomorphism between
+  the orientation sheaf of each regular locus and the orientation line of
+  its obstruction space on the regular zero set only, invariant under the
+  finite groups and compatible with the footprint maps, with nothing on how
+  it arises from the linearized operators. So the library's Gromov–Witten
+  class depends on the orientation data it is given, where the source's
+  uses the canonical orientation, and its independence of $J$ compares the
+  classes of the two ends for the orientation data that one path of
+  structures induces on them.
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
   arXiv:1309.2370.
 - **Issue:** #17340.
