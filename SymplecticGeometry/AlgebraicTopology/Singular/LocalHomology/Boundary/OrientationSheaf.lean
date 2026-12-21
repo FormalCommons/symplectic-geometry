@@ -644,7 +644,8 @@ variable {M} {M' : Type w} [TopologicalSpace M'] [T2Space M'] [ChartedSpace {x :
 
 /-- **The boundary map of the orientation sheaf commutes with homeomorphisms on germs at boundary
 points.** Let `e : M → M'` be a homeomorphism of Hausdorff spaces charted on the same half-space
-`{x | 0 ≤ f x}`; it carries `∂M` onto `∂M'` (`IsHomeomorph.preimage_modelWithCorners_boundary`).
+`{x | 0 ≤ f x}`; it carries `∂M` onto `∂M'`
+(`IsLocalHomeomorph.preimage_modelWithCorners_boundary`).
 Let `V` be an open set of `M'`, `s` a section of the orientation sheaf of `M` over `e⁻¹ V`, and
 `z ∈ ∂M` with `e z ∈ V`. Then two elements of the stalk at `e z` of the orientation sheaf of `∂M'`
 agree: the germ at `z` of the image of `s` under `orientationSheafBoundaryMap`, sent by the stalk
@@ -681,10 +682,10 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
   set e' := he.homeomorph e
   have heI : e' ⁻¹' (f.halfSpaceModelWithCorners hf).interior M' =
       (f.halfSpaceModelWithCorners hf).interior M :=
-    e'.isHomeomorph.preimage_modelWithCorners_interior _ _ rfl
+    e'.isLocalHomeomorph.preimage_modelWithCorners_interior _ _ rfl
   have heB : e' ⁻¹' (f.halfSpaceModelWithCorners hf).boundary M' =
       (f.halfSpaceModelWithCorners hf).boundary M :=
-    e'.isHomeomorph.preimage_modelWithCorners_boundary _ _ rfl
+    e'.isLocalHomeomorph.preimage_modelWithCorners_boundary _ _ rfl
   -- A local collar of `∂M` at `z` inside `e⁻¹ V`.
   obtain ⟨D, c, hzD, hc, hDB, hD, hcI, hσU, hKB⟩ := exists_isCollar_boundary_of_mem_nhds M hf hn z
     (((Opens.map (TopCat.ofHom e)).obj V).isOpen.mem_nhds hz)
@@ -922,7 +923,7 @@ variable {M} {M' : Type w} [TopologicalSpace M'] [T2Space M'] [ChartedSpace {x :
 /-- **`orientationSheafStalkIso` is natural under homeomorphisms.** Let `e : M → M'` be a
 homeomorphism of Hausdorff spaces charted on the same half-space `{x | 0 ≤ f x}`, and `z` a
 boundary point of `M`; `e` carries `∂M` onto `∂M'`
-(`IsHomeomorph.preimage_modelWithCorners_boundary`). Then `orientationSheafStalkIso` at `z`
+(`IsLocalHomeomorph.preimage_modelWithCorners_boundary`). Then `orientationSheafStalkIso` at `z`
 followed by the stalk isomorphism `orientationSheafStalkIsoOfIsHomeomorph` of the restriction
 `∂M ≃ₜ ∂M'` of `e` (`Homeomorph.restrictModelWithCornersBoundary`) equals the stalk isomorphism
 of `e` from the stalk at `z` to the stalk at `e z` of the orientation sheaves of `M` and `M'`,
