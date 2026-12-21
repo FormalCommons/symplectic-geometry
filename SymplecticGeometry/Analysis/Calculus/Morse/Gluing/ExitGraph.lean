@@ -44,10 +44,13 @@ the place of that derivative.
 * `SymplecticGeometry.exists_continuousOn_pairs_and_graph_eq_exits`: the orbit segments from a
   continuous family of entrance discs to a free exit point, as pairs of points chosen continuously
   in the transit time, the disc and the exit coordinate, with the broken pairs at `τ = 0`; their
-  exits form the graphs of the sets `boxExits`.
-* `SymplecticGeometry.exists_graph_eq_exits`: the exits of a continuous family of entrance discs
-  form a continuous family of Lipschitz graphs over the ball of `Eᵤ`, with constants tending to
-  zero as the transit time tends to infinity, which contains the exit point of every glued pair.
+  exits form the graphs `{(h p τ z, z)}` of the sets `boxExits` over the ball of `Eᵤ`, where the
+  exit coordinate `h` vanishes at `τ = 0`, is continuous in `((τ, p), z)`, and for `τ` near `0`
+  makes `h p τ` `δ`-Lipschitz with sup norm at most `δ`, uniformly in `p`.
+* `SymplecticGeometry.exists_graph_eq_exits`: the same exit coordinate `h` without the pairs, to
+  which it adds that `h p τ` tends to `h p₀ τ₀` uniformly on the ball as `(τ, p)` tends to
+  `(τ₀, p₀)`, and that the exit point of every glued pair of transit time `t` lies on the graph of
+  `h p (e ^ (-t))`.
 
 ## Implementation notes
 
@@ -396,8 +399,8 @@ for `p` in a set `Q` of a topological space, be `S`-Lipschitz maps on the ball o
 * `h p 0 = 0`;
 * for every `δ > 0` and all `τ ≥ 0` close enough to `0`, `h p τ` is `δ`-Lipschitz on the ball of
   radius `r` with sup norm at most `δ` there, for every `p ∈ Q` at once;
-* `(τ, p, z) ↦ h p τ z` is continuous on `[0, e ^ (-T₀)] × Q × closedBall 0 r`, and so `h p τ`
-  tends to `h p₀ τ₀` uniformly on the ball as `(τ, p)` tends to `(τ₀, p₀)` in
+* `((τ, p), z) ↦ h p τ z` is continuous on `([0, e ^ (-T₀)] × Q) × closedBall 0 r`, and so
+  `h p τ` tends to `h p₀ τ₀` uniformly on the ball as `(τ, p)` tends to `(τ₀, p₀)` in
   `[0, e ^ (-T₀)] × Q`;
 * for every exit disc `h'` and every `t ≥ T₀`, the exit point of a glued pair of `p` of transit
   time `t` (`SymplecticGeometry.boxGluingPairs`) lies on the graph of `h p (e ^ (-t))`.
