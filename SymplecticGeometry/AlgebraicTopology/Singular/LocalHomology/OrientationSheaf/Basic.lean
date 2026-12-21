@@ -32,8 +32,7 @@ import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
 import TauCeti.Geometry.Manifold.Boundary.Invariance
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.Topology.ContinuousMap.Basic
-import SymplecticGeometry.Topology.LocallyConstant.DenseExtend
-import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Pushforward
+import SymplecticGeometry.Topology.Sheaves.LocallyConstant.InteriorPushforward
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TopDegreeCoefficients
 
 /-!
@@ -133,17 +132,13 @@ sheaf that `orientationSheaf k M I` pushes forward is locally constant.
 
 For any model with corners `I`, the orientation sheaf `orientationSheaf k M I` is itself
 locally constant with value `k`: this is `SymplecticGeometry.orientationSheaf_isLocallyConstant`.
-Take a chart `e` with source `U`, and let `W = U ∩ M°`. The restriction to `U` of the pushforward
-from `M°` is the pushforward along `W → U` of the restriction to `W`
-(`Opens.pushforwardCompSheafRestrictIsoRestrictPreimage`),
-which is the sheaf of the orientation K-sheaf of `W` (`orientationSheafRestrictIso`). Tau Ceti's
-chart of the interior `OpenPartialHomeomorph.interiorExtend` embeds `W` openly in `E`, so that
-sheaf is the sheaf of locally constant functions on `W` (`orientationSheafIsoOfIsOpenEmbedding`).
-Pushing that forward to `U` gives the locally constant functions on `U`
-(`TopCat.Hom.isIso_locallyConstantModuleCatComap`): `W` is dense in `U` (Tau Ceti's
-`ModelWithCorners.dense_interior_of_finiteDimensional`), and each point of `U` has arbitrarily
-small neighbourhoods whose interior points form a preconnected set
-(`ModelWithCorners.exists_isOpen_isPreconnected_inter_interior_of_chart`).
+Take a chart `e` with source `U`, and let `W = U ∩ M°`. The restriction to `W` of the sheaf
+that `orientationSheaf k M I` pushes forward is the sheaf of the orientation K-sheaf of `W`
+(`orientationSheafRestrictIso`). Tau Ceti's chart of the interior
+`OpenPartialHomeomorph.interiorExtend` embeds `W` openly in `E`, so that sheaf is the sheaf of
+locally constant functions on `W` (`orientationSheafIsoOfIsOpenEmbedding`), the constant sheaf.
+The pushforward from `M°` of a sheaf that is constant on such traces `U ∩ M°` is locally
+constant (`ModelWithCorners.isLocallyConstantIn_pushforward_interior`).
 
 Tau Ceti's orientation local
 system `ModelWithCorners.orientationLocalSystem` is built from the same local homology groups of
@@ -813,61 +808,37 @@ section LocallyConstantBoundary
 
 variable {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [ChartedSpace H M]
 
-open Topology in
 /-- **The orientation sheaf of a manifold with corners is locally constant.** For a Hausdorff
 space `M` charted with corners `I` on a finite-dimensional real normed space `E`, and a ring `k`,
 the orientation sheaf `orientationSheaf k M I` is locally constant with value `k`: every point of
 `M` has an open neighbourhood `U` over which the sheaf is isomorphic to the restriction of the
-constant sheaf `k`. The proof takes for `U` the source of a chart `e`. On `U` the sheaf is the
-pushforward from `U ∩ M°` of the orientation sheaf of `U ∩ M°`, which the extended chart of `e`
-embeds openly in `E`, so that this sheaf is constant; the pushforward of a constant sheaf from
-`U ∩ M°` is constant on `U`, since in the chart every point of `U` has arbitrarily small
-neighbourhoods whose interior points form a preconnected set. -/
+constant sheaf `k`. The proof takes for `U` the source of a chart `e`. The extended chart of `e`
+embeds `U ∩ M°` openly in `E`, so the orientation sheaf of the interior is constant on `U ∩ M°`,
+and its pushforward to `M` is then locally constant
+(`ModelWithCorners.isLocallyConstantIn_pushforward_interior`). -/
 theorem orientationSheaf_isLocallyConstant :
     (orientationSheaf k M I).IsLocallyConstantIn
       (Opens.grothendieckTopology (TopCat.of M))
       (ObjectProperty.singleton (ModuleCat.of k k)).isoClosure := by
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
-  rw [Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff]
-  intro x
+  rw [orientationSheaf_def]
+  refine I.isLocallyConstantIn_pushforward_interior _ fun x ↦ ?_
   let e := chartAt H x
   let U : Opens (TopCat.of M) := ⟨e.source, e.open_source⟩
   let ι : TopCat.of (I.interior M) ⟶ TopCat.of M :=
     Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M)
   let W := (Opens.map ι).obj U
-  let g : TopCat.of W ⟶ TopCat.of U := TopCat.ofHom (ι.hom.restrictPreimage U)
-  have hι : IsOpenEmbedding ι := Opens.isOpenEmbedding (X := TopCat.of M) (I.interiorOpens M)
-  have hrange : Set.range ι = I.interior M := Subtype.range_val
-  have hdense : Dense (I.interior M) := I.dense_interior_of_finiteDimensional
-  have : Nonempty (I.interior M) := (hdense.nonempty (h := ⟨x⟩)).to_subtype
+  have : Nonempty (I.interior M) :=
+    (I.dense_interior_of_finiteDimensional.nonempty (h := ⟨x⟩)).to_subtype
   -- in the chart of the interior given by `e`, whose source is `W`, `W` is open in `E`
-  have hj : IsOpenEmbedding (((e.interiorExtend I).source.domRestrict (e.interiorExtend I)) ∘
-      Homeomorph.setCongr (e.interiorExtend_source I).symm) :=
+  have hj : Topology.IsOpenEmbedding
+      (((e.interiorExtend I).source.domRestrict (e.interiorExtend I)) ∘
+        Homeomorph.setCongr (e.interiorExtend_source I).symm) :=
     (e.interiorExtend I).isOpenEmbedding_restrict.comp (Homeomorph.isOpenEmbedding _)
   let j : C(W, E) := ⟨_, hj.continuous⟩
-  -- `W` is dense in `U`, and the points of `U` have arbitrarily small neighbourhoods whose
-  -- interior points form a preconnected set, so locally constant functions extend from `W` to `U`
-  have hg : IsIso (g.locallyConstantModuleCatComap k k) := by
-    refine TopCat.Hom.isIso_locallyConstantModuleCatComap k k g
-      (hι.restrictPreimage (U : Set M)).isInducing ?_ ?_
-    · -- Mathlib has no lemma for the coercion of `ContinuousMap.restrictPreimage`, so this
-      -- unfolds `g` to `Set.restrictPreimage`
-      change Dense (Set.range ((U : Set M).restrictPreimage ι))
-      rw [Set.range_restrictPreimage, hrange]
-      exact hdense.preimage U.isOpen.isOpenMap_subtypeVal
-    · refine U.isOpen.exists_isPreconnected_inter_range_restrictPreimage fun y s hs ↦ ?_
-      obtain ⟨V, hVs, hV, hyV, hVc⟩ := I.exists_isOpen_isPreconnected_inter_interior_of_chart y
-        (fun _ hz ↦ I.mem_interior_iff_extChartAt_mem_interior_range_of_finiteDimensional hz) hs
-      exact ⟨V, hV.mem_nhds hyV, hVs, by rw [hrange]; exact hVc⟩
-  exact ⟨U, mem_chart_source _ x, ModuleCat.of k k,
-    ObjectProperty.le_isoClosure _ _ (ObjectProperty.ofObj_apply _ ()),
-    ⟨(Opens.pushforwardCompSheafRestrictIsoRestrictPreimage ι U _).app _ ≪≫
-      (TopCat.Sheaf.pushforward _ g).mapIso (orientationSheafRestrictIso k W (E := E) ≪≫
-        (orientationSheafIsoOfIsOpenEmbedding k (j := j) hj
-          (Module.finBasis ℝ E).orientation).symm) ≪≫
-      (asIso (g.locallyConstantModuleCatComap k k)).symm ≪≫
-      (TopCat.locallyConstantModuleCatSheafRestrictIso (TopCat.of M) k k U).symm ≪≫
-      U.sheafRestrict.mapIso (TopCat.constantSheafIsoLocallyConstantModuleCat _ k k).symm⟩⟩
+  exact ⟨U, mem_chart_source _ x, ⟨orientationSheafRestrictIso k W (E := E) ≪≫
+    (orientationSheafIsoOfIsOpenEmbedding k (j := j) hj (Module.finBasis ℝ E).orientation).symm ≪≫
+    (TopCat.constantSheafIsoLocallyConstantModuleCat _ k k).symm⟩⟩
 
 end LocallyConstantBoundary
 

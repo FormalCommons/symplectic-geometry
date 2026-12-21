@@ -29,8 +29,8 @@ function on `V ∩ M°`, for an open `V ⊆ U`, then extends uniquely to a local
 `V` (`TopCat.Hom.isIso_locallyConstantModuleCatComap`). So on `U`, the pushforward of the
 constant sheaf of `U ∩ M°` is the constant sheaf of `U`.
 
-The proof is that of `SymplecticGeometry.orientationSheaf_isLocallyConstant`, with the
-constancy of the sheaf on the traces of neighbourhoods on `M°` taken as a hypothesis.
+The local constancy of the orientation sheaf of a manifold with corners,
+`SymplecticGeometry.orientationSheaf_isLocallyConstant`, is proved with it.
 -/
 
 public section
