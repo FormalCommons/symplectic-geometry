@@ -38,8 +38,8 @@ decompositions of a space into a pair of complementary subspaces.
   uniformly over a set of members.
 * `SymplecticGeometry.eventuallyFlatOn_univ_unit_iff`: the property for a family indexed by the
   parameter alone.
-* `SymplecticGeometry.EventuallyFlatOn.eq_zero`: such a family vanishes at the limit index, when
-  the filter contains it.
+* `SymplecticGeometry.EventuallyFlatOn.norm_apply_eq_zero`: such a family vanishes in norm at a
+  parameter that every set of the filter contains.
 * `SymplecticGeometry.EventuallyFlatOn.comp`: the transport of such families.
 -/
 
@@ -86,14 +86,14 @@ theorem mono (hh : EventuallyFlatOn l Q h s) {Q' : Set X} {s' : Set F} (hQ : Q' 
   eventuallyFlatOn_iff.2 fun δ hδ ↦ (eventuallyFlatOn_iff.1 hh δ hδ).mono fun _ hτ p hp ↦
     ⟨(hτ p (hQ hp)).1.mono hs, fun z hz ↦ (hτ p (hQ hp)).2 z (hs hz)⟩
 
-/-- A family that becomes flat on `s` along `l` vanishes on `s` at every index `i` that belongs to
-every set of `l` (`pure i ≤ l`), such as `0` for `𝓝[≥] 0`, or a point `p₀ ∈ A` for `𝓝[A] p₀`. -/
-theorem eq_zero {G₀ : Type*} [NormedAddCommGroup G₀] {h₀ : ι → X → F → G₀}
-    (hh : EventuallyFlatOn l Q h₀ s) {i : ι} (hi : pure i ≤ l) {p : X} (hp : p ∈ Q) {z : F}
-    (hz : z ∈ s) : h₀ i p z = 0 := by
-  refine nnNorm_eq_zero.1 (le_antisymm (le_of_forall_gt_imp_ge_of_dense fun δ hδ ↦ ?_) zero_le)
-  have := (eventually_pure.1 ((eventuallyFlatOn_iff.1 hh δ hδ).filter_mono hi) p hp).2 z hz
-  exact_mod_cast this
+/-- If every set of `l` contains `τ` (`pure τ ≤ l`), a family that becomes flat on `s` along `l`
+has norm `0` on `s` at `τ`, for every member. -/
+theorem norm_apply_eq_zero (hh : EventuallyFlatOn l Q h s) {τ : ι} (hl : pure τ ≤ l) {p : X}
+    (hp : p ∈ Q) {z : F} (hz : z ∈ s) : ‖h τ p z‖ = 0 := by
+  refine le_antisymm (le_of_forall_gt_imp_ge_of_dense fun δ hδ ↦ ?_) (norm_nonneg _)
+  have := (mem_pure.1 (hl (eventuallyFlatOn_iff.1 hh δ.toNNReal (Real.toNNReal_pos.2 hδ))) p
+    hp).2 z hz
+  rwa [Real.coe_toNNReal δ hδ.le] at this
 
 /-- Let the maps `h τ p : F → G`, for `p ∈ Q`, become flat on `s` along `l`. Let
 `e' : G →L[𝕜] G'` be a continuous linear map, and `φ : F' → F` a map that is Lipschitz on `s'`

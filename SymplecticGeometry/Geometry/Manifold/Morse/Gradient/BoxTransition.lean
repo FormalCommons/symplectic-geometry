@@ -594,7 +594,7 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_
   set B := closedBall (⟨z, hPz⟩ : LinearMap.ker (P : E →ₗ[ℝ] E)) R
   -- At `τ = 0` the maps `k 0 p` vanish on the ball `B`.
   have hk₀ : ∀ p ∈ Q, ∀ u ∈ B, k 0 p u = 0 := fun _ hp _ hu ↦
-    hk.eq_zero (pure_le_nhdsWithin self_mem_Ici) hp hu
+    norm_eq_zero.1 (hk.norm_apply_eq_zero (pure_le_nhdsWithin self_mem_Ici) hp hu)
   replace hk := eventuallyFlatOn_iff.1 hk
   -- The family as a map into the parameter space `ℝ × (B → range P)`.
   let ι : ℝ × X → ℝ × (B → LinearMap.range (P : E →ₗ[ℝ] E)) := fun x ↦ (x.1, fun b ↦ k x.1 x.2 b)
