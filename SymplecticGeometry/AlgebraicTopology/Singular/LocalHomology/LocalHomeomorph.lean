@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
 
 /-!
-# Local homology along a composite of local homeomorphisms
+# Local homology along the identity and composites of local homeomorphisms
 
 Tau Ceti's `TauCeti.localHomologyIsoOfIsLocalHomeomorph` identifies the local homology of `M` at
 `x` with that of `N` at `π x`, for a local homeomorphism `π : M → N` of `T₁` spaces. This file
@@ -17,8 +17,14 @@ isomorphism of `ρ ∘ π` at `x` is that of `π` at `x` followed by that of `ρ
 (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_comp`). Both sides are read through an open
 neighbourhood of `x` on which `π` and `ρ ∘ π` are open embeddings, by Tau Ceti's
 `TauCeti.localHomologyIsoOfIsOpenEmbedding_trans_localHomologyIsoOfIsLocalHomeomorph`.
+For the identity of `M`, the isomorphism is the identity
+(`TauCeti.localHomologyIsoOfIsLocalHomeomorph_id`): the identity is an open embedding, and Tau
+Ceti's `TauCeti.localHomologyIsoOfIsOpenEmbedding_id` says this for open embeddings.
 
 ## Main results
+
+* `TauCeti.localHomologyIsoOfIsLocalHomeomorph_id`: the local homology isomorphism of the
+  identity is the identity.
 
 * `TauCeti.localHomologyIsoOfIsLocalHomeomorph_comp`: the local homology isomorphism of a
   composite of local homeomorphisms is the composite of their isomorphisms.
@@ -37,6 +43,16 @@ universe w v u
 namespace TauCeti
 
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
+
+/-- **The local homology isomorphism of the identity is the identity.** For a `T₁` space `M`, the
+isomorphism `Hₖ(M, M ∖ {x}) ≅ Hₖ(M, M ∖ {x})` of the identity of `M`, as a local homeomorphism,
+is `Iso.refl`. -/
+@[simp]
+theorem localHomologyIsoOfIsLocalHomeomorph_id {M : Type w} [TopologicalSpace M] [T1Space M]
+    (hπ : IsLocalHomeomorph (id : M → M)) (x : M) (k : ℕ) :
+    localHomologyIsoOfIsLocalHomeomorph R hπ x k = Iso.refl _ :=
+  (localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding R hπ
+    IsOpenEmbedding.id x k).trans (localHomologyIsoOfIsOpenEmbedding_id R x k)
 
 /-- **The local homology isomorphisms of local homeomorphisms compose.** For local homeomorphisms
 `π : M → N` and `ρ : N → P` of `T₁` spaces, the isomorphism

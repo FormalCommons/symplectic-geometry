@@ -438,11 +438,8 @@ theorem toInvariantPushforwardPullbackComp_comp_toInvariantPushforwardPullbackCo
     (p ≫ p' ≫ q) (comp_apply_eq_comp_apply π p (p' ≫ q) hp
       (comp_apply_eq_comp_apply π' p' q hp' hq)) V).injective
   refine Subtype.ext ?_
-  have h5 := ConcreteCategory.congr_hom
-    (Sheaf.pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv_app p p' F''
-      ((Opens.map q).obj V)) (e''.invariantPushforwardObjEquiv q hq V s)
-  replace h5 := (ConcreteCategory.comp_apply _ _ _).symm.trans
-    (h5.trans (ConcreteCategory.comp_apply _ _ _))
+  have h5 := Sheaf.pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv_app_apply p p' F''
+    ((Opens.map q).obj V) (e''.invariantPushforwardObjEquiv q hq V s)
   rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
     NatTrans.comp_app_apply,
     coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullbackComp_hom_app_apply,
