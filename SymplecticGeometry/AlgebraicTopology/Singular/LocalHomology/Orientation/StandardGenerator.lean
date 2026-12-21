@@ -9,7 +9,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Cube
 public import TauCeti.Topology.Category.TopPair.ContinuousLinearEquiv
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Euclidean
 import SymplecticGeometry.Algebra.Group.ULift
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 
 /-!
 # The standard local orientation of `ℝᵐ` at `0` and Tau Ceti's standard generator
@@ -35,9 +35,9 @@ universe, and finds no sign:
 
 In positive dimension both orientations come from the standard basis in the order of
 `Fin (n + 1)`, and the relabelling carries one basis to the other. The proof reads the local
-orientation of `ℝⁿ⁺¹` in its identity chart
-(`TauCeti.Manifold.Orientation.toHomologicalOrientation_model_apply`), as the local orientation
-`Orientation.localOrientation` of the orientation of the standard basis, and moves it along the
+orientation of `ℝⁿ⁺¹` at the origin as the local orientation `Orientation.localOrientation` of
+the orientation of the standard basis (Tau Ceti's
+`TauCeti.Manifold.Orientation.toHomologicalOrientation_model_zero`), and moves it along the
 relabelling by Tau Ceti's naturality `Orientation.localOrientation_map`.
 
 ## Main results
@@ -87,8 +87,7 @@ theorem coe_euclideanSpace_succ_apply_zero (n : ℕ) :
     refine congrArg Basis.orientation (Basis.eq_of_apply_eq fun i ↦ ?_)
     simp [e]
   rw [euclideanSpace_succ, Manifold.Orientation.euclideanSpace_eq_model,
-    Manifold.Orientation.toHomologicalOrientation_model_apply,
-    ← Orientation.localOrientation_eq_localOrientationOfOrientedChart_refl, ← hω,
+    Manifold.Orientation.toHomologicalOrientation_model_zero, ← hω,
     Orientation.localOrientation_map e _ hF, LocalOrientation.coe_map,
     Orientation.localOrientation_eq_localOrientationOfOrientedChart_refl,
     OpenPartialHomeomorph.coe_localOrientationOfOrientedChart]

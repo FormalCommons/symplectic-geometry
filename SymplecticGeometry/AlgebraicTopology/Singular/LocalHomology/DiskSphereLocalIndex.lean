@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiskSp
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Euclidean
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalIndex
 import SymplecticGeometry.Analysis.InnerProductSpace.Calculus
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.LocalIndex
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Derivative
 import Mathlib.Topology.TietzeExtension
@@ -163,8 +163,7 @@ private theorem localIndex_diskBoundarySphereOrientation_add_one
   dsimp only [o']
   rw [hω', hsign, smul_smul, mul_comm, HomologicalOrientation.euclideanSpace_succ,
     Manifold.Orientation.euclideanSpace_eq_model,
-    Manifold.Orientation.toHomologicalOrientation_model_apply,
-    ← Orientation.localOrientation_eq_localOrientationOfOrientedChart_refl]
+    Manifold.Orientation.toHomologicalOrientation_model_zero]
 
 /-- **The local index on the disc-boundary sphere at a regular zero.** Let
 `S` be the unit sphere of `E = ℝᵐ⁺¹`, oriented by `TauCeti.diskBoundarySphereOrientation m`, `W`
