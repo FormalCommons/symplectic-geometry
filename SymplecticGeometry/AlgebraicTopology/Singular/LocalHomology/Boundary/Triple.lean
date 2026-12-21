@@ -103,8 +103,8 @@ positive degree go through the triple built here.
 
 The model `D × [0, 1)`, the collar and the identity of `X` as maps of triples, and the facts about
 them that Tau Ceti proves privately, are copied from Tau Ceti's
-`TauCeti/AlgebraicTopology/Singular/LocalHomology/Boundary/FundamentalClass.lean` (pinned commit
-`2843bb3f`) into
+`TauCeti/AlgebraicTopology/Singular/LocalHomology/Boundary/FundamentalClass.lean`, as of Tau
+Ceti's commit `2843bb3f`, into
 `SymplecticGeometry/AlgebraicTopology/Singular/LocalHomology/Boundary/FundamentalClass.lean`, under
 Tau Ceti's names in the namespace `TauCeti.CollarModel`. The declarations of this file restate
 some of Tau Ceti's private ones for the segment `TauCeti.IsCollar.collarSegment`, and adapt others

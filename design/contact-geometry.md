@@ -240,9 +240,7 @@ review of #420 raise four more.
      diffeomorphism of `TauCeti.SmoothEmbedding.exists_diffeomorph_normalBundle_subset`
      onto an open subset of $M$, read as a map into $M$: a smooth injective
      $\Psi:\nu\to M$ with $\Psi\circ0=f$ whose derivative on the vertical
-     vector $v$ at $0_q$ has class $c(q)\,v$, $c(q)>0$
-     (`TauCeti.SmoothEmbedding.exists_contMDiff_injective_normalBundle`, in
-     `Geometry/Manifold/TubularNeighborhood/Riemannian/Injective.lean`). The
+     vector $v$ at $0_q$ has class $c(q)\,v$, $c(q)>0$. The
      map $\iota=\Psi\circ j:T^*L\to M$ is injective, sends $0_q$ to $f(q)$,
      and its differential at $0_q$ is an isomorphism onto $\xi_{f(q)}$
      (horizontal part $df$, vertical part in $\xi$, dimension $2n$; read
@@ -673,12 +671,8 @@ boundaryless and Hausdorff, and both are second countable.
   `ContinuousLinearMap.injective_coprod_toSpanSingleton_iff` of
   `Topology/Algebra/Module/ContinuousLinearMap/PiProd.lean`, the continuous
   form of `LinearMap.injective_coprod_toSpanSingleton_iff` of
-  `LinearAlgebra/Prod.lean`), and the smooth injective map
-  of the normal bundle
-  `TauCeti.SmoothEmbedding.exists_contMDiff_injective_normalBundle`, which it
-  adds in `Geometry/Manifold/TubularNeighborhood/Riemannian/Injective.lean`
-  (a restatement of Tau Ceti's tubular diffeomorphism; despite its folder,
-  nothing in it is Riemannian).
+  `LinearAlgebra/Prod.lean`), and Tau Ceti's tubular diffeomorphism
+  `TauCeti.SmoothEmbedding.exists_diffeomorph_normalBundle_subset`.
 - **Milestone theorem**
   `IsLegendrianEmbedding.exists_diffeomorph_opens_mpullback_eq_neg_contactization (hf)`:
 
