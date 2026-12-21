@@ -82,9 +82,11 @@ isomorphisms together.
   sheaf pullback along `f` followed by restriction to `U` is the pullback along any map equal to
   `U → X → Y`, by uniqueness of left adjoints, with its action on images of sections under the
   units
-  (`pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app`). For the composite
-  written as a bundled continuous map, it is the identity on stalks, read through
-  `sheafRestrictStalkIso` and `TopCat.Sheaf.stalkPullbackIso`
+  (`pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app`). On stalks, read
+  through `sheafRestrictStalkIso` and `TopCat.Sheaf.stalkPullbackIso`, it is the identification of
+  the stalks at the equal points `f x` and `g x`
+  (`stalkPullbackIso_inv_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map_of_comp_eq`), and
+  the identity for the composite written as a bundled continuous map
   (`stalkPullbackIso_inv_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map`).
 * `TopologicalSpace.Opens.pullbackCompSheafRestrictIsoRestrictPreimage`: for a continuous map
   `f : X ⟶ Y` and an open `V ⊆ Y`, the pullback along `f` followed by restriction to `f⁻¹(V)` is
@@ -845,23 +847,27 @@ variable {C : Type v} [Category.{u} C] {FC : C → C → Type*} {CC : C → Type
   [Limits.PreservesFilteredColimits (forget C)] [(forget C).ReflectsIsomorphisms]
   {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
 
-/-- `pullbackCompSheafRestrictIso` on stalks, for the composite `g : U → X → Y` of the inclusion
-of an open `U ⊆ X` with a continuous map `f : X → Y`. At a point `x` of `U`, read the stalk of
-the restriction of `f^* F` to `U` as the stalk of `f^* F` at `x` (`sheafRestrictStalkIso`), and
-the stalks of `f^* F` and `g^* F` at `x` as the stalk of `F` at `f x`
-(`TopCat.Sheaf.stalkPullbackIso`): the map on stalks of the isomorphism is then the identity of
-that stalk. -/
+/-- `pullbackCompSheafRestrictIso` on stalks, for an open `U ⊆ X`, a continuous map `f : X → Y`
+and a continuous map `g : U → Y` equal to the composite `U → X → Y`. At a point `x` of `U`, read
+the stalk of the restriction of `f^* F` to `U` as the stalk of `f^* F` at `x`
+(`sheafRestrictStalkIso`), the stalk of `f^* F` at `x` as the stalk of `F` at `f x`, and the stalk
+of `g^* F` at `x` as the stalk of `F` at `g x` (`TopCat.Sheaf.stalkPullbackIso`): the map on
+stalks of the isomorphism is then the identification of the stalks of `F` at the equal points
+`f x` and `g x`. -/
 @[reassoc]
-theorem stalkPullbackIso_inv_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map
-    (f : C(X, Y)) (U : Opens (TopCat.of X)) (F : (TopCat.of Y).Sheaf C) (x : U) :
+theorem stalkPullbackIso_inv_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map_of_comp_eq
+    (f : C(X, Y)) (U : Opens (TopCat.of X)) {g : C(U, Y)}
+    (hg : U.inclusion' ≫ TopCat.ofHom f = TopCat.ofHom g) (F : (TopCat.of Y).Sheaf C) (x : U) :
     (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom f) F x).inv ≫
         (U.sheafRestrictStalkIso _ x).inv ≫
         (TopCat.Presheaf.stalkFunctor C (X := TopCat.of U) x).map
-          ((U.pullbackCompSheafRestrictIso C (TopCat.ofHom f)
-            (g := TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set X)))) rfl).hom.app
-              F).hom =
-      (TopCat.Sheaf.stalkPullbackIso
-        (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set X)))) F x).inv := by
+          ((U.pullbackCompSheafRestrictIso C (TopCat.ofHom f) hg).hom.app F).hom =
+      eqToHom (congrArg F.presheaf.stalk (ConcreteCategory.congr_hom hg x)) ≫
+        (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom g) F x).inv := by
+  obtain rfl : g = f.comp (ContinuousMap.subtypeVal (U : Set X)) :=
+    ContinuousMap.ext fun y ↦ (ConcreteCategory.congr_hom hg y).symm
+  -- `erw`: the two points `f x` and `g x` of the identification agree only up to unfolding
+  erw [eqToHom_refl, Category.id_comp]
   refine TopCat.Presheaf.stalk_hom_ext _ fun V hV ↦ ?_
   have hxV : x ∈ (Opens.map (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set X))))).obj V :=
     hV
@@ -882,8 +888,31 @@ theorem stalkPullbackIso_inv_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_ma
   -- isomorphism grouped
   refine (whisker_eq _ (Category.assoc _ _ _)).symm.trans ?_
   exact pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app_assoc
-    (TopCat.ofHom f) U (g := TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set X)))) rfl F V
+    (TopCat.ofHom f) U (g := TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set X)))) hg F V
     (TopCat.Presheaf.germ (X := TopCat.of U) _ _ x hxV)
+
+/-- `pullbackCompSheafRestrictIso` on stalks, for the composite `g : U → X → Y` of the inclusion
+of an open `U ⊆ X` with a continuous map `f : X → Y`. At a point `x` of `U`, read the stalk of
+the restriction of `f^* F` to `U` as the stalk of `f^* F` at `x` (`sheafRestrictStalkIso`), and
+the stalks of `f^* F` and `g^* F` at `x` as the stalk of `F` at `f x`
+(`TopCat.Sheaf.stalkPullbackIso`): the map on stalks of the isomorphism is then the identity of
+that stalk. -/
+@[reassoc]
+theorem stalkPullbackIso_inv_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map
+    (f : C(X, Y)) (U : Opens (TopCat.of X)) (F : (TopCat.of Y).Sheaf C) (x : U) :
+    (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom f) F x).inv ≫
+        (U.sheafRestrictStalkIso _ x).inv ≫
+        (TopCat.Presheaf.stalkFunctor C (X := TopCat.of U) x).map
+          ((U.pullbackCompSheafRestrictIso C (TopCat.ofHom f)
+            (g := TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set X)))) rfl).hom.app
+              F).hom =
+      (TopCat.Sheaf.stalkPullbackIso
+        (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set X)))) F x).inv := by
+  have h := stalkPullbackIso_inv_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map_of_comp_eq
+    f U (g := f.comp (ContinuousMap.subtypeVal (U : Set X))) rfl F x
+  -- `erw`: the two points `f x` and `g x` of the identification agree only up to unfolding
+  erw [eqToHom_refl, Category.id_comp] at h
+  exact h
 
 end PullbackStalks
 
