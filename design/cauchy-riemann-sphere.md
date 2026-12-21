@@ -507,8 +507,8 @@ About 350 lines.
 
 Issue 10:
 
-- `eulerNumber_twistCore_one`: the Euler number of $L$, for the orientations
-  of Decision 7, is $1$, from `OnePoint.identitySection`.
+- The Euler number $1$ of $L$, for the orientations of Decision 7, is Tau
+  Ceti's `OnePoint.evalFundamentalClass_firstChernClass_twistCore` at $k = 1$.
 - `existsUnique_eq_zero_of_mem_twistOneKernel`: for `J` tamed by `σ`, a
   nonzero `s ∈ twistOneKernel J` has exactly one zero; and, as
   `surjective_sectionLinearization_of_mem_twistOneKernel`, its order there
