@@ -36,8 +36,10 @@ with the map groupoid, here with target `M` times the total spaces of the charts
 
 A family `γ` of elements of the groups of the data acts on the thickened maps (an `SMul`
 instance): it moves `b α` by `γ α`, composes `φ α` with the isomorphism of fibres
-`CurveChart.fibreIso (γ α) (b α)` and applies `α.ρ (γ α)` to `e α`. The thickened equation is
-kept because the pullback of the perturbation is invariant
+`CurveChart.fibreIso (γ α) (b α)` and applies `α.ρ (γ α)` to `e α`; on the vectors, this is the
+continuous linear equivalence `SymplecticGeometry.StableMap.obstructionSMulEquiv γ` of the
+product of the obstruction spaces (`ThickenedMap.obstructionSMulEquiv_e`). The thickened equation
+is kept because the pullback of the perturbation is invariant
 (`SymplecticGeometry.StableMap.Datum.pullback_trans_fibreIso`). The action carries arrows to
 arrows (`SymplecticGeometry.StableMap.ThickenedMap.smulHom`, the functor
 `ThickenedMap.smulFunctor`), and its laws hold up to the arrows
@@ -682,6 +684,44 @@ theorem chartSMulHomeomorph_apply (γ : (α : A) → α.val.Γ) (q : M × ((α :
     chartSMulHomeomorph γ q = (q.1, fun α ↦ γ α • q.2 α) := by
   ext <;> simp [chartSMulHomeomorph]
 
+/-- The action of a family `γ` of elements of the groups of the data of `A` on the product of
+their obstruction spaces: by the representation `α.ρ (γ α)` on the factor of each datum `α`.
+The factors are finite dimensional, so it is a continuous linear equivalence. It sends the
+vectors of a thickened map `x` to those of `γ • x`
+(`SymplecticGeometry.StableMap.ThickenedMap.obstructionSMulEquiv_e`). -/
+def obstructionSMulEquiv (γ : (α : A) → α.val.Γ) :
+    ((α : A) → α.val.E) ≃L[ℝ] ((α : A) → α.val.E) :=
+  ContinuousLinearEquiv.piCongrRight fun α ↦ LinearEquiv.toContinuousLinearEquiv
+    { α.val.ρ (γ α) with
+      invFun := α.val.ρ (γ α)⁻¹
+      left_inv := α.val.ρ.inv_self_apply (γ α)
+      right_inv := α.val.ρ.self_inv_apply (γ α) }
+
+@[simp]
+theorem obstructionSMulEquiv_apply (γ : (α : A) → α.val.Γ) (e : (α : A) → α.val.E) (α : A) :
+    obstructionSMulEquiv γ e α = α.val.ρ (γ α) (e α) :=
+  (rfl)
+
+/-- The inverse of the action of `γ` on the obstruction spaces is the action of `γ⁻¹`. -/
+@[simp]
+theorem obstructionSMulEquiv_symm (γ : (α : A) → α.val.Γ) :
+    (obstructionSMulEquiv γ).symm = obstructionSMulEquiv γ⁻¹ := by
+  ext e α
+  rw [obstructionSMulEquiv, ContinuousLinearEquiv.piCongrRight_symm_apply,
+    LinearEquiv.coe_toContinuousLinearEquiv_symm', LinearEquiv.coe_symm_mk',
+    obstructionSMulEquiv_apply, Pi.inv_apply]
+
+@[simp]
+theorem obstructionSMulEquiv_one :
+    obstructionSMulEquiv (1 : (α : A) → α.val.Γ) = ContinuousLinearEquiv.refl ℝ _ := by
+  ext e α
+  simp
+
+theorem obstructionSMulEquiv_mul (γ δ : (α : A) → α.val.Γ) :
+    obstructionSMulEquiv (γ * δ) = (obstructionSMulEquiv δ).trans (obstructionSMulEquiv γ) := by
+  ext e α
+  simp
+
 namespace ThickenedMap
 
 /-- **The action of the groups of the data on thickened maps.** A family `γ` of elements of the
@@ -722,6 +762,10 @@ theorem smul_p : (γ • x).p = x.p :=
 @[simp]
 theorem smul_e (α : A) : (γ • x).e α = α.val.ρ (γ α) (x.e α) :=
   (rfl)
+
+/-- The action of `γ` on the obstruction spaces sends the vectors of `x` to those of `γ • x`. -/
+theorem obstructionSMulEquiv_e : obstructionSMulEquiv γ x.e = (γ • x).e :=
+  funext fun α ↦ (smul_e γ x α).symm
 
 @[simp]
 theorem smul_marking : (γ • x).marking = x.marking :=
@@ -885,16 +929,16 @@ theorem kuranishi_act (α : A) (γ : (α : A) → α.val.Γ) (c : thickened Jfam
   rw [thickened.smul_mk, kuranishi_mk, kuranishi_mk, ThickenedMap.smul_e]
 
 /-- The graph map of `γ • c`: the same parameter, the image in the charts moved by the action of
-`γ α` on the total space of the chart of each datum `α`, and the vectors moved by the
-representations. -/
+`γ α` on the total space of the chart of each datum `α`, and the vectors moved by the action
+of `γ` on the obstruction spaces (`obstructionSMulEquiv`). -/
 theorem graph_smul (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
     graph Jfam β A (γ • c) =
       ((graph Jfam β A c).1, (graph Jfam β A c).2.1.map (chartSMulHomeomorph γ)
         (chartSMulHomeomorph γ).continuous,
-        fun α ↦ α.val.ρ (γ α) ((graph Jfam β A c).2.2 α)) := by
+        obstructionSMulEquiv γ (graph Jfam β A c).2.2) := by
   induction c with | h x hx => ?_
-  rw [thickened.smul_mk, graph_mk, graph_mk, ThickenedMap.smul_p, ThickenedMap.chartImage_smul]
-  exact congrArg _ (congrArg _ (funext (ThickenedMap.smul_e γ x)))
+  rw [thickened.smul_mk, graph_mk, graph_mk, ThickenedMap.smul_p, ThickenedMap.chartImage_smul,
+    ThickenedMap.obstructionSMulEquiv_e]
 
 /-! ### The thickened space of no data -/
 
