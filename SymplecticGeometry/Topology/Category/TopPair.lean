@@ -932,6 +932,17 @@ theorem prodComplSingletonIso_hom {X Y : Type w} [TopologicalSpace X] [Topologic
   rw [prodComplSingletonIso, ofSubsetIso_hom_fst, ofSubsetMap_fst, TopCat.tensorObjIsoProd_def,
     TopCat.isoOfHomeo_hom]
 
+/-- The inverse of the isomorphism `TopPair.prodComplSingletonIso` is the map of pairs of the
+inverse of `TopCat.tensorObjIsoProd X Y`. -/
+theorem prodComplSingletonIso_inv {X Y : Type w} [TopologicalSpace X] [TopologicalSpace Y]
+    (x : X) (y : Y) :
+    (prodComplSingletonIso x y).inv =
+      ofSubsetMap _
+        (TopCat.mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl x y) := by
+  refine hom_ext_of_fst _ ?_
+  rw [prodComplSingletonIso, ofSubsetIso_inv_fst, ofSubsetMap_fst, TopCat.tensorObjIsoProd_def,
+    TopCat.isoOfHomeo_inv]
+
 end TopPair
 
 end
