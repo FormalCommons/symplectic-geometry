@@ -92,6 +92,11 @@ of the sections of `G` over `f(O) ∩ V`
   `isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph`: for a local
   homeomorphism `f`, the base change morphism of the main case is an isomorphism on the stalks
   at every point of `X`.
+* `TopologicalSpace.Opens.isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph`: hence
+  it is an isomorphism of sheaves.
+* `TopologicalSpace.Opens.pullbackPushforwardBaseChangeIso`: the resulting natural isomorphism
+  `f^* (j_V)_* ≅ (j_U)_* (f|_U)^*` for a local homeomorphism `f`, with the base change morphism
+  as its `hom` (`TopologicalSpace.Opens.pullbackPushforwardBaseChangeIso_hom`).
 
 ## References
 
@@ -420,6 +425,35 @@ theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app_of_isLocalHomeo
   rw [← key] at hR
   -- `@`: the first factor is known only from `hL`, so the two instances are given by name
   exact @IsIso.of_isIso_comp_left _ _ _ _ _ _ _ hL hR
+
+/-- For a local homeomorphism `f : X ⟶ Y`, an open `V` of `Y` with preimage `U = f⁻¹ V` and a
+sheaf `G` on `V`, the base change morphism `f^* (j_V)_* G ⟶ (j_U)_* (f|_U)^* G` is an isomorphism
+of sheaves on `X`, since it is one on every stalk. -/
+theorem isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph {f : X ⟶ Y}
+    (hf : IsLocalHomeomorph f) (V : Opens Y) (G : (TopCat.of V).Sheaf A) :
+    IsIso ((pullbackPushforwardBaseChange A f V).app G) :=
+  have := isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph A hf V G
+  TopCat.Presheaf.isIso_of_stalkFunctor_map_iso _
+
+/-- For a local homeomorphism `f : X ⟶ Y` and an open `V` of `Y` with preimage `U = f⁻¹ V`, the
+isomorphism `f^* (j_V)_* G ≅ (j_U)_* (f|_U)^* G`, natural in the sheaf `G` on `V`, whose `hom` is
+the base change morphism `TopologicalSpace.Opens.pullbackPushforwardBaseChange`. -/
+noncomputable def pullbackPushforwardBaseChangeIso {f : X ⟶ Y} (hf : IsLocalHomeomorph f)
+    (V : Opens Y) :
+    TopCat.Sheaf.pushforward A V.inclusion' ⋙ TopCat.Sheaf.pullback A f ≅
+      TopCat.Sheaf.pullback A (TopCat.ofHom (f.hom.restrictPreimage V) :
+          TopCat.of ((Opens.map f).obj V) ⟶ TopCat.of V) ⋙
+        TopCat.Sheaf.pushforward A ((Opens.map f).obj V).inclusion' :=
+  have : ∀ G, IsIso ((pullbackPushforwardBaseChange A f V).app G) :=
+    isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph A hf V
+  have := NatIso.isIso_of_isIso_app (pullbackPushforwardBaseChange A f V)
+  asIso (pullbackPushforwardBaseChange A f V)
+
+@[simp]
+theorem pullbackPushforwardBaseChangeIso_hom {f : X ⟶ Y} (hf : IsLocalHomeomorph f)
+    (V : Opens Y) :
+    (pullbackPushforwardBaseChangeIso A hf V).hom = pullbackPushforwardBaseChange A f V :=
+  (rfl)
 
 end TopologicalSpace.Opens
 

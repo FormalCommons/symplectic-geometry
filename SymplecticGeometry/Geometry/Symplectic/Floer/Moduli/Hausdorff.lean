@@ -590,7 +590,6 @@ universal curve is compact, so the graphs converge
 theorem isInducing_restrictMarks_markedDomain :
     IsInducing fun c : restrictMarksSet (σ := σ) (p := p) (q := q) e ↦
       (restrictMarks c, markedDomain (c : markedModuli σ p q r)) := by
-  have h' := Fintype.three_le_card_option_fin_two_sum (Fin m)
   have hcont : Continuous fun c : restrictMarksSet (σ := σ) (p := p) (q := q) e ↦
       (restrictMarks c, markedDomain (c : markedModuli σ p q r)) :=
     continuous_restrictMarks.prodMk (continuous_markedDomain.comp continuous_subtypeVal)
@@ -613,7 +612,7 @@ theorem isInducing_restrictMarks_markedDomain :
   simp only [Prod.map, Prod.mk.injEq, id] at hww'
   simp only [mem_preimage, Function.comp_apply, mem_singleton_iff, markedDomain_mk] at hw hw'
   rw [TreeCurve.injOn_forget_of_isStable_reindex _ x.isStable_markedDomain
-    (mk_mem_restrictMarksSet_iff.1 hc) h₃ h' hw hw' hww'.1, hww'.2]
+    (mk_mem_restrictMarksSet_iff.1 hc) hw hw' hww'.1, hww'.2]
 
 /-- **Extra marks can be followed: keeping only some of the extra marks is an open map** on the
 open set of classes whose kept marks are stable, for compact Hausdorff `M`. In other words, if
