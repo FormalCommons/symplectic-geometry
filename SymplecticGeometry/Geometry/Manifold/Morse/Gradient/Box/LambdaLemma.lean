@@ -12,7 +12,6 @@ public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeOne
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeS
-import SymplecticGeometry.LinearAlgebra.Prod
 
 /-!
 # The continuous-time λ-lemma for the negative gradient flow in the box chart
@@ -41,8 +40,8 @@ This file puts together what the files of `Box/` prove about the negative gradie
   constants, of `SymplecticGeometry.exists_box_estimates_comp_negGradientFlow_one_comp_symm` and
   `SymplecticGeometry.exists_box_estimates_comp_negGradientFlow_neg_one_comp_symm`
   (`Box/TimeOne.lean`). These are stated for maps `F` that agree with the time-`(±1)` maps
-  read through `(x, y) ↦ x + y`; since `Eₛ` and `Eᵤ` are complements, `F` and `Φ (±1)` agree on
-  the box, and `SymplecticGeometry.SlabBoxEstimates.congr` moves the estimates over.
+  read through `B.addL`; since `B.addL` is injective, `F` and `Φ (±1)` agree on the box,
+  and `SymplecticGeometry.SlabBoxEstimates.congr` moves the estimates over.
 
 ## Main results
 
@@ -85,7 +84,7 @@ under `ι` of the range and the kernel of `B.P`, with the norm of the metric at 
 Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` such that:
 
 * for every small `δ > 0` and `s ∈ [-1, 1]`, `Φ s` is, on the box of radius `δ`, the time-`s`
-  map `ι ∘ q ∘ φ s ∘ q.symm ∘ ι⁻¹` read through `(x, y) ↦ x + y` (`B.addL`);
+  map `q ∘ φ s ∘ q.symm` read through `B.addL`: `B.addL (Φ s x) = q (φ s (B.read x))`;
 * for every small `δ > 0`, every real `t` and every `x` in the box of radius `δ` with `Φ t x`
   in the box, `φ t` keeps `B.read x = q.symm (B.addL x)` in the source of `q`, and
   `B.addL (Φ t x) = q (φ t (B.read x))`;
@@ -108,9 +107,7 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
     ∃ Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable,
       (∀ᶠ δ in 𝓝[>] 0, ∀ s ∈ Icc (-1 : ℝ) 1,
         ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
-          ((Φ s x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ s x).2 =
-            (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
-              ((B.q ∘ negGradientFlow g hf s ∘ B.q.symm) (B.addL x))) ∧
+          B.addL (Φ s x) = B.q (negGradientFlow g hf s (B.read x))) ∧
       (∀ᶠ δ in 𝓝[>] 0, ∀ t : ℝ, ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
         Φ t x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ →
         negGradientFlow g hf t (B.read x) ∈ B.q.source ∧
@@ -136,11 +133,10 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
           FlowBoxEstimates (fun t (p : B.unstable × B.stable) ↦ (Φ (-t) p.swap).swap) δ L ∧
           SlabBoxEstimates (fun p : B.unstable × B.stable ↦ (Φ (-1) p.swap).swap) δ k ε S := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hE := B.isCompl_stable_unstable
   obtain ⟨Φ, hΦ⟩ := exists_semiflow_prod_comp_negGradientFlow_comp_symm g hf hc.mem_criticalPoints B
   have hsum := hΦ.mono fun δ h ↦ h.2.2.2.2.2.2.1
   -- The time-one estimates hold for a map `F` of the whole product; the time maps of `Φ` agree
-  -- with it on the box, since `(x, y) ↦ x + y` is injective on `B.stable × B.unstable`.
+  -- with it on the box, since `B.addL` is injective.
   obtain ⟨F, hF, T, hTA, hest⟩ := exists_box_estimates_comp_negGradientFlow_one_comp_symm g hf hc
     hind B
   obtain ⟨F', hF', S, hSA, hest'⟩ := exists_box_estimates_comp_negGradientFlow_neg_one_comp_symm g
@@ -159,9 +155,7 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
     refine ⟨hfwd, hcont, hflow δ hδ₁.2.le Φ (fun s hs ↦ hδ s (hpos s hs))
       (fun s hs ↦ h₁ s (hpos s hs)) (fun s hs ↦ h₂ s (hpos s hs)),
       (hslab δ ⟨hδ₀.1, hδ₀.2.le⟩).congr fun p hp ↦ ?_⟩
-    apply Submodule.injective_coprod_subtype_of_disjoint hE.disjoint
-    simp only [LinearMap.coprod_apply, Submodule.subtype_apply]
-    exact (hF p.1 p.2).trans (hδ 1 ⟨by norm_num, le_rfl⟩ p hp).symm
+    exact B.addL_injective ((hF p).trans (hδ 1 ⟨by norm_num, le_rfl⟩ p hp).symm)
   · obtain ⟨k, m, ε, L, hk, hm, hσL, hmL, hL, r₀, hr₀, hslab⟩ := hest' σ
     obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_neg_comp_symm g hf hc hind'
       B L (hσ.trans_le hσL)
@@ -171,17 +165,15 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
     refine ⟨hbwd, hcont, hflow δ hδ₁.2.le Φ (fun s hs ↦ hδ (-s) (hneg s hs))
       (fun s hs ↦ h₁ (-s) (hneg s hs)) (fun s hs ↦ h₂ (-s) (hneg s hs)),
       (hslab δ ⟨hδ₀.1, hδ₀.2.le⟩).congr fun p hp ↦ ?_⟩
-    apply Submodule.injective_coprod_subtype_of_disjoint hE.symm.disjoint
-    simp only [LinearMap.coprod_apply, Submodule.subtype_apply, Prod.fst_swap, Prod.snd_swap]
-    rw [add_comm ((Φ (-1) p.swap).2 : TangentSpace 𝓘(ℝ, E) c)]
-    exact (hF' p.2 p.1).trans ((hδ (-1) ⟨le_rfl, by norm_num⟩ p.swap ⟨hp.2, hp.1⟩).trans
-      (by rw [← Prod.swap_prod_mk, Prod.mk.eta])).symm
+    refine Prod.swap_injective (B.addL_injective ?_)
+    rw [Prod.swap_swap]
+    exact (hF' p).trans (hδ (-1) ⟨le_rfl, by norm_num⟩ p.swap ⟨hp.2, hp.1⟩).symm
 
 /-- **The continuous-time λ-lemma for the negative gradient flow in the box chart.** With the
 hypotheses and notation of `exists_flowBoxEstimates_comp_negGradientFlow_comp_symm`, there is
 `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` whose time-`s` maps, `s ∈ [-1, 1]`, are on every small box the
-time-`s` maps of the negative gradient flow `φ` read in the chart through `(x, y) ↦ x + y`, such
-that:
+time-`s` maps of the negative gradient flow `φ` read in the chart through `B.addL`,
+`B.addL (Φ s x) = q (φ s (B.read x))`, such that:
 
 * for every `σ > 0` there is a slope bound `L ≥ σ` such that on every small box of radius `δ`,
   for every `0 < ρ₀ ≤ δ` and `τ > 0`, there is a time `t₀` such that for every entrance disc that
@@ -202,9 +194,7 @@ theorem exists_forall_flow_lipschitzOnWith_comp_negGradientFlow_comp_symm
     ∃ Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable,
       (∀ᶠ δ in 𝓝[>] 0, ∀ s ∈ Icc (-1 : ℝ) 1,
         ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
-          ((Φ s x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ s x).2 =
-            (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
-              ((B.q ∘ negGradientFlow g hf s ∘ B.q.symm) (B.addL x))) ∧
+          B.addL (Φ s x) = B.q (negGradientFlow g hf s (B.read x))) ∧
       (∀ σ : ℝ≥0, 0 < σ → ∃ L ≥ σ, ∀ᶠ δ in 𝓝[>] 0, ∀ ρ₀ : ℝ, 0 < ρ₀ → ρ₀ ≤ δ →
         ∀ τ : ℝ≥0, 0 < τ → ∃ t₀ : ℝ, ∀ g₀ : B.unstable → B.stable,
           LipschitzOnWith L g₀ (closedBall 0 ρ₀) →

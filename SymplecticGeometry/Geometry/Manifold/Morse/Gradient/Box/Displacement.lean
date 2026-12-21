@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 import SymplecticGeometry.Analysis.Normed.Algebra.Exponential
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeS
-import SymplecticGeometry.LinearAlgebra.Prod
 import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
 
 /-!
@@ -66,20 +65,19 @@ which has the norm of the metric at `c`, and let `Eₛ = B.stable` and `Eᵤ = B
 
 Then there are `K` and `r₁ > 0` such that for every `r ≤ r₁` and every
 `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` whose time-`h` maps, `h ∈ [0, 1]`, agree on the box of radius `r`
-with the time-`h` map `ι ∘ q ∘ φ h ∘ q.symm ∘ ι⁻¹` read through `(x, y) ↦ x + y`, every point `p`
-of that box and every `h ∈ [0, 1]` satisfy `‖(Φ h p).2 - p.2‖ ≤ K * h` and
-`‖(Φ h p).1 - p.1‖ ≤ K * h * ‖p.1‖`. The constant `K` depends neither on `r` nor on `Φ`. The map
-`Φ` of `SymplecticGeometry.exists_semiflow_prod_comp_negGradientFlow_comp_symm` satisfies the
-hypothesis on every small enough box. -/
+with the time-`h` map `q ∘ φ h ∘ q.symm` read through `B.addL`,
+`B.addL (Φ h p) = q (φ h (B.read p))`, every point `p` of that box and every `h ∈ [0, 1]`
+satisfy `‖(Φ h p).2 - p.2‖ ≤ K * h` and `‖(Φ h p).1 - p.1‖ ≤ K * h * ‖p.1‖`. The constant `K`
+depends neither on `r` nor on `Φ`. The map `Φ` of
+`SymplecticGeometry.exists_semiflow_prod_comp_negGradientFlow_comp_symm` satisfies the hypothesis
+on every small enough box. -/
 theorem exists_norm_sub_le_comp_negGradientFlow_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M} (hc : c ∈ criticalPoints 𝓘(ℝ, E) f)
     (B : NegGradientBoxChart g hf c) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∃ K : ℝ≥0, ∃ r₁ > 0, ∀ r ≤ r₁, ∀ Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable,
       (∀ h ∈ Icc (0 : ℝ) 1, ∀ p ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
-        ((Φ h p).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ h p).2 =
-          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
-            ((B.q ∘ negGradientFlow g hf h ∘ B.q.symm) (B.addL p))) →
+        B.addL (Φ h p) = B.q (negGradientFlow g hf h (B.read p))) →
       (∀ p ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r, ∀ h ∈ Icc (0 : ℝ) 1,
         ‖(Φ h p).2 - p.2‖ ≤ K * h) ∧
       ∀ p ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r, ∀ h ∈ Icc (0 : ℝ) 1,
@@ -87,7 +85,6 @@ theorem exists_norm_sub_le_comp_negGradientFlow_comp_symm
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   let V := TangentSpace 𝓘(ℝ, E) c
   let κ : V ≃L[ℝ] E := tangentSpaceCastModel 𝓘(ℝ, E) c
-  have hE := B.isCompl_stable_unstable
   set φ := negGradientFlow g hf
   -- The time maps approximate their linear part with error `h`, on the box of radius `r₁`.
   obtain ⟨r₁, hr₁, happ⟩ := B.exists_approximatesLinearOn_prodMap hc 1 one_pos
@@ -119,10 +116,6 @@ theorem exists_norm_sub_le_comp_negGradientFlow_comp_symm
   have hr₁' : r ≤ r₁ := hr.trans ((min_le_left _ _).trans (min_le_left _ _))
   have hr₂' : r ≤ r₂ := hr.trans ((min_le_left _ _).trans (min_le_right _ _))
   have hr1 : r ≤ 1 := hr.trans (min_le_right _ _)
-  -- Two points of `Eₛ × Eᵤ` with the same sum are equal.
-  have hinj {u v : B.stable × B.unstable} (huv : (u.1 : V) + u.2 = (v.1 : V) + v.2) : u = v :=
-    Submodule.injective_coprod_subtype_of_disjoint hE.disjoint (by
-      simpa only [LinearMap.coprod_apply, Submodule.subtype_apply] using huv)
   -- The norm of a difference in a factor is that in `V`, which `hexp` bounds.
   have hexp' {h : ℝ} (hh : h ∈ Icc (0 : ℝ) 1) {W : Submodule ℝ V} {L : W →L[ℝ] W}
       (hL : ∀ w : W, (L w : V) = κ.symm (exp (h • B.A) (κ w))) (w : W) :
@@ -146,9 +139,9 @@ theorem exists_norm_sub_le_comp_negGradientFlow_comp_symm
   have hS' := hexp' hh (L := (S : B.stable →L[ℝ] B.stable)) hS
   have hT' := hexp' hh (L := (T : B.unstable →L[ℝ] B.unstable)) hT
   -- The time maps fix `0`.
-  have hΦ0 : Φ h 0 = 0 := hinj (by
+  have hΦ0 : Φ h 0 = 0 := B.addL_injective (by
     rw [hΦ h hh 0 h0box]
-    simp [hq0, φ, negGradientFlow_eq_self g hf hc, B.apply_self])
+    simp [NegGradientBoxChart.read_def, hq0, φ, negGradientFlow_eq_self g hf hc, B.apply_self])
   -- The time maps keep the unstable axis.
   have hΦax : (Φ h (0, p.2)).1 = 0 := hax r hr₂' h hh (Φ h) (hΦ h hh) p.2 hp.2
   refine ⟨?_, ?_⟩

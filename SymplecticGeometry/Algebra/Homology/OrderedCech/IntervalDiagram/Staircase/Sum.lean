@@ -11,6 +11,7 @@ import Mathlib.Tactic.LinearCombination
 import TauCeti.Algebra.BigOperators.Finset.OffDiagonal
 import TauCeti.Data.Finset.Basic
 import SymplecticGeometry.Data.Fin.Finset
+import SymplecticGeometry.Data.Finsupp.Basic
 import SymplecticGeometry.Data.Finset.Sort
 import SymplecticGeometry.Order.Extension.Linear
 
@@ -68,6 +69,12 @@ the face operator commutes with the relabelling to `S ×ₗ T` on functions supp
   position of the removed vertex.
 * `TauCeti.IntervalDiagram.staircaseSum_eq`: the signed staircase sum of sets with `p + 1` and
   `q + 1` elements, as a sum over the `(p, q)`-shuffles.
+* `TauCeti.IntervalDiagram.staircaseSum_finsetCongr`: relabelling the vertices of `σ` and `τ`
+  along maps that are strictly increasing on them relabels the signed staircase sum
+  (`TauCeti.IntervalDiagram.finsetCongr_staircaseFlag`). On a flag of `S × T` the relabelling
+  to `S ×ₗ T` is strictly increasing (`TauCeti.IntervalDiagram.IsFlag.strictMonoOn_toLex`), also
+  when `S ×ₗ T` is read in its linear extension
+  (`TauCeti.IntervalDiagram.IsFlag.strictMonoOn_toLex_trans_linearExtensionEquiv`).
 * `TauCeti.IntervalDiagram.staircaseSum_apply_staircaseFlag`: for flags `σ` and `τ`, the
   coefficient of the signed staircase sum at the staircase flag along `c` is the sign of `c`.
 * `TauCeti.IntervalDiagram.exists_eq_staircaseFlag_of_mem_support_staircaseSum`: every set in
@@ -293,11 +300,29 @@ theorem flagFaceSum_domCongr_finsetCongr (e : α ≃ β) {x : Finset α →₀ �
     (hx : ∀ s ∈ x.support, StrictMonoOn e s) :
     flagFaceSum (Finsupp.domCongr (Equiv.finsetCongr e) x) =
       Finsupp.domCongr (Equiv.finsetCongr e) (flagFaceSum x) := by
-  have h : ∀ y : Finset α →₀ ℤ, Finsupp.domCongr (Equiv.finsetCongr e) y =
-      Finsupp.mapDomain (Finset.map e.toEmbedding) y := fun y ↦ by
-    rw [Finsupp.domCongr_apply, Finsupp.equivMapDomain_eq_mapDomain]
-    exact congrArg (Finsupp.mapDomain · y) (funext e.finsetCongr_apply)
-  rw [h, h, flagFaceSum_mapDomain_map _ hx]
+  rw [Finsupp.domCongr_finsetCongr, Finsupp.domCongr_finsetCongr, flagFaceSum_mapDomain_map _ hx]
+
+/-- On a flag of `S × T`, the relabelling `toLex ∘ ofLinearExtension` of the vertices from
+`LinearExtension (S × T)` to `S ×ₗ T` is strictly increasing: on a flag the order of the linear
+extension is the product order, which the lexicographic order extends. -/
+theorem IsFlag.strictMonoOn_toLex {S T : Type*} [PartialOrder S] [PartialOrder T]
+    {s : Finset (LinearExtension (S × T))} (hs : IsFlag s) :
+    StrictMonoOn (linearExtensionEquiv.symm.trans (toLex : S × T ≃ S ×ₗ T)) s := by
+  rw [Equiv.coe_trans, coe_linearExtensionEquiv_symm]
+  intro a ha b hb hab
+  refine Prod.Lex.toLex_strictMono (lt_of_le_of_ne (hs.le_iff ha hb |>.1 hab.le) ?_)
+  exact fun h ↦ hab.ne (ofLinearExtension_injective h)
+
+/-- On a flag of `S × T`, the relabelling `toLex ∘ ofLinearExtension` of the vertices is strictly
+increasing also when `S ×ₗ T` is read in its linear extension
+(`TauCeti.IntervalDiagram.IsFlag.strictMonoOn_toLex`), as
+`TauCeti.IntervalDiagram.staircaseSum_finsetCongr` asks of a relabelling. -/
+theorem IsFlag.strictMonoOn_toLex_trans_linearExtensionEquiv {S T : Type*} [PartialOrder S]
+    [PartialOrder T] {s : Finset (LinearExtension (S × T))} (hs : IsFlag s) :
+    StrictMonoOn (linearExtensionEquiv.symm.trans
+      ((toLex : S × T ≃ S ×ₗ T).trans linearExtensionEquiv)) s := by
+  rw [← Equiv.trans_assoc, Equiv.coe_trans, coe_linearExtensionEquiv]
+  exact strictMono_toLinearExtension.comp_strictMonoOn hs.strictMonoOn_toLex
 
 /-- The face operator commutes with the relabelling `toLex ∘ ofLinearExtension` of the vertices
 from `LinearExtension (S × T)` to `S ×ₗ T` on functions supported on flags: on a flag the order of
@@ -307,12 +332,8 @@ theorem flagFaceSum_domCongr_finsetCongr_toLex {S T : Type*} [LinearOrder S] [Li
     flagFaceSum (Finsupp.domCongr
         (Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex)) x) =
       Finsupp.domCongr (Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex))
-        (flagFaceSum x) := by
-  refine flagFaceSum_domCongr_finsetCongr _ ?_
-  rw [Equiv.coe_trans, coe_linearExtensionEquiv_symm]
-  intro s hs a ha b hb hab
-  refine Prod.Lex.toLex_strictMono (lt_of_le_of_ne ((hx s hs).le_iff ha hb |>.1 hab.le) ?_)
-  exact fun h ↦ hab.ne (ofLinearExtension_injective h)
+        (flagFaceSum x) :=
+  flagFaceSum_domCongr_finsetCongr _ fun s hs ↦ (hx s hs).strictMonoOn_toLex
 
 /-- The face operator commutes with the identification of a linear order with its linear
 extension. -/
@@ -440,6 +461,32 @@ lemma nonempty_and_nonempty_of_mem_support_staircaseSum {σ : Finset (LinearExte
     {τ : Finset (LinearExtension T)} {ρ : Finset (LinearExtension (S × T))}
     (hρ : ρ ∈ (staircaseSum σ τ).support) : σ.Nonempty ∧ τ.Nonempty := by
   refine ⟨ne_empty_iff_nonempty.1 ?_, ne_empty_iff_nonempty.1 ?_⟩ <;> rintro rfl <;> simp at hρ
+
+/-- Relabelling the vertices of `σ` and `τ` along equivalences `e : S ≃ S'` and `e' : T ≃ T'`
+that are strictly increasing on `σ` and on `τ` for the orders of the linear extensions relabels
+the signed staircase sum along `e × e'`. -/
+theorem staircaseSum_finsetCongr {S' T' : Type*} [PartialOrder S'] [PartialOrder T']
+    {σ : Finset (LinearExtension S)} {τ : Finset (LinearExtension T)} (e : S ≃ S') (e' : T ≃ T')
+    (he : StrictMonoOn (linearExtensionEquiv.symm.trans (e.trans linearExtensionEquiv)) σ)
+    (he' : StrictMonoOn (linearExtensionEquiv.symm.trans (e'.trans linearExtensionEquiv)) τ) :
+    staircaseSum (Equiv.finsetCongr (linearExtensionEquiv.symm.trans
+        (e.trans linearExtensionEquiv)) σ)
+      (Equiv.finsetCongr (linearExtensionEquiv.symm.trans (e'.trans linearExtensionEquiv)) τ) =
+      Finsupp.domCongr (Equiv.finsetCongr (linearExtensionEquiv.symm.trans
+        ((e.prodCongr e').trans linearExtensionEquiv))) (staircaseSum σ τ) := by
+  rcases σ.eq_empty_or_nonempty with rfl | hσ0
+  · simp [staircaseSum_empty_left]
+  rcases τ.eq_empty_or_nonempty with rfl | hτ0
+  · simp [staircaseSum_empty_right]
+  obtain ⟨p, hσ⟩ := Nat.exists_eq_add_one.2 hσ0.card_pos
+  obtain ⟨q, hτ⟩ := Nat.exists_eq_add_one.2 hτ0.card_pos
+  have hσ' : #(Equiv.finsetCongr (linearExtensionEquiv.symm.trans
+      (e.trans linearExtensionEquiv)) σ) = p + 1 := by rw [Equiv.finsetCongr_apply, card_map, hσ]
+  have hτ' : #(Equiv.finsetCongr (linearExtensionEquiv.symm.trans
+      (e'.trans linearExtensionEquiv)) τ) = q + 1 := by rw [Equiv.finsetCongr_apply, card_map, hτ]
+  rw [staircaseSum_eq hσ' hτ', staircaseSum_eq hσ hτ]
+  simp only [map_sum, map_zsmul, Finsupp.domCongr_apply, Finsupp.equivMapDomain_single,
+    finsetCongr_staircaseFlag e e' he he' hσ hτ hσ' hτ']
 
 /-- The faces of the signed staircase sum of flags `σ` and `τ` with `p + 1` and `q + 1` vertices,
 `1 ≤ p + q`: the face of the staircase flag along `c` that removes its `k`-th vertex comes with the

@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 
 /-!
@@ -36,6 +38,11 @@ and `A` are continuous and `B` is differentiable at `x`.
   vanishes at a common zero of `A` and `B`.
 * `SymplecticGeometry.fderiv_fderiv_bilin_apply_of_eq_zero`: the second derivative of
   `y ↦ c y (A y) (B y)` at a common zero of `A` and `B`.
+* `SymplecticGeometry.hasDerivAt_linearMap_apply_of_eq_zero`: a family `L t` of linear maps on a
+  finite-dimensional space with `L x = 0`, applied to a family `e t` that is only continuous at
+  `x`, has derivative `L' (e x)` at `x`, where `L'` is the derivative of `L` on each vector. Tau
+  Ceti's `TauCeti.hasDerivAt_clm_apply` turns the derivatives on each vector into one of the
+  family of maps, and `HasFDerivWithinAt.clm_apply_of_eq_zero` then applies it to `e t`.
 -/
 
 public section
@@ -117,6 +124,23 @@ theorem fderiv_fderiv_bilin_apply_of_eq_zero {c : E → F →L[𝕜] G →L[𝕜
   abel
 
 end Bilin
+
+/-- **A family of linear maps that vanishes at a point, applied to a family of vectors.** Let
+`L t` be linear maps on a finite-dimensional space, with `L x = 0`, such that `t ↦ L t f` has
+derivative `L' f` at `x` for every vector `f`, and let `e` be continuous at `x`. Then
+`t ↦ L t (e t)` has derivative `L' (e x)` at `x`: the motion of `e` does not enter, since it is
+multiplied by `L x = 0`. -/
+theorem hasDerivAt_linearMap_apply_of_eq_zero [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
+    {L : 𝕜 → E →ₗ[𝕜] G} {L' : E →ₗ[𝕜] G} {e : 𝕜 → E} {x : 𝕜}
+    (hL : ∀ f, HasDerivAt (fun t ↦ L t f) (L' f) x) (hL0 : L x = 0) (he : ContinuousAt e x) :
+    HasDerivAt (fun t ↦ L t (e t)) (L' (e x)) x := by
+  have hd : HasDerivAt (fun t ↦ LinearMap.toContinuousLinearMap (L t))
+      (LinearMap.toContinuousLinearMap L') x := TauCeti.hasDerivAt_clm_apply.2 hL
+  have h := hd.hasFDerivAt.hasFDerivWithinAt (s := Set.univ).clm_apply_of_eq_zero
+    (c := fun t ↦ ContinuousLinearMap.apply 𝕜 G (e t))
+    ((ContinuousLinearMap.apply 𝕜 G).continuous.continuousAt.comp he).continuousWithinAt
+    (by simp [hL0])
+  simpa using (h.hasFDerivAt Filter.univ_mem).hasDerivAt
 
 end SymplecticGeometry
 

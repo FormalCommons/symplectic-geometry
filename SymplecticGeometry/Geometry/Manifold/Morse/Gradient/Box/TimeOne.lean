@@ -276,9 +276,10 @@ box chart.** Let `c` be a nondegenerate critical point of positive Morse index o
 `f`, and `B` a box chart at `c` (`SymplecticGeometry.NegGradientBoxChart`), with chart `q = B.q`
 and chart derivative `A = B.A` of `-∇f` at `c`. Let `ι = (tangentSpaceCastModel 𝓘(ℝ, E) c).symm`,
 let `F : B.stable × B.unstable → B.stable × B.unstable` be the time-one map
-`q ∘ φ 1 ∘ q.symm` read on the images `B.stable` and `B.unstable` of the range and the kernel of
-`B.P` in the tangent space at `c`, with the norm of the metric at `c`, as in
-`exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm`, and `T` the restriction of
+`q ∘ φ 1 ∘ q.symm` read through `B.addL` on the images `B.stable` and `B.unstable` of the range
+and the kernel of `B.P` in the tangent space at `c`, with the norm of the metric at `c`, as in
+`exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm`:
+`B.addL (F p) = q (φ 1 (B.read p))`; and `T` the restriction of
 `ι ∘ exp A ∘ ι⁻¹` to `B.unstable`. For every slope bound `σ` there are constants `k < 1 < m`, `ε`
 and `L ≥ σ` with `m + ε (1 + L) ≤ ‖T⁻¹‖₊⁻¹` and `k L + ε ≤ m L`, and `r₀ > 0`, such that on every
 box of radius `0 < r ≤ r₀`, `F` satisfies the box estimates
@@ -290,9 +291,7 @@ theorem exists_box_estimates_comp_negGradientFlow_one_comp_symm
     (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c) (B : NegGradientBoxChart g hf c) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∃ F : B.stable × B.unstable → B.stable × B.unstable,
-      (∀ x : B.stable, ∀ y : B.unstable, ((F (x, y)).1 : TangentSpace 𝓘(ℝ, E) c) + (F (x, y)).2 =
-        (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
-          ((B.q ∘ negGradientFlow g hf 1 ∘ B.q.symm) (B.addL (x, y)))) ∧
+      (∀ p : B.stable × B.unstable, B.addL (F p) = B.q (negGradientFlow g hf 1 (B.read p))) ∧
       ∃ T : B.unstable ≃L[ℝ] B.unstable,
         (∀ y : B.unstable, (T y : TangentSpace 𝓘(ℝ, E) c) =
           (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (exp B.A (tangentSpaceCastModel 𝓘(ℝ, E) c y))) ∧
@@ -307,7 +306,9 @@ theorem exists_box_estimates_comp_negGradientFlow_one_comp_symm
       (IsManifold.maximalAtlas_subset_of_le (by norm_num) B.mem_maximalAtlas) B.mem_source
       B.apply_self B.hasFDerivAt hρ hr hPq _ _ B.stable_def B.unstable_def
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  exact ⟨F, fun x y ↦ by rw [hF, NegGradientBoxChart.addL_apply], T, hTA,
+  exact ⟨F, fun p ↦ by
+      rw [NegGradientBoxChart.addL_eq_iff, hF, NegGradientBoxChart.read_def,
+        NegGradientBoxChart.addL_apply, comp_apply, comp_apply], T, hTA,
     hFc.exists_box_estimates hFd hFs hFu hS hT⟩
 
 /-- **The box estimates of the λ-lemma for the time-`(-1)` map of the negative gradient flow in
@@ -315,8 +316,9 @@ the box chart, with the factors exchanged.** With the hypotheses and notation of
 `exists_box_estimates_comp_negGradientFlow_one_comp_symm`, except that the Morse index of `c` is
 less than `finrank ℝ E` instead of positive, let `F : B.unstable × B.stable → B.unstable × B.stable`
 be the time-`(-1)` map `q ∘ φ (-1) ∘ q.symm` read on the images `B.unstable` and `B.stable` of the
-kernel and the range of `B.P` in the tangent space at `c`, with the norm of the metric at `c`, and
-`S` the restriction of `ι ∘ exp (-A) ∘ ι⁻¹` to `B.stable`. For every slope bound `σ` there are
+kernel and the range of `B.P` in the tangent space at `c`, with the norm of the metric at `c`,
+through `B.addL` after exchanging the factors: `B.addL (F p).swap = q (φ (-1) (B.read p.swap))`;
+and `S` the restriction of `ι ∘ exp (-A) ∘ ι⁻¹` to `B.stable`. For every slope bound `σ` there are
 constants `k < 1 < m`, `ε` and `L ≥ σ` with `m + ε (1 + L) ≤ ‖S⁻¹‖₊⁻¹` and `k L + ε ≤ m L`, and
 `r₀ > 0`, such that on every box of radius `0 < r ≤ r₀`, `F` satisfies the box estimates
 `SymplecticGeometry.SlabBoxEstimates F r k ε S`. These are the estimates on the time-`(-1)` map
@@ -328,9 +330,8 @@ theorem exists_box_estimates_comp_negGradientFlow_neg_one_comp_symm
     (B : NegGradientBoxChart g hf c) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∃ F : B.unstable × B.stable → B.unstable × B.stable,
-      (∀ x : B.stable, ∀ y : B.unstable, ((F (y, x)).1 : TangentSpace 𝓘(ℝ, E) c) + (F (y, x)).2 =
-        (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
-          ((B.q ∘ negGradientFlow g hf (-1) ∘ B.q.symm) (B.addL (x, y)))) ∧
+      (∀ p : B.unstable × B.stable,
+        B.addL (F p).swap = B.q (negGradientFlow g hf (-1) (B.read p.swap))) ∧
       ∃ S : B.stable ≃L[ℝ] B.stable,
         (∀ x : B.stable, (S x : TangentSpace 𝓘(ℝ, E) c) =
           (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
@@ -374,9 +375,9 @@ theorem exists_box_estimates_comp_negGradientFlow_neg_one_comp_symm
       B.apply_self B.hasFDerivAt hρ hr hPq' B.unstable B.stable (hker ▸ B.unstable_def)
       (hran ▸ B.stable_def)
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  refine ⟨F, fun x y ↦ ?_, S, hSA, hFc.exists_box_estimates hFd hFs hFu hT hS⟩
-  rw [hF, NegGradientBoxChart.addL_apply, add_comm (y : TangentSpace 𝓘(ℝ, E) c)]
-  simp only [Function.comp_apply, hflow]
+  refine ⟨F, fun p ↦ ?_, S, hSA, hFc.exists_box_estimates hFd hFs hFu hT hS⟩
+  rw [NegGradientBoxChart.addL_eq_iff]
+  simp [hF, NegGradientBoxChart.read_def, NegGradientBoxChart.addL_apply, add_comm, hflow]
 
 end SymplecticGeometry
 
