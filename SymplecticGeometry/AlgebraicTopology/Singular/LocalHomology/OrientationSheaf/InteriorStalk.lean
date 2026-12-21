@@ -28,6 +28,17 @@ sheaf relative to the boundary is `Hₙ(M, M ∖ {x}; k)` too
 it compares the stalks of the two sheaves through the excision map
 `Hₙ(M°, M° ∖ {x}; k) → Hₙ(M, M ∖ {x}; k)`.
 
+For the half-space model `f.halfSpaceModelWithCorners hf`, this is the same comparison as the
+morphism `SymplecticGeometry.orientationRelBoundarySheafToOrientationSheaf` from the relative
+orientation sheaf to the orientation sheaf: its stalk map at `x` is the inverse of
+`SymplecticGeometry.orientationSheafRelBoundaryStalkIso`
+(`SymplecticGeometry.orientationSheafRelBoundaryStalkIso_inv`). The proof compares the two on germs
+over open subsets of `M°`, where that morphism restricts to
+`SymplecticGeometry.orientationRelBoundarySheafRestrictIso`
+(`SymplecticGeometry.orientationRelBoundarySheafRestrictIso_hom_app_kRestrict`), and cancels the
+excision isomorphism at `{x}` against the map induced by the inclusion
+(`SymplecticGeometry.orientationRelBoundaryKSheafPullbackIso_hom_hom_app_comp_localHomologyMap`).
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -157,6 +168,72 @@ theorem orientationSheafRelBoundaryStalkIso_hom_comp (hf : f ≠ 0) (x : I.inter
       (orientationSheafStalkIsoOfMemInterior k M I x).hom := by
   rw [orientationSheafRelBoundaryStalkIso_def, Iso.trans_hom, Iso.symm_hom, Category.assoc,
     Iso.inv_hom_id, Category.comp_id]
+
+/-- At a point `x` of the interior `M°`, for the half-space model
+`I = f.halfSpaceModelWithCorners hf`, the stalk map at `x` of the morphism
+`orientationRelBoundarySheafToOrientationSheaf : 𝔬_rel ⟶ 𝔬_M`, followed by
+`orientationSheafStalkIsoOfMemInterior`, is `orientationRelBoundarySheafStalkIso`: read in
+`Hₙ(M, M ∖ {x}; k)` through the two stalk isomorphisms, the stalk map is the identity. -/
+@[reassoc]
+theorem stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf_comp_hom (hf : f ≠ 0)
+    (x : (f.halfSpaceModelWithCorners hf).interior M) :
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x.val).map
+        (orientationRelBoundarySheafToOrientationSheaf k M hf).hom ≫
+      (orientationSheafStalkIsoOfMemInterior k M (f.halfSpaceModelWithCorners hf) x).hom =
+      (orientationRelBoundarySheafStalkIso k M hf x.val).hom := by
+  have := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
+  have := ChartedSpace.locallyCompactSpace E ((f.halfSpaceModelWithCorners hf).interior M)
+  let V : Opens (TopCat.of M) := (f.halfSpaceModelWithCorners hf).interiorOpens M
+  let y : V := x
+  have hT : ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).interior M) ''
+      {x} = {x.val} :=
+    Set.image_singleton
+  -- the stalk map is that of the restriction to `M°`, which is
+  -- `orientationRelBoundarySheafRestrictIso`; compare the two sides on germs over opens of `M°`
+  rw [← V.sheafRestrictStalkMap_sheafRestrict_map _ y,
+    orientationRelBoundarySheafToOrientationSheaf_def,
+    sheafRestrict_map_orientationRelBoundarySheafIso_hom_comp_counit,
+    Opens.sheafRestrictStalkMap_def, Category.assoc, Iso.inv_comp_eq]
+  refine TopCat.Presheaf.stalk_hom_ext _ fun W hx ↦ ?_
+  simp only [Category.assoc]
+  rw [TopCat.Presheaf.stalkFunctor_map_germ_assoc, Opens.germ_sheafRestrictStalkIso_hom_assoc,
+    Opens.germ_sheafRestrictStalkIso_hom_assoc]
+  -- `erw`: the opens of `M` in the germs are the images of `W` for the topology of `V` given in
+  -- two ways, which agree only up to unfolding
+  erw [germ_orientationRelBoundarySheafStalkIso_hom,
+    germ_orientationSheafStalkIsoOfMemInterior_hom,
+    orientationRelBoundarySheafRestrictIso_hom_app_kRestrict_assoc k M hf W {y}
+      (Set.singleton_subset_iff.2 hx)]
+  refine (Category.assoc (obj := ModuleCat.{w} k) _ _ _).trans
+    (congrArg _ ((Category.assoc (obj := ModuleCat.{w} k) _ _ _).trans ?_))
+  -- excision at `{x}` followed by the map that the inclusion induces is the identity
+  refine (congrArg _ (orientationRelBoundaryKSheafPullbackIso_hom_hom_app_comp_localHomologyMap
+    k M hf (Opposite.op {x}) hT)).trans ?_
+  -- `TopCat.KPresheaf.kRestrict_comp_eqToHom`, with the `eqToHom` between local homology
+  -- groups, which the K-presheaf's values are only up to unfolding it
+  have hK : ∀ (K : Compacts (TopCat.of M)) (_ : K = {x.val})
+      (hKU : (K : Set M) ⊆ V.isOpenEmbedding_ofHom_val.functor.obj W)
+      (hU : ({x.val} : Set M) ⊆ V.isOpenEmbedding_ofHom_val.functor.obj W)
+      (e : (localHomologyKPresheaf (ModuleCat.of k k) M (finrank ℝ E)).obj (Opposite.op K) =
+        localHomology (ModuleCat.of k k) ({x.val} : Set M) (finrank ℝ E)),
+      (localHomologyKPresheaf (ModuleCat.of k k) M (finrank ℝ E)).kRestrict _ K hKU ≫
+          eqToHom e =
+        (localHomologyKPresheaf (ModuleCat.of k k) M (finrank ℝ E)).kRestrict _ {x.val} hU := by
+    rintro K rfl _ _ _
+    exact Category.comp_id _
+  exact hK _ (Compacts.ext hT) _ _ _
+
+/-- **The two comparisons of stalks at an interior point agree.** For the half-space model
+`I = f.halfSpaceModelWithCorners hf` and a point `x` of the interior `M°`, the inverse of
+`orientationSheafRelBoundaryStalkIso` is the stalk map at `x` of the morphism
+`orientationRelBoundarySheafToOrientationSheaf : 𝔬_rel ⟶ 𝔬_M`. -/
+theorem orientationSheafRelBoundaryStalkIso_inv (hf : f ≠ 0)
+    (x : (f.halfSpaceModelWithCorners hf).interior M) :
+    (orientationSheafRelBoundaryStalkIso k M (f.halfSpaceModelWithCorners hf) hf x).inv =
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x.val).map
+        (orientationRelBoundarySheafToOrientationSheaf k M hf).hom := by
+  rw [orientationSheafRelBoundaryStalkIso_def, Iso.trans_inv, Iso.symm_inv, Iso.comp_inv_eq,
+    stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf_comp_hom]
 
 end RelBoundary
 
