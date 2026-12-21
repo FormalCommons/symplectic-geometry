@@ -137,6 +137,8 @@ smooth family is a smooth section of the tangent bundle of `M` along `u 0`
 * `SymplecticGeometry.StableMap.linearization_eq_add`: along a smooth family it is the derivative
   of `∂bar_J` plus that of `η`, by `sectionDeriv_add`, read in the chart at `u 0 z`, so that
   no zero is needed;
+* `SymplecticGeometry.StableMap.linearization_eq_of_sectionDeriv_eq`: two perturbation terms whose
+  derivatives along a smooth family agree give the same linearization along it;
 * `SymplecticGeometry.StableMap.linearization_eq_of_eq`: along smooth families it depends only on
   `u 0`, `e 0`, the variation of `u` and `∂_t e t` at `t = 0`;
   it is real-linear in the last two

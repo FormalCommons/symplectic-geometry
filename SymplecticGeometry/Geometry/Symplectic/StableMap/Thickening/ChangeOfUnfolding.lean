@@ -99,20 +99,13 @@ theorem eventually_movingPullback_eq (hu : IsSmoothFamily I u) (h0 : u 0 = x.u) 
   ext v
   rw [pullback_movingIso_apply, pullback_movingIso_apply]
   -- Move both positions to `(x.φ α).mapPosition (ζ t)`, where the arrows agree up to the
-  -- `eqToHom` of the equality `hb` of base points, which is generalized away.
+  -- `eqToHom` of the equality `hb` of base points, which does not change the pullback.
   have key : ∀ (y : (w α).U) (y' : (w' α).U), y = ⟨_, hy⟩ → y' = ⟨_, hy'⟩ →
       α.val.pullback e ((w α).iso y) (fun _ ↦ u t z) (x.φ α z) =
         α.val.pullback e ((w' α).iso y') (fun _ ↦ u t z) (x.φ α z) := by
     rintro _ _ rfl rfl
-    have hgen : ∀ (b' : α.val.chart.B) (hb' : (w α).base ⟨_, hy⟩ = b')
-        (f : (α.val.chart.fibre (x.b α)).withAuxiliary _ ((w α).subset_auxiliaryPositions hy) ⟶
-          α.val.chart.fibre b'),
-        (w α).iso ⟨_, hy⟩ ≫ eqToHom (congrArg α.val.chart.fibre hb') = f →
-        α.val.pullback e ((w α).iso ⟨_, hy⟩) (fun _ ↦ u t z) (x.φ α z) =
-          α.val.pullback e f (fun _ ↦ u t z) (x.φ α z) := by
-      rintro _ rfl _ rfl
-      rw [eqToHom_refl, Category.comp_id]
-    exact hgen _ hb _ hiso
+    rw [← hiso]
+    exact (Datum.pullback_comp_eqToHom _ _ hb _ _ _).symm
   have h₁ : (⟨_, mapPosition_followedMarks_mem h⟩ : (w α).U) = ⟨_, hy⟩ :=
     Subtype.ext (congrArg (x.φ α).mapPosition hζt)
   have h₂ : (⟨_, mapPosition_followedMarks_mem h'⟩ : (w' α).U) = ⟨_, hy'⟩ :=

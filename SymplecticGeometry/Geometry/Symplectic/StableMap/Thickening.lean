@@ -443,6 +443,15 @@ theorem pullback_trans (α : Datum I M g n) (e : α.E) {ι' Flag' : Type*} {X' :
   ext v
   exact α.pullback_trans_apply e φ ψ u z v
 
+/-- **The pullback does not see an equality of base points**: following an arrow `f` into the
+fibre of the chart over `b` by the `eqToHom` that identifies it with the fibre over an equal base
+point `b'` leaves the pullback of the perturbation of `e` along `f` unchanged. -/
+theorem pullback_comp_eqToHom (α : Datum I M g n) (e : α.E) {b b' : α.chart.B} (h : b = b') {D}
+    (f : D ⟶ α.chart.fibre b) (u) (z) :
+    α.pullback e (f ≫ eqToHom (congrArg α.chart.fibre h)) u z = α.pullback e f u z := by
+  subst h
+  rw [eqToHom_refl, Category.comp_id]
+
 /-- **The pullback of the perturbation is invariant under the group of the datum**: for `γ` in
 the group of the chart, the pullback of `α.ρ γ e` along `φ` followed by the isomorphism
 `α.chart.fibreIso γ b` from the fibre over `b` to the fibre over `γ • b` is the pullback of `e`

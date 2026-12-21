@@ -172,15 +172,8 @@ along the same family of maps that agree at `z` for `t` near `0` have the same d
 No continuity or differentiability is needed. -/
 theorem sectionDeriv_congr_of_eventuallyEq (h : ∀ᶠ t in 𝓝 0, s t z = s' t z) :
     sectionDeriv u s z = sectionDeriv u s' z := by
-  rw [sectionDeriv_def, sectionDeriv_def,
-    sectionLinearization_def (IM := 𝓘(ℝ, ℝ)) (F := ℂ →L[ℝ] E')
-      (E := fun y ↦ Trivial M ℂ y →L[ℝ] TangentSpace I y) (b := fun t ↦ u t z)
-      (s := fun t ↦ s t z) (x := 0),
-    sectionLinearization_def (IM := 𝓘(ℝ, ℝ)) (F := ℂ →L[ℝ] E')
-      (E := fun y ↦ Trivial M ℂ y →L[ℝ] TangentSpace I y) (b := fun t ↦ u t z)
-      (s := fun t ↦ s' t z) (x := 0)]
-  congr 2
-  exact Filter.EventuallyEq.mvfderiv_eq (h.mono fun t ht ↦ by simp only [ht])
+  rw [sectionDeriv_def, sectionDeriv_def, sectionLinearization_congr (I := 𝓘(ℝ, ℝ))
+    (F := ℂ →L[ℝ] E') (E := fun y ↦ Trivial M ℂ y →L[ℝ] TangentSpace I y) h]
 
 /-- Near `t = 0`, the fibre coordinate of `t ↦ s t z` in the preferred trivialization at `y` of
 the bundle of continuous linear maps from the trivial bundle with fibre `ℂ` to the tangent bundle
