@@ -184,7 +184,7 @@ theorem eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPair
     hcont L hΦs k ε T hΦ₁ m hk hm hmL hL ρ₀ hρ₀ hρ₀δ S' ρ₀' hρ₀' X _ Q γ η hQ hγ hγr hγc hη hηr
     hηc a a' hin hout θ hθ
   -- The displacement bounds of the time-`h` maps on the box.
-  obtain ⟨hKu, hKs⟩ := hK δ hδr.2 Φ (by simpa only [addL_apply] using hsum)
+  obtain ⟨hKu, hKs⟩ := hK δ hδr.2 Φ hsum
   -- The crossing times read in the chart, and one Lipschitz constant and radius around the ends
   -- of all broken pairs.
   set ℓ : B.stable × B.unstable → ℝ := fun x ↦

@@ -21,8 +21,8 @@ Let `φ = SymplecticGeometry.negGradientFlow g hf` be the negative gradient flow
 `f` on a compact manifold, and `a` a value. This file shows that the time
 `Flow.levelCrossingTime φ f a` at which an orbit crosses the level `{f = a}` is `C^n`, when `f` is
 `C^(n+1)` and `1 ≤ n`, at every point that is not critical and whose orbit meets the level, and
-hence that, read in a box chart `B` at a critical point through `(x, y) ↦ B.q.symm (x + y)` on
-`B.stable × B.unstable`, it is Lipschitz on a closed ball around each such point.
+hence that it is Lipschitz on a closed ball around each such point when read in a box chart `B`
+at a critical point through `B.read : B.stable × B.unstable → M`, `(x, y) ↦ B.q.symm (x + y)`.
 
 These are the crossing times `ℓ±` of the levels `a±` above and below the critical point which
 turn the box time of a glued orbit into its transit time between the levels: for an orbit that
