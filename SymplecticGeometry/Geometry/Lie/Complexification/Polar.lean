@@ -107,8 +107,8 @@ dimensions, by Tau Ceti's `TauCeti.IsTotallyReal.isMaximalTotallyReal`. The Lie 
 `Circle` is read in `ℂ` through the derivative at `1` of the inclusion `Circle → ℂ`, which Tau Ceti
 studies in `TauCeti/Geometry/Lie/FundamentalVectorField/Circle.lean`: its image is purely
 imaginary (`TauCeti.re_mvfderiv_coe_circle`), equal to `r • i` for the coordinate `r` of `ξ` along
-`circleLieGenerator`, given by the inverse of `circleLieGeneratorEquiv`
-(`SymplecticGeometry.mvfderiv_coe_circle_eq_circleLieGeneratorEquiv_symm_smul_I`, from Tau Ceti's
+`circleLieGenerator`, given by Tau Ceti's `TauCeti.circleGroupLieAlgebraEquiv`
+(`SymplecticGeometry.mvfderiv_coe_circle_eq_circleGroupLieAlgebraEquiv_smul_I`, from Tau Ceti's
 `TauCeti.mvfderiv_coe_circle_eq_smul_I`). That it sends the generator to `i` is Tau Ceti's
 `TauCeti.mvfderiv_coe_mfderiv_circleExp`, in `TauCeti/Geometry/Manifold/Instances/Sphere.lean`.
 
@@ -509,9 +509,9 @@ private theorem lieHomC_injective : Injective lieHomC :=
     Circle.injective_contMDiffToUnits
 
 private theorem lieHomC_eq (ξ : EuclideanSpace ℝ (Fin 1)) :
-    lieHomC ξ = (circleLieGeneratorEquiv.symm ξ : ℂ) * I :=
+    lieHomC ξ = (circleGroupLieAlgebraEquiv ξ : ℂ) * I :=
   (lieHomC_apply ξ).trans <|
-    (mvfderiv_coe_circle_eq_circleLieGeneratorEquiv_symm_smul_I ξ).trans (Complex.real_smul ..)
+    (mvfderiv_coe_circle_eq_circleGroupLieAlgebraEquiv_smul_I ξ).trans (Complex.real_smul ..)
 
 /-- The complex structure of the complex manifold `ℂˣ` at `1`, multiplication by `i`. -/
 private def cplxUnits : AlmostComplexStructure (GroupLieAlgebra 𝓘(ℝ, ℂ) ℂˣ) :=
@@ -523,7 +523,7 @@ private theorem cplxUnits_apply (x : ℂ) : cplxUnits x = I * x :=
       (smul_eq_mul (α := ℂ) _ _))
 
 private theorem cplxUnits_lieHomC (ξ : EuclideanSpace ℝ (Fin 1)) :
-    cplxUnits (lieHomC ξ) = -(circleLieGeneratorEquiv.symm ξ : ℂ) := by
+    cplxUnits (lieHomC ξ) = -(circleGroupLieAlgebraEquiv ξ : ℂ) := by
   refine (cplxUnits_apply (lieHomC ξ)).trans ?_
   rw [lieHomC_eq, mul_left_comm, I_mul_I, mul_neg_one]
 
@@ -534,10 +534,10 @@ private theorem isMaximalTotallyReal_range_lieHom :
     (fun _ _ h ↦ Subtype.ext (cplxUnits.injective h)) ?_
   · rw [isTotallyReal_iff, Submodule.disjoint_def]
     rintro _ ⟨ξ, rfl⟩ ⟨_, ⟨η, rfl⟩, h⟩
-    have h' : lieHomC ξ = -(circleLieGeneratorEquiv.symm η : ℂ) :=
+    have h' : lieHomC ξ = -(circleGroupLieAlgebraEquiv η : ℂ) :=
       h.symm.trans (cplxUnits_lieHomC η)
     exact Complex.ext (re_lieHomC ξ) ((congrArg Complex.im h').trans
-      ((by simp : (-(circleLieGeneratorEquiv.symm η : ℂ)).im = 0).trans Complex.zero_im.symm))
+      ((by simp : (-(circleGroupLieAlgebraEquiv η : ℂ)).im = 0).trans Complex.zero_im.symm))
   · refine (congrArg (2 * ·) (LinearMap.finrank_range_of_inj lieHomC_injective)).trans ?_
     exact (congrArg (2 * ·) finrank_groupLieAlgebra_circle).trans
       Complex.finrank_real_complex.symm
@@ -560,7 +560,7 @@ def circle : LieComplexification (𝓡 1) Circle 𝓘(ℝ, ℂ) ℂˣ where
       Lie.adjointContinuousLinearMap_apply_of_isMulCommutative,
       Lie.adjointContinuousLinearMap_apply_of_isMulCommutative]
   polar :=
-    ((circleLieGeneratorEquiv.symm.trans (ContinuousLinearEquiv.neg ℝ)).toDiffeomorph.prodCongr
+    ((circleGroupLieAlgebraEquiv.trans (ContinuousLinearEquiv.neg ℝ)).toDiffeomorph.prodCongr
         (Diffeomorph.refl (𝓡 1) Circle ∞)).trans
       Circle.polarDiffeo
   polar_apply' ξ u := by
