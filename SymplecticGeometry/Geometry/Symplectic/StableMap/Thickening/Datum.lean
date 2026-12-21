@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import Mathlib.RepresentationTheory.Basic
 public import TauCeti.LinearAlgebra.Complex.LinearPart
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
@@ -321,7 +320,7 @@ theorem pullback_apply_eq_of_coe_eq (α : Datum I M g n) (e : α.E)
   ext
   rw [hw]
   exact α.chart.coe_verticalDeriv_mfderiv_apply b
-    (by simpa only [AuxiliaryIso.coe_toIso] using φ.toIso.mdifferentiableAt_real z) hz v
+    (φ.mdifferentiableAt_real z) hz v
 
 /-- The pullback at `z` depends on the map `u` only through its value `u z`: it is the pullback
 for the constant map with that value. -/
@@ -358,8 +357,8 @@ theorem pullback_trans_apply (α : Datum I M g n) (e : α.E) {ι' Flag' : Type*}
   refine key _ (AuxiliaryIso.trans_apply φ ψ z) _ ?_
   rw [hcomp]
   exact mfderiv_comp_apply z
-    (by simpa only [AuxiliaryIso.coe_toIso] using ψ.toIso.mdifferentiableAt_real (φ z))
-    (by simpa only [AuxiliaryIso.coe_toIso] using φ.toIso.mdifferentiableAt_real z) _
+    (ψ.mdifferentiableAt_real (φ z))
+    (φ.mdifferentiableAt_real z) _
 
 /-- **The pullback along a composite**, as linear maps: for an arrow `φ` from a marked curve to
 another and an arrow `ψ` from that curve to the fibre of the chart over `b`, the pullback of the

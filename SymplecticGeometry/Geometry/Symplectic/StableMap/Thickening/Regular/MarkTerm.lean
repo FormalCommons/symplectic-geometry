@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MovingPullback
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import TauCeti.Geometry.Manifold.MFDeriv.Pi
 
@@ -509,8 +509,6 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks (hu : IsSmoothFamily I u)
             (x.φ α).perm.symm) 0) := by
   choose ζ hζ0 hζs hζf hζd using
     fun k ↦ x.exists_contMDiffAt_followedMarks_eq_markCorrection (w := w) hu h0 k
-  have hφ (z : Σ i, x.curve.X i) : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (x.φ α) z := by
-    simpa using (x.φ α).toIso.contMDiff_real z
   have hZ : (fun t ↦ (x.φ α).mapPosition fun k ↦ ζ k t) =
       fun t j ↦ x.φ α (ζ ((x.φ α).perm.symm j) t) :=
     funext fun t ↦ funext fun j ↦ (x.φ α).mapPosition_apply _ j
@@ -518,7 +516,8 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks (hu : IsSmoothFamily I u)
   · filter_upwards [Filter.eventually_all.2 hζf] with t ht h
     exact funext fun k ↦ ht k h
   · filter_upwards [Filter.eventually_all.2 hζs] with t ht
-    exact contMDiffAt_pi_iff.2 fun j ↦ (hφ _).comp t (ht ((x.φ α).perm.symm j))
+    exact contMDiffAt_pi_iff.2 fun j ↦
+      ((x.φ α).contMDiff_real _).comp t (ht ((x.φ α).perm.symm j))
   set σ := (x.φ α).perm.symm
   set D : Fin α.val.r → ℝ → F :=
     fun k t ↦ x.markDisplacement α k (u t ((x.marking α).point (.inr k)))
@@ -536,7 +535,7 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks (hu : IsSmoothFamily I u)
   have hφd (k : Fin α.val.r) : HasMFDerivAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) (ζ k 0)
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) ((x.marking α).point (.inr k)) : ℂ →L[ℝ] ℂ) := by
     rw [hζ0]
-    exact ((hφ _).mdifferentiableAt (by simp)).hasMFDerivAt
+    exact ((x.φ α).mdifferentiableAt_real _).hasMFDerivAt
   rw [hG.mfderiv]
   refine hasMFDerivAt_pi fun j ↦ ((hφd _).comp 0
     ((hζs _).self_of_nhds.mdifferentiableAt (by simp)).hasMFDerivAt).congr_mfderiv
