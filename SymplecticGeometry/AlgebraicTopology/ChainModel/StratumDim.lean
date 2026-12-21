@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Basic
 
 /-!
 # Dimensions of the strata of a cell

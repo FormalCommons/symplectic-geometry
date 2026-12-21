@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Prod
 
 /-!
 # The orientation module of a stratum of a cell
