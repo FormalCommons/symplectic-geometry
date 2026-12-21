@@ -273,10 +273,10 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
           negGradientFlow g hf t (B.read x) = B.read (Φ t x) := by
     filter_upwards [hchart] with δ hδ t x hx hxt
     obtain ⟨hmem, heq⟩ := hδ t x hx hxt
-    rw [NegGradientBoxChart.read_def, NegGradientBoxChart.read_def,
-      NegGradientBoxChart.addL_apply, NegGradientBoxChart.addL_apply]
     refine ⟨hmem, ?_⟩
-    rw [heq, ContinuousLinearEquiv.apply_symm_apply, comp_apply, comp_apply, B.q.left_inv hmem]
+    rw [B.read_def (Φ t x), NegGradientBoxChart.addL_apply, heq,
+      ContinuousLinearEquiv.apply_symm_apply, comp_apply, comp_apply,
+      ← NegGradientBoxChart.addL_apply, ← NegGradientBoxChart.read_def, B.q.left_inv hmem]
   refine ⟨Φ, hsum, hchart, fun σ hσ ↦ ?_⟩
   obtain ⟨k, m, ε, L, T, -, hk, hm, hσL, hmL, hL, hev⟩ := hfwd σ hσ
   refine ⟨L, hσL, ?_⟩

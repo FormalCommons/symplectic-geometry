@@ -34,9 +34,11 @@ releases from the plan's page *Virtual Techniques* (`VVR8A`), which follows
 Pardon [Pardon2016]: homotopy K-sheaves, implicit atlases and the virtual
 fundamental class, flow category diagrams, circle actions, and their use
 for Gromov–Witten classes, Hamiltonian Floer cohomology and the Arnold
-conjecture. The parts are named after
-their mathematics, not after a page, so that the next pages extend them or
-add parts beside them.
+conjecture. Part 76 covers the items that #21354 releases on the integral
+Morse cochain complex of a Morse function and a Morse–Smale metric, after
+Weber (arXiv:math/0411465) and Mescher (arXiv:1611.07916). The parts are
+named after their mathematics, not after a page, so that the next pages
+extend them or add parts beside them.
 
 All statements about Tau Ceti and Mathlib below were checked, when they
 were written, against the versions then pinned: at first Tau Ceti
@@ -45,7 +47,7 @@ to `c9d170eed5a8` (#2025) was the first of several, each made by an
 issue "Move Tau Ceti to `<commit>`"; `lakefile.toml` gives the commit
 pinned now.
 Parts 57–66 were checked against Tau Ceti `0651fdbae946` and the
-Mathlib it pins, and parts 67–75 against Tau Ceti `ee9a02b7a01f`.
+Mathlib it pins, and parts 67–76 against Tau Ceti `ee9a02b7a01f`.
 Paths of Tau Ceti files are given
 relative to `.lake/packages/TauCeti/TauCeti/`.
 
@@ -603,7 +605,9 @@ complex structures of *Symplectic vector bundles*, which *First Chern number*
 also uses, the integrability predicate of *Nijenhuis tensor*, and the fibrations,
 parallel transport, principal connections and fibre integrals of parts
 47, 48, 50 and 51, and the virtual orientation sheaf and class, flow
-category diagrams and stable curves of parts 68, 70 and 72.
+category diagrams and stable curves of parts 68, 70 and 72, and the
+negative gradient flow of a metric and its Morse–Smale condition, which
+part 75 defines and part 76 uses.
 
 | Notion | Representation | Where |
 |---|---|---|
@@ -656,6 +660,8 @@ category diagrams and stable curves of parts 68, 70 and 72.
 | Virtual orientation sheaf $\mathfrak o_X$, virtual fundamental class | `Topology/ImplicitAtlas/OrientationSheaf.lean`, `Topology/ImplicitAtlas/VirtualClass/Basic.lean` | *Virtual fundamental class* |
 | Flow category diagram, its implicit atlases and homology groups | `AlgebraicTopology/FlowCategory/` | *Flow category diagrams* |
 | Stable genus-zero curves $\overline{\mathcal M}_{0,N}$ with universal curves | `AlgebraicGeometry/Curves/StableCurve/` | *Stable curves* |
+| Negative gradient flow of a function for a smooth metric; the Morse–Smale condition for it | `SymplecticGeometry.negGradientFlow`, `SymplecticGeometry.IsMorseSmaleGradient` (`Geometry/Manifold/Morse/GradientMorseSmale.lean`) | *Hamiltonian Floer cohomology* |
+| Orientation line of a real vector space, with coefficients in a ring | `TauCeti.orientationLine` (`LinearAlgebra/Orientation/Line.lean`) | Tau Ceti |
 
 ### Standard model: the definitions and their API
 
@@ -4429,6 +4435,70 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   nondegenerate Hamiltonian functions*, *Rank of the homology of a free
   module with a differential*.
 
+### 76. Morse cochains (needs `design/morse-cochains.md`)
+
+- **Files:** under `Geometry/Manifold/Morse/Cochain/`: `OrientationLine.lean`
+  (for a Morse function and a smooth metric, the orientation line of a
+  critical point, that of the tangent space at the point of its unstable
+  manifold, and the integral cochains $CM^k$, the sum of these lines over
+  the critical points of index $k$, with their identification with the
+  duals of the chains once generators are chosen), `TrajectorySign.lean`
+  (the sign of a rigid trajectory in Mescher's convention, the map of
+  orientation lines that it gives, and its relation to Weber's sign),
+  `Coboundary.lean` (the coboundary $\delta_{\rm M}$ and the unary
+  operation $\mu^1$), `Square.lean` ($\delta_{\rm M}^2=0$, $(\mu^1)^2=0$,
+  and the two cochain complexes) and `Adapted.lean` ($\mu^1$ against the
+  transpose of Tau Ceti's signed boundary when the negative gradient is an
+  adapted pseudo-gradient); and
+  `Geometry/Manifold/Morse/MorseSmaleMetric.lean` (a Morse–Smale metric
+  for a given Morse function).
+- **Builds on:** *Hamiltonian Floer cohomology*, only its Morse files under
+  `Geometry/Manifold/Morse/Gradient/`, which wait for no other part: the
+  stable and unstable manifolds of a negative gradient and their tangent
+  spaces (`StableManifold.lean`, `Transversality.lean`, merged), the
+  orientations of the unstable manifolds and of the trajectory spaces and
+  their comparison with `TauCeti.MorseOrientation` (`Orientation.lean`,
+  #17663), and the corner charts of the spaces of broken trajectories
+  (`Corners.lean`, #18848), whose charts at once-broken trajectories give
+  the ends of the one-dimensional spaces. From Tau Ceti: orientation lines
+  (`TauCeti.orientationLine`); for adapted pseudo-gradients, the signed
+  boundary, its form on orientation lines and its transpose
+  (`Geometry/Manifold/Morse/Boundary/OrientationLine/`,
+  `Boundary/SignedCochainComplex.lean`); and the metric for which an
+  adapted pseudo-gradient is the negative gradient
+  (`Geometry/Manifold/Morse/PseudoGradient/Metric.lean`).
+  `MorseSmaleMetric.lean` and `OrientationLine.lean` can start at once;
+  `TrajectorySign.lean` and `Adapted.lean` wait for `Orientation.lean`,
+  and `Square.lean` also for `Corners.lean`.
+- **Route.** `DW9XC@3` holds for every metric that makes $f$ Morse–Smale,
+  and the negative gradient for such a metric is in general not an
+  adapted pseudo-gradient (as Tau Ceti's example
+  `TauCeti.not_isAdaptedPseudoGradient_sq_real_neg_mgradient` shows), so
+  Tau Ceti's integral complex does not apply to it. The part defines
+  $\delta_{\rm M}$ with the flow `SymplecticGeometry.negGradientFlow`, and
+  proves $\delta_{\rm M}^2=0$ by counting the ends of the one-dimensional
+  trajectory spaces through the corner charts of *Hamiltonian Floer
+  cohomology*, in place of Weber's gluing, with the cancellation of signs
+  through Weber's sign that the plan gives. `Adapted.lean` compares the
+  result with Tau Ceti's complex when the negative gradient is an adapted
+  pseudo-gradient. The existence of a Morse–Smale metric needs no new
+  analysis: Tau Ceti gives an adapted pseudo-gradient
+  (`TauCeti.IsMorse.exists_isAdaptedPseudoGradient`), the library makes it
+  Morse–Smale without moving $f$
+  (`TauCeti.IsAdaptedPseudoGradient.exists_isMorseSmale_eqOn`), Tau Ceti
+  makes it a negative gradient
+  (`TauCeti.IsAdaptedPseudoGradient.exists_contMDiffRiemannianMetric_neg_mgradient_eq`),
+  and `TauCeti.IsAdaptedPseudoGradient.flow_eq_negGradientFlow` identifies
+  the two flows. The design file gives the Lean form of the cochains, of
+  the trajectory sign and of the two differentials, and says where the
+  orientation of $M$ enters.
+- **Milestones:** *The integral Morse differential squares to zero*,
+  *Comparing the Morse unary operation with Tau Ceti for adapted fields*,
+  *Existence of a Morse–Smale metric for a fixed Morse function*; the
+  milestone line of *The Morse–Smale condition for a gradient flow*, whose
+  definition exists (see *Milestones*), is added by the issue of
+  `MorseSmaleMetric.lean`.
+
 ## Dependencies and build order
 
 Each part depends only on the parts listed, besides Mathlib and Tau Ceti.
@@ -4489,6 +4559,7 @@ behind.
 | 1 | *Symplectic fibrations* | *Parallel transport* (only for `Connection.lean` and `SymplecticFibres.lean`; `Basic.lean` and `LocalForm.lean` can start at once) |
 | 1 | *Complex blowup* | *Connected sums* (only for `ConnectedSum/Basic.lean`), *Poincaré duals of submanifolds* (only for `ExceptionalClass.lean` and `ChernClass.lean`), *Chern classes* (only the issues of its extension for `auxiliary/first-chern-class.md`, which wait for no part, for `ChernClass.lean`); `Model.lean`, `Lift.lean`, `Basic.lean` and `SelfIntersection.lean` can start at once |
 | 1 | *Asymptotically holomorphic sections* | *Poincaré duals of submanifolds* (only its zero-set file, for `ZeroSet.lean`); the other files can start at once |
+| 1 | *Morse cochains* | *Hamiltonian Floer cohomology* (only `Morse/Gradient/Orientation.lean`, for `TrajectorySign.lean` and the files after it, and `Morse/Gradient/Corners.lean`, for `Square.lean`; these wait for no other part); `MorseSmaleMetric.lean` and `OrientationLine.lean` can start at once |
 | 1 | *Virtual fundamental class* | *Homotopy K-sheaves* (only for `VirtualCohomology.lean` and the files after it; `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean` and `Topology/ImplicitAtlas/OrientationSheaf.lean` can start at once) |
 | 2 | *Compatible complex structures* | *Standard model*, *Symplectic vector spaces*; *Linear complex structures* (only `LinearAlgebra/ComplexStructure/Action.lean`, which imports only Mathlib and Tau Ceti, `Topology/ComplexStructure/Basic.lean`, which besides it imports only Tau Ceti and merged files that import no file of this part, and `LinearAlgebra/ComplexStructure/Standard.lean`, which besides `Action.lean` imports only `LinearAlgebra/ComplexStructure/Hom.lean`, which imports only Tau Ceti, `LinearAlgebra/Symplectic/Compatible.lean` of this part, `LinearAlgebra/Symplectic/Standard/Basic.lean` and `LinearAlgebra/Symplectic/Standard/Matrix.lean` of *Standard model*, the library's `Geometry/Symplectic/Orientation.lean`, a merged file that imports no file of this part, and Tau Ceti; and `Topology/ComplexStructure/Orthogonal.lean`, which besides `Topology/ComplexStructure/Basic.lean` imports only `LinearAlgebra/Symplectic/Standard/Basic.lean` of *Standard model*, `Analysis/Matrix/Polar/Deformation.lean` of *Symplectic group* and Tau Ceti; all of them are merged); *Symplectic group* (only `LinearAlgebra/Matrix/SymplecticGroup/Basic.lean`, which imports only Mathlib and Tau Ceti and is merged, and `Analysis/Matrix/Polar/Deformation.lean`, through `Orthogonal.lean`, which is merged) |
 | 2 | *Maslov index* | *Standard model*, *Symplectic group*, *Unitary group topology*; its Lagrangian issues also *Lagrangian Grassmannian* |
@@ -4849,6 +4920,18 @@ file says how its part proves or replaces them; where a milestone would
 take one as a hypothesis, that is an entry of kind `error` or `difference`
 in `ERRATA.md`, as `AGENTS.md` says, made in the pull request that states
 the milestone.
+
+### Items of #21354: Morse cochains of a Morse–Smale metric
+
+The 4 items that #21354 lists, each with its released statement. They cite
+Weber (arXiv:math/0411465) and Mescher (arXiv:1611.07916).
+
+| Item | Where |
+|---|---|
+| *The Morse–Smale condition for a gradient flow* (`GXJRG`, `39DVX@1`) | Existing: `SymplecticGeometry.IsMorseSmaleGradient g f` (`Geometry/Manifold/Morse/GradientMorseSmale.lean`), applied to a Morse function `f`. It writes the tangent spaces of the stable and unstable sets as spans of their tangent cones, which are the tangent spaces of these embedded submanifolds (`Morse/Gradient/StableManifold.lean`). *Morse cochains* adds the milestone line to its docstring. |
+| *Existence of a Morse–Smale metric for a fixed Morse function* (`VSEHZ`, `WRD00@1`) | *Morse cochains* (`MorseSmaleMetric.lean`). |
+| *The integral Morse differential squares to zero* (`0BGT2`, `DW9XC@3`) | *Morse cochains* (`Cochain/Square.lean`). Existing in part: for an adapted pseudo-gradient, Tau Ceti's integral boundary squares to zero (`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.signedMorseBoundary_comp_signedMorseBoundary`, `Geometry/Manifold/Morse/Boundary/SignedDifferential.lean`), which does not cover a general metric. |
+| *Comparing the Morse unary operation with Tau Ceti for adapted fields* (`CH30X`, `CH30X@3`) | *Morse cochains* (`Cochain/Adapted.lean`). |
 
 ## Departures from the plan's advice
 
