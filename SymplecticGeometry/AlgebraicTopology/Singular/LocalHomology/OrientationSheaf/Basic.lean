@@ -1043,15 +1043,15 @@ theorem germ_orientationSheafInteriorStalkIso_hom (x : I.interior M) (U : Opens 
   -- a term, not `rw`: the lemmas below meet the same stalks and sections only up to unfolding
   -- definitions (the presheaf of `TopCat.Sheaf.pushforward`,
   -- `TopCat.sheafEquivKSheaf_inverse_obj_obj`), which `rw`'s motive does not do
-  exact (TopCat.Presheaf.germ_eqToHom_stalk_assoc
+  refine (TopCat.Presheaf.germ_eqToHom_stalk_assoc
     (congrArg TopCat.Sheaf.presheaf (orientationSheaf_def k M I)) U x.val hx _).trans
     (congrArg _ ((TopCat.Presheaf.germ_stalkPushforwardIso_hom_assoc
       (Opens.isOpenEmbedding (X := TopCat.of M) (I.interiorOpens M)).isInducing
       ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
         (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E)).presheaf U x hx _).trans
-      (TopCat.KSheaf.germ_stalkIso_hom_assoc (X := TopCat.of (I.interior M))
-        (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E) x
-        ((Opens.map (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj U) hx _)))
+      ?_))
+  -- the open set stays `_`: written out, it gets the `TopCat` topology, with no `T2Space` found
+  exact germ_orientationKSheafStalkIso_hom k (I.interior M) (E := E) x _ hx
 
 variable [Nontrivial k] {M} in
 /-- Over a nontrivial ring `k`, the stalk of the orientation sheaf of `M` at a point of the
