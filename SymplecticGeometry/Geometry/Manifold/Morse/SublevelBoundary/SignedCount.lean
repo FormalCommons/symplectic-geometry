@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Morse.Boundary.Integral
 import SymplecticGeometry.Geometry.Manifold.Morse.Stable.LevelSlice
 import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.NormalTrajectorySign
 import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.StableSet
+import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.TangentSpace
 import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.TrajectoryPoints
 
 /-!
@@ -28,8 +29,8 @@ degree `TauCeti.IsAdaptedPseudoGradient.normalDegree` of `σ_d` at `q` on `W` is
 (`MorseOrientation.BandCellChoice.normalDegree_eq_neg_one_pow_mul_signedMorseBoundaryCoeff`).
 For two consecutive bands, the coefficient on `q` of the image of the basis vector of `p` under
 the connecting map of the triple of sublevels is therefore `(-1) ^ m` times the integral Morse
-boundary coefficient
-(`MorseOrientation.bandCellEquiv_singularHomologyδ_symm_single_eq_signedMorseBoundaryCoeff`).
+boundary coefficient, in the namespace `MorseOrientation`
+(`bandCellEquiv_singularHomologyδ_bandCellEquiv_symm_single_eq_neg_one_pow_mul_boundaryCoeff`).
 
 ## The argument
 
@@ -176,13 +177,8 @@ theorem normalDegree_eq_neg_one_pow_mul_signedMorseBoundaryCoeff :
     hk q.property hpq hδ hdisc hd hgap w hwq
     (D.zero_mem_linearForwardTimes_of_mem_stableSet q hX hwq hlev) W w.property hcont).trans ?_
   -- The trajectory signs at the points of an orbit on the levels `d` and `(f p + f q) / 2` agree.
-  have hx : (𝔬.chart p).normalizedChart.toOpenPartialHomeomorph.morseCellMap hk δ
-      (w : EuclideanSpace ℝ (Fin (m + 1))) ∈
-        hX.flow.unstableSet p ∩ hX.flow.stableSet q.val.val :=
-    ⟨hX.mapsTo_morseCellMap_closedBall_unstableSet (𝔬.chart p) (𝔬.coord_mfderiv_chart p) hk hkp
-        hδ hdisc (sphere_subset_closedBall w.val.property),
-      (hX.levelPoint_mem_stableSet_iff d).1
-        (by rwa [IsAdaptedPseudoGradient.pushedMorseCellMap_apply] at hwq)⟩
+  have hx := (hX.morseCellMap_mem_unstableSet_inter_stableSet_of_mem_stableSet (𝔬.chart p)
+    (𝔬.coord_mfderiv_chart p) hk hkp hδ hdisc hgap (norm_eq_of_mem_sphere w.val) hwq).1
   rw [IsAdaptedPseudoGradient.pushedMorseCellMap_apply,
     IsAdaptedPseudoGradient.pushedMorseCellMap_apply, IsAdaptedPseudoGradient.levelPoint_def,
     IsAdaptedPseudoGradient.levelPoint_def,
@@ -215,7 +211,8 @@ oriented cell basis of `H_m(M_b, M_a; ℤ)`, of the image under the connecting m
 `M_a ⊆ M_b ⊆ M_c` of the basis vector of `p` in the oriented cell basis of
 `H_{m+1}(M_c, M_b; ℤ)` is `(-1) ^ m` times the integral Morse boundary coefficient
 `hX.signedMorseBoundaryCoeff 𝔬 p q`, the signed count of the trajectories from `p` to `q`. -/
-theorem bandCellEquiv_singularHomologyδ_symm_single_eq_signedMorseBoundaryCoeff :
+theorem
+    bandCellEquiv_singularHomologyδ_bandCellEquiv_symm_single_eq_neg_one_pow_mul_boundaryCoeff :
     bandCellEquiv D' m ((isClosed_Icc.preimage hf.contMDiff.continuous).isCompact) hcrit' hf
         ((TopTriple.ofInclusions (X := TopCat.of M)
             (sublevel_mono f (D'.le_sub_ε.trans D'.sub_ε_le))
