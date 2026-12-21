@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.JHolomorphic.Linearization
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import TauCeti.Geometry.Symplectic.JHolomorphic.Naturality
 
 /-!
@@ -22,16 +23,18 @@ which vanishes where `CR(u) x = 0`; there it is Tau Ceti's
 real-linear in differentiable directions (`SymplecticGeometry.normalizedCauchyRiemannDeriv_add`,
 `SymplecticGeometry.normalizedCauchyRiemannDeriv_smul`), and depends only on the germ of the
 direction (`Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq`) and on that of the map
-(`Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq_of_map`). It satisfies the Leibniz rule
-of Tau Ceti's linearization (`SymplecticGeometry.normalizedCauchyRiemannDeriv_fun_smul`), since
-the term from the derivative of `J(u x)` depends on the direction only through its value at `x`.
+(`Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq_of_map`). It is Tau Ceti's
+`TauCeti.normalizedCauchyRiemannLinearization` plus a term that depends on the direction only
+through its value at `x`
+(`SymplecticGeometry.normalizedCauchyRiemannDeriv_eq_normalizedCauchyRiemannLinearization_add`).
 
 `SymplecticGeometry.fderiv_inv_two_smul_comp_cauchyRiemannOperator` shows that it is the
-derivative along a jointly `C²` family of maps. Its proof is adapted from Tau Ceti's
-`TauCeti.fderiv_normalizedCauchyRiemannOperator_apply`: the same differentiability steps, then
-the product rule and Tau Ceti's `TauCeti.fderiv_cauchyRiemannOperator_apply`. The hypothesis that
-the defect vanishes, and the step that uses `J² = -1`, are removed, so the term from the
-derivative of `J(u x)` stays.
+derivative along a jointly `C²` family of maps, along which the expression is differentiable
+(`SymplecticGeometry.differentiableAt_inv_two_smul_comp_cauchyRiemannOperator`). Its proof is
+adapted from Tau Ceti's `TauCeti.fderiv_normalizedCauchyRiemannOperator_apply`: the same
+differentiability steps, then the product rule and Tau Ceti's
+`TauCeti.fderiv_cauchyRiemannOperator_apply`. The hypothesis that the defect vanishes, and the
+step that uses `J² = -1`, are removed, so the term from the derivative of `J(u x)` stays.
 
 Under changes of coordinates it transforms as follows. Under a `C²` target map `Φ` whose
 differential intertwines the endomorphism fields, it is carried by `dΦ`, up to the second
@@ -64,8 +67,6 @@ identity of `dΦ` in the same way, here applied to the defect, and then uses tha
 `SymplecticGeometry.inhomogeneousCauchyRiemannDeriv_comp` follows
 `TauCeti.normalizedCauchyRiemannLinearization_comp_of_cauchyRiemannOperator_eq_zero`, with the
 inhomogeneous equation in place of the vanishing of the defect.
-`SymplecticGeometry.normalizedCauchyRiemannDeriv_fun_smul` follows Tau Ceti's
-`TauCeti.cauchyRiemannLinearization_fun_smul`, and
 `SymplecticGeometry.isComplexAntilinear_inhomogeneousCauchyRiemannDeriv` extends the proof of
 `TauCeti.isComplexAntilinear_cauchyRiemannLinearization` by the derivative of the antilinearity
 of `ν x`.
@@ -127,6 +128,15 @@ theorem normalizedCauchyRiemannDeriv_eq_normalizedCauchyRiemannLinearization {j 
   rw [normalizedCauchyRiemannDeriv_def, normalizedCauchyRiemannLinearization_def, h, comp_zero,
     zero_add]
 
+/-- `normalizedCauchyRiemannDeriv` is Tau Ceti's half-normalized linearization plus half of
+`dJ(u x)(ξ x) ∘ CR(u) x`, a term that sees the direction only through its value at `x`. -/
+theorem normalizedCauchyRiemannDeriv_eq_normalizedCauchyRiemannLinearization_add
+    (j : U →L[ℝ] U) (J : V → V →L[ℝ] V) (u ξ : U → V) (x : U) :
+    normalizedCauchyRiemannDeriv j J u ξ x = normalizedCauchyRiemannLinearization j J u ξ x +
+      (2⁻¹ : ℝ) • (fderiv ℝ J (u x) (ξ x)).comp (cauchyRiemannOperator j J u x) := by
+  rw [normalizedCauchyRiemannDeriv_def, normalizedCauchyRiemannLinearization_def, smul_add,
+    add_comm]
+
 /-- `normalizedCauchyRiemannDeriv` is additive in differentiable directions. -/
 @[simp]
 theorem normalizedCauchyRiemannDeriv_add (j : U →L[ℝ] U) (J : V → V →L[ℝ] V) (u ξ η : U → V)
@@ -162,21 +172,17 @@ theorem _root_.Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq_of_map {j : U
   simp only [normalizedCauchyRiemannDeriv_apply, cauchyRiemannOperator_apply,
     cauchyRiemannLinearization_apply, h.fderiv_eq, h.self_of_nhds]
 
-/-- **Leibniz rule** for `normalizedCauchyRiemannDeriv`: for a real function `g` and a direction
-`ξ`, both differentiable at `x`, the derivative in the direction `y ↦ g y • ξ y` is `g x` times
-that in the direction `ξ`, plus `J(u x)` applied to half of `dg(j v) • ξ x - dg(v) • J(u x) ξ x`.
-The term from the derivative of `J(u x)` is linear in the value of the direction at `x`, so it
-adds nothing to the remainder of Tau Ceti's `TauCeti.cauchyRiemannLinearization_fun_smul`. -/
-theorem normalizedCauchyRiemannDeriv_fun_smul (j : U →L[ℝ] U) (J : V → V →L[ℝ] V)
-    (u ξ : U → V) (g : U → ℝ) (x v : U) (hg : DifferentiableAt ℝ g x)
-    (hξ : DifferentiableAt ℝ ξ x) :
-    normalizedCauchyRiemannDeriv j J u (fun y ↦ g y • ξ y) x v =
-      g x • normalizedCauchyRiemannDeriv j J u ξ x v +
-        (2⁻¹ : ℝ) • J (u x) (fderiv ℝ g x (j v) • ξ x - fderiv ℝ g x v • J (u x) (ξ x)) := by
-  simp only [normalizedCauchyRiemannDeriv_apply,
-    cauchyRiemannLinearization_fun_smul j J u ξ g x v hg hξ, map_smul, smul_apply, map_add,
-    map_sub]
-  module
+/-- For a family `u q` of maps `U → V`, jointly `C²` near `(p, x)`, and a field `J` of
+endomorphisms differentiable at `u p x`, the expression
+`q ↦ J(u q x) ∘ (d(u q) ∘ j - J(u q x) ∘ d(u q)) / 2`, taken at `x`, is differentiable at `p`. -/
+theorem differentiableAt_inv_two_smul_comp_cauchyRiemannOperator (j : U →L[ℝ] U)
+    (J : V → V →L[ℝ] V) (u : P → U → V) (p : P) (x : U)
+    (hu : ContDiffAt ℝ 2 (Function.uncurry u) (p, x)) (hJ : DifferentiableAt ℝ J (u p x)) :
+    DifferentiableAt ℝ (fun q ↦ (2⁻¹ : ℝ) • (J (u q x)).comp (cauchyRiemannOperator j J (u q) x))
+      p :=
+  ((hJ.comp p (hu.uncurry_right.differentiableAt (by norm_num))).clm_comp
+    (differentiableAt_cauchyRiemannOperator j (fun _ : P ↦ J) u p x hu
+      (hJ.comp (p, u p x) differentiableAt_snd))).fun_const_smul _
 
 /-- **The derivative of the half-normalized Cauchy–Riemann expression along a family of maps.**
 For a family `u q` of maps `U → V`, jointly `C²` near `(p, x)`, and a field `J` of endomorphisms
@@ -190,9 +196,7 @@ theorem fderiv_inv_two_smul_comp_cauchyRiemannOperator (j : U →L[ℝ] U) (J : 
     (hJ : DifferentiableAt ℝ J (u p x)) (h : P) :
     fderiv ℝ (fun q ↦ (2⁻¹ : ℝ) • (J (u q x)).comp (cauchyRiemannOperator j J (u q) x)) p h =
       normalizedCauchyRiemannDeriv j J (u p) (fun y ↦ fderiv ℝ (u · y) p h) x := by
-  have hup : DifferentiableAt ℝ (u · x) p := by
-    exact (hu.differentiableAt (by norm_num)).comp p
-      (hasFDerivAt_prodMk_left (𝕜 := ℝ) p x).differentiableAt
+  have hup : DifferentiableAt ℝ (u · x) p := hu.uncurry_right.differentiableAt (by norm_num)
   have hJp : DifferentiableAt ℝ (Function.uncurry fun _ : P ↦ J) (p, u p x) :=
     hJ.comp (p, u p x) differentiableAt_snd
   have hcr := differentiableAt_cauchyRiemannOperator j (fun _ : P ↦ J) u p x hu hJp
@@ -381,19 +385,16 @@ theorem isComplexAntilinear_inhomogeneousCauchyRiemannDeriv {j : U →L[ℝ] U}
       (inhomogeneousCauchyRiemannDeriv j J ν u ξ x).toLinearMap := by
   have hJ0 : ∀ w, J (u x) (J (u x) w) = -w := hJ.self_of_nhds
   have hA : ∀ w, fderiv ℝ J (u x) (ξ x) (J (u x) w) = -J (u x) (fderiv ℝ J (u x) (ξ x) w) :=
-    fun w ↦ fderiv_apply_apply_eq_neg_of_eventually_const (hJ.mono fun _ hy ↦ hy w) _
+    fderiv_apply_apply_eq_neg_of_eventually_sq hJ (ξ x)
   -- The derivative of the antilinearity of `ν x y` in `y`, in the direction `ξ x`.
   have hB : ∀ v, fderiv ℝ (ν x) (u x) (ξ x) (j v) =
       -fderiv ℝ J (u x) (ξ x) (ν x (u x) v) - J (u x) (fderiv ℝ (ν x) (u x) (ξ x) v) := by
     intro v
-    have h1 : HasFDerivAt (fun y ↦ ν x y (j v)) ((fderiv ℝ (ν x) (u x)).flip (j v)) (u x) := by
-      simpa using hνd.hasFDerivAt.clm_apply (hasFDerivAt_const (j v) (u x))
     have h2 := (hJd.hasFDerivAt.clm_apply
-      (by simpa using hνd.hasFDerivAt.clm_apply (hasFDerivAt_const v (u x)))).neg
-    have h := congrArg (fun L ↦ L (ξ x)) (h1.unique (h2.congr_of_eventuallyEq
-      (hν.mono fun y hy ↦ (hy v))))
-    simp only [flip_apply, add_apply, comp_apply, neg_apply] at h
-    rw [h]
+      (by simpa using hνd.hasFDerivAt.clm_apply (hasFDerivAt_const v (u x)))).fun_neg
+    have he : (fun y ↦ ν x y (j v)) =ᶠ[𝓝 (u x)] fun y ↦ -J y (ν x y v) := hν.mono fun y hy ↦ hy v
+    rw [← fderiv_clm_apply_const_apply hνd (j v), he.fderiv_eq, h2.fderiv]
+    simp only [neg_apply, add_apply, comp_apply, flip_apply]
     abel
   have hE : ∀ v, ν x (u x) v = -((2⁻¹ : ℝ) • J (u x) (cauchyRiemannOperator j J u x v)) := by
     intro v
@@ -419,16 +420,8 @@ theorem fderiv_inv_two_smul_comp_cauchyRiemannOperator_add (j : U →L[ℝ] U) (
     fderiv ℝ (fun q ↦ (2⁻¹ : ℝ) • (J (u q x)).comp (cauchyRiemannOperator j J (u q) x) +
         ν x (u q x)) p h =
       inhomogeneousCauchyRiemannDeriv j J ν (u p) (fun y ↦ fderiv ℝ (u · y) p h) x := by
-  have hup : DifferentiableAt ℝ (u · x) p := by
-    exact (hu.differentiableAt (by norm_num)).comp p
-      (hasFDerivAt_prodMk_left (𝕜 := ℝ) p x).differentiableAt
-  have hJp : DifferentiableAt ℝ (Function.uncurry fun _ : P ↦ J) (p, u p x) :=
-    hJ.comp (p, u p x) differentiableAt_snd
-  have hcr := differentiableAt_cauchyRiemannOperator j (fun _ : P ↦ J) u p x hu hJp
-  have hJu : DifferentiableAt ℝ (fun q ↦ J (u q x)) p := hJ.comp p hup
-  have hs : DifferentiableAt ℝ
-      (fun q ↦ (2⁻¹ : ℝ) • (J (u q x)).comp (cauchyRiemannOperator j J (u q) x)) p :=
-    (hJu.clm_comp hcr).fun_const_smul _
+  have hup : DifferentiableAt ℝ (u · x) p := hu.uncurry_right.differentiableAt (by norm_num)
+  have hs := differentiableAt_inv_two_smul_comp_cauchyRiemannOperator j J u p x hu hJ
   have hνu : DifferentiableAt ℝ (fun q ↦ ν x (u q x)) p := hν.comp p hup
   rw [fderiv_fun_add hs hνu, add_apply,
     fderiv_inv_two_smul_comp_cauchyRiemannOperator j J u p x hu hJ h,

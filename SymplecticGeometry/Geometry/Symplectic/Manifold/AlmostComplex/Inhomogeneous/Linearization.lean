@@ -93,11 +93,14 @@ added:
   `isRealCauchyRiemannOperator_inhomogeneousLinearizedCauchyRiemannOperator` adapt
   `TauCeti.isRealCauchyRiemannOperator_linearizedCauchyRiemannOperator`, the former its
   additivity step;
-* `inhomogeneousManifoldCauchyRiemannLinearization_fun_smul` adapts
-  `TauCeti.normalizedManifoldCauchyRiemannLinearization_fun_smul`;
+* `inhomogeneousManifoldCauchyRiemannLinearization_fun_smul` is reduced to
+  `TauCeti.normalizedManifoldCauchyRiemannLinearization_fun_smul`, since the extra terms see the
+  section only through its value at the point;
 * `isComplexAntilinear_inhomogeneousManifoldCauchyRiemannLinearization` adapts
-  `TauCeti.isComplexAntilinear_normalizedManifoldCauchyRiemannLinearization`, from which the
-  reading of the coordinate Cauchy–Riemann operator at a pseudoholomorphic point is also taken.
+  `TauCeti.isComplexAntilinear_normalizedManifoldCauchyRiemannLinearization`, and the reading of
+  the equation in charts
+  (`inv_two_smul_comp_cauchyRiemannOperator_add_antilinearOneForm_chartTerm_eq_zero`) takes from
+  it the reading of the coordinate Cauchy–Riemann operator at a pseudoholomorphic point.
 
 ## References
 
@@ -271,6 +274,179 @@ theorem inhomogeneousManifoldCauchyRiemannLinearization_zero_eq_normalized
   rw [inhomogeneousManifoldCauchyRiemannLinearization_apply,
     normalizedManifoldCauchyRiemannLinearization_apply, hE]
 
+/-- **Leibniz rule.** For a real function `g` and a section `ξ` of `f *ᵖ TM`, both differentiable
+at `x`, the linearization of `y ↦ g y • ξ y` at `x` exceeds `g x` times that of `ξ` by half of `J`
+applied to `v ↦ dg (i v) • ξ x - dg v • J ξ x`, as for Tau Ceti's linearization
+(`TauCeti.normalizedManifoldCauchyRiemannLinearization_fun_smul`): the term with `dJ` and the
+term of `ν` depend on the section only through its value at `x`. -/
+theorem inhomogeneousManifoldCauchyRiemannLinearization_fun_smul (ν : Term) {g : S → ℝ}
+    {ξ : ∀ y : S, V y} {x : S} (hg : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ) g x)
+    (hξ : MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, E))
+      (fun y ↦ TotalSpace.mk' E (E := V) y (ξ y)) x) (v : ℂ) :
+    inhomogeneousManifoldCauchyRiemannLinearization f J ν (fun y ↦ g y • ξ y) x v -
+        g x • inhomogeneousManifoldCauchyRiemannLinearization f J ν ξ x v =
+      (2⁻¹ : ℝ) • (J.toEndomorphism (f x) (mvfderiv 𝓘(ℝ, ℂ) g x (Complex.I * v) • ξ x) -
+        J.toEndomorphism (f x) (mvfderiv 𝓘(ℝ, ℂ) g x v • J.toEndomorphism (f x) (ξ x))) := by
+  refine Eq.trans ?_ (normalizedManifoldCauchyRiemannLinearization_fun_smul f J hg hξ v)
+  have hsec : Manifold.sectionCoord ℝ (F := E) f (fun y ↦ g y • ξ y) (f x) x =
+      g x • Manifold.sectionCoord ℝ (F := E) f ξ (f x) x :=
+    congrFun (Manifold.sectionCoord_fun_smul (𝕜 := ℝ) (F := E) (f : S → M) ξ g (f x)) x
+  rw [inhomogeneousManifoldCauchyRiemannLinearization_apply,
+    inhomogeneousManifoldCauchyRiemannLinearization_apply,
+    normalizedManifoldCauchyRiemannLinearization_apply,
+    normalizedManifoldCauchyRiemannLinearization_apply,
+    normalizedCauchyRiemannDeriv_eq_normalizedCauchyRiemannLinearization_add,
+    normalizedCauchyRiemannDeriv_eq_normalizedCauchyRiemannLinearization_add]
+  simp only [Function.comp_apply, extChartAt_to_inv, hsec, map_smul, add_apply, smul_apply,
+    comp_apply]
+  -- The values lie in `E` and in the fibre of `f *ᵖ TM`, which agree only by definition, so the
+  -- algebra is done in `E`.
+  have key (N N' A D : E) (c : ℝ) :
+      N' + (2⁻¹ : ℝ) • c • A + c • D - c • (N + (2⁻¹ : ℝ) • A + D) = N' - c • N := by
+    module
+  exact key _ _ _ _ _
+
+/-- If `ν` is at least `C¹`, the chart reading of `ν(x, ·)` at the charts at `x` and `q`, as a
+field of one-forms on `ℂ`, is `C¹` at the chart image of `q`. -/
+theorem contDiffAt_antilinearOneForm_chartTerm (hn : 1 ≤ n) (ν : Term) (x : S) (q : M) :
+    ContDiffAt ℝ 1 (fun y ↦ antilinearOneForm (J.inChart q y) ((2⁻¹ : ℝ) •
+        ν.chartTerm (chartAt ℂ x) ((chartAt H q).extendTrans I (Homeomorph.refl E))
+          (extChartAt 𝓘(ℝ, ℂ) x x) y)) (extChartAt I q q) := by
+  have hz : extChartAt 𝓘(ℝ, ℂ) x x ∈ (chartAt ℂ x).target := by simp
+  have hη : ContDiffAt ℝ 1 (fun y ↦ ν.chartTerm (chartAt ℂ x)
+      ((chartAt H q).extendTrans I (Homeomorph.refl E)) (extChartAt 𝓘(ℝ, ℂ) x x) y)
+      (extChartAt I q q) :=
+    (((ν.contDiffOn_chartTerm_chartAt x q).comp (contDiffOn_const.prodMk contDiffOn_id)
+      fun y hy ↦ ⟨hz, hy⟩).contDiffAt (extChartAt_target_mem_nhds q)).of_le (mod_cast hn)
+  exact ((J.contDiffAt_inChart q (mem_extChartAt_target q)).of_le (by simp)).antilinearOneForm
+    (hη.const_smul (2⁻¹ : ℝ))
+
+/-- Near the chart image of `q`, a field of one-forms `y ↦ antilinearOneForm (J y) (e y)` on `ℂ`,
+for `J` read in the chart at `q`, is complex antilinear from multiplication by `i` to `J y`. -/
+theorem eventually_antilinearOneForm_inChart_apply_I (q : M) (e : E → E) :
+    ∀ᶠ y in 𝓝 (extChartAt I q q), ∀ v, antilinearOneForm (J.inChart q y) (e y) (j v) =
+      -J.inChart q y (antilinearOneForm (J.inChart q y) (e y) v) :=
+  Filter.mem_of_superset (extChartAt_target_mem_nhds q) fun y hy v ↦
+    (isComplexAntilinear_antilinearOneForm (J.inChart_comp_inChart q hy) (e y)).apply v
+
+/-- At the chart images of `x` and `q`, the chart reading of `ν(x, ·)` as a field of one-forms on
+`ℂ` is `ν` at `(x, q)`. -/
+theorem antilinearOneForm_chartTerm_extChartAt (ν : Term) (x : S) (q : M) :
+    antilinearOneForm (J.inChart q (extChartAt I q q)) ((2⁻¹ : ℝ) •
+        ν.chartTerm (chartAt ℂ x) ((chartAt H q).extendTrans I (Homeomorph.refl E))
+          (extChartAt 𝓘(ℝ, ℂ) x x) (extChartAt I q q)) =
+      (ν.val.tangentHom (x, q) : ℂ →L[ℝ] E) := by
+  -- `ν` and `J` at `(x, q)`, as maps between the model spaces.
+  obtain ⟨ν₀, hν₀⟩ : ∃ L : ℂ →L[ℝ] E, L = ν.val.tangentHom (x, q) := ⟨_, rfl⟩
+  obtain ⟨J₀, hJ₀⟩ : ∃ T : E →L[ℝ] E, T = J.toEndomorphism q := ⟨_, rfl⟩
+  have hx : (chartAt ℂ x).symm (extChartAt 𝓘(ℝ, ℂ) x x) = x := by simp
+  have h := ν.chartTerm_chartAt x q (z := extChartAt 𝓘(ℝ, ℂ) x x) (by simp)
+    (mem_extChartAt_target q)
+  rw [hx, extChartAt_to_inv q] at h
+  have h1 : (2⁻¹ : ℝ) • ν.chartTerm (chartAt ℂ x) ((chartAt H q).extendTrans I
+      (Homeomorph.refl E)) (extChartAt 𝓘(ℝ, ℂ) x x) (extChartAt I q q) = ν₀ 1 := by
+    rw [h, smul_smul, inv_mul_cancel₀ two_ne_zero, one_smul, hν₀]
+    exact (congrArg (fun L ↦ L 1) (Manifold.inCoordinates_tangentSpace_self (I := 𝓘(ℝ, ℂ))
+      x q (ν.val (x, q)))).trans (DomainDependentHomSection.tangentHom_apply _ _ _).symm
+  have ha : IsComplexAntilinear (j : ℂ →L[ℝ] ℂ).toLinearMap J₀.toLinearMap ν₀.toLinearMap := by
+    have h := ν.tangentHom_isComplexAntilinear (x, q)
+    simp only [SmoothAlmostComplexStructure.toContMDiff_almostComplexStructureAt,
+      ContMDiffAlmostComplexStructureFamily.freeze_const] at h
+    refine isComplexAntilinear_of_apply fun w ↦ ?_
+    have hw := h.apply w
+    simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
+      ContinuousLinearMap.coe_coe,
+      SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold_apply] at hw
+    simp only [hν₀, hJ₀, ContinuousLinearMap.coe_coe, lsmul_apply, smul_eq_mul]
+    exact hw
+  rw [h1, SmoothAlmostComplexStructure.inChart_extChartAt_self, ← hν₀, ← hJ₀]
+  exact (eq_antilinearOneForm ha).symm
+
+/-- **The inhomogeneous equation in charts.** If `∂bar_J f + ν(·, f)` vanishes at `x`, then, read
+in the charts at `x` and `f x`, the chart representative `u` of `f` satisfies
+`J(u z) ∘ CR(u) z / 2 + B (u z) = 0` at the chart image `z` of `x`, where `B` is the chart
+reading of `ν(x, ·)` as a field of one-forms on `ℂ`. -/
+theorem inv_two_smul_comp_cauchyRiemannOperator_add_antilinearOneForm_chartTerm_eq_zero
+    (ν : Term) {x : S}
+    (hfx : cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x +
+      ν.val.tangentHom (x, f x) = 0) :
+    (2⁻¹ : ℝ) • (J.inChart (f x)
+        (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f (extChartAt 𝓘(ℝ, ℂ) x x))).comp
+      (cauchyRiemannOperator j (J.inChart (f x)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
+        (extChartAt 𝓘(ℝ, ℂ) x x)) +
+      antilinearOneForm (J.inChart (f x)
+          (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f (extChartAt 𝓘(ℝ, ℂ) x x))) ((2⁻¹ : ℝ) •
+        ν.chartTerm (chartAt ℂ x) ((chartAt H (f x)).extendTrans I (Homeomorph.refl E))
+          (extChartAt 𝓘(ℝ, ℂ) x x)
+          (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f (extChartAt 𝓘(ℝ, ℂ) x x))) = 0 := by
+  -- `∂bar_J f`, `ν` and `J` at `(x, f x)`, as maps between the model spaces.
+  obtain ⟨ν₀, hν₀⟩ : ∃ L : ℂ →L[ℝ] E, L = ν.val.tangentHom (x, f x) := ⟨_, rfl⟩
+  obtain ⟨S₀, hS₀⟩ : ∃ L : ℂ →L[ℝ] E,
+      L = cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x :=
+    ⟨_, rfl⟩
+  obtain ⟨J₀, hJ₀⟩ : ∃ T : E →L[ℝ] E, T = J.toEndomorphism (f x) := ⟨_, rfl⟩
+  have hfx' : S₀ + ν₀ = 0 := by
+    rw [hS₀, hν₀]
+    exact hfx
+  have hJc₀ : J.inChart (f x) (extChartAt I (f x) (f x)) = J₀ := by
+    rw [hJ₀]
+    exact SmoothAlmostComplexStructure.inChart_extChartAt_self J (f x)
+  have hwx : writtenInExtChartAt 𝓘(ℝ, ℂ) I x f (extChartAt 𝓘(ℝ, ℂ) x x) =
+      extChartAt I (f x) (f x) := writtenInExtChartAt_apply_extChartAt (mem_extChartAt_source x)
+  have hCR : cauchyRiemannOperator j (J.inChart (f x)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
+      (extChartAt 𝓘(ℝ, ℂ) x x) = (-2 : ℝ) • J₀.comp S₀ := by
+    have h := cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_cauchyRiemannSection
+      (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J
+      ((f.contMDiff x).mdifferentiableAt (by simp))
+    have hjI : (Complex.I • ContinuousLinearMap.id ℝ ℂ) = j := by ext; simp
+    rw [SmoothAlmostComplexStructure.inChart_ofComplexManifold (mem_extChartAt_target x),
+      hjI] at h
+    rw [hJ₀, hS₀]
+    exact h
+  have hJJ : J₀ ∘L J₀ = -ContinuousLinearMap.id ℝ E := by
+    rw [← hJc₀]
+    exact J.inChart_comp_inChart (f x) (mem_extChartAt_target (f x))
+  rw [hCR, hwx, antilinearOneForm_chartTerm_extChartAt, ← hν₀, hJc₀, comp_smul, ← comp_assoc,
+    hJJ, neg_comp, id_comp, ← hfx']
+  module
+
+/-- **At a solution of the inhomogeneous equation the linearization is complex antilinear.** If
+`∂bar_J f + ν(·, f)` vanishes at `x`, with `ν` at least `C¹`, then for every section `ξ` of
+`f *ᵖ TM` the linearization at `x` anti-intertwines multiplication by `i` and `J` at `f x`. In the
+charts at `x` and `f x` this is `isComplexAntilinear_inhomogeneousCauchyRiemannDeriv`; for `ν = 0`
+it is Tau Ceti's `TauCeti.isComplexAntilinear_normalizedManifoldCauchyRiemannLinearization`. -/
+theorem isComplexAntilinear_inhomogeneousManifoldCauchyRiemannLinearization (hn : 1 ≤ n)
+    (ν : Term) (ξ : ∀ y : S, V y) {x : S}
+    (hfx : cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x +
+      ν.val.tangentHom (x, f x) = 0) :
+    IsComplexAntilinear (j : ℂ →L[ℝ] ℂ).toLinearMap (J.toEndomorphism (f x)).toLinearMap
+      (inhomogeneousManifoldCauchyRiemannLinearization f J ν ξ x).toLinearMap := by
+  have hwx : writtenInExtChartAt 𝓘(ℝ, ℂ) I x f (extChartAt 𝓘(ℝ, ℂ) x x) =
+      extChartAt I (f x) (f x) := writtenInExtChartAt_apply_extChartAt (mem_extChartAt_source x)
+  have hj (v : ℂ) : j (j v) = -v := by simp [← mul_assoc]
+  have hD := isComplexAntilinear_inhomogeneousCauchyRiemannDeriv
+    (ν := fun _ y ↦ antilinearOneForm (J.inChart (f x) y) ((2⁻¹ : ℝ) •
+      ν.chartTerm (chartAt ℂ x) ((chartAt H (f x)).extendTrans I (Homeomorph.refl E))
+        (extChartAt 𝓘(ℝ, ℂ) x x) y))
+    (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm) hj
+    (J.eventually_inChart_inChart_writtenInExtChartAt f x)
+    (J.differentiableAt_inChart_writtenInExtChartAt f x)
+    (by
+      rw [hwx]
+      exact (contDiffAt_antilinearOneForm_chartTerm J hn ν x (f x)).differentiableAt one_ne_zero)
+    (by rw [hwx]; exact eventually_antilinearOneForm_inChart_apply_I J (f x) _)
+    (inv_two_smul_comp_cauchyRiemannOperator_add_antilinearOneForm_chartTerm_eq_zero f J ν hfx)
+  rw [hwx, SmoothAlmostComplexStructure.inChart_extChartAt_self] at hD
+  have key (v : ℂ) : inhomogeneousManifoldCauchyRiemannLinearization f J ν ξ x (j v) =
+      -J.toEndomorphism (f x) (inhomogeneousManifoldCauchyRiemannLinearization f J ν ξ x v) := by
+    have h := hD.apply v
+    simp only [ContinuousLinearMap.coe_coe, inhomogeneousCauchyRiemannDeriv_apply, hwx,
+      Function.comp_apply, extChartAt_to_inv] at h
+    rw [inhomogeneousManifoldCauchyRiemannLinearization_apply,
+      inhomogeneousManifoldCauchyRiemannLinearization_apply]
+    exact h
+  exact isComplexAntilinear_of_apply key
+
 local notation "Jf" => (SmoothAlmostComplexStructure.pullbackComplexStructure J f)
 
 /-- **The linearized operator of the inhomogeneous Cauchy–Riemann equation** `∂bar_J f + ν(·, f)`
@@ -331,7 +507,6 @@ theorem inhomogeneousLinearizedCauchyRiemannOperator_smul (ν : Term) (c : ℝ)
   -- does not match it; the term `smul_apply` elaborates against the definition.
   exact smul_apply _ c v
 
-
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
   [Fact (Module.finrank ℝ E = 2 * Module.finrank ℂ G)] [FiniteDimensional ℝ E]
 
@@ -376,168 +551,6 @@ theorem inhomogeneousLinearizedCauchyRiemannOperator_zero_eq_linearizedCauchyRie
     fiberEquiv_linearizedCauchyRiemannOperator_apply,
     inhomogeneousManifoldCauchyRiemannLinearization_zero_eq_normalized
       f J _ hfx]
-
-
-omit [FiniteDimensional ℝ E] in
-/-- **Leibniz rule.** For a real function `g` and a section `ξ` of `f *ᵖ TM`, both differentiable
-at `x`, the linearization of `y ↦ g y • ξ y` at `x` exceeds `g x` times that of `ξ` by half of `J`
-applied to `v ↦ dg (i v) • ξ x - dg v • J ξ x`, as for Tau Ceti's linearization
-(`TauCeti.normalizedManifoldCauchyRiemannLinearization_fun_smul`): the term of `ν` depends on the
-section only through its value at `x`. -/
-theorem inhomogeneousManifoldCauchyRiemannLinearization_fun_smul (ν : Term) {g : S → ℝ}
-    {ξ : ∀ y : S, V y} {x : S} (hg : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ) g x)
-    (hξ : MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, E))
-      (fun y ↦ TotalSpace.mk' E (E := V) y (ξ y)) x) (v : ℂ) :
-    inhomogeneousManifoldCauchyRiemannLinearization f J ν (fun y ↦ g y • ξ y) x v -
-        g x • inhomogeneousManifoldCauchyRiemannLinearization f J ν ξ x v =
-      (2⁻¹ : ℝ) • (J.toEndomorphism (f x) (mvfderiv 𝓘(ℝ, ℂ) g x (Complex.I * v) • ξ x) -
-        J.toEndomorphism (f x) (mvfderiv 𝓘(ℝ, ℂ) g x v • J.toEndomorphism (f x) (ξ x))) := by
-  have hdξ : DifferentiableAt ℝ (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘
-      (extChartAt 𝓘(ℝ, ℂ) x).symm) (extChartAt 𝓘(ℝ, ℂ) x x) :=
-    (Manifold.mdifferentiableAt_sectionCoord_of_mdifferentiableAt_pullback f.toContinuousMap hξ
-      ).differentiableAt_comp_extChartAt_symm
-  have hsec : Manifold.sectionCoord ℝ (F := E) f (fun y ↦ g y • ξ y) (f x) =
-      fun y ↦ g y • Manifold.sectionCoord ℝ (F := E) f ξ (f x) y :=
-    funext fun y ↦ congrFun (Manifold.sectionCoord_fun_smul (𝕜 := ℝ) (F := E) (f : S → M) ξ g
-      (f x)) y
-  have hsec' : Manifold.sectionCoord ℝ (F := E) f (fun y ↦ g y • ξ y) (f x) ∘
-      (extChartAt 𝓘(ℝ, ℂ) x).symm = fun z ↦ (g ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm) z •
-        (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm) z := by
-    rw [hsec]
-    rfl
-  have hξx : Manifold.sectionCoord ℝ (F := E) f ξ (f x) x = ξ x :=
-    (Manifold.sectionCoord_apply (𝕜 := ℝ) (F := E) (f : S → M) ξ (f x) x).trans
-      (Manifold.continuousLinearMapAt_trivializationAt_self (f x) (ξ x))
-  have hwx : writtenInExtChartAt 𝓘(ℝ, ℂ) I x f (extChartAt 𝓘(ℝ, ℂ) x x) =
-      extChartAt I (f x) (f x) := writtenInExtChartAt_apply_extChartAt (mem_extChartAt_source x)
-  rw [inhomogeneousManifoldCauchyRiemannLinearization_apply,
-    inhomogeneousManifoldCauchyRiemannLinearization_apply, hsec', hsec, add_apply, add_apply,
-    normalizedCauchyRiemannDeriv_fun_smul _ _ _ _ _ _ _ hg.differentiableAt_comp_extChartAt_symm
-      hdξ, ← mvfderiv_eq_fderiv_comp_extChartAt_symm]
-  simp only [Function.comp_apply, extChartAt_to_inv, lsmul_apply, smul_eq_mul, map_smul,
-    smul_apply]
-  rw [hwx, SmoothAlmostComplexStructure.inChart_extChartAt_self, hξx]
-  -- The values lie in `E`, in the fibre of `f *ᵖ TM` and in the tangent space at `f x`, which
-  -- agree only by definition, so the algebra is done in one type.
-  have key (T : E →L[ℝ] E) (N D p q : E) (c a b : ℝ) :
-      c • N + (2⁻¹ : ℝ) • T (a • p - b • q) + c • D - c • (N + D) =
-        (2⁻¹ : ℝ) • (T (a • p) - b • T q) := by
-    rw [map_sub, map_smul, map_smul]
-    module
-  exact key _ _ _ _ _ _ _ _
-
-omit [FiniteDimensional ℝ E] in
-/-- **At a solution of the inhomogeneous equation the linearization is complex antilinear.** If
-`∂bar_J f + ν(·, f)` vanishes at `x`, with `ν` at least `C¹`, then for every section `ξ` of
-`f *ᵖ TM` the linearization at `x` anti-intertwines multiplication by `i` and `J` at `f x`. In the
-charts at `x` and `f x` this is `isComplexAntilinear_inhomogeneousCauchyRiemannDeriv`; for `ν = 0`
-it is Tau Ceti's `TauCeti.isComplexAntilinear_normalizedManifoldCauchyRiemannLinearization`. -/
-theorem isComplexAntilinear_inhomogeneousManifoldCauchyRiemannLinearization (hn : 1 ≤ n)
-    (ν : Term) (ξ : ∀ y : S, V y) {x : S}
-    (hfx : cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x +
-      ν.val.tangentHom (x, f x) = 0) :
-    IsComplexAntilinear (j : ℂ →L[ℝ] ℂ).toLinearMap (J.toEndomorphism (f x)).toLinearMap
-      (inhomogeneousManifoldCauchyRiemannLinearization f J ν ξ x).toLinearMap := by
-  set z₀ := extChartAt 𝓘(ℝ, ℂ) x x with hz₀
-  set y₀ := extChartAt I (f x) (f x)
-  set η : E → E := fun y ↦ ν.chartTerm (chartAt ℂ x)
-    ((chartAt H (f x)).extendTrans I (Homeomorph.refl E)) z₀ y with hη
-  set B : E → ℂ →L[ℝ] E := fun y ↦ antilinearOneForm (J.inChart (f x) y) ((2⁻¹ : ℝ) • η y)
-    with hB
-  have hwx : writtenInExtChartAt 𝓘(ℝ, ℂ) I x f z₀ = y₀ :=
-    writtenInExtChartAt_apply_extChartAt (mem_extChartAt_source x)
-  have hj (v : ℂ) : j (j v) = -v := by simp [← mul_assoc]
-  have htgt : (extChartAt I (f x)).target ∈ 𝓝 y₀ := extChartAt_target_mem_nhds (f x)
-  have hJ : ∀ᶠ y in 𝓝 y₀, ∀ v, J.inChart (f x) y (J.inChart (f x) y v) = -v :=
-    Filter.mem_of_superset htgt fun y hy v ↦ J.inChart_inChart (f x) hy v
-  have hJd : DifferentiableAt ℝ (J.inChart (f x)) y₀ :=
-    (J.contDiffAt_inChart (f x) (mem_extChartAt_target (f x))).differentiableAt (by simp)
-  have hz₀t : z₀ ∈ (chartAt ℂ x).target := by simp [hz₀]
-  have hηc : ContDiffAt ℝ 1 η y₀ :=
-    (((ν.contDiffOn_chartTerm_chartAt x (f x)).comp (contDiffOn_const.prodMk contDiffOn_id)
-      fun y hy ↦ ⟨hz₀t, hy⟩).contDiffAt htgt).of_le (mod_cast hn)
-  have hBd : DifferentiableAt ℝ B y₀ := by
-    have he := hηc.const_smul (2⁻¹ : ℝ)
-    have hJ1 : ContDiffAt ℝ 1 (J.inChart (f x)) y₀ :=
-      (J.contDiffAt_inChart (f x) (mem_extChartAt_target (f x))).of_le (by simp)
-    refine (((contDiffAt_const (c := Complex.reCLM)).smulRight he).sub
-      ((contDiffAt_const (c := Complex.imCLM)).smulRight (hJ1.clm_apply he))).differentiableAt
-      one_ne_zero |>.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y ↦ ?_)
-    exact antilinearOneForm_def _ _
-  have hBa : ∀ᶠ y in 𝓝 y₀, ∀ v, B y (j v) = -J.inChart (f x) y (B y v) :=
-    Filter.mem_of_superset htgt fun y hy v ↦
-      (isComplexAntilinear_antilinearOneForm (J.inChart_comp_inChart (f x) hy)
-        ((2⁻¹ : ℝ) • η y)).apply v
-  -- `∂bar_J f`, `ν` and `J` at `(x, f x)`, as maps between the model spaces.
-  obtain ⟨ν₀, hν₀⟩ : ∃ L : ℂ →L[ℝ] E, L = ν.val.tangentHom (x, f x) := ⟨_, rfl⟩
-  obtain ⟨S₀, hS₀⟩ : ∃ L : ℂ →L[ℝ] E,
-      L = cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x :=
-    ⟨_, rfl⟩
-  obtain ⟨J₀, hJ₀⟩ : ∃ T : E →L[ℝ] E, T = J.toEndomorphism (f x) := ⟨_, rfl⟩
-  have hfx' : S₀ + ν₀ = 0 := by
-    rw [hS₀, hν₀]
-    exact hfx
-  have hJc₀ : J.inChart (f x) y₀ = J₀ := by
-    rw [hJ₀]
-    exact SmoothAlmostComplexStructure.inChart_extChartAt_self J (f x)
-  have hBν : B y₀ = ν₀ := by
-    have hx : (chartAt ℂ x).symm z₀ = x := by simp [hz₀]
-    have hy : (extChartAt I (f x)).symm y₀ = f x := extChartAt_to_inv (f x)
-    have h := ν.chartTerm_chartAt x (f x) hz₀t (mem_extChartAt_target (f x))
-    rw [hx, hy] at h
-    have h2 : (2⁻¹ : ℝ) • η y₀ = ν₀ 1 := by
-      rw [hη]
-      beta_reduce
-      rw [h, smul_smul, inv_mul_cancel₀ two_ne_zero, one_smul, hν₀]
-      exact (congrArg (fun L ↦ L 1) (Manifold.inCoordinates_tangentSpace_self (I := 𝓘(ℝ, ℂ))
-        x (f x) (ν.val (x, f x)))).trans (DomainDependentHomSection.tangentHom_apply _ _ _).symm
-    have ha : IsComplexAntilinear (j : ℂ →L[ℝ] ℂ).toLinearMap J₀.toLinearMap ν₀.toLinearMap := by
-      have h := ν.tangentHom_isComplexAntilinear (x, f x)
-      simp only [SmoothAlmostComplexStructure.toContMDiff_almostComplexStructureAt,
-        ContMDiffAlmostComplexStructureFamily.freeze_const] at h
-      refine isComplexAntilinear_of_apply fun w ↦ ?_
-      have hw := h.apply w
-      simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
-        ContinuousLinearMap.coe_coe,
-        SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold_apply] at hw
-      simp only [hν₀, hJ₀, ContinuousLinearMap.coe_coe, lsmul_apply, smul_eq_mul]
-      exact hw
-    rw [hB]
-    beta_reduce
-    rw [h2, hJc₀]
-    exact (eq_antilinearOneForm ha).symm
-  have hu : (2⁻¹ : ℝ) • (J.inChart (f x) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f z₀)).comp
-      (cauchyRiemannOperator j (J.inChart (f x)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f) z₀) +
-      B (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f z₀) = 0 := by
-    have hCR : cauchyRiemannOperator j (J.inChart (f x)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f) z₀ =
-        (-2 : ℝ) • J₀.comp S₀ := by
-      have h := cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_cauchyRiemannSection
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J
-        ((f.contMDiff x).mdifferentiableAt (by simp))
-      have hjI : (Complex.I • ContinuousLinearMap.id ℝ ℂ) = j := by ext; simp
-      rw [SmoothAlmostComplexStructure.inChart_ofComplexManifold (mem_extChartAt_target x),
-        hjI] at h
-      rw [hJ₀, hS₀]
-      exact h
-    have hJJ : J₀ ∘L J₀ = -ContinuousLinearMap.id ℝ E := by
-      rw [← hJc₀]
-      exact J.inChart_comp_inChart (f x) (mem_extChartAt_target (f x))
-    rw [hCR, hwx, hBν, hJc₀, comp_smul, ← comp_assoc, hJJ, neg_comp, id_comp, ← hfx']
-    module
-  have hD := isComplexAntilinear_inhomogeneousCauchyRiemannDeriv (ν := fun _ ↦ B)
-    (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm) hj
-    (by rwa [hwx]) (by rwa [hwx]) (by rwa [hwx]) (by rwa [hwx]) hu
-  rw [hwx, SmoothAlmostComplexStructure.inChart_extChartAt_self] at hD
-  have hsx : (extChartAt 𝓘(ℝ, ℂ) x).symm z₀ = x := extChartAt_to_inv x
-  have key (v : ℂ) : inhomogeneousManifoldCauchyRiemannLinearization f J ν ξ x (j v) =
-      -J.toEndomorphism (f x) (inhomogeneousManifoldCauchyRiemannLinearization f J ν ξ x v) := by
-    have h := hD.apply v
-    simp only [ContinuousLinearMap.coe_coe, inhomogeneousCauchyRiemannDeriv_apply, hwx,
-      Function.comp_apply, hsx] at h
-    rw [inhomogeneousManifoldCauchyRiemannLinearization_apply,
-      inhomogeneousManifoldCauchyRiemannLinearization_apply]
-    exact h
-  exact isComplexAntilinear_of_apply key
 
 variable (G) in
 /-- **At a solution of the inhomogeneous equation the linearized operator is a real
