@@ -13,6 +13,7 @@ public import TauCeti.Order.Interval.Set.Fin
 import Mathlib.Tactic.CategoryTheory.Monoidal.PureCoherence
 import SymplecticGeometry.Data.Sigma.Basic
 import TauCeti.Data.Fin.Basic
+import TauCeti.Data.Fin.SuccAbove
 
 /-!
 # Flow modules

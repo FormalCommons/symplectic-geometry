@@ -17,6 +17,7 @@ import SymplecticGeometry.Data.Finset.Sort
 import SymplecticGeometry.Order.Prod.Chain
 import TauCeti.Data.Fin.Basic
 import TauCeti.Data.Fin.PrefixCount
+import TauCeti.Data.Fin.SuccAbove
 
 /-!
 # Staircase flags of a product of two flags
