@@ -919,7 +919,7 @@ section Stalks
 /-! ### Stalks
 
 The stalks of the two orientation sheaves are local homology groups at a point. For the relative
-sheaf this is `TopCat.KSheaf.stalkIso`; for the sheaf of the orientation K-sheaf of a manifold
+sheaf this is `TopCat.KSheaf.sheafStalkIso`; for the sheaf of the orientation K-sheaf of a manifold
 without boundary it is `orientationKSheafStalkIso`, and for the pushforward from the interior,
 the comparison of stalks along an inducing map (`TopCat.Presheaf.stalkPushforwardIso`) followed
 by it on the interior. At an interior point the first and last are related by excision,
@@ -975,25 +975,24 @@ section RelBoundary
 variable {f : StrongDual ℝ E} [ChartedSpace {x : E | 0 ≤ f x} M]
 
 /-- The stalk at `x` of the orientation sheaf of `M` relative to its boundary is the local
-homology `Hₙ(M, M ∖ {x}; k)`, `n = dim E`. -/
+homology `Hₙ(M, M ∖ {x}; k)`, `n = dim E`: the value on `{x}` of the K-sheaf
+`orientationRelBoundaryKSheaf` (`TopCat.KSheaf.sheafStalkIso`). -/
 def orientationRelBoundarySheafStalkIso (hf : f ≠ 0) (x : M) :
     (orientationRelBoundarySheaf k M hf).presheaf.stalk x ≅
       TauCeti.localHomology (ModuleCat.of k k) ({x} : Set M) (Module.finrank ℝ E) :=
   haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
-  TopCat.KSheaf.stalkIso (orientationRelBoundaryKSheaf k M hf) x
+  TopCat.KSheaf.sheafStalkIso (orientationRelBoundaryKSheaf k M hf) x
 
-/-- The isomorphism `orientationRelBoundarySheafStalkIso` is `TopCat.KSheaf.stalkIso` for the
-K-sheaf `orientationRelBoundaryKSheaf` of local homology groups of `M`, after the `eqToIso` that
-identifies the stalk in its type with the stalk of that K-sheaf
-(`orientationRelBoundarySheaf_presheaf` and `orientationRelBoundaryKSheaf_obj`). -/
+/-- The isomorphism `orientationRelBoundarySheafStalkIso` is `TopCat.KSheaf.sheafStalkIso` for
+the K-sheaf `orientationRelBoundaryKSheaf` of local homology groups of `M`, after the `eqToIso`
+that identifies the stalk in its type with the stalk of the sheaf of that K-sheaf
+(`orientationRelBoundarySheaf_def`). -/
 theorem orientationRelBoundarySheafStalkIso_def (hf : f ≠ 0) (x : M) :
     haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
     orientationRelBoundarySheafStalkIso k M hf x =
       eqToIso (congrArg (fun P ↦ TopCat.Presheaf.stalk P x)
-          ((orientationRelBoundarySheaf_presheaf k M hf).trans
-            (congrArg TopCat.KPresheaf.toPresheaf
-              (orientationRelBoundaryKSheaf_obj k M hf).symm))) ≪≫
-        TopCat.KSheaf.stalkIso (orientationRelBoundaryKSheaf k M hf) x :=
+          (congrArg TopCat.Sheaf.presheaf (orientationRelBoundarySheaf_def k M hf))) ≪≫
+        TopCat.KSheaf.sheafStalkIso (orientationRelBoundaryKSheaf k M hf) x :=
   (rfl)
 
 /-- `orientationRelBoundarySheafStalkIso` sends the germ at `x` of a section over `U` to its
@@ -1008,12 +1007,12 @@ theorem germ_orientationRelBoundarySheafStalkIso_hom (hf : f ≠ 0) (x : M) (U :
       (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E)).kRestrict U {x}
         (Set.singleton_subset_iff.2 hx) := by
   have := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
-  rw [orientationRelBoundarySheafStalkIso_def]
-  -- a term, not `rw`: the codomain of `TopCat.KSheaf.stalkIso` is the local homology only up to
-  -- unfolding the exposed `TauCeti.localHomologyKPresheaf`, which `rw`'s motive does not do
-  exact (TopCat.Presheaf.germ_eqToHom_stalk_assoc (orientationRelBoundarySheaf_presheaf k M hf)
-    U x hx _).trans
-    (congrArg _ (TopCat.KSheaf.germ_stalkIso_hom (C := ModuleCat.{w} k)
+  rw [orientationRelBoundarySheafStalkIso_def, Iso.trans_hom, eqToIso.hom]
+  -- a term, not `rw`: the codomain of `TopCat.KSheaf.sheafStalkIso` is the local homology only
+  -- up to unfolding the exposed `TauCeti.localHomologyKPresheaf`, which `rw`'s motive does not do
+  exact (TopCat.Presheaf.germ_eqToHom_stalk_assoc
+    (congrArg TopCat.Sheaf.presheaf (orientationRelBoundarySheaf_def k M hf)) U x hx _).trans
+    (congrArg _ (TopCat.KSheaf.germ_sheafStalkIso_hom (C := ModuleCat.{w} k)
       (orientationRelBoundaryKSheaf k M hf) x U hx))
 
 variable {M} in
