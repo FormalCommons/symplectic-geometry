@@ -15,6 +15,7 @@ public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 import Mathlib.Topology.Sheaves.Over
+import TauCeti.Topology.Sheaves.Functors
 import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!
@@ -107,6 +108,8 @@ cofinal among those of `x` in `X`.
 * `CategoryTheory.Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff'` and
   `locallyConstantSieve_opensGrothendieckTopology_iff'`: the same, with the constant sheaf on the
   smaller open in place of the restriction of the constant sheaf on `X`.
+* `CategoryTheory.Sheaf.IsLocallyConstantIn.pullback`: the pullback of a locally constant sheaf
+  along a continuous map is locally constant, with values in the same object property.
 
 The isomorphism is built, like Tau Ceti's `TopologicalSpace.Opens.sheafRestrictionCompositionIso`,
 from Mathlib's `CategoryTheory.Functor.sheafPushforwardContinuousComp'`, applied to
@@ -126,6 +129,14 @@ isomorphism, which Tau Ceti obtains from `CategoryTheory.Functor.sheafPullbackCo
 it is built directly by the uniqueness of left adjoints: the constant sheaf functor on `X`
 followed by restriction to `U`, and the constant sheaf functor on `U`, are both left adjoint to
 taking sections over `U`.
+
+The proof of `IsLocallyConstantIn.pullback` adapts that of Tau Ceti's
+`CategoryTheory.Sheaf.IsLocallyConstantIn.smallEtalePullback`, with the preimage `f⁻¹(V)` of an
+open `V` of `Y` in place of the fibre product of an étale `V ⟶ Y` with `f`. On `f⁻¹(V)`, the
+restriction of `f^* F` is the pullback along `f⁻¹(V) → V` of the restriction of `F` to `V`, by
+`pullbackCompSheafRestrictIso` and Tau Ceti's `CategoryTheory.Functor.sheafPullbackComp'`, and
+the pullback of a constant sheaf is constant by Tau Ceti's
+`CategoryTheory.Functor.sheafPullbackConstantSheafIso`.
 
 The proof of `isIso_sheafRestrict_map_of_isIso_stalkFunctor_map` follows that of Mathlib's
 `TopCat.Presheaf.isIso_of_stalkFunctor_map_iso`, with its steps taken on the opens of `U`.
@@ -783,5 +794,43 @@ lemma isLocallyConstantIn_opensGrothendieckTopology_iff'
     exists_congr fun M ↦ and_congr_right fun _ ↦
       ⟨fun ⟨i⟩ ↦ ⟨i ≪≫ (U.constantSheafCompSheafRestrictIso A).app M⟩,
         fun ⟨i⟩ ↦ ⟨i ≪≫ ((U.constantSheafCompSheafRestrictIso A).app M).symm⟩⟩
+
+section Pullback
+
+variable {C : Type v} [Category.{u} C] {FC : C → C → Type*} {CC : C → Type u}
+  [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)] [ConcreteCategory.{u} C FC] [Limits.HasColimits C]
+  [Limits.HasLimits C] [Limits.PreservesLimits (forget C)]
+  [Limits.PreservesFilteredColimits (forget C)] [(forget C).ReflectsIsomorphisms]
+  {X Y : TopCat.{u}}
+
+/-- **Pullbacks of locally constant sheaves.** For a continuous map `f : X ⟶ Y`, the pullback
+`f^* F` of a sheaf `F` on `Y` that is locally constant with values in `P` is locally constant with
+values in `P`. -/
+theorem IsLocallyConstantIn.pullback {P : ObjectProperty C} {F : Y.Sheaf C}
+    (hF : F.IsLocallyConstantIn (Opens.grothendieckTopology Y) P) (f : X ⟶ Y) :
+    ((TopCat.Sheaf.pullback C f).obj F).IsLocallyConstantIn (Opens.grothendieckTopology X) P := by
+  rw [isLocallyConstantIn_opensGrothendieckTopology_iff] at hF ⊢
+  intro x
+  obtain ⟨V, hx, M, hM, ⟨e⟩⟩ := hF (f x)
+  let U := (Opens.map f).obj V
+  let fV : TopCat.of U ⟶ (Opens.toTopCat Y).obj V := TopCat.ofHom (f.hom.restrictPreimage V)
+  -- both maps send a point `x` of `f⁻¹(V)` to `f x`
+  have hg : U.inclusion' ≫ f = fV ≫ V.inclusion' := rfl
+  -- pulling back along the inclusion of `V` is restricting to `V`
+  let r : TopCat.Sheaf.pullback C V.inclusion' ≅ V.sheafRestrict :=
+    (V.pullbackCompSheafRestrictIso C (𝟙 Y) (Category.comp_id _)).symm ≪≫
+      Functor.isoWhiskerRight (Functor.sheafPullbackId' (Opens.mapId Y) C _) _
+  let c := Functor.sheafPullbackComp' (Opens.mapComp fV V.inclusion').symm C
+    (Opens.grothendieckTopology Y) (Opens.grothendieckTopology ((Opens.toTopCat Y).obj V))
+    (Opens.grothendieckTopology (TopCat.of U))
+  -- restricting `f^* G` to `f⁻¹(V)` is pulling back the restriction of `G` to `V` along `fV`
+  let s (G : Y.Sheaf C) : U.sheafRestrict.obj ((TopCat.Sheaf.pullback C f).obj G) ≅
+      (TopCat.Sheaf.pullback C fV).obj (V.sheafRestrict.obj G) :=
+    (U.pullbackCompSheafRestrictIso C f hg).app G ≪≫ (c.app G).symm ≪≫
+      (TopCat.Sheaf.pullback C fV).mapIso (r.app G)
+  exact ⟨U, hx, M, hM, ⟨s F ≪≫ (TopCat.Sheaf.pullback C fV).mapIso e ≪≫ (s _).symm ≪≫
+    U.sheafRestrict.mapIso ((Opens.map f).sheafPullbackConstantSheafIso C _ _ M)⟩⟩
+
+end Pullback
 
 end CategoryTheory.Sheaf
