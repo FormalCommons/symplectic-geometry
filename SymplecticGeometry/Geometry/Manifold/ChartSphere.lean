@@ -10,7 +10,9 @@ public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.Measure
 public import TauCeti.Geometry.Manifold.RegularValue
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import SymplecticGeometry.Geometry.Manifold.Sard.Transversality.Countable
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.ExtChartAt
 import TauCeti.Geometry.Manifold.ExtChartAt
 import TauCeti.Geometry.Manifold.Immersion.Differential
@@ -42,8 +44,7 @@ target, the family is `C^m` on a `C^m` manifold (`contMDiffAt_chartSphereFamily`
 `contMDiff_chartSphereFamily`), and it is a submersion, already in its second factor: the
 derivative of `s ↦ chartSphereFamily I x A r U (y, s)` is the derivative of the inverse chart
 (`mfderiv_chartSphereFamily_snd_apply`), which is invertible, so the family is regular there
-(`isRegularPoint_chartSphereFamily_snd`, `isRegularPoint_chartSphereFamily`), and its tangent image
-is the tangent space of `M` (`range_mfderiv_chartSphereFamily`).
+(`isRegularPoint_chartSphereFamily_snd`, `isRegularPoint_chartSphereFamily`).
 `exists_pos_chartSphereFamily_ball` gathers these for `U` a ball around `0`.
 
 For `A` injective and `r ≠ 0`, each sphere `y ↦ chartSphereFamily I x A r U (y, s)` of the family
@@ -278,15 +279,6 @@ theorem isRegularPoint_chartSphereFamily [IsManifold I 1 M]
   exact IsRegularPoint.of_comp (g := fun s : U ↦ (p.1, s))
     (isRegularPoint_chartSphereFamily_snd p.1 p.2 hp) hG hi
 
-/-- **The tangent image of the family is everything.** On a `C^1` manifold without boundary, the
-range of the derivative of the family at a point `p` at which the family read in the chart lies in
-the target of the extended chart at `x` is the whole tangent space of `M`. -/
-theorem range_mfderiv_chartSphereFamily [IsManifold I 1 M]
-    {p : sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1 × U}
-    (hp : chartSphereCoord I x A r p.1 p.2 ∈ (extChartAt I x).target) :
-    (mfderiv ((𝓡 n).prod 𝓘(ℝ, E)) I (chartSphereFamily I x A r U) p).range = ⊤ :=
-  LinearMap.range_eq_top.2 (isRegularPoint_iff.1 (isRegularPoint_chartSphereFamily hp))
-
 /-- **A smooth submersive family of small spheres near `x`.** For every neighbourhood `W` of `x`
 on a manifold without boundary, there are `r > 0` and `ρ > 0` such that, on the product of the
 unit sphere with the ball `ball 0 ρ` of `E`, the family read in the chart lies in the target of the
@@ -456,37 +448,30 @@ theorem isNullSet_setOf_exists_not_transverse_chartSphereFamily
       WithTop ℕ∞) ≤ k := by rwa [finrank_euclideanSpace_fin]
   refine (ContMDiff.isNullSet_setOf_exists_not_transverse_of_secondCountableTopology
     (contMDiff_chartSphereFamily h) hg hk' fun p _ ↦ by
-      rw [range_mfderiv_chartSphereFamily (h _ _ p.1.2.property), top_sup_eq]).mono ?_
+      rw [LinearMap.range_eq_top.2 (isRegularPoint_iff.1
+        (isRegularPoint_chartSphereFamily (h _ _ p.1.2.property))), top_sup_eq]).mono ?_
   rintro s ⟨y, z, hyz, hne⟩
-  refine ⟨(y, z), hyz, fun htop ↦ hne (eq_top_iff.2 fun v _ ↦ ?_)⟩
-  obtain ⟨_, ⟨a, rfl⟩, _, ⟨b, rfl⟩, hab⟩ := Submodule.mem_sup.1 (Submodule.eq_top_iff'.1 htop v)
-  -- `tangentSpaceCast` is the identity of `E`, the tangent space of `M` at every point, by
-  -- definition.
-  exact Submodule.mem_sup.2 ⟨_, ⟨b, rfl⟩, _, ⟨a, rfl⟩, (add_comm _ _).trans hab⟩
+  refine ⟨(y, z), hyz, fun htop ↦ hne ?_⟩
+  rw [range_tangentSpaceCast_comp] at htop
+  exact (sup_comm _ _).trans htop
 
 /-- **Generic spheres of the family miss a countable set.** Let `M` be a boundaryless `C^1`
 manifold modelled on a finite-dimensional `E` with `n < dim E`. Where the family read in the
 chart lies in the target of the extended chart at `x`, the parameters `s ∈ U` for which the sphere
 `y ↦ chartSphereFamily I x A r U (y, s)` meets a countable set `P` of `M` form a null set of `U`.
 For `P` the image of a countable set `C` under a map `u`, these are the parameters whose sphere
-meets `u` at a point of `C`. -/
+meets `u` at a point of `C`.
+
+This is `ContMDiff.isNullSet_setOf_exists_mem_of_finrank_lt` applied to the family, which is a
+submersion. -/
 theorem isNullSet_setOf_exists_chartSphereFamily_mem [IsManifold I 1 M] [MeasurableSpace E]
     [BorelSpace E] (h : ∀ y, ∀ s ∈ U, chartSphereCoord I x A r y s ∈ (extChartAt I x).target)
     (hn : n < finrank ℝ E) {P : Set M} (hP : P.Countable) :
     IsNullSet 𝓘(ℝ, E) {s : U | ∃ y : sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1,
       chartSphereFamily I x A r U (y, s) ∈ P} := by
   have := Fact.mk (@finrank_euclideanSpace_fin ℝ _ (n + 1))
-  -- A point `c` of `M` is the image of the constant map from the zero space, whose dimension
-  -- added to that of the sphere is less than that of `M`.
-  have hpt (c : M) : IsNullSet 𝓘(ℝ, E) {s : U | ∃ p : sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1
-      × EuclideanSpace ℝ (Fin 0), chartSphereFamily I x A r U (p.1, s) = c} :=
-    (contMDiff_chartSphereFamily (m := 1) h).isNullSet_setOf_exists_eq_of_finrank_add_lt
-      (IZ := 𝓘(ℝ, EuclideanSpace ℝ (Fin 0))) (contMDiff_const (c := c)) le_rfl
-      (by simpa using hn) fun p _ ↦ by
-        rw [range_mfderiv_chartSphereFamily (h _ _ p.1.2.property), top_sup_eq]
-  refine (IsNullSet.biUnion hP fun c _ ↦ hpt c).mono ?_
-  rintro s ⟨y, hy⟩
-  exact mem_iUnion₂.2 ⟨_, hy, (y, 0), rfl⟩
+  exact (contMDiff_chartSphereFamily (m := 1) h).isNullSet_setOf_exists_mem_of_finrank_lt le_rfl
+    (by simpa using hn) (fun p ↦ isRegularPoint_chartSphereFamily (h _ _ p.2.property)) hP
 
 /-- **Generic spheres of the family are transverse to a map and miss a countable set.** Under the
 hypotheses of `isNullSet_setOf_exists_not_transverse_chartSphereFamily` and
