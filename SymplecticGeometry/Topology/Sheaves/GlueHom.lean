@@ -195,7 +195,6 @@ instance isIso_glueHom [∀ i, IsIso (φ i)] : IsIso (glueHom hU φ hφ) := by
   refine isIso_iff_isIso_basis (Opens.isBasis_range_isOpenEmbedding_ofHom_val_functor_obj hU)
     fun p ↦ ?_
   rw [glueHom_hom_app]
-  have : IsIso (φ p.1).hom := inferInstanceAs (IsIso ((sheafToPresheaf _ _).map (φ p.1)))
   exact NatIso.isIso_app_of_isIso _ _
 
 end TopCat.Sheaf
