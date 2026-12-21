@@ -209,6 +209,27 @@ theorem supportedOn_addSingletons_eq_top (M : PreAbstractSimplicialComplex ι) (
   eq_top_iff.mpr fun _ _ ↦ mem_supportedOn_iff.mpr fun c _ ↦
     PreAbstractSimplicialComplex.val_val_mem_of_realizationCell_addSingletons c
 
+omit [LinearOrder ι] in
+/-- Two linear maps out of the chains supported on `M` agree when they agree on every multiple of
+a single cell of `M`. -/
+theorem supportedOn_hom_ext {n : ℕ} {M : PreAbstractSimplicialComplex ι} {N : Type*}
+    [AddCommMonoid N] [Module R N] {f g : supportedOn K R M n →ₗ[R] N}
+    (h : ∀ (c : AbstractSimplicialComplex.RealizationCell K n) (hc : c.val.val ∈ M) (a : R),
+      f ⟨single c a, single_mem_supportedOn hc a⟩ =
+        g ⟨single c a, single_mem_supportedOn hc a⟩) :
+    f = g := by
+  classical
+  let e := (LinearEquiv.ofEq _ _ (supportedOn_def (K := K) (R := R) M n)).trans
+    (supportedEquivFinsupp (M := R) (R := R)
+      ({c | c.val.val ∈ M} : Set (AbstractSimplicialComplex.RealizationCell K n)))
+  have hfg : f ∘ₗ e.symm.toLinearMap = g ∘ₗ e.symm.toLinearMap := by
+    refine Finsupp.lhom_ext fun
+      (c : ({c | c.val.val ∈ M} : Set (AbstractSimplicialComplex.RealizationCell K n))) a ↦ ?_
+    have hc : e.symm (single c a) = ⟨single c.val a, single_mem_supportedOn c.property a⟩ :=
+      Subtype.ext (by simp [e, LinearEquiv.ofEq_symm])
+    simpa [hc] using h c.val c.property a
+  exact LinearMap.ext fun x ↦ by simpa using LinearMap.congr_fun hfg (e x)
+
 end Supported
 
 section Boundary
@@ -235,8 +256,7 @@ theorem boundary_mem_supportedOn {M : PreAbstractSimplicialComplex ι} {n : ℕ}
   dsimp only
   rw [boundary_single]
   refine Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _ (single_mem_supportedOn ?_ _)
-  exact (M.isRelLowerSet_faces (mem_supportedOn_iff.mp hx c hc)).2 (c.face_val_subset j)
-    ((c.face j).val.val.card_pos.mp (by rw [(c.face j).property]; omega))
+  exact c.val_val_face_mem (mem_supportedOn_iff.mp hx c hc) j
 
 /-- The boundary restricted to the chains supported on `M`. -/
 def boundaryOn (M : PreAbstractSimplicialComplex ι) (n : ℕ) :
