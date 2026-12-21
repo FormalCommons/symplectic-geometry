@@ -440,17 +440,12 @@ theorem differentiableAt_sectionInChart_delbar [I.Boundaryless]
   -- The base point `v 0 (ψ x)` is the reading of `u 0` at the chart centre by definition.
   have hJ0 : DifferentiableAt ℝ Jc (v 0 (ψ x)) :=
     J.differentiableAt_inChart_writtenInExtChartAt (fun y ↦ u 0 ⟨i, y⟩) x
-  have hvx : DifferentiableAt ℝ (fun t ↦ v t (ψ x)) 0 :=
-    DifferentiableAt.comp (g := Function.uncurry v) (f := fun t : ℝ ↦ (t, ψ x)) 0
-      (hv2.differentiableAt (by norm_num))
-      (hasFDerivAt_prodMk_left (𝕜 := ℝ) (0 : ℝ) (ψ x)).differentiableAt
-  have hcr := differentiableAt_cauchyRiemannOperator (Complex.I • ContinuousLinearMap.id ℝ ℂ)
-    (fun _ ↦ Jc) v 0 (ψ x) hv2 (hJ0.comp (0, v 0 (ψ x)) differentiableAt_snd)
   refine DifferentiableAt.congr_of_eventuallyEq ?_ (sectionInChart_delbar_eventuallyEq J hu)
   have hux (t : ℝ) : v t (ψ x) = extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, x⟩) := by
     simp only [v, ψ, extChartAt_to_inv]
   simp_rw [← hux]
-  exact ((hJ0.comp 0 hvx).clm_comp hcr).const_smul (2⁻¹ : ℝ)
+  exact differentiableAt_inv_two_smul_comp_cauchyRiemannOperator
+    (Complex.I • ContinuousLinearMap.id ℝ ℂ) Jc v 0 (ψ x) hv2 hJ0
 
 /-- **The derivative of `∂bar_J` along a family of maps, in charts.** Let `u t` be a family of
 maps from the normalization to `M`, jointly `C²` near `(0, x)` on the component `C i`. Then the

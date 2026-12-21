@@ -15,6 +15,9 @@ import TauCeti.Analysis.Calculus.ContDiff.Prod
   the partial derivative of `f` in the first variable, `q ↦ fderiv 𝕜 (fun l ↦ f (l, q.2)) q.1`,
   is `Cᵐ` at `(p, x)`. This is the first-variable counterpart of Tau Ceti's
   `ContDiffAt.fderiv_slice`, from which it follows by swapping the two factors.
+* `ContDiffAt.uncurry_right`: if `uncurry f` is `Cⁿ` at `(p, x)`, then the slice `q ↦ f q x` is
+  `Cⁿ` at `p`. It is the counterpart in the first variable of Tau Ceti's
+  `ContDiffAt.uncurry_left`.
 * `ContDiff.fderiv_slice_left` and `ContDiff.fderiv_slice`: the global forms, for a map that is
   `Cⁿ` everywhere, of the partial derivatives in the first and in the second variable.
 * `ContDiffOn.uncurry_left` and `ContDiffOn.uncurry_right`: if `uncurry f` is `Cⁿ` on `s ×ˢ t`,
@@ -43,6 +46,12 @@ theorem fderiv_slice_left {n m : WithTop ℕ∞} {f : P × E → X} {p : P} {x :
     ContDiffAt 𝕜 m (fun q : P × E ↦ fderiv 𝕜 (fun l ↦ f (l, q.2)) q.1) (p, x) :=
   ((hf.comp (x, p) (contDiffAt_snd.prodMk contDiffAt_fst)).fderiv_slice hmn).comp (p, x)
     (contDiffAt_snd.prodMk contDiffAt_fst)
+
+/-- The slice `q ↦ f q x` of a family `f` such that `uncurry f` is `Cⁿ` at `(p, x)` is `Cⁿ` at
+`p`. -/
+theorem uncurry_right {n : WithTop ℕ∞} {f : P → E → X} {p : P} {x : E}
+    (hf : ContDiffAt 𝕜 n (Function.uncurry f) (p, x)) : ContDiffAt 𝕜 n (fun q ↦ f q x) p :=
+  hf.comp p (contDiffAt_id.prodMk contDiffAt_const)
 
 end ContDiffAt
 
