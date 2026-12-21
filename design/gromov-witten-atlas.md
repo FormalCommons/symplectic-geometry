@@ -1228,7 +1228,8 @@ differentiated in the base.
    orbit, `γ • b = b'`, and by `bijective_fibreIso` the second
    isomorphism is the first followed by `fibreIso γ b` and an
    automorphism of the fibre that the stabilizer of `b'` induces. This
-   is Tau Ceti's field `footprintMap_eq_footprintMap_iff` (the fibres
+   is Tau Ceti's field
+   `TauCeti.ImplicitAtlas.Core.footprintMap_eq_footprintMap_iff` (the fibres
    of the footprint map are the orbits of the group of `B \ A`),
    `StableMap.footprintMap_eq_footprintMap_iff` in
    `Thickening/FootprintMap.lean`, which needs no topology.
