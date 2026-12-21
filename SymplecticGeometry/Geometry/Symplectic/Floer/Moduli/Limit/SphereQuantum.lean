@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
-import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import TauCeti.Geometry.Symplectic.Floer.Compactness.Quantization.Sphere
 
 /-!
@@ -29,14 +28,12 @@ Floer data is smooth on the simplex itself, through an extension `J'` that `Cont
 there (`Floer.JHSimplex.exists_contDiffOn_J`). We pass between the two by reparametrizing the
 simplex: the map `z ↦ baryToSimplexCoords n (z_i ^ 2 / ∑ⱼ z_j ^ 2)` is smooth on the open set of
 nonzero `z : Fin (n + 1) → ℝ`, takes its values in the simplex, and maps a compact set onto it
-(`SymplecticGeometry.exists_contDiffOn_mapsTo_surjOn_orderPolytope`). The family `J' ∘ φ` is
+(`SymplecticGeometry.exists_contDiffOn_mapsTo_surjOn_orderPolytope`, in
+`SymplecticGeometry.Analysis.Convex.OrderedSimplex`). The family `J' ∘ φ` is
 then smooth on an open set of parameters, and Tau Ceti's theorem applies to it.
 
 ## Main results
 
-* `SymplecticGeometry.exists_contDiffOn_mapsTo_surjOn_orderPolytope`: a smooth map from an open
-  set of a normed space into the simplex `orderPolytope (Fin n)` that maps a compact subset onto
-  it.
 * `SymplecticGeometry.Floer.JHSimplex.exists_pos_forall_le_energy`: the uniform energy quantum
   for the nonconstant pseudoholomorphic spheres of the structures of a family of Floer data.
 
@@ -52,44 +49,6 @@ open Finset Set TauCeti
 open scoped Manifold TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
-
-/-- **The simplex is a smooth image of a compact set in an open set.** There are an open set `U`
-of `Fin (n + 1) → ℝ`, a compact set `C ⊆ U` and a map `φ`, smooth on `U`, that maps `U` into the
-simplex `orderPolytope (Fin n)` and `C` onto it. The map is
-`z ↦ baryToSimplexCoords n (z_i ^ 2 / ∑ⱼ z_j ^ 2)` on the nonzero `z`, and `C` is the set of
-square roots of the barycentric coordinates of the points of the simplex. -/
-theorem exists_contDiffOn_mapsTo_surjOn_orderPolytope (n : ℕ) :
-    ∃ (U C : Set (Fin (n + 1) → ℝ)) (φ : (Fin (n + 1) → ℝ) → Fin n → ℝ), IsOpen U ∧ C ⊆ U ∧
-      IsCompact C ∧ ContDiffOn ℝ (⊤ : ℕ∞) φ U ∧ MapsTo φ U (orderPolytope (Fin n)) ∧
-      SurjOn φ C (orderPolytope (Fin n)) := by
-  set U : Set (Fin (n + 1) → ℝ) := {z | ∑ j, z j ^ 2 ≠ 0}
-  set r : (Fin n → ℝ) → Fin (n + 1) → ℝ := fun b i ↦ √(simplexCoordsToBary n b i)
-  set φ : (Fin (n + 1) → ℝ) → Fin n → ℝ :=
-    fun z ↦ baryToSimplexCoords n fun i ↦ z i ^ 2 / ∑ j, z j ^ 2
-  have hr (b : Fin n → ℝ) (hb : b ∈ orderPolytope (Fin n)) :
-      (fun i ↦ r b i ^ 2) = simplexCoordsToBary n b :=
-    funext fun i ↦ Real.sq_sqrt (simplexCoordsToBary_nonneg hb i)
-  have hrsum (b : Fin n → ℝ) (hb : b ∈ orderPolytope (Fin n)) : ∑ j, r b j ^ 2 = 1 := by
-    rw [show ∑ j, r b j ^ 2 = ∑ j, simplexCoordsToBary n b j from
-      sum_congr rfl fun j _ ↦ congrFun (hr b hb) j, sum_simplexCoordsToBary]
-  refine ⟨U, r '' orderPolytope (Fin n), φ, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact isOpen_ne_fun (by fun_prop) continuous_const
-  · rintro _ ⟨b, hb, rfl⟩
-    simp only [U, mem_ofPred_eq, hrsum b hb]
-    exact one_ne_zero
-  · exact isCompact_orderPolytope.image (continuous_pi fun i ↦
-      ((continuous_apply i).comp (simplexCoordsToBary n).continuous_of_finiteDimensional).sqrt)
-  · refine (LinearMap.toContinuousLinearMap (baryToSimplexCoords n)).contDiff.comp_contDiffOn ?_
-    refine contDiffOn_pi.2 fun i ↦ ?_
-    exact ContDiffOn.div (by fun_prop) (by fun_prop) fun z hz ↦ hz
-  · intro z hz
-    refine baryToSimplexCoords_mem_orderPolytope (fun i ↦ by positivity) ?_
-    rw [← sum_div]
-    exact div_self hz
-  · rintro b hb
-    refine ⟨r b, mem_image_of_mem r hb, ?_⟩
-    simp only [φ, hrsum b hb, div_one]
-    rw [hr b hb, baryToSimplexCoords_simplexCoordsToBary]
 
 namespace Floer
 
