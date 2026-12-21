@@ -114,6 +114,7 @@ namespace TopologicalSpace.Opens
 variable {D : Type*} [Category* D] [HasZeroObject D] [HasZeroMorphisms D] {X : TopCat.{u}}
   [HasSheafify (Opens.grothendieckTopology X) D]
 
+omit [HasZeroMorphisms D] in
 /-- For open subsets `V ≤ W`, the restriction to `V` of the counit `j_! j^* F → F` of extension by
 zero along `W` is an isomorphism. -/
 theorem isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app {V W : Opens X} (h : V ≤ W)
@@ -394,6 +395,7 @@ noncomputable def extendByZero : X.Sheaf C ⥤ Y.Sheaf C :=
   TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom ⋙
     (hf.isOpenMap.functor.obj ⊤).extendByZero C
 
+omit [HasZeroMorphisms C] in
 theorem extendByZero_def : hf.extendByZero C =
     TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom ⋙
       (hf.isOpenMap.functor.obj ⊤).extendByZero C :=
@@ -462,6 +464,7 @@ noncomputable def extendByZeroAdjunction : hf.extendByZero C ⊣ hf.sheafPullbac
     ((hf.extendByZeroIsoPushforwardCompExtendByZero C).symm ≪≫ (Functor.rightUnitor _).symm)
     (Functor.leftUnitor _ ≪≫ (hf.sheafPullbackCompPushforwardIso C).symm)
 
+omit [HasZeroMorphisms C] in
 /-- The counit `f_! f^* G ⟶ G` of `Topology.IsOpenEmbedding.extendByZeroAdjunction` identifies the
 pullback `f^* G` with the restriction of `G` to the range `f(X)`
 (`Topology.IsOpenEmbedding.sheafPullbackCompPushforwardIso`), and then applies the counit of
@@ -498,6 +501,7 @@ noncomputable def extendByZeroCompSheafPullbackIso :
     hf.extendByZero C ⋙ hf.sheafPullback C ≅ 𝟭 _ :=
   (asIso (hf.extendByZeroAdjunction C).unit).symm
 
+omit [HasZeroMorphisms C] in
 /-- The inverse of `Topology.IsOpenEmbedding.extendByZeroCompSheafPullbackIso` is the unit of
 `Topology.IsOpenEmbedding.extendByZeroAdjunction`. -/
 @[simp]
@@ -524,6 +528,7 @@ noncomputable def extendByZeroStalkIso (F : X.Sheaf C) (x : X) :
     TopCat.Presheaf.stalkPushforwardIso
       (TopCat.homeoOfIso hf.isoFunctorObjTop).isInducing F.presheaf x
 
+omit [HasZeroMorphisms C] in
 /-- The stalk of the extension by zero of a sheaf along an open embedding `f` vanishes at the
 points outside the range of `f`. -/
 theorem isZero_stalk_extendByZero_obj (F : X.Sheaf C) {y : Y} (hy : y ∉ Set.range f) :
@@ -551,6 +556,7 @@ noncomputable def pullbackCompExtendByZeroCounit :
   Functor.whiskerRight (sheafPullbackIso C hf).hom _ ≫ (hf.extendByZeroAdjunction C).counit
 
 variable (C) in
+omit [HasZeroMorphisms C] in
 theorem pullbackCompExtendByZeroCounit_def :
     hf.pullbackCompExtendByZeroCounit C =
       Functor.whiskerRight (sheafPullbackIso C hf).hom _ ≫ (hf.extendByZeroAdjunction C).counit :=
@@ -630,12 +636,14 @@ noncomputable def extendByZeroPullbackSubtype (X : Set M) :
     isOpenEmbedding_coeHom.extendByZero C
 
 variable (C) in
+omit [HasZeroMorphisms C] in
 theorem extendByZeroPullbackSubtype_def (X : Set M) :
     extendByZeroPullbackSubtype C X =
       TopCat.Sheaf.pullback C (TopCat.ofHom (ContinuousMap.subtypeVal X)) ⋙
         isOpenEmbedding_coeHom.extendByZero C :=
   (rfl)
 
+omit [HasZeroMorphisms C] in
 theorem extendByZeroPullbackSubtype_obj (X : Set M) (F : (TopCat.of M).Sheaf C) :
     (extendByZeroPullbackSubtype C X).obj F =
       (isOpenEmbedding_coeHom.extendByZero C).obj
