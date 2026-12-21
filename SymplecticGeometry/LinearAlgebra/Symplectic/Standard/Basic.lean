@@ -65,9 +65,11 @@ For `A` with `A² = -1`, the form `stdFormCompRightL ι A` is then invertible as
 (`inverse_stdFormCompRightL_apply`), which does not increase norms
 (`norm_stdFormCompRightInverseL_apply_le`). The rotation
 `stdRotation ι t`, `z ↦ cos t • z + sin t • J₀ z`, is a linear isometry, since `J₀` is orthogonal
-(`inner_stdComplexStructure_stdComplexStructure`), that preserves `ω₀` (`stdForm_stdRotation`);
-through `complexToRealEuclidean ι` it is multiplication by `exp (t I)`
-(`complexToRealEuclidean_exp_mul_I_smul`).
+(`inner_stdComplexStructure_stdComplexStructure`); through `complexToRealEuclidean ι` it is
+multiplication by `exp (t I)` (`complexToRealEuclidean_exp_mul_I_smul`). By `stdRotation_apply`
+it agrees with Tau Ceti's rotation `(stdComplexStructure ι).rotation (cos t, sin t)`, so Tau Ceti's
+`TauCeti.SymplecticForm.apply_rotation_rotation_self`, applied to
+`stdForm_apply_stdComplexStructure`, shows that it preserves `ω₀`.
 Finally, `isSymplectomorphism_sumEquivProd` and `stdComplexStructure_transport_sumEquivProd`
 compare the model with Tau Ceti's product model `TauCeti.stdSymplecticForm` and
 `TauCeti.AlmostComplexStructure.product` on `EuclideanSpace ℝ ι × EuclideanSpace ℝ ι`
@@ -685,16 +687,6 @@ theorem complexToRealEuclidean_exp_mul_I_smul (t : ℝ) (v : ι → ℂ) :
   rw [stdRotation_apply, stdComplexStructure_complexToRealEuclidean, ← map_smul, ← map_smul,
     ← map_add, Complex.exp_mul_I, add_smul, ← Complex.ofReal_cos, ← Complex.ofReal_sin, mul_smul,
     Complex.coe_smul, Complex.coe_smul]
-
-/-- The rotation `stdRotation ι t` preserves `ω₀`. -/
-theorem stdForm_stdRotation (t : ℝ) (z w : StdSpace ι) :
-    stdForm ι (stdRotation ι t z) (stdRotation ι t w) = stdForm ι z w := by
-  have h₁ := stdForm_apply_stdComplexStructure z w
-  have h₂ : stdForm ι (stdComplexStructure ι z) w = -inner ℝ z w := by
-    rw [stdForm_apply_eq_inner, AlmostComplexStructure.apply_apply, inner_neg_left]
-  simp only [stdRotation_apply, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
-    smul_eq_mul, h₁, h₂, stdForm_compatible.invariant_apply z w]
-  linear_combination stdForm ι z w * Real.cos_sq_add_sin_sq t
 
 /-! ### Relabelling the coordinate pairs -/
 
