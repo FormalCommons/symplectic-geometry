@@ -126,12 +126,6 @@ open CategoryTheory Topology TopologicalSpace
 
 open scoped AlgebraicGeometry
 
-/-- The inclusion `ContinuousMap.subtypeVal s` of a subset `s` of a space `X`, as a morphism
-`TopCat.of s ⟶ TopCat.of X`, is inducing. -/
-theorem TopCat.isInducing_ofHom_subtypeVal {X : Type v} [TopologicalSpace X] (s : Set X) :
-    IsInducing (TopCat.ofHom (ContinuousMap.subtypeVal s)) :=
-  IsInducing.subtypeVal
-
 namespace TopCat.Presheaf
 
 variable {C : Type u} [Category.{v} C] [Limits.HasColimits.{v} C] {X Y : TopCat.{v}}

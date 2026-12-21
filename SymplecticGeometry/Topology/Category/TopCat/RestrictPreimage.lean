@@ -16,7 +16,8 @@ restricts to a morphism `TopCat.restrictOfSubsetPreimage f h : TopCat.of B ⟶ T
 inclusion of `A`, it is the inclusion of `B` followed by `f`. The restriction of the identity is
 the inclusion `ContinuousMap.inclusion`, restrictions compose along composites of maps, and they
 commute with inclusions of subsets on both sides. The inclusion of a subset, as a morphism of
-`TopCat`, is injective (`TopCat.injective_ofHom_subtypeVal`).
+`TopCat`, is injective (`TopCat.injective_ofHom_subtypeVal`) and inducing
+(`TopCat.isInducing_ofHom_subtypeVal`).
 -/
 
 public section
@@ -32,6 +33,12 @@ injective. -/
 lemma injective_ofHom_subtypeVal {Y : Type u} [TopologicalSpace Y] (A : Set Y) :
     Function.Injective (ofHom (ContinuousMap.subtypeVal A)) :=
   Subtype.val_injective
+
+/-- The inclusion `A → Y` of a subset of a topological space, as a morphism of `TopCat`, is
+inducing. -/
+lemma isInducing_ofHom_subtypeVal {Y : Type u} [TopologicalSpace Y] (A : Set Y) :
+    Topology.IsInducing (ofHom (ContinuousMap.subtypeVal A)) :=
+  Topology.IsInducing.subtypeVal
 
 variable {X Y : TopCat.{u}}
 

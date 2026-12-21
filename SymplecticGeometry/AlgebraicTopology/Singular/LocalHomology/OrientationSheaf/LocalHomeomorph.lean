@@ -145,7 +145,7 @@ By invariance of the interior, `M°` is the preimage of `N°`
 homeomorphism `g : M° → N°` (`IsLocalHomeomorph.restrictModelWithCornersInterior`). So base
 change along `f` for the inclusion `ContinuousMap.subtypeVal` of `N°`, through the square
 `IsLocalHomeomorph.ofHom_restrictModelWithCornersInterior_comp_subtypeVal` and an isomorphism by
-`IsOpen.isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph`,
+`IsOpen.isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph_of_eq`,
 turns the pullback along `f` of the orientation sheaf of `N` into the pushforward from `M°` of the
 pullback along `g`, and the pushforward of `orientationSheafPullbackIso` for `g` ends the
 construction of `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph`.
@@ -947,7 +947,7 @@ def orientationSheafPullbackIsoOfIsLocalHomeomorph (f : C(M, N)) (hf : IsLocalHo
       (hf.ofHom_restrictModelWithCornersInterior_comp_subtypeVal I I' rfl)).app
         ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I'.interior N))).inverse.obj
           (TauCeti.orientationKSheaf (ModuleCat.of k k) (I'.interior N) E)))
-      (IsOpen.isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph _
+      (IsOpen.isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph_of_eq _
         (f := TopCat.ofHom f) hf (I'.isOpen_interior_of_finiteDimensional N)
         (hf.preimage_modelWithCorners_interior I I' rfl) _ _) ≪≫
     (TopCat.Sheaf.pushforward _ (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).mapIso
@@ -966,7 +966,7 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_def (f : C(M, N))
           (hf.ofHom_restrictModelWithCornersInterior_comp_subtypeVal I I' rfl)).app
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I'.interior N))).inverse.obj
               (TauCeti.orientationKSheaf (ModuleCat.of k k) (I'.interior N) E)))
-          (IsOpen.isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph _
+          (IsOpen.isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph_of_eq _
             (f := TopCat.ofHom f) hf (I'.isOpen_interior_of_finiteDimensional N)
             (hf.preimage_modelWithCorners_interior I I' rfl) _ _) ≪≫
         (TopCat.Sheaf.pushforward _
