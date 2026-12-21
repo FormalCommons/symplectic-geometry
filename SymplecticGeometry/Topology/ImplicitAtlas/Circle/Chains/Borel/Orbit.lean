@@ -11,9 +11,9 @@ public import SymplecticGeometry.Topology.Algebra.GroupAction.Orbit
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Basic
 import Mathlib.Topology.Algebra.Group.OpenMapping
 import Mathlib.Topology.Baire.LocallyCompactRegular
-import SymplecticGeometry.GroupTheory.GroupAction.Orbit
 import SymplecticGeometry.SetTheory.Cardinal.NatCard
 import SymplecticGeometry.Topology.Covering.Quotient
+import TauCeti.GroupTheory.GroupAction.Hom
 import TauCeti.Topology.Algebra.ConstMulAction
 import TauCeti.Topology.Algebra.Group.Shear
 import TauCeti.Topology.Covering.Quotient
@@ -171,7 +171,7 @@ theorem isQuotientCoveringMap_orbit [Finite (stabilizer Circle x)] :
             ⟨x, mem_orbit_self x⟩, ULift.up e))
       (stabilizer Circle x) := by
   have hS : stabilizer Circle (⟨x, mem_orbit_self x⟩ : orbit Circle x) = stabilizer Circle x :=
-    stabilizer_coe_orbit _
+    TauCeti.stabilizer_orbit_coe _
   have : Finite (stabilizer Circle (⟨x, mem_orbit_self x⟩ : orbit Circle x)) := hS ▸ ‹_›
   exact (IsQuotientCoveringMap.subgroup_congr _ _ _ _ hS).1
     (isQuotientCoveringMap_of_isPretransitive (orbit Circle x) _)

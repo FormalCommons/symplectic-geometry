@@ -658,7 +658,7 @@ private theorem bijective_lift_loop_of_nonempty [Nonempty ι] :
   have he (k : ι) := (exists_mulEquiv_member hδ hc k).choose_spec
   have hEc (z : spine c δ) : (E.toFun z : ℂ) = z := by simp [E, spineHomotopyEquiv]
   have hE : (E.toFun spineBase : ℂ) = -I := (hEc _).trans coe_spineBase
-  let Φ := MulEquiv.ofBijective _ (E.fundamentalGroup_map_bijective spineBase)
+  let Φ := E.fundamentalGroupMulEquiv spineBase
   let D : Path (⟨0, zero_mem_compl_range h0⟩ : ↥(range fun i ↦ (c i : ℂ))ᶜ)
       (E.toFun spineBase) :=
     ((Path.segment (0 : ℂ) (-I)).cast rfl hE).codRestrict fun t ↦ by
@@ -684,7 +684,8 @@ private theorem bijective_lift_loop_of_nonempty [Nonempty ι] :
     simp only [FreeGroup.lift_apply_of, MulEquiv.coe_toMonoidHom, MulEquiv.trans_apply, ψ,
       freeGroupEquivCoprodI_apply, MulEquiv.coprodICongr_apply_of,
       TauCeti.FreeGroup.mulEquivIntOfUnique_of, hk, hv,
-      Φ, MulEquiv.ofBijective_apply, TauCeti.FundamentalGroup.map_fromPath,
+      Φ, ContinuousMap.HomotopyEquiv.fundamentalGroupMulEquiv_apply,
+      TauCeti.FundamentalGroup.map_fromPath,
       FundamentalGroup.fundamentalGroupMulEquivOfPath_symm_fromPath_mk]
     congr 2
     ext t
