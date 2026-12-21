@@ -143,8 +143,6 @@ in that universe; every curve of the source is isomorphic to one of them.
   curves and arrows of the map groupoid.
 * `SymplecticGeometry.StableMap.image_transversePoints_comp`: a surjective map `g` carries the
   points that `u ∘ g` sends into a divisor onto those that `u` sends into it.
-* `SymplecticGeometry.StableMap.image_transversePoints_of_mem_isotropy`: an automorphism of the
-  curve that intertwines the map keeps the set of points sent into a divisor.
 
 ## References
 
@@ -711,18 +709,6 @@ of points that `u` sends into it. -/
 theorem image_transversePoints_comp {α β : Type*} {u : β → M} {g : α → β}
     (hg : Function.Surjective g) : g '' transversePoints (u ∘ g) D = transversePoints u D := by
   rw [transversePoints_comp, Set.image_preimage_eq _ hg]
-
-/-- An automorphism of a marked nodal curve that intertwines a map `u` maps the set of points
-that `u` sends into a divisor onto itself. -/
-theorem image_transversePoints_of_mem_isotropy {e : AuxiliaryAut 𝓘(ℂ) ∞ m}
-    (he : e ∈ AuxiliaryAut.isotropy 𝓘(ℂ) ∞ m u) :
-    ⇑e '' transversePoints u D = transversePoints u D := by
-  have h := AuxiliaryAut.mem_isotropy_iff_forall.mp he
-  ext z
-  refine ⟨?_, fun hz ↦ ⟨e.symm z, ?_, AuxiliaryIso.apply_symm_apply _ z⟩⟩
-  · rintro ⟨w, hw, rfl⟩
-    rwa [mem_transversePoints, h]
-  · rwa [mem_transversePoints, ← h, AuxiliaryIso.apply_symm_apply]
 
 end Invariance
 

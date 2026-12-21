@@ -203,11 +203,18 @@ theorem energy_def :
       ∑ᶠ (v) (hv : v ∉ range x.domain.cylinders), x.sphereEnergy hv :=
   (rfl)
 
-/-- **The energy of a Floer trajectory is nonnegative.** -/
-theorem energy_nonneg : 0 ≤ x.energy := by
+/-- **The energy of a cylinder is at most the energy of the trajectory**, since the energies of
+the other cylinders and of the spheres are nonnegative. -/
+theorem cylinderEnergy_le_energy (i : Fin (x.domain.length + 1)) :
+    x.cylinderEnergy i ≤ x.energy := by
   rw [energy_def]
-  exact add_nonneg (Finset.sum_nonneg fun i _ ↦ x.cylinderEnergy_nonneg i)
+  exact le_add_of_le_of_nonneg
+    (Finset.single_le_sum (fun j _ ↦ x.cylinderEnergy_nonneg j) (Finset.mem_univ i))
     (finsum_nonneg fun v ↦ finsum_nonneg fun hv ↦ x.sphereEnergy_nonneg hv)
+
+/-- **The energy of a Floer trajectory is nonnegative.** -/
+theorem energy_nonneg : 0 ≤ x.energy :=
+  (x.cylinderEnergy_nonneg 0).trans (x.cylinderEnergy_le_energy 0)
 
 /-! ### The energy identity -/
 
