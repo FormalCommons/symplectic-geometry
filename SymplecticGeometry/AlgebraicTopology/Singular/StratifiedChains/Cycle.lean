@@ -215,12 +215,10 @@ theorem exists_stratifiedCycle (h : TauCeti.IsCellLike σ dim) {B : Set M}
           homologyMap (((TopPair.singularChainComplexFunctor C).map
             (X := (L.restrictPreimage (Iio t)).line
               (DimStep.of (fun s : Iio t ↦ dim s) ((Iio t).restrictPreimage σ p')).stratum)
-            ((L.coboundaryPath P).hom ≫ e t htd)).app _) j := by
-      rw [← homologyMap_comp, ← homologyMap_comp, pointStratumChainsRestrictPreimageIso_def]
-      exact congrArg (homologyMap · j)
-        (stratumChainsRestrictPreimageIso_inv_comp_singularChainComplexFunctor_map_app
-          (IsLowerSet.Iio t) p' ((Iio t).restrictPreimage σ p')
-          ((L.coboundaryPath P).hom ≫ e t htd)).symm
+            ((L.coboundaryPath P).hom ≫ e t htd)).app _) j :=
+      -- The line is written through `DimStep.of`, whose `stratum` is the stratum of `p'` itself.
+      homologyMap_map_app_comp_homologyMap_stratumChainsRestrictPreimageIso_inv
+        (IsLowerSet.Iio t) p' L ((L.coboundaryPath P).hom ≫ e t htd) j
     rw [
       c.stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPointComplSingularChains
         p' L h hM hpB htd e he (i := n) (by change (n : ℤ) + 1 = dim t - dim (σ p); omega) j,
@@ -359,11 +357,10 @@ theorem exists_stratifiedCycle_of_mem (h : TauCeti.IsCellLike σ dim) {B : Set M
         homologyMap (((TopPair.singularChainComplexFunctor C).map
           (X := (L.restrictPreimage T).line
             (DimStep.of (fun s : T ↦ dim s) (T.restrictPreimage σ p')).stratum)
-          ((L.coboundaryPath P).hom ≫ f t' hs)).app _) j := by
-    rw [← homologyMap_comp, ← homologyMap_comp, pointStratumChainsRestrictPreimageIso_def]
-    exact congrArg (homologyMap · j)
-      (stratumChainsRestrictPreimageIso_inv_comp_singularChainComplexFunctor_map_app
-        hT p' (T.restrictPreimage σ p') ((L.coboundaryPath P).hom ≫ f t' hs)).symm
+          ((L.coboundaryPath P).hom ≫ f t' hs)).app _) j :=
+    -- The line is written through `DimStep.of`, whose `stratum` is the stratum of `p'` itself.
+    homologyMap_map_app_comp_homologyMap_stratumChainsRestrictPreimageIso_inv hT p' L
+      ((L.coboundaryPath P).hom ≫ f t' hs) j
   rw [stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToHomotopyCofiber L d h hM
     e f hT hTB p' he hef hf hM' (notMem_empty p') hi' j]
   -- The map of `σ ⁻¹' T` into its relative chains, written through the singular chain complex.
