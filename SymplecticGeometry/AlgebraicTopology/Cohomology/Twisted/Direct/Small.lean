@@ -574,8 +574,7 @@ restricting the cochains of `X` with values in `L` to the cochains on `U`-small 
 quasi-isomorphism. -/
 theorem quasiIso_cochainComplexToSmallOfFamily (hU : ∀ i, IsOpen (U i))
     (hcov : ⋃ i, U i = Set.univ) : QuasiIso (cochainComplexToSmallOfFamily L U) := by
-  let F :=
-    (ModuleCat.restrictScalars (algebraMap ℤ R)).mapHomologicalComplex (ComplexShape.up ℕ)
+  let F := forgetCochains.{u, max u v w} R
   let e := pathChainLinearYonedaObjIso.{u, v, w} (R := R) (𝟭 (FundamentalGroupoid X)) L
   -- `p` is the restriction to small cochains, read on maps out of the path-class chains, and `q`
   -- is the restriction of those maps to the small path-class chains.

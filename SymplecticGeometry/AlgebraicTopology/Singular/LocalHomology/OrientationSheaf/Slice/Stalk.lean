@@ -64,7 +64,13 @@ through the product chart on the open set `W' ⊆ F × C°` of the pairs `(u, y)
 `W`, which the twisted slice isomorphism uses: at a point `y` of `C°` in the source of `e`, the
 map of local homology of that product chart is excision along `W' ⊆ F × C°`, the map induced by
 `id × Subtype.val : F × C° → F × C`, the change of degree and `localHomologyProductChartIso`
-(`SymplecticGeometry.IsNormalSliceChart.localHomologyMap_productChartInteriorSlice`).
+(`SymplecticGeometry.IsNormalSliceChart.localHomologyMap_productChartInteriorSlice`). Read this
+way, the stalk isomorphism sends the class that the product chart on `W'` makes of the cross
+product `l × c` of `l ∈ k ⊗ o_F` with `c ∈ Hₐ(C°, C° ∖ {y})` to `l ⊗ c`, with `c` read in the
+stalk of the orientation sheaf of `C`
+(`SymplecticGeometry.IsNormalSliceChart.orientationSheafStalkEquiv_productChartInteriorSlice`);
+the proof moves `id × Subtype.val` across the cross product
+(`SymplecticGeometry.localHomologyMap_subtypeVal_comp_orientationLineCross`).
 
 The isomorphism does not depend on the normal slice chart: two normal slice charts `e` and `e₂`
 of `(ν, C)` with `x` in both sources give the same isomorphism
@@ -425,6 +431,8 @@ theorem localHomologyProductChartIso_eq (x : C) (hx : (x : T) ∈ e.source)
 
 end ChartIndependence
 
+section Stalk
+
 variable [T2Space T] [ChartedSpace H' C]
 
 /-- **The stalk isomorphism of a normal slice chart.** At a point `x` of `C` in the source of the
@@ -503,6 +511,77 @@ theorem orientationSheafStalkEquiv_eq {e₂ : OpenPartialHomeomorph T (F × H')}
       he₂.orientationSheafStalkEquiv k x hx₂ hxT hxC := by
   rw [orientationSheafStalkEquiv, orientationSheafStalkEquiv,
     he.localHomologyProductChartIso_eq k he₂ x hx hx₂ hxT]
+
+end Stalk
+
+/-- **The stalk isomorphism of a normal slice chart, read through the product chart over `C°`.**
+Let `ν` be a normal coordinate of `C`, give `C` the charts `IsNormalCoordinate.chartedSpace`, and
+let `y` be a point of the manifold interior `C°` whose image in `T` lies in the source of `e` and
+in the manifold interior `T°`. For `l ∈ k ⊗ o_F` and `c ∈ Hₐ(C°, C° ∖ {y}; k)`, `a = dim E'`, take
+the cross product `l × c` in `H_(b+a)(F × C°, F × C° ∖ {(0, y)}; k)`
+(`SymplecticGeometry.orientationLineCross`), change its degree to `n = dim E = b + a`, pull it
+back by the inverse of excision to the open set `W' ⊆ F × C°` of
+`SymplecticGeometry.IsNormalSliceChart.productChartInteriorSource`, carry it to
+`Hₙ(T°, T° ∖ {y}; k)` by the product chart `W' → T°`
+(`SymplecticGeometry.IsNormalSliceChart.productChartInteriorSlice`), and read the result in
+the stalk at `y` of the orientation sheaf of `T`
+(`SymplecticGeometry.orientationSheafInteriorStalkIso`). Then
+`SymplecticGeometry.IsNormalSliceChart.orientationSheafStalkEquiv` sends it to `l ⊗ c'`, where
+`c'` is the element of the stalk at `y` of the orientation sheaf of `C` that corresponds to `c`
+under `SymplecticGeometry.orientationSheafInteriorStalkIso`. -/
+theorem orientationSheafStalkEquiv_productChartInteriorSlice [T2Space T]
+    (h : IsNormalCoordinate I I' ν C)
+    (y : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace)
+    (hx : ((y : C) : T) ∈ e.source) (hxT : ((y : C) : T) ∈ I.interior T) :
+    letI := h.chartedSpace
+    haveI : Nonempty C := ⟨y⟩
+    ∀ (hy : ((0 : F), y) ∈ productChartInteriorSource h he)
+      (h₂ : productChartInteriorSlice h he ⁻¹' {(⟨y, hxT⟩ : I.interior T)} ⊆
+        {(⟨((0 : F), y), hy⟩ : productChartInteriorSource h he)})
+      (l : k ⊗[ℤ] orientationModule F)
+      (c : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y} : Set (I'.interior C))
+        (finrank ℝ E')),
+      he.orientationSheafStalkEquiv k y hx hxT y.property
+          ((orientationSheafInteriorStalkIso k T I ⟨y, hxT⟩).inv
+            (localHomologyMap (ModuleCat.of k k) (productChartInteriorSlice h he) h₂ (finrank ℝ E)
+              ((localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+                  (productChartInteriorSource h he).isOpenEmbedding' ⟨((0 : F), y), hy⟩
+                  (finrank ℝ E)).inv
+                (eqToHom (congrArg (localHomology (ModuleCat.of k k)
+                    ({((0 : F), y)} : Set (F × I'.interior C))) (he.finrank_eq_add hx).symm)
+                  (orientationLineCross k F y (finrank ℝ E') (l ⊗ₜ c)))))) =
+        l ⊗ₜ (orientationSheafInteriorStalkIso k C I' y).inv c := by
+  let := h.chartedSpace
+  have : Nonempty C := ⟨y⟩
+  intro hy h₂ l c
+  have h₁ : ((ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal (I'.interior C))) ⁻¹'
+      {((0 : F), (y : C))} ⊆ {((0 : F), y)} :=
+    Set.preimage_prodMap_singleton_subset (fun _ h ↦ h)
+      fun _ h ↦ Subtype.ext (Set.mem_singleton_iff.1 h)
+  have hmap := he.localHomologyMap_productChartInteriorSlice k h y hx hxT hy h₁ h₂
+  have hcross := LinearMap.congr_fun
+    (localHomologyMap_subtypeVal_comp_orientationLineCross k F (I'.interior C) y (finrank ℝ E'))
+    (l ⊗ₜ c)
+  have hdeg := (eqToHom_naturality (fun d ↦ localHomologyMap (ModuleCat.of k k)
+    ((ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal (I'.interior C))) h₁ d)
+    (he.finrank_eq_add hx).symm).symm
+  rw [orientationSheafStalkEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
+    Iso.toLinearEquiv_apply, Iso.trans_hom, Iso.symm_hom, ConcreteCategory.comp_apply,
+    Iso.inv_hom_id_apply, hmap]
+  -- cancel excision along `W'` and the product chart isomorphism, and move `id × Subtype.val`
+  -- across the change of degree
+  simp only [← ConcreteCategory.comp_apply, Category.assoc, Iso.inv_hom_id_assoc]
+  rw [reassoc_of% hdeg, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, Iso.hom_inv_id,
+    Category.comp_id]
+  -- move `id × Subtype.val` across the cross product, and cancel the cross product
+  simp only [LinearMap.comp_apply, LinearMap.lTensor_tmul] at hcross
+  rw [hcross, ← coe_orientationLineCrossEquiv, LinearEquiv.symm_apply_apply,
+    TensorProduct.congr_tmul, LinearEquiv.refl_apply]
+  -- on the second factor, `orientationSheafStalkIsoOfMemInterior` is
+  -- `orientationSheafInteriorStalkIso` followed by `Subtype.val_*`
+  congr 1
+  rw [LinearEquiv.symm_apply_eq, Iso.toLinearEquiv_apply, orientationSheafStalkIsoOfMemInterior_hom,
+    ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
 
 end IsNormalSliceChart
 

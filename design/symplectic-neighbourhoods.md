@@ -27,8 +27,35 @@ need not be second countable.
 
 ## What exists, and what the part adds
 
-Tau Ceti has the pointwise and local ingredients. It has none of the
-theorems about a neighbourhood of a whole submanifold.
+Tau Ceti has the pointwise and local ingredients. Among its theorems about
+a neighbourhood of a whole submanifold, the three below are the ones that
+match the part's milestones (paths under
+`Geometry/Symplectic/Lagrangian/Embedding/`). The library's theorems that
+each is compared with are in the namespace
+`TauCeti.SmoothTwoForm.IsNondegenerate`.
+
+- Weinstein's theorem
+  `TauCeti.SmoothTwoForm.IsSymplectic.exists_diffeomorph_opens_cotangent_of_isLagrangianEmbedding`
+  (`Neighborhood.lean`), with `[T2Space M] [SecondCountableTopology M]` on
+  its one ambient manifold `M`, a map from a neighbourhood in `M` to one in
+  `T*L`. The library's `IsLagrangianMap.exists_symplectomorphism_cotangent`
+  goes the other way. Its condition on `dψ` along the zero section follows
+  from `ψ (0_q) = f q` by the chain rule, so the direction of the map is the
+  only difference.
+- The coisotropic theorem
+  `TauCeti.SmoothEmbedding.exists_diffeomorph_opens_of_isCoisotropicMap`
+  (`Coisotropic/Neighborhood.lean`), with `[SecondCountableTopology]` on
+  both ambient manifolds, for two embeddings of one `Q`. The library's `IsCoisotropicMap.exists_symplectomorphism_opens` takes
+  `φ : Q₀ ≃ₘ⟮J₀, J₁⟯ Q₁` between submanifolds on different models, and
+  `M₁` need not be second countable.
+- The symplectic theorem
+  `TauCeti.SmoothEmbedding.exists_diffeomorph_opens_mfderiv_eq_symplecticNormalExtension`
+  (`Symplectic/Neighborhood.lean`), with `[SecondCountableTopology]` on
+  both ambient manifolds and `[Nonempty Q]`. The library's
+  `HasSymplecticTangentImages.exists_symplectomorphism_opens` allows an
+  empty `Q₀`, and `M₁` need not be second countable.
+
+The part builds on these ingredients:
 
 - **Kernel foliations.** `TauCeti.SmoothForm.isInvolutiveDistribution_ker_bilinFormAt`
   (`Geometry/Manifold/TwoForm/Kernel.lean`) says that the kernel of a closed
@@ -62,9 +89,13 @@ theorems about a neighbourhood of a whole submanifold.
   (`Geometry/Symplectic/Lagrangian/Embedding/Symplectic/Normal.lean`); and the
   splitting `HasSymplecticTangentImages.isCompl` (`.../SymplecticTangent.lean`).
 - **Tubular neighbourhoods.** `TauCeti.SmoothEmbedding.exists_diffeomorph_normalBundle_subset`
-  (`Geometry/Manifold/TubularNeighborhood/Existence.lean`) controls nothing
-  about the derivative along the zero section. The Riemannian normal
-  exponential `normalExp` (`.../TubularNeighborhood/Riemannian/`) has the
+  (`Geometry/Manifold/TubularNeighborhood/Existence.lean`) gives a
+  diffeomorphism $\Phi$ of the normal bundle onto an open neighbourhood of
+  the image with $\Phi(0_x)=f(x)$, and states its derivative along the zero
+  section on vertical vectors: the normal class of $d\Phi_{0_x}(v)$ is
+  $c(x)\,v$, with $c>0$. The Riemannian
+  normal exponential `normalExp` (`.../TubularNeighborhood/Riemannian/`)
+  has the
   derivative `mfderiv_normalExp_zeroSection_apply`, $(u,v)\mapsto
   df(u)+\operatorname{rep}(v)$, and is a partial diffeomorphism near the zero
   section (`exists_partialDiffeomorph_normalExp_subset`). For any map near a
@@ -76,10 +107,9 @@ theorems about a neighbourhood of a whole submanifold.
 - **Moser.** Tau Ceti's relative Moser theorem
   `TauCeti.SmoothTwoForm.exists_diffeomorph_opens_of_eq_along`
   (`Geometry/Symplectic/Manifold/RelativeMoser.lean`) gives a diffeomorphism
-  of neighbourhoods with derivative the identity along the submanifold, but
-  only for `[CompactSpace Q]`. The non-compact theorem is the milestone
-  *Relative Moser theorem with prescribed first derivative* of *Moser
-  isotopy* (`Geometry/Symplectic/Moser/Relative.lean`).
+  of neighbourhoods with derivative the identity along the submanifold, for
+  any `Q`. It is the milestone *Relative Moser theorem with prescribed first
+  derivative*.
 - **Local results.** The pointwise relative Darboux theorem
   `TauCeti.SmoothTwoForm.exists_partialDiffeomorph_fix_immersion_mpullback_eq`
   (`Geometry/Symplectic/Manifold/RelativeDarboux.lean`), and the Darboux
@@ -108,7 +138,10 @@ the charts. The second is a smooth construction of the linear
 symplectomorphism along the submanifold. The third is a diffeomorphism of
 neighbourhoods with a prescribed derivative along the submanifold. The last
 is one comparison theorem for submanifolds whose restricted form has
-constant rank, of which the four neighbourhood milestones are corollaries.
+constant rank, of which the symplectic, isotropic and coisotropic
+neighbourhood milestones are corollaries. The Lagrangian milestone comes from
+Tau Ceti's
+`TauCeti.SmoothTwoForm.IsSymplectic.exists_diffeomorph_opens_cotangent_of_isLagrangianEmbedding`.
 
 ## Decisions
 
@@ -116,7 +149,7 @@ constant rank, of which the four neighbourhood milestones are corollaries.
 *Symplectic vector bundles* the part waits for. The answer comes from the
 following choices.
 
-- **One theorem behind the four neighbourhood theorems.** Each of the four
+- **One theorem behind three of the neighbourhood theorems.** Each of the four
   types has a restricted form $\sigma=f^*\omega$ of constant rank: rank
   $\dim Q$ for a symplectic submanifold, $0$ for an isotropic or Lagrangian
   one, and corank the codimension for a coisotropic one. Write
@@ -132,7 +165,7 @@ following choices.
   df_0=df_1$, and $d\psi(v)-L(v)\in W_1$ for $v\in W_0^\omega$, that is,
   $d\psi$ induces the same map as $L$ on the reduced normal spaces. A
   diffeomorphism $\varphi:Q_0\to Q_1$ of the milestones enters as
-  `f₁ := f₁' ∘ φ`. For the Lagrangian and coisotropic theorems $W^\omega=K$
+  `f₁ := f₁' ∘ φ`. For the coisotropic theorem $W^\omega=K$
   and $L=0$. For the symplectic theorem $L$ is $\Phi$ read through the
   symplectic normal representatives. For the isotropic theorem $L$ is the
   datum itself (next point).
@@ -207,15 +240,14 @@ following choices.
   `IsCoisotropicMap`). Tau Ceti's `...Embedding` structures are equivalent
   for a smooth embedding (`is…Embedding_iff_of_isSmoothEmbedding`).
   *Properly embedded* is `IsClosed (Set.range f)`. `Tubular.lean` does not
-  need it, since the relative Moser theorem of *Moser isotopy* assumes no
+  need it, since Tau Ceti's relative Moser theorem assumes no
   closed image; the theorems never assume it of $f_1$, and the symplectic and
   Lagrangian theorems not of $f_0$ either.
-- **The relative Moser theorem that the part uses.** `Tubular.lean` needs
-  the milestone *Relative Moser theorem with prescribed first derivative*
-  in the form of Tau Ceti's `exists_diffeomorph_opens_of_eq_along`, without
-  `[CompactSpace Q]`. Its Lean name and
-  exact form are for `design/moser-isotopy.md` to fix; issue 6 below uses
-  whatever that file gives.
+- **The relative Moser theorem that the part uses.** `Tubular.lean` uses
+  Tau Ceti's
+  `TauCeti.SmoothTwoForm.exists_diffeomorph_opens_mfderiv_eq_of_eval₂_eq`,
+  the relative Moser theorem with a prescribed differential, which assumes
+  no `[CompactSpace Q]`.
 
 ## Departures from `DESIGN.md`
 
@@ -257,8 +289,8 @@ and two rows of its milestone table.
   - The `IsEmpty` instance of `⊥ : Opens X` is Tau Ceti's
     `TopologicalSpace.Opens.isEmpty_bot`, in `TauCeti/Topology/Sets/Opens.lean`.
 - `Lagrangian.lean` no longer uses *Cotangent bundles* or
-  `normalBundleDiffeomorphOfIsLagrangianMap`, since the comparison theorem
-  needs only that the zero section is Lagrangian. The part therefore no
+  `normalBundleDiffeomorphOfIsLagrangianMap`, since it takes the chart from
+  Tau Ceti's Weinstein theorem. The part therefore no
   longer builds on *Cotangent bundles*. No open issue has a blocker that
   this changes: #476 is blocked only by its design issue.
 - This part adds nothing to `Analysis/Calculus/DifferentialForm/LieDeriv.lean`:
@@ -514,10 +546,11 @@ The second half of the common step of `DESIGN.md`. Namespace
   symplectomorphism, now with `ψ` also pulling the restriction of `ω₁` back
   to that of `ω₀` (in the form of `exists_diffeomorph_opens_of_eq_along`).
   Route: the first theorem gives `ψ'`, with `ψ'^*ω₁` and `ω₀` equal on
-  $TM_0$ along `f₀`. The relative Moser theorem of *Moser isotopy*, applied
-  on `U₀` along `f₀.codRestrict U₀` (Tau Ceti's `codRestrict`), gives `χ`
-  with derivative the identity along `f₀`; then `ψ = ψ' ∘ χ`. This is the
-  place where the errata's derivative conclusion
+  $TM_0$ along `f₀`. Read through `liftOpens` as a partial
+  diffeomorphism from `M₀` to `M₁`, `ψ'` is the input of Tau Ceti's
+  `TauCeti.SmoothTwoForm.exists_diffeomorph_opens_mfderiv_eq_of_eval₂_eq`,
+  which corrects it to `ψ` with the same derivative along `f₀`. This is
+  the place where the errata's derivative conclusion
   [McDuffSalamon2019Errata] enters.
 
 ### `Geometry/Symplectic/Neighborhood/Basic.lean`
@@ -575,11 +608,10 @@ the milestone. For a Lagrangian `f : SmoothEmbedding J I ∞ L M`:
 `ψ : U ≃ₘ V` with `ψ ⟨zeroSection _ _ q, _⟩ = ⟨f q, _⟩` and `ψ` pulling the
 restriction of `ω` back to the restriction of
 `TauCeti.CotangentBundle.symplecticForm J L`, which is
-$-d\lambda_{\mathrm{can}}$, the page's sign. Route: the comparison theorem
-for `f₀ = Bundle.zeroSectionSmoothEmbedding` (Lagrangian by Tau Ceti's
-`TauCeti.CotangentBundle.isLagrangianMap_zeroSection`) and `f₁ = f`, with `L = 0`. Both restricted
-forms are `0`. The dimensions agree by Tau Ceti's
-`IsLagrangianMap.two_mul_finrank`. Milestone:
+$-d\lambda_{\mathrm{can}}$, the page's sign. Route: the inverse of the map that Tau
+Ceti's
+`TauCeti.SmoothTwoForm.IsSymplectic.exists_diffeomorph_opens_cotangent_of_isLagrangianEmbedding`
+gives, which holds for noncompact `L`. Milestone:
 *Lagrangian neighbourhood theorem*.
 
 ### `Geometry/Manifold/SmoothEmbedding/Diffeomorph.lean`
@@ -699,9 +731,8 @@ four theorems share.
 
 ## What the part uses
 
-- From *Moser isotopy*: `Relative.lean`, `Geometry/Manifold/DifferentialForm/Opens.lean` and
-  `Geometry/Symplectic/Manifold/TwoForm.lean`, only in `Tubular.lean`, and `Opens.lean`
-  also in `Symplectic.lean`.
+- From *Moser isotopy*: `Geometry/Manifold/DifferentialForm/Opens.lean`, in
+  `Symplectic.lean`.
 - From *Liouville structures*: `Geometry/Manifold/MFDeriv/Opens.lean`
   (`mdifferentiable_subtypeVal`), in `CharacteristicFoliation.lean`.
 - From *Symplectic vector bundles*:
@@ -723,8 +754,7 @@ four theorems share.
   `LinearAlgebra/Symplectic/Standard/Basic.lean`, in `AdaptedDarboux.lean`;
   `StdSpace` also in `CharacteristicFoliation.lean`.
 - *Cotangent bundles* is not used: `Lagrangian.lean` needs only Tau Ceti's
-  `symplecticForm` and `isLagrangianMap_zeroSection`, because the comparison
-  theorem replaces the zero-section splitting.
+  Weinstein theorem.
 - Tau Ceti and Mathlib, as listed in *What exists, and what the part adds*.
 
 ## Building issues

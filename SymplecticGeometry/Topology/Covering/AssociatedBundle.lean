@@ -18,7 +18,7 @@ point `y : E` this identification is a single continuous linear equivalence from
 (`IsQuotientCoveringMap.exists_associatedSectionEquiv_apply_eq`).
 
 The proof follows that of Tau Ceti's
-`IsQuotientCoveringMap.associatedSectionEquiv_apply_eq_zero_iff`.
+`IsQuotientCoveringMap.automorphySectionEquiv_apply_eq_zero_iff`.
 -/
 
 public section
@@ -39,8 +39,8 @@ theorem exists_associatedSectionEquiv_apply_eq (y : E) :
     ∃ L : (hp.associatedCore ρ).Fiber (p y) ≃L[𝕜] F, ∀ σ,
       (hp.associatedSectionEquiv ρ σ : E → F) y = L (σ (p y)) := by
   have hy : p y ∈ ((hp.associatedCore ρ).localTriv y).baseSet := by
-    rw [associatedCore_localTriv_baseSet]
-    exact hp.isLocalHomeomorph.apply_self_mem_localInverseAt_source
+    rw [← VectorBundleCore.baseSet_at]
+    exact hp.mem_associatedCore_baseSet_self ρ y
   exact ⟨((hp.associatedCore ρ).localTriv y).continuousLinearEquivAt 𝕜 (p y) hy, fun σ ↦ by
     rw [associatedSectionEquiv_apply_coe,
       Trivialization.apply_eq_prod_continuousLinearEquivAt 𝕜 _ _ hy]⟩

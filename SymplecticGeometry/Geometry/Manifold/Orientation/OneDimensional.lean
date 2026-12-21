@@ -29,7 +29,7 @@ orientation, is a compact connected oriented one-manifold without boundary, whic
 
 Applied to the boundary of a compact surface with the boundary orientation
 `TauCeti.boundaryOrientation`, this gives the family of boundary loops that
-`TauCeti.Manifold.Orientation.boundaryMaslovIndex_restrict_eq_sum` and
+`TauCeti.Manifold.Orientation.boundaryMaslovIndex_interior_eq_sum` and
 `TauCeti.Manifold.Orientation.exists_extension_iff_sum_maslovIndex_eq_zero` take as hypotheses.
 
 ## Main results
@@ -102,7 +102,7 @@ finitely many circles run through positively: there are a finite type `κ` and o
 `φ i : Circle → ∂S` with pairwise disjoint ranges covering `∂S`, each preserving orientation from
 `circleOrientation` to the boundary orientation `boundaryOrientation o` at every point. These are
 the hypotheses on the boundary loops of
-`TauCeti.Manifold.Orientation.boundaryMaslovIndex_restrict_eq_sum`. -/
+`TauCeti.Manifold.Orientation.boundaryMaslovIndex_interior_eq_sum`. -/
 theorem exists_circle_parametrization_boundary_isOrientationPreservingAt
     (o : Manifold.Orientation (𝓡∂ 2) S (Fin 2)) :
     ∃ (κ : Type u) (_ : Fintype κ) (φ : κ → C(Circle, (𝓡∂ 2).boundary S)),

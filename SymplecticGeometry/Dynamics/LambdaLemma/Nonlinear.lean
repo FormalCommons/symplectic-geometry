@@ -12,7 +12,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # The graph transform of the nonlinear λ-lemma
 
 This file is a part of Tau Ceti's file `TauCeti/Dynamics/LambdaLemma/Nonlinear.lean`, as of the
-commit `ee9a02b7a0` of Tau Ceti, the version that this library is pinned to. It contains the
+commit `ee9a02b7a0` of Tau Ceti, from which it was copied. It contains the
 steps of the proof of Tau Ceti's λ-lemma
 `TauCeti.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`, and not that theorem
 itself, which the library takes from Tau Ceti:

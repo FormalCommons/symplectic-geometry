@@ -210,19 +210,13 @@ theorem perturbation_mem_relativeFormsVanishingNear (e : α.E) :
       α.chart.family.relativeFormsVanishingNear I M (α.chart.family.nodes ∪ α.chart.markSet) :=
   (CurveChart.mem_perturbationForms_iff.mp (α.perturbation e).property).2
 
-/-- **The perturbation is equivariant**: if `f` is the map of the smooth locus of the chart
-induced by `γ`, and `w` is the image under the differential of `f` of a vertical vector `v` at
-`y`, then the perturbation of `ρ γ e` takes at `(f y, x)` the value on `w` that the perturbation
-of `e` takes at `(y, x)` on `v`. -/
-theorem perturbation_apply_eq (γ : α.Γ) {f : α.chart.Y → α.chart.Y}
-    (hf : ∀ y, α.chart.family.incl (f y) = γ • α.chart.family.incl y) (e : α.E) {y : α.chart.Y}
-    (x : M) {v : α.chart.family.verticalSpace y} {w : α.chart.family.verticalSpace (f y)}
-    (hw : (w : TangentSpace (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) (f y)) =
-      mfderiv (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ))
-        (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) f y v) :
-    (α.perturbation (α.ρ γ e) : α.chart.family.RelativeForms I M) (f y, x) w =
-      (α.perturbation e : α.chart.family.RelativeForms I M) (y, x) v :=
-  α.isEquivariant_perturbation γ e f hf y x v w hw
+/-- **The perturbation is equivariant**: every `γ` in the group of the datum carries the
+perturbation of `e` to the perturbation of `α.ρ γ e` (`CurveChart.IsInvariantPair`). -/
+theorem isInvariantPair_perturbation (γ : α.Γ) (e : α.E) :
+    α.chart.IsInvariantPair γ (α.perturbation e : α.chart.family.RelativeForms I M)
+      (α.perturbation (α.ρ γ e)) := by
+  simpa only [LinearMap.comp_apply, Submodule.subtype_apply] using
+    α.isEquivariant_perturbation γ e
 
 end Datum
 
@@ -554,9 +548,8 @@ theorem pullback_perturbation_trans_fibreIso (γ : α.Γ) (e : α.E)
     (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
     (z : Σ i, X i) :
     α.chart.pullback (α.perturbation (α.ρ γ e)).val (φ.trans (α.chart.fibreIso γ b)) u z =
-      α.chart.pullback (α.perturbation e).val φ u z := by
-  simpa only [LinearMap.comp_apply, Submodule.subtype_apply] using
-    α.isEquivariant_perturbation.pullback_trans_fibreIso γ e φ u z
+      α.chart.pullback (α.perturbation e).val φ u z :=
+  α.chart.pullback_trans_fibreIso γ (α.isInvariantPair_perturbation γ e) φ u z
 
 end StableMap.Datum
 

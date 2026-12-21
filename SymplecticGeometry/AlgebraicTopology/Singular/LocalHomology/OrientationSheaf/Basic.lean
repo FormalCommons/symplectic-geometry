@@ -283,18 +283,6 @@ theorem orientationSheaf_presheaf :
         (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E).obj.toPresheaf :=
   (rfl)
 
-/-- `orientationSheaf_def`, with the inclusion of the interior written as `Opens.inclusion'` of
-`I.interiorOpens M`: a bridge for the proofs that still use the `Opens` restriction API. -/
-theorem orientationSheaf_eq_pushforward_inclusion' :
-    orientationSheaf k M I =
-      haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
-      (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
-          (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj
-        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
-          (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E)) := by
-  -- `exact`: `Opens.inclusion'` of the interior is `ContinuousMap.subtypeVal` up to unfolding
-  exact orientationSheaf_def k M I
-
 /-- For an open `V ⊆ M` that contains the interior `M°`, the restriction to `V` of the orientation
 sheaf is the pushforward of its restriction to `M°` along the inclusion `M° → V`: the
 orientation sheaf is a pushforward from `M°`, and restricting it to `V` is pushing forward to
