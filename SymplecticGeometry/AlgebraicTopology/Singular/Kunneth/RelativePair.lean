@@ -56,14 +56,17 @@ it descends along the two quotient maps (`Homotopy.descCokernel₂`).
   `TopPair.singularChainComplexπOfSubset`, whose sources are the chains of the spaces.
   `TopCat.singularChainComplexπOfSubset_tensorHom_id_shuffleRel` restates Tau Ceti's lemma for
   `TopCat.shuffleRel` in the same way.
-* `TopCat.singularHomologyCrossRelPair_naturality`: naturality in maps of pairs on both sides.
+* `TopCat.singularHomologyCrossRelPair_naturality`: naturality in maps of pairs on both sides,
+  which is Tau Ceti's `TopCat.homologyCross_comp_homologyMap_shufflePair_naturality` written with
+  `TopCat.singularHomologyCrossRelPair_def`.
 * `TopCat.singularHomologyCrossRelPair_coefficient_naturality`: naturality in the two coefficient
   objects, from Tau Ceti's `TopCat.shufflePair_coefficient_naturality`.
 
-The proofs adapt that of `TopCat.singularHomologyCrossRel_naturality` (Tau Ceti,
+The proof of the coefficient naturality adapts that of
+`TopCat.singularHomologyCrossRel_naturality` (Tau Ceti,
 `TauCeti/AlgebraicTopology/Singular/Kunneth/Relative.lean`) from the relative shuffle map
-`TopCat.shuffleRel` to the shuffle map of a product of pairs. The coefficient naturality adapts
-Tau Ceti's `TopCat.singularHomologyCross_coefficient_naturality`
+`TopCat.shuffleRel` to the shuffle map of a product of pairs. It also adapts Tau Ceti's
+`TopCat.singularHomologyCross_coefficient_naturality`
 (`TauCeti/AlgebraicTopology/Singular/CrossProduct.lean`) to pairs, through the characterization
 of `TopCat.shufflePair` as in `TopCat.shufflePair_naturality`.
 
@@ -266,11 +269,8 @@ theorem singularHomologyCrossRelPair_naturality {X' Y' : TopCat.{w}} {A' : Set X
           singularHomologyCrossRelPair X' Y' A' B' R S p q n h =
       singularHomologyCrossRelPair X Y A B R S p q n h ≫ TopPair.singularHomologyMap
         (TopPair.ofSubsetMap (f ⊗ₘ g) (mapsTo_tensorHom_preimage_union f g hf hg)) (R ⊗ S) n := by
-  rw [singularHomologyCrossRelPair_def, singularHomologyCrossRelPair_def, Category.assoc,
-    TopPair.singularHomologyMap, ← homologyMap_comp, ← shufflePair_naturality, homologyMap_comp]
-  -- `homologyCross_naturality` writes the tensor product of chain maps as
-  -- `HomologicalComplex.tensorHom`, which is `⊗ₘ` only up to unfolding the monoidal structure
-  exact homologyCross_naturality_assoc _ _ p q n h _
+  rw [singularHomologyCrossRelPair_def, singularHomologyCrossRelPair_def, Category.assoc]
+  exact homologyCross_comp_homologyMap_shufflePair_naturality X Y A B R S p q n h f hf g hg
 
 section Coefficients
 
