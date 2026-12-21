@@ -3182,8 +3182,13 @@ Palais1960.
 
 - **Kind:** `difference`.
 - **Where:** `4CBV7` *Thickened moduli spaces of Floer trajectories*,
-  statement `D7YBY@4`, the thickening data; [Pardon2016], Definition
-  10.3.1.
+  statement `D7YBY@4`, the thickening data; and, through the hypothesis
+  below, `PW3VE` *Hamiltonian Floer cohomology for closed symplectic
+  manifolds*, statement `6XYWZ@1`, `WYMZB` *The circle action for small
+  Hamiltonian functions*, statement `EZVVT@2`, `YK817` *Calculation of
+  Hamiltonian Floer cohomology*, statement `ZZGDX@1`, and `DJ9XR` *The Arnold
+  conjecture for nondegenerate Hamiltonian functions*, statement
+  `JBC45@1`; [Pardon2016], Definition 10.3.1 and Lemma 10.3.4.
 - **Difference:** the plan and the source take the perturbation
   $\lambda_\alpha$ of a Floer thickening datum with values in smooth
   sections of the relative $(0,1)$-forms, with values in $TM$, on the
@@ -3200,16 +3205,29 @@ Palais1960.
   chart is a smooth model of the universal curve with its action of
   $S_r$, but it is chosen by the datum, so the index set is larger than
   the source's; and the library does not show that such a chart exists
-  for each $r\ge1$, which the covering axiom needs. As for the
+  for each $r\ge1$, which the covering axiom needs. The design of
+  *Hamiltonian Floer cohomology* (`design/hamiltonian-floer-cohomology.md`,
+  Decision 11) therefore takes that existence as the hypothesis
+  `SymplecticGeometry.Floer.GenusZeroChartHypothesis`: for every
+  $r\ge1$ a chart as above that also has unfoldings
+  (`SymplecticGeometry.CurveChart.HasUnfoldings`), as the charts of the
+  covering axiom for stable maps do. It is an argument of
+  `SymplecticGeometry.Floer.trajectoryAtlas` and of every milestone
+  theorem that uses the atlas, so those theorems, the Arnold conjecture
+  among them, hold under it, where the source has no such hypothesis:
+  there the chart is the universal curve over
+  $\overline{\mathcal M}_{0,2+r}$, a complex manifold that it quotes,
+  which satisfies the hypothesis. As for the
   Gromov–Witten data (entry *Perturbations of the Gromov–Witten
   thickening data are not antilinear*), the values are all real linear
   maps from the tangent spaces of the fibres to $TM$, and the thickened
   equation uses their $J$-antilinear parts, which is the projection that
   the source makes in its Definition 10.3.2.
 - **Compared with:** [Pardon2016], read in the LaTeX source of the arXiv
-  e-print arXiv:1309.2370, Definitions 10.3.1 and 10.3.2; and the plan's
+  e-print arXiv:1309.2370, Definitions 10.3.1 and 10.3.2, Lemma 10.3.4
+  and the covering argument that follows it; and the plan's
   statement.
-- **Issue:** #21999.
+- **Issue:** #21999, #22018.
 
 ### Gromov compactness of stable maps is a hypothesis
 

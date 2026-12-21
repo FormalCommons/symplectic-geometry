@@ -248,6 +248,42 @@ part's design file once it is merged.
     `signedMorseCochainComplex` applies. That such a pair $(J,H_0)$ exists
     is a step of its own (`SmallHamiltonian/Existence.lean`): Tau Ceti has
     no existence theorem for Morse–Smale pseudo-gradients or metrics.
+11. **Global charts of genus-zero curves are a hypothesis.** A thickening
+    datum of *Floer trajectories* (`Floer.ThickeningDatum`, `Thickening/`)
+    carries a `CurveChart 0 2 r` whose group is identified with
+    `Equiv.Perm (Fin r)` and whose `classify` is onto. The covering axiom
+    (`Atlas.lean`) builds a datum at every stable trajectory, with an `r`
+    that the trajectory and its divisor decide, so it needs such a chart
+    for every `r ≥ 1`. Pardon takes it to be the universal curve
+    $\overline{\mathcal C}_{0,2+r}\to\overline{\mathcal M}_{0,2+r}$, a
+    complex manifold that he quotes. The library has these spaces only as
+    compact metrizable spaces (*Stable curves*), and its only chart of
+    curves, `threePointedSphereChart`, lies over a point, with three
+    ordered marks and no auxiliary one. A smooth structure on
+    $\overline{\mathcal M}_{0,2+r}$ and on its universal curve, with the
+    local model of a smoothed node at each node, is a construction of the
+    size of a part. As *Gromov–Witten atlas* does for the Deligne–Mumford
+    spaces, this part therefore takes the existence of the charts as a
+    `Prop`,
+    `Floer.GenusZeroChartHypothesis` (`Atlas.lean`): for every `r ≥ 1`
+    there are `c : CurveChart 0 2 r` and `e : c.Γ ≃* Equiv.Perm (Fin r)`
+    with `∀ γ b, (c.fibreIso γ b).perm = e γ`,
+    `Function.Surjective c.classify` and `c.HasUnfoldings`. The first three
+    are what `Floer.ThickeningDatum` asks of its chart. The last is needed
+    as in *Gromov–Witten atlas*: the regular locus varies `u`, and with it
+    the points where `u` meets the divisor, which are the auxiliary marks,
+    so the covering axiom needs the base point of the chart to move
+    smoothly with them at the trajectory it covers. All of it holds for
+    Pardon's universal curve with its action of $S_r$. The hypothesis is
+    an argument of `Floer.trajectoryAtlas` and of every declaration that
+    uses it, so also of the milestone theorems of `Basic.lean`,
+    `SmallHamiltonian.lean` (its fourth statement compares with this
+    atlas), `Calculation.lean` and `Floer/Arnold.lean`, and never a field of a
+    structure, so that a later construction of the charts discharges it
+    without changing a statement. Of the atlas, only the covering axiom
+    uses it; the data and the index sets stay those of *Floer
+    trajectories*. ERRATA entry: *Floer thickening data carry their own
+    chart of genus-zero curves*.
 
 ## Files
 
@@ -585,7 +621,12 @@ Definitions 10.2.1–10.2.3):
 The implicit atlas (Pardon, Definitions 10.3.1 and 10.3.2, Lemma 10.3.4,
 Theorem 10.3.5):
 
-- `Floer.trajectoryAtlas ω`: the thickened trajectories of *Floer
+- `Floer.GenusZeroChartHypothesis : Prop` (Decision 11): for every
+  `r ≥ 1`, a `CurveChart 0 2 r` with unfoldings, onto `classify`, and its
+  group identified with `Equiv.Perm (Fin r)` compatibly with the
+  permutations of `fibreIso`.
+- `Floer.trajectoryAtlas ω (h𝒞 : Floer.GenusZeroChartHypothesis)`: the
+  thickened trajectories of *Floer
   trajectories* (`Thickening/`) as an implicit atlas on
   `Floer.trajectoryDiagram ω`, in the sense of *Flow category diagrams*
   (`ImplicitAtlas.lean`), built on Tau Ceti's `TauCeti.ImplicitAtlas` as
@@ -597,8 +638,12 @@ Theorem 10.3.5):
   follows from it as for stable maps. Both are proved in this file, for
   the thickening data `Floer.ThickeningDatum` that *Floer trajectories*
   states itself in `Thickening/`; that part leaves the axioms of the
-  atlas to this one. Of *Gromov–Witten atlas*, the data take only the
-  curve charts, and this part nothing.
+  atlas to this one. The covering axiom takes the chart of the datum it
+  builds, for the number `r` of points where the trajectory meets the
+  divisor, from `Floer.GenusZeroChartHypothesis`; its unfoldings put the
+  trajectory in the regular footprint, as in `exists_datum_mem_footprint`
+  of *Gromov–Witten atlas*. Of *Gromov–Witten atlas*, the data take only
+  the curve charts, and this part only `CurveChart.HasUnfoldings`.
 - The openness and submersion axioms, from `Gluing/`.
 
 ### `Geometry/Symplectic/Floer/Cohomology/Gluing/`
@@ -820,7 +865,8 @@ second is the plan's "in particular".
   (`Trajectory/`, `Thickening/`) with their thickening data
   `Floer.ThickeningDatum`, the Gromov topology, Hausdorffness and
   compactness. Of *Gromov–Witten atlas* the part uses only the curve
-  charts of its thickening data.
+  charts of its thickening data and their unfoldings
+  (`CurveChart.HasUnfoldings`, `DeligneMumford.lean`).
 - Tau Ceti: implicit atlases (`Topology/ImplicitAtlas/`), the Floer
   analysis of Decision 2, periodic solutions and nondegenerate fixed
   points, small autonomous Hamiltonians, spherical classes, Betti numbers,
