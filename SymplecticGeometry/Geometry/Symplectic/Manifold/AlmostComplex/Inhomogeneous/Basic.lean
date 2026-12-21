@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
-import SymplecticGeometry.Topology.VectorBundle.Basic
 
 /-!
 # Domain-dependent hom sections along a moving base point
@@ -97,30 +96,26 @@ theorem contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp
 point `x` of `P` and read in the trivialization of the tangent bundle of `M` at `y₀`, is `Cⁿ` on
 the chart source at `y₀`. On that set the trivialization is the derivative of the extended chart
 at `y₀` (`TangentBundle.continuousLinearMapAt_trivializationAt`). It is the case `b = (x, ·)`,
-`zf = x`, `D = id` of `contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp`, after the
-trivialization at `x`, which undoes its inverse there. -/
+`zf = x`, `D = id` of `contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp`, where the inverse
+of the trivialization at `x`, taken over `x` itself, is the identity
+(`TauCeti.Manifold.symmL_trivializationAt_self`). -/
 theorem contMDiffOn_continuousLinearMapAt_comp_tangentHom
     (A : DomainDependentHomSection I M IP P n) (x : P) (y₀ : M) :
     ContMDiffOn (M' := EP →L[ℝ] E) I 𝓘(ℝ, EP →L[ℝ] E) n
       (fun y : M ↦ ((trivializationAt E (TangentSpace I) y₀).continuousLinearMapAt ℝ y).comp
         (A.tangentHom (x, y)))
       (chartAt H y₀).source := fun y hy ↦ by
-  set Tx := trivializationAt EP (TangentSpace IP) x
   -- With `D` constant at a fixed point, its reading in tangent coordinates is constant.
   have hD : ContMDiffAt I 𝓘(ℝ, EP →L[ℝ] EP) n (inTangentCoordinates IP IP (fun _ ↦ x)
       (fun y : M ↦ (x, y).1) (fun _ ↦ ContinuousLinearMap.id ℝ (TangentSpace IP x)) y) y := by
     simp +unfoldPartialApp only [inTangentCoordinates]
     exact contMDiffAt_const
-  have h := (A.contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp
-    (contMDiffAt_const.prodMk contMDiffAt_id) hD hy).clm_comp
-      (contMDiffAt_const (M' := EP →L[ℝ] EP) (c := Tx.continuousLinearMapAt ℝ x))
+  have h := A.contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp
+    (contMDiffAt_const.prodMk contMDiffAt_id) hD hy
   refine (h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y' ↦ ?_)).contMDiffWithinAt
-  -- The identity, after the inverse of the trivialization at `x`, undoes the trivialization.
-  simp only [id_eq, ContinuousLinearMap.id_comp]
-  -- `exact` rather than `rw`: the lemma matches the right side only up to the association of the
-  -- compositions and to the first factor of `(x, y')`, which is `x` by definition.
-  exact (Tx.comp_symmL_comp_continuousLinearMapAt
-    (FiberBundle.mem_baseSet_trivializationAt' x) _).symm
+  -- The source change, the inverse of the trivialization at `x` taken over `x`, is the identity.
+  ext v
+  exact congrArg _ (Manifold.symmL_trivializationAt_self (I := IP) x v).symm
 
 end TauCeti.DomainDependentHomSection
 
