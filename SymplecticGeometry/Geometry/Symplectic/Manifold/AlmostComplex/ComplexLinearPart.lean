@@ -39,7 +39,9 @@ the base set of that trivialization
 there `J` is read through Tau Ceti's `Bundle.Trivialization.almostComplexCoordinates`, which is
 smooth on that base set. More generally this holds for a family `L p : V → T_(f p) M` along a
 `Cⁿ` map `f : N → M`, on a set that `f` maps into that base set
-(`SmoothAlmostComplexStructure.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_comp`).
+(`SmoothAlmostComplexStructure.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_comp`),
+and at a point that `f` sends into that base set, where the family is `Cⁿ`
+(`SmoothAlmostComplexStructure.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp`).
 
 ## References
 
@@ -112,6 +114,37 @@ theorem contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_comp {V : T
   ext v
   simp [Trivialization.almostComplexCoordinates_apply, -Trivialization.continuousLinearMapAt_apply,
     Trivialization.symmL_continuousLinearMapAt _ (hs hp)]
+
+/-- Let `V` be a real normed space of finite dimension with an endomorphism `j`, `f : N → M` a
+map that is `Cⁿ` at `x` and sends `x` into the base set of a trivialization `e` of the tangent
+bundle of `M` from its atlas, and `L p : V → T_{f p} M` a family of real-linear maps along `f`.
+If the reading `p ↦ e(f p) ∘ L p` of `L` in `e` is `Cⁿ` at `x`, then so is the reading of the
+complex-antilinear part `½ (L p + J (f p) ∘ L p ∘ j)` of `L p` for `j` and `J` at `f p`
+(`TauCeti.complexAntilinearPart`). -/
+theorem contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp {V : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V] (j : V →ₗ[ℝ] V)
+    {EN HN N : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
+    {IN : ModelWithCorners ℝ EN HN} [TopologicalSpace N] [ChartedSpace HN N] {n : ℕ∞}
+    {f : N → M} {x : N} (hf : ContMDiffAt IN I n f x)
+    {L : ∀ p : N, V →ₗ[ℝ] TangentSpace I (f p)}
+    (e : Trivialization E (TotalSpace.proj : TangentBundle I M → M)) [MemTrivializationAtlas e]
+    (hx : f x ∈ e.baseSet)
+    (hL : ContMDiffAt IN 𝓘(ℝ, V →L[ℝ] E) n
+      (fun p ↦ e.continuousLinearMapAt ℝ (f p) ∘L LinearMap.toContinuousLinearMap (L p)) x) :
+    ContMDiffAt IN 𝓘(ℝ, V →L[ℝ] E) n
+      (fun p ↦ e.continuousLinearMapAt ℝ (f p) ∘L LinearMap.toContinuousLinearMap
+        (complexAntilinearPart j (J.almostComplexStructureAt (f p)).toLinearMap (L p))) x := by
+  -- Near `x`, the reading is `½ (R p + J' (f p) ∘ R p ∘ j)`, with `R` the reading of `L` and `J'`
+  -- the reading of `J` in the same trivialization, which is smooth on its base set.
+  have hJ := ((e.contMDiffOn_almostComplexCoordinates (J.toContMDiff n)).contMDiffAt
+    (e.open_baseSet.mem_nhds hx)).comp x hf
+  refine ((contMDiffAt_const (I' := 𝓘(ℝ)) (c := (2⁻¹ : ℝ))).smul (hL.add
+    ((hJ.clm_comp hL).clm_comp (contMDiffAt_const (c := LinearMap.toContinuousLinearMap j))))
+    ).congr_of_eventuallyEq ?_
+  filter_upwards [hf.continuousAt.preimage_mem_nhds (e.open_baseSet.mem_nhds hx)] with p hp
+  ext v
+  simp [Trivialization.almostComplexCoordinates_apply, -Trivialization.continuousLinearMapAt_apply,
+    Trivialization.symmL_continuousLinearMapAt _ hp]
 
 /-- Let `V` be a real normed space of finite dimension with an endomorphism `j`, and
 `L y : V → T_y M` a family of real-linear maps. If the reading `y ↦ e(y) ∘ L y` of `L` in a
