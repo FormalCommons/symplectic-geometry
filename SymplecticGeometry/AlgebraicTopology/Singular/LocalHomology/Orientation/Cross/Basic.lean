@@ -52,10 +52,10 @@ relative to `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})`, with the coefficients split
 `ModuleCat.uliftTensorSelfIso`, it is the cross product of pairs
 (`localHomologyCrossAt_comp_singularHomologyCoefficientMap_uliftTensorSelfIso_inv`).
 The exchange of factors `X × Y → Y × X` carries `a × b` to `(-1)^(p * q) b × a`
-(`SymplecticGeometry.localHomologyCrossAt_comp_localHomologyMap_prodSwap`), by Tau Ceti's graded
-commutativity of the cross product of pairs,
-`TopCat.homologyCross_comp_homologyMap_shufflePair_comp_braiding`, and the commutativity of the
-multiplication of `ULift ℤ` (`ModuleCat.instIsCommMonObjULift`).
+(`SymplecticGeometry.localHomologyCrossAt_comp_localHomologyMap_prodSwap`), by the graded
+commutativity of the cross product of pairs, `TopCat.singularHomologyCrossRelPair_comp_braiding`
+(Tau Ceti's `TopCat.homologyCross_comp_homologyMap_shufflePair_comp_braiding`), and the
+commutativity of the multiplication of `ULift ℤ` (`ModuleCat.instIsCommMonObjULift`).
 
 The main result is that the cross product of two local orientations of real vector spaces at the
 origin is a local orientation of their product
@@ -298,14 +298,10 @@ theorem localHomologyCrossAt_comp_localHomologyMap_prodSwap (x : X) (y : Y) (p q
           (S := {(x, y)}) (T := {(y, x)})
           (fun _ hz ↦ Prod.swap_inj.1 (mem_singleton_iff.1 hz)) n =
       ((-1 : ℤ) ^ (p * q)) • ((β_ _ _).hom ≫ localHomologyCrossAt y x q p n (by omega)) := by
-  -- Tau Ceti's graded commutativity of the cross product of pairs, with coefficients `ULift ℤ`.
-  have key := TopCat.homologyCross_comp_homologyMap_shufflePair_comp_braiding (TopCat.of X)
-    (TopCat.of Y) ({x}ᶜ : Set (TopCat.of X)) ({y}ᶜ : Set (TopCat.of Y))
-    (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p q n h
-  rw [← TopCat.singularHomologyCrossRelPair_def (TopCat.of Y) (TopCat.of X)] at key
-  simp only [← Category.assoc] at key
-  rw [← TopCat.singularHomologyCrossRelPair_def (TopCat.of X) (TopCat.of Y)] at key
-  simp only [Category.assoc, ← TopPair.singularHomologyCoefficientMap_def] at key
+  -- The graded commutativity of the cross product of pairs, with coefficients `ULift ℤ`.
+  have key := TopCat.singularHomologyCrossRelPair_comp_braiding (TopCat.of X) (TopCat.of Y)
+    ({x}ᶜ : Set (TopCat.of X)) ({y}ᶜ : Set (TopCat.of Y)) (ModuleCat.of ℤ (ULift.{0} ℤ))
+    (ModuleCat.of ℤ (ULift.{0} ℤ)) p q n h
   -- The multiplication of `ULift ℤ` is commutative.
   have hμ : (β_ (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ))).hom ≫
       (ModuleCat.uliftTensorSelfIso ℤ).hom = (ModuleCat.uliftTensorSelfIso ℤ).hom := by

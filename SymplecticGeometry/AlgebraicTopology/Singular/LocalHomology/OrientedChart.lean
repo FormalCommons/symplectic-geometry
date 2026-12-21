@@ -9,12 +9,12 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linea
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Path
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Real
 import SymplecticGeometry.Algebra.Group.ULift
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
 import TauCeti.Topology.Algebra.Module.Equiv.Basic
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
-import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Real
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Trivialization
 
 /-!
@@ -65,7 +65,7 @@ to the positive local orientation of `ℝ` is minus the class of an upward cross
 * `OpenPartialHomeomorph.localHomologyMap_sub_localOrientationOfOrientedChart`: the centred chart
   `x ↦ φ x - φ z` carries the local orientation selected by an orientation `ω` in `φ` to the local
   orientation of the model at the origin selected by `ω`.
-* `TauCeti.eq_neg_pathPairHom_of_localHomologyMap_eq_localOrientationOfOrientedChart_refl`: a
+* `TauCeti.eq_neg_pathPairHom_of_localHomologyMap_eq_realLocalOrientation`: a
   class sent to the positive local orientation of `ℝ` by a map `j` that is an open embedding near
   `x` is minus the class of a path crossing `x` upwards in `j`.
 * `OpenPartialHomeomorph.coe_localOrientationOfOrientedChart_eq_neg_pathPairHom`: the local
@@ -329,15 +329,14 @@ variable {X : Type} [TopologicalSpace X] [T1Space X]
 `j : X → ℝ` be continuous, with `x` the only point of `X` sent to `j x`, and an open embedding
 on an open neighbourhood `U` of `x`. Let `τ` be a path of `X` with `j (τ 0) < j x < j (τ 1)`. If
 the map that `j` induces on local homology at `x` sends a class `c` of `H₁(X, X ∖ {x}; ℤ)` to the
-local orientation of `ℝ` at `j x` in which `1` is positive, then `c` is minus the class of `τ`. -/
-theorem eq_neg_pathPairHom_of_localHomologyMap_eq_localOrientationOfOrientedChart_refl
+positive local orientation `TauCeti.realLocalOrientation (j x)` of `ℝ`, then `c` is minus the class
+of `τ`. -/
+theorem eq_neg_pathPairHom_of_localHomologyMap_eq_realLocalOrientation
     (j : C(X, ℝ)) {x : X} (hj : j ⁻¹' {j x} ⊆ {x}) {U : Set X} (hU : IsOpen U) (hxU : x ∈ U)
     (hjU : IsOpenEmbedding (U.domRestrict j)) (τ : C(I, X)) (h₀ : j (τ 0) < j x)
     (h₁ : j x < j (τ 1)) {c : (localHomology (ModuleCat.of ℤ (ULift.{0} ℤ)) {x} 1 : ModuleCat ℤ)}
     (hc : localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) j hj 1 c =
-      ((OpenPartialHomeomorph.refl ℝ).localOrientationOfOrientedChart
-        (OpenPartialHomeomorph.mem_refl_source (j x)) (Basis.singleton (Fin 1) ℝ).orientation
-        (finrank_self ℝ)).val) :
+      (realLocalOrientation (j x)).val) :
     c = -TopPair.singularHomologyMap
         (pathPairHom (X := TopCat.of X) (B := {x}ᶜ) τ
           (fun h ↦ h₀.ne (congrArg j (Set.mem_singleton_iff.1 h)))
@@ -351,8 +350,7 @@ theorem eq_neg_pathPairHom_of_localHomologyMap_eq_localOrientationOfOrientedChar
   rw [hc, map_neg, ← ConcreteCategory.comp_apply, singularHomologyMap_pathPairHom_localHomologyMap]
   -- Tau Ceti states the path class as `(cubeRelClass _ ≫ _).hom (ULift.up 1)`.
   have h := coe_realLocalOrientation_eq_neg_pathPairHom (j.comp τ) h₀ h₁
-  rw [realLocalOrientation_eq_localOrientationOfOrientedChart, ConcreteCategory.comp_apply,
-    ULift.up_one] at h
+  rw [ConcreteCategory.comp_apply, ULift.up_one] at h
   exact h
 
 end TauCeti
@@ -387,8 +385,9 @@ theorem coe_localOrientationOfOrientedChart_eq_neg_pathPairHom (φ : OpenPartial
     convert ψ.isOpenEmbedding_restrict using 1
     funext y
     exact interior_subset y.property.2
-  refine eq_neg_pathPairHom_of_localHomologyMap_eq_localOrientationOfOrientedChart_refl j hj
+  refine eq_neg_pathPairHom_of_localHomologyMap_eq_realLocalOrientation j hj
     ψ.open_source hxψ hjψ τ h₀ h₁ ?_
+  rw [realLocalOrientation_eq_localOrientationOfOrientedChart]
   exact φ.localHomologyMap_localOrientationOfOrientedChart _ _ j (OpenPartialHomeomorph.refl ℝ)
     hx (OpenPartialHomeomorph.mem_refl_source _) hjφ hj
 
