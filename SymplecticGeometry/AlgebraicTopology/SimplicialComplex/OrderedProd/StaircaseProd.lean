@@ -732,9 +732,6 @@ theorem staircaseProdFinset_comm {s : Finset α} {t : Finset β} {k l : ℕ} (hs
     rw [Equiv.finsetCongr_apply, card_map, hs]
   have ht' : #(Equiv.finsetCongr linearExtensionEquiv t) = l + 1 := by
     rw [Equiv.finsetCongr_apply, card_map, ht]
-  have hmap : Finset.map (ofLex.trans ((Equiv.prodComm α β).trans toLex)).toEmbedding =
-      Equiv.finsetCongr (ofLex.trans ((Equiv.prodComm α β).trans toLex)) :=
-    funext fun ρ ↦ (Equiv.finsetCongr_apply _ ρ).symm
   -- Exchanging the coordinates commutes with the relabellings of the vertices.
   have he : (Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex)).trans
         (Equiv.finsetCongr (ofLex.trans ((Equiv.prodComm α β).trans toLex))) =
@@ -745,7 +742,7 @@ theorem staircaseProdFinset_comm {s : Finset α} {t : Finset β} {k l : ℕ} (hs
     congr 1
     ext x
     simp
-  rw [hmap, ← Finsupp.equivMapDomain_eq_mapDomain, staircaseProdFinset_def,
+  rw [← Finsupp.domCongr_finsetCongr, Finsupp.domCongr_apply, staircaseProdFinset_def,
     staircaseProdFinset_def, Finsupp.domCongr_apply, ← Finsupp.equivMapDomain_trans, he,
     Finsupp.equivMapDomain_trans, ← Finsupp.domCongr_apply _ (staircaseSum _ _),
     staircaseSum_comm hs' ht', ← Finsupp.domCongr_apply, map_zsmul]
