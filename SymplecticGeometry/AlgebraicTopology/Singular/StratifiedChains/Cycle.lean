@@ -5,9 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Singular.BoundaryPointChains
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.CoboundaryPath
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedLocalHomology
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldBoundaryPair
+import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.BoundaryPoint
 import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.CollarSegment.LocalHomology
 import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedCycle
 import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedExcision
@@ -17,7 +19,7 @@ import TauCeti.CategoryTheory.Preadditive.IsIso
 import TauCeti.Topology.Stratification.Dimension
 
 /-!
-# The map at an interior point: the stratified cycle and the quasi-isomorphism
+# The stratified cycle and the quasi-isomorphism, at an interior and at a boundary point
 
 Let `M` be a Hausdorff manifold with boundary `(univ, B)` of dimension `d`, with a cell-like
 stratification `σ : M → S` by a finite poset, coefficient lines `L` on its strata, and a point
@@ -72,6 +74,23 @@ coefficients, and in the degrees `m < i ≤ d` both sides vanish
 For Hausdorff `M` this covers the case of a point of a top stratum,
 `SymplecticGeometry.quasiIso_stratifiedChainsToPointCompl_of_dim_eq`, which stays because it needs
 no separation axiom on `M`.
+
+At a point `p ∈ B` the map is `SymplecticGeometry.stratifiedChainsToHomotopyCofiber`, into the
+homotopy cofiber of `C(B, B \ {p}) ⟶ C(M, M \ {p})`. Let `T` be the lower closure of the strata of
+dimension `d - 1` that meet `B`: then `σ ⁻¹' T` is `B`, a manifold of dimension `d - 1` without
+boundary, stratified by `T` (`TauCeti.IsCellLike.preimage_lowerClosure_eq`,
+`TauCeti.IsCellLike.isManifoldBoundaryPair_univ_preimage_lowerClosure`). The theorem
+`stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToHomotopyCofiber` reads the
+map in homology as the map of `σ ⁻¹' T` at `p` for the morphisms `f s` on the boundary faces, up
+to the sign `(-1) ^ (i - 1 + j)`, and `exists_stratifiedCycle` for `σ ⁻¹' T` computes that one.
+This gives `SymplecticGeometry.exists_stratifiedCycle_of_mem`: the same statement with a boundary
+face `s ≥ σ p` in place of `t`, the morphism `f s` in place of `e t`, and isomorphisms onto
+`Hₘ(B, B \ {p}; R)` for `i + j = m + 1`; none of it involves `e`. Hence, if `f s` is an
+isomorphism for every boundary face `s ≥ σ p`, the map is a quasi-isomorphism
+(`SymplecticGeometry.quasiIso_stratifiedChainsToHomotopyCofiber`), where in the degrees `m < i`
+both sides vanish (`SymplecticGeometry.isZero_homology_stratifiedChains` and
+`SymplecticGeometry.isZero_homology_homotopyCofiber_boundaryPointChainsMap`). Nothing is asked
+of the morphisms `e t`, since the map in homology does not involve them.
 
 ## References
 
@@ -250,6 +269,163 @@ theorem quasiIso_stratifiedChainsToPointCompl (h : TauCeti.IsCellLike σ dim) {B
       (((hM.exactAt_singularChainComplex_ofSubset_compl_singleton_of_notMem R hpB
         (by omega)).isZero_homology.of_iso
           (homologyMapIso (eqToIso (TopPair.singularChainComplexFunctor_obj_obj _ _)) m)).isoZero)
+
+variable (p R) in
+/-- **The map at a boundary point, read on the chains of the stratum of the point.** Let `M` be a
+Hausdorff manifold with boundary `(univ, B)` of dimension `d` with a cell-like stratification `σ`
+by a finite poset and coefficient lines `L`, let `p ∈ B`, and let `i = d - dim (σ p)`. There are a
+stratum `s` of dimension `d - 1` with a point in `B`, a chain of strata `P` from `σ p` to `s` in
+which each dimension is one more than the one before, signs `ε j = ±1` and isomorphisms
+`Φ j m : Hⱼ(M^{≤σ p}, M^{≤σ p} \ {p}; R) ≅ Hₘ(B, B \ {p}; R)` for `i + j = m + 1`, none of which
+depends on `e` or `f`, such that for all families `e` on the strata of dimension `d` and `f` on
+those of dimension `d - 1` satisfying the compatibilities at `p`, the map induced in degree
+`m + 1` by `stratifiedChainsToHomotopyCofiber`, read on the chains of `σ p` through
+`stratifiedChainsHomologyIso` and on the homology of `(B, B \ {p})` through
+`homotopyCofiberBoundaryPointChainsMapHomologyIso`, is `ε j` times the map induced by the
+coefficients `(L.coboundaryPath P).hom ≫ f s`, followed by `Φ j m`.
+
+This is the boundary case of the cycle of Pardon's proof of Proposition 6.2.3: the boundary `B`,
+stratified by the lower closure of its strata of dimension `d - 1`, is a manifold of dimension
+`d - 1` without boundary, and `exists_stratifiedCycle` for it gives `s`, `P` and `Φ` through
+`stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToHomotopyCofiber`. -/
+theorem exists_stratifiedCycle_of_mem (h : TauCeti.IsCellLike σ dim) {B : Set M}
+    (hM : TauCeti.IsManifoldBoundaryPair univ B d) (hpB : p ∈ B) {i : ℕ}
+    (hi : (i : ℤ) = d - dim (σ p)) :
+    ∃ (s : S) (hs : dim s + 1 = d) (P : Quiver.Path (DimStep.of dim (σ p)) (DimStep.of dim s))
+      (ε : ℕ → ℤ) (Φ : ∀ j m, i + j = m + 1 →
+        ((stratumChains C σ p R (σ p)).homology j ≅ (boundaryPointPair p B).singularHomology R m)),
+      (∃ z ∈ B, σ z = s) ∧ (∀ j, ε j = 1 ∨ ε j = -1) ∧
+      ∀ (e : ∀ t, dim t = d → (L.line t ⟶ R)) (f : ∀ s, dim s + 1 = d → (L.line s ⟶ R))
+        (he : L.IsTopSignCompatible p d e) (hef : L.IsBoundaryFaceCompatible p B d e f)
+        (hf : L.IsBoundarySignCompatible p B d f) (j m : ℕ) (hm : i + j = m + 1),
+        (stratifiedChainsHomologyIso p L d h i j (m + 1) hi hm).hom ≫
+            homologyMap (stratifiedChainsToHomotopyCofiber p B L d h hM e f he hef hf) (m + 1) ≫
+            (homotopyCofiberBoundaryPointChainsMapHomologyIso R p B hM hpB m).hom =
+          ε j • (homologyMap (((TopPair.singularChainComplexFunctor C).map
+              ((L.coboundaryPath P).hom ≫ f s hs)).app _) j ≫ (Φ j m hm).hom) := by
+  -- The boundary as a stratified manifold without boundary of dimension `d - 1`.
+  let T : Set S := lowerClosure (σ '' {z ∈ B | dim (σ z) + 1 = d})
+  have hT : IsLowerSet T := (lowerClosure _).lower
+  have hTB : σ ⁻¹' T = B := h.preimage_lowerClosure_eq hM
+  have hM' : TauCeti.IsManifoldBoundaryPair (univ : Set (σ ⁻¹' T)) ∅ (d - 1) :=
+    h.isManifoldBoundaryPair_univ_preimage_lowerClosure hM
+  let p' : σ ⁻¹' T := ⟨p, hTB ▸ hpB⟩
+  have hle : dim (σ p) ≤ d - 1 :=
+    (h.restrictPreimage hT).isCellLikeOn_univ.dim_le_of_isManifoldBoundaryPair hM' (mem_univ p')
+      le_rfl
+  obtain ⟨i', rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by omega⟩
+  have hi' : (i' : ℤ) = d - 1 - dim (σ p) := by push_cast at hi; omega
+  obtain ⟨t', ht', P', ε', Φ', hε', H'⟩ := exists_stratifiedCycle R p' (L.restrictPreimage T)
+    (d - 1) (h.restrictPreimage hT) hM' (notMem_empty p') (i := i') hi'
+  have hs : dim (t' : S) + 1 = d := by
+    have : dim (t' : S) = d - 1 := ht'
+    omega
+  -- The chain for `σ ⁻¹' T`, read in `S`.
+  let P : Quiver.Path (DimStep.of dim (σ p)) (DimStep.of dim (t' : S)) :=
+    (DimStep.map Subtype.val (Subtype.val_strictMono _) fun _ ↦ rfl).mapPath P'
+  -- The stratum `t'` lies above the stratum of `p`, so it has a point, which lies in `B`.
+  have hsB : ∃ z ∈ B, σ z = t' := by
+    obtain ⟨z, -, hz⟩ := h.isCellLikeOn_univ.inter_preimage_singleton_nonempty_iff.2
+      ⟨p, mem_univ _, DimStep.le_of_path P⟩
+    rw [mem_preimage, mem_singleton_iff] at hz
+    refine ⟨z, ?_, hz⟩
+    rw [← hTB, mem_preimage, hz]
+    exact t'.property
+  let ρ : stratumChains C (T.restrictPreimage σ) p' R (T.restrictPreimage σ p') ≅
+      stratumChains C σ p R (σ p) :=
+    stratumChainsRestrictPreimageIso hT p' R _
+  -- The relative homology of `σ ⁻¹' T` at `p` as that of `(B, B \ {p})`.
+  let Ψ : ∀ m, ((TopPair.ofSubset ({p'}ᶜ : Set (TopCat.of (σ ⁻¹' T)))).singularChainComplex
+      R).homology m ≅ (boundaryPointPair p B).singularHomology R m := fun m ↦
+    homologyMapIso (eqToIso (TopPair.singularChainComplexFunctor_obj_obj _ _)).symm m ≪≫
+      homologyMapIso (boundaryPointChainsIsoOfPreimageEq p' hTB R) m ≪≫
+      TopPair.singularChainComplexFunctorHomologyIso _ R m
+  refine ⟨t', hs, P, fun j ↦ (-1) ^ (i' + j) * ε' j,
+    fun j m hm ↦ homologyMapIso ρ.symm j ≪≫ Φ' j (i' + j) rfl ≪≫ Ψ (i' + j) ≪≫
+      eqToIso (by congr 1; omega), hsB, fun j ↦ ?_, fun e f he hef hf j m hm ↦ ?_⟩
+  · rcases hε' j with h₁ | h₁ <;> rcases neg_one_pow_eq_or ℤ (i' + j) with h₂ | h₂ <;>
+      simp [h₁, h₂]
+  obtain rfl : m = i' + j := by omega
+  have hcoef : ((L.restrictPreimage T).coboundaryPath P').hom ≫ f t' hs =
+      (L.coboundaryPath P).hom ≫ f t' hs := by
+    exact congrArg (·.hom ≫ f t' hs) (L.restrictPreimage_coboundaryPath _ P')
+  have H := H' (fun t _ ↦ f t (by omega)) (hf.isTopSignCompatible_restrictPreimage h hTB.le) j
+    (i' + j) rfl
+  rw [hcoef] at H
+  have hρ : homologyMap (((TopPair.singularChainComplexFunctor C).map
+        ((L.coboundaryPath P).hom ≫ f t' hs)).app (stratumPairAlong σ (fun _ ↦ {p}) (σ p))) j ≫
+        homologyMap ρ.inv j =
+      homologyMap (pointStratumChainsRestrictPreimageIso hT p' L).inv j ≫
+        homologyMap (((TopPair.singularChainComplexFunctor C).map
+          (X := (L.restrictPreimage T).line
+            (DimStep.of (fun s : T ↦ dim s) (T.restrictPreimage σ p')).stratum)
+          ((L.coboundaryPath P).hom ≫ f t' hs)).app _) j := by
+    rw [← homologyMap_comp, ← homologyMap_comp, pointStratumChainsRestrictPreimageIso_def]
+    exact congrArg (homologyMap · j)
+      (stratumChainsRestrictPreimageIso_inv_comp_singularChainComplexFunctor_map_app
+        hT p' (T.restrictPreimage σ p') ((L.coboundaryPath P).hom ≫ f t' hs)).symm
+  rw [stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToHomotopyCofiber L d h hM
+    e f hT hTB p' he hef hf hM' (notMem_empty p') hi' j]
+  -- The map of `σ ⁻¹' T` into its relative chains, written through the singular chain complex.
+  have htpc : homologyMap (stratifiedChainsToPointCompl p' (L.restrictPreimage T) (d - 1)
+      (h.restrictPreimage hT) hM' (notMem_empty p') (fun t _ ↦ f t (by omega))
+      (hf.isTopSignCompatible_restrictPreimage h hTB.le)) (i' + j) =
+      homologyMap (stratifiedChainsToPointComplSingularChains p' (L.restrictPreimage T) (d - 1)
+        (h.restrictPreimage hT) hM' (notMem_empty p') (fun t _ ↦ f t (by omega))
+        (hf.isTopSignCompatible_restrictPreimage h hTB.le)) (i' + j) ≫
+        homologyMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) (i' + j) := by
+    rw [stratifiedChainsToPointComplSingularChains_def, homologyMap_comp, Category.assoc,
+      ← homologyMap_comp, eqToHom_trans, eqToHom_refl, homologyMap_id, Category.comp_id]
+  rw [htpc, Category.assoc, reassoc_of% H, Preadditive.zsmul_comp, Preadditive.comp_zsmul,
+    smul_smul]
+  congr 1
+  simp only [Ψ, Iso.trans_hom, homologyMapIso_hom, Iso.symm_hom, eqToIso_refl, Iso.refl_hom,
+    Category.comp_id, Category.assoc, eqToIso.inv]
+  rw [reassoc_of% hρ]
+  -- The two sides differ only in the implicit line of `hρ`, written through the stratum of `p'`
+  -- in `σ ⁻¹' T`; they agree once definitions are unfolded, which `rw` does not do.
+  exact rfl
+
+/-- **The map to the homotopy cofiber is a quasi-isomorphism at a boundary point.** Let `M` be a
+Hausdorff manifold with boundary `(univ, B)` of dimension `d` with a cell-like stratification `σ`
+by a finite poset and coefficient lines `L`, let `p ∈ B`, and let `e` on the strata of dimension
+`d` and `f` on those of dimension `d - 1` satisfy the compatibilities at `p`. If `f s` is an
+isomorphism for every stratum `s ≥ σ p` of dimension `d - 1` with a point in `B`, then the chain
+map `stratifiedChainsToHomotopyCofiber` from the stratified chains at `p` to the homotopy cofiber
+of `C(B, B \ {p}) ⟶ C(M, M \ {p})` is a quasi-isomorphism. This is the local form, at a point of
+the boundary, of the quasi-isomorphism of Pardon's Proposition 6.2.3. No condition on `e` is
+needed, since the map in homology does not involve it (`exists_stratifiedCycle_of_mem`). -/
+theorem quasiIso_stratifiedChainsToHomotopyCofiber (h : TauCeti.IsCellLike σ dim) {B : Set M}
+    (hM : TauCeti.IsManifoldBoundaryPair univ B d) (hpB : p ∈ B)
+    (e : ∀ t, dim t = d → (L.line t ⟶ R)) (f : ∀ s, dim s + 1 = d → (L.line s ⟶ R))
+    (he : L.IsTopSignCompatible p d e) (hef : L.IsBoundaryFaceCompatible p B d e f)
+    (hf : L.IsBoundarySignCompatible p B d f)
+    (hf' : ∀ s (hs : dim s + 1 = d), σ p ≤ s → (∃ z ∈ B, σ z = s) → IsIso (f s hs)) :
+    QuasiIso (stratifiedChainsToHomotopyCofiber p B L d h hM e f he hef hf) := by
+  rw [quasiIso_iff]
+  intro m
+  rw [quasiIsoAt_iff_isIso_homologyMap]
+  have hle := h.isCellLikeOn_univ.dim_le_of_isManifoldBoundaryPair hM (mem_univ p) le_rfl
+  have hnonneg := h.isCellLikeOn_univ.nonneg (mem_univ p)
+  obtain ⟨i, hi⟩ : ∃ i : ℕ, (i : ℤ) = d - dim (σ p) := ⟨(d - dim (σ p)).toNat, by omega⟩
+  obtain ⟨s, hs, P, ε, Φ, hsB, hε, H⟩ := exists_stratifiedCycle_of_mem R p L d h hM hpB hi
+  -- The stratum of `p` lies below the stratum `s` of dimension `d - 1`, so `i ≥ 1`.
+  have hps : dim (σ p) ≤ dim s := h.dim_le_of_le (DimStep.le_of_path P)
+  by_cases him : i ≤ m
+  · -- In degrees `m ≥ i`, the map is read on the chains of `σ p` by
+    -- `exists_stratifiedCycle_of_mem`.
+    obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
+    obtain ⟨j, hj⟩ : ∃ j, i + j = n + 1 := ⟨n + 1 - i, by omega⟩
+    have := hf' s hs (DimStep.le_of_path P) hsB
+    have hiso : IsIso (ε j • (homologyMap (((TopPair.singularChainComplexFunctor C).map
+        ((L.coboundaryPath P).hom ≫ f s hs)).app _) j ≫ (Φ j n hj).hom)) := by
+      rcases hε j with hε | hε <;> simp only [hε, one_smul, neg_smul] <;> infer_instance
+    rwa [← H e f he hef hf j n hj, isIso_comp_left_iff, isIso_comp_right_iff] at hiso
+  · -- In degrees `m < i ≤ d`, both sides vanish.
+    have hmd : (m : ℤ) ≠ d := by omega
+    exact isIso_of_source_target_iso_zero _
+      ((isZero_homology_stratifiedChains p L d h hmd).isoZero)
+      ((isZero_homology_homotopyCofiber_boundaryPointChainsMap R p B hM hpB hmd).isoZero)
 
 end SymplecticGeometry
 
