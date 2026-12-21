@@ -227,6 +227,17 @@ lemma length_factors : s.factors.length = s.m := List.length_ofFn
 lemma getElem_factors (i : ℕ) (hi : i < s.factors.length) :
     s.factors[i] = s.factor ⟨i, by simpa using hi⟩ := List.getElem_ofFn ..
 
+/-- A stratum with a single factor has the list of factors `[s.factor i]`, for the one index
+`i`. -/
+lemma factors_eq_singleton_of_m_eq_one (hm : s.m = 1) (i : Fin s.m) :
+    s.factors = [s.factor i] := by
+  refine List.ext_getElem (by simp [hm]) fun n h₁ h₂ ↦ ?_
+  rw [List.length_singleton] at h₂
+  rw [getElem_factors, List.getElem_singleton]
+  congr
+  have := i.isLt
+  omega
+
 /-- The factors of a stratum are those before the `c`-th, the `c`-th, and those after it. -/
 lemma take_append_factor_cons_drop (c : Fin s.m) :
     s.factors.take c ++ s.factor c :: s.factors.drop (c + 1) = s.factors := by

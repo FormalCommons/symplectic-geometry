@@ -68,6 +68,13 @@ of the cross product of pairs at complements of points
 the coefficients `c` above then satisfy `c_(E,F) c_(E × F, G) = c_(F,G) c_(E, F × G)`, the
 orientation of `E × (F × G)` being the image of that of `(E × F) × G`.
 
+The same two laws are also stated for the inverse of the cross identification, which splits
+`k ⊗ o_(E × F)` into two factors
+(`TauCeti.baseChangeOrientationModuleCrossEquiv_symm_trans_congr`, with the special cases
+`TauCeti.baseChangeOrientationModuleCrossEquiv_symm_trans_rTensor` and
+`TauCeti.baseChangeOrientationModuleCrossEquiv_symm_trans_lTensor` for one factor, and
+`TauCeti.baseChangeOrientationModuleCrossEquiv_symm_assoc`).
+
 ## Main results
 
 * `TauCeti.singularHomologyComplZeroPairCross_naturality`: naturality of the cross product of
@@ -80,6 +87,8 @@ orientation of `E × (F × G)` being the image of that of `(E × F) × G`.
 * `TauCeti.baseChangeOrientationModuleCrossEquiv_tmul_assoc`,
   `TauCeti.baseChangeOrientationModuleCrossEquiv_assoc`: associativity of
   the cross identification of orientation lines.
+* `TauCeti.baseChangeOrientationModuleCrossEquiv_symm_trans_congr`,
+  `TauCeti.baseChangeOrientationModuleCrossEquiv_symm_assoc`: the same for its inverse.
 
 ## References
 
@@ -505,6 +514,75 @@ theorem baseChangeOrientationModuleCrossEquiv_assoc :
   simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, TensorProduct.congr_tmul,
     LinearEquiv.refl_apply, TensorProduct.assoc_tmul,
     baseChangeOrientationModuleCrossEquiv_tmul_assoc]
+
+
+variable (k) in
+/-- **Naturality of the inverse of the cross identification of orientation lines**: for linear
+equivalences `f : E ≃ₗ[ℝ] E'` and `g : F ≃ₗ[ℝ] F'`, splitting `k ⊗ o_(E × F)` by the inverse of the
+cross identification and then applying the scalar extensions of the identifications along `f`
+and `g` to the two factors is the identification along `f × g` followed by the inverse of the
+cross identification for `E'` and `F'`. -/
+theorem baseChangeOrientationModuleCrossEquiv_symm_trans_congr (f : E ≃ₗ[ℝ] E')
+    (g : F ≃ₗ[ℝ] F') :
+    (baseChangeOrientationModuleCrossEquiv k E F).symm ≪≫ₗ
+        TensorProduct.congr (f.orientationModuleEquiv.baseChange ℤ k _ _)
+          (g.orientationModuleEquiv.baseChange ℤ k _ _) =
+      (f.prodCongr g).orientationModuleEquiv.baseChange ℤ k _ _ ≪≫ₗ
+        (baseChangeOrientationModuleCrossEquiv k E' F').symm := by
+  ext x
+  have h := LinearEquiv.congr_fun (congr_trans_baseChangeOrientationModuleCrossEquiv k f g)
+    ((baseChangeOrientationModuleCrossEquiv k E F).symm x)
+  rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply] at h
+  rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, LinearEquiv.eq_symm_apply, h]
+
+variable (k) in
+/-- The inverse of the cross identification of orientation lines is natural in a linear
+equivalence `f : E ≃ₗ[ℝ] E'` of the first factor: applying the identification along `f` to the
+first factor after splitting is splitting after the identification along `f × id_F`. -/
+theorem baseChangeOrientationModuleCrossEquiv_symm_trans_rTensor (f : E ≃ₗ[ℝ] E') :
+    (baseChangeOrientationModuleCrossEquiv k E F).symm ≪≫ₗ
+        (f.orientationModuleEquiv.baseChange ℤ k _ _).rTensor _ =
+      (f.prodCongr (LinearEquiv.refl ℝ F)).orientationModuleEquiv.baseChange ℤ k _ _ ≪≫ₗ
+        (baseChangeOrientationModuleCrossEquiv k E' F).symm := by
+  rw [← baseChangeOrientationModuleCrossEquiv_symm_trans_congr,
+    LinearEquiv.orientationModuleEquiv_refl, ← LinearEquiv.one_eq_refl,
+    LinearEquiv.baseChange_one, LinearEquiv.one_eq_refl, ← LinearEquiv.rTensor_trans_lTensor,
+    LinearEquiv.lTensor_refl, LinearEquiv.trans_refl]
+
+variable (k) in
+/-- The inverse of the cross identification of orientation lines is natural in a linear
+equivalence `g : F ≃ₗ[ℝ] F'` of the second factor: applying the identification along `g` to the
+second factor after splitting is splitting after the identification along `id_E × g`. -/
+theorem baseChangeOrientationModuleCrossEquiv_symm_trans_lTensor (g : F ≃ₗ[ℝ] F') :
+    (baseChangeOrientationModuleCrossEquiv k E F).symm ≪≫ₗ
+        (g.orientationModuleEquiv.baseChange ℤ k _ _).lTensor _ =
+      ((LinearEquiv.refl ℝ E).prodCongr g).orientationModuleEquiv.baseChange ℤ k _ _ ≪≫ₗ
+        (baseChangeOrientationModuleCrossEquiv k E F').symm := by
+  rw [← baseChangeOrientationModuleCrossEquiv_symm_trans_congr,
+    LinearEquiv.orientationModuleEquiv_refl, ← LinearEquiv.one_eq_refl,
+    LinearEquiv.baseChange_one, LinearEquiv.one_eq_refl, ← LinearEquiv.rTensor_trans_lTensor,
+    LinearEquiv.rTensor_refl, LinearEquiv.refl_trans]
+
+variable (k) in
+/-- **Associativity of the inverse of the cross identification of orientation lines**: splitting
+`k ⊗ o_((E × F) × G)` through `E × F` into three factors and reassociating the tensor product
+agrees with identifying along `(E × F) × G ≃ E × (F × G)` and splitting through `F × G`. -/
+theorem baseChangeOrientationModuleCrossEquiv_symm_assoc :
+    (baseChangeOrientationModuleCrossEquiv k (E × F) G).symm ≪≫ₗ
+        (baseChangeOrientationModuleCrossEquiv k E F).symm.rTensor _ ≪≫ₗ
+        TensorProduct.assoc k _ _ _ =
+      (LinearEquiv.prodAssoc ℝ E F G).orientationModuleEquiv.baseChange ℤ k _ _ ≪≫ₗ
+        (baseChangeOrientationModuleCrossEquiv k E (F × G)).symm ≪≫ₗ
+        (baseChangeOrientationModuleCrossEquiv k F G).symm.lTensor _ := by
+  ext x
+  have h := LinearEquiv.congr_fun (congrArg LinearEquiv.symm
+    (baseChangeOrientationModuleCrossEquiv_assoc k (E := E) (F := F) (G := G)))
+    ((LinearEquiv.prodAssoc ℝ E F G).orientationModuleEquiv.baseChange ℤ k _ _ x)
+  simp only [LinearEquiv.trans_symm, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply,
+    ← LinearEquiv.rTensor_trans_lTensor, LinearEquiv.lTensor_refl, LinearEquiv.trans_refl,
+    LinearEquiv.symm_rTensor, LinearEquiv.symm_lTensor, LinearEquiv.refl_symm,
+    LinearEquiv.rTensor_refl_apply] at h
+  simp only [LinearEquiv.trans_apply, h, LinearEquiv.apply_symm_apply]
 
 end TauCeti
 
