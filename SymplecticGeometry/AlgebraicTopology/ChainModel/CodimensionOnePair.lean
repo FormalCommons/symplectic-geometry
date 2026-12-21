@@ -247,7 +247,7 @@ theorem closedStratumPairToLowerStrataPair_singularHomology_naturality (R : Type
     (X.lowerStrataSubcomplex_le_pseudomanifoldBoundary t s)
     (subcomplex_map_id_le_pseudomanifoldBoundary hts)
     (pseudomanifoldBoundary_map_id_le_lowerStrataSubcomplex hts) n
-  rw [relativeOrderedSimplicialChainComplexSimplicialMap_id_eq_map _ _ _
+  rw [relativeOrderedSimplicialChainComplexSimplicialMap_id_eq_map _
     (X.subcomplex_le_pseudomanifoldBoundary hts)
     (pseudomanifoldBoundary_le_lowerStrataSubcomplex hts)] at hnat
   rw [reassoc_of% hnat, ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp,
