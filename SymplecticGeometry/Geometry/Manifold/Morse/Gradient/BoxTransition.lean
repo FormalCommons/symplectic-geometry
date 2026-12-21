@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 public import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ImageSlice
+import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Geometry.Manifold.Flow.TangentCone
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Tangent
@@ -297,8 +298,7 @@ theorem map_ker_fderiv_comp_negGradientFlow_comp_symm_sup_range_inl_eq_top
 /-- The transition `q' ∘ φ T ∘ q.symm`, read in `range P × ker P` and `range P' × ker P'`, is
 strictly differentiable at `(0, z)` and sends it to `(z', 0)`; its derivative is injective on
 the second factor, and sends that factor onto the image of `ker P` under the derivative of the
-transition, read in `range P' × ker P'`. The transition itself is defined at `z`, continuous
-there, and sends `z` to `z'`. -/
+transition, read in `range P' × ker P'`. -/
 private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {P P' : E →L[ℝ] E} (hP : IsIdempotentElem P)
     (hP' : IsIdempotentElem P') {q q' : OpenPartialHomeomorph M E}
@@ -323,10 +323,9 @@ private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow
       HasStrictFDerivAt Ψ Dt (0, ⟨z, hPz⟩) ∧ Ψ (0, ⟨z, hPz⟩) = (⟨z', hPz'⟩, 0) ∧
       Injective (Dt ∘L ContinuousLinearMap.inr ℝ _ _) ∧
       (LinearMap.range (LinearMap.inr ℝ _ _)).map
-        (Dt : LinearMap.range (P : E →ₗ[ℝ] E) × LinearMap.ker (P : E →ₗ[ℝ] E) →ₗ[ℝ] _) = V ∧
-      negGradientFlow g hf T (q.symm z) ∈ q'.source ∧
-      ContinuousAt (q' ∘ negGradientFlow g hf T ∘ q.symm) z ∧
-      (q' ∘ negGradientFlow g hf T ∘ q.symm) z = z' := by
+        (Dt : LinearMap.range (P : E →ₗ[ℝ] E) × LinearMap.ker (P : E →ₗ[ℝ] E) →ₗ[ℝ] _) = V := by
+  obtain ⟨hTa, -, -, hFz⟩ :=
+    (negGradientFlow g hf).mem_source_and_continuousAt_comp_comp_symm hzt hz't hT
   set F := q' ∘ negGradientFlow g hf T ∘ q.symm
   set e := (Submodule.prodEquivOfIsCompl _ _
     (ContinuousLinearMap.IsIdempotentElem.isCompl hP)).toContinuousLinearEquiv
@@ -337,9 +336,7 @@ private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow
   have hΨe : ∀ x, Ψ x = e'.symm (F (e x)) := fun x ↦ by
     rw [hΨ, LinearEquiv.coe_toContinuousLinearEquiv_symm', LinearEquiv.coe_toContinuousLinearEquiv']
   have ha : q.symm z ∈ q.source := q.map_target hzt
-  have hTa : negGradientFlow g hf T (q.symm z) ∈ q'.source := hT ▸ q'.map_target hz't
   have he₀ : e (0, ⟨z, hPz⟩) = z := by simp [he]
-  have hFz : F z = z' := by simp [F, hT, q'.right_inv hz't]
   obtain ⟨D, hD, -⟩ := exists_hasStrictFDerivAt_comp_negGradientFlow_comp_symm g hf hq hq' T ha
     hTa
   rw [q.right_inv hzt] at hD
@@ -352,7 +349,7 @@ private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow
     ext x
     simp [he]
   refine ⟨e'.symm.toContinuousLinearMap ∘L D.toContinuousLinearMap ∘L e.toContinuousLinearMap,
-    ?_, ?_, fun a b hab ↦ ?_, ?_, hTa, hD.continuousAt, hFz⟩
+    ?_, ?_, fun a b hab ↦ ?_, ?_⟩
   · rw [← he₀] at hD
     exact (funext hΨe) ▸ e'.symm.hasStrictFDerivAt.comp _ (hD.comp _ e.hasStrictFDerivAt)
   · rw [hΨe, he₀, hFz]
@@ -451,9 +448,12 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm
               ‖Submodule.projectionOnto _ C hC (x - ⟨z', hPz'⟩)‖ ≤ δ},
         ∀ s, (Φ s : LinearMap.range (P' : E →ₗ[ℝ] E)) = γ p₀ s 0) := by
   have hzt : z ∈ q.target := hρq (mem_closedBall_zero_iff.2 hz.le)
-  obtain ⟨Dt, hΨD, hΨ₀, hDi, hDV, hTa, hFc, hFz⟩ :=
+  have hz't : z' ∈ q'.target := hρq' (mem_closedBall_zero_iff.2 hz'.le)
+  obtain ⟨Dt, hΨD, hΨ₀, hDi, hDV⟩ :=
     exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow_comp_symm g hf hP hP' hq hq'
-      hzt (hρq' (mem_closedBall_zero_iff.2 hz'.le)) hPz hPz' hT hΨ hV
+      hzt hz't hPz hPz' hT hΨ hV
+  obtain ⟨hTa, hφc, hFc, hFz⟩ :=
+    (negGradientFlow g hf).mem_source_and_continuousAt_comp_comp_symm hzt hz't hT
   set φ := negGradientFlow g hf
   set F := q' ∘ φ T ∘ q.symm
   set u₀ : LinearMap.ker (P : E →ₗ[ℝ] E) := ⟨z, hPz⟩
@@ -464,8 +464,7 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm
   have hN : {x : E | x ∈ ball 0 ρ ∧ φ T (q.symm x) ∈ q'.source ∧ F x ∈ ball 0 ρ'} ∈ 𝓝 z := by
     refine (inter_mem (isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hz)) (inter_mem ?_ ?_) :
       ball 0 ρ ∩ ((φ T ∘ q.symm) ⁻¹' q'.source ∩ F ⁻¹' ball 0 ρ') ∈ 𝓝 z)
-    · exact ((φ.continuous continuous_const continuous_id).continuousAt.comp
-        (q.continuousAt_symm hzt)).preimage_mem_nhds (q'.open_source.mem_nhds hTa)
+    · exact hφc.preimage_mem_nhds (q'.open_source.mem_nhds hTa)
     · exact hFc.preimage_mem_nhds
         (isOpen_ball.mem_nhds (show F z ∈ ball 0 ρ' by rw [hFz]; exact mem_ball_zero_iff.2 hz'))
   obtain ⟨r, hr, hrN⟩ := Metric.mem_nhds_iff.1 hN
@@ -595,7 +594,6 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_
   -- At `τ = 0` the maps `k 0 p` vanish on the ball `B`.
   have hk₀ : ∀ p ∈ Q, ∀ u ∈ B, k 0 p u = 0 := fun _ hp _ hu ↦
     hk.apply_eq_zero (pure_le_nhdsWithin self_mem_Ici) hp hu
-  replace hk := eventuallyFlatOn_iff.1 hk
   -- The family as a map into the parameter space `ℝ × (B → range P)`.
   let ι : ℝ × X → ℝ × (B → LinearMap.range (P : E →ₗ[ℝ] E)) := fun x ↦ (x.1, fun b ↦ k x.1 x.2 b)
   let k' : ℝ × (B → LinearMap.range (P : E →ₗ[ℝ] E)) → LinearMap.ker (P : E →ₗ[ℝ] E) →
@@ -613,7 +611,7 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_
   have hkA : EventuallyFlatOn (𝓝[A] ((0 : ℝ), (0 : B → LinearMap.range (P : E →ₗ[ℝ] E))))
       (univ : Set Unit) (fun x _ ↦ k' x) B := by
     refine eventuallyFlatOn_univ_unit_iff.2 fun δ hδ ↦ ?_
-    obtain ⟨ε, hε, hεk⟩ := mem_nhdsGE_iff_exists_Ico_subset.1 (hk δ hδ)
+    obtain ⟨ε, hε, hεk⟩ := mem_nhdsGE_iff_exists_Ico_subset.1 (eventuallyFlatOn_iff.1 hk δ hδ)
     filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
       ((continuous_fst.isOpen_preimage _ isOpen_Iio).mem_nhds (show (0 : ℝ) ∈ Iio ε from hε))]
     rintro _ ⟨⟨τ, p⟩, ⟨hτ, hp⟩, rfl⟩ hτε
@@ -626,12 +624,9 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_
   have hιt : Tendsto ι (𝓝[≥] 0 ×ˢ 𝓟 Q) (𝓝 (0, 0)) := by
     refine (tendsto_fst.mono_right nhdsWithin_le_nhds).prodMk_nhds
       (tendsto_pi_nhds.2 fun b ↦ Metric.tendsto_nhds.2 fun ε hε ↦ ?_)
-    filter_upwards [prod_mem_prod (hk (ε / 2).toNNReal (Real.toNNReal_pos.2 (half_pos hε)))
-      (mem_principal_self Q)]
+    filter_upwards [prod_mem_prod (hk.eventually_norm_le (half_pos hε)) (mem_principal_self Q)]
     rintro ⟨τ, p⟩ ⟨hτ, hp⟩
-    have := (hτ p hp).2 b b.property
-    rw [Real.coe_toNNReal _ (half_pos hε).le] at this
-    simpa using this.trans_lt (half_lt_self hε)
+    simpa using (hτ p hp b b.property).trans_lt (half_lt_self hε)
   obtain ⟨L, ρ₀, hρ₀, hρ₀R, δ, hδ, U, hU₀, γ, hγL, hγ, hγu, hγc, hγ₀, hΦ⟩ :=
     exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm g h hf hc hc' hP hP'
       hq hq' hρq hU hρq' hS' hz hPz hz' hPz' hT hΨ hV hC hR hkc' hkA

@@ -240,7 +240,7 @@ Each entry has this form:
   orientation for the boundary orientation of
   `TauCeti.Manifold.Orientation.scalarRegularSublevel`. For a surface with
   boundary and an orientation of the whole surface,
-  `TauCeti.Manifold.Orientation.boundaryMaslovIndex_restrict_eq_sum` writes
+  `TauCeti.Manifold.Orientation.boundaryMaslovIndex_interior_eq_sum` writes
   the boundary Maslov index as the same kind of sum over loops `Circle → ∂S`,
   and `TauCeti.Manifold.Orientation.exists_extension_iff_sum_maslovIndex_eq_zero`
   is the extension lemma with that sum. These take the loops as hypotheses,

@@ -134,22 +134,12 @@ theorem π_tensorHom_π_singularCrossProductPairOfCubical :
     rw [tensorHom_comp_tensorHom, π_cubicalToSingularRel, π_cubicalToSingularRel, singularRelπ_eq,
       singularRelπ_eq]
     exact (tensorHom_comp_tensorHom (C := ChainComplex (ModuleCat.{u} k) ℕ) _ _ _ _).symm
-  have e₁ :=
-    TopCat.singularChainComplexπOfSubset_tensorHom_singularChainComplexπOfSubset_shufflePair
-      X Y A B (ModuleCat.of k k) (ModuleCat.of k k)
-  have e₂ := TopPair.singularChainComplexπOfSubset_coefficient_naturality
-    (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) (λ_ (𝟙_ (ModuleCat.{u} k))).hom
-  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) ha).trans ?_)
-  refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) ((Category.assoc _ _ _).symm.trans
-    ((congrArg (· ≫ _) e₁).trans ((Category.assoc _ _ _).trans
-      (congrArg (_ ≫ ·) e₂.symm))))).trans ?_)
-  rw [singularCrossProductOfCubicalApp_def, singularCrossProduct_def,
-    singularChainComplexFunctor_map_app]
-  -- up to associativity, the two sides differ only in writing the coefficients as
-  -- `ModuleCat.of k k` or as the monoidal unit `𝟙_ (ModuleCat k)`, which Mathlib defines
-  -- to be `ModuleCat.of k k`;
-  -- `rw [Category.assoc]` cannot see through this, so the goal is closed by `rfl`
-  rfl
+  rw [reassoc_of% ha, singularCrossProductOfCubicalApp_def]
+  -- Tau Ceti writes the chains of `X` and `Y` as `(singularChains k).obj _`, and the lemma as
+  -- `(toSSet.obj _).chainComplex _`; these agree only up to unfolding, so `rw` cannot use the
+  -- lemma or reassociate the right side, and the steps are matched by terms.
+  exact (congrArg (_ ≫ ·) (TopCat.singularChainComplexπOfSubset_tensorHom_shufflePair_leftUnitor
+    k X Y A B)).trans (Category.assoc _ _ _).symm
 
 /-- Tau Ceti's homotopy `TauCeti.cubicalSingularCrossProductHomotopy`, followed by the projection
 to the chains of `(X × Y, A × Y ∪ X × B)`, vanishes on `N(Z; k) ⊗ N(W; k)` for maps `f : Z ⟶ X` and
