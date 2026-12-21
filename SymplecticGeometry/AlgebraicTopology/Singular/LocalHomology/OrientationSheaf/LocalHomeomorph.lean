@@ -841,11 +841,9 @@ theorem pullback_map_orientationSheafIsoOfIsOpenEmbedding_hom_comp_orientationSh
       (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hj.isLocalHomeomorph x
         (finrank ℝ E)).hom)]
   simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc]
-  have h1 := (Iso.inv_comp_eq _).2 (((Iso.eq_comp_inv _).2
-    (TopCat.Sheaf.stalkPullbackIso_hom_naturality (TopCat.ofHom j)
-      (orientationSheafIsoOfIsOpenEmbedding k (j := ContinuousMap.id E) hid
-        ω).hom x)).trans (Category.assoc _ _ _))
-  rw [reassoc_of% h1, orientationSheafPullbackIso_stalk,
+  rw [← TopCat.Sheaf.stalkPullbackIso_inv_naturality_assoc (TopCat.ofHom j)
+      (orientationSheafIsoOfIsOpenEmbedding k (j := ContinuousMap.id E) hid ω).hom x,
+    orientationSheafPullbackIso_stalk,
     TopCat.Hom.stalkFunctor_map_locallyConstantModuleCatSheafPullbackIso_hom]
   simp only [Category.assoc, Iso.inv_hom_id_assoc, TopCat.hom_ofHom]
   rw [TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding _ _ hj]

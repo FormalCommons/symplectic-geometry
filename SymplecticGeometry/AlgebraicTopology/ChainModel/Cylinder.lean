@@ -5,7 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Basic
+public import SymplecticGeometry.Topology.PL.Triangulation.Prod
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.IsPseudomanifold
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Pseudomanifold
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
 
