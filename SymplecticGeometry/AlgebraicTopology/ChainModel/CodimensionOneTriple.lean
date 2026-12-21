@@ -86,7 +86,7 @@ theorem triple_δ_eq_homologyMap_incidence {R : Type v} [Ring R] (e : ℤ ≃+* 
           (fun _ hσ ↦ (X.isPseudomanifold t).isPure.card_le hσ)
           ((X.subcomplex t).relativeTopCyclesAddEquiv e (X.dim t)
             (LinearEquiv.ofEq _ _ (orientation_def t) (X.incidence hts hdim z)))) :=
-  triple_δ_relativeTopCyclesEquivHomology e _ _ hdim.symm _ _ _ _ _
+  triple_δ_relativeTopCyclesEquivHomology e _ hdim.symm _ _ _ _
     (fun σ hσ hσt ↦ by
       obtain ⟨r, hrs, hr⟩ := (X.mem_pseudomanifoldBoundary_iff s σ).mp hσ
       exact mem_lowerStrataSubcomplex.mpr ⟨r, hrs, fun hrt ↦ hσt (hrt ▸ hr), hr⟩)

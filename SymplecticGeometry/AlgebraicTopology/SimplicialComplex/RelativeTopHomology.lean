@@ -218,7 +218,7 @@ theorem homologyπ_eq_relativeTopCyclesEquivHomology
 open IntervalDiagram in
 /-- **The connecting morphism of a triple on top-degree classes.** Let `K` and `L` be families of
 faces in an abstract simplicial complex `A`, of dimensions `n` and `m` with `m + 1 = n` (no face of
-`K` has more than `n + 1` vertices, none of `L` more than `m + 1`), and let `N` be a third family
+`K` has more than `n + 1` vertices), and let `N` be a third family
 with `N ≤ K.pseudomanifoldBoundary n`, `L ≤ K.pseudomanifoldBoundary n` and
 `L.pseudomanifoldBoundary m ≤ N`, such that every face of `K.pseudomanifoldBoundary n` outside `L`
 lies in `N`. Let `z` be an integral relative top cycle of `K` and `w` one of `L` whose function on
@@ -232,8 +232,8 @@ On chains, `∂z` and `w` differ by the part of `∂z` on the faces outside `L`,
 on `N`. -/
 theorem triple_δ_relativeTopCyclesEquivHomology {S : Type v} [Ring S] (e : ℤ ≃+* S)
     {L N : PreAbstractSimplicialComplex ι} [DecidablePred (· ∈ L)]
-    (hKA : K ≤ A.toPreAbstractSimplicialComplex) (hLA : L ≤ A.toPreAbstractSimplicialComplex)
-    {n m : ℕ} (h : m + 1 = n) (hK : ∀ σ ∈ K, σ.card ≤ n + 1) (hL : ∀ σ ∈ L, σ.card ≤ m + 1)
+    (hKA : K ≤ A.toPreAbstractSimplicialComplex)
+    {n m : ℕ} (h : m + 1 = n) (hK : ∀ σ ∈ K, σ.card ≤ n + 1)
     (hNK : N ≤ K.pseudomanifoldBoundary n) (hLK : L ≤ K.pseudomanifoldBoundary n)
     (hLN : L.pseudomanifoldBoundary m ≤ N)
     (hN : ∀ σ ∈ K.pseudomanifoldBoundary n, σ ∉ L → σ ∈ N)
@@ -245,8 +245,12 @@ theorem triple_δ_relativeTopCyclesEquivHomology {S : Type v} [Ring S] (e : ℤ 
         (K.pseudomanifoldBoundary_le n)).δ n m h).hom
         (relativeTopCyclesEquivHomology hKA hK (K.relativeTopCyclesAddEquiv e n z)) =
       (HomologicalComplex.homologyMap (relativeOrderedSimplicialChainComplexMap S hLK hLN) m).hom
-        (relativeTopCyclesEquivHomology hLA hL (L.relativeTopCyclesAddEquiv e m w)) := by
+        (relativeTopCyclesEquivHomology (hLK.trans ((K.pseudomanifoldBoundary_le n).trans hKA))
+          (fun _ hσ ↦ h ▸ card_le_of_mem_pseudomanifoldBoundary (hLK hσ))
+          (L.relativeTopCyclesAddEquiv e m w)) := by
   subst h
+  have hLA : L ≤ A.toPreAbstractSimplicialComplex :=
+    hLK.trans ((K.pseudomanifoldBoundary_le (m + 1)).trans hKA)
   have hιK := addSingletons_le_iff.mpr hKA
   have hιL := addSingletons_le_iff.mpr hLA
   -- On integral chains, `w` and `∂z` differ by a chain supported on `N`.
@@ -285,7 +289,8 @@ theorem triple_δ_relativeTopCyclesEquivHomology {S : Type v} [Ring S] (e : ℤ 
   have hx' := (mem_range_relativeTopCyclesToRelativeChain_iff hLA x').mp ⟨_, rfl⟩
   rw [← homologyπ_eq_relativeTopCyclesEquivHomology hKA hK
       (C₃.iCycles_moduleCatCyclesMk _ x₃ _ rfl hx₃),
-    ← homologyπ_eq_relativeTopCyclesEquivHomology hLA hL
+    ← homologyπ_eq_relativeTopCyclesEquivHomology hLA
+      (fun _ hσ ↦ card_le_of_mem_pseudomanifoldBoundary (hLK hσ))
       (C'.iCycles_moduleCatCyclesMk _ x' _ rfl hx'),
     HomologicalComplex.moduleCat_homologyMap_homologyπ]
   refine ShortComplex.ShortExact.moduleCat_δ_homologyπ _ _ _ _ _
