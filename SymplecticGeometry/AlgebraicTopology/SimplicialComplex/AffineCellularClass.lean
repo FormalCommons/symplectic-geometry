@@ -274,12 +274,10 @@ theorem cellularChainGroupMap_affineCellularClassOn_of_toSSet_map
       (TopCat.toSSet.obj (skeletonObj C' (n + 1))).ιChainComplex
           (R := ModuleCat.of R R) (c'.affineSingularSimplexOn (hM' c' hc')) ≫
         ((skeletonPair C' n).singularChainComplexπ (ModuleCat.of R R)).f n := by
-    have e := HomologicalComplex.congr_hom (TopPair.singularChainComplexπ_pair_naturality
-      (skeletonPairMap C C' hf n) (ModuleCat.of R R)) n
-    rw [skeletonPairMap_fst] at e
-    rw [← h, ← SSet.ι_chainComplexMap_f]
-    exact (Category.assoc _ _ _).trans
-      ((congrArg (_ ≫ ·) e.symm).trans (Category.assoc _ _ _).symm)
+    have e := TopPair.ιChainComplex_singularChainComplexπ_f_singularChainComplexMap_f
+      (skeletonPairMap C C' hf n) (ModuleCat.of R R) (c.affineSingularSimplexOn (hM c hc))
+    rw [skeletonPairMap_fst, h] at e
+    exact (Category.assoc _ _ _).trans e
   simp only [h']
 
 variable {C' D' : Set (Realization K)} [RelCWComplex C' D']
