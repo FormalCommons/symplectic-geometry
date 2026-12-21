@@ -96,18 +96,20 @@ In an abelian category, on cohomology:
   (`CochainComplex.mappingCone.homologyMap_triangle_mor₃_comp_shiftIso_hom`). It restates Mathlib's
   `CochainComplex.mappingCone.homologySequenceδ_triangleh` outside the homotopy category, by the
   steps of Tau Ceti's `CochainComplex.mappingCone.shiftMap_mappingConeCompTriangle_mor₃`.
-* the cohomology of `K`, `L` and `mappingCone φ` forms a long exact sequence: in each degree `n`,
-  the sequences `H^n(K) ⟶ H^n(L) ⟶ H^n(mappingCone φ)` (by `φ` and `inr φ`,
-  `CochainComplex.mappingCone.homology_exact₂`), `H^n(L) ⟶ H^n(mappingCone φ) ⟶ H^n(K⟦1⟧)` (by
-  `inr φ` and the third map of the triangle, `CochainComplex.mappingCone.homology_exact₃`) and
-  `H^n(mappingCone φ) ⟶ H^n(K⟦1⟧) ⟶ H^n(L⟦1⟧)` (by the third map of the triangle and `φ⟦1⟧'`,
-  `CochainComplex.mappingCone.homology_exact₁`) are exact. The first and the third come from
-  Mathlib's `CochainComplex.homologyMap_exact₂_of_distTriang`, applied to `triangle φ` and its
-  second rotation, which are distinguished in the standard derived category
-  (`HasDerivedCategory.standard`; for the second rotation, this is
+* the cohomology of `K`, `L` and `mappingCone φ` forms a long exact sequence. Exactness at
+  `H^n(L)`, of `H^n(K) ⟶ H^n(L) ⟶ H^n(mappingCone φ)` by `φ` and `inr φ`, is Tau Ceti's
+  `HomologicalComplex.homotopyCofiber.exact_homologyMap_homologyMap_inr`, since Mathlib defines
+  `mappingCone φ` as `homotopyCofiber φ`. This file adds the two sequences that involve the third
+  map of the triangle: `H^n(L) ⟶ H^n(mappingCone φ) ⟶ H^n(K⟦1⟧)` (by `inr φ` and the third map,
+  `CochainComplex.mappingCone.homology_exact₃`) and
+  `H^n(mappingCone φ) ⟶ H^n(K⟦1⟧) ⟶ H^n(L⟦1⟧)` (by the third map and `φ⟦1⟧'`,
+  `CochainComplex.mappingCone.homology_exact₁`). The latter comes from Mathlib's
+  `CochainComplex.homologyMap_exact₂_of_distTriang`, applied to the second rotation of
+  `triangle φ`, which is distinguished in the standard derived category
+  (`HasDerivedCategory.standard`; this is
   `DerivedCategory.mappingCone_triangle_rotate_rotate_distinguished`), as in Tau Ceti's
   `TopCat.KPresheaf.isPullback_homologyMap`.
-  The second is the exactness of the degreewise split short exact sequence
+  The former is the exactness of the degreewise split short exact sequence
   `CochainComplex.mappingCone.triangleRotateShortComplex φ`, as in Tau Ceti's
   `CochainComplex.exactAt_mappingCone`.
 -/
@@ -349,14 +351,6 @@ open Pretriangulated
 
 variable {K L : CochainComplex C ℤ} (φ : K ⟶ L)
 
-/-- On cohomology, `φ` followed by `inr φ` is zero. -/
-@[reassoc (attr := simp)]
-lemma homologyMap_comp_homologyMap_inr (n : ℤ) :
-    HomologicalComplex.homologyMap φ n ≫ HomologicalComplex.homologyMap (inr φ) n = 0 := by
-  let := HasDerivedCategory.standard C
-  exact homologyMap_comp_eq_zero_of_distTriang _
-    (DerivedCategory.mappingCone_triangle_distinguished φ) n
-
 /-- On cohomology, `inr φ` followed by the third map of the triangle is zero. -/
 @[reassoc (attr := simp)]
 lemma homologyMap_inr_comp_homologyMap_triangle_mor₃ (n : ℤ) :
@@ -383,14 +377,6 @@ lemma homologyMap_triangle_mor₃_comp_homologyMap_shift_map (n : ℤ) :
   have := homologyMap_comp_eq_zero_of_distTriang _
     (DerivedCategory.mappingCone_triangle_rotate_rotate_distinguished φ) n
   simpa [HomologicalComplex.homologyMap_neg] using this
-
-/-- **Exactness at the target** of the long exact sequence of a mapping cone: in each degree,
-`H^n(K) ⟶ H^n(L) ⟶ H^n(mappingCone φ)`, by `φ` and `inr φ`, is exact. -/
-theorem homology_exact₂ (n : ℤ) :
-    (ShortComplex.mk _ _ (homologyMap_comp_homologyMap_inr φ n)).Exact := by
-  let := HasDerivedCategory.standard C
-  exact homologyMap_exact₂_of_distTriang _
-    (DerivedCategory.mappingCone_triangle_distinguished φ) n
 
 /-- **Exactness at the cone** of the long exact sequence of a mapping cone: in each degree,
 `H^n(L) ⟶ H^n(mappingCone φ) ⟶ H^n(K⟦1⟧)`, by `inr φ` and the third map of the triangle, is
