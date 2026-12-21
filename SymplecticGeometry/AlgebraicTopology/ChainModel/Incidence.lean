@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedChai
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.StratumDim
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Orientation
 import SymplecticGeometry.Data.Finset.Card
+import TauCeti.Data.Finsupp.Filter
 
 /-!
 # The incidence maps of a cell
@@ -132,7 +133,7 @@ private theorem boundaryRestrict_mem_range (hdim : X.dim s = X.dim t + 1) (z) :
       (toFinsetFinsupp (K := addSingletons X.triangulation.ι (X.subcomplex t)) ℤ (X.dim t)) := by
   classical
   refine mem_range_toFinsetFinsupp_iff.mpr fun ρ hρ => ?_
-  rw [boundaryRestrict_apply, Finsupp.support_filter, mem_filter] at hρ
+  rw [boundaryRestrict_apply, Finsupp.mem_support_filter] at hρ
   exact ⟨(mem_addSingletons _).mpr (Or.inl hρ.2),
     (mem_and_card_of_mem_support_flagFaceSum z hρ.1).2.trans hdim⟩
 
@@ -155,7 +156,7 @@ private theorem incidenceChain_mem (hdim : X.dim s = X.dim t + 1) (z : X.orienta
   rw [orientation_def, mem_relativeTopCycles_iff_toFinsetFinsupp]
   refine ⟨fun σ hσ => ?_, fun ρ hρ => ?_⟩
   · rw [incidenceChain, LinearMap.codRestrictOfInjective_comp_apply, LinearMap.comp_apply,
-      Submodule.subtype_apply, boundaryRestrict_apply, Finsupp.support_filter, mem_filter] at hσ
+      Submodule.subtype_apply, boundaryRestrict_apply, Finsupp.mem_support_filter] at hσ
     exact hσ.2
   have hρne : ρ.Nonempty := by
     rcases (mem_and_card_of_mem_support_flagFaceSum _ hρ).1 with h | ⟨v, rfl⟩
@@ -169,7 +170,7 @@ private theorem incidenceChain_mem (hdim : X.dim s = X.dim t + 1) (z : X.orienta
     by_contra hρt
     refine Finsupp.mem_support_iff.mp hρ
       (IntervalDiagram.flagFaceSum_apply_eq_zero fun σ hσ hρσ => hρt ?_)
-    rw [Finsupp.support_filter, mem_filter] at hσ
+    rw [Finsupp.mem_support_filter] at hσ
     exact ((X.subcomplex t).isRelLowerSet_faces hσ.2).2 hρσ hρne
   by_contra hρb
   -- The faces of `F` that contain `ρ` lie on `t`, so the part of `F` off `t` does not
