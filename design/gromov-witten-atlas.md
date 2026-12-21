@@ -779,20 +779,40 @@ the files of `Thickening/Regular/` and `Thickening/Unfoldable.lean`.
 - **The index type of the atlas**, in `Thickening/Unfoldable.lean`, which
   imports `Thickening/Topology.lean` and `Thickening/Regular/RegLocus.lean`:
   `UnfoldableDatum g n := {α : Datum g n // α.chart.HasUnfoldings}`
-  (*Which unfolding*), and for `I : Finset (UnfoldableDatum g n)`, writing
-  `↑I := I.map (Function.Embedding.subtype _)`, the data that the atlas
-  puts in its fields, so that `GluingHypothesis` and `ImplicitAtlas.lean`
-  use the same objects: the thickened spaces `thickened Jfam g n β ↑I`
-  themselves (no new type) and their regular loci `regLocus Jfam β ↑I`;
-  `unfoldableKuranishi I α := kuranishi ↑I ⟨α.val, _⟩`;
-  `unfoldableAct I`, `act ↑I` composed with the reindexing of
-  `(α : ↑I) → α.val.Γ` as `(α : I) → α.val.Γ`; and
-  `unfoldableFootprintMap (h : I ⊆ J)`, `footprintMap
-  (Finset.map_subset_map.2 h)` on `kuranishiZeroSet unfoldableKuranishi I J`,
-  which is `kuranishiZeroSet kuranishi ↑I ↑J`
-  (`mem_kuranishiZeroSet_unfoldableKuranishi_iff`). Each comes with the
-  lemma that unfolds it and with the lemmas of `Thickening.lean` that Tau
-  Ceti's fields ask for, transferred.
+  (*Which unfolding*), with `f := Function.Embedding.subtype _` and, for
+  `I : Finset (UnfoldableDatum g n)`, `↑I := I.map f`. The atlas and
+  `GluingHypothesis` use the same data, so `ImplicitAtlas.lean` needs no
+  conversion:
+  - the thickened spaces `thickened Jfam g n β ↑I` themselves (no new
+    type) and their regular loci `regLocus Jfam β ↑I`;
+  - the obstruction spaces lifted to `Type 1`, the universe of the index
+    type, the thickened spaces and `moduli`, since the orientation sheaves
+    of `Topology/ImplicitAtlas/OrientationSheaf.lean` ask for all of them
+    in one universe while `Datum.E` is in `Type`:
+    `UnfoldableDatum.E α := ULift.{1} α.val.E`, with Mathlib's
+    `ULift.normedAddCommGroup`, `ULift.normedSpace` and
+    `Module.Finite.ulift`, and `UnfoldableDatum.ρ α`, the representation
+    `α.val.ρ` carried across `ULift.moduleEquiv`
+    (`g ↦ ULift.moduleEquiv.symm.conj (α.val.ρ g)`);
+  - `liftKuranishi J α : thickened Jfam g n β J → ULift.{1} α.val.E`, for
+    `J : Finset (Datum g n)` and `α : J`, `ULift.up ∘ kuranishi J α`, with
+    `kuranishiZeroSet_liftKuranishi`: its zero sets are those of
+    `kuranishi`;
+  - the Kuranishi maps and actions of the atlas are Tau Ceti's
+    relabellings `TauCeti.ImplicitAtlas.relabelKuranishi f liftKuranishi`
+    and `TauCeti.ImplicitAtlas.relabelAct f act`
+    (`Topology/ImplicitAtlas/Subatlas.lean`), with no new name;
+  - `unfoldableFootprintMap (h : I ⊆ J)`, of the same form as Tau Ceti's
+    private `relabelFootprintMap`: `footprintMap (Finset.map_subset_map.2 h)`
+    composed with the `Homeomorph.setCongr` of
+    `kuranishiZeroSet_relabelKuranishi` and
+    `kuranishiZeroSet_liftKuranishi`, which identify
+    `kuranishiZeroSet (relabelKuranishi f liftKuranishi) I J` with
+    `kuranishiZeroSet kuranishi ↑I ↑J`.
+
+  Each new definition comes with the lemma that unfolds it, and the lemmas
+  of `Thickening.lean` that Tau Ceti's fields ask for are transferred to
+  these data.
 - `GluingHypothesis Jfam bdP d g n β : Prop` (*Decisions*), for
   `[TopologicalSpace P]`, a set `bdP : Set P` of boundary parameters and
   the dimension `d : ℤ` as an argument; `ImplicitAtlas.lean` takes it with
@@ -803,20 +823,21 @@ the files of `Thickening/Regular/` and `Thickening/Unfoldable.lean`.
   For `I J : Finset (UnfoldableDatum g n)` its fields are:
   - `isOpen_regLocus : ∀ I, IsOpen (regLocus Jfam β ↑I)`;
   - `exists_openPartialHomeomorph`: for `h : I ⊆ J` and
-    `x : kuranishiZeroSet unfoldableKuranishi I J` with
+    `x : kuranishiZeroSet (relabelKuranishi f liftKuranishi) I J` with
     `unfoldableFootprintMap h x ∈ regLocus Jfam β ↑I` and
-    `thickened.param ↑J x.val ∉ bdP`, there are `n : ℕ` with
-    `(n : ℤ) = d + ∑ α ∈ I, (Module.finrank ℝ α.val.E : ℤ)` and
-    `e : OpenPartialHomeomorph (thickened Jfam g n β ↑J)
-    (EuclideanSpace ℝ (Fin n) × ((α : ↥(J \ I)) → α.val.E))` with
-    `x.val ∈ e.source`, `∀ y ∈ e.source, thickened.param ↑J y ∉ bdP`, and
-    `∀ y ∈ e.source, (e y).2 = kuranishiSdiff unfoldableKuranishi I J y`;
+    `thickened.param ↑J x.val ∉ bdP`, there are `N : ℕ` with
+    `(N : ℤ) = d + ∑ α ∈ I, (Module.finrank ℝ (UnfoldableDatum.E α) : ℤ)`
+    and `e : OpenPartialHomeomorph (thickened Jfam g n β ↑J)
+    (EuclideanSpace ℝ (Fin N) × ((α : ↥(J \ I)) → UnfoldableDatum.E α))`
+    with `x.val ∈ e.source`, `∀ y ∈ e.source, thickened.param ↑J y ∉ bdP`,
+    and `∀ y ∈ e.source,
+    (e y).2 = kuranishiSdiff (relabelKuranishi f liftKuranishi) I J y`;
   - `exists_openPartialHomeomorph_halfSpace`: under the same hypotheses
-    but with `thickened.param ↑J x.val ∈ bdP`, there are `n : ℕ` with
-    `(n + 1 : ℤ) = d + ∑ α ∈ I, (Module.finrank ℝ α.val.E : ℤ)` and
-    `e : OpenPartialHomeomorph (thickened Jfam g n β ↑J)
-    (EuclideanHalfSpace (n + 1) × ((α : ↥(J \ I)) → α.val.E))` with
-    `x.val ∈ e.source`,
+    but with `thickened.param ↑J x.val ∈ bdP`, there are `N : ℕ` with
+    `(N + 1 : ℤ) = d + ∑ α ∈ I, (Module.finrank ℝ (UnfoldableDatum.E α) : ℤ)`
+    and `e : OpenPartialHomeomorph (thickened Jfam g n β ↑J)
+    (EuclideanHalfSpace (N + 1) × ((α : ↥(J \ I)) → UnfoldableDatum.E α))`
+    with `x.val ∈ e.source`,
     `∀ y ∈ e.source, thickened.param ↑J y ∈ bdP ↔ (e y).1.val 0 = 0`, and
     the same last clause.
 
@@ -870,10 +891,11 @@ and *Virtual fundamental class*.
   for every $(g,n)$, stable or not, as in the plan.
 - `atlas (hdm : DeligneMumfordHypothesis g n) (hc : CompactnessHypothesis …)
   (hg : GluingHypothesis Jfam ∅ (virtualDim m g n β) g n β) :
-  TauCeti.ImplicitAtlas Datum.Γ Datum.E Datum.ρ (thickened …) act (moduli …)
+  TauCeti.ImplicitAtlas (fun α ↦ α.val.chart.Γ) UnfoldableDatum.E
+  UnfoldableDatum.ρ (fun I ↦ thickened … ↑I) (relabelAct f act) (moduli …)
   (virtualDim m g n β)` for `P = PUnit`, indexed by the subtype
-  `UnfoldableDatum g n`, with `Γ`, `E`, `ρ`, the thickened spaces
-  `thickened Jfam g n β ↑I`, `unfoldableAct`, `unfoldableKuranishi` and
+  `UnfoldableDatum g n`, with the lifted obstruction spaces, the
+  Kuranishi maps `relabelKuranishi f liftKuranishi` and the footprint maps
   `unfoldableFootprintMap` of `Thickening/Unfoldable.lean` (*Which
   unfolding*); and
   `atlasWithBoundary`, from
@@ -895,16 +917,20 @@ and *Virtual fundamental class*.
   fibres, and regular points have none.
 - `GluingOrientation 𝒜 k`, the orientation part of Pardon's
   Proposition 9.2.6 (*Decisions*), for a commutative ring `k : Type 1`
-  (the thickened spaces live in `Type 1`) in which the orders of the
-  groups are invertible, and an implicit atlas with boundary `𝒜` on
-  `moduli Jfam g n β` with the data of `Gromov.lean`: `atlasWithBoundary`,
+  (the universe of the index type, the thickened spaces, `moduli` and the
+  lifted obstruction spaces `UnfoldableDatum.E` of
+  `Thickening/Unfoldable.lean`, all of which the declarations of
+  `Topology/ImplicitAtlas/OrientationSheaf.lean` ask for in the universe
+  of `k`) in which the orders of the groups are invertible, and an
+  implicit atlas with boundary `𝒜` on `moduli Jfam g n β` with the data
+  of `Gromov.lean`: `atlasWithBoundary`,
   or `(atlas …).toImplicitAtlasWithBoundary` for `P = PUnit`. The regular
   locus $X_I^{\rm reg}$ has the charts
   `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace` of the atlas's
   product model at `J = I`, half-space charts at the boundary, and the
   orientation line of `E_I` is Tau Ceti's `TauCeti.orientationModule` of
-  `∀ α : I, α.val.E` over `k`, with the action of $\Gamma_I$ through
-  `Representation.orientation`. A structure, with:
+  `∀ α : I, UnfoldableDatum.E α` over `k`, with the action of $\Gamma_I$
+  through `Representation.orientation`. A structure, with:
   - `orientation I`: a section over all of `Z_I` of the sheaf of
     `regZeroSetOrientationEquivariantStructure 𝒜 k I`, the orientation
     sheaf of $X_I^{\rm reg}$ tensored with the dual orientation line of
@@ -937,7 +963,9 @@ and *Virtual fundamental class*.
   atlas (*Regular locus*), read through that identification, and negated
   at `i = 0`, since the boundary of `[0, 1]` is $\{1\}-\{0\}$.
 - `gromovWittenClass (h : 2 < 2 * g + n)`, for orientation data
-  `o : GluingOrientation (atlas …).toImplicitAtlasWithBoundary k`: the
+  `o : GluingOrientation (atlas …).toImplicitAtlasWithBoundary k` with
+  `k := ULift.{1} ℚ`, the rational coefficients of *Coefficients and
+  cohomology* in `Type 1`: the
   pushforward of the virtual fundamental class, with the trivialization
   `orientationSheafTrivialization o`, along
   `stabilizedEval : moduli → curveModuli g n 0 × (Fin n → M)`,
