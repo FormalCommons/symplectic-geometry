@@ -33,10 +33,10 @@ namespace `TauCeti.OrderedSimplicialChain`).
 
 The proof passes to chains. The comparison is the homology map of the relative affine singular
 chain map (`TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap`), the
-cross product of the classes of two cycles is the class of their tensor product
-(`HomologicalComplex.homologyπ_tensorHom_homologyCross`), and on chains the shuffle map of the
-pairs carries the tensor product of the relative affine chains to the relative affine chain of the
-relative staircase product
+cross product of the classes of two cycles, pushed along a chain map, is the class of the image of
+their tensor product (`HomologicalComplex.moduleCat_homologyMap_homologyCross_tmul`), and on
+chains the shuffle map of the pairs carries the tensor product of the relative affine chains to
+the relative affine chain of the relative staircase product
 (`TauCeti.OrderedSimplicialChain.shufflePair_relativeAffineSingularChainMap`). The passage from
 classes to cycles and back follows Tau Ceti's
 `TauCeti.homologyMap_cubicalCrossProduct_homologyCross_homologyπ`, which does the same for the
@@ -115,17 +115,11 @@ theorem singularHomologyCrossRelPair_relativeOrderedSimplicialHomologyIsoSingula
   -- a map of pairs acts on homology as the homology map of its chain map, by definition
   dsimp only [TopPair.singularHomologyMap, SSetPair.homologyMap]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, moduleCat_homologyMap_homologyπ]
-  have hcross := fun c d ↦ ConcreteCategory.congr_hom (homologyπ_tensorHom_homologyCross
-    ((TopPair.ofSubset (Subtype.val ⁻¹' realizationPolyhedron K L :
-      Set (TopCat.of (realizationPolyhedron K M)))).singularChainComplex (ModuleCat.of k k))
-    ((TopPair.ofSubset (Subtype.val ⁻¹' realizationPolyhedron K' L' :
-      Set (TopCat.of (realizationPolyhedron K' M')))).singularChainComplex (ModuleCat.of k k))
-    p q (p + q) rfl) (c ⊗ₜ d)
-  simp only [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul] at hcross
-  rw [hcross]
-  -- the homology maps are applied with `ModuleCat.Hom.hom`, the lemma with `ConcreteCategory.hom`
-  erw [moduleCat_homologyMap_homologyπ,
-    moduleCat_homologyMap_homologyπ, moduleCat_homologyMap_homologyπ]
+  simp only [← ConcreteCategory.comp_apply]
+  simp only [ConcreteCategory.comp_apply]
+  -- the homology maps are applied with `ModuleCat.Hom.hom`, the lemmas with `ConcreteCategory.hom`
+  erw [moduleCat_homologyMap_homologyCross_tmul, moduleCat_homologyMap_homologyπ,
+    moduleCat_homologyMap_homologyπ]
   refine congrArg _ (moduleCat_iCycles_injective _ _ ?_)
   simp only [moduleCat_iCycles_cyclesMap_apply]
   have hcc := fun c d ↦ ConcreteCategory.congr_hom (cyclesCross_iCycles
