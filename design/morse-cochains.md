@@ -13,8 +13,8 @@ Morse–Smale metric. Its milestones are:
 
 | Item | Declaration | File |
 |---|---|---|
-| *The Morse–Smale condition for a gradient flow* (`GXJRG`, `39DVX@1`) | existing: `IsMorse 𝓘(ℝ, E) f ∧ IsMorseSmaleGradient g f`; the issue of `MorseSmaleMetric.lean` adds the milestone line to the docstring of `IsMorseSmaleGradient` | `Morse/GradientMorseSmale.lean` (part 75) |
-| *Existence of a Morse–Smale metric for a fixed Morse function* (`VSEHZ`, `WRD00@1`) | `exists_isMorseSmaleGradient` | `Gradient/MorseSmaleMetric.lean` |
+| *The Morse–Smale condition for a gradient flow* (`GXJRG`, `39DVX@1`) | existing: `IsMorse 𝓘(ℝ, E) f ∧ IsMorseSmaleGradient g f`; the issue of `MorseSmaleMetric.lean` adds the milestone line to the docstring of `IsMorseSmaleGradient` | `Morse/Gradient/Basic.lean` (part 75) |
+| *Existence of a Morse–Smale metric for a fixed Morse function* (`VSEHZ`, `WRD00@1`) | `exists_isMorseSmaleGradient` | `Morse/MorseSmaleMetric.lean` |
 | *The integral Morse differential squares to zero* (`0BGT2`, `DW9XC@3`) | `IsMorseSmaleGradient.morseCoboundaryAt_comp_morseCoboundaryAt`, `IsMorseSmaleGradient.morseUnaryAt_comp_morseUnaryAt`, `IsMorseSmaleGradient.morseCochainComplex`, `IsMorseSmaleGradient.morseUnaryCochainComplex` | `Gradient/Cochain/Square.lean` |
 | *Comparing the Morse unary operation with Tau Ceti for adapted fields* (`CH30X`, `CH30X@3`) | `IsMorseSmaleGradient.adaptedCochainEquiv_morseUnaryAt`, `IsMorseSmaleGradient.adaptedCochainIso` | `Gradient/Cochain/Adapted.lean` |
 
@@ -92,7 +92,7 @@ milestones are the case `R = ℤ`.
   `TauCeti.ncard_setOf_isLocalMax_eq_ncard_setOf_isLocalMin_of_forall_exists_homeomorph_Ico`,
   `Geometry/Manifold/Boundary/OrientingCoordinates.lean`).
 - **The library, for any metric** (part 75's files under
-  `Morse/Gradient/` and `Morse/GradientMorseSmale.lean`). The flow
+  `Morse/Gradient/`). The flow
   `negGradientFlow` and `IsMorseSmaleGradient`; the stable and unstable
   manifolds as embedded submanifolds with the dimensions of their tangent
   spaces (`Gradient/StableManifold.lean`); the transverse intersections,
@@ -172,15 +172,20 @@ milestones are the case `R = ℤ`.
    `TauCeti.IsAdaptedPseudoGradient.flow_eq_negGradientFlow`; it does not
    go through `isMorseSmaleGradient_iff_isMorseSmale`, which assumes
    Euclidean Morse charts. The orientation data are a
-   `TauCeti.MorseOrientation f (-mgradient 𝓘(ℝ, E) f)`, and point 3 of
-   #17663 relates them to the orientations of `Gradient/Orientation.lean`.
+   `TauCeti.MorseOrientation f (-mgradient 𝓘(ℝ, E) f)`, related to the
+   orientations of `Gradient/Orientation.lean` by input (c) below. As
+   #17663 stands, its point 3 makes that comparison only where `g` is
+   Euclidean in a Morse chart at each critical point, which adaptedness
+   does not give; #21460 proposes stating it for any adapted negative
+   gradient.
 
 ## Files
 
+- `Morse/MorseSmaleMetric.lean`: a Morse–Smale metric for a given Morse
+  function.
+
 Under `Gradient/`, next to part 75's files on the same flow:
 
-- `MorseSmaleMetric.lean`: a Morse–Smale metric for a given Morse
-  function.
 - `Cochain/OrientationLine.lean`: the tangent space of the unstable
   manifold at a critical point, its orientation line, and the isomorphism
   with the line of a Morse chart.
@@ -199,7 +204,7 @@ Under `Gradient/`, next to part 75's files on the same flow:
 
 ## Definitions and their API
 
-### `Gradient/MorseSmaleMetric.lean`
+### `Morse/MorseSmaleMetric.lean`
 
 - `exists_isMorseSmaleGradient (hf : IsMorse 𝓘(ℝ, E) f) : ∃ g, IsMorseSmaleGradient g f`,
   with `M` compact and Hausdorff. Route, as `DESIGN.md` gives it:
@@ -216,8 +221,7 @@ Under `Gradient/`, next to part 75's files on the same flow:
   `exists_isMorseSmale_perturb`, which perturbs a potential on a vector
   space; the proof does not use it.
 - The milestone line of `GXJRG` goes into the docstring of
-  `IsMorseSmaleGradient`, in `Morse/GradientMorseSmale.lean` (or its new
-  path, if #21383 has moved it), read as
+  `IsMorseSmaleGradient`, in `Morse/Gradient/Basic.lean`, read as
   `IsMorse 𝓘(ℝ, E) f ∧ IsMorseSmaleGradient g f`: `39DVX@1` asks for a
   Morse function, which `IsMorseSmaleGradient` does not include.
 
@@ -284,7 +288,17 @@ chooses, and its issue fixes this list when it does:
   $W^s(q)$, an orientation of the quotient of `TangentSpace 𝓘(ℝ, E) z` by
   the tangent space of $W^s(q)$, with the same properties; this is the
   coorientation through which point 2 of #17663 orients the trajectory
-  spaces.
+  spaces;
+- (c) for `hX : IsAdaptedPseudoGradient f (-mgradient 𝓘(ℝ, E) f)` and
+  `𝔬 : TauCeti.MorseOrientation f (-mgradient 𝓘(ℝ, E) f)`: at a point of
+  $W^u(p)$, the orientation of (a) for the orientation of
+  `unstableTangent g hf p` that `unstableOrientationLineChartEquiv`
+  matches with `𝔬.orientation p` is the image of `𝔬.orientation p` by
+  `hX.unstableFrame` (`Stable/Frame.lean`), and at a point of $W^s(q)$ the
+  orientation of (b) is the one that `hX.stableNormal` carries to
+  `𝔬.orientation q`. This is point 3 of #17663 for any adapted negative
+  gradient, not only for one whose metric is Euclidean in Morse charts;
+  only `Adapted.lean` uses it.
 
 If #17663 gives these in another form, this file adapts, and its issue
 corrects the lines above. Then, for critical points `p`, `q`, orientations
@@ -412,7 +426,7 @@ the proof of `hX.IsMorseSmale` that the first lemma derives from `h`.
   `-weberSign` for the orientations that `unstableOrientationLineChartEquiv`
   matches with `𝔬.orientation`. The comparison map of `Boundary/Sign.lean`
   reads $df$ first, where `weberSign` reads $-df$; the frames and normal
-  coordinates agree with (a) and (b) by point 3 of #17663.
+  coordinates agree with (a) and (b) by (c).
 - `IsMorseSmaleGradient.adaptedCochainEquiv 𝔬 k : morseCochainsAt g hf R k ≃ₗ[R] (hMS.signedMorseCochainComplex 𝔬 hm R).X k`,
   sending a cochain to the form whose value on a critical point `x` is
   the value of its `x`-component at the orientation matched with
@@ -446,7 +460,7 @@ the proof of `hX.IsMorseSmale` that the first lemma derives from `h`.
 
 ## What it uses
 
-- **Part 75, *Hamiltonian Floer cohomology*:** `Morse/GradientMorseSmale.lean`,
+- **Part 75, *Hamiltonian Floer cohomology*:** `Morse/Gradient/Basic.lean`,
   `Gradient/StableManifold.lean`, `Gradient/Transversality.lean`,
   `Gradient/Trajectory.lean`, `Gradient/Linearization.lean`,
   `Gradient/BrokenTrajectory/` (merged); `Gradient/Orientation.lean`
@@ -464,7 +478,7 @@ the proof of `hX.IsMorseSmale` that the first lemma derives from `h`.
 
 Each is a few hundred lines; each is blocked by the issues it names.
 
-1. **A Morse–Smale metric.** `Gradient/MorseSmaleMetric.lean`, and the
+1. **A Morse–Smale metric.** `Morse/MorseSmaleMetric.lean`, and the
    milestone line of `GXJRG`. No blockers.
 2. **Orientation lines.** `Cochain/OrientationLine.lean`. No blockers.
 3. **Cochains.** `Cochain/Basic.lean`. Blocked by 2.

@@ -4450,8 +4450,8 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   and the two cochain complexes) and `Adapted.lean` ($\mu^1$ against the
   transpose of Tau Ceti's signed boundary when the negative gradient is an
   adapted pseudo-gradient); and
-  `Geometry/Manifold/Morse/Gradient/MorseSmaleMetric.lean` (a Morse–Smale
-  metric for a given Morse function).
+  `Geometry/Manifold/Morse/MorseSmaleMetric.lean` (a Morse–Smale metric
+  for a given Morse function).
 - **Builds on:** *Hamiltonian Floer cohomology*, only its Morse files under
   `Geometry/Manifold/Morse/Gradient/`, which wait for no other part: the
   stable and unstable manifolds of a negative gradient and their tangent
