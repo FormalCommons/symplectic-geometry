@@ -57,7 +57,9 @@ written as it is rather than as one along `TopCat.ofHom f ≫ TopCat.ofHom g`.
   and `TopCat.Sheaf.pullbackPushforwardAdjunction_id_unit_app`: the unit itself, through the
   inverses of these two isomorphisms.
 * `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv_app`: the statement
-  on sections, with the inverse of the isomorphism `g^* ⋙ f^* ≅ (f ≫ g)^*` on the left side.
+  on sections, with the inverse of the isomorphism `g^* ⋙ f^* ≅ (f ≫ g)^*` on the left side, and
+  `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv_app_apply`: what it
+  does to a section.
 * `TopCat.Sheaf.stalkPullbackIso_inv_comp_stalkFunctor_map_sheafPullbackComp'_inv_app`: the
   isomorphism `(f ≫ g)^* F ≅ f^* g^* F` on stalks, read through `TopCat.Sheaf.stalkPullbackIso`.
 * `TopCat.Sheaf.stalkPullbackIso_ofHom_comp_inv_comp_stalkFunctor_map_sheafPullbackComp'_trans`:
@@ -166,6 +168,24 @@ theorem pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv_app (f : X 
   exact congrArg (fun φ ↦ φ.hom.app (op ((Opens.map f).obj ((Opens.map g).obj U))))
     ((Functor.sheafPullbackComp' (Opens.mapComp f g).symm A (Opens.grothendieckTopology Z)
       (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).hom_inv_id_app F)
+
+/-- The image of a section `t` of `F` over an open set `U` of `Z` under the unit for `f ≫ g`,
+followed by the inverse of the isomorphism `f^* g^* F ≅ (f ≫ g)^* F` of
+`CategoryTheory.Functor.sheafPullbackComp'` over `(f ≫ g)⁻¹ U = f⁻¹ (g⁻¹ U)`, is the image of `t`
+under the unit for `g` and then under the unit for `f`. -/
+theorem pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv_app_apply (f : X ⟶ Y)
+    (g : Y ⟶ Z) (F : Z.Sheaf A) (U : Opens Z) (t : ToType (F.obj.obj (op U))) :
+    ((Functor.sheafPullbackComp' (Opens.mapComp f g).symm A (Opens.grothendieckTopology Z)
+          (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).inv.app F).hom.app
+          (op ((Opens.map f).obj ((Opens.map g).obj U)))
+        ((pullbackPushforwardUnit (f ≫ g) F).app (op U) t) =
+      (pullbackPushforwardUnit f ((pullback A g).obj F)).app (op ((Opens.map g).obj U))
+        ((pullbackPushforwardUnit g F).app (op U) t) := by
+  have h := ConcreteCategory.congr_hom
+    (pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv_app f g F U) t
+  -- the intermediate objects of the composites agree with those of the section only by unfolding
+  -- the pushforward, so the composites are taken apart with explicit arguments
+  exact (ConcreteCategory.comp_apply _ _ t).symm.trans (h.trans (ConcreteCategory.comp_apply _ _ t))
 
 /-- The image of a section `t` of `F` over an open set `U` of `Z` under the unit for `f ≫ g`,
 restricted along `(f ≫ g)⁻¹ U = f⁻¹ (g⁻¹ U)`, is the image under the isomorphism

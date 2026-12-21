@@ -17,12 +17,14 @@ function `f` on a compact boundaryless manifold, and `c₀, c₁, …` critical 
 box chart `B j` (`SymplecticGeometry.NegGradientBoxChart`) at `c (j + 1)` for each `j`, a map
 `Φ j` reading the flow in that box, and entrance and exit discs `γ j`, `η j` of the box. This
 file defines the chains that one glues through the first `k` boxes: a point `x₀` and, for each
-`j < k`, a one-box glued pair of box `j` (`SymplecticGeometry.boxGluingPairs` for `Φ j`, read on
-`M` through the chart), of box time `t j`, whose entrance point is the image under `φ (T j)` of
-the exit point of box `j - 1`, or of `x₀` for `j = 0`. The transition times `T j` are fixed.
-The glued chains with transit times in `I` on the level `a` are those whose point `x₀` lies on
-`{f = a}` and in the unstable set of `c₀`, and whose last point lies in the stable set of
-`c (k + 1)`.
+`j < k`, a piece of box `j`, an orbit segment of `Φ j` in the box of box time `t j` from the
+entrance disc, read on `M` through the chart, whose entrance point is the image under `φ (T j)`
+of the exit point of box `j - 1`, or of `x₀` for `j = 0`. The transition times `T j` are fixed.
+The exit point of each piece is free in its box; only the last piece of a chain that is closed
+off ends on the exit disc of its box, and is then a one-box glued pair
+(`SymplecticGeometry.boxGluingPairs`). The glued chains with transit times in `I` on the level
+`a` are the closed chains whose point `x₀` lies on `{f = a}` and in the unstable set of `c₀`, and
+whose last point lies in the stable set of `c (k + 1)`.
 
 The chains are defined by one recursion on `k`, over a family of sets of pieces for each box
 (`SymplecticGeometry.BoxChainData.pieceChains`), so that a chain through `k + 1` boxes is a chain
@@ -34,7 +36,7 @@ injectivity of the gluing comes from the chain, as `φ` is a flow.
 
 For the step from `k` to `k + 1` boxes the file also defines chains with box parameters
 `τ j ≥ 0` in place of box times: box `j` is crossed in box time `-Real.log (τ j)` when
-`τ j > 0`, and carries its broken pair, from the stable factor to the unstable factor, when
+`τ j > 0`, and carries a broken pair, from the stable factor to the unstable factor, when
 `τ j = 0`, as in the gluing parametrization
 `SymplecticGeometry.exists_continuousOn_flow_mem_box_and_flow_mem_graph`. Their entrance discs
 may change with the chain through the earlier boxes and with `τ j`, as the discs of
@@ -42,8 +44,11 @@ may change with the chain through the earlier boxes and with `τ j`, as the disc
 
 The shape of the chains follows Tau Ceti's model of the gluing through two boxes,
 `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs_corner`
-(`TauCeti.Analysis.Calculus.Morse.Gluing.Corner`), where the exits of the first box are carried
-into the second by a transition map and glued there again.
+(`TauCeti.Analysis.Calculus.Morse.Gluing.Corner`), where the exits of the first box, in a family
+of exit directions rather than on a fixed disc, are carried into the second box by a transition
+map and glued there again, and only the second box has a fixed exit disc. A fixed exit disc at
+every box would determine a chain by its discs and box times, and the chains near a broken one
+could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
 
 ## Main definitions
 
@@ -52,23 +57,29 @@ into the second by a transition map and glued there again.
 * `SymplecticGeometry.BoxChainData.chainEnd`: the last point of a chain.
 * `SymplecticGeometry.BoxChainData.ReadsFlow`: each `Φ j` reads the flow forward in box `j`,
   through the point `SymplecticGeometry.NegGradientBoxChart.read` that the box chart reads.
-* `SymplecticGeometry.BoxChainData.gluedPieces`: the pairs of points that a box reads as glued
-  pairs of a given box time.
+* `SymplecticGeometry.BoxChainData.exitGraph`: the exit disc of a box, in box coordinates.
+* `SymplecticGeometry.BoxChainData.segmentPieces`: the pairs of points that a box reads as the
+  ends of an orbit segment of a given box time from the entrance disc, with exits in a given
+  set.
 * `SymplecticGeometry.BoxChainData.pieceChains`: the chains through `k` boxes along a family of
-  sets of pieces, with parameters in `I`, without conditions at their two ends.
-* `SymplecticGeometry.BoxChainData.linkedChains`: those whose pieces are glued pairs, of box
-  times in `I`.
-* `SymplecticGeometry.BoxChainData.gluedChains`: those that start on a level in the unstable set
-  of `c₀` and end in the stable set of `c (k + 1)`.
-* `SymplecticGeometry.BoxChainData.boxPieces`: the glued pairs of a box with a parameter
-  `τ > 0`, and its broken pair for `τ ≤ 0`.
+  sets of pieces, with parameters in `I`, without conditions at their two ends, and
+  `SymplecticGeometry.BoxChainData.closedChains`: those whose last piece lies in a second family.
+* `SymplecticGeometry.BoxChainData.linkedChains`: the chains whose pieces are orbit segments of
+  box times in `I`, with free exits.
+* `SymplecticGeometry.BoxChainData.gluedChains`: those whose last piece ends on the exit disc,
+  that start on a level in the unstable set of `c₀` and end in the stable set of `c (k + 1)`.
+* `SymplecticGeometry.BoxChainData.boxPieces`: the pieces of a box with a parameter `τ > 0`, and
+  its broken pairs for `τ ≤ 0`.
 * `SymplecticGeometry.BoxChainData.paramChains`: the chains through `k` boxes with box
-  parameters in `I`, along a family of entrance discs.
+  parameters in `I`, along a family of entrance discs, and
+  `SymplecticGeometry.BoxChainData.closedParamChains`: those whose last piece ends on the exit
+  disc.
 
 ## Main results
 
 * `SymplecticGeometry.BoxChainData.mem_pieceChains_iff`: membership in the chains, box by box.
 * `SymplecticGeometry.BoxChainData.mem_pieceChains_snoc`,
+  `SymplecticGeometry.BoxChainData.mem_closedChains_snoc`,
   `SymplecticGeometry.BoxChainData.mem_gluedChains_snoc`: the step from `k` to `k + 1` boxes.
 * `SymplecticGeometry.BoxChainData.mem_gluedChains_zero`: for `k = 0` the glued chains are the
   points of the level `a` on orbits from `c₀` to `c₁`.
@@ -77,20 +88,26 @@ into the second by a transition map and glued there again.
   `SymplecticGeometry.BoxChainData.exists_eq_negGradientFlow_of_mem_linkedChains`: so is each of
   its points.
 * `SymplecticGeometry.BoxChainData.eq_of_mem_pieceChains`: a chain is determined by its first
-  point and its parameters when each piece is determined by its entrance point, and so
+  point, its parameters and some of its exit points when each piece is determined by its
+  entrance point and these, and so
   `SymplecticGeometry.BoxChainData.eq_of_mem_linkedChains`: a chain is determined by its first
   point and its box times.
 * `SymplecticGeometry.BoxChainData.mem_paramChains_const_iff`: with positive parameters and fixed
   discs, the chains with box parameters are those of `linkedChains`.
 * `SymplecticGeometry.BoxChainData.mem_stableSet_and_mem_unstableSet_of_mem_paramChains`,
-  `SymplecticGeometry.BoxChainData.notMem_unstableSet_of_mem_stableSet_of_mem_paramChains`:
-  a box with parameter `0` is broken at its critical point, and one with a positive parameter is
-  not.
+  `SymplecticGeometry.BoxChainData.apply_last_eq_of_mem_closedParamChains`,
+  `SymplecticGeometry.BoxChainData.notMem_unstableSet_of_mem_stableSet_of_mem_closedParamChains`:
+  a box with parameter `0` is broken at its critical point, and the last box of a closed chain
+  with a positive parameter is not;
+  `SymplecticGeometry.BoxChainData.notMem_unstableSet_of_mem_stableSet_of_mem_paramChains`: nor
+  is any box with a positive parameter, when the flow is read in the boxes, each box is read
+  injectively and its entrance disc misses the critical point.
 * `SymplecticGeometry.BoxChainData.eq_of_mem_paramChains`: a chain with box parameters is
-  determined by its first point and its parameters.
-* `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_boxPieces`: the pieces of one box,
-  chosen continuously in its parameter and along a continuous family of entrance discs, read on
-  `M`.
+  determined by its first point, its parameters and its exit points at the boxes with
+  parameter `0`.
+* `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_boxPieces`: the pieces of one box that
+  end on its exit disc, chosen continuously in its parameter and along a continuous family of
+  entrance discs, read on `M`.
 
 ## References
 
@@ -160,18 +177,57 @@ omit [TopologicalSpace M] [CompactSpace M] [T2Space M] in
 theorem chainEnd_succ (x₀ : M) {k : ℕ} (p : Fin (k + 1) → M × M) :
     chainEnd x₀ p = (p (Fin.last k)).2 := (rfl)
 
-/-- The glued pieces of box `j` of box time `t` along the entrance disc `γ'`: the pairs of points
-of `M` that box `j` reads as one-box glued pairs of box time `t`
-(`SymplecticGeometry.boxGluingPairs`) from the entrance disc `γ'` to the exit disc `η j`. -/
-def gluedPieces (j : ℕ) (γ' : (D.B j).unstable → (D.B j).stable) (t : ℝ) : Set (M × M) :=
-  {q | ∃ y ∈ boxGluingPairs (D.Φ j) (D.r j) (D.ρ₀ j) (D.ρ₀' j) {t} γ' (D.η j),
-    q = ((D.B j).read y.1, (D.B j).read y.2)}
+/-- The exit disc of box `j` in box coordinates: the graph of `η j` over the ball of radius
+`ρ₀' j` of the stable factor. -/
+noncomputable def exitGraph (j : ℕ) : Set ((D.B j).stable × (D.B j).unstable) :=
+  (closedBall 0 (D.ρ₀' j)).graphOn (D.η j)
 
-theorem mem_gluedPieces {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable} {t : ℝ} {q : M × M} :
-    q ∈ D.gluedPieces j γ' t ↔
-      ∃ y ∈ boxGluingPairs (D.Φ j) (D.r j) (D.ρ₀ j) (D.ρ₀' j) {t} γ' (D.η j),
-        q = ((D.B j).read y.1, (D.B j).read y.2) :=
+theorem mem_exitGraph {j : ℕ} {y : (D.B j).stable × (D.B j).unstable} :
+    y ∈ D.exitGraph j ↔ y.1 ∈ closedBall 0 (D.ρ₀' j) ∧ y.2 = D.η j y.1 :=
+  mem_graphOn.trans (and_congr_right fun _ ↦ eq_comm)
+
+/-- The pieces of box `j` of box time `t` along the entrance disc `γ'` with exits in `X`: the pairs
+of points of `M` that box `j` reads as `(γ' w, w)`, for `w` in the ball of radius `ρ₀ j`, and as
+`Φ j t (γ' w, w)`, where the orbit segment of `(γ' w, w)` under `Φ j` over `[0, t]` stays in the
+closed box of radius `r j` and ends in `X`. For `X = univ` the exit point is free in the box; for
+`X = D.exitGraph j` it lies on the exit disc `η j`, and these pieces are the one-box glued pairs
+`SymplecticGeometry.boxGluingPairs` read on `M` (`BoxChainData.mem_segmentPieces_exitGraph`). -/
+def segmentPieces (j : ℕ) (γ' : (D.B j).unstable → (D.B j).stable)
+    (X : Set ((D.B j).stable × (D.B j).unstable)) (t : ℝ) : Set (M × M) :=
+  {q | ∃ w ∈ closedBall (0 : (D.B j).unstable) (D.ρ₀ j),
+    (∀ u ∈ Icc 0 t, D.Φ j u (γ' w, w) ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) ∧
+      D.Φ j t (γ' w, w) ∈ X ∧ q = ((D.B j).read (γ' w, w), (D.B j).read (D.Φ j t (γ' w, w)))}
+
+theorem mem_segmentPieces {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable}
+    {X : Set ((D.B j).stable × (D.B j).unstable)} {t : ℝ} {q : M × M} :
+    q ∈ D.segmentPieces j γ' X t ↔ ∃ w ∈ closedBall (0 : (D.B j).unstable) (D.ρ₀ j),
+      (∀ u ∈ Icc 0 t, D.Φ j u (γ' w, w) ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) ∧
+        D.Φ j t (γ' w, w) ∈ X ∧
+          q = ((D.B j).read (γ' w, w), (D.B j).read (D.Φ j t (γ' w, w))) :=
   Iff.rfl
+
+/-- The pieces of a box are monotone in the set of exits. -/
+theorem segmentPieces_mono {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable}
+    {X Y : Set ((D.B j).stable × (D.B j).unstable)} (hXY : X ⊆ Y) (t : ℝ) :
+    D.segmentPieces j γ' X t ⊆ D.segmentPieces j γ' Y t :=
+  fun _ ⟨w, hw, hseg, hX, hq⟩ ↦ ⟨w, hw, hseg, hXY hX, hq⟩
+
+/-- The pieces of box `j` that end on the exit disc are the one-box glued pairs of box `j`
+(`SymplecticGeometry.boxGluingPairs`), read on `M`. -/
+theorem mem_segmentPieces_exitGraph {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable} {t : ℝ}
+    {q : M × M} :
+    q ∈ D.segmentPieces j γ' (D.exitGraph j) t ↔
+      ∃ y ∈ boxGluingPairs (D.Φ j) (D.r j) (D.ρ₀ j) (D.ρ₀' j) {t} γ' (D.η j),
+        q = ((D.B j).read y.1, (D.B j).read y.2) := by
+  constructor
+  · rintro ⟨w, hw, hseg, hX, rfl⟩
+    obtain ⟨hz, hη⟩ := D.mem_exitGraph.1 hX
+    have he : D.Φ j t (γ' w, w) =
+        ((D.Φ j t (γ' w, w)).1, D.η j (D.Φ j t (γ' w, w)).1) := Prod.ext rfl hη
+    exact ⟨_, mem_boxGluingPairs.2 ⟨t, rfl, w, hw, hseg, _, hz, he, rfl⟩, by rw [← he]⟩
+  · rintro ⟨y, hy, rfl⟩
+    obtain ⟨t, rfl, w, hw, hseg, z, hz, heq, rfl⟩ := mem_boxGluingPairs.1 hy
+    exact ⟨w, hw, hseg, D.mem_exitGraph.2 (by rw [heq]; exact ⟨hz, rfl⟩), by rw [heq]⟩
 
 /-- The chains through the first `k` boxes along the piece sets `P` with parameters in `I`:
 triples `(x₀, τ, p)` of a point `x₀`, parameters `τ j ∈ I` and, for each box `j < k`, a pair
@@ -255,51 +311,129 @@ theorem pieceChains_mono {I J : Set ℝ} (hIJ : I ⊆ J) :
     ⟨pieceChains_mono hIJ k hx.1, hIJ hx.2.1, hx.2.2.1, hx.2.2.2⟩
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
-/-- **A chain is determined by its first point and its parameters** if each piece is: if two
-pieces of box `j` in the same piece set `P j x₀ τ p s`, with `s ∈ I`, that have the same entrance
-point are equal, then two chains along `P` through `k` boxes with the same first point and the
-same parameters are equal. -/
-theorem eq_of_mem_pieceChains {I : Set ℝ}
-    (hP : ∀ j x₀ τ p s, s ∈ I → ∀ q ∈ P j x₀ τ p s, ∀ q' ∈ P j x₀ τ p s, q.1 = q'.1 → q = q') :
+/-- **A chain is determined by its first point, its parameters and some of its exit points** if
+each piece is: let `R j s` be a relation between exit points of box `j` for the parameter `s`
+such that two pieces of box `j` in the same piece set `P j x₀ τ p s`, with `s ∈ I`, that have the
+same entrance point and related exit points are equal. Then two chains along `P` through `k`
+boxes with the same first point and the same parameters, whose exit points at each box `j` are
+related by `R j (τ j)`, are equal. For `R` always true, this says that a chain is determined by
+its first point and its parameters when each piece is determined by its entrance point. -/
+theorem eq_of_mem_pieceChains {I : Set ℝ} {R : ℕ → ℝ → M → M → Prop}
+    (hP : ∀ j x₀ τ p s, s ∈ I → ∀ q ∈ P j x₀ τ p s, ∀ q' ∈ P j x₀ τ p s, q.1 = q'.1 →
+      R j s q.2 q'.2 → q = q') :
     ∀ {k : ℕ} {x x' : M × (Fin k → ℝ) × (Fin k → M × M)},
       x ∈ D.pieceChains P I k → x' ∈ D.pieceChains P I k → x.1 = x'.1 → x.2.1 = x'.2.1 →
-        x = x'
-  | 0, x, x', _, _, h₁, h₂ => Prod.ext h₁ (Prod.ext h₂ (funext fun j ↦ j.elim0))
-  | k + 1, x, x', hx, hx', h₁, h₂ => by
+        (∀ j : Fin k, R j (x.2.1 j) (x.2.2 j).2 (x'.2.2 j).2) → x = x'
+  | 0, x, x', _, _, h₁, h₂, _ => Prod.ext h₁ (Prod.ext h₂ (funext fun j ↦ j.elim0))
+  | k + 1, x, x', hx, hx', h₁, h₂, hR => by
     have hinit := eq_of_mem_pieceChains hP hx.1 hx'.1 h₁ (by rw [h₂])
+      fun j ↦ hR (Fin.castSucc j)
     simp only [Prod.mk.injEq] at hinit
     obtain ⟨-, hs, hq, hfst⟩ := hx
     obtain ⟨-, -, hq', hfst'⟩ := hx'
     rw [← h₂, ← h₁, ← hinit.2.2] at hq'
     rw [← h₁, ← hinit.2.2] at hfst'
-    have hlast := hP _ _ _ _ _ hs _ hq _ hq' (hfst.trans hfst'.symm)
+    have hlast := hP _ _ _ _ _ hs _ hq _ hq' (hfst.trans hfst'.symm) (hR (Fin.last k))
     refine Prod.ext h₁ (Prod.ext h₂ ?_)
     rw [← Fin.snoc_init_self x.2.2, ← Fin.snoc_init_self x'.2.2, hinit.2.2, hlast]
 
+/-- The chains through `k` boxes along `P` closed off by `P'`: the chains of
+`BoxChainData.pieceChains` along `P` whose piece of the last box `k - 1`, for `k ≥ 1`, lies also in
+the piece set that `P' (k - 1)` gives for the chain through the first `k - 1` boxes and the last
+parameter. With `P'` the pieces that end on the exit disc of their box, this puts the exit disc
+only at the last box of the chain (`BoxChainData.gluedChains`,
+`BoxChainData.closedParamChains`). -/
+def closedChains (P P' : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M))
+    (I : Set ℝ) : (k : ℕ) → Set (M × (Fin k → ℝ) × (Fin k → M × M))
+  | 0 => univ
+  | k + 1 => {x | x ∈ D.pieceChains P I (k + 1) ∧
+      x.2.2 (Fin.last k) ∈ P' k x.1 (Fin.init x.2.1) (Fin.init x.2.2) (x.2.1 (Fin.last k))}
+
+variable {P' : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)}
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+@[simp]
+theorem mem_closedChains_zero {I : Set ℝ} (x : M × (Fin 0 → ℝ) × (Fin 0 → M × M)) :
+    x ∈ D.closedChains P P' I 0 :=
+  mem_univ x
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- A chain through `k + 1` boxes is closed off by `P'` when it is a chain along `P` whose last
+piece also lies in the piece set that `P' k` gives for the chain through the first `k` boxes and
+the last parameter. -/
+theorem mem_closedChains_succ {I : Set ℝ} {k : ℕ}
+    {x : M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)} :
+    x ∈ D.closedChains P P' I (k + 1) ↔ x ∈ D.pieceChains P I (k + 1) ∧
+      x.2.2 (Fin.last k) ∈ P' k x.1 (Fin.init x.2.1) (Fin.init x.2.2) (x.2.1 (Fin.last k)) :=
+  Iff.rfl
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- A closed chain is a chain. -/
+theorem mem_pieceChains_of_mem_closedChains {I : Set ℝ} :
+    ∀ {k : ℕ} {x : M × (Fin k → ℝ) × (Fin k → M × M)}, x ∈ D.closedChains P P' I k →
+      x ∈ D.pieceChains P I k
+  | 0, x, _ => mem_univ x
+  | _ + 1, _, hx => (D.mem_closedChains_succ.1 hx).1
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- **The step from `k` to `k + 1` boxes, for closed chains.** A chain through `k + 1` boxes
+closed off by `P'` is a chain `(x₀, τ, p)` through the first `k` boxes along `P`, not closed off,
+followed by a piece `q` of box `k` in both `P k x₀ τ p s` and `P' k x₀ τ p s`, with `s ∈ I`, whose
+entrance point is the image under the transition of the last point of the shorter chain. -/
+theorem mem_closedChains_snoc {I : Set ℝ} {k : ℕ} {x₀ : M} {τ : Fin k → ℝ} {s : ℝ}
+    {p : Fin k → M × M} {q : M × M} :
+    (x₀, (Fin.snoc τ s : Fin (k + 1) → ℝ), (Fin.snoc p q : Fin (k + 1) → M × M)) ∈
+        D.closedChains P P' I (k + 1) ↔
+      (x₀, τ, p) ∈ D.pieceChains P I k ∧ s ∈ I ∧ q ∈ P k x₀ τ p s ∧ q ∈ P' k x₀ τ p s ∧
+        q.1 = negGradientFlow g hf (D.T k) (chainEnd x₀ p) := by
+  simp only [mem_closedChains_succ, mem_pieceChains_snoc, Fin.init_snoc, Fin.snoc_last]
+  tauto
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- The closed chains are monotone in the set of parameters. -/
+theorem closedChains_mono {I J : Set ℝ} (hIJ : I ⊆ J) :
+    ∀ k, D.closedChains P P' I k ⊆ D.closedChains P P' J k
+  | 0 => fun _ _ ↦ mem_univ _
+  | k + 1 => fun _ hx ↦
+    let hx := D.mem_closedChains_succ.1 hx
+    D.mem_closedChains_succ.2 ⟨D.pieceChains_mono hIJ (k + 1) hx.1, hx.2⟩
+
 /-- The chains through the first `k` boxes with box times in `I`: the chains of
-`BoxChainData.pieceChains` whose piece of box `j` is a one-box glued pair of box `j` of box time
-`t j` (`BoxChainData.gluedPieces`) along the entrance disc `γ j`. -/
+`BoxChainData.pieceChains` whose piece of box `j` is an orbit segment in box `j` of box time
+`t j` from the entrance disc `γ j` (`BoxChainData.segmentPieces`), with its exit point free in
+the box. -/
 abbrev linkedChains (I : Set ℝ) (k : ℕ) : Set (M × (Fin k → ℝ) × (Fin k → M × M)) :=
-  D.pieceChains (fun j _ _ _ t ↦ D.gluedPieces j (D.γ j) t) I k
+  D.pieceChains (fun j _ _ _ t ↦ D.segmentPieces j (D.γ j) univ t) I k
 
 /-- The glued chains through the first `k` boxes with box times in `I` on the level `a`: the
-chains `(x₀, t, p)` of `linkedChains` with `f x₀ = a` and `x₀` in the unstable set of `c 0`,
-whose last point lies in the stable set of `c (k + 1)`. -/
+chains `(x₀, t, p)` of `linkedChains` whose last piece, for `k ≥ 1`, ends on the exit disc `η`
+of its box (`BoxChainData.closedChains`), with `f x₀ = a` and `x₀` in the unstable set of `c 0`,
+and whose last point lies in the stable set of `c (k + 1)`. -/
 def gluedChains (I : Set ℝ) (a : ℝ) (k : ℕ) : Set (M × (Fin k → ℝ) × (Fin k → M × M)) :=
-  {x | x ∈ D.linkedChains I k ∧ f x.1 = a ∧ x.1 ∈ (negGradientFlow g hf).unstableSet (D.c 0) ∧
+  {x | x ∈ D.closedChains (fun j _ _ _ t ↦ D.segmentPieces j (D.γ j) univ t)
+      (fun j _ _ _ t ↦ D.segmentPieces j (D.γ j) (D.exitGraph j) t) I k ∧ f x.1 = a ∧
+    x.1 ∈ (negGradientFlow g hf).unstableSet (D.c 0) ∧
     chainEnd x.1 x.2.2 ∈ (negGradientFlow g hf).stableSet (D.c (k + 1))}
 
 theorem mem_gluedChains_iff {I : Set ℝ} {a : ℝ} {k : ℕ}
     {x : M × (Fin k → ℝ) × (Fin k → M × M)} :
-    x ∈ D.gluedChains I a k ↔ x ∈ D.linkedChains I k ∧ f x.1 = a ∧
+    x ∈ D.gluedChains I a k ↔
+      x ∈ D.closedChains (fun j _ _ _ t ↦ D.segmentPieces j (D.γ j) univ t)
+        (fun j _ _ _ t ↦ D.segmentPieces j (D.γ j) (D.exitGraph j) t) I k ∧ f x.1 = a ∧
       x.1 ∈ (negGradientFlow g hf).unstableSet (D.c 0) ∧
       chainEnd x.1 x.2.2 ∈ (negGradientFlow g hf).stableSet (D.c (k + 1)) :=
   Iff.rfl
 
+/-- A glued chain is a chain of `linkedChains`. -/
+theorem mem_linkedChains_of_mem_gluedChains {I : Set ℝ} {a : ℝ} {k : ℕ}
+    {x : M × (Fin k → ℝ) × (Fin k → M × M)} (hx : x ∈ D.gluedChains I a k) :
+    x ∈ D.linkedChains I k :=
+  D.mem_pieceChains_of_mem_closedChains hx.1
+
 /-- The glued chains are monotone in the set of box times. -/
 theorem gluedChains_mono {I J : Set ℝ} (hIJ : I ⊆ J) (a : ℝ) (k : ℕ) :
     D.gluedChains I a k ⊆ D.gluedChains J a k :=
-  fun _ hx ↦ ⟨D.pieceChains_mono hIJ k hx.1, hx.2⟩
+  fun _ hx ↦ ⟨D.closedChains_mono hIJ k hx.1, hx.2⟩
 
 /-- **No box.** The glued chains through no box are the points of the level `a` on orbits from
 `c 0` to `c 1`. -/
@@ -311,9 +445,10 @@ theorem mem_gluedChains_zero {I : Set ℝ} {a : ℝ} {x : M × (Fin 0 → ℝ) �
   simp [mem_gluedChains_iff]
 
 /-- **The step from `k` to `k + 1` boxes, for glued chains.** A glued chain through `k + 1` boxes
-is a chain through the first `k` boxes that starts on the level `a` in the unstable set of `c 0`,
-followed by a glued pair of box `k` whose entrance point is the image of the last point of the
-shorter chain under the transition, and whose exit point lies in the stable set of `c (k + 2)`. -/
+is a chain of `linkedChains` through the first `k` boxes, its last exit free, that starts on the
+level `a` in the unstable set of `c 0`, followed by a glued pair of box `k` whose entrance point
+is the image of the last point of the shorter chain under the transition, and whose exit point
+lies on the exit disc `η k` and in the stable set of `c (k + 2)`. -/
 theorem mem_gluedChains_snoc {I : Set ℝ} {a : ℝ} {k : ℕ} {x₀ : M} {t : Fin k → ℝ} {s : ℝ}
     {p : Fin k → M × M} {q : M × M} :
     (x₀, (Fin.snoc t s : Fin (k + 1) → ℝ), (Fin.snoc p q : Fin (k + 1) → M × M)) ∈
@@ -324,9 +459,14 @@ theorem mem_gluedChains_snoc {I : Set ℝ} {a : ℝ} {k : ℕ} {x₀ : M} {t : F
           q = ((D.B k).read y.1, (D.B k).read y.2)) ∧
         q.1 = negGradientFlow g hf (D.T k) (chainEnd x₀ p) ∧
         q.2 ∈ (negGradientFlow g hf).stableSet (D.c (k + 2)) := by
-  simp only [mem_gluedChains_iff, mem_pieceChains_snoc, mem_gluedPieces, chainEnd_succ,
-    Fin.snoc_last]
-  tauto
+  have hsub := D.segmentPieces_mono (γ' := D.γ k) (subset_univ (D.exitGraph k)) s
+  simp only [mem_gluedChains_iff, mem_closedChains_snoc, ← mem_segmentPieces_exitGraph,
+    chainEnd_succ, Fin.snoc_last]
+  constructor
+  · rintro ⟨⟨h₁, h₂, -, h₃, h₄⟩, h₅, h₆, h₇⟩
+    exact ⟨⟨h₁, h₅, h₆⟩, h₂, h₃, h₄, h₇⟩
+  · rintro ⟨⟨h₁, h₅, h₆⟩, h₂, h₃, h₄, h₇⟩
+    exact ⟨⟨h₁, h₂, hsub h₃, h₃, h₄⟩, h₅, h₆, h₇⟩
 
 /-- Each `Φ j` reads the negative gradient flow in box `j` forward in time: for `t ≥ 0` and `y`
 whose orbit under `Φ j` stays in the closed box of radius `r j` over `[0, t]`, the flow for time
@@ -344,14 +484,14 @@ theorem readsFlow_def : D.ReadsFlow ↔ ∀ j t y, 0 ≤ t →
   Iff.rfl
 
 /-- If each `Φ j` reads the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`),
-then the exit point of a glued piece of box `j` of box time `t ≥ 0` is the image of its entrance
-point under the flow for the time `t`. -/
-theorem snd_eq_negGradientFlow_fst_of_mem_gluedPieces (hΦ : D.ReadsFlow) {j : ℕ}
-    {γ' : (D.B j).unstable → (D.B j).stable} {t : ℝ} (ht : 0 ≤ t) {q : M × M}
-    (hq : q ∈ D.gluedPieces j γ' t) : q.2 = negGradientFlow g hf t q.1 := by
-  obtain ⟨y, hy, rfl⟩ := D.mem_gluedPieces.1 hq
-  obtain ⟨t, rfl, w, -, hseg, z, -, heq, rfl⟩ := mem_boxGluingPairs.1 hy
-  rw [← heq, hΦ j _ _ ht hseg]
+then the exit point of a piece of box `j` of box time `t ≥ 0` is the image of its entrance point
+under the flow for the time `t`. -/
+theorem snd_eq_negGradientFlow_fst_of_mem_segmentPieces (hΦ : D.ReadsFlow) {j : ℕ}
+    {γ' : (D.B j).unstable → (D.B j).stable} {X : Set ((D.B j).stable × (D.B j).unstable)}
+    {t : ℝ} (ht : 0 ≤ t) {q : M × M} (hq : q ∈ D.segmentPieces j γ' X t) :
+    q.2 = negGradientFlow g hf t q.1 := by
+  obtain ⟨w, -, hseg, -, rfl⟩ := hq
+  rw [hΦ j _ _ ht hseg]
 
 /-- If each `Φ j` reads the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`),
 then in a chain with box times `≥ 0` the exit point of each box is the image of its entrance
@@ -363,7 +503,7 @@ theorem snd_eq_negGradientFlow_fst
   | 0, _, _, j => j.elim0
   | k + 1, x, hx, j => by
     induction j using Fin.lastCases with
-    | last => exact D.snd_eq_negGradientFlow_fst_of_mem_gluedPieces hΦ (hI hx.2.1) hx.2.2.1
+    | last => exact D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ (hI hx.2.1) hx.2.2.1
     | cast j => exact snd_eq_negGradientFlow_fst hΦ hI hx.1 j
 
 /-- **A chain lies on one orbit.** If each `Φ j` reads the negative gradient flow
@@ -414,40 +554,76 @@ theorem eq_of_mem_linkedChains
     (hΦ : D.ReadsFlow) {I : Set ℝ} (hI : I ⊆ Ici 0) {k : ℕ}
     {x x' : M × (Fin k → ℝ) × (Fin k → M × M)} (hx : x ∈ D.linkedChains I k)
     (hx' : x' ∈ D.linkedChains I k) (h₁ : x.1 = x'.1) (h₂ : x.2.1 = x'.2.1) : x = x' :=
-  D.eq_of_mem_pieceChains (fun _ _ _ _ _ hs q hq q' hq' hfst ↦ Prod.ext hfst (by
-    rw [D.snd_eq_negGradientFlow_fst_of_mem_gluedPieces hΦ (hI hs) hq,
-      D.snd_eq_negGradientFlow_fst_of_mem_gluedPieces hΦ (hI hs) hq', hfst])) hx hx' h₁ h₂
-
+  D.eq_of_mem_pieceChains (R := fun _ _ _ _ ↦ True)
+    (fun _ _ _ _ _ hs q hq q' hq' hfst _ ↦ Prod.ext hfst (by
+      rw [D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ (hI hs) hq,
+        D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ (hI hs) hq', hfst]))
+    hx hx' h₁ h₂ fun _ ↦ trivial
 
 /-! ### Chains with box parameters
 
 In the chains above, box `j` is crossed in box time `t j` along the fixed entrance disc `γ j`.
 For the step from `k` to `k + 1` boxes, one parametrizes box `j` instead by `τ j ≥ 0`, the box
-time being `-Real.log (τ j)` for `τ j > 0`, and lets the face `τ j = 0` carry the broken pair of
-box `j`: the point `(γ 0, 0)` of the entrance disc on the stable factor and the point `(0, η 0)`
-of the exit disc on the unstable factor, the value at `τ = 0` of the gluing parametrization
-`SymplecticGeometry.exists_continuousOn_flow_mem_box_and_flow_mem_graph`. The entrance disc of
-box `j` is given by a family `Γ j x₀ τ' p s`, which may depend on the chain `(x₀, τ', p)` through
-the first `j` boxes and on the parameter `s` of box `j`; the constant family `fun j _ _ _ _ ↦ γ j`
-gives back the chains above (`BoxChainData.mem_paramChains_const_iff`). -/
+time being `-Real.log (τ j)` for `τ j > 0`, and lets the face `τ j = 0` carry a broken pair of
+box `j`: the point `(γ 0, 0)` of the entrance disc on the stable factor and a point `(0, y)` of
+the box on the unstable factor. The entrance disc of box `j` is given by a family
+`Γ j x₀ τ' p s`, which may depend on the chain `(x₀, τ', p)` through the first `j` boxes and on
+the parameter `s` of box `j`; the constant family `fun j _ _ _ _ ↦ γ j` gives back the chains
+above (`BoxChainData.mem_paramChains_const_iff`).
 
-/-- The pieces of box `j` with parameter `τ` along the entrance disc `γ'`: for `τ > 0`, the glued
-pieces of box time `-Real.log τ` (`BoxChainData.gluedPieces`); for `τ ≤ 0`, the one broken pair
-of box `j`, read from `(γ' 0, 0)` on the stable factor and `(0, η j 0)` on the unstable
-factor. -/
-noncomputable def boxPieces (j : ℕ) (γ' : (D.B j).unstable → (D.B j).stable) (τ : ℝ) :
-    Set (M × M) :=
-  if 0 < τ then D.gluedPieces j γ' (-Real.log τ)
-  else {((D.B j).read (γ' 0, 0), (D.B j).read (0, D.η j 0))}
+As in the chains above, the exit point of every box but the last is free: the glued orbits leave
+an intermediate box in a family of exit points, which the transition carries into the next box,
+as in Tau Ceti's two-box model. Only a chain closed off at its last box
+(`BoxChainData.closedParamChains`) ends on the exit disc `η` of that box, and there its broken
+pair is `(γ 0, 0)`, `(0, η 0)`, the value at `τ = 0` of the gluing parametrization
+`SymplecticGeometry.exists_continuousOn_flow_mem_box_and_flow_mem_graph`. -/
 
-theorem boxPieces_of_pos {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable} {τ : ℝ}
-    (hτ : 0 < τ) : D.boxPieces j γ' τ = D.gluedPieces j γ' (-Real.log τ) :=
+/-- The pieces of box `j` with parameter `τ` along the entrance disc `γ'` with exits in `X`: for
+`τ > 0`, the pieces of box time `-Real.log τ` (`BoxChainData.segmentPieces`); for `τ ≤ 0`, the
+broken pairs of box `j`, read from `(γ' 0, 0)` on the stable factor and from a point `(0, y)` of
+`X` on the unstable factor, `‖y‖ ≤ r j`. -/
+noncomputable def boxPieces (j : ℕ) (γ' : (D.B j).unstable → (D.B j).stable)
+    (X : Set ((D.B j).stable × (D.B j).unstable)) (τ : ℝ) : Set (M × M) :=
+  if 0 < τ then D.segmentPieces j γ' X (-Real.log τ)
+  else {q | ∃ y ∈ closedBall (0 : (D.B j).unstable) (D.r j), (0, y) ∈ X ∧
+    q = ((D.B j).read (γ' 0, 0), (D.B j).read (0, y))}
+
+theorem boxPieces_of_pos {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable}
+    {X : Set ((D.B j).stable × (D.B j).unstable)} {τ : ℝ} (hτ : 0 < τ) :
+    D.boxPieces j γ' X τ = D.segmentPieces j γ' X (-Real.log τ) :=
   ite_eq_left hτ
 
-theorem boxPieces_of_nonpos {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable} {τ : ℝ}
-    (hτ : τ ≤ 0) :
-    D.boxPieces j γ' τ = {((D.B j).read (γ' 0, 0), (D.B j).read (0, D.η j 0))} :=
+theorem boxPieces_of_nonpos {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable}
+    {X : Set ((D.B j).stable × (D.B j).unstable)} {τ : ℝ} (hτ : τ ≤ 0) :
+    D.boxPieces j γ' X τ = {q | ∃ y ∈ closedBall (0 : (D.B j).unstable) (D.r j), (0, y) ∈ X ∧
+      q = ((D.B j).read (γ' 0, 0), (D.B j).read (0, y))} :=
   ite_eq_right hτ.not_gt
+
+/-- The pieces of a box with a parameter are monotone in the set of exits. -/
+theorem boxPieces_mono {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable}
+    {X Y : Set ((D.B j).stable × (D.B j).unstable)} (hXY : X ⊆ Y) (τ : ℝ) :
+    D.boxPieces j γ' X τ ⊆ D.boxPieces j γ' Y τ := by
+  rcases lt_or_ge 0 τ with hτ | hτ
+  · rw [D.boxPieces_of_pos hτ, D.boxPieces_of_pos hτ]
+    exact D.segmentPieces_mono hXY _
+  · rw [D.boxPieces_of_nonpos hτ, D.boxPieces_of_nonpos hτ]
+    exact fun _ ⟨y, hy, hX, hq⟩ ↦ ⟨y, hy, hXY hX, hq⟩
+
+/-- For `τ ≤ 0`, the pieces of box `j` that end on the exit disc are the one broken pair read
+from `(γ' 0, 0)` and `(0, η j 0)`, if the exit disc is defined at `0` and `η j 0` lies in the
+ball of radius `r j`. -/
+theorem boxPieces_exitGraph_of_nonpos {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable} {τ : ℝ}
+    (hτ : τ ≤ 0) (hρ₀' : 0 ≤ D.ρ₀' j) (hη : ‖D.η j 0‖ ≤ D.r j) :
+    D.boxPieces j γ' (D.exitGraph j) τ =
+      {((D.B j).read (γ' 0, 0), (D.B j).read (0, D.η j 0))} := by
+  rw [D.boxPieces_of_nonpos hτ]
+  ext q
+  simp only [mem_exitGraph, mem_ofPred_eq, mem_singleton_iff, mem_closedBall_zero_iff]
+  constructor
+  · rintro ⟨y, -, ⟨-, rfl⟩, rfl⟩
+    rfl
+  · rintro rfl
+    exact ⟨_, hη, ⟨by simpa using hρ₀', rfl⟩, rfl⟩
 
 variable
   {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
@@ -456,9 +632,18 @@ variable (Γ) in
 /-- The chains through the first `k` boxes with box parameters in `I`, along the entrance discs
 `Γ`: the chains of `BoxChainData.pieceChains` whose piece of box `j` is a piece of box `j` with
 parameter `τ j` (`BoxChainData.boxPieces`) along the entrance disc `Γ j x₀ τ' p' (τ j)`, where
-`(x₀, τ', p')` is the chain through the first `j` boxes. -/
+`(x₀, τ', p')` is the chain through the first `j` boxes, with its exit point free in the box. -/
 noncomputable abbrev paramChains (I : Set ℝ) (k : ℕ) : Set (M × (Fin k → ℝ) × (Fin k → M × M)) :=
-  D.pieceChains (fun j x₀ τ p s ↦ D.boxPieces j (Γ j x₀ τ p s) s) I k
+  D.pieceChains (fun j x₀ τ p s ↦ D.boxPieces j (Γ j x₀ τ p s) univ s) I k
+
+variable (Γ) in
+/-- The chains with box parameters in `I` along the entrance discs `Γ`, closed off at their last
+box: the chains of `BoxChainData.paramChains` whose piece of the last box `k - 1`, for `k ≥ 1`,
+ends on the exit disc `η (k - 1)` (`BoxChainData.closedChains`). -/
+noncomputable abbrev closedParamChains (I : Set ℝ) (k : ℕ) :
+    Set (M × (Fin k → ℝ) × (Fin k → M × M)) :=
+  D.closedChains (fun j x₀ τ p s ↦ D.boxPieces j (Γ j x₀ τ p s) univ s)
+    (fun j x₀ τ p s ↦ D.boxPieces j (Γ j x₀ τ p s) (D.exitGraph j) s) I k
 
 /-- **Positive parameters and fixed discs give the chains of `linkedChains`.** For the constant
 family of entrance discs `γ j` and parameters in `I ⊆ (0, ∞)`, `(x₀, τ, p)` is a chain with box
@@ -477,25 +662,26 @@ theorem mem_paramChains_const_iff {I : Set ℝ} (hI : I ⊆ Ioi 0) {k : ℕ}
     exact h.2 j
 
 /-- **The face of a vanishing parameter.** In a chain with box parameters whose parameter `τ j`
-is `≤ 0`, the piece of box `j` is the broken pair: the points that box `j` reads as `(γ' 0, 0)`
-and `(0, η j 0)`, for the entrance disc `γ'` that `Γ j` gives for the chain through the first
-`j` boxes. -/
-theorem apply_eq_of_mem_paramChains {I : Set ℝ} {k : ℕ}
+is `≤ 0`, the piece of box `j` is a broken pair: the points that box `j` reads as `(γ' 0, 0)` and
+as `(0, y)` for some `y` with `‖y‖ ≤ r j`, for the entrance disc `γ'` that `Γ j` gives for the
+chain through the first `j` boxes. -/
+theorem exists_apply_eq_of_mem_paramChains {I : Set ℝ} {k : ℕ}
     {x : M × (Fin k → ℝ) × (Fin k → M × M)} (hx : x ∈ D.paramChains Γ I k) {j : Fin k}
-    (hj : x.2.1 j ≤ 0) :
+    (hj : x.2.1 j ≤ 0) : ∃ y ∈ closedBall (0 : (D.B j).unstable) (D.r j),
     x.2.2 j = ((D.B j).read (Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
         (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j) 0, 0),
-      (D.B j).read (0, D.η j 0)) := by
+      (D.B j).read (0, y)) := by
   have hq := (D.mem_pieceChains_iff.1 hx j).2.1
-  rwa [D.boxPieces_of_nonpos hj, mem_singleton_iff] at hq
+  rw [D.boxPieces_of_nonpos hj] at hq
+  obtain ⟨y, hy, -, hq⟩ := hq
+  exact ⟨y, hy, hq⟩
 
 /-- **The face of a vanishing parameter, in the stable and unstable sets.** Suppose that the
 points that box `j` reads in its box of radius `r j` on the stable factor lie in the stable
 set of `c (j + 1)`, and those on the unstable factor in its unstable set, and that the entrance
-disc that `Γ j` gives for the chain through the first `j` boxes and the exit disc `η j` send `0`
-into the ball of radius `r j`. Then in a chain with box parameters whose parameter `τ j` is
-`≤ 0`, the entrance point of box `j` lies in the stable set of `c (j + 1)` and the exit point in
-its unstable set. -/
+disc that `Γ j` gives for the chain through the first `j` boxes sends `0` into the ball of
+radius `r j`. Then in a chain with box parameters whose parameter `τ j` is `≤ 0`, the entrance
+point of box `j` lies in the stable set of `c (j + 1)` and the exit point in its unstable set. -/
 theorem mem_stableSet_and_mem_unstableSet_of_mem_paramChains {I : Set ℝ} {k : ℕ}
     {x : M × (Fin k → ℝ) × (Fin k → M × M)} (hx : x ∈ D.paramChains Γ I k) {j : Fin k}
     (hj : x.2.1 j ≤ 0)
@@ -504,67 +690,123 @@ theorem mem_stableSet_and_mem_unstableSet_of_mem_paramChains {I : Set ℝ} {k : 
     (hU : ∀ y : (D.B j).unstable, ‖y‖ ≤ D.r j →
       (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
     (hΓ : ‖Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
-      (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j) 0‖ ≤ D.r j)
-    (hη : ‖D.η j 0‖ ≤ D.r j) :
+      (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j) 0‖ ≤ D.r j) :
     (x.2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
       (x.2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) := by
-  rw [D.apply_eq_of_mem_paramChains hx hj]
-  exact ⟨hS _ hΓ, hU _ hη⟩
+  obtain ⟨y, hy, hq⟩ := D.exists_apply_eq_of_mem_paramChains hx hj
+  rw [hq]
+  exact ⟨hS _ hΓ, hU _ (mem_closedBall_zero_iff.1 hy)⟩
 
-/-- **Off the face, a piece is not broken.** Let `Φ j` be a semiflow on the box of radius `r j`
-whose time-`v` maps, `0 < v ≤ 1`, satisfy `SymplecticGeometry.FlowConeEstimates`, let the points
-that box `j` reads in that box lie in the stable set of `c (j + 1)` only on the stable factor and
-in its unstable set only on the unstable factor, let the entrance disc that `Γ j` gives for the
-chain through the first `j` boxes map the ball of radius `ρ₀ j ≤ r j` into the box and let the
-exit disc miss the fixed point: `η j 0 ≠ 0`. Then in a chain with box parameters whose parameter
-`τ j` lies in `(0, 1]`, if the entrance point of box `j` lies in the stable set of `c (j + 1)`,
-its exit point does not lie in the unstable set. -/
-theorem notMem_unstableSet_of_mem_stableSet_of_mem_paramChains {I : Set ℝ} {k : ℕ}
-    {x : M × (Fin k → ℝ) × (Fin k → M × M)} (hx : x ∈ D.paramChains Γ I k) {j : Fin k}
-    (hj : x.2.1 j ∈ Ioc 0 1) (hΦ : IsBoxSemiflow (D.Φ j) (D.r j)) {S : ℝ≥0}
-    (hΦs : FlowConeEstimates (D.Φ j) (D.r j) S) (hρ₀r : D.ρ₀ j ≤ D.r j)
-    (hS : ∀ y ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
-        closedBall (0 : (D.B j).unstable) (D.r j),
-      (D.B j).read y ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) → y.2 = 0)
-    (hU : ∀ y ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
-        closedBall (0 : (D.B j).unstable) (D.r j),
-      (D.B j).read y ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) → y.1 = 0)
-    (hΓ : MapsTo (Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
-      (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j))
-      (closedBall 0 (D.ρ₀ j)) (closedBall 0 (D.r j)))
-    (hη : D.η j 0 ≠ 0)
-    (hs : (x.2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1))) :
-    (x.2.2 j).2 ∉ (negGradientFlow g hf).unstableSet (D.c (j + 1)) := by
+/-- **The last box of a closed chain at a vanishing parameter.** In a chain with box parameters
+through `k + 1` boxes closed off at its last box `k`, whose last parameter is `≤ 0`, the piece of
+box `k` is the broken pair read from `(γ' 0, 0)` and `(0, η k 0)`, for the entrance disc `γ'`
+that `Γ k` gives for the chain through the first `k` boxes. -/
+theorem apply_last_eq_of_mem_closedParamChains {I : Set ℝ} {k : ℕ}
+    {x : M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)} (hx : x ∈ D.closedParamChains Γ I (k + 1))
+    (hk : x.2.1 (Fin.last k) ≤ 0) :
+    x.2.2 (Fin.last k) = ((D.B k).read (Γ k x.1 (Fin.init x.2.1) (Fin.init x.2.2)
+      (x.2.1 (Fin.last k)) 0, 0), (D.B k).read (0, D.η k 0)) := by
+  have hq := (D.mem_closedChains_succ.1 hx).2
+  rw [D.boxPieces_of_nonpos hk] at hq
+  obtain ⟨y, -, hy, hq⟩ := hq
+  have hy : y = D.η k 0 := (D.mem_exitGraph.1 hy).2
+  rw [hq, hy]
+
+/-- **Off the face, the last piece of a closed chain is not broken.** Let `Φ k` be a semiflow on
+the box of radius `r k` whose time-`v` maps, `0 < v ≤ 1`, satisfy
+`SymplecticGeometry.FlowConeEstimates`, let the points that box `k` reads in that box lie in the
+stable set of `c (k + 1)` only on the stable factor and in its unstable set only on the unstable
+factor, let the entrance disc that `Γ k` gives for the chain through the first `k` boxes map the
+ball of radius `ρ₀ k ≤ r k` into the box and let the exit disc miss the fixed point:
+`η k 0 ≠ 0`. Then in a chain with box parameters through `k + 1` boxes closed off at its last box
+`k`, whose last parameter lies in `(0, 1]`, if the entrance point of box `k` lies in the stable
+set of `c (k + 1)`, its exit point does not lie in the unstable set. -/
+theorem notMem_unstableSet_of_mem_stableSet_of_mem_closedParamChains {I : Set ℝ} {k : ℕ}
+    {x : M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)} (hx : x ∈ D.closedParamChains Γ I (k + 1))
+    (hk : x.2.1 (Fin.last k) ∈ Ioc 0 1) (hΦ : IsBoxSemiflow (D.Φ k) (D.r k)) {S : ℝ≥0}
+    (hΦs : FlowConeEstimates (D.Φ k) (D.r k) S) (hρ₀r : D.ρ₀ k ≤ D.r k)
+    (hS : ∀ y ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
+        closedBall (0 : (D.B k).unstable) (D.r k),
+      (D.B k).read y ∈ (negGradientFlow g hf).stableSet (D.c (k + 1)) → y.2 = 0)
+    (hU : ∀ y ∈ closedBall (0 : (D.B k).stable) (D.r k) ×ˢ
+        closedBall (0 : (D.B k).unstable) (D.r k),
+      (D.B k).read y ∈ (negGradientFlow g hf).unstableSet (D.c (k + 1)) → y.1 = 0)
+    (hΓ : MapsTo (Γ k x.1 (Fin.init x.2.1) (Fin.init x.2.2) (x.2.1 (Fin.last k)))
+      (closedBall 0 (D.ρ₀ k)) (closedBall 0 (D.r k)))
+    (hη : D.η k 0 ≠ 0)
+    (hs : (x.2.2 (Fin.last k)).1 ∈ (negGradientFlow g hf).stableSet (D.c (k + 1))) :
+    (x.2.2 (Fin.last k)).2 ∉ (negGradientFlow g hf).unstableSet (D.c (k + 1)) := by
   intro hu
-  have hq := (D.mem_pieceChains_iff.1 hx j).2.1
-  rw [D.boxPieces_of_pos hj.1] at hq
-  obtain ⟨y, hy, hxy⟩ := D.mem_gluedPieces.1 hq
+  have hq := (D.mem_closedChains_succ.1 hx).2
+  rw [D.boxPieces_of_pos hk.1] at hq
+  obtain ⟨y, hy, hxy⟩ := D.mem_segmentPieces_exitGraph.1 hq
   obtain ⟨t, rfl, w, hw, hseg, z, -, heq, rfl⟩ := mem_boxGluingPairs.1 hy
-  have hlog : 0 ≤ -Real.log (x.2.1 j) := neg_nonneg.2 (Real.log_nonpos hj.1.le hj.2)
+  have hlog : 0 ≤ -Real.log (x.2.1 (Fin.last k)) :=
+    neg_nonneg.2 (Real.log_nonpos hk.1.le hk.2)
   rw [hxy] at hs hu
   have hw0 := hS _ ⟨hΓ hw, closedBall_subset_closedBall hρ₀r hw⟩ hs
   have hz0 := hU _ (heq ▸ hseg _ ⟨hlog, le_rfl⟩) hu
   exact ne_of_mem_boxGluingPairs hΦ hΦs hρ₀r (singleton_subset_iff.2 hlog) hΓ hη hy
     _ _ (by simp only at hw0 hz0; rw [hw0, hz0])
 
-/-- **A chain with box parameters is determined by its first point and its parameters.** If each
-`Φ j` reads the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`) and the
-parameters lie in `[0, 1]`, two chains with box parameters through `k` boxes with the same first
-point and the same parameters are equal: a piece with parameter `τ j > 0` is determined by its
-entrance point, and one with `τ j = 0` by the discs. -/
+/-- **Off the face, a piece of any box is not broken.** Suppose that each `Φ j` reads the
+negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`), that box `j` reads its box
+of radius `r j` injectively, and that the entrance disc `γ'` that `Γ j` gives for the chain
+through the first `j` boxes maps the ball of radius `ρ₀ j ≤ r j` into the box and misses the
+critical point: `γ' 0 ≠ 0`. Then in a chain with box parameters whose parameter `τ j` lies in
+`(0, 1]`, if the entrance point of box `j` lies in the stable set of `c (j + 1)`, its exit point,
+which is free in the box, does not lie in the unstable set. -/
+theorem notMem_unstableSet_of_mem_stableSet_of_mem_paramChains (hΦ : D.ReadsFlow) {I : Set ℝ}
+    {k : ℕ} {x : M × (Fin k → ℝ) × (Fin k → M × M)} (hx : x ∈ D.paramChains Γ I k) {j : Fin k}
+    (hj : x.2.1 j ∈ Ioc 0 1)
+    (hread : InjOn (D.B j).read
+      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j)))
+    (hρ₀r : D.ρ₀ j ≤ D.r j)
+    (hΓ : MapsTo (Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
+      (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j))
+      (closedBall 0 (D.ρ₀ j)) (closedBall 0 (D.r j)))
+    (hΓ0 : Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
+      (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j) 0 ≠ 0)
+    (hs : (x.2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1))) :
+    (x.2.2 j).2 ∉ (negGradientFlow g hf).unstableSet (D.c (j + 1)) := by
+  intro hu
+  have hq := (D.mem_pieceChains_iff.1 hx j).2.1
+  rw [D.boxPieces_of_pos hj.1] at hq
+  have hlog : 0 ≤ -Real.log (x.2.1 j) := neg_nonneg.2 (Real.log_nonpos hj.1.le hj.2)
+  -- The exit point is the image of the entrance point under the flow, so the entrance point lies
+  -- in the unstable set too, and is the critical point, which box `j` reads as `0`.
+  rw [D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hlog hq,
+    Flow.apply_mem_unstableSet_iff] at hu
+  have hc := eq_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf ⟨hu, hs⟩
+  obtain ⟨w, hw, -, -, hxq⟩ := hq
+  rw [hxq] at hc
+  replace hc := hc.trans (D.B j).read_zero.symm
+  have hr : 0 ≤ D.r j := (nonempty_closedBall.1 ⟨w, hw⟩).trans hρ₀r
+  have h0 := hread ⟨hΓ hw, closedBall_subset_closedBall hρ₀r hw⟩
+    ⟨mem_closedBall_self hr, mem_closedBall_self hr⟩ hc
+  have hw0 : w = 0 := congrArg Prod.snd h0
+  exact hΓ0 (hw0 ▸ congrArg Prod.fst h0)
+
+/-- **A chain with box parameters is determined by its first point, its parameters and its
+broken exits.** If each `Φ j` reads the negative gradient flow forward in box `j`
+(`BoxChainData.ReadsFlow`) and the parameters lie in `[0, 1]`, two chains with box parameters
+through `k` boxes with the same first point and the same parameters, which have the same exit
+point at each box `j` with `τ j = 0`, are equal: a piece with parameter `τ j > 0` is determined
+by its entrance point, and one with `τ j = 0` by the discs and its exit point. -/
 theorem eq_of_mem_paramChains (hΦ : D.ReadsFlow) {I : Set ℝ} (hI : I ⊆ Icc 0 1) {k : ℕ}
     {x x' : M × (Fin k → ℝ) × (Fin k → M × M)} (hx : x ∈ D.paramChains Γ I k)
-    (hx' : x' ∈ D.paramChains Γ I k) (h₁ : x.1 = x'.1) (h₂ : x.2.1 = x'.2.1) : x = x' := by
-  refine D.eq_of_mem_pieceChains (fun j x₀ τ p s hs q hq q' hq' hfst ↦ ?_) hx hx' h₁ h₂
+    (hx' : x' ∈ D.paramChains Γ I k) (h₁ : x.1 = x'.1) (h₂ : x.2.1 = x'.2.1)
+    (h₃ : ∀ j, x.2.1 j = 0 → (x.2.2 j).2 = (x'.2.2 j).2) : x = x' := by
+  refine D.eq_of_mem_pieceChains (R := fun _ s y y' ↦ s = 0 → y = y')
+    (fun j x₀ τ p s hs q hq q' hq' hfst hR ↦ ?_) hx hx' h₁ h₂ h₃
+  refine Prod.ext hfst ?_
   rcases (hI hs).1.eq_or_lt with hs0 | hs0
-  · rw [D.boxPieces_of_nonpos hs0.ge, mem_singleton_iff] at hq hq'
-    rw [hq, hq']
-  · -- Both pieces are glued pairs with the same entrance point and the same box time.
+  · exact hR hs0.symm
+  · -- Both pieces are orbit segments with the same entrance point and the same box time.
     have hlog : 0 ≤ -Real.log s := neg_nonneg.2 (Real.log_nonpos hs0.le (hI hs).2)
     rw [D.boxPieces_of_pos hs0] at hq hq'
-    refine Prod.ext hfst ?_
-    rw [D.snd_eq_negGradientFlow_fst_of_mem_gluedPieces hΦ hlog hq,
-      D.snd_eq_negGradientFlow_fst_of_mem_gluedPieces hΦ hlog hq', hfst]
+    rw [D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hlog hq,
+      D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hlog hq', hfst]
 
 /-- **The pieces of one box, continuously in the box parameter and along a family of entrance
 discs.** Let `γ' p`, for `p` in a set `A` of a topological space, be entrance discs of box `j`,
@@ -576,8 +818,8 @@ constant `S'`, `S * S' < 1`, on the ball of radius `D.ρ₀' j` and map it into 
 `D.r j`, and that the chart of box `j` reads this whole box (`(D.B j).addL` maps it into the
 target of `(D.B j).q`). Then there are `T ≥ 0` and a map `F`, continuous on
 `[0, e ^ (-T)] × A`, whose value at `(τ, p)` is a piece of box `j` with parameter `τ` along `γ' p`
-(`BoxChainData.boxPieces`): a glued pair of box time `-Real.log τ` read on `M` for `τ > 0`, and
-the broken pair of box `j` for `τ = 0`.
+that ends on the exit disc (`BoxChainData.boxPieces` for `BoxChainData.exitGraph`): a glued pair
+of box time `-Real.log τ` read on `M` for `τ > 0`, and the broken pair of box `j` for `τ = 0`.
 
 This is the one-box gluing parametrization
 `SymplecticGeometry.exists_continuousOn_flow_mem_box_and_flow_mem_graph`, for the constant family
@@ -605,7 +847,7 @@ theorem exists_continuousOn_mem_boxPieces {j : ℕ}
     (hηr : MapsTo (D.η j) (closedBall 0 (D.ρ₀' j)) (closedBall 0 (D.r j))) :
     ∃ T : ℝ, 0 ≤ T ∧ ∃ F : ℝ × X → M × M,
       ContinuousOn F (Icc 0 (Real.exp (-T)) ×ˢ A) ∧
-      ∀ τ ∈ Icc 0 (Real.exp (-T)), ∀ p ∈ A, F (τ, p) ∈ D.boxPieces j (γ' p) τ := by
+      ∀ τ ∈ Icc 0 (Real.exp (-T)), ∀ p ∈ A, F (τ, p) ∈ D.boxPieces j (γ' p) (D.exitGraph j) τ := by
   set box := closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j)
   obtain ⟨T, hT, F, hFc, hFs, hF0⟩ := exists_continuousOn_flow_mem_box_and_flow_mem_graph hΦ hΦc
     hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hSS' hρ₀' (h := fun _ ↦ D.η j) hγ hγr (fun _ _ ↦ hη)
@@ -633,10 +875,12 @@ theorem exists_continuousOn_mem_boxPieces {j : ℕ}
     fun τ hτ p hp ↦ ?_⟩
   rcases hτ.1.eq_or_lt with rfl | hτ0
   · dsimp only
-    rw [D.boxPieces_of_nonpos le_rfl, hF0 p hp, mem_singleton_iff]
+    rw [D.boxPieces_exitGraph_of_nonpos le_rfl hρ₀'.le
+      (mem_closedBall_zero_iff.1 (hηr (mem_closedBall_self hρ₀'.le))),
+      hF0 p hp, mem_singleton_iff]
   · obtain ⟨w, hw, hseg, z, hz, heq, hF⟩ := hFs τ ⟨hτ0, hτ.2⟩ p hp
     rw [D.boxPieces_of_pos hτ0]
-    exact D.mem_gluedPieces.2 ⟨F (τ, p), mem_boxGluingPairs.2
+    exact D.mem_segmentPieces_exitGraph.2 ⟨F (τ, p), mem_boxGluingPairs.2
       ⟨_, rfl, w, hw, hseg, z, hz, heq, hF⟩, rfl⟩
 
 end BoxChainData

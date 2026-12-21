@@ -167,17 +167,14 @@ theorem IsHom.pullback_map_comp_pullbackAction (hφ : IsHom e₁ e₂ φ)
     ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, NatTrans.comp_app,
     ← cancel_mono (Sheaf.pushforwardObjObjIso (actionHom σ g) _ ((Opens.map f).obj U)).hom]
   simp only [Category.assoc]
-  have hunit (W : Opens Y) : φ.hom.app (op W) ≫ (Sheaf.pullbackPushforwardUnit f F₂).app (op W) =
-      (Sheaf.pullbackPushforwardUnit f F₁).app (op W) ≫
-        ((Sheaf.pullback A f).map φ).hom.app (op ((Opens.map f).obj W)) := by
-    have := NatTrans.congr_app (Sheaf.pullbackPushforwardUnit_naturality f φ) (op W)
-    rwa [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app] at this
   rw [Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom,
-    pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc, ← reassoc_of% (hunit U),
+    pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc,
+    ← Sheaf.pullbackPushforwardUnit_naturality_app_assoc f φ U,
     pullbackPushforwardUnit_app_comp_pullbackAction_app, NatTrans.naturality]
   -- the naturality square names the open `f⁻¹ (ρ(g)⁻¹ U)` as `(Opens.map f).op.obj _`
   simp only [Functor.op_obj, Opposite.unop_op]
-  rw [← reassoc_of% (hunit ((Opens.map (actionHom ρ g)).obj U)), hφ.comm_inv_app_assoc]
+  rw [← Sheaf.pullbackPushforwardUnit_naturality_app_assoc f φ ((Opens.map (actionHom ρ g)).obj U),
+    hφ.comm_inv_app_assoc]
 
 end Monoid
 
