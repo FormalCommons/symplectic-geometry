@@ -226,7 +226,7 @@ theorem tendsto_map_of_tendsto_toCurve_contraction
       f.toIso.gluedCurveHomeomorph (C.contraction (markLabelEmbedding e) z)) :
     Tendsto (fun i ↦ (ys i).map (zs i)) l (𝓝 (x.map z')) :=
   tendsto_map_of_tendsto_toCurve hx
-    (.of_forall fun i ↦ (mem_graph_iff _).2 (.inl ⟨zs i, rfl, rfl⟩))
+    (.of_forall fun i ↦ (ys i).mk_toCurve_map_mem_graph_restrictMarks (hys i) (zs i))
     (hz' ▸ tendsto_toCurve_restrictMarks hys f hz)
 
 /-- **The limit rule at a puncture, through the contraction.** Under the hypotheses of
@@ -245,7 +245,7 @@ theorem mem_range_punctureLoop_of_mapClusterPt_contraction
     (hy : MapClusterPt y₀ l fun i ↦ (ys i).map (zs i)) :
     y₀ ∈ Set.range (x.punctureLoop j) :=
   mem_range_punctureLoop_of_mapClusterPt hx
-    (.of_forall fun i ↦ (mem_graph_iff _).2 (.inl ⟨zs i, rfl, rfl⟩))
+    (.of_forall fun i ↦ (ys i).mk_toCurve_map_mem_graph_restrictMarks (hys i) (zs i))
     (hj ▸ tendsto_toCurve_restrictMarks hys f hz) hy
 
 end MarkedTrajectory
