@@ -179,7 +179,7 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinder_s
       ((U ×ˢ univ) ×ˢ (extChartAt I α).target) :=
     ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero α
   have hXt (α : M) := σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (k := 2)
-    (by exact_mod_cast hφ) α
+    (hφ.of_le (by norm_num)) α
   have he' : ContinuousOn e univ := he.continuous.continuousOn
   have hWp₀ (z : ℝ × ℝ) : U ×ˢ univ ∈ 𝓝 (p₀, z) := hW.mem_nhds ⟨hCU hp₀C, mem_univ z⟩
   -- The convergence holds in `C¹`, and the limit solves the equation of the limit data.
