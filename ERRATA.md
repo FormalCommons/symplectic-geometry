@@ -72,7 +72,7 @@ Each entry has this form:
 
 ## atlas/linear-symplectic-geometry.md
 
-**Sources not read:** McDuffSalamon2017, RobbinSalamon1993.
+**Sources not read:** McDuffSalamon2017.
 
 ### Circle connection forms are real one-forms
 
@@ -137,9 +137,10 @@ Each entry has this form:
   $\Lambda(t)$ with $\Lambda(0)=\Lambda$ induces on $\Lambda$ as the image
   of its velocity under an identification of the tangent space
   $T_\Lambda\mathcal{L}(n)$ with the quadratic forms on $\Lambda$, which they
-  set up before Theorem 1.1. The library does not set up that
-  identification. It defines $Q$ by the frame expression of part (2) of the
-  theorem: `SymplecticGeometry.lagrangianCrossingForm Z Z' V` is
+  announce just before Theorem 1.1 and define through it. The library does
+  not set up that identification. It defines $Q$ by the frame expression
+  of part (2) of the theorem:
+  `SymplecticGeometry.lagrangianCrossingForm Z Z' V` is
   $u\mapsto\omega_0(Zu,Z'u)$ on the $u$ with $Zu\in V$
   (`LinearAlgebra/Symplectic/Lagrangian/Maslov/Crossing/Form.lean`). It
   proves that this does not depend on the frame
@@ -156,19 +157,15 @@ Each entry has this form:
   with a differentiable frame, not a function of a tangent vector of
   $\mathcal{L}(n)$. The milestone's statement, which asks for the frame
   expression and its independence of the frame, is met.
-- **Compared with:** for #16379, the plan's account of Theorem 1.1 under the
-  milestone, and what is generally known of the result. [RobbinSalamon1993]
-  was not read in a copy that counts (`AGENTS.md`). The August 1992
-  preprint that the plan links is posted on a third party's page, not by
-  the authors or the publisher, so it does not count; the account of
-  Theorem 1.1 above was first written from that copy. The published
-  version at the DOI that the plan gives does count, since Elsevier has
-  made it free to read in its open archive since 2013, but it has not been
-  read: the publisher's site refused access when this entry was revised,
-  so the account above has not been checked against it. For #16533,
-  part (1) was compared with the account of it in the earlier text of
-  this entry, not with the source.
-- **Issue:** #16379, #16533.
+- **Compared with:** the source itself: Theorem 1.1, its three parts and
+  its proof, and the sentence before it, read in the preprint of
+  [RobbinSalamon1993] dated August 1992, which the plan links in the
+  text of the milestone and so counts (`AGENTS.md`); by the plan, its
+  numbering is that of the published version. #16379 first wrote the
+  account from that copy; #16533 compared part (1) with the earlier text
+  of this entry; #21474 checked the whole account, part (1) included,
+  against the preprint again. The published version was not read.
+- **Issue:** #16379, #16533, #21474.
 
 ### Hörmander index: only its independence of the path
 
@@ -194,18 +191,13 @@ Each entry has this form:
   the library nor `design/maslov-index.md` defines $s$ as a function of four
   Lagrangians, or proves parts (2) and (3). The milestone's statement is met;
   the rest of Theorem 3.5 is not.
-- **Compared with:** the plan's account of Theorem 3.5 under the milestone,
-  and what is generally known of the Hörmander index. [RobbinSalamon1993]
-  was not read in a copy that counts (`AGENTS.md`). The August 1992
-  preprint that the plan links is posted on a third party's page, not by
-  the authors or the publisher, so it does not count; the account of the
-  three parts of Theorem 3.5 above was first written from that copy, and
-  the plan's account does not give parts (2) and (3). The published
-  version at the DOI that the plan gives does count, since Elsevier has
-  made it free to read in its open archive since 2013, but it has not been
-  read: the publisher's site refused access when this entry was revised,
-  so the account above has not been checked against it.
-- **Issue:** #16155, #16278.
+- **Compared with:** the source itself: Theorem 3.5 and its proof, read in
+  the preprint of [RobbinSalamon1993] dated August 1992, which the plan
+  links in the text of the milestone and so counts (`AGENTS.md`); by the
+  plan, its numbering is that of the published version. #21474 checked the
+  account of the three parts above against it again. The published version
+  was not read.
+- **Issue:** #16155, #16278, #21474.
 
 ### Maslov indices along a splitting are paired with the boundary class
 
