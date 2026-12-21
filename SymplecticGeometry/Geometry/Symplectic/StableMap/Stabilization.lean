@@ -6,12 +6,16 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.ChartSphereDivisor
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
+import TauCeti.Geometry.Symplectic.JHolomorphic.RiemannSurface
 
 /-!
 # Stabilizing divisors for stable maps
 
 This file is about the divisors that stabilize the domain of a stable map
-([Pardon2016], Lemmas 9.2.7–9.2.9). For now it holds the first step.
+([Pardon2016], Lemmas 9.2.7–9.2.9). For now it holds Lemma 9.2.7 and the points of
+the domain where Lemma 9.2.8 can place new marks.
 
 Let `u` be a `C¹` map from the normalization `Σ i, X i` of a marked nodal curve, with countably
 many second countable components, countably many flag points and countably many marks, to a
@@ -39,16 +43,33 @@ transversality is that of divisors (`SymplecticGeometry.StableMap.IsTransverse`)
 the divisor to miss the flag points and marks, the map only has to be `C¹`, and the divisor is a
 sphere, compact and without boundary.
 
+Lemma 9.2.8 adds marks on the components of the domain of a stable map that fail the stability
+condition `2 gᵢ - 2 + nᵢ > 0`, at points where the differential of the map is injective, so that
+Lemma 9.2.7 applies there. Such points exist and are all but finitely many points of the
+component. The stable map is not constant on such a component
+(`SymplecticGeometry.StableMap.exists_apply_ne_of_not_two_mul_surfaceGenus_sub_two_add_ncard_pos`),
+since a map with finite isotropy that is constant on a component satisfies the condition there
+(`TauCeti.NodalGluing.AuxiliaryAut.two_mul_surfaceGenus_sub_two_add_ncard_pos_of_finite_isotropy`).
+A pseudoholomorphic map that is not constant on a compact connected component has finitely many
+critical points there, and its differential is injective at every other point
+(`SymplecticGeometry.StableMap.finite_setOf_not_injective_mfderiv`).
+
 ## Main results
 
 * `SymplecticGeometry.StableMap.exists_divisor_isTransverse_of_injective_mfderiv`: near a point
   where the differential of `u` is injective there is a small divisor transverse to `u` that `u`
   meets near that point.
+* `SymplecticGeometry.StableMap.exists_apply_ne_of_not_two_mul_surfaceGenus_sub_two_add_ncard_pos`:
+  a stable map is not constant on a component that fails the stability condition.
+* `SymplecticGeometry.StableMap.finite_setOf_not_injective_mfderiv` and, in the same namespace,
+  `finite_setOf_not_injective_mfderiv_of_not_two_mul_surfaceGenus_sub_two_add_ncard_pos`:
+  on a component where it is not constant, in particular on one that fails the stability
+  condition, the differential of a stable map is injective off a finite set.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Lemma 9.2.7.
+  pseudo-holomorphic curves*][Pardon2016], Lemmas 9.2.7 and 9.2.8.
 -/
 
 public section
@@ -56,7 +77,7 @@ public section
 noncomputable section
 
 open Set Filter Metric Module TauCeti TauCeti.NodalGluing
-open scoped Manifold ContDiff Topology
+open scoped Manifold ContDiff Topology TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
 
@@ -128,6 +149,56 @@ theorem exists_divisor_isTransverse_of_injective_mfderiv [Countable ι]
     exact hgood y' z' (by rw [← hy', hι])
   · rw [Divisor.Parametrization.carrier_toDivisor_chartSphere]
     exact ⟨y, hzy.symm⟩
+
+/-! ### Unstable components of a stable map -/
+
+section UnstableComponent
+
+variable {P : Type} {Jfam : P → SmoothAlmostComplexStructure I M} {g n : ℕ}
+  {β : secondHomology M}
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] in
+/-- **A stable map is not constant on an unstable component.** If a component `X i` of the
+domain of a stable map fails the stability condition `2 gᵢ - 2 + nᵢ > 0`, for its genus `gᵢ` and
+its number `nᵢ` of special points, the map takes two different values on it. -/
+theorem exists_apply_ne_of_not_two_mul_surfaceGenus_sub_two_add_ncard_pos
+    (x : StableMap Jfam g n β) {i : x.curve.ι}
+    (hi : ¬ 0 < 2 * (surfaceGenus (x.curve.X i) : ℤ) - 2 +
+      (x.curve.marking.specialPoints i).ncard) :
+    ∃ z w : x.curve.X i, x.u ⟨i, z⟩ ≠ x.u ⟨i, w⟩ := by
+  have := x.finite_isotropy
+  by_contra! h
+  exact hi (AuxiliaryAut.two_mul_surfaceGenus_sub_two_add_ncard_pos_of_finite_isotropy h)
+
+/-- **The differential of a stable map is injective off a finite set of a nonconstant
+component.** If a stable map is not constant on the component `X i` of its domain, its real
+differential at `⟨i, z⟩` is injective for all but finitely many `z : X i`: being
+pseudoholomorphic, the map has finitely many critical points on the compact connected
+component (`TauCeti.finite_setOf_mfderiv_eq_zero_of_isPseudoholomorphic`), and a nonzero
+differential is complex linear, hence injective
+(`TauCeti.IsPseudoholomorphicAt.injective_mfderiv_iff_ne_zero`). -/
+theorem finite_setOf_not_injective_mfderiv (x : StableMap Jfam g n β) {i : x.curve.ι}
+    (hne : ∃ z w : x.curve.X i, x.u ⟨i, z⟩ ≠ x.u ⟨i, w⟩) :
+    {z : x.curve.X i | ¬ Function.Injective (mfderiv 𝓘(ℝ, ℂ) I x.u ⟨i, z⟩)}.Finite := by
+  refine (finite_setOf_mfderiv_eq_zero_of_isPseudoholomorphic ((x.contMDiff i).of_le (by simp))
+    (x.isPseudoholomorphic i) hne).subset fun z hz ↦ ?_
+  rw [Set.mem_ofPred_eq] at hz ⊢
+  rw [mfderiv_sigma, Function.comp_def] at hz
+  exact not_not.1 (mt ((x.isPseudoholomorphic i).isPseudoholomorphicAt z).injective_mfderiv_iff_ne_zero.2 hz)
+
+/-- **The differential of a stable map is injective off a finite set of an unstable
+component.** If a component `X i` of the domain of a stable map fails the stability condition
+`2 gᵢ - 2 + nᵢ > 0`, the real differential of the map at `⟨i, z⟩` is injective for all but
+finitely many `z : X i`. -/
+theorem finite_setOf_not_injective_mfderiv_of_not_two_mul_surfaceGenus_sub_two_add_ncard_pos
+    (x : StableMap Jfam g n β) {i : x.curve.ι}
+    (hi : ¬ 0 < 2 * (surfaceGenus (x.curve.X i) : ℤ) - 2 +
+      (x.curve.marking.specialPoints i).ncard) :
+    {z : x.curve.X i | ¬ Function.Injective (mfderiv 𝓘(ℝ, ℂ) I x.u ⟨i, z⟩)}.Finite :=
+  x.finite_setOf_not_injective_mfderiv
+    (x.exists_apply_ne_of_not_two_mul_surfaceGenus_sub_two_add_ncard_pos hi)
+
+end UnstableComponent
 
 end StableMap
 
