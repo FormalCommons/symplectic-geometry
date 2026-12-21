@@ -37,7 +37,10 @@ cross product of the classes of two cycles is the class of their tensor product
 (`HomologicalComplex.homologyπ_tensorHom_homologyCross`), and on chains the shuffle map of the
 pairs carries the tensor product of the relative affine chains to the relative affine chain of the
 relative staircase product
-(`TauCeti.OrderedSimplicialChain.shufflePair_relativeAffineSingularChainMap`).
+(`TauCeti.OrderedSimplicialChain.shufflePair_relativeAffineSingularChainMap`). The passage from
+classes to cycles and back follows Tau Ceti's
+`TauCeti.homologyMap_cubicalCrossProduct_homologyCross_homologyπ`, which does the same for the
+cubical cross product.
 
 ## Main results
 
