@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
 import SymplecticGeometry.Topology.Covering.AssociatedBundle
 import TauCeti.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Vertical
+import TauCeti.Analysis.InnerProductSpace.PiL2
 
 /-!
 # The flat sphere bundle over the torus
@@ -644,8 +645,8 @@ theorem fiberEquiv_flatCrossUnitS (x : torus) (w : flatVectorBundleCore.Fiber x)
 theorem inner_flatUnitS_flatCrossUnitS (x : torus) (w : flatVectorBundleCore.Fiber x) :
     ⟪flatUnitS x, flatCrossUnitS x w⟫ = 0 := by
   rw [← IsQuotientCoveringMap.inner_associatedCore_fiberEquiv, fiberEquiv_flatCrossUnitS,
-    euclideanCrossProduct_apply, EuclideanSpace.inner_eq_star_dotProduct, star_trivial,
-    WithLp.ofLp_toLp, dotProduct_comm, dot_self_cross]
+    euclideanCrossProduct_apply, ← EuclideanSpace.ofLp_dotProduct_ofLp, WithLp.ofLp_toLp,
+    dot_self_cross]
 
 /-- `ŝ × w` lies in `ŝ^⊥`. -/
 theorem flatCrossUnitS_mem_flatUnitSOrthogonal (x : torus) (w : flatVectorBundleCore.Fiber x) :
