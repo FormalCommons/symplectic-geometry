@@ -257,8 +257,7 @@ def smul : c.Unfolding (γ • b) where
     have h := c.smul_fibreHomeomorph γ (w.base x)
       (Quotient.mk _ ((w.iso x).toIso ((Groupoid.inv (c.fibreIso γ b)).toIso z)))
     have hz : (c.fibreIso γ b).toIso ((Groupoid.inv (c.fibreIso γ b)).toIso z) = z := by
-      rw [AuxiliaryMarkedCurve.inv_def, AuxiliaryIso.toIso_symm,
-        Iso.apply_symm_apply (c.fibreIso γ b).toIso z]
+      rw [AuxiliaryMarkedCurve.toIso_groupoid_inv, Iso.apply_symm_apply (c.fibreIso γ b).toIso z]
     rw [Iso.gluedCurveHomeomorph_mk, hx, c.smul_fibreHomeomorph, Iso.gluedCurveHomeomorph_mk,
       hz] at h
     -- `erw`: the moved curve between the two arrows is written differently here and in the
