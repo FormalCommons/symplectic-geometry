@@ -19,6 +19,7 @@ import TauCeti.Geometry.Manifold.Boundary.Charts
 import TauCeti.Geometry.Manifold.ModelTransport.Homeomorph
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ProjKerAlong
 import TauCeti.Topology.Algebra.Module.Equiv.Basic
+import TauCeti.Topology.Constructions.Basic
 import TauCeti.Topology.Homeomorph.ULift
 
 /-!
@@ -528,12 +529,7 @@ theorem exists_isOpenEmbedding_halfSpaceOrSelf (n : ℕ) :
       ∃ j : EuclideanSpace ℝ (Fin n) → HalfSpaceOrSelf.{w} n, IsOpenEmbedding j ∧
         ∀ v, n = 0 ∨ 0 < halfSpaceFunctionalOrZero n (j v) := by
     let s : Set (ULift.{w} (EuclideanSpace ℝ (Fin n))) := {x | 0 ≤ halfSpaceFunctionalOrZero n x}
-    refine ⟨codRestrict u s hnn, ⟨hu.isEmbedding.codRestrict _ _, ?_⟩, hpos⟩
-    have : range (codRestrict u s hnn) = Subtype.val ⁻¹' range u := by
-      ext y
-      simp
-    rw [this]
-    exact hu.isOpen_range.preimage continuous_subtypeVal
+    exact ⟨codRestrict u s hnn, hu.codRestrict s hnn, hpos⟩
   cases n with
   | zero =>
     exact key ULift.up Homeomorph.ulift.symm.isOpenEmbedding (fun _ ↦ Or.inl rfl) (by simp)
