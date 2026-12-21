@@ -40,7 +40,7 @@ vanishes (`circleBorel.eulerClass_eq_zero_near_orbit`), for every such ring `R`.
 
 The Euler class is the one that the Gysin map of the exact sequence of the equivariant chains caps
 with (`circleChains.gysin_eq_capEulerClass`). So, for such a pair, the map
-`CochainComplex.mappingCone.inr` of that sequence is zero on homology in negative cochain degrees
+`circleChains.inr` of that sequence is zero on homology in negative cochain degrees
 (`circleChains.homologyMap_inr_eq_zero_of_hom_orbit`), and the transfer to $E(Y)$ that follows it
 in the sequence is injective there (`circleChains.mono_homologyMap_triangleMor₃_of_hom_orbit`):
 in those degrees the long exact sequence breaks into short exact ones.
@@ -241,13 +241,12 @@ theorem isZero_homology_of_hom_orbit_of_isZero_singularHomology
     (f : CirclePair.fstPair P ⟶ CirclePair.ofSpace (TopCat.of (orbit Circle x))) (j : ℕ)
     (hY : IsZero ((CirclePair.forget.obj P).singularHomology (ModuleCat.of R R) j)) :
     IsZero (((circleChains R).obj P).homology (-((j : ℤ) + 1))) := by
-  have hg : homologyMap (mappingCone.inr
-      ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))) (1 - j) = 0 := by
+  have hg : homologyMap (inr R P) (1 - j) = 0 := by
     rcases Nat.lt_or_ge j 2 with hj | hj
     · exact (isZero_homology_obj R P (by omega)).eq_of_tgt _ _
     · obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le' hj
       have hi : (1 : ℤ) - ((i + 2 : ℕ) : ℤ) = -((i : ℤ) + 1) := by push_cast; ring
-      rw [hi, ← inr_def]
+      rw [hi]
       exact homologyMap_inr_eq_zero_of_hom_orbit x R h f i
   have := (exact_borelChainMap R P (1 - j)).epi_f hg
   -- $H_j(E(Y), E(Y'); R)$ is zero, since the projection to $Y$ is a quasi-isomorphism.
