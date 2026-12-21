@@ -15,10 +15,10 @@ public import Mathlib.RingTheory.MvPolynomial.Basic
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Normed
 import SymplecticGeometry.Geometry.Lie.Subgroup.BalancedProduct
 import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.Induced.Model
-import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.OfPoint
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
-import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.NormalForm.Basic
+import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.NormalForm.SymplecticSlice
 import TauCeti.Topology.Algebra.ProperAction.Basic
+import TauCeti.Topology.Algebra.ProperAction.Orbit
 import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 
 /-!
@@ -42,15 +42,16 @@ the map `s (w, n) = [exp w, n]` from `C × Z` to `Y` is a local diffeomorphism a
 the chart given by a local inverse of `s` followed by a linear isomorphism onto a Euclidean space.
 
 The second step reads the norm square of `μ` on the local normal form of Tau Ceti. A compact
-group acts properly (`TauCeti.properSMul_of_compactSpace`), so at a point `x` with stabilizer
-`K = G_x` the linear normal form of
-`SymplecticGeometry.LocalModelData.exists_linearNormalForm_ofPoint_of_isCompact_stabilizer`
-feeds `TauCeti.CotangentBundle.exists_partialDiffeomorph_balancedProductInducedMomentMap_eq`. It
-gives a partial diffeomorphism `Φ` from a neighbourhood of `x` into the local model
-`Y = G ×_K (𝔪* × V)`, with `Φ x = [1, 0]` and `μ_Y ∘ Φ = μ`, for the fibre moment map
-`f = TauCeti.CotangentBundle.localModelMap`. That `f` is polynomial
-(`TauCeti.CotangentBundle.dualForm_localModelMap_mem_polynomialFunctions`), so `Φ` followed by the
-chart of the first step is the chart.
+group acts properly (`TauCeti.properSMul_of_compactSpace`), so the stabilizer `K = G_x` of a
+point `x` is compact and has `Ad(K)`-invariant subspaces `𝔪`, `𝔮` of `𝔤` with
+`𝔤_x ⊕ 𝔪 = 𝔤_{μ x}` and `𝔤_{μ x} ⊕ 𝔮 = 𝔤`
+(`TauCeti.SmoothTwoForm.IsNondegenerate.exists_subrepresentation_complements`), and
+`exists_partialDiffeomorph_balancedProductInducedMomentMap_eq_symplecticSlice`, in the namespace
+`TauCeti.CotangentBundle`, gives a partial diffeomorphism `Φ` from a neighbourhood of `x` into the
+local model `Y = G ×_K (𝔪* × V)`, with `V` the symplectic slice at `x`, `Φ x = [1, 0]` and
+`μ_Y ∘ Φ = μ`, for the fibre moment map `f = TauCeti.CotangentBundle.localModelMap`. That `f` is
+polynomial (`TauCeti.CotangentBundle.dualForm_localModelMap_mem_polynomialFunctions`), so `Φ`
+followed by the chart of the first step is the chart.
 
 ## Main results
 
@@ -74,6 +75,7 @@ public section
 
 
 open Function MulAction TauCeti TauCeti.Lie TauCeti.CotangentBundle
+open TauCeti.SmoothTwoForm.IsNondegenerate (SymplecticSliceModule)
 open scoped Manifold ContDiff GroupLieAlgebra
 
 noncomputable section
@@ -187,42 +189,42 @@ theorem exists_partialDiffeomorph_momentNormSq_eq_eval (hσc : σ.IsClosed)
   have hc : IsCompact (stabilizer G x : Set G) := ProperSMul.isCompact_stabilizer x
   have hx : IsClosed (stabilizer G x : Set G) := hc.isClosed
   have : CompactSpace (stabilizer G x) := isCompact_iff_compactSpace.1 hc
-  -- The linear normal form at `x`, for the local model `D` at `x`.
-  obtain ⟨𝔪, 𝔮, h𝔪, h𝔪', h𝔮, eV, hK, hj, hP𝔮, hC, hjν, e, he, he𝔪, he𝔮, heK⟩ :=
-    LocalModelData.exists_linearNormalForm_ofPoint_of_isCompact_stabilizer hc hσ
-      (fun g _ ↦ hσG g) hμ
+  -- Invariant complements `𝔤_x ⊕ 𝔪 = 𝔤_{μ x}` and `𝔤_{μ x} ⊕ 𝔮 = 𝔤`, and a Lie group structure on
+  -- the stabilizer by the closed-subgroup theorem.
+  obtain ⟨𝔪, 𝔮, h𝔪, h𝔪', h𝔮⟩ := hσ.exists_subrepresentation_complements (fun g _ ↦ hσG g)
+    (hμ.momentCocycle_eq_zero x) hc
   let d := EmbeddedLieSubgroupData.ofIsClosed (I := I) hx
   let _ := d.chartedSpace
   let _ := d.lieGroup
   let _ := d.contMDiffSMul (I'' := I) (M := G)
-  let V := EuclideanSpace ℝ (Fin (Module.finrank ℝ
-    (hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x)))
-  let D := LocalModelData.ofPoint hσ (fun g _ ↦ hσG g) hμ d h𝔪 h𝔪' h𝔮 eV
-  let := D.strongDual𝔪DistribMulAction
-  let := D.repDistribMulAction
-  have := D.smulCommClass_repDistribMulAction
-  have := D.contMDiffSMul_repDistribMulAction
-  have := D.contMDiffSMul_strongDual𝔪_prod
-  let := BalancedProduct.rightTranslationChartedSpace (stabilizer G x) (StrongDual ℝ D.𝔪E × V) I
-    𝓘(ℝ, StrongDual ℝ D.𝔪E × V) (Lie.lieSubalgebraOfSubgroup (I := I) (stabilizer G x)).toSubmodule
-  have hf := (contDiff_localModelMap (K := stabilizer G x)
-    (F := (Lie.lieSubalgebraOfSubgroup (I := I) (stabilizer G x)).toSubmodule) D.σ
-    ((LinearMap.toContinuousLinearMap : (E →ₗ[ℝ] ℝ) ≃ₗ[ℝ] E →L[ℝ] ℝ) D.τ) D.proj𝔪
-    D.proj𝔨).contMDiff
-  -- Tau Ceti's local normal form: `Φ` from a neighbourhood of `x` into `Y`, with `μ_Y ∘ Φ = μ`.
-  obtain ⟨Φ, hxΦ, hΦx, -, -, -, hΦμ⟩ := exists_partialDiffeomorph_balancedProductInducedMomentMap_eq
-    (hf := hf) (hfK := D.localModelMap_smul) (hσK := D.mpullback_smul_localModelForm)
-    (hμ := D.isMomentMap_localModelForm) hσc hσG hμ (hσ.nondegenerate_bilinFormAt x) rfl hK hj
-    hP𝔮 hC hjν e he he𝔪 he𝔮 heK
-  have hpoly := dualForm_localModelMap_mem_polynomialFunctions (K := stabilizer G x) D.σ
-    ((LinearMap.toContinuousLinearMap : (E →ₗ[ℝ] ℝ) ≃ₗ[ℝ] E →L[ℝ] ℝ) D.τ) D.proj𝔪 D.proj𝔨 hB
-  -- A chart of the local model near `[1, 0]` in which the norm square is a polynomial.
+  have hι := d.injective_groupLieAlgebraMap_subtype
+  have hrange := range_groupLieAlgebraMap_subtype_stabilizer (I' := I') d
+  have := SymplecticSliceModule.fact_mpullback_smul_stabilizer (I := I) (x := x) hσG
+  let := strongDualCoadjointAction 𝔪
+  have := contMDiffSMul_strongDualCoadjointAction
+    (J := 𝓘(ℝ, (lieSubalgebraOfSubgroup (I := I) (stabilizer G x)).toSubmodule)) (𝔪 := 𝔪)
+  let := BalancedProduct.rightTranslationChartedSpace (stabilizer G x)
+    (SymplecticSliceFiber 𝔪 hσ) I 𝓘(ℝ, SymplecticSliceFiber 𝔪 hσ)
+    (lieSubalgebraOfSubgroup (I := I) (stabilizer G x)).toSubmodule
+  -- Tau Ceti's local normal form with the symplectic slice: `Φ` from a neighbourhood of `x` into
+  -- the local model `Y`, with `μ_Y ∘ Φ = μ`.
+  obtain ⟨Φ, hxΦ, hΦx, -, -, hΦμ⟩ :=
+    exists_partialDiffeomorph_balancedProductInducedMomentMap_eq_symplecticSlice h𝔪 h𝔪' h𝔮 hι
+      hrange hσ hσG hμ hσc
+  have hpoly := dualForm_localModelMap_mem_polynomialFunctions (K := stabilizer G x)
+    (SymplecticSliceModule.symplecticForm (I := I) (G := G) hσ (x := x))
+    (LinearMap.toContinuousLinearMap (μ x) : E →L[ℝ] ℝ) (sliceComplementProjection h𝔪 h𝔪' h𝔮)
+    (sliceIsotropyProjection h𝔪 h𝔪' h𝔮 hι hrange) hB
+  -- A chart of the local model near `[1, 0]` in which the norm square is a polynomial, with
+  -- exponential coordinates along the complement `𝔪 ⊕ 𝔮` of `𝔤_x`.
   obtain ⟨n, e', P, he'0, he'P⟩ :=
     exists_partialDiffeomorph_dualForm_balancedProductInducedMomentMap_eq_eval (I := I)
-      (j := (LinearMap.range ((D.𝔪.subtype : D.𝔪E →ₗ[ℝ] GroupLieAlgebra I G).coprod
-        D.𝔮.subtype)).subtypeL) Subtype.val_injective
-      (by rw [Submodule.toLinearMap_subtypeL, Submodule.range_subtype]; exact hC)
-      (fun k ↦ smul_zero k) D.localModelMap_smul hB hBG hpoly
+      (j := (𝔪.toSubmodule ⊔ 𝔮.toSubmodule).subtypeL) Subtype.val_injective
+      (by
+        rw [Submodule.toLinearMap_subtypeL, Submodule.range_subtype, hrange]
+        exact isCompl_isotropy_sup h𝔪 h𝔪' h𝔮)
+      (fun k ↦ smul_zero k) (localModelMap_smul_symplecticSlice h𝔪 h𝔪' h𝔮 hι hrange hσ hσG hμ)
+      hB hBG hpoly
   refine ⟨n, Φ.trans e', P, ?_, fun y hy ↦ ?_⟩
   · rw [PartialDiffeomorph.trans_source, Set.mem_inter_iff, Set.mem_preimage, hΦx]
     exact ⟨hxΦ, he'0⟩

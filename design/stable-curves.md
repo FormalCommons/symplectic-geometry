@@ -14,7 +14,8 @@ trajectories* (`QKXJT`).
 
 Paths of new files are under `SymplecticGeometry/`. Tau Ceti paths are
 relative to `.lake/packages/TauCeti/TauCeti/`. Every Tau Ceti declaration
-named below was checked against the pinned version `ee9a02b7a01f`. All new
+named below was checked against Tau Ceti `ee9a02b7a01f`, the version pinned
+when this file was written. All new
 declarations are in the namespace `SymplecticGeometry.StableCurve`.
 
 ## Notation
