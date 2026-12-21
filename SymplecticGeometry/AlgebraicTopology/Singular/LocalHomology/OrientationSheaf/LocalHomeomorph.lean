@@ -15,6 +15,7 @@ public import TauCeti.CategoryTheory.Sites.Pullback
 import SymplecticGeometry.Topology.Sheaves.KSheaf.ToPresheaf
 import SymplecticGeometry.Topology.Sheaves.PullbackComp
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Trivialization
 
 /-!
 # Pulling orientation sheaves back along a local homeomorphism
@@ -117,8 +118,8 @@ These trivializations commute with `orientationSheafPullbackIso` and with the pu
 `TopCat.Hom.locallyConstantModuleCatSheafPullbackIso` of the sheaves of locally constant functions
 (`pullback_map_orientationSheafIsoOfIsOpenEmbedding_hom_comp_orientationSheafPullbackIso_hom`).
 The two sides are compared on stalks. On the side of the locally constant functions the stalk map
-is the identity of `k`. Two lemmas of `OrientationSheaf/Basic.lean` give the rest: on stalks,
-each trivialization sends `1` to the orientation class at the point
+is the identity of `k`. Two lemmas of `OrientationSheaf/Trivialization.lean` give the rest: on
+stalks, each trivialization sends `1` to the orientation class at the point
 (`SymplecticGeometry.orientationSheafIsoOfIsOpenEmbedding_stalk`, from
 `TopCat.KSheaf.locallyConstantSMulIso_stalk`), and the local homology isomorphism of `j` carries
 the class at `x` to the class at `j x`
