@@ -8,8 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
-import TauCeti.Analysis.Complex.RiemannSurface.Differential.AbelJacobi
-import TauCeti.Analysis.Complex.RiemannSurface.Genus
+import SymplecticGeometry.Analysis.Complex.RiemannSurface.Genus
 
 /-!
 # Isotropy groups of maps out of marked nodal curves
@@ -29,14 +28,10 @@ where `gᵢ` is the genus `TauCeti.surfaceGenus (X i)` and `nᵢ` the number of 
 component
 (`TauCeti.NodalGluing.AuxiliaryAut.two_mul_surfaceGenus_sub_two_add_ncard_pos_of_finite_isotropy`).
 
-The condition can only fail in genus `0` and `1`. A component of genus `0` is biholomorphic to the
-Riemann sphere (`TauCeti.RiemannSurface.surfaceGenus_eq_zero_iff_nonempty_diffeomorph_onePoint`),
-and Tau Ceti's `TauCeti.NodalGluing.AuxiliaryAut.two_lt_encard_specialPoints_of_finite_isotropy`
-puts at least three special points on it. A component of genus `1` is biholomorphic to a complex
-torus (`TauCeti.RiemannSurface.exists_zlattice_nonempty_diffeomorph_of_genus_eq_one`), its
-biholomorphisms fixing its special points form a finite group
-(`TauCeti.NodalGluing.AuxiliaryAut.finite_fixingSubgroup_of_finite_isotropy`), and they do so
-only when it carries a special point (`Diffeomorph.finite_fixingSubgroup_iff_nonempty`).
+The biholomorphisms of `X i` fixing its special points then form a finite group
+(`TauCeti.NodalGluing.AuxiliaryAut.finite_fixingSubgroup_of_finite_isotropy`), so this is the
+same inequality for one Riemann surface and a finite set of points on it
+(`Diffeomorph.two_mul_surfaceGenus_sub_two_add_ncard_pos_of_finite_fixingSubgroup`).
 
 ## Main results
 
@@ -100,25 +95,9 @@ special points. -/
 theorem two_mul_surfaceGenus_sub_two_add_ncard_pos_of_finite_isotropy
     [Finite (isotropy 𝓘(ℂ) ∞ m u)] {i : ι} (hu : ∀ x y : X i, u ⟨i, x⟩ = u ⟨i, y⟩) :
     0 < 2 * (surfaceGenus (X i) : ℤ) - 2 + (m.specialPoints i).ncard := by
-  have hfin := m.finite_specialPoints i
-  rcases Nat.lt_or_ge (surfaceGenus (X i)) 2 with hg | hg
-  · interval_cases h : surfaceGenus (X i)
-    · -- A sphere: at least three special points.
-      obtain ⟨e⟩ := RiemannSurface.surfaceGenus_eq_zero_iff_nonempty_diffeomorph_onePoint.mp h
-      have h3 := two_lt_encard_specialPoints_of_finite_isotropy (m := m) hu e
-      rw [← hfin.cast_ncard_eq] at h3
-      have : 2 < (m.specialPoints i).ncard := by exact_mod_cast h3
-      omega
-    · -- A torus: at least one special point.
-      obtain ⟨L, _, _, ⟨e⟩⟩ :=
-        RiemannSurface.exists_zlattice_nonempty_diffeomorph_of_genus_eq_one (X := X i) (by
-          rw [← RiemannSurface.analyticGenus_eq_genus, RiemannSurface.analyticGenus_eq_surfaceGenus,
-            h])
-      have hne := (e.finite_fixingSubgroup_iff_nonempty (by simp)).mp
-        (finite_fixingSubgroup_of_finite_isotropy (m := m) hu)
-      have : 0 < (m.specialPoints i).ncard := (Set.ncard_pos hfin).mpr hne
-      omega
-  · omega
+  have := finite_fixingSubgroup_of_finite_isotropy (I := 𝓘(ℂ)) (n := ∞) (m := m) hu
+  exact Diffeomorph.two_mul_surfaceGenus_sub_two_add_ncard_pos_of_finite_fixingSubgroup
+    (m.finite_specialPoints i)
 
 end Stability
 

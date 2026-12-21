@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.ChartSphereDivisor
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
-import TauCeti.Geometry.Symplectic.JHolomorphic.RiemannSurface
+import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.RiemannSurface
 
 /-!
 # Stabilizing divisors for stable maps
@@ -50,8 +50,10 @@ component. The stable map is not constant on such a component
 (`SymplecticGeometry.StableMap.exists_apply_ne_of_not_two_mul_surfaceGenus_sub_two_add_ncard_pos`),
 since a map with finite isotropy that is constant on a component satisfies the condition there
 (`TauCeti.NodalGluing.AuxiliaryAut.two_mul_surfaceGenus_sub_two_add_ncard_pos_of_finite_isotropy`).
-A pseudoholomorphic map that is not constant on a compact connected component has finitely many
-critical points there, and its differential is injective at every other point
+A pseudoholomorphic map that is not constant on a compact connected component has injective
+differential at all but finitely many points of it
+(`TauCeti.finite_setOf_not_injective_mfderiv_of_isPseudoholomorphic`), and the differential of
+the stable map at a point of `X i` is that of its restriction to `X i`
 (`SymplecticGeometry.StableMap.finite_setOf_not_injective_mfderiv`).
 
 ## Main results
@@ -77,7 +79,7 @@ public section
 noncomputable section
 
 open Set Filter Metric Module TauCeti TauCeti.NodalGluing
-open scoped Manifold ContDiff Topology TauCeti.ComplexManifold
+open scoped Manifold ContDiff Topology
 
 namespace SymplecticGeometry
 
@@ -172,20 +174,15 @@ theorem exists_apply_ne_of_not_two_mul_surfaceGenus_sub_two_add_ncard_pos
 
 /-- **The differential of a stable map is injective off a finite set of a nonconstant
 component.** If a stable map is not constant on the component `X i` of its domain, its real
-differential at `⟨i, z⟩` is injective for all but finitely many `z : X i`: being
-pseudoholomorphic, the map has finitely many critical points on the compact connected
-component (`TauCeti.finite_setOf_mfderiv_eq_zero_of_isPseudoholomorphic`), and a nonzero
-differential is complex linear, hence injective
-(`TauCeti.IsPseudoholomorphicAt.injective_mfderiv_iff_ne_zero`). -/
+differential at `⟨i, z⟩` is injective for all but finitely many `z : X i`. -/
 theorem finite_setOf_not_injective_mfderiv (x : StableMap Jfam g n β) {i : x.curve.ι}
     (hne : ∃ z w : x.curve.X i, x.u ⟨i, z⟩ ≠ x.u ⟨i, w⟩) :
     {z : x.curve.X i | ¬ Function.Injective (mfderiv 𝓘(ℝ, ℂ) I x.u ⟨i, z⟩)}.Finite := by
-  refine (finite_setOf_mfderiv_eq_zero_of_isPseudoholomorphic ((x.contMDiff i).of_le (by simp))
-    (x.isPseudoholomorphic i) hne).subset fun z hz ↦ ?_
-  rw [Set.mem_ofPred_eq] at hz ⊢
-  rw [mfderiv_sigma, Function.comp_def] at hz
-  exact not_not.1
-    (mt ((x.isPseudoholomorphic i).isPseudoholomorphicAt z).injective_mfderiv_iff_ne_zero.2 hz)
+  refine (finite_setOf_not_injective_mfderiv_of_isPseudoholomorphic
+    ((x.contMDiff i).of_le (by simp)) (x.isPseudoholomorphic i) hne).subset fun z hz ↦ ?_
+  rw [Set.mem_ofPred_eq, mfderiv_sigma, Function.comp_def] at hz
+  -- The two sides differ only in the tangent spaces at `⟨i, z⟩` and at `z`, both `ℂ`.
+  exact hz
 
 /-- **The differential of a stable map is injective off a finite set of an unstable
 component.** If a component `X i` of the domain of a stable map fails the stability condition
