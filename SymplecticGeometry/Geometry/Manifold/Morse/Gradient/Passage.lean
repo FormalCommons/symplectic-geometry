@@ -34,12 +34,12 @@ gradient flow on `M` reached from the entrance discs by orbit segments inside th
 * `SymplecticGeometry.exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow`:
   the negative gradient flow read in the box chart is, on every small box, a semiflow `Φ` that
   satisfies the hypotheses of `SymplecticGeometry.exists_homeomorph_closure_biUnion_boxGluingPairs`
-  and of `SymplecticGeometry.exists_graph_eq_exits` for a slope bound of the entrance discs as
-  large as wanted. So, for one and the same `Φ`, slope bound and box, the exits of a continuous
-  family of entrance discs form a continuous family of Lipschitz graphs over `Eᵤ` whose
-  constants tend to `0` with `e ^ (-t)`, each exit is the time-`t` point of the negative
-  gradient flow on `M` from a point of the entrance disc along an orbit segment in the chart,
-  and, given exit discs too, the closure of the glued pairs is homeomorphic to
+  and of `SymplecticGeometry.exists_continuousOn_pairs_and_graph_eq_exits` for a slope bound of
+  the entrance discs as large as wanted. So, for one and the same `Φ`, slope bound and box, the
+  exits of a continuous family of entrance discs form a continuous family of Lipschitz graphs
+  over `Eᵤ` whose constants tend to `0` with `e ^ (-t)`, each exit is the time-`t` point of the
+  negative gradient flow on `M` from a point of the entrance disc along an orbit segment in the
+  chart, and, given exit discs too, the closure of the glued pairs is homeomorphic to
   `[0, e ^ (-T)] × Q`, and the time between two levels along the glued orbit of transit time `t`
   grows with slope near `1` in `t` for large `t` and differs from `t` by a bounded correction
   that is continuous along the glued pairs; read as `e ^ (-T')`, that time `T'` is again a
@@ -105,11 +105,7 @@ in the ball of radius `δ`, continuous in `p` at each point. Then there are `T�
 * `h p 0 = 0`, so that at `τ = 0` the graph is the unstable factor;
 * for every `δ' > 0` and all `τ ≥ 0` close enough to `0`, `h p τ` is `δ'`-Lipschitz with sup
   norm at most `δ'` on the ball of radius `δ`, for every `p ∈ Q` at once;
-* `(τ, p, z) ↦ h p τ z` is continuous on `[0, e ^ (-T₀)] × Q × closedBall 0 δ`, and so `h p τ`
-  tends to `h p₀ τ₀` uniformly on the ball as `(τ, p)` tends to `(τ₀, p₀)` in
-  `[0, e ^ (-T₀)] × Q`;
-* for every exit disc `h'` and every `t ≥ T₀`, the exit point of a glued pair of `p` of transit
-  time `t` (`SymplecticGeometry.boxGluingPairs`) lies on the graph of `h p (e ^ (-t))`;
+* `(τ, p, z) ↦ h p τ z` is continuous on `[0, e ^ (-T₀)] × Q × closedBall 0 δ`;
 * for `0 < τ ≤ e ^ (-T₀)`, `t = -log τ` and `‖z‖ ≤ δ`, there is `w` with `‖w‖ ≤ ρ₀` such that,
   for every `u ∈ [0, t]`, `Φ u (γ p w, w)` lies in the box and the orbit of `φ` on `M` from the
   entrance point `B.read (γ p w, w)` is at time `u` in the source of `q` and equal to the point
@@ -145,8 +141,8 @@ in the ball of radius `δ`, continuous in `p` at each point. Then there are `T�
   `(e ^ (-(t + κ (e (τ, p)))), p)` with `t = -log τ`: the time between the two levels along the
   glued orbit replaces the transit time through the box as gluing coordinate.
 
-This is `SymplecticGeometry.exists_graph_eq_exits` and
-`SymplecticGeometry.exists_homeomorph_closure_biUnion_boxGluingPairs` for the negative gradient
+This is `SymplecticGeometry.exists_continuousOn_pairs_and_graph_eq_exits` and
+`SymplecticGeometry.exists_homeomorph_closure_biUnion_boxGluingPairs`, for the negative gradient
 flow, and the estimates of the transit time between the levels are
 `NegGradientBoxChart.eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs`
 and `NegGradientBoxChart.eventually_exists_continuousOn_sub_and_abs_le_of_mem_boxGluingPairs`
@@ -181,12 +177,6 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
                 ∀ z ∈ closedBall (0 : B.unstable) δ, ‖h p τ z‖ ≤ δ') ∧
             ContinuousOn (fun x : (ℝ × X) × B.unstable ↦ h x.1.2 x.1.1 x.2)
               ((Icc 0 (Real.exp (-T₀)) ×ˢ Q) ×ˢ closedBall 0 δ) ∧
-            (∀ x ∈ Icc 0 (Real.exp (-T₀)) ×ˢ Q, TendstoUniformlyOn
-              (fun x' : ℝ × X ↦ h x'.2 x'.1) (h x.2 x.1)
-              (𝓝[Icc 0 (Real.exp (-T₀)) ×ˢ Q] x) (closedBall 0 δ)) ∧
-            (∀ p ∈ Q, ∀ t ≥ T₀, ∀ (ρ₀' : ℝ) (h' : B.stable → B.unstable),
-              ∀ x ∈ boxGluingPairs Φ δ ρ₀ ρ₀' {t} (γ p) h',
-                x.2 = (h p (Real.exp (-t)) x.2.2, x.2.2)) ∧
             (∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T₀)), ∀ z ∈ closedBall (0 : B.unstable) δ,
               ∃ w ∈ closedBall (0 : B.unstable) ρ₀,
                 (∀ u ∈ Icc 0 (-Real.log τ),
@@ -283,15 +273,15 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
   have hcorr := B.eventually_exists_continuousOn_sub_and_abs_le_of_mem_boxGluingPairs
   filter_upwards [hev, hchart, hsum, hlev, hcorr] with δ ⟨hΦ, hcont, hΦs, hΦ₁⟩ hδ hδsum hδlev
     hδcorr ρ₀ hρ₀ hρ₀δ X _ Q γ hγ hγr hγc
-  obtain ⟨T₀, hT₀, h, hgraph, h0, hsmall, hjoint, hunif, hglue⟩ :=
-    exists_graph_eq_exits hΦ hcont hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ hγ hγr hγc
+  obtain ⟨T₀, hT₀, -, h, -, hjoint, -, -, h0, -, -, hgraph, hsmall⟩ :=
+    exists_continuousOn_pairs_and_graph_eq_exits hΦ hcont hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ hγ hγr hγc
   have h0ρ₀ : (0 : B.unstable) ∈ closedBall 0 ρ₀ := mem_closedBall_self hρ₀.le
   -- The two estimates of the time between the levels, for `Φ` and this box.
   have hδlev' := hδlev Φ (fun s hs x hx ↦ hδsum s ⟨by linarith [hs.1], hs.2⟩ x hx)
     hΦ (fun x hx ↦ hcont.uncurry_right (f := Φ) x hx) hΦs hΦ₁ hk hm hmL hL ρ₀ hρ₀ hρ₀δ
   have hδcorr' := hδcorr Φ hΦ hΦ₁.toBoxEstimates hk hm (add_le_of_add_mul_one_add_le hmL) L ρ₀
     hρ₀ hρ₀δ
-  refine ⟨T₀, hT₀, h, hgraph, h0, hsmall, hjoint, hunif, hglue, fun p hp τ hτ z hz ↦ ?_,
+  refine ⟨T₀, hT₀, h, hgraph, h0, hsmall, hjoint, fun p hp τ hτ z hz ↦ ?_,
     fun S' ρ₀' hρ₀' η hη hηr hηc hQ a a' hin hout ↦
       ⟨hδlev' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr hγc hη hηr hηc a a' hin hout,
       hδcorr' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀) hη hηr

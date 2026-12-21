@@ -83,7 +83,7 @@ theorem markTerm_comp_hom (f : x ⟶ y) (w : ∀ α : A, α.val.chart.Unfolding 
   have hys : (fun k ↦ v ((homToElements f).hom.toIso ((x.marking α).point (.inr k)))) =
       (fun k ↦ v ((y.marking α).point (.inr k))) ∘ (markingIso _ hu α).perm := funext fun k ↦ by
     rw [AuxiliaryIso.coe_toIso, apply_marking_point_inr _ hu α k, Function.comp_apply]
-  rw [hys, markTerm_def, markTerm_def, markDirection_comp_perm_symm_hom f hu α,
+  rw [hys, markTerm_def, markTerm_def, markDirection_comp_perm_symm_hom f α,
     markTermIn_hom f w α]
 
 /-- **The mark term under an arrow of thickened maps.** For an arrow `f : x ⟶ y` of thickened maps

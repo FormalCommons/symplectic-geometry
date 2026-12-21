@@ -8,6 +8,8 @@ module
 public import Mathlib.LinearAlgebra.Prod
 public import Mathlib.LinearAlgebra.Projection
 
+import SymplecticGeometry.LinearAlgebra.Projection
+
 /-!
 # Injectivity of sum maps out of a product, and submodules transverse to a factor
 
@@ -107,8 +109,7 @@ theorem Submodule.fst_eq_projectionOnto_add_of_mem {R M₁ M₂ : Type*} [Ring R
     rw [mem_comap, LinearMap.inl_apply]
     convert h using 1
     ext <;> simp [x]
-  have hπ : v.1 - π v.1 ∈ C := by
-    rw [← projectionOnto_apply_eq_zero_iff hC, map_sub, projectionOnto_apply_left, sub_self]
+  have hπ : v.1 - π v.1 ∈ C := (projectionOnto_apply_eq_iff_sub_mem hC).1 rfl
   have hx : x = 0 := (disjoint_def.1 hC.disjoint) x hxW (C.sub_mem hπ (hσ v.2).1)
   rw [← sub_eq_zero, ← sub_sub, ← hx]
 
