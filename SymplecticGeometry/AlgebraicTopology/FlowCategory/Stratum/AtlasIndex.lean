@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Order
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Data.Set.Finite.Range
+import SymplecticGeometry.Order.Fin.StrictMono
 
 /-!
 # Places of a triple and of the factors of its strata
@@ -495,18 +496,15 @@ order embedding into the finite type `Fin (t.n + 1)`, and its two ends, which ar
 finitely many cut pairs of `s`. -/
 theorem finite_placesAbove (s : Stratum t) : s.placesAbove.Finite := by
   have := (s.cuts_def ▸ Set.finite_range s.cut : s.cuts.Finite).to_subtype
-  let F (x : s.placesAbove) : Fin (t.n + 1) × Set (Fin (t.n + 1)) × s.cuts × s.cuts :=
-    (⟨x.val.k, by simpa [Nat.lt_succ_iff] using Fintype.card_le_of_embedding x.val.e.toEmbedding⟩,
-      Set.range x.val.e, ⟨_, sigma_mk_mem_cuts_of_mem_placesAbove x.property⟩,
+  let F (x : s.placesAbove) : Set (Fin (t.n + 1)) × s.cuts × s.cuts :=
+    (Set.range x.val.e, ⟨_, sigma_mk_mem_cuts_of_mem_placesAbove x.property⟩,
       ⟨_, sigma_mk_last_mem_cuts_of_mem_placesAbove x.property⟩)
-  refine Set.finite_coe_iff.1 (Finite.of_injective F ?_)
-  rintro ⟨⟨k, e, p, q, lt⟩, _⟩ ⟨⟨k', e', p', q', lt'⟩, _⟩ h
-  simp only [F, Prod.mk.injEq, Fin.mk.injEq, Subtype.mk.injEq] at h
-  obtain ⟨rfl, he, hp, hq⟩ := h
-  obtain rfl := OrderEmbedding.range_inj_of_wellFoundedLT.1 he
-  simp only [Sigma.mk.injEq, heq_eq_eq, true_and] at hp hq
-  subst hp hq
-  rfl
+  refine Set.finite_coe_iff.1 (Finite.of_injective F fun x y h ↦ Subtype.ext ?_)
+  simp only [F, Prod.mk.injEq, Subtype.mk.injEq] at h
+  obtain ⟨he, hp, hq⟩ := h
+  obtain ⟨hk, he⟩ := Fin.exists_eq_cast_of_strictMono_of_range_eq x.val.e.strictMono
+    y.val.e.strictMono he
+  exact Triple.Place.ext_of_ends (by simpa using hk) (fun i _ _ ↦ he _) hp hq
 
 end Stratum
 
