@@ -294,6 +294,11 @@ theorem monotoneOn_orderedProdLexComm {σ : Finset (α ×ₗ β)} (hσ : σ ∈ 
     (hch.total (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hp))
       (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hq))) hpq))
 
+/-- The symmetry of ordered products is strictly increasing on each face. -/
+theorem strictMonoOn_orderedProdLexComm {σ : Finset (α ×ₗ β)} (hσ : σ ∈ K.orderedProdLex L) :
+    StrictMonoOn (orderedProdLexComm K L) σ :=
+  (monotoneOn_orderedProdLexComm hσ).strictMonoOn_of_injOn fun p _ q _ h ↦ by simpa using h
+
 /-! ### The associator -/
 
 variable {γ : Type*} [LinearOrder γ] {R : AbstractSimplicialComplex γ}
