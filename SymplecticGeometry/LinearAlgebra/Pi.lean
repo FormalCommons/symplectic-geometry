@@ -17,6 +17,10 @@ For finite sets `I ⊆ J` of indices, `LinearEquiv.piFinsetSdiff` is the linear 
 glues over `I ∪ (J ∖ I)`, a finite set equal to `J` but not by definition, so the splitting is
 written for `J` directly.
 
+For finite sets `I = J`, `LinearEquiv.piFinsetCongr` reads a family on `I` as a family on `J`,
+the linear version of `Equiv.piCongrSet` for finite sets. It identifies the products over two
+finite sets that are equal but not by definition, such as `(K ∖ I) ∖ (J ∖ I)` and `K ∖ J`.
+
 The lemmas `LinearEquiv.piFinsetSdiff_symm_apply_of_mem` and
 `LinearEquiv.piFinsetSdiff_symm_apply_of_notMem` evaluate the gluing at an index of `I` and of
 `J ∖ I` without a `dite`, as Tau Ceti's `Representation.externalPiExtend_apply_of_mem` and
@@ -28,8 +32,34 @@ public section
 
 namespace LinearEquiv
 
-variable (R : Type*) [Semiring R] {ι : Type*} [DecidableEq ι] (M : ι → Type*)
+variable (R : Type*) [Semiring R] {ι : Type*} (M : ι → Type*)
   [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)] {I J : Finset ι}
+
+/-- **The identification of the products over two equal finite sets**: for `h : I = J`, the
+linear equivalence `(∀ i : I, M i) ≃ (∀ i : J, M i)` that reads a family on `I` as a family on
+`J`. It is the linear version of `Equiv.piCongrSet` for finite sets. -/
+def piFinsetCongr (h : I = J) : (∀ i : I, M i) ≃ₗ[R] ∀ i : J, M i where
+  toFun x j := x ⟨j, h ▸ j.property⟩
+  invFun x i := x ⟨i, h.symm ▸ i.property⟩
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+/-- The identification of the products over two equal finite sets keeps the value at each
+index. -/
+@[simp]
+theorem piFinsetCongr_apply (h : I = J) (x : ∀ i : I, M i) (j : J) :
+    piFinsetCongr R M h x j = x ⟨j, h ▸ j.property⟩ :=
+  (rfl)
+
+/-- The inverse of the identification of the products over `I = J` is the identification over
+`J = I`. -/
+@[simp]
+theorem piFinsetCongr_symm (h : I = J) : (piFinsetCongr R M h).symm = piFinsetCongr R M h.symm :=
+  (rfl)
+
+variable [DecidableEq ι]
 
 /-- **The splitting of a family over `J` along `I ⊆ J`**: the linear equivalence
 `(∀ i : J, M i) ≃ (∀ i : I, M i) × (∀ i : J ∖ I, M i)` that takes the restrictions to `I` and

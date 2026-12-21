@@ -224,6 +224,15 @@ theorem contMDiffOn_extend_H (σ : JHSimplex ω n) (hk : k ≤ (⊤ : ℕ∞))
     ⟨⟨hgs hp, mem_univ _⟩, mem_univ _⟩).congr fun p hp ↦ ?_
   rw [Function.comp_apply, Subtype.val_injective.extend_apply σ.H 0 ⟨g p, hgs hp⟩, ← hH']
 
+/-- Extending the Hamiltonians of a family by `0` off the simplex commutes with evaluating them at
+a time `t` and a point `y` of `M`. -/
+theorem extend_eval_H (σ : JHSimplex ω n) (t : ℝ) (y : M) :
+    Function.extend Subtype.val (fun z ↦ σ.H z t y) 0 =
+      fun z ↦ Function.extend Subtype.val σ.H 0 z t y := by
+  funext z
+  rw [Function.apply_extend (fun h : ℝ → M → ℝ ↦ h t y)]
+  simp only [Function.comp_def, Pi.zero_def]
+
 /-- The Hamiltonians of a family are smooth jointly in the point of the simplex, the time and the
 point of `M`, along maps into the simplex: if `g : N → orderPolytope (Fin n)`, `τ` and `f` are
 `C^k`, for `k ≤ ∞`, then `p ↦ σ.H (g p) (τ p) (f p)` is `C^k`. -/
@@ -280,18 +289,14 @@ noncomputable def pullback (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) (
       (contDiff_simplexCoordsMap f.toOrderHom) fun q hq ↦
         ⟨mapsTo_simplexCoordsMap f.toOrderHom hq.1, hq.2⟩
   exists_contMDiffOn_H := by
-    obtain ⟨H', hH', hH⟩ := σ.exists_contMDiffOn_H
-    refine ⟨fun z ↦ H' (simplexCoordsMap f.toOrderHom z), fun x ↦ ?_, ?_⟩
-    · simpa only [coe_simplexCoordsRestrict] using
-        hH' (simplexCoordsRestrict f.toOrderHom x)
-    have hg : ContMDiff (𝓘(ℝ, (Fin m → ℝ) × ℝ).prod I) (𝓘(ℝ, (Fin n → ℝ) × ℝ).prod I)
-        (⊤ : ℕ∞)
-        (fun q : ((Fin m → ℝ) × ℝ) × M ↦
-          ((simplexCoordsMap f.toOrderHom q.1.1, q.1.2), q.2)) :=
-      ((contDiff_simplexCoordsMap f.toOrderHom).prodMap contDiff_id).contMDiff.prodMap
-        contMDiff_id
-    exact hH.comp hg.contMDiffOn fun q hq ↦
-      ⟨⟨mapsTo_simplexCoordsMap f.toOrderHom hq.1.1, mem_univ _⟩, mem_univ _⟩
+    refine ⟨fun z ↦ Function.extend Subtype.val σ.H 0 (simplexCoordsMap f.toOrderHom z),
+      fun x ↦ ?_, σ.contMDiffOn_extend_H le_rfl ?_ ?_ contMDiffOn_snd fun q hq ↦
+        mapsTo_simplexCoordsMap f.toOrderHom hq.1.1⟩
+    · dsimp only
+      rw [← coe_simplexCoordsRestrict, Subtype.val_injective.extend_apply]
+    · exact ((contDiff_simplexCoordsMap f.toOrderHom).comp contDiff_fst).contMDiff.comp
+        contMDiff_fst |>.contMDiffOn
+    · exact (contDiff_snd.contMDiff.comp contMDiff_fst).contMDiffOn
   eventually_J_eq i := by
     simpa only [simplexCoordsRestrict_vertex] using
       (tendsto_simplexCoordsRestrict_vertex f.toOrderHom i).eventually (σ.eventually_J_eq _)
@@ -358,11 +363,9 @@ smooth on `orderPolytope (Fin n)`. The partial derivatives within the simplex th
 theorem contDiffOn_extend_H (σ : JHSimplex ω n) (t : ℝ) (y : M) :
     ContDiffOn ℝ (⊤ : ℕ∞) (Function.extend Subtype.val (fun z ↦ σ.H z t y) 0)
       (orderPolytope (Fin n)) := by
-  refine (σ.contMDiffOn_extend_H le_rfl contMDiffOn_id (contMDiffOn_const (c := t))
-    (contMDiffOn_const (c := y))
-    fun _ hx ↦ hx).contDiffOn.congr fun x hx ↦ ?_
-  lift x to orderPolytope (Fin n) using hx
-  rw [id, Subtype.val_injective.extend_apply, Subtype.val_injective.extend_apply]
+  rw [extend_eval_H]
+  exact (σ.contMDiffOn_extend_H le_rfl contMDiffOn_id (contMDiffOn_const (c := t))
+    (contMDiffOn_const (c := y)) fun _ hx ↦ hx).contDiffOn
 
 theorem variation_nonneg (σ : JHSimplex ω n) : 0 ≤ σ.variation :=
   sum_nonneg fun _ _ ↦ Real.iSup_nonneg fun _ ↦ Real.iSup_nonneg fun _ ↦
@@ -385,13 +388,7 @@ theorem continuous_fderivWithin_extend_H (σ : JHSimplex ω n) (j : Fin n) :
   have hc := (hH₂.continuousOn_fderivWithin_fst
     (uniqueDiffOn_convex convex_orderPolytope interior_orderPolytope_nonempty) (by simp)).clm_apply
     (continuousOn_const (c := (Pi.single j 1 : Fin n → ℝ)))
-  -- Extending `σ.H` by `0` commutes with evaluating at `t` and `y`.
-  have heq (t : ℝ) (y : M) : Function.extend Subtype.val (fun z ↦ σ.H z t y) 0 =
-      fun z ↦ Function.extend Subtype.val σ.H 0 z t y := by
-    funext z
-    rw [Function.apply_extend (fun h : ℝ → M → ℝ ↦ h t y)]
-    simp only [Function.comp_def, Pi.zero_def]
-  simp only [heq]
+  simp only [extend_eval_H]
   exact hc.comp_continuous (continuous_subtypeVal.comp continuous_fst |>.prodMk
     continuous_snd) fun p ↦ ⟨p.1.property, mem_univ _⟩
 

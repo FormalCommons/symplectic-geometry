@@ -58,7 +58,8 @@ applies, with its analytic hypotheses from `Limit/CylinderIntegrable.lean`,
 that of `γ i` with the spheres attached to the cylinder `i` added
 (`SymplecticGeometry.Floer.Trajectory.snd_snd_orbit_succ`), which lowers its action by their
 areas (`SymplecticGeometry.Floer.DiscCappedOrbit.action_vadd`). These areas are the energies of
-the spheres, and the actions telescope.
+the spheres (`SymplecticGeometry.Floer.Trajectory.sum_area_attachedSphereClass`), and the actions
+telescope.
 
 The proof of `SymplecticGeometry.Floer.Trajectory.sphereEnergy_nonneg` follows that of Tau Ceti's
 `TauCeti.SmoothTwoForm.Tames.sphereIntegral_nonneg`.
@@ -79,6 +80,8 @@ The proof of `SymplecticGeometry.Floer.Trajectory.sphereEnergy_nonneg` follows t
   pieces and the energy of a trajectory are nonnegative.
 * `SymplecticGeometry.Floer.Trajectory.sphereEnergy_eq_area`: the energy of a sphere is the area
   of its spherical class.
+* `SymplecticGeometry.Floer.Trajectory.sum_area_attachedSphereClass`: the areas of the classes of
+  the spheres attached to the cylinders add up to the energies of all the spheres.
 * `SymplecticGeometry.Floer.Trajectory.cylinderEnergy_eq_action_sub_action_sub_area`: the energy
   identity of one cylinder of a trajectory.
 * `SymplecticGeometry.Floer.Trajectory.energy_eq_action_sub_action_sub_sum_integral`: the energy
@@ -217,6 +220,19 @@ variable [I.Boundaryless] [CompactSpace M] [T2Space M] (hσ : IsSmoothForm I 1 �
     (TopCat.of M) →+ ℝ}
   (harea : ∀ y a, area (hurewiczIntHom M y 1 a) = sphereIntegralHom y hσ hdσ a)
 
+include hσ hdσ harea in
+/-- **The areas of the attached spheres are the energies of the spheres.** On a closed manifold
+with a closed two-form `ω`, for a homomorphism `area` on `H₂(M; ℤ)` which is the integral of `ω`
+on spherical classes, the sum over the cylinders of the areas of the classes of the spheres
+attached to them is the sum of the energies of all the spheres of the trajectory. -/
+theorem sum_area_attachedSphereClass :
+    ∑ i, area ↑(x.attachedSphereClass i) =
+      ∑ᶠ (v) (hv : v ∉ range x.domain.cylinders), x.sphereEnergy hv := by
+  have h := congrArg (area.comp (sphericalClasses M 1).subtype) x.sum_attachedSphereClass
+  simp only [map_sum, finsum_eq_sum_of_fintype, finsum_eq_dif, apply_dite, map_zero] at h
+  simp only [finsum_eq_sum_of_fintype, finsum_eq_dif, x.sphereEnergy_eq_area hσ hdσ harea]
+  exact h
+
 /-- **The energy identity of one cylinder of a trajectory.** On a closed manifold with a closed
 two-form `ω`, let `area` be a homomorphism on `H₂(M; ℤ)` which is the integral of `ω` on
 spherical classes (`harea`), and `a` the action `DiscCappedOrbit.action` of the capped orbits of
@@ -224,8 +240,8 @@ the Hamiltonians of the vertices of `σ`. Then the energy of the cylinder `i` of
 
 `a (γ i) - a (γ (i + 1)) - area (A i) - ∫ R(u)`,
 
-where `γ i` and `γ (i + 1)` are the capped orbits at its two ends, `A i` is the sum of the
-spherical classes of the spheres attached to the cylinder `i`, and `R` is Tau Ceti's curvature
+where `γ i` and `γ (i + 1)` are the capped orbits at its two ends, `A i` is the class
+`attachedSphereClass i` of the spheres attached to the cylinder `i`, and `R` is Tau Ceti's curvature
 `TauCeti.SmoothTwoForm.hamiltonianCurvature` of the perturbation `K = -H_{ℓ i s} dt`, that is
 `-∂ₛ(H_{ℓ i s})`, integrated along the map `u` of the cylinder over `ℝ × [0, 1]`. -/
 theorem cylinderEnergy_eq_action_sub_action_sub_area (i : Fin (x.domain.length + 1)) :
@@ -234,8 +250,7 @@ theorem cylinderEnergy_eq_action_sub_action_sub_area (i : Fin (x.domain.length +
           (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) hσ hdσ harea (x.orbit i.castSucc).2 -
         DiscCappedOrbit.action
           (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) hσ hdσ harea (x.orbit i.succ).2 -
-        area ↑(∑ᶠ (v) (hv : v ∉ range x.domain.cylinders) (_ : x.domain.attachedIndex v = i),
-          sphericalClass (x.sphereMap hv)) -
+        area ↑(x.attachedSphereClass i) -
         ∫ z in univ ×ˢ Icc (0 : ℝ) 1, ω.hamiltonianCurvature (fun _ _ ↦ 0)
           (σ.flowLineHamiltonian (x.flowLine i)) z (x.cylinderMap i z) := by
   have hω : ω.IsSymplectic := ⟨(SmoothForm.isClosed_def ω).2 hdσ, σ.isNondegenerate⟩
@@ -257,8 +272,7 @@ theorem cylinderEnergy_eq_action_sub_action_sub_area (i : Fin (x.domain.length +
   -- The disc class at the positive end is the transported one, with the spheres added.
   have hsucc := DiscCappedOrbit.action_vadd (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) hσ
     hdσ harea (x.orbit i.succ).2.1
-    (-∑ᶠ (v) (hv : v ∉ range x.domain.cylinders) (_ : x.domain.attachedIndex v = i),
-      sphericalClass (x.sphereMap hv))
+    (-x.attachedSphereClass i)
     (DiscClass.transportCylinder (x.continuous_cylinderMap i)
       (fun s ↦ (x.cylinderMap_one i s).symm) (x.tendsto_cylinderMap_atBot i)
       (x.tendsto_cylinderMap_atTop i) (x.orbit i.castSucc).2.2)
@@ -298,22 +312,9 @@ theorem energy_eq_action_sub_action_sub_sum_integral :
   have htel : ∑ i : Fin (x.domain.length + 1), (A (x.orbit i.castSucc) - A (x.orbit i.succ)) =
       A (x.orbit 0) - A (x.orbit (Fin.last _)) :=
     Fin.sum_univ_castSucc_sub_succ fun j ↦ A (x.orbit j)
-  -- The areas of the spheres attached to the cylinders are the energies of the spheres.
-  have hsph : ∑ i : Fin (x.domain.length + 1),
-      area ↑(∑ᶠ (v) (hv : v ∉ range x.domain.cylinders) (_ : x.domain.attachedIndex v = i),
-        sphericalClass (x.sphereMap hv)) =
-      ∑ᶠ (v) (hv : v ∉ range x.domain.cylinders), x.sphereEnergy hv := by
-    simp only [finsum_eq_sum_of_fintype, finsum_eq_dif, x.sphereEnergy_eq_area hσ hdσ harea]
-    simp only [← AddSubgroup.subtype_apply, ← AddMonoidHom.comp_apply, map_sum]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun v _ ↦ ?_
-    by_cases hv : v ∉ range x.domain.cylinders
-    · simp only [hv, apply_dite, map_zero]
-      simp
-    · simp only [dite_eq_right hv, map_zero, Finset.sum_const_zero]
   rw [hq, hp, ← htel, energy_def,
     Finset.sum_congr rfl fun i _ ↦ x.cylinderEnergy_eq_action_sub_action_sub_area hσ hdσ harea i,
-    ← hsph]
+    ← x.sum_area_attachedSphereClass hσ hdσ harea]
   simp only [Finset.sum_sub_distrib, hA]
   ring
 
