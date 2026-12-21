@@ -116,31 +116,6 @@ private theorem map_prodCongr_trajectoryTargetOrientation (φq : MorseChart E f 
       -Units.map (Int.castRingHom ℝ).toMonoidHom u from Units.ext (by simp),
     Module.Ray.neg_units_smul, Orientation.reindex_neg, Orientation.reindex_units_smul]
 
-/-- The cell frame `TauCeti.MorseChart.cellFrameEquiv`, after the reindexing of `ℝᵐ⁺¹` as
-`ℝ^(ind p)`, carries the standard orientation of `ℝᵐ⁺¹` to `u • op`, when the negative normalized
-coordinates of `φ` carry `op` to `u` times the standard orientation of `ℝ^(ind p)`. -/
-private theorem map_cellFrameEquiv_reindex (φ : MorseChart E f p)
-    (op : Orientation ℝ ({i // φ.weight i < 0} → ℝ) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)))
-    {m : ℕ} (hkp : manifoldMorseIndex 𝓘(ℝ, E) f p = m + 1) {u : ℤˣ}
-    (hu : Orientation.map _ φ.negativeNormalizedCoord op =
-      Units.map (Int.castRingHom ℝ).toMonoidHom u •
-        (EuclideanSpace.basisFun (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) ℝ).toBasis.orientation)
-    {ε : ℝ} (hε : 0 < ε) :
-    Orientation.map _ ((LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
-        (finCongr hkp.symm)).toLinearEquiv.trans (φ.cellFrameEquiv hε))
-        (Orientation.reindex ℝ _ (finCongr hkp.symm)
-          (EuclideanSpace.basisFun (Fin (m + 1)) ℝ).toBasis.orientation) =
-      Units.map (Int.castRingHom ℝ).toMonoidHom u • op := by
-  have hb : ((EuclideanSpace.basisFun (Fin (m + 1)) ℝ).toBasis.reindex (finCongr hkp.symm)).map
-      (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (finCongr hkp.symm)).toLinearEquiv =
-        (EuclideanSpace.basisFun (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) ℝ).toBasis :=
-    Basis.eq_of_apply_eq fun i ↦ by simp
-  rw [Orientation.map_trans, ← Basis.orientation_reindex, ← Basis.orientation_map, hb,
-    map_cellFrameEquiv_orientation,
-    ← (Orientation.map _ φ.negativeNormalizedCoord).injective.eq_iff,
-    Orientation.map_map_symm, Orientation.map_units_smul, hu, smul_smul, ← map_mul,
-    Int.units_mul_self, map_one, one_smul]
-
 end MorseChart
 
 variable [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
@@ -158,7 +133,11 @@ continuous, the local index at `w` of the normal map restricted to `W`, for the 
 `TauCeti.IsAdaptedPseudoGradient.normalDegree`, is
 `(-1) ^ m * 𝔬.normalizedSign p * 𝔬.normalizedSign q` times the sign
 `TauCeti.IsAdaptedPseudoGradient.trajectorySign` of the trajectory through `y`, for the
-orientations `𝔬.orientation p` and `𝔬.orientation q`. -/
+orientations `𝔬.orientation p` and `𝔬.orientation q`.
+
+The hypothesis on the time `0` is not implied by `y ∈ W^s(q)` alone: it says that `y` already
+lies where the flow is linear in the chart at `q`, which is where the normal map vanishes at `w`
+and where its linearization is computed. -/
 theorem localIndex_normalMap_eq_neg_one_pow_mul_trajectorySign
     (hX : IsAdaptedPseudoGradient f X) (𝔬 : MorseOrientation f X) (h : hX.IsMorseSmale)
     (hf : IsMorse 𝓘(ℝ, E) f) {p q : criticalPoints 𝓘(ℝ, E) f} {m : ℕ}
@@ -234,8 +213,8 @@ theorem localIndex_normalMap_eq_neg_one_pow_mul_trajectorySign
     -- (`smulOfNeZero` on `ℝ` is multiplication); its left side is `D` before the `set`.
     (fun v ↦ (hA v).symm)
   rw [Orientation.linearMapSign_reindex, Orientation.map_refl, Equiv.refl_apply,
-    MorseChart.map_cellFrameEquiv_reindex (𝔬.chart p) (𝔬.orientation p)
-    hpq (𝔬.map_orientation_eq_normalizedSign_smul p) hε, ← hRT,
+    MorseChart.map_piLpCongrLeft_trans_cellFrameEquiv_eq_units_smul (𝔬.chart p)
+    (𝔬.orientation p) hpq (𝔬.map_orientation_eq_normalizedSign_smul p) hε, ← hRT,
     Orientation.linearMapSign_units_smul_right hι,
     Orientation.linearMapSign_units_smul_left hι, hT] at hLA
   have hflow : hX.trajectorySign (𝔬.chart p) (𝔬.chart q) (𝔬.orientation p) (𝔬.orientation q) hpq
