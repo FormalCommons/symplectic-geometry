@@ -62,8 +62,10 @@ Each entry has this form:
   Or, while there is none, **Unresolved:** the routes tried, and where each
   failed.
 - **Compared with:** the source itself, named by the library's key for it,
-  in the published copy or a free one; or an account of it, and where that
-  is; or the plan alone.
+  in a copy that is legally free to read (`AGENTS.md`); or an account of
+  it, and where that is; or, where no such copy was found, what is
+  generally known of the result; or the plan alone. Where the source was
+  not read, the entry says so.
 - **Issue:** #<number>.
 ```
 
