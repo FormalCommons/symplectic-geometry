@@ -8,8 +8,8 @@ module
 public import Mathlib.Order.Hom.Lex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Product
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Basic
+public import SymplecticGeometry.Order.Prod.Lex.Basic
 import SymplecticGeometry.Data.Finset.Image
-import SymplecticGeometry.Order.Prod.Lex.Basic
 
 /-!
 # Ordered products on the lexicographic vertex order
@@ -266,14 +266,14 @@ simplicial map from `K.orderedProdLex L` to `L.orderedProdLex K`. -/
 def orderedProdLexComm :
     PreAbstractSimplicialComplex.SimplicialMap (K.orderedProdLex L).toPreAbstractSimplicialComplex
       (L.orderedProdLex K).toPreAbstractSimplicialComplex where
-  toFun p := toLex (ofLex p).swap
+  toFun := Prod.Lex.swapEquiv α β
   map_face' σ hσ := mem_orderedProdLex_iff.mpr (by
     simpa [Finset.image_image, Function.comp_def] using
       image_swap_mem_orderedProd (mem_orderedProdLex_iff.mp hσ))
 
 @[simp]
 theorem orderedProdLexComm_apply (p : α ×ₗ β) :
-    orderedProdLexComm K L p = toLex (ofLex p).swap :=
+    orderedProdLexComm K L p = Prod.Lex.swapEquiv α β p :=
   (rfl)
 
 variable {K L}
@@ -290,6 +290,8 @@ theorem monotoneOn_orderedProdLexComm {σ : Finset (α ×ₗ β)} (hσ : σ ∈ 
     MonotoneOn (orderedProdLexComm K L) σ := by
   intro p hp q hq hpq
   have hch := (mem_orderedProd_iff.mp (mem_orderedProdLex_iff.mp hσ)).2.2
+  rw [orderedProdLexComm_apply, orderedProdLexComm_apply, Prod.Lex.swapEquiv_apply,
+    Prod.Lex.swapEquiv_apply]
   exact Prod.Lex.toLex_mono (Prod.swap_le_swap.mpr (Prod.Lex.le_of_toLex_le
     (hch.total (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hp))
       (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hq))) hpq))
