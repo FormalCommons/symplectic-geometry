@@ -9,7 +9,6 @@ public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Topology
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
-import TauCeti.Geometry.Manifold.Diffeomorph.Family
 import TauCeti.Topology.Compactness.Injectivity
 
 /-!
