@@ -106,16 +106,13 @@ theorem injective_negativeCoord_fderiv_transition_mfderiv_of_criticalHessian_neg
   rw [(criticalHessian_apply_self (v : TangentSpace 𝓘(ℝ, E) x)).trans
     (φ.hessianQuadraticForm_extChartAt _)] at hneg
   -- The image of `y` under the transition has vanishing coordinates of negative weight in `φ'`,
-  -- so the quadratic form of `φ'` is nonnegative there.
+  -- so it lies in the stable subspace of `φ'`, where the quadratic form of `φ'` is nonnegative.
   have hl : 0 ≤ ∑ i, φ'.weight i *
       φ'.coord (fderiv ℝ (φ.toChart.symm.trans φ'.toChart) 0 y) i ^ 2 := by
-    refine Finset.sum_nonneg fun i _ ↦ ?_
-    by_cases hi : φ'.weight i < 0
-    · have := congrFun hy ⟨i, hi⟩
-      rw [MorseBottChart.negativeCoord_apply, Pi.zero_apply] at this
-      rw [this]
-      simp
-    · exact mul_nonneg (not_lt.1 hi) (sq_nonneg _)
+    rcases eq_or_ne (fderiv ℝ (φ.toChart.symm.trans φ'.toChart) 0 y) 0 with hz | hz
+    · rw [hz]; simp
+    · exact (φ'.sum_weight_mul_coord_sq_pos
+        (φ'.mem_stableSubspace_iff_negativeCoord_eq_zero.2 hy) hz).le
   -- The coordinates of `y` in `φ` are those of `u`, scaled by `s` at the nonnegative weights.
   have hr (i : Fin (Module.finrank ℝ E)) :
       φ.weight i * φ.coord y i ^ 2 ≤ φ.weight i * φ.coord u i ^ 2 := by

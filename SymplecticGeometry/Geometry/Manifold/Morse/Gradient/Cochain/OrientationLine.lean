@@ -20,7 +20,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Geometry.Manifold.Morse.ChartHessian
 import SymplecticGeometry.Geometry.Manifold.Morse.Stable.ChartChange
-import TauCeti.Topology.Algebra.Module.Determinant
+import SymplecticGeometry.Analysis.Normed.Module.Orientation
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
@@ -80,11 +80,10 @@ that `SymplecticGeometry.unstableOrientationLineChartEquiv_trans_negativeChange`
 in general. They are the ends `s = 0` and `s = 1` of the family
 `v ↦ φ'.negativeCoord (D (P (dφ v) + s (dφ v - P (dφ v))))`, where `D` is the derivative at `0` of
 the transition map `φ' ∘ φ⁻¹` and `P` the projection onto the coordinates of negative weight of
-`φ`. Each member is injective
-(`TauCeti.MorseChart.injective_negativeCoord_fderiv_transition_mfderiv_of_criticalHessian_neg`), so,
-composed with the inverse of the end `s = 0`, the family keeps a positive determinant
-(`TauCeti.det_pos_of_continuous_of_forall_det_ne_zero`), and the two ends carry each orientation to
-the same orientation (`Orientation.map_eq_map_iff_det_pos`). That `s = 1` gives the map of `φ'` is
+`φ`. Each member with `0 ≤ s ≤ 1` is injective
+(`TauCeti.MorseChart.injective_negativeCoord_fderiv_transition_mfderiv_of_criticalHessian_neg`), so
+the two ends carry each orientation to the same orientation
+(`Orientation.map_eq_map_of_continuous`). That `s = 1` gives the map of `φ'` is
 the chain rule `TauCeti.MorseChart.mfderiv_eq_fderiv_comp`, a step of Tau Ceti's
 `TauCeti.Geometry.Manifold.Morse.Stable.ChartChange` that the library copies.
 
@@ -274,6 +273,8 @@ theorem unstableOrientationLineChartEquiv_trans_negativeChange {p : M}
     simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sub_apply, hK, map_add,
       map_smul, map_sub, zero_smul, one_smul, add_zero]
     module
+  -- Composed with `S⁻¹`, the family `K s`, `0 ≤ s ≤ 1`, joins the identity to `T ∘ S⁻¹` through
+  -- injective maps.
   let A (t : unitInterval) : ({i // φ'.weight i < 0} → ℝ) →L[ℝ] ({i // φ'.weight i < 0} → ℝ) :=
     LinearMap.toContinuousLinearMap (K t ∘ₗ S.symm.toLinearMap)
   have hA : Continuous A := by
@@ -281,25 +282,24 @@ theorem unstableOrientationLineChartEquiv_trans_negativeChange {p : M}
         (t : ℝ) • LinearMap.toContinuousLinearMap ((K 1 - K 0) ∘ₗ S.symm.toLinearMap) := by
       rw [← map_smul, ← map_add, ← LinearMap.smul_comp, ← LinearMap.add_comp, ← hKs]
     exact (continuous_congr h).2 (by fun_prop)
-  have hdet (t : unitInterval) : (A t).det = LinearMap.det (K t ∘ₗ S.symm.toLinearMap) := by
-    rw [ContinuousLinearMap.det, LinearMap.coe_toContinuousLinearMap]
-  have hne (t : unitInterval) : (A t).det ≠ 0 := by
-    rw [hdet, ne_eq, LinearMap.det_eq_zero_iff_ker_ne_bot, not_not, LinearMap.ker_eq_bot]
+  have hinj (t : unitInterval) : Function.Injective (A t) := by
+    rw [LinearMap.coe_toContinuousLinearMap', LinearMap.coe_comp, LinearEquiv.coe_toLinearMap]
     refine (φ.injective_negativeCoord_fderiv_transition_mfderiv_of_criticalHessian_neg φ'
       (fun _ hv hv0 ↦ criticalHessian_apply_self_neg_of_mem_unstableTangent hp hv hv0) ?_).comp
       S.symm.injective
     nlinarith [unitInterval.nonneg t, unitInterval.le_one t]
-  have h₀ : 0 < (A 0).det := by
-    rw [hdet, Set.Icc.coe_zero, hK0, ← LinearEquiv.coe_trans, LinearEquiv.symm_trans_self,
-      LinearEquiv.refl_toLinearMap, LinearMap.det_id]
-    exact one_pos
-  have h₁ := det_pos_of_continuous_of_forall_det_ne_zero hA hne h₀ 1
-  rw [hdet, Set.Icc.coe_one, hK1, ← LinearEquiv.coe_trans] at h₁
   have hmap (o : Orientation ℝ ({i // φ'.weight i < 0} → ℝ)
       (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p))) :
       Orientation.map _ S.symm o = Orientation.map _ T.symm o := by
-    refine (o.map_eq_map_iff_det_pos S.symm T.symm ?_).2 (by rwa [LinearEquiv.symm_symm])
-    rw [Fintype.card_fin, φ'.finrank_negativeWeight_fun]
+    have h := Orientation.map_eq_map_of_continuous (x₀ := 0) (x₁ := 1) hA hinj
+      (S := LinearEquiv.refl ℝ _) (T := S.symm.trans T)
+      (by rw [LinearMap.coe_toContinuousLinearMap, Set.Icc.coe_zero, hK0, ← LinearEquiv.coe_trans,
+        LinearEquiv.symm_trans_self])
+      (by rw [LinearMap.coe_toContinuousLinearMap, Set.Icc.coe_one, hK1, ← LinearEquiv.coe_trans])
+      (by rw [Fintype.card_fin, φ'.finrank_negativeWeight_fun]) o
+    rw [Orientation.map_refl, Orientation.map_trans, eq_comm, ← Equiv.eq_symm_apply,
+      Orientation.map_symm, Equiv.refl_apply] at h
+    exact h
   rw [unstableOrientationLineChartEquiv, unstableOrientationLineChartEquiv,
     ← LinearEquiv.orientationLineCongr_trans]
   ext c o
