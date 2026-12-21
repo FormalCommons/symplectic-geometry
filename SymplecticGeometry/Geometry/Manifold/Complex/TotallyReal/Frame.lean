@@ -9,12 +9,12 @@ public import Mathlib.Topology.Homotopy.Contractible
 public import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 
-import SymplecticGeometry.Analysis.Normed.Operator.Perturbation
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Topology.VectorBundle.Complement
 import SymplecticGeometry.Topology.VectorBundle.Frame
+import TauCeti.Analysis.Normed.Operator.ApproximateInverse
 import TauCeti.Geometry.Manifold.PartitionOfUnity.TangentCoordinates
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ComplexTangentBundle
 
@@ -64,8 +64,8 @@ at `x₀`, where `B₀ x₀` is already `J`-linear
 it stays close to `B₀` in the sense that
 `(L y, B₀ y)⁻¹ ∘ (B - B₀ y) ∘ snd` has norm less than `1`. That condition, together with
 `J`-linearity, is convex in `B`, does not depend on charts, and keeps `(L y, B)` invertible
-(`ContinuousLinearMap.IsInvertible.of_norm_inverse_comp_sub_lt_one`). These local frames are
-glued by a partition of unity into a family smooth in tangent coordinates with Tau Ceti's
+(Tau Ceti's `ContinuousLinearMap.isInvertible_of_norm_symm_comp_sub_id_lt_one`). These local
+frames are glued by a partition of unity into a family smooth in tangent coordinates with Tau Ceti's
 `TauCeti.exists_forall_contMDiffAt_inTangentCoordinates_forall_mem_of_local`.
 
 ## Main results
@@ -385,8 +385,10 @@ theorem exists_contMDiffAt_inTangentCoordinates_isInvertible_coprod_of_continuou
   · -- Read the maps in the normed space `E`, which the tangent spaces are only up to unfolding.
     let B' : G₂ →L[ℝ] E := B x
     change ((L' x).coprod B').IsInvertible
-    refine (show ((L' x).coprod (B₀' x)).IsInvertible from
-      hB₀L x).of_norm_inverse_comp_sub_lt_one ?_
+    have h₀ : ((L' x).coprod (B₀' x)).IsInvertible := hB₀L x
+    obtain ⟨e, he⟩ := id h₀
+    refine isInvertible_of_norm_symm_comp_sub_id_lt_one (A := e) ?_
+    rw [← inverse_equiv, he, ← h₀.inverse_comp_self, ← comp_sub]
     have hsub : (L' x).coprod B' - (L' x).coprod (B₀' x) = (B' - B₀' x) ∘L snd ℝ G₁ G₂ := by
       ext p <;> simp
     rw [hsub]
