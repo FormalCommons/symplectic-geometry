@@ -151,6 +151,22 @@ theorem _root_.Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq_of_map {j : U
   simp only [normalizedCauchyRiemannDeriv_apply, cauchyRiemannOperator_apply,
     cauchyRiemannLinearization_apply, h.fderiv_eq, h.self_of_nhds]
 
+/-- **Leibniz rule** for `normalizedCauchyRiemannDeriv`: for a real function `g` and a direction
+`ξ`, both differentiable at `x`, the derivative in the direction `y ↦ g y • ξ y` is `g x` times
+that in the direction `ξ`, plus `J(u x)` applied to half of `dg(j v) • ξ x - dg(v) • J(u x) ξ x`.
+The term from the derivative of `J(u x)` is linear in the value of the direction at `x`, so it
+adds nothing to the remainder of Tau Ceti's `TauCeti.cauchyRiemannLinearization_fun_smul`. -/
+theorem normalizedCauchyRiemannDeriv_fun_smul (j : U →L[ℝ] U) (J : V → V →L[ℝ] V)
+    (u ξ : U → V) (g : U → ℝ) (x v : U) (hg : DifferentiableAt ℝ g x)
+    (hξ : DifferentiableAt ℝ ξ x) :
+    normalizedCauchyRiemannDeriv j J u (fun y ↦ g y • ξ y) x v =
+      g x • normalizedCauchyRiemannDeriv j J u ξ x v +
+        (2⁻¹ : ℝ) • J (u x) (fderiv ℝ g x (j v) • ξ x - fderiv ℝ g x v • J (u x) (ξ x)) := by
+  simp only [normalizedCauchyRiemannDeriv_apply,
+    cauchyRiemannLinearization_fun_smul j J u ξ g x v hg hξ, map_smul, smul_apply, map_add,
+    map_sub]
+  module
+
 /-- **The derivative of the half-normalized Cauchy–Riemann expression along a family of maps.**
 For a family `u q` of maps `U → V`, jointly `C²` near `(p, x)`, and a field `J` of endomorphisms
 differentiable at `u p x`, the derivative at `p` in the direction `h` of
@@ -335,6 +351,50 @@ theorem _root_.Filter.EventuallyEq.inhomogeneousCauchyRiemannDeriv_eq_of_map {j 
     inhomogeneousCauchyRiemannDeriv j J ν u ξ x = inhomogeneousCauchyRiemannDeriv j J ν u' ξ x := by
   rw [inhomogeneousCauchyRiemannDeriv_def, inhomogeneousCauchyRiemannDeriv_def,
     h.normalizedCauchyRiemannDeriv_eq_of_map, h.self_of_nhds]
+
+/-- **At a solution of the inhomogeneous equation the linearization is complex antilinear.** Let
+`j² = -1`, let `J` square to `-1` near `u x`, and let `ν x y` be complex antilinear for `j` and
+`J y` for `y` near `u x`, with `J` and `ν x` differentiable at `u x`. If
+`J(u x) ∘ CR(u) x / 2 + ν x (u x) = 0`, then `inhomogeneousCauchyRiemannDeriv j J ν u ξ x` is
+complex antilinear for `j` and `J(u x)`, for every direction `ξ`. The complex linear parts of the
+terms with `dJ(ξ x)` in `normalizedCauchyRiemannDeriv` and of the derivative of `ν x` cancel by the
+equation. For `ν = 0` this is Tau Ceti's `TauCeti.isComplexAntilinear_cauchyRiemannLinearization`,
+whose proof this one extends. -/
+theorem isComplexAntilinear_inhomogeneousCauchyRiemannDeriv {j : U →L[ℝ] U}
+    {J : V → V →L[ℝ] V} {ν : U → V → U →L[ℝ] V} {u : U → V} (ξ : U → V) {x : U}
+    (hj : ∀ v, j (j v) = -v) (hJ : ∀ᶠ y in 𝓝 (u x), ∀ v, J y (J y v) = -v)
+    (hJd : DifferentiableAt ℝ J (u x)) (hνd : DifferentiableAt ℝ (ν x) (u x))
+    (hν : ∀ᶠ y in 𝓝 (u x), ∀ v, ν x y (j v) = -J y (ν x y v))
+    (hu : (2⁻¹ : ℝ) • (J (u x)).comp (cauchyRiemannOperator j J u x) + ν x (u x) = 0) :
+    IsComplexAntilinear j.toLinearMap (J (u x)).toLinearMap
+      (inhomogeneousCauchyRiemannDeriv j J ν u ξ x).toLinearMap := by
+  have hJ0 : ∀ w, J (u x) (J (u x) w) = -w := hJ.self_of_nhds
+  have hA : ∀ w, fderiv ℝ J (u x) (ξ x) (J (u x) w) = -J (u x) (fderiv ℝ J (u x) (ξ x) w) :=
+    fun w ↦ fderiv_apply_apply_eq_neg_of_eventually_const (hJ.mono fun _ hy ↦ hy w) _
+  -- The derivative of the antilinearity of `ν x y` in `y`, in the direction `ξ x`.
+  have hB : ∀ v, fderiv ℝ (ν x) (u x) (ξ x) (j v) =
+      -fderiv ℝ J (u x) (ξ x) (ν x (u x) v) - J (u x) (fderiv ℝ (ν x) (u x) (ξ x) v) := by
+    intro v
+    have h1 : HasFDerivAt (fun y ↦ ν x y (j v)) ((fderiv ℝ (ν x) (u x)).flip (j v)) (u x) := by
+      simpa using hνd.hasFDerivAt.clm_apply (hasFDerivAt_const (j v) (u x))
+    have h2 := (hJd.hasFDerivAt.clm_apply
+      (by simpa using hνd.hasFDerivAt.clm_apply (hasFDerivAt_const v (u x)))).neg
+    have h := congrArg (fun L ↦ L (ξ x)) (h1.unique (h2.congr_of_eventuallyEq
+      (hν.mono fun y hy ↦ (hy v))))
+    simp only [flip_apply, add_apply, comp_apply, neg_apply] at h
+    rw [h]
+    abel
+  have hE : ∀ v, ν x (u x) v = -((2⁻¹ : ℝ) • J (u x) (cauchyRiemannOperator j J u x v)) := by
+    intro v
+    have h := congrArg (fun L ↦ L v) hu
+    simp only [add_apply, smul_apply, comp_apply, zero_apply] at h
+    exact eq_neg_of_add_eq_zero_right h
+  apply isComplexAntilinear_of_apply
+  intro v
+  simp only [ContinuousLinearMap.coe_coe, inhomogeneousCauchyRiemannDeriv_apply,
+    normalizedCauchyRiemannDeriv_apply, hB, hE, cauchyRiemannOperator_apply,
+    cauchyRiemannLinearization_apply, map_add, map_sub, map_neg, map_smul, hj, hJ0, hA]
+  module
 
 /-- **The derivative of the inhomogeneous Cauchy–Riemann expression along a family of maps.**
 For a family `u q` of maps `U → V`, jointly `C²` near `(p, x)`, a field `J` of endomorphisms
