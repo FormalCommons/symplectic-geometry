@@ -570,21 +570,27 @@ account of it in the plan, the design or a comment; or the plan alone. Name
 a source by the key that the library cites it with, and do not paste what
 the plan says of it.
 
+Read a source only in a copy that is legally free to read, such as a copy
+that its publisher makes free to read, the authors' own posting (an arXiv
+e-print, a preprint on an author's page), or a copy of a work that is in
+the public domain. A copy that is merely available on the web does not
+count, and a label on the page that hosts it does not settle the question.
+When you cannot tell that a copy is legally free to read, it does not
+count: do not open it. A source that you read in no copy that counts was
+not read. Then the entry says so, and names the account that the statement
+was compared with in its place, which may be what is generally known of
+the result.
+
 When you add a milestone's theorem or definition, change its statement, or
 state it in a design, first read each result that the plan cites for it,
 wherever the `references` of its item, or its text, give a link that leads
-to a free copy of the source, and compare the statements. Say in the pull
-request's description in which copy you read it. A copy counts, here and
-wherever you read a source, only if it is legally free to read: an
-open-access or publisher's free edition, the authors' own posting such as
-an arXiv e-print, or a work in the public domain. A copy that is merely
-available on the web, such as a scan of a book in copyright with no
-licence, is not one: do not open it, and treat the source as not read. If
-the links lead to no free copy of a source, and you read it in no other
-such copy, add its key to the line
+to a copy of the source that counts, as said above, and compare the
+statements. Say in the pull request's description in which copy you read
+it. If they lead to no such copy of a source, and you read it in no other
+copy that counts, add its key to the line
 that begins the milestone's section of `ERRATA.md`,
 `**Sources not read:** Key1, Key2.`, unless it is there. That line lists the
-sources of the section's milestones that were read in no copy when those
+sources of the section's milestones that were read in no such copy when those
 milestones were stated: they were compared with the plan, or with an
 account of the source, and not with the source. Take a key off the line when
 you have read the source and compared every milestone of the section that
@@ -645,7 +651,10 @@ code, by the rules above:
   an entry of kind `difference` that says so is enough. Where a pull
   request adds a milestone's theorem or definition or changes its
   statement, or a design states one, its description says in which copy
-  each cited result was read: read it there yourself and compare. A
+  each cited result was read: if that copy is legally free to read, as
+  *Differences from the plan and its sources* asks, read it there yourself
+  and compare; if it is not, do not open it, and ask that the description
+  and the entry say that the source was not read. A
   milestone's line names the release that its issue lists. A source is under
   **Sources not read** only as *Differences from the plan and its sources*
   says.
