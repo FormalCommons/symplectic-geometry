@@ -521,19 +521,20 @@ theorem coe_circlesHomotopyEquiv_symm : ⇑circlesHomotopyEquiv.symm = circlesRe
   (rfl)
 
 /-- The **fundamental group of the punctured torus** at `0` is that of its two circles through
-`0`: the isomorphism induced by their inclusion. -/
+`0`: Tau Ceti's isomorphism `ContinuousMap.HomotopyEquiv.fundamentalGroupMulEquiv` induced by the
+homotopy equivalence `circlesHomotopyEquiv`, with the base point of its target written as
+`⟨0, zero_mem_puncture⟩`. -/
 def circlesFundamentalGroupMulEquiv :
     FundamentalGroup circles ⟨0, zero_mem_circles⟩ ≃*
       FundamentalGroup (ConnectedSum.puncture ball) ⟨0, zero_mem_puncture⟩ :=
-  MulEquiv.ofBijective (FundamentalGroup.map circlesInclusion ⟨0, zero_mem_circles⟩)
-    (circlesHomotopyEquiv.fundamentalGroup_map_bijective _)
+  circlesHomotopyEquiv.fundamentalGroupMulEquiv _
 
 /-- The isomorphism maps the class of a loop in the two circles to that of the same loop in the
 punctured torus. -/
 @[simp]
 theorem circlesFundamentalGroupMulEquiv_apply (a : FundamentalGroup circles ⟨0, zero_mem_circles⟩) :
     circlesFundamentalGroupMulEquiv a = FundamentalGroup.map circlesInclusion _ a :=
-  (rfl)
+  circlesHomotopyEquiv.fundamentalGroupMulEquiv_apply _ a
 
 /-! ### The fundamental group of the punctured torus as a surface group -/
 

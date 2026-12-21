@@ -39,8 +39,9 @@ namespace `SymplecticGeometry.Floer.JHSimplex`, of
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRegularity` gives the result for
 the data `σ.cylinderJ φ r`, `σ.cylinderKt φ r` along the flow lines through the points `φ r` of a
 parametrization `φ` of the simplex, smooth on an open set `U` and onto the simplex from a compact
-`C ⊆ U`. Here `φ` is the map of `SymplecticGeometry.exists_contDiffOn_mapsTo_surjOn_orderPolytope`,
-made into a map to the simplex. For each `ν` choose `r_ν ∈ C` with `φ r_ν = ℓ_{i_ν}(c_ν)`; then
+`C ⊆ U`. Here `φ` is the map of
+`SymplecticGeometry.exists_contDiffOn_forall_exists_eq_orderPolytope`. For each `ν` choose
+`r_ν ∈ C` with `φ r_ν = ℓ_{i_ν}(c_ν)` (`Floer.Trajectory.exists_mem_cylinderKt_eq`); then
 `u_ν` solves the Floer equation for the data at `r_ν`
 (`Floer.Trajectory.isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt`), and its energy
 density is that of the cylinder `i_ν` translated by `(c_ν, 0)` (Tau Ceti's
@@ -196,29 +197,15 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMa
           ∑ z ∈ Z, m z ≤ E₀ := by
   classical
   -- A parametrization of the simplex, smooth on an open set and onto from a compact subset.
-  obtain ⟨U, C, φ₀, hU, hCU, hC, hφ₀, hφ₀U, hφ₀C⟩ := exists_contDiffOn_mapsTo_surjOn_orderPolytope n
-  set φ : (Fin (n + 1) → ℝ) → orderPolytope (Fin n) :=
-    fun r ↦ if h : r ∈ U then ⟨φ₀ r, hφ₀U h⟩ else simplexVertexPt n 0 with hφ_def
-  have hφU (r : Fin (n + 1) → ℝ) (hr : r ∈ U) : (φ r : Fin n → ℝ) = φ₀ r := by
-    simp [hφ_def, hr]
-  have hφ : ContDiffOn ℝ 2 (fun r ↦ (φ r : Fin n → ℝ)) U :=
-    (hφ₀.of_le (by simp)).congr hφU
-  have hφC (b : orderPolytope (Fin n)) : ∃ r ∈ C, φ r = b := by
-    obtain ⟨r, hr, hrb⟩ := hφ₀C b.property
-    exact ⟨r, hr, Subtype.ext ((hφU r (hCU hr)).trans hrb)⟩
+  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
+  replace hφ : ContDiffOn ℝ 2 (fun r ↦ (φ r : Fin n → ℝ)) U := hφ.of_le (by simp)
   open JHSimplex in
   obtain ⟨δ, hδ, h⟩ :=
     exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinder_subseq_off_finset
       σ.isNondegenerate σ he he_inj hU hCU hC hφ hφC
   refine ⟨δ, hδ, fun q x i c E₀ hE ↦ ?_⟩
   -- The parameters of the shifted cylinders.
-  choose r hrC hr using fun k ↦
-    hφC ⟨(x k).flowLine (i k) (c k), ((x k).flowLine (i k)).apply_mem_orderPolytope (c k)⟩
-  have hr' (k : ℕ) : (φ (r k) : Fin n → ℝ) = (x k).flowLine (i k) (c k) :=
-    congrArg Subtype.val (hr k)
-  have hKt (k : ℕ) : σ.cylinderKt φ (r k) =
-      fun w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2) :=
-    funext (σ.cylinderKt_eq_of_eq φ (hr' k))
+  choose r hrC hr' hKt using fun k ↦ (x k).exists_mem_cylinderKt_eq hφC (i k) (c k)
   have hbd (k : ℕ) := integrableOn_floerEnergyDensity_cylinderMap_comp_add_and_setIntegral_le_energy
     hω (x k) (i k) (c k)
   obtain ⟨ψ, p₀, Z, v, m, hψ, hp₀C, hp₀, hZ, hcard, hconc, hbdd, hv, hvper, hconv, hpt, hdconv,
