@@ -258,7 +258,7 @@ lemma prodFiberRetraction_prodHomeomorphTensorObj (ι : Type w) [TopologicalSpac
   rw [prodFiberRetraction_apply, fst_prodHomeomorphTensorObj, snd_prodHomeomorphTensorObj]
 
 /-- The **zero section** `y ↦ (0, y)` of the product `F × Y`, as a morphism of `TopCat`. -/
-def zeroSectionProd (F Y : Type w) [Zero F] [TopologicalSpace F] [TopologicalSpace Y] :
+@[expose] def zeroSectionProd (F Y : Type w) [Zero F] [TopologicalSpace F] [TopologicalSpace Y] :
     TopCat.of Y ⟶ TopCat.of (F × Y) :=
   ofHom ((ContinuousMap.const Y (0 : F)).prodMk (ContinuousMap.id Y))
 

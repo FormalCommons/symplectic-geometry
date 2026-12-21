@@ -125,6 +125,7 @@ theorem sheafComposeIso_hom_app_hom_app_kRestrict (F : KSheaf C X) (U : Opens X)
 `G` as `G` of the stalk of the sheaf of `F` (`TopCat.Presheaf.stalkCompIso`), then as `G(F({x}))`
 (`TopCat.KSheaf.stalkIso`), and the stalk of the sheaf of `F ⋙ G` as `(F ⋙ G)({x})`: the map that
 `sheafComposeIso` gives is the identity. -/
+@[reassoc]
 theorem stalkFunctor_map_sheafComposeIso_hom_app_comp_stalkIso (F : KSheaf C X) (x : X) :
     (Presheaf.stalkFunctor D x).map ((sheafComposeIso G).hom.app F).hom ≫
         (stalkIso ((compose G).obj F) x).hom =

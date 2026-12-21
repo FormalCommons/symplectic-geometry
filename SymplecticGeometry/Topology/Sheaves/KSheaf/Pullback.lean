@@ -259,6 +259,7 @@ pullback as the stalk of the sheaf of `G` at `f x` (`TopCat.Sheaf.stalkPullbackI
 stalks of the sheaves of `G` and `f^* G` as the values `G({f x})` and `(f^* G)({x}) = G(f({x}))`
 (`TopCat.KSheaf.stalkIso`): the component at `G` is then the map of `G` along the equality
 `f({x}) = {f x}`. -/
+@[reassoc]
 theorem stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_stalkIso_hom (x : X) :
     (Presheaf.stalkFunctor C x).map ((sheafEquivKSheafInversePullbackIso hf).hom.app G).hom ≫
         (KSheaf.stalkIso ((KSheaf.pullback f hf).obj G) x).hom =
