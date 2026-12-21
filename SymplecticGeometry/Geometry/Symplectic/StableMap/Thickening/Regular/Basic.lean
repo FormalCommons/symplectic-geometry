@@ -22,10 +22,10 @@ import SymplecticGeometry.Topology.VectorBundle.Basic
 
 This file begins the regular locus of the thickened spaces of stable maps ([Pardon2016],
 Definition 9.2.5). It studies the pullback along an unfolding of a chart: how it changes under a
-homeomorphism of fibres, which the moving term (`Thickening/Regular/MovingPullback.lean`) uses,
-and its smoothness and its derivative in the marks, which serve the mark term
+homeomorphism of fibres, which the moving term (`Thickening/Regular/MovingPullback/Basic.lean`)
+uses, and its smoothness and its derivative in the marks, which serve the mark term
 (`Thickening/Regular/MarkTerm/Basic.lean`) and the derivative of the moving term
-(`Thickening/Regular/MovingPullbackDeriv.lean`). It ends with the frozen perturbation term of a
+(`Thickening/Regular/MovingPullback/Deriv.lean`). It ends with the frozen perturbation term of a
 thickened map.
 
 * `SymplecticGeometry.StableMap.Datum.pullbackPerturbation J α φ`: for a thickening datum `α`
