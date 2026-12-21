@@ -16,7 +16,6 @@ import SymplecticGeometry.Analysis.Complex.Euclidean.Matrix
 import SymplecticGeometry.Analysis.Matrix.EuclideanLin
 import SymplecticGeometry.LinearAlgebra.Matrix.UnitaryGroup.Projective
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
-import SymplecticGeometry.LinearAlgebra.FiniteDimensional.Submodule
 import SymplecticGeometry.LinearAlgebra.Matrix.OfReal
 import TauCeti.LinearAlgebra.Matrix.OrthogonalGroup.Unitary
 import TauCeti.LinearAlgebra.Matrix.Realify
@@ -56,7 +55,9 @@ Write `ℒ ι` for the Lagrangian Grassmannian of the standard model `(StdSpace 
   `TauCeti.GLSymplectic.imageUnitaryFrame Ψ U` frames `Ψ • unitaryFrame U`.
 * `SymplecticGeometry.LagrangianGrassmannian.unitaryFrame_surjective`: every Lagrangian subspace
   has a unitary frame, so `U(n)` and `Sp(2n)` act transitively on `ℒ ι` (the two
-  `MulAction.IsPretransitive` instances).
+  `MulAction.IsPretransitive` instances). It is Tau Ceti's
+  `Matrix.UnitaryGroup.exists_realImage_eq_of_isLagrangian`, read in `StdSpace ι` through
+  `complexToRealEuclideanIsometry ι`.
 * `SymplecticGeometry.LagrangianGrassmannian.unitaryFrame_eq_unitaryFrame_iff`: two unitary
   frames span the same Lagrangian iff they differ by a real orthogonal matrix, so the stabilizer
   of `{y = 0}` in `U(n)` is `O(n)` (`stabilizer_horizontal`).
@@ -367,19 +368,14 @@ matrix. -/
 theorem unitaryFrame_surjective :
     Function.Surjective (unitaryFrame : unitaryGroup ι ℂ → ℒ ι) := by
   intro Λ
-  have hdim : Module.finrank ℝ (EuclideanSpace ℝ ι) =
-      Module.finrank ℝ (Λ : Submodule ℝ (StdSpace ι)) := by
-    rw [finrank_euclideanSpace, Λ.finrank_eq_card]
-  obtain ⟨L, -, hLΛ⟩ := (Λ : Submodule ℝ (StdSpace ι)).exists_linearMap_injective_range_eq hdim
-  set Z := toEuclideanLin.symm L
-  have hZ : LinearMap.range (toEuclideanLin (fromRows Z.toRows₁ Z.toRows₂)) = Λ := by
-    rw [fromRows_toRows, LinearEquiv.apply_symm_apply, hLΛ]
-  have hL : (stdForm ι).IsLagrangian
-      (LinearMap.range (toEuclideanLin (fromRows Z.toRows₁ Z.toRows₂))) :=
-    hZ ▸ Λ.isLagrangian
-  exact ⟨unitaryOfFrame hL, by
-    rw [unitaryFrame_unitaryOfFrame]
-    exact toSubmodule_injective ((coe_ofFrame _ _ _).trans hZ)⟩
+  -- Read `Λ` in `ℂⁿ` through the symplectomorphism `complexToRealEuclideanIsometry ι`, where
+  -- Tau Ceti frames every Lagrangian subspace by a unitary matrix.
+  have he := isSymplectomorphism_complexToRealEuclideanIsometry ι
+  obtain ⟨U, hU⟩ := UnitaryGroup.exists_realImage_eq_of_isLagrangian
+    (he.symm.isLagrangian_map_iff.2 Λ.isLagrangian)
+  refine ⟨U, toSubmodule_injective ?_⟩
+  rw [coe_unitaryFrame_eq_map, hU]
+  exact (Submodule.map_symm_eq_iff _).1 rfl
 
 instance : MulAction.IsPretransitive (unitaryGroup ι ℂ) (ℒ ι) :=
   MulAction.IsPretransitive.of_orbit (x₀ := horizontal ι) unitaryFrame_surjective
