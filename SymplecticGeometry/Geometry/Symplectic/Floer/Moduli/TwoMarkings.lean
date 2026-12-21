@@ -63,7 +63,7 @@ off a finite set, the value of `w` of the second limit, at the image of that poi
 values of `w` of the `ys ν`; read through the first contraction, these values tend to one point, or
 cluster on one loop over a puncture. In either case they lie in a closed set on which the coordinate
 `t` of the circle is injective (`MarkedTrajectory.exists_isClosed_injOn_of_contraction_eq`,
-`Trajectory.punctureLoop_eq_of_fst_snd_eq`). By continuity this holds on the whole image of `w`,
+`PreTrajectory.punctureLoop_eq_of_fst_snd_eq`). By continuity this holds on the whole image of `w`,
 where `t` is constant on a sphere and is the coordinate `t` on a cylinder. So the image of `w` is
 a trivial component of the second limit (`Trajectory.isTrivialComponent_of_injOn`).
 
@@ -339,7 +339,7 @@ theorem tendsto_map_of_tendsto_toCurve_contraction
 /-- **The limit rule at a puncture, through the contraction.** Under the hypotheses of
 `tendsto_map_of_tendsto_toCurve_contraction`, if `C.contraction (markLabelEmbedding e)` followed
 by `f` sends `z` to the puncture `j` of `x`, then every cluster point of `w` of `ys i` at `zs i`
-lies on the loop `Trajectory.punctureLoop j` of `x`. -/
+lies on the loop `PreTrajectory.punctureLoop j` of `x`. -/
 theorem mem_range_punctureLoop_of_mapClusterPt_contraction
     (hx : Tendsto (fun i ↦ markedModuli.mk ((ys i).restrictMarks e (hys i))) l
       (𝓝 (markedModuli.mk x)))
