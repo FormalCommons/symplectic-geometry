@@ -47,9 +47,9 @@ section is `G'`-invariant.
   `p : Y ⟶ Y'` and `p' : Y' ⟶ Y''`, equivariant along `π : G →* G'` and `π' : G' →* G''`, the
   morphism for `p'` followed by that for `p` is the morphism for `p ≫ p'` followed by the map of
   invariant pushforwards that the equivariant identification `(p ≫ p')^* F'' ≅ p^* p'^* F''`
-  induces (`EquivariantStructure.IsHom.pullbackComp_inv_app`). On sections both send an
+  induces (`EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app`). On sections both send an
   invariant section to its pullback along `p ≫ p'`, by
-  `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackComp_inv_app`. The
+  `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app`. The
   hypotheses of the isomorphism for `p ≫ p'` follow from those for `p` and `p'`
   (`exists_comp_apply_eq_one_of_comp_apply_eq` for the fibres).
 * `toInvariantPushforwardPullbackComp_comp_invariantPushforwardMap` and
@@ -416,7 +416,7 @@ variable {G G' G'' : Type*} [Group G] [Group G'] [Group G''] {Y Y' Y'' X : TopCa
 equivariant along `π : G →* G'` and `π' : G' →* G''`, the morphism for `p'` followed by the
 morphism for `p` is the morphism for `p ≫ p'`, equivariant along `π' ∘ π`, followed by the map of
 `G`-invariant pushforwards along `p ≫ p' ≫ q` that the equivariant identification
-`(p ≫ p')^* F'' ≅ p^* p'^* F''` (`IsHom.pullbackComp_inv_app`) induces. The maps
+`(p ≫ p')^* F'' ≅ p^* p'^* F''` (`IsHom.pullbackCompIsoOfEq_inv_app`) induces. The maps
 `(p ≫ p') ≫ q` and `p ≫ (p' ≫ q)` agree by definition, so no transport is needed between them. -/
 @[reassoc]
 theorem toInvariantPushforwardPullbackComp_comp_toInvariantPushforwardPullbackComp :
@@ -428,7 +428,7 @@ theorem toInvariantPushforwardPullbackComp_comp_toInvariantPushforwardPullbackCo
         invariantPushforwardMap (p ≫ p' ≫ q)
           (comp_apply_eq_comp_apply π p (p' ≫ q) hp (comp_apply_eq_comp_apply π' p' q hp' hq))
           ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := p) (g := p') rfl).inv.app F'')
-          (IsHom.pullbackComp_inv_app hp hp') := by
+          (IsHom.pullbackCompIsoOfEq_inv_app hp hp') := by
   -- on sections, both sides send an invariant section of `F''` to its pullback along `p ≫ p'`
   refine Sheaf.hom_ext (NatTrans.ext (funext fun ⟨V⟩ ↦ ?_))
   ext s
@@ -436,7 +436,7 @@ theorem toInvariantPushforwardPullbackComp_comp_toInvariantPushforwardPullbackCo
     (p ≫ p' ≫ q) (comp_apply_eq_comp_apply π p (p' ≫ q) hp
       (comp_apply_eq_comp_apply π' p' q hp' hq)) V).injective
   refine Subtype.ext ?_
-  have h5 := Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackComp_inv_app_apply p p' F''
+  have h5 := Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app_apply p p' F''
     ((Opens.map q).obj V) (e''.invariantPushforwardObjEquiv q hq V s)
   rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
     NatTrans.comp_app_apply,
@@ -448,7 +448,7 @@ theorem toInvariantPushforwardPullbackComp_comp_toInvariantPushforwardPullbackCo
   erw [NatTrans.comp_app_apply]
   refine Eq.trans ?_ (coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply
     (p ≫ p' ≫ q) (comp_apply_eq_comp_apply π p (p' ≫ q) hp
-      (comp_apply_eq_comp_apply π' p' q hp' hq)) (IsHom.pullbackComp_inv_app hp hp') V
+      (comp_apply_eq_comp_apply π' p' q hp' hq)) (IsHom.pullbackCompIsoOfEq_inv_app hp hp') V
     ((toInvariantPushforwardPullbackComp e'' (π'.comp π) (p ≫ p')
       (comp_apply_eq_comp_comp_apply π π' p p' hp hp') q hq).hom.app (op V) s)).symm
   exact congrArg _
@@ -489,7 +489,7 @@ theorem invariantPushforwardPullbackCompIso_trans_invariantPushforwardPullbackCo
         invariantPushforwardMapIso (p ≫ p' ≫ q)
           (comp_apply_eq_comp_apply π p (p' ≫ q) hp (comp_apply_eq_comp_apply π' p' q hp' hq))
           ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := p) (g := p') rfl).app F'').symm
-          (IsHom.pullbackComp_inv_app hp hp') := by
+          (IsHom.pullbackCompIsoOfEq_inv_app hp hp') := by
   ext1
   rw [Iso.trans_hom, Iso.trans_hom, invariantPushforwardPullbackCompIso_hom,
     invariantPushforwardPullbackCompIso_hom, invariantPushforwardPullbackCompIso_hom,

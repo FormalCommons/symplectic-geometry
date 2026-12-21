@@ -430,7 +430,7 @@ theorem pullbackPushforwardBaseChange_comp_app (h₁ : f' ≫ i = i' ≫ f) (h�
     (Ψ.hom.app G).hom.app (op ((Opens.map i').obj Wfg))
   -- the steps below are applied by `refine`, since the objects of the composites agree with those
   -- of the lemmas only by unfolding the pushforward
-  have e1 := pullbackPushforwardUnit_comp_app_comp_pullbackComp_inv_app f g F W
+  have e1 := pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app f g F W
   refine Eq.symm ((Category.assoc _ _ _).symm.trans ((eq_whisker e1 _).trans
     ((Category.assoc _ _ _).trans ?_)))
   refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker e2.symm _).trans

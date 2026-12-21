@@ -409,7 +409,7 @@ private theorem stalk_sliceRestrictPullbackIso_target (y : h.interiorSliceSource
         ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × I'.interior C))).inverse.obj
           (prodOrientationKSheaf k F (I'.interior C) E'))).hom)).trans
     ((Category.assoc _ _ _).trans (whisker_eq _
-      (TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackComp_inv_app
+      (TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app
       (TopCat.ofHom (zeroSectionInteriorSlice h he))
       (Opens.inclusion' (X := TopCat.of _) (productChartInteriorSource h he)) _ y)))
   -- the stalk maps of the composite and of its inverse cancel
@@ -679,7 +679,7 @@ theorem stalkFunctor_map_sliceRestrictPullbackIso_hom (y : h.interiorSliceSource
     h.interiorInclusion _ (inclusion'_comp_interiorInclusion h he) _ y _).trans ?_
   refine (Category.assoc _ _ _).trans ?_
   refine (eqToHom_comp_iff (C := ModuleCat.{w} k) _ _ _).2 ?_
-  refine (stalkPullbackIso_ofHom_comp_hom_comp_stalkFunctor_map_pullbackComp_trans_assoc
+  refine (stalkPullbackIso_ofHom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_trans_assoc
     (zeroSectionInteriorSlice h he) (productChartInteriorSlice h he) _ _ _ y _).trans ?_
   have hT := stalk_sliceRestrictPullbackIso_target h he k y
   have hT2 := hT =≫

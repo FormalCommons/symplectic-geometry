@@ -110,7 +110,7 @@ identification `(g ∘ f)^* O_P ≅ f^* g^* O_P` of
 isomorphism of `f`. Two morphisms of sheaves agree when they agree on stalks; on stalks the
 identification is the identity, so the right side acts on stalks as the isomorphisms of `g` and
 of `f` in turn
-(`TopCat.Sheaf.stalkPullbackIso_ofHom_comp_hom_comp_stalkFunctor_map_pullbackComp_trans`),
+(`TopCat.Sheaf.stalkPullbackIso_ofHom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_trans`),
 and the local homology isomorphisms of local homeomorphisms compose
 (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_comp`).
 
@@ -119,7 +119,7 @@ For the identity of `M`, `SymplecticGeometry.orientationSheafPullbackIso_id` sho
 `TopCat.Sheaf.pullbackIdIso` of the sheaf pullback along the identity with the
 identity functor. Both are the identity on stalks: the first because the local homology
 isomorphism of the identity is the identity (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_id`), the
-second by `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackId_hom_app`.
+second by `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app`.
 
 For an open embedding `j : M → E` and an orientation `ω` of `E`, the sheaves of orientation
 K-sheaves of `E` and of `M` are trivialized by
@@ -822,9 +822,10 @@ theorem orientationSheafPullbackIso_comp {P : Type w} [TopologicalSpace P] [T2Sp
     (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x (finrank ℝ E)).hom ≫
     (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hg (f x)
       (finrank ℝ E)).hom)).1 ?_
-  have hs := TopCat.Sheaf.stalkPullbackIso_ofHom_comp_hom_comp_stalkFunctor_map_pullbackComp_trans
-    f g _ (orientationSheafPullbackIso k g hg (E := E))
-    (orientationSheafPullbackIso k f hf (E := E)) x
+  have hs :=
+    TopCat.Sheaf.stalkPullbackIso_ofHom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_trans
+      f g _ (orientationSheafPullbackIso k g hg (E := E))
+      (orientationSheafPullbackIso k f hf (E := E)) x
   refine Eq.trans ?_ (eq_whisker hs _).symm
   have hgf := orientationSheafPullbackIso_stalk k (g.comp f) (hg.comp hf) x (E := E)
   rw [TauCeti.localHomologyIsoOfIsLocalHomeomorph_comp _ hg hf, Iso.trans_hom] at hgf
@@ -852,7 +853,7 @@ theorem orientationSheafPullbackIso_id (hid : IsLocalHomeomorph (ContinuousMap.i
       Iso.refl _ :=
     TauCeti.localHomologyIsoOfIsLocalHomeomorph_id _ hid x _
   refine (cancel_epi (TopCat.Sheaf.stalkPullbackIso _ (𝟙 (TopCat.of M)) _ x).hom).1 ?_
-  rw [Iso.app_hom, TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackId_hom_app]
+  rw [Iso.app_hom, TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app]
   refine (Iso.cancel_iso_hom_right _ _ (orientationKSheafStalkIso k M x (E := E) ≪≫
     TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hid x (finrank ℝ E))).1 ?_
   simp only [Iso.trans_hom, Category.assoc]
@@ -1090,9 +1091,10 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_comp {P : Type w} [Topolo
     (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf' x (finrank ℝ E)).hom ≫
     (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hg'
       (hf.restrictModelWithCornersInterior I I' rfl x) (finrank ℝ E)).hom)).1 ?_
-  have hs := TopCat.Sheaf.stalkPullbackIso_ofHom_comp_hom_comp_stalkFunctor_map_pullbackComp_trans
-    f g _ (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I'' g hg)
-    (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f hf) x.val
+  have hs :=
+    TopCat.Sheaf.stalkPullbackIso_ofHom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_trans
+      f g _ (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I'' g hg)
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f hf) x.val
   refine Eq.trans ?_ (eq_whisker hs _).symm
   have hgf := orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk k I I'' (g.comp f)
     (hg.comp hf) x
@@ -1132,7 +1134,7 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_id
       (finrank ℝ E) = Iso.refl _ :=
     TauCeti.localHomologyIsoOfIsLocalHomeomorph_id _ hid' x _
   refine (cancel_epi (TopCat.Sheaf.stalkPullbackIso _ (𝟙 (TopCat.of M)) _ x.val).hom).1 ?_
-  rw [Iso.app_hom, TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackId_hom_app]
+  rw [Iso.app_hom, TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app]
   refine (Iso.cancel_iso_hom_right _ _ (orientationSheafInteriorStalkIso k M I x ≪≫
     TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hid' x (finrank ℝ E))).1 ?_
   simp only [Iso.trans_hom, Category.assoc]
