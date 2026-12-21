@@ -125,7 +125,7 @@ theorem forget_eq_markedDomain {ι : Type*} {l : Filter ι} [l.NeBot]
     StableCurve.forget (markLabelEmbedding e) c.three_le_card w = markedDomain c := by
   refine tendsto_nhds_unique ?_ ((continuous_markedDomain.tendsto c).comp hc)
   refine (((continuous_forget _ c.three_le_card).tendsto _).comp hdw).congr fun i ↦ ?_
-  exact (markedDomain_restrictMarks c.three_le_card ⟨d i, hd i⟩).symm
+  exact (markedDomain_restrictMarks ⟨d i, hd i⟩).symm
 
 /-- **The forgotten limit of the marked domains, for a tree.** Under the hypotheses of
 `forget_eq_markedDomain`, with the limit `w` the point of a stable tree `C`: the tree `C`, with
