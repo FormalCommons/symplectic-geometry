@@ -22,6 +22,8 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
   `f` is `Set.codRestrict` of `f`, as a function and at each point.
 * `ContinuousMap.comp_codRestrict`: precomposing a corestriction with `g` gives the
   corestriction of `f.comp g`.
+* `ContinuousMap.inclusion_comp_codRestrict`: the corestriction of `f` to `s`, followed by the
+  inclusion of `s ⊆ t`, is the corestriction of `f` to `t`.
 * `ContinuousMap.coe_inclusion`: the bundled inclusion `C(s, t)` of `s ⊆ t` is
   `Set.inclusion` as a function.
 * `ContinuousMap.inclusion_apply` and `ContinuousMap.inclusion_apply_of_opens_le`: the bundled
@@ -63,6 +65,13 @@ theorem coe_codRestrict : ⇑(f.codRestrict s h) = s.codRestrict f h :=
 @[simp]
 theorem comp_codRestrict {γ : Type*} [TopologicalSpace γ] (g : C(γ, α)) :
     (f.codRestrict s h).comp g = (f.comp g).codRestrict s (fun x ↦ h (g x)) :=
+  ext fun x ↦ Subtype.ext (by simp)
+
+/-- For `s ⊆ t`, the corestriction of `f` to `s`, followed by the inclusion of `s` into `t`, is
+the corestriction of `f` to `t`. -/
+@[simp]
+theorem inclusion_comp_codRestrict {t : Set β} (hst : s ⊆ t) :
+    (inclusion hst).comp (f.codRestrict s h) = f.codRestrict t (fun x ↦ hst (h x)) :=
   ext fun x ↦ Subtype.ext (by simp)
 
 /-- The bundled inclusion of `s ⊆ t` is `Set.inclusion` as a function. -/
