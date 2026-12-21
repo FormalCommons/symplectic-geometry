@@ -61,16 +61,19 @@ the one of Tau Ceti's `TauCeti.exists_contMDiff_hasCompactSupport_mvfderiv_eq` w
 `σ_x(v, ·)` at `x`; this adapts the proof of Tau Ceti's parametric
 `TauCeti.SmoothTwoForm.exists_contMDiff_hamiltonianVectorField_eq`, without the parameter.
 
-For a family of Hamiltonians `H : N → M → ℝ` that is jointly `C^(n+1)` within `S × M`, for any
-set `S` of parameters, the Hamiltonian vector fields `(p, x) ↦ X_{H p}(x)` are jointly `C^n` within
-`S × M` at each point `q` where the flat map of `σ` at `q.2` is invertible
-(`TauCeti.SmoothTwoForm.contMDiffWithinAt_hamiltonianVectorField_uncurry_of_isInvertible`), so at
-every point when `σ` is nondegenerate and `E` is finite-dimensional
-(`TauCeti.SmoothTwoForm.IsNondegenerate.contMDiffWithinAt_hamiltonianVectorField_uncurry`). The
-proof of the first adapts that of Tau Ceti's
+By `contMDiffWithinAt_hamiltonianVectorField_uncurry_of_mvfderiv_of_isInvertible`,
+in the namespace `TauCeti.SmoothTwoForm`, the Hamiltonian vector fields of a family
+`H : N → M → ℝ` are `C^n` within a set `S ⊆ N × M` at a point `q` where the flat map of `σ` at
+`q.2` is invertible, as soon as the differentials `(p, x) ↦ d(H p)_x` in the point of `M` are:
+nothing more is asked of `H` in the parameter. The proof adapts that of Tau Ceti's
 `TauCeti.SmoothTwoForm.contMDiffAt_hamiltonianVectorField_uncurry_of_isInvertible`: the
-contraction inverse of `σ` is applied to the differentials, now through
-`ContMDiffWithinAt.contMDiffWithinAt_totalSpaceMk_mvfderiv_uncurry`.
+contraction inverse of `σ` is applied to the differentials. For a family that is jointly
+`C^(n+1)` within `S' × M`, for any set `S'` of parameters, the differentials are jointly `C^n`
+there (`ContMDiffWithinAt.contMDiffWithinAt_totalSpaceMk_mvfderiv_uncurry`), so the Hamiltonian
+vector fields are jointly `C^n` within `S' × M`
+(`TauCeti.SmoothTwoForm.contMDiffWithinAt_hamiltonianVectorField_uncurry_of_isInvertible`), and at
+every point when `σ` is nondegenerate and `E` is finite-dimensional
+(`TauCeti.SmoothTwoForm.IsNondegenerate.contMDiffWithinAt_hamiltonianVectorField_uncurry`).
 
 The results extend Tau Ceti's file of the same path, in its namespace.
 
@@ -153,6 +156,28 @@ theorem exists_hasCompactSupport_hamiltonianVectorField_eq [FiniteDimensional �
     exists_contMDiff_hasCompactSupport_mvfderiv_eq (I := I) x (0 : ℝ) (σ.flat x v) hU
   exact ⟨G, hG, hGc, hGU, hG0, by rw [hamiltonianVectorField_def, hGd, hσ.inverse_apply_self]⟩
 
+/-- **Joint regularity of Hamiltonian vector fields of a family, from that of its differentials.**
+On a Banach manifold, let `H : N → M → ℝ` be a family of functions whose differentials
+`(p, x) ↦ d(H p)_x`, as a map into the bundle of linear maps `TangentSpace I x →L[ℝ] ℝ` lying over
+the projection `N × M → M`, are `C^n` within a set `S ⊆ N × M` at `q`, and let the flat map of `σ`
+at `q.2` be invertible. Then the Hamiltonian vector fields `(p, x) ↦ X_{H p}(x)` are `C^n` within
+`S` at `q`, for `n ≤ ∞`. Nothing is asked of `H` beyond the regularity of its differentials in the
+point of `M`. -/
+theorem contMDiffWithinAt_hamiltonianVectorField_uncurry_of_mvfderiv_of_isInvertible
+    [CompleteSpace E] {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+    [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
+    {n : WithTop ℕ∞} (hn : n ≤ ∞) {H : N → M → ℝ} {S : Set (N × M)} {q : N × M}
+    (hσq : (σ.flat q.2).IsInvertible)
+    (hH : ContMDiffWithinAt (J.prod I) (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) n
+      (fun q : N × M ↦ Bundle.TotalSpace.mk' (E →L[ℝ] ℝ)
+        (E := fun x : M ↦ TangentSpace I x →L[ℝ] ℝ) q.2 (mvfderiv I (H q.1) q.2)) S q) :
+    ContMDiffWithinAt (J.prod I) I.tangent n
+      (fun q : N × M ↦ (⟨q.2, σ.hamiltonianVectorField (H q.1) q.2⟩ : TangentBundle I M))
+      S q := by
+  refine (((((contMDiffAt_inverse_flat hσq).of_le hn).comp q
+    contMDiffAt_snd).contMDiffWithinAt).clm_bundle_apply hH).congr (fun p _ ↦ ?_) ?_ <;>
+  rw [hamiltonianVectorField_def]
+
 /-- **Joint regularity of Hamiltonian vector fields of a family, within a set of parameters.**
 On a Banach manifold, let `H : N → M → ℝ` be a family of Hamiltonians which is jointly `C^(n+1)`
 within `S × M` at a point `q` with `q.1 ∈ S`, and let the flat map of `σ` at `q.2` be invertible.
@@ -169,11 +194,9 @@ theorem contMDiffWithinAt_hamiltonianVectorField_uncurry_of_isInvertible [Comple
     (hq : q.1 ∈ S) :
     ContMDiffWithinAt (J.prod I) I.tangent n
       (fun q : N × M ↦ (⟨q.2, σ.hamiltonianVectorField (H q.1) q.2⟩ : TangentBundle I M))
-      (S ×ˢ Set.univ) q := by
-  refine (((((contMDiffAt_inverse_flat hσq).of_le hn).comp q
-    contMDiffAt_snd).contMDiffWithinAt).clm_bundle_apply
-    (hH.contMDiffWithinAt_totalSpaceMk_mvfderiv_uncurry hq)).congr (fun p _ ↦ ?_) ?_ <;>
-  rw [hamiltonianVectorField_def]
+      (S ×ˢ Set.univ) q :=
+  contMDiffWithinAt_hamiltonianVectorField_uncurry_of_mvfderiv_of_isInvertible hn hσq
+    (hH.contMDiffWithinAt_totalSpaceMk_mvfderiv_uncurry hq)
 
 end TauCeti.SmoothTwoForm
 
