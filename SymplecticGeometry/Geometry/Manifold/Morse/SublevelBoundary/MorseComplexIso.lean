@@ -98,7 +98,7 @@ identified with the free abelian group on the critical points of index `n`: the 
 `TauCeti.MorseOrientation.bandCellEquiv` of the band (for some choice of widths and charts, on
 which it does not depend, `TauCeti.MorseOrientation.bandCellEquiv_eq`), followed by the
 identification of the critical points of index `n` on the level `n` with all those of index
-`n`. -/
+`n` (`TauCeti.levelIndexFinsuppEquiv`). -/
 def sublevelCellEquiv (n : ℕ) :
     (sublevelChainComplex f (a := fun j : ℤ ↦ (j : ℝ) + 1 / 2)
         (Int.cast_mono.add_const (1 / 2 : ℝ))
@@ -112,10 +112,7 @@ def sublevelCellEquiv (n : ℕ) :
         (by push_cast; linarith) (by push_cast; linarith)))
       n (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
       (apply_eq_of_apply_eq_manifoldMorseIndex_intCast hself n) hf ≪≫ₗ
-    Finsupp.domLCongr (Equiv.subtypeSubtypeEquivSubtype
-      (p := fun x : criticalPoints 𝓘(ℝ, E) f ↦ f x = n)
-      (q := fun x ↦ manifoldMorseIndex 𝓘(ℝ, E) f (x : M) = n)
-      fun {x} hx ↦ by rw [hself x x.property, hx])
+    levelIndexFinsuppEquiv ℤ ℤ (apply_eq_of_manifoldMorseIndex_eq hself n)
 
 /-- `TauCeti.MorseOrientation.sublevelCellEquiv` may be computed with any choice `D` of a width
 and of restrictions of the normalized Morse charts for the band of degree `n`: it is the cell basis
@@ -126,10 +123,7 @@ theorem sublevelCellEquiv_apply (n : ℕ)
     (x : (sublevelChainComplex f (a := fun j : ℤ ↦ (j : ℝ) + 1 / 2)
         (Int.cast_mono.add_const (1 / 2 : ℝ)) (ModuleCat.of ℤ (ULift.{u} ℤ))).X n) :
     sublevelCellEquiv 𝔬 hf hself n x =
-      Finsupp.domLCongr (M := ℤ) (R := ℤ) (Equiv.subtypeSubtypeEquivSubtype
-          (p := fun x : criticalPoints 𝓘(ℝ, E) f ↦ f x = n)
-          (q := fun x ↦ manifoldMorseIndex 𝓘(ℝ, E) f (x : M) = n)
-          fun {x} hx ↦ by rw [hself x x.property, hx])
+      levelIndexFinsuppEquiv ℤ ℤ (apply_eq_of_manifoldMorseIndex_eq hself n)
         (bandCellEquiv D n (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
           (apply_eq_of_apply_eq_manifoldMorseIndex_intCast hself n) hf
           (ConcreteCategory.hom (eqToHom (filteredSpaceChainComplex_X
@@ -150,10 +144,7 @@ theorem sublevelCellEquiv_symm_apply (n : ℕ)
           (monotone_setOfPred_le_intCast_add_half f) n).symm)
         ((bandCellEquiv D n (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
           (apply_eq_of_apply_eq_manifoldMorseIndex_intCast hself n) hf).symm
-          ((Finsupp.domLCongr (M := ℤ) (R := ℤ) (Equiv.subtypeSubtypeEquivSubtype
-            (p := fun x : criticalPoints 𝓘(ℝ, E) f ↦ f x = n)
-            (q := fun x ↦ manifoldMorseIndex 𝓘(ℝ, E) f (x : M) = n)
-            fun {x} hx ↦ by rw [hself x x.property, hx])).symm y)) := by
+          ((levelIndexFinsuppEquiv ℤ ℤ (apply_eq_of_manifoldMorseIndex_eq hself n)).symm y)) := by
   rw [LinearEquiv.symm_apply_eq, sublevelCellEquiv_apply 𝔬 hf hself n D,
     ← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl, ConcreteCategory.id_apply,
     LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
@@ -172,9 +163,8 @@ theorem sublevelCellEquiv_symm_single (n : ℕ)
           bandCellClass D n hf.contMDiff (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
             (apply_eq_of_apply_eq_manifoldMorseIndex_intCast hself n)
             ⟨⟨p.val, by rw [hself _ p.val.property, p.property]⟩, p.property⟩) := by
-  rw [sublevelCellEquiv_symm_apply 𝔬 hf hself n D, Finsupp.domLCongr_symm,
-    Finsupp.domLCongr_single, bandCellEquiv_symm_single]
-  rfl
+  rw [sublevelCellEquiv_symm_apply 𝔬 hf hself n D, levelIndexFinsuppEquiv_symm_single,
+    bandCellEquiv_symm_single]
 
 end MorseOrientation
 
@@ -216,10 +206,7 @@ theorem sublevelCellEquiv_d_symm_apply (n : ℕ)
   have key := LinearMap.congr_fun
     (conj_singularHomologyδ_eq_neg_one_pow_smul_signedMorseBoundaryAt_of_apply_eq_manifoldMorseIndex
       hf hX h hself Dn D)
-    ((Finsupp.domLCongr (M := ℤ) (R := ℤ) (Equiv.subtypeSubtypeEquivSubtype
-      (p := fun x : criticalPoints 𝓘(ℝ, E) f ↦ f x = ((n + 1 : ℕ) : ℝ))
-      (q := fun x ↦ manifoldMorseIndex 𝓘(ℝ, E) f (x : M) = n + 1)
-      fun {x} hx ↦ (by rw [hself x x.property, hx]))).symm y)
+    ((levelIndexFinsuppEquiv ℤ ℤ (apply_eq_of_manifoldMorseIndex_eq hself (n + 1))).symm y)
   rw [MorseOrientation.sublevelCellEquiv_symm_apply 𝔬 hf hself (n + 1) Dn₁,
     MorseOrientation.sublevelCellEquiv_apply 𝔬 hf hself n Dn, sublevelChainComplex_d]
   simp only [ConcreteCategory.comp_apply]
@@ -232,7 +219,7 @@ theorem sublevelCellEquiv_d_symm_apply (n : ℕ)
       (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
       (apply_eq_of_apply_eq_manifoldMorseIndex_intCast hself (n + 1)) _ _ _),
     LinearEquiv.apply_symm_apply]
-  refine (congrArg (Finsupp.domLCongr _) key).trans ?_
+  refine (congrArg (levelIndexFinsuppEquiv ℤ ℤ _) key).trans ?_
   simp only [LinearMap.smul_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.apply_symm_apply, map_zsmul]
 

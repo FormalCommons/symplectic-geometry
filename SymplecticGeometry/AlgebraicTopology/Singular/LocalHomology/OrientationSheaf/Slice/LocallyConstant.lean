@@ -41,7 +41,7 @@ For the second, take a point `x` of `C` and the chart `e` of `T` at `x`. On the 
 (`OpenPartialHomeomorph.interiorExtend`), so `G` is constant there
 (`SymplecticGeometry.orientationSheafIsoOfIsOpenEmbedding`). So the pullback of `G` to `C°` is
 constant on the interior points of `C` in the source of `e`, and the pushforward to `C` is locally
-constant by `ModelWithCorners.isLocallyConstantIn_pushforward_interior`, whose proof is that of
+constant by `ModelWithCorners.isLocallyConstantIn_pushforward_interior`, as in the proof of
 `SymplecticGeometry.orientationSheaf_isLocallyConstant`.
 
 ## References

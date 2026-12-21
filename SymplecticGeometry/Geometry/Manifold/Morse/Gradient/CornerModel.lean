@@ -98,7 +98,10 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
   `SymplecticGeometry.BoxChainData.apply_last_eq_of_mem_closedParamChains`,
   `SymplecticGeometry.BoxChainData.notMem_unstableSet_of_mem_stableSet_of_mem_closedParamChains`:
   a box with parameter `0` is broken at its critical point, and the last box of a closed chain
-  with a positive parameter is not.
+  with a positive parameter is not;
+  `SymplecticGeometry.BoxChainData.notMem_unstableSet_of_mem_stableSet_of_mem_paramChains`: nor
+  is any box with a positive parameter, when the flow is read in the boxes, each box is read
+  injectively and its entrance disc misses the critical point.
 * `SymplecticGeometry.BoxChainData.eq_of_mem_paramChains`: a chain with box parameters is
   determined by its first point, its parameters and its exit points at the boxes with
   parameter `0`.
@@ -745,6 +748,44 @@ theorem notMem_unstableSet_of_mem_stableSet_of_mem_closedParamChains {I : Set �
   have hz0 := hU _ (heq ▸ hseg _ ⟨hlog, le_rfl⟩) hu
   exact ne_of_mem_boxGluingPairs hΦ hΦs hρ₀r (singleton_subset_iff.2 hlog) hΓ hη hy
     _ _ (by simp only at hw0 hz0; rw [hw0, hz0])
+
+/-- **Off the face, a piece of any box is not broken.** Suppose that each `Φ j` reads the
+negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`), that box `j` reads its box
+of radius `r j` injectively, and that the entrance disc `γ'` that `Γ j` gives for the chain
+through the first `j` boxes maps the ball of radius `ρ₀ j ≤ r j` into the box and misses the
+critical point: `γ' 0 ≠ 0`. Then in a chain with box parameters whose parameter `τ j` lies in
+`(0, 1]`, if the entrance point of box `j` lies in the stable set of `c (j + 1)`, its exit point,
+which is free in the box, does not lie in the unstable set. -/
+theorem notMem_unstableSet_of_mem_stableSet_of_mem_paramChains (hΦ : D.ReadsFlow) {I : Set ℝ}
+    {k : ℕ} {x : M × (Fin k → ℝ) × (Fin k → M × M)} (hx : x ∈ D.paramChains Γ I k) {j : Fin k}
+    (hj : x.2.1 j ∈ Ioc 0 1)
+    (hread : InjOn (D.B j).read
+      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j)))
+    (hρ₀r : D.ρ₀ j ≤ D.r j)
+    (hΓ : MapsTo (Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
+      (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j))
+      (closedBall 0 (D.ρ₀ j)) (closedBall 0 (D.r j)))
+    (hΓ0 : Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
+      (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j) 0 ≠ 0)
+    (hs : (x.2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1))) :
+    (x.2.2 j).2 ∉ (negGradientFlow g hf).unstableSet (D.c (j + 1)) := by
+  intro hu
+  have hq := (D.mem_pieceChains_iff.1 hx j).2.1
+  rw [D.boxPieces_of_pos hj.1] at hq
+  have hlog : 0 ≤ -Real.log (x.2.1 j) := neg_nonneg.2 (Real.log_nonpos hj.1.le hj.2)
+  -- The exit point is the image of the entrance point under the flow, so the entrance point lies
+  -- in the unstable set too, and is the critical point, which box `j` reads as `0`.
+  rw [D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hlog hq,
+    Flow.apply_mem_unstableSet_iff] at hu
+  have hc := eq_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf ⟨hu, hs⟩
+  obtain ⟨w, hw, -, -, hxq⟩ := hq
+  rw [hxq] at hc
+  replace hc := hc.trans (D.B j).read_zero.symm
+  have hr : 0 ≤ D.r j := (nonempty_closedBall.1 ⟨w, hw⟩).trans hρ₀r
+  have h0 := hread ⟨hΓ hw, closedBall_subset_closedBall hρ₀r hw⟩
+    ⟨mem_closedBall_self hr, mem_closedBall_self hr⟩ hc
+  have hw0 : w = 0 := congrArg Prod.snd h0
+  exact hΓ0 (hw0 ▸ congrArg Prod.fst h0)
 
 /-- **A chain with box parameters is determined by its first point, its parameters and its
 broken exits.** If each `Φ j` reads the negative gradient flow forward in box `j`
