@@ -531,6 +531,7 @@ theorem contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp
   refine (TauCeti.Manifold.contMDiffAt_mvfderiv_of_contMDiffAt_uncurry hG
     (by simp)).congr_of_eventuallyEq (.of_forall fun p ↦ ?_)
   -- `G p` is the pullback followed by a fixed continuous linear map of `ℂ →L[ℝ] F`.
+  -- The `mfderiv` in `pullbackIsoDeriv` unfolds here to `mvfderiv`, its value in `ℂ →L[ℝ] F`.
   exact (((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (Tz.symmL ℝ p.1) ∘L
     ContinuousLinearMap.compL ℝ ℂ F F (T.continuousLinearMapAt ℝ p.2)).mvfderiv_comp
       ((α.contMDiff_pullback_iso e w p.1 p.2).mdifferentiableAt (by simp))).symm
