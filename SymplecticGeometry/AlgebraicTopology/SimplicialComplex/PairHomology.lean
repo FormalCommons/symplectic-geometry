@@ -95,8 +95,8 @@ variable {ι : Type u} [LinearOrder ι] (K : AbstractSimplicialComplex ι)
 `L`. -/
 abbrev realizationPolyhedronPair : TopPair.{u} :=
   TopPair.ofInclusion (X := TopCat.of (Realization K))
-    (s := {x : Realization K | x.val.support ∈ L}) (t := {x | x.val.support ∈ M})
-    (setOf_support_mem_mono h)
+    (s := realizationPolyhedron K L) (t := realizationPolyhedron K M)
+    (realizationPolyhedron_mono h)
 
 /-- The pair of the relative CW structure on the polyhedron of `M` and its base is the pair of
 polyhedra `(|M|, |L|)`. -/
@@ -118,7 +118,7 @@ theorem complexBasePair_realizationSubcomplex :
       realizationPolyhedronPair K (bot_le : ⊥ ≤ L) :=
   letI := realizationCWComplex K
   (complexBasePair_eq_ofInclusion _).trans
-    (TopPair.ofInclusion_congr _ _ (by ext x; simp [PreAbstractSimplicialComplex.notMem_bot])
+    (TopPair.ofInclusion_congr _ _ (realizationPolyhedron_bot K).symm
       (coe_realizationSubcomplex (K := K) L))
 
 end AbstractSimplicialComplex
@@ -186,12 +186,12 @@ theorem homologyMap_π_bot_comp_relativeOrderedSimplicialHomologyIsoSingularHomo
   -- The bases of the two CW structures on `|L|`, the empty set and the polyhedron of `⊥`, are
   -- both the polyhedron of `⊥`.
   have hs : (RelCWComplex.skeletonLT (realizationSubcomplex K L : Set (Realization K)) 0 :
-      Set (Realization K)) = {x | x.val.support ∈ (⊥ : PreAbstractSimplicialComplex ι)} :=
+      Set (Realization K)) = realizationPolyhedron K ⊥ :=
     RelCWComplex.skeletonLT_zero_eq_base.trans
-      (by ext x; simp [PreAbstractSimplicialComplex.notMem_bot])
+      (realizationPolyhedron_bot K).symm
   have hs' : (@RelCWComplex.skeletonLT _ _ _ (realizationSubcomplex K L : Set (Realization K)) _
       (realizationSubcomplexRelCWComplex K (bot_le : ⊥ ≤ L)) 0 : Set (Realization K)) =
-        {x | x.val.support ∈ (⊥ : PreAbstractSimplicialComplex ι)} :=
+        realizationPolyhedron K ⊥ :=
     (@RelCWComplex.skeletonLT_zero_eq_base _ _ _ _ _
       (realizationSubcomplexRelCWComplex K (bot_le : ⊥ ≤ L))).trans
       (coe_realizationSubcomplex (K := K) ⊥)
@@ -240,7 +240,7 @@ theorem realizationPolyhedronPairMap_fst (hM : M.map f ≤ M') (hL : L.map f ≤
 its image under the realization of `f`. -/
 @[simp]
 theorem coe_realizationPolyhedronPairMap_fst_apply (hM : M.map f ≤ M') (hL : L.map f ≤ L')
-    (x : {x : Realization K // x.val.support ∈ M}) :
+    (x : realizationPolyhedron K M) :
     Subtype.val (TopPair.Hom.fst (realizationPolyhedronPairMap f h h' hM hL) x) =
       f.realizationMap x := by
   rw [realizationPolyhedronPairMap_fst]
@@ -250,7 +250,7 @@ theorem coe_realizationPolyhedronPairMap_fst_apply (hM : M.map f ≤ M') (hL : L
 its image under the realization of `f`. -/
 @[simp]
 theorem coe_realizationPolyhedronPairMap_snd_apply (hM : M.map f ≤ M') (hL : L.map f ≤ L')
-    (x : {x : Realization K // x.val.support ∈ L}) :
+    (x : realizationPolyhedron K L) :
     Subtype.val (TopPair.Hom.snd (realizationPolyhedronPairMap f h h' hM hL) x) =
       f.realizationMap x := by
   unfold realizationPolyhedronPairMap

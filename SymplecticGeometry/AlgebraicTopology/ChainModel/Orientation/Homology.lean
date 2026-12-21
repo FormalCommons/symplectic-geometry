@@ -121,13 +121,14 @@ def polyhedronPairIso {L M : PreAbstractSimplicialComplex X.triangulation.ι} (h
     (hA : ∀ x, x ∈ A ↔ (X.triangulation.e.symm x).val.support ∈ L) :
     X.triangulation.K.realizationPolyhedronPair hLM ≅ TopPair.ofInclusion (X := TopCat.of X) hAB :=
   (TopPair.ofSubsetPreimageValIso
-      (AbstractSimplicialComplex.setOf_support_mem_mono (K := X.triangulation.K) hLM)).symm ≪≫
+      (AbstractSimplicialComplex.realizationPolyhedron_mono (K := X.triangulation.K) hLM)).symm ≪≫
     TopPair.ofSubsetIso
       (X.triangulation.e.subtype fun y ↦ by
-        simp only [mem_ofPred_eq, hB, Homeomorph.symm_apply_apply])
+        simp only [AbstractSimplicialComplex.mem_realizationPolyhedron, hB,
+          Homeomorph.symm_apply_apply])
       (fun y ↦ by
-        simp only [mem_preimage, mem_ofPred_eq, Homeomorph.subtype_apply_coe, hA,
-          Homeomorph.symm_apply_apply]) ≪≫
+        simp only [mem_preimage, AbstractSimplicialComplex.mem_realizationPolyhedron,
+          Homeomorph.subtype_apply_coe, hA, Homeomorph.symm_apply_apply]) ≪≫
     TopPair.ofSubsetPreimageValIso _
 
 variable {X} in
