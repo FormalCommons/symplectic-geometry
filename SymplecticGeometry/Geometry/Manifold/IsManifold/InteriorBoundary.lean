@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.IsManifold.Interior.Connected
 public import TauCeti.Geometry.Manifold.Boundary.Interior
 public import Mathlib.Topology.Category.TopCat.Basic
 public import Mathlib.Topology.IsLocalHomeomorph
+import SymplecticGeometry.Geometry.Manifold.IsManifold.ChartBall
 import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
 import TauCeti.Geometry.Manifold.Boundary.Basic
 import TauCeti.Geometry.Manifold.Boundary.Invariance
@@ -292,14 +293,10 @@ theorem exists_isOpen_isPreconnected_inter_interior_of_chart [NormedSpace ℝ E]
     {N : Set M} (hN : N ∈ 𝓝 x) :
     ∃ V ⊆ N, IsOpen V ∧ x ∈ V ∧ IsPreconnected (V ∩ I.interior M) := by
   let e := extChartAt I x
-  obtain ⟨r₁, hr₁, hr₁t⟩ :=
-    Metric.mem_nhdsWithin_iff.mp (extChartAt_target_mem_nhdsWithin (I := I) x)
-  obtain ⟨r₂, hr₂, hr₂N⟩ := Metric.mem_nhds_iff.mp (extChartAt_preimage_mem_nhds (I := I) hN)
-  let B := Metric.ball (e x) (min r₁ r₂)
-  have hB₁ : B ⊆ Metric.ball (e x) r₁ := Metric.ball_subset_ball (min_le_left _ _)
-  have hB₂ : B ⊆ Metric.ball (e x) r₂ := Metric.ball_subset_ball (min_le_right _ _)
+  obtain ⟨r, hr, hrt, hrN⟩ := SymplecticGeometry.exists_chartBall_subset (I := I) hN
+  let B := Metric.ball (e x) r
   let T := B ∩ interior (range I)
-  have hT : T ⊆ e.target := fun z hz ↦ hr₁t ⟨hB₁ hz.1, interior_subset hz.2⟩
+  have hT : T ⊆ e.target := fun z hz ↦ hrt ⟨hz.1, interior_subset hz.2⟩
   have hImage : e.symm '' T = (e.source ∩ e ⁻¹' B) ∩ I.interior M := by
     ext y
     constructor
@@ -310,13 +307,11 @@ theorem exists_isOpen_isPreconnected_inter_interior_of_chart [NormedSpace ℝ E]
         (hInterior _ hs).2 (by simpa only [e, he] using hz.2)⟩
     · rintro ⟨⟨hy, hyB⟩, hyI⟩
       exact ⟨e y, ⟨hyB, (hInterior y hy).1 hyI⟩, e.left_inv hy⟩
-  refine ⟨e.source ∩ e ⁻¹' B, fun y hy ↦ ?_, isOpen_extChartAt_preimage' x Metric.isOpen_ball,
-    ⟨mem_extChartAt_source x, Metric.mem_ball_self (lt_min hr₁ hr₂)⟩, ?_⟩
-  · have h := hr₂N (hB₂ hy.2)
-    rwa [mem_preimage, e.left_inv hy.1] at h
-  · rw [← hImage]
-    exact ((convex_ball (e x) _).inter I.convex_range.interior).isPreconnected.image _
-      ((continuousOn_extChartAt_symm x).mono hT)
+  refine ⟨SymplecticGeometry.chartBall I x r, hrN, (SymplecticGeometry.chartBall I x r).isOpen,
+    SymplecticGeometry.mem_chartBall_self I x hr, ?_⟩
+  rw [SymplecticGeometry.coe_chartBall, ← hImage]
+  exact ((convex_ball (e x) _).inter I.convex_range.interior).isPreconnected.image _
+    ((continuousOn_extChartAt_symm x).mono hT)
 
 /-- In a `C^n` manifold `M` with `n ≠ 0`, possibly with boundary or corners, every point `x` has
 arbitrarily small open neighbourhoods `V` whose interior points form a preconnected set. -/
