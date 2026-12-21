@@ -53,6 +53,8 @@ embedding at a point depends only on the image of the embedding.
   transport of an embedding by `φ⁻¹` gives back the embedding.
 * `Manifold.IsSmoothEmbedding.range_mfderiv_eq_of_range_eq`: two smooth embeddings with the same
   image have differentials with the same range at points with the same value.
+* `Manifold.IsSmoothEmbedding.range_mfderiv_eq_of_range_eq_inter`: the same when the image of one
+  embedding is the part of the image of the other in an open set.
 
 ## Main definitions
 
