@@ -227,8 +227,10 @@ theorem closedStratumPairToLowerStrataPair_singularHomology_naturality (R : Type
   have hnat := relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality R
     _ ((X.subcomplex t).pseudomanifoldBoundary_le (k := X.dim t))
     (X.lowerStrataSubcomplex_le_pseudomanifoldBoundary t s)
-    (SimplicialMap.map_id_le _ (X.subcomplex_le_pseudomanifoldBoundary hts))
-    (SimplicialMap.map_id_le _ (pseudomanifoldBoundary_le_lowerStrataSubcomplex hts)) n
+    (SimplicialMap.map_id_le X.triangulation.K.toPreAbstractSimplicialComplex
+      (X.subcomplex_le_pseudomanifoldBoundary hts))
+    (SimplicialMap.map_id_le X.triangulation.K.toPreAbstractSimplicialComplex
+      (pseudomanifoldBoundary_le_lowerStrataSubcomplex hts)) n
   rw [relativeOrderedSimplicialChainComplexSimplicialMap_id_eq_map _
     (X.subcomplex_le_pseudomanifoldBoundary hts)
     (pseudomanifoldBoundary_le_lowerStrataSubcomplex hts)] at hnat
