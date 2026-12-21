@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.CategoryTheory.Sites.Whiskering
 public import Mathlib.Topology.Sheaves.Stalks
+public import SymplecticGeometry.CategoryTheory.Sites.Continuous
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Restrict
 
@@ -38,6 +39,13 @@ restriction to an open set `U` of `X`: `G ∘ F|_U` and `(G ∘ F)|_U` both have
 `G(F(V))` over an open `V` of `U`. At a point `x` of `U`, both stalks are `G(F_x)`, through
 `stalkCompIso` and `TopologicalSpace.Opens.sheafRestrictStalkIso`, and the isomorphism is the
 identity there too.
+
+Both isomorphisms are instances of
+`CategoryTheory.Functor.sheafPushforwardContinuousCompSheafComposeIso`, from
+`SymplecticGeometry.CategoryTheory.Sites.Continuous`: Mathlib's pushforward along `f` is the
+`sheafPushforwardContinuous` of `Opens.map f`, and its restriction to `U` is that of the functor
+`IsOpenMap.functor` of the inclusion of `U`. This file states them, with their lemmas on
+sections, in terms of `TopCat.Sheaf.pushforward` and `TopologicalSpace.Opens.sheafRestrict`.
 
 ## Main declarations
 
@@ -146,12 +154,14 @@ the isomorphism is the identity on them
 (`sheafComposePushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom`). -/
 noncomputable def sheafComposePushforwardIso :
     pushforward A f ⋙ sheafCompose _ G ≅ sheafCompose _ G ⋙ pushforward B f :=
-  -- Both composites send a morphism `α` to the morphism `G(α_{f⁻¹ U})` on sections over `U`.
-  Iso.refl _
+  (Opens.map f).sheafPushforwardContinuousCompSheafComposeIso G _ _
 
-/-- The isomorphism `sheafComposePushforwardIso` is the identity of the functor
-`F ↦ G ∘ f_* F`. -/
-theorem sheafComposePushforwardIso_def : sheafComposePushforwardIso G f = Iso.refl _ :=
+/-- The isomorphism `sheafComposePushforwardIso` is
+`Functor.sheafPushforwardContinuousCompSheafComposeIso` for the functor `Opens.map f`, whose
+`sheafPushforwardContinuous` is the pushforward along `f`. -/
+theorem sheafComposePushforwardIso_def :
+    sheafComposePushforwardIso G f =
+      (Opens.map f).sheafPushforwardContinuousCompSheafComposeIso G _ _ :=
   (rfl)
 
 /-- On sections over `U`, read through the identifications `pushforwardObjObjIso` of the
@@ -163,8 +173,14 @@ theorem sheafComposePushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom
     ((sheafComposePushforwardIso G f).hom.app F).hom.app (op U) ≫
         (pushforwardObjObjIso f ((sheafCompose _ G).obj F) U).hom =
       G.map (pushforwardObjObjIso f F U).hom := by
-  rw [sheafComposePushforwardIso_def, pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def]
-  simp
+  rw [sheafComposePushforwardIso_def, pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def,
+    Functor.sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_app]
+  -- The two identities are those of `G(F(f⁻¹ U))`, written once through the pushforward
+  -- `(Opens.map f).sheafPushforwardContinuous` and once without it, so `Category.id_comp` and
+  -- `Functor.map_id` apply only up to unfolding the pushforward's sections, which `rw` and `simp`
+  -- do not do; the steps are chained as terms.
+  exact (Category.id_comp (𝟙 (G.obj (F.obj.obj (op ((Opens.map f).obj U)))))).trans
+    (G.map_id _).symm
 
 /-- On sections over `U`, read through the identifications `pushforwardObjObjIso` of the
 sections of a pushforward, the inverse of the isomorphism `sheafComposePushforwardIso` at a sheaf
@@ -175,8 +191,14 @@ theorem sheafComposePushforwardIso_inv_app_hom_app_comp_map_pushforwardObjObjIso
     ((sheafComposePushforwardIso G f).inv.app F).hom.app (op U) ≫
         G.map (pushforwardObjObjIso f F U).hom =
       (pushforwardObjObjIso f ((sheafCompose _ G).obj F) U).hom := by
-  rw [sheafComposePushforwardIso_def, pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def]
-  simp
+  rw [sheafComposePushforwardIso_def, pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def,
+    Functor.sheafPushforwardContinuousCompSheafComposeIso_inv_app_hom_app]
+  -- The two identities are those of `G(F(f⁻¹ U))`, written once through the pushforward
+  -- `(Opens.map f).sheafPushforwardContinuous` and once without it, so `Category.id_comp` and
+  -- `Functor.map_id` apply only up to unfolding the pushforward's sections, which `rw` and `simp`
+  -- do not do; the steps are chained as terms.
+  exact (Category.id_comp (G.map (𝟙 (F.obj.obj (op ((Opens.map f).obj U)))))).trans
+    (G.map_id _)
 
 end Pushforward
 
@@ -199,12 +221,14 @@ seen as an open of `X`, and the isomorphism is the identity on them
 (`sheafComposeSheafRestrictIso_hom_app_hom_app`). -/
 noncomputable def sheafComposeSheafRestrictIso :
     U.sheafRestrict ⋙ sheafCompose _ G ≅ sheafCompose _ G ⋙ U.sheafRestrict :=
-  -- Both composites send a morphism `α` to the morphism `G(α_V)` on sections over `V`.
-  Iso.refl _
+  U.isOpenEmbedding_ofHom_val.functor.sheafPushforwardContinuousCompSheafComposeIso G _ _
 
-/-- The isomorphism `sheafComposeSheafRestrictIso` is the identity of the functor
-`F ↦ G ∘ F|_U`. -/
-theorem sheafComposeSheafRestrictIso_def : sheafComposeSheafRestrictIso G U = Iso.refl _ :=
+/-- The isomorphism `sheafComposeSheafRestrictIso` is
+`Functor.sheafPushforwardContinuousCompSheafComposeIso` for the functor `IsOpenMap.functor` of the
+inclusion of `U`, whose `sheafPushforwardContinuous` is the restriction to `U`. -/
+theorem sheafComposeSheafRestrictIso_def :
+    sheafComposeSheafRestrictIso G U =
+      U.isOpenEmbedding_ofHom_val.functor.sheafPushforwardContinuousCompSheafComposeIso G _ _ :=
   (rfl)
 
 /-- On sections over an open `V` of `U`, the isomorphism `sheafComposeSheafRestrictIso` at a sheaf
@@ -212,8 +236,13 @@ theorem sheafComposeSheafRestrictIso_def : sheafComposeSheafRestrictIso G U = Is
 @[simp]
 theorem sheafComposeSheafRestrictIso_hom_app_hom_app (F : X.Sheaf A) (V : Opens U) :
     ((sheafComposeSheafRestrictIso G U).hom.app F).hom.app (op V) = 𝟙 _ := by
-  rw [sheafComposeSheafRestrictIso_def, Iso.refl_hom, NatTrans.id_app,
-    ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app]
+  rw [sheafComposeSheafRestrictIso_def,
+    Functor.sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_app]
+  -- `rfl`: both sides are the identity of `G(F(V))`, written on the left through the functor
+  -- `IsOpenMap.functor` of the inclusion of `U` and on the right through `U.sheafRestrict`, which
+  -- is its `sheafPushforwardContinuous`; `rw` cannot pass between the two inside the type of the
+  -- equation
+  rfl
 
 /-- On sections over an open `V` of `U`, the inverse of the isomorphism
 `sheafComposeSheafRestrictIso` at a sheaf `F` is the identity of `(G ∘ F)|_U(V)`, which is
@@ -221,12 +250,12 @@ theorem sheafComposeSheafRestrictIso_hom_app_hom_app (F : X.Sheaf A) (V : Opens 
 @[simp]
 theorem sheafComposeSheafRestrictIso_inv_app_hom_app (F : X.Sheaf A) (V : Opens U) :
     ((sheafComposeSheafRestrictIso G U).inv.app F).hom.app (op V) = 𝟙 _ := by
-  rw [sheafComposeSheafRestrictIso_def, Iso.refl_inv, NatTrans.id_app,
-    ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app]
-  -- `rfl`: this leaves the identity of `G(F(V))` written through the composite
-  -- `U.sheafRestrict ⋙ sheafCompose _ G`, the source of the isomorphism, while the right side
-  -- writes it through the other composite, its target; `rw` cannot pass between the two inside
-  -- the type of the equation
+  rw [sheafComposeSheafRestrictIso_def,
+    Functor.sheafPushforwardContinuousCompSheafComposeIso_inv_app_hom_app]
+  -- `rfl`: both sides are the identity of `G(F(V))`, written on the left through the functor
+  -- `IsOpenMap.functor` of the inclusion of `U` and on the right through `U.sheafRestrict`, which
+  -- is its `sheafPushforwardContinuous`; `rw` cannot pass between the two inside the type of the
+  -- equation
   rfl
 
 end Restrict
