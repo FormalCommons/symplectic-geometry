@@ -125,11 +125,17 @@ behaviour at `x.u`:
   (`ThickenedMap.markCorrection`, from `IsTransverse.mfderivEquivQuotient`), so that the moved
   mark stays on the divisor to first order (`ThickenedMap.mfderiv_markCorrection_add_mem_range`),
   and then carried by the differential of `x.φ α`. It is smooth in `ys` and vanishes at the
-  values of `x.u` (`ThickenedMap.contMDiff_markDirection`, `ThickenedMap.markDirection_u`).
+  values of `x.u` (`ThickenedMap.contMDiff_markDirection`,
+  `ThickenedMap.contMDiff_markDirection_comp`, `ThickenedMap.markDirection_u`). Its entries are
+  indexed by the extra marks: the `k`-th one is a tangent vector at the auxiliary mark
+  `(x.φ α).perm k` of the fibre.
 * `SymplecticGeometry.StableMap.ThickenedMap.markTerm x w α z y ys`: the linear map sending `e`
   to the antilinear part, for `Jfam x.p` at `y`, of the derivative in the marks of the pullback
   (`Datum.pullbackIsoDeriv`) at `x.φ α z`, for the constant map with value `y`, in the direction
-  `markDirection x α ys`, composed with the differential of `x.φ α` at `z`. These are multipoint
+  `markDirection x α ys ∘ (x.φ α).perm.symm`, composed with the differential of `x.φ α` at `z`.
+  The reindexing makes the `j`-th entry of the direction the one of the extra mark that `x.φ α`
+  carries to the `j`-th auxiliary mark of the fibre, the mark that `Datum.pullbackIsoDeriv` moves
+  in its `j`-th entry. These are multipoint
   terms (`ThickenedMap.isMultipointTerm_markTerm`), by the smoothness of the derivative in the
   target point.
 * `SymplecticGeometry.StableMap.ThickenedMap.markPerturbation x w`: the mark term, the sum over the
@@ -156,7 +162,8 @@ its derivative at `0` is that of `markDirection` at the values of `u t` at the e
 the entries reindexed by the permutation of `x.φ α`, since `mapPosition` puts the image of the
 `k`-th mark at the place `(x.φ α).perm k`
 (`ThickenedMap.exists_hasMFDerivAt_mapPosition_followedMarks`, by Tau Ceti's
-`TauCeti.hasMFDerivAt_pi`).
+`TauCeti.hasMFDerivAt_pi`). This reindexed tuple is the direction in which the mark term moves
+the auxiliary marks of the fibre.
 
 ## References
 
@@ -1106,7 +1113,9 @@ to the antilinear part, for the complex structure of the curve at `z` and for `J
 of the derivative of the pullback of the perturbation of `e` along the unfolding
 (`Datum.pullbackIsoDeriv`), at `x.φ α z`, for the constant map with value `y`, in the direction
 of the motion of the extra marks (`ThickenedMap.markDirection`), composed with the differential
-of `x.φ α` at `z`. -/
+of `x.φ α` at `z`. The direction is indexed as the auxiliary marks of the fibre: its `j`-th entry
+is the entry of the extra mark `(x.φ α).perm.symm j`, which `x.φ α` carries to the `j`-th
+auxiliary mark of the fibre. -/
 def markTerm (z : Σ i, x.curve.X i) (y : M) (ys : Fin α.val.r → M) :
     α.val.E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y :=
   LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ complexAntilinearPart
@@ -1116,7 +1125,8 @@ def markTerm (z : Σ i, x.curve.X i) (y : M) (ys : Fin α.val.r → M) :
     (ContinuousLinearMap.coeLM ℝ : (ℂ →L[ℝ] F) →ₗ[ℝ] ℂ →ₗ[ℝ] F) ∘ₗ
     ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)).toLinearMap ∘ₗ
-    (ContinuousLinearMap.apply ℝ (ℂ →L[ℝ] F) (x.markDirection α ys)).toLinearMap ∘ₗ
+    (ContinuousLinearMap.apply ℝ (ℂ →L[ℝ] F)
+      (x.markDirection α ys ∘ (x.φ α).perm.symm)).toLinearMap ∘ₗ
     α.val.pullbackIsoDerivₗ (w α) (x.φ α z) y
 
 theorem markTerm_apply (z : Σ i, x.curve.X i) (y : M) (ys : Fin α.val.r → M) (e : α.val.E) :
@@ -1125,7 +1135,8 @@ theorem markTerm_apply (z : Σ i, x.curve.X i) (y : M) (ys : Fin α.val.r → M)
         z.2).toLinearMap
       ((Jfam x.p).almostComplexStructureAt y).toLinearMap
       ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)
-        (α.val.pullbackIsoDeriv e (w α) (x.φ α z) y (x.markDirection α ys)) : ℂ →ₗ[ℝ] F)) :=
+        (α.val.pullbackIsoDeriv e (w α) (x.φ α z) y
+          (x.markDirection α ys ∘ (x.φ α).perm.symm)) : ℂ →ₗ[ℝ] F)) :=
   (rfl)
 
 /-- At the values of `x.u` at the extra marks, the mark terms vanish. -/
@@ -1133,7 +1144,8 @@ theorem markTerm_apply (z : Σ i, x.curve.X i) (y : M) (ys : Fin α.val.r → M)
 theorem markTerm_u (z : Σ i, x.curve.X i) (y : M) :
     x.markTerm w α z y (fun k ↦ x.u ((x.marking α).point (.inr k))) = 0 := by
   ext e : 1
-  rw [markTerm_apply, markDirection_u, map_zero, map_zero, ContinuousLinearMap.toLinearMap_zero]
+  rw [markTerm_apply, markDirection_u, Pi.zero_comp, map_zero, map_zero,
+    ContinuousLinearMap.toLinearMap_zero]
   exact (congrArg LinearMap.toContinuousLinearMap (map_zero _)).trans (map_zero _)
 
 variable [T2Space M]
@@ -1151,12 +1163,19 @@ theorem contMDiff_markDirection :
   exact (((x.markDirectionL α k).contMDiff.comp (x.contMDiff_markDisplacement α k)).comp
     (contMDiff_apply (i := k))).congr fun ys ↦ x.markDirection_apply_eq_markDirectionL α ys k
 
+/-- The motion of the extra marks with its entries reindexed by a map `σ` of the indices is smooth
+in the values at the marks. -/
+theorem contMDiff_markDirection_comp (σ : Fin α.val.r → Fin α.val.r) :
+    ContMDiff (ModelWithCorners.pi fun _ : Fin α.val.r ↦ I) 𝓘(ℝ, Fin α.val.r → ℂ) ∞
+      (fun ys ↦ x.markDirection α ys ∘ σ) :=
+  contMDiff_pi_module_iff.2 fun j ↦ contMDiff_pi_module_iff.1 (x.contMDiff_markDirection α) (σ j)
+
 /-- **The mark terms are multipoint terms**: for each `e`, they are complex antilinear, and their
 reading in a trivialization of the tangent bundle of `M` is smooth in the target point and the
 values at the extra marks, since the derivative of the pullback read in that trivialization is
 smooth in the target point
 (`Datum.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv`) and the motion of the marks is
-smooth in the values (`ThickenedMap.contMDiff_markDirection`). -/
+smooth in the values, also after reindexing (`ThickenedMap.contMDiff_markDirection_comp`). -/
 theorem isMultipointTerm_markTerm (e : α.val.E) :
     Perturbation.IsMultipointTerm (Jfam x.p) fun z y ys ↦ x.markTerm w α z y ys e where
   isComplexAntilinear z y ys :=
@@ -1168,7 +1187,8 @@ theorem isMultipointTerm_markTerm (e : α.val.E) :
         (((α.val.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv e (w α)
           (x.φ α z) y₀).comp contMDiffOn_fst
             (Set.mapsTo_fst_prod (t := (Set.univ : Set (Fin α.val.r → M))))).clm_apply
-            ((x.contMDiff_markDirection α).comp contMDiff_snd).contMDiffOn)
+            ((x.contMDiff_markDirection_comp α (x.φ α).perm.symm).comp
+              contMDiff_snd).contMDiffOn)
     refine ((Jfam x.p).contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_comp _
       contMDiffOn_fst _ (fun p hp ↦ by simpa using hp.1) (h.congr fun p _ ↦ ?_)).of_le
         (by simp)
