@@ -25,7 +25,7 @@ public import TauCeti.CategoryTheory.Sites.LocallyConstant.Basic
 public import SymplecticGeometry.Topology.Sheaves.ExtensionByZero
 public import TauCeti.Data.Set.Image
 public import TauCeti.Topology.Sets.Opens.SubtypeVal
-import SymplecticGeometry.Topology.Sheaves.LocallyConstant.ConstantSheaf
+public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.ConstantSheaf
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Restrict
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 public import SymplecticGeometry.Topology.Sheaves.Stalks
@@ -134,13 +134,17 @@ sheaf that `orientationSheaf k M I` pushes forward is locally constant.
 
 For any model with corners `I`, the orientation sheaf `orientationSheaf k M I` is itself
 locally constant with value `k`: this is `SymplecticGeometry.orientationSheaf_isLocallyConstant`.
-Take a chart `e` with source `U`, and let `W = U ∩ M°`. The restriction to `W` of the sheaf
-that `orientationSheaf k M I` pushes forward is the sheaf of the orientation K-sheaf of `W`
-(`orientationSheafRestrictIso`). Tau Ceti's chart of the interior
+For a point `x`, let `U` be the source of the chart at `x` and `W = U ∩ M°`.
+`SymplecticGeometry.orientationSheafRestrictChartSourceIso` identifies the restriction to `W` of
+the sheaf that `orientationSheaf k M I` pushes forward with the constant sheaf `k` on `W`. It
+composes three isomorphisms: that restriction is the sheaf of the orientation K-sheaf of `W`
+(`orientationSheafRestrictIso`); Tau Ceti's chart of the interior
 `OpenPartialHomeomorph.interiorExtend` embeds `W` openly in `E`, so that sheaf is the sheaf of
-locally constant functions on `W` (`orientationSheafIsoOfIsOpenEmbedding`), the constant sheaf.
-The pushforward from `M°` of a sheaf that is constant on such traces `U ∩ M°` is locally
-constant (`ModelWithCorners.isLocallyConstantIn_pushforward_interior`).
+locally constant functions on `W` (`orientationSheafIsoOfIsOpenEmbedding`); and these form the
+constant sheaf (`TopCat.constantSheafIsoLocallyConstantModuleCat`). The pushforward from `M°` of
+a sheaf that is constant on such traces `U ∩ M°` is locally constant
+(`ModelWithCorners.isLocallyConstantIn_pushforward_interior`), and
+`orientationSheaf_isLocallyConstant` follows from the two.
 
 Tau Ceti's orientation local
 system `ModelWithCorners.orientationLocalSystem` is built from the same local homology groups of
@@ -810,12 +814,64 @@ section LocallyConstantBoundary
 
 variable {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [ChartedSpace H M]
 
+/-- **The orientation sheaf of the interior is constant on a chart.** For a Hausdorff space `M`
+charted with corners `I` on a finite-dimensional real normed space `E`, a ring `k` and a point
+`x : M`, let `W` be the open set of interior points of `M` in the source of the chart at `x`, as an
+open subset of the interior `M°`. The restriction to `W` of the sheaf of the orientation K-sheaf
+of `M°` is isomorphic to the constant sheaf `k` on `W`. The extended chart at `x` embeds `W` openly
+in `E` (`OpenPartialHomeomorph.interiorExtend`), so the isomorphism is the restriction
+isomorphism `orientationSheafRestrictIso`, followed by the inverse of the trivialization
+`orientationSheafIsoOfIsOpenEmbedding` for the orientation of `E` given by `Module.finBasis`, and
+by the comparison of locally constant functions with the constant sheaf. -/
+def orientationSheafRestrictChartSourceIso (x : M) :
+    haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
+    ((Opens.map (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj
+        ⟨(chartAt H x).source, (chartAt H x).open_source⟩ :
+          Opens (TopCat.of (I.interior M))).sheafRestrict.obj
+      ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E)) ≅
+      (constantSheaf (Opens.grothendieckTopology _) (ModuleCat.{w} k)).obj (ModuleCat.of k k) :=
+  haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
+  haveI : Nonempty (I.interior M) :=
+    (I.dense_interior_of_finiteDimensional.nonempty (h := ⟨x⟩)).to_subtype
+  let W : Opens (TopCat.of (I.interior M)) :=
+    (Opens.map (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj
+      ⟨(chartAt H x).source, (chartAt H x).open_source⟩
+  -- in the chart of the interior given by the chart at `x`, whose source is `W`, `W` is open in `E`
+  have hj := ((chartAt H x).interiorExtend I).isOpenEmbedding_restrict.comp
+    (Homeomorph.isOpenEmbedding (Homeomorph.setCongr ((chartAt H x).interiorExtend_source I).symm))
+  orientationSheafRestrictIso k W (E := E) ≪≫
+    (orientationSheafIsoOfIsOpenEmbedding k (j := (⟨_, hj.continuous⟩ : C(W, E))) hj
+      (Module.finBasis ℝ E).orientation).symm ≪≫
+    (TopCat.constantSheafIsoLocallyConstantModuleCat _ k k).symm
+
+/-- The isomorphism `orientationSheafRestrictChartSourceIso` is `orientationSheafRestrictIso` for
+the interior points `W` of the source of the chart at `x`, followed by the inverse of
+`orientationSheafIsoOfIsOpenEmbedding` for the open embedding of `W` in `E` given by the extended
+chart at `x`, and by the inverse of `TopCat.constantSheafIsoLocallyConstantModuleCat`. -/
+theorem orientationSheafRestrictChartSourceIso_def (x : M) :
+    haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
+    haveI : Nonempty (I.interior M) :=
+      (I.dense_interior_of_finiteDimensional.nonempty (h := ⟨x⟩)).to_subtype
+    let W : Opens (TopCat.of (I.interior M)) :=
+      (Opens.map (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj
+        ⟨(chartAt H x).source, (chartAt H x).open_source⟩
+    ∀ hj : Topology.IsOpenEmbedding
+        ((((chartAt H x).interiorExtend I).source.domRestrict ((chartAt H x).interiorExtend I)) ∘
+          Homeomorph.setCongr ((chartAt H x).interiorExtend_source I).symm),
+      orientationSheafRestrictChartSourceIso k M I x =
+        orientationSheafRestrictIso k W (E := E) ≪≫
+          (orientationSheafIsoOfIsOpenEmbedding k (j := (⟨_, hj.continuous⟩ : C(W, E))) hj
+            (Module.finBasis ℝ E).orientation).symm ≪≫
+          (TopCat.constantSheafIsoLocallyConstantModuleCat _ k k).symm :=
+  fun _ ↦ (rfl)
+
 /-- **The orientation sheaf of a manifold with corners is locally constant.** For a Hausdorff
 space `M` charted with corners `I` on a finite-dimensional real normed space `E`, and a ring `k`,
 the orientation sheaf `orientationSheaf k M I` is locally constant with value `k`: every point of
 `M` has an open neighbourhood `U` over which the sheaf is isomorphic to the restriction of the
-constant sheaf `k`. The proof takes for `U` the source of a chart `e`. The extended chart of `e`
-embeds `U ∩ M°` openly in `E`, so the orientation sheaf of the interior is constant on `U ∩ M°`,
+constant sheaf `k`. The proof takes for `U` the source of a chart. The orientation sheaf of the
+interior is constant on the interior points of `U` (`orientationSheafRestrictChartSourceIso`),
 and its pushforward to `M` is then locally constant
 (`ModelWithCorners.isLocallyConstantIn_pushforward_interior`). -/
 theorem orientationSheaf_isLocallyConstant :
@@ -824,23 +880,9 @@ theorem orientationSheaf_isLocallyConstant :
       (ObjectProperty.singleton (ModuleCat.of k k)).isoClosure := by
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
   rw [orientationSheaf_def]
-  refine I.isLocallyConstantIn_pushforward_interior _ fun x ↦ ?_
-  let e := chartAt H x
-  let U : Opens (TopCat.of M) := ⟨e.source, e.open_source⟩
-  let ι : TopCat.of (I.interior M) ⟶ TopCat.of M :=
-    Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M)
-  let W := (Opens.map ι).obj U
-  have : Nonempty (I.interior M) :=
-    (I.dense_interior_of_finiteDimensional.nonempty (h := ⟨x⟩)).to_subtype
-  -- in the chart of the interior given by `e`, whose source is `W`, `W` is open in `E`
-  have hj : Topology.IsOpenEmbedding
-      (((e.interiorExtend I).source.domRestrict (e.interiorExtend I)) ∘
-        Homeomorph.setCongr (e.interiorExtend_source I).symm) :=
-    (e.interiorExtend I).isOpenEmbedding_restrict.comp (Homeomorph.isOpenEmbedding _)
-  let j : C(W, E) := ⟨_, hj.continuous⟩
-  exact ⟨U, mem_chart_source _ x, ⟨orientationSheafRestrictIso k W (E := E) ≪≫
-    (orientationSheafIsoOfIsOpenEmbedding k (j := j) hj (Module.finBasis ℝ E).orientation).symm ≪≫
-    (TopCat.constantSheafIsoLocallyConstantModuleCat _ k k).symm⟩⟩
+  exact I.isLocallyConstantIn_pushforward_interior _ fun x ↦
+    ⟨⟨(chartAt H x).source, (chartAt H x).open_source⟩, mem_chart_source _ x,
+      ⟨orientationSheafRestrictChartSourceIso k M I x⟩⟩
 
 end LocallyConstantBoundary
 
@@ -910,21 +952,20 @@ def orientationRelBoundarySheafStalkIso (hf : f ≠ 0) (x : M) :
     (orientationRelBoundarySheaf k M hf).presheaf.stalk x ≅
       TauCeti.localHomology (ModuleCat.of k k) ({x} : Set M) (Module.finrank ℝ E) :=
   haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
-  TopCat.KSheaf.stalkIso
-    ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
-      TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ x
+  TopCat.KSheaf.stalkIso (orientationRelBoundaryKSheaf k M hf) x
 
 /-- The isomorphism `orientationRelBoundarySheafStalkIso` is `TopCat.KSheaf.stalkIso` for the
-K-sheaf of local homology groups of `M`, after the `eqToIso` that identifies the stalk in its type
-with the stalk of that K-sheaf (`orientationRelBoundarySheaf_presheaf`). -/
+K-sheaf `orientationRelBoundaryKSheaf` of local homology groups of `M`, after the `eqToIso` that
+identifies the stalk in its type with the stalk of that K-sheaf
+(`orientationRelBoundarySheaf_presheaf` and `orientationRelBoundaryKSheaf_obj`). -/
 theorem orientationRelBoundarySheafStalkIso_def (hf : f ≠ 0) (x : M) :
     haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
     orientationRelBoundarySheafStalkIso k M hf x =
       eqToIso (congrArg (fun P ↦ TopCat.Presheaf.stalk P x)
-          (orientationRelBoundarySheaf_presheaf k M hf)) ≪≫
-        TopCat.KSheaf.stalkIso
-          ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
-            TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ x :=
+          ((orientationRelBoundarySheaf_presheaf k M hf).trans
+            (congrArg TopCat.KPresheaf.toPresheaf
+              (orientationRelBoundaryKSheaf_obj k M hf).symm))) ≪≫
+        TopCat.KSheaf.stalkIso (orientationRelBoundaryKSheaf k M hf) x :=
   (rfl)
 
 /-- `orientationRelBoundarySheafStalkIso` sends the germ at `x` of a section over `U` to its
@@ -945,8 +986,7 @@ theorem germ_orientationRelBoundarySheafStalkIso_hom (hf : f ≠ 0) (x : M) (U :
   exact (TopCat.Presheaf.germ_eqToHom_stalk_assoc (orientationRelBoundarySheaf_presheaf k M hf)
     U x hx _).trans
     (congrArg _ (TopCat.KSheaf.germ_stalkIso_hom (C := ModuleCat.{w} k)
-      ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
-        TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ x U hx))
+      (orientationRelBoundaryKSheaf k M hf) x U hx))
 
 variable {M} in
 /-- The orientation sheaf of `M` relative to its boundary has zero stalks at the boundary points

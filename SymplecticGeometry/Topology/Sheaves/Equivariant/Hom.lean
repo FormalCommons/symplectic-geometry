@@ -19,7 +19,7 @@ equivariant when the structures are restricted along a monoid hom (`EquivariantS
 or pulled back along an equivariant map (`EquivariantStructure.pullback`). For groups, and maps
 `p : Y ⟶ Y'` and `p' : Y' ⟶ Y''` equivariant along `π : G →* G'` and `π' : G' →* G''`, the
 identification `(p ≫ p')^* F'' ≅ p^* p'^* F''` of the two pullbacks of a `G''`-equivariant sheaf,
-given by Tau Ceti's `CategoryTheory.Functor.sheafPullbackComp'`, is equivariant; the proof checks
+given by `TopCat.Sheaf.pullbackComp`, is equivariant; the proof checks
 this on the images of sections under the units of the pullback adjunctions, through
 `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackComp_inv_app`.
 
@@ -34,8 +34,8 @@ functorial in `φ`.
 * `SymplecticGeometry.EquivariantStructure.IsHom`: a morphism of sheaves is equivariant for two
   equivariant structures, with `IsHom.id`, `IsHom.comp`, `IsHom.inv`, `IsHom.comap`,
   `IsHom.pullback` and its criterion `IsHom.of_comp_pullbackAction` for a morphism between two
-  pullbacks; and `IsHom.sheafPullbackComp'_inv_app` and `IsHom.sheafPullbackComp'_hom_app`
-  for the identification of the pullbacks along two composable equivariant maps, which
+  pullbacks; and `IsHom.pullbackComp_inv_app` and `IsHom.pullbackComp_hom_app` for the
+  identification of the pullbacks along two composable equivariant maps, which
   `EquivariantStructure.comp_apply_eq_comp_comp_apply` shows to compose to an equivariant map.
 * `SymplecticGeometry.EquivariantStructure.invariantPushforwardMap`: the morphism of sheaves of
   invariant sections that an equivariant morphism induces, characterized by its composite with
@@ -293,31 +293,26 @@ private theorem comp_pullbackAction_of_pullbackPushforwardUnit
   exact (congrArg (_ ≫ _ ≫ ·) inner).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _).symm)
 
 /-- The identification `(p ≫ p')^* F'' ≅ p^* p'^* F''` of the two pullbacks of a `G''`-equivariant
-sheaf, the inverse of the isomorphism of `CategoryTheory.Functor.sheafPullbackComp'`, is
-equivariant: from the structure of the pullback along `p ≫ p'`, equivariant along `π' ∘ π`, to
-that of the pullback along `p` of the pullback along `p'`, restricted along `π`. -/
-theorem IsHom.sheafPullbackComp'_inv_app :
+sheaf, the inverse of the isomorphism of `TopCat.Sheaf.pullbackComp`, is equivariant: from the
+structure of the pullback along `p ≫ p'`, equivariant along `π' ∘ π`, to that of the pullback
+along `p` of the pullback along `p'`, restricted along `π`. -/
+theorem IsHom.pullbackComp_inv_app :
     IsHom ((e''.comap (π'.comp π)).pullback (p ≫ p')
         (comp_apply_eq_comp_comp_apply π π' p p' hp hp'))
       (((e''.comap π').pullback p' hp').comap π |>.pullback p hp)
-      ((Functor.sheafPullbackComp' (Opens.mapComp p p').symm A (Opens.grothendieckTopology Y'')
-        (Opens.grothendieckTopology Y') (Opens.grothendieckTopology Y)).inv.app F'') := by
-  have h := Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackComp_inv_app p p' F''
-  rw [Sheaf.pullbackComp_def] at h
-  exact .of_comp_pullbackAction _ hp _ (comp_pullbackAction_of_pullbackPushforwardUnit hp hp' _ h)
+      ((Sheaf.pullbackComp A p p').inv.app F'') :=
+  .of_comp_pullbackAction _ hp _ (comp_pullbackAction_of_pullbackPushforwardUnit hp hp' _
+    (Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackComp_inv_app p p' F''))
 
-/-- The isomorphism `p^* p'^* F'' ≅ (p ≫ p')^* F''` of `CategoryTheory.Functor.sheafPullbackComp'`
-is equivariant: from the structure of the pullback along `p` of the pullback along `p'`,
-restricted along `π`, to that of the pullback along `p ≫ p'`, equivariant along `π' ∘ π`. -/
-theorem IsHom.sheafPullbackComp'_hom_app :
+/-- The isomorphism `p^* p'^* F'' ≅ (p ≫ p')^* F''` of `TopCat.Sheaf.pullbackComp` is
+equivariant: from the structure of the pullback along `p` of the pullback along `p'`, restricted
+along `π`, to that of the pullback along `p ≫ p'`, equivariant along `π' ∘ π`. -/
+theorem IsHom.pullbackComp_hom_app :
     IsHom (((e''.comap π').pullback p' hp').comap π |>.pullback p hp)
       ((e''.comap (π'.comp π)).pullback (p ≫ p')
         (comp_apply_eq_comp_comp_apply π π' p p' hp hp'))
-      ((Functor.sheafPullbackComp' (Opens.mapComp p p').symm A (Opens.grothendieckTopology Y'')
-        (Opens.grothendieckTopology Y') (Opens.grothendieckTopology Y)).hom.app F'') :=
-  IsHom.inv (φ := ((Functor.sheafPullbackComp' (Opens.mapComp p p').symm A
-    (Opens.grothendieckTopology Y'') (Opens.grothendieckTopology Y')
-    (Opens.grothendieckTopology Y)).app F'').symm) (IsHom.sheafPullbackComp'_inv_app hp hp')
+      ((Sheaf.pullbackComp A p p').hom.app F'') :=
+  IsHom.inv (φ := ((Sheaf.pullbackComp A p p').app F'').symm) (IsHom.pullbackComp_inv_app hp hp')
 
 end PullbackComp
 
