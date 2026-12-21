@@ -317,7 +317,7 @@ theorem stalkFunctor_map_pullbackPushforwardBaseChange_app (h : f' ≫ i = i' �
           (specializes_of_eq (by rw [← ConcreteCategory.comp_apply, h,
             ConcreteCategory.comp_apply])) ≫
         G.presheaf.stalkPushforward A i (f' x') := by
-  rw [← Iso.hom_comp_eq]
+  rw [Iso.eq_inv_comp]
   refine Presheaf.stalk_hom_ext _ fun W hW ↦ ?_
   have hx : i' x' ∈ (Opens.map f).obj W := Opens.mem_map.2 hW
   refine (germ_stalkPullbackIso_hom_stalkFunctor_map_pullbackPushforwardBaseChange_app_assoc
@@ -349,8 +349,8 @@ theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app (h : f' ≫ i =
   -- the isomorphisms of stalks are composed through `IsIso.comp_isIso'`: instance search does not
   -- see their composites as isomorphisms
   exact @IsIso.of_isIso_fac_right _ _ _ _ _ _ _ _
-    (IsIso.comp_isIso' (Iso.isIso_hom _) (Iso.isIso_hom _))
-    (IsIso.comp_isIso' (Iso.isIso_hom _) (IsIso.comp_isIso'
+    (IsIso.comp_isIso' (Iso.isIso_hom _) (Iso.isIso_inv _))
+    (IsIso.comp_isIso' (Iso.isIso_inv _) (IsIso.comp_isIso'
       (Iso.isIso_hom _) (Iso.isIso_hom _))) e
 
 /-- The identity law of the base change morphism: for the square `𝟙 Y' ≫ i = i ≫ 𝟙 Y`, the base

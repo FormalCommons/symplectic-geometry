@@ -555,11 +555,11 @@ section ImageVal
 
 variable [IsManifold I ∞ M] {W : Opens M} {V : Opens W}
 
+omit [IsManifold I 1 M] in
 /-- Let `V` be an open subset of an open subset `W` of `M`, and `φ` a smooth form on `V` whose
 exterior derivative is the restriction to `V` of a smooth form `η` on `W`. Then the pullback of
 `φ` along the inverse of `Opens.diffeomorphImageVal V`, a form on the image of `V` in `M`, has as
 exterior derivative the restriction of `η` to that image. -/
-omit [IsManifold I 1 M] in
 theorem SmoothForm.mextDeriv_mpullback_diffeomorphImageVal_symm_eq
     {η : SmoothForm I W F (k + 1)} {φ : SmoothForm I V F k}
     (hφ : mextDeriv φ.val =
