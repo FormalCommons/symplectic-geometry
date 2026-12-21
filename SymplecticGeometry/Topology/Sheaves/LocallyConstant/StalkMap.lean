@@ -37,8 +37,6 @@ sheaves with sheaves of locally constant functions
 
 * `TopCat.isIso_stalkFunctor_map_constantSheaf_map_iff`: the stalk map at any point of the
   morphism of constant sheaves given by `g` is an isomorphism if and only if `g` is.
-* `ModuleCat.isClosedUnderIsomorphisms_finite`: a module isomorphic to a finite one is finite,
-  so a sheaf that is locally constant with a finite value is locally constant of finite type.
 * `CategoryTheory.Sheaf.IsLocallyConstantIn.isIso_stalkFunctor_map_of_mem_closure`: a morphism
   of locally constant sheaves of finite type whose stalk maps are isomorphisms at the points of
   `D` has an isomorphism as its stalk map at each point of the closure of `D`.
@@ -81,20 +79,6 @@ theorem isIso_stalkFunctor_map_constantSheaf_map_iff {M N : ModuleCat.{u} k} (g 
       (ConcreteCategory.isIso_iff_bijective g).symm)
 
 end TopCat
-
-namespace ModuleCat
-
-/-- **Finite modules are closed under isomorphism.** A `k`-module isomorphic to a finite one is
-finite. With `ObjectProperty.isoClosure_le_iff`, it lets a sheaf that is locally constant with a
-finite value be read as locally constant of finite type
-(`CategoryTheory.Sheaf.IsLocallyConstantIn.mono`). -/
-instance isClosedUnderIsomorphisms_finite (k : Type*) [Ring k] :
-    ObjectProperty.IsClosedUnderIsomorphisms fun N : ModuleCat k ↦ Module.Finite k N where
-  of_iso e h :=
-    have := h
-    Module.Finite.equiv e.toLinearEquiv
-
-end ModuleCat
 
 namespace CategoryTheory.Sheaf.IsLocallyConstantIn
 
