@@ -32,9 +32,9 @@ All in the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`:
   bubble tree with any mass gap `η ∈ (0, η₁]`, along a subsequence.
 * `exists_pos_forall_le_exists_isBubbleTree_of_tendsto_setIntegral_ball`: the same at a bubbling
   point of the solutions themselves.
-* `exists_strictMono_exists_le_forall_mem_exists_isBubbleTree_parametric`: given `η₀ > 0`, one
-  subsequence of solutions of a family carries bubble trees at all the points of a finite set of
-  bubbling points, with one mass gap `η ∈ (0, η₀]` for all of them.
+* `exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_parametric`: for every
+  `η ∈ (0, η₁]`, one subsequence of solutions of a family carries bubble trees at all the points
+  of a finite set of bubbling points, with the one mass gap `η` for all of them.
 
 ## Proof
 
@@ -47,8 +47,8 @@ For `η ≤ η₁`, the level at a concentration of a mass `m` is normalised by
 `a = m - min η (m / 2)`, in place of Tau Ceti's `m - min (δ / 2) (m / 2)`: then `m - a ≤ η < δ`,
 and the masses `m' z` of the level satisfy `δ ≤ m' z ≤ a`, hence `η ≤ m' z` and `m' z + η ≤ m`.
 The induction on `⌈m / η⌉` then goes through as in Tau Ceti. For finitely many bubbling points,
-the thresholds `η₁` of the discs about the points are chosen first, and the common gap is the least
-of them and `η₀`.
+the thresholds of the discs about the points are chosen first, before any gap or subsequence, and
+the common threshold is the least of them and `1`.
 
 ## References
 
@@ -225,14 +225,14 @@ theorem exists_pos_forall_le_exists_isBubbleTree_of_tendsto_setIntegral_ball
 /-- **Bubble trees with one small mass gap at all the bubbling points at once, for a family of
 data.** Under the hypotheses of
 `TauCeti.SmoothTwoForm.IsNondegenerate.exists_strictMono_forall_mem_exists_isBubbleTree_parametric`,
-for every `η₀ > 0` there are one subsequence `φ` and one mass gap `η` with `0 < η ≤ η₀` such that
-every point `z` of the finite set `Z` of bubbling points carries a bubble tree of mass `m z` with
-mass gap `η`, for the structure `J₀ = J_{p₀}(z, ·)` frozen at `z` and the energies of the data at
-the parameters `p_{φ n}`.
+there is `η₁ > 0` such that for every `η` with `0 < η ≤ η₁` there is one subsequence `φ` along
+which every point `z` of the finite set `Z` of bubbling points carries a bubble tree of mass `m z`
+with mass gap `η`, for the structure `J₀ = J_{p₀}(z, ·)` frozen at `z` and the energies of the data
+at the parameters `p_{φ n}`.
 
 Tau Ceti's theorem gives a gap at each point, which depends on the point and is not bounded
-by a given `η₀`. -/
-theorem exists_strictMono_exists_le_forall_mem_exists_isBubbleTree_parametric
+by a given threshold. -/
+theorem exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_parametric
     (hω : ω.IsNondegenerate)
     (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x) (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))}
     {C : Set P} {p₀ : P} {U : Set (ℝ × ℝ)} (hW : IsOpen W) (hC : C ∈ 𝓝 p₀) (hU : IsOpen U)
@@ -260,8 +260,8 @@ theorem exists_strictMono_exists_le_forall_mem_exists_isBubbleTree_parametric
     (hm : ∀ z ∈ Z, ∀ᶠ r in 𝓝[>] 0, Tendsto (fun n ↦ ∫ y in ball z r,
       ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) y) atTop
       (𝓝 (m z + ∫ y in ball z r \ {z}, f y)))
-    (hm₀ : ∀ z ∈ Z, 0 < m z) {η₀ : ℝ} (hη₀ : 0 < η₀) :
-    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ η, 0 < η ∧ η ≤ η₀ ∧ ∀ z ∈ Z,
+    (hm₀ : ∀ z ∈ Z, 0 < m z) :
+    ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, 0 < η → η ≤ η₁ → ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ z ∈ Z,
       ∃ J₀ : SmoothAlmostComplexStructure I M, (∀ x v, J p₀ z x v = J₀ x v) ∧
         IsBubbleTree ω (fun n ↦ Ks (p (φ n))) (fun n ↦ Kt (p (φ n))) J₀ e η (u ∘ φ) (fun _ ↦ 0)
           (fun _ ↦ 1) z (m z) := by
@@ -304,21 +304,21 @@ theorem exists_strictMono_exists_le_forall_mem_exists_isBubbleTree_parametric
       (fun n ↦ (hint (ψ n)).mono_set hBU) (fun n ↦ hA ⟨n, rfl⟩) (hp.comp hψ.tendsto_atTop)
       (hf.mono_set hBZ) ((hm z hz).mono fun r hr ↦ hr.comp hψ.tendsto_atTop) (hm₀ z hz)
   choose η₁ hη₁ hT using hpt
-  -- The common gap: the least of `η₀` and the thresholds of the points of `Z`.
-  set η := Z.fold min η₀ η₁
-  have hη : 0 < η := (Finset.lt_fold_min _).2 ⟨hη₀, fun z _ ↦ hη₁ z⟩
-  have hηle : η ≤ η₀ ∧ ∀ z ∈ Z, η ≤ η₁ z := (Finset.le_fold_min _).1 le_rfl
+  -- The common threshold: the least of `1` and the thresholds of the points of `Z`.
+  refine ⟨Z.fold min 1 η₁, (Finset.lt_fold_min _).2 ⟨one_pos, fun z _ ↦ hη₁ z⟩,
+    fun η hη hηle ↦ ?_⟩
+  have hηZ (z : ℝ × ℝ) (hz : z ∈ Z) : η ≤ η₁ z := ((Finset.le_fold_min _).1 hηle).2 z hz
   obtain ⟨φ, hφ, hφT⟩ := extraction_forall_mem_finset (s := Z)
     (P := fun z ψ ↦ ∃ J₀ : SmoothAlmostComplexStructure I M, (∀ x v, J p₀ z x v = J₀ x v) ∧
       IsBubbleTree ω (fun n ↦ Ks (p (ψ n))) (fun n ↦ Kt (p (ψ n))) J₀ e η (u ∘ ψ) (fun _ ↦ 0)
         (fun _ ↦ 1) z (m z))
     (fun z hz ψ hψ ↦ by
       obtain ⟨J₀, hJ₀z, htree⟩ := hT z hz
-      obtain ⟨ψ', hψ', hT'⟩ := htree hη (hηle.2 z hz) ψ hψ
+      obtain ⟨ψ', hψ', hT'⟩ := htree hη (hηZ z hz) ψ hψ
       exact ⟨ψ', hψ', J₀, hJ₀z, hT'⟩)
     -- Bubble trees pass to subsequences.
     fun z _ ψ ψ' hψ' ⟨J₀, hJ₀z, hT'⟩ ↦ ⟨J₀, hJ₀z, hT'.comp_strictMono hψ'⟩
-  exact ⟨φ, hφ, η, hη, hηle.1, hφT⟩
+  exact ⟨φ, hφ, hφT⟩
 
 end TauCeti.SmoothTwoForm.IsNondegenerate
 
