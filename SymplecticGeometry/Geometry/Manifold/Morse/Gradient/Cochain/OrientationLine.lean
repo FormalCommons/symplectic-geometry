@@ -136,7 +136,7 @@ theorem unstableTangent_eq_unstableSubspace {p : M}
     (by simpa using hρ) (map_zero P)
   rw [hqs, hmf, ContinuousLinearMap.coe_id] at h
   rw [unstableTangent_def, ← ContinuousLinearMap.ker_eq_unstableSubspace_of_exponential_bounds
-    (by exact_mod_cast hα) hP hAP hs hu]
+    hα hP hAP hs hu]
   -- The tangent spaces of `M` at `p` and of `E` at `q p` are `E`, so `comap_id` applies.
   exact h.trans (Submodule.comap_id _)
 
