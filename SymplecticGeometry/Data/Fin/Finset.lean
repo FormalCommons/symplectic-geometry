@@ -36,6 +36,9 @@ and the insertion of a new position `k : Fin (n + 1)` along `k.succAbove`.
 * `Finset.sum_subtype_card_insert_map_succAboveEmb`, `Finset.sum_subtype_card_map_succAboveEmb`:
   sums over the sets of a given number of positions of `Fin (n + 1)` that contain `k`, or do not,
   as sums over sets of positions of `Fin n`.
+* `Finset.sum_filter_subtype_card_insert_map_succAboveEmb`,
+  `Finset.sum_filter_subtype_card_map_succAboveEmb`: the same, for a summand that may use the
+  number of positions of its set.
 -/
 
 public section
@@ -117,14 +120,16 @@ theorem card_preimage_succAbove (s : Finset (Fin (n + 1))) {k : Fin (n + 1)} (hk
     #(s.preimage k.succAbove (Fin.succAbove_right_injective.injOn)) = #s :=
   card_preimage_of_subset_range _ fun x hx ↦ by simpa using ne_of_mem_of_not_mem hx hk
 
-/-- A sum over the sets of `p + 1` positions of `Fin (n + 1)` that contain `k` is a sum over the
-sets of `p` positions of `Fin n`, with `k` inserted along `k.succAbove`. -/
-theorem sum_subtype_card_insert_map_succAboveEmb {M : Type*} [AddCommMonoid M] {p : ℕ}
-    (k : Fin (n + 1)) (g : Finset (Fin (n + 1)) → M) :
-    ∑ c : {c : Finset (Fin n) // #c = p}, g (insert k (c.val.map k.succAboveEmb)) =
-      ∑ c : {c : Finset (Fin (n + 1)) // #c = p + 1}, if k ∈ c.val then g c.val else 0 := by
-  rw [sum_ite, sum_const_zero, add_zero]
-  refine sum_bij (fun c _ ↦ ⟨_, by rw [card_insert_map_succAboveEmb, c.property]⟩)
+/-- A sum over the sets of `p + 1` positions of `Fin (n + 1)` that contain `k`, of a summand that
+may use the number of positions, is a sum over the sets of `p` positions of `Fin n`, with `k`
+inserted along `k.succAbove`. -/
+theorem sum_filter_subtype_card_insert_map_succAboveEmb {M : Type*} [AddCommMonoid M] {p : ℕ}
+    (k : Fin (n + 1)) (g : {c : Finset (Fin (n + 1)) // #c = p + 1} → M) :
+    ∑ c : {c : Finset (Fin n) // #c = p}, g ⟨insert k (c.val.map k.succAboveEmb),
+        (card_insert_map_succAboveEmb c.val k).trans (congrArg (· + 1) c.property)⟩ =
+      ∑ c : {c : Finset (Fin (n + 1)) // #c = p + 1} with k ∈ c.val, g c := by
+  refine sum_bij (fun c _ ↦ ⟨_, (card_insert_map_succAboveEmb c.val k).trans
+      (congrArg (· + 1) c.property)⟩)
     (fun c _ ↦ by simp) (fun c _ d _ e ↦ Subtype.ext ?_) (fun c hc ↦ ?_) (fun _ _ ↦ rfl)
   · exact insert_map_succAboveEmb_injective k (congrArg Subtype.val e)
   · have e := insert_map_preimage_succAbove c.val (mem_filter.1 hc).2
@@ -134,19 +139,38 @@ theorem sum_subtype_card_insert_map_succAboveEmb {M : Type*} [AddCommMonoid M] {
     exact ⟨⟨c.val.preimage k.succAbove Fin.succAbove_right_injective.injOn,
       (Nat.succ_injective hcard).symm⟩, mem_univ _, Subtype.ext e⟩
 
-/-- A sum over the sets of `p` positions of `Fin (n + 1)` that do not contain `k` is a sum over
-the sets of `p` positions of `Fin n`, moved along `k.succAbove`. -/
-theorem sum_subtype_card_map_succAboveEmb {M : Type*} [AddCommMonoid M] {p : ℕ}
+/-- A sum over the sets of `p + 1` positions of `Fin (n + 1)` that contain `k` is a sum over the
+sets of `p` positions of `Fin n`, with `k` inserted along `k.succAbove`. -/
+theorem sum_subtype_card_insert_map_succAboveEmb {M : Type*} [AddCommMonoid M] {p : ℕ}
     (k : Fin (n + 1)) (g : Finset (Fin (n + 1)) → M) :
-    ∑ c : {c : Finset (Fin n) // #c = p}, g (c.val.map k.succAboveEmb) =
-      ∑ c : {c : Finset (Fin (n + 1)) // #c = p}, if k ∈ c.val then 0 else g c.val := by
-  rw [sum_ite, sum_const_zero, zero_add]
+    ∑ c : {c : Finset (Fin n) // #c = p}, g (insert k (c.val.map k.succAboveEmb)) =
+      ∑ c : {c : Finset (Fin (n + 1)) // #c = p + 1}, if k ∈ c.val then g c.val else 0 := by
+  rw [← sum_filter]
+  exact sum_filter_subtype_card_insert_map_succAboveEmb k (g ·.val)
+
+/-- A sum over the sets of `p` positions of `Fin (n + 1)` that do not contain `k`, of a summand
+that may use the number of positions, is a sum over the sets of `p` positions of `Fin n`, moved
+along `k.succAbove`. -/
+theorem sum_filter_subtype_card_map_succAboveEmb {M : Type*} [AddCommMonoid M] {p : ℕ}
+    (k : Fin (n + 1)) (g : {c : Finset (Fin (n + 1)) // #c = p} → M) :
+    ∑ c : {c : Finset (Fin n) // #c = p},
+        g ⟨c.val.map k.succAboveEmb, (card_map _).trans c.property⟩ =
+      ∑ c : {c : Finset (Fin (n + 1)) // #c = p} with k ∉ c.val, g c := by
   refine sum_bij (fun c _ ↦ ⟨c.val.map k.succAboveEmb, (card_map _).trans c.property⟩)
     (fun c _ ↦ by simp) (fun c _ d _ e ↦ Subtype.ext ?_) (fun c hc ↦ ?_) (fun _ _ ↦ rfl)
   · exact map_injective _ (congrArg Subtype.val e)
   · have hk : k ∉ c.val := (mem_filter.1 hc).2
     exact ⟨⟨_, (card_preimage_succAbove c.val hk).trans c.property⟩, mem_univ _,
       Subtype.ext (map_preimage_succAbove c.val hk)⟩
+
+/-- A sum over the sets of `p` positions of `Fin (n + 1)` that do not contain `k` is a sum over
+the sets of `p` positions of `Fin n`, moved along `k.succAbove`. -/
+theorem sum_subtype_card_map_succAboveEmb {M : Type*} [AddCommMonoid M] {p : ℕ}
+    (k : Fin (n + 1)) (g : Finset (Fin (n + 1)) → M) :
+    ∑ c : {c : Finset (Fin n) // #c = p}, g (c.val.map k.succAboveEmb) =
+      ∑ c : {c : Finset (Fin (n + 1)) // #c = p}, if k ∈ c.val then 0 else g c.val := by
+  rw [sum_filter_subtype_card_map_succAboveEmb k (g ·.val), sum_filter]
+  exact sum_congr rfl fun _ _ ↦ ite_not _ _ _
 
 end Finset
 
