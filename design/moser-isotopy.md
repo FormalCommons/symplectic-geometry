@@ -107,7 +107,7 @@ change different lines.
 | File | Contents | Issue |
 |---|---|---|
 | `Geometry/Manifold/ContMDiffMap/Basic.lean` | `ContMDiffMap.comp_mk_apply`, the `@[simp]` value of `g.comp ⟨f, hf⟩` at a point | — |
-| `Geometry/Manifold/DifferentialForm/Opens.lean` | restriction of forms along `Subtype.val` to an open subset: surjectivity, regularity, and the exterior derivative; the pull-back of restricted forms along a partial diffeomorphism of open subsets, read in the ambient manifolds as a diffeomorphism between its source and its target (`PartialDiffeomorph.mpullback_toDiffeomorphSourceTarget_liftOpens`) | — |
+| `Geometry/Manifold/DifferentialForm/Opens.lean` | restriction of forms along `Subtype.val` to an open subset: surjectivity, regularity, and the exterior derivative | — |
 | `Geometry/Manifold/DifferentialForm/Pullback/Family.lean` | the slices of a reparametrized segment of forms (`SmoothForm.lineMapFamily`), for the underlying rough forms; the slices of a pullback along `Prod.map c f` | — |
 | `Geometry/Manifold/DifferentialForm/Smooth.lean` | `TauCeti.SmoothForm.bilinFormAt` of sums, real multiples, zero, negatives and differences of two-forms; `TauCeti.SmoothForm.funSMulₗ` under sums and constants of functions and under pullback | — |
 | `Geometry/Manifold/LocalDiffeomorph/MFDeriv.lean` | the differential of the inverse of a partial diffeomorphism at a point of its target, as a continuous linear equivalence (`PartialDiffeomorph.mfderivSymmEquiv`) | 5 |
@@ -115,7 +115,6 @@ change different lines.
 | `Geometry/Symplectic/Manifold/Darboux.lean` | Darboux charts followed by linear symplectomorphisms, symplectic transitions | 5 |
 | `Geometry/Symplectic/Manifold/Family.lean` | openness of nondegeneracy for families and segments of two-forms | 1 |
 | `Geometry/Symplectic/Manifold/Flat.lean` | inverse flat maps of covector fields smooth only near a set | 1 |
-| `Geometry/Symplectic/Manifold/TwoForm.lean` | a smooth map whose differential at a point is a linear symplectomorphism for two nondegenerate two-forms pulls the second back to the first at that point (`TauCeti.SmoothTwoForm.coe_mpullback_apply_eq_of_mfderiv_eq`) | — |
 | `Geometry/Symplectic/Moser/Field.lean` | `moserField`, the cut-off Moser field of a family of two-forms | 3 |
 | `Geometry/Symplectic/Moser/Isotopy.lean` | the Moser isotopy fixing a compact submanifold, the milestone | 4 |
 | `Geometry/Symplectic/Moser/Stability.lean` | Moser stability, the milestone | 6 |
@@ -178,29 +177,13 @@ import it. It imports `Geometry/Manifold/ContMDiffMap/Basic.lean` for
 ### `Geometry/Manifold/DifferentialForm/Opens.lean`
 
 The file has the name of Tau Ceti's file with `mpullback_liftOpens_apply_coe`.
-It has `PartialDiffeomorph.mpullback_toDiffeomorphSourceTarget_liftOpens`:
-for `Φ : PartialDiffeomorph I I' U V ∞` between open subsets, if `Φ` pulls
-the restriction of `σ` to `V` back to `τ` at every point of its source, then
-`(Φ.liftOpens hU).toDiffeomorphSourceTarget` pulls the restriction of `σ`
-to its target back to the restriction of `τ` to its source, as smooth forms.
-The neighbourhood theorems may end with it.
-
-It also gives the `Subtype.val` counterparts of the Tau Ceti file's
+It gives the `Subtype.val` counterparts of the Tau Ceti file's
 `Opens.inclusion` lemmas, in the namespace `TauCeti`:
 `mpullback_subtypeVal_surjective`, `contMDiffAt_mpullback_subtypeVal_iff`,
 `RoughForm.inChartAt_mpullback_subtypeVal_eventuallyEq` and
 `mpullback_subtypeVal_mextDeriv`, the last with no regularity hypothesis.
 `RelativePoincare.lean` uses them. The file is about forms in general, so any
 part may import it.
-
-### `Geometry/Symplectic/Manifold/TwoForm.lean`
-
-The file has the name of Tau Ceti's file that defines
-`IsNondegenerate.symplecticFormAt`. It has
-`TauCeti.SmoothTwoForm.coe_mpullback_apply_eq_of_mfderiv_eq`: for a smooth
-`f` with `f x₀ = x₁` and `mfderiv I₀ I₁ f x₀ = A`, `A` a linear
-symplectomorphism for `hω₀.symplecticFormAt x₀` and `hω₁.symplecticFormAt x₁`,
-`(SmoothForm.mpullback f hf ω₁).val x₀ = ω₀.val x₀`.
 
 ### `Geometry/Manifold/TubularNeighborhood/RelativePoincare.lean`
 

@@ -541,9 +541,11 @@ both for an empty `Q`, with `Subsingleton.elim` for the restricted forms.
 The second half of the common step of `DESIGN.md`. Namespace
 `TauCeti.SmoothEmbedding`. It imports `MFDeriv.lean`.
 
-- `exists_symplectomorphism_opens_mfderiv_eq`: the same for symplectic
-  `ω₀`, `ω₁`, and each `A q` a linear
-  symplectomorphism, now with `ψ` also pulling the restriction of `ω₁` back
+- `exists_symplectomorphism_opens_mfderiv_eq`: the same for closed
+  `ω₀`, `ω₁`, with `ω₀` nondegenerate at each `f₀ q`, and each `A q`
+  carrying `ω₁` to `ω₀`
+  (`ω₁.eval₂ (f₁ q) (A q v) (A q w) = ω₀.eval₂ (f₀ q) v w`), now with `ψ`
+  also pulling the restriction of `ω₁` back
   to that of `ω₀` (in the form of `exists_diffeomorph_opens_of_eq_along`).
   Route: the first theorem gives `ψ'`, with `ψ'^*ω₁` and `ω₀` equal on
   $TM_0$ along `f₀`. Read through `liftOpens` as a partial

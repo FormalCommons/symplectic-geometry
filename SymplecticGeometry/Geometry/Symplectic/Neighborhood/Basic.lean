@@ -231,7 +231,9 @@ theorem exists_symplectomorphism_opens_of_mpullback_eq [SecondCountableTopology 
   obtain ⟨A, hA, hAf, hAω, hAL⟩ :=
     exists_symplectomorphism_extension f₀ f₁ hω₀ hω₁ hσ hk hdim L hLs hL hLω
   obtain ⟨U₀, U₁, ψ, hψ, hψω⟩ :=
-    exists_symplectomorphism_opens_mfderiv_eq f₀ f₁ hω₀ hω₁ A hA hAf hAω
+    exists_symplectomorphism_opens_mfderiv_eq f₀ f₁ hω₀.isClosed
+      (fun q ↦ hω₀.isNondegenerate.nondegenerate_bilinFormAt _) hω₁.isClosed A hA hAf
+      fun q v w ↦ by simpa using (hAω q).apply v w
   refine ⟨U₀, U₁, ψ, fun q ↦ ?_, hψω⟩
   obtain ⟨h, hf, hd⟩ := hψ q
   -- `dψ` at `f₀ q` is `A q`; its tangent spaces are those of `M₀` and `M₁` at `f₀ q`, `f₁ q`.
