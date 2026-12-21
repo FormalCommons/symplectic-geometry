@@ -111,9 +111,9 @@ in the balls of radius `δ₁`:
   exit lies in the slice of `s` and its second component `w'` has norm at most `δ₁`, then it is
   the point `(Γ τ p s w', w')` of the disc of `s`;
 * for `τ > 0`, the point `B'.q.symm (Γ τ p s w + w)` is `φ T` of an exit
-  `B.q.symm (B.addL (h p τ v, v))`, `‖v‖ ≤ δ`, of box `c`, and that exit is the point at time
-  `-log τ` of the orbit from a point `B.q.symm (B.addL (γ p w₀, w₀))`, `‖w₀‖ ≤ ρ₀`, of the
-  entrance disc of `p`, an orbit that stays in the box `B.q.symm (B.addL y)`,
+  `B.read (h p τ v, v)`, `‖v‖ ≤ δ`, of box `c`, and that exit is the point at time
+  `-log τ` of the orbit from a point `B.read (γ p w₀, w₀)`, `‖w₀‖ ≤ ρ₀`, of the
+  entrance disc of `p`, an orbit that stays in the box `B.read y`,
   `‖y.1‖, ‖y.2‖ ≤ δ`, over `[0, -log τ]`;
 * at `τ = 0`, `Γ 0 p` does not depend on `p ∈ Q`, the points `B'.q.symm (Γ 0 p s w + w)` lie in
   the unstable set of `c`, and `B'.q.symm (Γ 0 p s 0)` lies in the stable set of `c'`; moreover
@@ -142,15 +142,9 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
       ∃ w ∈ closedBall (0 : B.unstable) ρ₀,
         (∀ u ∈ Icc 0 (-Real.log τ),
           Φ u (γ p w, w) ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ ∧
-          negGradientFlow g hf u (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-              ((γ p w : TangentSpace 𝓘(ℝ, E) c) + w))) ∈ B.q.source ∧
-          negGradientFlow g hf u (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-              ((γ p w : TangentSpace 𝓘(ℝ, E) c) + w))) =
-            B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-              (((Φ u (γ p w, w)).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ u (γ p w, w)).2))) ∧
-        negGradientFlow g hf (-Real.log τ) (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-            ((γ p w : TangentSpace 𝓘(ℝ, E) c) + w))) =
-          B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c ((h p τ v : TangentSpace 𝓘(ℝ, E) c) + v)))
+          negGradientFlow g hf u (B.read (γ p w, w)) ∈ B.q.source ∧
+          negGradientFlow g hf u (B.read (γ p w, w)) = B.read (Φ u (γ p w, w))) ∧
+        negGradientFlow g hf (-Real.log τ) (B.read (γ p w, w)) = B.read (h p τ v, v))
     {z : B.unstable} (hzδ : ‖z‖ < δ) (hzρ : ‖(B.unstableEquivKer z : E)‖ < ρ)
     {z' : E} (hz' : ‖z'‖ < ρ') (hPz' : z' ∈ range B'.P) {T : ℝ}
     (hT : negGradientFlow g hf T (B.q.symm (B.unstableEquivKer z)) = B'.q.symm z')
@@ -192,10 +186,10 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
         ∃ v ∈ closedBall (0 : B.unstable) δ, ∃ w₀ ∈ closedBall (0 : B.unstable) ρ₀,
           (∀ u ∈ Icc 0 (-Real.log τ),
             ∃ y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
-              negGradientFlow g hf u (B.q.symm (B.addL (γ p w₀, w₀))) = B.q.symm (B.addL y)) ∧
-          negGradientFlow g hf (-Real.log τ) (B.q.symm (B.addL (γ p w₀, w₀))) =
-            B.q.symm (B.addL (h p τ v, v)) ∧
-          negGradientFlow g hf T (B.q.symm (B.addL (h p τ v, v))) =
+              negGradientFlow g hf u (B.read (γ p w₀, w₀)) = B.read y) ∧
+          negGradientFlow g hf (-Real.log τ) (B.read (γ p w₀, w₀)) =
+            B.read (h p τ v, v) ∧
+          negGradientFlow g hf T (B.read (h p τ v, v)) =
             B'.q.symm ((Γ τ p s w : E) + w)) ∧
       (∀ p ∈ Q, ∀ p' ∈ Q, Γ 0 p = Γ 0 p') ∧
       (∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
@@ -273,9 +267,7 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
   have huR : u ∈ closedBall (e z) R := closedBall_subset_closedBall hρ₁R hu
   obtain ⟨w₀, hw₀, hseg, hend⟩ := hexit p hp τ ⟨hτ.1, hτ.2.trans (min_le_right _ _)⟩ (e.symm u)
     (hmaps huR)
-  refine ⟨e.symm u, hmaps huR, w₀, hw₀, fun t ht ↦ ⟨_, (hseg t ht).1, ?_⟩, ?_, ?_⟩
-  · simpa only [NegGradientBoxChart.addL_apply] using (hseg t ht).2.2
-  · simpa only [NegGradientBoxChart.addL_apply] using hend
+  refine ⟨e.symm u, hmaps huR, w₀, hw₀, fun t ht ↦ ⟨_, (hseg t ht).1, (hseg t ht).2.2⟩, hend, ?_⟩
   · -- The exit over `e.symm u` is `k τ p u + u` in `E`, and `Ψ` sends it to the disc point.
     have hadd : B.addL (h p τ (e.symm u), e.symm u) = (k τ p u : E) + u := by
       rw [NegGradientBoxChart.addL_apply_eq_add]
@@ -296,7 +288,7 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
             rw [add_sub_assoc]; exact norm_add_le _ _
         _ ≤ r / 4 + r / 2 := add_le_add (by simpa using hsmallk) hu'
         _ < r := by linarith
-    rw [hadd, ← hFu]
+    rw [NegGradientBoxChart.read_def, hadd, ← hFu]
     exact (B'.q.left_inv (hrN hmem)).symm
 
 end SymplecticGeometry

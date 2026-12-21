@@ -93,16 +93,16 @@ theorem exists_forall_lipschitzOnWith_levelCrossingTimes (a a' : ℝ) :
     ∀ (X : Type*) [TopologicalSpace X] (Q : Set X) (γ : X → B.stable) (η : X → B.unstable),
       IsCompact Q → ContinuousOn γ Q → ContinuousOn η Q →
       (∀ p ∈ Q, B.addL (γ p, 0) ∈ B.q.target) → (∀ p ∈ Q, B.addL (0, η p) ∈ B.q.target) →
-      (∀ p ∈ Q, B.q.symm (B.addL (γ p, 0)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
-        ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (γ p, 0)))) = a) →
-      (∀ p ∈ Q, B.q.symm (B.addL (0, η p)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
-        ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (0, η p)))) = a') →
+      (∀ p ∈ Q, B.read (γ p, 0) ∉ criticalPoints 𝓘(ℝ, E) f ∧
+        ∃ u, f (negGradientFlow g hf u (B.read (γ p, 0))) = a) →
+      (∀ p ∈ Q, B.read (0, η p) ∉ criticalPoints 𝓘(ℝ, E) f ∧
+        ∃ u, f (negGradientFlow g hf u (B.read (0, η p))) = a') →
       ∃ C : ℝ≥0, ∃ ρ > 0, ∀ p ∈ Q,
         LipschitzOnWith C
-          (fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x)))
+          (fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a (B.read x))
           (closedBall (γ p, 0) ρ) ∧
         LipschitzOnWith C
-          (fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.q.symm (B.addL x)))
+          (fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.read x))
           (closedBall (0, η p) ρ) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   intro X _ Q γ η hQ hγ hη hγt hηt hin hout
@@ -166,17 +166,17 @@ theorem eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPair
         (∀ p ∈ Q, MapsTo (η p) (closedBall 0 ρ₀') (closedBall 0 δ)) →
         (∀ z ∈ closedBall (0 : B.stable) ρ₀', ContinuousOn (fun p ↦ η p z) Q) →
         ∀ a a' : ℝ,
-        (∀ p ∈ Q, B.q.symm (B.addL (γ p 0, 0)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
-          ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (γ p 0, 0)))) = a) →
-        (∀ p ∈ Q, B.q.symm (B.addL (0, η p 0)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
-          ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (0, η p 0)))) = a') →
+        (∀ p ∈ Q, B.read (γ p 0, 0) ∉ criticalPoints 𝓘(ℝ, E) f ∧
+          ∃ u, f (negGradientFlow g hf u (B.read (γ p 0, 0))) = a) →
+        (∀ p ∈ Q, B.read (0, η p 0) ∉ criticalPoints 𝓘(ℝ, E) f ∧
+          ∃ u, f (negGradientFlow g hf u (B.read (0, η p 0))) = a') →
         ∀ θ : ℝ, 0 < θ → ∃ T₀ : ℝ, ∀ p ∈ Q, ∀ s ≥ T₀, ∀ t ≥ T₀,
           ∀ x ∈ boxGluingPairs Φ δ ρ₀ ρ₀' {s} (γ p) (η p),
           ∀ y ∈ boxGluingPairs Φ δ ρ₀ ρ₀' {t} (γ p) (η p),
-            |(t + Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.q.symm (B.addL y.2)) -
-                Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL y.1))) -
-              (s + Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.q.symm (B.addL x.2)) -
-                Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x.1))) -
+            |(t + Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.read y.2) -
+                Flow.levelCrossingTime (negGradientFlow g hf) f a (B.read y.1)) -
+              (s + Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.read x.2) -
+                Flow.levelCrossingTime (negGradientFlow g hf) f a (B.read x.1)) -
               (t - s)| ≤ θ * |t - s| := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨K, r₁, hr₁, hK⟩ := exists_norm_sub_le_comp_negGradientFlow_comp_symm g hf hc B
@@ -188,9 +188,9 @@ theorem eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPair
   -- The crossing times read in the chart, and one Lipschitz constant and radius around the ends
   -- of all broken pairs.
   set ℓ : B.stable × B.unstable → ℝ := fun x ↦
-    Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x))
+    Flow.levelCrossingTime (negGradientFlow g hf) f a (B.read x)
   set ℓ' : B.stable × B.unstable → ℝ := fun x ↦
-    Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.q.symm (B.addL x))
+    Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.read x)
   have h0ρ₀ : (0 : B.unstable) ∈ closedBall 0 ρ₀ := mem_closedBall_self hρ₀.le
   have h0ρ₀' : (0 : B.stable) ∈ closedBall 0 ρ₀' := mem_closedBall_self hρ₀'.le
   obtain ⟨C, ρ, hρ, hC⟩ := B.exists_forall_lipschitzOnWith_levelCrossingTimes
@@ -237,18 +237,18 @@ theorem eventually_exists_continuousOn_sub_and_abs_le_of_mem_boxGluingPairs :
         (∀ p ∈ Q, MapsTo (η p) (closedBall 0 ρ₀') (closedBall 0 δ)) →
         ContinuousOn (fun p ↦ η p 0) Q →
         ∀ a a' : ℝ,
-        (∀ p ∈ Q, B.q.symm (B.addL (γ p 0, 0)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
-          ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (γ p 0, 0)))) = a) →
-        (∀ p ∈ Q, B.q.symm (B.addL (0, η p 0)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
-          ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (0, η p 0)))) = a') →
+        (∀ p ∈ Q, B.read (γ p 0, 0) ∉ criticalPoints 𝓘(ℝ, E) f ∧
+          ∃ u, f (negGradientFlow g hf u (B.read (γ p 0, 0))) = a) →
+        (∀ p ∈ Q, B.read (0, η p 0) ∉ criticalPoints 𝓘(ℝ, E) f ∧
+          ∃ u, f (negGradientFlow g hf u (B.read (0, η p 0))) = a') →
         ∃ T₁ R : ℝ,
           ContinuousOn (fun x : (B.stable × B.unstable) × (B.stable × B.unstable) ↦
-              Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.q.symm (B.addL x.2)) -
-                Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x.1)))
+              Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.read x.2) -
+                Flow.levelCrossingTime (negGradientFlow g hf) f a (B.read x.1))
             (⋃ p ∈ Q, boxGluingPairs Φ δ ρ₀ ρ₀' (Ici T₁) (γ p) (η p)) ∧
           ∀ x ∈ ⋃ p ∈ Q, boxGluingPairs Φ δ ρ₀ ρ₀' (Ici T₁) (γ p) (η p),
-            |Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.q.symm (B.addL x.2)) -
-                Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x.1))| ≤
+            |Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.read x.2) -
+                Flow.levelCrossingTime (negGradientFlow g hf) f a (B.read x.1)| ≤
               R := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   filter_upwards [B.eventually_addL_mem_target] with δ hδt Φ hΦ k ε T hΦ₁ m hk hm hmε L ρ₀ hρ₀
