@@ -35,31 +35,28 @@ the place of that derivative.
 * `SymplecticGeometry.exists_forall_lipschitzOnWith_of_image_closedBall_eq`: for long transit
   times, a map whose graph over the ball is the set of exits of an entrance disc is `δ`-Lipschitz
   with sup norm at most `δ`, uniformly in the disc.
-* `SymplecticGeometry.eventually_forall_lipschitzOnWith_of_image_closedBall_eq`: maps `h p τ` with
-  `h p 0 = 0` whose graphs are the sets of exits of a family of entrance discs at the transit times
-  `-log τ`, `0 < τ ≤ e ^ (-T)`, are `δ`-Lipschitz with sup norm at most `δ` for all `τ ≥ 0` near
-  `0`, uniformly in the disc.
+* `SymplecticGeometry.eventuallyFlatOn_of_image_closedBall_eq`: maps `h p τ` with `h p 0 = 0`
+  whose graphs are the sets of exits of a family of entrance discs at the transit times `-log τ`,
+  `0 < τ ≤ e ^ (-T)`, become flat as `τ → 0⁺` (`SymplecticGeometry.EventuallyFlatOn`): for every
+  `δ > 0` they are `δ`-Lipschitz with sup norm at most `δ` for all `τ ≥ 0` near `0`, uniformly in
+  the disc.
 * `SymplecticGeometry.norm_sub_le_of_image_closedBall_eq`: if the time-`h` maps move a point
   `(x, y)` of the box by `O(h)` in `Eᵤ` and by `O(h ‖x‖)` in `Eₛ`, a `δ`-flat graph of exits moves
   by at most `2 * K * δ * h` when the transit time grows by `h ≤ 1`.
 * `SymplecticGeometry.exists_forall_norm_sub_le_mul_of_image_closedBall_eq`: if the time-`h` maps
   move a point `(x, y)` of the box by `O(h)` in `Eᵤ` and by `O(h ‖x‖)` in `Eₛ`, then for long
   transit times the graph of exits moves by at most `η * h` when the transit time grows by `h ≤ 1`.
+* `SymplecticGeometry.IsBoxExitGraphs`: maps `h p τ`, for `p` in a set of members, that are flat
+  near `τ = 0` uniformly in `p`, jointly continuous in `(τ, p, z)`, and whose graphs are the sets
+  of exits of a family of entrance discs.
 * `SymplecticGeometry.exists_continuousOn_pairs_and_graph_eq_exits`: the orbit segments from a
   continuous family of entrance discs to a free exit point, as pairs of points chosen continuously
-  in the transit time, the disc and the exit coordinate, with the broken pairs at `τ = 0`. For
-  `p ∈ Q` and `0 < τ ≤ e ^ (-T)`, their exits form the graph `{(h p τ z, z)}` of the set
-  `boxExits` over the ball of `Eᵤ`, where the exit coordinate `h` vanishes at `τ = 0`, is
-  continuous on `([0, e ^ (-T)] × Q) × closedBall 0 r`, and for every `δ > 0` and all `τ ≥ 0`
-  near `0` makes `h p τ` `δ`-Lipschitz with sup norm at most `δ`, uniformly in `p ∈ Q`.
+  in the transit time, the disc and the exit coordinate, with the broken pairs at `τ = 0`. Their
+  exit coordinates `h p τ` vanish at `τ = 0` and are exit graphs of the box
+  (`SymplecticGeometry.IsBoxExitGraphs`).
 * `SymplecticGeometry.snd_eq_of_mem_boxGluingPairs_of_image_closedBall_eq`: the exit point of a
   glued pair of transit time `t` lies on any graph over the ball of `Eᵤ` that is the set of exits of
   the entrance disc at that transit time.
-* `SymplecticGeometry.IsBoxExitGraphs`: maps `h p τ`, for `p` in a set of members, that are flat
-  near `τ = 0` uniformly in `p`, jointly continuous in `(τ, p, z)`, and whose graphs are the sets
-  of exits of a family of entrance discs: the three properties of `h` that
-  `SymplecticGeometry.exists_continuousOn_pairs_and_graph_eq_exits` gives, as one predicate for the
-  results that take such maps or give them.
 
 ## Implementation notes
 
@@ -75,7 +72,7 @@ That no other exit lies over `z` is `SymplecticGeometry.eq_of_flow_eq_of_flow_eq
 same constant exit disc. The Lipschitz bound comes from the λ-lemma
 `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`, whose graph is then the graph of
 `h p τ`; that step uses only `h p 0 = 0` and the graph identity, not the pairs, and is
-`SymplecticGeometry.eventually_forall_lipschitzOnWith_of_image_closedBall_eq`. For the linear
+`SymplecticGeometry.eventuallyFlatOn_of_image_closedBall_eq`. For the linear
 box, Tau Ceti reads the gluing parameter and the exit direction off an exit point in
 `TauCeti.eq_and_eq_of_toLp_smul_smul_eq`; here the transit time is fixed and only the uniqueness of
 the exit over a point of `Eᵤ` is needed.
@@ -161,10 +158,12 @@ theorem exists_forall_lipschitzOnWith_of_image_closedBall_eq [CompleteSpace Eᵤ
 continuous-time λ-lemma `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`, let `γ p`, for
 `p ∈ Q`, be `S`-Lipschitz entrance discs over the ball of radius `ρ₀` with values in the ball of
 radius `r`, and let `h p τ : Eᵤ → Eₛ` be maps with `h p 0 = 0` for `p ∈ Q` whose graphs over the
-ball of radius `r` are, for `p ∈ Q` and `0 < τ ≤ e ^ (-T)`, the sets of exits of `γ p` at the
-transit time `-log τ`. Then for every `δ > 0` and all `τ ≥ 0` close enough to `0`, `h p τ` is
-`δ`-Lipschitz with sup norm at most `δ` on the ball of radius `r`, for every `p ∈ Q` at once. -/
-theorem eventually_forall_lipschitzOnWith_of_image_closedBall_eq [CompleteSpace Eᵤ]
+ball of radius `r` are, for `0 < τ ≤ e ^ (-T)` and `p ∈ Q`, the sets of exits of `γ p` at the
+transit time `-log τ`. Then the maps `h p τ` become flat on the ball of radius `r` as `τ → 0⁺`,
+uniformly in `p ∈ Q` (`SymplecticGeometry.EventuallyFlatOn`): for every `δ > 0` and all `τ ≥ 0`
+close enough to `0`, `h p τ` is `δ`-Lipschitz with sup norm at most `δ` there, for every `p ∈ Q`
+at once. -/
+theorem eventuallyFlatOn_of_image_closedBall_eq [CompleteSpace Eᵤ]
     (hΦ : IsBoxSemiflow Φ r)
     (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       ContinuousOn (fun t ↦ Φ t x) (Icc 0 1))
@@ -176,11 +175,10 @@ theorem eventually_forall_lipschitzOnWith_of_image_closedBall_eq [CompleteSpace 
     (hγ : ∀ p ∈ Q, LipschitzOnWith S (γ p) (closedBall 0 ρ₀))
     (hγr : ∀ p ∈ Q, MapsTo (γ p) (closedBall 0 ρ₀) (closedBall 0 r)) {T : ℝ}
     {h : P → ℝ → Eᵤ → Eₛ} (hh0 : ∀ p ∈ Q, h p 0 = 0)
-    (hgraph : ∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T)),
-      (fun z ↦ (h p τ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ (-Real.log τ) (γ p))
-    {δ : ℝ≥0} (hδ : 0 < δ) :
-    ∀ᶠ τ in 𝓝[≥] 0, ∀ p ∈ Q,
-      LipschitzOnWith δ (h p τ) (closedBall 0 r) ∧ ∀ z ∈ closedBall (0 : Eᵤ) r, ‖h p τ z‖ ≤ δ := by
+    (hgraph : ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ Q,
+      (fun z ↦ (h p τ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ (-Real.log τ) (γ p)) :
+    EventuallyFlatOn (𝓝[≥] 0) Q (fun τ p ↦ h p τ) (closedBall 0 r) := by
+  refine eventuallyFlatOn_iff.2 fun δ hδ ↦ ?_
   -- At `τ = 0` the map `h p 0` vanishes; for `τ > 0` its graph over the ball is the set of
   -- exits, which is the graph of a flat map once `τ` is small.
   obtain ⟨Tδ, hTδ⟩ := exists_forall_lipschitzOnWith_of_image_closedBall_eq hΦ hcont hΦs hΦ₁ hk hm
@@ -193,7 +191,7 @@ theorem eventually_forall_lipschitzOnWith_of_image_closedBall_eq [CompleteSpace 
     ⟨hτ0, hτ.2.le.trans (Real.exp_le_exp.2 (neg_le_neg (le_max_right _ _)))⟩
   have hTτ : Tδ ≤ -Real.log τ := Real.le_neg_log_of_le_exp_neg hτ0
     (hτ.2.le.trans (Real.exp_le_exp.2 (neg_le_neg (le_max_left _ _))))
-  exact hTδ (γ p) (hγ p hp) (hγr p hp) _ hTτ _ (hgraph p hp τ hτ')
+  exact hTδ (γ p) (hγ p hp) (hγr p hp) _ hTτ _ (hgraph τ hτ' p hp)
 
 omit [NormedSpace ℝ Eᵤ] in
 /-- **A flat graph of exits moves slowly with the transit time.** Let `Φ` be a semiflow on the box
@@ -289,6 +287,37 @@ theorem exists_forall_norm_sub_le_mul_of_image_closedBall_eq [CompleteSpace Eᵤ
     ((le_max_right _ _).trans ht) hh hlip hsup hgraph₀ hgraph₁ hz).trans
     (mul_le_mul_of_nonneg_right hKδ hh.1)
 
+/-- The maps `h p τ : Eᵤ → Eₛ`, for `p ∈ Q`, are exit graphs of the box `‖x‖, ‖y‖ ≤ r` of `Φ`
+for the entrance discs `γ p` over the ball of radius `ρ₀`, for the transit times `t ≥ T`,
+written as `τ = e ^ (-t)`:
+* they become flat near `τ = 0`, uniformly in `p`: for every `δ > 0` and all `τ ≥ 0` near `0`,
+  every `h p τ` with `p ∈ Q` is `δ`-Lipschitz on the ball of radius `r` with norm at most `δ`
+  there;
+* `(τ, p, z) ↦ h p τ z` is continuous on `([0, e ^ (-T)] × Q) × closedBall 0 r`;
+* for `0 < τ ≤ e ^ (-T)` and `p ∈ Q`, the graph `{(h p τ z, z)}` over the ball of radius `r` is
+  the set `boxExits Φ r ρ₀ (-log τ) (γ p)` of exits of the disc `γ p` at transit time `-log τ`.
+-/
+structure IsBoxExitGraphs {P : Type*} [TopologicalSpace P] (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ)
+    (r ρ₀ T : ℝ) (γ : P → Eᵤ → Eₛ) (Q : Set P) (h : P → ℝ → Eᵤ → Eₛ) : Prop where
+  /-- The maps become flat near `τ = 0`, uniformly over the members. -/
+  eventuallyFlatOn : EventuallyFlatOn (𝓝[≥] 0) Q (fun τ p ↦ h p τ) (closedBall 0 r)
+  /-- The maps are jointly continuous in the parameter, the member and the point. -/
+  continuousOn : ContinuousOn (fun x : (ℝ × P) × Eᵤ ↦ h x.1.2 x.1.1 x.2)
+    ((Icc 0 (Real.exp (-T)) ×ˢ Q) ×ˢ closedBall 0 r)
+  /-- For `τ > 0`, the graph of each map over the ball is the set of exits at transit time
+  `-log τ`. -/
+  image_eq : ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ Q,
+    (fun z ↦ (h p τ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ (-Real.log τ) (γ p)
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- Exit graphs over a set of members are exit graphs over any smaller set of members. -/
+theorem IsBoxExitGraphs.mono {P : Type*} [TopologicalSpace P] {ρ₀ T : ℝ} {γ : P → Eᵤ → Eₛ}
+    {Q Q' : Set P} {h : P → ℝ → Eᵤ → Eₛ} (hh : IsBoxExitGraphs Φ r ρ₀ T γ Q h) (hQ : Q' ⊆ Q) :
+    IsBoxExitGraphs Φ r ρ₀ T γ Q' h where
+  eventuallyFlatOn := hh.eventuallyFlatOn.mono hQ subset_rfl
+  continuousOn := hh.continuousOn.mono (prod_mono (prod_mono subset_rfl hQ) subset_rfl)
+  image_eq τ hτ p hp := hh.image_eq τ hτ p (hQ hp)
+
 /-- **The pairs of a box with free exit, continuously in the transit time, the entrance disc and
 the exit point.** Let `Φ` satisfy the hypotheses of the continuous-time λ-lemma
 `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`, with `Eᵤ` finite-dimensional and
@@ -296,22 +325,21 @@ the exit point.** Let `Φ` satisfy the hypotheses of the continuous-time λ-lemm
 topological space, be `S`-Lipschitz maps on the ball of radius `ρ₀` of `Eᵤ` with values in the
 ball of radius `r`, continuous in `p` at each point. Then there are `T ≥ 0` and maps
 `F : ℝ × P × Eᵤ → (Eₛ × Eᵤ) × (Eₛ × Eᵤ)` and `h p τ : Eᵤ → Eₛ`, with `F` continuous on
-`[0, e ^ (-T)] × Q × closedBall 0 r` and `((τ, p), z) ↦ h p τ z` continuous on
-`([0, e ^ (-T)] × Q) × closedBall 0 r`, such that for `p ∈ Q` and `‖z‖ ≤ r`:
+`[0, e ^ (-T)] × Q × closedBall 0 r`, such that for `p ∈ Q` and `‖z‖ ≤ r`:
 
 * both points of `F (τ, p, z)` lie in the box, and its second point is `(h p τ z, z)`;
 * `F (0, p, z)` is the broken pair `((γ p 0, 0), (0, z))`, and `h p 0 = 0` for every `p`;
 * for `0 < τ ≤ e ^ (-T)` and `t = -log τ`, `F (τ, p, z)` is a pair `((γ p w, w), Φ t (γ p w, w))`
   of a point of the entrance disc of `p` whose orbit segment over `[0, t]` lies in the box and of
-  its image; every such pair is `F (τ, p, z)` for some `z` in the ball; and the graph
-  `{(h p τ z, z)}` over the ball is the set of exits `boxExits Φ r ρ₀ t (γ p)`;
-* for every `δ > 0` and all `τ ≥ 0` close enough to `0`, `h p τ` is `δ`-Lipschitz on the ball of
-  radius `r` with sup norm at most `δ` there, for every `p ∈ Q` at once.
+  its image, and every such pair is `F (τ, p, z)` for some `z` in the ball;
+* the maps `h p τ` are exit graphs of the box over `Q` (`SymplecticGeometry.IsBoxExitGraphs`):
+  they become flat near `τ = 0` uniformly in `p ∈ Q`, `((τ, p), z) ↦ h p τ z` is continuous on
+  `([0, e ^ (-T)] × Q) × closedBall 0 r`, and for `0 < τ ≤ e ^ (-T)` the graph `{(h p τ z, z)}`
+  over the ball is the set of exits `boxExits Φ r ρ₀ (-log τ) (γ p)`.
 
-The last clause is
-`SymplecticGeometry.eventually_forall_lipschitzOnWith_of_image_closedBall_eq`, and
-`SymplecticGeometry.snd_eq_of_mem_boxGluingPairs_of_image_closedBall_eq` puts the exit points of
-glued pairs on the graph of `h`. -/
+The flatness of the exit graphs is `SymplecticGeometry.eventuallyFlatOn_of_image_closedBall_eq`,
+and `SymplecticGeometry.snd_eq_of_mem_boxGluingPairs_of_image_closedBall_eq` puts the exit points
+of glued pairs on the graph of `h`. -/
 theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ]
     (hΦ : IsBoxSemiflow Φ r)
     (hΦc : ContinuousOn (fun q : ℝ × (Eₛ × Eᵤ) ↦ Φ q.1 q.2)
@@ -327,8 +355,6 @@ theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ
     (hγc : ∀ w ∈ closedBall (0 : Eᵤ) ρ₀, ContinuousOn (fun p ↦ γ p w) Q) :
     ∃ T : ℝ, 0 ≤ T ∧ ∃ (F : ℝ × P × Eᵤ → (Eₛ × Eᵤ) × (Eₛ × Eᵤ)) (h : P → ℝ → Eᵤ → Eₛ),
       ContinuousOn F (Icc 0 (Real.exp (-T)) ×ˢ Q ×ˢ closedBall 0 r) ∧
-      ContinuousOn (fun q : (ℝ × P) × Eᵤ ↦ h q.1.2 q.1.1 q.2)
-        ((Icc 0 (Real.exp (-T)) ×ˢ Q) ×ˢ closedBall 0 r) ∧
       (∀ q ∈ Icc 0 (Real.exp (-T)) ×ˢ Q ×ˢ closedBall (0 : Eᵤ) r,
         (F q).1 ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧
           (F q).2 ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧
@@ -345,11 +371,7 @@ theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ
           Φ u (γ p w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
         ∃ z ∈ closedBall (0 : Eᵤ) r,
           F (τ, p, z) = ((γ p w, w), Φ (-Real.log τ) (γ p w, w))) ∧
-      (∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T)),
-        (fun z ↦ (h p τ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ (-Real.log τ) (γ p)) ∧
-      ∀ δ : ℝ≥0, 0 < δ → ∀ᶠ τ in 𝓝[≥] 0, ∀ p ∈ Q,
-        LipschitzOnWith δ (h p τ) (closedBall 0 r) ∧
-          ∀ z ∈ closedBall (0 : Eᵤ) r, ‖h p τ z‖ ≤ δ := by
+      IsBoxExitGraphs Φ r ρ₀ T γ Q h := by
   set box := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
   have hr : 0 < r := hρ₀.trans_le hρ₀r
   -- The pair over `z` glues `γ p` with the exit disc `{(x, z)}`, indexed by `(p, z)`.
@@ -407,9 +429,9 @@ theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ
       ((Icc 0 (Real.exp (-T)) ×ˢ Q) ×ˢ closedBall 0 r) :=
     hhc.comp (f := fun q : (ℝ × P) × Eᵤ ↦ (q.1.1, (q.1.2, q.2))) (by fun_prop)
       fun _ hq ↦ ⟨hq.1.1, hq.1.2, hq.2⟩
-  have hgraph : ∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T)),
+  have hgraph : ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ Q,
       (fun z ↦ (h p τ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ (-Real.log τ) (γ p) := by
-    intro p hp τ hτ
+    intro τ hτ p hp
     refine image_closedBall_eq_boxExits hΦ hΦs.flowConeEstimates hρ₀r (hγ p hp) (hγr p hp)
       (hlog τ hτ) fun z hz ↦ ?_
     obtain ⟨w, hw, hseg, -, hFq⟩ := hpos τ hτ p hp z hz
@@ -418,11 +440,10 @@ theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ
     simp only [hFq] at h2
     exact h2
   have hh0 : ∀ p, h p 0 = 0 := fun p ↦ by ext; simp [h]
-  refine ⟨T, hT, F, h, hFc, hjoint, hpair, fun p hp z hz ↦ hF0 (p, z) ⟨hp, hz⟩, hh0,
-    fun τ hτ p hp z hz ↦ ?_, hsurj, hgraph, fun δ hδ ↦
-      eventually_forall_lipschitzOnWith_of_image_closedBall_eq hΦ
-        (fun x hx ↦ hΦc.uncurry_right x hx) hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hγ hγr
-        (fun p _ ↦ hh0 p) hgraph hδ⟩
+  refine ⟨T, hT, F, h, hFc, hpair, fun p hp z hz ↦ hF0 (p, z) ⟨hp, hz⟩, hh0,
+    fun τ hτ p hp z hz ↦ ?_, hsurj,
+    ⟨eventuallyFlatOn_of_image_closedBall_eq hΦ (fun x hx ↦ hΦc.uncurry_right x hx) hΦs hΦ₁
+      hk hm hmS hS hρ₀ hρ₀r hγ hγr (fun p _ ↦ hh0 p) hgraph, hjoint, hgraph⟩⟩
   obtain ⟨w, hw, hseg, -, hFq⟩ := hpos τ hτ p hp z hz
   exact ⟨w, hw, hseg, hFq⟩
 
@@ -439,36 +460,5 @@ theorem snd_eq_of_mem_boxGluingPairs_of_image_closedBall_eq {ρ₀ ρ₀' t : �
   rw [← hgraph] at hexit
   obtain ⟨z, -, hz⟩ := hexit
   rw [← hz]
-
-/-- The maps `h p τ : Eᵤ → Eₛ`, for `p ∈ Q`, are exit graphs of the box `‖x‖, ‖y‖ ≤ r` of `Φ`
-for the entrance discs `γ p` over the ball of radius `ρ₀`, for the transit times `t ≥ T`,
-written as `τ = e ^ (-t)`:
-* they become flat near `τ = 0`, uniformly in `p`: for every `δ > 0` and all `τ ≥ 0` near `0`,
-  every `h p τ` with `p ∈ Q` is `δ`-Lipschitz on the ball of radius `r` with norm at most `δ`
-  there;
-* `(τ, p, z) ↦ h p τ z` is continuous on `([0, e ^ (-T)] × Q) × closedBall 0 r`;
-* for `0 < τ ≤ e ^ (-T)` and `p ∈ Q`, the graph `{(h p τ z, z)}` over the ball of radius `r` is
-  the set `boxExits Φ r ρ₀ (-log τ) (γ p)` of exits of the disc `γ p` at transit time `-log τ`.
--/
-structure IsBoxExitGraphs {P : Type*} [TopologicalSpace P] (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ)
-    (r ρ₀ T : ℝ) (γ : P → Eᵤ → Eₛ) (Q : Set P) (h : P → ℝ → Eᵤ → Eₛ) : Prop where
-  /-- The maps become flat near `τ = 0`, uniformly over the members. -/
-  eventuallyFlatOn : EventuallyFlatOn (𝓝[≥] 0) Q (fun τ p ↦ h p τ) (closedBall 0 r)
-  /-- The maps are jointly continuous in the parameter, the member and the point. -/
-  continuousOn : ContinuousOn (fun x : (ℝ × P) × Eᵤ ↦ h x.1.2 x.1.1 x.2)
-    ((Icc 0 (Real.exp (-T)) ×ˢ Q) ×ˢ closedBall 0 r)
-  /-- For `τ > 0`, the graph of each map over the ball is the set of exits at transit time
-  `-log τ`. -/
-  image_eq : ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ Q,
-    (fun z ↦ (h p τ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ (-Real.log τ) (γ p)
-
-omit [NormedSpace ℝ Eᵤ] in
-/-- Exit graphs over a set of members are exit graphs over any smaller set of members. -/
-theorem IsBoxExitGraphs.mono {P : Type*} [TopologicalSpace P] {ρ₀ T : ℝ} {γ : P → Eᵤ → Eₛ}
-    {Q Q' : Set P} {h : P → ℝ → Eᵤ → Eₛ} (hh : IsBoxExitGraphs Φ r ρ₀ T γ Q h) (hQ : Q' ⊆ Q) :
-    IsBoxExitGraphs Φ r ρ₀ T γ Q' h where
-  eventuallyFlatOn := hh.eventuallyFlatOn.mono hQ subset_rfl
-  continuousOn := hh.continuousOn.mono (prod_mono (prod_mono subset_rfl hQ) subset_rfl)
-  image_eq τ hτ p hp := hh.image_eq τ hτ p (hQ hp)
 
 end SymplecticGeometry
