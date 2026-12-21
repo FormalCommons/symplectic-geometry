@@ -43,7 +43,7 @@ sheaves of `k`-modules on `V_e`
   `SymplecticGeometry.IsNormalSliceChart.productChart`
   (`SymplecticGeometry.IsNormalSliceChart.productChartInteriorSource`). The product chart
   `W' → T°` and the inclusion `W' → F × C°` are open embeddings, so both pull back the local
-  homology K-sheaves to that of `W'` (`SymplecticGeometry.localHomologyKSheafPullbackIso`), and
+  homology K-sheaves to that of `W'` (`TauCeti.localHomologyKSheafPullbackIso`), and
   `(i°^* G)|_{V_e}` is the restriction to `V_e` of the pullback along the zero section
   `C° → F × C°` of the sheaf `P` of the local homology K-sheaf of `F × C°`
   (`SymplecticGeometry.prodOrientationKSheaf`). This is
@@ -716,10 +716,6 @@ def twistedSliceIso :
   letI := h.chartedSpace
   haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
   haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
-  -- Instance search does not find `Opens.isContinuous_functor_isOpenEmbedding_ofHom_val` for
-  -- the open `V_e` of `C°`, so the instance is given here.
-  haveI := (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
-    (h.interiorSliceSource e)).functor_isContinuous
   ((Functor.sheafPushforwardContinuousCompSheafComposeIso
       (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
         (h.interiorSliceSource e)).functor _ _ _).app _).symm ≪≫
@@ -734,8 +730,6 @@ theorem twistedSliceIso_def :
     letI := h.chartedSpace
     haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
     haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
-    haveI := (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
-      (h.interiorSliceSource e)).functor_isContinuous
     twistedSliceIso h he k =
       ((Functor.sheafPushforwardContinuousCompSheafComposeIso
           (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))

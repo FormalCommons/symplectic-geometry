@@ -339,11 +339,11 @@ theorem projection_range_lieMap_apply (x : GroupLieAlgebra IC Gc) :
     (LinearMap.range C.lieMap.toLinearMap).projection
         ((LinearMap.range C.lieMap.toLinearMap).map C.cplx.toLinearMap)
         C.isMaximalTotallyReal_range_lieMap.isCompl x = C.lieMap (C.re x) := by
-  have hmem (ξ : GroupLieAlgebra I G) : C.lieMap ξ ∈ LinearMap.range C.lieMap.toLinearMap := by
-    simp
-  refine Submodule.projection_apply_eq_of_mem_of_sub_mem _ (hmem _) ?_
-  rw [← eq_sub_of_add_eq' (C.lieMap_re_add_cplx_lieMap_im x)]
-  exact Submodule.mem_map_of_mem (hmem _)
+  have h := LinearMap.apply_linearProjOfIsCompl C.lieMap.toLinearMap C.lieMap_injective
+    C.isCompl_range_lieMap x
+  simp only [LieHom.coe_toLinearMap] at h
+  rw [re, h]
+  simp only [LinearMap.range_comp]
 
 /-- Two elements of the Lie algebra of `Gc` with the same components `re` and `im` are equal. -/
 theorem ext_re_im {x y : GroupLieAlgebra IC Gc} (hre : C.re x = C.re y) (him : C.im x = C.im y) :
