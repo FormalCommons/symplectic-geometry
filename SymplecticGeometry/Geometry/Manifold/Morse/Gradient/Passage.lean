@@ -87,9 +87,9 @@ critical point `c` of index neither `0` nor `finrank ℝ E`, a box chart `B` at 
 range and the kernel of its projection `B.P`),
 there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` whose time-`s` maps, `s ∈ [-1, 1]`, are on
 every small box the time-`s` maps of the negative gradient flow `φ` read in the chart through
-`(x, y) ↦ x + y`, and such that on every small box, for every real `t` and every `x` in the box
-with `Φ t x` in the box, the orbit of `φ` on `M` from `q.symm (x.1 + x.2)` is at time `t` in the
-source of `q` and equal to `q.symm ((Φ t x).1 + (Φ t x).2)`. Moreover, for
+`B.addL`, `B.addL (Φ s x) = q (φ s (B.read x))`, and such that on every small box, for every
+real `t` and every `x` in the box with `Φ t x` in the box, the orbit of `φ` on `M` from
+`B.read x` is at time `t` in the source of `q` and equal to `B.read (Φ t x)`. Moreover, for
 every `σ > 0` there is a slope bound `L ≥ σ` with the following property on every small box of
 radius `δ`.
 
@@ -111,20 +111,20 @@ in the ball of radius `δ`, continuous in `p` at each point. Then there are `T�
   time `t` (`SymplecticGeometry.boxGluingPairs`) lies on the graph of `h p (e ^ (-t))`;
 * for `0 < τ ≤ e ^ (-T₀)`, `t = -log τ` and `‖z‖ ≤ δ`, there is `w` with `‖w‖ ≤ ρ₀` such that,
   for every `u ∈ [0, t]`, `Φ u (γ p w, w)` lies in the box and the orbit of `φ` on `M` from the
-  entrance point `q.symm (γ p w + w)` is at time `u` in the source of `q` and equal to the point
-  read from `Φ u (γ p w, w)`; at time `t` this orbit is at the exit `q.symm (h p τ z + z)`;
+  entrance point `B.read (γ p w, w)` is at time `u` in the source of `q` and equal to the point
+  read from `Φ u (γ p w, w)`; at time `t` this orbit is at the exit `B.read (h p τ z, z)`;
 * let moreover `ρ₀' > 0`, `S'` any constant, and for `p ∈ Q` let the exit disc be the graph
   `{(z, η p z)}` of an `S'`-Lipschitz map `η p` on the ball of radius `ρ₀'` of `Eₛ` with values in
   the ball of radius `δ`, continuous in `p`. Suppose that `Q` is compact, and let `a` and `a'` be
-  levels such that for every `p ∈ Q` the ends `q.symm (γ p 0)` and `q.symm (η p 0)` of the broken
-  pair are not critical points of `f` and their orbits meet the level `{f = a}` and the level
+  levels such that for every `p ∈ Q` the ends `B.read (γ p 0, 0)` and `B.read (0, η p 0)` of the
+  broken pair are not critical points of `f` and their orbits meet the level `{f = a}` and the level
   `{f = a'}` respectively. Write `ℓ = Flow.levelCrossingTime φ f a`,
   `ℓ' = Flow.levelCrossingTime φ f a'`, and for a glued pair `x` of transit time `t` let
-  `T(t) = t + ℓ' (q.symm (x.2.1 + x.2.2)) - ℓ (q.symm (x.1.1 + x.1.2))`, the time from the level
+  `T(t) = t + ℓ' (B.read x.2) - ℓ (B.read x.1)`, the time from the level
   `a` to the level `a'` along its orbit on `M`. Then for every `θ > 0` there is `T₁` such that
   `|T(t) - T(s) - (t - s)| ≤ θ * |t - s|` for every `p ∈ Q`, all transit times `s, t ≥ T₁` and
   all glued pairs of `p` of transit times `s` and `t`. Moreover there are `T₁` and `R` such that
-  the correction `κ x = ℓ' (q.symm (x.2.1 + x.2.2)) - ℓ (q.symm (x.1.1 + x.1.2))`, so that
+  the correction `κ x = ℓ' (B.read x.2) - ℓ (B.read x.1)`, so that
   `T(t) = t + κ x`, is continuous on the glued pairs of transit time at least `T₁` of all
   `p ∈ Q`, and `|κ x| ≤ R` there;
 * let moreover `ρ₀' > 0`, `S'` with `L * S' < 1`, and for `p ∈ Q` let the exit disc be the graph
@@ -161,9 +161,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
     ∃ Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable,
       (∀ᶠ δ in 𝓝[>] 0, ∀ s ∈ Icc (-1 : ℝ) 1,
         ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
-          ((Φ s x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ s x).2 =
-            (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
-              ((B.q ∘ negGradientFlow g hf s ∘ B.q.symm) (B.addL x))) ∧
+          B.addL (Φ s x) = B.q (negGradientFlow g hf s (B.read x))) ∧
       (∀ᶠ δ in 𝓝[>] 0, ∀ t : ℝ, ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
           Φ t x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ →
           negGradientFlow g hf t (B.read x) ∈ B.q.source ∧

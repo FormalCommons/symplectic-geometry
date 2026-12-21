@@ -33,6 +33,8 @@ along `(f ≫ g)⁻¹ U = f⁻¹ (g⁻¹ U)` is the unit for `g` over `U`, then 
 `CategoryTheory.Functor.conjugateEquiv_sheafPullbackId'_hom`, the unit for `𝟙 Y` followed by
 `(𝟙 Y)_*` of the isomorphism `(𝟙 Y)^* ≅ 𝟭` is the inverse of `TopCat.Sheaf.pushforwardId`; so
 the unit for `𝟙 Y` is that inverse followed by `(𝟙 Y)_*` of the inverse of `(𝟙 Y)^* ≅ 𝟭`.
+On stalks, read through `TopCat.Sheaf.stalkPullbackIso`, the isomorphism `(𝟙 Y)^* F ≅ F` is
+therefore the identity.
 
 On stalks the isomorphism `(f ≫ g)^* F ≅ f^* g^* F` is the identity: read through
 `TopCat.Sheaf.stalkPullbackIso`, the stalks at a point `x` of `X` of both sheaves are the stalk
@@ -60,6 +62,8 @@ written as it is rather than as one along `TopCat.ofHom f ≫ TopCat.ofHom g`.
   isomorphism `(f ≫ g)^* F ≅ f^* g^* F` on stalks, read through `TopCat.Sheaf.stalkPullbackIso`.
 * `TopCat.Sheaf.stalkPullbackIso_ofHom_comp_inv_comp_stalkFunctor_map_sheafPullbackComp'_trans`:
   the isomorphism `(g ∘ f)^* F ≅ f^* g^* F ≅ f^* G ≅ H` on stalks.
+* `TopCat.Sheaf.stalkPullbackIso_inv_comp_stalkFunctor_map_sheafPullbackId'_hom_app`: the
+  isomorphism `(𝟙 Y)^* F ≅ F` on stalks, read through `TopCat.Sheaf.stalkPullbackIso`.
 -/
 
 public section
@@ -279,6 +283,35 @@ theorem stalkPullbackIso_ofHom_comp_inv_comp_stalkFunctor_map_sheafPullbackComp'
   -- definition
   exact (Category.assoc _ _ _).trans
     (whisker_eq _ (stalkPullbackIso_inv_naturality_assoc (TopCat.ofHom f) α.hom x _).symm)
+
+/-- On stalks, the isomorphism `(𝟙 Y)^* F ≅ F` of `CategoryTheory.Functor.sheafPullbackId'` is the
+identity: read through `TopCat.Sheaf.stalkPullbackIso`, the stalk at `y` of `(𝟙 Y)^* F` is the
+stalk of `F` at `y`, and the map that the isomorphism induces on it is the identity. -/
+@[reassoc]
+theorem stalkPullbackIso_inv_comp_stalkFunctor_map_sheafPullbackId'_hom_app (F : Y.Sheaf A)
+    (y : Y) :
+    (stalkPullbackIso (𝟙 Y) F y).inv ≫
+        (Presheaf.stalkFunctor A y).map
+          ((Functor.sheafPullbackId' (Opens.mapId Y) A (Opens.grothendieckTopology Y)).hom.app
+            F).hom = 𝟙 _ := by
+  refine Presheaf.stalk_hom_ext _ fun U hU ↦ ?_
+  rw [germ_stalkPullbackIso_inv_assoc]
+  -- `erw`: the sheaf pullback `(𝟙 Y)^*` is Tau Ceti's `sheafPullback` only up to unfolding
+  erw [Presheaf.stalkFunctor_map_germ]
+  -- the unit for `𝟙 Y` followed by the isomorphism is the restriction along `U = (𝟙 Y)⁻¹ U`
+  have h : (pullbackPushforwardUnit (𝟙 Y) F).app (op U) ≫
+      ((Functor.sheafPullbackId' (Opens.mapId Y) A (Opens.grothendieckTopology Y)).hom.app
+        F).hom.app (op ((Opens.map (𝟙 Y)).obj U)) =
+      ((pushforwardId A).inv.app F).hom.app (op U) ≫ (pushforwardObjObjIso (𝟙 Y) F U).hom := by
+    rw [pullbackPushforwardUnit_def, pushforwardObjObjIso_hom_def]
+    -- the component of a composite of morphisms of sheaves is the composite of the components
+    exact (congrArg (fun φ ↦ φ.hom.app (op U))
+      (pullbackPushforwardAdjunction_id_unit_app_comp_pushforward_map F)).trans
+      (Category.comp_id _).symm
+  rw [pushforwardId_inv_app_hom_app_comp_pushforwardObjObjIso_hom] at h
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h).trans ?_)
+  exact (F.presheaf.germ_res (eqToHom (Opens.map_id_obj U).symm) y hU).trans
+    (Category.comp_id _).symm
 
 end TopCat.Sheaf
 
