@@ -75,9 +75,10 @@ each stratum into a stratum (`SymplecticGeometry.PLCell.prod_stratum`). The symm
 
 The face of a product of cells at `(s, t)` is isomorphic to the product of the faces at `s` and
 at `t` (`SymplecticGeometry.PLCell.faceProdIso`; see Pardon [Pardon2016, §8.7.2]): the closed
-stratum of `(s, t)` is the product of the closed strata, and in barycentric coordinates the
-isomorphism is the realization of the simplicial map that splits each vertex of the face of the
-staircase product into its two coordinates.
+stratum of `(s, t)` is the product of the closed strata
+(`SymplecticGeometry.PLCell.prod_preimage_Iic`), and in barycentric coordinates the isomorphism is
+the realization of the simplicial map that splits each vertex of the face of the staircase product
+into its two coordinates.
 
 ## Main definitions
 
@@ -1010,6 +1011,13 @@ theorem prod_stratum_le_iff {p : X.prod Y} {s : (X.prod Y).Idx} :
     (X.prod Y).stratum p ≤ s ↔
       X.stratum p.1 ≤ (s : X.Idx × Y.Idx).1 ∧ Y.stratum p.2 ≤ (s : X.Idx × Y.Idx).2 :=
   Iff.rfl
+
+/-- The closed stratum of `(s, t)` in the product of cells is the product of the closed strata of
+`s` in `X` and of `t` in `Y`. -/
+theorem prod_preimage_Iic (s : X.Idx) (t : Y.Idx) :
+    (X.prod Y).stratum ⁻¹' Iic ((s, t) : (X.prod Y).Idx) =
+      (X.stratum ⁻¹' Iic s) ×ˢ (Y.stratum ⁻¹' Iic t) :=
+  ext fun _ ↦ prod_stratum_le_iff
 
 /-- The first coordinate of the stratum of a point of the product of cells is the stratum of the
 point's first coordinate. -/
