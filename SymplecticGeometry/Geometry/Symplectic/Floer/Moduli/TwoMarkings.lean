@@ -54,6 +54,16 @@ images of the punctured domain (`MarkedTrajectory.exists_toCurve_eq_of_notMem_no
 every neighbourhood of the point of `z` eventually meets these images, and a sequence of such
 points is chosen by `TauCeti.exists_seq_of_mem_innerLimit`.
 
+Together the two rules control a component `v` of `C` that the contraction along `e` collapses
+to one point while the contraction along `e'` keeps it as a component `w`. At each point of `v`
+off a finite set, the value of `w` of the second limit, at the image of that point, is a limit of
+values of `w` of the `ys ν`; read through the first contraction, these values tend to one point, or
+cluster on one loop over a puncture. In either case they lie in a closed set on which the coordinate
+`t` of the circle is injective (`MarkedTrajectory.exists_isClosed_injOn_of_contraction_eq`,
+`Trajectory.punctureLoop_eq_of_fst_snd_eq`). By continuity this holds on the whole image of `w`,
+where `t` is constant on a sphere and is the coordinate `t` on a cylinder. So the image of `w` is
+a trivial component of the second limit (`Trajectory.isTrivialComponent_of_injOn`).
+
 ## Main results
 
 * `SymplecticGeometry.Floer.markedModuli.exists_strictMono_restrictMarks_eq_and_eq`: two
@@ -72,6 +82,9 @@ points is chosen by `TauCeti.exists_seq_of_mem_innerLimit`.
 * `SymplecticGeometry.Floer.MarkedTrajectory.exists_tendsto_toCurve`: points of the punctured
   domains whose images on the universal curve tend to the point of a given point of the limit
   curve that is neither a node nor `x⁻`, `x⁺`.
+* `SymplecticGeometry.Floer.MarkedTrajectory.isTrivialComponent_vertexEquiv_of_isContractedBy`:
+  a component of the common limit curve collapsed by one contraction and kept by the other is
+  sent to a trivial component of the second limit.
 
 ## References
 
@@ -312,6 +325,119 @@ theorem mem_range_punctureLoop_of_mapClusterPt_contraction
   mem_range_punctureLoop_of_mapClusterPt hx
     (.of_forall fun i ↦ (ys i).mk_toCurve_map_mem_graph_restrictMarks (hys i) (zs i))
     (hj ▸ tendsto_toCurve_restrictMarks hys f hz) hy
+
+include f in
+/-- **The limits of `w` at the points collapsed to one point lie in a set determined by `t`.**
+Under the hypotheses of `tendsto_map_of_tendsto_toCurve_contraction`, let `P` be a point of the
+glued curve of `C` with the marks outside the range of `markLabelEmbedding e` forgotten. There is
+a closed set `K`, on which the coordinate `t` of the circle is injective, that contains every limit
+of `w` of `ys i` at points `zs i` whose images on the universal curve tend to the point of a `z'`
+that `C.contraction (markLabelEmbedding e)` sends to `P`. It is the value of `w` of `x` at the
+image of `P` if that is no puncture, and the loop over the puncture otherwise. -/
+theorem exists_isClosed_injOn_of_contraction_eq [l.NeBot]
+    (hx : Tendsto (fun i ↦ markedModuli.mk ((ys i).restrictMarks e (hys i))) l
+      (𝓝 (markedModuli.mk x)))
+    (P : NodalGluing.GluedCurve (C.forget (markLabelEmbedding e)).data) :
+    ∃ K : Set (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)),
+      IsClosed K ∧ K.InjOn (fun a ↦ a.2.1) ∧
+      ∀ z', C.contraction (markLabelEmbedding e) z' = P →
+        ∀ {zs : ∀ i, (ys i).domain.punctured},
+          Tendsto (fun i ↦ (ys i).toCurve (zs i)) l (𝓝 (TreeCurve.fiberHomeomorph hC z')) →
+          ∀ y₀, Tendsto (fun i ↦ (ys i).map (zs i)) l (𝓝 y₀) → y₀ ∈ K := by
+  by_cases hP : f.toIso.gluedCurveHomeomorph P ∈ x.domain.punctured
+  · refine ⟨{x.map ⟨_, hP⟩}, isClosed_singleton, Set.injOn_singleton _ _, ?_⟩
+    intro z' hzP zs hzs y₀ hy
+    exact tendsto_nhds_unique hy
+      (tendsto_map_of_tendsto_toCurve_contraction hys f hx hzs (by rw [hzP]))
+  · obtain ⟨j, hj⟩ : f.toIso.gluedCurveHomeomorph P ∈ Set.range x.domain.puncture := by
+      rw [← TrajectoryDomain.compl_coe_punctured]
+      exact hP
+    refine ⟨Set.range (x.punctureLoop j),
+      (isCompact_range (x.punctureLoop j).continuous).isClosed, ?_, ?_⟩
+    · rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩ hab
+      exact x.punctureLoop_eq_of_fst_snd_eq j hab
+    · intro z' hzP zs hzs y₀ hy
+      exact mem_range_punctureLoop_of_mapClusterPt_contraction hys f hx hzs
+        (by rw [hzP, hj]) hy.mapClusterPt
+
+end MarkedTrajectory
+
+namespace MarkedTrajectory
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {k r s : ℕ} {e : Fin r ↪ Fin k}
+  {e' : Fin s ↪ Fin k} [CompactSpace M] [T2Space M]
+
+/-- **A component collapsed by one contraction and kept by the other is trivial.** Let the marked
+domains of marked trajectories `ys ν` with `k` extra marks tend to the point of a stable tree `C`,
+and let the classes of the `ys ν` with only the marks along `e` (resp. `e'`) kept tend to the
+class of `x₁` (resp. `x₂`), with isomorphisms `f₁`, `f₂` from `C` with the other marks forgotten
+to the marked domains of `x₁` and `x₂`. If the contraction along `e` sends the whole sphere of a
+component `v` of `C` to one point, and the contraction along `e'` keeps `v` in coordinates as the
+component `w`, then the component of the domain of `x₂` that `f₂` sends `w` to is trivial. -/
+theorem isTrivialComponent_vertexEquiv_of_isContractedBy {ys : ℕ → MarkedTrajectory σ p q k}
+    (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
+    (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
+    {x₁ : MarkedTrajectory σ p q r} {x₂ : MarkedTrajectory σ p q s}
+    (hx₁ : Tendsto (fun ν ↦ markedModuli.mk ((ys ν).restrictMarks e (hys ν))) atTop
+      (𝓝 (markedModuli.mk x₁)))
+    (hx₂ : Tendsto (fun ν ↦ markedModuli.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
+      (𝓝 (markedModuli.mk x₂)))
+    {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable}
+    (hd : Tendsto (fun ν ↦ (ys ν).markedDomain.toModuli (ys ν).isStable_markedDomain) atTop
+      (𝓝 (C.toModuli hC)))
+    (f₁ : (C.forget (markLabelEmbedding e)).Iso x₁.markedDomain)
+    (f₂ : (C.forget (markLabelEmbedding e')).Iso x₂.markedDomain)
+    {v : C.V} (hv : C.IsContractedBy (markLabelEmbedding e) v)
+    {w : (C.forget (markLabelEmbedding e')).V}
+    (hw : ∀ z : OnePoint ℂ,
+      C.contraction (markLabelEmbedding e') (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨w, z⟩) :
+    x₂.IsTrivialComponent (f₂.toIso.vertexEquiv w) := by
+  obtain ⟨P, hP⟩ := (TreeCurve.isContractedBy_iff _).1 hv
+  obtain ⟨K, hKc, hKt, hK⟩ := exists_isClosed_injOn_of_contraction_eq hys f₁ hx₁ P
+  -- The point `z` of the sphere of `w`, carried to the domain of `x₂`.
+  set Φ : OnePoint ℂ → NodalGluing.GluedCurve x₂.domain.data :=
+    fun z ↦ f₂.toIso.gluedCurveHomeomorph (Quotient.mk _ ⟨w, z⟩)
+  have hΦc : Continuous Φ :=
+    f₂.toIso.gluedCurveHomeomorph.continuous.comp (continuous_quot_mk.comp continuous_sigmaMk)
+  -- At the points `z` of `v` that are neither nodes nor `x⁻`, `x⁺`, the value of `w` of `x₂`
+  -- lies in `K`, by the two limit rules along points of the domains of the `ys ν` that tend to
+  -- the point `z`.
+  set B : Set (OnePoint ℂ) := (fun z ↦ (Quotient.mk _ ⟨v, z⟩ : NodalGluing.GluedCurve C.data)) ⁻¹'
+    (NodalGluing.nodeSet C.data ∪
+      Set.range fun j : Fin 2 ↦ Quotient.mk _ (C.marking.point (.inl j)))
+  have hgood (z : OnePoint ℂ) (hzB : z ∉ B) (hz : Φ z ∈ x₂.domain.punctured) :
+      x₂.map ⟨Φ z, hz⟩ ∈ K := by
+    simp only [B, Set.mem_preimage, Set.mem_union, Set.mem_range, not_or, not_exists] at hzB
+    obtain ⟨zs, hzs⟩ := exists_tendsto_toCurve (ys := ys) hd hzB.1 fun j h ↦ hzB.2 j h.symm
+    exact hK _ (hP z) hzs _
+      (tendsto_map_of_tendsto_toCurve_contraction hys' f₂ hx₂ hzs (by rw [hw]))
+  -- `B` is finite, so its complement is dense, and the points where the value of `w` of `x₂` lies
+  -- in `K` form a closed set: this holds at every point of the sphere of `w` that is no puncture.
+  have hB : B.Finite :=
+    ((NodalGluing.nodeSet_finite (d := C.data)).union (Set.finite_range _)).preimage
+      (C.isClosedEmbedding_mk_sigmaMk v).injective.injOn
+  have hall (z : OnePoint ℂ) (hz : Φ z ∈ x₂.domain.punctured) : x₂.map ⟨Φ z, hz⟩ ∈ K := by
+    let γ : Φ ⁻¹' x₂.domain.punctured → x₂.domain.punctured := fun z ↦ ⟨Φ z, z.property⟩
+    have hγ : Continuous γ := (hΦc.comp continuous_subtypeVal).subtype_mk _
+    have hcl : IsClosed (γ ⁻¹' (x₂.map ⁻¹' K)) := (hKc.preimage x₂.continuous_map).preimage hγ
+    have hden : Dense (Subtype.val ⁻¹' Bᶜ : Set (Φ ⁻¹' x₂.domain.punctured)) :=
+      (by simpa only [← Set.compl_eq_univ_sdiff] using dense_univ.sdiff_finite hB :
+        Dense Bᶜ).preimage (x₂.domain.punctured.isOpen.preimage hΦc).isOpenMap_subtypeVal
+    have hsub : (Subtype.val ⁻¹' Bᶜ : Set (Φ ⁻¹' x₂.domain.punctured)) ⊆ γ ⁻¹' (x₂.map ⁻¹' K) :=
+      fun z hzB ↦ hgood z.val hzB z.property
+    exact closure_minimal hsub hcl
+      (hden.closure_eq ▸ Set.mem_univ (⟨z, hz⟩ : Φ ⁻¹' x₂.domain.punctured))
+  -- Every point of the sphere of the image of `w` is some `Φ z`.
+  refine x₂.isTrivialComponent_of_injOn hKt ?_
+  rintro ⟨y, hy⟩ ⟨ζ, rfl⟩
+  have hz : Φ ((f₂.toIso.componentDiffeomorph w).symm ζ) =
+      Quotient.mk _ ⟨f₂.toIso.vertexEquiv w, ζ⟩ := by
+    simp only [Φ]
+    rw [NodalGluing.Iso.gluedCurveHomeomorph_mk,
+      ← NodalGluing.Iso.mk_componentDiffeomorph_apply, Diffeomorph.apply_symm_apply]
+  convert hall _ (hz ▸ hy) using 2
+  exact Subtype.ext hz.symm
 
 end MarkedTrajectory
 
