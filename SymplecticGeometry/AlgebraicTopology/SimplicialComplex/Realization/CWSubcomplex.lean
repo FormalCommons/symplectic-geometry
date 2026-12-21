@@ -131,8 +131,7 @@ def realizationSubcomplexHomeomorph (M : PreAbstractSimplicialComplex ι) :
     letI := realizationCWComplex K
     realizationSubcomplex K M ≃ₜ realizationPolyhedron K M :=
   letI := realizationCWComplex K
-  (Homeomorph.refl (Realization K)).subtype fun _ ↦
-    mem_realizationSubcomplex.trans mem_realizationPolyhedron.symm
+  Homeomorph.setCongr (coe_realizationSubcomplex M)
 
 /-- The homeomorphism `realizationSubcomplexHomeomorph K M` is the identity on points. -/
 @[simp]
@@ -140,7 +139,7 @@ theorem coe_realizationSubcomplexHomeomorph_apply {M : PreAbstractSimplicialComp
     (x : letI := realizationCWComplex K; realizationSubcomplex K M) :
     letI := realizationCWComplex K
     (realizationSubcomplexHomeomorph K M x : Realization K) = x :=
-  Homeomorph.subtype_apply_coe _ _ x
+  (rfl)
 
 /-- The inverse of the homeomorphism `realizationSubcomplexHomeomorph K M` is the identity on
 points. -/
@@ -149,7 +148,7 @@ theorem coe_realizationSubcomplexHomeomorph_symm_apply {M : PreAbstractSimplicia
     (x : realizationPolyhedron K M) :
     letI := realizationCWComplex K
     ((realizationSubcomplexHomeomorph K M).symm x : Realization K) = x :=
-  Homeomorph.subtype_symm_apply_coe _ _ x
+  (rfl)
 
 /-- An `n`-cell of `|K|` is a cell of `realizationSubcomplex K M` exactly when its vertex set
 lies in `M`. -/
