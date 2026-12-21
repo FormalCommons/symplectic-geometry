@@ -315,6 +315,168 @@ theorem mem_range_punctureLoop_of_mapClusterPt_contraction
 
 end MarkedTrajectory
 
+namespace Trajectory
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : Trajectory σ p q)
+
+/-- **A point of the loop over a puncture is determined by its coordinate `t`.** Two points of the
+loop `x.punctureLoop j` with the same second component in the circle are equal: the loop of the
+orbit is closed, so the values at `0` and `1` agree. -/
+theorem punctureLoop_eq_of_fst_snd_eq (j : Fin (x.domain.length + 2)) {a b : unitInterval}
+    (h : (x.punctureLoop j a).2.1 = (x.punctureLoop j b).2.1) :
+    x.punctureLoop j a = x.punctureLoop j b := by
+  rw [fst_snd_punctureLoop, fst_snd_punctureLoop] at h
+  -- Each parameter can be moved into `[0, 1)` without changing the point of the loop or its
+  -- class in the circle.
+  have hnorm (c : unitInterval) : ∃ c' : unitInterval, (c' : ℝ) < 1 ∧
+      ((c' : ℝ) : AddCircle (1 : ℝ)) = (c : ℝ) ∧ x.punctureLoop j c' = x.punctureLoop j c := by
+    rcases eq_or_lt_of_le c.property.2 with hc | hc
+    · obtain rfl : c = 1 := Subtype.ext hc
+      refine ⟨0, by simp, by simpa using (AddCircle.coe_period (p := (1 : ℝ))).symm, ?_⟩
+      rw [punctureLoop_apply, punctureLoop_apply, Path.source, Path.target]
+      simpa using (AddCircle.coe_period (p := (1 : ℝ))).symm
+    · exact ⟨c, hc, rfl, rfl⟩
+  obtain ⟨a', ha', haa', hfa⟩ := hnorm a
+  obtain ⟨b', hb', hbb', hfb⟩ := hnorm b
+  have : Fact ((0 : ℝ) < 1) := ⟨one_pos⟩
+  have hab : a' = b' := Subtype.ext ((AddCircle.coe_eq_coe_iff_of_mem_Ico (a := 0)
+    ⟨a'.property.1, by rw [zero_add]; exact ha'⟩ ⟨b'.property.1, by rw [zero_add]; exact hb'⟩).1
+      (haa'.trans (h.trans hbb'.symm)))
+  rw [← hfa, ← hfb, hab]
+
+end Trajectory
+
+namespace MarkedTrajectory
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {k r s : ℕ} {e : Fin r ↪ Fin k}
+  {e' : Fin s ↪ Fin k} [CompactSpace M] [T2Space M]
+
+/-- **A component collapsed by one contraction and kept by the other is trivial.** Let the marked
+domains of marked trajectories `ys ν` with `k` extra marks tend to the point of a stable tree `C`,
+and let the classes of the `ys ν` with only the marks along `e` (resp. `e'`) kept tend to the
+class of `x₁` (resp. `x₂`), with isomorphisms `f₁`, `f₂` from `C` with the other marks forgotten
+to the marked domains of `x₁` and `x₂`. If the contraction along `e` sends the whole sphere of a
+component `v` of `C` to one point, and the contraction along `e'` keeps `v` in coordinates as the
+component `w`, then the component of the domain of `x₂` that `f₂` sends `w` to is trivial. -/
+theorem isTrivialComponent_vertexEquiv_of_isContractedBy {ys : ℕ → MarkedTrajectory σ p q k}
+    (hys : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e)).IsStable)
+    (hys' : ∀ ν, ((ys ν).markedDomain.reindex (markLabelEmbedding e')).IsStable)
+    {x₁ : MarkedTrajectory σ p q r} {x₂ : MarkedTrajectory σ p q s}
+    (hx₁ : Tendsto (fun ν ↦ markedModuli.mk ((ys ν).restrictMarks e (hys ν))) atTop
+      (𝓝 (markedModuli.mk x₁)))
+    (hx₂ : Tendsto (fun ν ↦ markedModuli.mk ((ys ν).restrictMarks e' (hys' ν))) atTop
+      (𝓝 (markedModuli.mk x₂)))
+    {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable}
+    (hd : Tendsto (fun ν ↦ (ys ν).markedDomain.toModuli (ys ν).isStable_markedDomain) atTop
+      (𝓝 (C.toModuli hC)))
+    (f₁ : (C.forget (markLabelEmbedding e)).Iso x₁.markedDomain)
+    (f₂ : (C.forget (markLabelEmbedding e')).Iso x₂.markedDomain)
+    {v : C.V} (hv : C.IsContractedBy (markLabelEmbedding e) v)
+    {w : (C.forget (markLabelEmbedding e')).V}
+    (hw : ∀ z : OnePoint ℂ,
+      C.contraction (markLabelEmbedding e') (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨w, z⟩) :
+    x₂.IsTrivialComponent (f₂.toIso.vertexEquiv w) := by
+  obtain ⟨P, hP⟩ := (TreeCurve.isContractedBy_iff _).1 hv
+  -- A closed set `K` on which the coordinate `t` is injective and which contains the limits of
+  -- `w` of `ys ν` at points that tend to a point of `C` that `c₁` sends to `P`: the value of `w`
+  -- of `x₁` at the image of `P` if this is no puncture, and otherwise the loop over it.
+  obtain ⟨K, hKc, hKt, hK⟩ : ∃ K : Set (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)),
+      IsClosed K ∧ (∀ a ∈ K, ∀ b ∈ K, a.2.1 = b.2.1 → a = b) ∧
+      ∀ z, C.contraction (markLabelEmbedding e) z = P →
+        ∀ {zs : ∀ ν, (ys ν).domain.punctured},
+          Tendsto (fun ν ↦ (ys ν).toCurve (zs ν)) atTop (𝓝 (TreeCurve.fiberHomeomorph hC z)) →
+          ∀ y₀, Tendsto (fun ν ↦ (ys ν).map (zs ν)) atTop (𝓝 y₀) → y₀ ∈ K := by
+    by_cases hP' : f₁.toIso.gluedCurveHomeomorph P ∈ x₁.domain.punctured
+    · refine ⟨{x₁.map ⟨_, hP'⟩}, isClosed_singleton, fun a ha b hb _ ↦ ha.trans hb.symm, ?_⟩
+      intro z hzP zs hzs y₀ hy
+      exact tendsto_nhds_unique hy
+        (tendsto_map_of_tendsto_toCurve_contraction hys f₁ hx₁ hzs (by rw [hzP]))
+    · obtain ⟨j, hj⟩ : f₁.toIso.gluedCurveHomeomorph P ∈ Set.range x₁.domain.puncture := by
+        rw [← TrajectoryDomain.compl_coe_punctured]
+        exact hP'
+      refine ⟨Set.range (x₁.punctureLoop j),
+        (isCompact_range (x₁.punctureLoop j).continuous).isClosed, ?_, ?_⟩
+      · rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩ hab
+        exact x₁.punctureLoop_eq_of_fst_snd_eq j hab
+      · intro z hzP zs hzs y₀ hy
+        exact mem_range_punctureLoop_of_mapClusterPt_contraction hys f₁ hx₁ hzs
+          (by rw [hzP, hj]) hy.mapClusterPt
+  -- The point `z` of the sphere of `w`, carried to the domain of `x₂`.
+  set Φ : OnePoint ℂ → NodalGluing.GluedCurve x₂.domain.data :=
+    fun z ↦ f₂.toIso.gluedCurveHomeomorph (Quotient.mk _ ⟨w, z⟩) with hΦ
+  have hΦc : Continuous Φ :=
+    f₂.toIso.gluedCurveHomeomorph.continuous.comp (continuous_quot_mk.comp continuous_sigmaMk)
+  -- At the points `z` of `v` that are neither nodes nor `x⁻`, `x⁺`, the value of `w` of `x₂`
+  -- lies in `K`, by the two limit rules along points of the domains of the `ys ν` that tend to
+  -- the point `z`.
+  set B : Set (OnePoint ℂ) := (fun z ↦ (Quotient.mk _ ⟨v, z⟩ : NodalGluing.GluedCurve C.data)) ⁻¹'
+    (NodalGluing.nodeSet C.data ∪
+      Set.range fun j : Fin 2 ↦ Quotient.mk _ (C.marking.point (.inl j)))
+  have hgood (z : OnePoint ℂ) (hzB : z ∉ B) (hz : Φ z ∈ x₂.domain.punctured) :
+      x₂.map ⟨Φ z, hz⟩ ∈ K := by
+    simp only [B, Set.mem_preimage, Set.mem_union, Set.mem_range, not_or, not_exists] at hzB
+    obtain ⟨zs, hzs⟩ := exists_tendsto_toCurve (ys := ys) hd hzB.1 fun j h ↦ hzB.2 j h.symm
+    exact hK _ (hP z) hzs _
+      (tendsto_map_of_tendsto_toCurve_contraction hys' f₂ hx₂ hzs (by rw [hw]))
+  -- `B` is finite, so its complement is dense, and the points where the value of `w` of `x₂` lies
+  -- in `K` form a closed set: this holds at every point of the sphere of `w` that is no puncture.
+  have hB : B.Finite :=
+    ((NodalGluing.nodeSet_finite (d := C.data)).union (Set.finite_range _)).preimage
+      (C.isClosedEmbedding_mk_sigmaMk v).injective.injOn
+  have hall (z : OnePoint ℂ) (hz : Φ z ∈ x₂.domain.punctured) : x₂.map ⟨Φ z, hz⟩ ∈ K := by
+    let γ : Φ ⁻¹' x₂.domain.punctured → x₂.domain.punctured := fun z ↦ ⟨Φ z, z.property⟩
+    have hγ : Continuous γ := (hΦc.comp continuous_subtypeVal).subtype_mk _
+    have hcl : IsClosed (γ ⁻¹' (x₂.map ⁻¹' K)) := (hKc.preimage x₂.continuous_map).preimage hγ
+    have hden : Dense (Subtype.val ⁻¹' Bᶜ : Set (Φ ⁻¹' x₂.domain.punctured)) :=
+      (by simpa only [← Set.compl_eq_univ_sdiff] using dense_univ.sdiff_finite hB :
+        Dense Bᶜ).preimage (x₂.domain.punctured.isOpen.preimage hΦc).isOpenMap_subtypeVal
+    have hsub : (Subtype.val ⁻¹' Bᶜ : Set (Φ ⁻¹' x₂.domain.punctured)) ⊆ γ ⁻¹' (x₂.map ⁻¹' K) :=
+      fun z hzB ↦ hgood z.val hzB z.property
+    exact closure_minimal hsub hcl
+      (hden.closure_eq ▸ Set.mem_univ (⟨z, hz⟩ : Φ ⁻¹' x₂.domain.punctured))
+  -- Every point of the sphere of the image of `w` is some `Φ z`.
+  have hsurj (ζ : OnePoint ℂ) : ∃ z, Φ z = Quotient.mk _ ⟨f₂.toIso.vertexEquiv w, ζ⟩ := by
+    obtain ⟨⟨u, z⟩, hz⟩ : ∃ a, f₂.toIso a = ⟨f₂.toIso.vertexEquiv w, ζ⟩ :=
+      ⟨_, f₂.toIso.apply_symm_apply _⟩
+    obtain rfl : u = w := f₂.toIso.vertexEquiv.injective
+      ((NodalGluing.Iso.fst_apply _ _).symm.trans (congrArg Sigma.fst hz))
+    exact ⟨z, (NodalGluing.Iso.gluedCurveHomeomorph_mk _ _).trans (congrArg _ hz)⟩
+  generalize f₂.toIso.vertexEquiv w = w' at hsurj ⊢
+  have hmem (y : x₂.domain.punctured)
+      (hy : ∃ ζ, (y : NodalGluing.GluedCurve x₂.domain.data) = Quotient.mk _ ⟨w', ζ⟩) :
+      x₂.map y ∈ K := by
+    obtain ⟨y, hy'⟩ := y
+    obtain ⟨ζ, rfl⟩ := hy
+    obtain ⟨z, hz⟩ := hsurj ζ
+    convert hall z (hz ▸ hy') using 2
+    exact Subtype.ext hz.symm
+  by_cases hcyl : w' ∈ Set.range x₂.domain.cylinders
+  · -- On a cylinder, `w` is determined by `t`, so the flow line is constant and the map does not
+    -- depend on `s`.
+    obtain ⟨i, rfl⟩ := hcyl
+    have hc (s s' t : ℝ) : x₂.map (x₂.domain.cylinderPoint i (s, t)) =
+        x₂.map (x₂.domain.cylinderPoint i (s', t)) :=
+      hKt _ (hmem _ ⟨_, TrajectoryDomain.coe_cylinderPoint _ i _⟩) _
+        (hmem _ ⟨_, TrajectoryDomain.coe_cylinderPoint _ i _⟩)
+        (by rw [Trajectory.map_cylinderPoint, Trajectory.map_cylinderPoint])
+    rw [Trajectory.isTrivialComponent_cylinders_iff]
+    refine ⟨fun s s' ↦ ?_, fun s s' t ↦ ?_⟩
+    · simpa only [Trajectory.map_cylinderPoint, SimplexFlowLine.coe_curve_apply] using
+        congrArg (fun y ↦ ((y.2.2 : orderPolytope (Fin n)) : Fin n → ℝ)) (hc s s' 0)
+    · simpa only [Trajectory.map_cylinderPoint, Trajectory.cylinderMap_apply] using
+        congrArg Prod.fst (hc s s' t)
+  · -- On a sphere, `t` is constant, so `w` and with it `u` are constant.
+    rw [Trajectory.isTrivialComponent_iff_of_notMem_range _ hcyl]
+    intro z z'
+    simpa only [Trajectory.sphereMap_apply, Trajectory.fst_map] using congrArg Prod.fst
+      (hKt _ (hmem _ ⟨z, TrajectoryDomain.coe_spherePoint _ hcyl z⟩) _
+        (hmem _ ⟨z', TrajectoryDomain.coe_spherePoint _ hcyl z'⟩)
+        (by rw [Trajectory.map_spherePoint, Trajectory.map_spherePoint]))
+
+end MarkedTrajectory
+
 end Floer
 
 end SymplecticGeometry
