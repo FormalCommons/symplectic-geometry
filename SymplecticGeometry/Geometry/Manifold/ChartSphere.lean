@@ -6,8 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.Instances.Sphere
+public import TauCeti.Geometry.Manifold.RegularValue
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import TauCeti.Geometry.Manifold.ExtChartAt
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
@@ -23,16 +25,19 @@ at `x`, as
 `extChartAt I x x + A (r • y) + s`
 
 (`chartSphereCoord`). For each `s`, the slice `y ↦ chartSphereFamily I x A r U (y, s)` is the
-image under `A` of the sphere of radius `|r|`, translated by `s`, read through the chart.
+image under the inverse chart of the image under `A` of the sphere of radius `|r|`, translated by
+`extChartAt I x x + s`. Where that lies in the chart's target, the chart sends the family back to
+`chartSphereCoord` (`extChartAt_chartSphereFamily`).
 
 The point read in the chart lies within `|r| ‖A‖ + ‖s‖` of the chart point of `x`. So on a
 manifold without boundary, for `|r|` and `‖s‖` small, it lies in the chart's target, and the family
 takes values in any given neighbourhood of `x` and in the chart's source
 (`exists_pos_forall_chartSphereCoord_mem`). Where the points read in the chart lie in the chart's
-target, the family is smooth (`contMDiff_chartSphereFamily`), and it is a submersion, already in
-its second factor: the derivative of `s ↦ chartSphereFamily I x A r U (y, s)` is the derivative of
-the inverse chart (`mfderiv_chartSphereFamily_snd_apply`), which is invertible
-(`surjective_mfderiv_chartSphereFamily_snd`, `surjective_mfderiv_chartSphereFamily`).
+target, the family is `C^m` on a `C^m` manifold (`contMDiffAt_chartSphereFamily`,
+`contMDiff_chartSphereFamily`), and it is a submersion, already in its second factor: the
+derivative of `s ↦ chartSphereFamily I x A r U (y, s)` is the derivative of the inverse chart
+(`mfderiv_chartSphereFamily_snd_apply`), which is invertible, so the family is regular there
+(`isRegularPoint_chartSphereFamily_snd`, `isRegularPoint_chartSphereFamily`).
 `exists_pos_chartSphereFamily_ball` gathers these for `U` a ball around `0`.
 
 In this library the family supplies small divisors for the stabilization of stable maps
@@ -52,10 +57,14 @@ The construction follows `SymplecticGeometry.chartDisc` (`ChartDisc.lean`).
 * `SymplecticGeometry.exists_pos_forall_chartSphereCoord_mem`: for small `|r|` and `‖s‖`, the
   points read in the chart lie in its target, and the family in a given neighbourhood of `x` and
   in the chart's source.
-* `SymplecticGeometry.contMDiff_chartSphereFamily`: the family is smooth.
-* `SymplecticGeometry.surjective_mfderiv_chartSphereFamily_snd` and
-  `SymplecticGeometry.surjective_mfderiv_chartSphereFamily`: the family is a submersion, already
-  in the second factor.
+* `SymplecticGeometry.extChartAt_chartSphereFamily`: the chart at `x` reads the family as
+  `chartSphereCoord`.
+* `SymplecticGeometry.contMDiffAt_chartSphereFamily` and
+  `SymplecticGeometry.contMDiff_chartSphereFamily`: the family is `C^m`, at a point and on the
+  product.
+* `SymplecticGeometry.isRegularPoint_chartSphereFamily_snd` and
+  `SymplecticGeometry.isRegularPoint_chartSphereFamily`: the family is a submersion, already in
+  the second factor.
 * `SymplecticGeometry.exists_pos_chartSphereFamily_ball`: a choice of `r` and of a ball for which
   all of the above hold.
 
@@ -69,7 +78,7 @@ public section
 
 noncomputable section
 
-open Set Filter Metric
+open Set Filter Metric TauCeti
 open scoped Manifold ContDiff Topology
 
 namespace SymplecticGeometry
@@ -122,10 +131,9 @@ theorem exists_pos_forall_chartSphereCoord_mem [I.Boundaryless] (x : M)
     ∃ ε > 0, ∀ r : ℝ, |r| < ε → ∀ y : sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1, ∀ s : E,
       ‖s‖ < ε → chartSphereCoord I x A r y s ∈ (extChartAt I x).target ∧
         (extChartAt I x).symm (chartSphereCoord I x A r y s) ∈ W ∩ (extChartAt I x).source := by
-  have hV : (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' W ∈ 𝓝 (extChartAt I x x) :=
-    inter_mem (extChartAt_target_mem_nhds x)
-      (continuousAt_extChartAt_symm x (by rwa [extChartAt_to_inv]))
-  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp hV
+  obtain ⟨δ, hδ, hball⟩ : ∃ δ > 0, ball (extChartAt I x x) δ ⊆
+      (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' W := by
+    simpa [I.range_eq_univ] using TauCeti.exists_ball_inter_range_subset_extChartAt (I := I) hW
   have hC : 0 < ‖A‖ + 1 := by positivity
   refine ⟨δ / (‖A‖ + 1), div_pos hδ hC, fun r hr y s hs ↦ ?_⟩
   have hmem : chartSphereCoord I x A r y s ∈ (extChartAt I x).target ∩
@@ -140,8 +148,8 @@ theorem exists_pos_forall_chartSphereCoord_mem [I.Boundaryless] (x : M)
   exact ⟨hmem.1, hmem.2, (extChartAt I x).map_target hmem.1⟩
 
 /-- The family read in the chart is smooth on the product of the sphere and `U`. -/
-theorem contMDiff_chartSphereCoord :
-    ContMDiff ((𝓡 n).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) ∞
+theorem contMDiff_chartSphereCoord {m : WithTop ℕ∞} :
+    ContMDiff ((𝓡 n).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) m
       (fun p : sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1 × U ↦
         chartSphereCoord I x A r p.1 p.2) := by
   have := Fact.mk (@finrank_euclideanSpace_fin ℝ _ (n + 1))
@@ -150,14 +158,31 @@ theorem contMDiff_chartSphereCoord :
     ((contDiff_const_smul r).contMDiff.comp (contMDiff_coe_sphere.comp contMDiff_fst)))).add
     (contMDiff_subtypeVal.comp contMDiff_snd)
 
+/-- Where the family read in the chart lies in the target of the extended chart at `x`, the chart
+at `x` sends the family back to it. -/
+theorem extChartAt_chartSphereFamily {p : sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1 × U}
+    (hp : chartSphereCoord I x A r p.1 p.2 ∈ (extChartAt I x).target) :
+    extChartAt I x (chartSphereFamily I x A r U p) = chartSphereCoord I x A r p.1 p.2 := by
+  rw [chartSphereFamily_def, (extChartAt I x).right_inv hp]
+
 variable [I.Boundaryless]
 
-/-- **The family is smooth.** Where the family read in the chart lies in the target of the
-extended chart at `x`, the family is smooth on the product of the sphere and `U`. -/
-theorem contMDiff_chartSphereFamily [IsManifold I ∞ M]
+/-- **The family is `C^m` at a point.** On a `C^m` manifold without boundary, the family is `C^m`
+at each point `p` of the product of the sphere and `U` at which the family read in the chart lies in
+the target of the extended chart at `x`. -/
+theorem contMDiffAt_chartSphereFamily {m : WithTop ℕ∞} [IsManifold I m M]
+    {p : sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1 × U}
+    (hp : chartSphereCoord I x A r p.1 p.2 ∈ (extChartAt I x).target) :
+    ContMDiffAt ((𝓡 n).prod 𝓘(ℝ, E)) I m (chartSphereFamily I x A r U) p :=
+  (contMDiffAt_extChartAt_symm hp).comp p (contMDiff_chartSphereCoord p)
+
+/-- **The family is `C^m`.** On a `C^m` manifold without boundary, where the family read in the
+chart lies in the target of the extended chart at `x`, the family is `C^m` on the product of the
+sphere and `U`. -/
+theorem contMDiff_chartSphereFamily {m : WithTop ℕ∞} [IsManifold I m M]
     (h : ∀ y, ∀ s ∈ U, chartSphereCoord I x A r y s ∈ (extChartAt I x).target) :
-    ContMDiff ((𝓡 n).prod 𝓘(ℝ, E)) I ∞ (chartSphereFamily I x A r U) := fun p ↦
-  (contMDiffAt_extChartAt_symm (h p.1 p.2 p.2.property)).comp p (contMDiff_chartSphereCoord p)
+    ContMDiff ((𝓡 n).prod 𝓘(ℝ, E)) I m (chartSphereFamily I x A r U) := fun p ↦
+  contMDiffAt_chartSphereFamily (h p.1 p.2 p.2.property)
 
 /-- **The derivative of the family in its second factor.** Where the family read in the chart
 lies in the target of the extended chart at `x`, the derivative of
@@ -185,44 +210,38 @@ theorem mfderiv_chartSphereFamily_snd_apply [IsManifold I 1 M]
     (f := (extChartAt I x).symm ∘ (c + ·)) (x := s) v).trans
     ((mfderiv_comp_apply_of_eq (s : E) (hc ▸ hT) htr hc.symm v).trans (congrArg _ htv))
 
+
 /-- **The family is a submersion in its second factor.** Where the family read in the chart lies
-in the target of the extended chart at `x`, the derivative of
-`s ↦ chartSphereFamily I x A r U (y, s)` is surjective at each point. -/
-theorem surjective_mfderiv_chartSphereFamily_snd [IsManifold I 1 M]
+in the target of the extended chart at `x`, the slice `s ↦ chartSphereFamily I x A r U (y, s)` is
+regular at `s`: its derivative there is surjective. -/
+theorem isRegularPoint_chartSphereFamily_snd [IsManifold I 1 M]
     (y : sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) (s : U)
     (hs : chartSphereCoord I x A r y s ∈ (extChartAt I x).target) :
-    Function.Surjective
-      (mfderiv 𝓘(ℝ, E) I (fun s' : U ↦ chartSphereFamily I x A r U (y, s')) s) := by
-  obtain ⟨e, he⟩ := TauCeti.isInvertible_mfderiv_extChartAt_symm (I := I) hs
-  intro w
-  refine ⟨e.symm w, ?_⟩
-  refine (mfderiv_chartSphereFamily_snd_apply y s hs (e.symm w)).trans ?_
-  rw [← he]
-  exact e.apply_symm_apply w
+    IsRegularPoint 𝓘(ℝ, E) I (fun s' : U ↦ chartSphereFamily I x A r U (y, s')) s := by
+  refine isRegularPoint_iff.2 fun w ↦ ?_
+  obtain ⟨v, hv⟩ := (TauCeti.isInvertible_mfderiv_extChartAt_symm (I := I) hs).surjective w
+  exact ⟨v, (mfderiv_chartSphereFamily_snd_apply y s hs v).trans hv⟩
 
-/-- **The family is a submersion.** Where the family read in the chart lies in the target of the
-extended chart at `x`, the derivative of the family is surjective at each point of the product of
-the sphere and `U`. -/
-theorem surjective_mfderiv_chartSphereFamily [IsManifold I ∞ M]
-    (h : ∀ y, ∀ s ∈ U, chartSphereCoord I x A r y s ∈ (extChartAt I x).target)
-    (p : sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1 × U) :
-    Function.Surjective (mfderiv ((𝓡 n).prod 𝓘(ℝ, E)) I (chartSphereFamily I x A r U) p) := by
+/-- **The family is a submersion.** On a `C^1` manifold without boundary, the family is regular,
+that is, has surjective derivative, at each point `p` of the product of the sphere and `U` at
+which the family read in the chart lies in the target of the extended chart at `x`. -/
+theorem isRegularPoint_chartSphereFamily [IsManifold I 1 M]
+    {p : sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1 × U}
+    (hp : chartSphereCoord I x A r p.1 p.2 ∈ (extChartAt I x).target) :
+    IsRegularPoint ((𝓡 n).prod 𝓘(ℝ, E)) I (chartSphereFamily I x A r U) p := by
   have := Fact.mk (@finrank_euclideanSpace_fin ℝ _ (n + 1))
   have hG : MDifferentiableAt ((𝓡 n).prod 𝓘(ℝ, E)) I (chartSphereFamily I x A r U) p :=
-    (contMDiff_chartSphereFamily h p).mdifferentiableAt (by simp)
-  have hi : MDifferentiableAt 𝓘(ℝ, E) ((𝓡 n).prod 𝓘(ℝ, E))
-      (fun s : U ↦ (p.1, s)) p.2 :=
+    (contMDiffAt_chartSphereFamily (m := 1) hp).mdifferentiableAt one_ne_zero
+  have hi : MDifferentiableAt 𝓘(ℝ, E) ((𝓡 n).prod 𝓘(ℝ, E)) (fun s : U ↦ (p.1, s)) p.2 :=
     mdifferentiableAt_const.prodMk mdifferentiableAt_id
-  have hcomp := mfderiv_comp (I' := (𝓡 n).prod 𝓘(ℝ, E)) p.2 hG hi
-  intro w
-  obtain ⟨v, hv⟩ := surjective_mfderiv_chartSphereFamily_snd p.1 p.2 (h p.1 p.2 p.2.property) w
-  exact ⟨_, (congrArg (· v) hcomp).symm.trans hv⟩
+  exact IsRegularPoint.of_comp (g := fun s : U ↦ (p.1, s))
+    (isRegularPoint_chartSphereFamily_snd p.1 p.2 hp) hG hi
 
 /-- **A smooth submersive family of small spheres near `x`.** For every neighbourhood `W` of `x`
 on a manifold without boundary, there are `r > 0` and `ρ > 0` such that, on the product of the
 unit sphere with the ball `ball 0 ρ` of `E`, the family read in the chart lies in the target of the
 extended chart at `x`, the family takes its values in `W` and in the source of that chart, and the
-family is smooth with surjective derivative at every point. -/
+family is smooth and regular at every point. -/
 theorem exists_pos_chartSphereFamily_ball [IsManifold I ∞ M] (x : M)
     (A : EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] E)
     {W : Set M} (hW : W ∈ 𝓝 x) :
@@ -231,8 +250,8 @@ theorem exists_pos_chartSphereFamily_ball [IsManifold I ∞ M] (x : M)
         chartSphereCoord I x A r y s ∈ (extChartAt I x).target ∧
           (extChartAt I x).symm (chartSphereCoord I x A r y s) ∈ W ∩ (extChartAt I x).source) ∧
       ContMDiff ((𝓡 n).prod 𝓘(ℝ, E)) I ∞ (chartSphereFamily I x A r ⟨ball 0 ρ, isOpen_ball⟩) ∧
-      ∀ p, Function.Surjective (mfderiv ((𝓡 n).prod 𝓘(ℝ, E)) I
-        (chartSphereFamily I x A r ⟨ball 0 ρ, isOpen_ball⟩) p) := by
+      ∀ p, IsRegularPoint ((𝓡 n).prod 𝓘(ℝ, E)) I
+        (chartSphereFamily I x A r ⟨ball 0 ρ, isOpen_ball⟩) p := by
   obtain ⟨ε, hε, h⟩ := exists_pos_forall_chartSphereCoord_mem (I := I) x A hW
   have hr : |ε / 2| < ε := by rw [abs_of_pos (half_pos hε)]; exact half_lt_self hε
   have hmem (y : sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) (s : E) (hs : s ∈ ball (0 : E) ε) :=
@@ -241,6 +260,6 @@ theorem exists_pos_chartSphereFamily_ball [IsManifold I ∞ M] (x : M)
       chartSphereCoord I x A (ε / 2) y s ∈ (extChartAt I x).target := fun y s hs ↦
     (hmem y s hs).1
   exact ⟨ε / 2, half_pos hε, ε, hε, hmem, contMDiff_chartSphereFamily htarget,
-    surjective_mfderiv_chartSphereFamily htarget⟩
+    fun p ↦ isRegularPoint_chartSphereFamily (htarget _ _ p.2.property)⟩
 
 end SymplecticGeometry
