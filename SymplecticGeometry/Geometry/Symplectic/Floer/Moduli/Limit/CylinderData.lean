@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
 import Mathlib.Algebra.Ring.Periodic
+import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 
@@ -84,9 +85,10 @@ one family of parameters then carries the data of every cylinder of every trajec
   hypotheses on the rescaled data of Tau Ceti's
   `TauCeti.SmoothTwoForm.tendstoLocallyUniformlyOn_floerEnergyDensity_of_mapsTo_parametric`, over
   parameters that, for bounded scales, lie in a compact set even where the centres do not
-  converge. The continuity is proved as
-  `Floer.JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt` is, with the
-  scale as one more smooth factor of the extended Hamiltonians.
+  converge. The continuity follows from
+  `Floer.JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt`, for the simplex
+  as its own space of parameters, and Tau Ceti's
+  `TauCeti.SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_rescale`.
 * `Floer.JHSimplex.tames_symplecticFormAt_cylinderJ`,
   `Floer.JHSimplex.exists_pos_forall_mul_norm_mvfderiv_sq_le_cylinderJ`,
   `Floer.JHSimplex.exists_forall_norm_mvfderiv_hamiltonianVectorField_cylinderKt_le`: on a compact
@@ -339,47 +341,33 @@ theorem continuousOn_hamiltonianVectorFieldInChartAt_uncurry_rescaledKt (σ : JH
     (α : M) :
     ContinuousOn (ω.hamiltonianVectorFieldInChartAt α (uncurry σ.rescaledKt))
       (univ ×ˢ (extChartAt I α).target) := by
-  -- The Hamiltonians, extended by `0` off the simplex and multiplied by the scale, as one family
-  -- over the scale, the simplex and time.
-  set A : Set (ℝ × (Fin n → ℝ) × ℝ) := univ ×ˢ orderPolytope (Fin n) ×ˢ univ
-  set K : ℝ × (Fin n → ℝ) × ℝ → M → ℝ :=
-    fun r y ↦ r.1 * -Function.extend Subtype.val σ.H 0 r.2.1 r.2.2 y with hK_def
-  have hK : ContMDiffOn (𝓘(ℝ, ℝ × (Fin n → ℝ) × ℝ).prod I) 𝓘(ℝ) ((0 : ℕ∞) + 1) (uncurry K)
-      (A ×ˢ univ) :=
-    (contDiff_fst.contMDiff.comp contMDiff_fst).contMDiffOn.mul
-      (σ.contMDiffOn_extend_H (by exact_mod_cast le_top)
-        (contDiff_snd.fst.contMDiff.comp contMDiff_fst).contMDiffOn
-        (contDiff_snd.snd.contMDiff.comp contMDiff_fst).contMDiffOn contMDiff_snd.contMDiffOn
-        fun _ (hr : _ ∈ A ×ˢ univ) ↦ hr.1.2.1).neg
-  -- The map from the parameters and the domain point to the scale, the simplex and time.
-  set g : (ℝ × (Fin n → ℝ) × ℝ) × (ℝ × ℝ) → ℝ × (Fin n → ℝ) × ℝ :=
-    fun r ↦ (r.1.1, simplexFlow n (r.1.1 * r.2.1) r.1.2.1, r.1.2.2 + r.1.1 * r.2.2) with hg_def
-  have hg : ContDiffOn ℝ (0 : ℕ∞) g (A ×ˢ univ) :=
-    contDiff_fst.fst.contDiffOn.prodMk ((contDiffOn_simplexFlow_comp
-      (contDiff_fst.fst.mul contDiff_snd.fst).contDiffOn contDiff_fst.snd.fst.contDiffOn
-      fun _ (hr : _ ∈ A ×ˢ univ) ↦ hr.1.2.1).prodMk
-        (contDiff_fst.snd.snd.add (contDiff_fst.fst.mul contDiff_snd.snd)).contDiffOn)
-  have hX := SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_comp_of_contDiffOn
-    (σ.isNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn hK α) hg
-    (S := (A ×ˢ univ) ×ˢ (extChartAt I α).target) (fun _ hq ↦ hq.1)
-    fun q hq ↦ ⟨⟨mem_univ _, simplexFlow_mem_orderPolytope _ hq.1.1.2.1, mem_univ _⟩, hq.2⟩
-  -- The rescaled family is this one, read through the inclusion of the simplex.
-  set ι : (ℝ × orderPolytope (Fin n) × ℝ) × (ℝ × ℝ) → (ℝ × (Fin n → ℝ) × ℝ) × (ℝ × ℝ) :=
-    fun q ↦ ((q.1.1, q.1.2.1, q.1.2.2), q.2) with hι_def
-  have hι : Continuous ι :=
-    (continuous_fst.fst.prodMk ((continuous_subtypeVal.comp continuous_fst.snd.fst).prodMk
-      continuous_fst.snd.snd)).prodMk continuous_snd
-  have hKι : uncurry σ.rescaledKt = fun q ↦ K (g (ι q)) := by
-    funext q y
-    rw [uncurry_apply_pair, rescaledKt_apply, hK_def, hg_def, hι_def]
-    dsimp only
-    rw [Subtype.val_injective.extend_apply σ.H 0
-      ⟨_, simplexFlow_mem_orderPolytope _ q.1.2.1.property⟩]
-  have hc := hX.continuousOn.comp ((hι.comp continuous_fst).prodMk continuous_snd).continuousOn
+  classical
+  have : Nonempty (orderPolytope (Fin n)) :=
+    interior_orderPolytope_nonempty.mono interior_subset |>.to_subtype
+  -- The simplex as a parameter space over itself, through any map that is the identity on it.
+  set φ : (Fin n → ℝ) → orderPolytope (Fin n) :=
+    fun b ↦ if h : b ∈ orderPolytope (Fin n) then ⟨b, h⟩ else Classical.arbitrary _ with hφ_def
+  have hφ (b : orderPolytope (Fin n)) : φ b = b := by simp [hφ_def]
+  -- The rescaled Hamiltonians of the cylinders over this parametrization, as one family.
+  have hX := SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_rescale
+    (σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (k := 0) (φ := φ)
+      (contDiffOn_id.congr fun b hb ↦ by simp [hφ_def, hb]) α)
+    (S := (((orderPolytope (Fin n) ×ˢ univ) ×ˢ univ) ×ˢ univ) ×ˢ (extChartAt I α).target)
+    fun _ hq ↦ ⟨⟨hq.1.1.1.1, mem_univ _⟩, hq.2⟩
+  -- `σ.rescaledKt` is this family at the point `b`, the centre `(0, τ)` and the scale `κ`.
+  set ι : ((ℝ × orderPolytope (Fin n) × ℝ) × (ℝ × ℝ)) × E →
+      ((((Fin n → ℝ) × (ℝ × ℝ)) × ℝ) × (ℝ × ℝ)) × E :=
+    fun q ↦ (((((q.1.1.2.1 : Fin n → ℝ), (0, q.1.1.2.2)), q.1.1.1), q.1.2), q.2)
+  have hι : Continuous ι := by fun_prop
+  refine (hX.continuousOn.comp hι.continuousOn
     fun q (hq : q ∈ univ ×ˢ (extChartAt I α).target) ↦
-      ⟨⟨⟨mem_univ _, q.1.1.2.1.property, mem_univ _⟩, mem_univ _⟩, hq.2⟩
-  rw [hKι]
-  exact hc.congr fun q _ ↦ ω.hamiltonianVectorFieldInChartAt_comp α (fun r ↦ K (g r)) ι q
+      ⟨⟨⟨⟨q.1.1.2.1.property, mem_univ _⟩, mem_univ _⟩, mem_univ _⟩, hq.2⟩).congr
+    fun ⟨⟨q, w⟩, y⟩ _ ↦ ?_
+  simp only [Function.comp_apply, ι, SmoothTwoForm.hamiltonianVectorFieldInChartAt_uncurry]
+  refine congrArg (fun K ↦ ω.hamiltonianVectorFieldInChartAt α K (w, y)) ?_
+  funext v x
+  rw [rescaledKt_apply, cylinderKt_apply]
+  simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul, zero_add, hφ]
 
 /-! ### Tameness and uniform constants -/
 
