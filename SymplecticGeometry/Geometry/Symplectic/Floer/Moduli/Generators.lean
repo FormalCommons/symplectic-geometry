@@ -89,7 +89,6 @@ theorem jhSemiObjEquiv_vertex (σ : JHSimplex ω n) (i : Fin (n + 1)) :
 
 /-- The vertex `i` of a family `σ` of Floer data, read as a simplex of the semisimplicial set of
 `jh ω`, carries the Hamiltonian of `σ` at the vertex `i`. -/
-@[simp]
 theorem vertexH_jhSemiObjEquiv_vertex (σ : JHSimplex ω n) (i : Fin (n + 1)) :
     (jhSemiObjEquiv ω 0 (vertex ((jhSemiObjEquiv ω n).symm σ) i)).vertexH 0 = σ.vertexH i := by
   rw [jhSemiObjEquiv_vertex, JHSimplex.vertexH_pullback, SimplexCategory.const_apply]
@@ -245,7 +244,6 @@ theorem σ_trajectoryTriple :
   (rfl)
 
 /-- The family of Floer data of the triple of a trajectory is `σ`. -/
-@[simp]
 theorem jhSemiObjEquiv_σ_trajectoryTriple :
     jhSemiObjEquiv ω n (trajectoryTriple hω harea hc σ p q h).σ = σ :=
   Equiv.apply_symm_apply _ σ
