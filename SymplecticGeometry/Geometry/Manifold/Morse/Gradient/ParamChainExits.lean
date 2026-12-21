@@ -77,7 +77,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- The point over `0` of the disc of the slice `0` is the point `z'` where the orbit through `z`
 enters the next box. Here `Γ₀ s` is the point over `0` of the disc of the slice `s`, each slice
 is read off its disc by the projection onto `W` along `C`, and `s ↦ Γ₀ s` is a homeomorphism from
-the ball of radius `δ₁` of `W` onto the points of `B'.stable` with the two properties that
+the closed ball of radius `δ₁` of `W` onto the points of `B'.stable` with the two properties that
 `SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` gives at
 `τ = 0`. The point `z'` has both, since `Ψ` carries `(0, z)` to `(z', 0)`. This is a step of
 `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_paramChains_succ`. -/
