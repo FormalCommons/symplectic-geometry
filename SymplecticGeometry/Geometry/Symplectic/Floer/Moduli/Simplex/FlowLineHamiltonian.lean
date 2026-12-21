@@ -80,6 +80,13 @@ theorem flowLineHamiltonian_add_one (σ : JHSimplex ω n) (ℓ : SimplexFlowLine
   funext y
   simp only [flowLineHamiltonian_apply, σ.periodic]
 
+/-- The Hamiltonian along the translate `a +ᵥ ℓ` of a flow line is that along `ℓ` shifted in `s`
+by `a`. -/
+theorem flowLineHamiltonian_vadd (σ : JHSimplex ω n) (a : ℝ) (ℓ : SimplexFlowLine n)
+    (z : ℝ × ℝ) : σ.flowLineHamiltonian (a +ᵥ ℓ) z = σ.flowLineHamiltonian ℓ (z.1 + a, z.2) := by
+  funext y
+  rw [flowLineHamiltonian_apply, flowLineHamiltonian_apply, SimplexFlowLine.curve_vadd]
+
 /-- The Hamiltonian along a flow line is smooth jointly in the time `(s, t)` and the point
 of `M`. -/
 theorem contMDiff_flowLineHamiltonian (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) :
