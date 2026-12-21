@@ -174,19 +174,15 @@ theorem exists_forall_mem_source_and_norm_centeredExtChartAt_le (hX : IsGradient
     rw [mem_centeredExtChartAt_target_iff]
     exact h (by simpa [e, dist_eq_norm] using hw)
   -- A ball about `e p` in the chart target whose points other than `e p` are not critical.
-  have hev : ∀ᶠ w in 𝓝 (e p),
-      w ∈ e.target ∧ (e.symm w ≠ p → e.symm w ∉ criticalPoints 𝓘(ℝ, E) f) := by
-    have h₁ : ∀ᶠ y in 𝓝 p, y ≠ p → y ∉ criticalPoints 𝓘(ℝ, E) f :=
-      eventually_nhdsWithin_iff.1 hp
-    have h₂ : Tendsto e.symm (𝓝 (e p)) (𝓝 p) := by
-      simpa only [e, extChartAt_to_inv] using (continuousAt_extChartAt_symm p).tendsto
-    exact Filter.Eventually.and (extChartAt_target_mem_nhds (I := 𝓘(ℝ, E)) p) (h₂.eventually h₁)
-  obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff_ball.1 hev
+  obtain ⟨δ, hδ, hball⟩ : ∃ δ > 0, ball (e p) δ ⊆
+      e.target ∩ e.symm ⁻¹' {y | y ≠ p → y ∉ criticalPoints 𝓘(ℝ, E) f} := by
+    simpa only [ModelWithCorners.range_eq_univ, inter_univ, mem_compl_singleton_iff] using
+      exists_ball_inter_range_subset_extChartAt (I := 𝓘(ℝ, E)) (eventually_nhdsWithin_iff.1 hp)
   refine ⟨δ / 2, half_pos hδ,
-    htarget fun w hw ↦ (hball w (closedBall_subset_ball (half_lt_self hδ) hw)).1, fun r hr ↦ ?_⟩
+    htarget fun w hw ↦ (hball (closedBall_subset_ball (half_lt_self hδ) hw)).1, fun r hr ↦ ?_⟩
   have hrδ : closedBall (e p) r ⊆ ball (e p) δ :=
     closedBall_subset_ball (hr.2.trans_lt (half_lt_self hδ))
-  have hrt : closedBall (e p) r ⊆ e.target := fun w hw ↦ (hball w (hrδ hw)).1
+  have hrt : closedBall (e p) r ⊆ e.target := fun w hw ↦ (hball (hrδ hw)).1
   -- On the compact annulus `r / 2 ≤ ‖w - e p‖ ≤ r`, `df(X)` is positive and `de(X)` bounded.
   set K := {w | r / 2 ≤ ‖w - e p‖} ∩ closedBall (e p) r
   have hK : IsCompact K := (isCompact_closedBall _ _).inter_left
@@ -195,7 +191,7 @@ theorem exists_forall_mem_source_and_norm_centeredExtChartAt_le (hX : IsGradient
   have hdf : Continuous fun y ↦ mvfderiv 𝓘(ℝ, E) f y (X y) :=
     (hf.mvfderiv (contMDiff_zero_iff.2 hXc) (by simp)).continuous
   have hpos (w : E) (hw : w ∈ K) : 0 < mvfderiv 𝓘(ℝ, E) f (e.symm w) (X (e.symm w)) := by
-    refine hX.mvfderiv_apply_pos ((hball w (hrδ hw.2)).2 fun h ↦ ?_)
+    refine hX.mvfderiv_apply_pos ((hball (hrδ hw.2)).2 fun h ↦ ?_)
     have hwp : w = e p := by rw [← e.right_inv (hKt hw), h]
     have := hw.1
     rw [mem_ofPred_eq, hwp, sub_self, norm_zero] at this
