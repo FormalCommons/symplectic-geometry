@@ -6,10 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.Normalized
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
-import SymplecticGeometry.GroupTheory.GroupAction.Hom
-import TauCeti.Geometry.Manifold.TubularNeighborhood.Riemannian.Noncompact
-import SymplecticGeometry.Topology.VectorBundle.Basic
+import TauCeti.Geometry.Manifold.TubularNeighborhood.Existence
 public import SymplecticGeometry.Data.ENat.Basic
 
 /-!
@@ -22,14 +19,11 @@ countable, with normal bundle `ν`. This file gives a smooth map `T : ν → N`,
 on vertical vectors) is `c x` times the identity, for a function `c > 0`
 (`TauCeti.SmoothEmbedding.exists_contMDiff_injective_normalBundle`).
 
-The map is the normal exponential of an auxiliary Riemannian metric on `N`, which is a
-diffeomorphism on the bundle of open normal discs of some positive smooth radius, measured in
-the metric that `ν` inherits from `N` (Tau Ceti's
-`TauCeti.SmoothEmbedding.exists_partialDiffeomorph_normalExp_norm_lt_subset`), precomposed with
-a fibrewise radial compression `v ↦ r(x) (1 + ‖v‖²)^(-1/2) v` of `ν` into that disc bundle, which
-Tau Ceti's `TauCeti.exists_diffeomorph_subset_zeroSection` provides; the differential along
-the zero section comes from `TauCeti.SmoothEmbedding.mfderiv_normalExp_zeroSection_apply` and the
-chain rule. Unlike Tau Ceti's tubular diffeomorphisms, the statement records that differential.
+The map is Tau Ceti's tubular diffeomorphism of `ν` onto an open subset of `N`
+(`TauCeti.SmoothEmbedding.exists_diffeomorph_normalBundle_subset`), followed by the inclusion of
+that subset; Tau Ceti's theorem also gives its value on the zero section and its differential
+there. This file restates that result in the library's form, through
+`TauCeti.SmoothEmbedding.normalFiberDeriv`.
 
 ## Main results
 
@@ -76,88 +70,11 @@ theorem exists_contMDiff_injective_normalBundle (f : SmoothEmbedding I J ∞ M N
   have hn : (∞ : ℕ∞ω) ≠ 0 := ENat.coe_top_ne_zero
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
-  have := f.normalSpaceContMDiffVectorBundle (m := ∞) hn (by simp) hdim
-  let ν : M → Type _ := fun x ↦ f.isImmersion.NormalSpace x hn
-  rcases isEmpty_or_nonempty M with hM | hM
-  · have : IsEmpty (TotalSpace P ν) := ⟨fun p ↦ hM.false p.proj⟩
-    exact ⟨isEmptyElim, fun p ↦ isEmptyElim p, fun p ↦ isEmptyElim p, fun x ↦ isEmptyElim x,
-      fun _ ↦ 1, fun _ ↦ one_pos, fun x ↦ isEmptyElim x⟩
-  have := Manifold.locallyCompact_of_finiteDimensional (M := N) J
-  -- An auxiliary metric on `N`, and the normal exponential on the open disc bundle of a positive
-  -- smooth radius `r`, for the metric on `ν` induced by orthogonal representatives, on which it
-  -- is a diffeomorphism.
-  obtain ⟨gN⟩ := nonempty_contMDiffRiemannianMetric (IB := J) (n := ⊤) (F := V)
-    (E := fun y : N ↦ TangentSpace J y)
-  let : RiemannianBundle (fun y : N ↦ TangentSpace J y) := ⟨gN.toRiemannianMetric⟩
-  obtain ⟨Ψ, ρ, hΨ, hρ, hsrc, -⟩ := f.exists_partialDiffeomorph_normalExp_norm_lt_subset (P := P)
-    hdim isOpen_univ (subset_univ _)
-  -- A radial compression of `ν` onto an open subset of the source of `Ψ`.
-  let : RiemannianBundle ν := ⟨f.normalRiemannianMetric hn⟩
-  let : ∀ x, NormedAddCommGroup (ν x) := fun x => inferInstance
-  let : ∀ x, InnerProductSpace ℝ (ν x) := fun x => inferInstance
-  let : IsContMDiffRiemannianBundle I ∞ P ν :=
-    f.isContMDiffRiemannianBundle_normalRiemannianMetric (m := ∞) hn (by simp) hdim
-  have : T2Space M := f.isEmbedding.t2Space
-  have : SecondCountableTopology M := f.isEmbedding.isInducing.secondCountableTopology
-  have : LocallyCompactSpace H := I.locallyCompactSpace
-  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace H M
-  have hzeroΨ (x : M) : zeroSection P ν x ∈ Ψ.source := by
-    rw [hsrc]
-    -- `simp` does not unfold membership in this disc bundle, so state it as an inequality.
-    change ‖(0 : ν x)‖ < ρ x
-    simpa using hρ x
-  obtain ⟨W, hWΨ, Φ, -, hzeroR, r, hr, hRapply⟩ :=
-    exists_diffeomorph_subset_zeroSection (I := I) (n := ⊤) Ψ.open_source hzeroΨ
-  let R : TotalSpace P ν → TotalSpace P ν := fun p ↦ (Φ p).val
-  have hRS (p : TotalSpace P ν) : R p ∈ Ψ.source := hWΨ (Φ p).property
-  have hR : ContMDiff (I.prod 𝓘(ℝ, P)) (I.prod 𝓘(ℝ, P)) ∞ R :=
-    contMDiff_subtypeVal.comp Φ.contMDiff
-  have hT : ContMDiff (I.prod 𝓘(ℝ, P)) J ∞ (fun p ↦ Ψ (R p)) :=
-    Ψ.contMDiffOn.comp_contMDiff hR hRS
-  refine ⟨fun p ↦ Ψ (R p), hT, fun p p' h ↦ Φ.injective (Subtype.ext
-    (Ψ.injOn (hRS p) (hRS p') h)), fun x ↦ ?_, r, hr, fun x v ↦ ?_⟩
-  · dsimp only [R]
-    rw [hzeroR, hΨ, SmoothEmbedding.normalExp_zeroSection]
-  -- The vertical vector of `v` is the velocity at `0` of the image of the line `t ↦ t • v`. The
-  -- map sends this line to the image under `Ψ` of the reparametrized line `t ↦ s t • v`, with
-  -- `s' 0 = r x`.
-  have hΨ0 : MDifferentiableAt (I.prod 𝓘(ℝ, P)) J Ψ (zeroSection P ν x) :=
-    Ψ.mdifferentiableAt (by simp) (hzeroΨ x)
-  rw [normalFiberDeriv_apply_eq_mfderiv_smul f hn hdim ((hT _).mdifferentiableAt (by simp))]
-  let line : ℝ → TotalSpace P ν := fun t ↦ ⟨x, t • v⟩
-  have hl : ContMDiff 𝓘(ℝ) (I.prod 𝓘(ℝ, P)) 1 line :=
-    contMDiff_id.smul_totalSpace (contMDiff_const (c := (⟨x, v⟩ : TotalSpace P ν)))
-  have hΨl : MDifferentiableAt 𝓘(ℝ) J (Ψ ∘ line) 0 :=
-    MDifferentiableAt.comp_of_eq 0 hΨ0 (hl.mdifferentiableAt one_ne_zero)
-      (by simp [line, zeroSection_def])
-  let s : ℝ → ℝ := fun t ↦ r x * (Real.sqrt (1 + t ^ 2 * ‖(v : ν x)‖ ^ 2))⁻¹ * t
-  have hs : HasDerivAt s (r x) 0 := by
-    have hφ : DifferentiableAt ℝ (fun t : ℝ ↦ r x * (Real.sqrt (1 + t ^ 2 * ‖(v : ν x)‖ ^ 2))⁻¹)
-        0 := (differentiableAt_const _).mul
-      ((DifferentiableAt.sqrt (by fun_prop) (by positivity)).inv (by positivity))
-    convert hφ.hasDerivAt.mul (hasDerivAt_id' (0 : ℝ)) using 1
-    simp
-  have hfun : (fun t : ℝ ↦ Ψ (R ⟨x, t • v⟩)) = (Ψ ∘ line) ∘ s := by
-    funext t
-    simp only [Function.comp_apply, line, R, hRapply, smul_smul, s, norm_smul, mul_pow,
-      Real.norm_eq_abs, sq_abs, mul_assoc]
-  have h2 := mfderiv_comp_apply_of_eq (0 : ℝ) hΨl
-    hs.hasFDerivAt.hasMFDerivAt.mdifferentiableAt (by simp [s]) (1 : ℝ)
-  -- `hs1` and `hlin` are stated here, not used by `rw` directly: the argument of these
-  -- derivatives lives in `TangentSpace 𝓘(ℝ) 0`, which is `ℝ` only up to unfolding, so `rw` does
-  -- not find the patterns of `toSpanSingleton_apply_one` and `map_eq_smul_map_one`.
-  have hs1 : mfderiv 𝓘(ℝ) 𝓘(ℝ) s 0 (1 : ℝ) = r x := by
-    rw [hs.hasFDerivAt.hasMFDerivAt.mfderiv]
-    exact ContinuousLinearMap.toSpanSingleton_apply_one ℝ (r x)
-  have hlin : mfderiv 𝓘(ℝ) J (Ψ ∘ line) 0 (r x) = r x • mfderiv 𝓘(ℝ) J (Ψ ∘ line) 0 (1 : ℝ) :=
-    SymplecticGeometry.map_eq_smul_map_one _ (r x)
-  have key : mfderiv 𝓘(ℝ) J (Ψ ∘ line) 0 (1 : ℝ) = f.normalRepresentative x hn v := by
-    refine (Bundle.mfderiv_zeroSectionTangentEquiv_symm_inr hΨ0 v).symm.trans ?_
-    rw [hΨ, f.mfderiv_normalExp_zeroSection_apply hn (by simp) hdim, map_zero, zero_add]
-  have h1 : mfderiv 𝓘(ℝ) J (fun t : ℝ ↦ Ψ (R ⟨x, t • v⟩)) 0 (1 : ℝ) =
-      r x • f.normalRepresentative x hn v := by
-    rw [hfun]
-    exact h2.trans ((congrArg _ hs1).trans (hlin.trans (congrArg _ key)))
-  rw [h1, map_smul, Manifold.IsImmersion.normalClassL_apply, normalClass_normalRepresentative]
+  obtain ⟨W, -, Φ, hΦ0, c, hc, hΦd⟩ :=
+    f.exists_diffeomorph_normalBundle_subset (P := P) hdim isOpen_univ (subset_univ _)
+  refine ⟨fun p ↦ (Φ p : N), contMDiff_subtypeVal.comp Φ.contMDiff,
+    Subtype.val_injective.comp Φ.injective, hΦ0, c, hc, fun x v ↦ ?_⟩
+  rw [normalFiberDeriv_apply]
+  exact (Manifold.IsImmersion.normalClassL_apply _ _ _ _).trans (hΦd x v)
 
 end TauCeti.SmoothEmbedding

@@ -236,16 +236,11 @@ review of #420 raise four more.
      `TauCeti.SmoothEmbedding.normalBundleDiffeomorphOfIsLegendrianImmersion`
      of $\nu$ with $T^*L\times\mathbb R$, and
      its inverse restricted to $T_q^*L\times\{0\}$ is a smooth, fibrewise
-     linear, injective bundle map $j:T^*L\to\nu$. The tubular map is not the
-     diffeomorphism of `TauCeti.SmoothEmbedding.exists_diffeomorph_normalBundle_subset`,
-     whose derivative along the zero section Tau Ceti does not state: it is
-     the normal exponential of an auxiliary metric
-     (`TauCeti.SmoothEmbedding.exists_partialDiffeomorph_normalExp_norm_lt_subset`,
-     with derivative from `TauCeti.SmoothEmbedding.mfderiv_normalExp_zeroSection_apply`),
-     precomposed with a radial compression
-     from `TauCeti.exists_diffeomorph_subset_zeroSection` into its domain,
-     a smooth injective $\Psi:\nu\to M$ with $\Psi\circ0=f$ whose derivative
-     on the vertical vector $v$ at $0_q$ has class $c(q)\,v$, $c(q)>0$
+     linear, injective bundle map $j:T^*L\to\nu$. The tubular map is the
+     diffeomorphism of `TauCeti.SmoothEmbedding.exists_diffeomorph_normalBundle_subset`
+     onto an open subset of $M$, read as a map into $M$: a smooth injective
+     $\Psi:\nu\to M$ with $\Psi\circ0=f$ whose derivative on the vertical
+     vector $v$ at $0_q$ has class $c(q)\,v$, $c(q)>0$
      (`TauCeti.SmoothEmbedding.exists_contMDiff_injective_normalBundle`, in
      `Geometry/Manifold/TubularNeighborhood/Riemannian/Injective.lean`). The
      map $\iota=\Psi\circ j:T^*L\to M$ is injective, sends $0_q$ to $f(q)$,
