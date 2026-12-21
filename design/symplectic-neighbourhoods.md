@@ -108,7 +108,10 @@ the charts. The second is a smooth construction of the linear
 symplectomorphism along the submanifold. The third is a diffeomorphism of
 neighbourhoods with a prescribed derivative along the submanifold. The last
 is one comparison theorem for submanifolds whose restricted form has
-constant rank, of which the four neighbourhood milestones are corollaries.
+constant rank, of which the symplectic, isotropic and coisotropic
+neighbourhood milestones are corollaries. The Lagrangian milestone comes from
+Tau Ceti's
+`TauCeti.SmoothTwoForm.IsSymplectic.exists_diffeomorph_opens_cotangent_of_isLagrangianEmbedding`.
 
 ## Decisions
 
@@ -116,7 +119,7 @@ constant rank, of which the four neighbourhood milestones are corollaries.
 *Symplectic vector bundles* the part waits for. The answer comes from the
 following choices.
 
-- **One theorem behind the four neighbourhood theorems.** Each of the four
+- **One theorem behind three of the neighbourhood theorems.** Each of the four
   types has a restricted form $\sigma=f^*\omega$ of constant rank: rank
   $\dim Q$ for a symplectic submanifold, $0$ for an isotropic or Lagrangian
   one, and corank the codimension for a coisotropic one. Write
@@ -132,7 +135,7 @@ following choices.
   df_0=df_1$, and $d\psi(v)-L(v)\in W_1$ for $v\in W_0^\omega$, that is,
   $d\psi$ induces the same map as $L$ on the reduced normal spaces. A
   diffeomorphism $\varphi:Q_0\to Q_1$ of the milestones enters as
-  `f₁ := f₁' ∘ φ`. For the Lagrangian and coisotropic theorems $W^\omega=K$
+  `f₁ := f₁' ∘ φ`. For the coisotropic theorem $W^\omega=K$
   and $L=0$. For the symplectic theorem $L$ is $\Phi$ read through the
   symplectic normal representatives. For the isotropic theorem $L$ is the
   datum itself (next point).

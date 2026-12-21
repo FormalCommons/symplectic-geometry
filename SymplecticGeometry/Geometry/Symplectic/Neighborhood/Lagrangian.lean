@@ -9,7 +9,6 @@ public import TauCeti.Geometry.Symplectic.Lagrangian.Manifold
 public import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.WeinsteinChart
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Neighborhood
-import TauCeti.Geometry.Manifold.SmoothEmbedding.LeftInverse
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Chern
 import SymplecticGeometry.Topology.VectorBundle.Basic
@@ -105,15 +104,9 @@ theorem IsLagrangianMap.exists_symplectomorphism_cotangent {σ : SmoothTwoForm I
   have hV (q : L) : ζ q ∈ V := by
     obtain ⟨h, hq⟩ := hφ0 q
     exact hq ▸ (φ ⟨f q, h⟩).property
-  have hn : (1 : WithTop ℕ∞) ≤ ∞ := by simp
-  have hcoe := _root_.Bundle.coe_zeroSectionSmoothEmbedding (I := J) (F := EL →L[ℝ] ℝ)
-    (fun x : L ↦ TangentSpace J x →L[ℝ] ℝ) hn
   set g : L → V := fun q ↦ ⟨ζ q, hV q⟩
-  have hg : ContMDiff J (J.prod 𝓘(ℝ, EL →L[ℝ] ℝ)) ∞ g := by
-    convert ((_root_.Bundle.zeroSectionSmoothEmbedding (I := J) (F := EL →L[ℝ] ℝ)
-      (fun x : L ↦ TangentSpace J x →L[ℝ] ℝ) hn).isImmersion.codRestrict V
-      fun q ↦ by rw [hcoe]; exact hV q).contMDiff using 1
-    exact funext fun q ↦ Subtype.ext (congrFun hcoe q).symm
+  have hg : ContMDiff J (J.prod 𝓘(ℝ, EL →L[ℝ] ℝ)) ∞ g :=
+    (TauCeti.ContMDiff.subtypeVal_comp_iff V g).1 (contMDiff_zeroSection ℝ _)
   have hφg (q : L) : ∃ h : f q ∈ W, φ.symm (g q) = ⟨f q, h⟩ := by
     obtain ⟨h, hq⟩ := hφ0 q
     exact ⟨h, φ.symm_apply_eq.2 (Subtype.ext hq.symm)⟩

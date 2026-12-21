@@ -2498,10 +2498,11 @@ complete target and a function on the whole half-space.
   which *Moser isotopy*'s relative theorem
   then corrects to a symplectomorphism with the same first jet),
   `Basic.lean` (the comparison theorem for submanifolds whose restricted
-  form has constant rank, from the two files before it, of which the four
-  theorems are corollaries), `Symplectic.lean`, `Lagrangian.lean` (the
-  model $T^*L$ with $-d\lambda_{\mathrm{can}}$, along the zero section, Tau Ceti's smooth
-  embedding `Bundle.zeroSectionSmoothEmbedding`),
+  form has constant rank, from the two files before it, of which the
+  symplectic, isotropic and coisotropic theorems are corollaries),
+  `Symplectic.lean`, `Lagrangian.lean` (the
+  model $T^*L$ with $-d\lambda_{\mathrm{can}}$, from Tau Ceti's
+  `TauCeti.SmoothTwoForm.IsSymplectic.exists_diffeomorph_opens_cotangent_of_isLagrangianEmbedding`),
   `Isotropic.lean` (with the
   symplectic normal bundle $(TQ)^\omega/TQ$, read fibrewise by
   *Symplectic vector spaces*' linear reduction), `Coisotropic.lean` and
@@ -4670,7 +4671,7 @@ Ceti assumes them compact).
 | *Neighbourhood extension of submanifold isotopies* | *Isotopy extension*. |
 | *Characteristic foliations and local symplectic quotients* | *Symplectic neighbourhoods*. Existing parts: `TauCeti.SmoothForm.isInvolutiveDistribution_ker_bilinFormAt`, `TauCeti.SmoothForm.characteristicFoliation`, `TauCeti.SmoothTwoForm.isSymplectic_descendedForm_iff`. |
 | *Symplectic neighbourhood theorem* | *Symplectic neighbourhoods*. |
-| *Lagrangian neighbourhood theorem* | *Symplectic neighbourhoods*. Existing input: `TauCeti.CotangentBundle.isLagrangianMap_zeroSection`. |
+| *Lagrangian neighbourhood theorem* | *Symplectic neighbourhoods*. Existing input: `TauCeti.SmoothTwoForm.IsSymplectic.exists_diffeomorph_opens_cotangent_of_isLagrangianEmbedding`. |
 | *Isotropic neighbourhood theorem* | *Symplectic neighbourhoods*. |
 | *Coisotropic neighbourhood theorem* | *Symplectic neighbourhoods*. |
 | *Darboux charts adapted to submanifolds* | *Symplectic neighbourhoods*. |
