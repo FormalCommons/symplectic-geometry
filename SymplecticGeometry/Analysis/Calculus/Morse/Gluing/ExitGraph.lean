@@ -247,8 +247,9 @@ the exit point.** Let `Φ` satisfy the hypotheses of the continuous-time λ-lemm
 `(t, x) ↦ Φ t x` continuous on `[0, 1] × box`, and let `γ p`, for `p` in a set `Q` of a
 topological space, be `S`-Lipschitz maps on the ball of radius `ρ₀` of `Eᵤ` with values in the
 ball of radius `r`, continuous in `p` at each point. Then there are `T ≥ 0` and maps
-`F : ℝ × P × Eᵤ → (Eₛ × Eᵤ) × (Eₛ × Eᵤ)` and `h p τ : Eᵤ → Eₛ`, with `F` continuous on
-`[0, e ^ (-T)] × Q × closedBall 0 r`, such that for `p ∈ Q` and `‖z‖ ≤ r`:
+`F : ℝ × P × Eᵤ → (Eₛ × Eᵤ) × (Eₛ × Eᵤ)` and `h p τ : Eᵤ → Eₛ`, with `F` and
+`(τ, p, z) ↦ h p τ z` continuous on `[0, e ^ (-T)] × Q × closedBall 0 r`, such that for `p ∈ Q`
+and `‖z‖ ≤ r`:
 
 * both points of `F (τ, p, z)` lie in the box, and its second point is `(h p τ z, z)`;
 * `F (0, p, z)` is the broken pair `((γ p 0, 0), (0, z))`, and `h p 0 = 0` for every `p`;
@@ -274,6 +275,8 @@ theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ
     (hγc : ∀ w ∈ closedBall (0 : Eᵤ) ρ₀, ContinuousOn (fun p ↦ γ p w) Q) :
     ∃ T : ℝ, 0 ≤ T ∧ ∃ (F : ℝ × P × Eᵤ → (Eₛ × Eᵤ) × (Eₛ × Eᵤ)) (h : P → ℝ → Eᵤ → Eₛ),
       ContinuousOn F (Icc 0 (Real.exp (-T)) ×ˢ Q ×ˢ closedBall 0 r) ∧
+      ContinuousOn (fun q : ℝ × P × Eᵤ ↦ h q.2.1 q.1 q.2.2)
+        (Icc 0 (Real.exp (-T)) ×ˢ Q ×ˢ closedBall 0 r) ∧
       (∀ q ∈ Icc 0 (Real.exp (-T)) ×ˢ Q ×ˢ closedBall (0 : Eᵤ) r,
         (F q).1 ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧
           (F q).2 ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧
@@ -339,7 +342,12 @@ theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ
       (hlog τ hτ) hw' hw hseg' hseg (mem_univ _) (mem_univ _) (Prod.ext rfl hz') rfl
     subst hww
     exact ⟨_, hy.2, hFq⟩
-  refine ⟨T, hT, F, h, hFc, hpair, fun p hp z hz ↦ hF0 (p, z) ⟨hp, hz⟩,
+  -- `h p τ z` is the first coordinate of the second point of `F (τ, p, z)`.
+  have hhc : ContinuousOn (fun q : ℝ × P × Eᵤ ↦ h q.2.1 q.1 q.2.2)
+      (Icc 0 (Real.exp (-T)) ×ˢ Q ×ˢ closedBall 0 r) :=
+    ((continuous_fst.comp continuous_snd).comp_continuousOn hFc).congr fun q hq ↦
+      (congrArg Prod.fst (hpair q hq).2.2).symm
+  refine ⟨T, hT, F, h, hFc, hhc, hpair, fun p hp z hz ↦ hF0 (p, z) ⟨hp, hz⟩,
     fun p ↦ by ext; simp [h], fun τ hτ p hp z hz ↦ ?_, hsurj, fun p hp τ hτ ↦ ?_⟩
   · obtain ⟨w, hw, hseg, -, hFq⟩ := hpos τ hτ p hp z hz
     exact ⟨w, hw, hseg, hFq⟩
@@ -400,17 +408,13 @@ theorem exists_graph_eq_exits [FiniteDimensional ℝ Eᵤ]
       ∀ p ∈ Q, ∀ t ≥ T₀, ∀ (ρ₀' : ℝ) (h' : Eₛ → Eᵤ),
         ∀ x ∈ boxGluingPairs Φ r ρ₀ ρ₀' {t} (γ p) h', x.2 = (h p (Real.exp (-t)) x.2.2, x.2.2) := by
   -- The graph is the exit coordinate of the pairs of the box with free exit.
-  obtain ⟨T₀, hT₀, F, h, hFc, hpair, -, hh0, -, -, hgraph⟩ :=
+  obtain ⟨T₀, hT₀, -, h, -, hhc, -, -, hh0, -, -, hgraph⟩ :=
     exists_continuousOn_pairs_and_graph_eq_exits hΦ hΦc hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hγ hγr hγc
+  -- The same continuity, with the variables grouped as `((τ, p), z)`.
   have hjoint : ContinuousOn (fun q : (ℝ × P) × Eᵤ ↦ h q.1.2 q.1.1 q.2)
-      ((Icc 0 (Real.exp (-T₀)) ×ˢ Q) ×ˢ closedBall 0 r) := by
-    have hmaps : MapsTo (fun q : (ℝ × P) × Eᵤ ↦ (q.1.1, (q.1.2, q.2)))
-        ((Icc 0 (Real.exp (-T₀)) ×ˢ Q) ×ˢ closedBall 0 r)
-        (Icc 0 (Real.exp (-T₀)) ×ˢ (Q ×ˢ closedBall 0 r)) :=
-      fun q hq ↦ ⟨hq.1.1, hq.1.2, hq.2⟩
-    refine ((continuous_fst.comp continuous_snd).comp_continuousOn
-      (hFc.comp (by fun_prop) hmaps)).congr fun q hq ↦ ?_
-    simp [(hpair _ (hmaps hq)).2.2]
+      ((Icc 0 (Real.exp (-T₀)) ×ˢ Q) ×ˢ closedBall 0 r) :=
+    hhc.comp (f := fun q : (ℝ × P) × Eᵤ ↦ (q.1.1, (q.1.2, q.2))) (by fun_prop)
+      fun _ hq ↦ ⟨hq.1.1, hq.1.2, hq.2⟩
   refine ⟨T₀, hT₀, h, hgraph, hh0, fun δ hδ ↦ ?_,
     hjoint, fun q hq ↦
       (isCompact_closedBall (0 : Eᵤ) r).tendstoUniformlyOn_nhdsWithin_of_continuousOn

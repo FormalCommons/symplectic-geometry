@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Basic
 public import TauCeti.Topology.CWComplex.Classical.Subcomplex
-import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 
 /-!
 # Polyhedra of subcomplexes as CW subcomplexes and CW pairs
@@ -79,17 +79,17 @@ def realizationSubcomplex (M : PreAbstractSimplicialComplex ι) :
     letI := realizationCWComplex K
     CWComplex.Subcomplex (univ : Set (Realization K)) :=
   letI := realizationCWComplex K
-  CWComplex.Subcomplex.mk' univ {x : Realization K | x.val.support ∈ M}
+  CWComplex.Subcomplex.mk' univ (realizationPolyhedron K M)
     (fun n ↦ {c | (realizationCellEquiv K n c).val.val ∈ M})
     (fun n c ↦ by
       intro x hx
       rw [← (realizationCellEquiv K n).symm_apply_apply c.val,
         closedCell_realizationCellEquiv_symm] at hx
-      exact M.isRelLowerSet_faces.mem_of_le c.property hx
+      exact mem_realizationPolyhedron.mpr <| M.isRelLowerSet_faces.mem_of_le c.property hx
         (K.isRelLowerSet_faces.prop_of_mem (support_mem K x)))
     (by
       ext x
-      simp only [mem_iUnion, mem_ofPred_eq]
+      simp only [mem_iUnion, mem_ofPred_eq, mem_realizationPolyhedron]
       constructor
       · rintro ⟨n, c, hx⟩
         rw [← (realizationCellEquiv K n).symm_apply_apply c.val,
@@ -112,7 +112,7 @@ support lies in `M`. -/
 @[simp]
 theorem coe_realizationSubcomplex (M : PreAbstractSimplicialComplex ι) :
     letI := realizationCWComplex K
-    (realizationSubcomplex K M : Set (Realization K)) = {x | x.val.support ∈ M} :=
+    (realizationSubcomplex K M : Set (Realization K)) = realizationPolyhedron K M :=
   (rfl)
 
 /-- A point of `|K|` lies in `realizationSubcomplex K M` exactly when its barycentric support
@@ -121,16 +121,18 @@ lies in `M`. -/
 theorem mem_realizationSubcomplex {M : PreAbstractSimplicialComplex ι} {x : Realization K} :
     letI := realizationCWComplex K
     x ∈ realizationSubcomplex K M ↔ x.val.support ∈ M :=
-  Iff.rfl
+  mem_realizationPolyhedron
 
 variable (K) in
 /-- The carrier of `realizationSubcomplex K M` is homeomorphic, by the identity on points, to the
-subtype of points of `|K|` whose barycentric support lies in `M`. -/
+polyhedron `realizationPolyhedron K M` of the points of `|K|` whose barycentric support lies in
+`M`. -/
 def realizationSubcomplexHomeomorph (M : PreAbstractSimplicialComplex ι) :
     letI := realizationCWComplex K
-    realizationSubcomplex K M ≃ₜ {x : Realization K // x.val.support ∈ M} :=
+    realizationSubcomplex K M ≃ₜ realizationPolyhedron K M :=
   letI := realizationCWComplex K
-  (Homeomorph.refl (Realization K)).subtype fun _ ↦ mem_realizationSubcomplex
+  (Homeomorph.refl (Realization K)).subtype fun _ ↦
+    mem_realizationSubcomplex.trans mem_realizationPolyhedron.symm
 
 /-- The homeomorphism `realizationSubcomplexHomeomorph K M` is the identity on points. -/
 @[simp]
@@ -144,7 +146,7 @@ theorem coe_realizationSubcomplexHomeomorph_apply {M : PreAbstractSimplicialComp
 points. -/
 @[simp]
 theorem coe_realizationSubcomplexHomeomorph_symm_apply {M : PreAbstractSimplicialComplex ι}
-    (x : {x : Realization K // x.val.support ∈ M}) :
+    (x : realizationPolyhedron K M) :
     letI := realizationCWComplex K
     ((realizationSubcomplexHomeomorph K M).symm x : Realization K) = x :=
   Homeomorph.subtype_symm_apply_coe _ _ x
@@ -164,7 +166,7 @@ theorem realizationSubcomplex_mono {L M : PreAbstractSimplicialComplex ι} (h : 
     realizationSubcomplex K L ≤ realizationSubcomplex K M := by
   let := realizationCWComplex K
   rw [← SetLike.coe_subset_coe, coe_realizationSubcomplex, coe_realizationSubcomplex]
-  exact setOf_support_mem_mono h
+  exact realizationPolyhedron_mono h
 
 variable (K)
 
