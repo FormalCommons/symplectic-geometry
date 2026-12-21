@@ -30,13 +30,12 @@ product to the signed staircase product
 (`TauCeti.OrderedSimplicialChain.toFinsetFinsupp_staircaseProd`). For a general `k`, both sides
 are `k`-bilinear, and on two cells they are the images of the integral ones under the ring
 homomorphism `ℤ →+* k` applied to the coefficients: the staircase chain of two cells has integer
-coefficients (`AbstractSimplicialComplex.RealizationCell.mapRange_staircaseChain`), and a change
-of coefficients commutes with the boundary (`TauCeti.OrderedSimplicialChain.boundary_mapRange`).
+coefficients (`TauCeti.OrderedSimplicialChain.mapRange_staircaseProd`), and a change of
+coefficients commutes with the boundary (`TauCeti.OrderedSimplicialChain.boundary_mapRange`) and
+with `LinearEquiv.cast` (`TauCeti.OrderedSimplicialChain.mapRange_cast`).
 
 ## Main results
 
-* `TauCeti.OrderedSimplicialChain.mapRange_staircaseProd`: a change of coefficients along a ring
-  homomorphism commutes with the staircase product.
 * `TauCeti.OrderedSimplicialChain.boundary_staircaseProd`: the boundary formula when both factors
   have positive degree.
 * `TauCeti.OrderedSimplicialChain.boundary_staircaseProd_of_left_zero`,
