@@ -32,9 +32,9 @@ invariant and equivariant forms along fundamental vector fields.
 
 ## Main results
 
-* `TauCeti.PrincipalBundle.proj_comp_op_smul`,
-  `TauCeti.PrincipalBundle.mfderiv_proj_op_smul`: the projection and its differential
-  are invariant under the action.
+* `TauCeti.PrincipalBundle.proj_comp_op_smul`: the projection is invariant under the action;
+  Tau Ceti's `TauCeti.PrincipalBundle.mfderiv_proj_mfderiv_op_smul` says the same of its
+  differential.
 * `TauCeti.PrincipalBundle.mpullback_op_smul_mpullback_proj`: forms pulled back from the base are
   invariant under the action.
 * `TauCeti.PrincipalBundle.hasDerivAt_mpullback_op_mulInvariantExp_smul`: the Lie derivative of a
@@ -116,20 +116,6 @@ section Basic
 
 variable [IsManifold IB ∞ B] [ContMDiffMul IG ∞ G] [ContMDiffFiberBundle ∞ G P IB IG]
   [PrincipalBundle G P]
-
-omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ G P IB IG] in
-/-- The differential of the projection of the charted total space of a principal bundle is
-invariant under the right action: at `op g • x`, its value on the image of `v` under the
-differential of `y ↦ op g • y` is its value at `x` on `v`. -/
-theorem mfderiv_proj_op_smul (g : G) (x : ManifoldTotalSpace G P)
-    (v : TangentSpace (IB.prod IG) x) :
-    mfderiv (IB.prod IG) IB (ManifoldTotalSpace.proj G P) (op g • x)
-        (mfderiv (IB.prod IG) (IB.prod IG) (fun y ↦ op g • y) x v) =
-      mfderiv (IB.prod IG) IB (ManifoldTotalSpace.proj G P) x v := by
-  rw [← mfderiv_comp_apply (f := fun y ↦ op g • y) (x := x)
-    (ManifoldTotalSpace.mdifferentiableAt_proj _)
-    ((contMDiff_const_smul (I := IB.prod IG) (n := 1) (op g) x).mdifferentiableAt one_ne_zero),
-    proj_comp_op_smul g]
 
 /-- A form pulled back from the base of a smooth principal bundle is invariant under the right
 action. -/
