@@ -195,8 +195,9 @@ private theorem continuous_footprintMap_of_ne_empty {B : Finset (Datum I M g n)}
 
 /-- **The footprint maps are continuous**: for finite sets `A ⊆ B` of data, the footprint map from
 the zero set of the Kuranishi maps of the data of `B \ A`, with the topology of a subspace of the
-thickened space of `B`, to the thickened space of `A`. This is the form of the field
-`TauCeti.ImplicitAtlas.Core.continuous_footprintMap`. -/
+thickened space of `B`, to the thickened space of `A`, is continuous. This is the form of the
+field `TauCeti.ImplicitAtlas.Core.continuous_footprintMap`. -/
+@[fun_prop]
 theorem continuous_footprintMap {B : Finset (Datum I M g n)} (h : A ⊆ B) :
     Continuous (footprintMap (Jfam := Jfam) (β := β) h) := by
   by_cases hA : A = ∅
