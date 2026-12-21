@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalCoordinate
-import SymplecticGeometry.Topology.Sheaves.LocallyConstant.ConstantSheaf
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.InteriorPushforward
 import TauCeti.Topology.Sheaves.Functors
 
@@ -39,7 +38,7 @@ These are the two sides of the base change morphism on a slice.
 For the second, take a point `x` of `C` and the chart `e` of `T` at `x`. On the interior points of
 `T` in the source of `e`, the extended chart of `e` is an open embedding into `E`
 (`OpenPartialHomeomorph.interiorExtend`), so `G` is constant there
-(`SymplecticGeometry.orientationSheafIsoOfIsOpenEmbedding`). So the pullback of `G` to `C°` is
+(`SymplecticGeometry.orientationSheafRestrictChartSourceIso`). So the pullback of `G` to `C°` is
 constant on the interior points of `C` in the source of `e`, and the pushforward to `C` is locally
 constant by `ModelWithCorners.isLocallyConstantIn_pushforward_interior`, as in the proof of
 `SymplecticGeometry.orientationSheaf_isLocallyConstant`.
@@ -104,29 +103,19 @@ theorem isLocallyConstantIn_pushforward_pullback_orientationSheaf :
   let := h.chartedSpace
   have := ChartedSpace.locallyCompactSpace E (I.interior T)
   refine I'.isLocallyConstantIn_pushforward_interior _ fun x ↦ ?_
-  let e := chartAt H (x : T)
-  have : Nonempty (I.interior T) :=
-    (I.dense_interior_of_finiteDimensional.nonempty (h := ⟨(x : T)⟩)).to_subtype
   let O : Opens (TopCat.of (I.interior T)) :=
     (Opens.map (Opens.inclusion' (X := TopCat.of T) (I.interiorOpens T))).obj
-      ⟨e.source, e.open_source⟩
-  -- the chart of the interior of `T` given by `e`, whose source is `O`, embeds `O` openly in `E`
-  have hj : IsOpenEmbedding (((e.interiorExtend I).source.domRestrict (e.interiorExtend I)) ∘
-      Homeomorph.setCongr (e.interiorExtend_source I).symm) :=
-    (e.interiorExtend I).isOpenEmbedding_restrict.comp (Homeomorph.isOpenEmbedding _)
-  let j : C(O, E) := ⟨_, hj.continuous⟩
+      ⟨(chartAt H (x : T)).source, (chartAt H (x : T)).open_source⟩
   let i' : TopCat.of (I'.interior C) ⟶ TopCat.of (I.interior T) := TopCat.ofHom h.interiorInclusion
   let g : TopCat.of ((Opens.map i').obj O) ⟶ TopCat.of O :=
     TopCat.ofHom (i'.hom.restrictPreimage O)
   -- instance search does not find Tau Ceti's instance `final_opensMap` for the local map `g`
   have : (Opens.map g).Final := TopCat.Hom.final_opensMap g
-  exact ⟨(Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj ⟨e.source, e.open_source⟩,
+  exact ⟨(Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
+      ⟨(chartAt H (x : T)).source, (chartAt H (x : T)).open_source⟩,
     _root_.mem_chart_source H (x : T),
     ⟨(Opens.pullbackCompSheafRestrictIsoRestrictPreimage _ i' O).app _ ≪≫
-      (TopCat.Sheaf.pullback _ g).mapIso (orientationSheafRestrictIso k O (E := E) ≪≫
-        (orientationSheafIsoOfIsOpenEmbedding k (j := j) hj
-          (Module.finBasis ℝ E).orientation).symm ≪≫
-        (TopCat.constantSheafIsoLocallyConstantModuleCat _ k k).symm) ≪≫
+      (TopCat.Sheaf.pullback _ g).mapIso (orientationSheafRestrictChartSourceIso k T I (x : T)) ≪≫
       (Opens.map g).sheafPullbackConstantSheafIso (ModuleCat.{w} k) _ _ (ModuleCat.of k k)⟩⟩
 
 end IsNormalCoordinate

@@ -16,13 +16,15 @@ barycentric coordinates have support exactly `σ` form the open simplex of `σ`,
 support lies in `σ` form its closed simplex, the range of the face inclusion of `σ`. This file
 shows that the closed simplex is the closure of the open one, and says when Tau Ceti's
 `AbstractSimplicialComplex.carrier` of a point, the face that its support is, lies in or equals
-a given face. It also shows that, for precomplexes `P ≤ Q`, the polyhedron of `P` in the
-realization lies in the polyhedron of `Q`.
+a given face. It also names the polyhedron of a precomplex `M` in the realization, the set of
+points whose support is a face of `M`, and shows that it grows with `M`.
 
 ## Main results
 
-* `AbstractSimplicialComplex.setOf_support_mem_mono`: for precomplexes `P ≤ Q`, the polyhedron of
-  `P`, the set of points whose support is a face of `P`, lies in that of `Q`.
+* `AbstractSimplicialComplex.realizationPolyhedron`: the polyhedron of a precomplex `M` in the
+  realization of `K`, the set of points whose support is a face of `M`.
+* `AbstractSimplicialComplex.realizationPolyhedron_mono`: for precomplexes `P ≤ Q`, the
+  polyhedron of `P` lies in that of `Q`.
 * `AbstractSimplicialComplex.closure_setOf_support_eq`: the closure of the set of points with
   support `σ` is the set of points with support in `σ`.
 
@@ -41,12 +43,39 @@ namespace AbstractSimplicialComplex
 
 variable {ι : Type*}
 
-/-- For precomplexes `P ≤ Q`, the points of the realization of `K` whose barycentric support is a
-face of `P` form a subset of those whose support is a face of `Q`. -/
-theorem setOf_support_mem_mono {K : AbstractSimplicialComplex ι}
+/-- The polyhedron of a precomplex `M` in the realization of `K`: the points of `|K|` whose
+barycentric support is a face of `M`. Since every support is a face of `K`, `M` need not be
+`≤ K`: in general this is the polyhedron of the faces that `M` and `K` have in common. -/
+def realizationPolyhedron (K : AbstractSimplicialComplex ι) (M : PreAbstractSimplicialComplex ι) :
+    Set (Realization K) :=
+  {x | x.val.support ∈ M}
+
+theorem realizationPolyhedron_def (K : AbstractSimplicialComplex ι)
+    (M : PreAbstractSimplicialComplex ι) :
+    realizationPolyhedron K M = {x | x.val.support ∈ M} :=
+  (rfl)
+
+@[simp]
+theorem mem_realizationPolyhedron {K : AbstractSimplicialComplex ι}
+    {M : PreAbstractSimplicialComplex ι} {x : Realization K} :
+    x ∈ realizationPolyhedron K M ↔ x.val.support ∈ M :=
+  Iff.rfl
+
+/-- The polyhedron of the empty precomplex `⊥` is empty: no point has its barycentric support
+in `⊥`. -/
+@[simp]
+theorem realizationPolyhedron_bot (K : AbstractSimplicialComplex ι) :
+    realizationPolyhedron K ⊥ = ∅ := by
+  ext x
+  simp [PreAbstractSimplicialComplex.notMem_bot]
+
+/-- For precomplexes `P ≤ Q`, the polyhedron of `P` in the realization of `K` lies in that
+of `Q`. -/
+@[gcongr]
+theorem realizationPolyhedron_mono {K : AbstractSimplicialComplex ι}
     {P Q : PreAbstractSimplicialComplex ι} (h : P ≤ Q) :
-    {x : Realization K | x.val.support ∈ P} ⊆ {x | x.val.support ∈ Q} :=
-  Set.ofPred_subset_ofPred_of_imp fun _ hx ↦ mem_of_le_of_mem h hx
+    realizationPolyhedron K P ⊆ realizationPolyhedron K Q :=
+  fun _ hx ↦ mem_of_le_of_mem h hx
 
 /-- The carrier of a point `x` of the realization of `K` lies in a face `σ` exactly when the
 barycentric coordinates of `x` are supported in `σ`. -/
