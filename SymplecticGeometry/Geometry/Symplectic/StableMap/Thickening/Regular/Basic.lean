@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLine
 import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.PullbackIsoNearFlag
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 
 /-!
@@ -86,8 +87,11 @@ The mark term needs the derivative of this pullback in the marks:
   `Datum.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullbackIsoDeriv`), by
   Tau Ceti's `TauCeti.Manifold.contMDiffAt_mvfderiv_of_contMDiffAt_uncurry`, the derivative at
   a fixed point of a jointly smooth family, applied to the joint smoothness above. It vanishes
-  where the perturbation vanishes near the image of `z` (`Datum.pullbackIsoDeriv_eq_zero`), hence
-  near the nodes and the marks (`Datum.eventually_pullbackIsoDeriv_eq_zero`).
+  where the perturbation vanishes near the image of `z` (`Datum.pullbackIsoDeriv_eq_zero`), since
+  then the pullback itself vanishes for every nearby position of the marks
+  (`Datum.eventually_pullback_iso_eq_zero_of_eventually`,
+  `Thickening/Regular/PullbackIsoNearFlag.lean`);
+  hence it vanishes near the nodes and the marks (`Datum.eventually_pullbackIsoDeriv_eq_zero`).
 
 
 ## References
@@ -479,21 +483,10 @@ theorem pullbackIsoDeriv_eq_zero {z : Σ i, (α.chart.fibre b).X i}
     (h : ∀ᶠ x in 𝓝 (α.chart.fibreHomeomorph b (Quotient.mk _ z) : α.chart.X), ∀ p : α.chart.Y × M,
       α.chart.family.incl p.1 = x → (α.perturbation e : α.chart.family.RelativeForms I M) p = 0)
     (q : M) : α.pullbackIsoDeriv e w z q = 0 := by
-  by_cases hz : z ∈ flagPointSet (α.chart.fibre b).data
-  · exact α.pullbackIsoDeriv_eq_zero_of_mem e w hz q
   refine α.pullbackIsoDeriv_eq_zero_of_eventually e w ?_
-  have hc : ContinuousAt (fun y : w.U ↦
-      (α.chart.fibreHomeomorph (w.base y) (Quotient.mk _ ((w.iso y).toIso z)) : α.chart.X))
-      ⟨_, w.center_mem⟩ :=
-    (w.continuous_fibreHomeomorph_iso.comp (Continuous.prodMk_left z)).continuousAt
-  rw [ContinuousAt, w.fibreHomeomorph_iso_center z] at hc
-  filter_upwards [hc h] with y hy
-  have hzy : (w.iso y).toIso z ∉ flagPointSet (α.chart.fibre (w.base y)).data :=
-    (Iso.apply_mem_flagPointSet_iff _ z).not.mpr hz
-  ext v
-  exact (pullback_apply ..).trans (LinearMap.congr_fun
-    (hy (α.chart.normalizationLift (w.base y) ((w.iso y).toIso z), q)
-      (α.chart.normalizationLift_spec _ hzy).1) _)
+  rw [← w.fibreHomeomorph_iso_center z] at h
+  exact ((Continuous.prodMk_left z).continuousAt.eventually
+    (eventually_pullback_iso_eq_zero_of_eventually h)).mono fun _ hy ↦ hy q
 
 variable {α e w} in
 /-- **The derivative of the pullback along an unfolding vanishes near the nodes and the marks**:
