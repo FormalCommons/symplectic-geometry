@@ -13,8 +13,8 @@ import TauCeti.Analysis.SpecialFunctions.Sigmoid
 # The loop at height `0` of a free homotopy traced along an end
 
 This file is a part of Tau Ceti's file
-`TauCeti/Geometry/Symplectic/Floer/Cap/Asymptotic/Area.lean`, as of the commit `ee9a02b7a0`, the
-version of Tau Ceti that the library is pinned to. It contains two lemmas of that file:
+`TauCeti/Geometry/Symplectic/Floer/Cap/Asymptotic/Area.lean`, as of the commit `ee9a02b7a0` of
+Tau Ceti, from which it was copied. It contains two lemmas of that file:
 `TauCeti.Floer.ConvergentEnd.apply_sigmoid`, which reads a free homotopy of loops traced by a
 cylinder `u` along `[0, ∞)` at the sigmoid of a height, and
 `TauCeti.Floer.ConvergentEnd.apply_zero_eq`, which says that the loop at which such a homotopy
