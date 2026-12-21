@@ -116,10 +116,6 @@ submanifold given by a slice chart.
 * `SymplecticGeometry.finrank_span_mtangentConeAt_stableSet_negGradientFlow` and
   `SymplecticGeometry.finrank_span_mtangentConeAt_unstableSet_negGradientFlow`: these tangent
   spaces have dimension the Morse coindex and the Morse index.
-* `SymplecticGeometry.mtangentConeAt_unstableSet_negGradientFlow_subset_ker` and
-  `SymplecticGeometry.span_mtangentConeAt_unstableSet_negGradientFlow_eq_ker`: at `a` itself, the
-  tangent cone of the unstable set lies in the kernel of `P`, and its span is that kernel, the
-  unstable subspace of `A`.
 
 ## Implementation notes
 
@@ -665,106 +661,6 @@ theorem finrank_span_mtangentConeAt_unstableSet_negGradientFlow
   obtain ⟨q, hyq, hq, hslice⟩ := hS 1 hf y hy
   rw [hslice.finrank_span_mtangentConeAt one_ne_zero hq L.isClosed_of_finiteDimensional hyq hy,
     hL]
-
-/-- **The tangent cone of the unstable set at the critical point lies in the kernel of `P`.**
-Let `g` be a smooth Riemannian metric on a compact boundaryless manifold, `f` a `C^2` function,
-`a` a nondegenerate critical point of `f`, `A` the chart derivative at `a` of `-∇f`, and `P` a
-projection commuting with `A` giving an exponential dichotomy of `A`. Then every vector of the
-tangent cone at `a` of the unstable set of `a` under the flow of `-∇f` lies in the kernel of `P`.
-
-Near `a`, read in the extended chart `e` at `a`, the unstable set is the graph `z + G z` of a map
-`G` with derivative zero at `0`, over the range of `1 - P`; so `x ↦ P (x - e a) - G ((1 - P)
-(x - e a))` vanishes on it near `e a`, and its derivative `P` at `e a` kills the tangent cone. -/
-theorem mtangentConeAt_unstableSet_negGradientFlow_subset_ker
-    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {a : M}
-    (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a) {A P : E →L[ℝ] E}
-    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) a)
-    (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : ℝ≥0} (hα : 0 < α)
-    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E,
-      ‖NormedSpace.exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
-    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E,
-      ‖NormedSpace.exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
-    mtangentConeAt 𝓘(ℝ, E) (Flow.unstableSet (negGradientFlow g hf) a) a ⊆ (P.ker : Set E) := by
-  -- The unstable set for `f` is the stable set for `-f`, a graph over the range of `1 - P`.
-  obtain ⟨hA', hP', hAP', hs', hu'⟩ :=
-    vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub g hA hP hAP hs hu
-  obtain ⟨U, hU, haU, ρ, -, G, -, hG0, hPG, -, hGd, -, htgt, hS⟩ :=
-    exists_isOpen_mem_stableSet_negGradientFlow_iff_mem_image g hf.neg le_rfl
-      (hf.neg.of_le (by norm_num)) ha.neg hA' hP' hAP' hα hs' hu'
-  rw [negGradientFlow_neg hf hf.neg, Flow.stableSet_reverse] at hS
-  set e := extChartAt 𝓘(ℝ, E) a with he
-  set ψ : E → E := fun x ↦ P (x - e a) - G ((1 - P) (x - e a)) with hψ
-  have hψd : HasFDerivAt ψ P (e a) := by
-    have h₁ : HasFDerivAt (fun x ↦ x - e a) (ContinuousLinearMap.id ℝ E) (e a) :=
-      (hasFDerivAt_id _).sub_const _
-    have h₂ : HasFDerivAt (fun x ↦ G ((1 - P) (x - e a))) (0 : E →L[ℝ] E) (e a) := by
-      have hG : HasFDerivAt G (0 : E →L[ℝ] E) ((1 - P) (e a - e a)) := by
-        rwa [sub_self, map_zero]
-      have h := hG.comp (e a) ((1 - P).hasFDerivAt.comp (e a) h₁)
-      rwa [ContinuousLinearMap.zero_comp] at h
-    have h := (P.hasFDerivAt.comp (e a) h₁).sub h₂
-    rwa [ContinuousLinearMap.comp_id, sub_zero] at h
-  -- Near `e a`, the unstable set read in the chart lies in the zero set of `ψ`.
-  have hN : e.target ∩ e.symm ⁻¹' U ∈ 𝓝 (e a) :=
-    Filter.inter_mem (extChartAt_target_mem_nhds a)
-      ((continuousAt_extChartAt_symm a).preimage_mem_nhds (by simpa [he] using hU.mem_nhds haU))
-  have hmaps : MapsTo ψ ((e.symm ⁻¹' Flow.unstableSet (negGradientFlow g hf) a ∩ range
-      (𝓘(ℝ, E) : E → E)) ∩ (e.target ∩ e.symm ⁻¹' U)) {0} := by
-    rintro x ⟨⟨hxW, -⟩, hxt, hxU⟩
-    obtain ⟨z, hz, hzx⟩ := (hS _ hxU).1 hxW
-    have hx : x - e a = z + G z := by
-      rw [← e.right_inv hxt, ← hzx, e.right_inv (htgt z hz), add_sub_cancel_left]
-    have hPz : P z = 0 := by
-      obtain ⟨w, rfl⟩ := hz.1
-      have h := congrArg (fun T : E →L[ℝ] E ↦ T w) hP.eq
-      simp at h
-      simp [h]
-    have hPGz : P (G z) = G z := by
-      have h : G z - P (G z) = 0 := by simpa using hPG z
-      exact (sub_eq_zero.1 h).symm
-    have h1Pz : (1 - P) z = z := by simp [hPz]
-    have h1PGz : (1 - P) (G z) = 0 := hPG z
-    rw [mem_singleton_iff, hψ]
-    dsimp only
-    rw [hx, map_add, map_add, hPz, hPGz, h1Pz, h1PGz, add_zero, zero_add, sub_self]
-  intro u hu
-  rw [mtangentConeAt_def, ← tangentConeAt_inter_nhds hN] at hu
-  have h := hψd.hasFDerivWithinAt.mapsTo_tangent_cone hu
-  have hψ0 : ψ (e a) = 0 := by simp [hψ, hG0]
-  rw [hψ0] at h
-  have h0 := tangentConeAt_mono (hmaps.image_subset) h
-  rw [show ({0} : Set E) = ((⊥ : Submodule ℝ E) : Set E) from Submodule.bot_coe.symm,
-    Submodule.tangentConeAt_eq _ (⊥ : Submodule ℝ E).isClosed_of_finiteDimensional
-      (Submodule.zero_mem _)] at h0
-  simpa using h0
-
-/-- **The tangent space of the unstable set at the critical point is the kernel of `P`.** Under
-the hypotheses of `mtangentConeAt_unstableSet_negGradientFlow_subset_ker`, the span of the tangent
-cone at `a` of the unstable set of `a` under the flow of `-∇f` is the kernel of `P`: the unstable
-subspace of the linearization `A`
-(`ContinuousLinearMap.ker_eq_unstableSubspace_of_exponential_bounds`). -/
-theorem span_mtangentConeAt_unstableSet_negGradientFlow_eq_ker
-    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {a : M}
-    (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a) {A P : E →L[ℝ] E}
-    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) a)
-    (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : ℝ≥0} (hα : 0 < α)
-    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E,
-      ‖NormedSpace.exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
-    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E,
-      ‖NormedSpace.exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
-    Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (Flow.unstableSet (negGradientFlow g hf) a) a) =
-      P.ker := by
-  have hle : Submodule.span ℝ
-      (mtangentConeAt 𝓘(ℝ, E) (Flow.unstableSet (negGradientFlow g hf) a) a) ≤ P.ker :=
-    Submodule.span_le.2 (mtangentConeAt_unstableSet_negGradientFlow_subset_ker g hf ha hA hP hAP
-      hα hs hu)
-  refine Submodule.eq_of_le_of_finrank_eq hle ?_
-  rw [finrank_span_mtangentConeAt_unstableSet_negGradientFlow g hf ha
-      (Flow.self_mem_unstableSet_iff.2 (negGradientFlow_eq_self g hf ha.mem_criticalPoints)),
-    ha.finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient g hA hP hAP (by exact_mod_cast hα) hs
-      hu]
 
 end SymplecticGeometry
 
