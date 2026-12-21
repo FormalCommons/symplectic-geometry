@@ -547,9 +547,8 @@ theorem sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf
   have := ChartedSpace.locallyCompactSpace (E)
     (I.interior M)
   rw [relativeConeHomologyZeroSheafToOrientationSheaf_def, Functor.map_comp]
-  -- `erw`: the lemma is stated for sheaves on `TopCat.of U`, the orientation sheaf is pushed
-  -- forward from sheaves on `TopCat.of (interior M)`, which agree only by unfolding
-  -- `interiorOpens`
+  -- `erw`: the lemma is stated for the restriction to the open `⟨I.interior M, _⟩`, the goal
+  -- for the restriction to `I.interiorOpens M`, which agree only by unfolding `interiorOpens`
   erw [IsOpen.sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIso_hom]
   -- term steps, for the same reason: `rw` does not see the composite as type-correct
   exact (Category.assoc _ _ _).trans ((whisker_eq _
