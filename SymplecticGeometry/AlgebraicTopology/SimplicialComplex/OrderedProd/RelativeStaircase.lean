@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.StaircaseBoundary
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeChain
 import Mathlib.LinearAlgebra.Quotient.Bilinear
-import TauCeti.Algebra.Homology.ModuleCat.Basic
+import SymplecticGeometry.Algebra.Homology.ModuleCat.ChainBilinear
 
 /-!
 # The staircase product of relative ordered chains
@@ -31,8 +31,8 @@ The descent has the same shape as Tau Ceti's cross product of relative cubical c
 The boundary formula of the staircase product
 (`TauCeti.OrderedSimplicialChain.boundary_staircaseProd`) passes to the quotients, so the
 relative staircase product of two relative cycles is a relative cycle. This gives a `k`-bilinear
-map on the cycles of the relative chain complexes, in the form of Tau Ceti's product of cocycles
-`TauCeti.CochainComplex.moduleCatCyclesMap₂`, here for chain complexes.
+map on the cycles of the relative chain complexes, obtained from the product of cycles of chain
+complexes of modules `ChainComplex.moduleCatCyclesMap₂`.
 
 ## Main definitions
 
@@ -218,48 +218,71 @@ theorem relativeBoundary_relativeStaircaseProd_of_right_zero
   exact boundary_staircaseProd_of_right_zero (x : OrderedSimplicialChain K k (p + 1))
     (y : OrderedSimplicialChain K' k 0)
 
-/-- The relative staircase product of two relative cycles, moved to degree `n = p + q`, is a
-relative cycle: every differential out of degree `n` vanishes on it. -/
-theorem relativeOrderedSimplicialChainComplex_d_cast_relativeStaircaseProd {n : ℕ} (h : p + q = n)
-    {a : RelativeOrderedSimplicialChain K k M L p} {b : RelativeOrderedSimplicialChain K' k M' L' q}
-    (ha : ∀ j, ((relativeOrderedSimplicialChainComplex K k M L).d p j).hom a = 0)
-    (hb : ∀ j, ((relativeOrderedSimplicialChainComplex K' k M' L').d q j).hom b = 0) (j : ℕ) :
+variable (k M L M' L') in
+/-- The relative staircase product followed by the identification of degree `p + q` with `n`,
+for `h : p + q = n`: the family of products of relative chains that
+`relativeStaircaseProdCycles` passes to cycles. -/
+private def relativeStaircaseProdCast (p q n : ℕ) (h : p + q = n) :
+    RelativeOrderedSimplicialChain K k M L p →ₗ[k] RelativeOrderedSimplicialChain K' k M' L' q →ₗ[k]
+      RelativeOrderedSimplicialChain (K.orderedProdLex K') k (M.orderedProdLex M')
+        (L.orderedProdLex M' ⊔ M.orderedProdLex L') n :=
+  (relativeStaircaseProd k M L M' L').compr₂
+    (LinearEquiv.cast (R := k) (M := RelativeOrderedSimplicialChain _ k _ _) h).toLinearMap
+
+private theorem relativeStaircaseProdCast_apply (p q n : ℕ) (h : p + q = n)
+    (a : RelativeOrderedSimplicialChain K k M L p)
+    (b : RelativeOrderedSimplicialChain K' k M' L' q) :
+    relativeStaircaseProdCast k M L M' L' p q n h a b =
+      LinearEquiv.cast (R := k) (M := RelativeOrderedSimplicialChain _ k _ _) h
+        (relativeStaircaseProd k M L M' L' a b) :=
+  (rfl)
+
+/-- The Leibniz rule for `relativeStaircaseProdCast` in positive degrees, in the form of
+`ChainComplex.moduleCatCyclesMap₂`. -/
+private lemma relativeStaircaseProdCast_leibniz (p q n : ℕ) (h : p + q + 1 = n)
+    (a : RelativeOrderedSimplicialChain K k M L (p + 1))
+    (b : RelativeOrderedSimplicialChain K' k M' L' (q + 1)) :
     ((relativeOrderedSimplicialChainComplex (K.orderedProdLex K') k (M.orderedProdLex M')
-        (L.orderedProdLex M' ⊔ M.orderedProdLex L')).d n j).hom
-      (LinearEquiv.cast (R := k) (M := RelativeOrderedSimplicialChain _ k _ _) h
-        (relativeStaircaseProd k M L M' L' a b)) = 0 := by
-  rcases n with _ | n
-  · rw [HomologicalComplex.shape _ _ _ (by simp)]
-    rfl
-  obtain rfl | hj := eq_or_ne j n
-  swap
-  · rw [HomologicalComplex.shape _ _ _ (by simpa using hj)]
-    rfl
-  rw [relativeOrderedSimplicialChainComplex_d_hom_apply]
-  cases p with
-  | zero =>
-    cases q with
-    | zero => omega
-    | succ q =>
-    obtain rfl : q = j := by omega
-    have hb' := hb q
-    rw [relativeOrderedSimplicialChainComplex_d_hom_apply] at hb'
-    rw [relativeBoundary_relativeStaircaseProd_of_left_zero, hb', map_zero, map_zero]
-  | succ p =>
-    cases q with
-    | zero =>
-    obtain rfl : p = j := by omega
-    have ha' := ha p
-    rw [relativeOrderedSimplicialChainComplex_d_hom_apply] at ha'
-    rw [relativeBoundary_relativeStaircaseProd_of_right_zero, ha', map_zero, LinearMap.zero_apply,
-      map_zero]
-    | succ q =>
-    obtain rfl : j = p + 1 + q := by omega
-    have ha' := ha p
-    have hb' := hb q
-    rw [relativeOrderedSimplicialChainComplex_d_hom_apply] at ha' hb'
-    rw [relativeBoundary_relativeStaircaseProd, ha', hb', map_zero, LinearMap.zero_apply, map_zero,
-      map_zero, smul_zero, add_zero]
+        (L.orderedProdLex M' ⊔ M.orderedProdLex L')).d (n + 1) n).hom
+        (relativeStaircaseProdCast k M L M' L' (p + 1) (q + 1) (n + 1) (by omega) a b) =
+      relativeStaircaseProdCast k M L M' L' p (q + 1) n (by omega)
+          (((relativeOrderedSimplicialChainComplex K k M L).d (p + 1) p).hom a) b +
+        (-1 : ℤ) ^ (p + 1) • relativeStaircaseProdCast k M L M' L' (p + 1) q n (by omega) a
+          (((relativeOrderedSimplicialChainComplex K' k M' L').d (q + 1) q).hom b) := by
+  obtain rfl : n = p + 1 + q := by omega
+  rw [relativeOrderedSimplicialChainComplex_d_hom_apply,
+    relativeOrderedSimplicialChainComplex_d_hom_apply,
+    relativeOrderedSimplicialChainComplex_d_hom_apply, relativeStaircaseProdCast_apply,
+    relativeStaircaseProdCast_apply, relativeStaircaseProdCast_apply,
+    relativeBoundary_relativeStaircaseProd, ← Int.cast_smul_eq_zsmul k]
+  push_cast
+  simp only [LinearEquiv.cast_apply, cast_eq]
+
+/-- The Leibniz rule for `relativeStaircaseProdCast` with the first factor in degree `0`. -/
+private lemma relativeStaircaseProdCast_leibniz_left (q : ℕ)
+    (a : RelativeOrderedSimplicialChain K k M L 0)
+    (b : RelativeOrderedSimplicialChain K' k M' L' (q + 1)) :
+    ((relativeOrderedSimplicialChainComplex (K.orderedProdLex K') k (M.orderedProdLex M')
+        (L.orderedProdLex M' ⊔ M.orderedProdLex L')).d (q + 1) q).hom
+        (relativeStaircaseProdCast k M L M' L' 0 (q + 1) (q + 1) (zero_add _) a b) =
+      relativeStaircaseProdCast k M L M' L' 0 q q (zero_add q) a
+        (((relativeOrderedSimplicialChainComplex K' k M' L').d (q + 1) q).hom b) := by
+  rw [relativeOrderedSimplicialChainComplex_d_hom_apply,
+    relativeOrderedSimplicialChainComplex_d_hom_apply, relativeStaircaseProdCast_apply,
+    relativeStaircaseProdCast_apply, relativeBoundary_relativeStaircaseProd_of_left_zero]
+
+/-- The Leibniz rule for `relativeStaircaseProdCast` with the second factor in degree `0`. -/
+private lemma relativeStaircaseProdCast_leibniz_right (p : ℕ)
+    (a : RelativeOrderedSimplicialChain K k M L (p + 1))
+    (b : RelativeOrderedSimplicialChain K' k M' L' 0) :
+    ((relativeOrderedSimplicialChainComplex (K.orderedProdLex K') k (M.orderedProdLex M')
+        (L.orderedProdLex M' ⊔ M.orderedProdLex L')).d (p + 1) p).hom
+        (relativeStaircaseProdCast k M L M' L' (p + 1) 0 (p + 1) (add_zero _) a b) =
+      relativeStaircaseProdCast k M L M' L' p 0 p (add_zero p)
+        (((relativeOrderedSimplicialChainComplex K k M L).d (p + 1) p).hom a) b := by
+  rw [relativeOrderedSimplicialChainComplex_d_hom_apply,
+    relativeOrderedSimplicialChainComplex_d_hom_apply, relativeStaircaseProdCast_apply,
+    relativeStaircaseProdCast_apply, relativeBoundary_relativeStaircaseProd_of_right_zero]
 
 variable (k M L M' L') in
 /-- The **relative staircase product of relative cycles**: for `p + q = n`, the `k`-bilinear map
@@ -272,22 +295,9 @@ def relativeStaircaseProdCycles (p q n : ℕ) (h : p + q = n) :
       (relativeOrderedSimplicialChainComplex K' k M' L').cycles q →ₗ[k]
         (relativeOrderedSimplicialChainComplex (K.orderedProdLex K') k (M.orderedProdLex M')
           (L.orderedProdLex M' ⊔ M.orderedProdLex L')).cycles n :=
-  LinearMap.mk₂ k
-    (fun a b ↦ HomologicalComplex.moduleCatCyclesMk _
-      (LinearEquiv.cast (R := k) (M := RelativeOrderedSimplicialChain _ k _ _) h
-        (relativeStaircaseProd k M L M' L'
-          (((relativeOrderedSimplicialChainComplex K k M L).iCycles p).hom a)
-          (((relativeOrderedSimplicialChainComplex K' k M' L').iCycles q).hom b))) _ rfl
-      (relativeOrderedSimplicialChainComplex_d_cast_relativeStaircaseProd h
-        (fun j ↦ by simp) (fun j ↦ by simp) _))
-    (fun _ _ _ ↦ HomologicalComplex.moduleCat_iCycles_injective _ n
-      (by simp [-LinearEquiv.cast_apply]))
-    (fun _ _ _ ↦ HomologicalComplex.moduleCat_iCycles_injective _ n
-      (by simp [-LinearEquiv.cast_apply]))
-    (fun _ _ _ ↦ HomologicalComplex.moduleCat_iCycles_injective _ n
-      (by simp [-LinearEquiv.cast_apply]))
-    (fun _ _ _ ↦ HomologicalComplex.moduleCat_iCycles_injective _ n
-      (by simp [-LinearEquiv.cast_apply]))
+  ChainComplex.moduleCatCyclesMap₂ (relativeStaircaseProdCast k M L M' L')
+    relativeStaircaseProdCast_leibniz relativeStaircaseProdCast_leibniz_left
+    relativeStaircaseProdCast_leibniz_right p q n h
 
 /-- The relative staircase product of two relative cycles has as underlying relative chain the
 relative staircase product of their underlying relative chains, moved to degree `n`. -/
@@ -301,8 +311,9 @@ theorem iCycles_relativeStaircaseProdCycles (p q n : ℕ) (h : p + q = n)
       LinearEquiv.cast (R := k) (M := RelativeOrderedSimplicialChain _ k _ _) h
         (relativeStaircaseProd k M L M' L'
           (((relativeOrderedSimplicialChainComplex K k M L).iCycles p).hom a)
-          (((relativeOrderedSimplicialChainComplex K' k M' L').iCycles q).hom b)) :=
-  HomologicalComplex.iCycles_moduleCatCyclesMk _ _ _ _ _ _
+          (((relativeOrderedSimplicialChainComplex K' k M' L').iCycles q).hom b)) := by
+  rw [relativeStaircaseProdCycles, ChainComplex.iCycles_moduleCatCyclesMap₂,
+    relativeStaircaseProdCast_apply]
 
 end TauCeti.OrderedSimplicialChain
 
