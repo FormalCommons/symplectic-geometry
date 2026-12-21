@@ -61,7 +61,7 @@ $d_\hbar(\sigma-\hbar H) = -\hbar(\iota_X\sigma+dH) = 0$.
   (`Geometry/Manifold/GroupAction/InvariantForm.lean`): a form invariant
   under the group has zero Lie derivative along every fundamental vector
   field. Tau Ceti bundles the interior product only for `C^n` sections of
-  bundles of alternating maps, `TauCeti.ContMDiffSection.interior`
+  bundles of alternating maps, the root-namespace `ContMDiffSection.interior`
   (`Geometry/Manifold/VectorBundle/Section/Alternating.lean`), and for
   special cases of smooth forms, such as real-valued forms contracted with a
   gradient, `TauCeti.SmoothForm.gradInteriorₗ`
