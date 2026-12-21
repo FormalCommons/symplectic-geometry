@@ -111,7 +111,8 @@ Tau Ceti files are relative to `.lake/packages/TauCeti/TauCeti/`.
   smooth orientation, `TauCeti.Manifold.Orientation.toHomologicalOrientation`
   (`Orientation/Smooth.lean`), with `toHomologicalOrientation_neg`.
 
-Missing at the pin: the first display of the milestone for maps that are
+Missing at Tau Ceti `c9d170eed5a8`: the first display of the milestone for
+maps that are
 not pseudoholomorphic (the $\bar\partial$ term), the reading of the energy
 through an area form and its independence of it, and the comparison
 $\int_\Sigma\varphi=\langle[\varphi],[\Sigma]\rangle$ of `integralTopForm`
@@ -562,7 +563,8 @@ Each is a few hundred lines; each is blocked by the issues it names.
    About 200 lines. Blocked by 3 and 8.
 
 Issues 1, 5, 6 and 7 can start at once. Before starting, 5–8 check whether
-Tau Ceti has done their work since the pin; if a move of Tau Ceti brings it,
+Tau Ceti has done their work since `e0e414ce5752`, the commit pinned when
+this list was written; if a move of Tau Ceti brings it,
 the issue uses it instead and this file is updated.
 
 ## References

@@ -3324,17 +3324,11 @@ Palais1960.
   finiteness of its automorphism group: the classical equivalence of the
   two needs analytic input in every genus, uniformization in genus 0
   and 1 and the finiteness of the automorphisms of a compact Riemann
-  surface (Hurwitz) in higher genus. Tau Ceti has uniformization in
-  genus 0 and 1 and the finiteness of the automorphisms of a torus that
-  fix a nonempty set, and it reduces the finiteness for a nodal curve
-  to its components (`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff`)
-  and proves the equivalence for curves whose components are all tori
-  (`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_forall_specialPoints_nonempty_of_complexTorus`).
-  Neither Tau Ceti nor the library has the equivalence for curves that
-  mix components of genus 0 and 1, or Hurwitz finiteness in genus at
-  least 2. So
-  the library proves the equivalence for curves whose components all
-  have genus 0,
+  surface (Hurwitz) in higher genus. Neither Tau Ceti nor the library
+  has Hurwitz finiteness in genus at least 2. So the library proves the
+  equivalence for curves whose components all have genus at most 1
+  (`SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_iff_finite_ordered`),
+  from Tau Ceti's uniformization in genus 0 and 1,
   and the finiteness of the automorphisms of every stable curve under
   `DeligneMumfordHypothesis`.
   The local model at the nodes was added because, without it, the
@@ -3493,17 +3487,29 @@ Palais1960.
   points and marks, with a continuous map to the base of the chart of
   `𝒰` and isomorphisms whose images in the total space are continuous.
   The source has this from the universality of the Deligne–Mumford
-  family and the étaleness of its orbifold charts; for the orbifold
-  charts it is that universality, in the account of [RobbinSalamon2006],
-  §§5–6 that the design gives, not checked against the fields of
-  `SymplecticGeometry.CurveChart`. The homeomorphism axiom is then
+  family and the étaleness of its orbifold charts. That universality
+  concerns holomorphic families, while the source chart of
+  `HasTransitions` is only a continuous family, and continuity at the
+  nodes is a separate step; so the design (*Which charts*) gives an
+  argument for the orbifold charts: rigidify by finitely many extra
+  marks so that the central curve has no automorphism, use that the
+  class of a rigidified fibre in the moduli space of labelled curves is
+  continuous on the base of any chart, invert the target chart's map to
+  that moduli space near the centre by invariance of domain, read off
+  the map to the base and the isomorphisms, get continuity in the total
+  space off the nodes and marks by one more mark, and at the nodes and
+  marks from properness and connected small neighbourhoods. The
+  continuity of classes is taken from [RobbinSalamon2006], §13, as cited
+  in a review comment, not from a reading of it. The homeomorphism
+  axiom is then
   stated for inclusions `A ⊆ B` whose data of `B \ A` have charts in
   `𝒰`, which covers every inclusion of the atlas.
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
   arXiv:1309.2370, Definition 9.2.1 and Theorem 9.2.10; the universality
   of the Deligne–Mumford family with the account of [RobbinSalamon2006],
-  §§5–6, in the design, not read for this entry.
-- **Issue:** #21934, #22026.
+  §§5–6 and §13, in the design and in adamtopaz's review comment on
+  #22038, not read for this entry.
+- **Issue:** #21934, #22026, #22335.
 
 ### The Gromov–Witten class is a functional on Čech cohomology
 
@@ -3953,39 +3959,6 @@ Palais1960.
 - **Compared with:** [Pardon2016], in the source of arXiv:1309.2370v6, and
   the plan's statement.
 - **Issue:** #17483.
-
-### Compact supports in the duality for closed subsets
-
-- **Kind:** `difference`.
-- **Where:** `97HF4` *Poincaré–Lefschetz duality for closed subsets*,
-  statement `7GXWP@1`; [Pardon2016], Lemma A.6.4 (Lemma A.6.3 in
-  arXiv:1309.2370v4).
-- **Difference:** Pardon's Definition A.4.3 takes Čech cohomology with
-  compact supports to be the colimit, over the compact subsets, of Čech
-  cohomology with supports in them, and his proof of Lemma A.6.4 passes to
-  the one-point compactification through his Lemma A.4.7. The plan defines
-  it on the one-point compactification, with the coefficients extended by
-  zero, and `design/homotopy-k-sheaves.md` states the milestone in that
-  form: `SymplecticGeometry.relativeConeHomologyIsoCompactCoverCechCohomology`
-  and `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology` take
-  values in the compact-cover Čech cohomology of `OnePoint X`. Tau Ceti
-  now proves Lemma A.4.7
-  (`TopologicalSpace.Opens.isIso_compactSupportCechCohomologyExtendByZero`,
-  and `TopologicalSpace.Opens.isIso_compactSupportCechCohomologyExtend` for
-  a sheaf whose stalks vanish off an open set), and shows that on a compact
-  Hausdorff space Čech cohomology with compact supports is Čech cohomology
-  (`TauCeti.Topology.isIso_compactSupportCechCohomologyToCech_app_sheaf`).
-  Tau Ceti also has the remaining step, Lemma A.4.8
-  (`TauCeti.Topology.compactSupportCechCohomologyPushforwardIsoOfIsProperMapOfFiniteFibers`),
-  which applies to the homeomorphism `e = hf.isoFunctorObjTop.hom` from `X`
-  onto its range `W` in `OnePoint X`: by
-  `Topology.IsOpenEmbedding.extendByZero_def`, the library's `f_! G` is
-  `W.extendByZero (e_* G)`, so `Hⁿ_c(X; G) ≅ Hⁿ_c(W; e_* G)` by A.4.8 and
-  `≅ Hⁿ_c(OnePoint X; f_! G)` by A.4.7. So every ingredient exists, but the
-  milestone has not yet been restated through them in Pardon's form,
-  `TauCeti.Topology.compactSupportCechCohomology` of `X`.
-- **Compared with:** Pardon2016, in the source of arXiv:1309.2370v4.
-- **Issue:** #17333.
 
 ### Wehrheim's Theorem 2.3 only between critical points and with topological corners
 
