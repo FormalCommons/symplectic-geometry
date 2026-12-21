@@ -18,9 +18,9 @@ for a family `𝒰 : ∀ r, Set (CurveChart g n r)` of charts of stable curves, 
 data whose charts lie in `𝒰` and have unfoldings at every point of their base. For data whose
 charts have unfoldings the regular locus does not depend on a choice of unfoldings
 (`SymplecticGeometry.StableMap.mem_regLocus_iff_forall`). The family restricts the charts
-further: unfoldings at different points of one chart need not depend smoothly on the point, and
-for arbitrary charts with unfoldings the regular loci need not be open, so the atlas uses only
-the charts of a family such as that of the orbifold charts of the Deligne–Mumford spaces. This
+further: nothing ties together the unfoldings of a chart at different points of its base, while
+the gluing hypothesis needs them to vary smoothly with the point, as they do on the orbifold
+charts of the Deligne–Mumford spaces, the intended family. This
 file sets up that index type and the data of the atlas on it, in the form that Tau Ceti's
 `TauCeti.ImplicitAtlas` asks for:
 
