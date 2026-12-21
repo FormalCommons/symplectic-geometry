@@ -112,6 +112,71 @@ theorem orientationSheafPullbackRestrictIso_def (f : C(M, N)) (U : Opens (TopCat
         (orientationSheafRestrictIso k U (E := E)).symm :=
   (rfl)
 
+
+/-- The inverse of `orientationSheafRestrictIso` read on `{x}`, for a point `x` of an open `V ⊆ U`.
+The component on `{x}` of the image of a section of the sheaf of `U` under the inverse, read in
+`Hₙ(M, M ∖ {x})`, `n = dim E`, is its component on `{x}` in `Hₙ(U, U ∖ {x})` carried to
+`Hₙ(M, M ∖ {x})` by the excision isomorphism of the inclusion `U → M`. -/
+theorem orientationSheafRestrictIso_inv_app_kRestrict_singleton (U : Opens (TopCat.of M))
+    (V : Opens U) (x : U) (hx : x ∈ V) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    haveI := ChartedSpace.locallyCompactSpace E U
+    (orientationSheafRestrictIso k U (E := E)).inv.hom.app (Opposite.op V) ≫
+        CategoryStruct.comp
+          (Z := (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (finrank ℝ E)).obj
+            (Opposite.op ({(x : M)} : Compacts (TopCat.of M))))
+          ((TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj.kRestrict
+            (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V) {(x : M)}
+            (Set.singleton_subset_iff.2 ((IsOpenMap.apply_mem_functor_obj_iff
+            U.isOpenEmbedding_ofHom_val.isOpenMap U.isOpenEmbedding_ofHom_val.injective).2 hx)))
+          (eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({(x : M)} : Compacts (TopCat.of M))))
+            (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E))) =
+      (TauCeti.orientationKSheaf (ModuleCat.of k k) U E).obj.kRestrict V {x}
+          (Set.singleton_subset_iff.2 hx) ≫
+        CategoryStruct.comp
+          (Y := (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) U (finrank ℝ E)).obj
+            (Opposite.op ({x} : Compacts U)))
+          (eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts U)))
+            (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) U E)))
+          (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+            U.isOpenEmbedding' x (finrank ℝ E)).hom := by
+  have := ChartedSpace.locallyCompactSpace E M
+  have := ChartedSpace.locallyCompactSpace E U
+  have h := orientationSheafRestrictIso_hom_app_kRestrict k U (E := E) V {x}
+    (Set.singleton_subset_iff.2 hx)
+  have key : ∀ (K : Compacts (TopCat.of M)) (hK : K = {(x : M)})
+      (hKV : (K : Set M) ⊆ U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V),
+      CategoryStruct.comp
+          (Z := (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (finrank ℝ E)).obj
+            (Opposite.op K))
+          ((TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj.kRestrict _ K hKV)
+          (eqToHom (congrArg (fun P ↦ P.obj (Opposite.op K))
+            (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E))) ≫
+        eqToHom (congrArg (fun K ↦
+          (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (finrank ℝ E)).obj
+            (Opposite.op K)) hK) =
+      (TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj.kRestrict
+          (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V) {(x : M)}
+          (Set.singleton_subset_iff.2 ((IsOpenMap.apply_mem_functor_obj_iff
+            U.isOpenEmbedding_ofHom_val.isOpenMap U.isOpenEmbedding_ofHom_val.injective).2 hx)) ≫
+        eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({(x : M)} : Compacts (TopCat.of M))))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E)) := by
+    rintro K rfl hKV
+    simp
+  refine (cancel_epi ((orientationSheafRestrictIso k U (E := E)).hom.hom.app (Opposite.op V))).1 ?_
+  rw [← Category.assoc, ← NatTrans.comp_app, ← ObjectProperty.FullSubcategory.comp_hom,
+    Iso.hom_inv_id]
+  erw [Category.id_comp]
+  erw [← key _ (Compacts.map_singleton continuous_subtypeVal x)
+    (Set.image_mono (Set.singleton_subset_iff.2 hx)), Category.assoc]
+  rw [← Category.assoc]
+  refine Eq.trans (h.symm =≫ eqToHom _) ?_
+  rw [TauCeti.localHomologyIsoOfIsOpenEmbedding_hom]
+  erw [Category.assoc, Category.assoc, Category.assoc, TauCeti.localHomologyMap_comp_eqToHom]
+  · rfl
+  · exact Set.image_singleton
+
+
 end SymplecticGeometry
 
 end
