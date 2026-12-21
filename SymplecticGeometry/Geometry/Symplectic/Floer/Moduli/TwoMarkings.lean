@@ -37,16 +37,11 @@ limits.
 The limits of `w` read through these maps follow from those for one convergent sequence
 (`MarkedTrajectory.tendsto_map_of_tendsto_toCurve`,
 `MarkedTrajectory.mem_range_punctureLoop_of_mapClusterPt`). Keeping marks does not change the
-trajectory, so `w` of a marked trajectory is `w` of the one with fewer marks. On the universal
-curve, forgetting marks is continuous, sends `toCurve` to `toCurve` of the marked trajectory with
-fewer marks (`MarkedTrajectory.forget_toCurve`), and on the fibre over `C` is the contraction
-read through `fiberHomeomorph` (`StableCurve.TreeCurve.forget_fiberHomeomorph`); an isomorphism
-of trees does not move the points of the fibre
-(`StableCurve.TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph`). So if points `zs ν` of the
-domains of the merged trajectories have images on the universal curve that tend to the point of
-`z` in the fibre over `C`, their images for the trajectories with fewer marks tend to the point of
-the image of `z` in the domain of the limit. Off the punctures `w (zs ν)` then tends to `w` there,
-and at a puncture its cluster points lie on the loop over it.
+trajectory, so `w` of a marked trajectory is `w` of the one with fewer marks, and points of the
+universal curve that tend to the point of `z` in the fibre over `C` give, with fewer marks, points
+that tend to the image of `z` in the domain of the limit
+(`MarkedTrajectory.tendsto_toCurve_restrictMarks`). Off the punctures `w (zs ν)` then tends to `w`
+there, and at a puncture its cluster points lie on the loop over it.
 
 ## Main results
 
@@ -60,9 +55,6 @@ and at a puncture its cluster points lie on the loop over it.
   domain of the limit of the classes with only the marks along `e` kept.
 * `SymplecticGeometry.Floer.markedModuli.exists_strictMono_tendsto_markedDomain`: the common limit
   curve of two marked limits, along a subsequence.
-* `SymplecticGeometry.Floer.MarkedTrajectory.tendsto_toCurve_restrictMarks`: points of the
-  universal curve that tend to a point of the fibre over `C` give, with fewer marks, points that
-  tend to its image under the contraction and the isomorphism.
 * `SymplecticGeometry.Floer.MarkedTrajectory.tendsto_map_of_tendsto_toCurve_contraction`,
   `SymplecticGeometry.Floer.MarkedTrajectory.mem_range_punctureLoop_of_mapClusterPt_contraction`:
   the limit rules for `w` through the contraction, off the punctures and at a puncture.
@@ -213,26 +205,6 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   (hys : ∀ i, ((ys i).markedDomain.reindex (markLabelEmbedding e)).IsStable)
   {C : TreeCurve (Fin 2 ⊕ Fin k)} {hC : C.IsStable} {x : MarkedTrajectory σ p q m}
   (f : (C.forget (markLabelEmbedding e)).Iso x.markedDomain) {z : NodalGluing.GluedCurve C.data}
-
-/-- **Points of the universal curve through the contraction.** Let `ys i` be marked trajectories
-with `k` extra marks whose kept marks along `e` are stable, let `C` be a stable tree, and let `f`
-be an isomorphism from `C` with the marks outside the range of `markLabelEmbedding e` forgotten
-to the marked domain of `x`. If the points `zs i` of the domains of `ys i` have images on the
-universal curve that tend to the point of `z` in the fibre over `C`, then their images for the
-marked trajectories with only the marks along `e` kept tend to `x.toCurve` at the image of `z`
-under the contraction `C.contraction (markLabelEmbedding e)` followed by `f`. -/
-theorem tendsto_toCurve_restrictMarks {zs : ∀ i, NodalGluing.GluedCurve (ys i).domain.data}
-    (hz : Tendsto (fun i ↦ (ys i).toCurve (zs i)) l (𝓝 (TreeCurve.fiberHomeomorph hC z))) :
-    Tendsto (fun i ↦ ((ys i).restrictMarks e (hys i)).toCurve (zs i)) l
-      (𝓝 (x.toCurve (f.toIso.gluedCurveHomeomorph (C.contraction (markLabelEmbedding e) z)))) := by
-  have h' : 3 ≤ Fintype.card (Option (Fin 2 ⊕ Fin m)) := by
-    rw [Fintype.card_option]
-    exact x.three_le_card.trans (Nat.le_succ _)
-  have h := ((continuous_forget (markLabelEmbedding e).optionMap h').tendsto _).comp hz
-  rw [TreeCurve.forget_fiberHomeomorph _ hC x.three_le_card h'] at h
-  rw [toCurve_def, TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph f
-    (C.isStable_forget _ x.three_le_card)]
-  exact h.congr fun i ↦ forget_toCurve (hys i) h' (zs i)
 
 variable [CompactSpace M] [T2Space M]
 
