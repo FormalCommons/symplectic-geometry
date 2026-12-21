@@ -21,6 +21,8 @@ The index sets of the implicit atlases on a flow category diagram run over place
 
 * `Triple.Place t`: a place of `t`, and `Triple.Place.triple`, the triple on its face.
   `Triple.Place.ext_of_triple`: a place is determined by its triple and its face.
+  `Triple.Place.ext_of_ends`: a place is determined by its face and its two ends, each a vertex
+  of `t.σ` with a generator over it, as pairs in `Σ v, P.P (vertex t.σ v)`.
 * `Triple.Place.map f hf`: a place of `t'` carried into `t` along an embedding `f` of the
   vertices of `t'.σ` into those of `t.σ` with `face t.σ f = t'.σ`. It is injective and keeps the
   triple. Its cases `Triple.Place.face`, `Triple.Place.prodLeft` and `Triple.Place.prodRight`
@@ -89,10 +91,43 @@ lemma p_triple_heq (x : t.Place) : x.triple.p ≍ x.p := p_restrict_heq ..
 
 lemma q_triple_heq (x : t.Place) : x.triple.q ≍ x.q := q_restrict_heq ..
 
+@[simp]
+lemma a_p_triple (x : t.Place) : P.a x.triple.p = P.a x.p := by
+  rw [triple_def, a_p_restrict]
+
+@[simp]
+lemma a_q_triple (x : t.Place) : P.a x.triple.q = P.a x.q := by
+  rw [triple_def, a_q_restrict]
+
+@[simp]
+lemma gr_p_triple (x : t.Place) : P.gr x.triple.p = P.gr x.p := by
+  rw [triple_def, gr_p_restrict]
+
+@[simp]
+lemma gr_q_triple (x : t.Place) : P.gr x.triple.q = P.gr x.q := by
+  rw [triple_def, gr_q_restrict]
+
 /-- Equal places take the same vertices of `t.σ`. -/
-lemma e_eq_of_eq {x y : t.Place} (hxy : x = y) (i : ℕ) (hx : i ≤ x.k) (hy : i ≤ y.k) :
+private lemma e_eq_of_eq {x y : t.Place} (hxy : x = y) (i : ℕ) (hx : i ≤ x.k) (hy : i ≤ y.k) :
     x.e ⟨i, Nat.lt_succ_of_le hx⟩ = y.e ⟨i, Nat.lt_succ_of_le hy⟩ := by
   subst hxy; rfl
+
+/-- A place is determined by the dimension of its face, the vertices of `t.σ` that its face
+takes, and its two ends, each a vertex of `t.σ` with the generator over it. -/
+lemma ext_of_ends {x y : t.Place} (hk : x.k = y.k)
+    (he : ∀ (i : ℕ) (hx : i ≤ x.k) (hy : i ≤ y.k),
+      x.e ⟨i, Nat.lt_succ_of_le hx⟩ = y.e ⟨i, Nat.lt_succ_of_le hy⟩)
+    (hp : (⟨x.e 0, x.p⟩ : Σ v : Fin (t.n + 1), P.P (vertex t.σ v)) = ⟨y.e 0, y.p⟩)
+    (hq : (⟨x.e (Fin.last _), x.q⟩ : Σ v : Fin (t.n + 1), P.P (vertex t.σ v)) =
+      ⟨y.e (Fin.last _), y.q⟩) : x = y := by
+  obtain ⟨k, e, p, q, lt⟩ := x
+  obtain ⟨k', e', p', q', lt'⟩ := y
+  subst hk
+  obtain rfl : e = e' := by
+    ext i; exact congrArg Fin.val (he i (Nat.lt_succ_iff.1 i.isLt) (Nat.lt_succ_iff.1 i.isLt))
+  simp only [Sigma.mk.injEq, heq_eq_eq, true_and] at hp hq
+  subst hp hq
+  rfl
 
 /-- A place is determined by its triple and the vertices of `t.σ` that its face takes. -/
 lemma ext_of_triple {x y : t.Place} (h : x.triple = y.triple)
@@ -135,6 +170,22 @@ lemma e_map (x : t'.Place) : (map f hf x).e = x.e.trans f := (rfl)
 lemma p_map_heq (x : t'.Place) : (map f hf x).p ≍ x.p := Generators.cast_heq ..
 
 lemma q_map_heq (x : t'.Place) : (map f hf x).q ≍ x.q := Generators.cast_heq ..
+
+@[simp]
+lemma a_p_map (x : t'.Place) : P.a (map f hf x).p = P.a x.p := by
+  dsimp only [map]; exact Generators.a_cast _ _
+
+@[simp]
+lemma a_q_map (x : t'.Place) : P.a (map f hf x).q = P.a x.q := by
+  dsimp only [map]; exact Generators.a_cast _ _
+
+@[simp]
+lemma gr_p_map (x : t'.Place) : P.gr (map f hf x).p = P.gr x.p := by
+  dsimp only [map]; exact Generators.gr_cast _ _
+
+@[simp]
+lemma gr_q_map (x : t'.Place) : P.gr (map f hf x).q = P.gr x.q := by
+  dsimp only [map]; exact Generators.gr_cast _ _
 
 /-- Carrying a place along `f` keeps its triple. -/
 @[simp]
@@ -190,15 +241,15 @@ lemma k_prodLeft (h : t.IsProd t₁ t₂) (x : t₁.Place) : (prodLeft h x).k = 
 @[simp]
 lemma k_prodRight (h : t.IsProd t₁ t₂) (x : t₂.Place) : (prodRight h x).k = x.k := (rfl)
 
-lemma e_face_mk (h : t.IsFace k t') (y : t'.Place) (x : ℕ) (hx : x < (face h y).k + 1)
-    (hx' : x < y.k + 1) : (face h y).e ⟨x, hx⟩ = h.emb (y.e ⟨x, hx'⟩) := (rfl)
+lemma e_face_mk (h : t.IsFace k t') (y : t'.Place) (x : ℕ) (hx : x < (face h y).k + 1) :
+    (face h y).e ⟨x, hx⟩ = h.emb (y.e ⟨x, hx⟩) := (rfl)
 
-lemma e_prodLeft_mk (h : t.IsProd t₁ t₂) (y : t₁.Place) (x : ℕ) (hx : x < (prodLeft h y).k + 1)
-    (hx' : x < y.k + 1) : (prodLeft h y).e ⟨x, hx⟩ = h.embLeft (y.e ⟨x, hx'⟩) := (rfl)
+lemma e_prodLeft_mk (h : t.IsProd t₁ t₂) (y : t₁.Place) (x : ℕ) (hx : x < (prodLeft h y).k + 1) :
+    (prodLeft h y).e ⟨x, hx⟩ = h.embLeft (y.e ⟨x, hx⟩) := (rfl)
 
 lemma e_prodRight_mk (h : t.IsProd t₁ t₂) (y : t₂.Place) (x : ℕ)
-    (hx : x < (prodRight h y).k + 1) (hx' : x < y.k + 1) :
-    (prodRight h y).e ⟨x, hx⟩ = h.embRight (y.e ⟨x, hx'⟩) := (rfl)
+    (hx : x < (prodRight h y).k + 1) :
+    (prodRight h y).e ⟨x, hx⟩ = h.embRight (y.e ⟨x, hx⟩) := (rfl)
 
 @[simp]
 lemma triple_face (h : t.IsFace k t') (x : t'.Place) : (face h x).triple = x.triple :=
@@ -253,6 +304,22 @@ lemma p_place_heq (i : Fin s.m) : (s.place i).p ≍ s.p i.castSucc := Generators
 
 lemma q_place_heq (i : Fin s.m) : (s.place i).q ≍ s.p i.succ := Generators.cast_heq ..
 
+@[simp]
+lemma a_p_place (i : Fin s.m) : P.a (s.place i).p = P.a (s.p i.castSucc) := by
+  dsimp only [place]; exact Generators.a_cast _ _
+
+@[simp]
+lemma a_q_place (i : Fin s.m) : P.a (s.place i).q = P.a (s.p i.succ) := by
+  dsimp only [place]; exact Generators.a_cast _ _
+
+@[simp]
+lemma gr_p_place (i : Fin s.m) : P.gr (s.place i).p = P.gr (s.p i.castSucc) := by
+  dsimp only [place]; exact Generators.gr_cast _ _
+
+@[simp]
+lemma gr_q_place (i : Fin s.m) : P.gr (s.place i).q = P.gr (s.p i.succ) := by
+  dsimp only [place]; exact Generators.gr_cast _ _
+
 /-- The triple at the place of the `i`-th factor of a stratum is that factor. -/
 @[simp]
 lemma triple_place (i : Fin s.m) : (s.place i).triple = s.factor i :=
@@ -267,6 +334,13 @@ lemma sigma_mk_place (i : Fin s.m) :
       s.cut i.castSucc :=
   by rw [cut_def]; exact Sigma.ext (s.factorEmb_zero i) (s.p_place_heq i)
 
+/-- The last vertex of the place of the `i`-th factor, with its generator, is the `(i + 1)`-th
+cut pair. -/
+lemma sigma_mk_place_last (i : Fin s.m) :
+    (⟨(s.place i).e (Fin.last _), (s.place i).q⟩ : Σ v : Fin (t.n + 1), P.P (vertex t.σ v)) =
+      s.cut i.succ :=
+  by rw [cut_def]; exact Sigma.ext (s.factorEmb_last i) (s.q_place_heq i)
+
 /-- Distinct factors of a stratum sit at distinct places of `t`, even where they are the same
 triple: their first cut pairs differ (`Stratum.strictMono_toLex_cut`). -/
 lemma place_injective : Function.Injective s.place := fun i i' h ↦
@@ -280,49 +354,26 @@ variable {t' t₁ t₂ : Triple P} {k : ℕ}
 /-- The places of the factors of `s.face h` are those of `s`, carried into `t`. -/
 lemma place_face (h : t.IsFace k t') (s : Stratum t') (i : Fin (s.face h).m) :
     (s.face h).place i = Triple.Place.face h (s.place (Fin.cast (s.m_face h) i)) := by
-  refine Triple.Place.ext_of_triple (by simp [factor_face]) fun x hx hy ↦ ?_
-  rw [Triple.Place.e_face_mk _ _ _ (Nat.lt_succ_of_le hy)
-    (Nat.lt_succ_of_le (by simpa using hy)), e_place_mk, e_place_mk, j_face]
-  exact congrArg (fun y ↦ h.emb (s.j y)) (Fin.ext (by simp))
+  refine Triple.Place.ext_of_triple (by simp [factor_face]) fun x _ _ ↦ ?_
+  rw [Triple.Place.e_face_mk, e_place, e_place]
+  exact factorEmb_face h s i x _ _
 
 /-- The first places of `prod h s₁ s₂` are those of `s₁`, carried into `t`. -/
 lemma place_prod_of_lt (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂)
     (i : Fin (prod h s₁ s₂).m) (hi : (i : ℕ) < s₁.m) :
     (prod h s₁ s₂).place i = Triple.Place.prodLeft h (s₁.place ⟨i, hi⟩) := by
-  have h₁ : (i.castSucc : ℕ) ≤ s₁.m := by simp; omega
-  have h₂ : (i.succ : ℕ) ≤ s₁.m := by simp; omega
-  have e₁ := val_a_prod_of_le h s₁ s₂ h₁
-  have e₂ := val_a_prod_of_le h s₁ s₂ h₂
-  refine Triple.Place.ext_of_triple (by simp [factor_prod_of_lt h s₁ s₂ i hi])
-    fun x hx hy ↦ Fin.ext ?_
-  have := (s₁.a ⟨_, Nat.lt_succ_of_le h₂⟩).isLt
-  simp only [k_place] at hx
-  rw [Triple.Place.e_prodLeft_mk _ _ _ (Nat.lt_succ_of_le hy)
-    (Nat.lt_succ_of_le (by simpa using hy)), e_place_mk]
-  refine (val_j_prod_of_le h s₁ s₂ (by simp only [e₁, e₂] at hx this ⊢; omega)).trans ?_
-  rw [Triple.IsProd.val_embLeft, e_place_mk]
-  congr 3
-  simp [e₁]
+  refine Triple.Place.ext_of_triple (by simp [factor_prod_of_lt h s₁ s₂ i hi]) fun x _ _ ↦ ?_
+  rw [Triple.Place.e_prodLeft_mk, e_place, e_place]
+  exact factorEmb_prod_of_lt h s₁ s₂ i hi x _ _
 
 /-- The last places of `prod h s₁ s₂` are those of `s₂`, carried into `t`. -/
 lemma place_prod_of_ge (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂)
     (i : Fin (prod h s₁ s₂).m) (hi : s₁.m ≤ (i : ℕ)) :
     (prod h s₁ s₂).place i = Triple.Place.prodRight h
       (s₂.place ⟨i - s₁.m, by have := i.isLt; simp at this; omega⟩) := by
-  have := i.isLt; simp only [m_prod] at this
-  have h₁ : s₁.m ≤ (i.castSucc : ℕ) := by simp; omega
-  have e₁ := val_a_prod_of_ge h s₁ s₂ h₁
-  have i₁ : (⟨i.castSucc - s₁.m, by simp; omega⟩ : Fin (s₂.m + 1)) =
-      (⟨i - s₁.m, by omega⟩ : Fin s₂.m).castSucc := Fin.ext (by simp)
-  rw [i₁] at e₁
-  refine Triple.Place.ext_of_triple (by simp [factor_prod_of_ge h s₁ s₂ i hi])
-    fun x _ hy ↦ Fin.ext ?_
-  rw [Triple.Place.e_prodRight_mk _ _ _ (Nat.lt_succ_of_le hy)
-    (Nat.lt_succ_of_le (by simpa using hy)), e_place_mk]
-  refine (val_j_prod_of_ge h s₁ s₂ (by simp only [e₁]; omega)).trans ?_
-  rw [Triple.IsProd.val_embRight, e_place_mk]
-  congr 3
-  ext; simp [e₁]; omega
+  refine Triple.Place.ext_of_triple (by simp [factor_prod_of_ge h s₁ s₂ i hi]) fun x _ _ ↦ ?_
+  rw [Triple.Place.e_prodRight_mk, e_place, e_place]
+  exact factorEmb_prod_of_ge h s₁ s₂ i hi x _ _
 
 /-- The places of the factors of `prod h s₁ s₂` are those of `s₁` followed by those of `s₂`,
 carried into `t`. -/
