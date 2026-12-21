@@ -83,6 +83,9 @@ chart of the maximal atlas.
   `Homeomorph.restrictInterior_symm` and `Homeomorph.restrictInterior_trans`.
 * `Homeomorph.restrictModelWithCornersBoundary`: such a homeomorphism restricts to a homeomorphism
   of the boundaries, with the same lemmas, proved in the same way.
+* `IsHomeomorph.restrictModelWithCornersInterior_isLocalHomeomorph`: for a continuous map that is
+  a homeomorphism, the two restrictions to the interiors agree, so the first is a homeomorphism
+  (`IsHomeomorph.isHomeomorph_restrictModelWithCornersInterior`).
 
 ## References
 
@@ -561,5 +564,36 @@ theorem restrictModelWithCornersInterior_self {𝕜 : Type*} [NontriviallyNormed
   simp
 
 end Homeomorph
+
+namespace IsHomeomorph
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E E' H H' M N : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [FiniteDimensional 𝕜 E]
+  [FiniteDimensional 𝕜 E'] [TopologicalSpace H] [TopologicalSpace H'] [TopologicalSpace M]
+  [TopologicalSpace N] [ChartedSpace H M] [ChartedSpace H' N] {f : C(M, N)} (hf : IsHomeomorph f)
+  (I : ModelWithCorners 𝕜 E H) (I' : ModelWithCorners 𝕜 E' H')
+
+/-- For a continuous map `f` that is a homeomorphism, its restriction to the interiors as a local
+homeomorphism is the continuous map underlying the restriction to the interiors of the
+homeomorphism `hf.homeomorph f`. -/
+@[simp]
+theorem restrictModelWithCornersInterior_isLocalHomeomorph
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    hf.isOpenEmbedding.isLocalHomeomorph.restrictModelWithCornersInterior I I' hEE' =
+      ((hf.homeomorph f).restrictModelWithCornersInterior I I' hEE').toContinuousMap := by
+  ext x
+  simp
+
+/-- The restriction to the interiors of a continuous map that is a homeomorphism is a
+homeomorphism. -/
+theorem isHomeomorph_restrictModelWithCornersInterior
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    IsHomeomorph
+      (hf.isOpenEmbedding.isLocalHomeomorph.restrictModelWithCornersInterior I I' hEE') := by
+  rw [hf.restrictModelWithCornersInterior_isLocalHomeomorph I I' hEE',
+    Homeomorph.coe_toContinuousMap]
+  exact Homeomorph.isHomeomorph _
+
+end IsHomeomorph
 
 end
