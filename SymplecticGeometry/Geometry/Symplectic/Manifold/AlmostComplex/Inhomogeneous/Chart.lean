@@ -104,7 +104,8 @@ theorem isComplexAntilinear_inhomogeneousTermInChart (ν : Term) (p : S) (q : M)
     IsComplexAntilinear (lsmul ℝ ℂ Complex.I : ℂ →L[ℝ] ℂ).toLinearMap
       (J.inChart q y).toLinearMap (inhomogeneousTermInChart J ν p q z y).toLinearMap := by
   rw [inhomogeneousTermInChart_def]
-  exact isComplexAntilinear_antilinearOneForm (by rw [J.inChart_comp_inChart q hy]; rfl) _
+  exact isComplexAntilinear_antilinearOneForm
+    (by rw [J.inChart_comp_inChart q hy, ContinuousLinearMap.one_def]) _
 
 /-- **The value of the field.** At the chart images of a point `x` of the chart source at `p`
 and a point `y` of the chart source at `q`, the field is `ν (x, y)` read in the tangent
@@ -173,8 +174,8 @@ theorem eventually_inhomogeneousTermInChart_comp_extChartAt_symm (ν : Term) (p 
       ((chartAt H q').extendTrans I (Homeomorph.refl E))) =
       extChartAt I q' ∘ (extChartAt I q).symm := by
     rw [OpenPartialHomeomorph.coe_trans, OpenPartialHomeomorph.coe_extendTrans_refl,
-      OpenPartialHomeomorph.coe_extendTrans_refl_symm]
-    rfl
+      OpenPartialHomeomorph.coe_extendTrans_refl_symm, OpenPartialHomeomorph.extend_coe,
+      OpenPartialHomeomorph.extend_coe_symm, extChartAt_coe, extChartAt_coe_symm]
   filter_upwards [extChartAt_target_mem_nhds' ((extChartAt I q).map_source hm),
     extChartAt_preimage_mem_nhds' hm (extChartAt_source_mem_nhds' hm'),
     J.eventually_fderiv_extChartAt_comp_extChartAt_symm_comp_inChart hm hm'] with y hy hyq' hJ
@@ -251,8 +252,7 @@ theorem inhomogeneousTermInChart_eq_comp_fderiv (ν : Term) {p p' : S} (q : M) {
   have h := ν.chartTerm_eq_re_smul_sub_im_smul hp' hp hzτ hv hψ hψs
   rw [hJ] at h
   have hT : J.inChart q y ∘L J.inChart q y = -1 := by
-    rw [J.inChart_comp_inChart q hy]
-    rfl
+    rw [J.inChart_comp_inChart q hy, ContinuousLinearMap.one_def]
   rw [inhomogeneousTermInChart_def, inhomogeneousTermInChart_def, hF, ← hτ,
     antilinearOneForm_comp_lsmul hT, h, map_smul, smul_sub, smul_comm (2⁻¹ : ℝ),
     smul_comm (2⁻¹ : ℝ)]
