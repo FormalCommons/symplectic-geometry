@@ -94,7 +94,11 @@ isomorphisms together.
   the stalks at the equal points `f x` and `g x`
   (`stalkPullbackIso_hom_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map_of_comp_eq`), and
   the identity for the composite written as a bundled continuous map
-  (`stalkPullbackIso_hom_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map`).
+  (`stalkPullbackIso_hom_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map`). For a
+  factorization `q ∘ p` of `U → X → Y`, `TopCat.Sheaf.pullbackCompIsoOfEq` followed by the inverse
+  of `pullbackCompSheafRestrictIso` is, on stalks, the identification of the stalks of `F` at the
+  equal points `q (p x)` and `f x`
+  (`stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackComp_trans_pullbackCompSheafRestrictIso`).
 * `TopologicalSpace.Opens.pullbackCompSheafRestrictIsoRestrictPreimage`: for a continuous map
   `f : X ⟶ Y` and an open `V ⊆ Y`, the pullback along `f` followed by restriction to `f⁻¹(V)` is
   isomorphic to restriction to `V` followed by the pullback along `f⁻¹(V) → V`.
@@ -920,6 +924,69 @@ theorem stalkPullbackIso_hom_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_ma
   -- `erw`: the two points `f x` and `g x` of the identification agree only up to unfolding
   erw [eqToHom_refl, Category.id_comp] at h
   exact h
+
+/-- `TopCat.Sheaf.pullbackCompIsoOfEq` followed by the inverse of `pullbackCompSheafRestrictIso`,
+on stalks. Let `U ⊆ X` be open, `f : X → Y` and `p : U → W` continuous, and `q : W ⟶ Y` a continuous
+map with `q ∘ p` equal to the composite `U → X → Y`. For a sheaf `F` on `Y`, the composite
+isomorphism `p^* q^* F ≅ (q ∘ p)^* F ≅ (f^* F)|_U` acts on stalks at a point `x` of `U` as
+follows: after `TopCat.Sheaf.stalkPullbackIso` for `p` and `q^* F`, its map, followed by
+`sheafRestrictStalkIso` and the inverse of `stalkPullbackIso` for `f` and `F`, is the inverse of
+`stalkPullbackIso` for `q` and `F` at `p x`, then the identification of the stalks of `F` at the
+equal points `q (p x)` and `f x`. -/
+@[reassoc]
+theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackComp_trans_pullbackCompSheafRestrictIso
+    {W : TopCat.{u}} (f : C(X, Y)) (U : Opens (TopCat.of X)) (p : C(U, W))
+    (q : W ⟶ TopCat.of Y) (hpq : TopCat.ofHom p ≫ q = U.inclusion' ≫ TopCat.ofHom f)
+    (F : (TopCat.of Y).Sheaf C) (x : U) :
+    (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom p) ((TopCat.Sheaf.pullback C q).obj F) x).hom ≫
+        (TopCat.Presheaf.stalkFunctor C x).map
+          ((TopCat.Sheaf.pullbackCompIsoOfEq C rfl).app F ≪≫
+            ((U.pullbackCompSheafRestrictIso C (TopCat.ofHom f) hpq.symm).app F).symm).hom.hom ≫
+        (U.sheafRestrictStalkIso ((TopCat.Sheaf.pullback C (TopCat.ofHom f)).obj F) x).hom ≫
+        (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom f) F x).inv =
+      (TopCat.Sheaf.stalkPullbackIso _ q F (p x)).inv ≫
+        eqToHom (congrArg F.presheaf.stalk (ConcreteCategory.congr_hom hpq x)) := by
+  -- the stalk map of the inverse composite, read through the same identifications, is
+  -- `stalkPullbackIso` along `q` and then along `p`
+  have K :=
+    (stalkPullbackIso_hom_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map_of_comp_eq_assoc
+      f U hpq.symm F x ((TopCat.Presheaf.stalkFunctor C x).map
+        ((TopCat.Sheaf.pullbackCompIsoOfEq C (f := TopCat.ofHom p) (g := q) rfl).inv.app
+          F).hom)).trans
+    ((Category.assoc _ _ _).trans (whisker_eq _
+      (TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app
+        (TopCat.ofHom p) q F x)))
+  -- the stalk maps of the composite and of its inverse cancel
+  have hΦ := Functor.map_inv_hom' (sheafToPresheaf _ _ ⋙ TopCat.Presheaf.stalkFunctor C x)
+    ((TopCat.Sheaf.pullbackCompIsoOfEq C (f := TopCat.ofHom p) (g := q) rfl).app F ≪≫
+      ((U.pullbackCompSheafRestrictIso C (TopCat.ofHom f) hpq.symm).app F).symm)
+  rw [Functor.comp_map, Functor.comp_map, ObjectProperty.ι_map, ObjectProperty.ι_map,
+    Iso.trans_inv, Iso.symm_inv, ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp,
+    Category.assoc] at hΦ
+  -- `K` solved for the two `stalkPullbackIso`s, with its terms written as in `hΦ` and in the
+  -- goal: they agree with those of `K` up to unfolding (`Iso.app_hom`)
+  have hK : (TopCat.Sheaf.stalkPullbackIso _ q F (p x)).hom ≫
+      (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom p) ((TopCat.Sheaf.pullback C q).obj F)
+        x).hom =
+      eqToHom (congrArg F.presheaf.stalk (ConcreteCategory.congr_hom hpq x)) ≫
+      (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom f) F x).hom ≫
+      (U.sheafRestrictStalkIso ((TopCat.Sheaf.pullback C (TopCat.ofHom f)).obj F) x).inv ≫
+      (TopCat.Presheaf.stalkFunctor C x).map
+        ((U.pullbackCompSheafRestrictIso C (TopCat.ofHom f) hpq.symm).app F).hom.hom ≫
+      (TopCat.Presheaf.stalkFunctor C x).map
+        ((TopCat.Sheaf.pullbackCompIsoOfEq C (f := TopCat.ofHom p) (g := q) rfl).app F).inv.hom :=
+    (eqToHom_comp_iff _ _ _).1 K.symm
+  refine (Iso.eq_inv_comp _).2 ?_
+  -- The goal is not type correct at reducible transparency, so `hK` and `hΦ` cannot be used by
+  -- `rw` or `simp` in it; they are used through this statement about arbitrary morphisms.
+  have key : ∀ {A A' B Y Y' Z Z' : C} (hA : A = A') (p₁ : A ⟶ Y') (p₂ : Y' ⟶ Y)
+      (P : A' ≅ B) (Q : Z ≅ B) (n₁ : Z ⟶ Z') (n₂ : Z' ⟶ Y) (m : Y ⟶ Z),
+      p₁ ≫ p₂ = eqToHom hA ≫ P.hom ≫ Q.inv ≫ n₁ ≫ n₂ → n₁ ≫ n₂ ≫ m = 𝟙 Z →
+        p₁ ≫ p₂ ≫ m ≫ Q.hom ≫ P.inv = eqToHom hA := by
+    intro _ _ _ _ _ _ _ _ p₁ p₂ _ _ _ _ _ hp hn
+    rw [← Category.assoc p₁, hp]
+    simp [reassoc_of% hn]
+  exact key _ _ _ _ _ _ _ _ hK hΦ
 
 end PullbackStalks
 
