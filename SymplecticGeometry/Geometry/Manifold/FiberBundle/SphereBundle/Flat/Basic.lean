@@ -661,13 +661,12 @@ theorem flatCrossUnitS_flatCrossUnitS {x : torus} {w : flatVectorBundleCore.Fibe
   have h₂ := (IsQuotientCoveringMap.inner_associatedCore_fiberEquiv _ _ (flatUnitS x)
     (flatUnitS x)).trans (real_inner_self_eq_norm_sq _)
   rw [norm_flatUnitS, one_pow] at h₂
-  rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial] at h₁ h₂
+  rw [← EuclideanSpace.ofLp_dotProduct_ofLp] at h₁ h₂
   apply (flatVectorBundleCore.fiberEquiv x).injective
   rw [fiberEquiv_flatCrossUnitS, fiberEquiv_flatCrossUnitS, map_neg]
   ext i
   simp only [euclideanCrossProduct_apply, WithLp.ofLp_toLp, cross_cross_eq_smul_sub_smul',
-    dotProduct_comm _ (WithLp.ofLp (flatVectorBundleCore.fiberEquiv x w)), h₁,
-    dotProduct_comm _ (WithLp.ofLp (flatVectorBundleCore.fiberEquiv x (flatUnitS x))), h₂]
+    h₁, h₂]
   simp
 
 /-- The cross product with `ŝ` is a smooth map from the total space of the flat rank-three bundle
