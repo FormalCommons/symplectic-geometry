@@ -9,6 +9,8 @@ public import Mathlib.CategoryTheory.Adjunction.Mates
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 public import Mathlib.Topology.IsLocalHomeomorph
+public import SymplecticGeometry.Topology.Sheaves.PullbackComp
+public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 
 /-!
@@ -64,6 +66,23 @@ outside `U`: near any point, `f` is an open embedding on an open set `O`, and on
 of the sections of `G` over `f(O) ∩ V`
 (`TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`).
 
+For two commutative squares pasted along `i`, `f' ≫ i = i' ≫ f` and `g' ≫ k = i ≫ g`, the base
+change morphism of the outer square `(f' ≫ g') ≫ k = i' ≫ (f ≫ g)` is that of the lower square,
+pulled back along `f`, followed by that of the upper square, up to Tau Ceti's isomorphisms
+`CategoryTheory.Functor.sheafPullbackComp'` between the pullback along a composite and the
+composite of the pullbacks. Both sides are determined by their composites with the unit of
+`(f ≫ g)^* ⊣ (f ≫ g)_*` (`TopCat.Sheaf.pullback_hom_ext`), and on sections these are computed by
+the characterization of the base change morphism through units and by
+`TopCat.Sheaf.pullbackPushforwardUnit_comp_app`, the unit for a composite map. The statement and
+this route adapt Tau Ceti's `AlgebraicGeometry.Scheme.Modules.pushforwardBaseChange_horiz_comp`,
+from sheaves of modules on schemes to sheaves on spaces: it also compares the adjoint transposes
+under the adjunction of the composite, splits the unit of the composite into those of its factors,
+and moves them past the two base change morphisms.
+In the main case, for `f : X ⟶ Y`, `g : Y ⟶ Z` and an open `W` of `Z`, the restriction of `f ≫ g`
+over `W` is the composite of the restrictions of `g` over `W` and of `f` over `g⁻¹ W`, so the base
+change morphism of `f ≫ g` over `W` is that of `g` over `W` followed by that of `f` over `g⁻¹ W`;
+so is the base change isomorphism, for local homeomorphisms `f` and `g`.
+
 ## Main declarations
 
 * `TopCat.Sheaf.pullbackPushforwardBaseChange`: the base change morphism
@@ -97,6 +116,12 @@ of the sections of `G` over `f(O) ∩ V`
 * `TopologicalSpace.Opens.pullbackPushforwardBaseChangeIso`: the resulting natural isomorphism
   `f^* (j_V)_* ≅ (j_U)_* (f|_U)^*` for a local homeomorphism `f`, with the base change morphism
   as its `hom` (`TopologicalSpace.Opens.pullbackPushforwardBaseChangeIso_hom`).
+* `TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app`: the base change morphism of two pasted
+  commutative squares is the composite of theirs.
+* `TopologicalSpace.Opens.pullbackPushforwardBaseChange_comp_app`: the same for the main case of
+  a composite `f ≫ g`, and
+  `TopologicalSpace.Opens.pullbackPushforwardBaseChangeIso_comp_hom_app` for the isomorphism of
+  local homeomorphisms.
 
 ## References
 
@@ -283,6 +308,90 @@ theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app (h : f' ≫ i =
     (IsIso.comp_isIso' (Iso.isIso_hom _) (IsIso.comp_isIso'
       (Iso.isIso_hom _) (Iso.isIso_hom _))) e
 
+variable {Z Z' : TopCat.{v}} {g' : Y' ⟶ Z'} {k : Z' ⟶ Z} {g : Y ⟶ Z}
+
+/-- The base change morphism of two commutative squares pasted along `i : Y' ⟶ Y`,
+```
+  X' --i'--> X
+  |          |
+  f'         f
+  v          v
+  Y' --i---> Y
+  |          |
+  g'         g
+  v          v
+  Z' --k---> Z
+```
+that is, of `f' ≫ i = i' ≫ f` and `g' ≫ k = i ≫ g`: at a sheaf `G` on `Z'`, the base change
+morphism `(f ≫ g)^* k_* G ⟶ i'_* (f' ≫ g')^* G` of the outer square is the base change morphism
+`g^* k_* G ⟶ i_* g'^* G` of the lower square pulled back along `f`, followed by the base change
+morphism `f^* i_* (g'^* G) ⟶ i'_* f'^* (g'^* G)` of the upper square, read through the
+isomorphisms `g^* ⋙ f^* ≅ (f ≫ g)^*` and `g'^* ⋙ f'^* ≅ (f' ≫ g')^*` of
+`CategoryTheory.Functor.sheafPullbackComp'`. -/
+theorem pullbackPushforwardBaseChange_comp_app (h₁ : f' ≫ i = i' ≫ f) (h₂ : g' ≫ k = i ≫ g)
+    (G : Z'.Sheaf A) :
+    (pullbackPushforwardBaseChange A (show (f' ≫ g') ≫ k = i' ≫ f ≫ g by
+        rw [Category.assoc, h₂, reassoc_of% h₁])).app G =
+      (Functor.sheafPullbackComp' (Opens.mapComp f g).symm A (Opens.grothendieckTopology Z)
+          (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).inv.app
+          ((pushforward A k).obj G) ≫
+        (pullback A f).map ((pullbackPushforwardBaseChange A h₂).app G) ≫
+        (pullbackPushforwardBaseChange A h₁).app ((pullback A g').obj G) ≫
+        (pushforward A i').map
+          ((Functor.sheafPullbackComp' (Opens.mapComp f' g').symm A
+            (Opens.grothendieckTopology Z') (Opens.grothendieckTopology Y')
+            (Opens.grothendieckTopology X')).hom.app G) := by
+  set Φ := Functor.sheafPullbackComp' (Opens.mapComp f g).symm A (Opens.grothendieckTopology Z)
+    (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)
+  set Ψ := Functor.sheafPullbackComp' (Opens.mapComp f' g').symm A
+    (Opens.grothendieckTopology Z') (Opens.grothendieckTopology Y') (Opens.grothendieckTopology X')
+  set F := (pushforward A k).obj G
+  set H := (pullback A g').obj G
+  set Q := (pullback A (f' ≫ g')).obj G
+  -- the two sides agree after the unit of `(f ≫ g)^* ⊣ (f ≫ g)_*`, on sections over each `W`
+  refine pullback_hom_ext (f ≫ g) (NatTrans.ext (funext fun W ↦ ?_))
+  induction W with | op W => ?_
+  simp only [NatTrans.comp_app]
+  -- the left side, by the characterization of the base change morphism of the outer square; its
+  -- statement is written with `(f ≫ g)⁻¹ W` where the goal has the unfolded preimage
+  erw [pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app]
+  set Wg := (Opens.map g).obj W
+  set Wfg := (Opens.map f).obj Wg
+  have e2 := congrArg (fun φ ↦ φ.app (op Wg))
+    (pullbackPushforwardUnit_naturality f ((pullbackPushforwardBaseChange A h₂).app G))
+  simp only [NatTrans.comp_app] at e2
+  -- the components of the composite on the right side over `(f ≫ g)⁻¹ W = f⁻¹ (g⁻¹ W)`
+  change _ = (pullbackPushforwardUnit (f ≫ g) F).app (op W) ≫ (Φ.inv.app F).hom.app (op Wfg) ≫
+    ((pullback A f).map ((pullbackPushforwardBaseChange A h₂).app G)).hom.app (op Wfg) ≫
+    ((pullbackPushforwardBaseChange A h₁).app H).hom.app (op Wfg) ≫
+    (Ψ.hom.app G).hom.app (op ((Opens.map i').obj Wfg))
+  -- the steps below are applied by `refine`, since the objects of the composites agree with those
+  -- of the lemmas only by unfolding the pushforward
+  refine Eq.symm ((Category.assoc _ _ _).symm.trans ((eq_whisker
+    (pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv_app f g F W) _).trans
+    ((Category.assoc _ _ _).trans ?_)))
+  refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker e2.symm _).trans
+    (Category.assoc _ _ _)))).trans ?_
+  refine ((Category.assoc _ _ _).symm.trans ((eq_whisker
+    (pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app A h₂ G W) _).trans
+    (Category.assoc _ _ _))).trans ?_
+  refine (whisker_eq _ (whisker_eq _ ((Category.assoc _ _ _).symm.trans (eq_whisker
+    (pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app A h₁ H Wg)
+    _)))).trans ?_
+  -- what is left is the unit for `f' ≫ g'` through those for `g'` and `f'`, and restrictions
+  refine (whisker_eq _ (whisker_eq _ (Category.assoc _ _ _))).trans ?_
+  refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker
+    ((pullbackPushforwardUnit f' H).naturality _) _).trans (Category.assoc _ _ _)))).trans ?_
+  refine (whisker_eq _ (whisker_eq _ ((Category.assoc _ _ _).symm.trans
+    (eq_whisker (((pullback A f').obj H).presheaf.map_comp _ _).symm _)))).trans ?_
+  refine (whisker_eq _ (whisker_eq _ ((Ψ.hom.app G).hom.naturality _))).trans ?_
+  refine ((Category.assoc _ _ _).symm.trans ((Category.assoc _ _ _).symm.trans
+    (eq_whisker ((Category.assoc _ _ _).trans
+      (pullbackPushforwardUnit_comp_app f' g' G ((Opens.map k).obj W)).symm) _))).trans ?_
+  -- two restrictions of `Q` with the same source and target agree
+  exact (Category.assoc _ _ _).trans (whisker_eq _ ((Q.presheaf.map_comp _ _).symm.trans
+    (congrArg Q.presheaf.map (Quiver.Hom.unop_inj (Subsingleton.elim _ _)))))
+
 end TopCat.Sheaf
 
 namespace TopologicalSpace.Opens
@@ -454,6 +563,67 @@ theorem pullbackPushforwardBaseChangeIso_hom {f : X ⟶ Y} (hf : IsLocalHomeomor
     (V : Opens Y) :
     (pullbackPushforwardBaseChangeIso A hf V).hom = pullbackPushforwardBaseChange A f V :=
   (rfl)
+
+variable {Z : TopCat.{v}}
+
+/-- For continuous maps `f : X ⟶ Y` and `g : Y ⟶ Z` and an open `W` of `Z`, with `V = g⁻¹ W` and
+`U = f⁻¹ V = (f ≫ g)⁻¹ W`, the base change morphism of `f ≫ g` over `W` at a sheaf `G` on `W` is
+that of `g` over `W` pulled back along `f`, followed by that of `f` over `V` at `(g|_V)^* G`,
+read through the isomorphisms `g^* ⋙ f^* ≅ (f ≫ g)^*` and `(g|_V)^* ⋙ (f|_U)^* ≅ (f|_U ≫ g|_V)^*`
+of `CategoryTheory.Functor.sheafPullbackComp'`. The restriction of `f ≫ g` over `W` is the
+composite `f|_U ≫ g|_V` of the restrictions by definition. -/
+theorem pullbackPushforwardBaseChange_comp_app (f : X ⟶ Y) (g : Y ⟶ Z) (W : Opens Z)
+    (G : (TopCat.of W).Sheaf A) :
+    (pullbackPushforwardBaseChange A (f ≫ g) W).app G =
+      (Functor.sheafPullbackComp' (Opens.mapComp f g).symm A (Opens.grothendieckTopology Z)
+          (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).inv.app
+          ((TopCat.Sheaf.pushforward A W.inclusion').obj G) ≫
+        (TopCat.Sheaf.pullback A f).map ((pullbackPushforwardBaseChange A g W).app G) ≫
+        (pullbackPushforwardBaseChange A f ((Opens.map g).obj W)).app
+          ((TopCat.Sheaf.pullback A (TopCat.ofHom (g.hom.restrictPreimage W) :
+            TopCat.of ((Opens.map g).obj W) ⟶ TopCat.of W)).obj G) ≫
+        (TopCat.Sheaf.pushforward A ((Opens.map (f ≫ g)).obj W).inclusion').map
+          ((Functor.sheafPullbackComp'
+            (Opens.mapComp (TopCat.ofHom (f.hom.restrictPreimage ((Opens.map g).obj W)) :
+              TopCat.of ((Opens.map (f ≫ g)).obj W) ⟶ TopCat.of ((Opens.map g).obj W))
+              (TopCat.ofHom (g.hom.restrictPreimage W) :
+                TopCat.of ((Opens.map g).obj W) ⟶ TopCat.of W)).symm A
+            (Opens.grothendieckTopology (TopCat.of W))
+            (Opens.grothendieckTopology (TopCat.of ((Opens.map g).obj W)))
+            (Opens.grothendieckTopology (TopCat.of ((Opens.map (f ≫ g)).obj W)))).hom.app G) := by
+  rw [pullbackPushforwardBaseChange_def, pullbackPushforwardBaseChange_def,
+    pullbackPushforwardBaseChange_def]
+  -- the square of `f ≫ g` is the pasting of those of `g` and `f` up to unfolding the restrictions
+  exact TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app A
+    (ofHom_restrictPreimage_comp_inclusion' f _) (ofHom_restrictPreimage_comp_inclusion' g W) G
+
+/-- For local homeomorphisms `f : X ⟶ Y` and `g : Y ⟶ Z` and an open `W` of `Z`, with
+`V = g⁻¹ W` and `U = f⁻¹ V`, the base change isomorphism of `f ≫ g` over `W` at a sheaf `G` on
+`W` is that of `g` over `W` pulled back along `f`, followed by that of `f` over `V` at
+`(g|_V)^* G`, read through the isomorphisms of `CategoryTheory.Functor.sheafPullbackComp'` as in
+`TopologicalSpace.Opens.pullbackPushforwardBaseChange_comp_app`. -/
+theorem pullbackPushforwardBaseChangeIso_comp_hom_app {f : X ⟶ Y} {g : Y ⟶ Z}
+    (hf : IsLocalHomeomorph f) (hg : IsLocalHomeomorph g) (W : Opens Z)
+    (G : (TopCat.of W).Sheaf A) :
+    (pullbackPushforwardBaseChangeIso A (f := f ≫ g) (hg.comp hf) W).hom.app G =
+      (Functor.sheafPullbackComp' (Opens.mapComp f g).symm A (Opens.grothendieckTopology Z)
+          (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).inv.app
+          ((TopCat.Sheaf.pushforward A W.inclusion').obj G) ≫
+        (TopCat.Sheaf.pullback A f).map ((pullbackPushforwardBaseChangeIso A hg W).hom.app G) ≫
+        (pullbackPushforwardBaseChangeIso A hf ((Opens.map g).obj W)).hom.app
+          ((TopCat.Sheaf.pullback A (TopCat.ofHom (g.hom.restrictPreimage W) :
+            TopCat.of ((Opens.map g).obj W) ⟶ TopCat.of W)).obj G) ≫
+        (TopCat.Sheaf.pushforward A ((Opens.map (f ≫ g)).obj W).inclusion').map
+          ((Functor.sheafPullbackComp'
+            (Opens.mapComp (TopCat.ofHom (f.hom.restrictPreimage ((Opens.map g).obj W)) :
+              TopCat.of ((Opens.map (f ≫ g)).obj W) ⟶ TopCat.of ((Opens.map g).obj W))
+              (TopCat.ofHom (g.hom.restrictPreimage W) :
+                TopCat.of ((Opens.map g).obj W) ⟶ TopCat.of W)).symm A
+            (Opens.grothendieckTopology (TopCat.of W))
+            (Opens.grothendieckTopology (TopCat.of ((Opens.map g).obj W)))
+            (Opens.grothendieckTopology (TopCat.of ((Opens.map (f ≫ g)).obj W)))).hom.app G) := by
+  simp only [pullbackPushforwardBaseChangeIso_hom]
+  exact pullbackPushforwardBaseChange_comp_app A f g W G
 
 end TopologicalSpace.Opens
 
