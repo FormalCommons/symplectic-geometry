@@ -51,7 +51,9 @@ the curve to `M`, the perturbation of a vector `e` is pulled back along `φ`
 the normalization of a fibre to the smooth locus (`SymplecticGeometry.CurveChart.verticalDeriv`);
 it is linear in the vector (`SymplecticGeometry.StableMap.Datum.pullbackₗ`).
 At a point `z` the pullback depends on the map only through its value there
-(`SymplecticGeometry.StableMap.Datum.pullback_eq_pullback_const`), and with `z` fixed it is smooth
+(`SymplecticGeometry.StableMap.Datum.pullback_eq_pullback_const`); it vanishes near the points
+where the perturbation vanishes near the image in the total space
+(`SymplecticGeometry.StableMap.Datum.eventually_pullback_eq_zero`); and with `z` fixed it is smooth
 in that value, read in a trivialization of `TM`; so is its antilinear part for an almost complex
 structure of `M`
 (`SymplecticGeometry.StableMap.Datum.contMDiffOn_continuousLinearMapAt_comp_pullback`,
@@ -297,6 +299,27 @@ theorem pullback_eq_zero_of_mem (α : Datum I M g n) (e : α.E) {m : Marking d (
     {z : Σ i, X i} (hz : φ z ∈ flagPointSet (α.chart.fibre b).data) : α.pullback e φ u z = 0 := by
   ext v
   simp [pullback_apply, α.chart.verticalDeriv_of_mem b hz]
+
+/-- **The pullback vanishes where the perturbation does.** If the perturbation of `e` vanishes at
+every point of the smooth locus whose image in the total space is near the image of `φ z₀`, then
+the pullback along `φ` vanishes at every point near `z₀`, for every map `u`. -/
+theorem eventually_pullback_eq_zero {α : Datum I M g n} {e : α.E}
+    {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
+    {φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking} {z₀ : Σ i, X i}
+    (h : ∀ᶠ x in 𝓝 (α.chart.fibreHomeomorph b (Quotient.mk _ (φ z₀)) : α.chart.X),
+      ∀ p : α.chart.Y × M, α.chart.family.incl p.1 = x →
+        (α.perturbation e : α.chart.family.RelativeForms I M) p = 0) :
+    ∀ᶠ z in 𝓝 z₀, ∀ u : (Σ i, X i) → M, α.pullback e φ u z = 0 := by
+  have hc : Continuous fun z : Σ i, X i ↦
+      (α.chart.fibreHomeomorph b (Quotient.mk _ (φ z)) : α.chart.X) :=
+    continuous_subtypeVal.comp ((α.chart.fibreHomeomorph b).continuous.comp
+      (continuous_quotient_mk'.comp φ.contMDiff_real.continuous))
+  filter_upwards [hc.continuousAt.preimage_mem_nhds h] with z hz u
+  by_cases hφz : φ z ∈ flagPointSet (α.chart.fibre b).data
+  · exact α.pullback_eq_zero_of_mem e φ u hφz
+  ext v
+  exact (pullback_apply ..).trans (LinearMap.congr_fun
+    (hz (α.chart.normalizationLift b (φ z), u z) (α.chart.normalizationLift_spec b hφz).1) _)
 
 /-- **The pullback through the differential of the lift along `φ`**: off the points that `φ`
 sends to flag points, the pullback at `z` sends `v` to the perturbation of `e` at

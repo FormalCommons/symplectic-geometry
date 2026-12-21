@@ -1087,7 +1087,7 @@ theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
       (∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A, ∀ q ∈ D.boxPieces j (γ' p) univ τ,
         ∃ v ∈ closedBall (0 : (D.B j).unstable) (D.r j), q = F (τ, p, v)) ∧
       IsBoxExitGraphs (D.Φ j) (D.r j) (D.ρ₀ j) T γ' A h := by
-  obtain ⟨T, hT, F, h, hFc, hhc, hpair, hF0, hh0, hFpos, hsurj, hgraph, hsmall⟩ :=
+  obtain ⟨T, hT, F, h, hFc, hpair, hF0, hh0, hFpos, hsurj, hexit⟩ :=
     exists_continuousOn_pairs_and_graph_eq_exits hΦ hΦc hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hγ hγr hγc
   have hrc := (D.B j).continuousOn_read hread
   -- The entrance coordinate is the unstable component of the first point in box coordinates.
@@ -1106,8 +1106,7 @@ theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
     fun τ hτ p hp v hv ↦ ⟨?_, congrArg (D.B j).read (hw τ hτ p hp v hv).1,
       (hw τ hτ p hp v hv).2, congrArg (D.B j).read (hpair (τ, p, v) ⟨hτ, hp, hv⟩).2.2⟩,
     fun p hp v hv ↦ by simp only [hF0 p hp v hv], hh0,
-    fun τ hτ p hp q hq ↦ ?_,
-    ⟨eventuallyFlatOn_iff.2 hsmall, hhc, fun τ hτ p hp ↦ hgraph p hp τ hτ⟩⟩
+    fun τ hτ p hp q hq ↦ ?_, hexit⟩
   · rcases hτ.1.eq_or_lt with rfl | hτ0
     · rw [D.boxPieces_of_nonpos le_rfl]
       exact ⟨v, hv, mem_univ _, by simp only [hF0 p hp v hv]⟩
