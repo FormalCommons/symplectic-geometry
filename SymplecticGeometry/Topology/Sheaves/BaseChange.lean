@@ -402,9 +402,8 @@ theorem pullbackPushforwardBaseChange_comp_app (h₁ : f' ≫ i = i' ≫ f) (h�
   erw [pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app]
   set Wg := (Opens.map g).obj W
   set Wfg := (Opens.map f).obj Wg
-  have e2 := congrArg (fun φ ↦ φ.app (op Wg))
-    (pullbackPushforwardUnit_naturality f ((pullbackPushforwardBaseChange A h₂).app G))
-  simp only [NatTrans.comp_app] at e2
+  have e2 :=
+    pullbackPushforwardUnit_naturality_app f ((pullbackPushforwardBaseChange A h₂).app G) Wg
   -- the components of the composite on the right side over `(f ≫ g)⁻¹ W = f⁻¹ (g⁻¹ W)`
   change _ = (pullbackPushforwardUnit (f ≫ g) F).app (op W) ≫ (Φ.inv.app F).hom.app (op Wfg) ≫
     ((pullback A f).map ((pullbackPushforwardBaseChange A h₂).app G)).hom.app (op Wfg) ≫

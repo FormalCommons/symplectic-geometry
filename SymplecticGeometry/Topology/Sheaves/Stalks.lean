@@ -308,6 +308,18 @@ theorem pullbackPushforwardUnit_naturality (f : X ⟶ Y) {F G : Y.Sheaf A} (α :
   -- `(pullback A f ⋙ pushforward A f).obj G`, which is the codomain above only by unfolding
   congrArg (fun φ ↦ φ.hom) ((pullbackPushforwardAdjunction A f).unit.naturality α)
 
+/-- `pullbackPushforwardUnit_naturality` on sections: for a morphism `α : F ⟶ G` of sheaves on `Y`
+and an open `U` of `Y`, the component of `α` over `U` followed by the unit of `G` over `U` is the
+unit of `F` over `U` followed by the component of `f^* α` over `f⁻¹ U`. -/
+@[reassoc]
+theorem pullbackPushforwardUnit_naturality_app (f : X ⟶ Y) {F G : Y.Sheaf A} (α : F ⟶ G)
+    (U : Opens Y) :
+    α.hom.app (op U) ≫ (pullbackPushforwardUnit f G).app (op U) =
+      (pullbackPushforwardUnit f F).app (op U) ≫
+        ((pullback A f).map α).hom.app (op ((Opens.map f).obj U)) := by
+  simpa only [NatTrans.comp_app, Presheaf.pushforward_map_app] using
+    NatTrans.congr_app (pullbackPushforwardUnit_naturality f α) (op U)
+
 /-- `pullbackPushforwardUnit` characterizes the adjoint transpose: for a morphism of sheaves
 `g : F ⟶ f_* G`, the unit of `F` followed by the pushforward of the morphism `f^* F ⟶ G` that the
 adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction` gives for `g` is `g`. -/
@@ -590,10 +602,9 @@ theorem stalkPullbackIso_inv_naturality (f : X ⟶ Y) {F G : Y.Sheaf A} (α : F 
       (stalkPullbackIso f F x).inv ≫
         (Presheaf.stalkFunctor A x).map ((pullback A f).map α).hom := by
   refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
-  have h := congrArg (fun φ ↦ φ.app (op U)) (pullbackPushforwardUnit_naturality f α)
-  simp only [NatTrans.comp_app, Presheaf.pushforward_map_app] at h
   rw [Presheaf.stalkFunctor_map_germ_assoc, germ_stalkPullbackIso_inv_assoc,
-    germ_stalkPullbackIso_inv, Presheaf.stalkFunctor_map_germ, reassoc_of% h]
+    germ_stalkPullbackIso_inv, Presheaf.stalkFunctor_map_germ,
+    pullbackPushforwardUnit_naturality_app_assoc]
 
 /-- `stalkPullbackIso` is natural in the sheaf: for a morphism `α : F ⟶ G` of sheaves on `Y`, it
 intertwines the map on stalks at `x` induced by `f^* α` with the map on stalks at `f x` induced
