@@ -538,9 +538,9 @@ theorem localHomologyMap_comp_stalkFunctor_map_sliceRestrictPullbackIso_hom
       (productChartInteriorSource h he).isOpen.locallyCompactSpace
     localHomologyMap (ModuleCat.of k k) (productChartInteriorSlice h he)
         (S := {zeroSectionInteriorSlice h he y}) (T := {TopCat.ofHom h.interiorInclusion y})
-        (fun _ hx ↦ (isOpenEmbedding_productChartInteriorSlice h he).injective
-          ((mem_singleton_iff.1 hx).trans
-            (productChartInteriorSlice_zeroSectionInteriorSlice h he y).symm))
+        (fun _ hp ↦ (productChartInteriorSlice_preimage_singleton h he y.val
+          ((h.mem_interiorSliceSource_iff y.val).1 y.property) _ hp).trans
+            (Subtype.ext (coe_zeroSectionInteriorSlice_apply h he y).symm))
         (finrank ℝ F + finrank ℝ E') ≫
       eqToHom (by rw [orientationKSheaf_obj, h.finrank_eq_add]; rfl) ≫
       ((h.interiorSliceSource e).sheafRestrictStalkIso
