@@ -43,11 +43,13 @@ works. The chains of `CornerModel.lean` and the gluing through one box take entr
 `B'.unstable → B'.stable`, read on `M` by `B'.read`.
 `SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` restates the
 result for the discs carried to these factors by `B'.stableEquivRange` and `B'.unstableEquivKer`
-(`SymplecticGeometry.NegGradientBoxChart.read_eq_symm_add`). It also gives the exit coordinate at
-box `c` of each point of a disc, as a map `ν` that is continuous in all the variables, also at
-`τ = 0`: the unstable coordinate, in `B`, of the point at time `-T` before the disc point, which
-lies on the graph of `h p τ` by the first theorem. When one glues through several boxes, this
-reads the exit of the earlier box off the entrance discs of the next one.
+(`SymplecticGeometry.NegGradientBoxChart.read_eq_symm_add`). It keeps the fact that the disc of
+`s` lies in the slice of `s`, so that `s` is the projection of a disc point onto the slice space
+along `C`: the parameter of a disc can be read off any of its points. It also gives the exit
+coordinate at box `c` of each point of a disc, as a map `ν` that is continuous in all the
+variables, also at `τ = 0`: the unstable coordinate, in `B`, of the point at time `-T` before the
+disc point, which lies on the graph of `h p τ` by the first theorem. When one glues through
+several boxes, this reads the exit of the earlier box off the entrance discs of the next one.
 
 Uniformity over `p` at `τ = 0` needs no finite cover of `Q`: the graphs `h p τ` tend to the
 unstable factor uniformly in `p`, and the uniform box transition takes the whole family at once.
@@ -352,6 +354,9 @@ ball of radius `δ₁` of `W` and `v` in the ball of radius `δ₂` of `B'.unsta
 
 * each `Γ' τ p s` is `L'`-Lipschitz on the ball of radius `δ₂`, and `Γ'` is continuous in
   `(τ, p, s, v)`;
+* `B'.stableEquivRange (Γ' τ p s v) - z' - s ∈ C`: the disc of `s` lies in the slice of `s`, so
+  that `s` is the component in `W`, along `C`, of `B'.stableEquivRange (Γ' τ p s v) - z'`, and can
+  be read off any point of the disc;
 * `ν` is continuous in `(τ, p, s, v)`, with values in the ball of radius `δ`, and for every
   `τ ∈ [0, τ₀]`, `τ = 0` included, `B'.read (Γ' τ p s v, v)` is `φ T` of the point
   `B.read (h p τ (ν τ p s v), ν τ p s v)` of the graph of `h p τ`: `ν` reads off a point of a
@@ -417,6 +422,10 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
       ContinuousOn (fun x : (ℝ × X) × V.comap (LinearMap.inl ℝ _ _) × B'.unstable ↦
           Γ' x.1.1 x.1.2 x.2.1 x.2.2)
         ((Icc 0 τ₀ ×ˢ Q) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂) ∧
+      (∀ τ ∈ Icc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
+        ∀ v ∈ closedBall (0 : B'.unstable) δ₂,
+        B'.stableEquivRange (Γ' τ p s v) - ⟨z', hPz'⟩ - s ∈ C ∧
+          Submodule.projectionOnto _ C hC (B'.stableEquivRange (Γ' τ p s v) - ⟨z', hPz'⟩) = s) ∧
       (∀ τ ∈ Ioc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
         ∀ v ∈ closedBall (0 : B'.unstable) δ₂,
         ∃ w₀ ∈ closedBall (0 : B.unstable) ρ₀,
@@ -444,7 +453,8 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
         ν τ p s v ∈ closedBall (0 : B.unstable) δ ∧
           negGradientFlow g hf T (B.read (h p τ (ν τ p s v), ν τ p s v)) =
             B'.read (Γ' τ p s v, v)) := by
-  obtain ⟨τ₀, hτ₀, L, ρ₁, hρ₁, δ₁, hδ₁, Γ, hΓL, hΓc, -, -, hΓexit, hΓ0, hΓu, hΓhomeo, hΓback⟩ :=
+  obtain ⟨τ₀, hτ₀, L, ρ₁, hρ₁, δ₁, hδ₁, Γ, hΓL, hΓc, hΓslice, -, hΓexit, hΓ0, hΓu, hΓhomeo,
+    hΓback⟩ :=
     exists_lipschitzOnWith_image_exits_comp_negGradientFlow g hMS hf hc hc' B B' hρq hU hρq' hS'
       hsmall hjoint hexit hzδ hzρ hz' hPz' hT hΨ hV hC
   set φ := negGradientFlow g hf
@@ -534,8 +544,17 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
     fun τ hτ p hp s hs ↦ eS.lipschitzWith.comp_lipschitzOnWith
       ((hΓL τ hτ p hp s hs).comp eU.lipschitzWith.lipschitzOnWith hmaps),
     eS.continuous.comp_continuousOn hΓc', fun τ hτ p hp s hs v hv ↦ ?_,
-    fun p hp p' hp' ↦ by simp only [hΓ0 p hp p' hp'], fun p hp s hs v hv ↦ ?_, fun p hp ↦ ?_,
+    fun τ hτ p hp s hs v hv ↦ ?_, fun p hp p' hp' ↦ by simp only [hΓ0 p hp p' hp'],
+    fun p hp s hs v hv ↦ ?_, fun p hp ↦ ?_,
     hνc, fun τ hτ p hp s hs v hv ↦ (hν τ hτ p hp s hs v hv).2.2⟩
+  · -- The slice clause of the first theorem, and the projection onto the slice space along `C`,
+    -- which it determines.
+    have hmem := hΓslice τ hτ p hp s hs (eU v) (hmaps hv)
+    rw [← ContinuousLinearEquiv.apply_symm_apply B'.stableEquivRange (Γ τ p s (eU v)),
+      ← heS'] at hmem
+    refine ⟨hmem, ?_⟩
+    have h0 := Submodule.projectionOnto_apply_of_mem_right hC hmem
+    rwa [map_sub, Submodule.projectionOnto_apply_left, sub_eq_zero] at h0
   · obtain ⟨v', -, hvt, w₀, hw₀, hseg, hend, hT'⟩ := hΓexit τ hτ p hp s hs (eU v) (hmaps hv)
     rw [(hνeq τ p s v v' hvt hT').2]
     exact ⟨w₀, hw₀, hseg, hend⟩
