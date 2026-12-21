@@ -462,27 +462,27 @@ ambient space of `P` that commutes with the actions of `Circle`. -/
 def ofSpaceLift (f : X ⟶ (forget.obj P).fst)
     (hf : ∀ (g : Circle) (x : X), f (g • x) = TopPair.Hom.fst (act P g) (f x)) :
     ofSpace X ⟶ P :=
-  homMk (TopPair.ofSubsetMap f (Set.mapsTo_empty _ _) ≫
-      (TopPair.isoOfSubsetRange (forget.obj P)).inv) fun g ↦
-    TopPair.hom_ext_of_fst _ <| by
+  homMk (TopPair.ofSubsetLift f (Set.mapsTo_empty _ _)) fun g ↦
+    TopPair.hom_ext_of_fst _ <| ConcreteCategory.hom_ext _ _ fun x ↦ by
       have hF (y : (forget.obj (ofSpace X)).fst) :
-          TopPair.Hom.fst (TopPair.ofSubsetMap f (Set.mapsTo_empty _ _) ≫
-            (TopPair.isoOfSubsetRange (forget.obj P)).inv) y = f (ofSpaceHomeomorph X y) :=
-        (TopPair.isoOfSubsetRange_inv_fst_apply _ _).trans (TopPair.ofSubsetMap_fst_apply _ _ y)
-      ext x
-      rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopCat.comp_app, TopCat.comp_app,
-        ofSpace_act_fst_apply']
-      -- `rw [hF]` fails: the source of the composite is `forget.obj (ofSpace X)` in `hF` and
-      -- `TopPair.ofSubset ∅` in the goal, which agree only after unfolding.
-      exact (hF _).trans (((congrArg f (Homeomorph.apply_symm_apply _ _)).trans (hf g _)).trans
-        (congrArg _ (hF x).symm))
+          TopPair.Hom.fst (TopPair.ofSubsetLift f (Set.mapsTo_empty _ _)) y =
+            f (ofSpaceHomeomorph X y) :=
+        TopPair.ofSubsetLift_fst_apply _ _ y
+      -- No `rw` here: the source of `TopPair.ofSubsetLift` is `TopPair.ofSubset ∅`, while the
+      -- composites of the goal take it to be `forget.obj (ofSpace X)`, and the two agree only
+      -- after unfolding `ofSpace`, so rewriting gives a motive that is not type correct.
+      refine ((ConcreteCategory.congr_hom (TopPair.Hom.fst_comp _ _) x).trans ?_).trans
+        (ConcreteCategory.congr_hom (TopPair.Hom.fst_comp _ _) x).symm
+      exact (hF _).trans (((congrArg f ((congrArg (ofSpaceHomeomorph X)
+        (ofSpace_act_fst_apply' X g x)).trans (Homeomorph.apply_symm_apply _ _))).trans
+          (hf g _)).trans (congrArg _ (hF x).symm))
 
 /-- On ambient spaces, `ofSpaceLift f hf` is `f`. -/
 @[simp]
 lemma forget_map_ofSpaceLift_fst_apply (f : X ⟶ (forget.obj P).fst)
     (hf : ∀ (g : Circle) (x : X), f (g • x) = TopPair.Hom.fst (act P g) (f x)) (x : X) :
     TopPair.Hom.fst (forget.map (ofSpaceLift f hf)) x = f x :=
-  (TopPair.isoOfSubsetRange_inv_fst_apply _ _).trans (TopPair.ofSubsetMap_fst_apply _ _ x)
+  TopPair.ofSubsetLift_fst_apply _ _ x
 
 /-- On ambient spaces, `ofSpaceLift f hf` is `f`, read through `ofSpaceHomeomorph`. Unlike
 `forget_map_ofSpaceLift_fst_apply`, this applies to `x` typed as a point of the ambient space of

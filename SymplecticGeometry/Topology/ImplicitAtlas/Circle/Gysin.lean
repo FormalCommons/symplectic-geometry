@@ -123,13 +123,12 @@ private lemma mapsTo_baseSpaceProj :
 /-- For a circle pair on which `Circle` acts trivially, the map of pairs
 $(B(Y), B(Y')) \to (Y, Y')$ through which the projection $E(Y) \to Y$ factors. -/
 def baseProj (h : ∀ g : Circle, act P g = 𝟙 _) : base.obj P ⟶ forget.obj P :=
-  TopPair.ofSubsetMap (baseSpaceProj h) (mapsTo_baseSpaceProj h) ≫
-    (TopPair.isoOfSubsetRange (forget.obj P)).inv
+  TopPair.ofSubsetLift (baseSpaceProj h) (mapsTo_baseSpaceProj h)
 
 @[simp]
 lemma baseProj_fst_apply (b : (base.obj P).fst) :
     TopPair.Hom.fst (baseProj h) b = baseSpaceProj h b :=
-  (TopPair.isoOfSubsetRange_inv_fst_apply _ _).trans (TopPair.ofSubsetMap_fst_apply _ _ b)
+  TopPair.ofSubsetLift_fst_apply _ _ b
 
 /-- For a trivial action, the projection $E(Y) \to Y$ is the Borel projection
 $\pi : E(Y) \to B(Y)$ followed by `baseProj`. -/
