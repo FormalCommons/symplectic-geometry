@@ -602,7 +602,7 @@ theorem stalkFunctor_map_sliceRestrictPullbackIso_hom (y : h.interiorSliceSource
         ((TopCat.Sheaf.pullbackComp (ModuleCat.{w} k) _ _).app _ ≪≫
         ((Opens.pullbackCompSheafRestrictIso (ModuleCat.{w} k) _ _
           (zeroSectionInteriorSlice_comp_inclusion' h he).symm).app _).symm)).hom.hom := by
-    rw [sliceRestrictPullbackIso_def]; rfl
+    rw [sliceRestrictPullbackIso_def, Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom]
   rw [hsplit, Functor.map_comp, Category.assoc]
   refine (Iso.inv_comp_eq _).1 ((Iso.inv_comp_eq _).1 ?_)
   refine (stalkPullbackIso_inv_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map_of_comp_eq_assoc
