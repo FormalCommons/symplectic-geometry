@@ -30,11 +30,7 @@ data ([Pardon2016], Definitions 9.2.4 and 9.2.5).
 
 * `SymplecticGeometry.StableMap.ThickenedMap.mfderiv_smul_φ`: the real derivative of
   `(γ • x).φ α` is that of `x.φ α` followed by that of `ε`, the chain rule for
-  `(x.φ α).trans ε`; and
-  `SymplecticGeometry.StableMap.ThickenedMap.realMFDeriv_inv_fibreIso_comp_realMFDeriv`: the
-  derivative of `ε⁻¹` undoes that of `ε`
-  (`TauCeti.NodalGluing.Iso.realMFDeriv_symm_comp_realMFDeriv`, read through the inverse of the
-  groupoid of auxiliary marked curves).
+  `(x.φ α).trans ε`.
 * `SymplecticGeometry.StableMap.ThickenedMap.smul_markDirection_apply`: each entry of the motion
   of the extra marks of `γ • x` is the corresponding entry for `x` moved by the real derivative of
   `ε` at the image of the mark under `x.φ α`. The mark correction and the displacement of `γ • x`
@@ -112,16 +108,6 @@ theorem mfderiv_smul_φ (z : Σ i, x.curve.X i) :
   rw [hc, Iso.realMFDeriv_def]
   exact mfderiv_comp z (ε.toIso.mdifferentiableAt_real _) hφ
 
-/-- The real derivative of the inverse of `ε = α.val.chart.fibreIso (γ α) (x.b α)` at `ε w`,
-composed with the real derivative of `ε` at `w`, is the identity. -/
-theorem realMFDeriv_inv_fibreIso_comp_realMFDeriv
-    (w : Σ i, (α.val.chart.fibre (x.b α)).X i) :
-    ((Groupoid.inv (α.val.chart.fibreIso (γ α) (x.b α))).toIso.realMFDeriv
-        ((α.val.chart.fibreIso (γ α) (x.b α)).toIso w)).comp
-      ((α.val.chart.fibreIso (γ α) (x.b α)).toIso.realMFDeriv w) = ContinuousLinearMap.id ℝ _ := by
-  rw [AuxiliaryMarkedCurve.inv_def, AuxiliaryIso.toIso_symm]
-  exact Iso.realMFDeriv_symm_comp_realMFDeriv _ w
-
 variable [FiniteDimensional ℝ F]
 
 /-- The displacements from the extra marks of `γ • x` are those of `x`, since the action keeps
@@ -172,7 +158,7 @@ theorem mfderiv_mapPosition_inv_fibreIso_smul_markDirection (ys : Fin α.val.r �
   rw [AuxiliaryIso.mfderiv_mapPosition_apply, hperm]
   simp only [Function.comp_apply, hk, Equiv.symm_apply_apply]
   rw [smul_markDirection_apply, hpt]
-  have h := DFunLike.congr_fun (realMFDeriv_inv_fibreIso_comp_realMFDeriv γ x α
+  have h := DFunLike.congr_fun (AuxiliaryMarkedCurve.realMFDeriv_inv_comp_realMFDeriv ε
     (x.φ α ((x.marking α).point (.inr k)))) (x.markDirection α ys k)
   rw [Iso.realMFDeriv_def (e := (Groupoid.inv ε).toIso),
     AuxiliaryIso.coe_toIso (Groupoid.inv ε)] at h
@@ -200,11 +186,12 @@ theorem smul_markTerm (w : ∀ α : A, α.val.chart.Unfolding (x.b α)) (z : Σ 
       (P.comp ((Groupoid.inv ε).toIso.realMFDeriv (ε.toIso (x.φ α z)))) =
       (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z) P :=
     -- Both sides are composites of linear maps, which agree pointwise by
-    -- `realMFDeriv_inv_fibreIso_comp_realMFDeriv`; the lemmas `flip_apply`, `compL_apply` and
-    -- `comp_apply` do not rewrite here, since the derivatives are typed through tangent spaces
-    -- that are `ℂ` only after unfolding `TangentSpace`.
+    -- `AuxiliaryMarkedCurve.realMFDeriv_inv_comp_realMFDeriv`; the lemmas `flip_apply`,
+    -- `compL_apply` and `comp_apply` do not rewrite here, since the derivatives are typed
+    -- through tangent spaces that are `ℂ` only after unfolding `TangentSpace`.
     ContinuousLinearMap.ext fun v ↦
-      congrArg P (DFunLike.congr_fun (realMFDeriv_inv_fibreIso_comp_realMFDeriv γ x α _) _)
+      congrArg P
+        (DFunLike.congr_fun (AuxiliaryMarkedCurve.realMFDeriv_inv_comp_realMFDeriv ε _) _)
   -- The two sides also differ by the curve and the parameter of `γ • x`, which are those of `x`
   -- by definition (`smul_curve`, `smul_p`); the curve cannot be rewritten, since `z` depends on
   -- it, so the antilinear parts are compared through `congrArg`.

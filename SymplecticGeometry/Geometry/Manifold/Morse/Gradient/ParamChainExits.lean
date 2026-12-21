@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainStep
+import SymplecticGeometry.Data.Fin.Tuple.Set
 
 /-!
 # Continuous families of chains with exit graphs, one box further
@@ -174,8 +175,8 @@ theorem exists_continuousOn_mem_paramChains_succ_of_exits {Y X W : Type*} [Topol
   set cube' := univ.pi fun _ : Fin (k + 2) ↦ Icc 0 a'
   set S' := (S ×ˢ closedBall (0 : W) δ₁') ×ˢ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1))
   -- The cube `[0, a'] ^ (k + 2)` projects into the cube `[0, a] ^ (k + 1)` and into `[0, a']`.
-  have hinit : ∀ τ' ∈ cube', Fin.init τ' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a) :=
-    fun τ' hτ' i _ ↦ Icc_subset_Icc_right ha (hτ' i.castSucc (mem_univ _))
+  have hinit : MapsTo Fin.init cube' (univ.pi fun _ : Fin (k + 1) ↦ Icc 0 a) :=
+    mapsTo_finInit_univ_pi fun _ ↦ Icc_subset_Icc_right ha
   have hcoord : ∀ τ' ∈ cube', ∀ i, τ' i ∈ Icc 0 a' := fun τ' hτ' i ↦ hτ' i (mem_univ _)
   -- The member map of the new box and its continuity.
   set m' : (Fin (k + 2) → ℝ) × Y × W → ℝ × X × W :=
@@ -184,11 +185,11 @@ theorem exists_continuousOn_mem_paramChains_succ_of_exits {Y X W : Type*} [Topol
     ((continuous_apply _).comp continuous_fst).continuousOn.prodMk
       ((hmc.comp (continuous_fst.finInit.prodMk (continuous_fst.comp continuous_snd)).continuousOn
         fun q (hq : q ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')) ↦
-          ⟨hinit q.1 hq.1, hq.2.1⟩).prodMk
+          ⟨hinit hq.1, hq.2.1⟩).prodMk
         (continuous_snd.comp continuous_snd).continuousOn)
   have hm'm : MapsTo m' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁'))
       (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') := fun q hq ↦
-    ⟨Icc_subset_Icc_right hτ₁ (hcoord q.1 hq.1 _), hm ⟨hinit q.1 hq.1, hq.2.1⟩, hq.2.2⟩
+    ⟨Icc_subset_Icc_right hτ₁ (hcoord q.1 hq.1 _), hm ⟨hinit hq.1, hq.2.1⟩, hq.2.2⟩
   -- The argument of the new piece.
   set z : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable →
       ℝ × (ℝ × X × W) × (D.B (k + 1)).unstable :=
@@ -206,7 +207,7 @@ theorem exists_continuousOn_mem_paramChains_succ_of_exits {Y X W : Type*} [Topol
     fun q ↦ (q.2.1.1, ν (q.1 (Fin.last k).castSucc) (m (Fin.init q.1, q.2.1.1)) q.2.1.2 (w₁ (z q)))
   have hνarg : ∀ q ∈ cube' ×ˢ S', ((q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1.1)),
       q.2.1.2, w₁ (z q)) ∈ (Icc 0 τ₀ ×ˢ A) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂ :=
-    fun q hq ↦ ⟨⟨Icc_subset_Icc_right hτ₀ (hcoord q.1 hq.1 _), hm ⟨hinit q.1 hq.1, hq.2.1.1⟩⟩,
+    fun q hq ↦ ⟨⟨Icc_subset_Icc_right hτ₀ (hcoord q.1 hq.1 _), hm ⟨hinit hq.1, hq.2.1.1⟩⟩,
       closedBall_subset_closedBall hδ₁ hq.2.1.2,
       (hF₁ _ (hzm q hq).1 _ (hzm q hq).2.1 _ hq.2.2).2.2.1⟩
   have hσc : ContinuousOn σ (cube' ×ˢ S') :=
@@ -214,7 +215,7 @@ theorem exists_continuousOn_mem_paramChains_succ_of_exits {Y X W : Type*} [Topol
       (hνc.comp ((((continuous_apply _).comp continuous_fst).continuousOn.prodMk
         (hmc.comp (continuous_fst.finInit.prodMk
           (continuous_fst.comp (continuous_fst.comp continuous_snd))).continuousOn
-          fun q (hq : q ∈ cube' ×ˢ S') ↦ ⟨hinit q.1 hq.1, hq.2.1.1⟩)).prodMk
+          fun q (hq : q ∈ cube' ×ˢ S') ↦ ⟨hinit hq.1, hq.2.1.1⟩)).prodMk
         ((continuous_snd.comp (continuous_fst.comp continuous_snd)).continuousOn.prodMk
           (hw₁c.comp hzc hzm))) hνarg)
   have hσm : MapsTo σ (cube' ×ˢ S') (S ×ˢ closedBall 0 (D.r k)) := fun q hq ↦
@@ -237,12 +238,12 @@ theorem exists_continuousOn_mem_paramChains_succ_of_exits {Y X W : Type*} [Topol
     set p := m (Fin.init τ', y)
     set t := Fin.init τ' (Fin.last k)
     have hinit' : Fin.init τ' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a') :=
-      fun i _ ↦ hcoord τ' hτ' i.castSucc
+      mapsTo_finInit_univ_pi (fun _ ↦ subset_rfl) hτ'
     refine ⟨?_, ?_⟩
     · rw [Function.comp_apply, hσq, hΓ _ hinit' y hy s hs u hw _ (hcoord τ' hτ' _)]
       exact hpiece
     · rw [Function.comp_apply, hentr, hσq, chainEnd_succ,
-        hPh _ (hinit τ' hτ') y hy _ (hν t hτ₀' p hA s hs₁ u hw).1]
+        hPh _ (hinit hτ') y hy _ (hν t hτ₀' p hA s hs₁ u hw).1]
       exact (hν t hτ₀' p hA s hs₁ u hw).2.symm
   obtain ⟨hc, hmem⟩ := key
   refine ⟨σ, _, fun _ _ _ _ ↦ rfl, hσc, hσm, fun _ _ _ _ ↦ rfl, hc,
