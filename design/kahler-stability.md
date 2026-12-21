@@ -151,8 +151,10 @@ adjust implicit arguments and instance arguments to what elaborates.
    uses these with `K = (B.toDual hB).symm`. Every statement of the part
    that needs the inequality already assumes `B` symmetric, `Ad`-invariant
    and with $x\mapsto B(x,x)$ positive definite, and then `K` has Tau Ceti's
-   hypotheses (`LinearMap.BilinForm.IsSymm.apply_toDual_symm_comm`,
-   `Representation.IsInvariantForm.toDual_symm_dual_apply`). The bound on
+   hypotheses
+   (`LinearMap.BilinForm.leftInverse_and_symm_and_posDef_of_rightInverse`,
+   `Representation.IsInvariantForm.toDual_symm_coadjointRepresentation_apply`).
+   The bound on
    the distance to the limit is Tau Ceti's
    `eventually_riemannianEDist_maximalIntegralCurve_neg_mgradient_le_rpow`
    with $\theta=3/4$. The part first proved the inequality itself, for any

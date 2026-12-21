@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Kempf
 import Mathlib.Geometry.Manifold.Metrizable
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Geometry.Lie.Adjoint.Differential
+import SymplecticGeometry.Geometry.Lie.Adjoint.InvariantForm
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Geometry.Lie.LeftTrivializedCurve.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Lojasiewicz
@@ -21,6 +22,7 @@ import TauCeti.Geometry.Manifold.Flow.TimeDependent
 import TauCeti.Geometry.Manifold.Morse.ExponentialConvergence
 import TauCeti.Geometry.Manifold.IntegralCurve.Regularity
 import TauCeti.Geometry.Manifold.Riemannian.Basic
+import TauCeti.LinearAlgebra.Dual.PosDef
 import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
@@ -56,10 +58,10 @@ the limit (`SymplecticGeometry.tendsto_maximalIntegralCurve_momentNormSq`). No c
 is involved, and no particular metric is needed, so this applies to the metric `σ(·, J ·)` of a
 compatible almost complex structure.
 
-Everything here is Tau Ceti's, for `K = (B.toDual hB).symm`, which is symmetric
-(`LinearMap.BilinForm.IsSymm.apply_toDual_symm_comm`), positive definite
-(`LinearMap.BilinForm.pos_apply_toDual_symm_self`) and `Ad`-equivariant
-(`Representation.IsInvariantForm.toDual_symm_dual_apply`): Łojasiewicz's inequality for `f` with
+Everything here is Tau Ceti's, for `K = (B.toDual hB).symm`, which is symmetric and positive
+definite (`LinearMap.BilinForm.leftInverse_and_symm_and_posDef_of_rightInverse`) and
+`Ad`-equivariant (`Representation.IsInvariantForm.toDual_symm_coadjointRepresentation_apply`):
+Łojasiewicz's inequality for `f` with
 exponent `3 / 4`
 (`TauCeti.SmoothTwoForm.IsEquivariantMomentMap.exists_mul_abs_sub_rpow_le_norm_mgradient`), the
 convergence of the flow
@@ -330,12 +332,14 @@ theorem tendsto_maximalIntegralCurve_momentNormSq [CompactSpace M]
     IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   have hf : ContMDiff I' 𝓘(ℝ) 2 (momentNormSq μ (B.toDual hB).symm) :=
     hμ.toIsMomentMap.contMDiff_momentNormSq.of_le (by norm_cast)
-  have hKG := coadjointRepresentation_def (𝕜 := ℝ) (I := I) (G := G) ▸
-    hBG.toDual_symm_dual_apply hB
-  obtain ⟨p, hpc, hconv⟩ := hμ.exists_tendsto_maximalIntegralCurve_neg_mgradient ⟨hσc, hσ⟩ hσG
-    (hBs.apply_toDual_symm_comm hB) (fun _ ↦ B.pos_apply_toDual_symm_self hB hBp) hKG x
-  obtain ⟨c, hc, hLp⟩ := hμ.exists_mul_abs_sub_rpow_le_norm_mgradient ⟨hσc, hσ⟩ hσG
-    (hBs.apply_toDual_symm_comm hB) (fun _ ↦ B.pos_apply_toDual_symm_self hB hBp) hKG p
+  -- `K = B⁻¹` is symmetric, positive definite and `Ad`-equivariant.
+  obtain ⟨-, hKs, hKpos⟩ := B.leftInverse_and_symm_and_posDef_of_rightInverse hBs hBp
+    fun ν ↦ LinearMap.ext (B.apply_toDual_symm_apply (hB := hB) ν)
+  have hKG := hBG.toDual_symm_coadjointRepresentation_apply hB
+  obtain ⟨p, hpc, hconv⟩ :=
+    hμ.exists_tendsto_maximalIntegralCurve_neg_mgradient ⟨hσc, hσ⟩ hσG hKs hKpos hKG x
+  obtain ⟨c, hc, hLp⟩ :=
+    hμ.exists_mul_abs_sub_rpow_le_norm_mgradient ⟨hσc, hσ⟩ hσG hKs hKpos hKG p
   refine ⟨Ici_subset_maximalIntegralCurveInterval_neg_mgradient isCompact_univ (mapsTo_univ _ _)
       hf, p, mgradient_eq_zero_iff.mpr (mem_criticalPoints.mp hpc), hconv, c, hc, ?_⟩
   have h34 : (1 - 3 / 4 : ℝ) = 1 / 4 := by norm_num
@@ -366,9 +370,10 @@ theorem integrableOn_Ioi_momentNormSq_maximalIntegralCurve [CompactSpace M]
   have hf : ContMDiff I' 𝓘(ℝ) 2 (momentNormSq μ (B.toDual hB).symm) :=
     hμ.toIsMomentMap.contMDiff_momentNormSq.of_le (by norm_cast)
   obtain ⟨hI, -⟩ := tendsto_maximalIntegralCurve_momentNormSq hσc hσ hσG hμ hB hBs hBp hBG p
-  obtain ⟨c, hc, hL⟩ := hμ.exists_mul_abs_sub_rpow_le_norm_mgradient ⟨hσc, hσ⟩ hσG
-    (hBs.apply_toDual_symm_comm hB) (fun _ ↦ B.pos_apply_toDual_symm_self hB hBp)
-    (coadjointRepresentation_def (𝕜 := ℝ) (I := I) (G := G) ▸ hBG.toDual_symm_dual_apply hB) x
+  obtain ⟨-, hKs, hKpos⟩ := B.leftInverse_and_symm_and_posDef_of_rightInverse hBs hBp
+    fun ν ↦ LinearMap.ext (B.apply_toDual_symm_apply (hB := hB) ν)
+  obtain ⟨c, hc, hL⟩ := hμ.exists_mul_abs_sub_rpow_le_norm_mgradient ⟨hσc, hσ⟩ hσG hKs hKpos
+    (hBG.toDual_symm_coadjointRepresentation_apply hB) x
   have hfx : momentNormSq μ (B.toDual hB).symm x = 0 := by simp [momentNormSq_apply, hx0]
   simpa only [hfx, sub_zero] using
     integrableOn_Ioi_sub_comp_maximalIntegralCurve_of_lojasiewicz hf hI hx.mapClusterPt hc
