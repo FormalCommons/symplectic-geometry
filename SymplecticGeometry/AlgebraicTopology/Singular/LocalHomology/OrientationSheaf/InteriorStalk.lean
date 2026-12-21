@@ -1,0 +1,95 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
+
+/-!
+# The stalk of the orientation sheaf at an interior point
+
+Let `M` be a Hausdorff space charted on `H` with a model with corners `I` on a finite-dimensional
+real normed space `E`, and `n = dim E`. At a point `x` of the manifold interior `M°` of `M`, this
+file reads the stalk of the orientation sheaf of `M` as the local homology `Hₙ(M, M ∖ {x}; k)` of
+`M` itself (`SymplecticGeometry.orientationSheafStalkIsoOfMemInterior`): the isomorphism
+`SymplecticGeometry.orientationSheafInteriorStalkIso` to `Hₙ(M°, M° ∖ {x}; k)`, followed by
+excision along the open set `M° ⊆ M` (`TauCeti.localHomologyIsoOfIsOpenEmbedding`).
+`SymplecticGeometry.germ_orientationSheafStalkIsoOfMemInterior_hom` says what it does to the germ
+at `x` of a section over an open `U ∋ x`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition A.6.2
+  (the orientation sheaf).
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Topology TopologicalSpace Module TauCeti
+
+universe w
+
+namespace SymplecticGeometry
+
+variable (k : Type w) [Ring k] (M : Type w) [TopologicalSpace M] [T2Space M]
+  {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [ChartedSpace H M]
+
+/-- At a point `x` of the manifold interior `M°` of `M`, the stalk of the orientation sheaf of `M`
+is the local homology `Hₙ(M, M ∖ {x}; k)` of `M` itself, `n = dim E`: the isomorphism
+`SymplecticGeometry.orientationSheafInteriorStalkIso` to `Hₙ(M°, M° ∖ {x}; k)`, followed by the
+excision isomorphism `TauCeti.localHomologyIsoOfIsOpenEmbedding` of the inclusion of the open set
+`M° ⊆ M`. -/
+def orientationSheafStalkIsoOfMemInterior (x : I.interior M) :
+    (orientationSheaf k M I).presheaf.stalk x.val ≅
+      localHomology (ModuleCat.of k k) ({x.val} : Set M) (finrank ℝ E) :=
+  orientationSheafInteriorStalkIso k M I x ≪≫
+    localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) (I.isOpenEmbedding_subtypeVal_interior M)
+      x _
+
+/-- The forward map of `orientationSheafStalkIsoOfMemInterior` is that of
+`orientationSheafInteriorStalkIso` followed by the map of local homology induced by the inclusion
+`M° → M`. -/
+theorem orientationSheafStalkIsoOfMemInterior_hom (x : I.interior M) :
+    (orientationSheafStalkIsoOfMemInterior k M I x).hom =
+      (orientationSheafInteriorStalkIso k M I x).hom ≫
+        localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
+          (S := {x}) (T := {x.val}) (Subtype.val_injective.preimage_singleton x).subset
+          (finrank ℝ E) := by
+  rw [orientationSheafStalkIsoOfMemInterior, Iso.trans_hom,
+    localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal]
+
+/-- **`orientationSheafStalkIsoOfMemInterior` on germs.** For a section `s` of the orientation
+sheaf of `M` over an open `U` containing the interior point `x`, the image of its germ at `x` in
+`Hₙ(M, M ∖ {x}; k)` is the image, under the map of local homology induced by the inclusion
+`M° → M`, of the component of `s` at `x` in `Hₙ(M°, M° ∖ {x}; k)`: its restriction to `{x}` as a
+section of the orientation K-sheaf of `M°`. -/
+@[reassoc]
+theorem germ_orientationSheafStalkIsoOfMemInterior_hom (x : I.interior M) (U : Opens M)
+    (hx : x.val ∈ U) :
+    (orientationSheaf k M I).presheaf.germ U x.val hx ≫
+        (orientationSheafStalkIsoOfMemInterior k M I x).hom =
+      eqToHom (congrArg (fun P ↦ P.obj (Opposite.op U)) (orientationSheaf_presheaf k M I)) ≫
+      (orientationKSheaf (ModuleCat.of k k) (I.interior M) E).obj.kRestrict
+        ((Opens.map (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj U) {x}
+        (Set.singleton_subset_iff.2 hx) ≫
+      eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of (I.interior M)))))
+        (orientationKSheaf_obj (ModuleCat.of k k) (I.interior M) E)) ≫
+      localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
+        (S := {x}) (T := {x.val}) (Subtype.val_injective.preimage_singleton x).subset
+        (finrank ℝ E) := by
+  rw [orientationSheafStalkIsoOfMemInterior_hom, germ_orientationSheafInteriorStalkIso_hom_assoc]
+  -- `rw [Category.assoc]` fails here: the K-sheaf restriction and the `eqToHom`s meet only up to
+  -- unfolding the pushforward presheaf, which the motive of `rw` does not do
+  exact (Category.assoc _ _ _).trans (congrArg _ (Category.assoc _ _ _))
+
+end SymplecticGeometry
+
+end
