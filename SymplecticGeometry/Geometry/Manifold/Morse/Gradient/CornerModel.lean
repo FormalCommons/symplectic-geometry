@@ -940,14 +940,12 @@ theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
       ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A,
         (fun v ↦ (h p τ v, v)) '' closedBall 0 (D.r j) =
           boxExits (D.Φ j) (D.r j) (D.ρ₀ j) (-Real.log τ) (γ' p) := by
-  obtain ⟨T, hT, F, h, hFc, hpair, hF0, hh0, hFpos, hsurj, hgraph⟩ :=
+  obtain ⟨T, hT, F, h, hFc, hhc, hpair, hF0, hh0, hFpos, hsurj, hgraph⟩ :=
     exists_continuousOn_pairs_and_graph_eq_exits hΦ hΦc hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hγ hγr hγc
   have hrc := (D.B j).continuousOn_read hread
   refine ⟨T, hT, fun q ↦ ((D.B j).read (F q).1, (D.B j).read (F q).2), h,
     (hrc.comp (continuous_fst.comp_continuousOn hFc) fun q hq ↦ (hpair q hq).1).prodMk
-      (hrc.comp (continuous_snd.comp_continuousOn hFc) fun q hq ↦ (hpair q hq).2.1),
-    ((continuous_fst.comp continuous_snd).comp_continuousOn hFc).congr fun q hq ↦
-      (congrArg Prod.fst (hpair q hq).2.2).symm,
+      (hrc.comp (continuous_snd.comp_continuousOn hFc) fun q hq ↦ (hpair q hq).2.1), hhc,
     fun τ hτ p hp v hv ↦ ⟨?_, congrArg (D.B j).read (hpair (τ, p, v) ⟨hτ, hp, hv⟩).2.2⟩, hh0,
     fun τ hτ p hp q hq ↦ ?_, fun τ hτ p hp ↦ hgraph p hp τ hτ⟩
   · rcases hτ.1.eq_or_lt with rfl | hτ0
