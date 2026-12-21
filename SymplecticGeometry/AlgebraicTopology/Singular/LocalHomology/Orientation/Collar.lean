@@ -117,16 +117,15 @@ theorem localHomologyMap_interiorMap_localHomologyCross_toHomologicalOrientation
         (m + 1 + 1)
       (localHomologyCross {y} {t} (m + 1) 1
         (((boundaryOrientation o).toHomologicalOrientation finrank_euclideanSpace_fin y).val ⊗ₜ
-          ((normalIioOpensOrientation 1).interior.toHomologicalOrientation
+          (normalIioOrientation.interior.toHomologicalOrientation
               finrank_euclideanSpace_fin t).val)) =
       -(o.interior.toHomologicalOrientation
           finrank_euclideanSpace_fin (c.interiorMap (y, t))).val := by
   set oB := boundaryOrientation o
-  set oI := (normalIioOpensOrientation 1).interior
+  set oI := normalIioOrientation.interior
   set oS := o.interior
   -- The collar sign `(-1) ^ (m + 2)` and the Koszul sign `(-1) ^ (m + 1)` multiply to `-1`.
   have hsign := c.orientationSign_interiorMap o hk (y, t)
-  rw [← normalIioOpensOrientation_one] at hsign
   let _ : ChartedSpace (EuclideanSpace ℝ (Fin (m + 1)) × EuclideanSpace ℝ (Fin 1))
       ((𝓡∂ (m + 1 + 1)).boundary S × (𝓡∂ 1).interior (normalIioOpens 1)) :=
     prodChartedSpace _ _ _ _
@@ -203,7 +202,7 @@ theorem localHomologyMap_localHomologyCross_pathPairHom (hk : k ≠ 0)
   have hnat := ConcreteCategory.congr_hom
     (localHomologyCross_comp_localHomologyMap (ContinuousMap.id _) j hid hj (m + 1) 1)
     (((boundaryOrientation o).toHomologicalOrientation finrank_euclideanSpace_fin y).val ⊗ₜ
-      ((normalIioOpensOrientation 1).interior.toHomologicalOrientation
+      (normalIioOrientation.interior.toHomologicalOrientation
           finrank_euclideanSpace_fin t).val)
   rw [localHomologyMap_eq_id (ModuleCat.of ℤ (ULift.{0} ℤ)) rfl hid] at hnat
   simp only [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
