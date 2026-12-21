@@ -503,7 +503,6 @@ noncomputable def cylinder : PLCell.{u} where
       exact orderedProdLex_mono (simplex_le_iff.mpr fun _ => σ.property)
         fun _ h => (mem_simplex.mp h).1
   stratum_le_iff p c := by
-    rw [← AbstractSimplicialComplex.mem_realizationPolyhedron]
     have hw : ((OrderedTriangulation.simplex 1).e.symm p.2).val.support = p.2.weights.support :=
       congrArg Finsupp.support (OrderedTriangulation.coe_simplex_e_symm_apply 1 p.2)
     have key : ∀ (A : PreAbstractSimplicialComplex X.triangulation.ι)

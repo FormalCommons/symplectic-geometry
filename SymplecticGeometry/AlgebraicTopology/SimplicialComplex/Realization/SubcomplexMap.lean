@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.CWSubcomplex
-public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ComplexOnVertices
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.PolyhedronMap
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Map
 import SymplecticGeometry.Topology.CWComplex.Subcomplex
 import TauCeti.AlgebraicTopology.SimplicialComplex.Maps

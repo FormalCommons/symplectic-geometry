@@ -70,10 +70,9 @@ theorem stratum_eq_of_card_eq {x : X} {t : X.Idx}
       AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K (X.subcomplex t))
     (hcard : (X.triangulation.e.symm x).val.support.card = X.dim t + 1) :
     X.stratum x = t := by
-  refine ((X.stratum_le_iff x t).mpr
-    (AbstractSimplicialComplex.mem_realizationPolyhedron.mp ht)).lt_or_eq.resolve_left
-    fun hlt => ?_
-  have h₁ := (X.isPseudomanifold _).isPure.card_le ((X.stratum_le_iff x _).mp le_rfl)
+  refine ((X.stratum_le_iff x t).mpr ht).lt_or_eq.resolve_left fun hlt => ?_
+  have h₁ := (X.isPseudomanifold _).isPure.card_le
+    (X.support_e_symm_mem_subcomplex_stratum x)
   have h₂ := X.dim_strictMono hlt
   omega
 
