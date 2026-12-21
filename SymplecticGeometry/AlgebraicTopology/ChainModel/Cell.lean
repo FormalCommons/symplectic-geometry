@@ -75,12 +75,12 @@ each stratum into a stratum (`SymplecticGeometry.PLCell.prod_stratum`). The symm
 
 The face of a product of cells at `(s, t)` is isomorphic to the product of the faces at `s` and
 at `t` (`SymplecticGeometry.PLCell.faceProdIso`; see Pardon [Pardon2016, §8.7.2]): the closed
-stratum of `(s, t)` is the product of the closed strata, and in barycentric coordinates the
-isomorphism is the realization of the simplicial map that splits each vertex of the face of the
-staircase product into its two coordinates
-(`SymplecticGeometry.PLCell.prod_e_symm_faceProdIso_val`). That splitting of vertices,
-`SymplecticGeometry.PLCell.faceProdVertexEmb`, is strictly increasing for the lexicographic
-orders.
+stratum of `(s, t)` is the product of the closed strata
+(`SymplecticGeometry.PLCell.prod_preimage_Iic`), the union of the closed strata below it is
+`∂X_s × Y_t ∪ X_s × ∂Y_t` (`SymplecticGeometry.PLCell.prod_preimage_Iio`), and in barycentric
+coordinates the isomorphism is the realization of the simplicial map that splits each vertex of the
+face of the staircase product into its two coordinates
+(`SymplecticGeometry.PLCell.prod_e_symm_faceProdIso_val`).
 
 ## Main definitions
 
@@ -103,8 +103,7 @@ orders.
   the associator of products of cells, as isomorphisms of cells.
 * `SymplecticGeometry.PLCell.faceProdIso`: the face of a product of cells at `(s, t)` is
   isomorphic to the product of the faces at `s` and at `t`.
-* `SymplecticGeometry.PLCell.faceProdVertexEmb`: the splitting of the vertices of the face of a
-  product of cells into pairs of vertices of the faces, the map of vertices of `faceProdIso`.
+* `SymplecticGeometry.PLCell.faceProdVertexEmb`: the splitting of vertices behind `faceProdIso`.
 
 ## Main results
 
@@ -1016,6 +1015,23 @@ theorem prod_stratum_le_iff {p : X.prod Y} {s : (X.prod Y).Idx} :
       X.stratum p.1 ≤ (s : X.Idx × Y.Idx).1 ∧ Y.stratum p.2 ≤ (s : X.Idx × Y.Idx).2 :=
   Iff.rfl
 
+/-- The closed stratum of `(s, t)` in the product of cells is the product of the closed strata of
+`s` in `X` and of `t` in `Y`. -/
+theorem prod_preimage_Iic (s : X.Idx) (t : Y.Idx) :
+    (X.prod Y).stratum ⁻¹' Iic ((s, t) : (X.prod Y).Idx) =
+      (X.stratum ⁻¹' Iic s) ×ˢ (Y.stratum ⁻¹' Iic t) :=
+  ext fun _ ↦ prod_stratum_le_iff
+
+/-- A point of the product of cells lies in a stratum strictly below `(s, t)` exactly when either
+its first coordinate lies strictly below `s` and its second coordinate below `t`, or its first
+coordinate lies below `s` and its second strictly below `t`: the union of the closed strata
+below `(s, t)` is `∂X_s × Y_t ∪ X_s × ∂Y_t`. -/
+theorem prod_preimage_Iio (s : X.Idx) (t : Y.Idx) :
+    (X.prod Y).stratum ⁻¹' Iio ((s, t) : (X.prod Y).Idx) =
+      (X.stratum ⁻¹' Iio s) ×ˢ (Y.stratum ⁻¹' Iic t) ∪
+        (X.stratum ⁻¹' Iic s) ×ˢ (Y.stratum ⁻¹' Iio t) :=
+  ext fun _ ↦ Prod.lt_iff
+
 /-- The first coordinate of the stratum of a point of the product of cells is the stratum of the
 point's first coordinate. -/
 @[simp]
@@ -1219,22 +1235,16 @@ private def faceProdVertex (s : X.Idx) (t : Y.Idx)
     ⟨(ofLex v.val).2, PreAbstractSimplicialComplex.mem_vertices.mpr hv.2⟩)
 
 /-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)` into pairs of a vertex of
-the face of `X` at `s` and one of the face of `Y` at `t`, as an embedding. Followed by the
-inclusions of the vertices of the faces, it is the inclusion of the vertices of the face of
-`X.prod Y` (`PLCell.faceProdVertexEmb_trans_faceVertexEmb`); it is strictly increasing for the
-lexicographic orders (`PLCell.strictMono_faceProdVertexEmb`), and `PLCell.faceProdIso` is its
-realization (`PLCell.prod_e_symm_faceProdIso_val`). Its values are given by
-`PLCell.faceProdVertexEmb_apply_fst_coe` and `PLCell.faceProdVertexEmb_apply_snd_coe`. -/
+the face of `X` at `s` and one of the face of `Y` at `t`, as an embedding; `PLCell.faceProdIso`
+is its realization (`PLCell.prod_e_symm_faceProdIso_val`). -/
 def faceProdVertexEmb (s : X.Idx) (t : Y.Idx) :
     ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.ι ↪
       ((X.face s).prod (Y.face t)).triangulation.ι where
   toFun := faceProdVertex X Y s t
   inj' v w h := by
     -- The coordinates of a vertex, read in `X` and in `Y`, determine it.
-    have h₁ := congrArg (fun p : ((X.face s).prod (Y.face t)).triangulation.ι =>
-      X.faceVertexEmb s (ofLex p).1) h
-    have h₂ := congrArg (fun p : ((X.face s).prod (Y.face t)).triangulation.ι =>
-      Y.faceVertexEmb t (ofLex p).2) h
+    have h₁ := congrArg (fun p => X.faceVertexEmb s (ofLex p).1) h
+    have h₂ := congrArg (fun p => Y.faceVertexEmb t (ofLex p).2) h
     exact Subtype.val_injective (ofLex.injective (Prod.ext h₁ h₂))
 
 /-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)` sends a vertex to a pair
@@ -1363,25 +1373,22 @@ private theorem faceProdSimplicialMap_realizationMap (s : X.Idx) (t : Y.Idx)
         ((faceProdSimplicialMap X Y s t).realizationMap y) := by
   refine Prod.ext (Subtype.ext (X.triangulation.e.symm.injective (Subtype.ext ?_)))
     (Subtype.ext (Y.triangulation.e.symm.injective (Subtype.ext ?_)))
-  · refine (OrderedTriangulation.prod_e_symm_fst_val X.triangulation Y.triangulation
+  on_goal 1 =>
+    refine (OrderedTriangulation.prod_e_symm_fst_val X.triangulation Y.triangulation
       (((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.e y).val).trans ?_
-    refine (congrArg _ (symm_face_e_val (X := X.prod Y) y)).trans
-      (Eq.trans ?_ (face_e_symm_val _))
+    refine (congrArg _ (symm_face_e_val (X := X.prod Y) y)).trans (Eq.trans ?_ (face_e_symm_val _))
     refine Eq.trans ?_ (congrArg _ (OrderedTriangulation.symm_prod_e_fst_val
       (X.face s).triangulation (Y.face t).triangulation _).symm)
-    rw [PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val,
-      ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
-    -- Both composites of vertex maps send a vertex to its first coordinate in `X`.
-    rfl
-  · refine (OrderedTriangulation.prod_e_symm_snd_val X.triangulation Y.triangulation
+  on_goal 2 =>
+    refine (OrderedTriangulation.prod_e_symm_snd_val X.triangulation Y.triangulation
       (((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.e y).val).trans ?_
-    refine (congrArg _ (symm_face_e_val (X := X.prod Y) y)).trans
-      (Eq.trans ?_ (face_e_symm_val _))
+    refine (congrArg _ (symm_face_e_val (X := X.prod Y) y)).trans (Eq.trans ?_ (face_e_symm_val _))
     refine Eq.trans ?_ (congrArg _ (OrderedTriangulation.symm_prod_e_snd_val
       (X.face s).triangulation (Y.face t).triangulation _).symm)
+  all_goals
     rw [PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val,
       ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
-    -- Both composites of vertex maps send a vertex to its second coordinate in `Y`.
+    -- Both composites of vertex maps send a vertex to its coordinate in `X` or in `Y`.
     rfl
 
 /-- The face of the product of cells `X` and `Y` at `(s, t)` is isomorphic to the product of the
@@ -1474,8 +1481,7 @@ theorem faceProdIso_idxIso_symm_apply_coe {s : X.Idx} {t : Y.Idx}
   (rfl)
 
 /-- The order isomorphism of the indices of `faceProdIso X Y s t` maps the stratum
-`(a.val, b.val)` of the face of `X.prod Y` at `(s, t)` to the pair `(a, b)` of strata of the
-faces. -/
+`(a.val, b.val)` of the face of `X.prod Y` at `(s, t)` to the pair `(a, b)`. -/
 theorem faceProdIso_idxIso_apply_mk {s : X.Idx} {t : Y.Idx} (a : (X.face s).Idx)
     (b : (Y.face t).Idx) :
     (faceProdIso X Y s t).idxIso
