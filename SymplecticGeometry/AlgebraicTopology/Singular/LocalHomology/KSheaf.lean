@@ -364,6 +364,69 @@ lemma localHomologyKSheafPullbackIso_hom_hom_app_comp_localHomologyMap {j : C(M,
     localHomologyKPresheafPullbackIso_hom_app_comp_localHomologyMap]
   exact Category.comp_id _
 
+/-- For a compact `K ⊆ M` with image `T` in `N`, the map `Hₖ(M, M ∖ K) → Hₖ(N, N ∖ T)` induced
+by `j`, followed by the component at `K` of `localHomologyKSheafPullbackIso` and the
+identification `hG`, is the identity of `Hₖ(M, M ∖ K)`; here `Hₖ(N, N ∖ T)` is identified with
+the value at `K` of the pulled-back K-sheaf through `hF`. -/
+lemma localHomologyMap_comp_localHomologyKSheafPullbackIso_hom_hom_app {j : C(M, N)}
+    (hj : IsOpenEmbedding j) (k : ℕ) {F : TopCat.KSheaf A (TopCat.of N)}
+    (hF : F.obj = localHomologyKPresheaf R N k) {G : TopCat.KSheaf A (TopCat.of M)}
+    (hG : G.obj = localHomologyKPresheaf R M k) (K : (Compacts (TopCat.of M))ᵒᵖ) {T : Set N}
+    (hT : j '' (K.unop : Set M) = T) :
+    CategoryStruct.comp (X := (localHomologyKPresheaf R M k).obj K)
+        (localHomologyMap R j (S := (K.unop : Set M)) (T := T)
+          (hT ▸ (hj.injective.preimage_image _).subset) k)
+        (eqToHom (by subst hT; rw [TopCat.KSheaf.pullback_obj_obj, hF]; rfl) ≫
+          (localHomologyKSheafPullbackIso R hj k hF hG).hom.hom.app K ≫
+          eqToHom (congrArg (fun P ↦ P.obj K) hG)) =
+      𝟙 _ := by
+  subst hT
+  rw [localHomologyKSheafPullbackIso_hom_hom_app]
+  -- `erw`: as above, the objects of the composites are equal only by
+  -- `TauCeti.localHomologyKPresheaf_obj`
+  erw [Category.assoc, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+    eqToHom_trans, eqToHom_refl, Category.comp_id]
+  exact localHomologyMap_comp_localHomologyKPresheafPullbackIso_hom_app R hj k K
+
+lemma localHomologyMap_comp_localHomologyKSheafPullbackIso_hom_hom_app_assoc {j : C(M, N)}
+    (hj : IsOpenEmbedding j) (k : ℕ) {F : TopCat.KSheaf A (TopCat.of N)}
+    (hF : F.obj = localHomologyKPresheaf R N k) {G : TopCat.KSheaf A (TopCat.of M)}
+    (hG : G.obj = localHomologyKPresheaf R M k) (K : (Compacts (TopCat.of M))ᵒᵖ) {T : Set N}
+    (hT : j '' (K.unop : Set M) = T) {Z : A} (g : (localHomologyKPresheaf R M k).obj K ⟶ Z) :
+    CategoryStruct.comp (X := (localHomologyKPresheaf R M k).obj K)
+        (localHomologyMap R j (S := (K.unop : Set M)) (T := T)
+          (hT ▸ (hj.injective.preimage_image _).subset) k)
+        (eqToHom (by subst hT; rw [TopCat.KSheaf.pullback_obj_obj, hF]; rfl) ≫
+          (localHomologyKSheafPullbackIso R hj k hF hG).hom.hom.app K ≫
+          CategoryStruct.comp (Y := (localHomologyKPresheaf R M k).obj K)
+            (eqToHom (congrArg (fun P ↦ P.obj K) hG)) g) =
+      g := by
+  subst hT
+  rw [localHomologyKSheafPullbackIso_hom_hom_app]
+  -- `erw`: as above
+  erw [Category.assoc, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  exact localHomologyMap_comp_localHomologyKPresheafPullbackIso_hom_app_assoc R hj k K g
+
+/-- The component at a compact `K ⊆ M` of the inverse of `localHomologyKSheafPullbackIso` is the
+map `Hₖ(M, M ∖ K) → Hₖ(N, N ∖ j(K))` induced by `j`, between the values of the two K-sheaves. -/
+lemma localHomologyKSheafPullbackIso_inv_hom_app {j : C(M, N)} (hj : IsOpenEmbedding j)
+    (k : ℕ) {F : TopCat.KSheaf A (TopCat.of N)} (hF : F.obj = localHomologyKPresheaf R N k)
+    {G : TopCat.KSheaf A (TopCat.of M)} (hG : G.obj = localHomologyKPresheaf R M k)
+    (K : (Compacts (TopCat.of M))ᵒᵖ) :
+    (localHomologyKSheafPullbackIso R hj k hF hG).inv.hom.app K =
+      eqToHom (congrArg (fun P ↦ P.obj K) hG) ≫
+        localHomologyMap R j (T := j '' (K.unop : Set M))
+          (hj.injective.preimage_image _).subset k ≫
+        eqToHom (congrArg (fun P ↦ ((TopCat.KPresheaf.pullback (TopCat.ofHom j)).obj P).obj K)
+          hF.symm) := by
+  simp only [localHomologyKSheafPullbackIso, ObjectProperty.isoMk_inv, ObjectProperty.homMk_hom,
+    Iso.trans_inv, NatTrans.comp_app, eqToIso.inv, eqToHom_app,
+    localHomologyKPresheafPullbackIso_inv_app]
+  -- the two sides differ in the bracketing, and in how the objects of the `eqToHom`s are
+  -- written
+  exact Category.assoc (obj := A) _ _ _
+
 end KSheaf
 
 end OpenEmbedding

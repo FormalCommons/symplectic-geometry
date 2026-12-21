@@ -37,7 +37,8 @@ into `StdSpace ι` that pushes `J` forward to the standard structure `J₀` at t
 read in `ι → ℂ` through `complexToRealEuclidean` and followed by a continuous complex-linear map
 into a complex normed space, is pseudoholomorphic at that point for multiplication by `i` on the
 target; and the inverse of such a chart, precomposed with a real dilation, is pseudoholomorphic
-from the constant structure `J₀` to `J`.
+from the constant structure `J₀` to `J`. The file also reads `J` in Tau Ceti's chart expression
+`SmoothAlmostComplexStructure.inChart` at the image of any point of the chart source.
 
 ## Main declarations
 
@@ -80,6 +81,8 @@ from the constant structure `J₀` to `J`.
   the pushforward along a smooth chart is smooth on its target, and at each point of it; Tau
   Ceti's `TauCeti.SmoothAlmostComplexStructure.contDiffOn_chartPushforward` applied to the
   smoothness of the chart and of its inverse.
+* `TauCeti.SmoothAlmostComplexStructure.inChart_extChartAt`: at the chart image of `y`, the
+  chart expression of `J` is `J y` read in the tangent coordinates of the chart.
 * `PartialDiffeomorph.continuous_toContinuousLinearMap_pushforwardAt`: the continuity of
   `PartialDiffeomorph.pushforwardAt` in the operator norm.
 * `TauCeti.SmoothTwoForm.Compatible.compatible_pushforwardAt`: a chart that pulls a symplectic
@@ -264,6 +267,15 @@ theorem contDiffAt_chartPushforward [I.Boundaryless] (ψ : PartialDiffeomorph I 
     ContDiffAt ℝ ∞ (J.chartPushforward ψ.toOpenPartialHomeomorph) p :=
   (J.contDiffOn_chartPushforward_toOpenPartialHomeomorph ψ).contDiffAt
     (ψ.open_target.mem_nhds hp)
+
+/-- At the image of a point `y` of the extended chart at `x`, the structure read in the chart at
+`x` is `J y` read in the tangent coordinates at `x`. Tau Ceti has this at the centre
+(`inChart_extChartAt_self`) and evaluated at a vector (`inChart_extChartAt_apply`). -/
+theorem inChart_extChartAt {x y : M} (hy : y ∈ (extChartAt I x).source) :
+    J.inChart x (extChartAt I x y) =
+      ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) x y x y
+        (J.toEndomorphism y) := by
+  rw [inChart_def, (extChartAt I x).left_inv hy]
 
 end SmoothAlmostComplexStructure
 
