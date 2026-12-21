@@ -6,9 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Complex.AntilinearOneForm
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
 public import TauCeti.Geometry.Manifold.ExtChartAt.ExtendTrans
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Chart
 import TauCeti.Geometry.Manifold.Complex.Chart
+import TauCeti.Topology.VectorBundle.Coordinates
 
 /-!
 # Inhomogeneous terms read in charts as fields of one-forms
@@ -37,10 +39,17 @@ linearized inhomogeneous Cauchy–Riemann operator differentiates.
   `Θ` of chart of `M`, the field is carried by the derivative of `Θ`.
 * `SymplecticGeometry.inhomogeneousTermInChart_eq_comp_fderiv`: under a change `Ψ` of chart of
   `S`, the field is composed with the derivative of `Ψ`.
+* `SymplecticGeometry.inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart`: in the
+  extended charts at any `b : S` and at `f b`, the coordinate form of `∂bar_J f + ν(·, f)` at
+  the chart image of `x` is its intrinsic value at `x` read in the tangent coordinates.
+* `SymplecticGeometry.inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart_eq_zero`:
+  so a solution of `∂bar_J f (x) + ν (x, f x) = 0` solves the coordinate equation in any such
+  charts.
 
 The two changes of chart are the transformation rules that the chain rules
 `SymplecticGeometry.inhomogeneousCauchyRiemannDeriv_comp` and
-`SymplecticGeometry.inhomogeneousCauchyRiemannDeriv_comp_right` ask of the inhomogeneous terms.
+`SymplecticGeometry.inhomogeneousCauchyRiemannDeriv_comp_right` ask of the inhomogeneous terms,
+and the last result gives the equation that the first of them asks for.
 They follow from Tau Ceti's `TauCeti.InhomogeneousTerm.chartTerm_symm_trans_apply` and
 `TauCeti.InhomogeneousTerm.chartTerm_eq_re_smul_sub_im_smul`.
 
@@ -293,6 +302,72 @@ theorem inhomogeneousTermInChart_eq_comp_fderiv (ν : Term) {p p' : S} (q : M) {
   rw [inhomogeneousTermInChart_def, inhomogeneousTermInChart_def, hF, ← hτ,
     antilinearOneForm_comp_lsmul hT, h, map_smul, smul_sub, smul_comm (2⁻¹ : ℝ),
     smul_comm (2⁻¹ : ℝ)]
+
+/-! ### The inhomogeneous Cauchy–Riemann equation in charts -/
+
+/-- **The inhomogeneous Cauchy–Riemann expression in charts.** Let `x` lie in the chart source at
+`b : S`, with `f x` in the chart source at `f b`, and let `f` be differentiable at `x`. Write
+`w = writtenInExtChartAt 𝓘(ℝ, ℂ) I b f` and `c = extChartAt 𝓘(ℝ, ℂ) b x`. Then the coordinate
+expression `½ J_{f b}(w c) ∘ CR(w)(c) + ν_{b, f b}(c, w c)`, where `CR` is Tau Ceti's
+`cauchyRiemannOperator` for multiplication by `i` and for `J` read in the chart at `f b`, and
+`ν_{b, f b}` is `inhomogeneousTermInChart`, is `∂bar_J f (x) + ν (x, f x)` read in the tangent
+coordinates at `b` and at `f b`. -/
+theorem inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart (ν : Term) {f : S → M}
+    {b x : S} (hx : x ∈ (extChartAt 𝓘(ℝ, ℂ) b).source)
+    (hfx : f x ∈ (extChartAt I (f b)).source) (hf : MDifferentiableAt 𝓘(ℝ, ℂ) I f x) :
+    (2⁻¹ : ℝ) •
+        (J.inChart (f b) (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f (extChartAt 𝓘(ℝ, ℂ) b x))).comp
+          (cauchyRiemannOperator (lsmul ℝ ℂ Complex.I) (J.inChart (f b))
+            (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f) (extChartAt 𝓘(ℝ, ℂ) b x)) +
+      inhomogeneousTermInChart J ν b (f b) (extChartAt 𝓘(ℝ, ℂ) b x)
+        (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f (extChartAt 𝓘(ℝ, ℂ) b x)) =
+      inCoordinates ℂ (TangentSpace 𝓘(ℝ, ℂ)) E (TangentSpace I) b x (f b) (f x)
+        (cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x +
+          ν.val.tangentHom (x, f x)) := by
+  have hfb : f x ∈ (trivializationAt E (TangentSpace I) (f b)).baseSet := by
+    rwa [TangentBundle.trivializationAt_baseSet, ← extChartAt_source I]
+  have hw : writtenInExtChartAt 𝓘(ℝ, ℂ) I b f (extChartAt 𝓘(ℝ, ℂ) b x) =
+      extChartAt I (f b) (f x) := by
+    rw [writtenInExtChartAt, Function.comp_apply, Function.comp_apply,
+      (extChartAt 𝓘(ℝ, ℂ) b).left_inv hx]
+  -- The complex structure of `S` reads as multiplication by `i` in every holomorphic chart.
+  have hj : (lsmul ℝ ℂ Complex.I : ℂ →L[ℝ] ℂ) =
+      (SmoothAlmostComplexStructure.ofComplexManifold ℂ S).inChart b
+        (extChartAt 𝓘(ℝ, ℂ) b x) := by
+    rw [SmoothAlmostComplexStructure.inChart_ofComplexManifold
+      ((extChartAt 𝓘(ℝ, ℂ) b).map_source hx)]
+    ext
+    simp
+  have hJ : J.inChart (f b) (extChartAt I (f b) (f x)) =
+      inCoordinates E (TangentSpace I) E (TangentSpace I) (f b) (f x) (f b) (f x)
+        (J.toEndomorphism (f x)) := by
+    rw [SmoothAlmostComplexStructure.inChart_def, (extChartAt I (f b)).left_inv hfx]
+  rw [hj, cauchyRiemannOperator_writtenInExtChartAt_eq_neg_two_smul_inCoordinates _ J hx hfx hf,
+    hw, inhomogeneousTermInChart_extChartAt J ν hx hfx, hJ, comp_smul,
+    ← inCoordinates_comp _ _ hfb, ← comp_assoc, J.square_neg, neg_comp, id_comp, smul_smul]
+  simp only [inCoordinates, comp_add, add_comp, neg_comp, comp_neg]
+  norm_num
+
+/-- **A solution of the inhomogeneous Cauchy–Riemann equation solves it in any charts.** If
+`∂bar_J f (x) + ν (x, f x) = 0`, where `f` is differentiable at `x`, then for every `b : S` with
+`x` in the chart source at `b` and `f x` in the chart source at `f b`, the expression `w` of `f`
+in the extended charts at `b` and at `f b` solves the coordinate equation
+`½ J_{f b}(w c) ∘ CR(w)(c) + ν_{b, f b}(c, w c) = 0` at `c = extChartAt 𝓘(ℝ, ℂ) b x`, as in
+`inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart`. This is the form in which the
+chain rule `inhomogeneousCauchyRiemannDeriv_comp` asks for the equation. -/
+theorem inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart_eq_zero (ν : Term)
+    {f : S → M} {b x : S} (hx : x ∈ (extChartAt 𝓘(ℝ, ℂ) b).source)
+    (hfx : f x ∈ (extChartAt I (f b)).source) (hf : MDifferentiableAt 𝓘(ℝ, ℂ) I f x)
+    (h : cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x +
+      ν.val.tangentHom (x, f x) = 0) :
+    (2⁻¹ : ℝ) •
+        (J.inChart (f b) (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f (extChartAt 𝓘(ℝ, ℂ) b x))).comp
+          (cauchyRiemannOperator (lsmul ℝ ℂ Complex.I) (J.inChart (f b))
+            (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f) (extChartAt 𝓘(ℝ, ℂ) b x)) +
+      inhomogeneousTermInChart J ν b (f b) (extChartAt 𝓘(ℝ, ℂ) b x)
+        (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f (extChartAt 𝓘(ℝ, ℂ) b x)) = 0 := by
+  rw [inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart J ν hx hfx hf, h]
+  simp only [inCoordinates, zero_comp, comp_zero]
 
 end SymplecticGeometry
 
