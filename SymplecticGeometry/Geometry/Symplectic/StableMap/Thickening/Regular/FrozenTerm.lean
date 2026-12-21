@@ -17,16 +17,17 @@ import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
 # Smoothness of the pullback of a datum in the point of the curve
 
 For a thickening datum `α` and a fixed isomorphism `φ` from a marked curve to the fibre of its
-chart over `b`, the pullback of the perturbation of `e` along `φ` (`Datum.pullback`) is, at a
+chart over `b`, the pullback of the perturbation of `e` along `φ` (`CurveChart.pullback`) is, at a
 point `z` of the curve and for the constant map with value `q`, a real linear map from `T_z C` to
 `T_q M`. The library knows it to be smooth in `q` at a fixed `z`
-(`SymplecticGeometry.StableMap.Datum.contMDiffOn_continuousLinearMapAt_comp_pullback`). This file
+(`SymplecticGeometry.CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback`). This file
 shows that it is smooth jointly in the point of each component of the curve and in `q`, when the
 chart has an unfolding at `b`:
 
 * `SymplecticGeometry.StableMap.Datum.contMDiff_pullback_tangentBundle`: if the chart has an
-  unfolding at `b`, then on each component `X i` the map `(v, q) ↦ (q, α.pullback e φ q z v)`
-  from `TX_i × M` to `TM` (with `z` the base point of `v`) is smooth.
+  unfolding at `b`, then on each component `X i` the map
+  `(v, q) ↦ (q, α.chart.pullback (α.perturbation e) φ q z v)` from `TX_i × M` to `TM` (with `z`
+  the base point of `v`) is smooth.
 * `SymplecticGeometry.StableMap.Datum.contMDiff_complexAntilinearPart_pullback_tangentBundle`:
   the same for its complex-antilinear part, for the complex structure of `X i` and an almost
   complex structure `J` of `M` at `q`.
@@ -48,7 +49,7 @@ is smooth in tangent coordinates by `ContMDiffAt.mfderiv`; the composite is smoo
 proof follows the one in the target point and the marks,
 `SymplecticGeometry.StableMap.Datum.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`. Near a
 flag point the perturbation vanishes, since it vanishes near the nodes, and so does the pullback
-(`SymplecticGeometry.StableMap.Datum.eventually_pullback_eq_zero`). The antilinear part
+(`SymplecticGeometry.CurveChart.eventually_pullback_eq_zero`). The antilinear part
 `½ (P v + J (P (i v)))` and the sum over the data are then assembled with Tau Ceti's
 `ContMDiff.add_sectionAlong`, `ContMDiff.sum_sectionAlong` and `ContMDiff.smul_totalSpace`, and
 Mathlib's `ContMDiff.clm_bundle_apply`.
@@ -91,7 +92,8 @@ vector at `q`, is smooth from `TX_i × M` to `TM`. -/
 theorem contMDiff_pullback_tangentBundle (w : α.chart.Unfolding b) (i : ι) :
     ContMDiff (𝓘(ℝ, ℂ).tangent.prod I) I.tangent ∞
       fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦
-        (⟨p.2, α.pullback e φ (fun _ ↦ p.2) ⟨i, p.1.proj⟩ p.1.snd⟩ : TangentBundle I M) := by
+        (⟨p.2, α.chart.pullback (α.perturbation e).val φ (fun _ ↦ p.2) ⟨i, p.1.proj⟩ p.1.snd⟩ :
+            TangentBundle I M) := by
   rintro ⟨v₀, q₀⟩
   have hproj : Continuous fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦ p.1.proj :=
     (FiberBundle.continuous_proj ℂ (TangentSpace 𝓘(ℝ, ℂ))).comp continuous_fst
@@ -101,7 +103,8 @@ theorem contMDiff_pullback_tangentBundle (w : α.chart.Unfolding b) (i : ι) :
         α.chart.family.nodes ∪ α.chart.markSet :=
       Or.inl ((α.chart.fibreHomeomorph_mem_nodes_iff b _).2 (by
         rwa [← preimage_nodeSet] at hz))
-    have h0 := eventually_pullback_eq_zero (α := α) (e := e) (φ := φ)
+    have h0 := CurveChart.eventually_pullback_eq_zero (c := α.chart)
+      (η := (α.perturbation e).val) (φ := φ)
       ((NodalCurveFamily.mem_relativeFormsVanishingNear_iff.mp
         (α.perturbation_mem_relativeFormsVanishingNear e)).filter_mono (nhds_le_nhdsSet hN))
     have hc : Continuous fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦ (⟨i, p.1.proj⟩ : Σ i, X i) :=
@@ -171,7 +174,8 @@ theorem contMDiff_pullback_tangentBundle (w : α.chart.Unfolding b) (i : ι) :
   have hq' : q ∈ (trivializationAt F (TangentSpace I) q₀).baseSet := by
     rwa [TangentBundle.trivializationAt_baseSet]
   rw [← Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) _ hq']
-  exact congrArg _ ((pullback_apply ..).trans ((hy _).trans (congrArg _ (hV.trans hvec.symm))))
+  exact congrArg _ ((CurveChart.pullback_apply ..).trans
+    ((hy _).trans (congrArg _ (hV.trans hvec.symm))))
 
 /-- **The antilinear part of the pullback is smooth jointly in the point of the curve and the
 target point.** If the chart of `α` has an unfolding `w` at `b`, then on each component `X i` the
@@ -187,7 +191,8 @@ theorem contMDiff_complexAntilinearPart_pullback_tangentBundle
           ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X i)).almostComplexStructureAt
             p.1.proj).toLinearMap
           (J.almostComplexStructureAt p.2).toLinearMap
-          (α.pullback e φ (fun _ ↦ p.2) ⟨i, p.1.proj⟩) p.1.snd⟩ : TangentBundle I M) := by
+          (α.chart.pullback (α.perturbation e).val φ (fun _ ↦ p.2) ⟨i, p.1.proj⟩) p.1.snd⟩ :
+              TangentBundle I M) := by
   have h := α.contMDiff_pullback_tangentBundle e φ w i
   -- The complex structure of `X i`, applied to the tangent vectors, is smooth on `TX_i`.
   have hj : ContMDiff 𝓘(ℝ, ℂ).tangent 𝓘(ℝ, ℂ).tangent ∞
@@ -198,9 +203,10 @@ theorem contMDiff_complexAntilinearPart_pullback_tangentBundle
       (contMDiff_proj (TangentSpace 𝓘(ℝ, ℂ)))).clm_bundle_apply contMDiff_id
   -- The pullback on the rotated vector, and `J` at `q` applied to it.
   have h2 : ContMDiff (𝓘(ℝ, ℂ).tangent.prod I) I.tangent ∞
-      fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦ (⟨p.2, α.pullback e φ (fun _ ↦ p.2)
-        ⟨i, p.1.proj⟩ ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X i)) p.1.proj
-          p.1.snd)⟩ : TangentBundle I M) :=
+      fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦
+        (⟨p.2, α.chart.pullback (α.perturbation e).val φ (fun _ ↦ p.2)
+          ⟨i, p.1.proj⟩ ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X i)) p.1.proj
+            p.1.snd)⟩ : TangentBundle I M) :=
     h.comp ((hj.comp contMDiff_fst).prodMk contMDiff_snd)
   have hJ := (J.toEndomorphism.contMDiff.comp contMDiff_snd).clm_bundle_apply h2
   refine ((contMDiff_const (c := (2⁻¹ : ℝ))).smul_totalSpace (h.add_sectionAlong hJ)).congr

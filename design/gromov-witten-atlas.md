@@ -312,7 +312,7 @@ Pardon's in general.
   $\lambda_\alpha(e)(\phi_\alpha,u)$ for a map `u` from the curve
   of `x`: the points of `u⁻¹(D_α)` near the extra marks of `x`, carried by
   `φ α` to the fibre, form a tuple `y ∈ U`, and the term is the pullback
-  (`Datum.pullback`) along `iso y` after `φ α`. It has the plan's meaning
+  (`CurveChart.pullback`) along `iso y` after `φ α`. It has the plan's meaning
   only for `u` near `x.u`, where those points are transverse and unique;
   elsewhere it takes the value of the frozen term below, and no statement
   uses it there.
@@ -765,7 +765,7 @@ The thickening data and the thickened spaces. Imports `Basic.lean`,
   sections, on $\overline{\mathcal C}_\alpha\times M$, of the relative
   forms with values in `TM`, all real linear and not only antilinear ones,
   supported away from nodes and marks. Milestone line for $A^{\rm GW}$.
-  `Datum` and `Datum.pullback` are in `Thickening/Datum.lean`.
+  `Datum` and `CurveChart.pullback` are in `Thickening/Datum.lean`.
 - `ThickenedMap Jfam β I` for `I : Finset (Datum g n)`: Pardon's
   Definition 9.2.3. Its curve and map are an object of the map groupoid
   with marks `Fin n` and `R = Empty`, as for stable maps. For each

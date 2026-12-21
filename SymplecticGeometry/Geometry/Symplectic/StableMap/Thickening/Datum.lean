@@ -15,12 +15,13 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLine
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 
 /-!
-# Thickening data of the Gromov–Witten atlas and the pullback of their perturbations
+# Thickening data of the Gromov–Witten atlas and the pullback of relative forms
 
 This file defines the thickening data of the implicit atlas on the moduli space of stable maps
 of genus `g` with `n` marks in a manifold `M` ([Pardon2016], Definition 9.2.1), and the pullback
-of the perturbation of a datum to a marked curve, which enters the thickened equation of
-`SymplecticGeometry.StableMap.ThickenedMap` in `StableMap/Thickening.lean`.
+of a relative form of a chart to a marked curve, through which the perturbation of a datum
+enters the thickened equation of `SymplecticGeometry.StableMap.ThickenedMap` in
+`StableMap/Thickening.lean`.
 
 For a chart `c : SymplecticGeometry.CurveChart g n r` of stable curves, with total space `c.X`
 and smooth locus `c.Y`, the perturbations live on `c.Y × M`. At `(y, x)` such a perturbation is a
@@ -45,22 +46,25 @@ The perturbations take values in all real linear maps from the tangent spaces of
 `TM`, not only in the antilinear ones. So a datum does not depend on an almost complex structure
 of `M`, and the same data serve every structure of a family.
 
-For an isomorphism `φ` from a curve with `n + r` marks to a fibre of the chart and a map `u` from
-the curve to `M`, the perturbation of a vector `e` is pulled back along `φ`
-(`SymplecticGeometry.StableMap.Datum.pullback`) through the vertical differential of the lift of
+For a relative form `η` of a chart, an isomorphism `φ` from a curve with `n + r` marks to a
+fibre of the chart and a map `u` from the curve to `M`, the form is pulled back along `φ`
+(`SymplecticGeometry.CurveChart.pullback`) through the vertical differential of the lift of
 the normalization of a fibre to the smooth locus (`SymplecticGeometry.CurveChart.verticalDeriv`);
-it is linear in the vector (`SymplecticGeometry.StableMap.Datum.pullbackₗ`).
+it is linear in the form (`SymplecticGeometry.CurveChart.pullbackₗ`). This pullback uses only the
+chart, so the thickening data of other moduli spaces of curves can use it too; the thickened
+equation of a datum `α` pulls back `α.perturbation e`.
 At a point `z` the pullback depends on the map only through its value there
-(`SymplecticGeometry.StableMap.Datum.pullback_eq_pullback_const`); it vanishes near the points
-where the perturbation vanishes near the image in the total space
-(`SymplecticGeometry.StableMap.Datum.eventually_pullback_eq_zero`); and with `z` fixed it is smooth
-in that value, read in a trivialization of `TM`; so is its antilinear part for an almost complex
-structure of `M`
-(`SymplecticGeometry.StableMap.Datum.contMDiffOn_continuousLinearMapAt_comp_pullback`,
-`Datum.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullback`).
+(`SymplecticGeometry.CurveChart.pullback_eq_pullback_const`); it vanishes near the points
+where the form vanishes near the image in the total space
+(`SymplecticGeometry.CurveChart.eventually_pullback_eq_zero`); and for a smooth form, with `z`
+fixed, it is smooth in that value, read in a trivialization of `TM`; so is its antilinear part
+for an almost complex structure of `M`
+(`SymplecticGeometry.CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback`,
+`CurveChart.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullback`).
 Along a composite of isomorphisms it is the pullback along the second one composed with the
-differential of the first (`Datum.pullback_trans`), and it is invariant under the group of the
-datum (`Datum.pullback_trans_fibreIso`).
+differential of the first (`CurveChart.pullback_trans`), and it is invariant under an element of
+the group of the chart that carries one form to the other, as an equivariant perturbation does
+(`CurveChart.pullback_trans_fibreIso`).
 
 ## References
 
@@ -214,167 +218,165 @@ theorem perturbation_apply_eq (γ : α.Γ) {f : α.chart.Y → α.chart.Y}
 
 end Datum
 
+end StableMap
+
 section Pullback
 
 open CategoryTheory TauCeti TauCeti.NodalGluing
 open scoped TauCeti.ComplexManifold
 
-namespace Datum
+namespace CurveChart
 
-variable {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
+omit [IsManifold I ∞ M]
+
+variable (c : CurveChart g n r) {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
   [∀ i, ChartedSpace ℂ (X i)] {d : FlagPairData ι Flag X}
 
-/-- **The pullback of the perturbation of a datum** along an isomorphism `φ` from a curve with
+/-- **The pullback of a relative form of a chart** along an isomorphism `φ` from a curve with
 `n + r` marks `m` to the fibre of the chart over `b`, for a map `u` from the curve to `M`. At a
 point `z` of the normalization it is the real linear map from the tangent space at `z` to
-`T_{u z} M` that sends `v` to the perturbation of `e` at `(y, u z)`, `y` the image of `φ z` in
-the smooth locus (`CurveChart.normalizationLift`), applied to the image of `v` under the
-differential of `φ` followed by the vertical differential of the lift
-(`CurveChart.verticalDeriv`). It is zero where `φ z` is a flag point. -/
-def pullback (α : Datum I M g n) (e : α.E) {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
-    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
+`T_{u z} M` that sends `v` to the value of `η` at `(y, u z)`, `y` the image of `φ z` in the
+smooth locus (`CurveChart.normalizationLift`), on the image of `v` under the differential of `φ`
+followed by the vertical differential of the lift (`CurveChart.verticalDeriv`). It is zero where
+`φ z` is a flag point. -/
+def pullback (η : c.family.RelativeForms I M) {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (u : (Σ i, X i) → M)
     (z : Σ i, X i) : TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u z) :=
-  (α.perturbation e : α.chart.family.RelativeForms I M) (α.chart.normalizationLift b (φ z), u z) ∘ₗ
-    α.chart.verticalDeriv b (φ z) ∘ₗ
-      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (φ z))
+  η (c.normalizationLift b (φ z), u z) ∘ₗ c.verticalDeriv b (φ z) ∘ₗ
+    (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (φ z))
 
-theorem pullback_apply (α : Datum I M g n) (e : α.E) {m : Marking d (Fin n ⊕ Fin α.r)}
-    {b : α.chart.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
+theorem pullback_apply (η : c.family.RelativeForms I M) {m : Marking d (Fin n ⊕ Fin r)}
+    {b : c.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (u : (Σ i, X i) → M)
     (z : Σ i, X i) (v : TangentSpace 𝓘(ℝ, ℂ) z.2) :
-    α.pullback e φ u z v = (α.perturbation e : α.chart.family.RelativeForms I M)
-      (α.chart.normalizationLift b (φ z), u z)
-        (α.chart.verticalDeriv b (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v)) :=
+    c.pullback η φ u z v = η (c.normalizationLift b (φ z), u z)
+      (c.verticalDeriv b (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v)) :=
   (rfl)
 
-/-- The pullback of the perturbation of a datum along `φ`, for a map `u` and at a point `z`, as a
-real linear map of the vector of the obstruction space: `e ↦ α.pullback e φ u z`. -/
-def pullbackₗ (α : Datum I M g n) {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
-    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
-    (z : Σ i, X i) : α.E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u z) where
-  toFun e := α.pullback e φ u z
-  map_add' e e' := by
+/-- The pullback along `φ`, for a map `u` and at a point `z`, as a real linear map of the
+relative form: `η ↦ c.pullback η φ u z`. -/
+def pullbackₗ {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (u : (Σ i, X i) → M) (z : Σ i, X i) :
+    c.family.RelativeForms I M →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u z) where
+  toFun η := c.pullback η φ u z
+  map_add' η η' := by
     ext v
     simp [pullback_apply]
-  map_smul' t e := by
+  map_smul' t η := by
     ext v
     simp [pullback_apply]
 
-/-- The bundled pullback at `e` is the pullback of the perturbation of `e`. -/
+/-- The bundled pullback at `η` is the pullback of `η`. -/
 @[simp]
-theorem pullbackₗ_apply (α : Datum I M g n) {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
-    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
-    (z : Σ i, X i) (e : α.E) : α.pullbackₗ φ u z e = α.pullback e φ u z :=
+theorem pullbackₗ_apply {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (u : (Σ i, X i) → M) (z : Σ i, X i)
+    (η : c.family.RelativeForms I M) : c.pullbackₗ φ u z η = c.pullback η φ u z :=
   (rfl)
 
-/-- The pullback of the zero vector of the obstruction space is zero. -/
+/-- The pullback of the zero form is zero. -/
 @[simp]
-theorem pullback_zero (α : Datum I M g n) {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
-    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
-    (z : Σ i, X i) : α.pullback 0 φ u z = 0 :=
-  map_zero (α.pullbackₗ φ u z)
+theorem pullback_zero {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (u : (Σ i, X i) → M) (z : Σ i, X i) :
+    c.pullback (0 : c.family.RelativeForms I M) φ u z = 0 :=
+  map_zero (c.pullbackₗ φ u z)
 
-/-- The pullback is additive in the vector of the obstruction space. -/
-theorem pullback_add (α : Datum I M g n) (e e' : α.E) {m : Marking d (Fin n ⊕ Fin α.r)}
-    {b : α.chart.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
-    (z : Σ i, X i) : α.pullback (e + e') φ u z = α.pullback e φ u z + α.pullback e' φ u z :=
-  map_add (α.pullbackₗ φ u z) e e'
+/-- The pullback is additive in the relative form. -/
+theorem pullback_add (η η' : c.family.RelativeForms I M) {m : Marking d (Fin n ⊕ Fin r)}
+    {b : c.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) : c.pullback (η + η') φ u z = c.pullback η φ u z + c.pullback η' φ u z :=
+  map_add (c.pullbackₗ φ u z) η η'
 
-/-- The pullback of a finite sum of vectors of the obstruction space is the sum of the
-pullbacks. -/
-theorem pullback_sum (α : Datum I M g n) {κ : Type*} (s : Finset κ) (e : κ → α.E)
-    {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
-    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
-    (z : Σ i, X i) : α.pullback (∑ k ∈ s, e k) φ u z = ∑ k ∈ s, α.pullback (e k) φ u z :=
-  map_sum (α.pullbackₗ φ u z) e s
+/-- The pullback of a finite sum of relative forms is the sum of the pullbacks. -/
+theorem pullback_sum {κ : Type*} (s : Finset κ) (η : κ → c.family.RelativeForms I M)
+    {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) : c.pullback (∑ k ∈ s, η k) φ u z = ∑ k ∈ s, c.pullback (η k) φ u z :=
+  map_sum (c.pullbackₗ φ u z) η s
 
-/-- The pullback is homogeneous in the vector of the obstruction space. -/
-theorem pullback_smul (α : Datum I M g n) (t : ℝ) (e : α.E) {m : Marking d (Fin n ⊕ Fin α.r)}
-    {b : α.chart.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
-    (z : Σ i, X i) : α.pullback (t • e) φ u z = t • α.pullback e φ u z :=
-  map_smul (α.pullbackₗ φ u z) t e
+/-- The pullback is homogeneous in the relative form. -/
+theorem pullback_smul (t : ℝ) (η : c.family.RelativeForms I M) {m : Marking d (Fin n ⊕ Fin r)}
+    {b : c.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) : c.pullback (t • η) φ u z = t • c.pullback η φ u z :=
+  map_smul (c.pullbackₗ φ u z) t η
 
 /-- The pullback vanishes at the points that `φ` sends to flag points of the fibre. -/
-theorem pullback_eq_zero_of_mem (α : Datum I M g n) (e : α.E) {m : Marking d (Fin n ⊕ Fin α.r)}
-    {b : α.chart.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
-    {z : Σ i, X i} (hz : φ z ∈ flagPointSet (α.chart.fibre b).data) : α.pullback e φ u z = 0 := by
+theorem pullback_eq_zero_of_mem (η : c.family.RelativeForms I M)
+    {m : Marking d (Fin n ⊕ Fin r)} {b : c.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
+    (u : (Σ i, X i) → M) {z : Σ i, X i} (hz : φ z ∈ flagPointSet (c.fibre b).data) :
+    c.pullback η φ u z = 0 := by
   ext v
-  simp [pullback_apply, α.chart.verticalDeriv_of_mem b hz]
+  simp [pullback_apply, c.verticalDeriv_of_mem b hz]
 
-/-- **The pullback vanishes where the perturbation does.** If the perturbation of `e` vanishes at
-every point of the smooth locus whose image in the total space is near the image of `φ z₀`, then
-the pullback along `φ` vanishes at every point near `z₀`, for every map `u`. -/
-theorem eventually_pullback_eq_zero {α : Datum I M g n} {e : α.E}
-    {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
-    {φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking} {z₀ : Σ i, X i}
-    (h : ∀ᶠ x in 𝓝 (α.chart.fibreHomeomorph b (Quotient.mk _ (φ z₀)) : α.chart.X),
-      ∀ p : α.chart.Y × M, α.chart.family.incl p.1 = x →
-        (α.perturbation e : α.chart.family.RelativeForms I M) p = 0) :
-    ∀ᶠ z in 𝓝 z₀, ∀ u : (Σ i, X i) → M, α.pullback e φ u z = 0 := by
-  have hc : Continuous fun z : Σ i, X i ↦
-      (α.chart.fibreHomeomorph b (Quotient.mk _ (φ z)) : α.chart.X) :=
-    continuous_subtypeVal.comp ((α.chart.fibreHomeomorph b).continuous.comp
+variable {c} in
+/-- **The pullback vanishes where the form does.** If `η` vanishes at every point of the smooth
+locus whose image in the total space is near the image of `φ z₀`, then the pullback of `η` along
+`φ` vanishes at every point near `z₀`, for every map `u`. -/
+theorem eventually_pullback_eq_zero {η : c.family.RelativeForms I M}
+    {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
+    {φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking} {z₀ : Σ i, X i}
+    (h : ∀ᶠ x in 𝓝 (c.fibreHomeomorph b (Quotient.mk _ (φ z₀)) : c.X),
+      ∀ p : c.Y × M, c.family.incl p.1 = x → η p = 0) :
+    ∀ᶠ z in 𝓝 z₀, ∀ u : (Σ i, X i) → M, c.pullback η φ u z = 0 := by
+  have hc : Continuous fun z : Σ i, X i ↦ (c.fibreHomeomorph b (Quotient.mk _ (φ z)) : c.X) :=
+    continuous_subtypeVal.comp ((c.fibreHomeomorph b).continuous.comp
       (continuous_quotient_mk'.comp φ.contMDiff_real.continuous))
   filter_upwards [hc.continuousAt.preimage_mem_nhds h] with z hz u
-  by_cases hφz : φ z ∈ flagPointSet (α.chart.fibre b).data
-  · exact α.pullback_eq_zero_of_mem e φ u hφz
+  by_cases hφz : φ z ∈ flagPointSet (c.fibre b).data
+  · exact c.pullback_eq_zero_of_mem η φ u hφz
   ext v
   exact (pullback_apply ..).trans (LinearMap.congr_fun
-    (hz (α.chart.normalizationLift b (φ z), u z) (α.chart.normalizationLift_spec b hφz).1) _)
+    (hz (c.normalizationLift b (φ z), u z) (c.normalizationLift_spec b hφz).1) _)
 
 /-- **The pullback through the differential of the lift along `φ`**: off the points that `φ`
-sends to flag points, the pullback at `z` sends `v` to the perturbation of `e` at
-`(y, u z)`, `y` the image of `φ z` in the smooth locus, evaluated on any vertical vector at `y`
-that, read in the tangent space of the smooth locus, is the image of `v` under the differential
-at `z` of `CurveChart.normalizationLift` after `φ`. For an unfolding `w` of the chart, taking
-`w.iso x` for `φ` gives the pullback along the unfolding through its lift. -/
-theorem pullback_apply_eq_of_coe_eq (α : Datum I M g n) (e : α.E)
-    {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
-    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M) {z : Σ i, X i}
-    (hz : φ z ∉ flagPointSet (α.chart.fibre b).data) (v : TangentSpace 𝓘(ℝ, ℂ) z.2)
-    {w : α.chart.family.verticalSpace (α.chart.normalizationLift b (φ z))}
-    (hw : (w : TangentSpace (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ))
-        (α.chart.normalizationLift b (φ z))) =
-      mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ))
-        (α.chart.normalizationLift b ∘ φ) z v) :
-    α.pullback e φ u z v =
-      (α.perturbation e : α.chart.family.RelativeForms I M)
-        (α.chart.normalizationLift b (φ z), u z) w := by
+sends to flag points, the pullback of `η` at `z` sends `v` to the value of `η` at `(y, u z)`, `y`
+the image of `φ z` in the smooth locus, on any vertical vector at `y` that, read in the tangent
+space of the smooth locus, is the image of `v` under the differential at `z` of
+`CurveChart.normalizationLift` after `φ`. For an unfolding `w` of the chart, taking `w.iso x` for
+`φ` gives the pullback along the unfolding through its lift. -/
+theorem pullback_apply_eq_of_coe_eq (η : c.family.RelativeForms I M)
+    {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (u : (Σ i, X i) → M) {z : Σ i, X i}
+    (hz : φ z ∉ flagPointSet (c.fibre b).data) (v : TangentSpace 𝓘(ℝ, ℂ) z.2)
+    {w : c.family.verticalSpace (c.normalizationLift b (φ z))}
+    (hw : (w : TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+        (c.normalizationLift b (φ z))) =
+      mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+        (c.normalizationLift b ∘ φ) z v) :
+    c.pullback η φ u z v = η (c.normalizationLift b (φ z), u z) w := by
   rw [pullback_apply]
   congr 1
   ext
   rw [hw]
-  exact α.chart.coe_verticalDeriv_mfderiv_apply b
-    (φ.mdifferentiableAt_real z) hz v
+  exact c.coe_verticalDeriv_mfderiv_apply b (φ.mdifferentiableAt_real z) hz v
 
 /-- The pullback at `z` depends on the map `u` only through its value `u z`: it is the pullback
 for the constant map with that value. -/
-theorem pullback_eq_pullback_const (α : Datum I M g n) (e : α.E)
-    {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
-    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
-    (z : Σ i, X i) : α.pullback e φ u z = α.pullback e φ (fun _ ↦ u z) z := by
+theorem pullback_eq_pullback_const (η : c.family.RelativeForms I M)
+    {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) : c.pullback η φ u z = c.pullback η φ (fun _ ↦ u z) z := by
   ext v
   rw [pullback_apply, pullback_apply]
 
 /-- **The pullback along a composite**, on a tangent vector: for an arrow `φ` from a marked curve
 to another and an arrow `ψ` from that curve to the fibre of the chart over `b`, the pullback of
-the perturbation of `e` along `φ` followed by `ψ`, for a map `u`, at `z` and on `v`, is the
-pullback along `ψ` at `φ z`, for the constant map with value `u z`, on the image of `v` under the
-differential of `φ` at `z`. -/
-theorem pullback_trans_apply (α : Datum I M g n) (e : α.E) {ι' Flag' : Type*} {X' : ι' → Type*}
-    [∀ i, TopologicalSpace (X' i)] [∀ i, ChartedSpace ℂ (X' i)] {d' : FlagPairData ι' Flag' X'}
-    {m' : Marking d' (Fin n ⊕ Fin α.r)} {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
-    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m' m) (ψ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking)
+`η` along `φ` followed by `ψ`, for a map `u`, at `z` and on `v`, is the pullback along `ψ` at
+`φ z`, for the constant map with value `u z`, on the image of `v` under the differential of `φ`
+at `z`. -/
+theorem pullback_trans_apply (η : c.family.RelativeForms I M) {ι' Flag' : Type*}
+    {X' : ι' → Type*} [∀ i, TopologicalSpace (X' i)] [∀ i, ChartedSpace ℂ (X' i)]
+    {d' : FlagPairData ι' Flag' X'} {m' : Marking d' (Fin n ⊕ Fin r)}
+    {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m' m) (ψ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
     (u : (Σ i, X' i) → M) (z : Σ i, X' i) (v : TangentSpace 𝓘(ℝ, ℂ) z.2) :
-    α.pullback e (φ.trans ψ) u z v =
-      α.pullback e ψ (fun _ ↦ u z) (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v) := by
+    c.pullback η (φ.trans ψ) u z v =
+      c.pullback η ψ (fun _ ↦ u z) (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v) := by
   -- Generalize the point of the fibre and the vector there, which the dependent types fix.
   have key : ∀ w, w = ψ (φ z) → ∀ v' : TangentSpace 𝓘(ℝ, ℂ) w.2,
       v' = mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ψ (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v) →
-      (α.perturbation e : α.chart.family.RelativeForms I M)
-          (α.chart.normalizationLift b w, u z) (α.chart.verticalDeriv b w v') =
-        α.pullback e ψ (fun _ ↦ u z) (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v) := by
+      η (c.normalizationLift b w, u z) (c.verticalDeriv b w v') =
+        c.pullback η ψ (fun _ ↦ u z) (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v) := by
     rintro _ rfl _ rfl
-    exact (α.pullback_apply e ψ (fun _ ↦ u z) (φ z) _).symm
+    exact (c.pullback_apply η ψ (fun _ ↦ u z) (φ z) _).symm
   rw [pullback_apply]
   refine key _ (AuxiliaryIso.trans_apply φ ψ z) _ ?_
   rw [← AuxiliaryIso.coe_toIso, ← AuxiliaryIso.coe_toIso, ← AuxiliaryIso.coe_toIso,
@@ -384,134 +386,145 @@ theorem pullback_trans_apply (α : Datum I M g n) (e : α.E) {ι' Flag' : Type*}
   exact DFunLike.congr_fun (Iso.realMFDeriv_trans φ.toIso ψ.toIso z) v
 
 /-- **The pullback along a composite**, as linear maps: for an arrow `φ` from a marked curve to
-another and an arrow `ψ` from that curve to the fibre of the chart over `b`, the pullback of the
-perturbation of `e` along `φ` followed by `ψ`, for a map `u`, at `z`, is the pullback along `ψ` at
-`φ z`, for the constant map with value `u z`, composed with the differential of `φ` at `z`. -/
-theorem pullback_trans (α : Datum I M g n) (e : α.E) {ι' Flag' : Type*} {X' : ι' → Type*}
+another and an arrow `ψ` from that curve to the fibre of the chart over `b`, the pullback of `η`
+along `φ` followed by `ψ`, for a map `u`, at `z`, is the pullback along `ψ` at `φ z`, for the
+constant map with value `u z`, composed with the differential of `φ` at `z`. -/
+theorem pullback_trans (η : c.family.RelativeForms I M) {ι' Flag' : Type*} {X' : ι' → Type*}
     [∀ i, TopologicalSpace (X' i)] [∀ i, ChartedSpace ℂ (X' i)] {d' : FlagPairData ι' Flag' X'}
-    {m' : Marking d' (Fin n ⊕ Fin α.r)} {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
-    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m' m) (ψ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking)
+    {m' : Marking d' (Fin n ⊕ Fin r)} {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m' m) (ψ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
     (u : (Σ i, X' i) → M) (z : Σ i, X' i) :
-    α.pullback e (φ.trans ψ) u z = α.pullback e ψ (fun _ ↦ u z) (φ z) ∘ₗ
+    c.pullback η (φ.trans ψ) u z = c.pullback η ψ (fun _ ↦ u z) (φ z) ∘ₗ
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (φ z)) := by
   ext v
-  exact α.pullback_trans_apply e φ ψ u z v
+  exact c.pullback_trans_apply η φ ψ u z v
 
 /-- **The pullback along an arrow followed by `eqToHom`**: for an arrow `f` from a marked curve
 `D` to the fibre of the chart over `b` and an equality `h : b = b'`, following `f` by the
-`eqToHom` to the fibre over `b'` that `h` gives does not change the pullback of the perturbation
-of `e` along it, for any map `u` and at any point `z`. -/
-theorem pullback_comp_eqToHom (α : Datum I M g n) (e : α.E) {b b' : α.chart.B} (h : b = b')
-    {D : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin α.r)} (f : D ⟶ α.chart.fibre b)
+`eqToHom` to the fibre over `b'` that `h` gives does not change the pullback of `η` along it, for
+any map `u` and at any point `z`. -/
+theorem pullback_comp_eqToHom (η : c.family.RelativeForms I M) {b b' : c.B} (h : b = b')
+    {D : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)} (f : D ⟶ c.fibre b)
     (u : (Σ i, D.X i) → M) (z : Σ i, D.X i) :
-    α.pullback e (f ≫ eqToHom (congrArg α.chart.fibre h)) u z = α.pullback e f u z := by
+    c.pullback η (f ≫ eqToHom (congrArg c.fibre h)) u z = c.pullback η f u z := by
   subst h
   rw [eqToHom_refl, Category.comp_id]
 
-/-- **The pullback of the perturbation is invariant under the group of the datum**: for `γ` in
-the group of the chart, the pullback of `α.ρ γ e` along `φ` followed by the isomorphism
-`α.chart.fibreIso γ b` from the fibre over `b` to the fibre over `γ • b` is the pullback of `e`
-along `φ`. -/
-@[simp]
-theorem pullback_trans_fibreIso (α : Datum I M g n) (γ : α.Γ) (e : α.E)
-    {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
-    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
+/-- **The pullback is invariant under an element of the group of the chart** that carries `η`
+to `η'`: let `γ` be in the group of the chart, and suppose that for every map `f` of the smooth
+locus induced by `γ`, `η'` takes at `(f y, x)` the value on the image under the differential of
+`f` of a vertical vector `v` at `y` that `η` takes at `(y, x)` on `v`. Then the pullback of `η'`
+along `φ` followed by the isomorphism `c.fibreIso γ b` from the fibre over `b` to the fibre over
+`γ • b` is the pullback of `η` along `φ`. For an equivariant linear map `η` from a
+representation `ρ` (`CurveChart.IsEquivariant`), the forms `η (ρ γ e)` and `η e` satisfy the
+hypothesis. -/
+theorem pullback_trans_fibreIso (γ : c.Γ) {η η' : c.family.RelativeForms I M}
+    (hη : ∀ f : c.Y → c.Y, (∀ y, c.family.incl (f y) = γ • c.family.incl y) →
+      ∀ (y : c.Y) (x : M) (v : c.family.verticalSpace y) (w : c.family.verticalSpace (f y)),
+        (w : TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (f y)) =
+          mfderiv (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+            (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f y v →
+        η' (f y, x) w = η (y, x) v)
+    {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (u : (Σ i, X i) → M)
     (z : Σ i, X i) :
-    α.pullback (α.ρ γ e) (φ.trans (α.chart.fibreIso γ b)) u z = α.pullback e φ u z := by
-  by_cases hz : φ z ∈ flagPointSet (α.chart.fibre b).data
-  · rw [α.pullback_eq_zero_of_mem e φ u hz, α.pullback_eq_zero_of_mem _ _ u
+    c.pullback η' (φ.trans (c.fibreIso γ b)) u z = c.pullback η φ u z := by
+  by_cases hz : φ z ∈ flagPointSet (c.fibre b).data
+  · rw [c.pullback_eq_zero_of_mem η φ u hz, c.pullback_eq_zero_of_mem _ _ u
       ((AuxiliaryIso.apply_mem_flagPointSet_iff _ z).2 ((φ.apply_mem_flagPointSet_iff z).1 hz))]
-  obtain ⟨f, -, hf⟩ := α.chart.exists_contMDiff_smul_incl γ
+  obtain ⟨f, -, hf⟩ := c.exists_contMDiff_smul_incl γ
   ext v
   rw [pullback_trans_apply]
   -- A plain `rw [pullback_apply]` fails here on the motive, through the dependent types.
-  refine (α.pullback_apply _ _ _ _ _).trans ?_
+  refine (c.pullback_apply _ _ _ _ _).trans ?_
   -- Generalize the point of the chart and the vertical vector there, which the dependent types
-  -- fix, to use the equivariance of the perturbation.
-  have key : ∀ y', y' = f (α.chart.normalizationLift b (φ z)) →
-      ∀ w' : α.chart.family.verticalSpace y',
-      (w' : TangentSpace (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) y') =
-        mfderiv (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ))
-          (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) f (α.chart.normalizationLift b (φ z))
-          (α.chart.verticalDeriv b (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v)) →
-      (α.perturbation (α.ρ γ e) : α.chart.family.RelativeForms I M) (y', u z) w' =
-        α.pullback e φ u z v := by
+  -- fix, to use the hypothesis on `η` and `η'`.
+  have key : ∀ y', y' = f (c.normalizationLift b (φ z)) →
+      ∀ w' : c.family.verticalSpace y',
+      (w' : TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) y') =
+        mfderiv (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+          (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f (c.normalizationLift b (φ z))
+          (c.verticalDeriv b (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v)) →
+      η' (y', u z) w' = c.pullback η φ u z v := by
     rintro _ rfl w' hw'
     rw [pullback_apply]
-    exact α.perturbation_apply_eq γ hf e (u z) hw'
-  exact key _ (α.chart.normalizationLift_fibreIso γ b hf hz) _
-    (α.chart.coe_verticalDeriv_fibreIso γ b hf hz _)
+    exact hη f hf _ (u z) _ w' hw'
+  exact key _ (c.normalizationLift_fibreIso γ b hf hz) _
+    (c.coe_verticalDeriv_fibreIso γ b hf hz _)
 
 /-- The pullback along an isomorphism depends on it only through its function on points: two
 isomorphisms to the same fibre of the chart, from curves with any markings, that act alike give
 the same pullback. -/
-theorem pullback_congr (α : Datum I M g n) (e : α.E) {m m' : Marking d (Fin n ⊕ Fin α.r)}
-    {b : α.chart.B} {ψ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking}
-    {φ : AuxiliaryIso 𝓘(ℂ) ∞ m' (α.chart.fibre b).marking} (h : ⇑ψ = ⇑φ)
-    (u : (Σ i, X i) → M) : α.pullback e ψ u = α.pullback e φ u := by
+theorem pullback_congr (η : c.family.RelativeForms I M) {m m' : Marking d (Fin n ⊕ Fin r)}
+    {b : c.B} {ψ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking}
+    {φ : AuxiliaryIso 𝓘(ℂ) ∞ m' (c.fibre b).marking} (h : ⇑ψ = ⇑φ)
+    (u : (Σ i, X i) → M) : c.pullback η ψ u = c.pullback η φ u := by
   funext z
   ext v
   rw [pullback_apply, pullback_apply, h]
 
-/-- **The pullback is smooth in the target point.** At a fixed point `z` of the curve, the
-pullback for the constant map with value `y`, read in the trivialization of the tangent bundle of
-`M` at `y₀`, is smooth in `y` on the chart source at `y₀`. -/
-theorem contMDiffOn_continuousLinearMapAt_comp_pullback (α : Datum I M g n) (e : α.E)
-    {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
-    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (z : Σ i, X i) (y₀ : M) :
+/-- **The pullback is smooth in the target point.** For a smooth relative form `η` and a fixed
+point `z` of the curve, the pullback of `η` for the constant map with value `y`, read in the
+trivialization of the tangent bundle of `M` at `y₀`, is smooth in `y` on the chart source at
+`y₀`. -/
+theorem contMDiffOn_continuousLinearMapAt_comp_pullback [IsManifold I ∞ M]
+    {η : c.family.RelativeForms I M} (hη : η ∈ c.family.smoothRelativeForms I M)
+    {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (z : Σ i, X i) (y₀ : M) :
     ContMDiffOn (M' := ℂ →L[ℝ] F) I 𝓘(ℝ, ℂ →L[ℝ] F) ∞
       (fun y ↦ (trivializationAt F (TangentSpace I) y₀).continuousLinearMapAt ℝ y ∘L
-        LinearMap.toContinuousLinearMap (α.pullback e φ (fun _ ↦ y) z : ℂ →ₗ[ℝ] TangentSpace I y))
+        LinearMap.toContinuousLinearMap
+          (c.pullback η φ (fun _ ↦ y) z : ℂ →ₗ[ℝ] TangentSpace I y))
       (chartAt H y₀).source := by
   intro y₁ hy₁
   obtain ⟨A, hA⟩ :=
-    NodalCurveFamily.mem_smoothRelativeForms_iff.mp (α.perturbation_mem_smoothRelativeForms e)
-      (α.chart.normalizationLift b (φ z), y₁)
+    NodalCurveFamily.mem_smoothRelativeForms_iff.mp hη (c.normalizationLift b (φ z), y₁)
   -- The fixed linear map from the tangent space at `z` to the tangent space of the smooth locus
-  -- at the point over `φ z`, through which the pullback reads the perturbation.
-  let K : ℂ →ₗ[ℝ] CurveChartModel g n α.r × ℂ :=
-    (α.chart.family.verticalSpace (α.chart.normalizationLift b (φ z))).subtype ∘ₗ
-      α.chart.verticalDeriv b (φ z) ∘ₗ
+  -- at the point over `φ z`, through which the pullback reads the form.
+  let K : ℂ →ₗ[ℝ] CurveChartModel g n r × ℂ :=
+    (c.family.verticalSpace (c.normalizationLift b (φ z))).subtype ∘ₗ
+      c.verticalDeriv b (φ z) ∘ₗ
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (φ z))
   have hR := ((A.contMDiffOn_continuousLinearMapAt_comp_tangentHom
-    (α.chart.normalizationLift b (φ z)) y₀).clm_comp
+    (c.normalizationLift b (φ z)) y₀).clm_comp
       (contMDiffOn_const (c := LinearMap.toContinuousLinearMap K))).contMDiffAt
     ((chartAt H y₀).open_source.mem_nhds hy₁)
   refine (hR.congr_of_eventuallyEq ?_).contMDiffWithinAt
-  have hc : Continuous fun y : M ↦ (α.chart.normalizationLift b (φ z), y) :=
+  have hc : Continuous fun y : M ↦ (c.normalizationLift b (φ z), y) :=
     continuous_const.prodMk continuous_id
   filter_upwards [hc.continuousAt.preimage_mem_nhds hA] with y hy
   ext v
-  -- Both sides apply the trivialization to the perturbation at `(·, y)` on `K v`. The model
-  -- space `ℂ` stands for the tangent spaces of the curve, so `rw` does not see the coercions of
+  -- Both sides apply the trivialization to the form at `(·, y)` on `K v`. The model space `ℂ`
+  -- stands for the tangent spaces of the curve, so `rw` does not see the coercions of
   -- `LinearMap.toContinuousLinearMap` and of the compositions; they unfold by definition.
   exact congrArg _ ((pullback_apply ..).trans (hy _))
 
-/-- **The antilinear part of the pullback is smooth in the target point.** At a fixed point `z`
-of the curve, the complex-antilinear part, for the complex structure of the component of `z` and
-for `J` at `y`, of the pullback for the constant map with value `y`, read in the trivialization of
-the tangent bundle of `M` at `y₀`, is smooth in `y` on the chart source at `y₀`. This is the term
-of the datum in the thickened equation (`ThickenedMap.delbar_add_sum_eq_zero`), with the map
-frozen at `y`. -/
+/-- **The antilinear part of the pullback is smooth in the target point.** For a smooth relative
+form `η` and a fixed point `z` of the curve, the complex-antilinear part, for the complex
+structure of the component of `z` and for `J` at `y`, of the pullback of `η` for the constant map
+with value `y`, read in the trivialization of the tangent bundle of `M` at `y₀`, is smooth in `y`
+on the chart source at `y₀`. For the perturbation of a thickening datum, this is its term in the
+thickened equation (`StableMap.ThickenedMap.delbar_add_sum_eq_zero`), with the map frozen at
+`y`. -/
 theorem contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullback
-    [∀ i, IsManifold 𝓘(ℂ) ∞ (X i)] (J : SmoothAlmostComplexStructure I M)
-    (α : Datum I M g n) (e : α.E) {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
-    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (z : Σ i, X i) (y₀ : M) :
+    [IsManifold I ∞ M] [∀ i, IsManifold 𝓘(ℂ) ∞ (X i)] (J : SmoothAlmostComplexStructure I M)
+    {η : c.family.RelativeForms I M} (hη : η ∈ c.family.smoothRelativeForms I M)
+    {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (z : Σ i, X i) (y₀ : M) :
     ContMDiffOn (M' := ℂ →L[ℝ] F) I 𝓘(ℝ, ℂ →L[ℝ] F) ∞
       (fun y ↦ (trivializationAt F (TangentSpace I) y₀).continuousLinearMapAt ℝ y ∘L
         LinearMap.toContinuousLinearMap (complexAntilinearPart
           ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X z.1)).almostComplexStructureAt
             z.2).toLinearMap
-          (J.almostComplexStructureAt y).toLinearMap (α.pullback e φ (fun _ ↦ y) z) :
+          (J.almostComplexStructureAt y).toLinearMap (c.pullback η φ (fun _ ↦ y) z) :
             ℂ →ₗ[ℝ] TangentSpace I y))
       (chartAt H y₀).source :=
   J.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart _ _ (by simp)
-    (α.contMDiffOn_continuousLinearMapAt_comp_pullback e φ z y₀)
-end Datum
+    (c.contMDiffOn_continuousLinearMapAt_comp_pullback hη φ z y₀)
+
+end CurveChart
 
 end Pullback
-
-end StableMap
 
 end SymplecticGeometry
 
