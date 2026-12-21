@@ -366,6 +366,19 @@ theorem contMDiff_mapPosition [Fintype R] {X : ι → Type*} [∀ i, Topological
       (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ)) ∞ e.mapPosition :=
   contMDiff_pi_iff.2 fun _ ↦ e.toIso.contMDiff_real.comp contMDiff_apply
 
+/-- For curves modelled on `ℂ`, the map `mapPosition`, restricted to the open set of tuples that
+it carries into an open set `U`, is smooth as a map to `U`. -/
+theorem contMDiff_restrictPreimage_mapPosition [Fintype R] {X : ι → Type*}
+    [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace ℂ (X i)] {X' : ι' → Type*}
+    [∀ i, TopologicalSpace (X' i)] [∀ i, ChartedSpace ℂ (X' i)] {d : FlagPairData ι Flag X}
+    {d' : FlagPairData ι' Flag' X'} {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)}
+    (e : AuxiliaryIso 𝓘(ℂ) ∞ m m') (U : TopologicalSpace.Opens (R → Σ i, X' i)) :
+    ContMDiff (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ))
+      (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ)) ∞
+      (fun y : TopologicalSpace.Opens.mk (e.mapPosition ⁻¹' U)
+          (U.isOpen.preimage e.continuous_mapPosition) ↦ (⟨_, y.property⟩ : U)) :=
+  (ContMDiff.subtypeVal_comp_iff U _).mp (e.contMDiff_mapPosition.comp contMDiff_subtypeVal)
+
 /-- **An arrow carries positions of the auxiliary marks exactly to positions**: a tuple is a
 position of the auxiliary marks of `m` if and only if its image under `e` is one of `m'`. -/
 @[simp]

@@ -200,16 +200,25 @@ theorem fibreHomeomorph_iso_of_coe_eq (x : w.U) (hx : (x : Fin r → Σ i, (c.fi
 
 variable (γ : c.Γ)
 
-/-- The tuple that the arrow `(c.fibreIso γ b)⁻¹` carries a tuple to depends smoothly on it, on
-the set of tuples that it carries into `w.U`. -/
-theorem contMDiff_mapPosition_inv_fibreIso :
-    ContMDiff (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))
-      (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)) ∞
-      (fun y : TopologicalSpace.Opens.mk ((Groupoid.inv (c.fibreIso γ b)).mapPosition ⁻¹' w.U)
-          (w.U.isOpen.preimage (AuxiliaryIso.continuous_mapPosition _)) ↦
-        (⟨_, y.property⟩ : w.U)) :=
-  (ContMDiff.subtypeVal_comp_iff w.U _).mp
-    ((AuxiliaryIso.contMDiff_mapPosition _).comp contMDiff_subtypeVal)
+/-- The arrow that `smul` gives at a tuple `y`, applied to a point `z`: it is `z` moved by
+`(c.fibreIso γ b)⁻¹`, then by the arrow of `w`, then by `c.fibreIso γ`. A step of `smul`, proved
+before it so that its fields and `smul_iso_toIso_apply` share it. -/
+private theorem toIso_withAuxiliary_trans_iso_comp_fibreIso_apply
+    {y : Fin r → Σ i, (c.fibre (γ • b)).X i}
+    (hy : (Groupoid.inv (c.fibreIso γ b)).mapPosition y ∈ w.U) (z : Σ i, (c.fibre (γ • b)).X i) :
+    (((Groupoid.inv (c.fibreIso γ b)).withAuxiliary y
+      ((AuxiliaryIso.mapPosition_mem_auxiliaryPositions_iff _).mp
+        (Set.mem_of_subset_of_mem w.subset_auxiliaryPositions hy))).trans
+      (w.iso ⟨_, hy⟩ ≫ c.fibreIso γ _)).toIso z =
+      (c.fibreIso γ _).toIso ((w.iso ⟨_, hy⟩).toIso ((Groupoid.inv (c.fibreIso γ b)).toIso z)) := by
+  -- `erw`: the arrows meet at a curve with its auxiliary marks moved, read once as a bundled
+  -- curve (the source of `w.iso`) and once through its marking (the target of
+  -- `AuxiliaryIso.withAuxiliary`). These agree only after unfolding `Marking.withAuxiliary` and
+  -- `AuxiliaryIso.trans`, whose bodies this file does not see, so `rw`, `simp` and `rfl` alone
+  -- fail. The closing `rfl` matches the types of the points.
+  erw [AuxiliaryIso.toIso_trans, AuxiliaryMarkedCurve.comp_def, AuxiliaryIso.toIso_trans,
+    Iso.trans_apply, Iso.trans_apply, AuxiliaryIso.toIso_withAuxiliary]
+  rfl
 
 /-- **An unfolding moved by an element of the group of the chart**: the unfolding `w` at `b`,
 carried to an unfolding at `γ • b` by the arrow `e = c.fibreIso γ b`.
@@ -232,9 +241,11 @@ def smul : c.Unfolding (γ • b) where
     rw [TopologicalSpace.Opens.mem_mk, Set.mem_preimage, AuxiliaryIso.mapPosition_point_comp_inr]
     exact w.center_mem
   base y := γ • w.base ⟨_, y.property⟩
-  contMDiff_base :=
-    (c.contMDiff_smul γ).comp (w.contMDiff_base.comp (w.contMDiff_mapPosition_inv_fibreIso γ))
-  iso y := ((Groupoid.inv (c.fibreIso γ b)).withAuxiliary y.val _).trans
+  contMDiff_base := (c.contMDiff_smul γ).comp (w.contMDiff_base.comp
+    ((Groupoid.inv (c.fibreIso γ b)).contMDiff_restrictPreimage_mapPosition w.U))
+  iso y := ((Groupoid.inv (c.fibreIso γ b)).withAuxiliary y.val
+    ((AuxiliaryIso.mapPosition_mem_auxiliaryPositions_iff _).mp
+      (Set.mem_of_subset_of_mem w.subset_auxiliaryPositions y.property))).trans
     (w.iso ⟨_, y.property⟩ ≫ c.fibreIso γ _)
   fibreHomeomorph_iso_center z := by
     let x : w.U :=
@@ -249,22 +260,20 @@ def smul : c.Unfolding (γ • b) where
         Iso.apply_symm_apply (c.fibreIso γ b).toIso z]
     rw [Iso.gluedCurveHomeomorph_mk, hx, c.smul_fibreHomeomorph, Iso.gluedCurveHomeomorph_mk,
       hz] at h
-    -- `erw`: the arrows meet at a curve with its auxiliary marks moved, read once as a bundled
-    -- curve and once through its marking, which agree only after unfolding `withAuxiliary`.
-    erw [AuxiliaryIso.toIso_trans, AuxiliaryMarkedCurve.comp_def, AuxiliaryIso.toIso_trans,
-      Iso.trans_apply, Iso.trans_apply, AuxiliaryIso.toIso_withAuxiliary]
+    -- `erw`: the moved curve between the two arrows is written differently here and in the
+    -- lemma, and the two agree only after unfolding, so `rw` does not find the pattern.
+    erw [toIso_withAuxiliary_trans_iso_comp_fibreIso_apply]
     exact h.symm
   contMDiffOn_normalizationLift_iso := by
     obtain ⟨f, hf, hfi⟩ := c.exists_contMDiff_smul_incl γ
     refine (hf.comp_contMDiffOn (w.contMDiffOn_normalizationLift_iso.comp
-      ((w.contMDiff_mapPosition_inv_fibreIso γ).prodMap
+      (((Groupoid.inv (c.fibreIso γ b)).contMDiff_restrictPreimage_mapPosition w.U).prodMap
         (Groupoid.inv (c.fibreIso γ b)).toIso.contMDiff_real).contMDiffOn
       fun p hp ↦ ⟨trivial, ?_⟩)).congr fun p hp ↦ ?_
     · simpa [Iso.apply_mem_flagPointSet_iff] using hp.2
     · obtain ⟨y, z⟩ := p
       -- `erw` for the reason given in `fibreHomeomorph_iso_center` above.
-      erw [AuxiliaryIso.toIso_trans, AuxiliaryMarkedCurve.comp_def, AuxiliaryIso.toIso_trans,
-        Iso.trans_apply, Iso.trans_apply, AuxiliaryIso.toIso_withAuxiliary]
+      erw [toIso_withAuxiliary_trans_iso_comp_fibreIso_apply]
       exact c.normalizationLift_fibreIso γ (w.base ⟨_, y.property⟩) hfi
         ((Iso.apply_mem_flagPointSet_iff (w.iso ⟨_, y.property⟩).toIso _).not.mpr
           ((Iso.apply_mem_flagPointSet_iff (Groupoid.inv (c.fibreIso γ b)).toIso z).not.mpr hp.2))
@@ -296,11 +305,8 @@ under the arrow of `w` and then `c.fibreIso γ`. -/
 theorem smul_iso_toIso_apply (y : (w.smul γ).U) (z : Σ i, (c.fibre (γ • b)).X i) :
     ((w.smul γ).iso y).toIso z = (c.fibreIso γ _).toIso
       ((w.iso ⟨_, (w.mem_smul_U_iff γ).mp y.property⟩).toIso
-        ((Groupoid.inv (c.fibreIso γ b)).toIso z)) := by
-  -- `erw` for the reason given in `smul`; the closing `rfl` matches the types of the points.
-  erw [smul_iso, AuxiliaryIso.toIso_trans, AuxiliaryMarkedCurve.comp_def, AuxiliaryIso.toIso_trans,
-    Iso.trans_apply, Iso.trans_apply, AuxiliaryIso.toIso_withAuxiliary]
-  rfl
+        ((Groupoid.inv (c.fibreIso γ b)).toIso z)) :=
+  w.toIso_withAuxiliary_trans_iso_comp_fibreIso_apply γ y.property z
 
 end Unfolding
 
