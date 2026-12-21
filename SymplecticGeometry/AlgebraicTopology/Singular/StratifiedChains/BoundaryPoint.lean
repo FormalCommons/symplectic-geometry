@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.BoundaryPointChains
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.AlongRestrict
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldBoundaryPair
 
 /-!
 # The map to the homotopy cofiber at a boundary point, on the chains of the boundary
@@ -43,7 +42,7 @@ the map at a point of the boundary vanishes.
 This is the chain-level step of Pardon's reduction of the boundary case of Proposition 6.2.3 to
 the interior case for the boundary. In homology,
 `homologyMap_stratifiedChainsToHomotopyCofiber_comp_homologyIsoOfAcyclic_hom` reads it through
-Mathlib's `HomologicalComplex.homotopyCofiber.homologyIsoOfAcyclic`. Then
+`HomologicalComplex.homotopyCofiber.homologyIsoOfAcyclic`. Then
 `stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToHomotopyCofiber` reads the
 map induced by `SymplecticGeometry.stratifiedChainsToHomotopyCofiber` on the chains of the stratum
 of `p` (`SymplecticGeometry.stratifiedChainsHomologyIso`, column `d - dim (σ p)` of `M`) and on
@@ -173,10 +172,8 @@ theorem homologyMap_stratifiedChainsToHomotopyCofiber_comp_homologyIsoOfAcyclic_
     homologyMap (stratifiedChainsToHomotopyCofiber p.val B L d h hM e f he hef hf) m ≫
         (homotopyCofiber.homologyIsoOfAcyclic (boundaryPointChainsMap p.val B R)
           (fun j ↦ ⟨j + 1, rfl⟩)
-          (by
-            rw [TopPair.singularChainComplexFunctor_obj_obj]
-            exact hM.acyclic_singularChainComplex_ofSubset_compl_singleton_of_mem R
-              (hTB ▸ p.property)) m n hnm).hom =
+          (acyclic_singularChainComplexFunctor_ofSubset_compl_singleton_of_mem R p.val B hM
+            (hTB ▸ p.property)) m n hnm).hom =
       ((-1 : ℤ) ^ n) •
         (homologyMap (stratifiedChainsRestrict L d h hT p (k := 1) (d' := d - 1) (by simp)) m ≫
           ((stratifiedChains p (L.restrictPreimage T) (d - 1)
