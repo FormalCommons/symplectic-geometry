@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Basic
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import TauCeti.Data.Fin.StrictAnti
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
