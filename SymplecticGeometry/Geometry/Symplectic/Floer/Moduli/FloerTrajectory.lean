@@ -119,6 +119,8 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
   cylinder whose map and flow line are preserved by a nonzero translation in `s` is trivial; on a
   trivial cylinder `w` is invariant under every such translation
   (`SymplecticGeometry.Floer.Trajectory.IsTrivialComponent.map_cylinderPoint_add`).
+* `SymplecticGeometry.Floer.Trajectory.isTrivialComponent_of_injOn`: a component on which `w`
+  takes values in a set where the coordinate `t` of the circle is injective is trivial.
 * `SymplecticGeometry.Floer.Trajectory.exists_apply_coe_eq_exp_mul_of_normalizationMap_eq` and
   `SymplecticGeometry.Floer.Trajectory.eq_one_of_normalizationMap_eq`: a diffeomorphism of a
   cylinder that fixes its special points and preserves `w` is a translation in `s`, and it is the
@@ -535,23 +537,11 @@ orbit is closed, so the values at `0` and `1` agree. -/
 theorem punctureLoop_eq_of_fst_snd_eq (j : Fin (x.domain.length + 2)) {a b : unitInterval}
     (h : (x.punctureLoop j a).2.1 = (x.punctureLoop j b).2.1) :
     x.punctureLoop j a = x.punctureLoop j b := by
+  have hp := periodic_of_mem_periodicSolutions
+    (contractiblePeriodicSolutions_subset (x.orbit j).2.1.property)
   rw [fst_snd_punctureLoop, fst_snd_punctureLoop] at h
-  -- Each parameter can be moved into `[0, 1)` without changing the point of the loop or its
-  -- class in the circle.
-  have hnorm (c : unitInterval) : ∃ c' : unitInterval, (c' : ℝ) < 1 ∧
-      ((c' : ℝ) : AddCircle (1 : ℝ)) = (c : ℝ) ∧ x.punctureLoop j c' = x.punctureLoop j c := by
-    rcases eq_or_lt_of_le c.property.2 with hc | hc
-    · obtain rfl : c = 1 := Subtype.ext hc
-      refine ⟨0, by simp, by simpa using (AddCircle.coe_period (p := (1 : ℝ))).symm, ?_⟩
-      rw [punctureLoop_apply, punctureLoop_apply, Path.source, Path.target]
-      simpa using (AddCircle.coe_period (p := (1 : ℝ))).symm
-    · exact ⟨c, hc, rfl, rfl⟩
-  obtain ⟨a', ha', haa', hfa⟩ := hnorm a
-  obtain ⟨b', hb', hbb', hfb⟩ := hnorm b
-  have hab : a' = b' := Subtype.ext ((AddCircle.coe_eq_coe_iff_of_mem_Ico (a := 0)
-    ⟨a'.property.1, by rw [zero_add]; exact ha'⟩ ⟨b'.property.1, by rw [zero_add]; exact hb'⟩).1
-      (haa'.trans (h.trans hbb'.symm)))
-  rw [← hfa, ← hfb, hab]
+  rw [punctureLoop_apply, punctureLoop_apply, orbitLoop_apply, orbitLoop_apply,
+    ← hp.lift_coe, ← hp.lift_coe, h]
 
 /-- At `s → -∞` the map `w` on the cylinder `i`, in the coordinates `(s, t)`, converges, jointly
 in `t`, to the loop over the puncture `i`. -/
@@ -1014,6 +1004,35 @@ theorem isTrivialComponent_iff_of_notMem_range {v : x.domain.V}
     x.IsTrivialComponent v ↔ ∀ z z', x.sphereMap hv z = x.sphereMap hv z' := by
   rw [isTrivialComponent_def]
   exact ⟨fun h ↦ h.2 hv, fun h ↦ ⟨fun i hi ↦ (hv ⟨i, hi⟩).elim, fun _ ↦ h⟩⟩
+
+/-- **A component on which `t` determines `w` is trivial.** If `w` sends every punctured point of
+the component `v` into a set `K` on which the coordinate `t` of the circle is injective, then `v`
+is trivial: on a sphere `t` is constant, and on a cylinder `t` is the coordinate `t`, so `w` does
+not depend on `s`. -/
+theorem isTrivialComponent_of_injOn {v : x.domain.V}
+    {K : Set (M × AddCircle (1 : ℝ) × orderPolytope (Fin n))}
+    (hK : K.InjOn fun a ↦ a.2.1)
+    (hv : ∀ y : x.domain.punctured,
+      (∃ ζ, (y : NodalGluing.GluedCurve x.domain.data) = Quotient.mk _ ⟨v, ζ⟩) → x.map y ∈ K) :
+    x.IsTrivialComponent v := by
+  by_cases hcyl : v ∈ range x.domain.cylinders
+  · obtain ⟨i, rfl⟩ := hcyl
+    have hc (s s' t : ℝ) : x.map (x.domain.cylinderPoint i (s, t)) =
+        x.map (x.domain.cylinderPoint i (s', t)) :=
+      hK (hv _ ⟨_, TrajectoryDomain.coe_cylinderPoint _ i _⟩)
+        (hv _ ⟨_, TrajectoryDomain.coe_cylinderPoint _ i _⟩)
+        (by rw [map_cylinderPoint, map_cylinderPoint])
+    rw [isTrivialComponent_cylinders_iff]
+    refine ⟨fun s s' ↦ ?_, fun s s' t ↦ ?_⟩
+    · simpa only [map_cylinderPoint, SimplexFlowLine.coe_curve_apply] using
+        congrArg (fun y ↦ ((y.2.2 : orderPolytope (Fin n)) : Fin n → ℝ)) (hc s s' 0)
+    · simpa only [map_cylinderPoint, cylinderMap_apply] using congrArg Prod.fst (hc s s' t)
+  · rw [isTrivialComponent_iff_of_notMem_range _ hcyl]
+    intro z z'
+    simpa only [sphereMap_apply, fst_map] using congrArg Prod.fst
+      (hK (hv _ ⟨z, TrajectoryDomain.coe_spherePoint _ hcyl z⟩)
+        (hv _ ⟨z', TrajectoryDomain.coe_spherePoint _ hcyl z'⟩)
+        (by rw [map_spherePoint, map_spherePoint]))
 
 /-- **On a trivial cylinder, `w` is invariant under the translations in `s`**: if the cylinder
 `i` is trivial, the map `w` takes the same value at the points with coordinates `(s + c, t)` and
