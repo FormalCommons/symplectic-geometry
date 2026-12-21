@@ -151,8 +151,14 @@ theorem affineSingularSimplex_def (c : RealizationCell K n) :
 `c`. -/
 @[simp]
 theorem toSSetObjEquiv_affineSingularSimplex (c : RealizationCell K n) :
-    (TopCat.of (Realization K)).toSSetObjEquiv _ c.affineSingularSimplex = c.affineSimplexMap := by
+    dsimp% (TopCat.of (Realization K)).toSSetObjEquiv _ c.affineSingularSimplex =
+      c.affineSimplexMap := by
   rw [affineSingularSimplex_def, Equiv.apply_symm_apply]
+
+-- `simp` uses the lemma above.
+example (c : RealizationCell K n) :
+    (TopCat.of (Realization K)).toSSetObjEquiv _ c.affineSingularSimplex = c.affineSimplexMap := by
+  simp
 
 /-- The `j`-th face of the affine singular simplex of a cell `c` is the affine singular simplex of
 the face `c.face j` of `c` without its `j`-th vertex. -/
@@ -238,12 +244,21 @@ variable {K R} in
 coefficient `a` at the affine singular simplex of `c`. -/
 @[simp]
 theorem affineSingularChainMap_f_single {n : ℕ} (c : RealizationCell K n) (a : R) :
-    ((affineSingularChainMap K R).f n).hom
+    dsimp% ((affineSingularChainMap K R).f n).hom
         ((eqToHom (orderedSimplicialChainComplex_X R n).symm).hom (single c a)) =
       ((TopCat.toSSet.obj (TopCat.of (Realization K))).ιChainComplex
         (R := ModuleCat.of R R) c.affineSingularSimplex).hom a := by
   rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, eqToHom_comp_affineSingularChainMap_f,
     ModuleCat.hom_ofHom, affineSingularChainLinearMap_single]
+
+-- `simp` uses the lemma above.
+example {n : ℕ} (c : RealizationCell K n) (a : R) :
+    ((affineSingularChainMap K R).f n).hom
+        ((eqToHom (orderedSimplicialChainComplex_X R n).symm).hom (single c a)) =
+      ((TopCat.toSSet.obj (TopCat.of (Realization K))).ιChainComplex
+        (R := ModuleCat.of R R) c.affineSingularSimplex).hom a := by
+  simp
+
 end TauCeti
 
 /-! ### The affine singular simplex in a polyhedron -/

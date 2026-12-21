@@ -53,8 +53,11 @@ closure is homeomorphic to `[0, e ^ (-T)] × A`.
   of discs continuous in a parameter `p`, the entrance and exit points of the orbit segments,
   written in terms of `τ = e ^ (-t)`, form a map continuous on `[0, e ^ (-T)] × A` whose value at
   `τ = 0` is the broken pair.
+* `SymplecticGeometry.boxSegmentPairs`: the pairs of an entrance point and its image along an
+  orbit segment in the box with transit time in a given set and exit in a given set.
 * `SymplecticGeometry.boxGluingPairs`: the pairs of an entrance and an exit point joined by an
-  orbit segment in the box with transit time in a given set.
+  orbit segment in the box with transit time in a given set, the case of
+  `SymplecticGeometry.boxSegmentPairs` with exits on a graph.
 * `SymplecticGeometry.closure_biUnion_boxGluingPairs`: for a compact family, the closure of the
   glued pairs of transit time at least `T` adds exactly the broken pairs.
 * `SymplecticGeometry.exists_homeomorph_closure_biUnion_boxGluingPairs`: if moreover distinct
@@ -491,10 +494,44 @@ theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional �
   exact ⟨_, hw, hseg, z, hz, heq, by simp only [hτ.1.ne', ↓reduceIte, G, heq]⟩
 
 omit [NormedSpace ℝ Eᵤ] in
+/-- The orbit segments through the box with transit time in `I` and exit in `X`: the pairs
+`((g w, w), Φ t (g w, w))` of a point of the entrance disc, `w` in the ball of radius `ρ₀` of
+`Eᵤ`, and its image under `Φ t` for some `t ∈ I`, such that the orbit segment of `(g w, w)` over
+`[0, t]` lies in the box `‖x‖, ‖y‖ ≤ r` and `Φ t (g w, w) ∈ X`.
+
+For `X` the graph of `h` over the ball of radius `ρ₀'` these are the one-box glued pairs
+`SymplecticGeometry.boxGluingPairs`. For `t < 0` the condition on the orbit segment is empty. -/
+def boxSegmentPairs (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r ρ₀ : ℝ) (I : Set ℝ) (g : Eᵤ → Eₛ)
+    (X : Set (Eₛ × Eᵤ)) : Set ((Eₛ × Eᵤ) × (Eₛ × Eᵤ)) :=
+  {q | ∃ t ∈ I, ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
+    (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+      Φ t (g w, w) ∈ X ∧ q = ((g w, w), Φ t (g w, w))}
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- The conditions defining the orbit segments through the box with exits in `X`. -/
+@[simp]
+theorem mem_boxSegmentPairs {ρ₀ : ℝ} {I : Set ℝ} {g : Eᵤ → Eₛ} {X : Set (Eₛ × Eᵤ)}
+    {q : (Eₛ × Eᵤ) × (Eₛ × Eᵤ)} :
+    q ∈ boxSegmentPairs Φ r ρ₀ I g X ↔ ∃ t ∈ I, ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
+      (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+        Φ t (g w, w) ∈ X ∧ q = ((g w, w), Φ t (g w, w)) :=
+  Iff.rfl
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- The orbit segments through the box are monotone in the set of transit times and in the set of
+exits. -/
+theorem boxSegmentPairs_mono {ρ₀ : ℝ} {I J : Set ℝ} (hIJ : I ⊆ J) (g : Eᵤ → Eₛ)
+    {X Y : Set (Eₛ × Eᵤ)} (hXY : X ⊆ Y) :
+    boxSegmentPairs Φ r ρ₀ I g X ⊆ boxSegmentPairs Φ r ρ₀ J g Y :=
+  fun _ ⟨t, ht, w, hw, hseg, hX, hq⟩ ↦ ⟨t, hIJ ht, w, hw, hseg, hXY hX, hq⟩
+
+omit [NormedSpace ℝ Eᵤ] in
 /-- The one-box glued pairs with transit time in `I`: the pairs of a point `(g w, w)` of the
 entrance disc, `w` in the ball of radius `ρ₀` of `Eᵤ`, and a point `(z, h z)` of the exit disc,
 `z` in the ball of radius `ρ₀'` of `Eₛ`, such that for some `t ∈ I` the orbit segment of
-`(g w, w)` over `[0, t]` lies in the box `‖x‖, ‖y‖ ≤ r` and `Φ t (g w, w) = (z, h z)`.
+`(g w, w)` over `[0, t]` lies in the box `‖x‖, ‖y‖ ≤ r` and `Φ t (g w, w) = (z, h z)`. These
+are the orbit segments `SymplecticGeometry.boxSegmentPairs` with exits on the graph of `h` over
+the ball of radius `ρ₀'` (`SymplecticGeometry.boxGluingPairs_eq_boxSegmentPairs`).
 
 For `t < 0` the condition on the orbit segment is empty and puts no condition on `Φ t`; the results
 about these pairs take `I ⊆ Ici 0`. -/
@@ -513,6 +550,25 @@ theorem mem_boxGluingPairs {ρ₀ ρ₀' : ℝ} {I : Set ℝ} {g : Eᵤ → Eₛ
       (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
         ∃ z ∈ closedBall (0 : Eₛ) ρ₀', Φ t (g w, w) = (z, h z) ∧ q = ((g w, w), (z, h z)) :=
   Iff.rfl
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- The one-box glued pairs are the orbit segments through the box whose exit lies on the graph
+of `h` over the ball of radius `ρ₀'`. -/
+theorem boxGluingPairs_eq_boxSegmentPairs (ρ₀ ρ₀' : ℝ) (I : Set ℝ) (g : Eᵤ → Eₛ)
+    (h : Eₛ → Eᵤ) :
+    boxGluingPairs Φ r ρ₀ ρ₀' I g h =
+      boxSegmentPairs Φ r ρ₀ I g ((closedBall 0 ρ₀').graphOn h) := by
+  ext q
+  rw [mem_boxGluingPairs, mem_boxSegmentPairs]
+  refine exists_congr fun t ↦ and_congr_right fun _ ↦ exists_congr fun w ↦
+    and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
+  constructor
+  · rintro ⟨z, hz, he, rfl⟩
+    exact ⟨he ▸ mem_graphOn.2 ⟨hz, rfl⟩, by rw [he]⟩
+  · rintro ⟨hX, rfl⟩
+    obtain ⟨hz, hh⟩ := mem_graphOn.1 hX
+    have he : Φ t (g w, w) = ((Φ t (g w, w)).1, h (Φ t (g w, w)).1) := Prod.ext rfl hh.symm
+    exact ⟨_, hz, he, by rw [← he]⟩
 
 omit [NormedSpace ℝ Eᵤ] in
 /-- The exit point of a glued pair with transit time in `I` is an exit of the entrance disc for

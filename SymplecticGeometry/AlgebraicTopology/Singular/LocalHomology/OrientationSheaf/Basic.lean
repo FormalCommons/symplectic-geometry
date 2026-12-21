@@ -910,21 +910,20 @@ def orientationRelBoundarySheafStalkIso (hf : f ≠ 0) (x : M) :
     (orientationRelBoundarySheaf k M hf).presheaf.stalk x ≅
       TauCeti.localHomology (ModuleCat.of k k) ({x} : Set M) (Module.finrank ℝ E) :=
   haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
-  TopCat.KSheaf.stalkIso
-    ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
-      TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ x
+  TopCat.KSheaf.stalkIso (orientationRelBoundaryKSheaf k M hf) x
 
 /-- The isomorphism `orientationRelBoundarySheafStalkIso` is `TopCat.KSheaf.stalkIso` for the
-K-sheaf of local homology groups of `M`, after the `eqToIso` that identifies the stalk in its type
-with the stalk of that K-sheaf (`orientationRelBoundarySheaf_presheaf`). -/
+K-sheaf `orientationRelBoundaryKSheaf` of local homology groups of `M`, after the `eqToIso` that
+identifies the stalk in its type with the stalk of that K-sheaf
+(`orientationRelBoundarySheaf_presheaf` and `orientationRelBoundaryKSheaf_obj`). -/
 theorem orientationRelBoundarySheafStalkIso_def (hf : f ≠ 0) (x : M) :
     haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
     orientationRelBoundarySheafStalkIso k M hf x =
       eqToIso (congrArg (fun P ↦ TopCat.Presheaf.stalk P x)
-          (orientationRelBoundarySheaf_presheaf k M hf)) ≪≫
-        TopCat.KSheaf.stalkIso
-          ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
-            TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ x :=
+          ((orientationRelBoundarySheaf_presheaf k M hf).trans
+            (congrArg TopCat.KPresheaf.toPresheaf
+              (orientationRelBoundaryKSheaf_obj k M hf).symm))) ≪≫
+        TopCat.KSheaf.stalkIso (orientationRelBoundaryKSheaf k M hf) x :=
   (rfl)
 
 /-- `orientationRelBoundarySheafStalkIso` sends the germ at `x` of a section over `U` to its
@@ -945,8 +944,7 @@ theorem germ_orientationRelBoundarySheafStalkIso_hom (hf : f ≠ 0) (x : M) (U :
   exact (TopCat.Presheaf.germ_eqToHom_stalk_assoc (orientationRelBoundarySheaf_presheaf k M hf)
     U x hx _).trans
     (congrArg _ (TopCat.KSheaf.germ_stalkIso_hom (C := ModuleCat.{w} k)
-      ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
-        TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ x U hx))
+      (orientationRelBoundaryKSheaf k M hf) x U hx))
 
 variable {M} in
 /-- The orientation sheaf of `M` relative to its boundary has zero stalks at the boundary points
