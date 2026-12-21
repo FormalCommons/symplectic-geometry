@@ -71,7 +71,7 @@ Each entry has this form:
 
 ## atlas/linear-symplectic-geometry.md
 
-**Sources not read:** McDuffSalamon2017, RobbinSalamon1993.
+**Sources not read:** McDuffSalamon2017.
 
 ### Circle connection forms are real one-forms
 
@@ -157,11 +157,16 @@ Each entry has this form:
   expression and its independence of the frame, is met.
 - **Compared with:** for #16379, the plan's account of Theorem 1.1 under the
   milestone, and what is generally known of the result. [RobbinSalamon1993]
-  was not read in a copy that counts (`AGENTS.md`): the August 1992
+  was not read in a copy that counts (`AGENTS.md`). The August 1992
   preprint that the plan links is posted on a third party's page, not by
-  the authors or the publisher. The account of Theorem 1.1 above was first
-  written from that copy. For #16533, part (1) was compared with the
-  account of it in the earlier text of this entry, not with the source.
+  the authors or the publisher, so it does not count; the account of
+  Theorem 1.1 above was first written from that copy. The published
+  version at the DOI that the plan gives does count, since Elsevier has
+  made it free to read in its open archive since 2013, but it has not been
+  read: the publisher's site refused access when this entry was revised,
+  so the account above has not been checked against it. For #16533,
+  part (1) was compared with the account of it in the earlier text of
+  this entry, not with the source.
 - **Issue:** #16379, #16533.
 
 ### Hörmander index: only its independence of the path
@@ -190,10 +195,15 @@ Each entry has this form:
   the rest of Theorem 3.5 is not.
 - **Compared with:** the plan's account of Theorem 3.5 under the milestone,
   and what is generally known of the Hörmander index. [RobbinSalamon1993]
-  was not read in a copy that counts (`AGENTS.md`): the August 1992
+  was not read in a copy that counts (`AGENTS.md`). The August 1992
   preprint that the plan links is posted on a third party's page, not by
-  the authors or the publisher. The account of the three parts of
-  Theorem 3.5 above was first written from that copy.
+  the authors or the publisher, so it does not count; the account of the
+  three parts of Theorem 3.5 above was first written from that copy, and
+  the plan's account does not give parts (2) and (3). The published
+  version at the DOI that the plan gives does count, since Elsevier has
+  made it free to read in its open archive since 2013, but it has not been
+  read: the publisher's site refused access when this entry was revised,
+  so the account above has not been checked against it.
 - **Issue:** #16155, #16278.
 
 ### Maslov indices along a splitting are paired with the boundary class
@@ -2240,8 +2250,8 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   $\phi_1$; it does not claim the Morse property or the equivalence. For
   the Levi-form estimate it uses $F(1+cF)$ with $F=w\phi_1$ in place of
   $(w+c\phi_1)\phi_1$; the two agree to first order along the level.
-- **Compared with:** [Giroux2017], in arXiv:1803.05929v1, in all three
-  places; the published version that `references.bib` linked was
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1, for all three
+  slips; the published version that `references.bib` linked was
   also read, but it cannot be told to be legally free to read, so it does
   not count (`AGENTS.md`) and this comparison does not rest on it.
 - **Issue:** #14761, #16106.
@@ -2335,38 +2345,36 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
 
 ### Giroux's standard disc bundle in a radial coordinate
 
-- **Kind:** `error`.
-- **Where:** [Giroux2017], Section A, the description of a standard
-  symplectic disc bundle before Corollary 8, in the published version
-  (p. 375), used through Corollary 8 and Corollary 4 for *Stein and
-  Weinstein complements of Donaldson hypersurfaces* in
+- **Kind:** `difference`.
+- **Where:** [Giroux2017], Section A, the standard symplectic disc bundle
+  before Corollary 8, used through Corollary 8 and Corollary 4 for *Stein
+  and Weinstein complements of Donaldson hypersurfaces* in
   `atlas/constructing-symplectic-manifolds.md`.
-- **Error:** the disc bundle is the part $s\le 1$ of the symplectization
-  of the circle bundle $K$, with the form $d(s\alpha)$, with each circle of
-  $K=\{s=1\}$ collapsed to a point, and the published text gives the
-  fibres polar coordinates $(r,\theta)$ in which $1-r$ is the
-  symplectization coordinate $s$. With that smooth structure the form is
-  not smooth at the zero section: on a fibre, where $\alpha$ restricts to
-  $d\theta/2\pi$, it is $-dr\wedge d\theta/2\pi$, that is
-  $-(2\pi r)^{-1}\,dx\wedge dy$ in the coordinates $x+iy=re^{i\theta}$,
-  which is unbounded as $r\to 0$. The fibres still have area $1$. With
-  $1-r^2$ in place of $1-r$ the fibre form is $-dx\wedge dy/\pi$, which
-  is smooth. arXiv:1803.05929v1 has no such sentence.
-- **Fix:** the library's disc bundle is `discBundleOpens` with
-  `modelForm` (`Geometry/Symplectic/Fibration/DiscBundle/Basic.lean`), on
-  the line bundle with its linear fibre coordinate; its primitive off the
-  zero section is `spherePrimitive`, $(r^2/2-c)A$ with $c=(2\pi k)^{-1}$,
-  which is $s$ times $-cA$ for $s=1-\pi k r^2$. Corollary 8,
+- **Difference:** Giroux takes the part $s\le 1$ of the symplectization of
+  the circle bundle $K$, with the form $d(s\alpha)$, and collapses each
+  circle of $K=\{s=1\}$ to a point. arXiv:1803.05929v1 fixes no radial
+  coordinate on the fibres, so it does not say which fibre coordinate goes
+  with $s$ near the zero section. The library fixes one: its disc bundle is
+  `discBundleOpens` with `modelForm`
+  (`Geometry/Symplectic/Fibration/DiscBundle/Basic.lean`), on the line
+  bundle with its linear fibre coordinate; its primitive off the zero
+  section is `spherePrimitive`, $(r^2/2-c)A$ with $c=(2\pi k)^{-1}$, which
+  is $s$ times $-cA$ for $s=1-\pi k r^2$. Corollary 8,
   `PowerBundle.exists_discBundleOpens_diffeomorph_compl_zeroSet`
-  (`Weinstein/Complement/DiscBundle/Basic.lean`), is stated for this
-  disc bundle.
-- **Compared with:** [Giroux2017], in arXiv:1803.05929v1, which has no
-  such sentence. The published version was read at the `url` that
+  (`Weinstein/Complement/DiscBundle/Basic.lean`), is stated for this disc
+  bundle. A fibre coordinate in which $1-r$ is $s$, for polar coordinates
+  $(r,\theta)$ on the fibre, would not do: on a fibre, where $\alpha$
+  restricts to $d\theta/2\pi$, the form would be $-dr\wedge d\theta/2\pi$,
+  that is $-(2\pi r)^{-1}\,dx\wedge dy$ in the coordinates
+  $x+iy=re^{i\theta}$, which is unbounded as $r\to 0$, while with $1-r^2$
+  in place of $1-r$ the fibre form is $-dx\wedge dy/\pi$, which is smooth.
+  No error is claimed.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1, which fixes no
+  radial coordinate. The published version was read at the `url` that
   `references.bib` gave, but that copy cannot be told to be legally free
-  to read, so it does not count (`AGENTS.md`): the account above of the
-  published sentence rests on that reading alone, and the published
-  version was not read in a copy that counts. The computation that shows
-  the form unbounded in the coordinate $1-r$ does not depend on it.
+  to read, so it does not count (`AGENTS.md`): its wording on the fibre
+  coordinate was not read in a copy that counts, and this entry does not
+  rest on it.
 - **Issue:** #16242.
 
 ### Giroux's Theorem 1 is exhausting by compact negative sublevels
@@ -4528,10 +4536,11 @@ Palais1960.
 - **Compared with:** what is generally known of the implicit function
   theorem in Banach spaces, which #20670 cites as standard, naming
   Dieudonné's Chapter X. [Dieudonne1960] was not read in a copy that counts
-  (`AGENTS.md`): the scan of a later printing that the account of (10.2.1)
-  above was first written from is of a work still in copyright, whatever
-  the page that hosts it says. That account is kept only as the usual
-  statement of the theorem.
+  (`AGENTS.md`). The account of (10.2.1) above, its number and the
+  uniqueness on every connected open neighbourhood inside $U_0$ included,
+  was first written from a scan of a later printing of a work still in
+  copyright, whatever the page that hosts it says, so that copy does not
+  count; the account has not been checked against a copy that counts.
 - **Issue:** #20670.
 
 ### Lee's implicit function theorem for a transverse intersection point, over a topological parameter
@@ -4585,8 +4594,8 @@ Palais1960.
   (same file) gives the $C^n$ solution together with both forms of its
   derivative at the base point.
 - **Compared with:** for the implicit function theorem in Banach spaces,
-  what is generally known of it, as the entry above says; [Dieudonne1960]
-  was not read in a copy that counts. Issues #20729 and #20741 only cite
+  what is generally known of it; [Dieudonne1960] was not read in a copy
+  that counts, and the entry above says where its account of it came from. Issues #20729 and #20741 only cite
   [Lee2013], Theorem C.40, and [Pardon2016], §9.2, without describing
   them; the description of Lee's theorem and of its use by Pardon above is
   from general knowledge. No copy of [Lee2013] or of [Pardon2016] was read
