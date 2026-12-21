@@ -51,11 +51,14 @@ broken trajectory too; and they are determined by their points on a set of level
 interval between two critical points of `w₀`. These are the cases of the negative gradient flow
 of `Flow.eventually_brokenTrajectoryLevelPoint_eq_imp`,
 `Flow.eventually_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet` and
-`Flow.eventually_eq_of_forall_brokenTrajectoryLevelPoint_eq`. Tau Ceti proves the cases of one
-and two breaks for an adapted Morse–Smale pseudo-gradient, in
-`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.exists_isOpen_forall_morseLevelPoint_mem` and
-`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.eq_of_morseLevelPoint_eq_corner`
-(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Face/`).
+`Flow.eventually_eq_of_forall_brokenTrajectoryLevelPoint_eq`. Tau Ceti proves these facts, for
+any number of breaks, for the flow of an adapted pseudo-gradient of a Morse function, the first
+and the last under the Morse–Smale condition: in the namespace `TauCeti.IsAdaptedPseudoGradient`,
+`IsMorseSmale.eventually_forall_mem_range_imp_mem_range_morseBrokenTrajectorySpaceComp`,
+`exists_morseLevelPoint_mem_of_forall_mem_range`, `eq_of_forall_morseLevelPoint_eq` and
+`IsMorseSmale.exists_isOpen_injOn_morseLevelPoint`
+(`TauCeti/Geometry/Manifold/Morse/Stable/Broken/Face/Breaks.lean`). The negative gradient flow
+here need not be adapted to Morse charts or satisfy the Morse–Smale condition.
 
 ## Main results
 
