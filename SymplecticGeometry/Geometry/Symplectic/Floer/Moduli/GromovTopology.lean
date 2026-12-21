@@ -217,7 +217,7 @@ theorem three_le_card (x : MarkedTrajectory σ p q r) : 3 ≤ Fintype.card (Fin 
 /-- A marked trajectory has at least one extra mark: a stable tree of spheres has at least three
 marks. -/
 theorem one_le (x : MarkedTrajectory σ p q r) : 1 ≤ r := by
-  have h := x.markedDomain.three_le_card_of_isStable x.isStable_markedDomain
+  have h := x.three_le_card
   simp only [Fintype.card_sum, Fintype.card_fin] at h
   omega
 
@@ -300,15 +300,14 @@ theorem continuous_toCurve : Continuous x.toCurve :=
 /-- **The range of `toCurve`** is the fibre of the universal curve over the point of the marked
 domain. -/
 theorem range_toCurve : range x.toCurve =
-    proj (x.markedDomain.three_le_card_of_isStable x.isStable_markedDomain) ⁻¹'
-      {x.markedDomain.toModuli x.isStable_markedDomain} := by
+    proj x.three_le_card ⁻¹' {x.markedDomain.toModuli x.isStable_markedDomain} := by
   rw [toCurve_eq_comp, range_comp, (TreeCurve.fiberHomeomorph _).range_coe, image_univ,
     Subtype.range_coe]
 
 /-- Every point in the range of `toCurve` lies over the point of the marked domain. -/
 @[simp]
 theorem proj_toCurve (z : GluedCurve x.domain.data) :
-    proj (x.markedDomain.three_le_card_of_isStable x.isStable_markedDomain) (x.toCurve z) =
+    proj x.three_le_card (x.toCurve z) =
       x.markedDomain.toModuli x.isStable_markedDomain :=
   (TreeCurve.fiberHomeomorph x.isStable_markedDomain z).property
 
