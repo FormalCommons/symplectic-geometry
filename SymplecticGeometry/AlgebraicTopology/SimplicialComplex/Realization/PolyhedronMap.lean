@@ -29,6 +29,8 @@ inclusion of the polyhedron of `P` into that of `Q`.
   `P.map f ≤ P'`, the realization of `f` maps the polyhedron of `P` into that of `P'`.
 * `PreAbstractSimplicialComplex.SimplicialMap.polyhedronMap_id`: the map of polyhedra of the
   identity is the inclusion of polyhedra.
+* `PreAbstractSimplicialComplex.SimplicialMap.polyhedronMap_comp`: the map of polyhedra of a
+  composite of simplicial maps is the composite of their maps of polyhedra.
 -/
 
 public section
@@ -68,15 +70,26 @@ theorem coe_polyhedronMap_apply (h : P.map f ≤ P') (x : realizationPolyhedron 
 
 /-- For `P ≤ Q`, the map of polyhedra of the identity of `K` is the inclusion of the polyhedron of
 `P` into that of `Q`. -/
-theorem polyhedronMap_id [DecidableEq ι] {Q : PreAbstractSimplicialComplex ι}
-    (hid : P.map (SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤ Q) (h : P ≤ Q) :
-    (SimplicialMap.id K.toPreAbstractSimplicialComplex).polyhedronMap hid =
+theorem polyhedronMap_id [DecidableEq ι] {Q : PreAbstractSimplicialComplex ι} (h : P ≤ Q) :
+    (SimplicialMap.id K.toPreAbstractSimplicialComplex).polyhedronMap
+        (by rwa [coe_id, PreAbstractSimplicialComplex.map_id]) =
       ContinuousMap.inclusion (s := realizationPolyhedron K P)
         (t := realizationPolyhedron K Q)
         (realizationPolyhedron_mono h) := by
   ext x : 2
   rw [coe_polyhedronMap_apply, realizationMap_id, ContinuousMap.id_apply,
     ContinuousMap.inclusion_apply]
+
+/-- For simplicial maps `f : K → K'` and `g : K' → K''`, the map of polyhedra of `g ∘ f` is the
+composite of the maps of polyhedra of `f` and `g`. -/
+theorem polyhedronMap_comp {μ : Type*} [DecidableEq μ] {K'' : AbstractSimplicialComplex μ}
+    {P'' : PreAbstractSimplicialComplex μ}
+    (g : SimplicialMap K'.toPreAbstractSimplicialComplex K''.toPreAbstractSimplicialComplex)
+    (hf : P.map f ≤ P') (hg : P'.map g ≤ P'') (hgf : P.map (g.comp f) ≤ P'') :
+    (g.comp f).polyhedronMap hgf = (g.polyhedronMap hg).comp (f.polyhedronMap hf) := by
+  ext x : 2
+  rw [coe_polyhedronMap_apply, realizationMap_comp, ContinuousMap.comp_apply,
+    ContinuousMap.comp_apply, coe_polyhedronMap_apply, coe_polyhedronMap_apply]
 
 end PreAbstractSimplicialComplex.SimplicialMap
 
