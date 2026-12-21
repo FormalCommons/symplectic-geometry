@@ -428,6 +428,19 @@ theorem ofHom_restrictModelWithCornersInterior_comp_inclusion' {M N : Type u}
         Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M) ≫ TopCat.ofHom f :=
   rfl
 
+open CategoryTheory in
+/-- For a continuous map `f : M → N` that is a local homeomorphism between spaces charted with
+corners on finite-dimensional spaces of the same dimension, the restriction of `f` to the
+interiors followed by the inclusion `ContinuousMap.subtypeVal` of the interior of `N` is the
+inclusion of the interior of `M` followed by `f`, as morphisms of topological spaces. -/
+theorem ofHom_restrictModelWithCornersInterior_comp_subtypeVal {M N : Type u}
+    [TopologicalSpace M] [TopologicalSpace N] [ChartedSpace H M] [ChartedSpace H' N]
+    {f : C(M, N)} (hf : IsLocalHomeomorph f) (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    TopCat.ofHom (hf.restrictModelWithCornersInterior I I' hEE') ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior N)) =
+      TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)) ≫ TopCat.ofHom f :=
+  rfl
+
 end IsLocalHomeomorph
 
 namespace Homeomorph

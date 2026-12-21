@@ -1039,23 +1039,21 @@ def orientationSheafInteriorStalkIso (x : I.interior M) :
       TauCeti.localHomology (ModuleCat.of k k) ({x} : Set (I.interior M)) (Module.finrank ℝ E) :=
   haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
   TopCat.Presheaf.stalkPushforwardIso
-      (Opens.isOpenEmbedding (X := TopCat.of M)
-        (I.interiorOpens M)).isInducing
+      (TopCat.isInducing_ofHom_subtypeVal (I.interior M))
       ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
         (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E)).presheaf x ≪≫
     orientationKSheafStalkIso k (I.interior M) x
 
 /-- The isomorphism `orientationSheafInteriorStalkIso` is the comparison of stalks along the
 inclusion `M° → M`, followed by `orientationKSheafStalkIso` for `M°`, after an `eqToIso` from the
-stalk to that of the pushforward (`orientationSheaf_eq_pushforward_inclusion'`). -/
+stalk to that of the pushforward (`orientationSheaf_def`). -/
 theorem orientationSheafInteriorStalkIso_def (x : I.interior M) :
     haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
     orientationSheafInteriorStalkIso k M I x =
       eqToIso (congrArg (fun F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of M) ↦
-          F.presheaf.stalk x.val) (orientationSheaf_eq_pushforward_inclusion' k M I)) ≪≫
+          F.presheaf.stalk x.val) (orientationSheaf_def k M I)) ≪≫
         TopCat.Presheaf.stalkPushforwardIso
-          (Opens.isOpenEmbedding (X := TopCat.of M)
-            (I.interiorOpens M)).isInducing
+          (TopCat.isInducing_ofHom_subtypeVal (I.interior M))
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
             (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E)).presheaf x ≪≫
         orientationKSheafStalkIso k (I.interior M) x :=

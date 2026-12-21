@@ -67,7 +67,9 @@ of the sections of `G` over `f(O) ∩ V`
 (`TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`). The same holds for the
 square of an open `W` that is equal to `U` without being that term, such as the interior of a
 manifold with corners, and of a restriction `W → V` of `f`
-(`TopologicalSpace.Opens.isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph_of_eq`).
+(`TopologicalSpace.Opens.isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph_of_eq`),
+and for open subsets with their inclusions `ContinuousMap.subtypeVal`
+(`IsOpen.isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph`).
 
 For the square `𝟙 Y' ≫ i = i ≫ 𝟙 Y`, with identities as the two vertical maps, the base change
 morphism `(𝟙 Y)^* i_* G ⟶ i_* (𝟙 Y')^* G` is the isomorphism `(𝟙 Y)^* ≅ 𝟭` at `i_* G` followed
@@ -721,5 +723,33 @@ theorem pullbackPushforwardBaseChangeIso_comp_hom_app {f : X ⟶ Y} {g : Y ⟶ Z
   exact pullbackPushforwardBaseChange_comp_app A f g W G
 
 end TopologicalSpace.Opens
+
+namespace IsOpen
+
+variable (A : Type u) [Category.{v} A] {FA : A → A → Type*} {CA : A → Type v}
+  [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)] [ConcreteCategory.{v} A FA] [HasColimits A]
+  [HasLimits A] [PreservesLimits (CategoryTheory.forget A)]
+  [PreservesFilteredColimits (CategoryTheory.forget A)]
+  [(CategoryTheory.forget A).ReflectsIsomorphisms] {X Y : TopCat.{v}}
+
+/-- For a local homeomorphism `f : X ⟶ Y`, an open subset `V` of `Y`, a subset `W` of `X` equal
+to the preimage `f⁻¹ V`, and a map `f' : W ⟶ V` with `f' ≫ j_V = j_W ≫ f`, where `j_V` and `j_W`
+are the inclusions `ContinuousMap.subtypeVal` of the subsets, the base change morphism
+`f^* (j_V)_* G ⟶ (j_W)_* f'^* G` of this square is an isomorphism. This is
+`TopologicalSpace.Opens.isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph_of_eq` for
+subsets and their inclusions as subtypes, in place of open sets and `Opens.inclusion'`. -/
+theorem isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph {f : X ⟶ Y}
+    (hf : IsLocalHomeomorph f) {V : Set Y} (hV : IsOpen V) {W : Set X} (hW : f ⁻¹' V = W)
+    {f' : TopCat.of W ⟶ TopCat.of V}
+    (h : f' ≫ TopCat.ofHom (ContinuousMap.subtypeVal V) =
+      TopCat.ofHom (ContinuousMap.subtypeVal W) ≫ f)
+    (G : (TopCat.of V).Sheaf A) :
+    IsIso ((TopCat.Sheaf.pullbackPushforwardBaseChange A h).app G) :=
+  -- for the open sets `V` and `W`, `Opens.inclusion'` is `ContinuousMap.subtypeVal` and the
+  -- spaces `TopCat.of` of the open sets are those of the subsets, by definition
+  Opens.isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph_of_eq A hf
+    (V := ⟨V, hV⟩) (W := ⟨W, hW ▸ hV.preimage f.hom.continuous⟩) (Opens.ext hW) h G
+
+end IsOpen
 
 end
