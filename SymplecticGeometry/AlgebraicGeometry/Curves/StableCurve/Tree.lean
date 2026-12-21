@@ -259,6 +259,13 @@ theorem isClosedEmbedding_mk_sigmaMk (w : C.V) :
   NodalGluing.isClosedEmbedding_mk_sigmaMk (d := C.data) w fun f h ↦
     h ▸ (data_fst_ne_data_snd f).symm
 
+/-- The glued curve of a tree of spheres has two distinct points: those of `0` and `∞` on the
+sphere of any component. Being connected and `T1`, it is then a perfect space, in which the
+complement of a finite set is dense. -/
+instance : Nontrivial (GluedCurve C.data) := by
+  obtain ⟨w⟩ := (inferInstance : Nonempty C.V)
+  exact ⟨⟨_, _, (C.isClosedEmbedding_mk_sigmaMk w).injective.ne (OnePoint.coe_ne_infty (0 : ℂ))⟩⟩
+
 /-- No sphere of a tree of spheres collapses to a single point in its glued curve. -/
 theorem not_forall_mk_sigmaMk_eq (w : C.V) (x : GluedCurve C.data) :
     ¬ ∀ z : OnePoint ℂ, (Quotient.mk _ ⟨w, z⟩ : GluedCurve C.data) = x := fun h ↦
