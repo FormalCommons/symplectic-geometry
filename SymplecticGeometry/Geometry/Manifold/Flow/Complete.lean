@@ -249,7 +249,7 @@ theorem of_forall_exists_isCompact [CompleteSpace E] {v w : (x : M) → TangentS
   -- The flow of `v`, as a function of time and initial point, is continuous.
   have hΦ : Continuous fun p : ℝ × M ↦ flowOf v p.1 p.2 := by
     rw [flowOf_eq_globalFlow hvd hv]
-    exact (globalFlow v hvd hv).continuous continuous_fst continuous_snd
+    exact (globalFlow v hvd hv).cont'
   -- The trajectories of `v` are global integral curves.
   have hδ (y : M) : IsMIntegralCurve (fun s ↦ flowOf v s y) v := hv.isMIntegralCurve_flowOf hvd y
   have hγ := isMIntegralCurveOn_maximalIntegralCurve (x := x) hwd

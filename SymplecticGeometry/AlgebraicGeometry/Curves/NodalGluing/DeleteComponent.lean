@@ -13,6 +13,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Graph.Serre.Leaf
+import SymplecticGeometry.Data.Sigma.Basic
 
 /-!
 # The Serre graph of a curve with a component deleted
@@ -57,7 +58,7 @@ variable {ι Flag : Type*} {X : ι → Type*} (d : FlagPairData ι Flag X) (v : 
 The types of the two sides agree only up to unfolding membership in `{v}ᶜ`, so this transports
 the `restrict` theorems by `▸`; after `rw` or `simp` with it the `restrict` lemmas do not apply. -/
 private theorem FlagPairData.deleteComponent_eq_restrict : d.deleteComponent v = d.restrict {v}ᶜ :=
-  FlagPairData.ext fun p ↦ (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id)
+  FlagPairData.ext fun p ↦ Sigma.map_val_injective
     ((sigmaMap_flagPoint_deleteComponent p).trans
       (sigmaMap_flagPoint_restrict (d := d) (S := {v}ᶜ) p).symm)
 
