@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 
@@ -37,7 +38,8 @@ curve; here the curve moves along the base of the first chart.
   and an `r'`-tuple of points of the smooth locus over `b`, pairwise distinct and off the
   distinguished marks.
 * `SymplecticGeometry.CurveChart.fibreWithMarks c b y hy`: the curve over `b` with its
-  distinguished marks, and with the points over the `y k` as its auxiliary marks.
+  distinguished marks, and with the points over the `y k` as its auxiliary marks
+  (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.withAuxiliary`).
 * `SymplecticGeometry.CurveChart.Transition c c' b₀ y₀ h₀ b'₀ ψ₀`: a transition from the first
   chart to the second, near `(b₀, y₀)`, through an arrow `ψ₀` from `c.fibreWithMarks b₀ y₀ h₀` to
   `c'.fibre b'₀`.
@@ -180,35 +182,32 @@ theorem proj_incl_of_mem_newMarkPositions (k : Fin r') :
     c.family.proj (c.family.incl (y k)) = b :=
   (c.mem_newMarkPositions_iff.mp hy).1 k
 
+include hy in
+/-- **The points over a position of new marks can replace the auxiliary marks of the fibre**:
+for a position `(b, y)` of new marks, the points of the normalization over the `y k` are pairwise
+distinct, and none is a flag point or a distinguished mark of `c.fibre b`. -/
+theorem fibrePoint_mem_auxiliaryPositions :
+    (fun k ↦ c.fibrePoint b (y k) (proj_incl_of_mem_newMarkPositions hy k)) ∈
+      (c.fibre b).marking.auxiliaryPositions :=
+  Marking.mem_auxiliaryPositions_iff.mpr
+    ⟨fun _ _ h ↦ (c.mem_newMarkPositions_iff.mp hy).2.1 ((c.fibrePoint_inj b _ _).mp h),
+      fun k ↦ ⟨c.fibrePoint_notMem_flagPointSet b _, fun a ↦
+        c.fibrePoint_ne_point b _ (.inl a) ((c.mem_newMarkPositions_iff.mp hy).2.2 k a)⟩⟩
+
 variable (c b y) in
 /-- **A fibre with new marks.** For a position `(b, y)` of new marks, the nodal curve of
 `c.fibre b` with its distinguished marks, its auxiliary marks forgotten, and the point of the
-normalization over `y k` as the auxiliary mark `k`: the new marks of `Marking.sumElim` added to
-the distinguished marks, as in `Marking.withAuxiliary`. -/
+normalization over `y k` as the auxiliary mark `k` (`AuxiliaryMarkedCurve.withAuxiliary`). -/
 @[expose]
 def fibreWithMarks (hy : (b, y) ∈ c.newMarkPositions r') :
     AuxiliaryMarkedCurve 𝓘(ℂ) ∞ (Fin n) (Fin r') :=
-  { c.fibre b with
-    marking := ((c.fibre b).marking.reindex .inl).sumElim
-      (fun k ↦ c.fibrePoint b (y k) (proj_incl_of_mem_newMarkPositions hy k))
-      (fun _ _ h ↦ (c.mem_newMarkPositions_iff.mp hy).2.1 ((c.fibrePoint_inj b _ _).mp h))
-      fun k ↦ ⟨c.fibrePoint_notMem_flagPointSet b _, fun a ↦ by
-        simpa only [Marking.point_reindex, Function.Embedding.inl_apply] using
-          c.fibrePoint_ne_point b _ (.inl a) ((c.mem_newMarkPositions_iff.mp hy).2.2 k a)⟩ }
+  (c.fibre b).withAuxiliary _ (fibrePoint_mem_auxiliaryPositions hy)
 
-/-- The distinguished marks of a fibre with new marks are those of the fibre. -/
-@[simp]
-theorem point_fibreWithMarks_inl (a : Fin n) :
-    (c.fibreWithMarks b y hy).marking.point (.inl a) = (c.fibre b).marking.point (.inl a) :=
-  (Marking.point_sumElim_inl ..).trans (Marking.point_reindex ..)
-
-/-- The auxiliary mark `k` of a fibre with new marks is the point of the normalization over
-`y k`. -/
-@[simp]
-theorem point_fibreWithMarks_inr (k : Fin r') :
-    (c.fibreWithMarks b y hy).marking.point (.inr k) =
-      c.fibrePoint b (y k) (proj_incl_of_mem_newMarkPositions hy k) :=
-  Marking.point_sumElim_inr ..
+/-- A fibre with new marks is the fibre with its auxiliary marks replaced by the points of the
+normalization over the new marks. -/
+theorem fibreWithMarks_def :
+    c.fibreWithMarks b y hy = (c.fibre b).withAuxiliary _ (fibrePoint_mem_auxiliaryPositions hy) :=
+  (rfl)
 
 variable (c b) in
 /-- **Marking the curve over `b` by the chart's own auxiliary marks gives it back.** -/
@@ -216,14 +215,10 @@ variable (c b) in
 theorem fibreWithMarks_markSection_inr :
     c.fibreWithMarks b (fun j ↦ c.markSection (.inr j) b)
       (c.markSection_inr_mem_newMarkPositions b) = c.fibre b := by
-  have h : (c.fibreWithMarks b _ (c.markSection_inr_mem_newMarkPositions b)).marking =
-      (c.fibre b).marking :=
-    Marking.ext fun l ↦ by
-      cases l with
-      | inl a => exact point_fibreWithMarks_inl _ a
-      | inr j => exact (point_fibreWithMarks_inr _ j).trans (c.fibrePoint_markSection b _)
-  simp only [fibreWithMarks] at h ⊢
-  rw [h]
+  have h : (fun j : Fin r ↦ c.fibrePoint b (c.markSection (.inr j) b)
+      (c.proj_incl_markSection _ b)) = (c.fibre b).marking.point ∘ Sum.inr :=
+    funext fun j ↦ c.fibrePoint_markSection b (.inr j)
+  simp only [fibreWithMarks_def, h, AuxiliaryMarkedCurve.withAuxiliary_point_comp_inr]
 
 /-! ### Transitions -/
 
