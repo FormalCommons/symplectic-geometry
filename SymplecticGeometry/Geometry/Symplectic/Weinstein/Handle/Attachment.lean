@@ -254,10 +254,9 @@ theorem exists_pos_forall_lt_flow_apply {a b : ℝ} (hg : Continuous g)
   -- uniformly on the compact level.
   obtain ⟨ε, hε, h⟩ := (hW.isCompact_preimage_zero hg ha hgb).exists_pos_forall_norm_lt
     (Q := fun s y ↦ a < f (hW.flow s y)) fun y hy ↦
-      (hW.isGeneralizedMorse.contMDiff.continuous.comp
-        (hW.flow.continuous continuous_fst continuous_snd)).continuousAt.eventually
+      (hW.isGeneralizedMorse.contMDiff.continuous.comp hW.flow.cont').continuousAt.eventually
         (lt_mem_nhds (by
-          simpa only [Function.comp_apply, Flow.map_zero_apply] using
+          simpa only [Function.comp_apply, Function.uncurry_apply_pair, Flow.map_zero_apply] using
             not_le.1 fun h ↦ (ha h : g y < 0).ne hy))
   -- For later times, `f` increases along the orbit.
   refine ⟨ε / 2, half_pos hε, fun y hy s hs ↦ (h ?_ y hy).trans_le (hW.monotone_comp_flow y hs)⟩

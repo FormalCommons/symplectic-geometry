@@ -105,8 +105,8 @@ theorem exists_flow_apply_eq_sub_diff (hf : ContMDiff I 𝓘(ℝ) ∞ f)
   have hmaps := φ.isForwardInvariant_compl_of_forall_frontier_lt hanti hW
   -- After a time at which its orbit is in `U`, the orbit of `x` stays in `U` for a while.
   have hnear : ∀ x u, φ u x ∈ U → ∃ v, u < v ∧ ∀ s ∈ Ico u v, φ s x ∈ U := fun x u hu ↦
-    exists_Ico_subset_of_mem_nhds ((hU.preimage (φ.continuous continuous_id
-      continuous_const)).mem_nhds hu) ⟨u + 1, by linarith⟩
+    exists_Ico_subset_of_mem_nhds ((hU.preimage (φ.continuous_eval_const x)).mem_nhds hu)
+      ⟨u + 1, by linarith⟩
   refine ⟨φ, hφs, hanti, hmaps, fun x t hxW hxa hxb ht ↦ ?_, fun x t hxW ht hxt hxb ↦ ?_⟩
   · obtain ⟨v, hv, hvU⟩ := hnear x 0 (by rw [φ.map_zero_apply]; exact hKU ⟨⟨hxa, hxb⟩, hxW⟩)
     have hs : 0 < min (v / 2) t := lt_min (by linarith) ht
