@@ -181,23 +181,22 @@ theorem localHomologyMap_productChartInteriorSlice (h : IsNormalCoordinate I I' 
     (hx : ((y : C) : T) ∈ e.source) (hxT : ((y : C) : T) ∈ I.interior T) :
     letI := h.chartedSpace
     haveI : Nonempty C := ⟨y⟩
-    ∀ (h₁ : ((ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal (I'.interior C))) ⁻¹'
-        {((0 : F), (y : C))} ⊆ {((0 : F), y)}),
-      localHomologyMap (ModuleCat.of k k) (productChartInteriorSlice h he)
-          (productChartInteriorSlice_preimage_singleton h he y hx hxT) (finrank ℝ E) =
-        (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-            (productChartInteriorSource h he).isOpenEmbedding'
-            ⟨((0 : F), y), mk_zero_mem_productChartInteriorSource h he y
-              ((h.mem_interiorSliceSource_iff y).2 hx)⟩ (finrank ℝ E)).hom ≫
-          localHomologyMap (ModuleCat.of k k)
-            ((ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal (I'.interior C))) h₁
-            (finrank ℝ E) ≫
-          eqToHom (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), (y : C))} : Set (F × C)))
-            (he.finrank_eq_add hx)) ≫
-          (he.localHomologyProductChartIso k y hx hxT).hom := by
+    localHomologyMap (ModuleCat.of k k) (productChartInteriorSlice h he)
+        (productChartInteriorSlice_preimage_singleton h he y hx hxT) (finrank ℝ E) =
+      (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+          (productChartInteriorSource h he).isOpenEmbedding'
+          ⟨((0 : F), y), mk_zero_mem_productChartInteriorSource h he y
+            ((h.mem_interiorSliceSource_iff y).2 hx)⟩ (finrank ℝ E)).hom ≫
+        localHomologyMap (ModuleCat.of k k)
+          ((ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal (I'.interior C)))
+          (S := {((0 : F), y)}) (T := {((0 : F), (y : C))})
+          (by simp [Set.subset_def, Prod.ext_iff, Subtype.ext_iff])
+          (finrank ℝ E) ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), (y : C))} : Set (F × C)))
+          (he.finrank_eq_add hx)) ≫
+        (he.localHomologyProductChartIso k y hx hxT).hom := by
   let := h.chartedSpace
   have : Nonempty C := ⟨y⟩
-  intro h₁
   -- the map `W' → W` induced by `id × Subtype.val`
   let f : C(productChartInteriorSource h he, he.productChart.source) :=
     ⟨fun p ↦ ⟨((p : F × I'.interior C).1, ((p : F × I'.interior C).2 : C)),
@@ -205,7 +204,9 @@ theorem localHomologyMap_productChartInteriorSlice (h : IsNormalCoordinate I I' 
   have hf : f ⁻¹' {⟨((0 : F), y), he.mk_zero_mem_productChart_source_iff.2 ⟨hx, hxT⟩⟩} ⊆
       {⟨((0 : F), y), mk_zero_mem_productChartInteriorSource h he y
         ((h.mem_interiorSliceSource_iff y).2 hx)⟩} := fun p hp ↦
-    Subtype.ext (h₁ (congrArg Subtype.val (mem_singleton_iff.1 (mem_preimage.1 hp)) :))
+    -- `f p = (0, y)` gives both coordinates of `p`
+    Subtype.ext (Prod.ext (congrArg (fun q ↦ q.val.1) (mem_singleton_iff.1 hp))
+      (Subtype.ext (congrArg (fun q ↦ q.val.2) (mem_singleton_iff.1 hp))))
   rw [localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_assoc (ModuleCat.of k k) _
       he.productChart.open_source.isOpenEmbedding_subtypeVal _ _ (f := f) (fun _ ↦ rfl) hf,
     he.localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom k y hx hxT,
@@ -554,16 +555,14 @@ theorem orientationSheafStalkEquiv_productChartInteriorSlice [T2Space T]
   let := h.chartedSpace
   have : Nonempty C := ⟨y⟩
   intro l c
-  have h₁ : ((ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal (I'.interior C))) ⁻¹'
-      {((0 : F), (y : C))} ⊆ {((0 : F), y)} :=
-    Set.preimage_prodMap_singleton_subset (fun _ h ↦ h)
-      fun _ h ↦ Subtype.ext (Set.mem_singleton_iff.1 h)
-  have hmap := he.localHomologyMap_productChartInteriorSlice k h y hx hxT h₁
+  have hmap := he.localHomologyMap_productChartInteriorSlice k h y hx hxT
   have hcross := LinearMap.congr_fun
     (localHomologyMap_subtypeVal_comp_orientationLineCross k F (I'.interior C) y (finrank ℝ E'))
     (l ⊗ₜ c)
   have hdeg := (eqToHom_naturality (fun d ↦ localHomologyMap (ModuleCat.of k k)
-    ((ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal (I'.interior C))) h₁ d)
+    ((ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal (I'.interior C)))
+    (S := {((0 : F), y)}) (T := {((0 : F), (y : C))})
+    (by simp [Set.subset_def, Prod.ext_iff, Subtype.ext_iff]) d)
     (he.finrank_eq_add hx).symm).symm
   rw [orientationSheafStalkEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
     Iso.toLinearEquiv_apply, Iso.trans_hom, Iso.symm_hom, ConcreteCategory.comp_apply,
