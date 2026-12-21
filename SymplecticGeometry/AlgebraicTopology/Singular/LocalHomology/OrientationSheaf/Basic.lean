@@ -134,13 +134,17 @@ sheaf that `orientationSheaf k M I` pushes forward is locally constant.
 
 For any model with corners `I`, the orientation sheaf `orientationSheaf k M I` is itself
 locally constant with value `k`: this is `SymplecticGeometry.orientationSheaf_isLocallyConstant`.
-Take a chart `e` with source `U`, and let `W = U ∩ M°`. The restriction to `W` of the sheaf
-that `orientationSheaf k M I` pushes forward is the sheaf of the orientation K-sheaf of `W`
-(`orientationSheafRestrictIso`). Tau Ceti's chart of the interior
+For a point `x`, let `U` be the source of the chart at `x` and `W = U ∩ M°`.
+`SymplecticGeometry.orientationSheafRestrictChartSourceIso` identifies the restriction to `W` of
+the sheaf that `orientationSheaf k M I` pushes forward with the constant sheaf `k` on `W`. It
+composes three isomorphisms: that restriction is the sheaf of the orientation K-sheaf of `W`
+(`orientationSheafRestrictIso`); Tau Ceti's chart of the interior
 `OpenPartialHomeomorph.interiorExtend` embeds `W` openly in `E`, so that sheaf is the sheaf of
-locally constant functions on `W` (`orientationSheafIsoOfIsOpenEmbedding`), the constant sheaf.
-The pushforward from `M°` of a sheaf that is constant on such traces `U ∩ M°` is locally
-constant (`ModelWithCorners.isLocallyConstantIn_pushforward_interior`).
+locally constant functions on `W` (`orientationSheafIsoOfIsOpenEmbedding`); and these form the
+constant sheaf (`TopCat.constantSheafIsoLocallyConstantModuleCat`). The pushforward from `M°` of
+a sheaf that is constant on such traces `U ∩ M°` is locally constant
+(`ModelWithCorners.isLocallyConstantIn_pushforward_interior`), and
+`orientationSheaf_isLocallyConstant` follows from the two.
 
 Tau Ceti's orientation local
 system `ModelWithCorners.orientationLocalSystem` is built from the same local homology groups of
