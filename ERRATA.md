@@ -3387,10 +3387,37 @@ Palais1960.
   the regular locus is not open, and two such charts make the product
   charts fail near a regular point as well.
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
-  arXiv:1309.2370; its Definition 9.2.1 (iv) through the plan's item
-  `KS994` *Thickened moduli spaces of stable maps — definition* and
-  #21934, not read for this change.
+  arXiv:1309.2370 (the LaTeX source of its last version, of May 2016),
+  Definition 9.2.1 (iv), Proposition 9.2.6, Theorem 9.2.10 and the setup
+  of Appendix B: the source's base of a datum is a manifold with a finite
+  group whose quotient is identified, as orbifolds, with an open subset of
+  $\overline{\mathcal M}_{g,n+r}/S_r$, its proposition is stated for all
+  finite sets of such data, and its appendix moves the marks through the
+  étale map of that base to the Deligne–Mumford space.
 - **Issue:** #17340, #21934.
+
+### The Gromov–Witten atlas depends on a family of charts
+
+- **Kind:** `difference`.
+- **Where:** `3Q19D` *Implicit atlas on the space of stable maps*,
+  statement `ACZV4@1`; [Pardon2016], Definition 9.2.1 and Theorem
+  9.2.10.
+- **Difference:** the source indexes its atlas by all thickening data, so
+  the index set, the atlas and the Gromov–Witten invariant involve no
+  choice, and the plan relies on this for a single class. The design of
+  *Gromov–Witten atlas* states `atlas`, `atlasWithBoundary` and the
+  class for a family `𝒰` of charts that the milestone theorems take as
+  an argument, with the hypotheses `IsUnfoldingCover 𝒰` and
+  `GluingHypothesis 𝒰` (entry *The gluing proposition for stable maps is
+  a hypothesis*). The library cannot define the source's family of
+  orbifold charts, since the Deligne–Mumford spaces are a hypothesis
+  (entry *The Deligne–Mumford spaces are a hypothesis*). For that family
+  the index type is the source's index set; for another family the
+  hypotheses may hold too, and nothing in the design shows that two such
+  families give the same class. Independence of `𝒰` is not stated.
+- **Compared with:** [Pardon2016], read in the arXiv e-print of
+  arXiv:1309.2370, Definition 9.2.1 and Theorem 9.2.10.
+- **Issue:** #21934.
 
 ### The Gromov–Witten class is a functional on Čech cohomology
 

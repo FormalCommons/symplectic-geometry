@@ -95,8 +95,11 @@ arXiv:1309.2370 (the LaTeX source of its last version, of May 2016).
   set. In Lean a thickening datum is a structure whose fields include
   types in `Type`, so the index type $A^{\rm GW}$ lives in `Type 1`; Tau
   Ceti's `TauCeti.ImplicitAtlas` takes an index type in any universe. No
-  rigidifying data are needed, and the index type is still defined without
-  choices, so the atlas is canonical in the plan's sense.
+  rigidifying data are needed. The index type, the atlas and the class do
+  depend on the family of charts `𝒰` that they take (*Which charts*).
+  For Pardon's orbifold charts the index type is the plan's index set;
+  that the atlas and the class do not depend on `𝒰` is not stated.
+  ERRATA entry: *The Gromov–Witten atlas depends on a family of charts*.
 
 ## Decisions
 
@@ -266,9 +269,10 @@ Pardon's in general.
   `z` reaches the node as `x` varies; Pardon has it from the universal
   curve. A `CurveChart` need not have
   unfoldings: pulled back along a smooth homeomorphism of its base whose
-  inverse is not smooth, a chart is still a chart, and has none where the
-  inverse fails to be smooth. A chart with an unfolding at every point of
-  its base satisfies the predicate `CurveChart.HasUnfoldings c`, and
+  inverse is not smooth, a chart is still a chart, and need not have one
+  where the inverse fails to be smooth. A chart with an unfolding at
+  every point of its base satisfies the predicate
+  `CurveChart.HasUnfoldings c`, and
   `DeligneMumfordHypothesis g n` asks for it only of the charts that its
   covering clause gives: `exists_hasUnfoldings_classify_eq` gives, for every curve, a
   chart through it with `HasUnfoldings`. Pardon has this from the
