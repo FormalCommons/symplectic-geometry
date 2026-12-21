@@ -338,8 +338,8 @@ theorem pullbackPushforwardBaseChange_id {i : Y' ⟶ Y} (h : 𝟙 Y' ≫ i = i �
   ext G : 2
   apply ((pullbackPushforwardAdjunction A (𝟙 Y)).homEquiv _ _).injective
   refine (homEquiv_pullbackPushforwardBaseChange_app A h G).trans ?_
-  rw [Adjunction.homEquiv_unit]
-  set e' := Functor.sheafPullbackId' (Opens.mapId Y') A (Opens.grothendieckTopology Y')
+  rw [Adjunction.homEquiv_unit, ← pullbackId_def, ← pullbackId_def]
+  set e' := pullbackId A Y'
   -- the sheaf pullback `(𝟙 Y')^*` and Tau Ceti's `sheafPullback` of `Opens.map (𝟙 Y')` agree only
   -- by unfolding `TopCat.Sheaf.pullback`, so the rewrites below that meet both are `erw`
   rw [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app]
@@ -411,8 +411,9 @@ theorem pullbackPushforwardBaseChange_comp_app (h₁ : f' ≫ i = i' ≫ f) (h�
     (Ψ.hom.app G).hom.app (op ((Opens.map i').obj Wfg))
   -- the steps below are applied by `refine`, since the objects of the composites agree with those
   -- of the lemmas only by unfolding the pushforward
-  refine Eq.symm ((Category.assoc _ _ _).symm.trans ((eq_whisker
-    (pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv_app f g F W) _).trans
+  have e1 := pullbackPushforwardUnit_comp_app_comp_pullbackComp_inv_app f g F W
+  rw [pullbackComp_def] at e1
+  refine Eq.symm ((Category.assoc _ _ _).symm.trans ((eq_whisker e1 _).trans
     ((Category.assoc _ _ _).trans ?_)))
   refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker e2.symm _).trans
     (Category.assoc _ _ _)))).trans ?_
@@ -429,9 +430,10 @@ theorem pullbackPushforwardBaseChange_comp_app (h₁ : f' ≫ i = i' ≫ f) (h�
   refine (whisker_eq _ (whisker_eq _ ((Category.assoc _ _ _).symm.trans
     (eq_whisker (((pullback A f').obj H).presheaf.map_comp _ _).symm _)))).trans ?_
   refine (whisker_eq _ (whisker_eq _ ((Ψ.hom.app G).hom.naturality _))).trans ?_
+  have e3 := pullbackPushforwardUnit_comp_app f' g' G ((Opens.map k).obj W)
+  rw [pullbackComp_def] at e3
   refine ((Category.assoc _ _ _).symm.trans ((Category.assoc _ _ _).symm.trans
-    (eq_whisker ((Category.assoc _ _ _).trans
-      (pullbackPushforwardUnit_comp_app f' g' G ((Opens.map k).obj W)).symm) _))).trans ?_
+    (eq_whisker ((Category.assoc _ _ _).trans e3.symm) _))).trans ?_
   -- two restrictions of `Q` with the same source and target agree
   exact (Category.assoc _ _ _).trans (whisker_eq _ ((Q.presheaf.map_comp _ _).symm.trans
     (congrArg Q.presheaf.map (Quiver.Hom.unop_inj (Subsingleton.elim _ _)))))
