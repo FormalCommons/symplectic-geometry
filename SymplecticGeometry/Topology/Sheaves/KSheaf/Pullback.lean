@@ -57,9 +57,8 @@ This is the analogue, for injective maps, of the comparison for open embeddings
   open embeddings.
 * `TopCat.Sheaf.stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom`:
   on stalks at `x`, read through `TopCat.Sheaf.stalkPullbackIso` and `TopCat.KSheaf.sheafStalkIso`,
-  the component of the isomorphism at `G` is the map of `G` along `f({x}) = {f x}`.
-* `stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom_comp_map`:
-  the same, followed by the map of `G` back to `G({f x})`.
+  with `(f^* G)({x})` read as `G({f x})` (`TopCat.KSheaf.pullback_obj_obj_obj_singleton`), the
+  component of the isomorphism at `G` is the identity.
 * `stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_map_comp_inv_app`: for a
   morphism `α : f^* G ⟶ g^* H` of pulled-back K-sheaves, the morphism of sheaf pullbacks that it
   gives, on stalks at `x`, read in the same way, is the component of `α` on `{x}`.
@@ -152,6 +151,27 @@ theorem toPresheafPushforwardPullback_naturality {F' : KPresheaf C Y} (φ : F �
 
 end KPresheaf
 
+namespace KSheaf
+
+variable {C : Type u} [Category.{w} C] {X Y : TopCat.{w}} [T2Space X] [LocallyCompactSpace X]
+  [T2Space Y] {f : X ⟶ Y} (hf : Function.Injective f) (G : KSheaf C Y)
+
+/-- The value of the pulled-back K-sheaf `f^* G` on a point `{x}` is the value of `G` on the
+point `{f x}`. Through `eqToHom` of this equality, composites that pass from the values of `f^* G`
+to those of `G` have the same middle objects on both sides, so that `rw` can reassociate them. -/
+theorem pullback_obj_obj_obj_singleton (x : X) :
+    ((pullback f hf).obj G).obj.obj (op {x}) = G.obj.obj (op {f x}) := by
+  rw [pullback_obj_obj, KPresheaf.pullback_obj_obj, unop_op, Compacts.map_singleton]
+
+/-- `eqToHom` of `pullback_obj_obj_obj_singleton` is the map of `G` along `f({x}) = {f x}`. -/
+theorem eqToHom_pullback_obj_obj_obj_singleton (x : X) :
+    eqToHom (pullback_obj_obj_obj_singleton hf G x) =
+      G.obj.map (eqToHom (congrArg op (Compacts.map_singleton f.hom.continuous x))) := by
+  -- the two sides are `eqToHom`s of equal objects, written in two ways
+  exact (eqToHom_map _ _).symm
+
+end KSheaf
+
 namespace Sheaf
 
 variable {C : Type u} [Category.{w} C] {FC : C → C → Type*} {CC : C → Type w}
@@ -193,33 +213,37 @@ private lemma pullbackToSheafPullback_naturality {G G' : KSheaf C Y} (φ : G ⟶
 private lemma stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackToSheafPullback (x : X) :
     (stalkPullbackIso _ f ((sheafEquivKSheaf C Y).inverse.obj G) x).hom ≫
       (Presheaf.stalkFunctor C x).map (pullbackToSheafPullback hf G).hom ≫
-        (KSheaf.sheafStalkIso ((KSheaf.pullback f hf).obj G) x).hom =
-      (KSheaf.sheafStalkIso G (f x) ≪≫ G.obj.mapIso
-        (eqToIso (congrArg op (Compacts.map_singleton f.hom.continuous x).symm))).hom := by
-  rw [Iso.trans_hom]
+        (KSheaf.sheafStalkIso ((KSheaf.pullback f hf).obj G) x).hom ≫
+          eqToHom (KSheaf.pullback_obj_obj_obj_singleton hf G x) =
+      (KSheaf.sheafStalkIso G (f x)).hom := by
   refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
   rw [germ_stalkPullbackIso_hom_assoc, Presheaf.stalkFunctor_map_germ_assoc,
-    pullbackPushforwardUnit_app_comp_homEquiv_symm_app_assoc, KSheaf.germ_sheafStalkIso_hom]
-  -- `erw`: the target of the map of `G` along `f({x}) = {f x}` is `G(f({x}))`, which is the value
-  -- of `f^* G` on `{x}` only by unfolding `TopCat.KSheaf.pullback`
-  erw [KSheaf.germ_sheafStalkIso_hom_assoc]
-  -- the goal has the component of `toPushforwardPullback hf G`, whose underlying morphism is
-  -- `KPresheaf.toPresheafPushforwardPullback f G.obj` by `ObjectProperty.homMk`
-  exact (KPresheaf.toPresheafPushforwardPullback_app_kRestrict f G.obj U {x} _).trans
-    (G.obj.kRestrict_map _ _ _).symm
+    KSheaf.germ_sheafStalkIso_hom_assoc, KSheaf.germ_sheafStalkIso_hom,
+    KSheaf.eqToHom_pullback_obj_obj_obj_singleton]
+  -- the source of the component of the comparison is a value of the pushforward, and the target
+  -- of the component of `G` on `f({x})` is the source of the map of `G` along `f({x}) = {f x}`,
+  -- written as the value of `f^* G` on `{x}`: these agree only by unfolding, so the steps are
+  -- composed as terms
+  exact (pullbackPushforwardUnit_app_comp_homEquiv_symm_app_assoc f (toPushforwardPullback hf G) U
+    _).trans ((KPresheaf.toPresheafPushforwardPullback_app_kRestrict_assoc f G.obj U {x} _
+      _).trans (G.obj.kRestrict_map _ _ _))
 
 private lemma isIso_stalkFunctor_map_pullbackToSheafPullback (x : X) :
     IsIso ((Presheaf.stalkFunctor C x).map (pullbackToSheafPullback hf G).hom) := by
   have : IsIso ((stalkPullbackIso _ f ((sheafEquivKSheaf C Y).inverse.obj G) x).hom ≫
       (Presheaf.stalkFunctor C x).map (pullbackToSheafPullback hf G).hom ≫
-        (KSheaf.sheafStalkIso ((KSheaf.pullback f hf).obj G) x).hom) := by
+        (KSheaf.sheafStalkIso ((KSheaf.pullback f hf).obj G) x).hom ≫
+          eqToHom (KSheaf.pullback_obj_obj_obj_singleton hf G x)) := by
     rw [stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackToSheafPullback]
     exact Iso.isIso_hom _
   have := IsIso.of_isIso_comp_left
     (stalkPullbackIso _ f ((sheafEquivKSheaf C Y).inverse.obj G) x).hom
     ((Presheaf.stalkFunctor C x).map (pullbackToSheafPullback hf G).hom ≫
-      (KSheaf.sheafStalkIso ((KSheaf.pullback f hf).obj G) x).hom)
-  exact IsIso.of_isIso_comp_right _ (KSheaf.sheafStalkIso ((KSheaf.pullback f hf).obj G) x).hom
+      (KSheaf.sheafStalkIso ((KSheaf.pullback f hf).obj G) x).hom ≫
+        eqToHom (KSheaf.pullback_obj_obj_obj_singleton hf G x))
+  exact IsIso.of_isIso_comp_right _
+    ((KSheaf.sheafStalkIso ((KSheaf.pullback f hf).obj G) x).hom ≫
+      eqToHom (KSheaf.pullback_obj_obj_obj_singleton hf G x))
 
 private lemma isIso_pullbackToSheafPullback : IsIso (pullbackToSheafPullback hf G) := by
   have := isIso_stalkFunctor_map_pullbackToSheafPullback hf G
@@ -257,40 +281,23 @@ theorem sheafEquivKSheafInversePullbackIso_hom_app_kRestrict (U : Opens Y) (L : 
     _).trans (KPresheaf.toPresheafPushforwardPullback_app_kRestrict f G.obj U L hL)
 
 /-- `sheafEquivKSheafInversePullbackIso` on stalks. At a point `x`, read the stalk of the sheaf
-pullback as the stalk of the sheaf of `G` at `f x` (`TopCat.Sheaf.stalkPullbackIso`), and the
-stalks of the sheaves of `G` and `f^* G` as the values `G({f x})` and `(f^* G)({x}) = G(f({x}))`
-(`TopCat.KSheaf.sheafStalkIso`): the component at `G` is then the map of `G` along the equality
-`f({x}) = {f x}`. -/
+pullback as the stalk of the sheaf of `G` at `f x` (`TopCat.Sheaf.stalkPullbackIso`), the stalks
+of the sheaves of `G` and `f^* G` as the values `G({f x})` and `(f^* G)({x})`
+(`TopCat.KSheaf.sheafStalkIso`), and `(f^* G)({x})` as `G({f x})`
+(`TopCat.KSheaf.pullback_obj_obj_obj_singleton`): the component at `G` is then the identity.
+Both sides end in `G({f x})`, and their middle objects agree, so that the `_assoc` form rewrites
+with `rw`. Through `TopCat.KSheaf.eqToHom_pullback_obj_obj_obj_singleton`, the last map on the
+left is the map of `G` along `f({x}) = {f x}`. -/
 @[reassoc]
 theorem stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom
     (x : X) :
     (Presheaf.stalkFunctor C x).map ((sheafEquivKSheafInversePullbackIso hf).hom.app G).hom ≫
-        (KSheaf.sheafStalkIso ((KSheaf.pullback f hf).obj G) x).hom =
-      (stalkPullbackIso _ f ((sheafEquivKSheaf C Y).inverse.obj G) x).inv ≫
-        (KSheaf.sheafStalkIso G (f x)).hom ≫
-          G.obj.map (eqToHom (congrArg op (Compacts.map_singleton f.hom.continuous x).symm)) :=
-  (Iso.eq_inv_comp _).2
-    (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackToSheafPullback hf G x)
-
-/-- `stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom`, followed
-by the map of `G` from `G(f({x}))` back to `G({f x})`: the stalk map of
-`sheafEquivKSheafInversePullbackIso` at `x`, read through `TopCat.KSheaf.sheafStalkIso` as a map to
-`G({f x})`, is the inverse of `TopCat.Sheaf.stalkPullbackIso` followed by
-`TopCat.KSheaf.sheafStalkIso` of `G` at `f x`. -/
-@[reassoc]
-theorem stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom_comp_map
-    (x : X) :
-    (Presheaf.stalkFunctor C x).map ((sheafEquivKSheafInversePullbackIso hf).hom.app G).hom ≫
         (KSheaf.sheafStalkIso ((KSheaf.pullback f hf).obj G) x).hom ≫
-          G.obj.map (eqToHom (congrArg op (Compacts.map_singleton f.hom.continuous x))) =
+          eqToHom (KSheaf.pullback_obj_obj_obj_singleton hf G x) =
       (stalkPullbackIso _ f ((sheafEquivKSheaf C Y).inverse.obj G) x).inv ≫
         (KSheaf.sheafStalkIso G (f x)).hom :=
-  -- the map of `G` along `{f x} = f({x})` is the inverse of that along `f({x}) = {f x}`
-  (Category.assoc _ _ _).symm.trans <| (Iso.comp_inv_eq (G.obj.mapIso
-    (eqToIso (congrArg op (Compacts.map_singleton f.hom.continuous x).symm)))).2 <|
-    (stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom hf G
-      x).trans
-      (Category.assoc _ _ _).symm
+  (Iso.eq_inv_comp _).2
+    (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackToSheafPullback hf G x)
 
 /-- Let `φ : f^* G ⟶ H` be a morphism of K-sheaves on `X`. For a section `s` of the sheaf of `G`
 over an open `U ⊆ Y`, the image of `s` in the sheaf pullback over `f⁻¹(U)`, carried by
@@ -376,19 +383,27 @@ theorem stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_map_com
       G.obj.map (eqToHom (congrArg op (Compacts.map_singleton f.hom.continuous x).symm)) ≫
       α.hom.app (op {x}) ≫
       H.obj.map (eqToHom (congrArg op (Compacts.map_singleton g.hom.continuous x))) := by
+  -- the stalk lemma for `g`, its last `eqToHom` read as the map of `H`
+  have Pg := stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom
+    hg H x
+  rw [KSheaf.eqToHom_pullback_obj_obj_obj_singleton] at Pg
   -- the stalk map of the inverse of the isomorphism for `g`, read in the same way
   have Cj := (Iso.inv_comp_eq ((Presheaf.stalkFunctor C x).mapIso ((sheafToPresheaf _ _).mapIso
-      ((sheafEquivKSheafInversePullbackIso hg).app H)))).2
-    (stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom_comp_map
-      hg H x).symm
+      ((sheafEquivKSheafInversePullbackIso hg).app H)))).2 Pg.symm
+  -- the stalk lemma for `f`, with the map of `G` moved to the right side
+  have Pf := stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom
+    hf G x
+  rw [KSheaf.eqToHom_pullback_obj_obj_obj_singleton] at Pf
+  replace Pf := (Iso.comp_inv_eq (G.obj.mapIso (eqToIso (congrArg op
+    (Compacts.map_singleton f.hom.continuous x).symm)))).1 ((Category.assoc _ _ _).trans Pf)
+  rw [Functor.mapIso_hom, eqToIso.hom] at Pf
   refine ((((Functor.map_comp _ _ _).trans
     (whisker_eq _ (Functor.map_comp _ _ _))) =≫ _).trans ?_)
   refine (Category.assoc _ _ _).trans ?_
   refine (whisker_eq _ ((Category.assoc _ _ _).trans (whisker_eq _ Cj))).trans ?_
   refine (whisker_eq _ (KSheaf.sheafStalkIso_hom_naturality_assoc _ _ _)).trans ?_
-  refine (stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom_assoc
-    hf _ _ _).trans ?_
-  exact (Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))
+  refine ((Category.assoc _ _ _).symm.trans (Pf =≫ _)).trans ?_
+  exact (Category.assoc _ _ _).trans (Category.assoc _ _ _)
 
 end Sheaf
 

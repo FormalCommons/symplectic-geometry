@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
+public import TauCeti.Geometry.Manifold.Morse.Cerf.BirthDeathPoint
 import SymplecticGeometry.Analysis.Calculus.Morse.BirthDeathNormalForm
 import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Derivatives
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
@@ -16,22 +17,20 @@ import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 Let `f` be a function on a finite-dimensional manifold, smooth near a point `x`, and read it in
 the preferred chart at `x` as `F = f ∘ (extChartAt 𝓘(ℝ, E) x).symm` near
-`u = extChartAt 𝓘(ℝ, E) x x`. If `u` is a critical point of `F`, the kernel of the Hessian of `F`
-at `u` is a line `ℝ ∙ e`, and the third derivative `D³F(u)(e, e, e)` is nonzero, then `x` is the
-centre of a birth–death chart of `f`
-(`SymplecticGeometry.nonempty_birthDeathChart_of_ker_eq_span_singleton`). With the converse,
-`SymplecticGeometry.BirthDeathChart.exists_ker_fderiv_fderiv_eq_span_singleton`, these three
-conditions characterize the centres of birth–death charts
-(`SymplecticGeometry.nonempty_birthDeathChart_iff`).
+`u = extChartAt 𝓘(ℝ, E) x x`. If `x` is a birth–death point of `f` in the sense of Tau Ceti's
+`TauCeti.IsManifoldBirthDeathPoint`, that is, `u` is a critical point of `F` at which the kernel
+of the Hessian of `F` is a line `ℝ ∙ e` and the third derivative `D³F(u)(e, e, e)` is nonzero
+(`TauCeti.IsBirthDeathPoint`), then `x` is the centre of a birth–death chart of `f`
+(`SymplecticGeometry.nonempty_birthDeathChart_of_isManifoldBirthDeathPoint`). With the converse,
+`SymplecticGeometry.BirthDeathChart.isManifoldBirthDeathPoint`, this characterizes the centres of
+birth–death charts (`SymplecticGeometry.nonempty_birthDeathChart_iff_isManifoldBirthDeathPoint`).
 
 ## Main results
 
-* `SymplecticGeometry.nonempty_birthDeathChart_of_ker_eq_span_singleton`: a critical point whose
-  Hessian has a one-dimensional kernel along which the cubic term does not vanish has a birth–death
-  chart.
-* `SymplecticGeometry.nonempty_birthDeathChart_iff`: `f` has a birth–death chart at `x` if and only
-  if `u` is a critical point of `F`, the Hessian of `F` at `u` has a line `ℝ ∙ e` as kernel, and
-  `D³F(u)(e, e, e) ≠ 0`.
+* `SymplecticGeometry.nonempty_birthDeathChart_of_isManifoldBirthDeathPoint`: a birth–death point
+  is the centre of a birth–death chart.
+* `SymplecticGeometry.nonempty_birthDeathChart_iff_isManifoldBirthDeathPoint`: `f` has a
+  birth–death chart at `x` if and only if `x` is a birth–death point of `f`.
 
 ## Implementation notes
 
@@ -65,19 +64,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
   {f : M → ℝ} {x : M}
 
-/-- **Birth–death charts from the derivatives of the function.** Let `f` be smooth near `x`, on a
-manifold modelled on a finite-dimensional real normed space `E`, and let
-`F = f ∘ (extChartAt 𝓘(ℝ, E) x).symm` be `f` read in the preferred chart at `x`, near
-`u = extChartAt 𝓘(ℝ, E) x x`. If `u` is a critical point of `F`, the kernel of the Hessian
-`D²F(u)` is the line spanned by `e`, and `D³F(u)(e, e, e) ≠ 0`, then `f` has a birth–death chart
-at `x`. -/
-theorem nonempty_birthDeathChart_of_ker_eq_span_singleton
-    (hf : ∀ᶠ y in 𝓝 x, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) ∞ f y) {e : E}
-    (hc : fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) x).symm) (extChartAt 𝓘(ℝ, E) x x) = 0)
-    (hker : (fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) x).symm))
-      (extChartAt 𝓘(ℝ, E) x x)).ker = ℝ ∙ e)
-    (h3 : fderiv ℝ (fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) x).symm)))
-      (extChartAt 𝓘(ℝ, E) x x) e e e ≠ 0) :
+/-- **Birth–death charts at birth–death points.** Let `f` be smooth near `x`, on a manifold
+modelled on a finite-dimensional real normed space `E`. If `x` is a birth–death point of `f`
+(`TauCeti.IsManifoldBirthDeathPoint`: `f` read in the preferred chart at `x` has a birth–death
+point there), then `f` has a birth–death chart at `x`. -/
+theorem nonempty_birthDeathChart_of_isManifoldBirthDeathPoint
+    (hf : ∀ᶠ y in 𝓝 x, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) ∞ f y)
+    (hx : IsManifoldBirthDeathPoint 𝓘(ℝ, E) f x) :
     Nonempty (BirthDeathChart E f x) := by
   -- `f` read in the preferred chart is smooth near `u`.
   obtain ⟨s, hfs, hsopen, hxs⟩ := _root_.eventually_nhds_iff.1 hf
@@ -94,7 +87,7 @@ theorem nonempty_birthDeathChart_of_ker_eq_span_singleton
   -- The normal form in the model space.
   obtain ⟨m, σ, Φ, hm, hσ, huΦ, hΦu, hΦ, hΦsymm, hFΦ⟩ :=
     hF.exists_openPartialHomeomorph_eq_add_pow_three_div_three_add_sum_sq (hU.mem_nhds huU)
-      hc hker h3
+      (isManifoldBirthDeathPoint_iff.1 hx)
   -- The coordinates `(a, √2 b)` of `ℝ × ℝᵐ`, read in `Fin (dim E) → ℝ`.
   have h2 : Real.sqrt 2 ≠ 0 := by positivity
   let G : (ℝ × EuclideanSpace ℝ (Fin m)) ≃ₗ[ℝ] (Fin (finrank ℝ E) → ℝ) :=
@@ -162,20 +155,16 @@ theorem nonempty_birthDeathChart_of_ker_eq_span_singleton
       | succ j => rw [Fin.cons_succ]; rcases hσ j with h | h <;> simp [h]
     eq_add := fun y ↦ by simp }⟩
 
-/-- **Birth–death charts are recognized by the first three derivatives.** Let `f` be smooth near
-`x`, on a manifold modelled on a finite-dimensional real normed space `E`, and read it in the
-preferred chart at `x` as `F = f ∘ (extChartAt 𝓘(ℝ, E) x).symm` near
-`u = extChartAt 𝓘(ℝ, E) x x`. Then `f` has a birth–death chart at `x` if and only if `u` is a
-critical point of `F` and the kernel of the Hessian `D²F(u)` is the line spanned by a nonzero
-vector `e` with `D³F(u)(e, e, e) ≠ 0`. -/
-theorem nonempty_birthDeathChart_iff (hf : ∀ᶠ y in 𝓝 x, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) ∞ f y) :
-    Nonempty (BirthDeathChart E f x) ↔ ∃ e : E, e ≠ 0 ∧
-      fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) x).symm) (extChartAt 𝓘(ℝ, E) x x) = 0 ∧
-      (fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) x).symm)) (extChartAt 𝓘(ℝ, E) x x)).ker =
-        ℝ ∙ e ∧
-      fderiv ℝ (fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) x).symm)))
-        (extChartAt 𝓘(ℝ, E) x x) e e e ≠ 0 :=
-  ⟨fun ⟨φ⟩ ↦ φ.exists_ker_fderiv_fderiv_eq_span_singleton,
-    fun ⟨_, _, hc, hker, h3⟩ ↦ nonempty_birthDeathChart_of_ker_eq_span_singleton hf hc hker h3⟩
+/-- **Birth–death charts are recognized by birth–death points.** Let `f` be smooth near `x`, on a
+manifold modelled on a finite-dimensional real normed space `E`. Then `f` has a birth–death chart
+at `x` if and only if `x` is a birth–death point of `f` (`TauCeti.IsManifoldBirthDeathPoint`). -/
+theorem nonempty_birthDeathChart_iff_isManifoldBirthDeathPoint
+    (hf : ∀ᶠ y in 𝓝 x, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) ∞ f y) :
+    Nonempty (BirthDeathChart E f x) ↔
+      IsManifoldBirthDeathPoint 𝓘(ℝ, E) f x :=
+  ⟨fun ⟨φ⟩ ↦ φ.isManifoldBirthDeathPoint,
+    nonempty_birthDeathChart_of_isManifoldBirthDeathPoint hf⟩
 
 end SymplecticGeometry
+
+end
