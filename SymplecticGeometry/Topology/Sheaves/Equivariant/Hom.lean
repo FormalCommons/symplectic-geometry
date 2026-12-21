@@ -21,7 +21,7 @@ or pulled back along an equivariant map (`EquivariantStructure.pullback`). For g
 identification `(p ≫ p')^* F'' ≅ p^* p'^* F''` of the two pullbacks of a `G''`-equivariant sheaf,
 given by Tau Ceti's `CategoryTheory.Functor.sheafPullbackComp'`, is equivariant; the proof checks
 this on the images of sections under the units of the pullback adjunctions, through
-`TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv_app`.
+`TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackComp_inv_app`.
 
 For a map `p : Y → X` with `p ∘ ρ g = p`, the pushforward `p_* φ` intertwines the actions of `G`
 on `p_* F₁` and `p_* F₂`, so it maps invariant sections to invariant sections. This is the
@@ -301,9 +301,10 @@ theorem IsHom.sheafPullbackComp'_inv_app :
         (comp_apply_eq_comp_comp_apply π π' p p' hp hp'))
       (((e''.comap π').pullback p' hp').comap π |>.pullback p hp)
       ((Functor.sheafPullbackComp' (Opens.mapComp p p').symm A (Opens.grothendieckTopology Y'')
-        (Opens.grothendieckTopology Y') (Opens.grothendieckTopology Y)).inv.app F'') :=
-  .of_comp_pullbackAction _ hp _ (comp_pullbackAction_of_pullbackPushforwardUnit hp hp' _
-    (Sheaf.pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv_app p p' F''))
+        (Opens.grothendieckTopology Y') (Opens.grothendieckTopology Y)).inv.app F'') := by
+  have h := Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackComp_inv_app p p' F''
+  rw [Sheaf.pullbackComp_def] at h
+  exact .of_comp_pullbackAction _ hp _ (comp_pullbackAction_of_pullbackPushforwardUnit hp hp' _ h)
 
 /-- The isomorphism `p^* p'^* F'' ≅ (p ≫ p')^* F''` of `CategoryTheory.Functor.sheafPullbackComp'`
 is equivariant: from the structure of the pullback along `p` of the pullback along `p'`,

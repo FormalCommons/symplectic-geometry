@@ -46,9 +46,10 @@ properties. The Morse–Smale condition for it is in
   whose orbit `f` is constant is critical
   (`SymplecticGeometry.mem_criticalPoints_of_forall_apply_negGradientFlow_eq`). Its time maps
   are `C^n` when `f` is `C^(n+1)` (`SymplecticGeometry.contMDiff_negGradientFlow_apply`).
-* `TauCeti.IsAdaptedPseudoGradient.flow_eq_negGradientFlow`: when `-∇f` is an adapted
-  pseudo-gradient, as when `g` is Euclidean in a Morse chart at each critical point
-  (`TauCeti.isAdaptedPseudoGradient_neg_mgradient`), its flow is the negative gradient flow.
+* `TauCeti.IsAdaptedPseudoGradient.flow_eq_negGradientFlow`: for any proof that `-∇f` is an
+  adapted pseudo-gradient, such as `TauCeti.isAdaptedPseudoGradient_neg_mgradient` when `f` is
+  smooth and `g` is Euclidean in a Morse chart at each critical point, its flow is the negative
+  gradient flow.
 * `SymplecticGeometry.negGradientFlow_smul`: multiplying `f` by a constant `c` changes the flow by
   the time change `Flow.timeChange` by `c`.
 * `SymplecticGeometry.negGradientFlow_neg`: the flow for `-f` is the flow for `f` run backwards,
@@ -231,8 +232,10 @@ variable {g}
 
 /-! ### Adapted negative gradients -/
 
-/-- If the metric is Euclidean in a Morse chart at each critical point, so that `-∇f` is an
-adapted pseudo-gradient, the flow of that pseudo-gradient is the negative gradient flow. -/
+/-- For any proof `hX` that `-∇f` is an adapted pseudo-gradient, the flow `hX.flow` of that
+pseudo-gradient is the negative gradient flow. The statement assumes nothing more of the metric;
+when `f` is smooth and `g` is Euclidean in a Morse chart at each critical point, one such proof is
+`TauCeti.isAdaptedPseudoGradient_neg_mgradient`. -/
 theorem _root_.TauCeti.IsAdaptedPseudoGradient.flow_eq_negGradientFlow
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
