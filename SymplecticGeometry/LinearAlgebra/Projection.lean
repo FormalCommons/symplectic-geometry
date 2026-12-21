@@ -21,6 +21,9 @@ It also reads a submodule `V` of `E` in the product `p × q` through Mathlib's
 (`Submodule.map_prodEquivOfIsCompl_symm_eq_range_inl`), so `V` and `p` span `E` exactly when the
 image of `V` and the first factor span `p × q`
 (`Submodule.map_prodEquivOfIsCompl_symm_sup_range_inl_eq_top_iff`).
+
+Finally, the projection `Submodule.projectionOnto p q h` onto `p` along `q` takes the value
+`y ∈ p` at `x` exactly when `x - y ∈ q` (`Submodule.projectionOnto_apply_eq_iff_sub_mem`).
 -/
 
 public section
@@ -63,6 +66,12 @@ theorem map_prodEquivOfIsCompl_symm_sup_range_inl_eq_top_iff (h : IsCompl p q)
         LinearMap.range (LinearMap.inl R p q) = ⊤ ↔ V ⊔ p = ⊤ := by
   rw [← map_prodEquivOfIsCompl_symm_eq_range_inl h, ← map_sup,
     LinearMap.map_eq_top_iff (LinearEquiv.range _), LinearEquiv.ker, sup_bot_eq]
+
+/-- The projection onto `p` along a complement `q` sends `x` to `y ∈ p` if and only if
+`x - y ∈ q`. -/
+theorem projectionOnto_apply_eq_iff_sub_mem (h : IsCompl p q) {x : E} {y : p} :
+    p.projectionOnto q h x = y ↔ x - y ∈ q := by
+  rw [← projectionOnto_apply_eq_zero_iff h, map_sub, projectionOnto_apply_left, sub_eq_zero]
 
 end Submodule
 

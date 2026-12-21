@@ -169,7 +169,7 @@ restrictions to `A`, with the same isomorphism of curves. -/
 def restrictHom (f : x ⟶ y) : x.restrict h hx ⟶ y.restrict h hy :=
   homMkOfAuxiliaryIso (by rw [restrict_p, restrict_p, p_eq_of_hom f])
     (funext fun α ↦ by simp [e_eq_of_hom f])
-    (homToElements f).hom (funext fun w ↦ SmoothNodalMap.u_map_hom_apply (homToElements f) w)
+    (homToElements f).hom (AuxiliaryMarkedCurve.val_comp_hom (homToElements f))
     fun α w ↦ (chartPoint_restrict h y hy α _).trans
       ((chartPoint_map_hom_apply f ⟨α, h α.property⟩ w).trans (chartPoint_restrict h x hx α w).symm)
 
@@ -217,7 +217,7 @@ its isomorphism of curves fixes the points of the charts of a datum of `A`, henc
 the glued curve, hence the points of the charts of every datum of `B`. -/
 def homOfRestrictEnd (hA : A.Nonempty) (f : x.restrict h hx ⟶ x.restrict h hx) : x ⟶ x :=
   homMkOfAuxiliaryIso rfl rfl (homToElements f).hom
-    (funext fun w ↦ SmoothNodalMap.u_map_hom_apply (homToElements f) w) fun α w ↦ by
+    (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) fun α w ↦ by
       obtain ⟨a, ha⟩ := hA
       have hw : x.chartPoint ⟨a, h ha⟩ (DFunLike.coe
           (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking x.curve.marking) (homToElements f).hom w) =
