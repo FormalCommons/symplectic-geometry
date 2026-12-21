@@ -706,8 +706,7 @@ private lemma sum_erase_staircaseVertex_succ (hσ : #σ = p + 1 + 1) (hτ : #τ 
     have hstep := staircaseStep_staircaseFst c'.property K₀ fun l hl ↦ (h₂ l).2 (hP _ (Or.inr (by
       rw [Fin.succAbove_of_le_castSucc _ _ (by rw [Fin.le_def, Fin.val_castSucc, hl])]
       simp [K₀, hl])))
-    refine ⟨(⟨staircaseFst c'.val K₀, Nat.lt_succ_of_le
-      ((staircaseFst_le_card c'.val K₀).trans_eq c'.property)⟩, c'), by simp,
+    refine ⟨(⟨staircaseFst c'.val K₀, staircaseFst_lt c'.property K₀⟩, c'), by simp,
       Prod.ext (Subtype.ext ?_) ?_⟩
     · dsimp only
       rw [hstep, h₁]

@@ -323,8 +323,7 @@ lemma mem_of_val_eq_staircaseStep (hc : #c = m) (j : Fin (m + 1)) {l : Fin n}
 step `staircaseStep hc j` for `j = staircaseFst c k`, the number of elements of `c` before it. -/
 lemma staircaseStep_staircaseFst (hc : #c = m) (k : Fin (n + 1))
     (hk : ∀ l : Fin n, l.val = k.val → l ∈ c) :
-    staircaseStep hc ⟨staircaseFst c k,
-      Nat.lt_succ_of_le ((staircaseFst_le_card c k).trans_eq hc)⟩ = k := by
+    staircaseStep hc ⟨staircaseFst c k, staircaseFst_lt hc k⟩ = k := by
   rw [staircaseStep_def]
   split_ifs with h
   · have hk' : k.val < n := by
