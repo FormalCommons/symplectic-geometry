@@ -603,6 +603,165 @@ trajectory to a point whose depth is its number of breaks.
   trajectories are dense, the depth-zero points of a quadrant being dense).
   About 600 lines.
 
+**The step through one more box (`CornerModel.lean`).** The induction of
+the entry for `CornerModel.lean` runs on the chains with free last exit,
+`SymplecticGeometry.BoxChainData.paramChains`. The step from the first
+`k + 1` boxes to the first `k + 2` (#21546) assembles what
+`Morse/Gradient/ParamChainExits.lean` proves
+(`BoxChainData.exists_continuousOn_mem_paramChains_succ`,
+`BoxChainData.exists_eq_of_mem_paramChains_succ`,
+`BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs`)
+with `ContinuousOn.exists_homeomorph_closure_image_of_injOn`
+(`Topology/Homeomorph/Closure.lean`). It goes in a new file
+`Morse/Gradient/ParamChainChart.lean` that imports `ParamChainExits.lean`,
+since that file and `CornerModel.lean` are past 1000 lines. Below,
+`Chains n` is `M × (Fin n → ℝ) × (Fin n → M × M)`, the initial part of a
+chain `x` is `(x.1, Fin.init x.2.1, Fin.init x.2.2)`, the data `z`, `z'`,
+`V`, `C`, `hC`, `A`, `m`, `h`, `ν`, `Γ'`, `h₁`, `τ₀`, `τ₁`, `δ₁'`, `ρ₂` are
+those of `exists_continuousOn_mem_paramChains_succ`, and
+`W = V.comap (LinearMap.inl ℝ _ _)` is its space of slices.
+
+1. *The chains near the broken trajectory.* The step takes a set
+   `G : Set (Chains (k + 1))` of chains with box parameters in `(0, a]`,
+   given together with a map `P` that parametrizes it (point 4 below), and
+   builds the next set from `G` alone, without `P` or `P'`:
+
+   ```lean
+   def BoxChainData.succChains (G : Set (Chains (k + 1)))
+       (Γ : ∀ j, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable)
+       (a δ : ℝ) (pr : (D.B (k + 1)).stable → W) : Set (Chains (k + 2)) :=
+     {x | x ∈ D.paramChains Γ (Ioc 0 a) (k + 2) ∧
+       (x.1, Fin.init x.2.1, Fin.init x.2.2) ∈ G ∧
+       ‖pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)‖ ≤ δ}
+   ```
+
+   with `mem_succChains_iff`. So a chain of `succChains` continues a chain
+   of `G`, and its last piece enters box `k + 1` at a point whose slice
+   coordinate has norm at most `δ`. It needs no bound on the unstable
+   coordinate of that point: a piece of box `k + 1` enters on its disc over
+   the ball of radius `D.ρ₀ (k + 1)`, which the step sets to `ρ₂`. Here
+   `NegGradientBoxChart.readStable x` is
+   `B.stableEquivRange.symm ⟨B.P (B.q x), LinearMap.mem_range_self _ _⟩`,
+   the stable coordinate of a point of `M` in a box chart, in
+   `LevelCrossing.lean` next to `stableEquivRange`, with
+   `readStable_read (hy : B.addL y ∈ B.q.target) : B.readStable (B.read y) = y.1`.
+   The step takes for `pr` the slice coordinate that the first clause of
+   `exists_continuousOn_mem_paramChains_succ` reads,
+   `w ↦ Submodule.projectionOnto _ C hC ((D.B (k + 1)).stableEquivRange w - ⟨z', hPz'⟩)`.
+   The induction of #21283 iterates `succChains`, starting from a set of
+   chains through the first box that a chart parametrizes; the step itself
+   holds for any such `G`.
+
+2. *The disc at box `k + 1`.* It is fixed on every chain through the first
+   `k + 1` boxes, from a member map `μ : Chains (k + 1) → X` on chains
+   (point 4) and the discs `Γ'`:
+
+   ```lean
+   def BoxChainData.succDisc (μ : Chains (k + 1) → X) (Γ' : ℝ → X → W →
+       (D.B (k + 1)).unstable → (D.B (k + 1)).stable) (pr : (D.B (k + 1)).stable → W) :
+       M → (Fin (k + 1) → ℝ) → (Fin (k + 1) → M × M) → ℝ →
+         (D.B (k + 1)).unstable → (D.B (k + 1)).stable :=
+     fun x₀ τ p _ ↦ Γ' (τ (Fin.last k)) (μ (x₀, τ, p))
+       (pr ((D.B (k + 1)).readStable (negGradientFlow g hf (D.T (k + 1)) (chainEnd x₀ p))))
+   ```
+
+   That is, the disc `Γ'` of the slice of the point to which the transition
+   carries the exit of the chain. The disc family of the new chains is
+   `Function.update Γ (k + 1) (D.succDisc μ Γ' pr)`; a lemma
+   `paramChains_update_of_le`, like `paramChains_update_ρ₀`, says that its
+   chains through the first `j ≤ k + 1` boxes are those of `Γ`.
+   - *The tie* (`succDisc_eq`): on a chain `P (τ, y, ν (τ k) (m (τ, y)) s u)`
+     with `‖s‖ ≤ δ₁'` and `‖u‖ ≤ ρ₂`, the transition clause of `ν` carries
+     the exit to `read (Γ' (τ k) (m (τ, y)) s u, u)`, `readStable_read`
+     gives back `Γ' (τ k) (m (τ, y)) s u`, and the slice clause gives `s`
+     from it. So the disc there is `Γ' (τ k) (m (τ, y)) s`, which is the
+     hypothesis on `Γ` of `exists_continuousOn_mem_paramChains_succ`.
+   - *Every chain is reached.* Let `x ∈ succChains G _ a' δ₁' pr`. Its
+     initial part is `P (Fin.init τ', y, v)` with `y ∈ S` and
+     `‖v‖ ≤ D.r k`, as `G` is the image of the positive part. Its last piece
+     enters at `e = read (Γ' (τ' k) (m (Fin.init τ', y)) s u, u)`, where
+     `s = pr (readStable e)` has `‖s‖ ≤ δ₁'` and `‖u‖ ≤ ρ₂`. The transition
+     clause of `ν` sends the exit read from `ν (τ' k) _ s u` to the same
+     point. The time-`D.T (k + 1)` map is injective, and so is `read` on the
+     box `k` balls, into which `h` maps
+     (`IsBoxExitGraphs.mapsTo_closedBall`). So `v = ν (τ' k) _ s u`, and
+     `exists_eq_of_mem_paramChains_succ` gives `x = P' (τ', (y, s), v')`.
+   - Conversely, `P'` sends the positive part of its cube into
+     `succChains`: its initial parts are values of `P` at positive
+     parameters, and its last piece enters at a point read from
+     `(Γ' _ _ s u, u)`, of slice `s`. These two inclusions are a lemma
+     `image_eq_succChains`, with hypotheses in the form of those of
+     `exists_eq_of_mem_paramChains_succ`.
+
+3. *The new cube.* The parameter space of the step is `Y × W`, with
+   `S' = S ×ˢ closedBall (0 : W) δ₁'`, and the free coordinate
+   `v' ∈ closedBall 0 (D.r (k + 1))`: the cube is
+   `(univ.pi fun _ ↦ Icc 0 a') ×ˢ (S' ×ˢ closedBall 0 (D.r (k + 1)))`, and
+   its positive part has `Ioc 0 a'`. `S'` is compact when `S` is, as `W` is
+   finite-dimensional. The bound is `a' = min a (min τ₃ (Real.exp (-T₁)))`,
+   which lies in `Ioc 0 a`; the statement uses the bounds `a`, `a'` on
+   the box parameters, and `T' = -Real.log a' ≥ T = -Real.log a` is not
+   written. The broken trajectory sits at `τ = 0`: for every `y ∈ S` and
+   every `v'`, the chain `P' (0, (y, 0), v')` has the first point and the
+   first `k + 1` pieces of `P (0, y, z)`. At `τ' (k + 1) = 0` the entrance
+   coordinate `u` is `0`, and `ν 0 p 0 0 = z` by the transition clause,
+   `Γ' 0 p 0 0 = stableEquivRange.symm ⟨z', hPz'⟩`, the hypothesis `hT`,
+   `IsBoxExitGraphs.apply_zero` and the injectivity of `read`. This is the
+   sense in which `S'` is a neighbourhood of the broken trajectory in its
+   stratum: `S'` is a neighbourhood of `(y, 0)` whenever `S` is one of `y`
+   (`prod_mem_nhds`, `closedBall_mem_nhds`), and by the faces the face
+   `τ' = 0` of the cube goes to the chains of the closure that are broken
+   at all `k + 2` boxes.
+
+4. *The statement.* Two `Prop` structures bundle the hypothesis of the
+   induction, for `P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains (k + 1)`
+   and the cube `K = (univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))`,
+   with positive part `K⁺` (`Ioc 0 a` in place of `Icc 0 a`):
+   - `BoxChainData.IsParamChart D Γ k a S G P`: `IsCompact S`, `0 < a`,
+     `ContinuousOn P K`, `InjOn P K`, `P q ∈ D.paramChains Γ (Icc 0 a) (k + 1)`
+     and `(P q).2.1 = q.1` for `q ∈ K`, `P '' K⁺ = G`, and the faces in the
+     form of the hypothesis `hP` of
+     `eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs`.
+     Its theorem `IsParamChart.exists_homeomorph` gives
+     `e : K ≃ₜ closure G` with `e q = P q`, from
+     `ContinuousOn.exists_homeomorph_closure_image_of_injOn` and the closure
+     of the positive part of the cube;
+   - `BoxChainData.HasChainExitGraphs D k a S P A m μ γ h T₀`: `IsCompact A`,
+     `0 ≤ T₀`, `IsBoxExitGraphs (D.Φ k) (D.r k) (D.ρ₀ k) T₀ γ A h`,
+     `ContinuousOn m`, `MapsTo m` into `A`, the exit clause `hPh` of
+     `exists_continuousOn_mem_paramChains_succ`, and
+     `μ (P (τ, y, v)) = m (τ, y)` on `K`.
+
+   The theorem `BoxChainData.IsParamChart.exists_succ` takes the
+   hypotheses of `exists_continuousOn_mem_paramChains_succ` on the boxes
+   `k`, `k + 1`, with the two structures in place of its hypotheses on `P`,
+   `m`, `h` and `A`; the hypotheses `hS`, `hU`, `hread` of the faces lemma
+   at box `k + 1`; and `stableEquivRange.symm ⟨z', hPz'⟩ ∈ ball 0 (D.r (k + 1)) \ {0}`.
+   It keeps the order of choices of that theorem and hides the rest: there
+   are `L'`, `δ₁' > 0` and `δ₂' > 0` such that for every
+   `ρ₂ ∈ Ioc 0 (min δ₂' (D.r (k + 1)))` and every box estimate at box
+   `k + 1` with slope bound at least `L'`, there are `a' ∈ Ioc 0 a`, `Γ'`,
+   `P'`, `h₁`, `T₁` such that, for `D'` the data with
+   `ρ₀ (k + 1) = ρ₂` and `Γ₁ = Function.update Γ (k + 1) (D.succDisc μ Γ' pr)`:
+   `D'.IsParamChart Γ₁ (k + 1) a' S' (D'.succChains G Γ₁ a' δ₁' pr) P'`;
+   `D'.HasChainExitGraphs (k + 1) a' S' P' (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') m' μ' γ' h₁ T₁`,
+   with `m' (τ', (y, s)) = (τ' (Fin.last k).castSucc, m (Fin.init τ', y), s)`,
+   `γ' q = Γ' q.1 q.2.1 q.2.2`,
+   and `μ' x` the triple of `x.2.1 (Fin.last k).castSucc`,
+   `μ (x.1, Fin.init x.2.1, Fin.init x.2.2)` and
+   `pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)`;
+   and the clause on the broken trajectory of point 3. So the conclusion
+   has the form of the hypothesis at the next box. Its proof applies
+   `exists_continuousOn_mem_paramChains_succ` with `I = Icc 0 a` (and
+   moves the chains to `Icc 0 a'` by a lemma that a chain of `pieceChains`
+   with parameters in `I` whose parameters lie in `J` is a chain with
+   parameters in `J`), the tie
+   `succDisc_eq`, `image_eq_succChains`, and the faces lemma. If it goes over
+   the 200 lines of the `longDeclaration` linter, the construction of the
+   two structures from the data that the step gives goes into a lemma of its
+   own. The box hypotheses stay unbundled: bundling them would change
+   `exists_continuousOn_mem_paramChains_succ` too, a refactor of its own.
+
 **For `SmallHamiltonian/Corners.lean`.** The statements are for a compact
 boundaryless manifold and any smooth metric. `Floer.simplexFlowField i` is
 the negative gradient of $x\mapsto-\sum_k\cos(\pi x_k)$ for the flat metric
