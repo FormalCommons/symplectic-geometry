@@ -24,8 +24,8 @@ they are pure analysis on `Fin N → ℝ`. It then defines the charts of `D` tha
 them, the predicate that `D` has such a chart at each of its points, and the two boundaries of
 `D` that the charts single out.
 
-The charts live on `X = M × S¹ × ℝⁿ`, a manifold without boundary that contains
-`M × S¹ × Δⁿ`, where `Δⁿ` is Tau Ceti's `orderPolytope (Fin n)`, which has no structure of a
+The charts live on `X = M × S¹ × ℝⁿ`, which contains `M × S¹ × Δⁿ` and has no boundary when
+`I` has none, where `Δⁿ` is Tau Ceti's `orderPolytope (Fin n)`, which has no structure of a
 manifold with corners in Mathlib or Tau Ceti. So the corners of `M × S¹ × Δⁿ` are seen only
 through the models: a chart carries `M × S¹ × Δⁿ` onto the ambient set of its model.
 
@@ -262,8 +262,6 @@ end DivisorModel
 
 /-! ### Charts of a divisor -/
 
-local instance : Fact ((0 : ℝ) < 1) := ⟨one_pos⟩
-
 section Charts
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (I : ModelWithCorners ℝ E E)
@@ -288,10 +286,7 @@ theorem simplexIncl_injective : Function.Injective (simplexIncl M n) :=
 variable (M n) in
 theorem range_simplexIncl :
     range (simplexIncl M n) = univ ×ˢ univ ×ˢ TauCeti.orderPolytope (Fin n) := by
-  ext ⟨x, t, y⟩
-  simp only [mem_range, simplexIncl_apply, Prod.exists, Prod.mk.injEq, mem_prod, mem_univ,
-    true_and]
-  exact ⟨fun ⟨_, _, z, _, _, hy⟩ ↦ hy ▸ z.property, fun hy ↦ ⟨x, t, ⟨y, hy⟩, rfl, rfl, rfl⟩⟩
+  rw [simplexIncl, range_prodMap, range_prodMap, range_id, range_id, Subtype.range_coe]
 
 variable [TopologicalSpace M] [ChartedSpace E M]
 
@@ -300,6 +295,7 @@ variable [TopologicalSpace M] [ChartedSpace E M]
 subset of `X = M × S¹ × ℝⁿ` onto an open subset of `ℝ^N` that is smooth in both directions,
 sends `p` to `0`, and carries the points of `M × S¹ × Δⁿ` in its source onto those of the
 ambient set of `model` in its target, and those of `D` onto those of the divisor set. -/
+@[ext]
 structure DivisorChart (D : Set (M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)))
     (p : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)) where
   /-- The local model of the chart. -/
@@ -345,36 +341,36 @@ def IsDivisorModel (D : Set (M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (
 model has an `extra` coordinate, that is a chart of the second kind. -/
 def essBoundary (D : Set (M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n))) :
     Set (M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)) :=
-  {p | p ∈ D ∧ ∃ c : DivisorChart I D p, c.model.extra.isSome}
+  {p | ∃ c : DivisorChart I D p, c.model.extra.isSome}
 
 /-- The boundary of a divisor `D ⊆ M × S¹ × Δⁿ` as a manifold with corners: the points of `D` with
 a chart whose model has an `extra` coordinate or a corner coordinate. -/
 def divisorBoundary (D : Set (M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n))) :
     Set (M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)) :=
-  {p | p ∈ D ∧ ∃ c : DivisorChart I D p, c.model.extra.isSome ∨ c.model.corners.Nonempty}
+  {p | ∃ c : DivisorChart I D p, c.model.extra.isSome ∨ c.model.corners.Nonempty}
 
 variable {I} {D : Set (M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n))}
   {p : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)}
 
 theorem isDivisorModel_iff : IsDivisorModel I D ↔ ∀ p ∈ D, Nonempty (DivisorChart I D p) :=
-  Iff.rfl
+  (Iff.rfl)
 
 theorem mem_essBoundary_iff :
     p ∈ essBoundary I D ↔ ∃ c : DivisorChart I D p, c.model.extra.isSome :=
-  ⟨fun h ↦ h.2, fun ⟨c, hc⟩ ↦ ⟨c.mem, c, hc⟩⟩
+  (Iff.rfl)
 
 theorem mem_divisorBoundary_iff :
     p ∈ divisorBoundary I D ↔
       ∃ c : DivisorChart I D p, c.model.extra.isSome ∨ c.model.corners.Nonempty :=
-  ⟨fun h ↦ h.2, fun ⟨c, hc⟩ ↦ ⟨c.mem, c, hc⟩⟩
+  (Iff.rfl)
 
 variable (I D)
 
 theorem divisorBoundary_subset : divisorBoundary I D ⊆ D :=
-  fun _ h ↦ h.1
+  fun _ ⟨c, _⟩ ↦ c.mem
 
 theorem essBoundary_subset_divisorBoundary : essBoundary I D ⊆ divisorBoundary I D :=
-  fun _ ⟨hp, c, hc⟩ ↦ ⟨hp, c, .inl hc⟩
+  fun _ ⟨c, hc⟩ ↦ ⟨c, .inl hc⟩
 
 theorem essBoundary_subset : essBoundary I D ⊆ D :=
   (essBoundary_subset_divisorBoundary I D).trans (divisorBoundary_subset I D)
