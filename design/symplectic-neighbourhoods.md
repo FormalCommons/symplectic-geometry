@@ -27,8 +27,35 @@ need not be second countable.
 
 ## What exists, and what the part adds
 
-Tau Ceti has the pointwise and local ingredients. It has none of the
-theorems about a neighbourhood of a whole submanifold.
+Tau Ceti has the pointwise and local ingredients. Among its theorems about
+a neighbourhood of a whole submanifold, the three below are the ones that
+match the part's milestones (paths under
+`Geometry/Symplectic/Lagrangian/Embedding/`). The library's theorems that
+each is compared with are in the namespace
+`TauCeti.SmoothTwoForm.IsNondegenerate`.
+
+- Weinstein's theorem
+  `TauCeti.SmoothTwoForm.IsSymplectic.exists_diffeomorph_opens_cotangent_of_isLagrangianEmbedding`
+  (`Neighborhood.lean`), with `[T2Space M] [SecondCountableTopology M]` on
+  its one ambient manifold `M`, a map from a neighbourhood in `M` to one in
+  `T*L`. The library's `IsLagrangianMap.exists_symplectomorphism_cotangent`
+  goes the other way. Its condition on `dψ` along the zero section follows
+  from `ψ (0_q) = f q` by the chain rule, so the direction of the map is the
+  only difference.
+- The coisotropic theorem
+  `TauCeti.SmoothEmbedding.exists_diffeomorph_opens_of_isCoisotropicMap`
+  (`Coisotropic/Neighborhood.lean`), with `[SecondCountableTopology]` on
+  both ambient manifolds, for two embeddings of one `Q`. The library's `IsCoisotropicMap.exists_symplectomorphism_opens` takes
+  `φ : Q₀ ≃ₘ⟮J₀, J₁⟯ Q₁` between submanifolds on different models, and
+  `M₁` need not be second countable.
+- The symplectic theorem
+  `TauCeti.SmoothEmbedding.exists_diffeomorph_opens_mfderiv_eq_symplecticNormalExtension`
+  (`Symplectic/Neighborhood.lean`), with `[SecondCountableTopology]` on
+  both ambient manifolds and `[Nonempty Q]`. The library's
+  `HasSymplecticTangentImages.exists_symplectomorphism_opens` allows an
+  empty `Q₀`, and `M₁` need not be second countable.
+
+The part builds on these ingredients:
 
 - **Kernel foliations.** `TauCeti.SmoothForm.isInvolutiveDistribution_ker_bilinFormAt`
   (`Geometry/Manifold/TwoForm/Kernel.lean`) says that the kernel of a closed
