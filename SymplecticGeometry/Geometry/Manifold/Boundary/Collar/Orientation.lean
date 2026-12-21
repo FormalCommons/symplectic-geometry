@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Interior
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 public import SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Orientation
 import SymplecticGeometry.Geometry.Manifold.Orientation.Sign
+import TauCeti.Logic.Equiv.Fin.Rotate
 
 /-!
 # A smooth collar and the induced boundary orientation
@@ -196,23 +197,19 @@ private theorem orientationSign_mk_normalIioOpensZero (hk : k ≠ 0)
     simp only [B, Module.Basis.map_apply, ← hD, ContinuousLinearEquiv.coe_coe,
       ContinuousLinearEquiv.coe_toLinearEquiv]
   let B' := (B.reindex (finRotate (n + 1))).unitsSMul (Function.update 1 0 (-1))
-  have hrot0 : (finRotate (n + 1)).symm 0 = Fin.last n :=
-    (Equiv.symm_apply_eq _).2 finRotate_last.symm
-  have hrot (j : Fin n) : (finRotate (n + 1)).symm j.succ = j.castSucc :=
-    (Equiv.symm_apply_eq _).2 (Fin.ext (by simp))
   have hB'0 : B' 0 =
       -mfderiv ((𝓡 n).prod (𝓡∂ 1)) (𝓡∂ (n + 1)) c p (0, EuclideanSpace.single 0 1) := by
     have h : B' 0 = -B (Fin.last n) := by
       simp only [B', Module.Basis.unitsSMul_apply, Function.update_self,
-        Module.Basis.reindex_apply, hrot0]
+        Module.Basis.reindex_apply, Fin.finRotate_symm_zero]
       rw [Units.neg_smul, one_smul]
     rw [h, ← hB]
     congr 2
   have hB'succ (j : Fin n) : B' j.succ =
       mfderiv (𝓡 n) (𝓡∂ (n + 1)) (Subtype.val : (𝓡∂ (n + 1)).boundary M → M) y (b j) := by
     have h : B' j.succ = B j.castSucc := by
-      simp only [B', Module.Basis.unitsSMul_apply, Module.Basis.reindex_apply, hrot,
-        Function.update_of_ne (Fin.succ_ne_zero j), Pi.one_apply, one_smul]
+      simp only [B', Module.Basis.unitsSMul_apply, Module.Basis.reindex_apply,
+        Fin.finRotate_symm_succ, Function.update_of_ne (Fin.succ_ne_zero j), Pi.one_apply, one_smul]
     rw [h, ← hB, ← c.mfderiv_comp_inl hk y]
     -- Unfold the composite with `inl` to an application of the derivative.
     change (mfderiv ((𝓡 n).prod (𝓡∂ 1)) (𝓡∂ (n + 1)) c p) (B₀ j.castSucc) =
