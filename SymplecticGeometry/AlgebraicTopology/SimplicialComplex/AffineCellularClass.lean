@@ -186,12 +186,12 @@ theorem toSSet_map_skeletonMap_affineSingularSimplexOn
   congr 1
   ext1 w
   apply Subtype.ext
-  rw [ContinuousMap.comp_apply, coe_affineSimplexMapOn_apply,
+  rw [ContinuousMap.comp_apply, ContinuousMap.coe_codRestrict_apply,
     ← f.realizationMap_affineSimplexMap c hf w]
   refine (congrArg Subtype.val (skeletonMap_apply _ _ f.isCellular_realizationMap (n + 1)
-    (c.affineSimplexMapOn c.affineSimplexMap_mem_skeletonLT w))).trans ?_
+    (c.affineSimplexMap.codRestrict _ c.affineSimplexMap_mem_skeletonLT w))).trans ?_
   -- The realization map restricted to the preimage of `univ` keeps the image point of `|L|`.
-  exact congrArg f.realizationMap (coe_affineSimplexMapOn_apply _ _ w)
+  exact congrArg f.realizationMap (ContinuousMap.coe_codRestrict_apply _ _ _ w)
 
 /-- **Naturality of the class of the affine simplex of a cell.** For a simplicial map `f` strictly
 increasing on an `n`-cell `c`, the cellular map of `f` sends the class of the affine simplex of

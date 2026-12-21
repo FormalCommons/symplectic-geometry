@@ -18,6 +18,7 @@ import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Realization
 import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Coproduct
 import TauCeti.AlgebraicTopology.SimplicialSet.TopAdj
 import TauCeti.Geometry.Convex.ConvexSpace.Defs
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # The affine singular simplex of an ordered face, and the affine singular chain maps
@@ -302,63 +303,37 @@ theorem affineSimplexMap_face_mem (c : RealizationCell K (n + 1))
     (c.face j).affineSimplexMap w ∈ S :=
   c.affineSimplexMap_map_succAbove j w ▸ hS _
 
-/-- The affine map `c.affineSimplexMap` of a cell `c`, with values in a subspace `S` of the
-realization `|K|` that contains the closed simplex of `c`. -/
-def affineSimplexMapOn (c : RealizationCell K n) (hS : ∀ w, c.affineSimplexMap w ∈ S) :
-    C(StdSimplex ℝ (Fin (n + 1)), S) :=
-  c.affineSimplexMap.codRestrict S hS
-
-/-- The affine map of a cell `c` into `S` is the affine map of `c` with its codomain restricted
-to `S`. -/
-theorem affineSimplexMapOn_def (c : RealizationCell K n) (hS : ∀ w, c.affineSimplexMap w ∈ S) :
-    c.affineSimplexMapOn hS = c.affineSimplexMap.codRestrict S hS :=
-  (rfl)
-
-/-- The affine map of a cell `c` into `S`, read in `|K|`, is the affine map of `c`. -/
-@[simp]
-theorem coe_affineSimplexMapOn_apply (c : RealizationCell K n)
-    (hS : ∀ w, c.affineSimplexMap w ∈ S) (w : StdSimplex ℝ (Fin (n + 1))) :
-    (c.affineSimplexMapOn hS w : Realization K) = c.affineSimplexMap w := by
-  rw [affineSimplexMapOn_def, ContinuousMap.coe_codRestrict_apply]
-
-/-- For `S ⊆ T`, the affine map of a cell `c` into `S`, followed by the inclusion of `S` into `T`,
-is the affine map of `c` into `T`. -/
-theorem inclusion_comp_affineSimplexMapOn (hST : S ⊆ T) (c : RealizationCell K n)
-    (hS : ∀ w, c.affineSimplexMap w ∈ S) (hT : ∀ w, c.affineSimplexMap w ∈ T) :
-    (ContinuousMap.inclusion hST).comp (c.affineSimplexMapOn hS) = c.affineSimplexMapOn hT :=
-  ContinuousMap.ext fun w ↦ Subtype.ext <| by
-    rw [ContinuousMap.comp_apply, ContinuousMap.inclusion_apply_coe, coe_affineSimplexMapOn_apply,
-      coe_affineSimplexMapOn_apply]
-
-/-- On the `j`-th facet of the standard simplex, the affine map of a cell `c` into `S` is that of
-its face `c.face j`. -/
-theorem affineSimplexMapOn_map_succAbove (c : RealizationCell K (n + 1))
+/-- On the `j`-th facet of the standard simplex, the affine map of a cell `c` with codomain
+restricted to `S` is that of its face `c.face j`. -/
+theorem codRestrict_affineSimplexMap_map_succAbove (c : RealizationCell K (n + 1))
     (hS : ∀ w, c.affineSimplexMap w ∈ S) (j : Fin (n + 2)) (w : StdSimplex ℝ (Fin (n + 1))) :
-    c.affineSimplexMapOn hS (w.map j.succAbove) =
-      (c.face j).affineSimplexMapOn (c.affineSimplexMap_face_mem hS j) w :=
+    c.affineSimplexMap.codRestrict S hS (w.map j.succAbove) =
+      (c.face j).affineSimplexMap.codRestrict S (c.affineSimplexMap_face_mem hS j) w :=
   Subtype.ext <| by
-    rw [coe_affineSimplexMapOn_apply, coe_affineSimplexMapOn_apply, affineSimplexMap_map_succAbove]
+    rw [ContinuousMap.coe_codRestrict_apply, ContinuousMap.coe_codRestrict_apply,
+      affineSimplexMap_map_succAbove]
 
 /-- The **affine singular simplex** of a cell `c` in a subspace `S` of `|K|` that contains the
-closed simplex of `c`: the affine map of the standard simplex onto the closed simplex of `c`, as
-a singular simplex of `S`. -/
+closed simplex of `c`: the affine map of the standard simplex onto the closed simplex of `c`, with
+codomain restricted to `S`, as a singular simplex of `S`. -/
 def affineSingularSimplexOn (c : RealizationCell K n) (hS : ∀ w, c.affineSimplexMap w ∈ S) :
     (TopCat.toSSet.obj (TopCat.of S)) _⦋n⦌ :=
-  ((TopCat.of S).toSSetObjEquiv _).symm (c.affineSimplexMapOn hS)
+  ((TopCat.of S).toSSetObjEquiv _).symm (c.affineSimplexMap.codRestrict S hS)
 
 /-- The affine singular simplex of `c` in `S` is the singular simplex of the affine map of `c`
-into `S`. -/
+with codomain restricted to `S`. -/
 theorem affineSingularSimplexOn_def (c : RealizationCell K n)
     (hS : ∀ w, c.affineSimplexMap w ∈ S) :
     c.affineSingularSimplexOn hS =
-      ((TopCat.of S).toSSetObjEquiv _).symm (c.affineSimplexMapOn hS) :=
+      ((TopCat.of S).toSSetObjEquiv _).symm (c.affineSimplexMap.codRestrict S hS) :=
   (rfl)
 
 /-- The continuous map that the affine singular simplex of `c` in `S` stands for is the affine map
-of `c` into `S`. -/
+of `c` with codomain restricted to `S`. -/
 theorem toSSetObjEquiv_affineSingularSimplexOn (c : RealizationCell K n)
     (hS : ∀ w, c.affineSimplexMap w ∈ S) :
-    (TopCat.of S).toSSetObjEquiv _ (c.affineSingularSimplexOn hS) = c.affineSimplexMapOn hS := by
+    (TopCat.of S).toSSetObjEquiv _ (c.affineSingularSimplexOn hS) =
+      c.affineSimplexMap.codRestrict S hS := by
   rw [affineSingularSimplexOn_def, Equiv.apply_symm_apply]
 
 /-- The `j`-th face of the affine singular simplex of a cell `c` in `S` is the affine singular
@@ -368,7 +343,7 @@ theorem δ_affineSingularSimplexOn (c : RealizationCell K (n + 1))
     (hS : ∀ w, c.affineSimplexMap w ∈ S) (j : Fin (n + 2)) :
     (TopCat.toSSet.obj (TopCat.of S)).δ j (c.affineSingularSimplexOn hS) =
       (c.face j).affineSingularSimplexOn (c.affineSimplexMap_face_mem hS j) :=
-  TauCeti.TopCat.δ_toSSetObjEquiv_symm_eq _ j _ (c.affineSimplexMapOn_map_succAbove hS j)
+  TauCeti.TopCat.δ_toSSetObjEquiv_symm_eq _ j _ (c.codRestrict_affineSimplexMap_map_succAbove hS j)
 
 /-- The inclusion of `S` into `|K|` sends the affine singular simplex of a cell `c` in `S` to the
 affine singular simplex of `c` in `|K|`. -/
@@ -382,17 +357,20 @@ theorem toSSet_map_subtypeVal_affineSingularSimplexOn (c : RealizationCell K n)
     affineSingularSimplex_def, ConcreteCategory.hom_ofHom]
   congr 1
   ext1 w
-  rw [ContinuousMap.comp_apply, ContinuousMap.subtypeVal_apply, coe_affineSimplexMapOn_apply]
+  rw [ContinuousMap.comp_apply, ContinuousMap.subtypeVal_apply,
+    ContinuousMap.coe_codRestrict_apply]
 
 /-- For `S ⊆ T`, the inclusion of `S` into `T` sends the affine singular simplex of a cell `c` in
 `S` to the affine singular simplex of `c` in `T`. -/
+@[simp]
 theorem toSSet_map_inclusion_affineSingularSimplexOn (hST : S ⊆ T) (c : RealizationCell K n)
-    (hS : ∀ w, c.affineSimplexMap w ∈ S) (hT : ∀ w, c.affineSimplexMap w ∈ T) :
+    (hS : ∀ w, c.affineSimplexMap w ∈ S) :
     (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.inclusion hST))).app _
         (c.affineSingularSimplexOn hS) =
-      c.affineSingularSimplexOn hT := by
+      c.affineSingularSimplexOn (fun w ↦ hST (hS w)) := by
   rw [affineSingularSimplexOn_def, TauCeti.TopCat.toSSet_map_app_toSSetObjEquiv_symm,
-    affineSingularSimplexOn_def, ConcreteCategory.hom_ofHom, inclusion_comp_affineSimplexMapOn hST]
+    affineSingularSimplexOn_def, ConcreteCategory.hom_ofHom,
+    ContinuousMap.inclusion_comp_codRestrict]
 
 /-- For a subspace `T ⊆ S` of `|K|` that contains the closed simplex of the face `c.face j`, the
 `j`-th face of the affine singular simplex of a cell `c` in `S` is the affine singular simplex of
@@ -573,8 +551,7 @@ theorem orderedSimplicialChainComplexOnInclusion_comp_affineSingularChainMapOn (
   rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ModuleCat.comp_apply,
     ModuleCat.comp_apply, orderedSimplicialChainComplexOnInclusion_f_apply,
     affineSingularChainMapOn_f_single c hc, ← ModuleCat.comp_apply, SSet.ι_chainComplexMap_f,
-    RealizationCell.toSSet_map_inclusion_affineSingularSimplexOn (realizationPolyhedron_mono h) c
-      _ (c.affineSimplexMap_mem_realizationPolyhedron (mem_of_le_of_mem h hc))]
+    RealizationCell.toSSet_map_inclusion_affineSingularSimplexOn (realizationPolyhedron_mono h) c]
   exact affineSingularChainMapOn_f_single c (mem_of_le_of_mem h hc) a
 
 variable (R) (h : L ≤ M)
