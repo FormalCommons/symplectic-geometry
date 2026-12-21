@@ -138,29 +138,13 @@ theorem lowerStrataTriple_singularHomologyδ_orientationEquivSingularHomology {t
       (TopPair.singularHomologyMap (X.closedStratumPairToLowerStrataPair hts)
           (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim t)).hom
         (X.orientationEquivSingularHomology t (X.incidence hts hdim z)) := by
-  -- The simplicial–singular comparison and the connecting morphisms of the triples, in degrees
-  -- `n` and `m` with `m + 1 = n`, since `X.dim s` is not syntactically a successor.
-  have hδ : ∀ (n m : ℕ) (h : m + 1 = n),
-      (relativeOrderedSimplicialChainComplexTripleShortComplex_shortExact
-          (K := X.triangulation.K) (ULift.{u} ℤ)
-          (X.lowerStrataSubcomplex_le_pseudomanifoldBoundary t s)
-          ((X.subcomplex s).pseudomanifoldBoundary_le (X.dim s))).δ n m h ≫
-        (relativeOrderedSimplicialHomologyIsoSingularHomology X.triangulation.K (ULift.{u} ℤ)
-          (X.lowerStrataSubcomplex_le_pseudomanifoldBoundary t s) m).hom =
-      (relativeOrderedSimplicialHomologyIsoSingularHomology X.triangulation.K (ULift.{u} ℤ)
-          ((X.subcomplex s).pseudomanifoldBoundary_le (k := X.dim s)) n).hom ≫
-        (X.triangulation.K.realizationPolyhedronTriple
-          (X.lowerStrataSubcomplex_le_pseudomanifoldBoundary t s)
-          ((X.subcomplex s).pseudomanifoldBoundary_le (k := X.dim s))).singularHomologyδ
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) n m h := by
-    rintro _ m rfl
-    exact relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_triple_singularHomologyδ
-      _ _ _ _ m
   have hT := TopTriple.singularHomologyδ_naturality (lowerStrataPolyhedronTripleHom hdim)
     (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) (X.dim t) hdim.symm
   rw [outerPair_map_lowerStrataPolyhedronTripleHom,
     innerPair_map_lowerStrataPolyhedronTripleHom] at hT
-  have h1 := hδ _ _ hdim.symm =≫
+  have h1 := relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_triple_singularHomologyδ
+      X.triangulation.K (ULift.{u} ℤ) ((X.subcomplex s).pseudomanifoldBoundary_le (k := X.dim s))
+      (X.lowerStrataSubcomplex_le_pseudomanifoldBoundary t s) (X.dim s) (X.dim t) hdim.symm =≫
     TopPair.singularHomologyMap (lowerStrataPolyhedronPairIso hdim).hom
       (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim t)
   rw [Category.assoc, Category.assoc, hT] at h1
