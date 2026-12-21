@@ -67,6 +67,13 @@ K-sheaf `F ⋙ G` (`TopCat.KPresheaf.IsKSheaf.comp`). -/
 lemma compose_obj_obj (F : KSheaf C X) : ((compose G).obj F).obj = F.obj ⋙ G :=
   (rfl)
 
+/-- The value of the composed K-sheaf `F ⋙ G` on a compact set `K` is `G(F(K))`. Through
+`eqToHom` of this equality, composites that pass from the values of `F ⋙ G` to `G` applied to
+those of `F` have the same middle objects on both sides, so that `rw` can reassociate them. -/
+lemma compose_obj_obj_obj (F : KSheaf C X) (K : (Compacts X)ᵒᵖ) :
+    ((compose G).obj F).obj.obj K = G.obj (F.obj.obj K) :=
+  (rfl)
+
 @[simp]
 lemma compose_map_hom {F F' : KSheaf C X} (φ : F ⟶ F') :
     ((compose G).map φ).hom = Functor.whiskerRight φ.hom G :=
@@ -108,32 +115,38 @@ noncomputable def sheafComposeIso :
 
 /-- `sheafComposeIso` on sections: it sends the image under `G` of a section of the sheaf of `F`
 over `U` to the section of the sheaf of `F ⋙ G` whose component on a compact `K ⊆ U` is the image
-under `G` of the component of the given section. -/
+under `G` of the component of the given section. The component is read in `G(F(K))` through
+`TopCat.KSheaf.compose_obj_obj_obj`, so that both sides end in the same object. -/
 @[reassoc]
 theorem sheafComposeIso_hom_app_hom_app_kRestrict (F : KSheaf C X) (U : Opens X)
     (K : Compacts X) (h : (K : Set X) ⊆ U) :
-    ((sheafComposeIso G).hom.app F).hom.app (op U) ≫ KPresheaf.kRestrict (F.obj ⋙ G) U K h =
-      G.map (F.obj.kRestrict U K h) :=
-  KPresheaf.toPresheafCompIso_hom_app_kRestrict G F.obj U K h
+    ((sheafComposeIso G).hom.app F).hom.app (op U) ≫ ((compose G).obj F).obj.kRestrict U K h ≫
+        eqToHom (compose_obj_obj_obj G F (op K)) =
+      G.map (F.obj.kRestrict U K h) := by
+  -- the values of `(compose G).obj F` are those of `F.obj ⋙ G` (`compose_obj_obj`)
+  rw [← KPresheaf.toPresheafCompIso_hom_app_kRestrict G F.obj U K h]
+  exact congrArg _ (Category.comp_id _)
 
 /-- `sheafComposeIso` on stalks. At a point `x`, read the stalk of the sheaf of `F` composed with
 `G` as `G` of the stalk of the sheaf of `F` (`TopCat.Presheaf.stalkCompIso`), then as `G(F({x}))`
-(`TopCat.KSheaf.sheafStalkIso`), and the stalk of the sheaf of `F ⋙ G` as `(F ⋙ G)({x})`: the map
-that `sheafComposeIso` gives is the identity. -/
+(`TopCat.KSheaf.sheafStalkIso`), and the stalk of the sheaf of `F ⋙ G` as `(F ⋙ G)({x})`, which is
+`G(F({x}))` (`TopCat.KSheaf.compose_obj_obj_obj`): the map that `sheafComposeIso` gives is the
+identity. Both sides end in `G(F({x}))`, so that the `_assoc` form rewrites with `rw`. -/
 @[reassoc]
-theorem stalkFunctor_map_sheafComposeIso_hom_app_comp_sheafStalkIso_hom (F : KSheaf C X) (x : X) :
+theorem stalkFunctor_map_sheafComposeIso_hom_app_comp_sheafStalkIso_hom
+    (F : KSheaf C X) (x : X) :
     (Presheaf.stalkFunctor D x).map ((sheafComposeIso G).hom.app F).hom ≫
-        (sheafStalkIso ((compose G).obj F) x).hom =
+        (sheafStalkIso ((compose G).obj F) x).hom ≫ eqToHom (compose_obj_obj_obj G F (op {x})) =
       (Presheaf.stalkCompIso G x ((sheafEquivKSheaf C X).inverse.obj F).presheaf).hom ≫
         G.map (sheafStalkIso F x).hom := by
   refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
-  simp only [Functor.comp_obj, Presheaf.stalkFunctor_map_germ_assoc, germ_sheafStalkIso_hom,
-    sheafCompose_obj_obj]
-  -- the component of `F` on `{x}` has as source the sections of `F.obj.toPresheaf`, which are
-  -- those of the sheaf only by unfolding, so the steps are composed as terms
-  exact (sheafComposeIso_hom_app_hom_app_kRestrict G F U {x} _).trans
-    (((congrArg G.map (germ_sheafStalkIso_hom F x U hx)).symm.trans (G.map_comp _ _)).trans
-      (Presheaf.germ_stalkCompIso_hom_assoc G x _ U hx _).symm)
+  dsimp only [Functor.comp_obj, sheafCompose_obj_obj]
+  rw [Presheaf.stalkFunctor_map_germ_assoc, germ_sheafStalkIso_hom_assoc,
+    Presheaf.germ_stalkCompIso_hom_assoc, ← G.map_comp, germ_sheafStalkIso_hom,
+    sheafComposeIso_hom_app_hom_app_kRestrict]
+  -- the two sides differ only in the source of `G.map`: the sections over `U` of the sheaf of
+  -- `F`, and those of `F.obj.toPresheaf`, the same by `sheafEquivKSheaf_inverse_obj_obj`
+  rfl
 
 end TopCat.KSheaf
 

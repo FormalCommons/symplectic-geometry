@@ -38,7 +38,7 @@ This file identifies these generators with the topological ones of Tau Ceti.
   open embedding, and it preserves orientation, so it sends the generator to the local
   orientation of the standard orientation of `ℝ`. A class with that image is minus the class of
   every path crossing `x` upwards in depth
-  (`TauCeti.eq_neg_pathPairHom_of_localHomologyMap_eq_localOrientationOfOrientedChart_refl`).
+  (`TauCeti.eq_neg_pathPairHom_of_localHomologyMap_eq_realLocalOrientation`).
 * On the interior, the generator at `x` is the local orientation selected by the depth
   coordinate, `TauCeti.localOrientationOfCoordinate`, on any open set containing `x`: the sign
   is `+1`. Both are minus the class of a path crossing `x` upwards
@@ -121,10 +121,11 @@ theorem coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom {�
     rw [localHomologyIsoOfIsOpenEmbedding_hom, localHomologyMap_comp,
       localHomologyIsoOfIsOpenEmbedding_hom]
     exact localHomologyMap_congr R (ContinuousMap.ext fun _ ↦ rfl) _ 1
-  refine eq_neg_pathPairHom_of_localHomologyMap_eq_localOrientationOfOrientedChart_refl d hd
+  refine eq_neg_pathPairHom_of_localHomologyMap_eq_realLocalOrientation d hd
     (U := (𝓡∂ 1).interior (normalIioOpens ε)) (by simpa using hι.isOpen_range) x.property
     (isOpenEmbedding_interior_opens_val_zero _) τ h₀ h₁ ?_
-  rw [Topology.IsOpenEmbedding.coe_localOrientationEquiv, ← ConcreteCategory.comp_apply, key,
+  rw [realLocalOrientation_eq_localOrientationOfOrientedChart,
+    Topology.IsOpenEmbedding.coe_localOrientationEquiv, ← ConcreteCategory.comp_apply, key,
     localHomologyIsoOfIsOpenEmbedding_hom,
     TauCeti.Manifold.Orientation.localHomologyMap_toHomologicalOrientation _
       (by simp : finrank ℝ ℝ = 0 + 1) _ _
