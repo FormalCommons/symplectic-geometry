@@ -6,14 +6,17 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+public import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Basic
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import Mathlib.Geometry.Manifold.MFDeriv.Tangent
 import SymplecticGeometry.Topology.VectorBundle.Frame
 import TauCeti.Geometry.Manifold.ContMDiff.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.CoordChange
 import TauCeti.Geometry.Manifold.MFDeriv.Coordinates
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
+import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Tangent
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.CoordChange
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import TauCeti.Topology.VectorBundle.Coordinates
@@ -87,6 +90,17 @@ point, is `Cᵐ` for `m + 1 ≤ n` on the points that `f` sends to the base set 
 (`ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_mfderiv`). Its proof adapts that of Tau
 Ceti's `ContMDiffAt.mfderiv_inTangentCoordinates`, which it applies near each point `y₁`, and
 then changes trivialization from the one at `f y₁` to `Φ₀`.
+
+For a tangent field along a map `f : S → M`, continuous at `x`, the coordinate reading
+(`TauCeti.Manifold.sectionCoord`) in the charts at `x` and `f x` agrees near the chart image of
+`x` with the reading in the charts at `b` and `f b`, carried across by the transition of the
+source charts and the derivative of the transition of the target charts
+(`ContinuousAt.sectionCoord_comp_extChartAt_symm_eventuallyEq_coordChange`). This is the analogue
+for tangent fields of Tau Ceti's `ContinuousAt.writtenInExtChartAt_eventuallyEq_coordChange`, and
+follows from Tau Ceti's `TauCeti.Manifold.sectionCoord_eventuallyEq_coordChange`. Its proof is a
+step of that of Tau Ceti's
+`TauCeti.normalizedCauchyRiemannLinearization_writtenInExtChartAt_eq_tangentCoordChange_comp`,
+made a lemma of its own.
 -/
 
 public section
@@ -470,6 +484,41 @@ theorem continuousAt_tangentCoordChange_mfderiv_apply {F : Type*} [NormedAddComm
         ⟨mem_chart_source E (g y), hy⟩ _))
 
 end RestrictScalars
+
+section SectionCoord
+
+variable {I} {E' H' S : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [TopologicalSpace H']
+  {I' : ModelWithCorners 𝕜 E' H'} [TopologicalSpace S] [ChartedSpace H' S] [I.Boundaryless]
+
+open TauCeti.Manifold in
+/-- Let `ξ` be a tangent field along `f : S → M`, with `f` continuous at `x`, and let `x` and
+`f x` lie in the sources of the extended charts at `b` and `f b`. Near the chart image of `x`, the
+coordinate reading of `ξ` in the charts at `x` and `f x` is its reading in the charts at `b` and
+`f b`, precomposed with the transition from the chart at `x` to the chart at `b` and followed by
+the derivative of the transition from the chart at `f b` to the chart at `f x`, taken at the
+coordinate expression of `f` in the charts at `b` and `f b`. -/
+theorem _root_.ContinuousAt.sectionCoord_comp_extChartAt_symm_eventuallyEq_coordChange
+    {f : S → M} (ξ : ∀ y, TangentSpace I (f y)) {x b : S} (hf : ContinuousAt f x)
+    (hb : x ∈ (extChartAt I' b).source) (hfb : f x ∈ (extChartAt I (f b)).source) :
+    sectionCoord 𝕜 (F := E) f ξ (f x) ∘ (extChartAt I' x).symm =ᶠ[𝓝 (extChartAt I' x x)]
+      (fun z ↦ fderiv 𝕜 (extChartAt I (f x) ∘ (extChartAt I (f b)).symm)
+          (writtenInExtChartAt I' I b f z)
+          (sectionCoord 𝕜 (F := E) f ξ (f b) ((extChartAt I' b).symm z))) ∘
+        (extChartAt I' b ∘ (extChartAt I' x).symm) := by
+  have hfbB : f x ∈ (trivializationAt E (TangentSpace I) (f b)).baseSet := by
+    simpa only [TangentBundle.trivializationAt_baseSet, ← extChartAt_source I] using hfb
+  have hsec := sectionCoord_eventuallyEq_coordChange (𝕜 := 𝕜) (s := Set.univ) f ξ
+    hf.continuousWithinAt hfbB (FiberBundle.mem_baseSet_trivializationAt' (f x))
+  rw [nhdsWithin_univ] at hsec
+  have hsym := (continuousAt_extChartAt_symm (I := I') x).tendsto
+  rw [extChartAt_to_inv] at hsym
+  filter_upwards [hsec.comp_tendsto hsym,
+    extChartAt_preimage_mem_nhds (I := I') (extChartAt_source_mem_nhds' hb)] with z hz hzb
+  simp only [Function.comp_apply, writtenInExtChartAt, (extChartAt I' b).left_inv hzb,
+    TauCeti.fderiv_extChartAt_comp_extChartAt_symm (I := I)]
+  exact hz
+
+end SectionCoord
 
 end SymplecticGeometry
 

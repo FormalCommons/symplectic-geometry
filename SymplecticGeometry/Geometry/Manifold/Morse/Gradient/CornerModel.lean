@@ -1074,6 +1074,29 @@ theorem eq_of_mem_paramChains (hΦ : D.ReadsFlow) {I : Set ℝ} (hI : I ⊆ Icc 
     rw [D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hlog hq,
       D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hlog hq', hfst]
 
+/-- **A piece of a box with a parameter is determined by its exit point.** If each `Φ j` reads
+the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`), two pieces of box `j`
+with the same parameter `τ ≤ 1` along the same entrance disc and with the same exit point are
+equal: for `τ > 0` both exit points are the images of the entrance points under the flow for
+the box time `-log τ`, which is injective, and for `τ ≤ 0` both entrance points are read from
+`(γ' 0, 0)`. -/
+theorem eq_of_mem_boxPieces_of_snd_eq (hΦ : D.ReadsFlow) {j : ℕ}
+    {γ' : (D.B j).unstable → (D.B j).stable} {X : Set ((D.B j).stable × (D.B j).unstable)}
+    {τ : ℝ} (hτ : τ ≤ 1) {q q' : M × M} (hq : q ∈ D.boxPieces j γ' X τ)
+    (hq' : q' ∈ D.boxPieces j γ' X τ) (h₂ : q.2 = q'.2) : q = q' := by
+  refine Prod.ext ?_ h₂
+  rcases lt_or_ge 0 τ with hτ0 | hτ0
+  · have hlog : 0 ≤ -Real.log τ := neg_nonneg.2 (Real.log_nonpos hτ0.le hτ)
+    rw [D.boxPieces_of_pos hτ0] at hq hq'
+    rw [D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hlog hq,
+      D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hlog hq'] at h₂
+    exact ((negGradientFlow g hf).toHomeomorph _).injective
+      (by simpa only [Flow.toHomeomorph_apply] using h₂)
+  · rw [D.boxPieces_of_nonpos hτ0] at hq hq'
+    obtain ⟨_, -, -, rfl⟩ := hq
+    obtain ⟨_, -, -, rfl⟩ := hq'
+    rfl
+
 /-- **The pieces of one box, continuously in the box parameter and along a family of entrance
 discs.** Let `γ' p`, for `p` in a set `A` of a topological space, be entrance discs of box `j`,
 Lipschitz with constant `S` on the ball of radius `D.ρ₀ j` and mapping it into the ball of radius

@@ -311,7 +311,7 @@ private theorem map_orientationAt_inl_inr (i : ι) (x : (𝓡∂ 2).interior S) 
     _root_.Orientation.map (Fin 2)
         ((isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm c γ hγ hinj
           x).mfderivToContinuousLinearEquiv (NeZero.ne _)).toLinearEquiv
-        ((o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior.orientationAt x) =
+        (o.interior.orientationAt x) =
       _root_.Orientation.map (Fin 2)
         ((isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj i
           y).mfderivToContinuousLinearEquiv (NeZero.ne _)).toLinearEquiv
@@ -345,7 +345,7 @@ def orientation : Manifold.Orientation (𝓡 2) (capDiscs c γ hγ hinj) (Fin 2)
   glueFamily (isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm c γ hγ hinj)
     (isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj)
     (range_inl_symm_union_iUnion_range_inr_symm c γ hγ hinj)
-    (map_orientationAt_eq_of_injective _ (o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior
+    (map_orientationAt_eq_of_injective _ o.interior
       (injective_inl_interiorOpensDiffeomorph_symm c γ hγ hinj))
     (map_orientationAt_inl_inr c γ hγ hinj hrev)
     (map_orientationAt_eq_of_injective_of_pairwise_disjoint _ (fun _ ↦ discOrientation)
@@ -357,7 +357,7 @@ private theorem orientation_def :
       glueFamily (isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm c γ hγ hinj)
         (isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj)
         (range_inl_symm_union_iUnion_range_inr_symm c γ hγ hinj)
-        (map_orientationAt_eq_of_injective _ (o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior
+        (map_orientationAt_eq_of_injective _ o.interior
           (injective_inl_interiorOpensDiffeomorph_symm c γ hγ hinj))
         (map_orientationAt_inl_inr c γ hγ hinj hrev)
         (map_orientationAt_eq_of_injective_of_pairwise_disjoint _ (fun _ ↦ discOrientation)
@@ -369,7 +369,7 @@ private theorem orientation_def :
 surface. -/
 private theorem isOrientationPreservingAt_inl_interiorOpensDiffeomorph_symm
     (x : (𝓡∂ 2).interior S) :
-    IsOrientationPreservingAt (o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior
+    IsOrientationPreservingAt o.interior
       (orientation c γ hγ hinj o hrev)
       (fun x : (𝓡∂ 2).interior S ↦
         inl c γ hγ hinj (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm x)) x := by
@@ -378,7 +378,7 @@ private theorem isOrientationPreservingAt_inl_interiorOpensDiffeomorph_symm
     (isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm c γ hγ hinj)
     (isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj)
     (range_inl_symm_union_iUnion_range_inr_symm c γ hγ hinj)
-    (map_orientationAt_eq_of_injective _ (o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior
+    (map_orientationAt_eq_of_injective _ o.interior
       (injective_inl_interiorOpensDiffeomorph_symm c γ hγ hinj))
     (map_orientationAt_inl_inr c γ hγ hinj hrev)
     (map_orientationAt_eq_of_injective_of_pairwise_disjoint _ (fun _ ↦ discOrientation)
@@ -395,7 +395,7 @@ private theorem isOrientationPreservingAt_inr_ballDiffeomorph_symm (i : ι) (v :
     (isLocalDiffeomorph_inl_interiorOpensDiffeomorph_symm c γ hγ hinj)
     (isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj)
     (range_inl_symm_union_iUnion_range_inr_symm c γ hγ hinj)
-    (map_orientationAt_eq_of_injective _ (o.restrict ((𝓡∂ 2).interiorOpens S)).toInterior
+    (map_orientationAt_eq_of_injective _ o.interior
       (injective_inl_interiorOpensDiffeomorph_symm c γ hγ hinj))
     (map_orientationAt_inl_inr c γ hγ hinj hrev)
     (map_orientationAt_eq_of_injective_of_pairwise_disjoint _ (fun _ ↦ discOrientation)

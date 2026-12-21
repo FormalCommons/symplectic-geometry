@@ -53,7 +53,9 @@ of `T` near an interior point of the slice that the chart sees.
   is an open embedding into the manifold interior of `T`
   (`SymplecticGeometry.IsNormalSliceChart.isOpenEmbedding_productChartInteriorSlice`), and the
   zero section `y ↦ (0, y)` maps `V_e` into `W'`
-  (`SymplecticGeometry.IsNormalSliceChart.zeroSectionInteriorSlice`).
+  (`SymplecticGeometry.IsNormalSliceChart.zeroSectionInteriorSlice`). The only point of `W'` that
+  the product chart sends to a point `y` of `V_e` is `(0, y)`
+  (`SymplecticGeometry.IsNormalSliceChart.productChartInteriorSlice_preimage_singleton`).
 
 Over `ℝ`, with `E`, `F` and `E'` finite-dimensional, the dimension count that goes with a normal
 slice chart with nonempty source, `finrank ℝ E = finrank ℝ F + finrank ℝ E'`, is
@@ -295,6 +297,27 @@ theorem mk_zero_mem_productChartInteriorSource
     (hy : y ∈ h.interiorSliceSource e) :
     ((0 : F), y) ∈ productChartInteriorSource h he :=
   he.mk_zero_mem_productChart_source_iff.2 ⟨hy, (h.mem_interior_iff y.val).1 y.property⟩
+
+/-- The only point of `W' ⊆ F × C°` that the product chart sends to a point `y` of `C°` in the
+source of `e` is `(0, y)`. -/
+theorem productChartInteriorSlice_preimage_singleton
+    (y : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace)
+    (hx : ((y : C) : T) ∈ e.source) (hxT : ((y : C) : T) ∈ I.interior T) :
+    productChartInteriorSlice h he ⁻¹' {⟨y, hxT⟩} ⊆
+      {⟨((0 : F), y), mk_zero_mem_productChartInteriorSource h he y
+        ((h.mem_interiorSliceSource_iff y).2 hx)⟩} := by
+  let := h.chartedSpace
+  rintro ⟨⟨u, z⟩, hp⟩ hq
+  have hp' := (mem_productChartInteriorSource_iff h he _).1 hp
+  -- the point `(u, z)` of `W` goes to `y` under the product chart, so it is `(0, y)`
+  have hq' : he.productChartInterior ⟨(u, (z : C)), hp'⟩ = ⟨y, hxT⟩ :=
+    Subtype.ext ((he.coe_productChartInterior_apply _).trans
+      ((coe_productChartInteriorSlice_apply h he _).symm.trans
+        (congrArg Subtype.val (mem_singleton_iff.1 hq))))
+  obtain ⟨rfl, hz⟩ := Prod.mk.inj
+    (congrArg Subtype.val (he.productChartInterior_preimage_singleton hx hxT
+      (mem_singleton_iff.2 hq')))
+  exact mem_singleton_iff.2 (Subtype.ext (Prod.ext rfl (Subtype.ext hz)))
 
 /-- The zero section `y ↦ (0, y)` from `V_e` to `W' ⊆ F × C°`. -/
 noncomputable def zeroSectionInteriorSlice :

@@ -43,9 +43,17 @@ there is the inclusion `X → OnePoint X`), the sheaf `j_! j^* 𝔬` is the orie
 `OnePoint X`, and that cohomology vanishes in the degrees above `n + 1`, where the chains do.
 
 Pardon defines Čech cohomology with compact supports as a colimit over the compact subsets of
-`X` of Čech cohomology with supports in them, and passes to the one-point compactification by his
-Lemma A.4.7, which neither the library nor Tau Ceti proves; the statements here take the
-cohomology on `OnePoint X`.
+`X` of Čech cohomology with supports in them (Tau Ceti's
+`TauCeti.Topology.compactSupportCechCohomology`), and passes to the one-point compactification by
+his Lemma A.4.7, which Tau Ceti proves
+(`TopologicalSpace.Opens.isIso_compactSupportCechCohomologyExtendByZero`). The statements here
+take the cohomology on `OnePoint X`. Tau Ceti has every step needed to relate them to Pardon's
+colimit on `X` itself: his Lemma A.4.8
+(`TauCeti.Topology.compactSupportCechCohomologyPushforwardIsoOfIsProperMapOfFiniteFibers`) for the
+homeomorphism `e` from `X` onto its range, with coefficients `e_* G` (the library's extension by
+zero of `G` is extension by zero of `e_* G`, by `Topology.IsOpenEmbedding.extendByZero_def`), then
+Lemma A.4.7, then `TauCeti.Topology.isIso_compactSupportCechCohomologyToCech_app_sheaf` on the
+compact space `OnePoint X`. The statements have not yet been restated through these.
 
 ## Main definitions
 
@@ -174,22 +182,26 @@ lemma relativeConeHomologyIsoCompactCoverCechCohomology_cechCohomology_def
 
 section Empty
 
+attribute [local instance] chartedSpaceHalfSpace in
 /-- **Local homology along a closed subset vanishes above the dimension.** For a closed subset
 `X` of a Hausdorff `(n + 1)`-manifold with boundary `M`, coefficients in a module `S` and
 `m > n + 1`, the local homology `Hₘ(M, M ∖ X; S)` vanishes. It is the cohomology in the negative
-degree `n + 1 - m` of the global sections of the relative cone with `N = ∅`
-(`relativeConeKPresheafEmptyHomologyIso`), which is pure (`isPure_relativeConeKPresheaf`) and so
-exact in negative degrees (Tau Ceti's `TopCat.KPresheaf.IsPure.exactAt_of_neg`, Pardon's
-Lemma A.5.3). With `localHomologyIsoCompactCoverCechCohomology`, this is the case `N = ∅` of
-the duality in the negative Čech degrees. -/
+degree `n + 1 - m` of the global sections of the local chains along `X` on `OnePoint X`
+(`localChainKPresheafOnePointPreimageHomologyIso`), which are pure
+(`TauCeti.isPure_localChainKPresheaf_onePointPreimage_halfSpace`, in the charts
+`chartedSpaceHalfSpace`) and so exact in negative degrees (Tau Ceti's
+`TopCat.KPresheaf.IsPure.exactAt_of_neg`, Pardon's Lemma A.5.3). With
+`localHomologyIsoCompactCoverCechCohomology`, this is the case `N = ∅` of the duality in the
+negative Čech degrees. -/
 theorem isZero_localHomology_of_isClosed_of_add_one_lt {Λ : Type w} [Ring Λ]
     (S : ModuleCat.{w} Λ) (hX : IsClosed X) {m : ℕ} (hm : n + 1 < m) :
     IsZero (TauCeti.localHomology S X m) :=
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   have := hX.weaklyLocallyCompactSpace
-  ((isPure_relativeConeKPresheaf S hX (isTameBoundarySubset_empty n M)).exactAt_of_neg ⊤
-    (i := n + 1 - m) (by omega)).isZero_homology.of_iso
-      (relativeConeKPresheafEmptyHomologyIso S (n + 1) m rfl).symm
+  ((TauCeti.isPure_localChainKPresheaf_onePointPreimage_halfSpace S hX
+      (euclideanHalfSpaceFunctional_ne_zero (n + 1)) (by simp)).exactAt_of_neg ⊤
+    (i := ((n + 1 : ℕ) : ℤ) - m) (by omega)).isZero_homology.of_iso
+      (localChainKPresheafOnePointPreimageHomologyIso S _ m rfl).symm
 
 variable {f : StrongDual ℝ E} [ChartedSpace {x : E | 0 ≤ f x} M]
 

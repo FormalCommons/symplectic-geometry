@@ -8,15 +8,10 @@ module
 public import TauCeti.Geometry.Symplectic.Lagrangian.Manifold
 public import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.WeinsteinChart
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
-import SymplecticGeometry.Geometry.Symplectic.Neighborhood.Basic
-import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
-import TauCeti.Topology.Sets.Opens
-import TauCeti.Geometry.Manifold.SmoothEmbedding.LeftInverse
+import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Neighborhood
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Chern
-import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Graph
 import SymplecticGeometry.Topology.VectorBundle.Basic
-import SymplecticGeometry.Topology.VectorBundle.Pullback
 
 /-!
 # Neighbourhoods of Lagrangian submanifolds
@@ -34,13 +29,12 @@ back to `-CotangentBundle.symplecticForm = dλ`, the form that the sources of th
 
 ## Proof
 
-The zero section of `T^*L` is a smooth embedding
-(`Bundle.zeroSectionSmoothEmbedding`), and it is Lagrangian (Tau Ceti's
-`TauCeti.CotangentBundle.isLagrangianMap_zeroSection`). Both embeddings pull their symplectic
-forms back to `0`, and `T^*L` and `M` have the same dimension, twice that of `L`. The
-symplectic complement of a Lagrangian tangent space is the tangent space itself, so the
-comparison theorem `TauCeti.SmoothEmbedding.exists_symplectomorphism_opens_of_mpullback_eq` applies
-to the zero section and `f`, with the zero map as the prescribed linear map.
+Tau Ceti's form of Weinstein's theorem,
+`TauCeti.SmoothTwoForm.IsSymplectic.exists_diffeomorph_opens_cotangent_of_isLagrangianEmbedding`,
+holds for noncompact `L` and gives a symplectomorphism `φ` from a neighbourhood of `f (L)` to
+one of the zero section with `φ (f q) = 0_q`. Its inverse is `ψ`. Since `ψ ∘ 0 = f` on all of
+`L`, the chain rule gives `dψ ∘ d0 = df` along the zero section, which Tau Ceti's statement does
+not record.
 
 The fibrewise negation `N` of `T^*L` is Tau Ceti's `TauCeti.CotangentBundle.fiberNeg`. It pulls
 the canonical form back to its negative
@@ -103,54 +97,33 @@ theorem IsLagrangianMap.exists_symplectomorphism_cotangent {σ : SmoothTwoForm I
           (SmoothForm.mpullback (Subtype.val : V → M) contMDiff_subtypeVal σ) =
         SmoothForm.mpullback (Subtype.val : U → CotangentBundle J L) contMDiff_subtypeVal
           (CotangentBundle.symplecticForm J L) := by
-  -- `L` embeds in `M`, so it is Hausdorff and second countable, and so is `T^*L`.
-  have := f.isEmbedding.t2Space
-  have := f.isEmbedding.isInducing.secondCountableTopology
-  rcases isEmpty_or_nonempty L with hL | ⟨⟨q₀⟩⟩
-  · exact ⟨⊥, ⊥, Diffeomorph.ofIsEmpty, fun q ↦ (hL.false q).elim, Subsingleton.elim _ _⟩
-  have hn : (1 : WithTop ℕ∞) ≤ ∞ := by simp
-  have hcoe := _root_.Bundle.coe_zeroSectionSmoothEmbedding (I := J) (F := EL →L[ℝ] ℝ)
-    (fun x : L ↦ TangentSpace J x →L[ℝ] ℝ) hn
-  generalize _root_.Bundle.zeroSectionSmoothEmbedding (I := J) (F := EL →L[ℝ] ℝ)
-    (fun x : L ↦ TangentSpace J x →L[ℝ] ℝ) hn = f₀ at hcoe
-  have hω₀ := CotangentBundle.isSymplectic_symplecticForm (I := J) (M := L)
-  have hf₀ : hω₀.isNondegenerate.IsLagrangianMap J f₀ := by
-    rw [hcoe]
-    exact CotangentBundle.isLagrangianMap_zeroSection
-  -- Both restricted forms vanish, so their kernels are the whole tangent spaces of `L`.
-  have h₀ := (isIsotropicMap_iff_mpullback_eq_zero f₀.contMDiff).1 hf₀.isIsotropicMap
-  have h₁ := (isIsotropicMap_iff_mpullback_eq_zero f.contMDiff).1 hf.isIsotropicMap
-  have hk (q : L) : finrank ℝ (LinearMap.ker
-      ((SmoothForm.mpullback f₀ f₀.contMDiff (CotangentBundle.symplecticForm J L)).bilinFormAt q))
-      = finrank ℝ EL := by
-    rw [(SmoothForm.bilinFormAt_eq_zero_iff _ q).2 (by simp [h₀]), LinearMap.ker_zero,
-      finrank_top, finrank_tangentSpace]
-  have hdim : finrank ℝ (EL × (EL →L[ℝ] ℝ)) = finrank ℝ E := by
-    rw [finrank_prod, ContinuousLinearMap.dual_finrank_eq, ← two_mul]
-    exact hf.two_mul_finrank (f.isImmersion.mfderiv_injective (by simp) q₀)
-  -- With the zero map as the prescribed linear map: the symplectic complement of a Lagrangian
-  -- tangent space is itself, on which the form vanishes.
-  have hLω (q : L) : ∀ v ∈ (hω₀.isNondegenerate.symplecticFormAt (f₀ q)).orthogonal
-      (mfderiv J (J.prod 𝓘(ℝ, EL →L[ℝ] ℝ)) f₀ q).range,
-      ∀ w ∈ (hω₀.isNondegenerate.symplecticFormAt (f₀ q)).orthogonal
-        (mfderiv J (J.prod 𝓘(ℝ, EL →L[ℝ] ℝ)) f₀ q).range,
-      hσ.isNondegenerate.symplecticFormAt (f q) ((0 : TangentSpace _ (f₀ q) →L[ℝ]
-        TangentSpace I (f q)) v) ((0 : TangentSpace _ (f₀ q) →L[ℝ] TangentSpace I (f q)) w) =
-        hω₀.isNondegenerate.symplecticFormAt (f₀ q) v w := by
-    intro v hv w hw
-    have hq := isLagrangianMap_iff_forall.1 hf₀ q
-    have hc := SymplecticForm.isCoisotropic_iff.1 hq.isCoisotropic
-    simpa using (hq.symplecticForm_apply_eq_zero (hc v hv) (hc w hw)).symm
-  have := Pullback.contMDiffVectorBundle (F := EL × (EL →L[ℝ] ℝ))
-    (E := TangentSpace (J.prod 𝓘(ℝ, EL →L[ℝ] ℝ))) f₀.contMDiff
-  have := Pullback.contMDiffVectorBundle (F := E) (E := TangentSpace I) f.contMDiff
-  obtain ⟨U, V, ψ, hψ, hψσ⟩ := SmoothEmbedding.exists_symplectomorphism_opens_of_mpullback_eq f₀ f
-    hω₀ hσ (h₁.trans h₀.symm) hk hdim (fun _ ↦ 0) (contMDiff_zeroSection ℝ _)
-    (fun _ _ _ ↦ zero_mem _) hLω
-  rw [hcoe] at hψ
-  refine ⟨U, V, ψ, fun q ↦ ?_, hψσ⟩
-  obtain ⟨h, hψq, hdψ, -⟩ := hψ q
-  exact ⟨h, hψq, hdψ⟩
+  obtain ⟨W, V, φ, hφ0, hφσ⟩ := hσ.exists_diffeomorph_opens_cotangent_of_isLagrangianEmbedding
+    ((isLagrangianEmbedding_iff_of_isSmoothEmbedding f.isSmoothEmbedding).2 hf)
+  -- The zero section, with values in the open set `V`, and `f` read through `φ⁻¹` on it.
+  set ζ := zeroSection (EL →L[ℝ] ℝ) (fun x : L ↦ TangentSpace J x →L[ℝ] ℝ)
+  have hV (q : L) : ζ q ∈ V := by
+    obtain ⟨h, hq⟩ := hφ0 q
+    exact hq ▸ (φ ⟨f q, h⟩).property
+  set g : L → V := fun q ↦ ⟨ζ q, hV q⟩
+  have hg : ContMDiff J (J.prod 𝓘(ℝ, EL →L[ℝ] ℝ)) ∞ g :=
+    (TauCeti.ContMDiff.subtypeVal_comp_iff V g).1 (contMDiff_zeroSection ℝ _)
+  have hφg (q : L) : ∃ h : f q ∈ W, φ.symm (g q) = ⟨f q, h⟩ := by
+    obtain ⟨h, hq⟩ := hφ0 q
+    exact ⟨h, φ.symm_apply_eq.2 (Subtype.ext hq.symm)⟩
+  have hfg : (Subtype.val : W → M) ∘ (φ.symm ∘ g) = f := by
+    ext q
+    obtain ⟨h, hq⟩ := hφg q
+    simp [hq]
+  refine ⟨V, W, φ.symm, fun q ↦ ⟨hV q, ?_, fun v ↦ ?_⟩, ?_⟩
+  · obtain ⟨h, hq⟩ := hφg q
+    exact congrArg Subtype.val hq
+  · -- `f = φ⁻¹ ∘ ζ` on `L`, so the chain rule gives the differential.
+    rw [← hfg, TauCeti.Manifold.mfderiv_subtype_val_comp_apply, mfderiv_comp_apply q
+      (φ.symm.contMDiff.mdifferentiableAt (by simp)) (hg.mdifferentiableAt (by simp)),
+      ← TauCeti.Manifold.mfderiv_subtype_val_comp_apply (f := g)]
+    -- By the definition of `g`: `g q = ⟨ζ q, _⟩`, so `Subtype.val ∘ g` is `ζ`.
+    rfl
+  · exact SmoothForm.mpullback_symm_eq_of_mpullback_eq hφσ
 
 /-- **The Lagrangian neighbourhood theorem, for the form `dλ`.** Let `f : L → M` be a smooth
 Lagrangian embedding into a second countable Hausdorff manifold without boundary with a symplectic

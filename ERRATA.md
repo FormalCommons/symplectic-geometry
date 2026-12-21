@@ -240,7 +240,7 @@ Each entry has this form:
   orientation for the boundary orientation of
   `TauCeti.Manifold.Orientation.scalarRegularSublevel`. For a surface with
   boundary and an orientation of the whole surface,
-  `TauCeti.Manifold.Orientation.boundaryMaslovIndex_restrict_eq_sum` writes
+  `TauCeti.Manifold.Orientation.boundaryMaslovIndex_interior_eq_sum` writes
   the boundary Maslov index as the same kind of sum over loops `Circle → ∂S`,
   and `TauCeti.Manifold.Orientation.exists_extension_iff_sum_maslovIndex_eq_zero`
   is the extension lemma with that sum. These take the loops as hypotheses,
@@ -3324,9 +3324,17 @@ Palais1960.
   finiteness of its automorphism group: the classical equivalence of the
   two needs analytic input in every genus, uniformization in genus 0
   and 1 and the finiteness of the automorphisms of a compact Riemann
-  surface (Hurwitz) in higher genus, which the library does not have.
-  The library proves the equivalence for curves whose components are
-  given as biholomorphic to the Riemann sphere,
+  surface (Hurwitz) in higher genus. Tau Ceti has uniformization in
+  genus 0 and 1 and the finiteness of the automorphisms of a torus that
+  fix a nonempty set, and it reduces the finiteness for a nodal curve
+  to its components (`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff`)
+  and proves the equivalence for curves whose components are all tori
+  (`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_forall_specialPoints_nonempty_of_complexTorus`).
+  Neither Tau Ceti nor the library has the equivalence for curves that
+  mix components of genus 0 and 1, or Hurwitz finiteness in genus at
+  least 2. So
+  the library proves the equivalence for curves whose components all
+  have genus 0,
   and the finiteness of the automorphisms of every stable curve under
   `DeligneMumfordHypothesis`.
   The local model at the nodes was added because, without it, the
@@ -3960,11 +3968,22 @@ Palais1960.
   zero, and `design/homotopy-k-sheaves.md` states the milestone in that
   form: `SymplecticGeometry.relativeConeHomologyIsoCompactCoverCechCohomology`
   and `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology` take
-  values in the compact-cover Čech cohomology of `OnePoint X`. Lemma A.4.7
-  is proved neither here nor in Tau Ceti, whose
-  `TopologicalSpace.Opens.compactSupportCechCohomologyExtendByZero` is the
-  map but is not shown to be an isomorphism, so the milestone is not
-  related to Pardon's form, `TauCeti.Topology.compactSupportCechCohomology`.
+  values in the compact-cover Čech cohomology of `OnePoint X`. Tau Ceti
+  now proves Lemma A.4.7
+  (`TopologicalSpace.Opens.isIso_compactSupportCechCohomologyExtendByZero`,
+  and `TopologicalSpace.Opens.isIso_compactSupportCechCohomologyExtend` for
+  a sheaf whose stalks vanish off an open set), and shows that on a compact
+  Hausdorff space Čech cohomology with compact supports is Čech cohomology
+  (`TauCeti.Topology.isIso_compactSupportCechCohomologyToCech_app_sheaf`).
+  Tau Ceti also has the remaining step, Lemma A.4.8
+  (`TauCeti.Topology.compactSupportCechCohomologyPushforwardIsoOfIsProperMapOfFiniteFibers`),
+  which applies to the homeomorphism `e = hf.isoFunctorObjTop.hom` from `X`
+  onto its range `W` in `OnePoint X`: by
+  `Topology.IsOpenEmbedding.extendByZero_def`, the library's `f_! G` is
+  `W.extendByZero (e_* G)`, so `Hⁿ_c(X; G) ≅ Hⁿ_c(W; e_* G)` by A.4.8 and
+  `≅ Hⁿ_c(OnePoint X; f_! G)` by A.4.7. So every ingredient exists, but the
+  milestone has not yet been restated through them in Pardon's form,
+  `TauCeti.Topology.compactSupportCechCohomology` of `X`.
 - **Compared with:** Pardon2016, in the source of arXiv:1309.2370v4.
 - **Issue:** #17333.
 

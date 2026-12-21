@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Data.Sigma.Basic
-import Mathlib.Data.Subtype
+public import Mathlib.Data.Set.Operations
 
 /-!
 # The components of `Sigma.map`
@@ -18,7 +18,7 @@ two simp lemmas that do, in the manner of `Prod.map_fst` and `Prod.map_snd`. Mat
 that composes two `Sigma.map`s of types; `Sigma.map_map_eq_map` is one that allows the fibre maps
 to be transports along equalities of indices, such as `cast`. The file also records that
 restricting the index of a dependent pair type to a subtype, by `Sigma.map Subtype.val`, is
-injective, once or twice over.
+injective, once or twice over, and gives its image.
 
 ## Main results
 
@@ -28,6 +28,8 @@ injective, once or twice over.
   `g₁ ∘ f₁` agrees with `k₁` and the composite of the fibre maps agrees with `k₂` up to `HEq`.
 * `Sigma.map_val_injective`: a point of a dependent pair type whose index is restricted to a
   subtype is determined by its image in the original one.
+* `Sigma.mem_range_map_val_iff`, `Sigma.range_map_val`: the image of that restriction is the set
+  of points whose index is in the subtype.
 * `Sigma.map_val_map_val_injective`: a point of a twice restricted dependent pair type is
   determined by its image in the original one.
 -/
@@ -64,6 +66,19 @@ in the original one.** -/
 theorem map_val_injective {ι : Type*} {X : ι → Type*} {P : ι → Prop} :
     Function.Injective (Sigma.map (Subtype.val : Subtype P → ι) fun i ↦ (id : X i → X i)) :=
   Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id
+
+/-- A point of a disjoint union is in the image of the disjoint union over a subtype of the index
+exactly when its index is in the subtype. -/
+theorem mem_range_map_val_iff {ι : Type*} {X : ι → Type*} {P : ι → Prop} {x : Sigma X} :
+    x ∈ Set.range (Sigma.map (Subtype.val : Subtype P → ι) fun i ↦ (id : X i → X i)) ↔ P x.1 :=
+  ⟨fun ⟨y, hy⟩ ↦ hy ▸ y.1.property, fun h ↦ ⟨⟨⟨x.1, h⟩, x.2⟩, rfl⟩⟩
+
+/-- The image of the disjoint union over a subtype of the index is the set of points whose index
+is in the subtype. -/
+theorem range_map_val {ι : Type*} {X : ι → Type*} {P : ι → Prop} :
+    Set.range (Sigma.map (Subtype.val : Subtype P → ι) fun i ↦ (id : X i → X i)) =
+      {x | P x.1} :=
+  Set.ext fun _ ↦ mem_range_map_val_iff
 
 /-- **A point of a twice restricted disjoint union is determined by its image in the original
 one.** -/

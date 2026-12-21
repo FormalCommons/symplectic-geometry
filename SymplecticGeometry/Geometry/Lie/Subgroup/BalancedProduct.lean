@@ -147,12 +147,6 @@ theorem surjective_mk_toRightTranslation :
     Surjective fun p : G × Z ↦ mk K (K.toRightTranslation p.1) p.2 :=
   fun y ↦ induction_on_toRightTranslation y fun g z ↦ ⟨(g, z), rfl⟩
 
-/-- At a point `z` fixed by `K`, each `k ∈ K` fixes the class `[1, z]` of `G ×_K Z`:
-`k • [1, z] = [1, k • z] = [1, z]`. -/
-theorem smul_mk_toRightTranslation_one {z : Z} (hz : ∀ k : K, k • z = z) (k : K) :
-    (k : G) • mk K (K.toRightTranslation 1) z = mk K (K.toRightTranslation 1) z := by
-  rw [← mk_toRightTranslation_one_smul, hz]
-
 /-- The projection `(g, z) ↦ [g, z]` from `G × Z` onto `G ×_K Z` is Tau Ceti's quotient map of
 `K.RightTranslation × Z` after `K.toRightTranslation` on the first factor. -/
 theorem mk_toRightTranslation_eq_quotientMk_comp :
@@ -386,7 +380,7 @@ theorem isOpen_setOfPred_isLocalDiffeomorphAt_liftRightTranslation_mk_one :
       (liftRightTranslation ι) (mk K (K.toRightTranslation 1) z)} := by
   let _ := rightTranslationChartedSpace K Z I IZ F
   have hc : Continuous fun z : Z ↦ mk K (K.toRightTranslation 1) z :=
-    continuous_quotient_mk'.curry_right
+    continuous_mk.comp (.prodMk_right _)
   exact (SymplecticGeometry.isOpen_setOfPred_isLocalDiffeomorphAt _ _ _ _).preimage hc
 
 end Lift
