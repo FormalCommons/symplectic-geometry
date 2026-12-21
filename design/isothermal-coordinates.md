@@ -11,7 +11,8 @@ Quasiconformal Mappings*, Chapter V, for the solution and its regularity.
 
 Paths of new files are under `SymplecticGeometry/`. Tau Ceti paths are
 relative to `.lake/packages/TauCeti/TauCeti/`. All Tau Ceti declarations named
-below were checked against the pinned version. The planar statements are in
+below were checked, when they were added here, against the version then pinned: at
+first Tau Ceti `e0e414ce5752`. The planar statements are in
 the namespace `TauCeti.Beltrami`, beside Tau Ceti's; the statements on
 manifolds are in the namespaces of the Tau Ceti types they are about
 (`TauCeti.SmoothAlmostComplexStructure`, `TauCeti.Manifold.Orientation`), as
@@ -237,8 +238,8 @@ About 100 lines.
 ### Files taken from Tau Ceti
 
 Issue 1 copied the declarations below from Tau Ceti's main branch, at its
-commit `0fef288e2f0539135f050168f1153e762b0189a8`, which the pinned version
-did not have yet, into files at the paths of their Tau Ceti files. The move
+commit `0fef288e2f0539135f050168f1153e762b0189a8`, which the version then
+pinned did not have yet, into files at the paths of their Tau Ceti files. The move
 to `c9d170eed5a8` (#2025) deleted those copies: the declarations are Tau
 Ceti's now, in the files of these paths under `TauCeti/`, and the library
 uses them from there.

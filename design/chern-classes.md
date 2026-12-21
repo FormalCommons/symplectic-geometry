@@ -31,8 +31,9 @@ $h$ and its value of $c_1(T\mathbb CP^{n-1})$ follow Bott–Tu, §20 and
 Example 21.13, and the Whitney formula for $c_1$ Hatcher [Hatcher2017],
 Theorem 3.2.
 
-All statements about Tau Ceti and Mathlib below were checked against the
-pinned versions, as for `DESIGN.md`. Tau Ceti paths are relative to
+All statements about Tau Ceti and Mathlib below were checked, when they
+were written, against the versions then pinned: at first Tau Ceti
+`e0e414ce5752`, as for `DESIGN.md`. Tau Ceti paths are relative to
 `.lake/packages/TauCeti/TauCeti/`.
 
 ## The decisions
@@ -96,8 +97,8 @@ The classes are built on the library's
 `SymplecticGeometry.Bundle.ProjectiveBundle 𝕜 G E`
 (`Topology/VectorBundle/ProjectiveBundle/`), and not on Tau Ceti's
 projectivization `TauCeti.ProjectiveBundle 𝕜 F E V`
-(`Topology/VectorBundle/Projectivization/`), although at the pinned commit
-Tau Ceti has, for its own construction, the tautological line bundle, the
+(`Topology/VectorBundle/Projectivization/`), although at Tau Ceti
+`2843bb3f0450`, the commit pinned when this paragraph was written, it has, for its own construction, the tautological line bundle, the
 maps `map` and `mapOfInjective`, the summand inclusions `inl` and `inr` with
 the deformations `lineFstHomotopy`, and the Stiefel–Whitney classes by the
 same relation. Both are the bundle of lines in the fibres, but they ask for
@@ -507,7 +508,7 @@ from `ModuleCat.instLinear` to `CategoryTheory.Linear.preadditiveIntLinear`.
 
 The Mayer–Vietoris step for the Leray–Hirsch map of a family of classes.
 Issue 3 copied it from Tau Ceti's main branch (commit `ee1e8aa`), before
-the pinned version had it; the move to `c9d170eed5a8` (#2025) deleted that
+the version then pinned had it; the move to `c9d170eed5a8` (#2025) deleted that
 copy and those listed below, and the library uses Tau Ceti's files of the
 same paths. For `p : E ⟶ B`,
 classes `e d : ι d → Hᵈ(E; k)` and `S ⊆ B`, `TopCat.lerayHirschRestrict p e S n`

@@ -69,10 +69,10 @@ one are paired directly with classes of the other.
 * `SymplecticGeometry.circleAngularForm_one_circleLieGenerator`: `dθ` takes the value `1` on the
   generator `SymplecticGeometry.circleLieGenerator` of the Lie algebra of the circle.
 * `SymplecticGeometry.leftMaurerCartanForm_circle_apply`,
-  `SymplecticGeometry.mapCoeff_toSpanSingleton_circleAngularForm`: the left Maurer–Cartan form of
-  `Circle` is `dθ ξ₀`, for the generator `ξ₀ = circleLieGenerator`. This is Tau Ceti's
-  `ContMDiffMap.leftMaurerCartanForm_apply_mfderiv_circle` for the identity map of `Circle`,
-  restated with the angular form `dθ` and the generator `ξ₀`.
+  `SymplecticGeometry.mapCoeff_circleGroupLieAlgebraEquiv_symm_circleAngularForm`: the left
+  Maurer–Cartan form of `Circle` is `dθ ξ₀`, for the generator `ξ₀ = circleLieGenerator`. This
+  is Tau Ceti's `ContMDiffMap.mpullback_leftMaurerCartanForm_circle` for the identity map of
+  `Circle`, restated with the angular form `dθ` and the generator `ξ₀`.
 * `TauCeti.mpullback_zpow_planeAngularForm_apply`,
   `TauCeti.mpullback_div_norm_planeAngularForm_apply`,
   `TauCeti.mpullback_div_norm_zpow_planeAngularForm_apply`: the pull-backs of `x dy - y dx` along
@@ -414,30 +414,28 @@ theorem circleAngularForm_one_circleLieGenerator :
   exact circleLieGenerator_def
 
 /-- The left Maurer–Cartan form of `Circle` is the angular form `dθ` times the generator
-`ξ₀ = circleLieGenerator` of its Lie algebra: `θ_z v = (dθ)_z(v) ξ₀`. -/
+`ξ₀ = circleLieGenerator` of its Lie algebra: `θ_z v = (dθ)_z(v) ξ₀`. This is the case of the
+identity map in Tau Ceti's `ContMDiffMap.mpullback_leftMaurerCartanForm_circle`. -/
 theorem leftMaurerCartanForm_circle_apply (z : Circle) (v : TangentSpace (𝓡 1) z) :
     (leftMaurerCartanForm (𝓡 1) Circle).val z ![v] =
-      ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel
-        (circleAngularForm z ![v]) := by
+      circleGroupLieAlgebraEquiv.symm (circleAngularForm z ![v]) := by
   let u : C^∞⟮𝓡 1, Circle; 𝓡 1, Circle⟯ := ⟨id, contMDiff_id⟩
-  have h := ContMDiffMap.leftMaurerCartanForm_apply_mfderiv_circle u z v
+  have h := congrArg (fun A ↦ A.val z ![v]) (ContMDiffMap.mpullback_leftMaurerCartanForm_circle u)
   have hlog : u.circleLogDeriv.val z ![v] = circleAngularForm z ![v] := by
     rw [← ContMDiffMap.mpullback_circleAngularForm, ContMDiffMap.coeFn_mk, mpullback_id]
-  rw [ContMDiffMap.coeFn_mk, mfderiv_id, ContinuousLinearMap.id_apply, hlog, id_eq] at h
-  rw [h, ContinuousLinearMap.toSpanSingleton_apply, smul_circleLieGeneratorModel,
-    circleLieGenerator_def]
-  exact (congrArg (mfderiv 𝓘(ℝ) (𝓡 1) Circle.exp 0)
-    (mul_one (circleAngularForm z ![v] : ℝ)).symm).trans
-      ((mfderiv 𝓘(ℝ) (𝓡 1) Circle.exp 0).map_smul _ (1 : ℝ))
+  simp only [SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply, hlog,
+    ContinuousLinearEquiv.coe_coe,
+    SmoothForm.mpullback_apply_one] at h
+  rwa [ContMDiffMap.coeFn_mk, mfderiv_id, ContinuousLinearMap.id_apply, id_eq] at h
 
 /-- The left Maurer–Cartan form of `Circle` is the angular form `dθ` with coefficients mapped
 into the Lie algebra by `r ↦ r ξ₀`, with `ξ₀ = circleLieGenerator`. -/
-theorem mapCoeff_toSpanSingleton_circleAngularForm :
+theorem mapCoeff_circleGroupLieAlgebraEquiv_symm_circleAngularForm :
     RoughForm.mapCoeff
-        (ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel)
+        (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1))
         circleAngularForm =
       (leftMaurerCartanForm (𝓡 1) Circle).val := by
   ext z v
-  rw [RoughForm.mapCoeff_apply, leftMaurerCartanForm_circle_apply]
+  rw [RoughForm.mapCoeff_apply, ContinuousLinearEquiv.coe_coe, leftMaurerCartanForm_circle_apply]
 
 end SymplecticGeometry

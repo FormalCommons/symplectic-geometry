@@ -18463,7 +18463,8 @@ weights of Hörmander's density lemma.
 
 *What exists.* Mathlib has `LinearPMap.adjoint`, `LinearPMap.IsClosed`,
 `LinearPMap.adjoint_isClosed` and Riesz representation
-(`InnerProductSpace.toDual`); Tau Ceti has, at the pinned commit:
+(`InnerProductSpace.toDual`); Tau Ceti has, at the commit pinned when this
+paragraph was written (`1ecb9b509a56`):
 
 - for partial linear maps between Hilbert spaces,
   `LinearPMap.orthogonal_range_eq_ker_adjoint`,
@@ -19761,7 +19762,8 @@ derivative more, which peak sections and the sections of part 64 have.
    The constants are compared with
    `Real.eventually_mul_pow_mul_add_div_two_pow_lt`.
 
-Search at the pinned versions: Mathlib and Tau Ceti have Sard's theorem
+Search at the versions pinned when this section was written (Tau Ceti
+`fba9bfbf453b`): Mathlib and Tau Ceti have Sard's theorem
 in the qualitative form only and no volumes of tubes, quantitative
 Sard theorems or elimination bounds for real polynomials; the library
 has the complex versions used above. For real polynomials, the
@@ -21983,7 +21985,8 @@ place, and keep #3547 (row 23) and #3552 (row 28).
 - Mathlib: `ContMDiffRiemannianMetric`, `RiemannianBundle`, smooth bump
   functions and partitions of unity.
 
-Searched at the pinned versions, in Mathlib, Tau Ceti and this library:
+Searched at the versions pinned when this file was written (Tau Ceti
+`0651fdbae946`), in Mathlib, Tau Ceti and this library:
 gradient-like vector fields in the quantitative sense, birth–death
 critical points and generalized Morse functions, Weinstein structures,
 domains and homotopies, the Liouville field of a strictly

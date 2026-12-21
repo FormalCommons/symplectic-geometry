@@ -219,8 +219,8 @@ left-invariant fields.
   `TauCeti/Geometry/Manifold/FiberBundle/Principal/Connection/Affine.lean`.
 - The circle comparison, for `G = Circle`:
   `isConnectionForm_mapCoeff_iff : IsConnectionForm
-  (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ
-  circleLieGeneratorModel) α) ↔ IsCircleConnectionForm α`, in
+  (SmoothForm.mapCoeff (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] _) α) ↔
+  IsCircleConnectionForm α`, in
   `Principal/CircleConnection.lean`, and every
   $\mathfrak g$-valued connection form is of this form for a unique
   $\alpha$, a circle connection form

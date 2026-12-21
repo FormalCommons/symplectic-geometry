@@ -60,14 +60,24 @@ $d_\hbar(\sigma-\hbar H) = -\hbar(\iota_X\sigma+dH) = 0$.
   `TauCeti.mlieDerivForm_fundamentalVectorField_eq_zero`
   (`Geometry/Manifold/GroupAction/InvariantForm.lean`): a form invariant
   under the group has zero Lie derivative along every fundamental vector
-  field. There is no bundled interior product of smooth forms, and no
+  field. Tau Ceti bundles the interior product only for `C^n` sections of
+  bundles of alternating maps, the root-namespace `ContMDiffSection.interior`
+  (`Geometry/Manifold/VectorBundle/Section/Alternating.lean`), and for
+  special cases of smooth forms, such as real-valued forms contracted with a
+  gradient, `TauCeti.SmoothForm.gradInteriorₗ`
+  (`Geometry/Manifold/Riemannian/Codifferential/Symbol.lean`), and a real
+  two-form contracted with a varying field, `TauCeti.SmoothTwoForm.interiorₗ`
+  (`Geometry/Symplectic/Manifold/Flat.lean`). It has no linear map
+  `SmoothForm I M F (k + 1) →ₗ[ℝ] SmoothForm I M F k` for an arbitrary
+  smooth vector field and arbitrary degree, and no
   algebra of forms of mixed degree: Tau Ceti's graded ring structure is on
   de Rham cohomology only (`Geometry/Manifold/DeRham/Algebra.lean`,
   through `DirectSum.GRing`).
-- **Integration** (`DifferentialForm/Integration/`): `TauCeti.integralTopForm o φ`
-  for a real rough top form and an orientation `o`, and Stokes' theorem on
-  a boundaryless manifold, `TauCeti.integralTopForm_mextDeriv_eq_zero`, for
-  compactly supported `C¹` forms. The comparison of `integralTopForm` with
+- **Integration** (`Geometry/Manifold/DifferentialForm/Integration/`):
+  `TauCeti.integralTopForm o φ` for a real rough top form and an orientation
+  `o`, and Stokes' theorem on a boundaryless manifold,
+  `TauCeti.integralTopForm_mextDeriv_eq_zero`, for compactly supported `C¹`
+  forms. The comparison of `integralTopForm` with
   the measure `|φ|` of a top form (`TauCeti.RoughForm.measure`,
   `Integration/Measure.lean`) is
   `TauCeti.RoughForm.integralTopForm_fun_smul_eq_integral_measure`
@@ -87,7 +97,7 @@ $d_\hbar(\sigma-\hbar H) = -\hbar(\iota_X\sigma+dH) = 0$.
   `TauCeti.map_volume_euclideanSpace_half_sq_add_sq`, the push-forward of
   Lebesgue measure under $z\mapsto(|z_j|^2/2)_j$ is $(2\pi)^n$ times Lebesgue
   measure on the closed orthant.
-- **Invariant metrics** (`Riemannian/Invariant.lean`):
+- **Invariant metrics** (`Geometry/Manifold/Riemannian/Invariant.lean`):
   `TauCeti.exists_contMDiffRiemannianMetric_inner_mfderiv`, averaging a
   metric over a compact group.
 - **Weights at a fixed point**: Tau Ceti's
@@ -118,9 +128,9 @@ formula.
    is bounded and $\lambda_\sigma$ finite; the right side is analytic on
    $\mathbb C\setminus\{0\}$, which is connected. They agree on the positive
    reals, so they agree on $\mathbb C\setminus\{0\}$. Complex-valued forms
-   (Tau Ceti's `Complexification.lean`) are not used: the localization
-   below evaluates a smooth function of a real variable at $-\hbar s$,
-   which has no meaning for complex $\hbar$.
+   (Tau Ceti's `Geometry/Manifold/DifferentialForm/Complexification.lean`)
+   are not used: the localization below evaluates a smooth function of a
+   real variable at $-\hbar s$, which has no meaning for complex $\hbar$.
 2. **The milestone integrates against the Liouville measure.** The page's
    $\int_Me^{-\hbar H}\omega^n/n!$ is stated as
    `∫ x, Complex.exp (-ħ * H x) ∂σ.liouvilleMeasure n`, which needs no
@@ -318,12 +328,12 @@ manifold of dimension `m`, for `F 0 = 1` and `cartanDiff X hX ħ β = 0`,
 
 Integrating a top form against its measure is Tau Ceti's
 `TauCeti.RoughForm.integralTopForm_fun_smul_eq_integral_measure`, in
-`TauCeti/Geometry/Manifold/DifferentialForm/Integration/Measure/Integral.lean`:
+`Geometry/Manifold/DifferentialForm/Integration/Measure/Integral.lean`:
 for a continuous top form `φ` whose density `φ.toDensity o` is nonnegative
 and a continuous compactly supported `f`,
 `integralTopForm o (fun x ↦ f x • φ x) = ∫ x, f x ∂φ.measure`. Its symplectic case is Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_fun_smul_volumeForm`, in
-`TauCeti/Geometry/Symplectic/Manifold/LiouvilleMeasure/Integral.lean`:
+`Geometry/Symplectic/Manifold/LiouvilleMeasure/Integral.lean`:
 `integralTopForm (h.volumeOrientation hn) (fun x ↦ f x • σ.volumeForm n x) = ∫ x, f x ∂σ.liouvilleMeasure n`.
 
 The library's file computes Liouville integrals in symplectic charts. For a
@@ -363,7 +373,8 @@ no weight vanishes, since a zero weight gives a fixed disc in the chart), and
 `exists_weights` (weights as in Decision 8 exist, from the linear normal form
 `TauCeti.SymplecticForm.exists_continuousLinearEquiv_weightRotation`). The
 finiteness of isolated fixed points on a compact space is the root-namespace
-`finite_fixedPoints`, in `Topology/Algebra/ConstMulAction.lean`.
+`finite_fixedPoints`, in the library's
+`SymplecticGeometry/Topology/Algebra/ConstMulAction.lean`.
 
 ### `Localization/LocalizingForm.lean`
 
@@ -378,7 +389,7 @@ existence theorem, not a definition.
 | Result | Lean name | File |
 |---|---|---|
 | localization lemma | `SymplecticGeometry.integralTopForm_formCalculus_mul` | `Equivariant/Localization.lean` |
-| top forms and their measure | `TauCeti.RoughForm.integralTopForm_fun_smul_eq_integral_measure` | Tau Ceti's `Integration/Measure/Integral.lean` |
+| top forms and their measure | `TauCeti.RoughForm.integralTopForm_fun_smul_eq_integral_measure` | Tau Ceti's `Geometry/Manifold/DifferentialForm/Integration/Measure/Integral.lean` |
 | the model integral | `MeasureTheory.integral_iteratedDeriv_neg_sum_mul_sq` | `HalfSqRadius.lean` |
 | the formula for real $\hbar>0$ | `SymplecticGeometry.integralTopForm_exp_neg_mul_eq_finsum_of_pos` | `Localization/Real.lean` |
 | the milestone | `SymplecticGeometry.integral_cexp_neg_mul_eq_finsum_fixedPoints` | `Localization/DuistermaatHeckman.lean` |
