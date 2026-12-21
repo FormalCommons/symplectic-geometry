@@ -10,8 +10,11 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.KSheaf
 public import TauCeti.Topology.Sheaves.KSheaf.Pullback
-import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed
-import SymplecticGeometry.LinearAlgebra.TensorProduct.Invertible
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
+public import SymplecticGeometry.LinearAlgebra.TensorProduct.Invertible
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Compose
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pullback
+public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 import TauCeti.Topology.Sheaves.KSheaf.ToPresheaf
 
@@ -240,8 +243,29 @@ theorem isIso_orientationLineCrossKPresheafHom_app_singleton [T1Space Y] (y : Y)
   rw [he]
   exact (ModuleCat.homLinearEquiv (S := k)).symm.bijective.comp (LinearEquiv.bijective _)
 
+/-- The module `k ⊗ o_F` is finitely presented, being free of rank one. -/
+instance : Module.FinitePresentation k (k ⊗[ℤ] orientationModule F) :=
+  Module.finitePresentation_of_projective _ _
+
 variable {E' : Type w} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
   [T2Space Y] [ChartedSpace E' Y]
+
+variable (E') in
+/-- The local homology K-sheaf `K ↦ H_(b+a)(F × Y, F × Y ∖ K; k)` of `F × Y`, with `b = dim F` and
+`a = dim E'`, for a Hausdorff space `Y` modelled on `E'`. It is a K-sheaf because `F × Y` is
+modelled on `F × E'`, of dimension `b + a` (`TauCeti.isKSheaf_localHomologyKPresheaf`); it is the
+orientation K-sheaf of `F × Y`, in the degree `b + a` rather than `dim (F × E')`. -/
+@[expose] def prodOrientationKSheaf : TopCat.KSheaf (ModuleCat.{w} k) (TopCat.of (F × Y)) :=
+  ⟨localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (finrank ℝ F + finrank ℝ E'),
+    let _ : ChartedSpace (F × E') (F × Y) := prodChartedSpace _ _ _ _
+    isKSheaf_localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (E := F × E')
+      (Module.finrank_prod (R := ℝ) (M := F) (M' := E'))⟩
+
+@[simp]
+theorem prodOrientationKSheaf_obj :
+    (prodOrientationKSheaf k F Y E').obj =
+      localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (finrank ℝ F + finrank ℝ E') :=
+  (rfl)
 
 /-- **The cross product with the orientation line of `F` along the zero section is an
 isomorphism of K-presheaves**, for a Hausdorff space `Y` modelled on a finite-dimensional real
@@ -250,14 +274,65 @@ normed space `E'` of dimension `a`: from the orientation K-sheaf `K ↦ Hₐ(Y, 
 theorem isIso_orientationLineCrossKPresheafHom :
     IsIso (orientationLineCrossKPresheafHom k F Y (finrank ℝ E')) := by
   have := ChartedSpace.locallyCompactSpace E' Y
-  let _ : ChartedSpace (F × E') (F × Y) := prodChartedSpace _ _ _ _
-  have hP := isKSheaf_localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (E := F × E')
-    (Module.finrank_prod (R := ℝ) (M := F) (M' := E'))
-  have : Module.FinitePresentation k (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) :=
-    Module.finitePresentation_of_projective _ _
   exact TopCat.KPresheaf.IsKSheaf.isIso_of_forall_isIso_app_singleton
     (isKSheaf_localHomologyKPresheaf (ModuleCat.of k k) Y rfl)
-    ((hP.pullback (injective_zeroSectionProd F Y)).comp _) _
-    fun y ↦ isIso_orientationLineCrossKPresheafHom_app_singleton k F Y _ y
+    (((prodOrientationKSheaf k F Y E').property.pullback (injective_zeroSectionProd F Y)).comp _)
+    _ fun y ↦ isIso_orientationLineCrossKPresheafHom_app_singleton k F Y _ y
+
+variable (E')
+
+/-- `orientationLineCrossKPresheafHom` as an isomorphism of K-sheaves on `Y`: from the
+orientation K-sheaf of `Y` to the pullback along the zero section of the local homology K-sheaf
+of `F × Y` (`prodOrientationKSheaf`), composed with the internal hom out of `L = k ⊗ o_F`. -/
+def orientationLineCrossKSheafIso :
+    haveI := ChartedSpace.locallyCompactSpace E' Y
+    orientationKSheaf (ModuleCat.of k k) Y E' ≅
+      (TopCat.KSheaf.compose (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+        ((TopCat.KSheaf.pullback (zeroSectionProd F Y) (injective_zeroSectionProd F Y)).obj
+          (prodOrientationKSheaf k F Y E')) :=
+  ObjectProperty.isoMk _ (eqToIso (orientationKSheaf_obj (ModuleCat.of k k) Y E') ≪≫
+    @asIso _ _ _ _ (orientationLineCrossKPresheafHom k F Y (finrank ℝ E'))
+      (isIso_orientationLineCrossKPresheafHom k F Y))
+
+theorem orientationLineCrossKSheafIso_hom_hom :
+    haveI := ChartedSpace.locallyCompactSpace E' Y
+    (orientationLineCrossKSheafIso k F Y E').hom.hom =
+      eqToHom (orientationKSheaf_obj (ModuleCat.of k k) Y E') ≫
+        orientationLineCrossKPresheafHom k F Y (finrank ℝ E') :=
+  (rfl)
+
+/-- **The cross product with the orientation line of `F` along the zero section, as an
+isomorphism of sheaves.** Let `Y` be a Hausdorff space modelled on a finite-dimensional real
+normed space `E'`, `z : Y → F × Y` the zero section, `L = k ⊗ o_F`, and `P` the sheaf on `F × Y`
+of the local homology K-sheaf `K ↦ H_(dim F + dim E')(F × Y, F × Y ∖ K; k)`. Then the sheaf
+`Hom_k(L, z^* P)` on `Y` is isomorphic to the sheaf of the orientation K-sheaf of `Y`.
+
+It is the sheaf of the inverse of the cross product `orientationLineCrossKSheafIso`, read through
+`TopCat.Sheaf.sheafEquivKSheafInversePullbackIso` and `TopCat.KSheaf.sheafComposeIso`
+(`orientationLineCrossSheafIso_def`); on stalks it cancels the factor `L` from the pointwise
+cross product `orientationLineCrossEquiv` (`orientationKSheafStalkIso_orientationLineCrossSheafIso`). -/
+def orientationLineCrossSheafIso :
+    haveI := ChartedSpace.locallyCompactSpace E' Y
+    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (zeroSectionProd F Y)).obj
+          ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × Y))).inverse.obj
+            (prodOrientationKSheaf k F Y E'))) ≅
+      (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of Y)).inverse.obj
+        (orientationKSheaf (ModuleCat.of k k) Y E') :=
+  haveI := ChartedSpace.locallyCompactSpace E' Y
+  (sheafCompose _ _).mapIso ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso
+      (injective_zeroSectionProd F Y)).app (prodOrientationKSheaf k F Y E')) ≪≫
+    (TopCat.KSheaf.sheafComposeIso _).app _ ≪≫
+    (TopCat.sheafEquivKSheaf _ _).inverse.mapIso (orientationLineCrossKSheafIso k F Y E').symm
+
+theorem orientationLineCrossSheafIso_def :
+    haveI := ChartedSpace.locallyCompactSpace E' Y
+    orientationLineCrossSheafIso k F Y E' =
+      (sheafCompose _ _).mapIso ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso
+          (injective_zeroSectionProd F Y)).app (prodOrientationKSheaf k F Y E')) ≪≫
+        (TopCat.KSheaf.sheafComposeIso _).app _ ≪≫
+        (TopCat.sheafEquivKSheaf _ _).inverse.mapIso
+          (orientationLineCrossKSheafIso k F Y E').symm :=
+  (rfl)
 
 end SymplecticGeometry
