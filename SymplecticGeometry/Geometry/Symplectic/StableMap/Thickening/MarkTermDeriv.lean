@@ -100,6 +100,7 @@ def markTermIn (z : Σ i, x.curve.X i) (y : M) :
       ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)).toLinearMap)
 
+/-- The value of the mark terms of a datum in a given direction, unbundled. -/
 theorem markTermIn_apply (z : Σ i, x.curve.X i) (y : M) (d : Fin α.val.r → ℂ) (e : α.val.E) :
     x.markTermIn w α z y d e = LinearMap.toContinuousLinearMap (complexAntilinearPart
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
