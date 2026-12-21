@@ -53,8 +53,6 @@ closure is homeomorphic to `[0, e ^ (-T)] × A`.
   of discs continuous in a parameter `p`, the entrance and exit points of the orbit segments,
   written in terms of `τ = e ^ (-t)`, form a map continuous on `[0, e ^ (-T)] × A` whose value at
   `τ = 0` is the broken pair.
-* `SymplecticGeometry.boxSegmentPairs`: the pairs of an entrance point and its image along an
-  orbit segment in the box with transit time in a given set and exit in a given set.
 * `SymplecticGeometry.boxGluingPairs`: the pairs of an entrance and an exit point joined by an
   orbit segment in the box with transit time in a given set, the case of
   `SymplecticGeometry.boxSegmentPairs` with exits on a graph.
@@ -494,52 +492,25 @@ theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional �
   exact ⟨_, hw, hseg, z, hz, heq, by simp only [hτ.1.ne', ↓reduceIte, G, heq]⟩
 
 omit [NormedSpace ℝ Eᵤ] in
-/-- The orbit segments through the box with transit time in `I` and exit in `X`: the pairs
-`((g w, w), Φ t (g w, w))` of a point of the entrance disc, `w` in the ball of radius `ρ₀` of
-`Eᵤ`, and its image under `Φ t` for some `t ∈ I`, such that the orbit segment of `(g w, w)` over
-`[0, t]` lies in the box `‖x‖, ‖y‖ ≤ r` and `Φ t (g w, w) ∈ X`.
-
-For `X` the graph of `h` over the ball of radius `ρ₀'` these are the one-box glued pairs
-`SymplecticGeometry.boxGluingPairs`. For `t < 0` the condition on the orbit segment is empty. -/
-def boxSegmentPairs (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r ρ₀ : ℝ) (I : Set ℝ) (g : Eᵤ → Eₛ)
-    (X : Set (Eₛ × Eᵤ)) : Set ((Eₛ × Eᵤ) × (Eₛ × Eᵤ)) :=
-  {q | ∃ t ∈ I, ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
-    (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-      Φ t (g w, w) ∈ X ∧ q = ((g w, w), Φ t (g w, w))}
-
-omit [NormedSpace ℝ Eᵤ] in
-/-- The conditions defining the orbit segments through the box with exits in `X`. -/
-@[simp]
-theorem mem_boxSegmentPairs {ρ₀ : ℝ} {I : Set ℝ} {g : Eᵤ → Eₛ} {X : Set (Eₛ × Eᵤ)}
-    {q : (Eₛ × Eᵤ) × (Eₛ × Eᵤ)} :
-    q ∈ boxSegmentPairs Φ r ρ₀ I g X ↔ ∃ t ∈ I, ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
-      (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-        Φ t (g w, w) ∈ X ∧ q = ((g w, w), Φ t (g w, w)) :=
-  Iff.rfl
-
-omit [NormedSpace ℝ Eᵤ] in
-/-- The orbit segments through the box are monotone in the set of transit times and in the set of
-exits. -/
-theorem boxSegmentPairs_mono {ρ₀ : ℝ} {I J : Set ℝ} (hIJ : I ⊆ J) (g : Eᵤ → Eₛ)
-    {X Y : Set (Eₛ × Eᵤ)} (hXY : X ⊆ Y) :
-    boxSegmentPairs Φ r ρ₀ I g X ⊆ boxSegmentPairs Φ r ρ₀ J g Y :=
-  fun _ ⟨t, ht, w, hw, hseg, hX, hq⟩ ↦ ⟨t, hIJ ht, w, hw, hseg, hXY hX, hq⟩
-
-omit [NormedSpace ℝ Eᵤ] in
-/-- The one-box glued pairs with transit time in `I`: the pairs of a point `(g w, w)` of the
+/-- The one-box glued pairs with transit time in `I`: the orbit segments
+`SymplecticGeometry.boxSegmentPairs` through the box with transit time in `I` whose exit lies on
+the graph of `h` over the ball of radius `ρ₀'`. These are the pairs of a point `(g w, w)` of the
 entrance disc, `w` in the ball of radius `ρ₀` of `Eᵤ`, and a point `(z, h z)` of the exit disc,
 `z` in the ball of radius `ρ₀'` of `Eₛ`, such that for some `t ∈ I` the orbit segment of
-`(g w, w)` over `[0, t]` lies in the box `‖x‖, ‖y‖ ≤ r` and `Φ t (g w, w) = (z, h z)`. These
-are the orbit segments `SymplecticGeometry.boxSegmentPairs` with exits on the graph of `h` over
-the ball of radius `ρ₀'` (`SymplecticGeometry.boxGluingPairs_eq_boxSegmentPairs`).
+`(g w, w)` over `[0, t]` lies in the box `‖x‖, ‖y‖ ≤ r` and `Φ t (g w, w) = (z, h z)`
+(`SymplecticGeometry.mem_boxGluingPairs`).
 
 For `t < 0` the condition on the orbit segment is empty and puts no condition on `Φ t`; the results
 about these pairs take `I ⊆ Ici 0`. -/
 def boxGluingPairs (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r ρ₀ ρ₀' : ℝ) (I : Set ℝ) (g : Eᵤ → Eₛ)
     (h : Eₛ → Eᵤ) : Set ((Eₛ × Eᵤ) × (Eₛ × Eᵤ)) :=
-  {q | ∃ t ∈ I, ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
-    (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-      ∃ z ∈ closedBall (0 : Eₛ) ρ₀', Φ t (g w, w) = (z, h z) ∧ q = ((g w, w), (z, h z))}
+  boxSegmentPairs Φ r ρ₀ I g ((closedBall 0 ρ₀').graphOn h)
+
+omit [NormedSpace ℝ Eᵤ] in
+theorem boxGluingPairs_def (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r ρ₀ ρ₀' : ℝ) (I : Set ℝ)
+    (g : Eᵤ → Eₛ) (h : Eₛ → Eᵤ) :
+    boxGluingPairs Φ r ρ₀ ρ₀' I g h = boxSegmentPairs Φ r ρ₀ I g ((closedBall 0 ρ₀').graphOn h) :=
+  (rfl)
 
 omit [NormedSpace ℝ Eᵤ] in
 /-- The conditions defining the one-box glued pairs. -/
@@ -548,27 +519,17 @@ theorem mem_boxGluingPairs {ρ₀ ρ₀' : ℝ} {I : Set ℝ} {g : Eᵤ → Eₛ
     {q : (Eₛ × Eᵤ) × (Eₛ × Eᵤ)} :
     q ∈ boxGluingPairs Φ r ρ₀ ρ₀' I g h ↔ ∃ t ∈ I, ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
       (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-        ∃ z ∈ closedBall (0 : Eₛ) ρ₀', Φ t (g w, w) = (z, h z) ∧ q = ((g w, w), (z, h z)) :=
-  Iff.rfl
-
-omit [NormedSpace ℝ Eᵤ] in
-/-- The one-box glued pairs are the orbit segments through the box whose exit lies on the graph
-of `h` over the ball of radius `ρ₀'`. -/
-theorem boxGluingPairs_eq_boxSegmentPairs (ρ₀ ρ₀' : ℝ) (I : Set ℝ) (g : Eᵤ → Eₛ)
-    (h : Eₛ → Eᵤ) :
-    boxGluingPairs Φ r ρ₀ ρ₀' I g h =
-      boxSegmentPairs Φ r ρ₀ I g ((closedBall 0 ρ₀').graphOn h) := by
-  ext q
-  rw [mem_boxGluingPairs, mem_boxSegmentPairs]
+        ∃ z ∈ closedBall (0 : Eₛ) ρ₀', Φ t (g w, w) = (z, h z) ∧ q = ((g w, w), (z, h z)) := by
+  rw [boxGluingPairs_def, mem_boxSegmentPairs]
   refine exists_congr fun t ↦ and_congr_right fun _ ↦ exists_congr fun w ↦
     and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
   constructor
-  · rintro ⟨z, hz, he, rfl⟩
-    exact ⟨he ▸ mem_graphOn.2 ⟨hz, rfl⟩, by rw [he]⟩
   · rintro ⟨hX, rfl⟩
     obtain ⟨hz, hh⟩ := mem_graphOn.1 hX
     have he : Φ t (g w, w) = ((Φ t (g w, w)).1, h (Φ t (g w, w)).1) := Prod.ext rfl hh.symm
     exact ⟨_, hz, he, by rw [← he]⟩
+  · rintro ⟨z, hz, he, rfl⟩
+    exact ⟨he ▸ mem_graphOn.2 ⟨hz, rfl⟩, by rw [he]⟩
 
 omit [NormedSpace ℝ Eᵤ] in
 /-- The exit point of a glued pair with transit time in `I` is an exit of the entrance disc for
@@ -576,14 +537,16 @@ some transit time in `I`. -/
 theorem exists_snd_mem_boxExits_of_mem_boxGluingPairs {ρ₀ ρ₀' : ℝ} {I : Set ℝ} {g : Eᵤ → Eₛ}
     {h : Eₛ → Eᵤ} {q : (Eₛ × Eᵤ) × (Eₛ × Eᵤ)} (hq : q ∈ boxGluingPairs Φ r ρ₀ ρ₀' I g h) :
     ∃ t ∈ I, q.2 ∈ boxExits Φ r ρ₀ t g := by
-  obtain ⟨t, ht, w, hw, hseg, z, -, heq, rfl⟩ := mem_boxGluingPairs.1 hq
-  exact ⟨t, ht, mem_boxExits.2 ⟨w, hw, hseg, heq⟩⟩
+  rw [boxGluingPairs_def] at hq
+  obtain ⟨t, ht, hx, -⟩ := exists_snd_mem_boxExits_of_mem_boxSegmentPairs hq
+  exact ⟨t, ht, hx⟩
 
 omit [NormedSpace ℝ Eᵤ] in
 /-- The glued pairs with transit time in `I` are among those with transit time in `J ⊇ I`. -/
 theorem boxGluingPairs_mono {ρ₀ ρ₀' : ℝ} {I J : Set ℝ} (hIJ : I ⊆ J) (g : Eᵤ → Eₛ)
-    (h : Eₛ → Eᵤ) : boxGluingPairs Φ r ρ₀ ρ₀' I g h ⊆ boxGluingPairs Φ r ρ₀ ρ₀' J g h :=
-  fun _ ⟨t, ht, hrest⟩ ↦ ⟨t, hIJ ht, hrest⟩
+    (h : Eₛ → Eᵤ) : boxGluingPairs Φ r ρ₀ ρ₀' I g h ⊆ boxGluingPairs Φ r ρ₀ ρ₀' J g h := by
+  rw [boxGluingPairs_def, boxGluingPairs_def]
+  exact boxSegmentPairs_mono hIJ g subset_rfl
 
 /-- **A glued pair is not a broken pair.** Let `Φ` be a semiflow on the box whose time-`v` maps,
 `0 < v ≤ 1`, satisfy `SymplecticGeometry.FlowConeEstimates`, and suppose that the exit disc misses
@@ -595,7 +558,7 @@ theorem ne_of_mem_boxGluingPairs (hΦ : IsBoxSemiflow Φ r) {S : ℝ≥0}
     (hh0 : h 0 ≠ 0) {q : (Eₛ × Eᵤ) × (Eₛ × Eᵤ)} (hq : q ∈ boxGluingPairs Φ r ρ₀ ρ₀' I g h)
     (x : Eₛ) (y : Eᵤ) : q ≠ ((x, 0), (0, y)) := by
   rintro rfl
-  obtain ⟨t, ht, w, hw, hseg, z, hz, heq, hq⟩ := hq
+  obtain ⟨t, ht, w, hw, hseg, z, hz, heq, hq⟩ := mem_boxGluingPairs.1 hq
   simp only [Prod.mk.injEq] at hq
   obtain ⟨⟨-, rfl⟩, rfl, -⟩ := hq
   -- The entrance point `(g 0, 0)` lies on the stable axis, so the exit point `(0, h 0)` does.
@@ -615,8 +578,8 @@ theorem eq_of_mem_boxGluingPairs_singleton [CompleteSpace Eᵤ] (hΦ : IsBoxSemi
     (hh0 : h 0 ≠ 0) {t t' : ℝ} (ht : 0 ≤ t) (ht' : 0 ≤ t') {q : (Eₛ × Eᵤ) × (Eₛ × Eᵤ)}
     (hq : q ∈ boxGluingPairs Φ r ρ₀ ρ₀' {t} g h) (hq' : q ∈ boxGluingPairs Φ r ρ₀ ρ₀' {t'} g h) :
     t = t' := by
-  obtain ⟨t₀, ht₀, w, hw, hseg, z, hz, heq, rfl⟩ := hq
-  obtain ⟨t₀', ht₀', w', -, hseg', z', -, heq', hq'⟩ := hq'
+  obtain ⟨t₀, ht₀, w, hw, hseg, z, hz, heq, rfl⟩ := mem_boxGluingPairs.1 hq
+  obtain ⟨t₀', ht₀', w', -, hseg', z', -, heq', hq'⟩ := mem_boxGluingPairs.1 hq'
   rw [mem_singleton_iff.1 ht₀] at hseg heq
   rw [mem_singleton_iff.1 ht₀'] at hseg' heq'
   simp only [Prod.mk.injEq] at hq'
@@ -677,7 +640,7 @@ private theorem exists_image_eq_closure_biUnion_boxGluingPairs [FiniteDimensiona
   have hs : ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A,
       F (τ, p) ∈ boxGluingPairs Φ r ρ₀ ρ₀' {-Real.log τ} (g p) (h p) := fun τ hτ p hp ↦ by
     obtain ⟨w, hw, hseg, z, hz, heq, hF⟩ := hFs τ ⟨hτ.1, hτ.2.trans hTT⟩ p hp
-    exact ⟨_, rfl, w, hw, hseg, z, hz, heq, hF⟩
+    exact mem_boxGluingPairs.2 ⟨_, rfl, w, hw, hseg, z, hz, heq, hF⟩
   -- The image of `(0, e ^ (-T)] × A` is the set of glued pairs, by uniqueness of the gluing.
   have himage : F '' (Ioc 0 (Real.exp (-T)) ×ˢ A) =
       ⋃ p ∈ A, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T) (g p) (h p) := by
@@ -687,10 +650,11 @@ private theorem exists_image_eq_closure_biUnion_boxGluingPairs [FiniteDimensiona
       exact mem_biUnion hp (boxGluingPairs_mono (singleton_subset_iff.2
         (le_neg.2 ((Real.log_le_iff_le_exp hτ.1).2 hτ.2))) _ _ (hs τ hτ p hp))
     · intro hq
-      obtain ⟨p, hp, t, ht, w, hw, hseg, z, hz, heq, rfl⟩ := mem_iUnion₂.1 hq
+      obtain ⟨p, hp, hq⟩ := mem_iUnion₂.1 hq
+      obtain ⟨t, ht, w, hw, hseg, z, hz, heq, rfl⟩ := mem_boxGluingPairs.1 hq
       have hτ : Real.exp (-t) ∈ Ioc 0 (Real.exp (-T)) :=
         ⟨Real.exp_pos _, Real.exp_le_exp.2 (neg_le_neg ht)⟩
-      obtain ⟨_, rfl, w', hw', hseg', z', hz', heq', hF⟩ := hs _ hτ p hp
+      obtain ⟨_, rfl, w', hw', hseg', z', hz', heq', hF⟩ := mem_boxGluingPairs.1 (hs _ hτ p hp)
       rw [Real.log_exp, neg_neg] at hseg' heq'
       obtain rfl := eq_of_flow_eq_of_flow_eq hΦ hΦs.flowConeEstimates hSS'
         (closedBall_subset_closedBall hρ₀r) (hg p hp) (hgr p hp) (hh p hp)
@@ -805,8 +769,8 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs [FiniteDimensional ℝ 
   have hgg : ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ τ' ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A, ∀ p' ∈ A,
       F (τ, p) = F (τ', p') → (τ, p) = (τ', p') := by
     intro τ hτ τ' hτ' p hp p' hp' hFq
-    obtain ⟨_, rfl, w, hw, -, z, hz, -, hFτ⟩ := hs τ hτ p hp
-    obtain ⟨_, rfl, w', -, -, z', -, -, hFτ'⟩ := hs τ' hτ' p' hp'
+    obtain ⟨_, rfl, w, hw, -, z, hz, -, hFτ⟩ := mem_boxGluingPairs.1 (hs τ hτ p hp)
+    obtain ⟨_, rfl, w', -, -, z', -, -, hFτ'⟩ := mem_boxGluingPairs.1 (hs τ' hτ' p' hp')
     have hFq' := hFq
     rw [hFτ, hFτ'] at hFq'
     simp only [Prod.mk.injEq] at hFq'
