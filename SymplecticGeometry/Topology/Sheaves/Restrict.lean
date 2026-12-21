@@ -12,11 +12,11 @@ public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.CategoryTheory.Sites.LocallyConstant.Basic
 public import TauCeti.CategoryTheory.Sites.Pullback
 public import TauCeti.Topology.Category.TopCat.Opens
+public import TauCeti.Topology.Sheaves.Over
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.PullbackComp
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 public import SymplecticGeometry.Topology.Sheaves.Stalks
-import Mathlib.Topology.Sheaves.Over
 import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!
@@ -197,10 +197,8 @@ variable (A : Type v) [Category.{w} A]
 /-- For an open embedding `f : X ⟶ Y`, pushing a sheaf on `X` forward along `f` and then pulling
 it back along the image functor `hf.functor` gives back that sheaf, naturally in the sheaf. -/
 noncomputable def pushforwardCompSheafPushforwardIso :
-    haveI := hf.functor_isContinuous
     TopCat.Sheaf.pushforward A f ⋙ hf.functor.sheafPushforwardContinuous A
       (Opens.grothendieckTopology X) (Opens.grothendieckTopology Y) ≅ 𝟭 (X.Sheaf A) :=
-  haveI := hf.functor_isContinuous
   Functor.sheafPushforwardContinuousComp' hf.functorCompMapIso A _ _ _ ≪≫
     Functor.sheafPushforwardContinuousId _ _
 
@@ -212,7 +210,6 @@ the restriction map of `G` along the equality of `V` with the preimage of its im
 lemma pushforwardCompSheafPushforwardIso_hom_app_hom_app (G : X.Sheaf A) (V : Opens X) :
     ((hf.pushforwardCompSheafPushforwardIso A).hom.app G).hom.app (op V) =
       G.obj.map (eqToHom (Opens.map_functor_eq' f hf V).symm).op := by
-  have := hf.functor_isContinuous
   exact (Category.comp_id _).trans
     (Functor.sheafPushforwardContinuousComp'_hom_app_hom_app _ _ _ _ _ _ _)
 
@@ -222,7 +219,6 @@ the restriction map of `G` along the equality of the preimage of the image of `V
 lemma pushforwardCompSheafPushforwardIso_inv_app_hom_app (G : X.Sheaf A) (V : Opens X) :
     ((hf.pushforwardCompSheafPushforwardIso A).inv.app G).hom.app (op V) =
       G.obj.map (eqToHom (Opens.map_functor_eq' f hf V)).op := by
-  have := hf.functor_isContinuous
   exact (Category.id_comp _).trans
     (Functor.sheafPushforwardContinuousComp'_inv_app_hom_app _ _ _ _ _ _ _)
 
@@ -238,9 +234,8 @@ to the open subset `f(X)` of `Y`, naturally in the sheaf. -/
 noncomputable def sheafPullbackCompPushforwardIso :
     hf.sheafPullback C ⋙ TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom ≅
       (hf.isOpenMap.functor.obj ⊤).sheafRestrict :=
-  haveI := hf.functor_isContinuous
   Functor.sheafPushforwardContinuousComp' (F := Opens.map hf.isoFunctorObjTop.hom)
-    (G := hf.isOpenMap.functor)
+    (G := hf.functor)
     (FG := (hf.isOpenMap.functor.obj ⊤).isOpenEmbedding_ofHom_val.functor)
     (NatIso.ofComponents fun V ↦ eqToIso (hf.functor_obj_map_isoFunctorObjTop_hom V)) _ _ _ _
 
@@ -254,7 +249,6 @@ lemma sheafPullbackCompPushforwardIso_hom_app_hom_app (G : Y.Sheaf C)
     (V : Opens (hf.isOpenMap.functor.obj ⊤)) :
     ((hf.sheafPullbackCompPushforwardIso C).hom.app G).hom.app (op V) =
       G.obj.map (eqToHom (hf.functor_obj_map_isoFunctorObjTop_hom V).symm).op := by
-  have := hf.functor_isContinuous
   exact Functor.sheafPushforwardContinuousComp'_hom_app_hom_app _ _ _ _ _ _ _
 
 /-- On an open `V` of `f(X)`, the inverse of `sheafPullbackCompPushforwardIso` at a sheaf `G` on
@@ -265,7 +259,6 @@ lemma sheafPullbackCompPushforwardIso_inv_app_hom_app (G : Y.Sheaf C)
     (V : Opens (hf.isOpenMap.functor.obj ⊤)) :
     ((hf.sheafPullbackCompPushforwardIso C).inv.app G).hom.app (op V) =
       G.obj.map (eqToHom (hf.functor_obj_map_isoFunctorObjTop_hom V)).op := by
-  have := hf.functor_isContinuous
   exact Functor.sheafPushforwardContinuousComp'_inv_app_hom_app _ _ _ _ _ _ _
 
 end SheafPullback

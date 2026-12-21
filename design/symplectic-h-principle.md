@@ -651,7 +651,8 @@ Proof, from the strengthened `exists_holonomic_approximation_cube_directions`:
    (`Diffeotopy/OfContMDiff.lean`) for the conjugated slices
    `ψ t := Ψ.toDiffeomorph.trans ((h''.timeSlice t).trans Ψ.symm.toDiffeomorph)`
    (`ContinuousLinearEquiv.toDiffeomorph`). Tau Ceti's `transDiffeomorph`
-   does not apply here, since it keeps the model and `Ψ` changes it. `hψ`
+   does not apply here, since it keeps the model vector space and `Ψ`
+   changes it. `hψ`
    is `Ψ.symm.toDiffeomorph.contMDiff` composed with `h''.contMDiff` and
    `Ψ` on the space factor, and `h₀` is `apply_zero`. Further,
    `f' := f'' ∘ Ψ`, `V := Ψ ⁻¹' V''` and `C := Ψ.symm '' C''`. The `L`
