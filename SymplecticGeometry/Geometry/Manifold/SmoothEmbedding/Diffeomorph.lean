@@ -34,6 +34,12 @@ each point, in place of the chain rule. The bundled
 differential come from Tau Ceti's `IsLocalDiffeomorphAt.mfderiv_comp` and
 `IsLocalDiffeomorphAt.range_mfderiv_comp`, applied in the same way.
 
+Conversely, two smooth embeddings with the same image differ by a diffeomorphism of their sources,
+by Tau Ceti's `Manifold.IsSmoothEmbedding.exists_diffeomorph_of_range_eq`, so their differentials
+have the same range at points with the same value
+(`Manifold.IsSmoothEmbedding.range_mfderiv_eq_of_range_eq`): the image of the differential of an
+embedding at a point depends only on the image of the embedding.
+
 ## Main results
 
 * `TauCeti.isImmersion_comp_diffeomorph_of_boundaryless`: precomposing an immersion with a
@@ -43,6 +49,8 @@ differential come from Tau Ceti's `IsLocalDiffeomorphAt.mfderiv_comp` and
   models, with a finite-dimensional target model, is a smooth embedding.
 * `TauCeti.SmoothEmbedding.comp_transDiffeomorph_symm`: applying a diffeomorphism `φ` after the
   transport of an embedding by `φ⁻¹` gives back the embedding.
+* `Manifold.IsSmoothEmbedding.range_mfderiv_eq_of_range_eq`: two smooth embeddings with the same
+  image have differentials with the same range at points with the same value.
 
 ## Main definitions
 
@@ -229,6 +237,30 @@ theorem comp_transDiffeomorph_symm (f : SmoothEmbedding I J n M N) (φ : P ≃�
 end TransDiffeomorph
 
 end SmoothEmbedding
+
+section RangeEq
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E E' F H H' G M P N : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  [TopologicalSpace H] [TopologicalSpace H'] [TopologicalSpace G]
+  {I : ModelWithCorners 𝕜 E H} {I' : ModelWithCorners 𝕜 E' H'} {J : ModelWithCorners 𝕜 F G}
+  [TopologicalSpace M] [ChartedSpace H M] [TopologicalSpace P] [ChartedSpace H' P]
+  [TopologicalSpace N] [ChartedSpace G N] {n : ℕ∞ω} {f : M → N} {g : P → N}
+
+/-- **Smooth embeddings with the same image have the same tangent images.** If `f : M → N` and
+`g : P → N` are `C^n` smooth embeddings, `n ≠ 0`, with the same image, and `f x = g y`, then the
+differential of `f` at `x` and that of `g` at `y` have the same range. The sources `M` and `P` may
+have different models. -/
+theorem _root_.Manifold.IsSmoothEmbedding.range_mfderiv_eq_of_range_eq
+    (hf : IsSmoothEmbedding I J n f) (hg : IsSmoothEmbedding I' J n g) (h : range f = range g)
+    (hn : n ≠ 0) {x : M} {y : P} (hxy : f x = g y) :
+    (mfderiv I J f x).range = (mfderiv I' J g y).range := by
+  obtain ⟨e, he⟩ := hf.exists_diffeomorph_of_range_eq hg h
+  have hy : e x = y := hg.isEmbedding.injective ((he x).trans hxy)
+  rw [← show g ∘ e = f from funext he, (e.isLocalDiffeomorph x).range_mfderiv_comp hn, hy]
+
+end RangeEq
 
 end TauCeti
 
