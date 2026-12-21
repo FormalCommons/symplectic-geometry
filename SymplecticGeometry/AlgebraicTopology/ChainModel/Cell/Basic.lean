@@ -158,10 +158,9 @@ polyhedron of its subcomplex. -/
 theorem preimage_Iic (s : X.Idx) :
     X.stratum ⁻¹' Iic s =
       X.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
-        (X.subcomplex s) := by
-  rw [X.triangulation.e.image_eq_preimage_symm]
-  ext x
-  exact (X.stratum_le_iff x s).trans AbstractSimplicialComplex.mem_realizationPolyhedron.symm
+        (X.subcomplex s) :=
+  Set.ext fun x =>
+    (X.stratum_le_iff x s).trans X.triangulation.mem_image_e_realizationPolyhedron.symm
 
 /-- The closed strata of a cell are closed. -/
 theorem isClosed_preimage_Iic (s : X.Idx) : IsClosed (X.stratum ⁻¹' Iic s) := by

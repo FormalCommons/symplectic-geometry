@@ -89,6 +89,12 @@ variable (s : OrderedTriangulation M) {P Q : PreAbstractSimplicialComplex s.ι}
   {A B : Set M} (hA : A = s.e '' realizationPolyhedron s.K P)
   (hB : B = s.e '' realizationPolyhedron s.K Q)
 
+/-- A point `x` of `M` lies in the image under `s.e` of the polyhedron of `P` exactly when the
+support of the barycentric coordinates of `s.e.symm x` is a face of `P`. -/
+theorem mem_image_e_realizationPolyhedron {x : M} :
+    x ∈ s.e '' realizationPolyhedron s.K P ↔ (s.e.symm x).val.support ∈ P := by
+  rw [s.e.image_eq_preimage_symm, mem_preimage, mem_realizationPolyhedron]
+
 /-- A face of the restriction of `s` to `P` is a set of vertices of `P` that is a face of `P`. -/
 theorem mem_restrict_K_iff (σ : Finset P.vertices) :
     σ ∈ (s.restrict P hP A hA).K ↔ σ.map (Function.Embedding.subtype _) ∈ P :=

@@ -149,11 +149,9 @@ def lowerStrataPolyhedronPairIso {t s : X.Idx} (hdim : X.dim s = X.dim t + 1) :
     X.triangulation.K.realizationPolyhedronPair
         (X.lowerStrataSubcomplex_le_pseudomanifoldBoundary t s) ≅
       X.lowerStrataPair t s :=
-  polyhedronPairIso _ _ (X.preimage_Iio s) <| by
-    rw [X.triangulation.e.image_eq_preimage_symm]
-    ext x
-    rw [mem_sdiff, mem_preimage, mem_preimage, mem_preimage, mem_Iio, mem_singleton_iff]
-    exact stratum_lt_and_ne_iff hdim x
+  polyhedronPairIso _ _ (X.preimage_Iio s) <| Set.ext fun x =>
+    ((stratum_lt_and_ne_iff hdim x).trans mem_realizationPolyhedron).trans
+      X.triangulation.mem_image_e_realizationPolyhedron.symm
 
 variable {X} in
 /-- On ambient spaces, `PLCell.lowerStrataPolyhedronPairIso` is the triangulation

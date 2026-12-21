@@ -168,7 +168,7 @@ theorem prod_e_symm_snd_val (p : M' × N') :
 of the polyhedron of the staircase product of `A` and `B` exactly when `p.1` corresponds under
 `s` to a point of the polyhedron of `A` and `p.2` under `t` to a point of the polyhedron of
 `B`. -/
-theorem symm_prod_e_mem_realizationPolyhedron_orderedProdLex_iff (p : M' × N')
+theorem prod_e_symm_mem_realizationPolyhedron_orderedProdLex_iff (p : M' × N')
     {A : PreAbstractSimplicialComplex s.ι} {B : PreAbstractSimplicialComplex t.ι} :
     (s.prod t).e.symm p ∈ realizationPolyhedron (s.prod t).K (A.orderedProdLex B) ↔
       s.e.symm p.1 ∈ realizationPolyhedron s.K A ∧ t.e.symm p.2 ∈ realizationPolyhedron t.K B := by

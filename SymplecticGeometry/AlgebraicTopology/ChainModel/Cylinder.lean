@@ -47,7 +47,7 @@ closed stratum is the closure of its open one by
 `Convexity.StdSimplex.closure_setOfPred_support_eq` and
 `AbstractSimplicialComplex.closure_setOf_support_eq`. A closed stratum is the set of points whose
 barycentric coordinates are supported on its subcomplex by
-`SymplecticGeometry.OrderedTriangulation.symm_prod_e_mem_realizationPolyhedron_orderedProdLex_iff`.
+`SymplecticGeometry.OrderedTriangulation.prod_e_symm_mem_realizationPolyhedron_orderedProdLex_iff`.
 
 The two ends of the cylinder are the maps `x ↦ (x, 0)` and `x ↦ (x, 1)` from `X`, where `0` and
 `1` are the vertices of `Δ¹`. Each pairs the identity with a constant map, so both are piecewise
@@ -513,7 +513,7 @@ noncomputable def cylinder : PLCell.{u} where
           X.triangulation.e.symm p.1 ∈ AbstractSimplicialComplex.realizationPolyhedron _ A ∧
             p.2.weights.support ∈ B :=
       fun A B =>
-        (OrderedTriangulation.symm_prod_e_mem_realizationPolyhedron_orderedProdLex_iff _ _ p).trans
+        (OrderedTriangulation.prod_e_symm_mem_realizationPolyhedron_orderedProdLex_iff _ _ p).trans
           (by rw [AbstractSimplicialComplex.mem_realizationPolyhedron
               (x := (OrderedTriangulation.simplex 1).e.symm p.2), hw])
     have hne := p.2.support_weights_nonempty
