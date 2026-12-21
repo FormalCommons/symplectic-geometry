@@ -50,7 +50,9 @@ the maps induced by maps of pairs (`TopPair.uliftIntegralCohomologyEquiv_natural
 Ceti's `TopPair.singularCohomologyMap_comp_uliftIntCoeffMap`), and with
 the map to absolute cohomology, followed on the absolute side by Tau Ceti's
 `TopCat.uliftIntegralCohomologyEquiv`
-(`TopPair.singularCohomologyπ_uliftIntegralCohomologyEquiv`). This is the
+(`TopPair.singularCohomologyπ_uliftIntegralCohomologyEquiv`, from Tau Ceti's
+`TopPair.uliftIntCoeffMap_comp_singularCohomologyπ_comp_singularCohomologyChainCoefficientMap`).
+This is the
 conversion that the proof of the library's `TauCeti.bijective_integralCup_eulerClass`
 (`Topology/VectorBundle/Thom/CupEulerClass.lean`) makes for a Thom class.
 
@@ -287,24 +289,27 @@ theorem uliftIntegralCohomologyEquiv_naturality {P P' : TopPair.{0}} (f : P ⟶ 
   exact singularCohomologyLinearCongr_naturality _ f _ _ n _
 
 /-- `TopPair.uliftIntegralCohomologyEquiv` commutes with the map from relative to absolute
-cohomology, followed on the absolute side by Tau Ceti's `TopCat.uliftIntegralCohomologyEquiv`. -/
+cohomology, followed on the absolute side by Tau Ceti's `TopCat.uliftIntegralCohomologyEquiv`, by
+Tau Ceti's
+`TopPair.uliftIntCoeffMap_comp_singularCohomologyπ_comp_singularCohomologyChainCoefficientMap`. -/
 theorem singularCohomologyπ_uliftIntegralCohomologyEquiv (P : TopPair.{0}) (n : ℕ)
     (u : P.singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
       (ModuleCat.of ℤ (ULift.{0} ℤ)) n) :
     @TopPair.singularCohomologyπ (ModuleCat.{0} ℤ) _ _ _ P (ModuleCat.of ℤ ℤ) ℤ _
         ModuleCat.instLinear (ModuleCat.of ℤ ℤ) n (P.uliftIntegralCohomologyEquiv n u) =
       P.fst.uliftIntegralCohomologyEquiv n (P.singularCohomologyπ _ ℤ _ n u) := by
-  rw [TopCat.uliftIntegralCohomologyEquiv_apply_eq_integralCohomologyEquiv,
-    uliftIntegralCohomologyEquiv_apply,← singularCohomologyLinearCongr_singularCohomologyπ,
-    ← ConcreteCategory.comp_apply, ← singularCohomologyπ_comp_singularCohomologyChainCoefficientMap,
-    ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply (singularCohomologyValueMap ..),
-    ← singularCohomologyπ_comp_homologyMap_linearYonedaObjMap, ConcreteCategory.comp_apply,
-    TopCat.integralCohomologyEquiv_apply_eq_linearCongr, TopCat.uliftIntegralCohomologyIso_hom,
-    Iso.symm_hom,
-    integralCoeffIso_eq_uliftIntIso]
-  -- The two sides differ only in writing the coefficients `ℤ` as `ModuleCat.of ℤ ℤ` or as the
-  -- unit `𝟙_ (ModuleCat ℤ)`, which Mathlib defines to be it.
-  rfl
+  rw [uliftIntegralCohomologyEquiv_apply_eq_uliftIntCoeffMap,
+    TopCat.uliftIntegralCohomologyEquiv_apply, ← uliftIntIso_hom_eq_integralCoeffIso_hom,
+    ← elementwise_of%
+      uliftIntCoeffMap_comp_singularCohomologyπ_comp_singularCohomologyChainCoefficientMap P n,
+    TopCat.integralCohomologyEquiv_apply_eq_linearCongr, Iso.symm_hom,
+    ← ConcreteCategory.comp_apply, ← TopCat.singularCohomologyChainCoefficientMap_comp,
+    uliftIntIso_hom_eq_integralCoeffIso_hom, Iso.inv_hom_id,
+    TopCat.singularCohomologyChainCoefficientMap_id]
+  -- The right side applies the identity, and the two sides write the coefficients `ℤ` as
+  -- `ModuleCat.of ℤ ℤ` or as the unit `𝟙_ (ModuleCat ℤ)`, which Mathlib defines to be it; both
+  -- agree by definition, which `rw` does not see.
+  exact (singularCohomologyLinearCongr_singularCohomologyπ _ P _ _ n _).symm
 
 end ULiftInt
 

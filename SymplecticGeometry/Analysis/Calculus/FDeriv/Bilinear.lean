@@ -13,9 +13,10 @@ import TauCeti.Analysis.Calculus.IteratedFDeriv.Polynomial
 /-!
 # Derivatives of quadratic maps
 
-For a symmetric continuous bilinear form `B` on a real normed space and a point `p`, the function
-`x ↦ B (x - p) (x - p) / 2` has derivative `B (y - p)` at every `y`. It is the quadratic model of
-a function with critical point `p` and second derivative `B` there. The statement is Tau Ceti's
+For a symmetric continuous bilinear form `B` on a normed space over a nontrivially normed field
+of characteristic zero, and a point `p`, the function `x ↦ B (x - p) (x - p) / 2` has derivative
+`B (y - p)` at every `y`. It is the quadratic model of a function with critical point `p` and
+second derivative `B` there. The statement is Tau Ceti's
 `ContinuousLinearMap.hasFDerivAt_apply_self_div_two_of_symm`, its case `p = 0`, composed with
 the translation `x ↦ x - p`.
 
@@ -70,7 +71,8 @@ end IteratedFDeriv
 
 namespace ContinuousLinearMap
 
-variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {B : F →L[ℝ] F →L[ℝ] ℝ}
+variable {𝕜 F : Type*} [NontriviallyNormedField 𝕜] [CharZero 𝕜] [NormedAddCommGroup F]
+  [NormedSpace 𝕜 F] {B : F →L[𝕜] F →L[𝕜] 𝕜}
 
 /-- For a symmetric continuous bilinear form `B`, the function `x ↦ B (x - p) (x - p) / 2` has
 derivative `B (y - p)` at every `y`. -/
@@ -82,7 +84,7 @@ theorem hasFDerivAt_apply_sub_apply_sub_div_two (hB : ∀ u v, B u v = B v u) (p
 /-- For a symmetric continuous bilinear form `B`, the differential of
 `x ↦ B (x - p) (x - p) / 2` at `y` is `B (y - p)`. -/
 theorem fderiv_apply_sub_apply_sub_div_two (hB : ∀ u v, B u v = B v u) (p y : F) :
-    fderiv ℝ (fun x ↦ B (x - p) (x - p) / 2) y = B (y - p) :=
+    fderiv 𝕜 (fun x ↦ B (x - p) (x - p) / 2) y = B (y - p) :=
   (hasFDerivAt_apply_sub_apply_sub_div_two hB p y).fderiv
 
 end ContinuousLinearMap

@@ -36,7 +36,8 @@ coefficients of `TauCeti.thomMap`, and so also carries Thom classes to Thom clas
   and `TauCeti.IsThomClass.uliftIntegralCohomologyEquiv` for their combination.
 * `TauCeti.eulerClass_uliftIntegralCohomologyEquiv`: the combination commutes with the Euler
   class, a consequence of `TopPair.singularCohomologyπ_uliftIntegralCohomologyEquiv` and the
-  naturality of the conversions for spaces.
+  naturality of the conversions for spaces, Tau Ceti's
+  `TopCat.uliftIntegralCohomologyEquiv_naturality`.
 
 ## References
 
@@ -119,7 +120,9 @@ variable {B : Type} {F : Type*} {E : B → Type} [TopologicalSpace B] [NormedAdd
 /-- **The Euler class commutes with `TopPair.uliftIntegralCohomologyEquiv`**: the Euler class, for
 the structure `ModuleCat.instLinear`, of the image of `u ∈ Hⁿ(E, E₀; ULift ℤ)` under
 `TopPair.uliftIntegralCohomologyEquiv` is the Euler class of `u`, sent by Tau Ceti's
-`TopCat.uliftIntegralCohomologyEquiv` to cohomology with chain coefficients and values `ℤ`. -/
+`TopCat.uliftIntegralCohomologyEquiv` to cohomology with chain coefficients and values `ℤ`. It
+follows from `TopPair.singularCohomologyπ_uliftIntegralCohomologyEquiv` and Tau Ceti's
+`TopCat.uliftIntegralCohomologyEquiv_naturality`. -/
 theorem eulerClass_uliftIntegralCohomologyEquiv (n : ℕ)
     (u : (thomPair F E).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
       (ModuleCat.of ℤ (ULift.{0} ℤ)) n) :
@@ -128,10 +131,9 @@ theorem eulerClass_uliftIntegralCohomologyEquiv (n : ℕ)
       (TopCat.of B).uliftIntegralCohomologyEquiv n (eulerClass _ ℤ _ F E n u) := by
   simp only [eulerClass_def, ConcreteCategory.comp_apply]
   rw [TopPair.singularCohomologyπ_uliftIntegralCohomologyEquiv,
-    TopCat.uliftIntegralCohomologyEquiv_apply_eq_integralCohomologyEquiv,
-    TopCat.uliftIntegralCohomologyEquiv_apply_eq_integralCohomologyEquiv,
-    ← TopCat.integralCohomologyEquiv_naturality,
-    ← TopCat.uliftIntegralCohomologyIso_naturality_apply]
+    TopCat.uliftIntegralCohomologyEquiv_naturality]
+  -- the two sides differ only in instance arguments that agree definitionally
+  rfl
 
 end IntegralEulerClass
 

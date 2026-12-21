@@ -17,6 +17,7 @@ import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Basic
 import SymplecticGeometry.Topology.Homotopy.Path
 import SymplecticGeometry.Topology.Instances.AddCircle.Icc
 import TauCeti.Topology.Homotopy.Quotient
+import TauCeti.Topology.Instances.AddCircle.UnitAddTorus
 
 /-!
 # The punctured torus retracts onto its two circles through `0`
@@ -36,8 +37,9 @@ fundamental group of the punctured torus with the surface group
 `TauCeti.SurfaceGroup.Orientable 1 1` of the torus with one boundary circle, the loops
 `t ↦ ([t], 0)` and `t ↦ (0, [t])` going to `a 0` and `b 0`.
 
-The torus is the image of the unit square `[0, 1]²` of `ℝ × ℝ` under `z ↦ ([z.1], [z.2])`, the
-covering map `SymplecticGeometry.EuclideanTorus.cover` read on `ℝ × ℝ`, a continuous surjection
+The torus is the image of the unit square `[0, 1]²` of `ℝ × ℝ` under `z ↦ ([z.1], [z.2])`, Tau
+Ceti's `TauCeti.UnitAddTorus.ofProd` read on the torus through
+`SymplecticGeometry.EuclideanTorus.diffeomorph`, a continuous surjection
 from a compact space onto a Hausdorff one; its centre `(1 / 2, 1 / 2)` goes to the puncture, its
 boundary onto the two circles, and only boundary points are identified. In the sup norm of
 `ℝ × ℝ` the square is the closed ball of radius `1 / 2` about the centre (Mathlib's
@@ -194,59 +196,22 @@ private theorem mem_sphere_centre_iff {z : ℝ × ℝ} (hz : z ∈ square) :
     true_and]
   norm_num
 
-/-- The map `z ↦ ([z.1], [z.2])` of `ℝ × ℝ` onto the torus, the covering map read on `ℝ × ℝ`. -/
+/-- The map `z ↦ ([z.1], [z.2])` of `ℝ × ℝ` onto the torus: Tau Ceti's
+`TauCeti.UnitAddTorus.ofProd`, read on the torus through `diffeomorph`. -/
 private def squareMap (z : ℝ × ℝ) : EuclideanTorus :=
-  cover (WithLp.toLp 2 ![z.1, z.2])
-
-private theorem diffeomorph_squareMap_zero (z : ℝ × ℝ) :
-    diffeomorph (squareMap z) 0 = z.1 := by
-  simp [squareMap]
-
-private theorem diffeomorph_squareMap_one (z : ℝ × ℝ) :
-    diffeomorph (squareMap z) 1 = z.2 := by
-  simp [squareMap]
-
-private theorem diffeomorph_squareMap (z : ℝ × ℝ) :
-    diffeomorph (squareMap z) = ![(z.1 : AddCircle (1 : ℝ)), (z.2 : AddCircle (1 : ℝ))] :=
-  funext (Fin.forall_fin_two.2 ⟨diffeomorph_squareMap_zero z, diffeomorph_squareMap_one z⟩)
-
-private theorem continuous_squareMap : Continuous squareMap :=
-  isLocalHomeomorph_cover.continuous.comp ((PiLp.continuous_toLp _ _).comp (by fun_prop))
-
-private theorem squareMap_eq_iff {z w : ℝ × ℝ} :
-    squareMap z = squareMap w ↔
-      (z.1 : AddCircle (1 : ℝ)) = w.1 ∧ (z.2 : AddCircle (1 : ℝ)) = w.2 := by
-  refine ⟨fun h ↦ ?_, fun h ↦
-    EquivLike.injective diffeomorph (funext (Fin.forall_fin_two.2 ⟨?_, ?_⟩))⟩
-  · rw [← diffeomorph_squareMap_zero, ← diffeomorph_squareMap_one, h, diffeomorph_squareMap_zero,
-      diffeomorph_squareMap_one]
-    exact ⟨rfl, rfl⟩
-  · rw [diffeomorph_squareMap_zero, diffeomorph_squareMap_zero, h.1]
-  · rw [diffeomorph_squareMap_one, diffeomorph_squareMap_one, h.2]
-
-/-- Every point of the torus is the image of a point of the square. -/
-private theorem exists_mem_square_squareMap_eq (x : EuclideanTorus) :
-    ∃ z ∈ square, squareMap z = x := by
-  obtain ⟨a, ha⟩ := QuotientAddGroup.mk_surjective (diffeomorph x 0)
-  obtain ⟨b, hb⟩ := QuotientAddGroup.mk_surjective (diffeomorph x 1)
-  refine ⟨(Int.fract a, Int.fract b), ⟨⟨Int.fract_nonneg a, (Int.fract_lt_one a).le⟩,
-    ⟨Int.fract_nonneg b, (Int.fract_lt_one b).le⟩⟩,
-    EquivLike.injective diffeomorph (funext (Fin.forall_fin_two.2 ⟨?_, ?_⟩))⟩
-  · rw [diffeomorph_squareMap_zero]
-    exact (AddCircle.coe_fract a).trans ha
-  · rw [diffeomorph_squareMap_one]
-    exact (AddCircle.coe_fract b).trans hb
+  diffeomorph.symm (UnitAddTorus.ofProd z)
 
 /-- The map sends the centre of the square, and no other point of it, to the puncture. -/
 private theorem squareMap_eq_ball_zero_iff {z : ℝ × ℝ} (hz : z ∈ square) :
     squareMap z = ball 0 ↔ z = centre := by
-  have hc : squareMap centre = ball 0 :=
-    EquivLike.injective diffeomorph (funext (Fin.forall_fin_two.2
-      ⟨by rw [diffeomorph_squareMap_zero, diffeomorph_ball_zero, centre],
-        by rw [diffeomorph_squareMap_one, diffeomorph_ball_zero, centre]⟩))
+  have hc : squareMap centre = ball 0 := by
+    rw [squareMap, ← diffeomorph.symm_apply_apply (ball 0)]
+    congr 1
+    refine funext (Fin.forall_fin_two.2 ⟨?_, ?_⟩) <;> simp [diffeomorph_ball_zero, centre]
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ hc⟩
   have hm : (1 / 2 : ℝ) ∈ Icc (0 : ℝ) (0 + 1) := ⟨by norm_num, by norm_num⟩
-  obtain ⟨h₁, h₂⟩ := squareMap_eq_iff.1 (h.trans hc.symm)
+  obtain ⟨h₁, h₂⟩ := (diffeomorph.symm.injective.eq_iff.trans
+    UnitAddTorus.ofProd_eq_ofProd_iff).1 (h.trans hc.symm)
   have k {a : ℝ} (ha : a ∈ Icc (0 : ℝ) 1) (h : (a : AddCircle (1 : ℝ)) = (1 / 2 : ℝ)) :
       a = 1 / 2 := by
     rcases (AddCircle.coe_eq_coe_iff_of_mem_Icc (by rwa [zero_add]) hm).1 h with
@@ -258,15 +223,16 @@ private theorem squareMap_eq_ball_zero_iff {z : ℝ × ℝ} (hz : z ∈ square) 
 of the square. -/
 private theorem squareMap_mem_circles_iff {z : ℝ × ℝ} (hz : z ∈ square) :
     squareMap z ∈ circles ↔ z ∈ sphere centre (1 / 2) := by
-  rw [mem_sphere_centre_iff hz, mem_circles_iff, diffeomorph_squareMap_zero,
-    diffeomorph_squareMap_one, AddCircle.coe_eq_zero_iff_of_mem_Icc hz.1,
-    AddCircle.coe_eq_zero_iff_of_mem_Icc hz.2]
+  rw [mem_sphere_centre_iff hz, mem_circles_iff, squareMap, Diffeomorph.apply_symm_apply,
+    UnitAddTorus.ofProd_apply_zero, UnitAddTorus.ofProd_apply_one,
+    AddCircle.coe_eq_zero_iff_of_mem_Icc hz.1, AddCircle.coe_eq_zero_iff_of_mem_Icc hz.2]
 
 /-- Two points of the square with the same image are equal, or both on its boundary. -/
 private theorem eq_or_mem_sphere_of_squareMap_eq {z w : ℝ × ℝ} (hz : z ∈ square)
     (hw : w ∈ square) (h : squareMap z = squareMap w) :
     z = w ∨ (z ∈ sphere centre (1 / 2) ∧ w ∈ sphere centre (1 / 2)) := by
-  obtain ⟨h₁, h₂⟩ := squareMap_eq_iff.1 h
+  obtain ⟨h₁, h₂⟩ :=
+    (diffeomorph.symm.injective.eq_iff.trans UnitAddTorus.ofProd_eq_ofProd_iff).1 h
   rw [mem_sphere_centre_iff hz, mem_sphere_centre_iff hw]
   have k {a b : ℝ} (ha : a ∈ Icc (0 : ℝ) 1) (hb : b ∈ Icc (0 : ℝ) 1)
       (h : (a : AddCircle (1 : ℝ)) = b) : a = b ∨ ((a = 0 ∨ a = 1) ∧ (b = 0 ∨ b = 1)) := by
@@ -312,7 +278,8 @@ private theorem squareMap_mem_puncture (z : PuncturedSquare) :
 /-- The map `z ↦ ([z.1], [z.2])` of the punctured square onto the punctured torus. -/
 private def puncturedSquareMap : C(PuncturedSquare, ConnectedSum.puncture ball) :=
   ⟨fun z ↦ ⟨squareMap z, squareMap_mem_puncture z⟩,
-    (continuous_squareMap.comp continuous_subtypeVal).subtype_mk _⟩
+    (((diffeomorph.symm.continuous.comp UnitAddTorus.continuous_ofProd).comp
+      continuous_subtypeVal).subtype_mk _)⟩
 
 private theorem coe_puncturedSquareMap (z : PuncturedSquare) :
     (puncturedSquareMap z : EuclideanTorus) = squareMap z :=
@@ -320,7 +287,9 @@ private theorem coe_puncturedSquareMap (z : PuncturedSquare) :
 
 private theorem puncturedSquareMap_surjective : Function.Surjective puncturedSquareMap := by
   intro x
-  obtain ⟨z, hz, hzx⟩ := exists_mem_square_squareMap_eq x
+  obtain ⟨z, hz, hzx⟩ := UnitAddTorus.surjOn_ofProd_Ico_prod_Ico.mono
+    (prod_mono Ico_subset_Icc_self Ico_subset_Icc_self) subset_rfl (mem_univ (diffeomorph x))
+  replace hzx : squareMap z = x := by rw [squareMap, hzx, Diffeomorph.symm_apply_apply]
   refine ⟨⟨z, hz, fun h ↦ ConnectedSum.mem_puncture.1 x.property ?_⟩, Subtype.ext hzx⟩
   rw [← hzx, squareMap_eq_ball_zero_iff hz]
   exact h
@@ -332,7 +301,8 @@ private theorem isClosedMap_puncturedSquareMap : IsClosedMap puncturedSquareMap 
   obtain ⟨C', hC', rfl⟩ := IsInducing.subtypeVal.isClosed_iff.1 hC
   have hK : IsCompact (C' ∩ square) := (isCompact_Icc.prod isCompact_Icc).inter_left hC'
   refine IsInducing.subtypeVal.isClosed_iff.2
-    ⟨squareMap '' (C' ∩ square), (hK.image continuous_squareMap).isClosed, ?_⟩
+    ⟨squareMap '' (C' ∩ square), (hK.image (diffeomorph.symm.continuous.comp
+      UnitAddTorus.continuous_ofProd)).isClosed, ?_⟩
   ext x
   constructor
   · rintro ⟨w, ⟨hwC, hwK⟩, hw⟩
@@ -484,9 +454,11 @@ theorem diffeomorph_circlesHomotopyRel_apply (t : I) (x : ConnectedSum.puncture 
   obtain rfl : x = puncturedSquareMap ⟨(a, b), hz⟩ := Subtype.ext hxz
   rw [circlesHomotopyRel_apply, deform_puncturedSquareMap, coe_puncturedSquareMap]
   refine funext (Fin.forall_fin_two.2 ⟨?_, ?_⟩)
-  · rw [diffeomorph_squareMap_zero, squareHomotopy, StarConvex.coe_radialHomotopy_apply]
+  · rw [squareMap, Diffeomorph.apply_symm_apply, UnitAddTorus.ofProd_apply_zero, squareHomotopy,
+      StarConvex.coe_radialHomotopy_apply]
     simp [centre, Prod.norm_def]
-  · rw [diffeomorph_squareMap_one, squareHomotopy, StarConvex.coe_radialHomotopy_apply]
+  · rw [squareMap, Diffeomorph.apply_symm_apply, UnitAddTorus.ofProd_apply_one, squareHomotopy,
+      StarConvex.coe_radialHomotopy_apply]
     simp [centre, Prod.norm_def]
 
 /-- The retraction in coordinates: the point `([a], [b])` of the punctured torus, with `a`, `b` in
@@ -750,7 +722,7 @@ def diagonalPath : Path (⟨0, zero_mem_puncture⟩ : ConnectedSum.puncture ball
   source' := by
     refine Subtype.ext (EquivLike.injective diffeomorph
       (funext (Fin.forall_fin_two.2 ⟨?_, ?_⟩))) <;>
-    simp [coe_puncturedSquareMap, diffeomorph_squareMap_zero, diffeomorph_squareMap_one,
+    simp [coe_puncturedSquareMap, squareMap,
       coe_diagonalPoint, diffeomorph_zero]
   target' := by
     have h₁ : ((1 : ℝ) : ℂ) = circleMap 0 1 0 := by simp [circleMap]
@@ -764,7 +736,7 @@ def diagonalPath : Path (⟨0, zero_mem_puncture⟩ : ConnectedSum.puncture ball
       Real.sin_pi_div_four, ← h₂, ContinuousMap.toFun_eq_coe,
       ContinuousMap.comp_apply, coe_puncturedSquareMap, ContinuousMap.coe_mk,
       coe_diagonalPoint]
-    exact diffeomorph_squareMap _
+    rw [squareMap, Diffeomorph.apply_symm_apply, UnitAddTorus.ofProd_def]
 
 /-- The diagonal path in coordinates: at time `t` it is `([1 - 3t / 8], [1 - 3t / 8])`. -/
 @[simp]
@@ -773,7 +745,7 @@ theorem diffeomorph_diagonalPath_apply (t : I) :
       ![((1 - 3 / 8 * t : ℝ) : AddCircle (1 : ℝ)), ((1 - 3 / 8 * t : ℝ) : AddCircle (1 : ℝ))] := by
   rw [diagonalPath, Path.coe_mk_mk, ContinuousMap.toFun_eq_coe, ContinuousMap.comp_apply,
     coe_puncturedSquareMap, ContinuousMap.coe_mk, coe_diagonalPoint]
-  exact diffeomorph_squareMap _
+  rw [squareMap, Diffeomorph.apply_symm_apply, UnitAddTorus.ofProd_def]
 
 /-- The retraction onto the two circles sends every point of the diagonal path to `0`: the ray
 from the centre of the square through a point of the diagonal between the centre and the corner
@@ -933,13 +905,14 @@ private def neckHomotopy :
       squareLoop.toContinuousMap).continuous |>.subtype_mk _)
   map_zero_left t := by
     refine Subtype.ext (EquivLike.injective diffeomorph ?_)
-    rw [coe_puncturedSquareMap, diffeomorph_squareMap, Path.coe_toContinuousMap,
-      diffeomorph_neckLoop_apply]
+    rw [coe_puncturedSquareMap, squareMap, Diffeomorph.apply_symm_apply, UnitAddTorus.ofProd_def,
+      Path.coe_toContinuousMap, diffeomorph_neckLoop_apply]
     rw [Subtype.coe_mk, Path.source]
     simp [neckPoint]
   map_one_left t := by
     refine Subtype.ext (EquivLike.injective diffeomorph ?_)
-    rw [coe_puncturedSquareMap, diffeomorph_squareMap, Subtype.coe_mk, Path.target]
+    rw [coe_puncturedSquareMap, squareMap, Diffeomorph.apply_symm_apply, UnitAddTorus.ofProd_def,
+      Subtype.coe_mk, Path.target]
     simp only [squareLoop, Path.trans_apply, Path.coe_toContinuousMap]
     split_ifs
     all_goals

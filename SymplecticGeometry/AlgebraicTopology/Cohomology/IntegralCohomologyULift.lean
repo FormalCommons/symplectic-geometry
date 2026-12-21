@@ -24,7 +24,8 @@ values in `ℤ`. This file identifies the two.
 The change of cochain values `TopCat.singularCohomologyValueIso` along
 `TauCeti.uliftIntIso : ULift ℤ ≅ ℤ` gives
 `TopCat.uliftIntegralCohomologyIso X n : Hⁿ(X; ULift ℤ) ≅ Hⁿ(X; ℤ)`. Since `uliftIntIso` is Tau
-Ceti's `TauCeti.integralCoeffIso` (`TauCeti.integralCoeffIso_eq_uliftIntIso`), Tau Ceti's
+Ceti's `TauCeti.integralCoeffIso` on the underlying maps
+(`TauCeti.uliftIntIso_hom_eq_integralCoeffIso_hom`), Tau Ceti's
 `TopCat.singularCohomologyValueMap_integralCoeffIso_hom_singularCup`
 (`TauCeti/AlgebraicTopology/Cohomology/IntegralCup/ULift.lean`) says that this isomorphism
 carries the cup product with values in `ULift ℤ` to the integral cup product
@@ -53,8 +54,6 @@ off Tau Ceti's definition of `TopCat.integralCohomologyOne`, which is why the fi
 
 ## Main results
 
-* `TauCeti.integralCoeffIso_eq_uliftIntIso`: Tau Ceti's isomorphisms `TauCeti.integralCoeffIso`
-  and `TauCeti.uliftIntIso` are equal.
 * `TauCeti.integralCoeffIso_inv_eq_one_ulift`: the inverse of `TauCeti.integralCoeffIso` is the
   unit of the monoid object `ULift ℤ` (`ModuleCat.one_ulift`).
 * `TopCat.uliftIntegralCohomologyIso_naturality`: `TopCat.uliftIntegralCohomologyIso` commutes
@@ -98,12 +97,6 @@ noncomputable section
 open CategoryTheory Limits MonoidalCategory MonObj HomologicalComplex
 
 namespace TauCeti
-
-/-- Tau Ceti's two isomorphisms `ULift ℤ ≅ ℤ`, `TauCeti.integralCoeffIso` (the chain coefficients
-of integral cohomology) and `TauCeti.uliftIntIso`, are equal: both send `⟨n⟩` to `n`. -/
-theorem integralCoeffIso_eq_uliftIntIso : integralCoeffIso = uliftIntIso :=
-  Iso.ext (ModuleCat.hom_ext (LinearMap.ext fun x ↦
-    (integralCoeffIso_hom_apply x).trans (uliftIntIso_hom_apply x).symm))
 
 /-- The inverse of `TauCeti.integralCoeffIso` is the unit `η` of the monoid object `ULift ℤ` of
 `ModuleCat ℤ`, the map `n ↦ ⟨n⟩`. -/
@@ -181,7 +174,7 @@ theorem uliftIntegralCohomologyIso_singularCup (p q n : ℕ) (h : p + q = n)
           p q n h a b) =
       X.integralCup p q n h ((X.uliftIntegralCohomologyIso p).hom a)
         ((X.uliftIntegralCohomologyIso q).hom b) := by
-  simp only [uliftIntegralCohomologyIso_hom, ← integralCoeffIso_eq_uliftIntIso]
+  simp only [uliftIntegralCohomologyIso_hom, uliftIntIso_hom_eq_integralCoeffIso_hom]
   exact X.singularCohomologyValueMap_integralCoeffIso_hom_singularCup p q n h a b
 
 /-- Tau Ceti's `TopCat.uliftIntegralCohomologyEquiv`, which reads a class with values in
@@ -193,7 +186,7 @@ theorem uliftIntegralCohomologyEquiv_apply_eq_integralCohomologyEquiv (n : ℕ)
     X.uliftIntegralCohomologyEquiv n a =
       X.integralCohomologyEquiv n ((X.uliftIntegralCohomologyIso n).hom a) := by
   rw [uliftIntegralCohomologyEquiv_apply, uliftIntegralCohomologyIso_hom,
-    integralCoeffIso_eq_uliftIntIso]
+    uliftIntIso_hom_eq_integralCoeffIso_hom]
 
 /-- The Kronecker pairing of the image of a class `a` under `TopCat.uliftIntegralCohomologyIso` is
 the Kronecker pairing of `a` followed by `TauCeti.uliftIntIso : ULift ℤ ≅ ℤ`. -/

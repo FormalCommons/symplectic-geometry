@@ -2490,7 +2490,7 @@ complete target and a function on the whole half-space.
   compatible complex structures by the formula of
   `LinearAlgebra/Symplectic/Extension.lean`, whose adjoint step is smooth by
   `Geometry/Manifold/VectorBundle/Adjoint.lean`), `Tubular.lean` (the common step of
-  the four theorems: given a diffeomorphism between two embedded
+  the symplectic, isotropic and coisotropic theorems: given a diffeomorphism between two embedded
   submanifolds and, over it, a bundle map $TM_0|_{Q_0}\to TM_1|_{Q_1}$ that
   is a linear symplectomorphism on each fibre, some diffeomorphism of
   neighbourhoods has that bundle map as its derivative along $Q_0$, proved
@@ -2498,10 +2498,11 @@ complete target and a function on the whole half-space.
   which *Moser isotopy*'s relative theorem
   then corrects to a symplectomorphism with the same first jet),
   `Basic.lean` (the comparison theorem for submanifolds whose restricted
-  form has constant rank, from the two files before it, of which the four
-  theorems are corollaries), `Symplectic.lean`, `Lagrangian.lean` (the
-  model $T^*L$ with $-d\lambda_{\mathrm{can}}$, along the zero section, Tau Ceti's smooth
-  embedding `Bundle.zeroSectionSmoothEmbedding`),
+  form has constant rank, from the two files before it, of which the
+  symplectic, isotropic and coisotropic theorems are corollaries),
+  `Symplectic.lean`, `Lagrangian.lean` (the
+  model $T^*L$ with $-d\lambda_{\mathrm{can}}$, from Tau Ceti's
+  `TauCeti.SmoothTwoForm.IsSymplectic.exists_diffeomorph_opens_cotangent_of_isLagrangianEmbedding`),
   `Isotropic.lean` (with the
   symplectic normal bundle $(TQ)^\omega/TQ$, read fibrewise by
   *Symplectic vector spaces*' linear reduction), `Coisotropic.lean` and
@@ -4670,7 +4671,7 @@ Ceti assumes them compact).
 | *Neighbourhood extension of submanifold isotopies* | *Isotopy extension*. |
 | *Characteristic foliations and local symplectic quotients* | *Symplectic neighbourhoods*. Existing parts: `TauCeti.SmoothForm.isInvolutiveDistribution_ker_bilinFormAt`, `TauCeti.SmoothForm.characteristicFoliation`, `TauCeti.SmoothTwoForm.isSymplectic_descendedForm_iff`. |
 | *Symplectic neighbourhood theorem* | *Symplectic neighbourhoods*. |
-| *Lagrangian neighbourhood theorem* | *Symplectic neighbourhoods*. Existing input: `TauCeti.CotangentBundle.isLagrangianMap_zeroSection`. |
+| *Lagrangian neighbourhood theorem* | *Symplectic neighbourhoods*. Existing input: `TauCeti.SmoothTwoForm.IsSymplectic.exists_diffeomorph_opens_cotangent_of_isLagrangianEmbedding`. |
 | *Isotropic neighbourhood theorem* | *Symplectic neighbourhoods*. |
 | *Coisotropic neighbourhood theorem* | *Symplectic neighbourhoods*. |
 | *Darboux charts adapted to submanifolds* | *Symplectic neighbourhoods*. |
@@ -4989,9 +4990,11 @@ Weber (arXiv:math/0411465) and Mescher (arXiv:1611.07916).
   `TauCeti.SmoothTwoForm.hamiltonianVectorField` applied to $-H$.
 - **Neighbourhood models.** The page builds explicit models $K^*\oplus E$ for
   neighbourhoods of submanifolds of constant rank. The library proves the
-  four neighbourhood theorems by the proof routes the page gives for them,
-  through tubular maps and the relative Moser theorem, and builds no general
-  model, since no milestone needs one (see *Symplectic neighbourhoods*).
+  symplectic, isotropic and coisotropic neighbourhood theorems by the proof
+  routes the page gives for them, through tubular maps and the relative Moser
+  theorem, takes the Lagrangian one from Tau Ceti's
+  `TauCeti.SmoothTwoForm.IsSymplectic.exists_diffeomorph_opens_cotangent_of_isLagrangianEmbedding`,
+  and builds no general model, since no milestone needs one (see *Symplectic neighbourhoods*).
 - **Holomorphic Darboux theorem.** The page suggests proving the real and
   holomorphic Darboux theorems together, over $\mathbb{R}$ or $\mathbb{C}$.
   The holomorphic theorem is not a milestone, and the library proves only the

@@ -13,8 +13,8 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Pointwise
 import SymplecticGeometry.LinearAlgebra.Prod
 import SymplecticGeometry.LinearAlgebra.Projection
-import SymplecticGeometry.Topology.EMetricSpace.Lipschitz
 import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
+import TauCeti.Topology.MetricSpace.Antilipschitz.InverseFamily
 
 /-!
 # Slicing a perturbed subspace transverse to the stable factor
@@ -54,7 +54,8 @@ uniform in the parameter. The slice `γ s z` is the first component of `f` at th
 `(s, z)`; it equals `s + σ z + T (f w - w)`, where `T x = x.1 - π x.1 - σ x.2` vanishes on `V`
 (`Submodule.fst_eq_projectionOnto_add_of_mem`), and this form gives the Lipschitz constant
 `‖σ‖ + ‖T‖ ε K`, with `K` the reverse Lipschitz constant. The continuity in the parameter is
-`continuousOn_prod_of_antilipschitzWith_of_rightInvOn`. All this is done at a fixed radius;
+Tau Ceti's `TauCeti.continuousOn_rightInvOn_family_of_antilipschitzWith`. All this is done at a
+fixed radius;
 rescaling by the radius then makes `ε` and the ratio of the radii independent of it. So the
 slices of a smaller ball agree with those of a larger one where both are defined, and cover the
 image of the larger ball as well.
@@ -234,8 +235,9 @@ private theorem exists_lipschitzOnWith_slice_of_radius {V : Submodule ℝ (Eₛ 
         (fun p hp ↦ by simpa using (hlip p hp).add (LipschitzWith.subtypeVal _).lipschitzOnWith)
         hcont
     have hU : ContinuousOn (fun q : P × (W × Eᵤ) ↦ u q.1 q.2) (A ×ˢ closedBall 0 δ) :=
-      continuousOn_prod_of_antilipschitzWith_of_rightInvOn hanti (fun p hp y hy ↦ (hu p hp y hy).1)
-        (fun p hp y hy ↦ (hu p hp y hy).2) fun v hv ↦ Pr.continuous.comp_continuousOn (hcont v hv)
+      TauCeti.continuousOn_rightInvOn_family_of_antilipschitzWith (v := fun v p ↦ Ψ p v)
+        (fun v hv ↦ Pr.continuous.comp_continuousOn (hcont v hv)) hanti (fun _ hq ↦ hq.1)
+        fun q hq ↦ hu q.1 hq.1 q.2 hq.2
     have hU' : ContinuousOn (fun q : P × W × Eᵤ ↦ u q.1 (q.2.1, q.2.2))
         (A ×ˢ closedBall 0 δ ×ˢ closedBall 0 δ) :=
       hU.comp (by fun_prop : Continuous fun q : P × W × Eᵤ ↦ (q.1, (q.2.1, q.2.2))).continuousOn
