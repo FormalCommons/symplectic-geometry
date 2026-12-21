@@ -546,8 +546,8 @@ theorem faceProdVertexEmb_apply_snd_coe
 coordinatewise inclusions of the vertices of the faces of `X` at `s` and of `Y` at `t`, is the
 inclusion of the vertices of the face of `X.prod Y`. -/
 theorem faceProdVertexEmb_trans_faceVertexEmb :
-    (faceProdVertexEmb X Y s t).trans (ofLex.toEmbedding.trans
-        (((X.faceVertexEmb s).prodMap (Y.faceVertexEmb t)).trans toLex.toEmbedding)) =
+    (faceProdVertexEmb X Y s t).trans
+        (((X.faceVertexEmb s).prodMap (Y.faceVertexEmb t)).congr toLex toLex) =
       (X.prod Y).faceVertexEmb ((s, t) : (X.prod Y).Idx) :=
   Function.Embedding.ext fun _ ↦ by
     -- Once `faceVertexEmb` is unfolded, both sides take a vertex to itself.
