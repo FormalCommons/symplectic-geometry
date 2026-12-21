@@ -114,8 +114,7 @@ theorem exists_pos_exists_forall_apply_mem_Ioo (hg : Continuous g) {C : Set α} 
     {c c₃ : ℝ} (hc : c < c₃) (hCc : ∀ x ∈ C, g x = c₃)
     (hlt : ∀ x ∈ C, ∀ t > 0, g (φ t x) < g x) :
     ∃ T > 0, ∃ c₁, c < c₁ ∧ c₁ < c₃ ∧ ∀ x ∈ C, g (φ T x) ∈ Ioo c c₁ := by
-  have hcont : Continuous fun z : ℝ × α ↦ g (φ z.1 z.2) :=
-    hg.comp (φ.continuous continuous_fst continuous_snd)
+  have hcont : Continuous fun z : ℝ × α ↦ g (φ z.1 z.2) := hg.comp φ.cont'
   -- For a short time the points of `C` stay above the level `c`.
   have hev : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ x ∈ C, c < g (φ t x) :=
     (hC.isOpen_setOfPred_forall_prodMk_mem (isOpen_lt continuous_const hcont)).mem_nhds

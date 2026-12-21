@@ -265,7 +265,7 @@ private theorem isOrientationPreservingAt_polarPoint (u : annulusParam) :
     have he : (fun s : normalIioOpens 1 ↦ 1 + (s : EuclideanHalfSpace 1).val 0) =
         (· + 1) ∘ fun s : normalIioOpens 1 ↦ (s : EuclideanHalfSpace 1).val 0 :=
       funext fun _ ↦ add_comm _ _
-    rw [he, ← normalIioOpensOrientation_one]
+    rw [he]
     exact (isOrientationPreservingAt_add_const 1 _).comp
       (isOrientationPreservingAt_normalIioOpens_val_zero s)
   have hpol : IsOrientationReversingAt ((AddCircle.orientation 1).prod real)

@@ -632,7 +632,8 @@ Expected size: 450 lines, with `Sign.lean`.
   `MeasureTheory.Measure.addHaar_image_linearMap`,
   `InnerProductSpace.volume_closedBall_of_dim_even`.
 
-Mathlib and Tau Ceti were searched, at the pinned versions, for the notions
+Mathlib and Tau Ceti were searched, at the versions pinned when this file was written
+(Tau Ceti `e0e414ce5752`), for the notions
 this part defines (affine symplectic maps, cylinders, ellipsoids, symplectic
 spectra, linear widths, the nonsqueezing property); neither has them. Tau
 Ceti's capacities are the nonlinear Hofer–Zehnder ones, and its

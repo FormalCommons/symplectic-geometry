@@ -16,8 +16,9 @@ realification, with the complex orientation); Bott–Tu [BottTu1982], §§6, 11
 and 20 (the Euler class as a count of zeros, and the Chern–Weil description
 of $c_1$ for circle bundles).
 
-All statements about Tau Ceti and Mathlib below were checked against the
-pinned versions, as for `DESIGN.md`. Tau Ceti paths are relative to
+All statements about Tau Ceti and Mathlib below were checked, when they
+were written, against the versions then pinned: at first Tau Ceti
+`e0e414ce5752`, as for `DESIGN.md`. Tau Ceti paths are relative to
 `.lake/packages/TauCeti/TauCeti/`.
 
 ## The decision: a cohomological definition
@@ -481,7 +482,7 @@ Bundles from clutching data, and isomorphisms from homotopies.
   `TauCeti.AssociatedBundle.integralTopForm_mpullback_curvaturePairing_eq_neg_two_pi_mul_evalFundamentalClass_eulerClass`,
   for the circle acting on `𝕃 1` by multiplication and the identity of `M`.
   `hα.curvature` is that theorem's `curvaturePairing` for
-  `circleLieGeneratorEquiv.symm`, the associated line is `PowerBundle P 1`,
+  `circleGroupLieAlgebraEquiv`, the associated line is `PowerBundle P 1`,
   which `PowerBundle.powerOneEquiv` identifies with `V`, and its fibres have
   orthonormal bases $(v, iv)$ positive for the complex orientation, for which
   the Euler class is the first Chern class.

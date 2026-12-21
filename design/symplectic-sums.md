@@ -189,7 +189,8 @@ and the note of the review of #3195.
     torus, with $\pi_1(F)$ identified with Tau Ceti's closed surface group
     `TauCeti.SurfaceGroup.Orientable g 0`
     (`GroupTheory/SurfaceGroup/Basic.lean`) by van Kampen. Neither library
-    has this identification at the pinned commit; it is a prerequisite file
+    has this identification at the commit pinned when this file was
+    written (Tau Ceti `0651fdbae946`); it is a prerequisite file
     of this part (issue 8). A presentation with $g$ generators and the
     relators, from `Group.IsFinitelyPresented.exists_mulEquiv_presentedGroup`,
     gives $G\cong\pi_1(F)/\langle\!\langle b_1,\dots,b_g,w_1,\dots,w_r\rangle\!\rangle$.

@@ -241,9 +241,8 @@ theorem tendsto_flow_of_tendsto_flow (hf : Continuous f)
   -- Measured from the crossing point of `y`, the crossing times tend to `0`.
   have h0 := tendsto_zero_of_apply_flow_eq hf hanti hy' hv (σ := fun i ↦ τ i - s i - σ)
     fun i ↦ by rw [hshift, hτ, hσ]
-  have hlim := ((φ.continuous continuous_fst continuous_snd).tendsto ((0 : ℝ), φ σ y)).comp
-    (h0.prodMk_nhds hv)
-  rw [Function.comp_def, map_zero_apply] at hlim
+  have hlim := (φ.cont'.tendsto ((0 : ℝ), φ σ y)).comp (h0.prodMk_nhds hv)
+  rw [Function.comp_def, Function.uncurry_apply_pair, map_zero_apply] at hlim
   exact hlim.congr hshift
 
 end Convergence

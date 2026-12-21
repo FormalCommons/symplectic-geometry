@@ -111,8 +111,7 @@ theorem continuousOn_levelPoint (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a)
   have hτ := hX.continuousOn_levelCrossingTime ha
   rw [show hX.levelPoint a = fun y ↦ hX.flow (Flow.levelCrossingTime hX.flow f a y) y from
     funext (hX.levelPoint_def a)]
-  exact (hX.flow.continuous continuous_fst continuous_snd).comp_continuousOn
-    (hτ.prodMk continuousOn_id)
+  exact hX.flow.cont'.comp_continuousOn (hτ.prodMk continuousOn_id)
 
 /-- **The level point is as regular as `f`.** If `f` is `C^n` (`1 ≤ n`), the level point on a
 regular level is `C^n` on the open set of points whose orbits meet that level. -/

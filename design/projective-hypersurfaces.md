@@ -15,8 +15,9 @@ Theorem 6.24 (tubular neighbourhoods); A. Hatcher, *Algebraic Topology*,
 (`design/chern-classes.md`), whose sources are Bott–Tu [BottTu1982], §20, and
 Milnor–Stasheff.
 
-All statements about Tau Ceti and Mathlib below were checked against the
-pinned versions, as for `DESIGN.md`. Tau Ceti paths are relative to
+All statements about Tau Ceti and Mathlib below were checked, when they
+were written, against the versions then pinned: at first Tau Ceti
+`e0e414ce5752`, as for `DESIGN.md`. Tau Ceti paths are relative to
 `.lake/packages/TauCeti/TauCeti/`, and paths of new files are under
 `SymplecticGeometry/`.
 
@@ -87,8 +88,9 @@ pinned versions, as for `DESIGN.md`. Tau Ceti paths are relative to
   `AlgebraicTopology/Cohomology/Cap/PoincareDuality.lean`. The numbers
   $b^\pm$ are the indices of inertia `sigPos` and `sigNeg` of its quadratic
   form `TauCeti.HomologicalOrientation.intersectionQuadraticForm` (Mathlib's
-  `LinearAlgebra/QuadraticForm/Signature.lean`, at the pin in the root
-  namespace), and the signature `TauCeti.HomologicalOrientation.signature` is
+  `LinearAlgebra/QuadraticForm/Signature.lean`, in the root namespace,
+  re-checked at the Mathlib that Tau Ceti `9417c6f053b8` pins), and the
+  signature `TauCeti.HomologicalOrientation.signature` is
   $b^+-b^-$; this is how Tau
   Ceti's `AlgebraicTopology/Cohomology/Sphere/IntersectionForm.lean` reads
   $b_2^+$. Over `ℚ` the indices agree with those over `ℝ` (Sylvester), and
@@ -603,7 +605,8 @@ For `X : SmoothProjectiveHypersurface 1 d` with `d ≠ 0`:
 - Mathlib: `MvPolynomial`, `Polynomial` roots over `ℂ`,
   `SmoothPartitionOfUnity`, `sigPos`, `sigNeg`.
 
-Mathlib, Tau Ceti and this library were searched, at the pinned versions,
+Mathlib, Tau Ceti and this library were searched, at the versions pinned
+when this file was written (Tau Ceti `e0e414ce5752`),
 for the Euler sequence, Chern classes of $\mathcal O(k)$, the normal bundle of
 a hypersurface as a bundle, a splitting of the tangent bundle along an
 embedding, the degree of a hypersurface, the Lefschetz neighbourhood

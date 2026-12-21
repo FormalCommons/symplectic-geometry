@@ -453,7 +453,8 @@ of $\partial M$ (Tau Ceti's `TauCeti.IsCollar.localHomologySuccIso`
 extended from a point) would define the map through local collars and
 then need the suspension to be independent of the collar in order to glue;
 that is not proved anywhere, and it cannot be proved from Tau Ceti's
-public API at the pinned commit, which hides the construction of the
+public API at Tau Ceti `ee9a02b7a01f`, the commit pinned when this was
+written, which hides the construction of the
 suspension (see the lemma on germs below). The triple
 $(M,(M\setminus K)\cup\partial M,M\setminus K)$ itself is the route
 above without the mapping cone, and needs the excision that the cone
@@ -570,8 +571,8 @@ lines; the issues may move a declaration to the file of its topic.
 
 **The lemma on germs is stated through the collar suspension
 `TauCeti.IsCollar.localHomologyCollarSuspensionIso` of `Boundary/Triple.lean`,
-not through `TauCeti.IsCollar.localHomologySuccIso`**, which #18583 named. At the pinned
-commit Tau Ceti keeps the lemma that unfolds the suspension private
+not through `TauCeti.IsCollar.localHomologySuccIso`**, which #18583 named. At Tau Ceti
+`ee9a02b7a01f`, the commit pinned when this was written, Tau Ceti keeps the lemma that unfolds the suspension private
 (`localHomologySuccIso_hom`), so outside its file the suspension is known
 only on restrictions of classes of $H_{k+1}(X,\partial X)$ for a collar of
 all of $\partial X$
