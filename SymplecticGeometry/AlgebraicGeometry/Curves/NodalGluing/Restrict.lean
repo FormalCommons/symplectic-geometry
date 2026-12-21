@@ -95,15 +95,31 @@ theorem FlagPairData.snd_restrict (f : {f : Flag // d.fst f ∈ S ∧ d.snd f �
     (d.restrict S).snd f = ⟨d.snd f, f.property.2⟩ :=
   (rfl)
 
+/-- The first point of a flag pair of the restriction is its first point in `d`, on the same
+component. -/
+@[simp]
+theorem FlagPairData.fstPoint_restrict (f : {f : Flag // d.fst f ∈ S ∧ d.snd f ∈ S}) :
+    fstPoint (d.restrict S) f = ⟨⟨d.fst f, f.property.1⟩, d.fstPt f⟩ :=
+  fstPoint_def _ f
+
+/-- The second point of a flag pair of the restriction is its second point in `d`, on the same
+component. -/
+@[simp]
+theorem FlagPairData.sndPoint_restrict (f : {f : Flag // d.fst f ∈ S ∧ d.snd f ∈ S}) :
+    sndPoint (d.restrict S) f = ⟨⟨d.snd f, f.property.2⟩, d.sndPt f⟩ :=
+  sndPoint_def _ f
+
 /-- The flag points of the restriction are flag points of `d`. -/
 @[simp]
 theorem sigmaMap_flagPoint_restrict (p : {f : Flag // d.fst f ∈ S ∧ d.snd f ∈ S} × Bool) :
     Sigma.map Subtype.val (fun _ ↦ id) (flagPoint (d.restrict S) p) =
       flagPoint d (p.1.val, p.2) := by
   obtain ⟨f, _ | _⟩ := p
-  · rw [flagPoint_false, flagPoint_false, fstPoint_def, fstPoint_def]
+  · rw [flagPoint_false, flagPoint_false, FlagPairData.fstPoint_restrict, fstPoint_def,
+      Sigma.map_mk]
     rfl
-  · rw [flagPoint_true, flagPoint_true, sndPoint_def, sndPoint_def]
+  · rw [flagPoint_true, flagPoint_true, FlagPairData.sndPoint_restrict, sndPoint_def,
+      Sigma.map_mk]
     rfl
 
 /-- A flag point of the restriction is a flag point of `d`. -/
