@@ -118,7 +118,7 @@ theorem complexBasePair_realizationSubcomplex :
       realizationPolyhedronPair K (bot_le : ⊥ ≤ L) :=
   letI := realizationCWComplex K
   (complexBasePair_eq_ofInclusion _).trans
-    (TopPair.ofInclusion_congr _ _ (by ext x; simp [PreAbstractSimplicialComplex.notMem_bot])
+    (TopPair.ofInclusion_congr _ _ (realizationPolyhedron_bot K).symm
       (coe_realizationSubcomplex (K := K) L))
 
 end AbstractSimplicialComplex
@@ -188,7 +188,7 @@ theorem homologyMap_π_bot_comp_relativeOrderedSimplicialHomologyIsoSingularHomo
   have hs : (RelCWComplex.skeletonLT (realizationSubcomplex K L : Set (Realization K)) 0 :
       Set (Realization K)) = realizationPolyhedron K ⊥ :=
     RelCWComplex.skeletonLT_zero_eq_base.trans
-      (by ext x; simp [PreAbstractSimplicialComplex.notMem_bot])
+      (realizationPolyhedron_bot K).symm
   have hs' : (@RelCWComplex.skeletonLT _ _ _ (realizationSubcomplex K L : Set (Realization K)) _
       (realizationSubcomplexRelCWComplex K (bot_le : ⊥ ≤ L)) 0 : Set (Realization K)) =
         realizationPolyhedron K ⊥ :=

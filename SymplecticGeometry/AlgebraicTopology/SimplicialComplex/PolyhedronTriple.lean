@@ -207,10 +207,10 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_singularHo
   -- which is cellular between the two structures.
   have hsE : (RelCWComplex.skeletonLT (E : Set (Realization K)) 0 : Set (Realization K)) =
       realizationPolyhedron K ⊥ :=
-    RelCWComplex.skeletonLT_zero_eq_base.trans (by ext x; simp)
+    RelCWComplex.skeletonLT_zero_eq_base.trans (realizationPolyhedron_bot K).symm
   have hsL : (RelCWComplex.skeletonLT (realizationSubcomplex K L : Set (Realization K)) 0 :
       Set (Realization K)) = realizationPolyhedron K ⊥ :=
-    RelCWComplex.skeletonLT_zero_eq_base.trans (by ext x; simp)
+    RelCWComplex.skeletonLT_zero_eq_base.trans (realizationPolyhedron_bot K).symm
   have h2 := cellularSingularHomologyIso_hom_naturality_ofInclusion _ _
     (RelCWComplex.Subcomplex.isCellular_inclusion_le_of_coe_eq
       (coe_realizationSubcomplexOfLE K h)) (ModuleCat.of R R) m
@@ -231,12 +231,13 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_singularHo
     (TopPair.ofInclusion_congr (X := TopCat.of (Realization K))
       (s' := realizationPolyhedron K ⊥)
       (t' := realizationPolyhedron K L) E.base_subset (realizationPolyhedron_mono bot_le)
-      (by ext x; simp) ((coe_realizationSubcomplexOfLE K h).trans (coe_realizationSubcomplex L)))
+      (realizationPolyhedron_bot K).symm
+      ((coe_realizationSubcomplexOfLE K h).trans (coe_realizationSubcomplex L)))
   have h4 := TopTriple.singularHomologyδ_ofInclusions_congr (Y := TopCat.of (Realization K))
     (s' := realizationPolyhedron K ⊥)
     (t' := realizationPolyhedron K L) (x' := realizationPolyhedron K M)
     (ModuleCat.of R R) E.base_subset E.subset_complex (realizationPolyhedron_mono bot_le)
-    (realizationPolyhedron_mono h) (by ext x; simp)
+    (realizationPolyhedron_mono h) (realizationPolyhedron_bot K).symm
     ((coe_realizationSubcomplexOfLE K h).trans (coe_realizationSubcomplex L))
     (coe_realizationSubcomplex (K := K) M) m hpL rfl
   rw [homologyMap_π_bot_comp_relativeOrderedSimplicialHomologyIsoSingularHomology_hom,

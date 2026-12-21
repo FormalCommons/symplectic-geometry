@@ -44,7 +44,8 @@ namespace AbstractSimplicialComplex
 variable {ι : Type*}
 
 /-- The polyhedron of a precomplex `M` in the realization of `K`: the points of `|K|` whose
-barycentric support is a face of `M`. -/
+barycentric support is a face of `M`. Since every support is a face of `K`, `M` need not be
+`≤ K`: in general this is the polyhedron of the faces that `M` and `K` have in common. -/
 def realizationPolyhedron (K : AbstractSimplicialComplex ι) (M : PreAbstractSimplicialComplex ι) :
     Set (Realization K) :=
   {x | x.val.support ∈ M}
@@ -59,6 +60,14 @@ theorem mem_realizationPolyhedron {K : AbstractSimplicialComplex ι}
     {M : PreAbstractSimplicialComplex ι} {x : Realization K} :
     x ∈ realizationPolyhedron K M ↔ x.val.support ∈ M :=
   Iff.rfl
+
+/-- The polyhedron of the empty precomplex `⊥` is empty: no point has its barycentric support
+in `⊥`. -/
+@[simp]
+theorem realizationPolyhedron_bot (K : AbstractSimplicialComplex ι) :
+    realizationPolyhedron K ⊥ = ∅ := by
+  ext x
+  simp [PreAbstractSimplicialComplex.notMem_bot]
 
 /-- For precomplexes `P ≤ Q`, the polyhedron of `P` in the realization of `K` lies in that
 of `Q`. -/
