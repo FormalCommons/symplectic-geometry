@@ -29,9 +29,11 @@ face operator (`TauCeti.OrderedSimplicialChain.toFinsetFinsupp_boundary`) and th
 product to the signed staircase product
 (`TauCeti.OrderedSimplicialChain.toFinsetFinsupp_staircaseProd`). For a general `k`, both sides
 are `k`-bilinear, and on two cells they are the images of the integral ones under the ring
-homomorphism `ℤ →+* k` applied to the coefficients: the staircase chain of two cells has integer
-coefficients (`TauCeti.OrderedSimplicialChain.mapRange_staircaseProd`), and a change of
-coefficients commutes with the boundary (`TauCeti.OrderedSimplicialChain.boundary_mapRange`) and
+homomorphism `ℤ →+* k` applied to the coefficients: a change of coefficients commutes with the
+staircase product (`TauCeti.OrderedSimplicialChain.mapRange_staircaseProd`), since the staircase
+chain of two cells has integer coefficients
+(`AbstractSimplicialComplex.RealizationCell.mapRange_staircaseChain`), and it commutes with the
+boundary (`TauCeti.OrderedSimplicialChain.boundary_mapRange`) and
 with `LinearEquiv.cast` (`TauCeti.OrderedSimplicialChain.mapRange_cast`).
 
 ## Main results
