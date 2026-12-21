@@ -12,8 +12,9 @@ shorter route than the book's, with no triangulation of the base (see
 All names below are in the namespace `SymplecticGeometry` unless they are
 written with another one. Paths of new files are under `SymplecticGeometry/`.
 Tau Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`, as in
-`DESIGN.md`. All statements about Mathlib and Tau Ceti were checked against
-the versions pinned when this file was written (Tau Ceti `c9d170eed5a8`).
+`DESIGN.md`. All statements about Mathlib and Tau Ceti were checked, when
+they were written, against the versions then pinned: at first Tau Ceti
+`c9d170eed5a8`.
 The names of *Parallel transport*, *Symplectic fibrations* and *Flux
 homomorphism* are those that their design files give
 (`design/parallel-transport.md`, `design/symplectic-fibrations.md`,
