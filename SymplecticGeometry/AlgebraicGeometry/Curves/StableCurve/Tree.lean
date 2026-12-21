@@ -925,7 +925,8 @@ theorem pointToward_mem_specialPoints (v : C.V) (i : L) :
 
 /-- **Special points are flag points toward other components or projections of marks.** Each
 special point of a component `v` is the flag point on `v` toward some other component, or the
-projection onto `v` of the mark of some label (`pointToward_mem_specialPoints` is the converse). -/
+projection onto `v` of the mark of some label. The converse of the second case is
+`pointToward_mem_specialPoints`. -/
 theorem exists_flagPointToward_eq_or_exists_pointToward_eq {v : C.V} {z : OnePoint ℂ}
     (hz : z ∈ C.marking.specialPoints v) :
     (∃ x, x ≠ v ∧ C.flagPointToward v x = z) ∨ ∃ i, C.pointToward v i = z := by

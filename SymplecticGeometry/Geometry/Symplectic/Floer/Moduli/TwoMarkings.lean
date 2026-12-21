@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GraphLimit
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Branch
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.ProjOpen
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 import TauCeti.Topology.Sets.OuterInnerLimit
 
 /-!
@@ -452,27 +453,20 @@ theorem isTrivialComponent_vertexEquiv_of_isContractedBy {ys : ℕ → MarkedTra
 
 omit [CompactSpace M] [T2Space M] in
 /-- **Three special points of a component sent to a trivial one.** Let `f₂` be an isomorphism from
-`C` with the marks outside the range of `markLabelEmbedding e'` forgotten to the marked domain of
-`x₂`. If `f₂` sends a component `w` to a trivial component of `x₂`, then `w` has the special points
-that `TreeCurve.isContractedBy_of_isContractedBy_of_three_special` asks for: three pairwise
-distinct points of `w`, each a flag point of `w` toward another component, or the projection onto
-`w` of the mark of a label whose image under `markLabelEmbedding e'` is in the range of
-`markLabelEmbedding e`. -/
+a tree curve `D` to the marked domain of `x₂`. If `f₂` sends a component `w` of `D` to a trivial
+component of `x₂`, then `w` has three pairwise distinct points, each a flag point of `w` toward
+another component of `D`, or the projection onto `w` of the mark of a label `inl j`. -/
 theorem exists_three_special_of_isTrivialComponent {x₂ : MarkedTrajectory σ p q s}
-    {C : TreeCurve (Fin 2 ⊕ Fin k)} (f₂ : (C.forget (markLabelEmbedding e')).Iso x₂.markedDomain)
-    {w : (C.forget (markLabelEmbedding e')).V}
+    {D : TreeCurve (Fin 2 ⊕ Fin s)} (f₂ : D.Iso x₂.markedDomain) {w : D.V}
     (hw : x₂.IsTrivialComponent (f₂.toIso.vertexEquiv w)) :
     ∃ P : Fin 3 ↪ OnePoint ℂ, ∀ i,
-      (∃ x, x ≠ w ∧ (C.forget (markLabelEmbedding e')).flagPointToward w x = P i) ∨
-        ∃ l₂, markLabelEmbedding e' l₂ ∈ Set.range (markLabelEmbedding e) ∧
-          (C.forget (markLabelEmbedding e')).pointToward w l₂ = P i := by
+      (∃ x, x ≠ w ∧ D.flagPointToward w x = P i) ∨ ∃ j, D.pointToward w (.inl j) = P i := by
   set φ := f₂.toIso.componentDiffeomorph w
   -- Each special point of the image of `w` is the image under `φ` of such a point of `w`.
   have key (z : OnePoint ℂ)
       (hz : z ∈ x₂.domain.toTreeCurve.marking.specialPoints (f₂.toIso.vertexEquiv w)) :
-      (∃ x, x ≠ w ∧ (C.forget (markLabelEmbedding e')).flagPointToward w x = φ.symm z) ∨
-        ∃ l₂, markLabelEmbedding e' l₂ ∈ Set.range (markLabelEmbedding e) ∧
-          (C.forget (markLabelEmbedding e')).pointToward w l₂ = φ.symm z := by
+      (∃ x, x ≠ w ∧ D.flagPointToward w x = φ.symm z) ∨
+        ∃ j, D.pointToward w (.inl j) = φ.symm z := by
     rcases TreeCurve.exists_flagPointToward_eq_or_exists_pointToward_eq hz with
       ⟨x, hx, hxz⟩ | ⟨j, hj⟩
     · obtain ⟨x, rfl⟩ := f₂.toIso.vertexEquiv.surjective x
@@ -480,19 +474,16 @@ theorem exists_three_special_of_isTrivialComponent {x₂ : MarkedTrajectory σ p
       refine .inl ⟨x, hxw, ?_⟩
       rw [← hxz, ← TreeCurve.flagPointToward_withMarking _ x₂.marking,
         f₂.flagPointToward_vertexEquiv hxw.symm, Diffeomorph.symm_apply_apply]
-    · refine .inr ⟨.inl j, ⟨.inl j, rfl⟩, ?_⟩
+    · refine .inr ⟨j, ?_⟩
       rw [← hj, ← TreeCurve.pointToward_withMarking_of_point_eq _ (x₂.marking_point_inl j),
         f₂.pointToward_vertexEquiv, Diffeomorph.symm_apply_apply]
   have h3 := Trajectory.IsStable.two_lt_encard_specialPoints _ x₂.isStable hw
   rw [TreeCurve.specialPoints_markingSumEmpty] at h3
   obtain ⟨t, hts, ht⟩ := Set.exists_subset_encard_eq (Order.add_one_le_of_lt h3)
   obtain ⟨a, b, c, hab, hac, hbc, rfl⟩ := Set.encard_eq_three.1 ht
-  refine ⟨⟨fun i ↦ φ.symm (![a, b, c] i), φ.symm.injective.comp ?_⟩, fun i ↦ key _ (hts ?_)⟩
-  · intro i j hij
-    fin_cases i <;> fin_cases j <;>
-      simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val] at hij ⊢ <;>
-      first | exact absurd hij ‹_› | exact absurd hij.symm ‹_›
-  · fin_cases i <;> simp
+  exact ⟨⟨![φ.symm a, φ.symm b, φ.symm c],
+      Fin.injective_three_iff.2 ⟨by simpa using hab, by simpa using hac, by simpa using hbc⟩⟩,
+    fun i ↦ by fin_cases i <;> exact key _ (hts (by simp))⟩
 
 /-- **The two contractions of the common limit curve collapse the same components.** Let the
 marked domains of marked trajectories `ys ν` with `k` extra marks tend to the point of a stable
@@ -516,11 +507,13 @@ theorem isContractedBy_iff_isContractedBy {ys : ℕ → MarkedTrajectory σ p q 
     (f₂ : (C.forget (markLabelEmbedding e')).Iso x₂.markedDomain) (v : C.V) :
     C.IsContractedBy (markLabelEmbedding e) v ↔ C.IsContractedBy (markLabelEmbedding e') v :=
   ⟨TreeCurve.isContractedBy_of_isContractedBy_of_three_special x₁.three_le_card
-      (fun _ _ hu huw ↦ exists_three_special_of_isTrivialComponent f₂
-        (isTrivialComponent_vertexEquiv_of_isContractedBy hys hys' hx₁ hx₂ hd f₁ f₂ hu huw)),
+      (fun _ _ hu huw ↦ (exists_three_special_of_isTrivialComponent f₂
+        (isTrivialComponent_vertexEquiv_of_isContractedBy hys hys' hx₁ hx₂ hd f₁ f₂ hu huw)).imp
+          fun _ h i ↦ (h i).imp_right fun ⟨j, hj⟩ ↦ ⟨.inl j, ⟨.inl j, rfl⟩, hj⟩),
     TreeCurve.isContractedBy_of_isContractedBy_of_three_special x₂.three_le_card
-      (fun _ _ hu huw ↦ exists_three_special_of_isTrivialComponent f₁
-        (isTrivialComponent_vertexEquiv_of_isContractedBy hys' hys hx₂ hx₁ hd f₂ f₁ hu huw))⟩
+      (fun _ _ hu huw ↦ (exists_three_special_of_isTrivialComponent f₁
+        (isTrivialComponent_vertexEquiv_of_isContractedBy hys' hys hx₂ hx₁ hd f₂ f₁ hu huw)).imp
+          fun _ h i ↦ (h i).imp_right fun ⟨j, hj⟩ ↦ ⟨.inl j, ⟨.inl j, rfl⟩, hj⟩)⟩
 
 
 end MarkedTrajectory
