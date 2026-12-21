@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Components
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smoothing
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
