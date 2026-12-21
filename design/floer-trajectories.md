@@ -501,24 +501,33 @@ every use of `Datum.pullback` to it.
   which a refactor takes out of `Trajectory` first, together with `map`,
   `cylinderMap`, `Iso` and the lemmas about them that do not use the
   equations, so that `Trajectory` extends it. Its own fields are:
-  - `marking : Marking domain.data (Fin 2 ⊕ Σ α : I, Fin (r α))` with
-    `marking_point_inl`: the labels `inl` are the marks $x^-$ and $x^+$
-    of the domain, as in `MarkedTrajectory`;
   - for each `α`, punctures `start α < stop α` in
     `Fin (domain.length + 2)` at which `orbit` takes the two ends of the
     place of `α` (read through `trajectoryTriple`). Then
     $C_\alpha$ is `domain.segment (start α) (stop α) _`, and the flow lines
     of its cylinders lie in $\sigma_\alpha$;
+  - for each `α`, its own marks: `marking α : Marking` on the data of
+    $C_\alpha$ by `Fin 2 ⊕ Fin (r α)`, with `marking_point_inl α`: the
+    labels `inl` are the marks $x^\pm$ of the segment. The marks of two
+    data are independent and may coincide, as in Pardon's Definition
+    10.3.2 and as in `StableMap.ThickenedMap`, whose data each have their
+    own `marking α`. One marking by `Fin 2 ⊕ Σ α : I, Fin (r α)` would
+    make them distinct, and the footprints of `α` and `β` would then not
+    meet in that of `{α, β}`, as `ImplicitAtlas.Core` asks;
   - transversality: $(u,t,\ell)$ on $C_\alpha$, read in
     $M\times S^1\times\Delta^{n_\alpha}$ through the face of the place,
     meets the divisor of `α` transversally exactly at the `r α` points
-    `marking.point (.inr ⟨α, k⟩)`, and the closure of its image misses
-    `essBoundary`;
+    `(marking α).point (.inr k)`, carried to the domain by `segmentIncl`,
+    and the closure of its image misses `essBoundary`;
   - `e α : α.E`, a point `b α` of the base of the chart of `α`, and
-    `φ α : AuxiliaryIso (blockMarking α) (α.chart.fibre (b α)).marking`,
-    where `blockMarking α : Marking` on the data of $C_\alpha$ by
-    `Fin 2 ⊕ Fin (r α)` has the marks $x^\pm$ of the segment and the marks
-    `.inr ⟨α, k⟩` carried to the segment along `segmentIncl`;
+    `φ α : AuxiliaryIso (marking α) (α.chart.fibre (b α)).marking` with
+    `perm_φ_eq_one : (φ α).perm = 1`, so that `φ α` keeps the label of each mark.
+    Then `b α` and `φ α` are determined by the marked segment, by
+    `surjective_classify`, `perm_fibreIso`, `isIsomorphic_fibre_iff`,
+    `bijective_fibreIso` and the injectivity of `permEquiv`. Without
+    `perm_φ_eq_one`, the pairs `(b α, φ α)` and
+    `(γ • b α, φ α ≫ fibreIso γ (b α))` would give about `r α!`
+    non-isomorphic copies of each of Pardon's thickened trajectories;
   - the perturbed equations. The perturbation of `α` on $C_\alpha$ is
     `α.chart.pullback (α.perturbation (e α)) (φ α) uα`, for `uα` the map
     `u` on the normalization of the segment, given any value at its two
@@ -539,30 +548,38 @@ every use of `Datum.pullback` to it.
     `isPseudoholomorphic_sphere` uses, summed over the `α` whose segment
     contains `v`.
 
-  `ThickenedTrajectory.markedDomain` is
-  `domain.toTreeCurve.withMarking marking`, a
-  `TreeCurve (Fin 2 ⊕ Σ α : I, Fin (r α))`, and forgetting the extra marks
-  is `TreeCurve.reindex .inl` (through `Marking.reindex`), with
-  `reindex_inl_markedDomain : x.markedDomain.reindex .inl = x.domain.toTreeCurve`,
-  as for `MarkedTrajectory`. `ThickenedTrajectory.Iso x y` is an
-  isomorphism of the underlying pre-trajectories that carries each mark
-  `.inr ⟨α, k⟩` to the mark of the same label, keeps `start`, `stop` and
-  `e`, and satisfies `φ' α ∘ ι = φ α` on each segment; with
-  `Iso.markedDomainIso`, the `TreeCurve.Iso` of the marked domains, whose
-  `TreeCurve.Iso.reindex .inl` is the isomorphism of domains, so that
-  isomorphisms are those of *Stable curves*. Since `φ α` fixes the label
-  of each mark, an isomorphism permutes no labels (Pardon's Definition
+  `ThickenedTrajectory.markedSegment α` is
+  `(domain.segment (start α) (stop α) _).toTreeCurve.withMarking (marking α)`,
+  a `TreeCurve (Fin 2 ⊕ Fin (r α))`, and forgetting its extra marks is
+  `TreeCurve.reindex .inl` (through `Marking.reindex`), with
+  `reindex_inl_markedSegment`, stated and proved as
+  `MarkedTrajectory.marking_reindex_inl` and
+  `MarkedTrajectory.reindex_inl_markedDomain` are; where the lemmas of
+  `MarkedTrajectory` about its `marking` hold for any marking that keeps
+  the marks `inl`, the issue states them once for such markings and uses
+  them for both. `ThickenedTrajectory.Iso x y` is an isomorphism `ι` of the
+  underlying pre-trajectories that keeps `start`, `stop` and `e`, and whose
+  restriction to each segment carries `marking α` to the `marking α` of
+  `y`, label by label; with `Iso.markedSegmentIso α`, that restriction as a
+  `TreeCurve.Iso` of the marked segments, whose `TreeCurve.Iso.reindex .inl`
+  is the restriction of the isomorphism of domains, so that isomorphisms
+  are those of *Stable curves*. By `perm_φ_eq_one` and the uniqueness above, such
+  an `ι` keeps `b α` and satisfies `φ' α ∘ ι = φ α`, which `Iso` therefore
+  does not ask. An isomorphism permutes no labels (Pardon's Definition
   10.3.2); $\Gamma_I$ acts only through `act` below. The marked thickened
-  trajectories of `GromovTopology.lean` relabel these marks into
-  `Fin 2 ⊕ Fin r'` along an embedding, by `Marking.reindex`.
+  trajectories of `GromovTopology.lean` record the marks of each `α` among
+  their extra marks by a map `Σ α : I, Fin (r α) → Fin r'`, which need not
+  be injective, since the marks of different data may coincide.
   `Floer.thickenedModuli σ p q 𝔰 I` is the quotient of the stable ones by
   isomorphism.
 - The atlas data (`Atlas.lean`), with the types of the fields of
   `TauCeti.ImplicitAtlas.Core`: the action of $\Gamma_I=\prod_{\alpha\in I}S_{r_\alpha}$
-  (`Floer.thickenedModuli.act`: `γ` relabels the marks `.inr ⟨α, k⟩` by
-  `γ α`, composes `φ α` with `fibreIso` of `permEquiv.symm (γ α)`, and
-  sends `e α` to `ρ (γ α) (e α)`; by homeomorphisms once the topology is
-  there), the Kuranishi maps `Floer.thickenedModuli.kuranishi I α` (the
+  (`Floer.thickenedModuli.act`: `γ` relabels the marks of `marking α` by
+  `γ α`, through `Marking.reindex`, moves `b α` by `permEquiv.symm (γ α)`
+  and composes `φ α` with its `fibreIso`, whose permutation undoes that
+  of the relabelling by `perm_fibreIso`, so that `perm_φ_eq_one` still
+  holds, and sends `e α` to `ρ (γ α) (e α)`; by homeomorphisms once the
+  topology is there), the Kuranishi maps `Floer.thickenedModuli.kuranishi I α` (the
   vector `e α`), the footprint maps `Floer.thickenedModuli.footprintMap`
   (forgetting the data of `J \ I`) on the zero sets
   `TauCeti.kuranishiZeroSet`, and the regular locus
