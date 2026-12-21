@@ -298,11 +298,8 @@ theorem orderedSimplicialHomologyOnIsoSingularHomology_hom_naturality
           (TopCat.ofHom (ContinuousMap.inclusion (s := realizationPolyhedron K P)
             (t := realizationPolyhedron K Q)
             (realizationPolyhedron_mono h))) := by
-  have hid : P.map (SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤ Q := by
-    rw [SimplicialMap.coe_id, PreAbstractSimplicialComplex.map_id]
-    exact h
-  rw [← orderedSimplicialChainComplexOnMap_id_eq_inclusion R hid h,
-    orderedSimplicialHomologyOnIsoSingularHomology_hom_naturality_simplicialMap hP R hQ _ hid,
+  rw [← orderedSimplicialChainComplexOnMap_id_eq_inclusion R h,
+    orderedSimplicialHomologyOnIsoSingularHomology_hom_naturality_simplicialMap hP R hQ _,
     SimplicialMap.polyhedronMap_id h]
 
 end TauCeti

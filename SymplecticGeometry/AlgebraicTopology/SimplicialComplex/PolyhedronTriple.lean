@@ -280,7 +280,7 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_triple_sin
         relativeOrderedSimplicialChainComplexSimplicialMap R
           (PreAbstractSimplicialComplex.SimplicialMap.id K.toPreAbstractSimplicialComplex)
           (by simp) (by simp) := by
-    rw [relativeOrderedSimplicialChainComplexSimplicialMap_id_eq_map R _ _ le_rfl bot_le,
+    rw [relativeOrderedSimplicialChainComplexSimplicialMap_id_eq_map R le_rfl bot_le,
       ← orderedSimplicialChainComplexOnInclusion_comp_π,
       orderedSimplicialChainComplexOnInclusion_refl, Category.id_comp]
   rw [relativeOrderedSimplicialChainComplexTripleShortComplex_δ_eq_comp_homologyMap_π, hπ,
