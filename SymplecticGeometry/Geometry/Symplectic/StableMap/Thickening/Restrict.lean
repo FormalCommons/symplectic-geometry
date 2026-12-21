@@ -16,7 +16,7 @@ data of `B \ A` restricts to an `A`-thickened map `x.restrict h hx`
 (`SymplecticGeometry.StableMap.ThickenedMap.restrict`): it keeps the curve, the map and the
 parameter, and for each datum of `A` the vector, the marking, the point of the base and the
 isomorphism to the fibre of `x`. The thickened equation still holds, since the terms of the data
-of `B \ A` vanish (`SymplecticGeometry.StableMap.Datum.pullback_zero`). This is the map of
+of `B \ A` vanish (`SymplecticGeometry.CurveChart.pullback_zero`). This is the map of
 thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
 
 * `ThickenedMap.restrictHom`: an arrow of thickened maps gives an arrow of their restrictions,
@@ -85,7 +85,7 @@ the fibre of `x`. -/
         (fun _ _ hαα' ↦ Subtype.ext (congrArg (fun α : B ↦ α.val) hαα')) _ _ ?_ fun _ ↦ rfl
       intro α hα
       have hαA : α.val ∉ A := fun hαA ↦ hα ⟨⟨α, hαA⟩, rfl⟩
-      simp only [hx α hαA, Datum.pullback_zero, map_zero] }
+      simp only [hx α hαA, map_zero, ZeroMemClass.coe_zero, CurveChart.pullback_zero] }
 
 section Fields
 

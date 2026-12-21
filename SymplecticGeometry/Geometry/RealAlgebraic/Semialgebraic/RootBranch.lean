@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.RealAlgebraic.Nash.OfSemialgebraic
 public import TauCeti.RingTheory.Polynomial.Resultant.Discriminant
-import SymplecticGeometry.Algebra.MvPolynomial.Polynomial
+import TauCeti.Algebra.MvPolynomial.Polynomial
 import SymplecticGeometry.Geometry.RealAlgebraic.Semialgebraic.OneVariable
 import SymplecticGeometry.RingTheory.Polynomial.Irreducible
 import SymplecticGeometry.RingTheory.UniqueFactorizationDomain
@@ -69,7 +69,8 @@ theorem IsSemialgebraicOn.isSemialgebraic_inter_setOfPred_eval_map_eq_zero {σ R
   set q : MvPolynomial (σ ⊕ Unit) R := Q.eval₂ (rename Sum.inl).toRingHom (X (Sum.inr ()))
   convert (hF.eval_comp fun _ : Unit ↦ q).isSemialgebraic_inter_setOf_eq_const 0 using 2
   ext x
-  simp [q, funext_iff]
+  have := aeval_polynomial_eval₂_X (X ∘ Sum.inl) Q (Sum.inr ()) (Sum.elim x fun _ : Unit ↦ f x)
+  simp_all [q, funext_iff, rename_eq_aeval, Function.comp_def]
 
 open _root_.Polynomial in
 /-- A real function `f` of one variable that is semialgebraic on a set containing the points

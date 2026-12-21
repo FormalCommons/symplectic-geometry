@@ -304,6 +304,7 @@ theorem singularKronecker_normalSlice_realRelDualClass_relClass
     Orientation.modelThomGenerator_eq_localCohomologyClass, ModuleCat.hom_comp,
     LinearMap.comp_apply,
     SmoothSimplex.singularKronecker_localCohomologyClass_relClass σ hU hgσ hg ho h0, map_neg]
+  rw [TauCeti.uliftIntHom_apply]
   simp
 
 /-- **The value of the real dual class of a codimension-two submanifold on a transverse disc.**
