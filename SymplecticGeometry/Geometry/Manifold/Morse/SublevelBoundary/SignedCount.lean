@@ -16,8 +16,8 @@ import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.TrajectoryPoi
 # The normal degree of the pushed-down attaching sphere is the signed trajectory count
 
 Let `X` be a Morse–Smale pseudo-gradient adapted to the Morse function `f`, with orientation data
-`𝔬 : TauCeti.MorseOrientation f X`, let `D : 𝔬.BandCellChoice a b c` be choices of width `ε` for a
-band whose critical points lie on the level `c`, and let `q` be a critical point of index `m` on
+`𝔬 : TauCeti.MorseOrientation f X`, let `D : 𝔬.BandCellChoice a b c` be choices of width `ε` for the
+band `f⁻¹[a, b]` around the level `c`, and let `q` be a critical point of index `m` on
 that level. Let `p` be a critical point of index `m + 1`, `σ_d` the attaching sphere of the cell of
 `p` pushed down to a level `d` with `c < d ≤ c + ε`, and `W` the open set of points of the sphere
 that `σ_d` sends into the neighbourhood `V_q` of the stable disc of `q`. We show that the normal
@@ -35,20 +35,20 @@ boundary coefficient
 
 On `W`, the zeros of the normal map are the points that `σ_d` sends into `W^s(q)`
 (`TauCeti.MorseOrientation.BandCellChoice.mem_stableDiscNeighborhood_and_normalMap_eq_zero_iff`),
-and every such point lies in `W`. They are finitely many
-(`TauCeti.IsAdaptedPseudoGradient.finite_sphere_pushedMorseCellMap_mem_stableSet`), so the normal
-degree is the sum of the local indices at these zeros
+and every such point lies in `W`. Pushing on to the middle level `(f p + f q) / 2` carries these
+zeros bijectively onto the trajectory slice `hX.morseTrajectorySlice p q`
+(`TauCeti.IsAdaptedPseudoGradient.bijOn_pushedMorseCellMap_sphere_morseTrajectorySlice`), which
+is finite (`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.finite_morseTrajectorySlice`). So the
+normal degree is the sum of the local indices at the zeros
 (`TauCeti.IsAdaptedPseudoGradient.normalDegree_eq_sum_localIndex`). At each of them, `0` is a time
 of linear forward flow in the chart at `q`
 (`TauCeti.MorseOrientation.BandCellChoice.zero_mem_linearForwardTimes_of_mem_stableSet`), and the
 local index is `(-1) ^ m * 𝔬.normalizedSign p * 𝔬.normalizedSign q` times the sign of the
 trajectory through the zero
 (`TauCeti.IsAdaptedPseudoGradient.localIndex_normalMap_eq_neg_one_pow_mul_trajectorySign`).
-Pushing on to the middle level `(f p + f q) / 2` carries the zeros bijectively onto the
-trajectory slice `hX.morseTrajectorySlice p q`
-(`TauCeti.IsAdaptedPseudoGradient.bijOn_pushedMorseCellMap_sphere_morseTrajectorySlice`), without
-changing the signs (`TauCeti.IsAdaptedPseudoGradient.trajectorySign_flow`), and the sum of the
-signs over that slice is the boundary coefficient
+That sign does not change along the orbit
+(`TauCeti.IsAdaptedPseudoGradient.trajectorySign_flow`), and the sum of the signs over the slice
+is the boundary coefficient
 (`TauCeti.IsAdaptedPseudoGradient.signedMorseBoundaryCoeff_eq_finsum_mem`).
 
 Milnor (§7) computes the boundary coefficients of the cellular chain complex of a Morse function
@@ -100,8 +100,8 @@ variable {a b c : ℝ} (D : 𝔬.BandCellChoice a b c) {m : ℕ}
 include h hf hcd
 
 /-- **The normal degree of the pushed-down attaching sphere is the signed trajectory count.** Let
-`X` be Morse–Smale and `f` Morse, `D` choices of width `ε` for a band whose critical points lie on
-the level `c`, `q` a critical point of index `m` on that level and `p` one of index `m + 1`. Push
+`X` be Morse–Smale and `f` Morse, `D` choices of width `ε` for the band `f⁻¹[a, b]` around the
+level `c`, `q` a critical point of index `m` on that level and `p` one of index `m + 1`. Push
 the attaching sphere `w ↦ ψ⁻¹(√δ • (w, 0))` of the cell of `p` down to a level `d` with
 `c < d ≤ c + ε` and `d ≤ f p - δ`, such that no critical value lies in `[d, f p - δ]`, and let `W`
 be the open set of points of the sphere that the push-down sends into the neighbourhood `V_q` of
