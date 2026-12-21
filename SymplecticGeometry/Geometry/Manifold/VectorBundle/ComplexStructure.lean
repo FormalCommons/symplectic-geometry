@@ -302,6 +302,14 @@ theorem toContinuousComplexStructure_ofLE (J : ContMDiffComplexStructure I n F V
   TauCeti.Bundle.ContinuousComplexStructure.ext fun x v ↦ by
     rw [toContinuousComplexStructure_apply, toContinuousComplexStructure_apply, ofLE_apply]
 
+/-- The continuous complex structure underlying `-J` is the negative of that of `J`. -/
+@[simp]
+theorem toContinuousComplexStructure_neg (J : ContMDiffComplexStructure I n F V) :
+    (-J).toContinuousComplexStructure = -J.toContinuousComplexStructure :=
+  TauCeti.Bundle.ContinuousComplexStructure.ext fun x v ↦ by
+    rw [toContinuousComplexStructure_apply, TauCeti.Bundle.ContinuousComplexStructure.neg_apply,
+      toContinuousComplexStructure_apply, neg_apply, _root_.neg_apply]
+
 /-! ### Continuous complex structures as structures of regularity `0` -/
 
 /-- A continuous complex structure, as a complex structure of regularity `0`. -/
