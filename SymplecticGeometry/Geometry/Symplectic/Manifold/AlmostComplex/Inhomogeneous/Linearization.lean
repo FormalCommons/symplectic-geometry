@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.Complex.AntilinearOneForm
 public import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Linearization
 public import TauCeti.Geometry.Manifold.ExtChartAt.ExtendTrans
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Chart
@@ -38,15 +39,14 @@ The derivative of `∂bar_J` is taken with `normalizedCauchyRiemannDeriv`, not w
 vanishes only where `f` is pseudoholomorphic, and at a solution of the inhomogeneous equation
 with `ν ≠ 0` this term is needed. For `ν = 0`, at a point where `f` is pseudoholomorphic, the
 operator is Tau Ceti's `TauCeti.linearizedCauchyRiemannOperator`
-(`SymplecticGeometry.inhomogeneousLinearizedCauchyRiemannOperator_zero_apply`). Away from
-solutions its value depends on the charts.
+(`inhomogeneousLinearizedCauchyRiemannOperator_zero_eq_linearizedCauchyRiemannOperator`).
+Away from solutions its value depends on the charts.
 
 ## Main definitions
 
-* `SymplecticGeometry.antilinearOneForm`: the real-linear map `ℂ → V` with value `e` at `1` and
-  `-T e` at `i`.
 * `SymplecticGeometry.inhomogeneousManifoldCauchyRiemannLinearization`: the chart formula above,
-  for sections of the pullback `f *ᵖ TM`, with values in its fibres.
+  for sections of the pullback `f *ᵖ TM`, carried to the fibre at `x` by the inverse of the
+  preferred trivialization at `x`.
 * `SymplecticGeometry.inhomogeneousLinearizedCauchyRiemannOperator`: the operator on the sections
   of `f^*(TM, J)`, carried to the fibres as Tau Ceti's `TauCeti.linearizedCauchyRiemannOperator`.
 
@@ -59,15 +59,28 @@ solutions its value depends on the charts.
 * `SymplecticGeometry.inhomogeneousLinearizedCauchyRiemannOperator_smul` and
   `SymplecticGeometry.inhomogeneousLinearizedCauchyRiemannOperator_add`: real homogeneity, and
   additivity on sections differentiable at the point.
-* `SymplecticGeometry.inhomogeneousLinearizedCauchyRiemannOperator_zero_apply`: for `ν = 0`, at
-  a point where `f` is pseudoholomorphic, it is Tau Ceti's operator.
+* `inhomogeneousLinearizedCauchyRiemannOperator_zero_eq_linearizedCauchyRiemannOperator`:
+  for `ν = 0`, at a point where `f` is pseudoholomorphic, it is Tau Ceti's operator.
 
-The proofs of germ dependence and additivity follow those of Tau Ceti's
-`Filter.EventuallyEq.normalizedManifoldCauchyRiemannLinearization_eq` and
-`TauCeti.normalizedManifoldCauchyRiemannLinearization_add`, with `normalizedCauchyRiemannDeriv`
-in place of Tau Ceti's linearization; the vanishing of the coordinate Cauchy–Riemann operator at
-a pseudoholomorphic point is read off as in Tau Ceti's
-`TauCeti.isComplexAntilinear_normalizedManifoldCauchyRiemannLinearization`.
+The definitions and most proofs adapt those of Tau Ceti's linearized Cauchy–Riemann operator, with
+`normalizedCauchyRiemannDeriv` in place of Tau Ceti's coordinate linearization and the term of `ν`
+added:
+
+* `inhomogeneousManifoldCauchyRiemannLinearization` adapts
+  `TauCeti.normalizedManifoldCauchyRiemannLinearization`, its first summand being the body of that
+  definition, and its lemmas `_apply`, germ dependence, `_smul` and `_add` adapt
+  `TauCeti.normalizedManifoldCauchyRiemannLinearization_def`,
+  `Filter.EventuallyEq.normalizedManifoldCauchyRiemannLinearization_eq`,
+  `TauCeti.normalizedManifoldCauchyRiemannLinearization_smul` and
+  `TauCeti.normalizedManifoldCauchyRiemannLinearization_add`;
+* `inhomogeneousLinearizedCauchyRiemannOperator` and
+  `fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator_apply` adapt
+  `TauCeti.linearizedCauchyRiemannOperator` and
+  `TauCeti.fiberEquiv_linearizedCauchyRiemannOperator_apply`;
+* `inhomogeneousLinearizedCauchyRiemannOperator_add` adapts the additivity step of
+  `TauCeti.isRealCauchyRiemannOperator_linearizedCauchyRiemannOperator`;
+* the vanishing of the coordinate Cauchy–Riemann operator at a pseudoholomorphic point is read off
+  as in `TauCeti.isComplexAntilinear_normalizedManifoldCauchyRiemannLinearization`.
 
 ## References
 
@@ -85,44 +98,6 @@ namespace SymplecticGeometry
 
 open TauCeti Bundle ContinuousLinearMap Filter
 open scoped Manifold Topology ContDiff TauCeti.ComplexManifold
-
-section OneForm
-
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-
-/-- The real-linear map `ℂ → V` that sends `1` to `e` and `i` to `-T e`:
-`a + b i ↦ a • e - b • T e`. When `T` is a complex structure, it is the complex antilinear map
-with value `e` at `1`. -/
-def antilinearOneForm (T : V →L[ℝ] V) (e : V) : ℂ →L[ℝ] V :=
-  Complex.reCLM.smulRight e - Complex.imCLM.smulRight (T e)
-
-/-- The definition of `antilinearOneForm`. -/
-theorem antilinearOneForm_def (T : V →L[ℝ] V) (e : V) :
-    antilinearOneForm T e = Complex.reCLM.smulRight e - Complex.imCLM.smulRight (T e) :=
-  (rfl)
-
-/-- Evaluation of `antilinearOneForm`. -/
-@[simp]
-theorem antilinearOneForm_apply (T : V →L[ℝ] V) (e : V) (w : ℂ) :
-    antilinearOneForm T e w = w.re • e - w.im • T e := by
-  simp [antilinearOneForm_def]
-
-/-- `antilinearOneForm T e` sends `1` to `e`. -/
-theorem antilinearOneForm_one (T : V →L[ℝ] V) (e : V) : antilinearOneForm T e 1 = e := by
-  simp
-
-/-- `antilinearOneForm T e` sends `i` to `-T e`. -/
-theorem antilinearOneForm_I (T : V →L[ℝ] V) (e : V) :
-    antilinearOneForm T e Complex.I = -T e := by
-  simp
-
-/-- `antilinearOneForm T 0` vanishes. -/
-@[simp]
-theorem antilinearOneForm_zero (T : V →L[ℝ] V) : antilinearOneForm T 0 = 0 := by
-  ext w
-  simp
-
-end OneForm
 
 variable {S : Type*} [TopologicalSpace S] [ChartedSpace ℂ S] [IsManifold 𝓘(ℂ) ∞ S]
   {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -146,30 +121,54 @@ local notation "Term" => InhomogeneousTerm (I := I) (M := M) (IP := 𝓘(ℝ, �
 `normalizedCauchyRiemannDeriv` of the chart representative of `f` in the direction of the
 coordinate reading of `ξ`, and of the derivative at the chart reading of `f x`, in the direction
 of `ξ x`, of the chart reading `y ↦ antilinearOneForm (J y) (½ η y)` of `ν(x, ·)` as a field of
-one-forms on `ℂ`, where `η` is Tau Ceti's `InhomogeneousTerm.chartTerm`. The values lie in the model
-space `E`, which is by definition the fibre of `f *ᵖ TM` at `x`. -/
+one-forms on `ℂ`, where `η` is Tau Ceti's `InhomogeneousTerm.chartTerm`. This sum, with values
+in the model space `E`, is carried to the fibre of `f *ᵖ TM` at `x` by the inverse of the
+preferred trivialization at `x`, which is the identity of `E`
+(`inhomogeneousManifoldCauchyRiemannLinearization_apply`). -/
 def inhomogeneousManifoldCauchyRiemannLinearization (ν : Term) (ξ : ∀ y : S, V y) (x : S) :
-    ℂ →L[ℝ] E :=
-  normalizedCauchyRiemannDeriv j (J.inChart (f x)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
-      (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm)
-      (extChartAt 𝓘(ℝ, ℂ) x x) +
-    fderiv ℝ (fun y ↦ antilinearOneForm (J.inChart (f x) y) ((2⁻¹ : ℝ) •
-        ν.chartTerm (chartAt ℂ x) ((chartAt H (f x)).extendTrans I (Homeomorph.refl E))
-          (extChartAt 𝓘(ℝ, ℂ) x x) y))
-      (extChartAt I (f x) (f x)) (Manifold.sectionCoord ℝ (F := E) f ξ (f x) x)
+    ℂ →L[ℝ] V x :=
+  (trivializationAt E V x).symmL ℝ x ∘L
+    (normalizedCauchyRiemannDeriv j (J.inChart (f x)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
+        (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm)
+        (extChartAt 𝓘(ℝ, ℂ) x x) +
+      fderiv ℝ (fun y ↦ antilinearOneForm (J.inChart (f x) y) ((2⁻¹ : ℝ) •
+          ν.chartTerm (chartAt ℂ x) ((chartAt H (f x)).extendTrans I (Homeomorph.refl E))
+            (extChartAt 𝓘(ℝ, ℂ) x x) y))
+        (extChartAt I (f x) (f x)) (Manifold.sectionCoord ℝ (F := E) f ξ (f x) x))
 
 /-- The definition of `inhomogeneousManifoldCauchyRiemannLinearization`. -/
 theorem inhomogeneousManifoldCauchyRiemannLinearization_def (ν : Term) (ξ : ∀ y : S, V y)
     (x : S) :
     inhomogeneousManifoldCauchyRiemannLinearization f J ν ξ x =
-      normalizedCauchyRiemannDeriv j (J.inChart (f x)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
-          (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm)
-          (extChartAt 𝓘(ℝ, ℂ) x x) +
-        fderiv ℝ (fun y ↦ antilinearOneForm (J.inChart (f x) y) ((2⁻¹ : ℝ) •
-            ν.chartTerm (chartAt ℂ x) ((chartAt H (f x)).extendTrans I (Homeomorph.refl E))
-              (extChartAt 𝓘(ℝ, ℂ) x x) y))
-          (extChartAt I (f x) (f x)) (Manifold.sectionCoord ℝ (F := E) f ξ (f x) x) :=
+      (trivializationAt E V x).symmL ℝ x ∘L
+        (normalizedCauchyRiemannDeriv j (J.inChart (f x)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
+            (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm)
+            (extChartAt 𝓘(ℝ, ℂ) x x) +
+          fderiv ℝ (fun y ↦ antilinearOneForm (J.inChart (f x) y) ((2⁻¹ : ℝ) •
+              ν.chartTerm (chartAt ℂ x) ((chartAt H (f x)).extendTrans I (Homeomorph.refl E))
+                (extChartAt 𝓘(ℝ, ℂ) x x) y))
+            (extChartAt I (f x) (f x)) (Manifold.sectionCoord ℝ (F := E) f ξ (f x) x)) :=
   (rfl)
+
+/-- Evaluation of the linearization: its value at `v` is the chart formula at `v`, read in the
+fibre of `f *ᵖ TM` at `x`, which is `E`. -/
+theorem inhomogeneousManifoldCauchyRiemannLinearization_apply (ν : Term) (ξ : ∀ y : S, V y)
+    (x : S) (v : ℂ) :
+    inhomogeneousManifoldCauchyRiemannLinearization f J ν ξ x v =
+      ((normalizedCauchyRiemannDeriv j (J.inChart (f x)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
+            (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm)
+            (extChartAt 𝓘(ℝ, ℂ) x x) +
+          fderiv ℝ (fun y ↦ antilinearOneForm (J.inChart (f x) y) ((2⁻¹ : ℝ) •
+              ν.chartTerm (chartAt ℂ x) ((chartAt H (f x)).extendTrans I (Homeomorph.refl E))
+                (extChartAt 𝓘(ℝ, ℂ) x x) y))
+            (extChartAt I (f x) (f x)) (Manifold.sectionCoord ℝ (F := E) f ξ (f x) x)) v :
+        V x) := by
+  rw [inhomogeneousManifoldCauchyRiemannLinearization_def, comp_apply]
+  -- The preferred trivialization of `f *ᵖ TM` at `x` is the tangent chart at `f x` pulled back
+  -- along `f`, whose inverse at its own centre is the identity.
+  simp only [trivializationAt, FiberBundle.pullback_trivializationAt',
+    Trivialization.pullback_symmL_apply]
+  exact Manifold.symmL_trivializationAt_self (f x) _
 
 /-- The linearization at `x` depends only on the germ of the section at `x`. -/
 theorem _root_.Filter.EventuallyEq.inhomogeneousManifoldCauchyRiemannLinearization_eq
@@ -198,7 +197,7 @@ theorem inhomogeneousManifoldCauchyRiemannLinearization_smul (ν : Term) (c : �
     congrFun (map_smul (Manifold.sectionCoord ℝ (F := E) f) c ξ) (f x)
   rw [inhomogeneousManifoldCauchyRiemannLinearization_def,
     inhomogeneousManifoldCauchyRiemannLinearization_def, h, Pi.smul_comp,
-    normalizedCauchyRiemannDeriv_smul, Pi.smul_apply, map_smul, ← smul_add]
+    normalizedCauchyRiemannDeriv_smul, Pi.smul_apply, map_smul, ← smul_add, comp_smul]
 
 /-- The linearization at `x` is additive on sections of `f *ᵖ TM` that are differentiable at
 `x`. -/
@@ -222,29 +221,38 @@ theorem inhomogeneousManifoldCauchyRiemannLinearization_add (ν : Term) {ξ η :
   rw [inhomogeneousManifoldCauchyRiemannLinearization_def,
     inhomogeneousManifoldCauchyRiemannLinearization_def,
     inhomogeneousManifoldCauchyRiemannLinearization_def, h, Pi.add_comp,
-    normalizedCauchyRiemannDeriv_add _ _ _ _ _ _ (hd hξ) (hd hη), Pi.add_apply, map_add]
-  abel
+    normalizedCauchyRiemannDeriv_add _ _ _ _ _ _ (hd hξ) (hd hη), Pi.add_apply, map_add,
+    ← comp_add, add_add_add_comm]
 
 /-- For `ν = 0`, at a point where `f` is pseudoholomorphic, the linearization is Tau Ceti's
-coordinate formula `TauCeti.normalizedCauchyRiemannLinearization` in the same charts, which is
-`TauCeti.normalizedManifoldCauchyRiemannLinearization`
-(`TauCeti.normalizedManifoldCauchyRiemannLinearization_def`). -/
-theorem inhomogeneousManifoldCauchyRiemannLinearization_zero (ξ : ∀ y : S, V y) {x : S}
+`TauCeti.normalizedManifoldCauchyRiemannLinearization`. -/
+theorem inhomogeneousManifoldCauchyRiemannLinearization_zero_eq_normalized
+    (ξ : ∀ y : S, V y) {x : S}
     (hfx : IsPseudoholomorphicAt (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x) :
     inhomogeneousManifoldCauchyRiemannLinearization f J (0 : Term) ξ x =
-      normalizedCauchyRiemannLinearization j (J.inChart (f x))
-        (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
-        (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm)
-        (extChartAt 𝓘(ℝ, ℂ) x x) := by
+      normalizedManifoldCauchyRiemannLinearization f J ξ x := by
   have hhol : cauchyRiemannOperator j (J.inChart (f x)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
       (extChartAt 𝓘(ℝ, ℂ) x x) = 0 := by
     have h := hfx.cauchyRiemannOperator_writtenInExtChartAt_eq_zero
     rw [SmoothAlmostComplexStructure.inChart_ofComplexManifold (mem_extChartAt_target x)] at h
     exact h
-  rw [inhomogeneousManifoldCauchyRiemannLinearization_def,
-    normalizedCauchyRiemannDeriv_eq_normalizedCauchyRiemannLinearization hhol,
-    InhomogeneousTerm.chartTerm_zero]
-  simp
+  have hE : normalizedCauchyRiemannDeriv j (J.inChart (f x)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
+        (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm)
+        (extChartAt 𝓘(ℝ, ℂ) x x) +
+      fderiv ℝ (fun y ↦ antilinearOneForm (J.inChart (f x) y) ((2⁻¹ : ℝ) •
+          (0 : Term).chartTerm (chartAt ℂ x)
+            ((chartAt H (f x)).extendTrans I (Homeomorph.refl E)) (extChartAt 𝓘(ℝ, ℂ) x x) y))
+        (extChartAt I (f x) (f x)) (Manifold.sectionCoord ℝ (F := E) f ξ (f x) x) =
+      normalizedCauchyRiemannLinearization j (J.inChart (f x))
+        (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
+        (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm)
+        (extChartAt 𝓘(ℝ, ℂ) x x) := by
+    rw [normalizedCauchyRiemannDeriv_eq_normalizedCauchyRiemannLinearization hhol,
+      InhomogeneousTerm.chartTerm_zero]
+    simp
+  ext v
+  rw [inhomogeneousManifoldCauchyRiemannLinearization_apply,
+    normalizedManifoldCauchyRiemannLinearization_apply, hE]
 
 local notation "Jf" => (SmoothAlmostComplexStructure.pullbackComplexStructure J f)
 
@@ -258,18 +266,15 @@ uses. -/
 def inhomogeneousLinearizedCauchyRiemannOperator (ν : Term) :
     (Π x : S, (Jf).Fiber x) → Π x : S, TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] (Jf).Fiber x :=
   fun ξ x ↦ (((Jf).fiberEquiv x).symm : V x →L[ℝ] (Jf).Fiber x).comp
-    ((trivializationAt E V x).symmL ℝ x ∘L
-      inhomogeneousManifoldCauchyRiemannLinearization f J ν
-        (fun y ↦ (Jf).fiberEquiv y (ξ y)) x)
+    (inhomogeneousManifoldCauchyRiemannLinearization f J ν (fun y ↦ (Jf).fiberEquiv y (ξ y)) x)
 
 /-- The definition of `inhomogeneousLinearizedCauchyRiemannOperator`. -/
 theorem inhomogeneousLinearizedCauchyRiemannOperator_def (ν : Term) (ξ : Π x : S, (Jf).Fiber x)
     (x : S) :
     inhomogeneousLinearizedCauchyRiemannOperator f J ν ξ x =
       (((Jf).fiberEquiv x).symm : V x →L[ℝ] (Jf).Fiber x).comp
-        ((trivializationAt E V x).symmL ℝ x ∘L
-          inhomogeneousManifoldCauchyRiemannLinearization f J ν
-            (fun y ↦ (Jf).fiberEquiv y (ξ y)) x) :=
+        (inhomogeneousManifoldCauchyRiemannLinearization f J ν
+          (fun y ↦ (Jf).fiberEquiv y (ξ y)) x) :=
   (rfl)
 
 /-- The operator read in the real bundle `f *ᵖ TM`: the linearization in charts of `f` in the
@@ -278,16 +283,9 @@ direction of the section. -/
 theorem fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator_apply (ν : Term)
     (ξ : Π x : S, (Jf).Fiber x) (x : S) (v : TangentSpace 𝓘(ℝ, ℂ) x) :
     (Jf).fiberEquiv x (inhomogeneousLinearizedCauchyRiemannOperator f J ν ξ x v) =
-      (inhomogeneousManifoldCauchyRiemannLinearization f J ν
-        (fun y ↦ (Jf).fiberEquiv y (ξ y)) x v : V x) := by
-  refine (((Jf).fiberEquiv x).apply_symm_apply ((trivializationAt E V x).symmL ℝ x
-    (inhomogeneousManifoldCauchyRiemannLinearization f J ν (fun y ↦ (Jf).fiberEquiv y (ξ y)) x v))
-    ).trans ?_
-  -- The preferred trivialization of `f *ᵖ TM` at `x` is the tangent chart at `f x` pulled back
-  -- along `f`, whose inverse at its own centre is the identity.
-  simp only [trivializationAt, FiberBundle.pullback_trivializationAt',
-    Trivialization.pullback_symmL_apply]
-  exact Manifold.symmL_trivializationAt_self (f x) _
+      inhomogeneousManifoldCauchyRiemannLinearization f J ν
+        (fun y ↦ (Jf).fiberEquiv y (ξ y)) x v :=
+  ((Jf).fiberEquiv x).apply_symm_apply _
 
 /-- The operator at `x` depends only on the germ of the section at `x`. -/
 theorem _root_.Filter.EventuallyEq.inhomogeneousLinearizedCauchyRiemannOperator_eq (ν : Term)
@@ -312,8 +310,10 @@ theorem inhomogeneousLinearizedCauchyRiemannOperator_smul (ν : Term) (c : ℝ)
   rw [smul_apply, map_smul, fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator_apply,
     fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator_apply, h,
     inhomogeneousManifoldCauchyRiemannLinearization_smul]
-  -- The fibre of `f *ᵖ TM` at `x` is `E`, whose scalar action evaluates pointwise.
-  rfl
+  -- `v` lies in `TangentSpace 𝓘(ℝ, ℂ) x`, which is `ℂ` only by definition, so `rw [smul_apply]`
+  -- does not match it; the term `smul_apply` elaborates against the definition.
+  exact smul_apply _ c v
+
 
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
   [Fact (Module.finrank ℝ E = 2 * Module.finrank ℂ G)] [FiniteDimensional ℝ E]
@@ -341,23 +341,24 @@ theorem inhomogeneousLinearizedCauchyRiemannOperator_add (ν : Term)
     inhomogeneousManifoldCauchyRiemannLinearization_add f J ν
       (J.mdifferentiableAt_pullbackComplexStructure_section_fiberEquiv G hf hξ)
       (J.mdifferentiableAt_pullbackComplexStructure_section_fiberEquiv G hf hξ')]
-  -- The fibre of `f *ᵖ TM` at `x` is `E`, whose addition evaluates pointwise.
-  rfl
+  -- `v` lies in `TangentSpace 𝓘(ℝ, ℂ) x`, which is `ℂ` only by definition, so `rw [add_apply]`
+  -- does not match it; the term `add_apply` elaborates against the definition.
+  exact add_apply _ _ v
 
 omit [FiniteDimensional ℂ G] [Fact (Module.finrank ℝ E = 2 * Module.finrank ℂ G)]
   [FiniteDimensional ℝ E] in
 /-- For `ν = 0`, at a point where `f` is pseudoholomorphic, the operator is Tau Ceti's
 linearized Cauchy–Riemann operator `TauCeti.linearizedCauchyRiemannOperator`. -/
-theorem inhomogeneousLinearizedCauchyRiemannOperator_zero_apply (ξ : Π x : S, (Jf).Fiber x)
-    {x : S}
+theorem inhomogeneousLinearizedCauchyRiemannOperator_zero_eq_linearizedCauchyRiemannOperator
+    (ξ : Π x : S, (Jf).Fiber x) {x : S}
     (hfx : IsPseudoholomorphicAt (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x) :
     inhomogeneousLinearizedCauchyRiemannOperator f J (0 : Term) ξ x =
       linearizedCauchyRiemannOperator f J ξ x := by
   refine ContinuousLinearMap.ext fun v ↦ ((Jf).fiberEquiv x).injective ?_
   rw [fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator_apply,
-    fiberEquiv_linearizedCauchyRiemannOperator_apply]
-  exact (DFunLike.congr_fun (inhomogeneousManifoldCauchyRiemannLinearization_zero f J _ hfx) v
-    ).trans (normalizedManifoldCauchyRiemannLinearization_apply f J _ x v).symm
+    fiberEquiv_linearizedCauchyRiemannOperator_apply,
+    inhomogeneousManifoldCauchyRiemannLinearization_zero_eq_normalized
+      f J _ hfx]
 
 end SymplecticGeometry
 
