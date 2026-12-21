@@ -133,9 +133,10 @@ theorem stratum_lt_and_ne_iff {t s : X.Idx} (hdim : X.dim s = X.dim t + 1) (x : 
       X.triangulation.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron
         X.triangulation.K (X.lowerStrataSubcomplex t s) := by
   rw [AbstractSimplicialComplex.mem_realizationPolyhedron, mem_lowerStrataSubcomplex]
-  refine ⟨fun ⟨hs, ht⟩ ↦ ⟨_, hs, ht, (X.stratum_le_iff x _).mp le_rfl⟩,
+  refine ⟨fun ⟨hs, ht⟩ ↦
+      ⟨_, hs, ht, mem_realizationPolyhedron.mp ((X.stratum_le_iff x _).mp le_rfl)⟩,
     fun ⟨r, hrs, hrt, hr⟩ ↦ ?_⟩
-  have hxr := (X.stratum_le_iff x r).mpr hr
+  have hxr := (X.stratum_le_iff x r).mpr (mem_realizationPolyhedron.mpr hr)
   refine ⟨hxr.trans_lt hrs, fun hxt ↦ ?_⟩
   have h₁ := X.dim_strictMono (lt_of_le_of_ne (hxt ▸ hxr) (Ne.symm hrt))
   have h₂ := X.dim_strictMono hrs

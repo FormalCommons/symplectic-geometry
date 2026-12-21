@@ -131,9 +131,12 @@ structure PLCell where
   subcomplex : Idx → PreAbstractSimplicialComplex triangulation.ι
   /-- The subcomplexes are subcomplexes of the triangulating complex. -/
   subcomplex_le : ∀ s, subcomplex s ≤ triangulation.K.toPreAbstractSimplicialComplex
-  /-- A point lies in the closed stratum of `s` exactly when its barycentric coordinates are
+  /-- A point lies in the closed stratum of `s` exactly when the triangulation homeomorphism
+  sends it to the polyhedron of `subcomplex s`, the points whose barycentric coordinates are
   supported on a face of `subcomplex s`. -/
-  stratum_le_iff : ∀ x s, stratum x ≤ s ↔ (triangulation.e.symm x).val.support ∈ subcomplex s
+  stratum_le_iff : ∀ x s, stratum x ≤ s ↔
+    triangulation.e.symm x ∈
+      AbstractSimplicialComplex.realizationPolyhedron triangulation.K (subcomplex s)
   /-- Each closed stratum is the closure of its open stratum. -/
   closure_preimage_singleton : ∀ s, closure (stratum ⁻¹' {s}) = stratum ⁻¹' Iic s
   /-- The dimension of each stratum. -/
@@ -159,8 +162,7 @@ theorem preimage_Iic (s : X.Idx) :
     X.stratum ⁻¹' Iic s =
       X.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
         (X.subcomplex s) :=
-  Set.ext fun x =>
-    (X.stratum_le_iff x s).trans X.triangulation.mem_image_e_realizationPolyhedron.symm
+  X.triangulation.e.image_eq_preimage_symm _ ▸ Set.ext fun x => X.stratum_le_iff x s
 
 /-- The closed strata of a cell are closed. -/
 theorem isClosed_preimage_Iic (s : X.Idx) : IsClosed (X.stratum ⁻¹' Iic s) := by
@@ -172,10 +174,11 @@ theorem isClosed_preimage_Iic (s : X.Idx) : IsClosed (X.stratum ⁻¹' Iic s) :=
 theorem isStratification : TauCeti.IsStratification X.stratum :=
   TauCeti.isStratification_iff.mpr X.isClosed_preimage_Iic
 
-/-- The barycentric coordinates of every point of a cell are supported on a face of the
+/-- The triangulation homeomorphism sends every point of a cell to the polyhedron of the
 subcomplex of the greatest stratum. -/
-theorem support_mem_subcomplex_top (x : X) :
-    (X.triangulation.e.symm x).val.support ∈ X.subcomplex ⊤ :=
+theorem e_symm_mem_realizationPolyhedron_subcomplex_top (x : X) :
+    X.triangulation.e.symm x ∈
+      AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K (X.subcomplex ⊤) :=
   (X.stratum_le_iff x ⊤).mp le_top
 
 /-- Every face `σ` of the triangulating complex of a cell is the support of the barycentric
@@ -188,7 +191,8 @@ theorem exists_support_eq {σ : Finset X.triangulation.ι}
   obtain ⟨y, hy⟩ := AbstractSimplicialComplex.exists_support_eq hσ
   have hx : (X.triangulation.e.symm (X.triangulation.e y)).val.support = σ := by
     rw [Homeomorph.symm_apply_apply, hy]
-  exact ⟨X.triangulation.e y, hx, fun s => hx ▸ X.stratum_le_iff _ s⟩
+  exact ⟨X.triangulation.e y, hx, fun s => hx ▸
+    (X.stratum_le_iff _ s).trans AbstractSimplicialComplex.mem_realizationPolyhedron⟩
 
 /-- The subcomplexes of the strata of a cell are monotone in the stratum. -/
 theorem subcomplex_mono {s t : X.Idx} (hst : s ≤ t) : X.subcomplex s ≤ X.subcomplex t := by
@@ -242,8 +246,10 @@ def face (s : X.Idx) : PLCell.{u} where
       (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ σ).mp hσ
   stratum_le_iff x t := by
     refine Subtype.coe_le_coe.symm.trans ((X.stratum_le_iff x t).trans ?_)
-    rw [← X.triangulation.map_support_restrict_e_symm (X.subcomplex_le s)
-      (A := X.stratum ⁻¹' Iic s) (X.preimage_Iic s) x]
+    refine Iff.trans ?_ AbstractSimplicialComplex.mem_realizationPolyhedron.symm
+    rw [AbstractSimplicialComplex.mem_realizationPolyhedron,
+      ← X.triangulation.map_support_restrict_e_symm (X.subcomplex_le s)
+        (A := X.stratum ⁻¹' Iic s) (X.preimage_Iic s) x]
     exact (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ _).symm
   closure_preimage_singleton t := by
     rw [Topology.IsInducing.subtypeVal.closure_eq_preimage_closure_image,
@@ -755,7 +761,8 @@ def simplex (n : ℕ) : PLCell.{0} where
   subcomplex V := PreAbstractSimplicialComplex.simplex V.val
   subcomplex_le _ _ hσ := TauCeti.AbstractSimplicialComplex.mem_top_iff.mpr (mem_simplex.mp hσ).1
   stratum_le_iff x V := by
-    rw [OrderedTriangulation.coe_simplex_e_symm_apply]
+    rw [AbstractSimplicialComplex.mem_realizationPolyhedron,
+      OrderedTriangulation.coe_simplex_e_symm_apply]
     exact Subtype.mk_le_mk.trans ((and_iff_right x.support_weights_nonempty).symm.trans
       mem_simplex.symm)
   closure_preimage_singleton V := by
@@ -840,7 +847,7 @@ def circle : PLCell.{0} where
   stratum _ := ()
   subcomplex _ := OrderedTriangulation.addCircle.K.toPreAbstractSimplicialComplex
   subcomplex_le _ := le_rfl
-  stratum_le_iff x _ := iff_of_true le_rfl (support_mem _ _)
+  stratum_le_iff x _ := iff_of_true le_rfl (realizationPolyhedron_self _ ▸ mem_univ _)
   closure_preimage_singleton _ := by simp
   dim _ := 1
   -- The complex of `OrderedTriangulation.addCircle` is `standardSuccSimplexBoundary 1` by
