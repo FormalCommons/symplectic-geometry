@@ -19,7 +19,6 @@ import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Coproduct
 import TauCeti.AlgebraicTopology.SimplicialSet.TopAdj
 import TauCeti.Geometry.Convex.ConvexSpace.Defs
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
-import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # The affine singular simplex of an ordered face, and the affine singular chain maps
