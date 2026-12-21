@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTerm
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.RegularSMul.Frozen
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.RegularSMul.PullbackIsoDeriv
 
 /-!
@@ -25,12 +26,19 @@ data ([Pardon2016], Definitions 9.2.4 and 9.2.5).
 
 ## Main results
 
+* `SymplecticGeometry.StableMap.ThickenedMap.mfderiv_smul_φ`: the real derivative of
+  `(γ • x).φ α` is that of `x.φ α` followed by that of `ε`, the chain rule for
+  `(x.φ α).trans ε`; and
+  `SymplecticGeometry.StableMap.ThickenedMap.realMFDeriv_inv_fibreIso_comp_realMFDeriv`: the
+  derivative of `ε⁻¹` undoes that of `ε`
+  (`TauCeti.NodalGluing.Iso.realMFDeriv_symm_comp_realMFDeriv`, read through the inverse of the
+  groupoid of auxiliary marked curves).
 * `SymplecticGeometry.StableMap.ThickenedMap.smul_markDirection_apply`: each entry of the motion
   of the extra marks of `γ • x` is the corresponding entry for `x` moved by the real derivative of
   `ε` at the image of the mark under `x.φ α`. The mark correction and the displacement of `γ • x`
   are those of `x` (`ThickenedMap.smul_markCorrection`, `ThickenedMap.smul_markDisplacement`),
-  since they depend only on the map, the markings and the data; the rest is the chain rule for
-  `(x.φ α).trans ε`.
+  since they depend only on the map, the markings and the data; the rest is
+  `ThickenedMap.mfderiv_smul_φ`.
 * `SymplecticGeometry.StableMap.ThickenedMap.mfderiv_mapPosition_inv_fibreIso_smul_markDirection`:
   the differential of `AuxiliaryIso.mapPosition` for `ε⁻¹` at the present position of the marks
   over `γ α • x.b α` carries the motion of the marks of `γ • x`, indexed by the auxiliary marks
@@ -49,6 +57,7 @@ data ([Pardon2016], Definitions 9.2.4 and 9.2.5).
 * `SymplecticGeometry.StableMap.ThickenedMap.smul_markPerturbation`: the mark term of `γ • x` is
   that of `x` composed with `ContinuousLinearMap.piMap` of the maps `α.val.ρ (γ α)⁻¹`, and
   `SymplecticGeometry.StableMap.ThickenedMap.markPerturbation_eq_smul_comp` is the converse form,
+  derived from it by `SymplecticGeometry.StableMap.Perturbation.comp_piMap_ρ_inv_comp_piMap_ρ`
   as for the frozen term.
 
 ## References
@@ -86,6 +95,31 @@ theorem smul_markCorrection (k : Fin α.val.r) :
   LinearMap.ext fun v ↦
     (markCorrection_apply (γ • x) α k v).trans (markCorrection_apply x α k v).symm
 
+/-- **The differential of `(γ • x).φ α`.** The real derivative of `(γ • x).φ α` at `z` is that of
+`x.φ α` at `z` followed by the real derivative of `α.val.chart.fibreIso (γ α) (x.b α)` at
+`x.φ α z`; this is the chain rule for `(x.φ α).trans (α.val.chart.fibreIso (γ α) (x.b α))`. -/
+theorem mfderiv_smul_φ (z : Σ i, x.curve.X i) :
+    mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ((γ • x).φ α) z =
+      ((α.val.chart.fibreIso (γ α) (x.b α)).toIso.realMFDeriv (x.φ α z)).comp
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z) := by
+  set ε := α.val.chart.fibreIso (γ α) (x.b α)
+  have hφ : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z := by
+    simpa only [AuxiliaryIso.coe_toIso] using (x.φ α).toIso.mdifferentiableAt_real z
+  have hc : ⇑((γ • x).φ α) = ε.toIso ∘ x.φ α := funext fun z ↦ by
+    rw [smul_φ, AuxiliaryIso.trans_apply, Function.comp_apply, AuxiliaryIso.coe_toIso]
+  rw [hc, Iso.realMFDeriv_def]
+  exact mfderiv_comp z (ε.toIso.mdifferentiableAt_real _) hφ
+
+/-- The real derivative of the inverse of `ε = α.val.chart.fibreIso (γ α) (x.b α)` at `ε w`,
+composed with the real derivative of `ε` at `w`, is the identity. -/
+theorem realMFDeriv_inv_fibreIso_comp_realMFDeriv
+    (w : Σ i, (α.val.chart.fibre (x.b α)).X i) :
+    ((Groupoid.inv (α.val.chart.fibreIso (γ α) (x.b α))).toIso.realMFDeriv
+        ((α.val.chart.fibreIso (γ α) (x.b α)).toIso w)).comp
+      ((α.val.chart.fibreIso (γ α) (x.b α)).toIso.realMFDeriv w) = ContinuousLinearMap.id ℝ _ := by
+  rw [AuxiliaryMarkedCurve.inv_def, AuxiliaryIso.toIso_symm]
+  exact Iso.realMFDeriv_symm_comp_realMFDeriv _ w
+
 variable [FiniteDimensional ℝ F]
 
 /-- The displacements from the extra marks of `γ • x` are those of `x`, since the action keeps
@@ -103,19 +137,12 @@ theorem smul_markDirection_apply (ys : Fin α.val.r → M) (k : Fin α.val.r) :
     (γ • x).markDirection α ys k =
       (α.val.chart.fibreIso (γ α) (x.b α)).toIso.realMFDeriv
         (x.φ α ((x.marking α).point (.inr k))) (x.markDirection α ys k) := by
-  set ε := α.val.chart.fibreIso (γ α) (x.b α)
-  set z := (x.marking α).point (.inr k)
-  have hφ : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z := by
-    simpa only [AuxiliaryIso.coe_toIso] using (x.φ α).toIso.mdifferentiableAt_real z
-  have hε : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ε.toIso (x.φ α z) :=
-    ε.toIso.mdifferentiableAt_real _
-  have hc : ⇑((γ • x).φ α) = ε.toIso ∘ x.φ α := funext fun z ↦ by
-    rw [smul_φ, AuxiliaryIso.trans_apply, Function.comp_apply, AuxiliaryIso.coe_toIso]
-  -- The mark correction and the displacement of `γ • x` are those of `x` by definition: they
-  -- depend only on the map, the markings and the data, which the action keeps.
-  rw [markDirection_apply, markDirection_apply, hc, Iso.realMFDeriv_def, smul_markCorrection,
-    smul_markDisplacement, smul_marking]
-  exact DFunLike.congr_fun (mfderiv_comp z hε hφ) _
+  -- The mark correction and the displacement of `γ • x` are those of `x`: they depend only on
+  -- the map, the markings and the data, which the action keeps.
+  rw [markDirection_apply, markDirection_apply, smul_markCorrection, smul_markDisplacement]
+  -- The marks of `γ • x` are those of `x` (`smul_marking`), which `exact` sees by unfolding:
+  -- the point of the derivative cannot be rewritten, since the vector is typed through it.
+  exact DFunLike.congr_fun (mfderiv_smul_φ γ x α _) _
 
 /-- **The motion of the extra marks of `γ • x`, read over the base point of `x`.** The
 differential of `AuxiliaryIso.mapPosition` for the inverse of
@@ -143,10 +170,12 @@ theorem mfderiv_mapPosition_inv_fibreIso_smul_markDirection (ys : Fin α.val.r �
   rw [AuxiliaryIso.mfderiv_mapPosition_apply, hperm]
   simp only [Function.comp_apply, hk, Equiv.symm_apply_apply]
   rw [smul_markDirection_apply, hpt]
-  have h := ε.toIso.realMFDeriv_symm_apply_realMFDeriv (x.φ α ((x.marking α).point (.inr k)))
-    (x.markDirection α ys k)
-  rwa [Iso.realMFDeriv_def (e := ε.toIso.symm), ← AuxiliaryIso.toIso_symm,
-    AuxiliaryIso.coe_toIso (AuxiliaryIso.symm ε), ← AuxiliaryMarkedCurve.inv_def] at h
+  have h := DFunLike.congr_fun (realMFDeriv_inv_fibreIso_comp_realMFDeriv γ x α
+    (x.φ α ((x.marking α).point (.inr k)))) (x.markDirection α ys k)
+  rw [Iso.realMFDeriv_def (e := (Groupoid.inv ε).toIso),
+    AuxiliaryIso.coe_toIso (Groupoid.inv ε)] at h
+  -- `h` is the goal with the composite of the two derivatives applied to the vector.
+  exact h
 
 /-- **The mark terms under the action of the groups of the data.** For a family `γ` of elements
 of the groups of the data and a family `w` of unfoldings at the points `x.b α`, the mark term of
@@ -160,31 +189,20 @@ theorem smul_markTerm (w : ∀ α : A, α.val.chart.Unfolding (x.b α)) (z : Σ 
   set ε := α.val.chart.fibreIso (γ α) (x.b α)
   have hz : (γ • x).φ α z = ε.toIso (x.φ α z) := by
     rw [smul_φ, AuxiliaryIso.trans_apply, AuxiliaryIso.coe_toIso]
-  have hφ : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z := by
-    simpa only [AuxiliaryIso.coe_toIso] using (x.φ α).toIso.mdifferentiableAt_real z
-  have hc : ⇑((γ • x).φ α) = ε.toIso ∘ x.φ α := funext fun z ↦ by
-    rw [smul_φ, AuxiliaryIso.trans_apply, Function.comp_apply, AuxiliaryIso.coe_toIso]
-  have hD : mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ((γ • x).φ α) z =
-      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ε.toIso (x.φ α z)).comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z) := by
-    rw [hc, mfderiv_comp z (ε.toIso.mdifferentiableAt_real _) hφ]
-  -- The derivative of `ε⁻¹` at `ε (x.φ α z)` is the inverse of that of `ε` at `x.φ α z`.
-  have hinv : (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (Groupoid.inv ε).toIso (ε.toIso (x.φ α z))).comp
-      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ε.toIso (x.φ α z)) = ContinuousLinearMap.id ℝ ℂ :=
-    ContinuousLinearMap.ext fun v ↦ by
-      have h := ε.toIso.realMFDeriv_symm_apply_realMFDeriv (x.φ α z) v
-      rwa [Iso.realMFDeriv_def, Iso.realMFDeriv_def, ← AuxiliaryIso.toIso_symm,
-        ← AuxiliaryMarkedCurve.inv_def] at h
   rw [markTerm_apply, markTerm_apply, hz, Datum.pullbackIsoDeriv_smul_unfolding_apply,
-    mfderiv_mapPosition_inv_fibreIso_smul_markDirection, hD]
+    mfderiv_mapPosition_inv_fibreIso_smul_markDirection, mfderiv_smul_φ,
+    ← Iso.realMFDeriv_def (Groupoid.inv ε).toIso]
   set P := α.val.pullbackIsoDeriv e (w α) (x.φ α z) q (x.markDirection α ys ∘ (x.φ α).perm.symm)
   have key : (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
-      ((mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ε.toIso (x.φ α z)).comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z))
-      (P.comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (Groupoid.inv ε).toIso (ε.toIso (x.φ α z)))) =
+      ((ε.toIso.realMFDeriv (x.φ α z)).comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z))
+      (P.comp ((Groupoid.inv ε).toIso.realMFDeriv (ε.toIso (x.φ α z)))) =
       (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z) P :=
-    -- Both sides are composites of linear maps, which agree pointwise by `hinv`; the lemmas
-    -- `flip_apply`, `compL_apply` and `comp_apply` do not rewrite here, since the derivatives are
-    -- typed through tangent spaces that are `ℂ` only after unfolding `TangentSpace`.
-    ContinuousLinearMap.ext fun v ↦ congrArg P (DFunLike.congr_fun hinv _)
+    -- Both sides are composites of linear maps, which agree pointwise by
+    -- `realMFDeriv_inv_fibreIso_comp_realMFDeriv`; the lemmas `flip_apply`, `compL_apply` and
+    -- `comp_apply` do not rewrite here, since the derivatives are typed through tangent spaces
+    -- that are `ℂ` only after unfolding `TangentSpace`.
+    ContinuousLinearMap.ext fun v ↦
+      congrArg P (DFunLike.congr_fun (realMFDeriv_inv_fibreIso_comp_realMFDeriv γ x α _) _)
   -- The two sides also differ by the curve and the parameter of `γ • x`, which are those of `x`
   -- by definition (`smul_curve`, `smul_p`); the curve cannot be rewritten, since `z` depends on
   -- it, so the antilinear parts are compared through `congrArg`.
@@ -216,10 +234,7 @@ that of `γ • x` for the unfoldings `(w α).smul (γ α)` read on the paramete
 theorem markPerturbation_eq_smul_comp (w : ∀ α : A, α.val.chart.Unfolding (x.b α)) :
     x.markPerturbation w = ((γ • x).markPerturbation fun α ↦ (w α).smul (γ α)).comp
       (ContinuousLinearMap.piMap fun α ↦ LinearMap.toContinuousLinearMap (α.val.ρ (γ α))) := by
-  rw [smul_markPerturbation, Perturbation.comp_comp]
-  convert (Perturbation.comp_id _).symm
-  ext e α
-  simp
+  rw [smul_markPerturbation, Perturbation.comp_piMap_ρ_inv_comp_piMap_ρ]
 
 end ThickenedMap
 
