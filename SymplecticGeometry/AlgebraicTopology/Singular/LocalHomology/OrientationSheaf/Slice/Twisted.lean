@@ -670,6 +670,92 @@ theorem twistedSliceIso_def :
           (orientationLineCrossSheafIso k F (I'.interior C) E') :=
   (rfl)
 
+/-- **The stalks of `twistedSliceIso`, step by step.** At a point `y` of `V_e`, read the stalks
+of the restrictions to `V_e` as stalks on `C°` (`TopologicalSpace.Opens.sheafRestrictStalkIso`)
+and the stalks of the twists `Hom_k(L, -)` as `Hom_k(L, -)` of stalks
+(`TopCat.Presheaf.stalkCompIso`). Then the stalk map of `twistedSliceIso` is `Hom_k(L, -)` of
+the stalk map of `sliceRestrictPullbackIso`, followed by the stalk map of
+`orientationLineCrossSheafIso` at `y`: the first and third steps of `twistedSliceIso_def` are the
+identity on stalks. -/
+theorem stalkFunctor_map_twistedSliceIso_hom_comp_sheafRestrictStalkIso_hom
+    (y : h.interiorSliceSource e) :
+    letI := h.chartedSpace
+    haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
+    haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of (h.interiorSliceSource e))
+        y).map (twistedSliceIso h he k).hom.hom ≫
+      ((h.interiorSliceSource e).sheafRestrictStalkIso
+        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I'.interior C))).inverse.obj
+          (orientationKSheaf (ModuleCat.of k k) (I'.interior C) E')) y).hom =
+    ((h.interiorSliceSource e).sheafRestrictStalkIso
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
+            ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
+              (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)))) y).hom ≫
+      (TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+        (y : I'.interior C)
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
+            ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
+              (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))).presheaf).hom ≫
+      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+        (((h.interiorSliceSource e).sheafRestrictStalkIso
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
+            ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
+              (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))) y).inv ≫
+          (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of (h.interiorSliceSource e))
+            y).map (sliceRestrictPullbackIso h he k).hom.hom ≫
+          ((h.interiorSliceSource e).sheafRestrictStalkIso
+            ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+              (TopCat.zeroSectionProd F (I'.interior C))).obj
+              ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
+                (TopCat.of (F × I'.interior C))).inverse.obj
+                (prodOrientationKSheaf k F (I'.interior C) E'))) y).hom) ≫
+      (TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+        (y : I'.interior C)
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.zeroSectionProd F (I'.interior C))).obj
+          ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × I'.interior C))).inverse.obj
+            (prodOrientationKSheaf k F (I'.interior C) E'))).presheaf).inv ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (y : I'.interior C)).map
+        (orientationLineCrossSheafIso k F (I'.interior C) E').hom.hom := by
+  let := h.chartedSpace
+  have := ChartedSpace.locallyCompactSpace E (I.interior T)
+  have := ChartedSpace.locallyCompactSpace E' (I'.interior C)
+  have h1 := Opens.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_inv_app_hom
+    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) (h.interiorSliceSource e) y
+    ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
+      ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
+        (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)))
+  have h4 := Opens.sheafRestrictStalkIso_hom_naturality (X := TopCat.of (I'.interior C))
+    (h.interiorSliceSource e) (orientationLineCrossSheafIso k F (I'.interior C) E').hom y
+  erw [twistedSliceIso_def, Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom,
+    Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom,
+    Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom]
+  simp only [Iso.symm_hom, Iso.app_inv, Iso.app_hom, Functor.mapIso_hom, Functor.map_comp,
+    Category.assoc]
+  erw [h4]
+  have hA := Opens.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_assoc
+    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) (h.interiorSliceSource e) y
+    ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.zeroSectionProd F (I'.interior C))).obj
+      ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × I'.interior C))).inverse.obj
+        (prodOrientationKSheaf k F (I'.interior C) E')))
+    ((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+        (y : I'.interior C)
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.zeroSectionProd F (I'.interior C))).obj
+          ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × I'.interior C))).inverse.obj
+            (prodOrientationKSheaf k F (I'.interior C) E'))).presheaf).inv ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (y : I'.interior C)).map
+        (orientationLineCrossSheafIso k F (I'.interior C) E').hom.hom)
+  refine (whisker_eq _ (whisker_eq _ ((whisker_eq _ (whisker_eq _
+    (Iso.hom_inv_id_assoc _ _).symm)).trans hA))).trans ?_
+  refine (whisker_eq _ (whisker_eq _ (Category.assoc _ _ _))).trans ?_
+  refine (whisker_eq _
+    (TopCat.Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom_assoc
+      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+      (X := TopCat.of (h.interiorSliceSource e)) y (sliceRestrictPullbackIso h he k).hom
+      _)).trans ?_
+  exact (Category.assoc _ _ _).symm.trans ((h1 =≫ _).trans
+    ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))))
+
 end Sheaves
 
 end IsNormalSliceChart
