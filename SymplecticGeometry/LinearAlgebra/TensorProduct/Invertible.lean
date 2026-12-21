@@ -54,7 +54,7 @@ noncomputable def linearMapEquivOfEquivTensor (e : P ≃ₗ[R] M ⊗[R] N) :
 @[simp]
 theorem linearMapEquivOfEquivTensor_symm_apply (e : P ≃ₗ[R] M ⊗[R] N) (n : N) (m : M) :
     (linearMapEquivOfEquivTensor e).symm n m = e.symm (m ⊗ₜ n) := by
-  simp [linearMapEquivOfEquivTensor, TensorProduct.liftAux_tmul]
+  simp [linearMapEquivOfEquivTensor, rTensorEquiv]
 
 /-- The element `n` of `N` that corresponds to a linear map `f : M → P` is the one with
 `e (f m) = m ⊗ n` for every `m`. -/
