@@ -114,6 +114,19 @@ theorem thickened.chartRead_mk (α : A) (x : ThickenedMap Jfam β A)
   rw [← TauCeti.NodalGluing.GluedCurve.lift_mk x.curve.data x.u x.apply_fstPoint, hwz,
     TauCeti.NodalGluing.GluedCurve.lift_mk]
 
+/-- **The map read in the chart at a point of the image in the charts**: if a point `q` of the
+image of `c` in the charts has `α`-coordinate equal to the image of `y` in the total space, then
+the map read in the chart of `α` at `c` takes the value `q.1`, the `M`-coordinate of `q`, at
+`y`. -/
+theorem thickened.chartRead_eq_of_mem (α : A) {c : thickened Jfam g n β A}
+    {y : α.val.chart.Y} {q : M × ((γ : A) → γ.val.chart.X)}
+    (hq : q ∈ (graph Jfam β A c).2.1) (h : q.2 α = α.val.chart.family.incl y) :
+    thickened.chartRead A α c y = q.1 := by
+  induction c with | h x hx => ?_
+  rw [graph_mk] at hq
+  obtain ⟨w, rfl⟩ := x.mem_chartImage_iff.mp hq
+  exact thickened.chartRead_mk α x hx h
+
 end StableMap
 
 end SymplecticGeometry
