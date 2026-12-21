@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.GroupTheory.SurfaceGroup.Basic
+import TauCeti.GroupTheory.FreeGroup.Basic
 import TauCeti.GroupTheory.PresentedGroup
 
 /-!
@@ -99,9 +100,8 @@ private def ofPresentedGroup :
     PresentedGroup (Set.range w) →* Orientable g 0 ⧸ bWordsNormalClosure w :=
   PresentedGroup.toGroup (f := fun k ↦ (a g 0 k : Orientable g 0 ⧸ bWordsNormalClosure w)) <| by
     rintro _ ⟨j, rfl⟩
-    rw [← (FreeGroup.lift_unique ((QuotientGroup.mk' _).comp (FreeGroup.lift (a g 0)))
-      fun k ↦ by simp), MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff]
+    refine (FreeGroup.hom_map_lift (QuotientGroup.mk' _) (a g 0) (w j)).symm.trans ?_
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
     exact lift_a_mem_bWordsNormalClosure w j
 
 /-- **A closed surface group modulo the `b`-generators and words in the `a`-generators.** For

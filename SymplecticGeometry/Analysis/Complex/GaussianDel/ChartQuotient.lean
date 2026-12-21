@@ -10,8 +10,8 @@ public import SymplecticGeometry.Analysis.Complex.GaussianDel.ClearedQuotient
 import SymplecticGeometry.Algebra.MvPolynomial.Degrees
 import SymplecticGeometry.Analysis.Complex.Circle
 import SymplecticGeometry.Analysis.Complex.MvPolynomial.RealCoordinates
-import SymplecticGeometry.LinearAlgebra.Matrix.Cramer
 import TauCeti.Algebra.MvPolynomial.Degrees
+import TauCeti.LinearAlgebra.Matrix.Adjugate.Basic
 
 /-!
 # The right inverse of the equations of bad parameters as a quotient of polynomials
@@ -31,11 +31,11 @@ Cramer's rule and `r = (1 + t²) (1 - c ‖z‖²)`. This file puts them into th
   at most `8 (n + 1) (d + 1)`.
 
 Since evaluation is a `ℂ`-algebra map, it commutes with `det` (`AlgHom.map_det`), with `cramer`
-(`AlgHom.map_cramer`) and with `badParameterNumerator` (`map_badParameterNumerator`), so the
-values of these polynomials at `x'` are the numerators and the denominator of
-`badParameterSolution_eq_badParameterNumerator_div`. Near `z = 0`, with `‖u j‖ ≤ 1` and
-`‖s‖ ≤ 1`, the denominator has norm at least `2⁻¹ ^ (n + 1)`, since `‖1 + t²‖ ≥ 1` and
-`‖1 - c ‖z‖²‖ ≥ 2⁻¹`.
+(Tau Ceti's `RingHom.map_cramer_apply`) and with `badParameterNumerator`
+(`map_badParameterNumerator`), so the values of these polynomials at `x'` are the numerators
+and the denominator of `badParameterSolution_eq_badParameterNumerator_div`. Near `z = 0`,
+with `‖u j‖ ≤ 1` and `‖s‖ ≤ 1`, the denominator has norm at least `2⁻¹ ^ (n + 1)`, since
+`‖1 + t²‖ ≥ 1` and `‖1 - c ‖z‖²‖ ≥ 2⁻¹`.
 
 ## Main results
 
@@ -277,12 +277,13 @@ theorem aeval_polyBadParameterNumerator (hz : c * ‖pointZ x‖ ^ 2 ≠ 1) (s :
                 c * conj (pointZ x i) * eval ((pointZ x).ofLp - a) P₀)
               (quadraticPerturbationMatrixErase w k))) := by
     funext j
-    rw [Function.comp_apply, AlgHom.map_cramer]
+    rw [Function.comp_apply, ← AlgHom.coe_toRingHom, RingHom.map_cramer_apply]
     refine congrFun (congrArg₂ (fun A b ↦ cramer A b) ?_ ?_) j
     · ext i l
-      rw [AlgHom.mapMatrix_apply, map_apply, of_apply, aeval_polyBadParameterMatrix x hz]
+      rw [map_apply, AlgHom.coe_toRingHom, of_apply, aeval_polyBadParameterMatrix x hz]
     · funext i
-      rw [Function.comp_apply, aeval_polyBadParameterRhs x hz s a P₀ P₁ P₂ hw]
+      rw [Function.comp_apply, AlgHom.coe_toRingHom,
+        aeval_polyBadParameterRhs x hz s a P₀ P₁ P₂ hw]
   rw [polyBadParameterNumerator_def, map_badParameterNumerator, aeval_polyOneSubMulNormSq,
     aeval_det_polyBadParameterMatrix x hz, hz', hzbar', hp', hB', hX']
   rcases e' with i | e
