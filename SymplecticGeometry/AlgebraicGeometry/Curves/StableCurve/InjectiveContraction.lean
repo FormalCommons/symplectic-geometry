@@ -14,9 +14,10 @@ import TauCeti.Topology.Constructions.Pi
 /-!
 # The locus where forgetting marks contracts nothing
 
-For an embedding of labels `e : L' ↪ L` with at least three labels in `L'`, the contraction map
-`C.contraction e` of a tree of spheres `C` is injective exactly when it collapses no component,
-and this is an open condition on the point of `C` in the space of stable curves.
+For an embedding of labels `e : L' ↪ L`, the contraction map `C.contraction e` of a tree of
+spheres `C` is injective exactly when it collapses no component
+(`TreeCurve.injective_contraction_iff_forall_not_isContractedBy`). With at least three labels in
+`L'`, this is an open condition on the point of `C` in the space of stable curves.
 
 The contraction is injective exactly when `C.reindex e`, the tree `C` with only the marks of the
 labels of `L'`, is already stable (`TreeCurve.injective_contraction_iff_isStable_reindex`). If it
@@ -46,10 +47,9 @@ equivalence when at least three labels remain, and never true otherwise
 
 ## Main results
 
-* `SymplecticGeometry.StableCurve.TreeCurve.injective_contraction_iff_isStable_reindex`,
-  `SymplecticGeometry.StableCurve.TreeCurve.injective_contraction_iff_forall_not_isContractedBy`:
+* `SymplecticGeometry.StableCurve.TreeCurve.injective_contraction_iff_isStable_reindex`:
   when at least three labels remain, the contraction of forgetting marks is injective exactly when
-  the tree with those marks forgotten is stable, and exactly when it collapses no component.
+  the tree with those marks forgotten is stable.
 * `TreeCurve.injective_contraction_iff_forall_exists_injective_normalizedCoords` (in
   `SymplecticGeometry.StableCurve`): for a stable tree, the same condition in terms of its cross
   ratios.
@@ -107,16 +107,6 @@ theorem injective_contraction_iff_isStable_reindex [Fintype L'] (hL : 3 ≤ Fint
       by_contra fun hq ↦ C.not_isContractedBy_of_injective_contraction e hi v
         ((isContractedBy_iff_not_exists_injective_pointToward e hL).2 hq),
     C.injective_contraction_of_isStable_reindex e⟩
-
-/-- **The contraction is injective exactly when it collapses no component.** When at least three
-labels remain, the contraction map of forgetting the marks outside the range of `e` is injective
-exactly when no component of `C` is contracted by it. -/
-theorem injective_contraction_iff_forall_not_isContractedBy [Fintype L']
-    (hL : 3 ≤ Fintype.card L') :
-    Injective (C.contraction e) ↔ ∀ v : C.V, ¬ C.IsContractedBy e v := by
-  rw [injective_contraction_iff_isStable_reindex C e hL,
-    isStable_reindex_iff_forall_exists_injective_pointToward]
-  simp only [isContractedBy_iff_not_exists_injective_pointToward e hL, not_not]
 
 variable {C}
 

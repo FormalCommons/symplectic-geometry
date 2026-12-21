@@ -100,7 +100,8 @@ the contraction therefore embeds the sphere of `v` onto that of `w`
 components (`TreeCurve.eq_of_contraction_mk_eq`). Every component of `C.forget e` arises in this
 way (`TreeCurve.exists_contraction_mk_eq`): the contraction map is surjective, the sphere of a
 component of `C.forget e` is infinite, and the collapsed components and the other kept components
-meet it in finitely many points.
+meet it in finitely many points. So the kept components of `C` are the components of
+`C.forget e` (`TreeCurve.forgetComponentEquiv`).
 
 Which components are contracted is read off the projections of the remaining marks. A component
 that a step removes, a tail with at most one mark or an unmarked bridge, has at most two special
@@ -111,7 +112,10 @@ with pairwise distinct projections give three special points
 the projections; so no three remaining labels have marks with pairwise distinct projections onto
 a contracted component. A component that is not contracted keeps the projections of the points
 of the glued curve as a component of `C.forget e`
-(`TreeCurve.pointTowardPoint_forget_of_contraction_mk_eq`), so in particular those of the marks
+(`TreeCurve.pointTowardPoint_forget_of_contraction_mk_eq`). Since a point of a glued curve is
+determined by its projections, two points of the glued curve of `C` have the same image under the
+contraction exactly when they have the same projections onto the kept components
+(`TreeCurve.contraction_eq_contraction_iff`). The projections are kept in particular for the marks
 (`TreeCurve.pointToward_forget_of_contraction_mk_eq`), and when at least
 three labels remain, `C.forget e` is stable, so three labels have pairwise distinct projections
 onto it (`TreeCurve.exists_embedding_injective_pointToward`). This gives the criterion
@@ -131,7 +135,10 @@ map of glued curves is injective (`TreeCurve.injective_stabilizeMap_of_isStable`
 contraction when `C.reindex e` is stable
 (`TreeCurve.injective_contraction_of_isStable_reindex`). An injective contraction collapses no
 component, since the sphere of a component embeds in the glued curve
-(`TreeCurve.not_isContractedBy_of_injective_contraction`). An isomorphism out
+(`TreeCurve.not_isContractedBy_of_injective_contraction`), and conversely, by the fibres of the
+contraction, a contraction that collapses no component is injective, whatever the number of
+remaining labels (`TreeCurve.injective_contraction_iff_forall_not_isContractedBy`). An
+isomorphism out
 of the stabilization of a stable tree, applied after its contraction, therefore acts as any
 isomorphism out of the tree (`TreeCurve.gluedCurveHomeomorph_stabilizeMap_of_isStable`). This is
 a case of `TreeCurve.gluedCurveHomeomorph_stabilizeMap_of_stabilizeAux_eq`: when the steps of
@@ -214,7 +221,13 @@ of `C` is contracted (`TreeCurve.not_isContractedBy_of_surjective`).
   sphere then embeds; `SymplecticGeometry.StableCurve.TreeCurve.eq_of_contraction_mk_eq`: two such
   components go to different components;
   `SymplecticGeometry.StableCurve.TreeCurve.exists_contraction_mk_eq`: every component of the
-  curve with marks forgotten is the image, in coordinates, of a component of `C`.
+  curve with marks forgotten is the image, in coordinates, of a component of `C`;
+  `SymplecticGeometry.StableCurve.TreeCurve.forgetComponentEquiv`: the resulting bijection between
+  the kept components of `C` and the components of the curve with marks forgotten.
+* `SymplecticGeometry.StableCurve.TreeCurve.contraction_eq_contraction_iff`: the fibres of the
+  contraction map, through the projections onto the components that it keeps;
+  `SymplecticGeometry.StableCurve.TreeCurve.injective_contraction_iff_forall_not_isContractedBy`:
+  the contraction map is injective exactly when it collapses no component.
 * `SymplecticGeometry.StableCurve.TreeCurve.isContractedBy_iff_not_exists_injective_pointToward`:
   when at least three labels remain, a component is contracted exactly when no three of them have
   marks with pairwise distinct projections onto it;
@@ -1292,6 +1305,61 @@ theorem exists_contraction_mk_eq (w' : (C.forget e).V) :
     exact absurd (hw'' z₀) hz₀
   · exact .inl h'.2
 
+/-- **The kept components of `C` are the components of the forgotten tree.** The bijection
+between the components of `C` that the contraction map of forgetting the marks outside the range
+of `e` does not collapse and the components of `C.forget e`: it sends `v` to the component as
+which the contraction map keeps `v` in coordinates (`TreeCurve.not_isContractedBy_iff`). -/
+def forgetComponentEquiv : {v : C.V // ¬ C.IsContractedBy e v} ≃ (C.forget e).V :=
+  .ofBijective (fun v ↦ ((not_isContractedBy_iff e).1 v.property).choose) <| by
+    have hspec (v : {v : C.V // ¬ C.IsContractedBy e v}) :=
+      ((not_isContractedBy_iff e).1 v.property).choose_spec
+    refine ⟨fun v v' h ↦ Subtype.ext (eq_of_contraction_mk_eq e (hspec v) ?_), fun w ↦ ?_⟩
+    · dsimp only at h
+      rw [h]
+      exact hspec v'
+    · obtain ⟨u, hu⟩ := exists_contraction_mk_eq e w
+      exact ⟨⟨u, (not_isContractedBy_iff e).2 ⟨w, hu⟩⟩,
+        eq_of_forall_mk_sigmaMk_eq fun z ↦ (hspec _ z).symm.trans (hu z)⟩
+
+/-- The contraction map sends the point `z` of the sphere of a kept component `v` of `C` to the
+point `z` of the sphere of `forgetComponentEquiv e v`. -/
+theorem contraction_mk_forgetComponentEquiv (v : {v : C.V // ¬ C.IsContractedBy e v})
+    (z : OnePoint ℂ) :
+    C.contraction e (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨forgetComponentEquiv e v, z⟩ :=
+  ((not_isContractedBy_iff e).1 v.property).choose_spec z
+
+/-- The contraction map sends the point `z` of the sphere of `(forgetComponentEquiv e).symm w` to
+the point `z` of the sphere of `w`. -/
+theorem contraction_mk_forgetComponentEquiv_symm (w : (C.forget e).V) (z : OnePoint ℂ) :
+    C.contraction e (Quotient.mk _ ⟨(forgetComponentEquiv e).symm w, z⟩) =
+      Quotient.mk _ ⟨w, z⟩ := by
+  rw [contraction_mk_forgetComponentEquiv, Equiv.apply_symm_apply]
+
+/-- `forgetComponentEquiv e v` is the only component of `C.forget e` as which the contraction map
+keeps `v` in coordinates. -/
+theorem forgetComponentEquiv_eq_iff {v : {v : C.V // ¬ C.IsContractedBy e v}}
+    {w : (C.forget e).V} :
+    forgetComponentEquiv e v = w ↔
+      ∀ z : OnePoint ℂ, C.contraction e (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨w, z⟩ := by
+  refine ⟨fun h z ↦ h ▸ contraction_mk_forgetComponentEquiv e v z, fun h ↦ ?_⟩
+  exact eq_of_forall_mk_sigmaMk_eq fun z ↦
+    (contraction_mk_forgetComponentEquiv e v z).symm.trans (h z)
+
+/-- **The fibres of the contraction map.** Two points of the glued curve of `C` have the same
+image under the contraction map of forgetting the marks outside the range of `e` exactly when
+they have the same projection onto every component of `C` that this map does not collapse. -/
+theorem contraction_eq_contraction_iff {x y : GluedCurve C.data} :
+    C.contraction e x = C.contraction e y ↔
+      ∀ v, ¬ C.IsContractedBy e v → C.pointTowardPoint v x = C.pointTowardPoint v y := by
+  refine ⟨fun h v hv ↦ ?_, fun h ↦ eq_of_forall_pointTowardPoint_eq fun w ↦ ?_⟩
+  · obtain ⟨w, hw⟩ := (not_isContractedBy_iff e).1 hv
+    rw [← pointTowardPoint_forget_of_contraction_mk_eq e hw x, h,
+      pointTowardPoint_forget_of_contraction_mk_eq e hw y]
+  · obtain ⟨u, hu⟩ := exists_contraction_mk_eq e w
+    rw [pointTowardPoint_forget_of_contraction_mk_eq e hu,
+      pointTowardPoint_forget_of_contraction_mk_eq e hu]
+    exact h u ((not_isContractedBy_iff e).2 ⟨w, hu⟩)
+
 variable (C) in
 /-- **Some component is not contracted.** Whatever labels remain, the contraction map of
 forgetting marks keeps some component of `C` in coordinates. -/
@@ -1327,6 +1395,15 @@ theorem not_isContractedBy_of_injective_contraction (h : Function.Injective (C.c
   intro hv
   obtain ⟨_, hx⟩ := (isContractedBy_iff e).1 hv
   exact C.not_forall_mk_sigmaMk_eq v _ fun z ↦ h ((hx z).trans (hx OnePoint.infty).symm)
+
+variable (C) in
+/-- **The contraction is injective exactly when it collapses no component.** The contraction map
+of forgetting the marks outside the range of `e` is injective exactly when no component of `C` is
+contracted by it, whatever the number of remaining labels. -/
+theorem injective_contraction_iff_forall_not_isContractedBy :
+    Function.Injective (C.contraction e) ↔ ∀ v : C.V, ¬ C.IsContractedBy e v :=
+  ⟨C.not_isContractedBy_of_injective_contraction e, fun h _ _ hxy ↦
+    eq_of_forall_pointTowardPoint_eq fun v ↦ (contraction_eq_contraction_iff e).1 hxy v (h v)⟩
 
 end Components
 
