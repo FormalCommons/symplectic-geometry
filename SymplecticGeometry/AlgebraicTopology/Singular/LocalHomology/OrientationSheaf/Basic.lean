@@ -116,7 +116,10 @@ trivializes the sheaf (`TopCat.KSheaf.locallyConstantSMulIso`), and
 `SymplecticGeometry.orientationSheafIsoOfIsOpenEmbedding` identifies the sheaf of locally
 constant `k`-valued functions on `M` with it; `SymplecticGeometry.orientationSheafOpensIso` is
 the case of an open subset `U` of `E`. This is the orientability of open subsets of `ℝⁿ` of
-Hatcher, Section 3.3, in the form of sheaves.
+Hatcher, Section 3.3, in the form of sheaves. At a point `x`, the local homology isomorphism
+`TauCeti.localHomologyIsoOfIsOpenEmbedding` of `j` carries the class carried to `M` to the
+class of `ω` at `j x`
+(`orientationKSheafSectionOfIsOpenEmbedding_app_comp_localHomologyIsoOfIsOpenEmbedding`).
 
 Consequently, for a Hausdorff `M` charted on `E`, a manifold without boundary, the sheaf of the
 orientation K-sheaf of `M` is locally constant with value `k`, in the sense of Tau Ceti's
@@ -157,9 +160,13 @@ boundary points. `SymplecticGeometry.orientationSheafInteriorStalkIso` identifie
 manifold without boundary, `SymplecticGeometry.orientationSheafStalkLocalHomologyIso` identifies
 the stalk at `x` with `Hₙ(M, M ∖ {x}; k)` through `orientationSheafIso` and
 `SymplecticGeometry.orientationKSheafStalkIso`, its analogue for the sheaf of the orientation
-K-sheaf. Each comes with a lemma that computes it on germs. Over a nontrivial ring `k`, a chart
-identifies these local homology groups with `k` (`TauCeti.nontrivial_localHomology_singleton`), so
-the stalks of the orientation sheaf are nontrivial at the points of `M°`
+K-sheaf. Each comes with a lemma that computes it on germs. Read through
+`orientationKSheafStalkIso` and evaluation at `x`, the trivialization
+`orientationSheafIsoOfIsOpenEmbedding` is on stalks the component on `{x}` of the orientation
+class carried to `M` (`SymplecticGeometry.orientationSheafIsoOfIsOpenEmbedding_stalk`). Over a
+nontrivial ring `k`, a chart identifies these local homology groups with `k`
+(`TauCeti.nontrivial_localHomology_singleton`), so the stalks of the orientation sheaf are
+nontrivial at the points of `M°`
 (`SymplecticGeometry.nontrivial_stalk_orientationSheaf_of_mem_interior`) and at every point of a
 manifold without boundary
 (`SymplecticGeometry.nontrivial_stalk_orientationSheaf_modelWithCornersSelf`).
@@ -713,6 +720,44 @@ theorem orientationKSheafSectionOfIsOpenEmbedding_app (K : (Compacts (TopCat.of 
           hj).hom.hom.app K :=
   (rfl)
 
+/-- The component on a point `x` of `orientationKSheafSectionOfIsOpenEmbedding`, the orientation
+class of `ω` carried to `M`, followed by the local homology isomorphism
+`Hₙ(M, M ∖ {x}) ≅ Hₙ(E, E ∖ {j x})` of `j`, `n = dim E`, is the component on `{j x}` of the
+orientation class of `ω`. -/
+theorem orientationKSheafSectionOfIsOpenEmbedding_app_comp_localHomologyIsoOfIsOpenEmbedding
+    (x : M) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    (orientationKSheafSectionOfIsOpenEmbedding k hj ω).app (Opposite.op {x}) ≫
+        eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of M))))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E)) ≫
+        (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hj x
+          (Module.finrank ℝ E)).hom =
+      (Orientation.orientationKSheafSection (ModuleCat.of k k) ω).app
+          (Opposite.op ({j x} : Compacts (TopCat.of E))) ≫
+        eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({j x} : Compacts (TopCat.of E))))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) E E)) := by
+  have := ChartedSpace.locallyCompactSpace E M
+  have hd : (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hj x
+      (Module.finrank ℝ E)).hom =
+      TauCeti.localHomologyMap (ModuleCat.of k k) j (S := {x}) (T := j '' {x})
+          (hj.injective.preimage_image _).subset (Module.finrank ℝ E) ≫
+        eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) · (Module.finrank ℝ E))
+          (Set.image_singleton (f := j) (a := x))) := by
+    rw [TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_continuousMap,
+      TauCeti.localHomologyMap_comp_eqToHom _ _ Set.image_singleton]
+  have hm := Compacts.map_singleton j.continuous x
+  have hσ := eqToHom_naturality
+    (fun K : (Compacts (TopCat.of E))ᵒᵖ ↦
+      (Orientation.orientationKSheafSection (ModuleCat.of k k) ω).app K)
+    (congrArg Opposite.op hm)
+  simp only [Functor.const_obj_obj, eqToHom_refl, Category.id_comp] at hσ
+  rw [orientationKSheafSectionOfIsOpenEmbedding_app, hd, ← hσ]
+  refine (Category.assoc _ _ _).trans ((whisker_eq _
+    (TauCeti.orientationKSheafPullbackIso_hom_hom_app_comp_localHomologyMap_assoc
+      (ModuleCat.of k k) E hj (Opposite.op {x}) _)).trans ?_)
+  rw [Category.assoc]
+  exact whisker_eq _ ((eqToHom_trans _ _).trans (eqToHom_trans _ _).symm)
+
 /-- At each point `x` of `M`, the component of `orientationKSheafSectionOfIsOpenEmbedding` is an
 isomorphism `k ≅ Hₙ(M, M ∖ {x}; k)`, `n = dim E`. -/
 instance isIso_orientationKSheafSectionOfIsOpenEmbedding_app_singleton (x : M) :
@@ -924,6 +969,29 @@ theorem germ_orientationKSheafStalkIso_hom (x : M) (U : Opens M) (hx : x ∈ U) 
   -- a term: `erw` does not see the K-sheaf's presheaf in the presheaf of its sheaf
   exact TopCat.KSheaf.germ_stalkIso_hom_assoc (X := TopCat.of M)
     (TauCeti.orientationKSheaf (ModuleCat.of k k) M E) x U hx _
+
+variable {M} {j : C(M, E)} (hj : Topology.IsOpenEmbedding j)
+  (ω : Orientation ℝ E (Fin (Module.finrank ℝ E))) in
+/-- On the stalks at `x`, read as `k` through evaluation at `x` and as `Hₙ(M, M ∖ {x})`,
+`n = dim E`, through `orientationKSheafStalkIso`, the isomorphism
+`orientationSheafIsoOfIsOpenEmbedding k hj ω` is the component on `{x}` of the orientation class
+of `ω` carried to `M`. -/
+@[reassoc]
+theorem orientationSheafIsoOfIsOpenEmbedding_stalk (x : M) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    (TopCat.locallyConstantModuleCatSheafStalkEquiv (TopCat.of M) k k x).toModuleIso.inv ≫
+        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of M) x).map
+          (orientationSheafIsoOfIsOpenEmbedding k hj ω).hom.hom ≫
+        (orientationKSheafStalkIso k M x (E := E)).hom =
+      (orientationKSheafSectionOfIsOpenEmbedding k hj ω).app (Opposite.op {x}) ≫
+        eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of M))))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E)) := by
+  have := ChartedSpace.locallyCompactSpace E M
+  rw [orientationKSheafStalkIso_def, Iso.trans_hom, eqToIso.hom,
+    orientationSheafIsoOfIsOpenEmbedding_def]
+  refine Eq.trans ?_ (TopCat.KSheaf.locallyConstantSMulIso_stalk_assoc
+    (σ := orientationKSheafSectionOfIsOpenEmbedding k hj ω) (fun _ ↦ inferInstance) x _)
+  exact whisker_eq _ (Category.assoc _ _ _).symm
 
 end OrientationKSheaf
 
