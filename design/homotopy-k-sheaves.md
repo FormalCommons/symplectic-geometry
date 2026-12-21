@@ -461,8 +461,8 @@ and passes to the one-point compactification by his Lemma A.4.7, which
 Tau Ceti proves in `Topology/Sheaves/Cech/ExtensionByZero.lean`
 (`TopologicalSpace.Opens.isIso_compactSupportCechCohomologyExtendByZero`).
 The milestone takes the plan's definition, so it does not need
-that lemma; `ERRATA.md` records that the statement differs in this way
-from Pardon's.
+that lemma; corollaries `…CompactSupportCechCohomology…` state each
+isomorphism in Pardon's form, with `compactSupportCechCohomology` of `X`.
 
 ## Milestones
 

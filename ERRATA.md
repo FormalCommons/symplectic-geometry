@@ -3954,39 +3954,6 @@ Palais1960.
   the plan's statement.
 - **Issue:** #17483.
 
-### Compact supports in the duality for closed subsets
-
-- **Kind:** `difference`.
-- **Where:** `97HF4` *Poincaré–Lefschetz duality for closed subsets*,
-  statement `7GXWP@1`; [Pardon2016], Lemma A.6.4 (Lemma A.6.3 in
-  arXiv:1309.2370v4).
-- **Difference:** Pardon's Definition A.4.3 takes Čech cohomology with
-  compact supports to be the colimit, over the compact subsets, of Čech
-  cohomology with supports in them, and his proof of Lemma A.6.4 passes to
-  the one-point compactification through his Lemma A.4.7. The plan defines
-  it on the one-point compactification, with the coefficients extended by
-  zero, and `design/homotopy-k-sheaves.md` states the milestone in that
-  form: `SymplecticGeometry.relativeConeHomologyIsoCompactCoverCechCohomology`
-  and `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology` take
-  values in the compact-cover Čech cohomology of `OnePoint X`. Tau Ceti
-  now proves Lemma A.4.7
-  (`TopologicalSpace.Opens.isIso_compactSupportCechCohomologyExtendByZero`,
-  and `TopologicalSpace.Opens.isIso_compactSupportCechCohomologyExtend` for
-  a sheaf whose stalks vanish off an open set), and shows that on a compact
-  Hausdorff space Čech cohomology with compact supports is Čech cohomology
-  (`TauCeti.Topology.isIso_compactSupportCechCohomologyToCech_app_sheaf`).
-  Tau Ceti also has the remaining step, Lemma A.4.8
-  (`TauCeti.Topology.compactSupportCechCohomologyPushforwardIsoOfIsProperMapOfFiniteFibers`),
-  which applies to the homeomorphism `e = hf.isoFunctorObjTop.hom` from `X`
-  onto its range `W` in `OnePoint X`: by
-  `Topology.IsOpenEmbedding.extendByZero_def`, the library's `f_! G` is
-  `W.extendByZero (e_* G)`, so `Hⁿ_c(X; G) ≅ Hⁿ_c(W; e_* G)` by A.4.8 and
-  `≅ Hⁿ_c(OnePoint X; f_! G)` by A.4.7. So every ingredient exists, but the
-  milestone has not yet been restated through them in Pardon's form,
-  `TauCeti.Topology.compactSupportCechCohomology` of `X`.
-- **Compared with:** Pardon2016, in the source of arXiv:1309.2370v4.
-- **Issue:** #17333.
-
 ### Wehrheim's Theorem 2.3 only between critical points and with topological corners
 
 - **Kind:** `difference`.
