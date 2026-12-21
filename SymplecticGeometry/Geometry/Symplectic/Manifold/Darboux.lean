@@ -17,8 +17,8 @@ import TauCeti.Geometry.Symplectic.Manifold.NeighborhoodGerm
 
 A Darboux chart of a closed two-form `σ` on `M` is here a smooth partial diffeomorphism `chart`
 from `M` to a symplectic vector space `(F, form₀)` that pulls the constant form `form₀` back to
-`σ` on its source: `σ.IsSymplecticChartOn form₀ chart chart.source`. The predicate
-`TauCeti.SmoothTwoForm.IsSymplecticChartOn` asks this at the points of any set, for any map into
+`σ` on its source: `σ.IsConstPullbackOn form₀ chart chart.source`. The predicate
+`TauCeti.SmoothTwoForm.IsConstPullbackOn` asks this at the points of any set, for any map into
 `F`, and needs no finite dimension; Tau Ceti's `TauCeti.SmoothTwoForm.IsDarbouxChart` is a
 predicate of this kind for the standard target `(ι → ℝ) × (ι → ℝ)` only. This file composes such
 charts with linear symplectomorphisms and with affine maps whose linear part preserves `form₀`,
@@ -32,7 +32,7 @@ derivatives preserve that form.
 
 ## Main definitions
 
-* `TauCeti.SmoothTwoForm.IsSymplecticChartOn σ form₀ φ s`: at every point `x` of `s`,
+* `TauCeti.SmoothTwoForm.IsConstPullbackOn σ form₀ φ s`: at every point `x` of `s`,
   `σ_x v w = form₀ (dφ_x v) (dφ_x w)` for all tangent vectors `v` and `w` at `x`.
 
 ## Main results
@@ -42,9 +42,9 @@ derivatives preserve that form.
   derivative at every point.
 * `TauCeti.SmoothTwoForm.transAffine_darbouxChart`: so does following a Darboux chart by an affine
   map `z ↦ A (z - p)` whose linear part `A` preserves the constant form.
-* `TauCeti.SmoothTwoForm.isSymplecticMapOn_constSmooth_iff`: a map into `F` is a symplectic map
-  to the constant form `form₀` on a set exactly when the pointwise Darboux-chart identity holds
-  at each point of the set.
+* `TauCeti.SmoothTwoForm.isSymplecticMapOn_constSmooth_iff`: a map `φ` into `F` is a
+  symplectic map to the constant form `form₀` on a set `s` exactly when
+  `σ.IsConstPullbackOn form₀ φ s`.
 * `TauCeti.SmoothTwoForm.isSymplecticMapOn_constSmooth_symm` and
   `TauCeti.SmoothTwoForm.mpullback_symm_apply_eq_constSmooth`: the inverse of a Darboux chart is
   a symplectic map from the constant form on its target, by Tau Ceti's
@@ -95,29 +95,29 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] in
 /-- A map `φ` from `M` to a space `F` with a linear symplectic form `form₀` pulls the constant form
 `form₀` back to the two-form `σ` at the points of `s`: `σ_x v w = form₀ (dφ_x v) (dφ_x w)` for every
 `x ∈ s` and all tangent vectors `v` and `w` at `x`. A Darboux chart for `(σ, form₀)` is a partial
-diffeomorphism `chart` with `σ.IsSymplecticChartOn form₀ chart chart.source`. -/
-structure IsSymplecticChartOn (σ : SmoothTwoForm I M) (form₀ : SymplecticForm F) (φ : M → F)
+diffeomorphism `chart` with `σ.IsConstPullbackOn form₀ chart chart.source`. -/
+structure IsConstPullbackOn (σ : SmoothTwoForm I M) (form₀ : SymplecticForm F) (φ : M → F)
     (s : Set M) : Prop where
   /-- At every point of `s`, `σ` is the pull-back of `form₀` along the derivative of `φ`. -/
   eval₂_eq : ∀ x ∈ s, ∀ v w : TangentSpace I x,
     σ.eval₂ x v w = form₀ (mvfderiv I φ x v) (mvfderiv I φ x w)
 
-section IsSymplecticChartOn
+section IsConstPullbackOn
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {σ : SmoothTwoForm I M}
   {form₀ : SymplecticForm F} {φ : M → F} {s t : Set M}
 
-/-- `IsSymplecticChartOn` unfolded. -/
-theorem isSymplecticChartOn_iff : σ.IsSymplecticChartOn form₀ φ s ↔ ∀ x ∈ s,
+/-- `IsConstPullbackOn` unfolded. -/
+theorem isConstPullbackOn_iff : σ.IsConstPullbackOn form₀ φ s ↔ ∀ x ∈ s,
     ∀ v w : TangentSpace I x, σ.eval₂ x v w = form₀ (mvfderiv I φ x v) (mvfderiv I φ x w) :=
   ⟨fun h ↦ h.eval₂_eq, fun h ↦ ⟨h⟩⟩
 
 /-- The condition on a set implies it on every subset. -/
-theorem IsSymplecticChartOn.mono (h : σ.IsSymplecticChartOn form₀ φ s) (hts : t ⊆ s) :
-    σ.IsSymplecticChartOn form₀ φ t :=
+theorem IsConstPullbackOn.mono (h : σ.IsConstPullbackOn form₀ φ s) (hts : t ⊆ s) :
+    σ.IsConstPullbackOn form₀ φ t :=
   ⟨fun x hx ↦ h.eval₂_eq x (hts hx)⟩
 
-end IsSymplecticChartOn
+end IsConstPullbackOn
 
 /-- Composing a chart `chart` into `F₁` that pulls `form₁` back to `σ` with a linear
 symplectomorphism `L : (F₁, form₁) ≃ (F₂, form₂)` gives a chart into `F₂` with the same source,
@@ -127,12 +127,12 @@ theorem trans_toDiffeomorph_darbouxChart {F₁ F₂ : Type*}
     [NormedAddCommGroup F₁] [NormedSpace ℝ F₁] [NormedAddCommGroup F₂] [NormedSpace ℝ F₂]
     {σ : SmoothTwoForm I M} {form₁ : SymplecticForm F₁} {form₂ : SymplecticForm F₂}
     {chart : PartialDiffeomorph I 𝓘(ℝ, F₁) M F₁ ∞}
-    (hchart : σ.IsSymplecticChartOn form₁ chart chart.source)
+    (hchart : σ.IsConstPullbackOn form₁ chart chart.source)
     (L : F₁ ≃L[ℝ] F₂) (hL : SymplecticForm.IsSymplectomorphism form₁ form₂ L.toLinearEquiv) :
     let chart' := chart.trans L.toDiffeomorph.toPartialDiffeomorph
     chart'.source = chart.source ∧ (∀ x, chart' x = L (chart x)) ∧
       (∀ x, mvfderiv I chart' x = L.toContinuousLinearMap.comp (mvfderiv I chart x)) ∧
-      σ.IsSymplecticChartOn form₂ chart' chart.source := by
+      σ.IsConstPullbackOn form₂ chart' chart.source := by
   intro chart'
   have hsrc : chart'.source = chart.source := by simp [chart']
   have hcoe (y : M) : chart' y = L (chart y) := by simp [chart']
@@ -151,23 +151,23 @@ preserves `form₀`, then the chart `φ.transAffine p A`, which is `φ` followed
 `z ↦ A (z - p)`, also pulls `form₀` back to `σ` on the source of `φ`. -/
 theorem transAffine_darbouxChart {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {σ : SmoothTwoForm I M} {form₀ : SymplecticForm F} {φ : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞}
-    (hφ : σ.IsSymplecticChartOn form₀ φ φ.source)
+    (hφ : σ.IsConstPullbackOn form₀ φ φ.source)
     (p : F) {A : F ≃L[ℝ] F} (hA : SymplecticForm.IsSymplectomorphism form₀ form₀ A.toLinearEquiv) :
-    σ.IsSymplecticChartOn form₀ (φ.transAffine p A) φ.source := by
-  have hτ : σ.IsSymplecticChartOn form₀ (φ.transSubRight p) (φ.transSubRight p).source :=
+    σ.IsConstPullbackOn form₀ (φ.transAffine p A) φ.source := by
+  have hτ : σ.IsConstPullbackOn form₀ (φ.transSubRight p) (φ.transSubRight p).source :=
     ⟨fun y hy v w ↦ by rw [φ.mvfderiv_transSubRight p y, hφ.eval₂_eq y (by simpa using hy)]⟩
   rw [PartialDiffeomorph.transAffine_def]
   exact (trans_toDiffeomorph_darbouxChart hτ A hA).2.2.2.mono (by simp)
 
 /-- A map `φ` into a finite-dimensional space `F` is a symplectic map from `σ` to the constant
-form `form₀` on a set `s` if and only if `σ.IsSymplecticChartOn form₀ φ s`, that is,
+form `form₀` on a set `s` if and only if `σ.IsConstPullbackOn form₀ φ s`, that is,
 `σ_x v w = form₀ (dφ_x v) (dφ_x w)` at every point `x` of `s`, for all tangent vectors `v` and `w`
 at `x`. -/
 theorem isSymplecticMapOn_constSmooth_iff {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] [FiniteDimensional ℝ F] {σ : SmoothTwoForm I M} {form₀ : SymplecticForm F}
     {φ : M → F} {s : Set M} :
-    σ.IsSymplecticMapOn form₀.constSmooth φ s ↔ σ.IsSymplecticChartOn form₀ φ s := by
-  refine isSymplecticMapOn_iff.trans <| Iff.trans ?_ isSymplecticChartOn_iff.symm
+    σ.IsSymplecticMapOn form₀.constSmooth φ s ↔ σ.IsConstPullbackOn form₀ φ s := by
+  refine isSymplecticMapOn_iff.trans <| Iff.trans ?_ isConstPullbackOn_iff.symm
   refine forall₂_congr fun x _ ↦ forall₂_congr fun v w ↦ ?_
   rw [SymplecticForm.eval₂_constSmooth_mfderiv_eq, eq_comm]
 
@@ -176,7 +176,7 @@ on its source, then its inverse is a symplectic map from `form₀` to `σ` on it
 theorem isSymplecticMapOn_constSmooth_symm {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] [FiniteDimensional ℝ F] {σ : SmoothTwoForm I M} {form₀ : SymplecticForm F}
     {φ : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞}
-    (hφ : σ.IsSymplecticChartOn form₀ φ φ.source) :
+    (hφ : σ.IsConstPullbackOn form₀ φ φ.source) :
     SmoothTwoForm.IsSymplecticMapOn form₀.constSmooth σ φ.symm φ.target :=
   φ.isSymplecticMapOn_symm (isSymplecticMapOn_constSmooth_iff.2 hφ) (by simp)
 
@@ -186,7 +186,7 @@ its target. -/
 theorem mpullback_symm_apply_eq_constSmooth {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] [FiniteDimensional ℝ F] {σ : SmoothTwoForm I M} {form₀ : SymplecticForm F}
     {φ : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞}
-    (hφ : σ.IsSymplecticChartOn form₀ φ φ.source)
+    (hφ : σ.IsConstPullbackOn form₀ φ φ.source)
     {z : F} (hz : z ∈ φ.target) :
     mpullback 𝓘(ℝ, F) I φ.symm σ.val z = form₀.constSmooth.val z :=
   (isSymplecticMapOn_constSmooth_symm hφ).mpullback_apply hz
@@ -197,8 +197,8 @@ theorem mpullback_symm_apply_eq_constSmooth {F : Type*} [NormedAddCommGroup F]
 `PartialDiffeomorph.isSymplecticMapOn_restrOpen`. -/
 theorem restrOpen_darbouxChart {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {σ : SmoothTwoForm I M} {form₀ : SymplecticForm F} {φ : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞}
-    {U : Set M} (hU : IsOpen U) (hφ : σ.IsSymplecticChartOn form₀ φ (φ.source ∩ U)) :
-    σ.IsSymplecticChartOn form₀ (φ.restrOpen U hU) (φ.restrOpen U hU).source :=
+    {U : Set M} (hU : IsOpen U) (hφ : σ.IsConstPullbackOn form₀ φ (φ.source ∩ U)) :
+    σ.IsConstPullbackOn form₀ (φ.restrOpen U hU) (φ.restrOpen U hU).source :=
   ⟨fun x hx ↦ by simpa using hφ.eval₂_eq x (by simpa using hx)⟩
 
 /-- If a chart `φ` into `F` pulls the constant form `form₀` back to `σ` on its source, and `s` is
@@ -207,10 +207,10 @@ a neighbourhood of a point `p` of that source, then there is a chart `ψ` with t
 restriction of `φ` to the interior of `s`. -/
 theorem exists_darbouxChart_source_subset {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {σ : SmoothTwoForm I M} {form₀ : SymplecticForm F} {φ : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞}
-    (hφ : σ.IsSymplecticChartOn form₀ φ φ.source)
+    (hφ : σ.IsConstPullbackOn form₀ φ φ.source)
     {p : M} (hp : p ∈ φ.source) {s : Set M} (hs : s ∈ 𝓝 p) :
     ∃ ψ : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞, p ∈ ψ.source ∧ ψ.source ⊆ s ∧ ⇑ψ = ⇑φ ∧
-      σ.IsSymplecticChartOn form₀ ψ ψ.source := by
+      σ.IsConstPullbackOn form₀ ψ ψ.source := by
   refine ⟨φ.restrOpen (interior s) isOpen_interior, ?_, ?_, φ.coe_restrOpen _,
     restrOpen_darbouxChart isOpen_interior (hφ.mono Set.inter_subset_left)⟩
   · rw [PartialDiffeomorph.restrOpen_source]
@@ -233,7 +233,7 @@ constant form `form₀` back to the same two-form `σ`. Then the derivative of t
 theorem apply_fderiv_transition_eq (form₀ : SymplecticForm F) {σ : SmoothTwoForm I M}
     {φ ψ : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞} {x : M} (hxφ : x ∈ φ.source)
     (hxψ : x ∈ ψ.source)
-    (hφ : σ.IsSymplecticChartOn form₀ φ {x}) (hψ : σ.IsSymplecticChartOn form₀ ψ {x})
+    (hφ : σ.IsConstPullbackOn form₀ φ {x}) (hψ : σ.IsConstPullbackOn form₀ ψ {x})
     (v w : F) :
     form₀ (fderiv ℝ (fun z ↦ ψ (φ.symm z)) (φ x) v)
         (fderiv ℝ (fun z ↦ ψ (φ.symm z)) (φ x) w) = form₀ v w := by
@@ -265,7 +265,7 @@ theorem IsSymplectic.exists_darbouxChart_source_subset_of_finrank_eq_of_isInteri
     {s : Set M} (hs : s ∈ 𝓝 p) :
     ∃ chart : PartialDiffeomorph I 𝓘(ℝ, W) M W ∞,
       p ∈ chart.source ∧ chart.source ⊆ s ∧ chart p = 0 ∧
-        σ.IsSymplecticChartOn form₀ chart chart.source := by
+        σ.IsConstPullbackOn form₀ chart chart.source := by
   obtain ⟨chart, hpc, hp0, hchart⟩ :=
     hσ.exists_darbouxChart_of_symplecticForm_of_finrank_eq_of_isInteriorPoint hW form₀ hp
   obtain ⟨ψ, hpψ, hψs, hψ, hψpull⟩ := exists_darbouxChart_source_subset ⟨hchart⟩ hpc hs
@@ -282,7 +282,7 @@ theorem IsSymplectic.exists_darbouxChart_source_subset_of_finrank_eq [Boundaryle
     (hσ : σ.IsSymplectic) (form₀ : SymplecticForm W) {p : M} {s : Set M} (hs : s ∈ 𝓝 p) :
     ∃ chart : PartialDiffeomorph I 𝓘(ℝ, W) M W ∞,
       p ∈ chart.source ∧ chart.source ⊆ s ∧ chart p = 0 ∧
-        σ.IsSymplecticChartOn form₀ chart chart.source :=
+        σ.IsConstPullbackOn form₀ chart chart.source :=
   hσ.exists_darbouxChart_source_subset_of_finrank_eq_of_isInteriorPoint hW form₀
     BoundarylessManifold.isInteriorPoint hs
 
@@ -308,12 +308,12 @@ theorem IsSymplectic.exists_darbouxChart_mvfderiv_eq_and_exists_and_apply_fderiv
     (∀ (p : M) (A : TangentSpace I p ≃L[ℝ] W), (∀ v w, form₀ (A v) (A w) = σ.eval₂ p v w) →
       ∃ chart : PartialDiffeomorph I 𝓘(ℝ, W) M W ∞,
         p ∈ chart.source ∧ chart p = 0 ∧ mvfderiv I chart p = A ∧
-          σ.IsSymplecticChartOn form₀ chart chart.source) ∧
+          σ.IsConstPullbackOn form₀ chart chart.source) ∧
     (∀ p : M, ∃ chart : PartialDiffeomorph I 𝓘(ℝ, W) M W ∞,
         p ∈ chart.source ∧ chart p = 0 ∧
-          σ.IsSymplecticChartOn form₀ chart chart.source) ∧
+          σ.IsConstPullbackOn form₀ chart chart.source) ∧
     ∀ φ ψ : PartialDiffeomorph I 𝓘(ℝ, W) M W ∞,
-      σ.IsSymplecticChartOn form₀ φ φ.source → σ.IsSymplecticChartOn form₀ ψ ψ.source →
+      σ.IsConstPullbackOn form₀ φ φ.source → σ.IsConstPullbackOn form₀ ψ ψ.source →
       ∀ x ∈ φ.source, x ∈ ψ.source → ∀ v w : W,
         form₀ (fderiv ℝ (fun z ↦ ψ (φ.symm z)) (φ x) v)
           (fderiv ℝ (fun z ↦ ψ (φ.symm z)) (φ x) w) = form₀ v w :=
