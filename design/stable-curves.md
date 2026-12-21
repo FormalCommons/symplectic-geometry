@@ -302,7 +302,7 @@ All files are under `SymplecticGeometry/AlgebraicGeometry/Curves/StableCurve/`.
 - `TreeCurve.isoClassEquiv L`, from the setoid of isomorphism to
   `Moduli L`, with `isoClassEquiv_mk`.
 
-### `Forget.lean`
+### `Forget/Basic.lean`
 
 - `TreeCurve.forget e C`, `TreeCurve.contraction e C`,
   `TreeCurve.crossRatios_forget`, `toModuli_forget`, and the
@@ -355,7 +355,7 @@ curves*. Sizes are estimates.
 | 3 | Smoothing: the cross ratios of a stable tree lie in the space | `Smoothing.lean` | 2 | 350 |
 | 4 | Reconstruction of a stable tree from its cross ratios | `Reconstruction.lean` | 2 | 450 |
 | 5 | Every point of the space comes from a stable tree | `Compactness.lean` | 3, 4 | 450 |
-| 6 | Forgetting marks on trees and the contraction map | `Forget.lean` | 2, 3 | 300 |
+| 6 | Forgetting marks on trees and the contraction map | `Forget/Basic.lean` | 2, 3 | 300 |
 | 7 | The fibres of the universal curve | `UniversalCurve.lean` | 5, 6 | 400 |
 | 8 | Openness of the projection off the nodes and of the locus where nothing is contracted | `UniversalCurve.lean` | 7 | 350 |
 
