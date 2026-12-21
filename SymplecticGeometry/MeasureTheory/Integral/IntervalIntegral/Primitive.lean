@@ -32,9 +32,10 @@ in place of `contDiff_succ_iff_deriv`. The first one also contains Tau Ceti's
 `ContinuousOn.integral_hasDerivAt_of_mem_Ioo`, the case `s = Icc a b`, `t ∈ Ioo a b`.
 
 Tau Ceti's `TauCeti.intervalIntegral.hasDerivAt_primitive` and
-`TauCeti.intervalIntegral.contDiffOn_primitive` are the first and the last result for a
-real-valued `f` on an open `s`. The versions here allow any complete real normed space `E`, and
-the first one gives a strict derivative and asks only that `s` be a neighbourhood of `t`.
+`TauCeti.intervalIntegral.contDiffOn_primitive` state, for a real-valued `f` on an open `s`, the
+first result with an ordinary derivative in place of a strict one, and the last result. The
+versions here allow any complete real normed space `E`, and the first one asks only that `s` be a
+neighbourhood of `t`.
 -/
 
 public section
