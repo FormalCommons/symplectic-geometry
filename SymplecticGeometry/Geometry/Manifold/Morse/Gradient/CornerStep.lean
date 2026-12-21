@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BoxTransition
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelCrossing
 public import SymplecticGeometry.Analysis.Normed.Operator.LipschitzFamily
+import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.LinearAlgebra.Projection
 
 /-!
@@ -244,7 +245,7 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
   -- A ball around `z₁`, in the target of `B.q`, on which the time-`T` map lands in the source
   -- of `B'.q`.
   have hz₁t : z₁ ∈ B.q.target := hρq (mem_closedBall_zero_iff.2 hzρ.le)
-  obtain ⟨hTs, hFc, -, -⟩ := mem_source_and_continuousAt_comp_negGradientFlow_comp_symm g hf hz₁t
+  obtain ⟨hTs, hFc, -, -⟩ := (negGradientFlow g hf).mem_source_and_continuousAt_comp_comp_symm hz₁t
     (hρq' (mem_closedBall_zero_iff.2 hz'.le)) hT
   have hN : (φ T ∘ B.q.symm) ⁻¹' B'.q.source ∩ B.q.target ∈ 𝓝 z₁ :=
     inter_mem (hFc.preimage_mem_nhds (B'.q.open_source.mem_nhds hTs))
@@ -393,7 +394,7 @@ private theorem exists_eq_of_mem_closedBall_exits
         (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm
         (B'.q (φ T (B.q.symm y))) := ⟨_, rfl⟩
   have hz₁t : z₁ ∈ B.q.target := hρq (mem_closedBall_zero_iff.2 hzρ.le)
-  obtain ⟨hTs, hFc, hF'c, hFz⟩ := mem_source_and_continuousAt_comp_negGradientFlow_comp_symm g hf
+  obtain ⟨hTs, hFc, hF'c, hFz⟩ := (negGradientFlow g hf).mem_source_and_continuousAt_comp_comp_symm
     hz₁t (hρq' (mem_closedBall_zero_iff.2 hz'.le)) hT
   simp only [comp_apply] at hFz
   have hsymm : Continuous (Submodule.prodEquivOfIsCompl _ _
@@ -732,7 +733,7 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
     rw [map_zero, heS', ContinuousLinearEquiv.coe_symm_toHomeomorph]
   · -- `Ψ (0, z) = (z', 0)`, so `z' = G s₀`, and `s₀ = 0` by the slice clause.
     obtain ⟨G, hG⟩ := hΓhomeo p hp
-    obtain ⟨-, -, -, hFz⟩ := mem_source_and_continuousAt_comp_negGradientFlow_comp_symm g hf
+    obtain ⟨-, -, -, hFz⟩ := (negGradientFlow g hf).mem_source_and_continuousAt_comp_comp_symm
       (hρq (mem_closedBall_zero_iff.2 hzρ.le)) (hρq' (mem_closedBall_zero_iff.2 hz'.le)) hT
     obtain ⟨s₀, hs₀⟩ := G.surjective ⟨⟨z', hPz'⟩, ⟨_, ⟨_, mem_closedBall_self hρ₁.le, rfl⟩, by
       rw [hΨ, Submodule.coe_prodEquivOfIsCompl', Submodule.coe_zero, zero_add, hFz]
