@@ -201,7 +201,7 @@ form, for the atlas `zeroLevelProdChartedSpace` of that level, with properness f
 def zeroLevelProdQuotientChartedSpace :
     ChartedSpace (ProperSMul.QuotientModelSpace E (Fin m → ℝ))
       (MulAction.orbitRel.Quotient G
-        (h.prod_coadjointOrbitForm η).zeroLevel) :=
+        ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0)) :=
   haveI := h.properSMul_zeroLevel_prod hemb
   have hP := h.zeroLevelProd_hypotheses hσ hfree hm
   (h.prod_coadjointOrbitForm η).zeroLevelQuotientChartedSpace hP.1 hP.2.1 (n := m) hP.2.2
@@ -221,7 +221,7 @@ theorem isManifold_zeroLevelProdQuotient :
     letI := h.zeroLevelProdQuotientChartedSpace hemb hσ hfree hm
     IsManifold 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin m → ℝ)) ∞
       (MulAction.orbitRel.Quotient G
-        (h.prod_coadjointOrbitForm η).zeroLevel) :=
+        ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0)) :=
   haveI := h.properSMul_zeroLevel_prod hemb
   have hP := h.zeroLevelProd_hypotheses hσ hfree hm
   (h.prod_coadjointOrbitForm η).isManifold_zeroLevelQuotient hP.1 hP.2.1 (n := m) hP.2.2
@@ -234,7 +234,7 @@ theorem isSubmersion_quotientMk_zeroLevelProd :
     letI := h.zeroLevelProdQuotientChartedSpace hemb hσ hfree hm
     Manifold.IsSubmersion 𝓘(ℝ, Fin m → ℝ) 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin m → ℝ)) ∞
       (Quotient.mk (MulAction.orbitRel G
-        (h.prod_coadjointOrbitForm η).zeroLevel)) :=
+        ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0))) :=
   haveI := h.properSMul_zeroLevel_prod hemb
   have hP := h.zeroLevelProd_hypotheses hσ hfree hm
   (h.prod_coadjointOrbitForm η).isSubmersion_quotientMk_zeroLevel hP.1 hP.2.1 (n := m) hP.2.2
@@ -255,7 +255,8 @@ theorem exists_isSymplectic_mpullback_quotientMk_zeroLevelProd_eq_mpullback_and_
     haveI := h.isManifold_zeroLevelProd hσ.isNondegenerate hfree hm
     haveI := h.isManifold_zeroLevelProdQuotient hemb hσ.isNondegenerate hfree hm
     ∃ ωP : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin m → ℝ))
-        (MulAction.orbitRel.Quotient G (h.prod_coadjointOrbitForm η).zeroLevel),
+        (MulAction.orbitRel.Quotient G
+          ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0)),
       ωP.IsSymplectic ∧
         SmoothForm.mpullback _
             (h.isSubmersion_quotientMk_zeroLevelProd hemb hσ.isNondegenerate hfree hm).contMDiff
@@ -264,7 +265,8 @@ theorem exists_isSymplectic_mpullback_quotientMk_zeroLevelProd_eq_mpullback_and_
             (h.isSmoothEmbedding_coe_zeroLevelProd hσ.isNondegenerate hfree hm).contMDiff
             (σ.prod η.coadjointOrbitForm) ∧
         ∀ ωP' : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin m → ℝ))
-            (MulAction.orbitRel.Quotient G (h.prod_coadjointOrbitForm η).zeroLevel),
+            (MulAction.orbitRel.Quotient G
+              ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0)),
           SmoothForm.mpullback _
               (h.isSubmersion_quotientMk_zeroLevelProd hemb hσ.isNondegenerate hfree hm).contMDiff
               ωP' =
@@ -294,7 +296,7 @@ def orbitLevelQuotientDiffeomorph :
     MulAction.orbitRel.Quotient G (h.orbitLevel η) ≃ₘ⟮𝓘(ℝ, ProperSMul.QuotientModelSpace E
         (Fin m → ℝ)), 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin m → ℝ))⟯
       MulAction.orbitRel.Quotient G
-        (h.prod_coadjointOrbitForm η).zeroLevel :=
+        ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0) :=
   letI := h.orbitLevelChartedSpace hemb hσ hfree hm
   letI := h.zeroLevelProdChartedSpace hσ hfree hm
   haveI := (h.quotient_hypotheses hemb hσ hfree hm).1
@@ -303,13 +305,13 @@ def orbitLevelQuotientDiffeomorph :
   haveI := h.properSMul_zeroLevel_prod hemb
   haveI := h.isManifold_zeroLevelProd hσ hfree hm
   haveI : ContMDiffSMul I 𝓘(ℝ, Fin m → ℝ) ∞ G
-      (h.prod_coadjointOrbitForm η).zeroLevel :=
+      ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0) :=
     have hP := h.zeroLevelProd_hypotheses hσ hfree hm
     (h.prod_coadjointOrbitForm η).contMDiffSMul_zeroLevel hP.1 hP.2.1 (n := m) hP.2.2
   haveI := SubMulAction.isCancelSMul_of_forall_stabilizer_eq_bot
-    (h.prod_coadjointOrbitForm η).zeroLevel fun x hx ↦
+    ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0) fun x hx ↦
       h.stabilizer_zeroLevel_prod_eq_bot η hfree x
-        ((h.prod_coadjointOrbitForm η).mem_zeroLevel.1 hx)
+        ((h.prod_coadjointOrbitForm η).mem_orbitPreimageSubMulAction_zero.1 hx)
   ProperSMul.orbitRelQuotientDiffeomorph I I le_rfl (MulEquiv.refl G)
     (h.orbitLevelGraphDiffeomorph hemb hσ hfree hm) fun g x ↦ by
       rw [coe_orbitLevelGraphDiffeomorph, orbitLevelGraph_smul, MulEquiv.refl_apply]
@@ -321,7 +323,7 @@ theorem orbitLevelQuotientDiffeomorph_mk (x : h.orbitLevel η) :
     h.orbitLevelQuotientDiffeomorph hemb hσ hfree hm
         (Quotient.mk (MulAction.orbitRel G (h.orbitLevel η)) x) =
       Quotient.mk (MulAction.orbitRel G
-        (h.prod_coadjointOrbitForm η).zeroLevel)
+        ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0))
         (h.orbitLevelGraph hemb x) := by
   simp only [orbitLevelQuotientDiffeomorph, ProperSMul.orbitRelQuotientDiffeomorph_mk,
     coe_orbitLevelGraphDiffeomorph]
@@ -344,7 +346,7 @@ theorem isSymplectomorphism_orbitLevelQuotientDiffeomorph :
         (MulAction.orbitRel.Quotient G (h.orbitLevel η)))
       (ωP : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin m → ℝ))
         (MulAction.orbitRel.Quotient G
-          (h.prod_coadjointOrbitForm η).zeroLevel)),
+          ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0))),
       SmoothForm.mpullback _
           (h.isSubmersion_quotientMk_orbitLevel hemb hσ hfree hm).contMDiff ωred =
           SmoothForm.mpullback Subtype.val
@@ -555,7 +557,8 @@ theorem symplecticReduction_coadjointOrbit {σ : SmoothTwoForm I' M}
         finrank ℝ E' + finrank ℝ (Subgroup.QuotientModelSpace I
           ((Lie.coadjointRepresentation ℝ I G).stabilizer η))) ∧
     (∃ ωP : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin m → ℝ))
-        (MulAction.orbitRel.Quotient G (h.prod_coadjointOrbitForm η).zeroLevel),
+        (MulAction.orbitRel.Quotient G
+          ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0)),
       ωP.IsSymplectic ∧
         SmoothForm.mpullback _
             (h.isSubmersion_quotientMk_zeroLevelProd hemb hσ.isNondegenerate hfree' hm).contMDiff
@@ -564,7 +567,8 @@ theorem symplecticReduction_coadjointOrbit {σ : SmoothTwoForm I' M}
             (h.isSmoothEmbedding_coe_zeroLevelProd hσ.isNondegenerate hfree' hm).contMDiff
             (σ.prod η.coadjointOrbitForm) ∧
         ∀ ωP' : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin m → ℝ))
-            (MulAction.orbitRel.Quotient G (h.prod_coadjointOrbitForm η).zeroLevel),
+            (MulAction.orbitRel.Quotient G
+              ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0)),
           SmoothForm.mpullback _
               (h.isSubmersion_quotientMk_zeroLevelProd hemb hσ.isNondegenerate hfree' hm).contMDiff
               ωP' =
@@ -576,7 +580,7 @@ theorem symplecticReduction_coadjointOrbit {σ : SmoothTwoForm I' M}
         (MulAction.orbitRel.Quotient G (h.orbitLevel η)))
       (ωP : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin m → ℝ))
         (MulAction.orbitRel.Quotient G
-          (h.prod_coadjointOrbitForm η).zeroLevel)),
+          ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0))),
       SmoothForm.mpullback _
           (h.isSubmersion_quotientMk_orbitLevel hemb hσ.isNondegenerate hfree' hm).contMDiff ωred =
           SmoothForm.mpullback Subtype.val

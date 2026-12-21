@@ -563,12 +563,11 @@ them in the same way.
 The pullback of a perturbation to a curve is the same for both atlases:
 `CurveChart.pullback η φ u z`, for a relative form `η` of a chart, an
 isomorphism `φ` of a curve with `n + r` marks onto a fibre and a map `u`,
-is the body of `StableMap.Datum.pullback`, which uses only the chart and
-the perturbation. A refactor takes it out of `StableMap.Datum` into
-`StableMap/Thickening/Datum.lean`, with the API of `Datum.pullback`
+uses only the chart and the form. It is in
+`StableMap/Thickening/Datum.lean`, with its API
 (`pullback_eq_pullback_const`, `eventually_pullback_eq_zero`, the
-smoothness lemmas, `pullback_trans`, `pullback_trans_fibreIso`), and moves
-every use of `Datum.pullback` to it.
+smoothness lemmas, `pullback_trans`, `pullback_trans_fibreIso`); a
+stable-map datum `α` pulls back `α.perturbation e` with it.
 
 - `Floer.ThickeningDatum ω n` (`Datum.lean`), a structure for an element
   of $A^{\rm HF}(\Delta^n)$, with fields: `divisor`, a compact set

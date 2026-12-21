@@ -15,6 +15,7 @@ import SymplecticGeometry.Data.Matrix.Mul
 import SymplecticGeometry.LinearAlgebra.Matrix.Symmetric
 import TauCeti.Analysis.Matrix.EntrywiseOpNorm
 import TauCeti.Analysis.Matrix.L2OpNorm
+import TauCeti.Analysis.Normed.Lp.PiLp.Holder
 
 /-!
 # Complex symmetric matrices with a nearly null vector
@@ -323,7 +324,9 @@ theorem exists_norm_toEuclideanCLM_sub_symmKernelChart_le {S : Matrix σ σ ℂ}
   grw [norm_add_le]
   rw [norm_toEuclideanCLM_vecMulVec, norm_toEuclideanCLM_vecMulVec,
     norm_toEuclideanCLM_vecMulVec, he]
-  grw [norm_dotProduct_le u (S *ᵥ u)]
+  have hcs := PiLp.norm_sum_mul_le (toLp 2 u) (toLp 2 (S *ᵥ u))
+  rw [dotProduct]
+  grw [hcs]
   calc _ = (2 + ‖toLp 2 u‖) * ‖toLp 2 (S *ᵥ u)‖ := by ring
     _ ≤ (2 + √(Fintype.card σ)) * (√(Fintype.card σ) * θ) := by gcongr
     _ = _ := by ring
