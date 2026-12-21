@@ -25,8 +25,9 @@ this is the homology of `F` in degree `n` placed in degree `n + 1`; in degree `0
 of the cone vanishes, by Tau Ceti's `HomologicalComplex.homotopyCofiber.isZero_homology_of_epi`.
 
 The isomorphism is Tau Ceti's connecting map `HomologicalComplex.homotopyCofiber.homologyδ` of
-the homology sequence of the cone, which is an isomorphism when `G` is acyclic
-(`HomologicalComplex.homotopyCofiber.isIso_homologyδ_of_acyclic`), by the exactness of that
+the homology sequence of the cone, which is an isomorphism when the homology of `G` vanishes in
+the two degrees that it joins
+(`HomologicalComplex.homotopyCofiber.isIso_homologyδ_of_isZero`), by the exactness of that
 sequence on both sides of it (Tau Ceti's
 `HomologicalComplex.homotopyCofiber.exact_homologyMap_inr_homologyδ` and
 `HomologicalComplex.homotopyCofiber.exact_homologyδ_homologyMap`). Two other lemmas are stated
@@ -96,15 +97,14 @@ theorem quasiIso_coneShortComplex_g (hc : ∀ j, ∃ i, c.Rel i j) (hG : G.Acycl
     QuasiIso (coneShortComplex φ hc).g :=
   (coneShortComplex_shortExact φ hc).quasiIso_g_iff.2 hG
 
-/-- If `G` is acyclic, Tau Ceti's connecting map `homologyδ φ hc i j hij` of the homology
-sequence of the cone of `φ : F ⟶ G`, from its homology in degree `i` to that of `F` in degree
-`j`, is an isomorphism, since the homology of `G` vanishes on both sides of it. -/
-theorem isIso_homologyδ_of_acyclic (hc : ∀ j, ∃ i, c.Rel i j) (hG : G.Acyclic) (i j : ι)
-    (hij : c.Rel i j) : IsIso (homologyδ φ hc i j hij) := by
-  have := (exact_homologyMap_inr_homologyδ φ hc i j hij).mono_g
-    ((hG i).isZero_homology.eq_of_src _ _)
-  have := (exact_homologyδ_homologyMap φ hc i j hij).epi_f
-    ((hG j).isZero_homology.eq_of_tgt _ _)
+/-- If the homology of `G` vanishes in degrees `i` and `j`, Tau Ceti's connecting map
+`homologyδ φ hc i j hij` of the homology sequence of the cone of `φ : F ⟶ G`, from its homology in
+degree `i` to that of `F` in degree `j`, is an isomorphism. -/
+theorem isIso_homologyδ_of_isZero (hc : ∀ j, ∃ i, c.Rel i j) {i j : ι} (hij : c.Rel i j)
+    (hi : IsZero (G.homology i)) (hj : IsZero (G.homology j)) :
+    IsIso (homologyδ φ hc i j hij) := by
+  have := (exact_homologyMap_inr_homologyδ φ hc i j hij).mono_g (hi.eq_of_src _ _)
+  have := (exact_homologyδ_homologyMap φ hc i j hij).epi_f (hj.eq_of_tgt _ _)
   exact isIso_of_mono_of_epi _
 
 /-- **The homology of a homotopy cofiber with acyclic target.** If `G` is acyclic, the homology
@@ -113,7 +113,7 @@ of the cone of `φ : F ⟶ G` in degree `i` is isomorphic to that of `F` in degr
 def homologyIsoOfAcyclic (hc : ∀ j, ∃ i, c.Rel i j) (hG : G.Acyclic) (i j : ι)
     (hij : c.Rel i j) :
     (homotopyCofiber φ).homology i ≅ F.homology j :=
-  have := isIso_homologyδ_of_acyclic φ hc hG i j hij
+  have := isIso_homologyδ_of_isZero φ hc hij (hG i).isZero_homology (hG j).isZero_homology
   asIso (homologyδ φ hc i j hij)
 
 theorem homologyIsoOfAcyclic_hom (hc : ∀ j, ∃ i, c.Rel i j) (hG : G.Acyclic) (i j : ι)
