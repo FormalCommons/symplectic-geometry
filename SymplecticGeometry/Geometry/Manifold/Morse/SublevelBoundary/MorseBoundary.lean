@@ -30,8 +30,8 @@ The proof reads the formula for the coefficients of the connecting map on the ba
 the namespace `TauCeti.MorseOrientation`:
 (`bandCellEquiv_singularHomologyδ_bandCellEquiv_symm_single_eq_neg_one_pow_mul_boundaryCoeff`).
 The cell bases are indexed by the critical points of the right index on the level of the band, the
-graded boundary by all critical points of that index; the two index sets are matched by
-`TauCeti.levelIndexFinsuppEquiv`.
+graded boundary by all critical points of that index. `Equiv.subtypeSubtypeEquivSubtype` matches
+the two index sets, and `TauCeti.levelIndexFinsuppEquiv` the functions on them.
 
 ## The sign
 

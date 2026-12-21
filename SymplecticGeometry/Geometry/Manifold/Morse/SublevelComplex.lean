@@ -42,9 +42,9 @@ The vanishing of relative homology outside degree `k` is Tau Ceti's
   critical point of the band. This reindexes Tau Ceti's
   `TauCeti.IsMorse.nonempty_singularHomology_sublevelPair_iso_sigma`.
 * `TauCeti.levelIndexFinsuppEquiv`: if every critical point of index `m` lies on the level `c`,
-  the free module on the critical points of index `m` on that level is the free module on all
-  critical points of index `m`. Cell bases are indexed by the former, Morse complexes by the
-  latter.
+  the finitely supported `N`-valued functions on the critical points of index `m` on that level
+  are those on all critical points of index `m`. Cell bases are indexed by the former, Morse
+  complexes by the latter.
 * For a self-indexing Morse function on a compact manifold, one whose value at each critical point
   is its index, the cut values `a k = k + 1/2` are regular and each band has the single critical
   value `k` (`TauCeti.isRegularValue_natCast_add_half_of_apply_eq_manifoldMorseIndex`,
@@ -190,9 +190,10 @@ section LevelIndex
 variable (R N : Type*) [Semiring R] [AddCommMonoid N] [Module R N] {m : ℕ}
   (h : ∀ x ∈ criticalPoints I f, manifoldMorseIndex I f x = m → f x = c)
 
-/-- If every critical point of `f` of index `m` lies on the level `c`, the free module on the
-critical points of index `m` on the level `c` is the free module on all critical points of index
-`m`: the two index sets are matched by `Equiv.subtypeSubtypeEquivSubtype`. For a self-indexing
+/-- If every critical point of `f` of index `m` lies on the level `c`, the finitely supported
+`N`-valued functions on the critical points of index `m` on the level `c` are, as an `R`-module,
+those on all critical points of index `m`: the two index sets are matched by
+`Equiv.subtypeSubtypeEquivSubtype`. For a self-indexing
 function, `h` is `TauCeti.apply_eq_of_manifoldMorseIndex_eq`. -/
 def levelIndexFinsuppEquiv :
     ({x : {x : criticalPoints I f // f x = c} // manifoldMorseIndex I f (x : M) = m} →₀ N) ≃ₗ[R]
@@ -224,10 +225,8 @@ vector of the same point. -/
 theorem levelIndexFinsuppEquiv_single
     (p : {x : {x : criticalPoints I f // f x = c} // manifoldMorseIndex I f (x : M) = m}) (a : N) :
     levelIndexFinsuppEquiv R N h (Finsupp.single p a) =
-      Finsupp.single ⟨p.val.val, p.property⟩ a := by
-  ext q
-  classical
-  simp only [levelIndexFinsuppEquiv_apply, Finsupp.single_apply, Subtype.ext_iff]
+      Finsupp.single ⟨p.val.val, p.property⟩ a :=
+  Finsupp.domLCongr_single _ _ _
 
 /-- The inverse of `TauCeti.levelIndexFinsuppEquiv` sends the basis vector of a critical point to
 the basis vector of the same point. -/
@@ -235,10 +234,8 @@ the basis vector of the same point. -/
 theorem levelIndexFinsuppEquiv_symm_single
     (p : {x : criticalPoints I f // manifoldMorseIndex I f (x : M) = m}) (a : N) :
     (levelIndexFinsuppEquiv R N h).symm (Finsupp.single p a) =
-      Finsupp.single ⟨⟨p.val, h _ p.val.property p.property⟩, p.property⟩ a := by
-  ext q
-  classical
-  simp only [levelIndexFinsuppEquiv_symm_apply, Finsupp.single_apply, Subtype.ext_iff]
+      Finsupp.single ⟨⟨p.val, h _ p.val.property p.property⟩, p.property⟩ a :=
+  Finsupp.domLCongr_single _ _ _
 
 end LevelIndex
 
