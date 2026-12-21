@@ -40,7 +40,11 @@ intertwines the source endomorphisms, it is composed with that differential
 
 `SymplecticGeometry.inhomogeneousCauchyRiemannDeriv j J ν u ξ x` adds to it the derivative of
 `ν x` at `u x` in the direction `ξ x`, for an inhomogeneous term `ν : U → V → (U →L[ℝ] V)` in
-coordinates: it linearizes the inhomogeneous equation `J(u) ∘ CR(u) / 2 + ν(·, u) = 0`. At a
+coordinates: it linearizes the inhomogeneous equation `J(u) ∘ CR(u) / 2 + ν(·, u) = 0`
+(`SymplecticGeometry.fderiv_inv_two_smul_comp_cauchyRiemannOperator_add`). It is real-linear in
+differentiable directions, and depends only on the germs of the direction
+(`Filter.EventuallyEq.inhomogeneousCauchyRiemannDeriv_eq`) and of the map
+(`Filter.EventuallyEq.inhomogeneousCauchyRiemannDeriv_eq_of_map`). At a
 solution, the change of `ν` under a target map cancels the second-derivative term above, so it is
 carried by `dΦ` (`SymplecticGeometry.inhomogeneousCauchyRiemannDeriv_comp`). Under a source map
 it is composed with the differential, at every point
@@ -265,7 +269,7 @@ end Source
 `J(u) ∘ (du ∘ j - J(u) ∘ du) / 2 + ν(·, u) = 0`, for an inhomogeneous term
 `ν : U → V → (U →L[ℝ] V)` in coordinates: at `x`, in the direction `ξ`, it is
 `normalizedCauchyRiemannDeriv j J u ξ x` plus the derivative of `ν x` at `u x` in the direction
-`ξ x`. -/
+`ξ x` (`fderiv_inv_two_smul_comp_cauchyRiemannOperator_add`). -/
 def inhomogeneousCauchyRiemannDeriv (j : U →L[ℝ] U) (J : V → V →L[ℝ] V)
     (ν : U → V → U →L[ℝ] V) (u ξ : U → V) (x : U) : U →L[ℝ] V :=
   normalizedCauchyRiemannDeriv j J u ξ x + fderiv ℝ (ν x) (u x) (ξ x)
@@ -295,6 +299,7 @@ theorem inhomogeneousCauchyRiemannDeriv_zero (j : U →L[ℝ] U) (J : V → V �
     Pi.zero_apply, zero_apply, add_zero]
 
 /-- `inhomogeneousCauchyRiemannDeriv` is additive in differentiable directions. -/
+@[simp]
 theorem inhomogeneousCauchyRiemannDeriv_add (j : U →L[ℝ] U) (J : V → V →L[ℝ] V)
     (ν : U → V → U →L[ℝ] V) (u ξ η : U → V) (x : U) (hξ : DifferentiableAt ℝ ξ x)
     (hη : DifferentiableAt ℝ η x) :
@@ -307,6 +312,7 @@ theorem inhomogeneousCauchyRiemannDeriv_add (j : U →L[ℝ] U) (J : V → V →
   abel
 
 /-- `inhomogeneousCauchyRiemannDeriv` respects real multiples of the direction. -/
+@[simp]
 theorem inhomogeneousCauchyRiemannDeriv_smul (j : U →L[ℝ] U) (J : V → V →L[ℝ] V)
     (ν : U → V → U →L[ℝ] V) (u ξ : U → V) (x : U) (c : ℝ) :
     inhomogeneousCauchyRiemannDeriv j J ν u (c • ξ) x =
@@ -321,6 +327,41 @@ theorem _root_.Filter.EventuallyEq.inhomogeneousCauchyRiemannDeriv_eq {j : U →
     inhomogeneousCauchyRiemannDeriv j J ν u ξ x = inhomogeneousCauchyRiemannDeriv j J ν u η x := by
   rw [inhomogeneousCauchyRiemannDeriv_def, inhomogeneousCauchyRiemannDeriv_def,
     h.normalizedCauchyRiemannDeriv_eq, h.self_of_nhds]
+
+/-- `inhomogeneousCauchyRiemannDeriv` at `x` depends only on the germ of the map at `x`. -/
+theorem _root_.Filter.EventuallyEq.inhomogeneousCauchyRiemannDeriv_eq_of_map {j : U →L[ℝ] U}
+    {J : V → V →L[ℝ] V} {ν : U → V → U →L[ℝ] V} {u u' : U → V} {x : U} (h : u =ᶠ[𝓝 x] u')
+    (ξ : U → V) :
+    inhomogeneousCauchyRiemannDeriv j J ν u ξ x = inhomogeneousCauchyRiemannDeriv j J ν u' ξ x := by
+  rw [inhomogeneousCauchyRiemannDeriv_def, inhomogeneousCauchyRiemannDeriv_def,
+    h.normalizedCauchyRiemannDeriv_eq_of_map, h.self_of_nhds]
+
+/-- **The derivative of the inhomogeneous Cauchy–Riemann expression along a family of maps.**
+For a family `u q` of maps `U → V`, jointly `C²` near `(p, x)`, a field `J` of endomorphisms
+differentiable at `u p x`, and an inhomogeneous term `ν` with `ν x` differentiable at `u p x`, the
+derivative at `p` in the direction `h` of `q ↦ J(u q x) ∘ CR(u q) x / 2 + ν x (u q x)` is
+`inhomogeneousCauchyRiemannDeriv` of `u p` in the direction `y ↦ ∂_h u q y` at `q = p`. -/
+theorem fderiv_inv_two_smul_comp_cauchyRiemannOperator_add (j : U →L[ℝ] U) (J : V → V →L[ℝ] V)
+    (ν : U → V → U →L[ℝ] V) (u : P → U → V) (p : P) (x : U)
+    (hu : ContDiffAt ℝ 2 (Function.uncurry u) (p, x)) (hJ : DifferentiableAt ℝ J (u p x))
+    (hν : DifferentiableAt ℝ (ν x) (u p x)) (h : P) :
+    fderiv ℝ (fun q ↦ (2⁻¹ : ℝ) • (J (u q x)).comp (cauchyRiemannOperator j J (u q) x) +
+        ν x (u q x)) p h =
+      inhomogeneousCauchyRiemannDeriv j J ν (u p) (fun y ↦ fderiv ℝ (u · y) p h) x := by
+  have hup : DifferentiableAt ℝ (u · x) p := by
+    exact (hu.differentiableAt (by norm_num)).comp p
+      (hasFDerivAt_prodMk_left (𝕜 := ℝ) p x).differentiableAt
+  have hJp : DifferentiableAt ℝ (Function.uncurry fun _ : P ↦ J) (p, u p x) :=
+    hJ.comp (p, u p x) differentiableAt_snd
+  have hcr := differentiableAt_cauchyRiemannOperator j (fun _ : P ↦ J) u p x hu hJp
+  have hJu : DifferentiableAt ℝ (fun q ↦ J (u q x)) p := hJ.comp p hup
+  have hs : DifferentiableAt ℝ
+      (fun q ↦ (2⁻¹ : ℝ) • (J (u q x)).comp (cauchyRiemannOperator j J (u q) x)) p :=
+    (hJu.clm_comp hcr).fun_const_smul _
+  have hνu : DifferentiableAt ℝ (fun q ↦ ν x (u q x)) p := hν.comp p hup
+  rw [fderiv_fun_add hs hνu, add_apply,
+    fderiv_inv_two_smul_comp_cauchyRiemannOperator j J u p x hu hJ h,
+    inhomogeneousCauchyRiemannDeriv_def, fderiv_fun_comp p hν hup, comp_apply]
 
 /-- **Change of target coordinates at a solution.** Let `Φ : V → W` be `C²` at `u x`, with `dΦ`
 intertwining `J` and `K` near `u x`, and let the inhomogeneous terms satisfy
