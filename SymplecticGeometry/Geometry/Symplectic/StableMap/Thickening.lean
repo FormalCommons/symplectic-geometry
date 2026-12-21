@@ -124,7 +124,10 @@ datum `α` (`ThickenedMap.isotropyToAuxiliaryAut`), so it is an automorphism of 
 `marking α`, and through `φ α` of a fibre of the chart of `α`, whose automorphisms form a
 stabilizer of the finite group of the chart (`CurveChart.finite_auxiliaryAut_fibre`). So
 forgetting all the data of a thickened map gives a map with finite automorphism group, as the
-footprint map to the thickened space of `∅` needs.
+footprint map to the thickened space of `∅` needs. The map `isotropyToAuxiliaryAut` is the case
+`x = y` of `ThickenedMap.markingIso`: an isomorphism `e` of the marked curves of thickened maps
+`x` and `y` with `y.u ∘ e = x.u` is an isomorphism from the curve marked by `x.marking α` to the
+curve marked by `y.marking α`.
 
 ## References
 
@@ -443,6 +446,11 @@ theorem pullback_trans (α : Datum I M g n) (e : α.E) {ι' Flag' : Type*} {X' :
   ext v
   exact α.pullback_trans_apply e φ ψ u z v
 
+/-- Following an arrow `f` by the `eqToHom` of `b = b'` does not change the pullback along it. -/
+theorem pullback_comp_eqToHom (α : Datum I M g n) (e : α.E) {b b' : α.chart.B} (h : b = b') {D}
+    (f : D ⟶ α.chart.fibre b) (u) (z) : α.pullback e (f ≫ eqToHom (congrArg α.chart.fibre h)) u z =
+      α.pullback e f u z := by subst h; rw [eqToHom_refl, Category.comp_id]
+
 /-- **The pullback of the perturbation is invariant under the group of the datum**: for `γ` in
 the group of the chart, the pullback of `α.ρ γ e` along `φ` followed by the isomorphism
 `α.chart.fibreIso γ b` from the fibre over `b` to the fibre over `γ • b` is the pullback of `e`
@@ -662,10 +670,7 @@ keeps the set of points sent into the divisor of `α`, the extra marks of `x.mar
 permutes them. -/
 def isotropyToAuxiliaryAut (x : ThickenedMap Jfam β A) (α : A) :
     AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.curve.marking x.u →* AuxiliaryAut 𝓘(ℂ) ∞ (x.marking α) where
-  toFun e := AuxiliaryIso.ofImageRangeEq e.val.toIso
-    (fun a ↦ by rw [x.marking_point_inl, AuxiliaryIso.coe_toIso, AuxiliaryIso.apply_inl])
-    (by rw [x.range_marking_point_inr, AuxiliaryIso.coe_toIso,
-      image_transversePoints_of_mem_isotropy e.property])
+  toFun e := x.markingIso e.val (funext (AuxiliaryAut.mem_isotropy_iff_forall.mp e.property)) α
   map_one' := AuxiliaryIso.ext fun w ↦ by simp
   map_mul' _ _ := AuxiliaryIso.ext fun w ↦ by simp [AuxiliaryAut.mul_apply]
 
@@ -674,7 +679,7 @@ def isotropyToAuxiliaryAut (x : ThickenedMap Jfam β A) (α : A) :
 theorem coe_isotropyToAuxiliaryAut (x : ThickenedMap Jfam β A) (α : A)
     (e : AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.curve.marking x.u) :
     ⇑(x.isotropyToAuxiliaryAut α e) = ⇑e.val :=
-  AuxiliaryIso.coe_ofImageRangeEq ..
+  coe_markingIso _ (funext (AuxiliaryAut.mem_isotropy_iff_forall.mp e.property)) α
 
 /-- Distinct automorphisms intertwining the map stay distinct as automorphisms of the curve marked
 by `x.marking α`. -/
