@@ -20,6 +20,9 @@ import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.SupRange
 import TauCeti.Geometry.Manifold.MFDeriv.Coincidence
 import TauCeti.Geometry.Manifold.ContMDiff.Sigma
+import TauCeti.Geometry.Manifold.ModelTransport.Interior
+import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Sum
 
 /-!
 # Stable maps, their moduli set, and divisors
@@ -75,7 +78,14 @@ submanifold, possibly with boundary: a set and its boundary that are the image o
 embedding of a compact manifold, of dimension `dim M - 2` if it is nonempty, and the image of
 that manifold's boundary. The embedding is asked to exist and is not part of the data. The empty
 set is a divisor of every `M` (`∅ : SymplecticGeometry.StableMap.Divisor I M`), of dimension zero
-included.
+included. When `M` is Hausdorff and modelled on a finite-dimensional space without boundary, two
+disjoint divisors without boundary have a union (`SymplecticGeometry.StableMap.Divisor.union`):
+their parametrizing manifolds, re-modelled on the model vector space of one of them (Tau Ceti's
+`TauCeti.BoundarylessModel`, then `SymplecticGeometry.Remodel` along a linear isomorphism), have
+a disjoint sum, which the two embeddings together embed (`Manifold.IsSmoothEmbedding.sumElim`).
+Near a point of one of the two divisors the union is that divisor, so a map is transverse to the
+union exactly when it is transverse to both
+(`SymplecticGeometry.StableMap.isTransverse_union_iff`).
 
 A map `u` out of the normalization of a marked nodal curve is **transverse** to `D`
 (`SymplecticGeometry.StableMap.IsTransverse`, Pardon's Definition 9.2.2) when it misses the
@@ -123,6 +133,8 @@ in that universe; every curve of the source is isomorphic to one of them.
   their parametrizations `SymplecticGeometry.StableMap.Divisor.Parametrization` and the divisor
   `SymplecticGeometry.StableMap.Divisor.Parametrization.toDivisor` that one realizes.
 * The empty divisor `∅ : SymplecticGeometry.StableMap.Divisor I M`, which exists for every `M`.
+* `SymplecticGeometry.StableMap.Divisor.union`: the union of two disjoint divisors without
+  boundary.
 * `SymplecticGeometry.StableMap.IsTransverse m u D`: transversality of a map to a divisor.
 * `SymplecticGeometry.StableMap.transversePoints u D`: the points that `u` sends into `D`.
 * `SymplecticGeometry.StableMap.IsTransverse.mfderivEquivQuotient`: at a point sent into a divisor,
@@ -147,6 +159,13 @@ in that universe; every curve of the source is isomorphic to one of them.
   checked on any one of its parametrizations.
 * `SymplecticGeometry.StableMap.Divisor.Parametrization.boundary_toDivisor_eq_empty_iff`: the
   divisor of a parametrization has empty boundary exactly when the parametrizing manifold has none.
+* `SymplecticGeometry.StableMap.Divisor.exists_carrier_eq_biUnion`: finitely many pairwise
+  disjoint divisors without boundary have a union.
+* `SymplecticGeometry.StableMap.isTransverse_union_iff`,
+  `SymplecticGeometry.StableMap.IsTransverse.union`:
+  transversality to a union of two disjoint divisors without boundary.
+* `SymplecticGeometry.StableMap.isTransverse_iff_of_carrier_eq_biUnion`: transversality to a
+  union of finitely many pairwise disjoint divisors without boundary.
 * `SymplecticGeometry.StableMap.finite_transversePoints`: a continuous map from a curve with
   finitely many compact components that is transverse to a divisor meets it in finitely many
   points.
@@ -849,7 +868,228 @@ theorem coe_transversePointsEquivOfHom_apply (f : p ⟶ q) (z : transversePoints
 
 end MapGroupoid
 
+/-! ### Tangent images of a parametrization of a disjoint union -/
+
+section DisjointUnion
+
+variable [T2Space M] {D₁ D₂ : Divisor I M}
+
+/-- At a point of `D₁`, a parametrization of `D₁` and a parametrization of the union of the
+carriers of `D₁` and of a disjoint divisor `D₂` have the same tangent image: near that point, the
+union is `D₁`. -/
+theorem Divisor.range_mfderiv_eq_of_range_eq_union_left (h : Disjoint D₁.carrier D₂.carrier)
+    {p r : Divisor.Parametrization I M} (hp : range p.ι = D₁.carrier)
+    (hr : range r.ι = D₁.carrier ∪ D₂.carrier) {y : p.N} {y' : r.N} (hy : p.ι y = r.ι y') :
+    (mfderiv p.J I p.ι y).range = (mfderiv r.J I r.ι y').range :=
+  p.ι.isSmoothEmbedding.range_mfderiv_eq_of_range_eq_inter r.ι.isSmoothEmbedding
+    D₂.isCompact_carrier.isClosed.isOpen_compl
+    (by rw [hp, hr, union_inter_distrib_right, inter_compl_self, union_empty,
+      inter_eq_left.2 h.subset_compl_right]) (by simp) hy
+
+/-- At a point of `D₂`, a parametrization of `D₂` and a parametrization of the union of the
+carriers of a disjoint divisor `D₁` and of `D₂` have the same tangent image. -/
+theorem Divisor.range_mfderiv_eq_of_range_eq_union_right (h : Disjoint D₁.carrier D₂.carrier)
+    {p r : Divisor.Parametrization I M} (hp : range p.ι = D₂.carrier)
+    (hr : range r.ι = D₁.carrier ∪ D₂.carrier) {y : p.N} {y' : r.N} (hy : p.ι y = r.ι y') :
+    (mfderiv p.J I p.ι y).range = (mfderiv r.J I r.ι y').range :=
+  range_mfderiv_eq_of_range_eq_union_left h.symm hp (hr.trans (union_comm _ _)) hy
+
+end DisjointUnion
+
 end Divisors
+
+/-! ### Unions of disjoint divisors without boundary -/
+
+section DivisorUnion
+
+variable [I.Boundaryless] [FiniteDimensional ℝ E] [T2Space M]
+
+/-- **Two disjoint parametrizations by manifolds without boundary parametrize their union.** If
+`M` is Hausdorff and modelled on a finite-dimensional space without boundary, and `p` and `q`
+parametrize disjoint images by manifolds without boundary, some parametrization by a manifold
+without boundary has image the union of the two. It is the disjoint sum of the two parametrizing
+manifolds, both re-modelled on the vector space `p.F` (Tau Ceti's
+`TauCeti.BoundarylessModel`, and `SymplecticGeometry.Remodel` along a linear isomorphism of the
+models, which have the same dimension when both manifolds are nonempty); if one of them is empty,
+the other parametrization does. -/
+theorem Divisor.Parametrization.exists_range_eq_union
+    (p q : Divisor.Parametrization I M)
+    [BoundarylessManifold p.J p.N] [BoundarylessManifold q.J q.N]
+    (h : Disjoint (range p.ι) (range q.ι)) :
+    ∃ r : Divisor.Parametrization I M,
+      range r.ι = range p.ι ∪ range q.ι ∧ BoundarylessManifold r.J r.N := by
+  rcases isEmpty_or_nonempty p.N with hp | ⟨⟨y₁⟩⟩
+  · exact ⟨q, by rw [range_eq_empty (⇑p.ι), empty_union], ‹_›⟩
+  rcases isEmpty_or_nonempty q.N with hq | ⟨⟨y₂⟩⟩
+  · exact ⟨p, by rw [range_eq_empty (⇑q.ι), union_empty], ‹_›⟩
+  have hpq : finrank ℝ q.F = finrank ℝ p.F := by
+    have := p.finrank_add_two ⟨y₁⟩
+    have := q.finrank_add_two ⟨y₂⟩
+    omega
+  let e : q.F ≃L[ℝ] p.F := .ofFinrankEq hpq
+  have : IsManifold p.J 1 p.N := .of_le (n := ∞) (by simp)
+  have : IsManifold q.J 1 q.N := .of_le (n := ∞) (by simp)
+  let _ := BoundarylessModel.interiorChartedSpace p.J (M := p.N)
+  let _ := BoundarylessModel.interiorChartedSpace q.J (M := q.N)
+  let d₁ : BoundarylessModel p.J p.N ≃ₘ^∞⟮𝓘(ℝ, p.F), p.J⟯ p.N :=
+    (BoundarylessModel.interiorDiffeomorph p.J ∞).symm
+  let d₂ : Remodel e.toDiffeomorph (BoundarylessModel q.J q.N) ≃ₘ^∞⟮𝓘(ℝ, p.F), q.J⟯ q.N :=
+    ((BoundarylessModel.interiorDiffeomorph q.J ∞).trans
+      (remodelDiffeomorph e.toDiffeomorph _)).symm
+  have h₁ := isSmoothEmbedding_comp_diffeomorph_of_boundaryless d₁ (by simp) p.ι.isSmoothEmbedding
+  have h₂ := isSmoothEmbedding_comp_diffeomorph_of_boundaryless d₂ (by simp) q.ι.isSmoothEmbedding
+  have hr₁ : range (p.ι ∘ d₁) = range p.ι := d₁.surjective.range_comp _
+  have hr₂ : range (q.ι ∘ d₂) = range q.ι := d₂.surjective.range_comp _
+  refine ⟨{ F := p.F
+            G := p.F
+            N := BoundarylessModel p.J p.N ⊕ Remodel e.toDiffeomorph (BoundarylessModel q.J q.N)
+            J := 𝓘(ℝ, p.F)
+            ι := .ofIsSmoothEmbedding _ (h₁.sumElim h₂
+              (hr₁ ▸ (isCompact_range (map_continuous p.ι)).isClosed)
+              (hr₂ ▸ (isCompact_range (map_continuous q.ι)).isClosed) (hr₁ ▸ hr₂ ▸ h))
+            finrank_add_two := fun _ ↦ p.finrank_add_two ⟨y₁⟩ }, ?_, ?_⟩
+  · rw [TauCeti.SmoothEmbedding.coe_ofIsSmoothEmbedding, Sum.elim_range, hr₁, hr₂]
+  · exact inferInstanceAs (BoundarylessManifold 𝓘(ℝ, p.F) (_ ⊕ _))
+
+/-- **The union of two disjoint divisors without boundary**, a divisor without boundary, when `M`
+is Hausdorff and modelled on a finite-dimensional space without boundary. Divisors with boundary
+are not covered: their parametrizing manifolds need not have a common model. -/
+def Divisor.union (D₁ D₂ : Divisor I M) (h₁ : D₁.boundary = ∅) (h₂ : D₂.boundary = ∅)
+    (h : Disjoint D₁.carrier D₂.carrier) : Divisor I M where
+  carrier := D₁.carrier ∪ D₂.carrier
+  boundary := ∅
+  exists_parametrization := by
+    obtain ⟨p, hpc, hpb⟩ := D₁.exists_parametrization
+    obtain ⟨q, hqc, hqb⟩ := D₂.exists_parametrization
+    have : BoundarylessManifold p.J p.N :=
+      p.boundary_toDivisor_eq_empty_iff.1 (p.boundary_toDivisor.trans (hpb.trans h₁))
+    have : BoundarylessManifold q.J q.N :=
+      q.boundary_toDivisor_eq_empty_iff.1 (q.boundary_toDivisor.trans (hqb.trans h₂))
+    obtain ⟨r, hr, _⟩ := p.exists_range_eq_union q (hpc ▸ hqc ▸ h)
+    exact ⟨r, hr.trans (by rw [hpc, hqc]), r.boundary_toDivisor.symm.trans
+      r.boundary_toDivisor_eq_empty⟩
+
+namespace Divisor
+
+variable {D₁ D₂ : Divisor I M} {h₁ : D₁.boundary = ∅} {h₂ : D₂.boundary = ∅}
+  {h : Disjoint D₁.carrier D₂.carrier}
+
+@[simp]
+theorem carrier_union : (D₁.union D₂ h₁ h₂ h).carrier = D₁.carrier ∪ D₂.carrier :=
+  (rfl)
+
+@[simp]
+theorem boundary_union : (D₁.union D₂ h₁ h₂ h).boundary = ∅ :=
+  (rfl)
+
+/-- The union of two disjoint divisors without boundary does not depend on their order. -/
+theorem union_comm : D₁.union D₂ h₁ h₂ h = D₂.union D₁ h₂ h₁ h.symm := by
+  ext1 <;> simp [Set.union_comm]
+
+/-- **Finitely many pairwise disjoint divisors without boundary have a union**: a divisor without
+boundary whose carrier is the union of their carriers. -/
+theorem exists_carrier_eq_biUnion {α : Type*} (s : Finset α) (D : α → Divisor I M)
+    (hb : ∀ i ∈ s, (D i).boundary = ∅) (hd : (s : Set α).PairwiseDisjoint fun i ↦ (D i).carrier) :
+    ∃ D' : Divisor I M, D'.carrier = ⋃ i ∈ s, (D i).carrier ∧ D'.boundary = ∅ := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => exact ⟨∅, by simp, boundary_empty⟩
+  | insert a s ha ih =>
+    obtain ⟨D', hc, hb'⟩ := ih (fun i hi ↦ hb i (Finset.mem_insert_of_mem hi))
+      (hd.subset (by simp))
+    refine ⟨(D a).union D' (hb a (Finset.mem_insert_self a s)) hb' ?_, ?_, boundary_union⟩
+    · rw [hc, disjoint_iUnion₂_right]
+      exact fun i hi ↦ hd (by simp) (by simp [hi]) (ne_of_mem_of_not_mem hi ha).symm
+    · rw [carrier_union, hc, Finset.set_biUnion_insert]
+
+end Divisor
+
+/-! ### Transversality to a union of divisors -/
+
+variable {ι Flag L : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
+  [∀ i, ChartedSpace ℂ (X i)] {d : FlagPairData ι Flag X} {m : Marking d L}
+  {u : (Σ i, X i) → M} {D₁ D₂ : Divisor I M}
+  {h₁ : D₁.boundary = ∅} {h₂ : D₂.boundary = ∅} {h : Disjoint D₁.carrier D₂.carrier}
+
+/-- The points sent into a union of disjoint divisors are those sent into one of them. -/
+@[simp]
+theorem transversePoints_union {α : Type*} (u : α → M) :
+    transversePoints u (D₁.union D₂ h₁ h₂ h) = transversePoints u D₁ ∪ transversePoints u D₂ :=
+  preimage_union
+
+/-- **A map transverse to the union of two disjoint divisors without boundary is transverse to
+the first.** -/
+theorem IsTransverse.of_union_left (ht : IsTransverse m u (D₁.union D₂ h₁ h₂ h)) :
+    IsTransverse m u D₁ where
+  notMem_boundary z hz := (h₁ ▸ hz : u z ∈ (∅ : Set M))
+  notMem_flagPointSet_union_range z hz :=
+    ht.notMem_flagPointSet_union_range z (by rw [Divisor.carrier_union]; exact Or.inl hz)
+  range_mfderiv_sup_range_mfderiv z p hp y hy := by
+    obtain ⟨r, hr, -⟩ := (D₁.union D₂ h₁ h₂ h).exists_parametrization
+    obtain ⟨y', hy'⟩ : u z ∈ range r.ι :=
+      hr.trans Divisor.carrier_union ▸ Or.inl (hp ▸ hy ▸ mem_range_self y)
+    rw [Divisor.range_mfderiv_eq_of_range_eq_union_left h hp hr (hy.trans hy'.symm)]
+    exact ht.range_mfderiv_sup_range_mfderiv z r hr y' hy'
+
+/-- **A map transverse to the union of two disjoint divisors without boundary is transverse to
+the second.** -/
+theorem IsTransverse.of_union_right (ht : IsTransverse m u (D₁.union D₂ h₁ h₂ h)) :
+    IsTransverse m u D₂ := by
+  rw [Divisor.union_comm] at ht
+  exact ht.of_union_left
+
+/-- **A map transverse to two disjoint divisors without boundary is transverse to their
+union.** -/
+theorem IsTransverse.union (ht₁ : IsTransverse m u D₁) (ht₂ : IsTransverse m u D₂) :
+    IsTransverse m u (D₁.union D₂ h₁ h₂ h) where
+  notMem_boundary z := by simp
+  notMem_flagPointSet_union_range z hz := by
+    rw [Divisor.carrier_union] at hz
+    exact hz.elim (ht₁.notMem_flagPointSet_union_range z) (ht₂.notMem_flagPointSet_union_range z)
+  range_mfderiv_sup_range_mfderiv z r hr y' hy' := by
+    rcases (hy' ▸ hr.trans Divisor.carrier_union ▸ mem_range_self y' :
+      u z ∈ D₁.carrier ∪ D₂.carrier) with hz | hz
+    · obtain ⟨p, hp, -⟩ := D₁.exists_parametrization
+      obtain ⟨y, hy⟩ : u z ∈ range p.ι := hp ▸ hz
+      rw [← Divisor.range_mfderiv_eq_of_range_eq_union_left h hp hr (hy.trans hy'.symm)]
+      exact ht₁.range_mfderiv_sup_range_mfderiv z p hp y hy
+    · obtain ⟨p, hp, -⟩ := D₂.exists_parametrization
+      obtain ⟨y, hy⟩ : u z ∈ range p.ι := hp ▸ hz
+      rw [← Divisor.range_mfderiv_eq_of_range_eq_union_right h hp hr (hy.trans hy'.symm)]
+      exact ht₂.range_mfderiv_sup_range_mfderiv z p hp y hy
+
+/-- **A map is transverse to a union of disjoint divisors without boundary exactly when it is
+transverse to each of them.** -/
+theorem isTransverse_union_iff :
+    IsTransverse m u (D₁.union D₂ h₁ h₂ h) ↔ IsTransverse m u D₁ ∧ IsTransverse m u D₂ :=
+  ⟨fun ht ↦ ⟨ht.of_union_left, ht.of_union_right⟩, fun ⟨ht₁, ht₂⟩ ↦ ht₁.union ht₂⟩
+
+/-- **A map is transverse to a union of finitely many pairwise disjoint divisors without boundary
+exactly when it is transverse to each of them.** The union is any divisor `D'` without boundary
+whose carrier is the union of their carriers, such as the one that
+`SymplecticGeometry.StableMap.Divisor.exists_carrier_eq_biUnion` gives. -/
+theorem isTransverse_iff_of_carrier_eq_biUnion {α : Type*} {s : Finset α} {D : α → Divisor I M}
+    (hb : ∀ i ∈ s, (D i).boundary = ∅) (hd : (s : Set α).PairwiseDisjoint fun i ↦ (D i).carrier)
+    {D' : Divisor I M} (hc : D'.carrier = ⋃ i ∈ s, (D i).carrier) (hb' : D'.boundary = ∅) :
+    IsTransverse m u D' ↔ ∀ i ∈ s, IsTransverse m u (D i) := by
+  classical
+  induction s using Finset.induction_on generalizing D' with
+  | empty =>
+    rw [(Divisor.carrier_eq_empty_iff D').1 (by simpa using hc)]
+    simp
+  | insert a s ha ih =>
+    have hb₀ : ∀ i ∈ s, (D i).boundary = ∅ := fun i hi ↦ hb i (Finset.mem_insert_of_mem hi)
+    have hd₀ := hd.subset (Finset.coe_subset.2 (Finset.subset_insert a s))
+    obtain ⟨D'', hc'', hb''⟩ := Divisor.exists_carrier_eq_biUnion s D hb₀ hd₀
+    have hdis : Disjoint (D a).carrier D''.carrier := by
+      rw [hc'', disjoint_iUnion₂_right]
+      exact fun i hi ↦ hd (by simp) (by simp [hi]) (ne_of_mem_of_not_mem hi ha).symm
+    have hD' : D' = (D a).union D'' (hb a (Finset.mem_insert_self a s)) hb'' hdis :=
+      Divisor.ext (by rw [hc, Divisor.carrier_union, hc'', Finset.set_biUnion_insert])
+        (by rw [hb', Divisor.boundary_union])
+    rw [hD', isTransverse_union_iff, ih hb₀ hd₀ hc'' hb'', Finset.forall_mem_insert]
+
+end DivisorUnion
 
 end StableMap
 

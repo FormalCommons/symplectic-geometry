@@ -5,7 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 
 /-!
@@ -51,6 +53,8 @@ embedding at a point depends only on the image of the embedding.
   transport of an embedding by `φ⁻¹` gives back the embedding.
 * `Manifold.IsSmoothEmbedding.range_mfderiv_eq_of_range_eq`: two smooth embeddings with the same
   image have differentials with the same range at points with the same value.
+* `Manifold.IsSmoothEmbedding.range_mfderiv_eq_of_range_eq_inter`: the same when the image of one
+  embedding is the part of the image of the other in an open set.
 
 ## Main definitions
 
@@ -259,6 +263,25 @@ theorem _root_.Manifold.IsSmoothEmbedding.range_mfderiv_eq_of_range_eq
   obtain ⟨e, he⟩ := hf.exists_diffeomorph_of_range_eq hg h
   have hy : e x = y := hg.isEmbedding.injective ((he x).trans hxy)
   rw [← show g ∘ e = f from funext he, (e.isLocalDiffeomorph x).range_mfderiv_comp hn, hy]
+
+/-- **Tangent images of a smooth embedding depend only on its image near the point.** If
+`f : M → N` and `g : P → N` are `C^n` smooth embeddings, `n ≠ 0`, and the image of `f` is the part
+of that of `g` in an open set `V`, then at points with `f x = g y` the differentials of `f` and `g`
+have the same range. -/
+theorem _root_.Manifold.IsSmoothEmbedding.range_mfderiv_eq_of_range_eq_inter [IsManifold I' n P]
+    (hf : IsSmoothEmbedding I J n f) (hg : IsSmoothEmbedding I' J n g) {V : Set N} (hV : IsOpen V)
+    (h : range f = range g ∩ V) (hn : n ≠ 0) {x : M} {y : P} (hxy : f x = g y) :
+    (mfderiv I J f x).range = (mfderiv I' J g y).range := by
+  have hy : y ∈ g ⁻¹' V := by
+    rw [mem_preimage, ← hxy]
+    exact (h ▸ mem_range_self x : f x ∈ range g ∩ V).2
+  let U : TopologicalSpace.Opens P := ⟨g ⁻¹' V, hV.preimage hg.contMDiff.continuous⟩
+  have hU : range (g ∘ (Subtype.val : U → P)) = range g ∩ V := by
+    rw [range_comp, Subtype.range_coe, ← image_preimage_eq_range_inter]
+    exact congrArg (g '' ·) TopologicalSpace.Opens.coe_mk
+  rw [hf.range_mfderiv_eq_of_range_eq (hg.comp_subtypeVal U) (h.trans hU.symm) hn
+    (y := ⟨y, hy⟩) hxy,
+    (isLocalDiffeomorph_subtype_val (I := I') (n := n) ⟨y, hy⟩).range_mfderiv_comp hn]
 
 end RangeEq
 
