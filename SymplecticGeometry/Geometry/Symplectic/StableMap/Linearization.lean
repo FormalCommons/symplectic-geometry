@@ -1035,6 +1035,27 @@ theorem linearization_eq_add [I.Boundaryless] (η : Perturbation C E J) (hu : Is
     (differentiableAt_sectionInChart_delbar J (hu.contMDiffAt i (0, x)))
     (η.differentiableAt_sectionInChart u e _ hu he)]
 
+/-- **Perturbation terms with the same derivative have the same vertical linearization**: along a
+smooth family `t ↦ (u t, e t)`, if the derivatives at `t = 0` of the perturbation terms `η` and
+`η'` at `u t`, `z` and `e t` agree, so do their vertical linearizations at `z`. The derivative of
+`∂bar_J` in the chart need not exist, so the model of `M` may have a boundary. -/
+theorem linearization_eq_of_sectionDeriv_eq {η η' : Perturbation C E J} (hu : IsSmoothFamily I u)
+    (he : ContDiff ℝ ∞ e) {z : Σ i, C i}
+    (h : sectionDeriv u (fun t w ↦ η.toFun (u t) w (e t)) z =
+      sectionDeriv u (fun t w ↦ η'.toFun (u t) w (e t)) z) :
+    linearization η u e z = linearization η' u e z := by
+  have hc : ContinuousAt (fun t ↦ u t z) 0 := (hu.continuous z).continuousAt
+  have hd := η.differentiableAt_sectionInChart u e z hu he
+  have hd' := η'.differentiableAt_sectionInChart u e z hu he
+  rw [sectionDeriv_eq_deriv_self hc, sectionDeriv_eq_deriv_self hc] at h
+  rw [linearization_def, linearization_def, sectionDeriv_eq_deriv_self hc,
+    sectionDeriv_eq_deriv_self hc, sectionInChart_add, sectionInChart_add]
+  -- Where the reading of `∂bar_J` has no derivative, neither sum has one.
+  by_cases hf : DifferentiableAt ℝ (sectionInChart (u 0 z) u (fun t w ↦ delbar J (u t) w) z) 0
+  · rw [deriv_fun_add hf hd, deriv_fun_add hf hd', h]
+  · rw [deriv_zero_of_not_differentiableAt (hd.fun_add_iff_left.not.mpr hf),
+      deriv_zero_of_not_differentiableAt (hd'.fun_add_iff_left.not.mpr hf)]
+
 /-- **The vertical linearization depends only on the first-order data.** Two smooth families
 `t ↦ (u t, e t)` and `t ↦ (u' t, e' t)` with `u 0 = u' 0`, `e 0 = e' 0`, the same variation
 `∂_t u t` at `t = 0` at every point of the normalization, and the same `∂_t e t` at `t = 0`, have
