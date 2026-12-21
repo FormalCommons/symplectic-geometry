@@ -176,7 +176,7 @@ theorem exists_mem_nhds_forall_apply_mem_of_le {q : M} (hqfix : ∀ t, φ t q = 
   -- The first time at which the orbit of `y` leaves the interior of `K`.
   set S := Icc 0 t ∩ {s | φ s y ∉ interior K}
   have hSc : IsClosed S := isClosed_Icc.inter
-    (isOpen_interior.isClosed_compl.preimage (φ.continuous continuous_id continuous_const))
+    (isOpen_interior.isClosed_compl.preimage (φ.continuous_eval_const _))
   have hSne : S.Nonempty := ⟨t, ⟨ht, le_rfl⟩, fun h ↦ hyK (interior_subset h)⟩
   have hSb : BddBelow S := ⟨0, fun s hs ↦ hs.1.1⟩
   have ht₁ := hSc.csInf_mem hSne hSb

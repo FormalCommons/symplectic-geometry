@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Orientation
+public import SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Orientation
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Suspension
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Boundary.FundamentalClass
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.Smooth
@@ -125,6 +126,7 @@ theorem localHomologyMap_interiorMap_localHomologyCross_toHomologicalOrientation
   set oS := o.interior
   -- The collar sign `(-1) ^ (m + 2)` and the Koszul sign `(-1) ^ (m + 1)` multiply to `-1`.
   have hsign := c.orientationSign_interiorMap o hk (y, t)
+  rw [← normalIioOpensOrientation_one] at hsign
   let _ : ChartedSpace (EuclideanSpace ℝ (Fin (m + 1)) × EuclideanSpace ℝ (Fin 1))
       ((𝓡∂ (m + 1 + 1)).boundary S × (𝓡∂ 1).interior (normalIioOpens 1)) :=
     prodChartedSpace _ _ _ _
