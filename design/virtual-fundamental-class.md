@@ -566,8 +566,7 @@ lines; the issues may move a declaration to the file of its topic.
    germ at `z` of the image of `s`, in $H_n(\partial M,\partial M\setminus z)$,
    is the inverse of `localHomologyCollarSuspensionIso` applied to the
    value of `s` at $p$ in $H_{n+1}(M,M\setminus p)$ (its germ at $p$ through
-   `orientationSheafInteriorStalkIso` and excision, as in
-   `orientationSheafRelBoundaryStalkIso`), by step 1's collar lemma.
+   `orientationSheafStalkIsoOfMemInterior`), by step 1's collar lemma.
 
 **The lemma on germs is stated through the collar suspension
 `TauCeti.IsCollar.localHomologyCollarSuspensionIso` of `Boundary/Triple.lean`,
