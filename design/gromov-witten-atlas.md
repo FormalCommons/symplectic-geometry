@@ -670,6 +670,7 @@ The thickening data and the thickened spaces. Imports `Basic.lean`,
   sections, on $\overline{\mathcal C}_\alpha\times M$, of the relative
   forms with values in `TM`, all real linear and not only antilinear ones,
   supported away from nodes and marks. Milestone line for $A^{\rm GW}$.
+  `Datum` and `Datum.pullback` are in `Thickening/Datum.lean`.
 - `ThickenedMap Jfam β I` for `I : Finset (Datum g n)`: Pardon's
   Definition 9.2.3. Its curve and map are an object of the map groupoid
   with marks `Fin n` and `R = Empty`, as for stable maps. For each
@@ -899,8 +900,8 @@ In order; each names what it waits for.
 5. `DomainCurve.lean`: `forgetStabilize` and the last clause of
    `DeligneMumfordHypothesis`, with `AuxiliaryMarkedCurve.stabilize` in
    `NodalGluing/ContractionStep.lean`. Waits for 4.
-6. `Thickening.lean`: `Datum`, thickened maps and spaces with their
-   topology, actions, Kuranishi and footprint maps. Waits for 2, for
+6. `Thickening.lean` and `Thickening/Datum.lean`: `Datum`, thickened maps
+   and spaces with their topology, actions, Kuranishi and footprint maps. Waits for 2, for
    `delbar`, and 4, for the charts.
 6a. `DeligneMumford.lean`: `CurveChart.Unfolding`, the theorem
     `CurveChart.unfolding_eventuallyEq` and `CurveChart.HasUnfoldings`,
