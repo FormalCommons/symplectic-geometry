@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.KSheaf
 public import TauCeti.Topology.Sheaves.KSheaf.Pullback
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
 import SymplecticGeometry.LinearAlgebra.TensorProduct.Invertible
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 import TauCeti.Topology.Sheaves.KSheaf.ToPresheaf
@@ -204,32 +205,21 @@ theorem orientationLineCrossKPresheafHom_app_singleton_apply (y : Y)
 an isomorphism. -/
 theorem isIso_orientationLineCrossKPresheafHom_app_singleton [T1Space Y] (y : Y) :
     IsIso ((orientationLineCrossKPresheafHom k F Y a).app (op {y})) := by
-  -- The restriction from `(0, y)` to the equal set `z({y})` is bijective, with inverse the
-  -- restriction back.
-  have h₁ : zeroSectionProd F Y '' {y} ⊆ {((0 : F), y)} := by
+  -- The restriction from `(0, y)` to the equal set `z({y})` is an isomorphism.
+  have h : zeroSectionProd F Y '' {y} = {((0 : F), y)} := by
     rw [image_singleton, zeroSectionProd_apply]
-  have h₂ : {((0 : F), y)} ⊆ zeroSectionProd F Y '' {y} := by
-    rw [image_singleton, zeroSectionProd_apply]
-  let r : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) {((0 : F), y)}
-      (finrank ℝ F + a) ≅
-      localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) (zeroSectionProd F Y '' {y})
-        (finrank ℝ F + a) :=
-    { hom := localHomologyRestriction (ModuleCat.of k k) h₁ (finrank ℝ F + a)
-      inv := localHomologyRestriction (ModuleCat.of k k) h₂ (finrank ℝ F + a)
-      hom_inv_id := (localHomologyRestriction_comp _ _ _ _).trans
-        (localHomologyRestriction_refl _ _ _)
-      inv_hom_id := (localHomologyRestriction_comp _ _ _ _).trans
-        (localHomologyRestriction_refl _ _ _) }
+  let r := localHomologyRestrictionIso (ModuleCat.of k k) h (finrank ℝ F + a)
   -- The component sends `u` to `l ↦ g (l ⊗ u)`, which is bijective in `u` because `L` is
   -- invertible and `g` is an equivalence.
   let g := orientationLineCrossEquiv k F y a ≪≫ₗ r.toLinearEquiv
   have hg (u : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y} : Set Y) a)
       (l : k ⊗[ℤ] orientationModule F) :
       (Module.Invertible.linearMapEquivOfEquivTensor g.symm).symm u l =
-        localHomologyRestriction (ModuleCat.of k k) h₁ (finrank ℝ F + a)
+        localHomologyRestriction (ModuleCat.of k k) h.subset (finrank ℝ F + a)
           (orientationLineCross k F y a (l ⊗ₜ u)) := by
     rw [Module.Invertible.linearMapEquivOfEquivTensor_symm_apply, LinearEquiv.symm_symm,
-      LinearEquiv.trans_apply, coe_orientationLineCrossEquiv, Iso.toLinearEquiv_apply]
+      LinearEquiv.trans_apply, coe_orientationLineCrossEquiv, Iso.toLinearEquiv_apply,
+      localHomologyRestrictionIso_hom]
   rw [ConcreteCategory.isIso_iff_bijective]
   have he : ⇑((orientationLineCrossKPresheafHom k F Y a).app (op {y})).hom =
       (ModuleCat.homLinearEquiv (S := k)).symm ∘
