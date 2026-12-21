@@ -11,6 +11,7 @@ import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ExitGraph
 import SymplecticGeometry.Topology.MetricSpace.Lipschitz
 import SymplecticGeometry.Topology.Homeomorph.GluingParameter
 import Mathlib.Algebra.Order.Archimedean.Basic
+import SymplecticGeometry.Analysis.SpecialFunctions.Log.ContinuousOn
 
 /-!
 # The one-box glued pair and its level transit time are Lipschitz in the transit time
@@ -480,7 +481,7 @@ theorem exists_homeomorph_exp_neg_of_mem_boxGluingPairs {X : Type*} [Topological
   -- The points with `τ > 0` are sent to glued pairs of transit time `-log τ ≥ T`.
   have hlog : ∀ x : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)), 0 < (x : ℝ × X).1 →
       T ≤ -Real.log (x : ℝ × X).1 := fun x hx ↦
-    le_neg.2 ((Real.log_le_iff_le_exp hx).2 x.property.1.2)
+    Real.le_neg_log_of_le_exp_neg hx x.property.1.2
   have hU : ∀ x : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)), 0 < (x : ℝ × X).1 →
       e x ∈ ⋃ p ∈ Q, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T₃) (γ p) (η p) := fun x hx ↦
     mem_biUnion x.property.2 (boxGluingPairs_mono
