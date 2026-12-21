@@ -62,9 +62,13 @@ theorems about a neighbourhood of a whole submanifold.
   (`Geometry/Symplectic/Lagrangian/Embedding/Symplectic/Normal.lean`); and the
   splitting `HasSymplecticTangentImages.isCompl` (`.../SymplecticTangent.lean`).
 - **Tubular neighbourhoods.** `TauCeti.SmoothEmbedding.exists_diffeomorph_normalBundle_subset`
-  (`Geometry/Manifold/TubularNeighborhood/Existence.lean`) controls nothing
-  about the derivative along the zero section. The Riemannian normal
-  exponential `normalExp` (`.../TubularNeighborhood/Riemannian/`) has the
+  (`Geometry/Manifold/TubularNeighborhood/Existence.lean`) gives a
+  diffeomorphism $\Phi$ of the normal bundle onto an open neighbourhood of
+  the image with $\Phi(0_x)=f(x)$, and states its derivative along the zero
+  section on vertical vectors: the normal class of $d\Phi_{0_x}(v)$ is
+  $c(x)\,v$, with $c>0$. The Riemannian
+  normal exponential `normalExp` (`.../TubularNeighborhood/Riemannian/`)
+  has the
   derivative `mfderiv_normalExp_zeroSection_apply`, $(u,v)\mapsto
   df(u)+\operatorname{rep}(v)$, and is a partial diffeomorphism near the zero
   section (`exists_partialDiffeomorph_normalExp_subset`). For any map near a

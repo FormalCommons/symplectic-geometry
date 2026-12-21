@@ -29,10 +29,11 @@ Let `S` be a subgroup of a finite-dimensional real Lie group `G`, and let
   inclusion `K → G`, as a map of tangent spaces `K.subtype.groupLieAlgebraMap`, is injective, and
   its range is the image of the Lie algebra of `K` in the tangent space `𝔤 = T₁G`: these are Tau
   Ceti's `EmbeddedLieSubgroupData.injective_groupLieAlgebraMap_subtype` and
-  `EmbeddedLieSubgroupData.range_groupLieAlgebraMap_subtype`. For a stabilizer, the range is `𝔤_x`
-  by Tau Ceti's `TauCeti.Lie.range_groupLieAlgebraMap_subtype_stabilizer`, and so it is for its
-  identity component. The inclusion also carries the exponential of `K` to that of `G` through
-  this differential, by Tau Ceti's `ContMDiffMonoidMorphism.map_mulInvariantExp`.
+  `EmbeddedLieSubgroupData.range_groupLieAlgebraMap_subtype`, stated with `Submodule.map` as
+  `EmbeddedLieSubgroupData.range_groupLieAlgebraMap_subtype_eq_map`. For a stabilizer, the range
+  is `𝔤_x` by Tau Ceti's `TauCeti.Lie.range_groupLieAlgebraMap_subtype_stabilizer`, and so it
+  is for its identity component. The inclusion also carries the exponential of `K` to that of `G`
+  through this differential, by Tau Ceti's `ContMDiffMonoidMorphism.map_mulInvariantExp`.
 
 These let the weight chart at a point `x` of a torus action, which Tau Ceti builds for a torus
 fixing `x`, be read on the isotropy algebra of `G` itself.
@@ -228,7 +229,7 @@ theorem range_groupLieAlgebraMap_subtype_eq_isotropy {x : M} (d : EmbeddedLieSub
   let _ := d.chartedSpace
   dsimp only
   have h₁ : I.IsInteriorPoint (1 : G) := BoundarylessManifold.isInteriorPoint
-  rw [d.range_groupLieAlgebraMap_subtype, hK,
+  rw [d.range_groupLieAlgebraMap_subtype_eq_map, hK,
     lieSubalgebraOfSubgroup_stabilizer (I' := I') h₁ x]
   exact Submodule.map_comap_eq_of_surjective
     (leftInvariantDerivationLieEquivGroupLieAlgebra (I := I) (G := G) h₁).toLinearEquiv.surjective _
