@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 import Mathlib.Analysis.LocallyConvex.HahnBanach
 import SymplecticGeometry.Geometry.Manifold.Flow.TangentCone
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic

@@ -1186,6 +1186,70 @@ theorem snd_prodComm_idxIso_apply (s : (X.prod Y).Idx) :
   rw [prodComm_idxIso]
   exact Prod.snd_swap
 
+section ProdCommVertex
+
+variable {X Y}
+
+/-- The order isomorphism of the indices of `prodComm X Y` maps the stratum `(s, t)` of
+`X.prod Y` to the stratum `(t, s)` of `Y.prod X`. -/
+@[simp]
+theorem prodComm_idxIso_apply_mk (s : X.Idx) (t : Y.Idx) :
+    (prodComm X Y).idxIso ((s, t) : (X.prod Y).Idx) = ((t, s) : (Y.prod X).Idx) :=
+  Prod.ext (fst_prodComm_idxIso_apply (X := X) Y _) (snd_prodComm_idxIso_apply (X := X) Y _)
+
+variable (X Y) in
+/-- The exchange of the coordinates of the vertices of the triangulation of `X.prod Y`, the map
+of vertices of `PLCell.prodComm X Y`. -/
+def prodCommVertexEmb : (X.prod Y).triangulation.ι ↪ (Y.prod X).triangulation.ι :=
+  (ofLex.trans ((Equiv.prodComm X.triangulation.ι Y.triangulation.ι).trans toLex)).toEmbedding
+
+/-- The definition of `PLCell.prodCommVertexEmb`. -/
+theorem prodCommVertexEmb_def :
+    prodCommVertexEmb X Y =
+      (ofLex.trans ((Equiv.prodComm X.triangulation.ι Y.triangulation.ι).trans
+        toLex)).toEmbedding :=
+  (rfl)
+
+/-- The exchange of the coordinates of the vertices sends `(a, b)` to `(b, a)`. -/
+@[simp]
+theorem prodCommVertexEmb_apply (p : (X.prod Y).triangulation.ι) :
+    prodCommVertexEmb X Y p = toLex (ofLex p).swap :=
+  (rfl)
+
+/-- The symmetry `prodComm X Y` is the realization of the exchange of the coordinates of the
+vertices: the barycentric coordinates of the image of a point are those of the point, pushed
+forward along `PLCell.prodCommVertexEmb`. -/
+theorem prod_e_symm_prodComm_val (x : X.prod Y) :
+    ((Y.prod X).triangulation.e.symm (prodComm X Y x)).val =
+      Finsupp.mapDomain (prodCommVertexEmb X Y) ((X.prod Y).triangulation.e.symm x).val := by
+  have h := OrderedTriangulation.prodComm_e_apply X.triangulation Y.triangulation
+    ((X.prod Y).triangulation.e.symm x)
+  -- `h` is stated for `X.triangulation.prod Y.triangulation`, which is `(X.prod Y).triangulation`
+  -- (`PLCell.prod_triangulation`) but not syntactically, so `apply_symm_apply` is applied here.
+  have hx : (X.triangulation.prod Y.triangulation).e ((X.prod Y).triangulation.e.symm x) = x :=
+    (X.prod Y).triangulation.e.apply_symm_apply x
+  rw [hx] at h
+  rw [← Iso.coe_toPLHomeomorph, prodComm_toPLHomeomorph, h]
+  refine (congrArg Subtype.val ((Y.prod X).triangulation.e.symm_apply_apply _)).trans ?_
+  rw [PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val]
+  exact congrArg (Finsupp.mapDomain · _)
+    (funext fun p ↦ AbstractSimplicialComplex.orderedProdLexComm_apply _ _ p)
+
+/-- The exchange of the coordinates of the vertices is strictly increasing on each face of the
+triangulation of `X.prod Y`. -/
+theorem strictMonoOn_prodCommVertexEmb {σ : Finset (X.prod Y).triangulation.ι}
+    (hσ : σ ∈ (X.prod Y).triangulation.K.toPreAbstractSimplicialComplex) :
+    StrictMonoOn (prodCommVertexEmb X Y) (↑σ : Set (X.prod Y).triangulation.ι) :=
+  fun p hp q hq hpq ↦ by
+    have h := AbstractSimplicialComplex.strictMonoOn_orderedProdLexComm hσ hp hq hpq
+    rw [AbstractSimplicialComplex.orderedProdLexComm_apply,
+      AbstractSimplicialComplex.orderedProdLexComm_apply] at h
+    -- `h` is stated for the order of `Y.triangulation.ι ×ₗ X.triangulation.ι`, which is that of
+    -- `(Y.prod X).triangulation.ι` (`PLCell.prod_triangulation`) but not syntactically.
+    exact h
+
+end ProdCommVertex
+
 @[simp]
 theorem fst_prodAssoc_idxIso_apply (s : ((X.prod Y).prod Z).Idx) :
     ((prodAssoc X Y Z).idxIso s : X.Idx × (Y.prod Z).Idx).1 =

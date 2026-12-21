@@ -5,8 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
+import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Gradient
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.MorseSmale
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.SmallHamiltonian.EuclideanMorseChart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Gradient
