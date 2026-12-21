@@ -24,11 +24,17 @@ Tau Ceti:
 * `TauCeti.exists_vectorField_remainder_data`: the radii for the remainder `z ↦ V (x + z) - A z`
   of a `C^n` vector field at a point where its derivative is `A`.
 
-They are stated under their Tau Ceti names and namespace, with Tau Ceti's statements, proofs and
-docstrings. The one change is that they are public, where Tau Ceti's are `private`, since
-`SymplecticGeometry/Analysis/ODE/LyapunovPerron/ParameterDerivative.lean` uses them; the imports
-are those of Tau Ceti's file that these declarations need. Because of it, a move of Tau Ceti past
-this commit keeps this file: it can be deleted only once Tau Ceti makes these declarations public.
+Tau Ceti's file says where its construction comes from, and this holds for the radii step kept
+here: "This is the vector-field form of the localization argument used for gradients in
+`TauCeti.Analysis.Calculus.Morse.LocalInvariantManifold`." There the same step is a part of the
+`private` declaration `TauCeti.IsNondegenerateCriticalPoint.exists_lyapunovPerronData`.
+
+The two declarations are stated under their Tau Ceti names and namespace, with Tau Ceti's
+statements, proofs and docstrings. The one change is that they are public, where Tau Ceti's are
+`private`, since `SymplecticGeometry/Analysis/ODE/LyapunovPerron/ParameterDerivative.lean` uses
+them; the imports are those of Tau Ceti's file that these declarations need. Because of it, a
+move of Tau Ceti past this commit keeps this file: it can be deleted only once Tau Ceti makes
+these declarations public.
 
 ## References
 
