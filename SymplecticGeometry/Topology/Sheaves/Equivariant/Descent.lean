@@ -145,27 +145,16 @@ theorem exists_pullbackPushforwardUnit_app_eq (hopen : IsOpenMap p)
         ((Sheaf.pullback _ p).obj F').obj.map ((Opens.map p).op.map i.op)
           (t : ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map p).obj V))) := by
   obtain ⟨y, rfl⟩ := hsurj x
-  have hy : y ∈ (Opens.map p).obj V := hx
-  obtain ⟨W₀, hyW₀, s₀, hs₀⟩ := F'.presheaf.exists_germ_eq ((Sheaf.stalkPullbackIso p F' y).hom
-    (((Sheaf.pullback _ p).obj F').presheaf.germ _ y hy t))
-  -- the images of `s₀` and `t` have the same germ at `y`
-  have hgerm : ((Sheaf.pullback _ p).obj F').presheaf.germ ((Opens.map p).obj W₀) y hyW₀
-      ((Sheaf.pullbackPushforwardUnit p F').app (op W₀) s₀) =
-      ((Sheaf.pullback _ p).obj F').presheaf.germ _ y hy t := by
-    apply (ConcreteCategory.bijective_of_isIso (Sheaf.stalkPullbackIso p F' y).hom).injective
-    have e := ConcreteCategory.congr_hom (Sheaf.germ_stalkPullbackIso_hom p F' y W₀ hyW₀) s₀
-    simp only [ConcreteCategory.comp_apply] at e
-    rw [e, hs₀]
-  obtain ⟨N, hyN, iU, iV, hN⟩ :=
-    ((Sheaf.pullback _ p).obj F').presheaf.germ_eq y hyW₀ hy _ _ hgerm
+  obtain ⟨W₀, s₀, N, hyN, iW, iU, hN⟩ := Sheaf.exists_map_pullbackPushforwardUnit_app_eq_map p F'
+    (t : ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map p).obj V))) y hx
   let W : Opens Y' := ⟨p '' N, hopen _ N.isOpen⟩
   have hNW : N ≤ (Opens.map p).obj W := fun n hn ↦ ⟨n, hn, rfl⟩
   have hWV : W ≤ V := by
     rintro _ ⟨n, hn, rfl⟩
-    exact iV.le hn
+    exact iU.le hn
   have hWW₀ : W ≤ W₀ := by
     rintro _ ⟨n, hn, rfl⟩
-    exact iU.le hn
+    exact iW.le hn
   refine ⟨W, ⟨y, hyN, rfl⟩, homOfLE hWV, F'.obj.map (homOfLE hWW₀).op s₀, ?_⟩
   obtain ⟨u, hu⟩ : ∃ u : ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map p).obj W)),
       u = (Sheaf.pullbackPushforwardUnit p F').app (op W) (F'.obj.map (homOfLE hWW₀).op s₀) :=
@@ -181,14 +170,14 @@ theorem exists_pullbackPushforwardUnit_app_eq (hopen : IsOpenMap p)
     exact Subtype.property _
   have h0 : ((Sheaf.pullback _ p).obj F').obj.map (homOfLE hNW).op (u - t') = 0 := by
     have h1 : ((Sheaf.pullback _ p).obj F').obj.map (homOfLE hNW).op u =
-        ((Sheaf.pullback _ p).obj F').obj.map iU.op
+        ((Sheaf.pullback _ p).obj F').obj.map iW.op
           ((Sheaf.pullbackPushforwardUnit p F').app (op W₀) s₀) := by
       rw [hu, NatTrans.naturality_apply, Presheaf.pushforward_obj_map,
         ← ConcreteCategory.comp_apply, ← Functor.map_comp]
       -- morphisms between two opens are equal by proof irrelevance
       rfl
     have h2 : ((Sheaf.pullback _ p).obj F').obj.map (homOfLE hNW).op t' =
-        ((Sheaf.pullback _ p).obj F').obj.map iV.op
+        ((Sheaf.pullback _ p).obj F').obj.map iU.op
           (t : ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map p).obj V))) := by
       rw [ht', ← ConcreteCategory.comp_apply, ← Functor.map_comp]
       -- morphisms between two opens are equal by proof irrelevance
