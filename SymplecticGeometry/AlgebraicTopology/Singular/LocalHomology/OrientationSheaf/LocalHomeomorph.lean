@@ -74,7 +74,7 @@ section over `V ⊆ N`, the component on `{f x}` of the composite with
 `orientationSheafPushforwardIso` is, by `orientationSheafPushforwardIso_hom_app_kRestrict`, the
 component on `{x}` sent by the map of local homology of `f`. That map is the local homology
 isomorphism of `f` at `x`
-(`TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding`), which
+(`TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_continuousMap`), which
 `orientationSheafPullbackIso_stalk` undoes.
 
 When `f` is itself an open embedding,
@@ -564,18 +564,11 @@ theorem homEquiv_orientationSheafPullbackIso_hom (f : C(M, N)) (hf : IsHomeomorp
     CategoryTheory.Functor.map_id]
   -- `erw`: the identity is that of the stalk written as the image of the stalk functor
   erw [Category.id_comp, germ_orientationKSheafStalkIso_hom]
-  -- the local homology isomorphism of the homeomorphism `f` is its map of local homology
-  have hLHI : (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k)
-      hf.isOpenEmbedding.isLocalHomeomorph x (finrank ℝ E)).hom =
-      TauCeti.localHomologyMap (ModuleCat.of k k) f (S := {x}) (T := {f x})
-        (fun _ hy ↦ hf.injective hy) (finrank ℝ E) := by
-    rw [TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding _ _
-      hf.isOpenEmbedding, TauCeti.localHomologyIsoOfIsOpenEmbedding_hom]
-    -- `rfl`: the continuous map `⟨f, _⟩` that Tau Ceti builds is `f`
-    rfl
   have hstalk := orientationSheafPullbackIso_stalk k f hf.isOpenEmbedding.isLocalHomeomorph x
     (E := E)
-  rw [hLHI] at hstalk
+  -- the local homology isomorphism of the homeomorphism `f` is its map of local homology
+  rw [TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_continuousMap _ f hf.isOpenEmbedding]
+    at hstalk
   -- read the right side through the stalk lemma of `orientationSheafPullbackIso`, then back on
   -- sections over `f⁻¹ V`; the steps are composed as terms, since the sections of the sheaf of a
   -- K-sheaf are those of the K-sheaf only by unfolding
