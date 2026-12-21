@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Descent
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!
@@ -41,6 +42,11 @@ section is `G'`-invariant.
 * `coe_invariantPushforwardObjEquiv_invariantPushforwardPullbackCompIso_hom_app_apply`: on
   sections, the isomorphism sends an invariant section of `F'` over `q⁻¹ U` to its pullback
   along `p`.
+* `toInvariantPushforwardPullbackComp_comp_invariantPushforwardMap` and
+  `invariantPushforwardPullbackCompIso_trans_invariantPushforwardMapIso`: both are natural in the
+  equivariant sheaf `F'`, for the maps of invariant pushforwards
+  (`EquivariantStructure.invariantPushforwardMap`) that an equivariant morphism `F' ⟶ F''` and
+  its pullback along `p` induce. This is the naturality of the unit of `p^* ⊣ p_*`.
 -/
 
 public section
@@ -337,6 +343,53 @@ theorem coe_invariantPushforwardObjEquiv_invariantPushforwardPullbackCompIso_hom
   rw [invariantPushforwardPullbackCompIso_hom]
   exact coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullbackComp_hom_app_apply e' π p hp
     q hq V s
+
+section Naturality
+
+variable {F'' : Y'.Sheaf (ModuleCat.{u} k)} {e'' : EquivariantStructure ρ' F''}
+
+/-- `toInvariantPushforwardPullbackComp` is natural in the equivariant sheaf: for an equivariant
+morphism `φ : F' ⟶ F''`, it intertwines the map of `G'`-invariant pushforwards along `q` induced
+by `φ` with the map of `G`-invariant pushforwards along `p ≫ q` induced by the pullback `p^* φ`. -/
+@[reassoc]
+theorem toInvariantPushforwardPullbackComp_comp_invariantPushforwardMap {φ : F' ⟶ F''}
+    (hφ : IsHom e' e'' φ) :
+    toInvariantPushforwardPullbackComp e' π p hp q hq ≫
+        invariantPushforwardMap (p ≫ q) (comp_apply_eq_comp_apply π p q hp hq)
+          ((Sheaf.pullback _ p).map φ) ((hφ.comap π).pullback p hp) =
+      invariantPushforwardMap q hq φ hφ ≫ toInvariantPushforwardPullbackComp e'' π p hp q hq := by
+  rw [← cancel_mono (((e''.comap π).pullback p hp).invariantPushforwardι (p ≫ q)
+    (comp_apply_eq_comp_apply π p q hp hq))]
+  simp only [Category.assoc, invariantPushforwardMap_comp_invariantPushforwardι,
+    toInvariantPushforwardPullbackComp_comp_invariantPushforwardι,
+    toInvariantPushforwardPullbackComp_comp_invariantPushforwardι_assoc,
+    invariantPushforwardMap_comp_invariantPushforwardι_assoc]
+  congr 1
+  rw [← (Sheaf.pushforwardComp _ p q).inv.naturality, Functor.comp_map, ← Functor.map_comp_assoc,
+    Adjunction.unit_naturality, Functor.map_comp_assoc]
+
+/-- `invariantPushforwardPullbackCompIso` is natural in the equivariant sheaf: for an equivariant
+isomorphism `φ : F' ≅ F''`, it intertwines the isomorphism of `G'`-invariant pushforwards along `q`
+induced by `φ` with the isomorphism of `G`-invariant pushforwards along `p ≫ q` induced by the
+pullback `p^* φ`. -/
+theorem invariantPushforwardPullbackCompIso_trans_invariantPushforwardMapIso
+    (hπ : Function.Surjective π) (hopen : IsOpenMap p) (hsurj : Function.Surjective p)
+    (horb : ∀ y z, p y = p z → ∃ g : G, π g = 1 ∧ ρ g y = z) (φ : F' ≅ F'')
+    (hφ : IsHom e' e'' φ.hom) :
+    invariantPushforwardPullbackCompIso e' π p hp q hq hπ hopen hsurj horb ≪≫
+        invariantPushforwardMapIso (p ≫ q) (comp_apply_eq_comp_apply π p q hp hq)
+          ((Sheaf.pullback _ p).mapIso φ) ((hφ.comap π).pullback p hp) =
+      invariantPushforwardMapIso q hq φ hφ ≪≫
+        invariantPushforwardPullbackCompIso e'' π p hp q hq hπ hopen hsurj horb := by
+  ext1
+  rw [Iso.trans_hom, Iso.trans_hom, invariantPushforwardPullbackCompIso_hom,
+    invariantPushforwardPullbackCompIso_hom, invariantPushforwardMapIso_hom,
+    invariantPushforwardMapIso_hom]
+  -- `((Sheaf.pullback _ p).mapIso φ).hom` is `(Sheaf.pullback _ p).map φ.hom` by definition; a
+  -- rewrite cannot change it, since the equivariance proof depends on it
+  exact toInvariantPushforwardPullbackComp_comp_invariantPushforwardMap e' π p hp q hq hφ
+
+end Naturality
 
 end Quotient
 
