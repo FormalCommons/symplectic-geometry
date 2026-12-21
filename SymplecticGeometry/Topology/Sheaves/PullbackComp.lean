@@ -35,9 +35,8 @@ along `(f ≫ g)⁻¹ U = f⁻¹ (g⁻¹ U)` is the unit for `g` over `U`, then 
   `TopCat.Sheaf.pushforwardComp`.
 * `TopCat.Sheaf.pullbackPushforwardUnit_comp_app`: the same on sections over an open set `U`
   of `Z`, and `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_apply`: what it does to a section.
-* `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv`: on sections, the
-  unit for `f ≫ g` followed by the inverse isomorphism `(f ≫ g)^* F ≅ f^* g^* F` is the unit for
-  `g` followed by the unit for `f`.
+* `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv_app`: the statement
+  on sections, with the inverse of the isomorphism `g^* ⋙ f^* ≅ (f ≫ g)^*` on the left side.
 -/
 
 public section
@@ -116,31 +115,30 @@ theorem pullbackPushforwardUnit_comp_app (f : X ⟶ Y) (g : Y ⟶ Z) (F : Z.Shea
   exact (Category.comp_id _).trans ((Category.comp_id _).symm.trans
     (h.trans ((Category.id_comp _).trans (Category.comp_id _))))
 
-/-- On sections over an open set `U` of `Z`, the unit `F ⟶ (f ≫ g)_* (f ≫ g)^* F` followed by the
-inverse `(f ≫ g)^* F ≅ f^* g^* F` of the isomorphism of
-`CategoryTheory.Functor.sheafPullbackComp'` is the unit for `g` over `U`, followed by the unit for
-`f` at `g^* F` over `g⁻¹ U`. -/
-theorem pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv (f : X ⟶ Y) (g : Y ⟶ Z)
+/-- On sections over an open set `U` of `Z`, the unit `F ⟶ (f ≫ g)_* (f ≫ g)^* F`, followed by the
+inverse of the isomorphism `f^* g^* F ≅ (f ≫ g)^* F` of `CategoryTheory.Functor.sheafPullbackComp'`
+over `(f ≫ g)⁻¹ U = f⁻¹ (g⁻¹ U)`, is the unit for `g` over `U`, followed by the unit for `f` at
+`g^* F` over `g⁻¹ U`. -/
+@[reassoc]
+theorem pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv_app (f : X ⟶ Y) (g : Y ⟶ Z)
     (F : Z.Sheaf A) (U : Opens Z) :
     (pullbackPushforwardUnit (f ≫ g) F).app (op U) ≫
         ((Functor.sheafPullbackComp' (Opens.mapComp f g).symm A (Opens.grothendieckTopology Z)
           (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).inv.app F).hom.app
-          (op ((Opens.map (f ≫ g)).obj U)) =
+          (op ((Opens.map f).obj ((Opens.map g).obj U))) =
       (pullbackPushforwardUnit g F).app (op U) ≫
         (pullbackPushforwardUnit f ((pullback A g).obj F)).app (op ((Opens.map g).obj U)) := by
-  set Φ := Functor.sheafPullbackComp' (Opens.mapComp f g).symm A (Opens.grothendieckTopology Z)
-    (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)
-  have hi : (Φ.hom.app F).hom.app (op ((Opens.map (f ≫ g)).obj U)) ≫
-      (Φ.inv.app F).hom.app (op ((Opens.map (f ≫ g)).obj U)) = 𝟙 _ := by
-    rw [← NatTrans.comp_app, ← ObjectProperty.FullSubcategory.comp_hom, Iso.hom_inv_id_app,
-      ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app]
-  -- `(f ≫ g)⁻¹ U = f⁻¹ (g⁻¹ U)` holds by definition, so the restriction is an identity
-  have h := (Category.comp_id _).symm.trans ((congrArg (_ ≫ ·)
-    (((pullback A (f ≫ g)).obj F).obj.map_id _).symm).trans
-      (pullbackPushforwardUnit_comp_app f g F U))
-  refine (congrArg (· ≫ _) h).trans ?_
-  refine (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans ?_))
-  exact (congrArg (_ ≫ ·) hi).trans (Category.comp_id _)
+  have e := pullbackPushforwardUnit_comp_app f g F U
+  -- `(f ≫ g)⁻¹ U = f⁻¹ (g⁻¹ U)` holds by definition, so the restriction in `e` is an identity
+  have hid : (eqToHom (congrArg op (Opens.map_comp_obj f g U)) : _ ⟶ _) = 𝟙 _ := rfl
+  rw [hid] at e
+  erw [CategoryTheory.Functor.map_id, Category.comp_id] at e
+  rw [e]
+  refine (Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
+    ((whisker_eq _ ?_).trans (Category.comp_id _))))
+  exact congrArg (fun φ ↦ φ.hom.app (op ((Opens.map f).obj ((Opens.map g).obj U))))
+    ((Functor.sheafPullbackComp' (Opens.mapComp f g).symm A (Opens.grothendieckTopology Z)
+      (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).hom_inv_id_app F)
 
 /-- The image of a section `t` of `F` over an open set `U` of `Z` under the unit for `f ≫ g`,
 restricted along `(f ≫ g)⁻¹ U = f⁻¹ (g⁻¹ U)`, is the image under the isomorphism
