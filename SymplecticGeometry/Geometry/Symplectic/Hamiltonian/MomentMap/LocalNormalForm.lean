@@ -17,6 +17,8 @@ import SymplecticGeometry.Geometry.Lie.Subgroup.BalancedProduct
 import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.Induced.Model
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.NormalForm.SymplecticSlice
+import TauCeti.Topology.Algebra.ProperAction.Basic
+import TauCeti.Topology.Algebra.ProperAction.Orbit
 import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 
 /-!
@@ -41,15 +43,15 @@ the chart given by a local inverse of `s` followed by a linear isomorphism onto 
 
 The second step reads the norm square of `μ` on the local normal form of Tau Ceti. A compact
 group acts properly (`TauCeti.properSMul_of_compactSpace`), so the stabilizer `K = G_x` of a
-point `x` is compact and has invariant complements `𝔪`, `𝔮` in `𝔤`
+point `x` is compact and has `Ad(K)`-invariant subspaces `𝔪`, `𝔮` of `𝔤` with
+`𝔤_x ⊕ 𝔪 = 𝔤_{μ x}` and `𝔤_{μ x} ⊕ 𝔮 = 𝔤`
 (`TauCeti.SmoothTwoForm.IsNondegenerate.exists_subrepresentation_complements`), and
 `exists_partialDiffeomorph_balancedProductInducedMomentMap_eq_symplecticSlice`, in the namespace
-`TauCeti.CotangentBundle`,
-gives a partial diffeomorphism `Φ` from a neighbourhood of `x` into the local model
-`Y = G ×_K (𝔪* × V)`, with `V` the symplectic slice at `x`, `Φ x = [1, 0]` and `μ_Y ∘ Φ = μ`, for
-the fibre moment map `f = TauCeti.CotangentBundle.localModelMap`. That `f` is polynomial
-(`TauCeti.CotangentBundle.dualForm_localModelMap_mem_polynomialFunctions`), so `Φ` followed by the
-chart of the first step is the chart.
+`TauCeti.CotangentBundle`, gives a partial diffeomorphism `Φ` from a neighbourhood of `x` into the
+local model `Y = G ×_K (𝔪* × V)`, with `V` the symplectic slice at `x`, `Φ x = [1, 0]` and
+`μ_Y ∘ Φ = μ`, for the fibre moment map `f = TauCeti.CotangentBundle.localModelMap`. That `f` is
+polynomial (`TauCeti.CotangentBundle.dualForm_localModelMap_mem_polynomialFunctions`), so `Φ`
+followed by the chart of the first step is the chart.
 
 ## Main results
 
