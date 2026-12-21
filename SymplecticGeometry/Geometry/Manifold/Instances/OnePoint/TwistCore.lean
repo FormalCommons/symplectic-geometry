@@ -198,12 +198,9 @@ theorem contMDiff_div_smul_twistCore_hom {k : ℤ} {n : ℕ∞ω}
   have hα := ((contMDiffAt_hom_bundle _).1 (α.contMDiff x₀)).2
   have hσ' := (contMDiffAt_section_iff x₀).1 (hσ x₀)
   set e := trivializationAt ℂ (twistCore (𝕜 := ℂ) k).Fiber x₀ with he
-  have he' : e = (twistCore (𝕜 := ℂ) k).localTriv x₀ := by
-    rw [he, VectorBundleCore.trivializationAt, ← VectorBundleCore.localTrivAt_def,
-      OnePoint.twistCore_indexAt]
   have hr : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) n (fun p ↦ χ p • ((e ⟨p, σ p⟩).2)⁻¹) x₀ := by
     have hne : (e ⟨x₀, σ x₀⟩).2 ≠ 0 := by
-      rw [he', twistCore_localTriv_apply, twistTransition_self, one_mul]
+      rw [he, trivializationAt_twistCore_apply, twistTransition_self, one_mul]
       exact hχσ x₀ hx₀
     exact (hχ x₀).smul (hσ'.inv₀ hne)
   refine ((contDiff_smul (𝕜 := ℝ) (𝕜' := ℂ) (F := ℂ →L[ℝ] ℂ)).contMDiff.contMDiffAt.comp x₀
@@ -212,7 +209,8 @@ theorem contMDiff_div_smul_twistCore_hom {k : ℤ} {n : ℕ∞ω}
     (chartAt ℂ x₀).open_source.mem_nhds (mem_chart_source ℂ x₀)
   filter_upwards [hU] with p hp
   have hb : p ∈ (trivializationAt ℂ (twistCore (𝕜 := ℂ) k).Fiber x₀).baseSet := by
-    rw [← he, he', twistCore_localTriv_baseSet]; exact hp
+    rwa [VectorBundleCore.trivializationAt, ← VectorBundleCore.localTrivAt_def,
+      twistCore_indexAt, twistCore_localTriv_baseSet]
   -- The transition function does not vanish on the chart; `field_simp` uses this below.
   have ht : twistTransition k p x₀ p ≠ 0 := twistTransition_ne_zero k (mem_chart_source ℂ p) hp
   ext v
@@ -220,9 +218,9 @@ theorem contMDiff_div_smul_twistCore_hom {k : ℤ} {n : ℕ∞ω}
     smul_apply, ContinuousLinearMap.coe_restrictScalars', ContinuousLinearEquiv.coe_coe]
   generalize Trivialization.symmL ℝ (trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) x₀) p v = w
   rw [Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) (hb := hb),
-    Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) (hb := mem_univ p), ← he, he',
-    twistCore_localTriv_apply k x₀ (fun _ ↦ α p w) p,
-    twistCore_localTriv_apply k x₀ σ p, VectorBundleCore.fiberEquiv_def]
+    Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) (hb := mem_univ p),
+    trivializationAt_twistCore_apply k x₀ p (α p w), trivializationAt_twistCore_apply,
+    VectorBundleCore.fiberEquiv_def]
   -- The fibres of `𝒪(k)` are `ℂ`; `id` reads the values of `α` in `ℂ`.
   change ((χ p : ℂ) / σ p) * (@id ℂ (α p w)) = (χ p • (twistTransition k p x₀ p * σ p)⁻¹) •
     (twistTransition k p x₀ p * (@id ℂ (α p w)))

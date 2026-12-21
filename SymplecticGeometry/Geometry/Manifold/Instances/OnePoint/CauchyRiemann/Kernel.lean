@@ -7,7 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.HomologicalOrientation
 
-import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.ComplexLinear
+import TauCeti.Geometry.Manifold.Instances.OnePoint.LineBundle.ChernNumber
+import SymplecticGeometry.Geometry.Manifold.Complex.FundamentalClass
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CauchyRiemann.LocalForm
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.LowerOrder
@@ -36,12 +37,6 @@ This file is about the kernels of the real Cauchy–Riemann operators `D_J` on t
 
 ## Main results
 
-* `SymplecticGeometry.eulerNumber_twistCore_one`: the Euler number of `L` is `1`. The sphere is
-  oriented by its complex structure (`SymplecticGeometry.complexManifoldHomologicalOrientation`)
-  and `L` by the complex orientation of its fibres (`TauCeti.VectorBundleOrientation.complex`),
-  and the Euler class (`TauCeti.VectorBundleOrientation.eulerClass`) is paired with the
-  fundamental class, in the form of the left side of Tau Ceti's
-  `TauCeti.VectorBundleOrientation.evalFundamentalClass_eulerClass_eq_sum_analyticOrderNatAt`.
 * `SymplecticGeometry.existsUnique_eq_zero_of_mem_twistOneKernel`: for `J` tamed together with
   `i` by a two-form, a nonzero element of the kernel `twistOneKernel J` of `D_J` vanishes at
   exactly one point of the sphere.
@@ -79,15 +74,6 @@ This file is about the kernels of the real Cauchy–Riemann operators `D_J` on t
 
 ## Proof
 
-The section `z` of `L` (`OnePoint.identitySection`) is continuous and vanishes only at `0`
-(`OnePoint.identitySection_eq_zero_iff`). By Tau Ceti's
-`TauCeti.VectorBundleOrientation.evalFundamentalClass_eulerClass_eq_sum_sectionIndex` the Euler
-number is its local index at `0`. In the affine chart and the trivialization
-`(twistCore 1).localTriv 0` the section reads as the identity of `ℂ`, a complex-linear
-isomorphism, so this index is `1`
-(`SymplecticGeometry.sectionIndex_eq_one_of_complexLinear`). This is the argument of
-`Projectivization.complexManifoldEvalFundamentalClass_hyperplaneClass` on the sphere.
-
 For the zero count, let `s ≠ 0` lie in `twistOneKernel J`. Its zeros are finite
 (`SymplecticGeometry.finite_setOfPred_eq_zero_of_mem_twistOneKernel`), and at each of them it is
 complex analytic in an isothermal chart `ψ` and a rescaled frame of `L` that reads the orientation
@@ -96,7 +82,9 @@ of the fibres as that of `ℂ`
 taming makes `ψ` carry the complex orientation of the sphere to that of `ℂ`
 (`SymplecticGeometry.localHomologyMap_sub_complexManifoldHomologicalOrientation_of_tames`). By
 `TauCeti.VectorBundleOrientation.evalFundamentalClass_eulerClass_eq_sum_analyticOrderNatAt` the
-orders of vanishing of `s` in these coordinates add up to the Euler number `1`, and each is
+orders of vanishing of `s` in these coordinates add up to the Euler number of `L`, which is the
+first Chern number `1` of Tau Ceti's `OnePoint.evalFundamentalClass_firstChernClass_twistCore`
+(unfolded by `TauCeti.firstChernClass_eq_lineFirstChernClass`), and each is
 positive (`TauCeti.VectorBundleOrientation.sectionIndex_pos_of_analyticAt`), since the zeros are
 isolated. So there is one zero, of order one. A holomorphic function with a zero of order one has
 a nonzero derivative there (`AnalyticAt.analyticOrderAt_deriv_add_one`). In the trivialization
@@ -194,43 +182,10 @@ of real maps between them is `TauCeti.IsComplexLinearMap`.
 public section
 
 open Bundle Module TauCeti MeasureTheory
-open OnePoint (twistCore identitySection)
+open OnePoint (twistCore)
 open scoped Manifold VectorBundle.ComplexToReal ContDiff Topology TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
-
-/-- **The Euler number of `𝒪(1)` on the Riemann sphere is one.** Orient the sphere `OnePoint ℂ`
-by its complex structure and the line bundle `𝒪(1) = OnePoint.twistCore 1` by the complex
-orientation of its fibres. Then the Euler class of `𝒪(1)`, paired with the fundamental class of
-the sphere, is `1`. -/
-theorem eulerNumber_twistCore_one :
-    ((complexManifoldHomologicalOrientation ℂ (OnePoint ℂ) (finrank_self ℂ)).evalFundamentalClass
-      (Complex.finrank_real_complex) (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id _)
-      (((VectorBundleOrientation.complex ℂ (twistCore (𝕜 := ℂ) 1).Fiber).reindex
-        (finCongr Complex.two_mul_finrank_self)).eulerClass
-          Complex.finrank_real_complex)).down = 1 := by
-  set s : ∀ x, (twistCore (𝕜 := ℂ) 1).Fiber x := identitySection
-  have hs : Continuous fun x ↦ TotalSpace.mk' ℂ x (s x) :=
-    OnePoint.contMDiff_identitySection.continuous
-  have hZ : {x | s x = 0} = {((0 : ℂ) : OnePoint ℂ)} :=
-    Set.ext fun _ ↦ OnePoint.identitySection_eq_zero_iff (𝕜 := ℂ)
-  have hfin : {x | s x = 0}.Finite := hZ ▸ Set.finite_singleton _
-  rw [VectorBundleOrientation.evalFundamentalClass_eulerClass_eq_sum_sectionIndex _ _ _ hs
-    Complex.finrank_real_complex hfin, show hfin.toFinset = {((0 : ℂ) : OnePoint ℂ)} by simp [hZ],
-    Finset.sum_singleton]
-  -- In the affine chart and the trivialization at `0`, the section reads as the identity.
-  have hA : HasFDerivAt (fun y ↦ ((twistCore (𝕜 := ℂ) 1).localTriv ((0 : ℂ) : OnePoint ℂ)
-      ⟨(chartAt ℂ ((0 : ℂ) : OnePoint ℂ)).symm y,
-        s ((chartAt ℂ ((0 : ℂ) : OnePoint ℂ)).symm y)⟩).2)
-      (((ContinuousLinearEquiv.refl ℂ ℂ : ℂ ≃L[ℂ] ℂ) : ℂ →L[ℂ] ℂ).restrictScalars ℝ)
-      (chartAt ℂ ((0 : ℂ) : OnePoint ℂ) ((0 : ℂ) : OnePoint ℂ)) := by
-    convert ContinuousLinearMap.hasFDerivAt _ using 1
-    funext y
-    rw [OnePoint.twistCore_localTriv_apply, OnePoint.chartAt_coe, OnePoint.affineChart_symm_apply,
-      OnePoint.twistTransition_coe_coe]
-    simp
-  exact sectionIndex_eq_one_of_complexLinear (finrank_self ℂ) hs
-    ((OnePoint.identitySection_eq_zero_iff (𝕜 := ℂ)).2 rfl) _ (by simp) _ hA
 
 variable {J : SmoothAlmostComplexStructure 𝓘(ℝ, ℂ) (OnePoint ℂ)}
 
@@ -271,7 +226,14 @@ private theorem exists_analyticOrderNatAt_eq_one_of_mem_twistOneKernel
       (complexOrientation ℂ)) (fun z _ ↦ hzψ z) hZ (fun z _ ↦ hze z)
     (fun z _ ↦ .of_forall (ho z))
     (fun z _ ↦ hφ₀ z) (fun z _ ↦ hA z)
-  rw [eulerNumber_twistCore_one] at hsum
+  -- The Euler number of `𝒪(1)` is its first Chern number `1`, read through Tau Ceti's
+  -- definitions of `firstChernClass` and of the orientation of the sphere.
+  have h1 := OnePoint.evalFundamentalClass_firstChernClass_twistCore 1
+  rw [firstChernClass_eq_lineFirstChernClass (finrank_self ℂ), lineFirstChernClass_def,
+    complexEulerClass_def,
+    ← complexManifoldHomologicalOrientation_eq_complexHomologicalOrientation (finrank_self ℂ),
+    Nat.cast_one] at h1
+  rw [h1] at hsum
   -- Each zero has positive order, since it is an isolated zero.
   have hpos : ∀ z, s z = 0 → 0 < (analyticOrderNatAt (fun w ↦ (e z (TotalSpace.mk' ℂ
       ((ψ z).toOpenPartialHomeomorph.symm w) (s ((ψ z).toOpenPartialHomeomorph.symm w)))).2)

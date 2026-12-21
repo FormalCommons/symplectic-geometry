@@ -25,7 +25,11 @@ are glued by the restriction exactly when they are glued by `d`. The Serre graph
 restriction is the subgraph of `serreGraph d` induced on `S`
 (`TauCeti.NodalGluing.serreGraphRestrictIso`). So when the Serre graph of `d` is a tree and `S`
 is convex and nonempty, the Serre graph of the restriction is a tree, and when `S` is convex the
-paths of the restriction between components of `S` cross the same branches as those of `d`.
+paths of the restriction between components of `S` cross the same branches as those of `d`,
+and betweenness and distances between components of `S` are those of `d`. Distinct points of
+components of `S` that are not flag points of the nodes kept are marks of the restriction
+(`TauCeti.NodalGluing.Marking.ofRestrict`), even where they are flag points of nodes of `d` that
+leave `S`.
 
 The definition, its first lemmas and their proofs follow those of Tau Ceti's
 `TauCeti.NodalGluing.FlagPairData.deleteComponent`, `sigmaMap_flagPoint_deleteComponent`,
@@ -37,6 +41,8 @@ place of the complement of one component.
 * `TauCeti.NodalGluing.FlagPairData.restrict`: the flag-pair data on a set of components.
 * `TauCeti.NodalGluing.serreGraphRestrictIso`: the Serre graph of the restriction is the
   subgraph of the Serre graph induced on the set.
+* `TauCeti.NodalGluing.Marking.ofRestrict`: marks on the restriction, from points that are not
+  flag points of the nodes kept.
 
 ## Main results
 
@@ -46,6 +52,9 @@ place of the complement of one component.
   convex nonempty set is a tree.
 * `TauCeti.NodalGluing.crosses_serreGraph_restrict_iff`: on a convex set, the paths of the
   restriction cross the same branches as those of `d`.
+* `TauCeti.NodalGluing.isBetween_serreGraph_restrict_iff`,
+  `TauCeti.NodalGluing.dist_serreGraph_restrict`: on a convex set, betweenness and distances in
+  the restriction are those of `d`.
 
 ## References
 
@@ -231,6 +240,45 @@ theorem crosses_serreGraph_restrict_iff (hS : (serreGraph d).IsConvex S) {a b : 
     (serreGraph (d.restrict S)).Crosses a b p ↔ (serreGraph d).Crosses a.val b.val (p.1.val, p.2) :=
   ((serreGraphRestrictIso d S).symm.crosses_equivV_iff (a := a) (b := b) (e := p)).symm.trans
     hS.crosses_induce_iff
+
+/-- **Restricting to a convex set keeps betweenness.** For a convex set `S`, a component of `S`
+lies between two others in the Serre graph of the restriction exactly when it does in that of
+`d`. -/
+theorem isBetween_serreGraph_restrict_iff (hS : (serreGraph d).IsConvex S) {a x b : S} :
+    (serreGraph (d.restrict S)).IsBetween a x b ↔ (serreGraph d).IsBetween a.val x.val b.val :=
+  ((serreGraphRestrictIso d S).symm.isBetween_equivV_iff (a := a) (x := x) (b := b)).symm.trans
+    hS.isBetween_induce_iff
+
+/-- **Restricting to a convex set keeps distances.** For a convex set `S`, the distance between
+two components of `S` in the Serre graph of the restriction is their distance in that of `d`. -/
+theorem dist_serreGraph_restrict (hS : (serreGraph d).IsConvex S) (a b : S) :
+    (serreGraph (d.restrict S)).dist a b = (serreGraph d).dist a.val b.val :=
+  ((serreGraphRestrictIso d S).symm.dist_equivV a b).symm.trans (hS.dist_induce a b)
+
+/-! ### Marks on the restriction -/
+
+/-- **Marks on the restriction.** Pairwise distinct points `p` on the components of `S`, none of
+which is a flag point of `d` of a node with both points on components of `S`, are marks of
+`d.restrict S`. A point may be a flag point of `d` of a node that leaves `S`. -/
+def Marking.ofRestrict {L : Type*} (p : L → Σ i : S, X i) (hp : Function.Injective p)
+    (hflag : ∀ l (f : Flag), d.fst f ∈ S → d.snd f ∈ S → ∀ b,
+      flagPoint d (f, b) ≠ Sigma.map Subtype.val (fun _ ↦ id) (p l)) :
+    Marking (d.restrict S) L where
+  point := p
+  point_injective := hp
+  point_notMem_flagPointSet l h := by
+    rw [flagPointSet_eq_range] at h
+    obtain ⟨q, hq⟩ := h
+    exact hflag l q.1.val q.1.property.1 q.1.property.2 q.2
+      ((sigmaMap_flagPoint_restrict q).symm.trans (congrArg _ hq))
+
+/-- The marks built by `Marking.ofRestrict` are the given points. -/
+@[simp]
+theorem Marking.point_ofRestrict {L : Type*} (p : L → Σ i : S, X i) (hp : Function.Injective p)
+    (hflag : ∀ l (f : Flag), d.fst f ∈ S → d.snd f ∈ S → ∀ b,
+      flagPoint d (f, b) ≠ Sigma.map Subtype.val (fun _ ↦ id) (p l)) :
+    (Marking.ofRestrict p hp hflag).point = p :=
+  (rfl)
 
 end TauCeti.NodalGluing
 

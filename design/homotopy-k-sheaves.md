@@ -458,8 +458,9 @@ Pardon's Lemma A.6.4.
 Pardon writes `Ȟ_c` as the colimit over compact subsets of Čech cohomology
 with supports, Tau Ceti's `TauCeti.Topology.compactSupportCechCohomology`,
 and passes to the one-point compactification by his Lemma A.4.7, which
-Tau Ceti does not prove (`Topology/Sheaves/Cech/ExtensionByZero.lean`
-says so). The milestone takes the plan's definition, so it does not need
+Tau Ceti proves in `Topology/Sheaves/Cech/ExtensionByZero.lean`
+(`TopologicalSpace.Opens.isIso_compactSupportCechCohomologyExtendByZero`).
+The milestone takes the plan's definition, so it does not need
 that lemma; `ERRATA.md` records that the statement differs in this way
 from Pardon's.
 
