@@ -312,7 +312,6 @@ def relativeStaircaseProdCycles (p q n : ℕ) (h : p + q = n) :
 
 /-- The relative staircase product of two relative cycles has as underlying relative chain the
 relative staircase product of their underlying relative chains, moved to degree `n`. -/
-@[simp]
 theorem iCycles_relativeStaircaseProdCycles (p q n : ℕ) (h : p + q = n)
     (a : (relativeOrderedSimplicialChainComplex K k M L).cycles p)
     (b : (relativeOrderedSimplicialChainComplex K' k M' L').cycles q) :
@@ -325,6 +324,20 @@ theorem iCycles_relativeStaircaseProdCycles (p q n : ℕ) (h : p + q = n)
           (((relativeOrderedSimplicialChainComplex K' k M' L').iCycles q).hom b)) := by
   rw [relativeStaircaseProdCycles, ChainComplex.iCycles_moduleCatCyclesMap₂,
     relativeStaircaseProdCast_apply]
+
+/-- In degree `p + q`, the relative staircase product of two relative cycles has as underlying
+relative chain the relative staircase product of their underlying relative chains. -/
+@[simp]
+theorem iCycles_relativeStaircaseProdCycles_rfl (p q : ℕ)
+    (a : (relativeOrderedSimplicialChainComplex K k M L).cycles p)
+    (b : (relativeOrderedSimplicialChainComplex K' k M' L').cycles q) :
+    ((relativeOrderedSimplicialChainComplex (K.orderedProdLex K') k (M.orderedProdLex M')
+        (L.orderedProdLex M' ⊔ M.orderedProdLex L')).iCycles (p + q)).hom
+        (relativeStaircaseProdCycles k M L M' L' p q (p + q) rfl a b) =
+      relativeStaircaseProd k M L M' L'
+        (((relativeOrderedSimplicialChainComplex K k M L).iCycles p).hom a)
+        (((relativeOrderedSimplicialChainComplex K' k M' L').iCycles q).hom b) := by
+  rw [iCycles_relativeStaircaseProdCycles, LinearEquiv.cast_apply, cast_eq]
 
 end TauCeti.OrderedSimplicialChain
 

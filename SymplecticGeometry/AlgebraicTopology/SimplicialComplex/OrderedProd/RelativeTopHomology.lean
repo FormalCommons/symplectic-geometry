@@ -103,8 +103,8 @@ theorem IsPseudomanifold.relativeTopCyclesEquivHomology_relativeTopCyclesTensorE
             (L.pseudomanifoldBoundary l) k l (k + l) rfl a b)) := by
   rw [HomologicalComplex.moduleCat_homologyMap_homologyπ]
   refine (homologyπ_eq_relativeTopCyclesEquivHomology _ _ ?_).symm
-  rw [HomologicalComplex.moduleCat_iCycles_cyclesMap_apply, iCycles_relativeStaircaseProdCycles,
-    ha, hb, LinearEquiv.cast_apply, cast_eq, relativeTopCyclesToRelativeChain_apply,
+  rw [HomologicalComplex.moduleCat_iCycles_cyclesMap_apply,
+    iCycles_relativeStaircaseProdCycles_rfl, ha, hb, relativeTopCyclesToRelativeChain_apply,
     relativeTopCyclesToRelativeChain_apply, relativeStaircaseProd_mk,
     relativeOrderedSimplicialChainComplexMap_f_mk, relativeTopCyclesToRelativeChain_apply]
   refine congrArg Submodule.Quotient.mk (Subtype.ext ?_)
