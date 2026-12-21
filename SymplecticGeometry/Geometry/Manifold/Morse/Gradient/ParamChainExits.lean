@@ -54,6 +54,9 @@ smoothness and with exit graphs in place of the exit disc.
   one more box, with exit graphs at the new box.
 * `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_paramChains_succ`: the same, with the
   discs, the map `ν` and the new pieces built from the exit graphs of the last box.
+* `SymplecticGeometry.BoxChainData.injOn_succ_of_injOn`: if `P` is injective, so is the family
+  through one more box, since the entrance and exit points of its last piece, read in the chart
+  of the new box, give back the slice and the exit coordinate.
 
 ## References
 
@@ -142,7 +145,8 @@ that the transition `negGradientFlow g hf (T (k + 1))` carries the exit read fro
 `A₁ = [0, τ₁] × A × closedBall 0 δ₁'`, with `F₁ (t, q, v)` a piece of box `k + 1` with parameter
 `t` along the disc `Γ' q.1 q.2.1 q.2.2` with free exit, whose exit point is read from
 `(h₁ q t v, v)` and whose entrance point is read from the point of the disc over
-`w₁ (t, q, v) ∈ closedBall 0 δ₂`.
+`w₁ (t, q, v) ∈ closedBall 0 δ₂`. Over `A₁`, the discs take the closed ball of radius `δ₂` into
+the closed ball of radius `r (k + 1)`.
 
 *Tie.* The entrance discs `Γ (k + 1)` of the chains that occur are the discs `Γ'`.
 
@@ -153,7 +157,11 @@ piece, `σ` is continuous with values in `S × closedBall 0 (r k)`, `P' (τ', x'
 `P (Fin.init τ', σ (τ', x'))` followed by the new piece, and `P'` has the properties of `P` one box
 further: it is continuous with values in the chains through the first `k + 2` boxes with box
 parameters `τ'`, for the member map `(τ', (y, s)) ↦ (τ' k, m (Fin.init τ', y), s)`, continuous
-with values in `A₁`, and with last exit points read from the exit graphs `h₁`. -/
+with values in `A₁`, and with last exit points read from the exit graphs `h₁`. Moreover, the
+entrance point of the new piece of `P' (τ', ((y, s), v'))` is read from `(Γ' (τ' k) p s u, u)`,
+where `p = m (Fin.init τ', y)` and `u` is a point of the closed ball of radius `δ₂` such that
+`σ (τ', ((y, s), v'))` is `(y, ν (τ' k) p s u)`, and `Γ' (τ' k) p s u` lies in the closed ball of
+radius `r (k + 1)`. -/
 theorem exists_continuousOn_mem_paramChains_succ_of_exits {Y X W : Type*} [TopologicalSpace Y]
     [TopologicalSpace X] [SeminormedAddCommGroup W] {I : Set ℝ} {k : ℕ} {a a' τ₀ τ₁ e δ₁ δ₁' δ₂ : ℝ}
     (ha : a' ≤ a) (hI : Icc 0 a' ⊆ I) (hτ₀ : a' ≤ τ₀) (hτ₁ : a' ≤ τ₁) (he : a' ≤ e)
@@ -323,9 +331,9 @@ theorem exists_continuousOn_mem_paramChains_succ_of_exits {Y X W : Type*} [Topol
 /-- **The chains through one more box are injective.** Let `P` be injective on
 `[0, a] ^ (k + 1) × (S × closedBall 0 (r k))`, with box parameters `τ` at `(τ, y, v)`, and let
 `σ` map `[0, a'] ^ (k + 2) × ((S × closedBall 0 δ₁') × closedBall 0 (r (k + 1)))` into
-`S × closedBall 0 (r k)`, for some `a' ≤ a`. Let `P' (τ', x')` have the first point, the first
-`k + 1` pieces and the box parameters `τ'` of the chain `P (Fin.init τ', σ (τ', x'))` followed by
-a last piece in box `k + 1` such that, at `x' = ((y, s), v')`:
+`S × closedBall 0 (r k)`, for some `a' ≤ a`. Let `P' (τ', x')` have box parameters `τ'`, and the
+first point and the first `k + 1` pieces of the chain `P (Fin.init τ', σ (τ', x'))`. Its last
+piece, in box `k + 1`, has the following properties at `x' = ((y, s), v')`:
 
 * `σ` keeps `y`, and the entrance point of the last piece is read from `(Γ' τ' y s u, u)` for some
   `u` in the closed ball of radius `r (k + 1)`, the value `Γ' τ' y s u` lying in that ball too
@@ -438,8 +446,10 @@ can be repeated, with `D'` in place of `D`), such that for every
 the chains of `P` run and whose disc at box `k + 1` is `Γ'` on the chains that occur, there are
 maps `σ` and `P'` as in
 `BoxChainData.exists_continuousOn_mem_paramChains_succ_of_exits`: `σ` keeps `y` and puts in place
-of the exit coordinate the value of `ν` at a point of the closed ball of radius `ρ₂`, the first
-`k + 1` pieces of `P' (τ', x')` are those of `P (Fin.init τ', σ (τ', x'))`, and `P'` has, with
+of the exit coordinate the value of `ν` at a point `u` of the closed ball of radius `ρ₂`, the new
+piece of `P' (τ', ((y, s), v'))` enters box `k + 1` at the point read from `(Γ' (τ' k) p s u, u)`,
+`p = m (Fin.init τ', y)`, with `Γ' (τ' k) p s u` in the closed ball of radius `D.r (k + 1)`, the
+first `k + 1` pieces of `P' (τ', x')` are those of `P (Fin.init τ', σ (τ', x'))`, and `P'` has, with
 the member map `(τ', (y, s)) ↦ (τ' k, m (Fin.init τ', y), s)` into `A₁` and the exit graphs
 `h₁`, the properties asked of `P` for the chains of `D'`, one box further.
 
