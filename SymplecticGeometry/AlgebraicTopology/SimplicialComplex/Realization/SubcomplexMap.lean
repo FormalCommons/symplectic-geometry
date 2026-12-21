@@ -68,11 +68,10 @@ theorem mapsTo_realizationMap_realizationSubcomplex (hM : M.map f ≤ M') :
     letI := realizationCWComplex K'
     MapsTo f.realizationMap (realizationSubcomplex K M : Set (Realization K))
       (realizationSubcomplex K' M' : Set (Realization K')) := by
-  intro x hx
-  rw [coe_realizationSubcomplex] at hx
-  simpa only [SetLike.mem_coe, mem_realizationSubcomplex, mem_realizationPolyhedron,
-    PreAbstractSimplicialComplex.SimplicialMap.coe_polyhedronMap_apply] using
-    (f.polyhedronMap hM ⟨x, hx⟩).property
+  let := realizationCWComplex K
+  let := realizationCWComplex K'
+  rw [coe_realizationSubcomplex, coe_realizationSubcomplex]
+  exact f.mapsTo_realizationMap_realizationPolyhedron hM
 
 /-- For `M.map f ≤ M'`, the restriction of the realization of the simplicial map `f` to a map
 from the polyhedron of `M` in `|K|` to the polyhedron of `M'` in `|K'|`: the map of polyhedra

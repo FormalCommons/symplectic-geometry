@@ -7,9 +7,9 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 public import SymplecticGeometry.Topology.PL.Triangulation.Restrict
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 public import TauCeti.Topology.Stratification.CellLike
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
-import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Subcomplex
 import TauCeti.Data.Set.Restrict
 
 /-!
@@ -157,16 +157,17 @@ variable (X : PLCell.{u})
 polyhedron of its subcomplex. -/
 theorem preimage_Iic (s : X.Idx) :
     X.stratum ⁻¹' Iic s =
-      X.triangulation.e '' {y | y.val.support ∈ X.subcomplex s} := by
+      X.triangulation.e '' AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
+        (X.subcomplex s) := by
   rw [X.triangulation.e.image_eq_preimage_symm]
   ext x
-  exact X.stratum_le_iff x s
+  exact (X.stratum_le_iff x s).trans AbstractSimplicialComplex.mem_realizationPolyhedron.symm
 
 /-- The closed strata of a cell are closed. -/
 theorem isClosed_preimage_Iic (s : X.Idx) : IsClosed (X.stratum ⁻¹' Iic s) := by
   rw [preimage_Iic]
   exact X.triangulation.e.isClosedMap _
-    (AbstractSimplicialComplex.isClosed_setOf_support_mem (X.subcomplex_le s))
+    (AbstractSimplicialComplex.isClosed_realizationPolyhedron (X.subcomplex_le s))
 
 /-- The strata of a cell form a stratification. -/
 theorem isStratification : TauCeti.IsStratification X.stratum :=
