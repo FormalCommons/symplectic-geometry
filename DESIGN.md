@@ -4489,10 +4489,9 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   makes it a negative gradient
   (`TauCeti.IsAdaptedPseudoGradient.exists_contMDiffRiemannianMetric_neg_mgradient_eq`),
   and `TauCeti.IsAdaptedPseudoGradient.flow_eq_negGradientFlow` identifies
-  the two flows. The design file gives the Lean form of the cochains and of
-  the two differentials, checks the plan's signs against Mescher's
-  Appendix A.1 and Theorem 5.26, and says where the orientation of $M$
-  enters.
+  the two flows. The design file gives the Lean form of the cochains, of
+  the trajectory sign and of the two differentials, and says where the
+  orientation of $M$ enters.
 - **Milestones:** *The integral Morse differential squares to zero*,
   *Comparing the Morse unary operation with Tau Ceti for adapted fields*,
   *Existence of a Morse–Smale metric for a fixed Morse function*; the
