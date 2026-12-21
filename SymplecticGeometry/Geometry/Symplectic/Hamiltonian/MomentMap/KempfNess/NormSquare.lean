@@ -254,13 +254,13 @@ theorem mgradient_momentNormSq
     (hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) (hBs : B.IsSymm)
     (x : M) :
     Manifold.mgradient I' (momentNormSq μ (B.toDual hB).symm) x =
-      (-2 : ℝ) • J x (fundamentalVectorField I' (momentSharp B hB μ x) x) := by
+      (-2 : ℝ) • J x (fundamentalVectorField I' (lieAlgebraMomentMap B hB μ x) x) := by
   have h := hμ.mgradient_momentNormSq (K := (B.toDual hB).symm)
     (fun _ _ ↦ hBs.apply_toDual_symm_comm hB _ _) (J.toEndomorphism x).toLinearMap
     (J.inner_apply_left_of_inner_eq hg x)
   rw [momentNormSq_neg'] at h
   rw [h, InfinitesimalAction.fundamental_apply, map_neg, fundamentalVectorField_neg,
-    momentSharp_def]
+    lieAlgebraMomentMap_apply]
   simp
 
 end Gradient
@@ -293,7 +293,8 @@ theorem mgradient_momentNormSq_eq_fundamentalVectorField (h : IsComplexifiedActi
     (hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) (hBs : B.IsSymm)
     (x : M) :
     Manifold.mgradient I' (momentNormSq μ (B.toDual hB).symm) x =
-      fundamentalVectorField I' ((-2 : ℝ) • C.cplx (C.lieMap (momentSharp B hB μ x))) x := by
+      fundamentalVectorField I' ((-2 : ℝ) • C.cplx (C.lieMap (lieAlgebraMomentMap B hB μ x)))
+        x := by
   rw [mgradient_momentNormSq hμ hg hBs, fundamentalVectorField_smul, Pi.smul_apply,
     h.fundamentalVectorField_cplx_lieMap]
 
@@ -451,7 +452,7 @@ theorem exists_mem_orbit_maximalIntegralCurve (h : IsComplexifiedAction C J)
     (p : M) :
     ∃ g : ℝ → Gc, g 0 = 1 ∧
       HasLeftTrivializedDerivOn g
-        (fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (momentSharp B hB μ ((g t)⁻¹ • p)))) univ ∧
+        (fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (lieAlgebraMomentMap B hB μ ((g t)⁻¹ • p)))) univ ∧
       (∀ t, maximalIntegralCurve (-mgradient I' (momentNormSq μ (B.toDual hB).symm)) p t =
         (g t)⁻¹ • p) ∧
       ∀ t, HasDerivAt (fun s ↦ kempfNessFunction C μ p (g s))
@@ -468,7 +469,7 @@ theorem exists_mem_orbit_maximalIntegralCurve (h : IsComplexifiedAction C J)
     (contMDiff_succ_of_isMIntegralCurve 1 hγ hv).of_le (by norm_num)
   -- The curve `ξ` in the Lie algebra of `Gc` along which `g` is solved for.
   set ξ : ℝ → GroupLieAlgebra IC Gc :=
-    fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (momentSharp B hB μ (γ t)))
+    fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (lieAlgebraMomentMap B hB μ (γ t)))
   -- `ξ` is `γ` followed by `-μ` and a linear map, read as a curve in the model space `EC`.
   have hξ : ContMDiff 𝓘(ℝ) 𝓘(ℝ, EC) 1 (@id (ℝ → EC) ξ) := by
     let L : Module.Dual ℝ (GroupLieAlgebra I G) →ₗ[ℝ] EC :=
@@ -477,7 +478,7 @@ theorem exists_mem_orbit_maximalIntegralCurve (h : IsComplexifiedAction C J)
       -- `L` takes values in the model space `EC`; read its value in the Lie algebra of `Gc`,
       -- which is `EC` by definition, to compute it.
       change _ = (2 : ℝ) • C.cplx (C.lieMap ((B.toDual hB).symm (-μ (γ t))))
-      simp [ξ, momentSharp_def]
+      simp [ξ, lieAlgebraMomentMap_apply]
     exact (((hμm.contMDiff_linearMap_comp L).of_le (by norm_cast)).comp hγc).congr hL
   set g := leftTrivializedCurve ξ 1
   have hgξ : HasLeftTrivializedDerivOn g ξ univ :=
@@ -505,12 +506,13 @@ theorem exists_mem_orbit_maximalIntegralCurve (h : IsComplexifiedAction C J)
       (X := fun u z ↦ fundamentalVectorField I' (-ξ u) z) hX hy 0 t
     have hγ0 : γ 0 = p := maximalIntegralCurve_zero
     rw [← h₁, ← h₂, hg0, inv_one, one_smul, hγ0]
-  have hξg : (fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (momentSharp B hB μ ((g t)⁻¹ • p)))) = ξ :=
+  have hξg :
+      (fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (lieAlgebraMomentMap B hB μ ((g t)⁻¹ • p)))) = ξ :=
     funext fun t ↦ by rw [← heq]
   refine ⟨g, hg0, hξg ▸ hgξ, heq, fun t ↦ ?_⟩
   refine (hgξ.hasDerivAt_kempfNessFunction C μ p h hμ hg Filter.univ_mem).congr_deriv ?_
   rw [map_smul, C.im_cplx_lieMap, map_smul, smul_eq_mul, heq, momentNormSq_apply,
-    LinearEquiv.coe_toLinearMap, momentSharp_def]
+    LinearEquiv.coe_toLinearMap, lieAlgebraMomentMap_apply]
 
 /-- **Linear descent of the Kempf–Ness function along the flow of `‖μ‖²`.** In the setting of
 `exists_mem_orbit_maximalIntegralCurve`, let `B` be moreover nonnegative and `Ad`-invariant, let
@@ -530,10 +532,10 @@ theorem exists_sqrt_le_kempfNessFunction_expI_le (h : IsComplexifiedAction C J)
   refine ⟨(C.polar.symm (g t)).1, ?_, ?_⟩
   · -- The imaginary part of `g⁻¹ ġ` is `-2 μ♯(g⁻¹ p)`, of norm at most `2 * L`.
     have hK (s : ℝ) : √(B (C.im ((-2 : ℝ) • C.cplx (C.lieMap
-        (momentSharp B hB μ ((g s)⁻¹ • p))))) (C.im ((-2 : ℝ) • C.cplx (C.lieMap
-        (momentSharp B hB μ ((g s)⁻¹ • p)))))) ≤ 2 * L := by
+        (lieAlgebraMomentMap B hB μ ((g s)⁻¹ • p))))) (C.im ((-2 : ℝ) • C.cplx (C.lieMap
+        (lieAlgebraMomentMap B hB μ ((g s)⁻¹ • p)))))) ≤ 2 * L := by
       rw [map_smul, C.im_cplx_lieMap, LinearMap.map_smul₂, map_smul, smul_eq_mul, smul_eq_mul,
-        ← mul_assoc, ← momentNormSq_toDual_symm_eq_apply_momentSharp,
+        ← mul_assoc, ← momentNormSq_toDual_symm_eq_apply_lieAlgebraMomentMap,
         Real.sqrt_mul (by norm_num), show √((-2 : ℝ) * -2) = 2 by norm_num]
       exact mul_le_mul_of_nonneg_left (hL _) (by norm_num)
     have hR := C.sqrt_polar_symm_fst_le_add_mul hBs hpos hBG hgd hK ht
@@ -584,9 +586,9 @@ theorem hasDerivAt_polar_symm_fst_inv_mul (hBs : B.IsSymm)
     (hμ : ∀ (u : G) (x : M), μ (C.toHom u • x) = Lie.coadjointRepresentation ℝ I G u (μ x))
     {p : M} {g g' : ℝ → Gc} {s : Set ℝ}
     (hg : HasLeftTrivializedDerivOn g
-      (fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (momentSharp B hB μ ((g t)⁻¹ • p)))) s)
+      (fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (lieAlgebraMomentMap B hB μ ((g t)⁻¹ • p)))) s)
     (hg' : HasLeftTrivializedDerivOn g'
-      (fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (momentSharp B hB μ ((g' t)⁻¹ • p)))) s)
+      (fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (lieAlgebraMomentMap B hB μ ((g' t)⁻¹ • p)))) s)
     {t : ℝ} (hs : s ∈ 𝓝 t) {η : GroupLieAlgebra I G} {u : G}
     (hηu : C.polar.symm ((g t)⁻¹ * g' t) = (η, u)) :
     HasDerivAt (fun r ↦ B (C.polar.symm ((g r)⁻¹ * g' r)).1 (C.polar.symm ((g r)⁻¹ * g' r)).1)
@@ -608,7 +610,7 @@ theorem hasDerivAt_polar_symm_fst_inv_mul (hBs : B.IsSymm)
     · funext r
       rw [← C.apply_polar_symm_inv_fst hBG, mul_inv_rev, inv_inv]
     · rw [map_smul, C.im_cplx_lieMap, inv_inv, map_neg, map_inv, LieEquiv.coe_inv,
-        LieEquiv.apply_symm_apply, map_smul, hBs.eq (-η), apply_momentSharp,
+        LieEquiv.apply_symm_apply, map_smul, hBs.eq (-η), apply_lieAlgebraMomentMap,
         map_neg, smul_eq_mul]
       ring
   -- The right factor: `(g t)⁻¹ * g' r` has the left-trivialized derivative of `g'` at `t`.
@@ -628,7 +630,7 @@ theorem hasDerivAt_polar_symm_fst_inv_mul (hBs : B.IsSymm)
       rw [smul_smul, smul_smul, C.expI_neg, hg't]
       group
     rw [hx, hμ, Lie.coadjointRepresentation_apply, map_smul, C.im_cplx_lieMap, map_smul,
-      hBs.eq, apply_momentSharp, Lie.tangentAd_apply, smul_eq_mul]
+      hBs.eq, apply_lieAlgebraMomentMap, Lie.tangentAd_apply, smul_eq_mul]
     ring
   have hf := (C.contMDiff_polar_symm_fst_apply B).mdifferentiableAt (x := (g t)⁻¹ * g' t)
     (by simp)
@@ -668,9 +670,9 @@ theorem antitoneOn_polar_symm_fst_inv_mul (h : IsComplexifiedAction C J)
     (hBG : Representation.IsInvariantForm (Lie.adjointRepresentation ℝ I G) B)
     {p : M} {g g' : ℝ → Gc} {s : Set ℝ}
     (hg : HasLeftTrivializedDerivOn g
-      (fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (momentSharp B hB μ ((g t)⁻¹ • p)))) s)
+      (fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (lieAlgebraMomentMap B hB μ ((g t)⁻¹ • p)))) s)
     (hg' : HasLeftTrivializedDerivOn g'
-      (fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (momentSharp B hB μ ((g' t)⁻¹ • p)))) s)
+      (fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (lieAlgebraMomentMap B hB μ ((g' t)⁻¹ • p)))) s)
     (hs : Convex ℝ s) :
     AntitoneOn (fun r ↦ B (C.polar.symm ((g r)⁻¹ * g' r)).1 (C.polar.symm ((g r)⁻¹ * g' r)).1)
       s := by
@@ -726,10 +728,10 @@ theorem expI_smul_smul_eq_self_of_mgradient_momentNormSq_eq_zero (h : IsComplexi
     (hμ : σ.IsMomentMap (InfinitesimalAction.fundamental I G I' M) fun x ↦ -μ x)
     (hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) (hBs : B.IsSymm)
     {x : M} (hx : Manifold.mgradient I' (momentNormSq μ (B.toDual hB).symm) x = 0) (t : ℝ) :
-    C.expI (t • momentSharp B hB μ x) • x = x := by
+    C.expI (t • lieAlgebraMomentMap B hB μ x) • x = x := by
   -- The fundamental vector field of `-2 i μ♯ x` for `Gc` vanishes at `x`.
   have hfix := (mulInvariantExp_smul_smul_eq_iff (I' := I') (x := x)
-    (ξ := (-2 : ℝ) • C.cplx (C.lieMap (momentSharp B hB μ x)))).2
+    (ξ := (-2 : ℝ) • C.cplx (C.lieMap (lieAlgebraMomentMap B hB μ x)))).2
       (by rw [← mgradient_momentNormSq_eq_fundamentalVectorField h hμ hg hBs, hx]) (-(t / 2))
   rw [C.expI_smul]
   convert hfix using 3
@@ -762,25 +764,25 @@ theorem exists_smul_eq_of_mgradient_momentNormSq_eq_zero [CompactSpace G]
   set y := g₀⁻¹ • x
   have hfix {z : M} (hz : Manifold.mgradient I' (momentNormSq μ (B.toDual hB).symm) z = 0) (t : ℝ) :
       (mulInvariantExp (I := IC)
-        (t • (-2 : ℝ) • C.cplx (C.lieMap (momentSharp B hB μ z))))⁻¹ • z = z := by
+        (t • (-2 : ℝ) • C.cplx (C.lieMap (lieAlgebraMomentMap B hB μ z))))⁻¹ • z = z := by
     rw [inv_smul_eq_iff]
     convert (expI_smul_smul_eq_self_of_mgradient_momentNormSq_eq_zero h hμm hgm hBs hz
       (-2 * t)).symm using 2
     rw [C.expI_smul, smul_smul, mul_comm]
   set g : ℝ → Gc := fun t ↦
-    mulInvariantExp (I := IC) (t • (-2 : ℝ) • C.cplx (C.lieMap (momentSharp B hB μ x)))
+    mulInvariantExp (I := IC) (t • (-2 : ℝ) • C.cplx (C.lieMap (lieAlgebraMomentMap B hB μ x)))
   set g' : ℝ → Gc := fun t ↦
-    g₀ * mulInvariantExp (I := IC) (t • (-2 : ℝ) • C.cplx (C.lieMap (momentSharp B hB μ y)))
+    g₀ * mulInvariantExp (I := IC) (t • (-2 : ℝ) • C.cplx (C.lieMap (lieAlgebraMomentMap B hB μ y)))
   have hgx (t : ℝ) : (g t)⁻¹ • x = x := hfix hx t
   have hg'x (t : ℝ) : (g' t)⁻¹ • x = y := by
     simp only [g', mul_inv_rev, mul_smul]
     exact hfix hy t
   have hg : HasLeftTrivializedDerivOn g
-      (fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (momentSharp B hB μ ((g t)⁻¹ • x)))) univ := by
+      (fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (lieAlgebraMomentMap B hB μ ((g t)⁻¹ • x)))) univ := by
     simp only [hgx]
     exact hasLeftTrivializedDerivOn_mulInvariantExp_smul _
   have hg' : HasLeftTrivializedDerivOn g'
-      (fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (momentSharp B hB μ ((g' t)⁻¹ • x)))) univ := by
+      (fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (lieAlgebraMomentMap B hB μ ((g' t)⁻¹ • x)))) univ := by
     simp only [hg'x]
     exact (hasLeftTrivializedDerivOn_mulInvariantExp_smul _).const_mul g₀
   -- The polar radius `N` of `(g t)⁻¹ * g' t` is antitone, with derivative `4 * F (η t, u t)`.
@@ -909,9 +911,9 @@ theorem exists_smul_limit_eq_of_mem_orbit (h : IsComplexifiedAction C J) (hσc :
   have hg₁x (t : ℝ) : (g₁ t)⁻¹ • p = (g' t)⁻¹ • g₀ • p := by
     simp only [g₁, mul_inv_rev, inv_inv, mul_smul]
   have hg₁ : HasLeftTrivializedDerivOn g₁
-      (fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (momentSharp B hB μ ((g₁ t)⁻¹ • p)))) univ :=
+      (fun t ↦ (-2 : ℝ) • C.cplx (C.lieMap (lieAlgebraMomentMap B hB μ ((g₁ t)⁻¹ • p)))) univ :=
     HasLeftTrivializedDerivOn.const_mul_comp_inv_smul
-      (F := fun x ↦ (-2 : ℝ) • C.cplx (C.lieMap (momentSharp B hB μ x)))
+      (F := fun x ↦ (-2 : ℝ) • C.cplx (C.lieMap (lieAlgebraMomentMap B hB μ x)))
       (by simpa only [inv_inv] using hg')
   -- The polar radius of `(g t)⁻¹ * g₁ t` is antitone, so the polar decomposition at integer
   -- times stays in a compact set.
