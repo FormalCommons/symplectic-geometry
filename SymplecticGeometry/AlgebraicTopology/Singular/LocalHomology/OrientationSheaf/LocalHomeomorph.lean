@@ -278,11 +278,10 @@ theorem pullbackPushforwardUnit_app_comp_orientationKSheafPullbackIso_germ
   have := ChartedSpace.locallyCompactSpace E N
   have := ChartedSpace.locallyCompactSpace E X
   have hmap : ({x} : Compacts X).map _ j.continuous = {j x} := Compacts.map_singleton _ x
-  -- read both germs as components on points; the goal is well typed only up to unfolding the
-  -- inverse of `sheafEquivKSheaf`, so these steps are terms
-  refine (whisker_eq _ (whisker_eq _ (germ_orientationKSheafStalkIso_hom k X x _ hx))).trans
-    (Eq.trans ?_ (germ_orientationKSheafStalkIso_hom_assoc k N (j x) V hx _).symm)
-  refine Eq.trans ?_ (Category.assoc _ _ _)
+  -- read both germs as components on points
+  rw [germ_orientationKSheafStalkIso_hom k X x ((Opens.map (TopCat.ofHom j)).obj V) hx,
+    ← Category.assoc _ (orientationKSheafStalkIso k N (j x) (E := E)).hom,
+    germ_orientationKSheafStalkIso_hom k N (j x) V hx]
   refine (Iso.eq_comp_inv _).2 ?_
   erw [TauCeti.localHomologyIsoOfIsOpenEmbedding_hom,
     ← TauCeti.localHomologyMap_comp_eqToHom (ModuleCat.of k k) (f := j) (S := {x})
@@ -439,12 +438,14 @@ theorem orientationSheafPullbackRestrictIso_hom_app_kRestrict_singleton (f : C(M
       ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)).inverse.obj
         (TauCeti.orientationKSheaf (ModuleCat.of k k) N E)) V)) _).trans ?_
   -- the side of `N`: the pullback along `U → N` and excision on `{x}`
-  -- the germ lemma read on components on points, as terms for the same reason as there
-  have hN := (whisker_eq _ (whisker_eq _ (germ_orientationKSheafStalkIso_hom k U x _ hx
-    (E := E)))).symm.trans
-    ((pullbackPushforwardUnit_app_comp_orientationKSheafPullbackIso_germ k (X := U)
-      (f.comp (ContinuousMap.subtypeVal (U : Set M))) hU V x hx (E := E)).trans
-      (germ_orientationKSheafStalkIso_hom_assoc k N _ V hx _))
+  -- the germ lemma, read on components on points
+  have hN := pullbackPushforwardUnit_app_comp_orientationKSheafPullbackIso_germ k (X := U)
+    (f.comp (ContinuousMap.subtypeVal (U : Set M))) hU V x hx (E := E)
+  rw [germ_orientationKSheafStalkIso_hom_assoc k N
+      (f.comp (ContinuousMap.subtypeVal (U : Set M)) x) V hx (E := E),
+    germ_orientationKSheafStalkIso_hom k U x
+      ((Opens.map (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M))))).obj V) hx
+      (E := E)] at hN
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app] at hN
   erw [reassoc_of% hN]
   exact Category.assoc _ _ _
