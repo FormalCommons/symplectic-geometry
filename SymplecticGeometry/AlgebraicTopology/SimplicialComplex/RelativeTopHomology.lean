@@ -103,8 +103,7 @@ theorem map_inclusion_mem_supportedOn_of_mem_relativeTopCycles
     {k : ℕ} {z : OrderedSimplicialChain (addSingletons ι K) R k}
     (hz : z ∈ K.relativeTopCycles R k) :
     OrderedSimplicialChain.map R (SimplicialMap.inclusion h) k z ∈ supportedOn A R K k :=
-  (map_mem_supportedOn_iff_of_injective _ (SimplicialMap.inclusion_injective _)
-    fun _ _ ↦ by simp).mpr (relativeTopCycles_le_supportedOn R k hz)
+  (map_inclusion_mem_supportedOn_iff h).mpr (relativeTopCycles_le_supportedOn R k hz)
 
 /-- The class, as a relative `k`-chain of the pair `(K, K.pseudomanifoldBoundary k)` in an
 abstract simplicial complex `A` containing `K`, of a relative top cycle of `K`: the cells of
@@ -163,8 +162,7 @@ theorem mem_range_relativeTopCyclesToRelativeChain_iff
   obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective _ y
   obtain ⟨z, hz, hzx⟩ := Submodule.mem_map.mp
     ((map_inclusion_supportedOn (R := R) hB hK k).ge x.property)
-  obtain rfl : x = ⟨_, (map_mem_supportedOn_iff_of_injective _
-      (SimplicialMap.inclusion_injective hB) fun _ _ ↦ by simp).mpr hz⟩ := Subtype.ext hzx.symm
+  obtain rfl : x = ⟨_, (map_inclusion_mem_supportedOn_iff hB).mpr hz⟩ := Subtype.ext hzx.symm
   cases k with
   | zero =>
     rw [← relativeTopCycles_zero] at hz
@@ -177,9 +175,7 @@ theorem mem_range_relativeTopCyclesToRelativeChain_iff
     refine Iff.trans ?_ (Submodule.Quotient.mk_eq_zero _).symm
     rw [Submodule.mem_comap, Submodule.coe_subtype, coe_boundaryOn_apply,
       ← LinearMap.comp_apply (boundary R n), boundary_comp_map, LinearMap.comp_apply,
-      map_mem_supportedOn_iff_of_injective _ (SimplicialMap.inclusion_injective hB)
-        (M := K.pseudomanifoldBoundary (n + 1)) (M' := K.pseudomanifoldBoundary (n + 1))
-        fun _ _ ↦ by simp]
+      map_inclusion_mem_supportedOn_iff hB (M := K.pseudomanifoldBoundary (n + 1))]
     refine Iff.trans ?_ (mem_supportedOn_iff.trans mem_relativeTopCycles_succ_iff.symm).symm
     refine ⟨fun ⟨w, hw⟩ ↦ ?_, fun hz' ↦ ⟨⟨z, hz'⟩, rfl⟩⟩
     rw [relativeTopCyclesToRelativeChain_apply] at hw
