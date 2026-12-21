@@ -259,6 +259,12 @@ theorem hom_inv_def (e : x ⟶ y) :
   -- `Groupoid.inv e` is the field `inv` of the instance above, the inverse in `PreTrajectory`.
   rfl
 
+/-- Two arrows of trajectories are equal when they act in the same way on the domains. -/
+@[ext]
+theorem hom_ext {e e' : x ⟶ y}
+    (h : PreTrajectory.Iso.domainIso e = PreTrajectory.Iso.domainIso e') : e = e' :=
+  PreTrajectory.hom_ext h
+
 end Groupoid
 
 /-! #### Stability -/
@@ -379,7 +385,7 @@ def autMulEquivIsotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n
       (PreTrajectory.Iso.map_puncturedHomeomorph g.asIso.hom)⟩
   invFun g := .of <| (Groupoid.isoEquivHom x x).symm
     ⟨g.val, (x.mem_isotropy_normalizationMap_iff y₀ _).1 g.property⟩
-  left_inv _ := Aut.ext <| CategoryTheory.Iso.ext <| PreTrajectory.hom_ext rfl
+  left_inv _ := Aut.ext <| CategoryTheory.Iso.ext <| hom_ext rfl
   right_inv _ := rfl
   map_mul' g g' := Subtype.ext <| by
     simp [Aut.mul_asIso, NodalGluing.AuxiliaryAut.mul_def]

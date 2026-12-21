@@ -620,7 +620,7 @@ instance instSubsingleton : Subsingleton (x.Iso y) where
     have := TreeCurve.Iso.subsingleton_of_isStable (C' := y.markedDomain) x.isStable_markedDomain
     have h := congrArg AuxiliaryIso.toIso (Subsingleton.elim e.markedDomainIso e'.markedDomainIso)
     rw [toIso_markedDomainIso, toIso_markedDomainIso] at h
-    exact Iso.ext (PreTrajectory.hom_ext (AuxiliaryIso.toIso_injective h))
+    exact Iso.ext (Trajectory.hom_ext (AuxiliaryIso.toIso_injective h))
 
 end Iso
 
