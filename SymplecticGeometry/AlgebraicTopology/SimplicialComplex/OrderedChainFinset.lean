@@ -26,6 +26,9 @@ finite sets, where no complex and no dimension is fixed.
 
 * `TauCeti.OrderedSimplicialChain.toFinsetFinsupp`: an ordered chain as a function on the finite
   sets of vertices.
+* `TauCeti.OrderedSimplicialChain.castDegree`: an ordered `m`-chain read as an `n`-chain, for
+  `m = n`, with the same function on finite sets
+  (`TauCeti.OrderedSimplicialChain.toFinsetFinsupp_castDegree`).
 
 ## Main results
 
@@ -125,6 +128,32 @@ lemma mem_range_toFinsetFinsupp_iff {f : Finset ι →₀ R} :
       ⟨⟨⟨s, (hf s hs).1⟩, (hf s hs).2⟩, rfl⟩
     exact ⟨Finsupp.comapDomain _ f RealizationCell.val_val_injective.injOn,
       Finsupp.mapDomain_comapDomain _ RealizationCell.val_val_injective f hrange⟩
+
+/-- Each set in the support of the function of an ordered `n`-chain has `n + 1` elements. -/
+lemma card_of_mem_support_toFinsetFinsupp (x : OrderedSimplicialChain K R n) {s : Finset ι}
+    (hs : s ∈ (toFinsetFinsupp R n x).support) : #s = n + 1 :=
+  (mem_range_toFinsetFinsupp_iff.1 (LinearMap.mem_range_self _ x) s hs).2
+
+/-- An ordered `m`-chain of `K` read as an ordered `n`-chain, for `m = n`: the `m`-cells and the
+`n`-cells are the same faces of `K`. -/
+def castDegree {m : ℕ} (h : m = n) :
+    OrderedSimplicialChain K R m ≃ₗ[R] OrderedSimplicialChain K R n :=
+  Finsupp.domLCongr (Equiv.subtypeEquivRight fun σ ↦ by rw [h])
+
+/-- Reading a multiple of a cell in another degree gives the same multiple of the same face. -/
+@[simp]
+lemma castDegree_single {m : ℕ} (h : m = n) (c : RealizationCell K m) (a : R) :
+    castDegree h (Finsupp.single c a) = Finsupp.single ⟨c.val, h ▸ c.property⟩ a := by
+  rw [castDegree, Finsupp.domLCongr_single, Equiv.subtypeEquivRight_apply]
+
+/-- Reading a chain in another degree does not change its function on finite sets. -/
+@[simp]
+lemma toFinsetFinsupp_castDegree {m : ℕ} (h : m = n) (x : OrderedSimplicialChain K R m) :
+    toFinsetFinsupp R n (castDegree h x) = toFinsetFinsupp R m x := by
+  induction x using Finsupp.induction_linear with
+  | zero => simp only [map_zero]
+  | add x y hx hy => simp only [map_add, hx, hy]
+  | single c a => simp only [castDegree_single, toFinsetFinsupp_single]
 
 end Semiring
 
