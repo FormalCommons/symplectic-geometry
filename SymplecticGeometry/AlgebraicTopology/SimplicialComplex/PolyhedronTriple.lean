@@ -257,20 +257,20 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_singularHo
 variable {N : PreAbstractSimplicialComplex ι} (hNL : N ≤ L)
 
 /-- **The relative simplicial–singular comparison commutes with the connecting morphism of a
-triple.** For `N ≤ L ≤ M`, the connecting morphism `Hₙ₊₁(C(M, L)) ⟶ Hₙ(C(L, N))` of the short
-exact sequence `C(L, N) ⟶ C(M, N) ⟶ C(M, L)` of relative ordered chains, followed by the
-identification `TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology` for `(L, N)`, is
-the identification for `(M, L)` followed by the connecting morphism
-`Hₙ₊₁(|M|, |L|) ⟶ Hₙ(|L|, |N|)` of the triple of polyhedra `|N| ⊆ |L| ⊆ |M|`. -/
+triple.** For `N ≤ L ≤ M` and `m + 1 = n`, the connecting morphism `Hₙ(C(M, L)) ⟶ Hₘ(C(L, N))`
+of the short exact sequence `C(L, N) ⟶ C(M, N) ⟶ C(M, L)` of relative ordered chains, followed
+by the identification `TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology` for `(L, N)`,
+is the identification for `(M, L)` followed by the connecting morphism
+`Hₙ(|M|, |L|) ⟶ Hₘ(|L|, |N|)` of the triple of polyhedra `|N| ⊆ |L| ⊆ |M|`. -/
 @[reassoc]
 theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_triple_singularHomologyδ
-    (n : ℕ) :
+    (n m : ℕ) (hm : m + 1 = n := by lia) :
     (relativeOrderedSimplicialChainComplexTripleShortComplex_shortExact (K := K) R hNL h).δ
-        (n + 1) n rfl ≫
-        (relativeOrderedSimplicialHomologyIsoSingularHomology K R hNL n).hom =
-      (relativeOrderedSimplicialHomologyIsoSingularHomology K R h (n + 1)).hom ≫
-        (realizationPolyhedronTriple K hNL h).singularHomologyδ (ModuleCat.of R R) (n + 1) n
-          rfl := by
+        n m hm ≫
+        (relativeOrderedSimplicialHomologyIsoSingularHomology K R hNL m).hom =
+      (relativeOrderedSimplicialHomologyIsoSingularHomology K R h n).hom ≫
+        (realizationPolyhedronTriple K hNL h).singularHomologyδ (ModuleCat.of R R) n m hm := by
+  subst hm
   -- The quotient map onto `C(L, N)` is the one onto `C(L, ⊥)` followed by the map of relative
   -- chains that the identity of `K` induces.
   have hπ : relativeOrderedSimplicialChainComplexπ (K := K) R L N =
@@ -286,7 +286,7 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_triple_sin
     relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality R _ (bot_le : ⊥ ≤ L) hNL,
     relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_singularHomologyδ_assoc,
     realizationPolyhedronTriple_singularHomologyδ_comp_singularHomologyMap K (ModuleCat.of R R)
-      hNL h bot_le (n + 1) n rfl]
+      hNL h bot_le (m + 1) m]
 
 end TauCeti
 

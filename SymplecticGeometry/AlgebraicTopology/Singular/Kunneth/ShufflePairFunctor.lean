@@ -252,7 +252,7 @@ theorem singularChainComplexFunctorShuffleTopPair_naturality {X' : TopCat.{u}} {
   rw [singularChainComplexFunctorShuffleTopPair_def, singularChainComplexFunctorShuffleTopPair_def,
     tensorHom_eq_mapBifunctorMap, tensorHom_eq_mapBifunctorMap, ← mapBifunctorMap_comp_assoc,
     Category.comp_id, ← CategoryTheory.Functor.map_comp, TopPair.isoOfSubsetRange_hom_naturality,
-    CategoryTheory.Functor.map_comp,
+    TopPair.toOfSubset_def, CategoryTheory.Functor.map_comp,
     ← Category.id_comp (((TopPair.singularChainComplexFunctor C).obj R).map _),
     mapBifunctorMap_comp_assoc, reassoc_of% hn, NatTrans.naturality]
   simp only [Category.assoc]
@@ -298,6 +298,7 @@ theorem _root_.TopPair.singularChainComplexFunctorShuffle_naturality {Q₁ Q₂ 
     TopPair.singularChainComplexFunctorShuffle_def, tensorHom_comp_tensorHom_assoc,
     ← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp,
     TopPair.isoOfSubsetRange_hom_naturality, TopPair.isoOfSubsetRange_hom_naturality,
+    TopPair.toOfSubset_def, TopPair.toOfSubset_def,
     CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp,
     ← tensorHom_comp_tensorHom_assoc, singularChainComplexFunctorShufflePair_naturality_assoc,
     NatTrans.naturality]
