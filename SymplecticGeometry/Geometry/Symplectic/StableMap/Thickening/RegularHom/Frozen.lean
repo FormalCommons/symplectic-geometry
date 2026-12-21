@@ -38,6 +38,10 @@ The proof reads `ε` as an arrow from the curve marked by `x.marking α` to the 
   form of the hypothesis of `SymplecticGeometry.StableMap.isRegularAt_comp_iso_iff`: the
   derivative of `ε` is complex linear, so it commutes with taking antilinear parts
   (`TauCeti.IsComplexLinear.complexAntilinearPart_comp_right`).
+* `SymplecticGeometry.StableMap.ThickenedMap.frozenPerturbation_toFun_comp_hom`: the same for the
+  frozen terms `x.frozenPerturbation` and `y.frozenPerturbation`, the sums of these terms over
+  the data. They are for the structures `Jfam x.p` and `Jfam y.p`, which agree since
+  `x.p = y.p` (`ThickenedMap.p_eq_of_hom`).
 
 ## References
 
@@ -106,6 +110,22 @@ theorem pullbackPerturbation_toFun_comp_hom (f : x ⟶ y) (α : A)
   ext w
   exact LinearMap.congr_fun (((homToElements f).hom.toIso.isComplexLinear_realMFDeriv
     z).complexAntilinearPart_comp_right _) w
+
+/-- **The frozen terms under an arrow of thickened maps.** For an arrow `f : x ⟶ y` of thickened
+maps with underlying isomorphism of curves `ε`, the frozen perturbation term of `x` at `v ∘ ε`,
+`z` and `e` is that of `y` at `v`, `ε z` and `e`, composed with the real derivative of `ε` at
+`z`. This is the hypothesis on the perturbation terms of
+`SymplecticGeometry.StableMap.isRegularAt_comp_iso_iff`. -/
+theorem frozenPerturbation_toFun_comp_hom (f : x ⟶ y) (v : (Σ i, y.curve.X i) → M)
+    (z : Σ i, x.curve.X i) (e : (α : A) → α.val.E) :
+    x.frozenPerturbation.toFun (v ∘ (homToElements f).hom.toIso) z e =
+      (y.frozenPerturbation.toFun v ((homToElements f).hom.toIso z) e).comp
+        ((homToElements f).hom.toIso.realMFDeriv z) := by
+  rw [frozenPerturbation_toFun_apply, frozenPerturbation_toFun_apply, p_eq_of_hom f,
+    ContinuousLinearMap.finsetSum_comp]
+  refine Finset.sum_congr rfl fun α _ ↦ ?_
+  rw [← Datum.pullbackPerturbation_toFun_apply, ← Datum.pullbackPerturbation_toFun_apply,
+    pullbackPerturbation_toFun_comp_hom f]
 
 end ThickenedMap
 
