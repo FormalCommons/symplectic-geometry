@@ -87,10 +87,11 @@ theorem orientationEquiv_prodComm_orientationProd_tmul (s : X.Idx) (t : Y.Idx)
         (X.orientationProd Y s t (z ⊗ₜ w)) =
       (-1 : ℤ) ^ (X.dim s * Y.dim t) • Y.orientationProd X t s (w ⊗ₜ z) := by
   refine Subtype.ext (OrderedSimplicialChain.toFinsetFinsupp_injective ?_)
-  rw [Iso.toFinsetFinsupp_orientationEquiv_apply _ prod_e_symm_prodComm_val
-      (fun σ hσ ↦ strictMonoOn_prodCommVertexEmb ((X.prod Y).subcomplex_le _ hσ)),
+  rw [Iso.toFinsetFinsupp_orientationEquiv_apply (φ := (Prod.Lex.swapEquiv _ _).toEmbedding) _
+      prod_e_symm_prodComm_val
+      (fun σ hσ ↦ strictMonoOn_swapEquiv ((X.prod Y).subcomplex_le _ hσ)),
     toFinsetFinsupp_orientationProd_tmul, Submodule.coe_smul, map_zsmul,
-    toFinsetFinsupp_orientationProd_tmul, prodCommVertexEmb_def]
+    toFinsetFinsupp_orientationProd_tmul]
   exact staircaseProd_comm
     (fun σ hσ ↦ (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hσ).2)
     (fun σ hσ ↦ (mem_and_card_of_mem_support_toFinsetFinsupp_orientation w hσ).2)
