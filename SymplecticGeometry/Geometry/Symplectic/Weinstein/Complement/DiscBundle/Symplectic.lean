@@ -909,7 +909,7 @@ theorem notMem_image_discBundleEmbedding_iff
   -- The trajectory of a point of the completion is an integral curve of the completion field.
   have hflow (z : hW.Completion) :
       IsMIntegralCurve (fun t ↦ flowOf hW.completionField t z) hW.completionField :=
-    isMIntegralCurve_flowOf hv hc z
+    hc.isMIntegralCurve_flowOf hv z
   -- The points of the range of `Θ` off the zero set are the images of the flow-out below `T`.
   have hrange : (x : M) ∈ range (discBundleEmbedding f hW ι e hk hε hkε hsrc he) ↔
       ∃ φ u, ∃ hu : u < -log (1 - π * k * ε ^ 2),
