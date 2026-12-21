@@ -13,14 +13,20 @@ public import TauCeti.Topology.ImplicitAtlas.Subatlas
 /-!
 # The index type of the Gromov–Witten atlas
 
-The library's implicit atlas on the moduli space of stable maps ([Pardon2016], §9.2) is indexed
-by the thickening data whose charts have unfoldings at every point of their base, the data for
-which the regular locus does not depend on a choice of unfoldings
-(`SymplecticGeometry.StableMap.mem_regLocus_iff_forall`). This file sets up that index type and
-the data of the atlas on it, in the form that Tau Ceti's `TauCeti.ImplicitAtlas` asks for:
+The library's implicit atlas on the moduli space of stable maps ([Pardon2016], §9.2) is indexed,
+for a family `𝒰 : ∀ r, Set (CurveChart g n r)` of charts of stable curves, by the thickening
+data whose charts lie in `𝒰` and have unfoldings at every point of their base. For data whose
+charts have unfoldings the regular locus does not depend on a choice of unfoldings
+(`SymplecticGeometry.StableMap.mem_regLocus_iff_forall`). The family restricts the charts
+further: unfoldings at different points of one chart need not depend smoothly on the point, and
+for arbitrary charts with unfoldings the regular loci need not be open, so the atlas uses only
+the charts of a family such as that of the orbifold charts of the Deligne–Mumford spaces. This
+file sets up that index type and the data of the atlas on it, in the form that Tau Ceti's
+`TauCeti.ImplicitAtlas` asks for:
 
-* `SymplecticGeometry.StableMap.UnfoldableDatum I M g n`, the subtype of the thickening data
-  `SymplecticGeometry.StableMap.Datum I M g n` whose charts have unfoldings
+* `SymplecticGeometry.StableMap.UnfoldableDatum I M 𝒰`, the subtype of the thickening data
+  `SymplecticGeometry.StableMap.Datum I M g n` whose charts lie in
+  `SymplecticGeometry.StableMap.unfoldableCharts 𝒰`, the charts of `𝒰` that have unfoldings
   (`SymplecticGeometry.CurveChart.HasUnfoldings`). It embeds in the data by
   `Function.Embedding.subtype _`, and a finite set `S` of it gives the finite set of data
   `S.map (Function.Embedding.subtype _)`, whose thickened space and regular locus are those of
@@ -73,30 +79,40 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
   {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M] {g n : ℕ} {P : Type}
   {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
+  {𝒰 : ∀ r, Set (CurveChart g n r)}
 
-variable (I M g n) in
-/-- **The index type of the Gromov–Witten atlas**: the thickening data whose charts have an
-unfolding at every point of their base (`CurveChart.HasUnfoldings`). -/
-abbrev UnfoldableDatum : Type 1 :=
-  {α : Datum I M g n // α.chart.HasUnfoldings}
+variable (I M) in
+/-- **The index type of the Gromov–Witten atlas** for a family `𝒰` of charts of stable curves:
+the thickening data whose chart lies in the family and has an unfolding at every point of its
+base (`unfoldableCharts`). -/
+abbrev UnfoldableDatum (𝒰 : ∀ r, Set (CurveChart g n r)) : Type 1 :=
+  {α : Datum I M g n // α.chart ∈ unfoldableCharts 𝒰 α.r}
 
 namespace UnfoldableDatum
 
+/-- The chart of a datum of the index type lies in the family. -/
+theorem chart_mem (α : UnfoldableDatum I M 𝒰) : α.val.chart ∈ 𝒰 α.val.r :=
+  (mem_unfoldableCharts_iff.mp α.property).1
+
+/-- The chart of a datum of the index type has unfoldings. -/
+theorem hasUnfoldings (α : UnfoldableDatum I M 𝒰) : α.val.chart.HasUnfoldings :=
+  (mem_unfoldableCharts_iff.mp α.property).2
+
 /-- The obstruction space of a datum of the index type, lifted from `Type` to `Type 1`. -/
-abbrev E (α : UnfoldableDatum I M g n) : Type 1 :=
+abbrev E (α : UnfoldableDatum I M 𝒰) : Type 1 :=
   ULift.{1} α.val.E
 
 /-- The representation of the group of a datum of the index type on its lifted obstruction space
 `UnfoldableDatum.E α`: the representation `α.val.ρ` carried across `ULift.moduleEquiv`. -/
-def ρ (α : UnfoldableDatum I M g n) : Representation ℝ α.val.Γ (E α) :=
+def ρ (α : UnfoldableDatum I M 𝒰) : Representation ℝ α.val.Γ (E α) :=
   α.val.ρ.transport ULift.moduleEquiv.symm
 
-theorem ρ_def (α : UnfoldableDatum I M g n) :
+theorem ρ_def (α : UnfoldableDatum I M 𝒰) :
     ρ α = α.val.ρ.transport ULift.moduleEquiv.symm :=
   (rfl)
 
 @[simp]
-theorem ρ_apply (α : UnfoldableDatum I M g n) (γ : α.val.Γ) (e : E α) :
+theorem ρ_apply (α : UnfoldableDatum I M 𝒰) (γ : α.val.Γ) (e : E α) :
     ρ α γ e = ULift.up (α.val.ρ γ e.down) := by
   rw [ρ_def, Representation.transport_apply, ULift.moduleEquiv_symm_apply,
     LinearEquiv.symm_symm, ULift.moduleEquiv_apply]
@@ -141,12 +157,12 @@ local notation "𝒵[" Jfam ", " β "]" =>
   kuranishiZeroSet (T := fun S ↦ thickened Jfam _ _ β (Finset.map (Function.Embedding.subtype _) S))
     (E := fun α ↦ ULift (Datum.E (Function.Embedding.subtype _ α))) 𝒦[Jfam, β]
 
-variable {S T U : Finset (UnfoldableDatum I M g n)}
+variable {S T U : Finset (UnfoldableDatum I M 𝒰)}
 
 variable (Jfam β) in
 /-- The zero sets of the relabelled lifted Kuranishi maps are those of the Kuranishi maps of the
 images of the finite sets in the data. -/
-theorem kuranishiZeroSet_relabelKuranishi_liftKuranishi (S T : Finset (UnfoldableDatum I M g n)) :
+theorem kuranishiZeroSet_relabelKuranishi_liftKuranishi (S T : Finset (UnfoldableDatum I M 𝒰)) :
     𝒵[Jfam, β] S T =
       kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α)
         (S.map (Function.Embedding.subtype _)) (T.map (Function.Embedding.subtype _)) :=
@@ -163,7 +179,7 @@ theorem continuous_liftKuranishi (A : Finset (Datum I M g n)) (α : A) :
 /-- The relabelled lifted Kuranishi maps are continuous. This is the form of the field
 `TauCeti.ImplicitAtlas.Core.continuous_kuranishi`. -/
 @[fun_prop]
-theorem continuous_relabelKuranishi_liftKuranishi (T : Finset (UnfoldableDatum I M g n))
+theorem continuous_relabelKuranishi_liftKuranishi (T : Finset (UnfoldableDatum I M 𝒰))
     (α : T) :
     Continuous (𝒦[Jfam, β] T α) :=
   (continuous_liftKuranishi _ _).congr fun c ↦ (relabelKuranishi_apply
@@ -173,7 +189,7 @@ theorem continuous_relabelKuranishi_liftKuranishi (T : Finset (UnfoldableDatum I
 /-- The relabelled action of the groups of the data of a finite set of the index type is the action
 of the groups of the data of its image, through the relabelling isomorphism
 `MulEquiv.piFinsetMap`. -/
-theorem relabelAct_act_apply (S : Finset (UnfoldableDatum I M g n)) (γ : (α : S) → α.val.val.Γ)
+theorem relabelAct_act_apply (S : Finset (UnfoldableDatum I M 𝒰)) (γ : (α : S) → α.val.val.Γ)
     (c : thickened Jfam g n β (S.map (Function.Embedding.subtype _))) :
     relabelAct (Function.Embedding.subtype _) (act Jfam β) S γ c =
       MulEquiv.piFinsetMap (fun α : Datum I M g n ↦ α.Γ) (Function.Embedding.subtype _) S γ • c :=
@@ -182,7 +198,7 @@ theorem relabelAct_act_apply (S : Finset (UnfoldableDatum I M g n)) (γ : (α : 
 /-- **The relabelled lifted Kuranishi maps are equivariant** for the relabelled actions and the
 lifted representations. This is the form of the field `TauCeti.ImplicitAtlas.Core.kuranishi_act`.
 -/
-theorem relabelKuranishi_liftKuranishi_relabelAct (T : Finset (UnfoldableDatum I M g n))
+theorem relabelKuranishi_liftKuranishi_relabelAct (T : Finset (UnfoldableDatum I M 𝒰))
     (α : T) (γ : (α : T) → α.val.val.Γ)
     (c : thickened Jfam g n β (T.map (Function.Embedding.subtype _))) :
     𝒦[Jfam, β] T α (relabelAct (Function.Embedding.subtype _) (act Jfam β) T γ c) =
@@ -240,7 +256,7 @@ theorem relabelKuranishi_liftKuranishi_unfoldableFootprintMap (h : S ⊆ T)
 /-- **The footprint map of the atlas for `S ⊆ S` is the identity.** This is the form of the
 field `TauCeti.ImplicitAtlas.Core.footprintMap_self`. -/
 @[simp]
-theorem unfoldableFootprintMap_self (S : Finset (UnfoldableDatum I M g n))
+theorem unfoldableFootprintMap_self (S : Finset (UnfoldableDatum I M 𝒰))
     (c : thickened Jfam g n β (S.map (Function.Embedding.subtype _))) :
     unfoldableFootprintMap (subset_refl S) ⟨c, mem_kuranishiZeroSet_self
       (T := fun S ↦ thickened Jfam g n β (S.map (Function.Embedding.subtype _))) _ c⟩ = c := by
@@ -266,7 +282,7 @@ theorem unfoldableFootprintMap_relabelAct (h : S ⊆ T) (γ : (α : T) → α.va
     unfoldableFootprintMap h ⟨relabelAct (Function.Embedding.subtype _) (act Jfam β) T γ c.val,
         hc⟩ =
       relabelAct (Function.Embedding.subtype _) (act Jfam β) S
-        (Finset.restrict₂ (π := fun α : UnfoldableDatum I M g n ↦ α.val.Γ) h γ)
+        (Finset.restrict₂ (π := fun α : UnfoldableDatum I M 𝒰 ↦ α.val.Γ) h γ)
         (unfoldableFootprintMap h c) := by
   simp only [unfoldableFootprintMap_apply, relabelAct_act_apply]
   exact (footprintMap_act (Finset.map_subset_map.2 h) _ ⟨c.val, _⟩ _).trans
