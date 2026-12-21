@@ -16,7 +16,6 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.Topology.Circle.Orbit
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Projection
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Excision
-import TauCeti.AlgebraicTopology.Singular.Excision
 
 /-!
 # The Euler class of the Borel line bundle and equivariant homology near an orbit
@@ -61,8 +60,8 @@ $H_{j+1}(Y, Y'; R)$ (`circleChains.isIso_homologyMap_transfer_app_of_hom_orbit`)
 For a topological manifold `M` of dimension $m$ without boundary, these give the equivariant
 local homology at the orbit $O$ of a point `p` with a finite stabilizer whose order is a unit of
 `R` (`circleChains_localHomology_orbit`). Excision for the equivariant chains
-(`circleChains.isIso_homologyMap_map_subMulAction`) and for singular homology (Tau Ceti's
-`TopPair.isIso_singularHomologyMap_excisionMap`) carries $(M, M \setminus O)$ to
+(`circleChains.isIso_homologyMap_map_subMulAction`) and for singular homology
+(`CirclePair.isIso_singularHomologyMap_forget_map_subMulAction`) carries $(M, M \setminus O)$ to
 $(K, K \setminus O)$, where `K` is an invariant compact neighbourhood with an equivariant
 retraction onto $O$, to which the results above apply. The local homology
 $H_\bullet(M, M \setminus O; R)$ lives in degrees $m - 1$ and $m$, since $O$ is homeomorphic to
@@ -326,10 +325,15 @@ orbit of `p` and `P` the circle pair $(M, M \setminus O)$. Then the equivariant 
 $H^{S^1}_j(M, M \setminus O)$, the homology of `(circleChains R).obj P` in cochain degree
 $-(j+1)$, vanishes unless $j + 1 = m$, and the transfer `circleChains.transfer` is an isomorphism
 from it onto $H_{j+1}(M, M \setminus O; R)$ whenever $j + 2 \ne m$, in particular for
-$j + 1 = m$. With `circleChainsOrbitIsoCechCohomology`, which identifies the remaining group with
-$\check H^0$ of the orbit with coefficients in the orientation sheaf, this is [Pardon2016],
-Lemma 8.1.4. In degree $j = m - 2$ the transfer goes from the zero group to
-$H_{m-1}(M, M \setminus O; R)$, which need not vanish. -/
+$j + 1 = m$. In degree $j = m - 2$ the transfer goes from the zero group to
+$H_{m-1}(M, M \setminus O; R)$, which need not vanish.
+
+The vanishing is that of [Pardon2016], Lemma 8.1.4, where Pardon asks the action to be almost free
+near `p` and here only the stabilizer of `p` is finite. For the remaining group, Pardon's lemma
+gives an isomorphism onto $H^1(O; \mathfrak o_M)$, through the map
+$\pi_* : H_{m-1}(M, M \setminus O) \to H^{S^1}_{m-1}(M, M \setminus O)$, which the library does not
+state. The library instead uses the transfer ($\pi^!$) onto $H_m(M, M \setminus O; R)$ and duality
+in degree $m$ (`circleChainsOrbitIsoCechCohomology`); `ERRATA.md` records the difference. -/
 theorem circleChains_localHomology_orbit :
     (∀ j : ℕ, j + 1 ≠ m → IsZero (((circleChains R).obj (CirclePair.of (TopCat.of M)
       (orbit Circle p)ᶜ (fun g ↦ mapsTo_smul_compl_orbit p g))).homology (-((j : ℤ) + 1)))) ∧
@@ -352,17 +356,8 @@ theorem circleChains_localHomology_orbit :
   have hc (n : ℤ) : IsIso (homologyMap ((circleChains R).map ι) n) :=
     isIso_homologyMap_map_subMulAction R K B hcov n
   have hs (n : ℕ) : IsIso (TopPair.singularHomologyMap (CirclePair.forget.map ι)
-      (ModuleCat.of R R) n) := by
-    have : CirclePair.forget.map ι =
-        TopPair.excisionMap (X := TopCat.of M) (K : Set M) (B : Set M) := by
-      -- `erw`: as in `isIso_homologyMap_map_subMulAction`, the source of `forget.map ι` is
-      -- `TopPair.ofSubset _` only after unfolding `forget` and `CirclePair.of`.
-      erw [CirclePair.forget_map_ofHom]
-      refine TopPair.hom_ext_of_fst _ (TopCat.ext fun y ↦ ?_)
-      erw [TopPair.ofSubsetMap_fst_apply, TopPair.excisionMap_fst_apply]
-      simp
-    rw [this]
-    exact TopPair.isIso_singularHomologyMap_excisionMap _ _ _ hcov n
+      (ModuleCat.of R R) n) :=
+    CirclePair.isIso_singularHomologyMap_forget_map_subMulAction _ K B hcov n
   -- The equivariant map from `(K, ∅)` to the orbit.
   let f : CirclePair.fstPair (CirclePair.of (TopCat.of K) (Subtype.val ⁻¹' (B : Set M))
       fun g _ hx ↦ B.smul_mem g hx) ⟶ CirclePair.ofSpace (TopCat.of (orbit Circle p)) :=
@@ -403,7 +398,12 @@ $H^{S^1}_j(M, M \setminus O)$, the homology of `(circleChains R).obj P` in cocha
 $-(j+1)$, onto the Čech cohomology in degree `0` of the sheaf `onePointOrientationSheaf E O R`
 on `OnePoint O`: the transfer `circleChains.transfer`, an isomorphism onto
 $H_m(M, M \setminus O; R)$ (`circleChains_localHomology_orbit`), followed by duality
-(`localHomologyIsoCompactCoverCechCohomology_of_boundaryless_cechCohomology`). -/
+(`localHomologyIsoCompactCoverCechCohomology_of_boundaryless_cechCohomology`).
+
+[Pardon2016], Lemma 8.1.4, identifies this group instead with $H^1(O; \mathfrak o_M)$, through
+$\pi_*$ from $H_{m-1}(M, M \setminus O)$; the two targets are isomorphic, but the library reaches
+its target through the transfer and duality in degree $m$, and `ERRATA.md` records the
+difference. -/
 def circleChainsOrbitIsoCechCohomology {j : ℕ} (hj : j + 1 = m) :
     ((circleChains R).obj (CirclePair.of (TopCat.of M) (orbit Circle p)ᶜ
       (fun g ↦ mapsTo_smul_compl_orbit p g))).homology (-((j : ℤ) + 1)) ≅

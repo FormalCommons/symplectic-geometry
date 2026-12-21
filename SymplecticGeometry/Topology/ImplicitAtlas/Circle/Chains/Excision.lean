@@ -39,6 +39,8 @@ excision for an embedding of pairs with an open cover of the target,
   equivariant chains.
 * `SymplecticGeometry.circleChains.isIso_homologyMap_map_subMulAction`: the case of invariant
   subsets.
+* `SymplecticGeometry.CirclePair.isIso_singularHomologyMap_forget_map_subMulAction`: the same
+  inclusion on singular homology, which is Tau Ceti's `TopPair.excisionMap`.
 
 ## References
 
@@ -166,6 +168,38 @@ theorem isIso_homologyMap_map_subMulAction {X : Type u} [TopologicalSpace X] [Mu
       Subtype.range_coe).mpr h
 
 end circleChains
+
+namespace CirclePair
+
+/-- **Singular excision for invariant subsets.** Let `Circle` act continuously on `X`, and let `U`
+and `B` be invariant subsets of `X` whose interiors cover `X`. Then the inclusion of circle pairs
+$(U, U \cap B) \to (X, B)$, forgotten to a map of pairs of spaces, induces isomorphisms on singular
+homology with coefficients in `M`: it is Tau Ceti's `TopPair.excisionMap U B`. -/
+theorem isIso_singularHomologyMap_forget_map_subMulAction {C : Type*} [Category C] [Abelian C]
+    [HasCoproducts.{u} C] (M : C) {X : Type u} [TopologicalSpace X] [MulAction Circle X]
+    [ContinuousSMul Circle X] (U B : SubMulAction Circle X)
+    (h : interior (U : Set X) ∪ interior (B : Set X) = Set.univ) (n : ℕ) :
+    IsIso (TopPair.singularHomologyMap (forget.map
+      (CirclePair.ofHom (X := TopCat.of U) (Y := TopCat.of X) (S := Subtype.val ⁻¹' (B : Set X))
+        (T := (B : Set X)) (hS := fun g _ hx ↦ B.smul_mem g hx)
+        (hT := fun g _ hx ↦ B.smul_mem g hx)
+        (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩) (fun _ _ ↦ rfl)
+        (fun _ hx ↦ hx))) M n) := by
+  have : forget.map (CirclePair.ofHom (X := TopCat.of U) (Y := TopCat.of X)
+      (S := Subtype.val ⁻¹' (B : Set X)) (T := (B : Set X)) (hS := fun g _ hx ↦ B.smul_mem g hx)
+      (hT := fun g _ hx ↦ B.smul_mem g hx) (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩)
+      (fun _ _ ↦ rfl) (fun _ hx ↦ hx)) =
+        TopPair.excisionMap (X := TopCat.of X) (U : Set X) (B : Set X) := by
+    -- `erw`: as in `circleChains.isIso_homologyMap_map_subMulAction`, the source of the map is
+    -- `TopPair.ofSubset _` only after unfolding `forget` and `CirclePair.of`.
+    erw [forget_map_ofHom]
+    exact TopPair.hom_ext_of_fst _ (TopCat.ext fun y ↦
+      (TopPair.ofSubsetMap_fst_apply _ _ y).trans ((TopCat.ofHom_apply _ y).trans
+        (TopPair.excisionMap_fst_apply (X := TopCat.of X) _ _ y).symm))
+  rw [this]
+  exact TopPair.isIso_singularHomologyMap_excisionMap _ _ _ h n
+
+end CirclePair
 
 end SymplecticGeometry
 
