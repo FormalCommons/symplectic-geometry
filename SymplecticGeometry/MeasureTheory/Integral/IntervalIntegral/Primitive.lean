@@ -30,6 +30,11 @@ These are the versions on an interval of Mathlib's `Continuous.integral_hasStric
 proof `ContDiffOn.contDiffOn_add_one_integral` follows, with `contDiffOn_succ_iff_deriv_of_isOpen`
 in place of `contDiff_succ_iff_deriv`. The first one also contains Tau Ceti's
 `ContinuousOn.integral_hasDerivAt_of_mem_Ioo`, the case `s = Icc a b`, `t ∈ Ioo a b`.
+
+Tau Ceti's `TauCeti.intervalIntegral.hasDerivAt_primitive` and
+`TauCeti.intervalIntegral.contDiffOn_primitive` are the first and the last result for a
+real-valued `f` on an open `s`. The versions here allow any complete real normed space `E`, and
+the first one gives a strict derivative and asks only that `s` be a neighbourhood of `t`.
 -/
 
 public section
