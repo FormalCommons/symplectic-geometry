@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 public import Mathlib.Algebra.Homology.HomologySequence
 public import TauCeti.Algebra.Homology.HomotopyCofiber
 import Mathlib.Algebra.Homology.QuasiIso
@@ -39,6 +40,14 @@ first component `z ≫ fstX φ i j hij`, without a sign
 component is a cycle of `F` (`HomologicalComplex.homotopyCofiber.comp_fstX_comp_d_eq_zero`).
 It follows from Mathlib's description of the connecting morphism on cycles
 (`CategoryTheory.ShortComplex.ShortExact.δ_eq`), applied to the lift of `z` through `inlX`.
+For a chain map `ψ` into the cone, the map it induces in homology, followed by the isomorphism,
+is therefore read on first components
+(`HomologicalComplex.homotopyCofiber.homologyπ_homologyMap_comp_homologyIsoOfAcyclic_hom`). If
+the first component of `ψ` is `a` times a chain map `ρ` into the extension of `F` along an
+embedding `e` of the complex shape that lowers degrees, as `ComplexShape.embeddingDownNatAdd 1`
+does, then that composite is `a` times the map induced by `ρ`, read through Mathlib's
+`HomologicalComplex.extendHomologyIso`
+(`HomologicalComplex.homotopyCofiber.homologyMap_comp_homologyIsoOfAcyclic_hom_of_comp_fstX`).
 Since Mathlib's map of cones `HomologicalComplex.homotopyCofiber.mapArrowHom` induced by a
 morphism of arrows `α` keeps first components up to `α.left` (Tau Ceti's
 `HomologicalComplex.homotopyCofiber.mapArrowHom_f_fstX`), the isomorphism is natural in the
@@ -178,6 +187,47 @@ theorem homologyπ_homologyIsoOfAcyclic_hom (hc : ∀ j, ∃ i, c.Rel i j) (hG :
   have hz : K.iCycles i ≫ K.d i j = 0 := K.iCycles_d i j
   rw [← liftCycles_homologyπ_homologyIsoOfAcyclic_hom φ hc hG hij _ hz k hk,
     liftCycles_iCycles, Category.id_comp]
+
+/-- If `G` is acyclic, a chain map `ψ : K ⟶ homotopyCofiber φ` followed in homology by
+`homologyIsoOfAcyclic` sends the class of a cycle `z` of `K` in degree `i` to the class of the
+first component of `ψ z` in `F.homology j`. It is stated for the universal cycle
+`K.iCycles i`, and follows from `liftCycles_homologyπ_homologyIsoOfAcyclic_hom` applied to its
+image under `ψ`. -/
+@[reassoc]
+theorem homologyπ_homologyMap_comp_homologyIsoOfAcyclic_hom {K : HomologicalComplex C c}
+    (ψ : K ⟶ homotopyCofiber φ) (hc : ∀ j, ∃ i, c.Rel i j) (hG : G.Acyclic) {i j : ι}
+    (hij : c.Rel i j) (k : ι) (hk : c.next j = k) :
+    K.homologyπ i ≫ homologyMap ψ i ≫ (homologyIsoOfAcyclic φ hc hG i j hij).hom =
+      F.liftCycles ((K.iCycles i ≫ ψ.f i) ≫ fstX φ i j hij) k hk
+          (comp_fstX_comp_d_eq_zero φ hij _
+            (by rw [Category.assoc, ψ.comm, K.iCycles_d_assoc, zero_comp]) k) ≫
+        F.homologyπ j := by
+  have hz : (K.iCycles i ≫ ψ.f i) ≫ (homotopyCofiber φ).d i j = 0 := by
+    rw [Category.assoc, ψ.comm, K.iCycles_d_assoc, zero_comp]
+  have e : cyclesMap ψ i =
+      (homotopyCofiber φ).liftCycles (K.iCycles i ≫ ψ.f i) j (c.next_eq' hij) hz := by
+    rw [← cancel_mono ((homotopyCofiber φ).iCycles i), cyclesMap_i, liftCycles_i]
+  rw [homologyπ_naturality_assoc, e, liftCycles_homologyπ_homologyIsoOfAcyclic_hom]
+
+/-- **Reading a map into a homotopy cofiber with acyclic target in homology.** Let `G` be
+acyclic, `ψ : K ⟶ homotopyCofiber φ` a chain map, `e` an embedding of `c` into itself with
+`e.f j = i` for `c.Rel i j` (such as `ComplexShape.embeddingDownNatAdd 1`), and
+`ρ : K ⟶ F.extend e` a chain map. If in degree `i` the first component of `ψ` is `a • ρ`, read in
+`F.X j` through `extendXIso`, then the map that `ψ` induces in homology in degree `i`, followed by
+`homologyIsoOfAcyclic`, is `a` times the map that `ρ` induces, followed by
+`extendHomologyIso`. -/
+theorem homologyMap_comp_homologyIsoOfAcyclic_hom_of_comp_fstX {K : HomologicalComplex C c}
+    (ψ : K ⟶ homotopyCofiber φ) (hc : ∀ j, ∃ i, c.Rel i j) (hG : G.Acyclic) (e : c.Embedding c)
+    (ρ : K ⟶ F.extend e) (a : ℤ) {i j : ι} (hij : c.Rel i j) (hj : e.f j = i)
+    (hψ : ψ.f i ≫ fstX φ i j hij = a • (ρ.f i ≫ (F.extendXIso e hj).hom)) :
+    homologyMap ψ i ≫ (homologyIsoOfAcyclic φ hc hG i j hij).hom =
+      a • (homologyMap ρ i ≫ (F.extendHomologyIso e hj).hom) := by
+  rw [← cancel_epi (K.homologyπ i), homologyπ_homologyMap_comp_homologyIsoOfAcyclic_hom φ ψ hc hG
+    hij _ rfl, Preadditive.comp_zsmul, homologyπ_naturality_assoc,
+    homologyπ_extendHomologyIso_hom, ← Category.assoc, ← Preadditive.zsmul_comp]
+  refine congrArg (· ≫ F.homologyπ j) ?_
+  rw [← cancel_mono (F.iCycles j)]
+  simp [hψ]
 
 /-- The isomorphism `homologyIsoOfAcyclic` is natural in the arrow: for a morphism of arrows
 `α` from `φ : F ⟶ G` to `φ' : F' ⟶ G'` with `G` and `G'` acyclic, the map induced in homology

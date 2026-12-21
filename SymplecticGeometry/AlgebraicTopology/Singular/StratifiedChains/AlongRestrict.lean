@@ -73,6 +73,8 @@ families, `SymplecticGeometry.stratumChainsAlongRestrictPreimageIso` in `Stratif
   on classes, by Mathlib's `HomologicalComplex.homologyπ_naturality` and
   `HomologicalComplex.homologyπ_extendHomologyIso_hom`, which reduce it to the previous formula
   through `SymplecticGeometry.comp_homologyπ_stratifiedChainsHomologyIso_inv`.
+* `SymplecticGeometry.stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsRestrict`:
+  the same identity with the two `SymplecticGeometry.stratifiedChainsHomologyIso` moved across.
 
 ## References
 
@@ -604,7 +606,7 @@ open HomologicalComplex in
 /-- **The restriction to a lower set of strata against `stratifiedChainsHomologyIso`** (Pardon,
 Example 6.2.1 and the proof of Proposition 6.2.3). Let `i' = d' - dim (σ p)`, so that the
 stratum of `p` has codimension `i' + k` in `M` and `i'` in `σ ⁻¹' T`. In homology, the map induced
-by the restriction `SymplecticGeometry.stratifiedChainsRestrict` in degree `(i' + k) + j`,
+by the restriction `SymplecticGeometry.stratifiedChainsRestrict` in degree `m = (i' + k) + j`,
 followed by Mathlib's `HomologicalComplex.extendHomologyIso` for the embedding
 `ComplexShape.embeddingDownNatAdd k` and by the inverse of
 `SymplecticGeometry.stratifiedChainsHomologyIso` for `σ ⁻¹' T` in column `i'`, is the inverse of
@@ -614,17 +616,17 @@ induced in degree `j` by the inverse of
 `SymplecticGeometry.stratifiedChainsRestrict_f_comp_totalToExtendOfDToEqZero_f`. -/
 @[reassoc]
 theorem homologyMap_stratifiedChainsRestrict_comp_stratifiedChainsHomologyIso_inv {i' : ℕ}
-    (hi' : (i' : ℤ) = d' - dim (σ p)) (j : ℕ) :
-    homologyMap (stratifiedChainsRestrict L d h hT p hk) (i' + k + j) ≫
+    (hi' : (i' : ℤ) = d' - dim (σ p)) (j : ℕ) {m : ℕ} (hm : i' + k + j = m) :
+    homologyMap (stratifiedChainsRestrict L d h hT p hk) m ≫
         ((stratifiedChains p (L.restrictPreimage T) d'
           (h.restrictPreimage hT)).extendHomologyIso (embeddingDownNatAdd k)
             (by rw [embeddingDownNatAdd_f]; omega)).hom ≫
         (stratifiedChainsHomologyIso p (L.restrictPreimage T) d'
           (h.restrictPreimage hT) i' j (i' + j) (by rwa [Set.restrictPreimage_coe])
           rfl).inv =
-      (stratifiedChainsHomologyIso p.val L d h (i' + k) j (i' + k + j) (by push_cast; omega)
-        rfl).inv ≫
+      (stratifiedChainsHomologyIso p.val L d h (i' + k) j m (by push_cast; omega) hm).inv ≫
         homologyMap (pointStratumChainsRestrictPreimageIso hT p L).inv j := by
+  subst hm
   refine (cancel_epi (homologyπ _ _)).1 ?_
   rw [homologyπ_naturality_assoc, homologyπ_extendHomologyIso_hom_assoc]
   refine (Category.assoc _ _ _).symm.trans ?_
@@ -638,6 +640,35 @@ theorem homologyMap_stratifiedChainsRestrict_comp_stratifiedChainsHomologyIso_in
   obtain ⟨x, hx⟩ := p
   rw [pointStratumChainsRestrictPreimageIso_def]
   dsimp only [Set.restrictPreimage_mk]
+
+open HomologicalComplex in
+/-- **The restriction to a lower set of strata against `stratifiedChainsHomologyIso`, direct
+form.** With `i' = d' - dim (σ p)` and `i' + k + j = m`, the isomorphism
+`SymplecticGeometry.stratifiedChainsHomologyIso` for `M` in column `i' + k` and degree `j`,
+followed by the map induced in degree `m` by the restriction
+`SymplecticGeometry.stratifiedChainsRestrict` and by `HomologicalComplex.extendHomologyIso`, is
+the map induced in degree `j` by the inverse of
+`SymplecticGeometry.pointStratumChainsRestrictPreimageIso`, followed by
+`SymplecticGeometry.stratifiedChainsHomologyIso` for `σ ⁻¹' T` in column `i'`. It is
+`homologyMap_stratifiedChainsRestrict_comp_stratifiedChainsHomologyIso_inv` with the two
+isomorphisms moved across. -/
+@[reassoc]
+theorem stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsRestrict {i' : ℕ}
+    (hi' : (i' : ℤ) = d' - dim (σ p)) (j : ℕ) {m : ℕ} (hm : i' + k + j = m) :
+    (stratifiedChainsHomologyIso p.val L d h (i' + k) j m (by push_cast; omega) hm).hom ≫
+        homologyMap (stratifiedChainsRestrict L d h hT p hk) m ≫
+        ((stratifiedChains p (L.restrictPreimage T) d'
+          (h.restrictPreimage hT)).extendHomologyIso (embeddingDownNatAdd k)
+            (by rw [embeddingDownNatAdd_f]; omega)).hom =
+      homologyMap (pointStratumChainsRestrictPreimageIso hT p L).inv j ≫
+        (stratifiedChainsHomologyIso p (L.restrictPreimage T) d'
+          (h.restrictPreimage hT) i' j (i' + j) (by rwa [Set.restrictPreimage_coe])
+          rfl).hom := by
+  rw [← cancel_mono (stratifiedChainsHomologyIso p (L.restrictPreimage T) d'
+    (h.restrictPreimage hT) i' j (i' + j) (by rwa [Set.restrictPreimage_coe]) rfl).inv]
+  simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  rw [homologyMap_stratifiedChainsRestrict_comp_stratifiedChainsHomologyIso_inv L d h hT p hk hi' j
+    hm, Iso.hom_inv_id_assoc]
 
 /-- **The restriction along a family against the restriction at a point** (Pardon, proof of
 Proposition 6.2.3). Let `p` be a point of `σ ⁻¹' T` that lies in `K s` for every stratum
