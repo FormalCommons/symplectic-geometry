@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
+import Mathlib.Algebra.Field.Periodic
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import TauCeti.Geometry.Symplectic.Floer.Compactness.Quantization.Sphere
 import TauCeti.Geometry.Symplectic.Floer.Tameness
