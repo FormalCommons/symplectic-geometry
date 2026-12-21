@@ -111,6 +111,19 @@ theorem mem_boundary_iff {y : T} (hy : y ∈ e.source) :
     y ∈ I.boundary T ↔ I' (e y).2 ∉ interior (range I') := by
   rw [← ModelWithCorners.compl_interior, mem_compl_iff, he.mem_interior_iff y hy]
 
+/-- The interior points of `T` in the source of a normal slice chart form an open set: there they
+are the points whose second coordinate `I'` sends into the interior of its range. -/
+theorem isOpen_source_inter_interior : IsOpen (e.source ∩ I.interior T) := by
+  have : e.source ∩ I.interior T = e.source ∩ e ⁻¹' (univ ×ˢ (I' ⁻¹' interior (range I'))) :=
+    Set.ext fun y ↦ and_congr_right fun hy ↦ by simp [he.mem_interior_iff y hy]
+  rw [this]
+  exact e.continuousOn.isOpen_inter_preimage e.open_source
+    (isOpen_univ.prod (isOpen_interior.preimage I'.continuous))
+
+/-- On the source of a normal slice chart, a point of the slice is read on `{0} × H'`. -/
+theorem mk_zero_snd_eq {y : T} (hy : y ∈ e.source) (hyC : y ∈ C) : ((0 : F), (e y).2) = e y :=
+  Prod.ext (by rw [he.fst_eq y hy, (he.mem_iff hy).1 hyC]) rfl
+
 /-- Followed by the swap of the factors, a normal slice chart flattens the slice onto `H' × {0}`,
 the form of the slice charts of `TauCeti.linearSliceChartedSpace`. -/
 theorem isSliceChart_trans_prodComm :

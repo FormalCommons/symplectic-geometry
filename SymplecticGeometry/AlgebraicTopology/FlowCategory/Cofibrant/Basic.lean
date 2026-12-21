@@ -50,7 +50,8 @@ injective linear map, with projective cokernel.
 * `FlowModule.boundaryDiagram W empty t`: the functor `s ↦ W.totalObj s` on the boundary strata,
   the restriction of `FlowModule.totalObjFunctor W t`.
 * `FlowModule.boundaryColimit W empty t`: its colimit, with the extensionality lemma
-  `FlowModule.boundaryColimit.hom_ext` for maps out of it.
+  `FlowModule.boundaryColimit.hom_ext` for maps out of it, and
+  `FlowModule.isZero_boundaryColimit_of_notMem`: it is zero at a triple outside the support.
 * `FlowModule.boundaryInclusion W empty t : W.boundaryColimit empty t ⟶ W.obj t`, induced by the
   total maps; `FlowModule.ι_boundaryInclusion` says that it restricts to `FlowModule.totalMap`
   on every boundary stratum.
@@ -202,6 +203,15 @@ theorem boundaryColimit.hom_ext [HasColimit (W.boundaryDiagram empty t)] {X : C}
     (h : ∀ s, colimit.ι (W.boundaryDiagram empty t) s ≫ f =
       colimit.ι (W.boundaryDiagram empty t) s ≫ g) : f = g :=
   colimit.hom_ext h
+
+variable {W empty t} in
+/-- At a triple outside the support of `W`, the boundary colimit is zero, since there are no
+boundary strata. -/
+theorem isZero_boundaryColimit_of_notMem [HasZeroMorphisms C]
+    [HasColimit (W.boundaryDiagram empty t)] (ht : t ∉ W.support empty) :
+    IsZero (W.boundaryColimit empty t) := by
+  refine (IsZero.iff_id_eq_zero _).2 (boundaryColimit.hom_ext fun s ↦ ?_)
+  exact absurd s.property (by simp [boundaryStrata_eq_empty_of_notMem ht])
 
 variable {W empty t} in
 /-- For boundary strata `s ≤ s'`, the map of `W` from `s` to `s'` followed by the colimit
@@ -959,11 +969,9 @@ theorem isCofibrant_of_isZero [∀ t : Triple P, HasColimit (W.boundaryDiagram I
     (h : ∀ t, IsZero (W.obj t)) : W.IsCofibrant := by
   have hX (t : Triple P) (n : ℤ) : IsZero ((W.obj t).X n) :=
     (HomologicalComplex.eval _ _ n).map_isZero (h t)
-  have hB (t : Triple P) (n : ℤ) : IsZero ((W.boundaryColimit IsZero t).X n) := by
-    refine (HomologicalComplex.eval _ _ n).map_isZero ((IsZero.iff_id_eq_zero _).2 ?_)
-    have ht : t ∉ W.support IsZero := by simp [(W.support_eq_empty_iff IsZero).2 h]
-    refine boundaryColimit.hom_ext fun s ↦ ?_
-    exact absurd s.property (by simp [boundaryStrata_eq_empty_of_notMem ht])
+  have hB (t : Triple P) (n : ℤ) : IsZero ((W.boundaryColimit IsZero t).X n) :=
+    (HomologicalComplex.eval _ _ n).map_isZero (isZero_boundaryColimit_of_notMem
+      (by simp [(W.support_eq_empty_iff IsZero).2 h]))
   exact
     { projective_obj t n := (hX t n).projective
       mono_boundaryInclusion t n := (hB t n).mono _

@@ -8,6 +8,9 @@ module
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeChain
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.ChangeOfCoefficients
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedChainFinset
+import TauCeti.Algebra.Homology.ModuleCat.Basic
 import TauCeti.Algebra.Homology.ModuleCat.HomologyOfDEqZero
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 
@@ -32,6 +35,14 @@ it identifies the chains supported on `K` on both sides
 the incoming differential vanishes, is read off from the cycles by Tau Ceti's
 `HomologicalComplex.homologyEquivOfIncomingDEqZero`.
 
+The last result compares these classes through the connecting morphism of a triple
+`N ≤ K.pseudomanifoldBoundary n ≤ K`. Let `L` be a family of dimension `m`, with `m + 1 = n`,
+inside the boundary subcomplex of `K`, such that every face of that boundary off `L` lies in `N`.
+A relative top cycle `w` of `L` that agrees with `∂z` on the faces of `L` then has the class of
+`∂z` modulo `N`, so the connecting morphism sends the class of `z` to that of `w`. Tau Ceti's
+`CategoryTheory.ShortComplex.ShortExact.moduleCat_δ_homologyπ` computes the connecting morphism
+from a lift.
+
 ## Main definitions
 
 * `PreAbstractSimplicialComplex.relativeTopCyclesToRelativeChain`: the map sending a relative top
@@ -49,10 +60,14 @@ the incoming differential vanishes, is read off from the cycles by Tau Ceti's
   relative `k`-chains that are cycles.
 * `PreAbstractSimplicialComplex.homologyπ_eq_relativeTopCyclesEquivHomology`: the image of a
   relative top cycle is the homology class of the cycle given by its class as a relative chain.
+* `PreAbstractSimplicialComplex.triple_δ_relativeTopCyclesEquivHomology`: the connecting morphism
+  of the triple `N ≤ K.pseudomanifoldBoundary n ≤ K` sends the class of `z` to the image of the
+  class of `w`, with coefficients moved from `ℤ` to an isomorphic ring.
 
 ## References
 
-* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 2.1 (relative groups).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 2.1 (relative groups, and the
+  long exact sequence of a triple).
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1
 -/
@@ -199,6 +214,104 @@ theorem homologyπ_eq_relativeTopCyclesEquivHomology
     LinearEquiv.symm_apply_eq]
   exact Subtype.ext ((HomologicalComplex.coe_homologyEquivOfIncomingDEqZero_homologyπ _ _ _ _ _
     _ y).trans hy).symm
+
+open IntervalDiagram in
+/-- **The connecting morphism of a triple on top-degree classes.** Let `K` and `L` be families of
+faces in an abstract simplicial complex `A`, of dimensions `n` and `m` with `m + 1 = n` (no face of
+`K` has more than `n + 1` vertices), and let `N` be a third family
+with `N ≤ K.pseudomanifoldBoundary n`, `L ≤ K.pseudomanifoldBoundary n` and
+`L.pseudomanifoldBoundary m ≤ N`, such that every face of `K.pseudomanifoldBoundary n` outside `L`
+lies in `N`. Let `z` be an integral relative top cycle of `K` and `w` one of `L` whose function on
+finite sets of vertices is that of `∂z`, computed by the face operator, restricted to the faces of
+`L`. Then, with coefficients moved to any ring `S` by a ring isomorphism `e : ℤ ≃+* S`, the
+connecting morphism `H_n(C(K, ∂K)) ⟶ H_m(C(∂K, N))` of the triple `N ≤ ∂K ≤ K` sends the class of
+`z` (`relativeTopCyclesEquivHomology`) to the image of the class of `w` under the map
+`H_m(C(L, ∂L)) ⟶ H_m(C(∂K, N))` of the inclusions.
+
+On chains, `∂z` and `w` differ by the part of `∂z` on the faces outside `L`, which is supported
+on `N`. -/
+theorem triple_δ_relativeTopCyclesEquivHomology {S : Type v} [Ring S] (e : ℤ ≃+* S)
+    {L N : PreAbstractSimplicialComplex ι} [DecidablePred (· ∈ L)]
+    (hKA : K ≤ A.toPreAbstractSimplicialComplex)
+    {n m : ℕ} (h : m + 1 = n) (hK : ∀ σ ∈ K, σ.card ≤ n + 1)
+    (hNK : N ≤ K.pseudomanifoldBoundary n) (hLK : L ≤ K.pseudomanifoldBoundary n)
+    (hLN : L.pseudomanifoldBoundary m ≤ N)
+    (hN : ∀ σ ∈ K.pseudomanifoldBoundary n, σ ∉ L → σ ∈ N)
+    (z : K.relativeTopCycles ℤ n) (w : L.relativeTopCycles ℤ m)
+    (hzw : toFinsetFinsupp ℤ m (w : OrderedSimplicialChain (addSingletons ι L) ℤ m) =
+      (flagFaceSum (toFinsetFinsupp ℤ n
+        (z : OrderedSimplicialChain (addSingletons ι K) ℤ n))).filter (· ∈ L)) :
+    ((relativeOrderedSimplicialChainComplexTripleShortComplex_shortExact (K := A) S hNK
+        (K.pseudomanifoldBoundary_le n)).δ n m h).hom
+        (relativeTopCyclesEquivHomology hKA hK (K.relativeTopCyclesAddEquiv e n z)) =
+      (HomologicalComplex.homologyMap (relativeOrderedSimplicialChainComplexMap S hLK hLN) m).hom
+        (relativeTopCyclesEquivHomology (hLK.trans ((K.pseudomanifoldBoundary_le n).trans hKA))
+          (fun _ hσ ↦ h ▸ card_le_of_mem_pseudomanifoldBoundary (hLK hσ))
+          (L.relativeTopCyclesAddEquiv e m w)) := by
+  subst h
+  have hLA : L ≤ A.toPreAbstractSimplicialComplex :=
+    hLK.trans ((K.pseudomanifoldBoundary_le (m + 1)).trans hKA)
+  have hιK := addSingletons_le_iff.mpr hKA
+  have hιL := addSingletons_le_iff.mpr hLA
+  -- On integral chains, `w` and `∂z` differ by a chain supported on `N`.
+  have hint : OrderedSimplicialChain.map ℤ (SimplicialMap.inclusion hιL) m w -
+      boundary ℤ m (OrderedSimplicialChain.map ℤ (SimplicialMap.inclusion hιK) (m + 1) z) ∈
+        supportedOn A ℤ N m := by
+    refine mem_supportedOn_iff.mpr fun c hc ↦ ?_
+    rw [Finsupp.mem_support_iff, ← toFinsetFinsupp_apply_val, map_sub,
+      ← LinearMap.comp_apply (boundary ℤ m), boundary_comp_map, LinearMap.comp_apply,
+      toFinsetFinsupp_map_inclusion, toFinsetFinsupp_map_inclusion,
+      toFinsetFinsupp_boundary, hzw, FunLike.coe_sub, Pi.sub_apply,
+      Finsupp.filter_apply] at hc
+    split_ifs at hc with hcL
+    · exact absurd (sub_self _) hc
+    · refine hN _ ((mem_relativeTopCycles_iff_toFinsetFinsupp.mp z.property).2 _ ?_) hcL
+      rw [Finsupp.mem_support_iff]
+      simpa using hc
+  -- The same with coefficients in `S`.
+  have hintS : OrderedSimplicialChain.map S (SimplicialMap.inclusion hιL) m
+        (L.relativeTopCyclesAddEquiv e m w) -
+      boundary S m (OrderedSimplicialChain.map S (SimplicialMap.inclusion hιK) (m + 1)
+        (K.relativeTopCyclesAddEquiv e (m + 1) z)) ∈ supportedOn A S N m := by
+    have hS := (mapRange_mem_supportedOn_iff (f := (e : ℤ →+* S)) e.injective).mpr hint
+    rw [Finsupp.mapRange_sub (map_sub _), ← map_mapRange, ← boundary_mapRange,
+      ← map_mapRange] at hS
+    rw [coe_relativeTopCyclesAddEquiv_apply, coe_relativeTopCyclesAddEquiv_apply]
+    exact hS
+  -- Cycles representing the two classes.
+  set C₃ := relativeOrderedSimplicialChainComplex A S K (K.pseudomanifoldBoundary (m + 1))
+  set C' := relativeOrderedSimplicialChainComplex A S L (L.pseudomanifoldBoundary m)
+  set x₃ := relativeTopCyclesToRelativeChain hKA (m + 1) (K.relativeTopCyclesAddEquiv e (m + 1) z)
+    with hx₃def
+  set x' := relativeTopCyclesToRelativeChain hLA m (L.relativeTopCyclesAddEquiv e m w)
+    with hx'def
+  have hx₃ := (mem_range_relativeTopCyclesToRelativeChain_iff hKA x₃).mp ⟨_, rfl⟩
+  have hx' := (mem_range_relativeTopCyclesToRelativeChain_iff hLA x').mp ⟨_, rfl⟩
+  rw [← homologyπ_eq_relativeTopCyclesEquivHomology hKA hK
+      (C₃.iCycles_moduleCatCyclesMk _ x₃ _ rfl hx₃),
+    ← homologyπ_eq_relativeTopCyclesEquivHomology hLA
+      (fun _ hσ ↦ card_le_of_mem_pseudomanifoldBoundary (hLK hσ))
+      (C'.iCycles_moduleCatCyclesMk _ x' _ rfl hx'),
+    HomologicalComplex.moduleCat_homologyMap_homologyπ]
+  refine ShortComplex.ShortExact.moduleCat_δ_homologyπ _ _ _ _ _
+    (Submodule.Quotient.mk ⟨_, (map_mem_supportedOn_iff_of_injective (M := K) (M' := K)
+      (SimplicialMap.inclusion hιK)
+      (SimplicialMap.inclusion_injective _) fun _ _ ↦ by simp).mpr
+      (relativeTopCycles_le_supportedOn S _ (K.relativeTopCyclesAddEquiv e (m + 1) z).property)⟩)
+    ?_ _ ?_
+  · rw [HomologicalComplex.iCycles_moduleCatCyclesMk, hx₃def,
+      relativeTopCyclesToRelativeChain_apply]
+    exact relativeOrderedSimplicialChainComplexMap_f_mk S le_rfl hNK _ _
+  · rw [HomologicalComplex.moduleCat_iCycles_cyclesMap_apply,
+      HomologicalComplex.iCycles_moduleCatCyclesMk, hx'def, relativeTopCyclesToRelativeChain_apply]
+    refine ((congrArg _ (relativeOrderedSimplicialChainComplexMap_f_mk S hLK hLN m _)).trans
+      (relativeOrderedSimplicialChainComplexMap_f_mk S (K.pseudomanifoldBoundary_le _) le_rfl m
+        _)).trans (Eq.trans ?_ (relativeOrderedSimplicialChainComplex_d_hom_apply S K N m _).symm)
+    rw [relativeBoundary_mk]
+    refine (Submodule.Quotient.eq _).mpr ?_
+    rw [Submodule.mem_comap, Submodule.subtype_apply, Submodule.coe_sub, Submodule.coe_inclusion,
+      Submodule.coe_inclusion, coe_boundaryOn_apply]
+    exact hintS
 
 end PreAbstractSimplicialComplex
 
