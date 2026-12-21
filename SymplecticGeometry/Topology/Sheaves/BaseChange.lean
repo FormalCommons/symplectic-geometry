@@ -9,7 +9,7 @@ public import Mathlib.CategoryTheory.Adjunction.Mates
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 public import Mathlib.Topology.IsLocalHomeomorph
-import Mathlib.Topology.LocalAtTarget
+import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 
 /-!
 # The base change morphism of a pushforward
@@ -56,10 +56,13 @@ the stalks at the points `i' x'`; in the main case, at the points of `U`.
 
 At an arbitrary point `x` of `X`, the morphism on stalks is described through the germs of the
 stalk of `i_* G` at `f x`: such a germ goes to the germ at `x` of its image under the unit of
-`f'`. In the main case with `f` a local homeomorphism, this makes the morphism an isomorphism on
-the stalks at every point of `X`, also outside `U`: near any point, `f` is an open embedding, and
-there `f|_U` identifies sections of `G` with sections of `(f|_U)^* G`
-(`TopCat.Sheaf.bijective_pullbackPushforwardUnit_app_comp_map`).
+`f'`; the description at the points `i' x'` above follows from it. In the main case with `f` a
+local homeomorphism, the morphism is an isomorphism on the stalks at every point of `X`, also
+outside `U`: near any point, `f` is an open embedding on an open set `O`, and on sections over
+`O` the morphism is, up to the isomorphisms of
+`TopCat.Sheaf.isIso_pullbackPushforwardUnit_app_comp_map` for `f` and for `f|_U`, the identity
+of the sections of `G` over `f(O) ∩ V`
+(`TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`).
 
 ## Main declarations
 
@@ -84,8 +87,7 @@ there `f|_U` identifies sections of `G` with sections of `(f|_U)^* G`
   `TopologicalSpace.Opens.isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app` is the case
   of the points of `U = f⁻¹ V`.
 * `TopCat.Sheaf.germ_stalkPullbackIso_inv_stalkFunctor_map_pullbackPushforwardBaseChange_app`:
-  the base change morphism on germs, at any point of `X`; the lemma of the same name in
-  `TopologicalSpace.Opens` states it for the main case.
+  the base change morphism on germs, at any point of `X`.
 * In `TopologicalSpace.Opens`,
   `isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph`: for a local
   homeomorphism `f`, the base change morphism of the main case is an isomorphism on the stalks
@@ -198,6 +200,30 @@ theorem pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_a
   -- `e` and `q`, `r` state the two sides with their objects written as unfolded pushforwards
   exact e.trans (congrArg₂ (· ≫ ·) q r)
 
+/-- At a point `x` of `X`, not necessarily in the range of `i'`, the base change morphism
+`f^* i_* G ⟶ i'_* f'^* G` of a commutative square `f' ≫ i = i' ≫ f`, preceded by the inverse of
+`TopCat.Sheaf.stalkPullbackIso` for `f`, sends the germ at `f x` of a section `s` of `i_* G`
+over `W`, that is of `G` over `i⁻¹ W`, to the germ at `x` of the section of `i'_* f'^* G` over
+`f⁻¹ W` given by the image of `s` under the unit `G ⟶ f'_* f'^* G`, restricted from
+`f'⁻¹ (i⁻¹ W)` to the equal open `i'⁻¹ (f⁻¹ W)`. -/
+@[reassoc]
+theorem germ_stalkPullbackIso_inv_stalkFunctor_map_pullbackPushforwardBaseChange_app
+    (h : f' ≫ i = i' ≫ f) (G : Y'.Sheaf A) (x : X) (W : Opens Y) (hx : f x ∈ W) :
+    ((pushforward A i).obj G).presheaf.germ W (f x) hx ≫
+        (stalkPullbackIso f ((pushforward A i).obj G) x).inv ≫
+        (Presheaf.stalkFunctor A x).map ((pullbackPushforwardBaseChange A h).app G).hom =
+      (pullbackPushforwardUnit f' G).app (op ((Opens.map i).obj W)) ≫
+        ((pullback A f').obj G).presheaf.map
+          (eqToHom (X := op ((Opens.map f').obj ((Opens.map i).obj W)))
+            (Y := op ((Opens.map i').obj ((Opens.map f).obj W)))
+            (by rw [← Opens.map_comp_obj, ← Opens.map_comp_obj, h])) ≫
+        ((pushforward A i').obj ((pullback A f').obj G)).presheaf.germ ((Opens.map f).obj W) x
+          (Opens.mem_map.2 hx) := by
+  rw [germ_stalkPullbackIso_inv_assoc, Presheaf.stalkFunctor_map_germ,
+    pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app_assoc]
+  -- the two germs are those of the same presheaf, written differently
+  exact Category.assoc _ _ _
+
 /-- At a point `x'` of `X'`, the base change morphism `f^* i_* G ⟶ i'_* f'^* G` of a commutative
 square `f' ≫ i = i' ≫ f` acts on the stalks at `i' x'` as follows: followed by Mathlib's
 comparison map `TopCat.Presheaf.stalkPushforward` for `i'` and `TopCat.Sheaf.stalkPullbackIso`
@@ -216,65 +242,22 @@ theorem stalkFunctor_map_pullbackPushforwardBaseChange_app (h : f' ≫ i = i' �
           (specializes_of_eq (by rw [← ConcreteCategory.comp_apply, h,
             ConcreteCategory.comp_apply])) ≫
         G.presheaf.stalkPushforward A i (f' x') := by
-  have e := homEquiv_pullbackPushforwardBaseChange_app A h G
-  rw [← Equiv.eq_symm_apply] at e
-  rw [e, stalkFunctor_map_homEquiv_symm_eq_stalkPushforward_assoc]
-  congr 1
+  rw [← Iso.inv_comp_eq]
   refine Presheaf.stalk_hom_ext _ fun W hW ↦ ?_
   have hx : i' x' ∈ (Opens.map f).obj W := Opens.mem_map.2 hW
+  refine (germ_stalkPullbackIso_inv_stalkFunctor_map_pullbackPushforwardBaseChange_app_assoc
+    A h G (i' x') W hW _).trans ?_
   -- the stalks of the pushforward sheaves are those of the presheaf pushforwards only by
   -- unfolding: the goal is not type correct at reducible transparency, so the steps below are
   -- applied by `refine`
   refine Eq.trans ?_ (Presheaf.germ_stalkSpecializes_assoc _ _ _ _).symm
   refine Eq.trans ?_ (Presheaf.stalkPushforward_germ A i G.presheaf W (f' x') _).symm
-  refine (whisker_eq _ (Category.assoc _ _ _)).trans ?_
-  refine (Presheaf.stalkFunctor_map_germ_assoc _ _ _ _ _).trans ?_
-  refine (whisker_eq _ (Presheaf.stalkPushforward_germ_assoc A f _ W (i' x') hx _)).trans ?_
-  refine (whisker_eq _ (Presheaf.stalkPushforward_germ_assoc A i' _ _ x' hx _)).trans ?_
-  have c : ((pushforward A i).map ((pullbackPushforwardAdjunction A f').unit.app G) ≫
-      (pushforwardCompPushforwardIso A h).hom.app ((pullback A f').obj G)).hom.app (op W) =
-      (pullbackPushforwardUnit f' G).app (op ((Opens.map i).obj W)) ≫
-        ((pullback A f').obj G).presheaf.map
-          (eqToHom (X := op ((Opens.map f').obj ((Opens.map i).obj W)))
-            (Y := op ((Opens.map i').obj ((Opens.map f).obj W)))
-            (by rw [← Opens.map_comp_obj, ← Opens.map_comp_obj, h])) := by
-    have e' := congrArg (fun φ ↦ φ.hom.app (op W))
-      (homEquiv_pullbackPushforwardBaseChange_app A h G)
-    rw [Adjunction.homEquiv_unit] at e'
-    simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app] at e'
-    have u := pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app A h G W
-    rw [pullbackPushforwardUnit_def, pullbackPushforwardUnit_def] at u
-    rw [pullbackPushforwardUnit_def]
-    -- both sides of `e'` are components of composites, with their objects written as unfolded
-    -- pushforwards
-    exact e'.symm.trans u
-  refine ((eq_whisker c _).trans (Category.assoc _ _ _)).trans ?_
+  refine (Category.assoc _ _ _).trans ((whisker_eq _ (Category.assoc _ _ _)).trans ?_)
+  refine (whisker_eq _ (whisker_eq _
+    (Presheaf.stalkPushforward_germ_assoc A i' _ _ x' hx _))).trans ?_
   refine (whisker_eq _
     (Presheaf.germ_res'_assoc ((pullback A f').obj G).presheaf _ x' hx _)).trans ?_
   exact germ_stalkPullbackIso_hom f' G x' _ _
-
-/-- At a point `x` of `X`, not necessarily in the range of `i'`, the base change morphism
-`f^* i_* G ⟶ i'_* f'^* G` of a commutative square `f' ≫ i = i' ≫ f`, preceded by the inverse of
-`TopCat.Sheaf.stalkPullbackIso` for `f`, sends the germ at `f x` of a section `s` of `i_* G`
-over `W`, that is of `G` over `i⁻¹ W`, to the germ at `x` of the section of `i'_* f'^* G` over
-`f⁻¹ W` given by the image of `s` under the unit `G ⟶ f'_* f'^* G`, restricted from
-`f'⁻¹ (i⁻¹ W)` to the equal open `i'⁻¹ (f⁻¹ W)`. -/
-theorem germ_stalkPullbackIso_inv_stalkFunctor_map_pullbackPushforwardBaseChange_app
-    (h : f' ≫ i = i' ≫ f) (G : Y'.Sheaf A) (x : X) (W : Opens Y) (hx : f x ∈ W) :
-    ((pushforward A i).obj G).presheaf.germ W (f x) hx ≫
-        (stalkPullbackIso f ((pushforward A i).obj G) x).inv ≫
-        (Presheaf.stalkFunctor A x).map ((pullbackPushforwardBaseChange A h).app G).hom =
-      (pullbackPushforwardUnit f' G).app (op ((Opens.map i).obj W)) ≫
-        ((pullback A f').obj G).presheaf.map
-          (eqToHom (X := op ((Opens.map f').obj ((Opens.map i).obj W)))
-            (Y := op ((Opens.map i').obj ((Opens.map f).obj W)))
-            (by rw [← Opens.map_comp_obj, ← Opens.map_comp_obj, h])) ≫
-        ((pushforward A i').obj ((pullback A f').obj G)).presheaf.germ ((Opens.map f).obj W) x
-          (Opens.mem_map.2 hx) := by
-  rw [germ_stalkPullbackIso_inv_assoc, Presheaf.stalkFunctor_map_germ,
-    pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app_assoc]
-  -- the two germs are those of the same presheaf, written differently
-  exact Category.assoc _ _ _
 
 /-- For a commutative square `f' ≫ i = i' ≫ f` in which `i` and `i'` are inducing, the base
 change morphism `f^* i_* G ⟶ i'_* f'^* G` induces isomorphisms on the stalks at the points
@@ -374,38 +357,15 @@ theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app (f : X ⟶ Y) (
   TopCat.Sheaf.isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app A _
     V.isOpenEmbedding.isInducing ((Opens.map f).obj V).isOpenEmbedding.isInducing G x
 
-/-- For a continuous map `f : X ⟶ Y`, an open `V` of `Y` with preimage `U = f⁻¹ V`, a sheaf `G`
-on `V` and any point `x` of `X`, in `U` or not: the base change morphism
-`f^* (j_V)_* G ⟶ (j_U)_* (f|_U)^* G`, preceded by the inverse of
-`TopCat.Sheaf.stalkPullbackIso` for `f`, sends the germ at `f x` of a section `s` of
-`(j_V)_* G` over `W`, that is of `G` over `W ∩ V`, to the germ at `x` of the image of `s` under
-the unit `G ⟶ (f|_U)_* (f|_U)^* G`, a section of `(f|_U)^* G` over `f⁻¹ W ∩ U`. -/
-theorem germ_stalkPullbackIso_inv_stalkFunctor_map_pullbackPushforwardBaseChange_app
-    (f : X ⟶ Y) (V : Opens Y) (G : (TopCat.of V).Sheaf A) (x : X) (W : Opens Y) (hx : f x ∈ W) :
-    ((TopCat.Sheaf.pushforward A V.inclusion').obj G).presheaf.germ W (f x) hx ≫
-        (TopCat.Sheaf.stalkPullbackIso f
-          ((TopCat.Sheaf.pushforward A V.inclusion').obj G) x).inv ≫
-        (TopCat.Presheaf.stalkFunctor A x).map ((pullbackPushforwardBaseChange A f V).app G).hom =
-      (TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom (f.hom.restrictPreimage V)) G).app
-          (op ((Opens.map V.inclusion').obj W)) ≫
-        ((TopCat.Sheaf.pushforward A ((Opens.map f).obj V).inclusion').obj
-          ((TopCat.Sheaf.pullback A (TopCat.ofHom (f.hom.restrictPreimage V))).obj
-            G)).presheaf.germ
-          ((Opens.map f).obj W) x hx := by
-  -- the two opens of `f|_U^* G` are equal by definition, so the restriction between them is the
-  -- identity by `exact`
-  exact (TopCat.Sheaf.germ_stalkPullbackIso_inv_stalkFunctor_map_pullbackPushforwardBaseChange_app
-    A (ofHom_restrictPreimage_comp_inclusion' f V) G x W hx).trans
-    (whisker_eq _ ((eq_whisker (CategoryTheory.Functor.map_id _ _) _).trans (Category.id_comp _)))
-
 /-- For a local homeomorphism `f : X ⟶ Y`, an open `V` of `Y` with preimage `U = f⁻¹ V` and a
 sheaf `G` on `V`, the base change morphism `f^* (j_V)_* G ⟶ (j_U)_* (f|_U)^* G` induces an
 isomorphism on the stalks at every point `x` of `X`, including the points outside `U`.
 
-Near `x`, `f` is an open embedding on an open set `O`, so `f|_U` is an open embedding on `O ∩ U`
-with image `f(O) ∩ V`, and the unit identifies the sections of `G` over `f(O) ∩ V` with those of
-`(f|_U)^* G` over `O ∩ U` (`TopCat.Sheaf.bijective_pullbackPushforwardUnit_app_comp_map`). Both
-stalks at `x` are colimits over such sets `O`. -/
+Every neighbourhood of `x` contains an open set `O ∋ x` on which `f` is an open embedding, so that
+`f|_U` is an open embedding on `O ∩ U` with image `f(O) ∩ V`. On sections over `O`, the base
+change morphism preceded by the isomorphism `(j_V)_* G (f(O)) ≅ f^* (j_V)_* G (O)` of
+`TopCat.Sheaf.isIso_pullbackPushforwardUnit_app_comp_map` is that of the same lemma for `f|_U`,
+`G (f(O) ∩ V) ≅ (f|_U)^* G (O ∩ U)`; so it is an isomorphism over every such `O`. -/
 theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph
     {f : X ⟶ Y} (hf : IsLocalHomeomorph f) (V : Opens Y) (G : (TopCat.of V).Sheaf A) (x : X) :
     IsIso ((TopCat.Presheaf.stalkFunctor A x).map
@@ -414,119 +374,52 @@ theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app_of_isLocalHomeo
   set f' : TopCat.of U ⟶ TopCat.of V := TopCat.ofHom (f.hom.restrictPreimage V)
   set F := (TopCat.Sheaf.pushforward A V.inclusion').obj G
   set P := (TopCat.Sheaf.pullback A f').obj G
-  set Q := (TopCat.Sheaf.pushforward A U.inclusion').obj P
-  set φ :=
-    (TopCat.Presheaf.stalkFunctor A x).map ((pullbackPushforwardBaseChange A f V).app G).hom
-  set ψ := (TopCat.Sheaf.stalkPullbackIso f F x).inv ≫ φ
-  have hgerm (W : Opens Y) (hW : f x ∈ W) (s : ToType (F.presheaf.obj (op W))) :
-      ψ (F.presheaf.germ W (f x) hW s) = Q.presheaf.germ ((Opens.map f).obj W) x hW
-          ((TopCat.Sheaf.pullbackPushforwardUnit f' G).app
-            (op ((Opens.map V.inclusion').obj W)) s) :=
-    (ConcreteCategory.comp_apply _ _ _).symm.trans ((ConcreteCategory.congr_hom
-      (germ_stalkPullbackIso_inv_stalkFunctor_map_pullbackPushforwardBaseChange_app A f V G x W hW)
-      s).trans (ConcreteCategory.comp_apply _ _ _))
-  -- small neighbourhoods on which `f` is an open embedding
-  have hloc (N : Opens X) (hxN : x ∈ N) : ∃ O : Opens X, O ≤ N ∧ x ∈ O ∧
-      IsOpenEmbedding (f ∘ ((↑) : O → X)) ∧
-      IsOpenEmbedding (f' ∘
-        ((↑) : ((Opens.map (X := TopCat.of U) U.inclusion').obj O) → TopCat.of U)) := by
-    obtain ⟨e, hxe, he⟩ := hf x
-    refine ⟨N ⊓ ⟨e.source, e.open_source⟩, inf_le_left, ⟨hxN, hxe⟩, ?_, ?_⟩
-    · refine .of_continuous_injective_isOpenMap (by fun_prop) (fun a b hab ↦ ?_)
-        (hf.isOpenMap.comp (Opens.isOpenEmbedding _).isOpenMap)
-      simp only [Function.comp_apply, he] at hab
-      exact Subtype.ext (e.injOn a.property.2 b.property.2 hab)
-    · refine .of_continuous_injective_isOpenMap (by fun_prop) (fun a b hab ↦ ?_)
-        ((IsOpenMap.restrictPreimage hf.isOpenMap V).comp (Opens.isOpenEmbedding _).isOpenMap)
-      have hab' : f a.val.val = f b.val.val := congrArg Subtype.val hab
-      rw [he] at hab'
-      exact Subtype.ext (Subtype.ext (e.injOn a.property.2 b.property.2 hab'))
-  -- the image of such a neighbourhood, and the opens of `U` and `V` that it gives
-  have himg (O : Opens X) (hO : IsOpenEmbedding (f ∘ ((↑) : O → X))) :
-      ∃ Wy : Opens Y, (Wy : Set Y) = f '' O ∧
-        (((Opens.map (X := TopCat.of V) V.inclusion').obj Wy) : Set (TopCat.of V)) =
-          f' '' (((Opens.map (X := TopCat.of U) U.inclusion').obj O) : Set (TopCat.of U)) := by
-    refine ⟨⟨f '' O, ?_⟩, rfl, ?_⟩
-    · have := hO.isOpen_range
-      rwa [Set.range_comp, Subtype.range_coe_subtype, SetLike.setOfPred_mem_eq] at this
-    · ext v
-      constructor
-      · rintro ⟨o, ho, hov⟩
-        exact ⟨⟨o, show f o ∈ V from hov ▸ v.property⟩, ho, Subtype.ext hov⟩
-      · rintro ⟨u, hu, rfl⟩
-        exact ⟨u.val, hu, rfl⟩
-  have hi (O : Opens X) (Wy : Opens Y) (hWy : (Wy : Set Y) = f '' O) :
-      ((Opens.map (X := TopCat.of U) U.inclusion').obj O) ≤
-        (Opens.map f').obj ((Opens.map (X := TopCat.of V) V.inclusion').obj Wy) :=
-    fun u hu ↦ show f u.val ∈ (Wy : Set Y) by rw [hWy]; exact ⟨u.val, hu, rfl⟩
-  suffices hψ : Function.Bijective ψ by
-    have : IsIso ψ := (ConcreteCategory.isIso_iff_bijective _).2 hψ
-    exact IsIso.of_isIso_comp_left (TopCat.Sheaf.stalkPullbackIso f F x).inv φ
-  constructor
-  · intro a b hab
-    obtain ⟨W₁, h₁, s₁, rfl⟩ := F.presheaf.exists_germ_eq a
-    obtain ⟨W₂, h₂, s₂, rfl⟩ := F.presheaf.exists_germ_eq b
-    obtain ⟨N, hxN, i₁, i₂, hN⟩ := Q.presheaf.germ_eq x h₁ h₂ _ _
-      ((hgerm W₁ h₁ s₁).symm.trans (hab.trans (hgerm W₂ h₂ s₂)))
-    obtain ⟨O, hON, hxO, hO, -⟩ := hloc N hxN
-    obtain ⟨Wy, hWy, hW''⟩ := himg O hO
-    have hxWy : f x ∈ Wy := by rw [← SetLike.mem_coe, hWy]; exact ⟨x, hxO, rfl⟩
-    have hWyN (W : Opens Y) (iW : N ⟶ (Opens.map f).obj W) : Wy ≤ W := by
-      intro y hy
-      rw [← SetLike.mem_coe, hWy] at hy
-      obtain ⟨o, ho, rfl⟩ := hy
-      exact iW.le (hON ho)
-    have hO'N : (Opens.map (X := TopCat.of U) U.inclusion').obj O ≤
-        (Opens.map (X := TopCat.of U) U.inclusion').obj N := fun u hu ↦ hON hu
-    -- on sections over `Wy`, the unit of `f'` followed by the restriction to `O ∩ U` is the
-    -- restriction of the image under the unit of a section over `W`
-    have hkey (W : Opens Y) (iW : N ⟶ (Opens.map f).obj W) :
-        F.presheaf.map (homOfLE (hWyN W iW)).op ≫
-            (TopCat.Sheaf.pullbackPushforwardUnit f' G).app
-              (op ((Opens.map (X := TopCat.of V) V.inclusion').obj Wy)) ≫
-            P.presheaf.map (homOfLE (hi O Wy hWy)).op =
-          (TopCat.Sheaf.pullbackPushforwardUnit f' G).app
-              (op ((Opens.map (X := TopCat.of V) V.inclusion').obj W)) ≫
-            Q.presheaf.map iW.op ≫ P.presheaf.map (homOfLE hO'N).op := by
-      have n := (TopCat.Sheaf.pullbackPushforwardUnit f' G).naturality
-        ((Opens.map (X := TopCat.of V) V.inclusion').map (homOfLE (hWyN W iW))).op
-      -- the restrictions of `F = (j_V)_* G` and `Q = (j_U)_* P` are those of `G` and `P`, by
-      -- definition, and two restrictions of `P` with the same source and target agree
-      exact (Category.assoc _ _ _).symm.trans ((n =≫ _).trans ((Category.assoc _ _ _).trans
-        (whisker_eq _ ((P.presheaf.map_comp _ _).symm.trans
-          ((congrArg P.presheaf.map (Quiver.Hom.unop_inj (Subsingleton.elim _ _))).trans
-            (P.presheaf.map_comp _ _))))))
-    rw [← F.presheaf.germ_res_apply (homOfLE (hWyN W₁ i₁)) (f x) hxWy,
-      ← F.presheaf.germ_res_apply (homOfLE (hWyN W₂ i₂)) (f x) hxWy]
-    congr 1
-    apply TopCat.Sheaf.injective_pullbackPushforwardUnit_app_comp_map G hW''.subset
-      (homOfLE (hi O Wy hWy))
-    have e₁ := ConcreteCategory.congr_hom (hkey W₁ i₁) s₁
-    have e₂ := ConcreteCategory.congr_hom (hkey W₂ i₂) s₂
-    rw [ConcreteCategory.comp_apply] at e₁ e₂
-    refine e₁.trans (Eq.trans ?_ e₂.symm)
-    refine (ConcreteCategory.comp_apply _ _ _).trans
-      (Eq.trans ?_ (ConcreteCategory.comp_apply _ _ _).symm)
-    refine (ConcreteCategory.comp_apply _ _ _).trans
-      (Eq.trans ?_ (ConcreteCategory.comp_apply _ _ _).symm)
-    exact congrArg _ hN
-  · intro b
-    obtain ⟨W₀, hx₀, t, rfl⟩ := Q.presheaf.exists_germ_eq b
-    obtain ⟨O, hON, hxO, hO, hO'⟩ := hloc W₀ hx₀
-    obtain ⟨Wy, hWy, hW''⟩ := himg O hO
-    obtain ⟨s, hs⟩ := (TopCat.Sheaf.bijective_pullbackPushforwardUnit_app_comp_map G hO' hW''
-      (homOfLE (hi O Wy hWy))).2
-        (P.presheaf.map (homOfLE (fun u hu ↦ hON hu) :
-          (Opens.map (X := TopCat.of U) U.inclusion').obj O ⟶
-            (Opens.map (X := TopCat.of U) U.inclusion').obj W₀).op t)
-    have hxWy : f x ∈ Wy := by rw [← SetLike.mem_coe, hWy]; exact ⟨x, hxO, rfl⟩
-    refine ⟨F.presheaf.germ Wy (f x) hxWy s, ?_⟩
-    rw [ConcreteCategory.comp_apply] at hs
-    -- the restrictions of `Q = (j_U)_* P` are those of `P`, by definition
-    exact (hgerm Wy hxWy s).trans (((Q.presheaf.germ_res_apply (homOfLE fun o ho ↦
-      show f o ∈ (Wy : Set Y) by rw [hWy]; exact ⟨o, ho, rfl⟩) x hxO _).symm.trans
-      (congrArg _ hs)).trans (Q.presheaf.germ_res_apply (homOfLE hON) x hxO t))
-
+  rw [pullbackPushforwardBaseChange_def]
+  set α := ((TopCat.Sheaf.pullbackPushforwardBaseChange A
+    (ofHom_restrictPreimage_comp_inclusion' f V)).app G).hom
+  refine TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app _ fun N hxN ↦ ?_
+  obtain ⟨e, hxe, he⟩ := hf x
+  set O : Opens X := N ⊓ ⟨e.source, e.open_source⟩
+  set O' := (Opens.map (X := TopCat.of U) U.inclusion').obj O
+  set Wy := hf.isOpenMap.functor.obj O
+  set Wy' := (Opens.map (X := TopCat.of V) V.inclusion').obj Wy
+  refine ⟨O, inf_le_left, ⟨hxN, hxe⟩, ?_⟩
+  have hO : IsOpenEmbedding (f ∘ ((↑) : O → X)) :=
+    he ▸ e.isOpenEmbedding_comp O.isOpen.isOpenEmbedding_subtypeVal
+      (by rw [Subtype.range_coe]; exact fun y hy ↦ hy.2)
+  have hO' : IsOpenEmbedding (f' ∘ ((↑) : O' → TopCat.of U)) := by
+    have h := e.isOpenEmbedding_comp (U.isOpenEmbedding.comp O'.isOpen.isOpenEmbedding_subtypeVal)
+      (by rintro _ ⟨u, rfl⟩; exact u.property.2)
+    rw [← he] at h
+    -- `j_V ∘ f|_U` is `f ∘ j_U` by definition (`ofHom_restrictPreimage_comp_inclusion'` is
+    -- `rfl`), and the codomains of `f|_U` and of the open `V` agree only by unfolding, so the
+    -- composite is not rewritten but given by `exact`
+    exact V.isOpenEmbedding.of_comp _ h
+  have hW' : (Wy' : Set (TopCat.of V)) = f' '' O' := by
+    ext v
+    constructor
+    · rintro ⟨o, ho, hov⟩
+      exact ⟨⟨o, show f o ∈ V from hov ▸ v.property⟩, ho, Subtype.ext hov⟩
+    · rintro ⟨u, hu, rfl⟩
+      exact ⟨u.val, hu, rfl⟩
+  have i : O ⟶ (Opens.map f).obj Wy := hf.isOpenMap.adjunction.unit.app O
+  have i' : O' ⟶ (Opens.map f').obj Wy' := homOfLE fun u hu ↦ ⟨u.val, hu, rfl⟩
+  have hL := TopCat.Sheaf.isIso_pullbackPushforwardUnit_app_comp_map F hO rfl i
+  have key : ((TopCat.Sheaf.pullbackPushforwardUnit f F).app (op Wy) ≫
+      ((TopCat.Sheaf.pullback A f).obj F).presheaf.map i.op) ≫ α.app (op O) =
+        (TopCat.Sheaf.pullbackPushforwardUnit f' G).app (op Wy') ≫ P.presheaf.map i'.op := by
+    refine (Category.assoc _ _ _).trans ((whisker_eq _ (α.naturality i.op)).trans ?_)
+    refine (Category.assoc _ _ _).symm.trans ((eq_whisker
+      (TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app
+        A (ofHom_restrictPreimage_comp_inclusion' f V) G Wy) _).trans ?_)
+    -- the restrictions of `(j_U)_* P` are those of `P`, and two restrictions of `P` with the
+    -- same source and target agree
+    exact (Category.assoc _ _ _).trans <| whisker_eq _ ((P.presheaf.map_comp _ _).symm.trans
+      (congrArg P.presheaf.map (Quiver.Hom.unop_inj (Subsingleton.elim _ _))))
+  have hR := TopCat.Sheaf.isIso_pullbackPushforwardUnit_app_comp_map G hO' hW' i'
+  rw [← key] at hR
+  -- `@`: the first factor is known only from `hL`, so the two instances are given by name
+  exact @IsIso.of_isIso_comp_left _ _ _ _ _ _ _ hL hR
 
 end TopologicalSpace.Opens
 
