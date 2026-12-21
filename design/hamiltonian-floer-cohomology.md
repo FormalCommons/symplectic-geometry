@@ -586,7 +586,7 @@ The implicit atlas (Pardon, Definitions 10.3.1 and 10.3.2, Lemma 10.3.4,
 Theorem 10.3.5):
 
 - `Floer.trajectoryAtlas ω`: the thickened trajectories of *Floer
-  trajectories* (`Trajectory/`) as an implicit atlas on
+  trajectories* (`Thickening/`) as an implicit atlas on
   `Floer.trajectoryDiagram ω`, in the sense of *Flow category diagrams*
   (`ImplicitAtlas.lean`), built on Tau Ceti's `TauCeti.ImplicitAtlas` as
   the convention *Implicit atlases* of `DESIGN.md` says.
@@ -596,8 +596,9 @@ Theorem 10.3.5):
   (the plan's Step 3, Pardon's Lemma 10.3.4), and the covering axiom that
   follows from it as for stable maps. Both are proved in this file, for
   the thickening data `Floer.ThickeningDatum` that *Floer trajectories*
-  states itself in `Trajectory/`; that part leaves the axioms of the
-  atlas to this one, and neither part uses *Gromov–Witten atlas*.
+  states itself in `Thickening/`; that part leaves the axioms of the
+  atlas to this one. Of *Gromov–Witten atlas*, the data take only the
+  curve charts, and this part nothing.
 - The openness and submersion axioms, from `Gluing/`.
 
 ### `Geometry/Symplectic/Floer/Cohomology/Gluing/`
@@ -816,9 +817,10 @@ second is the plan's "in particular".
 - *Floer trajectories* (part 73): $\mathcal{JH}$ and the flow lines on a
   simplex (`Simplex/`), capped orbits, action, grading and the action
   of $\pi$ (`Orbit.lean`), stable and thickened trajectories
-  (`Trajectory/`) with their thickening data `Floer.ThickeningDatum`,
-  the Gromov topology, Hausdorffness and compactness. The part does not
-  use *Gromov–Witten atlas*.
+  (`Trajectory/`, `Thickening/`) with their thickening data
+  `Floer.ThickeningDatum`, the Gromov topology, Hausdorffness and
+  compactness. Of *Gromov–Witten atlas* the part uses only the curve
+  charts of its thickening data.
 - Tau Ceti: implicit atlases (`Topology/ImplicitAtlas/`), the Floer
   analysis of Decision 2, periodic solutions and nondegenerate fixed
   points, small autonomous Hamiltonians, spherical classes, Betti numbers,

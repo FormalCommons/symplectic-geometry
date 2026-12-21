@@ -435,7 +435,7 @@ theorem exists_contMDiffAt_continuation_mem_markNbhd (hu : IsSmoothFamily I u) (
       (.of_forall fun _ ↦ p.ι.contMDiff.contMDiffAt) (by simpa [h0] using hy₀.symm)
       (.of_forall fun _ ↦ (isSmoothFamily_iff.1 hu m.1).contMDiffAt) (by simp)
       BoundarylessManifold.isInteriorPoint BoundarylessManifold.isInteriorPoint hy₀i htr
-      p.finrank_real_complex_add_finrank Set.univ Filter.univ_mem
+      (p.finrank_real_complex_add_finrank ⟨y₀⟩) Set.univ Filter.univ_mem
   set Z : ℝ → Σ i, x.curve.X i := fun t ↦ ⟨m.1, ζ t⟩
   have hZ0 : Z 0 = m := congrArg (Sigma.mk m.1) hζ0
   have hZs : ∀ᶠ t in 𝓝 0, ContMDiffAt 𝓘(ℝ) 𝓘(ℝ, ℂ) ∞ Z t :=
