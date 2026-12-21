@@ -239,7 +239,6 @@ theorem mpullback_riemannianVolumeForm_mul_self (hn : n ≠ 0) (b : Basis (Fin m
   rw [hv, ← abs_mul_abs_self, (o.orientationAt x).abs_volumeForm_apply_eq_sqrt_det_gram, hgram,
     Real.mul_self_sqrt (ψ.posDef_gramInChart hn b hy).det_pos.le]
 
-open scoped Matrix.Norms.Operator in
 /-- On the target of the chart, the value of the star in the chart on `a` and `w` is a function
 of the volume of a basis `b` of `E` read in the chart and of the Gram matrix of `b` for the metric
 in the chart, smooth wherever the determinant of the Gram matrix does not vanish. -/
