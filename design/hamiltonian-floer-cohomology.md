@@ -254,9 +254,9 @@ part's design file once it is merged.
     `Equiv.Perm (Fin r)` and whose `classify` is onto. The covering axiom
     (`Atlas.lean`) builds a datum at every stable trajectory, with an `r`
     that the trajectory and its divisor decide, so it needs such a chart
-    for every `r ≥ 1`. Pardon takes it to be the universal curve
-    $\overline{\mathcal C}_{0,2+r}\to\overline{\mathcal M}_{0,2+r}$, a
-    complex manifold that he quotes. The library has these spaces only as
+    for every `r ≥ 1`. Pardon takes for it the universal curve
+    over $\overline{\mathcal M}_{0,2+r}$, a complex manifold that he
+    quotes. The library has these spaces only as
     compact metrizable spaces (*Stable curves*), and its only chart of
     curves, `threePointedSphereChart`, lies over a point, with three
     ordered marks and no auxiliary one. A smooth structure on
