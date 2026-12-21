@@ -56,6 +56,8 @@ sheafification of presheaves of modules on `X`.
 * `TopCat.constantSheafIsoLocallyConstantModuleCat_hom_hom_app_constantSheafAdj_unit_app`: on
   global sections, the comparison sends the image of `m` under the unit of `constantSheafAdj` to
   the constant function `m` on `X`.
+* `TopCat.constantSheaf_map_comp_constantSheafIsoLocallyConstantModuleCat_hom`: the comparison is
+  natural in the module, for the morphisms given by linear maps.
 
 ## References
 
@@ -215,6 +217,30 @@ theorem constantSheafIsoLocallyConstantModuleCat_hom_hom_app_constantSheafAdj_un
         (LocallyConstant.const (⊤ : Opens X) m) := by
   rw [constantSheafAdj_unit_app,
     constantSheafIsoLocallyConstantModuleCat_hom_hom_app_toSheafify_app]
+
+variable {N : Type u} [AddCommGroup N] [Module k N]
+
+/-- The comparison `constantSheafIsoLocallyConstantModuleCat` is natural in the module: it takes
+the morphism of constant sheaves given by a linear map `g : M →ₗ[k] N` to composition with `g`
+on locally constant functions. -/
+@[reassoc]
+theorem constantSheaf_map_comp_constantSheafIsoLocallyConstantModuleCat_hom (g : M →ₗ[k] N) :
+    (constantSheaf (Opens.grothendieckTopology X) (ModuleCat.{u} k)).map (ModuleCat.ofHom g) ≫
+        (constantSheafIsoLocallyConstantModuleCat X k N).hom =
+      (constantSheafIsoLocallyConstantModuleCat X k M).hom ≫
+        locallyConstantModuleCatSheafMap X g := by
+  -- both sides are determined by their adjuncts under `constantSheafAdj`
+  apply ((constantSheafAdj (Opens.grothendieckTopology X) (ModuleCat.{u} k)
+    isTerminalTop).homEquiv _ _).injective
+  ext m
+  rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit, Functor.map_comp, Functor.map_comp,
+    (constantSheafAdj _ _ isTerminalTop).unit_naturality_assoc]
+  simp only [Functor.flip_obj_map, ObjectProperty.ι_map, ConcreteCategory.comp_apply,
+    ConcreteCategory.hom_ofHom]
+  rw [constantSheafIsoLocallyConstantModuleCat_hom_hom_app_constantSheafAdj_unit_app,
+    constantSheafIsoLocallyConstantModuleCat_hom_hom_app_constantSheafAdj_unit_app,
+    locallyConstantModuleCatSheafMap_hom_app_objEquiv]
+  exact congrArg _ (LocallyConstant.ext fun _ ↦ by simp [LocallyConstant.map_apply])
 
 namespace Sheaf
 
