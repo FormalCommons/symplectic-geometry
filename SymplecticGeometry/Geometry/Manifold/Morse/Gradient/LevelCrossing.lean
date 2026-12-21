@@ -43,7 +43,8 @@ for an unbroken trajectory it is the transit time of
   at `c` identified with the range and the kernel of `P` in the model space; through them,
   `B.addL` is the decomposition of `E` along `P`
   (`SymplecticGeometry.NegGradientBoxChart.addL_apply_eq_prodEquivOfIsCompl`), so a point read in
-  `B.stable × B.unstable` or in `range P × ker P` is the same point of `M`.
+  `B.stable × B.unstable` or in `range P × ker P` is the same point of `M`
+  (`SymplecticGeometry.NegGradientBoxChart.read_eq_symm_add`).
 * `SymplecticGeometry.NegGradientBoxChart.exists_lipschitzOnWith_comp_symm`: a map from `M` to a
   normed space that is `C¹` at a point of the target of a box chart is Lipschitz near it when read
   in that chart on `B.stable × B.unstable`, by `ContMDiffAt.exists_lipschitzOnWith_comp_symm`.
@@ -178,6 +179,14 @@ theorem addL_apply_eq_prodEquivOfIsCompl
       (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P)
       (B.stableEquivRange x.1, B.unstableEquivKer x.2) := by
   rw [Submodule.coe_prodEquivOfIsCompl', addL_apply_eq_add]
+
+/-- The point of `M` that a box chart reads as `x ∈ B.stable × B.unstable` is the image, under the
+inverse of the chart, of the sum in the model space of the images of `x.1` in the range and of
+`x.2` in the kernel of `P`. -/
+theorem read_eq_symm_add [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (x : B.stable × B.unstable) :
+    B.read x = B.q.symm ((B.stableEquivRange x.1 : E) + B.unstableEquivKer x.2) := by
+  rw [read_def, addL_apply_eq_add]
 
 /-- **Small boxes lie in the target of a box chart**: for every small `δ > 0`, the point
 `x.1 + x.2` of every `x` in the box `‖x.1‖, ‖x.2‖ ≤ δ` of `B.stable × B.unstable` lies in the
