@@ -74,52 +74,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
   {f : M → ℝ}
 
-/-- The point over `0` of the disc of the slice `0` is the point `z'` where the orbit through `z`
-enters the next box. Here `Γ₀ s` is the point over `0` of the disc of the slice `s`, each slice
-is read off its disc by the projection onto `W` along `C`, and `s ↦ Γ₀ s` is a homeomorphism from
-the closed ball of radius `δ₁` of `W` onto the points of `B'.stable` with the two properties that
-`SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` gives at
-`τ = 0`. The point `z'` has both, since `Ψ` carries `(0, z)` to `(z', 0)`. This is a step of
-`SymplecticGeometry.BoxChainData.exists_continuousOn_mem_paramChains_succ`. -/
-private theorem apply_zero_eq_stableEquivRange_symm
-    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f}
-    {c c' : M} {B : NegGradientBoxChart g hf c} {B' : NegGradientBoxChart g hf c'} {ρ' : ℝ}
-    (hρq' : closedBall (0 : E) ρ' ⊆ B'.q.target) {z : B.unstable} {z' : E} (hz' : ‖z'‖ < ρ')
-    (hPz' : z' ∈ range B'.P) {T : ℝ}
-    (hT : negGradientFlow g hf T (B.q.symm (B.unstableEquivKer z)) = B'.q.symm z')
-    {Ψ : LinearMap.range (B.P : E →ₗ[ℝ] E) × LinearMap.ker (B.P : E →ₗ[ℝ] E) →
-      LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E)}
-    (hΨ : ∀ x, Ψ x = (Submodule.prodEquivOfIsCompl _ _
-      (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm
-        ((B'.q ∘ negGradientFlow g hf T ∘ B.q.symm)
-          (Submodule.prodEquivOfIsCompl _ _
-            (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P) x)))
-    {W C : Submodule ℝ (LinearMap.range (B'.P : E →ₗ[ℝ] E))} (hC : IsCompl W C) {ρ₁ δ₁ : ℝ}
-    (hρ₁ : 0 ≤ ρ₁) (hδ₁ : 0 ≤ δ₁) {Γ₀ : W → B'.stable}
-    (hslice : ∀ s ∈ closedBall (0 : W) δ₁,
-      Submodule.projectionOnto _ C hC (B'.stableEquivRange (Γ₀ s) - ⟨z', hPz'⟩) = s)
-    (hG : ∃ G : closedBall (0 : W) δ₁ ≃ₜ
-        {y : B'.stable |
-          (B'.stableEquivRange y, 0) ∈
-              Ψ '' ((fun u ↦ (0, u)) '' closedBall (B.unstableEquivKer z) ρ₁) ∧
-            ‖Submodule.projectionOnto _ C hC (B'.stableEquivRange y - ⟨z', hPz'⟩)‖ ≤ δ₁},
-      ∀ s, (G s : B'.stable) = Γ₀ s) :
-    Γ₀ 0 = B'.stableEquivRange.symm ⟨z', hPz'⟩ := by
-  obtain ⟨G, hGΓ⟩ := hG
-  have hΨz : Ψ (0, B.unstableEquivKer z) = (⟨z', hPz'⟩, 0) := by
-    rw [hΨ, Function.comp_apply, Function.comp_apply, Submodule.coe_prodEquivOfIsCompl',
-      Submodule.coe_zero, zero_add, hT, B'.q.right_inv (hρq' (mem_closedBall_zero_iff.2 hz'.le))]
-    exact Submodule.prodEquivOfIsCompl_symm_apply_left _ _ _
-      (⟨z', hPz'⟩ : LinearMap.range (B'.P : E →ₗ[ℝ] E))
-  obtain ⟨s₀, hs₀⟩ := G.surjective ⟨B'.stableEquivRange.symm ⟨z', hPz'⟩, by
-    rw [Set.mem_ofPred_eq, ContinuousLinearEquiv.apply_symm_apply, sub_self, map_zero, norm_zero]
-    exact ⟨⟨_, ⟨_, mem_closedBall_self hρ₁, rfl⟩, hΨz⟩, hδ₁⟩⟩
-  have hΓs₀ : Γ₀ s₀ = B'.stableEquivRange.symm ⟨z', hPz'⟩ := by
-    rw [← hGΓ, hs₀]
-  have hs₀0 : (s₀ : W) = 0 := by
-    rw [← hslice s₀ s₀.property, hΓs₀, ContinuousLinearEquiv.apply_symm_apply, sub_self, map_zero]
-  rw [← hs₀0, hΓs₀]
-
 namespace BoxChainData
 
 variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf)
@@ -495,16 +449,12 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
                 ((P' (τ', x, v')).2.2 (Fin.last (k + 1))).2 = (D.B (k + 1)).read
                   (h₁ (τ' (Fin.last k).castSucc, m (Fin.init τ', x.1), x.2)
                     (τ' (Fin.last (k + 1))) v', v')) := by
-  obtain ⟨τ₀, hτ₀, L', ρ₁, hρ₁, δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hΓL, hΓc, hslice, -, hΓ0, -, hG, hνc,
-      hν⟩ :=
+  obtain ⟨τ₀, hτ₀, L', -, -, δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hΓL, hΓc, hslice, -, hΓ0, -, -, hΓ00,
+      hνc, hν⟩ :=
     exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow g hMS hf hc hc' (D.B k)
       (D.B (k + 1)) hρq hU hρq' hS' hh.eventuallyFlatOn hh.continuousOn
       (D.exists_negGradientFlow_eq_read_of_image_eq_boxExits hΦ hread hT₀ hh.image_eq) hzδ hzρ hz'
       hPz' hT hΨ hV hC
-  have hΓ00 : ∀ p ∈ A, Γ' 0 p 0 0 = (D.B (k + 1)).stableEquivRange.symm ⟨z', hPz'⟩ :=
-    fun p hp ↦ apply_zero_eq_stableEquivRange_symm hρq' hz' hPz' hT hΨ hC hρ₁.le hδ₁.le
-      (fun s hs ↦ (hslice 0 (left_mem_Icc.2 hτ₀.le) p hp s hs 0 (mem_closedBall_self hδ₂.le)).2)
-      (hG p hp)
   refine ⟨τ₀, hτ₀, L', δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hslice, hΓ0, hΓ00, hνc, hν, fun hR ↦ ?_⟩
   -- The discs over the compact set of members are entrance discs of box `k + 1`.
   obtain ⟨τ₁, hτ₁, δ₁', hδ₁', δ₂', hδ₂', hball⟩ :=
