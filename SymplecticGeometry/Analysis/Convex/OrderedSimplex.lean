@@ -68,7 +68,7 @@ injectivity of `TauCeti.partialSumsLinearEquiv`. They exchange `orderPolytope (F
 nonnegative weights of sum one (`simplexCoordsToBary_nonneg`,
 `sum_simplexCoordsToBary`, `baryToSimplexCoords_mem_orderPolytope`). Normalizing the squares
 of the coordinates of a nonzero `z : Fin (n + 1) → ℝ` gives such weights, so the simplex is the
-image of a compact set under a map that is smooth on an open set containing it
+image of a compact set by a map defined and smooth on an open neighbourhood of that set
 (`exists_contDiffOn_mapsTo_surjOn_orderPolytope`).
 
 So the simplex is the convex hull of its vertices (`convexHull_range_simplexVertex`), and the
@@ -127,9 +127,9 @@ trajectories.
 
 ## Main results
 
-* `exists_contDiffOn_mapsTo_surjOn_orderPolytope`: a map that is smooth on an open set `U` of
-  `Fin (n + 1) → ℝ`, maps `U` into the simplex `orderPolytope (Fin n)` and maps a compact
-  subset of `U` onto it.
+* `exists_contDiffOn_mapsTo_surjOn_orderPolytope`: some `φ`, smooth on an open `U` of
+  `Fin (n + 1) → ℝ`, sends `U` into the simplex `orderPolytope (Fin n)` and a compact subset of
+  `U` onto it.
 
 ## References
 
