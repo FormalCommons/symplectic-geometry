@@ -88,6 +88,9 @@ into the second by a transition map and glued there again.
   not.
 * `SymplecticGeometry.BoxChainData.eq_of_mem_paramChains`: a chain with box parameters is
   determined by its first point and its parameters.
+* `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_boxPieces`: the pieces of one box,
+  chosen continuously in its parameter and along a continuous family of entrance discs, read on
+  `M`.
 
 ## References
 
@@ -562,6 +565,82 @@ theorem eq_of_mem_paramChains (hΦ : D.ReadsFlow) {I : Set ℝ} (hI : I ⊆ Icc 
     refine Prod.ext hfst ?_
     rw [D.snd_eq_negGradientFlow_fst_of_mem_gluedPieces hΦ hlog hq,
       D.snd_eq_negGradientFlow_fst_of_mem_gluedPieces hΦ hlog hq', hfst]
+
+/-- **The pieces of one box, continuously in the box parameter and along a family of entrance
+discs.** Let `γ' p`, for `p` in a set `A` of a topological space, be entrance discs of box `j`,
+Lipschitz with constant `S` on the ball of radius `D.ρ₀ j` and mapping it into the ball of radius
+`D.r j`, continuous in `p` at each point, and let the exit disc `D.η j` be Lipschitz with
+constant `S'`, `S * S' < 1`, on the ball of radius `D.ρ₀' j` and map it into the ball of radius
+`D.r j`. Suppose that `D.Φ j` satisfies the hypotheses of
+`SymplecticGeometry.exists_continuousOn_flow_mem_box_and_flow_mem_graph` on the box of radius
+`D.r j`, and that the chart of box `j` reads this whole box (`(D.B j).addL` maps it into the
+target of `(D.B j).q`). Then there are `T ≥ 0` and a map `F`, continuous on
+`[0, e ^ (-T)] × A`, whose value at `(τ, p)` is a piece of box `j` with parameter `τ` along `γ' p`
+(`BoxChainData.boxPieces`): a glued pair of box time `-Real.log τ` read on `M` for `τ > 0`, and
+the broken pair of box `j` for `τ = 0`.
+
+This is the one-box gluing parametrization
+`SymplecticGeometry.exists_continuousOn_flow_mem_box_and_flow_mem_graph`, for the constant family
+of exit discs `D.η j`, read on `M` through the box chart. -/
+theorem exists_continuousOn_mem_boxPieces {j : ℕ}
+    (hread : MapsTo (D.B j).addL
+      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
+      (D.B j).q.target)
+    (hΦ : IsBoxSemiflow (D.Φ j) (D.r j))
+    (hΦc : ContinuousOn (fun q : ℝ × ((D.B j).stable × (D.B j).unstable) ↦ D.Φ j q.1 q.2)
+      (Icc 0 1 ×ˢ (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
+        closedBall (0 : (D.B j).unstable) (D.r j))))
+    {S : ℝ≥0} (hΦs : FlowBoxEstimates (D.Φ j) (D.r j) S)
+    {k ε : ℝ≥0} {L : (D.B j).unstable ≃L[ℝ] (D.B j).unstable}
+    (hΦ₁ : SlabBoxEstimates (D.Φ j 1) (D.r j) k ε L)
+    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
+    (hmS : m + ε * (1 + S) ≤ ‖(L.symm : (D.B j).unstable →L[ℝ] (D.B j).unstable)‖₊⁻¹)
+    (hS : k * S + ε ≤ m * S) (hρ₀ : 0 < D.ρ₀ j) (hρ₀r : D.ρ₀ j ≤ D.r j) {S' : ℝ≥0}
+    (hSS' : S * S' < 1) (hρ₀' : 0 < D.ρ₀' j) {X : Type*} [TopologicalSpace X] {A : Set X}
+    {γ' : X → (D.B j).unstable → (D.B j).stable}
+    (hγ : ∀ p ∈ A, LipschitzOnWith S (γ' p) (closedBall 0 (D.ρ₀ j)))
+    (hγr : ∀ p ∈ A, MapsTo (γ' p) (closedBall 0 (D.ρ₀ j)) (closedBall 0 (D.r j)))
+    (hγc : ∀ w ∈ closedBall (0 : (D.B j).unstable) (D.ρ₀ j), ContinuousOn (fun p ↦ γ' p w) A)
+    (hη : LipschitzOnWith S' (D.η j) (closedBall 0 (D.ρ₀' j)))
+    (hηr : MapsTo (D.η j) (closedBall 0 (D.ρ₀' j)) (closedBall 0 (D.r j))) :
+    ∃ T : ℝ, 0 ≤ T ∧ ∃ F : ℝ × X → M × M,
+      ContinuousOn F (Icc 0 (Real.exp (-T)) ×ˢ A) ∧
+      ∀ τ ∈ Icc 0 (Real.exp (-T)), ∀ p ∈ A, F (τ, p) ∈ D.boxPieces j (γ' p) τ := by
+  set box := closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j)
+  obtain ⟨T₀, F, hFc, hFs, hF0⟩ := exists_continuousOn_flow_mem_box_and_flow_mem_graph hΦ hΦc
+    hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hSS' hρ₀' (h := fun _ ↦ D.η j) hγ hγr (fun _ _ ↦ hη)
+    (fun _ _ ↦ hηr) hγc (fun _ _ ↦ continuousOn_const)
+  set T := max T₀ 0
+  have hT : Real.exp (-T) ≤ Real.exp (-T₀) := Real.exp_le_exp.2 (neg_le_neg (le_max_left _ _))
+  have hT1 : Real.exp (-T) ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 (le_max_right _ _))
+  set I := Icc 0 (Real.exp (-T)) ×ˢ A
+  have hI : I ⊆ Icc 0 (Real.exp (-T₀)) ×ˢ A := prod_mono (Icc_subset_Icc_right hT) le_rfl
+  -- Both points of `F (τ, p)` lie in the box: for `τ > 0` they are the ends of an orbit segment
+  -- in the box, and for `τ = 0` they are the points of the discs over `0`.
+  have hbox : ∀ q ∈ I, (F q).1 ∈ box ∧ (F q).2 ∈ box := by
+    rintro ⟨τ, p⟩ ⟨hτ, hp⟩
+    rcases hτ.1.eq_or_lt with rfl | hτ0
+    · rw [hF0 p hp]
+      exact ⟨⟨hγr p hp (mem_closedBall_self hρ₀.le), mem_closedBall_self (hρ₀.le.trans hρ₀r)⟩,
+        ⟨mem_closedBall_self (hρ₀.le.trans hρ₀r), hηr (mem_closedBall_self hρ₀'.le)⟩⟩
+    · obtain ⟨w, hw, hseg, z, -, heq, hF⟩ := hFs τ ⟨hτ0, hτ.2.trans hT⟩ p hp
+      have hlog : 0 ≤ -Real.log τ := neg_nonneg.2 (Real.log_nonpos hτ0.le (hτ.2.trans hT1))
+      rw [hF]
+      refine ⟨⟨hγr p hp hw, closedBall_subset_closedBall hρ₀r hw⟩, ?_⟩
+      rw [← heq]
+      exact hseg _ ⟨hlog, le_rfl⟩
+  have hrc : ContinuousOn (D.B j).read box := (D.B j).continuousOn_read hread
+  refine ⟨T, le_max_right _ _, fun q ↦ ((D.B j).read (F q).1, (D.B j).read (F q).2),
+    (hrc.comp (continuous_fst.comp_continuousOn (hFc.mono hI)) fun q hq ↦ (hbox q hq).1).prodMk
+      (hrc.comp (continuous_snd.comp_continuousOn (hFc.mono hI)) fun q hq ↦ (hbox q hq).2),
+    fun τ hτ p hp ↦ ?_⟩
+  rcases hτ.1.eq_or_lt with rfl | hτ0
+  · dsimp only
+    rw [D.boxPieces_of_nonpos le_rfl, hF0 p hp, mem_singleton_iff]
+  · obtain ⟨w, hw, hseg, z, hz, heq, hF⟩ := hFs τ ⟨hτ0, hτ.2.trans hT⟩ p hp
+    rw [D.boxPieces_of_pos hτ0]
+    exact D.mem_gluedPieces.2 ⟨F (τ, p), mem_boxGluingPairs.2
+      ⟨_, rfl, w, hw, hseg, z, hz, heq, hF⟩, rfl⟩
 
 end BoxChainData
 
