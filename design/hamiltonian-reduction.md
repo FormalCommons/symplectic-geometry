@@ -47,7 +47,8 @@ so that they can move there unchanged. The two milestones are in
 
 ## What exists, and what the part adds
 
-Tau Ceti has, at the pinned commit:
+Tau Ceti has, at the commit pinned when this file was written
+(`c9d170eed5a8`):
 
 - the quotient manifold theorem for a free, proper, smooth action
   (`ProperSMul.orbitRelQuotientChartedSpace`,

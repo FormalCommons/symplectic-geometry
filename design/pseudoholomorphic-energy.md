@@ -224,8 +224,8 @@ real singular cohomology.
    `TauCeti.quasiIso_chainComplexMap_smoothSingularPairι`; it is one lemma.
 8. **Tau Ceti's energy is used as it is.** The energy of a map from a
    surface is Tau Ceti's `Energy/Surface.lean`, and the library defines no
-   `energyForm` or `energy` of its own. Before the pinned version had that
-   file, issue 2 copied it, through its section on compact surfaces, with
+   `energyForm` or `energy` of its own. Before the version then pinned had
+   that file, issue 2 copied it, through its section on compact surfaces, with
    `SmoothBundleForm.contMDiffAt_eval₂`, as *Files* in `AGENTS.md` says,
    rather than block issue 3 and the milestone on a move of Tau Ceti. The
    move to `c9d170eed5a8` (#2025) deleted both copies, and the library uses
