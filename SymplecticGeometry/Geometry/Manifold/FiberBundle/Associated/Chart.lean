@@ -158,8 +158,9 @@ theorem mfderiv_trivAt_mapFiberAtlas_symm_apply [∀ b, Nonempty (P b)] (hn : n 
         ((Manifold.tangentSpaceProdEquiv (I := IB.prod IG) (J := IF)
             (PrincipalBundle.preferredSection G P b y.1, y.2)).symm
           (mfderiv IB (IB.prod IG) (PrincipalBundle.preferredSection G P b) y.1 v.1, v.2)) := by
-  have hs :=
-    PrincipalBundle.mdifferentiableAt_preferredSection_of_mem_baseSet (IB := IB) (IG := IG) hn hy
+  have hs : MDifferentiableAt IB (IB.prod IG) (PrincipalBundle.preferredSection G P b) y.1 :=
+    ((PrincipalBundle.contMDiffOn_preferredSection (n := n) (IB := IB) (IG := IG) b).contMDiffAt
+      ((trivializationAt G P b).open_baseSet.mem_nhds hy)).mdifferentiableAt hn
   rw [(trivAt_mapFiberAtlas_symm_eventuallyEq hy).mfderiv_eq, ContinuousLinearMap.comp_apply,
     mfderiv_comp_apply (x := y) ((contMDiff_chartedMk n IB IG IF _).mdifferentiableAt hn)
       (hs.prodMap mdifferentiableAt_id),
