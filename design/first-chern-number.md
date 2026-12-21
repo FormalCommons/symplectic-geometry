@@ -17,7 +17,8 @@ and 20 (the Euler class as a count of zeros, and the Chern–Weil description
 of $c_1$ for circle bundles).
 
 All statements about Tau Ceti and Mathlib below were checked against the
-pinned versions, as for `DESIGN.md`. Tau Ceti paths are relative to
+versions pinned when this file was written (Tau Ceti `e0e414ce5752`), as
+for `DESIGN.md`. Tau Ceti paths are relative to
 `.lake/packages/TauCeti/TauCeti/`.
 
 ## The decision: a cohomological definition

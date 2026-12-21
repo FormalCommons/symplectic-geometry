@@ -30,7 +30,8 @@ A. Hatcher, *Algebraic Topology*, §4.2–4.3 (the Hopf fibration and maps into
 $\mathbb CP^N$); module docstrings cite them in full.
 
 All statements about Tau Ceti and Mathlib below were checked against the
-pinned versions. Tau Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`.
+versions pinned when this file was written (Tau Ceti `0651fdbae946`). Tau
+Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`.
 
 ## The decisions
 

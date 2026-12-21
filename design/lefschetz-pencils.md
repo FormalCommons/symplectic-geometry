@@ -1252,7 +1252,8 @@ a fibre.
   class of nondegenerate forms* (invariance of $c_1$), *Complex projective space* (`fubiniStudyForm`), Tau Ceti's
   `Topology/VectorBundle/Orientation/Whitney.lean`.
 
-Mathlib, Tau Ceti and this library were searched at the pinned versions for
+Mathlib, Tau Ceti and this library were searched at the versions pinned when this
+file was written (Tau Ceti `0651fdbae946`) for
 Lefschetz fibrations and pencils, for the Euler characteristic of a fibre
 bundle or of a connected sum, and for the local model $z_1^2+z_2^2$: none
 has them. Tau Ceti has the Morse–Bott Euler equality, the Morse moment

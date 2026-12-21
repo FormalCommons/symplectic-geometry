@@ -11,7 +11,8 @@ complex bundle is the Euler class of its realification, oriented by the
 complex structure), through *First Chern number*.
 
 All statements about Tau Ceti and Mathlib below were checked against the
-pinned versions, as for `DESIGN.md`. Tau Ceti paths are relative to
+versions pinned when this file was written (Tau Ceti `e0e414ce5752`), as
+for `DESIGN.md`. Tau Ceti paths are relative to
 `.lake/packages/TauCeti/TauCeti/`, and paths of new files are under
 `SymplecticGeometry/`.
 
@@ -427,7 +428,8 @@ Namespace `TauCeti.AlmostComplexStructure`, for an almost complex structure
   not needed: the self-intersection number is the Euler class itself, not a
   count of zeros, and $c_1(T\Sigma)$ is `symplecticChernNumber_tangent`.
 
-Mathlib, Tau Ceti and this library were searched, at the pinned versions,
+Mathlib, Tau Ceti and this library were searched, at the versions pinned
+when this file was written (Tau Ceti `e0e414ce5752`),
 for an adjunction formula, a complex structure on a normal bundle, and a
 self-intersection number defined through an Euler class. Tau Ceti has the
 complex structure on a quotient space (above) but not on the normal

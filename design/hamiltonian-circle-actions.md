@@ -12,8 +12,8 @@ between $H^1$ and $H^{m-1}$ comes from Tau Ceti's Poincaré duality
 
 Paths of new files are under `SymplecticGeometry/`. Tau Ceti paths are
 relative to `.lake/packages/TauCeti/TauCeti/`. All declarations of Tau
-Ceti, Mathlib and the library named below were checked against the pinned
-versions, and the statements of *Main results* were checked to elaborate
+Ceti, Mathlib and the library named below were checked against the versions
+pinned when this file was written (Tau Ceti `c9d170eed5a8`), and the statements of *Main results* were checked to elaborate
 there, with the proofs left out. Throughout, `I : ModelWithCorners ℝ E H`
 with `[FiniteDimensional ℝ E]`, `[IsManifold I ∞ M]`; the global results
 add `[BoundarylessManifold I M] [T2Space M] [CompactSpace M]`, and

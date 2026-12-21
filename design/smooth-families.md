@@ -18,7 +18,8 @@ variable (Seeley 1964, cited in full under *References*), the restriction of iso
 `Real.smoothTransition`, and the constructor of a `Diffeotopy` from a jointly
 smooth family of diffeomorphisms. Paths of Tau Ceti files are relative to
 `.lake/packages/TauCeti/TauCeti/`; every Tau Ceti and Mathlib name below was
-checked at the pinned versions.
+checked at the versions pinned when this file was written (Tau Ceti
+`e0e414ce5752`).
 
 No statement of this part is one that the authors' errata
 [McDuffSalamon2019Errata] correct, so the part does not cite them.

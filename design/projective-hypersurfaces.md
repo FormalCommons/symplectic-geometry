@@ -16,7 +16,8 @@ Theorem 6.24 (tubular neighbourhoods); A. Hatcher, *Algebraic Topology*,
 Milnor–Stasheff.
 
 All statements about Tau Ceti and Mathlib below were checked against the
-pinned versions, as for `DESIGN.md`. Tau Ceti paths are relative to
+versions pinned when this file was written (Tau Ceti `e0e414ce5752`), as
+for `DESIGN.md`. Tau Ceti paths are relative to
 `.lake/packages/TauCeti/TauCeti/`, and paths of new files are under
 `SymplecticGeometry/`.
 
@@ -603,7 +604,8 @@ For `X : SmoothProjectiveHypersurface 1 d` with `d ≠ 0`:
 - Mathlib: `MvPolynomial`, `Polynomial` roots over `ℂ`,
   `SmoothPartitionOfUnity`, `sigPos`, `sigNeg`.
 
-Mathlib, Tau Ceti and this library were searched, at the pinned versions,
+Mathlib, Tau Ceti and this library were searched, at the versions pinned
+when this file was written (Tau Ceti `e0e414ce5752`),
 for the Euler sequence, Chern classes of $\mathcal O(k)$, the normal bundle of
 a hypersurface as a bundle, a splitting of the tangent bundle along an
 embedding, the degree of a hypersurface, the Lefschetz neighbourhood

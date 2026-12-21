@@ -13,7 +13,8 @@ two questions that `DESIGN.md` leaves to it: the curvature convention
 
 Files are under `SymplecticGeometry/`. Paths of Tau Ceti files are relative to
 `.lake/packages/TauCeti/TauCeti/`. Every Tau Ceti and Mathlib name below was
-checked at the pinned versions. Throughout, `V` is a real normed space of finite
+checked at the versions pinned when this file was written (Tau Ceti
+`e0e414ce5752`). Throughout, `V` is a real normed space of finite
 dimension (`[NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]`,
 the setting of Tau Ceti's topology on `AlmostComplexStructure V`), and
 `ω : TauCeti.SymplecticForm V`. In this document `𝒥 ω` abbreviates
