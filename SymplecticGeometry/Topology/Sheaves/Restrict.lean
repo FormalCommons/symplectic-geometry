@@ -78,6 +78,11 @@ isomorphisms together.
   through it, the restriction to `V` of the morphism that the adjunction attaches to `g` is the
   restricted unit followed by the pushforward of `g` along `U → V`
   (`sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIsoPushforwardInclusion_hom`).
+* `IsOpen.sheafRestrictPushforwardIso`, `IsOpen.sheafRestrictPushforwardAdjunction` and
+  `IsOpen.sheafRestrictPushforwardIsoPushforwardInclusion`, with the lemmas above about them: the
+  same for an open subset `s` given as a set with `hs : IsOpen s`, restricting to the open
+  `⟨s, hs⟩` and pushing forward along `TopCat.ofHom (ContinuousMap.subtypeVal s)` in place of
+  `Opens.inclusion'`. Each is the declaration for `⟨s, hs⟩`, as its `_def` lemma says.
 * `TopologicalSpace.Opens.pullbackCompSheafRestrictIso`: for a continuous map `f : X ⟶ Y`, the
   sheaf pullback along `f` followed by restriction to `U` is the pullback along any map equal to
   `U → X → Y`, by uniqueness of left adjoints, with its action on images of sections under the
@@ -888,6 +893,155 @@ theorem stalkPullbackIso_inv_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_ma
 end PullbackStalks
 
 end TopologicalSpace.Opens
+
+namespace IsOpen
+
+/-! ### The inclusion of an open subset, as `ContinuousMap.subtypeVal`
+
+The isomorphisms and the adjunction above, for an open subset `s` of `X` given as a set with
+`hs : IsOpen s`, with the pushforward along `TopCat.ofHom (ContinuousMap.subtypeVal s)` in place
+of the pushforward along `Opens.inclusion'` of the open `⟨s, hs⟩`. The two inclusions agree by
+definition (`Opens.inclusion'` is exposed), so each declaration here is the one for `⟨s, hs⟩`,
+as its `_def` lemma says, and each lemma is the one for `⟨s, hs⟩`, whose statement Lean matches
+with this one by unfolding `Opens.inclusion'`. Stated for `ContinuousMap.subtypeVal`, they can be
+rewritten with in goals about a sheaf pushed forward along it, where `rw` does not unfold
+`Opens.inclusion'`. -/
+
+variable {X : TopCat.{u}} {s : Set X} (hs : IsOpen s) {A : Type v} [Category.{w} A]
+
+/-- For an open subset `s` of `X`, the restriction to `s` of the pushforward of a sheaf `G` on `s`
+along the inclusion `ContinuousMap.subtypeVal s` is isomorphic to `G`. -/
+noncomputable def sheafRestrictPushforwardIso (G : (TopCat.of s).Sheaf A) :
+    -- `@Iso` with the category of sheaves on `TopCat.of s`, that of `G`, rather than the one
+    -- on `⟨s, hs⟩` in which the restriction lands, so that it composes with isomorphisms of
+    -- sheaves on `TopCat.of s`
+    @Iso ((TopCat.of s).Sheaf A) _ ((⟨s, hs⟩ : Opens X).sheafRestrict.obj
+        ((TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj G)) G :=
+  Opens.sheafRestrictPushforwardIso ⟨s, hs⟩ G
+
+/-- The isomorphism `IsOpen.sheafRestrictPushforwardIso` is
+`TopologicalSpace.Opens.sheafRestrictPushforwardIso` of the open `⟨s, hs⟩`. -/
+lemma sheafRestrictPushforwardIso_def (G : (TopCat.of s).Sheaf A) :
+    hs.sheafRestrictPushforwardIso G = Opens.sheafRestrictPushforwardIso ⟨s, hs⟩ G :=
+  (rfl)
+
+/-- On an open `V` of `s`, the isomorphism `IsOpen.sheafRestrictPushforwardIso` is the
+restriction map of `G` along the equality of `V` with the preimage of its image. -/
+@[simp]
+lemma sheafRestrictPushforwardIso_hom_hom_app (G : (TopCat.of s).Sheaf A)
+    (V : Opens (TopCat.of s)) :
+    (hs.sheafRestrictPushforwardIso G).hom.hom.app (op V) =
+      G.obj.map (eqToHom (Opens.map_functor_eq' (TopCat.ofHom (ContinuousMap.subtypeVal s))
+        hs.isOpenEmbedding_subtypeVal V).symm).op :=
+  Opens.sheafRestrictPushforwardIso_hom_hom_app ⟨s, hs⟩ G V
+
+/-- On an open `V` of `s`, the inverse of `IsOpen.sheafRestrictPushforwardIso` is the restriction
+map of `G` along the equality of the preimage of the image of `V` with `V`. -/
+@[simp]
+lemma sheafRestrictPushforwardIso_inv_hom_app (G : (TopCat.of s).Sheaf A)
+    (V : Opens (TopCat.of s)) :
+    (hs.sheafRestrictPushforwardIso G).inv.hom.app (op V) =
+      G.obj.map (eqToHom (Opens.map_functor_eq' (TopCat.ofHom (ContinuousMap.subtypeVal s))
+        hs.isOpenEmbedding_subtypeVal V)).op :=
+  Opens.sheafRestrictPushforwardIso_inv_hom_app ⟨s, hs⟩ G V
+
+variable (A) in
+/-- For an open subset `s` of `X`, restriction of sheaves to `s` is left adjoint to the
+pushforward along the inclusion `ContinuousMap.subtypeVal s`. -/
+noncomputable def sheafRestrictPushforwardAdjunction :
+    (⟨s, hs⟩ : Opens X).sheafRestrict ⊣
+      TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s)) :=
+  Opens.sheafRestrictPushforwardAdjunction ⟨s, hs⟩ A
+
+variable (A) in
+/-- The adjunction `IsOpen.sheafRestrictPushforwardAdjunction` is
+`TopologicalSpace.Opens.sheafRestrictPushforwardAdjunction` of the open `⟨s, hs⟩`. -/
+lemma sheafRestrictPushforwardAdjunction_def :
+    hs.sheafRestrictPushforwardAdjunction A = Opens.sheafRestrictPushforwardAdjunction ⟨s, hs⟩ A :=
+  (rfl)
+
+/-- On an open `W` of `X`, the unit of `IsOpen.sheafRestrictPushforwardAdjunction` at a sheaf `F`
+is the restriction map of `F` from `W` to `W ∩ s`, the image of the preimage of `W` in `s`. -/
+@[simp]
+lemma sheafRestrictPushforwardAdjunction_unit_app_hom_app (F : X.Sheaf A) (W : Opens X) :
+    ((hs.sheafRestrictPushforwardAdjunction A).unit.app F).hom.app (op W) =
+      F.obj.map (homOfLE (Set.image_preimage_subset _ _) :
+        hs.isOpenEmbedding_subtypeVal.isOpenMap.functor.obj
+          ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj W) ⟶ W).op :=
+  Opens.sheafRestrictPushforwardAdjunction_unit_app_hom_app ⟨s, hs⟩ F W
+
+/-- At a sheaf `G` on `s`, the counit of `IsOpen.sheafRestrictPushforwardAdjunction` is the
+isomorphism `IsOpen.sheafRestrictPushforwardIso G`. -/
+@[simp]
+lemma sheafRestrictPushforwardAdjunction_counit_app (G : (TopCat.of s).Sheaf A) :
+    (hs.sheafRestrictPushforwardAdjunction A).counit.app G =
+      (hs.sheafRestrictPushforwardIso G).hom :=
+  Opens.sheafRestrictPushforwardAdjunction_counit_app ⟨s, hs⟩ G
+
+/-- The restriction to `s` of the morphism `F ⟶ ι_* G` that
+`IsOpen.sheafRestrictPushforwardAdjunction` attaches to the composite of a morphism
+`f : F|_s ⟶ (ι_* G)|_s` with the isomorphism `(ι_* G)|_s ≅ G` is `f`. -/
+lemma sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIso_hom (F : X.Sheaf A)
+    (G : (TopCat.of s).Sheaf A)
+    (f : (⟨s, hs⟩ : Opens X).sheafRestrict.obj F ⟶ (⟨s, hs⟩ : Opens X).sheafRestrict.obj
+      ((TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj G)) :
+    (⟨s, hs⟩ : Opens X).sheafRestrict.map ((hs.sheafRestrictPushforwardAdjunction A).homEquiv F G
+      (f ≫ (hs.sheafRestrictPushforwardIso G).hom)) = f :=
+  Opens.sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIso_hom ⟨s, hs⟩ F G f
+
+variable {hs} {V : Opens X} (h : s ⊆ V)
+
+/-- For an open subset `s` of `X` and an open `V ⊇ s`, restricting to `V` the pushforward of a
+sheaf `G` on `s` along the inclusion `s → X` gives the pushforward of `G` along the inclusion
+`s → V`. -/
+noncomputable def sheafRestrictPushforwardIsoPushforwardInclusion (G : (TopCat.of s).Sheaf A) :
+    V.sheafRestrict.obj
+        ((TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj G) ≅
+      (TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.inclusion h) :
+        TopCat.of s ⟶ TopCat.of V)).obj G :=
+  Opens.sheafRestrictPushforwardIsoPushforwardInclusion (U := ⟨s, hs⟩) h G
+
+/-- The isomorphism `IsOpen.sheafRestrictPushforwardIsoPushforwardInclusion` is the isomorphism
+`TopologicalSpace.Opens.sheafRestrictPushforwardIso` of `V`, at the pushforward of `G` along
+`s → V`. -/
+lemma sheafRestrictPushforwardIsoPushforwardInclusion_def (G : (TopCat.of s).Sheaf A) :
+    sheafRestrictPushforwardIsoPushforwardInclusion (hs := hs) h G =
+      V.sheafRestrictPushforwardIso ((TopCat.Sheaf.pushforward A
+        (TopCat.ofHom (ContinuousMap.inclusion h) : TopCat.of s ⟶ TopCat.of V)).obj G) :=
+  (rfl)
+
+/-- The isomorphism `IsOpen.sheafRestrictPushforwardIsoPushforwardInclusion` is natural in the
+sheaf on `s`. -/
+@[reassoc]
+lemma sheafRestrictPushforwardIsoPushforwardInclusion_hom_naturality
+    {G G' : (TopCat.of s).Sheaf A} (g : G ⟶ G') :
+    V.sheafRestrict.map
+          ((TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s))).map g) ≫
+        (sheafRestrictPushforwardIsoPushforwardInclusion (hs := hs) h G').hom =
+      (sheafRestrictPushforwardIsoPushforwardInclusion (hs := hs) h G).hom ≫
+        (TopCat.Sheaf.pushforward A
+          (TopCat.ofHom (ContinuousMap.inclusion h) : TopCat.of s ⟶ TopCat.of V)).map g :=
+  Opens.sheafRestrictPushforwardIsoPushforwardInclusion_hom_naturality (U := ⟨s, hs⟩) h g
+
+/-- For an open subset `s` of `X` and an open `V ⊇ s`, the restriction to `V` of the morphism
+`F ⟶ ι_* G` that `IsOpen.sheafRestrictPushforwardAdjunction` attaches to a morphism
+`g : F|_s ⟶ G`, read on `V` as a morphism to the pushforward of `G` along `κ : s → V`, is the
+restriction to `V` of the unit at `F`, read in the same way, followed by the pushforward of `g`
+along `κ`. -/
+@[reassoc]
+lemma sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIsoPushforwardInclusion_hom
+    (F : X.Sheaf A) (G : (TopCat.of s).Sheaf A) (g : (⟨s, hs⟩ : Opens X).sheafRestrict.obj F ⟶ G) :
+    V.sheafRestrict.map ((hs.sheafRestrictPushforwardAdjunction A).homEquiv F G g) ≫
+        (sheafRestrictPushforwardIsoPushforwardInclusion (hs := hs) h G).hom =
+      V.sheafRestrict.map ((hs.sheafRestrictPushforwardAdjunction A).unit.app F) ≫
+        (sheafRestrictPushforwardIsoPushforwardInclusion (hs := hs) h
+          ((⟨s, hs⟩ : Opens X).sheafRestrict.obj F)).hom ≫
+        (TopCat.Sheaf.pushforward A
+          (TopCat.ofHom (ContinuousMap.inclusion h) : TopCat.of s ⟶ TopCat.of V)).map g :=
+  Opens.sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIsoPushforwardInclusion_hom
+    (U := ⟨s, hs⟩) h F G g
+
+end IsOpen
 
 namespace CategoryTheory.Sheaf
 
