@@ -461,8 +461,8 @@ and passes to the one-point compactification by his Lemma A.4.7, which
 Tau Ceti proves in `Topology/Sheaves/Cech/ExtensionByZero.lean`
 (`TopologicalSpace.Opens.isIso_compactSupportCechCohomologyExtendByZero`).
 The milestone takes the plan's definition, so it does not need
-that lemma; `ERRATA.md` records that the statement differs in this way
-from Pardon's.
+that lemma; corollaries `…CompactSupportCechCohomology…` state each
+isomorphism in Pardon's form, with `compactSupportCechCohomology` of `X`.
 
 ## Milestones
 
@@ -480,8 +480,10 @@ statements in the arXiv version 4 source of [Pardon2016]: they agree, up
 to the generality noted above (a ring for a commutative ring, a
 preadditive or abelian category for modules, a locally compact space
 where the plan has a compact one in the fourth statement of `4CXYN`, a
-local lower bound where it has a global one), except the definition of
-`Ȟ_c` in `97HF4`, which `ERRATA.md` records.
+local lower bound where it has a global one). For `97HF4` the milestone
+takes `Ȟ_c` on `OnePoint X`, as the plan does, and the
+`…CompactSupportCechCohomology…` corollaries in `LocalHomology/Duality.lean`
+state Pardon's form, the colimit over compact subsets of `X`.
 
 ## Issues
 
