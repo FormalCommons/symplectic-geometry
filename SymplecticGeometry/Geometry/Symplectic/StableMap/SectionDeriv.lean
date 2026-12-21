@@ -33,7 +33,8 @@ the unit tangent vector of `ℝ` at `0`. Its properties:
   holds without the zero; along a constant family of maps it is the plain derivative of the
   sections (`SymplecticGeometry.StableMap.sectionDeriv_const`);
 * `SymplecticGeometry.StableMap.sectionDeriv_add`, `SymplecticGeometry.StableMap.sectionDeriv_smul`
-  and `SymplecticGeometry.StableMap.sectionDeriv_zero`: it is real-linear in the family, by the
+  and `SymplecticGeometry.StableMap.sectionDeriv_zero`, with the finite sums of
+  `SymplecticGeometry.StableMap.sectionDeriv_sum`: it is real-linear in the family, by the
   linearity of the linearization of a section of any vector bundle
   (`TauCeti.sectionLinearization_add`, `TauCeti.sectionLinearization_smul`, from
   `SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization`), since the reading of
@@ -256,6 +257,17 @@ theorem sectionDeriv_zero (hu : ContinuousAt (fun t ↦ u t z) 0) :
     sectionDeriv (I := I) u (fun _ _ ↦ 0) z = 0 :=
   congrArg (fun L ↦ L (1 : ℝ)) (sectionLinearization_zero (IM := 𝓘(ℝ, ℝ))
     (F := ℂ →L[ℝ] E') (E := fun y ↦ Trivial M ℂ y →L[ℝ] TangentSpace I y) (x := 0) hu)
+
+/-- The derivative of a finite sum of families of sections is the sum of their derivatives, for
+families along a family of maps continuous at `0` whose readings in the chart at `u 0 z` are
+differentiable at `0`. -/
+theorem sectionDeriv_sum {κ : Type*} (S : Finset κ)
+    {s : κ → ∀ t z, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u t z)}
+    (hu : ContinuousAt (fun t ↦ u t z) 0)
+    (hs : ∀ k ∈ S, DifferentiableAt ℝ (sectionInChart (u 0 z) u (s k) z) 0) :
+    sectionDeriv u (fun t z ↦ ∑ k ∈ S, s k t z) z = ∑ k ∈ S, sectionDeriv u (s k) z := by
+  rw [sectionDeriv_eq_deriv_self hu, sectionInChart_sum, deriv_fun_sum hs]
+  exact Finset.sum_congr rfl fun k _ ↦ (sectionDeriv_eq_deriv_self hu).symm
 
 /-- **The derivative of a family of antilinear sections is antilinear.** Let `s` be a family of
 sections, with a zero at `t = 0`, along a family of maps continuous at `0`. If, for `t` near `0`,
