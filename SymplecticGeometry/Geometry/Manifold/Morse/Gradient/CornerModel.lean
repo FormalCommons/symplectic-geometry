@@ -112,6 +112,7 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
   entrance discs, read on `M`, and
   `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_boxPieces_univ`: the pieces of one box
   with free exit, chosen continuously in its parameter, the entrance disc and the exit point,
+  with a continuous entrance coordinate,
   and all of them for a positive parameter, with exit graphs that are flat near parameter `0`
   and jointly continuous, as `CornerStep.lean` takes them;
   `SymplecticGeometry.BoxChainData.exists_negGradientFlow_eq_read_of_mem_segmentPieces`: along a
@@ -1004,10 +1005,12 @@ theorem exists_continuousOn_mem_boxPieces {j : ℕ}
 and the exit point.** Let `γ' p`, for `p` in a set `A` of a topological space, be entrance discs
 of box `j` as in `BoxChainData.exists_continuousOn_mem_boxPieces`, and let `D.Φ j` and the chart
 of box `j` satisfy the hypotheses there; no exit disc is needed. Then there are `T ≥ 0` and maps
-`F` and `h`, continuous on `[0, e ^ (-T)] × A × closedBall 0 (D.r j)`, such that `F (τ, p, v)` is
-a piece of box `j` with parameter `τ` along `γ' p` with free exit (`BoxChainData.boxPieces` for
-`univ`), whose exit point is read from `(h p τ v, v)`, with `h p 0 = 0`: for `τ = 0` it is the
-broken pair read from `(γ' p 0, 0)` and `(0, v)`. For `0 < τ ≤ e ^ (-T)`, every piece of box `j`
+`F`, `h` and `w`, continuous on `[0, e ^ (-T)] × A × closedBall 0 (D.r j)`, such that
+`F (τ, p, v)` is a piece of box `j` with parameter `τ` along `γ' p` with free exit
+(`BoxChainData.boxPieces` for `univ`), whose entrance point is read from
+`(γ' p (w (τ, p, v)), w (τ, p, v))` with `w (τ, p, v)` in the ball of radius `D.ρ₀ j`, and whose
+exit point is read from `(h p τ v, v)`, with `h p 0 = 0` and `w (0, p, v) = 0`: for `τ = 0` it is
+the broken pair read from `(γ' p 0, 0)` and `(0, v)`. For `0 < τ ≤ e ^ (-T)`, every piece of box `j`
 with parameter `τ` along `γ' p` with free exit is `F (τ, p, v)` for some `v`, and the graph of
 `h p τ` over the ball of radius `D.r j` of the unstable factor is the set of exits
 `boxExits (D.Φ j) (D.r j) (D.ρ₀ j) (-log τ) (γ' p)`. Moreover, for every `δ' > 0` and all
@@ -1041,11 +1044,16 @@ theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
     (hγr : ∀ p ∈ A, MapsTo (γ' p) (closedBall 0 (D.ρ₀ j)) (closedBall 0 (D.r j)))
     (hγc : ∀ w ∈ closedBall (0 : (D.B j).unstable) (D.ρ₀ j), ContinuousOn (fun p ↦ γ' p w) A) :
     ∃ T : ℝ, 0 ≤ T ∧ ∃ (F : ℝ × X × (D.B j).unstable → M × M)
-      (h : X → ℝ → (D.B j).unstable → (D.B j).stable),
+      (h : X → ℝ → (D.B j).unstable → (D.B j).stable)
+      (w : ℝ × X × (D.B j).unstable → (D.B j).unstable),
       ContinuousOn F (Icc 0 (Real.exp (-T)) ×ˢ A ×ˢ closedBall 0 (D.r j)) ∧
+      ContinuousOn w (Icc 0 (Real.exp (-T)) ×ˢ A ×ˢ closedBall 0 (D.r j)) ∧
       (∀ τ ∈ Icc 0 (Real.exp (-T)), ∀ p ∈ A, ∀ v ∈ closedBall (0 : (D.B j).unstable) (D.r j),
         F (τ, p, v) ∈ D.boxPieces j (γ' p) univ τ ∧
+          (F (τ, p, v)).1 = (D.B j).read (γ' p (w (τ, p, v)), w (τ, p, v)) ∧
+          w (τ, p, v) ∈ closedBall 0 (D.ρ₀ j) ∧
           (F (τ, p, v)).2 = (D.B j).read (h p τ v, v)) ∧
+      (∀ p ∈ A, ∀ v ∈ closedBall (0 : (D.B j).unstable) (D.r j), w (0, p, v) = 0) ∧
       (∀ p, h p 0 = 0) ∧
       (∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A, ∀ q ∈ D.boxPieces j (γ' p) univ τ,
         ∃ v ∈ closedBall (0 : (D.B j).unstable) (D.r j), q = F (τ, p, v)) ∧
@@ -1060,10 +1068,22 @@ theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
   obtain ⟨T, hT, F, h, hFc, hhc, hpair, hF0, hh0, hFpos, hsurj, hgraph, hsmall⟩ :=
     exists_continuousOn_pairs_and_graph_eq_exits hΦ hΦc hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hγ hγr hγc
   have hrc := (D.B j).continuousOn_read hread
-  refine ⟨T, hT, fun q ↦ ((D.B j).read (F q).1, (D.B j).read (F q).2), h,
+  -- The entrance coordinate is the unstable component of the first point in box coordinates.
+  have hw : ∀ τ ∈ Icc 0 (Real.exp (-T)), ∀ p ∈ A, ∀ v ∈ closedBall (0 : (D.B j).unstable) (D.r j),
+      (F (τ, p, v)).1 = (γ' p (F (τ, p, v)).1.2, (F (τ, p, v)).1.2) ∧
+        (F (τ, p, v)).1.2 ∈ closedBall 0 (D.ρ₀ j) := by
+    intro τ hτ p hp v hv
+    rcases hτ.1.eq_or_lt with rfl | hτ0
+    · simp only [hF0 p hp v hv, mem_closedBall_self hρ₀.le, and_self]
+    · obtain ⟨w, hw, -, hFq⟩ := hFpos τ ⟨hτ0, hτ.2⟩ p hp v hv
+      simp only [hFq, hw, and_self]
+  refine ⟨T, hT, fun q ↦ ((D.B j).read (F q).1, (D.B j).read (F q).2), h, fun q ↦ (F q).1.2,
     (hrc.comp (continuous_fst.comp_continuousOn hFc) fun q hq ↦ (hpair q hq).1).prodMk
       (hrc.comp (continuous_snd.comp_continuousOn hFc) fun q hq ↦ (hpair q hq).2.1),
-    fun τ hτ p hp v hv ↦ ⟨?_, congrArg (D.B j).read (hpair (τ, p, v) ⟨hτ, hp, hv⟩).2.2⟩, hh0,
+    (continuous_snd.comp continuous_fst).comp_continuousOn hFc,
+    fun τ hτ p hp v hv ↦ ⟨?_, congrArg (D.B j).read (hw τ hτ p hp v hv).1,
+      (hw τ hτ p hp v hv).2, congrArg (D.B j).read (hpair (τ, p, v) ⟨hτ, hp, hv⟩).2.2⟩,
+    fun p hp v hv ↦ by simp only [hF0 p hp v hv], hh0,
     fun τ hτ p hp q hq ↦ ?_, fun τ hτ p hp ↦ hgraph p hp τ hτ, hsmall, hhc⟩
   · rcases hτ.1.eq_or_lt with rfl | hτ0
     · rw [D.boxPieces_of_nonpos le_rfl]
