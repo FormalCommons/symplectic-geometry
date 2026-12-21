@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import SymplecticGeometry.Geometry.Manifold.TangentCone.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart

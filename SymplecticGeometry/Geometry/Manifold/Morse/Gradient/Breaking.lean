@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 import Mathlib.Geometry.Manifold.Metrizable
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Breaking
 
