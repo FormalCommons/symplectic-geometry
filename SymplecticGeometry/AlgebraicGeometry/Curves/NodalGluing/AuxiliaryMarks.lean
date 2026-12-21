@@ -37,15 +37,15 @@ merge.
   given by an isomorphism of nodal curves that fixes every distinguished label.
 * `TauCeti.NodalGluing.AuxiliaryIso.forgetAuxiliary`: an arrow between markings with auxiliary
   labels, as an arrow between markings with the same distinguished marks and no auxiliary label.
-* `TauCeti.NodalGluing.Marking.auxiliaryPositions`: the tuples of points to which the auxiliary
-  marks of a marking can be moved: pairwise distinct, and neither flag points nor distinguished
+* `TauCeti.NodalGluing.Marking.auxiliaryPositions`: the tuples of points that can replace the
+  auxiliary marks of a marking: pairwise distinct, and neither flag points nor distinguished
   marks. The tuples may be labelled by any type, not only by that of the auxiliary labels.
 * `TauCeti.NodalGluing.Marking.withAuxiliary`: the marking with the same distinguished marks and
   the auxiliary marks replaced by such a tuple, whose labels become the new auxiliary labels.
   Moving them to where they are gives the marking back
   (`TauCeti.NodalGluing.Marking.withAuxiliary_point_comp_inr`).
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.withAuxiliary`: a bundled curve with its auxiliary
-  marks moved to such a tuple.
+  marks replaced by such a tuple.
 * `TauCeti.NodalGluing.AuxiliaryIso.mapPosition`: a tuple of positions of the auxiliary marks
   carried by an arrow, with the auxiliary labels permuted as the arrow permutes them. For curves
   modelled on `ℂ` it is smooth (`TauCeti.NodalGluing.AuxiliaryIso.contMDiff_mapPosition`), and
@@ -263,7 +263,7 @@ theorem point_comp_inr_mem_auxiliaryPositions (m : Marking d (N ⊕ R)) :
   ⟨m.point_injective.comp Sum.inr_injective, fun _ ↦
     ⟨m.point_notMem_flagPointSet _, fun _ h ↦ Sum.inr_ne_inl (m.point_injective h)⟩⟩
 
-/-- **The auxiliary marks moved.** The marking with the distinguished marks of `m` and the
+/-- **The auxiliary marks replaced.** The marking with the distinguished marks of `m` and the
 auxiliary mark `j` at `x j`, for a position `x : R' → Σ i, X i` of the auxiliary marks of `m`:
 the new marks of `Marking.sumElim` added to the distinguished marks of `m`. The auxiliary marks of
 `m` are forgotten, and the new ones are labelled by `R'`. -/
@@ -280,7 +280,7 @@ theorem point_withAuxiliary_inl (a : N) :
     (m.withAuxiliary x hx).point (.inl a) = m.point (.inl a) := by
   rw [withAuxiliary, point_sumElim_inl, point_reindex, Function.Embedding.inl_apply]
 
-/-- The auxiliary mark `j` is moved to `x j`. -/
+/-- The new auxiliary mark `j` is at `x j`. -/
 @[simp]
 theorem point_withAuxiliary_inr (j : R') : (m.withAuxiliary x hx).point (.inr j) = x j := by
   rw [withAuxiliary, point_sumElim_inr]
@@ -291,13 +291,13 @@ theorem withAuxiliary_point_comp_inr (h : m.point ∘ Sum.inr ∈ m.auxiliaryPos
     m.withAuxiliary (m.point ∘ Sum.inr) h = m :=
   ext fun l ↦ by cases l <;> simp
 
-/-- Reading the moved auxiliary marks back as a tuple gives `x`. -/
+/-- Reading the new auxiliary marks back as a tuple gives `x`. -/
 @[simp]
 theorem point_withAuxiliary_comp_inr : (m.withAuxiliary x hx).point ∘ Sum.inr = x :=
   funext fun _ ↦ point_withAuxiliary_inr ..
 
-/-- Moving the auxiliary marks does not change where they may be moved: the distinguished marks
-and the flag points stay. -/
+/-- Replacing the auxiliary marks does not change the positions of auxiliary marks, with any label
+type: the distinguished marks and the flag points stay. -/
 @[simp]
 theorem auxiliaryPositions_withAuxiliary {R'' : Type*} :
     (m.withAuxiliary x hx).auxiliaryPositions (R' := R'') = m.auxiliaryPositions := by
@@ -312,7 +312,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCom
   [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {n : ℕ∞ω}
   {N R R' : Type*}
 
-/-- **A curve with its auxiliary marks moved** to a position `x : R' → Σ i, C.X i` of its
+/-- **A curve with new auxiliary marks** at a position `x : R' → Σ i, C.X i` of its
 auxiliary marks: the nodal curve of `C`, with its distinguished marks, its auxiliary marks
 forgotten, and the auxiliary mark `j` at `x j` (`Marking.withAuxiliary`). -/
 @[expose]
@@ -322,7 +322,7 @@ def withAuxiliary (C : AuxiliaryMarkedCurve I n N R) (x : R' → Σ i, C.X i)
 
 variable (C : AuxiliaryMarkedCurve I n N R)
 
-/-- The marks of the curve with its auxiliary marks moved are those of `Marking.withAuxiliary`. -/
+/-- The marks of the curve with new auxiliary marks are those of `Marking.withAuxiliary`. -/
 @[simp]
 theorem marking_withAuxiliary (x : R' → Σ i, C.X i) (hx : x ∈ C.marking.auxiliaryPositions) :
     (C.withAuxiliary x hx).marking = C.marking.withAuxiliary x hx :=

@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 
 /-!
 # Transitions of charts of stable curves
@@ -208,6 +207,20 @@ normalization over the new marks. -/
 theorem fibreWithMarks_def :
     c.fibreWithMarks b y hy = (c.fibre b).withAuxiliary _ (fibrePoint_mem_auxiliaryPositions hy) :=
   (rfl)
+
+/-- The distinguished marks of a fibre with new marks are those of the fibre. -/
+@[simp]
+theorem point_fibreWithMarks_inl (a : Fin n) :
+    (c.fibreWithMarks b y hy).marking.point (.inl a) = (c.fibre b).marking.point (.inl a) :=
+  Marking.point_withAuxiliary_inl ..
+
+/-- The auxiliary mark `k` of a fibre with new marks is the point of the normalization over
+`y k`. -/
+@[simp]
+theorem point_fibreWithMarks_inr (k : Fin r') :
+    (c.fibreWithMarks b y hy).marking.point (.inr k) =
+      c.fibrePoint b (y k) (proj_incl_of_mem_newMarkPositions hy k) :=
+  Marking.point_withAuxiliary_inr ..
 
 variable (c b) in
 /-- **Marking the curve over `b` by the chart's own auxiliary marks gives it back.** -/
