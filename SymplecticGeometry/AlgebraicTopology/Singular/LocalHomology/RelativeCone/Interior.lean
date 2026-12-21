@@ -484,9 +484,12 @@ theorem relativeConeHomologyZeroSheafRestrictIso_hom_app_kRestrict
           (op L) := by
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   intro U
-  rw [relativeConeHomologyZeroSheafRestrictIso_def, Iso.trans_hom,
-    ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc, Functor.mapIso_hom,
-    eqToIso.hom]
+  rw [relativeConeHomologyZeroSheafRestrictIso_def]
+  -- `erw`: the isomorphism is stated on `I.interiorOpens M`, and its factor
+  -- `orientationSheafInteriorRestrictIsoOf` on `⟨I.interior M, _⟩`, which agree only by unfolding
+  erw [Iso.trans_hom]
+  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc,
+    Functor.mapIso_hom, eqToIso.hom]
   exact whisker_eq _ (orientationSheafInteriorRestrictIsoOf_hom_app_kRestrict k M I
     _ _ V L hL)
 
@@ -686,7 +689,7 @@ describes the comparison map over `M° ∪ int N` by the unit along `κ`. -/
 theorem sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf_comp_restrictIso
     (hE : Module.finrank ℝ E = n + 1) (hNI : N ⊆ I.boundary M)
     (hN : IsTameBoundarySubset n N) (V : Opens (TopCat.of M))
-    (hV : I.interiorOpens M ≤ V) :
+    (hV : I.interior M ⊆ V) :
     V.sheafRestrict.map (relativeConeHomologyZeroSheafToOrientationSheaf k hE hNI hN) ≫
         (orientationSheafRestrictIsoPushforward k M I V hV).hom =
       V.sheafRestrict.map
@@ -697,7 +700,7 @@ theorem sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf_comp_r
           hV _).hom ≫
         (TopCat.Sheaf.pushforward _
           (TopCat.ofHom (ContinuousMap.inclusion hV) :
-            TopCat.of (I.interiorOpens M) ⟶ TopCat.of V)).map
+            TopCat.of (I.interior M) ⟶ TopCat.of V)).map
           (relativeConeHomologyZeroSheafRestrictIso k hE hNI hN).hom := by
   have := ChartedSpace.locallyCompactSpace (E)
     (I.interior M)
