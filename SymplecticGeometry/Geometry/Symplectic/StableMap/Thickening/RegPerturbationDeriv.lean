@@ -109,8 +109,12 @@ theorem sectionDeriv_movingPullback_eq (hu : IsSmoothFamily I u) (h0 : u 0 = x.u
     (HasDerivAt.fun_sum fun α _ ↦
       hasDerivAt_sectionInChart_movingPullback hu h0 ((he' α).differentiable (by simp) 0) z).deriv,
     ((HasDerivAt.fun_sum fun α _ ↦ (hF α).hasDerivAt).fun_add (HasDerivAt.fun_sum fun α _ ↦
-      hasDerivAt_sectionInChart_markTerm hu h0 (he' α).continuous.continuousAt z)).deriv,
+      (hasDerivAt_sectionInChart_markTerm hu h0 (he' α).continuous.continuousAt z).congr_deriv
+        (markTermIn_apply ..))).deriv,
     Finset.sum_add_distrib]
+  -- `markTermIn_apply` types the direction of the marks and the derivative of `x.φ α` with plain
+  -- vector spaces, the other side with tangent spaces: the same types, but not syntactically.
+  rfl
 
 end ThickenedMap
 
