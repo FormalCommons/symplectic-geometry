@@ -75,6 +75,8 @@ coefficients follows `integralShuffleStep_simplex`.
 * `TauCeti.OrderedSimplicialChain.staircaseProd`: the staircase product of ordered chains, with
   `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_staircaseProd` comparing it with the signed
   staircase product of functions on finite sets.
+* `TauCeti.OrderedSimplicialChain.mapRange_staircaseProd`: a change of coefficients along a ring
+  homomorphism commutes with the staircase product.
 * `TauCeti.OrderedSimplicialChain.singularCrossProduct_affineSingularChainLinearMap`: the cross
   product of the affine chains of `x` and `y` is the affine chain of their staircase product.
 
@@ -139,6 +141,15 @@ lemma staircaseChain_def (σ : RealizationCell K p) (R : Type*) [Ring R]
       Finsupp.single (σ.staircaseCell τ c.property)
         (((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) : R) :=
   (rfl)
+
+/-- Applying a ring homomorphism to the coefficients of the staircase chain of two cells gives
+their staircase chain with the new coefficients: its coefficients are signs. -/
+@[simp]
+theorem mapRange_staircaseChain {R S : Type*} [Ring R] [Ring S] (f : R →+* S)
+    (σ : RealizationCell K p) (τ : RealizationCell L q) :
+    Finsupp.mapRange f f.map_zero (σ.staircaseChain R τ) = σ.staircaseChain S τ := by
+  rw [staircaseChain_def, staircaseChain_def, Finsupp.mapRange_finsetSum]
+  simp only [Finsupp.mapRange_single, map_intCast]
 
 /-- The affine singular chain of `a` times the staircase chain of `σ` and `τ` is the sum over
 the `(p, q)`-shuffles `c` of the affine singular simplices of the staircase cells along `c`, with
@@ -319,6 +330,27 @@ lemma staircaseProd_single_single (σ : RealizationCell K p) (τ : RealizationCe
     staircaseProd k (Finsupp.single σ a) (Finsupp.single τ b) = (a * b) • σ.staircaseChain k τ := by
   rw [staircaseProd_def, Finsupp.linearCombination_single, LinearMap.smul_apply,
     Finsupp.linearCombination_single, smul_smul, mul_comm]
+
+/-- Applying a ring homomorphism to the coefficients commutes with the staircase product. -/
+theorem mapRange_staircaseProd {k' : Type*} [CommRing k'] (f : k →+* k')
+    (x : OrderedSimplicialChain K k p) (y : OrderedSimplicialChain L k q) :
+    Finsupp.mapRange f f.map_zero (staircaseProd k x y) =
+      staircaseProd k' (Finsupp.mapRange f f.map_zero x) (Finsupp.mapRange f f.map_zero y) := by
+  induction x using Finsupp.induction_linear with
+  | zero => simp
+  | add x x' hx hx' =>
+    rw [map_add, LinearMap.add_apply, Finsupp.mapRange_add (map_add f), hx, hx',
+      Finsupp.mapRange_add (map_add f), map_add, LinearMap.add_apply]
+  | single σ a =>
+    induction y using Finsupp.induction_linear with
+    | zero => simp
+    | add y y' hy hy' =>
+      rw [map_add, Finsupp.mapRange_add (map_add f), hy, hy', Finsupp.mapRange_add (map_add f),
+        map_add]
+    | single τ b =>
+      rw [staircaseProd_single_single, Finsupp.mapRange_single, Finsupp.mapRange_single,
+        staircaseProd_single_single, ← map_mul, ← RealizationCell.mapRange_staircaseChain f]
+      exact Finsupp.mapRange_smul' _ _ _ fun z ↦ by rw [smul_eq_mul, smul_eq_mul, map_mul]
 
 /-- With integer coefficients, the function on finite sets of the staircase product of two
 ordered chains is the signed staircase product `SymplecticGeometry.staircaseProd` of their
