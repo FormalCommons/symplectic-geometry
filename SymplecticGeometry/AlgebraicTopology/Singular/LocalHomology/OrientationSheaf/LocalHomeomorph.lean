@@ -941,7 +941,8 @@ def orientationSheafPullbackIsoOfIsLocalHomeomorph (f : C(M, N)) (hf : IsLocalHo
       orientationSheaf k M I :=
   haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
   haveI := ChartedSpace.locallyCompactSpace E (I'.interior N)
-  (TopCat.Sheaf.pullback _ (TopCat.ofHom f)).mapIso (eqToIso (orientationSheaf_def k N I')) ≪≫
+  (TopCat.Sheaf.pullback _ (TopCat.ofHom f)).mapIso
+      (eqToIso (orientationSheaf_eq_pushforward_inclusion' k N I')) ≪≫
     @asIso _ _ _ _ ((TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
       (hf.ofHom_restrictModelWithCornersInterior_comp_inclusion' I I' rfl)).app
         ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I'.interior N))).inverse.obj
@@ -951,14 +952,15 @@ def orientationSheafPullbackIsoOfIsLocalHomeomorph (f : C(M, N)) (hf : IsLocalHo
     (TopCat.Sheaf.pushforward _ (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).mapIso
       (orientationSheafPullbackIso k (hf.restrictModelWithCornersInterior I I' rfl)
         (hf.isLocalHomeomorph_restrictModelWithCornersInterior I I' rfl) (E := E)) ≪≫
-    eqToIso (orientationSheaf_def k M I).symm
+    eqToIso (orientationSheaf_eq_pushforward_inclusion' k M I).symm
 
 theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_def (f : C(M, N))
     (hf : IsLocalHomeomorph f) :
     orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f hf =
       haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
       haveI := ChartedSpace.locallyCompactSpace E (I'.interior N)
-      (TopCat.Sheaf.pullback _ (TopCat.ofHom f)).mapIso (eqToIso (orientationSheaf_def k N I')) ≪≫
+      (TopCat.Sheaf.pullback _ (TopCat.ofHom f)).mapIso
+          (eqToIso (orientationSheaf_eq_pushforward_inclusion' k N I')) ≪≫
         @asIso _ _ _ _ ((TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
           (hf.ofHom_restrictModelWithCornersInterior_comp_inclusion' I I' rfl)).app
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I'.interior N))).inverse.obj
@@ -969,7 +971,7 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_def (f : C(M, N))
             (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).mapIso
           (orientationSheafPullbackIso k (hf.restrictModelWithCornersInterior I I' rfl)
             (hf.isLocalHomeomorph_restrictModelWithCornersInterior I I' rfl) (E := E)) ≪≫
-        eqToIso (orientationSheaf_def k M I).symm :=
+        eqToIso (orientationSheaf_eq_pushforward_inclusion' k M I).symm :=
   (rfl)
 
 
