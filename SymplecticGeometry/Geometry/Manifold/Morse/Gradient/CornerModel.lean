@@ -47,12 +47,15 @@ into the second by a transition map and glued there again.
 
 ## Main results
 
+* `SymplecticGeometry.BoxChainData.mem_linkedChains_iff`: membership in the chains, box by box.
 * `SymplecticGeometry.BoxChainData.mem_linkedChains_snoc`,
   `SymplecticGeometry.BoxChainData.mem_gluedChains_snoc`: the step from `k` to `k + 1` boxes.
 * `SymplecticGeometry.BoxChainData.mem_gluedChains_zero`: for `k = 0` the glued chains are the
   points of the level `a` on orbits from `c₀` to `c₁`.
 * `SymplecticGeometry.BoxChainData.chainEnd_eq_negGradientFlow`: the last point of a chain is
-  on the orbit of its first point, after the sum of its transition and box times.
+  on the orbit of its first point, after the sum of its transition and box times, and
+  `SymplecticGeometry.BoxChainData.exists_eq_negGradientFlow_of_mem_linkedChains`: so is each of
+  its points.
 * `SymplecticGeometry.BoxChainData.eq_of_mem_linkedChains`: a chain is determined by its first
   point and its box times.
 
@@ -150,6 +153,7 @@ theorem mem_linkedChains_zero {I : Set ℝ} (x : M × (Fin 0 → ℝ) × (Fin 0 
     x ∈ D.linkedChains I 0 :=
   mem_univ x
 
+/-- The chains through `k + 1` boxes, unfolded once. -/
 theorem mem_linkedChains_succ {I : Set ℝ} {k : ℕ}
     {x : M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)} :
     x ∈ D.linkedChains I (k + 1) ↔ (x.1, Fin.init x.2.1, Fin.init x.2.2) ∈ D.linkedChains I k ∧
@@ -178,6 +182,24 @@ theorem init_mem_linkedChains {I : Set ℝ} {k : ℕ}
     {x : M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)} (hx : x ∈ D.linkedChains I (k + 1)) :
     (x.1, Fin.init x.2.1, Fin.init x.2.2) ∈ D.linkedChains I k :=
   hx.1
+
+/-- **Membership in the chains, box by box.** `(x₀, t, p)` is a chain through `k` boxes with box
+times in `I` exactly when, for each `j < k`, `t j ∈ I`, box `j` reads `p j` as a one-box glued
+pair of box time `t j`, and the entrance point of `p j` is the image under
+`negGradientFlow g hf (T j)` of the last point of the chain through the first `j` boxes. -/
+theorem mem_linkedChains_iff {I : Set ℝ} :
+    ∀ {k : ℕ} {x : M × (Fin k → ℝ) × (Fin k → M × M)}, x ∈ D.linkedChains I k ↔
+      ∀ j : Fin k, x.2.1 j ∈ I ∧
+        (∃ y ∈ boxGluingPairs (D.Φ j) (D.r j) (D.ρ₀ j) (D.ρ₀' j) {x.2.1 j} (D.γ j) (D.η j),
+          x.2.2 j = (D.read j y.1, D.read j y.2)) ∧
+        (x.2.2 j).1 = negGradientFlow g hf (D.T j)
+          (chainEnd x.1 fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i))
+  | 0, x => by simp
+  | k + 1, x => by
+    rw [mem_linkedChains_succ, mem_linkedChains_iff, Fin.forall_fin_succ']
+    -- The two sides agree up to `Fin.init q j = q j.castSucc` and
+    -- `Fin.castSucc (Fin.castLE _ i) = Fin.castLE _ i`, which hold by definition.
+    exact Iff.rfl
 
 /-- The chains are monotone in the set of box times. -/
 theorem linkedChains_mono {I J : Set ℝ} (hIJ : I ⊆ J) :
@@ -266,6 +288,28 @@ theorem chainEnd_eq_negGradientFlow
     congr 1
     simp only [Fin.init, Fin.val_castSucc, Fin.val_last]
     ring
+
+/-- **Every point of a chain is on the orbit of its first point.** If each `Φ j` reads the
+negative gradient flow on orbit segments that stay in box `j`, then the entrance and exit points
+of each box of a chain `(x₀, t, p)` are images of `x₀` under the flow. -/
+theorem exists_eq_negGradientFlow_of_mem_linkedChains
+    (hΦ : ∀ j t y, (∀ u ∈ Icc 0 t, D.Φ j u y ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) →
+      negGradientFlow g hf t (D.read j y) = D.read j (D.Φ j t y))
+    {I : Set ℝ} : ∀ {k : ℕ} {x : M × (Fin k → ℝ) × (Fin k → M × M)},
+      x ∈ D.linkedChains I k → ∀ j, ∃ s s' : ℝ,
+        (x.2.2 j).1 = negGradientFlow g hf s x.1 ∧ (x.2.2 j).2 = negGradientFlow g hf s' x.1
+  | 0, _, _, j => j.elim0
+  | k + 1, x, hx, j => by
+    induction j using Fin.lastCases with
+    | last =>
+      have hfst : (x.2.2 (Fin.last k)).1 = negGradientFlow g hf
+          (D.T k + ∑ j : Fin k, (D.T j + x.2.1 (Fin.castSucc j))) x.1 := by
+        rw [hx.2.2.2, D.chainEnd_eq_negGradientFlow hΦ hx.1, Flow.map_add]
+        simp only [Fin.init]
+      refine ⟨_, x.2.1 (Fin.last k) + (D.T k + ∑ j : Fin k, (D.T j + x.2.1 (Fin.castSucc j))),
+        hfst, ?_⟩
+      rw [D.snd_eq_negGradientFlow_fst hΦ hx, hfst, ← Flow.map_add]
+    | cast j => exact exists_eq_negGradientFlow_of_mem_linkedChains hΦ hx.1 j
 
 /-- **A chain is determined by its first point and its box times.** If each `Φ j` reads the
 negative gradient flow on orbit segments that stay in box `j`, two chains through `k` boxes with
