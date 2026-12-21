@@ -108,6 +108,19 @@ theorem stalkCompIso_hom_naturality {F F' : X.Presheaf A} (α : F ⟶ F') :
   rw [stalkFunctor_map_germ_assoc, Functor.whiskerRight_app, germ_stalkCompIso_hom,
     germ_stalkCompIso_hom_assoc, ← G.map_comp, ← G.map_comp, stalkFunctor_map_germ]
 
+/-- `stalkCompIso_hom_naturality` for sheaves composed with `G` through Mathlib's
+`CategoryTheory.sheafCompose`: the stalk map of `(sheafCompose _ G).map α` comes first. Its two
+sides meet the stalk maps of morphisms of sheaves, so that its `_assoc` form rewrites next to
+them. -/
+@[reassoc]
+theorem stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom
+    [(Opens.grothendieckTopology X).HasSheafCompose G] {F F' : X.Sheaf A} (α : F ⟶ F') :
+    (stalkFunctor B x).map ((sheafCompose _ G).map α).hom ≫ (stalkCompIso G x F'.presheaf).hom =
+      (stalkCompIso G x F.presheaf).hom ≫ G.map ((stalkFunctor A x).map α.hom) := by
+  rw [sheafCompose_map_hom]
+  -- the presheaf of `(sheafCompose _ G).obj F` is `F.presheaf ⋙ G` (`sheafCompose_obj_obj`)
+  exact stalkCompIso_hom_naturality G x α.hom
+
 section Ihom
 
 variable {k : Type u} [CommRing k] (L : ModuleCat.{u} k)
