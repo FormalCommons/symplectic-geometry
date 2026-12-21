@@ -21,7 +21,8 @@ sheaf of `F ⋙ G`, naturally in `F`. On sections over an open `U`, both are lim
 `TopCat.KPresheaf.toPresheafCompIso`.
 
 On stalks it is the identity of `G(F({x}))`, read through `TopCat.Presheaf.stalkCompIso` and
-`TopCat.KSheaf.stalkIso` (`TopCat.KSheaf.stalkFunctor_map_sheafComposeIso_hom_app_comp_stalkIso`).
+`TopCat.KSheaf.sheafStalkIso`
+(`TopCat.KSheaf.stalkFunctor_map_sheafComposeIso_hom_app_comp_sheafStalkIso_hom`).
 
 The main example is the twist `Hom(L, -) = ihom L` of K-sheaves of modules by a finitely
 presented module `L` (`ModuleCat.preservesFilteredColimits_ihom`).
@@ -35,8 +36,8 @@ presented module `L` (`ModuleCat.preservesFilteredColimits_ihom`).
 ## Main results
 
 * `TopCat.KSheaf.sheafComposeIso_hom_app_hom_app_kRestrict`: the isomorphism on sections.
-* `TopCat.KSheaf.stalkFunctor_map_sheafComposeIso_hom_app_comp_stalkIso`: the isomorphism on
-  stalks.
+* `TopCat.KSheaf.stalkFunctor_map_sheafComposeIso_hom_app_comp_sheafStalkIso_hom`: the
+  isomorphism on stalks.
 
 ## References
 
@@ -117,20 +118,22 @@ theorem sheafComposeIso_hom_app_hom_app_kRestrict (F : KSheaf C X) (U : Opens X)
 
 /-- `sheafComposeIso` on stalks. At a point `x`, read the stalk of the sheaf of `F` composed with
 `G` as `G` of the stalk of the sheaf of `F` (`TopCat.Presheaf.stalkCompIso`), then as `G(F({x}))`
-(`TopCat.KSheaf.stalkIso`), and the stalk of the sheaf of `F ⋙ G` as `(F ⋙ G)({x})`: the map that
-`sheafComposeIso` gives is the identity. -/
-theorem stalkFunctor_map_sheafComposeIso_hom_app_comp_stalkIso (F : KSheaf C X) (x : X) :
+(`TopCat.KSheaf.sheafStalkIso`), and the stalk of the sheaf of `F ⋙ G` as `(F ⋙ G)({x})`: the map
+that `sheafComposeIso` gives is the identity. -/
+@[reassoc]
+theorem stalkFunctor_map_sheafComposeIso_hom_app_comp_sheafStalkIso_hom (F : KSheaf C X) (x : X) :
     (Presheaf.stalkFunctor D x).map ((sheafComposeIso G).hom.app F).hom ≫
-        (stalkIso ((compose G).obj F) x).hom =
-      (Presheaf.stalkCompIso G x F.obj.toPresheaf).hom ≫ G.map (stalkIso F x).hom := by
+        (sheafStalkIso ((compose G).obj F) x).hom =
+      (Presheaf.stalkCompIso G x ((sheafEquivKSheaf C X).inverse.obj F).presheaf).hom ≫
+        G.map (sheafStalkIso F x).hom := by
   refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
-  -- the germs are those of the presheaves of the sheaves, which are the presheaves of the
-  -- K-sheaves only by unfolding the inverse of `sheafEquivKSheaf`
-  erw [Presheaf.stalkFunctor_map_germ_assoc, germ_stalkIso_hom,
-    Presheaf.germ_stalkCompIso_hom_assoc]
-  refine (sheafComposeIso_hom_app_hom_app_kRestrict G F U {x} _).trans ?_
-  rw [← germ_stalkIso_hom]
-  exact G.map_comp _ _
+  simp only [Functor.comp_obj, Presheaf.stalkFunctor_map_germ_assoc, germ_sheafStalkIso_hom,
+    sheafCompose_obj_obj]
+  -- the component of `F` on `{x}` has as source the sections of `F.obj.toPresheaf`, which are
+  -- those of the sheaf only by unfolding, so the steps are composed as terms
+  exact (sheafComposeIso_hom_app_hom_app_kRestrict G F U {x} _).trans
+    (((congrArg G.map (germ_sheafStalkIso_hom F x U hx)).symm.trans (G.map_comp _ _)).trans
+      (Presheaf.germ_stalkCompIso_hom_assoc G x _ U hx _).symm)
 
 end TopCat.KSheaf
 
