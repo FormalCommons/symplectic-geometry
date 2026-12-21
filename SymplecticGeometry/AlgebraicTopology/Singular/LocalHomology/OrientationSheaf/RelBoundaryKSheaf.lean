@@ -90,24 +90,26 @@ def orientationRelBoundaryKSheafPullbackIso :
       ((f.halfSpaceModelWithCorners hf).interior M) E).symm)
 
 /-- The component at a compact `K ⊆ M°` of `orientationRelBoundaryKSheafPullbackIso` is that of
-`TauCeti.localHomologyKPresheafPullbackIso`, between the objects of the two K-sheaves. -/
+`TauCeti.localHomologyKPresheafPullbackIso`, followed by the identification
+`TauCeti.orientationKSheaf_obj` of the local homology K-presheaf of `M°` with the orientation
+K-sheaf. -/
 theorem orientationRelBoundaryKSheafPullbackIso_hom_hom_app
     (K : (Compacts (TopCat.of ((f.halfSpaceModelWithCorners hf).interior M)))ᵒᵖ) :
     haveI := ChartedSpace.locallyCompactSpace E ((f.halfSpaceModelWithCorners hf).interior M)
     (orientationRelBoundaryKSheafPullbackIso k M hf).hom.hom.app K =
-      eqToHom (by rfl) ≫
-        (TauCeti.localHomologyKPresheafPullbackIso (ModuleCat.of k k)
+      (TauCeti.localHomologyKPresheafPullbackIso (ModuleCat.of k k)
           (j := ContinuousMap.subtypeVal _)
           ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens M).isOpenEmbedding'
           (Module.finrank ℝ E)).hom.app K ≫
         (eqToHom (TauCeti.orientationKSheaf_obj (ModuleCat.of k k)
           ((f.halfSpaceModelWithCorners hf).interior M) E).symm).app K :=
-  (Category.id_comp (obj := ModuleCat.{w} k) _).symm
+  (rfl)
 
-/-- The component at a compact `K ⊆ M°` of `orientationRelBoundaryKSheafPullbackIso`, followed
-by the identification `TauCeti.orientationKSheaf_obj` and the map
-`Hₙ(M°, M° ∖ K; k) → Hₙ(M, M ∖ T; k)` induced by the inclusion `M° → M`, is the identity, for `T`
-the image of `K` in `M`. -/
+/-- For a compact `K ⊆ M°` with image `T` in `M`, the component at `K` of
+`orientationRelBoundaryKSheafPullbackIso`, followed by the identification
+`TauCeti.orientationKSheaf_obj` and the map `Hₙ(M°, M° ∖ K; k) → Hₙ(M, M ∖ T; k)` induced by the
+inclusion `M° → M`, is the identity of `Hₙ(M, M ∖ T; k)`, written as an `eqToHom` from the value
+of the pulled-back K-sheaf at `K`. -/
 theorem orientationRelBoundaryKSheafPullbackIso_hom_hom_app_comp_localHomologyMap
     (K : (Compacts (TopCat.of ((f.halfSpaceModelWithCorners hf).interior M)))ᵒᵖ) {T : Set M}
     (hT : Subtype.val '' (K.unop : Set ((f.halfSpaceModelWithCorners hf).interior M)) = T) :
@@ -126,7 +128,7 @@ theorem orientationRelBoundaryKSheafPullbackIso_hom_hom_app_comp_localHomologyMa
   refine (congrArg _ (Category.assoc (obj := ModuleCat.{w} k) _ _ _)).trans ?_
   -- `erw`: the two K-sheaves on `M°` live on `TopCat.of (interior M)` and on the subtype of
   -- `interiorOpens M`, so the objects of the composite agree only by unfolding
-  erw [eqToHom_trans_assoc, eqToHom_refl, eqToHom_refl, Category.id_comp, Category.id_comp]
+  erw [eqToHom_trans_assoc, eqToHom_refl, eqToHom_refl, Category.id_comp]
   exact TauCeti.localHomologyKPresheafPullbackIso_hom_app_comp_localHomologyMap
     (ModuleCat.of k k) (j := ContinuousMap.subtypeVal _)
     ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens M).isOpenEmbedding'
