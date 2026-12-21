@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Descent
+import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!
 # Invariant pushforward of a pullback along a quotient map
@@ -162,10 +163,10 @@ theorem pushforwardObjObjIso_hom_invariantPushforwardι_comp_map_unit_hom_app_ap
     (Sheaf.pushforwardObjObjIso (p ≫ q) ((Sheaf.pullback _ p).obj F') V).hom
         ((e'.invariantPushforwardι q hq ≫
           (Sheaf.pushforward _ q).map ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F') ≫
-            (Sheaf.pushforwardComp p q _).inv).hom.app (op V) s) =
+            (Sheaf.pushforwardComp _ p q).inv.app _).hom.app (op V) s) =
       (Sheaf.pullbackPushforwardUnit p F').app (op ((Opens.map q).obj V))
         (e'.invariantPushforwardObjEquiv q hq V s) := by
-  have h := Sheaf.pushforward_map_comp_pushforwardComp_inv_hom_app_comp_pushforwardObjObjIso_hom
+  have h := Sheaf.pushforward_map_comp_pushforwardComp_inv_app_hom_app_comp_pushforwardObjObjIso_hom
     p q ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F') V
   rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, ConcreteCategory.comp_apply,
     ← ConcreteCategory.comp_apply _ (Sheaf.pushforwardObjObjIso (p ≫ q) _ V).hom,
@@ -181,17 +182,17 @@ structure on `p^* F'` pulled back from the restriction of that of `F'` along `π
 theorem invariantPushforwardι_comp_map_unit_hom_comp_pushforwardAction (g : G) :
     (e'.invariantPushforwardι q hq ≫
         (Sheaf.pushforward _ q).map ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F') ≫
-          (Sheaf.pushforwardComp p q _).inv).hom ≫
+          (Sheaf.pushforwardComp _ p q).inv.app _).hom ≫
         ((e'.comap π).pullback p hp).pushforwardAction (p ≫ q)
           (comp_apply_eq_comp_apply π p q hp hq) g =
       (e'.invariantPushforwardι q hq ≫
         (Sheaf.pushforward _ q).map ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F') ≫
-          (Sheaf.pushforwardComp p q _).inv).hom := by
+          (Sheaf.pushforwardComp _ p q).inv.app _).hom := by
   ext ⟨V⟩ s
   -- the section is the image under the inclusion of an invariant section of `(p ≫ q)_* p^* F'`
   have hs : (e'.invariantPushforwardι q hq ≫
       (Sheaf.pushforward _ q).map ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F') ≫
-        (Sheaf.pushforwardComp p q _).inv).hom.app (op V) s =
+        (Sheaf.pushforwardComp _ p q).inv.app _).hom.app (op V) s =
       (((e'.comap π).pullback p hp).invariantPushforwardι (p ≫ q)
         (comp_apply_eq_comp_apply π p q hp hq)).hom.app (op V)
         ((((e'.comap π).pullback p hp).invariantPushforwardObjEquiv (p ≫ q)
@@ -216,14 +217,14 @@ noncomputable def toInvariantPushforwardPullbackComp :
       (comp_apply_eq_comp_apply π p q hp hq) :=
   Sheaf.fixedPointsLift (e'.invariantPushforwardι q hq ≫
       (Sheaf.pushforward _ q).map ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F') ≫
-        (Sheaf.pushforwardComp p q _).inv)
+        (Sheaf.pushforwardComp _ p q).inv.app _)
     (invariantPushforwardι_comp_map_unit_hom_comp_pushforwardAction e' π p hp q hq)
 
 theorem toInvariantPushforwardPullbackComp_def :
     toInvariantPushforwardPullbackComp e' π p hp q hq =
       Sheaf.fixedPointsLift (e'.invariantPushforwardι q hq ≫
           (Sheaf.pushforward _ q).map ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F') ≫
-            (Sheaf.pushforwardComp p q _).inv)
+            (Sheaf.pushforwardComp _ p q).inv.app _)
         (invariantPushforwardι_comp_map_unit_hom_comp_pushforwardAction e' π p hp q hq) := (rfl)
 
 /-- Followed by the inclusion of the invariant sections into `(p ≫ q)_* p^* F'`,
@@ -236,7 +237,7 @@ theorem toInvariantPushforwardPullbackComp_comp_invariantPushforwardι :
           (comp_apply_eq_comp_apply π p q hp hq) =
       e'.invariantPushforwardι q hq ≫
         (Sheaf.pushforward _ q).map ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F') ≫
-          (Sheaf.pushforwardComp p q _).inv := by
+          (Sheaf.pushforwardComp _ p q).inv.app _ := by
   simp only [toInvariantPushforwardPullbackComp_def, invariantPushforwardι_def]
   exact Sheaf.fixedPointsLift_comp_fixedPointsι _ _
 
@@ -304,15 +305,10 @@ noncomputable def invariantPushforwardPullbackCompIso (hπ : Function.Surjective
     (horb : ∀ y z, p y = p z → ∃ g : G, π g = 1 ∧ ρ g y = z) :
     e'.invariantPushforward q hq ≅ ((e'.comap π).pullback p hp).invariantPushforward (p ≫ q)
       (comp_apply_eq_comp_apply π p q hp hq) :=
-  have (V : (Opens X)ᵒᵖ) :
-      IsIso ((toInvariantPushforwardPullbackComp e' π p hp q hq).hom.app V) :=
-    (ConcreteCategory.isIso_iff_bijective _).2
-      (toInvariantPushforwardPullbackComp_hom_app_bijective e' π p hp q hq hπ hopen hsurj horb
-        V.unop)
-  have : IsIso ((sheafToPresheaf _ _).map (toInvariantPushforwardPullbackComp e' π p hp q hq)) :=
-    NatIso.isIso_of_isIso_app (toInvariantPushforwardPullbackComp e' π p hp q hq).hom
   have : IsIso (toInvariantPushforwardPullbackComp e' π p hp q hq) :=
-    isIso_of_fully_faithful (sheafToPresheaf _ _) _
+    Sheaf.isIso_of_bijective_app _ fun V ↦
+      toInvariantPushforwardPullbackComp_hom_app_bijective e' π p hp q hq hπ hopen hsurj horb
+        V.unop
   asIso (toInvariantPushforwardPullbackComp e' π p hp q hq)
 
 /-- The forward map of `invariantPushforwardPullbackCompIso` is
