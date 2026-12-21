@@ -184,14 +184,16 @@ orbifolds, and the gluing proposition (Pardon, Proposition 9.2.6).
   points sent into a divisor, which is elliptic regularity for the
   thickened equation on a moving domain. Pardon names it in Definition
   9.2.4 and proves the convergence in the proof of Proposition B.11.5, by
-  the Gromov–Schwarz lemma and elliptic bootstrapping. Tau Ceti and the
-  library have that regularity for a planar domain with its standard
-  complex structure and moving data, starting from bounds on energy or
-  derivatives, and Tau Ceti has isothermal charts for converging domain
-  structures (`TauCeti.Beltrami.exists_isothermal_charts_tendstoUniformlyOn`);
-  they lack the passage from closeness of graphs to those bounds, and
-  the regularity for an inhomogeneous term that is a general
-  `(0,1)`-form rather than a Hamiltonian one. So it is the `Prop`-valued
+  the Gromov–Schwarz lemma and elliptic bootstrapping. Tau Ceti has
+  that regularity from bounds on derivatives, for general inhomogeneous
+  terms, on a domain with a fixed complex structure, and isothermal
+  charts for converging domain structures
+  (`TauCeti.Beltrami.exists_isothermal_charts_tendstoUniformlyOn`), but
+  those charts are only `C¹` and converge only uniformly, which the
+  regularity theorems do not accept as data. Missing are the passage
+  from closeness of graphs to bounds on energy or derivatives, and
+  either regularity for such data or charts smooth in the parameter.
+  So it is the `Prop`-valued
   `StableMap.FibreRegularityHypothesis Jfam g n β` of `Thickening/ChartRead.lean`
   (*`Gromov.lean`*, *The homeomorphism axiom*, step 1), an argument of the
   homeomorphism axiom and of the milestone theorems. ERRATA entry:
@@ -1052,27 +1054,40 @@ beyond the trivializations of step 1.
    the nodes, by the Gromov–Schwarz lemma and elliptic bootstrapping
    ([Pardon2016], proof of Proposition B.11.5). That argument is made
    along his gluing construction rather than through the trivializations
-   above. The regularity exists for a planar domain with its standard
-   complex structure and moving `J` and inhomogeneous terms: Tau Ceti's
-   `SmoothTwoForm.IsNondegenerate.contMDiffOn_and_isComplexLinearMap_of_tendstoLocallyUniformlyOn_parametric`
-   and `…_of_eventually_floerEnergyDensity_le_parametric` upgrade locally
-   uniform convergence with energy densities bounded on compacts to
-   convergence in `C¹`
-   (`Floer.tendstoLocallyUniformlyOn_fderiv_of_stdComplexLineImag_sub_parametric`),
-   `SymplecticForm.exists_forall_norm_fderiv_le_of_isCompact_of_setLIntegral_floerEnergyDensity_le`
-   bounds derivatives by energy, and the library's
+   above. Tau Ceti has the regularity on a domain whose complex
+   structure is fixed.
+   `TauCeti.Floer.tendstoLocallyUniformlyOn_fderiv_of_stdComplexLineImag_sub_parametric`
+   upgrades pointwise convergence of smooth solutions on `ℝ × ℝ`, with
+   derivatives bounded on compacts, to convergence in `C¹`, for an
+   arbitrary inhomogeneous term, when `J` and the term are `C¹` jointly
+   in the point, the target and a finite-dimensional parameter; the
+   `_parametric` theorems
+   `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiffOn_and_isComplexLinearMap_of_tendstoLocallyUniformlyOn_parametric`
+   and
+   `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiffOn_and_isComplexLinearMap_of_eventually_floerEnergyDensity_le_parametric`
+   start instead from energy, through
+   `TauCeti.SymplecticForm.exists_forall_norm_fderiv_le_of_isCompact_of_setLIntegral_floerEnergyDensity_le`,
+   and only that step needs Hamiltonian terms `X_{K_s} ds + X_{K_t} dt`.
+   `TauCeti.tendstoLocallyUniformlyOn_iteratedFDeriv_of_isWeakPseudoholomorphicOn`
+   gives convergence in `C^ℓ` in charts of maps into a manifold, from
+   `C⁰` convergence and `Lᵖ` bounds (`p > 2`) on the derivatives, for
+   general `InhomogeneousTerm`s converging in `C^ℓ`. The library's
    `Distribution.IsLocallySobolevAt.of_ellipticSystem` bootstraps. Read
    through the trivializations, the structure `j_b` of the fibre moves
    with `b`; `TauCeti.Beltrami.exists_isothermal_charts_tendstoUniformlyOn`
    along `𝓝 b₀` gives isothermal charts for the `j_b` on one
-   neighbourhood, converging with their derivatives, which bring the
-   equation to the standard planar domain those theorems take. What is
-   missing is the passage from closeness in the Vietoris topology of
-   graphs to bounds on energy or derivatives, which no declaration of
-   Tau Ceti, the library or Mathlib gives, and the regularity for the
-   thickened inhomogeneous term, a general `(0,1)`-form carried through
-   the charts, where the energy-based `_parametric` theorems allow only
-   Hamiltonian terms `X_{K_s} ds + X_{K_t} dt`. Hence the hypothesis.
+   neighbourhood, which make `j_b` standard. Those charts are only `C¹`
+   in `z` and converge in `b` only uniformly with their derivatives, so
+   through them the solutions are only `C¹`, a pulled-back
+   inhomogeneous term, which carries the inverse derivative of a chart,
+   is only `C⁰` in `z`, and no datum is `C¹` in a finite-dimensional
+   parameter: the theorems above do not take such data. What is missing
+   is the passage from closeness in the Vietoris topology of graphs to
+   bounds on energy or derivatives (`Lᵖ` or uniform), which no
+   declaration of Tau Ceti, the library or Mathlib gives, and either
+   regularity theorems for data and solutions of that low regularity or
+   isothermal charts depending smoothly on `(b, z)`. Hence the
+   hypothesis.
 2. **Closeness in `C⁰`**, proved, in `Thickening/ChartRead.lean`:
    `thickened.continuous_chartBase` for `A ≠ ∅`, since the image of
    `chartImage` under the projection to the base of `α` is the point

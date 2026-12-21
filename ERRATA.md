@@ -3152,34 +3152,49 @@ Palais1960.
   Gromov–Schwarz lemma, elliptic bootstrapping (Lemma B.11.4) and
   Arzelà–Ascoli. Persistence of transverse intersections with a divisor
   needs exactly such closeness in `C¹` near the points sent into it.
-  The library does not take this step from the source. The regularity
-  itself is there for a planar domain with its standard complex
-  structure and moving data: Tau Ceti's
+  The library does not take this step from the source. Tau Ceti has
+  regularity of this kind in three forms. On the planar domain
+  `ℝ × ℝ` with its standard complex structure,
+  `TauCeti.Floer.tendstoLocallyUniformlyOn_fderiv_of_stdComplexLineImag_sub_parametric`
+  turns pointwise convergence of smooth solutions with derivatives
+  bounded on compact sets into convergence in `C¹`, for an arbitrary
+  inhomogeneous term `X`, when `J` and `X` are `C¹` jointly in the
+  point, the target and a parameter of a finite-dimensional space. Its
+  energy-based forms,
   `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiffOn_and_isComplexLinearMap_of_tendstoLocallyUniformlyOn_parametric`
   and
-  `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiffOn_and_isComplexLinearMap_of_eventually_floerEnergyDensity_le_parametric`
-  turn locally uniform convergence of Floer solutions, with energy
-  densities bounded on compact sets and `J` and the inhomogeneous terms
-  depending on a converging parameter, into convergence in `C¹`
-  (`TauCeti.Floer.tendstoLocallyUniformlyOn_fderiv_of_stdComplexLineImag_sub_parametric`);
-  `TauCeti.SymplecticForm.exists_forall_norm_fderiv_le_of_isCompact_of_setLIntegral_floerEnergyDensity_le`
-  bounds derivatives by energy, in the role of the Gromov–Schwarz
-  lemma; and the library's
+  `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiffOn_and_isComplexLinearMap_of_eventually_floerEnergyDensity_le_parametric`,
+  start from energy densities bounded on compact sets, through
+  `TauCeti.SymplecticForm.exists_forall_norm_fderiv_le_of_isCompact_of_setLIntegral_floerEnergyDensity_le`,
+  which plays the part of the Gromov–Schwarz lemma; only this passage
+  from energy to derivatives is restricted to Hamiltonian terms
+  `X_{K_s} ds + X_{K_t} dt`. For maps from a Riemann surface into a
+  manifold,
+  `TauCeti.tendstoLocallyUniformlyOn_iteratedFDeriv_of_isWeakPseudoholomorphicOn`
+  (after McDuff–Salamon, Theorem B.4.2) gives convergence in `C^ℓ` in
+  charts from locally uniform convergence and `Lᵖ` bounds (`p > 2`) on
+  the derivatives, for general inhomogeneous terms of the type
+  `InhomogeneousTerm` of the thickened equation converging in `C^ℓ`;
+  the complex structure of its domain is fixed. The library's
   `Distribution.IsLocallySobolevAt.of_ellipticSystem` is an interior
   bootstrap. Read through local trivializations of the smooth locus of
-  a chart, the complex structure `j_b` of the fibre moves with the
-  point; Tau Ceti's
-  `TauCeti.Beltrami.exists_isothermal_charts_tendstoUniformlyOn`, along
-  the filter of neighbourhoods of a point, gives isothermal charts for
-  the `j_b` on one neighbourhood, converging with their derivatives, and
-  so reads the fibres with the standard structure uniformly near the
-  point. Two things are missing. The results above start from bounds on
-  energy or derivatives, and no declaration of Tau Ceti, the library or
-  Mathlib passes from closeness in the Vietoris topology of graphs to
-  such bounds. And the energy-based `_parametric` theorems allow only a
-  Hamiltonian inhomogeneous term `X_{K_s} ds + X_{K_t} dt`, while the
-  thickened equation has a general `(0,1)`-form, which must also be
-  carried through the charts. The
+  a chart, however, the complex structure `j_b` of the fibre moves with
+  the point. Along the filter of neighbourhoods of a point, Tau Ceti's
+  `TauCeti.Beltrami.exists_isothermal_charts_tendstoUniformlyOn` gives
+  isothermal charts for the `j_b` on one neighbourhood, so that `j_b`
+  becomes the standard structure; but these charts are only `C¹` in the
+  point of the fibre, and they converge in `b` only uniformly, together
+  with their derivatives. Read through them, the solutions are only
+  `C¹`, a pulled-back inhomogeneous term involves the inverse of the
+  derivative of a chart and is only continuous in the point of the
+  fibre, and no datum is `C¹` in a finite-dimensional parameter, so the
+  theorems above do not apply as they stand. Two things are therefore
+  missing: a passage from closeness in the Vietoris topology of graphs
+  to bounds on energy or derivatives (`Lᵖ` or uniform), which no
+  declaration of Tau Ceti, the library or Mathlib gives; and either
+  regularity theorems for data and solutions of that low regularity, or
+  isothermal charts that depend smoothly on the point of the base and
+  of the fibre together. The
   source, besides, proves the convergence for sequences tending to one
   fixed solution, with the maps written as exponentials of sections over
   the glued curves of its gluing construction. The design of
