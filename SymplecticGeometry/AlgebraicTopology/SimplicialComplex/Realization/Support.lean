@@ -103,8 +103,8 @@ theorem realizationPolyhedron_inf_self (K : AbstractSimplicialComplex ι)
 /-- The polyhedron of every precomplex `P` is closed in the realization of `K`. -/
 theorem isClosed_realizationPolyhedron (K : AbstractSimplicialComplex ι)
     (P : PreAbstractSimplicialComplex ι) : IsClosed (realizationPolyhedron K P) := by
-  rw [← realizationPolyhedron_inf_self, realizationPolyhedron_def]
-  exact isClosed_setOf_support_mem inf_le_right
+  rw [realizationPolyhedron_def]
+  exact isClosed_setOf_support_mem P
 
 /-- The carrier of a point `x` of the realization of `K` lies in a face `σ` exactly when the
 barycentric coordinates of `x` are supported in `σ`. -/

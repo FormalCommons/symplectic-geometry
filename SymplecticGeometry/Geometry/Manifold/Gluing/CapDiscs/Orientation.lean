@@ -326,8 +326,6 @@ private theorem map_orientationAt_inl_inr (i : ι) (x : (𝓡∂ 2).interior S) 
     (isLocalDiffeomorph_inr_ballDiffeomorph_symm c γ hγ hinj i)
     (ρ₁ := fun u ↦ (𝓡∂ 2).interiorOpensDiffeomorph S ∞ (collarPoint (c := c) (γ := γ) i u))
     (ρ₂ := fun u ↦ ballDiffeomorph (polarPoint u)) hρ hρ'
-    (mdifferentiableAt_of_isInvertible_mfderiv hρ.isInvertible_mfderiv)
-    (mdifferentiableAt_of_isInvertible_mfderiv hρ'.isInvertible_mfderiv)
     (Filter.Eventually.of_forall fun u ↦ ?_)
   exact (congrArg (inl c γ hγ hinj) (((𝓡∂ 2).interiorOpensDiffeomorph S ∞).symm_apply_apply _)
     ).trans

@@ -18,26 +18,18 @@ set of points that `e` sends into the range of `ι`
 (`Topology.IsInducing.exists_isOpen_inter_range_eq`). This is how a chart that straightens a
 submanifold along a parametrization is shrunk until the submanifold is a slice of it.
 
-The file also shows that the corestriction of an open embedding to a set containing its range is
-an open embedding (`Topology.IsOpenEmbedding.codRestrict`), that an open embedding restricts to
-one from the preimage of a set into that set (`Topology.IsOpenEmbedding.restrict_of_mem_iff`), and
-that an inducing map whose image of a set `t` is closed maps each closed subset of `t` onto a
-closed set (`Topology.IsInducing.isClosed_image_of_subset`).
-It also shows that a continuous map with a left inverse that is continuous on its range is an
-embedding (`Function.LeftInverse.isEmbedding_of_continuousOn`).
+The file also shows that an open embedding restricts to one from the preimage of a set into
+that set (`Topology.IsOpenEmbedding.restrict_of_mem_iff`), and that an inducing map whose image
+of a set `t` is closed maps each closed subset of `t` onto a closed set
+(`Topology.IsInducing.isClosed_image_of_subset`). It also shows that a continuous map with a
+left inverse that is continuous on its range is an embedding
+(`Function.LeftInverse.isEmbedding_of_continuousOn`).
 -/
 
 public section
 
 open Set Filter Function
 open scoped Topology
-
-/-- The corestriction of an open embedding `f` to a set `s` containing its range is an open
-embedding. -/
-protected theorem Topology.IsOpenEmbedding.codRestrict {X Y : Type*} [TopologicalSpace X]
-    [TopologicalSpace Y] {f : X → Y} (hf : IsOpenEmbedding f) (s : Set Y) (h : ∀ x, f x ∈ s) :
-    IsOpenEmbedding (codRestrict f s h) :=
-  .of_isEmbedding_isOpenMap (hf.isEmbedding.codRestrict s h) (hf.isOpenMap.codRestrict h)
 
 /-- An open embedding `f : X → Y` restricts to an open embedding of `t` into `s` when `t` is the
 preimage `f ⁻¹' s`, stated pointwise as `f x ∈ s ↔ x ∈ t`. Unlike

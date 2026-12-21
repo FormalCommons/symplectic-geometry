@@ -6,19 +6,17 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.TotalComplex
-import Mathlib.Data.Int.Interval
 
 /-!
 # Vanishing terms of total complexes
 
 * `HomologicalComplex₂.isZero_total_X`: the term of degree `n` of a total complex vanishes when
   every term on the antidiagonal of `n` does.
-* `HomologicalComplex₂.finite_antidiagonals_of_isZero_X`: the antidiagonals of a double complex
-  indexed by `ℤ × ℤ` whose columns vanish outside `[a, b]` have finitely many nonzero terms, as
-  Tau Ceti's `HomologicalComplex₂.quasiIso_total_map_of_finite_antidiagonals` asks.
 
-These lemmas need only Mathlib's total complexes, so that files using them do not have to import
-the heavier `SymplecticGeometry.Algebra.Homology.TotalComplex.Concentrated`.
+This lemma needs only Mathlib's total complexes, so that files using it do not have to import
+the heavier `SymplecticGeometry.Algebra.Homology.TotalComplex.Concentrated`. Tau Ceti's
+`HomologicalComplex₂.finite_antidiagonals_of_isZero_X` gives the finiteness of the antidiagonals
+of a double complex whose columns vanish outside an interval.
 -/
 
 public section
@@ -36,17 +34,6 @@ lemma isZero_total_X {C : Type*} [Category* C] [Preadditive C] {I₁ I₂ I₁�
     (hL : ∀ i₁ i₂, ComplexShape.π c₁ c₂ c₁₂ (i₁, i₂) = n → IsZero ((L.X i₁).X i₂)) :
     IsZero ((L.total c₁₂).X n) :=
   (IsZero.iff_id_eq_zero _).2 (total.hom_ext _ fun i₁ i₂ h ↦ (hL i₁ i₂ h).eq_of_src _ _)
-
-/-- If the columns of a double complex indexed by `ℤ × ℤ` vanish outside `[a, b]`, each of its
-antidiagonals has finitely many nonzero terms. -/
-lemma finite_antidiagonals_of_isZero_X {C : Type*} [Category* C] [HasZeroMorphisms C]
-    {L : HomologicalComplex₂ C (ComplexShape.up ℤ) (ComplexShape.up ℤ)} {a b : ℤ}
-    (hL : ∀ p, p < a ∨ b < p → IsZero (L.X p)) (n : ℤ) :
-    {p : ℤ | ¬ IsZero ((L.X p).X (n - p))}.Finite :=
-  (Set.finite_Icc a b).subset fun p hp ↦ by
-    by_contra h
-    simp only [Set.mem_Icc, not_and_or, not_le] at h
-    exact hp ((HomologicalComplex.eval _ _ (n - p)).map_isZero (hL p h))
 
 end HomologicalComplex₂
 

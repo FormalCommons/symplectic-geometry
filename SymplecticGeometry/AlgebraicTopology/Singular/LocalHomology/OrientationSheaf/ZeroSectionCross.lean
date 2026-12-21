@@ -363,7 +363,7 @@ private theorem stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_sheafStal
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × Y))).inverse.obj
             (prodOrientationKSheaf k F Y E'))).obj).hom ≫
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
-        ((TopCat.Sheaf.stalkPullbackIso (zeroSectionProd F Y) _ y).hom ≫
+        ((TopCat.Sheaf.stalkPullbackIso _ (zeroSectionProd F Y) _ y).inv ≫
           (TopCat.KSheaf.sheafStalkIso (prodOrientationKSheaf k F Y E')
             (zeroSectionProd F Y y)).hom) := by
   have := ChartedSpace.locallyCompactSpace E' Y
@@ -414,7 +414,7 @@ private theorem stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_orientati
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × Y))).inverse.obj
             (prodOrientationKSheaf k F Y E'))).obj).hom ≫
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
-        ((TopCat.Sheaf.stalkPullbackIso (zeroSectionProd F Y) _ y).hom ≫
+        ((TopCat.Sheaf.stalkPullbackIso _ (zeroSectionProd F Y) _ y).inv ≫
           (TopCat.KSheaf.sheafStalkIso (prodOrientationKSheaf k F Y E')
             (zeroSectionProd F Y y)).hom) := by
   have := ChartedSpace.locallyCompactSpace E' Y
@@ -445,9 +445,9 @@ theorem orientationLineCrossSheafIso_stalk_apply (y : Y)
     (l : k ⊗[ℤ] orientationModule F) :
     haveI := ChartedSpace.locallyCompactSpace E' Y
     (TopCat.KSheaf.sheafStalkIso (prodOrientationKSheaf k F Y E') (zeroSectionProd F Y y)).hom
-      ((TopCat.Sheaf.stalkPullbackIso (zeroSectionProd F Y)
+      ((TopCat.Sheaf.stalkPullbackIso _ (zeroSectionProd F Y)
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × Y))).inverse.obj
-            (prodOrientationKSheaf k F Y E')) y).hom
+            (prodOrientationKSheaf k F Y E')) y).inv
         (((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) y
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (zeroSectionProd F Y)).obj
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × Y))).inverse.obj
@@ -473,9 +473,9 @@ theorem orientationLineCrossSheafIso_stalk_apply (y : Y)
   -- on `{y}` of the pulled back K-presheaf, which is its value on `z({y})` only by unfolding
   erw [ModuleCat.ihom_map_apply ((prodOrientationKSheaf k F Y E').obj.map
       (eqToHom (congrArg op (Compacts.map_singleton (zeroSectionProd F Y).hom.continuous y)))),
-    ModuleCat.ihom_map_apply ((TopCat.Sheaf.stalkPullbackIso (zeroSectionProd F Y)
+    ModuleCat.ihom_map_apply ((TopCat.Sheaf.stalkPullbackIso _ (zeroSectionProd F Y)
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × Y))).inverse.obj
-            (prodOrientationKSheaf k F Y E')) y).hom ≫
+            (prodOrientationKSheaf k F Y E')) y).inv ≫
         (TopCat.KSheaf.sheafStalkIso (prodOrientationKSheaf k F Y E')
           (zeroSectionProd F Y y)).hom)] at h'
   refine Eq.trans ?_ (h'.symm.trans ?_)
@@ -524,9 +524,9 @@ theorem orientationLineCrossSheafIso_stalk (y : Y)
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (zeroSectionProd F Y)).obj
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × Y))).inverse.obj
               (prodOrientationKSheaf k F Y E'))).obj).hom t ≫
-          (TopCat.Sheaf.stalkPullbackIso (zeroSectionProd F Y)
+          (TopCat.Sheaf.stalkPullbackIso _ (zeroSectionProd F Y)
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × Y))).inverse.obj
-              (prodOrientationKSheaf k F Y E')) y).hom ≫
+              (prodOrientationKSheaf k F Y E')) y).inv ≫
           (TopCat.KSheaf.sheafStalkIso (prodOrientationKSheaf k F Y E')
             (zeroSectionProd F Y y)).hom).hom) := by
   refine (LinearEquiv.symm_apply_eq _).1 (LinearMap.ext fun l ↦ ?_)

@@ -56,8 +56,6 @@ proved.
   `H^{q,p}`.
 * `TauCeti.SmoothForm.complexHodgeStar_alternatingDerivation`: the complex Hodge star commutes
   with the derivation of an endomorphism field that is skew-adjoint at every point.
-* `TauCeti.SmoothForm.IsOfType.complexHodgeStar`: in dimension `2 n`, with `J` orthogonal, the
-  Hodge star of a form of type `(p,q)`, `p, q ≤ n`, has type `(n - q, n - p)`.
 * `TauCeti.SmoothAlmostComplexStructure.typeProjection_complexHodgeLaplacian` and
   `TauCeti.SmoothAlmostComplexStructure.typeProjection_mem_complexHarmonicForms`: the type
   projections commute with the complex Hodge Laplacian and preserve harmonic forms.
@@ -194,19 +192,6 @@ theorem complexHodgeStar_alternatingDerivation (o : Manifold.Orientation I M (Fi
       A.alternatingDerivation (complexHodgeStar o hkl φ) := by
   rw [(eq_complexifyLinearMap_iff _).2 (complexHodgeStar_mapCoeff_ofRealCLM o hkl),
     complexifyLinearMap_alternatingDerivation _ (hodgeStar_realAlternatingDerivation o hkl hA)]
-
-/-- On an oriented manifold of dimension `2 n` with a metric in which `J` is orthogonal, the
-complex Hodge star of a complex form of type `(p,q)`, with `p ≤ n` and `q ≤ n`, has type
-`(n - q, n - p)`. -/
-theorem IsOfType.complexHodgeStar {n p q : ℕ}
-    (o : Manifold.Orientation I M (Fin (2 * n))) (hkl : k + l = 2 * n)
-    (hJ : ∀ x (u w : TangentSpace I x), ⟪J x u, w⟫ = -⟪u, J x w⟫) (hp : p ≤ n) (hq : q ≤ n)
-    {φ : SmoothForm I M ℂ k} (hφ : φ.IsOfType J p q) :
-    (complexHodgeStar o hkl φ).IsOfType J (n - q) (n - p) := by
-  have hpq := hφ.add_eq
-  refine isOfType_iff.2 ⟨by omega, ?_⟩
-  rw [← SmoothForm.complexHodgeStar_alternatingDerivation o hkl hJ, (isOfType_iff.1 hφ).2,
-    map_smul, Nat.cast_sub hp, Nat.cast_sub hq, sub_sub_sub_cancel_left]
 
 end SmoothForm
 

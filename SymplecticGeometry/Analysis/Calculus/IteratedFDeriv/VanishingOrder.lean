@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import Mathlib.Analysis.Calculus.Taylor
 import SymplecticGeometry.Analysis.Asymptotics.SumPowSmul
-import TauCeti.Analysis.Calculus.IteratedFDeriv.SymmetricFinite
+import TauCeti.Analysis.Calculus.IteratedFDeriv.Symmetric
 import TauCeti.Analysis.Calculus.Taylor.Integral
 import TauCeti.LinearAlgebra.Multilinear.Polarization
 
@@ -24,7 +24,7 @@ The proof restricts `g` to the lines `t ↦ g (a + t • v)`. On a line, Taylor'
 `j` (Mathlib's `taylor_isLittleO`) makes the Taylor polynomial `o((x - x₀) ^ j)`, and then its
 coefficients vanish (`SymplecticGeometry.eq_zero_of_isLittleO_sum_pow_smul`), so that `D^j g(a)`
 vanishes on every constant tuple `(v, …, v)`. Since `D^j g(a)` is symmetric (Tau Ceti's
-`ContDiffAt.iteratedFDeriv_comp_perm_of_le`), polarization (Tau Ceti's
+`ContDiffAt.iteratedFDeriv_comp_perm_of_minSmoothness_le`), polarization (Tau Ceti's
 `MultilinearMap.eq_zero_of_apply_const_eq_zero`) shows that it is zero.
 The one-variable step follows the proof of Tau Ceti's `TauCeti.isBigO_sub_pow_smul_iteratedDeriv`.
 
@@ -85,7 +85,8 @@ theorem ContDiffAt.iteratedFDeriv_eq_zero_of_isLittleO_pow {g : E → F} {a : E}
   have : HasUniqueDiv F := .of_isTorsionFree ℝ F
   refine ContinuousMultilinearMap.toMultilinearMap_injective
     (MultilinearMap.eq_zero_of_apply_const_eq_zero
-      (fun v σ ↦ hg.iteratedFDeriv_comp_perm_of_le (by simpa using hj) v σ) fun v ↦ ?_)
+      (fun v σ ↦ hg.iteratedFDeriv_comp_perm_of_minSmoothness_le (by simpa using hj) v σ)
+      fun v ↦ ?_)
   have ha : a + (0 : ℝ) • v = a := by simp
   have hline : Tendsto (fun t : ℝ ↦ a + t • v) (𝓝 0) (𝓝 a) :=
     Continuous.tendsto' (by fun_prop) 0 a ha

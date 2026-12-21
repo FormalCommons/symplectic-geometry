@@ -14,7 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.DegreeOne
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Frame
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Bounds
-import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
+import TauCeti.Analysis.Calculus.ContDiff.Matrix
 import SymplecticGeometry.LinearAlgebra.Matrix.Basis
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
@@ -48,7 +48,7 @@ to `x` by the differential of the inverse chart, are dual to the frame `ω` exac
 matrix `c` is the conjugate transpose of `(a x)⁻¹`. These coefficients `c`, read in the chart,
 are `SymplecticGeometry.unitaryCoframeDualCoeffAt b p j k y`, and the vector `∑ k, c j k • b k`
 is `SymplecticGeometry.unitaryCoframeDualAt b p j y`. The coefficients are smooth on the chart
-target by Cramer's rule, in the form of the library's `ContDiffOn.matrix_inv_apply`, and so
+target by Cramer's rule, in the form of Tau Ceti's `ContDiffOn.matrix_inv_apply`, and so
 are the vectors. On each compact subset of the target, the coefficients `a` and `c`, the dual
 vectors, and their iterated derivatives of bounded order are bounded, by the library's
 `ContDiffOn.exists_nonneg_bound_iteratedFDeriv_of_isOpen_of_finite`, which bounds finitely many

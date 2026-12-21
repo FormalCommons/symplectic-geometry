@@ -187,15 +187,15 @@ private lemma pullbackToSheafPullback_naturality {G G' : KSheaf C Y} (φ : G ⟶
     ← Adjunction.homEquiv_naturality_left_symm, ← Adjunction.homEquiv_naturality_right_symm,
     toPushforwardPullback_naturality]
 
-private lemma stalkPullbackIso_inv_comp_stalkFunctor_map_pullbackToSheafPullback (x : X) :
-    (stalkPullbackIso f ((sheafEquivKSheaf C Y).inverse.obj G) x).inv ≫
+private lemma stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackToSheafPullback (x : X) :
+    (stalkPullbackIso _ f ((sheafEquivKSheaf C Y).inverse.obj G) x).hom ≫
       (Presheaf.stalkFunctor C x).map (pullbackToSheafPullback hf G).hom ≫
         (KSheaf.sheafStalkIso ((KSheaf.pullback f hf).obj G) x).hom =
       (KSheaf.sheafStalkIso G (f x) ≪≫ G.obj.mapIso
         (eqToIso (congrArg op (Compacts.map_singleton f.hom.continuous x).symm))).hom := by
   rw [Iso.trans_hom]
   refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
-  rw [germ_stalkPullbackIso_inv_assoc, Presheaf.stalkFunctor_map_germ_assoc,
+  rw [germ_stalkPullbackIso_hom_assoc, Presheaf.stalkFunctor_map_germ_assoc,
     pullbackPushforwardUnit_app_comp_homEquiv_symm_app_assoc, KSheaf.germ_sheafStalkIso_hom]
   -- `erw`: the target of the map of `G` along `f({x}) = {f x}` is `G(f({x}))`, which is the value
   -- of `f^* G` on `{x}` only by unfolding `TopCat.KSheaf.pullback`
@@ -207,12 +207,13 @@ private lemma stalkPullbackIso_inv_comp_stalkFunctor_map_pullbackToSheafPullback
 
 private lemma isIso_stalkFunctor_map_pullbackToSheafPullback (x : X) :
     IsIso ((Presheaf.stalkFunctor C x).map (pullbackToSheafPullback hf G).hom) := by
-  have : IsIso ((stalkPullbackIso f ((sheafEquivKSheaf C Y).inverse.obj G) x).inv ≫
+  have : IsIso ((stalkPullbackIso _ f ((sheafEquivKSheaf C Y).inverse.obj G) x).hom ≫
       (Presheaf.stalkFunctor C x).map (pullbackToSheafPullback hf G).hom ≫
         (KSheaf.sheafStalkIso ((KSheaf.pullback f hf).obj G) x).hom) := by
-    rw [stalkPullbackIso_inv_comp_stalkFunctor_map_pullbackToSheafPullback]
+    rw [stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackToSheafPullback]
     exact Iso.isIso_hom _
-  have := IsIso.of_isIso_comp_left (stalkPullbackIso f ((sheafEquivKSheaf C Y).inverse.obj G) x).inv
+  have := IsIso.of_isIso_comp_left
+    (stalkPullbackIso _ f ((sheafEquivKSheaf C Y).inverse.obj G) x).hom
     ((Presheaf.stalkFunctor C x).map (pullbackToSheafPullback hf G).hom ≫
       (KSheaf.sheafStalkIso ((KSheaf.pullback f hf).obj G) x).hom)
   exact IsIso.of_isIso_comp_right _ (KSheaf.sheafStalkIso ((KSheaf.pullback f hf).obj G) x).hom
@@ -262,24 +263,24 @@ theorem stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafSt
     (x : X) :
     (Presheaf.stalkFunctor C x).map ((sheafEquivKSheafInversePullbackIso hf).hom.app G).hom ≫
         (KSheaf.sheafStalkIso ((KSheaf.pullback f hf).obj G) x).hom =
-      (stalkPullbackIso f ((sheafEquivKSheaf C Y).inverse.obj G) x).hom ≫
+      (stalkPullbackIso _ f ((sheafEquivKSheaf C Y).inverse.obj G) x).inv ≫
         (KSheaf.sheafStalkIso G (f x)).hom ≫
           G.obj.map (eqToHom (congrArg op (Compacts.map_singleton f.hom.continuous x).symm)) :=
-  (Iso.inv_comp_eq _).1
-    (stalkPullbackIso_inv_comp_stalkFunctor_map_pullbackToSheafPullback hf G x)
+  (Iso.eq_inv_comp _).2
+    (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackToSheafPullback hf G x)
 
 /-- `stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom`, followed
 by the map of `G` from `G(f({x}))` back to `G({f x})`: the stalk map of
 `sheafEquivKSheafInversePullbackIso` at `x`, read through `TopCat.KSheaf.sheafStalkIso` as a map to
-`G({f x})`, is `TopCat.Sheaf.stalkPullbackIso` followed by `TopCat.KSheaf.sheafStalkIso` of `G` at
-`f x`. -/
+`G({f x})`, is the inverse of `TopCat.Sheaf.stalkPullbackIso` followed by
+`TopCat.KSheaf.sheafStalkIso` of `G` at `f x`. -/
 @[reassoc]
 theorem stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom_comp_map
     (x : X) :
     (Presheaf.stalkFunctor C x).map ((sheafEquivKSheafInversePullbackIso hf).hom.app G).hom ≫
         (KSheaf.sheafStalkIso ((KSheaf.pullback f hf).obj G) x).hom ≫
           G.obj.map (eqToHom (congrArg op (Compacts.map_singleton f.hom.continuous x))) =
-      (stalkPullbackIso f ((sheafEquivKSheaf C Y).inverse.obj G) x).hom ≫
+      (stalkPullbackIso _ f ((sheafEquivKSheaf C Y).inverse.obj G) x).inv ≫
         (KSheaf.sheafStalkIso G (f x)).hom :=
   -- the map of `G` along `{f x} = f({x})` is the inverse of that along `f({x}) = {f x}`
   (Category.assoc _ _ _).symm.trans <| (Iso.comp_inv_eq (G.obj.mapIso

@@ -838,8 +838,8 @@ theorem stalkFunctor_map_orientationSheafBoundaryIso_hom (hn : Module.finrank �
     (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) z).map
         (orientationSheafBoundaryIso k M hf hn).hom.hom =
       (TopCat.Sheaf.stalkPullbackIso
-          (TopCat.ofHom (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))
-          (orientationSheaf k M (f.halfSpaceModelWithCorners hf)) z).hom ≫
+          _ (TopCat.ofHom (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))
+          (orientationSheaf k M (f.halfSpaceModelWithCorners hf)) z).inv ≫
         (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (z : M)).map
           (orientationSheafBoundaryMap k M hf hn).hom ≫
         (TopCat.Presheaf.stalkPushforwardIso
@@ -864,9 +864,9 @@ def orientationSheafStalkIso (hn : Module.finrank ℝ E = n + 1)
     (orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.stalk (z : M) ≅
       (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
         𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.stalk z :=
-  (TopCat.Sheaf.stalkPullbackIso
+  TopCat.Sheaf.stalkPullbackIso _
       (TopCat.ofHom (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))
-      (orientationSheaf k M (f.halfSpaceModelWithCorners hf)) z).symm ≪≫
+      (orientationSheaf k M (f.halfSpaceModelWithCorners hf)) z ≪≫
     (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k)
       (X := TopCat.of ((f.halfSpaceModelWithCorners hf).boundary M)) z).mapIso
       ((TopCat.Sheaf.forget _ _).mapIso (orientationSheafBoundaryIso k M hf hn))
@@ -890,8 +890,8 @@ theorem orientationSheafStalkIso_hom (hn : Module.finrank ℝ E = n + 1)
   rw [orientationSheafStalkIso]
   -- term steps: `stalkPullbackIso` ends in the stalk at the image of `z` under
   -- `TopCat.ofHom (ContinuousMap.subtypeVal _)`, which is `↑z` only by unfolding, so `rw` with
-  -- `Iso.trans_hom` and `Iso.inv_comp_eq` produces ill-typed motives
-  exact (Iso.trans_hom _ _).trans ((Iso.inv_comp_eq _).2
+  -- `Iso.trans_hom` and `Iso.eq_inv_comp` produces ill-typed motives
+  exact (Iso.trans_hom _ _).trans ((Iso.eq_inv_comp _).1
     ((Functor.mapIso_hom _ _).trans (stalkFunctor_map_orientationSheafBoundaryIso_hom k M hf hn z)))
 
 /-- `orientationSheafStalkIso` sends the germ at a boundary point `z` of a section of the

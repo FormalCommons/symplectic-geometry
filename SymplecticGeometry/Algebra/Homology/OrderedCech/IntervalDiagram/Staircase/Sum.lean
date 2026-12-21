@@ -800,9 +800,9 @@ private lemma sum_erase_staircaseVertex_succ_snd (hσ : #σ = p + 1) (hτ : #τ 
   symm
   refine sum_bij'
     (fun x _ ↦
-      (⟨x.2.val.map (staircaseStep (card_compl_of_card_eq x.2.property rfl) x.1).succAboveEmb,
+      (⟨x.2.val.map (staircaseStep (card_compl_of_card_eq (by simp) x.2.property) x.1).succAboveEmb,
         by rw [card_map, x.2.property]⟩,
-        staircaseStep (card_compl_of_card_eq x.2.property rfl) x.1))
+        staircaseStep (card_compl_of_card_eq (by simp) x.2.property) x.1))
     (fun x hx ↦
       (⟨staircaseSnd (x.1.val.preimage x.2.succAbove Fin.succAbove_right_injective.injOn) x.2,
         staircaseSnd_lt (by rw [card_preimage_succAbove _
@@ -818,9 +818,9 @@ private lemma sum_erase_staircaseVertex_succ_snd (hσ : #σ = p + 1) (hτ : #τ 
     rw [preimage_succAbove_map_succAboveEmb, staircaseSnd_staircaseStep_compl]
   · have hk : x.2 ∉ x.1.val := (mem_filter.1 hx).2 x.2 (Or.inl rfl)
     have h := staircaseStep_compl_staircaseSnd
-      (card_compl_of_card_eq (c := x.1.val.preimage x.2.succAbove
-        Fin.succAbove_right_injective.injOn)
-        (by rw [card_preimage_succAbove _ hk, x.1.property]) rfl) (k := x.2) fun l hl ↦ by
+      (card_compl_of_card_eq (s := x.1.val.preimage x.2.succAbove
+        Fin.succAbove_right_injective.injOn) (Fintype.card_fin _)
+        (by rw [card_preimage_succAbove _ hk, x.1.property])) (k := x.2) fun l hl ↦ by
       rw [mem_preimage]
       refine (mem_filter.1 hx).2 _ (Or.inr ?_)
       rw [Fin.succAbove_of_le_castSucc _ _ (Fin.le_def.2 (by simp [hl])), Fin.val_succ, hl]
@@ -831,14 +831,15 @@ private lemma sum_erase_staircaseVertex_succ_snd (hσ : #σ = p + 1) (hτ : #τ 
     rw [staircaseFlag_map_succAboveEmb_staircaseStep_compl_erase_succ hσ hτ x.2.property x.1 _
       (hτ' _), sign_shufflePerm_map_succAboveEmb_eq_staircaseFst, x.2.property]
     have hK := staircaseFst_add_staircaseSnd x.2.val
-      (staircaseStep (card_compl_of_card_eq x.2.property rfl) x.1)
+      (staircaseStep (card_compl_of_card_eq (by simp) x.2.property) x.1)
     rw [staircaseSnd_staircaseStep_compl] at hK
     have hi := (staircaseFst_le_card x.2.val
-      (staircaseStep (card_compl_of_card_eq x.2.property rfl) x.1)).trans_eq x.2.property
+      (staircaseStep (card_compl_of_card_eq (by simp) x.2.property) x.1)).trans_eq x.2.property
     simp only [smul_smul, Units.val_mul, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one]
     congr 1
-    generalize staircaseFst x.2.val (staircaseStep (card_compl_of_card_eq x.2.property rfl) x.1) = i
-      at hK hi
+    generalize staircaseFst x.2.val
+      (staircaseStep (card_compl_of_card_eq (by simp) x.2.property) x.1)
+      = i at hK hi
     rw [← hK]
     obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hi
     rw [Nat.add_sub_cancel_left]

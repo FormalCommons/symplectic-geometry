@@ -8,6 +8,7 @@ module
 public import Mathlib.Order.Fin.Basic
 public import TauCeti.Order.Interval.Set.Fin
 import TauCeti.Data.Fin.Basic
+import TauCeti.Data.Fin.SuccAbove
 
 /-!
 # Order embeddings of `Fin` onto faces of a simplex

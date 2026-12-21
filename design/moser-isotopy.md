@@ -494,7 +494,7 @@ theorem IsSymplectic.exists_darbouxChart_mvfderiv_eq {ω : SmoothTwoForm I M}
         ω.eval₂ x v w = form₀ (mvfderiv I chart x v) (mvfderiv I chart x w)
 ```
 
-It is the corollary, for `[BoundarylessManifold I M]`, of
+It is the corollary, for `[BoundarylessManifold I M]`, of Tau Ceti's
 `exists_darbouxChart_mvfderiv_eq_of_isInteriorPoint`, which assumes only
 `ω.IsClosed` and `I.IsInteriorPoint p`, as Tau Ceti's
 `exists_darbouxChart_of_nondegenerate_of_isInteriorPoint` does: `hA` makes

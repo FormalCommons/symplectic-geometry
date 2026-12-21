@@ -9,7 +9,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
 public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
 public import TauCeti.Geometry.Manifold.SmoothSingular.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.RelativeClass
-public import TauCeti.Geometry.Manifold.Orientation.Euclidean
+public import TauCeti.Geometry.Manifold.Orientation.Euclidean.Basic
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 public import TauCeti.AlgebraicTopology.Cohomology.Local.Orientation
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding

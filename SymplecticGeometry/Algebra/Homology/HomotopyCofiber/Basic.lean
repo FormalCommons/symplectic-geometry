@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 public import Mathlib.Algebra.Homology.HomologySequence
 public import TauCeti.Algebra.Homology.HomotopyCofiber
+public import TauCeti.Algebra.Homology.HomotopyCofiber.HomologySequence
 import Mathlib.Algebra.Homology.QuasiIso
 import SymplecticGeometry.Algebra.Homology.ShortComplex.HomologicalComplex
 import TauCeti.Algebra.Homology.HomologySequenceLemmas
@@ -32,7 +33,8 @@ quasi-isomorphism when `G` is acyclic
 (`CategoryTheory.ShortComplex.ShortExact.quasiIso_g_iff`). The homology of the cone of
 `F ⟶ 0` is that of `F` shifted by one, through the connecting morphism of the same sequence for
 `𝟙 F`, whose middle term is acyclic (`HomologicalComplex.homotopyCofiber.acyclic_id`); this is
-`HomologicalComplex.homotopyCofiber.homologyZeroIso`.
+Tau Ceti's `HomologicalComplex.homotopyCofiber.homologyZeroIso`
+(`HomologicalComplex.homotopyCofiber.homologyZeroIso_hom`).
 
 On classes, the isomorphism sends the class of a cycle `z` of the cone to the class of its
 first component `z ≫ fstX φ i j hij`, without a sign
@@ -91,17 +93,12 @@ section Zero
 
 variable (F : HomologicalComplex C c)
 
-/-- The homology of the cone of `F ⟶ 0` in degree `i` is that of `F` in degree `j`, for
-`c.Rel i j`: it is the connecting morphism of the short exact sequence
+/-- Tau Ceti's isomorphism `homologyZeroIso` between the homology of the cone of `F ⟶ 0` in
+degree `i` and that of `F` in degree `j` is the connecting morphism of the short exact sequence
 `F ⟶ homotopyCofiber (𝟙 F) ⟶ homotopyCofiber (F ⟶ 0)`, whose middle term is acyclic. -/
-def homologyZeroIso (hc : ∀ j, ∃ i, c.Rel i j) (i j : ι) (hij : c.Rel i j) :
-    (homotopyCofiber (0 : F ⟶ 0)).homology i ≅ F.homology j :=
-  (coneShortComplex_shortExact (𝟙 F) hc).δIso i j hij
-    ((acyclic_id F hc i).isZero_homology) ((acyclic_id F hc j).isZero_homology)
-
 theorem homologyZeroIso_hom (hc : ∀ j, ∃ i, c.Rel i j) (i j : ι) (hij : c.Rel i j) :
-    (homologyZeroIso F hc i j hij).hom = (coneShortComplex_shortExact (𝟙 F) hc).δ i j hij :=
-  (rfl)
+    (homologyZeroIso F hc i j hij).hom = (coneShortComplex_shortExact (𝟙 F) hc).δ i j hij := by
+  simp [δ_coneShortComplex_eq]
 
 /-- The isomorphism `homologyZeroIso` sends the class of a cycle `z` of the cone of `F ⟶ 0` in
 degree `i` to the class of its first component `z ≫ fstX (0 : F ⟶ 0) i j hij` in `F.homology j`,
@@ -153,8 +150,10 @@ def homologyIsoOfAcyclic (hc : ∀ j, ∃ i, c.Rel i j) (hG : G.Acyclic) (i j : 
 theorem homologyIsoOfAcyclic_hom (hc : ∀ j, ∃ i, c.Rel i j) (hG : G.Acyclic) (i j : ι)
     (hij : c.Rel i j) :
     (homologyIsoOfAcyclic φ hc hG i j hij).hom =
-      homologyMap (coneShortComplex φ hc).g i ≫ (coneShortComplex_shortExact (𝟙 F) hc).δ i j hij :=
-  (rfl)
+      homologyMap (coneShortComplex φ hc).g i ≫
+        (coneShortComplex_shortExact (𝟙 F) hc).δ i j hij := by
+  rw [← homologyZeroIso_hom]
+  rfl
 
 /-- If `G` is acyclic, the isomorphism `homologyIsoOfAcyclic` sends the class of a cycle `z` of
 the cone of `φ : F ⟶ G` in degree `i` to the class of its first component `z ≫ fstX φ i j hij`

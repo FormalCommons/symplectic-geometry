@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Analysis.Complex.SiegelUpperHalfSpace.Orbit
 public import SymplecticGeometry.Geometry.Manifold.Instances.SiegelUpperHalfSpace.Basic
 public import TauCeti.Geometry.Manifold.Instances.SymplecticGroup
-import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
+import TauCeti.Analysis.Calculus.ContDiff.Matrix
 import SymplecticGeometry.Analysis.Matrix.LinftyOpNorm
 import SymplecticGeometry.Analysis.Matrix.Sqrt
 import SymplecticGeometry.Topology.Algebra.Matrix.Complex

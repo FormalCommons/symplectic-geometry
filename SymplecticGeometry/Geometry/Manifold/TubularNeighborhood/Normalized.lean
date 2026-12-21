@@ -801,7 +801,7 @@ theorem exists_isNormalizedTube_subset [I.Boundaryless] [J.Boundaryless] [T2Spac
   let := f.normalSpaceFiberBundle hn hdim
   obtain ⟨W, hWO, Φ, hΦ⟩ := f.exists_diffeomorph_normalBundle_subset (P := P) hdim hO hfO
   exact ⟨W, hWO, _, f.isNormalizedTube_normalFiberDerivDiffeomorph_symm_trans hn hdim Φ
-    (fun _ ↦ Φ.isLocalDiffeomorph_subtypeVal_comp _) (funext hΦ)⟩
+    (fun _ ↦ Φ.isLocalDiffeomorph_subtypeVal_comp _) (funext hΦ.1)⟩
 
 /-- Let `Φ` be a normalized tube of `f`, `x : M`, and `e` the preferred trivialization of the normal
 bundle at `x`. Let `g : P → N` have derivative `A` at `0`, such that the normal class of each

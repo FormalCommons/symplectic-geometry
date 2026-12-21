@@ -785,7 +785,7 @@ theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
     · rw [hs, ((χ.symm.timeSlice s).isLocalDiffeomorph x).mem_criticalPoints_comp_iff (by simp),
         hcrit 1, Diffeotopy.timeSlice_apply]
       refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-      · have hx : x = χ.symm (s, x) := (χ.apply_symm_apply_mk s x).symm.trans (hχZ s _ h)
+      · have hx : x = χ.symm (s, x) := (χ.apply_mk_symm_apply s x).symm.trans (hχZ s _ h)
         rwa [← hx] at h
       · rwa [χ.symm_apply_eq_self_iff.2 (hχZ s x h)]
   · -- The barrier on `C₀ ∪ C₁`.

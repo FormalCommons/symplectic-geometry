@@ -97,7 +97,7 @@ the step of Tau Ceti's
 inside that proof.
 
 The path classes come from Tau Ceti's
-`TauCeti.coe_localOrientationOfOrientedChart_refl_eq_neg_pathPairHom`, the case of the identity
+`TauCeti.coe_realLocalOrientation_eq_neg_pathPairHom`, the case of the identity
 chart of `ℝ`, carried to `X` through the isomorphism of local homology of
 `TauCeti.isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp`.
 
@@ -350,8 +350,9 @@ theorem eq_neg_pathPairHom_of_localHomologyMap_eq_localOrientationOfOrientedChar
   apply (ConcreteCategory.bijective_of_isIso (localHomologyMap _ j hj 1)).1
   rw [hc, map_neg, ← ConcreteCategory.comp_apply, singularHomologyMap_pathPairHom_localHomologyMap]
   -- Tau Ceti states the path class as `(cubeRelClass _ ≫ _).hom (ULift.up 1)`.
-  have h := coe_localOrientationOfOrientedChart_refl_eq_neg_pathPairHom (j.comp τ) h₀ h₁
-  rw [ConcreteCategory.comp_apply, ULift.up_one] at h
+  have h := coe_realLocalOrientation_eq_neg_pathPairHom (j.comp τ) h₀ h₁
+  rw [realLocalOrientation_eq_localOrientationOfOrientedChart, ConcreteCategory.comp_apply,
+    ULift.up_one] at h
   exact h
 
 end TauCeti

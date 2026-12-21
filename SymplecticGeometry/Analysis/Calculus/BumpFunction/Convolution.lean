@@ -13,9 +13,11 @@ public import TauCeti.Analysis.Calculus.BumpFunction.Convolution
 
 If `g` vanishes almost everywhere off a set `K`, then its convolution with a normalized bump of
 outer radius `r` is supported in the closed `r`-thickening of `K`
-(`ContDiffBump.tsupport_normed_convolution_subset_cthickening`). This refines Tau Ceti's
+(`ContDiffBump.tsupport_normed_convolution_subset_cthickening_of_ae`). This refines Tau Ceti's
 `ContDiffBump.tsupport_normed_convolution_subset`, which bounds the support by
-`closedBall 0 r + tsupport g` and so needs `g` to vanish everywhere off `K`.
+`closedBall 0 r + tsupport g` and so needs `g` to vanish everywhere off `K`, and Tau Ceti's
+`ContDiffBump.tsupport_normed_convolution_subset_cthickening`, which takes `K = tsupport g` for
+`g` of compact support.
 -/
 
 public section
@@ -30,7 +32,7 @@ namespace ContDiffBump
 
 /-- If `g` vanishes almost everywhere off a set `K`, then the convolution of `g` with the
 normalized bump `ρ` is supported in the closed `ρ.rOut`-thickening of `K`. -/
-theorem tsupport_normed_convolution_subset_cthickening [μ.IsAddHaarMeasure]
+theorem tsupport_normed_convolution_subset_cthickening_of_ae [μ.IsAddHaarMeasure]
     (ρ : ContDiffBump (0 : E)) {K : Set E} {g : E → F} (hgK : ∀ᵐ x ∂μ, x ∉ K → g x = 0) :
     tsupport (ρ.normed μ ⋆[lsmul ℝ ℝ, μ] g) ⊆ cthickening ρ.rOut K := by
   have hgi : g =ᵐ[μ] K.indicator g := by

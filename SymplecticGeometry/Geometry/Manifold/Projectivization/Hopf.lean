@@ -15,7 +15,7 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import TauCeti.Analysis.InnerProductSpace.Radial.Rescale
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
-import TauCeti.Geometry.Manifold.Instances.Sphere
+import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 
