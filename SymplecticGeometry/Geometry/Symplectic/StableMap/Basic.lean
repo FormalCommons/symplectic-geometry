@@ -142,7 +142,9 @@ in that universe; every curve of the source is isomorphic to one of them.
   `SymplecticGeometry.StableMap.transversePointsEquivOfHom`: invariance under isomorphisms of
   curves and arrows of the map groupoid.
 * `SymplecticGeometry.StableMap.image_transversePoints_of_mem_isotropy`: an automorphism of the
-  curve that intertwines the map keeps the set of points sent into a divisor.
+  curve that intertwines the map keeps the set of points sent into a divisor, and an arrow of the
+  map groupoid carries that set of its source onto that of its target
+  (`SymplecticGeometry.StableMap.image_transversePoints_of_hom`).
 
 ## References
 
@@ -729,6 +731,15 @@ def transversePointsEquivOfHom (f : p ⟶ q) :
     transversePoints p.val D ≃ transversePoints q.val D :=
   (EquivLike.toEquiv (F := AuxiliaryIso 𝓘(ℂ) ∞ p.obj.marking q.obj.marking) f.hom).subtypeEquiv
     fun z ↦ Iff.of_eq (congrArg (· ∈ D.carrier) (AuxiliaryMarkedCurve.val_hom_apply f z).symm)
+
+/-- An arrow `p ⟶ q` of the map groupoid carries the set of points that `p.val` sends into a
+divisor onto the set of points that `q.val` sends into it. -/
+theorem image_transversePoints_of_hom (f : p ⟶ q) :
+    DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ p.obj.marking q.obj.marking) f.hom ''
+      transversePoints p.val D = transversePoints q.val D := by
+  rw [← AuxiliaryMarkedCurve.val_comp_hom f]
+  -- The points that `q.val ∘ f.hom` sends into `D` are the preimage of those of `q.val`.
+  exact Set.image_preimage_eq (transversePoints q.val D) (EquivLike.surjective _)
 
 @[simp]
 theorem coe_transversePointsEquivOfHom_apply (f : p ⟶ q) (z : transversePoints p.val D) :
