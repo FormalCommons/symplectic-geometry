@@ -51,8 +51,6 @@ Then:
 * `TauCeti.FiniteRankBundleCore.isoFiberEquiv_isoOfContinuousEquiv` and
   `TauCeti.FiniteRankBundleCore.isoOfContinuousEquiv_isoFiberEquiv`: the two constructions are
   inverse to each other.
-* `TauCeti.FiniteRankBundleCore.continuous_isoFiberEquiv_const`: an isomorphism from a trivial core
-  carries a constant section to a continuous one;
 * `TauCeti.FiniteRankBundleCore.isoFiberEquiv_apply_eq_smul`: two isomorphisms that differ over a
   point by a scalar have fibrewise equivalences that differ by that scalar there.
 * `TauCeti.FiniteRankBundleCore.fiberMap_trans_trans_symm_hom`: being a scalar multiple of the
@@ -227,16 +225,6 @@ cores is `e`. -/
     isoOfContinuousEquiv (isoFiberEquiv e) (continuous_isoFiberEquiv e) = e := by
   ext x : 2
   simp
-
-/-- An isomorphism `e` from a trivial core carries a constant section `x ↦ v` to a section of `D`
-that is continuous on total spaces. -/
-theorem continuous_isoFiberEquiv_const {n : ℕ} (e : trivial 𝕜 B n ≅ D) (v : Fin n → 𝕜) :
-    Continuous fun x : B ↦
-      TotalSpace.mk' (Fin D.rank → 𝕜) (E := D.core.Fiber) x (isoFiberEquiv e x v) := by
-  have hv : Continuous fun x : B ↦
-      TotalSpace.mk' (Fin (trivial 𝕜 B n).rank → 𝕜) (E := (trivial 𝕜 B n).core.Fiber) x v :=
-    continuous_trivial_iff.2 ⟨continuous_id, continuous_const⟩
-  exact (continuous_isoFiberEquiv e).comp hv
 
 /-- If two isomorphisms `d d' : A ≅ D` differ over `x` by multiplication by `c`, in the sense
 that `d' ≪≫ d.symm` acts on the fibre over `x` as `c` times the identity, then their fibrewise

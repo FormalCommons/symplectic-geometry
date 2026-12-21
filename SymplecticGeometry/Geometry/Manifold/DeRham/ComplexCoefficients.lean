@@ -65,9 +65,8 @@ theorem coe_conj {k : ℕ} (φ : complexClosedForms I M k) :
 
 /-- Conjugating the coefficients twice gives back the closed form. -/
 @[simp]
-theorem conj_conj {k : ℕ} (φ : complexClosedForms I M k) : conj I (conj I φ) = φ := by
-  refine Subtype.ext <| SmoothBundleForm.ext fun x v ↦ ?_
-  simp
+theorem conj_conj {k : ℕ} (φ : complexClosedForms I M k) : conj I (conj I φ) = φ :=
+  Subtype.ext <| by rw [coe_conj, coe_conj, SmoothForm.mapCoeff_conj_mapCoeff_conj]
 
 /-- The real part of the conjugate of a closed complex form is its real part. -/
 @[simp]
