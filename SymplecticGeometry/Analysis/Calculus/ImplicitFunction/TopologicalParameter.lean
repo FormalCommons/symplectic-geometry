@@ -9,8 +9,8 @@ public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Analysis.Normed.Operator.Basic
 public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
-import SymplecticGeometry.Topology.EMetricSpace.Lipschitz
 import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
+import TauCeti.Topology.MetricSpace.Antilipschitz.InverseFamily
 
 /-!
 # The implicit function theorem with a topological parameter
@@ -34,8 +34,8 @@ so it has a unique zero in the ball once it is small at the centre (Tau Ceti's
 Ceti's `ContinuousLinearMap.IsInvertible.exists_eq_zero_perturbation` from one map to a family of
 maps over a topological parameter. The same approximation makes every slice antilipschitz on the
 ball with one constant (Mathlib's `ApproximatesLinearOn.antilipschitzWith`), and the zero `ζ p`
-is a right inverse of the slice at `0`, so `ζ` is continuous by
-`continuousOn_prod_of_antilipschitzWith_of_rightInvOn`.
+is a right inverse of the slice at `0`, so `ζ` is continuous by Tau Ceti's
+`TauCeti.continuousOn_rightInvOn_family_of_antilipschitzWith`.
 
 The smooth implicit function theorems of Mathlib (`ContDiffAt.implicitFunction`) and Tau Ceti
 (`ContDiffAt.exists_contDiffAt_zero_continuation`) need a normed space of parameters and joint
@@ -142,11 +142,11 @@ theorem exists_continuousOn_zero_continuation {f : P × E → G} {f' : P × E �
   refine ⟨V, hV, hp₀V, fun p hp ↦ (hVsub hp).1, ζ, ?_, ?_, fun p hp ↦ hζ p hp⟩
   · exact ((hζ p₀ hp₀V).2.2 x₀ (mem_closedBall_self hr.1.le) hf₀).symm
   · -- `ζ p` is the right inverse of `f (p, ·)` at `0`, with values in the ball.
-    have hcont := continuousOn_prod_of_antilipschitzWith_of_rightInvOn (T := {(0 : G)})
-      (u := fun p _ ↦ ζ p) (fun p hp ↦ (happrox p (hVa p hp)).antilipschitzWith hκN)
-      (fun p hp _ _ ↦ (hζ p hp).1)
-      (fun p hp y hy ↦ by rw [mem_singleton_iff.1 hy]; exact (hζ p hp).2.1)
+    have hcont := TauCeti.continuousOn_rightInvOn_family_of_antilipschitzWith
+      (v := fun x p ↦ f (p, x)) (D := V ×ˢ {(0 : G)}) (T := fun q ↦ ζ q.1)
       (fun v hv p hp ↦ (hgood (hVa p hp) (hball v hv)).2.1.continuousWithinAt)
+      (fun p hp ↦ (happrox p (hVa p hp)).antilipschitzWith hκN) (fun _ hq ↦ hq.1)
+      (fun q hq ↦ ⟨(hζ q.1 hq.1).1, by rw [mem_singleton_iff.1 hq.2]; exact (hζ q.1 hq.1).2.1⟩)
     exact hcont.comp (continuous_id.prodMk continuous_const).continuousOn
       fun p hp ↦ ⟨hp, rfl⟩
 
