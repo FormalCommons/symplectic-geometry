@@ -111,7 +111,7 @@ are composed with the identification `TopCat.Sheaf.pushforwardObjObjIso` in the 
 them, and `pullbackIso` reads `pullbackAction` through `TopCat.Sheaf.pushforwardObjIso`; then
 every statement and every goal of the proofs typechecks without unfolding. The morphisms of
 sheaves between pushforwards that the proofs compare with `pullbackAction` are composites of
-`TopCat.Sheaf.pushforwardId` and of components of `TopCat.Sheaf.pushforwardEq` and
+components of `TopCat.Sheaf.pushforwardId`, `TopCat.Sheaf.pushforwardEq` and
 `TopCat.Sheaf.pushforwardComp`, whose components are stated through the same identification.
 
 `EquivariantStructure.invariantSubmodule` is a submodule of the sections of `F` over `p⁻¹ U`
@@ -771,16 +771,16 @@ theorem pullbackAction_hom_app_of_eq_one (hf : ∀ g x, f (σ g x) = ρ g (f x))
   subst hg
   -- the restriction along `σ(1)⁻¹ W = W`, as a morphism of sheaves
   have hβ_app (W : Opens X) :
-      ((Sheaf.pushforwardId ((Sheaf.pullback A f).obj F)).inv ≫
+      ((Sheaf.pushforwardId A).inv.app ((Sheaf.pullback A f).obj F) ≫
           (Sheaf.pushforwardEq A (actionHom_one σ).symm).hom.app _).hom.app (op W) ≫
         (Sheaf.pushforwardObjObjIso (actionHom σ 1) _ W).hom =
       ((Sheaf.pullback A f).obj F).obj.map
         (eqToHom (congrArg op (map_actionHom_one_obj σ W).symm)) := by
     rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc,
       Sheaf.pushforwardEq_hom_app_hom_app_comp_pushforwardObjObjIso_hom,
-      Sheaf.pushforwardId_inv_hom_app_comp_pushforwardObjObjIso_hom_assoc, ← Functor.map_comp,
+      Sheaf.pushforwardId_inv_app_hom_app_comp_pushforwardObjObjIso_hom_assoc, ← Functor.map_comp,
       eqToHom_trans]
-  have hβ : e.pullbackAction f hf 1 = (Sheaf.pushforwardId _).inv ≫
+  have hβ : e.pullbackAction f hf 1 = (Sheaf.pushforwardId A).inv.app _ ≫
       (Sheaf.pushforwardEq A (actionHom_one σ).symm).hom.app _ := by
     refine Sheaf.pullback_hom_ext f (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
     rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,

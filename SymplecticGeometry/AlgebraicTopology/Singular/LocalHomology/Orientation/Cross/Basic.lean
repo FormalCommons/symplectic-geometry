@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
+public import SymplecticGeometry.Data.Set.Prod
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Prod
@@ -297,11 +298,7 @@ theorem localHomologyMap_tensorHom_localHomologyMap_localHomologyCrossAt (f : C(
         localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) g hg q) ≫
         localHomologyCrossAt x' y' p q n h =
       localHomologyCrossAt x y p q n h ≫ localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
-        (f.prodMap g) (by
-          rintro ⟨a, b⟩ hab
-          simp only [mem_preimage, ContinuousMap.prodMap_apply, Prod.map, mem_singleton_iff,
-            Prod.mk.injEq] at hab
-          exact Prod.ext (hf hab.1) (hg hab.2)) n := by
+        (f.prodMap g) (preimage_prodMap_singleton_subset hf hg) n := by
   subst h
   rw [localHomologyCrossAt_eq_localHomologyCross_comp_localHomologyRestriction,
     localHomologyCrossAt_eq_localHomologyCross_comp_localHomologyRestriction]
