@@ -330,11 +330,18 @@ theorem affineSingularSimplexOn_def (c : RealizationCell K n)
 
 /-- The continuous map that the affine singular simplex of `c` in `S` stands for is the affine map
 of `c` with codomain restricted to `S`. -/
+@[simp]
 theorem toSSetObjEquiv_affineSingularSimplexOn (c : RealizationCell K n)
     (hS : ∀ w, c.affineSimplexMap w ∈ S) :
-    (TopCat.of S).toSSetObjEquiv _ (c.affineSingularSimplexOn hS) =
+    dsimp% (TopCat.of S).toSSetObjEquiv _ (c.affineSingularSimplexOn hS) =
       c.affineSimplexMap.codRestrict S hS := by
   rw [affineSingularSimplexOn_def, Equiv.apply_symm_apply]
+
+-- `simp` uses the lemma above.
+example (c : RealizationCell K n) (hS : ∀ w, c.affineSimplexMap w ∈ S) :
+    (TopCat.of S).toSSetObjEquiv _ (c.affineSingularSimplexOn hS) =
+      c.affineSimplexMap.codRestrict S hS := by
+  simp
 
 /-- The `j`-th face of the affine singular simplex of a cell `c` in `S` is the affine singular
 simplex of the face `c.face j` in `S`. -/
