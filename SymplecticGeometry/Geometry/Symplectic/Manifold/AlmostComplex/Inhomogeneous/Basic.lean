@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
+import SymplecticGeometry.Topology.VectorBundle.Basic
 
 /-!
 # Domain-dependent hom sections along a moving base point
@@ -114,13 +115,12 @@ theorem contMDiffOn_continuousLinearMapAt_comp_tangentHom
     (contMDiffAt_const.prodMk contMDiffAt_id) hD hy).clm_comp
       (contMDiffAt_const (M' := EP →L[ℝ] EP) (c := Tx.continuousLinearMapAt ℝ x))
   refine (h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y' ↦ ?_)).contMDiffWithinAt
-  ext v
   -- The identity, after the inverse of the trivialization at `x`, undoes the trivialization.
-  have hT : (ContinuousLinearMap.id ℝ (TangentSpace IP x) ∘L Tx.symmL ℝ x)
-      (Tx.continuousLinearMapAt ℝ x v) = v := by
-    rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply,
-      Tx.symmL_continuousLinearMapAt (R := ℝ) (FiberBundle.mem_baseSet_trivializationAt' x) v]
-  exact congrArg _ hT.symm
+  simp only [id_eq, ContinuousLinearMap.id_comp]
+  -- `exact` rather than `rw`: the lemma matches the right side only up to the association of the
+  -- compositions and to the first factor of `(x, y')`, which is `x` by definition.
+  exact (Tx.comp_symmL_comp_continuousLinearMapAt
+    (FiberBundle.mem_baseSet_trivializationAt' x) _).symm
 
 end TauCeti.DomainDependentHomSection
 

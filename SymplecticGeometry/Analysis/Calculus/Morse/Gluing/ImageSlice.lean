@@ -296,7 +296,7 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
     ((div_le_self (by positivity) (by simp)).trans (min_le_right _ _))
   -- At `p₀` the maps `h p₀` vanish on the ball of radius `R`.
   have hh0 : p₀ ∈ A → ∀ u ∈ closedBall u₀ R, h p₀ u = 0 := fun hp₀ _ hu ↦
-    norm_eq_zero.1 (hh.norm_apply_eq_zero (pure_le_nhdsWithin hp₀) (mem_univ ()) hu)
+    hh.apply_eq_zero (pure_le_nhdsWithin hp₀) (mem_univ ()) hu
   have hγu' : ∀ p ∈ U ∩ A, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ Eₛ' Eᵤ')) (ρ₁ * δ₁),
       ∀ u ∈ closedBall u₀ ρ, (Ψ (h p u, u)).1 - s₀ - s ∈ C →
         (Ψ (h p u, u)).2 ∈ closedBall 0 (ρ₁ * δ₁) →
