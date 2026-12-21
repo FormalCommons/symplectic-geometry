@@ -10,6 +10,7 @@ public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.RegularValue
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.ExtChartAt
 import TauCeti.Geometry.Manifold.ExtChartAt
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
@@ -385,20 +386,13 @@ theorem isSmoothEmbedding_chartSphereFamily_fst [FiniteDimensional ℝ E] {m : W
       (contMDiffAt_id.prodMk contMDiffAt_const)
   refine ⟨hG.isImmersion_of_injective_mfderiv hm fun y ↦
     injective_mfderiv_chartSphereFamily_fst hA hr y s (hs y), ?_⟩
-  -- The sphere read in the chart is a closed embedding into `E`, and the family takes its values
-  -- in the source of the chart, on which the chart is continuous.
-  have hsrc : ∀ y, chartSphereFamily I x A r U (y, s) ∈ (extChartAt I x).source := fun y ↦
-    (extChartAt I x).map_target (hs y)
+  -- The sphere read in the chart is a closed embedding into `E` with values in the chart's target,
+  -- on which the inverse chart is an embedding.
   have hcoord : Continuous fun y ↦ chartSphereCoord I x A r y s :=
     (contMDiff_chartSphereCoord (I := I) (x := x) (A := A) (r := r) (U := U)
       (m := 0)).continuous.comp (continuous_id.prodMk continuous_const)
-  have hemb : Topology.IsEmbedding fun y ↦ chartSphereCoord I x A r y s :=
-    (hcoord.isClosedEmbedding (injective_chartSphereCoord hA hr s)).isEmbedding
-  have hcomp : (extChartAt I x).source.domRestrict (extChartAt I x) ∘
-      (fun y ↦ ⟨chartSphereFamily I x A r U (y, s), hsrc y⟩) =
-        fun y ↦ chartSphereCoord I x A r y s :=
-    funext fun y ↦ extChartAt_chartSphereFamily (p := (y, s)) (hs y)
-  exact Topology.IsEmbedding.subtypeVal.comp ((hcomp ▸ hemb).of_comp
-    (hG.continuous.subtype_mk hsrc) (continuousOn_extChartAt x).domRestrict)
+  let P : TopologicalSpace.Opens E := ⟨_, isOpen_extChartAt_target (I := I) x⟩
+  exact (isSmoothEmbedding_extChartAt_symm (n := m) x (P := P) subset_rfl).isEmbedding.comp
+    ((hcoord.isClosedEmbedding (injective_chartSphereCoord hA hr s)).isEmbedding.codRestrict P hs)
 
 end SymplecticGeometry
