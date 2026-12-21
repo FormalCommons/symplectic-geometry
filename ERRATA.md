@@ -3326,8 +3326,13 @@ Palais1960.
   and 1 and the finiteness of the automorphisms of a compact Riemann
   surface (Hurwitz) in higher genus. Tau Ceti has uniformization in
   genus 0 and 1 and the finiteness of the automorphisms of a torus that
-  fix a nonempty set, but not the equivalence for nodal curves with
-  components of genus 1, nor Hurwitz finiteness in genus at least 2. So
+  fix a nonempty set, and it reduces the finiteness for a nodal curve
+  to its components (`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff`)
+  and proves the equivalence for curves whose components are all tori
+  (`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_forall_specialPoints_nonempty_of_complexTorus`).
+  Neither Tau Ceti nor the library has the equivalence for curves that
+  mix components of genus 0 and 1, or Hurwitz finiteness in genus at
+  least 2. So
   the library proves the equivalence for curves whose components all
   have genus 0,
   and the finiteness of the automorphisms of every stable curve under

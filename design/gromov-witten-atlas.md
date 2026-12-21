@@ -561,10 +561,12 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   equivalence of the two needs analytic input, uniformization in genus
   0 and 1 and the Hurwitz finiteness theorem in higher genus. Tau Ceti
   has uniformization in genus 0 and 1 and the finiteness of the
-  automorphisms of a torus that fix a nonempty set, and the library has
-  the equivalence for curves whose components all have genus 0. Neither
-  has it for nodal curves with components of genus 1, nor Hurwitz
-  finiteness in genus at least 2. In general,
+  automorphisms of a torus that fix a nonempty set, the reduction of
+  the finiteness for a nodal curve to its components, and the
+  equivalence for curves whose components are all tori; the library has
+  it for curves whose components all have genus 0. Neither has it for
+  curves that mix components of genus 0 and 1, nor Hurwitz finiteness
+  in genus at least 2. In general,
   finiteness of the automorphisms of a stable curve follows from
   `DeligneMumfordHypothesis g n`: the curve is a fibre of a chart, whose
   finite group has its automorphisms as stabilizer.
