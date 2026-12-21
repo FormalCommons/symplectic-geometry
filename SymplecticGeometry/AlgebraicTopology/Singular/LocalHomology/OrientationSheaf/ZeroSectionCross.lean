@@ -412,9 +412,12 @@ private theorem stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_orientati
   rw [orientationKSheafStalkIso_def, Iso.trans_hom, eqToIso.hom,
     orientationLineCrossKSheafIso_hom_hom, NatTrans.comp_app, eqToHom_app,
     TopCat.KSheaf.eqToHom_pullback_obj_obj_obj_singleton, Category.assoc]
-  -- the two sides differ by the `eqToHom` of `TopCat.KSheaf.compose_obj_obj_obj`, an equality
-  -- that holds by definition, and in their bracketing next to it
-  rfl
+  -- The two sides are `a ≫ b ≫ e ≫ φ ≫ g` and `a ≫ b ≫ (e ≫ φ) ≫ eqToHom _ ≫ g`, where the
+  -- `eqToHom` is that of `TopCat.KSheaf.compose_obj_obj_obj`, an equality that holds by
+  -- definition: they differ by `Category.assoc`, and by `Category.id_comp` for that `eqToHom`.
+  -- `simp only [eqToHom_refl]` does not apply, since the middle objects agree only by unfolding.
+  exact whisker_eq _ (whisker_eq _ ((Category.assoc _ _ _).trans
+    (whisker_eq _ (whisker_eq _ (Category.id_comp _)))).symm)
 
 /-- **The stalks of `orientationLineCrossSheafIso`, elementwise.** At a point `y`, read the stalk
 of the twist `Hom_k(L, z^* P)` as `Hom_k(L, (z^* P)_y)` (`TopCat.Presheaf.stalkCompIso`), the stalk
