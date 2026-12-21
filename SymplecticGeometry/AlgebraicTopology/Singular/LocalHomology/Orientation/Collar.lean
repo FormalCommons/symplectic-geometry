@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Orientation
+public import SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Orientation
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Suspension
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Boundary.FundamentalClass
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.Smooth

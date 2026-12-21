@@ -9,7 +9,6 @@ public import TauCeti.Geometry.Manifold.Boundary.Collar.Orientation
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Interior
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
-public import SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Orientation
 
 /-!
 # The orientation sign of a smooth collar
@@ -25,13 +24,8 @@ for `n` odd and reverses it for `n` even
 as the orientation sign `(-1) ^ (n + 1)`, and carries it to the collar on positive depth between
 the boundaryless models.
 
-The library's orientation `SymplecticGeometry.EuclideanHalfSpace.normalIioOpensOrientation ε` of
-`[0, ε)` is Tau Ceti's at `ε = 1` (`normalIioOpensOrientation_one`).
-
 ## Main results
 
-* `SymplecticGeometry.EuclideanHalfSpace.normalIioOpensOrientation_one`: the library's standard
-  orientation of `[0, 1)` is `TauCeti.normalIioOrientation`.
 * `TauCeti.SmoothCollar.orientationSign_eq_neg_one_pow`: the orientation sign of a collar is
   `(-1) ^ (n + 1)`.
 * `TauCeti.SmoothCollar.orientationSign_interiorMap`: the collar on positive depth, as a map
@@ -55,17 +49,11 @@ noncomputable section
 open Set Function Topology Filter
 open scoped Manifold ContDiff
 
-/-- The library's standard orientation of `[0, ε)`, at `ε = 1`, is Tau Ceti's standard orientation
-of the depth parameter of a collar. -/
-theorem SymplecticGeometry.EuclideanHalfSpace.normalIioOpensOrientation_one :
-    normalIioOpensOrientation 1 = TauCeti.normalIioOrientation := by
-  rw [normalIioOpensOrientation_def, halfLineOrientation_def, TauCeti.normalIioOrientation_def]
-
 namespace TauCeti
 
 namespace SmoothCollar
 
-open _root_.TauCeti.EuclideanHalfSpace SymplecticGeometry.EuclideanHalfSpace
+open _root_.TauCeti.EuclideanHalfSpace
 
 variable {n : ℕ} {k : WithTop ℕ∞} {M : Type*} [TopologicalSpace M]
   [ChartedSpace (EuclideanHalfSpace (n + 1)) M] (c : SmoothCollar n k M)

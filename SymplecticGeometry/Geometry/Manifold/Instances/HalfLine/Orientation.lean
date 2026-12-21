@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Local
+public import TauCeti.Geometry.Manifold.Boundary.Collar.Orientation
 public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.Orientation.OpenSubset
 
@@ -35,6 +36,9 @@ restriction of this orientation carried to Tau Ceti's charted interior
 
 ## Main results
 
+* `SymplecticGeometry.EuclideanHalfSpace.normalIioOpensOrientation_one`: at `ε = 1`, the
+  orientation of `[0, ε)` is Tau Ceti's standard orientation `TauCeti.normalIioOrientation` of
+  the depth parameter of a collar.
 * `SymplecticGeometry.EuclideanHalfSpace.isOrientationPreservingAt_val_zero`: the coordinate of
   the half-line preserves orientation, to the standard orientation of `ℝ`.
 * `SymplecticGeometry.EuclideanHalfSpace.isOrientationPreservingAt_normalIioOpens_val_zero`: the
@@ -114,6 +118,12 @@ noncomputable def normalIioOpensOrientation (ε : ℝ) :
 theorem normalIioOpensOrientation_def (ε : ℝ) :
     normalIioOpensOrientation ε = halfLineOrientation.restrict (normalIioOpens ε) :=
   (rfl)
+
+/-- The standard orientation of `[0, ε)`, at `ε = 1`, is Tau Ceti's standard orientation of the
+depth parameter of a collar. -/
+theorem normalIioOpensOrientation_one :
+    normalIioOpensOrientation 1 = TauCeti.normalIioOrientation := by
+  rw [normalIioOpensOrientation_def, halfLineOrientation_def, TauCeti.normalIioOrientation_def]
 
 /-- At every point, the standard orientation of `[0, ε)` is that of the standard basis. -/
 @[simp]
