@@ -5,8 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Algebra.Homology.ShortComplex.HomologicalComplex
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.AffineSingularChain
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.RelativeClass
+public import TauCeti.Algebra.Homology.ComplexShape.Basic
 public import TauCeti.AlgebraicTopology.Cellular.Map
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Map
 
@@ -225,8 +227,7 @@ theorem cellularDifferential_affineCellularClass (c : RealizationCell K (n + 1))
         (c.affineCellularClass R) =
       ∑ j : Fin (n + 2), (-1 : ℤ) ^ (j : ℕ) • (c.face j).affineCellularClass R := by
   let := realizationCWComplex K
-  have hn : (ComplexShape.down ℕ).next n = n - 1 := by
-    cases n <;> simp [ChainComplex.next_nat_zero, ChainComplex.next_nat_succ]
+  have hn : (ComplexShape.down ℕ).next n = n - 1 := ChainComplex.next_nat n
   -- The connecting morphism of the pair `(|K|ⁿ⁺¹, |K|ⁿ)` sends the relative class of the simplex
   -- to the class of the alternating sum of its faces in `|K|ⁿ`.
   have hδ := SSetPair.relClass_homologyδ_assoc (ModuleCat.of R R)
@@ -256,11 +257,15 @@ theorem cellularDifferential_affineCellularClass (c : RealizationCell K (n + 1))
           ((skeletonPair (univ : Set (Realization K)) n).singularChainComplexπ
             (ModuleCat.of R R)).f n)
         (n - 1) hn ((c.face j).skeletonAffineSingularSimplex_cycle R) := by
-    rw [← cancel_mono (HomologicalComplex.iCycles _ _)]
-    simp only [HomologicalComplex.liftCycles_i, Preadditive.sum_comp, Preadditive.zsmul_comp]
+    simp only [Preadditive.sum_comp, Preadditive.zsmul_comp]
+    rw [HomologicalComplex.liftCycles_sum _ _ _ _ _ _ fun j ↦ by
+      rw [Preadditive.zsmul_comp]
+      exact (congrArg _ ((c.face j).skeletonAffineSingularSimplex_cycle R)).trans (smul_zero _)]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
     -- The two sides differ only in writing the ambient space of the pair `(|K|ⁿ, |K|ⁿ⁻¹)`, as
     -- `(toSSetPair.obj _).right` and as `toSSet.obj _`, equal by `TopPair.toSSetPair_obj_right`.
-    rfl
+    exact HomologicalComplex.liftCycles_zsmul _ _ _ _ _ _
+      ((c.face j).skeletonAffineSingularSimplex_cycle R)
   rw [affineCellularClass_eq_relClass, cellularDifferential_eq_skeletonPairδ_comp_skeletonPairπ,
     ← ModuleCat.comp_apply]
   refine (congrArg (fun f ↦ ModuleCat.Hom.hom f (1 : R)) hδ).trans ?_
