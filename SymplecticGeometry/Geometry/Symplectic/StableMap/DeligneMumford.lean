@@ -412,25 +412,6 @@ theorem contMDiffAt_normalizationLift_iso (w : c.Unfolding b) {z : Σ i, (c.fibr
     (prod_mem_nhds Filter.univ_mem
       ((flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl.mem_nhds hz))
 
-/-- **The differential of the lift along an unfolding depends smoothly on the marks**: for a
-point `z` of the normalization of the curve over `b`, not a flag point, the differential at `z`
-of `z' ↦ c.normalizationLift (w.base y) ((w.iso y).toIso z')`, read in the tangent coordinates
-of the normalization at `z` and of the smooth locus at the image of `z` for `y₀`
-(`inTangentCoordinates`), is smooth in the position `y` of the marks at `y₀`. This follows from
-the joint smoothness `Unfolding.contMDiffOn_normalizationLift_iso` by `ContMDiffAt.mfderiv`. -/
-theorem contMDiffAt_inTangentCoordinates_mfderiv_normalizationLift_iso (w : c.Unfolding b)
-    {z : Σ i, (c.fibre b).X i} (hz : z ∉ flagPointSet (c.fibre b).data) (y₀ : w.U) :
-    ContMDiffAt (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))
-      𝓘(ℝ, ℂ →L[ℝ] CurveChartModel g n r × ℂ) ∞
-      (inTangentCoordinates 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (fun _ ↦ z)
-        (fun y ↦ c.normalizationLift (w.base y) ((w.iso y).toIso z))
-        (fun y ↦ mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
-          (fun z' ↦ c.normalizationLift (w.base y) ((w.iso y).toIso z')) z) y₀) y₀ :=
-  ContMDiffAt.mfderiv (m := ∞) (n := ∞)
-    (fun (y : w.U) (z' : Σ i, (c.fibre b).X i) ↦
-      c.normalizationLift (w.base y) ((w.iso y).toIso z')) (fun _ ↦ z)
-    (w.contMDiffAt_normalizationLift_iso hz y₀) contMDiffAt_const (by simp)
-
 /-- **The differential of the lift along an unfolding depends smoothly on the marks and the
 point**: for a point `z₀` of the normalization of the curve over `b`, not a flag point, the
 differential at `z` of `z' ↦ c.normalizationLift (w.base y) ((w.iso y).toIso z')`, read in the
@@ -453,6 +434,24 @@ theorem contMDiffAt_prod_inTangentCoordinates_mfderiv_normalizationLift_iso (w :
       c.normalizationLift (w.base p.1) ((w.iso p.1).toIso z')) Prod.snd
     ((w.contMDiffAt_normalizationLift_iso hz y₀).comp ((y₀, z₀), z₀)
       (contMDiffAt_fst.fst.prodMk contMDiffAt_snd)) contMDiffAt_snd (by simp)
+
+/-- **The differential of the lift along an unfolding depends smoothly on the marks**: for a
+point `z` of the normalization of the curve over `b`, not a flag point, the differential at `z`
+of `z' ↦ c.normalizationLift (w.base y) ((w.iso y).toIso z')`, read in the tangent coordinates
+of the normalization at `z` and of the smooth locus at the image of `z` for `y₀`
+(`inTangentCoordinates`), is smooth in the position `y` of the marks at `y₀`. This is
+`Unfolding.contMDiffAt_prod_inTangentCoordinates_mfderiv_normalizationLift_iso`, where `z` moves
+as well, along `y ↦ (y, z)`. -/
+theorem contMDiffAt_inTangentCoordinates_mfderiv_normalizationLift_iso (w : c.Unfolding b)
+    {z : Σ i, (c.fibre b).X i} (hz : z ∉ flagPointSet (c.fibre b).data) (y₀ : w.U) :
+    ContMDiffAt (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))
+      𝓘(ℝ, ℂ →L[ℝ] CurveChartModel g n r × ℂ) ∞
+      (inTangentCoordinates 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (fun _ ↦ z)
+        (fun y ↦ c.normalizationLift (w.base y) ((w.iso y).toIso z))
+        (fun y ↦ mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+          (fun z' ↦ c.normalizationLift (w.base y) ((w.iso y).toIso z')) z) y₀) y₀ :=
+  (w.contMDiffAt_prod_inTangentCoordinates_mfderiv_normalizationLift_iso hz y₀).comp y₀
+    (contMDiffAt_id.prodMk contMDiffAt_const)
 
 end Unfolding
 
