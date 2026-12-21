@@ -14,7 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Displacement
 
 Let `c` be a critical point of a `C²` function `f` on a compact manifold with a Riemannian metric,
 and read the negative gradient flow `φ` on `Eₛ × Eᵤ` in a box chart `B` at `c`, through
-`(x, y) ↦ B.q.symm (x + y)` (`SymplecticGeometry.NegGradientBoxChart.addL`). Let `Φ` be a box
+`(x, y) ↦ B.q.symm (x + y)` (`SymplecticGeometry.NegGradientBoxChart.read`). Let `Φ` be a box
 semiflow on a small box of `Eₛ × Eᵤ` whose time-`h` maps, `h ∈ [0, 1]`, are those of `φ` read in
 the chart, with the forward box estimates of the continuous-time λ-lemma, such as the semiflow
 of `SymplecticGeometry.exists_flowBoxEstimates_comp_negGradientFlow_comp_symm`. For entrance discs
@@ -122,7 +122,8 @@ theorem exists_forall_lipschitzOnWith_levelCrossingTimes (a a' : ℝ) :
 a critical point of `f`, `B` a box chart at `c` with chart `q = B.q`, `Eₛ = B.stable`,
 `Eᵤ = B.unstable`, and `φ` the negative gradient flow. On every small box of radius `δ`, let
 `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` be a box semiflow whose time-`h` maps, `h ∈ [0, 1]`, are those of `φ`
-read in the chart through `(x, y) ↦ x + y` (`B.addL`), continuous in the time on `[0, 1]`, with
+read in the chart through `B.addL`, `B.addL (Φ h x) = q (φ h (B.read x))`, continuous in the time
+on `[0, 1]`, with
 the forward box estimates of slope bound `L` and the time-one slab estimates, under the
 inequalities on their constants of
 `SymplecticGeometry.exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs`.
@@ -132,23 +133,21 @@ let `γ p` be an `L`-Lipschitz map on the ball of radius `ρ₀` of `Eᵤ` and `
 map on the ball of radius `ρ₀'` of `Eₛ`, both with values in the ball of radius `δ` and
 continuous in `p` at each point: the entrance disc `{(γ p w, w)}` and the exit disc
 `{(z, η p z)}`. Let `a` and `a'` be levels such that, for every `p ∈ Q`, the ends
-`q.symm (γ p 0)` and `q.symm (η p 0)` of the broken pair are not critical points of `f` and their
-orbits meet the level `{f = a}` and the level `{f = a'}` respectively, and write
+`B.read (γ p 0, 0)` and `B.read (0, η p 0)` of the broken pair are not critical points of `f` and
+their orbits meet the level `{f = a}` and the level `{f = a'}` respectively, and write
 `ℓ = Flow.levelCrossingTime φ f a` and `ℓ' = Flow.levelCrossingTime φ f a'`. Then for every
 `θ > 0` there is `T₀` such that for every `p ∈ Q`, all box times `s, t ≥ T₀`, every glued pair
 `x` of `p` of box time `s` and every glued pair `y` of `p` of box time `t`
 (`SymplecticGeometry.boxGluingPairs`), the times
-`T(s) = s + ℓ' (q.symm (x.2.1 + x.2.2)) - ℓ (q.symm (x.1.1 + x.1.2))` and
-`T(t) = t + ℓ' (q.symm (y.2.1 + y.2.2)) - ℓ (q.symm (y.1.1 + y.1.2))` satisfy
+`T(s) = s + ℓ' (B.read x.2) - ℓ (B.read x.1)` and `T(t) = t + ℓ' (B.read y.2) - ℓ (B.read y.1)`
+satisfy
 `|T(t) - T(s) - (t - s)| ≤ θ * |t - s|`. -/
 theorem eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs
     (hc : c ∈ criticalPoints 𝓘(ℝ, E) f) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ᶠ δ in 𝓝[>] 0, ∀ Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable,
       (∀ h ∈ Icc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
-        ((Φ h x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ h x).2 =
-          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
-            ((B.q ∘ negGradientFlow g hf h ∘ B.q.symm) (B.addL x))) →
+        B.addL (Φ h x) = B.q (negGradientFlow g hf h (B.read x))) →
       IsBoxSemiflow Φ δ →
       (∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
         ContinuousOn (fun t ↦ Φ t x) (Icc 0 1)) →
@@ -211,11 +210,11 @@ estimates (`SymplecticGeometry.BoxEstimates`) with `k < 1 < m` and `m + ε ≤ �
 `γ p` be an `L`-Lipschitz map on the ball of radius `ρ₀` of `Eᵤ` and `η p` an `S'`-Lipschitz map
 on the ball of radius `ρ₀'` of `Eₛ`, both with values in the ball of radius `δ`, such that
 `γ p 0` and `η p 0` are continuous in `p` on `Q`. Let `a` and `a'` be levels such that, for
-every `p ∈ Q`, the ends `q.symm (γ p 0)` and `q.symm (η p 0)` of the broken pair are not
+every `p ∈ Q`, the ends `B.read (γ p 0, 0)` and `B.read (0, η p 0)` of the broken pair are not
 critical points of `f` and their orbits meet the level `{f = a}` and the level `{f = a'}`
 respectively, and write `ℓ = Flow.levelCrossingTime φ f a` and
 `ℓ' = Flow.levelCrossingTime φ f a'`. Then there are `T₁` and `R` such that
-`κ x = ℓ' (q.symm (x.2.1 + x.2.2)) - ℓ (q.symm (x.1.1 + x.1.2))` is continuous on the glued pairs
+`κ x = ℓ' (B.read x.2) - ℓ (B.read x.1)` is continuous on the glued pairs
 of all `p ∈ Q` of box time at least `T₁` (`SymplecticGeometry.boxGluingPairs`), and
 `|κ x| ≤ R` there.
 
