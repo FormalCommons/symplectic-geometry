@@ -117,10 +117,8 @@ theorem Hom.locallyConstantModuleCatSheafPullbackIso_hom_hom_app_pullbackPushfor
           (locallyConstantModuleCatSheafObjEquiv Y k M (op V) g)) =
       locallyConstantModuleCatSheafObjEquiv X k M (op ((Opens.map f).obj V))
         (g.comap (f.hom.restrictPreimage V)) := by
-  have h := congrArg (fun φ ↦ φ.app (op V))
-    (Sheaf.pullbackPushforwardUnit_comp_homEquiv_symm f (f.locallyConstantModuleCatComap k M))
-  simp only [NatTrans.comp_app, Presheaf.pushforward_map_app] at h
-  rw [locallyConstantModuleCatSheafPullbackIso_hom, ← ConcreteCategory.comp_apply, h]
+  rw [locallyConstantModuleCatSheafPullbackIso_hom,
+    Sheaf.pullbackPushforwardUnit_app_comp_homEquiv_symm_app_apply]
   exact locallyConstantModuleCatComap_hom_app_objEquiv k M f (op V) g
 
 /-- On the stalks at `x`, the isomorphism `f.locallyConstantModuleCatSheafPullbackIso k M` is

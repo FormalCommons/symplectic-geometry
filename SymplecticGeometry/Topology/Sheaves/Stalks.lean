@@ -321,6 +321,20 @@ theorem pullbackPushforwardUnit_comp_homEquiv_symm (f : X ⟶ Y) {F : Y.Sheaf A}
   rw [pullbackPushforwardUnit_def]
   exact h
 
+/-- `pullbackPushforwardUnit_comp_homEquiv_symm` on sections: for a morphism of sheaves
+`g : F ⟶ f_* G` and an open `U` of `Y`, the unit of `F` over `U` followed by the component over
+`f⁻¹ U` of the morphism `f^* F ⟶ G` that the adjunction
+`TopCat.Sheaf.pullbackPushforwardAdjunction` gives for `g` is the component of `g` over `U`. -/
+@[reassoc, elementwise]
+theorem pullbackPushforwardUnit_app_comp_homEquiv_symm_app (f : X ⟶ Y) {F : Y.Sheaf A}
+    {G : X.Sheaf A} (g : F ⟶ (pushforward A f).obj G) (U : Opens Y) :
+    (pullbackPushforwardUnit f F).app (op U) ≫
+        (((pullbackPushforwardAdjunction A f).homEquiv F G).symm g).hom.app
+          (op ((Opens.map f).obj U)) =
+      g.hom.app (op U) := by
+  simpa only [NatTrans.comp_app, Presheaf.pushforward_map_app] using
+    NatTrans.congr_app (pullbackPushforwardUnit_comp_homEquiv_symm f g) (op U)
+
 /-- Morphisms out of the sheaf pullback `f^* F` are determined by their composites with the unit
 `F ⟶ f_* f^* F`: two morphisms `f^* F ⟶ H` whose pushforwards agree after
 `pullbackPushforwardUnit` are equal. -/
@@ -597,9 +611,8 @@ theorem stalkFunctor_map_homEquiv_symm_eq_stalkPushforward (f : X ⟶ Y) {F : Y.
         G.presheaf.stalkPushforward A f x := by
   rw [← cancel_epi (stalkPullbackIso f F x).inv, Iso.inv_hom_id_assoc]
   refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
-  have h := congrArg (fun φ ↦ φ.app (op U)) (pullbackPushforwardUnit_comp_homEquiv_symm f g)
-  simp only [NatTrans.comp_app, Presheaf.pushforward_map_app] at h
-  rw [germ_stalkPullbackIso_inv_assoc, Presheaf.stalkFunctor_map_germ, reassoc_of% h]
+  rw [germ_stalkPullbackIso_inv_assoc, Presheaf.stalkFunctor_map_germ,
+    pullbackPushforwardUnit_app_comp_homEquiv_symm_app_assoc]
   refine Eq.trans ?_ (Presheaf.stalkFunctor_map_germ_assoc _ _ _ _ _).symm
   exact whisker_eq _ (Presheaf.stalkPushforward_germ A f G.presheaf U x hx).symm
 
