@@ -10,11 +10,12 @@ import TauCeti.Analysis.Calculus.ContDiff.FTaylorSeries
 import TauCeti.Analysis.Calculus.ContDiff.TendstoAt
 import TauCeti.Analysis.Calculus.Equicontinuity
 import TauCeti.Analysis.Calculus.FDeriv.Comp
-import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 import TauCeti.Analysis.Complex.CauchyRiemann.Weak.Bootstrap
 import TauCeti.Analysis.Complex.CauchyRiemann.Weak.Compactness.Uniform
 import TauCeti.Analysis.Hofer
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
+import TauCeti.Topology.Order.Compact
+import SymplecticGeometry.Analysis.Calculus.ContDiff.TendstoAt
 
 /-!
 # Derivative bounds for converging solutions of the Cauchy–Riemann equation
@@ -40,12 +41,21 @@ gives centres `c n → z₀` and scales `ε n → 0` for which the rescaled maps
 `w ↦ u n (c n + ε n w)` have derivative of norm `1` at `0` and of norm at most `2` on the unit
 disc. They solve the equation for the rescaled structures `J n (c n + ε n w, x)`, which converge
 in `C¹` on compact sets to the structure `J₀ (z₀, x)` frozen at `z₀`
-(`TauCeti.TendstoContDiffAt.comp`), and they converge uniformly on the unit disc to the constant
-`v z₀`, where `v` is the limit of the `u n`
-(`TendstoLocallyUniformlyOn.tendstoUniformlyOn_comp_add_smul`). The compactness theorem
-`TauCeti.exists_subseq_tendstoLocallyUniformlyOn_of_isWeakCauchyRiemannOn_of_norm_fderiv_le`
-then gives a subsequence converging in `C¹` on the unit disc, necessarily to that constant, whose
-derivative at `0` vanishes; but the derivatives of the rescaled maps at `0` have norm `1`.
+(`TauCeti.TendstoContDiffAt.comp_add_smul_prod`), and they converge uniformly on the unit disc
+to the constant `v z₀`, where `v` is the limit of the `u n`
+(`TendstoLocallyUniformlyOn.tendstoUniformlyOn_comp_add_smul`). By
+`TauCeti.forall_le_tendstoLocallyUniformlyOn_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn`
+they then converge in `C¹` on the unit disc to that constant, so their derivatives at `0` tend to
+`0`; but these have norm `1`. A bound that holds for all large `n` holds for all `n`, since each
+derivative is continuous (`IsCompact.exists_forall_le_of_eventually`).
+
+The outer structure of the proof, a lemma that the derivatives do not tend to infinity along
+points `z n → z₀`, followed by a bound on each compact set by contradiction along a subsequence,
+adapts that of the Tau Ceti theorems, in the namespace `TauCeti.SymplecticForm`,
+`not_tendsto_norm_fderiv_atTop_of_setLIntegral_floerEnergyDensity_le` and
+`exists_forall_norm_fderiv_le_of_isCompact_of_setLIntegral_floerEnergyDensity_le`
+(`TauCeti/Geometry/Symplectic/Floer/Compactness/NoBubbling.lean`), where an energy bound for Floer
+trajectories plays the role of the locally uniform convergence here.
 
 ## References
 
@@ -62,42 +72,6 @@ namespace TauCeti
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
   {Ω : Opens ℂ}
-
-omit [FiniteDimensional ℝ V] in
-/-- The affine maps `(w, x) ↦ (c n + ε n w, x)` converge in `C¹` to `(w, x) ↦ (z₀, x)` when
-`c n → z₀` and `ε n → 0`. -/
-private theorem tendstoContDiffAt_one_affine {c : ℕ → ℂ} {ε : ℕ → ℝ} {z₀ : ℂ}
-    (hc : Tendsto c atTop (𝓝 z₀)) (hε : Tendsto ε atTop (𝓝 0)) (q₀ : ℂ × V) :
-    TendstoContDiffAt ℝ 1 (fun n (q : ℂ × V) ↦ (c n + ε n • q.1, q.2))
-      (fun q ↦ (z₀, q.2)) atTop q₀ := by
-  have hd (a : ℂ) (b : ℝ) (q : ℂ × V) : HasFDerivAt (fun q : ℂ × V ↦ (a + b • q.1, q.2))
-      ((b • ContinuousLinearMap.fst ℝ ℂ V).prod (ContinuousLinearMap.snd ℝ ℂ V)) q :=
-    ((hasFDerivAt_fst.const_smul b).const_add a).prodMk hasFDerivAt_snd
-  have hd₀ (q : ℂ × V) : HasFDerivAt (fun q : ℂ × V ↦ (z₀, q.2))
-      ((0 : ℂ × V →L[ℝ] ℂ).prod (ContinuousLinearMap.snd ℝ ℂ V)) q :=
-    (hasFDerivAt_const z₀ q).prodMk hasFDerivAt_snd
-  rw [tendstoContDiffAt_iff]
-  intro k hk
-  have hk1 : k ≤ 1 := by exact_mod_cast hk
-  interval_cases k
-  · simp only [iteratedFDeriv_zero_eq_comp, Function.comp_def]
-    refine ((continuousMultilinearCurryFin0 ℝ (ℂ × V) (ℂ × V)).symm.continuous.tendsto _).comp ?_
-    have h₁ := (hc.comp tendsto_fst).add ((hε.comp tendsto_fst).smul
-      ((continuous_fst.tendsto q₀).comp (tendsto_snd (f := (atTop : Filter ℕ)))))
-    rw [zero_smul, add_zero] at h₁
-    exact h₁.prodMk_nhds ((continuous_snd.tendsto q₀).comp tendsto_snd)
-  · have h₁ (f : ℂ × V → ℂ × V) (x : ℂ × V) : iteratedFDeriv ℝ 1 f x =
-        (continuousMultilinearCurryFin1 ℝ (ℂ × V) (ℂ × V)).symm (fderiv ℝ f x) := by
-      rw [← continuousMultilinearCurryFin1_iteratedFDeriv_one, LinearIsometryEquiv.symm_apply_apply]
-    simp only [h₁, (hd _ _ _).fderiv, (hd₀ _).fderiv]
-    refine ((continuousMultilinearCurryFin1 ℝ _ _).symm.continuous.tendsto _).comp ?_
-    have hcont : Continuous fun b : ℝ ↦
-        (b • ContinuousLinearMap.fst ℝ ℂ V).prod (ContinuousLinearMap.snd ℝ ℂ V) :=
-      (ContinuousLinearMap.prodₗᵢ ℝ).continuous.comp
-        ((continuous_id.smul continuous_const).prodMk continuous_const)
-    have h₀ := hcont.tendsto 0
-    rw [show (0 : ℝ) • ContinuousLinearMap.fst ℝ ℂ V = 0 by ext <;> simp] at h₀
-    exact (h₀.comp hε).comp tendsto_fst
 
 /-- **No blow-up of the derivatives along a converging sequence.** For `C¹` solutions `u n` on
 `Ω` of `∂ₛu + J n ∂ₜu = 0`, with structures converging in `C¹` and squaring to `-1` along the
@@ -118,7 +92,7 @@ private theorem not_tendsto_norm_fderiv_atTop {J : ℕ → ℂ → V → V →L[
   intro hblow
   obtain ⟨r, hr, hrΩ⟩ := Metric.isOpen_iff.1 Ω.isOpen z₀ hz₀
   have hcb : closedBall z₀ (r / 2) ⊆ Ω := (closedBall_subset_ball (half_lt_self hr)).trans hrΩ
-  -- Rescale at the points chosen by Hofer's lemma.
+  -- Hofer's lemma picks the centres and the scales of the rescaling.
   obtain ⟨c, ε, R, -, hc, hε0, hR, -, hev⟩ := exists_tendsto_norm_fderiv_rescale_le
     (half_pos hr) (fun n ↦ ((hu n).continuousOn_fderiv_of_isOpen Ω.isOpen le_rfl).mono hcb)
     hz hblow
@@ -159,28 +133,21 @@ private theorem not_tendsto_norm_fderiv_atTop {J : ℕ → ℂ → V → V →L[
     (ae_restrict_iff' Ω₁.isOpen.measurableSet).2
       (Eventually.of_forall fun w hw ↦ by rw [hJ'eq, hUeq]; exact hJ2 (k + N) _ (hmaps k hw))
   -- The rescaled structures converge in `C¹` to the structure frozen at `z₀`.
-  have hJ'f (k : ℕ) : (fun x : ℂ × V ↦ J' k x.1 x.2) = (fun x : ℂ × V ↦ J (k + N) x.1 x.2) ∘
-      fun q ↦ (c (k + N) + ε (k + N) • q.1, q.2) :=
-    funext fun x ↦ hJ'eq k x.1 x.2
-  have hJ' (k : ℕ) : ContDiff ℝ 1 (fun x : ℂ × V ↦ J' k x.1 x.2) :=
-    hJ'f k ▸ (hJ (k + N)).comp ((contDiff_const.add (contDiff_fst.const_smul _)).prodMk
-      contDiff_snd)
+  have hJ' (k : ℕ) : ContDiff ℝ 1 (fun x : ℂ × V ↦ J' k x.1 x.2) := by
+    simp only [hJ'eq]
+    exact (hJ (k + N)).comp ((contDiff_const.add (contDiff_fst.const_smul _)).prodMk contDiff_snd)
   have hJ₀' : ContDiff ℝ 1 (fun x : ℂ × V ↦ J₀ z₀ x.2) :=
     hJ₀.comp (contDiff_const.prodMk contDiff_snd)
-  have hJt' : ∀ i ≤ 1, TendstoLocallyUniformly
+  have hJt' : ∀ i : ℕ, (i : ℕ∞) ≤ 1 → TendstoLocallyUniformly
       (fun k ↦ iteratedFDeriv ℝ i (fun x : ℂ × V ↦ J' k x.1 x.2))
       (iteratedFDeriv ℝ i (fun x : ℂ × V ↦ J₀ z₀ x.2)) atTop := by
-    simp only [hJ'f]
+    have hσ := tendsto_add_atTop_nat N
     have h := (tendstoContDiffAt_iff_tendstoLocallyUniformlyOn isOpen_univ
       (fun k hk ↦ (hJ₀'.continuous_iteratedFDeriv (by exact_mod_cast hk)).continuousOn)).1
-      fun q _ ↦ ((hJt _).comp_tendsto (tendsto_add_atTop_nat N)).comp
-        ((tendstoContDiffAt_one_affine (hc.comp (tendsto_add_atTop_nat N))
-          (hε0.comp (tendsto_add_atTop_nat N)) q))
-        (Eventually.of_forall fun _ ↦ (hJ _).contDiffAt)
-        (Eventually.of_forall fun _ ↦ (contDiff_const.add
-          (contDiff_fst.const_smul _)).prodMk contDiff_snd |>.contDiffAt)
-        hJ₀.contDiffAt ((contDiff_const.prodMk contDiff_snd).contDiffAt)
-    exact fun i hi ↦ tendstoLocallyUniformlyOn_univ.1 (h i (by exact_mod_cast hi))
+      fun q _ ↦ ((hJt _).comp_tendsto hσ).comp_add_smul_prod (fun _ ↦ hJ _) hJ₀.contDiffAt
+        (hc.comp hσ) (hε0.comp hσ)
+    simp only [hJ'eq]
+    exact fun i hi ↦ tendstoLocallyUniformlyOn_univ.1 (h i hi)
   -- The rescaled maps stay in a compact set and have derivatives at most `2`.
   have hK : ∀ K ⊆ (Ω₁ : Set ℂ), IsCompact K →
       ∃ K' : Set V, IsCompact K' ∧ ∀ k, MapsTo (U k) K K' := fun K hKΩ _ ↦
@@ -190,28 +157,22 @@ private theorem not_tendsto_norm_fderiv_atTop {J : ℕ → ℂ → V → V →L[
       ∃ C : ℝ, ∀ k, ∀ w ∈ K, ‖fderiv ℝ (U k) w‖ ≤ C := fun K hKΩ _ ↦
     ⟨2, fun k w hw ↦ hUeq k ▸ (hN (k + N) (by omega)).1.2 w
       (((mem_ball_zero_iff.1 (hKΩ hw)).le).trans (hN (k + N) (by omega)).2.1)⟩
-  obtain ⟨φ, W, hφ, -, -, hconv⟩ :=
-    exists_subseq_tendstoLocallyUniformlyOn_of_isWeakCauchyRiemannOn_of_norm_fderiv_le
-      (p := 3) (J₀ := fun _ ↦ J₀ z₀) (by norm_num) le_rfl hJ' (by simpa using contDiff_const) hJt'
-      (fun i _ ↦ tendstoLocallyUniformly_const _) hJ2' hweak hK hC
-  -- The limit is the constant `v z₀` on the unit disc, so its derivative at `0` vanishes.
-  have hW : ∀ w ∈ (Ω₁ : Set ℂ), W w = v z₀ := fun w hw ↦ by
-    have h₁ := (tendstoLocallyUniformlyOn_iteratedFDeriv_zero_iff.1
-      (hconv 0 (by omega))).tendsto_at hw
-    have h₂ : Tendsto (fun k ↦ U (φ k) w) atTop (𝓝 (v z₀)) := by
-      refine (((hU.tendsto_at hw).comp (tendsto_add_atTop_nat N)).comp
-        hφ.tendsto_atTop).congr fun k ↦ ?_
-      simp [hUeq]
-    exact tendsto_nhds_unique h₁ h₂
-  have hW0 : fderiv ℝ W 0 = 0 := by
-    rw [Filter.EventuallyEq.fderiv_eq (f := fun _ ↦ v z₀) ?_, fderiv_const_apply]
-    exact eventually_of_mem (Ω₁.isOpen.mem_nhds (mem_ball_self one_pos)) hW
-  -- But the derivatives of the rescaled maps at `0` have norm `1`.
-  have h₁ := ((hconv 1 le_rfl).tendsto_at (mem_ball_self one_pos)).norm
-  simp only [norm_iteratedFDeriv_one, hW0, norm_zero] at h₁
+  -- On the unit disc the rescaled maps converge to the constant `v z₀`, hence in `C¹`.
+  have hUv : TendstoLocallyUniformlyOn U (fun _ ↦ v z₀) atTop Ω₁ :=
+    (hU.tendstoLocallyUniformlyOn.comp_tendsto (tendsto_add_atTop_nat N)).congr
+      fun k w _ ↦ by simp [hUeq]
+  have hconv :=
+    (forall_le_tendstoLocallyUniformlyOn_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn
+      (p := 3) (ℓ := 1) (η := 0) (η₀ := 0) (J₀ := fun _ ↦ J₀ z₀) (by norm_num) (by norm_num)
+      le_rfl hJ' (by simpa using contDiff_const) hJt'
+      (fun _ _ ↦ tendstoLocallyUniformly_const _) hJ2' hweak hK
+      (exists_forall_hasWeakFDerivOn_eLpNorm_le_of_norm_fderiv_le hU1 hC) hUv).2.2.2 1 le_rfl
+  -- So the derivatives at `0` tend to `0`, but they have norm `1`.
+  have h₁ := (hconv.tendsto_at (mem_ball_self one_pos)).norm
+  simp only [norm_iteratedFDeriv_one, fderiv_const_apply, norm_zero] at h₁
   refine one_ne_zero (tendsto_nhds_unique (tendsto_const_nhds.congr fun k ↦ ?_) h₁)
   rw [hUeq]
-  exact ((hN (φ k + N) (by omega)).1.1).symm
+  exact ((hN (k + N) (by omega)).1.1).symm
 
 /-- **Derivative bounds from locally uniform convergence.** Let `V` be a finite-dimensional real
 normed space and `p > 2`, and let `u n` be weak solutions on an open `Ω ⊆ ℂ` of the homogeneous
@@ -269,16 +230,12 @@ theorem exists_norm_fderiv_le_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniforml
       (fun k ↦ hCR _) (hv.comp_tendsto hσ) hvc (hKΩ hz₀K) hzψ ?_
     refine tendsto_atTop_mono (fun k ↦ ?_) tendsto_natCast_atTop_atTop
     exact (Nat.cast_le.2 (hψ.id_le k)).trans (hz (ψ k)).le
-  obtain ⟨C, hC⟩ := hev
-  obtain ⟨N, hN⟩ := eventually_atTop.1 hC
-  -- Each of the finitely many remaining derivatives is bounded on `K`.
-  choose B hB using fun n ↦ hK.exists_bound_of_continuousOn
-    (((hu1 n).continuousOn_fderiv_of_isOpen Ω.isOpen le_rfl).mono hKΩ)
-  refine ⟨max C (∑ n ∈ Finset.range N, |B n|), fun n z hz ↦ ?_⟩
-  rcases lt_or_ge n N with hn | hn
-  · exact (hB n z hz).trans ((le_abs_self _).trans ((Finset.single_le_sum
-      (fun i _ ↦ abs_nonneg (B i)) (Finset.mem_range.2 hn)).trans (le_max_right _ _)))
-  · exact (hN n hn z hz).trans (le_max_left _ _)
+  -- The finitely many earlier derivatives are continuous on `K`, so one bound holds for all `n`.
+  obtain ⟨C, hC⟩ := hK.exists_forall_le_of_eventually subset_rfl (s := (univ : Set Unit))
+    finite_univ (g := fun n _ z ↦ ‖fderiv ℝ (u n) z‖)
+    (fun n _ _ ↦ (((hu1 n).continuousOn_fderiv_of_isOpen Ω.isOpen le_rfl).mono hKΩ).norm)
+    (hev.imp fun _ h ↦ h.mono fun _ hn _ _ ↦ hn)
+  exact ⟨C, fun n z hz ↦ hC n () (mem_univ _) z hz⟩
 
 end TauCeti
 

@@ -1,0 +1,97 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.Analysis.Calculus.ContDiff.TendstoAt
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Normed.Operator.Prod
+import Mathlib.Tactic.IntervalCases
+import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
+
+/-!
+# `C¹` convergence under rescaling of the first factor
+
+Results on Tau Ceti's `C^n` convergence `TauCeti.TendstoContDiffAt` for rescalings
+`(w, x) ↦ (c i + ε i • w, x)` of a product `E × F`, with centres `c i → z₀` and scales `ε i → 0`.
+
+## Main results
+
+* `TauCeti.tendstoContDiffAt_one_add_smul_prod`: these affine maps converge in `C¹` to the map
+  `(w, x) ↦ (z₀, x)`, which freezes the first factor at `z₀`.
+* `TauCeti.TendstoContDiffAt.comp_add_smul_prod`: a family `f i` of `C¹` maps on `E × F` that
+  converges in `C¹` to `f₀` gives, after rescaling the first factor, a family that converges in
+  `C¹` to the map `(w, x) ↦ f₀ (z₀, x)`.
+-/
+
+public section
+
+open Filter Topology
+
+namespace TauCeti
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G]
+  {ι : Type*} {l : Filter ι}
+
+/-- **Rescalings of the first factor converge in `C¹`.** If `c i → z₀` and `ε i → 0`, the affine
+maps `(w, x) ↦ (c i + ε i • w, x)` of `E × F` converge in `C¹` to `(w, x) ↦ (z₀, x)` at every
+point. -/
+theorem tendstoContDiffAt_one_add_smul_prod {c : ι → E} {ε : ι → 𝕜} {z₀ : E}
+    (hc : Tendsto c l (𝓝 z₀)) (hε : Tendsto ε l (𝓝 0)) (q₀ : E × F) :
+    TendstoContDiffAt 𝕜 1 (fun i (q : E × F) ↦ (c i + ε i • q.1, q.2))
+      (fun q ↦ (z₀, q.2)) l q₀ := by
+  have hd (a : E) (b : 𝕜) (q : E × F) : HasFDerivAt (fun q : E × F ↦ (a + b • q.1, q.2))
+      ((b • ContinuousLinearMap.fst 𝕜 E F).prod (ContinuousLinearMap.snd 𝕜 E F)) q :=
+    ((hasFDerivAt_fst.const_smul b).const_add a).prodMk hasFDerivAt_snd
+  have hd₀ (q : E × F) : HasFDerivAt (fun q : E × F ↦ (z₀, q.2))
+      ((0 : E × F →L[𝕜] E).prod (ContinuousLinearMap.snd 𝕜 E F)) q :=
+    (hasFDerivAt_const z₀ q).prodMk hasFDerivAt_snd
+  rw [tendstoContDiffAt_iff]
+  intro k hk
+  have hk1 : k ≤ 1 := by exact_mod_cast hk
+  interval_cases k
+  · simp only [iteratedFDeriv_zero_eq_comp, Function.comp_def]
+    refine ((continuousMultilinearCurryFin0 𝕜 (E × F) (E × F)).symm.continuous.tendsto _).comp ?_
+    have h₁ := (hc.comp tendsto_fst).add ((hε.comp tendsto_fst).smul
+      ((continuous_fst.tendsto q₀).comp (tendsto_snd (f := l))))
+    rw [zero_smul, add_zero] at h₁
+    exact h₁.prodMk_nhds ((continuous_snd.tendsto q₀).comp tendsto_snd)
+  · have h₁ (f : E × F → E × F) (x : E × F) : iteratedFDeriv 𝕜 1 f x =
+        (continuousMultilinearCurryFin1 𝕜 (E × F) (E × F)).symm (fderiv 𝕜 f x) := by
+      rw [← continuousMultilinearCurryFin1_iteratedFDeriv_one, LinearIsometryEquiv.symm_apply_apply]
+    simp only [h₁, (hd _ _ _).fderiv, (hd₀ _).fderiv]
+    refine ((continuousMultilinearCurryFin1 𝕜 _ _).symm.continuous.tendsto _).comp ?_
+    have hcont : Continuous fun b : 𝕜 ↦
+        (b • ContinuousLinearMap.fst 𝕜 E F).prod (ContinuousLinearMap.snd 𝕜 E F) :=
+      (ContinuousLinearMap.prodₗᵢ 𝕜).continuous.comp
+        ((continuous_id.smul continuous_const).prodMk continuous_const)
+    have h₀ := hcont.tendsto 0
+    rw [zero_smul] at h₀
+    exact (h₀.comp hε).comp tendsto_fst
+
+/-- **Rescaling the first factor of a family converging in `C¹`.** Let `f i` be `C¹` maps on
+`E × F` that converge in `C¹` to `f₀` at `(z₀, x₀)`, with `f₀` of class `C¹` there. If `c i → z₀`
+and `ε i → 0`, then the maps `(w, x) ↦ f i (c i + ε i • w, x)` converge in `C¹` at `(w₀, x₀)`, for
+every `w₀`, to the map `(w, x) ↦ f₀ (z₀, x)`. -/
+theorem TendstoContDiffAt.comp_add_smul_prod {f : ι → E × F → G} {f₀ : E × F → G}
+    {c : ι → E} {ε : ι → 𝕜} {z₀ : E} {q₀ : E × F} (hf : ∀ i, ContDiff 𝕜 1 (f i))
+    (hf₀ : ContDiffAt 𝕜 1 f₀ (z₀, q₀.2)) (h : TendstoContDiffAt 𝕜 1 f f₀ l (z₀, q₀.2))
+    (hc : Tendsto c l (𝓝 z₀)) (hε : Tendsto ε l (𝓝 0)) :
+    TendstoContDiffAt 𝕜 1 (fun i (q : E × F) ↦ f i (c i + ε i • q.1, q.2))
+      (fun q ↦ f₀ (z₀, q.2)) l q₀ := by
+  have haff (a : E) (b : 𝕜) : ContDiff 𝕜 1 (fun q : E × F ↦ (a + b • q.1, q.2)) :=
+    (contDiff_const.add (contDiff_fst.const_smul b)).prodMk contDiff_snd
+  exact h.comp (f := fun i (q : E × F) ↦ (c i + ε i • q.1, q.2)) (f₀ := fun q ↦ (z₀, q.2))
+    (tendstoContDiffAt_one_add_smul_prod hc hε q₀)
+    (Eventually.of_forall fun _ ↦ (hf _).contDiffAt)
+    (Eventually.of_forall fun i ↦ (haff (c i.1) (ε i.1)).contDiffAt)
+    hf₀ ((contDiff_const.prodMk contDiff_snd).contDiffAt)
+
+end TauCeti
+
+end

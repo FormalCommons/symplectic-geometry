@@ -1101,10 +1101,12 @@ differentiated in the base.
       structures, which converge in `C¹` on compact sets, on discs of
       radii tending to infinity, with derivative at most `2` and of norm
       `1` at `0`, and converge locally uniformly to a constant.
+      `TauCeti.forall_le_tendstoLocallyUniformlyOn_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn`
+      (`p = 3`, `ℓ = 1`, `η = 0`) makes them converge in `C¹` to that
+      constant, against the norm `1` at `0`.
+   - (e) **Convergence in `C¹`.** With these bounds
       `TauCeti.exists_subseq_tendstoLocallyUniformlyOn_of_isWeakCauchyRiemannOn_of_norm_fderiv_le`
-      (`p = 3`, `η = 0`) gives a subsequence that converges in `C¹`, to
-      that constant, against the norm `1` at `0`.
-   - (e) **Convergence in `C¹`.** With these bounds the same theorem gives,
+      gives,
       in every subsequence, a further one that converges in `C¹`, and
       the limit is `W_{c₀} ∘ ε₀⁻¹`, the limit in `C⁰`; so the whole
       sequence converges in `C¹`. Its component `v_α` is `(ε k)⁻¹`, so
