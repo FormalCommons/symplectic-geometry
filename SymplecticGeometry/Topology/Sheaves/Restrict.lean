@@ -15,6 +15,7 @@ public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 import Mathlib.Topology.Sheaves.Over
 import SymplecticGeometry.Topology.Sheaves.Stalks
+import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!
 # Restricting sheaves to an open subset
@@ -535,17 +536,14 @@ theorem isIso_sheafRestrict_map_of_isIso_stalkFunctor_map {FC : C → C → Type
     [Limits.PreservesFilteredColimits (forget C)] {F G : TopCat.Sheaf C X} (φ : F ⟶ G)
     (h : ∀ x ∈ U, IsIso ((TopCat.Presheaf.stalkFunctor C x).map φ.hom)) :
     IsIso (U.sheafRestrict.map φ) := by
-  have : ∀ V : (Opens U)ᵒᵖ, IsIso ((U.sheafRestrict.map φ).hom.app V) := fun V ↦ by
-    rw [Opens.sheafRestrict_map_hom_app]
-    -- `@`: the stalk hypotheses are an instance argument, quantified over the points of an open
-    -- that instance search cannot produce from `h`, so they are given as a goal
-    refine @TopCat.Presheaf.app_isIso_of_stalkFunctor_map_iso _ _ _ _ _ _ _ _ _ _ _ _ _ _ φ _
-      fun x ↦ ?_
-    obtain ⟨y, -, hy⟩ := x.property
-    exact h _ (hy ▸ y.property)
-  have : IsIso ((sheafToPresheaf _ _).map (U.sheafRestrict.map φ)) :=
-    NatIso.isIso_of_isIso_app (U.sheafRestrict.map φ).hom
-  exact isIso_of_fully_faithful (sheafToPresheaf _ _) _
+  refine (Sheaf.isIso_iff_isIso_app _).2 fun V ↦ ?_
+  rw [Opens.sheafRestrict_map_hom_app]
+  -- `@`: the stalk hypotheses are an instance argument, quantified over the points of an open
+  -- that instance search cannot produce from `h`, so they are given as a goal
+  refine @TopCat.Presheaf.app_isIso_of_stalkFunctor_map_iso _ _ _ _ _ _ _ _ _ _ _ _ _ _ φ _
+    fun x ↦ ?_
+  obtain ⟨y, -, hy⟩ := x.property
+  exact h _ (hy ▸ y.property)
 
 /-- For a sheaf `F` on `X` and a point `x` of the open subset `U`, the stalk at `x` of the
 restriction of `F` to `U` is isomorphic to the stalk of `F` at `x`, seen as a point of `X`. The

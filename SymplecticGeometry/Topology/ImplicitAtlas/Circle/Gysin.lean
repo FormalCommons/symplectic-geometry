@@ -226,17 +226,13 @@ so this Euler class is the image over `R` of `TauCeti.complexEulerClass`
 (`gysin_eq_capComplexEulerClass`). The sign is `+1`: Mathlib's `CochainComplex.mappingCone.inr`
 has none, and the sign `(-1)^(2 j)` of the cap is
 `1`. On the left, the homology of the extended chains is
-identified with $H_{j+2}(B(Y), B(Y'); R)$ by `extendHomologyIso` along
-`ComplexShape.embeddingUpIntLE 1` and `TopPair.singularChainComplexFunctorHomologyIso`; on the
+identified with $H_{j+2}(B(Y), B(Y'); R)$ by `circleChains.chainsFunctorHomologyIso`; on the
 right, the target of `homologyIso` by `TopPair.singularHomologyFunctor_obj`. -/
 theorem gysin_eq_capEulerClass (P : CirclePair.{u}) (j : ℕ) :
     homologyMap (inr R P) (-((j : ℤ) + 1)) ≫ (homologyIso R j).hom.app P ≫
         eqToHom (TopPair.singularHomologyFunctor_obj (P := base.obj P) (ModuleCat.of R R) j) =
-      (((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
-          (base.obj P)).extendHomologyIso (ComplexShape.embeddingUpIntLE 1)
-            (j := j + finrank ℝ (ULift.{u} ℂ)) (by simp; ring)).hom ≫
-        (TopPair.singularChainComplexFunctorHomologyIso (base.obj P) (ModuleCat.of R R)
-          (j + finrank ℝ (ULift.{u} ℂ))).hom) ≫
+      (chainsFunctorHomologyIso 1 (ModuleCat.of R R) (base.obj P)
+          (j + finrank ℝ (ULift.{u} ℂ)) (by simp; ring)).hom ≫
         (base.obj P).absoluteSingularCap R (λ_ (ModuleCat.of R R)).inv
           (λ_ (ModuleCat.of R R)).hom (finrank ℝ (ULift.{u} ℂ)) j (j + finrank ℝ (ULift.{u} ℂ))
           (add_comm _ _)
@@ -264,7 +260,7 @@ theorem gysin_eq_capEulerClass (P : CirclePair.{u}) (j : ℕ) :
     rw [homologyIso_hom_app, ← homologyMap_comp_assoc, inr_thomComparison_app,
       baseChainsHomologyIso_hom_app, thomComparisonInr_def]
     exact extendHomologyIso_hom_naturality_assoc _ _ _ _
-  rw [reassoc_of% hA, reassoc_of%
+  rw [chainsFunctorHomologyIso_hom, reassoc_of% hA, reassoc_of%
     homologyMap_map_lineBundleZeroSection_comp_thomCapMap_comp_extendHomologyIso_hom
       R P j _ (add_comm _ _), Category.assoc]
   refine congrArg (_ ≫ ·) ?_
@@ -286,11 +282,8 @@ carried to the cohomology of
 theorem gysin_eq_capComplexEulerClass (P : CirclePair.{u}) (j : ℕ) :
     homologyMap (inr R P) (-((j : ℤ) + 1)) ≫ (homologyIso R j).hom.app P ≫
         eqToHom (TopPair.singularHomologyFunctor_obj (P := base.obj P) (ModuleCat.of R R) j) =
-      (((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
-          (base.obj P)).extendHomologyIso (ComplexShape.embeddingUpIntLE 1)
-            (j := j + finrank ℝ (ULift.{u} ℂ)) (by simp; ring)).hom ≫
-        (TopPair.singularChainComplexFunctorHomologyIso (base.obj P) (ModuleCat.of R R)
-          (j + finrank ℝ (ULift.{u} ℂ))).hom) ≫
+      (chainsFunctorHomologyIso 1 (ModuleCat.of R R) (base.obj P)
+          (j + finrank ℝ (ULift.{u} ℂ)) (by simp; ring)).hom ≫
         (base.obj P).absoluteSingularCap R (λ_ (ModuleCat.of R R)).inv
           (λ_ (ModuleCat.of R R)).hom (finrank ℝ (ULift.{u} ℂ)) j (j + finrank ℝ (ULift.{u} ℂ))
           (add_comm _ _)

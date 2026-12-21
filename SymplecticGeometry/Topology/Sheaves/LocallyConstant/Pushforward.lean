@@ -11,8 +11,8 @@ public import Mathlib.Topology.Category.TopCat.Opens
 public import Mathlib.Topology.Sheaves.Functors
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Basic
 import Mathlib.Algebra.Category.ModuleCat.Basic
-import Mathlib.CategoryTheory.ConcreteCategory.EpiMono
 import SymplecticGeometry.Topology.LocallyConstant.DenseExtend
+import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!
 # Pushforwards of sheaves of locally constant functions
@@ -201,23 +201,18 @@ arbitrarily small neighbourhoods whose traces on the range of `f` are preconnect
 theorem Hom.isIso_locallyConstantModuleCatComap (hf : IsInducing f) (hd : DenseRange f)
     (h : ∀ y, ∀ s ∈ 𝓝 y, ∃ V ∈ 𝓝 y, V ⊆ s ∧ IsPreconnected (V ∩ Set.range f)) :
     IsIso (f.locallyConstantModuleCatComap k M) := by
-  have (U : (Opens Y)ᵒᵖ) : IsIso ((f.locallyConstantModuleCatComap k M).hom.app U) :=
-    (ConcreteCategory.isIso_iff_bijective _).mpr <| by
-      have hc := LocallyConstant.comap_restrictPreimage_bijective_of_isPreconnected_inter_range
-        (M := M) f.hom hf hd h U.unop.isOpen
-      have key : ⇑(ConcreteCategory.hom ((f.locallyConstantModuleCatComap k M).hom.app U)) =
-          locallyConstantModuleCatSheafObjEquiv X k M (op ((Opens.map f).obj U.unop)) ∘
-            LocallyConstant.comap (f.hom.restrictPreimage U.unop) ∘
-              (locallyConstantModuleCatSheafObjEquiv Y k M U).symm := by
-        funext t
-        exact (LinearEquiv.apply_symm_apply _ _).symm.trans <| congrArg _ <|
-          locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app k M f U t
-      rw [key]
-      exact (LinearEquiv.bijective _).comp (hc.comp (LinearEquiv.bijective _))
-  -- the image of a morphism of sheaves in presheaves is its underlying morphism `hom`
-  have : IsIso ((sheafToPresheaf _ _).map (f.locallyConstantModuleCatComap k M)) :=
-    NatIso.isIso_of_isIso_app (f.locallyConstantModuleCatComap k M).hom
-  exact isIso_of_reflects_iso _ (sheafToPresheaf _ _)
+  refine Sheaf.isIso_of_bijective_app _ fun U ↦ ?_
+  have hc := LocallyConstant.comap_restrictPreimage_bijective_of_isPreconnected_inter_range
+    (M := M) f.hom hf hd h U.unop.isOpen
+  have key : ⇑(ConcreteCategory.hom ((f.locallyConstantModuleCatComap k M).hom.app U)) =
+      locallyConstantModuleCatSheafObjEquiv X k M (op ((Opens.map f).obj U.unop)) ∘
+        LocallyConstant.comap (f.hom.restrictPreimage U.unop) ∘
+          (locallyConstantModuleCatSheafObjEquiv Y k M U).symm := by
+    funext t
+    exact (LinearEquiv.apply_symm_apply _ _).symm.trans <| congrArg _ <|
+      locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app k M f U t
+  rw [key]
+  exact (LinearEquiv.bijective _).comp (hc.comp (LinearEquiv.bijective _))
 
 variable {E : Type v} [NormedAddCommGroup E] [NormedSpace ℝ E] (φ : StrongDual ℝ E)
 
