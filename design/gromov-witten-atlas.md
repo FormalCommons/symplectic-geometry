@@ -846,7 +846,7 @@ The perturbation term of a thickened map and the regular locus. Imports
 `Geometry/Symplectic/Manifold/AlmostComplex/Inhomogeneous/Basic.lean`.
 
 - `ThickenedMap.movingPullback`, a plain function of the map, in
-  `Regular/MovingPullback.lean`, and `ThickenedMap.regPerturbation` and
+  `Regular/MovingPullback/Basic.lean`, and `ThickenedMap.regPerturbation` and
   its two terms, as `Perturbation`s (*Moving marks*): the frozen term in
   `Regular/Basic.lean`, the mark term and `regPerturbation` in
   `Regular/MarkTerm/Basic.lean`. `ThickenedMap.sectionDeriv_movingPullback_eq`
@@ -1147,7 +1147,7 @@ differentiated in the base.
    the nodes and marks included, since `x₀.u` sends none of those into
    the divisor; the boundary stays missed by step 2 with `S` the
    boundary and `W = ∅`. This uses the same lemma as
-   `Thickening/Regular/MovingPullback.lean`, whose
+   `Thickening/Regular/MovingPullback/Basic.lean`, whose
    `exists_contMDiffOn_mem_range_continuation_mfderiv` is its smooth
    case: the version with a topological parameter is the common
    generalization that the approving review of #20078 asked for, and no
@@ -1485,7 +1485,7 @@ In order; each names what it waits for.
 6b. `Thickening/Regular/`: `movingPullback`, the frozen term, the mark
     term and `regPerturbation`, with the fields of `Perturbation`. Waits
     for 6 and 6a.
-6c. `Thickening/Regular/MovingPullback.lean`: following the marks along a
+6c. `Thickening/Regular/MovingPullback/Basic.lean`: following the marks along a
     smooth family, with the first-order motion in
     `Thickening/Regular/MarkTerm/Basic.lean`;
     `Thickening/Regular/RegPerturbationDeriv.lean`:
