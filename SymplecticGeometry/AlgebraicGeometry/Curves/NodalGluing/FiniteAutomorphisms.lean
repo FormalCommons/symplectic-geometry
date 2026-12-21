@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.Analysis.Complex.RiemannSurface.Genus
 
@@ -209,18 +210,16 @@ theorem finite_ordered_iff_isStable_dualGraph [Fintype ι] [DecidableEq ι] [Fin
     Finite (ordered I n m) ↔ (dualGraph (fun i ↦ surfaceGenus (X i)) m).IsStable := by
   rw [finite_ordered_iff, isStable_dualGraph_iff]
   refine forall_congr' fun i ↦ ?_
-  have hsp : m.specialPoints i = Sigma.mk i ⁻¹' (flagPointSet d ∪ Set.range m.point) :=
-    Set.ext fun _ ↦ Marking.mem_specialPoints_iff
-  have hfin : (m.specialPoints i).Finite := hsp ▸
-    ((flagPointSet_finite d).union (Set.finite_range m.point)).preimage sigma_mk_injective.injOn
+  rw [← Marking.specialPoints_def]
+  have hfin := m.finite_specialPoints i
   rcases h i with ⟨⟨e⟩⟩ | ⟨L, _, _, ⟨e⟩⟩
   · rw [e.finite_fixingSubgroup_iff_two_lt_encard hn,
       e.toHomeomorph.toHomotopyEquiv.surfaceGenus_eq, surfaceGenus_onePoint_complex,
-      ← hfin.cast_ncard_eq, ← hsp, Nat.ofNat_lt_cast]
+      ← hfin.cast_ncard_eq, Nat.ofNat_lt_cast]
     push_cast
     omega
   · rw [e.finite_fixingSubgroup_iff_nonempty hn, e.toHomeomorph.toHomotopyEquiv.surfaceGenus_eq,
-      L.surfaceGenus_orbitRelQuotient, ← hsp, ← Set.ncard_pos hfin]
+      L.surfaceGenus_orbitRelQuotient, ← Set.ncard_pos hfin]
     push_cast
     omega
 
