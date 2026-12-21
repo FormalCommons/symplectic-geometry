@@ -120,7 +120,7 @@ namespace SymplecticGeometry
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
   [CompactSpace G] [T2Space G]
   {EC : Type*} [NormedAddCommGroup EC] [NormedSpace ℝ EC] [CompleteSpace EC]
@@ -139,7 +139,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {B : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)}
   {μ : M → Module.Dual ℝ (GroupLieAlgebra I G)}
 
-omit [I.Boundaryless] [CompactSpace G] [T2Space G] [CompactSpace M]
+omit [CompactSpace G] [T2Space G] [CompactSpace M]
   [T2Space M] [MulAction G M] in
 /-- At a semistable point `p`, the infimum of `‖μ‖²` over the orbit of `p` is `0`, for a
 nonnegative form `B` and a continuous `‖μ‖²`. -/
@@ -160,7 +160,7 @@ theorem IsSemistable.iInf_momentNormSq_smul_eq_zero {hB : B.Nondegenerate} {p : 
 
 variable {hB : B.Nondegenerate}
 
-omit [I.Boundaryless] [CompactSpace G] [T2Space G] [T2Space M]
+omit [CompactSpace G] [T2Space G] [T2Space M]
   [MulAction G M] in
 /-- Conversely to `IsSemistable.iInf_momentNormSq_smul_eq_zero`, for a positive definite form `B`
 and a continuous `‖μ‖²`, if the infimum of `‖μ‖²` over the `Gc`-orbit of `p` is `0`, then `p` is
@@ -175,7 +175,7 @@ theorem isSemistable_of_iInf_momentNormSq_smul_eq_zero (hBp : B.toQuadraticMap.P
   rw [← h0]
   exact le_ciInf fun g ↦ hxmin (subset_closure (MulAction.mem_orbit p g))
 
-omit [I.Boundaryless] [CompactSpace G] [T2Space G] [T2Space M]
+omit [CompactSpace G] [T2Space G] [T2Space M]
   [MulAction G M] in
 /-- For a positive definite form `B` and a continuous `‖μ‖²`, a point `p` is semistable exactly
 when the infimum of `‖μ‖²` over its `Gc`-orbit is `0`. -/
@@ -209,7 +209,7 @@ theorem IsSemistable.moment_eq_zero_of_tendsto (h : IsComplexifiedAction C J) (h
   exact hp.iInf_momentNormSq_smul_eq_zero (LinearMap.BilinForm.isNonneg_of_posDef hBp)
     hμ.toIsMomentMap.contMDiff_momentNormSq_of_neg.continuous
 
-omit [ContMDiffSMul IC I' ∞ Gc M] in
+omit [T2Space G] [ContMDiffSMul IC I' ∞ Gc M] in
 /-- Let `g : ℝ → Gc` be a curve such that `(g t)⁻¹ • p` is the negative gradient
 flow of `‖μ‖²` from `p` at time `t`, and `t ↦ Φ_p (g t)` has derivative `-2 ‖μ ((g t)⁻¹ • p)‖²`;
 for a complexified action, `exists_mem_orbit_maximalIntegralCurve` gives such a curve. If
@@ -218,7 +218,8 @@ theorem moment_eq_zero_of_bddBelow_kempfNessFunction_image_Ici (hσc : σ.IsClos
     (hσ : σ.IsNondegenerate)
     (hσG : ∀ g : G, SmoothForm.mpullback (fun y : M ↦ g • y)
       (ContMDiffSMul.contMDiff_const_smul (I := I) (I' := I') g) σ = σ)
-    (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x) (hBp : B.toQuadraticMap.PosDef)
+    (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x) (hBs : B.IsSymm)
+    (hBp : B.toQuadraticMap.PosDef)
     (hBG : Representation.IsInvariantForm (Lie.adjointRepresentation ℝ I G) B) {p x : M}
     (hx : Tendsto (maximalIntegralCurve (-mgradient I' (momentNormSq μ (B.toDual hB).symm)) p)
         atTop (𝓝 x))
@@ -231,7 +232,7 @@ theorem moment_eq_zero_of_bddBelow_kempfNessFunction_image_Ici (hσc : σ.IsClos
   have hpos : B.IsNonneg := LinearMap.BilinForm.isNonneg_of_posDef hBp
   have hf : ContMDiff I' 𝓘(ℝ) 2 (momentNormSq μ (B.toDual hB).symm) :=
     hμ.toIsMomentMap.contMDiff_momentNormSq_of_neg.of_le (by norm_cast)
-  have hI := (tendsto_maximalIntegralCurve_momentNormSq hσc hσ hσG hμ hB hBG p).1
+  have hI := (tendsto_maximalIntegralCurve_momentNormSq hσc hσ hσG hμ hB hBs hBp hBG p).1
   rw [momentNormSq_neg'] at hI
   set c := momentNormSq μ (B.toDual hB).symm x
   -- `‖μ‖²` is at least `c` along the flow.
@@ -246,6 +247,7 @@ theorem moment_eq_zero_of_bddBelow_kempfNessFunction_image_Ici (hσc : σ.IsClos
   exact (momentNormSq_eq_zero_iff (hB := hB) hBp.anisotropic).1
     (le_antisymm hc0 (momentNormSq_nonneg hpos))
 
+omit [T2Space G] in
 /-- If the negative gradient flow `t ↦ (g t)⁻¹ • p` of `‖μ‖²` from `p`, for a curve `g` in `Gc`
 with left-trivialized derivative `-2 i μ♯((g t)⁻¹ • p)`, converges to a zero of `μ`, then every
 lower bound of the Kempf–Ness function of `p` along `g` on `[0, ∞)` is a lower bound of it on
@@ -256,7 +258,7 @@ theorem mem_lowerBounds_range_kempfNessFunction (h : IsComplexifiedAction C J)
       (ContMDiffSMul.contMDiff_const_smul (I := I) (I' := I') g) σ = σ)
     (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x)
     (hgm : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) (hBs : B.IsSymm)
-    (hpos : B.IsNonneg)
+    (hBp : B.toQuadraticMap.PosDef)
     (hBG : Representation.IsInvariantForm (Lie.adjointRepresentation ℝ I G) B) {p x : M}
     (hx : Tendsto (maximalIntegralCurve (-mgradient I' (momentNormSq μ (B.toDual hB).symm)) p)
         atTop (𝓝 x))
@@ -268,9 +270,10 @@ theorem mem_lowerBounds_range_kempfNessFunction (h : IsComplexifiedAction C J)
     {L : ℝ} (hL : L ∈ lowerBounds ((fun t ↦ kempfNessFunction C μ p (g t)) '' Ici 0)) :
     L ∈ lowerBounds (range (kempfNessFunction C μ p)) := by
   rintro _ ⟨a, rfl⟩
+  have hpos : B.IsNonneg := LinearMap.BilinForm.isNonneg_of_posDef hBp
   have hf : ContMDiff I' 𝓘(ℝ) 2 (momentNormSq μ (B.toDual hB).symm) :=
     hμ.toIsMomentMap.contMDiff_momentNormSq_of_neg.of_le (by norm_cast)
-  have hI := (tendsto_maximalIntegralCurve_momentNormSq hσc hσ hσG hμ hB hBG p).1
+  have hI := (tendsto_maximalIntegralCurve_momentNormSq hσc hσ hσG hμ hB hBs hBp hBG p).1
   rw [momentNormSq_neg'] at hI
   -- The curve `g'` of the flow from `a⁻¹ • p`; `g₁ = a * g'` is a flow curve from `p`.
   obtain ⟨g', hg'0, hg', -, hg'd⟩ :=
@@ -337,27 +340,28 @@ theorem isSemistable_iff_bddBelow_kempfNessFunction (h : IsComplexifiedAction C 
     (hBG : Representation.IsInvariantForm (Lie.adjointRepresentation ℝ I G) B) (p : M) :
     IsSemistable C μ p ↔ BddBelow (range (kempfNessFunction C μ p)) := by
   have hB : B.Nondegenerate := B.nondegenerate_of_anisotropic hBp.anisotropic
-  have hpos : B.IsNonneg := LinearMap.BilinForm.isNonneg_of_posDef hBp
   -- The flow from `p`, its limit `x`, and the curve `g` in `Gc` along which it runs.
-  obtain ⟨-, x, -, hx, -⟩ := tendsto_maximalIntegralCurve_momentNormSq hσc hσ hσG hμ hB hBG p
+  obtain ⟨-, x, -, hx, -⟩ :=
+    tendsto_maximalIntegralCurve_momentNormSq hσc hσ hσG hμ hB hBs hBp hBG p
   rw [momentNormSq_neg'] at hx
   obtain ⟨g, -, hg, hgx, hgd⟩ := exists_mem_orbit_maximalIntegralCurve (hB := hB) h hμ hgm hBs p
   constructor
   · intro hss
     have hx0 := hss.moment_eq_zero_of_tendsto h hσc hσ hσG hμ hgm hBs hBp hBG hx
-    obtain ⟨L, hL⟩ := bddBelow_kempfNessFunction_image_Ici hσc hσ hσG hμ hBG hx hx0 hgx hgd
-    exact ⟨L, mem_lowerBounds_range_kempfNessFunction h hσc hσ hσG hμ hgm hBs hpos hBG hx hx0 hg
+    obtain ⟨L, hL⟩ := bddBelow_kempfNessFunction_image_Ici hσc hσ hσG hμ hBs hBp hBG hx hx0
+      hgx hgd
+    exact ⟨L, mem_lowerBounds_range_kempfNessFunction h hσc hσ hσG hμ hgm hBs hBp hBG hx hx0 hg
       hgx hL⟩
   · intro hL
-    have hx0 := moment_eq_zero_of_bddBelow_kempfNessFunction_image_Ici hσc hσ hσG hμ hBp hBG hx
-      hgx hgd (hL.mono (by rintro _ ⟨t, -, rfl⟩; exact ⟨g t, rfl⟩))
+    have hx0 := moment_eq_zero_of_bddBelow_kempfNessFunction_image_Ici hσc hσ hσG hμ hBs hBp hBG
+      hx hgx hgd (hL.mono (by rintro _ ⟨t, -, rfl⟩; exact ⟨g t, rfl⟩))
     refine isSemistable_iff.2 ⟨x, mem_closure_of_tendsto hx (Eventually.of_forall fun t ↦ ?_), hx0⟩
     rw [hgx]
     exact MulAction.mem_orbit p (g t)⁻¹
 
 section Proper
 
-omit [I.Boundaryless] [T2Space G] [CompactSpace M]
+omit [T2Space G] [CompactSpace M]
   [IsContMDiffRiemannianBundle I' 1 E' (fun x : M ↦ TangentSpace I' x)] in
 /-- The Kempf–Ness function at a zero `q` of the moment map with discrete stabilizer in `Gc` is
 proper, in the setting of `kempfNessFunction_add_moment_le`. -/
@@ -382,7 +386,7 @@ theorem isProperMap_kempfNessFunction_of_moment_eq_zero (h : IsComplexifiedActio
   rw [mem_closedBall_zero_iff]
   linarith
 
-omit [I.Boundaryless] [I'.Boundaryless] [T2Space M] [CompactSpace G] [T2Space G]
+omit [I'.Boundaryless] [T2Space M] [CompactSpace G] [T2Space G]
   [CompactSpace M]
   [IsContMDiffRiemannianBundle I' 1 E' (fun x : M ↦ TangentSpace I' x)] in
 /-- For a complexified action, with `-μ` an equivariant moment map for `σ` and the metric
@@ -407,7 +411,7 @@ theorem isProperMap_kempfNessFunction_smul_iff (h : IsComplexifiedAction C J)
   · simpa only [inv_smul_smul] using key g (g • p) hg
   · simpa only [inv_inv] using key g⁻¹ p hp
 
-omit [I.Boundaryless] [T2Space G] [CompactSpace M]
+omit [T2Space G] [CompactSpace M]
   [IsContMDiffRiemannianBundle I' 1 E' (fun x : M ↦ TangentSpace I' x)] in
 /-- **The Kempf–Ness function of a stable point is proper.** For a complexified action, with `-μ`
 an equivariant moment map for `σ` and the metric `σ(·, J ·)`, the Kempf–Ness function
@@ -423,7 +427,7 @@ theorem IsStable.isProperMap_kempfNessFunction (h : IsComplexifiedAction C J)
   exact (isProperMap_kempfNessFunction_smul_iff h hμ hgm g).1
     (isProperMap_kempfNessFunction_of_moment_eq_zero h hμ hgm hg0)
 
-omit [I.Boundaryless] [CompactSpace G] [T2Space G] [CompactSpace M]
+omit [CompactSpace G] [T2Space G] [CompactSpace M]
   [IsContMDiffRiemannianBundle I' 1 E' (fun x : M ↦ TangentSpace I' x)] in
 /-- A point whose Kempf–Ness function is bounded below and proper is stable, for a complexified
 action, with `-μ` an equivariant moment map for `σ` and the metric `σ(·, J ·)`. -/

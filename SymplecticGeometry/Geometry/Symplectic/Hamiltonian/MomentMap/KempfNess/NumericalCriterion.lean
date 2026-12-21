@@ -125,7 +125,8 @@ theorem isPolystable_of_isSemistable_of_limitPoint_mem_orbit (h : IsComplexified
   have hB : B.Nondegenerate := B.nondegenerate_of_anisotropic hBp.anisotropic
   have hσ := (SmoothTwoForm.compatible_of_inner_eq hg).isNondegenerate
   -- The negative gradient flow of `‖μ‖²` from `p` tends to a zero `x` of `μ`.
-  obtain ⟨-, x, -, hx, -⟩ := tendsto_maximalIntegralCurve_momentNormSq hσc hσ hσG hμ hB hBG p
+  obtain ⟨-, x, -, hx, -⟩ :=
+    tendsto_maximalIntegralCurve_momentNormSq hσc hσ hσG hμ hB hBs hBp hBG p
   rw [momentNormSq_neg'] at hx
   have hx0 := hp.moment_eq_zero_of_tendsto h hσc hσ hσG hμ hg hBs hBp hBG hx
   -- If `p` is not polystable, `x` is not in its orbit, and the local criterion applies.

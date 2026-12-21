@@ -13,11 +13,10 @@ Appendices D and E). It does not follow Theorems 5.3 (in its general form),
 and *The destabilizing direction*. The convergence
 of the gradient flow of $\tfrac12\|\mu\|^2$ follows Lerman (E. Lerman,
 *Gradient flow of the norm squared of a moment map*, Enseign. Math. 51
-(2005), 117–127), whose proof needs a Łojasiewicz inequality and a local
-normal form; for the normal form, Marle (C.-M. Marle, *Modèle d'action
-hamiltonienne d'un groupe de Lie sur une variété symplectique*, Rend. Sem.
-Mat. Univ. Politec. Torino 43 (1985)) and Guillemin–Sternberg
-[GuilleminSternberg1990]; for the semialgebraic Łojasiewicz inequality,
+(2005), 117–127), whose proof needs a Łojasiewicz inequality; Tau Ceti
+proves it by Kirwan's reduction to a maximal torus (decision 4). For the
+semialgebraic Łojasiewicz inequality, which the part proved for an
+earlier route,
 Bochnak–Coste–Roy (*Real Algebraic Geometry*, Springer, 1998, §2.5–2.6).
 
 Paths of new files are under `SymplecticGeometry/`, Tau Ceti paths are
@@ -139,38 +138,45 @@ adjust implicit arguments and instance arguments to what elaborates.
    `mfderiv IC IC (g⁻¹ * ·) g ĝ`, in the Lie algebra `TangentSpace IC 1`,
    and `C.im : GroupLieAlgebra IC Gc →ₗ[ℝ] 𝔤` is the component along
    `cplx ∘ lieMap` of the decomposition of decision 1.
-4. **The Łojasiewicz inequality is proved here, by Lerman's route.** Tau
-   Ceti has convergence of a gradient trajectory given the inequality on a
-   normed space (`IsIntegralCurveOn.exists_tendsto_atTop_of_lojasiewicz`), its
-   Morse–Bott case on manifolds
-   (`Geometry/Manifold/Morse/Bott/ExponentialConvergence.lean`), Tarski–Seidenberg
-   (`TauCeti.HasSemialgebraicProjections ℝ`, `Geometry/RealAlgebraic/CAD/Existence.lean`)
-   with semialgebraic sets and functions (`Geometry/RealAlgebraic/Semialgebraic/`),
-   and the linear part of the local normal form, the symplectic slice
-   (`Geometry/Symplectic/Hamiltonian/MomentMap/Slice.lean`). It has no
-   Łojasiewicz inequality for analytic or polynomial functions. The
-   inequality for $f=\tfrac12\|\mu\|^2$ needs only the polynomial case:
-   in the Marle–Guillemin–Sternberg model $G\times_H(\mathfrak m^*\times V)$
-   of a neighbourhood of an orbit, $\mu[g,\eta,v]=\operatorname{Ad}^*_g(\tau+\eta+\mu_V(v))$
-   with $\mu_V$ quadratic, so, $B$ being invariant, $f$ is a polynomial in
-   $(\eta,v)$ composed with a submersion. So the part proves:
-   (a) the curve selection lemma for semialgebraic sets over `ℝ`, and the
-   growth of a one-variable semialgebraic function near `0`; (b) the
+4. **The Łojasiewicz inequality for $\|\mu\|^2$ is Tau Ceti's.** Tau Ceti
+   proves it near every point with the exponent $3/4$, for the norm square
+   `momentNormSq μ K` given by a symmetric, positive definite and
+   `Ad`-equivariant `K : 𝔤* → 𝔤` on a σ-compact manifold without boundary,
+   and any continuous metric
+   (`TauCeti.SmoothTwoForm.IsEquivariantMomentMap.exists_mul_abs_sub_rpow_le_norm_mgradient`,
+   `Geometry/Symplectic/Hamiltonian/MomentMap/NormSq/Lojasiewicz.lean`, by
+   Kirwan's reduction to a maximal torus); on a compact manifold with a
+   `C¹` metric it gets convergence of the negative gradient flow
+   (`exists_tendsto_maximalIntegralCurve_neg_mgradient` there). The part
+   uses these with `K = (B.toDual hB).symm`. Every statement of the part
+   that needs the inequality already assumes `B` symmetric, `Ad`-invariant
+   and with $x\mapsto B(x,x)$ positive definite, and then `K` has Tau Ceti's
+   hypotheses (`LinearMap.BilinForm.IsSymm.apply_toDual_symm_comm`,
+   `Representation.IsInvariantForm.toDual_symm_dual_apply`). The bound on
+   the distance to the limit is Tau Ceti's
+   `eventually_riemannianEDist_maximalIntegralCurve_neg_mgradient_le_rpow`
+   with $\theta=3/4$. The part first proved the inequality itself, for any
+   nondegenerate `Ad`-invariant `B`, by Lerman's route through a weak local
+   normal form, in which $\|\mu\|^2$ is a polynomial in a chart; that file
+   and that inequality are retired, since no statement of the part takes an
+   indefinite `B` and the library defers to Tau Ceti. The other files of
+   that route stay, as results of their own that no proof of the part now
+   uses: (a) the curve selection lemma for semialgebraic sets over `ℝ`, and
+   the growth of a one-variable semialgebraic function near `0`; (b) the
    gradient inequality for real polynomials,
    $|P(x)-P(x_0)|^\theta\le c\,|\nabla P(x)|$ near $x_0$ with
-   $\theta\in[\tfrac12,1)$; (c) the local normal form in the weak form that
-   (d) needs: near every point, a chart of $M$ in which $\|\mu\|^2$ is a
-   polynomial in some of the coordinates; (d) the inequality for $f$ on
-   $M$; (e) convergence on a Riemannian manifold, which is Tau Ceti's
-   `tendsto_maximalIntegralCurve_neg_mgradient_of_mapClusterPt`. The analytic inequality is not
-   needed and is not proved.
-5. **The limit points $p^+_\xi$** for $\xi\in\Lambda$ do not need (d): the
-   orbit $t\mapsto\exp(it\xi)p$ is the negative gradient flow of
-   $\langle\mu,\xi\rangle$, which is Morse–Bott for a circle action (Tau
+   $\theta\in[\tfrac12,1)$. The part still uses (e): on a Riemannian
+   manifold, the integrability of $f-f(p)$ along a trajectory that tends
+   to $p$, given the inequality at $p$, which gives the integrability of $\|\mu\|^2$ along a flow that
+   tends to a zero of $\mu$. Convergence itself is Tau Ceti's
+   `tendsto_maximalIntegralCurve_neg_mgradient_of_mapClusterPt`.
+5. **The limit points $p^+_\xi$** for $\xi\in\Lambda$ do not need the
+   inequality of decision 4: the orbit $t\mapsto\exp(it\xi)p$ is the
+   negative gradient flow of $\langle\mu,\xi\rangle$, which is Morse–Bott for a circle action (Tau
    Ceti's `MomentMap/MorseBott.lean`,
    `exists_isNondegenerateCriticalSubmanifold_fixedPointsOfFinrank_of_compactSpace`),
    so Tau Ceti's Morse–Bott inequality `exists_mul_abs_sub_le_norm_mgradient_sq`
-   with (e) gives the limit; issue 11 takes it from Tau Ceti's
+   with Tau Ceti's convergence theorem gives the limit; issue 11 takes it from Tau Ceti's
    `Morse/Bott/ExponentialConvergence.lean`. The weights $w_\mu(p,\xi)$ exist for every
    $\xi$, by monotonicity and compactness of $M$.
 6. **Home.** The complexification is Lie theory, so it is in
@@ -242,8 +248,6 @@ adjust implicit arguments and instance arguments to what elaborates.
 - `Analysis/Calculus/Lojasiewicz/Polynomial.lean`: decision 4 (b), in Tau
   Ceti's folder `Analysis/Calculus/Lojasiewicz/`.
 - `Geometry/Manifold/Riemannian/Gradient/Lojasiewicz.lean`: decision 4 (e).
-- `Geometry/Symplectic/Hamiltonian/MomentMap/LocalNormalForm.lean`:
-  decision 4 (c).
 - `Geometry/Symplectic/Hamiltonian/MomentMap/NormSq.lean`: lemmas on
   Tau Ceti's `lieAlgebraMomentMap` ($\mu^\sharp$), and what $\|\mu\|^2$
   needs beyond Tau Ceti's `MomentMap/NormSq/Basic.lean`, for any Lie group
@@ -438,11 +442,9 @@ so no statement takes it.
   `momentNormSq` stays in the $G^{\mathbb C}$-orbit of its start, as $g(t)^{-1}p$ for
   the solution of $g^{-1}\dot g=-2i\mu^\sharp(g^{-1}p)$ in `Gc` with $g(0)=1$, at
   every time, and $\frac{d}{dt}\Phi_p(g(t))=-2\|\mu(g(t)^{-1}p)\|^2$.
-- `exists_lojasiewicz_momentNormSq`: decision 4 (d), for any Hamiltonian
-  action of a compact group with an equivariant moment map (not only
-  Kähler).
 - `tendsto_maximalIntegralCurve_momentNormSq`: the flow converges to a
-  critical point of $\|\mu\|^2$.
+  critical point of $\|\mu\|^2$, for `B` symmetric and positive definite,
+  by Tau Ceti's results of decision 4.
 
 The moment limit theorem follows, by decision 7, in this order. A *flow
 curve* from `p` on a set `s` of times is a `g : ℝ → Gc` with
@@ -1091,8 +1093,8 @@ proof that needs it as a `Submodule` builds it there.
   `mgradient` and `maximalIntegralCurve`
   (`Geometry/Manifold/Riemannian/Gradient/`);
   `tendsto_maximalIntegralCurve_neg_mgradient_of_mapClusterPt`; the Morse–Bott
-  results named in decision 5; the semialgebraic geometry and the
-  symplectic slice named in decision 4; for the destabilizing direction,
+  results named in decision 5; the Łojasiewicz results named in
+  decision 4; for the destabilizing direction,
   `mulInvariantExpOpenPartialHomeomorph` and
   `exists_injOn_mulInvariantExp_modelSpace`
   (`Geometry/Lie/Exponential/LocalInverse.lean`),
@@ -1131,9 +1133,7 @@ proof that needs it as a `Submodule` builds it there.
   `Geometry/Manifold/Complex/Integrable.lean` (*Nijenhuis tensor*) and the
   Fubini–Study form of `Geometry/Manifold/Projectivization/FubiniStudy/`
   (*Complex projective space*), and
-  `Geometry/Lie/Subgroup/IdentityComponent.lean`. The local normal form (c)
-  is not Tau Ceti's weight chart of part 37 (*Equivariant normal forms*),
-  which holds only at fixed points; it generalizes it along orbits.
+  `Geometry/Lie/Subgroup/IdentityComponent.lean`.
 
 ## Building issues
 
@@ -1152,13 +1152,11 @@ Each is a few hundred lines; each is blocked by the issues it names.
    `Lojasiewicz/Polynomial.lean`. Blocked by 5.
 7. **Łojasiewicz convergence on manifolds.**
    `Gradient/Lojasiewicz.lean`. No blockers.
-8. **The local normal form of a moment map.** `MomentMap/LocalNormalForm.lean`.
-   No blockers. If it exceeds a thousand lines, its issue splits the
-   equivariant tubular neighbourhood of an orbit from the moment map in
-   the model.
+8. **The local normal form of a moment map.** Retired with the inequality
+   that used it (decision 4).
 9. **The gradient flow of $\|\mu\|^2$.** `KempfNess/NormSquare.lean`, and
    the Gauss lemma of decision 7 in `Geometry/Lie/Complexification/Polar.lean`.
-   Blocked by 3, 6, 7 and 8. The moment limit theorem comes last, after
+   Blocked by 3 and 7. The moment limit theorem comes last, after
    the steps that *Main results* lists before it, in that order; it does
    not use the moment-weight inequality of issue 12.
 10. **The criteria, and the Kempf–Ness milestone.**
