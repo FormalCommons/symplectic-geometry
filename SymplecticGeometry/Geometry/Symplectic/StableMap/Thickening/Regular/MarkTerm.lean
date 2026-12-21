@@ -197,6 +197,12 @@ image `x.u x_k` of the mark, supported in the chart of `M` there. -/
 def markBump (k : Fin α.val.r) : SmoothBumpFunction I (x.u ((x.marking α).point (.inr k))) :=
   Classical.arbitrary _
 
+omit [FiniteDimensional ℝ F] in
+theorem markBump_def (k : Fin α.val.r) :
+    x.markBump α k =
+      Classical.arbitrary (SmoothBumpFunction I (x.u ((x.marking α).point (.inr k)))) :=
+  (rfl)
+
 /-- **The displacement from the `k`-th extra mark** of a datum `α`: for a point `q` of `M`, the
 difference of `q` and of the image `x.u x_k` of the mark in the extended chart of `M` at
 `x.u x_k`, cut off by `ThickenedMap.markBump`. -/
