@@ -5,6 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoveringDimension
+public import SymplecticGeometry.GroupTheory.GroupAction.Orbit
 public import SymplecticGeometry.Topology.Category.CirclePair.EmptySubspace
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Orbit
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Gysin
@@ -12,6 +14,9 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.ThomCocycle
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.Topology.Circle.Orbit
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Projection
+import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Excision
+import TauCeti.AlgebraicTopology.Singular.Excision
+import TauCeti.Topology.Algebra.ConstMulAction
 
 /-!
 # The Euler class of the Borel line bundle and equivariant homology near an orbit
@@ -279,7 +284,96 @@ theorem isIso_homologyMap_transfer_app_of_hom_orbit
   -- As in `mono_homologyMap_transfer_app_of_hom_orbit`: `hi` is stated for the homology of the
   -- mapping cone, which is that of `(circleChains R).obj P` by definition.
   exact @IsIso.comp_isIso _ _ _ _ _ _ _ hi _
+
 end circleChains
+
+section LocalHomology
+
+open HomologicalComplex CochainComplex Limits circleChains
+open scoped CategoryTheory.Prod
+
+variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {M : Type u} [TopologicalSpace M] [T2Space M] [ChartedSpace E M] [MulAction Circle M]
+  [ContinuousSMul Circle M] {m : ℕ} (hm : Module.finrank ℝ E = m) (p : M)
+  [Finite (stabilizer Circle p)] (R : Type u) [CommRing R]
+  (h : IsUnit (Nat.card (stabilizer Circle p) : R))
+
+include hm h in
+/-- **Equivariant local homology at an orbit.** Let `Circle` act continuously on a topological
+manifold `M` without boundary, charted on a real normed space of finite dimension `m`, and let
+`p : M` have a finite stabilizer whose order is a unit of the commutative ring `R`. Let `O` be the
+orbit of `p` and `P` the circle pair $(M, M \setminus O)$. Then the equivariant local homology
+$H^{S^1}_j(M, M \setminus O)$, the homology of `(circleChains R).obj P` in cochain degree
+$-(j+1)$, vanishes unless $j + 1 = m$, and the transfer `circleChains.transfer` is an isomorphism
+from it onto $H_{j+1}(M, M \setminus O; R)$ whenever $j + 2 \ne m$, in particular for
+$j + 1 = m$. -/
+theorem circleChains_localHomology_orbit :
+    (∀ j : ℕ, j + 1 ≠ m → IsZero (((circleChains R).obj (CirclePair.of (TopCat.of M)
+      (orbit Circle p)ᶜ (fun g ↦ mapsTo_smul_compl_orbit p g))).homology (-((j : ℤ) + 1)))) ∧
+    ∀ j : ℕ, j + 2 ≠ m → IsIso (homologyMap ((transfer R).app (CirclePair.of (TopCat.of M)
+      (orbit Circle p)ᶜ (fun g ↦ mapsTo_smul_compl_orbit p g))) (-((j : ℤ) + 1))) := by
+  have := ChartedSpace.locallyCompactSpace E M
+  obtain ⟨K, -, hOK, r, hr, -⟩ := exists_equivariant_retraction_orbit p
+  let B : SubMulAction Circle M := ⟨(orbit Circle p)ᶜ, fun g _ hx ↦ mapsTo_smul_compl_orbit p g hx⟩
+  have hcov : interior (K : Set M) ∪ interior (B : Set M) = univ := by
+    refine eq_univ_of_forall fun y ↦ ?_
+    by_cases hy : y ∈ orbit Circle p
+    · exact Or.inl (subset_interior_iff_mem_nhdsSet.2 hOK hy)
+    · exact Or.inr (interior_maximal subset_rfl
+        (TauCeti.isCompact_orbit p).isClosed.isOpen_compl hy)
+  -- The inclusion of circle pairs `(K, K ∖ O) ⟶ (M, M ∖ O)`.
+  let ι := CirclePair.ofHom (X := TopCat.of K) (Y := TopCat.of M)
+    (S := Subtype.val ⁻¹' (B : Set M)) (T := (B : Set M)) (hS := fun g _ hx ↦ B.smul_mem g hx)
+    (hT := fun g _ hx ↦ B.smul_mem g hx) (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩)
+    (fun _ _ ↦ rfl) (fun _ hx ↦ hx)
+  have hc (n : ℤ) : IsIso (homologyMap ((circleChains R).map ι) n) :=
+    isIso_homologyMap_map_subMulAction R K B hcov n
+  have hs (n : ℕ) : IsIso (TopPair.singularHomologyMap (CirclePair.forget.map ι)
+      (ModuleCat.of R R) n) := by
+    have : CirclePair.forget.map ι =
+        TopPair.excisionMap (X := TopCat.of M) (K : Set M) (B : Set M) := by
+      -- `erw`: as in `isIso_homologyMap_map_subMulAction`, the source of `forget.map ι` is
+      -- `TopPair.ofSubset _` only after unfolding `forget` and `CirclePair.of`.
+      erw [CirclePair.forget_map_ofHom]
+      refine TopPair.hom_ext_of_fst _ (TopCat.ext fun y ↦ ?_)
+      erw [TopPair.ofSubsetMap_fst_apply, TopPair.excisionMap_fst_apply]
+      simp
+    rw [this]
+    exact TopPair.isIso_singularHomologyMap_excisionMap _ _ _ hcov n
+  -- The equivariant map from `(K, ∅)` to the orbit.
+  let f : CirclePair.fstPair (CirclePair.of (TopCat.of K) (Subtype.val ⁻¹' (B : Set M))
+      fun g _ hx ↦ B.smul_mem g hx) ⟶ CirclePair.ofSpace (TopCat.of (orbit Circle p)) :=
+    (CirclePair.fstPairOfIsoOfSpace _ _ _).hom ≫ CirclePair.ofSpaceHom (TopCat.ofHom r) hr
+  have hK (n : ℕ) (hn₁ : n + 1 ≠ m) (hn : n ≠ m) : IsZero ((CirclePair.forget.obj
+      (CirclePair.of (TopCat.of K) (Subtype.val ⁻¹' (B : Set M))
+        fun g _ hx ↦ B.smul_mem g hx)).singularHomology (ModuleCat.of R R) n) :=
+    (asIso (TopPair.singularHomologyMap (CirclePair.forget.map ι) (ModuleCat.of R R)
+      n)).isZero_iff.2
+      (isZero_localHomology_of_homeomorph_circle R hm (Circle.orbitHomeomorph p).symm hn₁ hn)
+  have hzK (j : ℕ) (hj : j + 1 ≠ m) : IsZero (((circleChains R).obj
+      (CirclePair.of (TopCat.of K) (Subtype.val ⁻¹' (B : Set M))
+        fun g _ hx ↦ B.smul_mem g hx)).homology (-((j : ℤ) + 1))) := by
+    by_cases hj₂ : j + 2 = m
+    · exact isZero_homology_of_hom_orbit_of_isZero_singularHomology p R h f j
+        (hK j hj (by omega))
+    · exact isZero_homology_of_hom_orbit_of_isZero_singularHomology_succ p R h f j
+        (hK (j + 1) (by omega) hj)
+  refine ⟨fun j hj ↦ (asIso (homologyMap ((circleChains R).map ι) _)).isZero_iff.1 (hzK j hj),
+    fun j hj ↦ ?_⟩
+  have hT := isIso_homologyMap_transfer_app_of_hom_orbit p R h f j (by
+    have := hzK (j + 1) (by omega)
+    rwa [show -(((j + 1 : ℕ) : ℤ) + 1) = -((j : ℤ) + 2) by push_cast; ring] at this)
+  have := quasiIso_chainsFunctor_map_of_isIso_singularHomologyMap 1 (ModuleCat.of R R)
+    (CirclePair.forget.map ι) hs
+  have hsq := congrArg (fun φ ↦ homologyMap φ (-((j : ℤ) + 1))) (transfer_naturality R ι)
+  simp only [homologyMap_comp] at hsq
+  have : IsIso (homologyMap ((circleChains R).map ι) (-((j : ℤ) + 1)) ≫
+      homologyMap ((transfer R).app _) (-((j : ℤ) + 1))) := by
+    rw [hsq]
+    infer_instance
+  exact (isIso_comp_left_iff _ _).1 this
+
+end LocalHomology
 
 end SymplecticGeometry
 
