@@ -147,8 +147,8 @@ open CochainComplex HomologicalComplex Limits
 variable (R : Type u) [Ring R] (P : CirclePair.{u})
 
 /-- On homology, $\pi_*$ followed by the map `circleChains.inr` into the cone is zero. (The
-composite of the chain maps is only null-homotopic, not zero.) -/
-@[reassoc]
+composite of the chain maps is in general only null-homotopic, not zero.) -/
+@[reassoc (attr := simp)]
 lemma homologyMap_borelChainMap_comp_homologyMap_inr (n : ℤ) :
     homologyMap ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) n ≫
       homologyMap (inr R P) n = 0 := by
@@ -178,7 +178,7 @@ theorem exact_transfer (n : ℤ) :
 
 /-- On homology, the transfer to $E(Y)$ (`circleChains.triangleMor₃`) followed by the shift of
 $\pi_*$ is zero. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 lemma homologyMap_triangleMor₃_comp_homologyMap_shift_map (n : ℤ) :
     homologyMap (triangleMor₃ R P) n ≫
       homologyMap ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)⟦(1 : ℤ)⟧') n =
