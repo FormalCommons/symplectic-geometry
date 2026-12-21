@@ -873,7 +873,9 @@ the files of `Thickening/Regular/` and `Thickening/Unfoldable.lean`.
 - **The index type of the atlas**, in `Thickening/Unfoldable.lean`, which
   imports `Thickening/Topology.lean` and `Thickening/Regular/RegLocus.lean`:
   for `𝒰 : ∀ r, Set (CurveChart g n r)`, `UnfoldableDatum 𝒰 :=
-  {α : Datum g n // α.chart ∈ 𝒰 α.r ∧ α.chart.HasUnfoldings}`
+  {α : Datum g n // α.chart ∈ unfoldableCharts 𝒰 α.r}`, where
+  `StableMap.unfoldableCharts 𝒰 r := {c ∈ 𝒰 r | c.HasUnfoldings}`
+  (`DeligneMumford.lean`)
   (*Which unfolding*, *Which charts*), with
   `f := Function.Embedding.subtype _` and, for
   `I : Finset (UnfoldableDatum 𝒰)`, `↑I := I.map f`. The atlas and
