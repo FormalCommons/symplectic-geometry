@@ -49,7 +49,7 @@ section is `G'`-invariant.
   invariant pushforwards that the equivariant identification `(p ≫ p')^* F'' ≅ p^* p'^* F''`
   induces (`EquivariantStructure.IsHom.sheafPullbackComp'_inv_app`). On sections both send an
   invariant section to its pullback along `p ≫ p'`, by
-  `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv_app`. The
+  `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackComp_inv_app`. The
   hypotheses of the isomorphism for `p ≫ p'` follow from those for `p` and `p'`
   (`exists_comp_apply_eq_one_of_comp_apply_eq` for the fibres).
 * `toInvariantPushforwardPullbackComp_comp_invariantPushforwardMap` and
@@ -438,9 +438,10 @@ theorem toInvariantPushforwardPullbackComp_comp_toInvariantPushforwardPullbackCo
     (p ≫ p' ≫ q) (comp_apply_eq_comp_apply π p (p' ≫ q) hp
       (comp_apply_eq_comp_apply π' p' q hp' hq)) V).injective
   refine Subtype.ext ?_
-  have h5 := ConcreteCategory.congr_hom
-    (Sheaf.pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv_app p p' F''
-      ((Opens.map q).obj V)) (e''.invariantPushforwardObjEquiv q hq V s)
+  have h5 := Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackComp_inv_app p p' F''
+    ((Opens.map q).obj V)
+  rw [Sheaf.pullbackComp_def] at h5
+  replace h5 := ConcreteCategory.congr_hom h5 (e''.invariantPushforwardObjEquiv q hq V s)
   replace h5 := (ConcreteCategory.comp_apply _ _ _).symm.trans
     (h5.trans (ConcreteCategory.comp_apply _ _ _))
   rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
