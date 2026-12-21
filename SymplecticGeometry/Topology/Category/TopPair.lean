@@ -5,15 +5,18 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import TauCeti.Topology.Category.TopPair
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # Maps of topological pairs
 
 Supplements to Tau Ceti's `TauCeti/Topology/Category/TopPair.lean`: homotopies of maps of
 pairs, where maps of pairs send subspaces, where isomorphisms of pairs of the form `(X, A)`
-send points, and how the associator of `TopCat` matches the subspaces of iterated products of
-pairs.
+send points, how the associator of `TopCat` matches the subspaces of iterated products of
+pairs, and how the product of the complements of two points, as pairs, is the complement of a
+point of the product.
 
 ## Main results
 
@@ -30,6 +33,11 @@ pairs.
 * `TopPair.isoOfSubsetRange_hom_naturality`: the naturality of Tau Ceti's
   `TopPair.isoOfSubsetRange` in maps of pairs, and `TopPair.isoOfSubsetRange_hom_ofSubset`, which
   computes it for a pair of the form `(X, A)`.
+* `TopPair.ofSubsetLift`: the map of pairs `(X, B) ⟶ Q` given by a map `f : X ⟶ Q.fst` that sends
+  `B` into the range of the embedding of `Q`; it is `f` on ambient spaces
+  (`TopPair.ofSubsetLift_fst`); it is the only map of pairs that is `f` on ambient spaces
+  (`TopPair.eq_ofSubsetLift`), and `TopPair.ofSubsetLift_comp` and
+  `TopPair.ofSubsetMap_comp_ofSubsetLift` compose it with maps of pairs on either side.
 * `TopPair.Homotopic.comp`: composites of homotopic maps of pairs are homotopic, with the
   one-sided cases `TopPair.Homotopic.comp_left` and `TopPair.Homotopic.comp_right`; these are the
   relations that Mathlib's `TopPair.Homotopy.comp` gives.
@@ -80,6 +88,10 @@ pairs.
   the first of these iterated products to the second.
 * `TopPair.ofSubsetMap_inv_tensorHom_comp_inv_comp_eq`: a square of isomorphisms of pairs with
   the associator of `TopCat`, read with the inverses.
+* `TopPair.prodComplSingletonIso`: the product of the pairs `(X, X ∖ {x})` and `(Y, Y ∖ {y})`
+  is the pair `(X × Y, X × Y ∖ {(x, y)})`; built from Tau Ceti's `TopPair.ofSubsetIso` and
+  `TopCat.preimage_fst_compl_union_preimage_snd_compl`, as Tau Ceti builds
+  `TauCeti.complZeroProdPairIso`.
 
 ## References
 
@@ -194,6 +206,58 @@ theorem isoOfSubsetRange_hom_ofSubset {X : TopCat.{w}} {A : Set X}
     (h : Set.MapsTo (𝟙 X) A (Set.range (ofSubset A).map)) :
     (isoOfSubsetRange (ofSubset A)).hom = ofSubsetMap (𝟙 X) h :=
   hom_ext_of_fst _ ((isoOfSubsetRange_hom_fst _).trans (ofSubsetMap_fst (𝟙 X) h).symm)
+
+section ofSubsetLift
+
+variable {X : TopCat.{w}} {B : Set X} {Q : TopPair.{w}} (f : X ⟶ Q.fst)
+  (h : Set.MapsTo f B (Set.range Q.map))
+
+/-- The map of pairs `(X, B) ⟶ Q` given by a continuous map `f` from `X` to the ambient space of
+`Q` that sends `B` into the subspace of `Q`, the range of its embedding. It is `f` on ambient
+spaces (`TopPair.ofSubsetLift_fst`). -/
+noncomputable def ofSubsetLift : ofSubset B ⟶ Q :=
+  ofSubsetMap f h ≫ (isoOfSubsetRange Q).inv
+
+theorem ofSubsetLift_def : ofSubsetLift f h = ofSubsetMap f h ≫ (isoOfSubsetRange Q).inv := (rfl)
+
+/-- The map of ambient spaces of `TopPair.ofSubsetLift f h` is `f`. -/
+theorem ofSubsetLift_fst : Hom.fst (ofSubsetLift f h) = f := by
+  rw [ofSubsetLift_def, Hom.fst_comp, isoOfSubsetRange_inv_fst]
+  -- Not a `rw`: as in `TopPair.ofSubsetIso_hom_fst`, the source of `Hom.fst (ofSubsetMap f h)`
+  -- is `(ofSubset B).fst`, which is `X` only after unfolding `TopPair.ofSubset`.
+  exact (Category.comp_id _).trans (ofSubsetMap_fst _ _)
+
+/-- On points of `X`, `TopPair.ofSubsetLift f h` is `f`. -/
+@[simp]
+theorem ofSubsetLift_fst_apply (x : X) : Hom.fst (ofSubsetLift f h) x = f x :=
+  ConcreteCategory.congr_hom (ofSubsetLift_fst f h) x
+
+/-- A map of pairs `(X, B) ⟶ Q` whose map of ambient spaces is `f` is `TopPair.ofSubsetLift f h`:
+the map that `TopPair.ofSubsetLift` gives is unique. -/
+theorem eq_ofSubsetLift (φ : ofSubset B ⟶ Q) (hφ : Hom.fst φ = f) : φ = ofSubsetLift f h :=
+  hom_ext_of_fst _ (hφ.trans (ofSubsetLift_fst f h).symm)
+
+/-- Postcomposing `TopPair.ofSubsetLift f h` with a map of pairs `φ : Q ⟶ Q'` gives the map that
+`TopPair.ofSubsetLift` builds from the composite of `f` with the map of ambient spaces of `φ`. -/
+@[reassoc]
+theorem ofSubsetLift_comp {Q' : TopPair.{w}} (φ : Q ⟶ Q') :
+    ofSubsetLift f h ≫ φ = ofSubsetLift (f ≫ Hom.fst φ) ((mapsTo_range_map φ).comp h) :=
+  eq_ofSubsetLift _ _ _ (by rw [Hom.fst_comp, ofSubsetLift_fst])
+
+/-- Precomposing `TopPair.ofSubsetLift f h` with the map of pairs `(Y, A) ⟶ (X, B)` that a map
+`g : Y ⟶ X` sending `A` into `B` induces gives the map that `TopPair.ofSubsetLift` builds from the
+composite `g ≫ f`. -/
+@[reassoc]
+theorem ofSubsetMap_comp_ofSubsetLift {Y : TopCat.{w}} {A : Set Y} (g : Y ⟶ X)
+    (hg : Set.MapsTo g A B) :
+    ofSubsetMap g hg ≫ ofSubsetLift f h = ofSubsetLift (g ≫ f) (h.comp hg) :=
+  eq_ofSubsetLift _ _ _ (by
+    rw [Hom.fst_comp, ofSubsetLift_fst]
+    -- Not a `rw`: as in `TopPair.ofSubsetLift_fst`, the target of `Hom.fst (ofSubsetMap g hg)` is
+    -- `(ofSubset B).fst`, which is `X` only after unfolding `TopPair.ofSubset`.
+    exact congrArg (· ≫ f) (ofSubsetMap_fst g hg))
+
+end ofSubsetLift
 
 variable {P : TopPair.{w}}
 
@@ -501,7 +565,7 @@ lemma ofSubsetComplSingletonIsoOfEq_hom_fst {B : Set X} (hYB : Y = B) (hy : y �
 /-- `ofSubsetComplSingletonIsoOfEq` is the identity on points. -/
 lemma ofSubsetComplSingletonIsoOfEq_hom_fst_apply {B : Set X} (hYB : Y = B) (hy : y ∈ Y)
     (x : Y) : (Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).hom x).val = x.val := by
-  rw [ofSubsetComplSingletonIsoOfEq_hom_fst, TopCat.ofHom_apply, ContinuousMap.inclusion_apply_coe]
+  simp
 
 /-- The map of spaces of the inverse of `ofSubsetComplSingletonIsoOfEq` is the inclusion of `B`
 in `Y`. -/
@@ -518,7 +582,7 @@ lemma ofSubsetComplSingletonIsoOfEq_inv_fst {B : Set X} (hYB : Y = B) (hy : y �
 /-- The inverse of `ofSubsetComplSingletonIsoOfEq` is the identity on points. -/
 lemma ofSubsetComplSingletonIsoOfEq_inv_fst_apply {B : Set X} (hYB : Y = B) (hy : y ∈ Y)
     (x : B) : (Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).inv x).val = x.val := by
-  rw [ofSubsetComplSingletonIsoOfEq_inv_fst, TopCat.ofHom_apply, ContinuousMap.inclusion_apply_coe]
+  simp
 
 variable {W : Set X}
 
@@ -738,6 +802,32 @@ theorem ofSubsetMap_inv_tensorHom_comp_inv_comp_eq {X X₁ Y : TopCat.{w}} {A₁
     ← Category.assoc, tensorHom_comp_tensorHom, ← Hom.fst_comp, Iso.inv_hom_id, Hom.fst_id,
     Hom.fst_id, Category.comp_id, id_tensorHom_id]
   exact Category.id_comp _
+
+/-- The pair `(X × Y, (X ∖ {x}) × Y ∪ X × (Y ∖ {y}))`, the product of the pairs `(X, X ∖ {x})`
+and `(Y, Y ∖ {y})`, is the pair `(X × Y, X × Y ∖ {(x, y)})`, by the identity of `X × Y`. -/
+def prodComplSingletonIso {X Y : Type w} [TopologicalSpace X] [TopologicalSpace Y] (x : X)
+    (y : Y) :
+    ofSubset (CartesianMonoidalCategory.fst (TopCat.of X) (TopCat.of Y) ⁻¹'
+        ({x}ᶜ : Set (TopCat.of X)) ∪
+        CartesianMonoidalCategory.snd (TopCat.of X) (TopCat.of Y) ⁻¹'
+          ({y}ᶜ : Set (TopCat.of Y))) ≅
+      ofSubset ({(x, y)}ᶜ : Set (TopCat.of (X × Y))) :=
+  ofSubsetIso (TopCat.prodHomeomorphTensorObj X Y).symm fun z ↦ by
+    rw [TopCat.prodHomeomorphTensorObj_symm_apply]
+    -- `(z.1, z.2)` is `z` by eta for pairs, which Tau Ceti's set equality states for `z`.
+    exact Set.ext_iff.1
+      (TopCat.preimage_fst_compl_union_preimage_snd_compl (X := TopCat.of X) (Y := TopCat.of Y) x
+        y) z
+
+/-- The isomorphism `TopPair.prodComplSingletonIso` is the map of pairs of
+`TopCat.tensorObjIsoProd X Y`. -/
+theorem prodComplSingletonIso_hom {X Y : Type w} [TopologicalSpace X] [TopologicalSpace Y]
+    (x : X) (y : Y) :
+    (prodComplSingletonIso x y).hom =
+      ofSubsetMap _ (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl x y) := by
+  refine hom_ext_of_fst _ ?_
+  rw [prodComplSingletonIso, ofSubsetIso_hom_fst, ofSubsetMap_fst, TopCat.tensorObjIsoProd_def,
+    TopCat.isoOfHomeo_hom]
 
 end TopPair
 

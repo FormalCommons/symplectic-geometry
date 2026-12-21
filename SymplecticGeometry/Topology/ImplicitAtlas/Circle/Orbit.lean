@@ -11,9 +11,10 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Gysin
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.ThomCocycle
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.Topology.Circle.Orbit
+import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Projection
 
 /-!
-# The Euler class of the Borel line bundle near an orbit
+# The Euler class of the Borel line bundle and equivariant homology near an orbit
 
 Let `Circle` act continuously on a Hausdorff space `X`, and let `x : X` be a point whose
 stabilizer has order (`Nat.card`) a unit of the commutative ring `R`. The Borel construction of the
@@ -40,6 +41,18 @@ with (`circleChains.gysin_eq_capEulerClass`). So, for such a pair, the map
 in the sequence is injective there (`circleChains.mono_homologyMap_triangle_mor₃_of_hom_orbit`):
 in those degrees the long exact sequence breaks into short exact ones.
 
+Since the projection $E(Y) \to Y$ is a quasi-isomorphism of pairs
+(`circleChains.quasiIso_chainsFunctor_map_proj`), these short exact sequences compare the
+equivariant homology $H^{S^1}_j(Y, Y')$, the homology of `(circleChains R).obj P` in cochain degree
+$-(j+1)$, with the singular homology of $(Y, Y')$ itself. The transfer `circleChains.transfer` is
+injective on $H^{S^1}_j(Y, Y')$ (`circleChains.mono_homologyMap_transfer_app_of_hom_orbit`), so
+$H^{S^1}_j(Y, Y')$ is zero when $H_{j+1}(Y, Y'; R)$ is
+(`circleChains.isZero_homology_of_hom_orbit_of_isZero_singularHomology_succ`). It is also zero when
+$H_j(Y, Y'; R)$ is (`circleChains.isZero_homology_of_hom_orbit_of_isZero_singularHomology`), since
+it is $H_j(B(Y), B(Y'); R)$, a quotient of $H_j(E(Y), E(Y'); R)$. And when
+$H^{S^1}_{j+1}(Y, Y')$ is zero, the transfer is an isomorphism from $H^{S^1}_j(Y, Y')$ onto
+$H_{j+1}(Y, Y'; R)$ (`circleChains.isIso_homologyMap_transfer_app_of_hom_orbit`).
+
 ## Main results
 
 * `SymplecticGeometry.circleBorel.eulerClass_thomCocycle_eq_zero_of_hom_orbit`: the Euler class
@@ -49,11 +62,18 @@ in those degrees the long exact sequence breaks into short exact ones.
 * `SymplecticGeometry.circleChains.homologyMap_inr_eq_zero_of_hom_orbit` and
   `SymplecticGeometry.circleChains.mono_homologyMap_triangle_mor₃_of_hom_orbit`: the Gysin map
   vanishes, and the transfer to $E(Y)$ is injective on homology, for such a pair.
+* `SymplecticGeometry.circleChains.isZero_homology_of_hom_orbit_of_isZero_singularHomology_succ`,
+  `SymplecticGeometry.circleChains.isZero_homology_of_hom_orbit_of_isZero_singularHomology` and
+  `SymplecticGeometry.circleChains.isIso_homologyMap_transfer_app_of_hom_orbit`: for such a pair,
+  the equivariant homology vanishes with the homology of the pair, in the same degree or one degree
+  up, and the transfer is an isomorphism on homology where the equivariant homology one degree up
+  vanishes.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), proof of Lemma 8.1.3][Pardon2016]
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), proofs of Lemmas 8.1.3 and
+  8.1.4][Pardon2016]
 -/
 
 public section
@@ -121,7 +141,8 @@ end circleBorel
 
 namespace circleChains
 
-open HomologicalComplex CochainComplex circleBorel
+open HomologicalComplex CochainComplex Limits circleBorel
+open scoped CategoryTheory.Prod
 
 variable {X : Type u} [TopologicalSpace X] [MulAction Circle X] [ContinuousSMul Circle X]
   [T2Space X] (x : X) (R : Type u) [CommRing R] (h : IsUnit (Nat.card (stabilizer Circle x) : R))
@@ -156,6 +177,108 @@ theorem mono_homologyMap_triangle_mor₃_of_hom_orbit
   mono_homologyMap_triangle_mor₃_of_eulerClass_eq_zero R P j
     (eulerClass_thomCocycle_eq_zero_of_hom_orbit x R h f)
 
+include h in
+/-- **The transfer is injective over an orbit.** Under the hypotheses of
+`homologyMap_inr_eq_zero_of_hom_orbit`, the transfer `circleChains.transfer` is injective on
+homology in cochain degree $-(j+1)$, from $H^{S^1}_j(Y, Y')$ to $H_{j+1}(Y, Y'; R)$: it is the
+transfer to $E(Y)$, which is injective there (`mono_homologyMap_triangle_mor₃_of_hom_orbit`),
+followed by the map that the projection $E(Y) \to Y$ induces, an isomorphism on homology
+(`quasiIso_chainsFunctor_map_proj`). -/
+theorem mono_homologyMap_transfer_app_of_hom_orbit
+    (f : CirclePair.fstPair P ⟶ CirclePair.ofSpace (TopCat.of (orbit Circle x))) (j : ℕ) :
+    Mono (homologyMap ((transfer R).app P) (-((j : ℤ) + 1))) := by
+  have hm := mono_homologyMap_triangle_mor₃_of_hom_orbit x R h f j
+  have := quasiIso_chainsFunctor_map_proj 1 (ModuleCat.of R R) P
+  have : IsIso (homologyMap (((chainsFunctor (ModuleCat.{u} R) 1).map
+      (𝟙 (ModuleCat.of R R) ×ₘ CirclePair.forget.map (proj.app P)))⟦(1 : ℤ)⟧')
+        (-((j : ℤ) + 1))) := inferInstance
+  rw [homologyMap_transfer_app]
+  -- `hm` is stated for the homology of the mapping cone, and the first map of the composite out
+  -- of that of `(circleChains R).obj P`, which is that cone by definition, so instance search
+  -- does not match them.
+  exact @mono_comp _ _ _ _ _ _ hm _ _
+
+include h in
+/-- **Over an orbit, equivariant homology vanishes with the homology of the pair one degree up.**
+Under the hypotheses of `homologyMap_inr_eq_zero_of_hom_orbit`, if $H_{j+1}(Y, Y'; R) = 0$, then
+the homology of `(circleChains R).obj P` in cochain degree $-(j+1)$, which is
+$H^{S^1}_j(Y, Y')$, is zero: the transfer maps it injectively into $H_{j+1}(Y, Y'; R)$
+(`mono_homologyMap_transfer_app_of_hom_orbit`). -/
+theorem isZero_homology_of_hom_orbit_of_isZero_singularHomology_succ
+    (f : CirclePair.fstPair P ⟶ CirclePair.ofSpace (TopCat.of (orbit Circle x))) (j : ℕ)
+    (hY : IsZero ((CirclePair.forget.obj P).singularHomology (ModuleCat.of R R) (j + 1))) :
+    IsZero (((circleChains R).obj P).homology (-((j : ℤ) + 1))) := by
+  have := mono_homologyMap_transfer_app_of_hom_orbit x R h f j
+  exact IsZero.of_mono (homologyMap ((transfer R).app P) _)
+    (isZero_homology_shift_chainsFunctor_obj _ _ j hY)
+
+include h in
+/-- **Over an orbit, equivariant homology vanishes with the homology of the pair in the same
+degree.** Under the hypotheses of `homologyMap_inr_eq_zero_of_hom_orbit`, if
+$H_j(Y, Y'; R) = 0$, then the homology of `(circleChains R).obj P` in cochain degree $-(j+1)$,
+which is $H^{S^1}_j(Y, Y')$, is zero. By `homologyIso` it is $H_j(B(Y), B(Y'); R)$, onto which
+$\pi_*$ maps $H_j(E(Y), E(Y'); R) \cong H_j(Y, Y'; R)$ (`exact_borelChainMap`): the next map
+`inr` of the exact sequence vanishes, by `homologyMap_inr_eq_zero_of_hom_orbit` for $j \ge 2$
+and because its target is zero (`isZero_homology_obj`) for $j \le 1$. -/
+theorem isZero_homology_of_hom_orbit_of_isZero_singularHomology
+    (f : CirclePair.fstPair P ⟶ CirclePair.ofSpace (TopCat.of (orbit Circle x))) (j : ℕ)
+    (hY : IsZero ((CirclePair.forget.obj P).singularHomology (ModuleCat.of R R) j)) :
+    IsZero (((circleChains R).obj P).homology (-((j : ℤ) + 1))) := by
+  have hg : homologyMap (mappingCone.inr
+      ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))) (1 - j) = 0 := by
+    rcases Nat.lt_or_ge j 2 with hj | hj
+    · exact (isZero_homology_obj R P (by omega)).eq_of_tgt _ _
+    · obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le' hj
+      have hi : (1 : ℤ) - ((i + 2 : ℕ) : ℤ) = -((i : ℤ) + 1) := by push_cast; ring
+      rw [hi, ← inr_def]
+      exact homologyMap_inr_eq_zero_of_hom_orbit x R h f i
+  have := (exact_borelChainMap R P (1 - j)).epi_f hg
+  have := quasiIso_chainsFunctor_map_proj 1 (ModuleCat.of R R) P
+  -- $H_j(E(Y), E(Y'); R)$ is zero, since the projection to $Y$ is a quasi-isomorphism.
+  have hE : IsZero (((chainsFunctor (ModuleCat.{u} R) 1).obj
+      (ModuleCat.of R R, CirclePair.forget.obj (total.obj P))).homology (1 - j)) :=
+    (asIso (homologyMap ((chainsFunctor (ModuleCat.{u} R) 1).map
+      (𝟙 (ModuleCat.of R R) ×ₘ CirclePair.forget.map (proj.app P))) (1 - j)) ≪≫
+      chainsFunctorHomologyIso 1 _ _ j rfl).isZero_iff.2 hY
+  have hB := (chainsFunctorHomologyIso 1 _ _ j rfl).isZero_iff.1
+    (IsZero.of_epi (homologyMap ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))
+      (1 - j)) hE)
+  refine ((homologyIso R j).app P).isZero_iff.2 ?_
+  rwa [Functor.comp_obj, TopPair.singularHomologyFunctor_obj]
+
+include h in
+/-- **Over an orbit, the transfer is an isomorphism on homology** when the equivariant homology
+one degree up vanishes. Under the hypotheses of `homologyMap_inr_eq_zero_of_hom_orbit`, if the
+homology of `(circleChains R).obj P` in cochain degree $-(j+2)$, which is
+$H^{S^1}_{j+1}(Y, Y')$, is zero, then the transfer `circleChains.transfer` is an isomorphism on
+homology in cochain degree $-(j+1)$, from $H^{S^1}_j(Y, Y')$ onto the homology of the shifted
+chains there, which is $H_{j+1}(Y, Y'; R)$. The transfer to $E(Y)$ is injective there
+(`mono_homologyMap_triangle_mor₃_of_hom_orbit`), and onto, since the next map $\pi_*$ of the
+exact sequence (`exact_transfer_borelChainMap`) lands in $H_{j+1}(B(Y), B(Y'); R)$, which is
+$H^{S^1}_{j+1}(Y, Y')$ by `homologyIso`. -/
+theorem isIso_homologyMap_transfer_app_of_hom_orbit
+    (f : CirclePair.fstPair P ⟶ CirclePair.ofSpace (TopCat.of (orbit Circle x))) (j : ℕ)
+    (hP : IsZero (((circleChains R).obj P).homology (-((j : ℤ) + 2)))) :
+    IsIso (homologyMap ((transfer R).app P) (-((j : ℤ) + 1))) := by
+  have hB : IsZero ((base.obj P).singularHomology (ModuleCat.of R R) (j + 1)) := by
+    have e := (homologyIso R (j + 1)).app P
+    rw [Functor.comp_obj, Functor.comp_obj, TopPair.singularHomologyFunctor_obj,
+      show -(((j + 1 : ℕ) : ℤ) + 1) = -((j : ℤ) + 2) by push_cast; ring] at e
+    exact e.isZero_iff.1 hP
+  have := mono_homologyMap_triangle_mor₃_of_hom_orbit x R h f j
+  have := (exact_transfer_borelChainMap R P (-((j : ℤ) + 1))).epi_f
+    ((isZero_homology_shift_chainsFunctor_obj _ _ j hB).eq_of_tgt _ _)
+  have hi : IsIso (homologyMap (mappingCone.triangle
+      ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))).mor₃ (-((j : ℤ) + 1))) :=
+    isIso_of_mono_of_epi _
+  have := quasiIso_chainsFunctor_map_proj 1 (ModuleCat.of R R) P
+  have : IsIso (homologyMap (((chainsFunctor (ModuleCat.{u} R) 1).map
+      (𝟙 (ModuleCat.of R R) ×ₘ CirclePair.forget.map (proj.app P)))⟦(1 : ℤ)⟧')
+        (-((j : ℤ) + 1))) := inferInstance
+  rw [homologyMap_transfer_app]
+  -- As in `mono_homologyMap_transfer_app_of_hom_orbit`: `hi` is stated for the homology of the
+  -- mapping cone, which is that of `(circleChains R).obj P` by definition.
+  exact @IsIso.comp_isIso _ _ _ _ _ _ _ hi _
 end circleChains
 
 end SymplecticGeometry
