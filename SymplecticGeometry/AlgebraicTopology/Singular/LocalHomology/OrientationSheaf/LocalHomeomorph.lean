@@ -542,7 +542,8 @@ theorem orientationSheafPullbackIso_comp {P : Type w} [TopologicalSpace P] [T2Sp
     orientationSheafPullbackIso k (g.comp f) (hg.comp hf) (E := E) =
       (Functor.sheafPullbackComp' (Opens.mapComp (TopCat.ofHom f) (TopCat.ofHom g)).symm
           (ModuleCat.{w} k) (Opens.grothendieckTopology (TopCat.of P))
-          (Opens.grothendieckTopology (TopCat.of N)) (Opens.grothendieckTopology (TopCat.of M))).symm.app
+          (Opens.grothendieckTopology (TopCat.of N))
+          (Opens.grothendieckTopology (TopCat.of M))).symm.app
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of P)).inverse.obj
             (TauCeti.orientationKSheaf (ModuleCat.of k k) P E)) ≪≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom f)).mapIso
