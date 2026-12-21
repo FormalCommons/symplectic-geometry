@@ -51,6 +51,15 @@ the change between its two CW structures, as a subcomplex of `|K|` and of the po
 which the naturality of the cellular–singular comparison handles, in the form
 `TauCeti.cellularSingularHomologyIso_hom_naturality_ofInclusion` for pairs of given subspaces.
 
+The general triple `N ≤ L ≤ M` follows from this case with no further topology. The connecting
+morphism of `C(L, N) ⟶ C(M, N) ⟶ C(M, L)` is the one of the pair followed by the quotient map
+onto `C(L, N)`
+(`TauCeti.relativeOrderedSimplicialChainComplexTripleShortComplex_δ_eq_comp_homologyMap_π`).
+That quotient map factors through `C(L, ⊥)` by the map that the identity of `K` induces, so the
+naturality of the identification in simplicial maps of pairs moves it to the map of pairs of
+polyhedra `(|L|, |⊥|) ⟶ (|L|, |N|)`. The factorization above, through the smaller third term
+`⊥`, then gives the connecting morphism of `(|M|, |L|, |N|)`.
+
 ## Main definitions
 
 * `AbstractSimplicialComplex.realizationPolyhedronTriple K hNL hLM`: the triple of polyhedra
@@ -69,6 +78,10 @@ which the naturality of the cellular–singular comparison handles, in the form
   for `L ≤ M`, the simplicial connecting morphism of `C(L) ⟶ C(M) ⟶ C(M, L)`, followed by the
   quotient map onto `C(L, ⊥)` and the identification for `(L, ⊥)`, is the identification for
   `(M, L)` followed by the connecting morphism of the triple of polyhedra `(|M|, |L|, |⊥|)`.
+* `TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_triple_singularHomologyδ`:
+  for `N ≤ L ≤ M`, the identifications for `(M, L)` and `(L, N)` carry the connecting morphism of
+  `C(L, N) ⟶ C(M, N) ⟶ C(M, L)` to the connecting morphism of the triple of polyhedra
+  `(|M|, |L|, |N|)`.
 
 ## References
 
@@ -177,7 +190,8 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_singularHo
       HomologicalComplex.homologyMap (cellularChainComplexRealizationPairIso K R h).inv (n + 1) ≫
         (E.shortExact_cellularChainComplexShortComplex (ModuleCat.of R R)).δ (n + 1) n rfl ≫
         HomologicalComplex.homologyMap
-          (cellularChainComplexRealizationSubcomplexOfLEIso K h (ModuleCat.of R R)).hom n := by
+          (RelCWComplex.Subcomplex.cellularChainComplexIsoOfCoeEq
+            (coe_realizationSubcomplexOfLE K h) (ModuleCat.of R R)).hom n := by
     have hδ := realizationSubcomplexOfLE_δ_comp_homologyMap K h R n =≫
       HomologicalComplex.homologyMap (cellularChainComplexRealizationSubcomplexIso K R L).inv n
     simp only [Category.assoc, ← HomologicalComplex.homologyMap_comp, Iso.hom_inv_id,
@@ -196,7 +210,8 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_singularHo
       Set (Realization K)) = {x | x.val.support ∈ (⊥ : PreAbstractSimplicialComplex ι)} :=
     RelCWComplex.skeletonLT_zero_eq_base.trans (by ext x; simp)
   have h2 := cellularSingularHomologyIso_hom_naturality_ofInclusion _ _
-    (isCellular_inclusion_realizationSubcomplexOfLE_realizationSubcomplex K h) (ModuleCat.of R R) n
+    (RelCWComplex.Subcomplex.isCellular_inclusion_le_of_coe_eq
+      (coe_realizationSubcomplexOfLE K h)) (ModuleCat.of R R) n
     hsE ((coe_realizationSubcomplexOfLE K h).trans (coe_realizationSubcomplex L)) hsL
     (coe_realizationSubcomplex (K := K) L) (𝟙 (realizationPolyhedronPair K (bot_le : ⊥ ≤ L)))
     (fun _ ↦ by
@@ -223,7 +238,7 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_singularHo
     ((coe_realizationSubcomplexOfLE K h).trans (coe_realizationSubcomplex L))
     (coe_realizationSubcomplex (K := K) M) n hpL rfl
   rw [homologyMap_π_bot_comp_relativeOrderedSimplicialHomologyIsoSingularHomology_hom,
-    reassoc_of% h1, cellularChainComplexRealizationSubcomplexOfLEIso_hom]
+    reassoc_of% h1, RelCWComplex.Subcomplex.cellularChainComplexIsoOfCoeEq_hom]
   -- The source of `homologyMap` and the target of the cellular connecting morphism are the same
   -- object written differently, so `rw` cannot reassociate here; the steps below are
   -- whiskerings of `h2`, `h3` and `h4`.
@@ -238,6 +253,40 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_singularHo
   -- `realizationSubcomplexRelCWComplex K h` as `E.relCWComplex`, which is its definition, and in
   -- writing the triple of polyhedra as the triple of sets that it abbreviates.
   rfl
+
+variable {N : PreAbstractSimplicialComplex ι} (hNL : N ≤ L)
+
+/-- **The relative simplicial–singular comparison commutes with the connecting morphism of a
+triple.** For `N ≤ L ≤ M`, the connecting morphism `Hₙ₊₁(C(M, L)) ⟶ Hₙ(C(L, N))` of the short
+exact sequence `C(L, N) ⟶ C(M, N) ⟶ C(M, L)` of relative ordered chains, followed by the
+identification `TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology` for `(L, N)`, is
+the identification for `(M, L)` followed by the connecting morphism
+`Hₙ₊₁(|M|, |L|) ⟶ Hₙ(|L|, |N|)` of the triple of polyhedra `|N| ⊆ |L| ⊆ |M|`. -/
+@[reassoc]
+theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_triple_singularHomologyδ
+    (n : ℕ) :
+    (relativeOrderedSimplicialChainComplexTripleShortComplex_shortExact (K := K) R hNL h).δ
+        (n + 1) n rfl ≫
+        (relativeOrderedSimplicialHomologyIsoSingularHomology K R hNL n).hom =
+      (relativeOrderedSimplicialHomologyIsoSingularHomology K R h (n + 1)).hom ≫
+        (realizationPolyhedronTriple K hNL h).singularHomologyδ (ModuleCat.of R R) (n + 1) n
+          rfl := by
+  -- The quotient map onto `C(L, N)` is the one onto `C(L, ⊥)` followed by the map of relative
+  -- chains that the identity of `K` induces.
+  have hπ : relativeOrderedSimplicialChainComplexπ (K := K) R L N =
+      relativeOrderedSimplicialChainComplexπ R L ⊥ ≫
+        relativeOrderedSimplicialChainComplexSimplicialMap R
+          (PreAbstractSimplicialComplex.SimplicialMap.id K.toPreAbstractSimplicialComplex)
+          (by simp) (by simp) := by
+    rw [relativeOrderedSimplicialChainComplexSimplicialMap_id_eq_map R _ _ le_rfl bot_le,
+      ← orderedSimplicialChainComplexOnInclusion_comp_π,
+      orderedSimplicialChainComplexOnInclusion_refl, Category.id_comp]
+  rw [relativeOrderedSimplicialChainComplexTripleShortComplex_δ_eq_comp_homologyMap_π, hπ,
+    HomologicalComplex.homologyMap_comp, Category.assoc, Category.assoc,
+    relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality R _ (bot_le : ⊥ ≤ L) hNL,
+    relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_singularHomologyδ_assoc,
+    realizationPolyhedronTriple_singularHomologyδ_comp_singularHomologyMap K (ModuleCat.of R R)
+      hNL h bot_le (n + 1) n rfl]
 
 end TauCeti
 
