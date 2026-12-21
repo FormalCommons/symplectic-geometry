@@ -104,6 +104,9 @@ and the analysis of its stable discs build on these results.
 * `SymplecticGeometry.vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub`: if `A` is the
   chart derivative of `-mgradient 𝓘(ℝ, E) f` and `P` an exponential dichotomy of `A`, then `-A`
   is that of `-mgradient 𝓘(ℝ, E) (-f)`, and `1 - P` an exponential dichotomy of `-A`.
+* `fderiv_fderiv_apply_self_neg_of_mem_unstableSubspace_of_neg_mgradient`, in the namespace
+  `IsManifoldNondegenerateCriticalPoint`: the second derivative of `f` in the extended chart at
+  `p` is negative definite on the unstable subspace of `A`.
 * `IsManifoldNondegenerateCriticalPoint.exists_pos_inner_apply_le_of_neg_mgradient`: at a
   nondegenerate critical point, `A` is negative definite on the range of such a `P` and positive
   definite on its kernel, for the inner product of the metric at `p`.
@@ -895,6 +898,25 @@ theorem exists_pos_mul_norm_sq_le_fderiv_fderiv_of_neg_mgradient
     simpa [H, e] using h
   obtain ⟨c', hc', hc'H⟩ := H.exists_pos_forall_mem_mul_norm_sq_le hpos
   exact ⟨c', hc', fun v ↦ by simpa using hc'H _ (LinearMap.mem_range_self _ v)⟩
+
+/-- **The Hessian is negative definite on the unstable subspace of the negative gradient.** For a
+smooth Riemannian metric `g`, let `p` be a nondegenerate critical point of `f` and `A` the chart
+derivative at `p` of `-grad f`. Then the second derivative of `f` read in the extended chart at
+`p` is negative at `(v, v)` for every nonzero `v` in the unstable subspace of `A`. -/
+theorem fderiv_fderiv_apply_self_neg_of_mem_unstableSubspace_of_neg_mgradient
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
+    {v : E} (hv : v ∈ A.unstableSubspace) (hv0 : v ≠ 0) :
+    fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p) v v < 0 := by
+  -- The Hessian of `-f` is a Lyapunov form of `A`, so it is positive definite on the unstable
+  -- subspace of `A`.
+  obtain ⟨X, hX, hXp, hA'⟩ := hp.contMDiffAt.exists_isGradientLike_neg_of_neg_mgradient g hA
+  obtain ⟨c, hc, hcB⟩ := hX.exists_pos_mul_norm_sq_le_fderiv_fderiv hp.neg hXp hA'
+  have h := ContinuousLinearMap.apply_self_pos_of_mem_unstableSubspace
+    hp.neg.isSymmSndFDerivAt_comp_extChartAt_symm hc hcB hv hv0
+  rw [Pi.neg_comp, fderiv_fderiv_neg] at h
+  simpa using h
 
 /-- **The negative gradient is negative definite on its stable subspace and positive definite on
 its unstable subspace, for the metric at the critical point.** For a smooth Riemannian metric
