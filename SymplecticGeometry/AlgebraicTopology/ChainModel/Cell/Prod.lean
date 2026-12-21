@@ -505,51 +505,39 @@ theorem strictMono_faceProdVertexEmb (s : X.Idx) (t : Y.Idx) :
   exact Prod.Lex.lt_iff.mpr
     (Prod.Lex.lt_iff.mp h' |>.imp id fun h'' ↦ ⟨Subtype.ext h''.1, h''.2⟩)
 
+/-- The pairs of vertices of `X` and of `Y` that a set `σ` of vertices of the face of `X.prod Y`
+at `(s, t)` gives, read through the faces of `X` at `s` and of `Y` at `t`, are its vertices read
+directly in `X.prod Y`. -/
+private theorem image_prodMap_faceProdVertexEmb (s : X.Idx) (t : Y.Idx)
+    (σ : Finset ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.ι) :
+    ((σ.image (faceProdVertexEmb X Y s t)).image ofLex).image
+        (Prod.map (X.faceVertexEmb s) (Y.faceVertexEmb t)) =
+      (σ.map ((X.prod Y).faceVertexEmb _)).image ofLex :=
+  -- The vertex types of the faces are products only up to unfolding, which `rw` does not see
+  -- through, so the images are composed in term mode.
+  Finset.image_image.trans (Finset.image_image.trans ((Finset.image_congr fun v _ ↦
+    congrArg ofLex (DFunLike.congr_fun (faceProdVertexEmb_trans_faceVertexEmb X Y s t) v)).trans
+      (Finset.image_image.symm.trans (congrArg _ (Finset.map_eq_image _ _).symm))))
+
 /-- The first coordinates of the vertices of a set `σ` of vertices of the face of `X.prod Y` at
 `(s, t)`, read in `X` through the face of `X` at `s`, are those read directly in `X`. -/
 private theorem map_image_fst_faceProdVertexEmb (s : X.Idx) (t : Y.Idx)
     (σ : Finset ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.ι) :
     (((σ.image (faceProdVertexEmb X Y s t)).image ofLex).image Prod.fst).map (X.faceVertexEmb s) =
-      ((σ.map ((X.prod Y).faceVertexEmb _)).image ofLex).image Prod.fst := by
-  -- `simp` does not see through the vertex types of the faces, so the sets are compared pointwise.
-  rw [faceVertexEmb_def, faceVertexEmb_def]
-  ext a
-  constructor
-  · intro ha
-    obtain ⟨_, hb, rfl⟩ := Finset.mem_map.mp ha
-    obtain ⟨_, hc, rfl⟩ := Finset.mem_image.mp hb
-    obtain ⟨_, hd, rfl⟩ := Finset.mem_image.mp hc
-    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hd
-    exact Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _ (Finset.mem_map_of_mem _ hv))
-  · intro ha
-    obtain ⟨_, hc, rfl⟩ := Finset.mem_image.mp ha
-    obtain ⟨_, hd, rfl⟩ := Finset.mem_image.mp hc
-    obtain ⟨v, hv, rfl⟩ := Finset.mem_map.mp hd
-    exact Finset.mem_map_of_mem _ (Finset.mem_image_of_mem _
-      (Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _ hv)))
+      ((σ.map ((X.prod Y).faceVertexEmb _)).image ofLex).image Prod.fst :=
+  (Finset.map_eq_image _ _).trans (Finset.image_image.trans
+    ((congrArg (Finset.image · _) (Prod.map_fst' _ (Y.faceVertexEmb t)).symm).trans
+      (Finset.image_image.symm.trans (congrArg _ (image_prodMap_faceProdVertexEmb X Y s t σ)))))
 
 /-- The second coordinates of the vertices of a set `σ` of vertices of the face of `X.prod Y` at
 `(s, t)`, read in `Y` through the face of `Y` at `t`, are those read directly in `Y`. -/
 private theorem map_image_snd_faceProdVertexEmb (s : X.Idx) (t : Y.Idx)
     (σ : Finset ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.ι) :
     (((σ.image (faceProdVertexEmb X Y s t)).image ofLex).image Prod.snd).map (Y.faceVertexEmb t) =
-      ((σ.map ((X.prod Y).faceVertexEmb _)).image ofLex).image Prod.snd := by
-  -- As for `map_image_fst_faceProdVertexEmb`, the sets are compared pointwise.
-  rw [faceVertexEmb_def, faceVertexEmb_def]
-  ext a
-  constructor
-  · intro ha
-    obtain ⟨_, hb, rfl⟩ := Finset.mem_map.mp ha
-    obtain ⟨_, hc, rfl⟩ := Finset.mem_image.mp hb
-    obtain ⟨_, hd, rfl⟩ := Finset.mem_image.mp hc
-    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hd
-    exact Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _ (Finset.mem_map_of_mem _ hv))
-  · intro ha
-    obtain ⟨_, hc, rfl⟩ := Finset.mem_image.mp ha
-    obtain ⟨_, hd, rfl⟩ := Finset.mem_image.mp hc
-    obtain ⟨v, hv, rfl⟩ := Finset.mem_map.mp hd
-    exact Finset.mem_map_of_mem _ (Finset.mem_image_of_mem _
-      (Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _ hv)))
+      ((σ.map ((X.prod Y).faceVertexEmb _)).image ofLex).image Prod.snd :=
+  (Finset.map_eq_image _ _).trans (Finset.image_image.trans
+    ((congrArg (Finset.image · _) (Prod.map_snd' (X.faceVertexEmb s) _).symm).trans
+      (Finset.image_image.symm.trans (congrArg _ (image_prodMap_faceProdVertexEmb X Y s t σ)))))
 
 /-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)`, as a simplicial map to
 the staircase product of the complexes of the faces of `X` at `s` and of `Y` at `t`. -/
@@ -580,10 +568,11 @@ private def faceProdSimplicialMap (s : X.Idx) (t : Y.Idx) :
         have hg : ∀ p ∈ ((σ.image (faceProdVertexEmb X Y s t)).image ofLex),
             (p.1.val, p.2.val) ∈ (σ.map ((X.prod Y).faceVertexEmb _)).image ofLex := by
           intro p hp
-          rw [faceVertexEmb_def]
-          obtain ⟨_, hw, rfl⟩ := Finset.mem_image.mp hp
-          obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hw
-          exact Finset.mem_image_of_mem _ (Finset.mem_map_of_mem _ hv)
+          have h := Finset.mem_image_of_mem (Prod.map (X.faceVertexEmb s) (Y.faceVertexEmb t)) hp
+          rw [image_prodMap_faceProdVertexEmb] at h
+          -- Once `faceVertexEmb` is unfolded, `h` is the claim.
+          simp only [faceVertexEmb_def] at h ⊢
+          exact h
         exact hσ'.2.2.total (hg p hp) (hg q hq)
     rw [← AbstractSimplicialComplex.orderedProdLex_toPreAbstractSimplicialComplex] at key
     exact key
