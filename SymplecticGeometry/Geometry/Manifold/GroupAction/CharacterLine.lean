@@ -40,8 +40,8 @@ takes.
   `SymplecticGeometry.circlePeriodOneCoord`.
 * `TauCeti.CharacterLine.fundamentalLinearMap_smul_circleLieGenerator`: the infinitesimal
   action of `r • ξ₀` is multiplication by `i k r`.
-* `TauCeti.CharacterLine.fundamentalLinearMap_eq_circleLieGeneratorEquiv_symm_smul`: the same,
-  for a vector `ξ` of the model space `ℝ¹`, with `r = circleLieGeneratorEquiv.symm ξ`.
+* `TauCeti.CharacterLine.fundamentalLinearMap_eq_circleGroupLieAlgebraEquiv_smul`: the same,
+  for a vector `ξ` of the model space `ℝ¹`, with `r = circleGroupLieAlgebraEquiv ξ`.
 * `TauCeti.CharacterLine.fundamentalVectorField_zero`: the fundamental vector fields
   vanish at the origin.
 -/
@@ -134,18 +134,18 @@ theorem fundamentalLinearMap_smul_circleLieGenerator (r : ℝ) (z : 𝕃 k) :
 variable (k) in
 /-- **The infinitesimal action of weight `k`, in coordinates**: a vector `ξ` of the model space
 `ℝ¹` of the Lie algebra of `Circle` acts on the model fibre of weight `k` by multiplication by
-`i k r`, where `r = circleLieGeneratorEquiv.symm ξ` is its coordinate along `circleLieGenerator`.
+`i k r`, where `r = circleGroupLieAlgebraEquiv ξ` is its coordinate along `circleLieGenerator`.
 This is the form of the infinitesimal action that Tau Ceti's Chern–Weil theorem for associated
 line bundles asks for. -/
-theorem fundamentalLinearMap_eq_circleLieGeneratorEquiv_symm_smul (ξ : EuclideanSpace ℝ (Fin 1))
+theorem fundamentalLinearMap_eq_circleGroupLieAlgebraEquiv_smul (ξ : EuclideanSpace ℝ (Fin 1))
     (z : 𝕃 k) :
     fundamentalLinearMap (𝓡 1) Circle (𝕃 k) ξ z =
-      (circleLieGeneratorEquiv.symm : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ) ξ •
+      (circleGroupLieAlgebraEquiv : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ) ξ •
         ContinuousLinearMap.lsmul ℝ ℂ (k * I) z := by
   obtain ⟨r, rfl⟩ := exists_smul_eq_of_finrank_eq_one finrank_groupLieAlgebra_circle
     circleLieGenerator_ne_zero (ξ : GroupLieAlgebra (𝓡 1) Circle)
   rw [fundamentalLinearMap_smul_circleLieGenerator, ← smul_circleLieGeneratorModel,
-    ContinuousLinearEquiv.coe_coe, circleLieGeneratorEquiv_symm_smul,
+    ContinuousLinearEquiv.coe_coe, circleGroupLieAlgebraEquiv_smul_circleLieGeneratorModel,
     ContinuousLinearMap.lsmul_apply, ← Complex.coe_smul, smul_smul]
   congr 1
   ring
