@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Topology.Sheaves.Functors
 public import SymplecticGeometry.Topology.Sheaves.Restrict
-public import TauCeti.Geometry.Manifold.Boundary.Interior
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 import SymplecticGeometry.Topology.LocallyConstant.DenseExtend
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.ConstantSheaf
