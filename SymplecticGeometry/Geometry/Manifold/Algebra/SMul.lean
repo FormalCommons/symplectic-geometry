@@ -29,10 +29,6 @@ it is injective when the action is faithful, and gives criteria for an action to
   `f` is differentiable at `g • x`. It weakens the hypothesis of Tau Ceti's
   `MDifferentiableAt.smul_point_of_apply_smul`, which asks for the identity at every `y`, and its
   proof adapts that one.
-* `ContMDiffVAdd.prod_modelWithCornersSelf`: on a product `M × N` of normed spaces, the
-  factorwise additive action of `G` is jointly `Cⁿ` for the model `𝓘(𝕜, M × N)` when the
-  additive actions on `M` and on `N` are jointly `Cⁿ` for `𝓘(𝕜, M)` and `𝓘(𝕜, N)`. It is an
-  instance, the additive counterpart of Tau Ceti's `Prod.contMDiffSMul_modelWithCornersSelf`.
 * `ContMDiffSMul.of_diffeomorph`: an action of `G` on a manifold `M` is jointly `Cⁿ` if a `Cⁿ`
   diffeomorphism `Φ : M ≃ₘ^n⟮J, J'⟯ N` carries it to a jointly `Cⁿ` map `f : G → N → N`, that
   is, if `Φ (g • x) = f g (Φ x)`.
@@ -114,24 +110,6 @@ theorem MDifferentiableAt.smul_point_of_eventually_apply_smul {𝕜 : Type*}
       (contMDiff_const_smul (I := I) (n := n) g⁻¹).continuous.tendsto (g • x)
   filter_upwards [htends.eventually hf] with y hy
   rw [Function.comp_apply, Function.comp_apply, ← hy, smul_inv_smul]
-
-namespace ContMDiffVAdd
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
-  [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
-  {G : Type*} [TopologicalSpace G] [ChartedSpace H G] {M N : Type*} [NormedAddCommGroup M]
-  [NormedSpace 𝕜 M] [NormedAddCommGroup N] [NormedSpace 𝕜 N] [VAdd G M] [VAdd G N] {n : ℕ∞ω}
-
-/-- On a product `M × N` of normed spaces, with the model `𝓘(𝕜, M × N)`, the
-factorwise additive action `g +ᵥ (x, y) = (g +ᵥ x, g +ᵥ y)` is jointly `Cⁿ` if the additive
-actions on `M` and on `N` are. This is the additive counterpart of Tau Ceti's
-`Prod.contMDiffSMul_modelWithCornersSelf`. -/
-instance prod_modelWithCornersSelf [ContMDiffVAdd I 𝓘(𝕜, M) n G M]
-    [ContMDiffVAdd I 𝓘(𝕜, N) n G N] : ContMDiffVAdd I 𝓘(𝕜, M × N) n G (M × N) :=
-  ⟨(contMDiff_fst.vadd (contDiff_fst.contMDiff.comp contMDiff_snd)).prodMk_space
-    (contMDiff_fst.vadd (contDiff_snd.contMDiff.comp contMDiff_snd))⟩
-
-end ContMDiffVAdd
 
 namespace ContMDiffSMul
 

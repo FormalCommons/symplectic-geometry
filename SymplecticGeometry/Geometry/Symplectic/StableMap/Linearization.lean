@@ -385,7 +385,7 @@ theorem contDiffAt_uncurry_extChartAt
 `u 0 ⟨i, x⟩` is `J_φ(v t) ∘ CR(v t) / 2` at the chart centre, for the reading `v t` of `u t` in
 the charts `ψ` at `x` and `φ`, the structure `J_φ` read in `φ`, and Tau Ceti's coordinate
 Cauchy–Riemann operator `CR` for multiplication by `i`. -/
-theorem sectionInChart_delbar_eventuallyEq [I.Boundaryless]
+theorem sectionInChart_delbar_eventuallyEq
     (J : SmoothAlmostComplexStructure I M)
     (hu : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I 2 (fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩) (0, x)) :
     sectionInChart (u 0 ⟨i, x⟩) u (fun t z ↦ delbar J (u t) z) ⟨i, x⟩ =ᶠ[𝓝 0] fun t ↦
