@@ -1199,20 +1199,19 @@ variable (X Y) in
 /-- The exchange of the coordinates of the vertices of the triangulation of `X.prod Y`, the map
 of vertices of `PLCell.prodComm X Y`. -/
 def prodCommVertexEmb : (X.prod Y).triangulation.ι ↪ (Y.prod X).triangulation.ι :=
-  (ofLex.trans ((Equiv.prodComm X.triangulation.ι Y.triangulation.ι).trans toLex)).toEmbedding
+  (Prod.Lex.swapEquiv X.triangulation.ι Y.triangulation.ι).toEmbedding
 
 /-- The definition of `PLCell.prodCommVertexEmb`. -/
 theorem prodCommVertexEmb_def :
     prodCommVertexEmb X Y =
-      (ofLex.trans ((Equiv.prodComm X.triangulation.ι Y.triangulation.ι).trans
-        toLex)).toEmbedding :=
+      (Prod.Lex.swapEquiv X.triangulation.ι Y.triangulation.ι).toEmbedding :=
   (rfl)
 
 /-- The exchange of the coordinates of the vertices sends `(a, b)` to `(b, a)`. -/
 @[simp]
 theorem prodCommVertexEmb_apply (p : (X.prod Y).triangulation.ι) :
     prodCommVertexEmb X Y p = toLex (ofLex p).swap :=
-  (rfl)
+  Prod.Lex.swapEquiv_apply p
 
 /-- The symmetry `prodComm X Y` is the realization of the exchange of the coordinates of the
 vertices: the barycentric coordinates of the image of a point are those of the point, pushed
@@ -1231,7 +1230,8 @@ theorem prod_e_symm_prodComm_val (x : X.prod Y) :
   refine (congrArg Subtype.val ((Y.prod X).triangulation.e.symm_apply_apply _)).trans ?_
   rw [PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val]
   exact congrArg (Finsupp.mapDomain · _)
-    (funext fun p ↦ AbstractSimplicialComplex.orderedProdLexComm_apply _ _ p)
+    (funext fun p ↦ (AbstractSimplicialComplex.orderedProdLexComm_apply _ _ p).trans
+      (prodCommVertexEmb_apply p).symm)
 
 /-- The exchange of the coordinates of the vertices is strictly increasing on each face of the
 triangulation of `X.prod Y`. -/
@@ -1240,8 +1240,8 @@ theorem strictMonoOn_prodCommVertexEmb {σ : Finset (X.prod Y).triangulation.ι}
     StrictMonoOn (prodCommVertexEmb X Y) (↑σ : Set (X.prod Y).triangulation.ι) :=
   fun p hp q hq hpq ↦ by
     have h := AbstractSimplicialComplex.strictMonoOn_orderedProdLexComm hσ hp hq hpq
-    rw [AbstractSimplicialComplex.orderedProdLexComm_apply,
-      AbstractSimplicialComplex.orderedProdLexComm_apply] at h
+    simp only [AbstractSimplicialComplex.orderedProdLexComm_apply] at h
+    rw [prodCommVertexEmb_apply, prodCommVertexEmb_apply]
     -- `h` is stated for the order of `Y.triangulation.ι ×ₗ X.triangulation.ι`, which is that of
     -- `(Y.prod X).triangulation.ι` (`PLCell.prod_triangulation`) but not syntactically.
     exact h

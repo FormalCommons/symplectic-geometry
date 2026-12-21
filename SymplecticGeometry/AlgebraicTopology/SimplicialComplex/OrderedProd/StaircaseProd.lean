@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Sum
+public import SymplecticGeometry.Order.Prod.Lex.Basic
 import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Assoc
 import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Comm
 import SymplecticGeometry.Data.Finset.Sort
@@ -725,19 +726,19 @@ is the graded commutativity of the signed staircase sum, `staircaseSum_comm`, ca
 lexicographic products. -/
 theorem staircaseProdFinset_comm {s : Finset α} {t : Finset β} {k l : ℕ} (hs : #s = k + 1)
     (ht : #t = l + 1) :
-    Finsupp.mapDomain (Finset.map (ofLex.trans ((Equiv.prodComm α β).trans toLex)).toEmbedding)
+    Finsupp.mapDomain (Finset.map (Prod.Lex.swapEquiv α β).toEmbedding)
         (staircaseProdFinset s t) =
       (-1 : ℤ) ^ (k * l) • staircaseProdFinset t s := by
   have hs' : #(Equiv.finsetCongr linearExtensionEquiv s) = k + 1 := by
     rw [Equiv.finsetCongr_apply, card_map, hs]
   have ht' : #(Equiv.finsetCongr linearExtensionEquiv t) = l + 1 := by
     rw [Equiv.finsetCongr_apply, card_map, ht]
-  have hmap : Finset.map (ofLex.trans ((Equiv.prodComm α β).trans toLex)).toEmbedding =
-      Equiv.finsetCongr (ofLex.trans ((Equiv.prodComm α β).trans toLex)) :=
+  have hmap : Finset.map (Prod.Lex.swapEquiv α β).toEmbedding =
+      Equiv.finsetCongr (Prod.Lex.swapEquiv α β) :=
     funext fun ρ ↦ (Equiv.finsetCongr_apply _ ρ).symm
   -- Exchanging the coordinates commutes with the relabellings of the vertices.
   have he : (Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex)).trans
-        (Equiv.finsetCongr (ofLex.trans ((Equiv.prodComm α β).trans toLex))) =
+        (Equiv.finsetCongr (Prod.Lex.swapEquiv α β)) =
       (Equiv.finsetCongr (linearExtensionEquiv.symm.trans
         ((Equiv.prodComm α β).trans linearExtensionEquiv))).trans
         (Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex)) := by
@@ -758,7 +759,7 @@ the graded commutativity of the Eilenberg–Zilber shuffle product of a `k`-chai
 `l`-chain. -/
 theorem staircaseProd_comm {k l : ℕ} {f : Finset α →₀ ℤ} (hf : ∀ s ∈ f.support, #s = k + 1)
     {g : Finset β →₀ ℤ} (hg : ∀ t ∈ g.support, #t = l + 1) :
-    Finsupp.mapDomain (Finset.map (ofLex.trans ((Equiv.prodComm α β).trans toLex)).toEmbedding)
+    Finsupp.mapDomain (Finset.map (Prod.Lex.swapEquiv α β).toEmbedding)
         (staircaseProd f g) =
       (-1 : ℤ) ^ (k * l) • staircaseProd g f := by
   simp only [staircaseProd_apply, Finsupp.mapDomain_finsetSum, Finsupp.mapDomain_smul, smul_sum]

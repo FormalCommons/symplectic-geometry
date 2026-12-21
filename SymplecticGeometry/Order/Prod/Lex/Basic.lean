@@ -19,6 +19,8 @@ Supplementary facts about the type synonym `Lex` and lexicographic products:
   order agrees with the coordinatewise one.
 * `Prod.Lex.prodLexAssoc_symm_apply'`: the inverse of the associator `Prod.Lex.prodLexAssoc`,
   evaluated in a form that `simp` applies.
+* `Prod.Lex.swapEquiv α β`: the exchange of the coordinates, an equivalence `α ×ₗ β ≃ β ×ₗ α`
+  of types that is not monotone.
 -/
 
 public section
@@ -46,6 +48,30 @@ theorem prodLexAssoc_symm_apply' (α β γ : Type*) [Preorder α] [Preorder β] 
     (prodLexAssoc α β γ).symm x =
       toLex (toLex ((ofLex x).1, (ofLex (ofLex x).2).1), (ofLex (ofLex x).2).2) :=
   rfl
+
+end Prod.Lex
+
+namespace Prod.Lex
+
+variable (α β : Type*)
+
+/-- The exchange of the coordinates of a lexicographic product, `toLex (a, b) ↦ toLex (b, a)`,
+as an equivalence `α ×ₗ β ≃ β ×ₗ α`. It is not monotone for the lexicographic orders. -/
+def swapEquiv : α ×ₗ β ≃ β ×ₗ α :=
+  ofLex.trans ((Equiv.prodComm α β).trans toLex)
+
+theorem swapEquiv_def : swapEquiv α β = ofLex.trans ((Equiv.prodComm α β).trans toLex) :=
+  (rfl)
+
+variable {α β}
+
+@[simp]
+theorem swapEquiv_apply (p : α ×ₗ β) : swapEquiv α β p = toLex (ofLex p).swap :=
+  (rfl)
+
+@[simp]
+theorem swapEquiv_symm : (swapEquiv α β).symm = swapEquiv β α :=
+  (rfl)
 
 end Prod.Lex
 
