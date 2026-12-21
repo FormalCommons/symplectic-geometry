@@ -201,7 +201,7 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMa
     fun r ↦ if h : r ∈ U then ⟨φ₀ r, hφ₀U h⟩ else simplexVertexPt n 0 with hφ_def
   have hφU (r : Fin (n + 1) → ℝ) (hr : r ∈ U) : (φ r : Fin n → ℝ) = φ₀ r := by
     simp [hφ_def, hr]
-  have hφ : ContDiffOn ℝ 3 (fun r ↦ (φ r : Fin n → ℝ)) U :=
+  have hφ : ContDiffOn ℝ 2 (fun r ↦ (φ r : Fin n → ℝ)) U :=
     (hφ₀.of_le (by simp)).congr hφU
   have hφC (b : orderPolytope (Fin n)) : ∃ r ∈ C, φ r = b := by
     obtain ⟨r, hr, hrb⟩ := hφ₀C b.property
