@@ -676,6 +676,15 @@ theorem hom_ext_of_stalkFunctor_map {F G : X.Sheaf A} {f g : F ⟶ G}
   exact Presheaf.section_ext G U.unop _ _ fun x hx ↦ by
     rw [← Presheaf.stalkFunctor_map_germ_apply, ← Presheaf.stalkFunctor_map_germ_apply, h]
 
+/-- The map on stalks at `x` of `eqToHom` between equal sheaves `F = G` is `eqToHom` of the induced
+equality of the stalks. -/
+theorem stalkFunctor_map_eqToHom_hom {C : Type u} [Category.{v} C] [HasColimits.{v} C]
+    {F G : X.Sheaf C} (h : F = G) (x : X) :
+    (Presheaf.stalkFunctor C x).map (eqToHom h).hom =
+      eqToHom (congrArg (fun F : X.Sheaf C ↦ F.presheaf.stalk x) h) := by
+  subst h
+  simp
+
 section Zero
 
 variable {C : Type u} [Category.{v} C] [HasColimits.{v} C] [HasZeroMorphisms C]
