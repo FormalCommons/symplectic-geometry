@@ -97,12 +97,18 @@ theorem toRealDiffeomorph_def : e.toRealDiffeomorph = e.toDiffeomorph.restrictSc
 theorem coe_toRealDiffeomorph : ⇑e.toRealDiffeomorph = e := by
   rw [toRealDiffeomorph_def, Diffeomorph.coe_restrictScalars', coe_toDiffeomorph]
 
-/-- The inverse of the real diffeomorphism of an isomorphism of nodal curves is the real
-diffeomorphism of the inverse isomorphism. -/
+/-- The real diffeomorphism of the inverse of an isomorphism of nodal curves is the inverse of
+its real diffeomorphism. -/
 @[simp]
-theorem toRealDiffeomorph_symm : e.toRealDiffeomorph.symm = e.symm.toRealDiffeomorph := by
+theorem symm_toRealDiffeomorph : e.symm.toRealDiffeomorph = e.toRealDiffeomorph.symm := by
   rw [toRealDiffeomorph_def, toRealDiffeomorph_def, Diffeomorph.restrictScalars'_symm,
     symm_toDiffeomorph]
+
+/-- The inverse of the real diffeomorphism of an isomorphism of nodal curves has the same
+underlying map as the inverse isomorphism. -/
+@[simp]
+theorem coe_toRealDiffeomorph_symm : ⇑e.toRealDiffeomorph.symm = e.symm := by
+  rw [← symm_toRealDiffeomorph, coe_toRealDiffeomorph]
 
 /-- The real diffeomorphism of the identity isomorphism is the identity. -/
 @[simp]
@@ -162,7 +168,7 @@ of the isomorphism at `z`. -/
 theorem realMFDeriv_symm_apply_realMFDeriv (z : Σ i, C i) (v : TangentSpace 𝓘(ℝ, ℂ) z.2) :
     e.symm.realMFDeriv (e z) (e.realMFDeriv z v) = v := by
   have h := e.toRealDiffeomorph.mfderiv_symm_apply_mfderiv_apply (by simp) z v
-  rwa [toRealDiffeomorph_symm, coe_toRealDiffeomorph, coe_toRealDiffeomorph, ← realMFDeriv_def,
+  rwa [coe_toRealDiffeomorph_symm, coe_toRealDiffeomorph, ← realMFDeriv_def,
     ← realMFDeriv_def] at h
 
 /-- The derivative of an isomorphism of nodal curves at `e.symm w` undoes the derivative of its
@@ -171,8 +177,8 @@ inverse at `w`. -/
 theorem realMFDeriv_realMFDeriv_symm_apply (w : Σ i, C' i) (v : TangentSpace 𝓘(ℝ, ℂ) w.2) :
     e.realMFDeriv (e.symm w) (e.symm.realMFDeriv w v) = v := by
   have h := e.toRealDiffeomorph.symm.mfderiv_symm_apply_mfderiv_apply (by simp) w v
-  rwa [Diffeomorph.symm_symm, toRealDiffeomorph_symm, coe_toRealDiffeomorph,
-    coe_toRealDiffeomorph, ← realMFDeriv_def, ← realMFDeriv_def] at h
+  rwa [Diffeomorph.symm_symm, coe_toRealDiffeomorph_symm, coe_toRealDiffeomorph,
+    ← realMFDeriv_def, ← realMFDeriv_def] at h
 
 /-- A family `A` of real-linear maps out of the tangent spaces of the normalization, with values
 in the tangent spaces of a manifold `M` along a map `f`, takes the same value at `e.symm (e z)` on
