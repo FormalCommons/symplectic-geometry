@@ -292,15 +292,9 @@ theorem toSSet_map_skeletonMap_affineSingularSimplexOn_of_val
     (hS' : ∀ w, c.affineSimplexMap w ∈ skeletonLT C' ((n + 1 : ℕ) : ℕ∞)) :
     (TopCat.toSSet.map (skeletonMap C C' hf (n + 1))).app _ (c.affineSingularSimplexOn hS) =
       c.affineSingularSimplexOn hS' := by
-  rw [affineSingularSimplexOn_def, affineSingularSimplexOn_def,
-    TauCeti.TopCat.toSSet_map_app_toSSetObjEquiv_symm]
-  congr 1
-  ext1 w
-  apply Subtype.ext
-  refine (congrArg Subtype.val (skeletonMap_apply _ _ hf (n + 1)
-    (c.affineSimplexMap.codRestrict _ hS w))).trans ?_
-  exact (hfv _).trans ((ContinuousMap.coe_codRestrict_apply _ _ _ w).trans
-    (ContinuousMap.coe_codRestrict_apply _ _ _ w).symm)
+  have h := toSSet_map_affineSingularSimplexOn_of_val (skeletonMap C C' hf (n + 1)).hom
+    (fun x ↦ (congrArg Subtype.val (skeletonMap_apply _ _ hf (n + 1) x)).trans (hfv _)) c hS hS'
+  rwa [TopCat.ofHom_hom] at h
 
 /-- **Naturality of the class of the affine simplex of a cell under maps that fix points.** Let
 `f` be a cellular map from `(C, D)` to `(C', D')`, two relative CW complexes in `|K|`, that fixes
