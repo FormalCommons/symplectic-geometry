@@ -358,11 +358,19 @@ theorem affineSingularSimplexOn_def (c : RealizationCell K n) (hc : c.val.val �
 
 /-- The continuous map that the affine singular simplex of `c` in the polyhedron of `M` stands
 for is the affine map of `c` into that polyhedron. -/
+@[simp]
 theorem toSSetObjEquiv_affineSingularSimplexOn (c : RealizationCell K n) (hc : c.val.val ∈ M) :
-    (TopCat.of (realizationPolyhedron K M)).toSSetObjEquiv _
+    dsimp% (TopCat.of (realizationPolyhedron K M)).toSSetObjEquiv _
         (c.affineSingularSimplexOn hc) =
       c.affineSimplexMapOn hc := by
   rw [affineSingularSimplexOn_def, Equiv.apply_symm_apply]
+
+-- `simp` uses the lemma above.
+example (c : RealizationCell K n) (hc : c.val.val ∈ M) :
+    (TopCat.of (realizationPolyhedron K M)).toSSetObjEquiv _
+        (c.affineSingularSimplexOn hc) =
+      c.affineSimplexMapOn hc := by
+  simp
 
 /-- The `j`-th face of the affine singular simplex of a cell `c` of `M` in the polyhedron of `M`
 is the affine singular simplex of the face `c.face j`. -/
