@@ -4584,14 +4584,16 @@ Palais1960.
 - **Difference:** the sources identify the boundary of the cellular
   complex of the sublevels with an intersection count of attaching and
   belt spheres. The library's
-  `TauCeti.MorseOrientation.bandCellEquiv_comp_singularHomologyδ_comp_bandCellEquiv_symm`
+  `TauCeti.MorseOrientation.bandCellEquiv_singularHomologyδ_bandCellEquiv_symm_eq_neg_one_pow_smul_signedMorseBoundaryAt`
   and its self-indexing case
-  (`Geometry/Manifold/Morse/SublevelBoundary/Connecting.lean`) fix the
+  (`Geometry/Manifold/Morse/SublevelBoundary/MorseBoundary.lean`) fix the
   cell orientations through `TauCeti.diskFundamentalClass` and the data
   `𝔬`, count the trajectories from $p$ to $q$ with Tau Ceti's signs, and
   find that the connecting map from degree $m + 1$ to degree $m$ is
   $(-1)^m$ times `TauCeti.IsAdaptedPseudoGradient.signedMorseBoundaryAt`.
-  The sign depends only on the degree: `neg_one_pow_smul_signedMorseBoundaryAt`
+  The sign depends only on the degree:
+  `TauCeti.IsAdaptedPseudoGradient.neg_one_pow_smul_signedMorseBoundaryAt`
+  (`Geometry/Manifold/Morse/Boundary/GradedIntegral.lean`)
   turns it into the boundary for the orientations reversed at the critical
   points of index $2$ or $3$ modulo $4$, so the homology is the same. The
   theorem also asks that all critical points of index $m$, and of index
