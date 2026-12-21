@@ -25,8 +25,8 @@ along the two unfoldings (`SymplecticGeometry.StableMap.Datum.pullbackIsoDeriv`)
   of `e` at `z` along `w.iso x`, `x` the position that `ε⁻¹` carries `y` to, composed with the real
   differential of `ε⁻¹` at `ε z`. The arrow of `w.smul γ` is `ε⁻¹`, then `w.iso x`, then
   `α.chart.fibreIso γ`, so this is the pullback along a composite
-  (`Datum.pullback_trans_apply`) and the invariance of the perturbations
-  (`Datum.pullback_trans_fibreIso`).
+  (`CurveChart.pullback_trans_apply`) and the invariance of the perturbations
+  (`Datum.pullback_perturbation_trans_fibreIso`).
 * `SymplecticGeometry.StableMap.Datum.pullbackIsoDeriv_smul_unfolding_apply`: the derivative of
   the first pullback in the marks, on a tuple `v` of tangent vectors, is the derivative of the
   second at the image of `v` under the differential of `AuxiliaryIso.mapPosition` for `ε⁻¹`,
@@ -70,9 +70,11 @@ value `q`, is the pullback of the perturbation of `e` at `z` along the arrow of 
 that `ε⁻¹` carries `y` to, composed with the real differential of `ε⁻¹` at `ε z`. -/
 theorem pullback_smul_iso_fibreIso (y : (w.smul γ).U) (z : Σ i, (α.chart.fibre b).X i)
     (q : M) :
-    (α.pullback (α.ρ γ e) ((w.smul γ).iso y) (fun _ ↦ q) ((α.chart.fibreIso γ b).toIso z) :
+    (α.chart.pullback (α.perturbation (α.ρ γ e)).val ((w.smul γ).iso y) (fun _ ↦ q)
+        ((α.chart.fibreIso γ b).toIso z) :
         ℂ →ₗ[ℝ] TangentSpace I q) =
-      (α.pullback e (w.iso ⟨_, (w.mem_smul_U_iff γ).mp y.property⟩) (fun _ ↦ q) z :
+      (α.chart.pullback (α.perturbation e).val (w.iso ⟨_, (w.mem_smul_U_iff γ).mp y.property⟩)
+          (fun _ ↦ q) z :
         ℂ →ₗ[ℝ] TangentSpace I q) ∘ₗ
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (Groupoid.inv (α.chart.fibreIso γ b)).toIso
           ((α.chart.fibreIso γ b).toIso z) : ℂ →L[ℝ] ℂ).toLinearMap := by
@@ -82,16 +84,18 @@ theorem pullback_smul_iso_fibreIso (y : (w.smul γ).U) (z : Σ i, (α.chart.fibr
     rw [AuxiliaryMarkedCurve.toIso_groupoid_inv, Iso.symm_apply_apply]
   -- The point of the fibre over `b` is fixed by the dependent types: generalize it.
   have key : ∀ z₁, z₁ = z → ∀ v₁ : ℂ,
-      α.pullback e (w.iso x) (fun _ ↦ q) z₁ v₁ = α.pullback e (w.iso x) (fun _ ↦ q) z v₁ := by
+      α.chart.pullback (α.perturbation e).val (w.iso x) (fun _ ↦ q) z₁ v₁ =
+        α.chart.pullback (α.perturbation e).val (w.iso x) (fun _ ↦ q) z v₁ := by
     rintro _ rfl _
     rfl
   set A := (Groupoid.inv ε).withAuxiliary y.val ((w.smul γ).subset_auxiliaryPositions y.property)
   have hA : ⇑A = ⇑(Groupoid.inv ε).toIso := by
     rw [AuxiliaryIso.coe_withAuxiliary, AuxiliaryIso.coe_toIso]
   ext v
-  have h := α.pullback_trans_apply (α.ρ γ e) A ((w.iso x).trans (α.chart.fibreIso γ (w.base x)))
+  have h := α.chart.pullback_trans_apply (α.perturbation (α.ρ γ e)).val A
+    ((w.iso x).trans (α.chart.fibreIso γ (w.base x)))
     (fun _ ↦ q) (ε.toIso z) v
-  have h2 := α.pullback_trans_fibreIso γ e (w.iso x) (fun _ ↦ q) (A (ε.toIso z))
+  have h2 := α.pullback_perturbation_trans_fibreIso γ e (w.iso x) (fun _ ↦ q) (A (ε.toIso z))
   rw [CurveChart.Unfolding.smul_iso, AuxiliaryMarkedCurve.comp_def]
   refine h.trans ((LinearMap.congr_fun h2 _).trans ((key _ (hA ▸ hz) _).trans ?_))
   have hD : ∀ v₁ : ℂ, (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) A (ε.toIso z) v₁ : ℂ) =
@@ -125,9 +129,9 @@ theorem pullbackIsoDeriv_smul_unfolding_apply (z : Σ i, (α.chart.fibre b).X i)
       (ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ)) ∞ m :=
     ContMDiff.restrictPreimage (Groupoid.inv ε).contMDiff_mapPosition w.U
   set G : w.U → ℂ →L[ℝ] F := fun x ↦ LinearMap.toContinuousLinearMap
-    (α.pullback e (w.iso x) (fun _ ↦ q) z : ℂ →ₗ[ℝ] TangentSpace I q)
+    (α.chart.pullback (α.perturbation e).val (w.iso x) (fun _ ↦ q) z : ℂ →ₗ[ℝ] TangentSpace I q)
   have hfun : (fun y : (w.smul γ).U ↦ (LinearMap.toContinuousLinearMap
-      (α.pullback (α.ρ γ e) ((w.smul γ).iso y) (fun _ ↦ q) (ε.toIso z) :
+      (α.chart.pullback (α.perturbation (α.ρ γ e)).val ((w.smul γ).iso y) (fun _ ↦ q) (ε.toIso z) :
         ℂ →ₗ[ℝ] TangentSpace I q) : ℂ →L[ℝ] F)) = fun y ↦ (G (m y)).comp D :=
     funext fun y ↦ ContinuousLinearMap.ext fun v₁ ↦
       LinearMap.congr_fun (α.pullback_smul_iso_fibreIso e w γ y z q) v₁

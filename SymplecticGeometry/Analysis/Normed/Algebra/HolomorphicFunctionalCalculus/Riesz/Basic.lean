@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Riesz.Continuity
 
-import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Basic
+import TauCeti.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Riesz.Eigenspace
 
 /-!
 # Naturality of Riesz idempotents, and eigenvectors in their range and kernel
@@ -18,14 +18,16 @@ with an `AlgHomClass` instance, `φ` maps Tau Ceti's Riesz idempotent `rieszIdem
 spectrum of `φ a` (`AlgHom.map_rieszIdempotent`). This follows from Tau Ceti's
 `AlgHom.map_holomorphicCalculus`.
 
-For an operator `T` on a complex Banach space and a clopen part `K` of its spectrum, an
-eigenvector of `T` that the Riesz idempotent `rieszIdempotent T K` fixes has its eigenvalue in `K`
-(`ContinuousLinearMap.mem_image_of_rieszIdempotent_apply_eq_self`). This follows from Tau Ceti's
-`isUnit_sub_mul_rieszIdempotent_add_iff`. For the part `spectrumBallClopens T μ r` of the spectrum
-inside a circle, an eigenvector in the range of the idempotent has its eigenvalue in the open disc
+For an operator `T` on a complex Banach space and the part `spectrumBallClopens T μ r` of its
+spectrum inside a circle, an eigenvector in the range of the Riesz idempotent has its eigenvalue
+in the open disc
 (`ContinuousLinearMap.eq_zero_of_rieszIdempotent_spectrumBallClopens_apply_eq_self`), and, when
 the circle misses the spectrum, one in its kernel has its eigenvalue outside the closed disc
-(`ContinuousLinearMap.eq_zero_of_rieszIdempotent_spectrumBallClopens_apply_eq_zero`).
+(`ContinuousLinearMap.eq_zero_of_rieszIdempotent_spectrumBallClopens_apply_eq_zero`). Both
+follow from Tau Ceti's `ContinuousLinearMap.maxGenEigenspace_le_ker_rieszIdempotent` and
+`ContinuousLinearMap.maxGenEigenspace_le_range_rieszIdempotent`, which place the generalized
+eigenvectors of `T` in the kernel or the range of a Riesz idempotent according to their
+eigenvalue.
 
 ## References
 
@@ -64,20 +66,6 @@ namespace ContinuousLinearMap
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 
-/-- If a vector `v` in the range of the Riesz idempotent of a clopen part `K` of the spectrum of
-`T` is an eigenvector of `T` for the eigenvalue `μ`, then `μ` lies in `K`. -/
-theorem mem_image_of_rieszIdempotent_apply_eq_self {T : E →L[ℂ] E}
-    (K : Clopens (spectrum ℂ T)) {v : E} (hv : v ≠ 0) (hP : rieszIdempotent T K v = v) {μ : ℂ}
-    (hT : T v = μ • v) : μ ∈ ((↑) '' (K : Set (spectrum ℂ T)) : Set ℂ) := by
-  by_contra hμ
-  obtain ⟨u, hu⟩ := (isUnit_sub_mul_rieszIdempotent_add_iff T K μ).mpr hμ
-  refine hv ?_
-  have h0 : (↑u : E →L[ℂ] E) v = 0 := by
-    rw [hu]
-    simp [hP, hT, Algebra.algebraMap_eq_smul_one]
-  have h1 := congrArg (↑u⁻¹ : E →L[ℂ] E) h0
-  rwa [units_inv_apply_apply, map_zero] at h1
-
 /-- No nonzero vector in the range of the Riesz idempotent of the part of the spectrum of `T`
 inside the circle `sphere μ r` is an eigenvector of `T` for an eigenvalue `w` with
 `r ≤ dist w μ`. -/
@@ -85,9 +73,12 @@ theorem eq_zero_of_rieszIdempotent_spectrumBallClopens_apply_eq_self {T : E →L
     {r : ℝ} {v : E} (hP : rieszIdempotent T (spectrumBallClopens T μ r) v = v) {w : ℂ}
     (hw : r ≤ dist w μ) (hT : T v = w • v) : v = 0 := by
   by_cases h : Disjoint (sphere μ r) (spectrum ℂ T)
-  · by_contra hv
-    obtain ⟨z, hz, rfl⟩ := mem_image_of_rieszIdempotent_apply_eq_self _ hv hP hT
-    exact (((mem_spectrumBallClopens h).1 hz).trans_le hw).false
+  · have hw' : w ∉ ((↑) '' (spectrumBallClopens T μ r : Set (spectrum ℂ T)) : Set ℂ) := by
+      rw [image_coe_spectrumBallClopens h]
+      exact fun hw' ↦ (mem_ball.1 hw'.2).not_ge hw
+    have hv := maxGenEigenspace_le_ker_rieszIdempotent T _ hw'
+      (Module.End.eigenspace_le_maxGenEigenspace (Module.End.mem_eigenspace_iff.2 hT))
+    rwa [LinearMap.mem_ker, coe_coe, hP] at hv
   · simpa [spectrumBallClopens_eq_bot_of_not_disjoint h, eq_comm] using hP
 
 /-- If the circle `sphere μ r` misses the spectrum of `T`, no nonzero vector in the kernel of the
@@ -97,14 +88,12 @@ theorem eq_zero_of_rieszIdempotent_spectrumBallClopens_apply_eq_zero {T : E →L
     {r : ℝ} (h : Disjoint (sphere μ r) (spectrum ℂ T)) {v : E}
     (hP : rieszIdempotent T (spectrumBallClopens T μ r) v = 0) {w : ℂ} (hw : dist w μ ≤ r)
     (hT : T v = w • v) : v = 0 := by
-  by_contra hv
-  have hP' : rieszIdempotent T (spectrumBallClopens T μ r)ᶜ v = v := by
-    rw [rieszIdempotent_compl]
-    simp [hP]
-  obtain ⟨z, hz, rfl⟩ := mem_image_of_rieszIdempotent_apply_eq_self _ hv hP' hT
-  have hz' : ¬dist (z : ℂ) μ < r := by
-    simpa [mem_spectrumBallClopens h] using hz
-  exact disjoint_right.1 h z.property (mem_sphere.2 (le_antisymm hw (not_lt.mp hz')))
+  obtain ⟨u, hu⟩ := maxGenEigenspace_le_range_rieszIdempotent T (spectrumBallClopens T μ r)
+    (fun x hx ↦ (mem_spectrumBallClopens h).2 <| (hx ▸ hw : dist (x : ℂ) μ ≤ r).lt_of_ne
+      fun hr ↦ disjoint_right.1 h x.property (mem_sphere.2 hr))
+    (Module.End.eigenspace_le_maxGenEigenspace (Module.End.mem_eigenspace_iff.2 hT))
+  rw [coe_coe] at hu
+  rwa [← hu, ← mul_apply_eq_comp, (isIdempotentElem_rieszIdempotent T _).eq, hu] at hP
 
 end ContinuousLinearMap
 
