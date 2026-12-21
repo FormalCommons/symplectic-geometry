@@ -167,7 +167,7 @@ theorem preimage_Iic (s : X.Idx) :
 theorem isClosed_preimage_Iic (s : X.Idx) : IsClosed (X.stratum ⁻¹' Iic s) := by
   rw [preimage_Iic]
   exact X.triangulation.e.isClosedMap _
-    (AbstractSimplicialComplex.isClosed_realizationPolyhedron (X.subcomplex_le s))
+    (AbstractSimplicialComplex.isClosed_realizationPolyhedron _ _)
 
 /-- The strata of a cell form a stratification. -/
 theorem isStratification : TauCeti.IsStratification X.stratum :=
