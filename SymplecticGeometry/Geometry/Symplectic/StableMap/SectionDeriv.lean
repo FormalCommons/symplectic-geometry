@@ -59,7 +59,11 @@ trivialization at a zero is Tau Ceti's `TauCeti.sectionLinearization_eq_symmL_co
   through `t ↦ (y t, u t z)`, split into partial derivatives
   (`MDifferentiableAt.hasMFDerivAt_comp_prodMk`). It serves to differentiate a perturbation term
   along an unfolding, which also moves the parameter on which the term depends, such as the
-  positions of marks.
+  positions of marks. Its first step,
+  `SymplecticGeometry.StableMap.sectionInChart_eventuallyEq_continuousLinearMapAt_comp`, reads
+  such a family in the chart at `u 0 z` as `G` followed by the trivialization at `u 0 z`, and
+  `SymplecticGeometry.StableMap.differentiableAt_sectionInChart_of_eventuallyEq` deduces that this
+  reading is differentiable at `0`.
 
 ## References
 
@@ -330,6 +334,42 @@ variable {EP HP P : Type*} [NormedAddCommGroup EP] [NormedSpace ℝ EP] [Topolog
   {IP : ModelWithCorners ℝ EP HP} [TopologicalSpace P] [ChartedSpace HP P]
   {s₀ : ∀ t z, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u t z)}
 
+omit [TopologicalSpace P] in
+/-- **A family of sections through a moving parameter, read in a chart.** Let
+`G p q : ℂ →L[ℝ] T_q M` depend on a point `p` of `P` and on `q : M`, and let `t ↦ u t z` be
+continuous at `0`. If `s t z = G (y t) (u t z)` for `t` near `0`, then for `t` near `0` the reading
+of `s` in the extended chart of `M` at `u 0 z` is `G (y t) (u t z)` followed by the trivialization
+of the tangent bundle at `u 0 z`. -/
+theorem sectionInChart_eventuallyEq_continuousLinearMapAt_comp
+    (G : P → ∀ q : M, ℂ →L[ℝ] TangentSpace I q) {y : ℝ → P}
+    (hu : ContinuousAt (fun t ↦ u t z) 0) (hs : ∀ᶠ t in 𝓝 0, s t z = G (y t) (u t z)) :
+    sectionInChart (u 0 z) u s z =ᶠ[𝓝 0] fun t ↦
+      (trivializationAt E' (TangentSpace I) (u 0 z)).continuousLinearMapAt ℝ (u t z) ∘L
+        G (y t) (u t z) := by
+  have hsrc : ∀ᶠ t in 𝓝 (0 : ℝ), u t z ∈ (chartAt H' (u 0 z)).source :=
+    hu.preimage_mem_nhds ((chartAt H' (u 0 z)).open_source.mem_nhds (mem_chart_source H' (u 0 z)))
+  filter_upwards [hsrc, hs] with t ht hst
+  rw [sectionInChart_def, hst, ← TangentBundle.continuousLinearMapAt_trivializationAt ht]
+  -- `TangentBundle.continuousLinearMapAt_trivializationAt` leaves the same composite.
+  rfl
+
+/-- **A family of sections through a moving parameter is differentiable in a chart.** Let
+`G p q : ℂ →L[ℝ] T_q M` depend on a point `p` of a manifold `P` and on `q : M`, with its reading
+in the trivialization of the tangent bundle at `u 0 z` differentiable at `(y 0, u 0 z)`, and let
+`t ↦ y t` and `t ↦ u t z` be differentiable at `0`. If `s t z = G (y t) (u t z)` for `t` near
+`0`, then the reading of `s` in the extended chart of `M` at `u 0 z` is differentiable at `0`. -/
+theorem differentiableAt_sectionInChart_of_eventuallyEq
+    (G : P → ∀ q : M, ℂ →L[ℝ] TangentSpace I q) {y : ℝ → P}
+    (hG : MDifferentiableAt (IP.prod I) 𝓘(ℝ, ℂ →L[ℝ] E')
+      (fun x : P × M ↦ (trivializationAt E' (TangentSpace I) (u 0 z)).continuousLinearMapAt ℝ
+        x.2 ∘L G x.1 x.2) (y 0, u 0 z))
+    (hy : MDifferentiableAt 𝓘(ℝ) IP y 0) (hu : MDifferentiableAt 𝓘(ℝ) I (fun t ↦ u t z) 0)
+    (hs : ∀ᶠ t in 𝓝 0, s t z = G (y t) (u t z)) :
+    DifferentiableAt ℝ (sectionInChart (u 0 z) u s z) 0 := by
+  have h := mdifferentiableAt_iff_differentiableAt.1 (hG.comp 0 (hy.prodMk hu))
+  exact h.congr_of_eventuallyEq
+    (sectionInChart_eventuallyEq_continuousLinearMapAt_comp G hu.continuousAt hs)
+
 /-- **The derivative of a family of sections through a moving parameter.** Let
 `G p q : ℂ →L[ℝ] T_q M` depend on a point `p` of a manifold `P` and on `q : M`, and let
 `q₀ = u 0 z`. Suppose that the reading `(p, q) ↦ τ_q ∘ G p q` of `G` in the trivialization `τ`
@@ -355,21 +395,13 @@ theorem sectionDeriv_eq_sectionDeriv_add_mfderiv (G : P → ∀ q : M, ℂ →L[
   set q₀ := u 0 z
   set Φ : P × M → ℂ →L[ℝ] E' := fun x ↦
     (trivializationAt E' (TangentSpace I) q₀).continuousLinearMapAt ℝ x.2 ∘L G x.1 x.2
-  have hsrc : ∀ᶠ t in 𝓝 (0 : ℝ), u t z ∈ (chartAt H' q₀).source :=
-    hu.continuousAt.preimage_mem_nhds ((chartAt H' q₀).open_source.mem_nhds
-      (mem_chart_source H' q₀))
   -- In the chart at `q₀`, the two families read as `Φ` along `t ↦ (y t, u t z)` and
-  -- `t ↦ (y 0, u t z)`.
-  have h₁ : sectionInChart q₀ u s z =ᶠ[𝓝 0] fun t ↦ Φ (y t, u t z) := by
-    filter_upwards [hsrc, hs] with t ht hst
-    rw [sectionInChart_def, hst, ← TangentBundle.continuousLinearMapAt_trivializationAt ht]
-    -- `Φ` is this composite by definition.
-    rfl
-  have h₂ : sectionInChart q₀ u s₀ z =ᶠ[𝓝 0] fun t ↦ Φ (y 0, u t z) := by
-    filter_upwards [hsrc, hs₀] with t ht hst
-    rw [sectionInChart_def, hst, ← TangentBundle.continuousLinearMapAt_trivializationAt ht]
-    -- `Φ` is this composite by definition.
-    rfl
+  -- `t ↦ (y 0, u t z)`; `Φ` is the composite of that lemma by its definition.
+  have h₁ : sectionInChart q₀ u s z =ᶠ[𝓝 0] fun t ↦ Φ (y t, u t z) :=
+    sectionInChart_eventuallyEq_continuousLinearMapAt_comp G hu.continuousAt hs
+  have h₂ : sectionInChart q₀ u s₀ z =ᶠ[𝓝 0] fun t ↦ Φ (y 0, u t z) :=
+    sectionInChart_eventuallyEq_continuousLinearMapAt_comp (y := fun _ ↦ y 0) G hu.continuousAt
+      hs₀
   have hG₂ : MDifferentiableAt I 𝓘(ℝ, ℂ →L[ℝ] E') (fun q ↦ Φ (y 0, q)) q₀ :=
     hG.comp q₀ (mdifferentiableAt_const.prodMk mdifferentiableAt_id)
   -- The chain rule through `t ↦ (y t, u t z)`, split into the two partial derivatives.

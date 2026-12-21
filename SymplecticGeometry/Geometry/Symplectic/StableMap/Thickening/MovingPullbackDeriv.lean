@@ -6,10 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular
-import SymplecticGeometry.Analysis.Calculus.Deriv.LinearMap
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!
 # The derivative of the moving term along a smooth family
@@ -40,15 +38,14 @@ is `G` at the centre of the unfolding (`ThickenedMap.pullback_eq_comp_iso_center
 (`ThickenedMap.exists_hasMFDerivAt_mapPosition_followedMarks`), and `G` is smooth jointly
 (`Datum.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`), so the derivative splits into the
 two partial derivatives (`SymplecticGeometry.StableMap.sectionDeriv_eq_sectionDeriv_add_mfderiv`);
-the one in `y` is `Datum.pullbackIsoDeriv` by its definition. The general lemma
-`SymplecticGeometry.StableMap.differentiableAt_sectionInChart_of_eventuallyEq` gives that both
-chart readings are differentiable; its proof is the first step of the proof of
-`SymplecticGeometry.StableMap.sectionDeriv_eq_sectionDeriv_add_mfderiv`, the reading of such a
-family in the trivialization at `u 0 z`. For a family `e t`, both terms are linear in the vector and
-agree at `t = 0` (`ThickenedMap.movingPullback_u`), so the product rule on the finite-dimensional
-obstruction space (`SymplecticGeometry.hasDerivAt_linearMap_apply`) reduces the derivative to the
-one at the fixed vector `e 0`. This is the motion of the extra marks to first order in Pardon's
-definition of the regular locus ([Pardon2016], §9.1 and Definition 9.2.5).
+the one in `y` is `Datum.pullbackIsoDeriv` by its definition, and both chart readings are
+differentiable (`SymplecticGeometry.StableMap.differentiableAt_sectionInChart_of_eventuallyEq`).
+For a family `e t`, both terms are linear in the vector and agree at `t = 0`
+(`ThickenedMap.movingPullback_u`). On the finite-dimensional obstruction space, a path of linear
+maps that is differentiable on each vector is differentiable (Tau Ceti's
+`TauCeti.differentiableAt_clm_apply`), so the product rule (`HasDerivAt.clm_apply`) reduces the
+derivative to the one at the fixed vector `e 0`. This is the motion of the extra marks to first
+order in Pardon's definition of the regular locus ([Pardon2016], §9.1 and Definition 9.2.5).
 
 ## References
 
@@ -69,40 +66,6 @@ open TauCeti TauCeti.NodalGluing
 variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
   {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M] {g n : ℕ}
-
-section Parameter
-
-variable {EP HP Q : Type*} [NormedAddCommGroup EP] [NormedSpace ℝ EP] [TopologicalSpace HP]
-  {IP : ModelWithCorners ℝ EP HP} [TopologicalSpace Q] [ChartedSpace HP Q]
-  {ι : Type*} {C : ι → Type*} [∀ i, TopologicalSpace (C i)] [∀ i, ChartedSpace ℂ (C i)]
-  {u : ℝ → (Σ i, C i) → M} {s : ∀ t z, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u t z)}
-  {z : Σ i, C i}
-
-
-/-- **A family of sections through a moving parameter is differentiable in a chart.** Let
-`G p q : ℂ →L[ℝ] T_q M` depend on a point `p` of a manifold `Q` and on `q : M`, with its reading
-in the trivialization of the tangent bundle at `u 0 z` differentiable at `(y 0, u 0 z)`, and let
-`t ↦ y t` and `t ↦ u t z` be differentiable at `0`. If `s t z = G (y t) (u t z)` for `t` near
-`0`, then the reading of `s` in the extended chart of `M` at `u 0 z` is differentiable at `0`. -/
-theorem differentiableAt_sectionInChart_of_eventuallyEq
-    (G : Q → ∀ q : M, ℂ →L[ℝ] TangentSpace I q) {y : ℝ → Q}
-    (hG : MDifferentiableAt (IP.prod I) 𝓘(ℝ, ℂ →L[ℝ] F)
-      (fun x : Q × M ↦ (trivializationAt F (TangentSpace I) (u 0 z)).continuousLinearMapAt ℝ
-        x.2 ∘L G x.1 x.2) (y 0, u 0 z))
-    (hy : MDifferentiableAt 𝓘(ℝ) IP y 0) (hu : MDifferentiableAt 𝓘(ℝ) I (fun t ↦ u t z) 0)
-    (hs : ∀ᶠ t in 𝓝 0, s t z = G (y t) (u t z)) :
-    DifferentiableAt ℝ (sectionInChart (u 0 z) u s z) 0 := by
-  have hsrc : ∀ᶠ t in 𝓝 (0 : ℝ), u t z ∈ (chartAt H (u 0 z)).source :=
-    hu.continuousAt.preimage_mem_nhds ((chartAt H (u 0 z)).open_source.mem_nhds
-      (mem_chart_source H (u 0 z)))
-  refine (mdifferentiableAt_iff_differentiableAt.1 (hG.comp 0 (hy.prodMk hu))).congr_of_eventuallyEq
-    ?_
-  filter_upwards [hsrc, hs] with t ht hst
-  rw [sectionInChart_def, hst, ← TangentBundle.continuousLinearMapAt_trivializationAt ht]
-  -- `TangentBundle.continuousLinearMapAt_trivializationAt` leaves the same composite.
-  rfl
-
-end Parameter
 
 namespace ThickenedMap
 
@@ -387,8 +350,21 @@ theorem hasDerivAt_sectionInChart_movingPullback (hu : IsSmoothFamily I u) (h0 :
     exact (sectionInChart_def _ _ _ _ _).trans
       ((sectionInChart_def _ _ _ _ _).symm.trans (congrFun (hLf (e t)) t).symm)
   have hc (f : α.val.E) := sectionDeriv_movingPullback_const (w := w) hu h0 f z
-  have hm := hasDerivAt_linearMap_apply (L := Lm) (fun f ↦ hLm f ▸ (hc f).1) he.hasDerivAt
-  have hf := hasDerivAt_linearMap_apply (L := Lf) (fun f ↦ hLf f ▸ (hc f).2.1) he.hasDerivAt
+  -- The product rule for a path of linear maps on the finite-dimensional obstruction space,
+  -- differentiable on each vector.
+  have hprod (L : ℝ → α.val.E →ₗ[ℝ] ℂ →L[ℝ] F) (hL : ∀ f, DifferentiableAt ℝ (fun t ↦ L t f) 0) :
+      HasDerivAt (fun t ↦ L t (e t)) (L 0 (deriv e 0) + deriv (fun t ↦ L t (e 0)) 0) 0 := by
+    have hL' : HasDerivAt (fun t ↦ LinearMap.toContinuousLinearMap (L t))
+        (deriv (fun t ↦ LinearMap.toContinuousLinearMap (L t)) 0) 0 :=
+      (differentiableAt_clm_apply.2 fun f ↦ by
+        simpa only [LinearMap.coe_toContinuousLinearMap'] using hL f).hasDerivAt
+    have h₀ := (hL'.clm_apply (hasDerivAt_const (0 : ℝ) (e 0))).deriv
+    have h := hL'.clm_apply he.hasDerivAt
+    simp only [LinearMap.coe_toContinuousLinearMap', map_zero, add_zero] at h h₀
+    rw [h₀]
+    exact h.congr_deriv (add_comm _ _)
+  have hm := hprod Lm fun f ↦ hLm f ▸ (hc f).1
+  have hf := hprod Lf fun f ↦ hLf f ▸ (hc f).2.1
   -- At `t = 0` the moving term is the frozen one.
   have hL0 : Lm 0 = Lf 0 := by
     have hmu (f : α.val.E) : x.movingPullback w α f (u 0) = α.val.pullback f (x.φ α) (u 0) := by
