@@ -16,6 +16,7 @@ public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
 import SymplecticGeometry.Dynamics.Flow.Translation
+import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Dilation
 import SymplecticGeometry.Topology.MapClusterPt
 import TauCeti.Algebra.Order.Floor.Ring
@@ -87,6 +88,8 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
   `SymplecticGeometry.Floer.Trajectory.isPseudoholomorphic_sphereMap` and
   `SymplecticGeometry.Floer.Trajectory.snd_snd_orbit_succ`: the Floer equation on the cylinders,
   the holomorphic spheres, and the disc classes along the chain, through these maps.
+  `SymplecticGeometry.Floer.Trajectory.isComplexLinearMap_perturbedMFDeriv_cylinderMap` writes
+  the equation on a cylinder as complex linearity of the perturbed derivative.
 * `SymplecticGeometry.Floer.Trajectory.continuous_map`: the map `w` is continuous.
 * `SymplecticGeometry.Floer.Trajectory.mapClusterPt_map_cylinderPoint_atBot_iff` and
   `SymplecticGeometry.Floer.Trajectory.mapClusterPt_map_cylinderPoint_atTop_iff`: for Hausdorff
@@ -324,6 +327,23 @@ theorem floerOperator_cylinderMap (i : Fin (x.domain.length + 1)) (z : ℝ × �
       (x.cylinderMap i) z = 0 := by
   rw [cylinderMap_def]
   exact x.floerOperator_cylinder i z
+
+/-- The map of a cylinder is differentiable at every point. -/
+theorem mdifferentiableAt_cylinderMap (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
+    MDifferentiableAt 𝓘(ℝ, ℝ × ℝ) I (x.cylinderMap i) z :=
+  ((x.contMDiff_cylinderMap i).mdifferentiable (by simp)).mdifferentiableAt
+
+/-- **The Floer equation on a cylinder, in complex-linear form.** At every point `z = (s, t)` the
+perturbed derivative of the map `u` of the cylinder `i`, for the perturbation
+`σ.flowLineHamiltonian (ℓ i) dt`, is complex linear for the structure `J_{ℓ i s}` at `u z`. -/
+theorem isComplexLinearMap_perturbedMFDeriv_cylinderMap (i : Fin (x.domain.length + 1))
+    (z : ℝ × ℝ) :
+    IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      ((σ.J ((x.flowLine i).curve z.1)).almostComplexStructureAt (x.cylinderMap i z))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
+        (x.cylinderMap i) z).toLinearMap :=
+  (ω.floerOperator_toEndomorphism_eq_zero_iff (fun w ↦ σ.J ((x.flowLine i).curve w.1)) _ _
+    (x.mdifferentiableAt_cylinderMap i z)).1 (x.floerOperator_cylinderMap i z)
 
 /-- At `s → -∞` the map of the cylinder `i` converges, jointly in `t`, to the loop of the orbit
 of `γ i`. -/

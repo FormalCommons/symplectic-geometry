@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorStalk
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 public import TauCeti.Topology.Sheaves.Functors
 public import TauCeti.Topology.Homeomorph.Action
@@ -62,9 +63,9 @@ stalk isomorphism through `orientationSheafInteriorStalkIso` at `x` and at the i
 `N°`: it is the map `Hₙ(M°, M° ∖ {x}) → Hₙ(N°, N° ∖ {f x})` that the restriction `M° → N°` of `f`
 induces, `n = dim E`. On a germ over `f⁻¹ V` both sides are components on `{x}` of sections,
 and `orientationSheafPushforwardIso_hom_app_kRestrict` for the restriction `M° → N°` compares
-them. Read further in `Hₙ(M, M ∖ {x})` and `Hₙ(N, N ∖ {f x})` through the inclusions of the
-interiors, the transport sends the germ at `x` of a section to that of its image at `f x` by the
-map of local homology of `f`
+them. Read further in `Hₙ(M, M ∖ {x})` and `Hₙ(N, N ∖ {f x})` through
+`orientationSheafStalkIsoOfMemInterior`, the transport sends the germ at `x` of a section to that of
+its image at `f x` by the map of local homology of `f`
 (`orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap`).
 
 For a homeomorphism `f : M → M` fixing a point `x` of `M°`, the stalk endomorphism
@@ -442,9 +443,9 @@ theorem orientationSheafStalkEndOfIsHomeomorph_eq_zsmul_iff (f : C(M, M))
 
 /-- At a point `p` of the interior `M°` with `f p = q` in the interior `N°` and in an open set `V`
 of `N`, the germ at `q` of the image under `orientationSheafPushforwardIsoOfIsHomeomorph` of a
-section over `f⁻¹ V`, read in `Hₙ(N, N ∖ {q})` through `orientationSheafInteriorStalkIso` and the
-inclusion `N° → N`, is the germ of the section at `p`, read in `Hₙ(M, M ∖ {p})` in the same way,
-followed by the map of local homology that `f` induces, `n = dim E`. -/
+section over `f⁻¹ V`, read in `Hₙ(N, N ∖ {q})` through `orientationSheafStalkIsoOfMemInterior`, is
+the germ of the section at `p`, read in `Hₙ(M, M ∖ {p})` in the same way, followed by the map of
+local homology that `f` induces, `n = dim E`. -/
 @[reassoc]
 theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap
     (f : C(M, N)) (hf : IsHomeomorph f) (V : Opens N) (p : I.interior M)
@@ -452,18 +453,15 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomo
     (hqI : q ∈ I'.interior N) :
     (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf).hom.hom.app (Opposite.op V) ≫
         (orientationSheaf k N I').presheaf.germ V q hqV ≫
-        (orientationSheafInteriorStalkIso k N I' ⟨q, hqI⟩).hom ≫
-        TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
-          (Subtype.val_injective.preimage_singleton (⟨q, hqI⟩ : I'.interior N)).subset
-          (Module.finrank ℝ E) =
+        (orientationSheafStalkIsoOfMemInterior k N I' ⟨q, hqI⟩).hom =
       (orientationSheaf k M I).presheaf.germ _ _ hpV ≫
-        (orientationSheafInteriorStalkIso k M I p).hom ≫
-        TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
-          (Subtype.val_injective.preimage_singleton p).subset (Module.finrank ℝ E) ≫
+        (orientationSheafStalkIsoOfMemInterior k M I p).hom ≫
         TauCeti.localHomologyMap (ModuleCat.of k k) f (S := {p.val}) (T := {q})
           (fun _ hx ↦ hf.injective ((Set.mem_singleton_iff.1 hx).trans hq.symm))
           (Module.finrank ℝ E) := by
   subst hq
+  rw [orientationSheafStalkIsoOfMemInterior_hom, orientationSheafStalkIsoOfMemInterior_hom,
+    Category.assoc]
   -- the restriction `M° ≃ₜ N°` of `f`
   set fI := (hf.homeomorph f).restrictModelWithCornersInterior I I' rfl
   have hcomp : (ContinuousMap.mk Subtype.val continuous_subtypeVal : C(I'.interior N, N)).comp
