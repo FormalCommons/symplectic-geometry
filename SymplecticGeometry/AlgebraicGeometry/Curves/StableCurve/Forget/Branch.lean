@@ -121,9 +121,7 @@ theorem isContractedBy_of_isContractedBy_of_three_special (h : 3 ≤ Fintype.car
         ∃ l₂, e' l₂ ∈ Set.range e ∧
           (C.forget e').pointToward w' l₂ ≠ (C.forget e').flagPointToward w' w := by
     obtain ⟨p, hp⟩ := hspecial u w' hu huw
-    obtain ⟨k, hk⟩ : ∃ k, p k ≠ (C.forget e').flagPointToward w' w := by
-      by_contra! hk
-      exact absurd (p.injective ((hk 0).trans (hk 1).symm)) (by decide)
+    obtain ⟨k, hk⟩ := p.injective.exists_ne ((C.forget e').flagPointToward w' w)
     rcases hp k with ⟨x, hx, hxk⟩ | ⟨l₂, hl₂, hl₂k⟩
     · exact .inl ⟨x, hx, by rwa [hxk]⟩
     · exact .inr ⟨l₂, hl₂, by rwa [hl₂k]⟩
