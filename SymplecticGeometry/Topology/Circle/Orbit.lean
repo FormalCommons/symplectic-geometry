@@ -11,10 +11,8 @@ public import Mathlib.GroupTheory.GroupAction.SubMulAction
 public import Mathlib.Topology.Algebra.MulAction
 public import Mathlib.Topology.Homeomorph.Defs
 public import SymplecticGeometry.Topology.Algebra.GroupAction.Orbit
-import Mathlib.Analysis.Complex.Tietze
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.MeasureTheory.Group.Circle
-import TauCeti.Analysis.Normed.Module.Normalize
 import TauCeti.Topology.Algebra.ConstMulAction
 import TauCeti.Topology.Algebra.GroupAction.CharacterAverage
 import SymplecticGeometry.Topology.Algebra.MulAction
@@ -33,20 +31,23 @@ neighbourhood of the orbit as a map to `Circle` that is equivariant of weight `n
 invariant.
 
 The proof follows Pardon's proof of [Pardon2016, Lemma 8.1.3], which cites Tietze and averaging.
-The function on the orbit is `Circle.orbitPow`. It is continuous since the orbit map of a compact
-group into a Hausdorff space is a quotient map onto the orbit (`MulAction.isQuotientMap_toOrbit`).
-It extends to an invariant compact neighbourhood by Tietze's theorem
-(`ContinuousMap.exists_restrict_eq`). Its average against the character `z ↦ z ^ n` (Tau Ceti's
-`TauCeti.characterAverage`) is equivariant of weight `n` and equal to `1` at `p`, so it does not
-vanish on a smaller invariant compact neighbourhood
-(`MulAction.exists_isCompact_subMulAction_mem_nhdsSet`), where dividing by its norm gives the
-map. These steps adapt the proof of Tau Ceti's
-`TauCeti.exists_continuousOn_smul_eq_mul_of_stabilizer_eq_bot`, which does the same for a torus
-acting with trivial stabilizer on a normal space; here the stabilizer is arbitrary, and local
-compactness gives the compact neighbourhood on which Tietze's theorem applies.
+The orbit is compact, so by local compactness it has an invariant compact neighbourhood `K₀`
+(`MulAction.exists_isCompact_subMulAction_mem_nhdsSet`), which is a normal space. The character
+`z ↦ z ^ n` is trivial on the stabilizer of `p`, so Tau Ceti's
+`TauCeti.exists_continuousMap_characterAverage_eq_one`, which extends a function from the orbit by
+Tietze's theorem, gives a continuous function on `K₀` whose average against this character
+(`TauCeti.characterAverage`) is `1` at `p`. The average is equivariant of weight `n`, so it
+does not vanish on a smaller invariant compact neighbourhood, and its phase there (Tau Ceti's
+`TauCeti.exists_continuousOn_phase_smul_eq_mul`) is the map. These steps adapt the proof of Tau
+Ceti's `TauCeti.exists_continuousOn_smul_eq_mul_of_stabilizer_eq_bot`, which does the same for a
+torus acting with trivial stabilizer on a normal space; here the stabilizer is arbitrary, and local
+compactness gives the compact neighbourhood on which Tau Ceti's lemmas apply.
 
-When the stabilizer is finite, it is the group of `n`-th roots of unity of `Circle` (Tau Ceti's
-`Circle.mem_iff_pow_natCard_eq_one`), so `a • p = b • p` exactly when `a ^ n = b ^ n`
+The function `z • p ↦ z ^ n` on the orbit is `Circle.orbitPow`. It is continuous since the orbit
+map of a compact group into a Hausdorff space is a quotient map onto the orbit
+(`MulAction.isQuotientMap_toOrbit`). When the stabilizer is finite, it is the group of `n`-th
+roots of unity of `Circle` (Tau Ceti's `Circle.mem_iff_pow_natCard_eq_one`), so `a • p = b • p`
+exactly when `a ^ n = b ^ n`
 (`Circle.smul_eq_smul_iff_pow_eq_pow`). Then `Circle.orbitPow` is a continuous bijection from the
 compact orbit onto `Circle`, hence a homeomorphism, whose inverse `Circle.orbitHomeomorph` sends
 `z ^ n` to `z • p`. Composed with the map of weight `n`, the inverse is a continuous
@@ -180,25 +181,18 @@ private theorem exists_continuousMap_complex_pow_equivariant_orbit [LocallyCompa
     exists_isCompact_subMulAction_mem_nhdsSet (G := Circle) hO isOpen_univ
       (subset_univ _) fun _ _ _ ↦ mem_univ _
   have : CompactSpace K₀ := isCompact_iff_compactSpace.1 hK₀
-  have hOcl : IsClosed (Subtype.val ⁻¹' orbit Circle p : Set K₀) :=
-    hO.isClosed.preimage continuous_subtypeVal
-  obtain ⟨F, hF⟩ := ContinuousMap.exists_restrict_eq hOcl
-    ⟨fun y ↦ (Circle.orbitPow p ⟨y.val.val, y.property⟩ : ℂ), continuous_subtypeVal.comp
-      ((Circle.orbitPow p).continuous.comp
-        ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _))⟩
-  have hFO (y : K₀) (hy : (y : X) ∈ orbit Circle p) : F y = Circle.orbitPow p ⟨y, hy⟩ :=
-    DFunLike.congr_fun hF ⟨y, hy⟩
-  let χ : Circle →* Circle := powMonoidHom n
   have hpK₀ : p ∈ K₀ := subset_of_mem_nhdsSet hOK₀ (mem_orbit_self p)
+  let χ : Circle →* Circle := powMonoidHom n
+  -- `χ` is trivial on the stabilizer of `p`, a group of order `n` if it is finite.
+  obtain ⟨F, hF⟩ := TauCeti.exists_continuousMap_characterAverage_eq_one (X := K₀)
+    (χ := χ) (continuous_pow n) (x₀ := ⟨p, hpK₀⟩) fun s hs ↦ by
+      rw [SubMulAction.stabilizer_of_subMul] at hs
+      exact congrArg Subtype.val (pow_card_eq_one' (x := (⟨s, hs⟩ : stabilizer Circle p)))
   refine ⟨K₀, hOK₀, hpK₀,
     ⟨TauCeti.characterAverage χ F, TauCeti.continuous_characterAverage (continuous_pow n)
-      F.continuous⟩, fun g y ↦ ?_, TauCeti.characterAverage_eq_one χ fun t ↦ ?_⟩
-  · simp only [ContinuousMap.coe_mk, TauCeti.characterAverage_smul, χ, powMonoidHom_apply,
-      Circle.coe_pow]
-  · rw [hFO _ (mem_orbit p t)]
-    have : (⟨((t • ⟨p, hpK₀⟩ : K₀) : X), mem_orbit p t⟩ : orbit Circle p) = toOrbit Circle p t :=
-      Subtype.ext ((SubMulAction.val_smul t _).trans (coe_toOrbit p t).symm)
-    rw [this, Circle.orbitPow_toOrbit, powMonoidHom_apply]
+      F.continuous⟩, fun g y ↦ ?_, hF⟩
+  simp only [ContinuousMap.coe_mk, TauCeti.characterAverage_smul, χ, powMonoidHom_apply,
+    Circle.coe_pow]
 
 /-- **An equivariant circle-valued map of weight `n` near an orbit.** Let `Circle` act
 continuously on a locally compact Hausdorff space `X`, let `p : X`, and let
@@ -238,20 +232,16 @@ theorem exists_continuousMap_circle_pow_equivariant_orbit [LocallyCompactSpace X
     exact mul_ne_zero (pow_ne_zero _ (Circle.coe_ne_zero g)) h
   obtain ⟨K, hK, hOK, hKW⟩ := exists_isCompact_subMulAction_mem_nhdsSet hO hW hOW hWinv
   have hKK₀ : (K : Set X) ⊆ K₀ := fun x hx ↦ interior_subset ((hmemW x).1 (hKW hx)).1
-  let B : K → ℂ := fun x ↦ A (inclusion hKK₀ x)
-  have hB : Continuous B := A.continuous.comp (continuous_inclusion hKK₀)
-  have hB0 (x : K) : B x ≠ 0 := ((hmemW x).1 (hKW x.property)).2
-  -- `f` is `B` divided by its norm, as a map to the unit sphere of `ℂ`, which is `Circle`.
-  obtain ⟨f, hf⟩ : ∃ f : C(K, Circle), ∀ x, (f x : ℂ) = B x / ‖B x‖ :=
-    ⟨TauCeti.normalizeToSphere B hB hB0, fun x ↦
-      (TauCeti.coe_normalizeToSphere_apply B hB hB0 x).trans (NormedSpace.normalize_eq_div_norm _)⟩
-  refine ⟨K, hK, hOK, f, fun g x ↦ Circle.ext ?_, fun x hx ↦ Circle.ext ?_⟩
-  · have hBg : B (g • x) = (g : ℂ) ^ n * B x := by
-      rw [← hAsmul]
-      exact congrArg A (Subtype.ext (by simp))
-    simp [hf, hBg, mul_div_assoc]
-  · have hBp : B x = 1 := (congrArg A (Subtype.ext hx)).trans hAp
-    simp [hf, hBp]
+  have hKA (x : K) : A (inclusion hKK₀ x) ≠ 0 := ((hmemW x).1 (hKW x.property)).2
+  -- `f` is the phase `A / ‖A‖` of `A`, restricted to `K`.
+  obtain ⟨u, hu, hu_eq, hu_smul⟩ := TauCeti.exists_continuousOn_phase_smul_eq_mul
+    (χ := powMonoidHom n) A.continuous fun g y ↦ by rw [hAsmul, powMonoidHom_apply, Circle.coe_pow]
+  refine ⟨K, hK, hOK, ⟨fun x ↦ u (inclusion hKK₀ x),
+    hu.comp_continuous (continuous_inclusion hKK₀) hKA⟩, fun g x ↦ ?_, fun x hx ↦ ?_⟩
+  · have hgx : inclusion hKK₀ (g • x) = g • inclusion hKK₀ x := Subtype.ext (by simp)
+    simp only [ContinuousMap.coe_mk, hgx, hu_smul _ _ (hKA x), powMonoidHom_apply]
+  · have hAp' : A (inclusion hKK₀ x) = 1 := (congrArg A (Subtype.ext hx)).trans hAp
+    exact Circle.ext (by simp [hu_eq _ (hKA x), hAp'])
 
 /-- **An equivariant retraction onto an orbit with finite stabilizer.** Let `Circle` act
 continuously on a locally compact Hausdorff space `X`, and let `p : X` have a finite stabilizer.

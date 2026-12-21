@@ -14,6 +14,7 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.PartialDiffe
 public import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Gram
 import TauCeti.LinearAlgebra.Matrix.BilinearForm
+import TauCeti.Analysis.Calculus.ContDiff.Matrix
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Basis
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
@@ -238,7 +239,6 @@ theorem mpullback_riemannianVolumeForm_mul_self (hn : n ≠ 0) (b : Basis (Fin m
   rw [hv, ← abs_mul_abs_self, (o.orientationAt x).abs_volumeForm_apply_eq_sqrt_det_gram, hgram,
     Real.mul_self_sqrt (ψ.posDef_gramInChart hn b hy).det_pos.le]
 
-open scoped Matrix.Norms.Operator in
 /-- On the target of the chart, the value of the star in the chart on `a` and `w` is a function
 of the volume of a basis `b` of `E` read in the chart and of the Gram matrix of `b` for the metric
 in the chart, smooth wherever the determinant of the Gram matrix does not vanish. -/
@@ -276,19 +276,12 @@ theorem exists_hodgeStarInChart_apply_eq (hn : n ≠ 0) (hkl : k + l = m) (b : B
       simpa [Function.comp_def] using
         (AlternatingMap.toContinuousAlternatingMap b.det).toContinuousMultilinearMap.contDiff.comp
           hW
-    -- The inverse matrix is smooth where the determinant does not vanish: for the operator norm
-    -- on matrices it is `Ring.inverse`, read through `Matrix.of`.
+    -- The inverse matrix is smooth where the determinant does not vanish, entry by entry.
     have hinv : ContDiffAt ℝ ∞ (fun g : Fin m → Fin m → ℝ ↦ Matrix.of.symm (Matrix.of g)⁻¹) g := by
-      have hu : IsUnit (Matrix.of g) := (Matrix.isUnit_iff_isUnit_det _).2 hg.isUnit
-      have hof : ContDiff ℝ ∞ (Matrix.of : (Fin m → Fin m → ℝ) → Matrix (Fin m) (Fin m) ℝ) := by
-        simpa using (Matrix.ofContinuousLinearEquiv ℝ :
-          (Fin m → Fin m → ℝ) ≃L[ℝ] Matrix (Fin m) (Fin m) ℝ).contDiff
-      have hof_symm : ContDiff ℝ ∞
-          (Matrix.of.symm : Matrix (Fin m) (Fin m) ℝ → Fin m → Fin m → ℝ) := by
-        simpa using (Matrix.ofContinuousLinearEquiv ℝ :
-          (Fin m → Fin m → ℝ) ≃L[ℝ] Matrix (Fin m) (Fin m) ℝ).symm.contDiff
-      simpa [Function.comp_def, Matrix.nonsing_inv_eq_ringInverse] using
-        hof_symm.contDiffAt.comp g (hof.contDiffAt.inverse hu)
+      refine contDiffAt_pi.2 fun i ↦ contDiffAt_pi.2 fun j ↦ ?_
+      simp only [Matrix.of_symm_apply]
+      exact ContDiffAt.matrix_inv_apply (M := Matrix.of)
+        (fun i j ↦ by simp only [Matrix.of_apply]; fun_prop) hg i j
     exact hF₀.contDiffAt.comp (c, g) (contDiffAt_fst.prodMk
       (ContDiffAt.comp (g := fun g : Fin m → Fin m → ℝ ↦ Matrix.of.symm (Matrix.of g)⁻¹)
         (f := Prod.snd) (c, g) hinv contDiffAt_snd))

@@ -6,10 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
+public import TauCeti.Geometry.Manifold.Morse.Cerf.BirthDeathPoint
 import Mathlib.Analysis.Calculus.FDeriv.Pow
-import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
+import SymplecticGeometry.Analysis.Calculus.Morse.BirthDeathPoint
 import SymplecticGeometry.Geometry.Manifold.Morse.Bott.Chart.Hessian
-import TauCeti.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 
 /-!
 # The first three derivatives at a birth–death critical point
@@ -20,22 +20,17 @@ weights `wᵢ` and cubic coordinate `i₀`, the normal form is
 and third derivatives at every point and reads off the data at the origin that characterize a
 birth–death critical point: the differential vanishes, the Hessian is the diagonal form
 `Σᵢ wᵢ (L v)ᵢ (L w)ᵢ`, whose kernel is the line spanned by `e = L⁻¹ (Pi.single i₀ 1)`, and the third
-derivative takes the value `2` on `(e, e, e)`.
+derivative takes the value `2` on `(e, e, e)`. So the origin is a birth–death point of the normal
+form, in the sense of Tau Ceti's `TauCeti.IsBirthDeathPoint`.
 
 The quadratic part of the second derivative is that of the Morse–Bott chart,
 `TauCeti.MorseBottChart.fderiv_fderiv_quadratic_apply`; the cubic term adds the rest.
 
-The same data can then be read in any chart `q` at `x` of the `C³` maximal atlas
-(`BirthDeathChart.exists_ker_fderiv_fderiv_eq_span_singleton_of_mem_maximalAtlas`), in
-particular in the preferred chart `extChartAt 𝓘(ℝ, E) x`
-(`SymplecticGeometry.BirthDeathChart.exists_ker_fderiv_fderiv_eq_span_singleton`). Near `q x`, `f`
-read in `q` is the normal form composed with the transition map `τ = q.symm.trans ψ` to the chart
-`ψ` of `φ`, which is `C³` with invertible derivative since both charts lie in the maximal atlas
-(`TauCeti.contDiffAt_symm_trans_of_mem_maximalAtlas`, `TauCeti.exists_hasFDerivAt_symm_trans`).
-The chain rules `SymplecticGeometry.ker_fderiv_fderiv_comp_of_fderiv_eq_zero` and Tau Ceti's
-`TauCeti.fderiv_fderiv_fderiv_comp_apply_of_fderiv_eq_zero` carry the vanishing
-differential, the one-dimensional kernel of the Hessian and the nonzero cubic term back through
-`τ`, the kernel vector being `Dτ⁻¹ e`.
+Since `f` read in the chart of `φ` is the normal form near the origin, the centre `x` of the chart
+is a birth–death point of `f` in the sense of Tau Ceti's `TauCeti.IsManifoldBirthDeathPoint`
+(`SymplecticGeometry.BirthDeathChart.isManifoldBirthDeathPoint`): Tau Ceti's
+`TauCeti.isManifoldBirthDeathPoint_iff_of_mem_maximalAtlas` lets that be read in any chart of the
+`C³` maximal atlas, here the chart of `φ`.
 
 ## Main declarations
 
@@ -48,11 +43,10 @@ differential, the one-dimensional kernel of the Hessian and the nonzero cubic te
   `SymplecticGeometry.BirthDeathChart.ker_fderiv_fderiv_normalForm_zero` and
   `SymplecticGeometry.BirthDeathChart.fderiv_fderiv_fderiv_normalForm_zero_coord_symm_single`: the
   derivatives at the origin.
-* `BirthDeathChart.exists_ker_fderiv_fderiv_eq_span_singleton_of_mem_maximalAtlas`: in
-  a chart at `x` of the `C³` maximal atlas, the differential of `f` vanishes, the kernel of its
-  Hessian is a line `ℝ ∙ e`, and its third derivative is nonzero on `(e, e, e)`.
-* `SymplecticGeometry.BirthDeathChart.exists_ker_fderiv_fderiv_eq_span_singleton`: the same in the
-  preferred chart at `x`.
+* `SymplecticGeometry.BirthDeathChart.isBirthDeathPoint_normalForm`: the origin is a birth–death
+  point of the normal form.
+* `SymplecticGeometry.BirthDeathChart.isManifoldBirthDeathPoint`: the centre of a birth–death chart
+  is a birth–death point of `f`.
 
 ## References
 
@@ -182,81 +176,34 @@ theorem fderiv_fderiv_fderiv_normalForm_zero_coord_symm_single :
       (φ.toMorseBottChart.coord.symm (Pi.single φ.cubicIndex 1)) = 2 := by
   simp [fderiv_fderiv_fderiv_normalForm_apply]
 
-section Chart
+/-- The origin is a birth–death point (`TauCeti.IsBirthDeathPoint`) of the normal form of a
+birth–death chart. -/
+theorem isBirthDeathPoint_normalForm : IsBirthDeathPoint φ.normalForm 0 :=
+  .of_ker_eq_span_singleton (φ.contDiff_normalForm.contDiffAt.of_le (by simp))
+    φ.fderiv_normalForm_zero φ.ker_fderiv_fderiv_normalForm_zero (by
+      rw [fderiv_fderiv_fderiv_normalForm_zero_coord_symm_single]
+      norm_num)
 
-variable {q : OpenPartialHomeomorph M E}
-
-/-- The change of coordinates `τ` from a chart `q` at `x` of the `C³` maximal atlas to the chart of
-a birth–death chart: it is `C³` at `u = q x`, sends `u` to `0` and has invertible derivative there,
-and near `u` the function `f` read in `q` is the normal form composed with `τ`. -/
-private theorem exists_coordChange (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 3 M)
-    (hx : x ∈ q.source) : ∃ τ : E → E,
-    ContDiffAt ℝ 3 τ (q x) ∧ τ (q x) = 0 ∧ (fderiv ℝ τ (q x)).IsInvertible ∧
-      f ∘ q.symm =ᶠ[𝓝 (q x)] φ.normalForm ∘ τ := by
+include φ in
+/-- **The centre of a birth–death chart is a birth–death point.** If `f` has a birth–death chart
+at `x`, then `x` is a birth–death point of `f` (`TauCeti.IsManifoldBirthDeathPoint`): in the
+preferred chart at `x`, the reading of `f` has a critical point whose Hessian has a line `ℝ ∙ e`
+as kernel, with nonzero cubic term on `(e, e, e)`. -/
+theorem isManifoldBirthDeathPoint [IsManifold 𝓘(ℝ, E) 3 M] :
+    IsManifoldBirthDeathPoint 𝓘(ℝ, E) f x := by
   set ψ := φ.toMorseBottChart.toChart
   have hψ : ψ ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 3 M :=
     IsManifold.maximalAtlas_subset_of_le (by simp) φ.toMorseBottChart.mem_maximalAtlas
-  have hu : q x ∈ (q.symm.trans ψ).source := by simp [hx, ψ, φ.toMorseBottChart.mem_source]
-  have hsrc : (q.symm.trans ψ).source ∈ 𝓝 (q x) := (q.symm.trans ψ).open_source.mem_nhds hu
-  refine ⟨q.symm.trans ψ, contDiffAt_symm_trans_of_mem_maximalAtlas hq hψ hu,
-    by simp [ψ, hx, φ.toMorseBottChart.apply_self], ?_, ?_⟩
-  · obtain ⟨A, hA⟩ := exists_hasFDerivAt_symm_trans (by simp) hq hψ hu
-    exact ⟨A, hA.fderiv.symm⟩
-  · filter_upwards [hsrc] with z hz
-    exact φ.eqOn_normalForm hz.2
-
-include φ in
-/-- **Birth–death data in a chart.** Let `f` have a birth–death chart at `x`, let `q` be a chart
-at `x` of the `C³` maximal atlas, and let `F = f ∘ q.symm` be `f` read in `q`, with `u = q x`.
-Then `u` is a critical point of `F`, the kernel of the Hessian `D²F(u)` is a line `ℝ ∙ e` with
-`e ≠ 0`, and the third derivative satisfies `D³F(u)(e, e, e) ≠ 0`. -/
-theorem exists_ker_fderiv_fderiv_eq_span_singleton_of_mem_maximalAtlas
-    (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 3 M) (hx : x ∈ q.source) :
-    ∃ e : E, e ≠ 0 ∧ fderiv ℝ (f ∘ q.symm) (q x) = 0 ∧
-      (fderiv ℝ (fderiv ℝ (f ∘ q.symm)) (q x)).ker = ℝ ∙ e ∧
-      fderiv ℝ (fderiv ℝ (fderiv ℝ (f ∘ q.symm))) (q x) e e e ≠ 0 := by
-  obtain ⟨τ, hτ, hτu, ⟨D, hD⟩, heq⟩ := exists_coordChange φ hq hx
-  set u := q x
-  set e₀ := φ.toMorseBottChart.coord.symm (Pi.single φ.cubicIndex 1)
-  have hN : ContDiffAt ℝ 3 φ.normalForm (τ u) :=
-    φ.contDiff_normalForm.contDiffAt.of_le (by simp)
-  have hc : fderiv ℝ φ.normalForm (τ u) = 0 := by rw [hτu, fderiv_normalForm_zero]
-  have hDe : fderiv ℝ τ u (D.symm e₀) = e₀ := by rw [← hD]; simp
-  refine ⟨D.symm e₀, by simp [e₀], ?_, ?_, ?_⟩
-  · rw [heq.fderiv_eq, fderiv_comp u (hN.differentiableAt (by simp))
-      (hτ.differentiableAt (by simp)), hc, ContinuousLinearMap.zero_comp]
-  · rw [heq.fderiv.fderiv_eq, SymplecticGeometry.ker_fderiv_fderiv_comp_of_fderiv_eq_zero
-      (hN.of_le (by norm_num)) (hτ.of_le (by norm_num)) hc (hD ▸ D.surjective), hτu,
-      ker_fderiv_fderiv_normalForm_zero, ← hD,
-      ContinuousLinearEquiv.toLinearMap_toContinuousLinearMap, Submodule.comap_equiv_eq_map_symm,
-      Submodule.map_span, Set.image_singleton]
-    simp [e₀]
-  · have hv : fderiv ℝ (fderiv ℝ φ.normalForm) (τ u) (fderiv ℝ τ u (D.symm e₀)) = 0 := by
-      have h := Submodule.mem_span_singleton_self (R := ℝ) e₀
-      rw [← ker_fderiv_fderiv_normalForm_zero] at h
-      rwa [hDe, hτu]
-    rw [heq.fderiv.fderiv.fderiv_eq,
-      TauCeti.fderiv_fderiv_fderiv_comp_apply_of_fderiv_eq_zero hN hτ hc hv,
-      hDe, hτu, fderiv_fderiv_fderiv_normalForm_zero_coord_symm_single]
-    norm_num
-
-include φ in
-/-- **Birth–death data in the preferred chart.** Let `f` have a birth–death chart at `x`, and let
-`F = f ∘ (extChartAt 𝓘(ℝ, E) x).symm` be `f` read in the preferred chart at `x`, with
-`u = extChartAt 𝓘(ℝ, E) x x`. Then `u` is a critical point of `F`, the kernel of the Hessian
-`D²F(u)` is a line `ℝ ∙ e` with `e ≠ 0`, and the third derivative satisfies
-`D³F(u)(e, e, e) ≠ 0`. -/
-theorem exists_ker_fderiv_fderiv_eq_span_singleton [IsManifold 𝓘(ℝ, E) 3 M] :
-    ∃ e : E, e ≠ 0 ∧
-      fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) x).symm) (extChartAt 𝓘(ℝ, E) x x) = 0 ∧
-      (fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) x).symm)) (extChartAt 𝓘(ℝ, E) x x)).ker =
-        ℝ ∙ e ∧
-      fderiv ℝ (fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) x).symm)))
-        (extChartAt 𝓘(ℝ, E) x x) e e e ≠ 0 := by
-  simpa using exists_ker_fderiv_fderiv_eq_span_singleton_of_mem_maximalAtlas φ
-    (IsManifold.chart_mem_maximalAtlas x) (mem_chart_source E x)
-
-end Chart
+  have hx : x ∈ ψ.source := φ.toMorseBottChart.mem_source
+  have hψx : ψ x = 0 := φ.toMorseBottChart.apply_self
+  have heq : φ.normalForm =ᶠ[𝓝 (ψ x)] f ∘ ψ.symm :=
+    Filter.eventuallyEq_of_mem (ψ.open_target.mem_nhds (ψ.map_source hx))
+      fun z hz ↦ (φ.eqOn_comp_symm_normalForm hz).symm
+  have key : IsBirthDeathPoint (f ∘ ψ.symm) (ψ x) := by
+    rw [hψx] at heq ⊢
+    exact φ.isBirthDeathPoint_normalForm.congr_of_eventuallyEq heq
+  rw [isManifoldBirthDeathPoint_iff_of_mem_maximalAtlas hψ hx]
+  simpa using key
 
 end BirthDeathChart
 
