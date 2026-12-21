@@ -169,10 +169,10 @@ milestones are the case `R = ℤ`.
    that $-\nabla f$ is an adapted pseudo-gradient. `Adapted.lean` takes
    `hX : IsAdaptedPseudoGradient f (-mgradient 𝓘(ℝ, E) f)` (for the
    Riemannian bundle of `g`) and identifies the flows by
-   `TauCeti.IsAdaptedPseudoGradient.flow_eq_negGradientFlow`; it does not
-   go through `isMorseSmaleGradient_iff_isMorseSmale`, which assumes
-   Euclidean Morse charts. The orientation data are a
-   `TauCeti.MorseOrientation f (-mgradient 𝓘(ℝ, E) f)`, related to the
+   `TauCeti.IsAdaptedPseudoGradient.flow_eq_negGradientFlow` and
+   `TauCeti.IsAdaptedPseudoGradient.isMorseSmaleGradient_iff`, which take
+   any such `hX` and assume no Euclidean Morse charts. The orientation
+   data are a `TauCeti.MorseOrientation f (-mgradient 𝓘(ℝ, E) f)`, related to the
    orientations of `Gradient/Orientation.lean` by input (c) below. As
    #17663 stands, its point 3 makes that comparison only where `g` is
    Euclidean in a Morse chart at each critical point, which adaptedness
@@ -214,10 +214,8 @@ Under `Gradient/`, next to part 75's files on the same flow:
   changing `f`; `TauCeti.IsAdaptedPseudoGradient.exists_contMDiffRiemannianMetric_neg_mgradient_eq`
   gives `g` with $-\nabla_g f=X$. Rewrite the adaptedness of `X` along
   that equation to get `IsAdaptedPseudoGradient f (-mgradient 𝓘(ℝ, E) f)`,
-  then `TauCeti.IsAdaptedPseudoGradient.flow_eq_negGradientFlow`,
-  `isMorseSmaleGradient_iff` and
-  `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.span_mtangentConeAt_sup_eq_top`
-  conclude. The plan's sources point to Tau Ceti's
+  then `TauCeti.IsAdaptedPseudoGradient.isMorseSmaleGradient_iff`
+  concludes. The plan's sources point to Tau Ceti's
   `exists_isMorseSmale_perturb`, which perturbs a potential on a vector
   space; the proof does not use it.
 - The milestone line of `GXJRG` goes into the docstring of
@@ -418,9 +416,9 @@ Riemannian bundle of `g`, `h : IsMorseSmaleGradient g f`, and
 `𝔬 : TauCeti.MorseOrientation f (-mgradient 𝓘(ℝ, E) f)`; below, `hMS` is
 the proof of `hX.IsMorseSmale` that the first lemma derives from `h`.
 
-- `TauCeti.IsAdaptedPseudoGradient.isMorseSmale_iff_isMorseSmaleGradient`:
-  `hX.IsMorseSmale ↔ IsMorseSmaleGradient g f`, for any `hX`, by
-  `flow_eq_negGradientFlow` and `isMorseSmaleGradient_iff`.
+- `TauCeti.IsAdaptedPseudoGradient.isMorseSmaleGradient_iff`
+  (`Morse/Gradient/MorseSmale.lean`, existing):
+  `IsMorseSmaleGradient g f ↔ hX.IsMorseSmale`, for any `hX`.
 - `IsMorseSmaleGradient.trajectorySign_eq_neg_weberSign`: Tau Ceti's
   `trajectorySign` of `𝔬` at a point of a rigid trajectory is
   `-weberSign` for the orientations that `unstableOrientationLineChartEquiv`
