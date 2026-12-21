@@ -566,7 +566,8 @@ or for a standing assumption of the library, such as finite dimension. A
 difference outside your issue gets an issue of its own, labelled `proposed`.
 
 Every entry says what the statement was compared with: the source itself; an
-account of it in the plan, the design or a comment; or the plan alone. Name
+account of it in the plan, the design or a comment; what is generally known
+of the result, said as such; or the plan alone. Name
 a source by the key that the library cites it with, and do not paste what
 the plan says of it.
 
@@ -577,9 +578,8 @@ the public domain. A copy that is merely available on the web does not
 count, and a label on the page that hosts it does not settle the question.
 When you cannot tell that a copy is legally free to read, it does not
 count: do not open it. A source that you read in no copy that counts was
-not read. Then the entry says so, and names the account that the statement
-was compared with in its place, which may be what is generally known of
-the result.
+not read. Then any entry on the statement says so, and names what the
+statement was compared with in its place.
 
 When you add a milestone's theorem or definition, change its statement, or
 state it in a design, first read each result that the plan cites for it,
@@ -653,8 +653,10 @@ code, by the rules above:
   statement, or a design states one, its description says in which copy
   each cited result was read: if that copy is legally free to read, as
   *Differences from the plan and its sources* asks, read it there yourself
-  and compare; if it is not, do not open it, and ask that the description
-  and the entry say that the source was not read. A
+  and compare; if it is not, do not open it, and ask for what that section
+  asks of a source that was not read: that the description say so, that
+  its key be on the section's **Sources not read** line, and that any
+  entry on the statement say so too. A
   milestone's line names the release that its issue lists. A source is under
   **Sources not read** only as *Differences from the plan and its sources*
   says.

@@ -63,8 +63,8 @@ Each entry has this form:
   failed.
 - **Compared with:** the source itself, named by the library's key for it,
   in a copy that is legally free to read (`AGENTS.md`); or an account of
-  it, and where that is, with the words that the source was not read; or
-  the plan alone.
+  it, and where that is, or what is generally known of the result, each
+  with the words that the source was not read; or the plan alone.
 - **Issue:** #<number>.
 ```
 
