@@ -28,7 +28,9 @@ arXiv:1309.2370 (the LaTeX source of its last version, of May 2016).
 ## Setting and conventions
 
 - **Target.** `M` with `I : ModelWithCorners ℝ E H`, `[IsManifold I ∞ M]`,
-  `[CompactSpace M]`, `[I.Boundaryless]`, `Module.finrank ℝ E = 2 * m`; a
+  `[CompactSpace M]`, `[I.Boundaryless]`, `Module.finrank ℝ E = 2 * m`,
+  with `0 < m` wherever a divisor must exist (the compactness hypothesis
+  in *What the part proves and what it takes as hypotheses*); a
   closed nondegenerate `ω : TauCeti.SmoothTwoForm I M`, as `DESIGN.md`
   gives symplectic manifolds; `J : TauCeti.SmoothAlmostComplexStructure I M`
   with `ω.Tames J` (Tau Ceti's `TauCeti.SmoothTwoForm.Tames`). The class
@@ -141,6 +143,19 @@ orbifolds, and the gluing proposition (Pardon, Proposition 9.2.6).
   by construction (*Topologies*, below), so the hypothesis concerns only
   $I=\varnothing$. ERRATA entry: *Gromov compactness of stable maps is a
   hypothesis*.
+
+  The hypothesis fails for most $(g,n)$ when `M` is a point, so the
+  stabilization lemmas, the atlas and the class take `0 < m`. A divisor
+  has dimension $2m-2$ (`Divisor.Parametrization.finrank_add_two`), so a
+  point has none, hence no thickening datum, and the Gromov topology, the
+  final topology of no maps, is discrete. For $g=0$, $n=4$, $\beta=0$ the
+  moduli space is then $\overline{\mathcal M}_{0,4}$ with the discrete
+  topology, which is infinite and so not compact, and the milestone
+  theorems would hold only vacuously there. The plan's atlas fails on a
+  point too: with no datum, the regular locus of the empty index set must
+  cover the moduli space, and for $g=n=1$, $\beta=0$ every point of
+  $\overline{\mathcal M}_{1,1}$ has a nontrivial automorphism. ERRATA
+  entry: *The Gromov–Witten atlas needs a target of positive dimension*.
 - **Gluing.** The three statements of Pardon's Proposition 9.2.6 (openness
   of each regular locus $X_I^{\rm reg}$; the local product form of
   $s_{J\setminus I}$ above the preimage of $X_I^{\rm reg}$, in the expected
@@ -939,8 +954,10 @@ Pardon's Lemmas 9.2.7–9.2.9. Imports the files of
   point where $du$ is injective there is a small divisor transverse to $u$
   meeting it near that point; from Sard's theorem (Tau Ceti's
   `Geometry/Manifold/Sard/`) and a local projection.
-- `exists_divisor_stabilizes` (Lemma 9.2.8): a stable map has a divisor
-  transverse to it whose preimage stabilizes the domain; uses
+- `exists_divisor_stabilizes` (Lemma 9.2.8): for `0 < m`, a stable map
+  has a divisor transverse to it whose preimage stabilizes the domain
+  (a point has no divisor, *What the part proves and what it takes as
+  hypotheses*); uses
   `TauCeti.IsPrestableMap.finite_isotropy_iff` to see that unstable
   components are not constant, and Tau Ceti's injectivity of $du$ off a
   discrete set
@@ -969,8 +986,8 @@ and *Virtual fundamental class*.
   `Algebra/Homology/Kronecker.lean`; the building issue first looks for
   the integer pairing in the library and Tau Ceti). The formula is used
   for every $(g,n)$, stable or not, as in the plan.
-- `atlas (hdm : DeligneMumfordHypothesis g n) (h𝒰 : IsUnfoldingCover 𝒰)
-  (hc : CompactnessHypothesis …)
+- `atlas (hm : 0 < m) (hdm : DeligneMumfordHypothesis g n)
+  (h𝒰 : IsUnfoldingCover 𝒰) (hc : CompactnessHypothesis …)
   (hg : GluingHypothesis 𝒰 Jfam ∅ (virtualDim m g n β) g n β) :
   TauCeti.ImplicitAtlas (fun α ↦ α.val.chart.Γ) UnfoldableDatum.E
   UnfoldableDatum.ρ (fun I ↦ thickened … ↑I) (relabelAct f act) (moduli …)
@@ -979,7 +996,7 @@ and *Virtual fundamental class*.
   Kuranishi maps `relabelKuranishi f liftKuranishi` and the footprint maps
   `unfoldableFootprintMap` of `Thickening/Unfoldable.lean` (*Which
   unfolding*); and
-  `atlasWithBoundary`, from
+  `atlasWithBoundary`, from `hm` and
   `GluingHypothesis 𝒰 Jfam {0, 1} (virtualDim m g n β + 1) g n β`, a
   `TauCeti.ImplicitAtlasWithBoundary` of dimension
   `virtualDim m g n β + 1` for `P = unitInterval`, with boundaries the
