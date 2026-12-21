@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
+import TauCeti.Geometry.Manifold.ExtChartAt
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Neighborhood
@@ -75,8 +76,9 @@ theorem exists_isSmoothEmbedding_real_of_mem_nhds {p : M} {V : Set M} (hV : V �
       ∀ T, closure (σ '' Iic T) = insert q (σ '' Iic T) := by
   set e := extChartAt I p
   -- A ball around `e p` in the target of `e` whose points `e.symm` sends into `V`.
-  obtain ⟨r, hr, hrV⟩ := Metric.mem_nhds_iff.1 (inter_mem (extChartAt_target_mem_nhds (I := I) p)
-    ((continuousAt_extChartAt_symm (I := I) p).preimage_mem_nhds (by rwa [extChartAt_to_inv])))
+  obtain ⟨r, hr, hrV⟩ : ∃ r > 0, Metric.ball (e p) r ⊆ e.target ∩ e.symm ⁻¹' V := by
+    simpa only [I.range_eq_univ, Set.inter_univ] using
+      TauCeti.exists_ball_inter_range_subset_extChartAt (I := I) hV
   obtain ⟨w, hw⟩ := exists_norm_eq E (half_pos hr).le
   have hw0 : w ≠ 0 := norm_pos_iff.1 (hw ▸ half_pos hr)
   -- The straight line through `e p` in the direction `w`, and its image `f` in `M`.

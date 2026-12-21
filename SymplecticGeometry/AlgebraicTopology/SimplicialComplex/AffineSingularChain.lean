@@ -82,6 +82,9 @@ realization with the closed simplex of the cell (`realizationTopHomeomorphFace`)
   (`AbstractSimplicialComplex.RealizationCell.toSSet_map_affineSingularSimplexOn_of_val`).
 * `AbstractSimplicialComplex.RealizationCell.affineSimplexMap_mem_realizationPolyhedron`: the
   closed simplex of a cell of `M` lies in the polyhedron of `M`.
+* `TauCeti.affineSingularChainLinearMapIn`: the affine singular chains, supported on `M`, in a
+  subspace of `|K|` that contains the closed simplices of the cells of `M` of one dimension, with
+  their boundary formula `TauCeti.d_comp_affineSingularChainLinearMapIn`.
 * `TauCeti.affineSingularChainMapOn`: the chain map from the ordered chains supported on `M` to the
   singular chains of the polyhedron of `M`, with its value on a single cell
   (`TauCeti.affineSingularChainMapOn_f_single`) and its compatibility with the absolute map
@@ -452,50 +455,75 @@ namespace TauCeti
 open _root_.AbstractSimplicialComplex OrderedSimplicialChain
 
 variable {ι : Type u} [LinearOrder ι] {K : _root_.AbstractSimplicialComplex ι}
-  {R : Type u} [Ring R] {M : PreAbstractSimplicialComplex ι}
+  {R : Type u} [Ring R] {M : PreAbstractSimplicialComplex ι} {S : Set (Realization K)}
 
-variable (K R M)
-
-/-- The linear map from the ordered simplicial `n`-chains of `K` supported on `M` to the singular
-`n`-chains of the polyhedron of `M` that sends a cell of `M` to its affine singular simplex. -/
-def affineSingularChainLinearMapOn (n : ℕ) : supportedOn K R M n →ₗ[R]
-    ((TopCat.toSSet.obj (TopCat.of (realizationPolyhedron K M))).chainComplex
-      (ModuleCat.of R R)).X n :=
+variable (R M) in
+/-- The **affine singular chains in a subspace**: for a subspace `S` of `|K|` that contains the
+closed simplex of every `k`-cell of `M`, the linear map from the ordered `k`-chains supported on
+`M` to the singular `k`-chains of `S` that sends a cell to its affine singular simplex in `S`. -/
+def affineSingularChainLinearMapIn (k : ℕ)
+    (hS : ∀ c : RealizationCell K k, c.val.val ∈ M → ∀ w, c.affineSimplexMap w ∈ S) :
+    supportedOn K R M k →ₗ[R]
+      ((TopCat.toSSet.obj (TopCat.of S)).chainComplex (ModuleCat.of R R)).X k :=
   open scoped Classical in
-  linearCombination R (fun c : RealizationCell K n ↦ if hc : c.val.val ∈ M then
-      ((TopCat.toSSet.obj
-        (TopCat.of (realizationPolyhedron K M))).ιChainComplex
-        (R := ModuleCat.of R R)
-          (c.affineSingularSimplexOn (c.affineSimplexMap_mem_realizationPolyhedron hc))).hom 1
+  linearCombination R (fun c : RealizationCell K k ↦ if hc : c.val.val ∈ M then
+      ((TopCat.toSSet.obj (TopCat.of S)).ιChainComplex
+        (R := ModuleCat.of R R) (c.affineSingularSimplexOn (hS c hc))).hom 1
       else 0) ∘ₗ
-    (supportedOn K R M n).subtype
+    (supportedOn K R M k).subtype
 
-variable {K R M}
-
-/-- The linear map `affineSingularChainLinearMapOn` sends `a` times a cell `c` of `M` to the
-summand of coefficient `a` at the affine singular simplex of `c` in the polyhedron of `M`. -/
-theorem affineSingularChainLinearMapOn_single {n : ℕ} (c : RealizationCell K n)
-    (hc : c.val.val ∈ M) (a : R) :
-    affineSingularChainLinearMapOn K R M n ⟨single c a, single_mem_supportedOn hc a⟩ =
-      ((TopCat.toSSet.obj
-        (TopCat.of (realizationPolyhedron K M))).ιChainComplex
-        (R := ModuleCat.of R R)
-          (c.affineSingularSimplexOn (c.affineSimplexMap_mem_realizationPolyhedron hc))).hom a := by
-  rw [affineSingularChainLinearMapOn, LinearMap.comp_apply, Submodule.subtype_apply,
+/-- The affine singular chains in `S` send `a` times a cell `c` of `M` to the chain with
+coefficient `a` at the affine singular simplex of `c` in `S`. -/
+@[simp]
+theorem affineSingularChainLinearMapIn_single {k : ℕ}
+    (hS : ∀ c : RealizationCell K k, c.val.val ∈ M → ∀ w, c.affineSimplexMap w ∈ S)
+    (c : RealizationCell K k) (hc : c.val.val ∈ M) (a : R) :
+    affineSingularChainLinearMapIn R M k hS ⟨single c a, single_mem_supportedOn hc a⟩ =
+      ((TopCat.toSSet.obj (TopCat.of S)).ιChainComplex
+        (R := ModuleCat.of R R) (c.affineSingularSimplexOn (hS c hc))).hom a := by
+  rw [affineSingularChainLinearMapIn, LinearMap.comp_apply, Submodule.subtype_apply,
     linearCombination_single, dite_eq_left_of_eq_true (eq_true hc), ← LinearMap.map_smul,
     smul_eq_mul, mul_one]
 
-/-- The inclusion of the polyhedron of `M` into `|K|` carries the affine singular chain of a chain
-supported on `M` to the affine singular chain of the same chain in `|K|`. -/
-theorem chainComplexMap_subtypeVal_comp_affineSingularChainLinearMapOn (n : ℕ) :
-    ((SSet.chainComplexMap (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal
-        (realizationPolyhedron K M)))) (ModuleCat.of R R)).f n).hom ∘ₗ
-        affineSingularChainLinearMapOn K R M n =
-      affineSingularChainLinearMap K R n ∘ₗ (supportedOn K R M n).subtype :=
+/-- The inclusion of `S` into `|K|` carries the affine singular chain in `S` of a chain supported
+on `M` to its affine singular chain in `|K|`. -/
+theorem chainComplexMap_subtypeVal_comp_affineSingularChainLinearMapIn {k : ℕ}
+    (hS : ∀ c : RealizationCell K k, c.val.val ∈ M → ∀ w, c.affineSimplexMap w ∈ S) :
+    ((SSet.chainComplexMap (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal S)))
+        (ModuleCat.of R R)).f k).hom ∘ₗ affineSingularChainLinearMapIn R M k hS =
+      affineSingularChainLinearMap K R k ∘ₗ (supportedOn K R M k).subtype :=
   supportedOn_hom_ext fun c hc a ↦ by
-    rw [LinearMap.comp_apply, affineSingularChainLinearMapOn_single c hc, ← ModuleCat.comp_apply,
+    rw [LinearMap.comp_apply, affineSingularChainLinearMapIn_single hS c hc,
+      ← ModuleCat.comp_apply,
       SSet.ι_chainComplexMap_f, RealizationCell.toSSet_map_subtypeVal_affineSingularSimplexOn]
     exact (affineSingularChainLinearMap_single c a).symm
+
+/-- The affine singular chains in `S` commute with the boundaries, when `S` contains the closed
+simplices of the cells of `M` in degrees `k + 1` and `k`. -/
+theorem d_comp_affineSingularChainLinearMapIn {k : ℕ}
+    (hS₁ : ∀ c : RealizationCell K (k + 1), c.val.val ∈ M → ∀ w, c.affineSimplexMap w ∈ S)
+    (hS₀ : ∀ c : RealizationCell K k, c.val.val ∈ M → ∀ w, c.affineSimplexMap w ∈ S) :
+    (((TopCat.toSSet.obj (TopCat.of S)).chainComplex (ModuleCat.of R R)).d (k + 1) k).hom ∘ₗ
+        affineSingularChainLinearMapIn R M (k + 1) hS₁ =
+      affineSingularChainLinearMapIn R M k hS₀ ∘ₗ boundaryOn M k := by
+  have : Mono (TopCat.ofHom (ContinuousMap.subtypeVal S)) :=
+    (TopCat.mono_iff_injective _).mpr Subtype.val_injective
+  have hinj := (ModuleCat.mono_iff_injective ((SSet.chainComplexMap (TopCat.toSSet.map
+    (TopCat.ofHom (ContinuousMap.subtypeVal S))) (ModuleCat.of R R)).f k)).mp inferInstance
+  refine LinearMap.ext fun x ↦ hinj ?_
+  have h₁ := LinearMap.congr_fun
+    (chainComplexMap_subtypeVal_comp_affineSingularChainLinearMapIn (R := R) hS₀)
+    (boundaryOn M k x)
+  have h₂ := LinearMap.congr_fun
+    (chainComplexMap_subtypeVal_comp_affineSingularChainLinearMapIn (R := R) hS₁) x
+  have h₃ := LinearMap.congr_fun (d_comp_affineSingularChainLinearMap K R k) x.val
+  have h₄ := congrArg
+    (fun f ↦ ModuleCat.Hom.hom f (affineSingularChainLinearMapIn R M (k + 1) hS₁ x))
+    ((SSet.chainComplexMap (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal S)))
+        (ModuleCat.of R R)).comm (k + 1) k)
+  simp only [LinearMap.comp_apply, Submodule.coe_subtype, coe_boundaryOn_apply,
+    ModuleCat.hom_comp] at h₁ h₂ h₃ h₄ ⊢
+  rw [← h₄, h₂, h₃, h₁]
 
 variable (K R M)
 
@@ -505,31 +533,23 @@ polyhedron of `M` that sends a cell of `M` to its affine singular simplex. -/
 def affineSingularChainMapOn : orderedSimplicialChainComplexOn K R M ⟶
     (TopCat.toSSet.obj (TopCat.of (realizationPolyhedron K M))).chainComplex
       (ModuleCat.of R R) where
-  f n := ModuleCat.ofHom (affineSingularChainLinearMapOn K R M n)
+  f n := ModuleCat.ofHom (affineSingularChainLinearMapIn R M n
+    fun c hc ↦ c.affineSimplexMap_mem_realizationPolyhedron hc)
   comm' i j hij := by
     obtain rfl : i = j + 1 := hij.symm
-    have : Mono (TopCat.ofHom
-        (ContinuousMap.subtypeVal (realizationPolyhedron K M))) :=
-      (TopCat.mono_iff_injective _).mpr Subtype.val_injective
-    rw [orderedSimplicialChainComplexOn_d, ← cancel_mono ((SSet.chainComplexMap
-      (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal
-        (realizationPolyhedron K M)))) (ModuleCat.of R R)).f j),
-      Category.assoc, Category.assoc, ← HomologicalComplex.Hom.comm]
-    refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
-    have h₁ := LinearMap.congr_fun (chainComplexMap_subtypeVal_comp_affineSingularChainLinearMapOn
-      (K := K) (R := R) (M := M) j) (boundaryOn M j x)
-    have h₂ := LinearMap.congr_fun (chainComplexMap_subtypeVal_comp_affineSingularChainLinearMapOn
-      (K := K) (R := R) (M := M) (j + 1)) x
-    have h₃ := LinearMap.congr_fun (d_comp_affineSingularChainLinearMap K R j) x.val
-    simp only [LinearMap.comp_apply, Submodule.coe_subtype, coe_boundaryOn_apply] at h₁ h₂ h₃
-    simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply, h₁, h₂, h₃]
+    rw [orderedSimplicialChainComplexOn_d]
+    refine ModuleCat.hom_ext ?_
+    simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom]
+    exact d_comp_affineSingularChainLinearMapIn _ _
 
 variable {K R M}
 
-/-- In degree `n` the affine singular chain map of `M` is `affineSingularChainLinearMapOn`. -/
+/-- In degree `n` the affine singular chain map of `M` is `affineSingularChainLinearMapIn` for the
+polyhedron of `M`. -/
 theorem affineSingularChainMapOn_f (n : ℕ) :
     (affineSingularChainMapOn K R M).f n =
-      ModuleCat.ofHom (affineSingularChainLinearMapOn K R M n) :=
+      ModuleCat.ofHom (affineSingularChainLinearMapIn R M n
+        fun c hc ↦ c.affineSimplexMap_mem_realizationPolyhedron hc) :=
   (rfl)
 
 /-- The affine singular chain map of `M` sends `a` times a cell `c` of `M` to the singular chain
@@ -541,7 +561,7 @@ theorem affineSingularChainMapOn_f_single {n : ℕ} (c : RealizationCell K n)
         (TopCat.of (realizationPolyhedron K M))).ιChainComplex
         (R := ModuleCat.of R R)
           (c.affineSingularSimplexOn (c.affineSimplexMap_mem_realizationPolyhedron hc))).hom a := by
-  rw [affineSingularChainMapOn_f, ModuleCat.hom_ofHom, affineSingularChainLinearMapOn_single c hc]
+  rw [affineSingularChainMapOn_f, ModuleCat.hom_ofHom, affineSingularChainLinearMapIn_single _ c hc]
 
 /-- The affine singular chain map of `M`, followed by the inclusion of the polyhedron of `M` into
 `|K|`, is the inclusion of the chains supported on `M` into all chains followed by the affine
@@ -556,7 +576,7 @@ theorem affineSingularChainMapOn_comp_chainComplexMap_subtypeVal :
     orderedSimplicialChainComplexOnι_f, affineSingularChainMap_f, Category.assoc, Category.assoc,
     eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
-  exact LinearMap.congr_fun (chainComplexMap_subtypeVal_comp_affineSingularChainLinearMapOn n) x
+  exact LinearMap.congr_fun (chainComplexMap_subtypeVal_comp_affineSingularChainLinearMapIn _) x
 
 variable {L : PreAbstractSimplicialComplex ι}
 
