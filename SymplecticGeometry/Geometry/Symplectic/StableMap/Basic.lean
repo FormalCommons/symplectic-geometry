@@ -13,7 +13,7 @@ public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PrestableDomain
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
-import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.SupRange
 import TauCeti.Geometry.Manifold.MFDeriv.Coincidence
@@ -684,9 +684,8 @@ theorem IsTransverse.comp {u' : (Σ i, X' i) → M} (h : IsTransverse m' u' D)
         (Or.inl ((e.apply_mem_flagPointSet_iff z).2 hf))
     · exact h.notMem_flagPointSet_union_range _ hz (Or.inr ⟨_, (e.apply_point l).symm⟩)
   range_mfderiv_sup_range_mfderiv z p hp y hy := by
-    have he := ((e.toIso.toDiffeomorph.restrictScalars' ℝ).isLocalDiffeomorph z).range_mfderiv_comp
-      (g := u') (I' := I) (by simp)
-    rw [Diffeomorph.coe_restrictScalars', Iso.coe_toDiffeomorph, AuxiliaryIso.coe_toIso] at he
+    have he := (e.toIso.isLocalDiffeomorph_real z).range_mfderiv_comp (g := u') (I' := I) (by simp)
+    rw [AuxiliaryIso.coe_toIso] at he
     rw [he]
     exact h.range_mfderiv_sup_range_mfderiv (e z) p hp y hy
 
