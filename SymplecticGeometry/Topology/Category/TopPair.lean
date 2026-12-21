@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import TauCeti.Topology.Category.TopPair
 import SymplecticGeometry.Topology.ContinuousMap.Basic
+import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
 # Maps of topological pairs
@@ -69,9 +70,11 @@ point of the product.
   is the pair `(Y, Y ∩ {y}ᶜ)` of subsets of `X`. It is built from Tau Ceti's
   `TopPair.ofSubsetIso` and `TopPair.ofSubsetPreimageValIso`, and like them it is the identity
   on points (`TopPair.ofSubsetComplSingletonIso_hom_fst` and its companions).
-  `TopPair.ofSubsetComplSingletonIsoOfEq` is the same with `Y` replaced by a set `B = Y`.
+  `TopPair.ofSubsetComplSingletonIsoOfEq` is the same with `Y` replaced by a set `B = Y`, built
+  in the same way from Tau Ceti's `Homeomorph.setCongr`.
 * `TopPair.ofSubsetComplSingletonPreimageValIso`: for `y ∈ Y ⊆ W ⊆ X`, the same pair is the pair
-  of the preimage of `Y` in `W` and its complement of `y`, as subsets of `W`.
+  of the preimage of `Y` in `W` and its complement of `y`, as subsets of `W`, built in the same
+  way from Tau Ceti's `Homeomorph.Set.preimageVal`.
 * `TopPair.ofSubsetComplSingletonSubtypeValMap`: for a point `p` of a subset `A` of `M`, the
   inclusion of the pair `(A, A ∖ {p})` into `(M, M ∖ {p})`.
 * `TopPair.inclusionToCompl`: for subsets `B`, `K` and `A` of `M` with `B ∩ A ⊆ K`, the
@@ -538,18 +541,20 @@ lemma ofSubsetComplSingletonIso_inv_snd_apply (hy : y ∈ Y)
   exact ofSubsetPreimageValIso_inv_snd_apply x
 
 /-- For `y ∈ Y` and a subset `B = Y` of `X`, the pair of the space `Y` and the complement of `y`
-in it is the pair `(B, B ∩ {y}ᶜ)` of subsets of `X`. For `B = Y` it is
-`TopPair.ofSubsetComplSingletonIso`, followed by the identity. -/
+in it is the pair `(B, B ∩ {y}ᶜ)` of subsets of `X`. It is built as
+`TopPair.ofSubsetComplSingletonIso` is, with Tau Ceti's `Homeomorph.setCongr` in place of the
+identity. -/
 noncomputable def ofSubsetComplSingletonIsoOfEq {B : Set X} (hYB : Y = B) (hy : y ∈ Y) :
     ofSubset ({⟨y, hy⟩}ᶜ : Set (TopCat.of Y)) ≅
       ofInclusion (Set.inter_subset_left : B ∩ {y}ᶜ ⊆ B) :=
-  ofSubsetComplSingletonIso hy ≪≫
-    { hom := ofInclusionMap _ _ (ContinuousMap.inclusion hYB.le) fun _ hx ↦
-        Set.mem_inter (hYB ▸ hx.1) hx.2
-      inv := ofInclusionMap _ _ (ContinuousMap.inclusion hYB.ge) fun _ hx ↦
-        Set.mem_inter (hYB ▸ hx.1) hx.2
-      hom_inv_id := (ofInclusionMap_comp ..).symm.trans ofInclusionMap_id
-      inv_hom_id := (ofInclusionMap_comp ..).symm.trans ofInclusionMap_id }
+  ofSubsetIso (Homeomorph.setCongr hYB) (fun z ↦ by simp [Subtype.ext_iff]) ≪≫
+    ofSubsetPreimageValIso _
+
+/-- `ofSubsetComplSingletonIsoOfEq` is the identity on points. -/
+lemma ofSubsetComplSingletonIsoOfEq_hom_fst_apply {B : Set X} (hYB : Y = B) (hy : y ∈ Y)
+    (x : Y) : (Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).hom x).val = x.val := by
+  rw [ofSubsetComplSingletonIsoOfEq, Iso.trans_hom, Hom.fst_comp, ConcreteCategory.comp_apply,
+    ofSubsetPreimageValIso_hom_fst_apply, ofSubsetIso_hom_fst_apply, Homeomorph.setCongr_apply]
 
 /-- The map of spaces of `ofSubsetComplSingletonIsoOfEq` is the inclusion of `Y` in `B`. -/
 @[simp]
@@ -557,15 +562,15 @@ lemma ofSubsetComplSingletonIsoOfEq_hom_fst {B : Set X} (hYB : Y = B) (hy : y �
     Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).hom =
       TopCat.ofHom (ContinuousMap.inclusion hYB.le) := by
   ext x
-  rw [ofSubsetComplSingletonIsoOfEq, Iso.trans_hom, Hom.fst_comp, ConcreteCategory.comp_apply,
-    ofSubsetComplSingletonIso_hom_fst_apply]
-  dsimp only
-  rw [ofInclusionMap_fst_apply, TopCat.ofHom_apply]
+  rw [TopCat.ofHom_apply, ContinuousMap.inclusion_apply]
+  exact Subtype.ext (ofSubsetComplSingletonIsoOfEq_hom_fst_apply hYB hy x)
 
-/-- `ofSubsetComplSingletonIsoOfEq` is the identity on points. -/
-lemma ofSubsetComplSingletonIsoOfEq_hom_fst_apply {B : Set X} (hYB : Y = B) (hy : y ∈ Y)
-    (x : Y) : (Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).hom x).val = x.val := by
-  simp
+/-- The inverse of `ofSubsetComplSingletonIsoOfEq` is the identity on points. -/
+lemma ofSubsetComplSingletonIsoOfEq_inv_fst_apply {B : Set X} (hYB : Y = B) (hy : y ∈ Y)
+    (x : B) : (Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).inv x).val = x.val := by
+  rw [ofSubsetComplSingletonIsoOfEq, Iso.trans_inv, Hom.fst_comp, ConcreteCategory.comp_apply,
+    ofSubsetPreimageValIso_inv_fst_apply, ofSubsetIso_inv_fst_apply,
+    Homeomorph.setCongr_symm_apply]
 
 /-- The map of spaces of the inverse of `ofSubsetComplSingletonIsoOfEq` is the inclusion of `B`
 in `Y`. -/
@@ -574,15 +579,8 @@ lemma ofSubsetComplSingletonIsoOfEq_inv_fst {B : Set X} (hYB : Y = B) (hy : y �
     Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).inv =
       TopCat.ofHom (ContinuousMap.inclusion hYB.ge) := by
   ext x
-  rw [ofSubsetComplSingletonIsoOfEq, Iso.trans_inv, Hom.fst_comp, ConcreteCategory.comp_apply,
-    ofSubsetComplSingletonIso_inv_fst_apply]
-  dsimp only
-  rw [ofInclusionMap_fst_apply, TopCat.ofHom_apply]
-
-/-- The inverse of `ofSubsetComplSingletonIsoOfEq` is the identity on points. -/
-lemma ofSubsetComplSingletonIsoOfEq_inv_fst_apply {B : Set X} (hYB : Y = B) (hy : y ∈ Y)
-    (x : B) : (Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).inv x).val = x.val := by
-  simp
+  rw [TopCat.ofHom_apply, ContinuousMap.inclusion_apply]
+  exact Subtype.ext (ofSubsetComplSingletonIsoOfEq_inv_fst_apply hYB hy x)
 
 variable {W : Set X}
 
@@ -593,13 +591,8 @@ noncomputable def ofSubsetComplSingletonPreimageValIso (hYW : Y ⊆ W) (hy : y �
       ofInclusion (X := TopCat.of W)
         (Set.inter_subset_left :
           ((↑) : W → X) ⁻¹' Y ∩ {⟨y, Set.mem_of_subset_of_mem hYW hy⟩}ᶜ ⊆ (↑) ⁻¹' Y) :=
-  ofSubsetComplSingletonIso hy ≪≫
-    { hom := ofInclusionMap _ _ ⟨fun x ↦ ⟨Set.inclusion hYW x, x.property⟩, by fun_prop⟩
-        fun _ hx ↦ Set.mem_inter (Subtype.property _) fun h ↦ hx.2 (congrArg Subtype.val h)
-      inv := ofInclusionMap _ _ ⟨fun x ↦ ⟨x.val.val, x.property⟩, by fun_prop⟩
-        fun _ hx ↦ Set.mem_inter (Subtype.property _) fun h ↦ hx.2 (Subtype.ext h)
-      hom_inv_id := (ofInclusionMap_comp ..).symm.trans ofInclusionMap_id
-      inv_hom_id := (ofInclusionMap_comp ..).symm.trans ofInclusionMap_id }
+  ofSubsetIso (Homeomorph.Set.preimageVal hYW).symm (fun z ↦ by simp [Subtype.ext_iff]) ≪≫
+    ofSubsetPreimageValIso _
 
 /-- The map of spaces of `ofSubsetComplSingletonPreimageValIso` is the inclusion of `Y` into the
 preimage of `Y` in `W`. -/
@@ -609,9 +602,8 @@ lemma ofSubsetComplSingletonPreimageValIso_hom_fst (hYW : Y ⊆ W) (hy : y ∈ Y
       TopCat.ofHom ⟨fun x ↦ ⟨⟨x.val, hYW x.property⟩, x.property⟩, by fun_prop⟩ := by
   ext x
   rw [ofSubsetComplSingletonPreimageValIso, Iso.trans_hom, Hom.fst_comp,
-    ConcreteCategory.comp_apply, ofSubsetComplSingletonIso_hom_fst_apply]
-  dsimp only
-  rw [ofInclusionMap_fst_apply, ContinuousMap.coe_mk, TopCat.ofHom_apply, ContinuousMap.coe_mk]
+    ConcreteCategory.comp_apply, ofSubsetPreimageValIso_hom_fst_apply, ofSubsetIso_hom_fst_apply,
+    Homeomorph.Set.preimageVal_symm_apply, TopCat.ofHom_apply, ContinuousMap.coe_mk]
 
 /-- The map of spaces of the inverse of `ofSubsetComplSingletonPreimageValIso` sends a point of
 the preimage of `Y` in `W` to the same point of `Y`. -/
@@ -621,9 +613,9 @@ lemma ofSubsetComplSingletonPreimageValIso_inv_fst (hYW : Y ⊆ W) (hy : y ∈ Y
       TopCat.ofHom ⟨fun x ↦ ⟨x.val.val, x.property⟩, by fun_prop⟩ := by
   ext x
   rw [ofSubsetComplSingletonPreimageValIso, Iso.trans_inv, Hom.fst_comp,
-    ConcreteCategory.comp_apply, ofSubsetComplSingletonIso_inv_fst_apply]
-  dsimp only
-  rw [ofInclusionMap_fst_apply, ContinuousMap.coe_mk, TopCat.ofHom_apply, ContinuousMap.coe_mk]
+    ConcreteCategory.comp_apply, ofSubsetPreimageValIso_inv_fst_apply, ofSubsetIso_inv_fst_apply,
+    Homeomorph.symm_symm, Homeomorph.Set.preimageVal_apply, TopCat.ofHom_apply,
+    ContinuousMap.coe_mk]
 
 /-- `ofSubsetComplSingletonPreimageValIso` is the identity on points. -/
 lemma ofSubsetComplSingletonPreimageValIso_hom_fst_apply (hYW : Y ⊆ W) (hy : y ∈ Y) (x : Y) :
