@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
+public import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 
@@ -242,7 +243,7 @@ def smul : c.Unfolding (γ • b) where
     exact w.center_mem
   base y := γ • w.base ⟨_, y.property⟩
   contMDiff_base := (c.contMDiff_smul γ).comp (w.contMDiff_base.comp
-    ((Groupoid.inv (c.fibreIso γ b)).contMDiff_restrictPreimage_mapPosition w.U))
+    (ContMDiff.restrictPreimage (Groupoid.inv (c.fibreIso γ b)).contMDiff_mapPosition w.U))
   iso y := ((Groupoid.inv (c.fibreIso γ b)).withAuxiliary y.val
     ((AuxiliaryIso.mapPosition_mem_auxiliaryPositions_iff _).mp
       (Set.mem_of_subset_of_mem w.subset_auxiliaryPositions y.property))).trans
@@ -267,7 +268,8 @@ def smul : c.Unfolding (γ • b) where
   contMDiffOn_normalizationLift_iso := by
     obtain ⟨f, hf, hfi⟩ := c.exists_contMDiff_smul_incl γ
     refine (hf.comp_contMDiffOn (w.contMDiffOn_normalizationLift_iso.comp
-      (((Groupoid.inv (c.fibreIso γ b)).contMDiff_restrictPreimage_mapPosition w.U).prodMap
+      ((ContMDiff.restrictPreimage (Groupoid.inv (c.fibreIso γ b)).contMDiff_mapPosition
+          w.U).prodMap
         (Groupoid.inv (c.fibreIso γ b)).toIso.contMDiff_real).contMDiffOn
       fun p hp ↦ ⟨trivial, ?_⟩)).congr fun p hp ↦ ?_
     · simpa [Iso.apply_mem_flagPointSet_iff] using hp.2
