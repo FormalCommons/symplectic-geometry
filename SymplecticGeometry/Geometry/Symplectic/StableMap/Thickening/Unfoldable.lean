@@ -1,0 +1,288 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Topology
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.RegLocus
+public import TauCeti.RepresentationTheory.Intertwining.Transport
+public import TauCeti.Topology.ImplicitAtlas.Subatlas
+
+/-!
+# The index type of the Gromov–Witten atlas
+
+The library's implicit atlas on the moduli space of stable maps ([Pardon2016], §9.2) is indexed
+by the thickening data whose charts have unfoldings at every point of their base, the data for
+which the regular locus does not depend on a choice of unfoldings
+(`SymplecticGeometry.StableMap.mem_regLocus_iff_forall`). This file sets up that index type and
+the data of the atlas on it, in the form that Tau Ceti's `TauCeti.ImplicitAtlas` asks for:
+
+* `SymplecticGeometry.StableMap.UnfoldableDatum I M g n`, the subtype of the thickening data
+  `SymplecticGeometry.StableMap.Datum I M g n` whose charts have unfoldings
+  (`SymplecticGeometry.CurveChart.HasUnfoldings`). It embeds in the data by
+  `Function.Embedding.subtype _`, and a finite set `S` of it gives the finite set of data
+  `S.map (Function.Embedding.subtype _)`, whose thickened space and regular locus are those of
+  the atlas.
+* `SymplecticGeometry.StableMap.UnfoldableDatum.E α`, the obstruction space of the datum lifted to
+  `Type 1` by `ULift`, with the representation `SymplecticGeometry.StableMap.UnfoldableDatum.ρ α`
+  of the group of the datum carried across `ULift.moduleEquiv` by Tau Ceti's
+  `Representation.transport`. The orientation sheaves of an implicit atlas ask for the obstruction
+  spaces in the universe of the thickened spaces, which is `Type 1`.
+* `SymplecticGeometry.StableMap.liftKuranishi`, the Kuranishi maps with values in the lifted
+  obstruction spaces; they have the zero sets of `SymplecticGeometry.StableMap.kuranishi`
+  (`SymplecticGeometry.StableMap.kuranishiZeroSet_liftKuranishi`).
+* The Kuranishi maps and the actions of the atlas are Tau Ceti's relabellings
+  `TauCeti.ImplicitAtlas.relabelKuranishi (Function.Embedding.subtype _) liftKuranishi` and
+  `TauCeti.ImplicitAtlas.relabelAct (Function.Embedding.subtype _) (act Jfam β)`, which get no new
+  name here.
+* `SymplecticGeometry.StableMap.unfoldableFootprintMap h`, for finite sets `S ⊆ T` of the index
+  type, the footprint map `SymplecticGeometry.StableMap.footprintMap` of their images, read on the
+  zero set of the relabelled Kuranishi maps through the equality of zero sets
+  `SymplecticGeometry.StableMap.kuranishiZeroSet_relabelKuranishi_liftKuranishi`. It is built as
+  Tau Ceti's private `TauCeti.ImplicitAtlas.relabelFootprintMap`
+  (`TauCeti/Topology/ImplicitAtlas/Subatlas.lean`), which does the same for the footprint maps of
+  an implicit atlas, and its lemmas follow the proofs of the fields of
+  `TauCeti.ImplicitAtlas.relabel` there.
+
+The lemmas of `Thickening.lean`, `Thickening/Topology.lean`, `Thickening/FootprintMap.lean` and
+`Thickening/Regular/RegLocus.lean` that state the fields of `TauCeti.ImplicitAtlas.Core` are
+transferred to these data: the continuity and equivariance of the Kuranishi maps, the invariance
+of the regular loci under the actions, the compatibilities of the footprint maps with the
+Kuranishi maps, with the identities, with each other and with the actions, and their images.
+The relabelled actions are the actions of the images through Tau Ceti's
+`MulEquiv.piFinsetMap` (`SymplecticGeometry.StableMap.relabelAct_act_apply`).
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], §9.2, Definitions 9.2.3–9.2.5.
+-/
+
+public noncomputable section
+
+open scoped Manifold ContDiff
+open TauCeti TauCeti.ImplicitAtlas Set
+
+namespace SymplecticGeometry
+
+namespace StableMap
+
+variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] {g n : ℕ} {P : Type}
+  {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
+
+variable (I M g n) in
+/-- **The index type of the Gromov–Witten atlas**: the thickening data whose charts have an
+unfolding at every point of their base (`CurveChart.HasUnfoldings`). -/
+abbrev UnfoldableDatum : Type 1 :=
+  {α : Datum I M g n // α.chart.HasUnfoldings}
+
+namespace UnfoldableDatum
+
+/-- The obstruction space of a datum of the index type, lifted from `Type` to `Type 1`. -/
+abbrev E (α : UnfoldableDatum I M g n) : Type 1 :=
+  ULift.{1} α.val.E
+
+/-- The representation of the group of a datum of the index type on its lifted obstruction space
+`UnfoldableDatum.E α`: the representation `α.val.ρ` carried across `ULift.moduleEquiv`. -/
+def ρ (α : UnfoldableDatum I M g n) : Representation ℝ α.val.Γ (E α) :=
+  α.val.ρ.transport ULift.moduleEquiv.symm
+
+theorem ρ_def (α : UnfoldableDatum I M g n) :
+    ρ α = α.val.ρ.transport ULift.moduleEquiv.symm :=
+  (rfl)
+
+@[simp]
+theorem ρ_apply (α : UnfoldableDatum I M g n) (γ : α.val.Γ) (e : E α) :
+    ρ α γ e = ULift.up (α.val.ρ γ e.down) := by
+  rw [ρ_def, Representation.transport_apply, ULift.moduleEquiv_symm_apply,
+    LinearEquiv.symm_symm, ULift.moduleEquiv_apply]
+
+end UnfoldableDatum
+
+variable (Jfam β) in
+/-- The Kuranishi map of a datum `α` of a finite set `A` of data, with values in the obstruction
+space of `α` lifted to `Type 1`. -/
+def liftKuranishi (A : Finset (Datum I M g n)) (α : A) :
+    thickened Jfam g n β A → ULift.{1} α.val.E :=
+  ULift.up ∘ kuranishi A α
+
+theorem liftKuranishi_def (A : Finset (Datum I M g n)) (α : A) :
+    liftKuranishi Jfam β A α = ULift.up ∘ kuranishi A α :=
+  (rfl)
+
+@[simp]
+theorem liftKuranishi_apply (A : Finset (Datum I M g n)) (α : A) (c : thickened Jfam g n β A) :
+    liftKuranishi Jfam β A α c = ULift.up (kuranishi A α c) :=
+  (rfl)
+
+/-- The lifted Kuranishi maps have the zero sets of the Kuranishi maps. -/
+@[simp]
+theorem kuranishiZeroSet_liftKuranishi (A B : Finset (Datum I M g n)) :
+    kuranishiZeroSet (E := fun α : Datum I M g n ↦ ULift.{1} α.E) (liftKuranishi Jfam β) A B =
+      kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B := by
+  ext c
+  simp only [mem_kuranishiZeroSet, liftKuranishi_apply, ULift.ext_iff, ULift.zero_down]
+
+/-! ### The relabelled data -/
+
+/-- The Kuranishi maps of the atlas: Tau Ceti's relabelling of the lifted Kuranishi maps along the
+embedding of the index type in the data. -/
+local notation "𝒦[" Jfam ", " β "]" =>
+  relabelKuranishi (T := fun A ↦ thickened Jfam _ _ β A)
+    (E := fun α : Datum _ _ _ _ ↦ ULift (Datum.E α)) (Function.Embedding.subtype _)
+    (liftKuranishi Jfam β)
+
+/-- The zero sets of the Kuranishi maps of the atlas. -/
+local notation "𝒵[" Jfam ", " β "]" =>
+  kuranishiZeroSet (T := fun S ↦ thickened Jfam _ _ β (Finset.map (Function.Embedding.subtype _) S))
+    (E := fun α ↦ ULift (Datum.E (Function.Embedding.subtype _ α))) 𝒦[Jfam, β]
+
+variable {S T U : Finset (UnfoldableDatum I M g n)}
+
+variable (Jfam β) in
+/-- The zero sets of the relabelled lifted Kuranishi maps are those of the Kuranishi maps of the
+images of the finite sets in the data. -/
+theorem kuranishiZeroSet_relabelKuranishi_liftKuranishi (S T : Finset (UnfoldableDatum I M g n)) :
+    𝒵[Jfam, β] S T =
+      kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α)
+        (S.map (Function.Embedding.subtype _)) (T.map (Function.Embedding.subtype _)) :=
+  (kuranishiZeroSet_relabelKuranishi _ _ S T).trans (kuranishiZeroSet_liftKuranishi _ _)
+
+variable [TopologicalSpace P]
+
+/-- The lifted Kuranishi maps are continuous. -/
+@[fun_prop]
+theorem continuous_liftKuranishi (A : Finset (Datum I M g n)) (α : A) :
+    Continuous (liftKuranishi Jfam β A α) :=
+  continuous_uliftUp.comp (continuous_kuranishi α)
+
+/-- The relabelled lifted Kuranishi maps are continuous. This is the form of the field
+`TauCeti.ImplicitAtlas.Core.continuous_kuranishi`. -/
+@[fun_prop]
+theorem continuous_relabelKuranishi_liftKuranishi (T : Finset (UnfoldableDatum I M g n))
+    (α : T) :
+    Continuous (𝒦[Jfam, β] T α) :=
+  (continuous_liftKuranishi _ _).congr fun c ↦ (relabelKuranishi_apply
+    (T := fun A ↦ thickened Jfam g n β A) (E := fun α : Datum I M g n ↦ ULift α.E) _
+    (liftKuranishi Jfam β) T α c).symm
+
+/-- The relabelled action of the groups of the data of a finite set of the index type is the action
+of the groups of the data of its image, through the relabelling isomorphism
+`MulEquiv.piFinsetMap`. -/
+theorem relabelAct_act_apply (S : Finset (UnfoldableDatum I M g n)) (γ : (α : S) → α.val.val.Γ)
+    (c : thickened Jfam g n β (S.map (Function.Embedding.subtype _))) :
+    relabelAct (Function.Embedding.subtype _) (act Jfam β) S γ c =
+      MulEquiv.piFinsetMap (fun α : Datum I M g n ↦ α.Γ) (Function.Embedding.subtype _) S γ • c :=
+  (congrArg (⇑· c) (relabelAct_apply _ _ _ _)).trans (act_apply _ _)
+
+/-- **The relabelled lifted Kuranishi maps are equivariant** for the relabelled actions and the
+lifted representations. This is the form of the field `TauCeti.ImplicitAtlas.Core.kuranishi_act`.
+-/
+theorem relabelKuranishi_liftKuranishi_relabelAct (T : Finset (UnfoldableDatum I M g n))
+    (α : T) (γ : (α : T) → α.val.val.Γ)
+    (c : thickened Jfam g n β (T.map (Function.Embedding.subtype _))) :
+    𝒦[Jfam, β] T α (relabelAct (Function.Embedding.subtype _) (act Jfam β) T γ c) =
+      UnfoldableDatum.ρ α.val (γ α) (𝒦[Jfam, β] T α c) := by
+  rw [relabelKuranishi_apply, relabelKuranishi_apply, liftKuranishi_apply, liftKuranishi_apply,
+    relabelAct_act_apply, kuranishi_act]
+  exact (congrArg (fun γ' ↦ ULift.up (α.val.val.ρ γ' _))
+    (MulEquiv.piFinsetMap_apply_mk (fun α : Datum I M g n ↦ α.Γ) (Function.Embedding.subtype _)
+      T γ α)).trans
+    (UnfoldableDatum.ρ_apply _ _ _).symm
+
+/-- **The regular loci are invariant under the relabelled actions.** This is the form of the
+field `TauCeti.ImplicitAtlas.Core.act_mem_regLocus`. -/
+theorem relabelAct_mem_regLocus [FiniteDimensional ℝ F] [T2Space M] [I.Boundaryless]
+    (γ : (α : S) → α.val.val.Γ) {c : thickened Jfam g n β (S.map (Function.Embedding.subtype _))}
+    (hc : c ∈ regLocus Jfam β (S.map (Function.Embedding.subtype _))) :
+    relabelAct (Function.Embedding.subtype _) (act Jfam β) S γ c ∈
+      regLocus Jfam β (S.map (Function.Embedding.subtype _)) := by
+  rw [relabelAct_act_apply]
+  exact act_mem_regLocus _ hc
+
+/-! ### The footprint maps -/
+
+/-- **The footprint map of the atlas** for finite sets `S ⊆ T` of the index type: the footprint
+map of their images in the data, on the zero set of the relabelled lifted Kuranishi maps, which
+is that of the Kuranishi maps of the images
+(`kuranishiZeroSet_relabelKuranishi_liftKuranishi`). -/
+def unfoldableFootprintMap (h : S ⊆ T) :
+    𝒵[Jfam, β] S T → thickened Jfam g n β (S.map (Function.Embedding.subtype _)) :=
+  footprintMap (Finset.map_subset_map.2 h) ∘
+    Homeomorph.setCongr (kuranishiZeroSet_relabelKuranishi_liftKuranishi Jfam β S T)
+
+theorem unfoldableFootprintMap_def (h : S ⊆ T) :
+    unfoldableFootprintMap (Jfam := Jfam) (β := β) h =
+      footprintMap (Finset.map_subset_map.2 h) ∘
+        Homeomorph.setCongr (kuranishiZeroSet_relabelKuranishi_liftKuranishi Jfam β S T) :=
+  (rfl)
+
+/-- The footprint map of the atlas at a point is the footprint map of the images in the data at
+the same point. -/
+theorem unfoldableFootprintMap_apply (h : S ⊆ T) (c : 𝒵[Jfam, β] S T) :
+    unfoldableFootprintMap h c = footprintMap (Finset.map_subset_map.2 h)
+      ⟨c.val, kuranishiZeroSet_relabelKuranishi_liftKuranishi Jfam β S T ▸ c.property⟩ := by
+  rw [unfoldableFootprintMap_def, Function.comp_apply, Homeomorph.setCongr_apply]
+
+/-- **The relabelled lifted Kuranishi maps commute with the footprint maps of the atlas.** This
+is the form of the field `TauCeti.ImplicitAtlas.Core.kuranishi_footprintMap`. -/
+theorem relabelKuranishi_liftKuranishi_unfoldableFootprintMap (h : S ⊆ T)
+    (c : 𝒵[Jfam, β] S T) (α : S) :
+    𝒦[Jfam, β] S α (unfoldableFootprintMap h c) =
+      𝒦[Jfam, β] T ⟨α, h α.property⟩ c.val := by
+  rw [relabelKuranishi_apply, relabelKuranishi_apply, liftKuranishi_apply, liftKuranishi_apply,
+    unfoldableFootprintMap_apply, kuranishi_footprintMap]
+
+/-- **The footprint map of the atlas for `S ⊆ S` is the identity.** This is the form of the
+field `TauCeti.ImplicitAtlas.Core.footprintMap_self`. -/
+@[simp]
+theorem unfoldableFootprintMap_self (S : Finset (UnfoldableDatum I M g n))
+    (c : thickened Jfam g n β (S.map (Function.Embedding.subtype _))) :
+    unfoldableFootprintMap (subset_refl S) ⟨c, mem_kuranishiZeroSet_self
+      (T := fun S ↦ thickened Jfam g n β (S.map (Function.Embedding.subtype _))) _ c⟩ = c := by
+  rw [unfoldableFootprintMap_apply]
+  exact footprintMap_self _ c
+
+/-- **The cocycle condition** for the footprint maps of the atlas. This is the form of the field
+`TauCeti.ImplicitAtlas.Core.footprintMap_footprintMap`. -/
+theorem unfoldableFootprintMap_unfoldableFootprintMap (hST : S ⊆ T) (hTU : T ⊆ U)
+    (c : 𝒵[Jfam, β] T U)
+    (hc : unfoldableFootprintMap hTU c ∈ 𝒵[Jfam, β] S T) (hc' : c.val ∈ 𝒵[Jfam, β] S U) :
+    unfoldableFootprintMap hST ⟨unfoldableFootprintMap hTU c, hc⟩ =
+      unfoldableFootprintMap (hST.trans hTU) ⟨c, hc'⟩ := by
+  simp only [unfoldableFootprintMap_apply]
+  exact footprintMap_footprintMap _ _ ⟨c.val, _⟩ _ _
+
+/-- **The footprint maps of the atlas are equivariant** for the relabelled actions, the groups of
+the data of `T` acting on the thickened space of `S` through their restriction to `S`. This is the
+form of the field `TauCeti.ImplicitAtlas.Core.footprintMap_act`. -/
+theorem unfoldableFootprintMap_relabelAct (h : S ⊆ T) (γ : (α : T) → α.val.val.Γ)
+    (c : 𝒵[Jfam, β] S T)
+    (hc : relabelAct (Function.Embedding.subtype _) (act Jfam β) T γ c.val ∈ 𝒵[Jfam, β] S T) :
+    unfoldableFootprintMap h ⟨relabelAct (Function.Embedding.subtype _) (act Jfam β) T γ c.val,
+        hc⟩ =
+      relabelAct (Function.Embedding.subtype _) (act Jfam β) S
+        (Finset.restrict₂ (π := fun α : UnfoldableDatum I M g n ↦ α.val.Γ) h γ)
+        (unfoldableFootprintMap h c) := by
+  simp only [unfoldableFootprintMap_apply, relabelAct_act_apply]
+  exact (footprintMap_act (Finset.map_subset_map.2 h) _ ⟨c.val, _⟩ _).trans
+    (congrArg (· • _) (MulEquiv.restrict₂_piFinsetMap (fun α : Datum I M g n ↦ α.Γ)
+      (Function.Embedding.subtype _) h γ))
+
+/-- The image of the footprint map of the atlas for `S ⊆ T` is that of the footprint map of the
+images in the data, which `range_footprintMap` describes. -/
+theorem range_unfoldableFootprintMap (h : S ⊆ T) :
+    range (unfoldableFootprintMap (Jfam := Jfam) (β := β) h) =
+      range (footprintMap (Jfam := Jfam) (β := β) (Finset.map_subset_map.2 h)) := by
+  rw [unfoldableFootprintMap_def]
+  exact (Homeomorph.setCongr _).surjective.range_comp _
+
+end StableMap
+
+end SymplecticGeometry
+
+end

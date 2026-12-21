@@ -122,13 +122,6 @@ theorem contMDiff_pullback_tangentBundle (w : α.chart.Unfolding b) (i : ι) :
   have hDL := ContMDiffAt.mfderiv (m := ∞) (n := ∞) (fun _ : X i ↦ L) id
     (hL.comp (z₀, z₀) contMDiffAt_snd) contMDiffAt_id (by simp)
   set T := trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀
-  -- The differential of `L` at `z`, after the inverse of the trivialization at `z₀`.
-  set D : ∀ z : X i, ℂ →L[ℝ] TangentSpace (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) (L z) :=
-    fun z ↦ mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) L z ∘L T.symmL ℝ z
-  have hD : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ →L[ℝ] CurveChartModel g n α.r × ℂ) ∞
-      (inTangentCoordinates 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ))
-        (fun _ ↦ z₀) L D z₀) z₀ :=
-    hDL.clm_comp (contMDiffAt_const (M' := ℂ →L[ℝ] ℂ) (c := T.symmL ℝ z₀))
   -- Near `(L z₀, q₀)` the perturbation is the restriction of a smooth section `A`.
   obtain ⟨A, hA⟩ :=
     NodalCurveFamily.mem_smoothRelativeForms_iff.mp (α.perturbation_mem_smoothRelativeForms e)
@@ -137,10 +130,10 @@ theorem contMDiff_pullback_tangentBundle (w : α.chart.Unfolding b) (i : ι) :
       (fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦ p.1.proj) (v₀, q₀) :=
     (contMDiff_proj (TangentSpace 𝓘(ℝ, ℂ))).contMDiffAt.comp _ contMDiffAt_fst
   have hR := DomainDependentHomSection.contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp A
-    (IQ := 𝓘(ℝ, ℂ)) (z := z₀) (q₀ := q₀)
+    (IQ := 𝓘(ℝ, ℂ)) (zf := fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦ p.1.proj) (q₀ := q₀)
     (b := fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦ (L p.1.proj, p.2))
-    (D := fun p ↦ D p.1.proj) ((hL.comp _ hpr).prodMk contMDiffAt_snd) (hD.comp _ hpr)
-    (mem_chart_source H q₀)
+    (D := fun p ↦ mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) L p.1.proj)
+    ((hL.comp _ hpr).prodMk contMDiffAt_snd) (hDL.comp _ hpr) (mem_chart_source H q₀)
   -- The coordinate of the tangent vector in the trivialization at `z₀`.
   have hv : ContMDiffAt (𝓘(ℝ, ℂ).tangent.prod I) 𝓘(ℝ, ℂ) ∞
       (fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦ (T p.1).2) (v₀, q₀) :=
@@ -161,10 +154,11 @@ theorem contMDiff_pullback_tangentBundle (w : α.chart.Unfolding b) (i : ι) :
     continuousAt_snd.preimage_mem_nhds ((chartAt H q₀).open_source.mem_nhds
       (mem_chart_source H q₀))] with ⟨v, q⟩ hy hzv hTv hq
   -- The differential of `L` at `z`, on the vector read back from the trivialization at `z₀`.
-  have hvec : D v.proj ((T v).2) =
+  have hvec : (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) L v.proj ∘L
+      T.symmL ℝ v.proj) ((T v).2) =
       mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) L v.proj v.snd := by
-    simp only [D, ContinuousLinearMap.comp_apply]
-    rw [← T.continuousLinearMapAt_apply_of_mem (R := ℝ) hTv, T.symmL_continuousLinearMapAt hTv]
+    rw [ContinuousLinearMap.comp_apply, ← T.continuousLinearMapAt_apply_of_mem (R := ℝ) hTv,
+      T.symmL_continuousLinearMapAt hTv]
   -- The vertical differential of the lift after `φ` is the differential of `L`.
   have hV : (α.chart.verticalDeriv b (φ ⟨i, v.proj⟩)
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ ⟨i, v.proj⟩ v.snd) :
