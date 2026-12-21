@@ -17,9 +17,9 @@ import TauCeti.Geometry.Manifold.Boundary.Invariance
 # Pushing a sheaf forward from the interior of a manifold with corners
 
 Let `M` be a space charted with corners `I` on a finite-dimensional real normed space `E`, and
-let `G` be a sheaf of `k`-modules on its interior `M°`. Suppose that every point of `M` has an
-open neighbourhood `U` such that `G` is constant with value `k` on `U ∩ M°`. Then the pushforward
-of `G` along the inclusion `M° → M` is locally constant with value `k`
+let `G` be a sheaf of `k`-modules on its interior `M°`, and `A` a `k`-module. Suppose that every
+point of `M` has an open neighbourhood `U` such that `G` is constant with value `A` on `U ∩ M°`.
+Then the pushforward of `G` along the inclusion `M° → M` is locally constant with value `A`
 (`ModelWithCorners.isLocallyConstantIn_pushforward_interior`).
 
 The point is that `M°` is dense in `M`, and that in a chart every point of `M` has arbitrarily
@@ -43,14 +43,15 @@ namespace ModelWithCorners
 
 variable {k : Type w} [Ring k] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [FiniteDimensional ℝ E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type w} [TopologicalSpace M] [ChartedSpace H M]
+  {M : Type w} [TopologicalSpace M] [ChartedSpace H M] {A : Type w} [AddCommGroup A]
+  [Module k A]
 
 /-- **The pushforward from the interior of a sheaf that is constant near each point.** Let `M`
 have charts on `H`, modelled with corners by `I` on a real normed space `E` of finite dimension,
-and let `G` be a sheaf of `k`-modules on the interior `M°`. If every point of `M` has an open
-neighbourhood `U` such that the restriction of `G` to `U ∩ M°` is isomorphic to the constant
-sheaf `k`, then the pushforward of `G` along the inclusion `M° → M` is locally constant with
-value `k`. -/
+and let `G` be a sheaf of `k`-modules on the interior `M°` and `A` a `k`-module. If every point of
+`M` has an open neighbourhood `U` such that the restriction of `G` to `U ∩ M°` is isomorphic to
+the constant sheaf `A`, then the pushforward of `G` along the inclusion `M° → M` is locally
+constant with value `A`. -/
 theorem isLocallyConstantIn_pushforward_interior
     (G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of (I.interior M)))
     (hG : ∀ x : M, ∃ U : Opens (TopCat.of M), x ∈ U ∧
@@ -59,11 +60,11 @@ theorem isLocallyConstantIn_pushforward_interior
         (constantSheaf (Opens.grothendieckTopology (TopCat.of ((Opens.map
           (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj U)))
           (ModuleCat.{w} k)).obj
-          (ModuleCat.of k k))) :
+          (ModuleCat.of k A))) :
     ((TopCat.Sheaf.pushforward (ModuleCat.{w} k)
         (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj G).IsLocallyConstantIn
       (Opens.grothendieckTopology (TopCat.of M))
-      (ObjectProperty.singleton (ModuleCat.of k k)).isoClosure := by
+      (ObjectProperty.singleton (ModuleCat.of k A)).isoClosure := by
   rw [Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff']
   intro x
   obtain ⟨U, hxU, ⟨e⟩⟩ := hG x
@@ -75,8 +76,8 @@ theorem isLocallyConstantIn_pushforward_interior
   have hrange : Set.range ι = I.interior M := Subtype.range_val
   -- `U ∩ M°` is dense in `U`, and the points of `U` have arbitrarily small neighbourhoods whose
   -- interior points form a preconnected set, so locally constant functions extend from `U ∩ M°`
-  have hg : IsIso (g.locallyConstantModuleCatComap k k) := by
-    refine TopCat.Hom.isIso_locallyConstantModuleCatComap k k g
+  have hg : IsIso (g.locallyConstantModuleCatComap k A) := by
+    refine TopCat.Hom.isIso_locallyConstantModuleCatComap k A g
       (hι.restrictPreimage (U : Set M)).isInducing ?_ ?_
     · -- Mathlib has no lemma for the coercion of `ContinuousMap.restrictPreimage`, so this
       -- unfolds `g` to `Set.restrictPreimage`
@@ -87,13 +88,13 @@ theorem isLocallyConstantIn_pushforward_interior
       obtain ⟨V, hVs, hV, hyV, hVc⟩ := I.exists_isOpen_isPreconnected_inter_interior_of_chart y
         (fun _ hz ↦ I.mem_interior_iff_extChartAt_mem_interior_range_of_finiteDimensional hz) hs
       exact ⟨V, hV.mem_nhds hyV, hVs, by rw [hrange]; exact hVc⟩
-  exact ⟨U, hxU, ModuleCat.of k k,
+  exact ⟨U, hxU, ModuleCat.of k A,
     ObjectProperty.le_isoClosure _ _ (ObjectProperty.ofObj_apply _ ()),
     ⟨(Opens.pushforwardCompSheafRestrictIsoRestrictPreimage ι U _).app _ ≪≫
       (TopCat.Sheaf.pushforward _ g).mapIso
-        (e ≪≫ TopCat.constantSheafIsoLocallyConstantModuleCat _ k k) ≪≫
-      (asIso (g.locallyConstantModuleCatComap k k)).symm ≪≫
-      (TopCat.constantSheafIsoLocallyConstantModuleCat _ k k).symm⟩⟩
+        (e ≪≫ TopCat.constantSheafIsoLocallyConstantModuleCat _ k A) ≪≫
+      (asIso (g.locallyConstantModuleCatComap k A)).symm ≪≫
+      (TopCat.constantSheafIsoLocallyConstantModuleCat _ k A).symm⟩⟩
 
 end ModelWithCorners
 
