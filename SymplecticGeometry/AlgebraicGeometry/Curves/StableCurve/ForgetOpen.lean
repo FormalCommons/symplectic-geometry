@@ -104,9 +104,7 @@ theorem image_forget_mem_nhds (e : L' ↪ L) (h : 3 ≤ Fintype.card L') {w : Mo
     have h'' : 3 ≤ Fintype.card {b // b ≠ a} := by
       have := Fintype.card_le_of_embedding e'
       omega
-    have h₁ : 3 ≤ Fintype.card (Option {b // b ≠ a}) := by
-      rw [Fintype.card_option]
-      omega
+    have h₁ : 3 ≤ Fintype.card (Option {b // b ≠ a}) := Fintype.le_card_option_of_le_card h''
     -- Forgetting along `j` is forgetting along `σ`, then `proj`.
     have hforget : forget j h'' = proj h'' ∘ forget σ.toEmbedding h₁ := by
       rw [proj_def, ← forget_trans, ← hj]

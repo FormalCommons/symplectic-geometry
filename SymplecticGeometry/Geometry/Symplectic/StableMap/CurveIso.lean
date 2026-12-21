@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeri
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
-import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 import SymplecticGeometry.Geometry.Symplectic.StableMap.NodalIso
 import SymplecticGeometry.Geometry.Symplectic.StableMap.SectionSmoothness
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
@@ -105,12 +104,9 @@ theorem delbar_comp_iso (e : NodalGluing.Iso 𝓘(ℂ) ∞ d d') (u' : (Σ j, C'
     e.realMFDeriv_def]
   by_cases hu : MDifferentiableAt 𝓘(ℝ, ℂ) I u' (e z)
   · exact cauchyRiemannSection_comp_of_isPseudoholomorphicAt_right hu (e.isPseudoholomorphicAt z)
-  · have hu' : ¬MDifferentiableAt 𝓘(ℝ, ℂ) I (u' ∘ e) z := by
-      have h :=
-        ((e.toDiffeomorph.restrictScalars' ℝ).isLocalDiffeomorph z).mdifferentiableAt_comp_iff
-          (g := u') (I' := I) (by simp)
-      rw [Diffeomorph.coe_restrictScalars', NodalGluing.Iso.coe_toDiffeomorph] at h
-      exact h.not.mpr hu
+  · have hu' : ¬MDifferentiableAt 𝓘(ℝ, ℂ) I (u' ∘ e) z :=
+      ((e.isLocalDiffeomorph_real z).mdifferentiableAt_comp_iff (g := u') (I' := I)
+        (by simp)).not.mpr hu
     rw [cauchyRiemannSection_eq_zero_of_not_mdifferentiableAt hu',
       cauchyRiemannSection_eq_zero_of_not_mdifferentiableAt hu]
     exact (ContinuousLinearMap.zero_comp _).symm
