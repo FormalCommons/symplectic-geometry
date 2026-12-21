@@ -26,7 +26,7 @@ along the two unfoldings (`SymplecticGeometry.StableMap.Datum.pullbackIsoDeriv`)
   differential of `ε⁻¹` at `ε z`. The arrow of `w.smul γ` is `ε⁻¹`, then `w.iso x`, then
   `α.chart.fibreIso γ`, so this is the pullback along a composite
   (`CurveChart.pullback_trans_apply`) and the invariance of the perturbations
-  (`CurveChart.pullback_trans_fibreIso`).
+  (`Datum.pullback_perturbation_trans_fibreIso`).
 * `SymplecticGeometry.StableMap.Datum.pullbackIsoDeriv_smul_unfolding_apply`: the derivative of
   the first pullback in the marks, on a tuple `v` of tangent vectors, is the derivative of the
   second at the image of `v` under the differential of `AuxiliaryIso.mapPosition` for `ε⁻¹`,
@@ -95,9 +95,7 @@ theorem pullback_smul_iso_fibreIso (y : (w.smul γ).U) (z : Σ i, (α.chart.fibr
   have h := α.chart.pullback_trans_apply (α.perturbation (α.ρ γ e)).val A
     ((w.iso x).trans (α.chart.fibreIso γ (w.base x)))
     (fun _ ↦ q) (ε.toIso z) v
-  have h2 := α.chart.pullback_trans_fibreIso γ
-    (fun _ hf _ x _ _ hw ↦ α.perturbation_apply_eq γ hf e x hw) (w.iso x) (fun _ ↦ q)
-    (A (ε.toIso z))
+  have h2 := α.pullback_perturbation_trans_fibreIso γ e (w.iso x) (fun _ ↦ q) (A (ε.toIso z))
   rw [CurveChart.Unfolding.smul_iso, AuxiliaryMarkedCurve.comp_def]
   refine h.trans ((LinearMap.congr_fun h2 _).trans ((key _ (hA ▸ hz) _).trans ?_))
   have hD : ∀ v₁ : ℂ, (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) A (ε.toIso z) v₁ : ℂ) =

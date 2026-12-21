@@ -25,7 +25,7 @@ data ([Pardon2016], Definitions 9.2.4 and 9.2.5).
   is the frozen term of `x` composed with the inverse of that equivalence. Each summand is a
   pullback along `x.φ α` followed by `fibreIso`; writing
   `e α` as `α.val.ρ (γ α) (α.val.ρ (γ α)⁻¹ (e α))`, the invariance of the pullback
-  (`SymplecticGeometry.CurveChart.pullback_trans_fibreIso`) removes `fibreIso`.
+  (`SymplecticGeometry.StableMap.Datum.pullback_perturbation_trans_fibreIso`) removes `fibreIso`.
 * `SymplecticGeometry.StableMap.ThickenedMap.frozenPerturbation_eq_smul_comp`: the converse
   form, the frozen term of `x` as that of `γ • x` composed with that equivalence, whose value at
   `x.e` is `(γ • x).e` (`ThickenedMap.externalPi_toContinuousLinearEquiv_e`); this is the form
@@ -71,8 +71,7 @@ theorem smul_frozenPerturbation (γ : (α : A) → α.val.Γ) (x : ThickenedMap 
     frozenPerturbation_toFun_apply]
   refine Finset.sum_congr rfl fun α _ ↦ ?_
   rw [smul_φ, ← (α.val.ρ).self_inv_apply (γ α) (e α),
-    α.val.chart.pullback_trans_fibreIso (γ α) fun _ hf _ q _ _ hw ↦
-      α.val.perturbation_apply_eq (γ α) hf (α.val.ρ (γ α)⁻¹ (e α)) q hw,
+    Datum.pullback_perturbation_trans_fibreIso,
     ContinuousLinearEquiv.coe_coe, Representation.toContinuousLinearEquiv_symm_apply,
     Representation.externalPi_apply, Pi.inv_apply, smul_p]
   -- The two sides differ only by the curve of `γ • x`, which is that of `x` (`smul_curve`) and

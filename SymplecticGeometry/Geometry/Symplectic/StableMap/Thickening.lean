@@ -43,8 +43,8 @@ continuous linear equivalence
 external product of the representations of the data
 (`ThickenedMap.externalPi_toContinuousLinearEquiv_e`). The thickened equation is kept because
 the pullback of the perturbation is invariant
-(`SymplecticGeometry.CurveChart.pullback_trans_fibreIso`). The action carries arrows to
-arrows (`SymplecticGeometry.StableMap.ThickenedMap.smulHom`, the functor
+(`SymplecticGeometry.StableMap.Datum.pullback_perturbation_trans_fibreIso`). The action carries
+arrows to arrows (`SymplecticGeometry.StableMap.ThickenedMap.smulHom`, the functor
 `ThickenedMap.smulFunctor`), and its laws hold up to the arrows
 `ThickenedMap.oneSmulHom` and `ThickenedMap.mulSmulHom`, which are the identity on the curves.
 The functor is full and faithful, so `x` and `γ • x` have isomorphic automorphism groups
@@ -705,11 +705,7 @@ instance : SMul ((α : A) → α.val.Γ) (ThickenedMap Jfam β A) where
       b := fun α ↦ γ α • x.b α
       φ := fun α ↦ (x.φ α).trans (α.val.chart.fibreIso (γ α) (x.b α))
       delbar_add_sum_eq_zero := fun z ↦ by
-        refine Eq.trans ?_ (x.delbar_add_sum_eq_zero z)
-        congr 1
-        refine Finset.sum_congr rfl fun α _ ↦ ?_
-        rw [α.val.chart.pullback_trans_fibreIso (γ α)
-          fun _ hf _ q _ _ hw ↦ α.val.perturbation_apply_eq (γ α) hf (x.e α) q hw] }
+        simpa only [Datum.pullback_perturbation_trans_fibreIso] using x.delbar_add_sum_eq_zero z }
 
 section Fields
 
