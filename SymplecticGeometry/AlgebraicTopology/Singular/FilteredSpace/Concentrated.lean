@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.FilteredSpace.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.FilteredSpace.Step
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
+import TauCeti.Algebra.Homology.ComplexShape.Basic
 
 /-!
 # The chain complex of a filtration whose steps carry homology in one degree
@@ -435,7 +436,8 @@ in degree `n` they are `Hₙ(X n, X (-1))`. -/
 def filteredSpaceChainComplexCyclesIso (n : ℕ) :
     (filteredSpaceChainComplex R hX).cycles n ≅
       (TopPair.ofInclusion (hX (by lia : (-1 : ℤ) ≤ n))).singularHomology R n :=
-  (filteredSpaceChainComplex R hX).cyclesIsoSc' (n + 1) n (n - 1) (by simp) (by cases n <;> simp) ≪≫
+  (filteredSpaceChainComplex R hX).cyclesIsoSc' (n + 1) n (n - 1) (by simp)
+    (ChainComplex.next_nat n) ≪≫
     (leftHomologyData hvan n).cyclesIso
 
 /-- Under `TauCeti.filteredSpaceChainComplexCyclesIso`, the inclusion of the cycles into the chain
@@ -457,7 +459,7 @@ def filteredSpaceChainComplexHomologyIso (n : ℕ) :
     (filteredSpaceChainComplex R hX).homology n ≅
       (TopPair.ofInclusion (hX (by lia : (-1 : ℤ) ≤ ((n + 1 : ℕ) : ℤ)))).singularHomology R n :=
   (filteredSpaceChainComplex R hX).homologyIsoSc' (n + 1) n (n - 1) (by simp)
-    (by cases n <;> simp) ≪≫ (leftHomologyData hvan n).homologyIso
+    (ChainComplex.next_nat n) ≪≫ (leftHomologyData hvan n).homologyIso
 
 /-- Under `TauCeti.filteredSpaceChainComplexCyclesIso` and
 `TauCeti.filteredSpaceChainComplexHomologyIso`, the projection from the cycles to the homology of
@@ -468,7 +470,7 @@ lemma homologyπ_comp_filteredSpaceChainComplexHomologyIso_hom (n : ℕ) :
         (filteredSpaceChainComplexHomologyIso hvan n).hom =
       (filteredSpaceChainComplexCyclesIso hvan n).hom ≫ filteredSpaceBaseToSucc R hX n := by
   have h' := (filteredSpaceChainComplex R hX).π_homologyIsoSc'_hom_assoc (n + 1) n (n - 1) (by simp)
-    (by cases n <;> simp) (leftHomologyData hvan n).homologyIso.hom
+    (ChainComplex.next_nat n) (leftHomologyData hvan n).homologyIso.hom
   rw [ShortComplex.LeftHomologyData.homologyπ_comp_homologyIso_hom] at h'
   exact h'.trans (Category.assoc _ _ _).symm
 
