@@ -44,8 +44,8 @@ For a chain map `ψ` into the cone, the map it induces in homology, followed by 
 is therefore read on first components
 (`HomologicalComplex.homotopyCofiber.homologyπ_homologyMap_comp_homologyIsoOfAcyclic_hom`). If
 the first component of `ψ` is `a` times a chain map `ρ` into the extension of `F` along an
-embedding `e` of the complex shape that lowers degrees, as `ComplexShape.embeddingDownNatAdd 1`
-does, then that composite is `a` times the map induced by `ρ`, read through Mathlib's
+embedding `e` of the complex shape that sends `j` to `i`, where `c.Rel i j`, then that
+composite is `a` times the map induced by `ρ`, read through Mathlib's
 `HomologicalComplex.extendHomologyIso`
 (`HomologicalComplex.homotopyCofiber.homologyMap_comp_homologyIsoOfAcyclic_hom_of_comp_fstX`).
 Since Mathlib's map of cones `HomologicalComplex.homotopyCofiber.mapArrowHom` induced by a
@@ -191,8 +191,7 @@ theorem homologyπ_homologyIsoOfAcyclic_hom (hc : ∀ j, ∃ i, c.Rel i j) (hG :
 /-- If `G` is acyclic, a chain map `ψ : K ⟶ homotopyCofiber φ` followed in homology by
 `homologyIsoOfAcyclic` sends the class of a cycle `z` of `K` in degree `i` to the class of the
 first component of `ψ z` in `F.homology j`. It is stated for the universal cycle
-`K.iCycles i`, and follows from `liftCycles_homologyπ_homologyIsoOfAcyclic_hom` applied to its
-image under `ψ`. -/
+`K.iCycles i`. -/
 @[reassoc]
 theorem homologyπ_homologyMap_comp_homologyIsoOfAcyclic_hom {K : HomologicalComplex C c}
     (ψ : K ⟶ homotopyCofiber φ) (hc : ∀ j, ∃ i, c.Rel i j) (hG : G.Acyclic) {i j : ι}
@@ -202,12 +201,9 @@ theorem homologyπ_homologyMap_comp_homologyIsoOfAcyclic_hom {K : HomologicalCom
           (comp_fstX_comp_d_eq_zero φ hij _
             (by rw [Category.assoc, ψ.comm, K.iCycles_d_assoc, zero_comp]) k) ≫
         F.homologyπ j := by
-  have hz : (K.iCycles i ≫ ψ.f i) ≫ (homotopyCofiber φ).d i j = 0 := by
-    rw [Category.assoc, ψ.comm, K.iCycles_d_assoc, zero_comp]
-  have e : cyclesMap ψ i =
-      (homotopyCofiber φ).liftCycles (K.iCycles i ≫ ψ.f i) j (c.next_eq' hij) hz := by
-    rw [← cancel_mono ((homotopyCofiber φ).iCycles i), cyclesMap_i, liftCycles_i]
-  rw [homologyπ_naturality_assoc, e, liftCycles_homologyπ_homologyIsoOfAcyclic_hom]
+  rw [homologyπ_naturality_assoc, homologyπ_homologyIsoOfAcyclic_hom φ hc hG hij k hk,
+    comp_liftCycles_assoc]
+  simp
 
 /-- **Reading a map into a homotopy cofiber with acyclic target in homology.** Let `G` be
 acyclic, `ψ : K ⟶ homotopyCofiber φ` a chain map, `e` an embedding of `c` into itself with
@@ -216,6 +212,7 @@ acyclic, `ψ : K ⟶ homotopyCofiber φ` a chain map, `e` an embedding of `c` in
 `F.X j` through `extendXIso`, then the map that `ψ` induces in homology in degree `i`, followed by
 `homologyIsoOfAcyclic`, is `a` times the map that `ρ` induces, followed by
 `extendHomologyIso`. -/
+@[reassoc]
 theorem homologyMap_comp_homologyIsoOfAcyclic_hom_of_comp_fstX {K : HomologicalComplex C c}
     (ψ : K ⟶ homotopyCofiber φ) (hc : ∀ j, ∃ i, c.Rel i j) (hG : G.Acyclic) (e : c.Embedding c)
     (ρ : K ⟶ F.extend e) (a : ℤ) {i j : ι} (hij : c.Rel i j) (hj : e.f j = i)
