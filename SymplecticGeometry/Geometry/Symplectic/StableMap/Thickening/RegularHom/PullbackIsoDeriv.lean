@@ -31,10 +31,6 @@ under isomorphisms of thickened maps ([Pardon2016], Definitions 9.2.3 and 9.2.5)
 * `SymplecticGeometry.StableMap.ThickenedMap.pullbackIsoDeriv_φ_hom`: the statement for an arrow
   of thickened maps, where `ThickenedMap.φ_hom_apply` writes `y.φ α (ε z)` as the image of
   `x.φ α z` under `eqToHom`.
-* `SymplecticGeometry.StableMap.ThickenedMap.mfderiv_φ_eq_comp_hom`: the real derivative of
-  `x.φ α` at `z` is that of `y.φ α` at `ε z` composed with the real derivative of `ε` at `z`, by
-  the chain rule for `y.φ α ∘ ε`, which is `x.φ α` once the equality of base points is
-  substituted.
 * `SymplecticGeometry.StableMap.ThickenedMap.markTermIn_hom`: the mark terms in a fixed direction
   of the auxiliary marks (`ThickenedMap.markTermIn`), for the transported family of unfoldings,
   are related by the real derivative of `ε`, as the perturbation terms are in
@@ -97,30 +93,6 @@ theorem pullbackIsoDeriv_φ_hom (f : x ⟶ y) (α : A) (e : α.val.E)
           (homToElements f).hom z)) q := by
   rw [φ_hom_apply f, ← Datum.pullbackIsoDeriv_eqRec _ _ (b_eq_of_hom f α)]
 
-/-- **The differential of `x.φ α` through an arrow of thickened maps.** For an arrow `f : x ⟶ y`
-with underlying isomorphism of curves `ε`, the real derivative of `x.φ α` at `z` is that of
-`y.φ α` at `ε z` composed with the real derivative of `ε` at `z`, all three read as maps
-`ℂ →L[ℝ] ℂ`. -/
-theorem mfderiv_φ_eq_comp_hom (f : x ⟶ y) (α : A) (z : Σ i, x.curve.X i) :
-    mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z =
-      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (y.φ α) ((homToElements f).hom.toIso z)).comp
-        ((homToElements f).hom.toIso.realMFDeriv z) := by
-  set ε := (homToElements f).hom.toIso
-  -- Generalize the base point `y.b α`, so that the equality of base points can be substituted.
-  have key : ∀ {b} (h : x.b α = b) (ψ : AuxiliaryIso 𝓘(ℂ) ∞ (y.marking α)
-      (α.val.chart.fibre b).marking), (∀ z, ψ (ε z) = DFunLike.coe
-        (F := AuxiliaryIso 𝓘(ℂ) ∞ (α.val.chart.fibre (x.b α)).marking
-          (α.val.chart.fibre b).marking) (eqToHom (congrArg α.val.chart.fibre h)) (x.φ α z)) →
-      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z =
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ψ (ε z)).comp (ε.realMFDeriv z) := by
-    intro b h ψ hψ
-    subst h
-    simp only [eqToHom_refl, AuxiliaryMarkedCurve.id_def, AuxiliaryIso.refl_apply] at hψ
-    have hc : (x.φ α : (Σ i, x.curve.X i) → _) = ψ ∘ ε := funext fun z ↦ (hψ z).symm
-    rw [hc, Iso.realMFDeriv_def, ← AuxiliaryIso.coe_toIso ψ]
-    exact mfderiv_comp z (ψ.toIso.mdifferentiableAt_real (ε z)) (ε.mdifferentiableAt_real z)
-  exact key (b_eq_of_hom f α) (y.φ α) fun z ↦ φ_hom_apply f α z
-
 /-- **The mark terms in a given direction under an arrow of thickened maps.** For an arrow
 `f : x ⟶ y` of thickened maps with underlying isomorphism of curves `ε` and a family `w` of
 unfoldings at the points `y.b α`, transported along `x.b α = y.b α` to the points `x.b α`, the
@@ -134,11 +106,13 @@ theorem markTermIn_hom (f : x ⟶ y) (w : ∀ α : A, α.val.chart.Unfolding (y.
   rw [markTermIn_apply, markTermIn_apply, AuxiliaryIso.coe_toIso, pullbackIsoDeriv_φ_hom f,
     mfderiv_φ_eq_comp_hom f α z, p_eq_of_hom f]
   ext v
+  -- The linear map is given explicitly: with `_`, elaboration times out.
   exact LinearMap.congr_fun (((homToElements f).hom.toIso.isComplexLinear_realMFDeriv
     z).complexAntilinearPart_comp_right
       (((α.val.pullbackIsoDeriv e (w α) (y.φ α ((homToElements f).hom.toIso z)) q d).comp
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (y.φ α) ((homToElements f).hom.toIso z)) : ℂ →L[ℝ] F) :
           ℂ →ₗ[ℝ] F)) v
+
 end ThickenedMap
 
 end StableMap
