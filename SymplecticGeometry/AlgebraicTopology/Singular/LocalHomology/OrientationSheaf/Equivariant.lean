@@ -19,7 +19,7 @@ structure on `orientationSheaf k M I`, in the sense of `SymplecticGeometry.Equiv
 `SymplecticGeometry.orientationSheafEquivariantStructure`.
 
 Nothing more is asked of the action: every homeomorphism of `M` maps the manifold interior onto
-itself (`IsHomeomorph.preimage_modelWithCorners_interior`), and the transport is
+itself (`IsLocalHomeomorph.preimage_modelWithCorners_interior`), and the transport is
 built on the interior.
 
 ## Main declarations
