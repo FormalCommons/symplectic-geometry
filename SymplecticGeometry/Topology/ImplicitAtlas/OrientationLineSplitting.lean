@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
 public import TauCeti.RepresentationTheory.Pi.External
 public import SymplecticGeometry.LinearAlgebra.Pi
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
 import SymplecticGeometry.RepresentationTheory.Pi.External
 
 /-!
@@ -28,10 +29,21 @@ commutative ring `k`, this file identifies the orientation line `k ⊗ o(E_J)` w
   induced by the cross product. It is an equivalence of representations of `Γ_J`, from the scalar
   extension of `Representation.orientation` of `E_J` to the tensor product of the representations
   of `Γ_J` on the two factors through the restrictions `Γ_J → Γ_I` and `Γ_J → Γ_(J∖I)`.
+* `Representation.orientationSplitting_assoc`: for `I ⊆ J ⊆ K`, the two ways of splitting
+  `k ⊗ o(E_K)` into three factors, first along `J ⊆ K` and then `I ⊆ J`, or first along `I ⊆ K`
+  and then `J ∖ I ⊆ K ∖ I`, agree up to the associator of the tensor product. The last factor of
+  the second way is indexed by `(K ∖ I) ∖ (J ∖ I)`, a finite set equal to `K ∖ J` but not by
+  definition, and is identified with `k ⊗ o(E_(K∖J))` along `LinearEquiv.piFinsetCongr`.
 
 The equivariance holds because `g` acts on each orientation line by the sign of the determinant of
 its action (`Representation.baseChange_orientation_eq_sign_det_smul`), and determinants multiply
-along `I ⊆ J` (`Representation.det_externalPi_eq_mul`).
+along `I ⊆ J` (`Representation.det_externalPi_eq_mul`). The associativity law follows from the
+associativity and the naturality of the inverse of the cross identification
+(`TauCeti.baseChangeOrientationModuleCrossEquiv_symm_assoc`,
+`TauCeti.baseChangeOrientationModuleCrossEquiv_symm_trans_rTensor` and
+`TauCeti.baseChangeOrientationModuleCrossEquiv_symm_trans_lTensor`), since both ways become the
+identification of orientation lines along one and the same linear equivalence
+`E_K ≃ E_I × (E_(J∖I) × E_(K∖J))`, followed by the inverse cross identifications.
 
 ## References
 
@@ -54,7 +66,7 @@ namespace Representation
 variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] {E : A → Type w}
   [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
   [∀ α, FiniteDimensional ℝ (E α)] (ρ : ∀ α, Representation ℝ (Γ α) (E α)) (k : Type w)
-  [CommRing k] {I J : Finset A}
+  [CommRing k] {I J K : Finset A}
 
 /-- **The `Γ_J`-equivariant splitting of the orientation line of `E_J` along `I ⊆ J`**,
 `k ⊗ o(E_J) ≃ (k ⊗ o(E_I)) ⊗ (k ⊗ o(E_(J∖I)))`: the scalar extension of the identification of
@@ -98,5 +110,57 @@ theorem orientationSplitting_apply (h : I ⊆ J) (y : k ⊗[ℤ] orientationModu
         (orientationModule (∀ α : J, E α))
         (orientationModule ((∀ α : I, E α) × ∀ α : (J \ I : Finset A), E α)) y) :=
   (rfl)
+
+/-- The splitting of the orientation line of `E_J` along `I ⊆ J`, as a linear equivalence, is the
+scalar extension of the identification of orientation lines along `LinearEquiv.piFinsetSdiff`
+followed by the inverse of `TauCeti.baseChangeOrientationModuleCrossEquiv`. -/
+theorem orientationSplitting_toLinearEquiv (h : I ⊆ J) :
+    (orientationSplitting ρ k h).toLinearEquiv =
+      (LinearEquiv.piFinsetSdiff ℝ E h).orientationModuleEquiv.baseChange ℤ k _ _ ≪≫ₗ
+        (baseChangeOrientationModuleCrossEquiv k (∀ α : I, E α)
+          (∀ α : (J \ I : Finset A), E α)).symm :=
+  (rfl)
+
+/-- **Associativity of the splitting of orientation lines** for `I ⊆ J ⊆ K`. Splitting
+`k ⊗ o(E_K)` along `J ⊆ K` and then the first factor along `I ⊆ J`, and reassociating the tensor
+product, agrees with splitting along `I ⊆ K` and then the second factor along `J ∖ I ⊆ K ∖ I`.
+In the second way the last factor is `k ⊗ o(E_((K∖I)∖(J∖I)))`, which is identified with
+`k ⊗ o(E_(K∖J))` along `LinearEquiv.piFinsetCongr` for the equality `(K ∖ I) ∖ (J ∖ I) = K ∖ J`. -/
+theorem orientationSplitting_assoc (hIJ : I ⊆ J) (hJK : J ⊆ K) :
+    (orientationSplitting ρ k hJK).toLinearEquiv ≪≫ₗ
+        (orientationSplitting ρ k hIJ).toLinearEquiv.rTensor _ ≪≫ₗ
+        _root_.TensorProduct.assoc k _ _ _ =
+      (orientationSplitting ρ k (hIJ.trans hJK)).toLinearEquiv ≪≫ₗ
+        ((orientationSplitting ρ k (Finset.sdiff_subset_sdiff hJK subset_rfl)).toLinearEquiv ≪≫ₗ
+          ((LinearEquiv.piFinsetCongr ℝ E (sdiff_sdiff_sdiff_cancel_right hIJ)
+            ).orientationModuleEquiv.baseChange ℤ k _ _).lTensor _).lTensor _ := by
+  ext y
+  simp only [orientationSplitting_toLinearEquiv, LinearEquiv.rTensor_trans_apply,
+    LinearEquiv.lTensor_trans_apply, LinearEquiv.trans_apply]
+  have h₁ := LinearEquiv.congr_fun (baseChangeOrientationModuleCrossEquiv_symm_trans_rTensor k
+    (F := ∀ α : (K \ J : Finset A), E α) (LinearEquiv.piFinsetSdiff ℝ E hIJ))
+  have h₂ := LinearEquiv.congr_fun (baseChangeOrientationModuleCrossEquiv_symm_assoc k
+    (E := ∀ α : I, E α) (F := ∀ α : (J \ I : Finset A), E α) (G := ∀ α : (K \ J : Finset A), E α))
+  have h₃ := LinearEquiv.congr_fun (baseChangeOrientationModuleCrossEquiv_symm_trans_lTensor k
+    (E := ∀ α : I, E α)
+    (LinearEquiv.piFinsetSdiff ℝ E (Finset.sdiff_subset_sdiff hJK (subset_refl I))))
+  have h₄ := baseChangeOrientationModuleCrossEquiv_symm_trans_lTensor k
+    (E := ∀ α : (J \ I : Finset A), E α)
+    (LinearEquiv.piFinsetCongr ℝ E (sdiff_sdiff_sdiff_cancel_right (x := K) hIJ))
+  have h₅ := LinearEquiv.congr_fun (baseChangeOrientationModuleCrossEquiv_symm_trans_lTensor k
+    (E := ∀ α : I, E α) ((LinearEquiv.refl ℝ (∀ α : (J \ I : Finset A), E α)).prodCongr
+      (LinearEquiv.piFinsetCongr ℝ E (sdiff_sdiff_sdiff_cancel_right (x := K) hIJ))))
+  simp only [LinearEquiv.trans_apply] at h₁ h₂ h₃ h₅
+  rw [h₁, h₂, h₃, ← LinearEquiv.lTensor_trans_apply, h₄, LinearEquiv.lTensor_trans_apply, h₅]
+  -- Both sides are now the inverse cross identifications applied to the image of `y` along a
+  -- linear equivalence `E_K ≃ E_I × (E_(J∖I) × E_(K∖J))`; these agree pointwise.
+  congr 2
+  rw [← LinearEquiv.trans_apply, ← LinearEquiv.trans_apply, ← LinearEquiv.trans_apply,
+    ← LinearEquiv.trans_apply, ← LinearEquiv.baseChange_trans, ← LinearEquiv.baseChange_trans,
+    ← LinearEquiv.baseChange_trans, ← LinearEquiv.baseChange_trans,
+    ← LinearEquiv.orientationModuleEquiv_trans, ← LinearEquiv.orientationModuleEquiv_trans,
+    ← LinearEquiv.orientationModuleEquiv_trans, ← LinearEquiv.orientationModuleEquiv_trans]
+  congr 3
+  ext x i <;> simp
 
 end Representation

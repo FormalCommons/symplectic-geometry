@@ -47,6 +47,8 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
 * `SymplecticGeometry.Floer.Trajectory.cylinderMap` and
   `SymplecticGeometry.Floer.Trajectory.sphereMap`: the maps of a trajectory on its cylinders, in
   the coordinates `(s, t)`, and on its spheres.
+* `SymplecticGeometry.Floer.Trajectory.attachedSphereClass`: the sum of the spherical classes of
+  the spheres attached to a cylinder.
 * `SymplecticGeometry.Floer.Trajectory.map`: the map `w = (u, t, ℓ(s))` of a trajectory, from its
   punctured domain to `M × S¹ × Δⁿ`.
 * `SymplecticGeometry.Floer.Trajectory.punctureLoop`: the loop `t ↦ (γ_j(t), t, e_{v_j})` in
@@ -369,18 +371,40 @@ theorem isPseudoholomorphic_sphereMap {v : x.domain.V} (hv : v ∉ range x.domai
   rw [sphereMap_def, ContinuousMap.coe_mk]
   exact x.isPseudoholomorphic_sphere v hv
 
+/-- **The class of the spheres attached to the cylinder `i`**: the sum, in the spherical classes
+of `M`, of the spherical classes `sphericalClass` of the maps of the components that are not
+cylinders and are attached to the cylinder `i` (`TrajectoryDomain.attachedIndex`). -/
+def attachedSphereClass (i : Fin (x.domain.length + 1)) : sphericalClasses M 1 :=
+  ∑ᶠ (v) (hv : v ∉ range x.domain.cylinders) (_ : x.domain.attachedIndex v = i),
+    sphericalClass (x.sphereMap hv)
+
+theorem attachedSphereClass_def (i : Fin (x.domain.length + 1)) :
+    x.attachedSphereClass i =
+      ∑ᶠ (v) (hv : v ∉ range x.domain.cylinders) (_ : x.domain.attachedIndex v = i),
+        sphericalClass (x.sphereMap hv) :=
+  (rfl)
+
+/-- Each sphere is attached to exactly one cylinder, so the classes of the spheres attached to the
+cylinders add up to the sum of the spherical classes of all the spheres. -/
+theorem sum_attachedSphereClass :
+    ∑ i, x.attachedSphereClass i =
+      ∑ᶠ (v) (hv : v ∉ range x.domain.cylinders), sphericalClass (x.sphereMap hv) := by
+  simp only [attachedSphereClass_def, finsum_eq_sum_of_fintype, finsum_eq_dif]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun v _ ↦ by simp
+
 /-- **The disc classes along the chain**, through the maps of the cylinders and of the spheres:
 the disc class of `γ (i + 1)` is that of `γ i` carried along the map of the cylinder `i`, translated
-by minus the sum of the spherical classes of the spheres attached to the cylinder `i`, that is with
-these spheres added to the disc. -/
+by minus the class `attachedSphereClass i` of the spheres attached to the cylinder `i`, that is
+with these spheres added to the disc. -/
 theorem snd_snd_orbit_succ (i : Fin (x.domain.length + 1)) : (x.orbit i.succ).2.2 =
-    -(∑ᶠ (v) (hv : v ∉ range x.domain.cylinders) (_ : x.domain.attachedIndex v = i),
-      sphericalClass (x.sphereMap hv)) +ᵥ
+    -x.attachedSphereClass i +ᵥ
       DiscClass.transportCylinder (x.continuous_cylinderMap i)
         (fun s ↦ (x.cylinderMap_one i s).symm)
         (x.tendsto_cylinderMap_atBot i) (x.tendsto_cylinderMap_atTop i)
-        (x.orbit i.castSucc).2.2 :=
-  x.discClass_succ i
+        (x.orbit i.castSucc).2.2 := by
+  rw [attachedSphereClass_def]
+  exact x.discClass_succ i
 
 /-! #### The map `w` of a trajectory -/
 
