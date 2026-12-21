@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelCrossing
 import SymplecticGeometry.Algebra.Order.Ring.Canonical
 import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.TransitTime
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelTransit
+import SymplecticGeometry.Analysis.SpecialFunctions.Log.ContinuousOn
 
 /-!
 # Gluing through one box for the negative gradient flow
@@ -304,7 +305,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
     obtain ⟨w, hw, hseg, heq⟩ := mem_boxExits.1 hexit
     have hw₀ : (γ p w, w) ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ :=
       ⟨hγr p hp hw, closedBall_subset_closedBall hρ₀δ hw⟩
-    have ht : 0 ≤ -Real.log τ := hT₀.trans (le_neg.2 ((Real.log_le_iff_le_exp hτ.1).2 hτ.2))
+    have ht : 0 ≤ -Real.log τ := hT₀.trans (Real.le_neg_log_of_le_exp_neg hτ.1 hτ.2)
     refine ⟨w, hw, fun u hu ↦ ⟨hseg u hu, hδ u _ hw₀ (hseg u hu)⟩, ?_⟩
     rw [(hδ _ _ hw₀ (hseg _ ⟨ht, le_rfl⟩)).2, heq]
   · -- The level transit time as gluing coordinate: the corrected gluing parameter of

@@ -64,6 +64,13 @@ and `U` is a neighbourhood of `y`, these maps are the excision isomorphisms
   with coefficients in `k`, `Hₚ(X, X ∖ {x}; k) ⊗ H_q(Y, Y ∖ {y}; k) ⟶
   H_(p+q)(X × Y, X × Y ∖ {(x, y)}; k)`; it is natural in maps of both factors
   (`SymplecticGeometry.localHomologyMap_tensorHom_localHomologyMap_localHomologyLinearCross`).
+* `SymplecticGeometry.localHomologyLinearCrossProd`: the cross product of local homology along sets
+  `S ⊆ X` and `T ⊆ Y`, with coefficients in `k`, `Hₚ(X, X ∖ S; k) ⊗ H_q(Y, Y ∖ T; k) ⟶
+  H_(p+q)(X × Y, X × Y ∖ S × T; k)`, the analogue with coefficients in `k` of Tau Ceti's integral
+  `TauCeti.localHomologyCross`; it commutes with restriction to smaller sets
+  (`SymplecticGeometry.localHomologyLinearCrossProd_comp_localHomologyRestriction`), and at points
+  it is `SymplecticGeometry.localHomologyLinearCross` followed by the restriction from `(x, y)` to
+  `{x} × {y}` (`SymplecticGeometry.localHomologyLinearCross_comp_localHomologyRestriction`).
 * `SymplecticGeometry.orientationLineCross`: the cross product with the orientation line of `F`.
 * `SymplecticGeometry.orientationLineCrossEquiv`: the same map, as a linear equivalence, for a
   `T₁` space `Y`.
@@ -187,6 +194,71 @@ theorem localHomologyMap_tensorHom_localHomologyMap_localHomologyLinearCross (f 
   rw [TopPair.prodComplSingletonIso_hom, TopPair.prodComplSingletonIso_hom]
   exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _
     (TopCat.tensorObjIsoProd_hom_comp_ofHom_prodMap f g).symm
+
+/-- **The cross product of local homology along sets, with coefficients in `k`**,
+`Hₚ(X, X ∖ S; k) ⊗ H_q(Y, Y ∖ T; k) ⟶ H_(p+q)(X × Y, X × Y ∖ S × T; k)`: the cross product of the
+pairs `(X, X ∖ S)` and `(Y, Y ∖ T)`, followed by the multiplication `k ⊗ k → k` of the
+coefficients (the left unitor) and by the inclusion of `(X ∖ S) × Y ∪ X × (Y ∖ T)` into the
+complement of `S × T`. -/
+def localHomologyLinearCrossProd (S : Set X) (T : Set Y) (p q : ℕ) :
+    localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) S p ⊗
+        localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) T q ⟶
+      localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) (S ×ˢ T) (p + q) :=
+  TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) Sᶜ Tᶜ
+      (𝟙_ (ModuleCat.{w} k)) (𝟙_ (ModuleCat.{w} k)) p q _ rfl ≫
+    TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{w} k))).hom _ _ ≫
+    TopPair.singularHomologyMap (TopPair.ofSubsetMap (TopCat.tensorObjIsoProd X Y).hom
+      (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod S T)) _ _
+
+/-- The cross product of local homology along sets is the cross product of the pairs, followed by
+the multiplication of the coefficients and the inclusion of pairs. -/
+theorem localHomologyLinearCrossProd_def (S : Set X) (T : Set Y) (p q : ℕ) :
+    localHomologyLinearCrossProd k S T p q =
+      TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) Sᶜ Tᶜ
+          (𝟙_ (ModuleCat.{w} k)) (𝟙_ (ModuleCat.{w} k)) p q _ rfl ≫
+        TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{w} k))).hom _ _ ≫
+        TopPair.singularHomologyMap (TopPair.ofSubsetMap (TopCat.tensorObjIsoProd X Y).hom
+          (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod S T)) _ _ :=
+  (rfl)
+
+/-- **The cross product of local homology along sets commutes with restriction**: for `S' ⊆ S`
+and `T' ⊆ T`, restricting the cross product along `S × T` to `S' × T'` is the cross product of the
+restrictions. -/
+@[reassoc]
+theorem localHomologyLinearCrossProd_comp_localHomologyRestriction {S S' : Set X} {T T' : Set Y}
+    (hS : S' ⊆ S) (hT : T' ⊆ T) (p q : ℕ) :
+    localHomologyLinearCrossProd k S T p q ≫
+        localHomologyRestriction (ModuleCat.of k k) (Set.prod_mono hS hT) (p + q) =
+      (localHomologyRestriction (ModuleCat.of k k) hS p ⊗ₘ
+          localHomologyRestriction (ModuleCat.of k k) hT q) ≫
+        localHomologyLinearCrossProd k S' T' p q := by
+  simp only [localHomologyLinearCrossProd_def, localHomologyRestriction_def, Category.assoc]
+  refine Eq.trans ?_ (TopCat.singularHomologyCrossRelPair_naturality_assoc (TopCat.of X)
+    (TopCat.of Y) Sᶜ Tᶜ (𝟙_ (ModuleCat.{w} k)) (𝟙_ (ModuleCat.{w} k)) p q _ rfl (𝟙 _)
+    (compl_subset_compl.2 hS) (𝟙 _) (compl_subset_compl.2 hT) _).symm
+  rw [TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc]
+  congr 2
+  -- The coefficients of `localHomologyRestriction` are written `ModuleCat.of k k`, those of the
+  -- cross product `𝟙_ (ModuleCat k)`: the same module, so the composites are taken by `refine`.
+  refine (TopPair.singularHomologyMap_comp _ _ _ _).symm.trans
+    ((congrArg (TopPair.singularHomologyMap · (𝟙_ (ModuleCat.{w} k)) (p + q)) ?_).trans
+      (TopPair.singularHomologyMap_comp _ _ _ _))
+  exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _
+    (by rw [Category.comp_id, id_tensorHom_id, Category.id_comp])
+
+/-- At two points, the cross product of local homology along the sets `{x}` and `{y}` is the cross
+product of local homology at `x` and `y`, followed by the restriction from `(x, y)` to
+`{x} × {y}`. -/
+theorem localHomologyLinearCross_comp_localHomologyRestriction (x : X) (y : Y) (p q : ℕ) :
+    localHomologyLinearCross k x y p q ≫
+        localHomologyRestriction (ModuleCat.of k k) Set.singleton_prod_singleton.subset (p + q) =
+      localHomologyLinearCrossProd k {x} {y} p q := by
+  rw [localHomologyLinearCross_def, localHomologyLinearCrossProd_def, localHomologyRestriction_def,
+    Category.assoc, Category.assoc, TopPair.prodComplSingletonIso_hom]
+  congr 2
+  refine (TopPair.singularHomologyMap_comp _ _ _ _).symm.trans ?_
+  exact congrArg (TopPair.singularHomologyMap · _ _)
+    (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (Category.comp_id _))
 
 /-- **The cross product of local homology with coefficients in `k` is bijective** at a point `x`
 of a `T₁` space `X` with a chart to a finite-dimensional real normed space `E` and at any point
