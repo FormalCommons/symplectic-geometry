@@ -43,7 +43,8 @@ curve.
   almost complex structures of the two components;
 * `TauCeti.NodalGluing.Iso.realMFDeriv_symm_apply_realMFDeriv` and
   `TauCeti.NodalGluing.Iso.realMFDeriv_realMFDeriv_symm_apply`: the derivative of `e.symm` at `e z`
-  is its inverse, and `TauCeti.NodalGluing.Iso.apply_realMFDeriv_symm_apply_realMFDeriv` carries
+  is its inverse (`TauCeti.NodalGluing.Iso.realMFDeriv_symm_comp_realMFDeriv`, as an equality of
+  linear maps), and `TauCeti.NodalGluing.Iso.apply_realMFDeriv_symm_apply_realMFDeriv` carries
   the first across the propositional equality `e.symm (e z) = z` for a family of linear maps;
 * `TauCeti.NodalGluing.Iso.isInvertible_realMFDeriv`: the derivative of `e` is invertible at each
   point, so that precomposition with it is injective
@@ -170,6 +171,12 @@ theorem realMFDeriv_symm_apply_realMFDeriv (z : Σ i, C i) (v : TangentSpace �
   have h := e.toRealDiffeomorph.mfderiv_symm_apply_mfderiv_apply (by simp) z v
   rwa [coe_toRealDiffeomorph_symm, coe_toRealDiffeomorph, ← realMFDeriv_def,
     ← realMFDeriv_def] at h
+
+/-- The derivative of the inverse of an isomorphism of nodal curves at `e z`, composed with the
+derivative of the isomorphism at `z`, is the identity. -/
+theorem realMFDeriv_symm_comp_realMFDeriv (z : Σ i, C i) :
+    (e.symm.realMFDeriv (e z)).comp (e.realMFDeriv z) = ContinuousLinearMap.id ℝ _ :=
+  ContinuousLinearMap.ext (e.realMFDeriv_symm_apply_realMFDeriv z)
 
 /-- The derivative of an isomorphism of nodal curves at `e.symm w` undoes the derivative of its
 inverse at `w`. -/
