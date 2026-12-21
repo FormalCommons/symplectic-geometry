@@ -160,6 +160,16 @@ of the stalks agree (`orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf
 homology isomorphisms of `g` and `f` commute with the maps of the inclusions of the interiors
 (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_comp_localHomologyMap`).
 
+The composition and identity laws
+(`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp`,
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_id`) are proved on stalks as
+the laws of `orientationSheafPullbackIso` are. Stalks at boundary points are not compared: a
+morphism into the orientation sheaf, a pushforward from `M°`, is determined by its maps on the
+stalks at points of `M°` (`SymplecticGeometry.orientationSheaf_hom_ext`). There, the stalk lemma
+reduces both laws to those of the local homology isomorphisms of the restrictions to the
+interiors, since the restriction of `g ∘ f` is that of `g` composed with that of `f`, and that of
+the identity is the identity.
+
 ## Main definitions
 
 * `SymplecticGeometry.orientationSheafPullbackRestrictIso`: on an open set `U` on which `f` is an
@@ -202,6 +212,9 @@ homology isomorphisms of `g` and `f` commute with the maps of the inclusions of 
   restriction of `f` to the interiors.
 * `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_modelWithCornersSelf`:
   without boundary, the map on stalks is the inverse of the local homology isomorphism of `f`.
+* `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp` and
+  `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_id`: the composition and
+  identity laws of `orientationSheafPullbackIsoOfIsLocalHomeomorph`.
 
 ## References
 
@@ -1028,6 +1041,81 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_modelWithCornersSel
   erw [← hM, ← hN, orientationSheafStalkIsoOfMemInterior_hom,
     orientationSheafStalkIsoOfMemInterior_hom, Category.assoc, ← hnat]
   exact (reassoc_of% hint) _
+
+/-- **Composition law of `orientationSheafPullbackIsoOfIsLocalHomeomorph`.** For local
+homeomorphisms `f : M → N` and `g : N → P` of spaces charted with corners on `E`, with models
+`I`, `I'` and `I''`, the isomorphism `(g ∘ f)^* 𝔬_P ≅ 𝔬_M` of orientation sheaves is the
+identification `(g ∘ f)^* 𝔬_P ≅ f^* g^* 𝔬_P` of `TopCat.Sheaf.pullbackComp`, followed by the
+pullback along `f` of the isomorphism `g^* 𝔬_P ≅ 𝔬_N` and by the isomorphism `f^* 𝔬_N ≅ 𝔬_M`. -/
+theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_comp {P : Type w} [TopologicalSpace P]
+    [T2Space P] {H'' : Type*} [TopologicalSpace H''] (I'' : ModelWithCorners ℝ E H'')
+    [ChartedSpace H'' P] (f : C(M, N)) (g : C(N, P)) (hf : IsLocalHomeomorph f)
+    (hg : IsLocalHomeomorph g) :
+    orientationSheafPullbackIsoOfIsLocalHomeomorph k I I'' (g.comp f) (hg.comp hf) =
+      (TopCat.Sheaf.pullbackComp (ModuleCat.{w} k) (TopCat.ofHom f) (TopCat.ofHom g)).symm.app
+          (orientationSheaf k P I'') ≪≫
+        (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom f)).mapIso
+          (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I'' g hg) ≪≫
+        orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f hf := by
+  have hf' := hf.isLocalHomeomorph_restrictModelWithCornersInterior I I' rfl
+  have hg' := hg.isLocalHomeomorph_restrictModelWithCornersInterior I' I'' rfl
+  refine Iso.ext (orientationSheaf_hom_ext k M I fun x ↦ ?_)
+  -- compare both sides after the inverse of `stalkPullbackIso` and the local homology isomorphisms
+  -- of the restrictions to the interiors
+  refine (cancel_epi (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom (g.comp f)) _ x.val).inv).1 ?_
+  refine (cancel_mono ((orientationSheafInteriorStalkIso k M I x).hom ≫
+    (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf' x (finrank ℝ E)).hom ≫
+    (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hg'
+      (hf.restrictModelWithCornersInterior I I' rfl x) (finrank ℝ E)).hom)).1 ?_
+  have hs := TopCat.Sheaf.stalkPullbackIso_ofHom_comp_inv_comp_stalkFunctor_map_pullbackComp_trans
+    f g _ (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I'' g hg)
+    (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f hf) x.val
+  refine Eq.trans ?_ (eq_whisker hs _).symm
+  have hgf := orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk k I I'' (g.comp f)
+    (hg.comp hf) x
+  -- the restriction of `g ∘ f` to the interiors is the composite of the restrictions of `f` and
+  -- `g`, by definition
+  have hc : TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k)
+      ((hg.comp hf).isLocalHomeomorph_restrictModelWithCornersInterior (f := g.comp f) I I'' rfl)
+        x (finrank ℝ E) =
+      TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) (hg'.comp hf') x
+        (finrank ℝ E) :=
+    rfl
+  rw [hc, TauCeti.localHomologyIsoOfIsLocalHomeomorph_comp _ hg' hf', Iso.trans_hom] at hgf
+  simp only [Category.assoc]
+  -- `refine`: `hgf` matches the goal only up to unfolding the restriction of `g ∘ f`
+  refine hgf.trans ?_
+  rw [orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_assoc]
+  -- `exact`: the two sides differ by how the images of `x` in `N` and `P` are written, which
+  -- agree by definition and occur in the types of the stalks
+  exact (orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk k I' I'' g hg
+    (hf.restrictModelWithCornersInterior I I' rfl x)).symm
+
+/-- **Identity law of `orientationSheafPullbackIsoOfIsLocalHomeomorph`.** For the identity of a
+space `M` charted with corners, the isomorphism `(𝟙 M)^* 𝔬_M ≅ 𝔬_M` of orientation sheaves is
+the identification of the sheaf pullback along the identity with the identity functor,
+`TopCat.Sheaf.pullbackId`, at `𝔬_M`. -/
+theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_id
+    (hid : IsLocalHomeomorph (ContinuousMap.id M)) :
+    orientationSheafPullbackIsoOfIsLocalHomeomorph k I I (ContinuousMap.id M) hid =
+      (TopCat.Sheaf.pullbackId (ModuleCat.{w} k) (TopCat.of M)).app (orientationSheaf k M I) := by
+  have hid' := hid.isLocalHomeomorph_restrictModelWithCornersInterior I I rfl
+  refine Iso.ext (orientationSheaf_hom_ext k M I fun x ↦ ?_)
+  have hx := orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk k I I (ContinuousMap.id M) hid x
+  -- the local homology isomorphism of the restriction of the identity to the interior, which is
+  -- the identity of the interior by definition, is the identity
+  have hL : TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hid' x
+      (finrank ℝ E) = Iso.refl _ :=
+    TauCeti.localHomologyIsoOfIsLocalHomeomorph_id _ hid' x _
+  refine (cancel_epi (TopCat.Sheaf.stalkPullbackIso (𝟙 (TopCat.of M)) _ x.val).inv).1 ?_
+  rw [Iso.app_hom, TopCat.Sheaf.stalkPullbackIso_inv_comp_stalkFunctor_map_pullbackId_hom_app]
+  refine (Iso.cancel_iso_hom_right _ _ (orientationSheafInteriorStalkIso k M I x ≪≫
+    TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hid' x (finrank ℝ E))).1 ?_
+  simp only [Iso.trans_hom, Category.assoc]
+  refine hx.trans ?_
+  rw [hL]
+  -- `exact`: the image of `x` under the restriction of the identity is `x` only up to unfolding
+  exact ((Category.id_comp _).trans (Category.comp_id _)).symm
 
 end Corners
 

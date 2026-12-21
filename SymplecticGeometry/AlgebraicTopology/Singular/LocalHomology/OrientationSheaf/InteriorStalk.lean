@@ -26,6 +26,9 @@ that reads the stalk through `orientationSheafIso`
 (`SymplecticGeometry.orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf`): both send a
 germ to the image of its component on `{x}` under the map of the inclusion `M° → M`.
 
+Since the orientation sheaf is a pushforward from `M°`, two morphisms into it are equal once their
+maps on the stalks at the points of `M°` are (`SymplecticGeometry.orientationSheaf_hom_ext`).
+
 When `M` is charted on a half-space `{x : E | 0 ≤ f x}`, the stalk at `x ∈ M°` of the orientation
 sheaf relative to the boundary is `Hₙ(M, M ∖ {x}; k)` too
 (`SymplecticGeometry.orientationRelBoundarySheafStalkIso`), and
@@ -128,6 +131,21 @@ theorem germ_orientationSheafStalkIsoOfMemInterior_hom (x : I.interior M) (U : O
   -- `rw [Category.assoc]` fails here: the K-sheaf restriction and the `eqToHom`s meet only up to
   -- unfolding the pushforward presheaf, which the motive of `rw` does not do
   exact (Category.assoc _ _ _).trans (congrArg _ (Category.assoc _ _ _))
+
+/-- Two morphisms of sheaves into the orientation sheaf of `M` are equal if their maps on the
+stalks at the points of the interior `M°` are equal: the orientation sheaf is a pushforward from
+`M°`, so the stalks at boundary points need not be compared. -/
+theorem orientationSheaf_hom_ext {F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of M)}
+    {φ ψ : F ⟶ orientationSheaf k M I}
+    (h : ∀ x : I.interior M, (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x.val).map φ.hom =
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x.val).map ψ.hom) :
+    φ = ψ := by
+  rw [← cancel_mono (eqToHom (orientationSheaf_def k M I))]
+  refine TopCat.Sheaf.hom_ext_pushforward_of_stalkFunctor_map
+    (Opens.isOpenEmbedding (X := TopCat.of M) (I.interiorOpens M)).isInducing fun x ↦ ?_
+  rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    Functor.map_comp, Functor.map_comp]
+  exact congrArg (· ≫ _) (h x)
 
 section RelBoundary
 
