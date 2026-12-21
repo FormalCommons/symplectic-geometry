@@ -357,31 +357,13 @@ theorem prodComm_idxIso_apply_mk (s : X.Idx) (t : Y.Idx) :
     (prodComm X Y).idxIso ((s, t) : (X.prod Y).Idx) = ((t, s) : (Y.prod X).Idx) :=
   Prod.ext (fst_prodComm_idxIso_apply (X := X) Y _) (snd_prodComm_idxIso_apply (X := X) Y _)
 
-variable (X Y) in
-/-- The exchange of the coordinates of the vertices of the triangulation of `X.prod Y`, the map
-of vertices of `PLCell.prodComm X Y`. -/
-def prodCommVertexEmb : (X.prod Y).triangulation.ι ↪ (Y.prod X).triangulation.ι :=
-  (ofLex.trans ((Equiv.prodComm X.triangulation.ι Y.triangulation.ι).trans toLex)).toEmbedding
-
-/-- The definition of `PLCell.prodCommVertexEmb`. -/
-theorem prodCommVertexEmb_def :
-    prodCommVertexEmb X Y =
-      (ofLex.trans ((Equiv.prodComm X.triangulation.ι Y.triangulation.ι).trans
-        toLex)).toEmbedding :=
-  (rfl)
-
-/-- The exchange of the coordinates of the vertices sends `(a, b)` to `(b, a)`. -/
-@[simp]
-theorem prodCommVertexEmb_apply (p : (X.prod Y).triangulation.ι) :
-    prodCommVertexEmb X Y p = toLex (ofLex p).swap :=
-  (rfl)
-
 /-- The symmetry `prodComm X Y` is the realization of the exchange of the coordinates of the
 vertices: the barycentric coordinates of the image of a point are those of the point, pushed
-forward along `PLCell.prodCommVertexEmb`. -/
+forward along `Prod.Lex.swapEquiv`. -/
 theorem prod_e_symm_prodComm_val (x : X.prod Y) :
     ((Y.prod X).triangulation.e.symm (prodComm X Y x)).val =
-      Finsupp.mapDomain (prodCommVertexEmb X Y) ((X.prod Y).triangulation.e.symm x).val := by
+      Finsupp.mapDomain (Prod.Lex.swapEquiv X.triangulation.ι Y.triangulation.ι)
+        ((X.prod Y).triangulation.e.symm x).val := by
   rw [← Iso.coe_toPLHomeomorph, prodComm_toPLHomeomorph]
   -- `prodComm_e_apply` is stated for `X.triangulation.prod Y.triangulation`, which is
   -- `(X.prod Y).triangulation` (`PLCell.prod_triangulation`) but not syntactically, so it is
@@ -393,9 +375,10 @@ theorem prod_e_symm_prodComm_val (x : X.prod Y) :
 
 /-- The exchange of the coordinates of the vertices is strictly increasing on each face of the
 triangulation of `X.prod Y`. -/
-theorem strictMonoOn_prodCommVertexEmb {σ : Finset (X.prod Y).triangulation.ι}
+theorem strictMonoOn_swapEquiv {σ : Finset (X.prod Y).triangulation.ι}
     (hσ : σ ∈ (X.prod Y).triangulation.K.toPreAbstractSimplicialComplex) :
-    StrictMonoOn (prodCommVertexEmb X Y) (↑σ : Set (X.prod Y).triangulation.ι) :=
+    StrictMonoOn (Prod.Lex.swapEquiv X.triangulation.ι Y.triangulation.ι)
+      (↑σ : Set (X.prod Y).triangulation.ι) :=
   fun p hp q hq hpq ↦ by
     have h := AbstractSimplicialComplex.strictMonoOn_orderedProdLexComm hσ hp hq hpq
     rw [AbstractSimplicialComplex.orderedProdLexComm_apply,
