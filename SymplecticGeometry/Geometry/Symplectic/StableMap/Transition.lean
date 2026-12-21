@@ -137,6 +137,15 @@ theorem fibrePoint_markSection (k : Fin n ⊕ Fin r) :
   (c.eq_of_fibreHomeomorph_mk_eq ((c.fibre b).marking.point_notMem_flagPointSet k) <| by
     rw [fibreHomeomorph_mk_fibrePoint, c.incl_markSection]).symm
 
+/-- The marks of a chart take pairwise distinct values at each point of the base. -/
+theorem markSection_inj {k k' : Fin n ⊕ Fin r} :
+    c.markSection k b = c.markSection k' b ↔ k = k' := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h ▸ rfl⟩
+  have := congrArg c.family.incl h
+  rw [c.incl_markSection, c.incl_markSection] at this
+  exact (c.fibre b).marking.point_injective <|
+    c.eq_of_fibreHomeomorph_mk_eq ((c.fibre b).marking.point_notMem_flagPointSet _) this
+
 end FibrePoint
 
 /-! ### New marks on a fibre -/
@@ -160,14 +169,8 @@ theorem mem_newMarkPositions_iff {b : c.B} {y : Fin r' → c.Y} :
 theorem markSection_inr_mem_newMarkPositions (b : c.B) :
     (b, fun j : Fin r ↦ c.markSection (.inr j) b) ∈ c.newMarkPositions r := by
   refine ⟨fun j ↦ c.proj_incl_markSection _ b, fun j j' h ↦ ?_, fun j a h ↦ ?_⟩
-  · have := congrArg c.family.incl h
-    rw [c.incl_markSection, c.incl_markSection] at this
-    exact Sum.inr_injective <| (c.fibre b).marking.point_injective <|
-      c.eq_of_fibreHomeomorph_mk_eq ((c.fibre b).marking.point_notMem_flagPointSet _) this
-  · have := congrArg c.family.incl h
-    rw [c.incl_markSection, c.incl_markSection] at this
-    exact Sum.inr_ne_inl <| (c.fibre b).marking.point_injective <|
-      c.eq_of_fibreHomeomorph_mk_eq ((c.fibre b).marking.point_notMem_flagPointSet _) this
+  · exact Sum.inr_injective ((c.markSection_inj b).mp h)
+  · exact Sum.inr_ne_inl ((c.markSection_inj b).mp h)
 
 variable {c} {b : c.B} {y : Fin r' → c.Y} (hy : (b, y) ∈ c.newMarkPositions r')
 
