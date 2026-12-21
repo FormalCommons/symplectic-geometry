@@ -307,8 +307,7 @@ theorem isLocallyOrientable_iff_stalk {𝒜 : ImplicitAtlasWithBoundary Γ E ρ 
       omega
     let i : localHomology (ModuleCat.of ℤ (ULift.{w} ℤ)) {x} n ≅ ModuleCat.of ℤ (ULift.{w} ℤ) :=
       (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of ℤ (ULift.{w} ℤ)) hemb y n).symm ≪≫
-      eqToIso (congrArg (localHomology (ModuleCat.of ℤ (ULift.{w} ℤ)) {y}) hdim.symm) ≪≫
-      singularHomologyComplSingletonFinrankIso _ (chartAt _ y) (mem_chart_source _ y)
+      localHomologySingletonIso _ (chartAt _ y) (mem_chart_source _ y) hdim
     have := nontrivial_stalk_orientationSheaf_halfSpaceOrSelf k (N := 𝒜.regLocusDim I) x'
     refine ImplicitAtlas.orientationTransport_eq_id_of_isUnit_orderOf ρ hg i (hord g)
       fun t ht ↦ key x' hx₀ g hg t ?_
@@ -325,9 +324,7 @@ theorem isLocallyOrientable_iff_stalk {𝒜 : ImplicitAtlasWithBoundary Γ E ρ 
     have hdim : n = Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n'))) := by
       rw [finrank_ulift, finrank_euclideanSpace_fin]; omega
     let i : localHomology (ModuleCat.of ℤ (ULift.{w} ℤ)) {x} n ≅ ModuleCat.of ℤ (ULift.{w} ℤ) :=
-      eqToIso (congrArg (localHomology (ModuleCat.of ℤ (ULift.{w} ℤ)) {x}) hdim) ≪≫
-        singularHomologyComplSingletonFinrankIso _ (e.transHomeomorph Homeomorph.ulift.{w}.symm)
-          hxe
+      localHomologySingletonIso _ (e.transHomeomorph Homeomorph.ulift.{w}.symm) hxe hdim.symm
     let := 𝒜.regLocusChartedSpace I
     have := nontrivial_stalk_orientationSheaf_halfSpaceOrSelf k (N := 𝒜.regLocusDim I) x'
     refine ImplicitAtlas.orientationTransport_eq_id_of_isUnit_orderOf ρ hg i (hord g)

@@ -59,7 +59,7 @@ of reduction at a coadjoint orbit through the product:
   (`Module.Dual.injective_differential_orbitMap_coadjointRepresentation`).
 
 All declarations are in the namespace `TauCeti.SmoothTwoForm.IsEquivariantMomentMap`, beside
-`zeroLevel`.
+Tau Ceti's `orbitPreimageSubMulAction`.
 
 ## References
 
@@ -178,19 +178,19 @@ variable [I.Boundaryless]
 `(x, q) ↦ μ x + ι q` lies in the preimage of the orbit. -/
 theorem fst_mem_orbitLevel_of_mem_zeroLevel
     {p : M × (G ⧸ (Lie.coadjointRepresentation ℝ I G).stabilizer η)}
-    (hp : p ∈ (h.prod_coadjointOrbitForm η).zeroLevel) :
+    (hp : p ∈ ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0)) :
     p.1 ∈ h.orbitLevel η :=
   (h.mem_orbitLevel η).2 ⟨p.2, (neg_eq_of_add_eq_zero_right
-    ((h.prod_coadjointOrbitForm η).mem_zeroLevel.1 hp)).symm⟩
+    ((h.prod_coadjointOrbitForm η).mem_orbitPreimageSubMulAction_zero.1 hp)).symm⟩
 
 /-- **The graph over the preimage of an embedded orbit.** If the orbit map `ι` of `η` is a
 topological embedding into `𝔤 → ℝ`, the map `x ↦ (x, ι⁻¹(-μ x))` is a homeomorphism from the
 preimage of the orbit onto the zero level of the product moment map `(x, q) ↦ μ x + ι q` on
 `M × (G ⧸ G_η)`, with inverse the first projection. -/
 def orbitLevelGraph :
-    h.orbitLevel η ≃ₜ (h.prod_coadjointOrbitForm η).zeroLevel where
+    h.orbitLevel η ≃ₜ ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0) where
   toFun x := ⟨((x : M), graphSnd h hemb x),
-    (h.prod_coadjointOrbitForm η).mem_zeroLevel.2 <| by
+    (h.prod_coadjointOrbitForm η).mem_orbitPreimageSubMulAction_zero.2 <| by
       rw [orbitMap_graphSnd, add_neg_cancel]⟩
   invFun p := ⟨p.val.1, h.fst_mem_orbitLevel_of_mem_zeroLevel p.property⟩
   left_inv _ := rfl
@@ -198,7 +198,7 @@ def orbitLevelGraph :
     refine Subtype.ext (Prod.ext rfl ((Lie.coadjointRepresentation ℝ I G).orbitMap_injective η ?_))
     rw [orbitMap_graphSnd]
     exact neg_eq_of_add_eq_zero_right
-      ((h.prod_coadjointOrbitForm η).mem_zeroLevel.1 p.property)
+      ((h.prod_coadjointOrbitForm η).mem_orbitPreimageSubMulAction_zero.1 p.property)
   continuous_toFun := (continuous_subtypeVal.prodMk (continuous_graphSnd h hemb)).subtype_mk _
   continuous_invFun := (continuous_fst.comp continuous_subtypeVal).subtype_mk _
 
@@ -217,7 +217,7 @@ theorem orbitMap_orbitLevelGraph_snd (x : h.orbitLevel η) :
 /-- The inverse of the graph is the first projection. -/
 @[simp]
 theorem coe_orbitLevelGraph_symm_apply
-    (p : (h.prod_coadjointOrbitForm η).zeroLevel) :
+    (p : ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0)) :
     ((h.orbitLevelGraph hemb).symm p : M) = p.val.1 :=
   (rfl)
 
@@ -234,7 +234,7 @@ include hemb in
 /-- **Properness on the product's zero level.** If `G` acts properly on the preimage of an
 embedded orbit, it acts properly on the zero level of the product moment map. -/
 theorem properSMul_zeroLevel_prod [ProperSMul G (h.orbitLevel η)] :
-    ProperSMul G (h.prod_coadjointOrbitForm η).zeroLevel :=
+    ProperSMul G ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0) :=
   (h.orbitLevelGraph hemb).symm.isEmbedding.properSMul fun g p ↦ by
     ext
     rw [coe_orbitLevelGraph_symm_apply, SubMulAction.val_smul, SubMulAction.val_smul,
@@ -310,7 +310,7 @@ orbit (`stabilizer_zeroLevel_prod_eq_bot`). It is modelled on `Fin m → ℝ` fo
 -- its target atlas with that of Tau Ceti's `ProperSMul.orbitRelQuotientDiffeomorph` by definition.
 @[expose, instance_reducible]
 def zeroLevelProdChartedSpace :
-    ChartedSpace (Fin m → ℝ) (h.prod_coadjointOrbitForm η).zeroLevel :=
+    ChartedSpace (Fin m → ℝ) ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0) :=
   have hP := h.zeroLevelProd_hypotheses hσ hfree hm
   (h.prod_coadjointOrbitForm η).zeroLevelChartedSpace hP.1 hP.2.1 (n := m) hP.2.2
 
@@ -325,7 +325,7 @@ theorem zeroLevelProdChartedSpace_def :
 `zeroLevelProdChartedSpace`. -/
 theorem isManifold_zeroLevelProd :
     letI := h.zeroLevelProdChartedSpace hσ hfree hm
-    IsManifold 𝓘(ℝ, Fin m → ℝ) ∞ (h.prod_coadjointOrbitForm η).zeroLevel :=
+    IsManifold 𝓘(ℝ, Fin m → ℝ) ∞ ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0) :=
   have hP := h.zeroLevelProd_hypotheses hσ hfree hm
   (h.prod_coadjointOrbitForm η).isManifold_zeroLevel hP.1 hP.2.1 (n := m) hP.2.2
 
@@ -336,7 +336,7 @@ theorem isSmoothEmbedding_coe_zeroLevelProd :
     Manifold.IsSmoothEmbedding 𝓘(ℝ, Fin m → ℝ)
       (I'.prod 𝓘(ℝ, Subgroup.QuotientModelSpace I
         ((Lie.coadjointRepresentation ℝ I G).stabilizer η))) ∞
-      (Subtype.val : (h.prod_coadjointOrbitForm η).zeroLevel →
+      (Subtype.val : ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0) →
         M × (G ⧸ (Lie.coadjointRepresentation ℝ I G).stabilizer η)) :=
   have hP := h.zeroLevelProd_hypotheses hσ hfree hm
   (h.prod_coadjointOrbitForm η).isSmoothEmbedding_coe_zeroLevel hP.1 hP.2.1 (n := m) hP.2.2
@@ -376,7 +376,7 @@ def orbitLevelGraphDiffeomorph :
     letI := h.orbitLevelChartedSpace hemb hσ hfree hm
     letI := h.zeroLevelProdChartedSpace hσ hfree hm
     h.orbitLevel η ≃ₘ⟮𝓘(ℝ, Fin m → ℝ), 𝓘(ℝ, Fin m → ℝ)⟯
-      (h.prod_coadjointOrbitForm η).zeroLevel :=
+      ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0) :=
   letI := h.zeroLevelProdChartedSpace hσ hfree hm
   (h.orbitLevelGraph hemb).pullbackDiffeomorph _ _
 
@@ -439,7 +439,7 @@ orbit. -/
 theorem isSmoothEmbedding_fst_comp_coe_zeroLevelProd :
     letI := h.zeroLevelProdChartedSpace hσ hfree hm
     Manifold.IsSmoothEmbedding 𝓘(ℝ, Fin m → ℝ) I' ∞
-      (Prod.fst ∘ (Subtype.val : (h.prod_coadjointOrbitForm η).zeroLevel →
+      (Prod.fst ∘ (Subtype.val : ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0) →
         M × (G ⧸ (Lie.coadjointRepresentation ℝ I G).stabilizer η))) := by
   let := h.zeroLevelProdChartedSpace hσ hfree hm
   have := h.isManifold_zeroLevelProd hσ hfree hm
@@ -454,7 +454,7 @@ theorem isSmoothEmbedding_fst_comp_coe_zeroLevelProd :
     ((Lie.coadjointRepresentation ℝ I G).stabilizer η))) Subtype.val z v
   -- The tangent vector `u = (0, w)` lies in the kernel of the product moment map's differential.
   have hu : u ∈ LinearMap.range (mfderiv 𝓘(ℝ, Fin m → ℝ) _ (Subtype.val :
-      (h.prod_coadjointOrbitForm η).zeroLevel → _) z).toLinearMap :=
+      ((h.prod_coadjointOrbitForm η).orbitPreimageSubMulAction 0) → _) z).toLinearMap :=
     LinearMap.mem_range_self _ v
   have hP := h.zeroLevelProd_hypotheses hσ hfree hm
   rw [(h.prod_coadjointOrbitForm η).range_mfderiv_coe_zeroLevel hP.1 hP.2.1 (n := m) hP.2.2,
