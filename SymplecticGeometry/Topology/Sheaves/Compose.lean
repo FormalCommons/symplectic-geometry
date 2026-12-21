@@ -42,7 +42,7 @@ restriction maps, and the isomorphism is the identity on sections.
   `F ⋙ ihom L` of a presheaf of modules by a module.
 * `TopCat.Sheaf.sheafComposePushforwardIso`: the isomorphism `G ∘ f_* F ≅ f_* (G ∘ F)`, natural
   in `F`, which is the identity on sections
-  (`TopCat.Sheaf.sheafComposePushforwardIso_hom_app_hom_app`).
+  (`TopCat.Sheaf.sheafComposePushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom`).
 -/
 
 public section
@@ -66,12 +66,26 @@ composite presheaf `F ⋙ G` is `G` applied to the stalk of `F`. -/
 noncomputable def stalkCompIso (F : X.Presheaf A) : stalk (F ⋙ G) x ≅ G.obj (F.stalk x) :=
   (preservesColimitIso G ((OpenNhds.inclusion x).op ⋙ F)).symm
 
+/-- The isomorphism `stalkCompIso` is the inverse of Mathlib's `preservesColimitIso` for the
+diagram whose colimit is the stalk of `F` at `x`. -/
+theorem stalkCompIso_def (F : X.Presheaf A) :
+    stalkCompIso G x F = (preservesColimitIso G ((OpenNhds.inclusion x).op ⋙ F)).symm :=
+  (rfl)
+
 /-- The germ map of `F ⋙ G` over `U`, followed by `stalkCompIso`, is `G` applied to the germ map
 of `F` over `U`. -/
 @[reassoc (attr := simp)]
 theorem germ_stalkCompIso_hom (F : X.Presheaf A) (U : Opens X) (hx : x ∈ U) :
-    germ (F ⋙ G) U x hx ≫ (stalkCompIso G x F).hom = G.map (F.germ U x hx) :=
-  ι_preservesColimitIso_inv G ((OpenNhds.inclusion x).op ⋙ F) (op ⟨U, hx⟩)
+    germ (F ⋙ G) U x hx ≫ (stalkCompIso G x F).hom = G.map (F.germ U x hx) := by
+  rw [stalkCompIso_def, Iso.symm_hom]
+  exact ι_preservesColimitIso_inv G ((OpenNhds.inclusion x).op ⋙ F) (op ⟨U, hx⟩)
+
+/-- `G` applied to the germ map of `F` over `U`, followed by the inverse of `stalkCompIso`, is
+the germ map of `F ⋙ G` over `U`. -/
+@[reassoc (attr := simp)]
+theorem germ_stalkCompIso_inv (F : X.Presheaf A) (U : Opens X) (hx : x ∈ U) :
+    G.map (F.germ U x hx) ≫ (stalkCompIso G x F).inv = germ (F ⋙ G) U x hx := by
+  rw [Iso.comp_inv_eq, germ_stalkCompIso_hom]
 
 /-- The isomorphism `stalkCompIso` is natural in the presheaf. -/
 @[reassoc]
@@ -116,29 +130,41 @@ variable {A : Type v} {B : Type w} [Category* A] [Category* B] (G : A ⥤ B)
 
 /-- Composing a sheaf with a functor `G` commutes with the pushforward along a continuous map
 `f`: the sheaves `G ∘ f_* F` and `f_* (G ∘ F)` both have the sections `G(F(f⁻¹ U))` over `U`, and
-the isomorphism is the identity on them (`sheafComposePushforwardIso_hom_app_hom_app`). -/
+the isomorphism is the identity on them
+(`sheafComposePushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom`). -/
 noncomputable def sheafComposePushforwardIso :
     pushforward A f ⋙ sheafCompose _ G ≅ sheafCompose _ G ⋙ pushforward B f :=
   -- Both composites send a morphism `α` to the morphism `G(α_{f⁻¹ U})` on sections over `U`.
   Iso.refl _
 
-/-- On sections over `U`, the isomorphism `sheafComposePushforwardIso` is the identity of
-`G(F(f⁻¹ U))`, read through the identifications `pushforwardObjObjIso` of the sections of a
-pushforward. -/
-theorem sheafComposePushforwardIso_hom_app_hom_app (F : X.Sheaf A) (U : Opens Y) :
-    ((sheafComposePushforwardIso G f).hom.app F).hom.app (op U) =
-      (pushforwardObjObjIso f ((sheafCompose _ G).obj F) U).inv := by
-  rw [pushforwardObjObjIso_inv_def]
-  rfl
+/-- The isomorphism `sheafComposePushforwardIso` is the identity of the functor
+`F ↦ G ∘ f_* F`. -/
+theorem sheafComposePushforwardIso_def : sheafComposePushforwardIso G f = Iso.refl _ :=
+  (rfl)
 
-/-- On sections over `U`, the inverse of `sheafComposePushforwardIso` is the identity of
-`G(F(f⁻¹ U))`, read through the identifications `pushforwardObjObjIso` of the sections of a
-pushforward. -/
-theorem sheafComposePushforwardIso_inv_app_hom_app (F : X.Sheaf A) (U : Opens Y) :
-    ((sheafComposePushforwardIso G f).inv.app F).hom.app (op U) =
+/-- On sections over `U`, read through the identifications `pushforwardObjObjIso` of the
+sections of a pushforward, the isomorphism `sheafComposePushforwardIso` at a sheaf `F` is the
+identity of `G(F(f⁻¹ U))`. -/
+@[reassoc]
+theorem sheafComposePushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom
+    (F : X.Sheaf A) (U : Opens Y) :
+    ((sheafComposePushforwardIso G f).hom.app F).hom.app (op U) ≫
+        (pushforwardObjObjIso f ((sheafCompose _ G).obj F) U).hom =
+      G.map (pushforwardObjObjIso f F U).hom := by
+  rw [sheafComposePushforwardIso_def, pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def]
+  simp
+
+/-- On sections over `U`, read through the identifications `pushforwardObjObjIso` of the
+sections of a pushforward, the inverse of the isomorphism `sheafComposePushforwardIso` at a sheaf
+`F` is the identity of `G(F(f⁻¹ U))`. -/
+@[reassoc]
+theorem sheafComposePushforwardIso_inv_app_hom_app_comp_map_pushforwardObjObjIso_hom
+    (F : X.Sheaf A) (U : Opens Y) :
+    ((sheafComposePushforwardIso G f).inv.app F).hom.app (op U) ≫
+        G.map (pushforwardObjObjIso f F U).hom =
       (pushforwardObjObjIso f ((sheafCompose _ G).obj F) U).hom := by
-  rw [pushforwardObjObjIso_hom_def]
-  rfl
+  rw [sheafComposePushforwardIso_def, pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def]
+  simp
 
 end Pushforward
 
