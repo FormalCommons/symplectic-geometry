@@ -19,7 +19,6 @@ import TauCeti.Algebra.Homology.Functor.QuasiIso
 import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 import TauCeti.Topology.Sheaves.KSheaf.Kernel
 import TauCeti.Topology.Sheaves.KSheaf.ShortExact
-import SymplecticGeometry.Algebra.Homology.TotalComplex.Basic
 import TauCeti.Algebra.Homology.TotalComplex.AcyclicAssembly
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Concentrated
 
@@ -335,22 +334,18 @@ private lemma quasiIso_totalComplex_ιCols_app (K : (Compacts X)ᵒᵖ)
 omit [CompactSpace X] [T2Space X] in
 private lemma isZero_totalComplex_truncGECols_X (K : (Compacts X)ᵒᵖ) {m : ℤ} (hm : m < a) :
     IsZero ((((truncGECols G).totalComplex (up ℤ)).obj K).X m) :=
-  HomologicalComplex₂.isZero_total_X _ _ fun p q h ↦ by
-    simp only [ComplexShape.π_def] at h
-    by_cases hp : p < a
-    · exact (HomologicalComplex.eval _ _ q).map_isZero (isZero_truncGECols_X (hG K p (Or.inl hp)))
-    · exact CochainComplex.isZero_of_isStrictlyGE
-        (CochainComplex.truncGE ((G.obj K).X p) 0) 0 q (by omega)
+  HomologicalComplex₂.isZero_total_X_of_lt _ a 0
+    (fun p hp ↦ isZero_truncGECols_X (hG K p (Or.inl hp)))
+    (fun p q hq ↦ CochainComplex.isZero_of_isStrictlyGE
+      (CochainComplex.truncGE ((G.obj K).X p) 0) 0 q hq) m (by omega)
 
 omit [CompactSpace X] [T2Space X] in
 private lemma isZero_totalComplex_truncLECols_X (K : (Compacts X)ᵒᵖ) {m : ℤ} (hm : m < a) :
     IsZero ((((truncLECols G).totalComplex (up ℤ)).obj K).X m) :=
-  HomologicalComplex₂.isZero_total_X _ _ fun p q h ↦ by
-    simp only [ComplexShape.π_def] at h
-    by_cases hp : p < a
-    · exact (HomologicalComplex.eval _ _ q).map_isZero (isZero_truncLECols_X (hG K p (Or.inl hp)))
-    · exact CochainComplex.isZero_truncLE_X_of_ne
-        (CochainComplex.truncGE ((G.obj K).X p) 0) 0 q (by omega)
+  HomologicalComplex₂.isZero_total_X_of_lt _ a 0
+    (fun p hp ↦ isZero_truncLECols_X (hG K p (Or.inl hp)))
+    (fun p q hq ↦ CochainComplex.isZero_truncLE_X_of_ne
+      (CochainComplex.truncGE ((G.obj K).X p) 0) 0 q (by omega)) m (by omega)
 
 include hpure in
 private lemma isIso_map_totalComplex_ιCols (m : ℤ) :

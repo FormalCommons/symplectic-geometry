@@ -16,11 +16,11 @@ For a topological pair `P = (X, A)` in `TopPair.{w}` and a commutative ring `K :
 `TopPair.singularCohomologyIntCast K : Hⁿ(X, A; ULift ℤ) ⟶ F (Hⁿ(X, A; K))`, with `F` the
 restriction of scalars along `ℤ → K`, is the counterpart for pairs of
 `TopCat.singularCohomologyIntCast K` (`IntCast.lean`). It changes the values of integral
-relative cocycles along the cast `ModuleCat.uliftIntCastHom K : ULift ℤ → K`
-(`TopPair.singularCohomologyValueMap`), and then reads the class, computed from integral chains
-with values in `K`, as a class computed from chains over `K`, through the inverse of
-`TopPair.singularCohomologyIntChainsIso K` (`PairIntegralChains.lean`). At `K = ℝ` it is the real
-image of an integral class of a pair.
+relative cocycles along Tau Ceti's `TauCeti.uliftIntHom (1 : K) : ULift ℤ → K`, which sends `m`
+to `m.down • 1`, the cast of `m.down` (`TopPair.singularCohomologyValueMap`), and then reads the
+class, computed from integral chains with values in `K`, as a class computed from chains over
+`K`, through the inverse of `TopPair.singularCohomologyIntChainsIso K` (`PairIntegralChains.lean`).
+At `K = ℝ` it is the real image of an integral class of a pair.
 
 ## Main definitions
 
@@ -71,7 +71,8 @@ def singularCohomologyIntCast :
     P.singularCohomology (ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ (ModuleCat.of ℤ (ULift.{w} ℤ)) n ⟶
       (ModuleCat.restrictScalars.{w} (algebraMap ℤ K)).obj
         (P.singularCohomology (ModuleCat.of K K) K (ModuleCat.of K K) n) :=
-  P.singularCohomologyValueMap (ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ (ModuleCat.uliftIntCastHom K) n ≫
+  P.singularCohomologyValueMap (ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ
+      (TauCeti.uliftIntHom (N := ModuleCat.of ℤ K) 1) n ≫
     (P.singularCohomologyIntChainsIso K n).inv
 
 /-- The image over `K` of a class of a pair is the change of values along `ℤ → K` followed by the
@@ -79,7 +80,7 @@ inverse comparison of cohomology computed from integral chains with cohomology o
 theorem singularCohomologyIntCast_def :
     P.singularCohomologyIntCast K n =
       P.singularCohomologyValueMap (ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ
-          (ModuleCat.uliftIntCastHom K) n ≫
+          (TauCeti.uliftIntHom (N := ModuleCat.of ℤ K) 1) n ≫
         (P.singularCohomologyIntChainsIso K n).inv :=
   (rfl)
 
@@ -89,7 +90,7 @@ along `ℤ → K`. -/
 theorem singularCohomologyIntCast_comp_singularCohomologyIntChainsIso_hom :
     P.singularCohomologyIntCast K n ≫ (P.singularCohomologyIntChainsIso K n).hom =
       P.singularCohomologyValueMap (ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ
-        (ModuleCat.uliftIntCastHom K) n := by
+        (TauCeti.uliftIntHom (N := ModuleCat.of ℤ K) 1) n := by
   rw [singularCohomologyIntCast_def, Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
 /-- The image over `K` of the negative of an integral class is the negative, in cohomology over
@@ -109,7 +110,7 @@ theorem singularKronecker_singularCohomologyIntCast
     (x : P.singularCohomology (ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ (ModuleCat.of ℤ (ULift.{w} ℤ)) n) :
     P.singularKronecker ℤ n ((P.singularCohomologyIntChainsIso K n).hom
         (P.singularCohomologyIntCast K n x)) =
-      P.singularKronecker ℤ n x ≫ ModuleCat.uliftIntCastHom K := by
+      P.singularKronecker ℤ n x ≫ TauCeti.uliftIntHom (N := ModuleCat.of ℤ K) 1 := by
   simp [singularKronecker_coefficient_naturality]
 
 /-- **The image over `K` pairs as the integral class does.** For an integral class `x` of a pair
@@ -125,7 +126,8 @@ theorem singularKronecker_singularCohomologyIntCast_intCastHomologyMap
   -- is that of cohomology over `K` only up to unfolding, so the pairing lemma is applied as a term.
   refine (P.singularKronecker_singularCohomologyIntChainsIso_hom_apply K n _ z).symm.trans ?_
   rw [singularKronecker_singularCohomologyIntCast]
-  simp
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
+  rw [TauCeti.uliftIntHom_apply, zsmul_one]
 
 variable {P} in
 /-- **Naturality of the image over `K` of a pair**: for a map of pairs `f : P ⟶ P'`, the image of

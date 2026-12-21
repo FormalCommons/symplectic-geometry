@@ -12,6 +12,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Homology
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.ThomCocycle
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import TauCeti.Algebra.GroupAction.OrbitRelQuotient
+import TauCeti.Algebra.Homology.HomotopyCofiber.HomologySequence
 import TauCeti.Topology.Algebra.GroupAction.Quotient
 
 /-!
@@ -21,10 +22,11 @@ For a circle pair `P` with pair $(Y, Y')$, the equivariant chains `circleChains 
 cone of the map $\pi_* : C_\bullet(E(Y), E(Y')) \to C_\bullet(B(Y), B(Y'))$ of relative singular
 chains that the Borel projection induces (`circleChains.borelChainMap`). So their homology sits in
 the long exact sequence of a mapping cone (`CochainComplex.mappingCone.homology_exact₁`,
-`homology_exact₂`, `homology_exact₃`). Since chain degree $m$ sits in cochain degree $1 - m$,
-its terms in cochain degree $-j$ are $H_{j+1}(E(Y), E(Y'))$, $H_{j+1}(B(Y), B(Y'))$, the
-homology of `circleChains R`, which is $H^{S^1}_{j-1}(Y, Y')$, and, for the chains shifted by
-one, $H_j(E(Y), E(Y'))$ and $H_j(B(Y), B(Y'))$. The maps
+`homology_exact₃`, and Tau Ceti's
+`HomologicalComplex.homotopyCofiber.exact_homologyMap_homologyMap_inr`). Since chain degree $m$
+sits in cochain degree $1 - m$, its terms in cochain degree $-j$ are $H_{j+1}(E(Y), E(Y'))$,
+$H_{j+1}(B(Y), B(Y'))$, the homology of `circleChains R`, which is $H^{S^1}_{j-1}(Y, Y')$,
+and, for the chains shifted by one, $H_j(E(Y), E(Y'))$ and $H_j(B(Y), B(Y'))$. The maps
 are $\pi_*$, the map `circleChains.inr` into the cone, and the third map of the
 mapping cone triangle (`circleChains.triangleMor₃`), the transfer to $E(Y)$: the
 transfer `circleChains.transfer` is this map followed by the map that the projection
@@ -153,7 +155,9 @@ lemma homologyMap_borelChainMap_comp_homologyMap_inr (n : ℤ) :
     homologyMap ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) n ≫
       homologyMap (inr R P) n = 0 := by
   rw [inr_def]
-  exact mappingCone.homologyMap_comp_homologyMap_inr _ n
+  -- Mathlib defines `mappingCone φ` as `homotopyCofiber φ` and `mappingCone.inr φ` as
+  -- `homotopyCofiber.inr φ`, so Tau Ceti's lemma on the homotopy cofiber applies as it is.
+  exact homotopyCofiber.homologyMap_comp_homologyMap_inr _ (fun j ↦ ⟨j - 1, by simp⟩) n
 
 /-- **Exactness at the base** of the exact sequence of the equivariant chains: in cochain degree
 `n = -j`, the sequence $H_{j+1}(E(Y), E(Y')) \to H_{j+1}(B(Y), B(Y')) \to
@@ -164,7 +168,8 @@ theorem exact_borelChainMap (n : ℤ) :
       (homologyMap (inr R P) n)
       (homologyMap_borelChainMap_comp_homologyMap_inr R P n)).Exact := by
   simp only [inr_def]
-  exact mappingCone.homology_exact₂ _ n
+  -- As above, the mapping cone is by definition the homotopy cofiber.
+  exact homotopyCofiber.exact_homologyMap_homologyMap_inr _ (fun j ↦ ⟨j - 1, by simp⟩) n
 
 /-- On homology, the map `circleChains.inr` into the cone followed by the transfer to $E(Y)$
 (`circleChains.triangleMor₃`) is zero. -/
