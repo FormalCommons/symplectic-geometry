@@ -244,15 +244,17 @@ theorem NegGradientBoxChart.exists_approximatesLinearOn_prodMap
         ∀ r ≤ r₁, ∀ F : B.stable × B.unstable → B.stable × B.unstable,
           (∀ p ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
             ((F p).1 : TangentSpace 𝓘(ℝ, E) c) + (F p).2 =
-              (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf t ∘ B.q.symm)
-                (tangentSpaceCastModel 𝓘(ℝ, E) c ((p.1 : TangentSpace 𝓘(ℝ, E) c) + p.2)))) →
+              (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
+                ((B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL p))) →
           ApproximatesLinearOn F
             ((Sₜ : B.stable →L[ℝ] B.stable).prodMap (Tₜ : B.unstable →L[ℝ] B.unstable))
             (closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r)
-            (η * Real.toNNReal |t|) :=
-  exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm g hf hc B.coe_A
+            (η * Real.toNNReal |t|) := fun η hη ↦
+  (exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm g hf hc B.coe_A
     B.isIdempotentElem_P B.commute_A_P B.mem_maximalAtlas B.mem_source B.apply_self B.hasFDerivAt
-    _ _ B.stable_def B.unstable_def
+    _ _ B.stable_def B.unstable_def η hη).imp fun _ ⟨hr₁, h⟩ ↦ ⟨hr₁, fun t ht ↦
+      (h t ht).imp fun _ ⟨Tₜ, hS, hS', hT, hT', happ⟩ ↦ ⟨Tₜ, hS, hS', hT, hT',
+        fun r hr F hF ↦ happ r hr F fun p hp ↦ by rw [hF p hp, addL_apply]⟩⟩
 
 /-- **The time-`s` maps of the negative gradient flow satisfy the box estimates of the
 continuous-time λ-lemma.** Let `c` be a nondegenerate critical point of positive Morse index of
@@ -278,8 +280,8 @@ theorem exists_boxEstimates_comp_negGradientFlow_comp_symm
     ∀ S : ℝ≥0, 0 < S → ∃ r₁ > 0, ∀ r ≤ r₁, ∀ Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable,
       (∀ s ∈ Ioc (0 : ℝ) 1, ∀ p ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
         ((Φ s p).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ s p).2 =
-          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf s ∘ B.q.symm)
-            (tangentSpaceCastModel 𝓘(ℝ, E) c ((p.1 : TangentSpace 𝓘(ℝ, E) c) + p.2)))) →
+          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
+            ((B.q ∘ negGradientFlow g hf s ∘ B.q.symm) (B.addL p))) →
       (∀ s ∈ Ioc (0 : ℝ) 1, ∀ y ∈ closedBall (0 : B.unstable) r, (Φ s (0, y)).1 = 0) →
       (∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : B.stable) r, (Φ s (x, 0)).2 = 0) →
       FlowBoxEstimates Φ r S := by
@@ -331,8 +333,8 @@ theorem exists_boxEstimates_comp_negGradientFlow_neg_comp_symm
     ∀ S : ℝ≥0, 0 < S → ∃ r₁ > 0, ∀ r ≤ r₁, ∀ Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable,
       (∀ s ∈ Ioc (0 : ℝ) 1, ∀ p ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
         ((Φ (-s) p).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ (-s) p).2 =
-          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf (-s) ∘ B.q.symm)
-            (tangentSpaceCastModel 𝓘(ℝ, E) c ((p.1 : TangentSpace 𝓘(ℝ, E) c) + p.2)))) →
+          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
+            ((B.q ∘ negGradientFlow g hf (-s) ∘ B.q.symm) (B.addL p))) →
       (∀ s ∈ Ioc (0 : ℝ) 1, ∀ y ∈ closedBall (0 : B.unstable) r, (Φ (-s) (0, y)).1 = 0) →
       (∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : B.stable) r, (Φ (-s) (x, 0)).2 = 0) →
       FlowBoxEstimates (fun t (p : B.unstable × B.stable) ↦ (Φ (-t) p.swap).swap) r S := by
