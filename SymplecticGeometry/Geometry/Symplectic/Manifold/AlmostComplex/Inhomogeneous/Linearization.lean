@@ -592,9 +592,8 @@ theorem inhomogeneousCauchyRiemannDeriv_writtenInExtChartAt_eq_tangentCoordChang
     (hdΦ.differentiableAt (by norm_num) |>.comp c hdw)
     (((hdΦ.fderiv_right (m := 1) (by norm_num)).differentiableAt (by simp) |>.comp c hdw).clm_apply
       hdη)
-    (by
-      change Φ (w c) = _
-      simp only [hwb, Φ, Function.comp_apply, (extChartAt I (f b)).left_inv hfb])
+    ((congrArg Φ hwb).trans <| by
+      simp only [Φ, Function.comp_apply, (extChartAt I (f b)).left_inv hfb])
   rw [inhomogeneousCauchyRiemannDeriv_extChartAt_comp_writtenInExtChartAt f J hn ν hfx hb hfb hdw
     hdη hdΦ] at hs
   -- Matching the germs: near `a` the coordinate expressions at `x` are those at `b`, transported
