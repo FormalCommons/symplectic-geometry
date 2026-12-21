@@ -260,7 +260,7 @@ variable {x} {y z : Trajectory σ p q}
 /-- **The groupoid of Floer trajectories** of type `(σ, p, q)`, the full subgroupoid of the
 groupoid of pre-trajectories: its arrows `x ⟶ y` are the isomorphisms
 `PreTrajectory.Iso x.toPreTrajectory y.toPreTrajectory` of the underlying pre-trajectories, with
-their identities, composites and inverses (`id_def`, `comp_def`, `inv_def`). -/
+their identities, composites and inverses (`hom_id_def`, `hom_comp_def`, `hom_inv_def`). -/
 instance : Groupoid.{0} (Trajectory σ p q) where
   Hom x y := x.toPreTrajectory ⟶ y.toPreTrajectory
   id x := 𝟙 x.toPreTrajectory
@@ -276,19 +276,19 @@ instance : Groupoid.{0} (Trajectory σ p q) where
 variable (x) in
 /-- The identity of a trajectory is that of its pre-trajectory. -/
 @[simp]
-theorem id_def : 𝟙 x = 𝟙 x.toPreTrajectory :=
+theorem hom_id_def : 𝟙 x = 𝟙 x.toPreTrajectory :=
   (rfl)
 
 /-- The composite of arrows of trajectories is their composite as arrows of pre-trajectories. -/
 @[simp]
-theorem comp_def (e : x ⟶ y) (e' : y ⟶ z) :
+theorem hom_comp_def (e : x ⟶ y) (e' : y ⟶ z) :
     e ≫ e' = CategoryStruct.comp (obj := PreTrajectory σ p q) (X := x.toPreTrajectory)
       (Y := y.toPreTrajectory) (Z := z.toPreTrajectory) e e' :=
   (rfl)
 
 /-- The inverse of an arrow of trajectories is its inverse as an arrow of pre-trajectories. -/
 @[simp]
-theorem inv_def (e : x ⟶ y) :
+theorem hom_inv_def (e : x ⟶ y) :
     inv e = inv (C := PreTrajectory σ p q) (X := x.toPreTrajectory) (Y := y.toPreTrajectory) e := by
   rw [← Groupoid.inv_eq_inv, ← Groupoid.inv_eq_inv]
   -- `Groupoid.inv e` is the field `inv` of the instance above, the inverse in `PreTrajectory`.

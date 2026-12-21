@@ -41,12 +41,12 @@ point of the marked domain, through `StableCurve.TreeCurve.fiberHomeomorph`; thi
 `MarkedTrajectory.toCurve`.
 
 The graph of a marked trajectory, for compact `M`, is the closure of the points `(toCurve z, w z)`
-for `z` in the punctured domain, with `w = PreTrajectory.map`. Over the punctures `y_j` of the domain
-(`TrajectoryDomain.puncture`) it adds the loops `PreTrajectory.punctureLoop j` and nothing else. The
-proof splits a point of the closure by the point of the glued curve below it: off the punctures
-`w` is continuous there, and at a puncture the punctured neighbourhoods are the ends of the
-cylinders that meet there (`TrajectoryDomain.nhdsNE_puncture`), where the cluster points of `w`
-are the points of the loop.
+for `z` in the punctured domain, with `w = PreTrajectory.map`. Over the punctures `y_j` of the
+domain (`TrajectoryDomain.puncture`) it adds the loops `PreTrajectory.punctureLoop j` and nothing
+else. The proof splits a point of the closure by the point of the glued curve below it: off the
+punctures `w` is continuous there, and at a puncture the punctured neighbourhoods are the ends of
+the cylinders that meet there (`TrajectoryDomain.nhdsNE_puncture`), where the cluster points of
+`w` are the points of the loop.
 
 Isomorphic marked trajectories have the same graph, so the graph is a function on classes,
 `markedModuli.graph`, and a class is determined by its graph (`markedModuli.graph_injective`):
@@ -637,10 +637,11 @@ instance : Groupoid.{0} (MarkedTrajectory σ p q r) where
   Hom := Iso
   id x := ⟨𝟙 x.toTrajectory, fun i ↦ by simp⟩
   comp e e' := ⟨e.toHom ≫ e'.toHom, fun i ↦ by
-    rw [PreTrajectory.domainIso_comp, AuxiliaryIso.trans_apply, e.apply_marking_point_inr,
-      e'.apply_marking_point_inr]⟩
+    rw [Trajectory.hom_comp_def, PreTrajectory.domainIso_comp, AuxiliaryIso.trans_apply,
+      e.apply_marking_point_inr, e'.apply_marking_point_inr]⟩
   inv e := ⟨inv e.toHom, fun i ↦ by
-    rw [PreTrajectory.domainIso_inv, ← e.apply_marking_point_inr, AuxiliaryIso.symm_apply_apply]⟩
+    rw [Trajectory.hom_inv_def, PreTrajectory.domainIso_inv, ← e.apply_marking_point_inr,
+      AuxiliaryIso.symm_apply_apply]⟩
   id_comp _ := Subsingleton.elim _ _
   comp_id _ := Subsingleton.elim _ _
   assoc _ _ _ := Subsingleton.elim _ _
@@ -692,7 +693,8 @@ trajectories, `toCurve` of `y` at the image of a point `z` of the glued curve of
 isomorphism of domains is `toCurve` of `x` at `z`. -/
 @[simp]
 theorem toCurve_gluedCurveHomeomorph (e : x ⟶ y) (w : GluedCurve x.domain.data) :
-    y.toCurve ((PreTrajectory.Iso.domainIso e.toHom).toIso.gluedCurveHomeomorph w) = x.toCurve w := by
+    y.toCurve ((PreTrajectory.Iso.domainIso e.toHom).toIso.gluedCurveHomeomorph w) =
+      x.toCurve w := by
   rw [← toIso_markedDomainIso]
   exact toCurve_gluedCurveHomeomorph_of_iso _ w
 
