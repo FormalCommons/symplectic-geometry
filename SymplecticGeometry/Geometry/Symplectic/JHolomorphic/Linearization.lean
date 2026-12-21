@@ -23,7 +23,10 @@ which vanishes where `CR(u) x = 0`; there it is Tau Ceti's
 real-linear in differentiable directions (`SymplecticGeometry.normalizedCauchyRiemannDeriv_add`,
 `SymplecticGeometry.normalizedCauchyRiemannDeriv_smul`), and depends only on the germ of the
 direction (`Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq`) and on that of the map
-(`Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq_of_map`).
+(`Filter.EventuallyEq.normalizedCauchyRiemannDeriv_eq_of_map`). It is Tau Ceti's
+`TauCeti.normalizedCauchyRiemannLinearization` plus a term that depends on the direction only
+through its value at `x`
+(`SymplecticGeometry.normalizedCauchyRiemannDeriv_eq_normalizedCauchyRiemannLinearization_add`).
 
 `SymplecticGeometry.fderiv_inv_two_smul_comp_cauchyRiemannOperator` shows that it is the
 derivative along a jointly `C²` family of maps, along which the expression is differentiable
@@ -50,7 +53,11 @@ differentiable directions, and depends only on the germs of the direction
 solution, the change of `ν` under a target map cancels the second-derivative term above, so it is
 carried by `dΦ` (`SymplecticGeometry.inhomogeneousCauchyRiemannDeriv_comp`). Under a source map
 it is composed with the differential, at every point
-(`SymplecticGeometry.inhomogeneousCauchyRiemannDeriv_comp_right`).
+(`SymplecticGeometry.inhomogeneousCauchyRiemannDeriv_comp_right`). If `ν x y` is complex
+antilinear for `j` and `J y`, then at a solution it is complex antilinear for `j` and `J(u x)`
+(`SymplecticGeometry.isComplexAntilinear_inhomogeneousCauchyRiemannDeriv`): the equation makes
+the complex linear parts of the term from the derivative of `J(u x)` and of the derivative of
+`ν x` cancel.
 
 The proof of `SymplecticGeometry.normalizedCauchyRiemannDeriv_comp_apply` is adapted from Tau
 Ceti's `TauCeti.cauchyRiemannLinearization_comp_apply`: it differentiates the intertwining
@@ -60,6 +67,9 @@ identity of `dΦ` in the same way, here applied to the defect, and then uses tha
 `SymplecticGeometry.inhomogeneousCauchyRiemannDeriv_comp` follows
 `TauCeti.normalizedCauchyRiemannLinearization_comp_of_cauchyRiemannOperator_eq_zero`, with the
 inhomogeneous equation in place of the vanishing of the defect.
+`SymplecticGeometry.isComplexAntilinear_inhomogeneousCauchyRiemannDeriv` extends the proof of
+`TauCeti.isComplexAntilinear_cauchyRiemannLinearization` by the derivative of the antilinearity
+of `ν x`.
 
 ## References
 
@@ -117,6 +127,15 @@ theorem normalizedCauchyRiemannDeriv_eq_normalizedCauchyRiemannLinearization {j 
     normalizedCauchyRiemannDeriv j J u ξ x = normalizedCauchyRiemannLinearization j J u ξ x := by
   rw [normalizedCauchyRiemannDeriv_def, normalizedCauchyRiemannLinearization_def, h, comp_zero,
     zero_add]
+
+/-- `normalizedCauchyRiemannDeriv` is Tau Ceti's half-normalized linearization plus half of
+`dJ(u x)(ξ x) ∘ CR(u) x`, a term that sees the direction only through its value at `x`. -/
+theorem normalizedCauchyRiemannDeriv_eq_normalizedCauchyRiemannLinearization_add
+    (j : U →L[ℝ] U) (J : V → V →L[ℝ] V) (u ξ : U → V) (x : U) :
+    normalizedCauchyRiemannDeriv j J u ξ x = normalizedCauchyRiemannLinearization j J u ξ x +
+      (2⁻¹ : ℝ) • (fderiv ℝ J (u x) (ξ x)).comp (cauchyRiemannOperator j J u x) := by
+  rw [normalizedCauchyRiemannDeriv_def, normalizedCauchyRiemannLinearization_def, smul_add,
+    add_comm]
 
 /-- `normalizedCauchyRiemannDeriv` is additive in differentiable directions. -/
 @[simp]
@@ -347,6 +366,47 @@ theorem _root_.Filter.EventuallyEq.inhomogeneousCauchyRiemannDeriv_eq_of_map {j 
     inhomogeneousCauchyRiemannDeriv j J ν u ξ x = inhomogeneousCauchyRiemannDeriv j J ν u' ξ x := by
   rw [inhomogeneousCauchyRiemannDeriv_def, inhomogeneousCauchyRiemannDeriv_def,
     h.normalizedCauchyRiemannDeriv_eq_of_map, h.self_of_nhds]
+
+/-- **At a solution of the inhomogeneous equation the linearization is complex antilinear.** Let
+`j² = -1`, let `J` square to `-1` near `u x`, and let `ν x y` be complex antilinear for `j` and
+`J y` for `y` near `u x`, with `J` and `ν x` differentiable at `u x`. If
+`J(u x) ∘ CR(u) x / 2 + ν x (u x) = 0`, then `inhomogeneousCauchyRiemannDeriv j J ν u ξ x` is
+complex antilinear for `j` and `J(u x)`, for every direction `ξ`. The complex linear parts of the
+terms with `dJ(ξ x)` in `normalizedCauchyRiemannDeriv` and of the derivative of `ν x` cancel by the
+equation. For `ν = 0` this is Tau Ceti's `TauCeti.isComplexAntilinear_cauchyRiemannLinearization`,
+whose proof this one extends. -/
+theorem isComplexAntilinear_inhomogeneousCauchyRiemannDeriv {j : U →L[ℝ] U}
+    {J : V → V →L[ℝ] V} {ν : U → V → U →L[ℝ] V} {u : U → V} (ξ : U → V) {x : U}
+    (hj : ∀ v, j (j v) = -v) (hJ : ∀ᶠ y in 𝓝 (u x), ∀ v, J y (J y v) = -v)
+    (hJd : DifferentiableAt ℝ J (u x)) (hνd : DifferentiableAt ℝ (ν x) (u x))
+    (hν : ∀ᶠ y in 𝓝 (u x), ∀ v, ν x y (j v) = -J y (ν x y v))
+    (hu : (2⁻¹ : ℝ) • (J (u x)).comp (cauchyRiemannOperator j J u x) + ν x (u x) = 0) :
+    IsComplexAntilinear j.toLinearMap (J (u x)).toLinearMap
+      (inhomogeneousCauchyRiemannDeriv j J ν u ξ x).toLinearMap := by
+  have hJ0 : ∀ w, J (u x) (J (u x) w) = -w := hJ.self_of_nhds
+  have hA : ∀ w, fderiv ℝ J (u x) (ξ x) (J (u x) w) = -J (u x) (fderiv ℝ J (u x) (ξ x) w) :=
+    fderiv_apply_apply_eq_neg_of_eventually_sq hJ (ξ x)
+  -- The derivative of the antilinearity of `ν x y` in `y`, in the direction `ξ x`.
+  have hB : ∀ v, fderiv ℝ (ν x) (u x) (ξ x) (j v) =
+      -fderiv ℝ J (u x) (ξ x) (ν x (u x) v) - J (u x) (fderiv ℝ (ν x) (u x) (ξ x) v) := by
+    intro v
+    have h2 := (hJd.hasFDerivAt.clm_apply
+      (by simpa using hνd.hasFDerivAt.clm_apply (hasFDerivAt_const v (u x)))).fun_neg
+    have he : (fun y ↦ ν x y (j v)) =ᶠ[𝓝 (u x)] fun y ↦ -J y (ν x y v) := hν.mono fun y hy ↦ hy v
+    rw [← fderiv_clm_apply_const_apply hνd (j v), he.fderiv_eq, h2.fderiv]
+    simp only [neg_apply, add_apply, comp_apply, flip_apply]
+    abel
+  have hE : ∀ v, ν x (u x) v = -((2⁻¹ : ℝ) • J (u x) (cauchyRiemannOperator j J u x v)) := by
+    intro v
+    have h := congrArg (fun L ↦ L v) hu
+    simp only [add_apply, smul_apply, comp_apply, zero_apply] at h
+    exact eq_neg_of_add_eq_zero_right h
+  apply isComplexAntilinear_of_apply
+  intro v
+  simp only [ContinuousLinearMap.coe_coe, inhomogeneousCauchyRiemannDeriv_apply,
+    normalizedCauchyRiemannDeriv_apply, hB, hE, cauchyRiemannOperator_apply,
+    cauchyRiemannLinearization_apply, map_add, map_sub, map_neg, map_smul, hj, hJ0, hA]
+  module
 
 /-- **The derivative of the inhomogeneous Cauchy–Riemann expression along a family of maps.**
 For a family `u q` of maps `U → V`, jointly `C²` near `(p, x)`, a field `J` of endomorphisms
