@@ -184,7 +184,8 @@ theorem finite_setOf_not_injective_mfderiv (x : StableMap Jfam g n β) {i : x.cu
     (x.isPseudoholomorphic i) hne).subset fun z hz ↦ ?_
   rw [Set.mem_ofPred_eq] at hz ⊢
   rw [mfderiv_sigma, Function.comp_def] at hz
-  exact not_not.1 (mt ((x.isPseudoholomorphic i).isPseudoholomorphicAt z).injective_mfderiv_iff_ne_zero.2 hz)
+  exact not_not.1
+    (mt ((x.isPseudoholomorphic i).isPseudoholomorphicAt z).injective_mfderiv_iff_ne_zero.2 hz)
 
 /-- **The differential of a stable map is injective off a finite set of an unstable
 component.** If a component `X i` of the domain of a stable map fails the stability condition
