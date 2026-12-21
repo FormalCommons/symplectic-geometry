@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Model
 public import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 public import SymplecticGeometry.Geometry.Symplectic.Complex.Radial
-public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
+public import TauCeti.Geometry.Manifold.Diffeomorph.Regularity
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation

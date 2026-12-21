@@ -502,8 +502,6 @@ private theorem map_orientationAt_eq_seamIncl
   have hρ₁ := hpres p hp
   have hρ₂ := isOrientationPreservingAt_remodelBand c o p
   exact map_orientationAt_eq_of_comp_eventuallyEq hjd (isLocalDiffeomorph_seamIncl c) hρ₁ hρ₂
-    (mdifferentiableAt_of_isInvertible_mfderiv hρ₁.isInvertible_mfderiv)
-    (mdifferentiableAt_of_isInvertible_mfderiv hρ₂.isInvertible_mfderiv)
     ((eventuallyEq_copyParam hj hp).trans
       (Eventually.of_forall fun p ↦ (seamIncl_remodelBand c p).symm))
 

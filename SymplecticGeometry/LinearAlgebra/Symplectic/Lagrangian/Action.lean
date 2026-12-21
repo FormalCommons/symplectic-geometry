@@ -18,7 +18,7 @@ import SymplecticGeometry.LinearAlgebra.Matrix.UnitaryGroup.Projective
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.Submodule
 import SymplecticGeometry.LinearAlgebra.Matrix.OfReal
-import SymplecticGeometry.LinearAlgebra.Matrix.OrthogonalGroup.Unitary
+import TauCeti.LinearAlgebra.Matrix.OrthogonalGroup.Unitary
 import TauCeti.LinearAlgebra.Matrix.Realify
 
 /-!

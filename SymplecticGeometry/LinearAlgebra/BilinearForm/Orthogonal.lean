@@ -23,7 +23,7 @@ the converse holds when `W` and its orthogonal span `M`
 form to another maps orthogonals onto orthogonals
 (`LinearMap.BilinForm.map_orthogonal_of_surjective`). In finite dimension, a form whose
 quadratic form is anisotropic, such as a positive definite symmetric form, makes every subspace
-complementary to its orthogonal (`LinearMap.BilinForm.isCompl_orthogonal_of_anisotropic`). A
+complementary to its orthogonal (`LinearMap.BilinForm.isCompl_orthogonal_of_anisotropic'`). A
 subspace that meets its orthogonal only in `0` is complementary to it
 (`LinearMap.BilinForm.isCompl_orthogonal_of_disjoint`) and meets the kernel of the form only in
 `0` (`LinearMap.BilinForm.inf_ker_eq_bot_of_disjoint_orthogonal`).
@@ -106,8 +106,9 @@ theorem isCompl_orthogonal_of_disjoint {B : LinearMap.BilinForm K V} {W : Submod
 
 /-- In finite dimension, if the quadratic form `x ↦ B x x` of `B` is anisotropic, then every
 subspace `W` is complementary to its `B`-orthogonal. This applies to a symmetric form whose
-quadratic form is positive definite, through `QuadraticMap.PosDef.anisotropic`. -/
-theorem isCompl_orthogonal_of_anisotropic {B : LinearMap.BilinForm K V}
+quadratic form is positive definite, through `QuadraticMap.PosDef.anisotropic`. Unlike Tau Ceti's
+`LinearMap.BilinForm.isCompl_orthogonal_of_anisotropic`, it does not ask `B` to be reflexive. -/
+theorem isCompl_orthogonal_of_anisotropic' {B : LinearMap.BilinForm K V}
     (hBa : B.toQuadraticMap.Anisotropic) (W : Submodule K V) : IsCompl W (B.orthogonal W) :=
   isCompl_orthogonal_of_disjoint <|
     Submodule.disjoint_def.2 fun v hv hv' ↦ hBa v <| by

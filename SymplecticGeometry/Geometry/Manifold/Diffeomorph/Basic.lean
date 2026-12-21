@@ -13,8 +13,7 @@ import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 
 Facts about Mathlib's diffeomorphisms `M ≃ₘ^n⟮I, I'⟯ M'` that Mathlib does not state:
 `Diffeomorph.symm` is a bijection, a diffeomorphism composed with its inverse in either order is
-the identity, a `C^n` diffeomorphism is a `C^m` one for `m ≤ n`, and two empty manifolds are
-diffeomorphic even when their models differ.
+the identity, and two empty manifolds are diffeomorphic even when their models differ.
 
 Two empty manifolds are diffeomorphic, whatever their models: the empty map is smooth in both
 directions. Mathlib's `Diffeomorph.empty` gives this only when both manifolds have the same model
@@ -30,7 +29,6 @@ such an empty manifold, by Tau Ceti's instance `TopologicalSpace.Opens.isEmpty_b
 
 ## Main definitions
 
-* `Diffeomorph.ofLE`: a `C^n` diffeomorphism as a `C^m` diffeomorphism, for `m ≤ n`.
 * `Diffeomorph.ofIsEmpty`: the diffeomorphism `M ≃ₘ^n⟮I, I'⟯ M'` between empty manifolds, modelled
   on `I` and `I'`.
 
@@ -73,21 +71,6 @@ theorem self_comp_symm (Φ : M ≃ₘ^n⟮I, I'⟯ M') : ⇑Φ ∘ ⇑Φ.symm = 
 @[simp]
 theorem symm_comp_self (Φ : M ≃ₘ^n⟮I, I'⟯ M') : ⇑Φ.symm ∘ ⇑Φ = id :=
   funext Φ.symm_apply_apply
-
-/-- A `C^n` diffeomorphism, seen as a `C^m` diffeomorphism for `m ≤ n`. -/
-def ofLE {m : WithTop ℕ∞} (Φ : M ≃ₘ^n⟮I, I'⟯ M') (hmn : m ≤ n) : M ≃ₘ^m⟮I, I'⟯ M' where
-  __ := Φ.toEquiv
-  contMDiff_toFun := Φ.contMDiff.of_le hmn
-  contMDiff_invFun := Φ.symm.contMDiff.of_le hmn
-
-@[simp]
-theorem coe_ofLE {m : WithTop ℕ∞} (Φ : M ≃ₘ^n⟮I, I'⟯ M') (hmn : m ≤ n) : ⇑(Φ.ofLE hmn) = Φ :=
-  (rfl)
-
-@[simp]
-theorem ofLE_symm {m : WithTop ℕ∞} (Φ : M ≃ₘ^n⟮I, I'⟯ M') (hmn : m ≤ n) :
-    (Φ.ofLE hmn).symm = Φ.symm.ofLE hmn :=
-  (rfl)
 
 variable [IsEmpty M] [IsEmpty M']
 

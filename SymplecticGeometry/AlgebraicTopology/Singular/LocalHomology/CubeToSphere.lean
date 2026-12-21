@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.Orientation.Sphere
+public import TauCeti.Geometry.Manifold.Orientation.Sphere.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Constructions
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Existence
 public import SymplecticGeometry.Topology.Circle.Degree.Square

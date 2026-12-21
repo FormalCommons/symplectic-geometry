@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.Surface.Puncture
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.FundamentalGroup
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Restrict
 import SymplecticGeometry.Topology.Maps.Embedding
+import TauCeti.Topology.Constructions.Basic
 import SymplecticGeometry.Algebra.Category.Grp.Pushout
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Basic
 import SymplecticGeometry.GroupTheory.SurfaceGroup.Basic

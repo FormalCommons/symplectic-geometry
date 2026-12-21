@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.RelativeClass
 public import TauCeti.Analysis.SpecialFunctions.Complex.Arg
 public import TauCeti.Geometry.Convex.FullSimplex
-public import TauCeti.Geometry.Manifold.Orientation.Euclidean
+public import TauCeti.Geometry.Manifold.Orientation.Euclidean.Basic
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 public import Mathlib.Topology.GDelta.MetrizableSpace
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Euclidean

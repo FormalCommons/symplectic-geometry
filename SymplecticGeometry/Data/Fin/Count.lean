@@ -16,8 +16,8 @@ import TauCeti.Data.Finset.Sort
 For a finset `c` of `Fin n`, Tau Ceti's `TauCeti/Data/Fin/PrefixCount.lean` describes how the
 number `#{l ∈ c | l.val < k}` of its elements below `k` grows with `k`. This file adds facts
 that it lacks: the counts of `c` and of its complement add up to the bound, the counts below
-every bound determine `c`, `p` elements of `Fin n`, for `n = p + q`, leave out `q`, and the
-count of an image under an increasing enumeration `Finset.orderEmbOfFin` is a count of counts.
+every bound determine `c`, and the count of an image under an increasing enumeration
+`Finset.orderEmbOfFin` is a count of counts.
 
 ## Main results
 
@@ -25,7 +25,6 @@ count of an image under an increasing enumeration `Finset.orderEmbOfFin` is a co
   of `cᶜ` below `k` are `k` in all.
 * `Finset.card_filter_val_lt_injective`: a finset of `Fin n` is determined by its counts below
   each bound.
-* `Finset.card_compl_of_card_eq`: for `n = p + q`, a set of `p` elements of `Fin n` leaves out `q`.
 * `Finset.filter_val_lt_map_orderEmbOfFin`: the elements below `k` of the image of `a` under the
   increasing enumeration of `s` are the images of those indices of `a` that lie below the number
   of elements of `s` below `k`.
@@ -59,11 +58,6 @@ lemma card_filter_val_lt_injective :
   have := congrFun h (l.val + 1)
   simp only [card_filter_val_lt_add_one, congrFun h l.val] at this
   split_ifs at this <;> simp_all
-
-/-- For `n = p + q`, a set of `p` elements of `Fin n` leaves out `q` elements. -/
-lemma card_compl_of_card_eq {p q : ℕ} {c : Finset (Fin n)} (hc : #c = p) (hn : n = p + q) :
-    #cᶜ = q := by
-  simp [card_compl, hc, hn]
 
 /-- Let `s` be a set of `m` elements of `Fin n`, enumerated in increasing order. The elements
 below `k` of the image of a set `a` of indices are the images of the indices of `a` below the

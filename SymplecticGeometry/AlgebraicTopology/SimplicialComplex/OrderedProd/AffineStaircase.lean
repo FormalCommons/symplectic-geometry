@@ -43,6 +43,10 @@ are the simplices of the triangulation of `Δ^p × Δ^q` along lattice paths.
   the pair of the `staircaseFst c k`-th vertex of `σ` and the `staircaseSnd c k`-th vertex of `τ`.
 * `AbstractSimplicialComplex.RealizationCell.finsetCongr_staircaseFlag_mem_orderedProdLex`: the
   staircase flag, carried to `α ×ₗ β`, is a face of `K.orderedProdLex L`.
+* `AbstractSimplicialComplex.RealizationCell.finsetCongr_staircaseFlag_mem_orderedProdLex_of_mem`,
+  `AbstractSimplicialComplex.RealizationCell.staircaseCell_val_val_mem_orderedProdLex`: more
+  generally, it is a face of `M.orderedProdLex M'` when `M` and `M'` contain the vertex sets of
+  `σ` and `τ`.
 * `RealizationCell.orderedProdLexRealizationHomeomorph_affineSimplexMap_staircaseCell`:
   the affine simplex of the staircase cell, read in the product of the realizations, is the pair of
   the affine simplices of `σ` and `τ` at the pushed-forward barycentric coordinates.
@@ -72,22 +76,34 @@ theorem card_finsetCongr_linearExtensionEquiv (σ : RealizationCell K p) :
 variable {c : Finset (Fin (p + q))}
 
 /-- The staircase flag of the vertex sets of a `p`-cell `σ` of `K` and a `q`-cell `τ` of `L`
+along a `(p, q)`-shuffle `c`, carried to `α ×ₗ β`, is a face of `M.orderedProdLex M'` for any
+families of faces `M` containing the vertex set of `σ` and `M'` containing that of `τ`. -/
+theorem finsetCongr_staircaseFlag_mem_orderedProdLex_of_mem {M : PreAbstractSimplicialComplex α}
+    {M' : PreAbstractSimplicialComplex β} (σ : RealizationCell K p) (τ : RealizationCell L q)
+    (hc : #c = p) (hσM : σ.val.val ∈ M) (hτM : τ.val.val ∈ M') :
+    Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex)
+        (staircaseFlag σ.card_finsetCongr_linearExtensionEquiv
+          τ.card_finsetCongr_linearExtensionEquiv hc) ∈ M.orderedProdLex M' := by
+  have hσ := σ.card_finsetCongr_linearExtensionEquiv
+  have hτ := τ.card_finsetCongr_linearExtensionEquiv
+  have hsub := image_ofLinearExtension_staircaseFlag_subset hσ hτ hc
+  simp only [Equiv.finsetCongr_apply, image_ofLinearExtension_map_linearExtensionEquiv] at hsub
+  rw [PreAbstractSimplicialComplex.mem_orderedProdLex_iff,
+    image_ofLex_finsetCongr_linearExtensionEquiv_symm_trans_toLex]
+  exact PreAbstractSimplicialComplex.mem_orderedProd_of_subset_product hσM hτM hsub
+    ⟨_, mem_image_of_mem _ (staircaseVertex_mem_staircaseFlag hσ hτ hc 0)⟩
+    (isChain_image_ofLinearExtension_staircaseFlag (.of_nonempty (card_pos.1 (by omega)))
+      (.of_nonempty (card_pos.1 (by omega))) hσ hτ hc)
+
+/-- The staircase flag of the vertex sets of a `p`-cell `σ` of `K` and a `q`-cell `τ` of `L`
 along a `(p, q)`-shuffle `c`, carried to `α ×ₗ β`, is a face of `K.orderedProdLex L`. -/
 theorem finsetCongr_staircaseFlag_mem_orderedProdLex (σ : RealizationCell K p)
     (τ : RealizationCell L q) (hc : #c = p) :
     Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex)
         (staircaseFlag σ.card_finsetCongr_linearExtensionEquiv
           τ.card_finsetCongr_linearExtensionEquiv hc) ∈ K.orderedProdLex L := by
-  have hσ := σ.card_finsetCongr_linearExtensionEquiv
-  have hτ := τ.card_finsetCongr_linearExtensionEquiv
-  have hsub := image_ofLinearExtension_staircaseFlag_subset hσ hτ hc
-  simp only [Equiv.finsetCongr_apply, image_ofLinearExtension_map_linearExtensionEquiv] at hsub
-  rw [mem_orderedProdLex_iff, image_ofLex_finsetCongr_linearExtensionEquiv_symm_trans_toLex,
-    ← mem_toPreAbstractSimplicialComplex, orderedProd_toPreAbstractSimplicialComplex]
-  exact PreAbstractSimplicialComplex.mem_orderedProd_of_subset_product σ.val.property
-    τ.val.property hsub ⟨_, mem_image_of_mem _ (staircaseVertex_mem_staircaseFlag hσ hτ hc 0)⟩
-    (isChain_image_ofLinearExtension_staircaseFlag (.of_nonempty (card_pos.1 (by omega)))
-      (.of_nonempty (card_pos.1 (by omega))) hσ hτ hc)
+  rw [← mem_toPreAbstractSimplicialComplex, orderedProdLex_toPreAbstractSimplicialComplex]
+  exact finsetCongr_staircaseFlag_mem_orderedProdLex_of_mem σ τ hc σ.val.property τ.val.property
 
 /-- The **staircase cell** of a `p`-cell `σ` of `K` and a `q`-cell `τ` of `L` along a
 `(p, q)`-shuffle `c`: the `(p + q)`-cell of `K.orderedProdLex L` whose vertex set is the staircase
@@ -107,6 +123,15 @@ theorem staircaseCell_val_val (σ : RealizationCell K p) (τ : RealizationCell L
         (staircaseFlag σ.card_finsetCongr_linearExtensionEquiv
           τ.card_finsetCongr_linearExtensionEquiv hc) :=
   (rfl)
+
+/-- The staircase cell of a `p`-cell `σ` of `K` whose vertex set lies in `M` and a `q`-cell `τ`
+of `L` whose vertex set lies in `M'` is a face of `M.orderedProdLex M'`. -/
+theorem staircaseCell_val_val_mem_orderedProdLex {M : PreAbstractSimplicialComplex α}
+    {M' : PreAbstractSimplicialComplex β} (σ : RealizationCell K p) (τ : RealizationCell L q)
+    (hc : #c = p) (hσM : σ.val.val ∈ M) (hτM : τ.val.val ∈ M') :
+    (σ.staircaseCell τ hc).val.val ∈ M.orderedProdLex M' := by
+  rw [staircaseCell_val_val]
+  exact finsetCongr_staircaseFlag_mem_orderedProdLex_of_mem σ τ hc hσM hτM
 
 /-- The `k`-th vertex of the staircase cell of `σ` and `τ` along `c` is the pair of the
 `staircaseFst c k`-th vertex of `σ` and the `staircaseSnd c k`-th vertex of `τ`. -/

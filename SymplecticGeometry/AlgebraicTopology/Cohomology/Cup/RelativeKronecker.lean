@@ -104,8 +104,9 @@ theorem homologyMap_shufflePair_singularRelativeCross (p q n : ℕ) (h : p + q =
   refine (congrArg (homologyMap ((TauCeti.ChainComplex.linearYonedaFunctor k P).map
       (shuffleSmallPair X Y A B R S).op) n)
     (homologyMap_cochainComplexMap_singularRelativeCup k (𝟙 (R ⊗ S)) μ (fst X Y ⁻¹' A)
-      (snd X Y ⁻¹' B) (isOpen_subtypeVal_preimage_preimage_fst_union hA)
-      (isOpen_subtypeVal_preimage_preimage_snd_union hB) p q n h _ _)).trans ?_
+      (snd X Y ⁻¹' B) (TopCat.quasiIso_cochainComplexMap_smallSingularSubcomplexPairToUnion _ k _
+        _ _ (isOpen_subtypeVal_preimage_preimage_fst_union hA)
+        (isOpen_subtypeVal_preimage_preimage_snd_union hB)) p q n h _ _)).trans ?_
   refine (TauCeti.ChainComplex.cup_precomp _ μ _ p q n h _ _).symm.trans ?_
   refine (TauCeti.ChainComplex.cup_naturality (shuffleAlexanderWhitneyPair X Y A B R S) μ _
     (𝟙 _) (TopPair.singularChainComplexMap

@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.Topology.Sheaves.Stalks
+public import TauCeti.Topology.Sheaves.Stalks.Pullback
 import Mathlib.CategoryTheory.Filtered.Final
 import SymplecticGeometry.CategoryTheory.Limits.Final
 
@@ -37,8 +38,9 @@ For a continuous map `f : X ⟶ Y` and a sheaf `F` on `Y`, Mathlib's sheaf pullb
 `TopCat.Sheaf.pullback` is the sheafification of the presheaf pullback, whose stalk at `x` is
 `F_{f x}` by Mathlib's `TopCat.Presheaf.stalkPullbackIso`. Sheafification does not change
 stalks (Tau Ceti's `TopCat.Presheaf.isIso_stalkFunctor_map_toSheafify`), so the stalk of the sheaf
-pullback at `x` is `F_{f x}` too. The file names that isomorphism and describes it on germs
-through the unit `F ⟶ f_* f^* F` of the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction`.
+pullback at `x` is `F_{f x}` too: Tau Ceti's `TopCat.Sheaf.stalkPullbackIso`, written in the
+direction `F_{f x} ≅ (f^* F)_x`. The file describes that isomorphism on germs through the unit
+`F ⟶ f_* f^* F` of the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction`.
 For any `f`, the morphism `f^* F ⟶ G` that this adjunction attaches to a morphism
 `g : F ⟶ f_* G` acts on the stalk at `x` as `g` acts on the stalk at `f x`, preceded by the
 isomorphism of stalks of the pullback and followed by Mathlib's comparison map
@@ -82,20 +84,18 @@ sheaves of abelian groups, and the proof follows it.
   `TopCat.Sheaf.pullbackPushforwardUnit_eq` through the presheaf adjunction and sheafification;
   morphisms out of `f^* F` are determined by their composites with it
   (`TopCat.Sheaf.pullback_hom_ext`).
-* `TopCat.Sheaf.stalkPullbackIso`: for any continuous map `f` and a sheaf `F` on `Y`, the
-  isomorphism `(f^* F)_x ≅ F_{f x}` for the sheaf pullback `TopCat.Sheaf.pullback`.
-* `TopCat.Sheaf.germ_stalkPullbackIso_inv`, `TopCat.Sheaf.germ_stalkPullbackIso_hom`: the
-  inverse sends the germ at `f x` of a section of `F` to the germ at `x` of its image under the
-  unit, and the isomorphism sends that germ back.
+* `TopCat.Sheaf.germ_stalkPullbackIso_hom`, `TopCat.Sheaf.germ_stalkPullbackIso_inv`: Tau Ceti's
+  `TopCat.Sheaf.stalkPullbackIso` sends the germ at `f x` of a section of `F` to the germ at `x`
+  of its image under the unit, and its inverse sends that germ back.
 * `TopCat.Sheaf.exists_map_pullbackPushforwardUnit_app_eq_map`: near each point, a section of
   `f^* F` agrees with the image under the unit of a section of `F`.
 * `TopCat.Sheaf.bijective_pullbackPushforwardUnit_app_comp_map`,
   `TopCat.Sheaf.isIso_pullbackPushforwardUnit_app_comp_map`: for an open `O` on which `f` is an
   open embedding and `W = f '' O`, the map `F(W) → (f^* F)(O)` given by the unit and restriction
-  is bijective, and an isomorphism; `TopCat.Sheaf.exists_germ_eq_stalkPullbackIso_hom` is its
+  is bijective, and an isomorphism; `TopCat.Sheaf.exists_germ_eq_stalkPullbackIso_inv` is its
   local step.
-* `TopCat.Sheaf.stalkPullbackIso_hom_naturality`: the isomorphism is natural in `F`, and
-  `TopCat.Sheaf.stalkPullbackIso_inv_naturality`: the same for its inverse.
+* `TopCat.Sheaf.stalkPullbackIso_inv_naturality`: the inverse of the isomorphism is natural in
+  `F`, and `TopCat.Sheaf.stalkPullbackIso_hom_naturality`: the same for the isomorphism.
 * `TopCat.Sheaf.stalkFunctor_map_homEquiv_symm_eq_stalkPushforward`: for any `f`, the stalk map at
   `x` of the transpose `f^* F ⟶ G` of `g : F ⟶ f_* G` is that of `g` at `f x`, followed by
   `TopCat.Presheaf.stalkPushforward`.
@@ -406,52 +406,40 @@ theorem pullbackPushforwardUnit_eq (f : X ⟶ Y) (F : Y.Sheaf A) :
   erw [hu]
   exact Category.assoc _ _ _
 
-/-- For a continuous map `f : X ⟶ Y`, a sheaf `F` on `Y` and a point `x` of `X`, the stalk of the
-sheaf pullback `f^* F` at `x` is isomorphic to the stalk of `F` at `f x`.
-
-Its inverse is Mathlib's `TopCat.Presheaf.stalkPullbackIso` for the presheaf pullback, followed
-by the stalk maps of the sheafification map, an isomorphism by Tau Ceti's
-`TopCat.Presheaf.isIso_stalkFunctor_map_toSheafify`, and of Mathlib's identification
-`TopCat.Sheaf.pullbackIso` of the sheafified presheaf pullback with `f^* F`. -/
-noncomputable def stalkPullbackIso (f : X ⟶ Y) (F : Y.Sheaf A) (x : X) :
-    ((pullback A f).obj F).presheaf.stalk x ≅ F.presheaf.stalk (f x) :=
-  (Presheaf.stalkPullbackIso A f F.presheaf x ≪≫
-    @asIso _ _ _ _ ((Presheaf.stalkFunctor A x).map (toSheafify _ _))
-      (Presheaf.isIso_stalkFunctor_map_toSheafify x ((Presheaf.pullback A f).obj F.presheaf)) ≪≫
-    (Presheaf.stalkFunctor A x).mapIso
-      ((sheafToPresheaf _ A).mapIso ((pullbackIso A f).app F).symm)).symm
-
-/-- The inverse of `stalkPullbackIso` sends the germ at `f x` of a section `s` of `F` over `U`
-to the germ at `x` of the image of `s` in `f^* F` over `f⁻¹ U` under the unit
-`F ⟶ f_* f^* F`. -/
-@[reassoc (attr := simp), elementwise (attr := simp)]
-theorem germ_stalkPullbackIso_inv (f : X ⟶ Y) (F : Y.Sheaf A) (x : X) (U : Opens Y)
-    (hx : f x ∈ U) :
-    F.presheaf.germ U (f x) hx ≫ (stalkPullbackIso f F x).inv =
-      (pullbackPushforwardUnit f F).app (op U) ≫
-        ((pullback A f).obj F).presheaf.germ ((Opens.map f).obj U) x (Opens.mem_map.2 hx) := by
-  rw [pullbackPushforwardUnit_eq]
-  simp only [stalkPullbackIso, ObjectProperty.ι_obj, Presheaf.stalkFunctor_obj,
-    Presheaf.stalkPullbackIso, Functor.comp_obj, Iso.trans_symm, Iso.symm_mk, Iso.trans_assoc,
-    Iso.trans_inv, Iso.symm_inv, asIso_hom, Functor.mapIso_hom, Category.assoc,
-    Presheaf.germ_stalkPullbackHom_assoc, Presheaf.pushforward_obj_obj, Functor.id_obj,
-    NatTrans.comp_app, Presheaf.pushforward_map_app]
-  rw [Presheaf.stalkFunctor_map_germ_assoc ((Opens.map f).obj U) x (Opens.mem_map.2 hx),
-    Presheaf.stalkFunctor_map_germ ((Opens.map f).obj U) x (Opens.mem_map.2 hx)]
-  -- the image of `(pullbackIso A f).app F` under `sheafToPresheaf`, by definition
-  rfl
-
-/-- `stalkPullbackIso` sends the germ at `x` of the image of a section `s` of `F` over `U` under
-the unit `F ⟶ f_* f^* F` to the germ of `s` at `f x`. The hypothesis is `x ∈ f⁻¹ U`, the one that
-the germ on the left uses, so that `simp` can read it off that germ. -/
+/-- Tau Ceti's `stalkPullbackIso`, from the stalk of `F` at `f x` to that of `f^* F` at `x`, sends
+the germ at `f x` of a section `s` of `F` over `U` to the germ at `x` of the image of `s` in
+`f^* F` over `f⁻¹ U` under the unit `F ⟶ f_* f^* F`. -/
 @[reassoc (attr := simp), elementwise (attr := simp)]
 theorem germ_stalkPullbackIso_hom (f : X ⟶ Y) (F : Y.Sheaf A) (x : X) (U : Opens Y)
+    (hx : f x ∈ U) :
+    F.presheaf.germ U (f x) hx ≫ (stalkPullbackIso _ f F x).hom =
+      (pullbackPushforwardUnit f F).app (op U) ≫
+        ((pullback A f).obj F).presheaf.germ ((Opens.map f).obj U) x (Opens.mem_map.2 hx) := by
+  rw [pullbackPushforwardUnit_eq, stalkPullbackIso_hom]
+  simp only [Category.assoc, Presheaf.germ_stalkPullbackHom_assoc, Presheaf.pushforward_obj_obj,
+    Functor.id_obj, NatTrans.comp_app, Presheaf.pushforward_map_app]
+  -- The germ lemma is applied to each map by name: `rw` does not find it in the goal, where the
+  -- maps are elaborated in the category of functors rather than of presheaves.
+  refine congrArg _ ?_
+  have h1 := Presheaf.stalkFunctor_map_germ (C := A) ((Opens.map f).obj U) x (Opens.mem_map.2 hx)
+    (CategoryTheory.toSheafify (Opens.grothendieckTopology X)
+      ((Presheaf.pullback A f).obj F.presheaf))
+  have h2 := Presheaf.stalkFunctor_map_germ (C := A) ((Opens.map f).obj U) x (Opens.mem_map.2 hx)
+    ((pullbackIso A f).inv.app F).hom
+  rw [reassoc_of% h1]
+  exact congrArg _ h2
+
+/-- The inverse of `stalkPullbackIso` sends the germ at `x` of the image of a section `s` of `F`
+over `U` under the unit `F ⟶ f_* f^* F` to the germ of `s` at `f x`. The hypothesis is
+`x ∈ f⁻¹ U`, the one that the germ on the left uses, so that `simp` can read it off that germ. -/
+@[reassoc (attr := simp), elementwise (attr := simp)]
+theorem germ_stalkPullbackIso_inv (f : X ⟶ Y) (F : Y.Sheaf A) (x : X) (U : Opens Y)
     (hx : x ∈ (Opens.map f).obj U) :
     (pullbackPushforwardUnit f F).app (op U) ≫
         ((pullback A f).obj F).presheaf.germ ((Opens.map f).obj U) x hx ≫
-          (stalkPullbackIso f F x).hom =
+          (stalkPullbackIso _ f F x).inv =
       F.presheaf.germ U (f x) (Opens.mem_map.1 hx) := by
-  rw [← germ_stalkPullbackIso_inv_assoc, Iso.inv_hom_id, Category.comp_id]
+  rw [← germ_stalkPullbackIso_hom_assoc, Iso.hom_inv_id, Category.comp_id]
 
 /-- A section `t` of `f^* F` over an open set `U` of `X` is, near each point `x` of `U`, the image
 of a section of `F` under the unit `F ⟶ f_* f^* F`: there are an open set `W₀` of `Y`, a section
@@ -466,18 +454,18 @@ theorem exists_map_pullbackPushforwardUnit_app_eq_map (f : X ⟶ Y) (F : Y.Sheaf
       ((pullback A f).obj F).presheaf.map iW.op ((pullbackPushforwardUnit f F).app (op W₀) s₀) =
         ((pullback A f).obj F).presheaf.map iU.op t := by
   obtain ⟨W₀, hxW₀, s₀, hs₀⟩ := F.presheaf.exists_germ_eq
-    ((stalkPullbackIso f F x).hom (((pullback A f).obj F).presheaf.germ U x hx t))
+    ((stalkPullbackIso _ f F x).inv (((pullback A f).obj F).presheaf.germ U x hx t))
   have hgerm : ((pullback A f).obj F).presheaf.germ ((Opens.map f).obj W₀) x hxW₀
       ((pullbackPushforwardUnit f F).app (op W₀) s₀) =
         ((pullback A f).obj F).presheaf.germ U x hx t := by
-    apply (ConcreteCategory.bijective_of_isIso (stalkPullbackIso f F x).hom).injective
-    exact (germ_stalkPullbackIso_hom_apply f F x W₀ hxW₀ s₀).trans hs₀
+    apply (ConcreteCategory.bijective_of_isIso (stalkPullbackIso _ f F x).inv).injective
+    exact (germ_stalkPullbackIso_inv_apply f F x W₀ hxW₀ s₀).trans hs₀
   obtain ⟨N, hxN, iW, iU, hN⟩ := ((pullback A f).obj F).presheaf.germ_eq x _ hx _ _ hgerm
   exact ⟨W₀, s₀, N, hxN, iW, iU, hN⟩
 
 /-- Let `O` be an open set of `X` and `W` an open set of `Y` contained in `f '' O`. For
 `i : O ⟶ f⁻¹ W`, the unit `F ⟶ f_* f^* F` on sections over `W`, followed by the restriction from
-`f⁻¹ W` to `O`, is injective: by `germ_stalkPullbackIso_hom`, the germ at `x ∈ O` of the image of
+`f⁻¹ W` to `O`, is injective: by `germ_stalkPullbackIso_inv`, the germ at `x ∈ O` of the image of
 a section `s` determines the germ of `s` at `f x`, and every point of `W` is such an `f x`. -/
 theorem injective_pullbackPushforwardUnit_app_comp_map {f : X ⟶ Y} (F : Y.Sheaf A)
     {O : Opens X} {W : Opens Y} (hW : (W : Set Y) ⊆ f '' O) (i : O ⟶ (Opens.map f).obj W) :
@@ -487,8 +475,8 @@ theorem injective_pullbackPushforwardUnit_app_comp_map {f : X ⟶ Y} (F : Y.Shea
   refine Presheaf.section_ext F W s t fun y hy ↦ ?_
   obtain ⟨x, hx, rfl⟩ := hW hy
   simp only [ConcreteCategory.comp_apply] at h
-  rw [← germ_stalkPullbackIso_hom_apply f F x W (i.le hx) s,
-    ← germ_stalkPullbackIso_hom_apply f F x W (i.le hx) t, ← Presheaf.germ_res_apply _ i x hx,
+  rw [← germ_stalkPullbackIso_inv_apply f F x W (i.le hx) s,
+    ← germ_stalkPullbackIso_inv_apply f F x W (i.le hx) t, ← Presheaf.germ_res_apply _ i x hx,
     ← Presheaf.germ_res_apply _ i x hx, h]
 
 /-- For a surjective `f`, the unit `F ⟶ f_* f^* F` is injective on sections: this is
@@ -506,14 +494,14 @@ theorem pullbackPushforwardUnit_app_injective {f : X ⟶ Y} (hf : Function.Surje
 /-- Let `O` be an open set of `X` on which `f` is an open embedding, and `t` a section of `f^* F`
 over `O`. For a point `x` of `O`, there is an open neighbourhood `V ⊆ f '' O` of `f x` and a
 section `s` of `F` over `V` whose germ at every point `f x'` of `V` with `x' ∈ O` is the image
-under `stalkPullbackIso` of the germ of `t` at `x'`. -/
-theorem exists_germ_eq_stalkPullbackIso_hom {f : X ⟶ Y} (F : Y.Sheaf A) {O : Opens X}
+under the inverse of `stalkPullbackIso` of the germ of `t` at `x'`. -/
+theorem exists_germ_eq_stalkPullbackIso_inv {f : X ⟶ Y} (F : Y.Sheaf A) {O : Opens X}
     (hf : IsOpenEmbedding (f ∘ ((↑) : O → X)))
     (t : ToType (((pullback A f).obj F).presheaf.obj (op O))) (x : X) (hx : x ∈ O) :
     ∃ (V : Opens Y) (_ : f x ∈ V) (_ : (V : Set Y) ⊆ f '' O)
       (s : ToType (F.presheaf.obj (op V))),
       ∀ x' (hx' : x' ∈ O) (hV : f x' ∈ V), F.presheaf.germ V (f x') hV s =
-        (stalkPullbackIso f F x').hom (((pullback A f).obj F).presheaf.germ O x' hx' t) := by
+        (stalkPullbackIso _ f F x').inv (((pullback A f).obj F).presheaf.germ O x' hx' t) := by
   have hinj : Set.InjOn f O := Set.injOn_iff_injective.2 hf.injective
   obtain ⟨W₀, s₀, N, hxN, iW, iU, hN⟩ :=
     exists_map_pullbackPushforwardUnit_app_eq_map f F t x hx
@@ -530,7 +518,7 @@ theorem exists_germ_eq_stalkPullbackIso_hom {f : X ⟶ Y} (F : Y.Sheaf A) {O : O
   -- destructure a copy of `hV`: the germ over `V` in the goal refers to `hV` itself
   obtain ⟨n, hn, hnx'⟩ := id hV
   obtain rfl := hinj (iU.le hn) hx' hnx'
-  rw [Presheaf.germ_res_apply, ← germ_stalkPullbackIso_hom_apply f F n W₀ (iW.le hn),
+  rw [Presheaf.germ_res_apply, ← germ_stalkPullbackIso_inv_apply f F n W₀ (iW.le hn),
     ← Presheaf.germ_res_apply ((pullback A f).obj F).presheaf iW n hn, hN,
     Presheaf.germ_res_apply]
 
@@ -556,18 +544,18 @@ theorem bijective_pullbackPushforwardUnit_app_comp_map {f : X ⟶ Y} (F : Y.Shea
     exact ⟨x, hx, rfl⟩
   -- the germ at `x ∈ O` of the image of `s` determines the germ of `s` at `f x`
   have key (s : ToType (F.presheaf.obj (op W))) (x : X) (hx : x ∈ O) :
-      (stalkPullbackIso f F x).hom (P.presheaf.germ O x hx
+      (stalkPullbackIso _ f F x).inv (P.presheaf.germ O x hx
         (P.presheaf.map i.op ((pullbackPushforwardUnit f F).app (op W) s))) =
         F.presheaf.germ W (f x) (i.le hx) s := by
-    rw [Presheaf.germ_res_apply, germ_stalkPullbackIso_hom_apply]
+    rw [Presheaf.germ_res_apply, germ_stalkPullbackIso_inv_apply]
   refine ⟨injective_pullbackPushforwardUnit_app_comp_map F hW.subset i, fun t ↦ ?_⟩
   let Good (V : Opens Y) (s : ToType (F.presheaf.obj (op V))) : Prop :=
     ∀ x (hx : x ∈ O) (hV : f x ∈ V),
-      F.presheaf.germ V (f x) hV s = (stalkPullbackIso f F x).hom (P.presheaf.germ O x hx t)
+      F.presheaf.germ V (f x) hV s = (stalkPullbackIso _ f F x).inv (P.presheaf.germ O x hx t)
   have hloc (y : W) : ∃ (V : Opens Y) (_ : (y : Y) ∈ V) (_ : V ⟶ W)
       (s : ToType (F.presheaf.obj (op V))), Good V s := by
     obtain ⟨x, hx, hxy⟩ := hmem y.property
-    obtain ⟨V, hxV, hVO, s, hs⟩ := exists_germ_eq_stalkPullbackIso_hom F hf t x hx
+    obtain ⟨V, hxV, hVO, s, hs⟩ := exists_germ_eq_stalkPullbackIso_inv F hf t x hx
     exact ⟨V, hxy ▸ hxV, homOfLE (hVO.trans hW.symm.subset), s, hs⟩
   choose V hyV iVW sf hsf using hloc
   have hcover : W ≤ iSup V := fun y hy ↦ Opens.mem_iSup.2 ⟨⟨y, hy⟩, hyV _⟩
@@ -578,7 +566,7 @@ theorem bijective_pullbackPushforwardUnit_app_comp_map {f : X ⟶ Y} (F : Y.Shea
     rw [Presheaf.germ_res_apply, Presheaf.germ_res_apply, hsf a x hx, hsf b x hx]
   obtain ⟨s, hs, -⟩ := F.existsUnique_gluing' V W iVW hcover sf hcompat
   refine ⟨s, Presheaf.section_ext P O _ _ fun x hx ↦ ?_⟩
-  apply (ConcreteCategory.bijective_of_isIso (stalkPullbackIso f F x).hom).injective
+  apply (ConcreteCategory.bijective_of_isIso (stalkPullbackIso _ f F x).inv).injective
   obtain ⟨a, ha⟩ := Opens.mem_iSup.1 (hcover (i.le hx))
   rw [ConcreteCategory.comp_apply, key s x hx, ← hsf a x hx ha, ← hs a,
     Presheaf.germ_res_apply]
@@ -594,59 +582,58 @@ theorem isIso_pullbackPushforwardUnit_app_comp_map {f : X ⟶ Y} (F : Y.Sheaf A)
   (ConcreteCategory.isIso_iff_bijective _).2
     (bijective_pullbackPushforwardUnit_app_comp_map F hf hW i)
 
-/-- `stalkPullbackIso` is natural in the sheaf, written with its inverse: for a morphism
-`α : F ⟶ G` of sheaves on `Y`, the map on stalks at `f x` induced by `α`, followed by the inverse
-of `stalkPullbackIso` for `G`, is the inverse of `stalkPullbackIso` for `F`, followed by the map
-on stalks at `x` induced by `f^* α`. -/
-@[reassoc]
-theorem stalkPullbackIso_inv_naturality (f : X ⟶ Y) {F G : Y.Sheaf A} (α : F ⟶ G) (x : X) :
-    (Presheaf.stalkFunctor A (f x)).map α.hom ≫ (stalkPullbackIso f G x).inv =
-      (stalkPullbackIso f F x).inv ≫
-        (Presheaf.stalkFunctor A x).map ((pullback A f).map α).hom := by
-  refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
-  rw [Presheaf.stalkFunctor_map_germ_assoc, germ_stalkPullbackIso_inv_assoc,
-    germ_stalkPullbackIso_inv, Presheaf.stalkFunctor_map_germ,
-    pullbackPushforwardUnit_naturality_app_assoc]
-
-/-- `stalkPullbackIso` is natural in the sheaf: for a morphism `α : F ⟶ G` of sheaves on `Y`, it
-intertwines the map on stalks at `x` induced by `f^* α` with the map on stalks at `f x` induced
-by `α`. -/
+/-- `stalkPullbackIso` is natural in the sheaf: for a morphism `α : F ⟶ G` of sheaves on `Y`,
+the map on stalks at `f x` induced by `α`, followed by `stalkPullbackIso` for `G`, is
+`stalkPullbackIso` for `F`, followed by the map on stalks at `x` induced by `f^* α`. -/
 @[reassoc]
 theorem stalkPullbackIso_hom_naturality (f : X ⟶ Y) {F G : Y.Sheaf A} (α : F ⟶ G) (x : X) :
-    (Presheaf.stalkFunctor A x).map ((pullback A f).map α).hom ≫ (stalkPullbackIso f G x).hom =
-      (stalkPullbackIso f F x).hom ≫ (Presheaf.stalkFunctor A (f x)).map α.hom := by
-  rw [← cancel_epi (stalkPullbackIso f F x).inv, Iso.inv_hom_id_assoc,
-    ← stalkPullbackIso_inv_naturality_assoc, Iso.inv_hom_id, Category.comp_id]
+    (Presheaf.stalkFunctor A (f x)).map α.hom ≫ (stalkPullbackIso _ f G x).hom =
+      (stalkPullbackIso _ f F x).hom ≫
+        (Presheaf.stalkFunctor A x).map ((pullback A f).map α).hom := by
+  refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
+  rw [Presheaf.stalkFunctor_map_germ_assoc, germ_stalkPullbackIso_hom_assoc,
+    germ_stalkPullbackIso_hom, Presheaf.stalkFunctor_map_germ,
+    pullbackPushforwardUnit_naturality_app_assoc]
+
+/-- The inverse of `stalkPullbackIso` is natural in the sheaf: for a morphism `α : F ⟶ G` of
+sheaves on `Y`, it intertwines the map on stalks at `x` induced by `f^* α` with the map on
+stalks at `f x` induced by `α`. -/
+@[reassoc]
+theorem stalkPullbackIso_inv_naturality (f : X ⟶ Y) {F G : Y.Sheaf A} (α : F ⟶ G) (x : X) :
+    (Presheaf.stalkFunctor A x).map ((pullback A f).map α).hom ≫ (stalkPullbackIso _ f G x).inv =
+      (stalkPullbackIso _ f F x).inv ≫ (Presheaf.stalkFunctor A (f x)).map α.hom := by
+  rw [← cancel_epi (stalkPullbackIso _ f F x).hom, Iso.hom_inv_id_assoc,
+    ← stalkPullbackIso_hom_naturality_assoc, Iso.hom_inv_id, Category.comp_id]
 
 /-- For a continuous map `f : X ⟶ Y`, the morphism `f^* F ⟶ G` that the adjunction
 `TopCat.Sheaf.pullbackPushforwardAdjunction` attaches to a morphism `g : F ⟶ f_* G` acts on the
-stalks at `x` as `stalkPullbackIso`, then the map of `g` on the stalks at `f x`, then Mathlib's
-comparison map `TopCat.Presheaf.stalkPushforward` from the stalk of `f_* G` at `f x` to the
-stalk of `G` at `x`. -/
+stalks at `x` as the inverse of `stalkPullbackIso`, then the map of `g` on the stalks at `f x`,
+then Mathlib's comparison map `TopCat.Presheaf.stalkPushforward` from the stalk of `f_* G` at
+`f x` to the stalk of `G` at `x`. -/
 @[reassoc]
 theorem stalkFunctor_map_homEquiv_symm_eq_stalkPushforward (f : X ⟶ Y) {F : Y.Sheaf A}
     {G : X.Sheaf A} (g : F ⟶ (pushforward A f).obj G) (x : X) :
     (Presheaf.stalkFunctor A x).map
         (((pullbackPushforwardAdjunction A f).homEquiv F G).symm g).hom =
-      (stalkPullbackIso f F x).hom ≫ (Presheaf.stalkFunctor A (f x)).map g.hom ≫
+      (stalkPullbackIso _ f F x).inv ≫ (Presheaf.stalkFunctor A (f x)).map g.hom ≫
         G.presheaf.stalkPushforward A f x := by
-  rw [← cancel_epi (stalkPullbackIso f F x).inv, Iso.inv_hom_id_assoc]
+  rw [← cancel_epi (stalkPullbackIso _ f F x).hom, Iso.hom_inv_id_assoc]
   refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
-  rw [germ_stalkPullbackIso_inv_assoc, Presheaf.stalkFunctor_map_germ,
+  rw [germ_stalkPullbackIso_hom_assoc, Presheaf.stalkFunctor_map_germ,
     pullbackPushforwardUnit_app_comp_homEquiv_symm_app_assoc]
   refine Eq.trans ?_ (Presheaf.stalkFunctor_map_germ_assoc _ _ _ _ _).symm
   exact whisker_eq _ (Presheaf.stalkPushforward_germ A f G.presheaf U x hx).symm
 
 /-- For an inducing map `f : X ⟶ Y`, the morphism `f^* F ⟶ G` that the adjunction
 `TopCat.Sheaf.pullbackPushforwardAdjunction` attaches to a morphism `g : F ⟶ f_* G` acts on the
-stalks at `x` as `g` does on the stalks at `f x`: through `stalkPullbackIso` on the source and
-`TopCat.Presheaf.stalkPushforwardIso` on the target. -/
+stalks at `x` as `g` does on the stalks at `f x`: through the inverse of `stalkPullbackIso` on the
+source and `TopCat.Presheaf.stalkPushforwardIso` on the target. -/
 @[reassoc]
 theorem stalkFunctor_map_homEquiv_symm {f : X ⟶ Y} (hf : IsInducing f) {F : Y.Sheaf A}
     {G : X.Sheaf A} (g : F ⟶ (pushforward A f).obj G) (x : X) :
     (Presheaf.stalkFunctor A x).map
         (((pullbackPushforwardAdjunction A f).homEquiv F G).symm g).hom =
-      (stalkPullbackIso f F x).hom ≫ (Presheaf.stalkFunctor A (f x)).map g.hom ≫
+      (stalkPullbackIso _ f F x).inv ≫ (Presheaf.stalkFunctor A (f x)).map g.hom ≫
         (Presheaf.stalkPushforwardIso hf G.presheaf x).hom := by
   rw [stalkFunctor_map_homEquiv_symm_eq_stalkPushforward, Presheaf.stalkPushforwardIso_hom]
 

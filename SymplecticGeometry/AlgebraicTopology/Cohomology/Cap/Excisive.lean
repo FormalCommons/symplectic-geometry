@@ -320,7 +320,9 @@ theorem singularRelativeCap_comp_singularKronecker (u : T ⟶ R ⊗ S) (U V : Se
     singularRelativeCap k u (λ_ S).hom U V hU hV p q n h a ≫
         (TopPair.ofSubset V).singularKronecker k q c =
       (TopPair.ofSubset (U ∪ V)).singularKronecker k n
-        (singularRelativeCup k u (λ_ N).hom U V hU hV p q n h a c) := by
+        (singularRelativeCup k u (λ_ N).hom U V
+          (TopCat.quasiIso_cochainComplexMap_smallSingularSubcomplexPairToUnion _ k _ U V hU hV)
+          p q n h a c) := by
   have := isIso_homologyMap_smallSingularSubcomplexPairToUnion U V T hU hV n
   rw [← cancel_epi (SSetPair.homologyMap (smallSingularSubcomplexPairToUnion U V) T n),
     homologyMap_smallSingularSubcomplexPairToUnion_singularRelativeCap_assoc]

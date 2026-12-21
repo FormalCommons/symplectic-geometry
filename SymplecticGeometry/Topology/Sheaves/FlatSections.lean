@@ -24,7 +24,7 @@ public import SymplecticGeometry.AlgebraicTopology.LocalCoefficient.Pullback
 import SymplecticGeometry.Topology.LocallyConstant.Joined
 import SymplecticGeometry.Topology.Path
 import TauCeti.AlgebraicTopology.SemilocallySimplyConnected.On
-import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Corners
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Corners.Basic
 
 /-!
 # The sheaf of flat sections of a local system

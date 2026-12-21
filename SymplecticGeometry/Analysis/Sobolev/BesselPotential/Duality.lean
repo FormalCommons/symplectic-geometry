@@ -8,6 +8,7 @@ module
 public import TauCeti.Analysis.Sobolev.BesselPotential.Duality
 import TauCeti.MeasureTheory.Function.Lp.Norm
 import TauCeti.Analysis.Sobolev.BesselPotential.Postcomp
+import TauCeti.MeasureTheory.VectorMeasure.RadonNikodymProperty.SeparableDual
 
 /-!
 # Tempered distributions that are bounded functionals on `H^s`
@@ -60,14 +61,16 @@ theorem exists_toDistr_eq_and_norm_le {s C : ℝ} (hC : 0 ≤ C) {u : 𝓢'(E, �
   have hΛ (ψ : 𝓢(E, ℂ)) : Λ (toBesselPotentialSpaceCLM s 2 ψ) = u ψ :=
     LinearMap.extendOfNorm_eq hdense ⟨C, hu⟩ ψ
   -- Represent `Λ` in `H^{-s}(E, ℂ⋆)`, and evaluate pointwise at `1`.
+  have hF : TauCeti.HasRNPWith (StrongDual ℂ ℂ) (volume : Measure E) :=
+    volume.hasRNPWith_strongDual_of_separable
   set w :=
-    (dualEquiv (E := E) (F := ℂ) s 2 2 ENNReal.ofNat_ne_top).symm Λ
+    (dualEquiv (E := E) (F := ℂ) s 2 2 ENNReal.ofNat_ne_top hF).symm Λ
   let T : StrongDual ℂ ℂ →L[ℂ] ℂ := ContinuousLinearMap.apply ℂ ℂ 1
   refine ⟨postcomp E (-s) 2 T w, ?_, ?_⟩
   · ext ψ
     rw [toDistr_apply_eq_besselPotentialPairing 2,
       ContinuousLinearMap.besselPotentialPairing_apply, ← hΛ,
-      ← (dualEquiv s 2 2 ENNReal.ofNat_ne_top).apply_symm_apply Λ,
+      ← (dualEquiv s 2 2 ENNReal.ofNat_ne_top hF).apply_symm_apply Λ,
       dualEquiv_apply_eq_integral, neg_neg, toLp_postcomp]
     refine integral_congr_ae ?_
     filter_upwards [T.coeFn_compLp w.toLp] with x hx
