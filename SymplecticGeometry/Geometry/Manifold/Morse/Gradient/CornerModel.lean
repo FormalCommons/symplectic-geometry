@@ -103,7 +103,10 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
   with a positive parameter is not;
   `SymplecticGeometry.BoxChainData.notMem_unstableSet_of_mem_stableSet_of_mem_paramChains`: nor
   is any box with a positive parameter, when the flow is read in the boxes, each box is read
-  injectively and its entrance disc misses the critical point.
+  injectively and its entrance disc misses the critical point;
+  `BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_paramChains`,
+  `BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_paramChains_last`:
+  so a parameter in `[0, 1]` vanishes exactly when its box is broken.
 * `SymplecticGeometry.BoxChainData.eq_of_mem_paramChains`: a chain with box parameters is
   determined by its first point, its parameters and its exit points at the boxes with
   parameter `0`.
@@ -894,6 +897,37 @@ theorem notMem_unstableSet_of_mem_stableSet_of_mem_closedParamChains {I : Set �
   exact ne_of_mem_boxGluingPairs hΦ hΦs hρ₀r (singleton_subset_iff.2 hlog) hΓ hη hy
     _ _ (by simp only at hw0 hz0; rw [hw0, hz0])
 
+/-- **Off the face, a piece of a box is not broken.** Suppose that each `Φ j` reads the negative
+gradient flow forward in box `j` (`BoxChainData.ReadsFlow`), that box `j` reads its box of radius
+`r j` injectively, and that the entrance disc `γ'` maps the ball of radius `ρ₀ j ≤ r j` into the
+box and misses the critical point: `γ' 0 ≠ 0`. Then for a piece `q` of box `j` along `γ'` with
+free exit and parameter `s ∈ (0, 1]`, if the entrance point of `q` lies in the stable set of
+`c (j + 1)`, its exit point does not lie in the unstable set. -/
+theorem notMem_unstableSet_of_mem_stableSet_of_mem_boxPieces (hΦ : D.ReadsFlow) {j : ℕ}
+    {γ' : (D.B j).unstable → (D.B j).stable} {s : ℝ} {q : M × M}
+    (hq : q ∈ D.boxPieces j γ' univ s) (hs : s ∈ Ioc 0 1)
+    (hread : InjOn (D.B j).read
+      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j)))
+    (hρ₀r : D.ρ₀ j ≤ D.r j) (hγ' : MapsTo γ' (closedBall 0 (D.ρ₀ j)) (closedBall 0 (D.r j)))
+    (hγ'0 : γ' 0 ≠ 0) (hq₁ : q.1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1))) :
+    q.2 ∉ (negGradientFlow g hf).unstableSet (D.c (j + 1)) := by
+  intro hu
+  rw [D.boxPieces_of_pos hs.1] at hq
+  have hlog : 0 ≤ -Real.log s := neg_nonneg.2 (Real.log_nonpos hs.1.le hs.2)
+  -- The exit point is the image of the entrance point under the flow, so the entrance point lies
+  -- in the unstable set too, and is the critical point, which box `j` reads as `0`.
+  rw [D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hlog hq,
+    Flow.apply_mem_unstableSet_iff] at hu
+  have hc := eq_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf ⟨hu, hq₁⟩
+  obtain ⟨w, hw, -, -, hxq⟩ := D.mem_segmentPieces.1 hq
+  rw [hxq] at hc
+  replace hc := hc.trans (D.B j).read_zero.symm
+  have hr : 0 ≤ D.r j := (nonempty_closedBall.1 ⟨w, hw⟩).trans hρ₀r
+  have h0 := hread ⟨hγ' hw, closedBall_subset_closedBall hρ₀r hw⟩
+    ⟨mem_closedBall_self hr, mem_closedBall_self hr⟩ hc
+  have hw0 : w = 0 := congrArg Prod.snd h0
+  exact hγ'0 (hw0 ▸ congrArg Prod.fst h0)
+
 /-- **Off the face, a piece of any box is not broken.** Suppose that each `Φ j` reads the
 negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`), that box `j` reads its box
 of radius `r j` injectively, and that the entrance disc `γ'` that `Γ j` gives for the chain
@@ -913,24 +947,90 @@ theorem notMem_unstableSet_of_mem_stableSet_of_mem_paramChains (hΦ : D.ReadsFlo
     (hΓ0 : Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
       (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j) 0 ≠ 0)
     (hs : (x.2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1))) :
-    (x.2.2 j).2 ∉ (negGradientFlow g hf).unstableSet (D.c (j + 1)) := by
-  intro hu
-  have hq := (D.mem_pieceChains_iff.1 hx j).2.1
-  rw [D.boxPieces_of_pos hj.1] at hq
-  have hlog : 0 ≤ -Real.log (x.2.1 j) := neg_nonneg.2 (Real.log_nonpos hj.1.le hj.2)
-  -- The exit point is the image of the entrance point under the flow, so the entrance point lies
-  -- in the unstable set too, and is the critical point, which box `j` reads as `0`.
-  rw [D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hlog hq,
-    Flow.apply_mem_unstableSet_iff] at hu
-  have hc := eq_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf ⟨hu, hs⟩
-  obtain ⟨w, hw, -, -, hxq⟩ := D.mem_segmentPieces.1 hq
-  rw [hxq] at hc
-  replace hc := hc.trans (D.B j).read_zero.symm
-  have hr : 0 ≤ D.r j := (nonempty_closedBall.1 ⟨w, hw⟩).trans hρ₀r
-  have h0 := hread ⟨hΓ hw, closedBall_subset_closedBall hρ₀r hw⟩
-    ⟨mem_closedBall_self hr, mem_closedBall_self hr⟩ hc
-  have hw0 : w = 0 := congrArg Prod.snd h0
-  exact hΓ0 (hw0 ▸ congrArg Prod.fst h0)
+    (x.2.2 j).2 ∉ (negGradientFlow g hf).unstableSet (D.c (j + 1)) :=
+  D.notMem_unstableSet_of_mem_stableSet_of_mem_boxPieces hΦ (D.mem_pieceChains_iff.1 hx j).2.1 hj
+    hread hρ₀r hΓ hΓ0 hs
+
+/-- **The face of a box, exactly.** Suppose that each `Φ j` reads the negative gradient flow
+forward in box `j` (`BoxChainData.ReadsFlow`), that the points that box `j` reads in its box of
+radius `r j` on the stable factor lie in the stable set of `c (j + 1)` and those on the unstable
+factor in its unstable set, that box `j` reads this box injectively, and that the entrance disc
+`γ'` maps the closed ball of radius `0 ≤ ρ₀ j ≤ r j` into the box and misses the critical point:
+`γ' 0 ≠ 0`. Then for a piece `q` of box `j` along `γ'` with free exit and parameter `s ∈ [0, 1]`,
+`s = 0` exactly when `q` is broken at `c (j + 1)`: its entrance point lies in the stable set and
+its exit point in the unstable set of `c (j + 1)`. -/
+theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_boxPieces (hΦ : D.ReadsFlow)
+    {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable} {s : ℝ} {q : M × M}
+    (hq : q ∈ D.boxPieces j γ' univ s) (hs : s ∈ Icc 0 1)
+    (hS : ∀ y : (D.B j).stable, ‖y‖ ≤ D.r j →
+      (D.B j).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)))
+    (hU : ∀ y : (D.B j).unstable, ‖y‖ ≤ D.r j →
+      (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
+    (hread : InjOn (D.B j).read
+      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j)))
+    (hρ₀ : 0 ≤ D.ρ₀ j) (hρ₀r : D.ρ₀ j ≤ D.r j)
+    (hγ' : MapsTo γ' (closedBall 0 (D.ρ₀ j)) (closedBall 0 (D.r j))) (hγ'0 : γ' 0 ≠ 0) :
+    s = 0 ↔ q.1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
+      q.2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) := by
+  rcases hs.1.eq_or_lt with h0 | hpos
+  · -- A vanishing parameter: the piece is a broken pair.
+    rw [D.boxPieces_of_nonpos h0.ge] at hq
+    obtain ⟨y, hy, -, rfl⟩ := hq
+    exact iff_of_true h0.symm ⟨hS _ (mem_closedBall_zero_iff.1 (hγ' (mem_closedBall_self hρ₀))),
+      hU _ (mem_closedBall_zero_iff.1 hy)⟩
+  · -- A positive parameter: the piece is an orbit segment that does not break.
+    exact iff_of_false hpos.ne' fun ⟨hs₁, hu⟩ ↦
+      D.notMem_unstableSet_of_mem_stableSet_of_mem_boxPieces hΦ hq ⟨hpos, hs.2⟩ hread hρ₀r hγ'
+        hγ'0 hs₁ hu
+
+/-- **The face of a box in a chain, exactly.** Under the hypotheses of
+`BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_boxPieces` at box `j`, for
+the entrance disc that `Γ j` gives for the chain through the first `j` boxes: in a chain with box
+parameters whose parameter `τ j` lies in `[0, 1]`, `τ j = 0` exactly when the piece of box `j` is
+broken at `c (j + 1)`. -/
+theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_paramChains (hΦ : D.ReadsFlow)
+    {I : Set ℝ} {k : ℕ} {x : M × (Fin k → ℝ) × (Fin k → M × M)} (hx : x ∈ D.paramChains Γ I k)
+    {j : Fin k} (hj : x.2.1 j ∈ Icc 0 1)
+    (hS : ∀ y : (D.B j).stable, ‖y‖ ≤ D.r j →
+      (D.B j).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)))
+    (hU : ∀ y : (D.B j).unstable, ‖y‖ ≤ D.r j →
+      (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
+    (hread : InjOn (D.B j).read
+      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j)))
+    (hρ₀ : 0 ≤ D.ρ₀ j) (hρ₀r : D.ρ₀ j ≤ D.r j)
+    (hΓ : MapsTo (Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
+      (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j))
+      (closedBall 0 (D.ρ₀ j)) (closedBall 0 (D.r j)))
+    (hΓ0 : Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
+      (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j) 0 ≠ 0) :
+    x.2.1 j = 0 ↔ (x.2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
+      (x.2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) :=
+  D.eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_boxPieces hΦ
+    (D.mem_pieceChains_iff.1 hx j).2.1 hj hS hU hread hρ₀ hρ₀r hΓ hΓ0
+
+/-- **The face of the last box of a chain, exactly.** Under the hypotheses of
+`BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_boxPieces` at box `k`, for
+the entrance disc that `Γ k` gives for the chain through the first `k` boxes: in a chain with box
+parameters through `k + 1` boxes whose last parameter lies in `[0, 1]`, this parameter vanishes
+exactly when the piece of the last box `k` is broken at `c (k + 1)`. -/
+theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_paramChains_last (hΦ : D.ReadsFlow)
+    {I : Set ℝ} {k : ℕ} {x : M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)}
+    (hx : x ∈ D.paramChains Γ I (k + 1)) (hk : x.2.1 (Fin.last k) ∈ Icc 0 1)
+    (hS : ∀ y : (D.B k).stable, ‖y‖ ≤ D.r k →
+      (D.B k).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (k + 1)))
+    (hU : ∀ y : (D.B k).unstable, ‖y‖ ≤ D.r k →
+      (D.B k).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (k + 1)))
+    (hread : InjOn (D.B k).read
+      (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k)))
+    (hρ₀ : 0 ≤ D.ρ₀ k) (hρ₀r : D.ρ₀ k ≤ D.r k)
+    (hΓ : MapsTo (Γ k x.1 (Fin.init x.2.1) (Fin.init x.2.2) (x.2.1 (Fin.last k)))
+      (closedBall 0 (D.ρ₀ k)) (closedBall 0 (D.r k)))
+    (hΓ0 : Γ k x.1 (Fin.init x.2.1) (Fin.init x.2.2) (x.2.1 (Fin.last k)) 0 ≠ 0) :
+    x.2.1 (Fin.last k) = 0 ↔
+      (x.2.2 (Fin.last k)).1 ∈ (negGradientFlow g hf).stableSet (D.c (k + 1)) ∧
+        (x.2.2 (Fin.last k)).2 ∈ (negGradientFlow g hf).unstableSet (D.c (k + 1)) :=
+  D.eq_zero_iff_mem_stableSet_and_mem_unstableSet_of_mem_boxPieces hΦ
+    (D.mem_pieceChains_succ.1 hx).2.2.1 hk hS hU hread hρ₀ hρ₀r hΓ hΓ0
 
 /-- **A chain with box parameters is determined by its first point, its parameters and its
 broken exits.** If each `Φ j` reads the negative gradient flow forward in box `j`
