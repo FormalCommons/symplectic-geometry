@@ -18,6 +18,8 @@ Supplements to `Mathlib/Data/Set/Prod.lean`.
   injective on `T ×ˢ A` exactly when every slice `g (q, ·)` with `q ∈ T` is injective on `A`.
 * `Set.preimage_fst_compl_singleton_subset_compl_singleton`: the points whose first coordinate
   differs from `x` lie in the complement of `(x, y)`.
+* `Set.preimage_prodMap_prod_subset`: if `f ⁻¹' s' ⊆ s` and `g ⁻¹' t' ⊆ t`, then
+  `Prod.map f g ⁻¹' (s' ×ˢ t') ⊆ s ×ˢ t`.
 * `Set.preimage_prodMap_singleton_subset`: if `f ⁻¹' {x'} ⊆ {x}` and `g ⁻¹' {y'} ⊆ {y}`, then
   `Prod.map f g ⁻¹' {(x', y')} ⊆ {(x, y)}`.
 -/
@@ -41,12 +43,20 @@ theorem preimage_fst_compl_singleton_subset_compl_singleton {α β : Type*} (x :
     Prod.fst ⁻¹' ({x}ᶜ : Set α) ⊆ ({(x, y)}ᶜ : Set (α × β)) :=
   fun _ hp h ↦ hp (congrArg Prod.fst h)
 
+/-- If the preimages of `s'` under `f` and of `t'` under `g` lie in `s` and `t`, then the
+preimage of `s' ×ˢ t'` under `Prod.map f g` lies in `s ×ˢ t`. -/
+theorem preimage_prodMap_prod_subset {α β γ δ : Type*} {f : α → γ} {g : β → δ} {s : Set α}
+    {s' : Set γ} {t : Set β} {t' : Set δ} (hf : f ⁻¹' s' ⊆ s) (hg : g ⁻¹' t' ⊆ t) :
+    Prod.map f g ⁻¹' (s' ×ˢ t') ⊆ s ×ˢ t := by
+  rw [preimage_prod_map_prod]
+  exact prod_mono hf hg
+
 /-- If the preimages of `x'` under `f` and of `y'` under `g` lie in `{x}` and `{y}`, then the
 preimage of `(x', y')` under `Prod.map f g` lies in `{(x, y)}`. -/
 theorem preimage_prodMap_singleton_subset {α β γ δ : Type*} {f : α → γ} {g : β → δ} {x : α}
     {x' : γ} {y : β} {y' : δ} (hf : f ⁻¹' {x'} ⊆ {x}) (hg : g ⁻¹' {y'} ⊆ {y}) :
     Prod.map f g ⁻¹' {(x', y')} ⊆ {(x, y)} := by
-  simpa only [← singleton_prod_singleton, preimage_prod_map_prod] using prod_mono hf hg
+  simpa only [singleton_prod_singleton] using preimage_prodMap_prod_subset hf hg
 
 end Set
 

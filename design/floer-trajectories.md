@@ -320,11 +320,42 @@ generators over the vertex `(J_i, H_i)` of a simplex are `DiscCappedOrbit H_i`.
 Issues: one for `DiscClass` and `DiscCappedOrbit` with the action of $\pi$; one
 for the action, the grading and the normalization.
 
+### `Generators.lean`: the generators over $\mathcal{JH}$ and the triple of a trajectory
+
+Imports `Simplex/Basic.lean`, `Orbit.lean` and `Module.lean` of *Flow
+category diagrams*, and waits for nothing of *Hamiltonian Floer cohomology*:
+`Trajectory/` names the strata of $(\sigma,p,q)$ through it, before the flow
+category diagram of trajectories (`Cohomology/Diagram.lean`) exists.
+
+- `Floer.orbitGenerators`, the generators
+  `Generators (SSet.toSemiSSet.obj (jh ω))` of *Flow category diagrams*:
+  over a vertex `z` they are `DiscCappedOrbit ω (z.vertexH 0)`, with
+  `DiscCappedOrbit.grading` and `DiscCappedOrbit.action` for the form
+  `ω`. It takes the hypotheses of these two that do not involve `H` (a
+  symplectic `ω` on a compact `M`, the area and the Chern number on
+  spherical classes); the smoothness of the vertex Hamiltonians and of
+  their vector fields that they ask for comes from the fields of
+  `JHSimplex`, through the chart lemmas of `Floer/Chart.lean`. API:
+  `P_orbitGenerators`, `gr_orbitGenerators`, `a_orbitGenerators`, and the
+  free action of `sphericalClasses M 1` on each fibre, with the recapping
+  laws `grading_vadd` and `action_vadd` in the form that
+  `FlowCategoryDiagram.EquivariantStructure` asks for.
+- `Floer.trajectoryTriple σ p q h`, for `σ : JHSimplex ω n`,
+  `p : DiscCappedOrbit ω (σ.vertexH 0)`, `q : DiscCappedOrbit ω (σ.vertexH n)`
+  and `h : n = 0 → action p < action q`: the triple of
+  `Floer.orbitGenerators` with simplex `σ` and ends `p` and `q`, carried to
+  the vertices of `σ` by `JHSimplex.vertexH_pullback`. API:
+  `n_trajectoryTriple`, `σ_trajectoryTriple`, and lemmas that read its ends
+  back as `p` and `q`.
+
+One issue.
+
 ### `Trajectory/`: trajectories and their thickenings
 
-Imports `Simplex/Basic.lean`, `Orbit.lean`, the genus-zero universal curves of
-*Stable curves* and `ImplicitAtlas.lean` of *Flow category diagrams* (for
-the index sets $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$). It does not use
+Imports `Simplex/Basic.lean`, `Orbit.lean`, `Generators.lean`, the genus-zero
+universal curves of *Stable curves* and `Stratum/AtlasIndex.lean` of *Flow
+category diagrams* (for the index sets $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$),
+and not its `ImplicitAtlas.lean`. It does not use
 *Gromov–Witten atlas*: the Floer thickening data have their divisors in
 $M\times S^1\times\Delta^n$ with corners, the full symmetric group as
 $\Gamma_\alpha$ and the whole curve $\overline{\mathcal C}_{0,2+r}$ as base,
@@ -394,8 +425,12 @@ file states its own data in the same shape.
   second model applies, and `essBoundary_eq_closure`: this set is the
   closure of the part of $\partial D$ lying over the interior of
   $\Delta^n$ in the last factor.
-- `Floer.ThickenedTrajectory σ p q 𝔰 I`, for a stratum `𝔰` and a finite
-  subset `I` of the index set $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$: the
+- `Floer.ThickenedTrajectory σ p q 𝔰 I`, for a stratum
+  `𝔰 : Stratum (Floer.trajectoryTriple σ p q h)` and a finite subset `I` of
+  the index set $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$, which is
+  `Stratum.atlasIndex Abar 𝔰` for `Abar t := Floer.ThickeningDatum ω t.n`.
+  The place of `α ∈ I` gives its face $\sigma_\alpha$ of `σ` and the two
+  capped orbits between which $C_\alpha$ lies. The thickened trajectory is the
   data of a trajectory broken at least as `𝔰` is,
   with the perturbed equation, a vector `e α` and an identification
   `φ α` of the part $C_\alpha$ with a fibre of the universal curve for every
@@ -580,9 +615,11 @@ compactness, one for the two finiteness statements.
 
 ## Build order and dependencies
 
-`Simplex/Basic.lean` and `Orbit.lean` can start at once. `Trajectory/` waits
-for the genus-zero curves of *Stable curves* and for `ImplicitAtlas.lean` of
-*Flow category diagrams*; `GromovTopology.lean` and `Hausdorff.lean` follow
+`Simplex/Basic.lean` and `Orbit.lean` can start at once, and `Generators.lean`
+follows them and `Module.lean` of *Flow category diagrams*. `Trajectory/`
+waits for `Generators.lean`, for the genus-zero curves of *Stable curves*
+and for `Stratum/AtlasIndex.lean` of *Flow category diagrams*, not for its
+`ImplicitAtlas.lean`; `GromovTopology.lean` and `Hausdorff.lean` follow
 it; `Limit/Energy.lean` needs only `Trajectory/`, and `Limit/Bubbling.lean`
 and `Limit/Breaking.lean` follow it; `Compactness.lean` comes last and also
 needs `Module.lean`, the files under `Stratum/` and `Basic.lean` of *Flow
