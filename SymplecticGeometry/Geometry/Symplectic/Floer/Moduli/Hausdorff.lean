@@ -264,6 +264,17 @@ theorem tendsto_toCurve_restrictMarks {m k : ℕ} {e : Fin m ↪ Fin k} {ι : Ty
     (C.isStable_forget _ x.three_le_card)]
   exact h.congr fun i ↦ forget_toCurve (hys i) h' (zs i)
 
+/-- **The points of the graph of the marked trajectory with fewer marks over the punctured
+domain.** For a point `z` of the punctured domain of `x`, the point of `z` on the universal curve
+of `x.restrictMarks e h`, paired with the value of `w` of `x` at `z`, lies in the graph of
+`x.restrictMarks e h`. -/
+theorem mk_toCurve_map_mem_graph_restrictMarks [CompactSpace M] (z : x.domain.punctured) :
+    ((x.restrictMarks e h).toCurve (z : GluedCurve x.domain.data), x.map z) ∈
+      (x.restrictMarks e h).graph :=
+  -- `x.restrictMarks e h` has the trajectory of `x` by definition (`toTrajectory_restrictMarks`),
+  -- so the same punctured domain and the same map `w`.
+  (x.restrictMarks e h).mk_toCurve_map_mem_graph z
+
 variable [CompactSpace M] [T2Space M]
 
 /-- **The graph of the marked trajectory with fewer marks.** Forgetting marks on the universal

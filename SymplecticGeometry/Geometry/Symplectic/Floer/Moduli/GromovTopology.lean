@@ -100,7 +100,8 @@ topologies that they coinduce: a set is open when its preimage under each `forge
 * `SymplecticGeometry.Floer.MarkedTrajectory.mem_graph_iff`: for compact Hausdorff `M`, the
   points of the graph are the points `(toCurve z, w z)` and, over each puncture, the points of the
   loop over it. `SymplecticGeometry.Floer.MarkedTrajectory.isCompact_graph` gives the compactness
-  that the definition of the graph needs.
+  that the definition of the graph needs, and `MarkedTrajectory.mk_toCurve_map_mem_graph` the
+  points over the punctured domain, without the Hausdorff hypothesis.
 * `SymplecticGeometry.Floer.MarkedTrajectory.Iso.toCurve_gluedCurveHomeomorph`: `toCurve` is
   compatible with isomorphisms, from
   `StableCurve.TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph`.
@@ -345,6 +346,13 @@ theorem coe_graph [CompactSpace M] :
       (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)))) =
       closure (range fun z : x.domain.punctured ↦ (x.toCurve z, x.map z)) :=
   (rfl)
+
+/-- **The points of the graph over the punctured domain.** For a point `z` of the punctured
+domain, `(toCurve z, w z)` lies in the graph. -/
+theorem mk_toCurve_map_mem_graph [CompactSpace M] (z : x.domain.punctured) :
+    (x.toCurve z, x.map z) ∈ x.graph := by
+  rw [← SetLike.mem_coe, coe_graph]
+  exact subset_closure (mem_range_self z)
 
 /-- **A point of the graph over a puncture lies on the loop over it.** For Hausdorff `M`, if
 `(toCurve y_j, y)` lies in the closure of the points `(toCurve z, w z)`, for `z` in the punctured
@@ -736,7 +744,7 @@ theorem image_fst_graph [CompactSpace M] [T2Space M] :
     exacts [mem_range_self _, mem_range_self _]
   · rintro ⟨g, rfl⟩
     by_cases hg : g ∈ x.domain.punctured
-    · exact ⟨_, x.mem_graph_iff.2 (.inl ⟨⟨g, hg⟩, rfl, rfl⟩), rfl⟩
+    · exact ⟨_, x.mk_toCurve_map_mem_graph ⟨g, hg⟩, rfl⟩
     · obtain ⟨j, rfl⟩ : g ∈ range x.domain.puncture := x.domain.compl_coe_punctured ▸ hg
       exact ⟨_, x.mem_graph_iff.2 (.inr ⟨j, rfl, mem_range_self 0⟩), rfl⟩
 
@@ -765,7 +773,7 @@ theorem nonempty_iso_of_graph_eq [CompactSpace M] [T2Space M] (h : x.graph = y.g
   refine ⟨Iso.ofMarkedDomainIso f fun z ↦ ?_⟩
   have hc := toCurve_gluedCurveHomeomorph_of_iso f z
   rw [← toIso_domainIsoOfMarkedDomainIso, ← TrajectoryDomain.coe_puncturedHomeomorph_apply] at hc
-  have hz : (x.toCurve z, x.map z) ∈ y.graph := h ▸ x.mem_graph_iff.2 (.inl ⟨z, rfl, rfl⟩)
+  have hz : (x.toCurve z, x.map z) ∈ y.graph := h ▸ x.mk_toCurve_map_mem_graph z
   rcases y.mem_graph_iff.1 hz with ⟨z', hz', hw⟩ | ⟨j, hj, -⟩
   · rwa [← Subtype.ext (y.toCurve_injective (hz'.trans hc.symm))]
   · rw [← hc] at hj
