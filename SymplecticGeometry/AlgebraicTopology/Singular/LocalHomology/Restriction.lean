@@ -13,9 +13,11 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 For sets `S` and `T` of a space `M` with `S = T`, Tau Ceti's restriction maps
 `TauCeti.localHomologyRestriction` in the two directions, `Hₖ(M, M ∖ T) ⟶ Hₖ(M, M ∖ S)` and
 back, are inverse to each other. This file packages them as an isomorphism,
-`SymplecticGeometry.localHomologyRestrictionIso`. It identifies the local homology along two
-descriptions of one set, such as `{x} × {y}` and `{(x, y)}`, or the image of `{y}` under a map
-and `{f y}`, without transporting along the equality of the sets.
+`SymplecticGeometry.localHomologyRestrictionIso`, the image of the equality `S = T`, seen as an
+isomorphism in the poset of subsets of `M`, under Tau Ceti's presheaf
+`TauCeti.localHomologyFunctor`, whose maps are these restrictions. It identifies the local
+homology along two descriptions of one set, such as `{x} × {y}` and `{(x, y)}`, or the image of
+`{y}` under a map and `{f y}`, without transporting along the equality of the sets.
 
 ## Main definitions
 
@@ -49,11 +51,8 @@ variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
 restriction `Hₖ(M, M ∖ T) ⟶ Hₖ(M, M ∖ S)` along `S ⊆ T` is an isomorphism, with inverse the
 restriction along `T ⊆ S`. -/
 def localHomologyRestrictionIso {S T : Set M} (h : S = T) (k : ℕ) :
-    localHomology R T k ≅ localHomology R S k where
-  hom := localHomologyRestriction R h.subset k
-  inv := localHomologyRestriction R h.superset k
-  hom_inv_id := (localHomologyRestriction_comp R _ _ k).trans (localHomologyRestriction_refl R T k)
-  inv_hom_id := (localHomologyRestriction_comp R _ _ k).trans (localHomologyRestriction_refl R S k)
+    localHomology R T k ≅ localHomology R S k :=
+  (localHomologyFunctor R M k).mapIso (eqToIso h).op
 
 /-- The restriction isomorphism between equal sets is the restriction along `S ⊆ T`. -/
 @[simp]
