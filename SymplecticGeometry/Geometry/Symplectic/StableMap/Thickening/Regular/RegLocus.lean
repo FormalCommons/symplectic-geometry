@@ -82,7 +82,7 @@ def regLocus : Set (thickened Jfam g n β A) :=
       ∃ w : ∀ α : A, α.val.chart.Unfolding (x.b α),
         IsRegularAt x.curve.data (x.regPerturbation w) x.u x.e)
     (fun _ _ _ _ h ↦ propext <| and_congr
-      (h.elim CategoryTheory.Iso.subsingleton_aut_iff)
+      (h.elim Iso.subsingleton_aut_iff)
       (ThickenedMap.exists_isRegularAt_regPerturbation_iff_of_isIsomorphic h)) c}
 
 variable {Jfam β A}
@@ -93,8 +93,8 @@ of `x` is trivial and the map and the vectors of `x` are a regular point of the 
 theorem mk_mem_regLocus_iff (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) :
     thickened.mk x hx ∈ regLocus Jfam β A ↔ Subsingleton (Aut x) ∧
       ∃ w : ∀ α : A, α.val.chart.Unfolding (x.b α),
-        IsRegularAt x.curve.data (x.regPerturbation w) x.u x.e :=
-  by rw [regLocus, Set.mem_ofPred_eq, thickened.lift_mk]
+        IsRegularAt x.curve.data (x.regPerturbation w) x.u x.e := by
+  rw [regLocus, Set.mem_ofPred_eq, thickened.lift_mk]
 
 /-- **Regularity in the regular locus holds for every family of unfoldings.** If the chart of
 every datum of `A` has unfoldings (`CurveChart.HasUnfoldings`), the class of a thickened map `x`
@@ -121,6 +121,8 @@ theorem act_mem_regLocus (γ : (α : A) → α.val.Γ) {c : thickened Jfam g n �
   induction c with | h x hx => ?_
   rw [thickened.smul_mk, mk_mem_regLocus_iff]
   obtain ⟨hs, w, hw⟩ := (mk_mem_regLocus_iff x hx).1 hc
+  -- `γ • x` keeps the curve and the map of `x`, and its points `b α` are `γ α • x.b α`, by the
+  -- definition of the action, so the statement for `γ • x` is read on the fields of `x`.
   exact ⟨(ThickenedMap.subsingleton_aut_smul_iff γ x).2 hs, fun α ↦ (w α).smul (γ α),
     (ThickenedMap.isRegularAt_smul_regPerturbation_iff γ x w _).2 hw⟩
 
