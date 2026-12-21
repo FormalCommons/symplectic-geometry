@@ -800,7 +800,7 @@ the files of `Thickening/Regular/` and `Thickening/Unfoldable.lean`.
     `ULift.normedAddCommGroup`, `ULift.normedSpace` and
     `Module.Finite.ulift`, and `UnfoldableDatum.ρ α`, the representation
     `α.val.ρ` carried across `ULift.moduleEquiv`
-    (`g ↦ ULift.moduleEquiv.symm.conj (α.val.ρ g)`);
+    (`α.val.ρ.transport ULift.moduleEquiv.symm`, Tau Ceti's `Representation.transport`);
   - `liftKuranishi J α : thickened Jfam g n β J → ULift.{1} α.val.E`, for
     `J : Finset (Datum g n)` and `α : J`, `ULift.up ∘ kuranishi J α`, with
     `kuranishiZeroSet_liftKuranishi`: its zero sets are those of
