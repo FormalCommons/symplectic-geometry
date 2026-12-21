@@ -7,11 +7,14 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.DualLine
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Equiv
-import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
+public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
+import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OrientationModule
+import TauCeti.LinearAlgebra.LinearEquiv.Basic
 
 /-!
-# Naturality of the cross identification of orientation lines
+# Naturality and associativity of the cross identification of orientation lines
 
 For finite-dimensional real normed spaces `E` and `F` and a commutative ring `k`, Tau Ceti
 identifies `(k ⊗ o_E) ⊗ (k ⊗ o_F)` with `k ⊗ o_(E × F)` through the cross product of local
@@ -49,13 +52,34 @@ selected by an orientation to the one selected by its image
 naturality statements above show that `c` does not change when `ω_E`, `ω_F` and `Ω` are replaced
 by their images under `f`, `g` and `f × g`.
 
+**Associativity.** For a third space `G`, the cross identification is associative: identifying
+`((k ⊗ o_E) ⊗ (k ⊗ o_F)) ⊗ (k ⊗ o_G)` with `k ⊗ o_(E × (F × G))` through `(E × F) × G` and then
+along `(E × F) × G ≃ E × (F × G)` agrees with reassociating the tensor product and identifying
+through `F × G`
+(`TauCeti.baseChangeOrientationModuleCrossEquiv_tmul_assoc`,
+and `TauCeti.baseChangeOrientationModuleCrossEquiv_assoc` for the linear
+equivalences). It comes from the associativity of the cross product of local homology at the
+origin (`TauCeti.singularHomologyComplZeroPairCross_assoc`), which is that of the cross product of
+pairs (`TopCat.singularHomologyCrossRelPair_assoc`) moved along the identifications
+`complZeroProdPairIso`, as the library's `SymplecticGeometry.localHomologyCrossAt_assoc` does for
+the complements of points. With the coefficients multiplied afterwards
+(`TauCeti.singularHomologyComplZeroPairCross_mul_assoc`) it follows as the library's
+`TopCat.singularHomologyCrossRelPair_mul_assoc` does for pairs. On generators, the coefficients
+`c` above then satisfy `c_(E,F) c_(E × F, G) = c_(F,G) c_(E, F × G)`, the orientation of
+`E × (F × G)` being the image of that of `(E × F) × G`.
+
 ## Main results
 
 * `TauCeti.singularHomologyComplZeroPairCross_naturality`: naturality of the cross product of
   local homology at the origin in continuous linear equivalences.
+* `TauCeti.singularHomologyComplZeroPairCross_assoc`,
+  `TauCeti.singularHomologyComplZeroPairCross_mul_assoc`: its associativity.
 * `TauCeti.baseChangeOrientationModuleCrossEquiv_tmul_baseChange_orientationModuleEquiv`,
   `TauCeti.congr_trans_baseChangeOrientationModuleCrossEquiv`: naturality of the cross
   identification of orientation lines in linear equivalences.
+* `TauCeti.baseChangeOrientationModuleCrossEquiv_tmul_assoc`,
+  `TauCeti.baseChangeOrientationModuleCrossEquiv_assoc`: associativity of
+  the cross identification of orientation lines.
 
 ## References
 
@@ -85,6 +109,16 @@ variable (E F : Type w) [TopologicalSpace E] [Zero E] [TopologicalSpace F] [Zero
 theorem complZeroProdPairIso_hom_fst_apply (z : ↑(TopCat.of E ⊗ TopCat.of F)) :
     TopPair.Hom.fst (complZeroProdPairIso E F).hom z = (z.1, z.2) :=
   TopPair.ofSubsetIso_hom_fst_apply _ _ z
+
+/-- The identification `complZeroProdPairIso` is the map of pairs given by the identification
+`TopCat.tensorObjIsoProd` of the product in `TopCat` with the product of spaces. -/
+theorem complZeroProdPairIso_hom_eq_ofSubsetMap :
+    (complZeroProdPairIso E F).hom = TopPair.ofSubsetMap (TopCat.tensorObjIsoProd E F).hom
+      (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl (0 : E) (0 : F)) :=
+  TopPair.hom_ext_of_fst _ (TopCat.ext fun z ↦ by
+    rw [complZeroProdPairIso_hom_fst_apply, TopPair.ofSubsetMap_fst_apply,
+      TopCat.tensorObjIsoProd_hom_eq_id]
+    rfl)
 
 end
 
@@ -131,8 +165,110 @@ theorem singularHomologyComplZeroPairCross_naturality (f : E ≃L[ℝ] E') (g : 
     TopPair.singularHomologyMap_comp]
   exact TopCat.singularHomologyCrossRelPair_naturality_assoc ..
 
+variable {G : Type w} [NormedAddCommGroup G] [NormedSpace ℝ G]
+
+/-- **Associativity of the cross product of local homology at the origin.** For classes
+`a ∈ H_p(E, E ∖ 0; R)`, `b ∈ H_q(F, F ∖ 0; S)` and `c ∈ H_r(G, G ∖ 0; T)`, the map induced by the
+coefficient associator `(R ⊗ S) ⊗ T ≅ R ⊗ (S ⊗ T)` and by the map of pairs of the linear
+equivalence `(E × F) × G ≃ E × (F × G)` sends `(a × b) × c` to `a × (b × c)`, with no sign. -/
+@[reassoc]
+theorem singularHomologyComplZeroPairCross_assoc (R S T : ModuleCat.{w} k)
+    (p q r pq qr n : ℕ) (hpq : p + q = pq) (hqr : q + r = qr) (hn : pq + r = n)
+    (hn' : p + qr = n) :
+    singularHomologyComplZeroPairCross E F R S p q pq hpq ▷
+        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of G))).singularHomology T r ≫
+      singularHomologyComplZeroPairCross (E × F) G (R ⊗ S) T pq r n hn ≫
+        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of ((E × F) × G)))).singularHomologyCoefficientMap
+          (α_ R S T).hom n ≫
+          TopPair.singularHomologyMap (ContinuousLinearEquiv.prodAssoc ℝ E F G).complZeroPairIso.hom
+            (R ⊗ (S ⊗ T)) n =
+      (α_ _ _ _).hom ≫
+        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomology R p ◁
+          singularHomologyComplZeroPairCross F G S T q r qr hqr ≫
+        singularHomologyComplZeroPairCross E (F × G) R (S ⊗ T) p qr n hn' := by
+  have hZ : Set.MapsTo (𝟙 (TopCat.of G)) ({0}ᶜ : Set (TopCat.of G)) {0}ᶜ := fun _ h ↦ h
+  have hX : Set.MapsTo (𝟙 (TopCat.of E)) ({0}ᶜ : Set (TopCat.of E)) {0}ᶜ := fun _ h ↦ h
+  have hnatL := TopCat.singularHomologyCrossRelPair_naturality (TopCat.of E ⊗ TopCat.of F)
+    (TopCat.of G) _ ({0}ᶜ : Set (TopCat.of G)) (R ⊗ S) T pq r n hn
+    (A' := ({0}ᶜ : Set (TopCat.of (E × F))))
+    (TopCat.tensorObjIsoProd E F).hom
+    (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl (0 : E) (0 : F)) (𝟙 _) hZ
+  have hnatR := TopCat.singularHomologyCrossRelPair_naturality (TopCat.of E)
+    (TopCat.of F ⊗ TopCat.of G) ({0}ᶜ : Set (TopCat.of E)) _ R (S ⊗ T) p qr n hn'
+    (B' := ({0}ᶜ : Set (TopCat.of (F × G)))) (𝟙 _) hX
+    (TopCat.tensorObjIsoProd F G).hom
+    (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl (0 : F) (0 : G))
+  simp only [TopPair.ofSubsetMap_id, TopPair.singularHomologyMap_id, tensorHom_id] at hnatL
+  simp only [TopPair.ofSubsetMap_id, TopPair.singularHomologyMap_id, id_tensorHom] at hnatR
+  have hA := TopCat.singularHomologyCrossRelPair_assoc (TopCat.of E) (TopCat.of F) (TopCat.of G)
+    {0}ᶜ {0}ᶜ {0}ᶜ R S T p q r pq qr n hpq hqr hn hn'
+  simp only [singularHomologyComplZeroPairCross_def, ← Category.assoc,
+    ← TopCat.singularHomologyCrossRelPair_def, TopPair.singularHomologyMapIso_hom]
+  simp only [complZeroProdPairIso_hom_eq_ofSubsetMap, Category.assoc, comp_whiskerRight,
+    whiskerLeft_comp]
+  rw [reassoc_of% hnatL, reassoc_of% hnatR]
+  rw [← TopPair.singularHomologyMap_comp_assoc,
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc]
+  rw [← reassoc_of% hA, ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp,
+    ← TopPair.singularHomologyMap_comp]
+  -- Both sides are now the same maps followed by a map of pairs; those agree, being
+  -- `((a, b), c) ↦ (a, (b, c))` on points.
+  congr 4
+  refine TopPair.hom_ext_of_fst _ (TopCat.ext fun z ↦ ?_)
+  simp only [TopPair.Hom.fst_comp, ContinuousLinearEquiv.complZeroPairIso_hom,
+    ConcreteCategory.comp_apply, TopPair.ofSubsetMap_fst_apply, TopCat.whiskerRight_apply,
+    TopCat.whiskerLeft_apply, TopCat.tensorObjIsoProd_hom_apply, TopCat.associator_hom_apply_1,
+    TopCat.associator_hom_apply_2_1, TopCat.associator_hom_apply_2_2]
+  -- `erw`: the points are typed in the products of `TopCat` while the maps of pairs are typed on
+  -- `TopCat.of` of the products of spaces, so `rw` does not see the patterns.
+  erw [TopPair.ofSubsetMap_fst_apply, TopPair.ofSubsetMap_fst_apply, TopPair.ofSubsetMap_fst_apply,
+    TopCat.tensorObjIsoProd_hom_apply, TopCat.tensorObjIsoProd_hom_apply]
+  simp
+
+/-- **Associativity of the cross product at the origin followed by a multiplication.** Let
+`μ : R ⊗ R ⟶ R` be associative, `(μ ▷ R) ≫ μ = (α_ R R R).hom ≫ (R ◁ μ) ≫ μ`, and write `a × b`
+for the cross product of local homology at the origin with coefficients in `R` followed by the
+map induced by `μ`. Then the map of pairs of the linear equivalence `(E × F) × G ≃ E × (F × G)`
+sends `(a × b) × c` to `a × (b × c)`. -/
+theorem singularHomologyComplZeroPairCross_mul_assoc {R : ModuleCat.{w} k} (μ : R ⊗ R ⟶ R)
+    (hμ : (μ ▷ R) ≫ μ = (α_ R R R).hom ≫ (R ◁ μ) ≫ μ)
+    (p q r pq qr n : ℕ) (hpq : p + q = pq) (hqr : q + r = qr) (hn : pq + r = n)
+    (hn' : p + qr = n) :
+    (singularHomologyComplZeroPairCross E F R R p q pq hpq ≫
+        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (E × F)))).singularHomologyCoefficientMap μ pq) ▷
+        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of G))).singularHomology R r ≫
+      singularHomologyComplZeroPairCross (E × F) G R R pq r n hn ≫
+        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of ((E × F) × G)))).singularHomologyCoefficientMap
+          μ n ≫
+          TopPair.singularHomologyMap (ContinuousLinearEquiv.prodAssoc ℝ E F G).complZeroPairIso.hom
+            R n =
+      (α_ _ _ _).hom ≫
+        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomology R p ◁
+          (singularHomologyComplZeroPairCross F G R R q r qr hqr ≫
+            (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (F × G)))).singularHomologyCoefficientMap
+              μ qr) ≫
+        singularHomologyComplZeroPairCross E (F × G) R R p qr n hn' ≫
+          (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (E × (F × G))))).singularHomologyCoefficientMap
+            μ n := by
+  have h₁ := singularHomologyComplZeroPairCross_coefficient_naturality (E × F) G μ (𝟙 R) pq r n hn
+  have h₂ := singularHomologyComplZeroPairCross_coefficient_naturality E (F × G) (𝟙 R) μ p qr n hn'
+  simp only [TopPair.singularHomologyCoefficientMap_id, tensorHom_id, id_tensorHom] at h₁ h₂
+  have h₃ := singularHomologyComplZeroPairCross_assoc (E := E) (F := F) (G := G) R R R
+    p q r pq qr n hpq hqr hn hn'
+  have h₄ (P : TopPair.{w}) :
+      P.singularHomologyCoefficientMap (μ ▷ R) n ≫ P.singularHomologyCoefficientMap μ n =
+        P.singularHomologyCoefficientMap (α_ R R R).hom n ≫
+          P.singularHomologyCoefficientMap (R ◁ μ) n ≫ P.singularHomologyCoefficientMap μ n := by
+    rw [← TopPair.singularHomologyCoefficientMap_comp, hμ,
+      TopPair.singularHomologyCoefficientMap_comp, TopPair.singularHomologyCoefficientMap_comp]
+  have h₅ {R₁ R₂ : ModuleCat.{w} k} (φ : R₁ ⟶ R₂) :=
+    (TopPair.singularHomologyMap_singularHomologyCoefficientMap φ
+      (ContinuousLinearEquiv.prodAssoc ℝ E F G).complZeroPairIso.hom n).symm
+  rw [comp_whiskerRight_assoc, reassoc_of% h₁, reassoc_of% h₄, h₅, reassoc_of% h₅,
+    reassoc_of% h₃, ← reassoc_of% h₂, whiskerLeft_comp_assoc]
+
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] [FiniteDimensional ℝ E']
-  [FiniteDimensional ℝ F']
+  [FiniteDimensional ℝ F'] [FiniteDimensional ℝ G]
 
 variable (k) in
 /-- The coefficient in `k` of the cross product of the generators of local homology selected by
@@ -198,6 +334,66 @@ private theorem crossCoeff_map (f : E ≃L[ℝ] E') (g : F ≃L[ℝ] F') {m n N 
     ((Orientation.localHomologyIso (𝟙_ (ModuleCat.{w} k)) ωE hE).inv 1 ⊗ₜ
       (Orientation.localHomologyIso (𝟙_ (ModuleCat.{w} k)) ωF hF).inv 1)
 
+/-- The cross product of the generators selected by `ωE` and `ωF`, with the coefficients
+multiplied, is `crossCoeff` times the generator selected by `Ω`. -/
+private theorem singularHomologyCoefficientMap_cross_eq_crossCoeff_smul {m n N : ℕ}
+    (h : m + n = N) (ωE : Orientation ℝ E (Fin m)) (hE : finrank ℝ E = m)
+    (ωF : Orientation ℝ F (Fin n)) (hF : finrank ℝ F = n)
+    (Ω : Orientation ℝ (E × F) (Fin N)) (hEF : finrank ℝ (E × F) = N) :
+    (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (E × F)))).singularHomologyCoefficientMap
+        (λ_ (𝟙_ (ModuleCat.{w} k))).hom N
+        (singularHomologyComplZeroPairCross E F (𝟙_ (ModuleCat.{w} k)) (𝟙_ (ModuleCat.{w} k))
+          m n N h
+          ((Orientation.localHomologyIso (𝟙_ (ModuleCat.{w} k)) ωE hE).inv 1 ⊗ₜ
+            (Orientation.localHomologyIso (𝟙_ (ModuleCat.{w} k)) ωF hF).inv 1)) =
+      crossCoeff k h ωE hE ωF hF Ω hEF •
+        (Orientation.localHomologyIso (𝟙_ (ModuleCat.{w} k)) Ω hEF).inv 1 := by
+  rw [← map_smul, smul_eq_mul, mul_one, crossCoeff, Iso.hom_inv_id_apply]
+
+/-- The coefficients of the cross product are associative: the coefficient of `(u_E × u_F) × u_G`
+in the generator selected by `Ω` is that of `u_E × (u_F × u_G)` in the generator selected by the
+image of `Ω` under `(E × F) × G ≃ E × (F × G)`, where `u_E`, `u_F`, `u_G` are the generators
+selected by `ωE`, `ωF`, `ωG`, and the inner products are read through `ΩEF` and `ΩFG`. -/
+private theorem crossCoeff_mul_crossCoeff {m n r mn nr N : ℕ} (hmn : m + n = mn)
+    (hnr : n + r = nr) (hN : mn + r = N) (hN' : m + nr = N)
+    (ωE : Orientation ℝ E (Fin m)) (hE : finrank ℝ E = m)
+    (ωF : Orientation ℝ F (Fin n)) (hF : finrank ℝ F = n)
+    (ωG : Orientation ℝ G (Fin r)) (hG : finrank ℝ G = r)
+    (ΩEF : Orientation ℝ (E × F) (Fin mn)) (hEF : finrank ℝ (E × F) = mn)
+    (ΩFG : Orientation ℝ (F × G) (Fin nr)) (hFG : finrank ℝ (F × G) = nr)
+    (Ω : Orientation ℝ ((E × F) × G) (Fin N)) (hΩ : finrank ℝ ((E × F) × G) = N)
+    (hΩ' : finrank ℝ (E × (F × G)) = N) :
+    crossCoeff k hmn ωE hE ωF hF ΩEF hEF * crossCoeff k hN ΩEF hEF ωG hG Ω hΩ =
+      crossCoeff k hnr ωF hF ωG hG ΩFG hFG *
+        crossCoeff k hN' ωE hE ΩFG hFG
+          (Ω.map _ (ContinuousLinearEquiv.prodAssoc ℝ E F G).toLinearEquiv) hΩ' := by
+  have key := ConcreteCategory.congr_hom
+    (singularHomologyComplZeroPairCross_mul_assoc (E := E) (F := F) (G := G)
+      (λ_ (𝟙_ (ModuleCat.{w} k))).hom
+      (by rw [leftUnitor_naturality, leftUnitor_tensor_hom, Category.assoc, Iso.hom_inv_id_assoc])
+      m n r mn nr N hmn hnr hN hN')
+    (((Orientation.localHomologyIso (𝟙_ (ModuleCat.{w} k)) ωE hE).inv 1 ⊗ₜ
+      (Orientation.localHomologyIso (𝟙_ (ModuleCat.{w} k)) ωF hF).inv 1) ⊗ₜ
+      (Orientation.localHomologyIso (𝟙_ (ModuleCat.{w} k)) ωG hG).inv 1)
+  simp only [comp_whiskerRight, whiskerLeft_comp, Category.assoc,
+    ConcreteCategory.comp_apply] at key
+  rw [ModuleCat.MonoidalCategory.whiskerRight_apply, ModuleCat.MonoidalCategory.whiskerRight_apply,
+    ModuleCat.MonoidalCategory.associator_hom_apply, ModuleCat.MonoidalCategory.whiskerLeft_apply,
+    ModuleCat.MonoidalCategory.whiskerLeft_apply,
+    singularHomologyCoefficientMap_cross_eq_crossCoeff_smul hmn ωE hE ωF hF ΩEF hEF,
+    singularHomologyCoefficientMap_cross_eq_crossCoeff_smul hnr ωF hF ωG hG ΩFG hFG,
+    ← TensorProduct.smul_tmul', TensorProduct.tmul_smul] at key
+  simp only [map_smul] at key
+  have hmap := ConcreteCategory.congr_hom
+    (Orientation.singularHomologyMap_complZeroPairIso_hom_localHomologyIso_hom
+      (𝟙_ (ModuleCat.{w} k)) (ContinuousLinearEquiv.prodAssoc ℝ E F G) Ω hΩ hΩ')
+  have h := congrArg (Orientation.localHomologyIso (𝟙_ (ModuleCat.{w} k))
+    (Ω.map _ (ContinuousLinearEquiv.prodAssoc ℝ E F G).toLinearEquiv) hΩ').hom key
+  rw [map_smul, map_smul] at h
+  simp only [ConcreteCategory.comp_apply] at hmap
+  rw [hmap] at h
+  simpa only [crossCoeff, smul_eq_mul] using h
+
 variable (k E F) in
 /-- The cross identification sends the product of the generators selected by `ωE` and `ωF` to
 the coefficient `crossCoeff` times the generator selected by `Ω`. -/
@@ -235,29 +431,16 @@ theorem baseChangeOrientationModuleCrossEquiv_tmul_baseChange_orientationModuleE
   set ωE := (Module.finBasis ℝ E).orientation
   set ωF := (Module.finBasis ℝ F).orientation
   set Ω := (Module.finBasis ℝ (E × F)).orientation
-  -- Every element of `k ⊗ o_G` is a multiple of the generator selected by an orientation `ω`.
-  have hgen {G : Type w} [NormedAddCommGroup G] [NormedSpace ℝ G] [FiniteDimensional ℝ G]
-      (ω : Orientation ℝ G (Fin (finrank ℝ G))) (z : k ⊗[ℤ] orientationModule G) :
-      z = Orientation.baseChangeOrientationModuleEquiv k ω z •
-        (Orientation.baseChangeOrientationModuleEquiv k ω).symm 1 := by
-    rw [← map_smul, smul_eq_mul, mul_one, LinearEquiv.symm_apply_apply]
-  -- A linear equivalence carries the generator selected by `ω` to the one selected by `f_* ω`.
-  have hmap {G G' : Type w} [NormedAddCommGroup G] [NormedSpace ℝ G] [FiniteDimensional ℝ G]
-      [NormedAddCommGroup G'] [NormedSpace ℝ G'] [FiniteDimensional ℝ G'] (e : G ≃ₗ[ℝ] G')
-      (ω : Orientation ℝ G (Fin (finrank ℝ G))) :
-      e.orientationModuleEquiv.baseChange ℤ k _ _
-          ((Orientation.baseChangeOrientationModuleEquiv k ω).symm 1) =
-        (Orientation.baseChangeOrientationModuleEquiv k (e.mapOrientation ω)).symm 1 := by
-    rw [LinearEquiv.eq_symm_apply,
-      LinearEquiv.baseChangeOrientationModuleEquiv_baseChange_orientationModuleEquiv,
-      LinearEquiv.apply_symm_apply]
-  rw [hgen ωE x, hgen ωF y]
+  rw [← LinearEquiv.apply_smul_symm_one (Orientation.baseChangeOrientationModuleEquiv k ωE) x,
+    ← LinearEquiv.apply_smul_symm_one (Orientation.baseChangeOrientationModuleEquiv k ωF) y]
   simp only [TensorProduct.smul_tmul_smul, map_smul]
   congr 1
-  rw [hmap, hmap,
+  rw [LinearEquiv.baseChange_orientationModuleEquiv_baseChangeOrientationModuleEquiv_symm,
+    LinearEquiv.baseChange_orientationModuleEquiv_baseChangeOrientationModuleEquiv_symm,
     baseChangeOrientationModuleCrossEquiv_symm_one_tmul_symm_one k E' F' _ _
       ((f.prodCongr g).mapOrientation Ω),
-    baseChangeOrientationModuleCrossEquiv_symm_one_tmul_symm_one k E F ωE ωF Ω, map_smul, hmap]
+    baseChangeOrientationModuleCrossEquiv_symm_one_tmul_symm_one k E F ωE ωF Ω, map_smul,
+    LinearEquiv.baseChange_orientationModuleEquiv_baseChangeOrientationModuleEquiv_symm]
   congr 1
   -- The coefficients agree: after reindexing the orientations, by `crossCoeff_map`.
   have hc := crossCoeff_map (k := k) f.toContinuousLinearEquiv g.toContinuousLinearEquiv
@@ -286,6 +469,79 @@ theorem congr_trans_baseChangeOrientationModuleCrossEquiv (f : E ≃ₗ[ℝ] E')
   refine LinearEquiv.toLinearMap_injective (TensorProduct.ext' fun x y ↦ ?_)
   simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, TensorProduct.congr_tmul,
     baseChangeOrientationModuleCrossEquiv_tmul_baseChange_orientationModuleEquiv]
+
+variable (k) in
+/-- **Associativity of the cross identification of orientation lines.** For finite-dimensional
+real normed spaces `E`, `F` and `G`, identifying `((k ⊗ o_E) ⊗ (k ⊗ o_F)) ⊗ (k ⊗ o_G)` with
+`k ⊗ o_(E × (F × G))` through `(E × F) × G`, followed by the identification along
+`(E × F) × G ≃ E × (F × G)`, gives the same element as identifying through `F × G` after
+reassociating the tensor product: `a_*((x × y) × z) = x × (y × z)`, where `a_*` is the scalar
+extension to `k` of the identification `o_((E × F) × G) ≃ o_(E × (F × G))`. Every dimension is
+allowed, zero included. -/
+theorem baseChangeOrientationModuleCrossEquiv_tmul_assoc
+    (x : k ⊗[ℤ] orientationModule E) (y : k ⊗[ℤ] orientationModule F)
+    (z : k ⊗[ℤ] orientationModule G) :
+    (LinearEquiv.prodAssoc ℝ E F G).orientationModuleEquiv.baseChange ℤ k _ _
+        (baseChangeOrientationModuleCrossEquiv k (E × F) G
+          (baseChangeOrientationModuleCrossEquiv k E F (x ⊗ₜ y) ⊗ₜ z)) =
+      baseChangeOrientationModuleCrossEquiv k E (F × G)
+        (x ⊗ₜ baseChangeOrientationModuleCrossEquiv k F G (y ⊗ₜ z)) := by
+  set ωE := (Module.finBasis ℝ E).orientation
+  set ωF := (Module.finBasis ℝ F).orientation
+  set ωG := (Module.finBasis ℝ G).orientation
+  set ΩEF := (Module.finBasis ℝ (E × F)).orientation
+  set ΩFG := (Module.finBasis ℝ (F × G)).orientation
+  set Ω := (Module.finBasis ℝ ((E × F) × G)).orientation
+  rw [← LinearEquiv.apply_smul_symm_one (Orientation.baseChangeOrientationModuleEquiv k ωE) x,
+    ← LinearEquiv.apply_smul_symm_one (Orientation.baseChangeOrientationModuleEquiv k ωF) y,
+    ← LinearEquiv.apply_smul_symm_one (Orientation.baseChangeOrientationModuleEquiv k ωG) z]
+  simp only [← TensorProduct.smul_tmul', TensorProduct.tmul_smul,
+    map_smul, baseChangeOrientationModuleCrossEquiv_symm_one_tmul_symm_one k E F ωE ωF ΩEF,
+    baseChangeOrientationModuleCrossEquiv_symm_one_tmul_symm_one k F G ωF ωG ΩFG,
+    baseChangeOrientationModuleCrossEquiv_symm_one_tmul_symm_one k (E × F) G ΩEF ωG Ω,
+    baseChangeOrientationModuleCrossEquiv_symm_one_tmul_symm_one k E (F × G) ωE ΩFG
+      ((LinearEquiv.prodAssoc ℝ E F G).mapOrientation Ω),
+    LinearEquiv.baseChange_orientationModuleEquiv_baseChangeOrientationModuleEquiv_symm,
+    smul_smul]
+  congr 1
+  -- The coefficients agree by `crossCoeff_mul_crossCoeff`, after reindexing the orientation of
+  -- `E × (F × G)`.
+  have hN' : finrank ℝ E + finrank ℝ (F × G) = finrank ℝ ((E × F) × G) := by
+    simp only [finrank_prod]
+    omega
+  have hΩ' := (LinearEquiv.prodAssoc ℝ E F G).finrank_eq.symm
+  have hc := crossCoeff_mul_crossCoeff (k := k) finrank_prod.symm finrank_prod.symm
+    finrank_prod.symm hN' ωE rfl ωF rfl ωG rfl ΩEF rfl ΩFG rfl Ω rfl hΩ'
+  have hr := crossCoeff_reindex (k := k) hN' finrank_prod.symm rfl rfl
+    (LinearEquiv.prodAssoc ℝ E F G).finrank_eq ωE rfl rfl ΩFG rfl rfl
+    (Ω.map _ (LinearEquiv.prodAssoc ℝ E F G)) hΩ' rfl
+  simp only [finCongr_refl, Orientation.reindex_refl, Equiv.refl_apply] at hr
+  rw [← LinearEquiv.mapOrientation_apply] at hr
+  rw [ContinuousLinearEquiv.prodAssoc_toLinearEquiv] at hc
+  rw [hr]
+  linear_combination
+    (Orientation.baseChangeOrientationModuleEquiv k ωG z *
+      Orientation.baseChangeOrientationModuleEquiv k ωF y *
+        Orientation.baseChangeOrientationModuleEquiv k ωE x) * hc
+
+variable (k) in
+/-- **Associativity of the cross identification of orientation lines**, as linear equivalences:
+the identification of `((k ⊗ o_E) ⊗ (k ⊗ o_F)) ⊗ (k ⊗ o_G)` with `k ⊗ o_(E × (F × G))` through
+`(E × F) × G`, followed by the identification along `(E × F) × G ≃ E × (F × G)`, is the
+associator of the tensor product followed by the identification through `F × G`. -/
+theorem baseChangeOrientationModuleCrossEquiv_assoc :
+    ((TensorProduct.congr (baseChangeOrientationModuleCrossEquiv k E F)
+        (LinearEquiv.refl k (k ⊗[ℤ] orientationModule G))).trans
+        (baseChangeOrientationModuleCrossEquiv k (E × F) G)).trans
+        ((LinearEquiv.prodAssoc ℝ E F G).orientationModuleEquiv.baseChange ℤ k _ _) =
+      (TensorProduct.assoc k _ _ _).trans
+        ((TensorProduct.congr (LinearEquiv.refl k (k ⊗[ℤ] orientationModule E))
+          (baseChangeOrientationModuleCrossEquiv k F G)).trans
+          (baseChangeOrientationModuleCrossEquiv k E (F × G))) := by
+  refine LinearEquiv.toLinearMap_injective (TensorProduct.ext_threefold fun x y z ↦ ?_)
+  simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, TensorProduct.congr_tmul,
+    LinearEquiv.refl_apply, TensorProduct.assoc_tmul,
+    baseChangeOrientationModuleCrossEquiv_tmul_assoc]
 
 end TauCeti
 
