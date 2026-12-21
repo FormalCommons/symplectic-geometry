@@ -11,9 +11,10 @@ public import Mathlib.Topology.Algebra.MulAction
 # Continuity of the action on an orbit
 
 A monoid `M` acts on each orbit `MulAction.orbit M a`, with the subspace topology, by restricting
-its action on the ambient space (Mathlib's instance on the orbit). This file shows that the
-restricted action is jointly continuous when the ambient one is
-(`MulAction.orbit.continuousSMul`).
+its action on the ambient space (Mathlib's instance on the orbit). Tau Ceti's
+`MulAction.continuousSMul_orbit` shows that the restricted action is jointly continuous when the
+ambient one is. This file gives the additive form, `AddAction.orbit.continuousVAdd`, which Tau
+Ceti does not state.
 
 It also defines the orbit map `MulAction.toOrbit M a : M → orbit M a`, `g ↦ g • a`, with values
 in the orbit. It is surjective and equivariant, continuous when the action is, and a quotient map
@@ -49,12 +50,6 @@ theorem toOrbit_mul (a : α) (g h : M) : toOrbit M a (g * h) = g • toOrbit M a
 
 variable [TopologicalSpace M] [TopologicalSpace α]
 
-/-- The action of `M` on an orbit of a jointly continuous action is jointly continuous. -/
-@[to_additive /-- The action of `M` on an orbit of a jointly continuous action is jointly
-continuous. -/]
-instance orbit.continuousSMul [ContinuousSMul M α] (a : α) : ContinuousSMul M (orbit M a) :=
-  ⟨(continuous_fst.smul (continuous_subtypeVal.comp continuous_snd)).subtype_mk _⟩
-
 @[to_additive (attr := fun_prop)]
 theorem continuous_toOrbit [ContinuousSMul M α] (a : α) : Continuous (toOrbit M a) :=
   (continuous_id.smul continuous_const).subtype_mk _
@@ -68,5 +63,16 @@ theorem isQuotientMap_toOrbit [ContinuousSMul M α] [CompactSpace M] [T2Space α
   .of_surjective_continuous (toOrbit_surjective a) (continuous_toOrbit a)
 
 end MulAction
+
+namespace AddAction
+
+variable {M α : Type*} [AddMonoid M] [AddAction M α] [TopologicalSpace M] [TopologicalSpace α]
+
+/-- The action of `M` on an orbit of a jointly continuous additive action is jointly continuous.
+Tau Ceti's `MulAction.continuousSMul_orbit` is the multiplicative form. -/
+instance orbit.continuousVAdd [ContinuousVAdd M α] (a : α) : ContinuousVAdd M (orbit M a) :=
+  ⟨(continuous_fst.vadd (continuous_subtypeVal.comp continuous_snd)).subtype_mk _⟩
+
+end AddAction
 
 end

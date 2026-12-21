@@ -7,8 +7,8 @@ module
 
 public import Mathlib.Topology.Covering.Quotient
 public import SymplecticGeometry.AlgebraicTopology.Singular.QuotientCovering
-public import SymplecticGeometry.Topology.Algebra.GroupAction.Orbit
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Basic
+public import TauCeti.Topology.Algebra.MulAction.Basic
 import Mathlib.Topology.Algebra.Group.OpenMapping
 import Mathlib.Topology.Baire.LocallyCompactRegular
 import SymplecticGeometry.GroupTheory.GroupAction.Orbit
