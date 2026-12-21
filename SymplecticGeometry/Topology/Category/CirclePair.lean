@@ -542,8 +542,8 @@ def point : CirclePair.{u} :=
 /-- The morphism from a circle pair to the one-point circle pair, the constant map; it is the only
 one (`hom_ext_point`). -/
 def toPoint (P : CirclePair.{u}) : P ⟶ point :=
-  homMk ((TopPair.isoOfSubsetRange _).hom ≫
-      TopPair.ofSubsetMap (TopCat.ofHom (ContinuousMap.const _ PUnit.unit)) (Set.mapsTo_univ _ _))
+  homMk (TopPair.toOfSubset (TopCat.ofHom (ContinuousMap.const _ PUnit.unit))
+      (Set.mapsTo_univ _ _))
     fun _ ↦ TopPair.hom_ext_of_fst _ (TopCat.ext fun _ ↦ rfl)
 
 -- The ambient space of `point` is `PUnit` by unfolding, so any two of its points are equal by
