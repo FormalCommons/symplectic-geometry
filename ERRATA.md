@@ -3232,7 +3232,9 @@ Palais1960.
   charts around every curve can be taken universal for moving the
   auxiliary marks of their fibres: moving them a little gives a curve
   isomorphic to a nearby fibre, by an isomorphism that depends smoothly
-  on the marks (`SymplecticGeometry.CurveChart.Unfolding`). That such an
+  on the marks off the nodes, and whose image of a point in the total
+  space depends continuously on the marks and the point, nodes included
+  (`SymplecticGeometry.CurveChart.Unfolding`). That such an
   isomorphism is unique near the identity is not assumed: on every chart
   it follows from the finiteness of the group, the Hausdorff total space
   and the stabilizers being the automorphism groups of the fibres
