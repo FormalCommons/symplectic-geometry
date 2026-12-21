@@ -537,18 +537,17 @@ transport moves vertex sets along `PLCell.faceProdVertexEmb`
 with the inclusions of vertices (`SymplecticGeometry.staircaseProd_mapDomain_map`). -/
 theorem faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_tmul
     (a : (X.face s).Idx) (b : (Y.face t).Idx)
-    (h : (faceProdIso X Y s t).idxIso
-      ⟨((a.val, b.val) : X.Idx × Y.Idx), Prod.mk_le_mk.mpr ⟨a.property, b.property⟩⟩ =
-        ((a, b) : (X.face s).Idx × (Y.face t).Idx))
     (z : (X.face s).orientation a) (w : (Y.face t).orientation b) :
     (X.prod Y).faceOrientationEquiv ((s, t) : (X.prod Y).Idx) _
-        (((faceProdIso X Y s t).orientationEquiv h).symm
+        (((faceProdIso X Y s t).orientationEquiv (faceProdIso_idxIso_apply_mk a b)).symm
           ((X.face s).orientationProd (Y.face t) a b (z ⊗ₜ w))) =
       X.orientationProd Y a.val b.val
         (X.faceOrientationEquiv s a z ⊗ₜ Y.faceOrientationEquiv t b w) := by
   set y := (X.face s).orientationProd (Y.face t) a b (z ⊗ₜ w)
   have he := Iso.toFinsetFinsupp_orientationEquiv_apply _ prod_e_symm_faceProdIso_val
-    (strictMono_faceProdVertexEmb X Y s t) h (((faceProdIso X Y s t).orientationEquiv h).symm y)
+    (fun _ _ ↦ (strictMono_faceProdVertexEmb X Y s t).strictMonoOn _)
+    (faceProdIso_idxIso_apply_mk a b)
+    (((faceProdIso X Y s t).orientationEquiv (faceProdIso_idxIso_apply_mk a b)).symm y)
   rw [LinearEquiv.apply_symm_apply, toFinsetFinsupp_orientationProd_tmul] at he
   -- The rewrites are done in the hypotheses: the goal mentions `a.val` with `a` in the indices of
   -- the face, a subtype only after unfolding `PLCell.face`, which `rw` does not do.
@@ -561,7 +560,7 @@ theorem faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_t
     ← Finsupp.mapDomain_comp]
   refine congrArg (Finsupp.mapDomain · _) (funext fun σ ↦ ?_)
   rw [Function.comp_apply, Finset.map_map]
-  exact congrArg (Finset.map · σ) (faceProdVertexEmb_trans X Y s t).symm
+  exact congrArg (Finset.map · σ) (faceProdVertexEmb_trans_faceVertexEmb X Y s t).symm
 
 /-- **Product orientations and the faces of products.** For strata `a` and `b` of the faces of
 `X` at `s` and of `Y` at `t`, the product isomorphism `PLCell.orientationProd` of the faces at
@@ -571,17 +570,15 @@ stratum `(a.val, b.val)` of the face of `X.prod Y` at `(s, t)` and by the isomor
 `PLCell.faceOrientationEquiv` of the faces of `X` and of `Y`, followed by the product
 isomorphism of `X` and `Y` at `(a.val, b.val)`. -/
 theorem orientationProd_trans_faceProdIso_orientationEquiv_symm_trans_faceOrientationEquiv
-    (a : (X.face s).Idx) (b : (Y.face t).Idx)
-    (h : (faceProdIso X Y s t).idxIso
-      ⟨((a.val, b.val) : X.Idx × Y.Idx), Prod.mk_le_mk.mpr ⟨a.property, b.property⟩⟩ =
-        ((a, b) : (X.face s).Idx × (Y.face t).Idx)) :
+    (a : (X.face s).Idx) (b : (Y.face t).Idx) :
     ((X.face s).orientationProd (Y.face t) a b).trans
-        (((faceProdIso X Y s t).orientationEquiv h).symm.trans
+        (((faceProdIso X Y s t).orientationEquiv
+            (faceProdIso_idxIso_apply_mk a b)).symm.trans
           ((X.prod Y).faceOrientationEquiv ((s, t) : (X.prod Y).Idx) _)) =
       (TensorProduct.congr (X.faceOrientationEquiv s a) (Y.faceOrientationEquiv t b)).trans
         (X.orientationProd Y a.val b.val) :=
   LinearEquiv.toLinearMap_injective <| TensorProduct.ext' fun z w ↦
-    faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_tmul X Y s t a b h z w
+    faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_tmul X Y s t a b z w
 
 end FaceProd
 

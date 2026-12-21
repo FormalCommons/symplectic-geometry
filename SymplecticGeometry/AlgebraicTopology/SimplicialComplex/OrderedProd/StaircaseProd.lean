@@ -496,8 +496,10 @@ theorem staircaseProdFinset_map (hφ : StrictMono φ) (hψ : StrictMono ψ) (s :
   set τ := Equiv.finsetCongr linearExtensionEquiv t
   have hσ : #σ = p + 1 := by simp [σ, hp]
   have hτ : #τ = q + 1 := by simp [τ, hq]
-  have hσ' : #(σ.map φ.linearExtensionMap) = p + 1 := by rw [card_map, hσ]
-  have hτ' : #(τ.map ψ.linearExtensionMap) = q + 1 := by rw [card_map, hτ]
+  have hσ' : #(σ.map (φ.congr linearExtensionEquiv linearExtensionEquiv)) = p + 1 := by
+    rw [card_map, hσ]
+  have hτ' : #(τ.map (ψ.congr linearExtensionEquiv linearExtensionEquiv)) = q + 1 := by
+    rw [card_map, hτ]
   rw [staircaseProdFinset_def, staircaseProdFinset_def, finsetCongr_linearExtensionEquiv_map,
     finsetCongr_linearExtensionEquiv_map, staircaseSum_eq hσ' hτ', staircaseSum_eq hσ hτ,
     map_sum, map_sum, Finsupp.mapDomain_finsetSum]
@@ -511,11 +513,11 @@ theorem staircaseProdFinset_map (hφ : StrictMono φ) (hψ : StrictMono ψ) (s :
   simp only [Function.comp_apply, Equiv.coe_toEmbedding, Equiv.trans_apply,
     Function.Embedding.trans_apply, staircaseVertex_def, coe_linearExtensionEquiv_symm,
     ofLinearExtension_toLinearExtension, Function.Embedding.coe_prodMap, Prod.map_apply,
-    ofLex_toLex, Function.Embedding.ofLinearExtension_linearExtensionMap,
+    ofLex_toLex, Function.Embedding.congr_apply, coe_linearExtensionEquiv,
     orderEmbOfFin_map_of_strictMonoOn
-      ((Function.Embedding.strictMono_linearExtensionMap hφ).strictMonoOn _),
+      ((Function.Embedding.strictMono_congr_linearExtensionEquiv hφ).strictMonoOn _),
     orderEmbOfFin_map_of_strictMonoOn
-      ((Function.Embedding.strictMono_linearExtensionMap hψ).strictMonoOn _)]
+      ((Function.Embedding.strictMono_congr_linearExtensionEquiv hψ).strictMonoOn _)]
 
 /-- The **signed staircase product commutes with relabelling** the vertices along strictly
 increasing embeddings `φ` and `ψ`: pushing `f` and `g` forward along the images under `φ` and

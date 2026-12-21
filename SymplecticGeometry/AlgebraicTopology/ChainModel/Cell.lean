@@ -1221,9 +1221,10 @@ private def faceProdVertex (s : X.Idx) (t : Y.Idx)
 /-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)` into pairs of a vertex of
 the face of `X` at `s` and one of the face of `Y` at `t`, as an embedding. Followed by the
 inclusions of the vertices of the faces, it is the inclusion of the vertices of the face of
-`X.prod Y` (`PLCell.faceProdVertexEmb_trans`); it is strictly increasing for the lexicographic
-orders (`PLCell.strictMono_faceProdVertexEmb`), and `PLCell.faceProdIso` is its realization
-(`PLCell.prod_e_symm_faceProdIso_val`). -/
+`X.prod Y` (`PLCell.faceProdVertexEmb_trans_faceVertexEmb`); it is strictly increasing for the
+lexicographic orders (`PLCell.strictMono_faceProdVertexEmb`), and `PLCell.faceProdIso` is its
+realization (`PLCell.prod_e_symm_faceProdIso_val`). Its values are given by
+`PLCell.faceProdVertexEmb_apply_fst_coe` and `PLCell.faceProdVertexEmb_apply_snd_coe`. -/
 def faceProdVertexEmb (s : X.Idx) (t : Y.Idx) :
     ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.ι ↪
       ((X.face s).prod (Y.face t)).triangulation.ι where
@@ -1236,10 +1237,26 @@ def faceProdVertexEmb (s : X.Idx) (t : Y.Idx) :
       Y.faceVertexEmb t (ofLex p).2) h
     exact Subtype.val_injective (ofLex.injective (Prod.ext h₁ h₂))
 
+/-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)` sends a vertex to a pair
+whose first coordinate, as a vertex of `X`, is the first coordinate of the vertex. -/
+@[simp]
+theorem faceProdVertexEmb_apply_fst_coe (s : X.Idx) (t : Y.Idx)
+    (v : ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.ι) :
+    (ofLex (faceProdVertexEmb X Y s t v)).1.val = (ofLex v.val).1 :=
+  (rfl)
+
+/-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)` sends a vertex to a pair
+whose second coordinate, as a vertex of `Y`, is the second coordinate of the vertex. -/
+@[simp]
+theorem faceProdVertexEmb_apply_snd_coe (s : X.Idx) (t : Y.Idx)
+    (v : ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.ι) :
+    (ofLex (faceProdVertexEmb X Y s t v)).2.val = (ofLex v.val).2 :=
+  (rfl)
+
 /-- The splitting of the vertices of the face of `X.prod Y` at `(s, t)`, followed by the
 coordinatewise inclusions of the vertices of the faces of `X` at `s` and of `Y` at `t`, is the
 inclusion of the vertices of the face of `X.prod Y`. -/
-theorem faceProdVertexEmb_trans (s : X.Idx) (t : Y.Idx) :
+theorem faceProdVertexEmb_trans_faceVertexEmb (s : X.Idx) (t : Y.Idx) :
     (faceProdVertexEmb X Y s t).trans (ofLex.toEmbedding.trans
         (((X.faceVertexEmb s).prodMap (Y.faceVertexEmb t)).trans toLex.toEmbedding)) =
       (X.prod Y).faceVertexEmb ((s, t) : (X.prod Y).Idx) :=
@@ -1454,6 +1471,16 @@ theorem faceProdIso_idxIso_symm_apply_coe {s : X.Idx} {t : Y.Idx}
     ((faceProdIso X Y s t).idxIso.symm u).val =
       (((u : (X.face s).Idx × (Y.face t).Idx).1.val,
         (u : (X.face s).Idx × (Y.face t).Idx).2.val) : X.Idx × Y.Idx) :=
+  (rfl)
+
+/-- The order isomorphism of the indices of `faceProdIso X Y s t` maps the stratum
+`(a.val, b.val)` of the face of `X.prod Y` at `(s, t)` to the pair `(a, b)` of strata of the
+faces. -/
+theorem faceProdIso_idxIso_apply_mk {s : X.Idx} {t : Y.Idx} (a : (X.face s).Idx)
+    (b : (Y.face t).Idx) :
+    (faceProdIso X Y s t).idxIso
+        ⟨((a.val, b.val) : X.Idx × Y.Idx), Prod.mk_le_mk.mpr ⟨a.property, b.property⟩⟩ =
+      ((a, b) : (X.face s).Idx × (Y.face t).Idx) :=
   (rfl)
 
 end FaceProd

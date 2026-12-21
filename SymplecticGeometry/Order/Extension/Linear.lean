@@ -18,10 +18,10 @@ Mathlib's `toLinearExtension` is a monotone map from a partial order `α` to its
 is injective as well (`TauCeti.ofLinearExtension_injective`), and it carries a finite set read in
 the linear extension back to itself (`TauCeti.image_ofLinearExtension_map_linearExtensionEquiv`).
 
-An embedding `φ` of partial orders acts on the linear extensions by
-`Function.Embedding.linearExtensionMap`, which carries `a` to `φ a`; for linear orders it is
-strictly monotone when `φ` is (`Function.Embedding.strictMono_linearExtensionMap`), and reading
-`s.map φ` in the linear extension is mapping `s`, read there, along it
+An embedding `φ` acts on the linear extensions as Mathlib's
+`φ.congr linearExtensionEquiv linearExtensionEquiv`. For linear orders this is strictly monotone
+when `φ` is (`Function.Embedding.strictMono_congr_linearExtensionEquiv`), and reading `s.map φ`
+in the linear extension is mapping `s`, read there, along it
 (`TauCeti.finsetCongr_linearExtensionEquiv_map`).
 -/
 
@@ -60,49 +60,29 @@ theorem TauCeti.image_ofLex_finsetCongr_linearExtensionEquiv_symm_trans_toLex [D
     Finset.image_ofLex_map_toLex, Finset.map_eq_image, Equiv.coe_toEmbedding,
     TauCeti.coe_linearExtensionEquiv_symm]
 
-namespace Function.Embedding
-
-variable {β : Type*} [PartialOrder β]
-
-/-- An embedding `φ` of partial orders, read on their linear extensions: it carries `a` to
-`φ a` (`Function.Embedding.ofLinearExtension_linearExtensionMap`). For linear orders it is
-strictly monotone when `φ` is (`Function.Embedding.strictMono_linearExtensionMap`). For an
-order embedding, given as a monotone map that reflects the order,
-`TauCeti.IntervalDiagram.flagEmbedding` is the same map. -/
-noncomputable def linearExtensionMap (φ : α ↪ β) : LinearExtension α ↪ LinearExtension β :=
-  TauCeti.linearExtensionEquiv.symm.toEmbedding.trans
-    (φ.trans TauCeti.linearExtensionEquiv.toEmbedding)
-
-theorem linearExtensionMap_apply (φ : α ↪ β) (a : LinearExtension α) :
-    φ.linearExtensionMap a = toLinearExtension (φ (TauCeti.ofLinearExtension a)) := by
-  simp [linearExtensionMap]
-
-@[simp]
-theorem ofLinearExtension_linearExtensionMap (φ : α ↪ β) (a : LinearExtension α) :
-    TauCeti.ofLinearExtension (φ.linearExtensionMap a) = φ (TauCeti.ofLinearExtension a) := by
-  rw [linearExtensionMap_apply, TauCeti.ofLinearExtension_toLinearExtension]
-
-/-- A strictly monotone embedding of linear orders is strictly monotone on the linear
-extensions. -/
-theorem strictMono_linearExtensionMap {α β : Type*} [LinearOrder α] [LinearOrder β]
-    {φ : α ↪ β} (hφ : StrictMono φ) : StrictMono φ.linearExtensionMap := by
+/-- A strictly monotone embedding `φ` of linear orders stays strictly monotone when read on the
+linear extensions, as `φ.congr linearExtensionEquiv linearExtensionEquiv`. -/
+theorem Function.Embedding.strictMono_congr_linearExtensionEquiv {α β : Type*} [LinearOrder α]
+    [LinearOrder β] {φ : α ↪ β} (hφ : StrictMono φ) :
+    StrictMono (φ.congr TauCeti.linearExtensionEquiv TauCeti.linearExtensionEquiv) := by
   intro a b hab
-  rw [linearExtensionMap_apply, linearExtensionMap_apply]
+  simp only [Function.Embedding.congr_apply, TauCeti.coe_linearExtensionEquiv,
+    TauCeti.coe_linearExtensionEquiv_symm]
   refine strictMono_toLinearExtension (hφ ?_)
   rwa [← TauCeti.toLinearExtension_ofLinearExtension a,
     ← TauCeti.toLinearExtension_ofLinearExtension b,
     (strictMono_toLinearExtension (α := α)).lt_iff_lt] at hab
 
-end Function.Embedding
-
 /-- Mapping a finite set along an embedding `φ` and reading it in the linear extension is reading
-it in the linear extension and mapping it along `φ.linearExtensionMap`. -/
+it in the linear extension and mapping it along `φ` read on the linear extensions, that is, along
+`φ.congr linearExtensionEquiv linearExtensionEquiv`. -/
 theorem TauCeti.finsetCongr_linearExtensionEquiv_map {β : Type*} [PartialOrder β] (φ : α ↪ β)
     (s : Finset α) :
     Equiv.finsetCongr TauCeti.linearExtensionEquiv (s.map φ) =
-      (Equiv.finsetCongr TauCeti.linearExtensionEquiv s).map φ.linearExtensionMap := by
+      (Equiv.finsetCongr TauCeti.linearExtensionEquiv s).map
+        (φ.congr TauCeti.linearExtensionEquiv TauCeti.linearExtensionEquiv) := by
   rw [Equiv.finsetCongr_apply, Equiv.finsetCongr_apply, Finset.map_map, Finset.map_map]
   refine congrArg (Finset.map · s) (Function.Embedding.ext fun a ↦ ?_)
-  simp [Function.Embedding.linearExtensionMap_apply]
+  simp
 
 end
