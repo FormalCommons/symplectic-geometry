@@ -102,7 +102,7 @@ theorem exists_mem_nhds_forall_apply_mem_of_sub_le (hf : Continuous f)
     linarith
   set ε := (f m - f (φ T m)) / 2 with hεdef
   have hg : Continuous fun y ↦ f y - f (φ T y) :=
-    hf.sub (hf.comp (φ.continuous continuous_const continuous_id))
+    hf.sub (hf.comp (φ.continuous_toFun _))
   have hV₂ : {y | ε < f y - f (φ T y)} ∈ 𝓝 m :=
     (isOpen_lt continuous_const hg).mem_nhds (show ε < f m - f (φ T m) by linarith)
   refine ⟨V₁ ∩ _, inter_mem hV₁ hV₂, ε, half_pos hgap, fun y hy t ht hle ↦ ?_⟩

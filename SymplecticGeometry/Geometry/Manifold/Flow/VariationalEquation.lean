@@ -107,7 +107,7 @@ theorem _root_.Flow.hasDerivAt_fderiv_comp_comp_symm_of_mem_maximalAtlas {ϕ : F
       fun _ h ↦ differentiableAt_of_isInvertible_fderiv h
   -- Near `z`, the group law of the flow gives `ψ u = ψ (u - s) ∘ ψ s`.
   have hsrc : ∀ᶠ y in 𝓝 z, ϕ s (q.symm y) ∈ q.source :=
-    ((ϕ.continuous continuous_const continuous_id).continuousAt.comp
+    ((ϕ.continuous_toFun _).continuousAt.comp
       (q.continuousAt_symm hz)).preimage_mem_nhds (q.open_source.mem_nhds hs)
   have hadd (u : ℝ) : ψ u =ᶠ[𝓝 z] ψ (u - s) ∘ ψ s := by
     filter_upwards [hsrc] with y hy
