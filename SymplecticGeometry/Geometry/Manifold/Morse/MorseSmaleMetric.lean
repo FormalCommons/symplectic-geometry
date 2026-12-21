@@ -25,9 +25,8 @@ The proof goes through adapted pseudo-gradients and needs no new analysis:
    which perturbs the field and not the function);
 3. there is a smooth metric `g` with `-∇f = X`
    (`TauCeti.IsAdaptedPseudoGradient.exists_contMDiffRiemannianMetric_neg_mgradient_eq`);
-4. the flow of `X` is then the negative gradient flow of `f` for `g`
-   (`TauCeti.IsAdaptedPseudoGradient.flow_eq_negGradientFlow`), so the transversality of `X`
-   is that of `-∇f`.
+4. the flow of `X` is then the negative gradient flow of `f` for `g`, so the transversality of
+   `X` is that of `-∇f` (`TauCeti.IsAdaptedPseudoGradient.isMorseSmaleGradient_iff`).
 
 ## Main declarations
 
@@ -71,14 +70,11 @@ theorem exists_isMorseSmaleGradient (hf : IsMorse 𝓘(ℝ, E) f) :
   obtain ⟨X₀, hX₀⟩ := hf.exists_isAdaptedPseudoGradient
   obtain ⟨X, hX, -, -, -, -, hMS⟩ := hX₀.exists_isMorseSmale_eqOn hf
   obtain ⟨g, hg⟩ := hX.exists_contMDiffRiemannianMetric_neg_mgradient_eq hf.contMDiff
-  refine ⟨g, ?_⟩
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hf₂ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f := hf.contMDiff.of_le (by simp)
   -- `X` is the negative gradient of `f` for `g`, so its adaptedness and its Morse–Smale property
   -- are those of `-∇f`.
   obtain rfl : (fun y ↦ -mgradient 𝓘(ℝ, E) f y) = X := funext hg
-  rw [isMorseSmaleGradient_iff hf.contMDiff hf₂, ← hX.flow_eq_negGradientFlow hf₂]
-  exact fun _ _ _ _ _ hy ↦ hMS.span_mtangentConeAt_sup_eq_top hy
+  exact ⟨g, (hX.isMorseSmaleGradient_iff hf.contMDiff).2 hMS⟩
 
 end SymplecticGeometry
 

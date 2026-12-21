@@ -59,9 +59,10 @@ predicate here asks the same transversality of the flow of `-∇f` and assumes n
 * `TauCeti.MorseChart.IsEuclidean.restr_of_inner_eq`: a Morse chart in which a metric is
   Euclidean, restricted to an open set on which a second metric agrees with the first, is
   Euclidean for the second metric.
-* `SymplecticGeometry.isMorseSmaleGradient_iff_isMorseSmale`: if `g` is Euclidean in a Morse chart
-  at each critical point of `f`, the predicate is Tau Ceti's Morse–Smale condition for the adapted
-  pseudo-gradient `-∇f`.
+* `TauCeti.IsAdaptedPseudoGradient.isMorseSmaleGradient_iff`: for any proof `hX` that `-∇f` is an
+  adapted pseudo-gradient, such as the one that `TauCeti.isAdaptedPseudoGradient_neg_mgradient`
+  gives when `g` is Euclidean in a Morse chart at each critical point of `f`, the predicate is Tau
+  Ceti's Morse–Smale condition `hX.IsMorseSmale`.
 * `SymplecticGeometry.IsMorseSmaleGradient.of_manifoldMorseIndex_eq_zero_or_eq_finrank`: for such a
   metric, a Morse function whose critical points all have index `0` or `dim M` satisfies the
   predicate, by Tau Ceti's
@@ -346,19 +347,20 @@ theorem _root_.TauCeti.IsAdaptedPseudoGradient.flow_eq_negGradientFlow
   ext t y
   rw [hX.flow_apply, negGradientFlow_apply, Pi.neg_def]
 
-/-- **The Morse–Smale condition for adapted negative gradients.** If the metric `g` is Euclidean in
-a Morse chart at each critical point of the smooth function `f`, so that `-∇f` is an adapted
-pseudo-gradient (`TauCeti.isAdaptedPseudoGradient_neg_mgradient`), then the negative gradient of
-`f` is Morse–Smale exactly when it is so as an adapted pseudo-gradient. -/
-theorem isMorseSmaleGradient_iff_isMorseSmale (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f)
-    (hφ : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      ∀ x, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x = 0 → ∃ φ : MorseChart E f x, φ.IsEuclidean) :
+/-- **The Morse–Smale condition for adapted negative gradients.** If `-∇f` is an adapted
+pseudo-gradient of the smooth function `f` for the metric `g`, as
+`TauCeti.isAdaptedPseudoGradient_neg_mgradient` gives when `g` is Euclidean in a Morse chart at
+each critical point, then the negative gradient of `f` is Morse–Smale exactly when it is so as an
+adapted pseudo-gradient. -/
+theorem _root_.TauCeti.IsAdaptedPseudoGradient.isMorseSmaleGradient_iff
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    IsMorseSmaleGradient g f ↔ (isAdaptedPseudoGradient_neg_mgradient hf hφ).IsMorseSmale := by
+    ∀ hX : IsAdaptedPseudoGradient f (fun y ↦ -mgradient 𝓘(ℝ, E) f y),
+      IsMorseSmaleGradient g f ↔ hX.IsMorseSmale := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  intro hX
   have hf₂ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f := hf.of_le (by simp)
-  rw [isMorseSmaleGradient_iff hf hf₂,
-    ← (isAdaptedPseudoGradient_neg_mgradient hf hφ).flow_eq_negGradientFlow hf₂]
+  rw [SymplecticGeometry.isMorseSmaleGradient_iff hf hf₂, ← hX.flow_eq_negGradientFlow hf₂]
   exact ⟨IsAdaptedPseudoGradient.IsMorseSmale.of_forall,
     fun h _ _ _ _ _ hy ↦ h.span_mtangentConeAt_sup_eq_top hy⟩
 
@@ -375,7 +377,8 @@ theorem IsMorseSmaleGradient.of_manifoldMorseIndex_eq_zero_or_eq_finrank
       manifoldMorseIndex 𝓘(ℝ, E) f x = 0 ∨
         manifoldMorseIndex 𝓘(ℝ, E) f x = Module.finrank ℝ E) :
     IsMorseSmaleGradient g f :=
-  (isMorseSmaleGradient_iff_isMorseSmale hf hφ).2
+  letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  ((isAdaptedPseudoGradient_neg_mgradient hf hφ).isMorseSmaleGradient_iff hf).2
     (IsAdaptedPseudoGradient.IsMorseSmale.of_manifoldMorseIndex_eq_zero_or_eq_finrank hmorse hind)
 
 
