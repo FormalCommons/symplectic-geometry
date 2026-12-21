@@ -656,6 +656,16 @@ lemma codim_face : (s.face h).codim = s.codim + 1 := by
   have := h.n_eq; have := s.ℓ_le
   simp only [codim_def, m_face, ℓ_face]; omega
 
+/-- The vertices of `t.σ` that the `i`-th factor of `s.face h` takes are those of the `i`-th
+factor of `s`, carried into `t.σ` along `h.emb`. -/
+lemma factorEmb_face (i : Fin (s.face h).m) (x : ℕ)
+    (hx : x < ((s.face h).a i.succ : ℕ) - (s.face h).a i.castSucc + 1)
+    (hx' : x < (s.a (Fin.cast (s.m_face h) i).succ : ℕ) -
+      s.a (Fin.cast (s.m_face h) i).castSucc + 1) :
+    (s.face h).factorEmb i ⟨x, hx⟩ = h.emb (s.factorEmb (Fin.cast (s.m_face h) i) ⟨x, hx'⟩) := by
+  rw [factorEmb_apply, j_face, factorEmb_apply]
+  exact congrArg (fun y ↦ h.emb (s.j y)) (Fin.ext (by simp))
+
 /-- The factors of `s.face h` are those of `s`. -/
 lemma factor_face (i : Fin (s.face h).m) :
     (s.face h).factor i = s.factor (Fin.cast (s.m_face h) i) := by
@@ -672,8 +682,8 @@ lemma factor_face (i : Fin (s.face h).m) :
       ((congr_arg_heq s.p (Fin.ext (by simp))).trans (s.p_factor_heq _).symm))
     ((s.p_face_heq h _).trans
       ((congr_arg_heq s.p (Fin.ext (by simp))).trans (s.q_factor_heq _).symm))
-  rw [factorEmb_apply, j_face, RelEmbedding.coe_trans, Function.comp_apply, factorEmb_apply]
-  exact congrArg (fun y ↦ h.emb (s.j y)) (Fin.ext (by simp [e₁]))
+  rw [RelEmbedding.coe_trans, Function.comp_apply]
+  exact factorEmb_face h s i x _ _
 
 /-- The factors of `s.face h` are those of `s`. -/
 @[simp]
@@ -895,6 +905,45 @@ lemma codim_prod : (prod h s₁ s₂).codim = s₁.codim + s₂.codim + 1 := by
   have := h.n_eq; have := s₁.ℓ_le; have := s₂.ℓ_le; have := s₁.one_le_m; have := s₂.one_le_m
   simp only [codim_def, m_prod, ℓ_prod]; omega
 
+/-- The vertices of `t.σ` that a first factor of `prod h s₁ s₂` takes are those of the factor of
+`s₁`, carried into `t.σ` along `h.embLeft`. -/
+lemma factorEmb_prod_of_lt (i : Fin (prod h s₁ s₂).m) (hi : (i : ℕ) < s₁.m) (x : ℕ)
+    (hx : x < ((prod h s₁ s₂).a i.succ : ℕ) - (prod h s₁ s₂).a i.castSucc + 1)
+    (hx' : x < (s₁.a (⟨i, hi⟩ : Fin s₁.m).succ : ℕ) - s₁.a (⟨i, hi⟩ : Fin s₁.m).castSucc + 1) :
+    (prod h s₁ s₂).factorEmb i ⟨x, hx⟩ = h.embLeft (s₁.factorEmb ⟨i, hi⟩ ⟨x, hx'⟩) := by
+  have h₁ : (i.castSucc : ℕ) ≤ s₁.m := by simp; omega
+  have h₂ : (i.succ : ℕ) ≤ s₁.m := by simp; omega
+  have e₁ := val_a_prod_of_le h s₁ s₂ h₁
+  have e₂ := val_a_prod_of_le h s₁ s₂ h₂
+  have := (s₁.a ⟨_, Nat.lt_succ_of_le h₂⟩).isLt
+  refine Fin.ext ?_
+  rw [factorEmb_apply]
+  refine (val_j_prod_of_le h s₁ s₂ (by simp only [e₁, e₂] at hx this ⊢; omega)).trans ?_
+  rw [Triple.IsProd.val_embLeft, factorEmb_apply]
+  congr 3
+  simp [e₁]
+
+/-- The vertices of `t.σ` that a last factor of `prod h s₁ s₂` takes are those of the factor of
+`s₂`, carried into `t.σ` along `h.embRight`. -/
+lemma factorEmb_prod_of_ge (i : Fin (prod h s₁ s₂).m) (hi : s₁.m ≤ (i : ℕ)) (x : ℕ)
+    (hx : x < ((prod h s₁ s₂).a i.succ : ℕ) - (prod h s₁ s₂).a i.castSucc + 1)
+    (hx' : x < (s₂.a (⟨i - s₁.m, by have := i.isLt; simp at this; omega⟩ : Fin s₂.m).succ : ℕ) -
+      s₂.a (⟨i - s₁.m, by have := i.isLt; simp at this; omega⟩ : Fin s₂.m).castSucc + 1) :
+    (prod h s₁ s₂).factorEmb i ⟨x, hx⟩ =
+      h.embRight (s₂.factorEmb ⟨i - s₁.m, by have := i.isLt; simp at this; omega⟩ ⟨x, hx'⟩) := by
+  have := i.isLt; simp only [m_prod] at this
+  have h₁ : s₁.m ≤ (i.castSucc : ℕ) := by simp; omega
+  have e₁ := val_a_prod_of_ge h s₁ s₂ h₁
+  have i₁ : (⟨i.castSucc - s₁.m, by simp; omega⟩ : Fin (s₂.m + 1)) =
+      (⟨i - s₁.m, by omega⟩ : Fin s₂.m).castSucc := Fin.ext (by simp)
+  rw [i₁] at e₁
+  refine Fin.ext ?_
+  rw [factorEmb_apply]
+  refine (val_j_prod_of_ge h s₁ s₂ (by simp only [e₁]; omega)).trans ?_
+  rw [Triple.IsProd.val_embRight, factorEmb_apply]
+  congr 3
+  ext; simp [e₁]; omega
+
 /-- The first factors of `prod h s₁ s₂` are those of `s₁`. -/
 lemma factor_prod_of_lt (i : Fin (prod h s₁ s₂).m) (hi : (i : ℕ) < s₁.m) :
     (prod h s₁ s₂).factor i = s₁.factor ⟨i, hi⟩ := by
@@ -906,18 +955,13 @@ lemma factor_prod_of_lt (i : Fin (prod h s₁ s₂).m) (hi : (i : ℕ) < s₁.m)
     rw [n_factor, n_factor, e₁, e₂]; rfl
   refine (prod h s₁ s₂).factor_eq_of_σ_heq_face i hn (s₁.n_factor _)
     ((s₁.factorEmb _).trans h.embLeft)
-    (heq_of_eq (by rw [σ_factor, ← h.face_embLeft, face_face])) (fun x hx ↦ Fin.ext ?_)
+    (heq_of_eq (by rw [σ_factor, ← h.face_embLeft, face_face])) (fun x hx ↦ ?_)
     ((p_prod_heq_of_le h s₁ s₂ h₁).trans
       ((congr_arg_heq s₁.p (Fin.ext (by simp))).trans (s₁.p_factor_heq _).symm))
     ((p_prod_heq_of_le h s₁ s₂ h₂).trans
       ((congr_arg_heq s₁.p (Fin.ext (by simp))).trans (s₁.q_factor_heq _).symm))
-  have := (s₁.a ⟨_, Nat.lt_succ_of_le h₂⟩).isLt
-  simp only [n_factor] at hn hx
-  rw [factorEmb_apply]
-  refine (val_j_prod_of_le h s₁ s₂ (by simp only [e₁, e₂] at hn hx this ⊢; omega)).trans ?_
-  rw [RelEmbedding.coe_trans, Function.comp_apply, Triple.IsProd.val_embLeft, factorEmb_apply]
-  congr 3
-  simp [e₁]
+  rw [RelEmbedding.coe_trans, Function.comp_apply]
+  exact factorEmb_prod_of_lt h s₁ s₂ i hi x _ _
 
 /-- The last factors of `prod h s₁ s₂` are those of `s₂`. -/
 lemma factor_prod_of_ge (i : Fin (prod h s₁ s₂).m) (hi : s₁.m ≤ (i : ℕ)) :
@@ -936,16 +980,11 @@ lemma factor_prod_of_ge (i : Fin (prod h s₁ s₂).m) (hi : s₁.m ≤ (i : ℕ
     rw [n_factor, n_factor, e₁, e₂]; omega
   refine (prod h s₁ s₂).factor_eq_of_σ_heq_face i hn (s₂.n_factor _)
     ((s₂.factorEmb _).trans h.embRight)
-    (heq_of_eq (by rw [σ_factor, ← h.face_embRight, face_face])) (fun x hx ↦ Fin.ext ?_)
+    (heq_of_eq (by rw [σ_factor, ← h.face_embRight, face_face])) (fun x hx ↦ ?_)
     ((p_prod_heq_of_ge h s₁ s₂ h₁).trans (by rw [i₁]; exact (s₂.p_factor_heq _).symm))
     ((p_prod_heq_of_ge h s₁ s₂ h₂).trans (by rw [i₂]; exact (s₂.q_factor_heq _).symm))
-  have := (s₂.a (⟨i - s₁.m, by omega⟩ : Fin s₂.m).succ).isLt
-  simp only [n_factor] at hn hx
-  rw [factorEmb_apply]
-  refine (val_j_prod_of_ge h s₁ s₂ (by simp only [e₁]; omega)).trans ?_
-  rw [RelEmbedding.coe_trans, Function.comp_apply, Triple.IsProd.val_embRight, factorEmb_apply]
-  congr 3
-  ext; simp [e₁]; omega
+  rw [RelEmbedding.coe_trans, Function.comp_apply]
+  exact factorEmb_prod_of_ge h s₁ s₂ i hi x _ _
 
 /-- The factors of `prod h s₁ s₂` are those of `s₁` followed by those of `s₂`. -/
 @[simp]

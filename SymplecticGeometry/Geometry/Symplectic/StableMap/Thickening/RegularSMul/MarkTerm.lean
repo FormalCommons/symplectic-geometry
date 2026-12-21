@@ -101,12 +101,9 @@ theorem mfderiv_smul_φ (z : Σ i, x.curve.X i) :
       ((α.val.chart.fibreIso (γ α) (x.b α)).toIso.realMFDeriv (x.φ α z)).comp
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z) := by
   set ε := α.val.chart.fibreIso (γ α) (x.b α)
-  have hφ : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z := by
-    simpa only [AuxiliaryIso.coe_toIso] using (x.φ α).toIso.mdifferentiableAt_real z
-  have hc : ⇑((γ • x).φ α) = ε.toIso ∘ x.φ α := funext fun z ↦ by
-    rw [smul_φ, AuxiliaryIso.trans_apply, Function.comp_apply, AuxiliaryIso.coe_toIso]
-  rw [hc, Iso.realMFDeriv_def]
-  exact mfderiv_comp z (ε.toIso.mdifferentiableAt_real _) hφ
+  rw [smul_φ, ← AuxiliaryIso.coe_toIso, ← AuxiliaryIso.coe_toIso, ← Iso.realMFDeriv_def,
+    ← Iso.realMFDeriv_def, AuxiliaryIso.toIso_trans]
+  exact Iso.realMFDeriv_trans (x.φ α).toIso ε.toIso z
 
 variable [FiniteDimensional ℝ F]
 

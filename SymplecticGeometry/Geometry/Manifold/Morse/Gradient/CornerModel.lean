@@ -5,10 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ExitGraph
 public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.Nonlinear
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelCrossing
 public import TauCeti.Dynamics.Flow.Stable
-import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ExitGraph
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.ContinuousOn
 
 /-!
@@ -717,6 +717,20 @@ theorem boxPieces_of_nonpos {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable
       q = ((D.B j).read (γ' 0, 0), (D.B j).read (0, y))} :=
   ite_eq_right hτ.not_gt
 
+/-- The pieces of box `k` with a parameter do not depend on the entrance radius `ρ₀ j` of another
+box `j ≠ k`. -/
+theorem boxPieces_update_ρ₀_of_ne {j k : ℕ} (hkj : k ≠ j) (ρ : ℝ)
+    (γ' : (D.B k).unstable → (D.B k).stable) (X : Set ((D.B k).stable × (D.B k).unstable))
+    (τ : ℝ) :
+    ({ D with ρ₀ := Function.update D.ρ₀ j ρ } : BoxChainData g hf).boxPieces k γ' X τ =
+      D.boxPieces k γ' X τ := by
+  rcases lt_or_ge 0 τ with hτ | hτ
+  · rw [boxPieces_of_pos _ hτ, D.boxPieces_of_pos hτ, segmentPieces_def, segmentPieces_def]
+    -- reduce the field `ρ₀` of the updated structure to `Function.update D.ρ₀ j ρ`
+    dsimp only
+    rw [Function.update_of_ne hkj]
+  · rw [boxPieces_of_nonpos _ hτ, D.boxPieces_of_nonpos hτ]
+
 /-- The pieces of a box with a parameter are monotone in the set of exits. -/
 theorem boxPieces_mono {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable}
     {X Y : Set ((D.B j).stable × (D.B j).unstable)} (hXY : X ⊆ Y) (τ : ℝ) :
@@ -762,12 +776,9 @@ theorem paramChains_update_ρ₀ {I : Set ℝ} {j : ℕ} (ρ : ℝ) :
         D.paramChains Γ I k
   | 0, _ => rfl
   | k + 1, hk => by
-    have hρ : Function.update D.ρ₀ j ρ k = D.ρ₀ k := Function.update_of_ne (by omega) _ _
-    have hb : ∀ γ' s, ({ D with ρ₀ := Function.update D.ρ₀ j ρ } : BoxChainData g hf).boxPieces k
-        γ' univ s = D.boxPieces k γ' univ s := fun γ' s ↦ by
-      simp only [boxPieces, segmentPieces_def, hρ]
     ext x
-    rw [mem_pieceChains_succ, mem_pieceChains_succ, hb]
+    rw [mem_pieceChains_succ, mem_pieceChains_succ,
+      boxPieces_update_ρ₀_of_ne (D := D) (by omega : k ≠ j)]
     exact and_congr (Set.ext_iff.1 (paramChains_update_ρ₀ ρ (k := k) (by omega)) _) Iff.rfl
 
 variable (Γ) in
@@ -1027,13 +1038,15 @@ of box `j` satisfy the hypotheses there; no exit disc is needed. Then there are 
 `(γ' p (w (τ, p, v)), w (τ, p, v))` with `w (τ, p, v)` in the ball of radius `D.ρ₀ j`, and whose
 exit point is read from `(h p τ v, v)`, with `h p 0 = 0` and `w (0, p, v) = 0`: for `τ = 0` it is
 the broken pair read from `(γ' p 0, 0)` and `(0, v)`. For `0 < τ ≤ e ^ (-T)`, every piece of box `j`
-with parameter `τ` along `γ' p` with free exit is `F (τ, p, v)` for some `v`, and the graph of
-`h p τ` over the ball of radius `D.r j` of the unstable factor is the set of exits
-`boxExits (D.Φ j) (D.r j) (D.ρ₀ j) (-log τ) (γ' p)`. Moreover, for every `δ' > 0` and all
-`τ ≥ 0` near `0`, every `h p τ`, `p ∈ A`, is `δ'`-Lipschitz with sup norm at most `δ'` on that ball.
+with parameter `τ` along `γ' p` with free exit is `F (τ, p, v)` for some `v`. Moreover the maps
+`h p τ` are exit graphs of box `j` over `A` (`SymplecticGeometry.IsBoxExitGraphs`): for
+`0 < τ ≤ e ^ (-T)` the graph of `h p τ` over the ball of radius `D.r j` of the unstable factor is
+the set of exits `boxExits (D.Φ j) (D.r j) (D.ρ₀ j) (-log τ) (γ' p)`, `h` is continuous on
+`([0, e ^ (-T)] × A) × closedBall 0 (D.r j)`, and for every `δ' > 0` and all `τ ≥ 0` near `0`,
+every `h p τ`, `p ∈ A`, is `δ'`-Lipschitz with sup norm at most `δ'` on that ball.
 
-The flatness of `h` near `τ = 0` and the continuity of `h`, stated on
-`([0, e ^ (-T)] × A) × closedBall 0 (D.r j)`, are the hypotheses `hsmall` and `hjoint` of
+The fields `eventuallyFlatOn` and `continuousOn` of these exit graphs are the hypotheses `hsmall`
+and `hjoint` of
 `SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` for `Q = A`,
 `Φ = D.Φ j`, `δ = D.r j`, `ρ₀ = D.ρ₀ j`, `γ = γ'` and `T₀ = T`; its hypothesis `hexit` follows
 from the graph of `h` by `BoxChainData.exists_negGradientFlow_eq_read_of_image_eq_boxExits` when
@@ -1073,14 +1086,7 @@ theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
       (∀ p, h p 0 = 0) ∧
       (∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A, ∀ q ∈ D.boxPieces j (γ' p) univ τ,
         ∃ v ∈ closedBall (0 : (D.B j).unstable) (D.r j), q = F (τ, p, v)) ∧
-      (∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A,
-        (fun v ↦ (h p τ v, v)) '' closedBall 0 (D.r j) =
-          boxExits (D.Φ j) (D.r j) (D.ρ₀ j) (-Real.log τ) (γ' p)) ∧
-      (∀ δ' : ℝ≥0, 0 < δ' → ∀ᶠ τ in 𝓝[≥] 0, ∀ p ∈ A,
-        LipschitzOnWith δ' (h p τ) (closedBall 0 (D.r j)) ∧
-          ∀ v ∈ closedBall (0 : (D.B j).unstable) (D.r j), ‖h p τ v‖ ≤ δ') ∧
-      ContinuousOn (fun x : (ℝ × X) × (D.B j).unstable ↦ h x.1.2 x.1.1 x.2)
-        ((Icc 0 (Real.exp (-T)) ×ˢ A) ×ˢ closedBall 0 (D.r j)) := by
+      IsBoxExitGraphs (D.Φ j) (D.r j) (D.ρ₀ j) T γ' A h := by
   obtain ⟨T, hT, F, h, hFc, hhc, hpair, hF0, hh0, hFpos, hsurj, hgraph, hsmall⟩ :=
     exists_continuousOn_pairs_and_graph_eq_exits hΦ hΦc hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hγ hγr hγc
   have hrc := (D.B j).continuousOn_read hread
@@ -1100,7 +1106,8 @@ theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
     fun τ hτ p hp v hv ↦ ⟨?_, congrArg (D.B j).read (hw τ hτ p hp v hv).1,
       (hw τ hτ p hp v hv).2, congrArg (D.B j).read (hpair (τ, p, v) ⟨hτ, hp, hv⟩).2.2⟩,
     fun p hp v hv ↦ by simp only [hF0 p hp v hv], hh0,
-    fun τ hτ p hp q hq ↦ ?_, fun τ hτ p hp ↦ hgraph p hp τ hτ, hsmall, hhc⟩
+    fun τ hτ p hp q hq ↦ ?_,
+    ⟨eventuallyFlatOn_iff.2 hsmall, hhc, fun τ hτ p hp ↦ hgraph p hp τ hτ⟩⟩
   · rcases hτ.1.eq_or_lt with rfl | hτ0
     · rw [D.boxPieces_of_nonpos le_rfl]
       exact ⟨v, hv, mem_univ _, by simp only [hF0 p hp v hv]⟩
