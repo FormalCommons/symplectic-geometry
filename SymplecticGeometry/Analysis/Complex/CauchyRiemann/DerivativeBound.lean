@@ -144,7 +144,8 @@ private theorem not_tendsto_norm_fderiv_atTop {J : ℕ → ℂ → V → V →L[
     have hσ := tendsto_add_atTop_nat N
     have h := (tendstoContDiffAt_iff_tendstoLocallyUniformlyOn isOpen_univ
       (fun k hk ↦ (hJ₀'.continuous_iteratedFDeriv (by exact_mod_cast hk)).continuousOn)).1
-      fun q _ ↦ ((hJt _).comp_tendsto hσ).comp_add_smul_prod (fun _ ↦ hJ _) hJ₀.contDiffAt
+      fun q _ ↦ ((hJt _).comp_tendsto hσ).comp_add_smul_prod q.1
+        (Eventually.of_forall fun _ ↦ (hJ _).contDiffAt) hJ₀.contDiffAt
         (hc.comp hσ) (hε0.comp hσ)
     simp only [hJ'eq]
     exact fun i hi ↦ tendstoLocallyUniformlyOn_univ.1 (h i hi)

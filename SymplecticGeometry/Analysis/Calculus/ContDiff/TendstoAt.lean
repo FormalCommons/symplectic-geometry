@@ -21,7 +21,7 @@ Results on Tau Ceti's `C^n` convergence `TauCeti.TendstoContDiffAt` for rescalin
 
 * `TauCeti.tendstoContDiffAt_one_add_smul_prod`: these affine maps converge in `C¹` to the map
   `(w, x) ↦ (z₀, x)`, which freezes the first factor at `z₀`.
-* `TauCeti.TendstoContDiffAt.comp_add_smul_prod`: a family `f i` of `C¹` maps on `E × F` that
+* `TauCeti.TendstoContDiffAt.comp_add_smul_prod`: a family `f i` of maps on `E × F` that
   converges in `C¹` to `f₀` gives, after rescaling the first factor, a family that converges in
   `C¹` to the map `(w, x) ↦ f₀ (z₀, x)`.
 -/
@@ -74,21 +74,23 @@ theorem tendstoContDiffAt_one_add_smul_prod {c : ι → E} {ε : ι → 𝕜} {z
     rw [zero_smul] at h₀
     exact (h₀.comp hε).comp tendsto_fst
 
-/-- **Rescaling the first factor of a family converging in `C¹`.** Let `f i` be `C¹` maps on
-`E × F` that converge in `C¹` to `f₀` at `(z₀, x₀)`, with `f₀` of class `C¹` there. If `c i → z₀`
-and `ε i → 0`, then the maps `(w, x) ↦ f i (c i + ε i • w, x)` converge in `C¹` at `(w₀, x₀)`, for
-every `w₀`, to the map `(w, x) ↦ f₀ (z₀, x)`. -/
+/-- **Rescaling the first factor of a family converging in `C¹`.** Let `f i` be maps on `E × F`
+that are eventually `C¹` near `(z₀, x₀)` and converge in `C¹` there to `f₀`, with `f₀` of class
+`C¹` at `(z₀, x₀)`. If `c i → z₀` and `ε i → 0`, then for every `w₀` the maps
+`(w, x) ↦ f i (c i + ε i • w, x)` converge in `C¹` at `(w₀, x₀)` to the map
+`(w, x) ↦ f₀ (z₀, x)`. -/
 theorem TendstoContDiffAt.comp_add_smul_prod {f : ι → E × F → G} {f₀ : E × F → G}
-    {c : ι → E} {ε : ι → 𝕜} {z₀ : E} {q₀ : E × F} (hf : ∀ i, ContDiff 𝕜 1 (f i))
-    (hf₀ : ContDiffAt 𝕜 1 f₀ (z₀, q₀.2)) (h : TendstoContDiffAt 𝕜 1 f f₀ l (z₀, q₀.2))
+    {c : ι → E} {ε : ι → 𝕜} {z₀ : E} {x₀ : F} (w₀ : E)
+    (hf : ∀ᶠ p in l ×ˢ 𝓝 (z₀, x₀), ContDiffAt 𝕜 1 (f p.1) p.2)
+    (hf₀ : ContDiffAt 𝕜 1 f₀ (z₀, x₀)) (h : TendstoContDiffAt 𝕜 1 f f₀ l (z₀, x₀))
     (hc : Tendsto c l (𝓝 z₀)) (hε : Tendsto ε l (𝓝 0)) :
     TendstoContDiffAt 𝕜 1 (fun i (q : E × F) ↦ f i (c i + ε i • q.1, q.2))
-      (fun q ↦ f₀ (z₀, q.2)) l q₀ := by
+      (fun q ↦ f₀ (z₀, q.2)) l (w₀, x₀) := by
   have haff (a : E) (b : 𝕜) : ContDiff 𝕜 1 (fun q : E × F ↦ (a + b • q.1, q.2)) :=
     (contDiff_const.add (contDiff_fst.const_smul b)).prodMk contDiff_snd
+  have hA := tendstoContDiffAt_one_add_smul_prod hc hε (w₀, x₀)
   exact h.comp (f := fun i (q : E × F) ↦ (c i + ε i • q.1, q.2)) (f₀ := fun q ↦ (z₀, q.2))
-    (tendstoContDiffAt_one_add_smul_prod hc hε q₀)
-    (Eventually.of_forall fun _ ↦ (hf _).contDiffAt)
+    hA ((tendsto_fst.prodMk hA.tendsto).eventually hf)
     (Eventually.of_forall fun i ↦ (haff (c i.1) (ε i.1)).contDiffAt)
     hf₀ ((contDiff_const.prodMk contDiff_snd).contDiffAt)
 
