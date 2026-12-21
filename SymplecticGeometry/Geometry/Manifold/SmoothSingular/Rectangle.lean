@@ -28,8 +28,9 @@ surjective local diffeomorphism (`AddCircle.isLocalDiffeomorph_prodMap_coe`), to
 `v : T² → M` (`IsLocalDiffeomorph.existsUnique_contMDiff_comp_eq`). The integral of `v^* σ` over
 the torus is the integral over the square `[0, 1) × [0, 1)` of `v^* σ` on the standard frame
 (`AddCircle.integralTopForm_prod_eq_setIntegral`, applied as in Tau Ceti's
-`AddCircle.integralTopForm_wedge_timeForm`). Since the quotient map has the identity as derivative
-(`AddCircle.mpullback_prodMap_coe_apply`), that integrand is the one of `u^* σ`. Up to a null set
+`AddCircle.integralTopForm_wedge_timeForm`). Since the quotient map has the identity as derivative,
+pulling back along it keeps the values of a form (`AddCircle.mpullback_prodMap_coe_apply`), so that
+integrand is the one of `u^* σ`. Up to a null set
 the square is `[0, 1]²`, where Fubini's theorem
 (`TauCeti.IsSmoothForm.setIntegral_eq_rectangleIntegral`) turns the integral into the rectangle
 integral.
