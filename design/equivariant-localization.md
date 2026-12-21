@@ -19,8 +19,8 @@ Math. 69 (1982), 259–268.
 
 Paths of new files are under `SymplecticGeometry/`; Tau Ceti paths are
 relative to `.lake/packages/TauCeti/TauCeti/`. All declarations of Tau Ceti
-and Mathlib named below were checked against the pinned versions (Tau Ceti
-`2843bb3f0450`).
+and Mathlib named below were checked against Tau Ceti `9417c6f053b8` and the
+Mathlib it pins, `59eeb892afd0`.
 
 ## Conventions
 
@@ -58,11 +58,12 @@ $d_\hbar(\sigma-\hbar H) = -\hbar(\iota_X\sigma+dH) = 0$.
   (`Wedge/Interior.lean`); Lie derivatives, and $L_X=d\iota_X+\iota_Xd$ as
   `TauCeti.mlieDerivForm_eq_interior_mextDeriv_add` (`LieDeriv.lean`); and
   `TauCeti.mlieDerivForm_fundamentalVectorField_eq_zero`
-  (`GroupAction/InvariantForm.lean`): a form invariant under the group has
-  zero Lie derivative along every fundamental vector field. There is no
-  bundled interior product of smooth forms, and no algebra of forms of
-  mixed degree: Tau Ceti's graded ring structure is on de Rham cohomology
-  only (`DeRham/Algebra.lean`, through `DirectSum.GRing`).
+  (`Geometry/Manifold/GroupAction/InvariantForm.lean`): a form invariant
+  under the group has zero Lie derivative along every fundamental vector
+  field. There is no bundled interior product of smooth forms, and no
+  algebra of forms of mixed degree: Tau Ceti's graded ring structure is on
+  de Rham cohomology only (`Geometry/Manifold/DeRham/Algebra.lean`,
+  through `DirectSum.GRing`).
 - **Integration** (`DifferentialForm/Integration/`): `TauCeti.integralTopForm o φ`
   for a real rough top form and an orientation `o`, and Stokes' theorem on
   a boundaryless manifold, `TauCeti.integralTopForm_mextDeriv_eq_zero`, for
@@ -247,7 +248,8 @@ whose declarations they extend; upstream they merge.
 In `TauCeti.SmoothForm`, on a `C¹` manifold: instances `gMul`, `gOne`
 (the constant function `1`), `gMonoid`, `gRing` and `gAlgebra` on
 `fun k ↦ SmoothForm I M ℝ k`, proved from Tau Ceti's wedge associativity,
-unit laws and bilinearity, as `DeRham/Algebra.lean` does for cohomology.
+unit laws and bilinearity, as Tau Ceti's
+`Geometry/Manifold/DeRham/Algebra.lean` does for cohomology.
 API: `of_mul_of_eq_of_wedge` in the form
 `DirectSum.of _ k φ * DirectSum.of _ l ψ = DirectSum.of _ (k + l) (wedge φ ψ)`
 (`@[simp]`), `of_zero_ofFunction_one`, `algebraMap_apply_eq_of_ofFunction`, and
