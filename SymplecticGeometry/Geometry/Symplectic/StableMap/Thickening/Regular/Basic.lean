@@ -345,7 +345,10 @@ theorem pullbackIsoDeriv_eq_zero {z : Σ i, (α.chart.fibre b).X i}
   by_cases hz : z ∈ flagPointSet (α.chart.fibre b).data
   · exact α.pullbackIsoDeriv_eq_zero_of_mem e w hz q
   refine α.pullbackIsoDeriv_eq_zero_of_eventually e w ?_
-  have hc := (w.continuous_fibreHomeomorph_iso hz).continuousAt (x := ⟨_, w.center_mem⟩)
+  have hc : ContinuousAt (fun y : w.U ↦
+      (α.chart.fibreHomeomorph (w.base y) (Quotient.mk _ ((w.iso y).toIso z)) : α.chart.X))
+      ⟨_, w.center_mem⟩ :=
+    (w.continuous_fibreHomeomorph_iso.comp (Continuous.prodMk_left z)).continuousAt
   rw [ContinuousAt, w.fibreHomeomorph_iso_center z] at hc
   filter_upwards [hc h] with y hy
   have hzy : (w.iso y).toIso z ∉ flagPointSet (α.chart.fibre (w.base y)).data :=

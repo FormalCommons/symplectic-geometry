@@ -37,7 +37,8 @@ need not be asked.
   of positions of the auxiliary marks of the curve over `b` around their present position, a
   smooth map `base` from `U` to the base of the chart, and for each `x ∈ U` an arrow `iso x` from
   the curve with its auxiliary marks moved to `x` to the curve over `base x`, which is the
-  identity at the present position and depends smoothly on `x` off the flag points.
+  identity at the present position and depends smoothly on `x` off the flag points, and whose
+  image of a point in the total space depends continuously on `x` and the point.
   `CurveChart.Unfolding.restrict` shrinks `U`.
 * `SymplecticGeometry.CurveChart.Unfolding.smul`: an unfolding at `b` moved to an unfolding at
   `γ • b` by an element `γ` of the group of the chart. The arrow `c.fibreIso γ b` carries the
@@ -104,6 +105,10 @@ auxiliary marks of the curve over `b` ([Pardon2016], §9.1).
   `c.fibreHomeomorph`; hence `base` sends it to `b` (`Unfolding.base_center`).
 * Off the flag points, the point `iso x z` of the normalization of the curve over `base x`, lifted
   to the smooth locus by `c.normalizationLift`, depends smoothly on `(x, z)`.
+* The image of `iso x z` in the total space of the family depends continuously on `(x, z)`,
+  flag points included, where the lift to the smooth locus is not defined. The other fields do
+  not give this near a flag point: they leave open that the image of `z` reaches the node more
+  slowly for some `x` than for others.
 
 Pardon's charts are orbifold charts of the Deligne–Mumford space with the universal curve, which
 have unfoldings at every point by the universality of that family; a chart in the sense of
@@ -138,6 +143,11 @@ structure Unfolding (b : c.B) where
       (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
       (fun p : U × (Σ i, (c.fibre b).X i) ↦ c.normalizationLift (base p.1) ((iso p.1).toIso p.2))
       (Set.univ ×ˢ (flagPointSet (c.fibre b).data)ᶜ)
+  /-- The image of `iso x z` in the total space of the family depends continuously on `(x, z)`,
+  flag points included. -/
+  continuous_fibreHomeomorph_iso :
+    Continuous fun p : U × (Σ i, (c.fibre b).X i) ↦
+      (c.fibreHomeomorph (base p.1) (Quotient.mk _ ((iso p.1).toIso p.2)) : c.X)
 
 namespace Unfolding
 
@@ -165,6 +175,8 @@ def restrict (V : TopologicalSpace.Opens (Fin r → Σ i, (c.fibre b).X i))
     w.contMDiffOn_normalizationLift_iso.comp
       ((contMDiff_inclusion inf_le_left).prodMap contMDiff_id).contMDiffOn
       fun _ hp ↦ ⟨trivial, hp.2⟩
+  continuous_fibreHomeomorph_iso :=
+    w.continuous_fibreHomeomorph_iso.comp ((continuous_inclusion inf_le_left).prodMap continuous_id)
 
 variable (V : TopologicalSpace.Opens (Fin r → Σ i, (c.fibre b).X i))
   (hV : (c.fibre b).marking.point ∘ Sum.inr ∈ V)
@@ -278,6 +290,17 @@ def smul : c.Unfolding (γ • b) where
       exact c.normalizationLift_fibreIso γ (w.base ⟨_, y.property⟩) hfi
         ((Iso.apply_mem_flagPointSet_iff (w.iso ⟨_, y.property⟩).toIso _).not.mpr
           ((Iso.apply_mem_flagPointSet_iff (Groupoid.inv (c.fibreIso γ b)).toIso z).not.mpr hp.2))
+  continuous_fibreHomeomorph_iso := by
+    refine ((w.continuous_fibreHomeomorph_iso.comp
+      ((Continuous.restrictPreimage (AuxiliaryIso.continuous_mapPosition _)).prodMap
+        (Groupoid.inv (c.fibreIso γ b)).toIso.continuous)).const_smul γ).congr fun p ↦ ?_
+    obtain ⟨⟨y, hy⟩, z⟩ := p
+    -- `erw` for the reason given in `fibreHomeomorph_iso_center` above.
+    erw [toIso_withAuxiliary_trans_iso_comp_fibreIso_apply]
+    simp only [Pi.smul_apply, Function.comp_apply, Prod.map_apply, Set.restrictPreimage_mk]
+    have h := c.smul_fibreHomeomorph γ (w.base ⟨_, hy⟩)
+      (Quotient.mk _ ((w.iso ⟨_, hy⟩).toIso ((Groupoid.inv (c.fibreIso γ b)).toIso z)))
+    rwa [Iso.gluedCurveHomeomorph_mk] at h
 
 /-- A tuple lies in the open set of the moved unfolding exactly when the arrow
 `(c.fibreIso γ b)⁻¹` carries it into the open set of `w`. -/
@@ -375,23 +398,6 @@ namespace Unfolding
 
 variable {c} {b : c.B}
 
-/-- **The arrows of an unfolding move a point continuously**: for a point `z` of the normalization
-of the curve over `b`, not a flag point, the image of `iso x z` in the total space depends
-continuously on `x`. -/
-theorem continuous_fibreHomeomorph_iso (w : c.Unfolding b) {z : Σ i, (c.fibre b).X i}
-    (hz : z ∉ flagPointSet (c.fibre b).data) :
-    Continuous fun x : w.U ↦
-      (c.fibreHomeomorph (w.base x) (Quotient.mk _ ((w.iso x).toIso z)) : c.X) := by
-  have key : (fun x : w.U ↦
-      (c.fibreHomeomorph (w.base x) (Quotient.mk _ ((w.iso x).toIso z)) : c.X)) =
-      fun x ↦ c.family.incl (c.normalizationLift (w.base x) ((w.iso x).toIso z)) :=
-    funext fun x ↦
-      (c.normalizationLift_spec _ ((Iso.apply_mem_flagPointSet_iff _ z).not.mpr hz)).1.symm
-  rw [key]
-  exact c.family.isOpenEmbedding_incl.continuous.comp
-    (w.contMDiffOn_normalizationLift_iso.continuousOn.comp_continuous
-      (continuous_id.prodMk continuous_const) fun _ ↦ ⟨trivial, hz⟩)
-
 /-- **The lift along an unfolding is smooth at a point off the flag points**: for a point `z` of
 the normalization of the curve over `b`, not a flag point, the lift of the image of `z'` under
 `w.iso y` to the smooth locus is smooth in `(y, z')` at `(y₀, z)`. This is
@@ -454,14 +460,14 @@ theorem unfolding_eventuallyEq {b : c.B} (w w' : c.Unfolding b) :
     intro δ
     by_cases hδ : δ = 1
     · exact .of_forall fun _ h ↦ (h hδ).elim
-    obtain ⟨z, hz, hne⟩ := c.exists_smul_ne_of_ne_one b hδ
+    obtain ⟨z, -, hne⟩ := c.exists_smul_ne_of_ne_one b hδ
     have h₁ : Continuous fun y : W ↦
         δ • (c.fibreHomeomorph (w.base (i y)) (Quotient.mk _ ((w.iso (i y)).toIso z)) : c.X) :=
-      ((w.continuous_fibreHomeomorph_iso hz).comp
+      ((w.continuous_fibreHomeomorph_iso.comp (Continuous.prodMk_left z)).comp
         (continuous_subtypeVal.subtype_mk _)).const_smul δ
     have h₂ : Continuous fun y : W ↦
         (c.fibreHomeomorph (w'.base (i' y)) (Quotient.mk _ ((w'.iso (i' y)).toIso z)) : c.X) :=
-      (w'.continuous_fibreHomeomorph_iso hz).comp
+      (w'.continuous_fibreHomeomorph_iso.comp (Continuous.prodMk_left z)).comp
         (continuous_subtypeVal.subtype_mk _)
     refine Filter.eventually_of_mem ((isClosed_eq h₁ h₂).isOpen_compl.mem_nhds ?_)
       fun y hy _ ↦ ⟨z, hy⟩
