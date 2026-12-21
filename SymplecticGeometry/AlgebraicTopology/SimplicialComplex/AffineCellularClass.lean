@@ -8,11 +8,11 @@ module
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.AffineSingularChain
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.RelativeClass
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.AlternatingIncidence
+public import TauCeti.Algebra.Homology.ComplexShape.Basic
 public import TauCeti.AlgebraicTopology.Cellular.Incidence
 public import TauCeti.AlgebraicTopology.Cellular.Map
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Map
 import SymplecticGeometry.Algebra.Homology.ShortComplex.HomologicalComplex
-import TauCeti.Algebra.Homology.ComplexShape.Basic
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.AlternatingIncidence
 import TauCeti.AlgebraicTopology.Singular.ReducedRelative
 
@@ -158,7 +158,7 @@ def affineCellularClass (c : RealizationCell K n) :
           (R := ModuleCat.of R R) (c.affineSingularSimplexOn c.affineSimplexMap_mem_skeletonLT) ≫
         ((skeletonPair (univ : Set (Realization K)) n).singularChainComplexπ
           (ModuleCat.of R R)).f n)
-      (n - 1) (by cases n <;> simp [ChainComplex.next_nat_zero, ChainComplex.next_nat_succ])
+      (n - 1) (ChainComplex.next_nat n)
         (c.affineSingularSimplexOn_skeletonLT_cycle R) ≫
     ((skeletonPair (univ : Set (Realization K)) n).singularChainComplex
       (ModuleCat.of R R)).homologyπ n) (1 : R)
@@ -176,7 +176,7 @@ theorem affineCellularClass_def (c : RealizationCell K n) :
             (c.affineSingularSimplexOn c.affineSimplexMap_mem_skeletonLT) ≫
           ((skeletonPair (univ : Set (Realization K)) n).singularChainComplexπ
             (ModuleCat.of R R)).f n)
-        (n - 1) (by cases n <;> simp [ChainComplex.next_nat_zero, ChainComplex.next_nat_succ])
+        (n - 1) (ChainComplex.next_nat n)
         (c.affineSingularSimplexOn_skeletonLT_cycle R) ≫
       ((skeletonPair (univ : Set (Realization K)) n).singularChainComplex
         (ModuleCat.of R R)).homologyπ n) (1 : R) :=
