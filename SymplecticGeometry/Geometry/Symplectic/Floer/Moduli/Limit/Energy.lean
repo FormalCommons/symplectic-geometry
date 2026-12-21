@@ -56,7 +56,7 @@ applies, with its analytic hypotheses from `Limit/CylinderIntegrable.lean`,
 `Limit/CylinderC1Ends.lean` and `Limit/Curvature.lean`. Along the chain
 `q = γ 0, …, γ (k + 1) = p` of capped orbits, the disc class of `γ (i + 1)` is the transport of
 that of `γ i` with the spheres attached to the cylinder `i` added
-(`SymplecticGeometry.Floer.Trajectory.snd_snd_orbit_succ`), which lowers its action by their
+(`SymplecticGeometry.Floer.PreTrajectory.snd_snd_orbit_succ`), which lowers its action by their
 areas (`SymplecticGeometry.Floer.DiscCappedOrbit.action_vadd`). These areas are the energies of
 the spheres (`SymplecticGeometry.Floer.Trajectory.sum_area_attachedSphereClass`), and the actions
 telescope.

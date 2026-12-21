@@ -682,7 +682,7 @@ theorem exists_restrictMarks_eq_and_nonempty_iso (x : MarkedTrajectory σ p q r)
   -- an extra mark of `x` or an extra mark of `x'` carried over by the isomorphism of domains `F`;
   -- an extra mark of `x` and one of `x'` may sit at the same point, so `k` can be less than
   -- `r + s`.
-  set F := Trajectory.Iso.domainIso f
+  set F := PreTrajectory.Iso.domainIso f
   have hP (l : Fin 2) :
       x.marking.point (.inl l) = (x'.marking.map F.toIso).point (.inl l) := by
     rw [Marking.point_map, AuxiliaryIso.coe_toIso, x'.marking_point_inl, x.marking_point_inl]

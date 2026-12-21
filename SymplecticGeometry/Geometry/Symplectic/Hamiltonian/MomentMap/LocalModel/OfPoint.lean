@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.LinearNormalForm
 public import SymplecticGeometry.Geometry.Lie.Subgroup.IdentityComponent
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.LinearNormalForm
-import SymplecticGeometry.Algebra.Lie.Coadjoint
+import TauCeti.Algebra.Lie.Coadjoint
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Action
 import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.Smooth
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -435,7 +435,9 @@ theorem exists_linearNormalForm_ofPoint :
   refine ⟨rfl, D.proj𝔪_coe,
     fun _ hq ↦ D.proj𝔪_apply_of_mem_sup (Submodule.mem_sup_right hq),
     D.isCompl_range_groupLieAlgebraMap_subtype_range_coprod,
-    fun m ↦ D.τ.mem_lieAnnihilator_iff.1 (D.𝔪_le_lieAnnihilator m.property), ?_⟩
+    fun m η ↦ (D.τ.kirillovForm_apply _ η).symm.trans
+      (D.τ.kirillovForm_apply_eq_zero_of_mem_lieAnnihilator_left
+        (D.𝔪_le_lieAnnihilator m.property) η), ?_⟩
   obtain ⟨e, he, he𝔪, he𝔮, hek⟩ :=
     exists_linearEquiv_linearModel_ofPoint hσ hσG hμ d h𝔪 h𝔪' h𝔮 eV
   refine ⟨e, fun y z ↦ ?_, he𝔪, he𝔮, fun k a v ↦ ?_⟩

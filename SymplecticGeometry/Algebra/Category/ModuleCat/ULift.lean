@@ -10,7 +10,7 @@ import Mathlib.Algebra.Category.Grp.Ulift
 import Mathlib.Algebra.Category.ModuleCat.Colimits
 
 /-!
-# Universe lifts of modules: colimits, and the cast of `ULift ℤ`
+# Universe lifts of modules: colimits, and the lift of `ULift R`
 
 The universe lift `ModuleCat.uliftFunctor R : ModuleCat.{v} R ⥤ ModuleCat.{max v u} R` preserves
 colimits indexed in the universe `v` of its source
@@ -24,11 +24,6 @@ Lifting the module `ULift.{v} R` by the universe `u` gives `ULift.{max v u} R`, 
 twice and wrapping once: `ModuleCat.uliftFunctorObjULiftIso`, which sends
 `ULift.up (ULift.up r)` to `ULift.up r`. With `R = ℤ`, it changes the coefficients of a homology
 group computed in a lower universe to the coefficients `ULift ℤ` of the larger one.
-
-For a ring `K : Type w`, `ModuleCat.uliftIntCastHom K` is the cast `ULift.{w} ℤ → K` of
-integers, as a morphism of abelian groups: the coefficient map that carries a class with values in
-`ULift ℤ` to one with values in `K`. It generalizes Tau Ceti's `TauCeti.intToRealCoeff`, which
-is the case `K = ℝ` in universe `0`.
 -/
 
 public section
@@ -74,27 +69,6 @@ lemma uliftFunctorObjULiftIso_hom_apply (r : R) :
 lemma uliftFunctorObjULiftIso_inv_apply (r : R) :
     (uliftFunctorObjULiftIso.{w, v, u} R).inv (ULift.up r) = ULift.up (ULift.up r) :=
   (rfl)
-
-section IntCast
-
-variable (K : Type w) [Ring K]
-
-/-- The cast `ULift ℤ → K` of integers into a ring, as a morphism of abelian groups. -/
-def uliftIntCastHom : of ℤ (ULift.{w} ℤ) ⟶ of ℤ K :=
-  ofHom ((Int.castAddHom K).toIntLinearMap ∘ₗ ULift.moduleEquiv.toLinearMap)
-
-/-- The linear map underlying `ModuleCat.uliftIntCastHom K`: unwrap, then cast. -/
-@[simp]
-theorem uliftIntCastHom_hom :
-    (uliftIntCastHom K).hom = (Int.castAddHom K).toIntLinearMap ∘ₗ ULift.moduleEquiv.toLinearMap :=
-  (rfl)
-
-variable {K} in
-/-- The morphism `ModuleCat.uliftIntCastHom K` sends `m` to the cast of `m.down` in `K`. -/
-theorem uliftIntCastHom_apply (m : ULift.{w} ℤ) : uliftIntCastHom K m = (m.down : K) :=
-  (rfl)
-
-end IntCast
 
 end ModuleCat
 
