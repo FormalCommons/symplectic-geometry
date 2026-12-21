@@ -28,9 +28,10 @@
 # `go=true`: two runs that build at once waste work, but each save is whole,
 # and where two save under one name, GitHub keeps the first.
 #
-# An earlier run that began more than 4 hours ago counts as ended, with a
-# warning. Each job of the cache workflows has a limit below that, so such a
-# run is stuck at GitHub, and without this rule no later run would build.
+# An earlier run that began more than 6 hours ago counts as ended, with a
+# warning. Each job of the cache workflows has a limit below that (300
+# minutes at most), so such a run is stuck at GitHub, and without this rule
+# no later run would build. Keep this above the longest of those limits.
 # The script also does not see an earlier run that is no longer among the
 # workflow's latest 100 on the branch.
 set -euo pipefail
@@ -44,7 +45,7 @@ reserve=250
 # The seconds from one look to the next.
 pause=${CACHE_TURN_PAUSE:-30}
 # The seconds after which a run that has not ended counts as stuck.
-stuck=${CACHE_TURN_STUCK:-14400}
+stuck=${CACHE_TURN_STUCK:-21600}
 # The seconds that `wait` goes without an answer before it lets the job go on.
 patience=${CACHE_TURN_PATIENCE:-4500}
 # The seconds that one question to GitHub may take.
