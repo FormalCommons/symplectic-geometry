@@ -347,15 +347,17 @@ theorem orientationLineCrossSheafIso_def :
 /-- The stalk map of `orientationLineCrossSheafIso` at `y`, read through `sheafStalkIso` of the
 orientation K-sheaf of `Y` and the component of `orientationLineCrossKSheafIso` on `{y}`, is the
 identification of the stalk of the twist through `TopCat.Presheaf.stalkCompIso`,
-`TopCat.Sheaf.stalkPullbackIso` and `sheafStalkIso`, up to the restriction along
-`z({y}) = {z y}`. -/
+`TopCat.Sheaf.stalkPullbackIso` and `sheafStalkIso`, once the value on `{y}` of the twisted pulled
+back K-sheaf is read as `Hom_k(L, P({z y}))` (`TopCat.KSheaf.compose_obj_obj_obj`,
+`TopCat.KSheaf.pullback_obj_obj_obj_singleton`). -/
 private theorem stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_sheafStalkIso_hom
     (y : Y) :
     haveI := ChartedSpace.locallyCompactSpace E' Y
     (TopCat.Presheaf.stalkFunctor _ y).map (orientationLineCrossSheafIso k F Y E').hom.hom ≫
       (TopCat.KSheaf.sheafStalkIso (orientationKSheaf (ModuleCat.of k k) Y E') y).hom ≫
       (orientationLineCrossKSheafIso k F Y E').hom.hom.app (op {y}) ≫
-      eqToHom (TopCat.KSheaf.compose_obj_obj_obj (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+      eqToHom (TopCat.KSheaf.compose_obj_obj_obj
+        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
         ((TopCat.KSheaf.pullback (zeroSectionProd F Y) (injective_zeroSectionProd F Y)).obj
           (prodOrientationKSheaf k F Y E')) (op {y})) ≫
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
@@ -379,8 +381,7 @@ private theorem stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_sheafStal
     ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app, Category.id_comp,
     TopCat.KSheaf.stalkFunctor_map_sheafComposeIso_hom_app_comp_sheafStalkIso_hom_assoc]
   dsimp only [Functor.comp_obj]
-  rw [
-    TopCat.Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom_assoc,
+  rw [TopCat.Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom_assoc,
     ← Functor.map_comp, ← Functor.map_comp,
     TopCat.Sheaf.stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom,
     Functor.map_comp]

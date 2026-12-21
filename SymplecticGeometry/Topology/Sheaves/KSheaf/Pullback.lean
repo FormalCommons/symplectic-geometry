@@ -57,9 +57,8 @@ This is the analogue, for injective maps, of the comparison for open embeddings
   open embeddings.
 * `TopCat.Sheaf.stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom`:
   on stalks at `x`, read through `TopCat.Sheaf.stalkPullbackIso` and `TopCat.KSheaf.sheafStalkIso`,
-  the component of the isomorphism at `G` is the map of `G` along `f({x}) = {f x}`.
-* `stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom_comp_map`:
-  the same, followed by the map of `G` back to `G({f x})`.
+  with `(f^* G)({x})` read as `G({f x})` (`TopCat.KSheaf.pullback_obj_obj_obj_singleton`), the
+  component of the isomorphism at `G` is the identity.
 
 ## References
 
