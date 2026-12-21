@@ -17,8 +17,8 @@ on `X` with values in any category `C`. A family of morphisms
 `φ i : (U i).sheafRestrict.obj F ⟶ (U i).sheafRestrict.obj G` agrees on the overlaps if, for opens
 `V` of `U i` and `W` of `U j` whose images in `X` are equal, the components of `φ i` at `V` and
 of `φ j` at `W` are equal once the sections over `V` and over `W` are identified with those over
-their common image. Such a family is the family of restrictions of a unique morphism `F ⟶ G`
-(`TopCat.Sheaf.glueHom`, `TopCat.Sheaf.sheafRestrict_map_glueHom` and
+their common image (`TopCat.Sheaf.AgreeOnOverlaps`). Such a family is the family of restrictions
+of a unique morphism `F ⟶ G` (`TopCat.Sheaf.glueHom`, `TopCat.Sheaf.sheafRestrict_map_glueHom` and
 `TopCat.Sheaf.hom_ext_of_isOpenCover`), and that morphism is an isomorphism when every `φ i` is
 one (`TopCat.Sheaf.isIso_glueHom`).
 
@@ -33,15 +33,16 @@ isomorphism statement.
 For sheaves with values in a concrete category whose forgetful functor preserves limits and
 filtered colimits and reflects isomorphisms, sections are determined by their germs, so the
 hypothesis of the gluing can be checked on stalks: if, for each point `x` of `U i ⊓ U j`, the stalk
-maps of `φ i` and `φ j` at `x`, read through the isomorphisms
-`TopologicalSpace.Opens.sheafRestrictStalkIso` between the stalks of a restriction and those of
-the sheaf, are equal, then the `φ i` agree on the overlaps
-(`TopCat.Sheaf.map_eqToHom_comp_app_eq_of_stalkFunctor_map`). In any category with colimits, the
-stalk map of the glued morphism at a point of `U i`, read through the same isomorphisms, is that
-of `φ i` (`TopCat.Sheaf.stalkFunctor_map_glueHom`).
+maps of `φ i` and `φ j` at `x`, read through the isomorphisms between the stalks of a
+restriction and those of the sheaf (`TopologicalSpace.Opens.sheafRestrictStalkMap`), are equal,
+then the `φ i` agree on the overlaps (`TopCat.Sheaf.agreeOnOverlaps_of_sheafRestrictStalkMap_eq`).
+In any category with colimits, the stalk map of the glued morphism at a point of `U i`, read
+through the same isomorphisms, is that of `φ i` (`TopCat.Sheaf.stalkFunctor_map_glueHom`).
 
 ## Main definitions
 
+* `TopCat.Sheaf.AgreeOnOverlaps`: a family of morphisms of the restrictions to the members of an
+  open cover agrees on the overlaps.
 * `TopCat.Sheaf.glueHom`: the morphism `F ⟶ G` glued from morphisms of the restrictions to the
   members of an open cover that agree on the overlaps.
 
@@ -54,7 +55,7 @@ of `φ i` (`TopCat.Sheaf.stalkFunctor_map_glueHom`).
 * `TopCat.Sheaf.isIso_glueHom`: the glued morphism is an isomorphism when every `φ i` is one.
 * `TopCat.Sheaf.stalkFunctor_map_glueHom`: the stalk map of the glued morphism at a point of
   `U i` is that of `φ i`.
-* `TopCat.Sheaf.map_eqToHom_comp_app_eq_of_stalkFunctor_map`: morphisms of the restrictions
+* `TopCat.Sheaf.agreeOnOverlaps_of_sheafRestrictStalkMap_eq`: morphisms of the restrictions
   whose stalk maps agree at the points of the overlaps agree on the overlaps, for sheaves with
   values in a suitable concrete category.
 -/
@@ -87,15 +88,30 @@ namespace TopCat.Sheaf
 variable {C : Type u} [Category.{v} C] {X : TopCat.{w}} {F G : X.Sheaf C} {ι : Type*}
   {U : ι → Opens X} {φ : ∀ i, (U i).sheafRestrict.obj F ⟶ (U i).sheafRestrict.obj G}
 
-/-- Morphisms of the restrictions to the members of an open cover that agree on the overlaps
-are compatible with restriction from the image of an open of `U j` to the image of an open of
-`U i` lying in it. -/
-private theorem glueHom_compat
-    (hφ : ∀ i j (V : Opens (U i)) (W : Opens (U j))
+variable (φ) in
+/-- A family of morphisms `φ i` of the restrictions of `F` and `G` to the opens `U i` agrees on
+the overlaps if, for opens `V` of `U i` and `W` of `U j` with the same image in `X`, the
+components of `φ i` at `V` and of `φ j` at `W` agree once the sections over `V` and over `W` are
+identified with those over that image. -/
+def AgreeOnOverlaps : Prop :=
+  ∀ i j (V : Opens (U i)) (W : Opens (U j))
+    (h : (U i).isOpenEmbedding_ofHom_val.functor.obj V =
+      (U j).isOpenEmbedding_ofHom_val.functor.obj W),
+    F.obj.map (eqToHom h).op ≫ (φ i).hom.app (op V) =
+      (φ j).hom.app (op W) ≫ G.obj.map (eqToHom h).op
+
+theorem agreeOnOverlaps_def :
+    AgreeOnOverlaps φ ↔ ∀ i j (V : Opens (U i)) (W : Opens (U j))
       (h : (U i).isOpenEmbedding_ofHom_val.functor.obj V =
         (U j).isOpenEmbedding_ofHom_val.functor.obj W),
       F.obj.map (eqToHom h).op ≫ (φ i).hom.app (op V) =
-        (φ j).hom.app (op W) ≫ G.obj.map (eqToHom h).op)
+        (φ j).hom.app (op W) ≫ G.obj.map (eqToHom h).op :=
+  (Iff.rfl)
+
+/-- Morphisms of the restrictions to the members of an open cover that agree on the overlaps
+are compatible with restriction from the image of an open of `U j` to the image of an open of
+`U i` lying in it. -/
+private theorem glueHom_compat (hφ : AgreeOnOverlaps φ)
     (i j : ι) (V : Opens (U i)) (W : Opens (U j))
     (h : (U i).isOpenEmbedding_ofHom_val.functor.obj V ≤
       (U j).isOpenEmbedding_ofHom_val.functor.obj W) :
@@ -122,17 +138,13 @@ private theorem glueHom_compat
   rw [hsplit, op_comp, F.obj.map_comp, G.obj.map_comp]
   -- the composites pass through sections of the restricted sheaves, which are those of `F` and
   -- `G` only up to unfolding `sheafRestrict`, so `rw` cannot reassociate them
-  exact (Category.assoc _ _ _).trans <| (congr_arg (_ ≫ ·) (hφ i j V V' e)).trans <|
+  exact (Category.assoc _ _ _).trans <|
+    (congr_arg (_ ≫ ·) (agreeOnOverlaps_def.1 hφ i j V V' e)).trans <|
     (Category.assoc _ _ _).symm.trans <| (congr_arg (· ≫ _) hnat).trans (Category.assoc _ _ _)
 
 /-- The morphism of the induced presheaves on the basis of images of opens of the members of the
 cover, given by the components of the `φ i`. -/
-private noncomputable def glueHomAux
-    (hφ : ∀ i j (V : Opens (U i)) (W : Opens (U j))
-      (h : (U i).isOpenEmbedding_ofHom_val.functor.obj V =
-        (U j).isOpenEmbedding_ofHom_val.functor.obj W),
-      F.obj.map (eqToHom h).op ≫ (φ i).hom.app (op V) =
-        (φ j).hom.app (op W) ≫ G.obj.map (eqToHom h).op) :
+private noncomputable def glueHomAux (hφ : AgreeOnOverlaps φ) :
     (inducedFunctor fun p : Σ i, Opens (U i) ↦
         (U p.1).isOpenEmbedding_ofHom_val.functor.obj p.2).op ⋙ F.obj ⟶
       (inducedFunctor fun p : Σ i, Opens (U i) ↦
@@ -146,21 +158,11 @@ with the same image in `X`, the components of `φ i` at `V` and of `φ j` at `W`
 identification of the sections over `V` and over `W` with those over that image. -/
 noncomputable def glueHom (hU : IsOpenCover U)
     (φ : ∀ i, (U i).sheafRestrict.obj F ⟶ (U i).sheafRestrict.obj G)
-    (hφ : ∀ i j (V : Opens (U i)) (W : Opens (U j))
-      (h : (U i).isOpenEmbedding_ofHom_val.functor.obj V =
-        (U j).isOpenEmbedding_ofHom_val.functor.obj W),
-      F.obj.map (eqToHom h).op ≫ (φ i).hom.app (op V) =
-        (φ j).hom.app (op W) ≫ G.obj.map (eqToHom h).op) :
-    F ⟶ G where
+    (hφ : AgreeOnOverlaps φ) : F ⟶ G where
   hom := restrictHomEquivHom F.obj G
     (Opens.isBasis_range_isOpenEmbedding_ofHom_val_functor_obj hU) (glueHomAux hφ)
 
-variable (hU : IsOpenCover U)
-  (hφ : ∀ i j (V : Opens (U i)) (W : Opens (U j))
-    (h : (U i).isOpenEmbedding_ofHom_val.functor.obj V =
-      (U j).isOpenEmbedding_ofHom_val.functor.obj W),
-    F.obj.map (eqToHom h).op ≫ (φ i).hom.app (op V) =
-      (φ j).hom.app (op W) ≫ G.obj.map (eqToHom h).op)
+variable (hU : IsOpenCover U) (hφ : AgreeOnOverlaps φ)
 
 /-- The component of the glued morphism at the image of an open `V` of `U i` is the component of
 `φ i` at `V`. -/
@@ -206,22 +208,15 @@ variable {C : Type u} [Category.{v} C] [Limits.HasColimits C] {X : TopCat.{v}} {
   {ι : Type*} {U : ι → Opens X} {φ : ∀ i, (U i).sheafRestrict.obj F ⟶ (U i).sheafRestrict.obj G}
 
 /-- The map on the stalks at a point `x` of `U i` induced by the glued morphism is the one induced
-by `φ i` at `x`, read through the isomorphisms `TopologicalSpace.Opens.sheafRestrictStalkIso`
-between the stalks of the restrictions of `F` and `G` to `U i` and those of `F` and `G`. -/
+by `φ i` at `x`, read through the isomorphisms between the stalks of the restrictions of `F` and
+`G` to `U i` and those of `F` and `G` (`TopologicalSpace.Opens.sheafRestrictStalkMap`). -/
 @[reassoc]
-theorem stalkFunctor_map_glueHom (hU : IsOpenCover U)
-    (hφ : ∀ i j (V : Opens (U i)) (W : Opens (U j))
-      (h : (U i).isOpenEmbedding_ofHom_val.functor.obj V =
-        (U j).isOpenEmbedding_ofHom_val.functor.obj W),
-      F.obj.map (eqToHom h).op ≫ (φ i).hom.app (op V) =
-        (φ j).hom.app (op W) ≫ G.obj.map (eqToHom h).op)
+theorem stalkFunctor_map_glueHom (hU : IsOpenCover U) (hφ : AgreeOnOverlaps φ)
     {x : X} (i : ι) (hx : x ∈ U i) :
     (Presheaf.stalkFunctor C x).map (glueHom hU φ hφ).hom =
-      ((U i).sheafRestrictStalkIso F ⟨x, hx⟩).inv ≫
-        (Presheaf.stalkFunctor C (X := TopCat.of (U i)) ⟨x, hx⟩).map (φ i).hom ≫
-          ((U i).sheafRestrictStalkIso G ⟨x, hx⟩).hom := by
-  rw [← sheafRestrict_map_glueHom hU hφ i, Opens.sheafRestrictStalkIso_hom_naturality,
-    Iso.inv_hom_id_assoc]
+      (U i).sheafRestrictStalkMap (φ i) ⟨x, hx⟩ := by
+  rw [← sheafRestrict_map_glueHom hU hφ i]
+  exact (Opens.sheafRestrictStalkMap_sheafRestrict_map (U i) _ ⟨x, hx⟩).symm
 
 variable {FC : C → C → Type*} {CC : C → Type v} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)]
   [ConcreteCategory.{v} C FC] [Limits.HasLimits C]
@@ -232,24 +227,17 @@ variable {FC : C → C → Type*} {CC : C → Type v} [∀ X Y, FunLike (FC X Y)
 include FC CC in
 /-- Morphisms `φ i` of the restrictions of `F` and `G` to the members of an open cover, whose
 stalk maps at each point `x` of `U i ⊓ U j`, read through
-`TopologicalSpace.Opens.sheafRestrictStalkIso`, are the same for `φ i` and for `φ j`, agree on
-the overlaps in the sense of `TopCat.Sheaf.glueHom`, so that they glue to a morphism `F ⟶ G`.
+`TopologicalSpace.Opens.sheafRestrictStalkMap`, are the same for `φ i` and for `φ j`, agree on
+the overlaps (`TopCat.Sheaf.AgreeOnOverlaps`), so that they glue to a morphism `F ⟶ G`.
 This holds for sheaves with values in a concrete category whose forgetful functor preserves
 limits and filtered colimits and reflects isomorphisms, where sections are determined by their
 germs. -/
-theorem map_eqToHom_comp_app_eq_of_stalkFunctor_map
+theorem agreeOnOverlaps_of_sheafRestrictStalkMap_eq
     (h : ∀ i j (x : X) (hi : x ∈ U i) (hj : x ∈ U j),
-      ((U i).sheafRestrictStalkIso F ⟨x, hi⟩).inv ≫
-          (Presheaf.stalkFunctor C (X := TopCat.of (U i)) ⟨x, hi⟩).map (φ i).hom ≫
-            ((U i).sheafRestrictStalkIso G ⟨x, hi⟩).hom =
-        ((U j).sheafRestrictStalkIso F ⟨x, hj⟩).inv ≫
-          (Presheaf.stalkFunctor C (X := TopCat.of (U j)) ⟨x, hj⟩).map (φ j).hom ≫
-            ((U j).sheafRestrictStalkIso G ⟨x, hj⟩).hom)
-    (i j : ι) (V : Opens (U i)) (W : Opens (U j))
-    (e : (U i).isOpenEmbedding_ofHom_val.functor.obj V =
-      (U j).isOpenEmbedding_ofHom_val.functor.obj W) :
-    F.obj.map (eqToHom e).op ≫ (φ i).hom.app (op V) =
-      (φ j).hom.app (op W) ≫ G.obj.map (eqToHom e).op := by
+      (U i).sheafRestrictStalkMap (φ i) ⟨x, hi⟩ = (U j).sheafRestrictStalkMap (φ j) ⟨x, hj⟩) :
+    AgreeOnOverlaps φ := by
+  rw [agreeOnOverlaps_def]
+  intro i j V W e
   refine ConcreteCategory.hom_ext _ _ fun s ↦ Presheaf.section_ext G _ _ _ fun y hy ↦ ?_
   have hyW : y ∈ (U j).isOpenEmbedding_ofHom_val.functor.obj W := e ▸ hy
   have mem {k : ι} {V' : Opens (U k)} (hy' : y ∈ (U k).isOpenEmbedding_ofHom_val.functor.obj V') :
@@ -264,9 +252,9 @@ theorem map_eqToHom_comp_app_eq_of_stalkFunctor_map
     -- image of `V` only up to unfolding `sheafRestrict`, so the composites here are not
     -- well-typed after a syntactic rewrite; `rw [Category.assoc]` fails on the motive
     erw [Category.assoc, Category.assoc,
-      Opens.app_comp_germ_eq_germ_comp_stalkFunctor_map _ (φ i) V ⟨y, mem hy⟩ hy,
+      ← Opens.germ_sheafRestrictStalkMap _ (φ i) V ⟨y, mem hy⟩ hy,
       Presheaf.germ_res_assoc, h i j y (mem hy) (mem hyW), Presheaf.germ_res,
-      Opens.app_comp_germ_eq_germ_comp_stalkFunctor_map _ (φ j) W ⟨y, mem hyW⟩ hyW]
+      ← Opens.germ_sheafRestrictStalkMap _ (φ j) W ⟨y, mem hyW⟩ hyW]
   -- `exact` rather than `simp only [ConcreteCategory.comp_apply]`, for the same reason
   exact (ConcreteCategory.comp_apply _ _ s).symm.trans
     ((ConcreteCategory.congr_hom key s).trans (ConcreteCategory.comp_apply _ _ s))

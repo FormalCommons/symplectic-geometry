@@ -209,6 +209,11 @@ theorem reindex_inl_markedDomain :
     x.markedDomain.reindex .inl = x.domain.toTreeCurve := by
   rw [TreeCurve.reindex, marking_markedDomain, marking_reindex_inl]
 
+/-- A marked trajectory has at least three marks, its two ends and its extra marks: its marked
+domain is a stable tree of spheres. -/
+theorem three_le_card (x : MarkedTrajectory σ p q r) : 3 ≤ Fintype.card (Fin 2 ⊕ Fin r) :=
+  x.markedDomain.three_le_card_of_isStable x.isStable_markedDomain
+
 /-- A marked trajectory has at least one extra mark: a stable tree of spheres has at least three
 marks. -/
 theorem one_le (x : MarkedTrajectory σ p q r) : 1 ≤ r := by
@@ -679,6 +684,11 @@ theorem ind {motive : markedModuli σ p q r → Prop} (h : ∀ x, motive (mk x))
 /-- Every class is the class of a marked trajectory. -/
 theorem exists_mk_eq (c : markedModuli σ p q r) : ∃ x, mk x = c :=
   ind (fun x ↦ ⟨x, rfl⟩) c
+
+/-- A class of marked trajectories with `r` extra marks has at least three marks
+(`MarkedTrajectory.three_le_card`). -/
+theorem three_le_card (c : markedModuli σ p q r) : 3 ≤ Fintype.card (Fin 2 ⊕ Fin r) := by
+  induction c with | h x => exact x.three_le_card
 
 /-- **Functions on the moduli set**, from functions on marked trajectories that take the same
 value at isomorphic ones. -/
