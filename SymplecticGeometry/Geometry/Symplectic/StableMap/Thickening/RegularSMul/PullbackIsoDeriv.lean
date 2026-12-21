@@ -79,7 +79,7 @@ theorem pullback_smul_iso_fibreIso (y : (w.smul γ).U) (z : Σ i, (α.chart.fibr
   set ε := α.chart.fibreIso γ b
   set x : w.U := ⟨_, (w.mem_smul_U_iff γ).mp y.property⟩
   have hz : (Groupoid.inv ε).toIso (ε.toIso z) = z := by
-    rw [AuxiliaryMarkedCurve.inv_def, AuxiliaryIso.toIso_symm, Iso.symm_apply_apply]
+    rw [AuxiliaryMarkedCurve.toIso_groupoid_inv, Iso.symm_apply_apply]
   -- The point of the fibre over `b` is fixed by the dependent types: generalize it.
   have key : ∀ z₁, z₁ = z → ∀ v₁ : ℂ,
       α.pullback e (w.iso x) (fun _ ↦ q) z₁ v₁ = α.pullback e (w.iso x) (fun _ ↦ q) z v₁ := by
