@@ -548,7 +548,11 @@ two things, which `ERRATA.md` records (*Floer thickening data carry their
 own chart of genus-zero curves*): the smooth model is chosen by the datum
 and is not the universal curve itself, and the library does not show that
 such a chart exists, which the covering axiom in *Hamiltonian Floer
-cohomology* needs for every `r ≥ 1`. A smooth structure on the universal
+cohomology* needs for every `r ≥ 1`. Not every such chart serves the
+regular loci and the gluing, so that part (its Decision 11) indexes its
+atlas only by the data whose chart lies in a family `𝒞` and has
+unfoldings, and takes a hypothesis on `𝒞`; the definitions here stay
+those of every datum. A smooth structure on the universal
 curve of *Stable curves* would avoid both, but is a construction of that
 part far larger than these definitions. As for stable maps, the
 perturbations are all real linear maps on the vertical tangent spaces, and
@@ -592,7 +596,9 @@ every use of `Datum.pullback` to it.
 - `Floer.ThickenedTrajectory σ p q 𝔰 I` (`Basic.lean`), for a stratum
   `𝔰 : Stratum (Floer.trajectoryTriple σ p q h)` and a finite subset `I` of
   the index set $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$, which is
-  `Stratum.atlasIndex Abar 𝔰` for `Abar t := Floer.ThickeningDatum ω t.n`.
+  `Stratum.atlasIndex Abar 𝔰` for `Abar t := Floer.ThickeningDatum ω t.n`
+  (the atlas of *Hamiltonian Floer cohomology* uses the images of finite
+  sets of its subtype `Floer.UnfoldableThickeningDatum 𝒞`).
   The place of `α ∈ I` gives its face $\sigma_\alpha$ of `σ` and its two
   ends, capped orbits over vertices of `σ`. The structure extends
   `Floer.PreTrajectory σ p q`: the fields of `Trajectory` other than its
