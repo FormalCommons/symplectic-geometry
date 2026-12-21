@@ -136,13 +136,11 @@ theorem exists_forall_lipschitzOnWith_of_image_closedBall_eq [CompleteSpace Eᵤ
   obtain ⟨T, hT⟩ := exists_forall_flow_lipschitzOnWith hΦ hcont hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hδ
   refine ⟨T, fun g₀ hg₀ hg₀r t ht h₀ hgraph ↦ ?_⟩
   obtain ⟨g, horb, hlip, hsup⟩ := hT g₀ hg₀ hg₀r t ht
-  -- The graph of the λ-lemma is the graph of `h₀`.
+  -- The graph of the λ-lemma lies in the graph of `h₀`, read with the factors swapped.
   have hhg : EqOn h₀ g (closedBall 0 r) := fun z hz ↦ by
-    have hmem : (g z, z) ∈ (fun z ↦ (h₀ z, z)) '' closedBall 0 r :=
-      hgraph ▸ horb z hz
-    obtain ⟨z', -, hz'⟩ := hmem
-    obtain ⟨h1, rfl⟩ := Prod.mk.inj hz'
-    exact h1
+    have hmem : (z, g z) ∈ (closedBall 0 r).graphOn h₀ := by
+      simpa [← hgraph] using horb z hz
+    exact (mem_graphOn.1 hmem).2
   refine ⟨fun x hx y hy ↦ ?_, fun z hz ↦ hhg hz ▸ hsup z hz⟩
   rw [hhg hx, hhg hy]
   exact hlip hx hy
