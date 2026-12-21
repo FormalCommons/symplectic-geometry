@@ -3152,12 +3152,30 @@ Palais1960.
   Gromov–Schwarz lemma, elliptic bootstrapping (Lemma B.11.4) and
   Arzelà–Ascoli. Persistence of transverse intersections with a divisor
   needs exactly such closeness in `C¹` near the points sent into it.
-  The library does not take this step from the source: it has neither
-  the Gromov–Schwarz lemma nor the bootstrapping, and the source proves
-  the convergence for sequences tending to one fixed solution, with the
-  maps written as exponentials of sections over the glued curves of its
-  gluing construction, while the design needs it for maps read through
-  local trivializations of the smooth locus of a chart. The design of
+  The library does not take this step from the source. The regularity
+  itself is there for a planar domain with its standard complex
+  structure and moving data: Tau Ceti's
+  `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiffOn_and_isComplexLinearMap_of_tendstoLocallyUniformlyOn_parametric`
+  and
+  `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiffOn_and_isComplexLinearMap_of_eventually_floerEnergyDensity_le_parametric`
+  turn locally uniform convergence of Floer solutions, with energy
+  densities bounded on compact sets and `J` and the inhomogeneous terms
+  depending on a converging parameter, into convergence in `C¹`
+  (`TauCeti.Floer.tendstoLocallyUniformlyOn_fderiv_of_stdComplexLineImag_sub_parametric`);
+  `TauCeti.SymplecticForm.exists_forall_norm_fderiv_le_of_isCompact_of_setLIntegral_floerEnergyDensity_le`
+  bounds derivatives by energy, in the role of the Gromov–Schwarz
+  lemma; and the library's
+  `Distribution.IsLocallySobolevAt.of_ellipticSystem` is an interior
+  bootstrap. Two things are missing. Read through local trivializations
+  of the smooth locus of a chart, the complex structure of the fibre
+  moves with the point, so the step needs holomorphic coordinates
+  depending smoothly on the point, or the equation on a domain whose
+  complex structure moves. And those results start from bounds on
+  energy or derivatives, not from closeness in the Vietoris topology of
+  graphs, so the passage from the one to the other is needed too. The
+  source, besides, proves the convergence for sequences tending to one
+  fixed solution, with the maps written as exponentials of sections over
+  the glued curves of its gluing construction. The design of
   *Gromov–Witten atlas* (`design/gromov-witten-atlas.md`, section
   `Gromov.lean`, *The homeomorphism axiom*) therefore takes it as the
   hypothesis `SymplecticGeometry.StableMap.FibreRegularityHypothesis`:

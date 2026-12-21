@@ -175,8 +175,12 @@ orbifolds, and the gluing proposition (Pardon, Proposition 9.2.6).
   points sent into a divisor, which is elliptic regularity for the
   thickened equation on a moving domain. Pardon names it in Definition
   9.2.4 and proves the convergence in the proof of Proposition B.11.5, by
-  the Gromov–Schwarz lemma and elliptic bootstrapping. The library has
-  neither, so it is the `Prop`-valued
+  the Gromov–Schwarz lemma and elliptic bootstrapping. Tau Ceti and the
+  library have that regularity for a planar domain with a fixed complex
+  structure and moving data, starting from bounds on energy or
+  derivatives; they lack holomorphic coordinates in families, or the
+  equation on a domain whose complex structure moves, and the passage
+  from closeness of graphs to those bounds. So it is the `Prop`-valued
   `StableMap.FibreRegularityHypothesis Jfam g n β` of `Thickening/ChartRead.lean`
   (*`Gromov.lean`*, *The homeomorphism axiom*, step 1), an argument of the
   homeomorphism axiom and of the milestone theorems. ERRATA entry:
@@ -1034,7 +1038,21 @@ beyond the trivializations of step 1.
    the nodes, by the Gromov–Schwarz lemma and elliptic bootstrapping
    ([Pardon2016], proof of Proposition B.11.5). That argument is made
    along his gluing construction rather than through the trivializations
-   above, and the library has neither ingredient, hence the hypothesis.
+   above. The regularity exists for a planar domain with its standard
+   complex structure and moving `J` and inhomogeneous terms: Tau Ceti's
+   `SmoothTwoForm.IsNondegenerate.contMDiffOn_and_isComplexLinearMap_of_tendstoLocallyUniformlyOn_parametric`
+   and `…_of_eventually_floerEnergyDensity_le_parametric` upgrade locally
+   uniform convergence with energy densities bounded on compacts to
+   convergence in `C¹`
+   (`Floer.tendstoLocallyUniformlyOn_fderiv_of_stdComplexLineImag_sub_parametric`),
+   `SymplecticForm.exists_forall_norm_fderiv_le_of_isCompact_of_setLIntegral_floerEnergyDensity_le`
+   bounds derivatives by energy, and the library's
+   `Distribution.IsLocallySobolevAt.of_ellipticSystem` bootstraps. What
+   is missing is holomorphic coordinates depending smoothly on the point,
+   or the equation on a domain whose complex structure moves, since read
+   through the trivializations the structure `j_b` of the fibre moves
+   with `b`; and the passage from closeness in the Vietoris topology of
+   graphs to bounds on energy or derivatives. Hence the hypothesis.
 2. **Closeness in `C⁰`**, proved, in `Thickening/ChartRead.lean`:
    `thickened.continuous_chartBase` for `A ≠ ∅`, since the image of
    `chartImage` under the projection to the base of `α` is the point
