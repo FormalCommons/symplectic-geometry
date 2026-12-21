@@ -991,11 +991,33 @@ and *Virtual fundamental class*.
   `atlas_isLocallyOrientable` and `orientationSheafTrivialization`:
   *Implicit atlas on the space of stable maps* (`3Q19D`, `ACZV4@1`), the
   first statement.
-- `atlas_isLocallyOrientable`: from
-  `TauCeti.ImplicitAtlas.isLocallyOrientable_of_forall_eq_one`: an element
-  of $\Gamma_I$ fixing a regular point gives an automorphism of it, since
-  the stabilizers of the charts are the automorphism groups of their
-  fibres, and regular points have none.
+- `atlas_isLocallyOrientable (o : GluingOrientation
+  (atlas …).toImplicitAtlasWithBoundary k) [Nontrivial k]`: the atlas is
+  locally orientable, a consequence of the orientation data, as Pardon
+  draws it from Proposition 9.2.6 (iii). Trivial stabilizers
+  (`TauCeti.ImplicitAtlas.isLocallyOrientable_of_forall_eq_one`) are not
+  available: an element of $\Gamma_I$ can fix a regular zero by moving the
+  domain through an automorphism of the map that does not preserve the
+  isomorphisms to the fibres, such as the deck involution $z\mapsto -z$
+  of $u(z)=z^2$ on $\mathbb P^1$ for $D=\{1,4\}$ in a chart of the four
+  points $\{\pm1,\pm2\}$ (#21934). The proof is
+  `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_of_invariant_section`,
+  planned in `Topology/ImplicitAtlas/LocallyOrientable/Boundary.lean`
+  next to `isLocallyOrientable_iff_stalk` and added with building issue
+  10, for any implicit atlas with boundary `𝒜`, `[Nontrivial k]` and
+  `hΓ`: if for every `I` the sheaf of
+  `regZeroSetOrientationEquivariantStructure 𝒜 k I` has a section over
+  `Z_I` that is invariant under $\Gamma_I$ and whose germ spans the stalk
+  at each point (what the three fields `orientation`,
+  `span_germ_orientation` and `orientation_mem_invariantSubmodule` below
+  give), then `𝒜` is locally orientable. At a regular zero `x` fixed by
+  `g`, the germ there is fixed by `g`. Since `k ⊗ o_(E_I)` is free of
+  rank one, the stalk of the twisted sheaf at `x` is the module of linear
+  maps `φ` from it to the stalk of `orientationSheaf k (X_I^reg)` at `x`,
+  on which `g` acts by `φ ↦ σ_g ∘ φ ∘ τ(g⁻¹)`; a fixed vector spans it,
+  so `g` fixes every `φ`, the condition of `isLocallyOrientable_iff_stalk`.
+  `isLocallyOrientable_toImplicitAtlasWithBoundary_iff` then passes to
+  `atlas`.
 - `GluingOrientation 𝒜 k`, the orientation part of Pardon's
   Proposition 9.2.6 (*Decisions*), for a commutative ring `k : Type 1`
   (the universe of the index type, the thickened spaces, `moduli` and the

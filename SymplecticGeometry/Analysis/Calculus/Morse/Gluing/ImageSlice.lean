@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.TransverseSlice
+public import SymplecticGeometry.Analysis.Normed.Operator.LipschitzFamily
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
@@ -162,8 +163,7 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
     (hC : IsCompl (V.comap (LinearMap.inl ℝ Eₛ' Eᵤ')) C)
     {R : ℝ} (hR : 0 < R) {P : Type*} [TopologicalSpace P] {A : Set P} {p₀ : P}
     {h : P → Eᵤ → Eₛ} (hhc : ∀ u ∈ closedBall u₀ R, ContinuousOn (fun p ↦ h p u) A)
-    (hh : ∀ δ : ℝ≥0, 0 < δ → ∀ᶠ p in 𝓝[A] p₀,
-      LipschitzOnWith δ (h p) (closedBall u₀ R) ∧ ∀ u ∈ closedBall u₀ R, ‖h p u‖ ≤ δ) :
+    (hh : EventuallyFlatOn (𝓝[A] p₀) (univ : Set Unit) (fun p _ ↦ h p) (closedBall u₀ R)) :
     ∃ L : ℝ≥0, ∃ ρ > (0 : ℝ), ρ ≤ R ∧ ∃ δ > (0 : ℝ), ∃ U ∈ 𝓝 p₀,
       ∃ γ : P → V.comap (LinearMap.inl ℝ Eₛ' Eᵤ') → Eᵤ' → Eₛ',
       (∀ p ∈ U ∩ A, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ Eₛ' Eᵤ')) δ,
@@ -251,7 +251,8 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
     rw [map_zero, mem_closedBall_zero_iff, ContinuousLinearEquiv.coe_coe] at this
     rw [mem_closedBall, dist_eq_norm, add_sub_cancel_left]
     exact this.trans hab
-  obtain ⟨U, hU, hUA⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.1 (hh δ (by exact_mod_cast hδ))
+  obtain ⟨U, hU, hUA⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.1
+    (eventuallyFlatOn_univ_unit_iff.1 hh δ (by exact_mod_cast hδ))
   -- The graph of `h p`, read on `V`, and its image `f p` under `Ψ`, translated.
   set g : P → V → Eₛ × Eᵤ := fun p v ↦ (h p (u₀ + Kf v), u₀ + Kf v)
   set f : P → V → Eₛ' × Eᵤ' := fun p v ↦ Ψ (g p v) - Ψ (0, u₀)
@@ -294,10 +295,8 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
   have hρR : ρ ≤ R := (div_le_self hρV.le (by simp)).trans
     ((div_le_self (by positivity) (by simp)).trans (min_le_right _ _))
   -- At `p₀` the maps `h p₀` vanish on the ball of radius `R`.
-  have hh0 : p₀ ∈ A → ∀ u ∈ closedBall u₀ R, h p₀ u = 0 := fun hp₀ u hu ↦ by
-    refine norm_le_zero_iff.1 (le_of_forall_pos_le_add fun η hη ↦ ?_)
-    rw [zero_add]
-    exact ((hh ⟨η, hη.le⟩ (by exact_mod_cast hη)).self_of_nhdsWithin hp₀).2 u hu
+  have hh0 : p₀ ∈ A → ∀ u ∈ closedBall u₀ R, h p₀ u = 0 := fun hp₀ _ hu ↦
+    norm_eq_zero.1 (hh.norm_apply_eq_zero (pure_le_nhdsWithin hp₀) (mem_univ ()) hu)
   have hγu' : ∀ p ∈ U ∩ A, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ Eₛ' Eᵤ')) (ρ₁ * δ₁),
       ∀ u ∈ closedBall u₀ ρ, (Ψ (h p u, u)).1 - s₀ - s ∈ C →
         (Ψ (h p u, u)).2 ∈ closedBall 0 (ρ₁ * δ₁) →
