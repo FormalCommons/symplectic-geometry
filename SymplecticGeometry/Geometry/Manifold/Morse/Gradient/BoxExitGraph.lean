@@ -24,8 +24,8 @@ This file shows that the exit graphs of
 properties when each `Φ j` reads the flow in its box (`SymplecticGeometry.BoxChainData.ReadsFlow`),
 so that the exits of the chains of `SymplecticGeometry.BoxChainData.paramChains` are the points
 that the next entrance discs are built from. The flatness comes from
-`SymplecticGeometry.exists_graph_eq_exits`, whose map has the same graph over the ball, hence the
-same values there.
+`SymplecticGeometry.exists_forall_lipschitzOnWith_of_image_closedBall_eq`, which bounds every map
+whose graph over the ball is the set of exits after a long enough time.
 
 ## Main results
 
@@ -125,29 +125,18 @@ theorem exists_continuousOn_mem_boxPieces_univ_of_readsFlow (hΦr : D.ReadsFlow)
   obtain ⟨T, hT, F, h, hFc, hhc, hF, hh0, hsurj, hgraph⟩ :=
     D.exists_continuousOn_mem_boxPieces_univ hread hΦ hΦc hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hγ hγr
       hγc
-  obtain ⟨T₀, -, h₀, hgraph₀, hh₀0, hsmall₀, -⟩ :=
-    exists_graph_eq_exits hΦ hΦc hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hγ hγr hγc
   refine ⟨T, hT, F, h, hFc, hF, hh0, hsurj, hgraph, fun δ' hδ' ↦ ?_, ?_, ?_⟩
-  · -- Near `τ = 0`, `h p τ` and `h₀ p τ` agree on the ball: both vanish at `τ = 0`, and for
-    -- `τ > 0` they have the same graph there.
-    filter_upwards [hsmall₀ δ' hδ', Ico_mem_nhdsGE (Real.exp_pos (-max T T₀))] with τ hτ₀ hτ p hp
-    have heq : EqOn (h p τ) (h₀ p τ) (closedBall 0 (D.r j)) := by
-      rcases hτ.1.eq_or_lt with rfl | hτ0
-      · intro v _
-        rw [hh0, hh₀0]
-      have hle : ∀ {T'}, T' ≤ max T T₀ → τ ∈ Ioc 0 (Real.exp (-T')) := fun hT' ↦
-        ⟨hτ0, hτ.2.le.trans (Real.exp_le_exp.2 (neg_le_neg hT'))⟩
-      intro v hv
-      have hmem : (h p τ v, v) ∈ (fun v ↦ (h₀ p τ v, v)) '' closedBall 0 (D.r j) := by
-        rw [hgraph₀ p hp τ (hle (le_max_right _ _)), ← hgraph τ (hle (le_max_left _ _)) p hp]
-        exact mem_image_of_mem _ hv
-      obtain ⟨v', -, hv'⟩ := hmem
-      obtain ⟨h1, rfl⟩ := Prod.mk.inj hv'
-      exact h1.symm
-    obtain ⟨hlip, hsup⟩ := hτ₀ p hp
-    refine ⟨fun x hx y hy ↦ ?_, fun v hv ↦ heq hv ▸ hsup v hv⟩
-    rw [heq hx, heq hy]
-    exact hlip hx hy
+  · -- At `τ = 0` the map `h p 0` vanishes; for `τ > 0` its graph over the ball is the set of
+    -- exits, which is the graph of a small map once `τ` is small.
+    obtain ⟨Tδ, hTδ⟩ := exists_forall_lipschitzOnWith_of_image_closedBall_eq hΦ
+      (fun x hx ↦ hΦc.uncurry_right x hx) hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hδ'
+    filter_upwards [Ico_mem_nhdsGE (Real.exp_pos (-max Tδ T))] with τ hτ p hp
+    rcases hτ.1.eq_or_lt with rfl | hτ0
+    · rw [hh0]
+      exact ⟨(LipschitzWith.const' 0).lipschitzOnWith.weaken hδ'.le, fun _ _ ↦ by simp⟩
+    exact hTδ (γ' p) (hγ p hp) (hγr p hp) _ (le_neg.2 ((Real.log_le_iff_le_exp hτ0).2
+      (hτ.2.le.trans (Real.exp_le_exp.2 (neg_le_neg (le_max_left _ _)))))) _
+      (hgraph τ ⟨hτ0, hτ.2.le.trans (Real.exp_le_exp.2 (neg_le_neg (le_max_right _ _)))⟩ p hp)
   · exact hhc.comp (f := fun x : (ℝ × X) × (D.B j).unstable ↦ (x.1.1, x.1.2, x.2))
       (by fun_prop) fun x hx ↦ ⟨hx.1.1, hx.1.2, hx.2⟩
   · -- The exit point of the piece `F (τ, p, v)` is read from `(h p τ v, v)`, and the flow on `M`
