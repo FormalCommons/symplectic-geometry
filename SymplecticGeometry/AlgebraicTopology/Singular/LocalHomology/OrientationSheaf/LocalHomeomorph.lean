@@ -103,7 +103,7 @@ For the identity of `M`, `SymplecticGeometry.orientationSheafPullbackIso_id` sho
 `orientationSheafPullbackIso` is Tau Ceti's identification
 `CategoryTheory.Functor.sheafPullbackId'` of the sheaf pullback along the identity with the
 identity functor. Both are the identity on stalks: the first because the local homology
-isomorphism of the identity is the identity (`TauCeti.localHomologyIsoOfIsOpenEmbedding_id`), the
+isomorphism of the identity is the identity (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_id`), the
 second by `TopCat.Sheaf.stalkPullbackIso_inv_comp_stalkFunctor_map_sheafPullbackId'_hom_app`.
 
 ## Main definitions
@@ -710,11 +710,11 @@ theorem orientationSheafPullbackIso_id (hid : IsLocalHomeomorph (ContinuousMap.i
   have := ChartedSpace.locallyCompactSpace E M
   refine Iso.ext (TopCat.Sheaf.hom_ext_of_stalkFunctor_map fun x ↦ ?_)
   have hx := orientationSheafPullbackIso_stalk k (ContinuousMap.id M) hid x (E := E)
-  -- the local homology isomorphism of the identity is the identity
+  -- the local homology isomorphism of the identity is the identity; stated here because the map
+  -- is `⇑(ContinuousMap.id M)`, which `rw` does not match with the `id` of the lemma
   have hL : TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hid x (finrank ℝ E) =
       Iso.refl _ :=
-    (TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding _ hid
-      IsOpenEmbedding.id x _).trans (TauCeti.localHomologyIsoOfIsOpenEmbedding_id _ x _)
+    TauCeti.localHomologyIsoOfIsLocalHomeomorph_id _ hid x _
   refine (cancel_epi (TopCat.Sheaf.stalkPullbackIso (𝟙 (TopCat.of M)) _ x).inv).1 ?_
   -- `erw`: `TopCat.ofHom (ContinuousMap.id M)` is `𝟙 (TopCat.of M)`, and the sheaf pullback along
   -- it is Tau Ceti's `sheafPullback`, only up to unfolding
