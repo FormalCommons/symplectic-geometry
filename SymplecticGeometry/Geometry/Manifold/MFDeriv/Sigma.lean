@@ -22,6 +22,8 @@ This file draws the same conclusion for differentiability and for the derivative
   exactly when its restriction to `M i` is differentiable at `x`.
 * `TauCeti.mfderiv_sigma`: the derivative at `⟨i, x⟩` is that of the restriction at `x`.
 * `TauCeti.mfderiv_sigmaMk`: the derivative of the inclusion `Sigma.mk i` is the identity.
+* `TauCeti.contMDiff_sigmaMk_tangentBundle`: the inclusion of the tangent bundle of `M i` into
+  that of `Σ i, M i` is smooth.
 * `TauCeti.contMDiff_comp_mfderiv_into_sigma`: for a smooth map `g : X → Σ j, M' j` into a
   disjoint union and a map `Φ` out of the tangent bundle of `Σ j, M' j` that is smooth on the
   tangent bundle of each component, `v ↦ Φ (g v.proj, dg v)` is smooth on the tangent bundle of
@@ -81,6 +83,17 @@ theorem mfderiv_sigmaMk (i : ι) (x : M i) :
   have h := mfderiv_sigma (I := I) (I' := I) id x
   rw [mfderiv_id] at h
   exact h.symm
+
+/-- The inclusion of the tangent bundle of a component `M i` into that of the disjoint union,
+`v ↦ (⟨i, v.proj⟩, v.snd)`, is `C^m` for every `m`. -/
+theorem contMDiff_sigmaMk_tangentBundle [∀ i, IsManifold I 1 (M i)] (i : ι) {m : WithTop ℕ∞} :
+    ContMDiff I.tangent I.tangent m fun v : TangentBundle I (M i) ↦
+      (⟨⟨i, v.proj⟩, v.snd⟩ : TangentBundle I (Σ i, M i)) :=
+  ((contMDiff_sigmaMk (n := m + 1) i).contMDiff_tangentMap le_rfl).congr fun v ↦ by
+    rw [tangentMap, mfderiv_sigmaMk]
+    -- `ContinuousLinearMap.id_apply` does not match: the tangent spaces are `E` only by
+    -- definition.
+    rfl
 
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I 1 X]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {G : Type*} [TopologicalSpace G]

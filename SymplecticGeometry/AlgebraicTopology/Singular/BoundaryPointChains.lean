@@ -94,9 +94,10 @@ theorem isZero_homology_homotopyCofiber_boundaryPointChainsMap
     (hn : (n : ℤ) ≠ d) :
     IsZero ((HomologicalComplex.homotopyCofiber (boundaryPointChainsMap p B R)).homology n) := by
   rcases n with _ | k
-  · exact HomologicalComplex.homotopyCofiber.isZero_homology_of_acyclic_of_not_rel _
-      (fun j ↦ ⟨j + 1, rfl⟩)
-      (hM.acyclic_singularChainComplexFunctor_ofSubset_compl_singleton_of_mem R hp) 0
+  · have : Epi (HomologicalComplex.homologyMap (boundaryPointChainsMap p B R) 0) :=
+      ((hM.acyclic_singularChainComplexFunctor_ofSubset_compl_singleton_of_mem R hp)
+        0).isZero_homology.epi _
+    exact HomologicalComplex.homotopyCofiber.isZero_homology_of_epi _ (fun j ↦ ⟨j + 1, rfl⟩) 0
       (by simp)
   · exact (hM.boundary.isZero_singularHomology_ofInclusion_of_notMem R hp (notMem_empty p)
       (by push_cast at hn ⊢; omega)).of_iso

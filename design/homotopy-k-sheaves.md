@@ -449,7 +449,7 @@ Pardon's Lemma A.6.4.
 - `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology_of_boundaryless`:
   the same for a manifold without boundary, `[ChartedSpace E M]` with
   `finrank ℝ E = n` and `m + p = n`, `Hₘ(M, M ∖ X) ≅ Ȟ^p_c(X; i^* 𝔬_M)`, from
-  `isPure_localChainKPresheaf_onePointSupport`, which covers dimension
+  Tau Ceti's `TauCeti.localHomologyIsoCompactCoverCechCohomology`, which covers dimension
   `0`; the half-space model needs dimension at least `1`.
 - Through `TopCat.Presheaf.compactCoverCechCohomologyIso`, the right sides
   are the open-cover Čech cohomology of `OnePoint X`; a corollary states
