@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Diffeomorphism.Action
-public import TauCeti.Geometry.Manifold.Algebra.SMul
+public import TauCeti.Geometry.Manifold.Algebra.SMul.Basic
 import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 
 /-!

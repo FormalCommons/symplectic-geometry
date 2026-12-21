@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.Orientation.Sphere
+public import TauCeti.Geometry.Manifold.Orientation.Sphere.Basic
 import SymplecticGeometry.Geometry.Manifold.Degree.Global
 import TauCeti.Data.Set.Image
 import TauCeti.Geometry.Manifold.Degree.Collapse

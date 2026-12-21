@@ -14,7 +14,7 @@ public import SymplecticGeometry.Order.Extension.Linear
 public import SymplecticGeometry.Data.Finset.Card
 import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.FlagComplexComp
 import SymplecticGeometry.Algebra.Homology.Embedding.TruncLEHomology
-import SymplecticGeometry.Algebra.Homology.TotalComplex.Basic
+import TauCeti.Algebra.Homology.TotalComplex.AcyclicAssembly
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Extend
 import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 import TauCeti.Algebra.Homology.Embedding.MapExtend
@@ -716,8 +716,10 @@ theorem quasiIso_hocolimMap (α : A ⟶ B) [∀ I, QuasiIso (α.app I)] :
       fun s ↦ flagComplexι_flagComplexMap_f α s.property.1 s.property.2
   rw [hocolimMap_def]
   refine HomologicalComplex₂.quasiIso_total_map_of_finite_antidiagonals _
-    (HomologicalComplex₂.finite_antidiagonals_of_isZero_X fun _ hp ↦ isZero_flagBicomplex_X A hp)
-    (HomologicalComplex₂.finite_antidiagonals_of_isZero_X fun _ hp ↦ isZero_flagBicomplex_X B hp)
+    (HomologicalComplex₂.finite_antidiagonals_of_isZero_X _ _ _
+      fun _ hp ↦ isZero_flagBicomplex_X A hp)
+    (HomologicalComplex₂.finite_antidiagonals_of_isZero_X _ _ _
+      fun _ hp ↦ isZero_flagBicomplex_X B hp)
     (Or.inl fun p ↦ ?_)
   by_cases hp : 0 < p
   · have : IsIso ((HomologicalComplex.extendMap (flagComplexMap α)

@@ -17,7 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Analysis.Normed.MulAction
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
-import TauCeti.Geometry.Manifold.Instances.Sphere
+import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 
 /-!
 # The stable set of a critical point in the lower level of a cobordism

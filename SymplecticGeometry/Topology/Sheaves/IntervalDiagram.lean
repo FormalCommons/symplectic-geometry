@@ -47,7 +47,7 @@ open TopologicalSpace.Opens
 
 variable {S : Type*} [PartialOrder S] {X : TopCat.{u}} {U : S → Opens X}
 
-variable {D : Type*} [Category* D] [HasZeroObject D] [HasZeroMorphisms D]
+variable {D : Type*} [Category* D] [HasZeroObject D]
   [HasSheafify (Opens.grothendieckTopology X) D]
 
 /-- The interval diagram of extensions by zero of a sheaf `G`: its value on an interval `[s, t]` is
@@ -100,7 +100,7 @@ theorem extendByZeroIntervalDiagram_hom_ext (G : X.Sheaf D)
 
 section Stalks
 
-variable {C : Type*} [Category.{u} C] [HasZeroObject C] [HasZeroMorphisms C] [HasColimits C]
+variable {C : Type*} [Category.{u} C] [HasZeroObject C] [HasColimits C]
   [HasSheafify (Opens.grothendieckTopology X) C]
   (G : X.Sheaf C) (hU : ∀ ⦃s t u : S⦄, s ≤ t → t ≤ u → U s ⊓ U u ≤ U t)
 

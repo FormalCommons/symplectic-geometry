@@ -603,7 +603,8 @@ theorem mk_transgressionForm_wedge_mpullback [IsManifold IB 2 B] [BoundarylessMa
   obtain ⟨h₀, hc⟩ := hα 0
   rcases isEmpty_or_nonempty F with hF | hF
   · -- On an empty fibre there is only one form.
-    rw [← hc, ← map_smul]
+    subst hc
+    rw [← map_smul]
     exact congrArg _ (Subtype.ext (Subtype.ext (funext isEmptyElim)))
   -- The pull-backs of `α` along the slices, and their products with a real parameter.
   set β : ℝ → SmoothForm IF F ℝ 1 := fun t ↦

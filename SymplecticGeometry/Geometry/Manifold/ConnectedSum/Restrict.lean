@@ -10,6 +10,7 @@ public import SymplecticGeometry.Data.Set.Function
 
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Range
 import SymplecticGeometry.Topology.Maps.Embedding
+import TauCeti.Topology.Constructions.Basic
 import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!

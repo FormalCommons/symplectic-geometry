@@ -350,7 +350,7 @@ orthogonal for the associated inner product `g = ω(·, J ·)`. -/
 theorem Compatible.isCompl_orthogonal_associatedBilinForm [FiniteDimensional ℝ V]
     (hJ : ω.Compatible J) (U : Submodule ℝ V) :
     IsCompl U ((ω.associatedBilinForm J).orthogonal U) :=
-  LinearMap.BilinForm.isCompl_orthogonal_of_anisotropic hJ.positive.anisotropic U
+  LinearMap.BilinForm.isCompl_orthogonal_of_anisotropic' hJ.positive.anisotropic U
 
 end Orthogonal
 

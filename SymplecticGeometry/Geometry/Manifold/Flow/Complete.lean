@@ -251,7 +251,7 @@ theorem of_forall_exists_isCompact [CompleteSpace E] {v w : (x : M) → TangentS
     rw [flowOf_eq_globalFlow hvd hv]
     exact (globalFlow v hvd hv).continuous continuous_fst continuous_snd
   -- The trajectories of `v` are global integral curves.
-  have hδ (y : M) : IsMIntegralCurve (fun s ↦ flowOf v s y) v := isMIntegralCurve_flowOf hvd hv y
+  have hδ (y : M) : IsMIntegralCurve (fun s ↦ flowOf v s y) v := hv.isMIntegralCurve_flowOf hvd y
   have hγ := isMIntegralCurveOn_maximalIntegralCurve (x := x) hwd
   have h0 := zero_mem_maximalIntegralCurveInterval (x := x) hwd.contMDiffAt
   refine maximalIntegralCurveInterval_eq_univ_of_forall_isCompact_mapsTo hwd fun T ↦ ?_

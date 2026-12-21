@@ -19,8 +19,9 @@ its hypothesis that the space is locally compact. The neighbourhoods whose trans
 pairwise disjoint are Tau Ceti's clean neighbourhoods (`TauCeti.MulAction.exists_isGClean`).
 
 A quotient covering map stays one when it is precomposed with an equivariant homeomorphism
-(`IsQuotientCoveringMap.comp_homeomorph`), such as `Homeomorph.ulift`, which moves the covering
-space to another universe. Mathlib has the composition on the other side,
+(`IsQuotientCoveringMap.comp_homeomorph_of_map_smul`), such as `Homeomorph.ulift`, which moves the
+covering space to another universe. Tau Ceti's `IsQuotientCoveringMap.comp_homeomorph` instead
+transports the action along the homeomorphism. Mathlib has the composition on the other side,
 `IsQuotientCoveringMap.homeomorph_comp`.
 -/
 
@@ -58,7 +59,7 @@ variable {E E' X G : Type*} [TopologicalSpace E] [TopologicalSpace E'] [Topologi
 
 /-- A quotient covering map for an action of `G`, precomposed with a `G`-equivariant
 homeomorphism, is a quotient covering map for `G`. -/
-theorem comp_homeomorph (hf : IsQuotientCoveringMap f G) (φ : E' ≃ₜ E)
+theorem comp_homeomorph_of_map_smul (hf : IsQuotientCoveringMap f G) (φ : E' ≃ₜ E)
     (hφ : ∀ (g : G) (e : E'), φ (g • e) = g • φ e) : IsQuotientCoveringMap (f ∘ φ) G where
   __ := hf.toIsQuotientMap.comp φ.isQuotientMap
   continuous_const_smul g := by

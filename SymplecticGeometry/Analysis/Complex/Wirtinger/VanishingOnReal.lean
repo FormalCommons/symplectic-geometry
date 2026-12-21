@@ -12,7 +12,7 @@ import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.ImaginaryCoordinate
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.VanishingOrder
 import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
-import TauCeti.Analysis.Calculus.IteratedFDeriv.SymmetricFinite
+import TauCeti.Analysis.Calculus.IteratedFDeriv.Symmetric
 
 /-!
 # Maps with small ∂̄ that vanish on the real points
@@ -100,7 +100,7 @@ theorem iteratedFDeriv_eq_zero_of_norm_conjWirtingerDeriv_le {N : ℕ} {C : ℝ}
     -- By symmetry, the argument `i` can be moved to the last place.
     have hlast (w : EuclideanSpace ℂ ι') : iteratedFDeriv ℝ (k + 1) D x (Function.update m i w) =
         iteratedFDeriv ℝ k (fderiv ℝ D) x (Fin.init (m ∘ Equiv.swap i (Fin.last k))) w := by
-      rw [← hDx.iteratedFDeriv_comp_perm_of_le
+      rw [← hDx.iteratedFDeriv_comp_perm_of_minSmoothness_le
           (by rw [minSmoothness_of_isRCLikeNormedField]; exact_mod_cast (by omega)) _
           (Equiv.swap i (Fin.last k)),
         Function.update_comp_equiv, Equiv.symm_swap, Equiv.swap_apply_left,

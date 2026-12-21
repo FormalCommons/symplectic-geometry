@@ -266,8 +266,8 @@ Named like Tau Ceti's file. Tau Ceti's `Distribution.transportCLM` along
   derivative along `v` of the distribution of a function `C¹` on `Ω` is the
   distribution of `x ↦ fderiv ℝ f x v`, by Tau Ceti's
   `ContDiffOn.hasWeakFDerivOn_fderiv`.
-- `Distribution.smulLeftCLM_ofFun`: multiplication by a smooth `g` is the
-  distribution of `g • f`.
+- Mathlib's `Distribution.smulLeftCLM_ofFun`: multiplication by a smooth `g`
+  is the distribution of `g • f`.
 
 ### `Analysis/Distribution/Coordinates.lean`
 
@@ -332,7 +332,7 @@ compatibility with $d$ (`mpullback_mextDeriv_on`) and with the wedge product
   manifold, finitely many charts `extChartPartialDiffeomorph I ∞ x` with a
   subordinate smooth partition of unity.
 
-### `Analysis/Calculus/ContDiff/Matrix.lean`
+### Tau Ceti's `TauCeti/Analysis/Calculus/ContDiff/Matrix.lean`
 
 - `ContDiffOn.matrix_inv_apply`: a matrix-valued map with `C^n` entries on a
   set, whose determinant does not vanish there, has an inverse with `C^n`

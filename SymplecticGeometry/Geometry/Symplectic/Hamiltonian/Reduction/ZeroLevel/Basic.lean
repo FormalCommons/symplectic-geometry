@@ -13,7 +13,7 @@ import TauCeti.Algebra.Lie.Submodule.Finrank
 import TauCeti.Geometry.Lie.Subgroup.Stabilizer
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Pullback
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Submersion
+import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Submersion
 
 /-!
 # The zero level of an equivariant moment map and its quotient by the group
