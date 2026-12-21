@@ -519,10 +519,10 @@ theorem isPure_relativeConeKPresheafOf [T2Space Y] (hN : IsTameBoundarySubset n 
   toIsHomotopyKSheaf := hφ
   exactAt_singleton y _ hi := exactAt_relativeConeKPresheafOf_obj_singleton S hN Z y (hZ y) hi
   locallyBoundedBelow := TopCat.KPresheaf.LocallyBoundedBelow.mappingConeFunctor _
-    (TopCat.KPresheaf.locallyBoundedBelow_iff.2 fun _ ↦ ⟨univ, Filter.univ_mem, -2,
+    (TopCat.KPresheaf.locallyBoundedBelow_iff.2 fun _ ↦ ⟨univ, Filter.univ_mem, -1,
       fun K _ _ hi ↦ hN.exactAt_localChainKPresheaf_obj_of_isClosed S _ (op K)
-        ((hZc K).preimage continuous_subtypeVal) (by omega)⟩)
-    (TopCat.KPresheaf.locallyBoundedBelow_iff.2 fun _ ↦ ⟨univ, Filter.univ_mem, -2,
+        ((hZc K).preimage continuous_subtypeVal) hi⟩)
+    (TopCat.KPresheaf.locallyBoundedBelow_iff.2 fun _ ↦ ⟨univ, Filter.univ_mem, -1,
       fun K _ _ hi ↦ exactAt_localChainKPresheaf_obj_of_isClosed S Z (op K) (hZc K) hi⟩)
 
 /-- **The relative cone K-presheaf on `M` is pure.** Let `M` be a Hausdorff `(n + 1)`-manifold

@@ -10,6 +10,7 @@ public import TauCeti.Combinatorics.Graph.Serre.Between
 public import TauCeti.Combinatorics.Graph.Serre.Induce
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+import SymplecticGeometry.Data.Sigma.Basic
 
 /-!
 # Flag-pair data restricted to a set of components
@@ -146,12 +147,6 @@ theorem flagRel_restrict_iff (x y : Σ i : S, X i) :
     flagRel (d.restrict S) x y ↔
       flagRel d (Sigma.map Subtype.val (fun _ ↦ id) x)
         (Sigma.map Subtype.val (fun _ ↦ id) y) := by
-  have hinj : Function.Injective (Sigma.map Subtype.val fun (i : S) ↦ (id : X i → X i)) :=
-    Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id
-  have hon (z : Σ i : S, X i) (w : Σ i, X i)
-      (h : Sigma.map Subtype.val (fun _ ↦ id) z = w) : w.1 ∈ S := by
-    subst h
-    exact z.1.property
   rw [flagRel_def, flagRel_def]
   constructor
   · rintro ⟨f, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
@@ -161,13 +156,15 @@ theorem flagRel_restrict_iff (x y : Σ i : S, X i) :
         by simpa using sigmaMap_flagPoint_restrict (f, false)⟩⟩
   · rintro ⟨f, ⟨hx, hy⟩ | ⟨hx, hy⟩⟩
     · have hf : d.fst f ∈ S ∧ d.snd f ∈ S :=
-        ⟨by simpa [fstPoint_def] using hon x _ hx, by simpa [sndPoint_def] using hon y _ hy⟩
-      refine ⟨⟨f, hf⟩, Or.inl ⟨hinj ?_, hinj ?_⟩⟩
+        ⟨by simpa [fstPoint_def] using Sigma.mem_range_map_val_iff.mp ⟨x, hx⟩,
+          by simpa [sndPoint_def] using Sigma.mem_range_map_val_iff.mp ⟨y, hy⟩⟩
+      refine ⟨⟨f, hf⟩, Or.inl ⟨Sigma.map_val_injective ?_, Sigma.map_val_injective ?_⟩⟩
       · simpa [← flagPoint_false] using hx
       · simpa [← flagPoint_true] using hy
     · have hf : d.fst f ∈ S ∧ d.snd f ∈ S :=
-        ⟨by simpa [fstPoint_def] using hon y _ hy, by simpa [sndPoint_def] using hon x _ hx⟩
-      refine ⟨⟨f, hf⟩, Or.inr ⟨hinj ?_, hinj ?_⟩⟩
+        ⟨by simpa [fstPoint_def] using Sigma.mem_range_map_val_iff.mp ⟨y, hy⟩,
+          by simpa [sndPoint_def] using Sigma.mem_range_map_val_iff.mp ⟨x, hx⟩⟩
+      refine ⟨⟨f, hf⟩, Or.inr ⟨Sigma.map_val_injective ?_, Sigma.map_val_injective ?_⟩⟩
       · simpa [← flagPoint_true] using hx
       · simpa [← flagPoint_false] using hy
 
@@ -178,7 +175,7 @@ theorem gluedRel_restrict_iff (x y : Σ i : S, X i) :
       gluedRel d (Sigma.map Subtype.val (fun _ ↦ id) x)
         (Sigma.map Subtype.val (fun _ ↦ id) y) := by
   rw [gluedRel_def, gluedRel_def, flagRel_restrict_iff,
-    (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id).eq_iff]
+    Sigma.map_val_injective.eq_iff]
 
 /-! ### The Serre graph of the restriction -/
 

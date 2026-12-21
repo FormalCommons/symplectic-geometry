@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Dynamics.Flow
 public import Mathlib.Topology.Instances.Real.Lemmas
+import TauCeti.Dynamics.Flow.Basic
 import TauCeti.Topology.Frontier
 
 /-!
@@ -46,7 +47,7 @@ theorem Flow.isForwardInvariant_compl_of_forall_frontier_lt (φ : Flow ℝ M)
     IsForwardInvariant φ Wᶜ := by
   intro t ht x hx hxt
   obtain ⟨D, hDW, hxD, hfr⟩ := hW _ hxt
-  have hc : Continuous fun s ↦ φ s x := φ.continuous continuous_id continuous_const
+  have hc : Continuous fun s ↦ φ s x := φ.continuous_eval_const _
   obtain ⟨_, ⟨s, hs, rfl⟩, hsD⟩ :=
     (isPreconnected_Icc.image _ hc.continuousOn).inter_frontier_nonempty
       ⟨_, ⟨t, right_mem_Icc.2 ht, rfl⟩, hxD⟩
