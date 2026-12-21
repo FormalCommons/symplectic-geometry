@@ -9,12 +9,17 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Basic
 public import Mathlib.AlgebraicTopology.SimplicialSet.TopAdj
 public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Basic
+public import TauCeti.AlgebraicTopology.Singular.Relative
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.PairHomology
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeChain
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
 import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Realization
+import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Coproduct
 import TauCeti.AlgebraicTopology.SimplicialSet.TopAdj
+import TauCeti.Geometry.Convex.ConvexSpace.Defs
 
 /-!
-# The affine singular simplex of an ordered face
+# The affine singular simplex of an ordered face, and the affine singular chain maps
 
 Let `K` be an abstract simplicial complex on a linearly ordered vertex type. An `n`-cell `c` of
 `K`, a face `{v₀ < ⋯ < vₙ}`, gives the continuous map from the standard `n`-simplex to the
@@ -29,6 +34,19 @@ singular chain complex of `|K|` with coefficients in `R`, in the form
 `(TopCat.toSSet.obj (TopCat.of (Realization K))).chainComplex (ModuleCat.of R R)` on which Tau
 Ceti's relative singular chains are built. That it commutes with the differentials is the face
 formula above, compared with the ordered boundary `TauCeti.OrderedSimplicialChain.boundary_single`.
+
+For a family `M` of finite vertex sets closed under nonempty subsets
+(`PreAbstractSimplicialComplex`), the closed simplex of a cell of `M` lies in the polyhedron of `M`,
+the subspace of `|K|` of the points whose barycentric support is in `M`. So the affine singular
+simplices also give a chain map from the ordered chains supported on `M` to the singular chains of
+that polyhedron; followed by the inclusion of the polyhedron into `|K|`, it is the absolute chain
+map above. For `L ≤ M` it carries the chains supported on `L` into the singular chains of the
+polyhedron of `L`, so it descends to a chain map from the relative ordered chains
+`TauCeti.relativeOrderedSimplicialChainComplex K R M L` to the relative singular chains of the pair
+of polyhedra `AbstractSimplicialComplex.realizationPolyhedronPair K h`, in Tau Ceti's form
+`TopPair.singularChainComplex` (the object of `TopPair.singularChainComplexFunctor` by
+`TopPair.singularChainComplexFunctor_obj_obj`). That the chain map on `M` commutes with the
+differentials is checked after the inclusion into `|K|`, whose map of singular chains is injective.
 
 The affine map is the composite of two homeomorphisms of Tau Ceti: the standard simplex with the
 realization of the full complex on `Fin (n + 1)` (`realizationTopHomeomorphStdSimplex`), and that
@@ -45,12 +63,24 @@ realization with the closed simplex of the cell (`realizationTopHomeomorphFace`)
 * `TauCeti.affineSingularChainMap`: the chain map from ordered simplicial chains to singular
   chains of the realization, with its value on a multiple of a single cell
   (`TauCeti.affineSingularChainMap_f_single`).
+* `AbstractSimplicialComplex.RealizationCell.affineSingularSimplexOn`: the affine singular simplex
+  of a cell of `M` in the polyhedron of `M`, with its face formula
+  `AbstractSimplicialComplex.RealizationCell.δ_affineSingularSimplexOn`.
+* `TauCeti.affineSingularChainMapOn`: the chain map from the ordered chains supported on `M` to the
+  singular chains of the polyhedron of `M`, with its value on a single cell
+  (`TauCeti.affineSingularChainMapOn_f_single`) and its compatibility with the absolute map
+  (`TauCeti.affineSingularChainMapOn_comp_chainComplexMap_subtypeVal`).
+* `TauCeti.relativeAffineSingularChainMap`: for `L ≤ M`, the chain map from the relative ordered
+  chains of `(M, L)` to the relative singular chains of the pair of polyhedra, compatible with the
+  quotient maps on both sides
+  (`TauCeti.relativeOrderedSimplicialChainComplexπ_comp_relativeAffineSingularChainMap`), with its
+  value on the class of a single cell (`TauCeti.relativeAffineSingularChainMap_f_mk`).
 
 ## References
 
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
   ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §2.1, the map from simplicial
-  to singular chains used for Theorem 2.27.
+  to singular chains used for Theorem 2.27, and its relative form.
 -/
 
 public section
@@ -213,6 +243,293 @@ theorem affineSingularChainMap_f_single {n : ℕ} (c : RealizationCell K n) (a :
         (R := ModuleCat.of R R) c.affineSingularSimplex).hom a := by
   rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, eqToHom_comp_affineSingularChainMap_f,
     ModuleCat.hom_ofHom, affineSingularChainLinearMap_single]
+end TauCeti
+
+/-! ### The affine singular simplex in a polyhedron -/
+
+namespace AbstractSimplicialComplex.RealizationCell
+
+variable {ι : Type u} [LinearOrder ι] {K : AbstractSimplicialComplex ι} {n : ℕ}
+  {M : PreAbstractSimplicialComplex ι}
+
+/-- The barycentric support of a point of the closed simplex of a cell `c` lies in the vertex set
+of `c`. -/
+theorem support_affineSimplexMap_subset (c : RealizationCell K n)
+    (w : StdSimplex ℝ (Fin (n + 1))) : (c.affineSimplexMap w).val.support ⊆ c.val.val := by
+  rw [affineSimplexMap_apply_val, StdSimplex.support_weights_map, ← c.image_vertexEmbedding]
+  exact Finset.image_subset_image (Finset.subset_univ _)
+
+/-- For a family `M` of finite vertex sets closed under nonempty subsets, the closed simplex of a
+cell of `M` lies in the polyhedron of `M`: the support of each of its points is in `M`. -/
+theorem support_affineSimplexMap_mem (c : RealizationCell K n) (hc : c.val.val ∈ M)
+    (w : StdSimplex ℝ (Fin (n + 1))) : (c.affineSimplexMap w).val.support ∈ M :=
+  (M.isRelLowerSet_faces hc).2 (c.support_affineSimplexMap_subset w) (support_nonempty K _)
+
+/-- The affine map `c.affineSimplexMap` of a cell `c` of `M`, with values in the polyhedron of
+`M`, the subspace of the realization `|K|` of the points whose support lies in `M`. -/
+def affineSimplexMapOn (c : RealizationCell K n) (hc : c.val.val ∈ M) :
+    C(StdSimplex ℝ (Fin (n + 1)), ({x | x.val.support ∈ M} : Set (Realization K))) :=
+  ⟨fun w ↦ ⟨c.affineSimplexMap w, c.support_affineSimplexMap_mem hc w⟩,
+    c.affineSimplexMap.continuous.subtype_mk _⟩
+
+/-- The affine map of a cell into the polyhedron of `M`, read in `|K|`, is the affine map of the
+cell. -/
+@[simp]
+theorem coe_affineSimplexMapOn_apply (c : RealizationCell K n) (hc : c.val.val ∈ M)
+    (w : StdSimplex ℝ (Fin (n + 1))) :
+    (c.affineSimplexMapOn hc w : Realization K) = c.affineSimplexMap w :=
+  (rfl)
+
+/-- On the `j`-th facet of the standard simplex, the affine map of a cell `c` of `M` into the
+polyhedron of `M` is that of its face `c.face j`. -/
+theorem affineSimplexMapOn_map_succAbove (c : RealizationCell K (n + 1)) (hc : c.val.val ∈ M)
+    (j : Fin (n + 2)) (w : StdSimplex ℝ (Fin (n + 1))) :
+    c.affineSimplexMapOn hc (w.map j.succAbove) =
+      (c.face j).affineSimplexMapOn (c.val_val_face_mem hc j) w :=
+  Subtype.ext <| by
+    rw [coe_affineSimplexMapOn_apply, coe_affineSimplexMapOn_apply, affineSimplexMap_map_succAbove]
+
+/-- The **affine singular simplex** of a cell `c` of `M` in the polyhedron of `M`: the affine map
+of the standard simplex onto the closed simplex of `c`, as a singular simplex of the polyhedron
+of `M`. -/
+def affineSingularSimplexOn (c : RealizationCell K n) (hc : c.val.val ∈ M) :
+    (TopCat.toSSet.obj (TopCat.of ({x | x.val.support ∈ M} : Set (Realization K)))) _⦋n⦌ :=
+  ((TopCat.of ({x | x.val.support ∈ M} : Set (Realization K))).toSSetObjEquiv _).symm
+    (c.affineSimplexMapOn hc)
+
+/-- The affine singular simplex of `c` in the polyhedron of `M` is the singular simplex of the
+affine map of `c` into that polyhedron. -/
+theorem affineSingularSimplexOn_def (c : RealizationCell K n) (hc : c.val.val ∈ M) :
+    c.affineSingularSimplexOn hc =
+      ((TopCat.of ({x | x.val.support ∈ M} : Set (Realization K))).toSSetObjEquiv _).symm
+        (c.affineSimplexMapOn hc) :=
+  (rfl)
+
+/-- The `j`-th face of the affine singular simplex of a cell `c` of `M` in the polyhedron of `M`
+is the affine singular simplex of the face `c.face j`. -/
+@[simp]
+theorem δ_affineSingularSimplexOn (c : RealizationCell K (n + 1)) (hc : c.val.val ∈ M)
+    (j : Fin (n + 2)) :
+    (TopCat.toSSet.obj (TopCat.of ({x | x.val.support ∈ M} : Set (Realization K)))).δ j
+        (c.affineSingularSimplexOn hc) =
+      (c.face j).affineSingularSimplexOn (c.val_val_face_mem hc j) :=
+  TauCeti.TopCat.δ_toSSetObjEquiv_symm_eq _ j _ (c.affineSimplexMapOn_map_succAbove hc j)
+
+/-- The inclusion of the polyhedron of `M` into `|K|` sends the affine singular simplex of a cell
+`c` of `M` in the polyhedron to the affine singular simplex of `c` in `|K|`. -/
+@[simp]
+theorem toSSet_map_subtypeVal_affineSingularSimplexOn (c : RealizationCell K n)
+    (hc : c.val.val ∈ M) :
+    (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal
+        ({x | x.val.support ∈ M} : Set (Realization K))))).app _ (c.affineSingularSimplexOn hc) =
+      c.affineSingularSimplex := by
+  rw [affineSingularSimplexOn_def, TauCeti.TopCat.toSSet_map_app_toSSetObjEquiv_symm,
+    affineSingularSimplex_def]
+  congr 1
+
+/-- For `L ≤ M`, the inclusion of the polyhedron of `L` into that of `M` sends the affine singular
+simplex of a cell `c` of `L` to the affine singular simplex of `c` in the polyhedron of `M`. -/
+@[simp]
+theorem toSSet_map_inclusion_affineSingularSimplexOn {L : PreAbstractSimplicialComplex ι}
+    (h : L ≤ M) (c : RealizationCell K n) (hc : c.val.val ∈ L) :
+    (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.inclusion
+        (setOf_support_mem_mono (K := K) h)))).app _ (c.affineSingularSimplexOn hc) =
+      c.affineSingularSimplexOn (h hc) := by
+  rw [affineSingularSimplexOn_def, TauCeti.TopCat.toSSet_map_app_toSSetObjEquiv_symm,
+    affineSingularSimplexOn_def]
+  congr 1
+
+end AbstractSimplicialComplex.RealizationCell
+
+/-! ### The affine singular chain map of a pair -/
+
+namespace TauCeti
+
+open _root_.AbstractSimplicialComplex OrderedSimplicialChain
+
+variable {ι : Type u} [LinearOrder ι] {K : _root_.AbstractSimplicialComplex ι}
+  {R : Type u} [Ring R] {M : PreAbstractSimplicialComplex ι}
+
+variable (K R M)
+
+/-- The linear map from the ordered simplicial `n`-chains of `K` supported on `M` to the singular
+`n`-chains of the polyhedron of `M` that sends a cell of `M` to its affine singular simplex. -/
+def affineSingularChainLinearMapOn (n : ℕ) : supportedOn K R M n →ₗ[R]
+    ((TopCat.toSSet.obj (TopCat.of ({x | x.val.support ∈ M} : Set (Realization K)))).chainComplex
+      (ModuleCat.of R R)).X n :=
+  open scoped Classical in
+  linearCombination R (fun c : RealizationCell K n ↦ if hc : c.val.val ∈ M then
+      ((TopCat.toSSet.obj
+        (TopCat.of ({x | x.val.support ∈ M} : Set (Realization K)))).ιChainComplex
+        (R := ModuleCat.of R R) (c.affineSingularSimplexOn hc)).hom 1 else 0) ∘ₗ
+    (supportedOn K R M n).subtype
+
+variable {K R M}
+
+/-- The linear map `affineSingularChainLinearMapOn` sends `a` times a cell `c` of `M` to the
+summand of coefficient `a` at the affine singular simplex of `c` in the polyhedron of `M`. -/
+@[simp]
+theorem affineSingularChainLinearMapOn_single {n : ℕ} (c : RealizationCell K n)
+    (hc : c.val.val ∈ M) (a : R) :
+    affineSingularChainLinearMapOn K R M n ⟨single c a, single_mem_supportedOn hc a⟩ =
+      ((TopCat.toSSet.obj
+        (TopCat.of ({x | x.val.support ∈ M} : Set (Realization K)))).ιChainComplex
+        (R := ModuleCat.of R R) (c.affineSingularSimplexOn hc)).hom a := by
+  rw [affineSingularChainLinearMapOn, LinearMap.comp_apply, Submodule.subtype_apply,
+    linearCombination_single, dite_eq_left_of_eq_true (eq_true hc), ← LinearMap.map_smul,
+    smul_eq_mul, mul_one]
+
+/-- The inclusion of the polyhedron of `M` into `|K|` carries the affine singular chain of a chain
+supported on `M` to the affine singular chain of the same chain in `|K|`. -/
+theorem chainComplexMap_subtypeVal_comp_affineSingularChainLinearMapOn (n : ℕ) :
+    ((SSet.chainComplexMap (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal
+        ({x | x.val.support ∈ M} : Set (Realization K))))) (ModuleCat.of R R)).f n).hom ∘ₗ
+        affineSingularChainLinearMapOn K R M n =
+      affineSingularChainLinearMap K R n ∘ₗ (supportedOn K R M n).subtype :=
+  supportedOn_hom_ext fun c hc a ↦ by
+    rw [LinearMap.comp_apply, affineSingularChainLinearMapOn_single c hc, ← ModuleCat.comp_apply,
+      SSet.ι_chainComplexMap_f, RealizationCell.toSSet_map_subtypeVal_affineSingularSimplexOn]
+    exact (affineSingularChainLinearMap_single c a).symm
+
+variable (K R M)
+
+/-- The **affine singular chain map** of a family `M` of faces closed under nonempty subsets: the
+chain map from the ordered simplicial chains of `K` supported on `M` to the singular chains of the
+polyhedron of `M` that sends a cell of `M` to its affine singular simplex. -/
+def affineSingularChainMapOn : orderedSimplicialChainComplexOn K R M ⟶
+    (TopCat.toSSet.obj (TopCat.of ({x | x.val.support ∈ M} : Set (Realization K)))).chainComplex
+      (ModuleCat.of R R) where
+  f n := ModuleCat.ofHom (affineSingularChainLinearMapOn K R M n)
+  comm' i j hij := by
+    obtain rfl : i = j + 1 := hij.symm
+    have : Mono (TopCat.ofHom
+        (ContinuousMap.subtypeVal ({x | x.val.support ∈ M} : Set (Realization K)))) :=
+      (TopCat.mono_iff_injective _).mpr Subtype.val_injective
+    rw [orderedSimplicialChainComplexOn_d, ← cancel_mono ((SSet.chainComplexMap
+      (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.subtypeVal
+        ({x | x.val.support ∈ M} : Set (Realization K))))) (ModuleCat.of R R)).f j),
+      Category.assoc, Category.assoc, ← HomologicalComplex.Hom.comm]
+    refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
+    have h₁ := LinearMap.congr_fun (chainComplexMap_subtypeVal_comp_affineSingularChainLinearMapOn
+      (K := K) (R := R) (M := M) j) (boundaryOn M j x)
+    have h₂ := LinearMap.congr_fun (chainComplexMap_subtypeVal_comp_affineSingularChainLinearMapOn
+      (K := K) (R := R) (M := M) (j + 1)) x
+    have h₃ := LinearMap.congr_fun (d_comp_affineSingularChainLinearMap K R j) x.val
+    simp only [LinearMap.comp_apply, Submodule.coe_subtype, coe_boundaryOn_apply] at h₁ h₂ h₃
+    simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply, h₁, h₂, h₃]
+
+variable {K R M}
+
+/-- In degree `n` the affine singular chain map of `M` is `affineSingularChainLinearMapOn`. -/
+theorem affineSingularChainMapOn_f (n : ℕ) :
+    (affineSingularChainMapOn K R M).f n =
+      ModuleCat.ofHom (affineSingularChainLinearMapOn K R M n) :=
+  (rfl)
+
+/-- The affine singular chain map of `M` sends `a` times a cell `c` of `M` to the singular chain
+of the polyhedron of `M` with coefficient `a` at the affine singular simplex of `c`. -/
+@[simp]
+theorem affineSingularChainMapOn_f_single {n : ℕ} (c : RealizationCell K n)
+    (hc : c.val.val ∈ M) (a : R) :
+    ((affineSingularChainMapOn K R M).f n).hom ⟨single c a, single_mem_supportedOn hc a⟩ =
+      ((TopCat.toSSet.obj
+        (TopCat.of ({x | x.val.support ∈ M} : Set (Realization K)))).ιChainComplex
+        (R := ModuleCat.of R R) (c.affineSingularSimplexOn hc)).hom a := by
+  rw [affineSingularChainMapOn_f, ModuleCat.hom_ofHom, affineSingularChainLinearMapOn_single]
+
+/-- The affine singular chain map of `M`, followed by the inclusion of the polyhedron of `M` into
+`|K|`, is the inclusion of the chains supported on `M` into all chains followed by the affine
+singular chain map of `K`. -/
+theorem affineSingularChainMapOn_comp_chainComplexMap_subtypeVal :
+    affineSingularChainMapOn K R M ≫ SSet.chainComplexMap (TopCat.toSSet.map (TopCat.ofHom
+        (ContinuousMap.subtypeVal ({x | x.val.support ∈ M} : Set (Realization K)))))
+        (ModuleCat.of R R) =
+      orderedSimplicialChainComplexOnι R M ≫ affineSingularChainMap K R := by
+  ext n : 1
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, affineSingularChainMapOn_f,
+    orderedSimplicialChainComplexOnι_f, affineSingularChainMap_f, Category.assoc, Category.assoc,
+    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
+  exact LinearMap.congr_fun (chainComplexMap_subtypeVal_comp_affineSingularChainLinearMapOn n) x
+
+variable {L : PreAbstractSimplicialComplex ι}
+
+/-- For `L ≤ M`, the affine singular chain map of `M` restricted to the chains supported on `L` is
+that of `L` followed by the inclusion of the polyhedron of `L` into that of `M`. -/
+@[reassoc]
+theorem orderedSimplicialChainComplexOnInclusion_comp_affineSingularChainMapOn (h : L ≤ M) :
+    orderedSimplicialChainComplexOnInclusion R h ≫ affineSingularChainMapOn K R M =
+      affineSingularChainMapOn K R L ≫ SSet.chainComplexMap (TopCat.toSSet.map (TopCat.ofHom
+        (ContinuousMap.inclusion (setOf_support_mem_mono (K := K) h)))) (ModuleCat.of R R) := by
+  ext n : 1
+  refine ModuleCat.hom_ext (supportedOn_hom_ext fun c hc a ↦ ?_)
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ModuleCat.comp_apply,
+    ModuleCat.comp_apply, orderedSimplicialChainComplexOnInclusion_f_apply,
+    affineSingularChainMapOn_f_single c hc, ← ModuleCat.comp_apply, SSet.ι_chainComplexMap_f,
+    RealizationCell.toSSet_map_inclusion_affineSingularSimplexOn]
+  exact affineSingularChainMapOn_f_single c (h hc) a
+
+variable (R) (h : L ≤ M)
+
+/-- The affine singular chain map of `M`, followed by the quotient map to the relative singular
+chains of the pair of polyhedra `(|M|, |L|)`, vanishes on the chains supported on `L`. -/
+theorem orderedSimplicialChainComplexOnInclusion_comp_affineSingularChainMapOn_comp_π :
+    orderedSimplicialChainComplexOnInclusion R h ≫ affineSingularChainMapOn K R M ≫
+        (realizationPolyhedronPair K h).singularChainComplexπ (ModuleCat.of R R) = 0 := by
+  -- The steps are chained by `Eq.trans`: the singular chains of the polyhedron of `M` are the
+  -- source of the quotient map of the pair only up to unfolding `TopPair.toSSetPair`, so
+  -- `rw` cannot rewrite inside the composite.
+  refine (Category.assoc _ _ _).symm.trans ?_
+  refine (congrArg
+    (· ≫ (realizationPolyhedronPair K h).singularChainComplexπ (ModuleCat.of R R))
+    (orderedSimplicialChainComplexOnInclusion_comp_affineSingularChainMapOn h)).trans ?_
+  refine (Category.assoc _ _ _).trans ?_
+  refine (congrArg (affineSingularChainMapOn K R L ≫ ·) (SSetPair.chainComplex_condition
+    (TopPair.toSSetPair.obj (realizationPolyhedronPair K h)) (ModuleCat.of R R))).trans ?_
+  exact Limits.comp_zero
+
+/-- The **relative affine singular chain map** of a pair `L ≤ M`: the chain map from the relative
+ordered simplicial chains of `(M, L)` to the relative singular chains of the pair of polyhedra
+`(|M|, |L|)` that sends the class of a cell of `M` to the class of its affine singular simplex.
+It is the map that the affine singular chain map of `M` induces on the quotients. -/
+def relativeAffineSingularChainMap : relativeOrderedSimplicialChainComplex K R M L ⟶
+    (realizationPolyhedronPair K h).singularChainComplex (ModuleCat.of R R) :=
+  (relativeOrderedSimplicialChainComplexShortComplex_shortExact R h).gIsCokernel.desc
+    (Limits.CokernelCofork.ofπ _
+      (orderedSimplicialChainComplexOnInclusion_comp_affineSingularChainMapOn_comp_π R h))
+
+variable {R}
+
+/-- The relative affine singular chain map is compatible with the quotient maps from absolute to
+relative chains: on the class of a chain supported on `M`, it is the class of the affine singular
+chain of that chain in the polyhedron of `M`. -/
+@[reassoc (attr := simp)]
+theorem relativeOrderedSimplicialChainComplexπ_comp_relativeAffineSingularChainMap :
+    relativeOrderedSimplicialChainComplexπ R M L ≫ relativeAffineSingularChainMap R h =
+      affineSingularChainMapOn K R M ≫
+        (realizationPolyhedronPair K h).singularChainComplexπ (ModuleCat.of R R) :=
+  (relativeOrderedSimplicialChainComplexShortComplex_shortExact R h).gIsCokernel.fac _
+    Limits.WalkingParallelPair.one
+
+/-- The relative affine singular chain map sends the class of `a` times a cell `c` of `M` to the
+class of the singular chain with coefficient `a` at the affine singular simplex of `c` in the
+polyhedron of `M`. -/
+theorem relativeAffineSingularChainMap_f_mk {n : ℕ} (c : RealizationCell K n)
+    (hc : c.val.val ∈ M) (a : R) :
+    ((relativeAffineSingularChainMap R h).f n).hom
+        (Submodule.Quotient.mk ⟨single c a, single_mem_supportedOn hc a⟩) =
+      (((realizationPolyhedronPair K h).singularChainComplexπ (ModuleCat.of R R)).f n).hom
+        (((TopCat.toSSet.obj
+          (TopCat.of ({x | x.val.support ∈ M} : Set (Realization K)))).ιChainComplex
+          (R := ModuleCat.of R R) (c.affineSingularSimplexOn hc)).hom a) := by
+  have := congrArg (fun φ ↦ (φ.f n).hom ⟨single c a, single_mem_supportedOn hc a⟩)
+    (relativeOrderedSimplicialChainComplexπ_comp_relativeAffineSingularChainMap (K := K) h)
+  simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
+    relativeOrderedSimplicialChainComplexπ_f_apply] at this
+  exact this.trans (congrArg
+    (((realizationPolyhedronPair K h).singularChainComplexπ (ModuleCat.of R R)).f n).hom
+    (affineSingularChainMapOn_f_single c hc a))
+
 end TauCeti
 
 end
