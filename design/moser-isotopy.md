@@ -545,8 +545,10 @@ It gives `ψ : ℝ → M ≃ₘ⟮I, I⟯ M`, which item 3 restricts to `Ψ`.
 - *Standard model*, merged, only for the plan's case `F = StdSpace (Fin n)`
   of `Darboux.lean`. The general statement does not mention it.
 
-Mathlib and Tau Ceti were searched, at the pinned versions, for each result
-above. Tau Ceti has the relative theorem with prescribed first derivative
+Mathlib and Tau Ceti were searched, at the versions pinned when this file was written
+(Tau Ceti `e0e414ce5752`), for each result
+above; what it says Tau Ceti has was updated at Tau Ceti `9417c6f053b8`
+(#22293). Tau Ceti has the relative theorem with prescribed first derivative
 for compact and non-compact submanifolds, Darboux charts with and without a
 prescribed derivative, Moser's theorem over `ℝ` with given primitives, and
 the time-one relative theorem. Symplectic transition derivatives, Moser

@@ -9,8 +9,8 @@ cochain complexes* (`AP31C`, statement `QHR06@1`). Both follow Pardon
 
 All names below are in the namespace `SymplecticGeometry` unless they are
 written with another one. Paths of new files are under `SymplecticGeometry/`;
-Tau Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`, at the
-pinned `ee9a02b7a01f`. Coefficients, gradings and implicit atlases follow
+Tau Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`, at
+`ee9a02b7a01f`, the version pinned when this file was written. Coefficients, gradings and implicit atlases follow
 *Virtual techniques and Floer cohomology* in `DESIGN.md`: a commutative ring
 `k` (the plan's $R$) with Tau Ceti's hypothesis `hΓ` that the orders of the
 isotropy groups are units, `CochainComplex (ModuleCat k) ℤ`, and Tau Ceti's

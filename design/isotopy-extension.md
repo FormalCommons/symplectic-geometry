@@ -1043,7 +1043,8 @@ this design already follows. `Ball/Isotopy.lean` cites
 - Mathlib: `SmoothBumpCovering.embeddingPiTangent`, `Real.smoothTransition`,
   `ContinuousMap.HomotopyRel`, `Metric.closedBall`, `Metric.ball`.
 
-Mathlib and Tau Ceti were searched, at the pinned versions, for isotopy
+Mathlib and Tau Ceti were searched, at the versions pinned when this file was written
+(Tau Ceti `e0e414ce5752`), for isotopy
 extension without a change of time, neighbourhood deformation retracts (Tau
 Ceti's NDR pairs are the one hit, and the part uses them), symplectic
 families of embeddings and their velocity forms, symplectic ball embeddings,

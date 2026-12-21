@@ -730,7 +730,8 @@ Expected size: 650 lines, in two issues (L1 and L2).
   `TauCeti.Bundle.zeroSectionTangentEquiv`. The part does not need the
   library's `Cotangent/Bundle/ZeroSection.lean`.
 
-Mathlib and Tau Ceti were searched, at the pinned versions, for the notions
+Mathlib and Tau Ceti were searched, at the versions pinned when this file was written
+(Tau Ceti `e0e414ce5752`), for the notions
 this part defines (a submodule of contact vector fields, an equivalence with
 functions, families of contact distributions, transport of distributions by a
 diffeotopy, time-dependent contact Hamiltonian flows, Legendrian
