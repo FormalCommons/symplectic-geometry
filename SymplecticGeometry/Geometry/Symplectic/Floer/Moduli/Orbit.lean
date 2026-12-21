@@ -550,6 +550,15 @@ theorem action_vadd
     action hX hσ hdσ harea ⟨x, h +ᵥ q⟩ = action hX hσ hdσ harea ⟨x, q⟩ + area h :=
   (InducedAddTorsor.lift_vadd _ _ _ _ h q).trans (add_comm _ _)
 
+/-- Capped orbits of equal Hamiltonians `H = H'` that are heterogeneously equal have the same
+action. -/
+theorem action_congr_heq {H' : ℝ → M → ℝ}
+    (hX' : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ((⊤ : ℕ∞) : WithTop ℕ∞)
+      (fun p : ℝ × M ↦ (⟨p.2, ω.hamiltonianVectorField (-H' p.1) p.2⟩ : TangentBundle I M)))
+    (e : H = H') {p : DiscCappedOrbit ω H} {p' : DiscCappedOrbit ω H'} (hp : p ≍ p') :
+    action hX hσ hdσ harea p = action hX' hσ hdσ harea p' := by
+  subst e; cases hp; rfl
+
 /-- **The action of a smooth cap.** On the disc class of a smooth based cap `u` of the orbit `x`,
 the action is `∫₀¹ H_t(x(t)) dt - ∫ x̄^* σ`, for the disc `x̄ = u ∘ (1 - s, t)` swept by `u` from
 its centre to `x`. For `σ = ω`, with `ω` closed and `hσ := (SmoothForm.isSmoothForm ω).of_le …`,
@@ -686,6 +695,16 @@ theorem grading_vadd
   rw [grading, grading, InducedAddTorsor.lift_vadd, vadd_eq_add]
   simp only [AddMonoidHom.smul_apply, AddMonoidHom.comp_apply, AddSubgroup.coe_subtype]
   ring
+
+/-- Capped orbits of equal Hamiltonians `H = H'` that are heterogeneously equal have the same
+grading. -/
+theorem grading_congr_heq {H' : ℝ → M → ℝ}
+    (hX' : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ((⊤ : ℕ∞) : WithTop ℕ∞)
+      (fun p : ℝ × M ↦ (⟨p.2, ω.hamiltonianVectorField (-H' p.1) p.2⟩ : TangentBundle I M)))
+    (hH' : ∀ t, ContMDiff I 𝓘(ℝ) 2 (H' t)) (e : H = H') {p : DiscCappedOrbit ω H}
+    {p' : DiscCappedOrbit ω H'} (hp : p ≍ p') :
+    grading hX hω hH chern hc p = grading hX' hω hH' chern hc p' := by
+  subst e; cases hp; rfl
 
 /-- **The grading is `n` minus Tau Ceti's**: on a path-connected `M`, the grading of a capped
 orbit `p` is `n - μ`, where `2 n` is the dimension of `M` and `μ` is Tau Ceti's grading
