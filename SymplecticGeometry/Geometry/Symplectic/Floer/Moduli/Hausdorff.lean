@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Data.Fintype.Option
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GromovTopology
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ExtraMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
@@ -173,14 +174,6 @@ those of one with `r` extra marks given by `e : Fin m ↪ Fin r`: it keeps the m
 and sends the `i`-th extra mark to the `e i`-th. -/
 abbrev markLabelEmbedding {m r : ℕ} (e : Fin m ↪ Fin r) : Fin 2 ⊕ Fin m ↪ Fin 2 ⊕ Fin r :=
   Function.Embedding.sumMap (.refl _) e
-
-/-- Adding one label to `Fin 2 ⊕ α` gives at least three labels, for every finite type `α`. For
-the labels `Fin 2 ⊕ Fin m` of the marks of a marked trajectory, this is the bound under which
-`StableCurve.forget` acts on the universal curves `StableCurve.Moduli (Option (Fin 2 ⊕ Fin m))`. -/
-theorem _root_.Fintype.three_le_card_option_fin_two_sum (α : Type*) [Fintype α] :
-    3 ≤ Fintype.card (Option (Fin 2 ⊕ α)) := by
-  simp only [Fintype.card_option, Fintype.card_sum, Fintype.card_fin]
-  omega
 
 namespace MarkedTrajectory
 
