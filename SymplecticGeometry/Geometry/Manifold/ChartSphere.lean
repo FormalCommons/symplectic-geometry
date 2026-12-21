@@ -11,7 +11,9 @@ public import TauCeti.Geometry.Manifold.Measure
 public import TauCeti.Geometry.Manifold.RegularValue
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
+import SymplecticGeometry.LinearAlgebra.Projection
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import SymplecticGeometry.Geometry.Manifold.RegularValue.Basic
 import SymplecticGeometry.Geometry.Manifold.Sard.Transversality.Countable
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.ExtChartAt
 import SymplecticGeometry.Geometry.Manifold.Transversality.IntersectionContinuation
@@ -55,7 +57,11 @@ a compact space into `E`, and its derivative at `y` is that of the inverse chart
 `r • A` of the derivative of the inclusion of the sphere (`mfderiv_chartSphereFamily_fst_apply`),
 which is injective (`injective_mfderiv_chartSphereFamily_fst`). Its tangent space at `y` is the
 image of the orthogonal complement of `y` under `A` followed by the derivative of the inverse chart
-(`range_mfderiv_chartSphereFamily_fst`).
+(`range_mfderiv_chartSphereFamily_fst`). So, choosing `A` with linear algebra
+(`Submodule.exists_injective_isCompl_map`), for every nonzero subspace `T` of the tangent space
+at `x` with `dim T + n = dim E` some sphere of the family passes through `x` with a tangent space
+there complementary to `T`, while all spheres of the family stay in a given neighbourhood of `x`
+(`exists_chartSphereFamily_eq_sup_range_mfderiv_eq_top`).
 
 Since the family is a submersion, Tau Ceti's parametric transversality theorems apply to it and
 to any `C^k` map `g : Z → M` from a second countable manifold, `k` large enough: for `s` outside
@@ -104,6 +110,8 @@ The construction follows `SymplecticGeometry.chartDisc` (`ChartDisc.lean`).
   each sphere of the family is a smooth embedding.
 * `SymplecticGeometry.range_mfderiv_chartSphereFamily_fst`: the tangent space of a sphere of the
   family is the image of that of the unit sphere under `A` and the derivative of the inverse chart.
+* `SymplecticGeometry.exists_chartSphereFamily_eq_sup_range_mfderiv_eq_top`: a sphere of the
+  family through `x` with a tangent space there complementary to a given subspace.
 * `SymplecticGeometry.isNullSet_setOf_exists_not_transverse_chartSphereFamily`,
   `SymplecticGeometry.isNullSet_setOf_exists_chartSphereFamily_mem` and
   `SymplecticGeometry.dense_setOf_transverse_chartSphereFamily`: generic spheres of the family are
@@ -423,6 +431,79 @@ theorem isSmoothEmbedding_chartSphereFamily_fst [FiniteDimensional ℝ E] {m : W
   exact (isSmoothEmbedding_extChartAt_symm (n := m) x (P := P) subset_rfl).isEmbedding.comp
     ((hcoord.isClosedEmbedding (injective_chartSphereCoord hA hr s)).isEmbedding.codRestrict P hs)
 
+/-- **A sphere of the family through `x` with a tangent space complementary to a subspace.** Let
+`M` be a boundaryless `C¹` manifold modelled on a finite-dimensional `E`, and `T` a nonzero
+subspace of the tangent space `E` of `M` at `x` with `dim T + n = dim E`. For every
+neighbourhood `W` of `x` there are an injective `A`, a radius `r ≠ 0` and an open set `U` of
+translations such that every sphere of the family with parameter in `U` lies, read in the chart,
+in the target of the extended chart at `x`, and in `M` in `W`; and some sphere of the family
+passes through `x`, at a point `y₀` where its tangent space and `T` span the tangent space of
+`M`. -/
+theorem exists_chartSphereFamily_eq_sup_range_mfderiv_eq_top [FiniteDimensional ℝ E]
+    [IsManifold I 1 M] (x : M) {T : Submodule ℝ E} (hT : T ≠ ⊥)
+    (hTn : finrank ℝ T + n = finrank ℝ E) {W : Set M} (hW : W ∈ 𝓝 x) :
+    ∃ A : EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] E, Function.Injective A ∧ ∃ r ≠ 0,
+      ∃ U : TopologicalSpace.Opens E,
+        (∀ y, ∀ s ∈ U, chartSphereCoord I x A r y s ∈ (extChartAt I x).target) ∧
+        (∀ y s, chartSphereFamily I x A r U (y, s) ∈ W) ∧
+        ∃ y₀ s₀, chartSphereFamily I x A r U (y₀, s₀) = x ∧
+          T ⊔ LinearMap.range (mfderiv (𝓡 n) I (fun y ↦ chartSphereFamily I x A r U (y, s₀)) y₀ :
+            EuclideanSpace ℝ (Fin n) →L[ℝ] E).toLinearMap = ⊤ := by
+  have := Fact.mk (@finrank_euclideanSpace_fin ℝ _ (n + 1))
+  -- The derivative of the inverse chart at the chart point of `x` is invertible.
+  obtain ⟨L₀, hL⟩ := isInvertible_mfderiv_extChartAt_symm (I := I) (mem_extChartAt_target x)
+  set L : E ≃L[ℝ] E := L₀
+  obtain ⟨y₀, hy₀⟩ : ∃ y : EuclideanSpace ℝ (Fin (n + 1)), ‖y‖ = 1 :=
+    ⟨EuclideanSpace.single 0 1, by simp⟩
+  have hy₀0 : y₀ ≠ 0 := norm_ne_zero_iff.1 (hy₀.symm ▸ one_ne_zero)
+  -- `A₀` sends the tangent space `y₀ᗮ` of the sphere at `y₀` onto a complement of `T`.
+  obtain ⟨A₀, hA₀, hcompl⟩ := Submodule.exists_injective_isCompl_map
+    (ℝ ∙ y₀).isCompl_orthogonal (t := T)
+    (by rw [finrank_span_singleton hy₀0]; exact Submodule.one_le_finrank_iff.2 hT)
+    (by rw [Submodule.finrank_orthogonal_span_singleton (n := n) hy₀0, add_comm, hTn])
+  set A : EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] E :=
+    (L.symm : E →L[ℝ] E).comp (LinearMap.toContinuousLinearMap A₀)
+  have hA : Function.Injective A := L.symm.injective.comp hA₀
+  -- The radius and the set of translations.
+  obtain ⟨ε, hε, hεmem⟩ := exists_pos_forall_chartSphereCoord_mem (I := I) x A hW
+  set r := ε / (‖A‖ + 2)
+  have hA2 : 0 < ‖A‖ + 2 := by positivity
+  have hr : 0 < r := div_pos hε hA2
+  have hrA : r * ‖A‖ < ε := by
+    rw [div_mul_eq_mul_div, div_lt_iff₀ hA2]
+    nlinarith [norm_nonneg A]
+  have hrε : |r| < ε := by
+    rw [abs_of_pos hr, div_lt_iff₀ hA2]
+    nlinarith [norm_nonneg A]
+  set U : TopologicalSpace.Opens E := ⟨ball 0 ε, isOpen_ball⟩
+  have hU : ∀ y, ∀ s ∈ U, chartSphereCoord I x A r y s ∈ (extChartAt I x).target :=
+    fun y s hs ↦ (hεmem r hrε y s (mem_ball_zero_iff.1 hs)).1
+  have hW' : ∀ y s, chartSphereFamily I x A r U (y, s) ∈ W := fun y s ↦
+    (hεmem r hrε y s (mem_ball_zero_iff.1 s.property)).2.1
+  -- The sphere through `x`.
+  set y₀' : sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1 := ⟨y₀, by simp [hy₀]⟩
+  set s₀ : U := ⟨-A (r • y₀), by
+    -- membership in `U` is membership in the ball by definition
+    change _ ∈ ball (0 : E) ε
+    rw [mem_ball_zero_iff, norm_neg]
+    calc ‖A (r • y₀)‖ ≤ ‖A‖ * ‖r • y₀‖ := A.le_opNorm _
+      _ = r * ‖A‖ := by rw [norm_smul, hy₀, Real.norm_of_nonneg hr.le]; ring
+      _ < ε := hrA⟩
+  have hcoord : chartSphereCoord I x A r y₀' s₀ = extChartAt I x x := by
+    simp [chartSphereCoord_def, s₀, y₀']
+  refine ⟨A, hA, r, hr.ne', U, hU, hW', y₀', s₀, ?_, ?_⟩
+  · rw [chartSphereFamily_def, hcoord]
+    exact (extChartAt I x).left_inv (mem_extChartAt_source x)
+  · have hrange := range_mfderiv_chartSphereFamily_fst hr.ne' y₀' s₀ (hU _ _ s₀.property)
+    rw [hcoord, ← hL] at hrange
+    have hLA : (L : E →L[ℝ] E).comp A = LinearMap.toContinuousLinearMap A₀ := by
+      ext v
+      simp [A]
+    have hmap : (ℝ ∙ y₀)ᗮ.map ((L : E →L[ℝ] E).comp A).toLinearMap =
+        (ℝ ∙ y₀)ᗮ.map A₀ := by
+      rw [hLA, LinearMap.coe_toContinuousLinearMap]
+    exact (congrArg (T ⊔ ·) (hrange.trans hmap)).trans hcompl.sup_eq_top
+
 /-! ### Generic spheres of the family -/
 
 section Generic
@@ -458,9 +539,8 @@ theorem isNullSet_setOf_exists_not_transverse_chartSphereFamily
   have hk' : ((finrank ℝ (EuclideanSpace ℝ (Fin n)) + finrank ℝ EZ - finrank ℝ E + 1 : ℕ) :
       WithTop ℕ∞) ≤ k := by rwa [finrank_euclideanSpace_fin]
   refine (ContMDiff.isNullSet_setOf_exists_not_transverse_of_secondCountableTopology
-    (contMDiff_chartSphereFamily h) hg hk' fun p _ ↦ by
-      rw [LinearMap.range_eq_top.2 (isRegularPoint_iff.1
-        (isRegularPoint_chartSphereFamily (h _ _ p.1.2.property))), top_sup_eq]).mono ?_
+    (contMDiff_chartSphereFamily h) hg hk' fun p _ ↦
+      (isRegularPoint_chartSphereFamily (h _ _ p.1.2.property)).range_mfderiv_sup_eq_top _).mono ?_
   rintro s ⟨y, z, hyz, hne⟩
   refine ⟨(y, z), hyz, fun htop ↦ hne ?_⟩
   rw [range_tangentSpaceCast_comp] at htop

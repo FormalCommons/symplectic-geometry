@@ -43,7 +43,7 @@ sheaves of `k`-modules on `V_e`
   `SymplecticGeometry.IsNormalSliceChart.productChart`
   (`SymplecticGeometry.IsNormalSliceChart.productChartInteriorSource`). The product chart
   `W' → T°` and the inclusion `W' → F × C°` are open embeddings, so both pull back the local
-  homology K-sheaves to that of `W'` (`SymplecticGeometry.localHomologyKSheafPullbackIso`), and
+  homology K-sheaves to that of `W'` (`TauCeti.localHomologyKSheafPullbackIso`), and
   `(i°^* G)|_{V_e}` is the restriction to `V_e` of the pullback along the zero section
   `C° → F × C°` of the sheaf `P` of the local homology K-sheaf of `F × C°`
   (`SymplecticGeometry.prodOrientationKSheaf`). This is
@@ -55,7 +55,12 @@ Each step is a named isomorphism, so that the stalks of the composite can be com
 step. For the second step, `localHomologyMap_comp_productChartKSheafPullbackIso_hom_hom_app`
 (in `SymplecticGeometry.IsNormalSliceChart`) gives the components of the isomorphism of
 K-sheaves on `W'` as maps of local homology: the excision isomorphism of the inclusion after
-the inverse of that of the product chart.
+the inverse of that of the product chart. At a point `y` of `V_e`,
+`stalkFunctor_map_sliceRestrictPullbackIso_hom` reads the stalk map of the second step as the
+component of that isomorphism on the point `(0, y)` of `W'`, and
+`localHomologyMap_comp_stalkFunctor_map_sliceRestrictPullbackIso_hom` puts the two together: the
+stalk map is the excision isomorphism of the inclusion at `(0, y)` after the inverse of that of
+the product chart.
 
 ## References
 
@@ -118,6 +123,47 @@ theorem zeroSectionInteriorSlice_comp_inclusion' :
   let := h.chartedSpace
   -- both sides send `y` to `(0, y)`
   exact TopCat.hom_ext (ContinuousMap.ext fun y ↦ coe_zeroSectionInteriorSlice_apply h he y)
+
+/-- On `V_e`, the product chart sends `(0, y)` to `i° y`. -/
+theorem productChartInteriorSlice_zeroSectionInteriorSlice (y : h.interiorSliceSource e) :
+    letI := h.chartedSpace
+    TopCat.ofHom (productChartInteriorSlice h he) (zeroSectionInteriorSlice h he y) =
+      TopCat.ofHom h.interiorInclusion y := by
+  let := h.chartedSpace
+  exact Subtype.ext ((coe_productChartInteriorSlice_apply h he _).trans
+    ((congrArg (fun p ↦ he.productChart (p.1, (p.2 : C)))
+      (coe_zeroSectionInteriorSlice_apply h he y)).trans
+    (he.productChart_apply_zero ((h.mem_interiorSliceSource_iff _).1 y.property))))
+
+/-- On `V_e`, the inclusion `W' → F × C°` sends the point `(0, y)` of `W'` to `(0, y)`. -/
+theorem inclusion'_zeroSectionInteriorSlice (y : h.interiorSliceSource e) :
+    letI := h.chartedSpace
+    Opens.inclusion' (X := TopCat.of _) (productChartInteriorSource h he)
+        (zeroSectionInteriorSlice h he y) = TopCat.zeroSectionProd F (I'.interior C) y :=
+  coe_zeroSectionInteriorSlice_apply h he y
+
+/-- On `V_e`, the product chart maps the compact set `{(0, y)}` of `W'` to `{i° y}`. -/
+theorem compactsMap_productChartInteriorSlice_singleton (y : h.interiorSliceSource e) :
+    letI := h.chartedSpace
+    Compacts.map (TopCat.ofHom (productChartInteriorSlice h he))
+        (TopCat.ofHom (productChartInteriorSlice h he)).hom.continuous
+        {zeroSectionInteriorSlice h he y} =
+      {TopCat.ofHom h.interiorInclusion y} := by
+  let := h.chartedSpace
+  exact (Compacts.map_singleton _ _).trans
+    (congrArg _ (productChartInteriorSlice_zeroSectionInteriorSlice h he y))
+
+/-- On `V_e`, the inclusion `W' → F × C°` maps the compact set `{(0, y)}` of `W'` to
+`{(0, y)}`. -/
+theorem compactsMap_inclusion'_singleton (y : h.interiorSliceSource e) :
+    letI := h.chartedSpace
+    Compacts.map (Opens.inclusion' (X := TopCat.of _) (productChartInteriorSource h he))
+        (Opens.inclusion' (X := TopCat.of _) (productChartInteriorSource h he)).hom.continuous
+        {zeroSectionInteriorSlice h he y} =
+      {TopCat.zeroSectionProd F (I'.interior C) y} := by
+  let := h.chartedSpace
+  exact (Compacts.map_singleton _ _).trans
+    (congrArg _ (inclusion'_zeroSectionInteriorSlice h he y))
 
 end Spaces
 
@@ -316,6 +362,261 @@ theorem sliceRestrictPullbackIso_def :
           (zeroSectionInteriorSlice_comp_inclusion' h he).symm).app _).symm :=
   (rfl)
 
+/-- A step of `stalkFunctor_map_sliceRestrictPullbackIso_hom`: the identity it reduces to once
+the outer isomorphisms are computed, with the points written through
+`productChartInteriorSlice_zeroSectionInteriorSlice` and `inclusion'_zeroSectionInteriorSlice`. -/
+private theorem stalk_sliceRestrictPullbackIso_final (y : h.interiorSliceSource e) :
+    letI := h.chartedSpace
+    haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
+    haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
+    haveI : LocallyCompactSpace ((Opens.toTopCat (TopCat.of (F × I'.interior C))).obj
+        (productChartInteriorSource h he)) :=
+      (productChartInteriorSource h he).isOpen.locallyCompactSpace
+  (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (zeroSectionInteriorSlice h he y)).map
+    ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso
+        (isOpenEmbedding_productChartInteriorSlice h he).injective).app
+          (orientationKSheaf (ModuleCat.of k k) (I.interior T) E) ≪≫
+      (TopCat.sheafEquivKSheaf _ _).inverse.mapIso (productChartKSheafPullbackIso h he k) ≪≫
+      ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso
+        (Opens.isOpenEmbedding (X := TopCat.of _) (productChartInteriorSource h he)).injective).app
+          (prodOrientationKSheaf k F (I'.interior C) E')).symm).hom.hom ≫
+    ((TopCat.Sheaf.stalkPullbackIso _
+      (Opens.inclusion' (X := TopCat.of _) (productChartInteriorSource h he))
+      ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × I'.interior C))).inverse.obj
+          (prodOrientationKSheaf k F (I'.interior C) E')) (zeroSectionInteriorSlice h he y)).inv ≫
+      eqToHom (congrArg (TopCat.Presheaf.stalk
+        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × I'.interior C))).inverse.obj
+          (prodOrientationKSheaf k F (I'.interior C) E')).presheaf)
+        (inclusion'_zeroSectionInteriorSlice h he y))) ≫
+    (TopCat.KSheaf.sheafStalkIso (prodOrientationKSheaf k F (I'.interior C) E')
+      (TopCat.zeroSectionProd F (I'.interior C) y)).hom ≫
+    (prodOrientationKSheaf k F (I'.interior C) E').obj.map (eqToHom (congrArg Opposite.op
+      (compactsMap_inclusion'_singleton h he y).symm)) =
+  (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (productChartInteriorSlice h he))
+      ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
+          (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))
+      (zeroSectionInteriorSlice h he y)).inv ≫
+    eqToHom (congrArg (TopCat.Presheaf.stalk
+        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
+          (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)).presheaf)
+        (productChartInteriorSlice_zeroSectionInteriorSlice h he y)) ≫
+    (TopCat.KSheaf.sheafStalkIso (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)
+      (TopCat.ofHom h.interiorInclusion y)).hom ≫
+    (orientationKSheaf (ModuleCat.of k k) (I.interior T) E).obj.map (eqToHom (congrArg Opposite.op
+      (compactsMap_productChartInteriorSlice_singleton h he y).symm)) ≫
+    (productChartKSheafPullbackIso h he k).hom.hom.app
+      (Opposite.op {zeroSectionInteriorSlice h he y}) := by
+  let := h.chartedSpace
+  have := ChartedSpace.locallyCompactSpace E (I.interior T)
+  have := ChartedSpace.locallyCompactSpace E' (I'.interior C)
+  have : LocallyCompactSpace ((Opens.toTopCat (TopCat.of (F × I'.interior C))).obj
+      (productChartInteriorSource h he)) :=
+    (productChartInteriorSource h he).isOpen.locallyCompactSpace
+  -- the stalk map of the middle isomorphism is the component of `productChartKSheafPullbackIso`
+  -- on `{w}`, up to the maps of the K-sheaves along `Compacts.map_singleton`
+  have hα :=
+    TopCat.Sheaf.stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_map_comp_inv_app
+      (f := TopCat.ofHom (productChartInteriorSlice h he))
+      (g := Opens.inclusion' (X := TopCat.of _) (productChartInteriorSource h he))
+      (isOpenEmbedding_productChartInteriorSlice h he).injective
+      (Opens.isOpenEmbedding (X := TopCat.of _) (productChartInteriorSource h he)).injective
+      (productChartKSheafPullbackIso h he k).hom (zeroSectionInteriorSlice h he y)
+  refine Eq.trans ?_ (whisker_eq _ ((Category.assoc _ _ _).symm.trans
+    ((TopCat.KSheaf.eqToHom_comp_sheafStalkIso_hom _
+      (productChartInteriorSlice_zeroSectionInteriorSlice h he y) =≫ _).trans
+      (Category.assoc _ _ _)))).symm
+  refine (whisker_eq _ ((Category.assoc _ _ _).trans
+    (whisker_eq _ ((Category.assoc _ _ _).symm.trans
+      ((TopCat.KSheaf.eqToHom_comp_sheafStalkIso_hom _
+        (inclusion'_zeroSectionInteriorSlice h he y) =≫ _).trans
+        (Category.assoc _ _ _)))))).trans ?_
+  refine ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).symm.trans ?_
+  refine (hα =≫ _).trans ?_
+  refine (Category.assoc _ _ _).trans
+    (whisker_eq _ ((Category.assoc _ _ _).trans (whisker_eq _ ?_)))
+  -- What is left is an identity of maps between values of the two K-sheaves: the two maps of
+  -- `prodOrientationKSheaf` along `eqToHom`s after `φ` cancel, and the two maps of the
+  -- orientation K-sheaf along `eqToHom`s compose to the one on the left.
+  have key : ∀ {a b c : (Compacts (I.interior T))ᵒᵖ} {a' b' c' : (Compacts (F × I'.interior C))ᵒᵖ}
+      (p : a = b) (p₁ : a = c) (p₂ : c = b)
+      (φ : (orientationKSheaf (ModuleCat.of k k) (I.interior T) E).obj.obj b ⟶
+        (prodOrientationKSheaf k F (I'.interior C) E').obj.obj a')
+      (q₁ : a' = b') (q₂ : b' = c') (q₃ : c' = a'),
+      ((orientationKSheaf (ModuleCat.of k k) (I.interior T) E).obj.map (eqToHom p) ≫ φ ≫
+          (prodOrientationKSheaf k F (I'.interior C) E').obj.map (eqToHom q₁)) ≫
+          (prodOrientationKSheaf k F (I'.interior C) E').obj.map (eqToHom q₂) ≫
+          (prodOrientationKSheaf k F (I'.interior C) E').obj.map (eqToHom q₃) =
+        (orientationKSheaf (ModuleCat.of k k) (I.interior T) E).obj.map (eqToHom p₁) ≫
+          (orientationKSheaf (ModuleCat.of k k) (I.interior T) E).obj.map (eqToHom p₂) ≫ φ := by
+    intros
+    subst_vars
+    simp
+  exact key _ _ _ _ _ _ _
+
+open Opens TopCat.Sheaf in
+/-- **The stalks of `sliceRestrictPullbackIso`.** At a point `y` of `V_e`, read the stalks of both
+sides through `TopologicalSpace.Opens.sheafRestrictStalkIso`, the inverse of
+`TopCat.Sheaf.stalkPullbackIso` (along `i°` and along the zero section `C° → F × C°`) and
+`TopCat.KSheaf.sheafStalkIso` (at `i° y` and at `(0, y)`). Then the stalk map of
+`sliceRestrictPullbackIso` is the component of
+`productChartKSheafPullbackIso` on `{w}`, `w = (0, y) ∈ W'`, between the values of the two
+K-sheaves on the images `{i° y}` and `{(0, y)}` of `{w}` (`Compacts.map_singleton`). -/
+@[reassoc]
+theorem stalkFunctor_map_sliceRestrictPullbackIso_hom (y : h.interiorSliceSource e) :
+    letI := h.chartedSpace
+    haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
+    haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
+    haveI : LocallyCompactSpace ((Opens.toTopCat (TopCat.of (F × I'.interior C))).obj
+        (productChartInteriorSource h he)) :=
+      (productChartInteriorSource h he).isOpen.locallyCompactSpace
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of (h.interiorSliceSource e))
+        y).map (sliceRestrictPullbackIso h he k).hom.hom ≫
+      ((h.interiorSliceSource e).sheafRestrictStalkIso
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.zeroSectionProd F (I'.interior C))).obj
+          ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × I'.interior C))).inverse.obj
+            (prodOrientationKSheaf k F (I'.interior C) E'))) y).hom ≫
+      (TopCat.Sheaf.stalkPullbackIso _ (TopCat.zeroSectionProd F (I'.interior C)) _ y).inv ≫
+      (TopCat.KSheaf.sheafStalkIso (prodOrientationKSheaf k F (I'.interior C) E') _).hom ≫
+      (prodOrientationKSheaf k F (I'.interior C) E').obj.map (eqToHom (congrArg Opposite.op
+        (compactsMap_inclusion'_singleton h he y).symm)) =
+    ((h.interiorSliceSource e).sheafRestrictStalkIso
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
+          ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
+            (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))) y).hom ≫
+      (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom h.interiorInclusion) _ y).inv ≫
+      (TopCat.KSheaf.sheafStalkIso (orientationKSheaf (ModuleCat.of k k) (I.interior T) E) _).hom ≫
+      (orientationKSheaf (ModuleCat.of k k) (I.interior T) E).obj.map (eqToHom (congrArg Opposite.op
+        (compactsMap_productChartInteriorSlice_singleton h he y).symm)) ≫
+      (productChartKSheafPullbackIso h he k).hom.hom.app
+        (Opposite.op {zeroSectionInteriorSlice h he y}) := by
+  let := h.chartedSpace
+  have := ChartedSpace.locallyCompactSpace E (I.interior T)
+  have := ChartedSpace.locallyCompactSpace E' (I'.interior C)
+  have : LocallyCompactSpace ((Opens.toTopCat (TopCat.of (F × I'.interior C))).obj
+      (productChartInteriorSource h he)) :=
+    (productChartInteriorSource h he).isOpen.locallyCompactSpace
+  have hsplit : (sliceRestrictPullbackIso h he k).hom.hom =
+      ((Opens.pullbackCompSheafRestrictIso (ModuleCat.{w} k) _ _
+          (inclusion'_comp_interiorInclusion h he)).app _).hom.hom ≫
+        (((TopCat.Sheaf.pullbackComp (ModuleCat.{w} k) _ _).app _).symm ≪≫
+        (TopCat.Sheaf.pullback (ModuleCat.{w} k) _).mapIso
+          ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso
+              (isOpenEmbedding_productChartInteriorSlice h he).injective).app _ ≪≫
+            (TopCat.sheafEquivKSheaf _ _).inverse.mapIso
+              (productChartKSheafPullbackIso h he k) ≪≫
+            ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso
+              (Opens.isOpenEmbedding (X := TopCat.of _)
+                (productChartInteriorSource h he)).injective).app _).symm) ≪≫
+        ((TopCat.Sheaf.pullbackComp (ModuleCat.{w} k) _ _).app _ ≪≫
+        ((Opens.pullbackCompSheafRestrictIso (ModuleCat.{w} k) _ _
+          (zeroSectionInteriorSlice_comp_inclusion' h he).symm).app _).symm)).hom.hom := by
+    rw [sliceRestrictPullbackIso_def, Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom]
+  rw [hsplit, Functor.map_comp, Category.assoc]
+  refine (Iso.inv_comp_eq _).1 ((Iso.eq_inv_comp _).2 ?_)
+  refine (stalkPullbackIso_hom_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map_of_comp_eq_assoc
+    h.interiorInclusion _ (inclusion'_comp_interiorInclusion h he) _ y _).trans ?_
+  refine (Category.assoc _ _ _).trans ?_
+  refine (eqToHom_comp_iff (C := ModuleCat.{w} k) _ _ _).2 ?_
+  refine (stalkPullbackIso_ofHom_comp_hom_comp_stalkFunctor_map_pullbackComp_trans_assoc
+    (zeroSectionInteriorSlice h he) (productChartInteriorSlice h he) _ _ _ y _).trans ?_
+  -- the stalk maps of the last two isomorphisms are the inverse of `stalkPullbackIso` along the
+  -- inclusion `W' → F × C°` at the point `(0, y)` of `W'`
+  have hT :=
+    stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackComp_trans_pullbackCompSheafRestrictIso
+      (C := ModuleCat.{w} k) (TopCat.zeroSectionProd F (I'.interior C)).hom
+      (h.interiorSliceSource e) (zeroSectionInteriorSlice h he)
+      (Opens.inclusion' (X := TopCat.of _) (productChartInteriorSource h he))
+      (zeroSectionInteriorSlice_comp_inclusion' h he)
+      ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × I'.interior C))).inverse.obj
+        (prodOrientationKSheaf k F (I'.interior C) E')) y
+  have hT2 := hT =≫
+    ((TopCat.KSheaf.sheafStalkIso (prodOrientationKSheaf k F (I'.interior C) E') _).hom ≫
+      (prodOrientationKSheaf k F (I'.interior C) E').obj.map (eqToHom (congrArg Opposite.op
+        (compactsMap_inclusion'_singleton h he y).symm)))
+  simp only [Category.assoc] at hT2
+  refine (whisker_eq _ (whisker_eq _ hT2)).trans ?_
+  refine (Iso.eq_inv_comp _).1 ?_
+  exact stalk_sliceRestrictPullbackIso_final h he k y
+
+/-- **The stalks of `sliceRestrictPullbackIso` in local homology.** Let `y` be a point of `V_e`,
+`w = (0, y) ∈ W'`, `p : W' → T°` the product chart, `ι : W' → F × C°` the inclusion, and
+`n = dim F + dim E'`. Read the stalk at `y` of the source of `sliceRestrictPullbackIso` as
+`Hₙ(T°, T° ∖ {i° y})`, through `TopologicalSpace.Opens.sheafRestrictStalkIso`, the inverse of
+`TopCat.Sheaf.stalkPullbackIso` along `i°`, `TopCat.KSheaf.sheafStalkIso`, `orientationKSheaf_obj`
+and `IsNormalCoordinate.finrank_eq_add`, and the stalk of its target as
+`Hₙ(F × C°, F × C° ∖ {(0, y)})` in the same way, along the zero section and with
+`prodOrientationKSheaf_obj`. Then the map `Hₙ(W', W' ∖ {w}) → Hₙ(T°, T° ∖ {i° y})` induced by
+`p`, followed by the stalk map of `sliceRestrictPullbackIso`, is the map
+`Hₙ(W', W' ∖ {w}) → Hₙ(F × C°, F × C° ∖ {(0, y)})` induced by `ι`. Both of these maps are
+isomorphisms (`TauCeti.isIso_localHomologyMap_singleton_of_isOpenEmbedding`), so the stalk map is
+the excision isomorphism of `ι` after the inverse of that of `p`. -/
+theorem localHomologyMap_comp_stalkFunctor_map_sliceRestrictPullbackIso_hom
+    (y : h.interiorSliceSource e) :
+    letI := h.chartedSpace
+    haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
+    haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
+    haveI : LocallyCompactSpace ((Opens.toTopCat (TopCat.of (F × I'.interior C))).obj
+        (productChartInteriorSource h he)) :=
+      (productChartInteriorSource h he).isOpen.locallyCompactSpace
+    localHomologyMap (ModuleCat.of k k) (productChartInteriorSlice h he)
+        (S := {zeroSectionInteriorSlice h he y}) (T := {TopCat.ofHom h.interiorInclusion y})
+        (fun _ hx ↦ (isOpenEmbedding_productChartInteriorSlice h he).injective
+          ((mem_singleton_iff.1 hx).trans
+            (productChartInteriorSlice_zeroSectionInteriorSlice h he y).symm))
+        (finrank ℝ F + finrank ℝ E') ≫
+      eqToHom (by rw [orientationKSheaf_obj, h.finrank_eq_add]; rfl) ≫
+      ((h.interiorSliceSource e).sheafRestrictStalkIso
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
+            ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
+              (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))) y ≪≫
+        (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom h.interiorInclusion) _ y).symm ≪≫
+        TopCat.KSheaf.sheafStalkIso (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)
+          _).inv ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of (h.interiorSliceSource e))
+        y).map (sliceRestrictPullbackIso h he k).hom.hom ≫
+      ((h.interiorSliceSource e).sheafRestrictStalkIso
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.zeroSectionProd F (I'.interior C))).obj
+            ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × I'.interior C))).inverse.obj
+              (prodOrientationKSheaf k F (I'.interior C) E'))) y ≪≫
+        (TopCat.Sheaf.stalkPullbackIso _ (TopCat.zeroSectionProd F (I'.interior C)) _ y).symm ≪≫
+        TopCat.KSheaf.sheafStalkIso (prodOrientationKSheaf k F (I'.interior C) E') _).hom ≫
+      eqToHom (by rw [prodOrientationKSheaf_obj]; rfl) =
+    localHomologyMap (ModuleCat.of k k)
+      (Opens.inclusion' (X := TopCat.of _) (productChartInteriorSource h he)).hom
+      (M := productChartInteriorSource h he) (S := {zeroSectionInteriorSlice h he y})
+      (T := {TopCat.zeroSectionProd F (I'.interior C) y})
+      (fun _ hx ↦ (Opens.isOpenEmbedding (X := TopCat.of _)
+        (productChartInteriorSource h he)).injective
+          ((mem_singleton_iff.1 hx).trans (inclusion'_zeroSectionInteriorSlice h he y).symm))
+      (finrank ℝ F + finrank ℝ E') := by
+  let := h.chartedSpace
+  have := ChartedSpace.locallyCompactSpace E (I.interior T)
+  have := ChartedSpace.locallyCompactSpace E' (I'.interior C)
+  have : LocallyCompactSpace ((Opens.toTopCat (TopCat.of (F × I'.interior C))).obj
+      (productChartInteriorSource h he)) :=
+    (productChartInteriorSource h he).isOpen.locallyCompactSpace
+  have hS := stalkFunctor_map_sliceRestrictPullbackIso_hom h he k y
+  have hP := localHomologyMap_comp_productChartKSheafPullbackIso_hom_hom_app h he k
+    (Opposite.op {zeroSectionInteriorSlice h he y})
+    (T₁ := {TopCat.ofHom h.interiorInclusion y})
+    (by
+      simp only [Compacts.coe_singleton, image_singleton]
+      exact congrArg _ (productChartInteriorSlice_zeroSectionInteriorSlice h he y))
+    (T₂ := {TopCat.zeroSectionProd F (I'.interior C) y})
+    (by
+      simp only [Compacts.coe_singleton, image_singleton]
+      exact congrArg _ (inclusion'_zeroSectionInteriorSlice h he y))
+  refine Eq.trans ?_ hP
+  refine congrArg (CategoryStruct.comp _ ·) ?_
+  rw [eqToHom_comp_iff, Iso.inv_comp_eq]
+  simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc] at hS ⊢
+  simp only [eqToHom_map] at hS
+  simp only [eqToHom_trans_assoc]
+  -- `erw`: the `eqToHom` into the value at `{w}` of the pullback along the product chart agrees
+  -- with the one in `hS`, into the value at the image of `{w}`, only by unfolding that pullback
+  erw [← reassoc_of% hS]
+  exact whisker_eq _ <| whisker_eq _ <| whisker_eq _ <| whisker_eq _ (eqToHom_trans _ _).symm
+
 /-- **The twisted slice isomorphism over the source of a normal slice chart.** Let `ν` be a
 normal coordinate of a slice `C ⊆ T`, with `C` charted by `IsNormalCoordinate.chartedSpace`, let
 `e` be a normal slice chart of `(ν, C)`, and suppose that `C` is nonempty. Write `G` and `G_C`
@@ -343,10 +644,6 @@ def twistedSliceIso :
   letI := h.chartedSpace
   haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
   haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
-  -- Instance search does not find `Opens.isContinuous_functor_isOpenEmbedding_ofHom_val` for
-  -- the open `V_e` of `C°`, so the instance is given here.
-  haveI := (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
-    (h.interiorSliceSource e)).functor_isContinuous
   ((Functor.sheafPushforwardContinuousCompSheafComposeIso
       (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
         (h.interiorSliceSource e)).functor _ _ _).app _).symm ≪≫
@@ -361,8 +658,6 @@ theorem twistedSliceIso_def :
     letI := h.chartedSpace
     haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
     haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
-    haveI := (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
-      (h.interiorSliceSource e)).functor_isContinuous
     twistedSliceIso h he k =
       ((Functor.sheafPushforwardContinuousCompSheafComposeIso
           (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))

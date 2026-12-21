@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
+import TauCeti.MeasureTheory.Function.LpSeminorm.TriangleInequality
 
 /-!
 # Density in `Lᵖ` from approximation in `eLpNorm`
@@ -44,7 +45,7 @@ theorem dense_of_forall_exists_eLpNorm_sub_le {P : (α → E) → Prop}
   have hfg' : MemLp (⇑f - g) p μ :=
     (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le Fact.out).ne').2 <|
       hfg.trans_lt <| (min_le_right _ _).trans_lt ENNReal.one_lt_top
-  have hg : MemLp g p μ := by simpa using (Lp.memLp f).sub hfg'
+  have hg : MemLp g p μ := (memLp_sub_iff_memLp_right (Lp.memLp f)).1 hfg'
   refine ⟨hg.toLp g, ⟨g, hg.coeFn_toLp, hgP⟩, ?_⟩
   rw [Metric.mem_closedEBall', ← Lp.toLp_coeFn f (Lp.memLp f), Lp.edist_toLp_toLp]
   exact hfg.trans (min_le_left _ _)
