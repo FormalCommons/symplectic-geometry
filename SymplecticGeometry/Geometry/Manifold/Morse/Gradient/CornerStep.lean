@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BoxTransition
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelCrossing
 import SymplecticGeometry.Analysis.Normed.Operator.LipschitzFamily
-import TauCeti.LinearAlgebra.Projection
+import SymplecticGeometry.LinearAlgebra.Projection
 
 /-!
 # One box followed by the transition to the next, for a family of entrance discs
@@ -553,9 +553,7 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
     have hmem := hΓslice τ hτ p hp s hs (eU v) (hmaps hv)
     rw [← ContinuousLinearEquiv.apply_symm_apply B'.stableEquivRange (Γ τ p s (eU v)),
       ← heS'] at hmem
-    refine ⟨hmem, Subtype.ext ?_⟩
-    rw [← Submodule.projection_apply]
-    exact Submodule.projection_apply_eq_of_mem_of_sub_mem hC s.property hmem
+    exact ⟨hmem, (Submodule.projectionOnto_apply_eq_iff_sub_mem hC).2 hmem⟩
   · obtain ⟨v', -, hvt, w₀, hw₀, hseg, hend, hT'⟩ := hΓexit τ hτ p hp s hs (eU v) (hmaps hv)
     rw [(hνeq τ p s v v' hvt hT').2]
     exact ⟨w₀, hw₀, hseg, hend⟩

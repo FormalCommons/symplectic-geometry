@@ -770,7 +770,7 @@ arrow `γ • x ⟶ γ • y` with the same isomorphism of curves. -/
 def smulHom (γ : (α : A) → α.val.Γ) (f : x ⟶ y) : γ • x ⟶ γ • y :=
   homMkOfAuxiliaryIso ((smul_p γ x).trans ((p_eq_of_hom f).trans (smul_p γ y).symm))
     (funext fun α ↦ by simp [e_eq_of_hom f])
-    (homToElements f).hom (funext fun w ↦ SmoothNodalMap.u_map_hom_apply (homToElements f) w)
+    (homToElements f).hom (AuxiliaryMarkedCurve.val_comp_hom (homToElements f))
     fun α w ↦ by rw [chartPoint_smul, chartPoint_smul, chartPoint_map_hom_apply]
 
 @[simp]
