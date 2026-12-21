@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Line
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalProduct
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 
 /-!
 # The stalk isomorphism of a normal slice chart
