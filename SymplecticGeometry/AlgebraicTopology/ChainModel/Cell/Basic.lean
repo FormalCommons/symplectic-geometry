@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization
 public import TauCeti.Topology.Stratification.CellLike
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
 import TauCeti.Data.Set.Restrict
+import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Subcomplex
 
 /-!
 # Cells
@@ -166,9 +167,9 @@ theorem preimage_Iic (s : X.Idx) :
 
 /-- The closed strata of a cell are closed. -/
 theorem isClosed_preimage_Iic (s : X.Idx) : IsClosed (X.stratum ⁻¹' Iic s) := by
-  rw [preimage_Iic]
+  rw [preimage_Iic, AbstractSimplicialComplex.realizationPolyhedron_def]
   exact X.triangulation.e.isClosedMap _
-    (AbstractSimplicialComplex.isClosed_realizationPolyhedron _ _)
+    (AbstractSimplicialComplex.isClosed_setOf_support_mem _)
 
 /-- The strata of a cell form a stratification. -/
 theorem isStratification : TauCeti.IsStratification X.stratum :=

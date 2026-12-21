@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Measure
 public import TauCeti.Geometry.Manifold.RegularValue
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.Geometry.Manifold.RegularValue.Basic
 import TauCeti.Geometry.Manifold.Sard.Transversality.Basic
 
 /-!
@@ -64,8 +65,8 @@ theorem ContMDiff.isNullSet_setOf_exists_mem_of_finrank_lt [SecondCountableTopol
   have hpt (c : N) (hc : c ∈ P) :
       IsNullSet IS {s | ∃ p : M × EuclideanSpace ℝ (Fin 0), F (p.1, s) = c} :=
     hF.isNullSet_setOf_exists_eq_of_finrank_add_lt (IZ := 𝓘(ℝ, EuclideanSpace ℝ (Fin 0)))
-      (contMDiff_const (c := c)) hk (by simpa using hdim) fun p hp ↦ by
-        rw [LinearMap.range_eq_top.2 (isRegularPoint_iff.1 (hreg p.1 (hp ▸ hc))), top_sup_eq]
+      (contMDiff_const (c := c)) hk (by simpa using hdim) fun p hp ↦
+        (hreg p.1 (hp ▸ hc)).range_mfderiv_sup_eq_top _
   refine (IsNullSet.biUnion hP fun c hc ↦ hpt c hc).mono ?_
   rintro s ⟨x, hx⟩
   exact mem_iUnion₂.2 ⟨_, hx, (x, 0), rfl⟩

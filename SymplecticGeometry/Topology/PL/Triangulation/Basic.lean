@@ -20,6 +20,7 @@ import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Finite
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Star.Basic
 import Mathlib.Topology.Instances.AddCircle.Real
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Coordinates
+import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Refinement
 import TauCeti.Topology.PL.Simplicial
 import TauCeti.Analysis.Convex.SimplicialComplex.Relative
 import TauCeti.Analysis.Convex.SimplicialComplex.CommonSubdivision.Finite
@@ -994,22 +995,6 @@ theorem isPLMap_addCircle_add_const (a : AddCircle (1 : ℝ)) :
 
 end Circle
 
-/-! ### The coordinate complex -/
-
-/-- The homeomorphism from the underlying space of the coordinate complex onto `M`: a coordinate
-vector is read as a point of the realization of `s.K`, which `s.e` carries to `M`. -/
-def coordComplexHomeomorph (s : OrderedTriangulation M) : s.K.coordComplex.space ≃ₜ M :=
-  (Homeomorph.setCongr s.K.space_coordComplex).trans
-    ((s.K.realizationHomeomorphRange s.K.toPreAbstractSimplicialComplex.finite_faces).symm.trans
-      s.e)
-
-/-- The inverse of `coordComplexHomeomorph` sends a point of `M` to the barycentric coordinates
-of its preimage under `s.e`. -/
-@[simp]
-theorem coe_coordComplexHomeomorph_symm_apply (s : OrderedTriangulation M) (x : M) :
-    (s.coordComplexHomeomorph.symm x : s.ι → ℝ) = ((s.e.symm x).val : s.ι → ℝ) := by
-  simp [coordComplexHomeomorph, Homeomorph.setCongr]
-
 /-! ### Retriangulations -/
 
 /-- A **retriangulation** of an ordered triangulation `s` of `M`: a finite geometric simplicial
@@ -1064,27 +1049,26 @@ theorem space_complex (r : s.Retriangulation) : r.complex.space = s.K.coordCompl
 instance (r : s.Retriangulation) : Finite r.complex.vertices :=
   (Geometry.SimplicialComplex.finite_vertices r.finite_faces).to_subtype
 
-/-- The simplices of a retriangulation form a locally finite family in its underlying space. -/
-private theorem locallyFinite_preimage_convexHull (r : s.Retriangulation) :
-    LocallyFinite fun t : r.complex.faces =>
-      ((↑) : r.complex.space → s.ι → ℝ) ⁻¹' convexHull ℝ (t : Set (s.ι → ℝ)) :=
-  have := r.finite_faces.to_subtype
-  locallyFinite_of_finite _
-
 /-- The homeomorphism from the realization of the vertex scheme of a retriangulation `r` of `s`
-onto `M`: the realization is carried onto the underlying space of `r.complex`, which is that of
-the coordinate complex of `s`, and from there onto `M` by `s.coordComplexHomeomorph`. -/
+onto `M`: Tau Ceti's homeomorphism
+`Geometry.SimplicialComplex.IsSubdivision.coordinateRealizationHomeomorph` onto the realization
+of `s.K`, which keeps the coordinate vectors, followed by `s.e`. -/
 def homeomorph (r : s.Retriangulation) : Realization r.complex.vertexScheme ≃ₜ M :=
-  (r.complex.realizationHomeomorph r.locallyFinite_preimage_convexHull).trans
-    ((Homeomorph.setCongr r.space_complex).trans s.coordComplexHomeomorph)
+  -- Tau Ceti states the subdivision hypothesis for the coordinate complex built with
+  -- `Classical.decEq`; `congr!` identifies the two decidable-equality instances.
+  (Geometry.SimplicialComplex.IsSubdivision.coordinateRealizationHomeomorph
+    (K := s.K) (by
+      convert r.isSubdivision using 1
+      rw [AbstractSimplicialComplex.coordComplex_def]
+      congr!)
+    r.finite_faces).trans s.e
 
 /-- In the barycentric coordinates of `s`, the homeomorphism of a retriangulation onto `M` is
 the comparison map of the realization of its vertex scheme into the coordinate space. -/
 theorem coe_e_symm_homeomorph_apply (r : s.Retriangulation)
     (y : Realization r.complex.vertexScheme) :
     ((s.e.symm (r.homeomorph y)).val : s.ι → ℝ) = r.complex.realizationToAmbient y := by
-  rw [← coe_coordComplexHomeomorph_symm_apply]
-  simp [homeomorph, Homeomorph.setCongr]
+  simp [homeomorph]
 
 /-- The ordered triangulation of `M` given by a retriangulation `r` of `s`: the vertex scheme of
 `r.complex`, with the order of `r` and the homeomorphism `r.homeomorph`. The body is exposed so
