@@ -13,8 +13,8 @@ public import TauCeti.CategoryTheory.Sites.LocallyConstant.Basic
 public import TauCeti.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
+public import SymplecticGeometry.Topology.Sheaves.Stalks
 import Mathlib.Topology.Sheaves.Over
-import SymplecticGeometry.Topology.Sheaves.Stalks
 import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!
@@ -534,14 +534,15 @@ restriction of `f^* F` to `U` to the image of `s` under the unit of the pullback
 @[reassoc]
 theorem pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app
     {g : TopCat.of U ⟶ Y} (hg : U.inclusion' ≫ f = g) (F : Y.Sheaf C) (V : Opens Y) :
-    ((TopCat.Sheaf.pullbackPushforwardAdjunction C f).unit.app F).hom.app (op V) ≫
+    (TopCat.Sheaf.pullbackPushforwardUnit f F).app (op V) ≫
         ((TopCat.Sheaf.pullback C f).obj F).presheaf.map
           (homOfLE (by subst hg; rintro _ ⟨_, hy, rfl⟩; exact hy) :
             U.isOpenEmbedding.isOpenMap.functor.obj ((Opens.map g).obj V) ⟶
               (Opens.map f).obj V).op ≫
         ((pullbackCompSheafRestrictIso C f U hg).hom.app F).hom.app
           (op ((Opens.map g).obj V)) =
-      ((TopCat.Sheaf.pullbackPushforwardAdjunction C g).unit.app F).hom.app (op V) := by
+      (TopCat.Sheaf.pullbackPushforwardUnit g F).app (op V) := by
+  rw [TopCat.Sheaf.pullbackPushforwardUnit_def, TopCat.Sheaf.pullbackPushforwardUnit_def]
   subst hg
   have h := Adjunction.unit_leftAdjointUniq_hom_app
     ((TopCat.Sheaf.pullbackPushforwardAdjunction C f).comp
