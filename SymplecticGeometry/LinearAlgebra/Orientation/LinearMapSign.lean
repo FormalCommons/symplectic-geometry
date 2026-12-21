@@ -40,6 +40,8 @@ trajectory changes, and it keeps its sign on the velocity.
 * `Orientation.linearMapSign_orientation_eq_sign_det`: the sign of a map for two basis
   orientations is the sign of the determinant of its matrix.
 * `Orientation.linearMapSign_prod_eq_of_mul_pos`: `a.prod n` and `b.prod n` have the same sign.
+* `Orientation.linearMapSign_units_smul_left`: scaling the source orientation by a unit sign
+  scales the sign.
 -/
 
 public section
@@ -151,6 +153,24 @@ theorem linearMapSign_prod_eq_of_mul_pos (hι : Fintype.card ι = finrank K (K �
       h (bijective_prod_and_linearMapSign_prod_eq (o := o) (o' := o') hι h' hv
         (by rwa [mul_comm])).1
     rw [linearMapSign_of_not_bijective h, linearMapSign_of_not_bijective h']
+
+section UnitsSmul
+
+variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
+  {V W : Type*} [AddCommGroup V] [Module R V] [AddCommGroup W] [Module R W] {ι : Type*}
+  [Fintype ι] {o : Orientation R V ι} {o' : Orientation R W ι} {L : V →ₗ[R] W}
+
+/-- **Scaling the source orientation by a unit sign scales the sign**, when the index type has the
+dimension of the target. This is the counterpart for the source of Tau Ceti's
+`Orientation.linearMapSign_units_smul_right`. -/
+theorem linearMapSign_units_smul_left (hι : Fintype.card ι = finrank R W) (u : ℤˣ) :
+    linearMapSign (Units.map (Int.castRingHom R).toMonoidHom u • o) o' L =
+      u * linearMapSign o o' L := by
+  rcases Int.units_eq_one_or u with rfl | rfl
+  · simp
+  · simp [Module.Ray.neg_units_smul, linearMapSign_neg_left hι]
+
+end UnitsSmul
 
 end Orientation
 

@@ -1012,8 +1012,9 @@ homotopy cofiber (Mathlib's `HomologicalComplex.homotopyCofiber`) of the map of 
 * zero on the chains of the other strata.
 
 It is meant for `p ∈ B`; for `p ∉ B` the map at an interior point is
-`SymplecticGeometry.stratifiedChainsToPointCompl`. Pardon's proof also shows that the map is a
-quasi-isomorphism; that is not proved here. -/
+`SymplecticGeometry.stratifiedChainsToPointCompl`. For `p ∈ B` it is a quasi-isomorphism when the
+`f s` on the boundary faces above the stratum of `p` are isomorphisms
+(`SymplecticGeometry.quasiIso_stratifiedChainsToHomotopyCofiber`). -/
 def stratifiedChainsToHomotopyCofiber (h : TauCeti.IsCellLike σ dim)
     (hM : TauCeti.IsManifoldBoundaryPair univ B d) (e : ∀ t, dim t = d → (L.line t ⟶ R))
     (f : ∀ s, dim s + 1 = d → (L.line s ⟶ R)) (he : L.IsTopSignCompatible p d e)
