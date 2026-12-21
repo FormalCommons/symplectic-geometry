@@ -4589,8 +4589,10 @@ parallel with the level-0 parts.
 ### `atlas/linear-symplectic-geometry.md`
 
 Every milestone of `atlas/linear-symplectic-geometry.md` except the deferred
-*Gelfand–Robbin quotient (deferred)*. "Existing" means that a declaration at
-the pinned Tau Ceti already proves it in full, so the library adds no
+*Gelfand–Robbin quotient (deferred)*. "Existing" means that a declaration of
+Tau Ceti already proves it in full, at the commit pinned when the row was
+written (`e0e414ce5752`) or last changed by a move (`75c8aed5fea6`, #12055,
+or `2843bb3f0450`, #15754), so the library adds no
 theorem; the close-out of #3 cites that declaration. Otherwise the part named
 proves it, using what is listed in the part.
 
@@ -4640,7 +4642,8 @@ milestone as one theorem with the plan's hypotheses and conclusion.
 Every milestone of `atlas/symplectic-manifolds.md`, and the milestone of
 `auxiliary/smooth-primitives.md` that it needs. One of them, the
 relative theorem with a prescribed first derivative, is existing in full at
-the pinned Tau Ceti, and its row names Tau Ceti's theorem. For the others, where
+Tau Ceti `9417c6f053b8` (#22293), and its row names Tau Ceti's theorem. For
+the others, where
 Tau Ceti has a part, the row names it and the part adds the rest and
 states the milestone as one theorem, in the page's signs (*Manifolds,
 families and signs*) and with the page's hypotheses (for instance properly
@@ -4680,7 +4683,9 @@ compact).
 Every milestone of `atlas/almost-complex-structures.md` except the two
 deferred ones, *Integrability theorem of Newlander–Nirenberg (deferred)* and
 *Moduli spaces of simple J-holomorphic spheres (deferred)*. None is existing
-in full at the pinned Tau Ceti; where Tau Ceti or the library has a part, the
+in full at Tau Ceti `e0e414ce5752`, pinned when this was written (the moves to
+`0651fdbae946`, #2905, and `994bb2246b86`, #6107, changed rows below); where
+Tau Ceti or the library has a part, the
 row names it, and the part adds the rest and states the milestone as one
 theorem in the page's conventions (*Almost complex structures, Kähler
 manifolds and characteristic classes*).
@@ -4735,7 +4740,8 @@ fixes a choice that would have to change for them.
 Every milestone of `atlas/symplectic-group-actions.md`; the page defers
 only examples and exercises, which get no part. The statements are in the
 page's conventions (*Group actions, moment maps and periods*). None is
-existing in full at the pinned Tau Ceti; where Tau Ceti has a part, the row
+existing in full at Tau Ceti `c9d170eed5a8`, pinned when this was written;
+where Tau Ceti has a part, the row
 names it, and the part adds the rest and states the milestone as one
 theorem with the page's hypotheses.
 
@@ -4767,7 +4773,8 @@ Every milestone of `atlas/symplectic-fibrations.md` except the deferred
 (deferred)*, which gets no part. The statements are in the page's
 conventions (*Fibrations, connections and diffeomorphism groups*), with the
 page's added hypotheses of a connected fibre and a connected base surface.
-None is existing at the pinned Tau Ceti or Mathlib; the rows name the
+None is existing at Tau Ceti `c9d170eed5a8`, pinned when this was written,
+or its Mathlib; the rows name the
 existing inputs.
 
 | Milestone | Where |
@@ -4809,8 +4816,8 @@ structures* and *Lefschetz pencils* (§7.4), and none of them waits for
 another section's part, except the pencil theorem, which blows up its base
 points with `Weight/Basic.lean` of *Symplectic blowup*. The three topological
 milestones of §7.1 are proved by *Complex blowup*, a part of the auxiliary
-pages. None is existing at the pinned Tau Ceti or Mathlib; the rows name
-existing inputs.
+pages. None is existing at Tau Ceti `0651fdbae946`, pinned when this was
+written, or its Mathlib; the rows name existing inputs.
 
 | Milestone | Where |
 |---|---|
@@ -4870,7 +4877,8 @@ and *Compactness of the space of Floer trajectories* cites Pardon
 [Pardon2019] and Bourgeois–Eliashberg–Hofer–Wysocki–Zehnder
 [BourgeoisEliashbergHoferWysockiZehnder2003]. "Existing in part" names
 what Tau Ceti or Mathlib already proves; the part named proves the rest.
-None is existing in full at the pinned Tau Ceti and Mathlib.
+None is existing in full at Tau Ceti `ee9a02b7a01f`, pinned when this was
+written, and its Mathlib.
 
 | Item | Where |
 |---|---|
