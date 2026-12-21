@@ -27,7 +27,7 @@ For a finite set `A` of data and a family `Jfam` of almost complex structures on
 a vector `e α`, a marking by the points where `u` meets the divisor of `α`, and an
 isomorphism `φ α` to a fibre of its chart, such that `u` solves the thickened equation, in which
 the perturbation of `e α` is pulled back along `φ α`
-(`SymplecticGeometry.StableMap.Datum.pullback`).
+(`SymplecticGeometry.CurveChart.pullback`).
 The isomorphisms of thickened maps are the arrows of the map groupoid between thickened maps with
 the same parameter and vectors that intertwine the `φ α`. As for
 `SymplecticGeometry.StableMap`, the groupoid is induced from the product of a discrete groupoid
@@ -43,8 +43,8 @@ continuous linear equivalence
 external product of the representations of the data
 (`ThickenedMap.externalPi_toContinuousLinearEquiv_e`). The thickened equation is kept because
 the pullback of the perturbation is invariant
-(`SymplecticGeometry.StableMap.Datum.pullback_trans_fibreIso`). The action carries arrows to
-arrows (`SymplecticGeometry.StableMap.ThickenedMap.smulHom`, the functor
+(`SymplecticGeometry.StableMap.Datum.pullback_perturbation_trans_fibreIso`). The action carries
+arrows to arrows (`SymplecticGeometry.StableMap.ThickenedMap.smulHom`, the functor
 `ThickenedMap.smulFunctor`), and its laws hold up to the arrows
 `ThickenedMap.oneSmulHom` and `ThickenedMap.mulSmulHom`, which are the identity on the curves.
 The functor is full and faithful, so `x` and `γ • x` have isomorphic automorphism groups
@@ -151,7 +151,7 @@ for a family `Jfam` of almost complex structures on `M` over `P`, in the class `
   `marking α` to the fibre of the chart over `b α`;
 * the thickened equation: at every point of the normalization, `∂bar_{J_p} u` plus the sum over
   `α ∈ A` of the antilinear parts, for `J_p`, of the pullbacks of the perturbations of `e α`
-  along `φ α` (`StableMap.Datum.pullback`) vanishes.
+  along `φ α` (`CurveChart.pullback`) vanishes.
 
 Each datum has its own marking, so the extra points of two data may coincide. Pardon's
 perturbations are already antilinear; here they are projected to their antilinear part, since a
@@ -184,7 +184,7 @@ structure ThickenedMap (Jfam : P → SmoothAlmostComplexStructure I M) (β : sec
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (curve.X z.1)).almostComplexStructureAt
           z.2).toLinearMap
         ((Jfam p).almostComplexStructureAt (u z)).toLinearMap
-        (α.val.pullback (e α) (φ α) u z) = 0
+        (α.val.chart.pullback (α.val.perturbation (e α)).val (φ α) u z) = 0
 
 namespace ThickenedMap
 
@@ -705,7 +705,7 @@ instance : SMul ((α : A) → α.val.Γ) (ThickenedMap Jfam β A) where
       b := fun α ↦ γ α • x.b α
       φ := fun α ↦ (x.φ α).trans (α.val.chart.fibreIso (γ α) (x.b α))
       delbar_add_sum_eq_zero := fun z ↦ by
-        simpa only [Datum.pullback_trans_fibreIso] using x.delbar_add_sum_eq_zero z }
+        simpa only [Datum.pullback_perturbation_trans_fibreIso] using x.delbar_add_sum_eq_zero z }
 
 section Fields
 
