@@ -18,7 +18,8 @@ Consider a family of maps `h τ p : F → G`, indexed by a parameter `τ` that t
 families arise as graphs of maps that become flat, uniformly over a family of data, as a parameter
 tends to a limit; `SymplecticGeometry.EventuallyFlatOn` names this property. A family `h τ`
 indexed by the parameter alone is stated with the one member set `(univ : Set Unit)`, as
-`EventuallyFlatOn l univ (fun τ _ ↦ h τ) s`.
+`EventuallyFlatOn l univ (fun τ _ ↦ h τ) s`; `SymplecticGeometry.eventuallyFlatOn_univ_unit_iff`
+states that form without the dummy member.
 
 This file shows that the property survives a change of frame on both sides: for a continuous
 linear map `e' : G →L[𝕜] G'` and a map `φ : F' → F` that is Lipschitz on a set `s'` and maps it
@@ -35,6 +36,8 @@ decompositions of a space into a pair of complementary subspaces.
 
 * `SymplecticGeometry.EventuallyFlatOn`: a family of maps that become flat on a set along a filter,
   uniformly over a set of members.
+* `SymplecticGeometry.eventuallyFlatOn_univ_unit_iff`: the property for a family indexed by the
+  parameter alone.
 * `SymplecticGeometry.EventuallyFlatOn.eq_zero`: such a family vanishes at the limit index, when
   the filter contains it.
 * `SymplecticGeometry.EventuallyFlatOn.comp`: the transport of such families.
@@ -63,6 +66,14 @@ theorem eventuallyFlatOn_iff {l : Filter ι} {Q : Set X} {h : ι → X → F →
       ∀ δ : ℝ≥0, 0 < δ → ∀ᶠ τ in l, ∀ p ∈ Q,
         LipschitzOnWith δ (h τ p) s ∧ ∀ z ∈ s, ‖h τ p z‖ ≤ δ :=
   Iff.rfl
+
+/-- A family `h τ` indexed by the parameter alone, stated with the one member set
+`(univ : Set Unit)`, becomes flat on `s` along `l` if and only if, for every `δ > 0`, eventually
+along `l`, `h τ` is `δ`-Lipschitz on `s` and has norm at most `δ` there. -/
+theorem eventuallyFlatOn_univ_unit_iff {l : Filter ι} {h : ι → F → G} {s : Set F} :
+    EventuallyFlatOn l (univ : Set Unit) (fun τ _ ↦ h τ) s ↔
+      ∀ δ : ℝ≥0, 0 < δ → ∀ᶠ τ in l, LipschitzOnWith δ (h τ) s ∧ ∀ z ∈ s, ‖h τ z‖ ≤ δ := by
+  simp [eventuallyFlatOn_iff]
 
 namespace EventuallyFlatOn
 

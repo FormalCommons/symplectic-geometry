@@ -612,11 +612,11 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_
       simp [k', hu]
   have hkA : EventuallyFlatOn (𝓝[A] ((0 : ℝ), (0 : B → LinearMap.range (P : E →ₗ[ℝ] E))))
       (univ : Set Unit) (fun x _ ↦ k' x) B := by
-    refine eventuallyFlatOn_iff.2 fun δ hδ ↦ ?_
+    refine eventuallyFlatOn_univ_unit_iff.2 fun δ hδ ↦ ?_
     obtain ⟨ε, hε, hεk⟩ := mem_nhdsGE_iff_exists_Ico_subset.1 (hk δ hδ)
     filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
       ((continuous_fst.isOpen_preimage _ isOpen_Iio).mem_nhds (show (0 : ℝ) ∈ Iio ε from hε))]
-    rintro _ ⟨⟨τ, p⟩, ⟨hτ, hp⟩, rfl⟩ hτε - -
+    rintro _ ⟨⟨τ, p⟩, ⟨hτ, hp⟩, rfl⟩ hτε
     obtain ⟨hL, hb⟩ := hεk ⟨hτ.1, hτε⟩ p hp
     refine ⟨?_, fun u hu ↦ hk' τ p u hu ▸ hb u hu⟩
     intro u hu v hv

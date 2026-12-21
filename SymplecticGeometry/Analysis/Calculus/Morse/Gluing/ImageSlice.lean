@@ -252,7 +252,7 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
     rw [mem_closedBall, dist_eq_norm, add_sub_cancel_left]
     exact this.trans hab
   obtain ⟨U, hU, hUA⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.1
-    ((eventuallyFlatOn_iff.1 hh δ (by exact_mod_cast hδ)).mono fun _ hp ↦ hp () trivial)
+    (eventuallyFlatOn_univ_unit_iff.1 hh δ (by exact_mod_cast hδ))
   -- The graph of `h p`, read on `V`, and its image `f p` under `Ψ`, translated.
   set g : P → V → Eₛ × Eᵤ := fun p v ↦ (h p (u₀ + Kf v), u₀ + Kf v)
   set f : P → V → Eₛ' × Eᵤ' := fun p v ↦ Ψ (g p v) - Ψ (0, u₀)
