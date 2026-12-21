@@ -603,7 +603,7 @@ trajectory to a point whose depth is its number of breaks.
   trajectories are dense, the depth-zero points of a quadrant being dense).
   About 600 lines.
 
-**The step through one more box (`CornerModel.lean`).** The induction of
+**The step through one more box (`ParamChainChart.lean`).** The induction of
 the entry for `CornerModel.lean` runs on the chains with free last exit,
 `SymplecticGeometry.BoxChainData.paramChains`. The step from the first
 `k + 1` boxes to the first `k + 2` (#21546) assembles what
@@ -683,8 +683,10 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
      `s = pr (readStable e)` has `‖s‖ ≤ δ₁'` and `‖u‖ ≤ ρ₂`. The transition
      clause of `ν` sends the exit read from `ν (τ' k) _ s u` to the same
      point. The time-`D.T (k + 1)` map is injective, and so is `read` on the
-     box `k` balls, into which `h` maps
-     (`IsBoxExitGraphs.mapsTo_closedBall`). So `v = ν (τ' k) _ s u`, and
+     box `k` balls, into which `h` maps at `τ' k`
+     (`IsBoxExitGraphs.mapsTo_closedBall`, which needs
+     `τ' k ≤ Real.exp (-T₀)`; this holds as `τ' k ≤ a'`, by the choice of
+     `a'` in point 3). So `v = ν (τ' k) _ s u`, and
      `exists_eq_of_mem_paramChains_succ` gives `x = P' (τ', (y, s), v')`.
    - Conversely, `P'` sends the positive part of its cube into
      `succChains`: its initial parts are values of `P` at positive
@@ -698,9 +700,13 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    `v' ∈ closedBall 0 (D.r (k + 1))`: the cube is
    `(univ.pi fun _ ↦ Icc 0 a') ×ˢ (S' ×ˢ closedBall 0 (D.r (k + 1)))`, and
    its positive part has `Ioc 0 a'`. `S'` is compact when `S` is, as `W` is
-   finite-dimensional. The bound is `a' = min a (min τ₃ (Real.exp (-T₁)))`,
-   which lies in `Ioc 0 a`; the statement uses the bounds `a`, `a'` on
-   the box parameters, and `T' = -Real.log a' ≥ T = -Real.log a` is not
+   finite-dimensional. The bound is
+   `a' = min (min a τ₃) (min (Real.exp (-T₀)) (Real.exp (-T₁)))`,
+   which lies in `Ioc 0 a`. The term `Real.exp (-T₀)` is there because
+   `IsBoxExitGraphs` bounds `h p τ` only for `τ ≤ Real.exp (-T₀)`, and
+   neither `exists_continuousOn_mem_paramChains_succ` nor
+   `HasChainExitGraphs` ties `a` to `T₀`. The statement uses the bounds
+   `a`, `a'` on the box parameters, and `T' = -Real.log a' ≥ T = -Real.log a` is not
    written. The broken trajectory sits at `τ = 0`: for every `y ∈ S` and
    every `v'`, the chain `P' (0, (y, 0), v')` has the first point and the
    first `k + 1` pieces of `P (0, y, z)`. At `τ' (k + 1) = 0` the entrance
