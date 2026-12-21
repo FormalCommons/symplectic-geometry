@@ -421,9 +421,10 @@ boxes, with `δ = D.r k`, `ρ₀ = D.ρ₀ k` and `Φ = D.Φ k`. Let each `Φ j`
 (`BoxChainData.ReadsFlow`) and the charts of boxes `k` and `k + 1` read their whole boxes.
 
 *Old chains.* Let `γ p`, for `p` in a compact set `A`, be entrance discs of box `k` and `h p τ` be
-exit graphs of box `k` along them, as `BoxChainData.exists_continuousOn_mem_boxPieces_univ` gives
-them for some `T₀ ≥ 0`: flat near `τ = 0`, jointly continuous, with graphs the exits of `γ p` for
-`0 < τ ≤ e ^ (-T₀)`. Let `P`, `m` be as in
+exit graphs of box `k` along them (`SymplecticGeometry.IsBoxExitGraphs`), as
+`BoxChainData.exists_continuousOn_mem_boxPieces_univ` gives them for some `T₀ ≥ 0`: flat near
+`τ = 0`, jointly continuous, with graphs the exits of `γ p` for `0 < τ ≤ e ^ (-T₀)`. Let `P`, `m`
+be as in
 `BoxChainData.exists_continuousOn_mem_paramChains_succ_of_exits`: a continuous family of chains
 through the first `k + 1` boxes whose last exit point is read from `h (m (τ, y)) (τ k) v`.
 
@@ -510,14 +511,7 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
     {X : Type*} [TopologicalSpace X] {A : Set X} (hA : IsCompact A)
     {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
     {T₀ : ℝ} (hT₀ : 0 ≤ T₀)
-    (hsmall : ∀ δ' : ℝ≥0, 0 < δ' → ∀ᶠ τ in 𝓝[≥] 0, ∀ p ∈ A,
-      LipschitzOnWith δ' (h p τ) (closedBall 0 (D.r k)) ∧
-        ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), ‖h p τ v‖ ≤ δ')
-    (hjoint : ContinuousOn (fun x : (ℝ × X) × (D.B k).unstable ↦ h x.1.2 x.1.1 x.2)
-      ((Icc 0 (Real.exp (-T₀)) ×ˢ A) ×ˢ closedBall 0 (D.r k)))
-    (hgraph : ∀ τ ∈ Ioc 0 (Real.exp (-T₀)), ∀ p ∈ A,
-      (fun v ↦ (h p τ v, v)) '' closedBall 0 (D.r k) =
-        boxExits (D.Φ k) (D.r k) (D.ρ₀ k) (-Real.log τ) (γ p))
+    (hh : IsBoxExitGraphs (D.Φ k) (D.r k) (D.ρ₀ k) T₀ γ A h)
     {Y : Type*} [TopologicalSpace Y] {I : Set ℝ} {a : ℝ} {S : Set Y}
     {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)}
     (hPc : ContinuousOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))))
@@ -557,19 +551,8 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
         ∃ h₁ : ℝ × X × V.comap (LinearMap.inl ℝ _ _) → ℝ → (D.B (k + 1)).unstable →
           (D.B (k + 1)).stable,
           IsCompact (Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁') ∧
-          (∀ δ' : ℝ≥0, 0 < δ' → ∀ᶠ τ in 𝓝[≥] 0,
-            ∀ q ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
-            LipschitzOnWith δ' (h₁ q τ) (closedBall 0 (D.r (k + 1))) ∧
-              ∀ v ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)), ‖h₁ q τ v‖ ≤ δ') ∧
-          ContinuousOn (fun x : (ℝ × (ℝ × X × V.comap (LinearMap.inl ℝ _ _))) ×
-              (D.B (k + 1)).unstable ↦ h₁ x.1.2 x.1.1 x.2)
-            ((Icc 0 (Real.exp (-T₁)) ×ˢ
-              (Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁')) ×ˢ
-              closedBall 0 (D.r (k + 1))) ∧
-          (∀ τ ∈ Ioc 0 (Real.exp (-T₁)),
-            ∀ q ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
-            (fun v ↦ (h₁ q τ v, v)) '' closedBall 0 (D.r (k + 1)) =
-              boxExits (D.Φ (k + 1)) (D.r (k + 1)) ρ₂ (-Real.log τ) (Γ' q.1 q.2.1 q.2.2)) ∧
+          IsBoxExitGraphs (D.Φ (k + 1)) (D.r (k + 1)) ρ₂ T₁ (fun q ↦ Γ' q.1 q.2.1 q.2.2)
+            (Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁') h₁ ∧
           ∀ {a' : ℝ}, a' ≤ a → Icc 0 a' ⊆ I → a' ≤ τ₁ → a' ≤ Real.exp (-T₁) →
           ∀ {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable →
             (D.B j).stable},
@@ -623,9 +606,10 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
                   (h₁ (τ' (Fin.last k).castSucc, m (Fin.init τ', x.1), x.2)
                     (τ' (Fin.last (k + 1))) v', v')) := by
   obtain ⟨τ₀, hτ₀, L', ρ₁, hρ₁, δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hΓL, hΓc, hslice, -, hΓ0, -, hG, hνc,
-      hν⟩ := exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow g hMS hf hc hc' (D.B k)
-      (D.B (k + 1)) hρq hU hρq' hS' hsmall hjoint
-      (D.exists_negGradientFlow_eq_read_of_image_eq_boxExits hΦ hread hT₀ hgraph) hzδ hzρ hz'
+      hν⟩ :=
+    exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow g hMS hf hc hc' (D.B k)
+      (D.B (k + 1)) hρq hU hρq' hS' hh.eventuallyFlatOn hh.continuousOn
+      (D.exists_negGradientFlow_eq_read_of_image_eq_boxExits hΦ hread hT₀ hh.image_eq) hzδ hzρ hz'
       hPz' hT hΨ hV hC
   have hΓ00 : ∀ p ∈ A, Γ' 0 p 0 0 = (D.B (k + 1)).stableEquivRange.symm ⟨z', hPz'⟩ :=
     fun p hp ↦ apply_zero_eq_stableEquivRange_symm hρq' hz' hPz' hT hΨ hC hρ₁.le hδ₁.le
@@ -643,16 +627,16 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
   obtain ⟨hγL, hγr, hγc⟩ := hball _ (le_min_iff.1 hρ₂.2).1
   rw [← hD] at hγL hγr hγc
   -- The pieces of box `k + 1` along these discs, with free exit.
-  obtain ⟨T₁, hT₁, F₁, h₁, w₁, hF₁c, hw₁c, hF₁, -, -, -, hgraph₁, hsmall₁, hjoint₁⟩ :=
+  obtain ⟨T₁, hT₁, F₁, h₁, w₁, hF₁c, hw₁c, hF₁, -, -, -, hh₁⟩ :=
     ({ D with ρ₀ := Function.update D.ρ₀ (k + 1) ρ₂ } :
       BoxChainData g hf).exists_continuousOn_mem_boxPieces_univ (j := k + 1) hread' hΦ' hΦc' hΦs
       hΦ₁ hκ hμ hμS hS (hρ₂.1.trans_eq hD.symm) (hD.le.trans (le_min_iff.1 hρ₂.2).2)
       (A := Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') (γ' := fun q ↦ Γ' q.1 q.2.1 q.2.2)
       (fun q hq ↦ (hγL q hq).weaken hLS) (fun q hq ↦ (hγr q hq).mono_right ball_subset_closedBall)
       hγc
-  rw [hD] at hF₁ hgraph₁
-  refine ⟨T₁, hT₁, h₁, isCompact_Icc.prod (hA.prod (isCompact_closedBall _ _)), hsmall₁, hjoint₁,
-    hgraph₁, fun {a'} ha hI hτ₁' he {Γ} hP hΓ ↦ ?_⟩
+  rw [hD] at hF₁ hh₁
+  refine ⟨T₁, hT₁, h₁, isCompact_Icc.prod (hA.prod (isCompact_closedBall _ _)), hh₁,
+    fun {a'} ha hI hτ₁' he {Γ} hP hΓ ↦ ?_⟩
   have hρδ : closedBall (0 : (D.B (k + 1)).unstable) ρ₂ ⊆ closedBall 0 δ₂ :=
     closedBall_subset_closedBall ((le_min_iff.1 hρ₂.2).1.trans hδ₂'.2)
   -- The step with the data at the new box given.
