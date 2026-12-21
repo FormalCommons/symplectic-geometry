@@ -81,8 +81,10 @@ The mark term needs the derivative of this pullback in the marks:
   (`Datum.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp`), by Tau Ceti's
   `TauCeti.Manifold.contMDiffAt_mvfderiv_of_contMDiffAt_uncurry`, the derivative at a fixed
   point of a jointly smooth family, applied to the joint smoothness above with `(z, q)` as the
-  parameter; near a flag point it vanishes. At a fixed point `z` it is smooth in `q`, and so is
-  its antilinear part (`Datum.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv`,
+  parameter; near a flag point it vanishes
+  (`Datum.eventually_pullbackIsoDeriv_eq_zero_of_mem`). At a fixed point `z` it is smooth in
+  `q`, and so is its antilinear part
+  (`Datum.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv`,
   `Datum.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullbackIsoDeriv`). It
   vanishes where the perturbation vanishes near the image of `z`
   (`Datum.pullbackIsoDeriv_eq_zero`), since
@@ -395,6 +397,17 @@ theorem pullbackIsoDeriv_eq_zero_of_mem {z : Σ i, (α.chart.fibre b).X i}
     α.pullback_eq_zero_of_mem e (w.iso y) _
       ((AuxiliaryIso.apply_mem_flagPointSet_iff _ z).mpr hz)
 
+/-- The derivative of the pullback along an unfolding vanishes near a flag point: for every `z`
+near a flag point `z₀`, and every `q`, it is zero. -/
+theorem eventually_pullbackIsoDeriv_eq_zero_of_mem {z₀ : Σ i, (α.chart.fibre b).X i}
+    (hz₀ : z₀ ∈ flagPointSet (α.chart.fibre b).data) :
+    ∀ᶠ z in 𝓝 z₀, ∀ q : M, α.pullbackIsoDeriv e w z q = 0 := by
+  have h := eventually_pullback_iso_eq_zero (e := e) (w := w) ⟨_, w.center_mem⟩ hz₀
+  rw [nhds_prod_eq] at h
+  obtain ⟨P, hc, Q, hV, hcV⟩ := Filter.eventually_prod_iff.mp h
+  filter_upwards [hV] with z hz q
+  exact α.pullbackIsoDeriv_eq_zero_of_eventually e w (hc.mono fun y hy ↦ hcV hy hz _)
+
 variable {α e w} in
 /-- **The derivative of the pullback along an unfolding vanishes where the perturbation vanishes
 near the point.** If the perturbation of `e` vanishes at every point of the smooth locus whose
@@ -484,7 +497,8 @@ normalization at `z₀` and on the target in the trivialization of the tangent b
 Off the flag points this follows from the joint smoothness in the marks, the point and the target
 point, `Datum.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp`, by Tau Ceti's
 `TauCeti.Manifold.contMDiffAt_mvfderiv_of_contMDiffAt_uncurry` with `(z, q)` as the parameter;
-near a flag point the derivative vanishes (`Datum.eventually_pullback_iso_eq_zero`). -/
+near a flag point the derivative vanishes (`Datum.eventually_pullbackIsoDeriv_eq_zero_of_mem`).
+-/
 theorem contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp
     (z₀ : Σ i, (α.chart.fibre b).X i) {q₀ q₁ : M} (hq₁ : q₁ ∈ (chartAt H q₀).source) :
     ContMDiffAt (𝓘(ℝ, ℂ).prod I) 𝓘(ℝ, (Fin α.r → ℂ) →L[ℝ] ℂ →L[ℝ] F) ∞
@@ -497,15 +511,10 @@ theorem contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp
       (z₀, q₁) := by
   set c : w.U := ⟨_, w.center_mem⟩
   by_cases hz₀ : z₀ ∈ flagPointSet (α.chart.fibre b).data
-  · -- Near a flag point the pullback vanishes for the marks near `c`, hence so does its
-    -- derivative.
-    have h := eventually_pullback_iso_eq_zero (e := e) (w := w) c hz₀
-    rw [nhds_prod_eq] at h
-    obtain ⟨P, hc, Q, hV, hcV⟩ := Filter.eventually_prod_iff.mp h
-    refine contMDiffAt_const (c := 0).congr_of_eventuallyEq ?_
-    filter_upwards [continuousAt_fst.preimage_mem_nhds hV] with p hp
-    rw [α.pullbackIsoDeriv_eq_zero_of_eventually e w (hc.mono fun y hy ↦ hcV hy hp _),
-      ContinuousLinearMap.comp_zero]
+  · refine contMDiffAt_const (c := 0).congr_of_eventuallyEq ?_
+    filter_upwards [continuousAt_fst.preimage_mem_nhds
+      (α.eventually_pullbackIsoDeriv_eq_zero_of_mem e w hz₀)] with p hp
+    rw [hp, ContinuousLinearMap.comp_zero]
   set T := trivializationAt F (TangentSpace I) q₀
   set Tz := trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀
   -- The pullback along `w.iso y`, read through `Tz` and `T`, as a function of `(z, q)` and `y`.
@@ -533,7 +542,7 @@ the trivialization of the tangent bundle of `M` at `q₀`, is smooth in `q` on t
 `q₀`.
 
 This is `Datum.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp` at the point `z`,
-where the source change is the identity after the trivialization at `z`. -/
+where the source change is the identity (`TauCeti.Manifold.symmL_trivializationAt_self`). -/
 theorem contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv
     (z : Σ i, (α.chart.fibre b).X i) (q₀ : M) :
     ContMDiffOn I 𝓘(ℝ, (Fin α.r → ℂ) →L[ℝ] ℂ →L[ℝ] F) ∞
@@ -542,24 +551,13 @@ theorem contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv
           α.pullbackIsoDeriv e w z q)
       (chartAt H q₀).source := by
   intro q₁ hq₁
-  set Tz := trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z
-  -- The joint statement at the point `z`, along `q ↦ (z, q)`, composed with the trivialization at
-  -- `z` to cancel its source change.
-  have h := (contMDiffAt_const (M' := (ℂ →L[ℝ] F) →L[ℝ] ℂ →L[ℝ] F)
-    (c := (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (Tz.continuousLinearMapAt ℝ z))).clm_comp
-    ((α.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp e w z hq₁).comp q₁
-      (contMDiffAt_const.prodMk contMDiffAt_id))
-  refine (h.congr_of_eventuallyEq (.of_forall fun q ↦ ?_)).contMDiffWithinAt
+  -- The joint statement at the point `z`, along `q ↦ (z, q)`; its source change at `z` is the
+  -- identity.
+  refine (((α.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp e w z hq₁).comp q₁
+      (contMDiffAt_const.prodMk contMDiffAt_id)).congr_of_eventuallyEq
+      (.of_forall fun q ↦ ?_)).contMDiffWithinAt
   ext v u
-  -- `change` exposes the vector `Tz.symmL ℝ z (Tz.continuousLinearMapAt ℝ z u)` hidden in the
-  -- compositions, so that `Trivialization.symmL_continuousLinearMapAt` can rewrite it.
-  change _ = (trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ q
-    (α.pullbackIsoDeriv e w z q v (Tz.symmL ℝ z (Tz.continuousLinearMapAt ℝ z u)))
-  rw [Tz.symmL_continuousLinearMapAt (R := ℝ) (FiberBundle.mem_baseSet_trivializationAt' z) u]
-  -- The two sides print alike; they differ in implicit arguments typed on the tangent space at a
-  -- point, which is `ℂ` only by definition.
-  rfl
-
+  exact congrArg _ (Manifold.symmL_trivializationAt_self (I := 𝓘(ℝ, ℂ)) z u).symm
 
 /-- **The antilinear part of the derivative of the pullback along an unfolding is smooth in the
 target point.** For a point `z` of the normalization of the curve over `b` and a direction `v` of
