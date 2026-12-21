@@ -461,9 +461,9 @@ theorem toInvariantPushforwardPullbackComp_comp_toInvariantPushforwardPullbackCo
       (π'.comp π) (p ≫ p') (comp_apply_eq_comp_comp_apply π π' p p' hp hp') q hq V s).symm
 
 include hp in
-/-- If `π` is surjective, the fibres of `p` are the orbits of the kernel of `π`, and the fibres of
-`p'` are the orbits of the kernel of `π'`, then the fibres of `p ≫ p'` are the orbits of the
-kernel of `π' ∘ π`. -/
+/-- If `π` is surjective, each fibre of `p` lies in an orbit of the kernel of `π`, and each fibre
+of `p'` lies in an orbit of the kernel of `π'`, then each fibre of `p ≫ p'` lies in an orbit of
+the kernel of `π' ∘ π`. -/
 theorem exists_comp_apply_eq_one_of_comp_apply_eq (hπ : Function.Surjective π)
     (horb : ∀ y z, p y = p z → ∃ g : G, π g = 1 ∧ ρ g y = z)
     (horb' : ∀ y z, p' y = p' z → ∃ g : G', π' g = 1 ∧ ρ' g y = z) :
