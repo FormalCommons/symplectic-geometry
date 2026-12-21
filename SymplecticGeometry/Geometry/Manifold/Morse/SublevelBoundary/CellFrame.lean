@@ -45,8 +45,9 @@ coordinates of negative weight.
   negative normalized coordinates, with `TauCeti.MorseChart.map_cellFrameEquiv_orientation`: it
   maps every orientation as `N⁻¹` does.
 * `TauCeti.IsAdaptedPseudoGradient.mfderiv_morseCellMap_eq_unstableFrame`: the differential of
-  the cell at `w` with `‖w‖ ≤ 1` is the unstable frame at the image of `w` after
-  `TauCeti.MorseChart.cellFrameEquiv`.
+  the cell on `ℝᵏ`, for any `k` equal to the index of `p`, at `w` with `‖w‖ ≤ 1` is the unstable
+  frame at the image of `w` after `TauCeti.MorseChart.cellFrameEquiv`, once `ℝᵏ` is read as
+  `ℝ^(index p)`.
 
 ## References
 
@@ -113,27 +114,27 @@ let `ε > 0` be such that the closed disc of radius `√ε` in the first `k` nor
 lies in the target of `ψ`. For `w` in the closed unit disc of `ℝᵏ`, the differential at `w` of
 the cell `w ↦ ψ⁻¹(√ε • (w, 0))` sends `c` to the unstable frame, at the image of `w`, on
 `N⁻¹(√ε • c)`, `N` being the negative normalized coordinates
-(`TauCeti.MorseChart.cellFrameEquiv`). -/
+(`TauCeti.MorseChart.cellFrameEquiv`) and `c` being read in `ℝ^(index p)` along `k = index p`. -/
 theorem mfderiv_morseCellMap_eq_unstableFrame
     (hφ : ∀ y ∈ φ.toChart.source, φ.coord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart y (X y)) =
       fun i ↦ -(φ.weight i * φ.coord (φ.toChart y) i))
+    {k : ℕ} (hk : k ≤ Module.finrank ℝ E) (hkp : manifoldMorseIndex 𝓘(ℝ, E) f p = k)
     {ε : ℝ} (hε : 0 < ε)
-    (hdisc : closedBall 0 √ε ∩ {y | ∀ j : Fin (Module.finrank ℝ E),
-        manifoldMorseIndex 𝓘(ℝ, E) f p ≤ j.val → y j = 0} ⊆
+    (hdisc : closedBall 0 √ε ∩ {y | ∀ j : Fin (Module.finrank ℝ E), k ≤ j.val → y j = 0} ⊆
       φ.normalizedChart.toOpenPartialHomeomorph.target)
-    {w : EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p))} (hw : ‖w‖ ≤ 1)
-    (c : EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p))) :
-    mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p))) 𝓘(ℝ, E)
-        (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap manifoldMorseIndex_le_finrank ε)
-        w c =
-      hX.unstableFrame φ
-        (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap manifoldMorseIndex_le_finrank ε w)
-        (φ.cellFrameEquiv hε c) := by
+    {w : EuclideanSpace ℝ (Fin k)} (hw : ‖w‖ ≤ 1) (c : EuclideanSpace ℝ (Fin k)) :
+    mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E)
+        (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε) w c =
+      hX.unstableFrame φ (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w)
+        (φ.cellFrameEquiv hε (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (finCongr hkp.symm) c)) := by
+  subst hkp
+  -- Along `k = index p` the reading of `c` in `ℝ^(index p)` is the identity.
+  simp only [finCongr_refl, LinearIsometryEquiv.piLpCongrLeft_refl, LinearIsometryEquiv.coe_refl,
+    id_eq]
   set ψ := φ.normalizedChart.toOpenPartialHomeomorph with hψ
   set L : EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) →L[ℝ]
       EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) :=
-    √ε • (piLpExtendByZero 2 ℝ ℝ
-      (Fin.castLEEmb manifoldMorseIndex_le_finrank)).toContinuousLinearMap
+    √ε • (piLpExtendByZero 2 ℝ ℝ (Fin.castLEEmb hk)).toContinuousLinearMap
   have hL (v : EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p))) :
       φ.normalizedCoord.symm (L v) =
       φ.negativeExtend (φ.negativeNormalizedCoord.symm (√ε • v)) := by
@@ -143,13 +144,12 @@ theorem mfderiv_morseCellMap_eq_unstableFrame
   -- inverse of the normalized coordinates lie in the target of `φ`.
   have hmem {v : EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p))} (hv : ‖v‖ ≤ 1) :
       φ.normalizedCoord.symm (L v) ∈ φ.toChart.target := by
-    simpa [hψ, L] using OpenPartialHomeomorph.smul_piLpExtendByZero_mem_target_of_norm_le hdisc
-      manifoldMorseIndex_le_finrank hv
+    simpa [hψ, L] using
+      OpenPartialHomeomorph.smul_piLpExtendByZero_mem_target_of_norm_le hdisc hk hv
   have hcell (v : EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p))) :
-      ψ.morseCellMap manifoldMorseIndex_le_finrank ε v =
-        φ.toChart.symm (φ.normalizedCoord.symm (L v)) := by
+      ψ.morseCellMap hk ε v = φ.toChart.symm (φ.normalizedCoord.symm (L v)) := by
     simp [hψ, OpenPartialHomeomorph.morseCellMap_def, L]
-  set y₀ := ψ.morseCellMap manifoldMorseIndex_le_finrank ε w with hy₀def
+  set y₀ := ψ.morseCellMap hk ε w with hy₀def
   have hy₀ : y₀ ∈ φ.toChart.source := by
     rw [hy₀def, hcell]
     exact φ.toChart.map_target (hmem hw)
@@ -171,14 +171,13 @@ theorem mfderiv_morseCellMap_eq_unstableFrame
   refine hinv.injective (Eq.trans ?_ hF.symm)
   -- In the chart `φ`, the cell is the linear map `φ.normalizedCoord.symm ∘ L` near `w`.
   have hcellD : MDifferentiableAt 𝓘(ℝ, EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)))
-      𝓘(ℝ, E)
-      (ψ.morseCellMap manifoldMorseIndex_le_finrank ε) w :=
-    (φ.normalizedChart.contMDiffAt_morseCellMap manifoldMorseIndex_le_finrank
+      𝓘(ℝ, E) (ψ.morseCellMap hk ε) w :=
+    (φ.normalizedChart.contMDiffAt_morseCellMap hk
       (OpenPartialHomeomorph.smul_piLpExtendByZero_mem_target_of_norm_le hdisc _
         hw)).mdifferentiableAt (by simp)
   have hchartD : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart y₀ :=
     (contMDiffAt_of_mem_maximalAtlas φ.mem_maximalAtlas hy₀).mdifferentiableAt (by simp)
-  have heq : φ.toChart ∘ ψ.morseCellMap manifoldMorseIndex_le_finrank ε =ᶠ[nhds w]
+  have heq : φ.toChart ∘ ψ.morseCellMap hk ε =ᶠ[nhds w]
       ⇑(φ.normalizedCoord.symm.toContinuousLinearMap.comp L) := by
     have hopen : IsOpen ((fun v ↦ φ.normalizedCoord.symm (L v)) ⁻¹' φ.toChart.target) :=
       φ.toChart.open_target.preimage (by fun_prop)
