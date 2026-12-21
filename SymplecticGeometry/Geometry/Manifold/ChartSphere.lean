@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.RegularValue
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.ExtChartAt
+import SymplecticGeometry.Geometry.Manifold.Transversality.IntersectionContinuation
 import TauCeti.Geometry.Manifold.ExtChartAt
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
@@ -52,6 +53,14 @@ which is injective (`injective_mfderiv_chartSphereFamily_fst`). Its tangent spac
 image of the orthogonal complement of `y` under `A` followed by the derivative of the inverse chart
 (`range_mfderiv_chartSphereFamily_fst`).
 
+If a `C¹` map `u` from a manifold of dimension `dim M - n` meets such a sphere transversally at
+`u z₀`, it meets every nearby sphere of the family near `z₀`
+(`eventually_exists_eq_chartSphereFamily`). In the chart, meeting the sphere of parameter `s` is
+meeting the sphere of parameter `s₀` after a translation by `s₀ - s`, so this follows from the
+library's continuation of transverse intersection points over a parameter,
+`SymplecticGeometry.exists_continuousOn_mem_range_continuation_of_contMDiffAt`
+(`Transversality/IntersectionContinuation.lean`).
+
 In this library the family supplies small divisors for the stabilization of stable maps
 ([Pardon2016], Lemma 9.2.7): a member of the family that is transverse to a given map is picked by
 parametric transversality, for which the family must be a smooth submersion, and each of its
@@ -84,6 +93,8 @@ The construction follows `SymplecticGeometry.chartDisc` (`ChartDisc.lean`).
   each sphere of the family is a smooth embedding.
 * `SymplecticGeometry.range_mfderiv_chartSphereFamily_fst`: the tangent space of a sphere of the
   family is the image of that of the unit sphere under `A` and the derivative of the inverse chart.
+* `SymplecticGeometry.eventually_exists_eq_chartSphereFamily`: a map that meets a sphere of the
+  family transversally meets every nearby sphere of the family near the same point.
 
 ## References
 
@@ -394,5 +405,84 @@ theorem isSmoothEmbedding_chartSphereFamily_fst [FiniteDimensional ℝ E] {m : W
   let P : TopologicalSpace.Opens E := ⟨_, isOpen_extChartAt_target (I := I) x⟩
   exact (isSmoothEmbedding_extChartAt_symm (n := m) x (P := P) subset_rfl).isEmbedding.comp
     ((hcoord.isClosedEmbedding (injective_chartSphereCoord hA hr s)).isEmbedding.codRestrict P hs)
+
+/-! ### Persistence of an intersection with a sphere of the family -/
+
+/-- **A transverse intersection with a sphere of the family persists under translation.** Let `M`
+be a boundaryless `C¹` manifold modelled on a finite-dimensional `E`, let `A` be injective and
+`r ≠ 0`, and let `s₀ ∈ U` be such that the sphere `y ↦ chartSphereCoord I x A r y s₀` lies in the
+target of the extended chart at `x`. Let `u : X → M` be `C¹` at an interior point `z₀`, with
+`u z₀ = chartSphereFamily I x A r U (y₀, s₀)`, such that the ranges of the differentials of `u` at
+`z₀` and of `y ↦ chartSphereFamily I x A r U (y, s₀)` at `y₀` span the tangent space of `M`, and
+`dim X + n = dim M`. Then for every neighbourhood `V` of `z₀`, every `s ∈ U` near `s₀` has a
+point `z ∈ V` at which `u` meets the sphere `y ↦ chartSphereFamily I x A r U (y, s)`.
+
+Read in the chart at `x`, `u z` lies on the sphere of parameter `s` exactly when `u z` translated
+by `s₀ - s` lies on the sphere of parameter `s₀`; so this is
+`SymplecticGeometry.exists_continuousOn_mem_range_continuation_of_contMDiffAt`, applied to the
+family `(s, z) ↦ (extChartAt I x).symm (extChartAt I x (u z) - s + s₀)` over `E` and to the
+sphere of parameter `s₀`, which is a smooth embedding. -/
+theorem eventually_exists_eq_chartSphereFamily [FiniteDimensional ℝ E] [IsManifold I 1 M]
+    {EX HX X : Type*} [NormedAddCommGroup EX] [NormedSpace ℝ EX] [FiniteDimensional ℝ EX]
+    [TopologicalSpace HX] {IX : ModelWithCorners ℝ EX HX} [TopologicalSpace X]
+    [ChartedSpace HX X] [IsManifold IX 1 X] {u : X → M} {z₀ : X}
+    (hu : ContMDiffAt IX I 1 u z₀) (hz₀ : IX.IsInteriorPoint z₀)
+    (hA : Function.Injective A) (hr : r ≠ 0) {s₀ : U}
+    (hs₀ : ∀ y, chartSphereCoord I x A r y s₀ ∈ (extChartAt I x).target)
+    {y₀ : sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1}
+    (hy₀ : chartSphereFamily I x A r U (y₀, s₀) = u z₀)
+    (htr : LinearMap.range (mfderiv IX I u z₀ : EX →L[ℝ] E).toLinearMap ⊔
+      LinearMap.range (mfderiv (𝓡 n) I (fun y ↦ chartSphereFamily I x A r U (y, s₀)) y₀ :
+        EuclideanSpace ℝ (Fin n) →L[ℝ] E).toLinearMap = ⊤)
+    (hdim : Module.finrank ℝ EX + n = Module.finrank ℝ E) :
+    ∀ V ∈ 𝓝 z₀, ∀ᶠ s in 𝓝 s₀, ∃ z ∈ V, ∃ y, u z = chartSphereFamily I x A r U (y, s) := by
+  have := Fact.mk (@finrank_euclideanSpace_fin ℝ _ (n + 1))
+  set φ := extChartAt I x
+  set f : E × X → M := fun q ↦ φ.symm (φ (u q.2) - q.1 + s₀)
+  have hemb := isSmoothEmbedding_chartSphereFamily_fst (m := 1) le_rfl hA hr s₀ hs₀
+  have hux : u z₀ ∈ φ.source := hy₀ ▸ φ.map_target (hs₀ y₀)
+  have hsrc : ∀ᶠ z in 𝓝 z₀, u z ∈ φ.source :=
+    hu.continuousAt.eventually_mem (extChartAt_source_mem_nhds' hux)
+  have hfs : (fun z ↦ f ((s₀ : E), z)) =ᶠ[𝓝 z₀] u :=
+    hsrc.mono fun z hz ↦ by simp [f, φ.left_inv hz]
+  have hfy : f ((s₀ : E), z₀) = chartSphereFamily I x A r U (y₀, s₀) := by
+    simp [f, φ.left_inv hux, hy₀]
+  -- The family `f` is `C¹` at the base point.
+  have hg : ContMDiffAt (𝓘(ℝ, E).prod IX) 𝓘(ℝ, E) 1
+      (fun q : E × X ↦ φ (u q.2) - q.1 + s₀) ((s₀ : E), z₀) :=
+    (((contMDiffAt_extChartAt' (by simpa [φ] using hux)).comp _
+      (hu.comp _ contMDiffAt_snd)).sub contMDiffAt_fst).add contMDiffAt_const
+  have hf : ContMDiffAt (𝓘(ℝ, E).prod IX) I 1 f ((s₀ : E), z₀) :=
+    (contMDiffAt_extChartAt_symm (by
+      simp only [sub_add_cancel]; exact φ.map_source hux)).comp _ hg
+  obtain ⟨P, hPo, hP₀, -, _W, -, ζ, hζ₀, hζc, hζ⟩ :=
+    exists_continuousOn_mem_range_continuation_of_contMDiffAt hemb.isEmbedding.isInducing
+      hemb.contMDiff.contMDiffAt hfy hf le_rfl hz₀ BoundarylessManifold.isInteriorPoint
+      (by rwa [hfs.mfderiv_eq]) (by simpa using hdim) univ univ_mem
+  intro V hV
+  -- Near the base point, the translated point lies in `V` and in the chart.
+  have hgood : ∀ᶠ q in 𝓝 ((s₀ : E), z₀),
+      q.2 ∈ V ∧ u q.2 ∈ φ.source ∧ φ (u q.2) - q.1 + s₀ ∈ φ.target := by
+    have hc : ContinuousAt (fun q : E × X ↦ φ (u q.2) - q.1 + s₀) ((s₀ : E), z₀) :=
+      hg.continuousAt
+    refine (continuousAt_snd.eventually_mem hV).and
+      ((continuousAt_snd.eventually (hu.continuousAt.eventually_mem
+        (extChartAt_source_mem_nhds' hux))).and (hc.eventually_mem ?_))
+    simp only [sub_add_cancel]
+    exact extChartAt_target_mem_nhds' (φ.map_source hux)
+  have hζt : Tendsto (fun p ↦ (p, ζ p)) (𝓝 (s₀ : E)) (𝓝 ((s₀ : E), z₀)) := by
+    simpa [hζ₀] using (continuousAt_id.prodMk (hζc.continuousAt (hPo.mem_nhds hP₀))).tendsto
+  have key : ∀ᶠ p in 𝓝 (s₀ : E), ∃ z ∈ V, ∃ y, u z = φ.symm (chartSphereCoord I x A r y p) := by
+    filter_upwards [hζt.eventually hgood, hPo.mem_nhds hP₀] with p ⟨hpV, hsrc, htgt⟩ hpP
+    obtain ⟨-, ⟨y, hy⟩, -⟩ := hζ p hpP
+    have h : chartSphereCoord I x A r y s₀ = φ (u (ζ p)) - p + s₀ :=
+      φ.symm.injOn (hs₀ y) htgt hy
+    refine ⟨ζ p, hpV, y, ?_⟩
+    rw [← φ.left_inv hsrc]
+    congr 1
+    calc φ (u (ζ p)) = (φ (u (ζ p)) - p + s₀) - s₀ + p := by abel
+      _ = chartSphereCoord I x A r y p := by
+        rw [← h, chartSphereCoord_def, chartSphereCoord_def]; abel
+  exact (continuous_subtypeVal.tendsto s₀).eventually key
 
 end SymplecticGeometry
