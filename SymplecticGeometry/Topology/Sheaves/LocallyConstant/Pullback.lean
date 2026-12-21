@@ -49,8 +49,7 @@ The spaces, the ring and the module live in one universe, where Mathlib's forget
 
 ## References
 
-* R. Hartshorne, *Algebraic Geometry*, Graduate Texts in Mathematics 52, Springer, 1977,
-  Chapter II, §1, Exercise 1.18.
+* [R. Hartshorne, *Algebraic Geometry*, Chapter II, §1, Exercise 1.18][Hartshorne1977]
 -/
 
 public section
@@ -66,34 +65,6 @@ namespace TopCat
 variable (k : Type u) [Ring k] (M : Type u) [AddCommGroup M] [Module k M] {X Y : TopCat.{u}}
   (f : X ⟶ Y)
 
-/-- On the stalks at `x`, the adjoint of `f.locallyConstantModuleCatComap k M` is
-`TopCat.Sheaf.stalkPullbackIso`, followed by evaluation at `f x` and the inverse of evaluation at
-`x`. -/
-private theorem stalkFunctor_map_homEquiv_symm_locallyConstantModuleCatComap (x : X) :
-    (Presheaf.stalkFunctor (ModuleCat.{u} k) x).map
-        (((Sheaf.pullbackPushforwardAdjunction (ModuleCat.{u} k) f).homEquiv _ _).symm
-          (f.locallyConstantModuleCatComap k M)).hom =
-      (Sheaf.stalkPullbackIso f (locallyConstantModuleCatSheaf Y k M) x).hom ≫
-        (locallyConstantModuleCatSheafStalkEquiv Y k M (f x)).toModuleIso.hom ≫
-          (locallyConstantModuleCatSheafStalkEquiv X k M x).toModuleIso.inv := by
-  rw [← cancel_epi (Sheaf.stalkPullbackIso f (locallyConstantModuleCatSheaf Y k M) x).inv,
-    Iso.inv_hom_id_assoc]
-  refine Presheaf.stalk_hom_ext _ fun V hx ↦ ?_
-  have h := congrArg (fun φ ↦ φ.app (op V))
-    (Sheaf.pullbackPushforwardUnit_comp_homEquiv_symm f (f.locallyConstantModuleCatComap k M))
-  simp only [NatTrans.comp_app, Presheaf.pushforward_map_app] at h
-  rw [Sheaf.germ_stalkPullbackIso_inv_assoc, Presheaf.stalkFunctor_map_germ, reassoc_of% h]
-  rw [← Category.assoc (Presheaf.germ _ _ _ _), Iso.eq_comp_inv]
-  ext t
-  obtain ⟨g, rfl⟩ := (locallyConstantModuleCatSheafObjEquiv Y k M (op V)).surjective t
-  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply]
-  simp only [Presheaf.stalkFunctor_obj, LinearEquiv.toModuleIso_hom, ConcreteCategory.hom_ofHom,
-    Presheaf.pushforward_obj_obj, LinearEquiv.coe_toLinearMap,
-    locallyConstantModuleCatSheafStalkEquiv_germ, LinearEquiv.symm_apply_apply]
-  exact
-    (Hom.locallyConstantModuleCatSheafObjEquiv_symm_locallyConstantModuleCatComap_hom_app_op_apply
-      k M f V _ ⟨x, _⟩).trans (by rw [LinearEquiv.symm_apply_apply])
-
 /-- The adjoint of `f.locallyConstantModuleCatComap k M` is an isomorphism, since it is one on
 every stalk. -/
 private theorem isIso_homEquiv_symm_locallyConstantModuleCatComap :
@@ -102,7 +73,8 @@ private theorem isIso_homEquiv_symm_locallyConstantModuleCatComap :
   have (x : X) : IsIso ((Presheaf.stalkFunctor (ModuleCat.{u} k) x).map
       (((Sheaf.pullbackPushforwardAdjunction (ModuleCat.{u} k) f).homEquiv _ _).symm
         (f.locallyConstantModuleCatComap k M)).hom) := by
-    rw [stalkFunctor_map_homEquiv_symm_locallyConstantModuleCatComap]
+    rw [Sheaf.stalkFunctor_map_homEquiv_symm_eq_stalkPushforward,
+      Hom.stalkFunctor_map_locallyConstantModuleCatComap_comp_stalkPushforward]
     infer_instance
   exact Presheaf.isIso_of_stalkFunctor_map_iso _
 
@@ -159,8 +131,10 @@ theorem Hom.stalkFunctor_map_locallyConstantModuleCatSheafPullbackIso_hom (x : X
         (f.locallyConstantModuleCatSheafPullbackIso k M).hom.hom =
       (Sheaf.stalkPullbackIso f (locallyConstantModuleCatSheaf Y k M) x).hom ≫
         (locallyConstantModuleCatSheafStalkEquiv Y k M (f x)).toModuleIso.hom ≫
-          (locallyConstantModuleCatSheafStalkEquiv X k M x).toModuleIso.inv :=
-  stalkFunctor_map_homEquiv_symm_locallyConstantModuleCatComap k M f x
+          (locallyConstantModuleCatSheafStalkEquiv X k M x).toModuleIso.inv := by
+  rw [locallyConstantModuleCatSheafPullbackIso_hom,
+    Sheaf.stalkFunctor_map_homEquiv_symm_eq_stalkPushforward,
+    stalkFunctor_map_locallyConstantModuleCatComap_comp_stalkPushforward]
 
 /-- On the stalks at `x`, read as `M` through `TopCat.Sheaf.stalkPullbackIso` and evaluation at
 `f x` on the source and through evaluation at `x` on the target, the isomorphism
