@@ -488,7 +488,7 @@ theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional �
       hg0 hh0 hV hp,
     fun τ hτ p hp ↦ ?_, fun p _ ↦ by simp⟩
   obtain ⟨hw, hseg, z, hz, heq⟩ := hV (-Real.log τ, p)
-    ⟨le_neg.2 ((Real.log_le_iff_le_exp hτ.1).2 hτ.2), hp⟩
+    ⟨Real.le_neg_log_of_le_exp_neg hτ.1 hτ.2, hp⟩
   exact ⟨_, hw, hseg, z, hz, heq, by simp only [hτ.1.ne', ↓reduceIte, G, heq]⟩
 
 omit [NormedSpace ℝ Eᵤ] in
@@ -648,7 +648,7 @@ private theorem exists_image_eq_closure_biUnion_boxGluingPairs [FiniteDimensiona
     constructor
     · rintro ⟨⟨τ, p⟩, ⟨hτ, hp⟩, rfl⟩
       exact mem_biUnion hp (boxGluingPairs_mono (singleton_subset_iff.2
-        (le_neg.2 ((Real.log_le_iff_le_exp hτ.1).2 hτ.2))) _ _ (hs τ hτ p hp))
+        (Real.le_neg_log_of_le_exp_neg hτ.1 hτ.2)) _ _ (hs τ hτ p hp))
     · intro hq
       obtain ⟨p, hp, hq⟩ := mem_iUnion₂.1 hq
       obtain ⟨t, ht, w, hw, hseg, z, hz, heq, rfl⟩ := mem_boxGluingPairs.1 hq
@@ -762,7 +762,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs [FiniteDimensional ℝ 
   have hw0 : (0 : Eᵤ) ∈ closedBall 0 ρ₀ := mem_closedBall_self hρ₀.le
   have hz0 : (0 : Eₛ) ∈ closedBall 0 ρ₀' := mem_closedBall_self hρ₀'.le
   have hlog : ∀ τ ∈ Ioc 0 (Real.exp (-T)), 0 ≤ -Real.log τ := fun τ hτ ↦
-    hT0.trans (le_neg.2 ((Real.log_le_iff_le_exp hτ.1).2 hτ.2))
+    hT0.trans (Real.le_neg_log_of_le_exp_neg hτ.1 hτ.2)
   have hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := add_le_of_add_mul_one_add_le hmS
   -- Two glued pairs that are equal come from the same parameter, by `hinj`, and then from the
   -- same transit time.

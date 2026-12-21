@@ -9,6 +9,7 @@ public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.Nonlinear
 public import Mathlib.Topology.UniformSpace.UniformConvergence
 import SymplecticGeometry.Topology.UniformSpace.HeineCantor
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import SymplecticGeometry.Analysis.SpecialFunctions.Log.ContinuousOn
 
 /-!
 # The exits of a box as a continuous family of Lipschitz graphs
@@ -307,7 +308,7 @@ theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ
     (fun q hq _ _ ↦ hq.2) (fun w hw ↦ (hγc w hw).comp continuousOn_fst fun _ hq ↦ hq.1)
     (fun _ _ ↦ continuousOn_snd)
   have hlog : ∀ τ ∈ Ioc 0 (Real.exp (-T)), 0 ≤ -Real.log τ := fun τ hτ ↦
-    hT.trans (le_neg.2 ((Real.log_le_iff_le_exp hτ.1).2 hτ.2))
+    hT.trans (Real.le_neg_log_of_le_exp_neg hτ.1 hτ.2)
   classical
   let h : P → ℝ → Eᵤ → Eₛ := fun p τ z ↦ if τ = 0 then 0 else (F (τ, (p, z))).2.1
   -- For `τ > 0`, the pair over `z` is an orbit segment from the entrance disc, ending over `z`.
@@ -379,8 +380,8 @@ theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ
       exact ⟨(LipschitzWith.const' 0).lipschitzOnWith.weaken hδ.le, fun _ _ ↦ by simp⟩
     have hτ' : τ ∈ Ioc 0 (Real.exp (-T)) :=
       ⟨hτ0, hτ.2.le.trans (Real.exp_le_exp.2 (neg_le_neg (le_max_right _ _)))⟩
-    have hTτ : Tδ ≤ -Real.log τ := le_neg.2 ((Real.log_le_iff_le_exp hτ0).2
-      (hτ.2.le.trans (Real.exp_le_exp.2 (neg_le_neg (le_max_left _ _)))))
+    have hTτ : Tδ ≤ -Real.log τ := Real.le_neg_log_of_le_exp_neg hτ0
+      (hτ.2.le.trans (Real.exp_le_exp.2 (neg_le_neg (le_max_left _ _))))
     exact hTδ (γ p) (hγ p hp) (hγr p hp) _ hTτ _ (hgraph p hp τ hτ')
 
 /-- **The exits of a box as a continuous family of Lipschitz graphs.** Let `Φ` satisfy the
