@@ -84,7 +84,7 @@ isomorphisms together.
   (`pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app`). For the composite
   written as a bundled continuous map, it is the identity on stalks, read through
   `sheafRestrictStalkIso` and `TopCat.Sheaf.stalkPullbackIso`
-  (`stalkFunctor_map_pullbackCompSheafRestrictIso_hom_app`).
+  (`stalkPullbackIso_inv_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map`).
 * `TopologicalSpace.Opens.pullbackCompSheafRestrictIsoRestrictPreimage`: for a continuous map
   `f : X ⟶ Y` and an open `V ⊆ Y`, the pullback along `f` followed by restriction to `f⁻¹(V)` is
   isomorphic to restriction to `V` followed by the pullback along `f⁻¹(V) → V`.
@@ -816,19 +816,18 @@ of an open `U ⊆ X` with a continuous map `f : X → Y`. At a point `x` of `U`,
 the restriction of `f^* F` to `U` as the stalk of `f^* F` at `x` (`sheafRestrictStalkIso`), and
 the stalks of `f^* F` and `g^* F` at `x` as the stalk of `F` at `f x`
 (`TopCat.Sheaf.stalkPullbackIso`): the map on stalks of the isomorphism is then the identity of
-that stalk. Stated for the map on stalks alone: it is `sheafRestrictStalkIso`, followed by
-`TopCat.Sheaf.stalkPullbackIso` for `f` and the inverse of `TopCat.Sheaf.stalkPullbackIso` for
-`g`. -/
-theorem stalkFunctor_map_pullbackCompSheafRestrictIso_hom_app
+that stalk. -/
+@[reassoc]
+theorem stalkPullbackIso_inv_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map
     (f : C(X, Y)) (U : Opens (TopCat.of X)) (F : (TopCat.of Y).Sheaf C) (x : U) :
-    (TopCat.Presheaf.stalkFunctor C (X := TopCat.of U) x).map
-        ((U.pullbackCompSheafRestrictIso C (TopCat.ofHom f)
-          (g := TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set X)))) rfl).hom.app
-            F).hom =
-      (U.sheafRestrictStalkIso _ x).hom ≫ (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom f) F x).hom ≫
-        (TopCat.Sheaf.stalkPullbackIso
-          (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set X)))) F x).inv := by
-  refine (Iso.inv_comp_eq _).1 ((Iso.inv_comp_eq _).1 ?_)
+    (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom f) F x).inv ≫
+        (U.sheafRestrictStalkIso _ x).inv ≫
+        (TopCat.Presheaf.stalkFunctor C (X := TopCat.of U) x).map
+          ((U.pullbackCompSheafRestrictIso C (TopCat.ofHom f)
+            (g := TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set X)))) rfl).hom.app
+              F).hom =
+      (TopCat.Sheaf.stalkPullbackIso
+        (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set X)))) F x).inv := by
   refine TopCat.Presheaf.stalk_hom_ext _ fun V hV ↦ ?_
   have hxV : x ∈ (Opens.map (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set X))))).obj V :=
     hV

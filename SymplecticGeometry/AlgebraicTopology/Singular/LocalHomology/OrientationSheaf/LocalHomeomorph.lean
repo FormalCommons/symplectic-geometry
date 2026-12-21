@@ -62,7 +62,7 @@ it is the inverse of Tau Ceti's local homology isomorphism
 (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_symm_trans`). So these
 isomorphisms, over the open sets on which `f` is an open embedding, agree on stalks. The proof
 reads each step on stalks: the first by
-`TopologicalSpace.Opens.stalkFunctor_map_pullbackCompSheafRestrictIso_hom_app`,
+`TopologicalSpace.Opens.stalkPullbackIso_inv_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map`,
 which makes it the identity of the stalk of `O_N` at `f x`, the next two by the excision stalk
 lemma above, and the last by
 `stalkFunctor_map_orientationSheafRestrictIso_inv_comp_sheafRestrictStalkIso_hom`:
@@ -550,12 +550,7 @@ theorem orientationSheafPullbackRestrictIso_stalk (f : C(M, N)) (hf : IsLocalHom
     Iso.symm_hom, ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
     Functor.map_comp, Functor.map_comp, Iso.app_hom]
   simp only [Category.assoc]
-  -- the stalk map of the first step, with the two stalk isomorphisms in front, as in the goal
-  have h := (Iso.inv_comp_eq _).2 ((Iso.inv_comp_eq _).2
-    (U.stalkFunctor_map_pullbackCompSheafRestrictIso_hom_app f
-      ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)).inverse.obj
-        (TauCeti.orientationKSheaf (ModuleCat.of k k) N E)) x))
-  rw [reassoc_of% h,
+  rw [U.stalkPullbackIso_inv_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map_assoc,
     stalkFunctor_map_orientationSheafRestrictIso_inv_comp_sheafRestrictStalkIso_hom_assoc]
   -- `erw`: the K-sheaf pullback in `orientationSheafPullbackRestrictIso` is along `U` seen as the
   -- type `↑↑U`, and the excision stalk lemma has `↥U`
