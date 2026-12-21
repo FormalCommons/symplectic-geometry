@@ -11,6 +11,7 @@ import Mathlib.Algebra.Field.Periodic
 import Mathlib.Algebra.Ring.Periodic
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
+import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import TauCeti.Geometry.Symplectic.Floer.Tameness
 
 /-!
@@ -58,18 +59,18 @@ one family of parameters then carries the data of every cylinder of every trajec
   to the flow line through `φ p`, and the second also from the periodicity of `σ.H` in time.
 * `Floer.JHSimplex.contDiffOn_almostComplexInChartAt_uncurry_cylinderJ`,
   `Floer.JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt`: if the parameter
-  space is a normed space and `φ` is `Cᵏ` (`Cᵏ⁺¹` for the Hamiltonians, on an open set `U`), the
+  space is a normed space and `φ` is `Cᵏ` on a set `U` (`Cᵏ⁺¹` for the Hamiltonians), the
   structures and the Hamiltonian vector fields, read in the charts of `M`, are `Cᵏ` jointly in
   `(p, z) ∈ U × ℝ²` and the point of the chart. For `k = 2` these, with Tau Ceti's
   `TauCeti.SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_zero` for the `ds` part, are
   the regularity hypotheses of the parametric compactness theorem on `U × ℝ²`. The flow is smooth
   on `ℝ` times the simplex (`Floer.contDiffOn_simplexFlow`), so the data are the smooth extensions
   of `σ.J` and `σ.H` composed with a smooth map into the simplex, as in
-  `Floer.JHSimplex.exists_pos_forall_le_energy`. The proof for the structures adapts that of Tau
-  Ceti's `TauCeti.Floer.contDiffOn_almostComplexInChartAt_comp`, with a reparametrization that is
-  `Cᵏ` on a set instead of everywhere. The vector fields then follow from Tau Ceti's
-  `TauCeti.SmoothTwoForm.IsNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt`, applied to
-  `Floer.JHSimplex.contMDiffOn_extend_H`.
+  `Floer.JHSimplex.exists_pos_forall_le_energy`. The structures then follow from
+  `TauCeti.Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn`, and the vector fields
+  from `contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn`, in the namespace
+  `TauCeti.SmoothTwoForm.IsNondegenerate`, applied to `Floer.JHSimplex.contMDiffOn_extend_H`
+  (`SymplecticGeometry.Geometry.Symplectic.Floer.Chart`).
 * `Floer.JHSimplex.tames_symplecticFormAt_cylinderJ`,
   `Floer.JHSimplex.exists_pos_forall_mul_norm_mvfderiv_sq_le_cylinderJ`,
   `Floer.JHSimplex.exists_forall_norm_mvfderiv_hamiltonianVectorField_cylinderKt_le`: on a compact
@@ -187,7 +188,13 @@ theorem cylinderKt_add (σ : JHSimplex ω n) (φ : P → orderPolytope (Fin n)) 
   simp only [flowLineHamiltonian_apply, Prod.fst_add, Prod.snd_add, add_comm a]
   rw [← mul_one (k : ℝ), Function.Periodic.int_mul (σ.periodic _) k z.2]
 
-/-! ### Joint regularity over open sets of parameters -/
+/-- The Hamiltonians along the shifted cylinders have period `1` in `t`. -/
+theorem cylinderKt_add_one (σ : JHSimplex ω n) (φ : P → orderPolytope (Fin n)) (p : P)
+    (s t : ℝ) : σ.cylinderKt φ p (s, t + 1) = σ.cylinderKt φ p (s, t) := by
+  rw [cylinderKt_def]
+  exact σ.flowLineHamiltonian_add_one _ s t
+
+/-! ### Joint regularity over sets of parameters -/
 
 section Regularity
 
@@ -213,14 +220,12 @@ theorem contDiffOn_almostComplexInChartAt_uncurry_cylinderJ (σ : JHSimplex ω n
       fun q ↦ (J' (simplexFlow n q.2.1 (φ q.1))).almostComplexStructureAt :=
     funext fun q ↦ by rw [uncurry_apply_pair, cylinderJ_apply, ← hJ'σ]
   rw [hJ]
-  exact (((hJ' α).of_le (by exact_mod_cast le_top)).comp
-    (hg.prodMap contDiffOn_id)
-    fun q hq ↦ ⟨simplexFlow_mem_orderPolytope _ (φ q.1.1).property, hq.2⟩).congr
-    fun q _ ↦ Floer.almostComplexInChartAt_comp (J := fun y ↦ (J' y).almostComplexStructureAt)
-      (fun q : P × (ℝ × ℝ) ↦ simplexFlow n q.2.1 (φ q.1)) q
+  exact Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn
+    (J := fun y ↦ (J' y).almostComplexStructureAt) ((hJ' α).of_le (by exact_mod_cast le_top)) hg
+    (fun _ hq ↦ hq.1) fun q hq ↦ ⟨simplexFlow_mem_orderPolytope _ (φ q.1.1).property, hq.2⟩
 
 /-- **Joint regularity of the Hamiltonian vector fields along the shifted cylinders.** Let `ω` be
-nondegenerate. If `φ` is `Cᵏ⁺¹` on an open set `U` of parameters, then the Hamiltonian vector
+nondegenerate. If `φ` is `Cᵏ⁺¹` on a set `U` of parameters, then the Hamiltonian vector
 fields of the Hamiltonians `σ.cylinderKt φ`, as one family over the parameters `(p, z) ∈ U × ℝ²`
 and read in the chart at any `α`, are `Cᵏ` on `(U × ℝ²) × (extChartAt I α).target`. With `k = 2`
 this is the regularity of the `dt` part of the perturbation that the parametric compactness
@@ -228,7 +233,7 @@ theorem of `SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Parametric`
 `ds` part, which is `0`, that regularity is Tau Ceti's
 `TauCeti.SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_zero`. -/
 theorem contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (hω : ω.IsNondegenerate)
-    (σ : JHSimplex ω n) {φ : P → orderPolytope (Fin n)} {U : Set P} (hU : IsOpen U) {k : ℕ∞}
+    (σ : JHSimplex ω n) {φ : P → orderPolytope (Fin n)} {U : Set P} {k : ℕ∞}
     (hφ : ContDiffOn ℝ (k + 1) (fun p ↦ (φ p : Fin n → ℝ)) U) (α : M) :
     ContDiffOn ℝ k (ω.hamiltonianVectorFieldInChartAt α (uncurry (σ.cylinderKt φ)))
       ((U ×ˢ univ) ×ˢ (extChartAt I α).target) := by
@@ -237,7 +242,6 @@ theorem contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (hω : ω.
     contDiffOn_simplexFlow_comp contDiff_snd.fst.contDiffOn
       ((by exact_mod_cast hφ : ContDiffOn ℝ (k + 1 : ℕ∞) _ U).comp contDiff_fst.contDiffOn
         fun _ (hq : _ ∈ U ×ˢ univ) ↦ hq.1) fun q _ ↦ (φ q.1).property
-  refine hω.contDiffOn_hamiltonianVectorFieldInChartAt (fun q hq x ↦ ?_) α
   have hH := σ.contMDiffOn_extend_H (I' := 𝓘(ℝ, P × (ℝ × ℝ)).prod I)
     (s := (U ×ˢ univ) ×ˢ univ) (k := ((k + 1 : ℕ∞) : WithTop ℕ∞))
     (g := fun r : (P × (ℝ × ℝ)) × M ↦ simplexFlow n r.1.2.1 (φ r.1.1))
@@ -245,8 +249,8 @@ theorem contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (hω : ω.
     (hg.contMDiffOn.comp contMDiff_fst.contMDiffOn fun _ hr ↦ hr.1)
     (contDiff_snd.snd.contMDiff.comp contMDiff_fst).contMDiffOn contMDiff_snd.contMDiffOn
     fun r _ ↦ simplexFlow_mem_orderPolytope _ (φ r.1.1).property
-  refine (hH.neg.congr fun r _ ↦ ?_).contMDiffAt
-    (((hU.prod isOpen_univ).prod isOpen_univ).mem_nhds ⟨hq, mem_univ _⟩)
+  refine hω.contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn
+    (hH.neg.congr fun r _ ↦ ?_) α
   rw [uncurry_apply_pair, uncurry_apply_pair, cylinderKt_apply,
     Subtype.val_injective.extend_apply σ.H 0
       ⟨_, simplexFlow_mem_orderPolytope r.1.2.1 (φ r.1.1).property⟩]
@@ -262,6 +266,26 @@ theorem tames_symplecticFormAt_cylinderJ (hω : ω.IsNondegenerate) (σ : JHSimp
     (hω.symplecticFormAt x).Tames (σ.cylinderJ φ p z x) := by
   rw [cylinderJ_apply]
   exact hω.tames_iff.1 (σ.tames _) x
+
+/-- The energy density of a map `u` that solves the Floer equation at `z` for the structure
+`σ.cylinderJ φ p z`, with any perturbation, is nonnegative at `z`. -/
+theorem floerEnergyDensity_nonneg_of_isComplexLinearMap_cylinderJ (σ : JHSimplex ω n)
+    (φ : P → orderPolytope (Fin n)) {p : P} {Ks Kt : ℝ × ℝ → M → ℝ} {u : ℝ × ℝ → M}
+    {z : ℝ × ℝ} (h : IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (σ.cylinderJ φ p z (u z)) (ω.perturbedMFDeriv Ks Kt u z).toLinearMap) :
+    0 ≤ ω.floerEnergyDensity Ks Kt u z :=
+  SmoothTwoForm.floerEnergyDensity_nonneg σ.isNondegenerate
+    (σ.tames_symplecticFormAt_cylinderJ σ.isNondegenerate φ p z (u z)) h
+
+/-- For a `C¹` map `u`, the energy density of `u` with the perturbation `σ.cylinderKt φ p dt` is
+continuous. -/
+theorem continuous_floerEnergyDensity_cylinderKt (σ : JHSimplex ω n)
+    (φ : P → orderPolytope (Fin n)) (p : P) {u : ℝ × ℝ → M}
+    (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I 1 u) :
+    Continuous (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ p) u) := by
+  rw [cylinderKt_def]
+  exact σ.isNondegenerate.continuous_floerEnergyDensity_zero_left
+    ((σ.contMDiff_flowLineHamiltonian _).of_le (by simp)) hu
 
 /-- **Uniform tameness of a family of Floer data over the simplex.** On a compact manifold `M`,
 for a nondegenerate `ω`, a family `σ` of Floer data over the simplex and a `C¹` map `e : M → F`

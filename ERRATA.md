@@ -71,7 +71,7 @@ Each entry has this form:
 
 ## atlas/linear-symplectic-geometry.md
 
-**Sources not read:** McDuffSalamon2017.
+**Sources not read:** McDuffSalamon2017, RobbinSalamon1993.
 
 ### Circle connection forms are real one-forms
 
@@ -155,11 +155,18 @@ Each entry has this form:
   with a differentiable frame, not a function of a tangent vector of
   $\mathcal{L}(n)$. The milestone's statement, which asks for the frame
   expression and its independence of the frame, is met.
-- **Compared with:** for #16379, the source itself: Theorem 1.1 and its
-  proof, read in the preprint of [RobbinSalamon1993] dated August 1992, the
-  free copy that the plan links under the milestone. For #16533, part (1)
-  was compared with the account of it in the earlier text of this entry,
-  not with the source.
+- **Compared with:** for #16379, the plan's account of Theorem 1.1 under the
+  milestone, and what is generally known of the result. [RobbinSalamon1993]
+  was not read in a copy that counts (`AGENTS.md`). The August 1992
+  preprint that the plan links is posted on a third party's page, not by
+  the authors or the publisher, so it does not count; the account of
+  Theorem 1.1 above was first written from that copy. The published
+  version at the DOI that the plan gives does count, since Elsevier has
+  made it free to read in its open archive since 2013, but it has not been
+  read: the publisher's site refused access when this entry was revised,
+  so the account above has not been checked against it. For #16533,
+  part (1) was compared with the account of it in the earlier text of
+  this entry, not with the source.
 - **Issue:** #16379, #16533.
 
 ### Hörmander index: only its independence of the path
@@ -186,9 +193,17 @@ Each entry has this form:
   the library nor `design/maslov-index.md` defines $s$ as a function of four
   Lagrangians, or proves parts (2) and (3). The milestone's statement is met;
   the rest of Theorem 3.5 is not.
-- **Compared with:** the source itself: Theorem 3.5 and its proof, read in
-  the preprint of [RobbinSalamon1993] dated August 1992, the free copy that
-  the plan links under the milestone.
+- **Compared with:** the plan's account of Theorem 3.5 under the milestone,
+  and what is generally known of the Hörmander index. [RobbinSalamon1993]
+  was not read in a copy that counts (`AGENTS.md`). The August 1992
+  preprint that the plan links is posted on a third party's page, not by
+  the authors or the publisher, so it does not count; the account of the
+  three parts of Theorem 3.5 above was first written from that copy, and
+  the plan's account does not give parts (2) and (3). The published
+  version at the DOI that the plan gives does count, since Elsevier has
+  made it free to read in its open archive since 2013, but it has not been
+  read: the publisher's site refused access when this entry was revised,
+  so the account above has not been checked against it.
 - **Issue:** #16155, #16278.
 
 ### Maslov indices along a splitting are paired with the boundary class
@@ -2142,8 +2157,10 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   forward orbit under the Liouville field of $\lambda'$ does not exist for
   all times. It does not say that this set has full measure. Corollary 4
   uses neither.
-- **Compared with:** [Giroux2017], in arXiv:1803.05929v1 and in the
-  published version at the `url` of `references.bib`.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1; the published
+  version that `references.bib` linked was also read, but it cannot be
+  told to be legally free to read, so it does not count (`AGENTS.md`) and this
+  comparison does not rest on it.
 - **Issue:** #16192, #16242.
 
 ### Giroux's Lemma 12 does not reach the compactification
@@ -2233,9 +2250,10 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   $\phi_1$; it does not claim the Morse property or the equivalence. For
   the Levi-form estimate it uses $F(1+cF)$ with $F=w\phi_1$ in place of
   $(w+c\phi_1)\phi_1$; the two agree to first order along the level.
-- **Compared with:** [Giroux2017], in arXiv:1803.05929v1 and in the
-  published version at the `url` of `references.bib` (pp. 386–387),
-  which have the same text in all three places.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1, for all three
+  slips; the published version that `references.bib` linked was
+  also read, but it cannot be told to be legally free to read, so it does
+  not count (`AGENTS.md`) and this comparison does not rest on it.
 - **Issue:** #14761, #16106.
 
 ### Giroux's Lemma 7 replaced by a correction near the zero set
@@ -2262,8 +2280,10 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   compactification of Proposition 5 is then a truncated completion of a
   sublevel (`design/stein-weinstein.md`, *Giroux's Section A*). The two
   statements are not comparable.
-- **Compared with:** [Giroux2017], in arXiv:1803.05929v1 and in the
-  published version at the `url` of `references.bib`.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1; the published
+  version that `references.bib` linked was also read, but it cannot be
+  told to be legally free to read, so it does not count (`AGENTS.md`) and this
+  comparison does not rest on it.
 - **Issue:** #16192, #16242, #16349.
 
 ### Giroux's Proposition 5 only for zero sets of sections
@@ -2325,33 +2345,36 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
 
 ### Giroux's standard disc bundle in a radial coordinate
 
-- **Kind:** `error`.
-- **Where:** [Giroux2017], Section A, the description of a standard
-  symplectic disc bundle before Corollary 8, in the published version
-  (p. 375), used through Corollary 8 and Corollary 4 for *Stein and
-  Weinstein complements of Donaldson hypersurfaces* in
+- **Kind:** `difference`.
+- **Where:** [Giroux2017], Section A, the standard symplectic disc bundle
+  before Corollary 8, used through Corollary 8 and Corollary 4 for *Stein
+  and Weinstein complements of Donaldson hypersurfaces* in
   `atlas/constructing-symplectic-manifolds.md`.
-- **Error:** the disc bundle is the part $s\le 1$ of the symplectization
-  of the circle bundle $K$, with the form $d(s\alpha)$, with each circle of
-  $K=\{s=1\}$ collapsed to a point, and the published text gives the
-  fibres polar coordinates $(r,\theta)$ in which $1-r$ is the
-  symplectization coordinate $s$. With that smooth structure the form is
-  not smooth at the zero section: on a fibre, where $\alpha$ restricts to
-  $d\theta/2\pi$, it is $-dr\wedge d\theta/2\pi$, that is
-  $-(2\pi r)^{-1}\,dx\wedge dy$ in the coordinates $x+iy=re^{i\theta}$,
-  which is unbounded as $r\to 0$. The fibres still have area $1$. With
-  $1-r^2$ in place of $1-r$ the fibre form is $-dx\wedge dy/\pi$, which
-  is smooth. arXiv:1803.05929v1 has no such sentence.
-- **Fix:** the library's disc bundle is `discBundleOpens` with
-  `modelForm` (`Geometry/Symplectic/Fibration/DiscBundle/Basic.lean`), on
-  the line bundle with its linear fibre coordinate; its primitive off the
-  zero section is `spherePrimitive`, $(r^2/2-c)A$ with $c=(2\pi k)^{-1}$,
-  which is $s$ times $-cA$ for $s=1-\pi k r^2$. Corollary 8,
+- **Difference:** Giroux takes the part $s\le 1$ of the symplectization of
+  the circle bundle $K$, with the form $d(s\alpha)$, and collapses each
+  circle of $K=\{s=1\}$ to a point. arXiv:1803.05929v1 fixes no radial
+  coordinate on the fibres, so it does not say which fibre coordinate goes
+  with $s$ near the zero section. The library fixes one: its disc bundle is
+  `discBundleOpens` with `modelForm`
+  (`Geometry/Symplectic/Fibration/DiscBundle/Basic.lean`), on the line
+  bundle with its linear fibre coordinate; its primitive off the zero
+  section is `spherePrimitive`, $(r^2/2-c)A$ with $c=(2\pi k)^{-1}$, which
+  is $s$ times $-cA$ for $s=1-\pi k r^2$. Corollary 8,
   `PowerBundle.exists_discBundleOpens_diffeomorph_compl_zeroSet`
-  (`Weinstein/Complement/DiscBundle/Basic.lean`), is stated for this
-  disc bundle.
-- **Compared with:** [Giroux2017], in the published version at the `url`
-  of `references.bib` and in arXiv:1803.05929v1.
+  (`Weinstein/Complement/DiscBundle/Basic.lean`), is stated for this disc
+  bundle. A fibre coordinate in which $1-r$ is $s$, for polar coordinates
+  $(r,\theta)$ on the fibre, would not do: on a fibre, where $\alpha$
+  restricts to $d\theta/2\pi$, the form would be $-dr\wedge d\theta/2\pi$,
+  that is $-(2\pi r)^{-1}\,dx\wedge dy$ in the coordinates
+  $x+iy=re^{i\theta}$, which is unbounded as $r\to 0$, while with $1-r^2$
+  in place of $1-r$ the fibre form is $-dx\wedge dy/\pi$, which is smooth.
+  No error is claimed.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1, which fixes no
+  radial coordinate. The published version was read at the `url` that
+  `references.bib` gave, but that copy cannot be told to be legally free
+  to read, so it does not count (`AGENTS.md`): its wording on the fibre
+  coordinate was not read in a copy that counts, and this entry does not
+  rest on it.
 - **Issue:** #16242.
 
 ### Giroux's Theorem 1 is exhausting by compact negative sublevels
@@ -4498,11 +4521,14 @@ Palais1960.
   `IsJOrthogonallyAttached.exists_surround_critical`
   (`Geometry/Manifold/Complex/JConvex/Surround/Basic.lean`) use none of the
   five statements, nor the bound (4.1).
-- **Compared with:** [CieliebakEliashberg2012] itself, in the open-access
-  copy of the published book at https://d-nb.info/1245792601/34; the
+- **Compared with:** [CieliebakEliashberg2012] itself, in the
+  authors' preprint deposited in the Augsburg OPUS repository
+  (urn:nbn:de:bvb:384-opus4-372881) and archived at
+  https://d-nb.info/1245792601/34; the
   bullets on Propositions 4.33 and 4.34 with the authors' version that
   `references.bib` links (page 81 for Lemma 4.26, 84 for Proposition 4.27,
-  89–90 for Propositions 4.33 and 4.34).
+  89–90 for Propositions 4.33 and 4.34, which are also the pages of the
+  deposited preprint).
 - **Issue:** #16145, #16262.
 
 ### Dieudonné's implicit function theorem over a topological parameter, without the derivative
@@ -4530,10 +4556,14 @@ Palais1960.
   on connected neighbourhoods. So neither statement contains the other. The
   continuation to manifolds that the theorem is for (#20671) needs only
   continuity and uniqueness in a ball.
-- **Compared with:** [Dieudonne1960] itself, in the 1969 enlarged and
-  corrected printing (*Treatise on Analysis*, vol. I), where (10.2.1) keeps
-  its number: the Digital Library of India scan on the Internet Archive,
-  item `in.ernet.dli.2015.160723`, page 270.
+- **Compared with:** what is generally known of the implicit function
+  theorem in Banach spaces, which #20670 cites as standard, naming
+  Dieudonné's Chapter X. [Dieudonne1960] was not read in a copy that counts
+  (`AGENTS.md`). The account of (10.2.1) above, its number and the
+  uniqueness on every connected open neighbourhood inside $U_0$ included,
+  was first written from a scan of a later printing of a work still in
+  copyright, whatever the page that hosts it says, so that copy does not
+  count; the account has not been checked against a copy that counts.
 - **Issue:** #20670.
 
 ### Lee's implicit function theorem for a transverse intersection point, over a topological parameter
@@ -4586,11 +4616,13 @@ Palais1960.
   form. `SymplecticGeometry.exists_contMDiffOn_mem_range_continuation_mfderiv`
   (same file) gives the $C^n$ solution together with both forms of its
   derivative at the base point.
-- **Compared with:** [Dieudonne1960], (10.2.1), read as the entry above
-  says. Issues #20729 and #20741 only cite [Lee2013], Theorem C.40, and
+- **Compared with:** for the implicit function theorem in Banach spaces,
+  what is generally known of it; [Dieudonne1960] was not read in a copy
+  that counts, and the entry above says where its account of it came
+  from. Issues #20729 and #20741 only cite [Lee2013], Theorem C.40, and
   [Pardon2016], §9.2, without describing them; the description of Lee's
-  theorem and of its use by Pardon above is from general knowledge. No copy
-  of [Lee2013] or of [Pardon2016] was read for this entry.
+  theorem and of its use by Pardon above is from general knowledge. No
+  copy of [Lee2013] or of [Pardon2016] was read for this entry.
 - **Issue:** #20741; the form for smooth families, #20730; the smooth
   solution, #20945; the derivative formula, #20946; the two together,
   #20659.
@@ -4869,8 +4901,10 @@ Palais1960.
 - **Compared with:** the source itself, `CieliebakEliashberg2012`, in the
   authors' version that `references.bib` links (page 73 for `Q_λ`, 76–77
   for Lemma 4.19 and Remark 4.20, 89 for the proof of Proposition 4.33),
-  and in the open-access copy of the published book at
-  https://d-nb.info/1245792601/34, which has the same text on those pages;
+  and in the authors' preprint deposited in the
+  Augsburg OPUS repository (urn:nbn:de:bvb:384-opus4-372881) and archived
+  at https://d-nb.info/1245792601/34, which has the same text on those
+  pages, under the same page numbers;
   noticed while working on #16146.
 - **Issue:** #16231.
 
@@ -5007,8 +5041,10 @@ Palais1960.
   hypothesis fails. No result of the library uses the lift: row 18f does
   without it.
 - **Compared with:** `CieliebakEliashberg2012`, read in both the authors'
-  free version linked from `references.bib` and the open-access copy of the
-  published book (https://d-nb.info/1245792601/34), which agree here.
+  free version linked from `references.bib` and the authors' preprint
+  deposited in the Augsburg OPUS repository (urn:nbn:de:bvb:384-opus4-372881)
+  and archived at https://d-nb.info/1245792601/34, which agree here; the
+  pages above are those of the deposited preprint.
 - **Issue:** #16147.
 
 ### The local normal form needs forms of the same orientation
@@ -5119,8 +5155,10 @@ Palais1960.
   docstring credits Lemma 4.26, does not follow the book's path either: it
   rescales one shape, `ℓ ψ (r / ℓ)`, with `ψ` from
   `exists_isConvexShapeAt_eq_linear_eq_sqrt`.
-- **Compared with:** [CieliebakEliashberg2012] itself, in the open-access
-  copy of the published book at https://d-nb.info/1245792601/34.
+- **Compared with:** [CieliebakEliashberg2012] itself, in the
+  authors' preprint deposited in the Augsburg OPUS repository
+  (urn:nbn:de:bvb:384-opus4-372881) and archived at
+  https://d-nb.info/1245792601/34.
 - **Issue:** #16145.
 
 ### The proof of Corollary 4.3 loses the tolerance at small scales
@@ -5154,8 +5192,10 @@ Palais1960.
   `IsJOrthogonallyAttached.exists_surround` and
   `IsJOrthogonallyAttached.exists_surround_critical`
   (`Geometry/Manifold/Complex/JConvex/Surround/Basic.lean`) are built on it.
-- **Compared with:** [CieliebakEliashberg2012] itself, in the open-access
-  copy of the published book at https://d-nb.info/1245792601/34.
+- **Compared with:** [CieliebakEliashberg2012] itself, in the
+  authors' preprint deposited in the Augsburg OPUS repository
+  (urn:nbn:de:bvb:384-opus4-372881) and archived at
+  https://d-nb.info/1245792601/34.
 - **Issue:** #16145.
 
 ### The slope and the constant of the Struwe piece in Proposition 4.33
@@ -5265,8 +5305,10 @@ Palais1960.
   it deduces Theorem 8.4 from Theorem 8.5 through Lemma 8.7, a route the
   library does not take.
 - **Compared with:** [CieliebakEliashberg2012] itself, Definition 8.2 and
-  Theorems 8.4 and 8.5 (pp. 156–157), in the open-access copy of the
-  published book (https://d-nb.info/1245792601/34); and, for (P1) and
+  Theorems 8.4 and 8.5 (pp. 156–157), in the authors' preprint
+  deposited in the Augsburg OPUS repository (urn:nbn:de:bvb:384-opus4-372881)
+  and archived at https://d-nb.info/1245792601/34, whose page numbers these
+  are; and, for (P1) and
   (P2), the account in `design/stein-weinstein.md`, *Comparison with `φ`*
   under issue 14d and step 4 of the route of row 14d7.
 - **Issue:** #16144.
@@ -5292,8 +5334,10 @@ Palais1960.
   deformation to the Stein germ that comes before the surrounding; it does
   not join `ψ'` to the germ through J-convex functions.
 - **Compared with:** [CieliebakEliashberg2012] itself, Theorem 8.5
-  (p. 157), in the open-access copy of the published book
-  (https://d-nb.info/1245792601/34).
+  (p. 157), in the authors' preprint
+  deposited in the Augsburg OPUS repository (urn:nbn:de:bvb:384-opus4-372881)
+  and archived at https://d-nb.info/1245792601/34, whose page numbers these
+  are.
 - **Issue:** #16144.
 
 ### The surrounding is not J-orthogonal to a larger totally real submanifold
@@ -5313,8 +5357,10 @@ Palais1960.
   *Cieliebak–Eliashberg's Theorem 8.5 in a relative form* (#16215) records
   the same.
 - **Compared with:** [CieliebakEliashberg2012] itself, Theorems 8.4 and 8.5
-  (pp. 156–157), in the open-access copy of the published book
-  (https://d-nb.info/1245792601/34).
+  (pp. 156–157), in the authors' preprint
+  deposited in the Augsburg OPUS repository (urn:nbn:de:bvb:384-opus4-372881)
+  and archived at https://d-nb.info/1245792601/34, whose page numbers these
+  are.
 - **Issue:** #16144.
 
 ### The surrounding keeps the critical point and its stable disc only in part (Theorem 8.5 (b))
@@ -5339,8 +5385,10 @@ Palais1960.
   structure, of each critical point `q` with `ψ' q ≤ c₀` lies in the open set where
   the structure is unchanged.
 - **Compared with:** [CieliebakEliashberg2012] itself, Theorem 8.5
-  (p. 157), in the open-access copy of the published book
-  (https://d-nb.info/1245792601/34).
+  (p. 157), in the authors' preprint
+  deposited in the Augsburg OPUS repository (urn:nbn:de:bvb:384-opus4-372881)
+  and archived at https://d-nb.info/1245792601/34, whose page numbers these
+  are.
 - **Issue:** #16144.
 
 ### The surrounding of Theorem 8.5 starts from a germ and agrees with it in part
@@ -5374,6 +5422,8 @@ Palais1960.
   that compact set, nothing ties `ψ'` to `φ` or `φ'` beyond the lower
   bound `a₂ ≤ ψ'` wherever `a₂ ≤ φ`.
 - **Compared with:** [CieliebakEliashberg2012] itself, Theorem 8.5
-  (p. 157), in the open-access copy of the published book
-  (https://d-nb.info/1245792601/34).
+  (p. 157), in the authors' preprint
+  deposited in the Augsburg OPUS repository (urn:nbn:de:bvb:384-opus4-372881)
+  and archived at https://d-nb.info/1245792601/34, whose page numbers these
+  are.
 - **Issue:** #16144.

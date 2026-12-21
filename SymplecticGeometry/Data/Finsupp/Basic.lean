@@ -8,7 +8,7 @@ module
 public import Mathlib.Data.Finsupp.Basic
 
 /-!
-# Filtering a pushforward of a finitely supported function
+# Pushforwards of finitely supported functions
 
 Supplements to `Mathlib/Data/Finsupp/Basic.lean`.
 
@@ -16,6 +16,8 @@ Supplements to `Mathlib/Data/Finsupp/Basic.lean`.
 
 * `Finsupp.filter_mapDomain`: filtering the pushforward `Finsupp.mapDomain f g` by a predicate `p`
   is the pushforward of `g` filtered by `p ∘ f`.
+* `Finsupp.domCongr_finsetCongr`: renaming a function on finite sets along the equivalence
+  `Equiv.finsetCongr e` is the pushforward along the image map `Finset.map e.toEmbedding`.
 -/
 
 public section
@@ -36,6 +38,14 @@ theorem filter_mapDomain (f : α → β) (g : α →₀ M) (p : β → Prop) [De
     by_cases h : p (f a)
     · rw [filter_single_of_pos _ h, filter_single_of_pos (fun a ↦ p (f a)) h, mapDomain_single]
     · rw [filter_single_of_neg _ h, filter_single_of_neg (fun a ↦ p (f a)) h, mapDomain_zero]
+
+/-- Renaming a finitely supported function on the finite sets of `α` along the equivalence
+`Equiv.finsetCongr e` that an equivalence `e : α ≃ β` induces is its pushforward along the image
+map `Finset.map e.toEmbedding`. -/
+theorem domCongr_finsetCongr (e : α ≃ β) (x : Finset α →₀ M) :
+    Finsupp.domCongr (Equiv.finsetCongr e) x = mapDomain (Finset.map e.toEmbedding) x := by
+  rw [Finsupp.domCongr_apply, equivMapDomain_eq_mapDomain]
+  exact congrArg (mapDomain · x) (funext e.finsetCongr_apply)
 
 end Finsupp
 
