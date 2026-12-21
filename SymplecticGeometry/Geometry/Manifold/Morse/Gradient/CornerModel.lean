@@ -104,7 +104,10 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
   parameter `0`.
 * `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_boxPieces`: the pieces of one box that
   end on its exit disc, chosen continuously in its parameter and along a continuous family of
-  entrance discs, read on `M`.
+  entrance discs, read on `M`, and
+  `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_boxPieces_univ`: the pieces of one box
+  with free exit, chosen continuously in its parameter, the entrance disc and the exit point,
+  and all of them for a positive parameter.
 
 ## References
 
@@ -841,6 +844,108 @@ theorem exists_continuousOn_mem_boxPieces {j : ℕ}
     rw [D.boxPieces_of_pos hτ0]
     exact D.mem_segmentPieces_exitGraph.2 ⟨F (τ, p), mem_boxGluingPairs.2
       ⟨_, rfl, w, hw, hseg, z, hz, heq, hF⟩, rfl⟩
+
+/-- **The pieces of one box with free exit, continuously in the box parameter, the entrance disc
+and the exit point.** Let `γ' p`, for `p` in a set `A` of a topological space, be entrance discs
+of box `j` as in `BoxChainData.exists_continuousOn_mem_boxPieces`, and let `D.Φ j` and the chart
+of box `j` satisfy the hypotheses there; no exit disc is needed. Then there are `T ≥ 0` and maps
+`F` and `h`, continuous on `[0, e ^ (-T)] × A × closedBall 0 (D.r j)`, such that `F (τ, p, v)` is
+a piece of box `j` with parameter `τ` along `γ' p` with free exit (`BoxChainData.boxPieces` for
+`univ`), whose exit point is read from `(h p τ v, v)`, with `h p 0 v = 0`: for `τ = 0` it is the
+broken pair read from `(γ' p 0, 0)` and `(0, v)`. For `0 < τ ≤ e ^ (-T)`, every piece of box `j`
+with parameter `τ` along `γ' p` with free exit is `F (τ, p, v)` for some `v`: the exit points
+of these pieces are read from the graph of `h p τ` over the ball of radius `D.r j` of the
+unstable factor.
+
+This is the one-box gluing parametrization
+`SymplecticGeometry.exists_continuousOn_flow_mem_box_and_flow_mem_graph` for the family of exit
+discs `fun _ ↦ v`, constant graphs over the whole stable factor of the box, parametrized by
+`(p, v)` and read on `M` through the box chart; the uniqueness is
+`SymplecticGeometry.eq_of_flow_eq_of_flow_eq` for these discs. -/
+theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
+    (hread : MapsTo (D.B j).addL
+      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
+      (D.B j).q.target)
+    (hΦ : IsBoxSemiflow (D.Φ j) (D.r j))
+    (hΦc : ContinuousOn (fun q : ℝ × ((D.B j).stable × (D.B j).unstable) ↦ D.Φ j q.1 q.2)
+      (Icc 0 1 ×ˢ (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
+        closedBall (0 : (D.B j).unstable) (D.r j))))
+    {S : ℝ≥0} (hΦs : FlowBoxEstimates (D.Φ j) (D.r j) S)
+    {k ε : ℝ≥0} {L : (D.B j).unstable ≃L[ℝ] (D.B j).unstable}
+    (hΦ₁ : SlabBoxEstimates (D.Φ j 1) (D.r j) k ε L)
+    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
+    (hmS : m + ε * (1 + S) ≤ ‖(L.symm : (D.B j).unstable →L[ℝ] (D.B j).unstable)‖₊⁻¹)
+    (hS : k * S + ε ≤ m * S) (hρ₀ : 0 < D.ρ₀ j) (hρ₀r : D.ρ₀ j ≤ D.r j)
+    {X : Type*} [TopologicalSpace X] {A : Set X} {γ' : X → (D.B j).unstable → (D.B j).stable}
+    (hγ : ∀ p ∈ A, LipschitzOnWith S (γ' p) (closedBall 0 (D.ρ₀ j)))
+    (hγr : ∀ p ∈ A, MapsTo (γ' p) (closedBall 0 (D.ρ₀ j)) (closedBall 0 (D.r j)))
+    (hγc : ∀ w ∈ closedBall (0 : (D.B j).unstable) (D.ρ₀ j), ContinuousOn (fun p ↦ γ' p w) A) :
+    ∃ T : ℝ, 0 ≤ T ∧ ∃ (F : ℝ × X × (D.B j).unstable → M × M)
+      (h : X → ℝ → (D.B j).unstable → (D.B j).stable),
+      ContinuousOn F (Icc 0 (Real.exp (-T)) ×ˢ A ×ˢ closedBall 0 (D.r j)) ∧
+      ContinuousOn (fun q : ℝ × X × (D.B j).unstable ↦ h q.2.1 q.1 q.2.2)
+        (Icc 0 (Real.exp (-T)) ×ˢ A ×ˢ closedBall 0 (D.r j)) ∧
+      (∀ τ ∈ Icc 0 (Real.exp (-T)), ∀ p ∈ A, ∀ v ∈ closedBall (0 : (D.B j).unstable) (D.r j),
+        F (τ, p, v) ∈ D.boxPieces j (γ' p) univ τ ∧
+          (F (τ, p, v)).2 = (D.B j).read (h p τ v, v)) ∧
+      (∀ p ∈ A, ∀ v ∈ closedBall (0 : (D.B j).unstable) (D.r j), h p 0 v = 0) ∧
+      ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A, ∀ q ∈ D.boxPieces j (γ' p) univ τ,
+        ∃ v ∈ closedBall (0 : (D.B j).unstable) (D.r j), q = F (τ, p, v) := by
+  set box := closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j)
+  have hr : 0 < D.r j := hρ₀.trans_le hρ₀r
+  -- The exit disc of the member `(p, v)` is the constant graph `fun _ ↦ v`, over the whole
+  -- stable factor of the box.
+  obtain ⟨T, hT, F, hFc, hFs, hF0⟩ := exists_continuousOn_flow_mem_box_and_flow_mem_graph hΦ hΦc
+    hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r (S' := 0) (by simp) hr (A := A ×ˢ closedBall 0 (D.r j))
+    (g := fun p ↦ γ' p.1) (h := fun p _ ↦ p.2) (fun p hp ↦ hγ p.1 hp.1)
+    (fun p hp ↦ hγr p.1 hp.1) (fun p _ ↦ (LipschitzWith.const p.2).lipschitzOnWith)
+    (fun _ hp _ _ ↦ hp.2) (fun w hw ↦ (hγc w hw).comp continuousOn_fst fun _ hp ↦ hp.1)
+    (fun _ _ ↦ continuousOn_snd)
+  have hT1 : Real.exp (-T) ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 hT)
+  have hlog : ∀ τ ∈ Ioc 0 (Real.exp (-T)), 0 ≤ -Real.log τ := fun τ hτ ↦
+    neg_nonneg.2 (Real.log_nonpos hτ.1.le (hτ.2.trans hT1))
+  set I := Icc 0 (Real.exp (-T)) ×ˢ A ×ˢ closedBall (0 : (D.B j).unstable) (D.r j)
+  -- Both points of `F (τ, p, v)` lie in the box, and its exit point is `(z, v)` for some `z`.
+  have hbox : ∀ q ∈ I, (F q).1 ∈ box ∧ (F q).2 ∈ box ∧ (F q).2.2 = q.2.2 := by
+    rintro ⟨τ, p, v⟩ ⟨hτ, hp, hv⟩
+    rcases hτ.1.eq_or_lt with rfl | hτ0
+    · rw [hF0 (p, v) ⟨hp, hv⟩]
+      exact ⟨⟨hγr p hp (mem_closedBall_self hρ₀.le), mem_closedBall_self (hρ₀.le.trans hρ₀r)⟩,
+        ⟨mem_closedBall_self hr.le, hv⟩, rfl⟩
+    · obtain ⟨w, hw, hseg, z, -, heq, hF⟩ := hFs τ ⟨hτ0, hτ.2⟩ (p, v) ⟨hp, hv⟩
+      rw [hF]
+      refine ⟨⟨hγr p hp hw, closedBall_subset_closedBall hρ₀r hw⟩, ?_, rfl⟩
+      rw [← heq]
+      exact hseg _ ⟨hlog τ ⟨hτ0, hτ.2⟩, le_rfl⟩
+  have hrc : ContinuousOn (D.B j).read box := (D.B j).continuousOn_read hread
+  set F' : ℝ × X × (D.B j).unstable → M × M :=
+    fun q ↦ ((D.B j).read (F q).1, (D.B j).read (F q).2)
+  refine ⟨T, hT, F', fun p τ v ↦ (F (τ, p, v)).2.1,
+    (hrc.comp (continuous_fst.comp_continuousOn hFc) fun q hq ↦ (hbox q hq).1).prodMk
+      (hrc.comp (continuous_snd.comp_continuousOn hFc) fun q hq ↦ (hbox q hq).2.1),
+    (continuous_fst.comp continuous_snd).comp_continuousOn hFc,
+    fun τ hτ p hp v hv ↦ ⟨?_, ?_⟩, fun p hp v hv ↦ by simp only [hF0 (p, v) ⟨hp, hv⟩],
+    fun τ hτ p hp q hq ↦ ?_⟩
+  · rcases hτ.1.eq_or_lt with rfl | hτ0
+    · rw [D.boxPieces_of_nonpos le_rfl]
+      exact ⟨v, hv, mem_univ _, by simp only [F', hF0 (p, v) ⟨hp, hv⟩]⟩
+    · obtain ⟨w, hw, hseg, z, -, heq, hF⟩ := hFs τ ⟨hτ0, hτ.2⟩ (p, v) ⟨hp, hv⟩
+      rw [D.boxPieces_of_pos hτ0]
+      exact ⟨w, hw, hseg, mem_univ _, by simp only [F', hF, heq]⟩
+  · have h2 := (hbox (τ, p, v) ⟨hτ, hp, hv⟩).2.2
+    exact congrArg (D.B j).read (Prod.ext rfl h2)
+  · -- The piece is the one of `F` for its own exit coordinate, by uniqueness of the orbit
+    -- segment from the entrance disc `γ' p` to the exit disc `fun _ ↦ v`.
+    rw [D.boxPieces_of_pos hτ.1] at hq
+    obtain ⟨w, hw, hseg, -, rfl⟩ := hq
+    have hy := hseg _ ⟨hlog τ hτ, le_rfl⟩
+    obtain ⟨w', hw', hseg', z, hz, heq, hF⟩ := hFs τ hτ (p, _) ⟨hp, hy.2⟩
+    have hww : w' = w := eq_of_flow_eq_of_flow_eq hΦ hΦs.flowConeEstimates (S' := 0) (by simp)
+      (closedBall_subset_closedBall hρ₀r) (hγ p hp) (hγr p hp)
+      (LipschitzWith.const (D.Φ j (-Real.log τ) (γ' p w, w)).2).lipschitzOnWith
+      (hlog τ hτ) hw' hw hseg' hseg hz hy.1 heq rfl
+    subst hww
+    exact ⟨_, hy.2, by simp only [F', hF, ← heq]⟩
 
 end BoxChainData
 
