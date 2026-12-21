@@ -80,6 +80,11 @@ cofinal among those of `x` in `X`.
   `U → X → Y`, by uniqueness of left adjoints, with its action on images of sections under the
   units
   (`pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app`).
+* `TopologicalSpace.Opens.pullbackInclusionIsoSheafRestrict`: the pullback along the inclusion of
+  an open `V ⊆ Y` is restriction to `V`.
+* `TopologicalSpace.Opens.pullbackCompSheafRestrictIsoRestrictPreimage`: for a continuous map
+  `f : X ⟶ Y` and an open `V ⊆ Y`, the pullback along `f` followed by restriction to `f⁻¹(V)` is
+  isomorphic to restriction to `V` followed by the pullback along `f⁻¹(V) → V`.
 * `TopologicalSpace.Opens.constantSheafCompSheafRestrictIso`: restricting a constant sheaf on `X`
   to `U` gives the constant sheaf on `U` with the same value, naturally in the value.
 * `TopologicalSpace.Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map`: a morphism of sheaves
@@ -134,7 +139,8 @@ The proof of `IsLocallyConstantIn.pullback` adapts that of Tau Ceti's
 `CategoryTheory.Sheaf.IsLocallyConstantIn.smallEtalePullback`, with the preimage `f⁻¹(V)` of an
 open `V` of `Y` in place of the fibre product of an étale `V ⟶ Y` with `f`. On `f⁻¹(V)`, the
 restriction of `f^* F` is the pullback along `f⁻¹(V) → V` of the restriction of `F` to `V`, by
-`pullbackCompSheafRestrictIso` and Tau Ceti's `CategoryTheory.Functor.sheafPullbackComp'`, and
+`pullbackCompSheafRestrictIsoRestrictPreimage`, which is built from `pullbackCompSheafRestrictIso`
+and Tau Ceti's `CategoryTheory.Functor.sheafPullbackComp'`, and
 the pullback of a constant sheaf is constant by Tau Ceti's
 `CategoryTheory.Functor.sheafPullbackConstantSheafIso`.
 
@@ -572,6 +578,31 @@ theorem pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app
   exact congrArg (· ≫ _)
     (sheafRestrictPushforwardAdjunction_unit_app_hom_app U _ ((Opens.map f).obj V)).symm
 
+variable (C) in
+/-- For an open `V ⊆ Y`, pulling a sheaf back along the inclusion `V → Y` is the same as
+restricting it to `V`, naturally in the sheaf. -/
+noncomputable def pullbackInclusionIsoSheafRestrict (V : Opens Y) :
+    TopCat.Sheaf.pullback C V.inclusion' ≅ V.sheafRestrict :=
+  (V.pullbackCompSheafRestrictIso C (𝟙 Y) (Category.comp_id _)).symm ≪≫
+    Functor.isoWhiskerRight (Functor.sheafPullbackId' (Opens.mapId Y) C _) _
+
+variable (C) in
+/-- For a continuous map `f : X ⟶ Y` and an open `V ⊆ Y`, pulling a sheaf back along `f` and
+restricting it to `f⁻¹(V)` is the same as restricting it to `V` and pulling it back along the
+restriction `f⁻¹(V) → V` of `f`, naturally in the sheaf. This is the counterpart for pullbacks of
+`pushforwardCompSheafRestrictIsoRestrictPreimage`. -/
+noncomputable def pullbackCompSheafRestrictIsoRestrictPreimage (V : Opens Y) :
+    TopCat.Sheaf.pullback C f ⋙ ((Opens.map f).obj V).sheafRestrict ≅
+      V.sheafRestrict ⋙ TopCat.Sheaf.pullback C (TopCat.ofHom (f.hom.restrictPreimage V) :
+        TopCat.of ((Opens.map f).obj V) ⟶ TopCat.of V) :=
+  -- both maps send a point `x` of `f⁻¹(V)` to `f x`
+  ((Opens.map f).obj V).pullbackCompSheafRestrictIso C f
+      (g := TopCat.ofHom (f.hom.restrictPreimage V) ≫ V.inclusion') rfl ≪≫
+    (Functor.sheafPullbackComp' (Opens.mapComp _ V.inclusion').symm C
+      (Opens.grothendieckTopology Y) (Opens.grothendieckTopology ((Opens.toTopCat Y).obj V))
+      (Opens.grothendieckTopology (TopCat.of ((Opens.map f).obj V)))).symm ≪≫
+    Functor.isoWhiskerRight (pullbackInclusionIsoSheafRestrict C V) _
+
 end Pullback
 
 section Stalks
@@ -812,24 +843,10 @@ theorem IsLocallyConstantIn.pullback {P : ObjectProperty C} {F : Y.Sheaf C}
   rw [isLocallyConstantIn_opensGrothendieckTopology_iff] at hF ⊢
   intro x
   obtain ⟨V, hx, M, hM, ⟨e⟩⟩ := hF (f x)
-  let U := (Opens.map f).obj V
-  let fV : TopCat.of U ⟶ (Opens.toTopCat Y).obj V := TopCat.ofHom (f.hom.restrictPreimage V)
-  -- both maps send a point `x` of `f⁻¹(V)` to `f x`
-  have hg : U.inclusion' ≫ f = fV ≫ V.inclusion' := rfl
-  -- pulling back along the inclusion of `V` is restricting to `V`
-  let r : TopCat.Sheaf.pullback C V.inclusion' ≅ V.sheafRestrict :=
-    (V.pullbackCompSheafRestrictIso C (𝟙 Y) (Category.comp_id _)).symm ≪≫
-      Functor.isoWhiskerRight (Functor.sheafPullbackId' (Opens.mapId Y) C _) _
-  let c := Functor.sheafPullbackComp' (Opens.mapComp fV V.inclusion').symm C
-    (Opens.grothendieckTopology Y) (Opens.grothendieckTopology ((Opens.toTopCat Y).obj V))
-    (Opens.grothendieckTopology (TopCat.of U))
-  -- restricting `f^* G` to `f⁻¹(V)` is pulling back the restriction of `G` to `V` along `fV`
-  let s (G : Y.Sheaf C) : U.sheafRestrict.obj ((TopCat.Sheaf.pullback C f).obj G) ≅
-      (TopCat.Sheaf.pullback C fV).obj (V.sheafRestrict.obj G) :=
-    (U.pullbackCompSheafRestrictIso C f hg).app G ≪≫ (c.app G).symm ≪≫
-      (TopCat.Sheaf.pullback C fV).mapIso (r.app G)
-  exact ⟨U, hx, M, hM, ⟨s F ≪≫ (TopCat.Sheaf.pullback C fV).mapIso e ≪≫ (s _).symm ≪≫
-    U.sheafRestrict.mapIso ((Opens.map f).sheafPullbackConstantSheafIso C _ _ M)⟩⟩
+  let s := Opens.pullbackCompSheafRestrictIsoRestrictPreimage C f V
+  exact ⟨(Opens.map f).obj V, hx, M, hM, ⟨s.app F ≪≫ (TopCat.Sheaf.pullback C _).mapIso e ≪≫
+    (s.app _).symm ≪≫ ((Opens.map f).obj V).sheafRestrict.mapIso
+      ((Opens.map f).sheafPullbackConstantSheafIso C _ _ M)⟩⟩
 
 end Pullback
 
