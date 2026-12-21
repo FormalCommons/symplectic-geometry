@@ -259,6 +259,11 @@ theorem contMDiff_uncurry_vertexH (σ : JHSimplex ω n) (i : Fin (n + 1)) :
   (σ.contMDiff_H le_rfl (g := fun _ ↦ simplexVertexPt n i) contMDiff_const contMDiff_fst
     contMDiff_snd).congr fun _ ↦ by rw [Function.uncurry_def, vertexH_def]
 
+/-- The Hamiltonian of a family at a vertex is smooth on `M` at each time. -/
+theorem contMDiff_vertexH (σ : JHSimplex ω n) (i : Fin (n + 1)) (t : ℝ) :
+    ContMDiff I 𝓘(ℝ) (⊤ : ℕ∞) (σ.vertexH i t) :=
+  (σ.contMDiff_uncurry_vertexH i).comp (contMDiff_const.prodMk contMDiff_id)
+
 /-- The Hamiltonian vector fields `X_{H_t}` of a family at a vertex, with the sign convention of
 `JHSimplex`, are smooth jointly in the time and the point of `M`. -/
 theorem contMDiff_hamiltonianVectorField_neg_vertexH (σ : JHSimplex ω n) (i : Fin (n + 1)) :
