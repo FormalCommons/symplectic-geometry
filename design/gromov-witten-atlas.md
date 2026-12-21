@@ -834,9 +834,9 @@ The perturbation term of a thickened map and the regular locus. Imports
   `Regular/MovingPullback.lean`, and `ThickenedMap.regPerturbation` and
   its two terms, as `Perturbation`s (*Moving marks*): the frozen term in
   `Regular/Basic.lean`, the mark term and `regPerturbation` in
-  `Regular/MarkTerm.lean`. `ThickenedMap.sectionDeriv_movingPullback_eq`
+  `Regular/MarkTerm/Basic.lean`. `ThickenedMap.sectionDeriv_movingPullback_eq`
   is in `Regular/RegPerturbationDeriv.lean`, which imports
-  `Regular/MarkTerm.lean`.
+  `Regular/MarkTerm/Basic.lean`.
 - `regLocus I`: trivial automorphism group and `IsRegularAt` for
   `regPerturbation x w`, for some unfoldings `w`, with `J := Jfam p`
   (Definition 9.2.5); `mem_regLocus_iff_forall`, `act_mem_regLocus`.
@@ -1179,7 +1179,7 @@ In order; each names what it waits for.
     for 6 and 6a.
 6c. `Thickening/Regular/MovingPullback.lean`: following the marks along a
     smooth family, with the first-order motion in
-    `Thickening/Regular/MarkTerm.lean`;
+    `Thickening/Regular/MarkTerm/Basic.lean`;
     `Thickening/Regular/RegPerturbationDeriv.lean`:
     `sectionDeriv_movingPullback_eq`.
     Waits for 6b.
