@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 
@@ -39,11 +38,11 @@ and `A` are continuous and `B` is differentiable at `x`.
   vanishes at a common zero of `A` and `B`.
 * `SymplecticGeometry.fderiv_fderiv_bilin_apply_of_eq_zero`: the second derivative of
   `y ↦ c y (A y) (B y)` at a common zero of `A` and `B`.
-* `SymplecticGeometry.HasDerivAt.linearMap_apply_of_eq_zero`: a family `L t` of linear maps on a
+* `SymplecticGeometry.hasDerivAt_linearMap_apply_of_eq_zero`: a family `L t` of linear maps on a
   finite-dimensional space with `L x = 0`, applied to a family `e t` that is only continuous at
-  `x`, has derivative `L' (e x)` at `x`, where `L'` is the derivative of `L` on each vector. It
-  expands `e t` in a basis and applies Tau Ceti's `HasFDerivWithinAt.clm_apply_of_eq_zero` to
-  each coordinate.
+  `x`, has derivative `L' (e x)` at `x`, where `L'` is the derivative of `L` on each vector. Tau
+  Ceti's `TauCeti.hasDerivAt_clm_apply` turns the derivatives on each vector into one of the
+  family of maps, and `HasFDerivWithinAt.clm_apply_of_eq_zero` then applies it to `e t`.
 -/
 
 public section
@@ -131,28 +130,17 @@ end Bilin
 derivative `L' f` at `x` for every vector `f`, and let `e` be continuous at `x`. Then
 `t ↦ L t (e t)` has derivative `L' (e x)` at `x`: the motion of `e` does not enter, since it is
 multiplied by `L x = 0`. -/
-theorem HasDerivAt.linearMap_apply_of_eq_zero [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
+theorem hasDerivAt_linearMap_apply_of_eq_zero [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
     {L : 𝕜 → E →ₗ[𝕜] G} {L' : E →ₗ[𝕜] G} {e : 𝕜 → E} {x : 𝕜}
     (hL : ∀ f, HasDerivAt (fun t ↦ L t f) (L' f) x) (hL0 : L x = 0) (he : ContinuousAt e x) :
     HasDerivAt (fun t ↦ L t (e t)) (L' (e x)) x := by
-  set b := Module.finBasis 𝕜 E
-  have hsum : HasDerivAt (fun t ↦ ∑ j, b.repr (e t) j • L t (b j))
-      (∑ j, b.repr (e x) j • L' (b j)) x := by
-    refine HasDerivAt.fun_sum fun j _ ↦ ?_
-    have hc : ContinuousAt (fun t ↦ b.repr (e t) j • ContinuousLinearMap.id 𝕜 G) x :=
-      ((LinearMap.continuous_of_finiteDimensional (b.coord j)).continuousAt.comp he).smul
-        continuousAt_const
-    have h := (hL (b j)).hasFDerivAt.hasFDerivWithinAt (s := Set.univ).clm_apply_of_eq_zero
-      hc.continuousWithinAt (by simp [hL0])
-    simpa using (h.hasFDerivAt Filter.univ_mem).hasDerivAt
-  have heq : (fun t ↦ L t (e t)) = fun t ↦ ∑ j, b.repr (e t) j • L t (b j) := by
-    funext t
-    conv_lhs => rw [← b.sum_repr (e t)]
-    simp only [map_sum, map_smul]
-  rw [heq]
-  convert hsum using 1
-  conv_lhs => rw [← b.sum_repr (e x)]
-  simp only [map_sum, map_smul]
+  have hd : HasDerivAt (fun t ↦ LinearMap.toContinuousLinearMap (L t))
+      (LinearMap.toContinuousLinearMap L') x := TauCeti.hasDerivAt_clm_apply.2 hL
+  have h := hd.hasFDerivAt.hasFDerivWithinAt (s := Set.univ).clm_apply_of_eq_zero
+    (c := fun t ↦ ContinuousLinearMap.apply 𝕜 G (e t))
+    ((ContinuousLinearMap.apply 𝕜 G).continuous.continuousAt.comp he).continuousWithinAt
+    (by simp [hL0])
+  simpa using (h.hasFDerivAt Filter.univ_mem).hasDerivAt
 
 end SymplecticGeometry
 
