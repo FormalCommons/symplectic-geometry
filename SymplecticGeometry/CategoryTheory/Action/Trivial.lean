@@ -63,8 +63,12 @@ lemma trivialFunctor_obj (X : V) : (trivialFunctor V G).obj X = trivial G X := (
 -- Not `@[simp]`: `simp` proves it by `trivialFunctor_obj` and `Action.trivial_V`.
 lemma trivialFunctor_obj_V (X : V) : ((trivialFunctor V G).obj X).V = X := (rfl)
 
-/-- Every element of `G` acts on `(trivialFunctor V G).obj X` as the identity. -/
+/-- The action of `G` on `(trivialFunctor V G).obj X` is trivial: it is the constant map `1`. -/
 @[simp]
+lemma trivialFunctor_obj_ρ (X : V) : ((trivialFunctor V G).obj X).ρ = 1 := (rfl)
+
+/-- Every element of `G` acts on `(trivialFunctor V G).obj X` as the identity. -/
+-- Not `@[simp]`: `simp` proves it by `trivialFunctor_obj_ρ`.
 lemma trivialFunctor_obj_ρ_apply (X : V) (g : G) : ((trivialFunctor V G).obj X).ρ g = 1 := (rfl)
 
 @[simp]
