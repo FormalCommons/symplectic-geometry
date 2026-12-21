@@ -112,7 +112,8 @@ theorem eventually_forall_mem_unstable (hc : c ∈ criticalPoints 𝓘(ℝ, E) f
   exact hv t ht (B.mem_unstable_iff.1 hvu)
 
 /-- **A map that agrees with the flow in a box chart keeps the unstable axis.** Let `B` be a box
-chart at a critical point `c` and `K` a compact set of times. There is `r₀ > 0` such that for every `r ≤ r₀`, every `s ∈ K` and every
+chart at a critical point `c` and `K` a compact set of times. There is `r₀ > 0` such that for
+every `r ≤ r₀`, every `s ∈ K` and every
 `F : B.stable × B.unstable → B.stable × B.unstable` that agrees on the box of radius `r` with the
 time-`s` map of the negative gradient flow `φ` read in the chart,
 `B.addL (F p) = B.q (φ s (B.read p))`, the map `F` sends the points `(0, y)` of that box into the
