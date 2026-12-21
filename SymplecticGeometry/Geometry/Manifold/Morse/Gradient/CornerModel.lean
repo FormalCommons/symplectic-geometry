@@ -717,6 +717,20 @@ theorem boxPieces_of_nonpos {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable
       q = ((D.B j).read (γ' 0, 0), (D.B j).read (0, y))} :=
   ite_eq_right hτ.not_gt
 
+/-- The pieces of box `k` with a parameter do not depend on the entrance radius `ρ₀ j` of another
+box `j ≠ k`. -/
+theorem boxPieces_update_ρ₀_of_ne {j k : ℕ} (hkj : k ≠ j) (ρ : ℝ)
+    (γ' : (D.B k).unstable → (D.B k).stable) (X : Set ((D.B k).stable × (D.B k).unstable))
+    (τ : ℝ) :
+    ({ D with ρ₀ := Function.update D.ρ₀ j ρ } : BoxChainData g hf).boxPieces k γ' X τ =
+      D.boxPieces k γ' X τ := by
+  rcases lt_or_ge 0 τ with hτ | hτ
+  · rw [boxPieces_of_pos _ hτ, D.boxPieces_of_pos hτ, segmentPieces_def, segmentPieces_def]
+    -- reduce the field `ρ₀` of the updated structure to `Function.update D.ρ₀ j ρ`
+    dsimp only
+    rw [Function.update_of_ne hkj]
+  · rw [boxPieces_of_nonpos _ hτ, D.boxPieces_of_nonpos hτ]
+
 /-- The pieces of a box with a parameter are monotone in the set of exits. -/
 theorem boxPieces_mono {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable}
     {X Y : Set ((D.B j).stable × (D.B j).unstable)} (hXY : X ⊆ Y) (τ : ℝ) :
@@ -762,12 +776,9 @@ theorem paramChains_update_ρ₀ {I : Set ℝ} {j : ℕ} (ρ : ℝ) :
         D.paramChains Γ I k
   | 0, _ => rfl
   | k + 1, hk => by
-    have hρ : Function.update D.ρ₀ j ρ k = D.ρ₀ k := Function.update_of_ne (by omega) _ _
-    have hb : ∀ γ' s, ({ D with ρ₀ := Function.update D.ρ₀ j ρ } : BoxChainData g hf).boxPieces k
-        γ' univ s = D.boxPieces k γ' univ s := fun γ' s ↦ by
-      simp only [boxPieces, segmentPieces_def, hρ]
     ext x
-    rw [mem_pieceChains_succ, mem_pieceChains_succ, hb]
+    rw [mem_pieceChains_succ, mem_pieceChains_succ,
+      boxPieces_update_ρ₀_of_ne (D := D) (by omega : k ≠ j)]
     exact and_congr (Set.ext_iff.1 (paramChains_update_ρ₀ ρ (k := k) (by omega)) _) Iff.rfl
 
 variable (Γ) in
