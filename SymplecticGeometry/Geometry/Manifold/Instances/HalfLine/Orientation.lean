@@ -21,31 +21,28 @@ orientation `TauCeti.Manifold.Orientation.real`. This file shows that the coordi
 preserves orientation at every point, the boundary point `0` included: its derivative is the
 projection `EuclideanSpace.proj 0`, which sends the standard basis vector of `ℝ¹` to `1`.
 
-It also orients the open initial segment `[0, ε)` of the half-line, Tau Ceti's
-`TauCeti.EuclideanHalfSpace.normalIioOpens ε`, by restricting this orientation, and shows that
-the coordinate preserves orientation there too, and on the interior of `[0, ε)`, as Tau Ceti's
-charted interior, oriented by the orientation that this one induces there
+The open initial segment `[0, 1)` of the half-line, Tau Ceti's
+`TauCeti.EuclideanHalfSpace.normalIioOpens 1`, carries Tau Ceti's standard orientation
+`TauCeti.normalIioOrientation`, the restriction of this one. The file shows that the coordinate
+preserves orientation there too, and on the interior of `[0, 1)`, as Tau Ceti's charted interior,
+oriented by the orientation that `TauCeti.normalIioOrientation` induces there
 (`TauCeti.Manifold.Orientation.interior`).
 
 ## Main definitions
 
 * `SymplecticGeometry.EuclideanHalfSpace.halfLineOrientation`: the standard orientation of the
   one-dimensional half-space model.
-* `SymplecticGeometry.EuclideanHalfSpace.normalIioOpensOrientation`: the standard orientation of the
-  initial segment `[0, ε)` of the one-dimensional half-space model.
 
 ## Main results
 
-* `SymplecticGeometry.EuclideanHalfSpace.normalIioOpensOrientation_one`: at `ε = 1`, the
-  orientation of `[0, ε)` is Tau Ceti's standard orientation `TauCeti.normalIioOrientation` of
-  the depth parameter of a collar.
 * `SymplecticGeometry.EuclideanHalfSpace.isOrientationPreservingAt_val_zero`: the coordinate of
   the half-line preserves orientation, to the standard orientation of `ℝ`.
 * `SymplecticGeometry.EuclideanHalfSpace.isOrientationPreservingAt_normalIioOpens_val_zero`: the
-  coordinate `t ↦ t 0` of `[0, ε)` preserves orientation, to the standard orientation of `ℝ`, by
-  restricting `SymplecticGeometry.EuclideanHalfSpace.isOrientationPreservingAt_val_zero`.
+  coordinate `t ↦ t 0` of `[0, 1)` preserves orientation, from `TauCeti.normalIioOrientation` to
+  the standard orientation of `ℝ`, by restricting
+  `SymplecticGeometry.EuclideanHalfSpace.isOrientationPreservingAt_val_zero`.
 * `SymplecticGeometry.EuclideanHalfSpace.isOrientationPreservingAt_interior_normalIioOpens_val_zero`
-  : the same on the interior of `[0, ε)`.
+  : the same on the interior of `[0, 1)`.
 
 ## References
 
@@ -109,49 +106,26 @@ theorem isOrientationPreservingAt_val_zero (t : EuclideanHalfSpace 1) :
   · exact (orientationAt_halfLineOrientation _).symm
   · exact (Manifold.Orientation.orientationAt_real _).symm
 
-/-- The standard orientation of the initial segment `[0, ε)` of the one-dimensional half-space
-model: the restriction of the constant orientation of the standard basis. -/
-noncomputable def normalIioOpensOrientation (ε : ℝ) :
-    Manifold.Orientation (𝓡∂ 1) (normalIioOpens ε) (Fin 1) :=
-  halfLineOrientation.restrict _
-
-theorem normalIioOpensOrientation_def (ε : ℝ) :
-    normalIioOpensOrientation ε = halfLineOrientation.restrict (normalIioOpens ε) :=
-  (rfl)
-
-/-- The standard orientation of `[0, ε)`, at `ε = 1`, is Tau Ceti's standard orientation of the
-depth parameter of a collar. -/
-theorem normalIioOpensOrientation_one :
-    normalIioOpensOrientation 1 = TauCeti.normalIioOrientation := by
-  rw [normalIioOpensOrientation_def, halfLineOrientation_def, TauCeti.normalIioOrientation_def]
-
-/-- At every point, the standard orientation of `[0, ε)` is that of the standard basis. -/
-@[simp]
-theorem orientationAt_normalIioOpensOrientation {ε : ℝ} (t : normalIioOpens ε) :
-    (normalIioOpensOrientation ε).orientationAt t =
-      (EuclideanSpace.basisFun (Fin 1) ℝ).toBasis.orientation := by
-  rw [normalIioOpensOrientation_def, Manifold.Orientation.orientationAt_restrict,
-    orientationAt_halfLineOrientation]
-
-/-- The coordinate `t ↦ t 0` of `[0, ε)` preserves orientation at every point, from the standard
-orientation of `[0, ε)` to the standard orientation of `ℝ`. -/
-theorem isOrientationPreservingAt_normalIioOpens_val_zero {ε : ℝ} (t : normalIioOpens ε) :
-    Manifold.Orientation.IsOrientationPreservingAt (normalIioOpensOrientation ε)
-      Manifold.Orientation.real (fun s : normalIioOpens ε ↦ (s : EuclideanHalfSpace 1).val 0)
-      t :=
-  (isOrientationPreservingAt_val_zero t).comp
+/-- The coordinate `t ↦ t 0` of `[0, 1)` preserves orientation at every point, from Tau Ceti's
+standard orientation `TauCeti.normalIioOrientation` of `[0, 1)` to the standard orientation of
+`ℝ`. -/
+theorem isOrientationPreservingAt_normalIioOpens_val_zero (t : normalIioOpens 1) :
+    Manifold.Orientation.IsOrientationPreservingAt normalIioOrientation
+      Manifold.Orientation.real (fun s : normalIioOpens 1 ↦ (s : EuclideanHalfSpace 1).val 0)
+      t := by
+  rw [normalIioOrientation_def, ← halfLineOrientation_def]
+  exact (isOrientationPreservingAt_val_zero t).comp
     (Manifold.Orientation.isOrientationPreservingAt_restrict _ _ t)
 
-/-- The coordinate `s ↦ s 0` of the interior of `[0, ε)` preserves orientation at every point, from
-the orientation that the standard orientation of `[0, ε)` induces on Tau Ceti's charted interior
-to the standard orientation of `ℝ`. -/
-theorem isOrientationPreservingAt_interior_normalIioOpens_val_zero {ε : ℝ}
-    (x : (𝓡∂ 1).interior (normalIioOpens ε)) :
-    Manifold.Orientation.IsOrientationPreservingAt
-      (normalIioOpensOrientation ε).interior
+/-- The coordinate `s ↦ s 0` of the interior of `[0, 1)` preserves orientation at every point, from
+the orientation that Tau Ceti's standard orientation `TauCeti.normalIioOrientation` of `[0, 1)`
+induces on Tau Ceti's charted interior to the standard orientation of `ℝ`. -/
+theorem isOrientationPreservingAt_interior_normalIioOpens_val_zero
+    (x : (𝓡∂ 1).interior (normalIioOpens 1)) :
+    Manifold.Orientation.IsOrientationPreservingAt normalIioOrientation.interior
       Manifold.Orientation.real
-      (fun s : (𝓡∂ 1).interior (normalIioOpens ε) ↦
-        ((s : normalIioOpens ε) : EuclideanHalfSpace 1).val 0) x :=
+      (fun s : (𝓡∂ 1).interior (normalIioOpens 1) ↦
+        ((s : normalIioOpens 1) : EuclideanHalfSpace 1).val 0) x :=
   (isOrientationPreservingAt_normalIioOpens_val_zero _).comp
     (Manifold.Orientation.isOrientationPreservingAt_interior _ x)
 
