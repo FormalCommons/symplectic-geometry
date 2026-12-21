@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Sum
 import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Assoc
 import SymplecticGeometry.Data.Finset.Sort
+import SymplecticGeometry.Data.Finsupp.Basic
 import SymplecticGeometry.Order.Extension.Linear
 import SymplecticGeometry.Order.Prod.Chain
 
@@ -74,9 +75,9 @@ operator commutes with the relabellings of the vertices along `linearExtensionEq
   of the signed staircase sum, `TauCeti.IntervalDiagram.staircaseSum_assoc`, which reads the
   intermediate flags in `LinearExtension (α × β)` and `LinearExtension (β × γ)`, while the outer
   products read them in `LinearExtension (α ×ₗ β)` and `LinearExtension (β ×ₗ γ)`. The two orders
-  agree on flags, so `SymplecticGeometry.staircaseProdFinset_finsetCongr_left` and
-  `SymplecticGeometry.staircaseProdFinset_finsetCongr_right` pass from one to the other by the
-  relabelling lemma `TauCeti.IntervalDiagram.staircaseSum_finsetCongr`.
+  agree on flags, so `SymplecticGeometry.staircaseProdFinset_finsetCongr`, the relabelling of
+  both arguments of the product, passes from one to the other by the relabelling lemma
+  `TauCeti.IntervalDiagram.staircaseSum_finsetCongr`.
 
 ## References
 
@@ -494,61 +495,84 @@ private lemma staircaseProd_single_one_left (s : Finset α) (y : Finset β →�
   | add y y' hy hy' => simp [hy, hy']
   | single t m => simp [staircaseProd_single_single]
 
-/-- The signed staircase product of a flag `π` of `α × β`, carried to `α ×ₗ β`, with a finite set
-`u` of `γ` is the signed staircase sum of `π` and `u`, read in the linear extensions, carried to
-`(α ×ₗ β) ×ₗ γ` along `toLex ∘ Prod.map toLex id ∘ ofLinearExtension`: on a flag of `α × β` the
-order of the linear extension of `α ×ₗ β` agrees with that of `LinearExtension (α × β)`
-(`TauCeti.IntervalDiagram.IsFlag.strictMonoOn_toLex`), so the relabelling of the vertices of `π`
-relabels the staircase sum (`TauCeti.IntervalDiagram.staircaseSum_finsetCongr`). -/
-lemma staircaseProdFinset_finsetCongr_left {π : Finset (LinearExtension (α × β))}
-    (hπ : IsFlag π) (u : Finset γ) :
-    staircaseProdFinset (Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex) π) u =
-      Finsupp.domCongr (Equiv.finsetCongr (linearExtensionEquiv.symm.trans
-        (((toLex : α × β ≃ α ×ₗ β).prodCongr (Equiv.refl γ)).trans toLex)))
-        (staircaseSum π (Equiv.finsetCongr linearExtensionEquiv u)) := by
-  have h := staircaseSum_finsetCongr (τ := Equiv.finsetCongr linearExtensionEquiv u)
-    (toLex : α × β ≃ α ×ₗ β) (Equiv.refl γ)
-    (by
-      rw [← Equiv.trans_assoc, Equiv.coe_trans, coe_linearExtensionEquiv]
-      exact strictMono_toLinearExtension.comp_strictMonoOn hπ.strictMonoOn_toLex)
-    (by simpa using strictMonoOn_id)
-  simp only [Equiv.refl_trans, Equiv.symm_trans_self, Equiv.finsetCongr_refl,
-    Equiv.refl_apply] at h
-  have hπ' : Equiv.finsetCongr linearExtensionEquiv
-      (Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex) π) =
-      Equiv.finsetCongr (linearExtensionEquiv.symm.trans
-        ((toLex : α × β ≃ α ×ₗ β).trans linearExtensionEquiv)) π := by
-    rw [← Equiv.trans_apply, Equiv.finsetCongr_trans, Equiv.trans_assoc]
-  rw [staircaseProdFinset_def, hπ', h, ← AddEquiv.trans_apply, Finsupp.domCongr_trans,
+/-- Relabelling the vertices of `σ` and `τ` along equivalences `e : S ≃ α` and `e' : T ≃ β` that
+are strictly increasing on `σ` and on `τ`, for the orders of the linear extensions, carries the
+signed staircase sum of `σ` and `τ` to the signed staircase product of the relabelled sets, along
+`toLex ∘ Prod.map e e' ∘ ofLinearExtension`
+(`TauCeti.IntervalDiagram.staircaseSum_finsetCongr`). -/
+lemma staircaseProdFinset_finsetCongr {S T : Type*} [PartialOrder S] [PartialOrder T]
+    {σ : Finset (LinearExtension S)} {τ : Finset (LinearExtension T)} (e : S ≃ α) (e' : T ≃ β)
+    (he : StrictMonoOn (linearExtensionEquiv.symm.trans (e.trans linearExtensionEquiv)) σ)
+    (he' : StrictMonoOn (linearExtensionEquiv.symm.trans (e'.trans linearExtensionEquiv)) τ) :
+    staircaseProdFinset (Equiv.finsetCongr (linearExtensionEquiv.symm.trans e) σ)
+        (Equiv.finsetCongr (linearExtensionEquiv.symm.trans e') τ) =
+      Finsupp.domCongr (Equiv.finsetCongr
+        (linearExtensionEquiv.symm.trans ((e.prodCongr e').trans toLex))) (staircaseSum σ τ) := by
+  rw [staircaseProdFinset_def, ← Equiv.trans_apply, Equiv.finsetCongr_trans,
+    ← Equiv.trans_apply (Equiv.finsetCongr (linearExtensionEquiv.symm.trans e')),
+    Equiv.finsetCongr_trans, Equiv.trans_assoc, Equiv.trans_assoc,
+    staircaseSum_finsetCongr e e' he he', ← AddEquiv.trans_apply, Finsupp.domCongr_trans,
     Equiv.finsetCongr_trans]
   simp only [Equiv.trans_assoc]
   rw [← Equiv.trans_assoc linearExtensionEquiv, Equiv.self_trans_symm, Equiv.refl_trans]
 
-/-- The signed staircase product of a finite set `s` of `α` with a flag `π` of `β × γ`, carried to
-`β ×ₗ γ`, is the signed staircase sum of `s` and `π`, read in the linear extensions, carried to
-`α ×ₗ (β ×ₗ γ)` along `toLex ∘ Prod.map id toLex ∘ ofLinearExtension`. -/
-lemma staircaseProdFinset_finsetCongr_right (s : Finset α)
-    {π : Finset (LinearExtension (β × γ))} (hπ : IsFlag π) :
-    staircaseProdFinset s (Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex) π) =
+/-- The left side of the associativity of the signed staircase product on three indicators: the
+push-forward along `Prod.Lex.prodLexAssoc` of `(s ⊠ t) ⊠ u` is the left side of
+`TauCeti.IntervalDiagram.staircaseSum_assoc`, carried to `α ×ₗ (β ×ₗ γ)`. -/
+private lemma mapDomain_staircaseProd_staircaseProdFinset_single {s : Finset α} {t : Finset β}
+    (hσ : IsFlag (Equiv.finsetCongr linearExtensionEquiv s))
+    (hτ : IsFlag (Equiv.finsetCongr linearExtensionEquiv t)) (u : Finset γ) :
+    Finsupp.mapDomain (Finset.map (Prod.Lex.prodLexAssoc α β γ).toEquiv.toEmbedding)
+        (staircaseProd (staircaseProdFinset s t) (Finsupp.single u 1)) =
       Finsupp.domCongr (Equiv.finsetCongr (linearExtensionEquiv.symm.trans
-        (((Equiv.refl α).prodCongr (toLex : β × γ ≃ β ×ₗ γ)).trans toLex)))
-        (staircaseSum (Equiv.finsetCongr linearExtensionEquiv s) π) := by
-  have h := staircaseSum_finsetCongr (σ := Equiv.finsetCongr linearExtensionEquiv s)
+          (((Equiv.refl α).prodCongr (toLex : β × γ ≃ β ×ₗ γ)).trans toLex)))
+        (Finsupp.domCongr (Equiv.finsetCongr
+          (linearExtensionEquiv.symm.trans ((Equiv.prodAssoc α β γ).trans linearExtensionEquiv)))
+          ((staircaseSum (Equiv.finsetCongr linearExtensionEquiv s)
+            (Equiv.finsetCongr linearExtensionEquiv t)).sum
+            fun ρ n ↦ n • staircaseSum ρ (Equiv.finsetCongr linearExtensionEquiv u))) := by
+  -- The relabelling of `(α ×ₗ β) ×ₗ γ` that `prodLexAssoc` gives, through the linear extensions.
+  have hP : (linearExtensionEquiv.symm.trans
+      (((toLex : α × β ≃ α ×ₗ β).prodCongr (Equiv.refl γ)).trans toLex)).trans
+        (Prod.Lex.prodLexAssoc α β γ).toEquiv =
+      (linearExtensionEquiv.symm.trans ((Equiv.prodAssoc α β γ).trans linearExtensionEquiv)).trans
+        (linearExtensionEquiv.symm.trans
+          (((Equiv.refl α).prodCongr (toLex : β × γ ≃ β ×ₗ γ)).trans toLex)) := by
+    ext x
+    simp [Prod.Lex.prodLexAssoc, coe_linearExtensionEquiv, coe_linearExtensionEquiv_symm]
+  rw [staircaseProd_single_one_right, staircaseProdFinset_def, Finsupp.domCongr_apply,
+    Finsupp.linearCombination_equivMapDomain, Finsupp.linearCombination_apply,
+    ← Finsupp.domCongr_finsetCongr, map_finsuppSum, map_finsuppSum, map_finsuppSum]
+  refine Finsupp.sum_congr fun π hπ ↦ ?_
+  have h := staircaseProdFinset_finsetCongr (τ := Equiv.finsetCongr linearExtensionEquiv u)
+    (toLex : α × β ≃ α ×ₗ β) (Equiv.refl γ)
+    (isFlag_of_mem_support_staircaseSum hσ hτ hπ).strictMonoOn_toLex_trans_linearExtensionEquiv
+    (by simpa using strictMonoOn_id)
+  rw [Equiv.trans_refl, ← Equiv.finsetCongr_symm, Equiv.symm_apply_apply] at h
+  rw [Function.comp_apply, h, map_zsmul, map_zsmul, map_zsmul, ← AddEquiv.trans_apply,
+    ← AddEquiv.trans_apply, Finsupp.domCongr_trans, Finsupp.domCongr_trans,
+    Equiv.finsetCongr_trans, Equiv.finsetCongr_trans, hP]
+
+/-- The right side of the associativity of the signed staircase product on three indicators:
+`s ⊠ (t ⊠ u)` is the right side of `TauCeti.IntervalDiagram.staircaseSum_assoc`, carried to
+`α ×ₗ (β ×ₗ γ)`. -/
+private lemma staircaseProd_single_staircaseProdFinset (s : Finset α) {t : Finset β}
+    {u : Finset γ} (hτ : IsFlag (Equiv.finsetCongr linearExtensionEquiv t))
+    (hυ : IsFlag (Equiv.finsetCongr linearExtensionEquiv u)) :
+    staircaseProd (Finsupp.single s 1) (staircaseProdFinset t u) =
+      Finsupp.domCongr (Equiv.finsetCongr (linearExtensionEquiv.symm.trans
+          (((Equiv.refl α).prodCongr (toLex : β × γ ≃ β ×ₗ γ)).trans toLex)))
+        ((staircaseSum (Equiv.finsetCongr linearExtensionEquiv t)
+          (Equiv.finsetCongr linearExtensionEquiv u)).sum
+          fun ρ n ↦ n • staircaseSum (Equiv.finsetCongr linearExtensionEquiv s) ρ) := by
+  rw [staircaseProd_single_one_left, staircaseProdFinset_def, Finsupp.domCongr_apply,
+    Finsupp.linearCombination_equivMapDomain, Finsupp.linearCombination_apply, map_finsuppSum]
+  refine Finsupp.sum_congr fun π hπ ↦ ?_
+  have h := staircaseProdFinset_finsetCongr (σ := Equiv.finsetCongr linearExtensionEquiv s)
     (Equiv.refl α) (toLex : β × γ ≃ β ×ₗ γ) (by simpa using strictMonoOn_id)
-    (by
-      rw [← Equiv.trans_assoc, Equiv.coe_trans, coe_linearExtensionEquiv]
-      exact strictMono_toLinearExtension.comp_strictMonoOn hπ.strictMonoOn_toLex)
-  simp only [Equiv.refl_trans, Equiv.symm_trans_self, Equiv.finsetCongr_refl,
-    Equiv.refl_apply] at h
-  have hπ' : Equiv.finsetCongr linearExtensionEquiv
-      (Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex) π) =
-      Equiv.finsetCongr (linearExtensionEquiv.symm.trans
-        ((toLex : β × γ ≃ β ×ₗ γ).trans linearExtensionEquiv)) π := by
-    rw [← Equiv.trans_apply, Equiv.finsetCongr_trans, Equiv.trans_assoc]
-  rw [staircaseProdFinset_def, hπ', h, ← AddEquiv.trans_apply, Finsupp.domCongr_trans,
-    Equiv.finsetCongr_trans]
-  simp only [Equiv.trans_assoc]
-  rw [← Equiv.trans_assoc linearExtensionEquiv, Equiv.self_trans_symm, Equiv.refl_trans]
+    (isFlag_of_mem_support_staircaseSum hτ hυ hπ).strictMonoOn_toLex_trans_linearExtensionEquiv
+  rw [Equiv.trans_refl, ← Equiv.finsetCongr_symm, Equiv.symm_apply_apply] at h
+  rw [Function.comp_apply, h, map_zsmul]
 
 /-- The associativity of the signed staircase product on three indicators. -/
 private lemma staircaseProd_assoc_single (s : Finset α) (t : Finset β) (u : Finset γ) :
@@ -567,50 +591,8 @@ private lemma staircaseProd_assoc_single (s : Finset α) (t : Finset β) (u : Fi
     rw [Equiv.finsetCongr_apply]; exact ht.map)
   have hυ : IsFlag (Equiv.finsetCongr linearExtensionEquiv u) := .of_nonempty (by
     rw [Equiv.finsetCongr_apply]; exact hu.map)
-  -- Write the push-forward along `prodLexAssoc` as a renaming, to compose it with the others.
-  have hA (x : Finset ((α ×ₗ β) ×ₗ γ) →₀ ℤ) :
-      Finsupp.mapDomain (Finset.map (Prod.Lex.prodLexAssoc α β γ).toEquiv.toEmbedding) x =
-        Finsupp.domCongr (Equiv.finsetCongr (Prod.Lex.prodLexAssoc α β γ).toEquiv) x := by
-    rw [Finsupp.domCongr_apply, Finsupp.equivMapDomain_eq_mapDomain]
-    exact congrArg (Finsupp.mapDomain · x) (funext fun s ↦ (Equiv.finsetCongr_apply _ s).symm)
-  rw [staircaseProd_single_one_right, staircaseProd_single_one_left, staircaseProdFinset_def,
-    staircaseProdFinset_def, Finsupp.domCongr_apply, Finsupp.domCongr_apply,
-    Finsupp.linearCombination_equivMapDomain, Finsupp.linearCombination_equivMapDomain,
-    hA, Finsupp.linearCombination_apply, Finsupp.linearCombination_apply,
-    map_finsuppSum]
-  have hP : (linearExtensionEquiv.symm.trans
-      (((toLex : α × β ≃ α ×ₗ β).prodCongr (Equiv.refl γ)).trans toLex)).trans
-        (Prod.Lex.prodLexAssoc α β γ).toEquiv =
-      (linearExtensionEquiv.symm.trans ((Equiv.prodAssoc α β γ).trans linearExtensionEquiv)).trans
-        (linearExtensionEquiv.symm.trans
-          (((Equiv.refl α).prodCongr (toLex : β × γ ≃ β ×ₗ γ)).trans toLex)) := by
-    ext x
-    simp [Prod.Lex.prodLexAssoc, coe_linearExtensionEquiv,
-      coe_linearExtensionEquiv_symm]
-  have hL : ∀ π ∈ (staircaseSum (Equiv.finsetCongr linearExtensionEquiv s)
-      (Equiv.finsetCongr linearExtensionEquiv t)).support, ∀ n : ℤ,
-      Finsupp.domCongr (Equiv.finsetCongr (Prod.Lex.prodLexAssoc α β γ).toEquiv)
-        (n • staircaseProdFinset (Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex) π) u) =
-      Finsupp.domCongr (Equiv.finsetCongr (linearExtensionEquiv.symm.trans
-          (((Equiv.refl α).prodCongr (toLex : β × γ ≃ β ×ₗ γ)).trans toLex)))
-        (Finsupp.domCongr (Equiv.finsetCongr
-          (linearExtensionEquiv.symm.trans ((Equiv.prodAssoc α β γ).trans linearExtensionEquiv)))
-          (n • staircaseSum π (Equiv.finsetCongr linearExtensionEquiv u))) := fun π hπ n ↦ by
-    rw [staircaseProdFinset_finsetCongr_left (isFlag_of_mem_support_staircaseSum hσ hτ hπ),
-      ← map_zsmul, ← AddEquiv.trans_apply, ← AddEquiv.trans_apply, Finsupp.domCongr_trans,
-      Finsupp.domCongr_trans, Equiv.finsetCongr_trans, Equiv.finsetCongr_trans, hP]
-  rw [Finsupp.sum_congr (g2 := fun π n ↦ Finsupp.domCongr (Equiv.finsetCongr
-      (linearExtensionEquiv.symm.trans
-        (((Equiv.refl α).prodCongr (toLex : β × γ ≃ β ×ₗ γ)).trans toLex)))
-      (Finsupp.domCongr (Equiv.finsetCongr
-        (linearExtensionEquiv.symm.trans ((Equiv.prodAssoc α β γ).trans linearExtensionEquiv)))
-        (n • staircaseSum π (Equiv.finsetCongr linearExtensionEquiv u))))
-      fun π hπ ↦ hL π hπ _, ← map_finsuppSum, ← map_finsuppSum, staircaseSum_assoc hσ hτ hυ,
-    map_finsuppSum]
-  refine Finsupp.sum_congr fun π hπ ↦ ?_
-  rw [Function.comp_apply,
-    staircaseProdFinset_finsetCongr_right s (isFlag_of_mem_support_staircaseSum hτ hυ hπ),
-    map_zsmul]
+  rw [mapDomain_staircaseProd_staircaseProdFinset_single hσ hτ, staircaseSum_assoc hσ hτ hυ,
+    staircaseProd_single_staircaseProdFinset s hτ hυ]
 
 /-- The **associativity of the signed staircase product**: for `f : Finset α →₀ ℤ`,
 `g : Finset β →₀ ℤ` and `h : Finset γ →₀ ℤ`, the product `(f ⊠ g) ⊠ h`, pushed forward along the
@@ -621,7 +603,7 @@ By trilinearity it suffices to treat three indicators, which is the associativit
 staircase sum, `TauCeti.IntervalDiagram.staircaseSum_assoc`, once the intermediate flags are
 relabelled from `LinearExtension (α × β)` to `LinearExtension (α ×ₗ β)` and from
 `LinearExtension (β × γ)` to `LinearExtension (β ×ₗ γ)`
-(`staircaseProdFinset_finsetCongr_left`, `staircaseProdFinset_finsetCongr_right`). -/
+(`staircaseProdFinset_finsetCongr`). -/
 theorem staircaseProd_assoc (f : Finset α →₀ ℤ) (g : Finset β →₀ ℤ) (h : Finset γ →₀ ℤ) :
     Finsupp.mapDomain (Finset.map (Prod.Lex.prodLexAssoc α β γ).toEquiv.toEmbedding)
         (staircaseProd (staircaseProd f g) h) =

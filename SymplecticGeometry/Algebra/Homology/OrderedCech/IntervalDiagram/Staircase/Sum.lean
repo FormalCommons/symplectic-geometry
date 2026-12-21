@@ -11,6 +11,7 @@ import Mathlib.Tactic.LinearCombination
 import TauCeti.Algebra.BigOperators.Finset.OffDiagonal
 import TauCeti.Data.Finset.Basic
 import SymplecticGeometry.Data.Fin.Finset
+import SymplecticGeometry.Data.Finsupp.Basic
 import SymplecticGeometry.Data.Finset.Sort
 import SymplecticGeometry.Order.Extension.Linear
 
@@ -71,7 +72,9 @@ the face operator commutes with the relabelling to `S ×ₗ T` on functions supp
 * `TauCeti.IntervalDiagram.staircaseSum_finsetCongr`: relabelling the vertices of `σ` and `τ`
   along maps that are strictly increasing on them relabels the signed staircase sum
   (`TauCeti.IntervalDiagram.finsetCongr_staircaseFlag`). On a flag of `S × T` the relabelling
-  to `S ×ₗ T` is strictly increasing (`TauCeti.IntervalDiagram.IsFlag.strictMonoOn_toLex`).
+  to `S ×ₗ T` is strictly increasing (`TauCeti.IntervalDiagram.IsFlag.strictMonoOn_toLex`), also
+  when `S ×ₗ T` is read in its linear extension
+  (`TauCeti.IntervalDiagram.IsFlag.strictMonoOn_toLex_trans_linearExtensionEquiv`).
 * `TauCeti.IntervalDiagram.staircaseSum_apply_staircaseFlag`: for flags `σ` and `τ`, the
   coefficient of the signed staircase sum at the staircase flag along `c` is the sign of `c`.
 * `TauCeti.IntervalDiagram.exists_eq_staircaseFlag_of_mem_support_staircaseSum`: every set in
@@ -297,11 +300,7 @@ theorem flagFaceSum_domCongr_finsetCongr (e : α ≃ β) {x : Finset α →₀ �
     (hx : ∀ s ∈ x.support, StrictMonoOn e s) :
     flagFaceSum (Finsupp.domCongr (Equiv.finsetCongr e) x) =
       Finsupp.domCongr (Equiv.finsetCongr e) (flagFaceSum x) := by
-  have h : ∀ y : Finset α →₀ ℤ, Finsupp.domCongr (Equiv.finsetCongr e) y =
-      Finsupp.mapDomain (Finset.map e.toEmbedding) y := fun y ↦ by
-    rw [Finsupp.domCongr_apply, Finsupp.equivMapDomain_eq_mapDomain]
-    exact congrArg (Finsupp.mapDomain · y) (funext e.finsetCongr_apply)
-  rw [h, h, flagFaceSum_mapDomain_map _ hx]
+  rw [Finsupp.domCongr_finsetCongr, Finsupp.domCongr_finsetCongr, flagFaceSum_mapDomain_map _ hx]
 
 /-- On a flag of `S × T`, the relabelling `toLex ∘ ofLinearExtension` of the vertices from
 `LinearExtension (S × T)` to `S ×ₗ T` is strictly increasing: on a flag the order of the linear
@@ -313,6 +312,17 @@ theorem IsFlag.strictMonoOn_toLex {S T : Type*} [PartialOrder S] [PartialOrder T
   intro a ha b hb hab
   refine Prod.Lex.toLex_strictMono (lt_of_le_of_ne (hs.le_iff ha hb |>.1 hab.le) ?_)
   exact fun h ↦ hab.ne (ofLinearExtension_injective h)
+
+/-- On a flag of `S × T`, the relabelling `toLex ∘ ofLinearExtension` of the vertices is strictly
+increasing also when `S ×ₗ T` is read in its linear extension
+(`TauCeti.IntervalDiagram.IsFlag.strictMonoOn_toLex`), as
+`TauCeti.IntervalDiagram.staircaseSum_finsetCongr` asks of a relabelling. -/
+theorem IsFlag.strictMonoOn_toLex_trans_linearExtensionEquiv {S T : Type*} [PartialOrder S]
+    [PartialOrder T] {s : Finset (LinearExtension (S × T))} (hs : IsFlag s) :
+    StrictMonoOn (linearExtensionEquiv.symm.trans
+      ((toLex : S × T ≃ S ×ₗ T).trans linearExtensionEquiv)) s := by
+  rw [← Equiv.trans_assoc, Equiv.coe_trans, coe_linearExtensionEquiv]
+  exact strictMono_toLinearExtension.comp_strictMonoOn hs.strictMonoOn_toLex
 
 /-- The face operator commutes with the relabelling `toLex ∘ ofLinearExtension` of the vertices
 from `LinearExtension (S × T)` to `S ×ₗ T` on functions supported on flags: on a flag the order of
