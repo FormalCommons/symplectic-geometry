@@ -3422,45 +3422,40 @@ Palais1960.
   arXiv:1309.2370, Definition 9.2.1 and Theorem 9.2.10.
 - **Issue:** #21934.
 
-### The Gromov–Witten atlas needs a target of positive dimension
+### The Gromov–Witten atlas is stated for a target of positive dimension
 
-- **Kind:** `error`.
+- **Kind:** `difference`.
 - **Where:** `3Q19D` *Implicit atlas on the space of stable maps*,
   statement `ACZV4@1`, the first statement, and `Q40JG` *Thickened moduli
-  spaces of stable maps*, statement `KS994@1`, the thickening data;
-  [Pardon2016], Lemmas 9.2.8 and 9.2.9 and Theorem 9.2.10.
-- **Error:** the plan states the atlas for every closed symplectic
-  manifold of dimension $2m$, and the source for every closed symplectic
-  manifold, so both include a point, $m=0$. The source's Lemma 9.2.8
-  reads: "Let $u:C\to X$ be a stable $J$-holomorphic map. Then there
-  exists a smooth codimension two submanifold with boundary $D\subseteq X$
-  such that $u\pitchfork D$ and adding $u^{-1}(D)$ to $C$ as extra marked
-  points makes $C$ stable." A point has no submanifold of codimension two,
-  so this fails there, there are no thickening data, and the atlas has only
-  the empty index set. Its covering axiom (the source's Lemma 9.2.9, the
-  field `exists_footprintMap_eq` of Tau Ceti's `TauCeti.ImplicitAtlas`)
-  then asks the regular locus of the empty index set to be the whole
-  moduli space, and a regular point has a trivial automorphism group. For
-  $g=n=1$ and $\beta=0$ the moduli space is $\overline{\mathcal M}_{1,1}$,
-  which is not empty, and every stable curve of genus one with one mark
-  has a nontrivial automorphism fixing the mark (the involution of a
-  smooth elliptic curve, and the one of the nodal rational curve that
-  swaps the two branches of the node), which is an automorphism of the
-  constant map. So the regular locus is empty and the covering axiom
-  fails. In the library the Gromov topology is the final topology of the
-  footprint maps of the thickening data, so on a point it is discrete,
-  and `SymplecticGeometry.StableMap.CompactnessHypothesis` fails as soon
-  as the moduli space is infinite, as for $g=0$, $n=4$, $\beta=0$; the
-  milestone theorems would hold only vacuously there.
-- **Fix:** the design of *Gromov–Witten atlas*
-  (`design/gromov-witten-atlas.md`) asks `0 < m` for the stabilization
-  lemma `exists_divisor_stabilizes`, the atlas `atlas` and the
-  Gromov–Witten class. Then $M$ has divisors of dimension $2m-2$, as the
-  source's proof of Lemma 9.2.8 uses. A point target is left out, and the
-  library states no atlas and no invariants for it.
+  spaces of stable maps*, statement `KS994@1`, the thickening data and
+  the topology; [Pardon2016], Lemmas 9.2.8 and 9.2.9 and Theorem 9.2.10.
+- **Difference:** the plan states the atlas for a closed symplectic
+  manifold of any dimension $2m$, and the source for any closed
+  symplectic manifold, so both cover $m=0$, where $M$ is a finite set of
+  points. There they hold: $\beta=0$, a stable map is a stable curve with
+  a constant map, and the empty divisor with no extra marks stabilizes
+  it, as the source's Lemma 9.2.8 asks, the empty set being a
+  codimension-two submanifold of a $0$-manifold; the data built from the
+  empty divisor and the charts of the Deligne–Mumford space give the
+  usual orbifold atlas, of dimension $6g-6+2n$. The design of
+  *Gromov–Witten atlas* (`design/gromov-witten-atlas.md`) states the
+  stabilization lemma `exists_divisor_stabilizes`, the atlas `atlas`
+  and `atlasWithBoundary`, the Gromov–Witten class and
+  `SymplecticGeometry.StableMap.nhds_hasBasis_graph` only for `0 < m`.
+  The reason is the library's model of divisors:
+  `Divisor.Parametrization` asks every divisor, the empty one included,
+  to be modelled on a space of dimension `Module.finrank ℝ E - 2`
+  (`Divisor.Parametrization.finrank_add_two`), so for $m=0$ there is no
+  divisor and no thickening datum. Then the library's Gromov topology on
+  the moduli space, the final topology of the footprint maps of the
+  thickening data, is discrete, and differs from the plan's topology,
+  whose neighbourhoods of a point of $\overline{\mathcal M}_{0,4}$ are
+  not single points; `SymplecticGeometry.StableMap.CompactnessHypothesis`
+  fails as soon as the moduli space is infinite, as for $g=0$, $n=4$,
+  $\beta=0$. The library states no atlas and no invariants for $m=0$.
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
   arXiv:1309.2370 (the LaTeX source of its last version), §9.2, and the
-  plan's statements.
+  plan's statements `ACZV4@1` and `KS994@1`.
 - **Issue:** #21953.
 
 ### The Gromov–Witten class is a functional on Čech cohomology

@@ -30,7 +30,7 @@ arXiv:1309.2370 (the LaTeX source of its last version, of May 2016).
 - **Target.** `M` with `I : ModelWithCorners ℝ E H`, `[IsManifold I ∞ M]`,
   `[CompactSpace M]`, `[I.Boundaryless]`, `Module.finrank ℝ E = 2 * m`,
   with `0 < m` wherever a divisor must exist (the compactness hypothesis
-  in *What the part proves and what it takes as hypotheses*); a
+  in *What the part proves and what it takes as hypotheses* says why); a
   closed nondegenerate `ω : TauCeti.SmoothTwoForm I M`, as `DESIGN.md`
   gives symplectic manifolds; `J : TauCeti.SmoothAlmostComplexStructure I M`
   with `ω.Tames J` (Tau Ceti's `TauCeti.SmoothTwoForm.Tames`). The class
@@ -144,18 +144,19 @@ orbifolds, and the gluing proposition (Pardon, Proposition 9.2.6).
   $I=\varnothing$. ERRATA entry: *Gromov compactness of stable maps is a
   hypothesis*.
 
-  The hypothesis fails for most $(g,n)$ when `M` is a point, so the
-  stabilization lemmas, the atlas and the class take `0 < m`. A divisor
-  has dimension $2m-2$ (`Divisor.Parametrization.finrank_add_two`), so a
-  point has none, hence no thickening datum, and the Gromov topology, the
-  final topology of no maps, is discrete. For $g=0$, $n=4$, $\beta=0$ the
-  moduli space is then $\overline{\mathcal M}_{0,4}$ with the discrete
+  The stabilization lemmas, the atlas, the class and
+  `StableMap.nhds_hasBasis_graph` take `0 < m`, because of how the
+  library models divisors, not because the plan fails for $m=0$.
+  `Divisor.Parametrization.finrank_add_two` asks every divisor, empty
+  or not, to be modelled on a space of dimension $2m-2$, so when $m=0$,
+  where `M` is a finite set of points, there is no divisor, not even the
+  empty one, and so no thickening datum. The Gromov topology, the final
+  topology of no maps, is then discrete. For $g=0$, $n=4$, $\beta=0$ the
+  moduli space is $\overline{\mathcal M}_{0,4}$ with the discrete
   topology, which is infinite and so not compact, and the milestone
-  theorems would hold only vacuously there. The plan's atlas fails on a
-  point too: with no datum, the regular locus of the empty index set must
-  cover the moduli space, and for $g=n=1$, $\beta=0$ every point of
-  $\overline{\mathcal M}_{1,1}$ has a nontrivial automorphism. ERRATA
-  entry: *The Gromov–Witten atlas needs a target of positive dimension*.
+  theorems would hold only vacuously. The plan and Pardon do cover
+  $m=0$, with the empty divisor and no extra marks. ERRATA entry: *The
+  Gromov–Witten atlas is stated for a target of positive dimension*.
 - **Gluing.** The three statements of Pardon's Proposition 9.2.6 (openness
   of each regular locus $X_I^{\rm reg}$; the local product form of
   $s_{J\setminus I}$ above the preimage of $X_I^{\rm reg}$, in the expected
@@ -224,7 +225,8 @@ data, and the cobordism argument for the independence of $J$.
   that the two agree under `DeligneMumfordHypothesis g n`, with the
   universal curve read through the charts of `DomainCurve.lean`: at every
   stable map, Pardon's sets form a basis of the neighbourhood filter
-  (`StableMap.nhds_hasBasis_graph`), so the definition is the plan's.
+  (`StableMap.nhds_hasBasis_graph`, for `0 < m`), so for `0 < m` the
+  definition is the plan's.
 
 ### Regular locus
 
@@ -865,7 +867,8 @@ the files of `Thickening/Regular/` and `Thickening/Unfoldable.lean`.
   homeomorphism axiom, from the stability of transverse intersections and
   the open-embedding part of `DeligneMumfordHypothesis g n`, which takes
   the place of the étaleness of orbifold charts (the plan's Step 1).
-- `nhds_hasBasis_graph`: the agreement with Pardon's neighbourhood base.
+- `nhds_hasBasis_graph`: for `0 < m`, the agreement with Pardon's
+  neighbourhood base.
 - `CompactnessHypothesis Jfam g n β` (*Decisions*).
 - **The index type of the atlas**, in `Thickening/Unfoldable.lean`, which
   imports `Thickening/Topology.lean` and `Thickening/Regular/RegLocus.lean`:
@@ -956,8 +959,8 @@ Pardon's Lemmas 9.2.7–9.2.9. Imports the files of
   `Geometry/Manifold/Sard/`) and a local projection.
 - `exists_divisor_stabilizes` (Lemma 9.2.8): for `0 < m`, a stable map
   has a divisor transverse to it whose preimage stabilizes the domain
-  (a point has no divisor, *What the part proves and what it takes as
-  hypotheses*); uses
+  (for $m=0$ the library has no divisor, *What the part proves and what
+  it takes as hypotheses*); uses
   `TauCeti.IsPrestableMap.finite_isotropy_iff` to see that unstable
   components are not constant, and Tau Ceti's injectivity of $du$ off a
   discrete set
