@@ -89,8 +89,8 @@ added:
   `fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator_apply` adapt
   `TauCeti.linearizedCauchyRiemannOperator` and
   `TauCeti.fiberEquiv_linearizedCauchyRiemannOperator_apply`;
-* `inhomogeneousLinearizedCauchyRiemannOperator_add` adapts the additivity step of
-  `TauCeti.isRealCauchyRiemannOperator_linearizedCauchyRiemannOperator`;
+* `inhomogeneousLinearizedCauchyRiemannOperator_add` is an instance of
+  `TauCeti.SmoothAlmostComplexStructure.pullback_fiberEquiv_symm_comp_add`;
 * `isRealCauchyRiemannOperator_inhomogeneousLinearizedCauchyRiemannOperator` is an instance of
   `TauCeti.SmoothAlmostComplexStructure.isRealCauchyRiemannOperator_pullback_fiberEquiv_symm_comp`,
   whose hypotheses are the antilinearity, additivity and Leibniz rule of the linearization;
@@ -463,20 +463,11 @@ theorem inhomogeneousLinearizedCauchyRiemannOperator_add (ν : Term)
     inhomogeneousLinearizedCauchyRiemannOperator f J ν (ξ + ξ') x =
       inhomogeneousLinearizedCauchyRiemannOperator f J ν ξ x +
         inhomogeneousLinearizedCauchyRiemannOperator f J ν ξ' x := by
-  have hf : ContMDiffAt 𝓘(ℝ, ℂ) I 1 f x := (f.contMDiff x).of_le (by simp)
-  have hsum : (fun y ↦ (Jf).fiberEquiv y ((ξ + ξ') y)) =
-      (fun y ↦ (Jf).fiberEquiv y (ξ y)) + fun y ↦ (Jf).fiberEquiv y (ξ' y) :=
-    funext fun y ↦ map_add _ _ _
-  refine ContinuousLinearMap.ext fun v ↦ ((Jf).fiberEquiv x).injective ?_
-  rw [add_apply, map_add, fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator_apply,
-    fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator_apply,
-    fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator_apply, hsum,
-    inhomogeneousManifoldCauchyRiemannLinearization_add f J ν
-      (J.mdifferentiableAt_pullbackComplexStructure_section_fiberEquiv G hf hξ)
-      (J.mdifferentiableAt_pullbackComplexStructure_section_fiberEquiv G hf hξ')]
-  -- `v` lies in `TangentSpace 𝓘(ℝ, ℂ) x`, which is `ℂ` only by definition, so `rw [add_apply]`
-  -- does not match it; the term `add_apply` elaborates against the definition.
-  exact add_apply _ _ v
+  rw [inhomogeneousLinearizedCauchyRiemannOperator_def,
+    inhomogeneousLinearizedCauchyRiemannOperator_def,
+    inhomogeneousLinearizedCauchyRiemannOperator_def]
+  exact J.pullback_fiberEquiv_symm_comp_add G ((f.contMDiff x).of_le (by simp)) _
+    (inhomogeneousManifoldCauchyRiemannLinearization_add f J ν) hξ hξ'
 
 omit [FiniteDimensional ℂ G] [Fact (Module.finrank ℝ E = 2 * Module.finrank ℂ G)]
   [FiniteDimensional ℝ E] in
@@ -516,17 +507,13 @@ theorem isRealCauchyRiemannOperator_inhomogeneousLinearizedCauchyRiemannOperator
     funext fun ξ ↦ funext (inhomogeneousLinearizedCauchyRiemannOperator_def f J ν ξ)
   rw [hD]
   refine J.isRealCauchyRiemannOperator_pullback_fiberEquiv_symm_comp G _
-    (fun x ↦ (f.contMDiff x).of_le (by simp)) _ (fun ξ x ↦ ?_)
+    (f.contMDiff.of_le (by simp)) _ (fun ξ x ↦ ?_)
     (inhomogeneousManifoldCauchyRiemannLinearization_add f J ν) fun hg hξ v ↦ ?_
   · -- The structure of the Riemann surface is multiplication by `i`.
     have h := isComplexAntilinear_inhomogeneousManifoldCauchyRiemannLinearization f J hn ν ξ (hf x)
     refine isComplexAntilinear_of_apply fun v ↦ ?_
-    -- `ofComplexManifold_apply_tangentSpace` is stated for the coercion of the structure to a
-    -- function, which this goal shows unfolded to `toEndomorphism`.
-    have hj : (SmoothAlmostComplexStructure.ofComplexManifold ℂ S).toEndomorphism x v =
-        Complex.I * (show ℂ from v) :=
-      SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace x v
-    rw [ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_coe, hj]
+    rw [ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_coe,
+      SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold_apply (E := ℂ) x v]
     exact h.apply v
   · rw [SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace]
     exact inhomogeneousManifoldCauchyRiemannLinearization_fun_smul f J ν hg hξ v
