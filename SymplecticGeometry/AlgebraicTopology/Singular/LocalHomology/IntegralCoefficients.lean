@@ -12,6 +12,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TopDegreeCoef
 import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 import TauCeti.CategoryTheory.Preadditive.NSMul
 import TauCeti.Algebra.Category.ModuleCat.End
+import TauCeti.Algebra.Category.ModuleCat.SpanSingleton
 
 /-!
 # Integral and ring coefficients of the local homology at a point
@@ -96,13 +97,8 @@ theorem localHomologyMap_eq_zsmul_of_uliftInt (φ : OpenPartialHomeomorph M E) {
   rw [hc] at h ⊢
   ext r
   -- The coefficient map `ULift ℤ → N` sending `1` to `r`.
-  let ψ : ModuleCat.of ℤ (ULift.{w} ℤ) ⟶ N :=
-    ModuleCat.ofHom ((LinearMap.toSpanSingleton ℤ N r).comp ULift.moduleEquiv.toLinearMap)
-  have hψ : ψ.hom (ULift.up 1) = r := by
-    simp only [ψ, ModuleCat.hom_ofHom, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
-      ULift.moduleEquiv_apply, LinearMap.toSpanSingleton_apply]
-    exact @one_smul ℤ N _ Module.toDistribMulAction.toMulAction r
-  have key := congrArg (fun g ↦ g.hom (ULift.up 1)) (hnat _ N ψ)
+  have hψ : (uliftIntHom r).hom (ULift.up 1) = r := (uliftIntHom_apply r _).trans (one_zsmul r)
+  have key := congrArg (fun g ↦ g.hom (ULift.up 1)) (hnat _ N (uliftIntHom r))
   rw [h] at key
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, hψ] at key
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]

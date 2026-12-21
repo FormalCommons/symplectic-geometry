@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.OrbitPreimage
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Reduction.ReducedSpace
 public import SymplecticGeometry.GroupTheory.GroupAction.SubMulAction
 public import TauCeti.Geometry.Manifold.PullbackGroupoid
@@ -25,7 +26,8 @@ Since `0 ∈ 𝔤*` is fixed by the coadjoint action, the level `Z = μ⁻¹(0)`
 reduced space `Z / G` when `G` acts freely at the points of `Z` and properly on `Z`; no properness
 on all of `M` is assumed.
 
-* `zeroLevel`: the level `μ⁻¹(0)` as a `SubMulAction` of `G`. The instance
+* The level `μ⁻¹(0)` is Tau Ceti's `orbitPreimageSubMulAction 0`, the preimage of the coadjoint
+  orbit of `0`, as a `SubMulAction` of `G` (`mem_orbitPreimageSubMulAction_zero`). The instance
   `SubMulAction.properSMul` gives properness on it from a proper action on `M`, and
   `SubMulAction.isCancelSMul_of_forall_stabilizer_eq_bot` gives freeness.
 * `zeroLevelHomeomorph`: the zero level has the points of the subtype `{x : M // μ x = 0}`, and
@@ -100,35 +102,17 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 
 /-! ### The zero level as a `G`-space -/
 
-/-- **The zero level as a `G`-space.** The level `μ⁻¹(0)` of an equivariant moment map, as a
-`SubMulAction` of the whole group `G`: it is invariant since `0` is fixed by the coadjoint action.
-Its points are those with `μ x = 0`, with the subspace topology. -/
-def zeroLevel (h : σ.IsEquivariantMomentMap μ) : SubMulAction G M where
-  carrier := μ ⁻¹' {0}
-  smul_mem' g x hx := by
-    rw [Set.mem_preimage, Set.mem_singleton_iff] at hx ⊢
-    rw [h.apply_smul, hx, map_zero]
-
 variable (h : σ.IsEquivariantMomentMap μ)
-
-/-- A point lies in the zero level exactly when `μ` vanishes there. -/
-@[simp]
-theorem mem_zeroLevel {x : M} : x ∈ h.zeroLevel ↔ μ x = 0 :=
-  Iff.rfl
-
-/-- The underlying set of the zero level is the preimage `μ⁻¹(0)`. -/
-@[simp]
-theorem coe_zeroLevel : (h.zeroLevel : Set M) = μ ⁻¹' {0} :=
-  (rfl)
 
 /-- The points of the zero level are those of the subtype `{x : M // μ x = 0}`, on which Tau
 Ceti's regular-level atlas `IsMomentMap.levelChartedSpace` lives. -/
-def zeroLevelHomeomorph : h.zeroLevel ≃ₜ {x : M // μ x = 0} :=
-  (Homeomorph.refl M).subtype fun _ ↦ h.mem_zeroLevel
+def zeroLevelHomeomorph : h.orbitPreimageSubMulAction 0 ≃ₜ {x : M // μ x = 0} :=
+  (Homeomorph.refl M).subtype fun _ ↦ h.mem_orbitPreimageSubMulAction_zero
 
 /-- `zeroLevelHomeomorph` keeps the point of `M`. -/
 @[simp]
-theorem coe_zeroLevelHomeomorph (z : h.zeroLevel) : (h.zeroLevelHomeomorph z : M) = z :=
+theorem coe_zeroLevelHomeomorph (z : h.orbitPreimageSubMulAction 0) :
+    (h.zeroLevelHomeomorph z : M) = z :=
   (rfl)
 
 /-- The inverse of `zeroLevelHomeomorph` keeps the point of `M`. -/
@@ -149,7 +133,7 @@ regular-level atlas `IsMomentMap.levelChartedSpace` of `{x : M // μ x = 0}`, mo
 def zeroLevelChartedSpace (hσ : σ.IsNondegenerate)
     (hfree : ∀ x, μ x = 0 → MulAction.stabilizer G x = ⊥)
     (hn : finrank ℝ E' - finrank ℝ (GroupLieAlgebra I G) = n) :
-    ChartedSpace (Fin n → ℝ) h.zeroLevel :=
+    ChartedSpace (Fin n → ℝ) (h.orbitPreimageSubMulAction 0) :=
   letI := h.toIsMomentMap.levelChartedSpace
     (h.forall_differential_surjective_of_stabilizer_eq_bot hσ hfree) hn
   h.zeroLevelHomeomorph.pullbackChartedSpace
@@ -177,7 +161,7 @@ def zeroLevelDiffeomorph :
     letI := h.zeroLevelChartedSpace hσ hfree hn
     letI := h.toIsMomentMap.levelChartedSpace
       (h.forall_differential_surjective_of_stabilizer_eq_bot hσ hfree) hn
-    h.zeroLevel ≃ₘ⟮𝓘(ℝ, Fin n → ℝ), 𝓘(ℝ, Fin n → ℝ)⟯ {x : M // μ x = 0} :=
+    (h.orbitPreimageSubMulAction 0) ≃ₘ⟮𝓘(ℝ, Fin n → ℝ), 𝓘(ℝ, Fin n → ℝ)⟯ {x : M // μ x = 0} :=
   letI := h.toIsMomentMap.levelChartedSpace
     (h.forall_differential_surjective_of_stabilizer_eq_bot hσ hfree) hn
   h.zeroLevelHomeomorph.pullbackDiffeomorph _ _
@@ -207,7 +191,7 @@ theorem coe_zeroLevelDiffeomorph_symm :
 /-- **The zero level is a smooth manifold**, for the atlas `zeroLevelChartedSpace`. -/
 theorem isManifold_zeroLevel :
     letI := h.zeroLevelChartedSpace hσ hfree hn
-    IsManifold 𝓘(ℝ, Fin n → ℝ) ∞ h.zeroLevel := by
+    IsManifold 𝓘(ℝ, Fin n → ℝ) ∞ (h.orbitPreimageSubMulAction 0) := by
   let := h.toIsMomentMap.levelChartedSpace
     (h.forall_differential_surjective_of_stabilizer_eq_bot hσ hfree) hn
   have := h.toIsMomentMap.isManifold_level
@@ -219,7 +203,8 @@ theorem isManifold_zeroLevel :
 embedding. -/
 theorem isSmoothEmbedding_coe_zeroLevel :
     letI := h.zeroLevelChartedSpace hσ hfree hn
-    Manifold.IsSmoothEmbedding 𝓘(ℝ, Fin n → ℝ) I' ∞ (Subtype.val : h.zeroLevel → M) := by
+    Manifold.IsSmoothEmbedding 𝓘(ℝ, Fin n → ℝ) I' ∞
+        (Subtype.val : (h.orbitPreimageSubMulAction 0) → M) := by
   let := h.toIsMomentMap.levelChartedSpace
     (h.forall_differential_surjective_of_stabilizer_eq_bot hσ hfree) hn
   have := h.toIsMomentMap.isManifold_level
@@ -232,22 +217,24 @@ theorem isSmoothEmbedding_coe_zeroLevel :
 
 /-- **The tangent space of the zero level is the kernel of `dμ`**: at `z`, the differential of
 the inclusion has range `ker dμ_z`. -/
-theorem range_mfderiv_coe_zeroLevel (z : h.zeroLevel) :
+theorem range_mfderiv_coe_zeroLevel (z : h.orbitPreimageSubMulAction 0) :
     letI := h.zeroLevelChartedSpace hσ hfree hn
-    LinearMap.range (mfderiv 𝓘(ℝ, Fin n → ℝ) I' (Subtype.val : h.zeroLevel → M) z).toLinearMap =
+    LinearMap.range (mfderiv 𝓘(ℝ, Fin n → ℝ) I' (Subtype.val : (h.orbitPreimageSubMulAction 0) → M)
+        z).toLinearMap =
       LinearMap.ker (h.differential z) := by
   let := h.toIsMomentMap.levelChartedSpace
     (h.forall_differential_surjective_of_stabilizer_eq_bot hσ hfree) hn
   rw [zeroLevelChartedSpace_def]
   -- The inclusion is the inclusion of Tau Ceti's level after `zeroLevelHomeomorph`.
-  rw [show (Subtype.val : h.zeroLevel → M) = Subtype.val ∘ h.zeroLevelHomeomorph from
+  rw [show (Subtype.val : (h.orbitPreimageSubMulAction 0) → M) = Subtype.val ∘
+      h.zeroLevelHomeomorph from
     funext fun z ↦ by simp, h.zeroLevelHomeomorph.range_mfderiv_comp_pullbackChartedSpace]
   simpa using h.toIsMomentMap.range_mfderiv_coe_level _ hn (h.zeroLevelHomeomorph z)
 
 /-- **`G` acts smoothly on the zero level**, for the atlas `zeroLevelChartedSpace`. -/
 theorem contMDiffSMul_zeroLevel :
     letI := h.zeroLevelChartedSpace hσ hfree hn
-    ContMDiffSMul I 𝓘(ℝ, Fin n → ℝ) ∞ G h.zeroLevel :=
+    ContMDiffSMul I 𝓘(ℝ, Fin n → ℝ) ∞ G (h.orbitPreimageSubMulAction 0) :=
   letI := h.zeroLevelChartedSpace hσ hfree hn
   (h.isSmoothEmbedding_coe_zeroLevel hσ hfree hn).contMDiffSMul contMDiff_id
     fun g z ↦ SubMulAction.val_smul g z
@@ -255,10 +242,11 @@ theorem contMDiffSMul_zeroLevel :
 include hσ hfree hn in
 /-- **The dimension of the zero level.** If the zero level has a point `z`, then
 `n + dim 𝔤 = dim M`, so the truncated subtraction in `hn` is the honest one. -/
-theorem finrank_add_finrank_zeroLevel (z : h.zeroLevel) :
+theorem finrank_add_finrank_zeroLevel (z : h.orbitPreimageSubMulAction 0) :
     n + finrank ℝ (GroupLieAlgebra I G) = finrank ℝ E' := by
   have := h.toIsMomentMap.finrank_ker_differential_add_finrank (hσ.nondegenerate_bilinFormAt z)
-    (Lie.isotropy_eq_bot_of_stabilizer_eq_bot (hfree z z.property))
+    (Lie.isotropy_eq_bot_of_stabilizer_eq_bot (hfree z
+      (h.mem_orbitPreimageSubMulAction_zero.1 z.property)))
   omega
 
 end Level
@@ -268,18 +256,20 @@ end Level
 section Quotient
 
 variable (hσ : σ.IsNondegenerate) (hfree : ∀ x, μ x = 0 → MulAction.stabilizer G x = ⊥)
-  (hn : finrank ℝ E' - finrank ℝ (GroupLieAlgebra I G) = n) [ProperSMul G h.zeroLevel]
+  (hn : finrank ℝ E' - finrank ℝ (GroupLieAlgebra I G) = n)
+      [ProperSMul G (h.orbitPreimageSubMulAction 0)]
 
-omit [ProperSMul G h.zeroLevel] in
+omit [ProperSMul G (h.orbitPreimageSubMulAction 0)] in
 /-- The hypotheses of the quotient manifold theorem for the action of `G` on the zero level,
 other than properness. -/
 private theorem quotient_hypotheses :
     letI := h.zeroLevelChartedSpace hσ hfree hn
-    IsManifold 𝓘(ℝ, Fin n → ℝ) ∞ h.zeroLevel ∧
-      ContMDiffSMul I 𝓘(ℝ, Fin n → ℝ) ∞ G h.zeroLevel ∧ IsCancelSMul G h.zeroLevel :=
+    IsManifold 𝓘(ℝ, Fin n → ℝ) ∞ (h.orbitPreimageSubMulAction 0) ∧
+      ContMDiffSMul I 𝓘(ℝ, Fin n → ℝ) ∞ G (h.orbitPreimageSubMulAction 0) ∧
+          IsCancelSMul G (h.orbitPreimageSubMulAction 0) :=
   ⟨h.isManifold_zeroLevel hσ hfree hn, h.contMDiffSMul_zeroLevel hσ hfree hn,
-    h.zeroLevel.isCancelSMul_of_forall_stabilizer_eq_bot fun x hx ↦
-      hfree x (h.mem_zeroLevel.1 hx)⟩
+    (h.orbitPreimageSubMulAction 0).isCancelSMul_of_forall_stabilizer_eq_bot fun x hx ↦
+      hfree x (h.mem_orbitPreimageSubMulAction_zero.1 hx)⟩
 
 /-- **The atlas of the reduced space** `μ⁻¹(0) / G`: the slice charts of the quotient manifold
 theorem `ProperSMul.orbitRelQuotientChartedSpace`, for the free and proper action of `G` on the
@@ -289,13 +279,13 @@ zero level. -/
 @[expose, instance_reducible]
 def zeroLevelQuotientChartedSpace :
     ChartedSpace (ProperSMul.QuotientModelSpace E (Fin n → ℝ))
-      (MulAction.orbitRel.Quotient G h.zeroLevel) :=
+      (MulAction.orbitRel.Quotient G (h.orbitPreimageSubMulAction 0)) :=
   letI := h.zeroLevelChartedSpace hσ hfree hn
   haveI := h.isManifold_zeroLevel hσ hfree hn
   haveI := h.contMDiffSMul_zeroLevel hσ hfree hn
-  haveI := h.zeroLevel.isCancelSMul_of_forall_stabilizer_eq_bot fun x hx ↦
-    hfree x (h.mem_zeroLevel.1 hx)
-  ProperSMul.orbitRelQuotientChartedSpace I G 𝓘(ℝ, Fin n → ℝ) h.zeroLevel
+  haveI := (h.orbitPreimageSubMulAction 0).isCancelSMul_of_forall_stabilizer_eq_bot fun x hx ↦
+    hfree x (h.mem_orbitPreimageSubMulAction_zero.1 hx)
+  ProperSMul.orbitRelQuotientChartedSpace I G 𝓘(ℝ, Fin n → ℝ) (h.orbitPreimageSubMulAction 0)
 
 /-- `zeroLevelQuotientChartedSpace` is the atlas `ProperSMul.orbitRelQuotientChartedSpace` of the
 quotient manifold theorem, for the atlas `zeroLevelChartedSpace` of the zero level. -/
@@ -304,9 +294,9 @@ theorem zeroLevelQuotientChartedSpace_def :
       letI := h.zeroLevelChartedSpace hσ hfree hn
       haveI := h.isManifold_zeroLevel hσ hfree hn
       haveI := h.contMDiffSMul_zeroLevel hσ hfree hn
-      haveI := h.zeroLevel.isCancelSMul_of_forall_stabilizer_eq_bot fun x hx ↦
-        hfree x (h.mem_zeroLevel.1 hx)
-      ProperSMul.orbitRelQuotientChartedSpace I G 𝓘(ℝ, Fin n → ℝ) h.zeroLevel :=
+      haveI := (h.orbitPreimageSubMulAction 0).isCancelSMul_of_forall_stabilizer_eq_bot fun x hx ↦
+        hfree x (h.mem_orbitPreimageSubMulAction_zero.1 hx)
+      ProperSMul.orbitRelQuotientChartedSpace I G 𝓘(ℝ, Fin n → ℝ) (h.orbitPreimageSubMulAction 0) :=
   (rfl)
 
 /-- **The reduced space `μ⁻¹(0) / G` is a smooth manifold**, for the atlas
@@ -314,7 +304,7 @@ theorem zeroLevelQuotientChartedSpace_def :
 theorem isManifold_zeroLevelQuotient :
     letI := h.zeroLevelQuotientChartedSpace hσ hfree hn
     IsManifold 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ)) ∞
-      (MulAction.orbitRel.Quotient G h.zeroLevel) := by
+      (MulAction.orbitRel.Quotient G (h.orbitPreimageSubMulAction 0)) := by
   let := h.zeroLevelChartedSpace hσ hfree hn
   obtain ⟨_, _, _⟩ := h.quotient_hypotheses hσ hfree hn
   exact ProperSMul.instIsManifoldOrbitRelQuotient
@@ -324,7 +314,7 @@ theorem isSubmersion_quotientMk_zeroLevel :
     letI := h.zeroLevelChartedSpace hσ hfree hn
     letI := h.zeroLevelQuotientChartedSpace hσ hfree hn
     Manifold.IsSubmersion 𝓘(ℝ, Fin n → ℝ) 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ)) ∞
-      (Quotient.mk (MulAction.orbitRel G h.zeroLevel)) := by
+      (Quotient.mk (MulAction.orbitRel G (h.orbitPreimageSubMulAction 0))) := by
   let := h.zeroLevelChartedSpace hσ hfree hn
   obtain ⟨_, _, _⟩ := h.quotient_hypotheses hσ hfree hn
   exact ProperSMul.isSubmersion_quotientMk
@@ -333,21 +323,24 @@ theorem isSubmersion_quotientMk_zeroLevel :
 the zero level, a tangent vector is in the kernel of the differential of the orbit projection
 `μ⁻¹(0) → μ⁻¹(0) / G` exactly when the differential of the inclusion `i` sends it into the orbit
 tangent space `𝔤 · z` of `M`. -/
-theorem ker_mfderiv_quotientMk_zeroLevel (z : h.zeroLevel) :
+theorem ker_mfderiv_quotientMk_zeroLevel (z : h.orbitPreimageSubMulAction 0) :
     letI := h.zeroLevelChartedSpace hσ hfree hn
     letI := h.zeroLevelQuotientChartedSpace hσ hfree hn
     (mfderiv 𝓘(ℝ, Fin n → ℝ) 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ))
-        (Quotient.mk (MulAction.orbitRel G h.zeroLevel)) z).ker =
+        (Quotient.mk (MulAction.orbitRel G (h.orbitPreimageSubMulAction 0))) z).ker =
       ((InfinitesimalAction.fundamental I G I' M).orbitTangent z).comap
-        (mfderiv 𝓘(ℝ, Fin n → ℝ) I' (Subtype.val : h.zeroLevel → M) z).toLinearMap := by
+        (mfderiv 𝓘(ℝ, Fin n → ℝ) I' (Subtype.val : (h.orbitPreimageSubMulAction 0) → M)
+            z).toLinearMap := by
   let := h.zeroLevelChartedSpace hσ hfree hn
   obtain ⟨_, _, _⟩ := h.quotient_hypotheses hσ hfree hn
   have hemb := h.isSmoothEmbedding_coe_zeroLevel hσ hfree hn
-  set di := (mfderiv 𝓘(ℝ, Fin n → ℝ) I' (Subtype.val : h.zeroLevel → M) z).toLinearMap
+  set di := (mfderiv 𝓘(ℝ, Fin n → ℝ) I' (Subtype.val : (h.orbitPreimageSubMulAction 0) → M)
+      z).toLinearMap
   rw [ProperSMul.ker_mfderiv_quotientMk]
   have hdi : Function.Injective di := hemb.isImmersion.mfderiv_injective (by simp) z
   -- `di` carries the orbit tangent spaces of the zero level onto those of `M`.
-  have hVW : ((InfinitesimalAction.fundamental I G 𝓘(ℝ, Fin n → ℝ) h.zeroLevel).orbitTangent z).map
+  have hVW : ((InfinitesimalAction.fundamental I G 𝓘(ℝ, Fin n → ℝ)
+      (h.orbitPreimageSubMulAction 0)).orbitTangent z).map
       di = (InfinitesimalAction.fundamental I G I' M).orbitTangent (z : M) :=
     InfinitesimalAction.map_orbitTangent_fundamental_of_map_smul
       (hemb.contMDiff.mdifferentiableAt (by simp)) (fun g ↦ SubMulAction.val_smul g z)
@@ -357,15 +350,17 @@ theorem ker_mfderiv_quotientMk_zeroLevel (z : h.zeroLevel) :
 of the differential of the orbit projection at `z` consists of the tangent vectors that `di` sends
 into `𝔤_0 · z`, for the annihilator `𝔤_0 = lieAnnihilator ℝ 𝔤 0`, which is all of `𝔤`. This is the
 form of `ker_mfderiv_quotientMk_zeroLevel` that Tau Ceti's level-data theorems take. -/
-theorem ker_mfderiv_quotientMk_zeroLevel_eq_comap_map_lieAnnihilator (z : h.zeroLevel) :
+theorem ker_mfderiv_quotientMk_zeroLevel_eq_comap_map_lieAnnihilator
+    (z : h.orbitPreimageSubMulAction 0) :
     letI := h.zeroLevelChartedSpace hσ hfree hn
     letI := h.zeroLevelQuotientChartedSpace hσ hfree hn
     (mfderiv 𝓘(ℝ, Fin n → ℝ) 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ))
-        (Quotient.mk (MulAction.orbitRel G h.zeroLevel)) z).ker =
+        (Quotient.mk (MulAction.orbitRel G (h.orbitPreimageSubMulAction 0))) z).ker =
       ((lieAnnihilator ℝ (GroupLieAlgebra I G)
           (0 : Module.Dual ℝ (GroupLieAlgebra I G))).toSubmodule.map
         ((InfinitesimalAction.fundamental I G I' M).eval z)).comap
-        (mfderiv 𝓘(ℝ, Fin n → ℝ) I' (Subtype.val : h.zeroLevel → M) z).toLinearMap := by
+        (mfderiv 𝓘(ℝ, Fin n → ℝ) I' (Subtype.val : (h.orbitPreimageSubMulAction 0) → M)
+            z).toLinearMap := by
   rw [h.ker_mfderiv_quotientMk_zeroLevel hσ hfree hn, lieAnnihilator_zero,
     LieSubalgebra.top_toSubmodule, Submodule.map_top, InfinitesimalAction.orbitTangent_eq_range]
 
@@ -386,14 +381,14 @@ theorem exists_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback_and_uniq
     haveI := h.isManifold_zeroLevel hσ.isNondegenerate hfree hn
     haveI := h.isManifold_zeroLevelQuotient hσ.isNondegenerate hfree hn
     ∃ η : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ))
-        (MulAction.orbitRel.Quotient G h.zeroLevel),
+        (MulAction.orbitRel.Quotient G (h.orbitPreimageSubMulAction 0)),
       η.IsSymplectic ∧
         SmoothForm.mpullback _
             (h.isSubmersion_quotientMk_zeroLevel hσ.isNondegenerate hfree hn).contMDiff η =
           SmoothForm.mpullback Subtype.val
             (h.isSmoothEmbedding_coe_zeroLevel hσ.isNondegenerate hfree hn).contMDiff σ ∧
         ∀ η' : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ))
-            (MulAction.orbitRel.Quotient G h.zeroLevel),
+            (MulAction.orbitRel.Quotient G (h.orbitPreimageSubMulAction 0)),
           SmoothForm.mpullback _
               (h.isSubmersion_quotientMk_zeroLevel hσ.isNondegenerate hfree hn).contMDiff η' =
             SmoothForm.mpullback Subtype.val
@@ -407,7 +402,8 @@ theorem exists_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback_and_uniq
   have hπ := h.isSubmersion_quotientMk_zeroLevel hσ.isNondegenerate hfree hn
   obtain ⟨η, hη, -⟩ := h.existsUnique_isSymplectic_mpullback_eq_mpullback hσ hG
     (h.isSmoothEmbedding_coe_zeroLevel hσ.isNondegenerate hfree hn).contMDiff
-    (fun z ↦ z.property) (h.range_mfderiv_coe_zeroLevel hσ.isNondegenerate hfree hn)
+    (fun z ↦ h.mem_orbitPreimageSubMulAction_zero.1 z.property)
+    (h.range_mfderiv_coe_zeroLevel hσ.isNondegenerate hfree hn)
     hπ Quotient.mk_surjective
     (h.ker_mfderiv_quotientMk_zeroLevel_eq_comap_map_lieAnnihilator hσ.isNondegenerate hfree hn)
     (fun g ↦ ContMDiffSMul.contMDiff_const_smul (I := I) g)
@@ -423,13 +419,13 @@ include hσ hfree hn in
 /-- **The dimension of the reduced space at zero.** If the zero level has a point `z`, the
 reduced space `μ⁻¹(0) / G` has dimension `dim M - 2 dim 𝔤`: its model space satisfies
 `dim (μ⁻¹(0) / G) + 2 dim 𝔤 = dim M`. -/
-theorem finrank_quotientModelSpace_zeroLevel (z : h.zeroLevel) :
+theorem finrank_quotientModelSpace_zeroLevel (z : h.orbitPreimageSubMulAction 0) :
     finrank ℝ (ProperSMul.QuotientModelSpace E (Fin n → ℝ)) +
       2 * finrank ℝ (GroupLieAlgebra I G) = finrank ℝ E' := by
   let := h.zeroLevelChartedSpace hσ hfree hn
   have hemb := h.isSmoothEmbedding_coe_zeroLevel hσ hfree hn
   let := h.zeroLevelQuotientChartedSpace hσ hfree hn
-  have hz : μ z = 0 := z.property
+  have hz : μ z = 0 := h.mem_orbitPreimageSubMulAction_zero.1 z.property
   have := h.toIsMomentMap.finrank_add_finrank_add_finrank_lieAnnihilator
     (hσ.nondegenerate_bilinFormAt z) hz (h.momentCocycle_eq_zero z)
     (h.range_mfderiv_coe_zeroLevel hσ hfree hn z)

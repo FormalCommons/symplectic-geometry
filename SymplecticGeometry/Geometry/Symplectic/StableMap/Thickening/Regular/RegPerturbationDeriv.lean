@@ -5,8 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTerm
-import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTermDeriv
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTerm.Basic
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTerm.Deriv
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MovingPullbackDeriv
 
 /-!
@@ -90,7 +90,7 @@ theorem sectionDeriv_movingPullback_eq (hu : IsSmoothFamily I u) (h0 : u 0 = x.u
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
           z.2).toLinearMap
         ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
-        (α.val.pullback (e t α) (x.φ α) (u t) z))) z) 0 := by
+        (α.val.chart.pullback (α.val.perturbation (e t α)).val (x.φ α) (u t) z))) z) 0 := by
     simpa only [Datum.pullbackPerturbation_toFun_apply] using
       (α.val.pullbackPerturbation (Jfam x.p) (x.φ α)).differentiableAt_sectionInChart u
         (fun t ↦ e t α) z hu (he' α)
