@@ -64,8 +64,7 @@ Milestone: *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`), 
 the space of trajectories is Hausdorff. -/
 instance trajectoryModuli.t2Space : T2Space (trajectoryModuli σ p q) := by
   -- With a countable base, two points whose neighbourhoods all meet are limits of one sequence.
-  refine t2Space_iff_disjoint_nhds.2 fun a b hab ↦ by_contra fun hdisj ↦ hab ?_
-  have : (𝓝 a ⊓ 𝓝 b).NeBot := ⟨fun h ↦ hdisj (disjoint_iff.2 h)⟩
+  refine t2_iff_nhds.2 fun {a b} _ ↦ ?_
   obtain ⟨x, hx⟩ := exists_seq_tendsto (𝓝 a ⊓ 𝓝 b)
   have hxa : Tendsto x atTop (𝓝 a) := hx.mono_right inf_le_left
   have hxb : Tendsto x atTop (𝓝 b) := hx.mono_right inf_le_right
