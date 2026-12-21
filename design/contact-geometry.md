@@ -663,9 +663,10 @@ boundaryless and Hausdorff, and both are second countable.
   differential of `ι` at each point of `N` injective with range transverse to
   `α.reebVectorField`, and at `0_q` with range `α.kerDistribution (f q)`.
   Public, since the isotropic neighbourhood theorem of a later page builds
-  its slice the same way. It uses Tau Ceti's normal exponential, normal
-  bundle and zero-section splitting, and the openness of immersions
-  transverse to a vector field,
+  its slice the same way. It uses Tau Ceti's normal bundle, its tubular
+  diffeomorphism `exists_diffeomorph_normalBundle_subset` (whose proof, not
+  this one, uses the normal exponential) and zero-section splitting, and
+  the openness of immersions transverse to a vector field,
   `ContMDiffAt.eventually_injective_mfderiv_and_notMem_range`, which it adds
   in `Geometry/Manifold/Immersion/Transverse.lean` (beside Tau Ceti's
   `ContMDiffAt.eventually_injective_mfderiv`; it uses
@@ -676,7 +677,8 @@ boundaryless and Hausdorff, and both are second countable.
   of the normal bundle
   `TauCeti.SmoothEmbedding.exists_contMDiff_injective_normalBundle`, which it
   adds in `Geometry/Manifold/TubularNeighborhood/Riemannian/Injective.lean`
-  (mirroring Tau Ceti's `TubularNeighborhood/Riemannian/`).
+  (a restatement of Tau Ceti's tubular diffeomorphism; despite its folder,
+  nothing in it is Riemannian).
 - **Milestone theorem**
   `IsLegendrianEmbedding.exists_diffeomorph_opens_mpullback_eq_neg_contactization (hf)`:
 
