@@ -35,10 +35,10 @@ of `T` near an interior point of the slice that the chart sees.
 * It sends `(0, d)` to `d` (`SymplecticGeometry.IsNormalSliceChart.productChart_apply_zero`), its
   values are interior points of `T`
   (`SymplecticGeometry.IsNormalSliceChart.productChart_mem_interior`), and it is an open
-  embedding of its source into the manifold interior of `T`
-  (`SymplecticGeometry.IsNormalSliceChart.isOpenEmbedding_productChart`), bundled as the continuous
-  map `SymplecticGeometry.IsNormalSliceChart.productChartInterior`. The only point of its source
-  that it sends to a point `x` of the slice is `(0, x)`
+  embedding of its source into the manifold interior of `T`, bundled as the continuous map
+  `SymplecticGeometry.IsNormalSliceChart.productChartInterior`
+  (`SymplecticGeometry.IsNormalSliceChart.isOpenEmbedding_productChartInterior`). The only point of
+  its source that it sends to a point `x` of the slice is `(0, x)`
   (`SymplecticGeometry.IsNormalSliceChart.productChartInterior_preimage_singleton`).
 
 Over `ℝ`, with `E`, `F` and `E'` finite-dimensional, the dimension count that goes with a normal
@@ -146,29 +146,21 @@ theorem productChart_mem_interior {p : F × C} (hp : p ∈ he.productChart.sourc
   rw [productChart_apply, he.mem_interior_iff _ (e.map_target ht), e.right_inv ht]
   exact (he.mem_interior_iff _ hs).1 hi
 
-/-- **The product chart is an open embedding** of its source into the manifold interior of `T`. -/
-theorem isOpenEmbedding_productChart :
-    IsOpenEmbedding (fun p : he.productChart.source ↦
-      (⟨he.productChart p, he.productChart_mem_interior p.property⟩ : I.interior T)) := by
-  have h := he.productChart.isOpenEmbedding_restrict
-  exact .of_isEmbedding_isOpenMap (h.isEmbedding.codRestrict _ _) (h.isOpenMap.codRestrict _)
-
 /-- The product chart `(u, d) ↦ e.symm (u, (e d).2)` of a normal slice chart, as a continuous map
 from its source to the manifold interior of `T`. -/
 noncomputable def productChartInterior : C(he.productChart.source, I.interior T) :=
   ⟨fun p ↦ ⟨he.productChart p, he.productChart_mem_interior p.property⟩,
-    he.isOpenEmbedding_productChart.continuous⟩
+    he.productChart.continuousOn.domRestrict.subtype_mk _⟩
 
 @[simp]
 theorem coe_productChartInterior_apply (p : he.productChart.source) :
     (he.productChartInterior p : T) = he.productChart p :=
   (rfl)
 
-/-- The product chart, as a map from its source to the manifold interior of `T`, is an open
-embedding. -/
-theorem isOpenEmbedding_productChartInterior : IsOpenEmbedding he.productChartInterior :=
-  -- `productChartInterior` bundles the map of `isOpenEmbedding_productChart`
-  he.isOpenEmbedding_productChart
+/-- **The product chart is an open embedding** of its source into the manifold interior of `T`. -/
+theorem isOpenEmbedding_productChartInterior : IsOpenEmbedding he.productChartInterior := by
+  have h := he.productChart.isOpenEmbedding_restrict
+  exact .of_isEmbedding_isOpenMap (h.isEmbedding.codRestrict _ _) (h.isOpenMap.codRestrict _)
 
 /-- The product chart sends the point `(0, x)` of its source to `x`. -/
 theorem productChartInterior_mk_zero {x : C} (hx : (x : T) ∈ e.source)
