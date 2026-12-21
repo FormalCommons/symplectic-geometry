@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.Kunneth.Pair
 public import SymplecticGeometry.AlgebraicTopology.Singular.MayerVietoris.Relative
 public import TauCeti.AlgebraicTopology.Singular.AlexanderWhitney.RelativeCup
+public import TauCeti.AlgebraicTopology.Singular.ModuleChains.CrossProduct
 import SymplecticGeometry.Algebra.Homology.Homotopy.DescCokernel
 import SymplecticGeometry.Algebra.Homology.Monoidal.Abelian
 import SymplecticGeometry.AlgebraicTopology.Singular.AlexanderWhitney.RelativeCup
@@ -56,6 +57,10 @@ it descends along the two quotient maps (`Homotopy.descCokernel₂`).
   `TopPair.singularChainComplexπOfSubset`, whose sources are the chains of the spaces.
   `TopCat.singularChainComplexπOfSubset_tensorHom_id_shuffleRel` restates Tau Ceti's lemma for
   `TopCat.shuffleRel` in the same way.
+* `TopCat.singularChainComplexπOfSubset_tensorHom_shufflePair_leftUnitor`: with coefficients in a
+  commutative ring, the shuffle map of the pairs followed by the change of coefficients along the
+  unitor, on the chains of the spaces, is Tau Ceti's cross product `TauCeti.singularCrossProduct`
+  followed by the quotient map.
 * `TopCat.singularHomologyCrossRelPair_naturality`: naturality in maps of pairs on both sides,
   which is Tau Ceti's `TopCat.homologyCross_comp_homologyMap_shufflePair_naturality` written with
   `TopCat.singularHomologyCrossRelPair_def`.
@@ -219,6 +224,34 @@ instance epi_singularChainComplexπOfSubset_tensorHom_singularChainComplexπOfSu
     (TopPair.ofSubset B).singularChainComplexπ S))
 
 end ShufflePair
+
+section CrossProduct
+
+variable (k : Type w) [CommRing k] (X Y : TopCat.{w}) (A : Set X) (B : Set Y)
+
+/-- With coefficients in a commutative ring `k`, the shuffle map of the pairs `(X, A)` and
+`(Y, B)` followed by the coefficient change along the unitor `k ⊗ k ≅ k`, precomposed with the
+quotient maps from the chains of `X` and `Y`, is Tau Ceti's cross product
+`TauCeti.singularCrossProduct` followed by the quotient map to the chains of
+`(X × Y, A × Y ∪ X × B)`. -/
+@[reassoc]
+theorem singularChainComplexπOfSubset_tensorHom_shufflePair_leftUnitor :
+    (TopPair.singularChainComplexπOfSubset (ModuleCat.of k k) A ⊗ₘ
+        TopPair.singularChainComplexπOfSubset (ModuleCat.of k k) B) ≫
+      shufflePair X Y A B (ModuleCat.of k k) (ModuleCat.of k k) ≫
+        ((SSetPair.chainComplexFunctor (ModuleCat.{w} k)).map (λ_ (𝟙_ (ModuleCat.{w} k))).hom).app
+          (TopPair.toSSetPair.obj (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B))) =
+      TauCeti.singularCrossProduct k X Y ≫
+        TopPair.singularChainComplexπOfSubset (ModuleCat.of k k)
+          (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) := by
+  rw [singularChainComplexπOfSubset_tensorHom_singularChainComplexπOfSubset_shufflePair_assoc,
+    ← TopPair.singularChainComplexπOfSubset_coefficient_naturality,
+    TauCeti.singularCrossProduct_def]
+  -- the two sides differ by associativity, and by `ModuleCat.of k k` against `𝟙_ (ModuleCat k)`,
+  -- which Mathlib defines to be `ModuleCat.of k k`
+  exact (Category.assoc _ _ _).symm
+
+end CrossProduct
 
 section CrossRelPair
 
