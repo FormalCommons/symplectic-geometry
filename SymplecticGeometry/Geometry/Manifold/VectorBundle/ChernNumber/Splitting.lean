@@ -232,9 +232,9 @@ on a model `F` of the same dimension. -/
 theorem boundaryMaslovIndex_changeModel {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [FiniteDimensional ℝ F] [ChartedSpace F M] (h : Module.finrank ℝ E = Module.finrank ℝ F)
     (hF : Module.finrank ℝ F = 2) (Ψ : C(↥((range ι)ᶜ : Set X), GLSymplectic n ℝ)) :
-    (o.changeModel F h).boundaryMaslovIndex hF hι hιf hf Ψ =
+    (o.changeModel F).boundaryMaslovIndex hF hι hιf hf Ψ =
       o.boundaryMaslovIndex (h.trans hF) hι hιf hf Ψ := by
-  rw [boundaryMaslovIndex_def, boundaryMaslovIndex_def, boundaryDegree_changeModel]
+  rw [boundaryMaslovIndex_def, boundaryMaslovIndex_def, boundaryDegree_changeModel (h := h)]
 
 /-- **The boundary Maslov index along loops.** Suppose that loops `γ i` in `∂X` represent the
 boundary class: the sum of their classes in `H₁(∂X; ℤ)`, the push-forwards along
@@ -622,13 +622,13 @@ theorem sublevelBoundaryMaslovIndex_toHomologicalOrientation
   let : ChartedSpace (EuclideanSpace ℝ (Fin 2)) U := ChartedSpace.ofFinrankEq U hn2
   -- The orientation of `U` restricted from `o`, read on `ℝ²`, pulls back along `φ` to that of
   -- the interior, since `φ` followed by the inclusion of `U` is the inclusion of the interior.
-  have hA : (((o.toHomologicalOrientation hn).comap U.isOpenEmbedding').changeModel _ hn2).comap
+  have hA : (((o.toHomologicalOrientation hn).comap U.isOpenEmbedding').changeModel _).comap
       φ.isOpenEmbedding = ((o.scalarRegularSublevel (hg.of_le (by simp)) h0 hn).restrict
         ((𝓡∂ 2).interiorOpens _)).toInterior.toHomologicalOrientation
           finrank_euclideanSpace_fin := by
     rw [comap_toHomologicalOrientation hn U.isOpenEmbedding'
       (o.isOrientationPreservingAt_restrict U)]
-    refine comap_changeModel_toHomologicalOrientation _ hn φ.isOpenEmbedding (fun x ↦ ?_) hn2
+    refine comap_changeModel_toHomologicalOrientation _ hn φ.isOpenEmbedding fun x ↦ ?_
     refine (isOrientationPreservingAt_restrict_iff_subtype_val_comp _ _ _ _).2 ?_
     rw [show Subtype.val ∘ φ = (Subtype.val : S → M) ∘ Subtype.val from funext hφ]
     exact (isOrientationPreservingAt_scalarRegularSublevel _ _ _ _ _).comp
