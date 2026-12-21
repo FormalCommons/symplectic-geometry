@@ -1148,14 +1148,6 @@ theorem homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom (f : C(M, N)
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
   have := ChartedSpace.locallyCompactSpace E (I'.interior N)
   have hf' := hf.isOpenEmbedding.isLocalHomeomorph
-  -- the restriction `M° → N°` of `f` is a homeomorphism, the restriction of `hf.homeomorph f`
-  have hgg' : hf'.restrictModelWithCornersInterior I I' rfl =
-      ((hf.homeomorph f).restrictModelWithCornersInterior I I' rfl).toContinuousMap := by
-    ext x
-    simp
-  have hg : IsHomeomorph (hf'.restrictModelWithCornersInterior I I' rfl) := by
-    rw [hgg', Homeomorph.coe_toContinuousMap]
-    exact Homeomorph.isHomeomorph _
   rw [orientationSheafPullbackIsoOfIsLocalHomeomorph_def,
     orientationSheafPushforwardIsoOfIsHomeomorph_def, Iso.trans_hom, Iso.trans_hom]
   -- `erw`: the interiors are written as `I.interior M` and as `I.interiorOpens M`, and `rw`
@@ -1170,9 +1162,12 @@ theorem homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom (f : C(M, N)
     (hf'.ofHom_restrictModelWithCornersInterior_comp_inclusion' I I' rfl) _
     (orientationSheafPullbackIso k (hf'.restrictModelWithCornersInterior I I' rfl)
       (hf'.isLocalHomeomorph_restrictModelWithCornersInterior I I' rfl) (E := E)).hom _) ?_
-  erw [homEquiv_orientationSheafPullbackIso_hom k _ hg,
+  erw [homEquiv_orientationSheafPullbackIso_hom k _
+      (hf.isHomeomorph_restrictModelWithCornersInterior I I' rfl),
     TopCat.Sheaf.pushforwardCompPushforwardIso_hom_app]
-  rw [orientationSheafPushforwardIso_congr k hgg'.symm _ hg]
+  rw [orientationSheafPushforwardIso_congr k
+    (hf.restrictModelWithCornersInterior_isLocalHomeomorph I I' rfl).symm _
+    (hf.isHomeomorph_restrictModelWithCornersInterior I I' rfl)]
   simp only [Iso.trans_inv, Functor.mapIso_inv, eqToIso.inv, Functor.map_comp, eqToHom_map,
     Category.assoc]
   erw [eqToHom_map]
