@@ -22,8 +22,8 @@ on each compact `K ⊆ U` is `σ_K`.
 For a K-sheaf `F` of `k`-modules on a locally compact Hausdorff space and `σ` from the constant
 K-presheaf with value `k`, the image of `1` is a global section of the sheaf attached to `F` by
 Tau Ceti's equivalence `TopCat.sheafEquivKSheaf`. Its germ at `x` is `σ_{x}(1)` under the
-identification of the stalk with `F({x})` (`TopCat.KSheaf.stalkIso`). So if every `σ_{x}` is an
-isomorphism, the section freely generates every stalk, and the sheaf is isomorphic to the sheaf
+identification of the stalk with `F({x})` (`TopCat.KSheaf.sheafStalkIso`). So if every `σ_{x}` is
+an isomorphism, the section freely generates every stalk, and the sheaf is isomorphic to the sheaf
 of locally constant `k`-valued functions (`TopCat.Sheaf.locallyConstantSMulIso`). This is
 `TopCat.KSheaf.locallyConstantSMulIso`.
 
@@ -36,6 +36,8 @@ of locally constant `k`-valued functions (`TopCat.Sheaf.locallyConstantSMulIso`)
 
 ## Main results
 
+* `TopCat.KSheaf.stalkIso_hom_smul_germ_toPresheafLiftConst`: under `stalkIso`, the germ at `x` of
+  `c` times the global section that `σ` gives is `σ_{x}(c)`.
 * `TopCat.KSheaf.locallyConstantSMulIso_stalk`: on the stalks at `x`, read as `k` and as `F({x})`,
   `locallyConstantSMulIso hσ` is `σ_{x}`.
 
@@ -91,6 +93,14 @@ variable {X : TopCat.{u}} [T2Space X] [LocallyCompactSpace X] {k : Type u} [Ring
   {F : KSheaf (ModuleCat.{u} k) X}
   {σ : (Functor.const (Compacts X)ᵒᵖ).obj (ModuleCat.of k k) ⟶ F.obj}
 
+/-- Read in `F({x})` through `TopCat.KSheaf.stalkIso`, the germ at `x` of `c • s` is `σ_{x}(c)`,
+where `s` is the global section of `F.obj.toPresheaf` that `σ` gives. -/
+theorem stalkIso_hom_smul_germ_toPresheafLiftConst (x : X) (c : k) :
+    (stalkIso F x).hom (c • F.obj.toPresheaf.germ ⊤ x (Opens.mem_top x)
+      (F.obj.toPresheafLiftConst ⊤ σ (1 : k))) = σ.app (op {x}) c := by
+  rw [map_smul, germ_stalkIso_hom_apply, KPresheaf.toPresheafLiftConst_kRestrict_apply,
+    ← map_smul, smul_eq_mul, mul_one]
+
 /-- If a morphism `σ` from the constant K-presheaf with value `k` to a K-sheaf `F` of `k`-modules
 is an isomorphism `k ≅ F({x})` at every point `x`, the global section of the sheaf of `F` that
 `σ` gives freely generates every stalk: `c ↦ c • sₓ` is a bijection from `k` onto the stalk. -/
@@ -99,14 +109,10 @@ theorem bijective_smul_germ_toPresheafLiftConst (hσ : ∀ x : X, IsIso (σ.app 
     Function.Bijective fun c : k ↦
       c • ((sheafEquivKSheaf (ModuleCat.{u} k) X).inverse.obj F).presheaf.germ ⊤ x (Opens.mem_top x)
         (F.obj.toPresheafLiftConst ⊤ σ (1 : k)) := by
-  have he (c : k) : (stalkIso F x).hom (c • F.obj.toPresheaf.germ ⊤ x (Opens.mem_top x)
-      (F.obj.toPresheafLiftConst ⊤ σ (1 : k))) = σ.app (op {x}) c := by
-    rw [map_smul, germ_stalkIso_hom_apply, KPresheaf.toPresheafLiftConst_kRestrict_apply,
-      ← map_smul, smul_eq_mul, mul_one]
   refine (Function.Bijective.of_comp_iff'
     (ConcreteCategory.bijective_of_isIso (stalkIso F x).hom) _).1 ?_
   have hb := ConcreteCategory.bijective_of_isIso (σ.app (op {x}))
-  rw [← funext he] at hb
+  rw [← funext (stalkIso_hom_smul_germ_toPresheafLiftConst (σ := σ) x)] at hb
   exact hb
 
 /-- **A K-sheaf with a constant section that is an isomorphism at every point is constant.** If a
@@ -126,17 +132,17 @@ theorem locallyConstantSMulIso_def (hσ : ∀ x : X, IsIso (σ.app (op {x}))) :
   (rfl)
 
 /-- On the stalks at `x`, read as `k` through evaluation at `x` on the side of the locally
-constant functions and as `F({x})` through `TopCat.KSheaf.stalkIso`, the isomorphism
+constant functions and as `F({x})` through `TopCat.KSheaf.sheafStalkIso`, the isomorphism
 `locallyConstantSMulIso hσ` is the component `σ_{x} : k ⟶ F({x})`. -/
 @[reassoc]
 theorem locallyConstantSMulIso_stalk (hσ : ∀ x : X, IsIso (σ.app (op {x}))) (x : X) :
     (locallyConstantModuleCatSheafStalkEquiv X k k x).toModuleIso.inv ≫
         (Presheaf.stalkFunctor (ModuleCat.{u} k) x).map (locallyConstantSMulIso hσ).hom.hom ≫
-        (stalkIso F x).hom =
+        (sheafStalkIso F x).hom =
       σ.app (op {x}) := by
   refine ModuleCat.hom_ext (LinearMap.ext fun c ↦ ?_)
   -- `change`: the composite applied to `c`, with the inverse of the stalk equivalence unfolded
-  change (stalkIso F x).hom ((Presheaf.stalkFunctor (ModuleCat.{u} k) x).map
+  change (sheafStalkIso F x).hom ((Presheaf.stalkFunctor (ModuleCat.{u} k) x).map
       (locallyConstantSMulIso hσ).hom.hom
         ((locallyConstantModuleCatSheafStalkEquiv X k k x).symm c)) = σ.app (op {x}) c
   rw [locallyConstantModuleCatSheafStalkEquiv_symm_apply, Presheaf.stalkFunctor_map_germ_apply,
@@ -144,8 +150,9 @@ theorem locallyConstantSMulIso_stalk (hσ : ∀ x : X, IsIso (σ.app (op {x}))) 
   -- `erw`: the sheaf of `F` has the presheaf `F.obj.toPresheaf` only up to unfolding
   -- `sheafEquivKSheaf`, so the lemmas about either do not match the other syntactically
   erw [Sheaf.locallyConstantSMulIso_hom, Sheaf.germ_locallyConstantSMulHom_hom_app_objEquiv]
-  rw [LocallyConstant.coe_const, Function.const_apply]
-  erw [map_smul, germ_stalkIso_hom_apply]
-  rw [KPresheaf.toPresheafLiftConst_kRestrict_apply, ← map_smul, smul_eq_mul, mul_one]
+  rw [LocallyConstant.coe_const, Function.const_apply, sheafStalkIso_eq_stalkIso]
+  -- `exact`: the goal takes the germ in the sheaf of `F` and the lemma in `F.obj.toPresheaf`,
+  -- the same presheaf up to unfolding `sheafEquivKSheaf`
+  exact stalkIso_hom_smul_germ_toPresheafLiftConst x c
 
 end TopCat.KSheaf

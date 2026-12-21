@@ -16,7 +16,10 @@ Consider a family of maps `h τ p : F → G`, indexed by a parameter `τ` that t
 `l` and by points `p` of a set `Q`, such that for each `δ > 0`, eventually along `l`, all the maps
 `h τ p` with `p ∈ Q` are `δ`-Lipschitz on a set `s` and bounded by `δ` in norm there. Such
 families arise as graphs of maps that become flat, uniformly over a family of data, as a parameter
-tends to a limit; `SymplecticGeometry.EventuallyFlatOn` names this property.
+tends to a limit; `SymplecticGeometry.EventuallyFlatOn` names this property. A family `h τ`
+indexed by the parameter alone is stated with the one member set `(univ : Set Unit)`, as
+`EventuallyFlatOn l univ (fun τ _ ↦ h τ) s`; `SymplecticGeometry.eventuallyFlatOn_univ_unit_iff`
+states that form without the dummy member.
 
 This file shows that the property survives a change of frame on both sides: for a continuous
 linear map `e' : G →L[𝕜] G'` and a map `φ : F' → F` that is Lipschitz on a set `s'` and maps it
@@ -33,8 +36,12 @@ decompositions of a space into a pair of complementary subspaces.
 
 * `SymplecticGeometry.EventuallyFlatOn`: a family of maps that become flat on a set along a filter,
   uniformly over a set of members.
+* `SymplecticGeometry.eventuallyFlatOn_univ_unit_iff`: the property for a family indexed by the
+  parameter alone.
 * `SymplecticGeometry.EventuallyFlatOn.norm_apply_eq_zero`: such a family vanishes in norm at a
   parameter that every set of the filter contains.
+* `SymplecticGeometry.EventuallyFlatOn.apply_eq_zero`: for a normed codomain, such a family
+  vanishes at that parameter.
 * `SymplecticGeometry.EventuallyFlatOn.comp`: the transport of such families.
 -/
 
@@ -62,6 +69,14 @@ theorem eventuallyFlatOn_iff {l : Filter ι} {Q : Set X} {h : ι → X → F →
         LipschitzOnWith δ (h τ p) s ∧ ∀ z ∈ s, ‖h τ p z‖ ≤ δ :=
   Iff.rfl
 
+/-- A family `h τ` indexed by the parameter alone, stated with the one member set
+`(univ : Set Unit)`, becomes flat on `s` along `l` if and only if, for every `δ > 0`, eventually
+along `l`, `h τ` is `δ`-Lipschitz on `s` and has norm at most `δ` there. -/
+theorem eventuallyFlatOn_univ_unit_iff {l : Filter ι} {h : ι → F → G} {s : Set F} :
+    EventuallyFlatOn l (univ : Set Unit) (fun τ _ ↦ h τ) s ↔
+      ∀ δ : ℝ≥0, 0 < δ → ∀ᶠ τ in l, LipschitzOnWith δ (h τ) s ∧ ∀ z ∈ s, ‖h τ z‖ ≤ δ := by
+  simp [eventuallyFlatOn_iff]
+
 namespace EventuallyFlatOn
 
 variable {l : Filter ι} {Q : Set X} {h : ι → X → F → G} {s : Set F}
@@ -81,6 +96,13 @@ theorem norm_apply_eq_zero (hh : EventuallyFlatOn l Q h s) {τ : ι} (hl : pure 
   have := (mem_pure.1 (hl (eventuallyFlatOn_iff.1 hh δ.toNNReal (Real.toNNReal_pos.2 hδ))) p
     hp).2 z hz
   rwa [Real.coe_toNNReal δ hδ.le] at this
+
+/-- If every set of `l` contains `τ` (`pure τ ≤ l`), a family of maps into a normed group that
+becomes flat on `s` along `l` vanishes on `s` at `τ`, for every member. -/
+theorem apply_eq_zero {E : Type*} [NormedAddCommGroup E] {h : ι → X → F → E}
+    (hh : EventuallyFlatOn l Q h s) {τ : ι} (hl : pure τ ≤ l) {p : X} (hp : p ∈ Q) {z : F}
+    (hz : z ∈ s) : h τ p z = 0 :=
+  norm_eq_zero.1 (hh.norm_apply_eq_zero hl hp hz)
 
 /-- Let the maps `h τ p : F → G`, for `p ∈ Q`, become flat on `s` along `l`. Let
 `e' : G →L[𝕜] G'` be a continuous linear map, and `φ : F' → F` a map that is Lipschitz on `s'`

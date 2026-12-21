@@ -109,6 +109,13 @@ theorem orderedProdLex_mono {K' : PreAbstractSimplicialComplex α}
     K.orderedProdLex L ≤ K'.orderedProdLex L' := fun _ hσ =>
   mem_orderedProdLex_iff.mpr (orderedProd_mono hK hL (mem_orderedProdLex_iff.mp hσ))
 
+/-- For `K ≤ K'` and `L ≤ L'`, the lower part `K.orderedProdLex L' ⊔ K'.orderedProdLex L` of the
+staircase product of the pairs lies in `K'.orderedProdLex L'`. -/
+theorem orderedProdLex_sup_orderedProdLex_le {K' : PreAbstractSimplicialComplex α}
+    {L' : PreAbstractSimplicialComplex β} (hK : K ≤ K') (hL : L ≤ L') :
+    K.orderedProdLex L' ⊔ K'.orderedProdLex L ≤ K'.orderedProdLex L' :=
+  sup_le (orderedProdLex_mono hK le_rfl) (orderedProdLex_mono le_rfl hL)
+
 /-- For a face `σ` of some staircase product `K'.orderedProdLex L'`, membership of `σ` in
 `K.orderedProdLex L` depends only on its two projections: the chain condition holds already. -/
 theorem mem_orderedProdLex_iff_of_mem {K' : PreAbstractSimplicialComplex α}
