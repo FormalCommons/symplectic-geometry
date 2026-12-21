@@ -26,7 +26,9 @@ In the other direction, for an open subset `U` of `X`, Mathlib's `Opens.sheafRes
 inclusion of `U` as `TopCat.ofHom` of `Subtype.val`, and instance search does not identify it with
 `U.inclusion'`. The file states that this map is an open embedding, by Mathlib's
 `TopologicalSpace.Opens.isOpenEmbedding`, and that its image functor is continuous, by Mathlib's
-`Topology.IsOpenEmbedding.functor_isContinuous`, as an instance in that form.
+`Topology.IsOpenEmbedding.functor_isContinuous`, as an instance in that form. As for `Opens.map`,
+the instance is stated for an open of `TopCat.of T` over a bare type `T`, and instance search then
+finds it for an open of any space.
 
 ## Main declarations
 
@@ -68,16 +70,19 @@ theorem isOpenEmbedding_ofHom_val :
     Topology.IsOpenEmbedding (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X) :=
   U.isOpenEmbedding
 
+end Inclusion
+
 /-- The image functor of the inclusion of an open subset `U`, in the form that
 `Opens.sheafRestrict` uses, is continuous for the Grothendieck topologies of opens. Instance search
 does not see through `U.inclusion'`, so `U.isOpenEmbedding.functor_isContinuous` does not apply
-there. -/
-instance isContinuous_functor_isOpenEmbedding_ofHom_val :
-    U.isOpenEmbedding_ofHom_val.functor.IsContinuous (Opens.grothendieckTopology U)
-      (Opens.grothendieckTopology X) :=
-  U.isOpenEmbedding_ofHom_val.functor_isContinuous
+there.
 
-end Inclusion
+The ambient space is written `TopCat.of T` so that instance search finds this both for an open of
+`TopCat.of T` and for an open of any `X : TopCat`. -/
+instance isContinuous_functor_isOpenEmbedding_ofHom_val (U : Opens T) :
+    (isOpenEmbedding_ofHom_val (X := TopCat.of T) U).functor.IsContinuous
+      (Opens.grothendieckTopology (TopCat.of U)) (Opens.grothendieckTopology (TopCat.of T)) :=
+  (isOpenEmbedding_ofHom_val (X := TopCat.of T) U).functor_isContinuous
 
 end TopologicalSpace.Opens
 
