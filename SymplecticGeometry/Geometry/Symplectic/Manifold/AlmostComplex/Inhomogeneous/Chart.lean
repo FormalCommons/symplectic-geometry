@@ -29,6 +29,8 @@ linearized inhomogeneous Cauchy–Riemann operator differentiates.
 
 ## Main results
 
+* `SymplecticGeometry.contDiffAt_inhomogeneousTermInChart`: the field is as regular as `ν` on the
+  chart target.
 * `TauCeti.InhomogeneousTerm.isComplexAntilinear_inCoordinates_tangentHom`: `ν (x, y)` read in
   the tangent coordinates at `p` and at `q` is antilinear for `i` and for `J` read in the chart.
 * `SymplecticGeometry.inhomogeneousTermInChart_extChartAt`: at the chart images of
@@ -133,6 +135,20 @@ theorem isComplexAntilinear_inhomogeneousTermInChart (ν : Term) (p : S) (q : M)
   rw [inhomogeneousTermInChart_def]
   exact isComplexAntilinear_antilinearOneForm
     (by rw [J.inChart_comp_inChart q hy, ContinuousLinearMap.one_def]) _
+
+/-- **Regularity of the field.** If `ν` is `Cⁿ`, then for `z` in the chart target at `p`, the
+field `inhomogeneousTermInChart J ν p q z` is `Cⁿ` at each point of the chart target at `q`. -/
+theorem contDiffAt_inhomogeneousTermInChart (ν : Term) {p : S} (q : M) {z : ℂ}
+    (hz : z ∈ (extChartAt 𝓘(ℝ, ℂ) p).target) {y : E} (hy : y ∈ (extChartAt I q).target) :
+    ContDiffAt ℝ n (inhomogeneousTermInChart J ν p q z) y := by
+  have hz' : z ∈ (chartAt ℂ p).target := by simpa using hz
+  have hη : ContDiffAt ℝ n (fun y ↦ ν.chartTerm (chartAt ℂ p)
+      ((chartAt H q).extendTrans I (Homeomorph.refl E)) z y) y :=
+    ((ν.contDiffOn_chartTerm_chartAt p q).comp (contDiffOn_const.prodMk contDiffOn_id)
+      fun y hy ↦ ⟨hz', hy⟩).contDiffAt ((isOpen_extChartAt_target q).mem_nhds hy)
+  exact (((J.contDiffAt_inChart q hy).of_le (mod_cast le_top)).antilinearOneForm
+    (hη.const_smul (2⁻¹ : ℝ))).congr_of_eventuallyEq
+    (Eventually.of_forall fun y ↦ inhomogeneousTermInChart_def J ν p q z y)
 
 omit [I.Boundaryless] in
 /-- At a point `x` of the chart source at `p : S` and a point `y` of the chart source at
