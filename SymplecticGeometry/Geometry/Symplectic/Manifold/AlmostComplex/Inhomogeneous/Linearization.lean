@@ -8,10 +8,13 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Chart
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
+public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.PullbackFiber
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
+import TauCeti.Geometry.Manifold.VectorBundle.ComplexStructure
+import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
 import TauCeti.Geometry.Manifold.ExtChartAt.Comp
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.CoordChange
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Pullback
@@ -51,7 +54,11 @@ vanishes it does not, for sections differentiable at that point
 (`inhomogeneousCauchyRiemannDeriv_writtenInExtChartAt_eq_tangentCoordChange_comp`). Where
 `∂bar_J f + ν(·, f)` vanishes on all of `S`, the operator is a real Cauchy–Riemann operator
 (`isRealCauchyRiemannOperator_inhomogeneousLinearizedCauchyRiemannOperator`): at such a point the
-complex linear parts of the term with `dJ(ξ)` and of the derivative of `ν(x, ·)` cancel.
+complex linear parts of the term with `dJ(ξ)` and of the derivative of `ν(x, ·)` cancel. If
+moreover `ν` is smooth, the operator sends smooth sections to smooth one-forms
+(`contMDiffCovariantDerivativeOn_inhomogeneousLinearizedCauchyRiemannOperator`): by the
+independence of the charts, near each point it is the chart formula in one pair of charts, which
+is smooth.
 
 ## Main definitions
 
@@ -85,6 +92,13 @@ complex linear parts of the term with `dJ(ξ)` and of the derivative of `ν(x, �
   them, transported by the tangent coordinate changes;
   `SymplecticGeometry.inCoordinates_inhomogeneousManifoldCauchyRiemannLinearization` reads the
   linearization in the trivializations at `b` in this way.
+* `SymplecticGeometry.contDiffOn_inhomogeneousCauchyRiemannDeriv_writtenInExtChartAt`: for a
+  smooth `ν` and a smooth section, the chart formula in the charts at `x` and `f x` is smooth on
+  the common domain of these charts.
+* `SymplecticGeometry.contMDiff_inhomogeneousManifoldCauchyRiemannLinearization` and
+  `SymplecticGeometry.contMDiffCovariantDerivativeOn_inhomogeneousLinearizedCauchyRiemannOperator`:
+  for a smooth `ν`, where `∂bar_J f + ν(·, f)` vanishes on all of `S`, smooth sections have
+  smooth images, in `f *ᵖ TM` and in `f^*(TM, J)`.
 
 The definitions and most proofs adapt those of Tau Ceti's linearized Cauchy–Riemann operator, with
 `normalizedCauchyRiemannDeriv` in place of Tau Ceti's coordinate linearization and the term of `ν`
@@ -127,7 +141,17 @@ added:
   pseudoholomorphy. The change of the target chart and that of the source chart are private
   lemmas of their own, and the germs of the coordinate readings are matched by Tau Ceti's
   `ContinuousAt.writtenInExtChartAt_eventuallyEq_coordChange` and its analogue for sections,
-  `ContinuousAt.sectionCoord_comp_extChartAt_symm_eventuallyEq_coordChange`.
+  `ContinuousAt.sectionCoord_comp_extChartAt_symm_eventuallyEq_coordChange`;
+* `contDiffOn_inhomogeneousCauchyRiemannDeriv_writtenInExtChartAt`,
+  `contMDiff_inhomogeneousManifoldCauchyRiemannLinearization` and
+  `contMDiffCovariantDerivativeOn_inhomogeneousLinearizedCauchyRiemannOperator` adapt
+  `TauCeti.contDiffOn_normalizedCauchyRiemannLinearization_writtenInExtChartAt`,
+  `TauCeti.contMDiff_normalizedManifoldCauchyRiemannLinearization` and
+  `TauCeti.contMDiffCovariantDerivativeOn_linearizedCauchyRiemannOperator`, with
+  `ContDiffAt.contDiffAt_inhomogeneousCauchyRiemannDeriv` and the joint regularity of
+  `inhomogeneousTermInChart` (from Tau Ceti's
+  `TauCeti.InhomogeneousTerm.contDiffOn_chartTerm_chartAt`) for the smoothness of the chart
+  formula, and the hypothesis that the equation holds everywhere in place of pseudoholomorphy.
 
 ## References
 
@@ -661,6 +685,70 @@ theorem inCoordinates_inhomogeneousManifoldCauchyRiemannLinearization (hn : 1 �
   rw [tangentCoordChange_tangentCoordChange hfb (mem_extChartAt_source (f x)),
     tangentCoordChange_tangentCoordChange hb (mem_extChartAt_source x)]
 
+/-- The smooth inhomogeneous terms over `S × M` for the complex structure of `S` and the constant
+family of `J`. -/
+local notation "SmoothTerm" => InhomogeneousTerm (I := I) (M := M) (IP := 𝓘(ℝ, ℂ)) (P := S)
+    (SmoothAlmostComplexStructure.toContMDiff
+      (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) ⊤)
+    (ContMDiffAlmostComplexStructureFamily.const (SmoothAlmostComplexStructure.toContMDiff J ⊤))
+
+/-- **Smoothness of the chart formula.** For a smooth inhomogeneous term `ν` and a smooth section
+`ξ` of `f *ᵖ TM`, the chart formula of the linearization in the fixed charts at `x` and `f x` is
+smooth on the points of the chart target at `x` that `f` maps into the chart source at `f x`. No
+equation needs to hold. -/
+theorem contDiffOn_inhomogeneousCauchyRiemannDeriv_writtenInExtChartAt (ν : SmoothTerm)
+    {ξ : ∀ y : S, V y} (hξ : ContMDiff 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, E)) ∞
+      (fun y ↦ TotalSpace.mk' E (E := V) y (ξ y))) (x : S) :
+    ContDiffOn ℝ ∞ (inhomogeneousCauchyRiemannDeriv j (J.inChart (f x))
+        (inhomogeneousTermInChart J ν x (f x)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
+        (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm))
+      ((extChartAt 𝓘(ℝ, ℂ) x).target ∩
+        (f ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm) ⁻¹' (extChartAt I (f x)).source) := by
+  obtain ⟨hU, -, hw, hwMaps⟩ := isOpen_mem_contDiffOn_mapsTo_writtenInExtChartAt f.contMDiff x
+  intro z hz
+  have hzU : (extChartAt 𝓘(ℝ, ℂ) x).target ∩
+      (f ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm) ⁻¹' (extChartAt I (f x)).source ∈ 𝓝 z :=
+    hU.mem_nhds hz
+  have hη : ContDiffAt ℝ ∞
+      (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm) z := by
+    refine Manifold.contDiffAt_sectionCoord_comp_extChartAt_symm_of_contMDiffAt_pullback f
+      hz.1 f.contMDiff.contMDiffAt (hξ _) ?_
+    rw [TangentBundle.trivializationAt_baseSet, ← extChartAt_source I]
+    exact hz.2
+  have hν : ContDiffAt ℝ ∞ (Function.uncurry (inhomogeneousTermInChart J ν x (f x)))
+      (z, writtenInExtChartAt 𝓘(ℝ, ℂ) I x f z) :=
+    (contDiffOn_uncurry_inhomogeneousTermInChart J ν x (f x)).contDiffAt
+      (((isOpen_extChartAt_target x).prod (isOpen_extChartAt_target (f x))).mem_nhds
+        ⟨hz.1, hwMaps hz⟩)
+  exact ((hw.contDiffAt hzU).contDiffAt_inhomogeneousCauchyRiemannDeriv hη
+    (J.contDiffAt_inChart (f x) (hwMaps hz)) hν).contDiffWithinAt
+
+/-- **Smoothness at a solution.** Let `ν` be smooth and let `∂bar_J f + ν(·, f)` vanish on all
+of `S`. Then the linearization of a smooth section of `f *ᵖ TM` is a smooth one-form with values
+in `f *ᵖ TM`: near each point `b` it is, in the trivializations at `b`, the chart formula in the
+charts at `b` and `f b` (`inCoordinates_inhomogeneousManifoldCauchyRiemannLinearization`), which
+is smooth (`contDiffOn_inhomogeneousCauchyRiemannDeriv_writtenInExtChartAt`). -/
+theorem contMDiff_inhomogeneousManifoldCauchyRiemannLinearization (ν : SmoothTerm)
+    (hf : ∀ x, cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x +
+      ν.val.tangentHom (x, f x) = 0)
+    {ξ : ∀ y : S, V y} (hξ : ContMDiff 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, E)) ∞
+      (fun y ↦ TotalSpace.mk' E (E := V) y (ξ y))) :
+    ContMDiff 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, ℂ →L[ℝ] E)) ∞
+      (fun x ↦ TotalSpace.mk' (ℂ →L[ℝ] E) (E := fun y ↦ TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] V y) x
+        (inhomogeneousManifoldCauchyRiemannLinearization f J ν ξ x)) := by
+  intro b
+  rw [contMDiffAt_hom_bundle]
+  refine ⟨contMDiffAt_id, ?_⟩
+  obtain ⟨hU, hbU, _, _⟩ := isOpen_mem_contDiffOn_mapsTo_writtenInExtChartAt f.contMDiff b
+  have hg := (contDiffOn_inhomogeneousCauchyRiemannDeriv_writtenInExtChartAt f J ν hξ b
+    ).contDiffAt (hU.mem_nhds hbU)
+  refine (hg.contMDiffAt.comp b contMDiffAt_extChartAt).congr_of_eventuallyEq ?_
+  filter_upwards [extChartAt_source_mem_nhds (I := 𝓘(ℝ, ℂ)) b,
+    f.contMDiff.continuous.continuousAt.preimage_mem_nhds
+      (extChartAt_source_mem_nhds (I := I) (f b))] with x hx hfx
+  exact inCoordinates_inhomogeneousManifoldCauchyRiemannLinearization f J (mod_cast le_top) ν
+    (hξ.mdifferentiableAt (by simp)) (hf x) hx hfx
+
 local notation "Jf" => (SmoothAlmostComplexStructure.pullbackComplexStructure J f)
 
 /-- **The linearized operator of the inhomogeneous Cauchy–Riemann equation** `∂bar_J f + ν(·, f)`
@@ -790,6 +878,35 @@ theorem isRealCauchyRiemannOperator_inhomogeneousLinearizedCauchyRiemannOperator
     exact h.apply v
   · rw [SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace]
     exact inhomogeneousManifoldCauchyRiemannLinearization_fun_smul f J ν hg hξ v
+
+/-- `f^*(TM, J)` as a real vector bundle, by restriction of scalars. -/
+local instance : VectorBundle ℝ G (Jf).Fiber := VectorBundle.restrictScalars ℝ ℂ G (Jf).Fiber
+
+variable (G) in
+/-- **At a solution of the inhomogeneous equation the linearized operator is smooth**
+(McDuff–Salamon, Proposition 3.1.1). Let `ν` be smooth, and let `∂bar_J f + ν(·, f)` vanish on
+all of `S`. Then `inhomogeneousLinearizedCauchyRiemannOperator f J ν` sends smooth sections of
+`f^*(TM, J)`, a real vector bundle by restriction of scalars, to smooth `f^*(TM, J)`-valued
+one-forms. McDuff–Salamon's proposition is the case of a pseudoholomorphic curve, `ν = 0`, which
+is Tau Ceti's `TauCeti.contMDiffCovariantDerivativeOn_linearizedCauchyRiemannOperator`; here `f`
+solves the inhomogeneous equation and the operator has the extra term of `ν`. -/
+theorem contMDiffCovariantDerivativeOn_inhomogeneousLinearizedCauchyRiemannOperator
+    (ν : SmoothTerm)
+    (hf : ∀ x, cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x +
+      ν.val.tangentHom (x, f x) = 0) :
+    ContMDiffCovariantDerivativeOn G ∞ (inhomogeneousLinearizedCauchyRiemannOperator f J ν)
+      Set.univ where
+  contMDiff {ξ} hξ := by
+    have hJ (x : S) := J.contMDiffAt_pullbackComplexStructure (f.contMDiff x)
+    -- Read in `f *ᵖ TM`, the section `ξ` is smooth, hence so is its linearization.
+    have hL := contMDiff_inhomogeneousManifoldCauchyRiemannLinearization f J ν hf
+      ((Jf).contMDiff_section_fiberEquiv G hJ
+        ((contMDiffOn_univ.1 hξ).of_le (mod_cast le_self_add)))
+    -- The identity of the fibres `f *ᵖ TM → f^*(TM, J)` is a smooth bundle map, so composing
+    -- with it reads the linearization in the complex bundle without losing smoothness.
+    have hI := (Jf).contMDiff_hom_fiberEquiv_symm G hJ
+    simp only [inhomogeneousLinearizedCauchyRiemannOperator_def]
+    exact fun x _ ↦ ((hI x).clm_bundle_comp (V₁ := TangentSpace 𝓘(ℝ, ℂ)) (hL x)).contMDiffWithinAt
 
 end SymplecticGeometry
 
