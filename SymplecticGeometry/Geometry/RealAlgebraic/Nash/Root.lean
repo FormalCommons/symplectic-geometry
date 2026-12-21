@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.RealAlgebraic.Nash.Implicit
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import SymplecticGeometry.Algebra.MvPolynomial.Polynomial
+import TauCeti.Algebra.MvPolynomial.Polynomial
 
 /-!
 # Simple roots of polynomials with Nash coefficients
@@ -52,7 +52,8 @@ theorem isNashAt_of_eventually_isRoot {σ : Type*} [Fintype σ] {f : (σ → ℝ
   have hF : F = fun p ↦ MvPolynomial.eval p
       (P.eval₂ (MvPolynomial.rename Sum.inl).toRingHom (MvPolynomial.X (.inr ()))) := by
     ext p
-    simp [F]
+    simpa [F, MvPolynomial.rename_eq_aeval, Function.comp_def] using
+      (MvPolynomial.aeval_polynomial_eval₂_X (MvPolynomial.X ∘ Sum.inl) P (.inr ()) p).symm
   have hFN : IsNashAt F (Sum.elim x fun _ ↦ f x) := by
     rw [hF]
     exact MvPolynomial.isNashAt_eval _

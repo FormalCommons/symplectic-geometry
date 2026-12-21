@@ -181,8 +181,8 @@ pull-back along `j` of the homological orientation of `o'`, read on the model `E
 (`TauCeti.HomologicalOrientation.changeModel`), is the homological orientation of `o`. -/
 theorem comap_changeModel_toHomologicalOrientation {o : Manifold.Orientation I M (Fin (n + 1))}
     {o' : Manifold.Orientation J N (Fin (n + 1))} {j : M → N} (hj : Topology.IsOpenEmbedding j)
-    (hjo : ∀ x, IsOrientationPreservingAt o o' j x) (h : finrank ℝ F = finrank ℝ E) :
-    ((o'.toHomologicalOrientation hF).changeModel E h).comap hj =
+    (hjo : ∀ x, IsOrientationPreservingAt o o' j x) :
+    ((o'.toHomologicalOrientation hF).changeModel E).comap hj =
       o.toHomologicalOrientation hE := by
   ext x : 1
   apply (hj.localOrientationEquiv x (n + 1)).injective
@@ -211,7 +211,7 @@ theorem comap_toHomologicalOrientation {o : Manifold.Orientation I M (Fin (n + 1
     {o' : Manifold.Orientation J N (Fin (n + 1))} {j : M → N} (hj : Topology.IsOpenEmbedding j)
     (hjo : ∀ x, IsOrientationPreservingAt o o' j x) :
     (o'.toHomologicalOrientation hE).comap hj = o.toHomologicalOrientation hE := by
-  simpa using comap_changeModel_toHomologicalOrientation hE hE hj hjo rfl
+  simpa using comap_changeModel_toHomologicalOrientation hE hE hj hjo
 
 end Comap
 end TauCeti.Manifold.Orientation
