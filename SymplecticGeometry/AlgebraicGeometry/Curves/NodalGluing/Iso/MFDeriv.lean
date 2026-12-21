@@ -91,14 +91,14 @@ theorem realMFDeriv_def (z : Σ i, C i) :
     e.realMFDeriv z = mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e z :=
   (rfl)
 
-/-- An isomorphism of nodal curves is real differentiable on the normalizations. -/
-theorem mdifferentiableAt_real (z : Σ i, C i) : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e z := by
-  simpa using (e.toDiffeomorph.restrictScalars' ℝ).mdifferentiable (by simp) z
-
 /-- An isomorphism of nodal curves is smooth on the normalizations, the components being read as
 real surfaces. -/
 theorem contMDiff_real : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ e := by
   simpa using (e.toDiffeomorph.restrictScalars' ℝ).contMDiff
+
+/-- An isomorphism of nodal curves is real differentiable on the normalizations. -/
+theorem mdifferentiableAt_real (z : Σ i, C i) : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e z :=
+  e.contMDiff_real.mdifferentiableAt (by simp)
 
 /-- The real derivative of an isomorphism of nodal curves commutes with multiplication by `i`. -/
 theorem realMFDeriv_I_smul (z : Σ i, C i) (v : TangentSpace 𝓘(ℝ, ℂ) z.2) :
