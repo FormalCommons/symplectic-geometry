@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CurvatureInteg
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.MomentMap
 import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.EulerClass
+import SymplecticGeometry.Topology.VectorBundle.Associated.LinearMap
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Associated.CovariantDerivative.HermitianLine
 
@@ -36,7 +37,7 @@ Ceti's central curvature form `curvaturePairing` for the linear form
 infinitesimal action of the circle on `𝕃 1` is that form times multiplication by `i`
 (`TauCeti.CharacterLine.fundamentalLinearMap_eq_circleGroupLieAlgebraEquiv_smul`), and
 multiplication by `i` descends to the associated line
-(`SymplecticGeometry.PowerBundle.continuousLinearMap_lsmul_apply`). The associated line is
+(`TauCeti.AssociatedBundle.continuousLinearMap_lsmul_apply`). The associated line is
 `SymplecticGeometry.PowerBundle P 1`, which `SymplecticGeometry.PowerBundle.powerOneEquiv`
 identifies with `V`, so they have the same Chern number; its fibres have orthonormal bases
 `(v, i v)` positive for the orientation of a complex line
@@ -125,7 +126,7 @@ theorem chernNumber_eq_integral_curvature (o : Manifold.Orientation (𝓡 2) M (
     (VectorBundleOrientation.reindex (finCongr (by rw [CharacterLine.finrank_eq_one]))
       (VectorBundleOrientation.complex (𝕃 1) E))
     (fun x ↦ (PowerBundle.exists_orthonormalBasis_orientation_eq_complex 1 x).imp
-      fun b hb ↦ ⟨hb.1, by rw [PowerBundle.continuousLinearMap_lsmul_apply, hb.2]⟩)
+      fun b hb ↦ ⟨hb.1, by rw [AssociatedBundle.continuousLinearMap_lsmul_apply, hb.2]⟩)
     ContMDiffMap.id
   -- `ContMDiffMap.id` is the identity map, as a function and as a continuous map.
   rw [show ((ContMDiffMap.id : C^∞⟮𝓡 2, M; 𝓡 2, M⟯) : M → M) = id from rfl,
