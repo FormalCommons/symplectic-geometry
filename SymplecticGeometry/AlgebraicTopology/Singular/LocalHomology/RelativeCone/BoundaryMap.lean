@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
+import SymplecticGeometry.Topology.Sheaves.KSheaf.ToPresheaf
 import SymplecticGeometry.Topology.Sheaves.Stalks
 
 /-!
@@ -283,14 +284,8 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton
       {(⟨p, hp⟩ : N)} := by
     ext x
     simp [Compacts.properPreimage, Subtype.ext_iff]
-  have hKp : ∀ (L : Compacts N) (hL : L = {⟨p, hp⟩})
-      (h : (L : Set N) ⊆ (Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal N))).obj U),
-      (orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict _ {⟨p, hp⟩}
-          (singleton_subset_iff.2 hpU) =
-        (orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict _ L h ≫ eqToHom (by rw [hL]) := by
-    rintro L rfl h
-    simp
-  rw [hKp _ hK (Set.preimage_mono hpU')]
+  rw [← TopCat.KPresheaf.kRestrict_comp_eqToHom _
+    ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal N))).obj U) hK (Set.preimage_mono hpU')]
   -- the composites are well typed only up to unfolding the pushforward, which `rw` and `simp` do
   -- not do, so they are reassociated by hand
   refine ((whisker_eq _ ((whisker_eq _ (Category.assoc _ _ _)).trans

@@ -76,6 +76,9 @@ chains to the preimage of a lower set of strata built from these data,
   stratum of `p` itself, typed with that stratum written as `T.restrictPreimage σ p` on the side of
   `σ ⁻¹' T` and as `σ p` on the side of `M`, in the coefficients and in the closed stratum, which
   are the forms that `SymplecticGeometry.stratifiedChainsHomologyIso` uses for the two spaces.
+  In homology, its inverse and that of `SymplecticGeometry.stratumChainsRestrictPreimageIso`
+  commute with a change of coefficients out of the line of `σ p`
+  (`homologyMap_map_app_comp_homologyMap_stratumChainsRestrictPreimageIso_inv`).
 * `SymplecticGeometry.boundaryPointChainsRestrictPreimageIso`: for `T ⊆ T'` and a point `p` of
   `σ ⁻¹' T`, the isomorphism of the relative chains of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` with those of
   the pair `SymplecticGeometry.boundaryPointPair` of the preimage of `σ ⁻¹' T` in the space
@@ -569,6 +572,28 @@ theorem stratumChainsRestrictPreimageIso_inv_comp_singularChainComplexFunctor_ma
       ((TopPair.singularChainComplexFunctor C).map f).app (stratumPair σ p.val s) ≫
         (stratumChainsRestrictPreimageIso hT p Y s).inv :=
   stratumChainsAlongRestrictPreimageIso_inv_comp_singularChainComplexFunctor_map_app ..
+
+/-- In homology, the change of coefficients along `g : L.line (σ p) ⟶ R` on the chains of the
+stratum of `p` in `M`, followed by the inverse of the isomorphism of chains, is the inverse of
+`SymplecticGeometry.pointStratumChainsRestrictPreimageIso`, followed by the change of coefficients
+along `g` on the chains of the stratum of `p` in `σ ⁻¹' T`, whose line for `L.restrictPreimage T`
+is that of `σ p` for `L`. -/
+theorem homologyMap_map_app_comp_homologyMap_stratumChainsRestrictPreimageIso_inv
+    [CategoryWithHomology C] (L : StratumLines σ dim C) {R : C} (g : L.line (σ p.val) ⟶ R)
+    (j : ℕ) :
+    HomologicalComplex.homologyMap (((TopPair.singularChainComplexFunctor C).map g).app
+          (stratumPair σ p.val (σ p.val))) j ≫
+        HomologicalComplex.homologyMap
+          (stratumChainsRestrictPreimageIso hT p R (T.restrictPreimage σ p)).inv j =
+      HomologicalComplex.homologyMap (pointStratumChainsRestrictPreimageIso hT p L).inv j ≫
+        HomologicalComplex.homologyMap (((TopPair.singularChainComplexFunctor C).map
+          (X := (L.restrictPreimage T).line (T.restrictPreimage σ p)) g).app
+            (stratumPair (T.restrictPreimage σ) p (T.restrictPreimage σ p))) j := by
+  rw [pointStratumChainsRestrictPreimageIso_def]
+  exact (HomologicalComplex.homologyMap_comp _ _ j).symm.trans
+    ((congrArg (HomologicalComplex.homologyMap · j)
+      (stratumChainsRestrictPreimageIso_inv_comp_singularChainComplexFunctor_map_app hT p
+        (T.restrictPreimage σ p) g).symm).trans (HomologicalComplex.homologyMap_comp _ _ j))
 
 /-- The isomorphism of chains of closed strata, followed by the map from the chains of the closed
 stratum of `s` in `M` along a map of pairs `g` and a morphism `f` of coefficients, is the map from
