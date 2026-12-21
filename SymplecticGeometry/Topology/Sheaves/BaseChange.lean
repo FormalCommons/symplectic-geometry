@@ -341,10 +341,9 @@ theorem pullbackPushforwardBaseChange_id {i : Y' ⟶ Y} (h : 𝟙 Y' ≫ i = i �
     Functor.map_comp, pullbackPushforwardAdjunction_id_unit_app_comp_pushforward_map_assoc,
     pullbackPushforwardAdjunction_id_unit_app,
     Functor.map_comp, Category.assoc]
-  -- `erw`: the naturality square is stated for the composite `(𝟙 Y')_* ⋙ i_*`, applied to the
-  -- inverse of `e'` at `G`, whose target is `(𝟭 _).obj G`
-  erw [(pushforwardCompPushforwardIso A h).hom.naturality (e'.inv.app G),
-    pushforward_map_pushforwardId_inv_app_comp_pushforwardCompPushforwardIso_hom_app_assoc]
+  rw [← Functor.comp_map, (pushforwardCompPushforwardIso A h).hom.naturality (e'.inv.app G)]
+  -- `erw`: the object is `(𝟭 _).obj G`, not `G`
+  erw [pushforward_map_pushforwardId_inv_app_comp_pushforwardCompPushforwardIso_hom_app_assoc]
   rw [Functor.comp_map]
   -- the two sides differ only by `(𝟭 _).obj G` in place of `G`, equal by `Functor.id_obj`, which
   -- `rw` cannot rewrite here since the morphisms depend on it

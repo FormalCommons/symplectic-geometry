@@ -764,8 +764,7 @@ theorem orientationSheafPullbackIso_id (hid : IsLocalHomeomorph (ContinuousMap.i
       Iso.refl _ :=
     TauCeti.localHomologyIsoOfIsLocalHomeomorph_id _ hid x _
   refine (cancel_epi (TopCat.Sheaf.stalkPullbackIso (𝟙 (TopCat.of M)) _ x).inv).1 ?_
-  -- `erw`: `TopCat.ofHom (ContinuousMap.id M)` is `𝟙 (TopCat.of M)` only up to unfolding
-  erw [TopCat.Sheaf.stalkPullbackIso_inv_comp_stalkFunctor_map_pullbackId_hom_app]
+  rw [Iso.app_hom, TopCat.Sheaf.stalkPullbackIso_inv_comp_stalkFunctor_map_pullbackId_hom_app]
   refine (Iso.cancel_iso_hom_right _ _ (orientationKSheafStalkIso k M x (E := E) ≪≫
     TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hid x (finrank ℝ E))).1 ?_
   simp only [Iso.trans_hom, Category.assoc]
