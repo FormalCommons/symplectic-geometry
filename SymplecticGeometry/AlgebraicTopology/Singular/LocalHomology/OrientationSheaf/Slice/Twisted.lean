@@ -343,10 +343,6 @@ def twistedSliceIso :
   letI := h.chartedSpace
   haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
   haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
-  -- Instance search does not find `Opens.isContinuous_functor_isOpenEmbedding_ofHom_val` for
-  -- the open `V_e` of `C°`, so the instance is given here.
-  haveI := (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
-    (h.interiorSliceSource e)).functor_isContinuous
   ((Functor.sheafPushforwardContinuousCompSheafComposeIso
       (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
         (h.interiorSliceSource e)).functor _ _ _).app _).symm ≪≫
@@ -361,8 +357,6 @@ theorem twistedSliceIso_def :
     letI := h.chartedSpace
     haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
     haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
-    haveI := (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
-      (h.interiorSliceSource e)).functor_isContinuous
     twistedSliceIso h he k =
       ((Functor.sheafPushforwardContinuousCompSheafComposeIso
           (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
