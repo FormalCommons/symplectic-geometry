@@ -61,6 +61,9 @@ it descends along the two quotient maps (`Homotopy.descCokernel₂`).
   `TopCat.singularHomologyCrossRelPair_def`.
 * `TopCat.singularHomologyCrossRelPair_coefficient_naturality`: naturality in the two coefficient
   objects, from Tau Ceti's `TopCat.shufflePair_coefficient_naturality`.
+* `TopCat.singularHomologyCrossRelPair_comp_braiding`: graded commutativity, which is Tau Ceti's
+  `TopCat.homologyCross_comp_homologyMap_shufflePair_comp_braiding` written with
+  `TopCat.singularHomologyCrossRelPair_def`.
 
 The proof of the coefficient naturality adapts that of
 `TopCat.singularHomologyCrossRel_naturality` (Tau Ceti,
@@ -302,6 +305,32 @@ theorem singularHomologyCrossRelPair_coefficient_naturality
   exact homologyCross_naturality_assoc _ _ p q n h _
 
 end Coefficients
+
+/-- **Graded commutativity of the cross product of two pairs**: for `a ∈ Hₚ(X, A; R)` and
+`b ∈ H_q(Y, B; S)`, the maps induced by the coefficient braiding `R ⊗ S ⟶ S ⊗ R` and by the swap
+`X × Y ⟶ Y × X` send `a × b` to `(-1)^(p * q) b × a`. This is Tau Ceti's
+`TopCat.homologyCross_comp_homologyMap_shufflePair_comp_braiding` written with
+`TopCat.singularHomologyCrossRelPair_def`. -/
+@[reassoc]
+theorem singularHomologyCrossRelPair_comp_braiding [BraidedCategory C]
+    [PreservesColimitsOfShape WalkingParallelPair
+      (tensorLeft (((TopPair.ofSubset B).singularChainComplex S).homology q))]
+    [PreservesColimitsOfShape WalkingParallelPair
+      (tensorRight (((TopPair.ofSubset A).singularChainComplex R).cycles p))]
+    [PreservesColimitsOfShape WalkingParallelPair
+      (tensorRight
+        (((TopPair.ofSubset A).singularChainComplex R).X ((ComplexShape.down ℕ).prev p)))] :
+    singularHomologyCrossRelPair X Y A B R S p q n h ≫
+        (TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomologyCoefficientMap
+          (β_ R S).hom n ≫
+        TopPair.singularHomologyMap
+          (TopPair.ofSubsetMap (β_ X Y).hom (mapsTo_braiding_hom_preimage_union X Y A B))
+          (S ⊗ R) n =
+      ((-1 : ℤ) ^ (p * q)) •
+        ((β_ _ _).hom ≫ singularHomologyCrossRelPair Y X B A S R q p n (by omega)) := by
+  rw [singularHomologyCrossRelPair_def, singularHomologyCrossRelPair_def,
+    TopPair.singularHomologyCoefficientMap_def, Category.assoc]
+  exact homologyCross_comp_homologyMap_shufflePair_comp_braiding X Y A B R S p q n h
 
 end CrossRelPair
 
