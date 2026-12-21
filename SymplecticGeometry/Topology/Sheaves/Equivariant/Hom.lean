@@ -244,8 +244,8 @@ theorem invariantPushforwardMap_unique (hφ : IsHom e₁ e₂ φ)
     (hψ : ψ ≫ e₂.invariantPushforwardι p hp =
       e₁.invariantPushforwardι p hp ≫ (Sheaf.pushforward _ p).map φ) :
     ψ = invariantPushforwardMap p hp φ hφ := by
-  rw [← cancel_mono (e₂.invariantPushforwardι p hp), hψ,
-    invariantPushforwardMap_comp_invariantPushforwardι]
+  simp only [invariantPushforwardι_def] at hψ
+  exact Sheaf.fixedPointsMap_unique _ _ ψ hψ
 
 -- not `@[simp]`: `simp` rewrites the type `p_* F₂` of its left side, so `simpNF` rejects it
 /-- The inclusion of the invariant sections of `p_* F₂` maps the image of an invariant section `s`
@@ -256,9 +256,8 @@ theorem invariantPushforwardι_hom_app_invariantPushforwardMap_hom_app (hφ : Is
         ((invariantPushforwardMap p hp φ hφ).hom.app (op U) s) =
       ((Sheaf.pushforward _ p).map φ).hom.app (op U)
         ((e₁.invariantPushforwardι p hp).hom.app (op U) s) := by
-  rw [← NatTrans.comp_app_apply, ← ObjectProperty.FullSubcategory.comp_hom,
-    invariantPushforwardMap_comp_invariantPushforwardι, ObjectProperty.FullSubcategory.comp_hom,
-    NatTrans.comp_app_apply]
+  simp only [invariantPushforwardι_def]
+  exact Sheaf.fixedPointsι_hom_app_fixedPointsMap_hom_app _ _ U s
 
 /-- Read in `invariantSubmodule`, the image of an invariant section under the induced morphism
 is the image under `φ` of the section of `F₁` over `p⁻¹ U`. -/
