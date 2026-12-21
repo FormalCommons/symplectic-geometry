@@ -1453,10 +1453,10 @@ proved again. Its smooth structure is Tau Ceti's
     at `v` is the first at `T x v`. Can start at once.
 18d. **The double along a collar.**
     `Geometry/Manifold/Boundary/Collar/Double/Basic.lean`:
-    `TauCeti.SmoothCollar.Double c`, a `def` for Tau Ceti's
-    `BoundaryPushout e.toHomeomorph`, for `e` the identity diffeomorphism
-    `Diffeomorph.refl` of `∂W`, that keeps `c`, in the universe of
-    `W`. The band is Tau Ceti's seam collar
+    `TauCeti.SmoothCollar.Double c`, a `def` for Tau Ceti's double
+    `TauCeti.BoundaryDouble n W`, that keeps `c`, in the universe of `W`;
+    `e` is the identity diffeomorphism `Diffeomorph.refl` of `∂W`. The band
+    is Tau Ceti's seam collar
     `BoundaryPushout.seamCollar c c e` on `∂W × BoundaryPushout.signedDepth`,
     whose point `(x, t)` is `Double.inl c (c (x, t))` for `t ≥ 0` and
     `Double.inr c (c (x, -t))` for `t ≤ 0` (`seamCollar_eq_inl`,

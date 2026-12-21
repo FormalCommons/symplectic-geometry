@@ -11,9 +11,9 @@ public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Double.Basic
 # The double along a collar is Hausdorff, compact and connected
 
 The double `c.Double` of a manifold `W` along a smooth collar `c` (`Collar/Double/Basic.lean`) is
-a type synonym for Tau Ceti's boundary gluing `TauCeti.BoundaryPushout` of `W` with itself along
-the identity of its boundary. This file carries Tau Ceti's point-set facts about that gluing over
-to `c.Double`:
+defined as Tau Ceti's double `TauCeti.BoundaryDouble n W`, the boundary gluing
+`TauCeti.BoundaryPushout` of `W` with itself along the identity of its boundary.
+This file carries Tau Ceti's point-set facts about that gluing over to `c.Double`:
 
 * the first copy `inl` of `W` is a closed embedding, by
   `TauCeti.BoundaryDouble.isClosedEmbedding_inl`;
@@ -51,18 +51,18 @@ theorem isClosedEmbedding_inl : Topology.IsClosedEmbedding (inl c) :=
 /-- The double of a Hausdorff manifold along a collar is Hausdorff. -/
 instance instT2Space [T2Space W] : T2Space c.Double :=
   inferInstanceAs (T2Space
-    (BoundaryPushout (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞).toHomeomorph))
+    (BoundaryDouble n W))
 
 /-- The double of a compact manifold along a collar is compact. -/
 instance instCompactSpace [CompactSpace W] : CompactSpace c.Double :=
   inferInstanceAs (CompactSpace
-    (BoundaryPushout (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞).toHomeomorph))
+    (BoundaryDouble n W))
 
 /-- The double of a preconnected manifold with nonempty boundary along a collar is connected. -/
 instance instConnectedSpace [PreconnectedSpace W] [Nonempty ((𝓡∂ (n + 1)).boundary W)] :
     ConnectedSpace c.Double :=
   inferInstanceAs (ConnectedSpace
-    (BoundaryPushout (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞).toHomeomorph))
+    (BoundaryDouble n W))
 
 end TauCeti.SmoothCollar.Double
 
