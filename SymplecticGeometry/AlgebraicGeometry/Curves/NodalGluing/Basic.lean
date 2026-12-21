@@ -72,8 +72,8 @@ variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X} {L : 
 points, the points of the normalization that are not flag points are dense. -/
 theorem dense_compl_flagPointSet_of_perfectSpace [∀ i, TopologicalSpace (X i)]
     [∀ i, T1Space (X i)] [∀ i, PerfectSpace (X i)] [Finite Flag] (d : FlagPairData ι Flag X) :
-    Dense (flagPointSet d)ᶜ := by
-  simpa [Set.compl_eq_univ_sdiff] using dense_univ.sdiff_finite (flagPointSet_finite d)
+    Dense (flagPointSet d)ᶜ :=
+  (flagPointSet_finite d).dense_compl
 
 /-- **The points glued to a flag point.** A point of the normalization has the same class in the
 glued curve as the flag point selected by `p` exactly when it is that flag point or the other point

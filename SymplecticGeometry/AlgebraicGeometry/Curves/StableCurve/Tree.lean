@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Topology.Perfect
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 public import TauCeti.Combinatorics.Graph.Serre.Between
@@ -265,6 +266,10 @@ complement of a finite set is dense. -/
 instance : Nontrivial (GluedCurve C.data) := by
   obtain ⟨w⟩ := (inferInstance : Nonempty C.V)
   exact ⟨⟨_, _, (C.isClosedEmbedding_mk_sigmaMk w).injective.ne (OnePoint.coe_ne_infty (0 : ℂ))⟩⟩
+
+/-- The glued curve of a tree of spheres has no isolated points, being connected, `T1` and
+nontrivial. Declared as an instance so that instance search finds it directly on large terms. -/
+instance : PerfectSpace (GluedCurve C.data) := inferInstance
 
 /-- No sphere of a tree of spheres collapses to a single point in its glued curve. -/
 theorem not_forall_mk_sigmaMk_eq (w : C.V) (x : GluedCurve C.data) :

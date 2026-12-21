@@ -149,18 +149,13 @@ private lemma pathSum_whiskerRight_prodConeChain (p q n : ℕ) (h : p + q = n) :
         (Equiv.Perm.sign c.val.shufflePerm : ℤ) •
           ((Δ[p + 1] : SSet.{w}) ⊗ Δ[q]).ιChainComplex (latticePath c.val c.property (by omega))
         else 0 := by
-  let g (c : Finset (Fin (n + 1))) :
-      T ⟶ (((Δ[p + 1] : SSet.{w}) ⊗ Δ[q]).chainComplex T).X (n + 1) :=
-    if hc : #c = p + 1 then (Equiv.Perm.sign c.shufflePerm : ℤ) •
-      ((Δ[p + 1] : SSet.{w}) ⊗ Δ[q]).ιChainComplex (latticePath c hc (by omega)) else 0
-  trans ∑ c : {c : Finset (Fin (n + 1)) // #c = p + 1}, if 0 ∈ c.val then g c.val else 0
-  swap
-  · exact Finset.sum_congr rfl fun c _ ↦ by simp [g, c.property]
-  rw [← Finset.sum_subtype_card_insert_map_succAboveEmb, pathSum, Preadditive.sum_comp]
+  rw [← Finset.sum_filter]
+  refine Eq.trans ?_ (Finset.sum_filter_subtype_card_insert_map_succAboveEmb 0 _)
+  rw [pathSum, Preadditive.sum_comp]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
   rw [Preadditive.zsmul_comp, ι_chainComplexMap_f_assoc, ιChainComplex_prodConeChain,
     prodCone_whiskerRight_latticePath]
-  simp [g, c.property, sign_shufflePerm_insert_map_succAboveEmb_eq_staircaseSnd]
+  simp [sign_shufflePerm_insert_map_succAboveEmb_eq_staircaseSnd]
 
 /-- The cone on the signed sum of the lattice paths of the `(p, q)`-shuffles, pushed along the
 zeroth face in the second factor, is `(-1) ^ p` times the signed sum of the lattice paths of the
@@ -172,18 +167,13 @@ private lemma pathSum_whiskerLeft_prodConeChain (p q n : ℕ) (h : p + q = n) :
         (Equiv.Perm.sign c.val.shufflePerm : ℤ) •
           ((Δ[p] : SSet.{w}) ⊗ Δ[q + 1]).ιChainComplex
             (latticePath c.val c.property (by omega)) := by
-  let g (c : Finset (Fin (n + 1))) :
-      T ⟶ (((Δ[p] : SSet.{w}) ⊗ Δ[q + 1]).chainComplex T).X (n + 1) :=
-    if hc : #c = p then (Equiv.Perm.sign c.shufflePerm : ℤ) •
-      ((Δ[p] : SSet.{w}) ⊗ Δ[q + 1]).ιChainComplex (latticePath c hc (by omega)) else 0
-  trans (-1 : ℤ) ^ p • ∑ c : {c : Finset (Fin (n + 1)) // #c = p}, if 0 ∈ c.val then 0 else g c.val
-  swap
-  · exact congrArg _ (Finset.sum_congr rfl fun c _ ↦ by simp [g, c.property])
-  rw [← Finset.sum_subtype_card_map_succAboveEmb, pathSum, Preadditive.sum_comp, Finset.smul_sum]
+  rw [Finset.sum_ite, Finset.sum_const_zero, zero_add]
+  refine Eq.trans ?_ (congrArg _ (Finset.sum_filter_subtype_card_map_succAboveEmb 0 _))
+  rw [pathSum, Preadditive.sum_comp, Finset.smul_sum]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
   rw [Preadditive.zsmul_comp, ι_chainComplexMap_f_assoc, ιChainComplex_prodConeChain,
     prodCone_whiskerLeft_latticePath]
-  simp [g, c.property, smul_smul, sign_shufflePerm_map_succAboveEmb_eq_staircaseFst, ← mul_assoc,
+  simp [c.property, smul_smul, sign_shufflePerm_map_succAboveEmb_eq_staircaseFst, ← mul_assoc,
     ← mul_pow]
 
 private lemma shuffleChain_eq_pathSum :
