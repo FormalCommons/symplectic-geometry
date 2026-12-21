@@ -81,9 +81,7 @@ theorem affineSimplexMap_apply_val (c : RealizationCell K n) (w : StdSimplex ℝ
     (c.affineSimplexMap w).val = (w.map c.vertexEmbedding).weights := by
   have h : (realizationTopHomeomorphStdSimplex.symm w).val = w.weights :=
     Finsupp.ext (realizationTopHomeomorphStdSimplex_symm_apply_val w)
-  rw [affineSimplexMap, ContinuousMap.comp_apply, ContinuousMap.comp_apply, ContinuousMap.coe_mk,
-    Homeomorph.coe_toContinuousMap, Homeomorph.coe_toContinuousMap,
-    realizationTopHomeomorphFace_val, h, StdSimplex.weights_map]
+  simp [affineSimplexMap, realizationTopHomeomorphFace_val, h, StdSimplex.weights_map]
 
 /-- The affine map of a cell sends the `i`-th vertex of the standard simplex to the `i`-th vertex
 of the cell. -/
