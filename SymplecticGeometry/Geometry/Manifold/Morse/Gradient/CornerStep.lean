@@ -584,13 +584,13 @@ family `(τ, p, s) ↦ Γ' τ p s` on `[0, τ₁] × K × closedBall 0 δ₁'` i
 closed ball of radius `ρ`, maps it into `O`, and is continuous in `(τ, p, s)` at each of its
 points. When `O` is the open ball of radius `R`, these are the hypotheses on the entrance discs
 of `BoxChainData.exists_continuousOn_mem_boxPieces_univ` (`CornerModel.lean`), with radius `R`;
-when `0 ∉ O`, the discs also miss `0`.
+when `W` is a normed group and `0 ∉ O`, the discs also miss `0`.
 
 The bound uses only the joint continuity, through Mathlib's
 `IsCompact.eventually_forall_of_forall_eventually`. -/
 theorem exists_lipschitzOnWith_mapsTo_of_isCompact {X V U W : Type*}
     [TopologicalSpace X] [SeminormedAddCommGroup V] [SeminormedAddCommGroup U]
-    [SeminormedAddCommGroup W] {Γ' : ℝ → X → V → U → W} {Q K : Set X} {O : Set W} {τ₀ δ₁ δ₂ : ℝ}
+    [PseudoEMetricSpace W] {Γ' : ℝ → X → V → U → W} {Q K : Set X} {O : Set W} {τ₀ δ₁ δ₂ : ℝ}
     {L' : ℝ≥0} (hτ₀ : 0 < τ₀) (hδ₁ : 0 < δ₁) (hδ₂ : 0 < δ₂)
     (hL : ∀ τ ∈ Icc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V) δ₁,
       LipschitzOnWith L' (Γ' τ p s) (closedBall 0 δ₂))
