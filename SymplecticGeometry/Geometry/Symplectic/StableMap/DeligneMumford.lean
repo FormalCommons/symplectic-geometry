@@ -48,6 +48,8 @@ need not be asked.
   `CurveChart.Unfolding.smul_iso`).
 * `SymplecticGeometry.CurveChart.HasUnfoldings c`: the chart has an unfolding at every point of
   its base; `CurveChart.HasUnfoldings.unfolding` chooses one.
+* `SymplecticGeometry.StableMap.unfoldableCharts 𝒰 r`: the charts with `r` auxiliary marks of a
+  family `𝒰` of charts that have unfoldings.
 * `SymplecticGeometry.StableMap.DeligneMumfordHypothesis g n`: the properties of the
   Deligne–Mumford spaces assumed here: charts with unfoldings cover the stable curves, the
   classifying maps of all charts are open, `curveModuli g n 0` is compact and Hausdorff,
@@ -554,6 +556,22 @@ theorem unfolding_eventuallyEq {b : c.B} (w w' : c.Unfolding b) :
     ⟨(TopologicalSpace.Opens.mem_inf.mp y.property).1,
       (TopologicalSpace.Opens.mem_inf.mp y.property).2, key y hy⟩)
 end CurveChart
+
+namespace StableMap
+
+/-- The charts of a family `𝒰` of charts of stable curves, given for each number `r` of auxiliary
+marks, that have unfoldings: the charts in `𝒰 r` with an unfolding at every point of their base
+(`CurveChart.HasUnfoldings`). -/
+def unfoldableCharts {g n : ℕ} (𝒰 : ∀ r, Set (CurveChart g n r)) (r : ℕ) :
+    Set (CurveChart g n r) :=
+  {c ∈ 𝒰 r | c.HasUnfoldings}
+
+@[simp]
+theorem mem_unfoldableCharts_iff {g n r : ℕ} {𝒰 : ∀ r, Set (CurveChart g n r)}
+    {c : CurveChart g n r} : c ∈ unfoldableCharts 𝒰 r ↔ c ∈ 𝒰 r ∧ c.HasUnfoldings :=
+  Iff.rfl
+
+end StableMap
 
 /-- **The Deligne–Mumford hypothesis** for stable curves of genus `g` with `n` marks: properties
 of the Deligne–Mumford spaces that are assumed of the charts of stable curves here, since proving
