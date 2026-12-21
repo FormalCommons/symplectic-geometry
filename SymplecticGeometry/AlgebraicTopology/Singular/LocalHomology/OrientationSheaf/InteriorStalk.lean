@@ -255,7 +255,8 @@ theorem orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf
   have := ChartedSpace.locallyCompactSpace E M
   have := ChartedSpace.locallyCompactSpace E (𝓘(ℝ, E).interior M)
   refine Iso.ext (TopCat.Presheaf.stalk_hom_ext _ fun U hx ↦ ?_)
-  rw [germ_orientationSheafStalkIsoOfMemInterior_hom, germ_orientationSheafStalkLocalHomologyIso_hom,
+  rw [germ_orientationSheafStalkIsoOfMemInterior_hom,
+    germ_orientationSheafStalkLocalHomologyIso_hom,
     orientationSheafIso_def]
   simp only [Iso.trans_hom, eqToIso.hom]
   -- `erw`: a composite of morphisms of sheaves is the composite of the morphisms of presheaves
