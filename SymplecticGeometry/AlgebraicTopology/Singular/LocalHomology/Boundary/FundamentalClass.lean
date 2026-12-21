@@ -39,7 +39,7 @@ is Hausdorff, and the identity of `X` is a map of triples from `(X, D, D ∖ {z}
 
 * Only what `Triple.lean` needs is copied: Tau Ceti's sections `ModelSet`, `ModelTop` and
   `ModelHomology`, and part of its section `Collar`. The declarations that Tau Ceti's file has
-  publicly at the pinned commit (`TauCeti.CollarModel.half`, `TauCeti.CollarModel.coe_half`,
+  publicly at that commit (`TauCeti.CollarModel.half`, `TauCeti.CollarModel.coe_half`,
   `TauCeti.CollarModel.mk_ne_mk_half`, `TauCeti.IsCollar.apply_half_notMem`,
   `TauCeti.IsCollar.apply_ne_apply_half`) are used from there and not copied.
 * Every copied declaration is public instead of `private` (a `private instance` is now an
@@ -48,8 +48,8 @@ is Hausdorff, and the identity of `X` is a map of triples from `(X, D, D ∖ {z}
   `TauCeti.CollarModel.lowerContraction`, `TauCeti.CollarModel.boundaryTripleInnerMap` and
   `TauCeti.CollarModel.boundaryTripleMap` are `@[expose]`: the public statements of this file and
   of `Triple.lean` use their bodies, which Tau Ceti's private declarations see without it.
-* `TauCeti.CollarModel.half` is not `@[expose]` at the pinned commit, so its value is not visible
-  from this file: the proofs of `TauCeti.CollarModel.mem_segment_half`,
+* `TauCeti.CollarModel.half` is not `@[expose]` at that commit, so its value is not visible from
+  this file: the proofs of `TauCeti.CollarModel.mem_segment_half`,
   `TauCeti.CollarModel.lower_subset`, `TauCeti.CollarModel.isCompact_segment` and the cover in
   `TauCeti.CollarModel.isIso_singularHomologyMap_lowerPairMap` rewrite with
   `TauCeti.CollarModel.coe_half` where Tau Ceti's proofs unfold `half`.
