@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.Sheaves.Stalks
 public import Mathlib.Topology.IsLocalHomeomorph
 public import TauCeti.CategoryTheory.Sites.Pullback
 import SymplecticGeometry.Topology.Sheaves.PullbackComp
+public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 
 /-!
@@ -319,13 +320,9 @@ theorem pullbackPushforwardBaseChange_id {i : Y' ⟶ Y} (h : 𝟙 Y' ≫ i = i �
   set e' := Functor.sheafPullbackId' (Opens.mapId Y') A (Opens.grothendieckTopology Y')
   -- the sheaf pullback `(𝟙 Y')^*` and Tau Ceti's `sheafPullback` of `Opens.map (𝟙 Y')` agree only
   -- by unfolding `TopCat.Sheaf.pullback`, so the rewrites below that meet both are `erw`
-  have hu : (pullbackPushforwardAdjunction A (𝟙 Y')).unit.app G =
-      (pushforwardId A).inv.app G ≫ (pushforward A (𝟙 Y')).map (e'.inv.app G) := by
-    rw [← pullbackPushforwardAdjunction_id_unit_app_comp_pushforward_map, Category.assoc]
-    erw [← Functor.map_comp, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id]
-    exact (Category.comp_id _).symm
   rw [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app]
-  erw [Functor.map_comp, pullbackPushforwardAdjunction_id_unit_app_comp_pushforward_map_assoc, hu,
+  erw [Functor.map_comp, pullbackPushforwardAdjunction_id_unit_app_comp_pushforward_map_assoc,
+    pullbackPushforwardAdjunction_id_unit_app,
     Functor.map_comp, Category.assoc,
     (pushforwardCompPushforwardIso A h).hom.naturality (e'.inv.app G),
     pushforward_map_pushforwardId_inv_app_comp_pushforwardCompPushforwardIso_hom_app_assoc]
@@ -516,10 +513,8 @@ theorem pullbackPushforwardBaseChange_id (V : Opens X) :
       Functor.whiskerLeft (TopCat.Sheaf.pushforward A V.inclusion')
           (Functor.sheafPullbackId' (Opens.mapId X) A (Opens.grothendieckTopology X)).hom ≫
         Functor.whiskerRight
-          -- instance search does not find the continuity of `Opens.map` for the space
-          -- `TopCat.of V`, so the instance is given by name
-          (@Functor.sheafPullbackId' _ _ _ (Opens.mapId (TopCat.of V)) A _ _
-            (instIsContinuousOpensCarrierMapGrothendieckTopology _) _).inv
+          (Functor.sheafPullbackId' (Opens.mapId (TopCat.of V)) A
+            (Opens.grothendieckTopology (TopCat.of V))).inv
           (TopCat.Sheaf.pushforward A V.inclusion') :=
   -- the restriction `(𝟙 X)⁻¹ V → V` of `𝟙 X` is `𝟙 V`, and `(𝟙 X)⁻¹ V` is `V`, by definition
   TopCat.Sheaf.pullbackPushforwardBaseChange_id A _
@@ -533,10 +528,8 @@ theorem pullbackPushforwardBaseChangeIso_id (hf : IsLocalHomeomorph (𝟙 X)) (V
       Functor.isoWhiskerLeft (TopCat.Sheaf.pushforward A V.inclusion')
           (Functor.sheafPullbackId' (Opens.mapId X) A (Opens.grothendieckTopology X)) ≪≫
         Functor.isoWhiskerRight
-          -- instance search does not find the continuity of `Opens.map` for the space
-          -- `TopCat.of V`, so the instance is given by name
-          (@Functor.sheafPullbackId' _ _ _ (Opens.mapId (TopCat.of V)) A _ _
-            (instIsContinuousOpensCarrierMapGrothendieckTopology _) _).symm
+          (Functor.sheafPullbackId' (Opens.mapId (TopCat.of V)) A
+            (Opens.grothendieckTopology (TopCat.of V))).symm
           (TopCat.Sheaf.pushforward A V.inclusion') :=
   Iso.ext (pullbackPushforwardBaseChange_id A V)
 

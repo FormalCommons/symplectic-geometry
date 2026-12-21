@@ -30,7 +30,8 @@ with `TopCat.Sheaf.pullbackPushforwardUnit`, the unit for `f ≫ g` followed by 
 along `(f ≫ g)⁻¹ U = f⁻¹ (g⁻¹ U)` is the unit for `g` over `U`, then the unit for `f` over
 `g⁻¹ U`, then the isomorphism over `f⁻¹ (g⁻¹ U)`. In the same way, from Tau Ceti's
 `CategoryTheory.Functor.conjugateEquiv_sheafPullbackId'_hom`, the unit for `𝟙 Y` followed by
-`(𝟙 Y)_*` of the isomorphism `(𝟙 Y)^* ≅ 𝟭` is the inverse of `TopCat.Sheaf.pushforwardId`.
+`(𝟙 Y)_*` of the isomorphism `(𝟙 Y)^* ≅ 𝟭` is the inverse of `TopCat.Sheaf.pushforwardId`; so
+the unit for `𝟙 Y` is that inverse followed by `(𝟙 Y)_*` of the inverse of `(𝟙 Y)^* ≅ 𝟭`.
 
 ## Main declarations
 
@@ -40,7 +41,9 @@ along `(f ≫ g)⁻¹ U = f⁻¹ (g⁻¹ U)` is the unit for `g` over `U`, then 
 * `TopCat.Sheaf.pullbackPushforwardUnit_comp_app`: the same on sections over an open set `U`
   of `Z`, and `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_apply`: what it does to a section.
 * `TopCat.Sheaf.pullbackPushforwardAdjunction_id_unit_app_comp_pushforward_map`: the unit of the
-  adjunction for `𝟙 Y` through the isomorphism `(𝟙 Y)^* ≅ 𝟭` and `TopCat.Sheaf.pushforwardId`.
+  adjunction for `𝟙 Y` through the isomorphism `(𝟙 Y)^* ≅ 𝟭` and `TopCat.Sheaf.pushforwardId`,
+  and `TopCat.Sheaf.pullbackPushforwardAdjunction_id_unit_app`: the unit itself, through the
+  inverses of these two isomorphisms.
 -/
 
 public section
@@ -159,6 +162,21 @@ theorem pullbackPushforwardAdjunction_id_unit_app_comp_pushforward_map (F : Y.Sh
     (Functor.sheafPullbackId' (Opens.mapId Y) A (Opens.grothendieckTopology Y)).hom F
   rw [hc] at h
   exact h.symm.trans (Category.id_comp _)
+
+/-- The unit of the adjunction `(𝟙 Y)^* ⊣ (𝟙 Y)_*` at a sheaf `F` on `Y` is the inverse of the
+identification `TopCat.Sheaf.pushforwardId : (𝟙 Y)_* ≅ 𝟭` at `F`, followed by the pushforward of
+the inverse of the isomorphism `(𝟙 Y)^* ≅ 𝟭` of `CategoryTheory.Functor.sheafPullbackId'` at
+`F`. -/
+theorem pullbackPushforwardAdjunction_id_unit_app (F : Y.Sheaf A) :
+    (pullbackPushforwardAdjunction A (𝟙 Y)).unit.app F =
+      (pushforwardId A).inv.app F ≫ (pushforward A (𝟙 Y)).map
+        ((Functor.sheafPullbackId' (Opens.mapId Y) A (Opens.grothendieckTopology Y)).inv.app
+          F) := by
+  rw [← pullbackPushforwardAdjunction_id_unit_app_comp_pushforward_map, Category.assoc]
+  -- the sheaf pullback `(𝟙 Y)^*` and Tau Ceti's `sheafPullback` of `Opens.map (𝟙 Y)` agree only
+  -- by unfolding `TopCat.Sheaf.pullback`, so the rewrites that meet both are `erw`
+  erw [← Functor.map_comp, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id]
+  exact (Category.comp_id _).symm
 
 end TopCat.Sheaf
 
