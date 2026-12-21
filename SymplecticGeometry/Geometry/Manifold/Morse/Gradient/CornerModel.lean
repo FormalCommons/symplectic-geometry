@@ -176,12 +176,12 @@ theorem chainEnd_succ (x₀ : M) {k : ℕ} (p : Fin (k + 1) → M × M) :
 
 /-- The exit disc of box `j` in box coordinates: the graph of `η j` over the ball of radius
 `ρ₀' j` of the stable factor. -/
-def exitGraph (j : ℕ) : Set ((D.B j).stable × (D.B j).unstable) :=
-  {y | y.1 ∈ closedBall 0 (D.ρ₀' j) ∧ y.2 = D.η j y.1}
+noncomputable def exitGraph (j : ℕ) : Set ((D.B j).stable × (D.B j).unstable) :=
+  (closedBall 0 (D.ρ₀' j)).graphOn (D.η j)
 
 theorem mem_exitGraph {j : ℕ} {y : (D.B j).stable × (D.B j).unstable} :
     y ∈ D.exitGraph j ↔ y.1 ∈ closedBall 0 (D.ρ₀' j) ∧ y.2 = D.η j y.1 :=
-  Iff.rfl
+  mem_graphOn.trans (and_congr_right fun _ ↦ eq_comm)
 
 /-- The pieces of box `j` of box time `t` along the entrance disc `γ'` with exits in `X`: the pairs
 of points of `M` that box `j` reads as `(γ' w, w)`, for `w` in the ball of radius `ρ₀ j`, and as
@@ -217,13 +217,14 @@ theorem mem_segmentPieces_exitGraph {j : ℕ} {γ' : (D.B j).unstable → (D.B j
       ∃ y ∈ boxGluingPairs (D.Φ j) (D.r j) (D.ρ₀ j) (D.ρ₀' j) {t} γ' (D.η j),
         q = ((D.B j).read y.1, (D.B j).read y.2) := by
   constructor
-  · rintro ⟨w, hw, hseg, ⟨hz, hη⟩, rfl⟩
+  · rintro ⟨w, hw, hseg, hX, rfl⟩
+    obtain ⟨hz, hη⟩ := D.mem_exitGraph.1 hX
     have he : D.Φ j t (γ' w, w) =
         ((D.Φ j t (γ' w, w)).1, D.η j (D.Φ j t (γ' w, w)).1) := Prod.ext rfl hη
     exact ⟨_, mem_boxGluingPairs.2 ⟨t, rfl, w, hw, hseg, _, hz, he, rfl⟩, by rw [← he]⟩
   · rintro ⟨y, hy, rfl⟩
     obtain ⟨t, rfl, w, hw, hseg, z, hz, heq, rfl⟩ := mem_boxGluingPairs.1 hy
-    exact ⟨w, hw, hseg, heq ▸ ⟨hz, rfl⟩, by rw [heq]⟩
+    exact ⟨w, hw, hseg, D.mem_exitGraph.2 (by rw [heq]; exact ⟨hz, rfl⟩), by rw [heq]⟩
 
 /-- The chains through the first `k` boxes along the piece sets `P` with parameters in `I`:
 triples `(x₀, τ, p)` of a point `x₀`, parameters `τ j ∈ I` and, for each box `j < k`, a pair
@@ -354,12 +355,22 @@ theorem mem_closedChains_zero {I : Set ℝ} (x : M × (Fin 0 → ℝ) × (Fin 0 
   mem_univ x
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- A chain through `k + 1` boxes is closed off by `P'` when it is a chain along `P` whose last
+piece also lies in the piece set that `P' k` gives for the chain through the first `k` boxes and
+the last parameter. -/
+theorem mem_closedChains_succ {I : Set ℝ} {k : ℕ}
+    {x : M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)} :
+    x ∈ D.closedChains P P' I (k + 1) ↔ x ∈ D.pieceChains P I (k + 1) ∧
+      x.2.2 (Fin.last k) ∈ P' k x.1 (Fin.init x.2.1) (Fin.init x.2.2) (x.2.1 (Fin.last k)) :=
+  Iff.rfl
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- A closed chain is a chain. -/
 theorem mem_pieceChains_of_mem_closedChains {I : Set ℝ} :
     ∀ {k : ℕ} {x : M × (Fin k → ℝ) × (Fin k → M × M)}, x ∈ D.closedChains P P' I k →
       x ∈ D.pieceChains P I k
   | 0, x, _ => mem_univ x
-  | _ + 1, _, hx => hx.1
+  | _ + 1, _, hx => (D.mem_closedChains_succ.1 hx).1
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- **The step from `k` to `k + 1` boxes, for closed chains.** A chain through `k + 1` boxes
@@ -372,7 +383,7 @@ theorem mem_closedChains_snoc {I : Set ℝ} {k : ℕ} {x₀ : M} {τ : Fin k →
         D.closedChains P P' I (k + 1) ↔
       (x₀, τ, p) ∈ D.pieceChains P I k ∧ s ∈ I ∧ q ∈ P k x₀ τ p s ∧ q ∈ P' k x₀ τ p s ∧
         q.1 = negGradientFlow g hf (D.T k) (chainEnd x₀ p) := by
-  simp only [closedChains, mem_ofPred_eq, mem_pieceChains_snoc, Fin.init_snoc, Fin.snoc_last]
+  simp only [mem_closedChains_succ, mem_pieceChains_snoc, Fin.init_snoc, Fin.snoc_last]
   tauto
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
@@ -380,7 +391,9 @@ omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 theorem closedChains_mono {I J : Set ℝ} (hIJ : I ⊆ J) :
     ∀ k, D.closedChains P P' I k ⊆ D.closedChains P P' J k
   | 0 => fun _ _ ↦ mem_univ _
-  | k + 1 => fun _ hx ↦ ⟨D.pieceChains_mono hIJ (k + 1) hx.1, hx.2⟩
+  | k + 1 => fun _ hx ↦
+    let hx := D.mem_closedChains_succ.1 hx
+    D.mem_closedChains_succ.2 ⟨D.pieceChains_mono hIJ (k + 1) hx.1, hx.2⟩
 
 /-- The chains through the first `k` boxes with box times in `I`: the chains of
 `BoxChainData.pieceChains` whose piece of box `j` is an orbit segment in box `j` of box time
@@ -684,16 +697,17 @@ theorem mem_stableSet_and_mem_unstableSet_of_mem_paramChains {I : Set ℝ} {k : 
 /-- **The last box of a closed chain at a vanishing parameter.** In a chain with box parameters
 through `k + 1` boxes closed off at its last box `k`, whose last parameter is `≤ 0`, the piece of
 box `k` is the broken pair read from `(γ' 0, 0)` and `(0, η k 0)`, for the entrance disc `γ'`
-that `Γ k` gives for the chain through the first `k` boxes, if the exit disc is defined at `0`
-and `η k 0` lies in the ball of radius `r k`. -/
+that `Γ k` gives for the chain through the first `k` boxes. -/
 theorem apply_last_eq_of_mem_closedParamChains {I : Set ℝ} {k : ℕ}
     {x : M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)} (hx : x ∈ D.closedParamChains Γ I (k + 1))
-    (hk : x.2.1 (Fin.last k) ≤ 0) (hρ₀' : 0 ≤ D.ρ₀' k) (hη : ‖D.η k 0‖ ≤ D.r k) :
+    (hk : x.2.1 (Fin.last k) ≤ 0) :
     x.2.2 (Fin.last k) = ((D.B k).read (Γ k x.1 (Fin.init x.2.1) (Fin.init x.2.2)
       (x.2.1 (Fin.last k)) 0, 0), (D.B k).read (0, D.η k 0)) := by
-  have hq := hx.2
-  beta_reduce at hq
-  rwa [D.boxPieces_exitGraph_of_nonpos hk hρ₀' hη, mem_singleton_iff] at hq
+  have hq := (D.mem_closedChains_succ.1 hx).2
+  rw [D.boxPieces_of_nonpos hk] at hq
+  obtain ⟨y, -, hy, hq⟩ := hq
+  have hy : y = D.η k 0 := (D.mem_exitGraph.1 hy).2
+  rw [hq, hy]
 
 /-- **Off the face, the last piece of a closed chain is not broken.** Let `Φ k` be a semiflow on
 the box of radius `r k` whose time-`v` maps, `0 < v ≤ 1`, satisfy
@@ -720,8 +734,7 @@ theorem notMem_unstableSet_of_mem_stableSet_of_mem_closedParamChains {I : Set �
     (hs : (x.2.2 (Fin.last k)).1 ∈ (negGradientFlow g hf).stableSet (D.c (k + 1))) :
     (x.2.2 (Fin.last k)).2 ∉ (negGradientFlow g hf).unstableSet (D.c (k + 1)) := by
   intro hu
-  have hq := hx.2
-  beta_reduce at hq
+  have hq := (D.mem_closedChains_succ.1 hx).2
   rw [D.boxPieces_of_pos hk.1] at hq
   obtain ⟨y, hy, hxy⟩ := D.mem_segmentPieces_exitGraph.1 hq
   obtain ⟨t, rfl, w, hw, hseg, z, -, heq, rfl⟩ := mem_boxGluingPairs.1 hy
@@ -795,14 +808,11 @@ theorem exists_continuousOn_mem_boxPieces {j : ℕ}
       ContinuousOn F (Icc 0 (Real.exp (-T)) ×ˢ A) ∧
       ∀ τ ∈ Icc 0 (Real.exp (-T)), ∀ p ∈ A, F (τ, p) ∈ D.boxPieces j (γ' p) (D.exitGraph j) τ := by
   set box := closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j)
-  obtain ⟨T₀, F, hFc, hFs, hF0⟩ := exists_continuousOn_flow_mem_box_and_flow_mem_graph hΦ hΦc
+  obtain ⟨T, hT, F, hFc, hFs, hF0⟩ := exists_continuousOn_flow_mem_box_and_flow_mem_graph hΦ hΦc
     hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hSS' hρ₀' (h := fun _ ↦ D.η j) hγ hγr (fun _ _ ↦ hη)
     (fun _ _ ↦ hηr) hγc (fun _ _ ↦ continuousOn_const)
-  set T := max T₀ 0
-  have hT : Real.exp (-T) ≤ Real.exp (-T₀) := Real.exp_le_exp.2 (neg_le_neg (le_max_left _ _))
-  have hT1 : Real.exp (-T) ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 (le_max_right _ _))
+  have hT1 : Real.exp (-T) ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 hT)
   set I := Icc 0 (Real.exp (-T)) ×ˢ A
-  have hI : I ⊆ Icc 0 (Real.exp (-T₀)) ×ˢ A := prod_mono (Icc_subset_Icc_right hT) le_rfl
   -- Both points of `F (τ, p)` lie in the box: for `τ > 0` they are the ends of an orbit segment
   -- in the box, and for `τ = 0` they are the points of the discs over `0`.
   have hbox : ∀ q ∈ I, (F q).1 ∈ box ∧ (F q).2 ∈ box := by
@@ -811,23 +821,23 @@ theorem exists_continuousOn_mem_boxPieces {j : ℕ}
     · rw [hF0 p hp]
       exact ⟨⟨hγr p hp (mem_closedBall_self hρ₀.le), mem_closedBall_self (hρ₀.le.trans hρ₀r)⟩,
         ⟨mem_closedBall_self (hρ₀.le.trans hρ₀r), hηr (mem_closedBall_self hρ₀'.le)⟩⟩
-    · obtain ⟨w, hw, hseg, z, -, heq, hF⟩ := hFs τ ⟨hτ0, hτ.2.trans hT⟩ p hp
+    · obtain ⟨w, hw, hseg, z, -, heq, hF⟩ := hFs τ ⟨hτ0, hτ.2⟩ p hp
       have hlog : 0 ≤ -Real.log τ := neg_nonneg.2 (Real.log_nonpos hτ0.le (hτ.2.trans hT1))
       rw [hF]
       refine ⟨⟨hγr p hp hw, closedBall_subset_closedBall hρ₀r hw⟩, ?_⟩
       rw [← heq]
       exact hseg _ ⟨hlog, le_rfl⟩
   have hrc : ContinuousOn (D.B j).read box := (D.B j).continuousOn_read hread
-  refine ⟨T, le_max_right _ _, fun q ↦ ((D.B j).read (F q).1, (D.B j).read (F q).2),
-    (hrc.comp (continuous_fst.comp_continuousOn (hFc.mono hI)) fun q hq ↦ (hbox q hq).1).prodMk
-      (hrc.comp (continuous_snd.comp_continuousOn (hFc.mono hI)) fun q hq ↦ (hbox q hq).2),
+  refine ⟨T, hT, fun q ↦ ((D.B j).read (F q).1, (D.B j).read (F q).2),
+    (hrc.comp (continuous_fst.comp_continuousOn hFc) fun q hq ↦ (hbox q hq).1).prodMk
+      (hrc.comp (continuous_snd.comp_continuousOn hFc) fun q hq ↦ (hbox q hq).2),
     fun τ hτ p hp ↦ ?_⟩
   rcases hτ.1.eq_or_lt with rfl | hτ0
   · dsimp only
     rw [D.boxPieces_exitGraph_of_nonpos le_rfl hρ₀'.le
       (mem_closedBall_zero_iff.1 (hηr (mem_closedBall_self hρ₀'.le))),
       hF0 p hp, mem_singleton_iff]
-  · obtain ⟨w, hw, hseg, z, hz, heq, hF⟩ := hFs τ ⟨hτ0, hτ.2.trans hT⟩ p hp
+  · obtain ⟨w, hw, hseg, z, hz, heq, hF⟩ := hFs τ ⟨hτ0, hτ.2⟩ p hp
     rw [D.boxPieces_of_pos hτ0]
     exact D.mem_segmentPieces_exitGraph.2 ⟨F (τ, p), mem_boxGluingPairs.2
       ⟨_, rfl, w, hw, hseg, z, hz, heq, hF⟩, rfl⟩
