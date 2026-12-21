@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiskSp
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Euclidean
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalIndex
 import SymplecticGeometry.Analysis.InnerProductSpace.Calculus
-import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.LocalIndex
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Derivative
 import Mathlib.Topology.TietzeExtension

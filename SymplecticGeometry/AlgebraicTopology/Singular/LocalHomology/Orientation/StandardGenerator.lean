@@ -9,7 +9,6 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Cube
 public import TauCeti.Topology.Category.TopPair.ContinuousLinearEquiv
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Euclidean
 import SymplecticGeometry.Algebra.Group.ULift
-import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 
 /-!
 # The standard local orientation of `ℝᵐ` at `0` and Tau Ceti's standard generator
