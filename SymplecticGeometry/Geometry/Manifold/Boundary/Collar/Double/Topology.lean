@@ -16,7 +16,7 @@ the identity of its boundary. This file carries Tau Ceti's point-set facts about
 to `c.Double`:
 
 * the first copy `inl` of `W` is a closed embedding, by
-  `TauCeti.BoundaryPushout.isClosedEmbedding_inl`;
+  `TauCeti.BoundaryDouble.isClosedEmbedding_inl`;
 * `c.Double` is Hausdorff when `W` is, compact when `W` is, and connected when `W` is
   preconnected with nonempty boundary, by Tau Ceti's instances on `TauCeti.BoundaryPushout`.
 
@@ -46,7 +46,7 @@ variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalf
 
 /-- The first copy `inl` of `W` in its double along a collar is a closed embedding. -/
 theorem isClosedEmbedding_inl : Topology.IsClosedEmbedding (inl c) :=
-  inl_def c ▸ BoundaryPushout.isClosedEmbedding_inl _
+  coe_inl c ▸ BoundaryDouble.isClosedEmbedding_inl
 
 /-- The double of a Hausdorff manifold along a collar is Hausdorff. -/
 instance instT2Space [T2Space W] : T2Space c.Double :=

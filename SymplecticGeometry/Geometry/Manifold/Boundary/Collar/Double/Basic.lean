@@ -6,24 +6,26 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.End
-public import TauCeti.Geometry.Manifold.Gluing.Boundary.Basic
+public import TauCeti.Geometry.Manifold.Gluing.Boundary.Double
 public import TauCeti.Geometry.Manifold.Diffeomorph.OpenSubset
-public import TauCeti.Topology.Constructions.DoubleAlong.Separation
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Local
-import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Interior
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
 
 /-!
 # The double of a manifold along a smooth collar
 
 For a manifold `W` with boundary, modelled on the half-space, and a smooth collar `c` of its
-boundary, the double `c.Double` is Tau Ceti's gluing `TauCeti.BoundaryPushout` of `W` with
-itself along the identity diffeomorphism of `∂W`: two copies of `W` glued along the boundary.
+boundary, the double `c.Double` is Tau Ceti's double `TauCeti.BoundaryDouble n W`
+(`Double.coe_inl`), the gluing `TauCeti.BoundaryPushout` of `W` with itself along the identity
+of `∂W`: two copies of `W` glued along the boundary.
 Its smooth structure, a manifold without boundary over `ℝⁿ⁺¹`, is Tau Ceti's
 `TauCeti.BoundaryPushout.chartedSpace` and `TauCeti.BoundaryPushout.isManifold` for the collar
 `c` on both sides. As a topological space it is the double `TauCeti.DoubleAlong` of `W` along
-`∂W` (`Double.homeomorphDoubleAlong`), with the two copies of `W` as `Double.inl` and
-`Double.inr`.
+`∂W` (Tau Ceti's `TauCeti.BoundaryDouble.homeomorphDoubleAlong`), with the two copies of `W` as
+`Double.inl` and `Double.inr`, Tau Ceti's `TauCeti.BoundaryDouble.inl` and
+`TauCeti.BoundaryDouble.inr` as continuous maps. The topology of the double, which points of the
+two copies agree and that the copies cover it, comes from Tau Ceti's lemmas on
+`TauCeti.BoundaryDouble`.
 
 The file describes the double by three open pieces: the two copies of the interior of `W`, as Tau
 Ceti's charted interior `(𝓡∂ (n + 1)).interior W`, and the band, the range of Tau Ceti's seam
@@ -37,7 +39,9 @@ and `isLocalDiffeomorph_seamCollar`; that they cover the double, from
 the range of the seam collar comes from `TauCeti.BoundaryPushout.range_seamCollar` and
 `TauCeti.SmoothCollar.coe_opensGlue`.
 
-The type `c.Double` is a definition that keeps `c`, since its smooth structure depends on `c`.
+The type `c.Double` is a definition that keeps `c`, since its smooth structure depends on `c`:
+Tau Ceti's atlas `TauCeti.SmoothCollar.doubleChartedSpace c` of `TauCeti.BoundaryDouble n W` is
+not an instance, and here it is one.
 
 ## Main definitions
 
@@ -51,11 +55,9 @@ The type `c.Double` is a definition that keeps `c`, since its smooth structure d
 
 ## Main results
 
-* `TauCeti.BoundaryPushout.seamInl_eq_ofHom_subtypeVal`,
-  `TauCeti.BoundaryPushout.seamInr_refl_eq_ofHom_subtypeVal`: the first attaching map of
-  Tau Ceti's gluing, and the second for the identity of the boundary, are the inclusion of `∂M`.
-* `TauCeti.SmoothCollar.Double.inl_def`, `inr_def`: the two copies of `W` are Tau Ceti's
-  `pushout.inl` and `pushout.inr`; `contMDiff_inl`, `contMDiff_inr`: both are smooth.
+* `TauCeti.SmoothCollar.Double.coe_inl`, `coe_inr`: the two copies of `W` are Tau Ceti's
+  `TauCeti.BoundaryDouble.inl` and `TauCeti.BoundaryDouble.inr`; `inl_def`, `inr_def`: they are
+  Tau Ceti's `pushout.inl` and `pushout.inr`; `contMDiff_inl`, `contMDiff_inr`: both are smooth.
 * `TauCeti.SmoothCollar.Double.isOpenEmbedding_inlInterior`, `isOpenEmbedding_inrInterior`,
   `isLocalDiffeomorph_inlInterior`, `isLocalDiffeomorph_inrInterior`.
 * `TauCeti.SmoothCollar.Double.seamCollar_eq_inl`, `seamCollar_eq_inr`, `seamCollar_zero`:
@@ -107,23 +109,6 @@ theorem coe_negDepth (t : signedDepth) : (negDepth t : ℝ) = -t := by
   rw [negDepth, Diffeomorph.subtype_apply_coe, ContinuousLinearEquiv.coe_toDiffeomorph,
     ContinuousLinearEquiv.neg_apply]
 
-variable {n : ℕ} {M : Type u} [TopologicalSpace M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
-
-/-- The first attaching map of Tau Ceti's boundary gluing is the inclusion of the boundary, as a
-morphism of topological spaces. -/
-theorem seamInl_eq_ofHom_subtypeVal :
-    seamInl (n := n) M = TopCat.ofHom (ContinuousMap.subtypeVal ((𝓡∂ (n + 1)).boundary M)) := by
-  ext x
-  exact seamInl_apply x
-
-/-- For the identity diffeomorphism of the boundary, the second attaching map of Tau Ceti's
-boundary gluing is the inclusion of the boundary, as a morphism of topological spaces. -/
-theorem seamInr_refl_eq_ofHom_subtypeVal (k : ℕ∞ω) :
-    seamInr (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary M) k).toHomeomorph =
-      TopCat.ofHom (ContinuousMap.subtypeVal ((𝓡∂ (n + 1)).boundary M)) := by
-  ext x
-  exact (seamInr_apply _ x).trans (by simp [Diffeomorph.coe_refl])
-
 end TauCeti.BoundaryPushout
 
 namespace TauCeti.SmoothCollar
@@ -169,53 +154,33 @@ theorem inr_def : ⇑(inr c) = pushout.inr (BoundaryPushout.seamInl W)
     (BoundaryPushout.seamInr (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞).toHomeomorph) :=
   (rfl)
 
-/-- The double is Tau Ceti's double `TauCeti.DoubleAlong` of `W` along its boundary: the two are
-pushouts of the same maps. -/
-def homeomorphDoubleAlong : c.Double ≃ₜ DoubleAlong ((𝓡∂ (n + 1)).boundary W) :=
-  TopCat.homeoOfIso (pushout.congrHom BoundaryPushout.seamInl_eq_ofHom_subtypeVal
-    (BoundaryPushout.seamInr_refl_eq_ofHom_subtypeVal ∞))
+/-- The first copy of `W` in the double is Tau Ceti's first inclusion `TauCeti.BoundaryDouble.inl`,
+the double being `TauCeti.BoundaryDouble n W` by definition. -/
+theorem coe_inl : ⇑(inl c) = BoundaryDouble.inl := by
+  rw [inl_def, BoundaryDouble.inl_eq_pushout_inl]
+  -- The gluing maps `(Diffeomorph.refl _ _ ∞).toHomeomorph` and `Homeomorph.refl _` of the two
+  -- pushouts are equal by definition; Mathlib states no lemma for it.
+  rfl
 
-@[simp]
-theorem homeomorphDoubleAlong_inl (x : W) :
-    homeomorphDoubleAlong c (inl c x) = DoubleAlong.inl _ x := by
-  have h : pushout.inl _ _ ≫ (pushout.congrHom BoundaryPushout.seamInl_eq_ofHom_subtypeVal
-      (BoundaryPushout.seamInr_refl_eq_ofHom_subtypeVal (M := W) (n := n) ∞)).hom =
-      pushout.inl _ _ := by simp
-  rw [DoubleAlong.inl_eq_pushout_inl]
-  -- `homeomorphDoubleAlong` is the map of `pushout.congrHom` by definition.
-  exact ConcreteCategory.congr_hom h x
-
-@[simp]
-theorem homeomorphDoubleAlong_inr (x : W) :
-    homeomorphDoubleAlong c (inr c x) = DoubleAlong.inr _ x := by
-  have h : pushout.inr _ _ ≫ (pushout.congrHom BoundaryPushout.seamInl_eq_ofHom_subtypeVal
-      (BoundaryPushout.seamInr_refl_eq_ofHom_subtypeVal (M := W) (n := n) ∞)).hom =
-      pushout.inr _ _ := by simp
-  rw [DoubleAlong.inr_eq_pushout_inr]
-  -- `homeomorphDoubleAlong` is the map of `pushout.congrHom` by definition.
-  exact ConcreteCategory.congr_hom h x
-
-private theorem symm_comp_doubleAlong_inl :
-    (homeomorphDoubleAlong c).symm ∘ DoubleAlong.inl _ = inl c :=
-  funext fun x ↦ (homeomorphDoubleAlong c).symm_apply_eq.2 (homeomorphDoubleAlong_inl c x).symm
-
-private theorem symm_comp_doubleAlong_inr :
-    (homeomorphDoubleAlong c).symm ∘ DoubleAlong.inr _ = inr c :=
-  funext fun x ↦ (homeomorphDoubleAlong c).symm_apply_eq.2 (homeomorphDoubleAlong_inr c x).symm
+/-- The second copy of `W` in the double is Tau Ceti's second inclusion
+`TauCeti.BoundaryDouble.inr`. -/
+theorem coe_inr : ⇑(inr c) = BoundaryDouble.inr := by
+  rw [inr_def, BoundaryDouble.inr_eq_pushout_inr]
+  -- As for `coe_inl`.
+  rfl
 
 /-- The two copies of a boundary point are the same point of the double. -/
 theorem inl_coe_eq_inr (x : (𝓡∂ (n + 1)).boundary W) : inl c x = inr c x := by
-  rw [← (homeomorphDoubleAlong c).injective.eq_iff, homeomorphDoubleAlong_inl,
-    homeomorphDoubleAlong_inr]
-  exact DoubleAlong.inl_coe_eq_inr _ x
+  rw [coe_inl, coe_inr]
+  exact BoundaryDouble.inl_eq_inr_of_mem_boundary x.property
 
 /-- The first copy of `W` is injective. -/
 theorem inl_injective : Injective (inl c) :=
-  inl_def c ▸ (BoundaryPushout.isClosedEmbedding_inl _).injective
+  coe_inl c ▸ BoundaryDouble.isClosedEmbedding_inl.injective
 
 /-- The second copy of `W` is injective. -/
 theorem inr_injective : Injective (inr c) :=
-  inr_def c ▸ (BoundaryPushout.isClosedEmbedding_inr _).injective
+  coe_inr c ▸ BoundaryDouble.isClosedEmbedding_inr.injective
 
 /-- Two points of the first copy are equal exactly when the points of `W` are. -/
 @[simp]
@@ -228,20 +193,32 @@ theorem inr_eq_inr_iff {x y : W} : inr c x = inr c y ↔ x = y := (inr_injective
 /-- A point of the first copy is a point of the second exactly on the boundary. -/
 @[simp]
 theorem inl_eq_inr_iff {x y : W} : inl c x = inr c y ↔ x = y ∧ x ∈ (𝓡∂ (n + 1)).boundary W := by
-  rw [← (homeomorphDoubleAlong c).injective.eq_iff, homeomorphDoubleAlong_inl,
-    homeomorphDoubleAlong_inr]
-  exact DoubleAlong.inl_eq_inr_iff _
+  rw [coe_inl, coe_inr]
+  -- The equation is in `c.Double`, which is `TauCeti.BoundaryDouble n W` by definition.
+  exact BoundaryDouble.inl_eq_inr_iff
 
 /-- Every point of the double lies on one of the two copies of `W`. -/
 theorem exists_inl_or_inr (z : c.Double) : (∃ x, inl c x = z) ∨ ∃ x, inr c x = z := by
-  obtain ⟨x, hx⟩ | ⟨x, hx⟩ := DoubleAlong.exists_inl_or_inr _ (homeomorphDoubleAlong c z)
-  · exact .inl ⟨x, (homeomorphDoubleAlong c).injective (by rw [homeomorphDoubleAlong_inl, hx])⟩
-  · exact .inr ⟨x, (homeomorphDoubleAlong c).injective (by rw [homeomorphDoubleAlong_inr, hx])⟩
+  -- `c.Double` is `TauCeti.BoundaryDouble n W` by definition.
+  have hz : (z : BoundaryDouble n W) ∈ range BoundaryDouble.inl ∪ range BoundaryDouble.inr :=
+    BoundaryDouble.range_inl_union_range_inr (n := n) (M := W) ▸ mem_univ _
+  rw [coe_inl, coe_inr]
+  exact hz
 
 /-- A set is open in the double exactly when its preimages in both copies of `W` are open. -/
 theorem isOpen_iff {s : Set c.Double} : IsOpen s ↔ IsOpen (inl c ⁻¹' s) ∧ IsOpen (inr c ⁻¹' s) := by
-  rw [← (homeomorphDoubleAlong c).symm.isOpen_preimage, ← symm_comp_doubleAlong_inl,
-    ← symm_comp_doubleAlong_inr, preimage_comp, preimage_comp, ← isClosed_compl_iff,
+  -- Tau Ceti's homeomorphism, read on `c.Double`, whose topology is that of
+  -- `TauCeti.BoundaryDouble n W` by definition.
+  let h : c.Double ≃ₜ DoubleAlong ((𝓡∂ (n + 1)).boundary W) :=
+    BoundaryDouble.homeomorphDoubleAlong n W
+  have hl : h.symm ∘ DoubleAlong.inl _ = inl c := by
+    rw [coe_inl]
+    exact funext BoundaryDouble.homeomorphDoubleAlong_symm_inl
+  have hr : h.symm ∘ DoubleAlong.inr _ = inr c := by
+    rw [coe_inr]
+    exact funext BoundaryDouble.homeomorphDoubleAlong_symm_inr
+  rw [← h.symm.isOpen_preimage, ← hl, ← hr,
+    preimage_comp, preimage_comp, ← isClosed_compl_iff,
     ← isClosed_compl_iff, ← isClosed_compl_iff, ← preimage_compl, ← preimage_compl,
     ← preimage_compl]
   exact DoubleAlong.isClosed_iff _ _
@@ -465,18 +442,11 @@ theorem seamCollar_mem_range_inlInterior_iff
     (p : ↥((𝓡∂ (n + 1)).boundary W) × BoundaryPushout.signedDepth) :
     BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞) p ∈
       range (inlInterior c) ↔ 0 < (p.2 : ℝ) := by
-  obtain ⟨x, t⟩ := p
-  constructor
-  · rintro ⟨q, hq⟩
-    by_contra h
-    rw [seamCollar_eq_inr c x (not_lt.1 h), inlInterior_apply] at hq
-    exact disjoint_left.1 (𝓡∂ (n + 1)).disjoint_interior_boundary q.property
-      ((inl_eq_inr_iff c).1 hq).2
-  · intro h
-    rw [seamCollar_eq_inl c x h.le]
-    refine ⟨⟨_, ?_⟩, by rw [inlInterior_apply]⟩
-    rw [c.apply_mem_interior_iff_pos, coe_homeomorphNormalIioOpens_symm, normalRay_coe_apply]
-    exact lt_max_of_lt_left h
+  refine ⟨fun ⟨q, hq⟩ ↦ BoundaryPushout.pos_of_seamCollar_eq_inl c c
+    (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞) (x := q) ?_, fun h ↦ ?_⟩
+  · rw [← hq, inlInterior_apply, inl_def]
+  · rw [BoundaryPushout.seamCollar_eq_inl_depthPos c c _ h.le]
+    exact ⟨⟨_, BoundaryPushout.apply_depthPos_mem_interior c h⟩, by rw [inlInterior_apply, inl_def]⟩
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- The point `(x, t)` of Tau Ceti's seam collar lies on the second copy of the interior of `W`
@@ -485,18 +455,12 @@ theorem seamCollar_mem_range_inrInterior_iff
     (p : ↥((𝓡∂ (n + 1)).boundary W) × BoundaryPushout.signedDepth) :
     BoundaryPushout.seamCollar c c (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞) p ∈
       range (inrInterior c) ↔ (p.2 : ℝ) < 0 := by
-  obtain ⟨x, t⟩ := p
-  constructor
-  · rintro ⟨q, hq⟩
-    by_contra h
-    rw [seamCollar_eq_inl c x (not_lt.1 h), inrInterior_apply] at hq
-    obtain ⟨h₁, h₂⟩ := (inl_eq_inr_iff c).1 hq.symm
-    exact disjoint_left.1 (𝓡∂ (n + 1)).disjoint_interior_boundary q.property (h₁ ▸ h₂)
-  · intro h
-    rw [seamCollar_eq_inr c x h.le]
-    refine ⟨⟨_, ?_⟩, by rw [inrInterior_apply]⟩
-    rw [c.apply_mem_interior_iff_pos, coe_homeomorphNormalIioOpens_symm, normalRay_coe_apply]
-    exact lt_max_of_lt_left (neg_pos.2 h)
+  refine ⟨fun ⟨q, hq⟩ ↦ BoundaryPushout.neg_of_seamCollar_eq_inr c c
+    (Diffeomorph.refl (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ∞) (y := q) ?_, fun h ↦ ?_⟩
+  · rw [← hq, inrInterior_apply, inr_def]
+  · rw [BoundaryPushout.seamCollar_eq_inr_depthNeg c c _ h.le]
+    exact ⟨⟨_, BoundaryPushout.apply_depthNeg_mem_interior c _ h⟩,
+      by rw [inrInterior_apply, inr_def]⟩
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- The two copies of the interior of `W` are dense in the double, since the interior of `W` is
@@ -520,7 +484,7 @@ private instance : Nonempty (normalIioOpens 1) := ⟨normalIioOpensZero one_pos�
 copy of `W` goes to `x`. Off the band its values are junk, which needs a point of `∂W`. -/
 def bandProj [Nonempty ((𝓡∂ (n + 1)).boundary W)] (z : c.Double) :
     (𝓡∂ (n + 1)).boundary W :=
-  (invFun c (DoubleAlong.fold _ (homeomorphDoubleAlong c z))).1
+  (invFun c (DoubleAlong.fold _ (BoundaryDouble.homeomorphDoubleAlong n W z))).1
 
 variable [Nonempty ((𝓡∂ (n + 1)).boundary W)]
 
@@ -529,14 +493,16 @@ omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 @[simp]
 theorem bandProj_inl_apply (p : ↥((𝓡∂ (n + 1)).boundary W) × normalIioOpens 1) :
     bandProj c (inl c (c p)) = p.1 := by
-  rw [bandProj, homeomorphDoubleAlong_inl, DoubleAlong.fold_inl, leftInverse_invFun c.injective]
+  rw [bandProj, coe_inl, BoundaryDouble.homeomorphDoubleAlong_inl, DoubleAlong.fold_inl,
+    leftInverse_invFun c.injective]
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- The projection of the band sends a collar point `c (x, t)` of the second copy to `x`. -/
 @[simp]
 theorem bandProj_inr_apply (p : ↥((𝓡∂ (n + 1)).boundary W) × normalIioOpens 1) :
     bandProj c (inr c (c p)) = p.1 := by
-  rw [bandProj, homeomorphDoubleAlong_inr, DoubleAlong.fold_inr, leftInverse_invFun c.injective]
+  rw [bandProj, coe_inr, BoundaryDouble.homeomorphDoubleAlong_inr, DoubleAlong.fold_inr,
+    leftInverse_invFun c.injective]
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- The projection of the band sends the point `(x, t)` of Tau Ceti's seam collar to `x`. -/

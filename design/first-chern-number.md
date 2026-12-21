@@ -1398,7 +1398,7 @@ The extension lemma, issue 18, comes after its own issues 18a–18h, in the
 route of `Extension.lean`. For a manifold `W` over `𝓡∂ (n + 1)` with a
 smooth collar `c`, the double `c.Double` is Tau Ceti's topological double
 `TauCeti.DoubleAlong ((𝓡∂ (n + 1)).boundary W)` (by
-`Double.homeomorphDoubleAlong`, with copies `Double.inl` and `Double.inr`),
+`TauCeti.BoundaryDouble.homeomorphDoubleAlong`, with copies `Double.inl` and `Double.inr`),
 as Tau Ceti's `TauCeti.SchottkyDouble` is, so its topology (`DoubleAlong.inl`,
 `DoubleAlong.inr`, `inl_coe_eq_inr`, `inl_eq_inr_iff`, compactness,
 `isClosedEmbedding_inl`, `isOpenEmbedding_inl_compl`,
