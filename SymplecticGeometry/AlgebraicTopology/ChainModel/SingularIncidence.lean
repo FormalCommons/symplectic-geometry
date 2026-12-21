@@ -24,8 +24,9 @@ modules with relative singular homology, that connecting morphism agrees with th
 followed by the map of singular homology induced by the inclusion of pairs
 `X.closedStratumPair t ⟶ X.lowerStrataPair t s`. That map is injective in degree `X.dim t`
 (`SymplecticGeometry.PLCell.injective_singularHomologyMap_closedStratumPairToLowerStrataPair`), so
-this determines the incidence map. Everything in the statement is defined by the topology of the
-strata, without the triangulation.
+this determines the incidence map. The triple, its connecting morphism and the inclusion of pairs
+depend only on the stratification; the orientation modules, their identification with singular
+homology and the incidence map are built from the triangulation.
 
 The proof moves `SymplecticGeometry.PLCell.triple_δ_eq_homologyMap_incidence`, the same statement
 for relative ordered simplicial homology of the triangulating complex, to singular homology. The
@@ -35,9 +36,8 @@ triangulation homeomorphism is a map of triples from the triple of polyhedra
 triples correspond (`TauCeti.TopTriple.singularHomologyδ_naturality`). The simplicial–singular
 comparison carries the simplicial connecting morphism of the triple to the singular one
 (`TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_triple_singularHomologyδ`),
-and the map of the inclusions of subcomplexes to the map of pairs of polyhedra
-(`TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality`), which is the
-inclusion of pairs (`SymplecticGeometry.PLCell.closedStratumPairToLowerStrataPair_eq`).
+and the map of the inclusions of subcomplexes to the inclusion of pairs
+(`SymplecticGeometry.PLCell.closedStratumPairToLowerStrataPair_singularHomology_naturality`).
 
 ## Main definitions
 
@@ -138,16 +138,6 @@ theorem lowerStrataTriple_singularHomologyδ_orientationEquivSingularHomology {t
       (TopPair.singularHomologyMap (X.closedStratumPairToLowerStrataPair hts)
           (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim t)).hom
         (X.orientationEquivSingularHomology t (X.incidence hts hdim z)) := by
-  have hM : (X.subcomplex t).map
-      (SimplicialMap.id X.triangulation.K.toPreAbstractSimplicialComplex) ≤
-        (X.subcomplex s).pseudomanifoldBoundary (X.dim s) := by
-    rw [SimplicialMap.coe_id, PreAbstractSimplicialComplex.map_id]
-    exact X.subcomplex_le_pseudomanifoldBoundary hts
-  have hL : ((X.subcomplex t).pseudomanifoldBoundary (X.dim t)).map
-      (SimplicialMap.id X.triangulation.K.toPreAbstractSimplicialComplex) ≤
-        X.lowerStrataSubcomplex t s := by
-    rw [SimplicialMap.coe_id, PreAbstractSimplicialComplex.map_id]
-    exact pseudomanifoldBoundary_le_lowerStrataSubcomplex hts
   -- The simplicial–singular comparison and the connecting morphisms of the triples, in degrees
   -- `n` and `m` with `m + 1 = n`, since `X.dim s` is not syntactically a successor.
   have hδ : ∀ (n m : ℕ) (h : m + 1 = n),
@@ -166,32 +156,22 @@ theorem lowerStrataTriple_singularHomologyδ_orientationEquivSingularHomology {t
     rintro _ m rfl
     exact relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_triple_singularHomologyδ
       _ _ _ _ m
-  have hnat := relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality (ULift.{u} ℤ)
-    _ ((X.subcomplex t).pseudomanifoldBoundary_le (k := X.dim t))
-    (X.lowerStrataSubcomplex_le_pseudomanifoldBoundary t s) hM hL (X.dim t)
-  rw [relativeOrderedSimplicialChainComplexSimplicialMap_id_eq_map _ hM hL
-    (X.subcomplex_le_pseudomanifoldBoundary hts)
-    (pseudomanifoldBoundary_le_lowerStrataSubcomplex hts)] at hnat
   have hT := TopTriple.singularHomologyδ_naturality (lowerStrataPolyhedronTripleHom hdim)
     (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) (X.dim t) hdim.symm
   rw [outerPair_map_lowerStrataPolyhedronTripleHom,
     innerPair_map_lowerStrataPolyhedronTripleHom] at hT
-  -- The inclusion of pairs, read through the identifications with pairs of polyhedra.
-  have hincl := (Iso.inv_comp_eq _).mp (closedStratumPairToLowerStrataPair_eq hts hdim hM hL).symm
   have h1 := hδ _ _ hdim.symm =≫
     TopPair.singularHomologyMap (lowerStrataPolyhedronPairIso hdim).hom
       (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim t)
   rw [Category.assoc, Category.assoc, hT] at h1
-  have h2 := hnat =≫
-    TopPair.singularHomologyMap (lowerStrataPolyhedronPairIso hdim).hom
-      (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim t)
-  rw [Category.assoc, Category.assoc, ← TopPair.singularHomologyMap_comp, hincl,
-    TopPair.singularHomologyMap_comp] at h2
+  -- The inclusion of pairs, read through simplicial homology.
+  have h2 := closedStratumPairToLowerStrataPair_singularHomology_naturality (ULift.{u} ℤ) hts hdim
+    (X.dim t)
   have e1 := fun x ↦ LinearMap.congr_fun (congrArg ModuleCat.Hom.hom h1) x
   have e2 := fun x ↦ LinearMap.congr_fun (congrArg ModuleCat.Hom.hom h2) x
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at e1 e2
   rw [orientationEquivSingularHomology_apply, orientationEquivSingularHomology_apply, ← e1,
-    triple_δ_eq_homologyMap_incidence ULift.ringEquiv.symm hts hdim z, e2]
+    triple_δ_eq_homologyMap_incidence ULift.ringEquiv.symm hts hdim z, ← e2]
 
 end PLCell
 
