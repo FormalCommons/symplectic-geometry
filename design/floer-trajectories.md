@@ -433,7 +433,7 @@ need `Stratum/AtlasIndex.lean` of *Flow category diagrams*, are in
     `extra = some c`, the second. The coordinates are a finset rather than
     the first $a$, so that moving a chart to a nearby point needs no
     permutation.
-  - *Charts.* `Floer.DivisorChart D p`, for
+  - *Charts.* `Floer.DivisorChart I D p`, for
     `D : Set (M × AddCircle (1 : ℝ) × orderPolytope (Fin n))` and a point
     `p`: a model `m : DivisorModel N` and
     `φ : OpenPartialHomeomorph X (Fin N → ℝ)` with
@@ -458,10 +458,10 @@ need `Stratum/AtlasIndex.lean` of *Flow category diagrams*, are in
     `corners` and `extra` that are positive at `φ (incl p')` stay positive,
     `corners` cut down to those vanishing at `φ (incl p')`, and `extra`
     kept if it vanishes at `φ (incl p')` and dropped otherwise.
-  - `Floer.IsDivisorModel D := ∀ p ∈ D, Nonempty (DivisorChart D p)`, with
-    `isDivisorModel_iff`; `Floer.essBoundary D`, the `p ∈ D` with a chart
+  - `Floer.IsDivisorModel I D := ∀ p ∈ D, Nonempty (DivisorChart I D p)`, with
+    `isDivisorModel_iff`; `Floer.essBoundary I D`, the `p ∈ D` with a chart
     whose `extra` is `some`, with `mem_essBoundary_iff`; and
-    `Floer.divisorBoundary D`, the boundary $\partial D$ of $D$ as a
+    `Floer.divisorBoundary I D`, the boundary $\partial D$ of $D$ as a
     manifold with corners: the `p ∈ D` with a chart whose `extra` is `some`
     or whose `corners` is nonempty, with `mem_divisorBoundary_iff`. The
     frontier of `D` would not do: `D` has codimension two, so its frontier
@@ -482,9 +482,9 @@ need `Stratum/AtlasIndex.lean` of *Flow category diagrams*, are in
     directions together give the two equalities, as in Tau Ceti's
     `ModelWithCorners.finrank_sub_depthAt_le_of_mapsTo`, which the module
     docstring credits.
-  - `Floer.essBoundary_eq_closure`: for `D` with `IsDivisorModel D` and
-    `IsClosed D` (which a compact `D` satisfies), `essBoundary D` is the
-    closure of the points `p` of `divisorBoundary D` with
+  - `Floer.essBoundary_eq_closure`: for `D` with `IsDivisorModel I D` and
+    `IsClosed D` (which a compact `D` satisfies), `essBoundary I D` is the
+    closure of the points `p` of `divisorBoundary I D` with
     `(p.2.2 : Fin n → ℝ) ∈ interior (orderPolytope (Fin n))`. For `n = 0`
     the simplex is a point, its own interior, and the closure is that of
     all of $\partial D$. Proof: at a point over the interior of the

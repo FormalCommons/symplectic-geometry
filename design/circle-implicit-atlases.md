@@ -24,8 +24,8 @@ need (Decision 1); and Rourke–Sanderson [RourkeSanderson1972], Chapters
 
 Paths of new files are under `SymplecticGeometry/`; Tau Ceti paths are
 relative to `.lake/packages/TauCeti/TauCeti/`. All declarations of Tau Ceti
-and Mathlib named below were checked against the pinned versions (Tau Ceti
-`ee9a02b7a01f`).
+and Mathlib named below were checked against the versions pinned when this
+file was written (Tau Ceti `ee9a02b7a01f`).
 
 ## Conventions
 
