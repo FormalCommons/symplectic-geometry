@@ -37,9 +37,10 @@ jobs:
     # compiles all of those modules, which has not been timed on a runner;
     # the limit leaves room for it. The build of the library from its
     # source grows with the library: after the move of 17 December 2026,
-    # at 672,000 lines, whole runs took between 65 and 109 minutes, by the
-    # runner. The merge queue waits as long for a check (the ruleset's
-    # limit); change the two together.
+    # at about 675,000 lines, whole runs took between 65 and 109 minutes,
+    # by the runner. The merge queue waits as long for a check (the
+    # ruleset's limit); change the two together. .github/cache-turn.sh
+    # counts a run as stuck only after longer than the cache jobs' limits.
     timeout-minutes: 300
     # What several steps and the scripts they run need, set once.
     #
