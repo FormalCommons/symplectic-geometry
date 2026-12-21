@@ -114,7 +114,7 @@ theorem signedTrajectoryCount_eq_finsum_level
         hX.trajectorySign φp φq op oq hpq y :=
   signedTrajectoryCount_eq_finsum_of_existsUnique hφp hφq hMS hf fun y hy ↦
     Flow.existsUnique_apply_flow_eq_of_mem_unstableSet_inter_stableSet
-      (hh.comp (hX.flow.continuous continuous_id continuous_const)) hh.continuousAt
+      (hh.comp (hX.flow.continuous_eval_const _)) hh.continuousAt
       hh.continuousAt (hanti y hy) hy hc
 
 /-- **The signed count on the middle level of a second function.** If `X` is also a
