@@ -989,7 +989,7 @@ lemma sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIso_hom (F : X.She
       (f ≫ (hs.sheafRestrictPushforwardIso G).hom)) = f :=
   Opens.sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIso_hom ⟨s, hs⟩ F G f
 
-variable {hs} {V : Opens X} (h : s ⊆ V)
+variable {V : Opens X} (h : s ⊆ V)
 
 /-- For an open subset `s` of `X` and an open `V ⊇ s`, restricting to `V` the pushforward of a
 sheaf `G` on `s` along the inclusion `s → X` gives the pushforward of `G` along the inclusion
@@ -1005,7 +1005,7 @@ noncomputable def sheafRestrictPushforwardIsoPushforwardInclusion (G : (TopCat.o
 `TopologicalSpace.Opens.sheafRestrictPushforwardIso` of `V`, at the pushforward of `G` along
 `s → V`. -/
 lemma sheafRestrictPushforwardIsoPushforwardInclusion_def (G : (TopCat.of s).Sheaf A) :
-    sheafRestrictPushforwardIsoPushforwardInclusion (hs := hs) h G =
+    hs.sheafRestrictPushforwardIsoPushforwardInclusion h G =
       V.sheafRestrictPushforwardIso ((TopCat.Sheaf.pushforward A
         (TopCat.ofHom (ContinuousMap.inclusion h) : TopCat.of s ⟶ TopCat.of V)).obj G) :=
   (rfl)
@@ -1017,8 +1017,8 @@ lemma sheafRestrictPushforwardIsoPushforwardInclusion_hom_naturality
     {G G' : (TopCat.of s).Sheaf A} (g : G ⟶ G') :
     V.sheafRestrict.map
           ((TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.subtypeVal s))).map g) ≫
-        (sheafRestrictPushforwardIsoPushforwardInclusion (hs := hs) h G').hom =
-      (sheafRestrictPushforwardIsoPushforwardInclusion (hs := hs) h G).hom ≫
+        (hs.sheafRestrictPushforwardIsoPushforwardInclusion h G').hom =
+      (hs.sheafRestrictPushforwardIsoPushforwardInclusion h G).hom ≫
         (TopCat.Sheaf.pushforward A
           (TopCat.ofHom (ContinuousMap.inclusion h) : TopCat.of s ⟶ TopCat.of V)).map g :=
   Opens.sheafRestrictPushforwardIsoPushforwardInclusion_hom_naturality (U := ⟨s, hs⟩) h g
@@ -1032,9 +1032,9 @@ along `κ`. -/
 lemma sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIsoPushforwardInclusion_hom
     (F : X.Sheaf A) (G : (TopCat.of s).Sheaf A) (g : (⟨s, hs⟩ : Opens X).sheafRestrict.obj F ⟶ G) :
     V.sheafRestrict.map ((hs.sheafRestrictPushforwardAdjunction A).homEquiv F G g) ≫
-        (sheafRestrictPushforwardIsoPushforwardInclusion (hs := hs) h G).hom =
+        (hs.sheafRestrictPushforwardIsoPushforwardInclusion h G).hom =
       V.sheafRestrict.map ((hs.sheafRestrictPushforwardAdjunction A).unit.app F) ≫
-        (sheafRestrictPushforwardIsoPushforwardInclusion (hs := hs) h
+        (hs.sheafRestrictPushforwardIsoPushforwardInclusion h
           ((⟨s, hs⟩ : Opens X).sheafRestrict.obj F)).hom ≫
         (TopCat.Sheaf.pushforward A
           (TopCat.ofHom (ContinuousMap.inclusion h) : TopCat.of s ⟶ TopCat.of V)).map g :=
