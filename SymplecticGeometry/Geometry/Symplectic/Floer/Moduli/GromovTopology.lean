@@ -484,24 +484,67 @@ structure Iso (x y : MarkedTrajectory σ p q r) : Type where
   apply_marking_point_inr : ∀ i : Fin r,
     Trajectory.Iso.domainIso toHom (x.marking.point (.inr i)) = y.marking.point (.inr i)
 
-/-- **Forgetting the extra marks** of an isomorphism of marked domains: the isomorphism
-`f.reindex .inl` of `StableCurve.TreeCurve.Iso.reindex`, with the same isomorphism of nodal
-curves, as an isomorphism of the domains of the trajectories, which carries `x⁻` and `x⁺` to
-themselves. Its source and target are those of `f.reindex .inl` only up to the equality
-`reindex_inl_markedDomain`, so it is built from the same isomorphism of nodal curves. -/
-def domainIsoOfMarkedDomainIso {y : MarkedTrajectory σ p q r}
-    (f : x.markedDomain.Iso y.markedDomain) : x.domain.toTreeCurve.Iso y.domain.toTreeCurve :=
-  TreeCurve.Iso.mk' (f.reindex .inl).toIso fun l ↦ by
-    have h := (f.reindex .inl).apply_point l
+/-- **The isomorphism of domains** given by an isomorphism `f` of the marked domains of `x` and `y`
+with their extra marks forgotten, where `x` has `r` extra marks and `y` has `s`: `f`, with the
+same isomorphism of nodal curves, as an isomorphism of the domains of the trajectories, which
+carries `x⁻` and `x⁺` to themselves. Its source and target are those of `f` only up to the
+equality `reindex_inl_markedDomain`, so it is built from the same isomorphism of nodal curves. -/
+def domainIsoOfReindexIso {s : ℕ} {y : MarkedTrajectory σ p q s}
+    (f : (x.markedDomain.reindex .inl).Iso (y.markedDomain.reindex .inl)) :
+    x.domain.toTreeCurve.Iso y.domain.toTreeCurve :=
+  TreeCurve.Iso.mk' f.toIso fun l ↦ by
+    have h := f.apply_point l
     rwa [TreeCurve.marking_reindex, TreeCurve.marking_reindex, marking_markedDomain,
       marking_markedDomain, marking_reindex_inl, marking_reindex_inl, ← AuxiliaryIso.coe_toIso]
       at h
 
 /-- Forgetting the extra marks keeps the isomorphism of nodal curves. -/
 @[simp]
+theorem toIso_domainIsoOfReindexIso {s : ℕ} {y : MarkedTrajectory σ p q s}
+    (f : (x.markedDomain.reindex .inl).Iso (y.markedDomain.reindex .inl)) :
+    (x.domainIsoOfReindexIso f).toIso = f.toIso :=
+  TreeCurve.Iso.toIso_mk' ..
+
+/-- **Forgetting the extra marks of a composite.** Let `f₁ : D₁ ≅ x.markedDomain` and
+`f₂ : D₂ ≅ y.markedDomain`, and let `g` be an isomorphism of `D₁` and `D₂` with the extra marks
+forgotten. On glued curves, the isomorphism of domains given by `f₁⁻¹`, `g` and `f₂` sends the
+image under `f₁` of a point `z` to the image under `f₂` of the image of `z` under `g`. -/
+theorem gluedCurveHomeomorph_domainIsoOfReindexIso_trans {s : ℕ} {y : MarkedTrajectory σ p q s}
+    {D₁ : TreeCurve (Fin 2 ⊕ Fin r)} {D₂ : TreeCurve (Fin 2 ⊕ Fin s)} (f₁ : D₁.Iso x.markedDomain)
+    (g : (D₁.reindex .inl).Iso (D₂.reindex .inl)) (f₂ : D₂.Iso y.markedDomain)
+    (z : GluedCurve D₁.data) :
+    (x.domainIsoOfReindexIso (((f₁.reindex .inl).symm.trans g).trans
+        (f₂.reindex .inl))).toIso.gluedCurveHomeomorph (f₁.toIso.gluedCurveHomeomorph z) =
+      f₂.toIso.gluedCurveHomeomorph (g.toIso.gluedCurveHomeomorph z) := by
+  set F := ((f₁.reindex .inl).symm.trans g).trans (f₂.reindex .inl)
+  have hF : F.toIso.gluedCurveHomeomorph ((f₁.reindex .inl).toIso.gluedCurveHomeomorph z) =
+      (f₂.reindex .inl).toIso.gluedCurveHomeomorph (g.toIso.gluedCurveHomeomorph z) := by
+    rw [AuxiliaryIso.toIso_trans, AuxiliaryIso.toIso_trans, AuxiliaryIso.toIso_symm,
+      Iso.gluedCurveHomeomorph_trans, Iso.gluedCurveHomeomorph_trans, Homeomorph.trans_apply,
+      Homeomorph.trans_apply, Iso.gluedCurveHomeomorph_symm]
+    exact congrArg ((f₂.reindex .inl).toIso.gluedCurveHomeomorph ∘ g.toIso.gluedCurveHomeomorph)
+      (Homeomorph.symm_apply_apply _ _)
+  -- The glued curves of `D₁` and `D₂` with the extra marks forgotten are theirs before
+  -- forgetting, and `f₁` and `f₂` act on them as their reindexings do.
+  exact (congrArg (·.gluedCurveHomeomorph (f₁.toIso.gluedCurveHomeomorph z))
+    (x.toIso_domainIsoOfReindexIso F)).trans <|
+    (congrArg F.toIso.gluedCurveHomeomorph
+      (congrArg (·.gluedCurveHomeomorph z) (f₁.toIso_reindex .inl)).symm).trans <|
+    hF.trans (congrArg (·.gluedCurveHomeomorph (g.toIso.gluedCurveHomeomorph z))
+      (f₂.toIso_reindex .inl))
+
+/-- **Forgetting the extra marks** of an isomorphism of marked domains: `domainIsoOfReindexIso`
+of the isomorphism `f.reindex .inl` of `StableCurve.TreeCurve.Iso.reindex`, with the same
+isomorphism of nodal curves, as an isomorphism of the domains of the trajectories. -/
+def domainIsoOfMarkedDomainIso {y : MarkedTrajectory σ p q r}
+    (f : x.markedDomain.Iso y.markedDomain) : x.domain.toTreeCurve.Iso y.domain.toTreeCurve :=
+  x.domainIsoOfReindexIso (f.reindex .inl)
+
+/-- Forgetting the extra marks keeps the isomorphism of nodal curves. -/
+@[simp]
 theorem toIso_domainIsoOfMarkedDomainIso {y : MarkedTrajectory σ p q r}
     (f : x.markedDomain.Iso y.markedDomain) : (x.domainIsoOfMarkedDomainIso f).toIso = f.toIso :=
-  (TreeCurve.Iso.toIso_mk' ..).trans (TreeCurve.Iso.toIso_reindex ..)
+  (x.toIso_domainIsoOfReindexIso _).trans (TreeCurve.Iso.toIso_reindex ..)
 
 /-- Forgetting the extra marks, the isomorphism acts on points as before. -/
 @[simp]

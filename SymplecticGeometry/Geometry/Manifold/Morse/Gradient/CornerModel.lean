@@ -944,8 +944,7 @@ from `BoxChainData.exists_negGradientFlow_eq_read_of_mem_segmentPieces` when eac
 the flow in its box.
 
 This is `SymplecticGeometry.exists_continuousOn_pairs_and_graph_eq_exits` for the flow of box `j`,
-read on `M` through the box chart, with the flatness given by
-`SymplecticGeometry.exists_forall_lipschitzOnWith_of_image_closedBall_eq`. -/
+read on `M` through the box chart. -/
 theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
     (hread : MapsTo (D.B j).addL
       (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
@@ -981,16 +980,14 @@ theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
           ∀ v ∈ closedBall (0 : (D.B j).unstable) (D.r j), ‖h p τ v‖ ≤ δ') ∧
       ContinuousOn (fun x : (ℝ × X) × (D.B j).unstable ↦ h x.1.2 x.1.1 x.2)
         ((Icc 0 (Real.exp (-T)) ×ˢ A) ×ˢ closedBall 0 (D.r j)) := by
-  obtain ⟨T, hT, F, h, hFc, hhc, hpair, hF0, hh0, hFpos, hsurj, hgraph⟩ :=
+  obtain ⟨T, hT, F, h, hFc, hhc, hpair, hF0, hh0, hFpos, hsurj, hgraph, hsmall⟩ :=
     exists_continuousOn_pairs_and_graph_eq_exits hΦ hΦc hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hγ hγr hγc
   have hrc := (D.B j).continuousOn_read hread
   refine ⟨T, hT, fun q ↦ ((D.B j).read (F q).1, (D.B j).read (F q).2), h,
     (hrc.comp (continuous_fst.comp_continuousOn hFc) fun q hq ↦ (hpair q hq).1).prodMk
       (hrc.comp (continuous_snd.comp_continuousOn hFc) fun q hq ↦ (hpair q hq).2.1),
     fun τ hτ p hp v hv ↦ ⟨?_, congrArg (D.B j).read (hpair (τ, p, v) ⟨hτ, hp, hv⟩).2.2⟩, hh0,
-    fun τ hτ p hp q hq ↦ ?_, fun τ hτ p hp ↦ hgraph p hp τ hτ, fun δ' hδ' ↦ ?_,
-    hhc.comp (f := fun x : (ℝ × X) × (D.B j).unstable ↦ (x.1.1, x.1.2, x.2))
-      (by fun_prop) fun x hx ↦ ⟨hx.1.1, hx.1.2, hx.2⟩⟩
+    fun τ hτ p hp q hq ↦ ?_, fun τ hτ p hp ↦ hgraph p hp τ hτ, hsmall, hhc⟩
   · rcases hτ.1.eq_or_lt with rfl | hτ0
     · rw [D.boxPieces_of_nonpos le_rfl]
       exact ⟨v, hv, mem_univ _, by simp only [hF0 p hp v hv]⟩
@@ -1001,17 +998,6 @@ theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
     obtain ⟨w, hw, hseg, -, rfl⟩ := hq
     obtain ⟨v, hv, hFq⟩ := hsurj τ hτ p hp w hw hseg
     exact ⟨v, hv, by simp only [hFq]⟩
-  · -- At `τ = 0` the map `h p 0` vanishes; for `τ > 0` its graph over the ball is the set of
-    -- exits, which is the graph of a small map once `τ` is small.
-    obtain ⟨Tδ, hTδ⟩ := exists_forall_lipschitzOnWith_of_image_closedBall_eq hΦ
-      (fun x hx ↦ hΦc.uncurry_right x hx) hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hδ'
-    filter_upwards [Ico_mem_nhdsGE (Real.exp_pos (-max Tδ T))] with τ hτ p hp
-    rcases hτ.1.eq_or_lt with rfl | hτ0
-    · rw [hh0]
-      exact ⟨(LipschitzWith.const' 0).lipschitzOnWith.weaken hδ'.le, fun _ _ ↦ by simp⟩
-    exact hTδ (γ' p) (hγ p hp) (hγr p hp) _ (le_neg.2 ((Real.log_le_iff_le_exp hτ0).2
-      (hτ.2.le.trans (Real.exp_le_exp.2 (neg_le_neg (le_max_left _ _)))))) _
-      (hgraph p hp τ ⟨hτ0, hτ.2.le.trans (Real.exp_le_exp.2 (neg_le_neg (le_max_right _ _)))⟩)
 
 end BoxChainData
 
