@@ -182,19 +182,6 @@ private lemma pullbackToSheafPullback_naturality {G G' : KSheaf C Y} (φ : G ⟶
     ← Adjunction.homEquiv_naturality_left_symm, ← Adjunction.homEquiv_naturality_right_symm,
     toPushforwardPullback_naturality]
 
-/-- `pullbackPushforwardUnit_comp_homEquiv_symm` for `pullbackToSheafPullback`, on the sections
-over an open `U`. -/
-private lemma pullbackPushforwardUnit_app_comp_pullbackToSheafPullback_app (U : Opens Y) :
-    (pullbackPushforwardUnit f ((sheafEquivKSheaf C Y).inverse.obj G)).app (op U) ≫
-        (pullbackToSheafPullback hf G).hom.app (op ((Opens.map f).obj U)) =
-      (KPresheaf.toPresheafPushforwardPullback f G.obj).app (op U) := by
-  have h := congrArg (fun φ ↦ φ.app (op U))
-    (pullbackPushforwardUnit_comp_homEquiv_symm f (toPushforwardPullback hf G))
-  simp only [NatTrans.comp_app, Presheaf.pushforward_map_app] at h
-  -- `h` states the right side as the component of `toPushforwardPullback hf G`, whose underlying
-  -- morphism is `KPresheaf.toPresheafPushforwardPullback f G.obj` by `ObjectProperty.homMk`
-  exact h
-
 private lemma isIso_stalkFunctor_map_pullbackToSheafPullback (x : X) :
     IsIso ((Presheaf.stalkFunctor C x).map (pullbackToSheafPullback hf G).hom) := by
   have he : Compacts.map f f.hom.continuous {x} = {f x} := Compacts.map_singleton _ x
@@ -209,8 +196,10 @@ private lemma isIso_stalkFunctor_map_pullbackToSheafPullback (x : X) :
     -- their underlying presheaves (`TopCat.KPresheaf.toPresheaf` in the case of `stalkIso`),
     -- which agree with them only by unfolding
     erw [Presheaf.stalkFunctor_map_germ_assoc]
-    rw [reassoc_of% pullbackPushforwardUnit_app_comp_pullbackToSheafPullback_app hf G U]
+    rw [pullbackPushforwardUnit_app_comp_homEquiv_symm_app_assoc]
     erw [KSheaf.germ_stalkIso_hom, KSheaf.germ_stalkIso_hom_assoc]
+    -- the goal has the component of `toPushforwardPullback hf G`, whose underlying morphism is
+    -- `KPresheaf.toPresheafPushforwardPullback f G.obj` by `ObjectProperty.homMk`
     exact (KPresheaf.toPresheafPushforwardPullback_app_kRestrict f G.obj U {x} _).trans
       (G.obj.kRestrict_map _ _ _).symm
   have : IsIso ((stalkPullbackIso f ((sheafEquivKSheaf C Y).inverse.obj G) x).inv ≫
@@ -258,7 +247,9 @@ theorem sheafEquivKSheafInversePullbackIso_hom_app_kRestrict (U : Opens Y) (L : 
         ((KSheaf.pullback f hf).obj G).obj.kRestrict ((Opens.map f).obj U) L hL =
       G.obj.kRestrict U (Compacts.map f f.hom.continuous L)
         (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hL) :=
-  ((reassoc_of% pullbackPushforwardUnit_app_comp_pullbackToSheafPullback_app hf G U)
+  -- the underlying morphism of `toPushforwardPullback hf G` is
+  -- `KPresheaf.toPresheafPushforwardPullback f G.obj` by `ObjectProperty.homMk`
+  (pullbackPushforwardUnit_app_comp_homEquiv_symm_app_assoc f (toPushforwardPullback hf G) U
     _).trans (KPresheaf.toPresheafPushforwardPullback_app_kRestrict f G.obj U L hL)
 
 /-- Let `φ : f^* G ⟶ H` be a morphism of K-sheaves on `X`. For a section `s` of the sheaf of `G`

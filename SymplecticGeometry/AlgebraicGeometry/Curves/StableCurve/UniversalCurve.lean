@@ -55,7 +55,7 @@ Forgetting the new mark of `C.addMark x` gives back a tree isomorphic to `C`, si
 stable with the same cross ratios (`nonempty_iso_iff_crossRatios_eq`), so `proj` sends the class
 of `C.addMark x` to the class of `C`.
 
-At a point `x` that is not special, the contraction of `Forget.lean` that forgets the new mark
+At a point `x` that is not special, the contraction of `Forget/Basic.lean` that forgets the new mark
 sends it to the point that this isomorphism carries to `x`: forgetting the new mark of
 `C.markAt v z hz` without contracting gives back `C` (`reindex_some_markAt`), which is stable, so
 the stabilization takes no step and the contraction acts as the identity up to isomorphism.

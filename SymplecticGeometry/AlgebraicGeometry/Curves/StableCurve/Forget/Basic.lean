@@ -97,7 +97,10 @@ cases exclude each other because no node of a tree joins a component to itself, 
 component embeds in the glued curve (`TreeCurve.isClosedEmbedding_mk_sigmaMk`); in the second case
 the contraction therefore embeds the sphere of `v` onto that of `w`
 (`TreeCurve.isClosedEmbedding_contraction_mk`). Two components kept in this way go to different
-components (`TreeCurve.eq_of_contraction_mk_eq`).
+components (`TreeCurve.eq_of_contraction_mk_eq`). Every component of `C.forget e` arises in this
+way (`TreeCurve.exists_contraction_mk_eq`): the contraction map is surjective, the sphere of a
+component of `C.forget e` is infinite, and the collapsed components and the other kept components
+meet it in finitely many points.
 
 Which components are contracted is read off the projections of the remaining marks. A component
 that a step removes, a tail with at most one mark or an unmarked bridge, has at most two special
@@ -209,7 +212,9 @@ of `C` is contracted (`TreeCurve.not_isContractedBy_of_surjective`).
   contraction map does not collapse is kept in coordinates as a component of the curve with marks
   forgotten; `SymplecticGeometry.StableCurve.TreeCurve.isClosedEmbedding_contraction_mk`: its
   sphere then embeds; `SymplecticGeometry.StableCurve.TreeCurve.eq_of_contraction_mk_eq`: two such
-  components go to different components.
+  components go to different components;
+  `SymplecticGeometry.StableCurve.TreeCurve.exists_contraction_mk_eq`: every component of the
+  curve with marks forgotten is the image, in coordinates, of a component of `C`.
 * `SymplecticGeometry.StableCurve.TreeCurve.isContractedBy_iff_not_exists_injective_pointToward`:
   when at least three labels remain, a component is contracted exactly when no three of them have
   marks with pairwise distinct projections onto it;
@@ -1258,21 +1263,42 @@ theorem isContractedBy_of_forall_pointToward_ne [Fintype L'] (h : 3 ≤ Fintype.
   have hk k := pointToward_eq_flagPointToward_of_pointToward_ne hu'.symm (hl (q k))
   exact absurd (hq ((hk 0).trans (hk 1).symm)) (by decide)
 
+/-- **Every component of the forgotten tree comes from a component of `C`.** For each component
+`w'` of `C.forget e` there is a component `u` of `C` that the contraction map keeps in coordinates
+as `w'`: it sends the point `z` of the sphere of `u` to the point `z` of the sphere of `w'`, for
+every `z`. -/
+theorem exists_contraction_mk_eq (w' : (C.forget e).V) :
+    ∃ u : C.V, ∀ z : OnePoint ℂ,
+      C.contraction e (Quotient.mk _ ⟨u, z⟩) = Quotient.mk _ ⟨w', z⟩ := by
+  by_contra! h
+  -- Every point of the sphere of `w'` would be a flag point, or the image of a collapsed
+  -- component, and there are finitely many of each.
+  let g : C.V → GluedCurve (C.forget e).data :=
+    fun u ↦ C.contraction e (Quotient.mk _ ⟨u, OnePoint.infty⟩)
+  refine Set.infinite_univ (α := OnePoint ℂ) ((((flagPointSet_finite (C.forget e).data).preimage
+    (sigma_mk_injective (i := w')).injOn).union ((Set.finite_range g).preimage
+      ((C.forget e).isClosedEmbedding_mk_sigmaMk w').injective.injOn)).subset fun z _ ↦ ?_)
+  obtain ⟨y, hy⟩ := C.contraction_surjective e (Quotient.mk _ ⟨w', z⟩)
+  obtain ⟨⟨u, z'⟩, rfl⟩ := Quotient.exists_rep y
+  by_cases hu : C.IsContractedBy e u
+  · obtain ⟨x, hx⟩ := (isContractedBy_iff e).1 hu
+    exact .inr ⟨u, (hx _).trans ((hx z').symm.trans hy)⟩
+  obtain ⟨w'', hw''⟩ := (not_isContractedBy_iff e).1 hu
+  rcases eq_or_mem_flagPointSet_of_gluedRel (C.forget e).data
+    ((gluedRelSetoid_r _ _ _).1 (Quotient.exact ((hw'' z').symm.trans hy))) with h' | h'
+  · -- Then `u` is kept as `w'`.
+    obtain ⟨rfl, -⟩ := Sigma.mk.inj h'
+    obtain ⟨z₀, hz₀⟩ := h u
+    exact absurd (hw'' z₀) hz₀
+  · exact .inl h'.2
+
 variable (C) in
 /-- **Some component is not contracted.** Whatever labels remain, the contraction map of
 forgetting marks keeps some component of `C` in coordinates. -/
 theorem exists_not_isContractedBy : ∃ v : C.V, ¬ C.IsContractedBy e v := by
-  -- The contraction map is surjective, and the sphere of a component of `C.forget e` is
-  -- infinite, while the contracted components have finitely many images.
-  by_contra! h
-  choose x hx using h
   obtain ⟨w⟩ := (inferInstance : Nonempty (C.forget e).V)
-  refine (Set.infinite_range_of_injective
-    ((C.forget e).isClosedEmbedding_mk_sigmaMk w).injective).mono ?_ (Set.finite_range x)
-  rintro _ ⟨z, rfl⟩
-  obtain ⟨y, hy⟩ := C.contraction_surjective e (Quotient.mk _ ⟨w, z⟩)
-  obtain ⟨⟨u, z'⟩, rfl⟩ := Quotient.exists_rep y
-  exact ⟨u, (hx u z').symm.trans hy⟩
+  obtain ⟨u, hu⟩ := exists_contraction_mk_eq e w
+  exact ⟨u, (not_isContractedBy_iff e).2 ⟨w, hu⟩⟩
 
 variable (C) in
 /-- **The criterion needs three labels.** With fewer than three labels left, no three labels have
