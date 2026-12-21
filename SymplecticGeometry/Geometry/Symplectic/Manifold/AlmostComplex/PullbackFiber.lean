@@ -190,8 +190,8 @@ theorem isZeroOneForm_pullback_fiberEquiv_symm_comp_iff
 variable [FiniteDimensional ℝ E'] [Fact (Module.finrank ℝ E' = 2 * Module.finrank ℂ G)]
 
 /-- **An operator read in `TM` along `f` through `fiberEquiv` is a real Cauchy–Riemann operator**
-under three conditions on its reading. Given `j`, a smooth almost complex structure of `X`, let `f` be
-`C¹`, and let `L` send each section `η` of `TM` along `f` to a family of real linear maps
+under three conditions on its reading. Given `j`, a smooth almost complex structure of `X`, let
+`f` be `C¹`, and let `L` send each section `η` of `TM` along `f` to a family of real linear maps
 `T_x X → T_{f x} M`. Suppose that
 
 * each `L η x` is complex antilinear from `(T_x X, j x)` to `(T_{f x} M, J (f x))`;
