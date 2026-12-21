@@ -391,54 +391,6 @@ theorem pullback_apply_eq_of_coe_eq (α : Datum I M g n) (e : α.E)
   exact α.chart.coe_verticalDeriv_mfderiv_apply b
     (by simpa only [AuxiliaryIso.coe_toIso] using φ.toIso.mdifferentiableAt_real z) hz v
 
-/-- **The pullback of the perturbation is invariant under the group of the datum**: for `γ` in
-the group of the chart, the pullback of `α.ρ γ e` along `φ` followed by the isomorphism
-`α.chart.fibreIso γ b` from the fibre over `b` to the fibre over `γ • b` is the pullback of `e`
-along `φ`. -/
-@[simp]
-theorem pullback_trans_fibreIso (α : Datum I M g n) (γ : α.Γ) (e : α.E)
-    {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
-    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
-    (z : Σ i, X i) :
-    α.pullback (α.ρ γ e) (φ.trans (α.chart.fibreIso γ b)) u z = α.pullback e φ u z := by
-  have hψ (w : Σ i, X i) :
-      (φ.trans (α.chart.fibreIso γ b)) w = (α.chart.fibreIso γ b).toIso (φ w) := by
-    rw [AuxiliaryIso.trans_apply, AuxiliaryIso.coe_toIso]
-  by_cases hz : φ z ∈ flagPointSet (α.chart.fibre b).data
-  · rw [α.pullback_eq_zero_of_mem e φ u hz, α.pullback_eq_zero_of_mem _ _ u
-      ((AuxiliaryIso.apply_mem_flagPointSet_iff _ z).2 ((φ.apply_mem_flagPointSet_iff z).1 hz))]
-  obtain ⟨f, -, hf⟩ := α.chart.exists_contMDiff_smul_incl γ
-  ext v
-  -- Generalize the point over `γ • b` and the vector there, which the dependent types fix.
-  have key : ∀ w, w = (α.chart.fibreIso γ b).toIso (φ z) → ∀ v' : TangentSpace 𝓘(ℝ, ℂ) w.2,
-      v' = mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (α.chart.fibreIso γ b).toIso (φ z)
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v) →
-      (α.perturbation (α.ρ γ e) : α.chart.family.RelativeForms I M)
-          (α.chart.normalizationLift (γ • b) w, u z) (α.chart.verticalDeriv (γ • b) w v') =
-        α.pullback e φ u z v := by
-    rintro _ rfl _ rfl
-    have key' : ∀ y', y' = f (α.chart.normalizationLift b (φ z)) →
-        ∀ w' : α.chart.family.verticalSpace y',
-        (w' : TangentSpace (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) y') =
-          mfderiv (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ))
-            (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) f (α.chart.normalizationLift b (φ z))
-            (α.chart.verticalDeriv b (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v)) →
-        (α.perturbation (α.ρ γ e) : α.chart.family.RelativeForms I M) (y', u z) w' =
-          α.pullback e φ u z v := by
-      rintro _ rfl w' hw'
-      rw [pullback_apply]
-      exact α.perturbation_apply_eq γ hf e (u z) hw'
-    exact key' _ (α.chart.normalizationLift_fibreIso γ b hf hz) _
-      (α.chart.coe_verticalDeriv_fibreIso γ b hf hz _)
-  have hcomp : (⇑(φ.trans (α.chart.fibreIso γ b)) : (Σ i, X i) → _) =
-      (α.chart.fibreIso γ b).toIso ∘ φ :=
-    funext hψ
-  rw [pullback_apply]
-  refine key _ (hψ z) _ ?_
-  rw [hcomp]
-  exact mfderiv_comp_apply z ((α.chart.fibreIso γ b).toIso.mdifferentiableAt_real (φ z))
-    (by simpa only [AuxiliaryIso.coe_toIso] using φ.toIso.mdifferentiableAt_real z) _
-
 /-- The pullback at `z` depends on the map `u` only through its value `u z`: it is the pullback
 for the constant map with that value. -/
 theorem pullback_eq_pullback_const (α : Datum I M g n) (e : α.E)
@@ -490,6 +442,40 @@ theorem pullback_trans (α : Datum I M g n) (e : α.E) {ι' Flag' : Type*} {X' :
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (φ z)) := by
   ext v
   exact α.pullback_trans_apply e φ ψ u z v
+
+/-- **The pullback of the perturbation is invariant under the group of the datum**: for `γ` in
+the group of the chart, the pullback of `α.ρ γ e` along `φ` followed by the isomorphism
+`α.chart.fibreIso γ b` from the fibre over `b` to the fibre over `γ • b` is the pullback of `e`
+along `φ`. -/
+@[simp]
+theorem pullback_trans_fibreIso (α : Datum I M g n) (γ : α.Γ) (e : α.E)
+    {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) :
+    α.pullback (α.ρ γ e) (φ.trans (α.chart.fibreIso γ b)) u z = α.pullback e φ u z := by
+  by_cases hz : φ z ∈ flagPointSet (α.chart.fibre b).data
+  · rw [α.pullback_eq_zero_of_mem e φ u hz, α.pullback_eq_zero_of_mem _ _ u
+      ((AuxiliaryIso.apply_mem_flagPointSet_iff _ z).2 ((φ.apply_mem_flagPointSet_iff z).1 hz))]
+  obtain ⟨f, -, hf⟩ := α.chart.exists_contMDiff_smul_incl γ
+  ext v
+  rw [pullback_trans_apply]
+  -- A plain `rw [pullback_apply]` fails here on the motive, through the dependent types.
+  refine (α.pullback_apply _ _ _ _ _).trans ?_
+  -- Generalize the point of the chart and the vertical vector there, which the dependent types
+  -- fix, to use the equivariance of the perturbation.
+  have key : ∀ y', y' = f (α.chart.normalizationLift b (φ z)) →
+      ∀ w' : α.chart.family.verticalSpace y',
+      (w' : TangentSpace (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) y') =
+        mfderiv (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ))
+          (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) f (α.chart.normalizationLift b (φ z))
+          (α.chart.verticalDeriv b (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v)) →
+      (α.perturbation (α.ρ γ e) : α.chart.family.RelativeForms I M) (y', u z) w' =
+        α.pullback e φ u z v := by
+    rintro _ rfl w' hw'
+    rw [pullback_apply]
+    exact α.perturbation_apply_eq γ hf e (u z) hw'
+  exact key _ (α.chart.normalizationLift_fibreIso γ b hf hz) _
+    (α.chart.coe_verticalDeriv_fibreIso γ b hf hz _)
 
 /-- The pullback along an isomorphism depends on it only through its function on points: two
 isomorphisms to the same fibre of the chart, from curves with any markings, that act alike give
