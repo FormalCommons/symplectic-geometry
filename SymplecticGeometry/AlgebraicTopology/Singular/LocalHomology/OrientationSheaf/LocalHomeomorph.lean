@@ -13,6 +13,7 @@ public import SymplecticGeometry.Topology.Sheaves.GlueHom
 public import TauCeti.CategoryTheory.Sites.Pullback
 import SymplecticGeometry.Topology.Sheaves.KSheaf.ToPresheaf
 import SymplecticGeometry.Topology.Sheaves.PullbackComp
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
 
 /-!
 # Pulling orientation sheaves back along a local homeomorphism
@@ -87,6 +88,17 @@ restriction to an open set is needed: `orientationSheafPullbackIso` is then the 
 `pullbackPushforwardUnit_app_comp_orientationKSheafPullbackIso_kRestrict_singleton` and
 `TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding`.
 
+For local homeomorphisms `f : M → N` and `g : N → P`, these isomorphisms compose
+(`SymplecticGeometry.orientationSheafPullbackIso_comp`): the isomorphism of `g ∘ f` is the
+identification `(g ∘ f)^* O_P ≅ f^* g^* O_P` of Tau Ceti's
+`CategoryTheory.Functor.sheafPullbackComp'`, then `f^*` of the isomorphism of `g`, then the
+isomorphism of `f`. Two morphisms of sheaves agree when they agree on stalks; on stalks the
+identification is the identity, so the right side acts on stalks as the isomorphisms of `g` and
+of `f` in turn
+(`TopCat.Sheaf.stalkPullbackIso_ofHom_comp_inv_comp_stalkFunctor_map_sheafPullbackComp'_trans`),
+and the local homology isomorphisms of local homeomorphisms compose
+(`TauCeti.localHomologyIsoOfIsLocalHomeomorph_comp`).
+
 For the identity of `M`, `SymplecticGeometry.orientationSheafPullbackIso_id` shows that
 `orientationSheafPullbackIso` is Tau Ceti's identification
 `CategoryTheory.Functor.sheafPullbackId'` of the sheaf pullback along the identity with the
@@ -116,6 +128,8 @@ second by `TopCat.Sheaf.stalkPullbackIso_inv_comp_stalkFunctor_map_sheafPullback
   inverse of `orientationSheafPushforwardIso`.
 * `SymplecticGeometry.orientationSheafPullbackIso_eq_of_isOpenEmbedding`: for an open embedding,
   `orientationSheafPullbackIso` is the sheaf of the excision isomorphism of orientation K-sheaves.
+* `SymplecticGeometry.orientationSheafPullbackIso_comp`: the composition law of
+  `orientationSheafPullbackIso`.
 * `SymplecticGeometry.orientationSheafPullbackIso_id`: the identity law of
   `orientationSheafPullbackIso`.
 
@@ -530,6 +544,7 @@ theorem sheafRestrict_map_orientationSheafPullbackIso_hom (f : C(M, N))
 of the sheaves of orientation K-sheaves as local homology at points (`orientationKSheafStalkIso`):
 the map `Hₙ(N, N ∖ {f x}) → Hₙ(M, M ∖ {x})`, `n = dim E`, that it gives is the inverse of the
 local homology isomorphism `TauCeti.localHomologyIsoOfIsLocalHomeomorph` of `f` at `x`. -/
+@[reassoc]
 theorem orientationSheafPullbackIso_stalk (f : C(M, N)) (hf : IsLocalHomeomorph f) (x : M) :
     haveI := ChartedSpace.locallyCompactSpace E M
     haveI := ChartedSpace.locallyCompactSpace E N
@@ -640,6 +655,47 @@ theorem orientationSheafPullbackIso_eq_of_isOpenEmbedding (f : C(M, N))
   · exact ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).symm
   · exact (Category.assoc _ _ _).trans ((whisker_eq _ (Iso.inv_hom_id _)).trans
       (Category.comp_id _))
+
+/-- **Composition law of `orientationSheafPullbackIso`.** For local homeomorphisms `f : M → N` and
+`g : N → P`, the isomorphism `(g ∘ f)^* O_P ≅ O_M` is the identification
+`(g ∘ f)^* O_P ≅ f^* g^* O_P` of `CategoryTheory.Functor.sheafPullbackComp'`, followed by the
+pullback along `f` of the isomorphism `g^* O_P ≅ O_N` and by the isomorphism `f^* O_N ≅ O_M`. -/
+theorem orientationSheafPullbackIso_comp {P : Type w} [TopologicalSpace P] [T2Space P]
+    [ChartedSpace E P] (f : C(M, N)) (g : C(N, P)) (hf : IsLocalHomeomorph f)
+    (hg : IsLocalHomeomorph g) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    haveI := ChartedSpace.locallyCompactSpace E N
+    haveI := ChartedSpace.locallyCompactSpace E P
+    orientationSheafPullbackIso k (g.comp f) (hg.comp hf) (E := E) =
+      (Functor.sheafPullbackComp' (Opens.mapComp (TopCat.ofHom f) (TopCat.ofHom g)).symm
+          (ModuleCat.{w} k) (Opens.grothendieckTopology (TopCat.of P))
+          (Opens.grothendieckTopology (TopCat.of N))
+          (Opens.grothendieckTopology (TopCat.of M))).symm.app
+          ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of P)).inverse.obj
+            (TauCeti.orientationKSheaf (ModuleCat.of k k) P E)) ≪≫
+        (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom f)).mapIso
+          (orientationSheafPullbackIso k g hg (E := E)) ≪≫
+        orientationSheafPullbackIso k f hf (E := E) := by
+  have := ChartedSpace.locallyCompactSpace E M
+  have := ChartedSpace.locallyCompactSpace E N
+  have := ChartedSpace.locallyCompactSpace E P
+  refine Iso.ext (TopCat.Sheaf.hom_ext_of_stalkFunctor_map fun x ↦ ?_)
+  -- compare both sides after the inverse of `stalkPullbackIso` and the local homology isomorphisms
+  refine (cancel_epi (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom (g.comp f)) _ x).inv).1 ?_
+  refine (cancel_mono ((orientationKSheafStalkIso k M x (E := E)).hom ≫
+    (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x (finrank ℝ E)).hom ≫
+    (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hg (f x)
+      (finrank ℝ E)).hom)).1 ?_
+  refine Eq.trans ?_ (eq_whisker
+    (TopCat.Sheaf.stalkPullbackIso_ofHom_comp_inv_comp_stalkFunctor_map_sheafPullbackComp'_trans
+      f g _ _ _ x) _).symm
+  have hgf := orientationSheafPullbackIso_stalk k (g.comp f) (hg.comp hf) x (E := E)
+  rw [TauCeti.localHomologyIsoOfIsLocalHomeomorph_comp _ hg hf, Iso.trans_hom] at hgf
+  simp only [Category.assoc]
+  rw [hgf, orientationSheafPullbackIso_stalk_assoc]
+  -- `exact`: the two sides differ by `(g.comp f) x = g (f x)` (`ContinuousMap.comp_apply`), which
+  -- holds by definition and cannot be rewritten, since the point occurs in the types of the stalks
+  exact (orientationSheafPullbackIso_stalk k g hg (f x) (E := E)).symm
 
 /-- **Identity law of `orientationSheafPullbackIso`.** For the identity of `M`, the isomorphism
 `(𝟙 M)^* O_M ≅ O_M` is the identification of the sheaf pullback along the identity with the
