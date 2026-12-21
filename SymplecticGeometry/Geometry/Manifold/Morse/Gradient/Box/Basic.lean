@@ -399,6 +399,11 @@ noncomputable def read [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E
 theorem read_def [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (y : B.stable × B.unstable) : B.read y = B.q.symm (B.addL y) := (rfl)
 
+/-- A box chart reads the origin as its critical point. -/
+@[simp]
+theorem read_zero [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] : B.read 0 = c := by
+  rw [read_def, map_zero, ← B.apply_self, B.q.left_inv B.mem_source]
+
 /-- The reading of a box chart is continuous on every set that `B.addL` maps into the target of
 the chart `B.q`. -/
 theorem continuousOn_read [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]

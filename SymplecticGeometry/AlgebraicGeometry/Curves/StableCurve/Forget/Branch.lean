@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Basic
 
 /-!
-# A remaining label beyond each node of a forgotten tree
+# A remaining label beyond each node of a forgotten tree, and collapsed components
 
 Let `C` be a tree of spheres with marks labelled by `L`. This file compares two ways of forgetting
 marks, along `e : L₁ ↪ L` and `e' : L₂ ↪ L`. Let `v` be a component of `C` kept along `e'` as a
@@ -22,11 +22,23 @@ Otherwise every component of `C` beyond the node would be collapsed along `e`
 `C.forget e'` beyond `w₂`, which exists by `TreeCurve.exists_contraction_mk_eq`, would contradict
 the assumption, since its mark would project onto `v` at the node.
 
+As a consequence, if each component of `C` collapsed along `e` and kept along `e'` has three
+distinct such special points on the forgotten tree, then every component collapsed along `e` is
+collapsed along `e'` as well
+(`TreeCurve.isContractedBy_of_isContractedBy_of_three_special`). For if `v` were kept along `e'`
+as `w`, each of the three special points of `w` would be the projection onto `v` of the mark of a
+label of `L₁`: for a node by the result above, for a mark of `e' l₂ = e l` because a kept
+component keeps the projections. Three labels of `L₁` with distinct projections onto `v` cannot
+exist when `v` is collapsed along `e`.
+
 ## Main results
 
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_pointToward_eq_flagPointToward_forget`: under
   the assumption above, a remaining label of `L₁` lies beyond each node of a component kept along
   `e'`.
+* `SymplecticGeometry.StableCurve.TreeCurve.isContractedBy_of_isContractedBy_of_three_special`:
+  under the assumption with three special points, a component collapsed along `e` is collapsed
+  along `e'`.
 
 ## References
 
@@ -85,6 +97,46 @@ theorem exists_pointToward_eq_flagPointToward_forget (h : 3 ≤ Fintype.card L�
   · refine hl l ?_
     rw [← hw'flag, hl₂, ← pointToward_forget_of_contraction_mk_eq e' hv]
     exact pointToward_eq_flagPointToward_of_pointToward_ne hw'w hne
+
+/-- **A component collapsed along `e` is collapsed along `e'`.** Let at least three labels of
+`L₁` remain. Assume that every component `u` of `C` collapsed by forgetting the marks outside the
+range of `e`, and kept along `e'` as a component `w'` of `C.forget e'`, has three pairwise
+distinct special points on `w'`, each a flag point on `w'` toward another component, or the
+projection onto `w'` of the mark of a label `l₂ : L₂` with `e' l₂` in the range of `e`. Then every
+component of `C` collapsed along `e` is also collapsed along `e'`. -/
+theorem isContractedBy_of_isContractedBy_of_three_special (h : 3 ≤ Fintype.card L₁)
+    (hspecial : ∀ (u : C.V) (w' : (C.forget e').V), C.IsContractedBy e u →
+      (∀ z : OnePoint ℂ, C.contraction e' (Quotient.mk _ ⟨u, z⟩) = Quotient.mk _ ⟨w', z⟩) →
+      ∃ p : Fin 3 ↪ OnePoint ℂ, ∀ k,
+        (∃ x, x ≠ w' ∧ (C.forget e').flagPointToward w' x = p k) ∨
+          ∃ l₂, e' l₂ ∈ Set.range e ∧ (C.forget e').pointToward w' l₂ = p k)
+    {v : C.V} (hv : C.IsContractedBy e v) : C.IsContractedBy e' v := by
+  by_contra hv'
+  obtain ⟨w, hw⟩ := (not_isContractedBy_iff e').1 hv'
+  -- Of three distinct special points of `w'`, one differs from the node of `w'` toward `w`.
+  have hnode (u : C.V) (w' : (C.forget e').V) (hu : C.IsContractedBy e u)
+      (huw : ∀ z : OnePoint ℂ,
+        C.contraction e' (Quotient.mk _ ⟨u, z⟩) = Quotient.mk _ ⟨w', z⟩) (_ : w' ≠ w) :
+      (∃ x, x ≠ w' ∧ (C.forget e').flagPointToward w' x ≠ (C.forget e').flagPointToward w' w) ∨
+        ∃ l₂, e' l₂ ∈ Set.range e ∧
+          (C.forget e').pointToward w' l₂ ≠ (C.forget e').flagPointToward w' w := by
+    obtain ⟨p, hp⟩ := hspecial u w' hu huw
+    obtain ⟨k, hk⟩ := p.injective.exists_ne ((C.forget e').flagPointToward w' w)
+    rcases hp k with ⟨x, hx, hxk⟩ | ⟨l₂, hl₂, hl₂k⟩
+    · exact .inl ⟨x, hx, by rwa [hxk]⟩
+    · exact .inr ⟨l₂, hl₂, by rwa [hl₂k]⟩
+  -- Each special point of `w` is the projection onto `v` of the mark of a label of `L₁`.
+  obtain ⟨p, hp⟩ := hspecial v w hv hw
+  have hlabel (k : Fin 3) : ∃ l : L₁, C.pointToward v (e l) = p k := by
+    rcases hp k with ⟨x, hx, hxk⟩ | ⟨l₂, ⟨l, hl⟩, hl₂k⟩
+    · obtain ⟨l, hl'⟩ := exists_pointToward_eq_flagPointToward_forget h hw hx hnode
+      exact ⟨l, hl'.trans hxk⟩
+    · exact ⟨l, by rw [hl, ← pointToward_forget_of_contraction_mk_eq e' hw, hl₂k]⟩
+  choose q hq using hlabel
+  have hinj : Function.Injective fun k ↦ C.pointToward v (e (q k)) := by
+    simpa only [hq] using p.injective
+  exact not_exists_injective_pointToward_of_isContractedBy e hv
+    ⟨⟨q, Function.Injective.of_comp (f := fun l ↦ C.pointToward v (e l)) hinj⟩, hinj⟩
 
 end TreeCurve
 
