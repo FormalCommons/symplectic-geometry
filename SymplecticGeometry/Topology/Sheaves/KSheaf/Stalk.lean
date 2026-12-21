@@ -38,7 +38,8 @@ exactly when it is one on the stalks at `x`
 `TopCat.KSheaf.stalkIso_hom_naturality` states it on the stalks of `F.obj.toPresheaf`, and
 `TopCat.KSheaf.sheafStalkIso_hom_naturality` on the stalks of the sheaf of `F`. By the latter, the
 sheaf of a morphism of K-sheaves `φ` is an isomorphism on the stalks at `x` exactly when `φ` is one
-on `{x}` (`TopCat.KSheaf.isIso_stalkFunctor_map_sheafEquivKSheaf_inverse_map_iff`).
+on `{x}` (`TopCat.KSheaf.isIso_stalkFunctor_map_sheafEquivKSheaf_inverse_map_iff`). They also
+commute with transport along an equality of points (`TopCat.KSheaf.eqToHom_comp_sheafStalkIso_hom`).
 
 ## Main results
 
@@ -225,6 +226,18 @@ theorem sheafStalkIso_hom_naturality {F G : KSheaf C X} (φ : F ⟶ G) (x : X) :
   rw [Presheaf.stalkFunctor_map_germ_assoc, germ_sheafStalkIso_hom, germ_sheafStalkIso_hom_assoc,
     sheafEquivKSheaf_inverse_map_hom]
   exact KPresheaf.toPresheafFunctorMap_app_kRestrict φ.hom U {x} _
+
+/-- The isomorphisms `sheafStalkIso` commute with transport along an equality of points `a = b`:
+the identification of the stalks at `a` and `b` corresponds to the map of `F` along
+`{b} = {a}`. -/
+@[reassoc]
+theorem eqToHom_comp_sheafStalkIso_hom (F : KSheaf C X) {a b : X} (hab : a = b) :
+    eqToHom (congrArg ((sheafEquivKSheaf C X).inverse.obj F).presheaf.stalk hab) ≫
+        (sheafStalkIso F b).hom =
+      (sheafStalkIso F a).hom ≫
+        F.obj.map (eqToHom (congrArg (fun x ↦ op ({x} : Compacts X)) hab)) := by
+  subst hab
+  simp
 
 /-- The map on stalks at `x` of the sheaf of a morphism of K-sheaves `φ` is an isomorphism
 exactly when the component of `φ` on the compact set `{x}` is an isomorphism. -/
