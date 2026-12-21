@@ -954,9 +954,9 @@ theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
     · rw [D.boxPieces_of_nonpos le_rfl]
       exact ⟨v, hv, mem_univ _, by simp only [hF0 p hp v hv]⟩
     · obtain ⟨w, hw, hseg, hFq⟩ := hFpos τ ⟨hτ0, hτ.2⟩ p hp v hv
-      rw [D.boxPieces_of_pos hτ0]
+      rw [D.boxPieces_of_pos hτ0, D.mem_segmentPieces]
       exact ⟨w, hw, hseg, mem_univ _, by simp only [hFq]⟩
-  · rw [D.boxPieces_of_pos hτ.1] at hq
+  · rw [D.boxPieces_of_pos hτ.1, D.mem_segmentPieces] at hq
     obtain ⟨w, hw, hseg, -, rfl⟩ := hq
     obtain ⟨v, hv, hFq⟩ := hsurj τ hτ p hp w hw hseg
     exact ⟨v, hv, by simp only [hFq]⟩
