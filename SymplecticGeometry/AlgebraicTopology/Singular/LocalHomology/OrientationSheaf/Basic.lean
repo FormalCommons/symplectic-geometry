@@ -963,8 +963,7 @@ theorem germ_orientationKSheafStalkIso_hom (x : M) (U : Opens M) (hx : x ∈ U) 
           (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E)) := by
   have := ChartedSpace.locallyCompactSpace E M
   rw [orientationKSheafStalkIso_def, Iso.trans_hom, eqToIso.hom]
-  -- a term: the target of `eqToHom` is `localHomology`, which is the value of the orientation
-  -- K-sheaf on `{x}` only by unfolding, so the motive of `rw` would not typecheck
+  -- a term: `rw`'s motive fails, as `localHomology` is the value on `{x}` only by unfolding
   exact TopCat.KSheaf.germ_sheafStalkIso_hom_assoc (X := TopCat.of M)
     (TauCeti.orientationKSheaf (ModuleCat.of k k) M E) x U hx _
 
