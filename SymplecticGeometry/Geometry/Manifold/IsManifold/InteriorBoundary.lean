@@ -12,6 +12,7 @@ public import Mathlib.Topology.IsLocalHomeomorph
 import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
 import TauCeti.Geometry.Manifold.Boundary.Basic
 import TauCeti.Geometry.Manifold.Boundary.Invariance
+import TauCeti.Topology.IsLocalHomeomorph.Basic
 
 /-!
 # The interior of a manifold with boundary
@@ -413,6 +414,31 @@ theorem preimage_modelWithCorners_boundary {f : M → N} (hf : IsLocalHomeomorph
     f ⁻¹' I'.boundary N = I.boundary M :=
   Set.ext (hf.mem_modelWithCorners_boundary_iff I I' hEE')
 
+/-- The restriction `I.interior M → I'.interior N` of a continuous local homeomorphism
+`f : M → N` between spaces charted with corners on finite-dimensional spaces of the same
+dimension, with models `I` and `I'`: by `IsLocalHomeomorph.mem_modelWithCorners_interior_iff`,
+`f` maps the interior of `M` into the interior of `N`. Its body is exposed so that the image of a
+point `x` is `f x` by definition, for statements that need it to be well typed. -/
+@[expose] def restrictModelWithCornersInterior {f : C(M, N)} (hf : IsLocalHomeomorph f)
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') : C(I.interior M, I'.interior N) where
+  toFun x := ⟨f x, (hf.mem_modelWithCorners_interior_iff I I' hEE' x).2 x.property⟩
+  continuous_toFun := (f.continuous.comp continuous_subtypeVal).subtype_mk _
+
+/-- The restriction to the interiors has the same values as the local homeomorphism. -/
+@[simp]
+theorem coe_restrictModelWithCornersInterior_apply {f : C(M, N)} (hf : IsLocalHomeomorph f)
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') (x : I.interior M) :
+    (hf.restrictModelWithCornersInterior I I' hEE' x : N) = f x :=
+  (rfl)
+
+/-- The restriction `I.interior M → I'.interior N` of a local homeomorphism is a local
+homeomorphism, since the interior of `M` is the whole preimage of the interior of `N`. -/
+theorem isLocalHomeomorph_restrictModelWithCornersInterior {f : C(M, N)}
+    (hf : IsLocalHomeomorph f) (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    IsLocalHomeomorph (hf.restrictModelWithCornersInterior I I' hEE') :=
+  hf.of_isEmbedding_of_range_eq IsEmbedding.subtypeVal IsEmbedding.subtypeVal rfl <| by
+    rw [Subtype.range_val, Subtype.range_val, hf.preimage_modelWithCorners_interior I I' hEE']
+
 end
 
 /-- A continuous map `f : M → N` that is a local homeomorphism between spaces charted with corners
@@ -425,6 +451,20 @@ theorem opensMap_interiorOpens {M N : Type u} [TopologicalSpace M] [TopologicalS
   SetLike.coe_injective <| by
     rw [Opens.map_coe, ModelWithCorners.coe_interiorOpens, ModelWithCorners.coe_interiorOpens]
     exact hf.preimage_modelWithCorners_interior I I' hEE'
+
+open CategoryTheory in
+/-- For a continuous map `f : M → N` that is a local homeomorphism between spaces charted with
+corners on finite-dimensional spaces of the same dimension, the restriction of `f` to the
+interiors followed by the inclusion of the interior of `N` is the inclusion of the interior of
+`M` followed by `f`, as morphisms of topological spaces. -/
+theorem ofHom_restrictModelWithCornersInterior_comp_inclusion' {M N : Type u}
+    [TopologicalSpace M] [TopologicalSpace N] [ChartedSpace H M] [ChartedSpace H' N]
+    {f : C(M, N)} (hf : IsLocalHomeomorph f) (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    (TopCat.ofHom (hf.restrictModelWithCornersInterior I I' hEE') :
+        TopCat.of (I.interiorOpens M) ⟶ TopCat.of (I'.interiorOpens N)) ≫
+      Opens.inclusion' (X := TopCat.of N) (I'.interiorOpens N) =
+        Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M) ≫ TopCat.ofHom f :=
+  rfl
 
 end IsLocalHomeomorph
 

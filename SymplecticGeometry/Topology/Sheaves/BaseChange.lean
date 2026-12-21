@@ -597,6 +597,22 @@ theorem pullbackPushforwardBaseChangeIso_hom {f : X ⟶ Y} (hf : IsLocalHomeomor
     (pullbackPushforwardBaseChangeIso A hf V).hom = pullbackPushforwardBaseChange A f V :=
   (rfl)
 
+/-- For a local homeomorphism `f : X ⟶ Y`, an open `V` of `Y`, an open `W` of `X` equal to the
+preimage `f⁻¹ V`, and a map `f' : W ⟶ V` with `f' ≫ j_V = j_W ≫ f` (so `f'` is the restriction of
+`f`), the base change morphism `f^* (j_V)_* G ⟶ (j_W)_* f'^* G` of this square is an isomorphism.
+This is `isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph` for an open that is the
+preimage of `V` only up to an equality, such as the interior of a manifold with corners. -/
+theorem isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph_of_eq {f : X ⟶ Y}
+    (hf : IsLocalHomeomorph f) {V : Opens Y} {W : Opens X} (hW : (Opens.map f).obj V = W)
+    {f' : TopCat.of W ⟶ TopCat.of V} (h : f' ≫ V.inclusion' = W.inclusion' ≫ f)
+    (G : (TopCat.of V).Sheaf A) :
+    IsIso ((TopCat.Sheaf.pullbackPushforwardBaseChange A h).app G) := by
+  subst hW
+  obtain rfl : f' = TopCat.ofHom (f.hom.restrictPreimage V) := by
+    ext x
+    exact ConcreteCategory.congr_hom h x
+  exact isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph A hf V G
+
 /-- The identity law of the base change morphism of the main case: for `f = 𝟙 X`, an open `V`
 of `X` and its preimage `(𝟙 X)⁻¹ V`, which is `V` by definition, the base change morphism is that
 of `TopCat.Sheaf.pullbackPushforwardBaseChange_id`, the isomorphism `(𝟙 X)^* ≅ 𝟭` at
