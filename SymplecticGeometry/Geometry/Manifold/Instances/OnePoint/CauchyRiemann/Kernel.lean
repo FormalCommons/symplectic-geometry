@@ -5,8 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.HomologicalOrientation
-
 import TauCeti.Geometry.Manifold.Instances.OnePoint.LineBundle.ChernNumber
 import SymplecticGeometry.Geometry.Manifold.Complex.FundamentalClass
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
