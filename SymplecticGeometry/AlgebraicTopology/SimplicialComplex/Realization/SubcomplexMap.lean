@@ -69,7 +69,7 @@ theorem mapsTo_realizationMap_realizationSubcomplex (hM : M.map f ≤ M') :
     MapsTo f.realizationMap (realizationSubcomplex K M : Set (Realization K))
       (realizationSubcomplex K' M' : Set (Realization K')) := by
   intro x hx
-  rw [SetLike.mem_coe, mem_realizationSubcomplex, ← mem_realizationPolyhedron] at hx
+  rw [coe_realizationSubcomplex] at hx
   simpa only [SetLike.mem_coe, mem_realizationSubcomplex, mem_realizationPolyhedron,
     PreAbstractSimplicialComplex.SimplicialMap.coe_polyhedronMap_apply] using
     (f.polyhedronMap hM ⟨x, hx⟩).property
