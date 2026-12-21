@@ -313,7 +313,7 @@ structure NegGradientBoxChart (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (c : M
     (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) c
   isIdempotentElem_P : IsIdempotentElem P
   commute_A_P : Commute A P
-  exists_dichotomy : ∃ K α : ℝ, 0 < α ∧
+  exists_dichotomy : ∃ K α : ℝ≥0, 0 < α ∧
     (∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖NormedSpace.exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖) ∧
     ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖NormedSpace.exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖
   mem_maximalAtlas : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 2 M
@@ -430,7 +430,7 @@ theorem nonempty_negGradientBoxChart (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
   obtain ⟨q, hq, hcq, hqc, hqd, ρ, hρ, r, hρr, -, hPq⟩ :=
     exists_mem_maximalAtlas_negGradientFlow_mem_iff g hf (n := 2) (by norm_num) hf₃ hc hA hP hAP
       hα hs hu
-  exact ⟨⟨A, P, q, hA, hP, hAP, ⟨K, α, NNReal.coe_pos.2 hα, hs, hu⟩, hq, hcq, hqc, hqd,
+  exact ⟨⟨A, P, q, hA, hP, hAP, ⟨K, α, hα, hs, hu⟩, hq, hcq, hqc, hqd,
     ⟨ρ, hρ, r, hρ.trans_le hρr, fun z hz ↦ ⟨(hPq z hz).1, (hPq z hz).2.1⟩⟩⟩⟩
 
 end SymplecticGeometry
