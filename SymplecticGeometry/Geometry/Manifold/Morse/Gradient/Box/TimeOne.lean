@@ -376,10 +376,8 @@ theorem exists_box_estimates_comp_negGradientFlow_neg_one_comp_symm
       (hran ▸ B.stable_def)
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   refine ⟨F, fun p ↦ ?_, S, hSA, hFc.exists_box_estimates hFd hFs hFu hT hS⟩
-  rw [NegGradientBoxChart.addL_eq_iff, Prod.fst_swap, Prod.snd_swap, add_comm, hF,
-    NegGradientBoxChart.read_def, NegGradientBoxChart.addL_apply, Prod.fst_swap, Prod.snd_swap,
-    add_comm (p.2 : TangentSpace 𝓘(ℝ, E) c)]
-  simp only [Function.comp_apply, hflow]
+  rw [NegGradientBoxChart.addL_eq_iff]
+  simp [hF, NegGradientBoxChart.read_def, NegGradientBoxChart.addL_apply, add_comm, hflow]
 
 end SymplecticGeometry
 

@@ -112,8 +112,7 @@ theorem eventually_forall_mem_unstable (hc : c ∈ criticalPoints 𝓘(ℝ, E) f
   exact hv t ht (B.mem_unstable_iff.1 hvu)
 
 /-- **A map that agrees with the flow in a box chart keeps the unstable axis.** Let `B` be a box
-chart at a critical point `c`, `ι = (tangentSpaceCastModel 𝓘(ℝ, E) c).symm`, and `K` a compact
-set of times. There is `r₀ > 0` such that for every `r ≤ r₀`, every `s ∈ K` and every
+chart at a critical point `c` and `K` a compact set of times. There is `r₀ > 0` such that for every `r ≤ r₀`, every `s ∈ K` and every
 `F : B.stable × B.unstable → B.stable × B.unstable` that agrees on the box of radius `r` with the
 time-`s` map of the negative gradient flow `φ` read in the chart,
 `B.addL (F p) = B.q (φ s (B.read p))`, the map `F` sends the points `(0, y)` of that box into the
@@ -202,8 +201,8 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
   have hread {t : ℝ} {x : B.stable × B.unstable}
       (h : ((Φ t x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ t x).2 = (q' ∘ φ t ∘ q'.symm) (x.1 + x.2)) :
       B.addL (Φ t x) = B.q (φ t (B.read x)) := by
-    rw [NegGradientBoxChart.addL_eq_iff, h, hq', ContinuousLinearEquiv.symm_symm,
-      ← NegGradientBoxChart.addL_apply, comp_apply, comp_apply, ← NegGradientBoxChart.read_def]
+    rw [NegGradientBoxChart.addL_eq_iff, h, hq']
+    simp [ι, NegGradientBoxChart.read_def, NegGradientBoxChart.addL_apply]
   refine ⟨Φ, hΦ.mono fun δ ⟨h₀, hadd, hcont, h₁, h₂, h₃, h₄⟩ ↦
     have ⟨hfwd, hbwd⟩ := isBoxSemiflow_and_isBoxSemiflow_neg h₀ hadd
     ⟨hfwd, hbwd,

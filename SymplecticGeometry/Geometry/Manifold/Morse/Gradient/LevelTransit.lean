@@ -82,7 +82,7 @@ variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M} (B : NegGradientBox
 /-- **The crossing times are uniformly Lipschitz near the ends of a compact family of broken
 pairs.** Let `Q` be a compact set of a topological space, and for `p ∈ Q` let `(γ p, 0)` and
 `(0, η p)` be points of `B.stable × B.unstable`, continuous in `p` on `Q`, whose sums lie in the
-target of the chart `B.q`, such that `B.q.symm (γ p)` and `B.q.symm (η p)` are not critical
+target of the chart `B.q`, such that `B.read (γ p, 0)` and `B.read (0, η p)` are not critical
 points of `f` and their orbits meet the level `{f = a}` and the level `{f = a'}` respectively.
 Then there are `C` and `ρ > 0` such that, for every `p ∈ Q`, the crossing time
 `Flow.levelCrossingTime φ f a` read in the chart is `C`-Lipschitz on the closed ball of radius
