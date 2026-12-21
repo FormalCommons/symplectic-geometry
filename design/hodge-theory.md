@@ -30,7 +30,9 @@ $\star$ its `hodgeStar`, and $\mathcal H^k$ its `harmonicForms o hkl`.
 
 ## What exists, and what the part adds
 
-Tau Ceti has, at the pinned version:
+Tau Ceti has, at the version pinned when this list was written
+(`e0e414ce5752`), with its paths updated at the move to `0aaa80fd07b7`
+(#7562):
 
 - **Real Hodge theory without the analysis.** In
   `Geometry/Manifold/Riemannian/HodgeStar.lean` and `Codifferential.lean`:
@@ -807,7 +809,8 @@ was found, so `ERRATA.md` needs no entry.
   `PartialDiffeomorph`, and `MeasureTheory.Lp`.
 
 The part does not use *Almost Kähler geometry*. Mathlib and Tau Ceti were
-searched, at the pinned versions, for each definition and main result
+searched, at the versions pinned when this file was written (Tau Ceti
+`e0e414ce5752`), for each definition and main result
 above: for Hodge decompositions, harmonic forms, Sobolev and $L^2$ spaces
 of sections, elliptic regularity of systems, Gårding inequalities,
 Lefschetz operators and Kähler identities. What exists is listed under

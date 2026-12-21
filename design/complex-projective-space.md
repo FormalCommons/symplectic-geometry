@@ -603,7 +603,8 @@ In namespace `Projectivization`:
   only `AddCircle.contMDiff_coe_toCircle`, for the Clifford torus in
   `FubiniStudy/Lagrangian.lean`.
 
-Mathlib and Tau Ceti were searched, at the pinned versions, for a smooth or
+Mathlib and Tau Ceti were searched, at the versions pinned when this file was written
+(Tau Ceti `e0e414ce5752`), for a smooth or
 submersive Hopf map, a Fubini–Study form on $\mathbb CP^n$ for $n\ge2$, a
 form on $\mathbb C^{n+1}\setminus0$ of this kind, the identity between
 $\tfrac i2\partial\bar\partial f$ and $\tfrac14 d(J^*df)$, an integral of a
