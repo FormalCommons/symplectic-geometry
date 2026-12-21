@@ -18,8 +18,9 @@ local orientations and fundamental classes along compact sets).
 The declarations and files of Tau Ceti named under *What there is* were
 checked against the then pinned Tau Ceti `c9d170eed5a8`.
 The rest of the file was checked, when it was written, against the
-versions then pinned: at first Tau Ceti `v4.37.0-rc1` and its later commit
-`464618e8a549`, both of which `c9d170eed5a8` contains. Paths of Tau Ceti
+versions then pinned, at first Tau Ceti `v4.37.0-rc1`; the names then only
+on Tau Ceti's main branch were checked against its commit `464618e8a549`,
+which was never pinned. `c9d170eed5a8` contains both. Paths of Tau Ceti
 files are relative to `.lake/packages/TauCeti/TauCeti/`.
 
 ## What there is, and what is missing
