@@ -410,7 +410,7 @@ records.
 | `Topology/ImplicitAtlas/Circle/VirtualComplex.lean` | equivariant partial and total virtual complexes, comparison maps, the equivariant trace and its square with $s_*$ |
 | `Topology/ImplicitAtlas/Circle/Localization.lean` | purity, the calculation, the vanishing of the class, dimension zero |
 | `Topology/PL/Triangulation/Basic.lean` | triangulated compact spaces with ordered vertices: PL maps in barycentric coordinates, the model circle, retriangulations; products and their associators, and the subtraction of the circle, are in `Topology/PL/Triangulation/Prod.lean` |
-| `AlgebraicTopology/ChainModel/Cell/Basic.lean` | cells: strata and their pseudomanifold conditions, orientation modules and incidence signs, faces, products, cylinders, the model circle, fundamental chains |
+| `AlgebraicTopology/ChainModel/Cell/Basic.lean` | cells: strata and their pseudomanifold conditions, orientation modules and incidence signs, faces, cylinders, the model circle, fundamental chains; products of cells, their symmetry and associator, and the faces of products are in `AlgebraicTopology/ChainModel/Cell/Prod.lean` |
 | `AlgebraicTopology/ChainModel/MFSet.lean` | MF-sets, their products, chains $C^\mathcal Y_\bullet$, saturation, comparison with singular homology (Lemma 8.7.4) |
 | `AlgebraicTopology/ChainModel/CircleMFSet.lean` | $S^1$-cells, $S^1$-MF-sets, their products (including two equivariant factors), equivariant chains, saturation, comparison with equivariant homology and the transfer (Lemma 8.7.6) |
 | `AlgebraicTopology/FlowCategory/ChainModel.lean` | flow modules of MF-sets and $S^1$-MF-sets over a flow category diagram, and their construction by induction (Proposition 8.7.11) |
