@@ -11,12 +11,12 @@ public import SymplecticGeometry.Topology.Category.CirclePair.EmptySubspace
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Orbit
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Gysin
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.ThomCocycle
+public import TauCeti.Topology.Algebra.ConstMulAction
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.Topology.Circle.Orbit
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Projection
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Excision
 import TauCeti.AlgebraicTopology.Singular.Excision
-import TauCeti.Topology.Algebra.ConstMulAction
 
 /-!
 # The Euler class of the Borel line bundle and equivariant homology near an orbit
@@ -58,6 +58,22 @@ it is $H_j(B(Y), B(Y'); R)$, a quotient of $H_j(E(Y), E(Y'); R)$. And when
 $H^{S^1}_{j+1}(Y, Y')$ is zero, the transfer is an isomorphism from $H^{S^1}_j(Y, Y')$ onto
 $H_{j+1}(Y, Y'; R)$ (`circleChains.isIso_homologyMap_transfer_app_of_hom_orbit`).
 
+For a topological manifold `M` of dimension $m$ without boundary, these give the equivariant
+local homology at the orbit $O$ of a point `p` with a finite stabilizer whose order is a unit of
+`R` (`circleChains_localHomology_orbit`). Excision for the equivariant chains
+(`circleChains.isIso_homologyMap_map_subMulAction`) and for singular homology (Tau Ceti's
+`TopPair.isIso_singularHomologyMap_excisionMap`) carries $(M, M \setminus O)$ to
+$(K, K \setminus O)$, where `K` is an invariant compact neighbourhood with an equivariant
+retraction onto $O$, to which the results above apply. The local homology
+$H_\bullet(M, M \setminus O; R)$ lives in degrees $m - 1$ and $m$, since $O$ is homeomorphic to
+the circle (`isZero_localHomology_of_homeomorph_circle`). So $H^{S^1}_j(M, M \setminus O)$
+vanishes unless $j + 1 = m$, and the transfer is an isomorphism onto $H_{j+1}(M, M \setminus O; R)$
+for $j + 2 \ne m$; the transfer is natural (`circleChains.transfer_naturality`), so this passes
+from $(K, K \setminus O)$ to $(M, M \setminus O)$. In degree $m - 1$, duality
+(`localHomologyIsoCompactCoverCechCohomology_of_boundaryless_cechCohomology`) identifies
+$H_m(M, M \setminus O; R)$ with $\check H^0$ of the orientation sheaf on the orbit
+(`circleChainsOrbitIsoCechCohomology`).
+
 ## Main results
 
 * `SymplecticGeometry.circleBorel.eulerClass_thomCocycle_eq_zero_of_hom_orbit`: the Euler class
@@ -73,6 +89,10 @@ $H_{j+1}(Y, Y'; R)$ (`circleChains.isIso_homologyMap_transfer_app_of_hom_orbit`)
   the equivariant homology vanishes with the homology of the pair, in the same degree or one degree
   up, and the transfer is an isomorphism on homology where the equivariant homology one degree up
   vanishes.
+* `SymplecticGeometry.circleChains_localHomology_orbit` and
+  `SymplecticGeometry.circleChainsOrbitIsoCechCohomology`: the equivariant local homology of a
+  manifold at an orbit vanishes outside degree $m - 1$, and the transfer identifies it there with
+  $\check H^0$ of the orbit with coefficients in the orientation sheaf.
 
 ## References
 
@@ -306,7 +326,10 @@ orbit of `p` and `P` the circle pair $(M, M \setminus O)$. Then the equivariant 
 $H^{S^1}_j(M, M \setminus O)$, the homology of `(circleChains R).obj P` in cochain degree
 $-(j+1)$, vanishes unless $j + 1 = m$, and the transfer `circleChains.transfer` is an isomorphism
 from it onto $H_{j+1}(M, M \setminus O; R)$ whenever $j + 2 \ne m$, in particular for
-$j + 1 = m$. -/
+$j + 1 = m$. With `circleChainsOrbitIsoCechCohomology`, which identifies the remaining group with
+$\check H^0$ of the orbit with coefficients in the orientation sheaf, this is [Pardon2016],
+Lemma 8.1.4. In degree $j = m - 2$ the transfer goes from the zero group to
+$H_{m-1}(M, M \setminus O; R)$, which need not vanish. -/
 theorem circleChains_localHomology_orbit :
     (∀ j : ℕ, j + 1 ≠ m → IsZero (((circleChains R).obj (CirclePair.of (TopCat.of M)
       (orbit Circle p)ᶜ (fun g ↦ mapsTo_smul_compl_orbit p g))).homology (-((j : ℤ) + 1)))) ∧
@@ -372,6 +395,42 @@ theorem circleChains_localHomology_orbit :
     rw [hsq]
     infer_instance
   exact (isIso_comp_left_iff _ _).1 this
+
+/-- **The equivariant local homology at an orbit in degree $m - 1$ is $\check H^0$ of the orbit
+with coefficients in the orientation sheaf.** Under the hypotheses of
+`circleChains_localHomology_orbit`, for $j + 1 = m$, the isomorphism from
+$H^{S^1}_j(M, M \setminus O)$, the homology of `(circleChains R).obj P` in cochain degree
+$-(j+1)$, onto the Čech cohomology in degree `0` of the sheaf `onePointOrientationSheaf E O R`
+on `OnePoint O`: the transfer `circleChains.transfer`, an isomorphism onto
+$H_m(M, M \setminus O; R)$ (`circleChains_localHomology_orbit`), followed by duality
+(`localHomologyIsoCompactCoverCechCohomology_of_boundaryless_cechCohomology`). -/
+def circleChainsOrbitIsoCechCohomology {j : ℕ} (hj : j + 1 = m) :
+    ((circleChains R).obj (CirclePair.of (TopCat.of M) (orbit Circle p)ᶜ
+      (fun g ↦ mapsTo_smul_compl_orbit p g))).homology (-((j : ℤ) + 1)) ≅
+      (TauCeti.Topology.cechCohomology (TopCat.of (OnePoint (orbit Circle p)))
+        (ModuleCat.{u} R) 0).obj
+        (onePointOrientationSheaf E (orbit Circle p) R).presheaf :=
+  have := (circleChains_localHomology_orbit hm p R h).2 j (by omega)
+  asIso (homologyMap ((transfer R).app _) (-((j : ℤ) + 1))) ≪≫
+    ((homologyFunctor (ModuleCat.{u} R) (ComplexShape.up ℤ) 0).shiftIso 1
+      (-((j : ℤ) + 1)) (-(j : ℤ)) (by ring)).app _ ≪≫
+    chainsFunctorHomologyIso 1 (ModuleCat.of R R) _ (j + 1) (by push_cast; ring) ≪≫
+    localHomologyIsoCompactCoverCechCohomology_of_boundaryless_cechCohomology R hm
+      (TauCeti.isCompact_orbit p).isClosed (by omega : j + 1 + 0 = m)
+
+/-- The isomorphism `circleChainsOrbitIsoCechCohomology` is the map that the transfer induces on
+homology, followed by the identification of the homology of the shifted chains with
+$H_m(M, M \setminus O; R)$ and by duality. -/
+lemma circleChainsOrbitIsoCechCohomology_hom {j : ℕ} (hj : j + 1 = m) :
+    (circleChainsOrbitIsoCechCohomology hm p R h hj).hom =
+      homologyMap ((transfer R).app (CirclePair.of (TopCat.of M) (orbit Circle p)ᶜ
+        (fun g ↦ mapsTo_smul_compl_orbit p g))) (-((j : ℤ) + 1)) ≫
+        (((homologyFunctor (ModuleCat.{u} R) (ComplexShape.up ℤ) 0).shiftIso 1
+          (-((j : ℤ) + 1)) (-(j : ℤ)) (by ring)).app _ ≪≫
+        chainsFunctorHomologyIso 1 (ModuleCat.of R R) _ (j + 1) (by push_cast; ring) ≪≫
+        localHomologyIsoCompactCoverCechCohomology_of_boundaryless_cechCohomology R hm
+          (TauCeti.isCompact_orbit p).isClosed (by omega : j + 1 + 0 = m)).hom :=
+  (rfl)
 
 end LocalHomology
 
