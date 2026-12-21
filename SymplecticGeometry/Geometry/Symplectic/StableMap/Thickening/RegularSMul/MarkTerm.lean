@@ -18,8 +18,10 @@ A family `γ : (α : A) → α.val.Γ` of elements of the groups of the data act
 `x` followed by the isomorphism of fibres `ε = α.val.chart.fibreIso (γ α) (x.b α)`. A family `w`
 of unfoldings at the points `x.b α` is carried to the family `fun α ↦ (w α).smul (γ α)` at the
 points `(γ • x).b α = γ α • x.b α`. This file shows that the mark term of `γ • x` for the moved
-unfoldings is that of `x` read through the action of the inverses `α.val.ρ (γ α)⁻¹` on the
-parameters, factor by factor, as the frozen term is in
+unfoldings is that of `x` read through the inverse of the continuous linear equivalence
+`(Representation.externalPi fun α ↦ α.val.ρ).toContinuousLinearEquiv γ` by which `γ` acts on the
+obstruction spaces, which applies `α.val.ρ (γ α)⁻¹` on the factor of each datum `α`, as the
+frozen term is in
 `SymplecticGeometry.StableMap.ThickenedMap.smul_frozenPerturbation`. This is a step towards the
 invariance of the regular locus of the thickened spaces under the action of the groups of the
 data ([Pardon2016], Definitions 9.2.4 and 9.2.5).
@@ -51,10 +53,10 @@ data ([Pardon2016], Definitions 9.2.4 and 9.2.5).
   cancels the derivative of `ε` in that of `(γ • x).φ α`, and the former gives the direction of
   `x` by the previous result.
 * `SymplecticGeometry.StableMap.ThickenedMap.smul_markPerturbation`: the mark term of `γ • x` is
-  that of `x` composed with `ContinuousLinearMap.piMap` of the maps `α.val.ρ (γ α)⁻¹`, and
+  that of `x` composed with the inverse of that equivalence, and
   `SymplecticGeometry.StableMap.ThickenedMap.markPerturbation_eq_smul_comp` is the converse form,
-  derived from it by `SymplecticGeometry.StableMap.Perturbation.comp_piMap_ρ_inv_comp_piMap_ρ`
-  as for the frozen term.
+  the mark term of `x` as that of `γ • x` composed with the equivalence, as for the
+  frozen term.
 
 ## References
 
@@ -200,28 +202,33 @@ variable [T2Space M]
 
 /-- **The mark term under the action of the groups of the data.** For a family `γ` of elements
 of the groups of the data and a family `w` of unfoldings at the points `x.b α`, the mark term of
-`γ • x` for the unfoldings `(w α).smul (γ α)` is that of `x` for `w` read on the parameters moved
-by `α.val.ρ (γ α)⁻¹` on the factor of each datum `α`. -/
+`γ • x` for the unfoldings `(w α).smul (γ α)` is that of `x` for `w` read through the inverse of
+the action of `γ` on the obstruction spaces, that is, through `α.val.ρ (γ α)⁻¹` on the factor
+of each datum `α`. -/
 theorem smul_markPerturbation (w : ∀ α : A, α.val.chart.Unfolding (x.b α)) :
-    (γ • x).markPerturbation (fun α ↦ (w α).smul (γ α)) = (x.markPerturbation w).comp
-      (ContinuousLinearMap.piMap fun α ↦ LinearMap.toContinuousLinearMap (α.val.ρ (γ α)⁻¹)) := by
+    (γ • x).markPerturbation (fun α ↦ (w α).smul (γ α)) =
+      (x.markPerturbation w).comp
+        (((Representation.externalPi fun α : A ↦ α.val.ρ).toContinuousLinearEquiv γ).symm :
+          _ →L[ℝ] _) := by
   ext u z : 3
   refine ContinuousLinearMap.ext fun e ↦ ?_
   rw [Perturbation.toFun_comp, ContinuousLinearMap.comp_apply, markPerturbation_toFun_apply,
     markPerturbation_toFun_apply]
   refine Finset.sum_congr rfl fun α _ ↦ ?_
-  rw [← (α.val.ρ).self_inv_apply (γ α) (e α), smul_markTerm, ContinuousLinearMap.coe_piMap',
-    Pi.map_apply, LinearMap.coe_toContinuousLinearMap', smul_marking]
+  rw [← (α.val.ρ).self_inv_apply (γ α) (e α), smul_markTerm, ContinuousLinearEquiv.coe_coe,
+    Representation.toContinuousLinearEquiv_symm_apply, Representation.externalPi_apply,
+    Pi.inv_apply, smul_marking]
 
 /-- **The mark term of `x` through that of `γ • x`.** For a family `γ` of elements of the groups
 of the data and a family `w` of unfoldings at the points `x.b α`, the mark term of `x` for `w` is
-that of `γ • x` for the unfoldings `(w α).smul (γ α)` read on the parameters moved by
-`α.val.ρ (γ α)` on the factor of each datum `α`; this map sends `x.e` to `(γ • x).e`
-(`ThickenedMap.smul_e`). -/
+that of `γ • x` for the unfoldings `(w α).smul (γ α)` read through the action of `γ` on the
+obstruction spaces, which sends `x.e` to `(γ • x).e`
+(`ThickenedMap.externalPi_toContinuousLinearEquiv_e`). -/
 theorem markPerturbation_eq_smul_comp (w : ∀ α : A, α.val.chart.Unfolding (x.b α)) :
     x.markPerturbation w = ((γ • x).markPerturbation fun α ↦ (w α).smul (γ α)).comp
-      (ContinuousLinearMap.piMap fun α ↦ LinearMap.toContinuousLinearMap (α.val.ρ (γ α))) := by
-  rw [smul_markPerturbation, Perturbation.comp_piMap_ρ_inv_comp_piMap_ρ]
+      ((Representation.externalPi fun α : A ↦ α.val.ρ).toContinuousLinearEquiv γ : _ →L[ℝ] _) := by
+  rw [smul_markPerturbation, Perturbation.comp_comp, ContinuousLinearEquiv.coe_symm_comp_coe,
+    Perturbation.comp_id]
 
 end ThickenedMap
 

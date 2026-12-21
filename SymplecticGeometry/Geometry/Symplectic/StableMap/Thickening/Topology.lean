@@ -186,7 +186,8 @@ instance thickened.instContinuousConstSMul :
     have hg := (isEmbedding_graph (Jfam := Jfam) (β := β) hA).continuous
     refine (isEmbedding_graph hA).continuous_iff.mpr ?_
     simp only [Function.comp_def, graph_smul]
-    have hρ (α : A) := LinearMap.continuous_of_finiteDimensional (α.val.ρ (γ α))
+    have hρ :=
+      ((Representation.externalPi fun α : A ↦ α.val.ρ).toContinuousLinearEquiv γ).continuous
     fun_prop
 
 variable (Jfam β A) in

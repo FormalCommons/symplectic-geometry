@@ -3611,6 +3611,34 @@ Palais1960.
   e-print arXiv:1309.2370, Definition 9.2.1; and the plan's statement.
 - **Issue:** #19131.
 
+### Regular loci of thickened spaces ask for smooth variations
+
+- **Kind:** `difference`.
+- **Where:** `Q40JG` *Thickened moduli spaces of stable maps*, statement
+  `KS994@1`, the regular loci; [Pardon2016], Definition 9.2.5.
+- **Difference:** the source puts a point in the regular locus when its
+  automorphism group is trivial and the thickened Cauchy–Riemann section,
+  on maps of class $W^{k,p}$ from the fixed curve and the vectors $e_\alpha$,
+  with $\phi_\alpha$ following the marks, is transverse to the zero section
+  there. The library's `SymplecticGeometry.StableMap.regLocus` asks for the
+  trivial automorphism group and for
+  `SymplecticGeometry.StableMap.IsRegularAt` of the perturbation term
+  `SymplecticGeometry.StableMap.ThickenedMap.regPerturbation x w` for some
+  family `w` of unfoldings: every smooth antilinear section is the
+  derivative along a smooth family through the point, with the curve and
+  the parameter fixed. This term has the derivative of the source's term
+  along such families (`ThickenedMap.sectionDeriv_movingPullback_eq`), so
+  the two conditions ask for the same linearization, the library's on
+  smooth variations and the source's on Sobolev completions.
+  `SymplecticGeometry.StableMap.LinearizationSplitting.isRegularAt_iff_surjective_sobolevL`
+  shows the two readings equivalent for a perturbation that has a
+  splitting of its linearization, but the library does not yet build one
+  for `regPerturbation`, so for now it has not proved that `regLocus` is
+  the source's set.
+- **Compared with:** [Pardon2016], read in the LaTeX source of the arXiv
+  e-print arXiv:1309.2370, Definition 9.2.5; and the plan's statement.
+- **Issue:** #17597.
+
 ### Regularity over a path of structures is taken at a fixed parameter
 
 - **Kind:** `difference`.
