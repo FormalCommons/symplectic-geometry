@@ -14,6 +14,7 @@ import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.LinearAlgebra.Projection
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import SymplecticGeometry.Geometry.Manifold.RegularValue.Basic
 import SymplecticGeometry.Geometry.Manifold.Sard.Transversality.Countable
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.ExtChartAt
 import SymplecticGeometry.Geometry.Manifold.Transversality.IntersectionContinuation
@@ -540,9 +541,8 @@ theorem isNullSet_setOf_exists_not_transverse_chartSphereFamily
   have hk' : ((finrank ℝ (EuclideanSpace ℝ (Fin n)) + finrank ℝ EZ - finrank ℝ E + 1 : ℕ) :
       WithTop ℕ∞) ≤ k := by rwa [finrank_euclideanSpace_fin]
   refine (ContMDiff.isNullSet_setOf_exists_not_transverse_of_secondCountableTopology
-    (contMDiff_chartSphereFamily h) hg hk' fun p _ ↦ by
-      rw [LinearMap.range_eq_top.2 (isRegularPoint_iff.1
-        (isRegularPoint_chartSphereFamily (h _ _ p.1.2.property))), top_sup_eq]).mono ?_
+    (contMDiff_chartSphereFamily h) hg hk' fun p _ ↦
+      (isRegularPoint_chartSphereFamily (h _ _ p.1.2.property)).range_mfderiv_sup_eq_top _).mono ?_
   rintro s ⟨y, z, hyz, hne⟩
   refine ⟨(y, z), hyz, fun htop ↦ hne ?_⟩
   rw [range_tangentSpaceCast_comp] at htop
