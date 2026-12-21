@@ -47,9 +47,9 @@ gradient is `-J X_{μ♯ x}(x)`.
 
 ## Convergence of the gradient flow
 
-Then let a compact Lie group `G` act smoothly on a compact manifold `M` without
-boundary, with a closed nondegenerate `G`-invariant two-form `σ` and a coadjoint-equivariant
-moment map `μ`, let `B` be symmetric and `Ad`-invariant with `x ↦ B x x` positive definite, and
+Then let a compact Lie group `G` act smoothly on a compact boundaryless manifold `M` that
+carries a closed nondegenerate `G`-invariant two-form `σ` and a coadjoint-equivariant moment map
+`μ`, let `B` be symmetric and `Ad`-invariant with `x ↦ B x x` positive definite, and
 give `M` a `C¹` Riemannian metric. Then the negative gradient flow of `f` from any point exists
 for all positive time and converges to a critical point of `f`, with a bound on the distance to
 the limit (`SymplecticGeometry.tendsto_maximalIntegralCurve_momentNormSq`). No complex structure
