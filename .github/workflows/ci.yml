@@ -35,9 +35,12 @@ jobs:
     # and builds the library from its source. That can take more than an
     # hour. If Tau Ceti's cache has nothing for the new commit, the run
     # compiles all of those modules, which has not been timed on a runner;
-    # the limit leaves room for it. The merge queue waits as long for a
-    # check (the ruleset's limit).
-    timeout-minutes: 150
+    # the limit leaves room for it. The build of the library from its
+    # source grows with the library: after the move of 17 December 2026,
+    # at 672,000 lines, whole runs took between 65 and 109 minutes, by the
+    # runner. The merge queue waits as long for a check (the ruleset's
+    # limit); change the two together.
+    timeout-minutes: 300
     # What several steps and the scripts they run need, set once.
     #
     # OWN_REPO is 'true' for a run of the repository's own: one of the merge
