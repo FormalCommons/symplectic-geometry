@@ -19,7 +19,7 @@ For `G = Circle`, the Lie algebra `𝔤` of `Circle` is the line spanned by
 `SymplecticGeometry.circleLieGenerator`, and the adjoint action is trivial. A real one-form `α` on
 the total space of a principal `Circle`-bundle gives the `𝔤`-valued one-form `α ξ₀`, for
 `ξ₀ = circleLieGenerator`: its image under `SmoothForm.mapCoeff` along
-Tau Ceti's `TauCeti.realToCircleLieAlgebra : ℝ →L[ℝ] 𝔤`, the map `r ↦ r ξ₀`.
+the inverse `r ↦ r ξ₀` of Tau Ceti's coordinate `TauCeti.circleGroupLieAlgebraEquiv : 𝔤 ≃L[ℝ] ℝ`.
 `CircleConnection.lean` shows that the real circle connection forms
 (`SymplecticGeometry.IsCircleConnectionForm`) are
 Tau Ceti's connection forms (`TauCeti.PrincipalBundle.IsConnectionForm`) under this identification
@@ -69,16 +69,14 @@ theorem _root_.TauCeti.PrincipalBundle.IsConnectionForm.existsUnique_eq_mapCoeff
     (hA : IsConnectionForm A) :
     ∃! α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1,
       IsCircleConnectionForm α ∧ A = SmoothForm.mapCoeff
-        realToCircleLieAlgebra
-        α := by
-  rw [← coe_circleGroupLieAlgebraEquiv_symm_eq_realToCircleLieAlgebra]
+        (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) α := by
   have hA' : A = SmoothForm.mapCoeff (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] _)
       (SmoothForm.mapCoeff (circleGroupLieAlgebraEquiv : _ →L[ℝ] ℝ) A) := by
     rw [SmoothForm.mapCoeff_mapCoeff, ContinuousLinearEquiv.coe_symm_comp_coe,
       SmoothForm.mapCoeff_id, LinearMap.id_apply]
   refine ⟨SmoothForm.mapCoeff (circleGroupLieAlgebraEquiv : _ →L[ℝ] ℝ) A,
     ⟨isConnectionForm_mapCoeff_iff.mp ?_, hA'⟩, fun α hα ↦ ?_⟩
-  · rwa [hA', coe_circleGroupLieAlgebraEquiv_symm_eq_realToCircleLieAlgebra] at hA
+  · rwa [hA'] at hA
   · rw [hα.2, SmoothForm.mapCoeff_mapCoeff, ContinuousLinearEquiv.coe_comp_coe_symm,
       SmoothForm.mapCoeff_id, LinearMap.id_apply]
 
@@ -90,14 +88,15 @@ theorem IsCircleConnectionForm.gaugeCurvature_mapCoeff [IB.Boundaryless]
     {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
     (hα : IsCircleConnectionForm α) :
     gaugeCurvature (GroupLieAlgebra.bracketL (𝓡 1) Circle) (SmoothForm.mapCoeff
-        realToCircleLieAlgebra α) =
+        (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) α) =
       SmoothForm.mapCoeff
-        realToCircleLieAlgebra
+        (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1))
         (SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
           (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff hα.curvature) := by
-  rw [realToCircleLieAlgebra_eq_toSpanSingleton,
+  rw [← ContinuousLinearMap.toSpanSingleton_apply_map_one
+      (c := (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1))),
     gaugeCurvature_mapCoeff_toSpanSingleton (GroupLieAlgebra.bracketL (𝓡 1) Circle)
-    (ξ := circleLieGeneratorModel) (GroupLieAlgebra.bracketL_self _), hα.mpullback_curvature]
+      (GroupLieAlgebra.bracketL_self _), hα.mpullback_curvature]
 
 /-! ### Existence -/
 

@@ -165,17 +165,20 @@ of a principal `Circle`-bundle, the `𝔤`-valued form `α ξ₀`, with `ξ₀ =
 connection form exactly when `α` is a circle connection form. -/
 theorem isConnectionForm_mapCoeff_iff :
     IsConnectionForm (SmoothForm.mapCoeff
-        realToCircleLieAlgebra α) ↔
+        (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) α) ↔
       IsCircleConnectionForm α := by
   have hinj := SmoothForm.mapCoeff_injective (I := IB.prod (𝓡 1))
-    (M := ManifoldTotalSpace Circle P) (k := 1) realToCircleLieAlgebra_injective
+    (M := ManifoldTotalSpace Circle P) (k := 1)
+    (L := (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1))) <| by
+      rw [ContinuousLinearEquiv.coe_coe]
+      exact circleGroupLieAlgebraEquiv.symm.injective
   have hpull (z : Circle) :
       (SmoothForm.mpullback (fun x : ManifoldTotalSpace Circle P ↦ op z • x)
         (contMDiff_const_smul (op z)) (SmoothForm.mapCoeff
-          realToCircleLieAlgebra α) =
+          (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) α) =
         SmoothForm.mapCoeff (F := EuclideanSpace ℝ (Fin 1)) (G := EuclideanSpace ℝ (Fin 1))
           (adjointContinuousLinearMap (I := 𝓡 1) z⁻¹) (SmoothForm.mapCoeff
-          realToCircleLieAlgebra α)) ↔
+          (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) α)) ↔
       SmoothForm.mpullback (fun x : ManifoldTotalSpace Circle P ↦ op z • x)
         (contMDiff_const_smul (op z)) α = α := by
     -- Tau Ceti states the triviality of `Ad` as the identity of `GroupLieAlgebra (𝓡 1) Circle`; the
@@ -186,11 +189,13 @@ theorem isConnectionForm_mapCoeff_iff :
           adjointContinuousLinearMap_eq_id z⁻¹,
       SmoothForm.mapCoeff_id, LinearMap.id_apply, hinj.eq_iff]
   have hval (x : ManifoldTotalSpace Circle P) (ξ : GroupLieAlgebra (𝓡 1) Circle) :
-      (SmoothForm.mapCoeff realToCircleLieAlgebra α).val x
+      (SmoothForm.mapCoeff (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1))
+        α).val x
         ![rightFundamentalVectorField (IB.prod (𝓡 1)) ξ x] =
         α.val x ![rightFundamentalVectorField (IB.prod (𝓡 1)) ξ x] • circleLieGenerator := by
     rw [SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply,
-      realToCircleLieAlgebra_apply_eq_smul, smul_circleLieGeneratorModel]
+      ContinuousLinearEquiv.coe_coe, circleGroupLieAlgebraEquiv_symm_apply_eq_smul,
+      smul_circleLieGeneratorModel]
   refine ⟨fun hA ↦ ⟨fun z ↦ (hpull z).mp (hA.mpullback_op_smul z), fun x ↦ ?_⟩,
     fun hα ↦ IsConnectionForm.of_mpullback_op_smul (fun x ξ ↦ ?_)
       fun g ↦ (hpull g).mpr (hα.mpullback_op_smul g)⟩
@@ -239,7 +244,7 @@ theorem IsCircleConnectionForm.mpullback_curvature (hα : IsCircleConnectionForm
     (hL := fun g X ↦
       congrArg (circleGroupLieAlgebraEquiv : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)
         (adjointContinuousLinearMap_apply_of_isMulCommutative g X))
-  rw [SmoothForm.mapCoeff_mapCoeff, circleGroupLieAlgebraEquiv_comp_realToCircleLieAlgebra,
+  rw [SmoothForm.mapCoeff_mapCoeff, ContinuousLinearEquiv.coe_comp_coe_symm,
     SmoothForm.mapCoeff_id, LinearMap.id_apply] at h
   rw [ManifoldTotalSpace.mpullback_projContMDiffMap]
   exact h
@@ -281,7 +286,7 @@ theorem IsCircleConnectionForm.add_mpullback (hα : IsCircleConnectionForm α)
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff a) := by
   have h := (isConnectionForm_mapCoeff_iff.mpr hα).add_mpullback_proj
-    (SmoothForm.mapCoeff realToCircleLieAlgebra a)
+    (SmoothForm.mapCoeff (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) a)
   rw [SmoothForm.mpullback_mapCoeff, ← map_add] at h
   rw [ManifoldTotalSpace.mpullback_projContMDiffMap]
   exact isConnectionForm_mapCoeff_iff.mp h
@@ -297,10 +302,11 @@ theorem IsCircleConnectionForm.existsUnique_eq_add_mpullback (hα : IsCircleConn
     ∃! a : SmoothForm IB B ℝ 1, β = α + SmoothForm.mpullback
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff a := by
-  -- `r ↦ r ξ₀` is `realToCircleLieAlgebra`, and `L = circleGroupLieAlgebraEquiv` is a left inverse
-  -- of it.
+  -- `r ↦ r ξ₀` is the inverse of `L = circleGroupLieAlgebraEquiv`.
   set L := (circleGroupLieAlgebraEquiv : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ)
-  have hL' := circleGroupLieAlgebraEquiv_comp_realToCircleLieAlgebra
+  have hL' : L.comp (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) =
+      ContinuousLinearMap.id ℝ ℝ :=
+    ContinuousLinearEquiv.coe_comp_coe_symm _
   obtain ⟨a, ha, huniq⟩ := (isConnectionForm_mapCoeff_iff.mpr hα).existsUnique_eq_add_mpullback_proj
     (isConnectionForm_mapCoeff_iff.mpr hβ)
   refine ⟨SmoothForm.mapCoeff L a, ?_, fun a' ha' ↦ ?_⟩
@@ -311,7 +317,8 @@ theorem IsCircleConnectionForm.existsUnique_eq_add_mpullback (hα : IsCircleConn
     beta_reduce
     rw [ManifoldTotalSpace.mpullback_projContMDiffMap]
     exact h
-  · suffices h : SmoothForm.mapCoeff realToCircleLieAlgebra a' = a by
+  · suffices h : SmoothForm.mapCoeff
+        (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) a' = a by
       rw [← h, SmoothForm.mapCoeff_mapCoeff, hL', SmoothForm.mapCoeff_id, LinearMap.id_apply]
     refine huniq _ ?_
     beta_reduce
@@ -364,12 +371,12 @@ theorem IsCircleConnectionForm.mpullback_op_smul_apply (hα : IsCircleConnection
       TauCeti.mpullback IM (IB.prod (𝓡 1)) s α.val x +
         TauCeti.mpullback IM (𝓡 1) g circleAngularForm x := by
   ext v
-  apply realToCircleLieAlgebra_injective
+  apply circleGroupLieAlgebraEquiv.symm.injective
   have h := (isConnectionForm_mapCoeff_iff.mpr hα).mpullback_op_smul_apply_of_isMulCommutative
     hs hg v
-  rw [SmoothForm.coe_mapCoeff, ← mapCoeff_realToCircleLieAlgebra_circleAngularForm,
+  rw [SmoothForm.coe_mapCoeff, ← mapCoeff_circleGroupLieAlgebraEquiv_symm_circleAngularForm,
     mpullback_mapCoeff, mpullback_mapCoeff, mpullback_mapCoeff, RoughForm.mapCoeff_apply,
-    RoughForm.mapCoeff_apply, RoughForm.mapCoeff_apply] at h
+    RoughForm.mapCoeff_apply, RoughForm.mapCoeff_apply, ContinuousLinearEquiv.coe_coe] at h
   rw [add_apply, map_add, h]
 
 /-- **The local form of a connection form.** Let `σ` be a section of `P` that is smooth on an open

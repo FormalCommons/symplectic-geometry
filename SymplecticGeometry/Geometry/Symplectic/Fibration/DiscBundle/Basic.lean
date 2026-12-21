@@ -448,14 +448,16 @@ private theorem mpullback_prodMap_realLine_momentPairing :
         (contMDiff_id.prodMap (realLine k).contMDiff)
         (momentPairing (CharacterLine.momentMap k)
           (CharacterLine.isEquivariantMomentMap_neg_momentMap k).toIsMomentMap.contMDiff_of_neg
-          (SmoothForm.mapCoeff realToCircleLieAlgebra α)) =
+          (SmoothForm.mapCoeff
+            (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) α)) =
       SmoothForm.funSMulₗ ((2⁻¹ : ℝ) • ContMDiffMap.snd ^ 2)
         (SmoothForm.mpullback Prod.fst contMDiff_fst ((k : ℝ) • α)) := by
   rw [mpullback_prodMap_id_momentPairing (realLine k).contMDiff]
   refine SmoothBundleForm.ext_eval₁ fun p w ↦ ?_
   rw [momentPairing_apply, SmoothForm.coe_funSMulₗ, smul_apply,
     SmoothForm.mpullback_apply_one, mfderiv_fst_apply]
-  simp [realToCircleLieAlgebra_apply_eq_smul, smul_circleLieGeneratorModel, realLine_apply]
+  simp [-circleGroupLieAlgebraEquiv_symm_apply, circleGroupLieAlgebraEquiv_symm_apply_eq_smul,
+    smul_circleLieGeneratorModel, realLine_apply]
   field_simp
 
 variable (Q k) in

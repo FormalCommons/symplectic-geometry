@@ -33,9 +33,9 @@ under Tau Ceti's `leftInvariantDerivationEquivGroupLieAlgebra`. This agreement i
 * `SymplecticGeometry.finrank_groupLieAlgebra_circle`: the Lie algebra of `Circle` has
   dimension one.
 * `SymplecticGeometry.circleLieGenerator_ne_zero`: the generator is nonzero.
-* `SymplecticGeometry.realToCircleLieAlgebra_apply_eq_smul`: Tau Ceti's `realToCircleLieAlgebra`,
-  the inverse of its `circleGroupLieAlgebraEquiv`, is `r ↦ r • ξ₀`, with
-  `ξ₀ = circleLieGenerator` typed in `EuclideanSpace ℝ (Fin 1)`, the model vector space of `𝓡 1`.
+* `SymplecticGeometry.circleGroupLieAlgebraEquiv_symm_apply_eq_smul`: the inverse of Tau Ceti's
+  `circleGroupLieAlgebraEquiv` is `r ↦ r • ξ₀`, with `ξ₀ = circleLieGenerator` typed in
+  `EuclideanSpace ℝ (Fin 1)`, the model vector space of `𝓡 1`.
 * `SymplecticGeometry.circleGroupLieAlgebraEquiv_apply_eq_imCircleLieAlgebra`: the coordinate
   `circleGroupLieAlgebraEquiv` is Tau Ceti's `imCircleLieAlgebra`, the imaginary part of the
   derivative at `1` of the inclusion `Circle → ℂ`.
@@ -73,14 +73,14 @@ theorem circleLieGenerator_def : circleLieGenerator = mfderiv 𝓘(ℝ) (𝓡 1)
 theorem circleLieGenerator_ne_zero : circleLieGenerator ≠ 0 := fun h ↦
   one_ne_zero (α := ℝ) <| injective_mfderiv_circleExp 0 (h.trans (map_zero _).symm)
 
-/-! The declarations below relate `circleLieGenerator` to Tau Ceti's `realToCircleLieAlgebra`,
-the map `r ↦ r ξ₀` with `ξ₀ = circleLieGenerator`, and to its inverse, the coordinate
-`circleGroupLieAlgebraEquiv`. Both take values in `EuclideanSpace ℝ (Fin 1)`, the model vector
-space of the model with corners `𝓡 1`, which is `GroupLieAlgebra (𝓡 1) Circle` by definition: the
-forms that these maps are applied to by `SmoothForm.mapCoeff` need a normed coefficient space, and
-the tangent space carries no norm. The generator is typed in the model vector space as
-`circleLieGeneratorModel`, so that the scalar action in the values of these maps is that of
-`EuclideanSpace ℝ (Fin 1)`. -/
+/-! The declarations below relate `circleLieGenerator` to Tau Ceti's coordinate
+`circleGroupLieAlgebraEquiv : EuclideanSpace ℝ (Fin 1) ≃L[ℝ] ℝ` and to its inverse, the map
+`r ↦ r ξ₀` with `ξ₀ = circleLieGenerator`. The space `EuclideanSpace ℝ (Fin 1)` is the model
+vector space of the model with corners `𝓡 1`, which is `GroupLieAlgebra (𝓡 1) Circle` by
+definition: the forms that the inverse is applied to by `SmoothForm.mapCoeff` need a normed
+coefficient space, and the tangent space carries no norm. The generator is typed in the model
+vector space as `circleLieGeneratorModel`, so that the scalar action in the values of the inverse
+is that of `EuclideanSpace ℝ (Fin 1)`. -/
 
 /-- The generator `circleLieGenerator` of the Lie algebra of `Circle`, as an element of
 `EuclideanSpace ℝ (Fin 1)`, the model vector space of the model with corners `𝓡 1`. This is the
@@ -96,52 +96,15 @@ theorem smul_circleLieGeneratorModel (r : ℝ) :
     r • circleLieGeneratorModel = (r • circleLieGenerator : GroupLieAlgebra (𝓡 1) Circle) :=
   rfl
 
-/-- Tau Ceti's `realToCircleLieAlgebra` sends `r` to `r • ξ₀`, a scalar multiple in the model
-vector space, with `ξ₀ = circleLieGeneratorModel`. -/
-theorem realToCircleLieAlgebra_apply_eq_smul (r : ℝ) :
-    realToCircleLieAlgebra r = r • circleLieGeneratorModel := by
-  rw [realToCircleLieAlgebra_apply, smul_circleLieGeneratorModel, circleLieGenerator_def]
+/-- The inverse of Tau Ceti's `circleGroupLieAlgebraEquiv` sends `r` to `r • ξ₀`, a scalar
+multiple in the model vector space, with `ξ₀ = circleLieGeneratorModel`. -/
+theorem circleGroupLieAlgebraEquiv_symm_apply_eq_smul (r : ℝ) :
+    circleGroupLieAlgebraEquiv.symm r = r • circleLieGeneratorModel := by
+  rw [circleGroupLieAlgebraEquiv_symm_apply, smul_circleLieGeneratorModel, circleLieGenerator_def]
   -- The velocity of `Circle.exp` is a map between tangent spaces, which `rw` does not match with
   -- the scalar action of the Lie algebra, so the two sides are chained as terms.
   exact (congrArg (mfderiv 𝓘(ℝ) (𝓡 1) Circle.exp 0) (mul_one r).symm).trans
     ((mfderiv 𝓘(ℝ) (𝓡 1) Circle.exp 0).map_smul r (1 : ℝ))
-
-/-- As a continuous linear map, the inverse of Tau Ceti's `circleGroupLieAlgebraEquiv` is
-`realToCircleLieAlgebra`, the map `r ↦ r • ξ₀` with `ξ₀ = circleLieGeneratorModel`. -/
-theorem coe_circleGroupLieAlgebraEquiv_symm_eq_realToCircleLieAlgebra :
-    (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) =
-      realToCircleLieAlgebra :=
-  ContinuousLinearMap.ext fun r ↦ by
-    rw [ContinuousLinearEquiv.coe_coe, circleGroupLieAlgebraEquiv_symm_apply,
-      realToCircleLieAlgebra_apply]
-
-/-- Tau Ceti's `realToCircleLieAlgebra` is Mathlib's `ContinuousLinearMap.toSpanSingleton` of
-`ξ₀ = circleLieGeneratorModel`. -/
-theorem realToCircleLieAlgebra_eq_toSpanSingleton :
-    realToCircleLieAlgebra = ContinuousLinearMap.toSpanSingleton ℝ circleLieGeneratorModel :=
-  ContinuousLinearMap.ext fun r ↦ (realToCircleLieAlgebra_apply_eq_smul r).trans
-    (ContinuousLinearMap.toSpanSingleton_apply ℝ circleLieGeneratorModel r).symm
-
-/-- The inverse of Tau Ceti's `circleGroupLieAlgebraEquiv` sends `r` to `r • ξ₀`, with
-`ξ₀ = circleLieGeneratorModel`. -/
-theorem circleGroupLieAlgebraEquiv_symm_apply_eq_smul (r : ℝ) :
-    circleGroupLieAlgebraEquiv.symm r = r • circleLieGeneratorModel := by
-  rw [← realToCircleLieAlgebra_apply_eq_smul,
-    ← coe_circleGroupLieAlgebraEquiv_symm_eq_realToCircleLieAlgebra, ContinuousLinearEquiv.coe_coe]
-
-/-- The map `r ↦ r ξ₀` from `ℝ` to the model vector space, with `ξ₀ = circleLieGenerator`, is
-injective. -/
-theorem realToCircleLieAlgebra_injective : Function.Injective realToCircleLieAlgebra := by
-  rw [← coe_circleGroupLieAlgebraEquiv_symm_eq_realToCircleLieAlgebra,
-    ContinuousLinearEquiv.coe_coe]
-  exact circleGroupLieAlgebraEquiv.symm.injective
-
-/-- Tau Ceti's `circleGroupLieAlgebraEquiv` is a left inverse of `realToCircleLieAlgebra`. -/
-theorem circleGroupLieAlgebraEquiv_comp_realToCircleLieAlgebra :
-    (circleGroupLieAlgebraEquiv : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ).comp realToCircleLieAlgebra =
-      ContinuousLinearMap.id ℝ ℝ := by
-  rw [← coe_circleGroupLieAlgebraEquiv_symm_eq_realToCircleLieAlgebra,
-    ContinuousLinearEquiv.coe_comp_coe_symm]
 
 /-- Tau Ceti's `circleGroupLieAlgebraEquiv` sends `r • ξ₀` to `r`, with
 `ξ₀ = circleLieGeneratorModel`. -/

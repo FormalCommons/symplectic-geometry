@@ -885,10 +885,11 @@ theorem IsCircleConnectionForm.mpullback_fixedPointSection_associatedForm
     SmoothForm.coe_mpullback, RoughForm.mapCoeff_mapCoeff, RoughForm.mapCoeff_apply,
     mpullback_apply, ContinuousLinearMap.comp_apply, momentMapCLM_apply,
     SmoothBundleForm.smul_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
-  -- `realToCircleLieAlgebra c` is `c • ξ₀` for the scalar action of the model space
+  -- `circleGroupLieAlgebraEquiv.symm c` is `c • ξ₀` for the scalar action of the model space
   -- `EuclideanSpace ℝ (Fin 1)`, seen through the synonym `GroupLieAlgebra`, so `simp` does not
   -- apply `map_smul` to it.
-  rw [realToCircleLieAlgebra_apply_eq_smul, smul_circleLieGeneratorModel]
+  rw [ContinuousLinearEquiv.coe_coe, circleGroupLieAlgebraEquiv_symm_apply_eq_smul,
+    smul_circleLieGeneratorModel]
   exact ((μ v₀).map_smul _ circleLieGenerator).trans (mul_comm _ _)
 
 omit [FiniteDimensional ℝ EB] [IF.Boundaryless] [ContinuousSMul Circle F]
@@ -904,7 +905,7 @@ theorem IsCircleConnectionForm.weinsteinForm_apply {σ : SmoothTwoForm IF F}
     {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
     (hα : IsCircleConnectionForm α) (p : ManifoldTotalSpace Circle P × F) :
     (weinsteinForm σ μ hμ.toIsMomentMap.contMDiff_of_neg (SmoothForm.mapCoeff
-        realToCircleLieAlgebra α)).val p =
+        (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) α)).val p =
       (σ.val p.2).compContinuousLinearMap
           ((ContinuousLinearMap.snd ℝ _ _).comp
               (Manifold.tangentSpaceProdEquiv (I := IB.prod (𝓡 1)) (J := IF)
@@ -929,12 +930,13 @@ theorem IsCircleConnectionForm.weinsteinForm_apply {σ : SmoothTwoForm IF F}
   · -- The two arguments of `σ_v`.
     congr 1
     ext i
-    fin_cases i <;> simp [realToCircleLieAlgebra_apply_eq_smul, smul_circleLieGeneratorModel,
-      fundamentalVectorField_smul]
+    fin_cases i <;>
+      simp [-circleGroupLieAlgebraEquiv_symm_apply, circleGroupLieAlgebraEquiv_symm_apply_eq_smul,
+        smul_circleLieGeneratorModel, fundamentalVectorField_smul]
   · -- The curvature term.
     rw [SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply,
-      realToCircleLieAlgebra_apply_eq_smul, smul_circleLieGeneratorModel, (μ p.2).map_smul,
-      smul_eq_mul, smul_eq_mul, mul_comm]
+      ContinuousLinearEquiv.coe_coe, circleGroupLieAlgebraEquiv_symm_apply_eq_smul,
+      smul_circleLieGeneratorModel, (μ p.2).map_smul, smul_eq_mul, smul_eq_mul, mul_comm]
     congr 2
     ext i
     fin_cases i <;> simp
@@ -1172,19 +1174,19 @@ theorem IsCircleConnectionForm.wedge_weinsteinForm_self {σ : SmoothTwoForm IF F
     (hF : Module.finrank ℝ EF < 4) :
     SmoothForm.wedge
         (weinsteinForm σ μ hμ.toIsMomentMap.contMDiff_of_neg (SmoothForm.mapCoeff
-          realToCircleLieAlgebra α))
+          (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) α))
         (weinsteinForm σ μ hμ.toIsMomentMap.contMDiff_of_neg (SmoothForm.mapCoeff
-          realToCircleLieAlgebra α)) =
+          (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) α)) =
       (2 : ℝ) • SmoothForm.wedge
         (SmoothForm.funSMulₗ ((circleMomentFunction hμ).comp ContMDiffMap.snd)
           (weinsteinForm σ μ hμ.toIsMomentMap.contMDiff_of_neg (SmoothForm.mapCoeff
-            realToCircleLieAlgebra α)))
+            (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) α)))
         (SmoothForm.mpullback Prod.fst contMDiff_fst
           (SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
             (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff
             hα.curvature)) := by
   set W := weinsteinForm σ μ hμ.toIsMomentMap.contMDiff_of_neg (SmoothForm.mapCoeff
-    realToCircleLieAlgebra α)
+    (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) α)
   set K := SmoothForm.mpullback (Prod.fst (β := F)) (contMDiff_fst (I := IB.prod (𝓡 1)) (J := IF))
     (SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff hα.curvature)
