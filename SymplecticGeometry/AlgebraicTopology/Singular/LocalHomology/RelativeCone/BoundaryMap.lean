@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 import SymplecticGeometry.Topology.Sheaves.KSheaf.ToPresheaf
 import SymplecticGeometry.Topology.Sheaves.Stalks
@@ -424,14 +425,9 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_collarS
   simp only [Category.assoc] at h
   refine h.trans ?_
   have hS := relativeConeSupportOf_coeOrderHom_collarSegment hc z hDN hNσ
-  have key : ∀ (S : Set N) (e : S = {⟨z, hDN z.property⟩}),
-      localHomologyRestriction (ModuleCat.of k k) (e.symm.subset) n =
-        eqToHom (congrArg (fun s ↦ localHomology (ModuleCat.of k k) s n) e) := by
-    rintro _ rfl
-    exact (localHomologyRestriction_refl _ _ n).trans (eqToHom_refl _ _).symm
   have hcol := relativeConeHomologyZeroδ_collarSegment (ModuleCat.of k k) n hc z hDN hNσ
   rw [relativeConeTripleInnerMap_collarSegment_eq hc z hDN hNσ] at hcol
-  rw [key _ hS]
+  rw [localHomologyRestriction_eq_eqToHom _ hS.symm]
   refine (whisker_eq _ (whisker_eq _ (whisker_eq _
     ((Category.assoc _ _ _).trans hcol.symm)))).trans ?_
   rw [germ_relativeConeHomologyZeroSheafStalkIso_hom_assoc,
