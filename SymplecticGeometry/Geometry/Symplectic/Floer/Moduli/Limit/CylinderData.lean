@@ -11,7 +11,6 @@ import Mathlib.Algebra.Field.Periodic
 import Mathlib.Algebra.Ring.Periodic
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.DegreeOne
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import TauCeti.Geometry.Symplectic.Floer.Tameness
 
@@ -68,14 +67,13 @@ one family of parameters then carries the data of every cylinder of every trajec
   on `ℝ` times the simplex (`Floer.contDiffOn_simplexFlow`), so the data are the smooth extensions
   of `σ.J` and `σ.H` composed with a `Cᵏ` map into the simplex, as in
   `Floer.JHSimplex.exists_pos_forall_le_energy`. The structures then follow from
-  `TauCeti.Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn`. For the vector fields,
-  the differentials in the point of `M` of the extended Hamiltonians
-  (`Floer.JHSimplex.contMDiffOn_extend_H`) are smooth
-  (`ContMDiffWithinAt.contMDiffWithinAt_totalSpaceMk_mvfderiv_uncurry`), so those along the
-  cylinders are `Cᵏ`, and `contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn_mvfderiv`, in
-  the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`
-  (`SymplecticGeometry.Geometry.Symplectic.Floer.Chart`), applies: the Hamiltonians need not be
-  `Cᵏ⁺¹` in the parameter.
+  `TauCeti.Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn`, and the vector fields
+  from `TauCeti.SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_comp_of_contDiffOn`,
+  applied to the extended Hamiltonians (`Floer.JHSimplex.contMDiffOn_extend_H`) through
+  `contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn`, in the namespace
+  `TauCeti.SmoothTwoForm.IsNondegenerate` (`SymplecticGeometry.Geometry.Symplectic.Floer.Chart`).
+  The extended Hamiltonians are smooth, and only the map into the simplex is `Cᵏ`, so `φ` need
+  not be `Cᵏ⁺¹`.
 * `Floer.JHSimplex.tames_symplecticFormAt_cylinderJ`,
   `Floer.JHSimplex.exists_pos_forall_mul_norm_mvfderiv_sq_le_cylinderJ`,
   `Floer.JHSimplex.exists_forall_norm_mvfderiv_hamiltonianVectorField_cylinderKt_le`: on a compact
@@ -249,29 +247,18 @@ theorem contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (hω : ω.
       (contDiff_fst.contMDiff.comp contMDiff_fst).contMDiffOn
       (contDiff_snd.contMDiff.comp contMDiff_fst).contMDiffOn contMDiff_snd.contMDiffOn
       fun _ (hr : _ ∈ (orderPolytope (Fin n) ×ˢ univ) ×ˢ univ) ↦ hr.1.1).neg
-  -- Their differentials in the point of `M` are smooth, and those along the cylinders are read
-  -- from them through a `Cᵏ` map.
-  have hdK : ContMDiffOn (𝓘(ℝ, (Fin n → ℝ) × ℝ).prod I) (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) (⊤ : ℕ∞)
-      (fun r : ((Fin n → ℝ) × ℝ) × M ↦ Bundle.TotalSpace.mk' (E →L[ℝ] ℝ)
-        (E := fun x : M ↦ TangentSpace I x →L[ℝ] ℝ) r.2 (mvfderiv I (K r.1) r.2))
-      ((orderPolytope (Fin n) ×ˢ univ) ×ˢ univ) :=
-    fun r hr ↦ ContMDiffWithinAt.contMDiffWithinAt_totalSpaceMk_mvfderiv_uncurry (hK r hr) hr.1
   have hKt : uncurry (σ.cylinderKt φ) = fun q ↦ K (simplexFlow n q.2.1 (φ q.1), q.2.2) :=
     funext fun q ↦ funext fun y ↦ by
       rw [uncurry_apply_pair, cylinderKt_apply, hK_def]
       dsimp only
       rw [Subtype.val_injective.extend_apply σ.H 0
         ⟨_, simplexFlow_mem_orderPolytope q.2.1 (φ q.1).property⟩]
-  have hG : ContMDiffOn (𝓘(ℝ, P × (ℝ × ℝ)).prod I) (𝓘(ℝ, (Fin n → ℝ) × ℝ).prod I) k
-      (fun r : (P × (ℝ × ℝ)) × M ↦ ((simplexFlow n r.1.2.1 (φ r.1.1), r.1.2.2), r.2))
-      ((U ×ˢ univ) ×ˢ univ) :=
-    ((hg.prodMk contDiff_snd.snd.contDiffOn).contMDiffOn.comp contMDiff_fst.contMDiffOn
-      fun _ (hr : _ ∈ (U ×ˢ univ) ×ˢ univ) ↦ hr.1).prodMk contMDiff_snd.contMDiffOn
-  have hd := (hdK.of_le (show (k : WithTop ℕ∞) ≤ (⊤ : ℕ∞) by exact_mod_cast le_top)).comp hG
-    fun r _ ↦ mem_preimage.2 ⟨⟨simplexFlow_mem_orderPolytope _ (φ r.1.1).property, mem_univ _⟩,
-      mem_univ _⟩
   rw [hKt]
-  exact hω.contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn_mvfderiv hd α
+  exact SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_comp_of_contDiffOn
+    ((hω.contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn hK α).of_le
+      (by exact_mod_cast le_top)) (hg.prodMk contDiff_snd.snd.contDiffOn)
+    (fun _ hq ↦ hq.1) fun q hq ↦
+      ⟨⟨simplexFlow_mem_orderPolytope _ (φ q.1.1).property, mem_univ _⟩, hq.2⟩
 
 end Regularity
 
