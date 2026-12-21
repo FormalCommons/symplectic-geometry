@@ -32,7 +32,7 @@ which can be taken as small as asked.
 
 ## Main results
 
-* `exists_strictMono_forall_mem_exists_isBubbleTree_cylinderMap`, in the namespace
+* `exists_strictMono_exists_le_forall_mem_isBubbleTree_cylinderMap`, in the namespace
   `SymplecticGeometry.Floer.Trajectory`: the theorem above, stated for any sequence of
   trajectories with the convergence and the masses that the theorem
   `exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMap_subseq_off_finset`
@@ -99,7 +99,7 @@ and the structure `σ.J (ℓ (z.1))` frozen at the point of `ℓ` over `z`.
 These are the convergence of the starting points and the masses that
 `exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMap_subseq_off_finset`
 provides along its subsequence, so the trees are found along a further subsequence of it. -/
-theorem exists_strictMono_forall_mem_exists_isBubbleTree_cylinderMap
+theorem exists_strictMono_exists_le_forall_mem_isBubbleTree_cylinderMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : (k : ℕ) → Trajectory σ p (q k)}
     {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}
