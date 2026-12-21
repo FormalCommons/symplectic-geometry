@@ -24,8 +24,9 @@ The glued chains with transit times in `I` on the level `a` are those whose poin
 `{f = a}` and in the unstable set of `c₀`, and whose last point lies in the stable set of
 `c (k + 1)`.
 
-The chains are defined by recursion on `k`, so that a chain through `k + 1` boxes is a chain
-through the first `k` boxes followed by one glued pair at the last box: this is the step of the
+The chains are defined by one recursion on `k`, over a family of sets of pieces for each box
+(`SymplecticGeometry.BoxChainData.pieceChains`), so that a chain through `k + 1` boxes is a chain
+through the first `k` boxes followed by one piece at the last box: this is the step of the
 induction on `k` that glues through several boxes. Along a chain with box times `≥ 0`, when each
 `Φ j` reads the flow `φ` forward in its box (`SymplecticGeometry.BoxChainData.ReadsFlow`), every
 point is on the orbit of `x₀`, and the chain is determined by `x₀` and its box times; so
@@ -51,8 +52,12 @@ into the second by a transition map and glued there again.
 * `SymplecticGeometry.BoxChainData.chainEnd`: the last point of a chain.
 * `SymplecticGeometry.BoxChainData.ReadsFlow`: each `Φ j` reads the flow forward in box `j`,
   through the point `SymplecticGeometry.NegGradientBoxChart.read` that the box chart reads.
-* `SymplecticGeometry.BoxChainData.linkedChains`: the chains through `k` boxes with box times
-  in `I`, without conditions at their two ends.
+* `SymplecticGeometry.BoxChainData.gluedPieces`: the pairs of points that a box reads as glued
+  pairs of a given box time.
+* `SymplecticGeometry.BoxChainData.pieceChains`: the chains through `k` boxes along a family of
+  sets of pieces, with parameters in `I`, without conditions at their two ends.
+* `SymplecticGeometry.BoxChainData.linkedChains`: those whose pieces are glued pairs, of box
+  times in `I`.
 * `SymplecticGeometry.BoxChainData.gluedChains`: those that start on a level in the unstable set
   of `c₀` and end in the stable set of `c (k + 1)`.
 * `SymplecticGeometry.BoxChainData.boxPieces`: the glued pairs of a box with a parameter
@@ -62,8 +67,8 @@ into the second by a transition map and glued there again.
 
 ## Main results
 
-* `SymplecticGeometry.BoxChainData.mem_linkedChains_iff`: membership in the chains, box by box.
-* `SymplecticGeometry.BoxChainData.mem_linkedChains_snoc`,
+* `SymplecticGeometry.BoxChainData.mem_pieceChains_iff`: membership in the chains, box by box.
+* `SymplecticGeometry.BoxChainData.mem_pieceChains_snoc`,
   `SymplecticGeometry.BoxChainData.mem_gluedChains_snoc`: the step from `k` to `k + 1` boxes.
 * `SymplecticGeometry.BoxChainData.mem_gluedChains_zero`: for `k = 0` the glued chains are the
   points of the level `a` on orbits from `c₀` to `c₁`.
@@ -71,15 +76,14 @@ into the second by a transition map and glued there again.
   on the orbit of its first point, after the sum of its transition and box times, and
   `SymplecticGeometry.BoxChainData.exists_eq_negGradientFlow_of_mem_linkedChains`: so is each of
   its points.
-* `SymplecticGeometry.BoxChainData.eq_of_mem_linkedChains`: a chain is determined by its first
+* `SymplecticGeometry.BoxChainData.eq_of_mem_pieceChains`: a chain is determined by its first
+  point and its parameters when each piece is determined by its entrance point, and so
+  `SymplecticGeometry.BoxChainData.eq_of_mem_linkedChains`: a chain is determined by its first
   point and its box times.
-* `SymplecticGeometry.BoxChainData.mem_paramChains_iff`,
-  `SymplecticGeometry.BoxChainData.mem_paramChains_snoc`: the same for chains with box
-  parameters.
 * `SymplecticGeometry.BoxChainData.mem_paramChains_const_iff`: with positive parameters and fixed
   discs, the chains with box parameters are those of `linkedChains`.
 * `SymplecticGeometry.BoxChainData.mem_stableSet_and_mem_unstableSet_of_mem_paramChains`,
-  `SymplecticGeometry.BoxChainData.not_mem_stableSet_and_mem_unstableSet_of_mem_paramChains`:
+  `SymplecticGeometry.BoxChainData.notMem_unstableSet_of_mem_stableSet_of_mem_paramChains`:
   a box with parameter `0` is broken at its critical point, and one with a positive parameter is
   not.
 * `SymplecticGeometry.BoxChainData.eq_of_mem_paramChains`: a chain with box parameters is
@@ -153,79 +157,127 @@ omit [TopologicalSpace M] [CompactSpace M] [T2Space M] in
 theorem chainEnd_succ (x₀ : M) {k : ℕ} (p : Fin (k + 1) → M × M) :
     chainEnd x₀ p = (p (Fin.last k)).2 := (rfl)
 
-/-- The chains through the first `k` boxes with box times in `I`: triples `(x₀, t, p)` of a point
-`x₀`, box times `t j ∈ I` and, for each box `j < k`, a pair `p j` of an entrance and an exit
-point that box `j` reads as a one-box glued pair of box time `t j`
-(`SymplecticGeometry.boxGluingPairs`), whose entrance point is the image under
-`negGradientFlow g hf (T j)` of the last point of the chain through the first `j` boxes. No
-condition is put on `x₀` and on the last point. -/
-def linkedChains (I : Set ℝ) : (k : ℕ) → Set (M × (Fin k → ℝ) × (Fin k → M × M))
+/-- The glued pieces of box `j` of box time `t` along the entrance disc `γ'`: the pairs of points
+of `M` that box `j` reads as one-box glued pairs of box time `t`
+(`SymplecticGeometry.boxGluingPairs`) from the entrance disc `γ'` to the exit disc `η j`. -/
+def gluedPieces (j : ℕ) (γ' : (D.B j).unstable → (D.B j).stable) (t : ℝ) : Set (M × M) :=
+  {q | ∃ y ∈ boxGluingPairs (D.Φ j) (D.r j) (D.ρ₀ j) (D.ρ₀' j) {t} γ' (D.η j),
+    q = ((D.B j).read y.1, (D.B j).read y.2)}
+
+theorem mem_gluedPieces {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable} {t : ℝ} {q : M × M} :
+    q ∈ D.gluedPieces j γ' t ↔
+      ∃ y ∈ boxGluingPairs (D.Φ j) (D.r j) (D.ρ₀ j) (D.ρ₀' j) {t} γ' (D.η j),
+        q = ((D.B j).read y.1, (D.B j).read y.2) :=
+  Iff.rfl
+
+/-- The chains through the first `k` boxes along the piece sets `P` with parameters in `I`:
+triples `(x₀, τ, p)` of a point `x₀`, parameters `τ j ∈ I` and, for each box `j < k`, a pair
+`p j ∈ P j x₀ τ' p' (τ j)` of an entrance and an exit point, where `(x₀, τ', p')` is the chain
+through the first `j` boxes, whose entrance point is the image under
+`negGradientFlow g hf (T j)` of the last point of that chain. No condition is put on `x₀` and on
+the last point. The chains of `BoxChainData.linkedChains` and of `BoxChainData.paramChains` are
+the instances of this recursion. -/
+def pieceChains (P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M))
+    (I : Set ℝ) : (k : ℕ) → Set (M × (Fin k → ℝ) × (Fin k → M × M))
   | 0 => univ
-  | k + 1 => {x | (x.1, Fin.init x.2.1, Fin.init x.2.2) ∈ linkedChains I k ∧
+  | k + 1 => {x | (x.1, Fin.init x.2.1, Fin.init x.2.2) ∈ pieceChains P I k ∧
       x.2.1 (Fin.last k) ∈ I ∧
-      (∃ y ∈ boxGluingPairs (D.Φ k) (D.r k) (D.ρ₀ k) (D.ρ₀' k) {x.2.1 (Fin.last k)} (D.γ k)
-          (D.η k), x.2.2 (Fin.last k) = ((D.B k).read y.1, (D.B k).read y.2)) ∧
+      x.2.2 (Fin.last k) ∈ P k x.1 (Fin.init x.2.1) (Fin.init x.2.2) (x.2.1 (Fin.last k)) ∧
       (x.2.2 (Fin.last k)).1 = negGradientFlow g hf (D.T k) (chainEnd x.1 (Fin.init x.2.2))}
 
+variable {P : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → Set (M × M)}
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 @[simp]
-theorem mem_linkedChains_zero {I : Set ℝ} (x : M × (Fin 0 → ℝ) × (Fin 0 → M × M)) :
-    x ∈ D.linkedChains I 0 :=
+theorem mem_pieceChains_zero {I : Set ℝ} (x : M × (Fin 0 → ℝ) × (Fin 0 → M × M)) :
+    x ∈ D.pieceChains P I 0 :=
   mem_univ x
 
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- The chains through `k + 1` boxes, unfolded once. -/
-theorem mem_linkedChains_succ {I : Set ℝ} {k : ℕ}
+theorem mem_pieceChains_succ {I : Set ℝ} {k : ℕ}
     {x : M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)} :
-    x ∈ D.linkedChains I (k + 1) ↔ (x.1, Fin.init x.2.1, Fin.init x.2.2) ∈ D.linkedChains I k ∧
+    x ∈ D.pieceChains P I (k + 1) ↔ (x.1, Fin.init x.2.1, Fin.init x.2.2) ∈ D.pieceChains P I k ∧
       x.2.1 (Fin.last k) ∈ I ∧
-      (∃ y ∈ boxGluingPairs (D.Φ k) (D.r k) (D.ρ₀ k) (D.ρ₀' k) {x.2.1 (Fin.last k)} (D.γ k)
-          (D.η k), x.2.2 (Fin.last k) = ((D.B k).read y.1, (D.B k).read y.2)) ∧
+      x.2.2 (Fin.last k) ∈ P k x.1 (Fin.init x.2.1) (Fin.init x.2.2) (x.2.1 (Fin.last k)) ∧
       (x.2.2 (Fin.last k)).1 = negGradientFlow g hf (D.T k) (chainEnd x.1 (Fin.init x.2.2)) :=
   Iff.rfl
 
-/-- **The step from `k` to `k + 1` boxes.** A chain through `k + 1` boxes is a chain through the
-first `k` boxes followed by a glued pair of box `k`, of box time in `I`, whose entrance point is
-the image under the transition `negGradientFlow g hf (T k)` of the last point of the shorter
-chain. -/
-theorem mem_linkedChains_snoc {I : Set ℝ} {k : ℕ} {x₀ : M} {t : Fin k → ℝ} {s : ℝ}
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- **The step from `k` to `k + 1` boxes.** A chain through `k + 1` boxes is a chain
+`(x₀, τ, p)` through the first `k` boxes followed by a piece `q ∈ P k x₀ τ p s` of box `k`, with
+parameter `s ∈ I`, whose entrance point is the image under the transition
+`negGradientFlow g hf (T k)` of the last point of the shorter chain. -/
+theorem mem_pieceChains_snoc {I : Set ℝ} {k : ℕ} {x₀ : M} {τ : Fin k → ℝ} {s : ℝ}
     {p : Fin k → M × M} {q : M × M} :
-    (x₀, (Fin.snoc t s : Fin (k + 1) → ℝ), (Fin.snoc p q : Fin (k + 1) → M × M)) ∈
-        D.linkedChains I (k + 1) ↔
-      (x₀, t, p) ∈ D.linkedChains I k ∧ s ∈ I ∧
-        (∃ y ∈ boxGluingPairs (D.Φ k) (D.r k) (D.ρ₀ k) (D.ρ₀' k) {s} (D.γ k) (D.η k),
-          q = ((D.B k).read y.1, (D.B k).read y.2)) ∧
+    (x₀, (Fin.snoc τ s : Fin (k + 1) → ℝ), (Fin.snoc p q : Fin (k + 1) → M × M)) ∈
+        D.pieceChains P I (k + 1) ↔
+      (x₀, τ, p) ∈ D.pieceChains P I k ∧ s ∈ I ∧ q ∈ P k x₀ τ p s ∧
         q.1 = negGradientFlow g hf (D.T k) (chainEnd x₀ p) := by
-  simp only [mem_linkedChains_succ, Fin.init_snoc, Fin.snoc_last]
+  simp only [mem_pieceChains_succ, Fin.init_snoc, Fin.snoc_last]
 
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- A chain through the first `k + 1` boxes restricts to one through the first `k` boxes. -/
-theorem init_mem_linkedChains {I : Set ℝ} {k : ℕ}
-    {x : M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)} (hx : x ∈ D.linkedChains I (k + 1)) :
-    (x.1, Fin.init x.2.1, Fin.init x.2.2) ∈ D.linkedChains I k :=
+theorem init_mem_pieceChains {I : Set ℝ} {k : ℕ}
+    {x : M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)} (hx : x ∈ D.pieceChains P I (k + 1)) :
+    (x.1, Fin.init x.2.1, Fin.init x.2.2) ∈ D.pieceChains P I k :=
   hx.1
 
-/-- **Membership in the chains, box by box.** `(x₀, t, p)` is a chain through `k` boxes with box
-times in `I` exactly when, for each `j < k`, `t j ∈ I`, box `j` reads `p j` as a one-box glued
-pair of box time `t j`, and the entrance point of `p j` is the image under
-`negGradientFlow g hf (T j)` of the last point of the chain through the first `j` boxes. -/
-theorem mem_linkedChains_iff {I : Set ℝ} :
-    ∀ {k : ℕ} {x : M × (Fin k → ℝ) × (Fin k → M × M)}, x ∈ D.linkedChains I k ↔
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- **Membership in the chains, box by box.** `(x₀, τ, p)` is a chain through `k` boxes along
+`P` with parameters in `I` exactly when, for each `j < k`, `τ j ∈ I`, `p j` lies in the piece set
+that `P j` gives for the chain through the first `j` boxes and the parameter `τ j`, and the
+entrance point of `p j` is the image under `negGradientFlow g hf (T j)` of the last point of
+that chain. -/
+theorem mem_pieceChains_iff {I : Set ℝ} :
+    ∀ {k : ℕ} {x : M × (Fin k → ℝ) × (Fin k → M × M)}, x ∈ D.pieceChains P I k ↔
       ∀ j : Fin k, x.2.1 j ∈ I ∧
-        (∃ y ∈ boxGluingPairs (D.Φ j) (D.r j) (D.ρ₀ j) (D.ρ₀' j) {x.2.1 j} (D.γ j) (D.η j),
-          x.2.2 j = ((D.B j).read y.1, (D.B j).read y.2)) ∧
+        x.2.2 j ∈ P j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
+          (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j) ∧
         (x.2.2 j).1 = negGradientFlow g hf (D.T j)
           (chainEnd x.1 fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i))
   | 0, x => by simp
   | k + 1, x => by
-    rw [mem_linkedChains_succ, mem_linkedChains_iff, Fin.forall_fin_succ']
+    rw [mem_pieceChains_succ, mem_pieceChains_iff, Fin.forall_fin_succ']
     -- The two sides agree up to `Fin.init q j = q j.castSucc` and
     -- `Fin.castSucc (Fin.castLE _ i) = Fin.castLE _ i`, which hold by definition.
     exact Iff.rfl
 
-/-- The chains are monotone in the set of box times. -/
-theorem linkedChains_mono {I J : Set ℝ} (hIJ : I ⊆ J) :
-    ∀ k, D.linkedChains I k ⊆ D.linkedChains J k
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- The chains are monotone in the set of parameters. -/
+theorem pieceChains_mono {I J : Set ℝ} (hIJ : I ⊆ J) :
+    ∀ k, D.pieceChains P I k ⊆ D.pieceChains P J k
   | 0 => fun _ _ ↦ mem_univ _
   | k + 1 => fun _ hx ↦
-    ⟨linkedChains_mono hIJ k hx.1, hIJ hx.2.1, hx.2.2.1, hx.2.2.2⟩
+    ⟨pieceChains_mono hIJ k hx.1, hIJ hx.2.1, hx.2.2.1, hx.2.2.2⟩
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- **A chain is determined by its first point and its parameters** if each piece is: if two
+pieces of box `j` in the same piece set `P j x₀ τ p s`, with `s ∈ I`, that have the same entrance
+point are equal, then two chains along `P` through `k` boxes with the same first point and the
+same parameters are equal. -/
+theorem eq_of_mem_pieceChains {I : Set ℝ}
+    (hP : ∀ j x₀ τ p s, s ∈ I → ∀ q ∈ P j x₀ τ p s, ∀ q' ∈ P j x₀ τ p s, q.1 = q'.1 → q = q') :
+    ∀ {k : ℕ} {x x' : M × (Fin k → ℝ) × (Fin k → M × M)},
+      x ∈ D.pieceChains P I k → x' ∈ D.pieceChains P I k → x.1 = x'.1 → x.2.1 = x'.2.1 →
+        x = x'
+  | 0, x, x', _, _, h₁, h₂ => Prod.ext h₁ (Prod.ext h₂ (funext fun j ↦ j.elim0))
+  | k + 1, x, x', hx, hx', h₁, h₂ => by
+    have hinit := eq_of_mem_pieceChains hP hx.1 hx'.1 h₁ (by rw [h₂])
+    simp only [Prod.mk.injEq] at hinit
+    obtain ⟨-, hs, hq, hfst⟩ := hx
+    obtain ⟨-, -, hq', hfst'⟩ := hx'
+    rw [← h₂, ← h₁, ← hinit.2.2] at hq'
+    rw [← h₁, ← hinit.2.2] at hfst'
+    have hlast := hP _ _ _ _ _ hs _ hq _ hq' (hfst.trans hfst'.symm)
+    refine Prod.ext h₁ (Prod.ext h₂ ?_)
+    rw [← Fin.snoc_init_self x.2.2, ← Fin.snoc_init_self x'.2.2, hinit.2.2, hlast]
+
+/-- The chains through the first `k` boxes with box times in `I`: the chains of
+`BoxChainData.pieceChains` whose piece of box `j` is a one-box glued pair of box `j` of box time
+`t j` (`BoxChainData.gluedPieces`) along the entrance disc `γ j`. -/
+abbrev linkedChains (I : Set ℝ) (k : ℕ) : Set (M × (Fin k → ℝ) × (Fin k → M × M)) :=
+  D.pieceChains (fun j _ _ _ t ↦ D.gluedPieces j (D.γ j) t) I k
 
 /-- The glued chains through the first `k` boxes with box times in `I` on the level `a`: the
 chains `(x₀, t, p)` of `linkedChains` with `f x₀ = a` and `x₀` in the unstable set of `c 0`,
@@ -244,7 +296,7 @@ theorem mem_gluedChains_iff {I : Set ℝ} {a : ℝ} {k : ℕ}
 /-- The glued chains are monotone in the set of box times. -/
 theorem gluedChains_mono {I J : Set ℝ} (hIJ : I ⊆ J) (a : ℝ) (k : ℕ) :
     D.gluedChains I a k ⊆ D.gluedChains J a k :=
-  fun _ hx ↦ ⟨D.linkedChains_mono hIJ k hx.1, hx.2⟩
+  fun _ hx ↦ ⟨D.pieceChains_mono hIJ k hx.1, hx.2⟩
 
 /-- **No box.** The glued chains through no box are the points of the level `a` on orbits from
 `c 0` to `c 1`. -/
@@ -269,7 +321,8 @@ theorem mem_gluedChains_snoc {I : Set ℝ} {a : ℝ} {k : ℕ} {x₀ : M} {t : F
           q = ((D.B k).read y.1, (D.B k).read y.2)) ∧
         q.1 = negGradientFlow g hf (D.T k) (chainEnd x₀ p) ∧
         q.2 ∈ (negGradientFlow g hf).stableSet (D.c (k + 2)) := by
-  simp only [mem_gluedChains_iff, mem_linkedChains_snoc, chainEnd_succ, Fin.snoc_last]
+  simp only [mem_gluedChains_iff, mem_pieceChains_snoc, mem_gluedPieces, chainEnd_succ,
+    Fin.snoc_last]
   tauto
 
 /-- Each `Φ j` reads the negative gradient flow in box `j` forward in time: for `t ≥ 0` and `y`
@@ -288,6 +341,16 @@ theorem readsFlow_def : D.ReadsFlow ↔ ∀ j t y, 0 ≤ t →
   Iff.rfl
 
 /-- If each `Φ j` reads the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`),
+then the exit point of a glued piece of box `j` of box time `t ≥ 0` is the image of its entrance
+point under the flow for the time `t`. -/
+theorem snd_eq_negGradientFlow_fst_of_mem_gluedPieces (hΦ : D.ReadsFlow) {j : ℕ}
+    {γ' : (D.B j).unstable → (D.B j).stable} {t : ℝ} (ht : 0 ≤ t) {q : M × M}
+    (hq : q ∈ D.gluedPieces j γ' t) : q.2 = negGradientFlow g hf t q.1 := by
+  obtain ⟨y, hy, rfl⟩ := D.mem_gluedPieces.1 hq
+  obtain ⟨t, rfl, w, -, hseg, z, -, heq, rfl⟩ := mem_boxGluingPairs.1 hy
+  rw [← heq, hΦ j _ _ ht hseg]
+
+/-- If each `Φ j` reads the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`),
 then in a chain with box times `≥ 0` the exit point of each box is the image of its entrance
 point under the flow for the box time. -/
 theorem snd_eq_negGradientFlow_fst
@@ -297,10 +360,7 @@ theorem snd_eq_negGradientFlow_fst
   | 0, _, _, j => j.elim0
   | k + 1, x, hx, j => by
     induction j using Fin.lastCases with
-    | last =>
-      obtain ⟨y, hy, hq⟩ := hx.2.2.1
-      obtain ⟨t, rfl, w, -, hseg, z, -, heq, rfl⟩ := mem_boxGluingPairs.1 hy
-      rw [hq, ← heq, hΦ k _ _ (hI hx.2.1) hseg]
+    | last => exact D.snd_eq_negGradientFlow_fst_of_mem_gluedPieces hΦ (hI hx.2.1) hx.2.2.1
     | cast j => exact snd_eq_negGradientFlow_fst hΦ hI hx.1 j
 
 /-- **A chain lies on one orbit.** If each `Φ j` reads the negative gradient flow
@@ -348,21 +408,13 @@ negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`) and the box
 `≥ 0`, two chains through `k` boxes with the same first point and the same box times are
 equal. -/
 theorem eq_of_mem_linkedChains
-    (hΦ : D.ReadsFlow) {I : Set ℝ} (hI : I ⊆ Ici 0) :
-    ∀ {k : ℕ} {x x' : M × (Fin k → ℝ) × (Fin k → M × M)},
-      x ∈ D.linkedChains I k → x' ∈ D.linkedChains I k → x.1 = x'.1 → x.2.1 = x'.2.1 → x = x'
-  | 0, x, x', _, _, h₁, h₂ => Prod.ext h₁ (Prod.ext h₂ (funext fun j ↦ j.elim0))
-  | k + 1, x, x', hx, hx', h₁, h₂ => by
-    have hinit := eq_of_mem_linkedChains hΦ hI hx.1 hx'.1 h₁ (by rw [h₂])
-    simp only [Prod.mk.injEq] at hinit
-    have hfst : (x.2.2 (Fin.last k)).1 = (x'.2.2 (Fin.last k)).1 := by
-      rw [hx.2.2.2, hx'.2.2.2, h₁, hinit.2.2]
-    have hlast : x.2.2 (Fin.last k) = x'.2.2 (Fin.last k) := by
-      refine Prod.ext hfst ?_
-      rw [D.snd_eq_negGradientFlow_fst hΦ hI hx, D.snd_eq_negGradientFlow_fst hΦ hI hx', hfst,
-        h₂]
-    refine Prod.ext h₁ (Prod.ext h₂ ?_)
-    rw [← Fin.snoc_init_self x.2.2, ← Fin.snoc_init_self x'.2.2, hinit.2.2, hlast]
+    (hΦ : D.ReadsFlow) {I : Set ℝ} (hI : I ⊆ Ici 0) {k : ℕ}
+    {x x' : M × (Fin k → ℝ) × (Fin k → M × M)} (hx : x ∈ D.linkedChains I k)
+    (hx' : x' ∈ D.linkedChains I k) (h₁ : x.1 = x'.1) (h₂ : x.2.1 = x'.2.1) : x = x' :=
+  D.eq_of_mem_pieceChains (fun _ _ _ _ _ hs q hq q' hq' hfst ↦ Prod.ext hfst (by
+    rw [D.snd_eq_negGradientFlow_fst_of_mem_gluedPieces hΦ (hI hs) hq,
+      D.snd_eq_negGradientFlow_fst_of_mem_gluedPieces hΦ (hI hs) hq', hfst])) hx hx' h₁ h₂
+
 
 /-! ### Chains with box parameters
 
@@ -376,118 +428,50 @@ box `j` is given by a family `Γ j x₀ τ' p s`, which may depend on the chain 
 the first `j` boxes and on the parameter `s` of box `j`; the constant family `fun j _ _ _ _ ↦ γ j`
 gives back the chains above (`BoxChainData.mem_paramChains_const_iff`). -/
 
-/-- The pieces of box `j` with parameter `τ` along the entrance disc `γ'`: for `τ > 0`, the pairs
-of points of `M` that box `j` reads as one-box glued pairs of box time `-Real.log τ`
-(`SymplecticGeometry.boxGluingPairs`); for `τ ≤ 0`, the one broken pair of box `j`, read from
-`(γ' 0, 0)` on the stable factor and `(0, η j 0)` on the unstable factor. -/
+/-- The pieces of box `j` with parameter `τ` along the entrance disc `γ'`: for `τ > 0`, the glued
+pieces of box time `-Real.log τ` (`BoxChainData.gluedPieces`); for `τ ≤ 0`, the one broken pair
+of box `j`, read from `(γ' 0, 0)` on the stable factor and `(0, η j 0)` on the unstable
+factor. -/
 noncomputable def boxPieces (j : ℕ) (γ' : (D.B j).unstable → (D.B j).stable) (τ : ℝ) :
     Set (M × M) :=
-  if 0 < τ then (fun y ↦ ((D.B j).read y.1, (D.B j).read y.2)) ''
-      boxGluingPairs (D.Φ j) (D.r j) (D.ρ₀ j) (D.ρ₀' j) {-Real.log τ} γ' (D.η j)
+  if 0 < τ then D.gluedPieces j γ' (-Real.log τ)
   else {((D.B j).read (γ' 0, 0), (D.B j).read (0, D.η j 0))}
 
-theorem mem_boxPieces_of_pos {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable} {τ : ℝ}
-    (hτ : 0 < τ) {q : M × M} :
-    q ∈ D.boxPieces j γ' τ ↔
-      ∃ y ∈ boxGluingPairs (D.Φ j) (D.r j) (D.ρ₀ j) (D.ρ₀' j) {-Real.log τ} γ' (D.η j),
-        q = ((D.B j).read y.1, (D.B j).read y.2) := by
-  simp only [boxPieces, hτ, ↓reduceIte, mem_image]
-  exact exists_congr fun y ↦ and_congr_right fun _ ↦ eq_comm
+theorem boxPieces_of_pos {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable} {τ : ℝ}
+    (hτ : 0 < τ) : D.boxPieces j γ' τ = D.gluedPieces j γ' (-Real.log τ) :=
+  ite_eq_left hτ
 
-theorem mem_boxPieces_of_nonpos {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable} {τ : ℝ}
-    (hτ : τ ≤ 0) {q : M × M} :
-    q ∈ D.boxPieces j γ' τ ↔ q = ((D.B j).read (γ' 0, 0), (D.B j).read (0, D.η j 0)) := by
-  simp only [boxPieces, hτ.not_gt, ↓reduceIte, mem_singleton_iff]
+theorem boxPieces_of_nonpos {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable} {τ : ℝ}
+    (hτ : τ ≤ 0) :
+    D.boxPieces j γ' τ = {((D.B j).read (γ' 0, 0), (D.B j).read (0, D.η j 0))} :=
+  ite_eq_right hτ.not_gt
 
 variable
   {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable → (D.B j).stable}
 
 variable (Γ) in
 /-- The chains through the first `k` boxes with box parameters in `I`, along the entrance discs
-`Γ`: triples `(x₀, τ, p)` of a point `x₀`, parameters `τ j ∈ I` and, for each box `j < k`, a piece
-`p j` of box `j` with parameter `τ j` (`BoxChainData.boxPieces`) along the entrance disc
-`Γ j x₀ τ' p' (τ j)`, where `(x₀, τ', p')` is the chain through the first `j` boxes, whose
-entrance point is the image under `negGradientFlow g hf (T j)` of the last point of that chain. No
-condition is put on `x₀` and on the last point. -/
-def paramChains (I : Set ℝ) : (k : ℕ) → Set (M × (Fin k → ℝ) × (Fin k → M × M))
-  | 0 => univ
-  | k + 1 => {x | (x.1, Fin.init x.2.1, Fin.init x.2.2) ∈ paramChains I k ∧
-      x.2.1 (Fin.last k) ∈ I ∧
-      x.2.2 (Fin.last k) ∈ D.boxPieces k
-        (Γ k x.1 (Fin.init x.2.1) (Fin.init x.2.2) (x.2.1 (Fin.last k))) (x.2.1 (Fin.last k)) ∧
-      (x.2.2 (Fin.last k)).1 = negGradientFlow g hf (D.T k) (chainEnd x.1 (Fin.init x.2.2))}
-
-@[simp]
-theorem mem_paramChains_zero {I : Set ℝ} (x : M × (Fin 0 → ℝ) × (Fin 0 → M × M)) :
-    x ∈ D.paramChains Γ I 0 :=
-  mem_univ x
-
-/-- The chains with box parameters through `k + 1` boxes, unfolded once. -/
-theorem mem_paramChains_succ {I : Set ℝ} {k : ℕ}
-    {x : M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)} :
-    x ∈ D.paramChains Γ I (k + 1) ↔ (x.1, Fin.init x.2.1, Fin.init x.2.2) ∈ D.paramChains Γ I k ∧
-      x.2.1 (Fin.last k) ∈ I ∧
-      x.2.2 (Fin.last k) ∈ D.boxPieces k
-        (Γ k x.1 (Fin.init x.2.1) (Fin.init x.2.2) (x.2.1 (Fin.last k))) (x.2.1 (Fin.last k)) ∧
-      (x.2.2 (Fin.last k)).1 = negGradientFlow g hf (D.T k) (chainEnd x.1 (Fin.init x.2.2)) :=
-  Iff.rfl
-
-/-- **The step from `k` to `k + 1` boxes, with box parameters.** A chain through `k + 1` boxes is
-a chain `(x₀, τ, p)` through the first `k` boxes followed by a piece of box `k` with parameter
-`s ∈ I` along the entrance disc `Γ k x₀ τ p s`, whose entrance point is the image under the
-transition `negGradientFlow g hf (T k)` of the last point of the shorter chain. -/
-theorem mem_paramChains_snoc {I : Set ℝ} {k : ℕ} {x₀ : M} {τ : Fin k → ℝ} {s : ℝ}
-    {p : Fin k → M × M} {q : M × M} :
-    (x₀, (Fin.snoc τ s : Fin (k + 1) → ℝ), (Fin.snoc p q : Fin (k + 1) → M × M)) ∈
-        D.paramChains Γ I (k + 1) ↔
-      (x₀, τ, p) ∈ D.paramChains Γ I k ∧ s ∈ I ∧ q ∈ D.boxPieces k (Γ k x₀ τ p s) s ∧
-        q.1 = negGradientFlow g hf (D.T k) (chainEnd x₀ p) := by
-  simp only [mem_paramChains_succ, Fin.init_snoc, Fin.snoc_last]
-
-/-- **Membership in the chains with box parameters, box by box.** `(x₀, τ, p)` is a chain through
-`k` boxes with box parameters in `I` exactly when, for each `j < k`, `τ j ∈ I`, `p j` is a piece
-of box `j` with parameter `τ j` along the entrance disc that `Γ j` gives for the chain through the
-first `j` boxes, and the entrance point of `p j` is the image under `negGradientFlow g hf (T j)`
-of the last point of that chain. -/
-theorem mem_paramChains_iff {I : Set ℝ} :
-    ∀ {k : ℕ} {x : M × (Fin k → ℝ) × (Fin k → M × M)}, x ∈ D.paramChains Γ I k ↔
-      ∀ j : Fin k, x.2.1 j ∈ I ∧
-        x.2.2 j ∈ D.boxPieces j (Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
-          (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j)) (x.2.1 j) ∧
-        (x.2.2 j).1 = negGradientFlow g hf (D.T j)
-          (chainEnd x.1 fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i))
-  | 0, x => by simp
-  | k + 1, x => by
-    rw [mem_paramChains_succ, mem_paramChains_iff, Fin.forall_fin_succ']
-    -- The two sides agree up to `Fin.init q j = q j.castSucc` and
-    -- `Fin.castSucc (Fin.castLE _ i) = Fin.castLE _ i`, which hold by definition.
-    exact Iff.rfl
-
-/-- The chains with box parameters are monotone in the set of parameters. -/
-theorem paramChains_mono {I J : Set ℝ} (hIJ : I ⊆ J) :
-    ∀ k, D.paramChains Γ I k ⊆ D.paramChains Γ J k
-  | 0 => fun _ _ ↦ mem_univ _
-  | k + 1 => fun _ hx ↦
-    ⟨paramChains_mono hIJ k hx.1, hIJ hx.2.1, hx.2.2.1, hx.2.2.2⟩
+`Γ`: the chains of `BoxChainData.pieceChains` whose piece of box `j` is a piece of box `j` with
+parameter `τ j` (`BoxChainData.boxPieces`) along the entrance disc `Γ j x₀ τ' p' (τ j)`, where
+`(x₀, τ', p')` is the chain through the first `j` boxes. -/
+noncomputable abbrev paramChains (I : Set ℝ) (k : ℕ) : Set (M × (Fin k → ℝ) × (Fin k → M × M)) :=
+  D.pieceChains (fun j x₀ τ p s ↦ D.boxPieces j (Γ j x₀ τ p s) s) I k
 
 /-- **Positive parameters and fixed discs give the chains of `linkedChains`.** For the constant
 family of entrance discs `γ j` and parameters in `I ⊆ (0, ∞)`, `(x₀, τ, p)` is a chain with box
 parameters in `I` exactly when every `τ j` lies in `I` and `(x₀, -log ∘ τ, p)` is a chain of
 `BoxChainData.linkedChains`, with box times `-Real.log (τ j)`. -/
-theorem mem_paramChains_const_iff {I : Set ℝ} (hI : I ⊆ Ioi 0) :
-    ∀ {k : ℕ} {x : M × (Fin k → ℝ) × (Fin k → M × M)},
-      x ∈ D.paramChains (fun j _ _ _ _ ↦ D.γ j) I k ↔
-        (∀ j, x.2.1 j ∈ I) ∧
-          (x.1, fun j ↦ -Real.log (x.2.1 j), x.2.2) ∈ D.linkedChains univ k
-  | 0, x => by simp
-  | k + 1, x => by
-    rw [mem_paramChains_succ, mem_linkedChains_succ, mem_paramChains_const_iff hI,
-      Fin.forall_fin_succ']
-    by_cases hτ : x.2.1 (Fin.last k) ∈ I
-    · rw [mem_boxPieces_of_pos _ (hI hτ)]
-      simp only [Fin.init, mem_univ, true_and]
-      tauto
-    · simp only [hτ, false_and, and_false]
+theorem mem_paramChains_const_iff {I : Set ℝ} (hI : I ⊆ Ioi 0) {k : ℕ}
+    {x : M × (Fin k → ℝ) × (Fin k → M × M)} :
+    x ∈ D.paramChains (fun j _ _ _ _ ↦ D.γ j) I k ↔
+      (∀ j, x.2.1 j ∈ I) ∧ (x.1, fun j ↦ -Real.log (x.2.1 j), x.2.2) ∈ D.linkedChains univ k := by
+  refine D.mem_pieceChains_iff.trans (Iff.trans ?_ (and_congr_right' D.mem_pieceChains_iff.symm))
+  simp only [mem_univ, true_and]
+  refine ⟨fun h ↦ ⟨fun j ↦ (h j).1, fun j ↦ ?_⟩, fun h j ↦ ⟨h.1 j, ?_⟩⟩
+  · rw [← D.boxPieces_of_pos (hI (h j).1)]
+    exact (h j).2
+  · rw [D.boxPieces_of_pos (hI (h.1 j))]
+    exact h.2 j
 
 /-- **The face of a vanishing parameter.** In a chain with box parameters whose parameter `τ j`
 is `≤ 0`, the piece of box `j` is the broken pair: the points that box `j` reads as `(γ' 0, 0)`
@@ -498,15 +482,17 @@ theorem apply_eq_of_mem_paramChains {I : Set ℝ} {k : ℕ}
     (hj : x.2.1 j ≤ 0) :
     x.2.2 j = ((D.B j).read (Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
         (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j) 0, 0),
-      (D.B j).read (0, D.η j 0)) :=
-  (D.mem_boxPieces_of_nonpos hj).1 ((D.mem_paramChains_iff.1 hx j).2.1)
+      (D.B j).read (0, D.η j 0)) := by
+  have hq := (D.mem_pieceChains_iff.1 hx j).2.1
+  rwa [D.boxPieces_of_nonpos hj, mem_singleton_iff] at hq
 
 /-- **The face of a vanishing parameter, in the stable and unstable sets.** Suppose that the
 points that box `j` reads in its box of radius `r j` on the stable factor lie in the stable
 set of `c (j + 1)`, and those on the unstable factor in its unstable set, and that the entrance
-discs `Γ j` and the exit disc `η j` send `0` into the ball of radius `r j`. Then in a chain with box
-parameters whose parameter `τ j` is `≤ 0`, the entrance point of box `j` lies in the stable set of
-`c (j + 1)` and the exit point in its unstable set. -/
+disc that `Γ j` gives for the chain through the first `j` boxes and the exit disc `η j` send `0`
+into the ball of radius `r j`. Then in a chain with box parameters whose parameter `τ j` is
+`≤ 0`, the entrance point of box `j` lies in the stable set of `c (j + 1)` and the exit point in
+its unstable set. -/
 theorem mem_stableSet_and_mem_unstableSet_of_mem_paramChains {I : Set ℝ} {k : ℕ}
     {x : M × (Fin k → ℝ) × (Fin k → M × M)} (hx : x ∈ D.paramChains Γ I k) {j : Fin k}
     (hj : x.2.1 j ≤ 0)
@@ -514,22 +500,25 @@ theorem mem_stableSet_and_mem_unstableSet_of_mem_paramChains {I : Set ℝ} {k : 
       (D.B j).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)))
     (hU : ∀ y : (D.B j).unstable, ‖y‖ ≤ D.r j →
       (D.B j).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)))
-    (hΓ : ∀ x₀ τ' p s, ‖Γ j x₀ τ' p s 0‖ ≤ D.r j) (hη : ‖D.η j 0‖ ≤ D.r j) :
+    (hΓ : ‖Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
+      (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j) 0‖ ≤ D.r j)
+    (hη : ‖D.η j 0‖ ≤ D.r j) :
     (x.2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
       (x.2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) := by
   rw [D.apply_eq_of_mem_paramChains hx hj]
-  exact ⟨hS _ (hΓ _ _ _ _), hU _ hη⟩
+  exact ⟨hS _ hΓ, hU _ hη⟩
 
 /-- **Off the face, a piece is not broken.** Let `Φ j` be a semiflow on the box of radius `r j`
 whose time-`v` maps, `0 < v ≤ 1`, satisfy `SymplecticGeometry.FlowConeEstimates`, let the points
 that box `j` reads in that box lie in the stable set of `c (j + 1)` only on the stable factor and
-in its unstable set only on the unstable factor, let the entrance discs `Γ j` map the ball of
-radius `ρ₀ j ≤ r j` into the box and let the exit disc miss the fixed point: `η j 0 ≠ 0`. Then
-in a chain with box parameters in `(0, 1]` the entrance point of box `j` in the stable set of
-`c (j + 1)` and its exit point in the unstable set do not both hold. -/
-theorem not_mem_stableSet_and_mem_unstableSet_of_mem_paramChains {I : Set ℝ}
-    (hI : I ⊆ Ioc 0 1) {k : ℕ} {x : M × (Fin k → ℝ) × (Fin k → M × M)}
-    (hx : x ∈ D.paramChains Γ I k) {j : Fin k} (hΦ : IsBoxSemiflow (D.Φ j) (D.r j)) {S : ℝ≥0}
+in its unstable set only on the unstable factor, let the entrance disc that `Γ j` gives for the
+chain through the first `j` boxes map the ball of radius `ρ₀ j ≤ r j` into the box and let the
+exit disc miss the fixed point: `η j 0 ≠ 0`. Then in a chain with box parameters whose parameter
+`τ j` lies in `(0, 1]`, if the entrance point of box `j` lies in the stable set of `c (j + 1)`,
+its exit point does not lie in the unstable set. -/
+theorem notMem_unstableSet_of_mem_stableSet_of_mem_paramChains {I : Set ℝ} {k : ℕ}
+    {x : M × (Fin k → ℝ) × (Fin k → M × M)} (hx : x ∈ D.paramChains Γ I k) {j : Fin k}
+    (hj : x.2.1 j ∈ Ioc 0 1) (hΦ : IsBoxSemiflow (D.Φ j) (D.r j)) {S : ℝ≥0}
     (hΦs : FlowConeEstimates (D.Φ j) (D.r j) S) (hρ₀r : D.ρ₀ j ≤ D.r j)
     (hS : ∀ y ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
         closedBall (0 : (D.B j).unstable) (D.r j),
@@ -537,59 +526,42 @@ theorem not_mem_stableSet_and_mem_unstableSet_of_mem_paramChains {I : Set ℝ}
     (hU : ∀ y ∈ closedBall (0 : (D.B j).stable) (D.r j) ×ˢ
         closedBall (0 : (D.B j).unstable) (D.r j),
       (D.B j).read y ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) → y.1 = 0)
-    (hΓ : ∀ x₀ τ' p s, MapsTo (Γ j x₀ τ' p s) (closedBall 0 (D.ρ₀ j)) (closedBall 0 (D.r j)))
-    (hη : D.η j 0 ≠ 0) :
-    ¬((x.2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
-      (x.2.2 j).2 ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1))) := by
-  rintro ⟨hs, hu⟩
-  obtain ⟨hτ, hq, -⟩ := D.mem_paramChains_iff.1 hx j
-  obtain ⟨y, hy, hxy⟩ := (D.mem_boxPieces_of_pos (hI hτ).1).1 hq
+    (hΓ : MapsTo (Γ j x.1 (fun i : Fin j ↦ x.2.1 (Fin.castLE j.isLt.le i))
+      (fun i : Fin j ↦ x.2.2 (Fin.castLE j.isLt.le i)) (x.2.1 j))
+      (closedBall 0 (D.ρ₀ j)) (closedBall 0 (D.r j)))
+    (hη : D.η j 0 ≠ 0)
+    (hs : (x.2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1))) :
+    (x.2.2 j).2 ∉ (negGradientFlow g hf).unstableSet (D.c (j + 1)) := by
+  intro hu
+  have hq := (D.mem_pieceChains_iff.1 hx j).2.1
+  rw [D.boxPieces_of_pos hj.1] at hq
+  obtain ⟨y, hy, hxy⟩ := D.mem_gluedPieces.1 hq
   obtain ⟨t, rfl, w, hw, hseg, z, -, heq, rfl⟩ := mem_boxGluingPairs.1 hy
-  have hlog : 0 ≤ -Real.log (x.2.1 j) := neg_nonneg.2 (Real.log_nonpos (hI hτ).1.le (hI hτ).2)
+  have hlog : 0 ≤ -Real.log (x.2.1 j) := neg_nonneg.2 (Real.log_nonpos hj.1.le hj.2)
   rw [hxy] at hs hu
-  have hw0 := hS _ ⟨hΓ _ _ _ _ hw, closedBall_subset_closedBall hρ₀r hw⟩ hs
+  have hw0 := hS _ ⟨hΓ hw, closedBall_subset_closedBall hρ₀r hw⟩ hs
   have hz0 := hU _ (heq ▸ hseg _ ⟨hlog, le_rfl⟩) hu
-  exact ne_of_mem_boxGluingPairs hΦ hΦs hρ₀r (singleton_subset_iff.2 hlog) (hΓ _ _ _ _) hη hy
+  exact ne_of_mem_boxGluingPairs hΦ hΦs hρ₀r (singleton_subset_iff.2 hlog) hΓ hη hy
     _ _ (by simp only at hw0 hz0; rw [hw0, hz0])
-
-/-- If each `Φ j` reads the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`),
-then the exit point of a piece of box `j` with parameter `τ ∈ (0, 1]` is the image of its entrance
-point under the flow for the box time `-Real.log τ`. -/
-theorem snd_eq_negGradientFlow_fst_of_mem_boxPieces (hΦ : D.ReadsFlow) {j : ℕ}
-    {γ' : (D.B j).unstable → (D.B j).stable} {τ : ℝ} (hτ : τ ∈ Ioc 0 1) {q : M × M}
-    (hq : q ∈ D.boxPieces j γ' τ) : q.2 = negGradientFlow g hf (-Real.log τ) q.1 := by
-  obtain ⟨y, hy, rfl⟩ := (D.mem_boxPieces_of_pos hτ.1).1 hq
-  obtain ⟨t, rfl, w, -, hseg, z, -, heq, rfl⟩ := mem_boxGluingPairs.1 hy
-  rw [← heq, hΦ j _ _ (neg_nonneg.2 (Real.log_nonpos hτ.1.le hτ.2)) hseg]
 
 /-- **A chain with box parameters is determined by its first point and its parameters.** If each
 `Φ j` reads the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`) and the
 parameters lie in `[0, 1]`, two chains with box parameters through `k` boxes with the same first
 point and the same parameters are equal: a piece with parameter `τ j > 0` is determined by its
 entrance point, and one with `τ j = 0` by the discs. -/
-theorem eq_of_mem_paramChains (hΦ : D.ReadsFlow) {I : Set ℝ} (hI : I ⊆ Icc 0 1) :
-    ∀ {k : ℕ} {x x' : M × (Fin k → ℝ) × (Fin k → M × M)},
-      x ∈ D.paramChains Γ I k → x' ∈ D.paramChains Γ I k → x.1 = x'.1 → x.2.1 = x'.2.1 → x = x'
-  | 0, x, x', _, _, h₁, h₂ => Prod.ext h₁ (Prod.ext h₂ (funext fun j ↦ j.elim0))
-  | k + 1, x, x', hx, hx', h₁, h₂ => by
-    have hinit := eq_of_mem_paramChains hΦ hI hx.1 hx'.1 h₁ (by rw [h₂])
-    simp only [Prod.mk.injEq] at hinit
-    have hlast : x.2.2 (Fin.last k) = x'.2.2 (Fin.last k) := by
-      obtain ⟨-, hτ, hq, hfst⟩ := hx
-      obtain ⟨-, -, hq', hfst'⟩ := hx'
-      rw [← h₂, ← h₁, ← hinit.2.2] at hq'
-      rw [← h₁, ← hinit.2.2] at hfst'
-      rw [← hfst'] at hfst
-      rcases (hI hτ).1.eq_or_lt with hτ0 | hτ0
-      · rw [D.mem_boxPieces_of_nonpos hτ0.ge] at hq hq'
-        rw [hq, hq']
-      · -- Both pieces are glued pairs with the same entrance point and the same box time.
-        have hτ' : x.2.1 (Fin.last k) ∈ Ioc 0 1 := ⟨hτ0, (hI hτ).2⟩
-        refine Prod.ext hfst ?_
-        rw [D.snd_eq_negGradientFlow_fst_of_mem_boxPieces hΦ hτ' hq,
-          D.snd_eq_negGradientFlow_fst_of_mem_boxPieces hΦ hτ' hq', hfst]
-    refine Prod.ext h₁ (Prod.ext h₂ ?_)
-    rw [← Fin.snoc_init_self x.2.2, ← Fin.snoc_init_self x'.2.2, hinit.2.2, hlast]
+theorem eq_of_mem_paramChains (hΦ : D.ReadsFlow) {I : Set ℝ} (hI : I ⊆ Icc 0 1) {k : ℕ}
+    {x x' : M × (Fin k → ℝ) × (Fin k → M × M)} (hx : x ∈ D.paramChains Γ I k)
+    (hx' : x' ∈ D.paramChains Γ I k) (h₁ : x.1 = x'.1) (h₂ : x.2.1 = x'.2.1) : x = x' := by
+  refine D.eq_of_mem_pieceChains (fun j x₀ τ p s hs q hq q' hq' hfst ↦ ?_) hx hx' h₁ h₂
+  rcases (hI hs).1.eq_or_lt with hs0 | hs0
+  · rw [D.boxPieces_of_nonpos hs0.ge, mem_singleton_iff] at hq hq'
+    rw [hq, hq']
+  · -- Both pieces are glued pairs with the same entrance point and the same box time.
+    have hlog : 0 ≤ -Real.log s := neg_nonneg.2 (Real.log_nonpos hs0.le (hI hs).2)
+    rw [D.boxPieces_of_pos hs0] at hq hq'
+    refine Prod.ext hfst ?_
+    rw [D.snd_eq_negGradientFlow_fst_of_mem_gluedPieces hΦ hlog hq,
+      D.snd_eq_negGradientFlow_fst_of_mem_gluedPieces hΦ hlog hq', hfst]
 
 end BoxChainData
 
