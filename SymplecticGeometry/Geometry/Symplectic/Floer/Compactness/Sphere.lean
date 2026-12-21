@@ -68,9 +68,10 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 
 /-- A map `u` of the plane is `J₀`-holomorphic at `z` exactly when it is differentiable at `z` and
 its perturbed derivative with zero data, which is its derivative, is complex linear for the
-standard complex structure of the plane and `J₀`. -/
+standard complex structure of the plane and `J₀`. The two-form `ω` occurs only in
+`SmoothTwoForm.perturbedMFDeriv`, so it is explicit. -/
 theorem isPseudoholomorphicAt_iff_isComplexLinearMap_perturbedMFDeriv_zero
-    {u : ℝ × ℝ → M} {z : ℝ × ℝ} :
+    (ω : SmoothTwoForm I M) {u : ℝ × ℝ → M} {z : ℝ × ℝ} :
     IsPseudoholomorphicAt (SmoothAlmostComplexStructure.product ℝ) J₀ u z ↔
       MDifferentiableAt 𝓘(ℝ, ℝ × ℝ) I u z ∧
         IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J₀.almostComplexStructureAt (u z))
@@ -121,7 +122,7 @@ theorem exists_contMDiff_isPseudoholomorphic_onePoint_of_contMDiffAt_inv {v : �
   have hgh₀ : IsPseudoholomorphicAt (SmoothAlmostComplexStructure.product ℝ) J₀ g
       (equivRealProdCLM 0) := by
     rw [map_zero]
-    exact isPseudoholomorphicAt_iff_isComplexLinearMap_perturbedMFDeriv_zero.2
+    exact ω.isPseudoholomorphicAt_iff_isComplexLinearMap_perturbedMFDeriv_zero.2
       ⟨hg.mdifferentiableAt (by simp), hgh⟩
   have hRs : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ × ℝ) (⊤ : ℕ∞) equivRealProdCLM :=
     equivRealProdCLM.contDiff.contMDiff
@@ -130,7 +131,7 @@ theorem exists_contMDiff_isPseudoholomorphic_onePoint_of_contMDiffAt_inv {v : �
     contMDiff_onePoint_iff.2 ⟨hvs.comp hRs, hgc ▸ hg₀.comp 0 (hRs 0)⟩,
     isPseudoholomorphic_onePoint_iff.2
       ⟨isPseudoholomorphic_iff.2 fun z ↦
-        (isPseudoholomorphicAt_iff_isComplexLinearMap_perturbedMFDeriv_zero.2
+        (ω.isPseudoholomorphicAt_iff_isComplexLinearMap_perturbedMFDeriv_zero.2
           ⟨(hvs _).mdifferentiableAt (by simp), hhol _⟩).comp (hRe z),
         hgc ▸ hgh₀.comp (hRe 0)⟩⟩
 
