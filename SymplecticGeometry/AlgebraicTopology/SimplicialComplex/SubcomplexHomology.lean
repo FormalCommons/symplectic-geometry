@@ -194,7 +194,7 @@ of `P`. -/
 def orderedSimplicialHomologyOnIsoSingularHomology (n : ℕ) :
     (orderedSimplicialChainComplexOn K R P).homology n ≅
       ((AlgebraicTopology.singularHomologyFunctor.{u} (ModuleCat.{u} R) n).obj
-        (ModuleCat.of R R)).obj (TopCat.of {x : Realization K // x.val.support ∈ P}) :=
+        (ModuleCat.of R R)).obj (TopCat.of (realizationPolyhedron K P)) :=
   (HomologicalComplex.homologyFunctor _ _ n).mapIso
       (orderedSimplicialChainComplexToComplexOnVerticesIso hP R).symm ≪≫
     orderedSimplicialHomologyIsoSingularHomology P.toComplexOnVertices R n ≪≫
@@ -295,9 +295,9 @@ theorem orderedSimplicialHomologyOnIsoSingularHomology_hom_naturality
       (orderedSimplicialHomologyOnIsoSingularHomology hP R n).hom ≫
         ((AlgebraicTopology.singularHomologyFunctor.{u} (ModuleCat.{u} R) n).obj
           (ModuleCat.of R R)).map
-          (TopCat.ofHom (ContinuousMap.inclusion (s := {x : Realization K | x.val.support ∈ P})
-            (t := {x | x.val.support ∈ Q})
-            (setOf_support_mem_mono h))) := by
+          (TopCat.ofHom (ContinuousMap.inclusion (s := realizationPolyhedron K P)
+            (t := realizationPolyhedron K Q)
+            (realizationPolyhedron_mono h))) := by
   have hid : P.map (SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤ Q := by
     rw [SimplicialMap.coe_id, PreAbstractSimplicialComplex.map_id]
     exact h

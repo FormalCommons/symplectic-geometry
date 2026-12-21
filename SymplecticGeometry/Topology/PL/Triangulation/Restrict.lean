@@ -81,7 +81,7 @@ and the complex are these by definition. -/
   { ι := P.vertices
     K := P.toComplexOnVertices
     e := (PreAbstractSimplicialComplex.realizationHomeomorphPolyhedron hP).trans
-      (s.e.subtype fun y => by rw [hA, Homeomorph.symm_apply_apply]) }
+      (s.e.subtype fun y => by rw [hA, Homeomorph.symm_apply_apply, mem_realizationPolyhedron]) }
 
 variable (s : OrderedTriangulation M) {P Q : PreAbstractSimplicialComplex s.ι}
   (hP : P ≤ s.K.toPreAbstractSimplicialComplex) (hQ : Q ≤ s.K.toPreAbstractSimplicialComplex)
