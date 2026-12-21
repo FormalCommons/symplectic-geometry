@@ -45,7 +45,9 @@ the piecewise-linear homeomorphisms (`OrderedTriangulation.PLHomeomorph`) form a
 A map that, in barycentric coordinates, pushes the weights forward along a map of vertices is
 linear there, hence piecewise linear (`OrderedTriangulation.isPLMap_of_mapDomain`); so is, in
 particular, a map that is read as the realization of a simplicial map
-(`OrderedTriangulation.isPLMap_of_realizationMap`). Products of ordered triangulations, whose
+(`OrderedTriangulation.isPLMap_of_realizationMap`); its barycentric coordinates are those of the
+point pushed forward along the map of vertices
+(`OrderedTriangulation.e_symm_val_of_realizationMap`). Products of ordered triangulations, whose
 projections, symmetry and associator are maps of this kind, are in
 `SymplecticGeometry/Topology/PL/Triangulation/Prod.lean`.
 
@@ -124,7 +126,7 @@ proof, the declarations of the same name in the namespace `TauCeti.PLStructure`:
 
 The standard simplex `simplex`, `isTriangulable` and `PLHomeomorph` with its API are not taken
 from Tau Ceti, nor are `isPLMap_const`, `isPLMap_of_mapDomain`, `isPLMap_of_realizationMap`,
-the circle and `isPLMap_of_locally`.
+`e_symm_val_of_realizationMap`, the circle and `isPLMap_of_locally`.
 
 ## References
 
@@ -591,6 +593,17 @@ theorem isPLMap_of_mapDomain {s : OrderedTriangulation M} {t : OrderedTriangulat
       (FunOnFinite.continuousLinearMap ℝ ℝ φ).toContinuousAffineMap _
   · rw [hf, FunOnFinite.continuousLinearMap_coe]
 
+/-- If a map, read through the triangulations, is the realization of a simplicial map `φ`, then
+the barycentric coordinates of the image of a point are those of the point, pushed forward along
+the map of vertices of `φ`. -/
+theorem e_symm_val_of_realizationMap {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {f : M → N} (φ : PreAbstractSimplicialComplex.SimplicialMap s.K.toPreAbstractSimplicialComplex
+      t.K.toPreAbstractSimplicialComplex)
+    (hf : ∀ y : Realization s.K, f (s.e y) = t.e (φ.realizationMap y)) (x : M) :
+    (t.e.symm (f x)).val = Finsupp.mapDomain φ (s.e.symm x).val := by
+  rw [← s.e.apply_symm_apply x, hf, Homeomorph.symm_apply_apply, Homeomorph.symm_apply_apply,
+    PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val]
+
 /-- A map that, read through the triangulations, is the realization of a simplicial map is
 piecewise linear. -/
 theorem isPLMap_of_realizationMap {s : OrderedTriangulation M} {t : OrderedTriangulation N}
@@ -598,8 +611,7 @@ theorem isPLMap_of_realizationMap {s : OrderedTriangulation M} {t : OrderedTrian
       t.K.toPreAbstractSimplicialComplex)
     (hf : ∀ y : Realization s.K, f (s.e y) = t.e (φ.realizationMap y)) : s.IsPLMap t f :=
   isPLMap_of_mapDomain φ fun y => by
-    rw [hf, Homeomorph.symm_apply_apply,
-      PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val]
+    rw [e_symm_val_of_realizationMap φ hf, Homeomorph.symm_apply_apply]
 
 /-! ### The triangulated circle -/
 
