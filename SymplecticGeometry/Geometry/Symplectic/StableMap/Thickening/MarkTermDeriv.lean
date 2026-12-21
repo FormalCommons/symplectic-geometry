@@ -41,7 +41,7 @@ vanishes, since `G (ys 0) q = 0` for every `q` (`ThickenedMap.markTerm_u`); the 
 chain rule through the linear dependence of the mark term on the direction of the marks. The
 reading in a chart is linear in the vector and vanishes at `t = 0`, so for a family `e t` that is
 only continuous at `0`, only `e 0` enters the derivative
-(`SymplecticGeometry.hasDerivAt_linearMap_apply_of_eq_zero`). This is the motion of the
+(`HasDerivAt.linearMap_apply_of_eq_zero`). This is the motion of the
 extra marks to first order in Pardon's definition of the regular locus ([Pardon2016], §9.1 and
 Definition 9.2.5).
 
@@ -193,7 +193,7 @@ theorem hasDerivAt_sectionInChart_markTerm (hu : IsSmoothFamily I u) (h0 : u 0 =
     funext t
     rw [hLapp, sectionInChart_def, sectionInChart_def]
   rw [hread]
-  exact hasDerivAt_linearMap_apply_of_eq_zero hL hL0 he
+  exact HasDerivAt.linearMap_apply_of_eq_zero hL hL0 he
 
 /-- **The derivative of the mark terms of a datum along a smooth family.** Let `u` be a smooth
 family of maps from the normalization (`StableMap.IsSmoothFamily`) with `u 0 = x.u`, and `e` a
