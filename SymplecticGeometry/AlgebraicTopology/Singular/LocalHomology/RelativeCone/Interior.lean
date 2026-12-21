@@ -446,12 +446,11 @@ lemma relativeConeHomologyZeroSheafRestrictIso_def
 /-- On sections over an open `V` of the interior `M°`: send a section of the restriction of
 `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN` over `V` by
 `relativeConeHomologyZeroSheafRestrictIso`, read the result, through
-`orientationSheaf_eq_pushforward_inclusion'` and
-`TopologicalSpace.Opens.sheafRestrictPushforwardIso`, as a section of the sheaf of the orientation
-K-sheaf of `M°`, and take its component on a compact `L ⊆ V`. The result is the component of the
-given section, read as a section of the sheaf of `relativeConeHomologyZeroKSheaf`, on
-`L` seen as a compact subset of `M`, followed by the K-sheaf isomorphism
-`relativeConeHomologyZeroKSheafPullbackIso` at `L`. -/
+`orientationSheaf_def` and `IsOpen.sheafRestrictPushforwardIso`, as a section of the sheaf of the
+orientation K-sheaf of `M°`, and take its component on a compact `L ⊆ V`. The result is the
+component of the given section, read as a section of the sheaf of
+`relativeConeHomologyZeroKSheaf`, on `L` seen as a compact subset of `M`, followed by the K-sheaf
+isomorphism `relativeConeHomologyZeroKSheafPullbackIso` at `L`. -/
 theorem relativeConeHomologyZeroSheafRestrictIso_hom_app_kRestrict
     (hE : Module.finrank ℝ E = n + 1) (hNI : N ⊆ I.boundary M)
     (hN : IsTameBoundarySubset n N)
@@ -464,8 +463,8 @@ theorem relativeConeHomologyZeroSheafRestrictIso_hom_app_kRestrict
     let U : Opens (TopCat.of M) := I.interiorOpens M
     (relativeConeHomologyZeroSheafRestrictIso k hE hNI hN).hom.hom.app (op V) ≫
         (U.sheafRestrict.map
-          (eqToHom (orientationSheaf_eq_pushforward_inclusion' k M I))).hom.app (op V) ≫
-        (U.sheafRestrictPushforwardIso
+          (eqToHom (orientationSheaf_def k M I))).hom.app (op V) ≫
+        ((I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardIso (X := TopCat.of M)
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
             (TopCat.of (I.interior M))).inverse.obj
             (orientationKSheaf (ModuleCat.of k k) (I.interior M)
@@ -608,7 +607,7 @@ theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_kRestrict
     -- is type-correct only up to unfolding `interiorOpens`
     exact (eqToHom_trans_assoc _ _ _).trans (Category.id_comp _)
   have h1 := relativeConeHomologyZeroSheafRestrictIso_hom_app_kRestrict k hE hNI hN V L hL
-  rw [← hX] at h1
+  rw [IsOpen.sheafRestrictPushforwardIso_def, ← hX] at h1
   -- `h1` meets the goal and the next lemma only up to the association of composites and to
   -- `V = (Opens.map _).obj (unop (op U))`, which the two `rfl` goals check: `simp` and `rw`
   -- cannot reassociate them, for the reason above
