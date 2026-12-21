@@ -141,7 +141,7 @@ theorem existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet
     (hc : f b < c ∧ c < f a) :
     ∃! t : ℝ, f (negGradientFlow g hf t z) = c :=
   Flow.existsUnique_apply_flow_eq_of_mem_unstableSet_inter_stableSet
-    (hf.continuous.comp ((negGradientFlow g hf).continuous continuous_id continuous_const))
+    (hf.continuous.comp ((negGradientFlow g hf).continuous_eval_const _))
     hf.continuous.continuousAt hf.continuous.continuousAt
     (strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz) hz hc
 
