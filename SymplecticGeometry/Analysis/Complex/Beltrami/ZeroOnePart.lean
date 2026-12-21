@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Normed.Operator.ComplexLinearPart
-import TauCeti.Analysis.Complex.Wirtinger.Basic
+import TauCeti.Analysis.Complex.Wirtinger.Coefficients
 
 /-!
 # The `(0,1)`-projection of a complex structure on the plane, in Wirtinger form
@@ -18,7 +18,8 @@ itself. For a second real-linear map `K`, write `p` and `q` for these values of 
 `(0,1)`-projection `½ (L + i L K)` of `L` for `K` then has complex-antilinear part
 `½ ((1 + i conj p) b + i q a)`
 (`ContinuousLinearMap.complexAntilinearPart_half_smul_add_I_smul_comp_apply_one`),
-for any `K`.
+for any `K`. This and `p² = -1 - |q|²` below are read off Tau Ceti's formulas for the two
+coefficients of a composition, `LinearMap.conjCoeff_comp` and `LinearMap.complexCoeff_comp`.
 
 When `K` is a complex structure (`K ∘ K = -1`), `p` is purely imaginary
 (`ContinuousLinearMap.conj_complexLinearPart_one_eq_neg`) and `p² = -1 - |q|²`
@@ -63,18 +64,13 @@ complex-linear and complex-antilinear parts, `p² = -1 - conj q * q`. -/
 theorem complexLinearPart_one_sq {K : ℂ →L[ℝ] ℂ} (hK : ∀ v, K (K v) = -v) :
     K.complexLinearPart 1 ^ 2 =
       -1 - conj (K.complexAntilinearPart 1) * K.complexAntilinearPart 1 := by
-  have hK' (v : ℂ) := by
-    have := TauCeti.fderiv_apply_eq_smul_wirtingerDeriv_add_smul_conjWirtingerDeriv (f := K) 0 v
-    rwa [TauCeti.wirtingerDeriv_eq_complexLinearPart,
-      TauCeti.conjWirtingerDeriv_eq_complexAntilinearPart, K.fderiv] at this
-  have h1 := hK 1
-  have h2 := hK Complex.I
-  generalize K.complexLinearPart 1 = p at hK' ⊢
-  generalize K.complexAntilinearPart 1 = q at hK' ⊢
-  simp only [hK', smul_eq_mul, map_add, map_mul, map_neg, Complex.conj_I, neg_neg, map_one,
-    one_mul] at h1 h2
-  linear_combination (1 / 2 : ℂ) * h1 + (-Complex.I / 2) * h2 +
-    (1 + p ^ 2 - p * q + conj q * q - q * conj p) / 2 * Complex.I_sq
+  have h := LinearMap.complexCoeff_comp (K : ℂ →ₗ[ℝ] ℂ) (K : ℂ →ₗ[ℝ] ℂ)
+  simp only [LinearMap.conjCoeff_def, LinearMap.complexCoeff_def, LinearMap.comp_apply,
+    coe_coe, hK, div_eq_inv_mul] at h
+  simp only [complexAntilinearPart_apply, complexLinearPart_apply, smul_eq_mul, mul_one,
+    Complex.real_smul]
+  push_cast
+  linear_combination -h + Complex.I_sq / 2
 
 /-- For a real-linear complex structure `K` on `ℂ`, the value at `1` of its complex-linear part is
 purely imaginary. -/
@@ -140,23 +136,13 @@ theorem complexAntilinearPart_half_smul_add_I_smul_comp_apply_one (L K : ℂ →
     ((2⁻¹ : ℝ) • (L + Complex.I • L.comp K)).complexAntilinearPart 1 =
       2⁻¹ * ((1 + Complex.I * conj (K.complexLinearPart 1)) * L.complexAntilinearPart 1 +
         Complex.I * K.complexAntilinearPart 1 * L.complexLinearPart 1) := by
-  have hL (v : ℂ) := by
-    have := TauCeti.fderiv_apply_eq_smul_wirtingerDeriv_add_smul_conjWirtingerDeriv (f := L) 0 v
-    rwa [TauCeti.wirtingerDeriv_eq_complexLinearPart,
-      TauCeti.conjWirtingerDeriv_eq_complexAntilinearPart, L.fderiv] at this
-  have hK (v : ℂ) := by
-    have := TauCeti.fderiv_apply_eq_smul_wirtingerDeriv_add_smul_conjWirtingerDeriv (f := K) 0 v
-    rwa [TauCeti.wirtingerDeriv_eq_complexLinearPart,
-      TauCeti.conjWirtingerDeriv_eq_complexAntilinearPart, K.fderiv] at this
-  generalize L.complexLinearPart 1 = a at hL ⊢
-  generalize L.complexAntilinearPart 1 = b at hL ⊢
-  generalize K.complexLinearPart 1 = p at hK ⊢
-  generalize K.complexAntilinearPart 1 = q at hK ⊢
-  simp only [complexAntilinearPart_apply, smul_apply, add_apply, comp_apply, smul_eq_mul, hL, hK,
-    map_add, map_mul, map_neg, Complex.conj_I, neg_neg, map_one, Complex.real_smul]
+  have h := LinearMap.conjCoeff_comp (L : ℂ →ₗ[ℝ] ℂ) (K : ℂ →ₗ[ℝ] ℂ)
+  simp only [LinearMap.conjCoeff_def, LinearMap.complexCoeff_def, LinearMap.comp_apply,
+    coe_coe, div_eq_inv_mul] at h
+  simp only [complexAntilinearPart_apply, complexLinearPart_apply, smul_apply, add_apply,
+    comp_apply, smul_eq_mul, mul_one, Complex.real_smul]
   push_cast
-  linear_combination (a - b + Complex.I * (p * a - q * a - conj p * b + conj q * b)) / 4 *
-    Complex.I_sq
+  linear_combination (Complex.I / 2) * h
 
 /-- **The `(0,1)`-projection for a complex structure, in Wirtinger form.** Let `K` be a real-linear
 complex structure on `ℂ` with `K 1 ≠ -i`, and `p` the value at `1` of its complex-linear part.

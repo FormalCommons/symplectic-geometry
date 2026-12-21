@@ -23,6 +23,7 @@ import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Symplectic.StableMap.LinearizedOperator
 import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
 import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder.Fredholm
+import TauCeti.LinearAlgebra.Dimension.Pi
 
 /-!
 # Splittings of the vertical linearization and the node subspace of Sobolev sections
@@ -283,11 +284,8 @@ theorem finrank_quotient_sobolevDomain_le [Finite Flag] (hkp : 2 < ((k + 1 : ℕ
     Module.finrank ℝ
         (((∀ i, SobolevSection (A i) volume p (k + 1)) × E) ⧸ sobolevDomain E A p k d hkp) ≤
       Nat.card Flag * Module.finrank ℝ E' := by
-  have := Fintype.ofFinite Flag
   rw [sobolevDomain_def, (sobolevNodeDiffL E A p k d hkp).toLinearMap.quotKerEquivRange.finrank_eq]
-  refine (Submodule.finrank_le _).trans_eq ?_
-  simp only [Module.finrank_pi_fintype, Finset.sum_const, Finset.card_univ, Nat.nsmul_eq_mul,
-    Nat.card_eq_fintype_card]
+  exact (Submodule.finrank_le _).trans_eq (Module.finrank_fun_eq_nat_card_mul ℝ Flag E')
 
 end SobolevDomain
 

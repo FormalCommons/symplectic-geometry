@@ -12,7 +12,8 @@ public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Interior
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 public import SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Orientation
 import SymplecticGeometry.Geometry.Manifold.Orientation.Sign
-import TauCeti.Logic.Equiv.Fin.Rotate
+import TauCeti.LinearAlgebra.Basis.Fin
+import TauCeti.LinearAlgebra.Orientation.MoveLast
 
 /-!
 # A smooth collar and the induced boundary orientation
@@ -182,13 +183,10 @@ private theorem orientationSign_mk_normalIioOpensZero (hk : k ≠ 0)
       EuclideanSpace.single (0 : Fin 1) (1 : ℝ) := by
     simp
   have hlast : ((b.prod e).reindex finSumFinEquiv) (Fin.last n) =
-      (0, EuclideanSpace.single 0 1) := by
-    rw [Module.Basis.reindex_apply, finSumFinEquiv_symm_last]
-    exact Prod.ext (Module.Basis.prod_apply_inr_fst _ _ _)
-      ((Module.Basis.prod_apply_inr_snd _ _ _).trans he0)
-  have hcast (j : Fin n) : ((b.prod e).reindex finSumFinEquiv) j.castSucc = (b j, 0) := by
-    rw [Module.Basis.reindex_apply, finSumFinEquiv_symm_apply_castSucc]
-    exact Prod.ext (Module.Basis.prod_apply_inl_fst _ _ _) (Module.Basis.prod_apply_inl_snd _ _ _)
+      (0, EuclideanSpace.single 0 1) :=
+    (b.prod_reindex_finSumFinEquiv_last e).trans (Prod.ext rfl he0)
+  have hcast (j : Fin n) : ((b.prod e).reindex finSumFinEquiv) j.castSucc = (b j, 0) :=
+    b.prod_reindex_finSumFinEquiv_castAdd e j
   let B₀ : Module.Basis (Fin (n + 1)) ℝ (TangentSpace ((𝓡 n).prod (𝓡∂ 1)) p) :=
     (b.prod e).reindex finSumFinEquiv
   -- Its image under the derivative, and the outward-first basis of `boundaryOrientation_spec`.
@@ -196,21 +194,14 @@ private theorem orientationSign_mk_normalIioOpensZero (hk : k ≠ 0)
   have hB (i) : mfderiv ((𝓡 n).prod (𝓡∂ 1)) (𝓡∂ (n + 1)) c p (B₀ i) = B i := by
     simp only [B, Module.Basis.map_apply, ← hD, ContinuousLinearEquiv.coe_coe,
       ContinuousLinearEquiv.coe_toLinearEquiv]
-  let B' := (B.reindex (finRotate (n + 1))).unitsSMul (Function.update 1 0 (-1))
+  let B' := B.consNegLast
   have hB'0 : B' 0 =
       -mfderiv ((𝓡 n).prod (𝓡∂ 1)) (𝓡∂ (n + 1)) c p (0, EuclideanSpace.single 0 1) := by
-    have h : B' 0 = -B (Fin.last n) := by
-      simp only [B', Module.Basis.unitsSMul_apply, Function.update_self,
-        Module.Basis.reindex_apply, Fin.finRotate_symm_zero]
-      rw [Units.neg_smul, one_smul]
-    rw [h, ← hB]
+    rw [B.consNegLast_zero, ← hB]
     congr 2
   have hB'succ (j : Fin n) : B' j.succ =
       mfderiv (𝓡 n) (𝓡∂ (n + 1)) (Subtype.val : (𝓡∂ (n + 1)).boundary M → M) y (b j) := by
-    have h : B' j.succ = B j.castSucc := by
-      simp only [B', Module.Basis.unitsSMul_apply, Module.Basis.reindex_apply,
-        Fin.finRotate_symm_succ, Function.update_of_ne (Fin.succ_ne_zero j), Pi.one_apply, one_smul]
-    rw [h, ← hB, ← c.mfderiv_comp_inl hk y]
+    rw [B.consNegLast_succ, ← hB, ← c.mfderiv_comp_inl hk y]
     -- Unfold the composite with `inl` to an application of the derivative.
     change (mfderiv ((𝓡 n).prod (𝓡∂ 1)) (𝓡∂ (n + 1)) c p) (B₀ j.castSucc) =
       (mfderiv ((𝓡 n).prod (𝓡∂ 1)) (𝓡∂ (n + 1)) c p) (ContinuousLinearMap.inl ℝ _ _ (b j))
@@ -232,22 +223,16 @@ private theorem orientationSign_mk_normalIioOpensZero (hk : k ≠ 0)
     (orientationAt_normalIioOpensOrientation _).symm
   simp only [he, iff_true] at hprod
   -- Moving the last vector to the front has sign `(-1) ^ n`, and negating it one more sign.
-  have hsign : B'.orientation = -((-1 : ℝˣ) ^ n • B.orientation) := by
-    rw [Module.Basis.orientation_neg_single, ← Fin.cycleRange_last,
-      Module.Basis.orientation_reindex_cycleRange, Fin.val_last]
+  have hsign := (Orientation.neg_neg_one_pow_smul_eq_iff _ _).1 B.orientation_consNegLast.symm
   rcases Nat.even_or_odd n with hn | hn
-  · rw [hn.neg_one_pow, one_smul] at hsign
+  · simp only [hn, ↓reduceIte] at hsign
     rw [Manifold.Orientation.orientationSign_of_isOrientationReversingAt, hn.add_one.neg_one_pow]
-    rw [Manifold.Orientation.isOrientationReversingAt_iff_of_basis B₀ B hB, ho]
-    have h : B.orientation = -B'.orientation := by
-      rw [hsign, neg_neg (G := Orientation ℝ (TangentSpace (𝓡∂ (n + 1)) (c p)) (Fin (n + 1)))]
-    rw [h]
+    rw [Manifold.Orientation.isOrientationReversingAt_iff_of_basis B₀ B hB, ho, hsign]
     exact hprod.trans (hspec.trans
       (neg_inj (G := Orientation ℝ (TangentSpace (𝓡∂ (n + 1)) (c p)) (Fin (n + 1)))).symm)
-  · rw [hn.neg_one_pow, Module.Ray.neg_units_smul, one_smul,
-      neg_neg (G := Orientation ℝ (TangentSpace (𝓡∂ (n + 1)) (c p)) (Fin (n + 1)))] at hsign
+  · simp only [Nat.not_even_iff_odd.2 hn, ↓reduceIte] at hsign
     rw [Manifold.Orientation.orientationSign_of_isOrientationPreservingAt, hn.add_one.neg_one_pow]
-    rw [Manifold.Orientation.isOrientationPreservingAt_iff_of_basis B₀ B hB, ho, ← hsign]
+    rw [Manifold.Orientation.isOrientationPreservingAt_iff_of_basis B₀ B hB, ho, hsign]
     exact hprod.trans hspec
 
 /-- **The orientation sign of a smooth collar.** Orient `∂M` by the outward-first boundary
