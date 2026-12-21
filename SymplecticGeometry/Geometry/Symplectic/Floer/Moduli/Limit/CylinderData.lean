@@ -61,8 +61,11 @@ one family of parameters then carries the data of every cylinder of every trajec
   the regularity hypotheses of the parametric compactness theorem on `U × ℝ²`. The flow is smooth
   on `ℝ` times the simplex (`Floer.contDiffOn_simplexFlow`), so the data are the smooth extensions
   of `σ.J` and `σ.H` composed with a smooth map into the simplex, as in
-  `Floer.JHSimplex.exists_pos_forall_le_energy`; the vector fields then follow from Tau Ceti's
-  `TauCeti.SmoothTwoForm.IsNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt`.
+  `Floer.JHSimplex.exists_pos_forall_le_energy`. The proof for the structures adapts that of Tau
+  Ceti's `TauCeti.Floer.contDiffOn_almostComplexInChartAt_comp`, with a reparametrization that is
+  `Cᵏ` on a set instead of everywhere. The vector fields then follow from Tau Ceti's
+  `TauCeti.SmoothTwoForm.IsNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt`, applied to
+  `Floer.JHSimplex.contMDiffOn_extend_H`.
 
 ## References
 
@@ -208,25 +211,24 @@ theorem contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (hω : ω.
     (hφ : ContDiffOn ℝ (k + 1) (fun p ↦ (φ p : Fin n → ℝ)) U) (α : M) :
     ContDiffOn ℝ k (ω.hamiltonianVectorFieldInChartAt α (uncurry (σ.cylinderKt φ)))
       ((U ×ˢ univ) ×ˢ (extChartAt I α).target) := by
-  obtain ⟨H', hH'σ, hH'⟩ := σ.exists_contMDiffOn_H
   have hg : ContDiffOn ℝ (k + 1 : ℕ∞) (fun q : P × (ℝ × ℝ) ↦ simplexFlow n q.2.1 (φ q.1))
       (U ×ˢ univ) :=
     contDiffOn_simplexFlow_comp contDiff_snd.fst.contDiffOn
       ((by exact_mod_cast hφ : ContDiffOn ℝ (k + 1 : ℕ∞) _ U).comp contDiff_fst.contDiffOn
         fun _ (hq : _ ∈ U ×ˢ univ) ↦ hq.1) fun q _ ↦ (φ q.1).property
   refine hω.contDiffOn_hamiltonianVectorFieldInChartAt (fun q hq x ↦ ?_) α
-  have hK : uncurry (uncurry (σ.cylinderKt φ)) =
-      fun r : (P × (ℝ × ℝ)) × M ↦ -H' (simplexFlow n r.1.2.1 (φ r.1.1)) r.1.2.2 r.2 :=
-    funext fun r ↦ by rw [uncurry_apply_pair, uncurry_apply_pair, cylinderKt_apply, ← hH'σ]
-  have hF : ContMDiffOn (𝓘(ℝ, P × (ℝ × ℝ)).prod I) (𝓘(ℝ, (Fin n → ℝ) × ℝ).prod I) (k + 1)
-      (fun r : (P × (ℝ × ℝ)) × M ↦ ((simplexFlow n r.1.2.1 (φ r.1.1), r.1.2.2), r.2))
-      ((U ×ˢ univ) ×ˢ univ) :=
-    ((hg.prodMk contDiff_snd.snd.contDiffOn).contMDiffOn.comp contMDiff_fst.contMDiffOn
-      fun _ (hr : _ ∈ (U ×ˢ univ) ×ˢ univ) ↦ hr.1).prodMk contMDiff_snd.contMDiffOn
-  rw [hK]
-  exact (((hH'.of_le (by exact_mod_cast le_top)).comp hF fun r _ ↦
-    ⟨⟨simplexFlow_mem_orderPolytope _ (φ r.1.1).property, mem_univ _⟩, mem_univ _⟩).neg
-    ).contMDiffAt (((hU.prod isOpen_univ).prod isOpen_univ).mem_nhds ⟨hq, mem_univ _⟩)
+  have hH := σ.contMDiffOn_extend_H (I' := 𝓘(ℝ, P × (ℝ × ℝ)).prod I)
+    (s := (U ×ˢ univ) ×ˢ univ) (k := ((k + 1 : ℕ∞) : WithTop ℕ∞))
+    (g := fun r : (P × (ℝ × ℝ)) × M ↦ simplexFlow n r.1.2.1 (φ r.1.1))
+    (τ := fun r : (P × (ℝ × ℝ)) × M ↦ r.1.2.2) (by exact_mod_cast le_top)
+    (hg.contMDiffOn.comp contMDiff_fst.contMDiffOn fun _ hr ↦ hr.1)
+    (contDiff_snd.snd.contMDiff.comp contMDiff_fst).contMDiffOn contMDiff_snd.contMDiffOn
+    fun r _ ↦ simplexFlow_mem_orderPolytope _ (φ r.1.1).property
+  refine (hH.neg.congr fun r _ ↦ ?_).contMDiffAt
+    (((hU.prod isOpen_univ).prod isOpen_univ).mem_nhds ⟨hq, mem_univ _⟩)
+  rw [uncurry_apply_pair, uncurry_apply_pair, cylinderKt_apply,
+    Subtype.val_injective.extend_apply σ.H 0
+      ⟨_, simplexFlow_mem_orderPolytope r.1.2.1 (φ r.1.1).property⟩]
 
 end Regularity
 

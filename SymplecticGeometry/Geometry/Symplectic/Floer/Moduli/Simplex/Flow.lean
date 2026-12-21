@@ -27,10 +27,11 @@ The field is smooth (`Floer.contMDiff_simplexFlowField`), so by uniqueness of in
 explicit flow agrees on the simplex with Tau Ceti's maximal flow `TauCeti.flowOf`
 (`Floer.flowOf_simplexFlowField`, proved as Tau Ceti proves `TauCeti.flowOf_dilation`, by
 `TauCeti.flowOf_eq_of_isMIntegralCurve`), and it inherits from Tau Ceti's
-`TauCeti.contMDiffOn_flowOf` its joint continuity and smoothness in the time and the point
-(`Floer.continuousOn_simplexFlow`, `Floer.contDiffOn_simplexFlow`). As the time
-goes to `∞` each coordinate below `1` tends to `0`, and as it goes to `-∞` each coordinate above
-`0` tends to `1` (`Floer.tendsto_simplexFlowCoord_atTop`, `Floer.tendsto_simplexFlowCoord_atBot`).
+`TauCeti.contMDiffOn_flowOf` its joint smoothness in the time and the point
+(`Floer.contDiffOn_simplexFlow`), and so its joint continuity (`Floer.continuousOn_simplexFlow`).
+As the time goes to `∞` each coordinate below `1` tends to `0`, and as it goes to `-∞` each
+coordinate above `0` tends to `1` (`Floer.tendsto_simplexFlowCoord_atTop`,
+`Floer.tendsto_simplexFlowCoord_atBot`).
 
 ## Main definitions
 
@@ -322,17 +323,6 @@ theorem flowOf_simplexFlowField (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderP
     flowOf_eq_of_isMIntegralCurve (contMDiff_simplexFlowField n 1)
       (isMIntegralCurve_simplexFlow hx) s
 
-/-- The flow on the simplex is jointly continuous in the time and the point of the simplex. -/
-theorem continuousOn_simplexFlow (n : ℕ) :
-    ContinuousOn (fun p : ℝ × (Fin n → ℝ) ↦ simplexFlow n p.1 p.2)
-      (univ ×ˢ orderPolytope (Fin n)) := by
-  -- the maximal flow is continuous on its domain, which contains `ℝ × orderPolytope (Fin n)`
-  refine ((contMDiffOn_flowOf (n := 1) le_rfl (contMDiff_simplexFlowField n 1)).continuousOn.mono
-    fun p hp ↦ mem_flowDomain.2 ?_).congr fun p hp ↦ (flowOf_simplexFlowField p.1 hp.2).symm
-  rw [(isMIntegralCurve_simplexFlow hp.2).maximalIntegralCurveInterval_eq_univ
-    (simplexFlow_zero hp.2)]
-  exact mem_univ _
-
 /-- The flow on the simplex is jointly smooth in the time and the point of the simplex. It agrees
 there with Tau Ceti's maximal flow, which is smooth on its domain (`TauCeti.contMDiffOn_flowOf`),
 an open set that contains `ℝ` times the simplex. -/
@@ -348,6 +338,12 @@ theorem contDiffOn_simplexFlow (n : ℕ) (k : ℕ∞) :
   rw [← contMDiffOn_iff_contDiffOn, modelWithCornersSelf_prod, ← chartedSpaceSelf_prod]
   exact (h.of_le (by exact_mod_cast le_top)).congr
     fun p hp ↦ (flowOf_simplexFlowField p.1 hp.2).symm
+
+/-- The flow on the simplex is jointly continuous in the time and the point of the simplex. -/
+theorem continuousOn_simplexFlow (n : ℕ) :
+    ContinuousOn (fun p : ℝ × (Fin n → ℝ) ↦ simplexFlow n p.1 p.2)
+      (univ ×ˢ orderPolytope (Fin n)) :=
+  (contDiffOn_simplexFlow n 0).continuousOn
 
 /-- Flowing a `Cᵏ` family of points of the simplex for a `Cᵏ` family of times is `Cᵏ`. -/
 theorem contDiffOn_simplexFlow_comp {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
