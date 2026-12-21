@@ -39,7 +39,7 @@ the first coordinate `SymplecticGeometry.euclideanHalfSpaceFunctional` on it, in
 (`TauCeti.singularHomologyComplSingletonIsoOfChart`,
 `TauCeti.isZero_localHomology_halfSpace_singleton`,
 `TauCeti.isZero_singularHomology_complSingleton_of_ne` and
-`TauCeti.singularHomologyComplSingletonFinrankIso`). These ask the space to be `T₁`, which a
+`TauCeti.localHomologySingletonIso`). These ask the space to be `T₁`, which a
 manifold with boundary always is (`TauCeti.IsManifoldBoundaryPair.t1Space`), so no separation
 axiom is assumed. The boundary case follows the proof of Tau Ceti's
 `TauCeti.isZero_localHomology_singleton_of_mem_source_halfSpace_of_eq_zero`, which asks the
@@ -157,8 +157,7 @@ theorem nonempty_localHomology_iso_of_notMem (h : IsManifoldBoundaryPair Y B n) 
   -- The interior chart, read in `ULift (EuclideanSpace ℝ (Fin k))`, in the universe of `X`.
   have hd : Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin k))) = k := by
     rw [finrank_ulift, finrank_euclideanSpace_fin]
-  exact ⟨(TopPair.singularHomologyCongrDegreeIso _ R hd).symm ≪≫
-    singularHomologyComplSingletonFinrankIso R (e.transHomeomorph Homeomorph.ulift.symm) hy⟩
+  exact ⟨localHomologySingletonIso R (e.transHomeomorph Homeomorph.ulift.symm) hy hd⟩
 
 /-! ### The pair `(Y, Y ∩ {y}ᶜ)` of subsets of `X` -/
 
