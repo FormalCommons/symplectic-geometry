@@ -24,9 +24,9 @@ on `T°` of the orientation K-sheaf of `T°`, so that `orientationSheaf k T I` i
 (`SymplecticGeometry.orientationSheaf_def`).
 
 This file shows that the base change morphism `i^* j_* G ⟶ j'_* i°^* G` of the square
-(`TopCat.Sheaf.pullbackPushforwardBaseChange`) is an isomorphism
-(`SymplecticGeometry.IsNormalCoordinate.isIso_pullbackPushforwardBaseChange_app`), and so builds
-the isomorphism
+(`TopCat.Sheaf.pullbackPushforwardBaseChange`) is an isomorphism at `G`
+(`SymplecticGeometry.IsNormalCoordinate.isIso_pullbackPushforwardBaseChange_app_orientationSheaf`),
+and so builds the isomorphism
 
 `i^* (orientationSheaf k T I) ≅ j'_* i°^* G`
 
@@ -89,7 +89,7 @@ coordinate `ν` of a slice `C ⊆ T`, with `C` charted by `chartedSpace`, the ba
 `i^* j_* G ⟶ j'_* i°^* G` of the square `interiorInclusion_comp_inclusion'` is an isomorphism
 at the sheaf `G` of the orientation K-sheaf of `T°`, of which `orientationSheaf k T I` is the
 pushforward `j_* G`. -/
-theorem isIso_pullbackPushforwardBaseChange_app :
+theorem isIso_pullbackPushforwardBaseChange_app_orientationSheaf :
     letI := h.chartedSpace
     haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
     IsIso ((TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
@@ -98,12 +98,7 @@ theorem isIso_pullbackPushforwardBaseChange_app :
           (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior T) E))) := by
   let := h.chartedSpace
   have := ChartedSpace.locallyCompactSpace E (I.interior T)
-  have hfin : (ObjectProperty.singleton (ModuleCat.of k k)).isoClosure ≤
-      fun M : ModuleCat.{w} k ↦ Module.Finite k M := by
-    rintro M ⟨N, hN, ⟨e⟩⟩
-    rw [ObjectProperty.singleton_iff] at hN
-    subst hN
-    exact Module.Finite.equiv e.symm.toLinearEquiv
+  have hfin := ModuleCat.isoClosure_singleton_le_finite (ModuleCat.of k k)
   have hF := isLocallyConstantIn_pullback_orientationSheaf k I C
   rw [orientationSheaf_def] at hF
   refine Sheaf.IsLocallyConstantIn.isIso_of_dense (hF.mono hfin)
@@ -132,11 +127,12 @@ def pullbackOrientationSheafIso :
   haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
   (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).mapIso
       (eqToIso (orientationSheaf_def k T I)) ≪≫
-    @asIso _ _ _ _ _ (h.isIso_pullbackPushforwardBaseChange_app k)
+    @asIso _ _ _ _ _ (h.isIso_pullbackPushforwardBaseChange_app_orientationSheaf k)
 
 /-- The isomorphism `pullbackOrientationSheafIso` is the identification of `orientationSheaf k T I`
 with `j_* G`, followed by the base change morphism of the square
 `interiorInclusion_comp_inclusion'`. -/
+@[simp]
 theorem pullbackOrientationSheafIso_hom :
     letI := h.chartedSpace
     haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
@@ -156,6 +152,7 @@ theorem pullbackOrientationSheafIso_hom :
 identification of `orientationSheaf k T I` with `j_* G`, then `TopCat.Sheaf.stalkPullbackIso`
 for `i`, then the comparison map `TopCat.Presheaf.stalkPushforward` for `j`. Both sides go from
 the stalk of `i^* (orientationSheaf k T I)` at `x` to the stalk of `G` at `x`. -/
+@[reassoc]
 theorem stalkFunctor_map_pullbackOrientationSheafIso_hom
     (x : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace) :
     letI := h.chartedSpace
