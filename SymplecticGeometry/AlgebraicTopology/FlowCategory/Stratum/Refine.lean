@@ -167,13 +167,7 @@ that the statement can be used where it is only equal to `s.factor i`. -/
 theorem exists_le_factors_eq_of_m_eq_one (s : Stratum t) (hm : s.m = 1) (i : Fin s.m)
     {u' : Triple P} (e : s.factor i = u') (s' : Stratum u') :
     ∃ r ≤ s, r.factors = s'.factors := by
-  have hs : s.factors = [u'] := by
-    refine List.ext_getElem (by simp [hm]) fun n h₁ h₂ ↦ ?_
-    rw [List.length_singleton] at h₂
-    rw [getElem_factors, ← e, List.getElem_singleton]
-    congr
-    have := i.isLt
-    omega
+  have hs : s.factors = [u'] := e ▸ s.factors_eq_singleton_of_m_eq_one hm i
   exact ⟨singleFactorEmbedding hs s', singleFactorEmbedding_le hs s',
     factors_singleFactorEmbedding hs s'⟩
 

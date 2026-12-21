@@ -89,9 +89,9 @@ theorem projective_totalObj_X (s : Stratum t)
     Projective ((W.totalObj s).X n) := by
   induction s using Stratum.induction_on_factors generalizing n with
   | one s hm =>
-    obtain ⟨u, e⟩ := List.length_eq_one_iff.1 (s.length_factors.trans hm)
+    have e := s.factors_eq_singleton_of_m_eq_one hm ⟨0, by omega⟩
     exact Projective.of_iso ((HomologicalComplex.eval _ _ n).mapIso
-      (W.totalObjIsoOfFactorsEqSingleton e)).symm (hproj u (by simp [e]) n)
+      (W.totalObjIsoOfFactorsEqSingleton e)).symm (hproj _ (by simp [e]) n)
   | prod h s₁ s₂ _ ih₁ ih₂ =>
     simp only [Stratum.factors_prod, List.mem_append] at hproj
     have := ih₁ fun t' ht' ↦ hproj t' (Or.inl ht')
@@ -115,11 +115,11 @@ private theorem monoWithCokernel_stratumLatchingMap_f (r : Stratum t) (s : W.str
     (isProjective _).monoWithCokernel ((W.stratumLatchingMap IsZero s).f n) := by
   induction r using Stratum.induction_on_factors generalizing n with
   | one r hm =>
-    obtain ⟨u, e⟩ := List.length_eq_one_iff.1 (r.length_factors.trans hm)
+    have e := r.factors_eq_singleton_of_m_eq_one hm ⟨0, by omega⟩
     subst hs
     exact ((isProjective _).monoWithCokernel.arrow_iso_iff
       ((HomologicalComplex.eval _ _ n).mapArrow.mapIso
-        (W.stratumLatchingMapArrowIsoBoundaryInclusion IsZero e).symm)).1 (hW u (by simp [e]) n)
+        (W.stratumLatchingMapArrowIsoBoundaryInclusion IsZero e).symm)).1 (hW _ (by simp [e]) n)
   | prod h s₁ s₂ _ ih₁ ih₂ =>
     obtain ⟨h₁, h₂⟩ := (prod_mem_strata_iff h).1 (hs ▸ s.prop)
     obtain rfl : strataProdMk h ⟨s₁, h₁⟩ ⟨s₂, h₂⟩ = s := Subtype.ext hs.symm
