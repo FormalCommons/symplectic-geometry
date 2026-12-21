@@ -307,6 +307,18 @@ theorem relativeBoundary_comp_relativeBoundary (M L : PreAbstractSimplicialCompl
     (supportedOn K R M n).subtype))
     (LinearMap.congr_fun (boundaryOn_comp_boundaryOn (K := K) (R := R) M n) x)
 
+omit [LinearOrder ι] in
+/-- The class of a chain supported on `M`, moved to an equal degree by `LinearEquiv.cast`, is the
+class of the moved chain. -/
+theorem cast_relativeOrderedSimplicialChain_mk {M L : PreAbstractSimplicialComplex ι} {n m : ℕ}
+    (h : n = m) (x : supportedOn K R M n) :
+    LinearEquiv.cast (R := R) (M := RelativeOrderedSimplicialChain K R M L) h
+        (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk ⟨LinearEquiv.cast (R := R) (M := OrderedSimplicialChain K R) h x,
+        by subst h; exact x.property⟩ := by
+  subst h
+  rfl
+
 end Boundary
 
 section SimplicialMap
