@@ -44,9 +44,10 @@ coordinates of negative weight.
 * `TauCeti.MorseChart.cellFrameEquiv`: the linear equivalence `c ↦ N⁻¹(√ε • c)`, `N` being the
   negative normalized coordinates, with `TauCeti.MorseChart.map_cellFrameEquiv_orientation`: it
   maps every orientation as `N⁻¹` does.
-* `TauCeti.MorseChart.map_piLpCongrLeft_trans_cellFrameEquiv_eq_units_smul`: for index `m + 1`,
-  the equivalence read on `ℝᵐ⁺¹` carries the standard orientation to `u • op` when the negative
-  normalized coordinates carry `op` to `u` times the standard orientation.
+* `TauCeti.MorseChart.map_piLpCongrLeft_trans_cellFrameEquiv_eq_units_smul`: the equivalence
+  read on `ℝᵏ`, for any `k` equal to the index of `p`, carries the standard orientation to
+  `u • op` when the negative normalized coordinates carry `op` to `u` times the standard
+  orientation.
 * `TauCeti.IsAdaptedPseudoGradient.mfderiv_morseCellMap_eq_unstableFrame`: the differential of
   the cell on `ℝᵏ`, for any `k` equal to the index of `p`, at `w` with `‖w‖ ≤ 1` is the unstable
   frame at the image of `w` after `TauCeti.MorseChart.cellFrameEquiv`, once `ℝᵏ` is read as
@@ -105,13 +106,13 @@ theorem map_cellFrameEquiv_orientation {ε : ℝ} (hε : 0 < ε)
 
 omit [FiniteDimensional ℝ E] in
 /-- **The cell's orientation in a given orientation of the negative coordinates.** For a Morse
-chart `φ` of index `m + 1` and `ε > 0`, the equivalence `c ↦ N⁻¹(√ε • c)`, read on `ℝᵐ⁺¹` through
-the reindexing `Fin (m + 1) ≃ Fin (index p)`, carries the standard orientation of `ℝᵐ⁺¹` to
+chart `φ`, `k` equal to the index of `p` and `ε > 0`, the equivalence `c ↦ N⁻¹(√ε • c)`, read on
+`ℝᵏ` through the reindexing `Fin k ≃ Fin (index p)`, carries the standard orientation of `ℝᵏ` to
 `u • op` whenever the negative normalized coordinates `N` carry `op` to `u` times the standard
 orientation of `ℝ^(index p)`. -/
 theorem map_piLpCongrLeft_trans_cellFrameEquiv_eq_units_smul
     (op : Orientation ℝ ({i // φ.weight i < 0} → ℝ) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)))
-    {m : ℕ} (hkp : manifoldMorseIndex 𝓘(ℝ, E) f p = m + 1) {u : ℤˣ}
+    {k : ℕ} (hkp : manifoldMorseIndex 𝓘(ℝ, E) f p = k) {u : ℤˣ}
     (hu : Orientation.map _ φ.negativeNormalizedCoord op =
       Units.map (Int.castRingHom ℝ).toMonoidHom u •
         (EuclideanSpace.basisFun (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) ℝ).toBasis.orientation)
@@ -119,9 +120,9 @@ theorem map_piLpCongrLeft_trans_cellFrameEquiv_eq_units_smul
     Orientation.map _ ((LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
         (finCongr hkp.symm)).toLinearEquiv.trans (φ.cellFrameEquiv hε))
         (Orientation.reindex ℝ _ (finCongr hkp.symm)
-          (EuclideanSpace.basisFun (Fin (m + 1)) ℝ).toBasis.orientation) =
+          (EuclideanSpace.basisFun (Fin k) ℝ).toBasis.orientation) =
       Units.map (Int.castRingHom ℝ).toMonoidHom u • op := by
-  have hb : ((EuclideanSpace.basisFun (Fin (m + 1)) ℝ).toBasis.reindex (finCongr hkp.symm)).map
+  have hb : ((EuclideanSpace.basisFun (Fin k) ℝ).toBasis.reindex (finCongr hkp.symm)).map
       (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (finCongr hkp.symm)).toLinearEquiv =
         (EuclideanSpace.basisFun (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) ℝ).toBasis :=
     Module.Basis.eq_of_apply_eq fun i ↦ by simp
