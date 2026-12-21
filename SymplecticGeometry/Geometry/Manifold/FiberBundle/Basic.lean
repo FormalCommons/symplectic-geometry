@@ -55,8 +55,6 @@ normed space fibre, packages the identification with the total space as a diffeo
 * `TauCeti.ManifoldTotalSpace.exists_contMDiffOn_section`: over a neighbourhood of every point of
   the base there is a `C^n` local section, the inverse of a trivialization at a constant fibre
   coordinate.
-* `TauCeti.ManifoldTotalSpace.mfderiv_proj_mfderiv_section_apply`: the derivative of a section is
-  a right inverse of the derivative of the projection.
 * `TauCeti.ManifoldTotalSpace.mpullback_mpullback_proj_apply`: a section pulls `π^* a` back to
   `a`.
 * `TauCeti.ManifoldTotalSpace.mpullback_add_mpullback_proj_apply`: the pull-back of `α + π^* a`
@@ -152,16 +150,6 @@ inverse of the projection: `π ∘ τ = id`. -/
 theorem proj_comp_homeomorph_mk (τ : ∀ b, E b) :
     proj F E ∘ (fun b ↦ homeomorph F E ⟨b, τ b⟩) = id :=
   funext fun b ↦ by simp
-
-/-- A section `τ` of a fibre bundle, differentiable at `x` as a map into the charted total space, is
-a right inverse of the projection to first order at `x`: `dπ (dτ v) = v`. -/
-theorem mfderiv_proj_mfderiv_section_apply {τ : ∀ b, E b} {x : B}
-    (hτ : MDifferentiableAt IB (IB.prod IF) (fun b ↦ homeomorph F E ⟨b, τ b⟩) x)
-    (v : TangentSpace IB x) :
-    mfderiv (IB.prod IF) IB (proj F E) (homeomorph F E ⟨x, τ x⟩)
-        (mfderiv IB (IB.prod IF) (fun b ↦ homeomorph F E ⟨b, τ b⟩) x v) = v := by
-  rw [← mfderiv_comp_apply x (mdifferentiableAt_proj _) hτ, proj_comp_homeomorph_mk, mfderiv_id,
-    ContinuousLinearMap.id_apply]
 
 variable (n F E IB IF) in
 /-- **Local sections of a fibre bundle.** Over an open neighbourhood of every point of the base

@@ -209,7 +209,7 @@ theorem tendsto_zero_of_apply_flow_eq (hf : Continuous f)
     (hw : Tendsto w l (𝓝 y)) {σ : ι → ℝ} (hσ : ∀ i, f (φ (σ i) (w i)) = f y) :
     Tendsto σ l (𝓝 0) := by
   have hfw (t : ℝ) : Tendsto (fun i ↦ f (φ t (w i))) l (𝓝 (f (φ t y))) :=
-    ((hf.comp (φ.continuous continuous_const continuous_id)).tendsto y).comp hw
+    ((hf.comp (φ.continuous_toFun _)).tendsto y).comp hw
   -- For `t ≠ 0`, the orbit of `w i` is eventually on the same side of the level at the time `t` as
   -- the orbit of `y`; since `f` decreases along the orbits, it crosses the level between `0`
   -- and `t`.
@@ -233,7 +233,7 @@ theorem tendsto_flow_of_tendsto_flow (hf : Continuous f)
     (hw : Tendsto (fun i ↦ φ (s i) (w i)) l (𝓝 y)) (hτ : ∀ i, f (φ (τ i) (w i)) = c) :
     Tendsto (fun i ↦ φ (τ i) (w i)) l (𝓝 (φ σ y)) := by
   have hv : Tendsto (fun i ↦ φ σ (φ (s i) (w i))) l (𝓝 (φ σ y)) :=
-    ((φ.continuous continuous_const continuous_id).tendsto y).comp hw
+    ((φ.continuous_toFun _).tendsto y).comp hw
   have hy' := strictAnti_apply_flow_of_strictAnti hy σ
   have hshift (i : ι) : φ (τ i - s i - σ) (φ σ (φ (s i) (w i))) = φ (τ i) (w i) := by
     simp only [← map_add]
