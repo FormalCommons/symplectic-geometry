@@ -19,7 +19,7 @@ import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 import TauCeti.Topology.Sheaves.KSheaf.ToPresheaf
 
 /-!
-# The cross product with the orientation line along the zero section, on compact sets
+# The cross product with the orientation line along the zero section
 
 Let `k` be a commutative ring, `F` a finite-dimensional real normed space of dimension `b`, with
 integral orientation line `o_F`, and `L = k ⊗ o_F`. Let `Y` be a space and
@@ -55,10 +55,28 @@ that is an isomorphism at every singleton is an isomorphism
 (`TopCat.KPresheaf.IsKSheaf.isIso_of_forall_isIso_app_singleton`), so the morphism is an
 isomorphism of K-presheaves (`SymplecticGeometry.isIso_orientationLineCrossKPresheafHom`).
 
+As an isomorphism of K-sheaves (`SymplecticGeometry.orientationLineCrossKSheafIso`), it gives one
+of sheaves of `k`-modules on `Y` (`SymplecticGeometry.orientationLineCrossSheafIso`), between the
+twist `Hom_k(L, z^* P)` of the sheaf pullback of the sheaf `P` of the local homology K-sheaf of
+`F × Y` (`SymplecticGeometry.prodOrientationKSheaf`) and the sheaf of the orientation K-sheaf of
+`Y`. It goes through `TopCat.Sheaf.sheafEquivKSheafInversePullbackIso`, which identifies `z^* P`
+with the sheaf of the K-sheaf pullback, and `TopCat.KSheaf.sheafComposeIso`, which identifies the
+twist of the sheaf of a K-sheaf with the sheaf of the twisted K-sheaf. On stalks at `y`, read as
+`Hom_k(L, H_(b+a)(F × Y, F × Y ∖ {(0, y)}; k))` and `Hₐ(Y, Y ∖ {y}; k)`, its map cancels the free
+rank-one factor `L` (`Module.Invertible.linearMapEquivOfEquivTensor`) from the pointwise cross
+product `SymplecticGeometry.orientationLineCrossEquiv`
+(`SymplecticGeometry.orientationLineCrossSheafIso_stalk`).
+
 ## Main definitions
 
 * `SymplecticGeometry.orientationLineCrossKPresheafHom`: the cross product with the orientation
   line of `F`, as a morphism of K-presheaves on `Y`.
+* `SymplecticGeometry.prodOrientationKSheaf`: the local homology K-sheaf of `F × Y` in degree
+  `b + a`.
+* `SymplecticGeometry.orientationLineCrossKSheafIso`: the cross product as an isomorphism of
+  K-sheaves.
+* `SymplecticGeometry.orientationLineCrossSheafIso`: the isomorphism of sheaves
+  `Hom_k(L, z^* P) ≅` the sheaf of the orientation K-sheaf of `Y`.
 
 ## Main results
 
@@ -67,6 +85,9 @@ isomorphism of K-presheaves (`SymplecticGeometry.isIso_orientationLineCrossKPres
   is `SymplecticGeometry.orientationLineCross`.
 * `SymplecticGeometry.isIso_orientationLineCrossKPresheafHom`: for a Hausdorff space modelled on a
   finite-dimensional real normed space, it is an isomorphism of K-presheaves.
+* `SymplecticGeometry.orientationLineCrossSheafIso_stalk_apply` and
+  `SymplecticGeometry.orientationLineCrossSheafIso_stalk`: the stalk lemma of the isomorphism of
+  sheaves.
 
 ## References
 

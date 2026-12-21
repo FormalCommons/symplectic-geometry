@@ -55,6 +55,9 @@ This is the analogue, for injective maps, of the comparison for open embeddings
   followed by the morphism of sheaves that a morphism of K-sheaves `f^* G ⟶ H` gives, as
   `TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict` does for
   open embeddings.
+* `TopCat.Sheaf.stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_stalkIso_hom`:
+  on stalks at `x`, read through `TopCat.Sheaf.stalkPullbackIso` and `TopCat.KSheaf.stalkIso`,
+  the component of the isomorphism at `G` is the map of `G` along `f({x}) = {f x}`.
 
 ## References
 
