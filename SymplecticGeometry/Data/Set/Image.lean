@@ -18,6 +18,8 @@ Supplements to `Mathlib/Data/Set/Image.lean`.
   `range (f ∘ c) = range f ∩ t`.
 * `Set.image_inter_image_eq_prod_singleton`: if `e (f s) = (g s, b)` whenever `f s ∈ S`, then
   `e` maps `S ∩ f '' J` onto `(g '' (J ∩ f ⁻¹' S)) ×ˢ {b}`.
+* `Set.image_inter_inter_eq_image_inter_inter`: if `f x ∈ v ↔ x ∈ t` for `x ∈ u`, then
+  `f '' (s ∩ t ∩ u) = f '' (s ∩ u) ∩ v`.
 -/
 
 public section
@@ -37,6 +39,17 @@ theorem image_inter_image_eq_prod_singleton {X N A B : Type*} {e : X → A × B}
     e '' (S ∩ f '' J) = (g '' (J ∩ f ⁻¹' S)) ×ˢ {b} := by
   rw [inter_comm, ← image_inter_preimage, image_image, prod_singleton, image_image]
   exact image_congr fun s hs => hg s hs.2
+
+/-- If, on `u`, the map `f` sends a point into `v` exactly when the point lies in `t`, then the
+image of the points of `s ∩ u` in `t` is the part in `v` of the image of `s ∩ u`. -/
+theorem image_inter_inter_eq_image_inter_inter {α β : Type*} {f : α → β} {s t u : Set α}
+    {v : Set β} (h : ∀ x ∈ u, f x ∈ v ↔ x ∈ t) : f '' (s ∩ t ∩ u) = f '' (s ∩ u) ∩ v := by
+  ext y
+  constructor
+  · rintro ⟨x, ⟨⟨hs, ht⟩, hu⟩, rfl⟩
+    exact ⟨⟨x, ⟨hs, hu⟩, rfl⟩, (h x hu).2 ht⟩
+  · rintro ⟨⟨x, ⟨hs, hu⟩, rfl⟩, hv⟩
+    exact ⟨x, ⟨⟨hs, (h x hu).1 hv⟩, hu⟩, rfl⟩
 
 end Set
 

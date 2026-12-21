@@ -335,6 +335,14 @@ theorem pieceChains_mono {I J : Set ℝ} (hIJ : I ⊆ J) :
     ⟨pieceChains_mono hIJ k hx.1, hIJ hx.2.1, hx.2.2.1, hx.2.2.2⟩
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- A chain with parameters in `I` whose parameters all lie in `J` is a chain with parameters
+in `J`. -/
+theorem mem_pieceChains_of_forall_mem {I J : Set ℝ} {k : ℕ}
+    {x : M × (Fin k → ℝ) × (Fin k → M × M)} (hx : x ∈ D.pieceChains P I k)
+    (hJ : ∀ j, x.2.1 j ∈ J) : x ∈ D.pieceChains P J k :=
+  D.mem_pieceChains_iff.2 fun j ↦ ⟨hJ j, (D.mem_pieceChains_iff.1 hx j).2⟩
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
 /-- **A chain is determined by its first point, its parameters and some of its exit points** if
 each piece is: let `R j s` be a relation between exit points of box `j` for the parameter `s`
 such that two pieces of box `j` in the same piece set `P j x₀ τ p s`, with `s ∈ I`, that have the
@@ -786,6 +794,17 @@ theorem paramChains_update_ρ₀ {I : Set ℝ} {j : ℕ} (ρ : ℝ) :
     rw [mem_pieceChains_succ, mem_pieceChains_succ,
       boxPieces_update_ρ₀_of_ne (D := D) (by omega : k ≠ j)]
     exact and_congr (Set.ext_iff.1 (paramChains_update_ρ₀ ρ (k := k) (by omega)) _) Iff.rfl
+
+/-- The chains through the first `k` boxes do not depend on the entrance discs `Γ i` of a box
+`i ≥ k`: replacing them leaves `BoxChainData.paramChains` unchanged. -/
+theorem paramChains_update_of_le {I : Set ℝ} {i : ℕ}
+    (Γᵢ : M → (Fin i → ℝ) → (Fin i → M × M) → ℝ → (D.B i).unstable → (D.B i).stable) :
+    ∀ {k : ℕ}, k ≤ i → D.paramChains (Function.update Γ i Γᵢ) I k = D.paramChains Γ I k
+  | 0, _ => rfl
+  | k + 1, hk => by
+    ext x
+    rw [mem_pieceChains_succ, mem_pieceChains_succ, Function.update_of_ne (by omega : k ≠ i)]
+    exact and_congr (Set.ext_iff.1 (paramChains_update_of_le Γᵢ (k := k) (by omega)) _) Iff.rfl
 
 variable (Γ) in
 /-- The chains with box parameters in `I` along the entrance discs `Γ`, closed off at their last
