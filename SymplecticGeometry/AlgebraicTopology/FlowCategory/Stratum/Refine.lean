@@ -180,13 +180,14 @@ induction on the number of factors can change the stratum. -/
 private theorem exists_le_factors_eq_aux (s : Stratum t) (i : Fin s.m) {u' : Triple P}
     (e : s.factor i = u') (s' : Stratum u') :
     ∃ r ≤ s, r.factors = s.factors.take i ++ s'.factors ++ s.factors.drop (i + 1) := by
-  obtain ⟨M, hM⟩ : ∃ M, s.m = M := ⟨_, rfl⟩
-  induction M using Nat.strong_induction_on generalizing t with
-  | _ M ih =>
-  rcases Nat.lt_or_ge 1 M with hm | hm
-  · obtain ⟨t₁, t₂, h, s₁, s₂, hm₁, rfl⟩ :=
-      s.exists_prod_eq_of_lt ⟨1, by omega⟩ Nat.one_pos (hM ▸ hm)
-    dsimp only at hm₁
+  induction s using induction_on_factors with
+  | one s hm =>
+    obtain ⟨r, hr, hr'⟩ := s.exists_le_factors_eq_of_m_eq_one hm i e s'
+    refine ⟨r, hr, ?_⟩
+    have hi : (i : ℕ) = 0 := by have := i.isLt; omega
+    rw [hr', hi, List.take_zero, List.drop_eq_nil_of_le (by simp [hm])]
+    simp
+  | prod h s₁ s₂ hm₁ _ ih =>
     have hl₁ : s₁.factors.length = 1 := by simp [hm₁]
     rw [factors_prod, List.take_append, List.drop_append, hl₁]
     rcases Nat.lt_or_ge (i : ℕ) s₁.m with hi | hi
@@ -196,18 +197,12 @@ private theorem exists_le_factors_eq_aux (s : Stratum t) (i : Fin s.m) {u' : Tri
       have hi0 : (i : ℕ) = 0 := by omega
       simp [factors_prod, hr', hi0, ← List.length_eq_zero_iff, hl₁]
     · rw [factor_prod_of_ge h s₁ s₂ i hi] at e
-      obtain ⟨r, hr, hr'⟩ := ih s₂.m (by simp at hM; omega) s₂ _ e rfl
+      obtain ⟨r, hr, hr'⟩ := ih _ e
       refine ⟨prod h s₁ r, prod_le_prod h le_rfl hr, ?_⟩
       rw [factors_prod, hr', List.take_of_length_le (l := s₁.factors) (by rw [hl₁]; omega),
         List.drop_eq_nil_of_le (as := s₁.factors) (by rw [hl₁]; omega)]
       simp only [List.nil_append, List.append_assoc]
       rw [hm₁, show (i : ℕ) - 1 + 1 = i + 1 - 1 by omega]
-  · have hm₁ : s.m = 1 := by have := s.one_le_m; omega
-    obtain ⟨r, hr, hr'⟩ := s.exists_le_factors_eq_of_m_eq_one hm₁ i e s'
-    refine ⟨r, hr, ?_⟩
-    have hi : (i : ℕ) = 0 := by have := i.isLt; omega
-    rw [hr', hi, List.take_zero, List.drop_eq_nil_of_le (by simp [hm₁])]
-    simp
 
 /-- Refining a stratum `s` of `t` at its factor `i` by a stratum `s'` of that factor: there is a
 stratum of `t` below `s` whose factors are those of `s` before the factor `i`, then those of

@@ -514,9 +514,10 @@ of their own, so that `Compactness.lean` holds only the statements of
   `energy = a q - a p + ∫ curvature`, with the curvature of
   $K=H_{\ell(s)}dt$ equal to $\partial_s(H_{\ell(s)})$ and bounded by
   $c(\sigma)$ since `simplexFlowField` has $\int|\dot\ell_j|\,ds\le1$ in
-  each coordinate along a flow line. Uses Tau Ceti's
-  `IsNondegenerate.integral_floerEnergyDensity_eq_cylinderAction_sub_sub_integral`
-  (`Floer/CylinderAction.lean`) on each cylinder, and the gluing of cap
+  each coordinate along a flow line. Uses the one-cylinder identity at
+  disc classes,
+  `DiscCappedOrbit.integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist`
+  (`Limit/CylinderEnergy.lean`), on each cylinder, and the gluing of cap
   classes along a cylinder of `Floer/CylinderAction/CapClass.lean` for the
   disc classes along the chain.
 - `Limit/Bubbling.lean`: the sphere trees of the limit, for any closed

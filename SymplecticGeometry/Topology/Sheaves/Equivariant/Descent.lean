@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 public import Mathlib.Algebra.Category.ModuleCat.Limits
 public import SymplecticGeometry.Topology.Sheaves.Equivariant
+import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!
 # Descent of a sheaf along a quotient by a group action
@@ -234,13 +235,9 @@ isomorphism onto the invariant sections. -/
 noncomputable def invariantPushforwardPullbackIso (hopen : IsOpenMap p)
     (hsurj : Function.Surjective p) (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z) :
     F' ≅ (pullbackTrivial F' p hp).invariantPushforward p hp :=
-  have (V : (Opens Y')ᵒᵖ) : IsIso ((toInvariantPushforwardPullback F' p hp).hom.app V) :=
-    (ConcreteCategory.isIso_iff_bijective _).2
-      (toInvariantPushforwardPullback_hom_app_bijective F' p hp hopen hsurj horb V.unop)
-  have : IsIso ((sheafToPresheaf _ _).map (toInvariantPushforwardPullback F' p hp)) :=
-    NatIso.isIso_of_isIso_app (toInvariantPushforwardPullback F' p hp).hom
   have : IsIso (toInvariantPushforwardPullback F' p hp) :=
-    isIso_of_fully_faithful (sheafToPresheaf _ _) _
+    Sheaf.isIso_of_bijective_app _ fun V ↦
+      toInvariantPushforwardPullback_hom_app_bijective F' p hp hopen hsurj horb V.unop
   asIso (toInvariantPushforwardPullback F' p hp)
 
 /-- The forward map of `invariantPushforwardPullbackIso` is `toInvariantPushforwardPullback`. -/

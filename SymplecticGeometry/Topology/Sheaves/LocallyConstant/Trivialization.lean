@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Basic
 public import TauCeti.Topology.Sheaves.LocallyConstant.Basic
+import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!
 # Trivializing a sheaf of modules by a global section
@@ -168,12 +169,8 @@ theorem bijective_locallyConstantSMulHom_hom_app
 isomorphism from the sheaf of locally constant `k`-valued functions onto `F`. -/
 theorem isIso_locallyConstantSMulHom
     (hs : ∀ x : X, Function.Bijective fun c : k ↦ c • F.presheaf.germ ⊤ x _root_.trivial s) :
-    IsIso (F.locallyConstantSMulHom s) := by
-  have (U : (Opens X)ᵒᵖ) : IsIso ((F.locallyConstantSMulHom s).hom.app U) :=
-    (ConcreteCategory.isIso_iff_bijective _).2 (bijective_locallyConstantSMulHom_hom_app hs U.unop)
-  have : IsIso ((Sheaf.forget _ X).map (F.locallyConstantSMulHom s)) :=
-    NatIso.isIso_of_isIso_app (F.locallyConstantSMulHom s).hom
-  exact isIso_of_fully_faithful (Sheaf.forget _ X) _
+    IsIso (F.locallyConstantSMulHom s) :=
+  Sheaf.isIso_of_bijective_app _ fun U ↦ bijective_locallyConstantSMulHom_hom_app hs U.unop
 
 /-- A sheaf of `k`-modules with a global section `s` that freely generates every stalk is
 isomorphic to the sheaf of locally constant `k`-valued functions, by `f ↦ f • s|_U`. -/

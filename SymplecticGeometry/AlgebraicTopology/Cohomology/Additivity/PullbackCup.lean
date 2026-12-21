@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Cohomology.Additivity.Relative
 public import TauCeti.AlgebraicTopology.Cohomology.Cup.Pullback
+public import SymplecticGeometry.Topology.Category.TopPair
 import TauCeti.AlgebraicTopology.Cohomology.Additivity.Basic
 import SymplecticGeometry.Topology.Homeomorph.Sigma
 
@@ -70,17 +71,19 @@ def isColimitCofanPreimagePairIUnion {ι : Type w} {V : ι → Set Y} (hV : ∀ 
     (hd : Pairwise (Disjoint on V)) {W : Set Y} (hVW : ∀ i, V i ⊆ W) (hW : W ⊆ ⋃ i, V i) :
     IsColimit (Cofan.mk (TopPair.ofInclusion
         (inter_subset_left : π ⁻¹' W ∩ Z ⊆ π ⁻¹' W))
-      fun i ↦ TopPair.ofInclusionMap (inter_subset_left : π ⁻¹' V i ∩ Z ⊆ π ⁻¹' V i)
-        inter_subset_left (ContinuousMap.inclusion (preimage_mono (hVW i)))
-        fun _ hx ↦ ⟨hVW i hx.1, hx.2⟩) := by
+      fun i ↦ TopPair.ofInclusionInclusion (inter_subset_left : π ⁻¹' V i ∩ Z ⊆ π ⁻¹' V i)
+        inter_subset_left (inter_subset_inter_left _ (preimage_mono (hVW i)))
+        (preimage_mono (hVW i))) := by
   refine TopPair.isColimitCofanOfIsHomeomorph _ ?_ fun y ↦ ?_
   · refine (congrArg IsHomeomorph (funext fun x : Σ i, ↥(π ⁻¹' V i) ↦
-      TopPair.ofInclusionMap_fst_apply _ _ x.2)).mpr ?_
+      Subtype.ext ((TopPair.ofInclusionInclusion_fst_apply _ _ _ _ x.2).trans
+        (coe_inclusion (preimage_mono (hVW x.1)) x.2).symm))).mpr ?_
     exact isHomeomorph_sigma_inclusion (fun i ↦ (hV i).preimage π.hom.continuous)
       (fun _ _ hij ↦ (hd hij).preimage π) (fun i ↦ preimage_mono (hVW i))
       ((preimage_mono hW).trans (preimage_iUnion (f := π)).subset)
   · obtain ⟨i, hi⟩ := mem_iUnion.1 (hW y.property.1)
-    exact ⟨i, ⟨y.val, hi, y.property.2⟩, TopPair.ofInclusionMap_fst_apply _ _ _⟩
+    exact ⟨i, ⟨y.val, hi, y.property.2⟩,
+      Subtype.ext (TopPair.ofInclusionInclusion_fst_apply _ _ _ _ _)⟩
 
 /-- **Vanishing of relative homology over disjoint open sets.** For a map `π : X ⟶ Y`, `Z ⊆ X`
 and pairwise disjoint open subsets `V i` of `Y`, indexed by any type, if the relative homology of
@@ -129,7 +132,10 @@ private theorem bijective_pullbackCupRestrict_iUnion_aux {ι : Type w} {V : ι �
       (hA'.conePointUniqueUpToIso hB).hom := hB.hom_ext fun i ↦ by
     rw [IsLimit.conePointUniqueUpToIso_hom_comp]
     ext a
-    exact (pullbackCupRestrict_naturality π Z M (le_iSup s i.as) h u a).symm
+    have hn := pullbackCupRestrict_naturality π Z M (le_iSup s i.as) h u a
+    rw [← TopPair.ofInclusionInclusion_def _ _
+      (inter_subset_inter_left _ (preimage_mono (le_iSup s i.as)))] at hn
+    exact hn.symm
   have : IsIso (ModuleCat.ofHom (pullbackCupRestrict π Z M (⨆ i, s i : Opens Y) n p m h u)) := by
     rw [he]
     infer_instance
