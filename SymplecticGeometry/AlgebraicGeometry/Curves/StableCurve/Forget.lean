@@ -215,6 +215,9 @@ of `C` is contracted (`TreeCurve.not_isContractedBy_of_surjective`).
   marks with pairwise distinct projections onto it;
   `TreeCurve.exists_not_isContractedBy_and_not_exists_injective_pointToward`:
   with fewer labels the criterion fails.
+* `SymplecticGeometry.StableCurve.TreeCurve.isContractedBy_of_forall_pointToward_ne`: when at
+  least three labels remain, a component `u' ≠ v` is contracted when no remaining mark projects
+  onto `v` at the flag point toward `u'`.
 * `SymplecticGeometry.StableCurve.TreeCurve.stabilizeAux_of_isStable`,
   `SymplecticGeometry.StableCurve.TreeCurve.stabilize_of_isStable`,
   `SymplecticGeometry.StableCurve.TreeCurve.stabilize_stabilizeMap_of_isStable`: the
@@ -1242,6 +1245,18 @@ theorem isContractedBy_iff_not_exists_injective_pointToward [Fintype L']
   obtain ⟨w, hw⟩ := (not_isContractedBy_iff e).1 hc
   obtain ⟨q, hq⟩ := exists_embedding_injective_pointToward (C.isStable_forget e h) w
   exact ⟨q, by simpa only [pointToward_forget_of_contraction_mk_eq e hw] using hq⟩
+
+/-- **A component beyond every remaining mark is contracted.** Let at least three labels remain,
+and let `u' ≠ v` be components such that no remaining mark projects onto `v` at the flag point
+toward `u'`. Then `u'` is contracted, since every remaining mark projects onto `u'` at its flag
+point toward `v`. -/
+theorem isContractedBy_of_forall_pointToward_ne [Fintype L'] (h : 3 ≤ Fintype.card L')
+    {u' v : C.V} (hu' : u' ≠ v) (hl : ∀ l, C.pointToward v (e l) ≠ C.flagPointToward v u') :
+    C.IsContractedBy e u' := by
+  rw [isContractedBy_iff_not_exists_injective_pointToward e h]
+  rintro ⟨q, hq⟩
+  have hk k := pointToward_eq_flagPointToward_of_pointToward_ne hu'.symm (hl (q k))
+  exact absurd (hq ((hk 0).trans (hk 1).symm)) (by decide)
 
 variable (C) in
 /-- **Some component is not contracted.** Whatever labels remain, the contraction map of

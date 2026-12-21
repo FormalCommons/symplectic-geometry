@@ -3449,7 +3449,7 @@ Palais1960.
   rendering of the e-print, Definition 1.2 and the paragraph after it;
   [Weber2006], arXiv:math/0411465, in arXiv's HTML rendering of the
   e-print, Theorem 3.3 and the paragraphs after it.
-- **Issue:** #21423.
+- **Issue:** #21371, #21423.
 
 ### Normalization of the Floer grading for small multiples of one Morse function
 
