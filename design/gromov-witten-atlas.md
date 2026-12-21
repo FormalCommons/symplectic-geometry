@@ -951,8 +951,8 @@ Pardon's Lemmas 9.2.7–9.2.9. Imports the files of
 
 - `exists_divisor_isTransverse_of_injective_mfderiv` (Lemma 9.2.7): near a
   point where $du$ is injective there is a small divisor transverse to $u$
-  meeting it near that point; from Sard's theorem (Tau Ceti's
-  `Geometry/Manifold/Sard/`) and a local projection.
+  meeting it near that point; a small sphere of a chart, chosen by
+  parametric transversality (Tau Ceti's `Geometry/Manifold/Sard/`).
 - `exists_divisor_stabilizes` (Lemma 9.2.8): a stable map has a divisor
   transverse to it whose preimage stabilizes the domain (for $m=0$ every
   component is constant, hence stable, and the empty divisor does); uses

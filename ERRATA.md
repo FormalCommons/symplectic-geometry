@@ -3789,6 +3789,30 @@ Palais1960.
   arXiv:1309.2370 (its TeX source).
 - **Issue:** #18674.
 
+### Small transverse divisors only for maps from curves
+
+- **Kind:** `difference`.
+- **Where:** `3Q19D` *Implicit atlas on the space of stable maps*, statement
+  `ACZV4@1`, the stabilization step of its proof; [Pardon2016], Lemma 9.2.7.
+- **Difference:** the source proves its lemma for a smooth map $f\colon N\to
+  M$ between any manifolds with $\dim N\le\dim M$: where $df$ is injective,
+  a submanifold with boundary of codimension $\dim N$ in a given
+  neighbourhood of the image point is transverse to $f$ and meets it near
+  the point. The library's
+  `SymplecticGeometry.StableMap.exists_divisor_isTransverse_of_injective_mfderiv`
+  states only the case that the stabilization of stable maps uses: $N$ is
+  the normalization of a marked nodal curve, with countably many second
+  countable components, countably many flag points and marks, and $M$ is
+  boundaryless and modelled on a finite-dimensional space. Transversality
+  is that of Definition 9.2.2 of the source, so the divisor also misses the
+  images of the flag points and marks. In exchange, the map need only be
+  `C¹`, and the divisor is a small sphere of the chart, compact and without
+  boundary, instead of a cut-off fibre of a local projection. The general
+  case for other $N$ is neither in the library nor in its design.
+- **Compared with:** [Pardon2016], read in the LaTeX source of the arXiv
+  e-print arXiv:1309.2370, Lemma 9.2.7.
+- **Issue:** #21820.
+
 ### Stratifications are compared with the plan's for finite posets only
 
 - **Kind:** `difference`.
