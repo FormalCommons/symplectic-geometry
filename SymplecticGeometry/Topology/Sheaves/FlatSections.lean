@@ -9,6 +9,7 @@ public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.LocalPredicate
 public import TauCeti.AlgebraicTopology.LocalCoefficient
 import SymplecticGeometry.AlgebraicTopology.LocalCoefficient.Transport
+import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.AlgebraicTopology.SemilocallySimplyConnected.Basic
 public import TauCeti.Topology.Homotopy.Path
@@ -124,7 +125,7 @@ isomorphism, natural in `M`.
 * `TauCeti.LocalCoefficientSystem.flatSectionsPullbackMap_comp`: `flatSectionsPullbackMap` is
   compatible with composition, up to `TauCeti.LocalCoefficientSystem.pullbackCompIso`.
 * `TauCeti.LocalCoefficientSystem.isIso_flatSectionsPullbackMap`: along a surjective embedding,
-  `flatSectionsPullbackMap` is an isomorphism.
+  `flatSectionsPullbackMap` is an isomorphism of sheaves.
 * `TauCeti.LocalCoefficientSystem.mem_flatSubmodule_constantFunctor_iff`: flat sections of a
   constant system are the functions that are constant along paths.
 
@@ -868,17 +869,15 @@ end Restrict
 sheaves of flat sections is an isomorphism: a flat section over an open `U` of `Y` is determined
 by, and determines, its pullback to `f ⁻¹' U`. -/
 theorem isIso_flatSectionsPullbackMap {f : X ⟶ Y} (hf : IsEmbedding f)
-    (hs : Function.Surjective f) : IsIso (L.flatSectionsPullbackMap f).hom := by
-  have (U : (Opens Y)ᵒᵖ) : IsIso ((L.flatSectionsPullbackMap f).hom.app U) := by
+    (hs : Function.Surjective f) : IsIso (L.flatSectionsPullbackMap f) :=
+  Sheaf.isIso_of_bijective_app _ fun U ↦ by
     rw [flatSectionsPullbackMap_hom_app]
-    exact (ConcreteCategory.isIso_iff_bijective _).2
-      (bijective_flatSubmodulePullback hf (Set.image_preimage_eq _ hs) (Set.mapsTo_preimage _ _))
-  exact NatIso.isIso_of_isIso_app _
+    exact bijective_flatSubmodulePullback hf (Set.image_preimage_eq _ hs) (Set.mapsTo_preimage _ _)
 
 /-- Along the inclusion of `Set.univ`, the comparison morphism of sheaves of flat sections is an
 isomorphism. -/
 instance isIso_flatSectionsPullbackMap_univ :
-    IsIso (L.flatSectionsPullbackMap (TopCat.ofHom (ContinuousMap.subtypeVal Set.univ))).hom :=
+    IsIso (L.flatSectionsPullbackMap (TopCat.ofHom (ContinuousMap.subtypeVal Set.univ))) :=
   L.isIso_flatSectionsPullbackMap IsEmbedding.subtypeVal fun y ↦ ⟨⟨y, trivial⟩, rfl⟩
 
 end PullbackAlongMaps

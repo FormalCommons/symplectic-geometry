@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Singular.BoundaryPointChains
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.AlongRestrict
 
 /-!
@@ -39,7 +40,17 @@ while the restriction sends such a stratum in `T` to codimension at least `1` in
 the map at a point of the boundary vanishes.
 
 This is the chain-level step of Pardon's reduction of the boundary case of Proposition 6.2.3 to
-the interior case for the boundary.
+the interior case for the boundary. In homology,
+`homologyMap_stratifiedChainsToHomotopyCofiber_comp_homologyIsoOfAcyclic_hom` reads it through
+`HomologicalComplex.homotopyCofiber.homologyIsoOfAcyclic`. Then
+`stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToHomotopyCofiber` reads the
+map induced by `SymplecticGeometry.stratifiedChainsToHomotopyCofiber` on the chains of the stratum
+of `p` (`SymplecticGeometry.stratifiedChainsHomologyIso`, column `d - dim (σ p)` of `M`) and on
+the homology of `(B, B \ {p})`
+(`SymplecticGeometry.homotopyCofiberBoundaryPointChainsMapHomologyIso`): it is `(-1) ^ (i' + j)`
+times the map induced by `SymplecticGeometry.stratifiedChainsToPointCompl` of `σ ⁻¹' T`, read on
+the chains of the stratum of `p` in `σ ⁻¹' T` (column `i' = (d - 1) - dim (σ p)`), in degree
+`i' + j`.
 
 ## References
 
@@ -144,6 +155,119 @@ theorem stratifiedChainsToHomotopyCofiber_f_comp_fstX (n : ℕ) :
         smul_zero, smul_zero]
     · rw [stratifiedChainsι_stratifiedChainsRestrict_f_of_not_assoc L d h hT p _ s (i + 2) j n
         (n + 1) rfl hs hn (by tauto), zero_comp, smul_zero]
+
+open HomologicalComplex in
+/-- **The map to the homotopy cofiber at a boundary point in homology, on the chains of the
+boundary.** In the setting of `stratifiedChainsToHomotopyCofiber_f_comp_fstX`, the map that
+`stratifiedChainsToHomotopyCofiber` induces in homology in degree `m = n + 1`, followed by the
+isomorphism `HomologicalComplex.homotopyCofiber.homologyIsoOfAcyclic` with the homology of
+`C(B, B \ {p})` in degree `n` (the chains of `(M, M \ {p})` being acyclic), is `(-1) ^ n` times
+the composite of the maps induced in homology by the restriction `stratifiedChainsRestrict` to the
+stratified chains of `σ ⁻¹' T` with `k = 1` (read in degree `n` through
+`HomologicalComplex.extendHomologyIso`), by the map `stratifiedChainsToPointCompl` of `σ ⁻¹' T` at
+`p`, and by the identification `boundaryPointChainsIsoOfPreimageEq`. -/
+@[reassoc]
+theorem homologyMap_stratifiedChainsToHomotopyCofiber_comp_homologyIsoOfAcyclic_hom
+    (m n : ℕ) (hnm : n + 1 = m) :
+    homologyMap (stratifiedChainsToHomotopyCofiber p.val B L d h hM e f he hef hf) m ≫
+        (homotopyCofiber.homologyIsoOfAcyclic (boundaryPointChainsMap p.val B R)
+          (fun j ↦ ⟨j + 1, rfl⟩)
+          (hM.acyclic_singularChainComplexFunctor_ofSubset_compl_singleton_of_mem R
+            (hTB ▸ p.property)) m n hnm).hom =
+      ((-1 : ℤ) ^ n) •
+        (homologyMap (stratifiedChainsRestrict L d h hT p (k := 1) (d' := d - 1) (by simp)) m ≫
+          ((stratifiedChains p (L.restrictPreimage T) (d - 1)
+            (h.restrictPreimage hT)).extendHomologyIso (embeddingDownNatAdd 1)
+              (by rw [embeddingDownNatAdd_f]; omega)).hom ≫
+          homologyMap (stratifiedChainsToPointCompl p (L.restrictPreimage T) (d - 1)
+            (h.restrictPreimage hT) hM' hpB' (fun t _ ↦ f t (by omega))
+            (hf.isTopSignCompatible_restrictPreimage h hTB.le)) n ≫
+          homologyMap (boundaryPointChainsIsoOfPreimageEq p hTB R).hom n) := by
+  subst hnm
+  refine (cancel_epi (homologyπ _ _)).1 ?_
+  rw [homologyπ_naturality_assoc, homotopyCofiber.homologyπ_homologyIsoOfAcyclic_hom _ _ _ _ _ rfl,
+    Preadditive.comp_zsmul, homologyπ_naturality_assoc, homologyπ_extendHomologyIso_hom_assoc,
+    homologyπ_naturality_assoc, homologyπ_naturality]
+  simp only [← Category.assoc, ← Preadditive.zsmul_comp]
+  congr 1
+  rw [← cancel_mono (iCycles _ _)]
+  simp [stratifiedChainsToHomotopyCofiber_f_comp_fstX L d h hM e f hT hTB p he hef hf hM' hpB']
+
+open HomologicalComplex in
+/-- **The map to the homotopy cofiber at a boundary point, read on the stratified chains of the
+boundary** (Pardon, proof of Proposition 6.2.3). In the setting of
+`stratifiedChainsToHomotopyCofiber_f_comp_fstX`, let `i' = (d - 1) - dim (σ p)`, so that the
+stratum of `p` has codimension `i' + 1` in `M` and `i'` in `σ ⁻¹' T`, and let `j` be a degree.
+The identification `stratifiedChainsHomologyIso` of the homology of the chains of the stratum of
+`p` in degree `j` with that of the stratified chains of `M` in degree `i' + j + 1`, followed by the
+map that `stratifiedChainsToHomotopyCofiber` induces in homology and by the isomorphism
+`homotopyCofiberBoundaryPointChainsMapHomologyIso` with the homology of `(B, B \ {p})` in degree
+`i' + j`, is `(-1) ^ (i' + j)` times the composite of
+
+* the map induced in homology by the passage from the chains of the stratum of `p` in `M` to those
+  of its stratum in `σ ⁻¹' T` (the inverse of `pointStratumChainsRestrictPreimageIso`),
+* `stratifiedChainsHomologyIso` for `σ ⁻¹' T` in degree `i' + j`,
+* the map that `stratifiedChainsToPointCompl` of `σ ⁻¹' T` at `p`, for the morphisms `f s` on the
+  strata of dimension `d - 1` in `T`, induces in homology, and
+* the identification of the homology of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` with that of `(B, B \ {p})`
+  induced by `boundaryPointChainsIsoOfPreimageEq`, read in singular homology.
+
+The sign is the `(-1) ^ n` of the chain-level identity
+`stratifiedChainsToHomotopyCofiber_f_comp_fstX` in degree `n + 1`, for `n = i' + j`: neither the
+comparison of the restriction with the two `stratifiedChainsHomologyIso`
+(`homologyMap_stratifiedChainsRestrict_comp_stratifiedChainsHomologyIso_inv`) nor the reading of
+the cone through `HomologicalComplex.homotopyCofiber.homologyIsoOfAcyclic` adds one. -/
+theorem stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToHomotopyCofiber
+    {i' : ℕ} (hi' : (i' : ℤ) = d - 1 - dim (σ p.val)) (j : ℕ) :
+    (stratifiedChainsHomologyIso p.val L d h (i' + 1) j (i' + j + 1) (by push_cast; omega)
+          (by omega)).hom ≫
+        homologyMap (stratifiedChainsToHomotopyCofiber p.val B L d h hM e f he hef hf)
+          (i' + j + 1) ≫
+        (homotopyCofiberBoundaryPointChainsMapHomologyIso R p.val B hM (hTB ▸ p.property)
+          (i' + j)).hom =
+      ((-1 : ℤ) ^ (i' + j)) •
+        (homologyMap (pointStratumChainsRestrictPreimageIso hT p L).inv j ≫
+          (stratifiedChainsHomologyIso p (L.restrictPreimage T) (d - 1) (h.restrictPreimage hT)
+            i' j (i' + j) (by rwa [Set.restrictPreimage_coe]) rfl).hom ≫
+          homologyMap (stratifiedChainsToPointCompl p (L.restrictPreimage T) (d - 1)
+            (h.restrictPreimage hT) hM' hpB' (fun t _ ↦ f t (by omega))
+            (hf.isTopSignCompatible_restrictPreimage h hTB.le)) (i' + j) ≫
+          homologyMap (boundaryPointChainsIsoOfPreimageEq p hTB R).hom (i' + j) ≫
+          (TopPair.singularChainComplexFunctorHomologyIso _ R (i' + j)).hom) := by
+  -- The comparison of the restriction with the two `stratifiedChainsHomologyIso`, in the
+  -- degree `i' + j + 1` of the cone rather than `i' + 1 + j`.
+  have hres : ∀ m (hm : i' + 1 + j = m),
+      homologyMap (stratifiedChainsRestrict L d h hT p (k := 1) (d' := d - 1) (by simp)) m ≫
+        ((stratifiedChains p (L.restrictPreimage T) (d - 1)
+          (h.restrictPreimage hT)).extendHomologyIso (embeddingDownNatAdd 1)
+            (by rw [embeddingDownNatAdd_f]; omega)).hom ≫
+        (stratifiedChainsHomologyIso p (L.restrictPreimage T) (d - 1) (h.restrictPreimage hT)
+          i' j (i' + j) (by rwa [Set.restrictPreimage_coe]) rfl).inv =
+      (stratifiedChainsHomologyIso p.val L d h (i' + 1) j m (by push_cast; omega) hm).inv ≫
+        homologyMap (pointStratumChainsRestrictPreimageIso hT p L).inv j := by
+    rintro m rfl
+    exact homologyMap_stratifiedChainsRestrict_comp_stratifiedChainsHomologyIso_inv L d h hT p
+      (by simp) hi' j
+  have hres' :
+      (stratifiedChainsHomologyIso p.val L d h (i' + 1) j (i' + j + 1) (by push_cast; omega)
+          (by omega)).hom ≫
+        homologyMap (stratifiedChainsRestrict L d h hT p (k := 1) (d' := d - 1) (by simp))
+          (i' + j + 1) ≫
+        ((stratifiedChains p (L.restrictPreimage T) (d - 1)
+          (h.restrictPreimage hT)).extendHomologyIso (embeddingDownNatAdd 1)
+            (by rw [embeddingDownNatAdd_f])).hom =
+      homologyMap (pointStratumChainsRestrictPreimageIso hT p L).inv j ≫
+        (stratifiedChainsHomologyIso p (L.restrictPreimage T) (d - 1) (h.restrictPreimage hT)
+          i' j (i' + j) (by rwa [Set.restrictPreimage_coe]) rfl).hom := by
+    rw [← cancel_mono (stratifiedChainsHomologyIso p (L.restrictPreimage T) (d - 1)
+      (h.restrictPreimage hT) i' j (i' + j) (by rwa [Set.restrictPreimage_coe]) rfl).inv]
+    simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    rw [hres _ (by omega), Iso.hom_inv_id_assoc]
+  rw [homotopyCofiberBoundaryPointChainsMapHomologyIso_hom,
+    homologyMap_stratifiedChainsToHomotopyCofiber_comp_homologyIsoOfAcyclic_hom_assoc L d h hM e f
+      hT hTB p he hef hf hM' hpB' (i' + j + 1) (i' + j) rfl]
+  simp only [Preadditive.zsmul_comp, Preadditive.comp_zsmul, Category.assoc]
+  rw [reassoc_of% hres']
 
 end SymplecticGeometry
 
