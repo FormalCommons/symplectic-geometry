@@ -31,10 +31,9 @@ isomorphisms of thickened maps ([Pardon2016], Definitions 9.2.3 and 9.2.5).
   (`ThickenedMap.choose_u_marking_inr_mem_range_eq`); the chain rule for `y.u ∘ e = x.u` then
   shows that the image of `x.markCorrection α k v` satisfies the condition that characterizes
   `y.markCorrection α (σ k) v` (`ThickenedMap.eq_markCorrection_of_mfderiv_add_mem`).
-* `SymplecticGeometry.StableMap.ThickenedMap.markDisplacement_eq_of_u_eq`: the displacement from
-  an extra mark depends only on the image of the mark in `M`, so
-  `x.markDisplacement α k = y.markDisplacement α (σ k)`
-  (`ThickenedMap.markDisplacement_markingIso`).
+* `SymplecticGeometry.StableMap.ThickenedMap.markDisplacement_markingIso`:
+  `x.markDisplacement α k = y.markDisplacement α (σ k)`, since the displacement from an extra
+  mark depends only on the image of the mark in `M` (`ThickenedMap.markDisplacement_eq_of_u_eq`).
 * `SymplecticGeometry.StableMap.ThickenedMap.markDirection_comp_perm_symm_hom`: for values `ys`
   at the extra marks of `y`, the motion `x.markDirection α (ys ∘ σ)` of the extra marks of `x`,
   indexed by the auxiliary marks of the fibre through the permutation of `x.φ α`, is the motion
@@ -79,17 +78,6 @@ theorem u_marking_point_inr_eq (e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y
       y.u ((y.marking α).point (.inr ((markingIso e he α).perm k))) := by
   rw [← apply_marking_point_inr e he α k, ← he, Function.comp_apply]
 
-/-- The point of the parametrization of the divisor of `α` that
-`ThickenedMap.u_marking_inr_mem_range` chooses over the image of an extra mark depends only on
-that image: if the `k`-th extra mark of `x` and the `k'`-th one of `y` have the same image in
-`M`, the two chosen points agree, since the parametrization is injective. -/
-theorem choose_u_marking_inr_mem_range_eq {α : A} {k k' : Fin α.val.r}
-    (h : x.u ((x.marking α).point (.inr k)) = y.u ((y.marking α).point (.inr k'))) :
-    (x.u_marking_inr_mem_range α k).choose = (y.u_marking_inr_mem_range α k').choose :=
-  α.val.divisor.exists_parametrization.choose.ι.isEmbedding.injective <| by
-    rw [(x.u_marking_inr_mem_range α k).choose_spec, (y.u_marking_inr_mem_range α k').choose_spec,
-      h]
-
 /-- **The mark corrections under an isomorphism of thickened maps**: for an isomorphism `e` of the
 marked curves of `x` and `y` with `y.u ∘ e = x.u`, the differential of `e` at the `k`-th extra
 mark of `x` for a datum `α` sends the correction `x.markCorrection α k v` of a vector `v` to the
@@ -103,8 +91,7 @@ theorem mfderiv_markCorrection (e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y
   have hyu : MDifferentiableAt 𝓘(ℝ, ℂ) I y.u (e z) :=
     (contMDiff_sigma_iff.2 y.contMDiff).mdifferentiableAt (by simp)
   have he' : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e z := by
-    rw [← AuxiliaryIso.coe_toIso]
-    exact e.toIso.contMDiff_real.mdifferentiableAt (by simp)
+    simpa only [AuxiliaryIso.coe_toIso] using e.toIso.mdifferentiableAt_real z
   have hchain : (mfderiv 𝓘(ℝ, ℂ) I y.u (e z)).comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e z) =
       mfderiv 𝓘(ℝ, ℂ) I x.u z := by
     rw [← mfderiv_comp z hyu he', he]
@@ -118,22 +105,11 @@ theorem mfderiv_markCorrection (e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y
   have hm := x.mfderiv_markCorrection_add_mem_range α k v
   rw [← key _ hz] at hm
   -- `hm` and the goal differ only in the point at which `v` is read as a tangent vector of `M`,
-  -- `x.u z` or `y.u (σ k)`-th mark; both tangent spaces are `F`.
+  -- `x.u z` or the image under `y.u` of the `σ k`-th extra mark of `y`; both tangent spaces
+  -- are `F`.
   exact hm
 
 variable [FiniteDimensional ℝ F]
-
-/-- **The displacement from an extra mark depends only on its image**: if the `k`-th extra mark
-of `x` for `α` and the `k'`-th one of `y` for `α'` have the same image in `M`, the displacements
-from them are the same function on `M`. -/
-theorem markDisplacement_eq_of_u_eq {α α' : A} {k : Fin α.val.r} {k' : Fin α'.val.r}
-    (h : x.u ((x.marking α).point (.inr k)) = y.u ((y.marking α').point (.inr k'))) :
-    x.markDisplacement α k = y.markDisplacement α' k' := by
-  funext q
-  rw [markDisplacement_def, markDisplacement_def, markBump_def, markBump_def]
-  generalize x.u ((x.marking α).point (.inr k)) = p at h ⊢
-  subst h
-  rfl
 
 /-- **The displacements from the extra marks under an isomorphism of thickened maps**: for an
 isomorphism `e` of the marked curves of `x` and `y` with `y.u ∘ e = x.u`, the displacement from
@@ -176,11 +152,9 @@ theorem markDirection_comp_perm_symm_hom (f : x ⟶ y)
       rw [hφ', eqToHom_refl, AuxiliaryMarkedCurve.id_def, AuxiliaryIso.refl_apply]
     rfl
   have hyφ : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (y.φ α) (ε z) := by
-    rw [← AuxiliaryIso.coe_toIso]
-    exact (y.φ α).toIso.contMDiff_real.mdifferentiableAt (by simp)
+    simpa only [AuxiliaryIso.coe_toIso] using (y.φ α).toIso.mdifferentiableAt_real (ε z)
   have hε : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ε z := by
-    rw [← AuxiliaryIso.coe_toIso]
-    exact ε.toIso.contMDiff_real.mdifferentiableAt (by simp)
+    simpa only [AuxiliaryIso.coe_toIso] using ε.toIso.mdifferentiableAt_real z
   have key : ∀ p, ε z = p → mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (y.φ α) p
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ε z c) = mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z c := by
     rintro _ rfl

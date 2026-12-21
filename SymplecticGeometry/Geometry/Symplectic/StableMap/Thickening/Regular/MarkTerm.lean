@@ -222,6 +222,20 @@ theorem markDisplacement_self (k : Fin α.val.r) :
     x.markDisplacement α k (x.u ((x.marking α).point (.inr k))) = 0 := by
   rw [markDisplacement_def, sub_self, smul_zero]
 
+variable {x α} in
+/-- **The displacement from an extra mark depends only on its image**: if the `k`-th extra mark
+of `x` for `α` and the `k'`-th one of `y` for `α'` have the same image in `M`, the displacements
+from them are the same function on `M`. -/
+theorem markDisplacement_eq_of_u_eq {y : ThickenedMap Jfam β A} {α' : A} {k : Fin α.val.r}
+    {k' : Fin α'.val.r}
+    (h : x.u ((x.marking α).point (.inr k)) = y.u ((y.marking α').point (.inr k'))) :
+    x.markDisplacement α k = y.markDisplacement α' k' := by
+  funext q
+  rw [markDisplacement_def, markDisplacement_def, markBump_def, markBump_def]
+  generalize x.u ((x.marking α).point (.inr k)) = p at h ⊢
+  subst h
+  rfl
+
 /-- **The displacement from an extra mark has the identity as derivative at the mark**: at the
 image `x.u x_k` of the `k`-th extra mark, the displacement from `x.u x_k` has the identity of `F`
 as derivative. Near `x.u x_k` the cut-off `ThickenedMap.markBump` is `1`, and the displacement is

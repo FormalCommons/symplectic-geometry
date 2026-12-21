@@ -380,6 +380,18 @@ theorem u_marking_inr_mem_range (k : Fin α.val.r) :
   rw [← Set.mem_range, α.val.divisor.exists_parametrization.choose_spec.1]
   exact x.u_marking_inr_mem_carrier α k
 
+variable {x α} in
+/-- The point of the parametrization of the divisor of `α` that
+`ThickenedMap.u_marking_inr_mem_range` chooses over the image of an extra mark depends only on
+that image: if the `k`-th extra mark of `x` and the `k'`-th one of `y` have the same image in
+`M`, the two chosen points agree, since the parametrization is injective. -/
+theorem choose_u_marking_inr_mem_range_eq {y : ThickenedMap Jfam β A} {k k' : Fin α.val.r}
+    (h : x.u ((x.marking α).point (.inr k)) = y.u ((y.marking α).point (.inr k'))) :
+    (x.u_marking_inr_mem_range α k).choose = (y.u_marking_inr_mem_range α k').choose :=
+  α.val.divisor.exists_parametrization.choose.ι.isEmbedding.injective <| by
+    rw [(x.u_marking_inr_mem_range α k).choose_spec, (y.u_marking_inr_mem_range α k').choose_spec,
+      h]
+
 /-! ### Following the marks along a smooth family -/
 
 variable [FiniteDimensional ℝ F] [T2Space M] {u : ℝ → (Σ i, x.curve.X i) → M}
