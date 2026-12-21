@@ -18,7 +18,8 @@ import TauCeti.Geometry.Manifold.Riemannian.Sphere.Gradient
 import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.SmulRight
 import TauCeti.Geometry.Manifold.VectorBundle.Cotangent.ModelSpace
 import TauCeti.Topology.Order.Sublevel
-import TauCeti.Geometry.Manifold.Instances.Sphere
+import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
+import TauCeti.Analysis.InnerProductSpace.OrthogonalSpanSingleton
 
 /-!
 # Euclidean coordinates and the normalized geodesic flow on the cotangent bundle of the sphere

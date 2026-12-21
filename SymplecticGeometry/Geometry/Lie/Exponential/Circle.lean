@@ -8,7 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.Instances.Icc
 public import TauCeti.Geometry.Lie.Exponential.Circle
 public import TauCeti.Geometry.Lie.FundamentalVectorField.Circle
-import TauCeti.Geometry.Manifold.Instances.Sphere
+import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 
 /-!
 # The generator of the Lie algebra of the circle

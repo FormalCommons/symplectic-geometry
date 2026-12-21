@@ -20,7 +20,7 @@ which contains every solution of `g x = y` in `U`
 (`TauCeti.HomologicalOrientation.localDegree_domRestrict_eq_of_le`). For a map continuous on all of
 `M`, this is Tau Ceti's `TauCeti.HomologicalOrientation.localDegree_restrict_eq_of_le`, and the
 proof follows that one: `V` is read inside `U` through the inclusion, an open embedding whose
-image contains the solutions, and `TauCeti.HomologicalOrientation.localDegree_comap_comp` applies.
+image contains the solutions, and `TauCeti.HomologicalOrientation.localDegree_comap` applies.
 
 ## Main results
 
@@ -64,7 +64,7 @@ theorem localDegree_domRestrict_eq_of_le (hF : finrank ℝ F = n) {U V : Opens M
   -- A solution `z` of the equation restricted to `U` is a solution of `g x = y` in `U`.
   have hy : (⟨(U : Set M).domRestrict g, hg.domRestrict⟩ : C(U, N)) ⁻¹' {y} ⊆ range ι :=
     fun z hz ↦ ⟨⟨z, h ⟨hz, z.property⟩⟩, rfl⟩
-  have key := (o.comap U.isOpenEmbedding').localDegree_comap_comp o' hE hF hι _ hy
+  have key := (o.comap U.isOpenEmbedding').localDegree_comap o' hE hF hι _ hy
   -- The restriction to `U` read through `ι` is the restriction to `V`, by definition of
   -- `Set.domRestrict` and `ContinuousMap.comp`, which `rwa` checks by unfolding.
   rwa [comap_comap_of_comp_eq _ _ hι V.isOpenEmbedding' rfl] at key

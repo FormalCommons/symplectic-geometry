@@ -194,9 +194,9 @@ def subtype : Diffeotopy J n U where
   toDiffeomorph :=
     { toFun := fun p ↦ (p.1, ⟨Φ (p.1, p.2), (hU p.1 p.2).1 p.2.property⟩)
       invFun := fun p ↦ (p.1, ⟨Φ.symm (p.1, p.2),
-        (hU p.1 _).2 (by rw [apply_symm_apply_mk]; exact p.2.property)⟩)
-      left_inv := fun p ↦ Prod.ext rfl (Subtype.ext (Φ.symm_apply_apply_mk p.1 p.2))
-      right_inv := fun p ↦ Prod.ext rfl (Subtype.ext (Φ.apply_symm_apply_mk p.1 p.2))
+        (hU p.1 _).2 (by rw [apply_mk_symm_apply]; exact p.2.property)⟩)
+      left_inv := fun p ↦ Prod.ext rfl (Subtype.ext (Φ.symm_apply_mk_apply p.1 p.2))
+      right_inv := fun p ↦ Prod.ext rfl (Subtype.ext (Φ.apply_mk_symm_apply p.1 p.2))
       contMDiff_toFun := contMDiff_fst.prodMk <| (ContMDiff.subtypeVal_comp_iff U _).1 <|
         Φ.contMDiff.comp (contMDiff_fst.prodMk (contMDiff_subtypeVal.comp contMDiff_snd))
       contMDiff_invFun := contMDiff_fst.prodMk <| (ContMDiff.subtypeVal_comp_iff U _).1 <|

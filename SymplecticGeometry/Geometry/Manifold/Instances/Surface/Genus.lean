@@ -12,7 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
 public import TauCeti.Geometry.Manifold.ConnectedSum.Prime
 public import TauCeti.Geometry.Manifold.ConnectedSum.Topology
-public import TauCeti.Geometry.Manifold.Instances.Sphere
+public import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Range
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.UnivBall
 import TauCeti.Analysis.Normed.Module.Ball

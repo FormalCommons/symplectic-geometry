@@ -98,7 +98,7 @@ theorem exists_contMDiff_mextDeriv_eq_mpullback_prodMk [CompactSpace Q]
   let P := EuclideanSpace ℝ (Fin (Module.finrank ℝ E - Module.finrank ℝ E'))
   have hdim : Module.finrank ℝ P = Module.finrank ℝ E - Module.finrank ℝ E' := by simp [P]
   have hn : (∞ : ℕ∞ω) ≠ 0 := by simp
-  obtain ⟨W, hWO, Φ, hΦ⟩ := f.exists_diffeomorph_normalBundle_subset (P := P) hdim hO hfO
+  obtain ⟨W, hWO, Φ, hΦ, -⟩ := f.exists_diffeomorph_normalBundle_subset (P := P) hdim hO hfO
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
   have := f.normalSpaceContMDiffVectorBundle (m := ∞) hn (by simp) hdim

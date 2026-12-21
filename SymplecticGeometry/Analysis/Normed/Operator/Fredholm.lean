@@ -77,7 +77,7 @@ theorem isFredholm_fst {𝕜 E S : Type*} [NontriviallyNormedField 𝕜]
     IsFredholm (fst 𝕜 E S) := by
   have : FiniteDimensional 𝕜 (fst 𝕜 E S).ker := by
     rw [coe_fst, LinearMap.ker_fst]
-    infer_instance
+    exact Module.Finite.equiv (Submodule.sndEquiv 𝕜 E S).symm
   exact isQuotientMap_fst.isFredholm
     (closedComplemented_ker_of_rightInverse _ (inl 𝕜 E S) fun _ ↦ rfl) this
 

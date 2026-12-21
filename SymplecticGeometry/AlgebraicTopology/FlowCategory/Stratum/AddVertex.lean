@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Face
 import Mathlib.Order.Fin.Tuple
 import TauCeti.Data.Fin.Basic
+import TauCeti.Data.Fin.SuccAbove
 
 /-!
 # Adding a vertex to a stratum

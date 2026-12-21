@@ -16,11 +16,13 @@ a division ring `k`, the Betti numbers `bⱼ(M; k)` vanish above `m`
 `TauCeti.eulerChar_eq_finsum_finrank_singularHomology` becomes a finite sum
 `eulerChar M = ∑ⱼ₌₀ⁿ (-1)ʲ bⱼ(M; k)` for every `n ≥ m`. Tau Ceti's
 `TauCeti.eulerChar_eq_sum_range_finrank_singularHomology` is the case `n = m` for a space charted
-on the normed space itself.
+on the normed space itself, and Tau Ceti's `TauCeti.eulerChar_eq_sum_range_bettiNumber` the case
+`n = m` for the finite CW type that `TauCeti.FiniteCWType.of_isManifold` gives.
 
 ## Main results
 
-* `TauCeti.eulerChar_eq_sum_range_bettiNumber`: `χ(M) = ∑ⱼ₌₀ⁿ (-1)ʲ bⱼ(M; k)` for `n ≥ dim M`.
+* `TauCeti.eulerChar_eq_sum_range_bettiNumber_of_finrank_le`: `χ(M) = ∑ⱼ₌₀ⁿ (-1)ʲ bⱼ(M; k)` for
+  `n ≥ dim M`.
 
 ## References
 
@@ -46,7 +48,7 @@ include I in
 For a compact boundaryless manifold `M` modelled on `I`, a division ring `k` and any `n` at least
 the dimension of `M`, `eulerChar M = ∑ⱼ₌₀ⁿ (-1)ʲ bⱼ(M; k)`. The finite CW type of `M` is an
 instance argument; `TauCeti.FiniteCWType.of_isManifold` supplies it. -/
-theorem eulerChar_eq_sum_range_bettiNumber (k : Type u) [DivisionRing k] {n : ℕ}
+theorem eulerChar_eq_sum_range_bettiNumber_of_finrank_le (k : Type u) [DivisionRing k] {n : ℕ}
     (hn : finrank ℝ E ≤ n) :
     eulerChar M = ∑ j ∈ Finset.range (n + 1), (-1 : ℤ) ^ j * bettiNumber k M j := by
   rw [eulerChar_eq_finsum_finrank_singularHomology M k]

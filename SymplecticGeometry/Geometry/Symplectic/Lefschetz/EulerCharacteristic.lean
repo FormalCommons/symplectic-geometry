@@ -12,6 +12,7 @@ public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Homological
 import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.Genus
 import TauCeti.Geometry.Manifold.Morse.Bott.EulerCharacteristic
+import TauCeti.Geometry.Manifold.Morse.CWModel
 import SymplecticGeometry.Geometry.Manifold.Projectivization.ProjectiveLineAction
 import SymplecticGeometry.Geometry.Manifold.Submersion.FiberDiffeomorph
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.MorseBott

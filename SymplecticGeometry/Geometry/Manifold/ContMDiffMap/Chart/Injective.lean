@@ -10,6 +10,7 @@ import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
 import TauCeti.Geometry.Manifold.Diffeomorph.Family
+import TauCeti.Topology.Compactness.Injectivity
 
 /-!
 # Maps close to an injective immersion are injective
@@ -123,9 +124,10 @@ Hausdorff. -/
 theorem eventually_injective [CompactSpace M] [T2Space N] (hn : 1 ≤ n) {g : C^n⟮I, M; J, N⟯}
     (hg : Injective g) (hg' : ∀ x, Injective (mfderiv I J g x)) :
     ∀ᶠ f : C^n⟮I, M; J, N⟯ in 𝓝 g, Injective f := by
-  refine TauCeti.eventually_injective_of_injOn_fst_prodMk
-    (φ := fun z : C^n⟮I, M; J, N⟯ × M ↦ z.1 z.2)
-    (fun _ ↦ continuous_eval_manifoldWeakWhitney.continuousAt) (fun x ↦ ?_) hg
+  refine (TauCeti.eventually_injOn_of_injOn_fst_prodMk (L := univ)
+    (φ := fun z : C^n⟮I, M; J, N⟯ × M ↦ z.1 z.2) isCompact_univ
+    (fun _ _ ↦ continuous_eval_manifoldWeakWhitney.continuousAt) (fun x _ ↦ ?_)
+    hg.injOn).mono fun _ hf ↦ Set.injOn_univ.1 hf
   -- The maps near `g` are injective on one neighbourhood `U` of `x`, so the map
   -- `(f, y) ↦ (f, f y)` is injective on a neighbourhood of `(g, x)`.
   obtain ⟨U, hU, hfU⟩ := exists_mem_nhds_eventually_injOn hn (hg' x)

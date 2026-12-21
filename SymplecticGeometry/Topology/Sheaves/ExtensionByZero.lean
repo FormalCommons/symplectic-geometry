@@ -111,7 +111,7 @@ universe u v
 
 namespace TopologicalSpace.Opens
 
-variable {D : Type*} [Category* D] [HasZeroObject D] [HasZeroMorphisms D] {X : TopCat.{u}}
+variable {D : Type*} [Category* D] [HasZeroObject D] {X : TopCat.{u}}
   [HasSheafify (Opens.grothendieckTopology X) D]
 
 /-- For open subsets `V ≤ W`, the restriction to `V` of the counit `j_! j^* F → F` of extension by
@@ -188,7 +188,7 @@ end TopologicalSpace.Opens
 
 namespace TopologicalSpace.Opens
 
-variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasZeroMorphisms C] [HasColimits C]
+variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasColimits C]
   {X : TopCat.{v}} [HasSheafify (Opens.grothendieckTopology X) C] (U : Opens X)
 
 /-- At a point of `U`, the counit `j_! j^* F → F` of extension by zero along `U` is an isomorphism
@@ -260,7 +260,8 @@ theorem isIso_extendByZeroAdjunction_counit_app {FC : C → C → Type*} {CC : C
   refine (TopCat.Presheaf.isIso_iff_stalkFunctor_map_iso _).2 fun x ↦ ?_
   by_cases hx : x ∈ U
   · exact U.isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app F hx
-  · exact ⟨0, (U.isZero_stalk_extendByZero_obj _ hx).eq_of_src _ _, (hF x hx).eq_of_src _ _⟩
+  · exact ⟨(hF x hx).to_ _, (U.isZero_stalk_extendByZero_obj _ hx).eq_of_src _ _,
+      (hF x hx).eq_of_src _ _⟩
 
 section IsoExtendByZeroObj
 
@@ -342,7 +343,7 @@ namespace TopCat.Sheaf
 
 open TopologicalSpace.Opens
 
-variable {D : Type*} [Category* D] [HasZeroObject D] [HasZeroMorphisms D] {X : TopCat.{u}}
+variable {D : Type*} [Category* D] [HasZeroObject D] {X : TopCat.{u}}
   [HasSheafify (Opens.grothendieckTopology X) D]
 
 /-- The functor `V ↦ j_{V!} j_V^* F` on the open subsets of `X`, sending `V` to the extension by
@@ -385,7 +386,7 @@ end TopCat.Sheaf
 namespace Topology.IsOpenEmbedding
 
 variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f) (C : Type*) [Category* C]
-  [HasZeroObject C] [HasZeroMorphisms C] [HasSheafify (Opens.grothendieckTopology Y) C]
+  [HasZeroObject C] [HasSheafify (Opens.grothendieckTopology Y) C]
 
 /-- **Extension by zero along an open embedding** `f : X ⟶ Y`: the pushforward of sheaves along
 the homeomorphism `X ≅ f(X)` of `X` with the range of `f`, followed by Tau Ceti's extension by
@@ -415,7 +416,7 @@ end Topology.IsOpenEmbedding
 
 namespace TopologicalSpace.Opens
 
-variable {Y : TopCat.{u}} (C : Type*) [Category* C] [HasZeroObject C] [HasZeroMorphisms C]
+variable {Y : TopCat.{u}} (C : Type*) [Category* C] [HasZeroObject C]
   [HasSheafify (Opens.grothendieckTopology Y) C]
 
 /-- For equal open subsets `U = V` and a continuous map `g : U ⟶ V` over the identity of `Y`, the
@@ -444,7 +445,7 @@ namespace Topology.IsOpenEmbedding
 section Adjunction
 
 variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f) (C : Type*) [Category.{u} C]
-  [HasZeroObject C] [HasZeroMorphisms C] [HasSheafify (Opens.grothendieckTopology Y) C]
+  [HasZeroObject C] [HasSheafify (Opens.grothendieckTopology Y) C]
 
 /-- Extension by zero along an open embedding is fully faithful. -/
 noncomputable def fullyFaithfulExtendByZero : (hf.extendByZero C).FullyFaithful :=
@@ -510,7 +511,7 @@ end Adjunction
 section Stalks
 
 variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f) {C : Type*} [Category.{u} C]
-  [HasZeroObject C] [HasZeroMorphisms C] [HasColimits C]
+  [HasZeroObject C] [HasColimits C]
   [HasSheafify (Opens.grothendieckTopology Y) C]
 
 /-- For an open embedding `f` and a point `x` of `X`, the stalk at `f x` of the extension by zero
@@ -536,7 +537,7 @@ section Pullback
 
 variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f) {C : Type*} [Category.{u} C]
   {FC : C → C → Type*} {CC : C → Type u} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)]
-  [ConcreteCategory.{u} C FC] [HasLimits C] [HasColimits C] [HasZeroObject C] [HasZeroMorphisms C]
+  [ConcreteCategory.{u} C FC] [HasLimits C] [HasColimits C] [HasZeroObject C]
   [PreservesLimits (CategoryTheory.forget C)] [PreservesFilteredColimits (CategoryTheory.forget C)]
   [(CategoryTheory.forget C).ReflectsIsomorphisms]
 
@@ -594,7 +595,7 @@ namespace OnePoint
 
 variable {Y : Type u} [TopologicalSpace Y] {C : Type*} [Category.{u} C]
   {FC : C → C → Type*} {CC : C → Type u} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)]
-  [ConcreteCategory.{u} C FC] [HasLimits C] [HasColimits C] [HasZeroObject C] [HasZeroMorphisms C]
+  [ConcreteCategory.{u} C FC] [HasLimits C] [HasColimits C] [HasZeroObject C]
   [PreservesLimits (CategoryTheory.forget C)] [PreservesFilteredColimits (CategoryTheory.forget C)]
   [(CategoryTheory.forget C).ReflectsIsomorphisms]
 

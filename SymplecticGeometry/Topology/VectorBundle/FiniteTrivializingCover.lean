@@ -94,10 +94,11 @@ theorem HasFiniteTrivializingCover.of_card_finsupport_le {κ : Type*}
     (ρ : PartitionOfUnity κ B univ) (e : κ → Trivialization F (π F E)) [∀ i, (e i).IsLinear R]
     (he : ρ.IsSubordinate fun i ↦ (e i).baseSet) {N : ℕ}
     (hN : ∀ x, (ρ.finsupport x).card ≤ N) : HasFiniteTrivializingCover R F E := by
-  refine .of_finite (fun n : Fin (N + 1) ↦ ρ.gapTrivialization e he n)
+  refine .of_finite (fun n : Fin (N + 1) ↦ ρ.gapTrivialization e n)
     (eq_univ_of_forall fun x ↦ ?_)
-  obtain ⟨n, hn⟩ := mem_iUnion.1 (ρ.subset_iUnion_gapTrivialization_baseSet e he (mem_univ x))
-  have hpos : 0 < ρ.gapPartition n x := by simpa using hn
+  obtain ⟨n, hn⟩ := mem_iUnion.1 (ρ.subset_iUnion_gapTrivialization_baseSet e
+    (fun i _ hb ↦ he i (subset_tsupport _ hb.ne')) (mem_univ x))
+  have hpos : 0 < ρ.gapPartition n x := ρ.gapTrivialization_baseSet_subset e n hn
   obtain ⟨S, rfl, hS⟩ := ρ.exists_gap_pos_of_gapPartition_pos hpos
   have hle : S.card ≤ N := (Finset.card_le_card (ρ.subset_finsupport_of_gap_pos hS)).trans (hN x)
   exact mem_iUnion.2 ⟨⟨S.card, Nat.lt_succ_of_le hle⟩, hn⟩

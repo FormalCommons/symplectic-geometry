@@ -341,7 +341,6 @@ variable {EM' : Type*} [NormedAddCommGroup EM'] [NormedSpace ℝ EM'] {HM' : Typ
   [TopologicalSpace HB'] {IB' : ModelWithCorners ℝ EB' HB'} {B' : Type*} [TopologicalSpace B']
   [ChartedSpace HB' B']
 
-omit [IsManifold IM ∞ M] in
 /-- **The pull-back of a vertically closed form by a fibred map is vertically closed.** Let
 `Ψ : M' → M` be `C²` at each point `x` of `s`, let `τ` be `C¹` at `Ψ x`, and let the derivative
 of `Ψ` at `x` send the kernel of the derivative of `proj' : M' → B'` at `x` into that of

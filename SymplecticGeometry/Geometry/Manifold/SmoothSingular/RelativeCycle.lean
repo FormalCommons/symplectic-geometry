@@ -230,7 +230,8 @@ private lemma exists_d_sub_ιChainComplex_eq_chainComplexMap (U : Opens M) {n : 
     simp [← hτσ]
   refine ⟨-∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val •
     ((smoothSingularSubcomplex I U : SSet).ιChainComplex (R := R) (τ i)).hom r, ?_⟩
-  simp only [map_sub, map_neg, map_sum, map_zsmul, HomologicalComplex.iCycles_d_apply, zero_sub]
+  simp only [map_sub, map_neg, map_sum, map_zsmul, HomologicalComplex.moduleCat_d_iCycles_apply,
+    zero_sub]
   refine neg_inj.2 ((congrArg (fun f ↦ ModuleCat.Hom.hom f r) e).trans ?_)
   simp only [ModuleCat.hom_sum, ModuleCat.hom_zsmul, LinearMap.coe_sum, Finset.sum_apply,
     ModuleCat.hom_comp]

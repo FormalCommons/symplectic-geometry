@@ -12,7 +12,7 @@ public import TauCeti.Geometry.Manifold.FiberBundle.Submersion
 public import TauCeti.Topology.FiberBundle.Proper
 public import TauCeti.Topology.FiberBundle.Separation
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Semibasic
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Submersion
+import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Submersion
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
