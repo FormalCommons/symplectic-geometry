@@ -171,7 +171,7 @@ sheaf of any K-sheaf `F` on `M` with the orientation sheaf, given an isomorphism
 of `F` to `M°` with the orientation K-sheaf of `M°`: the restriction of the sheaf of `F` is the
 sheaf of its pullback (`TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso`), and the sheaf of
 the orientation K-sheaf of `M°` is the restriction of the orientation sheaf
-(`TopologicalSpace.Opens.sheafRestrictPushforwardIso`). The lemma
+(`IsOpen.sheafRestrictPushforwardIso`). The lemma
 `SymplecticGeometry.orientationSheafInteriorRestrictIsoOf_hom_app_kRestrict` computes it on
 sections along a compact set.
 
@@ -859,7 +859,7 @@ in `E` (`OpenPartialHomeomorph.interiorExtend`), and the isomorphism is
 `Module.finBasis`. -/
 def orientationSheafRestrictChartSourceIso (x : M) :
     haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
-    ((Opens.map (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj
+    ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj
         ⟨(chartAt H x).source, (chartAt H x).open_source⟩ :
           Opens (TopCat.of (I.interior M))).sheafRestrict.obj
       ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
@@ -868,7 +868,7 @@ def orientationSheafRestrictChartSourceIso (x : M) :
   haveI : Nonempty (I.interior M) :=
     (I.dense_interior_of_finiteDimensional.nonempty (h := ⟨x⟩)).to_subtype
   let W : Opens (TopCat.of (I.interior M)) :=
-    (Opens.map (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj
+    (Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj
       ⟨(chartAt H x).source, (chartAt H x).open_source⟩
   -- in the chart of the interior given by the chart at `x`, whose source is `W`, `W` is open in `E`
   have hj := ((chartAt H x).interiorExtend I).isOpenEmbedding_restrict.comp
@@ -884,7 +884,7 @@ theorem orientationSheafRestrictChartSourceIso_def (x : M) :
     haveI : Nonempty (I.interior M) :=
       (I.dense_interior_of_finiteDimensional.nonempty (h := ⟨x⟩)).to_subtype
     let W : Opens (TopCat.of (I.interior M)) :=
-      (Opens.map (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj
+      (Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj
         ⟨(chartAt H x).source, (chartAt H x).open_source⟩
     ∀ hj : Topology.IsOpenEmbedding
         ((((chartAt H x).interiorExtend I).source.domRestrict ((chartAt H x).interiorExtend I)) ∘
@@ -907,7 +907,7 @@ theorem orientationSheaf_isLocallyConstant :
       (Opens.grothendieckTopology (TopCat.of M))
       (ObjectProperty.singleton (ModuleCat.of k k)).isoClosure := by
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
-  rw [orientationSheaf_eq_pushforward_inclusion']
+  rw [orientationSheaf_def]
   exact I.isLocallyConstantIn_pushforward_interior _ fun x ↦
     ⟨⟨(chartAt H x).source, (chartAt H x).open_source⟩, mem_chart_source _ x,
       ⟨orientationSheafRestrictChartSourceIso k M I x⟩⟩
@@ -1170,7 +1170,7 @@ isomorphism `φ` from the pullback of `F` to `M°` to the orientation K-sheaf
 orientation sheaf of `M`. The restriction of the sheaf of `F` is the sheaf of the pullback of `F`
 (`TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso`), which `φ` identifies with the sheaf of
 the orientation K-sheaf of `M°`, the restriction of the orientation sheaf
-(`TopologicalSpace.Opens.sheafRestrictPushforwardIso`). -/
+(`IsOpen.sheafRestrictPushforwardIso`). -/
 def orientationSheafInteriorRestrictIsoOf
     (F : TopCat.KSheaf (ModuleCat.{w} k) (TopCat.of M))
     (φ : haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
@@ -1185,12 +1185,13 @@ def orientationSheafInteriorRestrictIsoOf
   let U : Opens (TopCat.of M) := I.interiorOpens M
   (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso U).app F ≪≫
     (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.mapIso φ ≪≫
-    (U.sheafRestrictPushforwardIso _).symm ≪≫
-    U.sheafRestrict.mapIso (eqToIso (orientationSheaf_eq_pushforward_inclusion' k M I)).symm
+    ((I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardIso (X := TopCat.of M)
+      _).symm ≪≫
+    U.sheafRestrict.mapIso (eqToIso (orientationSheaf_def k M I)).symm
 
 /-- The isomorphism `orientationSheafInteriorRestrictIsoOf` compares the restriction of the sheaf
 of `F` with the sheaf of the pullback of `F`, applies `φ`, and identifies the restriction of the
-orientation sheaf, unfolded by `orientationSheaf_eq_pushforward_inclusion'`, with the sheaf of the
+orientation sheaf, unfolded by `orientationSheaf_def`, with the sheaf of the
 orientation K-sheaf of the interior. -/
 theorem orientationSheafInteriorRestrictIsoOf_def
     (F : TopCat.KSheaf (ModuleCat.{w} k) (TopCat.of M))
@@ -1205,16 +1206,16 @@ theorem orientationSheafInteriorRestrictIsoOf_def
       (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso U).app F ≪≫
         (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.mapIso
           φ ≪≫
-        (U.sheafRestrictPushforwardIso _).symm ≪≫
-        U.sheafRestrict.mapIso (eqToIso (orientationSheaf_eq_pushforward_inclusion' k M I)).symm :=
+        ((I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardIso (X := TopCat.of M)
+          _).symm ≪≫
+        U.sheafRestrict.mapIso (eqToIso (orientationSheaf_def k M I)).symm :=
   (rfl)
 
 /-- On sections over an open `V` of the interior `M°`: send a section of the restriction of the
 sheaf of `F` over `V` by `orientationSheafInteriorRestrictIsoOf`, read the result, through
-`orientationSheaf_eq_pushforward_inclusion'` and
-`TopologicalSpace.Opens.sheafRestrictPushforwardIso`, as a section of the sheaf of the orientation
-K-sheaf of `M°`, and take its component on a compact `L ⊆ V`. The result is the component of the
-given section on `L`, seen as a compact subset of `M`, followed by `φ` at `L`. -/
+`orientationSheaf_def` and `IsOpen.sheafRestrictPushforwardIso`, as a section of the sheaf of
+the orientation K-sheaf of `M°`, and take its component on a compact `L ⊆ V`. The result is the
+component of the given section on `L`, seen as a compact subset of `M`, followed by `φ` at `L`. -/
 theorem orientationSheafInteriorRestrictIsoOf_hom_app_kRestrict
     (F : TopCat.KSheaf (ModuleCat.{w} k) (TopCat.of M))
     (φ : haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
@@ -1228,9 +1229,8 @@ theorem orientationSheafInteriorRestrictIsoOf_hom_app_kRestrict
     haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
     let U : Opens (TopCat.of M) := I.interiorOpens M
     (orientationSheafInteriorRestrictIsoOf k M I F φ).hom.hom.app (Opposite.op V) ≫
-        (U.sheafRestrict.map (eqToHom (orientationSheaf_eq_pushforward_inclusion' k M I))).hom.app
-          (Opposite.op V) ≫
-        (U.sheafRestrictPushforwardIso
+        (U.sheafRestrict.map (eqToHom (orientationSheaf_def k M I))).hom.app (Opposite.op V) ≫
+        ((I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardIso (X := TopCat.of M)
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
             (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E))).hom.hom.app
           (Opposite.op V) ≫
@@ -1244,8 +1244,8 @@ theorem orientationSheafInteriorRestrictIsoOf_hom_app_kRestrict
   -- first as morphisms of sheaves: the last two factors of the isomorphism cancel against the
   -- two maps after it
   have key : (orientationSheafInteriorRestrictIsoOf k M I F φ).hom ≫
-        U.sheafRestrict.map (eqToHom (orientationSheaf_eq_pushforward_inclusion' k M I)) ≫
-        (U.sheafRestrictPushforwardIso
+        U.sheafRestrict.map (eqToHom (orientationSheaf_def k M I)) ≫
+        ((I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardIso (X := TopCat.of M)
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
             (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E))).hom =
       (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso _).hom.app F ≫
@@ -1254,9 +1254,8 @@ theorem orientationSheafInteriorRestrictIsoOf_hom_app_kRestrict
     rw [orientationSheafInteriorRestrictIsoOf_def]
     -- `erw`: the factors of the isomorphism are sheaves on `TopCat.of (interiorOpens M)` or on
     -- `TopCat.of (interior M)`, which agree only by unfolding `interiorOpens`
-    erw [Iso.trans_hom, Iso.trans_hom, Iso.trans_hom]
-    erw [Category.assoc, Category.assoc, Category.assoc]
-    have hB := orientationSheaf_eq_pushforward_inclusion' k M I
+    erw [Iso.trans_hom, Iso.trans_hom, Iso.trans_hom, Category.assoc, Category.assoc]
+    have hB := orientationSheaf_def k M I
     have hE : (U.sheafRestrict.mapIso (eqToIso hB).symm).hom ≫
         U.sheafRestrict.map (eqToHom hB) = 𝟙 _ := by
       rw [Functor.mapIso_hom, ← Functor.map_comp, Iso.symm_hom, eqToIso.inv, eqToHom_trans,
@@ -1362,8 +1361,8 @@ theorem orientationRelBoundarySheafRestrictIso_def :
 
 /-- On sections over an open `V` of the interior `M°`: send a section of the relative orientation
 sheaf over `V ⊆ M` by `orientationRelBoundarySheafRestrictIso`, read the result as a section of
-the orientation K-sheaf of `M°` (`orientationSheaf_eq_pushforward_inclusion'`), and take its
-component on a compact `L ⊆ V`. The result is the component on `L ⊆ M` of the given section, read
+the orientation K-sheaf of `M°` (`orientationSheaf_def`), and take its component on a compact
+`L ⊆ V`. The result is the component on `L ⊆ M` of the given section, read
 as a section of the local homology K-presheaf of `M` (`orientationRelBoundarySheaf_presheaf`),
 followed by the excision isomorphism `orientationRelBoundaryKSheafPullbackIso` at `L`. -/
 @[reassoc]
@@ -1376,10 +1375,11 @@ theorem orientationRelBoundarySheafRestrictIso_hom_app_kRestrict
     (orientationRelBoundarySheafRestrictIso k M hf).hom.hom.app (Opposite.op V) ≫
         eqToHom (congrArg
           (fun F ↦ F.presheaf.obj (Opposite.op (U.isOpenEmbedding_ofHom_val.functor.obj V)))
-          (orientationSheaf_eq_pushforward_inclusion' k M (f.halfSpaceModelWithCorners hf))) ≫
+          (orientationSheaf_def k M (f.halfSpaceModelWithCorners hf))) ≫
         (TauCeti.orientationKSheaf (ModuleCat.of k k)
           ((f.halfSpaceModelWithCorners hf).interior M) E).obj.kRestrict
-          ((Opens.map (Opens.inclusion' (X := TopCat.of M) U)).obj
+          ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal
+            ((f.halfSpaceModelWithCorners hf).interior M)))).obj
             (U.isOpenEmbedding_ofHom_val.functor.obj V)) L
           (fun z hz ↦ ⟨z, hL hz, rfl⟩) =
       eqToHom (congrArg (fun P ↦ P.obj (Opposite.op (U.isOpenEmbedding_ofHom_val.functor.obj V)))
@@ -1395,7 +1395,7 @@ theorem orientationRelBoundarySheafRestrictIso_hom_app_kRestrict
   rw [orientationRelBoundarySheafRestrictIso_def, Iso.trans_hom]
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Functor.mapIso_hom,
     eqToIso.hom] at h ⊢
-  erw [Opens.sheafRestrictPushforwardIso_hom_hom_app, TopCat.KPresheaf.toPresheaf_map_kRestrict,
+  erw [IsOpen.sheafRestrictPushforwardIso_hom_hom_app, TopCat.KPresheaf.toPresheaf_map_kRestrict,
     eqToHom_refl, CategoryTheory.Functor.map_id] at h
   simp only [ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app] at h
   erw [Category.id_comp] at h

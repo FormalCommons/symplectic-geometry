@@ -26,6 +26,8 @@ thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
   is the identity, and restricting twice is restricting once; both are equalities.
 * `ThickenedMap.restrict_smul`: the restriction of `γ • x` is `Finset.restrict₂ h γ` acting on the
   restriction of `x`, again an equality.
+* `ThickenedMap.chartImage_restrict`: the image in the charts of the restriction is the image of
+  that of `x` under the projection forgetting the charts of the data of `B \ A`.
 * `ThickenedMap.homOfRestrictEnd`: when `A` is not empty, an endomorphism of the restriction is one
   of `x`, with the same isomorphism of curves. Such an isomorphism fixes the points of the charts
   of a datum of `A`, hence the points of the glued curve
@@ -129,6 +131,17 @@ theorem chartPoint_restrict (α : A) (z : Σ i, x.curve.X i) :
   -- (`restrict_b`, `restrict_φ`); the type of the isomorphism depends on the point, so these
   -- lemmas cannot rewrite it, and the two sides of `chartPoint_def` are matched up to unfolding.
   (chartPoint_def (x.restrict h hx) α z).trans (chartPoint_def x ⟨α, h α.property⟩ z).symm
+
+/-- The image in the charts of the restriction of `x` to `A` is the image of that of `x` under the
+projection forgetting the charts of the data of `B \ A`. -/
+theorem chartImage_restrict :
+    (x.restrict h hx).chartImage = x.chartImage.map
+      (Prod.map id (Finset.restrict₂ (π := fun α : Datum I M g n ↦ α.chart.X) h))
+      (continuous_id.prodMap (Finset.continuous_restrict₂ h)) := by
+  refine TopologicalSpace.Compacts.ext ?_
+  rw [TopologicalSpace.Compacts.coe_map, coe_chartImage, coe_chartImage, ← Set.range_comp]
+  exact congrArg Set.range
+    (funext fun w ↦ Prod.ext rfl (funext fun α ↦ chartPoint_restrict h x hx α w))
 
 end Fields
 
