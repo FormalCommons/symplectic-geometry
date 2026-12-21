@@ -10,6 +10,7 @@ public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.St
 import Mathlib.Tactic.LinearCombination
 import TauCeti.Algebra.BigOperators.Finset.OffDiagonal
 import TauCeti.Data.Finset.Basic
+import TauCeti.Data.Finsupp.Filter
 import SymplecticGeometry.Data.Fin.Finset
 import SymplecticGeometry.Data.Finsupp.Basic
 import SymplecticGeometry.Data.Finset.Sort
@@ -193,7 +194,7 @@ lemma flagFaceSum_filter_apply {f : Finset α →₀ ℤ} {p : Finset α → Pro
   conv_rhs => rw [← Finsupp.filter_add_filter_not f p]
   rw [map_add, add_apply, flagFaceSum_apply_eq_zero (f := f.filter fun s => ¬p s), add_zero]
   intro s hs hρs
-  rw [Finsupp.support_filter, mem_filter] at hs
+  rw [Finsupp.mem_support_filter] at hs
   exact hs.2 (h s hs.1 hρs)
 
 /-- The face operator squares to zero: `∂ ∘ ∂ = 0` on functions on finite sets. -/

@@ -12,6 +12,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Product
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Pseudomanifold
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Pure
 import SymplecticGeometry.Order.Extension.Linear
+import TauCeti.Data.Finsupp.Filter
 
 /-!
 # Coherent orientations of staircase products
@@ -179,14 +180,14 @@ theorem filter_mem_orderedProdLex_staircaseProd [DecidablePred (· ∈ K.ordered
     (Finsupp.filter_eq_zero_iff _ _).mpr fun ρ hρ ↦ h.elim
       (staircaseProd_apply_eq_zero_of_notMem_left · hρ)
       (staircaseProd_apply_eq_zero_of_notMem_right · hρ)
-  have hpos : ∀ s ∈ (f.filter (· ∈ K)).support, s ∈ K := fun s hs ↦ by
-    rw [Finsupp.support_filter, mem_filter] at hs; exact hs.2
-  have hneg : ∀ s ∈ (f.filter (· ∉ K)).support, s ∉ K := fun s hs ↦ by
-    rw [Finsupp.support_filter, mem_filter] at hs; exact hs.2
-  have hpos' : ∀ t ∈ (g.filter (· ∈ L)).support, t ∈ L := fun t hs ↦ by
-    rw [Finsupp.support_filter, mem_filter] at hs; exact hs.2
-  have hneg' : ∀ t ∈ (g.filter (· ∉ L)).support, t ∉ L := fun t hs ↦ by
-    rw [Finsupp.support_filter, mem_filter] at hs; exact hs.2
+  have hpos : ∀ s ∈ (f.filter (· ∈ K)).support, s ∈ K := fun s hs ↦
+    (Finsupp.mem_support_filter.mp hs).2
+  have hneg : ∀ s ∈ (f.filter (· ∉ K)).support, s ∉ K := fun s hs ↦
+    (Finsupp.mem_support_filter.mp hs).2
+  have hpos' : ∀ t ∈ (g.filter (· ∈ L)).support, t ∈ L := fun t hs ↦
+    (Finsupp.mem_support_filter.mp hs).2
+  have hneg' : ∀ t ∈ (g.filter (· ∉ L)).support, t ∉ L := fun t hs ↦
+    (Finsupp.mem_support_filter.mp hs).2
   simp only [map_add, LinearMap.add_apply, Finsupp.filter_add,
     h0 (f' := f.filter (· ∈ K)) (.inr hneg'),
     h0 (f' := f.filter (· ∉ K)) (g' := g.filter (· ∈ L)) (.inl hneg),
