@@ -44,6 +44,10 @@ the place of that derivative.
 * `SymplecticGeometry.exists_graph_eq_exits`: the exits of a continuous family of entrance discs
   form a continuous family of Lipschitz graphs over the ball of `Eᵤ`, with constants tending to
   zero as the transit time tends to infinity, which contains the exit point of every glued pair.
+* `SymplecticGeometry.exists_continuousOn_pairs_and_graph_eq_exits`: the orbit segments from a
+  continuous family of entrance discs to a free exit point, as pairs of points chosen continuously
+  in the transit time, the disc and the exit coordinate, with the broken pairs at `τ = 0`; their
+  exits form the graphs of the sets `boxExits`.
 
 ## Implementation notes
 
@@ -340,5 +344,112 @@ theorem exists_graph_eq_exits [FiniteDimensional ℝ Eᵤ]
       rwa [hgraph p hp _ hτ, Real.log_exp, neg_neg]
     obtain ⟨z', -, hz'⟩ := hx
     rw [← hz']
+
+/-- **The pairs of a box with free exit, continuously in the transit time, the entrance disc and
+the exit point.** Under the hypotheses of `SymplecticGeometry.exists_graph_eq_exits`, there are
+`T ≥ 0` and maps `F : ℝ × P × Eᵤ → (Eₛ × Eᵤ) × (Eₛ × Eᵤ)` and `h p τ : Eᵤ → Eₛ`, with `F`
+continuous on `[0, e ^ (-T)] × Q × closedBall 0 r`, such that for `p ∈ Q` and `‖z‖ ≤ r`:
+
+* both points of `F (τ, p, z)` lie in the box, and its second point is `(h p τ z, z)`;
+* `F (0, p, z)` is the broken pair `((γ p 0, 0), (0, z))`, and `h p 0 = 0` for every `p`;
+* for `0 < τ ≤ e ^ (-T)` and `t = -log τ`, `F (τ, p, z)` is a pair `((γ p w, w), Φ t (γ p w, w))`
+  of a point of the entrance disc of `p` whose orbit segment over `[0, t]` lies in the box and of
+  its image; every such pair is `F (τ, p, z)` for some `z` in the ball; and the graph
+  `{(h p τ z, z)}` over the ball is the set of exits `boxExits Φ r ρ₀ t (γ p)`.
+
+By the last point, `h p τ` agrees on the ball with the map of
+`SymplecticGeometry.exists_graph_eq_exits` for the same transit time, as both have the same graph
+there. -/
+theorem exists_continuousOn_pairs_and_graph_eq_exits [FiniteDimensional ℝ Eᵤ]
+    (hΦ : IsBoxSemiflow Φ r)
+    (hΦc : ContinuousOn (fun q : ℝ × (Eₛ × Eᵤ) ↦ Φ q.1 q.2)
+      (Icc 0 1 ×ˢ (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)))
+    {S : ℝ≥0}
+    (hΦs : FlowBoxEstimates Φ r S)
+    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
+    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
+    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {P : Type*} [TopologicalSpace P] {Q : Set P}
+    {γ : P → Eᵤ → Eₛ} (hγ : ∀ p ∈ Q, LipschitzOnWith S (γ p) (closedBall 0 ρ₀))
+    (hγr : ∀ p ∈ Q, MapsTo (γ p) (closedBall 0 ρ₀) (closedBall 0 r))
+    (hγc : ∀ w ∈ closedBall (0 : Eᵤ) ρ₀, ContinuousOn (fun p ↦ γ p w) Q) :
+    ∃ T : ℝ, 0 ≤ T ∧ ∃ (F : ℝ × P × Eᵤ → (Eₛ × Eᵤ) × (Eₛ × Eᵤ)) (h : P → ℝ → Eᵤ → Eₛ),
+      ContinuousOn F (Icc 0 (Real.exp (-T)) ×ˢ Q ×ˢ closedBall 0 r) ∧
+      (∀ q ∈ Icc 0 (Real.exp (-T)) ×ˢ Q ×ˢ closedBall (0 : Eᵤ) r,
+        (F q).1 ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧
+          (F q).2 ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∧
+          (F q).2 = (h q.2.1 q.1 q.2.2, q.2.2)) ∧
+      (∀ p ∈ Q, ∀ z ∈ closedBall (0 : Eᵤ) r, F (0, p, z) = ((γ p 0, 0), (0, z))) ∧
+      (∀ p, h p 0 = 0) ∧
+      (∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ Q, ∀ z ∈ closedBall (0 : Eᵤ) r,
+        ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
+          (∀ u ∈ Icc 0 (-Real.log τ),
+            Φ u (γ p w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+          F (τ, p, z) = ((γ p w, w), Φ (-Real.log τ) (γ p w, w))) ∧
+      (∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ Q, ∀ w ∈ closedBall (0 : Eᵤ) ρ₀,
+        (∀ u ∈ Icc 0 (-Real.log τ),
+          Φ u (γ p w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
+        ∃ z ∈ closedBall (0 : Eᵤ) r,
+          F (τ, p, z) = ((γ p w, w), Φ (-Real.log τ) (γ p w, w))) ∧
+      ∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T)),
+        (fun z ↦ (h p τ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ (-Real.log τ) (γ p) := by
+  set box := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
+  have hr : 0 < r := hρ₀.trans_le hρ₀r
+  -- The pair over `z` glues `γ p` with the exit disc `{(x, z)}`, indexed by `(p, z)`.
+  obtain ⟨T, hT, F, hFc, hF, hF0⟩ := exists_continuousOn_flow_mem_box_and_flow_mem_graph hΦ hΦc
+    hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r (S' := 0) (by simp) hr (A := Q ×ˢ closedBall (0 : Eᵤ) r)
+    (g := fun q ↦ γ q.1) (h := fun q _ ↦ q.2) (fun q hq ↦ hγ q.1 hq.1)
+    (fun q hq ↦ hγr q.1 hq.1) (fun _ _ ↦ LipschitzWith.const' _ |>.lipschitzOnWith)
+    (fun q hq _ _ ↦ hq.2) (fun w hw ↦ (hγc w hw).comp continuousOn_fst fun _ hq ↦ hq.1)
+    (fun _ _ ↦ continuousOn_snd)
+  have hlog : ∀ τ ∈ Ioc 0 (Real.exp (-T)), 0 ≤ -Real.log τ := fun τ hτ ↦
+    hT.trans (le_neg.2 ((Real.log_le_iff_le_exp hτ.1).2 hτ.2))
+  classical
+  let h : P → ℝ → Eᵤ → Eₛ := fun p τ z ↦ if τ = 0 then 0 else (F (τ, (p, z))).2.1
+  -- For `τ > 0`, the pair over `z` is an orbit segment from the entrance disc, ending over `z`.
+  have hpos : ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ Q, ∀ z ∈ closedBall (0 : Eᵤ) r,
+      ∃ w ∈ closedBall (0 : Eᵤ) ρ₀, (∀ u ∈ Icc 0 (-Real.log τ), Φ u (γ p w, w) ∈ box) ∧
+        (Φ (-Real.log τ) (γ p w, w)).2 = z ∧
+        F (τ, p, z) = ((γ p w, w), Φ (-Real.log τ) (γ p w, w)) := fun τ hτ p hp z hz ↦ by
+    obtain ⟨w, hw, hseg, x, -, heq, hFq⟩ := hF τ hτ (p, z) ⟨hp, hz⟩
+    exact ⟨w, hw, hseg, by rw [heq], by rw [hFq, heq]⟩
+  have hpair : ∀ q ∈ Icc 0 (Real.exp (-T)) ×ˢ Q ×ˢ closedBall (0 : Eᵤ) r,
+      (F q).1 ∈ box ∧ (F q).2 ∈ box ∧ (F q).2 = (h q.2.1 q.1 q.2.2, q.2.2) := by
+    rintro ⟨τ, p, z⟩ ⟨hτ, hp, hz⟩
+    rcases hτ.1.eq_or_lt with rfl | hτ0
+    · rw [hF0 (p, z) ⟨hp, hz⟩]
+      exact ⟨⟨hγr p hp (mem_closedBall_self hρ₀.le), mem_closedBall_self hr.le⟩,
+        ⟨mem_closedBall_self hr.le, hz⟩, by simp [h]⟩
+    · obtain ⟨w, hw, hseg, hz', hFq⟩ := hpos τ ⟨hτ0, hτ.2⟩ p hp z hz
+      refine ⟨hFq ▸ ⟨hγr p hp hw, closedBall_subset_closedBall hρ₀r hw⟩,
+        hFq ▸ hseg _ ⟨hlog τ ⟨hτ0, hτ.2⟩, le_rfl⟩, Prod.ext ?_ ?_⟩
+      · simp [h, hτ0.ne']
+      · rw [hFq]
+        exact hz'
+  -- Every orbit segment from the entrance disc is the pair over its exit coordinate, as both
+  -- end on the exit disc `{(x, z)}`, the graph of a constant map.
+  have hsurj : ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ Q, ∀ w ∈ closedBall (0 : Eᵤ) ρ₀,
+      (∀ u ∈ Icc 0 (-Real.log τ), Φ u (γ p w, w) ∈ box) →
+      ∃ z ∈ closedBall (0 : Eᵤ) r, F (τ, p, z) = ((γ p w, w), Φ (-Real.log τ) (γ p w, w)) := by
+    intro τ hτ p hp w hw hseg
+    have hy := hseg _ ⟨hlog τ hτ, le_rfl⟩
+    obtain ⟨w', hw', hseg', hz', hFq⟩ := hpos τ hτ p hp _ hy.2
+    have hww : w' = w := eq_of_flow_eq_of_flow_eq hΦ hΦs.flowConeEstimates (S' := 0) (by simp)
+      (closedBall_subset_closedBall hρ₀r) (hγ p hp) (hγr p hp) (D' := univ)
+      (h₀ := fun _ ↦ (Φ (-Real.log τ) (γ p w, w)).2) (LipschitzWith.const' _).lipschitzOnWith
+      (hlog τ hτ) hw' hw hseg' hseg (mem_univ _) (mem_univ _) (Prod.ext rfl hz') rfl
+    subst hww
+    exact ⟨_, hy.2, hFq⟩
+  refine ⟨T, hT, F, h, hFc, hpair, fun p hp z hz ↦ hF0 (p, z) ⟨hp, hz⟩,
+    fun p ↦ by ext; simp [h], fun τ hτ p hp z hz ↦ ?_, hsurj, fun p hp τ hτ ↦ ?_⟩
+  · obtain ⟨w, hw, hseg, -, hFq⟩ := hpos τ hτ p hp z hz
+    exact ⟨w, hw, hseg, hFq⟩
+  · refine image_closedBall_eq_boxExits hΦ hΦs.flowConeEstimates hρ₀r (hγ p hp) (hγr p hp)
+      (hlog τ hτ) fun z hz ↦ ?_
+    obtain ⟨w, hw, hseg, -, hFq⟩ := hpos τ hτ p hp z hz
+    refine mem_boxExits.2 ⟨w, hw, hseg, ?_⟩
+    have h2 := (hpair (τ, p, z) ⟨Ioc_subset_Icc_self hτ, hp, hz⟩).2.2
+    simp only [hFq] at h2
+    exact h2
 
 end SymplecticGeometry
