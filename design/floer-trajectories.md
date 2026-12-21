@@ -410,21 +410,119 @@ file states its own data in the same shape.
   is the Gromov topology of `GromovTopology.lean`; the docstring of
   `trajectoryModuli` carries the milestone line of `4CBV7` for the part
   that it is.
+- `Trajectory/Divisor.lean`: the divisors of the thickening data. It
+  needs nothing about curves, trajectories or `ω`, and imports only
+  Mathlib's manifolds and Tau Ceti's `Combinatorics/PosetPolytope/Basic.lean`
+  and `Analysis/Calculus/TangentCone/Basic.lean`. Its statements hold for
+  any `M` with `[IsManifold I ∞ M]` over a boundaryless
+  `I : ModelWithCorners ℝ E E`, `[FiniteDimensional ℝ E]`. Write
+  `F := E × ℝ × (Fin n → ℝ)`, `N := finrank ℝ E + 1 + n`, and `incl` for
+  `Prod.map id (Prod.map id Subtype.val)` from
+  `M × AddCircle (1 : ℝ) × orderPolytope (Fin n)` to
+  `M × AddCircle (1 : ℝ) × (Fin n → ℝ)`.
+  - *Frames.* Neither Mathlib nor Tau Ceti puts charts on `AddCircle`, so
+    the ambient space has no manifold-with-corners structure, and a chart
+    is read through a frame. For `x₀ : M` and `w : ℝ`,
+    `Floer.frameDomain x₀ w := (extChartAt I x₀).target ×ˢ Ioo w (w + 1) ×ˢ univ`
+    and `Floer.frame x₀ w : F → M × AddCircle (1 : ℝ) × (Fin n → ℝ)`,
+    `(v, s, y) ↦ ((extChartAt I x₀).symm v, (s : AddCircle (1 : ℝ)), y)`,
+    which carries `frameDomain x₀ w` homeomorphically onto an open set.
+  - *Models.* `Floer.DivisorModel N`, a structure with a finset `corners`
+    of coordinates, `extra : Option (Fin N)` and two coordinates
+    `normal₁ ≠ normal₂`, the three kinds pairwise disjoint. Its sets in
+    `Fin N → ℝ` are `ambientSet := {z | ∀ i ∈ corners, 0 ≤ z i}` and
+    `divisorSet`, the points of `ambientSet` with `z normal₁ = 0`,
+    `z normal₂ = 0` and `0 ≤ z c` for `c ∈ extra`. With `extra = none`
+    this is the first model of `D7YBY`, with $a$ = `corners.card`; with
+    `extra = some c`, the second. The coordinates are a finset rather than
+    the first $a$, so that moving a chart to a nearby point needs no
+    permutation.
+  - *Charts.* `Floer.DivisorChart D p`, for
+    `D : Set (M × AddCircle (1 : ℝ) × orderPolytope (Fin n))` and a point
+    `p`: a base point `x₀ : M`, a window `w : ℝ`, a model
+    `m : DivisorModel N`, and `φ : OpenPartialHomeomorph F (Fin N → ℝ)` with
+    `φ.source ⊆ frameDomain x₀ w`, `ContDiffOn ℝ ∞ φ φ.source`,
+    `ContDiffOn ℝ ∞ φ.symm φ.target`, a point `q ∈ φ.source` with
+    `frame x₀ w q = incl p` and `φ q = 0`,
+    `φ '' (φ.source ∩ {v | v.2.2 ∈ orderPolytope (Fin n)}) = φ.target ∩ m.ambientSet`
+    and
+    `φ '' (φ.source ∩ frame x₀ w ⁻¹' (incl '' D)) = φ.target ∩ m.divisorSet`.
+    So a chart is a smooth diffeomorphism between open sets of `F` and
+    `Fin N → ℝ`, centred at `p`; it is defined on both sides of the
+    simplex's boundary, which makes every statement about the ambient
+    boundary topological. Charts defined only on the simplex's side give
+    the same predicate, since smooth maps on a quadrant extend (Seeley's
+    extension theorem); nothing here needs that. Only preferred charts of
+    `M` are used; by `contDiffOn_ext_coord_change` they lose nothing.
+    `corners.card` is not required to be the number of the inequalities
+    $0\le x_1\le\dots\le x_n\le1$ that are equalities at `p`; every chart
+    has that number, but no statement needs it. API:
+    `Floer.DivisorChart.recenter`, which turns a chart at `p` into one at
+    each `p' ∈ D` whose frame point `q'` lies in `φ.source`, with the same
+    frame, the translate of `φ` by `-φ q'` restricted to the open set where
+    the coordinates of `corners` and `extra` that are positive at `φ q'`
+    stay positive, `corners` cut down to those vanishing at `φ q'`, and
+    `extra` kept if it vanishes at `φ q'` and dropped otherwise.
+  - `Floer.IsDivisorModel D := ∀ p ∈ D, Nonempty (DivisorChart D p)`, with
+    `isDivisorModel_iff`; `Floer.essBoundary D`, the `p ∈ D` with a chart
+    whose `extra` is `some`, with `mem_essBoundary_iff`; and
+    `Floer.divisorBoundary D`, the boundary $\partial D$ of $D$ as a
+    manifold with corners: the `p ∈ D` with a chart whose `extra` is `some`
+    or whose `corners` is nonempty, with `mem_divisorBoundary_iff`. The
+    frontier of `D` would not do: `D` has codimension two, so its frontier
+    is all of `D`.
+  - *Uniqueness.* `Floer.DivisorChart.card_corners_eq` and
+    `Floer.DivisorChart.isSome_extra_eq`: two charts at one point have
+    as many corners and are of the same kind. The transition from one to
+    the other is the second `φ` after the change of frame (a coordinate
+    change of `M`, smooth by `contDiffOn_ext_coord_change`, and a
+    translation by an integer in `ℝ`) after the inverse of the first; it
+    is smooth near `0` with a smooth inverse, so its derivative `L` at `0`
+    is injective. Near `0` it maps each of the two model sets of the first
+    chart into that of the second, so `L` maps their positive tangent
+    cones at `0` into each other
+    (`HasFDerivWithinAt.mapsTo_posTangentConeAt` of Tau Ceti). The
+    largest subspace in the cone of `ambientSet` has dimension
+    `N - corners.card`, and in that of `divisorSet` two less, or three less
+    when `extra` is `some`; two lemmas on `DivisorModel` say this. Both
+    directions together give the two equalities, as in Tau Ceti's
+    `ModelWithCorners.finrank_sub_depthAt_le_of_mapsTo`, which the module
+    docstring credits.
+  - `Floer.essBoundary_eq_closure`: for `D` with `IsDivisorModel D` and
+    `IsClosed D` (which a compact `D` satisfies), `essBoundary D` is the
+    closure of the points `p` of `divisorBoundary D` with
+    `(p.2.2 : Fin n → ℝ) ∈ interior (orderPolytope (Fin n))`. For `n = 0`
+    the simplex is a point, its own interior, and the closure is that of
+    all of $\partial D$. Proof: at a point over the interior of the
+    simplex every chart has no corners, since its ambient image is then a
+    neighbourhood of `0`, so the set on the right lies in `essBoundary D`,
+    and conversely a chart without corners puts its point over the
+    interior; `essBoundary D` is closed, since by `recenter` the points
+    with a chart of the first kind form an open subset of `D`, which the
+    uniqueness keeps disjoint from `essBoundary D`; and a point of
+    `essBoundary D` is
+    the limit of the points `φ.symm (t • ∑ i ∈ corners, Pi.single i 1)`,
+    `t → 0⁺`, which lie, by `recenter`, in the set on the right.
+  - The example: for `M := ℝ × ℝ × ℝ`, with `𝓘(ℝ, ℝ × ℝ × ℝ)`, and
+    `n := 0`, the set of `p` with `p.1.2 = (0, 0)` and `0 ≤ p.1.1`, a ray
+    times the circle, satisfies `IsDivisorModel`, and its essential
+    boundary is the set of `p` with `p.1 = 0`; it has points of both
+    kinds. The product $D_0\times S^1\times\Delta^n$ for a codimension-two
+    submanifold $D_0$ of $M$ is not built: it needs charts of $M$ adapted
+    to $D_0$ and charts of the simplex at its faces, which nothing else
+    here uses.
 - `Floer.ThickeningDatum ω n`, a structure for an element of
   $A^{\rm HF}(\Delta^n)$, with fields: `divisor`, a compact set
-  $D\subset M\times S^1\times\Delta^n$ satisfying `Floer.IsDivisorModel`,
-  a predicate saying that near each of its points some chart carries the
-  pair (ambient space, $D$) to one of the two corner models of `D7YBY`,
-  of codimension two; `r` with `1 ≤ r`; `E`, a finite-dimensional real
-  vector space with `ρ : Representation ℝ (Equiv.Perm (Fin r)) E`; and
+  $D\subset M\times S^1\times\Delta^n$ satisfying `Floer.IsDivisorModel`
+  of `Trajectory/Divisor.lean`; `r` with `1 ≤ r`; `E`, a
+  finite-dimensional real vector space with
+  `ρ : Representation ℝ (Equiv.Perm (Fin r)) E`; and
   `λ`, a linear map commuting with `ρ` from `E` into the `C^∞` sections of
   $\Omega^{0,1}\otimes_{\mathbb R}TM$ over
   $\overline{\mathcal C}_{0,2+r}\times M$, whose values all vanish on a
   neighbourhood of the nodes and the marked points. With it,
-  `ThickeningDatum.essBoundary`, the set of points of $D$ at which the
-  second model applies, and `essBoundary_eq_closure`: this set is the
-  closure of the part of $\partial D$ lying over the interior of
-  $\Delta^n$ in the last factor.
+  `ThickeningDatum.essBoundary`, which is `Floer.essBoundary` of the
+  divisor, and its closure formula, from `Floer.essBoundary_eq_closure`.
 - `Floer.ThickenedTrajectory σ p q 𝔰 I`, for a stratum
   `𝔰 : Stratum (Floer.trajectoryTriple σ p q h)` and a finite subset `I` of
   the index set $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$, which is
@@ -466,6 +564,7 @@ matching conditions at the nodes.
 
 Issues: one for `TrajectoryDomain`; one for `Trajectory`, `Iso`,
 `IsStable` and `trajectoryModuli`; one for the stability criterion; one for
+the divisors of `Trajectory/Divisor.lean`; one for
 `ThickeningDatum` and `ThickenedTrajectory`; one for the atlas data and the
 regular locus. If the file passes 1000 lines, the thickenings move to
 `Moduli/Thickening.lean`, and the issue that moves them corrects this
