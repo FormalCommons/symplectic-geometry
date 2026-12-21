@@ -39,7 +39,7 @@ The Morse charts of `H₀`, restricted to `V`, stay Euclidean for `g_J`, since `
 (`TauCeti.MorseChart.IsEuclidean.restr_of_inner_eq`).
 So `-∇_{g_J} H₀ = X` is the adapted pseudo-gradient of Tau Ceti's
 `TauCeti.isAdaptedPseudoGradient_neg_mgradient` for `g_J`, and
-`SymplecticGeometry.isMorseSmaleGradient_iff_isMorseSmale` turns the Morse–Smale condition for
+`TauCeti.IsAdaptedPseudoGradient.isMorseSmaleGradient_iff` turns the Morse–Smale condition for
 `X` into `SymplecticGeometry.IsMorseSmaleGradient` for `g_J`.
 
 ## Main results
@@ -111,7 +111,10 @@ theorem IsSymplectic.exists_compatible_isMorse_isEuclidean_isMorseSmaleGradient 
       hJV y (subset_closure hy) w]
   refine ⟨J, hJ, H₀, hH₀, fun x hx ↦ hφ x (mem_criticalPoints_iff_mfderiv_eq_zero.1 hx), ?_⟩
   rw [hJ.riemannianBundle_def] at hφ hJX
-  rw [SymplecticGeometry.isMorseSmaleGradient_iff_isMorseSmale (g := hJ.metric) hs hφ]
+  let : Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
+    ⟨hJ.metric.toRiemannianMetric⟩
+  rw [IsAdaptedPseudoGradient.isMorseSmaleGradient_iff (g := hJ.metric) hs
+    (isAdaptedPseudoGradient_neg_mgradient hs hφ)]
   subst hJX
   exact hMS
 
