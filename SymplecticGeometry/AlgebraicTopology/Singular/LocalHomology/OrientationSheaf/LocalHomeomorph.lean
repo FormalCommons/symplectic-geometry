@@ -1007,7 +1007,7 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk (f : C(M, N))
   erw [asIso_hom, Functor.mapIso_hom, Iso.trans_hom, Iso.trans_hom]
   have hφ := orientationSheafPullbackIso_stalk k (hf.restrictModelWithCornersInterior I I' rfl)
     (hf.isLocalHomeomorph_restrictModelWithCornersInterior I I' rfl) x (E := E)
-  rw [Iso.hom_comp_eq] at hφ
+  rw [← Iso.eq_inv_comp] at hφ
   simp only [Category.assoc]
   have key := TopCat.Presheaf.stalkPushforwardIso_hom_naturality
     (Opens.isOpenEmbedding (X := TopCat.of M) (I.interiorOpens M)).isInducing

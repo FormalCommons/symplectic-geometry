@@ -890,8 +890,8 @@ theorem orientationSheafStalkIso_hom (hn : Module.finrank ℝ E = n + 1)
   rw [orientationSheafStalkIso]
   -- term steps: `stalkPullbackIso` ends in the stalk at the image of `z` under
   -- `TopCat.ofHom (ContinuousMap.subtypeVal _)`, which is `↑z` only by unfolding, so `rw` with
-  -- `Iso.trans_hom` and `Iso.hom_comp_eq` produces ill-typed motives
-  exact (Iso.trans_hom _ _).trans ((Iso.hom_comp_eq _).2
+  -- `Iso.trans_hom` and `Iso.eq_inv_comp` produces ill-typed motives
+  exact (Iso.trans_hom _ _).trans ((Iso.eq_inv_comp _).1
     ((Functor.mapIso_hom _ _).trans (stalkFunctor_map_orientationSheafBoundaryIso_hom k M hf hn z)))
 
 /-- `orientationSheafStalkIso` sends the germ at a boundary point `z` of a section of the
