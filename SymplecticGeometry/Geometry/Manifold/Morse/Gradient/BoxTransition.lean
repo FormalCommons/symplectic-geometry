@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.Normed.Operator.LipschitzFamily
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 public import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
@@ -507,9 +508,10 @@ uniformly in the family.** Take `f`, `c`, `c'`, `q`, `q'`, `P`, `P'`, `ρ`, `ρ'
 `Ψ`, `V` and `C` as in `exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm`.
 Let `Q` be a set of a topological space `X`, `τ₁ > 0`, and `k τ p : ker P → range P`, for
 `τ : ℝ` and `p : X`, such that `(τ, p) ↦ k τ p u` is continuous on `[0, τ₁] × Q` for each `u` in
-the closed ball of radius `R` around `z`, and, for every `δ > 0` and all `τ ≥ 0` near `0`, every
-`k τ p` with `p ∈ Q` is `δ`-Lipschitz with sup norm at most `δ` on that ball. (So `k 0 p`
-vanishes on the ball for `p ∈ Q`.)
+the closed ball of radius `R` around `z`, and such that the maps `k τ p` become flat on that ball
+as `τ → 0⁺`, uniformly in `p ∈ Q` (`SymplecticGeometry.EventuallyFlatOn`): for every `δ > 0` and
+all `τ ≥ 0` near `0`, every `k τ p` with `p ∈ Q` is `δ`-Lipschitz with sup norm at most `δ` on
+that ball. (So `k 0 p` vanishes on the ball for `p ∈ Q`.)
 
 Then there are one constant `L`, radii `ρ₀ ≤ R` and `δ`, a time `τ₀ > 0` and maps
 `γ τ p s : ker P' → range P'`, for `s ∈ W = {x | (x, 0) ∈ V}`, such that for `τ ∈ [0, τ₀]` and
@@ -563,9 +565,7 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_
     {k : ℝ → X → LinearMap.ker (P : E →ₗ[ℝ] E) → LinearMap.range (P : E →ₗ[ℝ] E)}
     (hkc : ∀ u ∈ closedBall (⟨z, hPz⟩ : LinearMap.ker (P : E →ₗ[ℝ] E)) R,
       ContinuousOn (fun x : ℝ × X ↦ k x.1 x.2 u) (Icc 0 τ₁ ×ˢ Q))
-    (hk : ∀ δ : ℝ≥0, 0 < δ → ∀ᶠ τ in 𝓝[≥] 0, ∀ p ∈ Q,
-      LipschitzOnWith δ (k τ p) (closedBall ⟨z, hPz⟩ R) ∧
-        ∀ u ∈ closedBall (⟨z, hPz⟩ : LinearMap.ker (P : E →ₗ[ℝ] E)) R, ‖k τ p u‖ ≤ δ) :
+    (hk : EventuallyFlatOn (𝓝[≥] 0) Q k (closedBall ⟨z, hPz⟩ R)) :
     ∃ L : ℝ≥0, ∃ ρ₀ > (0 : ℝ), ρ₀ ≤ R ∧ ∃ δ > (0 : ℝ), ∃ τ₀ > (0 : ℝ),
       ∃ γ : ℝ → X → V.comap (LinearMap.inl ℝ _ _) → LinearMap.ker (P' : E →ₗ[ℝ] E) →
         LinearMap.range (P' : E →ₗ[ℝ] E),
@@ -593,6 +593,7 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_
               ‖Submodule.projectionOnto _ C hC (x - ⟨z', hPz'⟩)‖ ≤ δ},
         ∀ s, (Φ s : LinearMap.range (P' : E →ₗ[ℝ] E)) = γ 0 p s 0) := by
   classical
+  replace hk := eventuallyFlatOn_iff.1 hk
   set B := closedBall (⟨z, hPz⟩ : LinearMap.ker (P : E →ₗ[ℝ] E)) R
   -- At `τ = 0` the maps `k 0 p` vanish on the ball `B`.
   have hk₀ : ∀ p ∈ Q, ∀ u ∈ B, k 0 p u = 0 := fun p hp u hu ↦

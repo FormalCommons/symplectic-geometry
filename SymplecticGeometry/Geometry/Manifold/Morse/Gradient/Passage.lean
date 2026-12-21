@@ -266,7 +266,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
   have hcorr := B.eventually_exists_continuousOn_sub_and_abs_le_of_mem_boxGluingPairs
   filter_upwards [hev, hchart, hsum, hlev, hcorr] with δ ⟨hΦ, hcont, hΦs, hΦ₁⟩ hδ hδsum hδlev
     hδcorr ρ₀ hρ₀ hρ₀δ X _ Q γ hγ hγr hγc
-  obtain ⟨T₀, hT₀, -, h, -, hjoint, -, -, h0, -, -, hgraph, hsmall⟩ :=
+  obtain ⟨T₀, hT₀, -, h, -, -, -, h0, -, -, hE⟩ :=
     exists_continuousOn_pairs_and_graph_eq_exits hΦ hcont hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ hγ hγr hγc
   have h0ρ₀ : (0 : B.unstable) ∈ closedBall 0 ρ₀ := mem_closedBall_self hρ₀.le
   -- The two estimates of the time between the levels, for `Φ` and this box.
@@ -274,8 +274,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
     hΦ (fun x hx ↦ hcont.uncurry_right (f := Φ) x hx) hΦs hΦ₁ hk hm hmL hL ρ₀ hρ₀ hρ₀δ
   have hδcorr' := hδcorr Φ hΦ hΦ₁.toBoxEstimates hk hm (add_le_of_add_mul_one_add_le hmL) L ρ₀
     hρ₀ hρ₀δ
-  refine ⟨T₀, hT₀, h,
-    ⟨eventuallyFlatOn_iff.2 hsmall, hjoint, fun τ hτ p hp ↦ hgraph p hp τ hτ⟩, h0,
+  refine ⟨T₀, hT₀, h, hE, h0,
     fun p hp τ hτ z hz ↦ ?_,
     fun S' ρ₀' hρ₀' η hη hηr hηc hQ a a' hin hout ↦
       ⟨hδlev' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr hγc hη hηr hηc a a' hin hout,
@@ -286,7 +285,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
         hLS' hρ₀' hγ hγr hη hηr hγc hηc hQ hinj hη0, fun a a' hin hout ↦ ?_⟩⟩
   · -- The exit over `z` is reached from a point `w` of the entrance disc inside the box.
     have hexit : (h p τ z, z) ∈ (fun z ↦ (h p τ z, z)) '' closedBall 0 δ := mem_image_of_mem _ hz
-    rw [hgraph p hp τ hτ] at hexit
+    rw [hE.image_eq τ hτ p hp] at hexit
     obtain ⟨w, hw, hseg, heq⟩ := mem_boxExits.1 hexit
     have hw₀ : (γ p w, w) ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ :=
       ⟨hγr p hp hw, closedBall_subset_closedBall hρ₀δ hw⟩
