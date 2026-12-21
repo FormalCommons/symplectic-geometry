@@ -32,8 +32,8 @@ choice (`morseCochainsAtDualEquiv`): a cochain `a` goes to the linear form
 `b ↦ ∑ p, a p (o p) * b p (o p)`, the sum over the critical points of index `k`, which does not
 depend on the orientations `o`, since changing `o p` changes both factors by the same sign
 (`morseCochainsAtDualEquiv_apply`). In chosen orientations the generator of `p` goes to the dual
-basis vector of `p` (`morseCochainsAtDualEquiv_morseCochainsAtBasis`). It identifies the cochains with the dual of
-the chains on the same orientation lines.
+basis vector of `p` (`morseCochainsAtDualEquiv_morseCochainsAtBasis`). It identifies the
+cochains with the dual of the chains on the same orientation lines.
 
 There are no cochains in degrees above the dimension of `M`
 (`morseCochainsAt_eq_bot_of_finrank_lt`).
