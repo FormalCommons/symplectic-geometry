@@ -45,6 +45,8 @@ the other.
 
 ## Main results
 
+* `PreAbstractSimplicialComplex.SimplicialMap.mapsTo_realizationMap_realizationPolyhedron`: for
+  `P.map f ≤ P'`, the realization of `f` maps the polyhedron of `P` into that of `P'`.
 * `realizationHomeomorphPolyhedron_realizationMap_toComplexOnVerticesMap`, in the namespace
   `PreAbstractSimplicialComplex`: the homeomorphisms onto the polyhedra carry the realization of
   `toComplexOnVerticesMap f` to `f.polyhedronMap`.
@@ -188,13 +190,20 @@ theorem verticesInclusion_comp_toComplexOnVerticesMap (h : P.map f ≤ P') :
 
 omit [DecidableEq ι] [DecidableEq P'.vertices] in
 /-- For a simplicial map `f : K → K'` and families of faces `P` of `K` and `P'` of `K'` with
-`P.map f ≤ P'`, the realization of `f` sends the polyhedron of `P` into that of `P'`: this is the
-restricted continuous map. -/
-def SimplicialMap.polyhedronMap (h : P.map f ≤ P') :
-    C(realizationPolyhedron K P, realizationPolyhedron K' P') where
-  toFun := Subtype.map f.realizationMap fun x hx ↦ mem_realizationPolyhedron.mpr <| h <| by
+`P.map f ≤ P'`, the realization of `f` sends the polyhedron of `P` into that of `P'`. -/
+theorem SimplicialMap.mapsTo_realizationMap_realizationPolyhedron (h : P.map f ≤ P') :
+    Set.MapsTo f.realizationMap (realizationPolyhedron K P) (realizationPolyhedron K' P') :=
+  fun x hx ↦ mem_realizationPolyhedron.mpr <| h <| by
     rw [TauCeti.PreAbstractSimplicialComplex.SimplicialMap.support_realizationMap]
     exact mem_map_iff.mpr ⟨_, mem_realizationPolyhedron.mp hx, rfl⟩
+
+omit [DecidableEq ι] [DecidableEq P'.vertices] in
+/-- For a simplicial map `f : K → K'` and families of faces `P` of `K` and `P'` of `K'` with
+`P.map f ≤ P'`, the realization of `f` restricted to a continuous map from the polyhedron of `P`
+to that of `P'` (`SimplicialMap.mapsTo_realizationMap_realizationPolyhedron`). -/
+def SimplicialMap.polyhedronMap (h : P.map f ≤ P') :
+    C(realizationPolyhedron K P, realizationPolyhedron K' P') where
+  toFun := Subtype.map f.realizationMap (f.mapsTo_realizationMap_realizationPolyhedron h)
   continuous_toFun := f.realizationMap.continuous.subtype_map _
 
 omit [DecidableEq ι] [DecidableEq P'.vertices] in
