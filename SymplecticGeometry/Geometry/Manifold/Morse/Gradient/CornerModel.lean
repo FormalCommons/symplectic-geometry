@@ -111,7 +111,11 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
   entrance discs, read on `M`, and
   `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_boxPieces_univ`: the pieces of one box
   with free exit, chosen continuously in its parameter, the entrance disc and the exit point,
-  and all of them for a positive parameter.
+  and all of them for a positive parameter, with exit graphs that are flat near parameter `0`
+  and jointly continuous, as `CornerStep.lean` takes them;
+  `SymplecticGeometry.BoxChainData.exists_negGradientFlow_eq_read_of_mem_segmentPieces`: along a
+  piece, the flow on `M` stays in the chart and is read from the orbit in the box, when each
+  `Φ j` reads the flow in its box.
 
 ## References
 
@@ -124,7 +128,7 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
 
 public section
 
-open Bundle Function Metric Set TauCeti
+open Bundle Filter Function Metric Set TauCeti Topology
 open scoped ContDiff Manifold NNReal
 
 namespace SymplecticGeometry
@@ -502,6 +506,31 @@ theorem snd_eq_negGradientFlow_fst_of_mem_segmentPieces (hΦ : D.ReadsFlow) {j :
     q.2 = negGradientFlow g hf t q.1 := by
   obtain ⟨w, -, hseg, -, rfl⟩ := D.mem_segmentPieces.1 hq
   rw [hΦ j _ _ ht hseg]
+
+/-- If each `Φ j` reads the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`)
+and the chart of box `j` is defined on the box of radius `r j`, then along a piece of box `j` of
+box time `t`, from `(γ' w, w)`, the flow on `M` from its entrance point stays in the source of
+the chart at every time `u ∈ [0, t]`, where it is the reading of `Φ j u (γ' w, w)`. This is
+`BoxChainData.mem_segmentPieces` with these two facts added; at `u = t` the second one is
+`BoxChainData.snd_eq_negGradientFlow_fst_of_mem_segmentPieces`. -/
+theorem exists_negGradientFlow_eq_read_of_mem_segmentPieces (hΦ : D.ReadsFlow) {j : ℕ}
+    (hread : MapsTo (D.B j).addL
+      (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
+      (D.B j).q.target)
+    {γ' : (D.B j).unstable → (D.B j).stable} {X : Set ((D.B j).stable × (D.B j).unstable)}
+    {t : ℝ} {q : M × M} (hq : q ∈ D.segmentPieces j γ' X t) :
+    ∃ w ∈ closedBall (0 : (D.B j).unstable) (D.ρ₀ j),
+      (∀ u ∈ Icc 0 t, D.Φ j u (γ' w, w) ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j) ∧
+        negGradientFlow g hf u ((D.B j).read (γ' w, w)) ∈ (D.B j).q.source ∧
+        negGradientFlow g hf u ((D.B j).read (γ' w, w)) = (D.B j).read (D.Φ j u (γ' w, w))) ∧
+      D.Φ j t (γ' w, w) ∈ X ∧
+        q = ((D.B j).read (γ' w, w), (D.B j).read (D.Φ j t (γ' w, w))) := by
+  obtain ⟨w, hw, hseg, hX, rfl⟩ := D.mem_segmentPieces.1 hq
+  refine ⟨w, hw, fun u hu ↦ ?_, hX, rfl⟩
+  have hflow := hΦ j u _ hu.1 fun u' hu' ↦ hseg u' ⟨hu'.1, hu'.2.trans hu.2⟩
+  refine ⟨hseg u hu, ?_, hflow⟩
+  rw [hflow, NegGradientBoxChart.read_def]
+  exact (D.B j).q.map_target (hread (hseg u hu))
 
 /-- If each `Φ j` reads the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`),
 then in a chain with box times `≥ 0` the exit point of each box is the image of its entrance
@@ -904,10 +933,19 @@ broken pair read from `(γ' p 0, 0)` and `(0, v)`. For `0 < τ ≤ e ^ (-T)`, ev
 with parameter `τ` along `γ' p` with free exit is `F (τ, p, v)` for some `v`, and the graph of
 `h p τ` over the ball of radius `D.r j` of the unstable factor is the set of exits
 `boxExits (D.Φ j) (D.r j) (D.ρ₀ j) (-log τ) (γ' p)`, so that `h p τ` agrees there with the map
-of `SymplecticGeometry.exists_graph_eq_exits`.
+of `SymplecticGeometry.exists_graph_eq_exits`. Moreover, for every `δ' > 0` and all `τ ≥ 0` near
+`0`, every `h p τ`, `p ∈ A`, is `δ'`-Lipschitz with sup norm at most `δ'` on that ball.
+
+The flatness of `h` near `τ = 0` and the continuity of `h`, stated on
+`([0, e ^ (-T)] × A) × closedBall 0 (D.r j)`, are the hypotheses `hsmall` and `hjoint` of
+`SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` for `Q = A`,
+`Φ = D.Φ j`, `δ = D.r j`, `ρ₀ = D.ρ₀ j`, `γ = γ'` and `T₀ = T`; its hypothesis `hexit` follows
+from `BoxChainData.exists_negGradientFlow_eq_read_of_mem_segmentPieces` when each `Φ j` reads
+the flow in its box.
 
 This is `SymplecticGeometry.exists_continuousOn_pairs_and_graph_eq_exits` for the flow of box `j`,
-read on `M` through the box chart. -/
+read on `M` through the box chart, with the flatness given by
+`SymplecticGeometry.exists_forall_lipschitzOnWith_of_image_closedBall_eq`. -/
 theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
     (hread : MapsTo (D.B j).addL
       (closedBall (0 : (D.B j).stable) (D.r j) ×ˢ closedBall (0 : (D.B j).unstable) (D.r j))
@@ -929,25 +967,30 @@ theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
     ∃ T : ℝ, 0 ≤ T ∧ ∃ (F : ℝ × X × (D.B j).unstable → M × M)
       (h : X → ℝ → (D.B j).unstable → (D.B j).stable),
       ContinuousOn F (Icc 0 (Real.exp (-T)) ×ˢ A ×ˢ closedBall 0 (D.r j)) ∧
-      ContinuousOn (fun q : ℝ × X × (D.B j).unstable ↦ h q.2.1 q.1 q.2.2)
-        (Icc 0 (Real.exp (-T)) ×ˢ A ×ˢ closedBall 0 (D.r j)) ∧
       (∀ τ ∈ Icc 0 (Real.exp (-T)), ∀ p ∈ A, ∀ v ∈ closedBall (0 : (D.B j).unstable) (D.r j),
         F (τ, p, v) ∈ D.boxPieces j (γ' p) univ τ ∧
           (F (τ, p, v)).2 = (D.B j).read (h p τ v, v)) ∧
       (∀ p, h p 0 = 0) ∧
       (∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A, ∀ q ∈ D.boxPieces j (γ' p) univ τ,
         ∃ v ∈ closedBall (0 : (D.B j).unstable) (D.r j), q = F (τ, p, v)) ∧
-      ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A,
+      (∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A,
         (fun v ↦ (h p τ v, v)) '' closedBall 0 (D.r j) =
-          boxExits (D.Φ j) (D.r j) (D.ρ₀ j) (-Real.log τ) (γ' p) := by
+          boxExits (D.Φ j) (D.r j) (D.ρ₀ j) (-Real.log τ) (γ' p)) ∧
+      (∀ δ' : ℝ≥0, 0 < δ' → ∀ᶠ τ in 𝓝[≥] 0, ∀ p ∈ A,
+        LipschitzOnWith δ' (h p τ) (closedBall 0 (D.r j)) ∧
+          ∀ v ∈ closedBall (0 : (D.B j).unstable) (D.r j), ‖h p τ v‖ ≤ δ') ∧
+      ContinuousOn (fun x : (ℝ × X) × (D.B j).unstable ↦ h x.1.2 x.1.1 x.2)
+        ((Icc 0 (Real.exp (-T)) ×ˢ A) ×ˢ closedBall 0 (D.r j)) := by
   obtain ⟨T, hT, F, h, hFc, hhc, hpair, hF0, hh0, hFpos, hsurj, hgraph⟩ :=
     exists_continuousOn_pairs_and_graph_eq_exits hΦ hΦc hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hγ hγr hγc
   have hrc := (D.B j).continuousOn_read hread
   refine ⟨T, hT, fun q ↦ ((D.B j).read (F q).1, (D.B j).read (F q).2), h,
     (hrc.comp (continuous_fst.comp_continuousOn hFc) fun q hq ↦ (hpair q hq).1).prodMk
-      (hrc.comp (continuous_snd.comp_continuousOn hFc) fun q hq ↦ (hpair q hq).2.1), hhc,
+      (hrc.comp (continuous_snd.comp_continuousOn hFc) fun q hq ↦ (hpair q hq).2.1),
     fun τ hτ p hp v hv ↦ ⟨?_, congrArg (D.B j).read (hpair (τ, p, v) ⟨hτ, hp, hv⟩).2.2⟩, hh0,
-    fun τ hτ p hp q hq ↦ ?_, fun τ hτ p hp ↦ hgraph p hp τ hτ⟩
+    fun τ hτ p hp q hq ↦ ?_, fun τ hτ p hp ↦ hgraph p hp τ hτ, fun δ' hδ' ↦ ?_,
+    hhc.comp (f := fun x : (ℝ × X) × (D.B j).unstable ↦ (x.1.1, x.1.2, x.2))
+      (by fun_prop) fun x hx ↦ ⟨hx.1.1, hx.1.2, hx.2⟩⟩
   · rcases hτ.1.eq_or_lt with rfl | hτ0
     · rw [D.boxPieces_of_nonpos le_rfl]
       exact ⟨v, hv, mem_univ _, by simp only [hF0 p hp v hv]⟩
@@ -958,6 +1001,17 @@ theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
     obtain ⟨w, hw, hseg, -, rfl⟩ := hq
     obtain ⟨v, hv, hFq⟩ := hsurj τ hτ p hp w hw hseg
     exact ⟨v, hv, by simp only [hFq]⟩
+  · -- At `τ = 0` the map `h p 0` vanishes; for `τ > 0` its graph over the ball is the set of
+    -- exits, which is the graph of a small map once `τ` is small.
+    obtain ⟨Tδ, hTδ⟩ := exists_forall_lipschitzOnWith_of_image_closedBall_eq hΦ
+      (fun x hx ↦ hΦc.uncurry_right x hx) hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hδ'
+    filter_upwards [Ico_mem_nhdsGE (Real.exp_pos (-max Tδ T))] with τ hτ p hp
+    rcases hτ.1.eq_or_lt with rfl | hτ0
+    · rw [hh0]
+      exact ⟨(LipschitzWith.const' 0).lipschitzOnWith.weaken hδ'.le, fun _ _ ↦ by simp⟩
+    exact hTδ (γ' p) (hγ p hp) (hγr p hp) _ (le_neg.2 ((Real.log_le_iff_le_exp hτ0).2
+      (hτ.2.le.trans (Real.exp_le_exp.2 (neg_le_neg (le_max_left _ _)))))) _
+      (hgraph p hp τ ⟨hτ0, hτ.2.le.trans (Real.exp_le_exp.2 (neg_le_neg (le_max_right _ _)))⟩)
 
 end BoxChainData
 

@@ -40,6 +40,8 @@ the unit tangent vector of `ℝ` at `0`. Its properties:
   `SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization`), since the reading of
   the family in a chart is its fibre coordinate in the preferred trivialization
   (`SymplecticGeometry.StableMap.trivializationAt_snd_eventuallyEq_sectionInChart`);
+* `SymplecticGeometry.StableMap.sectionDeriv_congr_of_eventuallyEq`: it depends only on the
+  germ of the family at `t = 0`;
 * `SymplecticGeometry.StableMap.isComplexAntilinear_sectionDeriv`: at a zero, if the `s t z` are
   antilinear for `J (u t z)`, then so is the derivative, for `J (u 0 z)`: the derivative of the
   factor `J (u t z)` drops out, by Tau Ceti's zero-value product rule
@@ -164,6 +166,14 @@ theorem sectionDeriv_def (u : ℝ → (Σ i, C i) → M)
 
 variable {u : ℝ → (Σ i, C i) → M}
   {s s' : ∀ t z, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u t z)} {z : Σ i, C i}
+
+/-- **The derivative of a family of sections depends only on its germ at `t = 0`**: two families
+along the same family of maps that agree at `z` for `t` near `0` have the same derivative at `z`.
+No continuity or differentiability is needed. -/
+theorem sectionDeriv_congr_of_eventuallyEq (h : ∀ᶠ t in 𝓝 0, s t z = s' t z) :
+    sectionDeriv u s z = sectionDeriv u s' z := by
+  rw [sectionDeriv_def, sectionDeriv_def, sectionLinearization_congr (I := 𝓘(ℝ, ℝ))
+    (F := ℂ →L[ℝ] E') (E := fun y ↦ Trivial M ℂ y →L[ℝ] TangentSpace I y) h]
 
 /-- Near `t = 0`, the fibre coordinate of `t ↦ s t z` in the preferred trivialization at `y` of
 the bundle of continuous linear maps from the trivial bundle with fibre `ℂ` to the tangent bundle
