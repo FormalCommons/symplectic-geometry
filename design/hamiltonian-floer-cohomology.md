@@ -302,10 +302,20 @@ part's design file once it is merged.
       smoothly on the base point and the marks jointly, and near each
       nodal fibre a smooth chart of the base by the stratum and one
       gluing parameter per node, over which the curve is the standard
-      smoothing of the node. If a building issue of `Gluing/` finds that
-      its proof uses more of the charts, it adds that to
-      `Floer.IsGluingChart`; no statement of a milestone changes, since
-      they take the hypothesis as a whole.
+      smoothing of the node. `Floer.IsGluingChart c` is a condition on
+      the chart `c` alone: on the family over its base, its marks and the
+      action of `c.Γ`, never on `ω`, `J`, `H` or trajectories. A building
+      issue of `Gluing/` whose proof needs more of the charts may add to
+      it only a condition of that kind, and only with an argument, with
+      its sources, that the universal curve over
+      $\overline{\mathcal M}_{0,2+r}$ satisfies it. Such an addition
+      changes the hypothesis of every milestone, so it is a change of the
+      design, proposed in an issue labelled `proposed`; that change
+      writes the argument in the paragraph *Why it holds* below and
+      updates the ERRATA entry *Floer thickening data carry their own
+      chart of genus-zero curves*, which lists the content of the clause.
+      Everything the proof uses of `ω`, `J`, `H` and the trajectories
+      stays proved, as Decision 2 asks.
     - **Why it holds.** Take for `𝒞 r` the single chart given by the
       universal curve over $\overline{\mathcal M}_{0,2+r}$ with its action
       of $S_r$. It satisfies both clauses, and the data of the index set
@@ -702,10 +712,12 @@ Theorem 10.3.5):
 
 ### `Geometry/Symplectic/Floer/Cohomology/Gluing/`
 
-The gluing proposition (Decision 2): for the finite sets of data of
-`Floer.UnfoldableThickeningDatum 𝒞` whose charts satisfy
-`Floer.IsGluingChart` (Decision 11), openness of the regular loci of the
-thickenings, the local form of $s_{J\setminus I}$ (locally, the second
+The gluing proposition (Decision 2): for the finite sets of data
+`α : Floer.ThickeningDatum ω n` with `α.chart.HasUnfoldings` and
+`Floer.IsGluingChart α.chart` (Decision 11), conditions that every datum of
+`Floer.UnfoldableThickeningDatum 𝒞` meets under the hypothesis on `𝒞`;
+stated so, the folder does not use `Atlas.lean`: openness of the regular
+loci of the thickenings, the local form of $s_{J\setminus I}$ (locally, the second
 projection of a product $V\times B$, for some open $V$ in
 $[0,\infty)^G\times\mathbb R^N$ stratified by its corners), and its
 equivariant form for the modified thickenings of
