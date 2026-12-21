@@ -153,7 +153,7 @@ orbifolds, and the gluing proposition (Pardon, Proposition 9.2.6).
   theorem; that case is not split off, since the hypothesis is needed at
   nodal curves in any case. The first two statements are the
   `Prop`-valued structure
-  `StableMap.GluingHypothesis 𝒰 Jfam bdP d g n β` of `Gromov.lean`,
+  `StableMap.GluingHypothesis 𝒰 Jfam bdP d β` of `Gromov.lean`,
   stated for the data whose charts lie in a family `𝒰`, which stands
   for Pardon's orbifold charts; it is false for all charts with
   unfoldings (*Which charts*). The third is the orientation data
@@ -893,7 +893,7 @@ the files of `Thickening/Regular/` and `Thickening/Unfoldable.lean`.
   Each new definition comes with the lemma that unfolds it, and the lemmas
   of `Thickening.lean` that Tau Ceti's fields ask for are transferred to
   these data.
-- `GluingHypothesis 𝒰 Jfam bdP d g n β : Prop` (*Decisions*, *Which
+- `GluingHypothesis 𝒰 Jfam bdP d β : Prop` (*Decisions*, *Which
   charts*), for a family of charts `𝒰`,
   `[TopologicalSpace P]`, a set `bdP : Set P` of boundary parameters and
   the dimension `d : ℤ` as an argument; `ImplicitAtlas.lean` takes it with
@@ -973,7 +973,7 @@ and *Virtual fundamental class*.
   for every $(g,n)$, stable or not, as in the plan.
 - `atlas (hdm : DeligneMumfordHypothesis g n) (h𝒰 : IsUnfoldingCover 𝒰)
   (hc : CompactnessHypothesis …)
-  (hg : GluingHypothesis 𝒰 Jfam ∅ (virtualDim m g n β) g n β) :
+  (hg : GluingHypothesis 𝒰 Jfam ∅ (virtualDim m g n β) β) :
   TauCeti.ImplicitAtlas (fun α ↦ α.val.chart.Γ) UnfoldableDatum.E
   UnfoldableDatum.ρ (fun I ↦ thickened … ↑I) (relabelAct f act) (moduli …)
   (virtualDim m g n β)` for `P = PUnit`, indexed by the subtype
@@ -982,7 +982,7 @@ and *Virtual fundamental class*.
   `unfoldableFootprintMap` of `Thickening/Unfoldable.lean` (*Which
   unfolding*); and
   `atlasWithBoundary`, from
-  `GluingHypothesis 𝒰 Jfam {0, 1} (virtualDim m g n β + 1) g n β`, a
+  `GluingHypothesis 𝒰 Jfam {0, 1} (virtualDim m g n β + 1) β`, a
   `TauCeti.ImplicitAtlasWithBoundary` of dimension
   `virtualDim m g n β + 1` for `P = unitInterval`, with boundaries the
   preimages of `{0, 1}` under `thickened.param`, whose boundary atlas
