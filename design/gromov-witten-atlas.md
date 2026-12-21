@@ -1084,18 +1084,21 @@ differentiated in the base.
       `TauCeti.isWeakCauchyRiemannOn_of_contDiffOn`.
    - (d) **Bounds on derivatives from closeness in `C⁰`.** A lemma on Tau
       Ceti's equation, public, in the new file
-      `Analysis/Complex/CauchyRiemann/DerivativeBound.lean`, in the
+      `SymplecticGeometry/Analysis/Complex/CauchyRiemann/DerivativeBound.lean`,
+      in the
       namespace `TauCeti`:
       `exists_norm_fderiv_le_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn`.
-      For `C¹` weak solutions `u n` on `Ω` of `∂ₛu + J n ∂ₜu = 0`, with
-      `J n` smooth and converging in `C^ℓ`, `1 ≤ ℓ`, on compact sets,
-      that converge locally uniformly on `Ω`, the derivatives are
-      bounded on every compact subset of `Ω`, uniformly in `n`. If not,
-      `TauCeti.exists_tendsto_hofer` (`Analysis/Hofer.lean`), applied to
-      `‖du n‖` near a point where they blow up, gives centres and radii;
+      For weak solutions `u n` on `Ω`, for `p > 2`, of
+      `∂ₛu + J n ∂ₜu = 0`, with `J n` of class `C¹`, converging in `C¹`
+      on compact sets and squaring to `−1` along the maps, that converge
+      locally uniformly on `Ω`, the derivatives are bounded on every
+      compact subset of `Ω`, uniformly in `n`. If not,
+      `TauCeti.exists_tendsto_norm_fderiv_rescale_le`
+      (`Analysis/Hofer.lean`), applied to `‖du n‖` near a point where they
+      blow up, gives centres and radii;
       rescaled at the centres by the reciprocal of the norm of the
       derivative there, the maps solve the equation for rescaled
-      structures, which converge in `C^ℓ` on compact sets, on discs of
+      structures, which converge in `C¹` on compact sets, on discs of
       radii tending to infinity, with derivative at most `2` and of norm
       `1` at `0`, and converge locally uniformly to a constant.
       `TauCeti.exists_subseq_tendstoLocallyUniformlyOn_of_isWeakCauchyRiemannOn_of_norm_fderiv_le`
@@ -1501,8 +1504,8 @@ In order; each names what it waits for.
 8c. `Thickening/ChartRead.lean`: `chartBase`, `chartRead` and the lemmas
     of `C⁰` closeness (*The homeomorphism axiom*, steps 1–2). Waits for
     6 and 8a.
-8d. `Analysis/Complex/CauchyRiemann/DerivativeBound.lean`: the bound on
-    derivatives by rescaling (step 1, part (d)). Waits for nothing in
+8d. `SymplecticGeometry/Analysis/Complex/CauchyRiemann/DerivativeBound.lean`:
+    the bound on derivatives by rescaling (step 1, part (d)). Waits for nothing in
     this part.
 8e. `Thickening/FibreRegularity.lean`: the graph coordinates, the
     structure `J̃` and the equation of `W_c` (step 1, parts (a)–(b)).
