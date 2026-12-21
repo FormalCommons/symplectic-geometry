@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Operator.Mul
 public import TauCeti.Analysis.Complex.OperatorNorm
@@ -44,6 +45,7 @@ almost complex structure read in a chart.
   intertwines the endomorphisms, and on the right with a complex multiplication of `ℂ`.
 * `SymplecticGeometry.antilinearOneForm_lsmul_I`: for `T` multiplication by `i`, it is
   `ContinuousLinearMap.antilinearOfOneL`.
+* `ContDiffAt.antilinearOneForm`: it is `Cⁿ` in `T` and `e` jointly.
 -/
 
 public section
@@ -159,6 +161,15 @@ theorem antilinearOneForm_lsmul_I {W : Type*} [NormedAddCommGroup W] [NormedSpac
     apply Complex.ext <;> simp
   rw [antilinearOneForm_apply, antilinearOfOneL_apply_apply, lsmul_apply, hw, sub_smul, mul_smul,
     Complex.coe_smul, Complex.coe_smul]
+
+/-- If a field `T` of endomorphisms and a vector field `e` are `Cⁿ` at `x`, then so is
+`y ↦ antilinearOneForm (T y) (e y)`. -/
+theorem _root_.ContDiffAt.antilinearOneForm {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+    {T : P → V →L[ℝ] V} {e : P → V} {x : P} {n : WithTop ℕ∞} (hT : ContDiffAt ℝ n T x)
+    (he : ContDiffAt ℝ n e x) : ContDiffAt ℝ n (fun y ↦ antilinearOneForm (T y) (e y)) x := by
+  simp only [antilinearOneForm_def]
+  exact ((contDiffAt_const (c := Complex.reCLM)).smulRight he).sub
+    ((contDiffAt_const (c := Complex.imCLM)).smulRight (hT.clm_apply he))
 
 end SymplecticGeometry
 
