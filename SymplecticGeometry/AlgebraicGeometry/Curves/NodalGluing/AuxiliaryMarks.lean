@@ -6,7 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Geometry.Manifold.ContMDiff.Constructions
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 
 /-!
 # Arrows with no auxiliary labels, and arrows from the sets of auxiliary marks
@@ -42,14 +45,15 @@ merge.
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.withAuxiliary`: a bundled curve with its auxiliary
   marks moved to such a tuple.
 * `TauCeti.NodalGluing.AuxiliaryIso.mapPosition`: a tuple of positions of the auxiliary marks
-  carried by an arrow, with the auxiliary labels permuted as the arrow permutes them.
+  carried by an arrow, with the auxiliary labels permuted as the arrow permutes them. For curves
+  modelled on `ℂ` it is smooth (`TauCeti.NodalGluing.AuxiliaryIso.contMDiff_mapPosition`).
 * `TauCeti.NodalGluing.AuxiliaryIso.withAuxiliary`: an arrow, read between the curves with their
   auxiliary marks moved to a tuple and to the tuple that it carries.
 -/
 
 public section
 
-open scoped ContDiff
+open scoped ContDiff Manifold
 
 namespace TauCeti.NodalGluing
 
@@ -350,6 +354,17 @@ theorem mapPosition_point_comp_inr : e.mapPosition (m.point ∘ Sum.inr) = m'.po
 /-- The map `mapPosition` is continuous on tuples. -/
 theorem continuous_mapPosition : Continuous e.mapPosition :=
   continuous_pi fun _ ↦ e.toIso.continuous.comp (continuous_apply _)
+
+/-- **The map `mapPosition` is smooth**: for curves modelled on `ℂ`, read as real surfaces, the
+tuple carried by an arrow depends smoothly on the tuple, since each of its entries is the image of
+an entry under the smooth map of the arrow. -/
+theorem contMDiff_mapPosition [Fintype R] {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
+    [∀ i, ChartedSpace ℂ (X i)] {X' : ι' → Type*} [∀ i, TopologicalSpace (X' i)]
+    [∀ i, ChartedSpace ℂ (X' i)] {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'}
+    {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)} (e : AuxiliaryIso 𝓘(ℂ) ∞ m m') :
+    ContMDiff (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ))
+      (ModelWithCorners.pi fun _ : R ↦ 𝓘(ℝ, ℂ)) ∞ e.mapPosition :=
+  contMDiff_pi_iff.2 fun _ ↦ e.toIso.contMDiff_real.comp contMDiff_apply
 
 /-- **An arrow carries positions of the auxiliary marks exactly to positions**: a tuple is a
 position of the auxiliary marks of `m` if and only if its image under `e` is one of `m'`. -/
