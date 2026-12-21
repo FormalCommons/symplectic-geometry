@@ -1007,8 +1007,8 @@ differentiated in the base.
      of a fibre of `ℙ¹`, the transport below reads the identity map as
      `X ↦ X + (Re b)² ∛X`, which is not differentiable at `X = 0`. Only
      such `σ` are trivializations below. With `σ` and points `b₀, b ∈ V`,
-     `PartialDiffeomorph.fibreTransport σ b`, in the new file
-     `Geometry/Manifold/Submersion/FibreChart.lean`, carries the fibre over
+     `PartialDiffeomorph.fiberTransport σ b`, in the new file
+     `Geometry/Manifold/Submersion/FiberChart.lean`, carries the fibre over
      `b₀` to the fibre over `b`, on the image of `σ`: `y ↦ σ (b, (σ⁻¹ y).2)`, a
      diffeomorphism between open sets of the two fibres.
    - `thickened.chartBase A α : thickened A → α.val.chart.B`, the class of
@@ -1028,7 +1028,7 @@ differentiated in the base.
      representative `x₀` of `c₀`, off the flag points, whose image under
      `lift` (`α.val.chart.normalizationLift b₀` after the map of
      normalizations that `x₀.φ α` gives) lies in that of `σ`,
-     the map `f (c, z) := chartRead A α c (fibreTransport σ
+     the map `f (c, z) := chartRead A α c (fiberTransport σ
      (chartBase A α c) (lift z))` on `thickened A × C i` has, at every
      `(c₀, z₀)` with `z₀ ∈ Z`, slices `f (c, ·)` differentiable near
      `(c₀, z₀)` whose derivatives, in tangent coordinates, are continuous
@@ -1496,7 +1496,7 @@ In order; each names what it waits for.
 8. `Gromov.lean`, with `Thickening/Unfoldable.lean`. Waits for 7, for the
    regular loci of the gluing hypothesis.
 8a. `StableMap/FibreChart.lean`: `NodalCurveFamily.exists_fibreChart`, and
-    `Geometry/Manifold/Submersion/FibreChart.lean`: `fibreTransport` with its
+    `Geometry/Manifold/Submersion/FiberChart.lean`: `fiberTransport` with its
     lemmas. Waits for 4.
 8b. `StableMap/Transition.lean`: `CurveChart.remark`,
     `CurveChart.Transition` and `StableMap.HasTransitions`. Waits for 6a.

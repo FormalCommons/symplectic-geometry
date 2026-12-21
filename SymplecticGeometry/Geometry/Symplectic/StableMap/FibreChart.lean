@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
-import SymplecticGeometry.Geometry.Manifold.Submersion.FibreChart
+import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
 import TauCeti.Analysis.Normed.Module.FiniteDimension
 
 /-!
@@ -20,9 +20,9 @@ form of a submersion therefore gives a fibre chart
 (`SymplecticGeometry.NodalCurveFamily.exists_fibreChart`): a partial diffeomorphism `σ` from a
 box `V ×ˢ D` of `B × ℂ` onto an open neighbourhood of `y₀` in `Y`, over the base. It is a
 diffeomorphism onto its image, with smooth inverse, which a smooth open embedding over the base
-need not be. With such a `σ`, `PartialDiffeomorph.fibreTransport σ b` moves the part of a fibre
+need not be. With such a `σ`, `PartialDiffeomorph.fiberTransport σ b` moves the part of a fibre
 in the image of `σ` to the fibre over `b`, smoothly in `b`; its lemmas are in
-`SymplecticGeometry/Geometry/Manifold/Submersion/FibreChart.lean`, for the map
+`SymplecticGeometry/Geometry/Manifold/Submersion/FiberChart.lean`, for the map
 `F.proj ∘ F.incl`.
 
 The complement of `E` in `E × ℂ` that a submersion comes with is isomorphic to `ℂ`, by Tau Ceti's
@@ -62,7 +62,7 @@ theorem exists_fibreChart [I.Boundaryless] [FiniteDimensional ℝ E]
   have h := (F.isSubmersion_proj_comp_incl.isSubmersionAt y₀).isSubmersionAtOfComplement_complement
   obtain ⟨e⟩ := TauCeti.nonempty_continuousLinearEquiv_of_prod_continuousLinearEquiv h.equiv.symm
     (ContinuousLinearEquiv.refl ℝ (E × ℂ))
-  exact (h.trans_F e).exists_fibreChart
+  exact (h.trans_F e).exists_fiberChart
 
 end NodalCurveFamily
 
