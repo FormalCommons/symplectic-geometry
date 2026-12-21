@@ -20,7 +20,8 @@ Supplementary facts about the type synonym `Lex` and lexicographic products:
 * `Prod.Lex.prodLexAssoc_symm_apply'`: the inverse of the associator `Prod.Lex.prodLexAssoc`,
   evaluated in a form that `simp` applies.
 * `Prod.Lex.swapEquiv α β`: the exchange of the coordinates, an equivalence `α ×ₗ β ≃ β ×ₗ α`
-  of types that is not monotone.
+  of types; it is in general not monotone (for example on `ℕ ×ₗ ℕ`), so not an order
+  isomorphism.
 -/
 
 public section
@@ -56,7 +57,8 @@ namespace Prod.Lex
 variable (α β : Type*)
 
 /-- The exchange of the coordinates of a lexicographic product, `toLex (a, b) ↦ toLex (b, a)`,
-as an equivalence `α ×ₗ β ≃ β ×ₗ α`. It is not monotone for the lexicographic orders. -/
+as an equivalence `α ×ₗ β ≃ β ×ₗ α`. It is in general not monotone for the
+lexicographic orders (for example on `ℕ ×ₗ ℕ`), so it is an `Equiv` and not an `OrderIso`. -/
 def swapEquiv : α ×ₗ β ≃ β ×ₗ α :=
   ofLex.trans ((Equiv.prodComm α β).trans toLex)
 
