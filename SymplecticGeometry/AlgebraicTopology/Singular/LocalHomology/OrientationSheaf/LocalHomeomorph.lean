@@ -77,6 +77,14 @@ isomorphism of `f` at `x`
 (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding`), which
 `orientationSheafPullbackIso_stalk` undoes.
 
+When `f` is itself an open embedding,
+`SymplecticGeometry.orientationSheafPullbackIso_eq_of_isOpenEmbedding` shows that no gluing and no
+restriction to an open set is needed: `orientationSheafPullbackIso` is then the composite of
+`TopCat.Sheaf.sheafEquivKSheafInversePullbackIso` and the sheaf of the excision isomorphism
+`TauCeti.orientationKSheafPullbackIso` of `f`. Both have the same maps on stalks, by
+`pullbackPushforwardUnit_app_comp_orientationKSheafPullbackIso_kRestrict_singleton` and
+`TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding`.
+
 ## Main definitions
 
 * `SymplecticGeometry.orientationSheafPullbackRestrictIso`: on an open set `U` on which `f` is an
@@ -97,6 +105,8 @@ isomorphism of `f` at `x`
 * `SymplecticGeometry.homEquiv_orientationSheafPullbackIso_hom`: for a homeomorphism, the
   adjunction between sheaf pullback and pushforward sends `orientationSheafPullbackIso` to the
   inverse of `orientationSheafPushforwardIso`.
+* `SymplecticGeometry.orientationSheafPullbackIso_eq_of_isOpenEmbedding`: for an open embedding,
+  `orientationSheafPullbackIso` is the sheaf of the excision isomorphism of orientation K-sheaves.
 
 ## References
 
@@ -585,6 +595,47 @@ theorem homEquiv_orientationSheafPullbackIso_hom (f : C(M, N)) (hf : IsHomeomorp
   -- `rfl`: the two sides differ only in their bracketing and in how the pushforward of a
   -- morphism is written on `V`, by definition its component on `f⁻¹ V`
   rfl
+
+/-- For an open embedding `f : M → N`, `orientationSheafPullbackIso` is excision: it is
+`TopCat.Sheaf.sheafEquivKSheafInversePullbackIso`, which identifies the sheaf pullback along `f`
+with the sheaf of the K-sheaf pullback, followed by the sheaf of the excision isomorphism
+`TauCeti.orientationKSheafPullbackIso` of `f`, with no restriction to an open set, unlike
+`orientationSheafPullbackRestrictIso`. -/
+theorem orientationSheafPullbackIso_eq_of_isOpenEmbedding (f : C(M, N))
+    (hf : IsOpenEmbedding f) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    haveI := ChartedSpace.locallyCompactSpace E N
+    orientationSheafPullbackIso k f hf.isLocalHomeomorph (E := E) =
+      (TopCat.Sheaf.sheafEquivKSheafInversePullbackIso (f := TopCat.ofHom f) hf.injective).app
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) N E) ≪≫
+        (TopCat.sheafEquivKSheaf _ _).inverse.mapIso
+          (TauCeti.orientationKSheafPullbackIso (M := M) (N := N) (ModuleCat.of k k) E
+            (j := f) hf) := by
+  have := ChartedSpace.locallyCompactSpace E M
+  have := ChartedSpace.locallyCompactSpace E N
+  refine Iso.ext (TopCat.Sheaf.hom_ext_of_stalkFunctor_map fun x ↦ ?_)
+  refine (cancel_epi (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom f) _ x).inv).1 ?_
+  refine (Iso.cancel_iso_hom_right _ _
+    (orientationKSheafStalkIso k M x (E := E) ≪≫
+      TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf.isLocalHomeomorph x
+        (finrank ℝ E))).1 ?_
+  simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Category.assoc]
+  refine (orientationSheafPullbackIso_stalk k f hf.isLocalHomeomorph x (E := E)).trans ?_
+  refine (TopCat.Presheaf.stalk_hom_ext _ fun V hV ↦ ?_).symm
+  rw [TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding _ _ hf,
+    germ_orientationKSheafStalkIso_hom]
+  -- the germ at `f x` is one at `TopCat.ofHom f x` only up to unfolding `TopCat.ofHom`
+  erw [TopCat.Sheaf.germ_stalkPullbackIso_inv_assoc, TopCat.Presheaf.stalkFunctor_map_germ_assoc]
+  refine (whisker_eq _ (whisker_eq _ (germ_orientationKSheafStalkIso_hom_assoc k M x
+    ((Opens.map (TopCat.ofHom f)).obj V) hV (E := E) _))).trans ?_
+  have hN := eq_whisker
+    (pullbackPushforwardUnit_app_comp_orientationKSheafPullbackIso_kRestrict_singleton k f hf V x
+      hV (E := E))
+    (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hf x (finrank ℝ E)).hom
+  refine Eq.trans ?_ (hN.trans ?_)
+  · exact ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).symm
+  · exact (Category.assoc _ _ _).trans ((whisker_eq _ (Iso.inv_hom_id _)).trans
+      (Category.comp_id _))
 
 end SymplecticGeometry
 
