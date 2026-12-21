@@ -85,10 +85,10 @@ under `ι` of the range and the kernel of `B.P`, with the norm of the metric at 
 Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` such that:
 
 * for every small `δ > 0` and `s ∈ [-1, 1]`, `Φ s` is, on the box of radius `δ`, the time-`s`
-  map `ι ∘ q ∘ φ s ∘ q.symm ∘ ι⁻¹` read through `(x, y) ↦ x + y`;
+  map `ι ∘ q ∘ φ s ∘ q.symm ∘ ι⁻¹` read through `(x, y) ↦ x + y` (`B.addL`);
 * for every small `δ > 0`, every real `t` and every `x` in the box of radius `δ` with `Φ t x`
-  in the box, `φ t` keeps `B.read x = q.symm (ι⁻¹ (x.1 + x.2))` in the source of `q`, and
-  `Φ t x` is the time-`t` map `ι ∘ q ∘ φ t ∘ q.symm ∘ ι⁻¹` read through `(x, y) ↦ x + y`;
+  in the box, `φ t` keeps `B.read x = q.symm (B.addL x)` in the source of `q`, and
+  `B.addL (Φ t x) = q (φ t (B.read x))`;
 * for every `σ > 0` there are a slope bound `L ≥ σ`, constants `k < 1 < m` and `ε`, and `T`, the
   restriction of `ι ∘ exp A ∘ ι⁻¹` to `Eᵤ`, with `m + ε (1 + L) ≤ ‖T⁻¹‖₊⁻¹` and
   `k L + ε ≤ m L`, such that on every small box `Φ` is a semiflow, `(t, x) ↦ Φ t x` is continuous
@@ -109,14 +109,12 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
       (∀ᶠ δ in 𝓝[>] 0, ∀ s ∈ Icc (-1 : ℝ) 1,
         ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
           ((Φ s x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ s x).2 =
-            (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf s ∘ B.q.symm)
-              (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2)))) ∧
+            (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
+              ((B.q ∘ negGradientFlow g hf s ∘ B.q.symm) (B.addL x))) ∧
       (∀ᶠ δ in 𝓝[>] 0, ∀ t : ℝ, ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
         Φ t x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ →
         negGradientFlow g hf t (B.read x) ∈ B.q.source ∧
-          ((Φ t x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ t x).2 =
-            (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf t ∘ B.q.symm)
-              (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2)))) ∧
+          B.addL (Φ t x) = B.q (negGradientFlow g hf t (B.read x))) ∧
       (∀ σ : ℝ≥0, 0 < σ → ∃ (k m ε L : ℝ≥0) (T : B.unstable ≃L[ℝ] B.unstable),
         (∀ y : B.unstable, (T y : TangentSpace 𝓘(ℝ, E) c) =
           (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (exp B.A (tangentSpaceCastModel 𝓘(ℝ, E) c y))) ∧
@@ -177,7 +175,7 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
     simp only [LinearMap.coprod_apply, Submodule.subtype_apply, Prod.fst_swap, Prod.snd_swap]
     rw [add_comm ((Φ (-1) p.swap).2 : TangentSpace 𝓘(ℝ, E) c)]
     exact (hF' p.2 p.1).trans ((hδ (-1) ⟨le_rfl, by norm_num⟩ p.swap ⟨hp.2, hp.1⟩).trans
-      (by rw [Prod.fst_swap, Prod.snd_swap])).symm
+      (by rw [← Prod.swap_prod_mk, Prod.mk.eta])).symm
 
 /-- **The continuous-time λ-lemma for the negative gradient flow in the box chart.** With the
 hypotheses and notation of `exists_flowBoxEstimates_comp_negGradientFlow_comp_symm`, there is
@@ -205,8 +203,8 @@ theorem exists_forall_flow_lipschitzOnWith_comp_negGradientFlow_comp_symm
       (∀ᶠ δ in 𝓝[>] 0, ∀ s ∈ Icc (-1 : ℝ) 1,
         ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
           ((Φ s x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ s x).2 =
-            (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf s ∘ B.q.symm)
-              (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2)))) ∧
+            (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
+              ((B.q ∘ negGradientFlow g hf s ∘ B.q.symm) (B.addL x))) ∧
       (∀ σ : ℝ≥0, 0 < σ → ∃ L ≥ σ, ∀ᶠ δ in 𝓝[>] 0, ∀ ρ₀ : ℝ, 0 < ρ₀ → ρ₀ ≤ δ →
         ∀ τ : ℝ≥0, 0 < τ → ∃ t₀ : ℝ, ∀ g₀ : B.unstable → B.stable,
           LipschitzOnWith L g₀ (closedBall 0 ρ₀) →
