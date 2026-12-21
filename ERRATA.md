@@ -3449,25 +3449,30 @@ Palais1960.
   LaTeX source of the e-print, Definition 4.1.2.
 - **Issue:** #19148.
 
-### Morse–Smale metrics for a fixed Morse function: existence, not genericity
+### Morse–Smale metrics for a fixed Morse function: one metric, not a generic or nearby one
 
 - **Kind:** `difference`.
 - **Where:** `VSEHZ` *Existence of a Morse–Smale metric for a fixed Morse
   function*, statement `WRD00@1`; [Mescher2016], the remark after
-  Definition 1.2.
+  Definition 1.2; [Weber2006], the remarks after Theorem 3.3.
 - **Difference:** Mescher remarks, citing Schwarz and Banyaga–Hurtubise,
-  that for a fixed Morse function the metrics that make it Morse–Smale
-  form a generic subset of all metrics. The plan asks only for one such
-  metric, and `design/morse-cochains.md` states only that:
-  `exists_isMorseSmaleGradient`, which neither puts a topology on the
-  metrics nor says that the Morse–Smale ones are dense or residual. Its
-  route goes through adapted pseudo-gradients, whose Morse–Smale
-  perturbation in the library
+  that for a fixed Morse function on a closed manifold the metrics making
+  the pair Morse–Smale form a generic set, for a suitable topology on the
+  metrics. Weber, citing Schwarz, remarks that one may keep the function
+  and reach transversality by perturbing only a given metric. The plan
+  asks for one such metric, and the library states only that:
+  `SymplecticGeometry.exists_isMorseSmaleGradient` puts no topology on the
+  metrics, says nothing of density or genericity, and gives a metric that
+  need not be close to any metric given in advance. Its route builds the
+  metric from a Morse–Smale adapted pseudo-gradient, and the library's
+  perturbation of those
   (`TauCeti.IsAdaptedPseudoGradient.exists_isMorseSmale_eqOn`) states no
   density either.
-- **Compared with:** [Mescher2016], arXiv:1611.07916, the LaTeX source of
-  the e-print, Definition 1.2 and the paragraph after it.
-- **Issue:** #21371.
+- **Compared with:** [Mescher2016], arXiv:1611.07916, in arXiv's HTML
+  rendering of the e-print, Definition 1.2 and the paragraph after it;
+  [Weber2006], arXiv:math/0411465, in arXiv's HTML rendering of the
+  e-print, Theorem 3.3 and the paragraphs after it.
+- **Issue:** #21371, #21423.
 
 ### Normalization of the Floer grading for small multiples of one Morse function
 
