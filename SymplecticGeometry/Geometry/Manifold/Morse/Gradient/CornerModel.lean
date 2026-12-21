@@ -784,7 +784,7 @@ theorem notMem_unstableSet_of_mem_stableSet_of_mem_paramChains (hΦ : D.ReadsFlo
   rw [D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hlog hq,
     Flow.apply_mem_unstableSet_iff] at hu
   have hc := eq_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf ⟨hu, hs⟩
-  obtain ⟨w, hw, -, -, hxq⟩ := hq
+  obtain ⟨w, hw, -, -, hxq⟩ := D.mem_segmentPieces.1 hq
   rw [hxq] at hc
   replace hc := hc.trans (D.B j).read_zero.symm
   have hr : 0 ≤ D.r j := (nonempty_closedBall.1 ⟨w, hw⟩).trans hρ₀r
