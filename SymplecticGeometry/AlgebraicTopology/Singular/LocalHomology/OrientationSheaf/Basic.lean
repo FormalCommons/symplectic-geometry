@@ -860,7 +860,7 @@ in `E` (`OpenPartialHomeomorph.interiorExtend`), and the isomorphism is
 `Module.finBasis`. -/
 def orientationSheafRestrictChartSourceIso (x : M) :
     haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
-    ((Opens.map (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj
+    ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj
         ⟨(chartAt H x).source, (chartAt H x).open_source⟩ :
           Opens (TopCat.of (I.interior M))).sheafRestrict.obj
       ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
@@ -869,7 +869,7 @@ def orientationSheafRestrictChartSourceIso (x : M) :
   haveI : Nonempty (I.interior M) :=
     (I.dense_interior_of_finiteDimensional.nonempty (h := ⟨x⟩)).to_subtype
   let W : Opens (TopCat.of (I.interior M)) :=
-    (Opens.map (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj
+    (Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj
       ⟨(chartAt H x).source, (chartAt H x).open_source⟩
   -- in the chart of the interior given by the chart at `x`, whose source is `W`, `W` is open in `E`
   have hj := ((chartAt H x).interiorExtend I).isOpenEmbedding_restrict.comp
@@ -885,7 +885,7 @@ theorem orientationSheafRestrictChartSourceIso_def (x : M) :
     haveI : Nonempty (I.interior M) :=
       (I.dense_interior_of_finiteDimensional.nonempty (h := ⟨x⟩)).to_subtype
     let W : Opens (TopCat.of (I.interior M)) :=
-      (Opens.map (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj
+      (Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj
         ⟨(chartAt H x).source, (chartAt H x).open_source⟩
     ∀ hj : Topology.IsOpenEmbedding
         ((((chartAt H x).interiorExtend I).source.domRestrict ((chartAt H x).interiorExtend I)) ∘
@@ -908,7 +908,7 @@ theorem orientationSheaf_isLocallyConstant :
       (Opens.grothendieckTopology (TopCat.of M))
       (ObjectProperty.singleton (ModuleCat.of k k)).isoClosure := by
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
-  rw [orientationSheaf_eq_pushforward_inclusion']
+  rw [orientationSheaf_def]
   exact I.isLocallyConstantIn_pushforward_interior _ fun x ↦
     ⟨⟨(chartAt H x).source, (chartAt H x).open_source⟩, mem_chart_source _ x,
       ⟨orientationSheafRestrictChartSourceIso k M I x⟩⟩
