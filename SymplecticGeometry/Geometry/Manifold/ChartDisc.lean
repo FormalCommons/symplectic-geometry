@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Disc
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import TauCeti.Geometry.Manifold.ExtChartAt
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.LinearAlgebra.BilinearForm.Basic
@@ -154,10 +155,10 @@ theorem exists_pos_forall_chartDiscCoord_mem [I.Boundaryless] (b : M) (w₁ w₂
     (hU : U ∈ 𝓝 b) :
     ∃ ε > 0, ∀ r : ℝ, |r| < ε → ∀ z : ℝ × ℝ,
       chartDiscCoord I b w₁ w₂ r z ∈ (extChartAt I b).target ∧ chartDisc I b w₁ w₂ r z ∈ U := by
-  have hV : (extChartAt I b).target ∩ (extChartAt I b).symm ⁻¹' U ∈ 𝓝 (extChartAt I b b) :=
-    inter_mem (extChartAt_target_mem_nhds b)
-      (continuousAt_extChartAt_symm b (by rwa [extChartAt_to_inv]))
-  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp hV
+  obtain ⟨δ, hδ, hball⟩ : ∃ δ > 0, Metric.ball (extChartAt I b b) δ ⊆
+      (extChartAt I b).target ∩ (extChartAt I b).symm ⁻¹' U := by
+    simpa only [I.range_eq_univ, Set.inter_univ] using
+      TauCeti.exists_ball_inter_range_subset_extChartAt (I := I) hU
   set C := 2 * ‖w₁‖ + ‖w₂‖
   have hC : 0 < C + 1 := by positivity
   refine ⟨δ / (C + 1), div_pos hδ hC, fun r hr z ↦ hball ?_⟩

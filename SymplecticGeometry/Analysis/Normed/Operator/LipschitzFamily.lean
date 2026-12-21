@@ -16,12 +16,15 @@ Consider a family of maps `h τ p : F → G`, indexed by a parameter `τ` that t
 `l` and by points `p` of a set `Q`, such that for each `δ > 0`, eventually along `l`, all the maps
 `h τ p` with `p ∈ Q` are `δ`-Lipschitz on a set `s` and bounded by `δ` in norm there. Such
 families arise as graphs of maps that become flat, uniformly over a family of data, as a parameter
-tends to a limit.
+tends to a limit; `SymplecticGeometry.EventuallyFlatOn` names this property. A family `h τ`
+indexed by the parameter alone is stated with the one member set `(univ : Set Unit)`, as
+`EventuallyFlatOn l univ (fun τ _ ↦ h τ) s`; `SymplecticGeometry.eventuallyFlatOn_univ_unit_iff`
+states that form without the dummy member.
 
 This file shows that the property survives a change of frame on both sides: for a continuous
 linear map `e' : G →L[𝕜] G'` and a map `φ : F' → F` that is Lipschitz on a set `s'` and maps it
 into `s`, the maps `e' ∘ h τ p ∘ φ` have the same property on `s'`
-(`ContinuousLinearMap.eventually_forall_lipschitzOnWith_comp_and_norm_le`). The constants change
+(`SymplecticGeometry.EventuallyFlatOn.comp`). The constants change
 by the factors `‖e'‖` and the Lipschitz constant of `φ`, which the choice of `δ` absorbs. Joint
 continuity carries over by Mathlib's `ContinuousOn.uncurry_right` followed by
 `Continuous.comp_continuousOn`, so it needs no lemma here.
@@ -31,8 +34,13 @@ decompositions of a space into a pair of complementary subspaces.
 
 ## Main declarations
 
-* `ContinuousLinearMap.eventually_forall_lipschitzOnWith_comp_and_norm_le`: the transport of
-  families of small Lipschitz maps.
+* `SymplecticGeometry.EventuallyFlatOn`: a family of maps that become flat on a set along a filter,
+  uniformly over a set of members.
+* `SymplecticGeometry.eventuallyFlatOn_univ_unit_iff`: the property for a family indexed by the
+  parameter alone.
+* `SymplecticGeometry.EventuallyFlatOn.norm_apply_eq_zero`: such a family vanishes in norm at a
+  parameter that every set of the filter contains.
+* `SymplecticGeometry.EventuallyFlatOn.comp`: the transport of such families.
 -/
 
 public section
@@ -45,27 +53,63 @@ variable {𝕜 F F' G G' ι X : Type*} [NontriviallyNormedField 𝕜] [PseudoEMe
   [PseudoEMetricSpace F'] [SeminormedAddCommGroup G] [NormedSpace 𝕜 G]
   [SeminormedAddCommGroup G'] [NormedSpace 𝕜 G']
 
-namespace ContinuousLinearMap
+namespace SymplecticGeometry
 
-/-- Let `h τ p : F → G` be maps such that for every `δ > 0`, eventually along `l`, every `h τ p`
-with `p ∈ Q` is `δ`-Lipschitz on `s` with norm at most `δ` there. Let `e' : G →L[𝕜] G'` be a
-continuous linear map, and `φ : F' → F` a map that is Lipschitz on `s'` and maps `s'` into `s`.
-Then the maps `e' ∘ h τ p ∘ φ` have the same property on `s'`. -/
-theorem eventually_forall_lipschitzOnWith_comp_and_norm_le {l : Filter ι} {Q : Set X}
-    {h : ι → X → F → G} {s : Set F} (e' : G →L[𝕜] G') {φ : F' → F} {K : ℝ≥0} {s' : Set F'}
-    (hφ : LipschitzOnWith K φ s') (hφs : MapsTo φ s' s)
-    (hh : ∀ δ : ℝ≥0, 0 < δ → ∀ᶠ τ in l, ∀ p ∈ Q,
-      LipschitzOnWith δ (h τ p) s ∧ ∀ z ∈ s, ‖h τ p z‖ ≤ δ)
-    (δ : ℝ≥0) (hδ : 0 < δ) :
-    ∀ᶠ τ in l, ∀ p ∈ Q,
-      LipschitzOnWith δ (e' ∘ h τ p ∘ φ) s' ∧ ∀ z ∈ s', ‖e' (h τ p (φ z))‖ ≤ δ := by
+/-- The maps `h τ p : F → G`, for `p ∈ Q`, become flat on `s` along `l`, uniformly in `p`: for
+every `δ > 0`, eventually along `l`, every `h τ p` with `p ∈ Q` is `δ`-Lipschitz on `s` and has
+norm at most `δ` there. -/
+def EventuallyFlatOn (l : Filter ι) (Q : Set X) (h : ι → X → F → G) (s : Set F) : Prop :=
+  ∀ δ : ℝ≥0, 0 < δ → ∀ᶠ τ in l, ∀ p ∈ Q, LipschitzOnWith δ (h τ p) s ∧ ∀ z ∈ s, ‖h τ p z‖ ≤ δ
+
+theorem eventuallyFlatOn_iff {l : Filter ι} {Q : Set X} {h : ι → X → F → G} {s : Set F} :
+    EventuallyFlatOn l Q h s ↔
+      ∀ δ : ℝ≥0, 0 < δ → ∀ᶠ τ in l, ∀ p ∈ Q,
+        LipschitzOnWith δ (h τ p) s ∧ ∀ z ∈ s, ‖h τ p z‖ ≤ δ :=
+  Iff.rfl
+
+/-- A family `h τ` indexed by the parameter alone, stated with the one member set
+`(univ : Set Unit)`, becomes flat on `s` along `l` if and only if, for every `δ > 0`, eventually
+along `l`, `h τ` is `δ`-Lipschitz on `s` and has norm at most `δ` there. -/
+theorem eventuallyFlatOn_univ_unit_iff {l : Filter ι} {h : ι → F → G} {s : Set F} :
+    EventuallyFlatOn l (univ : Set Unit) (fun τ _ ↦ h τ) s ↔
+      ∀ δ : ℝ≥0, 0 < δ → ∀ᶠ τ in l, LipschitzOnWith δ (h τ) s ∧ ∀ z ∈ s, ‖h τ z‖ ≤ δ := by
+  simp [eventuallyFlatOn_iff]
+
+namespace EventuallyFlatOn
+
+variable {l : Filter ι} {Q : Set X} {h : ι → X → F → G} {s : Set F}
+
+/-- A family that becomes flat on `s` over `Q` becomes flat on any smaller set, over any smaller
+set of members. -/
+theorem mono (hh : EventuallyFlatOn l Q h s) {Q' : Set X} {s' : Set F} (hQ : Q' ⊆ Q)
+    (hs : s' ⊆ s) : EventuallyFlatOn l Q' h s' :=
+  eventuallyFlatOn_iff.2 fun δ hδ ↦ (eventuallyFlatOn_iff.1 hh δ hδ).mono fun _ hτ p hp ↦
+    ⟨(hτ p (hQ hp)).1.mono hs, fun z hz ↦ (hτ p (hQ hp)).2 z (hs hz)⟩
+
+/-- If every set of `l` contains `τ` (`pure τ ≤ l`), a family that becomes flat on `s` along `l`
+has norm `0` on `s` at `τ`, for every member. -/
+theorem norm_apply_eq_zero (hh : EventuallyFlatOn l Q h s) {τ : ι} (hl : pure τ ≤ l) {p : X}
+    (hp : p ∈ Q) {z : F} (hz : z ∈ s) : ‖h τ p z‖ = 0 := by
+  refine le_antisymm (le_of_forall_gt_imp_ge_of_dense fun δ hδ ↦ ?_) (norm_nonneg _)
+  have := (mem_pure.1 (hl (eventuallyFlatOn_iff.1 hh δ.toNNReal (Real.toNNReal_pos.2 hδ))) p
+    hp).2 z hz
+  rwa [Real.coe_toNNReal δ hδ.le] at this
+
+/-- Let the maps `h τ p : F → G`, for `p ∈ Q`, become flat on `s` along `l`. Let
+`e' : G →L[𝕜] G'` be a continuous linear map, and `φ : F' → F` a map that is Lipschitz on `s'`
+and maps `s'` into `s`. Then the maps `e' ∘ h τ p ∘ φ`, for `p ∈ Q`, become flat on `s'` along
+`l`. -/
+theorem comp (hh : EventuallyFlatOn l Q h s) (e' : G →L[𝕜] G') {φ : F' → F} {K : ℝ≥0}
+    {s' : Set F'} (hφ : LipschitzOnWith K φ s') (hφs : MapsTo φ s' s) :
+    EventuallyFlatOn l Q (fun τ p ↦ e' ∘ h τ p ∘ φ) s' := by
+  refine eventuallyFlatOn_iff.2 fun δ hδ ↦ ?_
   set C : ℝ≥0 := (‖e'‖₊ + 1) * (K + 1)
   have hC : 0 < C := by positivity
   have hle : ∀ K' ≤ K + 1, ‖e'‖₊ * (δ / C * K') ≤ δ := fun K' hK' ↦ calc
     ‖e'‖₊ * (δ / C * K') ≤ (‖e'‖₊ + 1) * (δ / C * (K + 1)) := by gcongr; exact le_self_add
     _ = δ / C * C := by ring
     _ = δ := div_mul_cancel₀ δ hC.ne'
-  filter_upwards [hh (δ / C) (div_pos hδ hC)] with τ hτ p hp
+  filter_upwards [eventuallyFlatOn_iff.1 hh (δ / C) (div_pos hδ hC)] with τ hτ p hp
   obtain ⟨hL, hb⟩ := hτ p hp
   refine ⟨(e'.lipschitzWith.comp_lipschitzOnWith (hL.comp hφ hφs)).weaken
     (hle K le_self_add), fun z hz ↦ ?_⟩
@@ -76,6 +120,8 @@ theorem eventually_forall_lipschitzOnWith_comp_and_norm_le {l : Filter ι} {Q : 
         exact (e'.le_opNNNorm _).trans (by gcongr)
     _ ≤ δ := hle 1 le_add_self
 
-end ContinuousLinearMap
+end EventuallyFlatOn
+
+end SymplecticGeometry
 
 end

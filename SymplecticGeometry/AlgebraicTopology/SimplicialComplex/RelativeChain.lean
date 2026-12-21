@@ -12,10 +12,10 @@ public import Mathlib.LinearAlgebra.Finsupp.Supported
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.InducedChainMap
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 import Mathlib.Algebra.Homology.HomologySequenceLemmas
 import TauCeti.CategoryTheory.Abelian.DiagramLemmas.CokernelComp
 import SymplecticGeometry.Algebra.Homology.ShortComplex.HomologicalComplex
-import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 
 /-!
@@ -313,6 +313,8 @@ section SimplicialMap
 
 /-! ### Chains supported on `M` under a simplicial map -/
 
+open _root_.PreAbstractSimplicialComplex.SimplicialMap (map_comp_le)
+
 variable {R : Type v} [Ring R] {K} {κ : Type*} [LinearOrder κ] {K' : AbstractSimplicialComplex κ}
   {τ : Type*} [LinearOrder τ] {K'' : AbstractSimplicialComplex τ}
   (f : PreAbstractSimplicialComplex.SimplicialMap
@@ -370,8 +372,8 @@ theorem mapOn_comp
     (g : PreAbstractSimplicialComplex.SimplicialMap
       K'.toPreAbstractSimplicialComplex K''.toPreAbstractSimplicialComplex)
     {M : PreAbstractSimplicialComplex ι} {M' : PreAbstractSimplicialComplex κ}
-    {M'' : PreAbstractSimplicialComplex τ} (hM : M.map f ≤ M') (hM' : M'.map g ≤ M'')
-    (hM'' : M.map (g.comp f) ≤ M'') (n : ℕ) :
+    {M'' : PreAbstractSimplicialComplex τ} (n : ℕ) (hM : M.map f ≤ M') (hM' : M'.map g ≤ M'')
+    (hM'' : M.map (g.comp f) ≤ M'' := map_comp_le hM hM') :
     mapOn (R := R) (g.comp f) hM'' n = mapOn g hM' n ∘ₗ mapOn f hM n :=
   LinearMap.ext fun x ↦ Subtype.ext <| by simp [map_comp]
 
@@ -413,12 +415,13 @@ theorem relativeMap_comp
     (g : PreAbstractSimplicialComplex.SimplicialMap
       K'.toPreAbstractSimplicialComplex K''.toPreAbstractSimplicialComplex)
     {M L : PreAbstractSimplicialComplex ι} {M' L' : PreAbstractSimplicialComplex κ}
-    {M'' L'' : PreAbstractSimplicialComplex τ} (hM : M.map f ≤ M') (hL : L.map f ≤ L')
-    (hM' : M'.map g ≤ M'') (hL' : L'.map g ≤ L'') (hM'' : M.map (g.comp f) ≤ M'')
-    (hL'' : L.map (g.comp f) ≤ L'') (n : ℕ) :
+    {M'' L'' : PreAbstractSimplicialComplex τ} (n : ℕ) (hM : M.map f ≤ M') (hL : L.map f ≤ L')
+    (hM' : M'.map g ≤ M'') (hL' : L'.map g ≤ L'')
+    (hM'' : M.map (g.comp f) ≤ M'' := map_comp_le hM hM')
+    (hL'' : L.map (g.comp f) ≤ L'' := map_comp_le hL hL') :
     relativeMap (R := R) (g.comp f) hM'' hL'' n =
       relativeMap g hM' hL' n ∘ₗ relativeMap f hM hL n :=
-  Submodule.linearMap_qext _ <| LinearMap.ext fun x ↦ by simp [mapOn_comp f g hM hM' hM'']
+  Submodule.linearMap_qext _ <| LinearMap.ext fun x ↦ by simp [mapOn_comp f g n hM hM' hM'']
 
 /-- The induced maps of relative chains commute with the relative boundaries. -/
 theorem relativeBoundary_comp_relativeMap {M L : PreAbstractSimplicialComplex ι}
@@ -890,6 +893,8 @@ section SimplicialMap
 
 /-! ### Chain maps induced by a simplicial map -/
 
+open _root_.PreAbstractSimplicialComplex.SimplicialMap (map_comp_le map_id_le)
+
 variable {K} {κ : Type u} [LinearOrder κ] {K' : AbstractSimplicialComplex κ}
   {τ : Type u} [LinearOrder τ] {K'' : AbstractSimplicialComplex τ}
   (f : PreAbstractSimplicialComplex.SimplicialMap
@@ -936,9 +941,9 @@ theorem orderedSimplicialChainComplexOnMap_comp_ι (hM : M.map f ≤ M') :
 
 /-- For the identity of `K`, the chain map `C(M) ⟶ C(M')` is the inclusion. -/
 theorem orderedSimplicialChainComplexOnMap_id_eq_inclusion {M' : PreAbstractSimplicialComplex ι}
-    (hM : M.map (PreAbstractSimplicialComplex.SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤
-      M') (h : M ≤ M') :
-    orderedSimplicialChainComplexOnMap R _ hM = orderedSimplicialChainComplexOnInclusion R h := by
+    (h : M ≤ M') :
+    orderedSimplicialChainComplexOnMap R _ (map_id_le K.toPreAbstractSimplicialComplex h) =
+      orderedSimplicialChainComplexOnInclusion R h := by
   ext n : 1
   rw [orderedSimplicialChainComplexOnMap_f, orderedSimplicialChainComplexOnInclusion_f]
   refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ Subtype.ext ?_)
@@ -950,7 +955,7 @@ theorem orderedSimplicialChainComplexOnMap_id
     (hM : M.map (PreAbstractSimplicialComplex.SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤
       M) :
     orderedSimplicialChainComplexOnMap R _ hM = 𝟙 _ := by
-  rw [orderedSimplicialChainComplexOnMap_id_eq_inclusion R hM le_rfl,
+  rw [orderedSimplicialChainComplexOnMap_id_eq_inclusion R le_rfl,
     orderedSimplicialChainComplexOnInclusion_refl]
 
 /-- The chain map induced by a composite of simplicial maps is the composite of the induced chain
@@ -958,11 +963,12 @@ maps. -/
 theorem orderedSimplicialChainComplexOnMap_comp
     (g : PreAbstractSimplicialComplex.SimplicialMap
       K'.toPreAbstractSimplicialComplex K''.toPreAbstractSimplicialComplex)
-    (hM : M.map f ≤ M') (hM' : M'.map g ≤ M'') (hM'' : M.map (g.comp f) ≤ M'') :
+    (hM : M.map f ≤ M') (hM' : M'.map g ≤ M'')
+    (hM'' : M.map (g.comp f) ≤ M'' := map_comp_le hM hM') :
     orderedSimplicialChainComplexOnMap R (g.comp f) hM'' =
       orderedSimplicialChainComplexOnMap R f hM ≫ orderedSimplicialChainComplexOnMap R g hM' := by
   ext n : 1
-  exact ModuleCat.hom_ext (mapOn_comp f g hM hM' hM'' n)
+  exact ModuleCat.hom_ext (mapOn_comp f g n hM hM' hM'')
 
 /-- The chain map of relative chains `C(M, L) ⟶ C(M', L')` induced by a simplicial map
 `f : K → K'` with `M.map f ≤ M'` and `L.map f ≤ L'`. -/
@@ -1005,17 +1011,14 @@ theorem orderedSimplicialChainComplexOnMap_comp_π (hM : M.map f ≤ M') (hL : L
 /-- For the identity of `K`, the chain map `C(M, L) ⟶ C(M', L')` is the map induced by the
 inclusions. -/
 theorem relativeOrderedSimplicialChainComplexSimplicialMap_id_eq_map
-    {M' L' : PreAbstractSimplicialComplex ι}
-    (hM : M.map (PreAbstractSimplicialComplex.SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤
-      M')
-    (hL : L.map (PreAbstractSimplicialComplex.SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤
-      L')
-    (hM' : M ≤ M') (hL' : L ≤ L') :
-    relativeOrderedSimplicialChainComplexSimplicialMap R _ hM hL =
+    {M' L' : PreAbstractSimplicialComplex ι} (hM' : M ≤ M') (hL' : L ≤ L') :
+    relativeOrderedSimplicialChainComplexSimplicialMap R _
+        (map_id_le K.toPreAbstractSimplicialComplex hM')
+        (map_id_le K.toPreAbstractSimplicialComplex hL') =
       relativeOrderedSimplicialChainComplexMap R hM' hL' := by
   rw [← cancel_epi (relativeOrderedSimplicialChainComplexπ R M L),
     ← orderedSimplicialChainComplexOnMap_comp_π, ← orderedSimplicialChainComplexOnInclusion_comp_π,
-    orderedSimplicialChainComplexOnMap_id_eq_inclusion R hM hM']
+    orderedSimplicialChainComplexOnMap_id_eq_inclusion R hM']
 
 /-- The identity of `K` induces the identity of `C(M, L)`. -/
 @[simp]
@@ -1025,7 +1028,7 @@ theorem relativeOrderedSimplicialChainComplexSimplicialMap_id
     (hL : L.map (PreAbstractSimplicialComplex.SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤
       L) :
     relativeOrderedSimplicialChainComplexSimplicialMap R _ hM hL = 𝟙 _ := by
-  rw [relativeOrderedSimplicialChainComplexSimplicialMap_id_eq_map R hM hL le_rfl le_rfl,
+  rw [relativeOrderedSimplicialChainComplexSimplicialMap_id_eq_map R le_rfl le_rfl,
     relativeOrderedSimplicialChainComplexMap_refl]
 
 /-- The chain map of relative chains induced by a composite of simplicial maps is the composite
@@ -1034,12 +1037,13 @@ theorem relativeOrderedSimplicialChainComplexSimplicialMap_comp
     (g : PreAbstractSimplicialComplex.SimplicialMap
       K'.toPreAbstractSimplicialComplex K''.toPreAbstractSimplicialComplex)
     (hM : M.map f ≤ M') (hL : L.map f ≤ L') (hM' : M'.map g ≤ M'') (hL' : L'.map g ≤ L'')
-    (hM'' : M.map (g.comp f) ≤ M'') (hL'' : L.map (g.comp f) ≤ L'') :
+    (hM'' : M.map (g.comp f) ≤ M'' := map_comp_le hM hM')
+    (hL'' : L.map (g.comp f) ≤ L'' := map_comp_le hL hL') :
     relativeOrderedSimplicialChainComplexSimplicialMap R (g.comp f) hM'' hL'' =
       relativeOrderedSimplicialChainComplexSimplicialMap R f hM hL ≫
         relativeOrderedSimplicialChainComplexSimplicialMap R g hM' hL' := by
   ext n : 1
-  exact ModuleCat.hom_ext (relativeMap_comp f g hM hL hM' hL' hM'' hL'' n)
+  exact ModuleCat.hom_ext (relativeMap_comp f g n hM hL hM' hL' hM'' hL'')
 
 end SimplicialMap
 

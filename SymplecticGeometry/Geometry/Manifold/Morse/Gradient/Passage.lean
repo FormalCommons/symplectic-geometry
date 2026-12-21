@@ -99,13 +99,13 @@ graph `{(γ p w, w)}` of an `L`-Lipschitz map `γ p` on the ball of radius `ρ�
 in the ball of radius `δ`, continuous in `p` at each point. Then there are `T₀ ≥ 0` and maps
 `h p τ : Eᵤ → Eₛ` such that, for `p ∈ Q`:
 
-* for `0 < τ ≤ e ^ (-T₀)` and `t = -log τ`, the graph `{(h p τ z, z)}` over the ball of radius
+* the maps `h p τ` are exit graphs of the box over `Q` (`SymplecticGeometry.IsBoxExitGraphs`):
+  for `0 < τ ≤ e ^ (-T₀)` and `t = -log τ`, the graph `{(h p τ z, z)}` over the ball of radius
   `δ` is exactly the set of points `Φ t (γ p w, w)`, `‖w‖ ≤ ρ₀`, whose orbit segment over
-  `[0, t]` stays in the box;
+  `[0, t]` stays in the box; for every `δ' > 0` and all `τ ≥ 0` close enough to `0`, `h p τ`
+  is `δ'`-Lipschitz with sup norm at most `δ'` on the ball of radius `δ`, for every `p ∈ Q` at
+  once; and `(τ, p, z) ↦ h p τ z` is continuous on `[0, e ^ (-T₀)] × Q × closedBall 0 δ`;
 * `h p 0 = 0`, so that at `τ = 0` the graph is the unstable factor;
-* for every `δ' > 0` and all `τ ≥ 0` close enough to `0`, `h p τ` is `δ'`-Lipschitz with sup
-  norm at most `δ'` on the ball of radius `δ`, for every `p ∈ Q` at once;
-* `(τ, p, z) ↦ h p τ z` is continuous on `[0, e ^ (-T₀)] × Q × closedBall 0 δ`;
 * for `0 < τ ≤ e ^ (-T₀)`, `t = -log τ` and `‖z‖ ≤ δ`, there is `w` with `‖w‖ ≤ ρ₀` such that,
   for every `u ∈ [0, t]`, `Φ u (γ p w, w)` lies in the box and the orbit of `φ` on `M` from the
   entrance point `B.read (γ p w, w)` is at time `u` in the source of `q` and equal to the point
@@ -169,14 +169,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
           (∀ p ∈ Q, MapsTo (γ p) (closedBall 0 ρ₀) (closedBall 0 δ)) →
           (∀ w ∈ closedBall (0 : B.unstable) ρ₀, ContinuousOn (fun p ↦ γ p w) Q) →
           ∃ T₀ : ℝ, 0 ≤ T₀ ∧ ∃ h : X → ℝ → B.unstable → B.stable,
-            (∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T₀)),
-              (fun z ↦ (h p τ z, z)) '' closedBall 0 δ = boxExits Φ δ ρ₀ (-Real.log τ) (γ p)) ∧
-            (∀ p, h p 0 = 0) ∧
-            (∀ δ' : ℝ≥0, 0 < δ' → ∀ᶠ τ in 𝓝[≥] 0, ∀ p ∈ Q,
-              LipschitzOnWith δ' (h p τ) (closedBall 0 δ) ∧
-                ∀ z ∈ closedBall (0 : B.unstable) δ, ‖h p τ z‖ ≤ δ') ∧
-            ContinuousOn (fun x : (ℝ × X) × B.unstable ↦ h x.1.2 x.1.1 x.2)
-              ((Icc 0 (Real.exp (-T₀)) ×ˢ Q) ×ˢ closedBall 0 δ) ∧
+            IsBoxExitGraphs Φ δ ρ₀ T₀ γ Q h ∧ (∀ p, h p 0 = 0) ∧
             (∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T₀)), ∀ z ∈ closedBall (0 : B.unstable) δ,
               ∃ w ∈ closedBall (0 : B.unstable) ρ₀,
                 (∀ u ∈ Icc 0 (-Real.log τ),
@@ -273,7 +266,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
   have hcorr := B.eventually_exists_continuousOn_sub_and_abs_le_of_mem_boxGluingPairs
   filter_upwards [hev, hchart, hsum, hlev, hcorr] with δ ⟨hΦ, hcont, hΦs, hΦ₁⟩ hδ hδsum hδlev
     hδcorr ρ₀ hρ₀ hρ₀δ X _ Q γ hγ hγr hγc
-  obtain ⟨T₀, hT₀, -, h, -, hjoint, -, -, h0, -, -, hgraph, hsmall⟩ :=
+  obtain ⟨T₀, hT₀, -, h, -, -, -, h0, -, -, hE⟩ :=
     exists_continuousOn_pairs_and_graph_eq_exits hΦ hcont hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ hγ hγr hγc
   have h0ρ₀ : (0 : B.unstable) ∈ closedBall 0 ρ₀ := mem_closedBall_self hρ₀.le
   -- The two estimates of the time between the levels, for `Φ` and this box.
@@ -281,7 +274,8 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
     hΦ (fun x hx ↦ hcont.uncurry_right (f := Φ) x hx) hΦs hΦ₁ hk hm hmL hL ρ₀ hρ₀ hρ₀δ
   have hδcorr' := hδcorr Φ hΦ hΦ₁.toBoxEstimates hk hm (add_le_of_add_mul_one_add_le hmL) L ρ₀
     hρ₀ hρ₀δ
-  refine ⟨T₀, hT₀, h, hgraph, h0, hsmall, hjoint, fun p hp τ hτ z hz ↦ ?_,
+  refine ⟨T₀, hT₀, h, hE, h0,
+    fun p hp τ hτ z hz ↦ ?_,
     fun S' ρ₀' hρ₀' η hη hηr hηc hQ a a' hin hout ↦
       ⟨hδlev' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr hγc hη hηr hηc a a' hin hout,
       hδcorr' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀) hη hηr
@@ -291,7 +285,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
         hLS' hρ₀' hγ hγr hη hηr hγc hηc hQ hinj hη0, fun a a' hin hout ↦ ?_⟩⟩
   · -- The exit over `z` is reached from a point `w` of the entrance disc inside the box.
     have hexit : (h p τ z, z) ∈ (fun z ↦ (h p τ z, z)) '' closedBall 0 δ := mem_image_of_mem _ hz
-    rw [hgraph p hp τ hτ] at hexit
+    rw [hE.image_eq τ hτ p hp] at hexit
     obtain ⟨w, hw, hseg, heq⟩ := mem_boxExits.1 hexit
     have hw₀ : (γ p w, w) ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ :=
       ⟨hγr p hp hw, closedBall_subset_closedBall hρ₀δ hw⟩

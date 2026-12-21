@@ -95,8 +95,11 @@ arXiv:1309.2370 (the LaTeX source of its last version, of May 2016).
   set. In Lean a thickening datum is a structure whose fields include
   types in `Type`, so the index type $A^{\rm GW}$ lives in `Type 1`; Tau
   Ceti's `TauCeti.ImplicitAtlas` takes an index type in any universe. No
-  rigidifying data are needed, and the index type is still defined without
-  choices, so the atlas is canonical in the plan's sense.
+  rigidifying data are needed. The index type, the atlas and the class do
+  depend on the family of charts `𝒰` that they take (*Which charts*).
+  For Pardon's orbifold charts the index type is the plan's index set;
+  that the atlas and the class do not depend on `𝒰` is not stated.
+  ERRATA entry: *The Gromov–Witten atlas depends on a family of charts*.
 
 ## Decisions
 
@@ -142,23 +145,40 @@ orbifolds, and the gluing proposition (Pardon, Proposition 9.2.6).
   of each regular locus $X_I^{\rm reg}$; the local product form of
   $s_{J\setminus I}$ above the preimage of $X_I^{\rm reg}$, in the expected
   dimension; and a canonical isomorphism between the orientation local
-  system of $X_I^{\rm reg}$ and that of $E_I$) are the `Prop`-valued
-  structure `StableMap.GluingHypothesis Jfam g n β`, stated for the
-  thickened spaces defined here. The plan itself notes that a
+  system of $X_I^{\rm reg}$ and that of $E_I$) are taken as assumptions,
+  stated for the thickened spaces defined here. The plan itself notes that a
   formalization can take this proposition as a hypothesis first, and
   Pardon proves it in his Appendix B, which this part does not formalize.
   Near a point with smooth domain the proposition is the implicit function
   theorem; that case is not split off, since the hypothesis is needed at
-  nodal curves in any case. ERRATA entry: *The gluing proposition for
-  stable maps is a hypothesis*.
+  nodal curves in any case. The first two statements are the
+  `Prop`-valued structure
+  `StableMap.GluingHypothesis 𝒰 Jfam bdP d g n β` of `Gromov.lean`,
+  stated for the data whose charts lie in a family `𝒰`, which stands
+  for Pardon's orbifold charts; it is false for all charts with
+  unfoldings (*Which charts*). The third is the orientation data
+  `StableMap.GluingOrientation` of `ImplicitAtlas.lean`, a structure over
+  the atlas. It cannot sit in `Gromov.lean`: the library gives
+  $X_I^{\rm reg}$ charts only through an atlas
+  (`TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace`) and compares
+  the orientation sheaves of two regular loci along a footprint map only
+  in an atlas (`chartOrientationSheafIso` of *Virtual fundamental
+  class*), and the atlas needs `GluingHypothesis`,
+  `DeligneMumfordHypothesis` and the covering axiom of
+  `Stabilization.lean`. It is data rather than a `Prop`, since the
+  Gromov–Witten class depends on the orientation, and the independence of
+  $J$ compares the classes of the two ends for the orientations that one
+  path induces on them. ERRATA entry: *The gluing proposition for stable
+  maps is a hypothesis*.
 
-All three are hypotheses of the milestone theorems, never fields of the atlas,
-so that a later part that proves them discharges them without changing a
-statement. Everything else in the plan's proof is proved here: the
-compatibility axioms, freeness, the stabilization lemmas, the covering
-axiom with its Fredholm argument, local orientability, the trivialization
-of $\mathfrak o$ from the orientation part of the gluing hypothesis, and
-the cobordism argument for the independence of $J$.
+The hypotheses, `IsUnfoldingCover 𝒰` among them, and the orientation
+data are arguments of the
+milestone theorems, never fields of the atlas, so that a later part that
+proves them discharges them without changing a statement. Everything else
+in the plan's proof is proved here: the compatibility axioms, freeness, the
+stabilization lemmas, the covering axiom with its Fredholm argument, local
+orientability, the trivialization of $\mathfrak o$ from the orientation
+data, and the cobordism argument for the independence of $J$.
 
 ### Topologies
 
@@ -242,11 +262,17 @@ Pardon's in general.
   `iso x` from the curve remarked by `x` to `c.fibre (base x)`, the
   identity at the marks' tuple; and smoothness of
   `(x, z) ↦ c.normalizationLift (base x) (iso x z)` on `U` times the
-  normalization off the flag points. A `CurveChart` need not have
+  normalization off the flag points; and continuity of
+  `(x, z) ↦ c.fibreHomeomorph (base x) ⟦iso x z⟧` on all of `U` times the
+  normalization, flag points included, which the smoothness does not
+  give near a flag point, since it says nothing of how fast the image of
+  `z` reaches the node as `x` varies; Pardon has it from the universal
+  curve. A `CurveChart` need not have
   unfoldings: pulled back along a smooth homeomorphism of its base whose
-  inverse is not smooth, a chart is still a chart, and has none where the
-  inverse fails to be smooth. A chart with an unfolding at every point of
-  its base satisfies the predicate `CurveChart.HasUnfoldings c`, and
+  inverse is not smooth, a chart is still a chart, and need not have one
+  where the inverse fails to be smooth. A chart with an unfolding at
+  every point of its base satisfies the predicate
+  `CurveChart.HasUnfoldings c`, and
   `DeligneMumfordHypothesis g n` asks for it only of the charts that its
   covering clause gives: `exists_hasUnfoldings_classify_eq` gives, for every curve, a
   chart through it with `HasUnfoldings`. Pardon has this from the
@@ -270,8 +296,8 @@ Pardon's in general.
   the marks' tuple. As `Γ` is finite, near the marks' tuple only
   `γ = 1` is left, and there the bases and the isomorphisms agree. A
   `CurveChart` itself gets no new field, and neither does `Datum`: the
-  atlas is indexed by the data whose chart has `HasUnfoldings` (*Which
-  unfolding*).
+  atlas is indexed by the data whose chart lies in a given family of
+  charts and has `HasUnfoldings` (*Which unfolding*, *Which charts*).
 - **Pardon's term.** For unfoldings `w α` at the points `b α` of a
   thickened map `x`, `ThickenedMap.movingPullback x w α e u` is Pardon's
   $\lambda_\alpha(e)(\phi_\alpha,u)$ for a map `u` from the curve
@@ -316,10 +342,12 @@ Pardon's in general.
   with such a datum in `J \ I`, a regular point of `I` could have
   preimages in the footprint of `J` outside `regLocus J`, against Tau
   Ceti's field `mem_regLocus_of_footprintMap_mem`. So the atlas is
-  indexed only by the data whose chart satisfies `HasUnfoldings`, and
+  indexed only by data whose chart satisfies `HasUnfoldings`, and
   `GluingHypothesis` speaks only of sets of such data; then every point
-  has a family of unfoldings. The covering argument keeps working, since
-  its chart comes from `exists_hasUnfoldings_classify_eq`. By
+  has a family of unfoldings. These data are further restricted to a
+  family of charts (*Which charts*). The covering argument keeps
+  working, since that family is asked to cover with charts that have
+  unfoldings (`IsUnfoldingCover`). By
   `CurveChart.unfolding_eventuallyEq`, any two families give the same terms
   near `x.u`, so the point is then regular for all of them
   (`mem_regLocus_iff_forall`). Isomorphic thickened maps have the same
@@ -332,7 +360,62 @@ Pardon's in general.
   the derivative of the mark term; `D i` collects $\bar\partial_J$ and the
   frozen term's dependence on `u z`. The regular loci of
   `GluingHypothesis` are those of `regLocus`, so the hypothesis is stated
-  for this term, for sets of data whose charts satisfy `HasUnfoldings`.
+  for this term, for sets of data of `UnfoldableDatum 𝒰` (*Which
+  charts*).
+
+### Which charts
+
+`HasUnfoldings` asks for an unfolding at each point of the base
+separately, and nothing ties the unfoldings at nearby points together.
+That is not enough for the gluing hypothesis (#21934). Pull a genuine
+chart back along a smooth homeomorphism of its base whose inverse is
+not smooth, chosen so that moving the auxiliary marks on a fixed curve
+still determines the new base point smoothly, point by point: the
+result is a `CurveChart` with `HasUnfoldings`. But the derivative of
+the base of its unfoldings in the marks need not stay bounded as the
+base point varies. The mark term of `regPerturbation` carries that
+derivative, so the linearization jumps: in the example of #21934
+(genus 0, four marks, degree one in $\mathbb P^1$) regular points are
+limits of points that are not regular, so `isOpen_regLocus` fails, and
+the product charts that the second and third fields ask for fail too,
+already for two such data. So `GluingHypothesis`, stated for all data
+whose charts have unfoldings, is false, and every theorem that took it
+would be vacuous.
+
+- **The family of charts.** The atlas, the gluing hypothesis and the
+  milestone theorems take a family
+  `𝒰 : ∀ r, Set (CurveChart g n r)` as an argument, and are indexed by
+  `UnfoldableDatum 𝒰`, the data whose chart lies in `𝒰` and has
+  unfoldings. The covering argument needs, for every curve, a chart of
+  `𝒰` with unfoldings through it: this is the `Prop`
+  `StableMap.IsUnfoldingCover 𝒰` of `DeligneMumford.lean`, a further
+  hypothesis of the milestone theorems. Nothing else is asked of `𝒰`.
+- **Why the hypotheses hold.** Take for `𝒰 r` the charts given by the
+  orbifold charts of $\overline{\mathcal M}_{g,n+r}/S_r$ with the
+  pullback of the universal curve: those of Pardon's Definition 9.2.1,
+  item (iv), which the plan's item `KS994` takes as item 4 of the
+  thickening data. These are charts in the sense of `CurveChart`
+  (*`DomainCurve.lean`*), they cover, and they have unfoldings by the
+  universality of the family, so `IsUnfoldingCover 𝒰` holds (the
+  argument of the ERRATA entry *The Deligne–Mumford spaces are a
+  hypothesis* for the covering clause). The data of `UnfoldableDatum 𝒰`
+  are then Pardon's thickening data, and the thickened spaces and their
+  regular loci are his (*Regular locus*, *Moving marks*), so the fields
+  of `GluingHypothesis 𝒰` are his Proposition 9.2.6, proved in his
+  Appendix B. On such a chart the marks move by a smooth map of the
+  orbifold chart, jointly in the base point, which is what the example
+  lacks; a chart of the example is not a chart of the orbifold, since
+  the map from its base to the orbifold is a homeomorphism but not a
+  diffeomorphism, so it is not in `𝒰`.
+- **Other routes.** A condition on a single chart that is stronger than
+  `HasUnfoldings`, such as unfoldings that are smooth jointly in the
+  base point, does rule out the example, but the gluing proposition
+  would then have to hold for every chart with that condition, which no
+  source proves, and the condition says nothing of the directions that
+  change the complex structure or smooth the nodes. The parameter
+  `𝒰` assumes the proposition only where Pardon proves it. Shrinking the
+  regular locus to its interior does not help either, since the product
+  charts already fail (#21934).
 
 ### Sobolev realization
 
@@ -698,6 +781,13 @@ The thickening data and the thickened spaces. Imports `Basic.lean`,
   and its lemmas are in `Thickening/FootprintMap.lean`; the topologies,
   `isEmbedding_graph`, `t2Space_thickened`, `act` and the continuity of
   `kuranishi` are in `Thickening/Topology.lean`.
+- `thickened.param I : thickened Jfam g n β I → P`, the parameter of a
+  class (`thickened.lift` of `x.p`), in `Thickening/Topology.lean`, with
+  `param_mk`, `param_act` (the action keeps it), `param_footprintMap`
+  (footprint maps keep it) and `continuous_param`: for `I ≠ ∅` the first
+  coordinate of `graph`, for `I = ∅` by `continuous_moduli_iff` and
+  `param_footprintMap`. The boundary of a thickened space over a set of
+  boundary parameters is its preimage (`Gromov.lean`, `ImplicitAtlas.lean`).
 
 ### `DeligneMumford.lean`
 
@@ -705,7 +795,9 @@ Imports `DomainCurve.lean`. `DeligneMumfordHypothesis` and its lemmas move
 here from `DomainCurve.lean`, which is close to the limit of 1500 lines.
 
 - `CurveChart.Unfolding c b` (*Moving marks*), with `base`, `iso`, the
-  curve remarked by a tuple, and the smoothness of the lift.
+  curve remarked by a tuple, the smoothness of the lift, and the joint
+  continuity of the image in the total space, flag points included
+  (`continuous_fibreHomeomorph_iso`).
 - `CurveChart.unfolding_eventuallyEq`: for two unfoldings at one point
   `b` of any chart, eventually near the marks' tuple the two `base`
   agree and the two `iso` agree (after the `eqToHom` that the first
@@ -714,6 +806,10 @@ here from `DomainCurve.lean`, which is close to the limit of 1500 lines.
 - `CurveChart.HasUnfoldings c`: an unfolding at every point of the base.
 - `DeligneMumfordHypothesis g n`, with `exists_hasUnfoldings_classify_eq` giving a
   chart with `HasUnfoldings`, and otherwise the clauses of *Decisions*.
+- `StableMap.IsUnfoldingCover (𝒰 : ∀ r, Set (CurveChart g n r)) : Prop`
+  (*Which charts*): for every `r` and every `x : curveModuli g n r` there
+  are `c ∈ 𝒰 r` with `c.HasUnfoldings` and `b : c.B` with
+  `c.classify b = x`.
 
 ### `Thickening/Regular/`
 
@@ -748,19 +844,91 @@ Imports `Sobolev/Basic.lean` and the files of `Thickening/Regular/`.
 ### `Gromov.lean`
 
 The properties of the Gromov topology, and the hypotheses. Imports
-the files of `Thickening/Regular/`.
+the files of `Thickening/Regular/` and `Thickening/Unfoldable.lean`.
 
 - `isOpen_range_footprintMap`, `isQuotientMap_footprintMap`: Pardon's
   homeomorphism axiom, from the stability of transverse intersections and
   the open-embedding part of `DeligneMumfordHypothesis g n`, which takes
   the place of the étaleness of orbifold charts (the plan's Step 1).
 - `nhds_hasBasis_graph`: the agreement with Pardon's neighbourhood base.
-- `CompactnessHypothesis Jfam g n β` and `GluingHypothesis Jfam g n β`
-  (*Decisions*), the latter for sets of data whose charts satisfy
-  `HasUnfoldings` (*Which unfolding*), with the boundary version of the
-  product model when `P` is `unitInterval`, and the orientation part
-  stated with the orientation sheaves of *Virtual fundamental class*
-  (`AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean`).
+- `CompactnessHypothesis Jfam g n β` (*Decisions*).
+- **The index type of the atlas**, in `Thickening/Unfoldable.lean`, which
+  imports `Thickening/Topology.lean` and `Thickening/Regular/RegLocus.lean`:
+  for `𝒰 : ∀ r, Set (CurveChart g n r)`, `UnfoldableDatum 𝒰 :=
+  {α : Datum g n // α.chart ∈ 𝒰 α.r ∧ α.chart.HasUnfoldings}`
+  (*Which unfolding*, *Which charts*), with
+  `f := Function.Embedding.subtype _` and, for
+  `I : Finset (UnfoldableDatum 𝒰)`, `↑I := I.map f`. The atlas and
+  `GluingHypothesis` use the same data, so `ImplicitAtlas.lean` needs no
+  conversion:
+  - the thickened spaces `thickened Jfam g n β ↑I` themselves (no new
+    type) and their regular loci `regLocus Jfam β ↑I`;
+  - the obstruction spaces lifted to `Type 1`, the universe of the index
+    type, the thickened spaces and `moduli`, since the orientation sheaves
+    of `Topology/ImplicitAtlas/OrientationSheaf.lean` ask for all of them
+    in one universe while `Datum.E` is in `Type`:
+    `UnfoldableDatum.E α := ULift.{1} α.val.E`, with Mathlib's
+    `ULift.normedAddCommGroup`, `ULift.normedSpace` and
+    `Module.Finite.ulift`, and `UnfoldableDatum.ρ α`, the representation
+    `α.val.ρ` carried across `ULift.moduleEquiv`
+    (`α.val.ρ.transport ULift.moduleEquiv.symm`, Tau Ceti's `Representation.transport`);
+  - `liftKuranishi J α : thickened Jfam g n β J → ULift.{1} α.val.E`, for
+    `J : Finset (Datum g n)` and `α : J`, `ULift.up ∘ kuranishi J α`, with
+    `kuranishiZeroSet_liftKuranishi`: its zero sets are those of
+    `kuranishi`;
+  - the Kuranishi maps and actions of the atlas are Tau Ceti's
+    relabellings `TauCeti.ImplicitAtlas.relabelKuranishi f liftKuranishi`
+    and `TauCeti.ImplicitAtlas.relabelAct f act`
+    (`Topology/ImplicitAtlas/Subatlas.lean`), with no new name;
+  - `unfoldableFootprintMap (h : I ⊆ J)`, of the same form as Tau Ceti's
+    private `relabelFootprintMap`: `footprintMap (Finset.map_subset_map.2 h)`
+    composed with the `Homeomorph.setCongr` of
+    `kuranishiZeroSet_relabelKuranishi` and
+    `kuranishiZeroSet_liftKuranishi`, which identify
+    `kuranishiZeroSet (relabelKuranishi f liftKuranishi) I J` with
+    `kuranishiZeroSet kuranishi ↑I ↑J`.
+
+  Each new definition comes with the lemma that unfolds it, and the lemmas
+  of `Thickening.lean` that Tau Ceti's fields ask for are transferred to
+  these data.
+- `GluingHypothesis 𝒰 Jfam bdP d g n β : Prop` (*Decisions*, *Which
+  charts*), for a family of charts `𝒰`,
+  `[TopologicalSpace P]`, a set `bdP : Set P` of boundary parameters and
+  the dimension `d : ℤ` as an argument; `ImplicitAtlas.lean` takes it with
+  `bdP := ∅` and `d := virtualDim m g n β` for `P = PUnit`, and with
+  `bdP := {0, 1}` and `d := virtualDim m g n β + 1` for
+  `P = unitInterval` (*Regular locus*), so `virtualDim` stays there. The
+  boundary of `thickened Jfam g n β ↑J` is `thickened.param ↑J ⁻¹' bdP`.
+  For `I J : Finset (UnfoldableDatum 𝒰)` its fields are:
+  - `isOpen_regLocus : ∀ I, IsOpen (regLocus Jfam β ↑I)`;
+  - `exists_openPartialHomeomorph`: for `h : I ⊆ J` and
+    `x : kuranishiZeroSet (relabelKuranishi f liftKuranishi) I J` with
+    `unfoldableFootprintMap h x ∈ regLocus Jfam β ↑I` and
+    `thickened.param ↑J x.val ∉ bdP`, there are `N : ℕ` with
+    `(N : ℤ) = d + ∑ α ∈ I, (Module.finrank ℝ (UnfoldableDatum.E α) : ℤ)`
+    and `e : OpenPartialHomeomorph (thickened Jfam g n β ↑J)
+    (EuclideanSpace ℝ (Fin N) × ((α : ↥(J \ I)) → UnfoldableDatum.E α))`
+    with `x.val ∈ e.source`, `∀ y ∈ e.source, thickened.param ↑J y ∉ bdP`,
+    and `∀ y ∈ e.source,
+    (e y).2 = kuranishiSdiff (relabelKuranishi f liftKuranishi) I J y`;
+  - `exists_openPartialHomeomorph_halfSpace`: under the same hypotheses
+    but with `thickened.param ↑J x.val ∈ bdP`, there are `N : ℕ` with
+    `(N + 1 : ℤ) = d + ∑ α ∈ I, (Module.finrank ℝ (UnfoldableDatum.E α) : ℤ)`
+    and `e : OpenPartialHomeomorph (thickened Jfam g n β ↑J)
+    (EuclideanHalfSpace (N + 1) × ((α : ↥(J \ I)) → UnfoldableDatum.E α))`
+    with `x.val ∈ e.source`,
+    `∀ y ∈ e.source, thickened.param ↑J y ∈ bdP ↔ (e y).1.val 0 = 0`, and
+    the same last clause.
+
+  These are Tau Ceti's fields `isOpen_regLocus` and
+  `exists_openPartialHomeomorph` for these data, with the case split on
+  the parameter of `x` in place of Tau Ceti's disjunction. For
+  `bdP = ∅` the second field never applies, and the first, without its
+  clause on `bdP`, is the field of `TauCeti.ImplicitAtlas`; for
+  `bdP = {0, 1}` the two give the two cases of the field of
+  `TauCeti.ImplicitAtlasWithBoundary` (the first with
+  `Set.disjoint_left`). The orientation part of Pardon's proposition is
+  `GluingOrientation` of `ImplicitAtlas.lean` (*Decisions*).
 
 ### `Stabilization.lean`
 
@@ -783,8 +951,9 @@ Pardon's Lemmas 9.2.7–9.2.9. Imports the files of
   `exists_finite_span_cokernel` for the splitting
   `LinearizationSplitting.ofDelbarEqZero` of the stable map, the point
   lies in the regular footprint of $\{\alpha\}$; the chart satisfies
-  `HasUnfoldings`, since it comes from `exists_hasUnfoldings_classify_eq`, so the datum
-  is in the atlas's index set. At `e = 0` the mark term of
+  `HasUnfoldings` and lies in `𝒰`, since it comes from
+  `IsUnfoldingCover 𝒰`, so the datum is in the atlas's index set. At
+  `e = 0` the mark term of
   `regPerturbation` has derivative zero, since it is linear in `e`, so
   that splitting is one of `regPerturbation`.
 
@@ -800,14 +969,21 @@ and *Virtual fundamental class*.
   `Algebra/Homology/Kronecker.lean`; the building issue first looks for
   the integer pairing in the library and Tau Ceti). The formula is used
   for every $(g,n)$, stable or not, as in the plan.
-- `atlas (hdm : DeligneMumfordHypothesis g n) (hc : CompactnessHypothesis …)
-  (hg : GluingHypothesis …) :
-  TauCeti.ImplicitAtlas Datum.Γ Datum.E Datum.ρ (thickened …) act (moduli …)
+- `atlas (hdm : DeligneMumfordHypothesis g n) (h𝒰 : IsUnfoldingCover 𝒰)
+  (hc : CompactnessHypothesis …)
+  (hg : GluingHypothesis 𝒰 Jfam ∅ (virtualDim m g n β) g n β) :
+  TauCeti.ImplicitAtlas (fun α ↦ α.val.chart.Γ) UnfoldableDatum.E
+  UnfoldableDatum.ρ (fun I ↦ thickened … ↑I) (relabelAct f act) (moduli …)
   (virtualDim m g n β)` for `P = PUnit`, indexed by the subtype
-  `{α : Datum g n // α.chart.HasUnfoldings}`, with `Γ`, `E`, `ρ` and the
-  thickened spaces of its data (*Which unfolding*); and
-  `atlasWithBoundary`, a `TauCeti.ImplicitAtlasWithBoundary` of dimension
-  `virtualDim m g n β + 1` for `P = unitInterval`, whose boundary atlas
+  `UnfoldableDatum 𝒰`, with the lifted obstruction spaces, the
+  Kuranishi maps `relabelKuranishi f liftKuranishi` and the footprint maps
+  `unfoldableFootprintMap` of `Thickening/Unfoldable.lean` (*Which
+  unfolding*); and
+  `atlasWithBoundary`, from
+  `GluingHypothesis 𝒰 Jfam {0, 1} (virtualDim m g n β + 1) g n β`, a
+  `TauCeti.ImplicitAtlasWithBoundary` of dimension
+  `virtualDim m g n β + 1` for `P = unitInterval`, with boundaries the
+  preimages of `{0, 1}` under `thickened.param`, whose boundary atlas
   is the disjoint union `TauCeti.ImplicitAtlasWithBoundary.union` of
   *Virtual fundamental class* of the atlases at the two ends, both indexed
   by that subtype
@@ -815,16 +991,87 @@ and *Virtual fundamental class*.
   `atlas_isLocallyOrientable` and `orientationSheafTrivialization`:
   *Implicit atlas on the space of stable maps* (`3Q19D`, `ACZV4@1`), the
   first statement.
-- `atlas_isLocallyOrientable`: from
-  `TauCeti.ImplicitAtlas.isLocallyOrientable_of_forall_eq_one`: an element
-  of $\Gamma_I$ fixing a regular point gives an automorphism of it, since
-  the stabilizers of the charts are the automorphism groups of their
-  fibres, and regular points have none.
-- `orientationSheafTrivialization`: the virtual orientation sheaf of
-  *Virtual fundamental class* is isomorphic to the constant sheaf, built
-  from the orientation part of `GluingHypothesis`.
-- `gromovWittenClass (h : 2 < 2 * g + n)`: the pushforward of the virtual
-  fundamental class along `stabilizedEval : moduli → curveModuli g n 0 × (Fin n → M)`,
+- `atlas_isLocallyOrientable (o : GluingOrientation
+  (atlas …).toImplicitAtlasWithBoundary k) [Nontrivial k]`: the atlas is
+  locally orientable, a consequence of the orientation data, as Pardon
+  draws it from Proposition 9.2.6 (iii). Trivial stabilizers
+  (`TauCeti.ImplicitAtlas.isLocallyOrientable_of_forall_eq_one`) are not
+  available: an element of $\Gamma_I$ can fix a regular zero by moving the
+  domain through an automorphism of the map that does not preserve the
+  isomorphisms to the fibres, such as the deck involution $z\mapsto -z$
+  of $u(z)=z^2$ on $\mathbb P^1$ for $D=\{1,4\}$ in a chart of the four
+  points $\{\pm1,\pm2\}$ (#21934). The proof is
+  `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_of_invariant_section`,
+  planned in `Topology/ImplicitAtlas/LocallyOrientable/Boundary.lean`
+  next to `isLocallyOrientable_iff_stalk` and added with building issue
+  10, for any implicit atlas with boundary `𝒜`, `[Nontrivial k]` and
+  `hΓ`: if for every `I` the sheaf of
+  `regZeroSetOrientationEquivariantStructure 𝒜 k I` has a section over
+  `Z_I` that is invariant under $\Gamma_I$ and whose germ spans the stalk
+  at each point (what the three fields `orientation`,
+  `span_germ_orientation` and `orientation_mem_invariantSubmodule` below
+  give), then `𝒜` is locally orientable. At a regular zero `x` fixed by
+  `g`, the germ there is fixed by `g`. Since `k ⊗ o_(E_I)` is free of
+  rank one, the stalk of the twisted sheaf at `x` is the module of linear
+  maps `φ` from it to the stalk of `orientationSheaf k (X_I^reg)` at `x`,
+  on which `g` acts by `φ ↦ σ_g ∘ φ ∘ τ(g⁻¹)`; a fixed vector spans it,
+  so `g` fixes every `φ`, the condition of `isLocallyOrientable_iff_stalk`.
+  `isLocallyOrientable_toImplicitAtlasWithBoundary_iff` then passes to
+  `atlas`.
+- `GluingOrientation 𝒜 k`, the orientation part of Pardon's
+  Proposition 9.2.6 (*Decisions*), for a commutative ring `k : Type 1`
+  (the universe of the index type, the thickened spaces, `moduli` and the
+  lifted obstruction spaces `UnfoldableDatum.E` of
+  `Thickening/Unfoldable.lean`, all of which the declarations of
+  `Topology/ImplicitAtlas/OrientationSheaf.lean` ask for in the universe
+  of `k`) in which the orders of the groups are invertible, and an
+  implicit atlas with boundary `𝒜` on `moduli Jfam g n β` with the data
+  of `Gromov.lean`: `atlasWithBoundary`,
+  or `(atlas …).toImplicitAtlasWithBoundary` for `P = PUnit`. The regular
+  locus $X_I^{\rm reg}$ has the charts
+  `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace` of the atlas's
+  product model at `J = I`, half-space charts at the boundary, and the
+  orientation line of `E_I` is Tau Ceti's `TauCeti.orientationModule` of
+  `∀ α : I, UnfoldableDatum.E α` over `k`, with the action of $\Gamma_I$
+  through `Representation.orientation`. A structure, with:
+  - `orientation I`: a section over all of `Z_I` of the sheaf of
+    `regZeroSetOrientationEquivariantStructure 𝒜 k I`, the orientation
+    sheaf of $X_I^{\rm reg}$ tensored with the dual orientation line of
+    `E_I`, restricted to the regular zero set `Z_I`;
+  - `span_germ_orientation`: its germ at each point spans the stalk, so it
+    is an isomorphism of $\mathfrak o_{X_I^{\rm reg}}$ with
+    $\mathfrak o_{E_I}$ on `Z_I`;
+  - `orientation_mem_invariantSubmodule`: it is invariant under
+    $\Gamma_I$ (`mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff`);
+  - `chartOrientationSheafIso_orientation`: for `h : I ⊆ J`,
+    `chartOrientationSheafIso 𝒜 k h` maps the section of
+    `chartOrientationSheaf 𝒜 k I` that `orientation I` gives
+    (`invariantPushforwardObjEquiv`), restricted to $V_I\cap V_J$, to the
+    restriction of the one that `orientation J` gives.
+
+  Of Pardon's word "canonical" it records these three properties, which
+  are what the trivialization uses, and nothing of how the isomorphism
+  comes from the linearized operators; it is stated on `Z_I`, the part of
+  $X_I^{\rm reg}$ that the virtual orientation sheaf uses.
+- `orientationSheafTrivialization (o : GluingOrientation 𝒜 k)`: the
+  virtual orientation sheaf of *Virtual fundamental class* is isomorphic
+  to the constant sheaf `k`, by the family of sections of the
+  `chartOrientationSheaf 𝒜 k I` that `o` gives, which is compatible and
+  generates every stalk.
+- `GluingOrientation.restrictEnd (o : GluingOrientation (atlasWithBoundary …) k)
+  (i : unitInterval) (hi : i = 0 ∨ i = 1)`: the orientation data of the
+  atlas of `Jfam i` (`P = PUnit`), the end `i` of `boundaryAtlas_iso_union`:
+  the image of `o.orientation I` under `orientationSheafBoundaryMap` on
+  $X_I^{\rm reg}$, whose boundary at `i` is the regular locus of that
+  atlas (*Regular locus*), read through that identification, and negated
+  at `i = 0`, since the boundary of `[0, 1]` is $\{1\}-\{0\}$.
+- `gromovWittenClass (h : 2 < 2 * g + n)`, for orientation data
+  `o : GluingOrientation (atlas …).toImplicitAtlasWithBoundary k` with
+  `k := ULift.{1} ℚ`, the rational coefficients of *Coefficients and
+  cohomology* in `Type 1`: the
+  pushforward of the virtual fundamental class, with the trivialization
+  `orientationSheafTrivialization o`, along
+  `stabilizedEval : moduli → curveModuli g n 0 × (Fin n → M)`,
   which forgets the map and stabilizes the domain (`AuxiliaryMarkedCurve.stabilize` of
   `NodalGluing/ContractionStep.lean`), with `continuous_stabilizedEval` under
   `DeligneMumfordHypothesis g n`: on the zero set of a one-element
@@ -834,8 +1081,10 @@ and *Virtual fundamental class*.
   of tame structures between them (through a compatible structure, along
   Tau Ceti's contraction
   `TauCeti.ContMDiffAlmostComplexStructure.tameCayleyContraction`, which
-  scales the Cayley coordinate linearly), and the three hypotheses for the
-  path, the classes agree, by the disjoint-union and cobordism properties
+  scales the Cayley coordinate linearly), the hypotheses and
+  orientation data `o` for the path, the classes of the two ends for the
+  orientation data `o.restrictEnd 0 _` and `o.restrictEnd 1 _` agree,
+  by the disjoint-union and cobordism properties
   of *Virtual fundamental class*. Milestone line: the second statement.
 
 ## The Gromov–Witten class and its target
@@ -920,19 +1169,20 @@ In order; each names what it waits for.
     `sectionDeriv_movingPullback_eq`.
     Waits for 6b.
 7. `Thickening/Regular/`: the regular locus. Waits for 2 and 6c.
-8. `Gromov.lean`. Waits for 7, for the regular loci of the gluing
-   hypothesis, and for
-   `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean` of
-   *Virtual fundamental class* for the orientation part of the gluing
-   hypothesis.
-9. `Stabilization.lean`. Waits for 3 and 7.
+8. `Gromov.lean`, with `Thickening/Unfoldable.lean`. Waits for 7, for the
+   regular loci of the gluing hypothesis.
+9. `Stabilization.lean`, with `IsUnfoldingCover` in `DeligneMumford.lean`.
+   Waits for 3 and 7.
 10. `ImplicitAtlas.lean`: `virtualDim`, `atlas` and `atlasWithBoundary`
-    over the data whose charts satisfy `HasUnfoldings`, local
-    orientability and the trivialization. Waits for 7, 8, 9 and
+    over `UnfoldableDatum 𝒰`, local
+    orientability, `GluingOrientation` and the trivialization. Waits for
+    7, 8, 9, `Topology/ImplicitAtlas/OrientationSheaf.lean` of *Virtual
+    fundamental class* (#17424), for `GluingOrientation`, and
     `Topology/ImplicitAtlas/Union.lean` of *Virtual fundamental class*
     (#17430), for the boundary atlas of `atlasWithBoundary`.
-11. `ImplicitAtlas.lean`: `stabilizedEval`, `gromovWittenClass` and
-    `gromovWittenClass_eq`. Waits for 5, 10 and
+11. `ImplicitAtlas.lean`: `GluingOrientation.restrictEnd`,
+    `stabilizedEval`, `gromovWittenClass` and `gromovWittenClass_eq`.
+    Waits for 5, 10 and
     `VirtualClass/Properties.lean` of *Virtual fundamental class*.
 12. `Sobolev/Thickening.lean`. Waits for 3 and 7.
 

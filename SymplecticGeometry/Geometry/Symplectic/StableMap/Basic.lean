@@ -15,6 +15,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.PrestableDomain
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.SupRange
 import TauCeti.Geometry.Manifold.MFDeriv.Coincidence
 import TauCeti.Geometry.Manifold.ContMDiff.Sigma
@@ -81,7 +82,10 @@ Tau Ceti's `TauCeti.IsTransverseAt` states this condition only for maps into a n
 is not used here. Transversality, and the set `SymplecticGeometry.StableMap.transversePoints u D`
 of points sent into `D`, are invariant under arrows of the map groupoid. When the curve has
 finitely many compact components and `u` is continuous, a transverse map sends only finitely
-many points into `D` (`SymplecticGeometry.StableMap.finite_transversePoints`). Since `D` has
+many points into `D` (`SymplecticGeometry.StableMap.finite_transversePoints`). Transversality asks
+the spanning condition for every parametrization of `D`, but two parametrizations of `D` have the
+same tangent image at points with the same value, so one parametrization suffices
+(`SymplecticGeometry.StableMap.isTransverse_iff_of_range_eq`). Since `D` has
 dimension `dim M - 2`, transversality makes the differentials of `u` and of a parametrization of
 `D` injective with ranges meeting only in `0` at each coincidence
 (`LinearMap.injective_of_sup_range_eq_top`, `LinearMap.disjoint_range_of_sup_range_eq_top`), and
@@ -135,6 +139,10 @@ in that universe; every curve of the source is isomorphic to one of them.
   moduli set exactly when they are isomorphic.
 * `SymplecticGeometry.StableMap.isTransverse_of_forall_notMem`: a map that misses a divisor is
   transverse to it.
+* `SymplecticGeometry.StableMap.isTransverse_iff_of_range_eq`: transversality to a divisor can be
+  checked on any one of its parametrizations.
+* `SymplecticGeometry.StableMap.Divisor.Parametrization.boundary_toDivisor_eq_empty_iff`: the
+  divisor of a parametrization has empty boundary exactly when the parametrizing manifold has none.
 * `SymplecticGeometry.StableMap.finite_transversePoints`: a continuous map from a curve with
   finitely many compact components that is transverse to a divisor meets it in finitely many
   points.
@@ -536,6 +544,18 @@ theorem Divisor.Parametrization.boundary_toDivisor (p : Divisor.Parametrization 
     p.toDivisor.boundary = p.ι '' p.J.boundary p.N :=
   (rfl)
 
+/-- The divisor that a parametrization realizes has empty boundary exactly when the parametrizing
+manifold has no boundary. -/
+theorem Divisor.Parametrization.boundary_toDivisor_eq_empty_iff (p : Divisor.Parametrization I M) :
+    p.toDivisor.boundary = ∅ ↔ BoundarylessManifold p.J p.N := by
+  rw [boundary_toDivisor, image_eq_empty, ModelWithCorners.Boundaryless.iff_boundary_eq_empty]
+
+/-- The divisor that a parametrization by a manifold without boundary realizes has empty
+boundary. -/
+theorem Divisor.Parametrization.boundary_toDivisor_eq_empty (p : Divisor.Parametrization I M)
+    [BoundarylessManifold p.J p.N] : p.toDivisor.boundary = ∅ :=
+  p.boundary_toDivisor_eq_empty_iff.2 ‹_›
+
 namespace Divisor
 
 variable (D : Divisor I M)
@@ -588,6 +608,26 @@ theorem isTransverse_of_forall_notMem (h : ∀ z, u z ∉ D.carrier) : IsTransve
   notMem_boundary z hz := h z (D.boundary_subset_carrier hz)
   notMem_flagPointSet_union_range z hz := (h z hz).elim
   range_mfderiv_sup_range_mfderiv z _ hp y hy := (h z (hp ▸ hy ▸ mem_range_self y)).elim
+
+/-- **Transversality can be checked on one parametrization.** For a parametrization `p` of `D`,
+`u ⋔ D` exactly when `u` misses the boundary of `D`, sends no flag point and no mark into `D`,
+and at every `z` and every `y` with `p.ι y = u z` the tangent images of `u` at `z` and of `p.ι`
+at `y` span the tangent space of `M`: the tangent image of a parametrization at a point depends
+only on the divisor (`Manifold.IsSmoothEmbedding.range_mfderiv_eq_of_range_eq`). -/
+theorem isTransverse_iff_of_range_eq {p : Divisor.Parametrization I M}
+    (hp : range p.ι = D.carrier) :
+    IsTransverse m u D ↔ (∀ z, u z ∉ D.boundary) ∧
+      (∀ z, u z ∈ D.carrier → z ∉ flagPointSet d ∪ range m.point) ∧
+      ∀ z (y : p.N), p.ι y = u z →
+        (mfderiv 𝓘(ℝ, ℂ) I u z).range ⊔ (mfderiv p.J I p.ι y).range = ⊤ := by
+  refine ⟨fun h ↦ ⟨h.notMem_boundary, h.notMem_flagPointSet_union_range,
+    fun z ↦ h.range_mfderiv_sup_range_mfderiv z p hp⟩, fun ⟨hb, hf, hs⟩ ↦ ⟨hb, hf, ?_⟩⟩
+  intro z q hq y' hy'
+  obtain ⟨y, hy⟩ : u z ∈ range p.ι := hp ▸ hq ▸ hy' ▸ mem_range_self y'
+  -- the tangent spaces of `M` at `q.ι y'`, `p.ι y` and `u z` are all `E`
+  exact (congrArg ((mfderiv 𝓘(ℝ, ℂ) I u z).range ⊔ ·)
+    (q.ι.isSmoothEmbedding.range_mfderiv_eq_of_range_eq p.ι.isSmoothEmbedding
+      (hq.trans hp.symm) (by simp) (hy'.trans hy.symm))).trans (hs z y hy)
 
 /-- The points that a map `u` sends into a divisor `D`. For a map out of the normalization of a
 curve with `u ⋔ D`, these are its transverse intersection points with `D`. -/

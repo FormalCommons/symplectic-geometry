@@ -106,7 +106,7 @@ theorem orientationSheafIsoOfIsOpenEmbedding_stalk (x : M) :
           (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E)) := by
   have := ChartedSpace.locallyCompactSpace E M
   rw [orientationKSheafStalkIso_def, Iso.trans_hom, eqToIso.hom,
-    orientationSheafIsoOfIsOpenEmbedding_def]
+    orientationSheafIsoOfIsOpenEmbedding_def, TopCat.KSheaf.sheafStalkIso_eq_stalkIso]
   refine Eq.trans ?_ (TopCat.KSheaf.locallyConstantSMulIso_stalk_assoc
     (σ := orientationKSheafSectionOfIsOpenEmbedding k hj ω) (fun _ ↦ inferInstance) x _)
   exact whisker_eq _ (Category.assoc _ _ _).symm

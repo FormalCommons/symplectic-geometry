@@ -32,8 +32,10 @@ with the relative cellular chains in place of the absolute ones.
 
 Hatcher proves the comparison for pairs of Δ-complexes, of which the pairs here are a case, from
 the absolute one by the five lemma, for the map induced by the chain map from simplicial to
-singular chains. This file goes through cellular homology instead, and does not show that its
-isomorphism is the one induced by that chain map.
+singular chains. This file goes through cellular homology instead. That its isomorphism is the
+one induced by that chain map, `TauCeti.relativeAffineSingularChainMap`, is
+`TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap` in
+`AffinePairHomology.lean`.
 
 The identification is natural in simplicial maps `f : K → K'` of pairs, that is with
 `M.map f ≤ M'` and `L.map f ≤ L'`. This follows from the naturality of the identification of
@@ -270,6 +272,7 @@ theorem realizationPolyhedronPairMap_id [LinearOrder ι]
   apply Subtype.ext
   simp
 
+open PreAbstractSimplicialComplex.SimplicialMap (map_comp_le) in
 /-- The map of pairs of polyhedra of a composite of simplicial maps is the composite of the maps
 of pairs of polyhedra. -/
 theorem realizationPolyhedronPairMap_comp {ν : Type u} [LinearOrder ν]
@@ -278,7 +281,8 @@ theorem realizationPolyhedronPairMap_comp {ν : Type u} [LinearOrder ν]
     (g : PreAbstractSimplicialComplex.SimplicialMap
       K'.toPreAbstractSimplicialComplex K''.toPreAbstractSimplicialComplex)
     (hM : M.map f ≤ M') (hL : L.map f ≤ L') (hM' : M'.map g ≤ M'') (hL' : L'.map g ≤ L'')
-    (hM'' : M.map (g.comp f) ≤ M'') (hL'' : L.map (g.comp f) ≤ L'') :
+    (hM'' : M.map (g.comp f) ≤ M'' := map_comp_le hM hM')
+    (hL'' : L.map (g.comp f) ≤ L'' := map_comp_le hL hL') :
     realizationPolyhedronPairMap (g.comp f) h h'' hM'' hL'' =
       realizationPolyhedronPairMap f h h' hM hL ≫
         realizationPolyhedronPairMap g h' h'' hM' hL' := by
