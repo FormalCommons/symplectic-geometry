@@ -264,10 +264,6 @@ theorem isIso_orientationLineCrossKPresheafHom_app_singleton [T1Space Y] (y : Y)
   rw [he]
   exact (ModuleCat.homLinearEquiv (S := k)).symm.bijective.comp (LinearEquiv.bijective _)
 
-/-- The module `k ⊗ o_F` is finitely presented, being free of rank one. -/
-instance : Module.FinitePresentation k (k ⊗[ℤ] orientationModule F) :=
-  Module.finitePresentation_of_projective _ _
-
 variable {E' : Type w} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
   [T2Space Y] [ChartedSpace E' Y]
 
@@ -383,32 +379,33 @@ private theorem stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_stalkIso_
   -- The stalk map of each of the three isomorphisms is computed in turn, from the last.
   simp only [Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp,
     Category.assoc, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom]
-  erw [TopCat.sheafEquivKSheaf_inverse_map_hom]
+  rw [TopCat.sheafEquivKSheaf_inverse_map_hom]
+  -- `erw`: the stalks are those of the presheaves of the sheaves, while the lemma is stated for
+  -- the presheaves `TopCat.KPresheaf.toPresheaf` of the K-sheaves, which agree only by unfolding
   erw [TopCat.KSheaf.stalkIso_hom_naturality_assoc]
   have h : (orientationLineCrossKSheafIso k F Y E').inv.hom.app (op {y}) ≫
       (orientationLineCrossKSheafIso k F Y E').hom.hom.app (op {y}) = 𝟙 _ :=
     congrArg (fun φ ↦ φ.hom.app (op {y})) (orientationLineCrossKSheafIso k F Y E').inv_hom_id
+  -- `erw`: in the goal, the source of the component of the inverse is the value on `{y}` of the
+  -- K-presheaf under `ObjectProperty.ι`, which is that of `h` only by unfolding
   erw [reassoc_of% h]
+  -- What is left cannot be reassociated by `rw` or `simp`, nor rewritten with the `@[reassoc]`
+  -- forms of the lemmas below: the middle objects of these composites are the stalks of the
+  -- presheaves of sheaves on one side and of `TopCat.KPresheaf.toPresheaf` of the K-sheaves on the
+  -- other, equal only by unfolding. So the steps are composed as terms, which unify up to it.
+  -- First the stalk map of `sheafComposeIso`, then the naturality of `stalkCompIso`.
   refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans
     ((eq_whisker (TopCat.KSheaf.stalkFunctor_map_sheafComposeIso_hom_app_comp_stalkIso
       (X := TopCat.of Y) _ _ y) _).trans (Category.assoc _ _ _)))).trans ?_
-  have h2 := TopCat.Presheaf.stalkCompIso_hom_naturality (X := TopCat.of Y)
-    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) y
-    ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso (injective_zeroSectionProd F Y)).hom.app
-      (prodOrientationKSheaf k F Y E')).hom
-  refine ((Category.assoc _ _ _).symm.trans (eq_whisker h2 _)).trans ?_
-  refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
-  refine (whisker_eq _ (CategoryTheory.Functor.map_comp _ _ _).symm).trans
-    ((CategoryTheory.Functor.map_comp _ _ _).symm.trans
-      (congrArg (CategoryTheory.Functor.map _) ?_))
-  refine (Category.assoc _ _ _).symm.trans ((eq_whisker
-    (TopCat.Sheaf.stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_stalkIso_hom
-      (injective_zeroSectionProd F Y) _ y) _).trans ?_)
-  -- What is left is the restriction along `z({y}) = {z y}` and back.
-  refine (Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
-    ((whisker_eq _ ((CategoryTheory.Functor.map_comp _ _ _).symm.trans ?_)).trans
-      (Category.comp_id _))))
-  rw [eqToHom_trans, eqToHom_refl, CategoryTheory.Functor.map_id]
+  refine ((Category.assoc _ _ _).symm.trans (eq_whisker
+    (TopCat.Presheaf.stalkCompIso_hom_naturality (X := TopCat.of Y) _ y _) _)).trans
+      ((Category.assoc _ _ _).trans (whisker_eq _ ?_))
+  -- Under `ihom L`, the stalk map of `sheafEquivKSheafInversePullbackIso`.
+  open TopCat.Sheaf in
+  exact (whisker_eq _ (CategoryTheory.Functor.map_comp _ _ _).symm).trans
+    ((CategoryTheory.Functor.map_comp _ _ _).symm.trans (congrArg (CategoryTheory.Functor.map _)
+      (stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_stalkIso_hom_comp_map
+        (injective_zeroSectionProd F Y) _ y)))
 
 /-- `stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_stalkIso_hom`, with the stalk of the
 orientation K-sheaf of `Y` read through `orientationKSheafStalkIso` and the component of
@@ -436,6 +433,8 @@ private theorem stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_orientati
   rw [orientationKSheafStalkIso_def, Iso.trans_hom, eqToIso.hom,
     orientationLineCrossKSheafIso_hom_hom,
     NatTrans.comp_app, eqToHom_app]
+  -- the composites differ only in their bracketing, which `simp only [Category.assoc]` cannot
+  -- change here, since the middle objects of the two sides agree only by unfolding
   exact whisker_eq _ ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _).symm))
 
 /-- **The stalks of `orientationLineCrossSheafIso`, elementwise.** At a point `y`, read the stalk
@@ -471,12 +470,17 @@ theorem orientationLineCrossSheafIso_stalk_apply (y : Y)
   have h := ConcreteCategory.congr_hom
     (stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_orientationKSheafStalkIso k F Y E' y) t
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at h
+  -- `erw`: the target of `orientationKSheafStalkIso` is `localHomology _ {y} _`, and the source of
+  -- the component of `orientationLineCrossKPresheafHom` is the value of `localHomologyKPresheaf` on
+  -- `{y}`; they agree only by unfolding, and so do the next targets and sources
   erw [ConcreteCategory.comp_apply (orientationKSheafStalkIso k Y y).hom,
     ConcreteCategory.comp_apply
       ((orientationLineCrossKPresheafHom k F Y (finrank ℝ E')).app (op {y}))]
     at h
   have h' := congrArg (fun φ ↦ ModuleCat.Hom.hom φ l) h
   dsimp only at h'
+  -- `erw`: the source of the map of `prodOrientationKSheaf` along `z({y}) = {z y}` is the value
+  -- on `{y}` of the pulled back K-presheaf, which is its value on `z({y})` only by unfolding
   erw [ModuleCat.ihom_map_apply ((prodOrientationKSheaf k F Y E').obj.map
       (eqToHom (congrArg op (Compacts.map_singleton (zeroSectionProd F Y).hom.continuous y)))),
     ModuleCat.ihom_map_apply ((TopCat.Sheaf.stalkPullbackIso (zeroSectionProd F Y)
@@ -485,7 +489,10 @@ theorem orientationLineCrossSheafIso_stalk_apply (y : Y)
         (TopCat.KSheaf.stalkIso (prodOrientationKSheaf k F Y E')
           (zeroSectionProd F Y y)).hom)] at h'
   refine Eq.trans ?_ (h'.symm.trans ?_)
-  · exact rfl
+  · -- The composite on the right of `h'`, applied to `l`, is two applications in turn.
+    exact (ConcreteCategory.comp_apply _ _ _).symm.trans (ConcreteCategory.comp_apply _ _ _).symm
+  -- `erw`: as above, the middle object of the composite is the value on `{y}` of the pulled back
+  -- K-presheaf, which is the target of `orientationLineCrossKPresheafHom` only by unfolding
   erw [ModuleCat.hom_comp, LinearMap.comp_apply]
   have hP : (prodOrientationKSheaf k F Y E').obj.map
       (eqToHom (congrArg op (Compacts.map_singleton (zeroSectionProd F Y).hom.continuous y))) =

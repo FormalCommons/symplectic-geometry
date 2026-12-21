@@ -79,7 +79,6 @@ variable [HasLimitsOfSize.{w, w} C] [HasColimitsOfSize.{w, w} C]
   {FD : D → D → Type*} {CD : D → Type w} [∀ X Y, FunLike (FD X Y) (CD X) (CD Y)]
   [ConcreteCategory D FD] [(forget D).ReflectsIsomorphisms]
   [PreservesLimitsOfSize.{w, w} (forget D)] [PreservesFilteredColimitsOfSize.{w, w} (forget D)]
-  [(Opens.grothendieckTopology X).HasSheafCompose G]
 
 /-- **Composing with a functor commutes with taking sheaves of K-sheaves.** For a functor `G`
 that preserves limits and filtered colimits, the sheaf of a K-sheaf `F`, composed with `G`, is the
@@ -120,7 +119,6 @@ theorem sheafComposeIso_hom_app_hom_app_kRestrict (F : KSheaf C X) (U : Opens X)
 `G` as `G` of the stalk of the sheaf of `F` (`TopCat.Presheaf.stalkCompIso`), then as `G(F({x}))`
 (`TopCat.KSheaf.stalkIso`), and the stalk of the sheaf of `F ⋙ G` as `(F ⋙ G)({x})`: the map that
 `sheafComposeIso` gives is the identity. -/
-@[reassoc]
 theorem stalkFunctor_map_sheafComposeIso_hom_app_comp_stalkIso (F : KSheaf C X) (x : X) :
     (Presheaf.stalkFunctor D x).map ((sheafComposeIso G).hom.app F).hom ≫
         (stalkIso ((compose G).obj F) x).hom =
