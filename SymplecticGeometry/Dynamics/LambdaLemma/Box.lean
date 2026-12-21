@@ -217,8 +217,8 @@ conditions on the time-`s` maps in `SymplecticGeometry.exists_forall_flow_lipsch
 Exchanging the roles of `Eₛ` and `Eᵤ` gives the conditions of
 `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith` on the reversed flow, read through
 `Prod.swap`. -/
-theorem exists_boxEstimates_of_approximatesLinearOn_prodMap {α : ℝ} (hα : 0 < α) {S : ℝ≥0}
-    (hS : 0 < S) :
+theorem exists_boxEstimates_of_approximatesLinearOn_prodMap {α : ℝ≥0} (hα : 0 < α)
+    {S : ℝ≥0} (hS : 0 < S) :
     ∃ η₀ : ℝ≥0, 0 < η₀ ∧ ∀ η ≤ η₀, ∀ s ∈ Ioc (0 : ℝ) 1, ∀ (r : ℝ) (F : Eₛ × Eᵤ → Eₛ × Eᵤ)
       (L : Eₛ →L[ℝ] Eₛ) (B : Eᵤ ≃L[ℝ] Eᵤ), ‖L‖ ≤ Real.exp (-(α * s)) →
       Real.exp (α * s) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ →
@@ -229,6 +229,7 @@ theorem exists_boxEstimates_of_approximatesLinearOn_prodMap {α : ℝ} (hα : 0 
       ∃ k' m' ε' : ℝ≥0, k' ≤ 1 ∧ 1 < m' ∧
         m' + ε' * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ ∧ k' * S + ε' ≤ m' * S ∧
         BoxEstimates F r k' ε' B := by
+  replace hα : (0 : ℝ) < α := NNReal.coe_pos.2 hα
   -- On `(0, 1]`, `1 - exp (-α s) ≥ c s` with `c = α exp (-α)`, and `exp (α s) ≥ 1 + α s`.
   set c := α * Real.exp (-α)
   have hc0 : 0 < c := by positivity
@@ -295,8 +296,8 @@ on it with constant `η s`, where now `B` expands `Eₛ`, `exp (α s) ≤ ‖B�
 This is `SymplecticGeometry.exists_boxEstimates_of_approximatesLinearOn_prodMap` for the
 conjugate of `F` by `Prod.swap`: these are the conditions on the time-`s` maps of a reversed flow
 in `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`. -/
-theorem exists_boxEstimates_swap_of_approximatesLinearOn_prodMap {α : ℝ} (hα : 0 < α) {S : ℝ≥0}
-    (hS : 0 < S) :
+theorem exists_boxEstimates_swap_of_approximatesLinearOn_prodMap {α : ℝ≥0} (hα : 0 < α)
+    {S : ℝ≥0} (hS : 0 < S) :
     ∃ η₀ : ℝ≥0, 0 < η₀ ∧ ∀ η ≤ η₀, ∀ s ∈ Ioc (0 : ℝ) 1, ∀ (r : ℝ) (F : Eₛ × Eᵤ → Eₛ × Eᵤ)
       (B : Eₛ ≃L[ℝ] Eₛ) (L : Eᵤ →L[ℝ] Eᵤ), ‖L‖ ≤ Real.exp (-(α * s)) →
       Real.exp (α * s) ≤ ‖(B.symm : Eₛ →L[ℝ] Eₛ)‖₊⁻¹ →

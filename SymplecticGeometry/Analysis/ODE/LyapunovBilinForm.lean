@@ -245,8 +245,8 @@ theorem sigNeg_toQuadraticMap_eq_finrank_stableSubspace (hB : ∀ u v, B u v = B
     sigNeg B.toBilinForm.toQuadraticMap = finrank ℝ A.stableSubspace := by
   obtain ⟨P, hP, hAP, K, α, -, hα, hs, hu⟩ :=
     exists_projection_exponential_bounds_of_le_apply hB hc hcB
-  have hcompl := isCompl_stableSubspace_unstableSubspace_of_exponential_bounds (K := K)
-    (α := α) hα hP hAP hs hu
+  have hcompl := isCompl_stableSubspace_unstableSubspace_of_exponential_bounds hα hP hAP
+    hs hu
   refine QuadraticForm.sigNeg_eq_finrank_of_isCompl_of_negDef _ hcompl ?_ fun v hv ↦ ?_
   · intro ⟨v, hv⟩ hv0
     have hv0' : v ≠ 0 := by simpa using hv0
