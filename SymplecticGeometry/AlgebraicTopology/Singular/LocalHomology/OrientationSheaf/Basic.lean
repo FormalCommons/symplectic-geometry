@@ -1378,8 +1378,9 @@ theorem orientationRelBoundarySheafRestrictIso_hom_app_kRestrict
     (f.halfSpaceModelWithCorners hf) (orientationRelBoundaryKSheaf k M hf)
     (orientationRelBoundaryKSheafPullbackIso k M hf) V L hL
   rw [orientationRelBoundarySheafRestrictIso_def]
-  -- `erw`: the isomorphism is stated on `I.interiorOpens M`, and the factor
-  -- `orientationSheafInteriorRestrictIsoOf` on `⟨I.interior M, _⟩`, which agree only by unfolding
+  -- `erw`: the isomorphism is stated on `(f.halfSpaceModelWithCorners hf).interiorOpens M`, and
+  -- the factor `orientationSheafInteriorRestrictIsoOf` on the open
+  -- `⟨(f.halfSpaceModelWithCorners hf).interior M, _⟩`, which agree only by unfolding
   erw [Iso.trans_hom]
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Functor.mapIso_hom,
     eqToIso.hom] at h ⊢

@@ -113,8 +113,7 @@ theorem isIso_sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf
       (relativeConeHomologyZeroSheafToOrientationSheaf k hE
         (hN.subset_boundary_of_interiorOpens_eq hI) hN)) := by
   have hle : I.interior M ⊆ (𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :=
-    I.coe_interiorOpens (M := M) ▸ SetLike.coe_subset_coe.2
-      ((𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens_of_interiorOpens_eq hI N)
+    (𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens_of_interiorOpens_eq hI N
   -- the unit along `M° → M` is an isomorphism on the stalks at the points of `W`
   have : IsIso (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
       Opens (TopCat.of M)).sheafRestrict.map
