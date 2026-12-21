@@ -46,6 +46,8 @@ commutes with the staircase product (`TauCeti.OrderedSimplicialChain.mapRange_st
 * `IsPseudomanifold.relativeTopCyclesEquivHomology_relativeTopCyclesTensorEquiv_tmul`, in
   `PreAbstractSimplicialComplex`: the product of relative top cycles is the relative staircase
   product in top-degree relative homology.
+* `IsPseudomanifold.homologyπ_relativeStaircaseProdCycles`: the same comparison in the other
+  direction, through the inverse map given by `relativeOrderedSimplicialChainComplexIsoOfEq`.
 
 ## References
 
@@ -115,6 +117,43 @@ theorem IsPseudomanifold.relativeTopCyclesEquivHomology_relativeTopCyclesTensorE
   refine toFinsetFinsupp_injective ?_
   rw [toFinsetFinsupp_staircaseProd, toFinsetFinsupp_map_inclusion, toFinsetFinsupp_map_inclusion,
     toFinsetFinsupp_map_inclusion, hK.toFinsetFinsupp_relativeTopCyclesTensorEquiv_tmul]
+
+/-- **The relative staircase product is the product of relative top cycles in homology.** Under
+the hypotheses of `relativeTopCyclesEquivHomology_relativeTopCyclesTensorEquiv_tmul`, the class
+in degree `k + l` of the relative staircase product of `a` and `b`, for the pair
+`(K.orderedProdLex L, ∂K.orderedProdLex L ⊔ K.orderedProdLex ∂L)`, is the image of the class
+(`relativeTopCyclesEquivHomology`) of `relativeTopCyclesTensorEquiv (z ⊗ₜ w)`, moved to `S` by
+`e`, under the map of relative chain complexes induced by the equality
+`∂(K.orderedProdLex L) = ∂K.orderedProdLex L ⊔ K.orderedProdLex ∂L`. This chain map is
+the `hom` of `relativeOrderedSimplicialChainComplexIsoOfEq`, inverse to the map of that theorem. -/
+theorem IsPseudomanifold.homologyπ_relativeStaircaseProdCycles
+    (hK : K.IsPseudomanifold k) (hL : L.IsPseudomanifold l) (e : ℤ ≃+* S)
+    (hKA : K ≤ A.toPreAbstractSimplicialComplex) (hLB : L ≤ B.toPreAbstractSimplicialComplex)
+    (z : K.relativeTopCycles ℤ k) (w : L.relativeTopCycles ℤ l)
+    {a : (relativeOrderedSimplicialChainComplex A S K (K.pseudomanifoldBoundary k)).cycles k}
+    {b : (relativeOrderedSimplicialChainComplex B S L (L.pseudomanifoldBoundary l)).cycles l}
+    (ha : (relativeOrderedSimplicialChainComplex A S K (K.pseudomanifoldBoundary k)).iCycles k a =
+      relativeTopCyclesToRelativeChain hKA k (K.relativeTopCyclesAddEquiv e k z))
+    (hb : (relativeOrderedSimplicialChainComplex B S L (L.pseudomanifoldBoundary l)).iCycles l b =
+      relativeTopCyclesToRelativeChain hLB l (L.relativeTopCyclesAddEquiv e l w)) :
+    (relativeOrderedSimplicialChainComplex (A.orderedProdLex B) S (K.orderedProdLex L)
+        ((K.pseudomanifoldBoundary k).orderedProdLex L ⊔
+          K.orderedProdLex (L.pseudomanifoldBoundary l))).homologyπ (k + l)
+        (relativeStaircaseProdCycles S K (K.pseudomanifoldBoundary k) L
+          (L.pseudomanifoldBoundary l) k l (k + l) rfl a b) =
+      HomologicalComplex.homologyMap (relativeOrderedSimplicialChainComplexMap S le_rfl
+          (pseudomanifoldBoundary_orderedProdLex hK.isPure hL.isPure).le) (k + l)
+        (relativeTopCyclesEquivHomology ((orderedProdLex_mono hKA hLB).trans_eq
+          AbstractSimplicialComplex.orderedProdLex_toPreAbstractSimplicialComplex.symm)
+          (fun _ hσ ↦ (hK.orderedProdLex hL).isPure.card_le hσ)
+          ((K.orderedProdLex L).relativeTopCyclesAddEquiv e (k + l)
+            (hK.relativeTopCyclesTensorEquiv hL (z ⊗ₜ w)))) := by
+  rw [hK.relativeTopCyclesEquivHomology_relativeTopCyclesTensorEquiv_tmul hL e hKA hLB z w ha hb]
+  have h := pseudomanifoldBoundary_orderedProdLex hK.isPure hL.isPure
+  rw [← relativeOrderedSimplicialChainComplexIsoOfEq_hom S rfl h,
+    ← relativeOrderedSimplicialChainComplexIsoOfEq_inv S rfl h,
+    ← HomologicalComplex.homologyMapIso_hom, ← HomologicalComplex.homologyMapIso_inv,
+    Iso.inv_hom_id_apply]
 
 end PreAbstractSimplicialComplex
 
