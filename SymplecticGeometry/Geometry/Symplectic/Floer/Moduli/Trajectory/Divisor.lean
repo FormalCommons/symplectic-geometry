@@ -22,7 +22,8 @@ A thickening datum of a Floer trajectory carries a divisor `D` of codimension tw
 `[0, ∞)^a × ℝ^(b + 3)` with the divisor `[0, ∞)^(a + 1) × ℝ^b`. This file sets up these models;
 they are pure analysis on `Fin N → ℝ`. It then defines the charts of `D` that are modelled on
 them, the predicate that `D` has such a chart at each of its points, and the two boundaries of
-`D` that the charts single out.
+`D` that the charts single out. A chart at `p` also gives a chart at each point of `D` in its
+source, by translating it and keeping only the constraints of its model that are active there.
 
 The charts live on `X = M × S¹ × ℝⁿ`, which contains `M × S¹ × Δⁿ` and has no boundary when
 `I` has none, where `Δⁿ` is Tau Ceti's `orderPolytope (Fin n)`, which has no structure of a
@@ -63,6 +64,13 @@ so these numbers do not depend on the chart. The bounds are those of
   `extra` coordinate.
 * `SymplecticGeometry.Floer.divisorBoundary I D`: the points of `D` with a chart whose model has
   an `extra` coordinate or a corner coordinate, the boundary of `D` as a manifold with corners.
+* `SymplecticGeometry.Floer.DivisorModel.recenter` and
+  `SymplecticGeometry.Floer.DivisorModel.recenterSet`: the model moved to a point `z`, which keeps
+  the `corners` and `extra` coordinates that vanish at `z`, and the open set near `z` on which the
+  coordinates of `corners` and `extra` that are positive at `z` stay positive.
+* `SymplecticGeometry.Floer.DivisorChart.recenter`: the chart at `p'` obtained from a chart at `p`
+  whose source contains `p' ∈ D`, by translating it by `-φ p'`, restricting it to the preimage of
+  `recenterSet (φ p')` and recentring its model at `φ p'`.
 
 ## Main results
 
@@ -75,6 +83,12 @@ so these numbers do not depend on the chart. The bounds are those of
   divisor set has dimension `N - #divisorCoords`, where
   `#divisorCoords = #corners + 2 + #extra.toFinset` (`card_divisorCoords`).
 * `SymplecticGeometry.Floer.DivisorChart.mem`: a point at which `D` has a chart lies in `D`.
+* `SymplecticGeometry.Floer.DivisorModel.sub_mem_ambientSet_recenter_iff` and
+  `SymplecticGeometry.Floer.DivisorModel.sub_mem_divisorSet_recenter_iff`: on `recenterSet z`, the
+  sets of the model are the translates by `z` of those of the model recentred at `z`.
+* `SymplecticGeometry.Floer.DivisorChart.recenter_model` and
+  `SymplecticGeometry.Floer.DivisorChart.recenter_chart_apply`: the model and the map of a
+  recentred chart.
 * `SymplecticGeometry.Floer.essBoundary_subset_divisorBoundary` and
   `SymplecticGeometry.Floer.divisorBoundary_subset`.
 
@@ -258,6 +272,96 @@ theorem exists_subset_posTangentConeAt_divisorSet :
   exact ⟨fun i hi ↦ (hz i (.inl hi)).ge, hz _ (.inr (.inl rfl)), hz _ (.inr (.inr (.inl rfl))),
     fun c hc ↦ (hz c (.inr (.inr (.inr hc)))).ge⟩
 
+/-! ### Recentring a model at a point -/
+
+/-- The model of a chart recentred at a point `z` of the ambient model: the `corners` coordinates
+and the `extra` coordinate that vanish at `z`, with the same normal coordinates. -/
+noncomputable def recenter (z : Fin N → ℝ) : DivisorModel N where
+  corners := m.corners.filter (z · = 0)
+  extra := m.extra.filter (z · = 0)
+  normal₁ := m.normal₁
+  normal₂ := m.normal₂
+  normal₁_ne_normal₂ := m.normal₁_ne_normal₂
+  normal₁_notMem_corners h := m.normal₁_notMem_corners (Finset.mem_filter.1 h).1
+  normal₂_notMem_corners h := m.normal₂_notMem_corners (Finset.mem_filter.1 h).1
+  extra_notMem_corners c hc h :=
+    m.extra_notMem_corners c (Option.mem_filter_iff.1 hc).1 (Finset.mem_filter.1 h).1
+  extra_ne_normal₁ c hc := m.extra_ne_normal₁ c (Option.mem_filter_iff.1 hc).1
+  extra_ne_normal₂ c hc := m.extra_ne_normal₂ c (Option.mem_filter_iff.1 hc).1
+
+@[simp]
+theorem recenter_corners (z : Fin N → ℝ) :
+    (m.recenter z).corners = m.corners.filter (z · = 0) :=
+  (rfl)
+
+
+@[simp]
+theorem recenter_extra (z : Fin N → ℝ) : (m.recenter z).extra = m.extra.filter (z · = 0) :=
+  (rfl)
+
+
+@[simp]
+theorem recenter_normal₁ (z : Fin N → ℝ) : (m.recenter z).normal₁ = m.normal₁ :=
+  (rfl)
+
+
+@[simp]
+theorem recenter_normal₂ (z : Fin N → ℝ) : (m.recenter z).normal₂ = m.normal₂ :=
+  (rfl)
+
+
+/-- Recentring at `0` changes nothing: every coordinate vanishes there. -/
+@[simp]
+theorem recenter_zero : m.recenter 0 = m := by
+  ext <;> simp
+
+/-- The points at which the `corners` and `extra` coordinates that are positive at `z` are
+positive. For `z` in the ambient model, it is an open neighbourhood of `z` on which the model
+recentred at `z`, translated by `z`, agrees with the model. -/
+def recenterSet (z : Fin N → ℝ) : Set (Fin N → ℝ) :=
+  {y | ∀ i ∈ (m.corners ∪ m.extra.toFinset).filter (0 < z ·), 0 < y i}
+
+variable {m}
+
+theorem mem_recenterSet_iff {z y : Fin N → ℝ} :
+    y ∈ m.recenterSet z ↔ ∀ i, i ∈ m.corners ∨ i ∈ m.extra → 0 < z i → 0 < y i := by
+  simp [recenterSet]
+
+variable (m)
+
+theorem isOpen_recenterSet (z : Fin N → ℝ) : IsOpen (m.recenterSet z) := by
+  simp only [recenterSet, ofPred_forall]
+  exact isOpen_biInter_finset fun i _ ↦ isOpen_lt continuous_const (continuous_apply i)
+
+theorem self_mem_recenterSet (z : Fin N → ℝ) : z ∈ m.recenterSet z :=
+  mem_recenterSet_iff.2 fun _ _ h ↦ h
+
+variable {m}
+
+/-- Near a point `z` of the ambient model, the ambient model is the translate by `z` of the
+ambient model recentred at `z`. -/
+theorem sub_mem_ambientSet_recenter_iff {z y : Fin N → ℝ} (hz : z ∈ m.ambientSet)
+    (hy : y ∈ m.recenterSet z) : y - z ∈ (m.recenter z).ambientSet ↔ y ∈ m.ambientSet := by
+  simp only [mem_ambientSet_iff, recenter_corners, Finset.mem_filter, and_imp, Pi.sub_apply]
+  refine ⟨fun h i hi ↦ ?_, fun h i hi hzi ↦ by simpa [hzi] using h i hi⟩
+  rcases (hz i hi).eq_or_lt with hzi | hzi
+  · simpa [← hzi] using h i hi hzi.symm
+  · exact (mem_recenterSet_iff.1 hy i (.inl hi) hzi).le
+
+/-- Near a point `z` of the divisor model, the divisor model is the translate by `z` of the
+divisor model recentred at `z`. -/
+theorem sub_mem_divisorSet_recenter_iff {z y : Fin N → ℝ} (hz : z ∈ m.divisorSet)
+    (hy : y ∈ m.recenterSet z) : y - z ∈ (m.recenter z).divisorSet ↔ y ∈ m.divisorSet := by
+  obtain ⟨hz, hz₁, hz₂, hzc⟩ := hz
+  simp only [mem_divisorSet_iff (m := m.recenter z), sub_mem_ambientSet_recenter_iff hz hy,
+    recenter_normal₁, recenter_normal₂, recenter_extra, Option.mem_filter_iff, decide_eq_true_eq,
+    and_imp, Pi.sub_apply, hz₁, hz₂, sub_zero, mem_divisorSet_iff]
+  refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
+    ⟨fun h c hc ↦ ?_, fun h c hc hzc ↦ by simpa [hzc] using h c hc⟩
+  rcases (hzc c hc).eq_or_lt with hzc' | hzc'
+  · simpa [← hzc'] using h c hc hzc'.symm
+  · exact (mem_recenterSet_iff.1 hy c (.inr hc) hzc').le
+
 end DivisorModel
 
 /-! ### Charts of a divisor -/
@@ -329,6 +433,129 @@ theorem DivisorChart.mem {D : Set (M × AddCircle (1 : ℝ) × TauCeti.orderPoly
   obtain ⟨_, ⟨hq, q, hqD, rfl⟩, hq0⟩ := h0
   rw [← c.chart_apply] at hq0
   rwa [← simplexIncl_injective M n (c.chart.injOn hq c.mem_source hq0)]
+
+/-- The source of the translate of a chart `e`, restricted to the points that `e` sends into an
+open set `W`: the points of the source of `e` that it sends into `W`. -/
+private theorem source_recenter {X : Type*} [TopologicalSpace X] {N : ℕ}
+    (e : OpenPartialHomeomorph X (Fin N → ℝ)) {W : Set (Fin N → ℝ)} (hW : IsOpen W)
+    (z : Fin N → ℝ) :
+    ((e.symm.restrOpen W hW).symm.transHomeomorph (Homeomorph.subRight z)).source =
+      e.source ∩ e ⁻¹' W := by
+  simp
+
+/-- The image under the translate of a chart `e`, restricted to the points that `e` sends into an
+open set `W`, of the points of its source in a set `S`: the translate of the points of `W` in the
+image under `e` of those of its source in `S`. -/
+private theorem image_recenter_source_inter {X : Type*} [TopologicalSpace X] {N : ℕ}
+    (e : OpenPartialHomeomorph X (Fin N → ℝ)) {W : Set (Fin N → ℝ)} (hW : IsOpen W)
+    (z : Fin N → ℝ) (S : Set X) :
+    (e.symm.restrOpen W hW).symm.transHomeomorph (Homeomorph.subRight z) ''
+        (((e.symm.restrOpen W hW).symm.transHomeomorph (Homeomorph.subRight z)).source ∩ S) =
+      (· - z) '' (e '' (e.source ∩ S) ∩ W) := by
+  rw [source_recenter, OpenPartialHomeomorph.transHomeomorph_apply,
+    OpenPartialHomeomorph.coe_restrOpen_symm, OpenPartialHomeomorph.symm_symm,
+    Homeomorph.coe_subRight, image_comp, inter_right_comm, image_inter_preimage]
+
+/-- The target of the translate of a chart `e`, restricted to the points that `e` sends into an
+open set `W`: the translate of the points of `W` in the target of `e`. -/
+private theorem target_recenter {X : Type*} [TopologicalSpace X] {N : ℕ}
+    (e : OpenPartialHomeomorph X (Fin N → ℝ)) {W : Set (Fin N → ℝ)} (hW : IsOpen W)
+    (z : Fin N → ℝ) :
+    ((e.symm.restrOpen W hW).symm.transHomeomorph (Homeomorph.subRight z)).target =
+      (· - z) '' (e.target ∩ W) := by
+  rw [← OpenPartialHomeomorph.image_source_eq_target, ← inter_univ (PartialEquiv.source _),
+    image_recenter_source_inter, inter_univ, e.image_source_eq_target]
+
+namespace DivisorChart
+
+variable {D : Set (M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n))}
+  {p p' : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)}
+
+theorem chart_apply_mem_ambientSet (c : DivisorChart I D p) {q}
+    (hq : simplexIncl M n q ∈ c.chart.source) : c.chart (simplexIncl M n q) ∈ c.model.ambientSet :=
+  (c.image_source_inter_range.le (mem_image_of_mem _ ⟨hq, mem_range_self q⟩)).2
+
+theorem chart_apply_mem_divisorSet (c : DivisorChart I D p) {q} (hqD : q ∈ D)
+    (hq : simplexIncl M n q ∈ c.chart.source) : c.chart (simplexIncl M n q) ∈ c.model.divisorSet :=
+  (c.image_source_inter_image.le (mem_image_of_mem _ ⟨hq, mem_image_of_mem _ hqD⟩)).2
+
+/-- A chart of `D` at `p` gives a chart of `D` at each point `p'` of `D` in its source: the chart
+translated by `-φ p'`, restricted to the points at which the `corners` and `extra` coordinates
+that are positive at `φ p'` stay positive, with the model recentred at `φ p'`, which keeps the
+`corners` coordinates that vanish at `φ p'`, and the `extra` coordinate if it vanishes there. -/
+noncomputable def recenter (c : DivisorChart I D p) (hp' : p' ∈ D)
+    (h : simplexIncl M n p' ∈ c.chart.source) : DivisorChart I D p' where
+  model := c.model.recenter (c.chart (simplexIncl M n p'))
+  chart := (c.chart.symm.restrOpen _ (c.model.isOpen_recenterSet
+    (c.chart (simplexIncl M n p')))).symm.transHomeomorph
+      (Homeomorph.subRight (c.chart (simplexIncl M n p')))
+  contMDiffOn_chart := by
+    rw [source_recenter, OpenPartialHomeomorph.transHomeomorph_apply,
+      OpenPartialHomeomorph.coe_restrOpen_symm, OpenPartialHomeomorph.symm_symm,
+      Homeomorph.coe_subRight]
+    exact (contDiff_id.sub contDiff_const).contMDiff.comp_contMDiffOn
+      (c.contMDiffOn_chart.mono inter_subset_left)
+  contMDiffOn_chart_symm := by
+    rw [target_recenter, OpenPartialHomeomorph.transHomeomorph_symm_apply,
+      OpenPartialHomeomorph.symm_symm, OpenPartialHomeomorph.coe_restrOpen]
+    refine c.contMDiffOn_chart_symm.comp
+      (contDiff_id.add contDiff_const).contMDiff.contMDiffOn ?_
+    rintro _ ⟨y, ⟨hy, -⟩, rfl⟩
+    simpa using hy
+  mem_source := ⟨h, c.model.self_mem_recenterSet _⟩
+  chart_apply := sub_self _
+  image_source_inter_range := by
+    have hz := c.chart_apply_mem_ambientSet h
+    rw [image_recenter_source_inter, target_recenter, c.image_source_inter_range,
+      ← image_inter_preimage]
+    congr 1
+    ext y
+    simp only [mem_inter_iff, mem_preimage]
+    refine ⟨fun ⟨⟨ht, ha⟩, hW⟩ ↦ ⟨⟨ht, hW⟩, ?_⟩, fun ⟨⟨ht, hW⟩, ha⟩ ↦ ⟨⟨ht, ?_⟩, hW⟩⟩
+    exacts [(DivisorModel.sub_mem_ambientSet_recenter_iff hz hW).2 ha,
+      (DivisorModel.sub_mem_ambientSet_recenter_iff hz hW).1 ha]
+  image_source_inter_image := by
+    have hz := c.chart_apply_mem_divisorSet hp' h
+    rw [image_recenter_source_inter, target_recenter, c.image_source_inter_image,
+      ← image_inter_preimage]
+    congr 1
+    ext y
+    simp only [mem_inter_iff, mem_preimage]
+    refine ⟨fun ⟨⟨ht, ha⟩, hW⟩ ↦ ⟨⟨ht, hW⟩, ?_⟩, fun ⟨⟨ht, hW⟩, ha⟩ ↦ ⟨⟨ht, ?_⟩, hW⟩⟩
+    exacts [(DivisorModel.sub_mem_divisorSet_recenter_iff hz hW).2 ha,
+      (DivisorModel.sub_mem_divisorSet_recenter_iff hz hW).1 ha]
+
+variable (c : DivisorChart I D p) (hp' : p' ∈ D) (h : simplexIncl M n p' ∈ c.chart.source)
+
+/-- The model of the recentred chart is the model recentred at `φ p'`. -/
+@[simp]
+theorem recenter_model :
+    (c.recenter hp' h).model = c.model.recenter (c.chart (simplexIncl M n p')) :=
+  (rfl)
+
+/-- The recentred chart is the chart translated by `-φ p'`. -/
+@[simp]
+theorem recenter_chart_apply (x : M × AddCircle (1 : ℝ) × (Fin n → ℝ)) :
+    (c.recenter hp' h).chart x = c.chart x - c.chart (simplexIncl M n p') :=
+  (rfl)
+
+@[simp]
+theorem recenter_chart_symm_apply (y : Fin (finrank ℝ E + 1 + n) → ℝ) :
+    (c.recenter hp' h).chart.symm y = c.chart.symm (y + c.chart (simplexIncl M n p')) :=
+  (rfl)
+
+theorem recenter_chart_source :
+    (c.recenter hp' h).chart.source =
+      c.chart.source ∩ c.chart ⁻¹' c.model.recenterSet (c.chart (simplexIncl M n p')) :=
+  source_recenter ..
+
+theorem recenter_chart_target :
+    (c.recenter hp' h).chart.target =
+      (· - c.chart (simplexIncl M n p')) ''
+        (c.chart.target ∩ c.model.recenterSet (c.chart (simplexIncl M n p'))) :=
+  target_recenter ..
+
+end DivisorChart
 
 variable (I)
 
