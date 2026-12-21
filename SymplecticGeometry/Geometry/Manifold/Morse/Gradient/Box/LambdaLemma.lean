@@ -87,8 +87,8 @@ Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` such that:
 * for every small `δ > 0` and `s ∈ [-1, 1]`, `Φ s` is, on the box of radius `δ`, the time-`s`
   map `ι ∘ q ∘ φ s ∘ q.symm ∘ ι⁻¹` read through `(x, y) ↦ x + y`;
 * for every small `δ > 0`, every real `t` and every `x` in the box of radius `δ` with `Φ t x`
-  in the box, `φ t` keeps `q.symm (ι⁻¹ (x.1 + x.2))` in the source of `q`, and `Φ t x` is the
-  time-`t` map `ι ∘ q ∘ φ t ∘ q.symm ∘ ι⁻¹` read through `(x, y) ↦ x + y`;
+  in the box, `φ t` keeps `B.read x = q.symm (ι⁻¹ (x.1 + x.2))` in the source of `q`, and
+  `Φ t x` is the time-`t` map `ι ∘ q ∘ φ t ∘ q.symm ∘ ι⁻¹` read through `(x, y) ↦ x + y`;
 * for every `σ > 0` there are a slope bound `L ≥ σ`, constants `k < 1 < m` and `ε`, and `T`, the
   restriction of `ι ∘ exp A ∘ ι⁻¹` to `Eᵤ`, with `m + ε (1 + L) ≤ ‖T⁻¹‖₊⁻¹` and
   `k L + ε ≤ m L`, such that on every small box `Φ` is a semiflow, `(t, x) ↦ Φ t x` is continuous
@@ -113,8 +113,7 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
               (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2)))) ∧
       (∀ᶠ δ in 𝓝[>] 0, ∀ t : ℝ, ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
         Φ t x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ →
-        negGradientFlow g hf t (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
-            ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))) ∈ B.q.source ∧
+        negGradientFlow g hf t (B.read x) ∈ B.q.source ∧
           ((Φ t x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ t x).2 =
             (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf t ∘ B.q.symm)
               (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2)))) ∧

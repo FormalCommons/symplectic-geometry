@@ -110,28 +110,6 @@ namespace NegGradientBoxChart
 
 variable {g} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M} (B : NegGradientBoxChart g hf c)
 
-/-- The continuous linear map `(x, y) ↦ x + y` from `B.stable × B.unstable` to the model space
-`E`, through which the chart `B.q` reads a pair of a stable and an unstable vector at `c`. -/
-noncomputable def addL [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] :
-    B.stable × B.unstable →L[ℝ] E :=
-  (tangentSpaceCastModel 𝓘(ℝ, E) c).toContinuousLinearMap.comp
-    (B.stable.subtypeL.coprod B.unstable.subtypeL)
-
-@[simp]
-theorem addL_apply [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-    (x : B.stable × B.unstable) :
-    B.addL x = tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2) := by
-  simp [addL]
-
-/-- The point of `M` that the box chart `B` reads as `y ∈ B.stable × B.unstable`: the image of
-`B.addL y` under the inverse of the chart `B.q`. -/
-noncomputable def read [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-    (y : B.stable × B.unstable) : M :=
-  B.q.symm (B.addL y)
-
-theorem read_def [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-    (y : B.stable × B.unstable) : B.read y = B.q.symm (B.addL y) := (rfl)
-
 /-- The reading `tangentSpaceCastModel` of the stable subspace of a box chart is the range of its
 projection `P`. -/
 theorem map_stable : B.stable.map (tangentSpaceCastModel 𝓘(ℝ, E) c : _ →ₗ[ℝ] E) =
@@ -220,24 +198,17 @@ theorem eventually_addL_mem_target :
   exact (max_le (mem_closedBall_zero_iff.1 hx.1) (mem_closedBall_zero_iff.1 hx.2)).trans_lt hδ.2
 
 /-- **A `C¹` map read in a box chart is locally Lipschitz.** Let `B` be a box chart at `c` and
-`x₀ ∈ B.stable × B.unstable` a point whose sum lies in the target of the chart `B.q`. If
-`h : M → F` is `C¹` at the point `B.q.symm (x₀.1 + x₀.2)` of `M`, then
-`x ↦ h (B.q.symm (x.1 + x.2))` is Lipschitz on a closed ball of positive radius around `x₀`. -/
-theorem exists_lipschitzOnWith_comp_symm {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {x₀ : B.stable × B.unstable}
-    (hx₀ : tangentSpaceCastModel 𝓘(ℝ, E) c ((x₀.1 : TangentSpace 𝓘(ℝ, E) c) + x₀.2) ∈
-      B.q.target)
-    {h : M → F} (hh : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, F) 1 h
-      (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c ((x₀.1 : TangentSpace 𝓘(ℝ, E) c) + x₀.2)))) :
+`x₀ ∈ B.stable × B.unstable` a point whose sum `B.addL x₀` lies in the target of the chart `B.q`.
+If `h : M → F` is `C¹` at the point `B.read x₀` of `M`, then `x ↦ h (B.read x)` is Lipschitz on a
+closed ball of positive radius around `x₀`. -/
+theorem exists_lipschitzOnWith_comp_symm {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ∃ K : ℝ≥0, ∃ r > 0, LipschitzOnWith K
-      (fun x : B.stable × B.unstable ↦ h (B.q.symm
-        (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))))
-      (closedBall x₀ r) := by
+    ∀ {x₀ : B.stable × B.unstable}, B.addL x₀ ∈ B.q.target →
+      ∀ {h : M → F}, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, F) 1 h (B.read x₀) →
+        ∃ K : ℝ≥0, ∃ r > 0, LipschitzOnWith K (fun x ↦ h (B.read x)) (closedBall x₀ r) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  -- The point of `E` is the continuous linear function `B.addL` of `x`.
-  rw [← addL_apply] at hx₀ hh
-  simp_rw [← addL_apply]
+  intro x₀ hx₀ h hh
+  simp_rw [read_def] at hh ⊢
   -- `h ∘ B.q.symm` is Lipschitz near `B.addL x₀`, and `B.addL` is Lipschitz.
   obtain ⟨K, t, ht, hK⟩ := hh.exists_lipschitzOnWith_comp_symm
     (IsManifold.maximalAtlas_subset_of_le one_le_two B.mem_maximalAtlas) hx₀
@@ -248,32 +219,26 @@ theorem exists_lipschitzOnWith_comp_symm {F : Type*} [NormedAddCommGroup F] [Nor
 
 /-- **The crossing time of a level, read in a box chart, is locally Lipschitz.** Let `B` be a box
 chart at `c` for the negative gradient flow `φ` of `f`, and `x₀ ∈ B.stable × B.unstable` a point
-whose sum lies in the target of the chart `B.q`, such that `B.q.symm (x₀.1 + x₀.2)` is not a
+whose sum `B.addL x₀` lies in the target of the chart `B.q`, such that `B.read x₀` is not a
 critical point of `f` and its orbit meets the level `{f = a}`. Then
-`x ↦ Flow.levelCrossingTime φ f a (B.q.symm (x.1 + x.2))` is Lipschitz on a closed ball of
-positive radius around `x₀`. -/
-theorem exists_lipschitzOnWith_levelCrossingTime {a : ℝ} {x₀ : B.stable × B.unstable}
-    (hx₀ : tangentSpaceCastModel 𝓘(ℝ, E) c ((x₀.1 : TangentSpace 𝓘(ℝ, E) c) + x₀.2) ∈
-      B.q.target)
-    (hxc : B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c ((x₀.1 : TangentSpace 𝓘(ℝ, E) c) + x₀.2)) ∉
-      criticalPoints 𝓘(ℝ, E) f)
-    (hx : ∃ t, f (negGradientFlow g hf t
-      (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c ((x₀.1 : TangentSpace 𝓘(ℝ, E) c) + x₀.2)))) =
-        a) :
+`x ↦ Flow.levelCrossingTime φ f a (B.read x)` is Lipschitz on a closed ball of positive radius
+around `x₀`. -/
+theorem exists_lipschitzOnWith_levelCrossingTime {a : ℝ} :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ∃ K : ℝ≥0, ∃ r > 0, LipschitzOnWith K
-      (fun x : B.stable × B.unstable ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a
-        (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))))
-      (closedBall x₀ r) :=
+    ∀ {x₀ : B.stable × B.unstable}, B.addL x₀ ∈ B.q.target →
+      B.read x₀ ∉ criticalPoints 𝓘(ℝ, E) f → (∃ t, f (negGradientFlow g hf t (B.read x₀)) = a) →
+        ∃ K : ℝ≥0, ∃ r > 0, LipschitzOnWith K
+          (fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a (B.read x))
+          (closedBall x₀ r) := fun hx₀ hxc hx ↦
   B.exists_lipschitzOnWith_comp_symm hx₀
     (contMDiffAt_levelCrossingTime_negGradientFlow g hf le_rfl hf hxc hx)
 
 /-- **The crossing time of a level, read in a box chart, is uniformly Lipschitz near a compact
 set.** Let `K ⊆ B.stable × B.unstable` be compact, such that for every `x ∈ K` the sum
-`x.1 + x.2` (`B.addL x`) lies in the target of the chart `B.q`, and `B.q.symm (x.1 + x.2)` is not
-a critical point of `f` and its orbit meets the level `{f = a}`. Then there are a constant `C` and
-a radius `ρ > 0` such that `x ↦ Flow.levelCrossingTime φ f a (B.q.symm (x.1 + x.2))` is
-`C`-Lipschitz on the closed ball of radius `ρ` around every point of `K`. -/
+`x.1 + x.2` (`B.addL x`) lies in the target of the chart `B.q`, and `B.read x` is not a critical
+point of `f` and its orbit meets the level `{f = a}`. Then there are a constant `C` and a radius
+`ρ > 0` such that `x ↦ Flow.levelCrossingTime φ f a (B.read x)` is `C`-Lipschitz on the closed
+ball of radius `ρ` around every point of `K`. -/
 theorem exists_forall_lipschitzOnWith_levelCrossingTime (a : ℝ) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ K : Set (B.stable × B.unstable), IsCompact K → (∀ x ∈ K, B.addL x ∈ B.q.target) →
@@ -284,12 +249,8 @@ theorem exists_forall_lipschitzOnWith_levelCrossingTime (a : ℝ) :
         (closedBall x₀ ρ) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   intro K hK hKt hKc
-  refine hK.exists_forall_lipschitzOnWith_closedBall fun x hx ↦ ?_
-  have hx₀ := hKt x hx
-  rw [addL_apply] at hx₀
-  simpa only [read_def, addL_apply] using B.exists_lipschitzOnWith_levelCrossingTime hx₀
-    (by simpa only [read_def, addL_apply] using (hKc x hx).1)
-    (by simpa only [read_def, addL_apply] using (hKc x hx).2)
+  exact hK.exists_forall_lipschitzOnWith_closedBall fun x hx ↦
+    B.exists_lipschitzOnWith_levelCrossingTime (hKt x hx) (hKc x hx).1 (hKc x hx).2
 
 end NegGradientBoxChart
 

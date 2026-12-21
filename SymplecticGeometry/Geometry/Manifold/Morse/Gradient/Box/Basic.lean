@@ -61,7 +61,9 @@ The construction has two steps.
   atlas straightening the local stable and unstable sets onto the range and the kernel of `P`;
   with `NegGradientBoxChart.stable` and `NegGradientBoxChart.unstable`, the images of that range
   and kernel in the tangent space at the critical point, which are complements
-  (`NegGradientBoxChart.isCompl_stable_unstable`).
+  (`NegGradientBoxChart.isCompl_stable_unstable`); and `NegGradientBoxChart.read`, the point
+  of `M` that the chart reads as a pair `(x, y)` of `B.stable × B.unstable`, the image of `x + y`
+  (`NegGradientBoxChart.addL`) under the inverse of the chart.
 * `SymplecticGeometry.nonempty_negGradientBoxChart`: a `C³` function has a box chart at each of
   its nondegenerate critical points.
 
@@ -360,6 +362,28 @@ theorem isCompl_stable_unstable : IsCompl B.stable B.unstable := by
   rw [stable_def, unstable_def]
   exact Submodule.isCompl_map (tangentSpaceCastModel 𝓘(ℝ, E) c).symm.toLinearEquiv
     (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P)
+
+/-- The continuous linear map `(x, y) ↦ x + y` from `B.stable × B.unstable` to the model space
+`E`, through which the chart `B.q` reads a pair of a stable and an unstable vector at `c`. -/
+noncomputable def addL [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] :
+    B.stable × B.unstable →L[ℝ] E :=
+  (tangentSpaceCastModel 𝓘(ℝ, E) c).toContinuousLinearMap.comp
+    (B.stable.subtypeL.coprod B.unstable.subtypeL)
+
+@[simp]
+theorem addL_apply [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (x : B.stable × B.unstable) :
+    B.addL x = tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2) := by
+  simp [addL]
+
+/-- The point of `M` that the box chart `B` reads as `y ∈ B.stable × B.unstable`: the image of
+`B.addL y` under the inverse of the chart `B.q`. -/
+noncomputable def read [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (y : B.stable × B.unstable) : M :=
+  B.q.symm (B.addL y)
+
+theorem read_def [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (y : B.stable × B.unstable) : B.read y = B.q.symm (B.addL y) := (rfl)
 
 end NegGradientBoxChart
 
