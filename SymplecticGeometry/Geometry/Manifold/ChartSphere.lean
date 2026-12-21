@@ -10,7 +10,6 @@ public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.Measure
 public import TauCeti.Geometry.Manifold.RegularValue
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.LinearAlgebra.Projection
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
@@ -502,8 +501,7 @@ theorem exists_chartSphereFamily_eq_sup_range_mfderiv_eq_top [FiniteDimensional 
       simp [A]
     have hmap : (ℝ ∙ y₀)ᗮ.map ((L : E →L[ℝ] E).comp A).toLinearMap =
         (ℝ ∙ y₀)ᗮ.map A₀ := by
-      rw [hLA]
-      rfl
+      rw [hLA, LinearMap.coe_toContinuousLinearMap]
     exact (congrArg (T ⊔ ·) (hrange.trans hmap)).trans hcompl.sup_eq_top
 
 /-! ### Generic spheres of the family -/
