@@ -39,7 +39,7 @@ and `A` are continuous and `B` is differentiable at `x`.
   vanishes at a common zero of `A` and `B`.
 * `SymplecticGeometry.fderiv_fderiv_bilin_apply_of_eq_zero`: the second derivative of
   `y ↦ c y (A y) (B y)` at a common zero of `A` and `B`.
-* `SymplecticGeometry.hasDerivAt_linearMap_apply`: the product rule for a family `L t` of linear
+* `HasDerivAt.linearMap_apply`: the product rule for a family `L t` of linear
   maps on a finite-dimensional space applied to a differentiable family `e t` of vectors: the
   derivative at `x` is `L x e' + L' (e x)`, where `e'` is the derivative of `e` and `L'` that of
   `L` on each vector. Tau Ceti's `TauCeti.differentiableAt_clm_apply` makes the family of maps
@@ -136,7 +136,7 @@ family of vectors.** Let `L t` be linear maps on a finite-dimensional space such
 `t ↦ L t f` has derivative `L' f` at `x` for every vector `f`, and let `e` have derivative `e'`
 at `x`. Then `t ↦ L t (e t)` has derivative `L x e' + L' (e x)` at `x`. The map `L'` need not
 be given as a linear map: its linearity follows from the hypothesis. -/
-theorem hasDerivAt_linearMap_apply [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
+theorem _root_.HasDerivAt.linearMap_apply [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
     {L : 𝕜 → E →ₗ[𝕜] G} {L' : E → G} {e : 𝕜 → E} {e' : E} {x : 𝕜}
     (hL : ∀ f, HasDerivAt (fun t ↦ L t f) (L' f) x) (he : HasDerivAt e e' x) :
     HasDerivAt (fun t ↦ L t (e t)) (L x e' + L' (e x)) x := by

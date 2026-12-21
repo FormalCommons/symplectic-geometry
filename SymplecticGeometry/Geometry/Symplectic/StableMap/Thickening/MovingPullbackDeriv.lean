@@ -43,7 +43,7 @@ the one in `y` is `Datum.pullbackIsoDeriv` by its definition, and both chart rea
 differentiable (`SymplecticGeometry.StableMap.differentiableAt_sectionInChart_of_eventuallyEq`).
 For a family `e t`, both terms are linear in the vector and agree at `t = 0`
 (`ThickenedMap.movingPullback_u`). The product rule for a path of linear maps on the
-finite-dimensional obstruction space (`SymplecticGeometry.hasDerivAt_linearMap_apply`) reduces the
+finite-dimensional obstruction space (`HasDerivAt.linearMap_apply`) reduces the
 derivative to the one at the fixed vector `e 0`. This is the motion of the extra marks to first
 order in Pardon's definition of the regular locus ([Pardon2016], §9.1 and Definition 9.2.5).
 
@@ -351,10 +351,10 @@ theorem hasDerivAt_sectionInChart_movingPullback (hu : IsSmoothFamily I u) (h0 :
       ((sectionInChart_def _ _ _ _ _).symm.trans (congrFun (hLf (e t)) t).symm)
   have hc (f : α.val.E) := sectionDeriv_movingPullback_const (w := w) hu h0 f z
   -- The product rule for a path of linear maps on the finite-dimensional obstruction space.
-  have hm := hasDerivAt_linearMap_apply (L' := fun f ↦ deriv (fun t ↦ Lm t f) 0)
-    (fun f ↦ (hLm f ▸ (hc f).1).hasDerivAt) he.hasDerivAt
-  have hf := hasDerivAt_linearMap_apply (L' := fun f ↦ deriv (fun t ↦ Lf t f) 0)
-    (fun f ↦ (hLf f ▸ (hc f).2.1).hasDerivAt) he.hasDerivAt
+  have hm := he.hasDerivAt.linearMap_apply (L' := fun f ↦ deriv (fun t ↦ Lm t f) 0)
+    (fun f ↦ (hLm f ▸ (hc f).1).hasDerivAt)
+  have hf := he.hasDerivAt.linearMap_apply (L' := fun f ↦ deriv (fun t ↦ Lf t f) 0)
+    (fun f ↦ (hLf f ▸ (hc f).2.1).hasDerivAt)
   -- At `t = 0` the moving term is the frozen one.
   have hL0 : Lm 0 = Lf 0 := by
     have hmu (f : α.val.E) : x.movingPullback w α f (u 0) = α.val.pullback f (x.φ α) (u 0) := by
