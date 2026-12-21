@@ -502,8 +502,8 @@ need `Stratum/AtlasIndex.lean` of *Flow category diagrams*, are in
     times the circle, satisfies `IsDivisorModel`, and its essential
     boundary is the set of `p` with `p.1 = 0`; it has points of both
     kinds. Its charts pair the coordinates of `ℝ × ℝ × ℝ` with a chart of
-    `AddCircle (1 : ℝ)` from Tau Ceti's atlas, read through
-    `AddCircle.coe_apply_of_mem_atlas`. The product
+    `AddCircle (1 : ℝ)` from Tau Ceti's atlas, smooth by
+    `contMDiffOn_chart` and `contMDiffOn_chart_symm`. The product
     $D_0\times S^1\times\Delta^n$ for a codimension-two
     submanifold $D_0$ of $M$ is not built: it needs charts of $M$ adapted
     to $D_0$ and charts of the simplex at its faces, which nothing else
