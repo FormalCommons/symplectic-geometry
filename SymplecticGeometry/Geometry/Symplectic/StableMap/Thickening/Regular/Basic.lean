@@ -54,8 +54,8 @@ Near each point the perturbation is the restriction of a smooth section of `Hom(
 differential of the lift along `w.iso y`, which is smooth in `(y, z)` in tangent coordinates
 (`CurveChart.Unfolding.contMDiffAt_prod_inTangentCoordinates_mfderiv_normalizationLift_iso`);
 such a composite is smooth by
-`TauCeti.DomainDependentHomSection.contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp`,
-applied with the fixed point `0` of `ℂ` as source, where the tangent coordinates are trivial.
+`TauCeti.DomainDependentHomSection.contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp`
+applied with the moving source point `z`.
 The perturbations are those of [Pardon2016], Definitions 9.2.1 and 9.2.3: smooth sections over
 the universal curve times `M`.
 The proof follows the one in the target point alone,
@@ -226,24 +226,14 @@ theorem contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp
   set D₀ := fun p : w.U × (Σ i, (α.chart.fibre b).X i) × M ↦
     mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ))
       (fun z' ↦ α.chart.normalizationLift (w.base p.1) ((w.iso p.1).toIso z')) p.2.1
-  set D : ∀ p : w.U × (Σ i, (α.chart.fibre b).X i) × M,
-      ℂ →L[ℝ] TangentSpace (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) (L p) := fun p ↦
-    ContinuousLinearMap.comp (M₂ := ℂ) (D₀ p) (Tz.symmL ℝ p.2.1)
-  -- In tangent coordinates at the point `0` of the model `ℂ`, the source side is trivial, so
-  -- the reading of `D` is that of the differential, in the coordinates at `z₀`.
+  -- The differential of the lift, in tangent coordinates at `z₀` and at `L p₀`.
   have hD : ContMDiffAt (IU.prod (𝓘(ℝ, ℂ).prod I))
       𝓘(ℝ, ℂ →L[ℝ] CurveChartModel g n α.r × ℂ) ∞
       (inTangentCoordinates 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ))
-        (fun _ ↦ (0 : ℂ)) L D p₀) p₀ := by
-    refine ((w.contMDiffAt_prod_inTangentCoordinates_mfderiv_normalizationLift_iso hz y₀).comp
-      p₀ hπ).congr_of_eventuallyEq (Filter.Eventually.of_forall fun p ↦ ?_)
-    simp only [inTangentCoordinates, ContinuousLinearMap.inCoordinates, D, D₀, L, p₀,
-      TangentBundle.symmL_model_space, Function.comp_apply, ContinuousLinearMap.one_def]
-    -- `ContinuousLinearMap.comp_id` does not remove the identity left in the goal: it is typed
-    -- on the tangent space at `0`, which is `ℂ` only by definition.
-    rfl
+        (fun p ↦ p.2.1) L D₀ p₀) p₀ :=
+    (w.contMDiffAt_prod_inTangentCoordinates_mfderiv_normalizationLift_iso hz y₀).comp p₀ hπ
   have hR := DomainDependentHomSection.contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp A
-    (IQ := 𝓘(ℝ, ℂ)) (z := (0 : ℂ)) (b := fun p ↦ (L p, p.2.2)) (D := D)
+    (IQ := 𝓘(ℝ, ℂ)) (zf := fun p ↦ p.2.1) (b := fun p ↦ (L p, p.2.2)) (D := D₀)
     (hL.prodMk contMDiffAt_snd.snd) hD hq₁
   have hflag : ∀ᶠ p : w.U × (Σ i, (α.chart.fibre b).X i) × M in 𝓝 p₀,
       p.2.1 ∉ flagPointSet (α.chart.fibre b).data :=
