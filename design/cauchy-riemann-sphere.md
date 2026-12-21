@@ -260,9 +260,14 @@ These settle the points of *The design file decides* of part 45.
    holomorphic $h$. The isothermal chart is orientation preserving because
    $\sigma$ tames both $J$ and $i$, and the rescaled frame keeps the complex
    orientation. So the Euler number of $L$ is the sum of the orders of the
-   zeros of $s$, each at least one. Applied to `OnePoint.identitySection`
-   for $J=i$, which has one simple zero, the same theorem gives Euler
-   number one. Hence $s$ has exactly one zero, of order one.
+   zeros of $s$, each at least one. The Euler number of $L$ is its first
+   Chern number $1$, Tau Ceti's
+   `OnePoint.evalFundamentalClass_firstChernClass_twistCore` at $k=1$, read
+   as the Euler class through `firstChernClass_eq_lineFirstChernClass`,
+   `lineFirstChernClass_def` and `complexEulerClass_def`, with the
+   orientations matched by
+   `complexManifoldHomologicalOrientation_eq_complexHomologicalOrientation`.
+   Hence $s$ has exactly one zero, of order one.
 8. **Index, dimension and surjectivity.** At every order $k$,
    $\mathcal D_i$ is onto: its range is closed (Decision 5) and contains the
    smooth $(0,1)$-forms (`Standard.lean`), which are dense. Its kernel is
