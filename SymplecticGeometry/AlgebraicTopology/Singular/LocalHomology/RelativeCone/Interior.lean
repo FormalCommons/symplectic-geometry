@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorStalk
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
@@ -615,25 +616,25 @@ theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_kRestrict
 /-- **The comparison map at a point of the interior.** Let `x` be a point of the interior `M°` and
 `s` a section of `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN` over an open `U ∋ x`. The
 germ at `x` of the image of `s` under the comparison map
-`relativeConeHomologyZeroSheafToOrientationSheaf`, read in `H_(n+1)(M°, M° ∖ x)`
-(`orientationSheafInteriorStalkIso`) and sent to `H_(n+1)(M, M ∖ x)` by the map that the
-inclusion `M° → M` induces, is the germ of `s` at `x`, read in the cohomology in degree `0` of the
-cone at `{x}` (`relativeConeHomologyZeroSheafStalkIso`), which is `H_(n+1)(M, M ∖ x)` since `{x}`
-misses `N` (`relativeConeHomologyZeroIsoOfDisjoint`). -/
+`relativeConeHomologyZeroSheafToOrientationSheaf`, read in `H_(n+1)(M, M ∖ x)` through
+`orientationSheafStalkIsoOfMemInterior` (the stalk iso to `H_(n+1)(M°, M° ∖ x)` followed by the
+map that the inclusion `M° → M` induces), is the germ of `s` at `x`, read in the cohomology in
+degree `0` of the cone at `{x}` (`relativeConeHomologyZeroSheafStalkIso`), which is
+`H_(n+1)(M, M ∖ x)` since `{x}` misses `N` (`relativeConeHomologyZeroIsoOfDisjoint`). -/
 theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_comp_germ
     (hE : Module.finrank ℝ E = n + 1) (hNI : N ⊆ I.boundary M)
     (hN : IsTameBoundarySubset n N) (U : Opens M) (x : I.interior M) (hx : x.val ∈ U) :
     (relativeConeHomologyZeroSheafToOrientationSheaf k hE hNI hN).hom.app (op U) ≫
         (orientationSheaf k M I).presheaf.germ U x.val hx ≫
-        (orientationSheafInteriorStalkIso k M I x).hom ≫
-        eqToHom (by rw [hE]) ≫
-        localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
-          (S := {x}) (T := {x.val}) (Subtype.val_injective.preimage_singleton x).subset
-          (n + 1) =
+        (orientationSheafStalkIsoOfMemInterior k M I x).hom ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set M)) hE) =
       (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN).presheaf.germ U x.val hx ≫
         (relativeConeHomologyZeroSheafStalkIso (ModuleCat.of k k) hN x.val).hom ≫
         (relativeConeHomologyZeroIsoOfDisjoint (ModuleCat.of k k) n
           (disjoint_singleton_interior hNI x)).hom := by
+  -- move the degree cast before the map of local homology that the inclusion `M° → M` induces
+  refine (whisker_eq _ (whisker_eq _
+    (orientationSheafStalkIsoOfMemInterior_hom_comp_eqToHom k M I x hE))).trans ?_
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
   have hL : ∀ y ∈ ({x} : Compacts (I.interiorOpens M : Opens (TopCat.of M))), (y : M) ∈ U := by
     rintro _ rfl

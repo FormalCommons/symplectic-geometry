@@ -73,6 +73,22 @@ theorem orientationSheafStalkIsoOfMemInterior_hom (x : I.interior M) :
   rw [orientationSheafStalkIsoOfMemInterior, Iso.trans_hom,
     localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal]
 
+/-- `orientationSheafStalkIsoOfMemInterior_hom` in a degree `d` equal to `dim E`: the forward
+map of `orientationSheafStalkIsoOfMemInterior`, followed by the identification of degree `dim E`
+with `d`, is that of `orientationSheafInteriorStalkIso`, followed by the identification of degrees
+and the map of local homology in degree `d` induced by the inclusion `M° → M`. -/
+theorem orientationSheafStalkIsoOfMemInterior_hom_comp_eqToHom (x : I.interior M) {d : ℕ}
+    (h : finrank ℝ E = d) :
+    (orientationSheafStalkIsoOfMemInterior k M I x).hom ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set M)) h) =
+      (orientationSheafInteriorStalkIso k M I x).hom ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x} : Set (I.interior M))) h) ≫
+        localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
+          (S := {x}) (T := {x.val}) (Subtype.val_injective.preimage_singleton x).subset d := by
+  subst h
+  simp only [eqToHom_refl, Category.comp_id, Category.id_comp,
+    orientationSheafStalkIsoOfMemInterior_hom]
+
 /-- **`orientationSheafStalkIsoOfMemInterior` on germs.** For a section `s` of the orientation
 sheaf of `M` over an open `U` containing the interior point `x`, the image of its germ at `x` in
 `Hₙ(M, M ∖ {x}; k)` is the image, under the map of local homology induced by the inclusion
