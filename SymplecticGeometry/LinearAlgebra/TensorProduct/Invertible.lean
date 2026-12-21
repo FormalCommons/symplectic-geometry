@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Module.FinitePresentation
 public import Mathlib.RingTheory.PicardGroup
 
 /-!
@@ -30,6 +31,10 @@ as linear maps `R → N`, that is, elements of `N`. More generally, a linear equ
   `m ↦ e⁻¹ (m ⊗ n)`.
 * `Module.Invertible.apply_linearMapEquivOfEquivTensor`: a linear map `f : M → P` satisfies
   `e (f m) = m ⊗ n` for the element `n` that corresponds to it.
+
+## Main instances
+
+* An invertible module over a commutative ring is finitely presented.
 -/
 
 public section
@@ -62,6 +67,13 @@ theorem apply_linearMapEquivOfEquivTensor (e : P ≃ₗ[R] M ⊗[R] N) (f : M �
     e (f m) = m ⊗ₜ linearMapEquivOfEquivTensor e f := by
   conv_lhs => rw [← (linearMapEquivOfEquivTensor e).symm_apply_apply f]
   rw [linearMapEquivOfEquivTensor_symm_apply, LinearEquiv.apply_symm_apply]
+
+/-- An invertible module over a commutative ring is finitely presented, being finitely generated
+and projective. Mathlib does not make `Module.finitePresentation_of_projective` an instance, so
+this case is one here. -/
+instance {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module.Invertible R M] :
+    Module.FinitePresentation R M :=
+  Module.finitePresentation_of_projective _ _
 
 end Module.Invertible
 

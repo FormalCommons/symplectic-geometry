@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Map
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 import SymplecticGeometry.Topology.ContinuousMap.Basic
 
@@ -71,8 +72,7 @@ theorem coe_polyhedronMap_apply (h : P.map f ≤ P') (x : realizationPolyhedron 
 /-- For `P ≤ Q`, the map of polyhedra of the identity of `K` is the inclusion of the polyhedron of
 `P` into that of `Q`. -/
 theorem polyhedronMap_id [DecidableEq ι] {Q : PreAbstractSimplicialComplex ι} (h : P ≤ Q) :
-    (SimplicialMap.id K.toPreAbstractSimplicialComplex).polyhedronMap
-        (by rwa [coe_id, PreAbstractSimplicialComplex.map_id]) =
+    (SimplicialMap.id K.toPreAbstractSimplicialComplex).polyhedronMap (map_id_le _ h) =
       ContinuousMap.inclusion (s := realizationPolyhedron K P)
         (t := realizationPolyhedron K Q)
         (realizationPolyhedron_mono h) := by
@@ -85,7 +85,8 @@ composite of the maps of polyhedra of `f` and `g`. -/
 theorem polyhedronMap_comp {μ : Type*} [DecidableEq μ] {K'' : AbstractSimplicialComplex μ}
     {P'' : PreAbstractSimplicialComplex μ}
     (g : SimplicialMap K'.toPreAbstractSimplicialComplex K''.toPreAbstractSimplicialComplex)
-    (hf : P.map f ≤ P') (hg : P'.map g ≤ P'') (hgf : P.map (g.comp f) ≤ P'') :
+    (hf : P.map f ≤ P') (hg : P'.map g ≤ P'')
+    (hgf : P.map (g.comp f) ≤ P'' := map_comp_le hf hg) :
     (g.comp f).polyhedronMap hgf = (g.polyhedronMap hg).comp (f.polyhedronMap hf) := by
   ext x : 2
   rw [coe_polyhedronMap_apply, realizationMap_comp, ContinuousMap.comp_apply,
