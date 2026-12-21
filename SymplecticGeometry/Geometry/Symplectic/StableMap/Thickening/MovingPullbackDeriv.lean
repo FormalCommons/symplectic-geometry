@@ -42,7 +42,9 @@ is `G` at the centre of the unfolding (`ThickenedMap.pullback_eq_comp_iso_center
 two partial derivatives (`SymplecticGeometry.StableMap.sectionDeriv_eq_sectionDeriv_add_mfderiv`);
 the one in `y` is `Datum.pullbackIsoDeriv` by its definition. The general lemma
 `SymplecticGeometry.StableMap.differentiableAt_sectionInChart_of_eventuallyEq` gives that both
-chart readings are differentiable. For a family `e t`, both terms are linear in the vector and
+chart readings are differentiable; its proof is the first step of the proof of
+`SymplecticGeometry.StableMap.sectionDeriv_eq_sectionDeriv_add_mfderiv`, the reading of such a
+family in the trivialization at `u 0 z`. For a family `e t`, both terms are linear in the vector and
 agree at `t = 0` (`ThickenedMap.movingPullback_u`), so the product rule on the finite-dimensional
 obstruction space (`SymplecticGeometry.hasDerivAt_linearMap_apply`) reduces the derivative to the
 one at the fixed vector `e 0`. This is the motion of the extra marks to first order in Pardon's
@@ -97,6 +99,7 @@ theorem differentiableAt_sectionInChart_of_eventuallyEq
     ?_
   filter_upwards [hsrc, hs] with t ht hst
   rw [sectionInChart_def, hst, ← TangentBundle.continuousLinearMapAt_trivializationAt ht]
+  -- `TangentBundle.continuousLinearMapAt_trivializationAt` leaves the same composite.
   rfl
 
 end Parameter
@@ -172,6 +175,7 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
         (fun t ↦ x.markDirection α (fun k ↦ u t ((x.marking α).point (.inr k))) ∘
           (x.φ α).perm.symm) 0 1 := by
     rw [← TauCeti.Manifold.mfderiv_subtype_val_comp_apply, hYd.mfderiv]
+    -- The tangent spaces at `(Subtype.val ∘ y) 0` and at `Y 0` are the same space.
     rfl
   -- The moving term through the unfolding at a position `p` and a target point `q`.
   let G : (w α).U → ∀ q : M, ℂ →L[ℝ] TangentSpace I q := fun p q ↦
@@ -200,6 +204,7 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
       have hG0 : G p.1 p.2 = 0 := by
         refine ContinuousLinearMap.ext fun v ↦ ?_
         simp only [G, h', map_zero]
+        -- The zero map into `T_q M` is the zero map into `F`.
         rfl
       simp only [hG0, ContinuousLinearMap.comp_zero]
     have h := (Jfam x.p).contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_comp
@@ -209,6 +214,7 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z :
           TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (x.φ α z)))
       (fun _ hp ↦ by simpa using hp.2)
+      -- The reading of the pullback after `dφ` is the reading of the pullback, after `dφ`.
       (((α.val.contMDiffOn_continuousLinearMapAt_comp_pullback_iso f (w α) hz (u 0 z)).clm_comp
         (contMDiffOn_const (M' := ℂ →L[ℝ] ℂ) (c := mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z))).congr
           fun p _ ↦ by ext v; rfl)
@@ -225,6 +231,7 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
     have hyt' : y t = ⟨_, mapPosition_followedMarks_mem ht⟩ :=
       Subtype.ext (hyt.trans (congrArg (x.φ α).mapPosition (hft ht).symm))
     rw [hyt', x.movingPullback_eq_comp_of_followsMarks w α f ht z]
+    -- The two sides are the body of `G` at `y t`.
     rfl
   have hs₀ : ∀ᶠ t in 𝓝 0, (fun t z ↦ LinearMap.toContinuousLinearMap (complexAntilinearPart
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
@@ -234,6 +241,7 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
     .of_forall fun t ↦ by
       rw [hy0]
       simp only [x.pullback_eq_comp_iso_center w α f (u t) z]
+      -- The two sides are the body of `G` at the centre.
       rfl
   refine ⟨differentiableAt_sectionInChart_of_eventuallyEq G hG hy hu' hs,
     differentiableAt_sectionInChart_of_eventuallyEq (y := fun _ ↦ y 0)
@@ -261,6 +269,7 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
   have hGΛ : (fun p ↦ G p (u 0 z)) = fun p : (w α).U ↦ Λ (LinearMap.toContinuousLinearMap
       (α.val.pullback f ((w α).iso p) (fun _ ↦ u 0 z) (x.φ α z) :
         ℂ →ₗ[ℝ] TangentSpace I (u 0 z))) :=
+    -- `G p (u 0 z)` is `Λ` of the pullback, by the definitions of `G` and `Λ`.
     rfl
   -- The derivative in the position, at a point `c'` that is the centre; stated for every such
   -- point, since `y 0` enters the types of the differentials.
@@ -276,6 +285,7 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
       (congrArg Λ (congrArg (fun L ↦ L v) (Datum.pullbackIsoDeriv_def ..).symm))
   refine congrArg _ ((key _ hy0 _).trans ((congrArg
     (fun v ↦ Λ (α.val.pullbackIsoDeriv f (w α) (x.φ α z) (u 0 z) v)) hyv).trans ?_))
+  -- `Λ` is the antilinear part after the differential of `x.φ α`, by its definition.
   rfl
 
 /-- **The moving term of a datum along a smooth family, read in a chart, has a derivative.** Let
@@ -347,6 +357,7 @@ theorem hasDerivAt_sectionInChart_movingPullback (hu : IsSmoothFamily I u) (h0 :
           z.2).toLinearMap
         ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
         (x.movingPullback w α f (u t) z))) z :=
+    -- `Lm t f` is this reading by the definition of `Lm`.
     rfl
   have hLf (f : α.val.E) : (fun t ↦ Lf t f) = sectionInChart (u 0 z) u
       (fun t z ↦ LinearMap.toContinuousLinearMap (complexAntilinearPart
@@ -354,6 +365,7 @@ theorem hasDerivAt_sectionInChart_movingPullback (hu : IsSmoothFamily I u) (h0 :
           z.2).toLinearMap
         ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
         (α.val.pullback f (x.φ α) (u t) z))) z :=
+    -- `Lf t f` is this reading by the definition of `Lf`.
     rfl
   -- The readings along `e` are those linear maps applied to `e t`.
   have hreadm : sectionInChart (u 0 z) u (fun t z ↦ LinearMap.toContinuousLinearMap

@@ -68,7 +68,11 @@ moving term follows them, for unfoldings `w α` of the charts at the points `x.b
   unfolding at `x.φ α z`, for the constant map with value `u z`, composed with the differential
   of `x.φ α` (`SymplecticGeometry.StableMap.ThickenedMap.movingPullback_eq_comp_of_followsMarks`,
   and `movingPullback_apply_of_followsMarks` on a tangent vector), by the pullback along a
-  composite (`SymplecticGeometry.StableMap.Datum.pullback_trans`).
+  composite (`SymplecticGeometry.StableMap.Datum.pullback_trans`). The same holds for the
+  pullback along `movingIso` of any map (`ThickenedMap.pullback_movingIso_apply`), and so the
+  frozen pullback along `x.φ α` is, for every map, the pullback along the arrow of the unfolding
+  at the present position of the marks, after the differential of `x.φ α`
+  (`ThickenedMap.pullback_eq_comp_iso_center`).
 
 The moving term is a plain function of the map, not a perturbation term: it has the meaning of
 Pardon's term only near `x.u`. Near `x.u` the marks can be followed: along a smooth family `u`
@@ -809,6 +813,8 @@ theorem pullback_eq_comp_iso_center (e : α.val.E) (u : (Σ i, x.curve.X i) → 
       (AuxiliaryIso.mapPosition_point_comp_inr _))
   ext v
   rw [← x.pullback_movingIso_followsMarks_u w α e u]
+  -- The right side is the composite applied to `v` (`LinearMap.comp_apply`); `rw` cannot move
+  -- the position `hc` inside the arrow, whose type depends on it, so `congrArg` does.
   exact (pullback_movingIso_apply e (x.followsMarks_u w α) u z v).trans
     (congrArg (fun y : (w α).U ↦ α.val.pullback e ((w α).iso y) (fun _ ↦ u z) (x.φ α z)
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z v)) hc)
