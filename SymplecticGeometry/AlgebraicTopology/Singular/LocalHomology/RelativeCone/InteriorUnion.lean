@@ -32,7 +32,7 @@ its restriction to `W` in this way). At a point `p` of `W`, every open neighbour
 `p` contains one, `V`, on which the restriction `𝒢(V) ⟶ 𝒢(V ⊓ M°)` is an isomorphism
 (`SymplecticGeometry.exists_isIso_relativeConeHomologyZeroSheaf_map_inf_interiorOpens`: a small
 open half-ball when `p` lies on the boundary). So the unit is an isomorphism on the stalk at `p`
-(`TopologicalSpace.Opens.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app`),
+(`IsOpen.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app`),
 hence its restriction to `W` is an isomorphism of sheaves
 (`TopologicalSpace.Opens.isIso_sheafRestrict_map_of_isIso_stalkFunctor_map`), and so is that of
 the comparison map.
@@ -114,24 +114,18 @@ theorem isIso_sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf
         (hN.subset_boundary_of_interiorOpens_eq hI) hN)) := by
   have hle := (𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens_of_interiorOpens_eq hI N
   -- the unit along `M° → M` is an isomorphism on the stalks at the points of `W`
-  have h0 : IsIso (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
-      Opens (TopCat.of M)).sheafRestrict.map
-      ((Opens.sheafRestrictPushforwardAdjunction (X := TopCat.of M)
-        (I.interiorOpens M) _).unit.app
-          (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN))) :=
-    Opens.isIso_sheafRestrict_map_of_isIso_stalkFunctor_map _ _ fun _ hx ↦
-      Opens.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app _ _ fun W hxW ↦
-        hI ▸ exists_isIso_relativeConeHomologyZeroSheaf_map_inf_interiorOpens _ hN hx W hxW
   have : IsIso (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
       Opens (TopCat.of M)).sheafRestrict.map
       (((I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardAdjunction
         (X := TopCat.of M) _).unit.app
-          (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN))) := by
-    rw [IsOpen.sheafRestrictPushforwardAdjunction_def]
-    -- `unfold`: `h0` and the goal differ in `I.interiorOpens M` against its body, and
-    -- `exact` alone does not find that by unfolding it
-    unfold ModelWithCorners.interiorOpens at h0
-    exact h0
+          (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN))) :=
+    Opens.isIso_sheafRestrict_map_of_isIso_stalkFunctor_map _ _ fun _ hx ↦
+      IsOpen.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app _ _ fun W hxW ↦ by
+        -- the hypothesis of the unit lemma is stated for the open `⟨I.interior M, _⟩`
+        have e : I.interiorOpens M = ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩ :=
+          Opens.ext I.coe_interiorOpens
+        exact e ▸ hI ▸
+          exists_isIso_relativeConeHomologyZeroSheaf_map_inf_interiorOpens _ hN hx W hxW
   have : IsIso (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
       Opens (TopCat.of M)).sheafRestrict.map
         (relativeConeHomologyZeroSheafToOrientationSheaf k hE
