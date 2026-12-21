@@ -9,6 +9,7 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Basic
 public import Mathlib.AlgebraicTopology.SimplicialSet.TopAdj
 public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Basic
+import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
 import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Realization
 import TauCeti.AlgebraicTopology.SimplicialSet.TopAdj
 
@@ -29,9 +30,9 @@ singular chain complex of `|K|` with coefficients in `R`, in the form
 Ceti's relative singular chains are built. That it commutes with the differentials is the face
 formula above, compared with the ordered boundary `TauCeti.OrderedSimplicialChain.boundary_single`.
 
-The construction of the affine map follows that of the private `TauCeti.chainSimplex` of Tau
-Ceti's `TauCeti.AlgebraicTopology.SimplicialSet.Realization.OrderComplex`, which does the same for
-chains of a poset in its order complex.
+The affine map is the composite of two homeomorphisms of Tau Ceti: the standard simplex with the
+realization of the full complex on `Fin (n + 1)` (`realizationTopHomeomorphStdSimplex`), and that
+realization with the closed simplex of the cell (`realizationTopHomeomorphFace`).
 
 ## Main definitions and results
 
@@ -68,34 +69,25 @@ variable {ι : Type u} [LinearOrder ι] {K : AbstractSimplicialComplex ι} {n : 
 /-- The affine map of the standard `n`-simplex onto the closed simplex of an `n`-cell `c` of `K`
 in the realization `|K|`: barycentric weights `w` go to the point with weight `w i` at the `i`-th
 vertex `c.vertexEmbedding i` of `c`. -/
-def affineSimplexMap (c : RealizationCell K n) : C(StdSimplex ℝ (Fin (n + 1)), Realization K) where
-  toFun w := faceInclusion K c.val ⟨(w.map c.vertexEmbedding).weights, by
-    simp only [Finset.coe_image, mem_standardSimplex_iff]
-    refine ⟨(w.map c.vertexEmbedding).nonneg, (w.map c.vertexEmbedding).total, ?_⟩
-    rw [StdSimplex.weights_map]
-    refine Finsupp.mapDomain_support.trans ?_
-    rw [Finset.image_subset_iff]
-    exact fun i _ ↦ c.vertexEmbedding_mem i⟩
-  continuous_toFun := by
-    classical
-    let g : Fin (n + 1) → c.val.val := fun i ↦ ⟨c.vertexEmbedding i, c.vertexEmbedding_mem i⟩
-    convert (continuous_faceInclusion K c.val).comp
-      ((Finset.standardSimplexHomeomorph _).symm.continuous.comp
-        (StdSimplex.continuous_map ℝ g)) using 1
-    funext w
-    apply Subtype.ext
-    simp [faceInclusion_val, Finset.standardSimplexHomeomorph_symm_val, StdSimplex.weights_map,
-      ← Finsupp.mapDomain_comp, g]
+def affineSimplexMap (c : RealizationCell K n) : C(StdSimplex ℝ (Fin (n + 1)), Realization K) :=
+  (ContinuousMap.mk Subtype.val continuous_subtypeVal).comp
+    ((realizationTopHomeomorphFace K c.vertexEmbedding (by simp)).toContinuousMap.comp
+      realizationTopHomeomorphStdSimplex.symm.toContinuousMap)
 
 /-- The barycentric coordinates of the image of `w` under the affine map of a cell `c` are the
 weights of `w` pushed forward along the vertex enumeration of `c`. -/
 @[simp]
 theorem affineSimplexMap_apply_val (c : RealizationCell K n) (w : StdSimplex ℝ (Fin (n + 1))) :
     (c.affineSimplexMap w).val = (w.map c.vertexEmbedding).weights := by
-  simp [affineSimplexMap, faceInclusion_val]
+  have h : (realizationTopHomeomorphStdSimplex.symm w).val = w.weights :=
+    Finsupp.ext (realizationTopHomeomorphStdSimplex_symm_apply_val w)
+  rw [affineSimplexMap, ContinuousMap.comp_apply, ContinuousMap.comp_apply, ContinuousMap.coe_mk,
+    Homeomorph.coe_toContinuousMap, Homeomorph.coe_toContinuousMap,
+    realizationTopHomeomorphFace_val, h, StdSimplex.weights_map]
 
 /-- The affine map of a cell sends the `i`-th vertex of the standard simplex to the `i`-th vertex
 of the cell. -/
+@[simp]
 theorem affineSimplexMap_single (c : RealizationCell K n) (i : Fin (n + 1)) :
     c.affineSimplexMap (StdSimplex.single i) =
       _root_.AbstractSimplicialComplex.vertex K (c.vertexEmbedding i) := by
@@ -105,6 +97,7 @@ theorem affineSimplexMap_single (c : RealizationCell K n) (i : Fin (n + 1)) :
 
 /-- On the `j`-th facet of the standard simplex, the affine map of a cell `c` is the affine map of
 its face `c.face j`. -/
+@[simp]
 theorem affineSimplexMap_map_succAbove (c : RealizationCell K (n + 1)) (j : Fin (n + 2))
     (w : StdSimplex ℝ (Fin (n + 1))) :
     c.affineSimplexMap (w.map j.succAbove) = (c.face j).affineSimplexMap w := by
@@ -159,6 +152,7 @@ def affineSingularChainLinearMap (n : ℕ) : OrderedSimplicialChain K R n →ₗ
 variable {K R} in
 /-- The linear map `affineSingularChainLinearMap` sends `a` times a cell `c` to the summand of
 coefficient `a` at the affine singular simplex of `c`. -/
+@[simp]
 theorem affineSingularChainLinearMap_single {n : ℕ} (c : RealizationCell K n) (a : R) :
     affineSingularChainLinearMap K R n (single c a) =
       ((TopCat.toSSet.obj (TopCat.of (Realization K))).ιChainComplex
