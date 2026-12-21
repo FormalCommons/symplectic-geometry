@@ -102,8 +102,7 @@ theorem stratum_lt_iff (x : X) (s : X.Idx) :
       X.triangulation.e.symm x ∈ AbstractSimplicialComplex.realizationPolyhedron
         X.triangulation.K ((X.subcomplex s).pseudomanifoldBoundary (X.dim s)) := by
   rw [AbstractSimplicialComplex.mem_realizationPolyhedron, X.mem_pseudomanifoldBoundary_iff]
-  exact ⟨fun h ↦ ⟨_, h,
-      AbstractSimplicialComplex.mem_realizationPolyhedron.mp ((X.stratum_le_iff x _).mp le_rfl)⟩,
+  exact ⟨fun h ↦ ⟨_, h, X.support_e_symm_mem_subcomplex_stratum x⟩,
     fun ⟨t, ht, hx⟩ ↦ ((X.stratum_le_iff x t).mpr
       (AbstractSimplicialComplex.mem_realizationPolyhedron.mpr hx)).trans_lt ht⟩
 

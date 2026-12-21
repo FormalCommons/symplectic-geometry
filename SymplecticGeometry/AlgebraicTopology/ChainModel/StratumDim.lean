@@ -72,7 +72,7 @@ theorem stratum_eq_of_card_eq {x : X} {t : X.Idx}
     X.stratum x = t := by
   refine ((X.stratum_le_iff x t).mpr ht).lt_or_eq.resolve_left fun hlt => ?_
   have h₁ := (X.isPseudomanifold _).isPure.card_le
-    (AbstractSimplicialComplex.mem_realizationPolyhedron.mp ((X.stratum_le_iff x _).mp le_rfl))
+    (X.support_e_symm_mem_subcomplex_stratum x)
   have h₂ := X.dim_strictMono hlt
   omega
 

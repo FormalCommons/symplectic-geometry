@@ -131,9 +131,9 @@ structure PLCell where
   subcomplex : Idx → PreAbstractSimplicialComplex triangulation.ι
   /-- The subcomplexes are subcomplexes of the triangulating complex. -/
   subcomplex_le : ∀ s, subcomplex s ≤ triangulation.K.toPreAbstractSimplicialComplex
-  /-- A point lies in the closed stratum of `s` exactly when the triangulation homeomorphism
-  sends it to the polyhedron of `subcomplex s`, the points whose barycentric coordinates are
-  supported on a face of `subcomplex s`. -/
+  /-- A point lies in the closed stratum of `s` exactly when the inverse of the triangulation
+  homeomorphism sends it into the polyhedron of `subcomplex s`, the points whose barycentric
+  coordinates are supported on a face of `subcomplex s`. -/
   stratum_le_iff : ∀ x s, stratum x ≤ s ↔
     triangulation.e.symm x ∈
       AbstractSimplicialComplex.realizationPolyhedron triangulation.K (subcomplex s)
@@ -174,12 +174,18 @@ theorem isClosed_preimage_Iic (s : X.Idx) : IsClosed (X.stratum ⁻¹' Iic s) :=
 theorem isStratification : TauCeti.IsStratification X.stratum :=
   TauCeti.isStratification_iff.mpr X.isClosed_preimage_Iic
 
-/-- The triangulation homeomorphism sends every point of a cell to the polyhedron of the
-subcomplex of the greatest stratum. -/
+/-- The inverse of the triangulation homeomorphism sends every point of a cell into the
+polyhedron of the subcomplex of the greatest stratum. -/
 theorem e_symm_mem_realizationPolyhedron_subcomplex_top (x : X) :
     X.triangulation.e.symm x ∈
       AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K (X.subcomplex ⊤) :=
   (X.stratum_le_iff x ⊤).mp le_top
+
+/-- The barycentric coordinates of each point of a cell are supported on a face of the
+subcomplex of the point's own stratum. -/
+theorem support_e_symm_mem_subcomplex_stratum (x : X) :
+    (X.triangulation.e.symm x).val.support ∈ X.subcomplex (X.stratum x) :=
+  AbstractSimplicialComplex.mem_realizationPolyhedron.mp ((X.stratum_le_iff x _).mp le_rfl)
 
 /-- Every face `σ` of the triangulating complex of a cell is the support of the barycentric
 coordinates of some point `x`, and the stratum of such a point lies below `s` exactly when `σ`
