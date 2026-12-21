@@ -40,6 +40,8 @@ decompositions of a space into a pair of complementary subspaces.
   parameter alone.
 * `SymplecticGeometry.EventuallyFlatOn.norm_apply_eq_zero`: such a family vanishes in norm at a
   parameter that every set of the filter contains.
+* `SymplecticGeometry.EventuallyFlatOn.apply_eq_zero`: for a normed codomain, such a family
+  vanishes at that parameter.
 * `SymplecticGeometry.EventuallyFlatOn.comp`: the transport of such families.
 -/
 
@@ -94,6 +96,13 @@ theorem norm_apply_eq_zero (hh : EventuallyFlatOn l Q h s) {τ : ι} (hl : pure 
   have := (mem_pure.1 (hl (eventuallyFlatOn_iff.1 hh δ.toNNReal (Real.toNNReal_pos.2 hδ))) p
     hp).2 z hz
   rwa [Real.coe_toNNReal δ hδ.le] at this
+
+/-- If every set of `l` contains `τ` (`pure τ ≤ l`), a family of maps into a normed group that
+becomes flat on `s` along `l` vanishes on `s` at `τ`, for every member. -/
+theorem apply_eq_zero {E : Type*} [NormedAddCommGroup E] {h : ι → X → F → E}
+    (hh : EventuallyFlatOn l Q h s) {τ : ι} (hl : pure τ ≤ l) {p : X} (hp : p ∈ Q) {z : F}
+    (hz : z ∈ s) : h τ p z = 0 :=
+  norm_eq_zero.1 (hh.norm_apply_eq_zero hl hp hz)
 
 /-- Let the maps `h τ p : F → G`, for `p ∈ Q`, become flat on `s` along `l`. Let
 `e' : G →L[𝕜] G'` be a continuous linear map, and `φ : F' → F` a map that is Lipschitz on `s'`
