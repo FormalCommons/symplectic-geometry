@@ -89,8 +89,9 @@ the neighbouring Tau Ceti lemmas.
   and `exists_diffeomorph_normalBundle_subset`
   (`Geometry/Manifold/TubularNeighborhood/Existence.lean`), a diffeomorphism
   of the whole normal bundle onto an open set, equal to `f` on the zero
-  section. Neither states the derivative of the tube along the zero
-  section, and there is no uniqueness of tubes.
+  section. The second also states the derivative along the zero section:
+  its normal class on a vertical vector $v$ at $0_x$ is $c(x)\,v$, with
+  $c>0$. There is no uniqueness of tubes.
 - **Excision** (`AlgebraicTopology/Cohomology/Excision.lean`) and
   additivity of cohomology over disjoint unions
   (`TauCeti.isLimitFanSingularCohomology`, `Cohomology/Additivity/`).
@@ -202,9 +203,10 @@ the only `dualClass` is a private helper of local orientations.
   over a finite trivializing cover, and the plan asks for no $c_k$ over a
   non-compact base (`design/chern-classes.md`, *The bases*).
 - **Normalized tubes.** The class carried by a tube depends on whether the
-  tube preserves the fibre orientations, which Tau Ceti's tubes do not
-  record. A tube is *normalized* if, at each $x\in Z$, the derivative at $0$
-  of its restriction to the fibre $\nu_x$, followed by the quotient
+  tube preserves the fibre orientations. Tau Ceti's tubes do, with the
+  factor $c>0$ above, but are not normalized. A tube is *normalized* if, at
+  each $x\in Z$, the derivative at $0$ of its restriction to the fibre
+  $\nu_x$, followed by the quotient
   $T_{f(x)}X\to\nu_x$, is the identity. Composing a tube of
   `exists_diffeomorph_normalBundle_subset` with the inverse of this
   fibrewise linear automorphism, a smooth bundle automorphism, normalizes
