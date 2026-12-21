@@ -5,7 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.LinearAlgebra.Projection
+import Mathlib.LinearAlgebra.Dimension.Free
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Complementary submodules
@@ -24,6 +27,12 @@ image of `V` and the first factor span `p × q`
 
 Finally, the projection `Submodule.projectionOnto p q h` onto `p` along `q` takes the value
 `y ∈ p` at `x` exactly when `x - y ∈ q` (`Submodule.projectionOnto_apply_eq_iff_sub_mem`).
+
+Over a field, for complementary subspaces `p` and `q` of a finite-dimensional `E` and a subspace
+`t` of a finite-dimensional `F` of complementary dimension to `q` and with `dim p ≤ dim t`, some
+injective linear map `E → F` sends `q` onto a complement of `t`
+(`Submodule.exists_injective_isCompl_map`): glue an injective map `p → t` with an isomorphism of
+`q` onto a complement of `t`.
 -/
 
 public section
@@ -72,6 +81,42 @@ theorem map_prodEquivOfIsCompl_symm_sup_range_inl_eq_top_iff (h : IsCompl p q)
 theorem projectionOnto_apply_eq_iff_sub_mem (h : IsCompl p q) {x : E} {y : p} :
     p.projectionOnto q h x = y ↔ x - y ∈ q := by
   rw [← projectionOnto_apply_eq_zero_iff h, map_sub, projectionOnto_apply_left, sub_eq_zero]
+
+/-- **Sending a subspace onto a complement.** Let `p` and `q` be complementary subspaces of a
+finite-dimensional space `E` over a field, and `t` a subspace of a finite-dimensional `F` with
+`dim p ≤ dim t` and `dim q + dim t = dim F`. Then some injective linear map `E → F` sends `q`
+onto a complement of `t`. -/
+theorem exists_injective_isCompl_map {K E F : Type*} [Field K] [AddCommGroup E] [Module K E]
+    [FiniteDimensional K E] [AddCommGroup F] [Module K F] [FiniteDimensional K F]
+    {p q : Submodule K E} (h : IsCompl p q) {t : Submodule K F}
+    (hp : Module.finrank K p ≤ Module.finrank K t)
+    (hq : Module.finrank K q + Module.finrank K t = Module.finrank K F) :
+    ∃ A : E →ₗ[K] F, Function.Injective A ∧ IsCompl t (q.map A) := by
+  obtain ⟨c, htc⟩ := t.exists_isCompl
+  have hc : Module.finrank K q = Module.finrank K c := by
+    have := finrank_add_eq_of_isCompl htc
+    omega
+  obtain ⟨φ, hφ⟩ := finrank_le_iff_exists_linearMap.1 hp
+  let e := LinearEquiv.ofFinrankEq q c hc
+  set A := LinearMap.ofIsCompl h (t.subtype ∘ₗ φ) (c.subtype ∘ₗ e.toLinearMap)
+  have hA : ∀ v : q, A v = e v := fun v ↦ LinearMap.ofIsCompl_apply_right h v
+  have hmap : q.map A = c := by
+    refine le_antisymm ?_ fun w hw ↦ ⟨e.symm ⟨w, hw⟩, (e.symm ⟨w, hw⟩).property, ?_⟩
+    · rintro _ ⟨v, hv, rfl⟩
+      exact hA ⟨v, hv⟩ ▸ (e ⟨v, hv⟩).property
+    · simp [hA]
+  refine ⟨A, (injective_iff_map_eq_zero A).2 fun x hx ↦ ?_, hmap ▸ htc⟩
+  obtain ⟨u, hu, v, hv, rfl⟩ := mem_sup.1 (h.sup_eq_top ▸ mem_top : x ∈ p ⊔ q)
+  have hAu : A u = φ ⟨u, hu⟩ := LinearMap.ofIsCompl_apply_left h ⟨u, hu⟩
+  rw [map_add, hAu, hA ⟨v, hv⟩] at hx
+  -- `φ u ∈ t` and `e v ∈ c` add up to zero, so both vanish.
+  have h0 : (φ ⟨u, hu⟩ : F) = 0 := disjoint_def.1 htc.disjoint _ (φ ⟨u, hu⟩).property
+    (by rw [eq_neg_of_add_eq_zero_left hx]; exact neg_mem (e ⟨v, hv⟩).property)
+  rw [h0, zero_add, coe_eq_zero, LinearEquiv.map_eq_zero_iff] at hx
+  rw [coe_eq_zero, ← map_zero φ] at h0
+  have hu0 : u = 0 := congrArg Subtype.val (hφ h0)
+  rw [hu0, zero_add]
+  exact congrArg Subtype.val hx
 
 end Submodule
 
