@@ -15,9 +15,9 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.Complex.Plurisubharmonic
-import SymplecticGeometry.MeasureTheory.Integral.IntervalIntegral.Primitive
 import TauCeti.Analysis.Normed.Group.Basic
 import TauCeti.Analysis.Calculus.FDeriv.RestrictScalars
+import TauCeti.Analysis.Calculus.IntervalIntegral.Inverse
 import TauCeti.Analysis.Calculus.InverseFunctionTheorem.DomRestrict
 
 /-!
@@ -645,10 +645,11 @@ theorem isKahler_mpullback_radialMap (hs : ContDiffOn ℝ ∞ h (Ioi 0))
   set q : ℝ → ℝ := fun t ↦ h t / t
   have hq : ContDiffOn ℝ ∞ q (Ioi 0) := hs.div contDiffOn_id fun _ ht ↦ ne_of_gt ht
   set g : ℝ → ℝ := fun t ↦ ∫ u in (1 : ℝ)..t, q u
-  have hgq : EqOn (deriv g) q (Ioi 0) :=
-    hq.continuousOn.eqOn_deriv_integral_of_ordConnected isOpen_Ioi ordConnected_Ioi one_pos
+  have hgq : EqOn (deriv g) q (Ioi 0) := fun _ ht ↦
+    (TauCeti.intervalIntegral.hasDerivAt_primitive hq.continuousOn isOpen_Ioi ordConnected_Ioi
+      one_pos ht).deriv
   have hg : ContDiffOn ℝ ∞ g (Ioi 0) :=
-    hq.contDiffOn_add_one_integral isOpen_Ioi ordConnected_Ioi one_pos
+    TauCeti.intervalIntegral.contDiffOn_primitive hq isOpen_Ioi ordConnected_Ioi one_pos
   rw [mpullback_radialMap_stdForm hs hh hg hgq]
   refine isKahler_radialPotentialForm hg (fun s hs ↦ ?_) (fun s hs ↦ ?_)
   · rw [hgq hs]
