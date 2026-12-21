@@ -16,11 +16,11 @@ A real continuous alternating map `ω : M [⋀^ι]→L[ℝ] ℂ` has a real part
 `Complex.reCLM.compContinuousAlternatingMap ω` and an imaginary part
 `Complex.imCLM.compContinuousAlternatingMap ω`, both real-valued. This file says how these parts
 behave under the action of `ℂ` on the values (`Complex.reCLM_compContinuousAlternatingMap_smul`,
-`Complex.imCLM_compContinuousAlternatingMap_smul`), and that a map is determined by its two parts
-(`Complex.continuousAlternatingMap_ext`). Tau Ceti's
+`Complex.imCLM_compContinuousAlternatingMap_smul`). Tau Ceti's
 `Complex.reCLM_compContinuousAlternatingMap_ofRealCLM` and
 `Complex.imCLM_compContinuousAlternatingMap_ofRealCLM` give the two parts of a real-valued map
-pushed through `Complex.ofRealCLM`.
+pushed through `Complex.ofRealCLM`, and its `ContinuousAlternatingMap.ext_reCLM_imCLM` says that a
+map is determined by its two parts.
 
 The space of such maps from a finite-dimensional real space to a finite-dimensional complex
 space is finite-dimensional over `ℂ` (`ContinuousAlternatingMap.instFiniteDimensionalComplex`),
@@ -48,17 +48,6 @@ theorem imCLM_compContinuousAlternatingMap_smul (c : ℂ) (ω : M [⋀^ι]→L[�
       c.re • imCLM.compContinuousAlternatingMap ω +
         c.im • reCLM.compContinuousAlternatingMap ω := by
   ext; simp
-
-/-- Two complex-valued continuous alternating maps with the same real and imaginary parts are
-equal. -/
-theorem continuousAlternatingMap_ext {ω η : M [⋀^ι]→L[ℝ] ℂ}
-    (hre : reCLM.compContinuousAlternatingMap ω = reCLM.compContinuousAlternatingMap η)
-    (him : imCLM.compContinuousAlternatingMap ω = imCLM.compContinuousAlternatingMap η) :
-    ω = η := by
-  ext v : 1
-  apply Complex.ext
-  · simpa using congr($hre v)
-  · simpa using congr($him v)
 
 end Complex
 

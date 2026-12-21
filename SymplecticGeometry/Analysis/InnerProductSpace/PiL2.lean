@@ -16,6 +16,7 @@ import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.LinearAlgebra.Dual.Finrank
 import TauCeti.Analysis.Calculus.FDeriv.Pi.Lp
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
+import TauCeti.Analysis.Normed.Lp.PiLp.Holder
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ProjKerAlong
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 
@@ -25,8 +26,8 @@ import TauCeti.Topology.Algebra.Module.FiniteDimension
 A square matrix `M` indexed by `m` acts on `EuclideanSpace 𝕜 m` by `Matrix.toEuclideanLin`.
 This file shows that moving the coordinates along `e : m ≃ n`, by Mathlib's
 `LinearIsometryEquiv.piLpCongrLeft`, turns this action into that of `Matrix.reindex e e M`.
-It proves Cauchy–Schwarz for the Hermitian product `star z ⬝ᵥ v` and for the bilinear form
-`u ⬝ᵥ v` on `ι → 𝕜`, and computes the Hermitian square `star z ⬝ᵥ z` as the squared Euclidean
+It writes Cauchy–Schwarz for the Hermitian product `star z ⬝ᵥ v` on `ι → 𝕜` with sums of
+squares, and computes the Hermitian square `star z ⬝ᵥ z` as the squared Euclidean
 norm. It also places
 the standard basis vectors of `EuclideanSpace 𝕜 ι` on the unit sphere, finds the two points of
 the sphere of radius `r` about the origin of `ℝ¹`, and shows
@@ -56,8 +57,8 @@ isomorphism of the space with `EuclideanSpace 𝕜 (Fin (n + 1))`.
 
 * `Matrix.piLpCongrLeft_toEuclideanLin_apply`: `e (M z) = (reindex e e M) (e z)`.
 * `Matrix.norm_star_dotProduct_sq_le`: Cauchy–Schwarz for the Hermitian product,
-  `‖star z ⬝ᵥ v‖² ≤ (∑ᵢ ‖zᵢ‖²) (∑ᵢ ‖vᵢ‖²)`, from Mathlib's `norm_inner_le_norm`.
-* `Matrix.norm_dotProduct_le`: Cauchy–Schwarz for the bilinear form, `‖u ⬝ᵥ v‖ ≤ ‖u‖ ‖v‖`.
+  `‖star z ⬝ᵥ v‖² ≤ (∑ᵢ ‖zᵢ‖²) (∑ᵢ ‖vᵢ‖²)`, from Tau Ceti's Hölder inequality
+  `PiLp.norm_sum_mul_le` at `p = q = 2`, which itself bounds the bilinear form `u ⬝ᵥ v`.
 * `EuclideanSpace.norm_sum_smul_le`: the same bound with vector coefficients,
   `‖∑ᵢ wᵢ • aᵢ‖ ≤ ‖w‖ ‖(aᵢ)ᵢ‖` for `a : ι → F`, with the `L²` norm on the right.
 * `Matrix.star_dotProduct_self`: `star z ⬝ᵥ z = ∑ᵢ ‖zᵢ‖²` for `z : ι → 𝕜`, Tau Ceti's
@@ -156,19 +157,10 @@ theorem piLpCongrLeft_toEuclideanLin_apply (e : m ≃ n) (M : Matrix m m 𝕜)
 `‖star z ⬝ᵥ v‖² ≤ (∑ᵢ ‖zᵢ‖²) (∑ᵢ ‖vᵢ‖²)`. -/
 theorem norm_star_dotProduct_sq_le {ι : Type*} [Fintype ι] (z v : ι → 𝕜) :
     ‖star z ⬝ᵥ v‖ ^ 2 ≤ (∑ i, ‖z i‖ ^ 2) * ∑ i, ‖v i‖ ^ 2 := by
-  have h := norm_inner_le_norm (𝕜 := 𝕜) (WithLp.toLp 2 z) (WithLp.toLp 2 v)
-  rw [EuclideanSpace.inner_eq_star_dotProduct, WithLp.ofLp_toLp, WithLp.ofLp_toLp,
-    dotProduct_comm] at h
-  rw [← EuclideanSpace.norm_sq_eq, ← EuclideanSpace.norm_sq_eq, ← mul_pow]
-  exact pow_le_pow_left₀ (norm_nonneg _) h 2
-
-/-- **Cauchy–Schwarz for the bilinear form** `u ⬝ᵥ v` (without conjugation) on `ι → 𝕜`:
-`‖u ⬝ᵥ v‖ ≤ ‖u‖ ‖v‖` for the Euclidean norms. -/
-theorem norm_dotProduct_le {ι : Type*} [Fintype ι] (u v : ι → 𝕜) :
-    ‖u ⬝ᵥ v‖ ≤ ‖WithLp.toLp 2 u‖ * ‖WithLp.toLp 2 v‖ := by
-  have h := norm_inner_le_norm (𝕜 := 𝕜) (WithLp.toLp 2 (star u)) (WithLp.toLp 2 v)
-  rwa [EuclideanSpace.inner_eq_star_dotProduct, WithLp.ofLp_toLp, WithLp.ofLp_toLp,
-    dotProduct_comm, star_star, PiLp.norm_toLp_star] at h
+  rw [← EuclideanSpace.norm_sq_eq, ← EuclideanSpace.norm_sq_eq, ← mul_pow,
+    ← PiLp.norm_toLp_star]
+  exact pow_le_pow_left₀ (norm_nonneg _)
+    (PiLp.norm_sum_mul_le (WithLp.toLp 2 (star z)) (WithLp.toLp 2 v)) 2
 
 /-- The Hermitian square of a vector `z : ι → 𝕜` is its squared Euclidean norm, as an element
 of `𝕜`: `star z ⬝ᵥ z = ∑ᵢ ‖zᵢ‖²`. -/
