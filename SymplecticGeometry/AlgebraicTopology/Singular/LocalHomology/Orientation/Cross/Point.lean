@@ -203,10 +203,7 @@ theorem coe_map_uniqueProd_symm_complZeroPairIso [Unique P] {d : ℕ}
           ((Set.mem_singleton_iff.1 h).trans (TopCat.zeroSectionProd_apply 0).symm)) d z.val := by
   rw [coe_map, ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom_eq_localHomologyMap]
   exact ConcreteCategory.congr_hom (localHomologyMap_congr (ModuleCat.of ℤ (ULift.{0} ℤ))
-    (j₁ := ((ContinuousLinearEquiv.uniqueProd ℝ Q P).symm : Q →L[ℝ] P × Q).toContinuousMap)
-    (j₂ := (TopCat.zeroSectionProd P Q).hom)
-    (ContinuousMap.ext fun y ↦ (TopCat.zeroSectionProd_apply (F := P) y).symm ▸
-      Prod.ext (Subsingleton.elim (α := P) _ _) rfl) _ _) _
+    (ContinuousMap.ext fun y ↦ by simp [Subsingleton.elim (α := P) _ 0]) _ _) _
 
 /-- For a space `Q` with one point, a local orientation `z` of `P` at the origin carried to
 `P × Q` by the continuous linear equivalence `x ↦ (x, 0)` is the image of `z` under that

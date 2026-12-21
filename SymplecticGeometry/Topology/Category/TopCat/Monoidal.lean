@@ -262,14 +262,18 @@ def zeroSectionProd (F Y : Type w) [Zero F] [TopologicalSpace F] [TopologicalSpa
     TopCat.of Y ⟶ TopCat.of (F × Y) :=
   ofHom ((ContinuousMap.const Y (0 : F)).prodMk (ContinuousMap.id Y))
 
-/-- The continuous map underlying the zero section is `y ↦ (0, y)`, written with
-`ContinuousMap.prodMk`. -/
-theorem hom_zeroSectionProd (F Y : Type w) [Zero F] [TopologicalSpace F] [TopologicalSpace Y] :
-    (zeroSectionProd F Y).hom = (ContinuousMap.const Y (0 : F)).prodMk (ContinuousMap.id Y) :=
+lemma zeroSectionProd_def (F Y : Type w) [Zero F] [TopologicalSpace F] [TopologicalSpace Y] :
+    zeroSectionProd F Y = ofHom ((ContinuousMap.const Y (0 : F)).prodMk (ContinuousMap.id Y)) :=
   (rfl)
 
-/-- The zero section sends `y` to `(0, y)`. -/
+/-- The continuous map underlying the zero section is `y ↦ (0, y)`, written with
+`ContinuousMap.prodMk`. -/
 @[simp]
+theorem hom_zeroSectionProd (F Y : Type w) [Zero F] [TopologicalSpace F] [TopologicalSpace Y] :
+    (zeroSectionProd F Y).hom = (ContinuousMap.const Y (0 : F)).prodMk (ContinuousMap.id Y) := by
+  rw [zeroSectionProd_def, hom_ofHom]
+
+/-- The zero section sends `y` to `(0, y)`. -/
 theorem zeroSectionProd_apply {F Y : Type w} [Zero F] [TopologicalSpace F] [TopologicalSpace Y]
     (y : Y) : zeroSectionProd F Y y = ((0 : F), y) :=
   (rfl)
