@@ -30,8 +30,8 @@ The proof reads `ε` as an arrow from the curve marked by `x.marking α` to the 
   propositionally (`ThickenedMap.b_eq_of_hom`); the arrow
   `(x.φ α).symm.trans ((markingIso ε _ α).trans (y.φ α))` between these fibres is the `eqToHom`
   of this equality (`ThickenedMap.symm_trans_markingIso_trans_φ`), so
-  `SymplecticGeometry.StableMap.Datum.pullback_comp_eqToHom` removes it, and
-  `Datum.pullback_trans` splits off the differential of `ε`.
+  `SymplecticGeometry.CurveChart.pullback_comp_eqToHom` removes it, and
+  `CurveChart.pullback_trans` splits off the differential of `ε`.
 * `SymplecticGeometry.StableMap.ThickenedMap.pullbackPerturbation_toFun_comp_hom`: the same for
   the perturbation terms `Datum.pullbackPerturbation J α (x.φ α)` and
   `Datum.pullbackPerturbation J α (y.φ α)`, for any almost complex structure `J` of `M`, in the
@@ -75,21 +75,23 @@ along `x.φ α`, for `v ∘ ε`, at `z`, is the pullback along `y.φ α`, for `v
 the differential of `ε` at `z`. -/
 theorem pullback_comp_hom (f : x ⟶ y) (α : A) (e : α.val.E) (v : (Σ i, y.curve.X i) → M)
     (z : Σ i, x.curve.X i) :
-    α.val.pullback e (x.φ α) (v ∘ (homToElements f).hom.toIso) z =
-      α.val.pullback e (y.φ α) v ((homToElements f).hom.toIso z) ∘ₗ
+    α.val.chart.pullback (α.val.perturbation e).val (x.φ α) (v ∘ (homToElements f).hom.toIso) z =
+      α.val.chart.pullback (α.val.perturbation e).val (y.φ α) v ((homToElements f).hom.toIso z) ∘ₗ
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (homToElements f).hom.toIso z :
           TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ]
             TangentSpace 𝓘(ℝ, ℂ) ((homToElements f).hom.toIso z)) := by
   set ε := markingIso _ (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) α
   -- `ε` followed by `y.φ α` is `x.φ α` followed by the arrow `eqToHom` of `x.b α = y.b α`
   -- (`symm_trans_markingIso_trans_φ`), which does not change the pullback.
-  have h : α.val.pullback e (ε.trans (y.φ α)) (v ∘ ε) z = α.val.pullback e (x.φ α) (v ∘ ε) z := by
-    refine Eq.trans ?_ (α.val.pullback_comp_eqToHom e (b_eq_of_hom f α)
-      (D := ⟨_, _, _, _, x.marking α⟩) (x.φ α) (v ∘ ε) z)
+  have h : α.val.chart.pullback (α.val.perturbation e).val (ε.trans (y.φ α)) (v ∘ ε) z =
+      α.val.chart.pullback (α.val.perturbation e).val (x.φ α) (v ∘ ε) z := by
+    refine Eq.trans ?_ (α.val.chart.pullback_comp_eqToHom (α.val.perturbation e).val
+      (b_eq_of_hom f α) (D := ⟨_, _, _, _, x.marking α⟩) (x.φ α) (v ∘ ε) z)
     rw [← symm_trans_markingIso_trans_φ f α, AuxiliaryMarkedCurve.comp_def,
       ← AuxiliaryIso.trans_assoc, AuxiliaryIso.self_trans_symm, AuxiliaryIso.refl_trans]
   rw [← toIso_markingIso _ (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) α,
-    AuxiliaryIso.coe_toIso, ← h, α.val.pullback_trans, α.val.pullback_eq_pullback_const e (y.φ α) v]
+    AuxiliaryIso.coe_toIso, ← h, α.val.chart.pullback_trans,
+    α.val.chart.pullback_eq_pullback_const (α.val.perturbation e).val (y.φ α) v]
   -- The two sides differ only by `Function.comp_apply` and the abbreviation `ε`.
   rfl
 

@@ -43,7 +43,7 @@ moving term follows them, for unfoldings `w α` of the charts at the points `x.b
   unfolding at `x.φ α z`, for the constant map with value `u z`, composed with the differential
   of `x.φ α` (`SymplecticGeometry.StableMap.ThickenedMap.movingPullback_eq_comp_of_followsMarks`,
   and `movingPullback_apply_of_followsMarks` on a tangent vector), by the pullback along a
-  composite (`SymplecticGeometry.StableMap.Datum.pullback_trans`). The same holds for the
+  composite (`SymplecticGeometry.CurveChart.pullback_trans`). The same holds for the
   pullback along `movingIso` of any map (`ThickenedMap.pullback_movingIso_apply`), and so the
   frozen pullback along `x.φ α` is, for every map, the pullback along the arrow of the unfolding
   at the present position of the marks, after the differential of `x.φ α`
@@ -238,11 +238,12 @@ the followed marks of `u`, at `x.φ α z` and for the constant map with value `u
 of `v` under the differential of `x.φ α` at `z`. -/
 theorem pullback_movingIso_apply (e : α.val.E) (h : x.FollowsMarks w α u)
     (u' : (Σ i, x.curve.X i) → M) (z : Σ i, x.curve.X i) (v : TangentSpace 𝓘(ℝ, ℂ) z.2) :
-    α.val.pullback e (movingIso h) u' z v =
-      α.val.pullback e ((w α).iso ⟨_, mapPosition_followedMarks_mem h⟩) (fun _ ↦ u' z)
+    α.val.chart.pullback (α.val.perturbation e).val (movingIso h) u' z v =
+      α.val.chart.pullback (α.val.perturbation e).val
+          ((w α).iso ⟨_, mapPosition_followedMarks_mem h⟩) (fun _ ↦ u' z)
         (x.φ α z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z v) := by
   rw [movingIso]
-  refine (α.val.pullback_trans_apply e _ _ u' z v).trans ?_
+  refine (α.val.chart.pullback_trans_apply (α.val.perturbation e).val _ _ u' z v).trans ?_
   rw [AuxiliaryIso.coe_withAuxiliary]
   -- The two sides differ only in how the arrow of the unfolding, a morphism of marked curves, is
   -- read as an `AuxiliaryIso`.
@@ -254,7 +255,8 @@ variable (x w α)
 `x.φ α`: the followed marks of `x.u` are the extra marks, where the arrow of the unfolding is an
 identity of the total space of the chart. -/
 theorem pullback_movingIso_followsMarks_u (e : α.val.E) (u : (Σ i, x.curve.X i) → M) :
-    α.val.pullback e (movingIso (x.followsMarks_u w α)) u = α.val.pullback e (x.φ α) u := by
+    α.val.chart.pullback (α.val.perturbation e).val (movingIso (x.followsMarks_u w α)) u =
+      α.val.chart.pullback (α.val.perturbation e).val (x.φ α) u := by
   rw [movingIso]
   refine α.val.pullback_trans_eq_of_fibreHomeomorph e ((x.φ α).withAuxiliary _ _) _ (x.φ α)
     (fun z ↦ by rw [AuxiliaryIso.coe_withAuxiliary]) ?_ u
@@ -273,8 +275,9 @@ position of the auxiliary marks, at `x.φ α z` and for the constant map with va
 with the differential of `x.φ α` at `z`. -/
 theorem pullback_eq_comp_iso_center (e : α.val.E) (u : (Σ i, x.curve.X i) → M)
     (z : Σ i, x.curve.X i) :
-    α.val.pullback e (x.φ α) u z =
-      α.val.pullback e ((w α).iso ⟨_, (w α).center_mem⟩) (fun _ ↦ u z) (x.φ α z) ∘ₗ
+    α.val.chart.pullback (α.val.perturbation e).val (x.φ α) u z =
+      α.val.chart.pullback (α.val.perturbation e).val ((w α).iso ⟨_, (w α).center_mem⟩)
+          (fun _ ↦ u z) (x.φ α z) ∘ₗ
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z :
           TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (x.φ α z)) := by
   have hc : (⟨_, mapPosition_followedMarks_mem (x.followsMarks_u w α)⟩ : (w α).U) =
@@ -286,7 +289,8 @@ theorem pullback_eq_comp_iso_center (e : α.val.E) (u : (Σ i, x.curve.X i) → 
   -- The right side is the composite applied to `v` (`LinearMap.comp_apply`); `rw` cannot move
   -- the position `hc` inside the arrow, whose type depends on it, so `congrArg` does.
   exact (pullback_movingIso_apply e (x.followsMarks_u w α) u z v).trans
-    (congrArg (fun y : (w α).U ↦ α.val.pullback e ((w α).iso y) (fun _ ↦ u z) (x.φ α z)
+    (congrArg (fun y : (w α).U ↦
+      α.val.chart.pullback (α.val.perturbation e).val ((w α).iso y) (fun _ ↦ u z) (x.φ α z)
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z v)) hc)
 
 open scoped Classical in
@@ -299,20 +303,22 @@ fixed isomorphism `x.φ α`, as in the frozen term. At `u = x.u` it is the pullb
 (`ThickenedMap.movingPullback_u`). -/
 noncomputable def movingPullback (e : α.val.E) (u : (Σ i, x.curve.X i) → M)
     (z : Σ i, x.curve.X i) : TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u z) :=
-  if h : x.FollowsMarks w α u then α.val.pullback e (movingIso h) u z
-  else α.val.pullback e (x.φ α) u z
+  if h : x.FollowsMarks w α u then α.val.chart.pullback (α.val.perturbation e).val (movingIso h) u z
+  else α.val.chart.pullback (α.val.perturbation e).val (x.φ α) u z
 
 /-- For a map that follows the extra marks, the moving term is the pullback along the arrow
 `ThickenedMap.movingIso`. -/
 theorem movingPullback_of_followsMarks (e : α.val.E) {u : (Σ i, x.curve.X i) → M}
-    (h : x.FollowsMarks w α u) : x.movingPullback w α e u = α.val.pullback e (movingIso h) u := by
+    (h : x.FollowsMarks w α u) :
+    x.movingPullback w α e u = α.val.chart.pullback (α.val.perturbation e).val (movingIso h) u := by
   funext z
   simp [movingPullback, h]
 
 /-- For a map that does not follow the extra marks, the moving term is the pullback along the
 fixed isomorphism `x.φ α`. -/
 theorem movingPullback_of_not_followsMarks (e : α.val.E) {u : (Σ i, x.curve.X i) → M}
-    (h : ¬x.FollowsMarks w α u) : x.movingPullback w α e u = α.val.pullback e (x.φ α) u := by
+    (h : ¬x.FollowsMarks w α u) :
+    x.movingPullback w α e u = α.val.chart.pullback (α.val.perturbation e).val (x.φ α) u := by
   funext z
   simp [movingPullback, h]
 
@@ -329,20 +335,20 @@ theorem movingPullback_add (e e' : α.val.E) (u : (Σ i, x.curve.X i) → M)
     x.movingPullback w α (e + e') u z =
       x.movingPullback w α e u z + x.movingPullback w α e' u z := by
   unfold movingPullback
-  split_ifs <;> exact Datum.pullback_add ..
+  split_ifs <;> simp only [map_add, Submodule.coe_add, CurveChart.pullback_add]
 
 /-- The moving term is homogeneous in the vector of the obstruction space. -/
 theorem movingPullback_smul (t : ℝ) (e : α.val.E) (u : (Σ i, x.curve.X i) → M)
     (z : Σ i, x.curve.X i) :
     x.movingPullback w α (t • e) u z = t • x.movingPullback w α e u z := by
   unfold movingPullback
-  split_ifs <;> exact Datum.pullback_smul ..
+  split_ifs <;> simp only [map_smul, Submodule.coe_smul, CurveChart.pullback_smul]
 
 /-- **At the map of a thickened map, the moving term is the frozen one**: the followed marks are
 the extra marks, which the unfolding leaves where they are, so the moving term is the pullback
 along `x.φ α`. -/
 theorem movingPullback_u (e : α.val.E) :
-    x.movingPullback w α e x.u = α.val.pullback e (x.φ α) x.u := by
+    x.movingPullback w α e x.u = α.val.chart.pullback (α.val.perturbation e).val (x.φ α) x.u := by
   rw [x.movingPullback_of_followsMarks w α e (x.followsMarks_u w α)]
   exact x.pullback_movingIso_followsMarks_u w α e x.u
 
@@ -354,7 +360,8 @@ for the constant map with value `u z`, on the image of `v` under the differentia
 theorem movingPullback_apply_of_followsMarks (e : α.val.E) {u : (Σ i, x.curve.X i) → M}
     (h : x.FollowsMarks w α u) (z : Σ i, x.curve.X i) (v : TangentSpace 𝓘(ℝ, ℂ) z.2) :
     x.movingPullback w α e u z v =
-      α.val.pullback e ((w α).iso ⟨_, mapPosition_followedMarks_mem h⟩) (fun _ ↦ u z)
+      α.val.chart.pullback (α.val.perturbation e).val
+          ((w α).iso ⟨_, mapPosition_followedMarks_mem h⟩) (fun _ ↦ u z)
         (x.φ α z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z v) := by
   rw [x.movingPullback_of_followsMarks w α e h]
   exact pullback_movingIso_apply e h u z v
@@ -366,7 +373,8 @@ constant map with value `u z`, composed with the differential of `x.φ α` at `z
 theorem movingPullback_eq_comp_of_followsMarks (e : α.val.E) {u : (Σ i, x.curve.X i) → M}
     (h : x.FollowsMarks w α u) (z : Σ i, x.curve.X i) :
     x.movingPullback w α e u z =
-      α.val.pullback e ((w α).iso ⟨_, mapPosition_followedMarks_mem h⟩) (fun _ ↦ u z)
+      α.val.chart.pullback (α.val.perturbation e).val
+          ((w α).iso ⟨_, mapPosition_followedMarks_mem h⟩) (fun _ ↦ u z)
           (x.φ α z) ∘ₗ
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z :
           TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (x.φ α z)) := by

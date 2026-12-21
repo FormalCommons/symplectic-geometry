@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OnePointSupport
+public import SymplecticGeometry.Topology.Compactification.OnePoint.Compacts
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TameBoundarySubset
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 public import SymplecticGeometry.Topology.Category.TopCat.OnePoint
@@ -36,8 +36,8 @@ C_(p - k)(M, M ∖ Z K)` in degree `k` on `K`.
 
 Two support maps matter here. For a closed subset `X` of `M`, a compact set `K` of the one-point
 compactification `OnePoint X` meets `M` in the subset `K ∩ X`, the image in `M` of its trace on
-`X` (Tau Ceti's `TauCeti.onePointPreimage`, with more facts in
-`SymplecticGeometry/AlgebraicTopology/Singular/LocalHomology/OnePointSupport.lean`), which takes
+`X` (`TauCeti.onePointPreimage`, in
+`TauCeti/Topology/Compactification/OnePoint/Compacts.lean`), which takes
 closed values; the cone along it is the *relative cone K-presheaf*
 (`SymplecticGeometry.relativeConeKPresheaf`) on `OnePoint X`. The
 same cone on `M` itself, indexed by the compact subsets of `M`, is the cone along Tau Ceti's
@@ -160,7 +160,7 @@ for the cone along any support map and used for both cones.
   back along the inclusion `X → M` and the cone on `OnePoint X` pulled back along
   `X → OnePoint X` are equal, hence isomorphic as K-presheaves on `X`: both are the cone along
   `K ↦ K` seen in `M`
-  (`SymplecticGeometry.coeOrderHom_comp_map_subtypeVal_eq_onePointPreimage_comp_map_coe`).
+  (`TauCeti.coeOrderHom_comp_map_subtypeVal_eq_onePointPreimage_comp_map_coe`).
 
 ## References
 
