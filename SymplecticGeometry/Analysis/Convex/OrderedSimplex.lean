@@ -130,6 +130,7 @@ trajectories.
 * `exists_contDiffOn_mapsTo_surjOn_orderPolytope`: some `φ`, smooth on an open `U` of
   `Fin (n + 1) → ℝ`, sends `U` into the simplex `orderPolytope (Fin n)` and a compact subset of
   `U` onto it.
+* `exists_contDiffOn_forall_exists_eq_orderPolytope`: the same, with `φ` a map to the simplex.
 
 ## References
 
@@ -896,6 +897,26 @@ theorem exists_contDiffOn_mapsTo_surjOn_orderPolytope (n : ℕ) :
     refine ⟨r b, mem_image_of_mem r hb, ?_⟩
     simp only [φ, hrsum b hb, div_one]
     rw [hr b hb, baryToSimplexCoords_simplexCoordsToBary]
+
+/-- **A smooth parametrization of the simplex, as a map to the simplex.** There are an open set
+`U` of `Fin (n + 1) → ℝ`, a compact set `C ⊆ U` and a map `φ` to the simplex
+`orderPolytope (Fin n)` that is smooth on `U`, as a map to `Fin n → ℝ`, and sends `C` onto the
+simplex. It is the map of `exists_contDiffOn_mapsTo_surjOn_orderPolytope` on `U`, and a vertex of
+the simplex off `U`. -/
+theorem exists_contDiffOn_forall_exists_eq_orderPolytope (n : ℕ) :
+    ∃ (U C : Set (Fin (n + 1) → ℝ)) (φ : (Fin (n + 1) → ℝ) → orderPolytope (Fin n)),
+      IsOpen U ∧ C ⊆ U ∧ IsCompact C ∧
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun r ↦ (φ r : Fin n → ℝ)) U ∧
+      ∀ b : orderPolytope (Fin n), ∃ r ∈ C, φ r = b := by
+  classical
+  obtain ⟨U, C, φ₀, hU, hCU, hC, hφ₀, hφ₀U, hφ₀C⟩ := exists_contDiffOn_mapsTo_surjOn_orderPolytope n
+  set φ : (Fin (n + 1) → ℝ) → orderPolytope (Fin n) :=
+    fun r ↦ if h : r ∈ U then ⟨φ₀ r, hφ₀U h⟩ else simplexVertexPt n 0 with hφ_def
+  have hφU (r : Fin (n + 1) → ℝ) (hr : r ∈ U) : (φ r : Fin n → ℝ) = φ₀ r := by
+    simp [hφ_def, hr]
+  refine ⟨U, C, φ, hU, hCU, hC, hφ₀.congr hφU, fun b ↦ ?_⟩
+  obtain ⟨r, hr, hrb⟩ := hφ₀C b.property
+  exact ⟨r, hr, Subtype.ext ((hφU r (hCU hr)).trans hrb)⟩
 
 variable {F : Type*} [AddCommGroup F] [Module ℝ F]
 
