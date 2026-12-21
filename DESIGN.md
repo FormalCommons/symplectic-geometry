@@ -2490,7 +2490,7 @@ complete target and a function on the whole half-space.
   compatible complex structures by the formula of
   `LinearAlgebra/Symplectic/Extension.lean`, whose adjoint step is smooth by
   `Geometry/Manifold/VectorBundle/Adjoint.lean`), `Tubular.lean` (the common step of
-  the four theorems: given a diffeomorphism between two embedded
+  the symplectic, isotropic and coisotropic theorems: given a diffeomorphism between two embedded
   submanifolds and, over it, a bundle map $TM_0|_{Q_0}\to TM_1|_{Q_1}$ that
   is a linear symplectomorphism on each fibre, some diffeomorphism of
   neighbourhoods has that bundle map as its derivative along $Q_0$, proved
@@ -4990,9 +4990,11 @@ Weber (arXiv:math/0411465) and Mescher (arXiv:1611.07916).
   `TauCeti.SmoothTwoForm.hamiltonianVectorField` applied to $-H$.
 - **Neighbourhood models.** The page builds explicit models $K^*\oplus E$ for
   neighbourhoods of submanifolds of constant rank. The library proves the
-  four neighbourhood theorems by the proof routes the page gives for them,
-  through tubular maps and the relative Moser theorem, and builds no general
-  model, since no milestone needs one (see *Symplectic neighbourhoods*).
+  symplectic, isotropic and coisotropic neighbourhood theorems by the proof
+  routes the page gives for them, through tubular maps and the relative Moser
+  theorem, takes the Lagrangian one from Tau Ceti's
+  `TauCeti.SmoothTwoForm.IsSymplectic.exists_diffeomorph_opens_cotangent_of_isLagrangianEmbedding`,
+  and builds no general model, since no milestone needs one (see *Symplectic neighbourhoods*).
 - **Holomorphic Darboux theorem.** The page suggests proving the real and
   holomorphic Darboux theorems together, over $\mathbb{R}$ or $\mathbb{C}$.
   The holomorphic theorem is not a milestone, and the library proves only the
