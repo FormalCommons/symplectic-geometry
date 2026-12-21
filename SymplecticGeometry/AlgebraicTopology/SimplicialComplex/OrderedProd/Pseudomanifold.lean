@@ -77,7 +77,7 @@ is `simplex univ` (`PreAbstractSimplicialComplex.simplex_univ`), the product of 
   subcomplex of the product.
 * `PreAbstractSimplicialComplex.pseudomanifoldBoundary_orderedProdLex`: the same, as an equality
   of families of faces.
-* `PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProdLex_simplex_iff`: the
+* `PreAbstractSimplicialComplex.pseudomanifoldBoundary_orderedProdLex_simplex`: the
   boundary subcomplex of the product with a simplex.
 * `PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProdLex_top_iff`: the
   boundary subcomplex of the cylinder on `α ×ₗ Fin 2` has three pieces, the cylinder on the
@@ -428,23 +428,17 @@ theorem pseudomanifoldBoundary_orderedProdLex (hK : K.IsPure k) (hL : L.IsPure l
     · exact ⟨orderedProdLex_mono le_rfl (pseudomanifoldBoundary_le _ _) h,
         Or.inr ((mem_orderedProdLex_iff_of_mem h).mp h).2⟩
 
-
 /-- If `K` is pure of dimension `k` and `V` has `l + 1` elements, the boundary subcomplex of
 `K.orderedProdLex (simplex V)`, as a pseudomanifold of dimension `k + l`, is the union of
 `(K.pseudomanifoldBoundary k).orderedProdLex (simplex V)` and
 `K.orderedProdLex (simplexBoundary V)`. -/
-theorem mem_pseudomanifoldBoundary_orderedProdLex_simplex_iff (hK : K.IsPure k) {V : Finset β}
-    (hV : V.card = l + 1) {σ : Finset (α ×ₗ β)} :
-    σ ∈ (K.orderedProdLex (simplex V)).pseudomanifoldBoundary (k + l) ↔
-      σ ∈ (K.pseudomanifoldBoundary k).orderedProdLex (simplex V) ∨
-        σ ∈ K.orderedProdLex (simplexBoundary V) := by
-  have hKb : (σ.image ofLex).image Prod.fst ∈ K.pseudomanifoldBoundary k →
-      (σ.image ofLex).image Prod.fst ∈ K := fun h => K.pseudomanifoldBoundary_le k h
-  have hVb : (σ.image ofLex).image Prod.snd ∈ simplexBoundary V →
-      (σ.image ofLex).image Prod.snd ∈ simplex V := fun h => simplexBoundary_le_simplex h
-  simp only [mem_pseudomanifoldBoundary_orderedProdLex_iff hK (isPure_simplex hV),
-    pseudomanifoldBoundary_simplex hV, mem_orderedProdLex_iff, mem_orderedProd_iff]
-  tauto
+theorem pseudomanifoldBoundary_orderedProdLex_simplex (hK : K.IsPure k) {V : Finset β}
+    (hV : V.card = l + 1) :
+    (K.orderedProdLex (simplex V)).pseudomanifoldBoundary (k + l) =
+      (K.pseudomanifoldBoundary k).orderedProdLex (simplex V) ⊔
+        K.orderedProdLex (simplexBoundary V) := by
+  rw [pseudomanifoldBoundary_orderedProdLex hK (isPure_simplex hV),
+    pseudomanifoldBoundary_simplex hV]
 
 /-- If `K` is pure of dimension `k`, the boundary subcomplex of the cylinder
 `K.orderedProdLex ⊤` on `α ×ₗ Fin 2`, as a pseudomanifold of dimension `k + 1`, has three
@@ -460,7 +454,7 @@ theorem mem_pseudomanifoldBoundary_orderedProdLex_top_iff (hK : K.IsPure k)
       t ∈ simplexBoundary univ ↔ t ∈ simplex {0} ∨ t ∈ simplex {1} := by
     simp only [mem_simplexBoundary, mem_simplex]
     decide
-  rw [mem_pseudomanifoldBoundary_orderedProdLex_simplex_iff hK (by simp),
+  rw [pseudomanifoldBoundary_orderedProdLex_simplex hK (by simp), mem_sup,
     ← orderedProdLex_simplex_singleton, ← orderedProdLex_simplex_singleton]
   simp only [mem_orderedProdLex_iff, mem_orderedProd_iff, hV]
   tauto
