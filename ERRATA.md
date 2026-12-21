@@ -2150,10 +2150,15 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   forward orbit under the Liouville field of $\lambda'$ does not exist for
   all times. It does not say that this set has full measure. Corollary 4
   uses neither.
-- **Compared with:** [Giroux2017], in arXiv:1803.05929v1; the published
-  version that `references.bib` linked was also read, but it cannot be
-  told to be legally free to read, so it does not count (`AGENTS.md`) and this
-  comparison does not rest on it.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1, on which the
+  comparison rests.
+  The plan links the published version by its DOI,
+  https://doi.org/10.4310/pamq.2017.v13.n3.a1, so that copy would count
+  if the page there offers it without a login or a paywall; on
+  2026-12-21 the page refused the job's requests with a challenge page
+  (HTTP 403), so whether it does could not be told. An earlier job read
+  the published version at the address that `references.bib` gave, but
+  this comparison does not rest on it.
 - **Issue:** #16192, #16242.
 
 ### Giroux's Lemma 12 does not reach the compactification
@@ -2244,9 +2249,14 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   the Levi-form estimate it uses $F(1+cF)$ with $F=w\phi_1$ in place of
   $(w+c\phi_1)\phi_1$; the two agree to first order along the level.
 - **Compared with:** [Giroux2017], in arXiv:1803.05929v1, for all three
-  slips; the published version that `references.bib` linked was
-  also read, but it cannot be told to be legally free to read, so it does
-  not count (`AGENTS.md`) and this comparison does not rest on it.
+  slips, on which the comparison rests.
+  The plan links the published version by its DOI,
+  https://doi.org/10.4310/pamq.2017.v13.n3.a1, so that copy would count
+  if the page there offers it without a login or a paywall; on
+  2026-12-21 the page refused the job's requests with a challenge page
+  (HTTP 403), so whether it does could not be told. An earlier job read
+  the published version at the address that `references.bib` gave, but
+  this comparison does not rest on it.
 - **Issue:** #14761, #16106.
 
 ### Giroux's Lemma 7 replaced by a correction near the zero set
@@ -2273,10 +2283,15 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   compactification of Proposition 5 is then a truncated completion of a
   sublevel (`design/stein-weinstein.md`, *Giroux's Section A*). The two
   statements are not comparable.
-- **Compared with:** [Giroux2017], in arXiv:1803.05929v1; the published
-  version that `references.bib` linked was also read, but it cannot be
-  told to be legally free to read, so it does not count (`AGENTS.md`) and this
-  comparison does not rest on it.
+- **Compared with:** [Giroux2017], in arXiv:1803.05929v1, on which the
+  comparison rests.
+  The plan links the published version by its DOI,
+  https://doi.org/10.4310/pamq.2017.v13.n3.a1, so that copy would count
+  if the page there offers it without a login or a paywall; on
+  2026-12-21 the page refused the job's requests with a challenge page
+  (HTTP 403), so whether it does could not be told. An earlier job read
+  the published version at the address that `references.bib` gave, but
+  this comparison does not rest on it.
 - **Issue:** #16192, #16242, #16349.
 
 ### Giroux's Proposition 5 only for zero sets of sections
@@ -2363,11 +2378,16 @@ Gompf1995, McDuff1991, McDuffPolterovich1994, McDuffSalamon2017.
   in place of $1-r$ the fibre form is $-dx\wedge dy/\pi$, which is smooth.
   No error is claimed.
 - **Compared with:** [Giroux2017], in arXiv:1803.05929v1, which fixes no
-  radial coordinate. The published version was read at the `url` that
-  `references.bib` gave, but that copy cannot be told to be legally free
-  to read, so it does not count (`AGENTS.md`): its wording on the fibre
-  coordinate was not read in a copy that counts, and this entry does not
-  rest on it.
+  radial coordinate, and on which the comparison rests.
+  The plan links the published version by its DOI,
+  https://doi.org/10.4310/pamq.2017.v13.n3.a1, so that copy would count
+  if the page there offers it without a login or a paywall; on
+  2026-12-21 the page refused the job's requests with a challenge page
+  (HTTP 403), so whether it does could not be told. An earlier job read
+  the published version at the address that `references.bib` gave, but
+  that reading is not known to have been of a copy that counts, so the
+  published wording on the fibre coordinate was not read in such a copy,
+  and this entry does not rest on it.
 - **Issue:** #16242.
 
 ### Giroux's Theorem 1 is exhausting by compact negative sublevels
