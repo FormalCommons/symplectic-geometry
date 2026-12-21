@@ -5,10 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.AffineSingularChain
-public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.StaircaseProd
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Product.Homeomorph
+import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Sum
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Pure
 import SymplecticGeometry.Data.Finset.Sort
 import SymplecticGeometry.Order.Extension.Linear
 
@@ -79,17 +81,13 @@ theorem finsetCongr_staircaseFlag_mem_orderedProdLex (σ : RealizationCell K p)
   have hσ := σ.card_finsetCongr_linearExtensionEquiv
   have hτ := τ.card_finsetCongr_linearExtensionEquiv
   have hsub := image_ofLinearExtension_staircaseFlag_subset hσ hτ hc
-  have hne : ((staircaseFlag hσ hτ hc).image ofLinearExtension).Nonempty :=
-    ⟨_, mem_image_of_mem _ (staircaseVertex_mem_staircaseFlag hσ hτ hc 0)⟩
   simp only [Equiv.finsetCongr_apply, image_ofLinearExtension_map_linearExtensionEquiv] at hsub
   rw [mem_orderedProdLex_iff, image_ofLex_finsetCongr_linearExtensionEquiv_symm_trans_toLex,
-    mem_orderedProd_iff]
-  refine ⟨(K.isRelLowerSet_faces σ.val.property).2
-      ((image_subset_image hsub).trans subset_product_image_fst) (hne.image _),
-    (L.isRelLowerSet_faces τ.val.property).2
-      ((image_subset_image hsub).trans subset_product_image_snd) (hne.image _),
-    isChain_image_ofLinearExtension_staircaseFlag (.of_nonempty (card_pos.1 (by omega)))
-      (.of_nonempty (card_pos.1 (by omega))) hσ hτ hc⟩
+    ← mem_toPreAbstractSimplicialComplex, orderedProd_toPreAbstractSimplicialComplex]
+  exact PreAbstractSimplicialComplex.mem_orderedProd_of_subset_product σ.val.property
+    τ.val.property hsub ⟨_, mem_image_of_mem _ (staircaseVertex_mem_staircaseFlag hσ hτ hc 0)⟩
+    (isChain_image_ofLinearExtension_staircaseFlag (.of_nonempty (card_pos.1 (by omega)))
+      (.of_nonempty (card_pos.1 (by omega))) hσ hτ hc)
 
 /-- The **staircase cell** of a `p`-cell `σ` of `K` and a `q`-cell `τ` of `L` along a
 `(p, q)`-shuffle `c`: the `(p + q)`-cell of `K.orderedProdLex L` whose vertex set is the staircase
