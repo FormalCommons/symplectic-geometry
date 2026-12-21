@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular
+import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
 
 /-!
@@ -34,10 +35,10 @@ the extra marks and `G` smooth in both (`ThickenedMap.isMultipointTerm_markTerm`
 derivative splits into two partial derivatives
 (`SymplecticGeometry.StableMap.sectionDeriv_eq_sectionDeriv_add_mfderiv`). The one in `u t z`
 vanishes, since `G (ys 0) q = 0` for every `q` (`ThickenedMap.markTerm_u`); the one in `ys` is the
-chain rule through the linear dependence of the mark term on the direction of the marks. A family
-`e t` is a combination of the vectors of a basis with coefficients continuous at `0`, and each
-such coefficient multiplies a reading that vanishes at `t = 0`, so only its value at `0` enters
-the derivative (Tau Ceti's `HasFDerivWithinAt.clm_apply_of_eq_zero`). This is the motion of the
+chain rule through the linear dependence of the mark term on the direction of the marks. The
+reading in a chart is linear in the vector and vanishes at `t = 0`, so for a family `e t` that is
+only continuous at `0`, only `e 0` enters the derivative
+(`SymplecticGeometry.HasDerivAt.linearMap_apply_of_eq_zero`). This is the motion of the
 extra marks to first order in Pardon's definition of the regular locus ([Pardon2016], §9.1 and
 Definition 9.2.5).
 
@@ -140,34 +141,16 @@ private theorem sectionDeriv_markTerm_const (hu : IsSmoothFamily I u) (h0 : u 0 
   rw [hGΛ, h1.mfderiv]
   have h3 := congrArg (fun L ↦ Λ (L 1)) h2
   exact (zero_add _).trans h3.symm
+
 /-- Along a smooth family, the reading in the chart at `u 0 z` of the mark terms of `α` at a
 fixed vector `f` of the obstruction space is differentiable at `t = 0`. -/
 private theorem differentiableAt_sectionInChart_markTerm (hu : IsSmoothFamily I u)
     (f : α.val.E) (z : Σ i, x.curve.X i) :
     DifferentiableAt ℝ (sectionInChart (u 0 z) u
       (fun t z ↦ x.markTerm w α z (u t z) (fun k ↦ u t ((x.marking α).point (.inr k))) f) z) 0 := by
-  set q₀ := u 0 z
-  set Φ : M × (Fin α.val.r → M) → ℂ →L[ℝ] F := fun p ↦
-    (trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ p.1 ∘L
-      x.markTerm w α z p.1 p.2 f
-  have hΦ : MDifferentiableAt (I.prod (ModelWithCorners.pi fun _ : Fin α.val.r ↦ I))
-      𝓘(ℝ, ℂ →L[ℝ] F) Φ (q₀, fun k ↦ u 0 ((x.marking α).point (.inr k))) :=
-    (((x.isMultipointTerm_markTerm w α f).contMDiffOn_continuousLinearMapAt_comp z
-      q₀).contMDiffAt (prod_mem_nhds ((chartAt H q₀).open_source.mem_nhds
-        (mem_chart_source H q₀)) Filter.univ_mem)).mdifferentiableAt one_ne_zero
-  have hc : MDifferentiableAt 𝓘(ℝ) (I.prod (ModelWithCorners.pi fun _ : Fin α.val.r ↦ I))
-      (fun t ↦ (u t z, fun k ↦ u t ((x.marking α).point (.inr k)))) 0 :=
-    ((hu.contMDiff_apply_left z).contMDiffAt.prodMk
-      (contMDiffAt_pi_iff.2 fun k ↦ (hu.contMDiff_apply_left _).contMDiffAt)).mdifferentiableAt
-        (by simp)
-  have hsrc : ∀ᶠ t in 𝓝 (0 : ℝ), u t z ∈ (chartAt H q₀).source :=
-    (hu.continuous z).continuousAt.preimage_mem_nhds ((chartAt H q₀).open_source.mem_nhds
-      (mem_chart_source H q₀))
-  refine (mdifferentiableAt_iff_differentiableAt.1 (hΦ.comp 0 hc)).congr_of_eventuallyEq ?_
-  filter_upwards [hsrc] with t ht
-  rw [sectionInChart_def, ← TangentBundle.continuousLinearMapAt_trivializationAt ht]
-  -- `Φ` is this composite by definition.
-  rfl
+  simpa using (Perturbation.ofMultipointLinear (fun k ↦ (x.marking α).point (.inr k))
+    (x.isMultipointTerm_markTerm w α)).differentiableAt_sectionInChart u (fun _ ↦ f) z hu
+    contDiff_const
 
 /-- **The mark terms of a datum along a smooth family, read in a chart, have a derivative.** Let
 `u` be a smooth family of maps from the normalization (`StableMap.IsSmoothFamily`) with
@@ -194,44 +177,21 @@ theorem hasDerivAt_sectionInChart_markTerm (hu : IsSmoothFamily I u) (h0 : u 0 =
             (mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.r → ℂ)
               (fun t ↦ x.markDirection α (fun k ↦ u t ((x.marking α).point (.inr k))) ∘
                 (x.φ α).perm.symm) 0 1)) : ℂ →ₗ[ℝ] F))) 0 := by
-  set b := Module.finBasis ℝ α.val.E
   set ys : ℝ → Fin α.val.r → M := fun t k ↦ u t ((x.marking α).point (.inr k))
-  set R : Fin (Module.finrank ℝ α.val.E) → ℝ → ℂ →L[ℝ] F := fun j ↦
-    sectionInChart (u 0 z) u (fun t z ↦ x.markTerm w α z (u t z) (ys t) (b j)) z
-  have hread : sectionInChart (u 0 z) u (fun t z ↦ x.markTerm w α z (u t z) (ys t) (e t)) z =
-      fun t ↦ ∑ j, b.repr (e t) j • R j t := by
-    funext t
-    ext v
-    refine (sectionInChart_apply _ _ _ _ _ v).trans ?_
-    conv_lhs => rw [← b.sum_repr (e t)]
-    simp only [R, map_sum, map_smul, sum_apply, smul_apply]
-    erw [sum_apply, map_sum]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    erw [smul_apply, map_smul]
-    exact congrArg _ (sectionInChart_apply (u 0 z) u
-      (fun t z ↦ x.markTerm w α z (u t z) (ys t) (b j)) z t v).symm
-  have hR0 (j) : R j 0 = 0 := by
-    have : ys 0 = fun k ↦ x.u ((x.marking α).point (.inr k)) := by simp only [ys, h0]
-    simp only [R, sectionInChart_def, this, markTerm_u, LinearMap.zero_apply,
-      ContinuousLinearMap.comp_zero]
-    rfl
-  set S : Fin (Module.finrank ℝ α.val.E) → ℂ →L[ℝ] F := fun j ↦
-    sectionDeriv u (fun t z ↦ x.markTerm w α z (u t z) (ys t) (b j)) z with hS
-  have hRd (j) : HasDerivAt (R j) (S j) 0 := by
-    have h := (differentiableAt_sectionInChart_markTerm (w := w) hu (b j) z).hasDerivAt
-    rw [← sectionDeriv_eq_deriv_self (hu.continuous z).continuousAt] at h
-    exact h
-  have hc (j) : ContinuousAt (fun t ↦ b.repr (e t) j) 0 :=
-    ((LinearMap.continuous_of_finiteDimensional ((b.coord j))).continuousAt).comp he
-  have hsum : HasDerivAt (fun t ↦ ∑ j, b.repr (e t) j • R j t) (∑ j, b.repr (e 0) j • S j) 0 := by
-    refine HasDerivAt.fun_sum fun j _ ↦ ?_
-    have h := (hRd j).hasFDerivAt.hasFDerivWithinAt (s := Set.univ).clm_apply_of_eq_zero
-      (c := fun t ↦ b.repr (e t) j • ContinuousLinearMap.id ℝ (ℂ →L[ℝ] F))
-      ((hc j).smul continuousAt_const).continuousWithinAt (hR0 j)
-    simpa using (h.hasFDerivAt Filter.univ_mem).hasDerivAt
-  -- The right side is linear in the vector `e 0`.
+  -- The chart readings at time `t`, as a linear map of the vector of the obstruction space.
+  set L : ℝ → α.val.E →ₗ[ℝ] ℂ →L[ℝ] F := fun t ↦
+    { toFun := fun f ↦ sectionInChart (u 0 z) u (fun t z ↦ x.markTerm w α z (u t z) (ys t) f) z t
+      map_add' := fun f f' ↦ by
+        simp only [map_add]
+        exact congrFun (sectionInChart_add _ u _ _ z) t
+      map_smul' := fun c f ↦ by
+        simp only [map_smul, RingHom.id_apply]
+        exact congrFun (sectionInChart_smul _ u _ c z) t }
+  have hLapp (t : ℝ) (f : α.val.E) : L t f =
+      sectionInChart (u 0 z) u (fun t z ↦ x.markTerm w α z (u t z) (ys t) f) z t := rfl
   set D : Fin α.val.r → ℂ := mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.r → ℂ)
     (fun t ↦ x.markDirection α (ys t) ∘ (x.φ α).perm.symm) 0 1
+  -- The right side, as a linear map of the vector of the obstruction space.
   set Λ : α.val.E →ₗ[ℝ] ℂ →L[ℝ] F :=
     (LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ complexAntilinearPart
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
@@ -242,18 +202,28 @@ theorem hasDerivAt_sectionInChart_markTerm (hu : IsSmoothFamily I u) (h0 : u 0 =
           (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)).toLinearMap ∘ₗ
         (ContinuousLinearMap.apply ℝ (ℂ →L[ℝ] F) D).toLinearMap) ∘ₗ
       α.val.pullbackIsoDerivₗ (w α) (x.φ α z) (u 0 z)
-  have hSΛ (j) : S j = Λ (b j) := by
-    rw [hS]
-    refine (sectionDeriv_markTerm_const (w := w) hu h0 (b j) z).trans ?_
+  have hΛ (f : α.val.E) : Λ f = sectionDeriv u
+      (fun t z ↦ x.markTerm w α z (u t z) (ys t) f) z := by
+    refine Eq.trans ?_ (sectionDeriv_markTerm_const (w := w) hu h0 f z).symm
     simp only [Λ, LinearMap.coe_comp, Function.comp_apply, Datum.pullbackIsoDerivₗ_apply]
     rfl
+  have hL (f : α.val.E) : HasDerivAt (fun t ↦ L t f) (Λ f) 0 := by
+    rw [hΛ, sectionDeriv_eq_deriv_self (hu.continuous z).continuousAt]
+    exact (differentiableAt_sectionInChart_markTerm (w := w) hu f z).hasDerivAt
+  have hL0 : L 0 = 0 := by
+    have : ys 0 = fun k ↦ x.u ((x.marking α).point (.inr k)) := by simp only [ys, h0]
+    ext f : 1
+    simp only [hLapp, sectionInChart_def, this, markTerm_u,
+      LinearMap.zero_apply, ContinuousLinearMap.comp_zero]
+    -- The zero maps into `TangentSpace I (u 0 z)` and into `F` are the same map.
+    rfl
+  have hread : sectionInChart (u 0 z) u
+      (fun t z ↦ x.markTerm w α z (u t z) (ys t) (e t)) z = fun t ↦ L t (e t) := by
+    funext t
+    rw [hLapp, sectionInChart_def, sectionInChart_def]
   rw [hread]
-  refine hsum.congr_deriv ?_
-  refine (Finset.sum_congr rfl fun j _ ↦ congrArg (b.repr (e 0) j • ·) (hSΛ j)).trans ?_
-  refine (Finset.sum_congr rfl fun j _ ↦ (map_smul Λ (b.repr (e 0) j) (b j)).symm).trans ?_
-  rw [← map_sum, b.sum_repr]
-  simp only [Λ, LinearMap.coe_comp, Function.comp_apply, Datum.pullbackIsoDerivₗ_apply]
-  rfl
+  exact (HasDerivAt.linearMap_apply_of_eq_zero hL hL0 he).congr_deriv
+    ((hΛ (e 0)).trans (sectionDeriv_markTerm_const hu h0 (e 0) z))
 
 /-- **The derivative of the mark terms of a datum along a smooth family.** Let `u` be a smooth
 family of maps from the normalization (`StableMap.IsSmoothFamily`) with `u 0 = x.u`, and `e` a
@@ -307,14 +277,9 @@ theorem sectionDeriv_markPerturbation (hu : IsSmoothFamily I u) (h0 : u 0 = x.u)
       (fun t z ↦ (x.markPerturbation w).toFun (u t) z (e t)) z = fun t ↦ ∑ α : A,
         sectionInChart (u 0 z) u (fun t z ↦ x.markTerm w α z (u t z)
           (fun k ↦ u t ((x.marking α).point (.inr k))) (e t α)) z t := by
-    funext t
-    ext v
-    refine (sectionInChart_apply _ _ _ _ _ v).trans ?_
     simp only [markPerturbation_toFun_apply]
-    erw [sum_apply, map_sum, sum_apply]
-    exact Finset.sum_congr rfl fun α _ ↦ (sectionInChart_apply (u 0 z) u
-      (fun t z ↦ x.markTerm w α z (u t z) (fun k ↦ u t ((x.marking α).point (.inr k))) (e t α))
-      z t v).symm
+    exact sectionInChart_sum Finset.univ (u 0 z) u (fun α t z ↦ x.markTerm w α z (u t z)
+      (fun k ↦ u t ((x.marking α).point (.inr k))) (e t α)) z
   rw [sectionDeriv_eq_deriv_self (hu.continuous z).continuousAt, hread]
   exact (HasDerivAt.fun_sum fun α _ ↦ hasDerivAt_sectionInChart_markTerm hu h0
     ((continuous_apply α).continuousAt.comp he) z).deriv
