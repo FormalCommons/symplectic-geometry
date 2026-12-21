@@ -257,8 +257,8 @@ and two rows of its milestone table.
   - The `IsEmpty` instance of `⊥ : Opens X` is Tau Ceti's
     `TopologicalSpace.Opens.isEmpty_bot`, in `TauCeti/Topology/Sets/Opens.lean`.
 - `Lagrangian.lean` no longer uses *Cotangent bundles* or
-  `normalBundleDiffeomorphOfIsLagrangianMap`, since the comparison theorem
-  needs only that the zero section is Lagrangian. The part therefore no
+  `normalBundleDiffeomorphOfIsLagrangianMap`, since it takes the chart from
+  Tau Ceti's Weinstein theorem. The part therefore no
   longer builds on *Cotangent bundles*. No open issue has a blocker that
   this changes: #476 is blocked only by its design issue.
 - This part adds nothing to `Analysis/Calculus/DifferentialForm/LieDeriv.lean`:
@@ -575,11 +575,10 @@ the milestone. For a Lagrangian `f : SmoothEmbedding J I ∞ L M`:
 `ψ : U ≃ₘ V` with `ψ ⟨zeroSection _ _ q, _⟩ = ⟨f q, _⟩` and `ψ` pulling the
 restriction of `ω` back to the restriction of
 `TauCeti.CotangentBundle.symplecticForm J L`, which is
-$-d\lambda_{\mathrm{can}}$, the page's sign. Route: the comparison theorem
-for `f₀ = Bundle.zeroSectionSmoothEmbedding` (Lagrangian by Tau Ceti's
-`TauCeti.CotangentBundle.isLagrangianMap_zeroSection`) and `f₁ = f`, with `L = 0`. Both restricted
-forms are `0`. The dimensions agree by Tau Ceti's
-`IsLagrangianMap.two_mul_finrank`. Milestone:
+$-d\lambda_{\mathrm{can}}$, the page's sign. Route: the inverse of the map that Tau
+Ceti's
+`TauCeti.SmoothTwoForm.IsSymplectic.exists_diffeomorph_opens_cotangent_of_isLagrangianEmbedding`
+gives, which holds for noncompact `L`. Milestone:
 *Lagrangian neighbourhood theorem*.
 
 ### `Geometry/Manifold/SmoothEmbedding/Diffeomorph.lean`
@@ -723,8 +722,7 @@ four theorems share.
   `LinearAlgebra/Symplectic/Standard/Basic.lean`, in `AdaptedDarboux.lean`;
   `StdSpace` also in `CharacteristicFoliation.lean`.
 - *Cotangent bundles* is not used: `Lagrangian.lean` needs only Tau Ceti's
-  `symplecticForm` and `isLagrangianMap_zeroSection`, because the comparison
-  theorem replaces the zero-section splitting.
+  Weinstein theorem.
 - Tau Ceti and Mathlib, as listed in *What exists, and what the part adds*.
 
 ## Building issues
