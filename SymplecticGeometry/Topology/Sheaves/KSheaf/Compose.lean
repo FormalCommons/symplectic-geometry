@@ -56,9 +56,6 @@ variable {C : Type u} [Category.{w} C] {D : Type v} [Category.{w} D] {X : TopCat
   [T2Space X] [LocallyCompactSpace X] (G : C ⥤ D)
   [PreservesLimitsOfSize.{w, w} G] [PreservesFilteredColimitsOfSize.{w, w} G]
 
-section Compose
-
-
 /-- Composing K-sheaves with a functor `G` that preserves limits and filtered colimits: the
 K-sheaf `F ⋙ G` (`TopCat.KPresheaf.IsKSheaf.comp`). -/
 @[expose] noncomputable def compose : KSheaf C X ⥤ KSheaf D X :=
@@ -73,8 +70,6 @@ lemma compose_obj_obj (F : KSheaf C X) : ((compose G).obj F).obj = F.obj ⋙ G :
 lemma compose_map_hom {F F' : KSheaf C X} (φ : F ⟶ F') :
     ((compose G).map φ).hom = Functor.whiskerRight φ.hom G :=
   (rfl)
-
-end Compose
 
 variable [HasLimitsOfSize.{w, w} C] [HasColimitsOfSize.{w, w} C]
   {FC : C → C → Type*} {CC : C → Type w} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)]
