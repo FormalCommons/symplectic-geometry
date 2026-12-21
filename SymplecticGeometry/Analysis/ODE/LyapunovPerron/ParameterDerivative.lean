@@ -5,13 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-import TauCeti.Analysis.Calculus.FDeriv.Remainder
 import TauCeti.Analysis.ODE.LyapunovPerron.Local
 import TauCeti.Analysis.ODE.LyapunovPerron.VectorField
+import SymplecticGeometry.Analysis.ODE.LyapunovPerron.VectorField
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
 public import TauCeti.Analysis.ODE.LyapunovPerron.Smooth
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import SymplecticGeometry.Topology.ContinuousMap.Bounded.Normed
 
 /-!
@@ -47,10 +45,9 @@ bounded curves, for every `t` at once.
   which agrees near `0` with the graph map of each order `n` built inside its confinement ball.
 
 The proof of `exists_localStableGraph_of_contDiffAt_fderiv` follows Tau Ceti's proof of
-`ContinuousLinearMap.exists_localStableGraph_of_contDiffAt`; its choice of the radii follows the
-private Tau Ceti step `TauCeti.exists_vectorField_remainder_data`, proved here again since it is
-not public, from Tau Ceti's public `HasFDerivAt.hasFDerivAt_comp_add_sub_zero` and
-`TauCeti.exists_pos_lyapunovPerronBound_mul_lt`.
+`ContinuousLinearMap.exists_localStableGraph_of_contDiffAt`, and chooses the radii by
+`TauCeti.exists_vectorField_remainder_data`, which Tau Ceti keeps `private` and the library holds
+as a public copy in `SymplecticGeometry/Analysis/ODE/LyapunovPerron/VectorField.lean`.
 
 ## References
 
@@ -115,47 +112,6 @@ end Solution
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {V : E → E} {x : E} {n : ℕ} {A P : E →L[ℝ] E} {K α : ℝ≥0}
 
-/-- The radii of the local stable graph: at a point `x` where `V` has derivative `A`, the remainder
-`z ↦ V (x + z) - A z` has derivative zero at `0`, is Lipschitz on a closed ball with a constant
-small against the dichotomy constants, and is uniformly `C^n` on the open ball; a smaller
-parameter radius `ρ` keeps the Lyapunov–Perron bound of every point of the closed ball of
-radius `ρ` inside that ball. The radius `r` can be taken at most any given `r₀ > 0`. -/
-private theorem exists_remainder_radii (hn : 1 ≤ n) (hV : ContDiffAt ℝ n V x)
-    (hA : HasFDerivAt V A x) (hα : 0 < α) {r₀ : ℝ} (hr₀ : 0 < r₀) :
-    ∃ ε : ℝ≥0, ∃ r > 0, r ≤ r₀ ∧ ∃ ρ > 0,
-      LipschitzOnWith ε (fun z ↦ V (x + z) - A z) (closedBall 0 r) ∧
-      HasFDerivAt (fun z ↦ V (x + z) - A z) (0 : E →L[ℝ] E) 0 ∧
-      2 * K * (ε * 2) < α ∧
-      TauCeti.UniformContDiffOn ℝ n (fun z ↦ V (x + z) - A z) (ball 0 r) ∧
-      (K : ℝ) / (1 - 2 * K * ((ε : ℝ) * 2) / α) * ρ < r ∧
-      ∀ z ∈ closedBall (0 : E) ρ, (K : ℝ) / (1 - 2 * K * ((ε : ℝ) * 2) / α) * ‖z‖ < r := by
-  set N : E → E := fun z ↦ V (x + z) - A z
-  have hN : ContDiffAt ℝ n N 0 := by
-    have hVx : ContDiffAt ℝ n V (x + 0) := by simpa using hV
-    exact (hVx.comp 0 (contDiffAt_const.add contDiffAt_id)).sub A.contDiff.contDiffAt
-  have hN' : HasFDerivAt N (0 : E →L[ℝ] E) 0 := hA.hasFDerivAt_comp_add_sub_zero
-  set ε : ℝ≥0 := α / (8 * (K + 1))
-  have hε : 0 < ε := by positivity
-  have hsmall : 2 * K * (ε * 2) < α := by
-    apply NNReal.coe_lt_coe.1
-    have hαR : (0 : ℝ) < α := hα
-    push_cast [ε]
-    rw [div_mul_eq_mul_div, ← mul_div_assoc, div_lt_iff₀ (by positivity)]
-    nlinarith [mul_nonneg α.coe_nonneg K.coe_nonneg]
-  have hN1 : ContDiffAt ℝ 1 N 0 := hN.of_le (by exact_mod_cast hn)
-  obtain ⟨u, hu, hNu⟩ := (hN1.hasStrictFDerivAt hN'
-    one_ne_zero).exists_lipschitzOnWith_of_nnNorm_lt ε (by simpa using hε)
-  obtain ⟨r₁, hr₁, hr₁u⟩ := Metric.mem_nhds_iff.1 hu
-  obtain ⟨r₂, hr₂, hNn⟩ := hN.exists_uniformContDiffOn_closedBall
-  set r := min (min (r₁ / 2) r₂) r₀
-  have hr : 0 < r := lt_min (lt_min (by positivity) hr₂) hr₀
-  obtain ⟨ρ, hρ, hρr, hball⟩ := TauCeti.exists_pos_lyapunovPerronBound_mul_lt (E := E) hsmall hr
-  refine ⟨ε, r, hr, min_le_right _ _, ρ, hρ, hNu.mono ?_, hN', hsmall, hNn.mono ?_, hρr, hball⟩
-  · exact (closedBall_subset_ball (((min_le_left _ _).trans (min_le_left _ _)).trans_lt
-      (by linarith))).trans hr₁u
-  · exact ball_subset_closedBall.trans
-      (closedBall_subset_closedBall ((min_le_left _ _).trans (min_le_right _ _)))
-
 /-- **Local stable graph with a bounded parameter derivative.** Under the hypotheses of
 `ContinuousLinearMap.exists_localStableGraph_of_contDiffAt`, and for any bound `r₀ > 0`, there
 are a confinement radius `r ≤ r₀`, a parameter radius `ρ` and a graph map `g` with all of that
@@ -186,7 +142,7 @@ theorem exists_localStableGraph_of_contDiffAt_fderiv
         (∀ t, 0 ≤ t → DifferentiableAt ℝ (fun w ↦ y w t) z) ∧
         ∃ C : ℝ, ∀ t, 0 ≤ t → ‖fderiv ℝ (fun w ↦ y w t) z‖ ≤ C := by
   obtain ⟨ε, r, hr, hrr₀, ρ, hρ, hN, hN', hsmall, hNn, hρr, hball⟩ :=
-    exists_remainder_radii (K := K) hn hV hA hα hr₀
+    TauCeti.exists_vectorField_remainder_data (K := K) hn hV hA hα hr₀
   set N : E → E := fun z ↦ V (x + z) - A z
   have hN0 : N 0 = 0 := by simp [N, hx]
   have hfield : (fun (_ : ℝ) z ↦ A z + N z) = fun (_ : ℝ) z ↦ V (x + z) := by
