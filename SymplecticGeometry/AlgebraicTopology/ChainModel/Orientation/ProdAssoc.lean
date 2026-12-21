@@ -59,6 +59,7 @@ variable {X Y Z : PLCell.{u}}
 
 /-- The order isomorphism of the indices of `prodAssoc X Y Z` maps the stratum `((s, t), r)` of
 `(X.prod Y).prod Z` to the stratum `(s, (t, r))` of `X.prod (Y.prod Z)`. -/
+@[simp]
 theorem prodAssoc_idxIso_apply_mk (s : X.Idx) (t : Y.Idx) (r : Z.Idx) :
     (prodAssoc X Y Z).idxIso ((((s, t) : (X.prod Y).Idx), r) : ((X.prod Y).prod Z).Idx) =
       ((s, ((t, r) : (Y.prod Z).Idx)) : (X.prod (Y.prod Z)).Idx) :=
