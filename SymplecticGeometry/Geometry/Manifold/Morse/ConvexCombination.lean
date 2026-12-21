@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
+import SymplecticGeometry.Analysis.Calculus.Morse.BirthDeathNormalForm
 import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.OfCubic
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 import SymplecticGeometry.Analysis.Normed.Operator.Functional
@@ -55,7 +56,8 @@ dimension (`ContinuousLinearMap.isInvertible_of_injective`).
 In the birth–death case, read `f` and `g` in the chart at `p` as `F` and `G`, with Hessians `B` and
 `B'`, and `X` as `Y`, with linearization `A`. The second-order inequality gives
 `ker B = ker A = ker B'` (`ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le`), and
-`ker B` is a line `ℝ ∙ e` with `D³F e e e ≠ 0` (`SymplecticGeometry.nonempty_birthDeathChart_iff`).
+`ker B` is a line `ℝ ∙ e` with `D³F e e e ≠ 0`
+(`SymplecticGeometry.nonempty_birthDeathChart_iff_isBirthDeathPoint`, `TauCeti.IsBirthDeathPoint`).
 Along the parabolas `t ↦ t • e + t ^ 2 • w` the inequality holds at order `t ^ 4`
 (`SymplecticGeometry.exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero`), as
 `κ * (‖β‖ ^ 2 + ‖α‖ ^ 2) ≤ α β` with `α = B w + D³F e e / 2` and `β = A w + D²Y e e / 2`, and in
@@ -64,7 +66,8 @@ the same way between `α' = B' w + D³G e e / 2` and the same `β`. The rest is 
 `D³G e e e` vanished, the form `D³G e e` would vanish on `ker B'`, so `α' = 0` for some `w`;
 then `β = 0` by the inequality for `g`, so `α = 0` by the inequality for `f`, and
 `α e = D³F e e e / 2` since `B` is symmetric and `B e = 0`. The converse of the criterion,
-`SymplecticGeometry.nonempty_birthDeathChart_of_ker_eq_span_singleton`, then gives the chart of `g`.
+`SymplecticGeometry.nonempty_birthDeathChart_of_isBirthDeathPoint`, with
+`TauCeti.IsBirthDeathPoint.of_ker_eq_span_singleton`, then gives the chart of `g`.
 The terms of `dG` and of `Y` across `e` enter only through `w`, so no chart adapted to `f` is used.
 
 ## References
@@ -176,7 +179,9 @@ theorem BirthDeathChart.nonempty_of_isGradientLikeAt {p : M} (φ : BirthDeathCha
     (hX : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 2 (fun x ↦ (X x : TangentBundle 𝓘(ℝ, E) M)) p) :
     Nonempty (BirthDeathChart E g p) := by
   have hf := φ.eventually_contMDiffAt
-  obtain ⟨e, -, -, hkerF, h3F⟩ := (nonempty_birthDeathChart_iff hf).1 ⟨φ⟩
+  have hbdF := (nonempty_birthDeathChart_iff_isBirthDeathPoint hf).1 ⟨φ⟩
+  obtain ⟨e, hev, he0⟩ := hbdF.exists_ne_zero
+  have hkerF := hbdF.ker_eq_span_singleton hev he0
   have hfp := φ.mem_criticalPoints
   -- `p` is a critical point of `g`, since `X` vanishes there.
   have hgp : p ∈ criticalPoints 𝓘(ℝ, E) g := (hXf.mem_criticalPoints_iff hXg).1 hfp
@@ -202,8 +207,9 @@ theorem BirthDeathChart.nonempty_of_isGradientLikeAt {p : M} (φ : BirthDeathCha
     exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero hXf hfp hF hX (hmem _ hkerF)
   obtain ⟨κ', hκ', hκG⟩ :=
     exists_pos_mul_norm_sq_add_sq_le_of_fderiv_fderiv_apply_eq_zero hXg hgp hG hX (hmem _ hkerG)
-  refine nonempty_birthDeathChart_of_ker_eq_span_singleton hg
-    (fderiv_comp_extChartAt_symm_eq_zero_of_mem_criticalPoints hgp) hkerG fun h3G ↦ h3F ?_
+  refine nonempty_birthDeathChart_of_isBirthDeathPoint hg <| .of_ker_eq_span_singleton hG
+    (fderiv_comp_extChartAt_symm_eq_zero_of_mem_criticalPoints hgp) hkerG fun h3G ↦
+      he0 (hbdF.eq_zero_of_fderiv_fderiv_fderiv_apply_eq_zero e hev ?_)
   -- The cubic term of `f` along `e` vanishes with that of `g`.
   have h := ContinuousLinearMap.apply_eq_zero_of_apply_eq_zero_of_mul_norm_sq_add_norm_sq_le
     (fun v w ↦ hF.isSymmSndFDerivAt (by simp; norm_num) v w)
