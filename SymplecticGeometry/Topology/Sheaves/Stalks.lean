@@ -112,8 +112,8 @@ sheaves of abelian groups, and the proof follows it.
 * `TopCat.Sheaf.hom_ext_of_stalkFunctor_map`: for sheaves in a concrete category whose
   forgetful functor preserves limits and filtered colimits and reflects isomorphisms, two
   morphisms that agree on every stalk are equal, and
-  `TopCat.Sheaf.hom_ext_pushforward_of_stalkFunctor_map`: two morphisms into a pushforward along
-  an inducing map are equal if they agree on the stalks at the points of its range.
+  `TopCat.Sheaf.hom_ext_pushforward_of_stalkFunctor_map`: two morphisms into a pushforward are
+  equal if they agree on the stalks at the points of the range of the map.
 * `TopCat.Sheaf.isZero_stalk_pushforward_of_notMem_closure_range`: the stalk of `f_* F` at a
   point outside the closure of the range of `f` is zero.
 -/
@@ -679,18 +679,19 @@ theorem hom_ext_of_stalkFunctor_map {F G : X.Sheaf A} {f g : F ⟶ G}
     rw [← Presheaf.stalkFunctor_map_germ_apply, ← Presheaf.stalkFunctor_map_germ_apply, h]
 
 include FA CA in
-/-- Two morphisms of sheaves `F ⟶ f_* G` into the pushforward along an inducing map `f : X ⟶ Y`,
+/-- Two morphisms of sheaves `F ⟶ f_* G` into the pushforward along a continuous map `f : X ⟶ Y`,
 with values in a concrete category as in `hom_ext_of_stalkFunctor_map`, are equal if their maps
 on the stalks at the points `f x` of the range of `f` are: the morphisms `f^* F ⟶ G` that the
 adjunction `pullbackPushforwardAdjunction` attaches to them then agree on every stalk. -/
-theorem hom_ext_pushforward_of_stalkFunctor_map {f : X ⟶ Y} (hf : IsInducing f) {F : Y.Sheaf A}
-    {G : X.Sheaf A} {g₁ g₂ : F ⟶ (pushforward A f).obj G}
+theorem hom_ext_pushforward_of_stalkFunctor_map {f : X ⟶ Y} {F : Y.Sheaf A} {G : X.Sheaf A}
+    {g₁ g₂ : F ⟶ (pushforward A f).obj G}
     (h : ∀ x : X, (Presheaf.stalkFunctor A (f x)).map g₁.hom =
       (Presheaf.stalkFunctor A (f x)).map g₂.hom) :
     g₁ = g₂ := by
   refine ((pullbackPushforwardAdjunction A f).homEquiv F G).symm.injective
     (hom_ext_of_stalkFunctor_map fun x ↦ ?_)
-  rw [stalkFunctor_map_homEquiv_symm hf, stalkFunctor_map_homEquiv_symm hf, h]
+  rw [stalkFunctor_map_homEquiv_symm_eq_stalkPushforward,
+    stalkFunctor_map_homEquiv_symm_eq_stalkPushforward, h]
 
 /-- The map on stalks at `x` of `eqToHom` between equal sheaves `F = G` is `eqToHom` of the induced
 equality of the stalks. -/

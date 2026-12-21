@@ -141,8 +141,7 @@ theorem orientationSheaf_hom_ext {F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of 
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x.val).map ψ.hom) :
     φ = ψ := by
   rw [← cancel_mono (eqToHom (orientationSheaf_def k M I))]
-  refine TopCat.Sheaf.hom_ext_pushforward_of_stalkFunctor_map
-    (Opens.isOpenEmbedding (X := TopCat.of M) (I.interiorOpens M)).isInducing fun x ↦ ?_
+  refine TopCat.Sheaf.hom_ext_pushforward_of_stalkFunctor_map fun x ↦ ?_
   rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
     Functor.map_comp, Functor.map_comp]
   exact congrArg (· ≫ _) (h x)
