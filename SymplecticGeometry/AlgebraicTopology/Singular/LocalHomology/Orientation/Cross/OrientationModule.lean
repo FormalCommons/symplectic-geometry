@@ -59,14 +59,14 @@ through `F × G`
 (`TauCeti.baseChangeOrientationModuleCrossEquiv_tmul_assoc`,
 and `TauCeti.baseChangeOrientationModuleCrossEquiv_assoc` for the linear
 equivalences). It comes from the associativity of the cross product of local homology at the
-origin (`TauCeti.singularHomologyComplZeroPairCross_assoc`), which is that of the cross product of
-pairs (`TopCat.singularHomologyCrossRelPair_assoc`) moved along the identifications
-`complZeroProdPairIso`, as the library's `SymplecticGeometry.localHomologyCrossAt_assoc` does for
-the complements of points. With the coefficients multiplied afterwards
-(`TauCeti.singularHomologyComplZeroPairCross_mul_assoc`) it follows as the library's
-`TopCat.singularHomologyCrossRelPair_mul_assoc` does for pairs. On generators, the coefficients
-`c` above then satisfy `c_(E,F) c_(E × F, G) = c_(F,G) c_(E, F × G)`, the orientation of
-`E × (F × G)` being the image of that of `(E × F) × G`.
+origin (`TauCeti.singularHomologyComplZeroPairCross_assoc`), and with the coefficients multiplied
+afterwards (`TauCeti.singularHomologyComplZeroPairCross_mul_assoc`). Both are the associativity
+of the cross product of pairs at complements of points
+(`TopCat.singularHomologyCrossRelPair_compl_singleton_assoc` and
+`TopCat.singularHomologyCrossRelPair_compl_singleton_mul_assoc`) at the origins, once
+`complZeroProdPairIso` and the map of the associator are written as maps of pairs. On generators,
+the coefficients `c` above then satisfy `c_(E,F) c_(E × F, G) = c_(F,G) c_(E, F × G)`, the
+orientation of `E × (F × G)` being the image of that of `(E × F) × G`.
 
 The same two laws are also stated for the inverse of the cross identification, which splits
 `k ⊗ o_(E × F)` into two factors
@@ -195,44 +195,16 @@ theorem singularHomologyComplZeroPairCross_assoc (R S T : ModuleCat.{w} k)
         (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularHomology R p ◁
           singularHomologyComplZeroPairCross F G S T q r qr hqr ≫
         singularHomologyComplZeroPairCross E (F × G) R (S ⊗ T) p qr n hn' := by
-  have hZ : Set.MapsTo (𝟙 (TopCat.of G)) ({0}ᶜ : Set (TopCat.of G)) {0}ᶜ := fun _ h ↦ h
-  have hX : Set.MapsTo (𝟙 (TopCat.of E)) ({0}ᶜ : Set (TopCat.of E)) {0}ᶜ := fun _ h ↦ h
-  have hnatL := TopCat.singularHomologyCrossRelPair_naturality (TopCat.of E ⊗ TopCat.of F)
-    (TopCat.of G) _ ({0}ᶜ : Set (TopCat.of G)) (R ⊗ S) T pq r n hn
-    (A' := ({0}ᶜ : Set (TopCat.of (E × F))))
-    (TopCat.tensorObjIsoProd E F).hom
-    (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl (0 : E) (0 : F)) (𝟙 _) hZ
-  have hnatR := TopCat.singularHomologyCrossRelPair_naturality (TopCat.of E)
-    (TopCat.of F ⊗ TopCat.of G) ({0}ᶜ : Set (TopCat.of E)) _ R (S ⊗ T) p qr n hn'
-    (B' := ({0}ᶜ : Set (TopCat.of (F × G)))) (𝟙 _) hX
-    (TopCat.tensorObjIsoProd F G).hom
-    (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl (0 : F) (0 : G))
-  simp only [TopPair.ofSubsetMap_id, TopPair.singularHomologyMap_id, tensorHom_id] at hnatL
-  simp only [TopPair.ofSubsetMap_id, TopPair.singularHomologyMap_id, id_tensorHom] at hnatR
-  have hA := TopCat.singularHomologyCrossRelPair_assoc (TopCat.of E) (TopCat.of F) (TopCat.of G)
-    {0}ᶜ {0}ᶜ {0}ᶜ R S T p q r pq qr n hpq hqr hn hn'
+  -- The associativity of the cross product at the complements of the origins, after writing
+  -- `complZeroProdPairIso` and the map of the associator as maps of pairs.
+  have h := TopCat.singularHomologyCrossRelPair_compl_singleton_assoc (0 : E) (0 : F) (0 : G)
+    p q r pq qr n hpq hqr hn hn' R S T
+  simp only [TopPair.prodComplSingletonIso_hom] at h
   simp only [singularHomologyComplZeroPairCross_def, ← Category.assoc,
     ← TopCat.singularHomologyCrossRelPair_def, TopPair.singularHomologyMapIso_hom]
-  simp only [complZeroProdPairIso_hom_eq_ofSubsetMap, Category.assoc, comp_whiskerRight,
-    whiskerLeft_comp]
-  rw [reassoc_of% hnatL, reassoc_of% hnatR]
-  rw [← TopPair.singularHomologyMap_comp_assoc,
-    TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc]
-  rw [← reassoc_of% hA, ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp,
-    ← TopPair.singularHomologyMap_comp]
-  -- Both sides are now the same maps followed by a map of pairs; those agree, being
-  -- `((a, b), c) ↦ (a, (b, c))` on points.
-  congr 4
-  refine TopPair.hom_ext_of_fst _ (TopCat.ext fun z ↦ ?_)
-  simp only [TopPair.Hom.fst_comp, ContinuousLinearEquiv.complZeroPairIso_hom,
-    ConcreteCategory.comp_apply, TopPair.ofSubsetMap_fst_apply, TopCat.whiskerRight_apply,
-    TopCat.whiskerLeft_apply, TopCat.tensorObjIsoProd_hom_apply, TopCat.associator_hom_apply_1,
-    TopCat.associator_hom_apply_2_1, TopCat.associator_hom_apply_2_2]
-  -- `erw`: the points are typed in the products of `TopCat` while the maps of pairs are typed on
-  -- `TopCat.of` of the products of spaces, so `rw` does not see the patterns.
-  erw [TopPair.ofSubsetMap_fst_apply, TopPair.ofSubsetMap_fst_apply, TopPair.ofSubsetMap_fst_apply,
-    TopCat.tensorObjIsoProd_hom_apply, TopCat.tensorObjIsoProd_hom_apply]
-  simp
+  simp only [complZeroProdPairIso_hom_eq_ofSubsetMap, ContinuousLinearEquiv.complZeroPairIso_hom,
+    Category.assoc]
+  exact h
 
 /-- **Associativity of the cross product at the origin followed by a multiplication.** Let
 `μ : R ⊗ R ⟶ R` be associative, `(μ ▷ R) ≫ μ = (α_ R R R).hom ≫ (R ◁ μ) ≫ μ`, and write `a × b`
@@ -259,22 +231,15 @@ theorem singularHomologyComplZeroPairCross_mul_assoc {R : ModuleCat.{w} k} (μ :
         singularHomologyComplZeroPairCross E (F × G) R R p qr n hn' ≫
           (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (E × (F × G))))).singularHomologyCoefficientMap
             μ n := by
-  have h₁ := singularHomologyComplZeroPairCross_coefficient_naturality (E × F) G μ (𝟙 R) pq r n hn
-  have h₂ := singularHomologyComplZeroPairCross_coefficient_naturality E (F × G) (𝟙 R) μ p qr n hn'
-  simp only [TopPair.singularHomologyCoefficientMap_id, tensorHom_id, id_tensorHom] at h₁ h₂
-  have h₃ := singularHomologyComplZeroPairCross_assoc (E := E) (F := F) (G := G) R R R
-    p q r pq qr n hpq hqr hn hn'
-  have h₄ (P : TopPair.{w}) :
-      P.singularHomologyCoefficientMap (μ ▷ R) n ≫ P.singularHomologyCoefficientMap μ n =
-        P.singularHomologyCoefficientMap (α_ R R R).hom n ≫
-          P.singularHomologyCoefficientMap (R ◁ μ) n ≫ P.singularHomologyCoefficientMap μ n := by
-    rw [← TopPair.singularHomologyCoefficientMap_comp, hμ,
-      TopPair.singularHomologyCoefficientMap_comp, TopPair.singularHomologyCoefficientMap_comp]
-  have h₅ {R₁ R₂ : ModuleCat.{w} k} (φ : R₁ ⟶ R₂) :=
-    (TopPair.singularHomologyMap_singularHomologyCoefficientMap φ
-      (ContinuousLinearEquiv.prodAssoc ℝ E F G).complZeroPairIso.hom n).symm
-  rw [comp_whiskerRight_assoc, reassoc_of% h₁, reassoc_of% h₄, h₅, reassoc_of% h₅,
-    reassoc_of% h₃, ← reassoc_of% h₂, whiskerLeft_comp_assoc]
+  -- The same, with the multiplication `μ` after each cross product.
+  have h := TopCat.singularHomologyCrossRelPair_compl_singleton_mul_assoc (0 : E) (0 : F) (0 : G)
+    p q r pq qr n hpq hqr hn hn' μ hμ
+  simp only [TopPair.prodComplSingletonIso_hom] at h
+  simp only [singularHomologyComplZeroPairCross_def, ← Category.assoc,
+    ← TopCat.singularHomologyCrossRelPair_def, TopPair.singularHomologyMapIso_hom]
+  simp only [complZeroProdPairIso_hom_eq_ofSubsetMap, ContinuousLinearEquiv.complZeroPairIso_hom,
+    Category.assoc]
+  exact h
 
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] [FiniteDimensional ℝ E']
   [FiniteDimensional ℝ F'] [FiniteDimensional ℝ G]
