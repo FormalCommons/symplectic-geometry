@@ -272,7 +272,7 @@ variable {C : Type*} [Category* C] [HasCoproducts.{u} C] [Preadditive C] [HasZer
 map from the chains of $(E(Y), E(Y'))$ to those of $(Y, Y')$ that the Borel projection
 `circleBorel.proj` induces is an isomorphism on homology in every degree
 (`circleBorel.quasiIso_singularChainComplexMap_proj`). -/
-theorem quasiIso_chainsFunctor_map_proj (N : ℤ) (M : C) (P : CirclePair.{u}) :
+instance quasiIso_chainsFunctor_map_proj (N : ℤ) (M : C) (P : CirclePair.{u}) :
     QuasiIso ((chainsFunctor C N).map (𝟙 M ×ₘ forget.map (circleBorel.proj.app P))) := by
   have := circleBorel.quasiIso_singularChainComplexMap_proj P M
   rw [chainsFunctor_map_id_prod, TopPair.singularChainComplexFunctor_obj_map]
