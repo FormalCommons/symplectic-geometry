@@ -22,7 +22,7 @@ the inclusion of the slice and `i° : C° → T°` for
 `SymplecticGeometry.IsNormalCoordinate.interiorInclusion`; the square `i° ≫ j = j' ≫ i` commutes
 (`SymplecticGeometry.IsNormalCoordinate.interiorInclusion_comp_inclusion'`). Let `G` be the sheaf
 on `T°` of the orientation K-sheaf of `T°`, so that `orientationSheaf k T I` is `j_* G`
-(`SymplecticGeometry.orientationSheaf_def`).
+(`SymplecticGeometry.orientationSheaf_eq_pushforward_inclusion'`).
 
 This file shows that the base change morphism `i^* j_* G ⟶ j'_* i°^* G` of the square
 (`TopCat.Sheaf.pullbackPushforwardBaseChange`) is an isomorphism at `G`
@@ -103,7 +103,7 @@ theorem isIso_pullbackPushforwardBaseChange_app_orientationSheaf :
     (ObjectProperty.isoClosure_le_iff _ _).2
       (ObjectProperty.singleton_le_iff.2 ((ModuleCat.isFG_iff _).2 (.self k)))
   have hF := isLocallyConstantIn_pullback_orientationSheaf k I C
-  rw [orientationSheaf_def] at hF
+  rw [orientationSheaf_eq_pushforward_inclusion'] at hF
   refine Sheaf.IsLocallyConstantIn.isIso_of_dense (hF.mono hfin)
     (h.isLocallyConstantIn_pushforward_pullback_orientationSheaf.mono hfin) _
     (I'.dense_interior_of_finiteDimensional (M := C)) fun y hy ↦ ?_
@@ -129,7 +129,7 @@ def pullbackOrientationSheafIso :
   letI := h.chartedSpace
   haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
   (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).mapIso
-      (eqToIso (orientationSheaf_def k T I)) ≪≫
+      (eqToIso (orientationSheaf_eq_pushforward_inclusion' k T I)) ≪≫
     @asIso _ _ _ _ _ (h.isIso_pullbackPushforwardBaseChange_app_orientationSheaf k)
 
 /-- The isomorphism `pullbackOrientationSheafIso` is the identification of `orientationSheaf k T I`
@@ -141,7 +141,7 @@ theorem pullbackOrientationSheafIso_hom :
     haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
     (h.pullbackOrientationSheafIso k).hom =
       (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).map
-          (eqToHom (orientationSheaf_def k T I)) ≫
+          (eqToHom (orientationSheaf_eq_pushforward_inclusion' k T I)) ≫
         (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
           h.interiorInclusion_comp_inclusion').app
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
@@ -170,7 +170,7 @@ theorem stalkFunctor_map_pullbackOrientationSheafIso_hom
         (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom h.interiorInclusion) _ x).hom =
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (x : C)).map
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).map
-            (eqToHom (orientationSheaf_def k T I))).hom ≫
+            (eqToHom (orientationSheaf_eq_pushforward_inclusion' k T I))).hom ≫
         (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom (ContinuousMap.subtypeVal C)) _ x).hom ≫
         TopCat.Presheaf.stalkPushforward (ModuleCat.{w} k)
           (Opens.inclusion' (X := TopCat.of T) (I.interiorOpens T))
