@@ -364,7 +364,7 @@ theorem pullbackPushforwardUnit_app_comp_orientationKSheafPullbackIso_germ
   erw [TauCeti.localHomologyIsoOfIsOpenEmbedding_hom,
     ← TauCeti.localHomologyMap_comp_eqToHom (ModuleCat.of k k) (f := j) (S := {x})
       (hj.injective.preimage_image _).subset (Set.image_singleton (f := j) (a := x))]
-  erw [← TopCat.KPresheaf.kRestrict_comp_eqToHom _ V hmap (by
+  rw [← TopCat.KPresheaf.kRestrict_comp_eqToHom _ V hmap (by
     rw [Compacts.coe_map]; exact Set.image_subset_iff.2 (Set.singleton_subset_iff.2 hx))]
   refine Eq.trans ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
     (whisker_eq _ (Category.assoc _ _ _))))) ?_
@@ -403,8 +403,7 @@ theorem stalkPullbackIso_inv_comp_stalkFunctor_map_orientationKSheafPullbackIso
   have := ChartedSpace.locallyCompactSpace E N
   have := ChartedSpace.locallyCompactSpace E X
   refine TopCat.Presheaf.stalk_hom_ext _ fun V hV ↦ ?_
-  -- the germ at `j x` is one at `TopCat.ofHom j x` only up to unfolding `TopCat.ofHom`
-  erw [TopCat.Sheaf.germ_stalkPullbackIso_inv_assoc, TopCat.Presheaf.stalkFunctor_map_germ_assoc]
+  rw [TopCat.Sheaf.germ_stalkPullbackIso_inv_assoc, TopCat.Presheaf.stalkFunctor_map_germ_assoc]
   exact pullbackPushforwardUnit_app_comp_orientationKSheafPullbackIso_germ k j hj V x hV (E := E)
 
 /-- The inverse of `orientationSheafRestrictIso` read on `{x}`, for a point `x` of an open `V ⊆ U`.
@@ -442,7 +441,7 @@ theorem orientationSheafRestrictIso_inv_app_kRestrict_singleton (U : Opens (TopC
   rw [← Category.assoc, ← NatTrans.comp_app, ← ObjectProperty.FullSubcategory.comp_hom,
     Iso.hom_inv_id]
   erw [Category.id_comp]
-  erw [← TopCat.KPresheaf.kRestrict_comp_eqToHom _ _
+  rw [← TopCat.KPresheaf.kRestrict_comp_eqToHom _ _
     (Compacts.map_singleton continuous_subtypeVal x)
     (Set.image_mono (Set.singleton_subset_iff.2 hx))]
   refine Eq.trans ?_ ((h.symm =≫ eqToHom (congrArg (fun K ↦
