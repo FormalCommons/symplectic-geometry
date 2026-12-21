@@ -267,6 +267,11 @@ def of : CirclePair.{u} where
 @[simp]
 lemma forget_obj_of : forget.obj (of X S hS) = TopPair.ofSubset S := (rfl)
 
+/-- The subspace of the pair underlying the circle pair `(X, S)` is `S`. -/
+@[simp]
+lemma range_forget_obj_of_map : Set.range (forget.obj (of X S hS)).map = S :=
+  TopPair.range_ofSubset_map
+
 /-- In the circle pair `(X, S)`, an element of `Circle` acts on `X` by `g • ·`. -/
 @[simp]
 lemma of_act_fst_apply (g : Circle) (x : X) :
