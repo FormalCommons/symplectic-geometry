@@ -350,17 +350,12 @@ category diagram of trajectories (`Cohomology/Diagram.lean`) exists.
 
 One issue.
 
-### `Trajectory/`: trajectories and their thickenings
+### `Trajectory/`: trajectories
 
-Imports `Simplex/Basic.lean`, `Orbit.lean`, `Generators.lean`, the genus-zero
-universal curves of *Stable curves* and `Stratum/AtlasIndex.lean` of *Flow
-category diagrams* (for the index sets $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$),
-and not its `ImplicitAtlas.lean`. It does not use
-*Gromov–Witten atlas*: the Floer thickening data have their divisors in
-$M\times S^1\times\Delta^n$ with corners, the full symmetric group as
-$\Gamma_\alpha$ and the whole curve $\overline{\mathcal C}_{0,2+r}$ as base,
-none of which the closed-curve data of `Thickening.lean` there give, so this
-file states its own data in the same shape.
+Imports `Simplex/Basic.lean`, `Orbit.lean`, `Generators.lean` and the
+genus-zero universal curves of *Stable curves*. The thickenings, which also
+need `Stratum/AtlasIndex.lean` of *Flow category diagrams*, are in
+`Thickening/`, below.
 
 - `Floer.TrajectoryDomain`: a nodal genus-zero curve with the two marks
   $x^-$, $x^+$, built on Tau Ceti's nodal curves and not from scratch: a
@@ -410,44 +405,182 @@ file states its own data in the same shape.
   is the Gromov topology of `GromovTopology.lean`; the docstring of
   `trajectoryModuli` carries the milestone line of `4CBV7` for the part
   that it is.
-- `Floer.ThickeningDatum ω n`, a structure for an element of
-  $A^{\rm HF}(\Delta^n)$, with fields: `divisor`, a compact set
+
+Issues: one for `TrajectoryDomain`; one for `Trajectory`, `Iso`,
+`IsStable` and `trajectoryModuli`; one for the stability criterion.
+
+### `Thickening/`: thickening data and thickened trajectories
+
+`FloerTrajectory.lean` is past 1000 lines without the thickenings, so they
+get a folder of their own, `Moduli/Thickening/`: `Datum.lean` for the
+thickening data, `Basic.lean` for the thickened trajectories and
+`thickenedModuli`, and `Atlas.lean` for the atlas data and the regular
+locus. The part of a domain that a datum sees is cut out in
+`Trajectory/Segment.lean`. `Thickening/` imports `Trajectory/`,
+`FloerTrajectory.lean`, `Stratum/AtlasIndex.lean` of *Flow category
+diagrams* (for the index sets $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$),
+and not its `ImplicitAtlas.lean`, and the curve charts of *Gromov–Witten
+atlas* (`StableMap/DomainCurve.lean`, `StableMap/Thickening/Datum.lean`),
+which are merged; it uses nothing else of that part.
+
+**Where the perturbations live.** The universal curve of *Stable curves*,
+`StableCurve.Moduli (Option (Fin 2 ⊕ Fin r))` (`UniversalCurve.lean`), is a
+compact metrizable space with no smooth structure, so smooth sections and
+forms along its fibres cannot be stated on it. A Floer datum therefore
+carries a chart of curves of *Gromov–Witten atlas*, `CurveChart 0 2 r`: a
+smooth family of stable genus-zero curves with `2` ordered and `r`
+auxiliary marks, with its relative forms `NodalCurveFamily.RelativeForms`,
+the smooth ones vanishing near nodes and marks
+(`CurveChart.perturbationForms`), and the equivariance
+`CurveChart.IsEquivariant`. The datum asks the chart to be global and to
+have the symmetric group: an isomorphism of its group with
+`Equiv.Perm (Fin r)` through which `fibreIso γ b` permutes the auxiliary
+marks, and a surjective `CurveChart.classify`. Then, by
+`isIsomorphic_fibre_iff` and `bijective_fibreIso`, each stable curve with
+its `2 + r` marks in order is the fibre over exactly one point of the
+base, so the chart is a smooth model of
+$\overline{\mathcal C}_{0,2+r}\to\overline{\mathcal M}_{0,2+r}$ with its
+action of $S_r$. Against [Pardon2016], Definition 10.3.1, this gives up
+two things, which `ERRATA.md` records (*Floer thickening data carry their
+own chart of genus-zero curves*): the smooth model is chosen by the datum
+and is not the universal curve itself, and the library does not show that
+such a chart exists, which the covering axiom in *Hamiltonian Floer
+cohomology* needs for every `r ≥ 1`. A smooth structure on the universal
+curve of *Stable curves* would avoid both, but is a construction of that
+part far larger than these definitions. As for stable maps, the
+perturbations are all real linear maps on the vertical tangent spaces, and
+only their antilinear parts for `J` enter the equation; Pardon projects
+them in the same way.
+
+The pullback of a perturbation to a curve is the same for both atlases:
+`CurveChart.pullback η φ u z`, for a relative form `η` of a chart, an
+isomorphism `φ` of a curve with `n + r` marks onto a fibre and a map `u`,
+is the body of `StableMap.Datum.pullback`, which uses only the chart and
+the perturbation. A refactor takes it out of `StableMap.Datum` into
+`StableMap/Thickening/Datum.lean`, with the API of `Datum.pullback`
+(`pullback_eq_pullback_const`, `eventually_pullback_eq_zero`, the
+smoothness lemmas, `pullback_trans`, `pullback_trans_fibreIso`), and moves
+every use of `Datum.pullback` to it.
+
+- `Floer.ThickeningDatum ω n` (`Datum.lean`), a structure for an element
+  of $A^{\rm HF}(\Delta^n)$, with fields: `divisor`, a compact set
   $D\subset M\times S^1\times\Delta^n$ satisfying `Floer.IsDivisorModel`,
   a predicate saying that near each of its points some chart carries the
   pair (ambient space, $D$) to one of the two corner models of `D7YBY`,
-  of codimension two; `r` with `1 ≤ r`; `E`, a finite-dimensional real
-  vector space with `ρ : Representation ℝ (Equiv.Perm (Fin r)) E`; and
-  `λ`, a linear map commuting with `ρ` from `E` into the `C^∞` sections of
-  $\Omega^{0,1}\otimes_{\mathbb R}TM$ over
-  $\overline{\mathcal C}_{0,2+r}\times M$, whose values all vanish on a
-  neighbourhood of the nodes and the marked points. With it,
+  of codimension two; `r` with `1 ≤ r`; `chart : CurveChart 0 2 r` with
+  `permEquiv : chart.Γ ≃* Equiv.Perm (Fin r)`,
+  `perm_fibreIso : ∀ γ b, (chart.fibreIso γ b).perm = permEquiv γ` and
+  `surjective_classify : Function.Surjective chart.classify`; `E`, a
+  finite-dimensional real normed space with
+  `ρ : Representation ℝ (Equiv.Perm (Fin r)) E`; and `perturbation`, a
+  linear map `E →ₗ[ℝ] chart.perturbationForms I M` that is
+  `chart.IsEquivariant` for `ρ.comp permEquiv.toMonoidHom`, as in
+  `StableMap.Datum`. With it,
   `ThickeningDatum.essBoundary`, the set of points of $D$ at which the
   second model applies, and `essBoundary_eq_closure`: this set is the
   closure of the part of $\partial D$ lying over the interior of
   $\Delta^n$ in the last factor.
-- `Floer.ThickenedTrajectory σ p q 𝔰 I`, for a stratum
+- `Floer.TrajectoryDomain.segment D a b h` (`Trajectory/Segment.lean`), for
+  punctures `a < b` in `Fin (D.length + 2)`: the part of `D` between them,
+  itself a `TrajectoryDomain`. Its components are the cylinders `i` with
+  `a ≤ i < b` and the trees attached to them (`attachedIndex`), its nodes
+  are those of `D` among these, its mark $x^-$ is the point `0` of the
+  cylinder `a` and its mark $x^+$ the point `∞` of the cylinder `b - 1`.
+  API: `segmentIncl`, the map of normalizations into that of `D`, the
+  identity on each component; `cylinders_segment` (the cylinder `j` of the
+  segment is the cylinder `a + j` of `D`); `length_segment`; and
+  `mem_range_segmentIncl_iff`.
+- `Floer.ThickenedTrajectory σ p q 𝔰 I` (`Basic.lean`), for a stratum
   `𝔰 : Stratum (Floer.trajectoryTriple σ p q h)` and a finite subset `I` of
   the index set $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$, which is
   `Stratum.atlasIndex Abar 𝔰` for `Abar t := Floer.ThickeningDatum ω t.n`.
-  The place of `α ∈ I` gives its face $\sigma_\alpha$ of `σ` and the two
-  capped orbits between which $C_\alpha$ lies. The thickened trajectory is the
-  data of a trajectory broken at least as `𝔰` is,
-  with the perturbed equation, a vector `e α` and an identification
-  `φ α` of the part $C_\alpha$ with a fibre of the universal curve for every
-  `α ∈ I`, subject to the transversality to $D_\alpha$ with exactly
-  $r_\alpha$ points, avoidance of `essBoundary`, and `φ α` sending these
-  points to the added marked points. The added points are auxiliary marks
-  of Tau Ceti's `Marking`, labelled by `Σ α : I, Fin (r α)` and coloured
-  by `α`, so that isomorphisms are Tau Ceti's colour-preserving
-  `AuxiliaryIso`s (`AuxiliaryIso.PreservesColors`) and their permutations
-  lie in $\Gamma_I$. `Floer.thickenedModuli σ p q 𝔰 I` is the quotient of
-  the stable ones by isomorphism.
-- The atlas data, with the types of the fields of
+  The place of `α ∈ I` gives its face $\sigma_\alpha$ of `σ` and its two
+  ends, capped orbits over vertices of `σ`. The structure extends
+  `Floer.PreTrajectory σ p q`: the fields of `Trajectory` other than its
+  two equations `floerOperator_cylinder` and `isPseudoholomorphic_sphere`,
+  which a refactor takes out of `Trajectory` first, together with `map`,
+  `cylinderMap`, `Iso` and the lemmas about them that do not use the
+  equations, so that `Trajectory` extends it. Its own fields are:
+  - for each `α`, punctures `start α < stop α` in
+    `Fin (domain.length + 2)` at which `orbit` takes the two ends of the
+    place of `α` (read through `trajectoryTriple`). Then
+    $C_\alpha$ is `domain.segment (start α) (stop α) _`, and the flow lines
+    of its cylinders lie in $\sigma_\alpha$;
+  - for each `α`, its own marks: `marking α : Marking` on the data of
+    $C_\alpha$ by `Fin 2 ⊕ Fin (r α)`, with `marking_point_inl α`: the
+    labels `inl` are the marks $x^\pm$ of the segment. The marks of two
+    data are independent and may coincide, as in Pardon's Definition
+    10.3.2 and as in `StableMap.ThickenedMap`, whose data each have their
+    own `marking α`. One marking by `Fin 2 ⊕ Σ α : I, Fin (r α)` would
+    make them distinct, and the footprints of `α` and `β` would then not
+    meet in that of `{α, β}`, as `ImplicitAtlas.Core` asks;
+  - transversality: $(u,t,\ell)$ on $C_\alpha$, read in
+    $M\times S^1\times\Delta^{n_\alpha}$ through the face of the place,
+    meets the divisor of `α` transversally exactly at the `r α` points
+    `(marking α).point (.inr k)`, carried to the domain by `segmentIncl`,
+    and the closure of its image misses `essBoundary`;
+  - `e α : α.E`, a point `b α` of the base of the chart of `α`, and
+    `φ α : AuxiliaryIso (marking α) (α.chart.fibre (b α)).marking` with
+    `perm_φ_eq_one : (φ α).perm = 1`, so that `φ α` keeps the label of
+    each mark.
+    Then `b α` and `φ α` are determined by the marked segment, by
+    `surjective_classify`, `perm_fibreIso`, `isIsomorphic_fibre_iff`,
+    `bijective_fibreIso` and the injectivity of `permEquiv`. Without
+    `perm_φ_eq_one`, the pairs `(b α, φ α)` and
+    `(γ • b α, φ α ≫ fibreIso γ (b α))` would give about `r α!`
+    non-isomorphic copies of each of Pardon's thickened trajectories;
+  - the perturbed equations. The perturbation of `α` on $C_\alpha$ is
+    `α.chart.pullback (α.perturbation (e α)) (φ α) uα`, for `uα` the map
+    `u` on the normalization of the segment, given any value at its two
+    marks, near which the form vanishes (`pullback_eq_pullback_const`).
+    On the cylinder `i`, in the coordinates $(s,t)$ of `cylinderMap`, which
+    are `(s, t) ↦ Complex.cylinderExp (s, t)` on the cylinder `i - start α`
+    of the segment, the sum of these over the `α` with
+    `start α ≤ i < stop α` is a form $\eta_i(s,t)$ on $\mathbb R^2$ with
+    values in $T_{u(s,t)}M$. The equation is
+    `ω.floerOperator … (cylinderMap i) z + (η_i z (1, 0) + J (η_i z (0, 1))) = 0`,
+    with the arguments of `floerOperator_cylinder` and `J` the structure
+    $J_{\ell_i(s)}$ at `cylinderMap i z`. The added term is twice
+    $\eta_i^{0,1}(\partial_s)$, so the equation says that the antilinear
+    part of $du-X_{H}\otimes dt+\eta_i$ vanishes, the form of
+    `StableMap.ThickenedMap.delbar_add_sum_eq_zero` and of Pardon's
+    Definition 10.3.2. On a sphere `v` attached to the cylinder `i`, the
+    equation is that of `delbar_add_sum_eq_zero` for the structure that
+    `isPseudoholomorphic_sphere` uses, summed over the `α` whose segment
+    contains `v`.
+
+  `ThickenedTrajectory.markedSegment α` is
+  `(domain.segment (start α) (stop α) _).toTreeCurve.withMarking (marking α)`,
+  a `TreeCurve (Fin 2 ⊕ Fin (r α))`, and forgetting its extra marks is
+  `TreeCurve.reindex .inl` (through `Marking.reindex`), with
+  `reindex_inl_markedSegment`, stated and proved as
+  `MarkedTrajectory.marking_reindex_inl` and
+  `MarkedTrajectory.reindex_inl_markedDomain` are; where the lemmas of
+  `MarkedTrajectory` about its `marking` hold for any marking that keeps
+  the marks `inl`, the issue states them once for such markings and uses
+  them for both. `ThickenedTrajectory.Iso x y` is an isomorphism `ι` of the
+  underlying pre-trajectories that keeps `start`, `stop` and `e`, and whose
+  restriction to each segment carries `marking α` to the `marking α` of
+  `y`, label by label; with `Iso.markedSegmentIso α`, that restriction as a
+  `TreeCurve.Iso` of the marked segments, whose `TreeCurve.Iso.reindex .inl`
+  is the restriction of the isomorphism of domains, so that isomorphisms
+  are those of *Stable curves*. By `perm_φ_eq_one` and the uniqueness above, such
+  an `ι` keeps `b α` and satisfies `φ' α ∘ ι = φ α`, which `Iso` therefore
+  does not ask. An isomorphism permutes no labels (Pardon's Definition
+  10.3.2); $\Gamma_I$ acts only through `act` below. The marked thickened
+  trajectories of `GromovTopology.lean` record the marks of each `α` among
+  their extra marks by a map `Σ α : I, Fin (r α) → Fin r'`, which need not
+  be injective, since the marks of different data may coincide.
+  `Floer.thickenedModuli σ p q 𝔰 I` is the quotient of the stable ones by
+  isomorphism.
+- The atlas data (`Atlas.lean`), with the types of the fields of
   `TauCeti.ImplicitAtlas.Core`: the action of $\Gamma_I=\prod_{\alpha\in I}S_{r_\alpha}$
-  (`Floer.thickenedModuli.act`, relabelling the auxiliary marks, as
-  Tau Ceti's `AuxiliaryAut.blockPerm` does on automorphisms; by
-  homeomorphisms once the topology is
-  there), the Kuranishi maps `Floer.thickenedModuli.kuranishi I α` (the
+  (`Floer.thickenedModuli.act`: `γ` relabels the marks of `marking α` by
+  `γ α`, through `Marking.reindex`, moves `b α` by `permEquiv.symm (γ α)`
+  and composes `φ α` with its `fibreIso`, whose permutation undoes that
+  of the relabelling by `perm_fibreIso`, so that `perm_φ_eq_one` still
+  holds, and sends `e α` to `ρ (γ α) (e α)`; by homeomorphisms once the
+  topology is there), the Kuranishi maps `Floer.thickenedModuli.kuranishi I α` (the
   vector `e α`), the footprint maps `Floer.thickenedModuli.footprintMap`
   (forgetting the data of `J \ I`) on the zero sets
   `TauCeti.kuranishiZeroSet`, and the regular locus
@@ -464,16 +597,17 @@ issue of `regLocus` defines it through those and, where they treat only
 single cylinders, as the operator on the product of the components with
 matching conditions at the nodes.
 
-Issues: one for `TrajectoryDomain`; one for `Trajectory`, `Iso`,
-`IsStable` and `trajectoryModuli`; one for the stability criterion; one for
-`ThickeningDatum` and `ThickenedTrajectory`; one for the atlas data and the
-regular locus. If the file passes 1000 lines, the thickenings move to
-`Moduli/Thickening.lean`, and the issue that moves them corrects this
-design.
+Issues: two refactors first, one taking `CurveChart.pullback` out of
+`StableMap.Datum.pullback` and one taking `PreTrajectory` out of
+`Trajectory`; one for `TrajectoryDomain.segment`; one for
+`ThickeningDatum`; one for `ThickenedTrajectory`, its isomorphisms and
+`thickenedModuli`, which waits for the other four; one for the atlas data
+and the regular locus.
 
 ### `GromovTopology.lean`: the Gromov topology
 
-Imports `Trajectory/` and the genus-zero spaces of *Stable curves*. It
+Imports `Trajectory/` and the genus-zero spaces of *Stable curves*, and for
+the thickened version `Thickening/`. It
 uses nothing of holomorphic curves.
 
 - `Floer.MarkedTrajectory σ p q r`: a stable trajectory with `r ≥ 1` extra
@@ -617,14 +751,16 @@ compactness, one for the two finiteness statements.
 
 `Simplex/Basic.lean` and `Orbit.lean` can start at once, and `Generators.lean`
 follows them and `Module.lean` of *Flow category diagrams*. `Trajectory/`
-waits for `Generators.lean`, for the genus-zero curves of *Stable curves*
-and for `Stratum/AtlasIndex.lean` of *Flow category diagrams*, not for its
-`ImplicitAtlas.lean`; `GromovTopology.lean` and `Hausdorff.lean` follow
-it; `Limit/Energy.lean` needs only `Trajectory/`, and `Limit/Bubbling.lean`
-and `Limit/Breaking.lean` follow it; `Compactness.lean` comes last and also
+waits for `Generators.lean` and for the genus-zero curves of *Stable
+curves*; `Thickening/` follows it and also waits for
+`Stratum/AtlasIndex.lean` of *Flow category diagrams*, not for its
+`ImplicitAtlas.lean`, and for its two refactors; `GromovTopology.lean` and
+`Hausdorff.lean` follow `Trajectory/`, and their thickened versions
+`Thickening/`; `Limit/Energy.lean` needs only `Trajectory/`, and
+`Limit/Bubbling.lean` and `Limit/Breaking.lean` follow it; `Compactness.lean` comes last and also
 needs `Module.lean`, the files under `Stratum/` and `Basic.lean` of *Flow
-category diagrams*. The part
-does not build on *Gromov–Witten atlas*.
+category diagrams*. Of *Gromov–Witten atlas* the part uses only the merged
+curve charts that `Thickening/` takes.
 
 ## References
 
