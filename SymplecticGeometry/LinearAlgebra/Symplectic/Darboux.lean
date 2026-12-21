@@ -115,8 +115,8 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {B : LinearMap
 
 /-- The pairings of a basis whose Gram matrix is `Matrix.J`: with `uⱼ = b (Sum.inr j)` and
 `vⱼ = b (Sum.inl j)`, they are `B(uᵢ, uⱼ) = B(vᵢ, vⱼ) = 0` and `B(uᵢ, vⱼ) = δᵢⱼ`. -/
-theorem apply_basis_of_toMatrix_eq_J {m : ℕ} {b : Basis (Fin m ⊕ Fin m) R M}
-    (hb : toMatrix b B = Matrix.J (Fin m) R) (i j : Fin m) :
+theorem apply_basis_of_toMatrix_eq_J {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {b : Basis (ι ⊕ ι) R M} (hb : toMatrix b B = Matrix.J ι R) (i j : ι) :
     B (b (.inr i)) (b (.inr j)) = 0 ∧ B (b (.inl i)) (b (.inl j)) = 0 ∧
       B (b (.inr i)) (b (.inl j)) = if i = j then 1 else 0 := by
   rw [apply_inr_eq_coord_of_toMatrix_eq_J hb, apply_inl_eq_neg_coord_of_toMatrix_eq_J hb]
