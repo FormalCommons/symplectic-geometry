@@ -30,9 +30,9 @@ through the inclusion `i : Z → M`.
   `ker_mfderiv_quotientMk_zeroLevel_eq_comap_map_lieAnnihilator`.
 * `fundamentalVectorField_mem_distribution_characteristicFoliation_zeroLevel`: if `σ` is
   symplectic, the fundamental vector fields of the action on `Z` are tangent to the
-  characteristic foliation of `i`. The inclusion sends them into the orbit directions of `M`, and
-  at a point of `Z` these are the null directions of `i^* σ` (Tau Ceti's
-  `IsMomentMap.ker_bilinFormAt_mpullback` at `c = 0`); no properness is needed.
+  characteristic foliation of `i`: the pullback of `σ` to a level vanishes as soon as one argument
+  is an orbit direction (Tau Ceti's `IsMomentMap.mpullback_apply_eq_zero_of_mem_orbitTangent`);
+  no properness is needed.
 * `mulInvariantExp_smul_mem_leaf_characteristicFoliation_zeroLevel` and
   `orbit_subset_leaf_characteristicFoliation_zeroLevel`: for `ξ` in the Lie algebra of `G` and `z`
   in `Z`, the point `exp ξ • z` lies on the leaf through `z` of the characteristic foliation of
@@ -89,32 +89,33 @@ of `μ⁻¹(0)`, the inclusion of the zero level into `M`, for the atlas `zeroLe
 coisotropic map: each tangent image `ker dμ_z` contains its symplectic complement. -/
 theorem isCoisotropicMap_coe_zeroLevel :
     letI := h.zeroLevelChartedSpace hσ hfree hn
-    hσ.IsCoisotropicMap 𝓘(ℝ, Fin n → ℝ) (Subtype.val : h.zeroLevel → M) := by
+    hσ.IsCoisotropicMap 𝓘(ℝ, Fin n → ℝ) (Subtype.val : (h.orbitPreimageSubMulAction 0) → M) := by
   let := h.zeroLevelChartedSpace hσ hfree hn
   refine IsNondegenerate.isCoisotropicMap_iff.2 fun z ↦ ?_
   rw [h.range_mfderiv_coe_zeroLevel hσ hfree hn z,
     h.toIsMomentMap.isCoisotropic_ker_differential_iff hσ (h.momentCocycle_eq_zero z),
-    h.mem_zeroLevel.1 z.property, lieAnnihilator_zero]
+    h.mem_orbitPreimageSubMulAction_zero.1 z.property, lieAnnihilator_zero]
 
 /-- **The null directions of the zero level are the orbit directions.** If moreover `G` acts
 properly on the zero level, then at each of its points `z` the kernel of the form `i^* σ` induced
 by the inclusion `i` is the kernel of the differential at `z` of the orbit projection
 `μ⁻¹(0) → μ⁻¹(0) / G`, for the atlases `zeroLevelChartedSpace` and
 `zeroLevelQuotientChartedSpace`. -/
-theorem ker_bilinFormAt_mpullback_coe_zeroLevel [ProperSMul G h.zeroLevel] (z : h.zeroLevel) :
+theorem ker_bilinFormAt_mpullback_coe_zeroLevel [ProperSMul G (h.orbitPreimageSubMulAction 0)]
+    (z : h.orbitPreimageSubMulAction 0) :
     letI := h.zeroLevelChartedSpace hσ hfree hn
     letI := h.zeroLevelQuotientChartedSpace hσ hfree hn
     haveI := h.isManifold_zeroLevel hσ hfree hn
     LinearMap.ker ((SmoothForm.mpullback Subtype.val
         (h.isSmoothEmbedding_coe_zeroLevel hσ hfree hn).contMDiff σ).bilinFormAt z) =
       (mfderiv 𝓘(ℝ, Fin n → ℝ) 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ))
-        (Quotient.mk (MulAction.orbitRel G h.zeroLevel)) z).ker := by
+        (Quotient.mk (MulAction.orbitRel G (h.orbitPreimageSubMulAction 0))) z).ker := by
   let := h.zeroLevelChartedSpace hσ hfree hn
   have := h.isManifold_zeroLevel hσ hfree hn
   rw [h.ker_mfderiv_quotientMk_zeroLevel_eq_comap_map_lieAnnihilator hσ hfree hn,
     h.toIsMomentMap.ker_bilinFormAt_mpullback _ (hσ.nondegenerate_bilinFormAt z)
       (h.momentCocycle_eq_zero z) (h.range_mfderiv_coe_zeroLevel hσ hfree hn z),
-    h.mem_zeroLevel.1 z.property]
+    h.mem_orbitPreimageSubMulAction_zero.1 z.property]
 
 /-! ### Orbits lie in characteristic leaves -/
 
@@ -128,7 +129,7 @@ of `G` and every point `z` of the zero level, the value at `z` of the fundamenta
 `ξ` on the zero level lies in the tangent space at `z` of the characteristic foliation of the
 inclusion of the zero level. -/
 theorem fundamentalVectorField_mem_distribution_characteristicFoliation_zeroLevel
-    (ξ : GroupLieAlgebra I G) (z : h.zeroLevel) :
+    (ξ : GroupLieAlgebra I G) (z : h.orbitPreimageSubMulAction 0) :
     letI := h.zeroLevelChartedSpace hσ.isNondegenerate hfree hn
     haveI := h.isManifold_zeroLevel hσ.isNondegenerate hfree hn
     fundamentalVectorField 𝓘(ℝ, Fin n → ℝ) ξ z ∈
@@ -140,24 +141,21 @@ theorem fundamentalVectorField_mem_distribution_characteristicFoliation_zeroLeve
   have := h.isManifold_zeroLevel hσ.isNondegenerate hfree hn
   have := h.contMDiffSMul_zeroLevel hσ.isNondegenerate hfree hn
   have hemb := h.isSmoothEmbedding_coe_zeroLevel hσ.isNondegenerate hfree hn
-  rw [IsNondegenerate.IsCoisotropicMap.characteristicFoliation_distribution,
-    h.toIsMomentMap.ker_bilinFormAt_mpullback _
-      (hσ.isNondegenerate.nondegenerate_bilinFormAt _) (h.momentCocycle_eq_zero _)
-      (h.range_mfderiv_coe_zeroLevel hσ.isNondegenerate hfree hn _),
-    h.mem_zeroLevel.1 z.property, lieAnnihilator_zero, LieSubalgebra.top_toSubmodule,
-    Submodule.map_top, ← InfinitesimalAction.orbitTangent_eq_range, Submodule.mem_comap,
-    ContinuousLinearMap.coe_coe,
-    mfderiv_fundamentalVectorField_of_map_smul (hemb.contMDiff.mdifferentiableAt (by simp))
-      ((ContMDiffSMul.contMDiff_smul_const (I := I) (n := ∞) _).mdifferentiableAt (by simp))
-      (fun g ↦ SubMulAction.val_smul g _), ← InfinitesimalAction.fundamental_apply]
-  exact (InfinitesimalAction.fundamental I G I' M).mem_orbitTangent _ ξ
+  rw [IsNondegenerate.IsCoisotropicMap.characteristicFoliation_distribution]
+  -- The pullback of `σ` to a level vanishes on the orbit directions.
+  refine SmoothForm.mem_ker_bilinFormAt_iff.2 fun w ↦ ?_
+  rw [← InfinitesimalAction.fundamental_apply]
+  exact h.toIsMomentMap.mpullback_apply_eq_zero_of_mem_orbitTangent hemb.contMDiff
+    (fun g y ↦ SubMulAction.val_smul g y)
+    (fun y ↦ h.mem_orbitPreimageSubMulAction_zero.1 y.property) z ![_, w] 0
+    ((InfinitesimalAction.fundamental I G 𝓘(ℝ, Fin n → ℝ) _).mem_orbitTangent z ξ)
 
 /-- **Exponential translates stay on the characteristic leaf.** If `σ` is symplectic and `G` acts
 freely at every point of `μ⁻¹(0)`, then for every `ξ` in the Lie algebra of `G` and every point
 `z` of the zero level, `exp ξ • z` lies on the leaf through `z` of the characteristic foliation of
 the inclusion of the zero level. -/
 theorem mulInvariantExp_smul_mem_leaf_characteristicFoliation_zeroLevel [T2Space G]
-    [BoundarylessManifold I G] (ξ : GroupLieAlgebra I G) (z : h.zeroLevel) :
+    [BoundarylessManifold I G] (ξ : GroupLieAlgebra I G) (z : h.orbitPreimageSubMulAction 0) :
     letI := h.zeroLevelChartedSpace hσ.isNondegenerate hfree hn
     haveI := h.isManifold_zeroLevel hσ.isNondegenerate hfree hn
     mulInvariantExp ξ • z ∈
@@ -176,7 +174,7 @@ connected group `G` acts freely at every point of `μ⁻¹(0)`, then the orbit o
 the zero level is contained in the leaf through `z` of the characteristic foliation of the
 inclusion of the zero level. -/
 theorem orbit_subset_leaf_characteristicFoliation_zeroLevel [ConnectedSpace G]
-    (z : h.zeroLevel) :
+    (z : h.orbitPreimageSubMulAction 0) :
     letI := h.zeroLevelChartedSpace hσ.isNondegenerate hfree hn
     haveI := h.isManifold_zeroLevel hσ.isNondegenerate hfree hn
     MulAction.orbit G z ⊆
@@ -194,8 +192,9 @@ theorem orbit_subset_leaf_characteristicFoliation_zeroLevel [ConnectedSpace G]
 freely at every point of `μ⁻¹(0)` and properly on the zero level, then the leaf through each point
 `z` of the zero level of the characteristic foliation of the inclusion of the zero level is
 contained in the orbit of `z`. -/
-theorem leaf_characteristicFoliation_zeroLevel_subset_orbit [ProperSMul G h.zeroLevel]
-    (z : h.zeroLevel) :
+theorem leaf_characteristicFoliation_zeroLevel_subset_orbit
+    [ProperSMul G (h.orbitPreimageSubMulAction 0)]
+    (z : h.orbitPreimageSubMulAction 0) :
     letI := h.zeroLevelChartedSpace hσ.isNondegenerate hfree hn
     haveI := h.isManifold_zeroLevel hσ.isNondegenerate hfree hn
     ((h.isCoisotropicMap_coe_zeroLevel hσ.isNondegenerate hfree hn).characteristicFoliation
@@ -207,7 +206,7 @@ theorem leaf_characteristicFoliation_zeroLevel_subset_orbit [ProperSMul G h.zero
   let := h.zeroLevelQuotientChartedSpace hσ.isNondegenerate hfree hn
   have := h.isManifold_zeroLevel hσ.isNondegenerate hfree hn
   have : IsManifold 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin n → ℝ)) 1
-      (MulAction.orbitRel.Quotient G h.zeroLevel) :=
+      (MulAction.orbitRel.Quotient G (h.orbitPreimageSubMulAction 0)) :=
     (h.isManifold_zeroLevelQuotient hσ.isNondegenerate hfree hn).of_le (by norm_num)
   intro y hy
   -- The orbit projection is constant on the leaf, whose tangent spaces are the kernels of its
@@ -225,8 +224,9 @@ theorem leaf_characteristicFoliation_zeroLevel_subset_orbit [ProperSMul G h.zero
 connected group `G` acts freely at every point of `μ⁻¹(0)` and properly on the zero level, then
 the leaf through each point `z` of the zero level of the characteristic foliation of the
 inclusion of the zero level is the orbit of `z`. -/
-theorem leaf_characteristicFoliation_zeroLevel [ConnectedSpace G] [ProperSMul G h.zeroLevel]
-    (z : h.zeroLevel) :
+theorem leaf_characteristicFoliation_zeroLevel [ConnectedSpace G]
+    [ProperSMul G (h.orbitPreimageSubMulAction 0)]
+    (z : h.orbitPreimageSubMulAction 0) :
     letI := h.zeroLevelChartedSpace hσ.isNondegenerate hfree hn
     haveI := h.isManifold_zeroLevel hσ.isNondegenerate hfree hn
     ((h.isCoisotropicMap_coe_zeroLevel hσ.isNondegenerate hfree hn).characteristicFoliation

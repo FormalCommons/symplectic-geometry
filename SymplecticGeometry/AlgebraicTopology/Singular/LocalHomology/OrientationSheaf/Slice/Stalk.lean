@@ -467,9 +467,9 @@ theorem orientationLineCross_map_orientationSheafStalkEquiv_germ (x : C)
             ((orientationSheaf k T I).presheaf.germ U x hxU s))) =
       (he.localHomologyProductChartIso k x hx hxT).inv
         ((eqToHom (congrArg (fun F ↦ F.presheaf.obj (Opposite.op U))
-            (orientationSheaf_eq_pushforward_inclusion' k T I)) ≫
+            (orientationSheaf_def k T I)) ≫
           (orientationKSheaf (ModuleCat.of k k) (I.interior T) E).obj.kRestrict
-            ((Opens.map (Opens.inclusion' (X := TopCat.of T) (I.interiorOpens T))).obj U)
+            ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior T)))).obj U)
             {⟨x, hxT⟩} (Set.singleton_subset_iff.2 hxU) ≫
           eqToHom (congrArg
             (fun P ↦ P.obj (Opposite.op ({⟨x, hxT⟩} : Compacts (TopCat.of (I.interior T)))))
