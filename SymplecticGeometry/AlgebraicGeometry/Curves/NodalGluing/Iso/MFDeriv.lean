@@ -30,6 +30,8 @@ curve.
 
 ## Main results
 
+* `TauCeti.NodalGluing.Iso.contMDiff_real`: `e` is smooth when the components are read as real
+  surfaces;
 * `TauCeti.NodalGluing.Iso.isPseudoholomorphicAt`: `e` is pseudoholomorphic for the structures of
   the normalizations as complex manifolds.
 * `TauCeti.NodalGluing.Iso.isComplexLinear_realMFDeriv`: its derivative is complex linear for the
@@ -92,6 +94,11 @@ theorem realMFDeriv_def (z : Σ i, C i) :
 /-- An isomorphism of nodal curves is real differentiable on the normalizations. -/
 theorem mdifferentiableAt_real (z : Σ i, C i) : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e z := by
   simpa using (e.toDiffeomorph.restrictScalars' ℝ).mdifferentiable (by simp) z
+
+/-- An isomorphism of nodal curves is smooth on the normalizations, the components being read as
+real surfaces. -/
+theorem contMDiff_real : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ e := by
+  simpa using (e.toDiffeomorph.restrictScalars' ℝ).contMDiff
 
 /-- The real derivative of an isomorphism of nodal curves commutes with multiplication by `i`. -/
 theorem realMFDeriv_I_smul (z : Σ i, C i) (v : TangentSpace 𝓘(ℝ, ℂ) z.2) :
