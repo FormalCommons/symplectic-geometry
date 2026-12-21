@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pullback
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
 
 /-!
 # Pulling orientation sheaves back along a map that is an open embedding on an open set
@@ -340,6 +341,70 @@ theorem orientationSheafPullbackRestrictIso_hom_app_kRestrict_singleton (f : C(M
   refine Eq.trans ?_ (Category.assoc _ _ _).symm
   refine whisker_eq _ ?_
   exact (Category.assoc _ _ _).symm
+
+/-- The map on stalks of `orientationSheafPullbackRestrictIso`, for a local homeomorphism `f`. At a
+point `x` of `U`, read the stalk of `f^* O_N` at `x` as the stalk of `O_N` at `f x`
+(`TopCat.Sheaf.stalkPullbackIso`), the stalks of the restrictions to `U` as the stalks on `M`
+(`TopologicalSpace.Opens.sheafRestrictStalkIso`), and the stalks of the sheaves of orientation
+K-sheaves as their values on points (`TopCat.KSheaf.stalkIso`): the map
+`Hₙ(N, N ∖ {f x}) → Hₙ(M, M ∖ {x})`, `n = dim E`, that it gives is the inverse of the local
+homology isomorphism `TauCeti.localHomologyIsoOfIsLocalHomeomorph` of `f` at `x`. It does not
+depend on `U`. -/
+theorem orientationSheafPullbackRestrictIso_stalk (f : C(M, N)) (hf : IsLocalHomeomorph f)
+    (U : Opens (TopCat.of M)) (hU : IsOpenEmbedding (f ∘ (Subtype.val : U → M))) (x : U) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    haveI := ChartedSpace.locallyCompactSpace E N
+    (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom f)
+        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)).inverse.obj
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) N E)) x).inv ≫
+      (U.sheafRestrictStalkIso _ x).inv ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of U) x).map
+        (orientationSheafPullbackRestrictIso k f U hU (E := E)).hom.hom ≫
+      (U.sheafRestrictStalkIso _ x).hom ≫
+      CategoryStruct.comp
+        (Z := (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (finrank ℝ E)).obj
+          (Opposite.op ({(x : M)} : Compacts (TopCat.of M))))
+        (TopCat.KSheaf.stalkIso (TauCeti.orientationKSheaf (ModuleCat.of k k) M E) x).hom
+        (eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({(x : M)} : Compacts (TopCat.of M))))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E))) ≫
+      (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x (finrank ℝ E)).hom =
+      CategoryStruct.comp
+        (Z := (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) N (finrank ℝ E)).obj
+          (Opposite.op ({f x} : Compacts (TopCat.of N))))
+        (TopCat.KSheaf.stalkIso (TauCeti.orientationKSheaf (ModuleCat.of k k) N E) (f x)).hom
+        (eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({f x} : Compacts (TopCat.of N))))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) N E))) := by
+  have := ChartedSpace.locallyCompactSpace E M
+  have := ChartedSpace.locallyCompactSpace E N
+  refine TopCat.Presheaf.stalk_hom_ext _ fun V hV ↦ ?_
+  have hxW : x ∈ (Opens.map (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M))))).obj V :=
+    hV
+  erw [TopCat.KSheaf.germ_stalkIso_hom_assoc, TopCat.Sheaf.germ_stalkPullbackIso_inv_assoc,
+    ← TopCat.Presheaf.germ_res_assoc _
+      (homOfLE (by rintro _ ⟨_, hy, rfl⟩; exact hy) :
+        U.isOpenEmbedding.isOpenMap.functor.obj
+          ((Opens.map (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M))))).obj V) ⟶
+        (Opens.map (TopCat.ofHom f)).obj V) (x : M) ⟨x, hxW, rfl⟩,
+    Opens.germ_sheafRestrictStalkIso_inv_assoc, TopCat.Presheaf.stalkFunctor_map_germ_assoc,
+    Opens.germ_sheafRestrictStalkIso_hom_assoc]
+  have h3 := eq_whisker (orientationSheafPullbackRestrictIso_hom_app_kRestrict_singleton k f U hU
+    V x hV (E := E)) (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x
+      (finrank ℝ E)).hom
+  refine Eq.trans ?_ (h3.trans ?_)
+  · refine Eq.trans ?_ (Category.assoc _ _ _).symm
+    refine whisker_eq _ ?_
+    refine Eq.trans ?_ (Category.assoc _ _ _).symm
+    refine whisker_eq _ ?_
+    refine Eq.trans ?_ (Category.assoc _ _ _).symm
+    refine whisker_eq _ ?_
+    refine (Category.assoc _ _ _).symm.trans (eq_whisker ?_ _)
+    exact (Category.assoc _ _ _).symm.trans (eq_whisker (TopCat.KSheaf.germ_stalkIso_hom _ _ _ _) _)
+  rw [TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_symm_trans (ModuleCat.of k k) hf U.isOpen hU
+    x.property]
+  simp only [Iso.trans_hom, Iso.symm_hom]
+  refine (Category.assoc _ _ _).trans ((whisker_eq _ ?_).trans (Category.comp_id _))
+  exact (Category.assoc _ _ _).trans ((whisker_eq _ (Iso.hom_inv_id_assoc _ _)).trans
+    (Iso.inv_hom_id _))
 
 
 end SymplecticGeometry
