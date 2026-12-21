@@ -27,8 +27,27 @@ need not be second countable.
 
 ## What exists, and what the part adds
 
-Tau Ceti has the pointwise and local ingredients. It has none of the
-theorems about a neighbourhood of a whole submanifold.
+Tau Ceti has the pointwise and local ingredients. Of the theorems about a
+neighbourhood of a whole submanifold it has three, each with
+`[SecondCountableTopology]` on both ambient manifolds (paths under
+`Geometry/Symplectic/Lagrangian/Embedding/`):
+
+- Weinstein's theorem
+  `TauCeti.SmoothTwoForm.IsSymplectic.exists_diffeomorph_opens_cotangent_of_isLagrangianEmbedding`
+  (`Neighborhood.lean`), a map from a neighbourhood in `M` to one in `T*L`.
+  The library's `IsLagrangianMap.exists_symplectomorphism_cotangent` goes
+  the other way and also fixes `mfderiv ψ` along the zero section.
+- The coisotropic theorem
+  `TauCeti.SmoothEmbedding.exists_diffeomorph_opens_of_isCoisotropicMap`
+  (`Coisotropic/Neighborhood.lean`), for two embeddings of one `Q`. The
+  library's `IsCoisotropicMap.exists_symplectomorphism_opens` takes
+  `φ : Q₀ ≃ₘ⟮J₀, J₁⟯ Q₁` between submanifolds on different models, and
+  `M₁` need not be second countable.
+- The symplectic theorem
+  `TauCeti.SmoothEmbedding.exists_diffeomorph_opens_mfderiv_eq_symplecticNormalExtension`
+  (`Symplectic/Neighborhood.lean`), with `[Nonempty Q]`. The library's
+  `HasSymplecticTangentImages.exists_symplectomorphism_opens` allows an
+  empty `Q₀`, and `M₁` need not be second countable.
 
 - **Kernel foliations.** `TauCeti.SmoothForm.isInvolutiveDistribution_ker_bilinFormAt`
   (`Geometry/Manifold/TwoForm/Kernel.lean`) says that the kernel of a closed
