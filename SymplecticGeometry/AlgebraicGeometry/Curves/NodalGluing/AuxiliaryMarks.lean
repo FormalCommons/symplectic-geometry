@@ -49,6 +49,9 @@ merge.
   modelled on `ℂ` it is smooth (`TauCeti.NodalGluing.AuxiliaryIso.contMDiff_mapPosition`).
 * `TauCeti.NodalGluing.AuxiliaryIso.withAuxiliary`: an arrow, read between the curves with their
   auxiliary marks moved to a tuple and to the tuple that it carries.
+
+The arrow `CategoryTheory.eqToHom` given by an equality of curves has the identity permutation
+(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.perm_eqToHom`).
 -/
 
 public section
@@ -320,6 +323,14 @@ theorem withAuxiliary_point_comp_inr
     (h : C.marking.point ∘ Sum.inr ∈ C.marking.auxiliaryPositions) :
     C.withAuxiliary (C.marking.point ∘ Sum.inr) h = C := by
   simp [withAuxiliary]
+
+/-- **The arrow given by an equality of curves has the identity permutation.** -/
+@[simp]
+theorem perm_eqToHom {C C' : AuxiliaryMarkedCurve I n N R} (h : C = C') :
+    AuxiliaryIso.perm (m := C.marking) (m' := C'.marking) (CategoryTheory.eqToHom h) =
+      Equiv.refl R := by
+  subst h
+  rw [CategoryTheory.eqToHom_refl, id_def, AuxiliaryIso.perm_refl]
 
 end TauCeti.NodalGluing.AuxiliaryMarkedCurve
 
