@@ -44,6 +44,8 @@ the unit for `𝟙 Y` is that inverse followed by `(𝟙 Y)_*` of the inverse of
   adjunction for `𝟙 Y` through the isomorphism `(𝟙 Y)^* ≅ 𝟭` and `TopCat.Sheaf.pushforwardId`,
   and `TopCat.Sheaf.pullbackPushforwardAdjunction_id_unit_app`: the unit itself, through the
   inverses of these two isomorphisms.
+* `TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv_app`: the statement
+  on sections, with the inverse of the isomorphism `g^* ⋙ f^* ≅ (f ≫ g)^*` on the left side.
 -/
 
 public section
@@ -121,6 +123,31 @@ theorem pullbackPushforwardUnit_comp_app (f : X ⟶ Y) (g : Y ⟶ Z) (F : Z.Shea
   refine (congrArg (_ ≫ ·) (((pullback A (f ≫ g)).obj F).obj.map_id _)).trans ?_
   exact (Category.comp_id _).trans ((Category.comp_id _).symm.trans
     (h.trans ((Category.id_comp _).trans (Category.comp_id _))))
+
+/-- On sections over an open set `U` of `Z`, the unit `F ⟶ (f ≫ g)_* (f ≫ g)^* F`, followed by the
+inverse of the isomorphism `f^* g^* F ≅ (f ≫ g)^* F` of `CategoryTheory.Functor.sheafPullbackComp'`
+over `(f ≫ g)⁻¹ U = f⁻¹ (g⁻¹ U)`, is the unit for `g` over `U`, followed by the unit for `f` at
+`g^* F` over `g⁻¹ U`. -/
+@[reassoc]
+theorem pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv_app (f : X ⟶ Y) (g : Y ⟶ Z)
+    (F : Z.Sheaf A) (U : Opens Z) :
+    (pullbackPushforwardUnit (f ≫ g) F).app (op U) ≫
+        ((Functor.sheafPullbackComp' (Opens.mapComp f g).symm A (Opens.grothendieckTopology Z)
+          (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).inv.app F).hom.app
+          (op ((Opens.map f).obj ((Opens.map g).obj U))) =
+      (pullbackPushforwardUnit g F).app (op U) ≫
+        (pullbackPushforwardUnit f ((pullback A g).obj F)).app (op ((Opens.map g).obj U)) := by
+  have e := pullbackPushforwardUnit_comp_app f g F U
+  -- `(f ≫ g)⁻¹ U = f⁻¹ (g⁻¹ U)` holds by definition, so the restriction in `e` is an identity
+  have hid : (eqToHom (congrArg op (Opens.map_comp_obj f g U)) : _ ⟶ _) = 𝟙 _ := rfl
+  rw [hid] at e
+  erw [CategoryTheory.Functor.map_id, Category.comp_id] at e
+  rw [e]
+  refine (Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
+    ((whisker_eq _ ?_).trans (Category.comp_id _))))
+  exact congrArg (fun φ ↦ φ.hom.app (op ((Opens.map f).obj ((Opens.map g).obj U))))
+    ((Functor.sheafPullbackComp' (Opens.mapComp f g).symm A (Opens.grothendieckTopology Z)
+      (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).hom_inv_id_app F)
 
 /-- The image of a section `t` of `F` over an open set `U` of `Z` under the unit for `f ≫ g`,
 restricted along `(f ≫ g)⁻¹ U = f⁻¹ (g⁻¹ U)`, is the image under the isomorphism
