@@ -32,8 +32,9 @@ functorial in `φ`.
 ## Main definitions and results
 
 * `SymplecticGeometry.EquivariantStructure.IsHom`: a morphism of sheaves is equivariant for two
-  equivariant structures, with `IsHom.id`, `IsHom.comp`, `IsHom.inv`, `IsHom.comap` and
-  `IsHom.pullback`; and `IsHom.sheafPullbackComp'_inv_app` and `IsHom.sheafPullbackComp'_hom_app`
+  equivariant structures, with `IsHom.id`, `IsHom.comp`, `IsHom.inv`, `IsHom.comap`,
+  `IsHom.pullback` and its criterion `IsHom.of_comp_pullbackAction` for a morphism between two
+  pullbacks; and `IsHom.sheafPullbackComp'_inv_app` and `IsHom.sheafPullbackComp'_hom_app`
   for the identification of the pullbacks along two composable equivariant maps, which
   `EquivariantStructure.comp_apply_eq_comp_comp_apply` shows to compose to an equivariant map.
 * `SymplecticGeometry.EquivariantStructure.invariantPushforwardMap`: the morphism of sheaves of
@@ -185,13 +186,19 @@ section Group
 variable {G : Type*} [Group G] {σ : G →* (X ≃ₜ X)} {ρ : G →* (Y ≃ₜ Y)}
   {e₁ : EquivariantStructure ρ F₁} {e₂ : EquivariantStructure ρ F₂}
 
-/-- The pullback of an equivariant morphism along an equivariant map is equivariant for the
-pulled-back structures. -/
-theorem IsHom.pullback (hφ : IsHom e₁ e₂ φ) (hf : ∀ g x, f (σ g x) = ρ g (f x)) :
-    IsHom (e₁.pullback f hf) (e₂.pullback f hf) ((Sheaf.pullback A f).map φ) :=
+/-- A morphism between the pullbacks of two equivariant sheaves along equivariant maps is
+equivariant for the pulled-back structures if it intertwines the actions `pullbackAction` of each
+`g` on the two pullbacks. -/
+theorem IsHom.of_comp_pullbackAction {Y₁ Y₂ : TopCat.{u}} {ρ₁ : G →* (Y₁ ≃ₜ Y₁)}
+    {ρ₂ : G →* (Y₂ ≃ₜ Y₂)} {F₁ : Y₁.Sheaf A} {F₂ : Y₂.Sheaf A} {e₁ : EquivariantStructure ρ₁ F₁}
+    {e₂ : EquivariantStructure ρ₂ F₂} {f₁ : X ⟶ Y₁} {f₂ : X ⟶ Y₂}
+    (hf₁ : ∀ g x, f₁ (σ g x) = ρ₁ g (f₁ x)) (hf₂ : ∀ g x, f₂ (σ g x) = ρ₂ g (f₂ x))
+    (ψ : (Sheaf.pullback A f₁).obj F₁ ⟶ (Sheaf.pullback A f₂).obj F₂)
+    (h : ∀ g, ψ ≫ e₂.pullbackAction f₂ hf₂ g =
+      e₁.pullbackAction f₁ hf₁ g ≫ (Sheaf.pushforward A (actionHom σ g)).map ψ) :
+    IsHom (e₁.pullback f₁ hf₁) (e₂.pullback f₂ hf₂) ψ :=
   .of_comm_inv fun g ↦ NatTrans.ext (funext fun ⟨V⟩ ↦ by
-    have := NatTrans.congr_app
-      (congrArg (fun α ↦ α.hom) (hφ.pullback_map_comp_pullbackAction f hf g)) (op V)
+    have := NatTrans.congr_app (congrArg (fun α ↦ α.hom) (h g)) (op V)
     rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
       NatTrans.comp_app, NatTrans.comp_app] at this
     rw [pullback_iso_inv, pullback_iso_inv, NatTrans.comp_app, NatTrans.comp_app,
@@ -199,6 +206,12 @@ theorem IsHom.pullback (hφ : IsHom e₁ e₂ φ) (hf : ∀ g x, f (σ g x) = ρ
       Sheaf.pushforwardObjIso_hom_app, Sheaf.pushforwardObjIso_hom_app, ← Category.assoc,
       this, Category.assoc, Category.assoc,
       Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom])
+
+/-- The pullback of an equivariant morphism along an equivariant map is equivariant for the
+pulled-back structures. -/
+theorem IsHom.pullback (hφ : IsHom e₁ e₂ φ) (hf : ∀ g x, f (σ g x) = ρ g (f x)) :
+    IsHom (e₁.pullback f hf) (e₂.pullback f hf) ((Sheaf.pullback A f).map φ) :=
+  .of_comp_pullbackAction hf hf _ (hφ.pullback_map_comp_pullbackAction f hf)
 
 end Group
 
@@ -282,30 +295,6 @@ private theorem comp_pullbackAction_of_pullbackPushforwardUnit
   rw [comap_iso, comap_iso]
   exact (congrArg (_ ≫ _ ≫ ·) inner).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _).symm)
 
-/-- A morphism `ψ : (p ≫ p')^* F'' ⟶ p^* p'^* F''` that sends the image of a section under the unit
-for `p ≫ p'` to its image under the unit for `p'` and then the unit for `p` is equivariant. -/
-private theorem isHom_of_pullbackPushforwardUnit
-    (ψ : (Sheaf.pullback A (p ≫ p')).obj F'' ⟶
-      (Sheaf.pullback A p).obj ((Sheaf.pullback A p').obj F''))
-    (hψ : ∀ W, (Sheaf.pullbackPushforwardUnit (p ≫ p') F'').app (op W) ≫
-        ψ.hom.app (op ((Opens.map p).obj ((Opens.map p').obj W))) =
-      (Sheaf.pullbackPushforwardUnit p' F'').app (op W) ≫
-        (Sheaf.pullbackPushforwardUnit p ((Sheaf.pullback A p').obj F'')).app
-          (op ((Opens.map p').obj W))) :
-    IsHom ((e''.comap (π'.comp π)).pullback (p ≫ p')
-        (comp_apply_eq_comp_comp_apply π π' p p' hp hp'))
-      (((e''.comap π').pullback p' hp').comap π |>.pullback p hp) ψ :=
-  .of_comm_inv fun g ↦ NatTrans.ext (funext fun ⟨V⟩ ↦ by
-    have := NatTrans.congr_app (congrArg (fun α ↦ α.hom)
-      (comp_pullbackAction_of_pullbackPushforwardUnit (e'' := e'') hp hp' ψ hψ g)) (op V)
-    rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
-      NatTrans.comp_app, NatTrans.comp_app] at this
-    rw [pullback_iso_inv, pullback_iso_inv, NatTrans.comp_app, NatTrans.comp_app,
-      NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
-      Sheaf.pushforwardObjIso_hom_app, Sheaf.pushforwardObjIso_hom_app, ← Category.assoc,
-      this, Category.assoc, Category.assoc,
-      Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom])
-
 /-- The identification `(p ≫ p')^* F'' ≅ p^* p'^* F''` of the two pullbacks of a `G''`-equivariant
 sheaf, the inverse of the isomorphism of `CategoryTheory.Functor.sheafPullbackComp'`, is
 equivariant: from the structure of the pullback along `p ≫ p'`, equivariant along `π' ∘ π`, to
@@ -316,8 +305,8 @@ theorem IsHom.sheafPullbackComp'_inv_app :
       (((e''.comap π').pullback p' hp').comap π |>.pullback p hp)
       ((Functor.sheafPullbackComp' (Opens.mapComp p p').symm A (Opens.grothendieckTopology Y'')
         (Opens.grothendieckTopology Y') (Opens.grothendieckTopology Y)).inv.app F'') :=
-  isHom_of_pullbackPushforwardUnit hp hp' _
-    (Sheaf.pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv p p' F'')
+  .of_comp_pullbackAction _ hp _ (comp_pullbackAction_of_pullbackPushforwardUnit hp hp' _
+    (Sheaf.pullbackPushforwardUnit_comp_app_comp_sheafPullbackComp'_inv p p' F''))
 
 /-- The isomorphism `p^* p'^* F'' ≅ (p ≫ p')^* F''` of `CategoryTheory.Functor.sheafPullbackComp'`
 is equivariant: from the structure of the pullback along `p` of the pullback along `p'`,
@@ -333,7 +322,6 @@ theorem IsHom.sheafPullbackComp'_hom_app :
     (Opens.grothendieckTopology Y)).app F'').symm) (IsHom.sheafPullbackComp'_inv_app hp hp')
 
 end PullbackComp
-
 
 section Invariants
 
