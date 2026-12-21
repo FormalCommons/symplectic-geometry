@@ -10,6 +10,8 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.InhomogeneousPert
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
+import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
+import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.PullbackIsoNearFlag
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
@@ -64,7 +66,11 @@ The proof follows the one in the target point alone,
 point `z` it gives smoothness in `(y, q)` alone
 (`Datum.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`), and so for the antilinear part for
 an almost complex structure of `M`
-(`Datum.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullback_iso`).
+(`Datum.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullback_iso`). The
+antilinear part is also smooth jointly in `(y, z, q)`
+(`Datum.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_pullback_iso_comp`): the
+source change in the trivialization at `z₀` is complex linear
+(`SymplecticGeometry.symmL_trivializationAt_complex_smul`), so it commutes with taking that part.
 
 The mark term needs the derivative of this pullback in the marks:
 
@@ -321,6 +327,73 @@ theorem contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullback_is
   J.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_comp _ contMDiffOn_snd _
     (fun _ hp ↦ by simpa using hp.2)
     (α.contMDiffOn_continuousLinearMapAt_comp_pullback_iso e w hz q₀)
+
+/-- **The antilinear part of the pullback along an unfolding is smooth in the marks, the point and
+the target point.** For a point `z₀` of the normalization of the curve over `b`, not a flag point,
+the complex-antilinear part, for the complex structure of the component of `z` and for `J` at `q`,
+of the pullback of the perturbation of `e` at `z` along the arrow `w.iso y` of an unfolding, for
+the constant map with value `q`, read on the source in the trivialization of the tangent bundle of
+the normalization at `z₀` and on the target in the trivialization of the tangent bundle of `M` at
+`q₀`, is smooth in `(y, z, q)` at `(y₀, z₀, q₁)` for every `q₁` in the chart source at `q₀`.
+
+This follows from `Datum.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp`, since the
+change of source coordinates near `z₀` is complex linear
+(`SymplecticGeometry.symmL_trivializationAt_complex_smul`), so that it commutes with taking the
+antilinear part. -/
+theorem contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_pullback_iso_comp
+    (J : SmoothAlmostComplexStructure I M) {z₀ : Σ i, (α.chart.fibre b).X i}
+    (hz : z₀ ∉ flagPointSet (α.chart.fibre b).data) (y₀ : w.U) {q₀ q₁ : M}
+    (hq₁ : q₁ ∈ (chartAt H q₀).source) :
+    ContMDiffAt (M' := ℂ →L[ℝ] F)
+      ((ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ)).prod (𝓘(ℝ, ℂ).prod I))
+      𝓘(ℝ, ℂ →L[ℝ] F) ∞
+      (fun p : w.U × (Σ i, (α.chart.fibre b).X i) × M ↦
+        (trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ p.2.2 ∘L
+          LinearMap.toContinuousLinearMap (complexAntilinearPart
+            ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
+              ((α.chart.fibre b).X p.2.1.1)).almostComplexStructureAt p.2.1.2).toLinearMap
+            (J.almostComplexStructureAt p.2.2).toLinearMap
+            (α.pullback e (w.iso p.1) (fun _ ↦ p.2.2) p.2.1) :
+              ℂ →ₗ[ℝ] TangentSpace I p.2.2) ∘L
+          (trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀).symmL ℝ p.2.1)
+      (y₀, z₀, q₁) := by
+  set Tz := trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀
+  -- Multiplication by `i` on `ℂ`, and the source change as a real-linear map.
+  set j : ℂ →ₗ[ℝ] ℂ := Complex.I • LinearMap.id
+  set S : ∀ z : Σ i, (α.chart.fibre b).X i, ℂ →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 :=
+    fun z ↦ (Tz.symmL ℝ z).toLinearMap
+  have h := J.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp
+    j (f := fun p : w.U × (Σ i, (α.chart.fibre b).X i) × M ↦ p.2.2)
+    (L := fun p ↦ α.pullback e (w.iso p.1) (fun _ ↦ p.2.2) p.2.1 ∘ₗ S p.2.1)
+    contMDiffAt_snd.snd (trivializationAt F (TangentSpace I) q₀)
+    (by simpa using hq₁)
+    ((α.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp e w hz y₀ hq₁
+      ).congr_of_eventuallyEq
+      -- `LinearMap.comp_apply` does not fire on the composite: its middle space is the tangent
+      -- space at `p.2.1`, which is `ℂ` only by definition. The two sides agree by unfolding.
+      (.of_forall fun p ↦ by ext v; rfl))
+  refine h.congr_of_eventuallyEq ?_
+  have hz₀ : ∀ᶠ p : w.U × (Σ i, (α.chart.fibre b).X i) × M in 𝓝 (y₀, z₀, q₁),
+      p.2.1 ∈ (chartAt ℂ z₀).source :=
+    (continuousAt_snd.fst (x := (y₀, z₀, q₁))).preimage_mem_nhds
+      ((chartAt ℂ z₀).open_source.mem_nhds (mem_chart_source ℂ z₀))
+  filter_upwards [hz₀] with p hp
+  have hS : IsComplexLinear j
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
+        ((α.chart.fibre b).X p.2.1.1)).almostComplexStructureAt p.2.1.2).toLinearMap (S p.2.1) :=
+    isComplexLinear_of_apply fun v ↦ by
+      simp only [j, S, LinearMap.smul_apply, LinearMap.id_apply, ContinuousLinearMap.coe_coe,
+        SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap]
+      exact (symmL_trivializationAt_complex_smul hp Complex.I v).trans
+        (SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold_apply _ _).symm
+  have key := hS.complexAntilinearPart_comp_right
+    (J' := (J.almostComplexStructureAt p.2.2).toLinearMap)
+    (α.pullback e (w.iso p.1) (fun _ ↦ p.2.2) p.2.1)
+  ext v
+  -- Both sides are the trivialization at `q₀` applied to the two sides of `key` at `v`, through
+  -- compositions whose middle spaces are `ℂ` only by definition, which `rw` does not see through.
+  exact congrArg ((trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ p.2.2)
+    (LinearMap.congr_fun key v).symm
 
 /-! ### The derivative of the pullback along an unfolding in the marks -/
 
