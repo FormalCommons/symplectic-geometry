@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Floer.Chart
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.DegreeOne
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Trivialization
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 
@@ -28,16 +29,24 @@ only within a set of parameters, such as a family over a closed simplex.
   in the chart is `Cⁿ`. They are Tau Ceti's `TauCeti.Floer.contDiffOn_almostComplexInChartAt_comp`
   and `TauCeti.SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_comp`, whose `f` is `Cⁿ`
   everywhere, with the same proofs.
+* `IsNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn_mvfderiv`, in the
+  namespace `TauCeti.SmoothTwoForm`:
+  for a nondegenerate `ω` and a family of functions `K` whose differentials in the point of `M`
+  are jointly `C^n` on `U × M`, within that set, the Hamiltonian vector fields read in the chart at
+  `α` are `C^n` on `U × (extChartAt I α).target`. The order in the parameter is thus only that of
+  the differentials. The proof adapts that of Tau Ceti's
+  `TauCeti.SmoothTwoForm.IsNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt`, with
+  `contMDiffWithinAt_hamiltonianVectorField_uncurry_of_mvfderiv_of_isInvertible` (in the namespace
+  `TauCeti.SmoothTwoForm`) and
+  `TauCeti.Manifold.contDiffOn_trivializationAt_extChartAt_symm_prod_of_contMDiffOn` in place of
+  their versions at a point.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn`:
   for a nondegenerate `ω` and a family of Hamiltonians `K` that is jointly `C^(n+1)` on `U × M`,
   within that set, the Hamiltonian vector fields read in the chart at `α` are `C^n` on
   `U × (extChartAt I α).target`. Tau Ceti's
   `TauCeti.SmoothTwoForm.IsNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt` asks for
-  regularity at every point of `U × M`, which for an open `U` is the same. The proof adapts Tau
-  Ceti's, with `contMDiffWithinAt_hamiltonianVectorField_uncurry` (in the namespace
-  `TauCeti.SmoothTwoForm.IsNondegenerate`) and
-  `TauCeti.Manifold.contDiffOn_trivializationAt_extChartAt_symm_prod_of_contMDiffOn` in place of
-  their versions at a point.
+  regularity at every point of `U × M`, which for an open `U` is the same. It follows from the
+  above and `ContMDiffWithinAt.contMDiffWithinAt_totalSpaceMk_mvfderiv_uncurry`.
 -/
 
 public section
@@ -87,6 +96,33 @@ theorem contDiffOn_hamiltonianVectorFieldInChartAt_comp_of_contDiffOn {P Q : Typ
   (hX.comp ((hf.comp contDiff_fst.contDiffOn hSU).prodMk contDiff_snd.contDiffOn) hS).congr
     fun p _ ↦ ω.hamiltonianVectorFieldInChartAt_comp α K f p
 
+/-- **The Hamiltonian vector field in a chart is smooth over a set of parameters, from the
+regularity of the differentials.** For a nondegenerate two-form `ω` and a family of functions
+`K(z)` on `M`, depending on a point `z` of a normed space `Q`, whose differentials
+`(z, x) ↦ d(K z)_x` in the point of `M`, as a map into the bundle of linear maps
+`TangentSpace I x →L[ℝ] ℝ`, are jointly `C^n` on `U × M` for a set `U ⊆ Q`, the Hamiltonian vector
+field of `K` read in the chart at `α` is `C^n` on `U × (extChartAt I α).target`. Only these
+differentials enter: `K` need not be more regular in `z` than they are. -/
+theorem IsNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn_mvfderiv
+    (hω : ω.IsNondegenerate) {Q : Type*} [NormedAddCommGroup Q] [NormedSpace ℝ Q] {U : Set Q}
+    {K : Q → M → ℝ} {n : ℕ∞}
+    (hK : ContMDiffOn (𝓘(ℝ, Q).prod I) (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) n
+      (fun q : Q × M ↦ Bundle.TotalSpace.mk' (E →L[ℝ] ℝ)
+        (E := fun x : M ↦ TangentSpace I x →L[ℝ] ℝ) q.2 (mvfderiv I (K q.1) q.2)) (U ×ˢ univ))
+    (α : M) :
+    ContDiffOn ℝ n (ω.hamiltonianVectorFieldInChartAt α K) (U ×ˢ (extChartAt I α).target) := by
+  have hbase {w : E} (hw : w ∈ (extChartAt I α).target) :
+      (extChartAt I α).symm w ∈ (trivializationAt E (TangentSpace I) α).baseSet := by
+    simpa using (extChartAt I α).map_target hw
+  -- The Hamiltonian vector fields form a section of the tangent bundle which is `C^n` on `U × M`,
+  -- and in the trivialization at `α` it is the vector field in tangent coordinates.
+  refine (Manifold.contDiffOn_trivializationAt_extChartAt_symm_prod_of_contMDiffOn
+    (V := TangentSpace I) (σ := fun z ↦ ω.hamiltonianVectorField (K z)) (fun _ ↦ hbase)
+    fun p hp ↦ contMDiffWithinAt_hamiltonianVectorField_uncurry_of_mvfderiv_of_isInvertible
+      (by exact_mod_cast le_top) (hω.isInvertible_flat p.2) (hK p hp)).congr fun p hp ↦ ?_
+  rw [hamiltonianVectorFieldInChartAt_apply]
+  exact Bundle.Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) _ (hbase hp.2) _
+
 /-- **The Hamiltonian vector field in a chart is smooth over a set of parameters.** For a
 nondegenerate two-form `ω` and a family of Hamiltonians `K(z)`, depending on a point `z` of a normed
 space `Q`, which is jointly `C^(n+1)` on `U × M` for a set `U ⊆ Q`, the Hamiltonian vector field of
@@ -97,18 +133,10 @@ theorem IsNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffO
     {K : Q → M → ℝ} {n : ℕ∞}
     (hK : ContMDiffOn (𝓘(ℝ, Q).prod I) 𝓘(ℝ) (n + 1) (Function.uncurry K) (U ×ˢ univ))
     (α : M) :
-    ContDiffOn ℝ n (ω.hamiltonianVectorFieldInChartAt α K) (U ×ˢ (extChartAt I α).target) := by
-  have hbase {w : E} (hw : w ∈ (extChartAt I α).target) :
-      (extChartAt I α).symm w ∈ (trivializationAt E (TangentSpace I) α).baseSet := by
-    simpa using (extChartAt I α).map_target hw
-  -- The Hamiltonian vector fields form a section of the tangent bundle which is `C^n` on `U × M`,
-  -- and in the trivialization at `α` it is the vector field in tangent coordinates.
-  refine (Manifold.contDiffOn_trivializationAt_extChartAt_symm_prod_of_contMDiffOn
-    (V := TangentSpace I) (σ := fun z ↦ ω.hamiltonianVectorField (K z)) (fun _ ↦ hbase)
-    fun p hp ↦ hω.contMDiffWithinAt_hamiltonianVectorField_uncurry (n := n)
-      (by exact_mod_cast le_top) (hK p hp) hp.1).congr fun p hp ↦ ?_
-  rw [hamiltonianVectorFieldInChartAt_apply]
-  exact Bundle.Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) _ (hbase hp.2) _
+    ContDiffOn ℝ n (ω.hamiltonianVectorFieldInChartAt α K) (U ×ˢ (extChartAt I α).target) :=
+  hω.contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn_mvfderiv
+    (fun p hp ↦ ContMDiffWithinAt.contMDiffWithinAt_totalSpaceMk_mvfderiv_uncurry (hK p hp) hp.1)
+    α
 
 end SmoothTwoForm
 

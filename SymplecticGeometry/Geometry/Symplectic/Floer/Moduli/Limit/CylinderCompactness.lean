@@ -115,7 +115,7 @@ private theorem exists_pos_forall_subseq_ball_add_int (hω : ω.IsNondegenerate)
       (fun α ↦ σ.contDiffOn_almostComplexInChartAt_uncurry_cylinderJ (hφ.of_le (by norm_num)) α)
       (fun α ↦ ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero α)
       (fun α ↦ σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (k := 2)
-        (by exact_mod_cast hφ) α)
+        (hφ.of_le (by norm_num)) α)
       (fun p _ z _ x ↦ σ.tames_symplecticFormAt_cylinderJ hω φ p z x) hc
       (fun p _ z _ x v ↦ hJc p z x v)
       (fun p _ z _ x ↦ (ω.norm_mvfderiv_hamiltonianVectorField_zero_le_zero e x).trans hB)
