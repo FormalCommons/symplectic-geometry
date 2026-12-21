@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Cofibrant.Replacement
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Glue
+import SymplecticGeometry.AlgebraicTopology.FlowCategory.Cofibrant.LatchingProjective
 import TauCeti.CategoryTheory.Monoidal.EqToHom
 
 /-!
@@ -84,6 +85,13 @@ the glued map, and zero off the support.
   are `FlowModule.boundaryProd` and `FlowModule.boundaryFace` followed by `ι₀`
   (`PartialFlowModule.Hom.extendCylinder_prod_self`,
   `PartialFlowModule.Hom.extendCylinder_face_self`).
+* `FlowModule.isCofibrant_cofibrantReplacement`: when the objects of `W` are projective in each
+  degree and its strata at each triple are finitely many, `Q W` is cofibrant. By well-founded
+  induction over `FlowModule.factorLT W IsZero`, the boundary colimit of `Q W` at `t` is
+  projective in each degree (`FlowModule.projective_boundaryColimit_X`), so its inclusion `ι₀`
+  into the cylinder is a monomorphism with projective cokernel in each degree
+  (`CochainComplex.mappingCylinder.projective_cokernel_ι₀_f`), and the cylinder is projective in
+  each degree (`CochainComplex.mappingCylinder.projective_X`).
 
 ## Implementation notes
 
@@ -673,6 +681,61 @@ theorem boundaryInclusion_cofibrantReplacement {t : Triple P} (ht : t ∈ W.supp
       PartialFlowModule.Hom.extendCylinderObjSelfIso_def, PartialFlowModule.extendObjIso_def,
       PartialFlowModule.objOrIso_inv, eqToIso.hom, eqToIso.inv]
     exact (eqToHom_comp_heq _ _).trans ((eqToHom_comp_heq _ _).trans (comp_eqToHom_heq _ _))
+
+/-! ### The cofibrant replacement is cofibrant -/
+
+/-- The cofibrant replacement `Q W` is cofibrant when the objects of `W` are projective in each
+degree and `W` has finitely many strata at each triple, the hypotheses of [Pardon2016, §7.4]. -/
+theorem isCofibrant_cofibrantReplacement (hproj : ∀ t n, Projective ((W.obj t).X n))
+    (hfin : ∀ t, (W.strata IsZero t).Finite) : (W.cofibrantReplacement hwf).IsCofibrant := by
+  have hsupp := support_cofibrantReplacement (hwf := hwf)
+  have key (t : Triple P) :
+      (∀ n, Projective (((W.cofibrantReplacement hwf).obj t).X n)) ∧
+      (∀ n, Mono (((W.cofibrantReplacement hwf).boundaryInclusion IsZero t).f n)) ∧
+      ∀ n, Projective
+        (cokernel (((W.cofibrantReplacement hwf).boundaryInclusion IsZero t).f n)) := by
+    induction t using hwf.induction with
+    | _ t ih =>
+    by_cases ht : t ∈ W.support IsZero
+    · have hB (n : ℤ) :
+          Projective (((W.cofibrantReplacement hwf).boundaryColimit IsZero t).X n) :=
+        projective_boundaryColimit_X
+          ((hfin t).subset (strata_subset_of_support_subset hsupp.le))
+          (fun t' h' ↦ (ih t' (factorLT_of_support_subset hsupp.le h')).2.1)
+          (fun t' h' ↦ (ih t' (factorLT_of_support_subset hsupp.le h')).2.2) n
+      have hK (n : ℤ) : Projective ((((W.replacementBelow hwf t).module.extend
+          (isNextTriple_factorIio ht).isFactorConvex).boundaryColimit IsZero t).X n) :=
+        Projective.of_iso ((HomologicalComplex.eval _ _ n).mapIso
+          (cofibrantReplacementBoundaryColimitIso ht)) (hB n)
+      have hK' (n : ℤ) := hK (n + 1)
+      have hL (n : ℤ) := hproj t n
+      refine ⟨fun n ↦ ?_, fun n ↦ ?_, fun n ↦ ?_⟩
+      · have := hK n
+        have := hK' n
+        have := hL n
+        exact Projective.of_iso
+          (eqToIso (congrArg (·.X n) (cofibrantReplacement_obj (hwf := hwf) ht).symm))
+          (CochainComplex.mappingCylinder.projective_X _ n)
+      · rw [boundaryInclusion_cofibrantReplacement ht, HomologicalComplex.comp_f,
+          HomologicalComplex.comp_f, HomologicalComplex.eqToHom_f]
+        infer_instance
+      · have := hK' n
+        have := hL n
+        rw [boundaryInclusion_cofibrantReplacement ht, HomologicalComplex.comp_f,
+          HomologicalComplex.comp_f, HomologicalComplex.eqToHom_f]
+        exact Projective.of_iso (cokernelCompIsIso _ _ ≪≫ cokernelEpiComp _ _).symm
+          (CochainComplex.mappingCylinder.projective_cokernel_ι₀_f _ n)
+    · have hO (n : ℤ) : IsZero (((W.cofibrantReplacement hwf).obj t).X n) :=
+        (HomologicalComplex.eval _ _ n).map_isZero (isZero_cofibrantReplacement_obj ht)
+      have hB (n : ℤ) :
+          IsZero (((W.cofibrantReplacement hwf).boundaryColimit IsZero t).X n) :=
+        (HomologicalComplex.eval _ _ n).map_isZero (isZero_boundaryColimit_of_notMem (hsupp ▸ ht))
+      exact ⟨fun n ↦ (hO n).projective, fun n ↦ (hB n).mono _,
+        fun n ↦ ((hO n).of_epi (cokernel.π _)).projective⟩
+  exact
+    { projective_obj t := (key t).1
+      mono_boundaryInclusion t := (key t).2.1
+      projective_cokernel t := (key t).2.2 }
 
 end Recursion
 
