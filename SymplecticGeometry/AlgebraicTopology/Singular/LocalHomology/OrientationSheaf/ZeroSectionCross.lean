@@ -344,14 +344,16 @@ theorem orientationLineCrossSheafIso_def :
   (rfl)
 
 
-/-- The stalk map of `orientationLineCrossSheafIso` at `y`, read through `stalkIso` of the
+/-- The stalk map of `orientationLineCrossSheafIso` at `y`, read through `sheafStalkIso` of the
 orientation K-sheaf of `Y` and the component of `orientationLineCrossKSheafIso` on `{y}`, is the
 identification of the stalk of the twist through `TopCat.Presheaf.stalkCompIso`,
-`TopCat.Sheaf.stalkPullbackIso` and `stalkIso`, up to the restriction along `z({y}) = {z y}`. -/
-private theorem stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_stalkIso_hom (y : Y) :
+`TopCat.Sheaf.stalkPullbackIso` and `sheafStalkIso`, up to the restriction along
+`z({y}) = {z y}`. -/
+private theorem stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_sheafStalkIso_hom
+    (y : Y) :
     haveI := ChartedSpace.locallyCompactSpace E' Y
     (TopCat.Presheaf.stalkFunctor _ y).map (orientationLineCrossSheafIso k F Y E').hom.hom ≫
-      (TopCat.KSheaf.stalkIso (orientationKSheaf (ModuleCat.of k k) Y E') y).hom ≫
+      (TopCat.KSheaf.sheafStalkIso (orientationKSheaf (ModuleCat.of k k) Y E') y).hom ≫
       (orientationLineCrossKSheafIso k F Y E').hom.hom.app (op {y}) ≫
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
         ((prodOrientationKSheaf k F Y E').obj.map
@@ -362,30 +364,28 @@ private theorem stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_stalkIso_
             (prodOrientationKSheaf k F Y E'))).obj).hom ≫
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
         ((TopCat.Sheaf.stalkPullbackIso (zeroSectionProd F Y) _ y).hom ≫
-          (TopCat.KSheaf.stalkIso (prodOrientationKSheaf k F Y E')
+          (TopCat.KSheaf.sheafStalkIso (prodOrientationKSheaf k F Y E')
             (zeroSectionProd F Y y)).hom) := by
   have := ChartedSpace.locallyCompactSpace E' Y
   rw [orientationLineCrossSheafIso_def]
   -- The stalk map of each of the three isomorphisms is computed in turn, from the last.
   simp only [Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp,
     Category.assoc, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom]
-  rw [TopCat.sheafEquivKSheaf_inverse_map_hom]
-  -- `erw`: the stalks are those of the presheaves of the sheaves, while the lemma is stated for
-  -- the presheaves `TopCat.KPresheaf.toPresheaf` of the K-sheaves, which agree only by unfolding
-  erw [TopCat.KSheaf.stalkIso_hom_naturality_assoc]
   have h : (orientationLineCrossKSheafIso k F Y E').inv.hom.app (op {y}) ≫
       (orientationLineCrossKSheafIso k F Y E').hom.hom.app (op {y}) = 𝟙 _ :=
     congrArg (fun φ ↦ φ.hom.app (op {y})) (orientationLineCrossKSheafIso k F Y E').inv_hom_id
-  -- `erw`: in the goal, the source of the component of the inverse is the value on `{y}` of the
-  -- K-presheaf under `ObjectProperty.ι`, which is that of `h` only by unfolding
+  rw [TopCat.KSheaf.sheafStalkIso_hom_naturality_assoc]
+  -- `erw`: the source of the component of the inverse on `{y}` is the value on `{y}` of the
+  -- K-sheaf under `ObjectProperty.ι`, which is that of `h` only by unfolding
   erw [reassoc_of% h]
-  -- What is left cannot be reassociated by `rw` or `simp`, nor rewritten with the `@[reassoc]`
-  -- forms of the lemmas below: the middle objects of these composites are the stalks of the
-  -- presheaves of sheaves on one side and of `TopCat.KPresheaf.toPresheaf` of the K-sheaves on the
-  -- other, equal only by unfolding. So the steps are composed as terms, which unify up to it.
-  -- First the stalk map of `sheafComposeIso`, then the naturality of `stalkCompIso`.
+  -- What is left cannot be reassociated by `rw` or `simp`: the middle objects of these composites
+  -- are, on one side, the stalks of the sheaves composed with `ihom L` and the values of the
+  -- composed and pulled back K-sheaves, and on the other the stalks of the presheaves composed with
+  -- `ihom L` and the values of `prodOrientationKSheaf` on images, equal only by unfolding. So the
+  -- steps are composed as terms, which unify up to it. First the stalk map of `sheafComposeIso`,
+  -- then the naturality of `stalkCompIso`.
   refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans
-    ((eq_whisker (TopCat.KSheaf.stalkFunctor_map_sheafComposeIso_hom_app_comp_stalkIso
+    ((eq_whisker (TopCat.KSheaf.stalkFunctor_map_sheafComposeIso_hom_app_comp_sheafStalkIso_hom
       (X := TopCat.of Y) _ _ y) _).trans (Category.assoc _ _ _)))).trans ?_
   refine ((Category.assoc _ _ _).symm.trans (eq_whisker
     (TopCat.Presheaf.stalkCompIso_hom_naturality (X := TopCat.of Y) _ y _) _)).trans
@@ -394,11 +394,11 @@ private theorem stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_stalkIso_
   open TopCat.Sheaf in
   exact (whisker_eq _ (CategoryTheory.Functor.map_comp _ _ _).symm).trans
     ((CategoryTheory.Functor.map_comp _ _ _).symm.trans (congrArg (CategoryTheory.Functor.map _)
-      (stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_stalkIso_hom_comp_map
+      (stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom_comp_map
         (injective_zeroSectionProd F Y) _ y)))
 
-/-- `stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_stalkIso_hom`, with the stalk of the
-orientation K-sheaf of `Y` read through `orientationKSheafStalkIso` and the component of
+/-- `stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_sheafStalkIso_hom`, with the stalk of
+the orientation K-sheaf of `Y` read through `orientationKSheafStalkIso` and the component of
 `orientationLineCrossKPresheafHom` on `{y}`. -/
 private theorem stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_orientationKSheafStalkIso
     (y : Y) :
@@ -415,11 +415,11 @@ private theorem stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_orientati
             (prodOrientationKSheaf k F Y E'))).obj).hom ≫
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
         ((TopCat.Sheaf.stalkPullbackIso (zeroSectionProd F Y) _ y).hom ≫
-          (TopCat.KSheaf.stalkIso (prodOrientationKSheaf k F Y E')
+          (TopCat.KSheaf.sheafStalkIso (prodOrientationKSheaf k F Y E')
             (zeroSectionProd F Y y)).hom) := by
   have := ChartedSpace.locallyCompactSpace E' Y
   refine Eq.trans ?_
-    (stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_stalkIso_hom k F Y E' y)
+    (stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_sheafStalkIso_hom k F Y E' y)
   rw [orientationKSheafStalkIso_def, Iso.trans_hom, eqToIso.hom,
     orientationLineCrossKSheafIso_hom_hom,
     NatTrans.comp_app, eqToHom_app]
@@ -430,7 +430,7 @@ private theorem stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_orientati
 /-- **The stalks of `orientationLineCrossSheafIso`, elementwise.** At a point `y`, read the stalk
 of the twist `Hom_k(L, z^* P)` as `Hom_k(L, (z^* P)_y)` (`TopCat.Presheaf.stalkCompIso`), the stalk
 of `z^* P` as that of `P` at `z y = (0, y)` (`TopCat.Sheaf.stalkPullbackIso`), and the stalks of
-the sheaves of K-sheaves as their values on points (`TopCat.KSheaf.stalkIso`,
+the sheaves of K-sheaves as their values on points (`TopCat.KSheaf.sheafStalkIso`,
 `orientationKSheafStalkIso`). If `orientationLineCrossSheafIso` sends a germ `t` to the class `u`
 of `Hₐ(Y, Y ∖ {y}; k)`, then `t` sends `l ∈ L` to the cross product `orientationLineCross` of `l`
 and `u`. -/
@@ -444,7 +444,7 @@ theorem orientationLineCrossSheafIso_stalk_apply (y : Y)
               (prodOrientationKSheaf k F Y E')))).obj))
     (l : k ⊗[ℤ] orientationModule F) :
     haveI := ChartedSpace.locallyCompactSpace E' Y
-    (TopCat.KSheaf.stalkIso (prodOrientationKSheaf k F Y E') (zeroSectionProd F Y y)).hom
+    (TopCat.KSheaf.sheafStalkIso (prodOrientationKSheaf k F Y E') (zeroSectionProd F Y y)).hom
       ((TopCat.Sheaf.stalkPullbackIso (zeroSectionProd F Y)
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × Y))).inverse.obj
             (prodOrientationKSheaf k F Y E')) y).hom
@@ -476,7 +476,7 @@ theorem orientationLineCrossSheafIso_stalk_apply (y : Y)
     ModuleCat.ihom_map_apply ((TopCat.Sheaf.stalkPullbackIso (zeroSectionProd F Y)
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × Y))).inverse.obj
             (prodOrientationKSheaf k F Y E')) y).hom ≫
-        (TopCat.KSheaf.stalkIso (prodOrientationKSheaf k F Y E')
+        (TopCat.KSheaf.sheafStalkIso (prodOrientationKSheaf k F Y E')
           (zeroSectionProd F Y y)).hom)] at h'
   refine Eq.trans ?_ (h'.symm.trans ?_)
   · -- The composite on the right of `h'`, applied to `l`, is two applications in turn.
@@ -500,12 +500,12 @@ theorem orientationLineCrossSheafIso_stalk_apply (y : Y)
 
 /-- **The stalks of `orientationLineCrossSheafIso`.** At a point `y`, read the stalk of the twist
 `Hom_k(L, z^* P)` as `Hom_k(L, H_(b+a)(F × Y, F × Y ∖ {(0, y)}; k))` through
-`TopCat.Presheaf.stalkCompIso`, `TopCat.Sheaf.stalkPullbackIso` and `TopCat.KSheaf.stalkIso`, and
-the
-stalk of the sheaf of the orientation K-sheaf of `Y` as `Hₐ(Y, Y ∖ {y}; k)` through
-`orientationKSheafStalkIso`. Then the stalk map of `orientationLineCrossSheafIso` is the
-cancellation of the free rank-one factor `L` (`Module.Invertible.linearMapEquivOfEquivTensor`)
-from the pointwise cross product `orientationLineCrossEquiv`
+`TopCat.Presheaf.stalkCompIso`, `TopCat.Sheaf.stalkPullbackIso` and
+`TopCat.KSheaf.sheafStalkIso`, and the stalk of the sheaf of the orientation K-sheaf of `Y` as
+`Hₐ(Y, Y ∖ {y}; k)` through `orientationKSheafStalkIso`. Then the stalk map of
+`orientationLineCrossSheafIso` is the cancellation of the free rank-one factor `L`
+(`Module.Invertible.linearMapEquivOfEquivTensor`) from the pointwise cross product
+`orientationLineCrossEquiv`
 `L ⊗ Hₐ(Y, Y ∖ {y}; k) ≃ H_(b+a)(F × Y, F × Y ∖ {(0, y)}; k)`. -/
 theorem orientationLineCrossSheafIso_stalk (y : Y)
     (t : haveI := ChartedSpace.locallyCompactSpace E' Y
@@ -527,7 +527,7 @@ theorem orientationLineCrossSheafIso_stalk (y : Y)
           (TopCat.Sheaf.stalkPullbackIso (zeroSectionProd F Y)
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × Y))).inverse.obj
               (prodOrientationKSheaf k F Y E')) y).hom ≫
-          (TopCat.KSheaf.stalkIso (prodOrientationKSheaf k F Y E')
+          (TopCat.KSheaf.sheafStalkIso (prodOrientationKSheaf k F Y E')
             (zeroSectionProd F Y y)).hom).hom) := by
   refine (LinearEquiv.symm_apply_eq _).1 (LinearMap.ext fun l ↦ ?_)
   rw [Module.Invertible.linearMapEquivOfEquivTensor_symm_apply, LinearEquiv.symm_symm,
