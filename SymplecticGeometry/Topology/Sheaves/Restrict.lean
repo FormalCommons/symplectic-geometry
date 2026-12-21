@@ -13,8 +13,8 @@ public import TauCeti.CategoryTheory.Sites.LocallyConstant.Basic
 public import TauCeti.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
+public import SymplecticGeometry.Topology.Sheaves.Stalks
 import Mathlib.Topology.Sheaves.Over
-import SymplecticGeometry.Topology.Sheaves.Stalks
 import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!
@@ -74,6 +74,11 @@ cofinal among those of `x` in `X`.
   through it, the restriction to `V` of the morphism that the adjunction attaches to `g` is the
   restricted unit followed by the pushforward of `g` along `U → V`
   (`sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIsoPushforwardInclusion_hom`).
+* `TopologicalSpace.Opens.pullbackCompSheafRestrictIso`: for a continuous map `f : X ⟶ Y`, the
+  sheaf pullback along `f` followed by restriction to `U` is the pullback along any map equal to
+  `U → X → Y`, by uniqueness of left adjoints, with its action on images of sections under the
+  units
+  (`pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app`).
 * `TopologicalSpace.Opens.constantSheafCompSheafRestrictIso`: restricting a constant sheaf on `X`
   to `U` gives the constant sheaf on `U` with the same value, naturally in the value.
 * `TopologicalSpace.Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map`: a morphism of sheaves
@@ -488,6 +493,75 @@ lemma sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIsoPushforwardIncl
   exact congrArg (_ ≫ ·) (sheafRestrictPushforwardIsoPushforwardInclusion_hom_naturality h g)
 
 end Adjunction
+
+section Pullback
+
+variable {C : Type v} [Category.{u} C] {FC : C → C → Type*} {CC : C → Type u}
+  [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)] [ConcreteCategory.{u} C FC] [Limits.HasColimits C]
+  [Limits.HasLimits C] [Limits.PreservesLimits (forget C)]
+  [Limits.PreservesFilteredColimits (forget C)] [(forget C).ReflectsIsomorphisms]
+  {X Y : TopCat.{u}} (f : X ⟶ Y) (U : Opens X)
+
+variable (C) in
+/-- For a continuous map `f : X ⟶ Y`, an open `U ⊆ X` and a continuous map `g : U ⟶ Y` equal to
+the composite `U → X → Y`, pulling a sheaf back along `f` and then restricting it to `U` is the
+same as pulling it back along `g`, naturally in the sheaf. Both functors are left adjoint to the
+pushforward along `U → X → Y`, so for `g` the composite the isomorphism is the one that the
+uniqueness of left adjoints gives. -/
+noncomputable def pullbackCompSheafRestrictIso {g : TopCat.of U ⟶ Y} (hg : U.inclusion' ≫ f = g) :
+    TopCat.Sheaf.pullback C f ⋙ U.sheafRestrict ≅ TopCat.Sheaf.pullback C g :=
+  ((TopCat.Sheaf.pullbackPushforwardAdjunction C f).comp
+      (U.sheafRestrictPushforwardAdjunction C)).leftAdjointUniq
+    -- the pushforward along the composite is the composite of the pushforwards by definition
+    (TopCat.Sheaf.pullbackPushforwardAdjunction C (U.inclusion' ≫ f) :
+      _ ⊣ TopCat.Sheaf.pushforward C U.inclusion' ⋙ TopCat.Sheaf.pushforward C f) ≪≫
+    eqToIso (congrArg (TopCat.Sheaf.pullback C) hg)
+
+variable (C) in
+theorem pullbackCompSheafRestrictIso_def {g : TopCat.of U ⟶ Y} (hg : U.inclusion' ≫ f = g) :
+    pullbackCompSheafRestrictIso C f U hg =
+      ((TopCat.Sheaf.pullbackPushforwardAdjunction C f).comp
+          (U.sheafRestrictPushforwardAdjunction C)).leftAdjointUniq
+        (TopCat.Sheaf.pullbackPushforwardAdjunction C (U.inclusion' ≫ f) :
+          _ ⊣ TopCat.Sheaf.pushforward C U.inclusion' ⋙ TopCat.Sheaf.pushforward C f) ≪≫
+        eqToIso (congrArg (TopCat.Sheaf.pullback C) hg) :=
+  (rfl)
+
+/-- `pullbackCompSheafRestrictIso` on sections. For a section `s` of a sheaf `F` on `Y` over an
+open `V`, take its image in `f^* F` over `f⁻¹(V)` under the unit `F ⟶ f_* f^* F` and restrict it
+to the image in `X` of the preimage of `f⁻¹(V)` in `U`; the isomorphism sends this section of the
+restriction of `f^* F` to `U` to the image of `s` under the unit of the pullback along `g`. -/
+@[reassoc]
+theorem pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app
+    {g : TopCat.of U ⟶ Y} (hg : U.inclusion' ≫ f = g) (F : Y.Sheaf C) (V : Opens Y) :
+    (TopCat.Sheaf.pullbackPushforwardUnit f F).app (op V) ≫
+        ((TopCat.Sheaf.pullback C f).obj F).presheaf.map
+          (homOfLE (by subst hg; rintro _ ⟨_, hy, rfl⟩; exact hy) :
+            U.isOpenEmbedding.isOpenMap.functor.obj ((Opens.map g).obj V) ⟶
+              (Opens.map f).obj V).op ≫
+        ((pullbackCompSheafRestrictIso C f U hg).hom.app F).hom.app
+          (op ((Opens.map g).obj V)) =
+      (TopCat.Sheaf.pullbackPushforwardUnit g F).app (op V) := by
+  rw [TopCat.Sheaf.pullbackPushforwardUnit_def, TopCat.Sheaf.pullbackPushforwardUnit_def]
+  subst hg
+  have h := Adjunction.unit_leftAdjointUniq_hom_app
+    ((TopCat.Sheaf.pullbackPushforwardAdjunction C f).comp
+      (U.sheafRestrictPushforwardAdjunction C))
+    (TopCat.Sheaf.pullbackPushforwardAdjunction C (X := TopCat.of U) (U.inclusion' ≫ f) :
+      _ ⊣ TopCat.Sheaf.pushforward C U.inclusion' ⋙ TopCat.Sheaf.pushforward C f) F
+  refine Eq.trans ?_ (congrArg (fun φ ↦ φ.hom.app (op V)) h)
+  unfold pullbackCompSheafRestrictIso
+  -- `erw`: `subst` leaves the domain `TopCat.of U` of `g` in place of `U.toTopCat`
+  erw [Iso.trans_hom, eqToIso_refl, Iso.refl_hom, Category.comp_id]
+  -- `erw`: the unit of the composite adjunction is stated after `dsimp`
+  erw [Adjunction.comp_unit_app]
+  simp only [NatTrans.comp_app, Category.assoc,
+    ObjectProperty.FullSubcategory.comp_hom, TopCat.Sheaf.pushforward_map]
+  congr 1
+  exact congrArg (· ≫ _)
+    (sheafRestrictPushforwardAdjunction_unit_app_hom_app U _ ((Opens.map f).obj V)).symm
+
+end Pullback
 
 section Stalks
 
