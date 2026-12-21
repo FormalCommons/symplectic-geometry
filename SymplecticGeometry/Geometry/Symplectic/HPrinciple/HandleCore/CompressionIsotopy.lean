@@ -103,8 +103,9 @@ theorem exists_isotopy_mapsTo_of_diffeotopy {ε₀ : ℝ} (hε₀ : 0 < ε₀) (
       Diffeotopy.mapsTo_timeSlice_of_forall_notMem
         (fun q hq ↦ hHid t q (Or.inr (not_le.1 hq).le)) hp
   -- `H` for the product model, so that it has slices over `L`
-  have hH' (t : I) (p : L × E × F) : (H.toProdModel (t, p)).1 = p.1 := by
-    rw [Diffeotopy.toProdModel_apply, hH]
+  have hH' (t : I) (p : L × E × F) :
+      (H.transDiffeomorph (Diffeomorph.prodModelSelf ℝ L (E × F)) (t, p)).1 = p.1 := by
+    rw [Diffeotopy.transDiffeomorph_prodModelSelf_apply, hH]
   refine ⟨fun q ↦ (H (q.1.2, (q.1.1, c q.1.2 q.2))).2, ?_, fun p ↦ ?_, fun l x ↦ ?_,
     fun p x hx ↦ ?_, fun p x hx ↦ ?_, fun l hl x hx ↦ ?_⟩
   · have hcs : ContMDiff ((𝓘(ℝ, L).prod (𝓡∂ 1)).prod 𝓘(ℝ, E × F)) 𝓘(ℝ, E × F) ∞
@@ -113,14 +114,16 @@ theorem exists_isotopy_mapsTo_of_diffeotopy {ε₀ : ℝ} (hε₀ : 0 < ε₀) (
         (hψ.contMDiff.comp
           ((contMDiff_subtypeVal_Icc.comp (contMDiff_snd.comp contMDiff_fst)).prodMk_space
             contMDiff_snd))
-    have he := (H.toProdModel.contMDiff_slice hH').comp (contMDiff_fst.prodMk hcs)
-    simp only [Function.comp_def, Diffeotopy.slice_apply, Diffeotopy.toProdModel_apply] at he
+    have he := ((H.transDiffeomorph (Diffeomorph.prodModelSelf ℝ L (E × F))).contMDiff_slice
+      hH').comp (contMDiff_fst.prodMk hcs)
+    simp only [Function.comp_def, Diffeotopy.slice_apply,
+      Diffeotopy.transDiffeomorph_prodModelSelf_apply] at he
     exact he
   · refine ⟨(prodFiberScalingDiffeomorph (hψs p.2) fun u ↦ (hψpos _).1.ne').trans
-      (H.toProdModel.slice hH' p.1 p.2), ?_⟩
+      ((H.transDiffeomorph (Diffeomorph.prodModelSelf ℝ L (E × F))).slice hH' p.1 p.2), ?_⟩
     funext x
     rw [Diffeomorph.coe_trans, Function.comp_apply, coe_prodFiberScalingDiffeomorph,
-      Diffeotopy.slice_apply, Diffeotopy.toProdModel_apply]
+      Diffeotopy.slice_apply, Diffeotopy.transDiffeomorph_prodModelSelf_apply]
   · have hc0 : c 0 x = x := by simpa only [hc, Set.Icc.coe_zero] using hψ0 x
     exact (congrArg (fun y ↦ (H (0, (l, y))).2) hc0).trans (congrArg Prod.snd (H.apply_zero _))
   · have hy : (p.1, c p.2 x) ∈ {q : L × E × F | ‖q.2‖ ≤ 1} :=

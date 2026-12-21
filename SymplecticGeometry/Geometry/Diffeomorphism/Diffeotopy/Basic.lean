@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Prod.Basic
 public import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 public import TauCeti.Geometry.Manifold.Diffeomorph.OpenSubset
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
-import TauCeti.Geometry.Manifold.Diffeomorph.Prod
 import TauCeti.Topology.Frontier
 
 /-!
@@ -33,9 +32,10 @@ A diffeotopy restricts to a diffeotopy of every open set that each time slice ma
 of the diffeotopy, in the sense of Tau Ceti's `Diffeomorph.subtype`
 (`TauCeti.Diffeotopy.timeSlice_subtype`, `TauCeti.Diffeotopy.final_subtype`).
 
-A diffeotopy of a product `A × B` of normed spaces for the self-model `𝓘(ℝ, A × B)` is also one
-for the product `𝓘(ℝ, A).prod 𝓘(ℝ, B)` of the self-models, with the same underlying map
-(`TauCeti.Diffeotopy.toProdModel`).
+Tau Ceti's `TauCeti.Diffeotopy.transDiffeomorph` reads a diffeotopy of a product `A × B` of
+normed spaces for the self-model `𝓘(ℝ, A × B)` as one for the product `𝓘(ℝ, A).prod 𝓘(ℝ, B)` of
+the self-models, through `Diffeomorph.prodModelSelf`, with the same underlying map
+(`TauCeti.Diffeotopy.transDiffeomorph_prodModelSelf_apply`).
 
 ## Main definitions
 
@@ -43,8 +43,6 @@ for the product `𝓘(ℝ, A).prod 𝓘(ℝ, B)` of the self-models, with the sa
   diffeomorphism `Ψ` of `[0, 1] × M`.
 * `TauCeti.Diffeotopy.subtype Φ U hU`: the restriction of `Φ` to an open set `U` that every time
   slice maps onto itself.
-* `TauCeti.Diffeotopy.toProdModel Φ`: a diffeotopy of `A × B` for `𝓘(ℝ, A × B)`, read for
-  `𝓘(ℝ, A).prod 𝓘(ℝ, B)`.
 
 ## Main results
 
@@ -156,30 +154,11 @@ section prodModel
 variable {A B : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A] [NormedAddCommGroup B]
   [NormedSpace ℝ B] (Φ : Diffeotopy 𝓘(ℝ, A × B) n (A × B))
 
-/-- A diffeotopy of a product `A × B` of normed spaces for the self-model `𝓘(ℝ, A × B)`, as a
-diffeotopy for the product `𝓘(ℝ, A).prod 𝓘(ℝ, B)` of the self-models. It has the same underlying
-map (`TauCeti.Diffeotopy.toProdModel_apply`). -/
-def toProdModel : Diffeotopy (𝓘(ℝ, A).prod 𝓘(ℝ, B)) n (A × B) where
-  toDiffeomorph :=
-    (((Diffeomorph.refl (𝓡∂ 1) unitInterval n).prodCongrOfModels
-      (Diffeomorph.prodModelSelf ℝ A B)).symm.trans Φ.toDiffeomorph).trans
-        ((Diffeomorph.refl (𝓡∂ 1) unitInterval n).prodCongrOfModels
-          (Diffeomorph.prodModelSelf ℝ A B))
-  fst_apply p := by simp
-  snd_apply_zero' x := by simp
-
-/-- The diffeotopy `Φ.toProdModel` has the same underlying map as `Φ`. -/
-@[simp]
-theorem toProdModel_apply (p : unitInterval × A × B) : Φ.toProdModel p = Φ p := by
-  simp [toProdModel, coe_apply]
-
-/-- The time slices of `Φ.toProdModel` are those of `Φ`, read for the product of the
-self-models (`Diffeomorph.prodModelEquiv`). -/
-@[simp]
-theorem timeSlice_toProdModel (t : unitInterval) :
-    Φ.toProdModel.timeSlice t = Diffeomorph.prodModelEquiv (Φ.timeSlice t) :=
-  Diffeomorph.ext fun x ↦ by
-    rw [timeSlice_apply, toProdModel_apply, Diffeomorph.coe_prodModelEquiv, timeSlice_apply]
+/-- Reading a diffeotopy of `A × B` for the product `𝓘(ℝ, A).prod 𝓘(ℝ, B)` of the self-models,
+by conjugating it with `Diffeomorph.prodModelSelf`, does not change the underlying map. -/
+theorem transDiffeomorph_prodModelSelf_apply (p : unitInterval × A × B) :
+    Φ.transDiffeomorph (Diffeomorph.prodModelSelf ℝ A B) p = Φ p := by
+  simp
 
 end prodModel
 
