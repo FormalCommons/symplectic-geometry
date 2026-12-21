@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.Chart
+public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 import SymplecticGeometry.LinearAlgebra.Orientation.Prod
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePoint
 
@@ -197,14 +198,12 @@ inclusion. -/
 theorem coe_map_uniqueProd_symm_complZeroPairIso [Unique P] {d : ℕ}
     (z : LocalOrientation Q 0 d) :
     (z.map (ContinuousLinearEquiv.uniqueProd ℝ Q P).symm.complZeroPairIso).val =
-      localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
-        ((ContinuousMap.const Q (0 : P)).prodMk (ContinuousMap.id Q))
-        (fun _ h ↦ congrArg Prod.snd (Set.mem_singleton_iff.1 h)) d z.val := by
+      localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) (TopCat.zeroSectionProd P Q).hom
+        (fun _ h ↦ TopCat.injective_zeroSectionProd P Q
+          ((Set.mem_singleton_iff.1 h).trans (TopCat.zeroSectionProd_apply 0).symm)) d z.val := by
   rw [coe_map, ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom_eq_localHomologyMap]
   exact ConcreteCategory.congr_hom (localHomologyMap_congr (ModuleCat.of ℤ (ULift.{0} ℤ))
-    (j₁ := ((ContinuousLinearEquiv.uniqueProd ℝ Q P).symm : Q →L[ℝ] P × Q).toContinuousMap)
-    (j₂ := (ContinuousMap.const Q (0 : P)).prodMk (ContinuousMap.id Q))
-    (ContinuousMap.ext fun _ ↦ Prod.ext (Subsingleton.elim (α := P) _ _) rfl) _ _) _
+    (ContinuousMap.ext fun y ↦ by simp [Subsingleton.elim (α := P) _ 0]) _ _) _
 
 /-- For a space `Q` with one point, a local orientation `z` of `P` at the origin carried to
 `P × Q` by the continuous linear equivalence `x ↦ (x, 0)` is the image of `z` under that
@@ -253,8 +252,9 @@ theorem localHomologyCrossAt_localOrientationOfZeroDim_tmul_localOrientation
       ((ω'.map (Fin (m + 1)) J.toLinearEquiv).localOrientation hPQ).val := by
     rw [localOrientationOfZeroDim_positiveOrientation, localOrientationOfZeroDimChart_coe,
       localHomologyCrossAt_localHomologyPointClass_tmul,
-      localOrientation_map J ω' hQ hPQ]
-    exact (LocalOrientation.coe_map_uniqueProd_symm_complZeroPairIso _).symm
+      localOrientation_map J ω' hQ hPQ, LocalOrientation.coe_map_uniqueProd_symm_complZeroPairIso]
+    exact (ConcreteCategory.congr_hom
+      (localHomologyMap_congr _ (TopCat.hom_zeroSectionProd P Q) _ _) _).symm
   -- Linear algebra: `J` is the inclusion `Q → Q × P` followed by the exchange of factors.
   have hlin : (ω'.prod positiveOrientation hQ hP).map (Fin (m + 1)) (LinearEquiv.prodComm ℝ Q P) =
       ω'.map (Fin (m + 1)) J.toLinearEquiv := by
