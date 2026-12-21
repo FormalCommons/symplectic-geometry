@@ -85,6 +85,22 @@ theorem compactSupportCechCohomologyExtendByZeroIso_def :
             (ConcreteCategory.bijective_of_isIso hf.isoFunctorObjTop.hom).1.injOn) n G :=
   (rfl)
 
+/-- The inverse of `Hⁿ_c(Y; f_! G) ≅ Hⁿ_c(X; G)` is the inverse of Pardon's Lemma A.4.8 for the
+homeomorphism `e : X ≅ f(X)`, followed by extension by zero from the open set `f(X)` and the
+identification of the extension by zero of `e_* G` with `f_! G`. -/
+@[simp]
+theorem compactSupportCechCohomologyExtendByZeroIso_inv :
+    (hf.compactSupportCechCohomologyExtendByZeroIso n G).inv =
+      (compactSupportCechCohomologyPushforwardIsoOfIsProperMapOfFiniteFibers
+          (TopCat.homeoOfIso hf.isoFunctorObjTop).isProperMap
+          (fun _ ↦ (Set.finite_singleton _).preimage
+            (ConcreteCategory.bijective_of_isIso hf.isoFunctorObjTop.hom).1.injOn) n G).inv ≫
+        (hf.isOpenMap.functor.obj ⊤).compactSupportCechCohomologyExtendByZero n
+          ((TopCat.Sheaf.pushforward _ hf.isoFunctorObjTop.hom).obj G) ≫
+        (compactSupportCechCohomology Y (ModuleCat.{u} R) n).map ((sheafToPresheaf _ _).map
+          ((hf.extendByZeroIsoPushforwardCompExtendByZero (ModuleCat.{u} R)).inv.app G)) :=
+  (rfl)
+
 /-- **Čech cohomology of an extension by zero to a compact space.** For an open embedding
 `f : X ⟶ Y` of Hausdorff spaces with `Y` compact, such as the inclusion of a locally compact space
 in its one-point compactification, and a sheaf of modules `G` on `X`, the Čech cohomology in
@@ -98,6 +114,7 @@ def cechCohomologyExtendByZeroIso [CompactSpace Y] :
   (asIso ((compactSupportCechCohomologyToCech Y (ModuleCat.{u} R) n).app
     ((hf.extendByZero (ModuleCat.{u} R)).obj G).obj)).symm ≪≫
     hf.compactSupportCechCohomologyExtendByZeroIso n G
+
 theorem cechCohomologyExtendByZeroIso_def [CompactSpace Y] :
     hf.cechCohomologyExtendByZeroIso n G =
       have := isIso_compactSupportCechCohomologyToCech_app_sheaf n
@@ -105,6 +122,17 @@ theorem cechCohomologyExtendByZeroIso_def [CompactSpace Y] :
       (asIso ((compactSupportCechCohomologyToCech Y (ModuleCat.{u} R) n).app
         ((hf.extendByZero (ModuleCat.{u} R)).obj G).obj)).symm ≪≫
         hf.compactSupportCechCohomologyExtendByZeroIso n G :=
+  (rfl)
+
+/-- The inverse of `Hⁿ(Y; f_! G) ≅ Hⁿ_c(X; G)` is the inverse of
+`Hⁿ_c(Y; f_! G) ≅ Hⁿ_c(X; G)` followed by the map from Čech cohomology with compact supports on
+`Y` to Čech cohomology. -/
+@[simp]
+theorem cechCohomologyExtendByZeroIso_inv [CompactSpace Y] :
+    (hf.cechCohomologyExtendByZeroIso n G).inv =
+      (hf.compactSupportCechCohomologyExtendByZeroIso n G).inv ≫
+        (compactSupportCechCohomologyToCech Y (ModuleCat.{u} R) n).app
+          ((hf.extendByZero (ModuleCat.{u} R)).obj G).obj :=
   (rfl)
 
 end Topology.IsOpenEmbedding
@@ -134,6 +162,18 @@ theorem cechCohomologyExtendByZeroPullbackSubtypeIso_def :
       (cechCohomology _ _ n).mapIso
           ((sheafToPresheaf _ _).mapIso (eqToIso (extendByZeroPullbackSubtype_obj X F))) ≪≫
         isOpenEmbedding_coeHom.cechCohomologyExtendByZeroIso n _ :=
+  (rfl)
+
+/-- The inverse of `Hⁿ(OnePoint X; f_! i^* F) ≅ Hⁿ_c(X; i^* F)` is the inverse of
+`Topology.IsOpenEmbedding.cechCohomologyExtendByZeroIso` for the inclusion `X → OnePoint X`,
+followed by the identification of that extension by zero with
+`OnePoint.extendByZeroPullbackSubtype`. -/
+@[simp]
+theorem cechCohomologyExtendByZeroPullbackSubtypeIso_inv :
+    (cechCohomologyExtendByZeroPullbackSubtypeIso X n F).inv =
+      (isOpenEmbedding_coeHom.cechCohomologyExtendByZeroIso n _).inv ≫
+        (cechCohomology _ _ n).map
+          ((sheafToPresheaf _ _).map (eqToHom (extendByZeroPullbackSubtype_obj X F).symm)) :=
   (rfl)
 
 end OnePoint
