@@ -1003,7 +1003,7 @@ theorem IsCircleConnectionForm.associatedForm_trivAt_symm_apply
     rw [ManifoldTotalSpace.coe_projContMDiffMap]
     -- What is left is `v = v`, its two sides typed in the tangent spaces at `π (s b')` and at
     -- `b'`, which are both the model space `EB`.
-    fin_cases i <;> simp [ManifoldTotalSpace.mfderiv_proj_mfderiv_section_apply hs] <;> rfl
+    fin_cases i <;> simp [ManifoldTotalSpace.mfderiv_proj_mfderiv_homeomorph_mk hs] <;> rfl
 
 /-- **The associated form of a circle bundle through the derivative of a chart.** Let `α` be a
 circle connection form on a principal `Circle`-bundle `P`, `ξ₀ = circleLieGenerator`, `e` the chart
