@@ -51,8 +51,9 @@ Supplementary API for Mathlib's abstract simplicial complexes.
   `AbstractSimplicialComplex.RealizationCell.card_filter_lt_vertexEmbedding`: the vertex
   enumeration of a cell is the increasing enumeration `Finset.orderEmbOfFin` of its vertex set,
   so its `j`-th vertex has exactly `j` smaller vertices in the cell.
-* `AbstractSimplicialComplex.RealizationCell.val_val_face_mem`: each face of a cell of a
-  precomplex `M` is a cell of `M`.
+* `AbstractSimplicialComplex.RealizationCell.val_val_mem_of_subset`,
+  `AbstractSimplicialComplex.RealizationCell.val_val_face_mem`: a cell whose vertices lie among
+  those of a cell of a precomplex `M`, such as a face, is a cell of `M`.
 * `PreAbstractSimplicialComplex.addSingletonsMap`: a vertex map `f` with `K.map f ≤ L` as a
   simplicial map from `addSingletons ι K` to `addSingletons κ L`; it sends the identity to the
   identity and composites to composites (`PreAbstractSimplicialComplex.addSingletonsMap_id`,
@@ -62,6 +63,11 @@ Supplementary API for Mathlib's abstract simplicial complexes.
   the faces of `L` with such vertices come from `K`
   (`PreAbstractSimplicialComplex.exists_addSingletonsCellMap_eq`); for `L = K.map f` the map is
   onto in positive degree.
+* `PreAbstractSimplicialComplex.map_mono`: the image of a precomplex under a vertex map is
+  monotone in the precomplex.
+* `PreAbstractSimplicialComplex.SimplicialMap.map_id_le`,
+  `PreAbstractSimplicialComplex.SimplicialMap.map_comp_le`: the bound `P.map f ≤ P'` for the
+  identity, from `P ≤ P'`, and for a composite, from the bounds of its factors.
 -/
 
 public section
@@ -94,6 +100,12 @@ theorem map_injective
 theorem val_val_injective : Function.Injective fun c : RealizationCell K n ↦ c.val.val :=
   fun _ _ ↦ RealizationCell.ext
 
+/-- A cell whose vertices lie among those of a cell of `M` is a cell of `M`. -/
+theorem val_val_mem_of_subset {M : PreAbstractSimplicialComplex α} {k : ℕ}
+    {c : RealizationCell K n} (hc : c.val.val ∈ M) (d : RealizationCell K k)
+    (h : d.val.val ⊆ c.val.val) : d.val.val ∈ M :=
+  (M.isRelLowerSet_faces hc).2 h (d.val.val.card_pos.mp (by rw [d.property]; omega))
+
 section LinearOrder
 
 variable [LinearOrder α]
@@ -111,8 +123,7 @@ theorem card_filter_lt_vertexEmbedding (c : RealizationCell K n) (j : Fin (n + 1
 /-- Each face of a cell of `M` is a cell of `M`. -/
 theorem val_val_face_mem {M : PreAbstractSimplicialComplex α} (c : RealizationCell K (n + 1))
     (hc : c.val.val ∈ M) (j : Fin (n + 2)) : (c.face j).val.val ∈ M :=
-  (M.isRelLowerSet_faces hc).2 (c.face_val_subset j)
-    ((c.face j).val.val.card_pos.mp (by rw [(c.face j).property]; omega))
+  val_val_mem_of_subset hc _ (c.face_val_subset j)
 
 end LinearOrder
 
@@ -343,6 +354,36 @@ theorem addSingletonsCellMap_surjective (hf : Function.Injective f) (n : ℕ) :
     exact ⟨v, rfl⟩
 
 end AddSingletonsMap
+
+section MapLE
+
+variable {κ τ : Type*} [DecidableEq κ] [DecidableEq τ]
+
+/-- The image of a precomplex under a vertex map is monotone in the precomplex. -/
+theorem map_mono {K L : PreAbstractSimplicialComplex ι} (f : ι → κ) (h : K ≤ L) :
+    K.map f ≤ L.map f :=
+  Set.image_mono h
+
+namespace SimplicialMap
+
+/-- For `P ≤ Q`, the image of `P` under the identity simplicial map lies in `Q`. -/
+theorem map_id_le [DecidableEq ι] (K : PreAbstractSimplicialComplex ι)
+    {P Q : PreAbstractSimplicialComplex ι} (h : P ≤ Q) : P.map (id K) ≤ Q := by
+  rwa [coe_id, map_id]
+
+/-- For simplicial maps `f : K → K'` and `g : K' → K''`, if `f` sends `P` into `P'` and `g` sends
+`P'` into `P''`, then `g ∘ f` sends `P` into `P''`. -/
+theorem map_comp_le {K : PreAbstractSimplicialComplex ι} {K' : PreAbstractSimplicialComplex κ}
+    {K'' : PreAbstractSimplicialComplex τ} {f : SimplicialMap K K'} {g : SimplicialMap K' K''}
+    {P : PreAbstractSimplicialComplex ι} {P' : PreAbstractSimplicialComplex κ}
+    {P'' : PreAbstractSimplicialComplex τ} (hf : P.map f ≤ P') (hg : P'.map g ≤ P'') :
+    P.map (g.comp f) ≤ P'' := by
+  rw [coe_comp, ← map_map]
+  exact (map_mono g hf).trans hg
+
+end SimplicialMap
+
+end MapLE
 
 end PreAbstractSimplicialComplex
 
