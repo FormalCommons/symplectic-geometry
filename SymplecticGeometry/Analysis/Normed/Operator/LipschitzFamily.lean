@@ -16,7 +16,9 @@ Consider a family of maps `h τ p : F → G`, indexed by a parameter `τ` that t
 `l` and by points `p` of a set `Q`, such that for each `δ > 0`, eventually along `l`, all the maps
 `h τ p` with `p ∈ Q` are `δ`-Lipschitz on a set `s` and bounded by `δ` in norm there. Such
 families arise as graphs of maps that become flat, uniformly over a family of data, as a parameter
-tends to a limit; `SymplecticGeometry.EventuallyFlatOn` names this property.
+tends to a limit; `SymplecticGeometry.EventuallyFlatOn` names this property. A family `h τ`
+indexed by the parameter alone is stated with the one member set `(univ : Set Unit)`, as
+`EventuallyFlatOn l univ (fun τ _ ↦ h τ) s`.
 
 This file shows that the property survives a change of frame on both sides: for a continuous
 linear map `e' : G →L[𝕜] G'` and a map `φ : F' → F` that is Lipschitz on a set `s'` and maps it
@@ -33,6 +35,8 @@ decompositions of a space into a pair of complementary subspaces.
 
 * `SymplecticGeometry.EventuallyFlatOn`: a family of maps that become flat on a set along a filter,
   uniformly over a set of members.
+* `SymplecticGeometry.EventuallyFlatOn.eq_zero`: such a family vanishes at the limit index, when
+  the filter contains it.
 * `SymplecticGeometry.EventuallyFlatOn.comp`: the transport of such families.
 -/
 
@@ -70,6 +74,15 @@ theorem mono (hh : EventuallyFlatOn l Q h s) {Q' : Set X} {s' : Set F} (hQ : Q' 
     (hs : s' ⊆ s) : EventuallyFlatOn l Q' h s' :=
   eventuallyFlatOn_iff.2 fun δ hδ ↦ (eventuallyFlatOn_iff.1 hh δ hδ).mono fun _ hτ p hp ↦
     ⟨(hτ p (hQ hp)).1.mono hs, fun z hz ↦ (hτ p (hQ hp)).2 z (hs hz)⟩
+
+/-- A family that becomes flat on `s` along `l` vanishes on `s` at every index `i` that belongs to
+every set of `l` (`pure i ≤ l`), such as `0` for `𝓝[≥] 0`, or a point `p₀ ∈ A` for `𝓝[A] p₀`. -/
+theorem eq_zero {G₀ : Type*} [NormedAddCommGroup G₀] {h₀ : ι → X → F → G₀}
+    (hh : EventuallyFlatOn l Q h₀ s) {i : ι} (hi : pure i ≤ l) {p : X} (hp : p ∈ Q) {z : F}
+    (hz : z ∈ s) : h₀ i p z = 0 := by
+  refine nnNorm_eq_zero.1 (le_antisymm (le_of_forall_gt_imp_ge_of_dense fun δ hδ ↦ ?_) zero_le)
+  have := (eventually_pure.1 ((eventuallyFlatOn_iff.1 hh δ hδ).filter_mono hi) p hp).2 z hz
+  exact_mod_cast this
 
 /-- Let the maps `h τ p : F → G`, for `p ∈ Q`, become flat on `s` along `l`. Let
 `e' : G →L[𝕜] G'` be a continuous linear map, and `φ : F' → F` a map that is Lipschitz on `s'`

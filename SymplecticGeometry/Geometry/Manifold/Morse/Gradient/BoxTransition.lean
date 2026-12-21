@@ -423,9 +423,8 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm
     {k : X → LinearMap.ker (P : E →ₗ[ℝ] E) → LinearMap.range (P : E →ₗ[ℝ] E)}
     (hkc : ∀ u ∈ closedBall (⟨z, hPz⟩ : LinearMap.ker (P : E →ₗ[ℝ] E)) R,
       ContinuousOn (fun p ↦ k p u) A)
-    (hk : ∀ δ : ℝ≥0, 0 < δ → ∀ᶠ p in 𝓝[A] p₀,
-      LipschitzOnWith δ (k p) (closedBall ⟨z, hPz⟩ R) ∧
-        ∀ u ∈ closedBall (⟨z, hPz⟩ : LinearMap.ker (P : E →ₗ[ℝ] E)) R, ‖k p u‖ ≤ δ) :
+    (hk : EventuallyFlatOn (𝓝[A] p₀) (univ : Set Unit) (fun p _ ↦ k p)
+      (closedBall ⟨z, hPz⟩ R)) :
     ∃ L : ℝ≥0, ∃ ρ₀ > (0 : ℝ), ρ₀ ≤ R ∧ ∃ δ > (0 : ℝ), ∃ U ∈ 𝓝 p₀,
       ∃ γ : X → V.comap (LinearMap.inl ℝ _ _) → LinearMap.ker (P' : E →ₗ[ℝ] E) →
         LinearMap.range (P' : E →ₗ[ℝ] E),
@@ -482,8 +481,7 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm
   obtain ⟨L, ρ₀, hρ₀, hρ₀R, δ, hδ, U, hUn, γ, hγL, hγ, hγu, hγc, hγ₀, hΦ⟩ :=
     exists_lipschitzOnWith_slice_image_graph hΨD hΨ₀ hDi hDV hVt hC hR₀
       (fun u hu ↦ hkc u (hball hu))
-      (fun δ hδ ↦ (hk δ hδ).mono fun p hp ↦
-        ⟨hp.1.mono hball, fun u hu ↦ hp.2 u (hball hu)⟩)
+      (hk.mono subset_rfl hball)
   refine ⟨L, ρ₀, hρ₀, hρ₀R.trans (min_le_left _ _), δ, hδ, U, hUn, γ, hγL, hγ, hγu, hγc,
     fun hp₀ s hs w hw ↦ ?_, hΦ⟩
   obtain ⟨_, ⟨u, hu, rfl⟩, hΨu⟩ := hγ₀ hp₀ s hs w hw
@@ -593,14 +591,11 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_
               ‖Submodule.projectionOnto _ C hC (x - ⟨z', hPz'⟩)‖ ≤ δ},
         ∀ s, (Φ s : LinearMap.range (P' : E →ₗ[ℝ] E)) = γ 0 p s 0) := by
   classical
-  replace hk := eventuallyFlatOn_iff.1 hk
   set B := closedBall (⟨z, hPz⟩ : LinearMap.ker (P : E →ₗ[ℝ] E)) R
   -- At `τ = 0` the maps `k 0 p` vanish on the ball `B`.
-  have hk₀ : ∀ p ∈ Q, ∀ u ∈ B, k 0 p u = 0 := fun p hp u hu ↦
-    norm_le_zero_iff.1 <| le_of_forall_gt_imp_ge_of_dense fun ε hε ↦ by
-      have := ((hk ε.toNNReal (Real.toNNReal_pos.2 hε)).self_of_nhdsWithin
-        self_mem_Ici p hp).2 u hu
-      rwa [Real.coe_toNNReal _ hε.le] at this
+  have hk₀ : ∀ p ∈ Q, ∀ u ∈ B, k 0 p u = 0 := fun _ hp _ hu ↦
+    hk.eq_zero (pure_le_nhdsWithin self_mem_Ici) hp hu
+  replace hk := eventuallyFlatOn_iff.1 hk
   -- The family as a map into the parameter space `ℝ × (B → range P)`.
   let ι : ℝ × X → ℝ × (B → LinearMap.range (P : E →ₗ[ℝ] E)) := fun x ↦ (x.1, fun b ↦ k x.1 x.2 b)
   let k' : ℝ × (B → LinearMap.range (P : E →ₗ[ℝ] E)) → LinearMap.ker (P : E →ₗ[ℝ] E) →
@@ -615,13 +610,13 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_
   have hkc' : ∀ u ∈ B, ContinuousOn (fun x ↦ k' x u) A := fun u hu ↦
     ((continuous_apply (⟨u, hu⟩ : B)).comp continuous_snd).continuousOn.congr fun x _ ↦ by
       simp [k', hu]
-  have hkA : ∀ δ : ℝ≥0, 0 < δ → ∀ᶠ x in 𝓝[A] ((0 : ℝ), (0 : B → LinearMap.range
-      (P : E →ₗ[ℝ] E))), LipschitzOnWith δ (k' x) B ∧ ∀ u ∈ B, ‖k' x u‖ ≤ δ := by
-    intro δ hδ
+  have hkA : EventuallyFlatOn (𝓝[A] ((0 : ℝ), (0 : B → LinearMap.range (P : E →ₗ[ℝ] E))))
+      (univ : Set Unit) (fun x _ ↦ k' x) B := by
+    refine eventuallyFlatOn_iff.2 fun δ hδ ↦ ?_
     obtain ⟨ε, hε, hεk⟩ := mem_nhdsGE_iff_exists_Ico_subset.1 (hk δ hδ)
     filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
       ((continuous_fst.isOpen_preimage _ isOpen_Iio).mem_nhds (show (0 : ℝ) ∈ Iio ε from hε))]
-    rintro _ ⟨⟨τ, p⟩, ⟨hτ, hp⟩, rfl⟩ hτε
+    rintro _ ⟨⟨τ, p⟩, ⟨hτ, hp⟩, rfl⟩ hτε - -
     obtain ⟨hL, hb⟩ := hεk ⟨hτ.1, hτε⟩ p hp
     refine ⟨?_, fun u hu ↦ hk' τ p u hu ▸ hb u hu⟩
     intro u hu v hv
