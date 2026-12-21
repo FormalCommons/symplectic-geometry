@@ -33,8 +33,8 @@ point of the product.
   `TopPair.isoOfSubsetRange_trans_ofSubsetIso_hom_fst_apply` says the same after
   `TopPair.isoOfSubsetRange`.
 * `TopPair.isoOfSubsetRange_hom_naturality`: the naturality of Tau Ceti's
-  `TopPair.isoOfSubsetRange` in maps of pairs, and `TopPair.isoOfSubsetRange_hom_ofSubset`, which
-  computes it for a pair of the form `(X, A)`.
+  `TopPair.isoOfSubsetRange` in maps of pairs, stated with `TopPair.toOfSubset` below, and
+  `TopPair.isoOfSubsetRange_hom_ofSubset`, which computes it for a pair of the form `(X, A)`.
 * `TopPair.ofSubsetLift`: the map of pairs `(X, B) ⟶ Q` given by a map `f : X ⟶ Q.fst` that sends
   `B` into the range of the embedding of `Q`; it is `f` on ambient spaces
   (`TopPair.ofSubsetLift_fst`); it is the only map of pairs that is `f` on ambient spaces
@@ -205,18 +205,6 @@ theorem isoOfSubsetRange_trans_ofSubsetIso_hom_fst_apply {P : TopPair.{w}} {Y : 
   rw [Iso.trans_hom, Hom.fst_comp, ConcreteCategory.comp_apply, isoOfSubsetRange_hom_fst_apply,
     ofSubsetIso_hom_fst_apply]
 
-/-- The isomorphism `TopPair.isoOfSubsetRange` of a pair with the pair of its ambient space and the
-range of its embedding is natural: it carries a map of pairs `f : P ⟶ Q` to the map of pairs that
-the map of ambient spaces of `f` induces. It is Tau Ceti's
-`TopPair.isoOfSubsetRange_hom_comp_ofSubsetMap`, read for a target pair `Q` that need not be of the
-form `TopPair.ofSubset B`, applied to `f ≫ (isoOfSubsetRange Q).hom`. -/
-@[reassoc]
-theorem isoOfSubsetRange_hom_naturality {P Q : TopPair.{w}} (f : P ⟶ Q) :
-    f ≫ (isoOfSubsetRange Q).hom =
-      (isoOfSubsetRange P).hom ≫ ofSubsetMap (Hom.fst f) (mapsTo_range_map f) :=
-  (isoOfSubsetRange_hom_comp_ofSubsetMap (f ≫ (isoOfSubsetRange Q).hom)).symm.trans <| by
-    simp only [Hom.fst_comp, isoOfSubsetRange_hom_fst, Category.comp_id]
-
 /-- For a pair `(X, A)` of a subset `A` of `X`, the isomorphism `TopPair.isoOfSubsetRange` with the
 pair `(X, Set.range (ofSubset A).map)` is the map of pairs that the identity of `X` induces; the
 range is `A` by `TopPair.range_ofSubset_map`. -/
@@ -329,6 +317,14 @@ theorem toOfSubset_comp_ofSubsetMap {Z : TopCat.{w}} {C : Set Z} (k : Y ⟶ Z)
     exact congrArg (g ≫ ·) (ofSubsetMap_fst k hk))
 
 end toOfSubset
+
+/-- The isomorphism `TopPair.isoOfSubsetRange` of a pair with the pair of its ambient space and the
+range of its embedding is natural: it carries a map of pairs `f : P ⟶ Q` to the map of pairs
+`TopPair.toOfSubset` that the map of ambient spaces of `f` gives. -/
+@[reassoc]
+theorem isoOfSubsetRange_hom_naturality {P Q : TopPair.{w}} (f : P ⟶ Q) :
+    f ≫ (isoOfSubsetRange Q).hom = toOfSubset (Hom.fst f) (mapsTo_range_map f) :=
+  eq_toOfSubset _ _ _ (by rw [Hom.fst_comp, isoOfSubsetRange_hom_fst, Category.comp_id])
 
 variable {P : TopPair.{w}}
 
