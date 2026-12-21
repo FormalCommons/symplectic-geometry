@@ -309,9 +309,7 @@ variable (hx hy) in
 /-- **Thickened maps with isomorphic restrictions differ by the groups of the forgotten data**:
 if the restrictions to `A` of two `B`-thickened maps `x` and `y` are isomorphic, then for some
 family `γ` of elements of the groups of the data of `B`, trivial at the data of `A`, `γ • x` is
-isomorphic to `y`, by the same isomorphism of curves. At a datum `α` of `B \ A`, the isomorphism
-of curves, read through `φ α` on both sides, is an arrow between fibres of the chart of `α`, which
-is the action of an element `γ α` of its group (`CurveChart.exists_smul_fibreHomeomorph_eq`). -/
+isomorphic to `y`. -/
 theorem exists_isIsomorphic_smul_of_isIsomorphic_restrict
     (hxy : IsIsomorphic (x.restrict h hx) (y.restrict h hy)) :
     ∃ γ : (α : B) → α.val.Γ, Finset.restrict₂ (π := fun α : Datum I M g n ↦ α.Γ) h γ = 1 ∧
@@ -326,16 +324,9 @@ theorem exists_isIsomorphic_smul_of_isIsomorphic_restrict
       rw [one_smul]
       exact (chartPoint_restrict h y hy ⟨α, hα⟩ _).symm.trans
         ((hf ⟨α, hα⟩ w).trans (chartPoint_restrict h x hx ⟨α, hα⟩ w))
-    · -- The isomorphism of curves, read through `φ α` on both sides, as an arrow of fibres.
-      let φf : α.val.chart.fibre (x.b α) ⟶ α.val.chart.fibre (y.b α) :=
-        ((x.φ α).symm.trans (markingIso (x := x) (y := y) f.hom
-          (AuxiliaryMarkedCurve.val_comp_hom f) α)).trans (y.φ α)
-      obtain ⟨δ, -, hδ⟩ := α.val.chart.exists_smul_fibreHomeomorph_eq φf
-      refine ⟨δ, fun hα' ↦ absurd hα' hα, fun w ↦ ?_⟩
-      rw [chartPoint_def, chartPoint_def, hδ, Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.coe_toIso]
-      simp only [φf, AuxiliaryIso.trans_apply, AuxiliaryIso.symm_apply_apply]
-      exact congrArg (fun z ↦ (α.val.chart.fibreHomeomorph (y.b α) (Quotient.mk _ (y.φ α z)) :
-        α.val.chart.X)) (congrFun (coe_markingIso (x := x) (y := y) _ _ α) w).symm
+    · obtain ⟨δ, -, hδ⟩ := exists_chartPoint_apply_eq_smul (x := x) (y := y) f.hom
+        (AuxiliaryMarkedCurve.val_comp_hom f) α
+      exact ⟨δ, fun hα' ↦ absurd hα' hα, hδ⟩
   choose γ hγA hγ using key
   -- `f` relates the restrictions, whose curves and maps are those of `x` and `y`, so it is also an
   -- arrow from `(γ • x).toElements`, whose curve and map are those of `x`, to `y.toElements`.

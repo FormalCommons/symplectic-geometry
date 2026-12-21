@@ -307,6 +307,21 @@ theorem chartPoint_eq_chartPoint_iff (x : ThickenedMap Jfam β A) (α : A)
     Quotient.eq, gluedRelSetoid_r, gluedRelSetoid_r, ← AuxiliaryIso.coe_toIso,
     Iso.gluedRel_apply_iff]
 
+/-- An isomorphism `e` of the marked curves of thickened maps `x` and `y` with `y.u ∘ e = x.u`
+acts, at each datum `α`, as an element `δ` of the group of `α` on the charts: `δ` sends `x.b α`
+to `y.b α`, and the point that `y` assigns to `e w` in the chart of `α` is the image under `δ` of
+the point that `x` assigns to `w`. -/
+theorem exists_chartPoint_apply_eq_smul {x y : ThickenedMap Jfam β A}
+    (e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) (he : y.u ∘ e = x.u) (α : A) :
+    ∃ δ : α.val.Γ, δ • x.b α = y.b α ∧ ∀ w, y.chartPoint α (e w) = δ • x.chartPoint α w := by
+  -- The isomorphism `e`, read through `φ α` on both sides, as an arrow of fibres.
+  let φf : α.val.chart.fibre (x.b α) ⟶ α.val.chart.fibre (y.b α) :=
+    ((x.φ α).symm.trans (markingIso e he α)).trans (y.φ α)
+  obtain ⟨δ, hb, hδ⟩ := α.val.chart.exists_smul_fibreHomeomorph_eq φf
+  refine ⟨δ, hb, fun w ↦ ?_⟩
+  rw [chartPoint_def, chartPoint_def, hδ, Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.coe_toIso]
+  simp [φf]
+
 /-! ### Isomorphisms of thickened maps -/
 
 -- Exposed and reducible as `SmoothNodalMap.toElements`, so that `x.toChartElements.obj` is
