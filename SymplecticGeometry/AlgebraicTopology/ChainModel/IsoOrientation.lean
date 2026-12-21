@@ -107,7 +107,8 @@ closed strata and their inclusions, so the naturality of connecting morphisms of
 * `SymplecticGeometry.PLCell.Iso.orientationEquiv_apply_eq_relativeTopCyclesMap`: the transport
   along `e` is the map of relative top cycles of a map of vertices that realizes `e`.
 * `SymplecticGeometry.PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply`: if moreover the map of
-  vertices is strictly increasing, the transport along `e` is
+  vertices is strictly increasing on each face of the subcomplex of the stratum, the transport
+  along `e` is
   `Finsupp.mapDomain (Finset.map φ)` on functions on finite sets of vertices.
 * `SymplecticGeometry.PLCell.orientationEquiv_faceTopIso`: the transport along `X.faceTopIso`
   is `X.faceOrientationEquiv ⊤`.
@@ -460,21 +461,21 @@ theorem orientationEquiv_apply_eq_relativeTopCyclesMap {s : X.Idx} {t : Y.Idx}
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hnat
   exact hnat.symm
 
-/-- **Transport of orientation modules along a strictly increasing map of vertices.** Let `φ` be
-a strictly increasing map of vertices that realizes `e` through the triangulations: the
-barycentric coordinates of `e x` are those of `x` pushed forward along `φ`. Then for
-`e.idxIso s = t`, the transport of orientation modules along `e` moves, on functions on finite
-sets of vertices, the coefficient of each face `σ` of the subcomplex of `s` to the face
-`σ.map φ` of the subcomplex of `t`. -/
-theorem toFinsetFinsupp_orientationEquiv_apply (hmono : StrictMono φ) {s : X.Idx} {t : Y.Idx}
+/-- **Transport of orientation modules along a map of vertices increasing on each face.** Let
+`φ` be a map of vertices that realizes `e` through the triangulations: the barycentric
+coordinates of `e x` are those of `x` pushed forward along `φ`. Let `e.idxIso s = t`, and let `φ`
+be strictly increasing on each face of the subcomplex of `s`. Then the transport of orientation
+modules along `e` moves, on functions on finite sets of vertices, the coefficient of each face
+`σ` of the subcomplex of `s` to the face `σ.map φ` of the subcomplex of `t`. -/
+theorem toFinsetFinsupp_orientationEquiv_apply {s : X.Idx} {t : Y.Idx}
+    (hmono : ∀ σ ∈ X.subcomplex s, StrictMonoOn φ (↑σ : Set X.triangulation.ι))
     (h : e.idxIso s = t) (z : X.orientation s) :
     OrderedSimplicialChain.toFinsetFinsupp ℤ (Y.dim t) (e.orientationEquiv h z).val =
       Finsupp.mapDomain (Finset.map φ)
         (OrderedSimplicialChain.toFinsetFinsupp ℤ (X.dim s) z.val) := by
   have ht : Y.dim t = X.dim s := by rw [← h, dim_idxIso]
   rw [orientationEquiv_apply_eq_relativeTopCyclesMap e hφ h ht, toFinsetFinsupp_cast t ht]
-  refine (toFinsetFinsupp_relativeTopCyclesMap_apply (fun _ _ ↦ hmono.strictMonoOn _) _ _
-    _).trans ?_
+  refine (toFinsetFinsupp_relativeTopCyclesMap_apply hmono _ _ _).trans ?_
   rw [funext fun σ ↦ (Finset.map_eq_image φ σ).symm,
     LinearEquiv.coe_ofEq_apply]
 
@@ -493,7 +494,8 @@ theorem orientationEquiv_faceTopIso (X : PLCell.{u}) (t : (X.face ⊤).Idx) :
   refine LinearEquiv.ext fun z ↦ Subtype.ext (OrderedSimplicialChain.toFinsetFinsupp_injective ?_)
   rw [toFinsetFinsupp_faceOrientationEquiv,
     Iso.toFinsetFinsupp_orientationEquiv_apply _ (φ := X.faceVertexEmb ⊤)
-      (fun x ↦ by rw [coe_faceTopIso, face_e_symm_val]) strictMono_faceVertexEmb]
+      (fun x ↦ by rw [coe_faceTopIso, face_e_symm_val])
+      (fun _ _ ↦ strictMono_faceVertexEmb.strictMonoOn _)]
 
 /-- The transport of orientation modules along the isomorphism `X.faceFaceIso s t` from the face
 at `t` of the face of `X` at `s` to the face of `X` at `t.val`, at a stratum `u`, followed by the
@@ -514,7 +516,7 @@ theorem orientationEquiv_faceFaceIso_trans_faceOrientationEquiv (X : PLCell.{u})
     toFinsetFinsupp_faceOrientationEquiv_faceOrientationEquiv_eq_mapDomain_faceFaceVertexEmb]
   exact (toFinsetFinsupp_faceOrientationEquiv _).trans <| congrArg (Finsupp.mapDomain _) <|
     Iso.toFinsetFinsupp_orientationEquiv_apply _ (face_e_symm_faceFaceIso_val X s t)
-      (strictMono_faceFaceVertexEmb X s t) _ z
+      (fun _ _ ↦ (strictMono_faceFaceVertexEmb X s t).strictMonoOn _) _ z
 
 /-! ### Transport along the faces of products -/
 
