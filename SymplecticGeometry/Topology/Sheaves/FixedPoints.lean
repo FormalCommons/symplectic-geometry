@@ -31,6 +31,10 @@ a functor `SingleObj G ⥤ X.Sheaf (ModuleCat k)`, the subsheaf of the sections 
   its inclusion `TopCat.Sheaf.fixedPointsι`, and the factorization `TopCat.Sheaf.fixedPointsLift`
   through it of a morphism into the sheaf that each endomorphism fixes; for a family of identities
   it is the whole sheaf (`TopCat.Sheaf.fixedPointsIsoSelf`).
+* `TopCat.Sheaf.fixedPointsMap`: a morphism of sheaves that intertwines two families of
+  endomorphisms maps fixed sections to fixed sections, functorially
+  (`TopCat.Sheaf.fixedPointsMap_id`, `TopCat.Sheaf.fixedPointsMap_comp`). This is the sheaf
+  version of Tau Ceti's `Representation.IntertwiningMap.invariantsMap`.
 * `TopCat.Sheaf.isLimitFixedPointsCone`: for an action `J : SingleObj G ⥤ X.Sheaf (ModuleCat k)`
   of a monoid, the subsheaf of the sections that every `g` fixes, with its inclusion
   (`TopCat.Sheaf.fixedPointsCone`), is a limit of `J`: it is the sheaf of invariants of `J`.
@@ -203,6 +207,82 @@ def fixedPointsIsoSelf (h : ∀ i, φ i = 𝟙 F.obj) : fixedPoints F φ ≅ F w
 @[simp]
 theorem fixedPointsIsoSelf_hom (h : ∀ i, φ i = 𝟙 F.obj) :
     (fixedPointsIsoSelf F φ h).hom = fixedPointsι F φ := (rfl)
+
+section Map
+
+variable {F φ} {F' F'' : X.Sheaf (ModuleCat.{u} k)} {φ' : ι → (F'.obj ⟶ F'.obj)}
+  {φ'' : ι → (F''.obj ⟶ F''.obj)}
+
+/-- A morphism `f : F ⟶ F'` that intertwines each endomorphism `φ i` of `F` with the endomorphism
+`φ' i` of `F'` maps the sections that every `φ i` fixes to sections that every `φ' i` fixes: the
+lift through the subsheaf of fixed sections of `F'` of the inclusion of that of `F` followed by
+`f`. -/
+def fixedPointsMap (f : F ⟶ F') (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i) :
+    fixedPoints F φ ⟶ fixedPoints F' φ' :=
+  fixedPointsLift (fixedPointsι F φ ≫ f) fun i ↦ by
+    rw [ObjectProperty.FullSubcategory.comp_hom, Category.assoc, ← hf i, ← Category.assoc,
+      fixedPointsι_hom_comp]
+
+theorem fixedPointsMap_def (f : F ⟶ F') (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i) :
+    fixedPointsMap f hf = fixedPointsLift (fixedPointsι F φ ≫ f) fun i ↦ by
+      rw [ObjectProperty.FullSubcategory.comp_hom, Category.assoc, ← hf i, ← Category.assoc,
+        fixedPointsι_hom_comp] :=
+  (rfl)
+
+@[reassoc (attr := simp)]
+theorem fixedPointsMap_comp_fixedPointsι (f : F ⟶ F') (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i) :
+    fixedPointsMap f hf ≫ fixedPointsι F' φ' = fixedPointsι F φ ≫ f :=
+  fixedPointsLift_comp_fixedPointsι _ _
+
+/-- The map of fixed sections is the only morphism of the subsheaves of fixed sections that,
+followed by the inclusion, is the inclusion followed by `f`. -/
+theorem fixedPointsMap_unique (f : F ⟶ F') (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i)
+    (g : fixedPoints F φ ⟶ fixedPoints F' φ')
+    (hg : g ≫ fixedPointsι F' φ' = fixedPointsι F φ ≫ f) :
+    g = fixedPointsMap f hf := by
+  rw [← cancel_mono (fixedPointsι F' φ'), hg, fixedPointsMap_comp_fixedPointsι]
+
+@[simp]
+theorem fixedPointsι_hom_app_fixedPointsMap_hom_app (f : F ⟶ F')
+    (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i) (U : Opens X) (s : (fixedPoints F φ).obj.obj (op U)) :
+    (fixedPointsι F' φ').hom.app (op U) ((fixedPointsMap f hf).hom.app (op U) s) =
+      f.hom.app (op U) ((fixedPointsι F φ).hom.app (op U) s) :=
+  fixedPointsι_hom_app_fixedPointsLift_hom_app _ _ U s
+
+/-- A morphism that intertwines the two families maps fixed sections to fixed sections. -/
+theorem apply_mem_fixedPointsSubmodule (f : F ⟶ F') (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i)
+    {U : Opens X} {s : F.obj.obj (op U)} (hs : s ∈ fixedPointsSubmodule F φ U) :
+    f.hom.app (op U) s ∈ fixedPointsSubmodule F' φ' U := by
+  rw [mem_fixedPointsSubmodule_iff] at hs ⊢
+  intro i
+  rw [← NatTrans.comp_app_apply, ← hf i, NatTrans.comp_app_apply, hs i]
+
+/-- On sections, read in `fixedPointsSubmodule`, the map of fixed sections is `f`. -/
+@[simp]
+theorem fixedPointsMap_hom_app_fixedPointsObjEquiv_symm_apply (f : F ⟶ F')
+    (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i) (U : Opens X) (s : fixedPointsSubmodule F φ U) :
+    (fixedPointsMap f hf).hom.app (op U) ((fixedPointsObjEquiv F φ U).symm s) =
+      (fixedPointsObjEquiv F' φ' U).symm
+        ⟨f.hom.app (op U) s, apply_mem_fixedPointsSubmodule f hf s.property⟩ := by
+  apply fixedPointsι_hom_app_injective
+  simp
+
+@[simp]
+theorem fixedPointsMap_id (hf : ∀ i, φ i ≫ (𝟙 F : F ⟶ F).hom = (𝟙 F : F ⟶ F).hom ≫ φ i) :
+    fixedPointsMap (𝟙 F) hf = 𝟙 (fixedPoints F φ) := by
+  rw [← cancel_mono (fixedPointsι F φ), fixedPointsMap_comp_fixedPointsι, Category.comp_id,
+    Category.id_comp]
+
+theorem fixedPointsMap_comp (f : F ⟶ F') (f' : F' ⟶ F'') (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i)
+    (hf' : ∀ i, φ' i ≫ f'.hom = f'.hom ≫ φ'' i) :
+    fixedPointsMap (f ≫ f') (fun i ↦ by
+        rw [ObjectProperty.FullSubcategory.comp_hom, ← Category.assoc, hf i, Category.assoc,
+          hf' i, Category.assoc]) =
+      fixedPointsMap f hf ≫ fixedPointsMap f' hf' := by
+  rw [← cancel_mono (fixedPointsι F'' φ''), fixedPointsMap_comp_fixedPointsι, Category.assoc,
+    fixedPointsMap_comp_fixedPointsι, fixedPointsMap_comp_fixedPointsι_assoc]
+
+end Map
 
 section SingleObj
 
