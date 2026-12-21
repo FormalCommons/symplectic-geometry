@@ -7,10 +7,10 @@ module
 
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 import TauCeti.MeasureTheory.Integral.EnergyConcentration
-import TauCeti.Analysis.Complex.EquivRealProd
-import TauCeti.Analysis.Complex.EquivRealProd
 import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
 import TauCeti.Topology.Algebra.Order.Field
+import SymplecticGeometry.Analysis.Complex.EquivRealProd
+import SymplecticGeometry.MeasureTheory.Integral.Bochner.Set
 
 /-!
 # Energy of the necks between a bubble level and a child level
@@ -34,9 +34,12 @@ In the namespace `TauCeti.SmoothTwoForm`:
   the energy `a''` of the unit disc of the child level by at most `η < δ`, then for small `ρ > 0`
   the annulus `2 κₙ ε''ₙ ≤ |w - σₙ| ≤ 2 ρ κₙ` eventually carries less than `δ`.
 
-They use `MeasureTheory.setIntegral_le_sub_of_subset_sdiff`: for a nonnegative integrable
-function, the integral over a subset of a difference `B \ B'` of nested sets is at most the
-difference of the integrals over `B` and `B'`.
+Both proofs bound the integral over a part of a difference of nested balls with
+`MeasureTheory.setIntegral_le_sub_of_subset_sdiff`
+(`SymplecticGeometry/MeasureTheory/Integral/Bochner/Set.lean`) and place the annulus
+between two balls of `ℝ × ℝ` with
+`Complex.preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset`
+(`SymplecticGeometry/Analysis/Complex/EquivRealProd.lean`).
 
 ## Proof
 
@@ -50,11 +53,18 @@ punctured balls about `z`, which tends to `0` since that area density is integra
 `ball cₙ (3 ρ κₙ)` minus the unit disc `ball σₙ (κₙ ε''ₙ)` of the child.
 
 The balls of `ℝ × ℝ` are those of its sup norm, while the annuli are taken for the norm of `ℂ`,
-which lies between the sup norm and twice it (Tau Ceti's
-`TauCeti.norm_le_norm_equivRealProdCLM_symm` and `TauCeti.norm_equivRealProdCLM_symm_le_two_mul`).
+which lies between the sup norm and twice it.
 This is why the inner radius of the second annulus is `2 κₙ ε''ₙ`: an annulus of `ℂ` with inner
 radius `κₙ ε''ₙ` meets the corners of the square `ball σₙ (κₙ ε''ₙ)`, which carries the energy
 `a''`. Tau Ceti's neck theorems then apply with the child scale `8 κₙ ε''ₙ`.
+
+The proof of the second bound adapts that of Tau Ceti's
+`TauCeti.SmoothTwoForm.eventually_setIntegral_ball_sdiff_ball_lt` (in
+`TauCeti/Geometry/Symplectic/Floer/Rescaling/Level.lean`), which bounds the energy of an annulus
+about a single bubbling point, to the annulus about a child level: choose the radius so that the
+mass converges and the area of `v` is small, bound the energy of the large ball, fit the annulus
+inside the large ball minus the unit disc of the child, and subtract the energy `a''` of that
+disc.
 
 ## References
 
@@ -66,22 +76,8 @@ public section
 
 open Filter Function MeasureTheory Metric Set Topology
 
-namespace MeasureTheory
-
-/-- For a real function that is integrable and almost everywhere nonnegative on a set `B`, its
-integral over a subset `s` of `B \ B'`, for a measurable `B' ⊆ B`, is at most its integral over
-`B` minus that over `B'`. -/
-theorem setIntegral_le_sub_of_subset_sdiff {α : Type*} [MeasurableSpace α] {μ : Measure α}
-    {f : α → ℝ} {s B B' : Set α} (hf : IntegrableOn f B μ) (hf0 : 0 ≤ᵐ[μ.restrict B] f)
-    (hB' : MeasurableSet B') (hB'B : B' ⊆ B) (hs : s ⊆ B \ B') :
-    ∫ x in s, f x ∂μ ≤ (∫ x in B, f x ∂μ) - ∫ x in B', f x ∂μ := by
-  rw [← setIntegral_sdiff hB' hf hB'B]
-  exact setIntegral_mono_set (hf.mono_set sdiff_subset)
-    (ae_restrict_of_ae_restrict_of_subset sdiff_subset hf0) (Eventually.of_forall hs)
-
-end MeasureTheory
-
-open Complex (equivRealProdCLM setIntegral_preimage_equivRealProdCLM_symm)
+open Complex (equivRealProdCLM preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset
+  setIntegral_preimage_equivRealProdCLM_symm)
 
 namespace TauCeti.SmoothTwoForm
 
@@ -138,22 +134,15 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_of_tendsto
   -- `|σₙ - cₙ| = κₙ |s''ₙ - z| < r κₙ / 8`.
   have hσc : ‖s n + ε n • s' n + (ε n * ε' n) • s'' n - (s n + ε n • s' n + (ε n * ε' n) • z)‖ <
       ε n * ε' n * (r / 8) := by
-    rw [add_sub_add_left_eq_sub, ← smul_sub, norm_smul, Real.norm_of_nonneg hκn.le]
-    exact mul_lt_mul_of_pos_left (by rwa [← dist_eq_norm]) hκn
+    rw [← dist_eq_norm, dist_add_left, dist_smul₀, Real.norm_of_nonneg hκn.le]
+    exact mul_lt_mul_of_pos_left hsn hκn
   rw [← setIntegral_preimage_equivRealProdCLM_symm]
-  refine (setIntegral_le_sub_of_subset_sdiff hint hnn measurableSet_ball
-    (ball_subset_ball (mul_le_mul_of_nonneg_left (by linarith) hκn.le)) ?_).trans_lt hEn
-  rintro y ⟨hw₁, hw₂⟩
-  rw [← map_sub] at hw₁ hw₂
-  have hy₁ := (norm_le_norm_equivRealProdCLM_symm _).trans hw₂
-  have hy₂ := hw₁.trans (norm_equivRealProdCLM_symm_le_two_mul _)
-  have h₁ := norm_sub_le_norm_sub_add_norm_sub y
-    (s n + ε n • s' n + (ε n * ε' n) • s'' n) (s n + ε n • s' n + (ε n * ε' n) • z)
-  have h₂ := norm_sub_le_norm_sub_add_norm_sub y
-    (s n + ε n • s' n + (ε n * ε' n) • z) (s n + ε n • s' n + (ε n * ε' n) • s'' n)
-  rw [norm_sub_rev (s n + ε n • s' n + (ε n * ε' n) • z)] at h₂
-  simp only [Set.mem_sdiff, mem_ball, dist_eq_norm, not_lt]
-  constructor <;> nlinarith
+  refine (setIntegral_le_sub_of_subset_sdiff hint hnn measurableSet_ball.nullMeasurableSet
+    (ball_subset_ball (mul_le_mul_of_nonneg_left (by linarith) hκn.le))
+    ((preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset hσc).trans
+      (sdiff_le_sdiff (ball_subset_ball (by nlinarith)) (ball_subset_ball' ?_)))).trans_lt hEn
+  rw [dist_comm, dist_eq_norm]
+  linarith
 
 /-- **The annulus about a child level.** Let `z ∈ Z` be a bubbling point of a level, with
 eventually positive composed scales `κₙ = εₙ ε'ₙ`, carrying a child level at `z` with scales
@@ -204,25 +193,18 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_of_isBubbleLevel
   -- the child, which carries the energy `a''`, since `|σₙ - cₙ| = κₙ |s''ₙ - z| < ρ κₙ`.
   have hσc : ‖s n + ε n • s' n + (ε n * ε' n) • s'' n - (s n + ε n • s' n + (ε n * ε' n) • z)‖ <
       ε n * ε' n * ρ := by
-    rw [add_sub_add_left_eq_sub, ← smul_sub, norm_smul, Real.norm_of_nonneg hκn.le]
-    exact mul_lt_mul_of_pos_left (by rwa [← dist_eq_norm]) hκn
+    rw [← dist_eq_norm, dist_add_left, dist_smul₀, Real.norm_of_nonneg hκn.le]
+    exact mul_lt_mul_of_pos_left hsn hκn
   have hεκ : ε n * ε' n * ε'' n < ε n * ε' n * ρ := mul_lt_mul_of_pos_left hεn hκn
   rw [← setIntegral_preimage_equivRealProdCLM_symm]
-  refine (setIntegral_le_sub_of_subset_sdiff hint hnn measurableSet_ball
+  refine (setIntegral_le_sub_of_subset_sdiff hint hnn measurableSet_ball.nullMeasurableSet
     (B' := ball (s n + ε n • s' n + (ε n * ε' n) • s'' n) (ε n * ε' n * ε'' n))
-    (fun y hy ↦ ?_) ?_).trans_lt (by rw [han]; linarith)
-  · have h₁ := norm_sub_le_norm_sub_add_norm_sub y
-      (s n + ε n • s' n + (ε n * ε' n) • s'' n) (s n + ε n • s' n + (ε n * ε' n) • z)
-    simp only [mem_ball, dist_eq_norm] at hy ⊢
-    nlinarith
-  · rintro y ⟨hw₁, hw₂⟩
-    rw [← map_sub] at hw₁ hw₂
-    have hy₁ := (norm_le_norm_equivRealProdCLM_symm _).trans hw₂
-    have hy₂ := hw₁.trans (norm_equivRealProdCLM_symm_le_two_mul _)
-    have h₁ := norm_sub_le_norm_sub_add_norm_sub y
-      (s n + ε n • s' n + (ε n * ε' n) • s'' n) (s n + ε n • s' n + (ε n * ε' n) • z)
-    simp only [Set.mem_sdiff, mem_ball, dist_eq_norm, not_lt]
-    constructor <;> nlinarith
+    (ball_subset_ball' ?_)
+    ((preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset hσc).trans
+      (sdiff_le_sdiff (ball_subset_ball (by linarith))
+        (ball_subset_ball (by linarith))))).trans_lt (by rw [han]; linarith)
+  rw [dist_eq_norm]
+  nlinarith
 
 end TauCeti.SmoothTwoForm
 
