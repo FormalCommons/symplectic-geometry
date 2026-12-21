@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Sum
 import SymplecticGeometry.GroupTheory.Perm.Shuffle
-import SymplecticGeometry.Order.Extension.Linear
 
 /-!
 # Graded commutativity of staircase flags and of the signed staircase sum
@@ -68,7 +67,7 @@ to `T × S` along `Equiv.prodComm`, is the `k`-th vertex of the staircase flag o
 the `(q, p)`-shuffle `cᶜ`, renamed along `p + q = q + p` (`Finset.shuffleCommEquiv`). -/
 theorem staircaseVertex_prodComm (hσ : #σ = p + 1) (hτ : #τ = q + 1)
     {c : Finset (Fin (p + q))} (hc : #c = p) (k : Fin (p + q + 1)) :
-    (linearExtensionEquiv.symm.trans ((Equiv.prodComm S T).trans linearExtensionEquiv))
+    (Equiv.prodComm S T).linearExtensionCongr
         (staircaseVertex hσ hτ hc k) =
       staircaseVertex hτ hσ (shuffleCommEquiv p q ⟨c, hc⟩).property
         (Fin.cast (by omega) k) := by
@@ -80,8 +79,7 @@ theorem staircaseVertex_prodComm (hσ : #σ = p + 1) (hτ : #τ = q + 1)
     have := staircaseFst_add_staircaseSnd c k
     omega
   apply ofLinearExtension_injective
-  simp only [Equiv.trans_apply, coe_linearExtensionEquiv, coe_linearExtensionEquiv_symm,
-    ofLinearExtension_toLinearExtension]
+  rw [Equiv.ofLinearExtension_linearExtensionCongr]
   refine Prod.ext ?_ ?_
   · simp only [Equiv.prodComm_apply, Prod.fst_swap, ofLinearExtension_staircaseVertex_snd,
       ofLinearExtension_staircaseVertex_fst, Fin.val_cast]
@@ -97,7 +95,7 @@ and `σ` along the `(q, p)`-shuffle `cᶜ`, renamed along `p + q = q + p`
 theorem finsetCongr_staircaseFlag_prodComm (hσ : #σ = p + 1) (hτ : #τ = q + 1)
     {c : Finset (Fin (p + q))} (hc : #c = p) :
     Equiv.finsetCongr
-        (linearExtensionEquiv.symm.trans ((Equiv.prodComm S T).trans linearExtensionEquiv))
+        (Equiv.prodComm S T).linearExtensionCongr
         (staircaseFlag hσ hτ hc) =
       staircaseFlag hτ hσ (shuffleCommEquiv p q ⟨c, hc⟩).property := by
   ext a
@@ -121,7 +119,7 @@ Both sides are sums over shuffles (`staircaseSum_eq`), matched by taking complem
 each shuffle by `(-1) ^ (p * q)` (`Finset.sign_shufflePerm_shuffleCommEquiv`). -/
 theorem staircaseSum_comm (hσ : #σ = p + 1) (hτ : #τ = q + 1) :
     Finsupp.domCongr (Equiv.finsetCongr
-        (linearExtensionEquiv.symm.trans ((Equiv.prodComm S T).trans linearExtensionEquiv)))
+        (Equiv.prodComm S T).linearExtensionCongr)
         (staircaseSum σ τ) =
       (-1 : ℤ) ^ (p * q) • staircaseSum τ σ := by
   rw [staircaseSum_eq hσ hτ, staircaseSum_eq hτ hσ, map_sum, smul_sum]
