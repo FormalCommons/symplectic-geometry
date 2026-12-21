@@ -14,17 +14,17 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Topology.Sets.Opens
 
 /-!
-# Symplectomorphisms of neighbourhoods with a prescribed derivative
+# Diffeomorphisms of neighbourhoods with a prescribed derivative that pull back a closed form
 
 Let `f₀ : Q → M₀` and `f₁ : Q → M₁` be smooth embeddings of the same manifold, let `ω₀` and `ω₁`
 be closed two-forms on `M₀` and `M₁` with `ω₀` nondegenerate at the points of `f₀ (Q)`, and let
 `A q : T_{f₀ q} M₀ ≃ T_{f₁ q} M₁` be a smooth family of linear isomorphisms with
 `A q ∘ df₀ q = df₁ q` that carry `ω₁` at `f₁ q` to `ω₀` at `f₀ q`. Then
-`TauCeti.SmoothEmbedding.exists_symplectomorphism_opens_mfderiv_eq` gives open neighbourhoods
-`U₀` of `f₀ (Q)` and `U₁` of `f₁ (Q)` and a diffeomorphism `ψ : U₀ ≃ U₁` with `ψ ∘ f₀ = f₁`,
-`dψ (f₀ q) = A q` and `ψ^* ω₁ = ω₀`. Neither compactness of `Q` nor closedness of the images is
-assumed. For symplectic `ω₀` and `ω₁` these are the linear symplectomorphisms of the tangent
-spaces.
+`TauCeti.SmoothEmbedding.exists_diffeomorph_opens_mfderiv_eq_and_mpullback_eq` gives open
+neighbourhoods `U₀` of `f₀ (Q)` and `U₁` of `f₁ (Q)` and a diffeomorphism `ψ : U₀ ≃ U₁` with
+`ψ ∘ f₀ = f₁`, `dψ (f₀ q) = A q` and `ψ^* ω₁ = ω₀`. Neither compactness of `Q` nor closedness of
+the images is assumed. For symplectic `ω₀` and `ω₁` the maps `A q` are linear symplectomorphisms
+of the tangent spaces, and `ψ` is a symplectomorphism.
 
 This is the common step of the neighbourhood theorems of McDuff–Salamon, §3.4
 ([McDuffSalamon2017], proofs of Theorems 3.4.10 and 3.4.13), with the conclusion on the first
@@ -45,8 +45,9 @@ countable; the theorem here does not.
 
 ## Main results
 
-* `TauCeti.SmoothEmbedding.exists_symplectomorphism_opens_mfderiv_eq`: the symplectomorphism of
-  open neighbourhoods with prescribed derivative along the embedded manifold.
+* `TauCeti.SmoothEmbedding.exists_diffeomorph_opens_mfderiv_eq_and_mpullback_eq`: the
+  diffeomorphism of open neighbourhoods with prescribed derivative along the embedded manifold
+  that pulls one closed form back to the other.
 
 ## References
 
@@ -73,7 +74,8 @@ variable {EQ E₀ E₁ HQ H₀ H₁ Q M₀ M₁ : Type*}
   [TopologicalSpace M₀] [ChartedSpace H₀ M₀] [IsManifold I₀ ∞ M₀] [T2Space M₀]
   [TopologicalSpace M₁] [ChartedSpace H₁ M₁] [IsManifold I₁ ∞ M₁] [T2Space M₁]
 
-/-- **Symplectomorphisms of neighbourhoods with a prescribed derivative.** Let `f₀ : Q → M₀` and
+/-- **Diffeomorphisms of neighbourhoods with a prescribed derivative that pull back a closed
+form.** Let `f₀ : Q → M₀` and
 `f₁ : Q → M₁` be smooth embeddings into Hausdorff manifolds without boundary, `M₀` second
 countable, with closed two-forms `ω₀` and `ω₁`, `ω₀` nondegenerate at each point `f₀ q`, and let
 `A q : T_{f₀ q} M₀ ≃L[ℝ] T_{f₁ q} M₁` be linear isomorphisms forming a smooth section over `Q`
@@ -83,7 +85,7 @@ there are open sets `U₀ ⊆ M₀` and `U₁ ⊆ M₁` and a diffeomorphism `ψ
 every `q`, `f₀ q ∈ U₀`, `ψ (f₀ q) = f₁ q` and the derivative of `ψ` at `f₀ q` is `A q`, and `ψ`
 pulls the restriction of `ω₁` to `U₁` back to the restriction of `ω₀` to `U₀`. Neither
 compactness of `Q` nor closedness of the images is assumed. -/
-theorem exists_symplectomorphism_opens_mfderiv_eq [SecondCountableTopology M₀]
+theorem exists_diffeomorph_opens_mfderiv_eq_and_mpullback_eq [SecondCountableTopology M₀]
     (f₀ : SmoothEmbedding J I₀ ∞ Q M₀) (f₁ : SmoothEmbedding J I₁ ∞ Q M₁)
     {ω₀ : SmoothTwoForm I₀ M₀} {ω₁ : SmoothTwoForm I₁ M₁}
     (hω₀ : ω₀.IsClosed) (hnd : ∀ q, (ω₀.bilinFormAt (f₀ q)).Nondegenerate) (hω₁ : ω₁.IsClosed)

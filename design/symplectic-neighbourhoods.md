@@ -20,7 +20,7 @@ Tau Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`, as in
 boundaryless, finite-dimensional, Hausdorff and second countable, as Tau
 Ceti's tubular neighbourhoods and Moser theorems need it to be, except the
 targets `M₁` of `TauCeti.SmoothEmbedding.exists_diffeomorph_opens_mfderiv_eq`,
-`TauCeti.SmoothEmbedding.exists_symplectomorphism_opens_mfderiv_eq`,
+`TauCeti.SmoothEmbedding.exists_diffeomorph_opens_mfderiv_eq_and_mpullback_eq`,
 `TauCeti.SmoothEmbedding.exists_symplectomorphism_opens_of_mpullback_eq` and the isotropic,
 coisotropic, symplectic and codimension-two neighbourhood theorems, which
 need not be second countable.
@@ -146,13 +146,13 @@ submanifold, `TauCeti.SmoothEmbedding.exists_partialDiffeomorph_mfderiv_eq`
 (`Geometry/Symplectic/Manifold/PrescribedDerivative.lean`), both of which
 ask the target to be second countable. The library's
 `TauCeti.SmoothEmbedding.exists_diffeomorph_opens_mfderiv_eq` and
-`TauCeti.SmoothEmbedding.exists_symplectomorphism_opens_mfderiv_eq` drop
+`TauCeti.SmoothEmbedding.exists_diffeomorph_opens_mfderiv_eq_and_mpullback_eq` drop
 that hypothesis on `M₁`, and take the smoothness of `A` as that of a
 section of the hom bundle of the pull-backs rather than in tangent
 coordinates. The first gives a diffeomorphism between open sets where Tau
-Ceti's gives a partial diffeomorphism, and allows an empty `Q`. The second
-asks both forms to be symplectic, where Tau Ceti's asks only closed forms
-with `θ` nondegenerate along the submanifold. The last
+Ceti's gives a partial diffeomorphism, and allows an empty `Q`. The second,
+like Tau Ceti's, takes closed forms with `ω₀` nondegenerate along the
+submanifold. The last
 is one comparison theorem for submanifolds whose restricted form has
 constant rank, of which the symplectic, isotropic and coisotropic
 neighbourhood milestones are corollaries. The Lagrangian milestone comes from
@@ -557,7 +557,7 @@ both for an empty `Q`, with `Subsingleton.elim` for the restricted forms.
 The second half of the common step of `DESIGN.md`. Namespace
 `TauCeti.SmoothEmbedding`. It imports `MFDeriv.lean`.
 
-- `exists_symplectomorphism_opens_mfderiv_eq`: the same for closed
+- `exists_diffeomorph_opens_mfderiv_eq_and_mpullback_eq`: the same for closed
   `ω₀`, `ω₁`, with `ω₀` nondegenerate at each `f₀ q`, and each `A q`
   carrying `ω₁` to `ω₀`
   (`ω₁.eval₂ (f₁ q) (A q v) (A q w) = ω₀.eval₂ (f₀ q) v w`), now with `ψ`
@@ -587,7 +587,7 @@ The comparison theorem. Namespace `TauCeti.SmoothEmbedding`.
   `J₀` on `M₀` and `J₁` on a second countable open neighbourhood of the
   image of `f₁`, read pointwise by `Compatible.compatibleAt`. Then
   `smoothExtendAlong`, for `f₁` with image restricted to that
-  neighbourhood, is an `A` for `exists_symplectomorphism_opens_mfderiv_eq`.
+  neighbourhood, is an `A` for `exists_diffeomorph_opens_mfderiv_eq_and_mpullback_eq`.
 
 ### `Geometry/Symplectic/Neighborhood/Symplectic.lean`
 
@@ -799,7 +799,7 @@ list. Issues 1, 3, 5 and 10 can start at once.
    `exists_diffeomorph_opens_mfderiv_eq`.
    Blockers: none.
 6. **Symplectic correction.** `Tubular.lean`:
-   `exists_symplectomorphism_opens_mfderiv_eq`. About 200 lines. Blockers:
+   `exists_diffeomorph_opens_mfderiv_eq_and_mpullback_eq`. About 200 lines. Blockers:
    5, and the issue of *Moser isotopy* that builds `Relative.lean`, which
    `design/moser-isotopy.md` (#471) lists.
 7. **The comparison theorem.** `Neighborhood/Basic.lean`. About 200 lines.

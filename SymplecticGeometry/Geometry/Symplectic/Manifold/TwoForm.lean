@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Symplectic.Manifold.Opens
+public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
@@ -14,8 +14,10 @@ import TauCeti.Geometry.Symplectic.ExistsCompatible
 /-!
 # Nondegenerate two-forms and maps between manifolds
 
-Facts about smooth two-forms on manifolds and the maps between them that Tau Ceti's file on
-nondegenerate two-forms does not have.
+This file shows that a smooth two-form is nondegenerate exactly when it is nondegenerate on each
+tangent space, that a map pulling a form back to a nondegenerate one is an immersion, how the
+symplectic form at a point reads on differentials, that a manifold with a nondegenerate two-form
+has even dimension, and how pull-backs act on constant symplectic forms on vector spaces.
 
 A map that pulls `ω₁` back to a form `ω₀` at a point where `ω₀` is nondegenerate, with no
 assumption on `ω₁`, is an immersion there
@@ -41,15 +43,10 @@ a vector space.
   derivative there carries the first form to the second.
 * `TauCeti.SymplecticForm.eval₂_mpullback_snd_constSmooth`: the pullback of a constant form along
   the projection `A × V → V` pairs two vectors by the form on their components in `V`.
-
-## References
-
-* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §3.4.
 -/
 
 public section
 
-open TopologicalSpace
 open scoped Manifold ContDiff
 
 namespace TauCeti.SmoothTwoForm
