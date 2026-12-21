@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.Nonlinear
+public import SymplecticGeometry.Analysis.Normed.Operator.LipschitzFamily
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.ContinuousOn
 
@@ -54,6 +55,11 @@ the place of that derivative.
 * `SymplecticGeometry.snd_eq_of_mem_boxGluingPairs_of_image_closedBall_eq`: the exit point of a
   glued pair of transit time `t` lies on any graph over the ball of `Eᵤ` that is the set of exits of
   the entrance disc at that transit time.
+* `SymplecticGeometry.IsBoxExitGraphs`: maps `h p τ`, for `p` in a set of members, that are flat
+  near `τ = 0` uniformly in `p`, jointly continuous in `(τ, p, z)`, and whose graphs are the sets
+  of exits of a family of entrance discs: the three properties of `h` that
+  `SymplecticGeometry.exists_continuousOn_pairs_and_graph_eq_exits` gives, as one predicate for the
+  results that take such maps or give them.
 
 ## Implementation notes
 
@@ -433,5 +439,36 @@ theorem snd_eq_of_mem_boxGluingPairs_of_image_closedBall_eq {ρ₀ ρ₀' t : �
   rw [← hgraph] at hexit
   obtain ⟨z, -, hz⟩ := hexit
   rw [← hz]
+
+/-- The maps `h p τ : Eᵤ → Eₛ`, for `p ∈ Q`, are exit graphs of the box `‖x‖, ‖y‖ ≤ r` of `Φ`
+for the entrance discs `γ p` over the ball of radius `ρ₀`, for the transit times `t ≥ T`,
+written as `τ = e ^ (-t)`:
+* they become flat near `τ = 0`, uniformly in `p`: for every `δ > 0` and all `τ ≥ 0` near `0`,
+  every `h p τ` with `p ∈ Q` is `δ`-Lipschitz on the ball of radius `r` with norm at most `δ`
+  there;
+* `(τ, p, z) ↦ h p τ z` is continuous on `([0, e ^ (-T)] × Q) × closedBall 0 r`;
+* for `0 < τ ≤ e ^ (-T)` and `p ∈ Q`, the graph `{(h p τ z, z)}` over the ball of radius `r` is
+  the set `boxExits Φ r ρ₀ (-log τ) (γ p)` of exits of the disc `γ p` at transit time `-log τ`.
+-/
+structure IsBoxExitGraphs {P : Type*} [TopologicalSpace P] (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ)
+    (r ρ₀ T : ℝ) (γ : P → Eᵤ → Eₛ) (Q : Set P) (h : P → ℝ → Eᵤ → Eₛ) : Prop where
+  /-- The maps become flat near `τ = 0`, uniformly over the members. -/
+  eventuallyFlatOn : EventuallyFlatOn (𝓝[≥] 0) Q (fun τ p ↦ h p τ) (closedBall 0 r)
+  /-- The maps are jointly continuous in the parameter, the member and the point. -/
+  continuousOn : ContinuousOn (fun x : (ℝ × P) × Eᵤ ↦ h x.1.2 x.1.1 x.2)
+    ((Icc 0 (Real.exp (-T)) ×ˢ Q) ×ˢ closedBall 0 r)
+  /-- For `τ > 0`, the graph of each map over the ball is the set of exits at transit time
+  `-log τ`. -/
+  image_eq : ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ Q,
+    (fun z ↦ (h p τ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ (-Real.log τ) (γ p)
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- Exit graphs over a set of members are exit graphs over any smaller set of members. -/
+theorem IsBoxExitGraphs.mono {P : Type*} [TopologicalSpace P] {ρ₀ T : ℝ} {γ : P → Eᵤ → Eₛ}
+    {Q Q' : Set P} {h : P → ℝ → Eᵤ → Eₛ} (hh : IsBoxExitGraphs Φ r ρ₀ T γ Q h) (hQ : Q' ⊆ Q) :
+    IsBoxExitGraphs Φ r ρ₀ T γ Q' h where
+  eventuallyFlatOn := hh.eventuallyFlatOn.mono hQ subset_rfl
+  continuousOn := hh.continuousOn.mono (prod_mono (prod_mono subset_rfl hQ) subset_rfl)
+  image_eq τ hτ p hp := hh.image_eq τ hτ p (hQ hp)
 
 end SymplecticGeometry

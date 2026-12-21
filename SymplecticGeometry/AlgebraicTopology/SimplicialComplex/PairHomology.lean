@@ -272,6 +272,7 @@ theorem realizationPolyhedronPairMap_id [LinearOrder ι]
   apply Subtype.ext
   simp
 
+open PreAbstractSimplicialComplex.SimplicialMap (map_comp_le) in
 /-- The map of pairs of polyhedra of a composite of simplicial maps is the composite of the maps
 of pairs of polyhedra. -/
 theorem realizationPolyhedronPairMap_comp {ν : Type u} [LinearOrder ν]
@@ -280,7 +281,8 @@ theorem realizationPolyhedronPairMap_comp {ν : Type u} [LinearOrder ν]
     (g : PreAbstractSimplicialComplex.SimplicialMap
       K'.toPreAbstractSimplicialComplex K''.toPreAbstractSimplicialComplex)
     (hM : M.map f ≤ M') (hL : L.map f ≤ L') (hM' : M'.map g ≤ M'') (hL' : L'.map g ≤ L'')
-    (hM'' : M.map (g.comp f) ≤ M'') (hL'' : L.map (g.comp f) ≤ L'') :
+    (hM'' : M.map (g.comp f) ≤ M'' := map_comp_le hM hM')
+    (hL'' : L.map (g.comp f) ≤ L'' := map_comp_le hL hL') :
     realizationPolyhedronPairMap (g.comp f) h h'' hM'' hL'' =
       realizationPolyhedronPairMap f h h' hM hL ≫
         realizationPolyhedronPairMap g h' h'' hM' hL' := by

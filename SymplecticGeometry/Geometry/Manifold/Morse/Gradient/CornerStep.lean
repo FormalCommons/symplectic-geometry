@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BoxTransition
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelCrossing
-import SymplecticGeometry.Analysis.Normed.Operator.LipschitzFamily
+public import SymplecticGeometry.Analysis.Normed.Operator.LipschitzFamily
 import SymplecticGeometry.LinearAlgebra.Projection
 
 /-!
@@ -161,9 +161,7 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
       (B'.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c' ↔ w ∈ range B'.P))
     {δ ρ₀ T₀ : ℝ} {X : Type*} [TopologicalSpace X] {Q : Set X} {γ : X → B.unstable → B.stable}
     {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable} {h : X → ℝ → B.unstable → B.stable}
-    (hsmall : ∀ δ' : ℝ≥0, 0 < δ' → ∀ᶠ τ in 𝓝[≥] 0, ∀ p ∈ Q,
-      LipschitzOnWith δ' (h p τ) (closedBall 0 δ) ∧
-        ∀ v ∈ closedBall (0 : B.unstable) δ, ‖h p τ v‖ ≤ δ')
+    (hsmall : EventuallyFlatOn (𝓝[≥] 0) Q (fun τ p ↦ h p τ) (closedBall 0 δ))
     (hjoint : ContinuousOn (fun x : (ℝ × X) × B.unstable ↦ h x.1.2 x.1.1 x.2)
       ((Icc 0 (Real.exp (-T₀)) ×ˢ Q) ×ˢ closedBall 0 δ))
     (hexit : ∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T₀)), ∀ v ∈ closedBall (0 : B.unstable) δ,
@@ -274,22 +272,20 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
       ContinuousOn (fun x : ℝ × X ↦ k x.1 x.2 u) (Icc 0 (Real.exp (-T₀)) ×ˢ Q) := fun u hu ↦
     B.stableEquivRange.continuous.comp_continuousOn
       (hjoint.comp (continuousOn_id.prodMk continuousOn_const) fun x hx ↦ ⟨hx, hmaps hu⟩)
-  have hk : ∀ δ' : ℝ≥0, 0 < δ' → ∀ᶠ τ in 𝓝[≥] 0, ∀ p ∈ Q,
-      LipschitzOnWith δ' (k τ p) (closedBall ⟨z₁, hPz⟩ R) ∧
-        ∀ u ∈ closedBall (⟨z₁, hPz⟩ : LinearMap.ker (B.P : E →ₗ[ℝ] E)) R, ‖k τ p u‖ ≤ δ' := by
+  have hk : EventuallyFlatOn (𝓝[≥] 0) Q k (closedBall ⟨z₁, hPz⟩ R) := by
     simpa only [ContinuousLinearEquiv.coe_coe, eL, k, comp_def] using
-      (B.stableEquivRange : B.stable →L[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E)
-        ).eventually_forall_lipschitzOnWith_comp_and_norm_le (h := fun τ p ↦ h p τ)
-          eL.lipschitzWith.lipschitzOnWith hmaps hsmall
+      hsmall.comp (B.stableEquivRange : B.stable →L[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E))
+        eL.lipschitzWith.lipschitzOnWith hmaps
   obtain ⟨L', ρ₁, hρ₁, hρ₁R, δ₁, hδ₁, τ₀, hτ₀, Γ, hΓL, hΓ, hΓconv, hΓc, hΓ0, hΓu, hΓhomeo⟩ :=
     exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_uniform g hMS hf
       hc hc' B.isIdempotentElem_P B'.isIdempotentElem_P
       (IsManifold.maximalAtlas_subset_of_le one_le_two B.mem_maximalAtlas)
       (IsManifold.maximalAtlas_subset_of_le one_le_two B'.mem_maximalAtlas) hρq hU hρq' hS'
-      hzρ hPz hz' hPz' hT hΨ hV hC hR (Real.exp_pos (-T₀)) hkc hk
+      hzρ hPz hz' hPz' hT hΨ hV hC hR (Real.exp_pos (-T₀)) hkc
+      (eventuallyFlatOn_iff.1 hk)
   -- For small `τ` the graphs stay within `r / 4` of `ker B.P`.
   obtain ⟨ε, hε, hεk⟩ := mem_nhdsGE_iff_exists_Ico_subset.1
-    (hk (r / 4).toNNReal (Real.toNNReal_pos.2 (by linarith)))
+    (eventuallyFlatOn_iff.1 hk (r / 4).toNNReal (Real.toNNReal_pos.2 (by linarith)))
   set τ₂ := min (min τ₀ (ε / 2)) (Real.exp (-T₀))
   have hτ₂ : 0 < τ₂ := lt_min (lt_min hτ₀ (half_pos hε)) (Real.exp_pos _)
   have hτ₂₀ : Icc 0 τ₂ ⊆ Icc 0 τ₀ :=
@@ -370,7 +366,7 @@ ball of radius `δ₁` of `W` and `v` in the ball of radius `δ₂` of `B'.unsta
   `s ↦ Γ' 0 p s 0` is a homeomorphism from the ball of radius `δ₁` of `W` onto the points `y` of
   `B'.stable` such that `x = B'.stableEquivRange y` has `(x, 0)` in the image under `Ψ` of
   `{0} × closedBall (B.unstableEquivKer z) ρ₁` and `C`-component of `x - z'` of norm at most
-  `δ₁`. -/
+  `δ₁`, which takes `0` to `Γ' 0 p 0 0 = B'.stableEquivRange.symm z'`. -/
 theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
     [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (hMS : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c c' : M}
@@ -384,9 +380,7 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
       (B'.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c' ↔ w ∈ range B'.P))
     {δ ρ₀ T₀ : ℝ} {X : Type*} [TopologicalSpace X] {Q : Set X} {γ : X → B.unstable → B.stable}
     {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable} {h : X → ℝ → B.unstable → B.stable}
-    (hsmall : ∀ δ' : ℝ≥0, 0 < δ' → ∀ᶠ τ in 𝓝[≥] 0, ∀ p ∈ Q,
-      LipschitzOnWith δ' (h p τ) (closedBall 0 δ) ∧
-        ∀ v ∈ closedBall (0 : B.unstable) δ, ‖h p τ v‖ ≤ δ')
+    (hsmall : EventuallyFlatOn (𝓝[≥] 0) Q (fun τ p ↦ h p τ) (closedBall 0 δ))
     (hjoint : ContinuousOn (fun x : (ℝ × X) × B.unstable ↦ h x.1.2 x.1.1 x.2)
       ((Icc 0 (Real.exp (-T₀)) ×ˢ Q) ×ˢ closedBall 0 δ))
     (hexit : ∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T₀)), ∀ v ∈ closedBall (0 : B.unstable) δ,
@@ -446,6 +440,7 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
                 Ψ '' ((fun u ↦ (0, u)) '' closedBall (B.unstableEquivKer z) ρ₁) ∧
               ‖Submodule.projectionOnto _ C hC (B'.stableEquivRange y - ⟨z', hPz'⟩)‖ ≤ δ₁},
         ∀ s, (G s : B'.stable) = Γ' 0 p s 0) ∧
+      (∀ p ∈ Q, Γ' 0 p 0 0 = B'.stableEquivRange.symm ⟨z', hPz'⟩) ∧
       ContinuousOn (fun x : (ℝ × X) × V.comap (LinearMap.inl ℝ _ _) × B'.unstable ↦
           ν x.1.1 x.1.2 x.2.1 x.2.2)
         ((Icc 0 τ₀ ×ˢ Q) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂) ∧
@@ -546,7 +541,7 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
       ((hΓL τ hτ p hp s hs).comp eU.lipschitzWith.lipschitzOnWith hmaps),
     eS.continuous.comp_continuousOn hΓc', fun τ hτ p hp s hs v hv ↦ ?_,
     fun τ hτ p hp s hs v hv ↦ ?_, fun p hp p' hp' ↦ by simp only [hΓ0 p hp p' hp'],
-    fun p hp s hs v hv ↦ ?_, fun p hp ↦ ?_,
+    fun p hp s hs v hv ↦ ?_, fun p hp ↦ ?_, fun p hp ↦ ?_,
     hνc, fun τ hτ p hp s hs v hv ↦ (hν τ hτ p hp s hs v hv).2.2⟩
   · -- The slice clause of the first theorem, and the projection onto the slice space along `C`,
     -- which it determines.
@@ -569,6 +564,16 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
     rw [Homeomorph.trans_apply, Homeomorph.subtype_apply_coe, hG]
     beta_reduce
     rw [map_zero, heS', ContinuousLinearEquiv.coe_symm_toHomeomorph]
+  · -- `Ψ (0, z) = (z', 0)`, so `z' = G s₀`, and `s₀ = 0` by the slice clause.
+    obtain ⟨G, hG⟩ := hΓhomeo p hp
+    obtain ⟨s₀, hs₀⟩ := G.surjective ⟨⟨z', hPz'⟩, ⟨_, ⟨_, mem_closedBall_self hρ₁.le, rfl⟩, by
+      rw [hΨ, Function.comp_apply, Function.comp_apply, Submodule.coe_prodEquivOfIsCompl',
+        Submodule.coe_zero, zero_add, hT, B'.q.right_inv (hρq' (mem_closedBall_zero_iff.2 hz'.le))]
+      exact Submodule.prodEquivOfIsCompl_symm_apply_left _ _ _ ⟨z', hPz'⟩⟩, by simp [hδ₁.le]⟩
+    have hs₀0 := (Submodule.projectionOnto_apply_eq_iff_sub_mem hC).2
+      (hΓslice 0 (left_mem_Icc.2 hτ₀.le) p hp s₀ s₀.property 0 (mem_closedBall_self hδ₁.le))
+    simp only [← hG, hs₀, sub_self, map_zero] at hs₀0
+    simp only [map_zero, hs₀0, ← hG, hs₀, heS']
 
 /-- **The discs over a compact set of members are bounded near `τ = 0`.** Let `Γ' τ p s` be
 maps `U → W`, for `τ ∈ [0, τ₀]`, `p ∈ Q` and `s` in the closed ball of radius `δ₁`, all
