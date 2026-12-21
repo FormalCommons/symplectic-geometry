@@ -62,6 +62,16 @@ component of that isomorphism on the point `(0, y)` of `W'`, and
 stalk map is the excision isomorphism of the inclusion at `(0, y)` after the inverse of that of
 the product chart.
 
+For the whole of `twistedSliceIso`,
+`stalkFunctor_map_twistedSliceIso_hom_comp_sheafRestrictStalkIso_hom` shows that the first and
+third steps are the identity on stalks, so that the stalk map at `y` is `Hom_k(L, -)` of that of
+`sliceRestrictPullbackIso` followed by that of `orientationLineCrossSheafIso`. Then
+`twistedSliceIso_stalk_apply` reads it in local homology: a germ of the source, read as a linear
+map `φ : L → Hₙ(T°, T° ∖ {i° y})`, and its image, read as a class `u` of `Hₐ(C°, C° ∖ {y})` with
+`a = dim E'`, satisfy that `φ l` is the image under the product chart of the class of
+`Hₙ(W', W' ∖ {(0, y)})` that excision along the inclusion `W' → F × C°` sends to the cross
+product `orientationLineCross` of `l` and `u`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -740,6 +750,9 @@ theorem stalkFunctor_map_twistedSliceIso_hom_comp_sheafRestrictStalkIso_hom
         (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)))
   have h4 := Opens.sheafRestrictStalkIso_hom_naturality (X := TopCat.of (I'.interior C))
     (h.interiorSliceSource e) (orientationLineCrossSheafIso k F (I'.interior C) E').hom y
+  -- `erw`, here and below: the steps of `twistedSliceIso_def` are stated on `C°` and on
+  -- `TopCat.of C°`, whose topologies agree only by unfolding, which `rw` does not see; for the
+  -- same reason the steps below are chained as terms
   erw [twistedSliceIso_def, Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom,
     Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom,
     Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom]
@@ -768,7 +781,6 @@ theorem stalkFunctor_map_twistedSliceIso_hom_comp_sheafRestrictStalkIso_hom
       _)).trans ?_
   exact (Category.assoc _ _ _).symm.trans ((h1 =≫ _).trans
     ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))))
-
 
 /-- A step of `twistedSliceIso_stalk_apply`:
 `localHomologyMap_comp_stalkFunctor_map_sliceRestrictPullbackIso_hom`
@@ -881,7 +893,7 @@ germ `t` at `y` of the source of `twistedSliceIso` as a linear map
 its image as a class `u` of `Hₐ(C°, C° ∖ {y})` through `sheafRestrictStalkIso` and
 `orientationKSheafStalkIso`. Then for every `l ∈ L`, `φ l` is the image under the map induced by
 `p` of the class of `Hₙ(W', W' ∖ {w})` that excision along the inclusion `W' → F × C°`
-(`TauCeti.localHomologyIsoOfIsOpenEmbedding`) sends to the cross product
+(`TauCeti.localHomologyIsoOfIsOpenEmbeddingOfPreimage`) sends to the cross product
 `orientationLineCross` of `l` and `u`. -/
 theorem twistedSliceIso_stalk_apply (y : h.interiorSliceSource e)
     (t : letI := h.chartedSpace
@@ -944,6 +956,8 @@ theorem twistedSliceIso_stalk_apply (y : h.interiorSliceSource e)
   have hM := ConcreteCategory.congr_hom
     (stalkFunctor_map_twistedSliceIso_hom_comp_sheafRestrictStalkIso_hom h he k y) t
   simp only [ConcreteCategory.comp_apply] at hM
+  -- `erw`: as in `stalkFunctor_map_twistedSliceIso_hom_comp_sheafRestrictStalkIso_hom`, the
+  -- stalks on `C°` and on `TopCat.of C°` agree only by unfolding
   erw [hM,
     ← orientationLineCrossSheafIso_stalk_apply k F (I'.interior C) E' (y : I'.interior C) _ l]
   erw [Iso.inv_hom_id_apply, ModuleCat.ihom_map_apply]

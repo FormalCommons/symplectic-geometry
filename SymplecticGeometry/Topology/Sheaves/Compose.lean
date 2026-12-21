@@ -251,12 +251,14 @@ theorem stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_inv_app_h
   rw [← Functor.mapIso_inv, ← Category.assoc (U.sheafRestrictStalkIso _ x).hom]
   refine (Iso.eq_comp_inv _).2 ?_
   refine (Category.assoc _ _ _).trans ?_
+  -- `erw`, and `refine` in place of `rw` above: as in
+  -- `stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom`, the objects of
+  -- these composites agree only by unfolding, which `rw` does not see
   erw [← stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom,
     ← Functor.map_comp_assoc, ← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id_app]
   -- the identity of the sheaf is the identity of its presheaf
   erw [ObjectProperty.FullSubcategory.id_hom, CategoryTheory.Functor.map_id, Category.id_comp]
-  -- the two sides differ only in the instance on the topology of `U`, which `TopCat.of U` and
-  -- `U` carry alike
+  -- the two sides agree only by unfolding, for the same reason
   rfl
 
 end Stalk
