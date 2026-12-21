@@ -190,31 +190,45 @@ theorem mem_exitGraph {j : ℕ} {y : (D.B j).stable × (D.B j).unstable} :
     y ∈ D.exitGraph j ↔ y.1 ∈ closedBall 0 (D.ρ₀' j) ∧ y.2 = D.η j y.1 :=
   mem_graphOn.trans (and_congr_right fun _ ↦ eq_comm)
 
-/-- The pieces of box `j` of box time `t` along the entrance disc `γ'` with exits in `X`: the pairs
-of points of `M` that box `j` reads as `(γ' w, w)`, for `w` in the ball of radius `ρ₀ j`, and as
-`Φ j t (γ' w, w)`, where the orbit segment of `(γ' w, w)` under `Φ j` over `[0, t]` stays in the
-closed box of radius `r j` and ends in `X`. For `X = univ` the exit point is free in the box; for
-`X = D.exitGraph j` it lies on the exit disc `η j`, and these pieces are the one-box glued pairs
-`SymplecticGeometry.boxGluingPairs` read on `M` (`BoxChainData.mem_segmentPieces_exitGraph`). -/
+/-- The pieces of box `j` of box time `t` along the entrance disc `γ'` with exits in `X`: the
+orbit segments `SymplecticGeometry.boxSegmentPairs` of `Φ j` through the closed box of radius
+`r j`, from `(γ' w, w)` with `w` in the ball of radius `ρ₀ j`, of transit time `t` and with exit
+in `X`, read on `M` through the box chart (`BoxChainData.mem_segmentPieces`). For `X = univ` the
+exit point is free in the box; for `X = D.exitGraph j` it lies on the exit disc `η j`, and these
+pieces are the one-box glued pairs `SymplecticGeometry.boxGluingPairs` read on `M`
+(`BoxChainData.mem_segmentPieces_exitGraph`). -/
 def segmentPieces (j : ℕ) (γ' : (D.B j).unstable → (D.B j).stable)
     (X : Set ((D.B j).stable × (D.B j).unstable)) (t : ℝ) : Set (M × M) :=
-  {q | ∃ w ∈ closedBall (0 : (D.B j).unstable) (D.ρ₀ j),
-    (∀ u ∈ Icc 0 t, D.Φ j u (γ' w, w) ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) ∧
-      D.Φ j t (γ' w, w) ∈ X ∧ q = ((D.B j).read (γ' w, w), (D.B j).read (D.Φ j t (γ' w, w)))}
+  {q | ∃ y ∈ boxSegmentPairs (D.Φ j) (D.r j) (D.ρ₀ j) {t} γ' X,
+    q = ((D.B j).read y.1, (D.B j).read y.2)}
+
+theorem segmentPieces_def (j : ℕ) (γ' : (D.B j).unstable → (D.B j).stable)
+    (X : Set ((D.B j).stable × (D.B j).unstable)) (t : ℝ) :
+    D.segmentPieces j γ' X t = {q | ∃ y ∈ boxSegmentPairs (D.Φ j) (D.r j) (D.ρ₀ j) {t} γ' X,
+      q = ((D.B j).read y.1, (D.B j).read y.2)} :=
+  (rfl)
 
 theorem mem_segmentPieces {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable}
     {X : Set ((D.B j).stable × (D.B j).unstable)} {t : ℝ} {q : M × M} :
     q ∈ D.segmentPieces j γ' X t ↔ ∃ w ∈ closedBall (0 : (D.B j).unstable) (D.ρ₀ j),
       (∀ u ∈ Icc 0 t, D.Φ j u (γ' w, w) ∈ closedBall 0 (D.r j) ×ˢ closedBall 0 (D.r j)) ∧
         D.Φ j t (γ' w, w) ∈ X ∧
-          q = ((D.B j).read (γ' w, w), (D.B j).read (D.Φ j t (γ' w, w))) :=
-  Iff.rfl
+          q = ((D.B j).read (γ' w, w), (D.B j).read (D.Φ j t (γ' w, w))) := by
+  simp only [segmentPieces_def, mem_ofPred_eq, mem_boxSegmentPairs]
+  constructor
+  · rintro ⟨_, ⟨_, rfl, w, hw, hseg, hX, rfl⟩, rfl⟩
+    exact ⟨w, hw, hseg, hX, rfl⟩
+  · rintro ⟨w, hw, hseg, hX, rfl⟩
+    exact ⟨_, ⟨t, rfl, w, hw, hseg, hX, rfl⟩, rfl⟩
 
 /-- The pieces of a box are monotone in the set of exits. -/
 theorem segmentPieces_mono {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable}
     {X Y : Set ((D.B j).stable × (D.B j).unstable)} (hXY : X ⊆ Y) (t : ℝ) :
-    D.segmentPieces j γ' X t ⊆ D.segmentPieces j γ' Y t :=
-  fun _ ⟨w, hw, hseg, hX, hq⟩ ↦ ⟨w, hw, hseg, hXY hX, hq⟩
+    D.segmentPieces j γ' X t ⊆ D.segmentPieces j γ' Y t := by
+  intro q hq
+  rw [segmentPieces_def, mem_ofPred_eq] at hq ⊢
+  obtain ⟨y, hy, rfl⟩ := hq
+  exact ⟨y, boxSegmentPairs_mono subset_rfl γ' hXY hy, rfl⟩
 
 /-- The pieces of box `j` that end on the exit disc are the one-box glued pairs of box `j`
 (`SymplecticGeometry.boxGluingPairs`), read on `M`. -/
@@ -223,15 +237,7 @@ theorem mem_segmentPieces_exitGraph {j : ℕ} {γ' : (D.B j).unstable → (D.B j
     q ∈ D.segmentPieces j γ' (D.exitGraph j) t ↔
       ∃ y ∈ boxGluingPairs (D.Φ j) (D.r j) (D.ρ₀ j) (D.ρ₀' j) {t} γ' (D.η j),
         q = ((D.B j).read y.1, (D.B j).read y.2) := by
-  constructor
-  · rintro ⟨w, hw, hseg, hX, rfl⟩
-    obtain ⟨hz, hη⟩ := D.mem_exitGraph.1 hX
-    have he : D.Φ j t (γ' w, w) =
-        ((D.Φ j t (γ' w, w)).1, D.η j (D.Φ j t (γ' w, w)).1) := Prod.ext rfl hη
-    exact ⟨_, mem_boxGluingPairs.2 ⟨t, rfl, w, hw, hseg, _, hz, he, rfl⟩, by rw [← he]⟩
-  · rintro ⟨y, hy, rfl⟩
-    obtain ⟨t, rfl, w, hw, hseg, z, hz, heq, rfl⟩ := mem_boxGluingPairs.1 hy
-    exact ⟨w, hw, hseg, D.mem_exitGraph.2 (by rw [heq]; exact ⟨hz, rfl⟩), by rw [heq]⟩
+  rw [segmentPieces_def, exitGraph, ← boxGluingPairs_eq_boxSegmentPairs, mem_ofPred_eq]
 
 /-- The chains through the first `k` boxes along the piece sets `P` with parameters in `I`:
 triples `(x₀, τ, p)` of a point `x₀`, parameters `τ j ∈ I` and, for each box `j < k`, a pair
@@ -494,7 +500,7 @@ theorem snd_eq_negGradientFlow_fst_of_mem_segmentPieces (hΦ : D.ReadsFlow) {j :
     {γ' : (D.B j).unstable → (D.B j).stable} {X : Set ((D.B j).stable × (D.B j).unstable)}
     {t : ℝ} (ht : 0 ≤ t) {q : M × M} (hq : q ∈ D.segmentPieces j γ' X t) :
     q.2 = negGradientFlow g hf t q.1 := by
-  obtain ⟨w, -, hseg, -, rfl⟩ := hq
+  obtain ⟨w, -, hseg, -, rfl⟩ := D.mem_segmentPieces.1 hq
   rw [hΦ j _ _ ht hseg]
 
 /-- If each `Φ j` reads the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`),
@@ -782,7 +788,7 @@ theorem notMem_unstableSet_of_mem_stableSet_of_mem_paramChains (hΦ : D.ReadsFlo
   rw [D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hlog hq,
     Flow.apply_mem_unstableSet_iff] at hu
   have hc := eq_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf ⟨hu, hs⟩
-  obtain ⟨w, hw, -, -, hxq⟩ := hq
+  obtain ⟨w, hw, -, -, hxq⟩ := D.mem_segmentPieces.1 hq
   rw [hxq] at hc
   replace hc := hc.trans (D.B j).read_zero.symm
   have hr : 0 ≤ D.r j := (nonempty_closedBall.1 ⟨w, hw⟩).trans hρ₀r
@@ -948,9 +954,9 @@ theorem exists_continuousOn_mem_boxPieces_univ {j : ℕ}
     · rw [D.boxPieces_of_nonpos le_rfl]
       exact ⟨v, hv, mem_univ _, by simp only [hF0 p hp v hv]⟩
     · obtain ⟨w, hw, hseg, hFq⟩ := hFpos τ ⟨hτ0, hτ.2⟩ p hp v hv
-      rw [D.boxPieces_of_pos hτ0]
+      rw [D.boxPieces_of_pos hτ0, D.mem_segmentPieces]
       exact ⟨w, hw, hseg, mem_univ _, by simp only [hFq]⟩
-  · rw [D.boxPieces_of_pos hτ.1] at hq
+  · rw [D.boxPieces_of_pos hτ.1, D.mem_segmentPieces] at hq
     obtain ⟨w, hw, hseg, -, rfl⟩ := hq
     obtain ⟨v, hv, hFq⟩ := hsurj τ hτ p hp w hw hseg
     exact ⟨v, hv, by simp only [hFq]⟩

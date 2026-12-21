@@ -68,7 +68,9 @@ the node on it. These projections determine the point
 (`TreeCurve.eq_of_forall_pointTowardPoint_eq`): a point on `w` that projects onto `w` as a point
 on `u ≠ w` does is the node of the branch out of `w` toward `u`, and the other end of that node is
 one step closer to `u`. For a label `i`, `TreeCurve.pointToward v i` is the projection of the mark
-of `i` onto `v`. Onto a
+of `i` onto `v`. Each special point of `v` is a flag point toward another component or the
+projection of a mark onto it
+(`TreeCurve.exists_flagPointToward_eq_or_exists_pointToward_eq`). Onto a
 component that lies between the components of two marks, the projections of these marks are
 distinct, so onto the median of the components of three marks
 (`TauCeti.SerreGraph.IsTree.existsUnique_isBetween`) the three projections are pairwise distinct.
@@ -920,6 +922,22 @@ theorem pointToward_mem_specialPoints (v : C.V) (i : L) :
     rw [pointToward_eq_flagPoint hv he]
     rw [flagPointSet_eq_range]
     exact .inl ⟨e, Sigma.ext ((serreGraph_src e).symm.trans hv) (heq_of_eq rfl)⟩
+
+/-- **Special points are flag points toward other components or projections of marks.** Each
+special point of a component `v` is the flag point on `v` toward some other component, or the
+projection onto `v` of the mark of some label. The converse of the second case is
+`pointToward_mem_specialPoints`. -/
+theorem exists_flagPointToward_eq_or_exists_pointToward_eq {v : C.V} {z : OnePoint ℂ}
+    (hz : z ∈ C.marking.specialPoints v) :
+    (∃ x, x ≠ v ∧ C.flagPointToward v x = z) ∨ ∃ i, C.pointToward v i = z := by
+  rcases Marking.mem_specialPoints_iff.1 hz with hz | ⟨i, hi⟩
+  · rw [flagPointSet_eq_range] at hz
+    obtain ⟨e, he⟩ := hz
+    have hsrc : (serreGraph C.data).src e = v := (serreGraph_src e).trans (congrArg Sigma.fst he)
+    subst hsrc
+    exact .inl ⟨(serreGraph C.data).tgt e, (C.isTree.isAcyclic.src_ne_tgt e).symm,
+      (C.flagPointToward_src_tgt e).trans (congrArg Sigma.snd he)⟩
+  · exact .inr ⟨i, by rw [pointToward_of_fst_eq (congrArg Sigma.fst hi), hi]⟩
 
 /-- **Three distinct projections give three special points.** If three labels have marks whose
 projections onto a component `v` are pairwise distinct, then `v` has at least three special
