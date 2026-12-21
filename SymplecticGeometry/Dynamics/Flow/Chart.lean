@@ -20,7 +20,9 @@ from `M` to a real normed space, with `c` in its source and `q c = 0`. For a rea
 time-`t` map of `φ` read through `q` is `q ∘ φ t ∘ q.symm`. This file collects facts about these
 maps near `0` that use only the continuity of `φ` and its group law. Over a compact set of times,
 the orbits of the points near `c` stay near `c` (`Flow.eventually_forall_apply_mem_of_isCompact`),
-which is what makes the time maps defined and well behaved near `0`.
+which is what makes the time maps defined and well behaved near `0`. A first lemma, which needs
+no fixed point, reads `φ T` from one partial homeomorphism to another at a point of an orbit
+that runs from the target of the first to the target of the second.
 
 * Let `A` be a set such that for `z` near `0` the forward orbit of `q.symm z` stays in
   `q.symm '' closedBall 0 r` exactly when `z ∈ A`, as for the range of a projection in a box
@@ -57,6 +59,9 @@ The main example is the negative gradient flow of a function in the box chart at
 
 ## Main results
 
+* `Flow.mem_source_and_continuousAt_comp_comp_symm`: for two partial homeomorphisms `q`, `q'`
+  and a time `T` at which the orbit of `q.symm z` reaches `q'.symm z'`, the transition
+  `q' ∘ φ T ∘ q.symm` is defined and continuous at `z`, and sends it to `z'`.
 * `Flow.eventually_forall_apply_symm_mem_of_isCompact`: over a compact set of times, the orbits
   of the points `q.symm z`, `z` near `q c`, stay in a given neighbourhood of the fixed point `c`.
 * `Flow.eventually_forall_comp_comp_symm_mem`: the time maps of a flow fixing `c` keep, near `0`,
@@ -79,6 +84,28 @@ public section
 open Filter Function Metric Set Topology
 
 namespace Flow
+
+section Transition
+
+variable {M E : Type*} [TopologicalSpace M] [TopologicalSpace E]
+
+/-- **The transition between two partial homeomorphisms along a flow.** Let `φ` be a flow on
+`M`, `q`, `q'` partial homeomorphisms from `M` to `E`, `z` a point of the target of `q` and `z'`
+one of the target of `q'`, and `T` a time with `φ T (q.symm z) = q'.symm z'`. Then
+`φ T (q.symm z)` lies in the source of `q'`, the maps `φ T ∘ q.symm` and `q' ∘ φ T ∘ q.symm` are
+continuous at `z`, and the transition `q' ∘ φ T ∘ q.symm` sends `z` to `z'`. -/
+theorem mem_source_and_continuousAt_comp_comp_symm (φ : Flow ℝ M)
+    {q q' : OpenPartialHomeomorph M E} {z z' : E} (hzt : z ∈ q.target) (hz't : z' ∈ q'.target)
+    {T : ℝ} (hT : φ T (q.symm z) = q'.symm z') :
+    φ T (q.symm z) ∈ q'.source ∧ ContinuousAt (φ T ∘ q.symm) z ∧
+      ContinuousAt (q' ∘ φ T ∘ q.symm) z ∧ (q' ∘ φ T ∘ q.symm) z = z' := by
+  have hTa : φ T (q.symm z) ∈ q'.source := hT ▸ q'.map_target hz't
+  have hc : ContinuousAt (φ T ∘ q.symm) z :=
+    (φ.continuous_toFun T).continuousAt.comp (q.continuousAt_symm hzt)
+  exact ⟨hTa, hc, (q'.continuousAt hTa).comp (f := φ T ∘ q.symm) hc, by
+    rw [comp_apply, comp_apply, hT, q'.right_inv hz't]⟩
+
+end Transition
 
 section Box
 
