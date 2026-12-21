@@ -1,0 +1,86 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Dist
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndConvergence
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.TrajectoryEnds
+
+/-!
+# `C¹` convergence at the ends of the cylinders of a Floer trajectory
+
+Let `x` be a Floer trajectory over a family `σ` of Floer data on the simplex, on a closed manifold
+`M` with a symplectic form `ω`, and `i` one of its cylinders, with map `u = x.cylinderMap i`. This
+file shows that the loops `u (s, ·)` converge in `C¹`, in the extended charts at the points of the
+limit orbit, to the loop of the orbit at the positive end of the cylinder as `s → ∞`
+(`SymplecticGeometry.Floer.Trajectory.tendstoLoopC1_cylinderMap_atTop`) and to that of the orbit at
+its negative end as `s → -∞`
+(`SymplecticGeometry.Floer.Trajectory.tendstoLoopC1_cylinderMap_atBot`). These are the end
+hypotheses `hconv₁` and `hconv₀` of the energy identity
+`DiscCappedOrbit.integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist`
+(in the namespace `SymplecticGeometry.Floer`).
+
+Near each end, `u` is a Floer half-cylinder for the data `(σ.vertexJ v, -σ.vertexH v)` of the
+vertex `v` of the end (`Limit/TrajectoryEnds.lean`). Both theorems apply
+`SymplecticGeometry.Floer.tendstoLoopC1_of_floer_of_tendsto_orbit_atTop` (and its counterpart at
+`atBot`, `Limit/EndConvergence.lean`) to these data: the Hamiltonian of the vertex is smooth by
+`SymplecticGeometry.Floer.JHSimplex.contMDiff_uncurry_vertexH`, and its structure is tamed by `ω`.
+
+## References
+
+* [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 1 (finite-energy Floer
+  trajectories and their ends)
+-/
+
+public section
+
+open Filter Function TauCeti
+open scoped Manifold Topology
+
+namespace SymplecticGeometry.Floer
+
+namespace Trajectory
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
+  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
+  {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : Trajectory σ p q)
+
+/-- **`C¹` convergence at the positive end of a cylinder of a trajectory.** On a closed manifold
+with a symplectic form `ω`, the loops of the map of the cylinder `i` of a trajectory converge in
+`C¹`, in the extended charts at the points of the limit, to the loop of the orbit at its positive
+end, as `s → ∞`. -/
+theorem tendstoLoopC1_cylinderMap_atTop [CompactSpace M] [T2Space M] [I.Boundaryless]
+    (hω : ω.IsSymplectic) (i : Fin (x.domain.length + 1)) :
+    TendstoLoopC1 I (x.cylinderMap i) (x.orbit i.succ).2.1.val atTop :=
+  tendstoLoopC1_of_floer_of_tendsto_orbit_atTop (H := -σ.vertexH (x.orbit i.succ).1) hω
+    (σ.contMDiff_uncurry_vertexH _).neg
+    ((σ.periodic_vertexH _).comp Neg.neg) (σ.tames_vertexJ _) (x.contMDiff_cylinderMap i)
+    (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
+    (x.eventually_isComplexLinearMap_perturbedMFDeriv_atTop i) (x.orbit i.succ).2.1
+    (x.tendsto_cylinderMap_atTop_nhds i)
+
+/-- **`C¹` convergence at the negative end of a cylinder of a trajectory.** On a closed manifold
+with a symplectic form `ω`, the loops of the map of the cylinder `i` of a trajectory converge in
+`C¹`, in the extended charts at the points of the limit, to the loop of the orbit at its negative
+end, as `s → -∞`. -/
+theorem tendstoLoopC1_cylinderMap_atBot [CompactSpace M] [T2Space M] [I.Boundaryless]
+    (hω : ω.IsSymplectic) (i : Fin (x.domain.length + 1)) :
+    TendstoLoopC1 I (x.cylinderMap i) (x.orbit i.castSucc).2.1.val atBot :=
+  tendstoLoopC1_of_floer_of_tendsto_orbit_atBot (H := -σ.vertexH (x.orbit i.castSucc).1) hω
+    (σ.contMDiff_uncurry_vertexH _).neg
+    ((σ.periodic_vertexH _).comp Neg.neg) (σ.tames_vertexJ _) (x.contMDiff_cylinderMap i)
+    (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
+    (x.eventually_isComplexLinearMap_perturbedMFDeriv_atBot i) (x.orbit i.castSucc).2.1
+    (x.tendsto_cylinderMap_atBot_nhds i)
+
+end Trajectory
+
+end SymplecticGeometry.Floer
+
+end

@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Topology.Homeomorph.Sigma
 
 /-!
 # The Cauchy–Riemann operator on the normalization of a nodal curve
@@ -950,6 +951,11 @@ theorem IsSmoothFamily.contMDiff_apply {u : ℝ → (Σ i, C i) → M} (hu : IsS
 theorem IsSmoothFamily.continuous {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u)
     (z : Σ i, C i) : Continuous fun t ↦ u t z :=
   (hu z.1).continuous.comp (continuous_id.prodMk continuous_const)
+
+/-- A smooth family is jointly continuous in the time and the point of the normalization. -/
+theorem IsSmoothFamily.continuous_uncurry {u : ℝ → (Σ i, C i) → M} (hu : IsSmoothFamily I u) :
+    Continuous (Function.uncurry u) :=
+  continuous_prod_sigma fun i ↦ (hu i).continuous
 
 /-- Along a smooth family, for `t` near `0` the value at `z` lies in the source of the extended
 chart of `M` at `u 0 z`. -/

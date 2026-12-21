@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.Category.TopPair
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
@@ -31,6 +32,11 @@ pairs.
 * `TopPair.isoOfSubsetRange_hom_naturality`: the naturality of Tau Ceti's
   `TopPair.isoOfSubsetRange` in maps of pairs, and `TopPair.isoOfSubsetRange_hom_ofSubset`, which
   computes it for a pair of the form `(X, A)`.
+* `TopPair.ofSubsetLift`: the map of pairs `(X, B) ⟶ Q` given by a map `f : X ⟶ Q.fst` that sends
+  `B` into the range of the embedding of `Q`; it is `f` on ambient spaces
+  (`TopPair.ofSubsetLift_fst`); it is the only map of pairs that is `f` on ambient spaces
+  (`TopPair.eq_ofSubsetLift`), and `TopPair.ofSubsetLift_comp` and
+  `TopPair.ofSubsetMap_comp_ofSubsetLift` compose it with maps of pairs on either side.
 * `TopPair.Homotopic.comp`: composites of homotopic maps of pairs are homotopic, with the
   one-sided cases `TopPair.Homotopic.comp_left` and `TopPair.Homotopic.comp_right`; these are the
   relations that Mathlib's `TopPair.Homotopy.comp` gives.
@@ -50,7 +56,8 @@ pairs.
   pair.
 * `TopPair.ofInclusionInclusion`: for nested subsets `s ⊆ t` and `s' ⊆ t'` with `s ⊆ s'` and
   `t ⊆ t'`, the inclusion of pairs `(t, s) ⟶ (t', s')`, with its identity and composition lemmas
-  `TopPair.ofInclusionInclusion_id` and `TopPair.ofInclusionInclusion_comp`.
+  `TopPair.ofInclusionInclusion_id` and `TopPair.ofInclusionInclusion_comp`; on ambient spaces it
+  is the inclusion `t ⊆ t'` (`TopPair.ofInclusionInclusion_fst`).
   `TopPair.eq_ofInclusionInclusion` says that a map of such pairs that fixes every point is this
   inclusion.
 * `TopPair.iso_ofSubset_hom_fst_mapsTo_compl`: an isomorphism of pairs `(X, A) ≅ (Y, B)` maps
@@ -196,6 +203,58 @@ theorem isoOfSubsetRange_hom_ofSubset {X : TopCat.{w}} {A : Set X}
     (h : Set.MapsTo (𝟙 X) A (Set.range (ofSubset A).map)) :
     (isoOfSubsetRange (ofSubset A)).hom = ofSubsetMap (𝟙 X) h :=
   hom_ext_of_fst _ ((isoOfSubsetRange_hom_fst _).trans (ofSubsetMap_fst (𝟙 X) h).symm)
+
+section ofSubsetLift
+
+variable {X : TopCat.{w}} {B : Set X} {Q : TopPair.{w}} (f : X ⟶ Q.fst)
+  (h : Set.MapsTo f B (Set.range Q.map))
+
+/-- The map of pairs `(X, B) ⟶ Q` given by a continuous map `f` from `X` to the ambient space of
+`Q` that sends `B` into the subspace of `Q`, the range of its embedding. It is `f` on ambient
+spaces (`TopPair.ofSubsetLift_fst`). -/
+noncomputable def ofSubsetLift : ofSubset B ⟶ Q :=
+  ofSubsetMap f h ≫ (isoOfSubsetRange Q).inv
+
+theorem ofSubsetLift_def : ofSubsetLift f h = ofSubsetMap f h ≫ (isoOfSubsetRange Q).inv := (rfl)
+
+/-- The map of ambient spaces of `TopPair.ofSubsetLift f h` is `f`. -/
+theorem ofSubsetLift_fst : Hom.fst (ofSubsetLift f h) = f := by
+  rw [ofSubsetLift_def, Hom.fst_comp, isoOfSubsetRange_inv_fst]
+  -- Not a `rw`: as in `TopPair.ofSubsetIso_hom_fst`, the source of `Hom.fst (ofSubsetMap f h)`
+  -- is `(ofSubset B).fst`, which is `X` only after unfolding `TopPair.ofSubset`.
+  exact (Category.comp_id _).trans (ofSubsetMap_fst _ _)
+
+/-- On points of `X`, `TopPair.ofSubsetLift f h` is `f`. -/
+@[simp]
+theorem ofSubsetLift_fst_apply (x : X) : Hom.fst (ofSubsetLift f h) x = f x :=
+  ConcreteCategory.congr_hom (ofSubsetLift_fst f h) x
+
+/-- A map of pairs `(X, B) ⟶ Q` whose map of ambient spaces is `f` is `TopPair.ofSubsetLift f h`:
+the map that `TopPair.ofSubsetLift` gives is unique. -/
+theorem eq_ofSubsetLift (φ : ofSubset B ⟶ Q) (hφ : Hom.fst φ = f) : φ = ofSubsetLift f h :=
+  hom_ext_of_fst _ (hφ.trans (ofSubsetLift_fst f h).symm)
+
+/-- Postcomposing `TopPair.ofSubsetLift f h` with a map of pairs `φ : Q ⟶ Q'` gives the map that
+`TopPair.ofSubsetLift` builds from the composite of `f` with the map of ambient spaces of `φ`. -/
+@[reassoc]
+theorem ofSubsetLift_comp {Q' : TopPair.{w}} (φ : Q ⟶ Q') :
+    ofSubsetLift f h ≫ φ = ofSubsetLift (f ≫ Hom.fst φ) ((mapsTo_range_map φ).comp h) :=
+  eq_ofSubsetLift _ _ _ (by rw [Hom.fst_comp, ofSubsetLift_fst])
+
+/-- Precomposing `TopPair.ofSubsetLift f h` with the map of pairs `(Y, A) ⟶ (X, B)` that a map
+`g : Y ⟶ X` sending `A` into `B` induces gives the map that `TopPair.ofSubsetLift` builds from the
+composite `g ≫ f`. -/
+@[reassoc]
+theorem ofSubsetMap_comp_ofSubsetLift {Y : TopCat.{w}} {A : Set Y} (g : Y ⟶ X)
+    (hg : Set.MapsTo g A B) :
+    ofSubsetMap g hg ≫ ofSubsetLift f h = ofSubsetLift (g ≫ f) (h.comp hg) :=
+  eq_ofSubsetLift _ _ _ (by
+    rw [Hom.fst_comp, ofSubsetLift_fst]
+    -- Not a `rw`: as in `TopPair.ofSubsetLift_fst`, the target of `Hom.fst (ofSubsetMap g hg)` is
+    -- `(ofSubset B).fst`, which is `X` only after unfolding `TopPair.ofSubset`.
+    exact congrArg (· ≫ f) (ofSubsetMap_fst g hg))
+
+end ofSubsetLift
 
 variable {P : TopPair.{w}}
 
@@ -348,12 +407,29 @@ def ofInclusionInclusion (h : s ⊆ t) (h' : s' ⊆ t') (hs : s ⊆ s') (ht : t 
     ofInclusion h ⟶ ofInclusion h' :=
   ofInclusionMap h h' (ContinuousMap.inclusion ht) fun _ hx ↦ hs hx
 
+theorem ofInclusionInclusion_def (h : s ⊆ t) (h' : s' ⊆ t') (hs : s ⊆ s') (ht : t ⊆ t') :
+    ofInclusionInclusion h h' hs ht =
+      ofInclusionMap h h' (ContinuousMap.inclusion ht) fun _ hx ↦ hs hx :=
+  (rfl)
+
+/-- On ambient spaces, the inclusion of pairs `TopPair.ofInclusionInclusion` is the inclusion
+`t ⊆ t'`. -/
+theorem ofInclusionInclusion_fst (h : s ⊆ t) (h' : s' ⊆ t') (hs : s ⊆ s') (ht : t ⊆ t') :
+    Hom.fst (ofInclusionInclusion h h' hs ht) = TopCat.ofHom (ContinuousMap.inclusion ht) :=
+  ofInclusionMap_fst _ _
+
 /-- The inclusion of pairs `TopPair.ofInclusionInclusion` fixes every point of the ambient
 space. -/
 @[simp]
 theorem ofInclusionInclusion_fst_apply (h : s ⊆ t) (h' : s' ⊆ t') (hs : s ⊆ s') (ht : t ⊆ t')
     (x : t) : (Hom.fst (ofInclusionInclusion h h' hs ht) x).val = x.val := by
   rw [ofInclusionInclusion, ofInclusionMap_fst_apply]; rfl
+
+/-- The inclusion of pairs `TopPair.ofInclusionInclusion` fixes every point of the subspace. -/
+@[simp]
+theorem ofInclusionInclusion_snd_apply (h : s ⊆ t) (h' : s' ⊆ t') (hs : s ⊆ s') (ht : t ⊆ t')
+    (x : s) : (Hom.snd (ofInclusionInclusion h h' hs ht) x).val = x.val := by
+  rw [ofInclusionInclusion, ofInclusionMap_snd_apply]; rfl
 
 /-- The inclusion of a pair `(t, s)` of nested subsets into itself is the identity. -/
 @[simp]
@@ -480,9 +556,8 @@ lemma ofSubsetComplSingletonIsoOfEq_hom_fst {B : Set X} (hYB : Y = B) (hy : y �
     Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).hom =
       TopCat.ofHom (ContinuousMap.inclusion hYB.le) := by
   ext x
-  refine Subtype.ext ?_
-  rw [ofSubsetComplSingletonIsoOfEq_hom_fst_apply, TopCat.ofHom_apply,
-    ContinuousMap.inclusion_apply_coe]
+  rw [TopCat.ofHom_apply, ContinuousMap.inclusion_apply]
+  exact Subtype.ext (ofSubsetComplSingletonIsoOfEq_hom_fst_apply hYB hy x)
 
 /-- The inverse of `ofSubsetComplSingletonIsoOfEq` is the identity on points. -/
 lemma ofSubsetComplSingletonIsoOfEq_inv_fst_apply {B : Set X} (hYB : Y = B) (hy : y ∈ Y)
@@ -498,9 +573,8 @@ lemma ofSubsetComplSingletonIsoOfEq_inv_fst {B : Set X} (hYB : Y = B) (hy : y �
     Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).inv =
       TopCat.ofHom (ContinuousMap.inclusion hYB.ge) := by
   ext x
-  refine Subtype.ext ?_
-  rw [ofSubsetComplSingletonIsoOfEq_inv_fst_apply, TopCat.ofHom_apply,
-    ContinuousMap.inclusion_apply_coe]
+  rw [TopCat.ofHom_apply, ContinuousMap.inclusion_apply]
+  exact Subtype.ext (ofSubsetComplSingletonIsoOfEq_inv_fst_apply hYB hy x)
 
 variable {W : Set X}
 
