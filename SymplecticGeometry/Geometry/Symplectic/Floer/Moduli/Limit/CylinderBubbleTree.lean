@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeGap
+import SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.Gap
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
 import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip
 
@@ -24,15 +24,15 @@ point of a flow line `ℓ`, and the shifted cylinder maps
 `u_ν (s, t) = x_ν.cylinderMap i_ν (c_ν + s, t)` converge off the translates of a finite set `Z` of
 the strip `ℝ × [0, 1)`, every `z ∈ Z` carrying a mass `m z > 0`.
 
-This file proves that a further subsequence carries at every `z ∈ Z`, all at once, a bubble tree of
-mass `m z` (Tau Ceti's `TauCeti.SmoothTwoForm.IsBubbleTree`) for the structure `σ.J (ℓ (z.1))`: the
-structure of the family frozen at the point of `ℓ` over `z`, which is the limit of the points
-`ℓ_{i_ν}(c_ν + z.1)` of the shifted flow lines. The trees at all the points have one mass gap,
-which can be taken as small as asked.
+This file proves that there is `η₁ > 0` such that, for every `η` with `0 < η ≤ η₁`, a further
+subsequence, chosen after `η`, carries at every `z ∈ Z`, all at once, a bubble tree of mass `m z`
+with mass gap `η` (Tau Ceti's `TauCeti.SmoothTwoForm.IsBubbleTree`) for the structure
+`σ.J (ℓ (z.1))`: the structure of the family frozen at the point of `ℓ` over `z`, which is the
+limit of the points `ℓ_{i_ν}(c_ν + z.1)` of the shifted flow lines.
 
 ## Main results
 
-* `exists_strictMono_exists_le_forall_mem_isBubbleTree_cylinderMap`, in the namespace
+* `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_cylinderMap`, in the namespace
   `SymplecticGeometry.Floer.Trajectory`: the theorem above, stated for any sequence of
   trajectories with the convergence and the masses that the theorem
   `exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMap_subseq_off_finset`
@@ -47,9 +47,9 @@ simplex from a compact set `C`
 (`SymplecticGeometry.exists_contDiffOn_forall_exists_eq_orderPolytope`), with
 `φ r_ν = ℓ_{i_ν}(c_ν)` (`Floer.Trajectory.exists_mem_cylinderKt_eq`); along a subsequence `r_ν`
 converges to some `r₀ ∈ C`, and then `φ r₀ = ℓ 0`. The parametric theorem with one small gap
-`IsNondegenerate.exists_strictMono_exists_le_forall_mem_exists_isBubbleTree_parametric`, in the
-namespace `TauCeti.SmoothTwoForm`
-(`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeGap`),
+`IsNondegenerate.exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_parametric`,
+in the namespace `TauCeti.SmoothTwoForm`
+(`SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.Gap`),
 applies to this family on a bounded open set about `Z` of height two in `t`, on which the energy
 densities are integrable: those of the `u_ν` because they are continuous, and that of the limit
 because it has period one in `t` and is integrable over the strip. This follows the proof of Tau
@@ -91,15 +91,15 @@ one in `t` whose energy density for the Hamiltonian along `ℓ` is integrable ov
 `ℝ × [0, 1)`, and let a finite set `Z` in the strip carry masses `m z > 0`: for small `ε > 0`, the
 energies of `u_ν` over `B_ε(z)` converge to `m z` plus the energy of `v` over `B_ε(z) \ {z}`.
 
-Then, for every `η₀ > 0`, there are one subsequence `χ` and one mass gap `η` with `0 < η ≤ η₀`
-such that every `z ∈ Z` carries a bubble tree of mass `m z` with mass gap `η`,
+Then there is `η₁ > 0` such that for every `η` with `0 < η ≤ η₁` there is one subsequence `χ`
+along which every `z ∈ Z` carries a bubble tree of mass `m z` with mass gap `η`,
 for the rescalings `w ↦ u_{χ k}(0 + 1 • w)`, the energies of the data `0`, `K_{χ k} dt`,
 and the structure `σ.J (ℓ (z.1))` frozen at the point of `ℓ` over `z`.
 
 These are the convergence of the starting points and the masses that
 `exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMap_subseq_off_finset`
 provides along its subsequence, so the trees are found along a further subsequence of it. -/
-theorem exists_strictMono_exists_le_forall_mem_isBubbleTree_cylinderMap
+theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_cylinderMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : (k : ℕ) → Trajectory σ p (q k)}
     {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}
@@ -114,8 +114,8 @@ theorem exists_strictMono_exists_le_forall_mem_isBubbleTree_cylinderMap
           (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) y) atTop
       (𝓝 (m z + ∫ y in ball z ε \ {z},
         ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y)))
-    (hm₀ : ∀ z ∈ Z, 0 < m z) {η₀ : ℝ} (hη₀ : 0 < η₀) :
-    ∃ χ : ℕ → ℕ, StrictMono χ ∧ ∃ η, 0 < η ∧ η ≤ η₀ ∧ ∀ z ∈ Z,
+    (hm₀ : ∀ z ∈ Z, 0 < m z) :
+    ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, 0 < η → η ≤ η₁ → ∃ χ : ℕ → ℕ, StrictMono χ ∧ ∀ z ∈ Z,
       SmoothTwoForm.IsBubbleTree ω (fun _ _ _ ↦ 0)
         (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
         (σ.J (ℓ.curve z.1)) e η
@@ -161,8 +161,8 @@ theorem exists_strictMono_exists_le_forall_mem_isBubbleTree_cylinderMap
     rw [σ.cylinderJ_eq_of_eq φ hr₀, zero_add,
       SmoothAlmostComplexStructure.almostComplexStructureAt_apply]
   obtain ⟨B, -, hB⟩ := σ.exists_forall_norm_mvfderiv_hamiltonianVectorField_cylinderKt_le φ he
-  obtain ⟨χ, hχ, η, hη, hηη₀, htree⟩ :=
-    hω.exists_strictMono_exists_le_forall_mem_exists_isBubbleTree_parametric
+  obtain ⟨η₁, hη₁, htree⟩ :=
+    hω.exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_parametric
       (J := σ.cylinderJ φ) (Ks := fun _ _ _ ↦ 0) (Kt := σ.cylinderKt φ) (W := U ×ˢ univ)
       (C := U) (p₀ := r₀) (U := V) (p := r ∘ ψ)
       (u := fun k (w : ℝ × ℝ) ↦ (x (ψ k)).cylinderMap (i (ψ k)) (c (ψ k) + w.1, w.2))
@@ -186,8 +186,10 @@ theorem exists_strictMono_exists_le_forall_mem_isBubbleTree_cylinderMap
       (fun z hz ↦ ⟨hS hz, mem_univ _, by linarith [(hZ hz).2.1], (hZ hz).2.2⟩)
       (fun z _ ↦ ⟨σ.J (ℓ.curve z.1), hJ₀ z⟩) (hvV.mono_set sdiff_subset)
       (fun z hz ↦ (hm z hz).mono fun _ h ↦ by
-        simpa only [comp_def, hKt, hK₀] using h.comp hψ.tendsto_atTop) hm₀ hη₀
-  refine ⟨ψ ∘ χ, hψ.comp hχ, η, hη, hηη₀, fun z hz ↦ ?_⟩
+        simpa only [comp_def, hKt, hK₀] using h.comp hψ.tendsto_atTop) hm₀
+  refine ⟨η₁, hη₁, fun η hη hηη₁ ↦ ?_⟩
+  obtain ⟨χ, hχ, htree⟩ := htree hη hηη₁
+  refine ⟨ψ ∘ χ, hψ.comp hχ, fun z hz ↦ ?_⟩
   obtain ⟨J₀, hJ₀z, hT⟩ := htree z hz
   have hJ : J₀ = σ.J (ℓ.curve z.1) :=
     SmoothAlmostComplexStructure.ext fun y w ↦ ((hJ₀z y w).symm.trans (hJ₀ z y w))
