@@ -3138,37 +3138,42 @@ Palais1960.
 - **Kind:** `difference`.
 - **Where:** `3Q19D` *Implicit atlas on the space of stable maps*,
   statement `ACZV4@1`, the homeomorphism axiom of the footprint maps;
-  [Pardon2016], Definition 9.2.4 and the proof of Theorem 9.2.10.
-- **Difference:** the source takes the topology of the thickened spaces
-  from the Hausdorff distance of graphs, and asserts that the sets where
-  the footprint maps are defined are open, since transverse intersections
-  with a divisor persist, and that the footprint maps are homeomorphisms
-  onto them from the quotients. Persistence needs the maps to be close in
-  `C¹` near the points sent into the divisor, while closeness of graphs
-  gives only closeness in `C⁰`; the step between them is elliptic
-  regularity for the thickened Cauchy–Riemann equation over a domain
-  whose complex structure moves along a chart, which the source uses
-  without stating it. The library does not have this regularity for such
-  families. The design of *Gromov–Witten atlas*
-  (`design/gromov-witten-atlas.md`, section `Gromov.lean`, *The
-  homeomorphism axiom*) takes it as the hypothesis
-  `SymplecticGeometry.StableMap.FibreRegularityHypothesis`: read through
-  local trivializations of the smooth locus of a chart, the maps of
-  nearby points of a thickened space have derivatives along the fibre
-  that depend continuously on the point. It is an argument of the
-  homeomorphism axiom (`isOpen_range_footprintMap`,
-  `isQuotientMap_footprintMap`) and of the milestone theorems. The rest
-  of the axiom is proved from it, from the Vietoris topology and from
-  `SymplecticGeometry.StableMap.HasTransitions` (entry *The Gromov–Witten
-  atlas depends on a family of charts*). The hypothesis says nothing at
-  the nodes, and is expected to hold for every smooth family of tame
-  structures, by elliptic bootstrapping for solutions that converge
-  uniformly; this is not proved here.
-- **Compared with:** [Pardon2016], with the account of Definition 9.2.4
-  and Theorem 9.2.10 in the design, which was compared with the arXiv
-  e-print of arXiv:1309.2370; the elliptic regularity with what is
-  generally known of it, [McDuffSalamon2012] not having been read for
-  this entry.
+  [Pardon2016], Definition 9.2.4 with the justification of the
+  homeomorphism axiom after it, and Proposition B.11.5.
+- **Difference:** the source gives the thickened spaces the topology of
+  the Hausdorff distance of graphs. Definition 9.2.4 says that the sets
+  where the footprint maps are defined are open, and names elliptic
+  regularity as the reason; the paragraph after it says that the
+  footprint maps are bijective from the quotients and that the two
+  topologies agree by a direct check. The regularity is proved in
+  Appendix B: in the proof of Proposition B.11.5 (surjectivity of
+  gluing), solutions of the thickened equation converging uniformly to
+  a given solution converge in `C^∞` away from the nodes, by the
+  Gromov–Schwarz lemma, elliptic bootstrapping (Lemma B.11.4) and
+  Arzelà–Ascoli. Persistence of transverse intersections with a divisor
+  needs exactly such closeness in `C¹` near the points sent into it.
+  The library does not take this step from the source: it has neither
+  the Gromov–Schwarz lemma nor the bootstrapping, and the source proves
+  the convergence for sequences tending to one fixed solution, with the
+  maps written as exponentials of sections over the glued curves of its
+  gluing construction, while the design needs it for maps read through
+  local trivializations of the smooth locus of a chart. The design of
+  *Gromov–Witten atlas* (`design/gromov-witten-atlas.md`, section
+  `Gromov.lean`, *The homeomorphism axiom*) therefore takes it as the
+  hypothesis `SymplecticGeometry.StableMap.FibreRegularityHypothesis`:
+  read through those trivializations, the maps of nearby points of a
+  thickened space have derivatives along the fibre that depend
+  continuously on the point. It is an argument of the homeomorphism
+  axiom (`isOpen_range_footprintMap`, `isQuotientMap_footprintMap`) and
+  of the milestone theorems, which the source states without it. The
+  rest of the axiom is proved from it, from the Vietoris topology and
+  from `SymplecticGeometry.StableMap.HasTransitions` (entry *The
+  Gromov–Witten atlas depends on a family of charts*). The hypothesis
+  says nothing at the nodes; that it holds for every smooth family of
+  tame structures, by the source's argument, is not proved here.
+- **Compared with:** [Pardon2016], read in the arXiv e-print of
+  arXiv:1309.2370 (v6), Definition 9.2.4 and the paragraph after it,
+  Theorem 9.2.10, Lemma B.11.4 and Proposition B.11.5 with its proof.
 - **Issue:** #22026.
 
 ### Cube coordinates of broken flow lines on a simplex

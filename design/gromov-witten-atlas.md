@@ -173,8 +173,10 @@ orbifolds, and the gluing proposition (Pardon, Proposition 9.2.6).
 - **Convergence in `C¹`.** The plan's proof uses, without naming it, that
   thickened maps close in the graph topology are close in `C¹` near the
   points sent into a divisor, which is elliptic regularity for the
-  thickened equation on a moving domain. The library does not have it for
-  such families, so it is the `Prop`-valued
+  thickened equation on a moving domain. Pardon names it in Definition
+  9.2.4 and proves the convergence in the proof of Proposition B.11.5, by
+  the Gromov–Schwarz lemma and elliptic bootstrapping. The library has
+  neither, so it is the `Prop`-valued
   `StableMap.FibreRegularityHypothesis Jfam g n β` of `Thickening/ChartRead.lean`
   (*`Gromov.lean`*, *The homeomorphism axiom*, step 1), an argument of the
   homeomorphism axiom and of the milestone theorems. ERRATA entry:
@@ -1027,9 +1029,12 @@ beyond the trivializations of step 1.
    transverse points avoid. It is expected to hold when `Jfam` is
    `TamesSmoothFamily`: the thickened equation is an inhomogeneous
    Cauchy–Riemann equation whose inhomogeneous term is smooth in the
-   point of the total space and in `u`, and its solutions converging
-   uniformly converge in `C^∞` off the nodes, by elliptic bootstrapping
-   ([McDuffSalamon2012], Appendix B, not read for this design).
+   point of the total space and in `u`, and Pardon proves that its
+   solutions converging uniformly to a solution converge in `C^∞` off
+   the nodes, by the Gromov–Schwarz lemma and elliptic bootstrapping
+   ([Pardon2016], proof of Proposition B.11.5). That argument is made
+   along his gluing construction rather than through the trivializations
+   above, and the library has neither ingredient, hence the hypothesis.
 2. **Closeness in `C⁰`**, proved, in `Thickening/ChartRead.lean`:
    `thickened.continuous_chartBase` for `A ≠ ∅`, since the image of
    `chartImage` under the projection to the base of `α` is the point
