@@ -6,17 +6,22 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.MorseComplexIso
+public import TauCeti.AlgebraicTopology.Cohomology.Basic
+public import TauCeti.Geometry.Manifold.Morse.Boundary.SignedCochainComplex
+import SymplecticGeometry.Algebra.Homology.UniversalCoefficient
 import SymplecticGeometry.Geometry.Manifold.Morse.Rearrangement.SelfIndexing
 
 /-!
-# Integral Morse homology is singular homology
+# Integral Morse (co)homology is singular (co)homology
 
 Let `f` be a Morse function on a compact boundaryless manifold `M` modelled on `𝓘(ℝ, E)`, let `X`
 be a Morse–Smale pseudo-gradient adapted to `f`, and let `𝔬 : TauCeti.MorseOrientation f X` be
 orientation data. This file shows that the homology in degree `n` of Tau Ceti's integral Morse
-complex `h.signedMorseComplex 𝔬 hf ℤ` is isomorphic to the singular homology `Hₙ(M; ℤ)`.
+complex `h.signedMorseComplex 𝔬 hf ℤ` is isomorphic to the singular homology `Hₙ(M; ℤ)`, and
+that the cohomology in degree `n` of the integral Morse cochain complex
+`h.signedMorseCochainComplex 𝔬 hf ℤ` is isomorphic to the singular cohomology `Hⁿ(M; ℤ)`.
 
-The proof has three steps.
+The proof for homology has three steps.
 
 1. `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.exists_apply_eq_manifoldMorseIndex_nonempty_iso`
    replaces `f` by a self-indexing Morse function `g`, with the same pseudo-gradient, whose
@@ -34,6 +39,19 @@ states that one exists, and
 `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.signedMorseHomologyIsoSingular` is one, chosen with
 `Classical.choice`.
 
+Cohomology rests on homology. Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.signedMorseCochainComplexIso` identifies the
+integral Morse cochain complex with `Hom(CM(f), ℤ)`, the dual of the integral Morse complex, and
+the singular cochain complex is by definition the dual of the singular chain complex. Both chain
+complexes have free terms over `ℤ`, so by the universal coefficient theorem the cohomology of each
+dual is determined by the homology of the complex, up to an isomorphism that is not natural
+(`ChainComplex.linearYonedaObjHomologyLinearEquivOfHomologyIso`). With the homology isomorphisms
+above this gives
+`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.nonempty_signedMorseCohomologyIsoSingular`, and
+`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.signedMorseCohomologyIsoSingular` is such an
+isomorphism, chosen with `Classical.choice`. This route does not identify the Morse coboundary
+with the connecting maps of the sublevel triples in cohomology.
+
 The file is Morse theory only, and is in the namespaces of Tau Ceti's Morse theory.
 
 ## Main results
@@ -42,11 +60,17 @@ The file is Morse theory only, and is in the namespaces of Tau Ceti's Morse theo
   homology of the integral Morse complex in degree `n` is isomorphic to `Hₙ(M; ℤ)`.
 * `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.signedMorseHomologyIsoSingular`: a choice of such
   an isomorphism.
+* `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.nonempty_signedMorseCohomologyIsoSingular`: the
+  cohomology of the integral Morse cochain complex in degree `n` is isomorphic to `Hⁿ(M; ℤ)`.
+* `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.signedMorseCohomologyIsoSingular`: a choice of
+  such an isomorphism.
 
 ## References
 
 * [J. Milnor, *Lectures on the h-cobordism theorem*][Milnor1965], §§4 and 7.
 * [A. Banyaga and D. Hurtubise, *Lectures on Morse Homology*][BanyagaHurtubise2004].
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.1, Theorem 3.2.
 -/
 
 public section
@@ -96,6 +120,40 @@ def signedMorseHomologyIsoSingular (n : ℕ) :
       ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} ℤ) n).obj
         (ModuleCat.of ℤ (ULift.{u} ℤ))).obj (TopCat.of M) :=
   Classical.choice (h.nonempty_signedMorseHomologyIsoSingular hf 𝔬 n)
+
+/-- **Integral Morse cohomology is singular cohomology.** Let `f` be a Morse function on a compact
+boundaryless manifold `M`, `X` a Morse–Smale pseudo-gradient adapted to `f` and `𝔬` orientation
+data. In each degree `n`, the cohomology of the integral Morse cochain complex of `𝔬` is isomorphic
+to the singular cohomology `Hⁿ(M; ℤ)`. -/
+theorem nonempty_signedMorseCohomologyIsoSingular (n : ℕ) :
+    Nonempty ((h.signedMorseCochainComplex 𝔬 hf ℤ).homology n ≅
+      (TopCat.of M).singularCohomology (ModuleCat.of ℤ (ULift.{u} ℤ)) ℤ
+        (ModuleCat.of ℤ (ULift.{u} ℤ)) n) := by
+  classical
+  -- The cycles of both chain complexes are projective and split off, as their terms are free
+  -- over `ℤ`; for the singular complex, instance search needs the complex named.
+  let S := (TopCat.toSSet.obj (TopCat.of M)).chainComplex (ModuleCat.of ℤ (ULift.{u} ℤ))
+  have (j : ℕ) : Projective (S.cycles j) :=
+    HomologicalComplex.projective_cycles_of_hasProjectiveDimensionLE_one _ _
+  have (j : ℕ) : Projective ((h.signedMorseComplex 𝔬 hf ℤ).X j) := by
+    rw [signedMorseComplex_X]
+    infer_instance
+  exact ⟨(HomologicalComplex.homologyFunctor _ _ n).mapIso
+      (h.signedMorseCochainComplexIso 𝔬 hf ℤ) ≪≫
+    (ChainComplex.linearYonedaObjHomologyLinearEquivOfHomologyIso.{u} ℤ (X' := S) _
+      (fun j ↦ h.signedMorseHomologyIsoSingular hf 𝔬 j) n).toModuleIso⟩
+
+/-- **Integral Morse cohomology is singular cohomology**, as an isomorphism: under the hypotheses
+of `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.nonempty_signedMorseCohomologyIsoSingular`, an
+isomorphism of the cohomology of the integral Morse cochain complex of `𝔬` in degree `n` with
+`Hⁿ(M; ℤ)`, chosen with `Classical.choice`. It is not canonical: it goes through the homology
+isomorphisms `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.signedMorseHomologyIsoSingular` and
+splittings of the universal coefficient sequences. -/
+def signedMorseCohomologyIsoSingular (n : ℕ) :
+    (h.signedMorseCochainComplex 𝔬 hf ℤ).homology n ≅
+      (TopCat.of M).singularCohomology (ModuleCat.of ℤ (ULift.{u} ℤ)) ℤ
+        (ModuleCat.of ℤ (ULift.{u} ℤ)) n :=
+  Classical.choice (h.nonempty_signedMorseCohomologyIsoSingular hf 𝔬 n)
 
 end IsAdaptedPseudoGradient.IsMorseSmale
 
