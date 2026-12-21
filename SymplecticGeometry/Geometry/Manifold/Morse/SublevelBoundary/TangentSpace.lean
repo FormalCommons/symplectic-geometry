@@ -52,6 +52,8 @@ the dimension of the image of `(ℝ ∙ w)ᗮ`.
 
 * `TauCeti.IsAdaptedPseudoGradient.exists_morseCellMap_mem_unstableSet_inter_stableSet`: each point
   of the attaching sphere lies on a trajectory from `p` to a point below the level `d`.
+* `TauCeti.IsAdaptedPseudoGradient.morseCellMap_mem_unstableSet_inter_stableSet_of_mem_stableSet`:
+  that point is `q` when the pushed-down point lies in `W^s(q)`.
 * `TauCeti.IsAdaptedPseudoGradient.contMDiffAt_pushedMorseCellMap`: the pushed-down
   attaching sphere is smooth near each point of the unit sphere.
 * `TauCeti.IsAdaptedPseudoGradient.mfderiv_pushedMorseCellMap`: its differential is that of
@@ -112,6 +114,24 @@ theorem exists_morseCellMap_mem_unstableSet_inter_stableSet (hw : ‖w‖ = 1) :
   obtain ⟨b, hpb, hxb, hbd⟩ :=
     hX.exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc (by linarith) hgap hx hxc
   exact ⟨b, hpb, hxb, hbd⟩
+
+include hφ hkp hε hdisc hgap in
+/-- **The cell point of a pushed-down point on `W^s(q)` flows from `p` to `q`.**
+Under the hypotheses of
+`TauCeti.IsAdaptedPseudoGradient.exists_morseCellMap_mem_unstableSet_inter_stableSet`, if the
+point where the orbit of `x = ψ⁻¹(√ε • (w, 0))` crosses the level `d` lies in `W^s(q)`, for `w`
+on the unit sphere, then `x ∈ W^u(p) ∩ W^s(q)`, `p ≠ q` and `f q < d`. -/
+theorem morseCellMap_mem_unstableSet_inter_stableSet_of_mem_stableSet (hw : ‖w‖ = 1) {q : M}
+    (hq : hX.pushedMorseCellMap φ hk ε d w ∈ hX.flow.stableSet q) :
+    φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w ∈
+      hX.flow.unstableSet p ∩ hX.flow.stableSet q ∧ p ≠ q ∧ f q < d := by
+  obtain ⟨b, hpb, hxb, hbd⟩ :=
+    hX.exists_morseCellMap_mem_unstableSet_inter_stableSet φ hφ hk hkp hε hdisc hgap hw
+  rw [pushedMorseCellMap_apply, levelPoint_mem_stableSet_iff] at hq
+  obtain rfl : b = q := by
+    by_contra hbq
+    exact disjoint_left.1 (Flow.disjoint_stableSet hbq) hxb.2 hq
+  exact ⟨hxb, hpb, hbd⟩
 
 include hφ hkp hε hdisc hd hgap in
 /-- **The pushed-down attaching sphere is smooth.** Under the hypotheses of
