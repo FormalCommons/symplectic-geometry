@@ -19,7 +19,7 @@ import TauCeti.Topology.Compactness.Compact
 
 Let `σ` be a family of Floer data over the `n`-simplex on a closed manifold `M`, and let
 `φ : P → orderPolytope (Fin n)` be a parametrization of the simplex by a finite-dimensional normed
-space, `C³` on an open set `U` and onto the simplex from a compact `C ⊆ U`, such as the one of
+space, `C²` on an open set `U` and onto the simplex from a compact `C ⊆ U`, such as the one of
 `SymplecticGeometry.exists_contDiffOn_mapsTo_surjOn_orderPolytope`. The data `σ.cylinderJ φ p`,
 `σ.cylinderKt φ p` of `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData`
 carry, as `p` runs over `C`, the data of every shifted cylinder of every trajectory of type `σ`.
@@ -87,7 +87,7 @@ densities are bounded on compact subsets of the disc about `c` and the solutions
 converge locally uniformly there. -/
 private theorem exists_pos_forall_subseq_ball_add_int (hω : ω.IsNondegenerate)
     (σ : JHSimplex ω n) (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) (hU : IsOpen U)
-    (hCU : C ⊆ U) (hC : IsCompact C) (hφ : ContDiffOn ℝ 3 (fun p ↦ (φ p : Fin n → ℝ)) U)
+    (hCU : C ⊆ U) (hC : IsCompact C) (hφ : ContDiffOn ℝ 2 (fun p ↦ (φ p : Fin n → ℝ)) U)
     (hφC : ∀ b : orderPolytope (Fin n), ∃ p ∈ C, φ p = b) :
     ∃ δ > 0, ∀ (m : ℤ × ℤ) ⦃p : ℕ → P⦄ ⦃u : ℕ → ℝ × ℝ → M⦄ ⦃E₀ : ℝ⦄,
       (∀ k, ContMDiff 𝓘(ℝ, ℝ × ℝ) I 3 (u k)) →
@@ -112,10 +112,9 @@ private theorem exists_pos_forall_subseq_ball_add_int (hω : ω.IsNondegenerate)
       (Ks := fun _ _ _ ↦ 0) (Kt := σ.cylinderKt φ) (J := σ.cylinderJ φ)
       (fun x ↦ he.mdifferentiable (by norm_num) x) he_inj (hU.prod isOpen_univ) hC
       (isCompact_closedBall (0 : ℝ × ℝ) 1) (prod_mono hCU (subset_univ _))
-      (fun α ↦ σ.contDiffOn_almostComplexInChartAt_uncurry_cylinderJ (hφ.of_le (by norm_num)) α)
+      (fun α ↦ σ.contDiffOn_almostComplexInChartAt_uncurry_cylinderJ (k := 2) hφ α)
       (fun α ↦ ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero α)
-      (fun α ↦ σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (k := 2)
-        (hφ.of_le (by norm_num)) α)
+      (fun α ↦ σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (k := 2) hφ α)
       (fun p _ z _ x ↦ σ.tames_symplecticFormAt_cylinderJ hω φ p z x) hc
       (fun p _ z _ x v ↦ hJc p z x v)
       (fun p _ z _ x ↦ (ω.norm_mvfderiv_hamiltonianVectorField_zero_le_zero e x).trans hB)
@@ -178,7 +177,7 @@ private theorem exists_pos_forall_subseq_ball_add_int (hω : ω.IsNondegenerate)
 /-- **Convergence off finitely many bubbling points on the shifted cylinders, with one
 threshold.** Let `ω` be a nondegenerate two-form on a compact boundaryless manifold `M`, `σ` a
 family of Floer data over the `n`-simplex, and `e : M → F` an injective `C¹` map into a normed
-space. Let `φ` map a finite-dimensional normed space `P` to the simplex, `C³` on an open set `U`
+space. Let `φ` map a finite-dimensional normed space `P` to the simplex, `C²` on an open set `U`
 and onto the simplex from a compact set `C ⊆ U`. There is a threshold `δ > 0` with the following
 property.
 
@@ -197,7 +196,7 @@ subsequence
 theorem exists_pos_forall_tendstoLocallyUniformlyOn_comp_cylinder_subseq_off_finset
     (hω : ω.IsNondegenerate) (σ : JHSimplex ω n) (he : ContMDiff I 𝓘(ℝ, F) 1 e)
     (he_inj : Injective e) (hU : IsOpen U) (hCU : C ⊆ U) (hC : IsCompact C)
-    (hφ : ContDiffOn ℝ 3 (fun p ↦ (φ p : Fin n → ℝ)) U)
+    (hφ : ContDiffOn ℝ 2 (fun p ↦ (φ p : Fin n → ℝ)) U)
     (hφC : ∀ b : orderPolytope (Fin n), ∃ p ∈ C, φ p = b) :
     ∃ δ > 0, ∀ ⦃p : ℕ → P⦄ ⦃u : ℕ → ℝ × ℝ → M⦄ ⦃E₀ : ℝ⦄, (∀ k, p k ∈ C) →
       (∀ k, ContMDiff 𝓘(ℝ, ℝ × ℝ) I 3 (u k)) → (∀ k s t, u k (s, t + 1) = u k (s, t)) →
