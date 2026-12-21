@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pullback
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
 public import SymplecticGeometry.Topology.IsLocalHomeomorph
 public import SymplecticGeometry.Topology.Sheaves.GlueHom
+public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Pullback
 import SymplecticGeometry.Topology.Sheaves.KSheaf.ToPresheaf
 
 /-!
@@ -73,6 +74,19 @@ restriction to an open set is needed: `orientationSheafPullbackIso` is then the 
 `pullbackPushforwardUnit_app_comp_orientationKSheafPullbackIso_kRestrict_singleton` and
 `TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding`.
 
+For an open embedding `j : M → E` and an orientation `ω` of `E`, the sheaves of orientation
+K-sheaves of `E` and of `M` are trivialized by
+`SymplecticGeometry.orientationSheafIsoOfIsOpenEmbedding`, for the identity of `E` and for `j`.
+These trivializations commute with `orientationSheafPullbackIso` and with the pullback
+`TopCat.Hom.locallyConstantModuleCatSheafPullbackIso` of the sheaves of locally constant functions
+(`pullback_map_orientationSheafIsoOfIsOpenEmbedding_hom_comp_orientationSheafPullbackIso_hom`).
+The two sides are compared on stalks. On the side of the locally constant functions the stalk map
+is the identity of `k`; on stalks, each trivialization sends `1` to the orientation class at the
+point (`SymplecticGeometry.orientationSheafIsoOfIsOpenEmbedding_stalk`, from
+`TopCat.KSheaf.locallyConstantSMulIso_stalk`), and the local homology isomorphism of `j` carries
+the class at `x` to the class at `j x`
+(`orientationKSheafSectionOfIsOpenEmbedding_app_comp_localHomologyIsoOfIsOpenEmbedding`).
+
 ## Main definitions
 
 * `SymplecticGeometry.orientationSheafPullbackRestrictIso`: on an open set `U` on which `f` is an
@@ -92,6 +106,11 @@ restriction to an open set is needed: `orientationSheafPullbackIso` is then the 
   `orientationSheafPullbackIso` is the inverse of the local homology isomorphism of `f`.
 * `SymplecticGeometry.orientationSheafPullbackIso_eq_of_isOpenEmbedding`: for an open embedding,
   `orientationSheafPullbackIso` is the sheaf of the excision isomorphism of orientation K-sheaves.
+* `SymplecticGeometry.orientationSheafIsoOfIsOpenEmbedding_stalk`: on stalks, the trivialization
+  of an open embedding into `E` sends `1` to the orientation class at the point.
+* `pullback_map_orientationSheafIsoOfIsOpenEmbedding_hom_comp_orientationSheafPullbackIso_hom`:
+  for an open embedding `j : M → E`, the trivializations of the sheaves of orientation K-sheaves
+  of `E` and `M` commute with pulling back along `j`.
 
 ## References
 
@@ -523,7 +542,6 @@ theorem orientationSheafPullbackIso_stalk (f : C(M, N)) (hf : IsLocalHomeomorph 
   simpa only [Category.assoc] using
     orientationSheafPullbackRestrictIso_stalk k f hf U.val U.property ⟨x, hx⟩ (E := E)
 
-
 /-- For an open embedding `f : M → N`, `orientationSheafPullbackIso` is excision: it is
 `TopCat.Sheaf.sheafEquivKSheafInversePullbackIso`, which identifies the sheaf pullback along `f`
 with the sheaf of the K-sheaf pullback, followed by the sheaf of the excision isomorphism
@@ -564,6 +582,116 @@ theorem orientationSheafPullbackIso_eq_of_isOpenEmbedding (f : C(M, N))
   · exact ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).symm
   · exact (Category.assoc _ _ _).trans ((whisker_eq _ (Iso.inv_hom_id _)).trans
       (Category.comp_id _))
+
+section Trivialization
+
+variable {j : C(M, E)} (hj : IsOpenEmbedding j) (ω : Orientation ℝ E (Fin (finrank ℝ E)))
+
+/-- The component on a point `x` of `orientationKSheafSectionOfIsOpenEmbedding`, the orientation
+class of `ω` carried to `M`, followed by the local homology isomorphism
+`Hₙ(M, M ∖ {x}) ≅ Hₙ(E, E ∖ {j x})` of `j`, `n = dim E`, is the component on `{j x}` of the
+orientation class of `ω`. -/
+theorem orientationKSheafSectionOfIsOpenEmbedding_app_comp_localHomologyIsoOfIsOpenEmbedding
+    (x : M) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    (orientationKSheafSectionOfIsOpenEmbedding k hj ω).app (Opposite.op {x}) ≫
+        eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of M))))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E)) ≫
+        (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hj x (finrank ℝ E)).hom =
+      (Orientation.orientationKSheafSection (ModuleCat.of k k) ω).app
+          (Opposite.op ({j x} : Compacts (TopCat.of E))) ≫
+        eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({j x} : Compacts (TopCat.of E))))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) E E)) := by
+  have := ChartedSpace.locallyCompactSpace E M
+  have hd : (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hj x (finrank ℝ E)).hom =
+      TauCeti.localHomologyMap (ModuleCat.of k k) j (S := {x}) (T := j '' {x})
+          (hj.injective.preimage_image _).subset (finrank ℝ E) ≫
+        eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) · (finrank ℝ E))
+          (Set.image_singleton (f := j) (a := x))) := by
+    rw [TauCeti.localHomologyIsoOfIsOpenEmbedding_hom,
+      TauCeti.localHomologyMap_comp_eqToHom _ _ Set.image_singleton]
+    -- the map of `⟨j, _⟩` is that of `j`, by eta for continuous maps
+    rfl
+  have hm := Compacts.map_singleton j.continuous x
+  have hσ := eqToHom_naturality
+    (fun K : (Compacts (TopCat.of E))ᵒᵖ ↦
+      (Orientation.orientationKSheafSection (ModuleCat.of k k) ω).app K)
+    (congrArg Opposite.op hm)
+  simp only [Functor.const_obj_obj, eqToHom_refl, Category.id_comp] at hσ
+  rw [orientationKSheafSectionOfIsOpenEmbedding_app, hd, ← hσ]
+  refine (Category.assoc _ _ _).trans ((whisker_eq _
+    (TauCeti.orientationKSheafPullbackIso_hom_hom_app_comp_localHomologyMap_assoc
+      (ModuleCat.of k k) E hj (Opposite.op {x}) _)).trans ?_)
+  rw [Category.assoc]
+  exact whisker_eq _ ((eqToHom_trans _ _).trans (eqToHom_trans _ _).symm)
+
+/-- On the stalks at `x`, read as `k` through evaluation at `x` and as `Hₙ(M, M ∖ {x})`,
+`n = dim E`, through `orientationKSheafStalkIso`, the isomorphism
+`orientationSheafIsoOfIsOpenEmbedding k hj ω` is the component on `{x}` of the orientation class
+of `ω` carried to `M`. -/
+@[reassoc]
+theorem orientationSheafIsoOfIsOpenEmbedding_stalk (x : M) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    (TopCat.locallyConstantModuleCatSheafStalkEquiv (TopCat.of M) k k x).toModuleIso.inv ≫
+        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of M) x).map
+          (orientationSheafIsoOfIsOpenEmbedding k hj ω).hom.hom ≫
+        (orientationKSheafStalkIso k M x (E := E)).hom =
+      (orientationKSheafSectionOfIsOpenEmbedding k hj ω).app (Opposite.op {x}) ≫
+        eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of M))))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E)) := by
+  have := ChartedSpace.locallyCompactSpace E M
+  rw [orientationKSheafStalkIso_def, Iso.trans_hom, eqToIso.hom,
+    orientationSheafIsoOfIsOpenEmbedding_def]
+  refine Eq.trans ?_ (TopCat.KSheaf.locallyConstantSMulIso_stalk_assoc
+    (σ := orientationKSheafSectionOfIsOpenEmbedding k hj ω) (fun _ ↦ inferInstance) x _)
+  exact whisker_eq _ (Category.assoc _ _ _).symm
+
+/-- **The orientation sheaf pulled back along an open embedding into `E`.** For a Hausdorff space
+`M` charted on `E`, an open embedding `j : M → E` and an orientation `ω` of `E`, the trivializations
+`orientationSheafIsoOfIsOpenEmbedding` of the sheaves of the orientation K-sheaves of `E` (for the
+identity of `E`) and of `M` (for `j`) are compatible with pulling back along `j`: the pullback
+along `j` of the trivialization for `E`, followed by `orientationSheafPullbackIso`, is the
+isomorphism `TopCat.Hom.locallyConstantModuleCatSheafPullbackIso` of the sheaves of locally
+constant `k`-valued functions, followed by the trivialization for `M`. -/
+theorem pullback_map_orientationSheafIsoOfIsOpenEmbedding_hom_comp_orientationSheafPullbackIso_hom :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom j)).map
+        (orientationSheafIsoOfIsOpenEmbedding k (j := ContinuousMap.id E)
+          (by rw [ContinuousMap.coe_id]; exact IsOpenEmbedding.id) ω).hom ≫
+      (orientationSheafPullbackIso k j hj.isLocalHomeomorph (E := E)).hom =
+    ((TopCat.ofHom j).locallyConstantModuleCatSheafPullbackIso k k).hom ≫
+      (orientationSheafIsoOfIsOpenEmbedding k hj ω).hom := by
+  have := ChartedSpace.locallyCompactSpace E M
+  have hid : IsOpenEmbedding (ContinuousMap.id E) := IsOpenEmbedding.id
+  refine TopCat.Sheaf.hom_ext_of_stalkFunctor_map fun x ↦ ?_
+  rw [← cancel_epi
+      ((TopCat.locallyConstantModuleCatSheafStalkEquiv (TopCat.of E) k k (j x)).toModuleIso.inv ≫
+        (TopCat.Sheaf.stalkPullbackIso (TopCat.ofHom j)
+          (TopCat.locallyConstantModuleCatSheaf (TopCat.of E) k k) x).inv),
+    ← cancel_mono ((orientationKSheafStalkIso k M x (E := E)).hom ≫
+      (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hj.isLocalHomeomorph x
+        (finrank ℝ E)).hom)]
+  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc]
+  have h1 := (Iso.inv_comp_eq _).2 (((Iso.eq_comp_inv _).2
+    (TopCat.Sheaf.stalkPullbackIso_hom_naturality (TopCat.ofHom j)
+      (orientationSheafIsoOfIsOpenEmbedding k (j := ContinuousMap.id E) hid
+        ω).hom x)).trans (Category.assoc _ _ _))
+  rw [reassoc_of% h1, orientationSheafPullbackIso_stalk,
+    TopCat.Hom.stalkFunctor_map_locallyConstantModuleCatSheafPullbackIso_hom]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, TopCat.hom_ofHom]
+  rw [TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding _ _ hj]
+  have hE :=
+    orientationKSheafSectionOfIsOpenEmbedding_app_comp_localHomologyIsoOfIsOpenEmbedding
+      k hid ω (j x)
+  have hid_hom : (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hid (j x)
+      (finrank ℝ E)).hom = 𝟙 _ :=
+    congrArg Iso.hom (TauCeti.localHomologyIsoOfIsOpenEmbedding_id _ (j x) _)
+  exact (orientationSheafIsoOfIsOpenEmbedding_stalk k hid ω (j x)).trans ((whisker_eq _
+    ((Category.comp_id _).symm.trans (whisker_eq _ hid_hom.symm))).trans (hE.trans
+    ((orientationKSheafSectionOfIsOpenEmbedding_app_comp_localHomologyIsoOfIsOpenEmbedding
+      k hj ω x).symm.trans (orientationSheafIsoOfIsOpenEmbedding_stalk_assoc k hj ω x _).symm)))
+
+end Trivialization
 
 end SymplecticGeometry
 

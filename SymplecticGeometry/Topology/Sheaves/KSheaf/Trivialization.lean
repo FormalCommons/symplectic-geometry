@@ -7,7 +7,8 @@ module
 
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Trivialization
 public import TauCeti.Topology.Sheaves.KSheaf.Equivalence
-import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
+public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Stalks
 
 /-!
 # Trivializing the sheaf of a K-sheaf by a constant section
@@ -32,6 +33,11 @@ of locally constant `k`-valued functions (`TopCat.Sheaf.locallyConstantSMulIso`)
   morphism `σ` from a constant K-presheaf.
 * `TopCat.KSheaf.locallyConstantSMulIso hσ`: the isomorphism between the sheaf of locally constant
   `k`-valued functions and the sheaf of `F`, when `σ` is an isomorphism at every point.
+
+## Main results
+
+* `TopCat.KSheaf.locallyConstantSMulIso_stalk`: on the stalks at `x`, read as `k` and as `F({x})`,
+  `locallyConstantSMulIso hσ` is `σ_{x}`.
 
 ## References
 
@@ -118,5 +124,28 @@ theorem locallyConstantSMulIso_def (hσ : ∀ x : X, IsIso (σ.app (op {x}))) :
     locallyConstantSMulIso hσ =
       Sheaf.locallyConstantSMulIso (bijective_smul_germ_toPresheafLiftConst hσ) :=
   (rfl)
+
+/-- On the stalks at `x`, read as `k` through evaluation at `x` on the side of the locally
+constant functions and as `F({x})` through `TopCat.KSheaf.stalkIso`, the isomorphism
+`locallyConstantSMulIso hσ` is the component `σ_{x} : k ⟶ F({x})`. -/
+@[reassoc]
+theorem locallyConstantSMulIso_stalk (hσ : ∀ x : X, IsIso (σ.app (op {x}))) (x : X) :
+    (locallyConstantModuleCatSheafStalkEquiv X k k x).toModuleIso.inv ≫
+        (Presheaf.stalkFunctor (ModuleCat.{u} k) x).map (locallyConstantSMulIso hσ).hom.hom ≫
+        (stalkIso F x).hom =
+      σ.app (op {x}) := by
+  refine ModuleCat.hom_ext (LinearMap.ext fun c ↦ ?_)
+  -- `change`: the composite applied to `c`, with the inverse of the stalk equivalence unfolded
+  change (stalkIso F x).hom ((Presheaf.stalkFunctor (ModuleCat.{u} k) x).map
+      (locallyConstantSMulIso hσ).hom.hom
+        ((locallyConstantModuleCatSheafStalkEquiv X k k x).symm c)) = σ.app (op {x}) c
+  rw [locallyConstantModuleCatSheafStalkEquiv_symm_apply, Presheaf.stalkFunctor_map_germ_apply,
+    locallyConstantSMulIso_def]
+  -- `erw`: the sheaf of `F` has the presheaf `F.obj.toPresheaf` only up to unfolding
+  -- `sheafEquivKSheaf`, so the lemmas about either do not match the other syntactically
+  erw [Sheaf.locallyConstantSMulIso_hom, Sheaf.germ_locallyConstantSMulHom_hom_app_objEquiv]
+  rw [LocallyConstant.coe_const, Function.const_apply]
+  erw [map_smul, germ_stalkIso_hom_apply]
+  rw [KPresheaf.toPresheafLiftConst_kRestrict_apply, ← map_smul, smul_eq_mul, mul_one]
 
 end TopCat.KSheaf
