@@ -410,7 +410,7 @@ records.
 | `Topology/ImplicitAtlas/Circle/VirtualComplex.lean` | equivariant partial and total virtual complexes, comparison maps, the equivariant trace and its square with $s_*$ |
 | `Topology/ImplicitAtlas/Circle/Localization.lean` | purity, the calculation, the vanishing of the class, dimension zero |
 | `Topology/PL/Triangulation/Basic.lean` | triangulated compact spaces with ordered vertices: PL maps in barycentric coordinates, the model circle, retriangulations; products and their associators, and the subtraction of the circle, are in `Topology/PL/Triangulation/Prod.lean` |
-| `AlgebraicTopology/ChainModel/Cell.lean` | cells: strata and their pseudomanifold conditions, orientation modules and incidence signs, faces, products, cylinders, the model circle, fundamental chains |
+| `AlgebraicTopology/ChainModel/Cell/Basic.lean` | cells: strata and their pseudomanifold conditions, orientation modules and incidence signs, faces, products, cylinders, the model circle, fundamental chains |
 | `AlgebraicTopology/ChainModel/MFSet.lean` | MF-sets, their products, chains $C^\mathcal Y_\bullet$, saturation, comparison with singular homology (Lemma 8.7.4) |
 | `AlgebraicTopology/ChainModel/CircleMFSet.lean` | $S^1$-cells, $S^1$-MF-sets, their products (including two equivariant factors), equivariant chains, saturation, comparison with equivariant homology and the transfer (Lemma 8.7.6) |
 | `AlgebraicTopology/FlowCategory/ChainModel.lean` | flow modules of MF-sets and $S^1$-MF-sets over a flow category diagram, and their construction by induction (Proposition 8.7.11) |
@@ -580,11 +580,12 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
 - The subtraction of `OrderedTriangulation.addCircle` is PL for the product
   triangulation.
 
-### `AlgebraicTopology/ChainModel/Cell.lean`
+### `AlgebraicTopology/ChainModel/Cell/Basic.lean`
 
 - `PLCell`: a type with an `OrderedTriangulation` and a stratification by
   subcomplexes as in Decision 3, each closed stratum satisfying the
-  pseudomanifold conditions given there; `PLCell.face`, `.prod`,
+  pseudomanifold conditions given there; `PLCell.face`, `.prod` (in
+  `ChainModel/Cell/Prod.lean`),
   `.cylinder` (the stratification of $M\times[0,1]$ that refines the top
   end by the simplices; in `ChainModel/Cylinder.lean`), `.simplex n`, `.circle` (the model circle with
   one stratum); isomorphisms of cells, PL homeomorphisms that keep the
@@ -776,7 +777,7 @@ by the building issues of the other parts named.
    Blocked by 7 and part 68 (`VirtualClass/`).
 9. **Triangulated spaces.** `Topology/PL/Triangulation/Basic.lean`. No
    blockers.
-10. **Cells.** `AlgebraicTopology/ChainModel/Cell.lean`.
+10. **Cells.** `AlgebraicTopology/ChainModel/Cell/Basic.lean`.
     Blocked by 9.
 11. **MF-sets.** `AlgebraicTopology/ChainModel/MFSet.lean`. Blocked by 10.
 12. **$S^1$-MF-sets.** `AlgebraicTopology/ChainModel/CircleMFSet.lean`.
