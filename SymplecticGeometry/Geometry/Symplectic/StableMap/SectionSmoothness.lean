@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 public import TauCeti.Geometry.Manifold.Complex.Orientation
-import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 
 /-!
@@ -75,10 +74,9 @@ theorem contMDiff_totalSpace_comp_iso (e : TauCeti.NodalGluing.Iso 𝓘(ℂ) ∞
       (⟨u₀ ⟨i, p.proj⟩, s (e ⟨i, p.proj⟩) (e.realMFDeriv ⟨i, p.proj⟩ p.snd)⟩ :
         TangentBundle I M) := by
   obtain rfl : u₀ = v ∘ e := funext huv
-  have he : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ e := by
-    simpa using (e.toDiffeomorph.restrictScalars' ℝ).contMDiff
   simp only [TauCeti.NodalGluing.Iso.realMFDeriv_def, TauCeti.mfderiv_sigma]
-  exact TauCeti.contMDiff_comp_mfderiv_into_sigma (he.comp (TauCeti.contMDiff_sigmaMk i))
+  exact TauCeti.contMDiff_comp_mfderiv_into_sigma
+    (e.contMDiff_real.comp (TauCeti.contMDiff_sigmaMk i))
     (Φ := fun w : TangentBundle 𝓘(ℝ, ℂ) (Σ j, C' j) ↦
       (⟨v w.proj, s w.proj w.snd⟩ : TangentBundle I M)) hs (by simp)
 

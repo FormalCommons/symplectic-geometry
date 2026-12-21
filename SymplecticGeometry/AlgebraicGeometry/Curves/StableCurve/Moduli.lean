@@ -12,12 +12,12 @@ public import Mathlib.Topology.Metrizable.Urysohn
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fin.Tuple.Embedding
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
+public import SymplecticGeometry.Data.Fintype.Option
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Logic.Embedding.Extend
 import SymplecticGeometry.Logic.Embedding.Option
 import Mathlib.Topology.DiscreteSubset
-import Mathlib.Data.Fintype.Option
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Logic.Embedding.Set
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Quadruple.Basic
@@ -386,8 +386,9 @@ theorem continuous_proj (h : 3 ≤ Fintype.card L) : Continuous (proj h) :=
 `e.optionMap`, which keeps the moving point `none`, and then forgetting the moving point is
 forgetting the moving point and then forgetting along `e`. -/
 theorem proj_forget_optionMap (e : L' ↪ L) (h : 3 ≤ Fintype.card L')
-    (h' : 3 ≤ Fintype.card (Option L')) (hL : 3 ≤ Fintype.card L) (w : Moduli (Option L)) :
-    proj h (forget e.optionMap h' w) = forget e h (proj hL w) := by
+    (hL : 3 ≤ Fintype.card L) (w : Moduli (Option L)) :
+    proj h (forget e.optionMap (Fintype.le_card_option_of_le_card h) w) =
+      forget e h (proj hL w) := by
   ext q
   rw [proj_apply, forget_apply, forget_apply, proj_apply, Function.Embedding.trans_assoc,
     Function.Embedding.some_trans_optionMap, Function.Embedding.trans_assoc]

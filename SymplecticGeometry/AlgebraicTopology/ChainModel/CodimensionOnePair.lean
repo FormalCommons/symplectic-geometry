@@ -52,6 +52,9 @@ subcomplex of `t` that lies in the subcomplex of a stratum `r` has `t ≤ r`
 
 * `SymplecticGeometry.PLCell.closedStratumPairToLowerStrataPair_eq`: the inclusion of pairs is the
   map of pairs of polyhedra of the identity, under the two identifications with pairs of polyhedra.
+* `SymplecticGeometry.PLCell.closedStratumPairToLowerStrataPair_singularHomology_naturality`: on
+  singular homology, through these identifications, the inclusion of pairs is the map of relative
+  ordered simplicial homology induced by the inclusions of subcomplexes.
 * `SymplecticGeometry.PLCell.injective_singularHomologyMap_closedStratumPairToLowerStrataPair`:
   for `X.dim s = X.dim t + 1`, the inclusion of pairs is injective on singular homology in degree
   `X.dim t`, with coefficients in any ring.
@@ -178,25 +181,73 @@ theorem pseudomanifoldBoundary_le_lowerStrataSubcomplex {t s : X.Idx} (hts : t <
     exact mem_lowerStrataSubcomplex.mpr ⟨r, hrt.trans hts, hrt.ne, hr⟩
 
 variable {X} in
+/-- For `t < s`, the image of the subcomplex of `t` under the identity of the triangulating
+complex lies in the boundary subcomplex of the subcomplex of `s`. -/
+theorem subcomplex_map_id_le_pseudomanifoldBoundary {t s : X.Idx} (hts : t < s) :
+    (X.subcomplex t).map (SimplicialMap.id X.triangulation.K.toPreAbstractSimplicialComplex) ≤
+      (X.subcomplex s).pseudomanifoldBoundary (X.dim s) := by
+  rw [SimplicialMap.coe_id, PreAbstractSimplicialComplex.map_id]
+  exact X.subcomplex_le_pseudomanifoldBoundary hts
+
+variable {X} in
+/-- For `t < s`, the image of the boundary subcomplex of the subcomplex of `t` under the identity
+of the triangulating complex lies in `PLCell.lowerStrataSubcomplex t s`. -/
+theorem pseudomanifoldBoundary_map_id_le_lowerStrataSubcomplex {t s : X.Idx} (hts : t < s) :
+    ((X.subcomplex t).pseudomanifoldBoundary (X.dim t)).map
+        (SimplicialMap.id X.triangulation.K.toPreAbstractSimplicialComplex) ≤
+      X.lowerStrataSubcomplex t s := by
+  rw [SimplicialMap.coe_id, PreAbstractSimplicialComplex.map_id]
+  exact pseudomanifoldBoundary_le_lowerStrataSubcomplex hts
+
+variable {X} in
 /-- **The inclusion of pairs is a map of pairs of polyhedra.** If `X.dim s = X.dim t + 1`, then
 under `PLCell.realizationPolyhedronPairIso` and `PLCell.lowerStrataPolyhedronPairIso`, the
 inclusion `X.closedStratumPair t ⟶ X.lowerStrataPair t s` is the map of pairs of polyhedra induced
 by the identity of the triangulating complex. -/
 theorem closedStratumPairToLowerStrataPair_eq {t s : X.Idx} (hts : t < s)
-    (hdim : X.dim s = X.dim t + 1)
-    (hM : (X.subcomplex t).map
-        (SimplicialMap.id X.triangulation.K.toPreAbstractSimplicialComplex) ≤
-      (X.subcomplex s).pseudomanifoldBoundary (X.dim s))
-    (hL : ((X.subcomplex t).pseudomanifoldBoundary (X.dim t)).map
-        (SimplicialMap.id X.triangulation.K.toPreAbstractSimplicialComplex) ≤
-      X.lowerStrataSubcomplex t s) :
+    (hdim : X.dim s = X.dim t + 1) :
     X.closedStratumPairToLowerStrataPair hts =
       (X.realizationPolyhedronPairIso t).inv ≫
-        realizationPolyhedronPairMap _ _ _ hM hL ≫ (lowerStrataPolyhedronPairIso hdim).hom := by
+        realizationPolyhedronPairMap _ _ _ (subcomplex_map_id_le_pseudomanifoldBoundary hts)
+          (pseudomanifoldBoundary_map_id_le_lowerStrataSubcomplex hts) ≫
+        (lowerStrataPolyhedronPairIso hdim).hom := by
   refine TopPair.hom_ext_of_fst _ ?_
   ext x
   apply Subtype.ext
   simp [TopPair.Hom.fst_comp]
+
+variable {X} in
+/-- **The inclusion of pairs on singular homology, through simplicial homology.** If
+`X.dim s = X.dim t + 1`, then in every degree `n` the map of singular homology induced by the
+inclusion `X.closedStratumPair t ⟶ X.lowerStrataPair t s`, read through the identifications
+`TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology` followed by
+`PLCell.realizationPolyhedronPairIso` and `PLCell.lowerStrataPolyhedronPairIso`, is the map of
+relative ordered simplicial homology induced by the inclusions of subcomplexes
+`X.subcomplex t ≤ ∂(X.subcomplex s)` and `∂(X.subcomplex t) ≤ X.lowerStrataSubcomplex t s`. -/
+theorem closedStratumPairToLowerStrataPair_singularHomology_naturality (R : Type u) [Ring R]
+    {t s : X.Idx} (hts : t < s) (hdim : X.dim s = X.dim t + 1) (n : ℕ) :
+    (relativeOrderedSimplicialHomologyIsoSingularHomology X.triangulation.K R
+        ((X.subcomplex t).pseudomanifoldBoundary_le (k := X.dim t)) n).hom ≫
+      TopPair.singularHomologyMap (X.realizationPolyhedronPairIso t).hom (ModuleCat.of R R) n ≫
+      TopPair.singularHomologyMap (X.closedStratumPairToLowerStrataPair hts)
+        (ModuleCat.of R R) n =
+    HomologicalComplex.homologyMap
+        (relativeOrderedSimplicialChainComplexMap (K := X.triangulation.K) R
+          (X.subcomplex_le_pseudomanifoldBoundary hts)
+          (pseudomanifoldBoundary_le_lowerStrataSubcomplex hts)) n ≫
+      (relativeOrderedSimplicialHomologyIsoSingularHomology X.triangulation.K R
+        (X.lowerStrataSubcomplex_le_pseudomanifoldBoundary t s) n).hom ≫
+      TopPair.singularHomologyMap (lowerStrataPolyhedronPairIso hdim).hom (ModuleCat.of R R) n := by
+  have hnat := relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality R
+    _ ((X.subcomplex t).pseudomanifoldBoundary_le (k := X.dim t))
+    (X.lowerStrataSubcomplex_le_pseudomanifoldBoundary t s)
+    (subcomplex_map_id_le_pseudomanifoldBoundary hts)
+    (pseudomanifoldBoundary_map_id_le_lowerStrataSubcomplex hts) n
+  rw [relativeOrderedSimplicialChainComplexSimplicialMap_id_eq_map _ _ _
+    (X.subcomplex_le_pseudomanifoldBoundary hts)
+    (pseudomanifoldBoundary_le_lowerStrataSubcomplex hts)] at hnat
+  rw [reassoc_of% hnat, ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp,
+    closedStratumPairToLowerStrataPair_eq hts hdim, Iso.hom_inv_id_assoc]
 
 variable {X} in
 /-- **The inclusion of a closed stratum pair into the codimension-one pair is injective in
@@ -207,23 +258,12 @@ theorem injective_singularHomologyMap_closedStratumPairToLowerStrataPair (R : Ty
     {t s : X.Idx} (hts : t < s) (hdim : X.dim s = X.dim t + 1) :
     Function.Injective (TopPair.singularHomologyMap (X.closedStratumPairToLowerStrataPair hts)
       (ModuleCat.of R R) (X.dim t)).hom := by
-  have hM : (X.subcomplex t).map
-      (SimplicialMap.id X.triangulation.K.toPreAbstractSimplicialComplex) ≤
-        (X.subcomplex s).pseudomanifoldBoundary (X.dim s) := by
-    rw [SimplicialMap.coe_id, PreAbstractSimplicialComplex.map_id]
-    exact X.subcomplex_le_pseudomanifoldBoundary hts
-  have hL : ((X.subcomplex t).pseudomanifoldBoundary (X.dim t)).map
-      (SimplicialMap.id X.triangulation.K.toPreAbstractSimplicialComplex) ≤
-        X.lowerStrataSubcomplex t s := by
-    rw [SimplicialMap.coe_id, PreAbstractSimplicialComplex.map_id]
-    exact pseudomanifoldBoundary_le_lowerStrataSubcomplex hts
   -- The map of relative simplicial homology induced by the inclusions of subcomplexes is
   -- injective in degree `X.dim t`.
   have hmono : Mono (HomologicalComplex.homologyMap
-      (relativeOrderedSimplicialChainComplexSimplicialMap R _ hM hL) (X.dim t)) := by
-    rw [relativeOrderedSimplicialChainComplexSimplicialMap_id_eq_map _ hM hL
-      (X.subcomplex_le_pseudomanifoldBoundary hts)
-      (pseudomanifoldBoundary_le_lowerStrataSubcomplex hts)]
+      (relativeOrderedSimplicialChainComplexMap (K := X.triangulation.K) R
+        (X.subcomplex_le_pseudomanifoldBoundary hts)
+        (pseudomanifoldBoundary_le_lowerStrataSubcomplex hts)) (X.dim t)) := by
     refine mono_homologyMap_relativeOrderedSimplicialChainComplexMap _ _ _
       (fun σ hσ hc ↦ ?_) (fun σ hσ hc hl ↦ ?_)
     · have := card_le_of_mem_pseudomanifoldBoundary hσ
@@ -233,14 +273,11 @@ theorem injective_singularHomologyMap_closedStratumPairToLowerStrataPair (R : Ty
         (lt_of_le_of_ne (X.le_of_card_eq_of_mem_subcomplex hσ hc hr) (Ne.symm hrt))
       have h₂ := X.dim_strictMono hrs
       omega
-  have hnat := relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality R
-    _ ((X.subcomplex t).pseudomanifoldBoundary_le (k := X.dim t))
-    (X.lowerStrataSubcomplex_le_pseudomanifoldBoundary t s) hM hL (X.dim t)
-  replace hnat := (Iso.eq_inv_comp _).mpr hnat.symm
+  have hsq := closedStratumPairToLowerStrataPair_singularHomology_naturality R hts hdim (X.dim t)
+  rw [← Iso.eq_inv_comp, ← TopPair.singularHomologyMapIso_hom, ← Iso.eq_inv_comp] at hsq
   have : Mono (TopPair.singularHomologyMap (X.closedStratumPairToLowerStrataPair hts)
       (ModuleCat.of R R) (X.dim t)) := by
-    rw [closedStratumPairToLowerStrataPair_eq hts hdim hM hL, TopPair.singularHomologyMap_comp,
-      TopPair.singularHomologyMap_comp, hnat]
+    rw [hsq]
     infer_instance
   exact (ModuleCat.mono_iff_injective _).mp this
 
