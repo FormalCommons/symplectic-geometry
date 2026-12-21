@@ -25,8 +25,8 @@ component (`TauCeti.NodalGluing.Marking.specialPoints_reindex_of_forall_notMem_r
 A point of the glued curve is a node, a mark, or the image of a point that is not special
 (`TauCeti.NodalGluing.Marking.exists_eq_nodeOfFlag_or`); in the last case its chosen lift is not
 special (`TauCeti.NodalGluing.Marking.out_snd_notMem_specialPoints`).
-Flag-pair data is determined by its flag points (`TauCeti.NodalGluing.FlagPairData.ext`), and a
-marking by its marks (`TauCeti.NodalGluing.Marking.ext`), and relabelling along
+Flag-pair data is determined by its flag points (`TauCeti.NodalGluing.FlagPairData.ext`) and a
+marking by its marks (`TauCeti.NodalGluing.Marking.ext`); relabelling along
 embeddings of labels is functorial (`TauCeti.NodalGluing.Marking.reindex_refl`,
 `TauCeti.NodalGluing.Marking.reindex_reindex`). An isomorphism of nodal curves carries a marking
 to a marking of its target (`TauCeti.NodalGluing.Marking.map`), compatibly with relabelling
