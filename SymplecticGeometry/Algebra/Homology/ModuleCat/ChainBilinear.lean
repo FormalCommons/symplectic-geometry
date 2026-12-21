@@ -35,10 +35,11 @@ product of relative ordered simplicial chains,
 This is the analogue for chain complexes of Tau Ceti's products on the cohomology of cochain
 complexes, `TauCeti.CochainComplex.moduleCatCyclesMap₂` and
 `TauCeti.CochainComplex.moduleCatHomologyMap₂`, and the constructions and proofs here adapt
-theirs, among them `TauCeti.CochainComplex.moduleCatHomologyMap₂_homologyπ_moduleCatCyclesMk` and
+theirs, among them `TauCeti.CochainComplex.moduleCatHomologyMap₂_homologyπ_moduleCatCyclesMk`,
+`TauCeti.CochainComplex.homologyMap_moduleCatHomologyMap₂` and
 `TauCeti.CochainComplex.homologyMap_moduleCatHomologyMap₂_of_sub_mem_range`. The descent to
 homology is the step shared with cochain complexes,
-`HomologicalComplex.moduleCatHomologyDesc₂`, applied to the product of cycles followed by the
+`HomologicalComplex.moduleCatDescHomology₂`, applied to the product of cycles followed by the
 class map.
 
 Tau Ceti's `HomologicalComplex.homologyCross` is the product on homology of a chain map out of the
@@ -178,7 +179,7 @@ products of chains obeying the Leibniz rule: the class of the product of represe
 (`ChainComplex.moduleCatHomologyMap₂_homologyπ`). -/
 def moduleCatHomologyMap₂ (p q n : ℕ) (h : p + q = n) :
     K₁.homology p →ₗ[R] K₂.homology q →ₗ[R] K₀.homology n :=
-  moduleCatHomologyDesc₂ ((moduleCatCyclesMap₂ μ hμ hμl hμr p q n h).compr₂ (K₀.homologyπ n).hom)
+  moduleCatDescHomology₂ ((moduleCatCyclesMap₂ μ hμ hμl hμr p q n h).compr₂ (K₀.homologyπ n).hom)
     (fun y b ↦ homologyπ_moduleCatCyclesMap₂_toCycles_left μ hμ hμl hμr h _ y b)
     (fun a y ↦ homologyπ_moduleCatCyclesMap₂_toCycles_right μ hμ hμl hμr h a _ y)
 
@@ -190,9 +191,9 @@ theorem moduleCatHomologyMap₂_homologyπ (p q n : ℕ) (h : p + q = n) (a : K�
     moduleCatHomologyMap₂ μ hμ hμl hμr p q n h ((K₁.homologyπ p).hom a)
         ((K₂.homologyπ q).hom b) =
       (K₀.homologyπ n).hom (moduleCatCyclesMap₂ μ hμ hμl hμr p q n h a b) := by
-  -- `rw` with `moduleCatHomologyDesc₂_homologyπ` fails to match the instances on `K₀.homology n`
+  -- `rw` with `moduleCatDescHomology₂_homologyπ` fails to match the instances on `K₀.homology n`
   rw [moduleCatHomologyMap₂]
-  exact (moduleCatHomologyDesc₂_homologyπ _ _ _ a b).trans (LinearMap.compr₂_apply _ _ a b)
+  exact (moduleCatDescHomology₂_homologyπ _ _ _ a b).trans (LinearMap.compr₂_apply _ _ a b)
 
 /-- **The product on classes of elements**: the product of the classes of two cycles given as
 elements of the chain modules is the class of their product. -/
