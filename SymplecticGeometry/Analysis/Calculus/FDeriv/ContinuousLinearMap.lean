@@ -39,11 +39,10 @@ and `A` are continuous and `B` is differentiable at `x`.
   vanishes at a common zero of `A` and `B`.
 * `SymplecticGeometry.fderiv_fderiv_bilin_apply_of_eq_zero`: the second derivative of
   `y ↦ c y (A y) (B y)` at a common zero of `A` and `B`.
-* `SymplecticGeometry.differentiableAt_toContinuousLinearMap` and
-  `SymplecticGeometry.deriv_toContinuousLinearMap_apply`: a family `L t` of linear maps on a
-  finite-dimensional space that is differentiable at `x` on each vector is differentiable at `x`
-  as a family of continuous linear maps (by Tau Ceti's `TauCeti.differentiableAt_clm_apply`), and
-  if `t ↦ L t f` has derivative `L' f` for every `f`, its derivative there sends `f` to `L' f`.
+* `SymplecticGeometry.deriv_toContinuousLinearMap_apply`: for a family `L t` of linear maps on a
+  finite-dimensional space such that `t ↦ L t f` has derivative `L' f` at `x` for every `f`, the
+  derivative at `x` of the family of continuous linear maps sends `f` to `L' f`. Tau Ceti's
+  `TauCeti.differentiableAt_clm_apply` gives the differentiability of that family.
 * `HasDerivAt.linearMap_apply`: the product rule for a family `L t` of linear
   maps on a finite-dimensional space applied to a differentiable family `e t` of vectors: the
   derivative at `x` is `L x e' + L' (e x)`, where `e'` is the derivative of `e` and `L'` that of
@@ -136,14 +135,6 @@ theorem fderiv_fderiv_bilin_apply_of_eq_zero {c : E → F →L[𝕜] G →L[𝕜
 
 end Bilin
 
-/-- A family `L t` of linear maps on a finite-dimensional space that is differentiable at `x` on
-each vector is, as a family of continuous linear maps, differentiable at `x`. -/
-theorem differentiableAt_toContinuousLinearMap [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
-    {L : 𝕜 → E →ₗ[𝕜] G} {x : 𝕜} (hL : ∀ f, DifferentiableAt 𝕜 (fun t ↦ L t f) x) :
-    DifferentiableAt 𝕜 (fun t ↦ LinearMap.toContinuousLinearMap (L t)) x :=
-  TauCeti.differentiableAt_clm_apply.2 fun f ↦ by
-    simpa only [LinearMap.coe_toContinuousLinearMap'] using hL f
-
 /-- Let `L t` be linear maps on a finite-dimensional space such that `t ↦ L t f` has derivative
 `L' f` at `x` for every vector `f`. Then the derivative at `x` of the family of continuous linear
 maps `t ↦ L t`, applied to `f`, is `L' f`. -/
@@ -151,7 +142,9 @@ theorem deriv_toContinuousLinearMap_apply [CompleteSpace 𝕜] [FiniteDimensiona
     {L : 𝕜 → E →ₗ[𝕜] G} {L' : E → G} {x : 𝕜}
     (hL : ∀ f, HasDerivAt (fun t ↦ L t f) (L' f) x) (f : E) :
     deriv (fun t ↦ LinearMap.toContinuousLinearMap (L t)) x f = L' f := by
-  have hd := (differentiableAt_toContinuousLinearMap fun f ↦ (hL f).differentiableAt).hasDerivAt
+  have hd := (TauCeti.differentiableAt_clm_apply
+    (c := fun t ↦ LinearMap.toContinuousLinearMap (L t)) |>.2
+    fun f ↦ (hL f).differentiableAt).hasDerivAt
   have h := hd.clm_apply (hasDerivAt_const x f)
   simp only [LinearMap.coe_toContinuousLinearMap', map_zero, add_zero] at h
   exact h.unique (hL f)
@@ -165,7 +158,9 @@ theorem _root_.HasDerivAt.linearMap_apply [CompleteSpace 𝕜] [FiniteDimensiona
     {L : 𝕜 → E →ₗ[𝕜] G} {L' : E → G} {e : 𝕜 → E} {e' : E} {x : 𝕜}
     (hL : ∀ f, HasDerivAt (fun t ↦ L t f) (L' f) x) (he : HasDerivAt e e' x) :
     HasDerivAt (fun t ↦ L t (e t)) (L x e' + L' (e x)) x := by
-  have hd := (differentiableAt_toContinuousLinearMap fun f ↦ (hL f).differentiableAt).hasDerivAt
+  have hd := (TauCeti.differentiableAt_clm_apply
+    (c := fun t ↦ LinearMap.toContinuousLinearMap (L t)) |>.2
+    fun f ↦ (hL f).differentiableAt).hasDerivAt
   have h := hd.clm_apply he
   simp only [LinearMap.coe_toContinuousLinearMap', deriv_toContinuousLinearMap_apply hL] at h
   exact h.congr_deriv (add_comm _ _)
@@ -181,7 +176,9 @@ theorem _root_.ContinuousAt.hasDerivAt_linearMap_apply_of_eq_zero [CompleteSpace
     {L : 𝕜 → E →ₗ[𝕜] G} {L' : E → G} {e : 𝕜 → E} {x : 𝕜}
     (hL : ∀ f, HasDerivAt (fun t ↦ L t f) (L' f) x) (hL0 : L x = 0) (he : ContinuousAt e x) :
     HasDerivAt (fun t ↦ L t (e t)) (L' (e x)) x := by
-  have hd := (differentiableAt_toContinuousLinearMap fun f ↦ (hL f).differentiableAt).hasDerivAt
+  have hd := (TauCeti.differentiableAt_clm_apply
+    (c := fun t ↦ LinearMap.toContinuousLinearMap (L t)) |>.2
+    fun f ↦ (hL f).differentiableAt).hasDerivAt
   have h := hd.hasFDerivAt.hasFDerivWithinAt (s := Set.univ) |>.clm_apply_of_eq_zero
     (c := fun t ↦ ContinuousLinearMap.apply 𝕜 G (e t))
     ((ContinuousLinearMap.apply 𝕜 G).continuous.continuousAt.comp he).continuousWithinAt
