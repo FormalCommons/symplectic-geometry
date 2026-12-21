@@ -5,10 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.RiemannSphere
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Orbit
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
@@ -18,7 +14,6 @@ public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
 import SymplecticGeometry.Dynamics.Flow.Translation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Dilation
-import SymplecticGeometry.Topology.MapClusterPt
 import TauCeti.Algebra.Order.Floor.Ring
 import TauCeti.Geometry.Symplectic.JHolomorphic.RiemannSurface
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
@@ -42,28 +37,20 @@ two ends. On the other components it is a smooth pseudoholomorphic sphere (Tau C
 disc classes are glued along the chain by `SymplecticGeometry.Floer.DiscClass.transportCylinder`
 and the spherical classes `SymplecticGeometry.sphericalClass` of the attached spheres.
 
+A trajectory is a pre-trajectory `SymplecticGeometry.Floer.PreTrajectory σ p q` that satisfies
+the two equations, and `SymplecticGeometry.Floer.Trajectory` extends that structure. The maps of
+the cylinders and spheres, the map `w`, the loops over the punctures and the isomorphisms, which
+do not use the equations, are those of the underlying pre-trajectory, in
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory`.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.Trajectory`: the Floer trajectories of type `(σ, p, q)`.
-* `SymplecticGeometry.Floer.Trajectory.cylinderMap` and
-  `SymplecticGeometry.Floer.Trajectory.sphereMap`: the maps of a trajectory on its cylinders, in
-  the coordinates `(s, t)`, and on its spheres.
-* `SymplecticGeometry.Floer.Trajectory.attachedSphereClass`: the sum of the spherical classes of
-  the spheres attached to a cylinder.
-* `SymplecticGeometry.Floer.Trajectory.map`: the map `w = (u, t, ℓ(s))` of a trajectory, from its
-  punctured domain to `M × S¹ × Δⁿ`.
-* `SymplecticGeometry.Floer.Trajectory.punctureLoop`: the loop `t ↦ (γ_j(t), t, e_{v_j})` in
-  `M × S¹ × Δⁿ` over the puncture `j`, from the orbit of `γ j` and the vertex of its Hamiltonian.
-* `SymplecticGeometry.Floer.Trajectory.Iso`: the isomorphisms of trajectories, isomorphisms of
-  their domains as trees of spheres with two marks (`SymplecticGeometry.StableCurve.TreeCurve.Iso`,
-  Tau Ceti's `TauCeti.NodalGluing.AuxiliaryIso`) that intertwine their maps `w`. They are the
-  arrows of a `CategoryTheory.Groupoid` instance on the trajectories of type `(σ, p, q)`, whose
-  identities, composites and inverses act on the domains by those of the isomorphisms of domains
-  (`SymplecticGeometry.Floer.Trajectory.domainIso_id`,
-  `SymplecticGeometry.Floer.Trajectory.domainIso_comp` and
-  `SymplecticGeometry.Floer.Trajectory.domainIso_inv`).
-* `SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift`: the translation in `s` by which an
-  isomorphism of trajectories acts on a cylinder.
+* The groupoid of trajectories of type `(σ, p, q)`, the full subgroupoid of that of
+  pre-trajectories: its arrows are the isomorphisms `SymplecticGeometry.Floer.PreTrajectory.Iso`
+  of the underlying pre-trajectories (`SymplecticGeometry.Floer.Trajectory.hom_id_def`,
+  `SymplecticGeometry.Floer.Trajectory.hom_comp_def` and
+  `SymplecticGeometry.Floer.Trajectory.hom_inv_def`).
 * `SymplecticGeometry.Floer.Trajectory.normalizationMap`: the map `w` of a trajectory extended to
   the normalization of its domain by a value `y₀` at the points outside the punctured domain.
 * `SymplecticGeometry.Floer.Trajectory.IsStable`: stability of a trajectory, the finiteness of Tau
@@ -80,41 +67,19 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
 
 ## Main results
 
-* `SymplecticGeometry.Floer.Trajectory.startVertex_flowLine_zero`,
-  `SymplecticGeometry.Floer.Trajectory.startVertex_flowLine_succ` and
-  `SymplecticGeometry.Floer.Trajectory.endVertex_flowLine_last`: the flow lines of a trajectory
-  run from the vertex `n` to the vertex `0`, each starting where the one before ends.
-* `SymplecticGeometry.Floer.Trajectory.floerOperator_cylinderMap`,
-  `SymplecticGeometry.Floer.Trajectory.isPseudoholomorphic_sphereMap` and
-  `SymplecticGeometry.Floer.Trajectory.snd_snd_orbit_succ`: the Floer equation on the cylinders,
-  the holomorphic spheres, and the disc classes along the chain, through these maps.
+* `SymplecticGeometry.Floer.Trajectory.floerOperator_cylinderMap` and
+  `SymplecticGeometry.Floer.Trajectory.isPseudoholomorphic_sphereMap`: the Floer equation on the
+  cylinders and the holomorphic spheres, through the maps `PreTrajectory.cylinderMap` and
+  `PreTrajectory.sphereMap`.
   `SymplecticGeometry.Floer.Trajectory.isComplexLinearMap_perturbedMFDeriv_cylinderMap` writes
   the equation on a cylinder as complex linearity of the perturbed derivative.
-* `SymplecticGeometry.Floer.Trajectory.continuous_map`: the map `w` is continuous.
-* `SymplecticGeometry.Floer.Trajectory.mapClusterPt_map_cylinderPoint_atBot_iff` and
-  `SymplecticGeometry.Floer.Trajectory.mapClusterPt_map_cylinderPoint_atTop_iff`: for Hausdorff
-  `M`, the cluster points of `w` at the negative and positive ends of the cylinder `i` are the
-  points of the loops over the punctures `i` and `i + 1`. Along `atBot ×ˢ 𝓝 t` and
-  `atTop ×ˢ 𝓝 t` the map `w` converges to the point at `t` of these loops
-  (`SymplecticGeometry.Floer.Trajectory.tendsto_map_cylinderPoint_atBot` and
-  `SymplecticGeometry.Floer.Trajectory.tendsto_map_cylinderPoint_atTop`).
-* `SymplecticGeometry.Floer.Trajectory.Iso.puncturedHomeomorph_cylinderPoint`,
-  `SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift_vadd_flowLine` and
-  `SymplecticGeometry.Floer.Trajectory.Iso.cylinderMap_add_cylinderShift`: on each cylinder an
-  isomorphism of trajectories is a translation `(s, t) ↦ (s + a, t)`, without rotation in `t`
-  (`SymplecticGeometry.Floer.Trajectory.Iso.snd_cylinderCoord_cylinderScaling`), and it carries
-  the flow line and the map of the cylinder along. Identities, inverses and composites
-  translate by `0`, by the negative and by the sum
-  (`SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift_id`,
-  `SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift_inv` and
-  `SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift_comp`).
 * `SymplecticGeometry.Floer.Trajectory.isotropy_normalizationMap_eq` and
   `SymplecticGeometry.Floer.Trajectory.isStable_iff_finite_isotropy`: the isotropy group, and so
   stability, does not depend on the value at the punctures.
 * `SymplecticGeometry.Floer.Trajectory.isStable_iff_finite_aut`: a trajectory is stable exactly
   when it has finitely many automorphisms, the definition of stability in [Pardon2016],
   Definition 10.2.2.
-* `SymplecticGeometry.Floer.Trajectory.Iso.isStable_iff`: stability is invariant under
+* `SymplecticGeometry.Floer.Trajectory.isStable_iff_of_hom`: stability is invariant under
   isomorphism.
 * `SymplecticGeometry.Floer.trajectoryModuli.mk_eq_mk_iff`: two stable trajectories have the same
   class exactly when they are isomorphic.
@@ -444,19 +409,13 @@ theorem isStable_iff_finite_aut : x.IsStable ↔ Finite (Aut x) := by
     (x.map ⟨_, x.domain.mk_coe_mem_punctured (x.domain.cylinders 0) one_ne_zero⟩)]
   exact (x.autMulEquivIsotropy _).toEquiv.finite_iff.symm
 
-namespace Iso
-
-variable {x} {y : Trajectory σ p q}
-
 /-- **Stability is invariant under isomorphism.** -/
-theorem isStable_iff (e : x ⟶ y) : x.IsStable ↔ y.IsStable := by
+theorem isStable_iff_of_hom {y : Trajectory σ p q} (e : x ⟶ y) : x.IsStable ↔ y.IsStable := by
   rw [isStable_iff_finite_aut, isStable_iff_finite_aut, (asIso e).finite_aut_iff]
-
-end Iso
 
 /-- A trajectory isomorphic to a stable one is stable. -/
 theorem IsStable.of_iso {y : Trajectory σ p q} (hx : x.IsStable) (e : x ⟶ y) : y.IsStable :=
-  (Iso.isStable_iff e).1 hx
+  (x.isStable_iff_of_hom e).1 hx
 
 /-! #### Trivial components -/
 

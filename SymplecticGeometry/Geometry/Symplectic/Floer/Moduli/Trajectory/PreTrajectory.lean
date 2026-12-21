@@ -10,12 +10,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Orbit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Iso
-public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
-public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
-import SymplecticGeometry.Dynamics.Flow.Translation
 import SymplecticGeometry.Topology.MapClusterPt
 import TauCeti.Algebra.Order.Floor.Ring
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 
 /-!
 # Pre-trajectories
@@ -305,12 +301,12 @@ theorem snd_snd_orbit_succ (i : Fin (x.domain.length + 1)) : (x.orbit i.succ).2.
   rw [attachedSphereClass_def]
   exact x.discClass_succ i
 
-/-! #### The map `w` of a trajectory -/
+/-! #### The map `w` of a pre-trajectory -/
 
-/-- **The map `w = (u, t, ℓ(s))` of a trajectory**, from the punctured domain to
+/-- **The map `w = (u, t, ℓ(s))` of a pre-trajectory**, from the punctured domain to
 `M × S¹ × Δⁿ`: its first component is `u`, its second the coordinate `t` of
-`TrajectoryDomain.cylinderCoord`, and its third the flow lines `ℓ i` of the trajectory, as curves
-in `orderPolytope (Fin n)` (`SimplexFlowLine.curve`), read along the cylinders
+`TrajectoryDomain.cylinderCoord`, and its third the flow lines `ℓ i` of the pre-trajectory, as
+curves in `orderPolytope (Fin n)` (`SimplexFlowLine.curve`), read along the cylinders
 (`TrajectoryDomain.alongCylinders`). On the cylinder `i` it is `(u, t, ℓ i s)` in the
 coordinates `(s, t)` (`map_cylinderPoint`); on a tree of spheres, `s` and `t` are those of its
 point of attachment (`map_spherePoint`). It is continuous (`continuous_map`). -/
@@ -379,7 +375,7 @@ theorem map_spherePoint {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) (
   rw [map_apply, TrajectoryDomain.cylinderCoord_spherePoint,
     TrajectoryDomain.alongCylinders_spherePoint]
 
-/-- The map `w` of a trajectory is continuous on the punctured domain. -/
+/-- The map `w` of a pre-trajectory is continuous on the punctured domain. -/
 @[fun_prop]
 theorem continuous_map : Continuous x.map := by
   rw [map_def]
@@ -511,12 +507,12 @@ theorem mapClusterPt_map_cylinderPoint_atTop_iff [T2Space M] (i : Fin (x.domain.
       y ∈ range (x.punctureLoop i.succ) :=
   x.mapClusterPt_map_cylinderPoint_iff i _ (x.tendsto_map_cylinderPoint_atTop i) y
 
-/-! #### Isomorphisms of trajectories -/
+/-! #### Isomorphisms of pre-trajectories -/
 
-/-- **An isomorphism of Floer trajectories** `x ⟶ y`, an arrow of the groupoid of trajectories: an
+/-- **An isomorphism of pre-trajectories** `x ⟶ y`, an arrow of the groupoid of pre-trajectories: an
 isomorphism `ι` of their domains, as trees of spheres with the marks `x⁻` and `x⁺` (so `ι` carries
 `x⁻` to `x⁻` and `x⁺` to `x⁺`), such that `w_y ∘ ι = w_x` on the punctured domain, for the maps
-`w = (u, t, ℓ(s))` of the two trajectories (`PreTrajectory.map`). On the punctured domains, `ι`
+`w = (u, t, ℓ(s))` of the two pre-trajectories (`PreTrajectory.map`). On the punctured domains, `ι`
 acts by the restriction of the homeomorphism of glued curves that it induces
 (`TrajectoryDomain.puncturedHomeomorph`). The isomorphism of domains
 is a `StableCurve.TreeCurve.Iso`, that is Tau Ceti's `NodalGluing.AuxiliaryIso` with no auxiliary
@@ -526,7 +522,7 @@ marks: the notion of isomorphism of *Stable curves*, and the one of Tau Ceti's i
 structure Iso (x y : PreTrajectory σ p q) : Type where
   /-- The isomorphism of the domains. -/
   domainIso : x.domain.toTreeCurve.Iso y.domain.toTreeCurve
-  /-- The isomorphism intertwines the maps `w` of the two trajectories. -/
+  /-- The isomorphism intertwines the maps `w` of the two pre-trajectories. -/
   map_puncturedHomeomorph :
     ∀ z, y.map (TrajectoryDomain.puncturedHomeomorph domainIso z) = x.map z
 
@@ -536,7 +532,7 @@ namespace Iso
 
 variable {x} {y z : PreTrajectory σ p q}
 
-/-- An isomorphism of trajectories intertwines their maps `u`. -/
+/-- An isomorphism of pre-trajectories intertwines their maps `u`. -/
 @[simp]
 theorem u_puncturedHomeomorph (e : x.Iso y) (w : x.domain.punctured) :
     y.u (TrajectoryDomain.puncturedHomeomorph e.domainIso w) = x.u w := by
@@ -548,9 +544,9 @@ section Groupoid
 
 variable {x} {y z : PreTrajectory σ p q}
 
-/-- **The groupoid of Floer trajectories** of type `(σ, p, q)`: its arrows `x ⟶ y` are the
-isomorphisms of trajectories `PreTrajectory.Iso x y`. The identities, composites and inverses act on
-the domains by the identities, composites and inverses of the isomorphisms of domains
+/-- **The groupoid of pre-trajectories** of type `(σ, p, q)`: its arrows `x ⟶ y` are the
+isomorphisms of pre-trajectories `PreTrajectory.Iso x y`. The identities, composites and inverses
+act on the domains by the identities, composites and inverses of the isomorphisms of domains
 (`domainIso_id`, `domainIso_comp`, `domainIso_inv`). -/
 instance : Groupoid.{0} (PreTrajectory σ p q) where
   Hom := Iso
@@ -563,24 +559,24 @@ instance : Groupoid.{0} (PreTrajectory σ p q) where
   inv_comp _ := Iso.ext (by simp)
   comp_inv _ := Iso.ext (by simp)
 
-/-- Two arrows of trajectories are equal when they act in the same way on the domains. -/
+/-- Two arrows of pre-trajectories are equal when they act in the same way on the domains. -/
 @[ext]
 theorem hom_ext {e e' : x ⟶ y} (h : Iso.domainIso e = Iso.domainIso e') : e = e' :=
   Iso.ext h
 
 variable (x) in
-/-- The identity of a trajectory acts on its domain by the identity. -/
+/-- The identity of a pre-trajectory acts on its domain by the identity. -/
 @[simp]
 theorem domainIso_id : Iso.domainIso (𝟙 x) = NodalGluing.AuxiliaryIso.refl _ _ _ :=
   (rfl)
 
-/-- A composite of arrows of trajectories acts on the domains by the composite. -/
+/-- A composite of arrows of pre-trajectories acts on the domains by the composite. -/
 @[simp]
 theorem domainIso_comp (e : x ⟶ y) (e' : y ⟶ z) :
     Iso.domainIso (e ≫ e') = (Iso.domainIso e).trans (Iso.domainIso e') :=
   (rfl)
 
-/-- The inverse of an arrow of trajectories acts on the domains by the inverse. -/
+/-- The inverse of an arrow of pre-trajectories acts on the domains by the inverse. -/
 @[simp]
 theorem domainIso_inv (e : x ⟶ y) : Iso.domainIso (inv e) = (Iso.domainIso e).symm := by
   rw [← Groupoid.inv_eq_inv]
@@ -595,10 +591,10 @@ variable {x} {y z : PreTrajectory σ p q}
 
 /-! #### On a cylinder, an isomorphism is a translation in `s` -/
 
-/-- **An isomorphism of trajectories does not rotate the cylinders**: the second cylindrical
+/-- **An isomorphism of pre-trajectories does not rotate the cylinders**: the second cylindrical
 coordinate `arg a / (2π)` of the unit `a = TrajectoryDomain.cylinderScaling e.domainIso i` by which
 it dilates the `i`-th cylinder is `0` in `ℝ / ℤ`. The isomorphism of domains alone may rotate a
-cylinder; an isomorphism of trajectories also preserves the coordinate `t`, the second component
+cylinder; an isomorphism of pre-trajectories also preserves the coordinate `t`, the second component
 of the maps `w`. -/
 theorem snd_cylinderCoord_cylinderScaling (e : x ⟶ y) (i : Fin (x.domain.length + 1)) :
     (Complex.cylinderCoord (TrajectoryDomain.cylinderScaling e.domainIso i : ℂ)).2 = 0 := by
@@ -611,7 +607,7 @@ theorem snd_cylinderCoord_cylinderScaling (e : x ⟶ y) (i : Fin (x.domain.lengt
     TrajectoryDomain.attachedIndex_cylinders] at h
   simpa using h
 
-/-- **The translation in `s`** by which an isomorphism of trajectories acts on the `i`-th
+/-- **The translation in `s`** by which an isomorphism of pre-trajectories acts on the `i`-th
 cylinder: the first cylindrical coordinate `log ‖a‖ / (2π)` of the unit `a` by which it dilates
 that cylinder (`TrajectoryDomain.cylinderScaling`). In the coordinates `(s, t)` the isomorphism is
 `(s, t) ↦ (s + cylinderShift e i, t)` (`puncturedHomeomorph_cylinderPoint`). -/
@@ -623,14 +619,14 @@ theorem cylinderShift_def (e : x ⟶ y) (i : Fin (x.domain.length + 1)) :
       (Complex.cylinderCoord (TrajectoryDomain.cylinderScaling e.domainIso i : ℂ)).1 :=
   (rfl)
 
-/-- The cylindrical coordinates of the unit by which an isomorphism of trajectories dilates the
+/-- The cylindrical coordinates of the unit by which an isomorphism of pre-trajectories dilates the
 `i`-th cylinder are `(cylinderShift e i, 0)`. -/
 theorem cylinderCoord_cylinderScaling (e : x ⟶ y) (i : Fin (x.domain.length + 1)) :
     Complex.cylinderCoord (TrajectoryDomain.cylinderScaling e.domainIso i : ℂ) =
       (e.cylinderShift i, 0) :=
   Prod.ext (e.cylinderShift_def i).symm (e.snd_cylinderCoord_cylinderScaling i)
 
-/-- **On a cylinder, an isomorphism of trajectories is a translation in `s`.** It carries the
+/-- **On a cylinder, an isomorphism of pre-trajectories is a translation in `s`.** It carries the
 point with coordinates `z = (s, t)` of the `i`-th cylinder of `x` to the point with coordinates
 `(s + cylinderShift e i, t)` of the `i`-th cylinder of `y`. -/
 theorem puncturedHomeomorph_cylinderPoint (e : x ⟶ y) (i : Fin (x.domain.length + 1))
@@ -646,8 +642,8 @@ theorem puncturedHomeomorph_cylinderPoint (e : x ⟶ y) (i : Fin (x.domain.lengt
   rw [TrajectoryDomain.puncturedHomeomorph_cylinderPoint, TrajectoryDomain.coe_cylinderPoint, ha,
     ← Complex.cylinderExp_add, Prod.mk_add_mk, zero_add, add_comm (e.cylinderShift i)]
 
-/-- The translation in `s` by which an isomorphism of trajectories acts on the `i`-th cylinder is
-the first coordinate of the image of the point with coordinates `(0, 0)` of that cylinder. -/
+/-- The translation in `s` by which an isomorphism of pre-trajectories acts on the `i`-th cylinder
+is the first coordinate of the image of the point with coordinates `(0, 0)` of that cylinder. -/
 theorem cylinderShift_eq_fst_cylinderCoord (e : x ⟶ y)
     (i : Fin (x.domain.length + 1)) :
     e.cylinderShift i = (y.domain.cylinderCoord
@@ -655,12 +651,12 @@ theorem cylinderShift_eq_fst_cylinderCoord (e : x ⟶ y)
   rw [puncturedHomeomorph_cylinderPoint, TrajectoryDomain.cylinderCoord_cylinderPoint, zero_add]
 
 variable (x) in
-/-- The identity of a trajectory translates each cylinder by `0`. -/
+/-- The identity of a pre-trajectory translates each cylinder by `0`. -/
 @[simp]
 theorem cylinderShift_id (i : Fin (x.domain.length + 1)) : cylinderShift (𝟙 x) i = 0 := by
   simp [cylinderShift_def, Complex.cylinderCoord_fst]
 
-/-- A composite of isomorphisms of trajectories translates the `i`-th cylinder by the sum of the
+/-- A composite of isomorphisms of pre-trajectories translates the `i`-th cylinder by the sum of the
 translations of the two isomorphisms, the second one at the image of that cylinder. -/
 @[simp]
 theorem cylinderShift_comp (e : x ⟶ y) (e' : y ⟶ z) (i : Fin (x.domain.length + 1)) :
@@ -669,7 +665,7 @@ theorem cylinderShift_comp (e : x ⟶ y) (e' : y ⟶ z) (i : Fin (x.domain.lengt
         (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i) := by
   simp [cylinderShift_def, Complex.cylinderCoord_mul]
 
-/-- The inverse of an isomorphism of trajectories translates the `j`-th cylinder of `y` by the
+/-- The inverse of an isomorphism of pre-trajectories translates the `j`-th cylinder of `y` by the
 negative of the translation of the isomorphism on the cylinder of `x` that it comes from. -/
 @[simp]
 theorem cylinderShift_inv (e : x ⟶ y) (j : Fin (y.domain.length + 1)) :
@@ -679,7 +675,7 @@ theorem cylinderShift_inv (e : x ⟶ y) (j : Fin (y.domain.length + 1)) :
   rw [IsIso.inv_hom_id, cylinderShift_id] at h
   linarith
 
-/-- **An isomorphism of trajectories carries the flow lines along the translation in `s`**: the
+/-- **An isomorphism of pre-trajectories carries the flow lines along the translation in `s`**: the
 flow line of the `i`-th cylinder of `y`, translated by `cylinderShift e i`, is that of `x`. -/
 @[simp]
 theorem cylinderShift_vadd_flowLine (e : x ⟶ y) (i : Fin (x.domain.length + 1)) :
@@ -692,7 +688,7 @@ theorem cylinderShift_vadd_flowLine (e : x ⟶ y) (i : Fin (x.domain.length + 1)
   rw [SimplexFlowLine.vadd_apply, ← SimplexFlowLine.coe_curve_apply,
     ← SimplexFlowLine.coe_curve_apply, h]
 
-/-- **An isomorphism of trajectories carries the maps of the cylinders along the translation in
+/-- **An isomorphism of pre-trajectories carries the maps of the cylinders along the translation in
 `s`**: the map of the `i`-th cylinder of `y` at `(s + cylinderShift e i, t)` is the map of the
 `i`-th cylinder of `x` at `(s, t)`. -/
 @[simp]
