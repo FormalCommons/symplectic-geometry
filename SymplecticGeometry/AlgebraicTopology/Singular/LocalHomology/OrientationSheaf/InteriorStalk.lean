@@ -21,6 +21,13 @@ excision along the open set `M° ⊆ M` (`TauCeti.localHomologyIsoOfIsOpenEmbedd
 `SymplecticGeometry.germ_orientationSheafStalkIsoOfMemInterior_hom` says what it does to the germ
 at `x` of a section over an open `U ∋ x`.
 
+When `M` is charted on a half-space `{x : E | 0 ≤ f x}`, the stalk at `x ∈ M°` of the orientation
+sheaf relative to the boundary is `Hₙ(M, M ∖ {x}; k)` too
+(`SymplecticGeometry.orientationRelBoundarySheafStalkIso`), and
+`SymplecticGeometry.orientationSheafRelBoundaryStalkIso` composes the two isomorphisms, so that
+it compares the stalks of the two sheaves through the excision map
+`Hₙ(M°, M° ∖ {x}; k) → Hₙ(M, M ∖ {x}; k)`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -66,6 +73,22 @@ theorem orientationSheafStalkIsoOfMemInterior_hom (x : I.interior M) :
   rw [orientationSheafStalkIsoOfMemInterior, Iso.trans_hom,
     localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal]
 
+/-- `orientationSheafStalkIsoOfMemInterior_hom` in a degree `d` equal to `dim E`: the forward
+map of `orientationSheafStalkIsoOfMemInterior`, followed by the identification of degree `dim E`
+with `d`, is that of `orientationSheafInteriorStalkIso`, followed by the identification of degrees
+and the map of local homology in degree `d` induced by the inclusion `M° → M`. -/
+theorem orientationSheafStalkIsoOfMemInterior_hom_comp_eqToHom (x : I.interior M) {d : ℕ}
+    (h : finrank ℝ E = d) :
+    (orientationSheafStalkIsoOfMemInterior k M I x).hom ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set M)) h) =
+      (orientationSheafInteriorStalkIso k M I x).hom ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x} : Set (I.interior M))) h) ≫
+        localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
+          (S := {x}) (T := {x.val}) (Subtype.val_injective.preimage_singleton x).subset d := by
+  subst h
+  simp only [eqToHom_refl, Category.comp_id, Category.id_comp,
+    orientationSheafStalkIsoOfMemInterior_hom]
+
 /-- **`orientationSheafStalkIsoOfMemInterior` on germs.** For a section `s` of the orientation
 sheaf of `M` over an open `U` containing the interior point `x`, the image of its germ at `x` in
 `Hₙ(M, M ∖ {x}; k)` is the image, under the map of local homology induced by the inclusion
@@ -89,6 +112,53 @@ theorem germ_orientationSheafStalkIsoOfMemInterior_hom (x : I.interior M) (U : O
   -- `rw [Category.assoc]` fails here: the K-sheaf restriction and the `eqToHom`s meet only up to
   -- unfolding the pushforward presheaf, which the motive of `rw` does not do
   exact (Category.assoc _ _ _).trans (congrArg _ (Category.assoc _ _ _))
+
+section RelBoundary
+
+variable {f : StrongDual ℝ E} [ChartedSpace {x : E | 0 ≤ f x} M]
+  (I : ModelWithCorners ℝ E {x : E | 0 ≤ f x})
+
+/-- At a point `x` of the interior `M°` of `M`, the stalks of the orientation sheaf of `M` and of
+the orientation sheaf relative to the boundary are isomorphic: both are `Hₙ(M, M ∖ {x}; k)`, by
+`orientationSheafStalkIsoOfMemInterior` and `orientationRelBoundarySheafStalkIso`. -/
+def orientationSheafRelBoundaryStalkIso (hf : f ≠ 0) (x : I.interior M) :
+    (orientationSheaf k M I).presheaf.stalk x.val ≅
+      (orientationRelBoundarySheaf k M hf).presheaf.stalk x.val :=
+  orientationSheafStalkIsoOfMemInterior k M I x ≪≫
+    (orientationRelBoundarySheafStalkIso k M hf x.val).symm
+
+/-- The isomorphism `orientationSheafRelBoundaryStalkIso` is
+`orientationSheafStalkIsoOfMemInterior` followed by the inverse of
+`orientationRelBoundarySheafStalkIso`. -/
+theorem orientationSheafRelBoundaryStalkIso_def (hf : f ≠ 0) (x : I.interior M) :
+    orientationSheafRelBoundaryStalkIso k M I hf x =
+      orientationSheafStalkIsoOfMemInterior k M I x ≪≫
+        (orientationRelBoundarySheafStalkIso k M hf x.val).symm :=
+  (rfl)
+
+/-- The forward map of `orientationSheafRelBoundaryStalkIso` is the map of local homology at `x`
+that the inclusion of the interior induces, read through the two stalk isomorphisms. -/
+theorem orientationSheafRelBoundaryStalkIso_hom (hf : f ≠ 0) (x : I.interior M) :
+    (orientationSheafRelBoundaryStalkIso k M I hf x).hom =
+      (orientationSheafInteriorStalkIso k M I x).hom ≫
+        localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
+          (S := {x}) (T := {x.val}) (Subtype.val_injective.preimage_singleton x).subset
+          (finrank ℝ E) ≫
+        (orientationRelBoundarySheafStalkIso k M hf x.val).inv := by
+  rw [orientationSheafRelBoundaryStalkIso_def, Iso.trans_hom,
+    orientationSheafStalkIsoOfMemInterior_hom, Iso.symm_hom, Category.assoc]
+
+/-- `orientationSheafRelBoundaryStalkIso` followed by `orientationRelBoundarySheafStalkIso` is
+`orientationSheafStalkIsoOfMemInterior`. -/
+@[reassoc (attr := simp)]
+theorem orientationSheafRelBoundaryStalkIso_hom_comp (hf : f ≠ 0) (x : I.interior M) :
+    (orientationSheafRelBoundaryStalkIso k M I hf x).hom ≫
+        (orientationRelBoundarySheafStalkIso k M hf x.val).hom =
+      (orientationSheafStalkIsoOfMemInterior k M I x).hom := by
+  rw [orientationSheafRelBoundaryStalkIso_def, Iso.trans_hom, Iso.symm_hom, Category.assoc,
+    Iso.inv_hom_id, Category.comp_id]
+
+end RelBoundary
 
 end SymplecticGeometry
 
