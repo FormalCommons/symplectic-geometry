@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Algebra.Category.ModuleCat.ULift
+public import TauCeti.Algebra.Category.ModuleCat.SpanSingleton
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.ChangeOfValues
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralChains
 public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
@@ -19,14 +19,14 @@ Tau Ceti's integral classes, such as `TauCeti.complexEulerClass`, live in
 over a commutative ring `K`, such as the target `Hⁿ(X; ℝ)` of the de Rham homomorphism
 `TauCeti.deRhamHom`, is computed from chains over `K`. For a space `X : TopCat.{w}` and a
 commutative ring `K : Type w`, the map `TopCat.singularCohomologyIntCast K` joins the two: it
-changes the values along the cast `ModuleCat.uliftIntCastHom K : ULift ℤ → K`
-(`TopCat.singularCohomologyValueMap`), and then reads the class, computed from integral chains
-with values in `K`, as a class of `Hⁿ(X; K)` through the inverse of
-`TopCat.singularCohomologyIntChainsIso K`. As that comparison is an isomorphism of abelian
-groups, the map is `ℤ`-linear, with target `Hⁿ(X; K)` read as an abelian group. Its additive
-form `TopCat.singularCohomologyIntCastAddMonoidHom K` has `Hⁿ(X; K)` itself as codomain, so that
-its values add to other classes over `K` with `+`. At `K = ℝ` it is the real image of an integral
-class.
+changes the values along Tau Ceti's `TauCeti.uliftIntHom (1 : K) : ULift ℤ → K`, which sends
+`m` to `m.down • 1`, the cast of `m.down` (`TopCat.singularCohomologyValueMap`), and then reads
+the class, computed from integral chains with values in `K`, as a class of `Hⁿ(X; K)` through
+the inverse of `TopCat.singularCohomologyIntChainsIso K`. As that comparison is an isomorphism
+of abelian groups, the map is `ℤ`-linear, with target `Hⁿ(X; K)` read as an abelian group. Its
+additive form `TopCat.singularCohomologyIntCastAddMonoidHom K` has `Hⁿ(X; K)` itself as
+codomain, so that its values add to other classes over `K` with `+`. At `K = ℝ` it is the real
+image of an integral class.
 
 ## Main definitions
 
@@ -77,7 +77,7 @@ def singularCohomologyIntCast :
       (ModuleCat.restrictScalars.{w} (algebraMap ℤ K)).obj
         (X.singularCohomology (ModuleCat.of K K) K (ModuleCat.of K K) n) :=
   X.singularCohomologyValueMap (R := ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ
-      (ModuleCat.uliftIntCastHom K) n ≫
+      (TauCeti.uliftIntHom (N := ModuleCat.of ℤ K) 1) n ≫
     (X.singularCohomologyIntChainsIso K n).inv
 
 /-- The image over `K` is the change of values along `ℤ → K` followed by the inverse comparison
@@ -85,7 +85,7 @@ of cohomology computed from integral chains with cohomology over `K`. -/
 theorem singularCohomologyIntCast_def :
     X.singularCohomologyIntCast K n =
       X.singularCohomologyValueMap (R := ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ
-          (ModuleCat.uliftIntCastHom K) n ≫
+          (TauCeti.uliftIntHom (N := ModuleCat.of ℤ K) 1) n ≫
         (X.singularCohomologyIntChainsIso K n).inv :=
   (rfl)
 
@@ -95,7 +95,7 @@ theorem singularCohomologyIntCast_def :
 theorem singularCohomologyIntCast_comp_singularCohomologyIntChainsIso_hom :
     X.singularCohomologyIntCast K n ≫ (X.singularCohomologyIntChainsIso K n).hom =
       X.singularCohomologyValueMap (R := ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ
-        (ModuleCat.uliftIntCastHom K) n := by
+        (TauCeti.uliftIntHom (N := ModuleCat.of ℤ K) 1) n := by
   rw [singularCohomologyIntCast_def, Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
 /-- **The image over `K` under the Kronecker pairing.** Read through integral chains, the image
@@ -105,7 +105,7 @@ theorem singularKronecker_singularCohomologyIntCast
     (x : X.singularCohomology (ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ (ModuleCat.of ℤ (ULift.{w} ℤ)) n) :
     X.singularKronecker ℤ n ((X.singularCohomologyIntChainsIso K n).hom
         (X.singularCohomologyIntCast K n x)) =
-      X.singularKronecker ℤ n x ≫ ModuleCat.uliftIntCastHom K := by
+      X.singularKronecker ℤ n x ≫ TauCeti.uliftIntHom (N := ModuleCat.of ℤ K) 1 := by
   simp [singularKronecker_coefficient_naturality]
 
 variable {X} in
@@ -171,7 +171,7 @@ theorem evalFundamentalClass_singularCohomologyIntCast (f : C(N, X))
           ((TopCat.of X).singularCohomologyIntCast K n c)) =
       ((o.evalFundamentalClass hn (ModuleCat.of ℤ (ULift.{0} ℤ)) f c).down : K) := by
   rw [TopCat.singularCohomologyIntCast_comp_singularCohomologyIntChainsIso_hom_apply,
-    evalFundamentalClass_singularCohomologyValueMap, ModuleCat.uliftIntCastHom_apply]
+    evalFundamentalClass_singularCohomologyValueMap, TauCeti.uliftIntHom_apply, zsmul_one]
 
 /-- **A class with nonzero evaluation has nonzero image**: over a ring `K` of characteristic
 zero, if an integral class `c ∈ Hⁿ(X; ULift ℤ)` evaluates to a nonzero integer on `f_*[N]`, for
