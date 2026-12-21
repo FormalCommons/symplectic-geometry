@@ -180,6 +180,18 @@ theorem mapsTo_preimage_fst_compl_union_preimage_snd_compl {X Y : Type w} [Topol
   · exact hz h.1
   · exact hz h.2
 
+/-- The isomorphism `TopCat.of X ⊗ TopCat.of Y ≅ TopCat.of (X × Y)` carries
+`(X ∖ S) × Y ∪ X × (Y ∖ T)` into the complement of `S × T`. -/
+theorem mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod {X Y : Type w}
+    [TopologicalSpace X] [TopologicalSpace Y] (S : Set X) (T : Set Y) :
+    Set.MapsTo (tensorObjIsoProd X Y).hom
+      (fst (TopCat.of X) (TopCat.of Y) ⁻¹' (Sᶜ : Set (TopCat.of X)) ∪
+        snd (TopCat.of X) (TopCat.of Y) ⁻¹' (Tᶜ : Set (TopCat.of Y)))
+      ((S ×ˢ T)ᶜ : Set (TopCat.of (X × Y))) := by
+  rintro p (hz | hz) h <;> simp only [Set.mem_prod, tensorObjIsoProd_hom_apply] at h
+  · exact hz h.1
+  · exact hz h.2
+
 /-- The inverse of `TopCat.tensorObjIsoProd X Y` carries the complement of `(x, y)` into
 `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})`: the converse of
 `TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl`. -/
