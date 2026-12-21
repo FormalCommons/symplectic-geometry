@@ -78,11 +78,9 @@ sends `x.e` to `(γ • x).e` (`ThickenedMap.smul_e`). -/
 theorem frozenPerturbation_eq_smul_comp (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) :
     x.frozenPerturbation = (γ • x).frozenPerturbation.comp
       (ContinuousLinearMap.piMap fun α ↦ LinearMap.toContinuousLinearMap (α.val.ρ (γ α))) := by
-  ext u z : 3
-  rw [smul_frozenPerturbation, Perturbation.toFun_comp, Perturbation.toFun_comp,
-    ContinuousLinearMap.comp_assoc]
-  refine (ContinuousLinearMap.comp_id _).symm.trans (congrArg _ ?_)
-  refine ContinuousLinearMap.ext fun e ↦ funext fun α ↦ ?_
+  rw [smul_frozenPerturbation, Perturbation.comp_comp]
+  convert (Perturbation.comp_id _).symm
+  ext e α
   simp
 
 end ThickenedMap
