@@ -9,7 +9,11 @@ public import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Chart
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CauchyRiemann
+import TauCeti.Geometry.Manifold.ExtChartAt.Comp
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.CoordChange
+import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Pullback
+import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Tangent
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!
@@ -41,8 +45,10 @@ vanishes only where `f` is pseudoholomorphic, and at a solution of the inhomogen
 with `ν ≠ 0` this term is needed. For `ν = 0`, at a point where `f` is pseudoholomorphic, the
 operator is Tau Ceti's `TauCeti.linearizedCauchyRiemannOperator`
 (`inhomogeneousLinearizedCauchyRiemannOperator_zero_eq_linearizedCauchyRiemannOperator`).
-Away from solutions its value depends on the charts. Where `∂bar_J f + ν(·, f)` vanishes on all
-of `S`, the operator is a real Cauchy–Riemann operator
+Away from solutions its value depends on the charts; at a point where `∂bar_J f + ν(·, f)`
+vanishes it does not, for sections differentiable at that point
+(`inhomogeneousCauchyRiemannDeriv_writtenInExtChartAt_eq_tangentCoordChange_comp`). Where
+`∂bar_J f + ν(·, f)` vanishes on all of `S`, the operator is a real Cauchy–Riemann operator
 (`isRealCauchyRiemannOperator_inhomogeneousLinearizedCauchyRiemannOperator`): at such a point the
 complex linear parts of the term with `dJ(ξ)` and of the derivative of `ν(x, ·)` cancel.
 
@@ -72,6 +78,12 @@ complex linear parts of the term with `dJ(ξ)` and of the derivative of `ν(x, �
 * `SymplecticGeometry.isRealCauchyRiemannOperator_inhomogeneousLinearizedCauchyRiemannOperator`:
   where `∂bar_J f + ν(·, f)` vanishes on all of `S`, the operator is a real Cauchy–Riemann
   operator.
+* `inhomogeneousCauchyRiemannDeriv_writtenInExtChartAt_eq_tangentCoordChange_comp`: at a
+  point where `∂bar_J f + ν(·, f)` vanishes, and for a section differentiable there, the chart
+  formula in the charts at `x` and `f x` is the one in the charts at any `b` and `f b` around
+  them, transported by the tangent coordinate changes;
+  `SymplecticGeometry.inCoordinates_inhomogeneousManifoldCauchyRiemannLinearization` reads the
+  linearization in the trivializations at `b` in this way.
 
 The definitions and most proofs adapt those of Tau Ceti's linearized Cauchy–Riemann operator, with
 `normalizedCauchyRiemannDeriv` in place of Tau Ceti's coordinate linearization and the term of `ν`
@@ -99,7 +111,18 @@ added:
   `TauCeti.isComplexAntilinear_normalizedManifoldCauchyRiemannLinearization`, and the reading of
   the equation in charts
   (`inv_two_smul_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart_eq_zero`) takes from
-  it the reading of the coordinate Cauchy–Riemann operator at a pseudoholomorphic point.
+  it the reading of the coordinate Cauchy–Riemann operator at a pseudoholomorphic point;
+* `inhomogeneousCauchyRiemannDeriv_writtenInExtChartAt_eq_tangentCoordChange_comp` and
+  `inCoordinates_inhomogeneousManifoldCauchyRiemannLinearization` adapt
+  `TauCeti.normalizedCauchyRiemannLinearization_writtenInExtChartAt_eq_tangentCoordChange_comp`
+  and `TauCeti.inCoordinates_normalizedManifoldCauchyRiemannLinearization`, with the chain rules
+  `inhomogeneousCauchyRiemannDeriv_comp` and `inhomogeneousCauchyRiemannDeriv_comp_right` in
+  place of Tau Ceti's
+  `TauCeti.normalizedCauchyRiemannLinearization_comp_of_cauchyRiemannOperator_eq_zero`
+  and `TauCeti.normalizedCauchyRiemannLinearization_comp_right`, the changes of chart of
+  `inhomogeneousTermInChart` for those of `ν`, and the equation read in the charts at `b` and
+  `f b` (`inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart_eq_zero`) in place of
+  pseudoholomorphy.
 
 ## References
 
@@ -385,6 +408,212 @@ theorem isComplexAntilinear_inhomogeneousManifoldCauchyRiemannLinearization (hn 
       inhomogeneousManifoldCauchyRiemannLinearization_apply]
     exact h
   exact isComplexAntilinear_of_apply key
+
+/-- The value of the linearization at `v` is that of `inhomogeneousCauchyRiemannDeriv` of the
+chart representative of `f` in the charts at `x` and `f x`, for `J` and `ν` read in these charts,
+in the direction of the coordinate reading of the section, read in the fibre of `f *ᵖ TM` at `x`,
+which is `E`. -/
+theorem inhomogeneousManifoldCauchyRiemannLinearization_apply_eq_inhomogeneousCauchyRiemannDeriv
+    (ν : Term) (ξ : ∀ y : S, V y) (x : S) (v : ℂ) :
+    inhomogeneousManifoldCauchyRiemannLinearization f J ν ξ x v =
+      (inhomogeneousCauchyRiemannDeriv j (J.inChart (f x)) (inhomogeneousTermInChart J ν x (f x))
+          (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
+          (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm)
+          (extChartAt 𝓘(ℝ, ℂ) x x) v : V x) := by
+  rw [inhomogeneousManifoldCauchyRiemannLinearization_apply, inhomogeneousCauchyRiemannDeriv_def,
+    writtenInExtChartAt_apply_extChartAt (mem_extChartAt_source x), Function.comp_apply,
+    extChartAt_to_inv]
+
+/-- **Independence of the charts at a solution.** Let `ν` be at least `C¹`, let
+`∂bar_J f + ν(·, f)` vanish at `x`, and let the section `ξ` of `f *ᵖ TM` be differentiable at
+`x`. For `b : S` with `x` in the chart source at `b` and `f x` in the chart source at `f b`, the
+chart formula of the linearization in the charts at `x` and `f x` is the chart formula in the
+charts at `b` and `f b`, evaluated at the chart image of `x`, with the source tangent coordinates
+changed from the chart at `x` to the chart at `b` and the target ones from the chart at `f b` to
+the chart at `f x`. -/
+theorem inhomogeneousCauchyRiemannDeriv_writtenInExtChartAt_eq_tangentCoordChange_comp
+    (hn : 1 ≤ n) (ν : Term) {ξ : ∀ y : S, V y} {b x : S}
+    (hξ : MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, E))
+      (fun y ↦ TotalSpace.mk' E (E := V) y (ξ y)) x)
+    (hfx : cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x +
+      ν.val.tangentHom (x, f x) = 0)
+    (hb : x ∈ (extChartAt 𝓘(ℝ, ℂ) b).source) (hfb : f x ∈ (extChartAt I (f b)).source) :
+    inhomogeneousCauchyRiemannDeriv j (J.inChart (f x)) (inhomogeneousTermInChart J ν x (f x))
+        (writtenInExtChartAt 𝓘(ℝ, ℂ) I x f)
+        (Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm)
+        (extChartAt 𝓘(ℝ, ℂ) x x) =
+      tangentCoordChange I (f b) (f x) (f x) ∘L
+        inhomogeneousCauchyRiemannDeriv j (J.inChart (f b))
+          (inhomogeneousTermInChart J ν b (f b)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f)
+          (Manifold.sectionCoord ℝ (F := E) f ξ (f b) ∘ (extChartAt 𝓘(ℝ, ℂ) b).symm)
+          (extChartAt 𝓘(ℝ, ℂ) b x) ∘L
+        tangentCoordChange 𝓘(ℝ, ℂ) x b x := by
+  let a := extChartAt 𝓘(ℝ, ℂ) x x
+  let c := extChartAt 𝓘(ℝ, ℂ) b x
+  let Ψ := extChartAt 𝓘(ℝ, ℂ) b ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm
+  let Φ := extChartAt I (f x) ∘ (extChartAt I (f b)).symm
+  let w := writtenInExtChartAt 𝓘(ℝ, ℂ) I b f
+  let η := Manifold.sectionCoord ℝ (F := E) f ξ (f b) ∘ (extChartAt 𝓘(ℝ, ℂ) b).symm
+  let Z := J.inChart (f b)
+  let W := J.inChart (f x)
+  -- `ν` read in the charts at `b` and `f b`, at `b` and `f x`, and at `x` and `f x`.
+  let B := inhomogeneousTermInChart J ν b (f b)
+  let B' := inhomogeneousTermInChart J ν b (f x)
+  let A := inhomogeneousTermInChart J ν x (f x)
+  have hn0 : (n : WithTop ℕ∞) ≠ 0 := by exact_mod_cast (zero_lt_one.trans_le hn).ne'
+  have hc : Ψ a = c := congrArg (extChartAt 𝓘(ℝ, ℂ) b) (extChartAt_to_inv x)
+  have hwb : w c = extChartAt I (f b) (f x) := writtenInExtChartAt_apply_extChartAt hb
+  have hwx : Φ (w c) = extChartAt I (f x) (f x) := by
+    simp only [hwb, Φ, Function.comp_apply, (extChartAt I (f b)).left_inv hfb]
+  -- Regularity of the data in the fixed charts at `c`, and of the target transition at `w c`.
+  obtain ⟨hU, -, hw, _⟩ := isOpen_mem_contDiffOn_mapsTo_writtenInExtChartAt f.contMDiff b
+  have hUmem : c ∈ (extChartAt 𝓘(ℝ, ℂ) b).target ∩
+      (extChartAt 𝓘(ℝ, ℂ) b).symm ⁻¹' (f ⁻¹' (extChartAt I (f b)).source) :=
+    ⟨(extChartAt 𝓘(ℝ, ℂ) b).map_source hb, by
+      simpa only [Set.mem_preimage, c, (extChartAt 𝓘(ℝ, ℂ) b).left_inv hb] using hfb⟩
+  have hdw : DifferentiableAt ℝ w c :=
+    (hw.contDiffAt (hU.mem_nhds hUmem)).differentiableAt (by simp)
+  have hdη : DifferentiableAt ℝ η c := by
+    rw [← (extChartAt 𝓘(ℝ, ℂ) b).left_inv hb] at hξ
+    refine Manifold.differentiableAt_sectionCoord_comp_extChartAt_symm_of_mdifferentiableAt_pullback
+      f hUmem.1 (f.contMDiff.mdifferentiableAt (by simp)) hξ ?_
+    rw [TangentBundle.trivializationAt_baseSet, ← extChartAt_source I]
+    exact hUmem.2
+  have hdΦ : ContDiffAt ℝ 2 Φ (w c) := by
+    rw [hwb]
+    exact contDiffAt_ext_coord_change_extChartAt
+      (by simpa only [extChartAt_source] using mem_extChartAt_source (I := I) (f x))
+      (by simpa only [extChartAt_source] using hfb)
+  have hDZ : DifferentiableAt ℝ Z (w c) := hwb ▸
+    (J.contDiffAt_inChart (f b) ((extChartAt I (f b)).map_source hfb)).differentiableAt (by simp)
+  have hDW : DifferentiableAt ℝ W (Φ (w c)) := hwx ▸
+    (J.contDiffAt_inChart (f x) (mem_extChartAt_target (f x))).differentiableAt (by simp)
+  have hDB : DifferentiableAt ℝ (B c) (w c) := hwb ▸
+    (contDiffAt_inhomogeneousTermInChart J ν (f b) hUmem.1
+      ((extChartAt I (f b)).map_source hfb)).differentiableAt hn0
+  have hDB' : DifferentiableAt ℝ (B' c) (extChartAt I (f x) (f x)) :=
+    (contDiffAt_inhomogeneousTermInChart J ν (f x) hUmem.1
+      (mem_extChartAt_target (f x))).differentiableAt hn0
+  -- Target chain rule: near `w c` the target transition intertwines the chart fields and the
+  -- readings of `ν`, and `w` solves the inhomogeneous equation at `c`, so `Φ` transports the
+  -- linearization.
+  have hcompat : ∀ᶠ z in 𝓝 (w c), fderiv ℝ Φ z ∘L Z z = W (Φ z) ∘L fderiv ℝ Φ z := by
+    rw [hwb]
+    exact J.eventually_fderiv_extChartAt_comp_extChartAt_symm_comp_inChart hfb
+      (mem_extChartAt_source (f x))
+  have hBB' : ∀ᶠ y in 𝓝 (w c), B' c (Φ y) = fderiv ℝ Φ y ∘L B c y := by
+    rw [hwb]
+    exact eventually_inhomogeneousTermInChart_comp_extChartAt_symm J ν b c hfb
+      (mem_extChartAt_source (f x))
+  have hsol := inChart_comp_cauchyRiemannOperator_add_inhomogeneousTermInChart_eq_zero J ν hb hfb
+    ((f.contMDiff x).mdifferentiableAt (by simp)) hfx
+  have ht := inhomogeneousCauchyRiemannDeriv_comp j Z W B B' w η Φ c hdw hdη hdΦ hDZ hDW hcompat
+    hDB (hwx ▸ hDB') hBB' hsol
+  have hfD : fderiv ℝ Φ (w c) = tangentCoordChange I (f b) (f x) (f x) := by
+    rw [hwb]
+    exact fderiv_extChartAt_comp_extChartAt_symm _ _ _
+  -- Source chain rule: the source transition is complex linear, and it changes the reading of `ν`
+  -- by precomposition.
+  have hdΨ : fderiv ℝ Ψ a = tangentCoordChange 𝓘(ℝ, ℂ) x b x :=
+    fderiv_extChartAt_comp_extChartAt_symm x b x
+  have hΨ : fderiv ℝ Ψ a ∘L j = j ∘L fderiv ℝ Ψ a := by
+    have hs : x ∈ (chartAt ℂ x).source ∩ (chartAt ℂ b).source := by
+      simp only [← extChartAt_source (I := 𝓘(ℝ, ℂ))]
+      exact ⟨mem_extChartAt_source x, hb⟩
+    ext v
+    simpa only [hdΨ, ContinuousLinearMap.comp_apply, lsmul_apply,
+      modelWithCornersSelf_restrictScalars] using 𝓘(ℂ).tangentCoordChange_smul ℝ hs Complex.I v
+  have hcdΨ : ContDiffAt ℝ 1 Ψ a := contDiffAt_ext_coord_change_extChartAt
+    (by simpa only [extChartAt_source] using hb)
+    (by simpa only [extChartAt_source] using mem_extChartAt_source (I := 𝓘(ℝ, ℂ)) x)
+  have hwd : DifferentiableAt ℝ (Φ ∘ w) c := hdΦ.differentiableAt (by norm_num) |>.comp c hdw
+  have hηd : DifferentiableAt ℝ (fun z ↦ fderiv ℝ Φ (w z) (η z)) c :=
+    ((hdΦ.fderiv_right (m := 1) (by norm_num)).differentiableAt (by simp)
+      |>.comp c hdw).clm_apply hdη
+  have hwa : (Φ ∘ w) (Ψ a) = extChartAt I (f x) (f x) := by
+    rw [Function.comp_apply, hc, hwx]
+  have hAB' : ∀ᶠ y in 𝓝 ((Φ ∘ w) (Ψ a)), A a y = (B' (Ψ a) y).comp (fderiv ℝ Ψ a) := by
+    rw [hwa]
+    filter_upwards [extChartAt_target_mem_nhds (f x)] with y hy
+    exact inhomogeneousTermInChart_eq_comp_fderiv J ν (f x) (mem_extChartAt_target x)
+      (by rw [extChartAt_to_inv]; exact hb) hy
+  have hs := inhomogeneousCauchyRiemannDeriv_comp_right j j W B' A
+    (Φ ∘ w) (fun z ↦ fderiv ℝ Φ (w z) (η z)) Ψ a
+    (hc.symm ▸ hwd) (hc.symm ▸ hηd) (hcdΨ.differentiableAt one_ne_zero) hΨ
+    (by rw [hwa, hc]; exact hDB') hAB'
+  rw [hc, ht, hfD, hdΨ] at hs
+  -- Matching the germs: near `a` the coordinate expressions at `x` are those at `b`, transported
+  -- by the two chart transitions.
+  have hew : writtenInExtChartAt 𝓘(ℝ, ℂ) I x f =ᶠ[𝓝 a] (Φ ∘ w) ∘ Ψ :=
+    f.contMDiff.continuous.continuousAt.writtenInExtChartAt_eventuallyEq_coordChange hb hfb
+  have hfbB : f x ∈ (trivializationAt E (TangentSpace I) (f b)).baseSet := by
+    simpa only [TangentBundle.trivializationAt_baseSet, ← extChartAt_source I] using hfb
+  have hsec := Manifold.sectionCoord_eventuallyEq_coordChange (𝕜 := ℝ) f ξ (s := Set.univ)
+    f.contMDiff.continuous.continuousWithinAt hfbB (FiberBundle.mem_baseSet_trivializationAt' (f x))
+  rw [nhdsWithin_univ] at hsec
+  have hsym : Tendsto (extChartAt 𝓘(ℝ, ℂ) x).symm (𝓝 a) (𝓝 x) := by
+    simpa only [a, extChartAt_to_inv] using (continuousAt_extChartAt_symm (I := 𝓘(ℝ, ℂ)) x).tendsto
+  have heη : Manifold.sectionCoord ℝ (F := E) f ξ (f x) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm
+      =ᶠ[𝓝 a] (fun z ↦ fderiv ℝ Φ (w z) (η z)) ∘ Ψ := by
+    filter_upwards [hsec.comp_tendsto hsym,
+      extChartAt_preimage_mem_nhds (I := 𝓘(ℝ, ℂ)) (extChartAt_source_mem_nhds' hb)] with z hz hzb
+    simp only [Function.comp_apply, Ψ, Φ, w, η, writtenInExtChartAt,
+      (extChartAt 𝓘(ℝ, ℂ) b).left_inv hzb, fderiv_extChartAt_comp_extChartAt_symm (I := I)]
+    exact hz
+  rw [heη.inhomogeneousCauchyRiemannDeriv_eq, hew.inhomogeneousCauchyRiemannDeriv_eq_of_map,
+    ← ContinuousLinearMap.comp_assoc, ← hs]
+
+/-- **The linearization in the charts at any point.** Let `ν` be at least `C¹`, let
+`∂bar_J f + ν(·, f)` vanish at `x`, and let the section `ξ` of `f *ᵖ TM` be differentiable at
+`x`. For `b : S` with `x` in the chart source at `b` and `f x` in the chart source at `f b`, the
+linearization at `x`, read in the trivializations at `b` of the tangent bundle of `S` and of
+`f *ᵖ TM`, is the chart formula in the charts at `b` and `f b`, evaluated at the chart image of
+`x`. -/
+theorem inCoordinates_inhomogeneousManifoldCauchyRiemannLinearization (hn : 1 ≤ n) (ν : Term)
+    {ξ : ∀ y : S, V y} {b x : S}
+    (hξ : MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, E))
+      (fun y ↦ TotalSpace.mk' E (E := V) y (ξ y)) x)
+    (hfx : cauchyRiemannSection (SmoothAlmostComplexStructure.ofComplexManifold ℂ S) J f x +
+      ν.val.tangentHom (x, f x) = 0)
+    (hb : x ∈ (extChartAt 𝓘(ℝ, ℂ) b).source) (hfb : f x ∈ (extChartAt I (f b)).source) :
+    inCoordinates ℂ (TangentSpace 𝓘(ℝ, ℂ)) E V b x b x
+        (inhomogeneousManifoldCauchyRiemannLinearization f J ν ξ x) =
+      inhomogeneousCauchyRiemannDeriv j (J.inChart (f b))
+        (inhomogeneousTermInChart J ν b (f b)) (writtenInExtChartAt 𝓘(ℝ, ℂ) I b f)
+        (Manifold.sectionCoord ℝ (F := E) f ξ (f b) ∘ (extChartAt 𝓘(ℝ, ℂ) b).symm)
+        (extChartAt 𝓘(ℝ, ℂ) b x) := by
+  have hb' : x ∈ (chartAt ℂ b).source := by simpa only [extChartAt_source] using hb
+  -- The preferred pullback trivialization is the tangent chart at `f b` pulled back along `f`.
+  have hTarget : (trivializationAt E V b).continuousLinearMapAt ℝ x =
+      (tangentCoordChange (E := E) I (f x) (f b) (f x) : V x →L[ℝ] E) := by
+    simp only [trivializationAt, FiberBundle.pullback_trivializationAt',
+      Trivialization.continuousLinearMapAt_pullback]
+    exact TangentBundle.continuousLinearMapAt_trivializationAt_eq_core
+      (by simpa only [extChartAt_source] using hfb)
+  have hSource : (trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) b).symmL ℝ x =
+      (tangentCoordChange (E := ℂ) 𝓘(ℝ, ℂ) b x x : ℂ →L[ℝ] TangentSpace 𝓘(ℝ, ℂ) x) :=
+    TangentBundle.symmL_trivializationAt_eq_core hb'
+  ext v
+  have h_coord : inCoordinates ℂ (TangentSpace 𝓘(ℝ, ℂ)) E V b x b x
+      (inhomogeneousManifoldCauchyRiemannLinearization f J ν ξ x) v =
+        tangentCoordChange I (f x) (f b) (f x)
+          (inhomogeneousManifoldCauchyRiemannLinearization f J ν ξ x
+            (tangentCoordChange 𝓘(ℝ, ℂ) b x x v)) := by
+    unfold ContinuousLinearMap.inCoordinates
+    rw [hTarget, hSource]
+    -- Both sides are the two transitions composed with the linearization, applied to `v`; they
+    -- agree by unfolding `ContinuousLinearMap.comp` and the identification of the fibres `V x`
+    -- and `TangentSpace 𝓘(ℝ, ℂ) x` with `E` and `ℂ`, which holds by definition only, so
+    -- `comp_apply` does not rewrite the unfolded composite.
+    rfl
+  rw [h_coord,
+    inhomogeneousManifoldCauchyRiemannLinearization_apply_eq_inhomogeneousCauchyRiemannDeriv,
+    DFunLike.congr_fun
+    (inhomogeneousCauchyRiemannDeriv_writtenInExtChartAt_eq_tangentCoordChange_comp
+      f J hn ν hξ hfx hb hfb)]
+  simp only [ContinuousLinearMap.comp_apply]
+  rw [tangentCoordChange_tangentCoordChange hfb (mem_extChartAt_source (f x)),
+    tangentCoordChange_tangentCoordChange hb (mem_extChartAt_source x)]
 
 local notation "Jf" => (SmoothAlmostComplexStructure.pullbackComplexStructure J f)
 
