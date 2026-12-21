@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Floer.Compactness.Annulus
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.InnerProductSpace.EuclideanDist
+import TauCeti.Analysis.Normed.Lp.ProdLp
 import TauCeti.Geometry.Symplectic.Prod.Metric
 import TauCeti.Geometry.Symplectic.Standard.L2
 import TauCeti.Topology.MetricSpace.Annulus
@@ -29,9 +30,9 @@ This file proves the same two estimates for data `J (p, z, x)`, `X (p, z, x)` th
 parameter `p` of a finite-dimensional real normed space `P`, with constants that serve every
 parameter of a compact window `S ⊆ P`, in the namespace `SymplecticGeometry.Floer`:
 
-* `exists_pos_exists_forall_integral_norm_fderiv_one_sq_annulus_le_of_param`
+* `exists_pos_exists_forall_integral_norm_fderiv_one_sq_annulus_le_parametric`
   (collar control);
-* `exists_pos_forall_norm_sub_lt_annulus_of_param` (small image of the whole neck).
+* `exists_pos_forall_norm_sub_lt_annulus_parametric` (small image of the whole neck).
 
 The proof reduces to Tau Ceti's theorems by moving the parameter into the target. Let `Q` be the
 Euclidean space `toEuclidean` attaches to `P`. On the target `V × (Q × Q)`, with the Euclidean
@@ -43,6 +44,14 @@ solution `w ↦ (u w, (p, 0))` for these fixed data, with the same derivative in
 zero derivative in the other, so with the same energy density. The fixed-data theorems apply on
 the compact set of points `(x, (p, 0))` with `x ∈ K` and `p ∈ S`, and distances in the target
 bound those in `V`.
+
+This construction adapts Tau Ceti's `TauCeti.Floer.augmentedPoint`, `TauCeti.Floer.augmentedJ`
+and `TauCeti.Floer.augmentedX` (with `TauCeti.Floer.contDiffOn_augmentedJ` and
+`TauCeti.Floer.contDiffOn_augmentedX` for the regularity) to an `L²` target. Those are stated on
+the target `(P × P) × F` with the product (sup) norm, which is not an inner product space, while
+the neck estimates need the compatibility of `ω ⊕ ω_std` with `J ⊕ J_std` and an inner-product
+target; so the parameter is moved to a Euclidean space first, and the factors are combined in
+`WithLp 2`.
 
 ## References
 
@@ -88,26 +97,17 @@ private theorem param_toLp_paramPoint (x : V) (p : P) :
   simp [param, paramPoint]
 
 variable (V P) in
-/-- The inclusion of the first factor of the target. -/
-private noncomputable def inlL : V →L[ℝ] Target V P :=
-  (WithLp.prodContinuousLinearEquiv 2 ℝ V (ParamSpace P)).symm.toContinuousLinearMap ∘L
-    ContinuousLinearMap.inl ℝ V (ParamSpace P)
-
-omit [FiniteDimensional ℝ P] in
-private theorem inlL_apply (v : V) : inlL V P v = WithLp.toLp 2 (v, 0) := rfl
-
-variable (V P) in
 /-- The direct sum of `0` on the first factor and of the standard structure on the second. -/
 private noncomputable def stdPart : Target V P →L[ℝ] Target V P :=
-  (WithLp.prodContinuousLinearEquiv 2 ℝ V (ParamSpace P)).symm.toContinuousLinearMap ∘L
-    ContinuousLinearMap.inr ℝ V (ParamSpace P) ∘L
+  WithLp.inrL2 ℝ V (ParamSpace P) ∘L
     LinearMap.toContinuousLinearMap
       (AlmostComplexStructure.productL2 (EuclideanSpace ℝ (Fin (finrank ℝ P)))).toLinearMap ∘L
     WithLp.sndL 2 ℝ _ _
 
 omit [FiniteDimensional ℝ P] in
 private theorem stdPart_apply (y : Target V P) :
-    stdPart V P y = WithLp.toLp 2 (0, AlmostComplexStructure.productL2 _ y.snd) := rfl
+    stdPart V P y = WithLp.toLp 2 (0, AlmostComplexStructure.productL2 _ y.snd) := by
+  simp [stdPart]
 
 /-- The point of `P × ℂ × V` at which the suspended data read the data. -/
 private noncomputable def base (q : ℂ × Target V P) : P × ℂ × V :=
@@ -120,18 +120,18 @@ private theorem contDiff_base : ContDiff ℝ 2 (base (V := V) (P := P)) :=
 /-- The suspended structure `J (q₁, z, x) ⊕ J_std` on the target. -/
 private noncomputable def suspJ (J : P × ℂ × V → V →L[ℝ] V) (q : ℂ × Target V P) :
     Target V P →L[ℝ] Target V P :=
-  inlL V P ∘L J (base q) ∘L WithLp.fstL 2 ℝ _ _ + stdPart V P
+  WithLp.inlL2 ℝ V (ParamSpace P) ∘L J (base q) ∘L WithLp.fstL 2 ℝ _ _ + stdPart V P
 
 /-- The suspended one-form `X (q₁, z, x) ⊕ 0` on the target. -/
 private noncomputable def suspX (X : P × ℂ × V → ℂ →L[ℝ] V) (q : ℂ × Target V P) :
     ℂ →L[ℝ] Target V P :=
-  inlL V P ∘L X (base q)
+  WithLp.inlL2 ℝ V (ParamSpace P) ∘L X (base q)
 
 private theorem suspJ_apply (J : P × ℂ × V → V →L[ℝ] V) (q : ℂ × Target V P)
     (y : Target V P) :
     suspJ J q y = WithLp.toLp 2 (J (base q) y.fst,
       AlmostComplexStructure.productL2 _ y.snd) := by
-  refine (WithLp.ext_iff 2).2 (Prod.ext ?_ ?_) <;> simp [suspJ, inlL_apply, stdPart_apply]
+  refine (WithLp.ext_iff 2).2 (Prod.ext ?_ ?_) <;> simp [suspJ, WithLp.inlL2_apply, stdPart_apply]
 
 /-- The compact set of points `(x, (p, 0))` with `x ∈ K` and `p ∈ S`. -/
 private noncomputable def suspK (S : Set P) (K : Set V) : Set (Target V P) :=
@@ -173,16 +173,17 @@ private noncomputable def susp (p : P) (u : ℂ → V) (w : ℂ) : Target V P :=
   WithLp.toLp 2 (u w, paramPoint p)
 
 private theorem hasFDerivAt_susp (p : P) {u : ℂ → V} {z : ℂ} {u' : ℂ →L[ℝ] V}
-    (hu : HasFDerivAt u u' z) : HasFDerivAt (susp p u) (inlL V P ∘L u') z := by
+    (hu : HasFDerivAt u u' z) :
+    HasFDerivAt (susp p u) (WithLp.inlL2 ℝ V (ParamSpace P) ∘L u') z := by
   have h := (WithLp.prodContinuousLinearEquiv 2 ℝ V (ParamSpace P)).symm.hasFDerivAt.comp z
     (hu.prodMk (hasFDerivAt_const (paramPoint p) z))
   refine h.congr_fderiv (ContinuousLinearMap.ext fun v ↦ ?_)
-  simp [inlL_apply]
+  simp [WithLp.inlL2_apply]
 
 private theorem fderiv_susp_apply (p : P) {u : ℂ → V} {z : ℂ} (hu : DifferentiableAt ℝ u z)
     (v : ℂ) : fderiv ℝ (susp p u) z v = WithLp.toLp 2 (fderiv ℝ u z v, 0) := by
   rw [(hasFDerivAt_susp p hu.hasFDerivAt).fderiv]
-  rw [ContinuousLinearMap.comp_apply, inlL_apply]
+  rw [ContinuousLinearMap.comp_apply, WithLp.inlL2_apply]
 
 private theorem norm_fderiv_susp_apply (p : P) {u : ℂ → V} {z : ℂ} (hu : DifferentiableAt ℝ u z)
     (v : ℂ) : ‖fderiv ℝ (susp p u) z v‖ = ‖fderiv ℝ u z v‖ := by
@@ -199,7 +200,7 @@ private theorem susp_floer (J : P × ℂ × V → V →L[ℝ] V) (X : P × ℂ �
       suspJ J (z, susp p u z) (fderiv ℝ (susp p u) z 1 - suspX X (z, susp p u z) 1) := by
   have hb : base (z, susp p u z) = (p, z, u z) := by
     simp [base, susp, param_toLp_paramPoint]
-  simp only [fderiv_susp_apply p hu, suspX, ContinuousLinearMap.comp_apply, inlL_apply, hb,
+  simp only [fderiv_susp_apply p hu, suspX, ContinuousLinearMap.comp_apply, WithLp.inlL2_apply, hb,
     suspJ_apply]
   refine (WithLp.ext_iff 2).2 (Prod.ext ?_ ?_) <;> simp [hF]
 
@@ -244,7 +245,7 @@ than `δ`, and `b² < δ`, then the energy of the neck `a ≤ |z - z₀| ≤ b` 
 
 This is `TauCeti.Floer.exists_pos_exists_forall_integral_norm_fderiv_one_sq_annulus_le` with
 constants that do not depend on the parameter. -/
-theorem exists_pos_exists_forall_integral_norm_fderiv_one_sq_annulus_le_of_param (hc : 0 < c)
+theorem exists_pos_exists_forall_integral_norm_fderiv_one_sq_annulus_le_parametric (hc : 0 < c)
     (hg : ∀ v w, ω v (J₀ w) = inner ℝ v w) (hW : IsOpen W) (hJ : ContDiffOn ℝ 2 J W)
     (hX : ContDiffOn ℝ 2 X W) (hS : IsCompact S) (hD : IsCompact D) (hK : IsCompact K)
     (hSDKW : S ×ˢ D ×ˢ K ⊆ W)
@@ -289,7 +290,7 @@ theorem exists_pos_exists_forall_integral_norm_fderiv_one_sq_annulus_le_of_param
 
 /-- **A neck of a Floer solution of small energy and small scaled derivative has small image,
 uniformly over a compact parameter window.** Under the hypotheses on `J`, `X`, `S`, `D`, `K` of
-`SymplecticGeometry.Floer.exists_pos_exists_forall_integral_norm_fderiv_one_sq_annulus_le_of_param`,
+`exists_pos_exists_forall_integral_norm_fderiv_one_sq_annulus_le_parametric`,
 for every `ε > 0` there is `δ > 0` with the following property, for every `p ∈ S`. Let `u` be a
 `C³` solution of `∂ₜu - X(p, z, u) i = J(p, z, u)(∂ₛu - X(p, z, u) 1)` on the annulus
 `a ≤ |z - z₀| ≤ b`, `0 < a`, contained in `D`, with image in `K`. If its energy `∫ ‖∂ₛu‖²` is
@@ -298,7 +299,7 @@ annulus have images within `ε` of each other.
 
 This is `TauCeti.Floer.exists_pos_forall_norm_sub_lt_annulus` with a `δ` that does not depend on
 the parameter. -/
-theorem exists_pos_forall_norm_sub_lt_annulus_of_param (hc : 0 < c)
+theorem exists_pos_forall_norm_sub_lt_annulus_parametric (hc : 0 < c)
     (hg : ∀ v w, ω v (J₀ w) = inner ℝ v w) (hW : IsOpen W) (hJ : ContDiffOn ℝ 2 J W)
     (hX : ContDiffOn ℝ 2 X W) (hS : IsCompact S) (hD : IsCompact D) (hK : IsCompact K)
     (hSDKW : S ×ˢ D ×ˢ K ⊆ W)
