@@ -101,11 +101,12 @@ theorem eventually_movingPullback_eq (hu : IsSmoothFamily I u) (h0 : u 0 = x.u) 
   -- Move both positions to `(x.φ α).mapPosition (ζ t)`, where the arrows agree up to the
   -- `eqToHom` of the equality `hb` of base points, which does not change the pullback.
   have key : ∀ (y : (w α).U) (y' : (w' α).U), y = ⟨_, hy⟩ → y' = ⟨_, hy'⟩ →
-      α.val.pullback e ((w α).iso y) (fun _ ↦ u t z) (x.φ α z) =
-        α.val.pullback e ((w' α).iso y') (fun _ ↦ u t z) (x.φ α z) := by
+      α.val.chart.pullback (α.val.perturbation e).val ((w α).iso y) (fun _ ↦ u t z) (x.φ α z) =
+        α.val.chart.pullback (α.val.perturbation e).val ((w' α).iso y') (fun _ ↦ u t z)
+          (x.φ α z) := by
     rintro _ _ rfl rfl
     rw [← hiso]
-    exact (Datum.pullback_comp_eqToHom _ _ hb _ _ _).symm
+    exact (CurveChart.pullback_comp_eqToHom _ _ hb _ _ _).symm
   have h₁ : (⟨_, mapPosition_followedMarks_mem h⟩ : (w α).U) = ⟨_, hy⟩ :=
     Subtype.ext (congrArg (x.φ α).mapPosition hζt)
   have h₂ : (⟨_, mapPosition_followedMarks_mem h'⟩ : (w' α).U) = ⟨_, hy'⟩ :=

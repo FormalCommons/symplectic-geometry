@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
-import Mathlib.Analysis.Calculus.Deriv.Prod
 import SymplecticGeometry.Analysis.Calculus.Deriv.SecondOrderLowerBound
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
@@ -27,8 +26,10 @@ The critical value is constant along the slice near `a₀` (Tau Ceti's
 `TauCeti.eventually_apply_mk_zero_eq`). The coercivity of the Hessian on the fibre at `(a₀, 0)` is
 `ContinuousLinearMap.exists_pos_forall_mul_norm_sq_le`, for a single form, and it persists, with
 half the constant, near `(a₀, 0)` by continuity of the Hessian. The rest restricts `f` to the
-segments `t ↦ (a, t • b)`, `t ∈ [0, 1]`, and bounds it from below with the second-order lower
-bound `SymplecticGeometry.add_mul_sub_add_mul_sub_sq_div_two_le`. That segment argument adapts the
+segments `t ↦ (a, t • b)`, `t ∈ [0, 1]`, where Tau Ceti's
+`ContDiffAt.hasDerivAt_comp_add_smul_and_fderiv_apply` gives its first two derivatives, and
+bounds it from below with the second-order lower bound
+`SymplecticGeometry.add_mul_sub_add_mul_sub_sq_div_two_le`. That segment argument adapts the
 proof of Tau Ceti's second derivative test,
 `ContDiffAt.eventually_lt_of_fderiv_eq_zero_of_fderiv_fderiv_pos`, from segments through a
 critical point to segments leaving the slice.
@@ -86,18 +87,17 @@ theorem ContDiffAt.exists_pos_eventually_mul_norm_snd_sq_le_sub {f : E × F → 
     refine lt_of_le_of_lt (max_le_max le_rfl ?_) hp
     simp only [dist_zero_right, norm_smul, Real.norm_eq_abs, abs_of_nonneg ht.1]
     exact mul_le_of_le_one_left (norm_nonneg _) ht.2
-  have hline (t : ℝ) : HasDerivAt (fun s : ℝ ↦ (a, s • b)) ((0 : E), b) t := by
-    simpa using (hasDerivAt_const t a).prodMk ((hasDerivAt_id t).smul_const b)
-  -- Restrict `f` to that segment.
-  have hh (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
-      HasDerivAt (fun s ↦ f (a, s • b)) (fderiv ℝ f (a, t • b) (0, b)) t :=
-    ((hball _ (hseg t ht)).1.1.differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt t (hline t)
-  have hh' (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
-      HasDerivAt (fun s ↦ fderiv ℝ f (a, s • b) (0, b))
-        (fderiv ℝ (fderiv ℝ f) (a, t • b) (0, b) (0, b)) t := by
-    have hD := ((hball _ (hseg t ht)).1.1.hasFDerivAt_fderiv le_rfl).differentiableAt
-    simpa using TauCeti.hasDerivAt_fderiv_apply_line (p := ((a, 0) : E × F))
-      (q := ((0 : E), b)) (s := t) (by simpa using hD) ((0 : E), b)
+  -- Restrict `f` to that segment: Tau Ceti's lemma on lines gives both derivatives.
+  have hderiv (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
+      HasDerivAt (fun s ↦ f (a, s • b)) (fderiv ℝ f (a, t • b) (0, b)) t ∧
+        HasDerivAt (fun s ↦ fderiv ℝ f (a, s • b) (0, b))
+          (fderiv ℝ (fderiv ℝ f) (a, t • b) (0, b) (0, b)) t := by
+    have h := ContDiffAt.hasDerivAt_comp_add_smul_and_fderiv_apply
+      (show ContDiffAt ℝ 2 f ((a, 0) + t • ((0 : E), b)) by simpa using (hball _ (hseg t ht)).1.1)
+    simp only [Prod.smul_mk, smul_zero, Prod.mk_add_mk, add_zero, zero_add] at h
+    exact ⟨h.1.self_of_nhds, h.2⟩
+  have hh (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) := (hderiv t ht).1
+  have hh' (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) := (hderiv t ht).2
   have hm (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
       c / 2 * ‖b‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ f) (a, t • b) (0, b) (0, b) := by
     set B := fderiv ℝ (fderiv ℝ f) (a, t • b)
