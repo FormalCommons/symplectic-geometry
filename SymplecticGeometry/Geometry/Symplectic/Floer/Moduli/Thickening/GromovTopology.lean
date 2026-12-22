@@ -8,6 +8,8 @@ module
 public import Mathlib.Topology.Sets.VietorisTopology
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Action
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Marked
+public import TauCeti.RepresentationTheory.Continuous.Intertwining
+public import TauCeti.RepresentationTheory.Pi.External
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.CategoryTheory.InducedCategory
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.SegmentSymmetry
@@ -61,7 +63,12 @@ on the thickened trajectory as `ThickenedTrajectory.smul` does, keeping the mark
 the labels by `(γ • x).pos ⟨α, k⟩ = x.pos ⟨α, (γ α)⁻¹ k⟩`. Arrows go to arrows, so this descends
 to the classes, and on the pair of a class it composes the labels with this relabelling and moves
 the compact set by the representation `ρ (γ α)` on the obstruction space of each datum `α`
-(`markedThickenedModuli.graph_smul`); so it is an action by homeomorphisms.
+(`markedThickenedModuli.graph_smul`); so it is an action by homeomorphisms. On the obstruction
+spaces this is the continuous linear equivalence that Tau Ceti's
+`Representation.toContinuousLinearEquiv` gives for the external product
+`Representation.externalPi` of the representations. These statements and the proof of the
+instance `ContinuousConstSMul` follow `SymplecticGeometry.StableMap.graph_smul` and
+`SymplecticGeometry.StableMap.thickened.instContinuousConstSMul`.
 
 The construction follows that of `Floer.MarkedTrajectory`, `Floer.MarkedTrajectory.Iso`,
 `Floer.MarkedTrajectory.Iso.instSubsingleton`, `Floer.markedModuli` and `Floer.forgetMarks` in
@@ -679,12 +686,17 @@ theorem smul_pos (l : Σ α : A, Fin α.val.2.r) : (γ • x).pos l = x.pos ⟨l
 obstruction space of each datum `α`. -/
 theorem graph_smul :
     (γ • x).graph = x.graph.map
-      (fun z ↦ (z.1, z.2.1, fun α : A ↦ α.val.2.ρ (γ α) (z.2.2 α)))
-      (by fun_prop (disch := exact LinearMap.continuous_of_finiteDimensional _)) := by
+      (Prod.map id (Prod.map id
+        ((Representation.externalPi fun α : A ↦ α.val.2.ρ).toContinuousLinearEquiv γ)))
+      (by fun_prop) := by
   refine TopologicalSpace.NonemptyCompacts.ext ?_
   rw [TopologicalSpace.NonemptyCompacts.coe_map, coe_graph, coe_graph, smul_toMarkedPreTrajectory,
-    Set.image_image, smul_toThickenedTrajectory,
-    funext (ThickenedTrajectory.smul_e γ x.toThickenedTrajectory)]
+    Set.image_image, smul_toThickenedTrajectory]
+  refine Set.image_congr fun z _ ↦ ?_
+  simp only [Prod.map_apply, id_eq]
+  refine congrArg (Prod.mk z.1) (congrArg (Prod.mk z.2) (funext fun α ↦ ?_))
+  rw [ThickenedTrajectory.smul_e, Representation.toContinuousLinearEquiv_apply,
+    Representation.externalPi_apply]
 
 /-- An arrow `x ⟶ y` of marked thickened trajectories gives the arrow `γ • x ⟶ γ • y`, with the
 same arrow of pre-trajectories (`ThickenedTrajectory.smulHom`). -/
@@ -793,8 +805,9 @@ obstruction space of each datum `α` (`MarkedThickenedTrajectory.graph_smul`). -
 theorem graph_smul (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
     (c : markedThickenedModuli σ p q h 𝔰 A r') :
     graph (γ • c) = ((fun l ↦ (graph c).1 ⟨l.1, (γ l.1).symm l.2⟩),
-      (graph c).2.map (fun z ↦ (z.1, z.2.1, fun α : A ↦ α.val.2.ρ (γ α) (z.2.2 α)))
-        (by fun_prop (disch := exact LinearMap.continuous_of_finiteDimensional _))) := by
+      (graph c).2.map (Prod.map id (Prod.map id
+        ((Representation.externalPi fun α : A ↦ α.val.2.ρ).toContinuousLinearEquiv γ)))
+        (by fun_prop)) := by
   induction c using ind with
   | h x =>
     rw [smul_mk, graph_mk, graph_mk, MarkedThickenedTrajectory.graph_smul]
@@ -808,9 +821,8 @@ instance : ContinuousConstSMul ((α : A) → Equiv.Perm (Fin α.val.2.r))
   continuous_const_smul γ := by
     refine isInducing_graph.continuous_iff.2 ?_
     simp only [Function.comp_def, graph_smul]
-    have hρ : Continuous fun v : (α : A) → α.val.2.E ↦ fun α : A ↦ α.val.2.ρ (γ α) (v α) :=
-      continuous_pi fun α ↦
-        (LinearMap.continuous_of_finiteDimensional (α.val.2.ρ (γ α))).comp (continuous_apply α)
+    have hρ :=
+      ((Representation.externalPi fun α : A ↦ α.val.2.ρ).toContinuousLinearEquiv γ).continuous
     exact (continuous_pi fun l ↦ (continuous_apply _).comp
       (continuous_fst.comp continuous_graph)).prodMk
       ((continuous_id.prodMap (continuous_id.prodMap hρ)).nonemptyCompacts_map.comp
