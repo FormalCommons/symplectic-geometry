@@ -43,7 +43,7 @@ space of Floer trajectories is Hausdorff.
 
 public section
 
-open Filter Set Topology TauCeti
+open CategoryTheory Filter Set Topology TauCeti
 
 namespace SymplecticGeometry.Floer
 
@@ -63,7 +63,7 @@ marked trajectories `xs ν` tend to the class of `x` along `l`, for compact Haus
 `(u ν, y ν)` lie in the graph of `xs ν` eventually along `l`. If `u ν` tends to `g` and `y₀`
 is a cluster point of `y ν`, then `(g, y₀)` lies in the graph of `x`. -/
 theorem mem_graph_of_mapClusterPt
-    (hc : Tendsto (fun ν ↦ markedModuli.mk (xs ν)) l (𝓝 (markedModuli.mk x)))
+    (hc : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk (xs ν)) l (𝓝 (Groupoid.IsoClasses.mk x)))
     (hmem : ∀ᶠ ν in l, (u ν, y ν) ∈ (xs ν).graph)
     {g : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r))} (hu : Tendsto u l (𝓝 g))
     {y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)} (hy : MapClusterPt y₀ l y) :
@@ -83,7 +83,7 @@ the class of `x` along `l`, for compact Hausdorff `M`, and let `(u ν, y ν)` li
 `xs ν` eventually along `l`. If `u ν` tends to `x.toCurve z` for a point `z` of the punctured
 domain of `x`, then `y ν` tends to `w z`. -/
 theorem tendsto_map_of_tendsto_toCurve
-    (hc : Tendsto (fun ν ↦ markedModuli.mk (xs ν)) l (𝓝 (markedModuli.mk x)))
+    (hc : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk (xs ν)) l (𝓝 (Groupoid.IsoClasses.mk x)))
     (hmem : ∀ᶠ ν in l, (u ν, y ν) ∈ (xs ν).graph) {z : x.domain.punctured}
     (hu : Tendsto u l (𝓝 (x.toCurve z))) : Tendsto y l (𝓝 (x.map z)) := by
   refine tendsto_nhds_of_unique_mapClusterPt fun y₀ hy ↦ ?_
@@ -97,7 +97,7 @@ class of `x` along `l`, for compact Hausdorff `M`, and let `(u ν, y ν)` lie in
 eventually along `l`. If `u ν` tends to `x.toCurve` of the puncture `j` of `x`, then every
 cluster point of `y ν` lies on the loop `PreTrajectory.punctureLoop j` of `x`. -/
 theorem mem_range_punctureLoop_of_mapClusterPt
-    (hc : Tendsto (fun ν ↦ markedModuli.mk (xs ν)) l (𝓝 (markedModuli.mk x)))
+    (hc : Tendsto (fun ν ↦ Groupoid.IsoClasses.mk (xs ν)) l (𝓝 (Groupoid.IsoClasses.mk x)))
     (hmem : ∀ᶠ ν in l, (u ν, y ν) ∈ (xs ν).graph) {j : Fin (x.domain.length + 2)}
     (hu : Tendsto u l (𝓝 (x.toCurve (x.domain.puncture j))))
     {y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)} (hy : MapClusterPt y₀ l y) :

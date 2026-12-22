@@ -402,8 +402,9 @@ need `Stratum/AtlasIndex.lean` of *Flow category diagrams*, are in
   `IsPrestableMap.finite_isotropy_iff` itself does not apply, since the
   cylinders are not holomorphic for a fixed structure on $M$.
 - `Floer.trajectoryModuli σ p q : Type 1` (in `FloerTrajectory.lean`), the
-  isomorphism classes of stable trajectories (a `Quotient` of
-  `{x // x.IsStable}` by `Iso`). Its topology
+  isomorphism classes of stable trajectories (an abbreviation for
+  `CategoryTheory.ObjectProperty.IsoClasses` of `Trajectory.IsStable`, whose
+  API it uses). Its topology
   is the Gromov topology of `GromovTopology.lean`; the docstring of
   `trajectoryModuli` carries the milestone line of `4CBV7` for the part
   that it is.
@@ -682,7 +683,8 @@ stable-map datum `α` pulls back `α.perturbation e` with it.
   their extra marks by a map `Σ α : I, Fin (r α) → Fin r'`, which need not
   be injective, since the marks of different data may coincide.
   `Floer.thickenedModuli σ p q h 𝔰 I` is the quotient of the stable ones by
-  isomorphism.
+  isomorphism, an abbreviation for `CategoryTheory.ObjectProperty.IsoClasses`
+  of `ThickenedTrajectory.IsStable`.
 - The atlas data (`Atlas.lean`), with the types of the fields of
   `TauCeti.ImplicitAtlas.Core`: the action of $\Gamma_I=\prod_{\alpha\in I}S_{r_\alpha}$
   (`Floer.thickenedModuli.act`: `γ` relabels the marks of `marking α` by
@@ -731,7 +733,8 @@ uses nothing of holomorphic curves.
   of $\{(z,w(z))\}$, which is the graph of `4YYDM` together with the loops
   $L_i$ over the points $y_i$; with `mem_graph_iff` and
   `isCompact_graph`.
-- `Floer.markedModuli σ p q r`, the classes of marked trajectories, and
+- `Floer.markedModuli σ p q r`, the classes of marked trajectories (an
+  abbreviation for `CategoryTheory.Groupoid.IsoClasses`), and
   `Floer.markedModuli.graph_injective` (a class is determined by its
   graph). Its topology is induced by `graph` from the Vietoris topology of
   `NonemptyCompacts`, so it needs no metric;
