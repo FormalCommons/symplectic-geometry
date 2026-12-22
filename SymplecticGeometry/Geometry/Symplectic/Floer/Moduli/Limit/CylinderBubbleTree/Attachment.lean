@@ -12,8 +12,9 @@ import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 /-!
 # Attached bubble trees at the bubbling points of the cylinders of a sequence of trajectories
 
-The trees of `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree` sit at
-the bubbling points `z ∈ Z` of the shifted cylinder maps `u_k (s, t) = x_k.cylinderMap i_k
+The trees of
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Basic` sit at the
+bubbling points `z ∈ Z` of the shifted cylinder maps `u_k (s, t) = x_k.cylinderMap i_k
 (c_k + s, t)` of a sequence of Floer trajectories. This file shows that, for a neck threshold `δ`
 below a constant `δ₀ > 0` chosen before the gap and the threshold, these trees can be chosen
 with all their levels attached (`TauCeti.SmoothTwoForm.IsAttachedBubbleTree`): at every level and
@@ -28,10 +29,11 @@ attachment of the root to the limit cylinder needs.
 
 In the namespace `SymplecticGeometry.Floer.Trajectory`:
 
-* `exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_cylinderMap`: there are
-  `δ₀ > 0` and `η₁ > 0` such that for every gap `η` and threshold `δ` with `0 < η ≤ η₁` and
-  `η < δ ≤ δ₀` there is one subsequence along which every `z ∈ Z` carries an attached bubble tree
-  of mass `m z` with gap `η` and neck energy below `δ`, together with the root-neck bounds at `z`.
+* `exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_annulus_cylinderMap`:
+  there are `δ₀ > 0` and `η₁ > 0` such that for every gap `η` and threshold `δ` with
+  `0 < η ≤ η₁` and `η < δ ≤ δ₀` there is one subsequence along which every `z ∈ Z` carries an
+  attached bubble tree of mass `m z` with gap `η` and neck energy below `δ`, together with the
+  root-neck bounds at `z`.
 
 The sphere form of the attachment, `V'' ∞ = V z`, for the spheres of
 `TauCeti.SmoothTwoForm.IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint`, is
@@ -101,7 +103,8 @@ takes the soft-rescaling hypotheses of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel` from the neck
 bounds of the trees (`TauCeti.SmoothTwoForm.IsBubbleTreeNeck`), as the library's
 `IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric` does. -/
-theorem exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_cylinderMap
+theorem
+    exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_annulus_cylinderMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : (k : ℕ) → Trajectory σ p (q k)}
     {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}

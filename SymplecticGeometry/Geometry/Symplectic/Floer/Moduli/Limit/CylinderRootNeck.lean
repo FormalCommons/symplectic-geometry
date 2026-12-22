@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Basic
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.MeasureTheory.Integral.ConcentrationAnnulus
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
@@ -16,7 +16,7 @@ import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 # Energy of the neck between the limit cylinder and the root level of a bubble tree
 
 The bubble trees of
-`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree` sit at the
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Basic` sit at the
 bubbling points `z ∈ Z` of shifted cylinder maps `uₖ` that converge off `Z` to a map `v` and
 concentrate a mass `m z` at `z`. Their root level is a level of the rescalings at centres `0` and
 scales `1` at `z`, with scales `ε'ₖ → 0` and centres `s'ₖ → z`. Its parent is not a level of the
