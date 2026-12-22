@@ -460,8 +460,8 @@ theorem normalizationLift_iso_center (w : c.Unfolding b) {z : Σ i, (c.fibre b).
     c.normalizationLift (w.base ⟨_, w.center_mem⟩) ((w.iso ⟨_, w.center_mem⟩).toIso z) =
       c.normalizationLift b z :=
   c.family.isOpenEmbedding_incl.injective <|
-    (c.normalizationLift_spec _ ((Iso.apply_mem_flagPointSet_iff _ z).not.mpr hz)).1.trans
-      ((w.fibreHomeomorph_iso_center z).trans (c.normalizationLift_spec b hz).1.symm)
+    (c.incl_normalizationLift _ ((Iso.apply_mem_flagPointSet_iff _ z).not.mpr hz)).trans
+      ((w.fibreHomeomorph_iso_center z).trans (c.incl_normalizationLift b hz).symm)
 
 /-- **The lift of the normalization is smooth off the flag points when the chart has an
 unfolding.** If `w` is an unfolding of the chart at `b`, the lift `c.normalizationLift b` of the
@@ -469,7 +469,7 @@ normalization of the curve over `b` to the smooth locus is smooth at every point
 a flag point: near `z` it is the lift along `w` at the present position of the marks
 (`Unfolding.normalizationLift_iso_center`), which is smooth
 (`Unfolding.contMDiffAt_normalizationLift_iso`). The chart alone only makes it differentiable
-there (`CurveChart.normalizationLift_spec`). -/
+there (`CurveChart.mdifferentiableAt_normalizationLift`). -/
 theorem contMDiffAt_normalizationLift (w : c.Unfolding b) {z : Σ i, (c.fibre b).X i}
     (hz : z ∉ flagPointSet (c.fibre b).data) :
     ContMDiffAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞

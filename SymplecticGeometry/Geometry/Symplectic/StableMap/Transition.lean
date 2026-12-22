@@ -116,7 +116,7 @@ to `y`. -/
 @[simp]
 theorem normalizationLift_fibrePoint : c.normalizationLift b (c.fibrePoint b y hy) = y :=
   c.family.isOpenEmbedding_incl.injective <|
-    (c.normalizationLift_spec b (c.fibrePoint_notMem_flagPointSet b hy)).1.trans
+    (c.incl_normalizationLift b (c.fibrePoint_notMem_flagPointSet b hy)).trans
       (c.fibreHomeomorph_mk_fibrePoint b hy)
 
 /-- Two points of the smooth locus over `b` have the same point of the normalization exactly when
@@ -156,7 +156,7 @@ injective. -/
 theorem injOn_normalizationLift :
     Set.InjOn (c.normalizationLift b) (flagPointSet (c.fibre b).data)ᶜ :=
   fun z hz z' hz' h ↦ c.eq_of_fibreHomeomorph_mk_eq hz <| by
-    rw [← (c.normalizationLift_spec b hz).1, h, (c.normalizationLift_spec b hz').1]
+    rw [← c.incl_normalizationLift b hz, h, c.incl_normalizationLift b hz']
 
 /-- **The lift of the normalization sends the marks to the mark sections.** -/
 theorem normalizationLift_point (k : Fin n ⊕ Fin r) :
