@@ -36,7 +36,15 @@ This file builds, from the slice isomorphisms of the two steps, an isomorphism o
 
 (`SymplecticGeometry.IsNormalCoordinate.twoStepSliceOrientationSheafIso`, with
 `twoStepSliceOrientationSheafIso_def` and `twoStepSliceOrientationSheafIso_hom`). It is the
-composite of the following steps, each with the lemma that reads it on stalks.
+composite of the following steps, each with the lemma that reads it on stalks. The first five
+steps, up to the slice isomorphism of the first slice, make up
+`SymplecticGeometry.IsNormalCoordinate.twoStepSliceFstIso`
+`Hom_k(L, i^* (orientationSheaf k T I)) ≅ ψ^* Hom_k(L₂, i₂^* (orientationSheaf k C₁))`, which
+`IsNormalCoordinate.stalkCompIso_hom_stalkPullbackIso_inv_stalkFunctor_map_twoStepSliceFstIso_hom`
+reads on stalks at the points of `C` in the manifold interior of `T`: a germ, read as a linear
+map `f : L → (orientationSheaf k T I)_y`, goes to the map that sends `l₂` to the element that
+the stalk isomorphism of the first slice attaches to `l₁ ↦ f (c (l₁ ⊗ l₂))`, for
+`c = baseChangeOrientationModuleCrossEquiv k F₁ F₂`.
 
 * The twist `Hom(L, -) ≅ Hom(L₁ ⊗ L₂, -)` by Tau Ceti's
   `TauCeti.baseChangeOrientationModuleCrossEquiv k F₁ F₂ : L₁ ⊗ L₂ ≃ L`: `sheafComposeMapIso` of
@@ -52,7 +60,8 @@ composite of the following steps, each with the lemma that reads it on stalks.
   variant `..._of_comp_eq`).
 * The twist by `L₁` moved past the pullbacks along `ψ` and `i₂`, and the twist by `L₂` past the
   pullback along `ψ`, by `TopCat.Sheaf.pullbackSheafComposeIso`
-  (`stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackSheafComposeComparison_app_hom`).
+  (`stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackSheafComposeComparison_app_hom`, and
+  `stalkFunctor_map_pullbackSheafComposeIso_inv_app_hom_comp_stalkPullbackIso_inv` for its inverse).
 * `ψ^* i₂^*` of the slice isomorphism of the first step,
   `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso`, and then `ψ^*` of that of the
   second step
@@ -487,6 +496,8 @@ private theorem stalkFunctor_map_twistedPullbacks_comp_stalkCompIso_hom (y : C) 
               (ConcreteCategory.congr_hom h.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal
                 y).symm)) := by
   rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc]
+  -- `erw`: the sheaves in the composite agree with those of the stalk lemmas only up to
+  -- unfolding `Functor.comp_obj` and `sheafCompose_obj_obj`, and so do the composites below
   erw [stalkFunctor_map_pullbackSheafComposeIso_inv_app_hom_comp_stalkPullbackIso_inv_assoc]
   erw [stalkFunctor_map_pullbackSheafComposeIso_inv_app_hom_comp_stalkPullbackIso_inv_assoc]
   erw [TopCat.Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom_assoc]
@@ -616,6 +627,7 @@ private theorem stalkPullbackIso_inv_stalkFunctor_map_twistedFstSliceIso_hom (y 
             (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y))).map
         (h.isNormalCoordinate_fstSlice.sliceOrientationSheafIso k).hom.hom := by
     simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc]
+    -- `erw`: the pulled back sheaves agree with those of the lemma up to `Functor.comp_obj`
     erw [TopCat.Sheaf.stalkPullbackIso_inv_naturality_assoc,
       TopCat.Sheaf.stalkPullbackIso_inv_naturality_assoc,
       TopCat.Sheaf.stalkPullbackIso_inv_naturality]
@@ -631,11 +643,17 @@ private theorem stalkPullbackIso_inv_stalkFunctor_map_twistedFstSliceIso_hom (y 
 `Hom_k(k ⊗ o_(F₁ × F₂), i^* (orientationSheaf k T I))` at `y` as a linear map
 `f : k ⊗ o_(F₁ × F₂) → (orientationSheaf k T I)_y`, through `TopCat.Presheaf.stalkCompIso` and
 the inverse of `TopCat.Sheaf.stalkPullbackIso`, and read its image under `twoStepSliceFstIso`
-as a linear map `k ⊗ o_F₂ → (orientationSheaf k C₁)_y` in the same way, along `ψ` and then along
-the inclusion `C₂ → C₁`. That map sends `l₂` to the element that the stalk isomorphism of the
-first slice, `orientationSheafStalkEquiv` of `isNormalCoordinate_fstSlice` with the factor
-`k ⊗ o_F₁` cancelled (`Module.Invertible.linearMapEquivOfEquivTensor`), attaches to
-`l₁ ↦ f (c (l₁ ⊗ l₂))`, where `c = baseChangeOrientationModuleCrossEquiv k F₁ F₂`. -/
+as a linear map `k ⊗ o_F₂ → (orientationSheaf k C₁)_{x₁}` in the same way, along `ψ` and then
+along the inclusion `C₂ → C₁`, where `x₁ = i₂ (ψ y)` is the point of `C₁` that matches `y`.
+That map sends `l₂` to the element that the stalk isomorphism of the first slice at `x₁`,
+`orientationSheafStalkEquiv` of `isNormalCoordinate_fstSlice` with the factor `k ⊗ o_F₁`
+cancelled (`Module.Invertible.linearMapEquivOfEquivTensor`), attaches to
+`l₁ ↦ f (c (l₁ ⊗ l₂))`, where `c = baseChangeOrientationModuleCrossEquiv k F₁ F₂` and the value of
+`f` is moved from the stalk at `y` to the stalk at the equal point `x₁` of `T` by `eqToHom`
+(the two points agree only propositionally, through
+`IsNormalCoordinate.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal`). In the notation of
+`Module.Invertible.linearMapEquivOfEquivTensor_congr_assoc_apply`, the right side is its `g` for
+`e₁` the stalk isomorphism of the first slice. -/
 theorem stalkCompIso_hom_stalkPullbackIso_inv_stalkFunctor_map_twoStepSliceFstIso_hom (y : C)
     (hy : (y : T) ∈ I.interior T)
     (s : letI := h.chartedSpace
@@ -690,6 +708,8 @@ theorem stalkCompIso_hom_stalkPullbackIso_inv_stalkFunctor_map_twoStepSliceFstIs
       ConcreteCategory.comp_apply]
   refine LinearMap.ext fun l₂ ↦ ?_
   rw [twoStepSliceFstIso_hom]
+  -- `erw` here and below: the sheaves of the steps agree with those of `key`, `key2` and the
+  -- lemma of the first slice only up to unfolding `Functor.comp_obj` and `sheafCompose_obj_obj`
   erw [key]
   have key2 {Fs : (TopCat.of h.sndSlice).Sheaf (ModuleCat.{w} k)}
       {Q : (TopCat.of C).Sheaf (ModuleCat.{w} k)}
