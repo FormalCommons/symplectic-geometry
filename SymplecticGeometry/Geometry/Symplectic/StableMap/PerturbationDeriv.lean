@@ -161,17 +161,16 @@ theorem linearization_eq_smul_add_smul [I.Boundaryless] (η : Perturbation C E J
   exact key _ _ _ _
 
 /-- **The vertical linearization along a moving parameter.** Along the constant family of maps
-`t ↦ u₀` and a smooth family of parameters `e`, the vertical linearization at `z` is
-`η u₀ z (∂_t e t)`: the term `∂bar_J u₀` does not move, and `η u₀ z` is linear in the parameter. -/
-theorem linearization_const_eq_toFun_deriv [I.Boundaryless] (η : Perturbation C E J)
-    (u₀ : (Σ i, C i) → M) (hc : IsSmoothFamily I fun _ : ℝ ↦ u₀) (he : ContDiff ℝ ∞ e)
-    (z : Σ i, C i) :
+`t ↦ u₀` and a family of parameters `e` differentiable at `0`, the vertical linearization at `z`
+is `η u₀ z (∂_t e t)`: the term `∂bar_J u₀` does not move, and `η u₀ z` is linear in the
+parameter. -/
+theorem linearization_const_eq_toFun_deriv (η : Perturbation C E J) (u₀ : (Σ i, C i) → M)
+    (he : DifferentiableAt ℝ e 0) (z : Σ i, C i) :
     linearization η (fun _ ↦ u₀) e z = η.toFun u₀ z (deriv e 0) := by
-  rw [linearization_eq_add η hc he, η.sectionDeriv_const_eq_toFun_deriv u₀
-    ((he.differentiable (by simp)) 0), sectionDeriv_const]
-  -- The derivative of the constant `∂bar_J u₀` is taken in `ℂ →L[ℝ] E'`.
-  exact (congrArg (· + η.toFun u₀ z (deriv e 0))
-    (deriv_const (𝕜 := ℝ) (F := ℂ →L[ℝ] E') (0 : ℝ) _)).trans (zero_add _)
+  rw [linearization_def, sectionDeriv_const]
+  -- The derivative is computed in `ℂ →L[ℝ] E'`.
+  exact ((HasFDerivAt.comp_hasDerivAt (E := ℂ →L[ℝ] E') (0 : ℝ) (η.toFun u₀ z).hasFDerivAt
+    he.hasDerivAt).const_add _).deriv
 
 /-- **The vertical linearization splits into a part along the maps and one along the parameter.**
 Along a smooth family `t ↦ (u t, e t)`, the vertical linearization at `z` is that along
@@ -186,7 +185,7 @@ theorem linearization_eq_linearization_const_add [I.Boundaryless] (η : Perturba
   -- Split the variation into that of `t ↦ (u t, e 0)` and that of `t ↦ (u 0, e t)`.
   rw [linearization_eq_smul_add_smul η 1 1 hu hu hc he contDiff_const he rfl rfl rfl rfl
     (fun z ↦ by simp [variation_apply]) (by simp), one_smul, one_smul,
-    linearization_const_eq_toFun_deriv η (u 0) hc he]
+    linearization_const_eq_toFun_deriv η (u 0) ((he.differentiable (by simp)) 0)]
 
 end StableMap
 
