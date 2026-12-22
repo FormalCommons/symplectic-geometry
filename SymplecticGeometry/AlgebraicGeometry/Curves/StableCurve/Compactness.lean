@@ -15,6 +15,7 @@ import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
 import SymplecticGeometry.Logic.Embedding.Option
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
+import SymplecticGeometry.Topology.Compactification.OnePoint.Nhds
 import TauCeti.Topology.Compactification.OnePoint.MultipleTransitivity
 
 /-!
@@ -258,26 +259,12 @@ theorem apply_eq_coe_mul {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ moduli
     {q₁ q₂ q : Fin 4 ↪ L} (h₁ : ⇑q₁ = ![c, b, a, d]) (h₂ : ⇑q₂ = ![c, d, a, e])
     (h : ⇑q = ![c, b, a, e]) {x y : ℂ} (hx : w q₁ = x) (hy : w q₂ = y) :
     w q = (x * y : ℂ) := by
-  rw [moduliSet_def, mem_ofPred_eq] at hw
-  obtain ⟨v, hv, hvw⟩ := mem_closure_iff_seq_limit.1 hw.2
-  choose p hp using hv
-  have hlim (r : Fin 4 ↪ L) : Tendsto (fun n ↦ crossRatios (p n) r) atTop (𝓝 (w r)) := by
-    simpa only [hp] using tendsto_pi_nhds.1 hvw r
-  -- A left inverse of the inclusion of `ℂ`, continuous at every finite point.
-  let φ : OnePoint ℂ → ℂ := fun z ↦ z.elim 0 id
-  have hφ (z : ℂ) : Tendsto φ (𝓝 ↑z) (𝓝 z) := by
-    rw [nhds_coe_eq, tendsto_map'_iff]
-    exact tendsto_id
-  have hfin {u : ℕ → OnePoint ℂ} {z : ℂ} (hu : Tendsto u atTop (𝓝 ↑z)) :
-      ∀ᶠ n in atTop, u n = (φ (u n) : OnePoint ℂ) := by
-    filter_upwards [hu.eventually_ne (coe_ne_infty z)] with n hn
-    obtain ⟨y, hy⟩ := ne_infty_iff_exists.1 hn
-    simp [φ, ← hy]
-  have hx' := hx ▸ hlim q₁
-  have hy' := hy ▸ hlim q₂
-  refine tendsto_nhds_unique (hlim q) <| ((continuous_coe.tendsto _).comp
-    (((hφ x).comp hx').mul ((hφ y).comp hy'))).congr' ?_
-  filter_upwards [hfin hx', hfin hy'] with n hn₁ hn₂
+  obtain ⟨p, hp, -⟩ := exists_tendsto_crossRatios_of_mem_moduliSet hw (Fin.castSuccEmb.trans q₁)
+  have hlim (r : Fin 4 ↪ L) := tendsto_pi_nhds.1 hp r
+  obtain ⟨u, hu, hu'⟩ := exists_tendsto_of_tendsto_coe (hx ▸ hlim q₁)
+  obtain ⟨v, hv, hv'⟩ := exists_tendsto_of_tendsto_coe (hy ▸ hlim q₂)
+  refine tendsto_nhds_unique (hlim q) <| ((continuous_coe.tendsto _).comp (hu'.mul hv')).congr' ?_
+  filter_upwards [hu, hv] with n hn₁ hn₂
   simp only [crossRatios_apply, h₁, h₂, h, comp_apply] at hn₁ hn₂ ⊢
   exact (crossRatio_eq_coe_mul hn₁ hn₂).symm
 
