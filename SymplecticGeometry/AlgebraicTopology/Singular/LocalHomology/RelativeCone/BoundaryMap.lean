@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary
+public import SymplecticGeometry.Topology.Category.TopCat.Proper
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 import SymplecticGeometry.Topology.Sheaves.KSheaf.ToPresheaf
@@ -131,7 +132,7 @@ def relativeConeHomologyZeroKSheafBoundaryMap (hN : IsTameBoundarySubset n N)
     haveI := ChartedSpace.locallyCompactSpace E N
     relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN ⟶
       (TopCat.KSheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal N))
-        hN.isClosed.isProperMap_subtypeVal).obj
+        hN.isClosed.isProperMap_ofHom_subtypeVal).obj
         (orientationKSheaf (ModuleCat.of k k) N E) :=
   ObjectProperty.homMk (eqToHom (relativeConeHomologyZeroKSheaf_obj _ hN) ≫
     relativeConeHomologyZeroδ (ModuleCat.of k k) N (Compacts.coeOrderHom (TopCat.of M)) n ≫
@@ -188,7 +189,7 @@ def relativeConeHomologyZeroSheafBoundaryMap (hN : IsTameBoundarySubset n N)
   (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).inverse.map
       (relativeConeHomologyZeroKSheafBoundaryMap k hN hE) ≫
     ((TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso _
-      hN.isClosed.isProperMap_subtypeVal).app
+      hN.isClosed.isProperMap_ofHom_subtypeVal).app
         (orientationKSheaf (ModuleCat.of k k) N E)).inv ≫
     (TopCat.Sheaf.pushforward (ModuleCat.{w} k) _).map (orientationSheafIso k N).inv
 
@@ -204,7 +205,7 @@ lemma relativeConeHomologyZeroSheafBoundaryMap_def (hN : IsTameBoundarySubset n 
       (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).inverse.map
           (relativeConeHomologyZeroKSheafBoundaryMap k hN hE) ≫
         ((TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso _
-          hN.isClosed.isProperMap_subtypeVal).app
+          hN.isClosed.isProperMap_ofHom_subtypeVal).app
             (orientationKSheaf (ModuleCat.of k k) N E)).inv ≫
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k) _).map (orientationSheafIso k N).inv :=
   (rfl)
@@ -225,7 +226,8 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict
         (orientationSheafIso k N).hom.hom.app
           (op ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal N))).obj U)) ≫
         (orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict _
-          (Compacts.properPreimage hN.isClosed.isProperMap_subtypeVal K) (Set.preimage_mono hKU) =
+          (Compacts.properPreimage hN.isClosed.isProperMap_ofHom_subtypeVal K)
+          (Set.preimage_mono hKU) =
       eqToHom (congrArg (fun P ↦ P.obj (op U))
           (relativeConeHomologyZeroSheaf_presheaf (ModuleCat.of k k) hN)) ≫
         (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN).obj.kRestrict U K hKU ≫
@@ -247,15 +249,14 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict
     ((eq_whisker hι _).trans (Category.id_comp _)))))).trans ?_
   -- the comparison of the two pushforwards matches the components on `K` and on `i⁻¹ K`, both read
   -- through the `eqToHom` of `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`; the lemma also has
-  -- the identity `eqToHom` of `TopCat.Sheaf.pushforward_obj_obj_obj`, which the goal does not,
-  -- and `rw` does not find the lemma's left side in the goal even with it put in, so the lemma is
-  -- applied by hand
-  refine (whisker_eq _ (whisker_eq _ ((whisker_eq _
-    (TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp
-      (orientationKSheaf (ModuleCat.of k k) N E) ((Opens.map i).obj U) _).symm).trans
-    (TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_inv_app_app_kRestrict
-      (C := ModuleCat.{w} k) i hN.isClosed.isProperMap_subtypeVal
-      (orientationKSheaf (ModuleCat.of k k) N E) U K hKU)))).trans ?_
+  -- that of `TopCat.Sheaf.pushforward_obj_obj_obj`, so the two identity `eqToHom`s of its left
+  -- side are put in first
+  rw [← TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp _ _
+      ((orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict _
+        (Compacts.properPreimage hN.isClosed.isProperMap_ofHom_subtypeVal K)
+        (Set.preimage_mono hKU)),
+    ← TopCat.Sheaf.eqToHom_pushforward_obj_obj_obj_comp _ _ _ (eqToHom _ ≫ _),
+    TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_inv_app_app_kRestrict]
   rw [TopCat.sheafEquivKSheaf_inverse_map_hom_app_comp_kRestrict, ObjectProperty.eqToHom_hom,
     eqToHom_app, eqToHom_trans_assoc]
 
