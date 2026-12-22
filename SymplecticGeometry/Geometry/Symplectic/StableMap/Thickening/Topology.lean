@@ -129,6 +129,18 @@ theorem t2Space_thickened [T2Space P] [T2Space M] (hA : A ≠ ∅) :
     T2Space (thickened Jfam g n β A) :=
   (isEmbedding_graph hA).t2Space
 
+/-- The image in the charts, the second coordinate of the graph map, depends continuously on the
+point of the thickened space of a set of data that is not empty. -/
+theorem continuous_fst_snd_graph (hA : A ≠ ∅) :
+    Continuous fun c : thickened Jfam g n β A ↦ (graph Jfam β A c).2.1 :=
+  (continuous_fst.comp continuous_snd).comp (isEmbedding_graph hA).continuous
+
+/-- The vectors of the data, the third coordinate of the graph map, depend continuously on the
+point of the thickened space of a set of data that is not empty. -/
+theorem continuous_snd_snd_graph (hA : A ≠ ∅) :
+    Continuous fun c : thickened Jfam g n β A ↦ (graph Jfam β A c).2.2 :=
+  (continuous_snd.comp continuous_snd).comp (isEmbedding_graph hA).continuous
+
 /-- **The thickened space of no data is homeomorphic to the moduli space**, with the Gromov
 topology, through `thickenedEmptyEquiv`. -/
 def thickenedEmptyHomeomorph (Jfam : P → SmoothAlmostComplexStructure I M) (g n : ℕ)
@@ -182,16 +194,15 @@ theorem continuous_thickenedEmptyEquiv_footprintMap (α : Datum I M g n) :
 forgets the charts and the vectors of the data of `B \ A` (`graph_footprintMap`). -/
 private theorem continuous_footprintMap_of_ne_empty {B : Finset (Datum I M g n)} (hA : A ≠ ∅)
     (h : A ⊆ B) : Continuous (footprintMap (Jfam := Jfam) (β := β) h) := by
-  have hg := (isEmbedding_graph (Jfam := Jfam) (β := β)
-    ((Finset.ne_empty_iff_nonempty.mp hA).mono h).ne_empty).continuous.comp
-      (continuous_subtypeVal (p := (· ∈ kuranishiZeroSet
-        (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B)))
+  have hB : B ≠ ∅ := ((Finset.ne_empty_iff_nonempty.mp hA).mono h).ne_empty
   refine (isEmbedding_graph hA).continuous_iff.mpr ?_
   simp only [Function.comp_def, graph_footprintMap]
-  exact (continuous_fst.comp hg).prodMk
+  exact ((continuous_fst.comp (isEmbedding_graph hB).continuous).comp
+    continuous_subtypeVal).prodMk
     (((continuous_id.prodMap (Finset.continuous_restrict₂ h)).compacts_map.comp
-      (continuous_fst.comp (continuous_snd.comp hg))).prodMk
-      ((Finset.continuous_restrict₂ h).comp (continuous_snd.comp (continuous_snd.comp hg))))
+      ((continuous_fst_snd_graph hB).comp continuous_subtypeVal)).prodMk
+      ((Finset.continuous_restrict₂ h).comp ((continuous_snd_snd_graph hB).comp
+        continuous_subtypeVal)))
 
 /-- **The footprint maps are continuous**: for finite sets `A ⊆ B` of data, the footprint map from
 the zero set of the Kuranishi maps of the data of `B \ A`, with the topology of a subspace of the
@@ -240,8 +251,7 @@ theorem continuous_kuranishi (α : A) : Continuous (kuranishi (Jfam := Jfam) (β
     funext c
     induction c with | h x hx => simp
   rw [h]
-  exact ((continuous_apply α).comp (continuous_snd.comp continuous_snd)).comp
-    (isEmbedding_graph (Finset.ne_empty_of_mem α.property)).continuous
+  exact (continuous_apply α).comp (continuous_snd_snd_graph (Finset.ne_empty_of_mem α.property))
 
 /-- **The groups of the data act by homeomorphisms** on the thickened spaces. -/
 instance thickened.instContinuousConstSMul :
@@ -336,12 +346,6 @@ theorem thickened.continuous_param_of_ne_empty (hA : A ≠ ∅) :
     Continuous (thickened.param (Jfam := Jfam) (β := β) A) := by
   simpa only [Function.comp_def, fst_graph] using
     continuous_fst.comp (isEmbedding_graph (Jfam := Jfam) (β := β) hA).continuous
-
-/-- The image in the charts, the second coordinate of the graph map, depends continuously on the
-point of the thickened space of a set of data that is not empty. -/
-theorem continuous_fst_snd_graph (hA : A ≠ ∅) :
-    Continuous fun c : thickened Jfam g n β A ↦ (graph Jfam β A c).2.1 :=
-  (continuous_fst.comp continuous_snd).comp (isEmbedding_graph hA).continuous
 
 /-- **The parameter is continuous on the moduli space**, with the Gromov topology. -/
 @[fun_prop]
