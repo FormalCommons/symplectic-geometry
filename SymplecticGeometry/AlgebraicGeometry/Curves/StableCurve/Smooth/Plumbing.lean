@@ -6,11 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.MvPolynomial.Basic
-public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import TauCeti.Combinatorics.Graph.Serre.SpanningTree
 public import TauCeti.Topology.Compactification.OnePoint.ProjectiveLine
+import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Quiver.Path.Weight
 import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
@@ -531,6 +531,16 @@ theorem transitionMatrix_self (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R
     C.transitionMatrix x t v v = 1 := by
   rw [transitionMatrix_def]
   exact (congrArg _ (SerreGraph.SpanningTree.path_self _ _)).trans (Quiver.Path.weight_nil _ _)
+
+/-- The transition matrix across one branch, from the coordinate of its target to that of its
+source, is the plumbing matrix of that branch. -/
+theorem transitionMatrix_src_tgt (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R)
+    (e : (serreGraph C.data).E) :
+    C.transitionMatrix x t ((serreGraph C.data).src e) ((serreGraph C.data).tgt e) =
+      C.plumbingMatrix x t e := by
+  refine (C.transitionMatrix_def x t _ _).trans ?_
+  rw [SerreGraph.SpanningTree.path_src_tgt _ (by simp), Quiver.Path.weight_toPath,
+    SerreGraph.dart_val]
 
 /-- A ring homomorphism carries the transition matrix to the transition matrix of the images of
 the positions and of the gluing parameters. -/
