@@ -82,9 +82,7 @@ theorem _root_.Flow.hasDerivAt_fderiv_comp_comp_symm_of_mem_maximalAtlas {ϕ : F
   set F : ℝ → E →L[ℝ] E := fun τ ↦ fderiv ℝ (ψ τ) w
   have hx : q.symm w = ϕ s (q.symm z) := q.left_inv hs
   have hw : w ∈ q.target := q.map_source hs
-  have hψ0 : ψ 0 =ᶠ[𝓝 w] id :=
-    ϕ.comp_zero_comp_symm_eventuallyEq_id_of_target_mem_nhds (q := q.toPartialEquiv)
-      (q.open_target.mem_nhds hw)
+  have hψ0 : ψ 0 =ᶠ[𝓝 w] id := ϕ.comp_zero_comp_symm_eventuallyEq_id hw
   -- The variational equation at the initial time, for the family `ψ` near `w`.
   have hF0 : HasDerivAt F (fderiv ℝ W w) 0 := by
     have h1 : ContinuousAt (fun p : ℝ × E ↦ ϕ p.1 (q.symm p.2)) (0, w) :=

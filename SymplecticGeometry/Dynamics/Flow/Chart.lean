@@ -66,9 +66,10 @@ The main example is the negative gradient flow of a function in the box chart at
 * `Flow.mem_source_and_continuousAt_comp_comp_symm`: for two partial homeomorphisms `q`, `q'`
   and a time `T` at which the orbit of `q.symm z` reaches `q'.symm z'`, the transition
   `q' ∘ φ T ∘ q.symm` is defined and continuous at `z`, and sends it to `z'`.
-* `Flow.comp_zero_comp_symm_eventuallyEq_id_of_target_mem_nhds`: the time-zero map read through a
-  partial equivalence agrees with the identity near each point of which its target is a
-  neighbourhood.
+* `Flow.comp_zero_comp_symm_eventuallyEq_id`: the time-zero map read through a partial
+  homeomorphism `q` agrees with the identity near every point of the target of `q`;
+  `Flow.comp_zero_comp_symm_eventuallyEq_id_of_target_mem_nhds` says the same for a partial
+  equivalence, such as an extended chart, at a point of which its target is a neighbourhood.
 * `Flow.fderiv_comp_zero_comp_symm`: the time-zero map read through a partial homeomorphism `q`
   has the identity as derivative at every point of the target of `q`;
   `Flow.fderiv_comp_zero_comp_symm_of_target_mem_nhds` says the same for a partial equivalence,
@@ -124,6 +125,13 @@ theorem comp_zero_comp_symm_eventuallyEq_id_of_target_mem_nhds (φ : Flow ℝ M)
     q ∘ φ 0 ∘ q.symm =ᶠ[𝓝 p] id := by
   filter_upwards [hp] with z hz
   simp [q.right_inv hz]
+
+/-- The time-zero map of a flow `φ`, read through a partial homeomorphism `q`, agrees with the
+identity near every point of the target of `q`. -/
+theorem comp_zero_comp_symm_eventuallyEq_id (φ : Flow ℝ M) {q : OpenPartialHomeomorph M E}
+    {p : E} (hp : p ∈ q.target) : q ∘ φ 0 ∘ q.symm =ᶠ[𝓝 p] id :=
+  φ.comp_zero_comp_symm_eventuallyEq_id_of_target_mem_nhds (q := q.toPartialEquiv)
+    (q.open_target.mem_nhds hp)
 
 end Transition
 
