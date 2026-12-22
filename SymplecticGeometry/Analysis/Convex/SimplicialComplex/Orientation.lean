@@ -5,13 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 public import SymplecticGeometry.LinearAlgebra.AffineSpace.SimplexSign
 public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Pure
 public import TauCeti.AlgebraicTopology.SimplicialComplex.VertexScheme
 public import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
-import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 import SymplecticGeometry.Analysis.Convex.Side
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pseudomanifold
@@ -66,6 +66,10 @@ This is the orientation of a subdivision used in the proof of [Pardon2016], Lemm
   `c` at `ρ`, times the sign comparing the two.
 * `Geometry.SimplicialComplex.affineIndependent_vertexEmbedding_of_realizationCell`: the vertices
   of a cell of the vertex scheme, read as points, are affinely independent.
+* `Geometry.SimplicialComplex.map_subtype_mem_cofacets_of_realizationCell`: a cell of the vertex
+  scheme containing a cell with one vertex fewer is, read as points, a cofacet of it.
+* `Geometry.SimplicialComplex.realizationCell_eq_of_convexHull_subset`: a cell of the vertex
+  scheme of `L` has its convex hull in that of at most one cell of that of `K` of the same size.
 
 ## References
 
@@ -88,6 +92,36 @@ theorem map_subtype_mem_faces_of_realizationCell {𝕜 E : Type*} [Ring 𝕜] [P
       k) :
     t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) ∈ L.faces :=
   mem_vertexScheme_iff.1 (addSingletons_le_iff.2 le_rfl t.val.property)
+
+/-- The vertices of a cell of the vertex scheme of a geometric complex `L`, listed in increasing
+order and read as points, are affinely independent. -/
+theorem affineIndependent_vertexEmbedding_of_realizationCell {𝕜 E : Type*} [Ring 𝕜]
+    [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E] {L : SimplicialComplex 𝕜 E}
+    [LinearOrder L.vertices] {k : ℕ}
+    (t : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
+      k) :
+    AffineIndependent 𝕜 (fun i => (t.vertexEmbedding i : E)) := by
+  have hf : Function.Injective fun i => (⟨t.vertexEmbedding i,
+      Finset.mem_map_of_mem _ (t.vertexEmbedding_mem i)⟩ :
+        t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices))) :=
+    fun a b hab => by
+      have := congrArg Subtype.val hab
+      exact t.vertexEmbedding.injective (Subtype.val_injective this)
+  exact (L.indep (map_subtype_mem_faces_of_realizationCell t)).comp_embedding ⟨_, hf⟩
+
+/-- If a cell `τ` of the vertex scheme of a geometric complex `L` lies in a cell `t` with one
+more vertex, then the vertices of `t`, read as points, form a cofacet in `L` of the face that
+the vertices of `τ` form. -/
+theorem map_subtype_mem_cofacets_of_realizationCell {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜]
+    [AddCommGroup E] [Module 𝕜 E] {L : SimplicialComplex 𝕜 E} {n : ℕ}
+    {τ : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
+      n}
+    {t : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
+      (n + 1)} (hτt : τ.val.val ⊆ t.val.val) :
+    t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) ∈
+      L.cofacets (n + 1) (τ.val.val.map (Function.Embedding.subtype (· ∈ L.vertices))) :=
+  mem_cofacets.2 ⟨map_subtype_mem_faces_of_realizationCell t,
+    by rw [Finset.card_map, t.property], Finset.map_subset_map.2 hτt⟩
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (K L : SimplicialComplex ℝ E)
   [LinearOrder K.vertices] [LinearOrder L.vertices] {n : ℕ}
@@ -133,6 +167,25 @@ theorem subdivisionChain_def (hL : L.faces.Finite)
 
 variable {K L}
 
+omit [LinearOrder K.vertices] [LinearOrder L.vertices] in
+/-- Two cells of the vertex scheme of `K` with `k + 1` vertices whose convex hulls both contain
+that of a cell of the vertex scheme of `L` with `k + 1` vertices are equal. -/
+theorem realizationCell_eq_of_convexHull_subset {k : ℕ}
+    (t : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
+      k)
+    {σ σ' : RealizationCell (addSingletons K.vertices K.vertexScheme.toPreAbstractSimplicialComplex)
+      k}
+    (hσ : convexHull ℝ (t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
+      convexHull ℝ (σ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E))
+    (hσ' : convexHull ℝ (t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
+      convexHull ℝ (σ'.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E)) :
+    σ = σ' :=
+  RealizationCell.ext <| Finset.map_injective _ <| eq_of_convexHull_subset_of_card_eq
+    (map_subtype_mem_faces_of_realizationCell t) (map_subtype_mem_faces_of_realizationCell σ)
+    (map_subtype_mem_faces_of_realizationCell σ')
+    (by rw [Finset.card_map, Finset.card_map, t.property, σ.property])
+    (by rw [Finset.card_map, Finset.card_map, t.property, σ'.property]) hσ hσ'
+
 /-- **The coefficients of the induced chain.** The coefficient of `subdivisionChain K L hL c` at
 an `(n + 1)`-simplex `t` of `L` is `c σ` times the sign comparing the vertices of `t` with those of
 `σ`, each in increasing order, for any `(n + 1)`-simplex `σ` of `K` whose convex hull contains that
@@ -153,14 +206,8 @@ theorem subdivisionChain_apply_of_convexHull_subset (hL : L.faces.Finite)
       convexHull ℝ (t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
         convexHull ℝ (σ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E) :=
     ⟨σ, hσ⟩
-  -- The simplex of `K` chosen in the definition is `σ`.
-  have he : h.choose = σ := by
-    refine RealizationCell.ext (Finset.map_injective (Function.Embedding.subtype _) ?_)
-    exact eq_of_convexHull_subset_of_card_eq (map_subtype_mem_faces_of_realizationCell t)
-      (map_subtype_mem_faces_of_realizationCell _) (map_subtype_mem_faces_of_realizationCell σ)
-      (by rw [Finset.card_map, Finset.card_map, t.property, h.choose.property])
-      (by rw [Finset.card_map, Finset.card_map, t.property, σ.property]) h.choose_spec hσ
-  rw [subdivisionChain_def, dite_eq_left h, he]
+  rw [subdivisionChain_def, dite_eq_left h,
+    realizationCell_eq_of_convexHull_subset t h.choose_spec hσ]
 
 /-- The coefficient of `subdivisionChain K L hL c` at an `(n + 1)`-simplex `t` of `L` is `0` when
 the convex hull of `t` lies in that of no `(n + 1)`-simplex of `K`. -/
@@ -195,22 +242,6 @@ theorem isUnit_subdivisionChain_apply (h : L.IsSubdivision K) (hK : K.IsPure (n 
     (addSingletonsCell (mem_toPreAbstractSimplicialComplex.2 hσ') hσn)
     (by rwa [addSingletonsCell_val_val])]
   exact (hc _).mul (Units.isUnit _)
-
-/-- The vertices of a cell of the vertex scheme of a geometric complex `L`, listed in increasing
-order and read as points, are affinely independent. -/
-theorem affineIndependent_vertexEmbedding_of_realizationCell {𝕜 E : Type*} [Ring 𝕜]
-    [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E] {L : SimplicialComplex 𝕜 E}
-    [LinearOrder L.vertices] {k : ℕ}
-    (t : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
-      k) :
-    AffineIndependent 𝕜 (fun i => (t.vertexEmbedding i : E)) := by
-  have hf : Function.Injective fun i => (⟨t.vertexEmbedding i,
-      Finset.mem_map_of_mem _ (t.vertexEmbedding_mem i)⟩ :
-        t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices))) :=
-    fun a b hab => by
-      have := congrArg Subtype.val hab
-      exact t.vertexEmbedding.injective (Subtype.val_injective this)
-  exact (L.indep (map_subtype_mem_faces_of_realizationCell t)).comp_embedding ⟨_, hf⟩
 
 open TauCeti.OrderedSimplicialChain RealizationCell in
 /-- The sign that relates the boundary coefficients of an `(n + 1)`-simplex `t` of `L` at its
@@ -287,33 +318,13 @@ private theorem simplexSign_mul_boundaryCell_eq
       ← face_val, ← hpts, ← hpts]; exact hfacet)
     (by rw [← coe_vertexEmbedding t, ← coe_vertexEmbedding σ, ← face_val, ← hpts,
       hfacet]; exact hside)
-  -- The facets, listed in increasing order, are the faces `t.face i` and `σ.face j`.
-  have hface : ∀ {V : Set E} [LinearOrder V] {M : PreAbstractSimplicialComplex V}
-      (s : RealizationCell (addSingletons V M) (n + 1)) (l : Fin (n + 2)),
-      ⇑((s.val.val.erase (s.val.val.orderEmbOfFin s.property l)).orderEmbOfFin
-        (Finset.card_erase_orderEmbOfFin s.property l)) = ⇑(s.face l).vertexEmbedding :=
-    fun s l => (Finset.orderEmbOfFin_unique _ (fun x => by
-      rw [← coe_vertexEmbedding, ← face_val]
-      exact RealizationCell.vertexEmbedding_mem _ x) (s.face l).strictMono_vertexEmbedding).symm
-  rw [hface, hface, ← coe_vertexEmbedding, ← coe_vertexEmbedding] at key
+  simp only [← coe_vertexEmbedding, ← face_val] at key
   have := congrArg Units.val key
   push_cast at this
   rw [mul_comm]
   exact this
 
-/-- The cells of the vertex scheme of `L` containing a cell `τ`, read as faces of `L`, are
-cofacets of `τ`. -/
-private theorem mem_cofacets_map_subtype {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜]
-    [AddCommGroup E] [Module 𝕜 E] {L : SimplicialComplex 𝕜 E} [LinearOrder L.vertices]
-    {τ : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
-      n}
-    {t : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
-      (n + 1)} (hτt : τ.val.val ⊆ t.val.val) :
-    t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) ∈
-      L.cofacets (n + 1) (τ.val.val.map (Function.Embedding.subtype (· ∈ L.vertices))) :=
-  mem_cofacets.2 ⟨map_subtype_mem_faces_of_realizationCell t,
-    by rw [Finset.card_map, t.property], Finset.map_subset_map.2 hτt⟩
-
+omit [LinearOrder K.vertices] [LinearOrder L.vertices] in
 /-- The matching of `IsSubdivision.existsUnique_mem_cofacets_convexHull_subset`, read on the
 cells of the vertex schemes. -/
 private theorem existsUnique_realizationCell_convexHull_subset (h : L.IsSubdivision K)
@@ -333,7 +344,7 @@ private theorem existsUnique_realizationCell_convexHull_subset (h : L.IsSubdivis
           convexHull ℝ (σ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E) := by
   have hu := h.existsUnique_mem_cofacets_convexHull_subset hL hK
     (map_subtype_mem_faces_of_realizationCell τ) (by rw [Finset.card_map, τ.property])
-    (by rw [Finset.card_map, ρ.property]) hτρ (mem_cofacets_map_subtype hρσ)
+    (by rw [Finset.card_map, ρ.property]) hτρ (map_subtype_mem_cofacets_of_realizationCell hρσ)
   obtain ⟨t', ht', ht'σ⟩ := hu.exists
   obtain ⟨ht'L, ht'k, hτt'⟩ := mem_cofacets.1 ht'
   obtain ⟨t, htL, rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 ht'L
@@ -343,9 +354,9 @@ private theorem existsUnique_realizationCell_convexHull_subset (h : L.IsSubdivis
       by rwa [addSingletonsCell_val_val]⟩, fun s ⟨hτs, hsσ⟩ => ?_⟩
   refine RealizationCell.ext (Finset.map_injective (Function.Embedding.subtype _) ?_)
   rw [addSingletonsCell_val_val]
-  exact hu.unique ⟨mem_cofacets_map_subtype hτs, hsσ⟩ ⟨ht', ht'σ⟩
+  exact hu.unique ⟨map_subtype_mem_cofacets_of_realizationCell hτs, hsσ⟩ ⟨ht', ht'σ⟩
 
-omit [LinearOrder K.vertices] in
+omit [LinearOrder K.vertices] [LinearOrder L.vertices] in
 /-- The other half of the matching, read on the cells of the vertex schemes: the convex hull of
 each cofacet of `τ` lies in that of a cofacet of `ρ`. -/
 private theorem exists_realizationCell_convexHull_subset (h : L.IsSubdivision K)
@@ -366,7 +377,7 @@ private theorem exists_realizationCell_convexHull_subset (h : L.IsSubdivision K)
   obtain ⟨σ', hσ', htσ'⟩ := h.exists_mem_cofacets_convexHull_subset hK
     (map_subtype_mem_faces_of_realizationCell τ) (by rw [Finset.card_map, τ.property])
     (map_subtype_mem_faces_of_realizationCell ρ) (by rw [Finset.card_map, ρ.property]) hτρ
-    (mem_cofacets_map_subtype hτt)
+    (map_subtype_mem_cofacets_of_realizationCell hτt)
   obtain ⟨hσ'K, hσ'k, hρσ'⟩ := mem_cofacets.1 hσ'
   obtain ⟨σ, hσK, rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 hσ'K
   rw [Finset.card_map] at hσ'k
@@ -397,26 +408,12 @@ theorem boundary_subdivisionChain_apply_of_convexHull_subset (h : L.IsSubdivisio
   have hLf : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E) :=
     haveI : Finite L.faces := hL.to_subtype
     locallyFinite_of_finite _
-  -- Each `(n + 1)`-simplex `σ ⊇ ρ` of `K` receives exactly one cofacet of `τ`, and each cofacet of
-  -- `τ` lies in only one `(n + 1)`-simplex of `K`.
+  -- Each `(n + 1)`-simplex `σ ⊇ ρ` of `K` receives exactly one cofacet of `τ`; each cofacet of `τ`
+  -- lies in only one `(n + 1)`-simplex of `K` (`realizationCell_eq_of_convexHull_subset`).
   have hex := fun (σ : RealizationCell
       (addSingletons K.vertices K.vertexScheme.toPreAbstractSimplicialComplex) (n + 1))
       (hρσ : ρ.val.val ⊆ σ.val.val) =>
     (existsUnique_realizationCell_convexHull_subset h hLf hK hτρ hρσ).exists
-  have huniq' : ∀ (t : RealizationCell
-      (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex) (n + 1))
-      (σ σ' : RealizationCell
-        (addSingletons K.vertices K.vertexScheme.toPreAbstractSimplicialComplex) (n + 1)),
-      convexHull ℝ (t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
-        convexHull ℝ (σ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E) →
-      convexHull ℝ (t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
-        convexHull ℝ (σ'.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E) →
-      σ = σ' := fun t σ σ' htσ htσ' =>
-    RealizationCell.ext <| Finset.map_injective _ <| eq_of_convexHull_subset_of_card_eq
-      (map_subtype_mem_faces_of_realizationCell t) (map_subtype_mem_faces_of_realizationCell σ)
-      (map_subtype_mem_faces_of_realizationCell σ')
-      (by rw [Finset.card_map, Finset.card_map, t.property, σ.property])
-      (by rw [Finset.card_map, Finset.card_map, t.property, σ'.property]) htσ htσ'
   -- Matched simplices contribute the same term.
   have hterm : ∀ (t : RealizationCell
       (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex) (n + 1))
@@ -449,7 +446,7 @@ theorem boundary_subdivisionChain_apply_of_convexHull_subset (h : L.IsSubdivisio
   · obtain ⟨-, htσ⟩ := (hex σ (hρσ σ hσ)).choose_spec
     obtain ⟨-, htσ'⟩ := (hex σ' (hρσ σ' hσ')).choose_spec
     rw [he] at htσ
-    exact huniq' _ σ σ' htσ htσ'
+    exact realizationCell_eq_of_convexHull_subset _ htσ htσ'
   · have hτt₀ := hτt t ht
     obtain ⟨σ, hρσ', htσ⟩ := exists_realizationCell_convexHull_subset h hK hτρ hτt₀
     have hσ : c σ * boundaryCell ℤ σ ρ * simplexSign ℝ (fun i => (τ.vertexEmbedding i : E))
