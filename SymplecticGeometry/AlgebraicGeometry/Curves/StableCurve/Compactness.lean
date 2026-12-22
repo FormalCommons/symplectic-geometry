@@ -300,20 +300,10 @@ theorem eq_of_forall_normalizedCoords_eq {ι : Type*} {w w' : (Fin 4 ↪ L) → 
     (ht : ∀ q : Fin 3 ↪ L, ∃ v, Injective fun k ↦ normalizedCoords w (t v) (q k))
     (h : ∀ v, normalizedCoords w (t v) = normalizedCoords w' (t v)) : w = w' := by
   funext q
-  obtain ⟨v, hv⟩ := ht (Fin.castSuccEmb.trans q)
-  have hv' : Injective fun k ↦ normalizedCoords w' (t v) ((Fin.castSuccEmb.trans q) k) := by
-    simpa only [h v] using hv
-  have hq : q 3 ∉ range (Fin.castSuccEmb.trans q) := by
-    rintro ⟨k, hk⟩
-    have := q.injective hk
-    fin_cases k <;> simp_all
-  have hsnoc : Fin.Embedding.snoc (Fin.castSuccEmb.trans q) hq = q := by
-    ext k : 1
-    rw [Fin.Embedding.coe_snoc_three]
-    fin_cases k <;> simp
-  rw [← hsnoc, ← normalizedCoords_of_notMem w hq, ← normalizedCoords_of_notMem w' hq,
+  obtain ⟨v, hv⟩ := ht (Fin.Embedding.init q)
+  rw [← normalizedCoords_init_last w, ← normalizedCoords_init_last w',
     normalizedCoords_eq_crossRatio_normalizedCoords hw hv,
-    normalizedCoords_eq_crossRatio_normalizedCoords hw' hv', h v]
+    normalizedCoords_eq_crossRatio_normalizedCoords hw' (h v ▸ hv), h v]
 
 /-! ### Every point of the space comes from a stable tree -/
 
@@ -485,9 +475,8 @@ theorem exists_mem_nhds_eq_of_forall_normalizedCoords_eq {C : TreeCurve L} (hC :
       (injective_pointToward_median q)
     rw [← coe_toModuli C hC] at h
     have hc : Continuous fun (w : Moduli L) (k : Fin 3) ↦
-        normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t (C.median q)) (q k) :=
-      continuous_pi fun k ↦ (continuous_apply (q k)).comp
-        ((continuous_normalizedCoords _).comp continuous_subtypeVal)
+        normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t (C.median q)) (q k) := by
+      fun_prop
     exact hc.continuousAt.preimage_mem_nhds (TauCeti.isOpen_setOf_injective.mem_nhds h)
   exact ⟨_, hU, fun w hw w' _ h ↦ Subtype.ext
     (eq_of_forall_normalizedCoords_eq w.property w'.property (fun q ↦ ⟨_, hw q⟩) h)⟩
