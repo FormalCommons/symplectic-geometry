@@ -1140,11 +1140,10 @@ differentiated in the base.
       (`p = 3`, `ℓ = 1`, `η = 0`) makes them converge in `C¹` to that
       constant, against the norm `1` at `0`.
    - (e) **Convergence in `C¹`.** With these bounds
-      `TauCeti.exists_subseq_tendstoLocallyUniformlyOn_of_isWeakCauchyRiemannOn_of_norm_fderiv_le`
-      gives,
-      in every subsequence, a further one that converges in `C¹`, and
-      the limit is `W_{c₀} ∘ ε₀⁻¹`, the limit in `C⁰`; so the whole
-      sequence converges in `C¹`. Its component `v_α` is `(ε k)⁻¹`, so
+      `TauCeti.forall_le_tendstoLocallyUniformlyOn_of_isWeakCauchyRiemannOn_of_tendstoLocallyUniformlyOn`
+      (`ℓ = 1`, `η = 0`) makes the whole sequence converge in `C¹` to
+      `W_{c₀} ∘ ε₀⁻¹`, the limit in `C⁰`, with no passage to
+      subsequences. Its component `v_α` is `(ε k)⁻¹`, so
       composing back with `ε k` the maps `f (c k, ·)` converge in `C¹`
       near `z₀`, read through `lift`, which gives the continuity of the
       derivatives at `(c₀, z₀)`. Each slice is smooth near `z₀`, since
