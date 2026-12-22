@@ -93,8 +93,8 @@ change morphism at the points `i' x'` and the same statement for the two identif
 (`TopCat.Sheaf.stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward`,
 `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app`).
 It is the isomorphism that Tau Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` gives for the
-adjunction `Opens.map H.hom ⊣ Opens.map H.inv` of the equivalence `Opens.mapMapIso H`: both are
-left adjoints of `H.inv_*` compared through the adjunctions, so it is enough that ours carries
+adjunction `Opens.map H.hom ⊣ Opens.map H.inv` of the equivalence `Opens.mapMapIso H`. Both are
+left adjoints of `H.inv_*`, so it is enough that ours carries
 the unit of `H.inv^* ⊣ H.inv_*` to that of `H.hom_* ⊣ H.inv_*`, which reduces, on sections, to
 two restrictions of the sheaf between the same opens.
 
