@@ -6,13 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CrossAt
 public import SymplecticGeometry.Data.Set.Prod
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Prod
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.Linear
 import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
-import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.CubicalPair
 import SymplecticGeometry.Topology.Constructions.SumProd
 
@@ -43,7 +43,11 @@ product of the pairs (`TopCat.singularHomologyCrossRelPair`) with coefficients `
 lands in the homology of `X × Y` relative to `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})`, followed by the
 multiplication of the coefficients `ULift ℤ ⊗ ULift ℤ` back to `ULift ℤ`
 (`ModuleCat.uliftTensorSelfIso`) and by the map to the complement of `(x, y)`
-(`SymplecticGeometry.localHomologyCrossAt_eq`). It is natural in maps of pairs
+(`SymplecticGeometry.localHomologyCrossAt_eq`). So it is the cross product of local homology at
+points for the coefficients `ULift ℤ` with that multiplication
+(`SymplecticGeometry.localHomologyCrossAt_eq_localHomologyMulCrossAt`), and its associativity
+(`SymplecticGeometry.localHomologyCrossAt_assoc`) is the general
+`SymplecticGeometry.localHomologyMulCrossAt_assoc`. It is natural in maps of pairs
 (`SymplecticGeometry.localHomologyMap_tensorHom_localHomologyMap_localHomologyCrossAt`, from Tau
 Ceti's `TauCeti.localHomologyRestriction_localHomologyCross_localHomologyMap_tmul`), and on
 classes coming from absolute homology it is the absolute cross product
@@ -218,6 +222,15 @@ theorem localHomologyCrossAt_eq (x : X) (y : Y) (p q n : ℕ) (h : p + q = n) :
       ({x}ᶜ : Set (TopCat.of X)) ({y}ᶜ : Set (TopCat.of Y)) p q n h),
     TopCat.singularHomologyCrossRelPair_coefficient_naturality_assoc]
 
+/-- The cross product of local homology classes is the cross product of local homology at points
+with the coefficients `ULift ℤ` multiplied by `ModuleCat.uliftTensorSelfIso ℤ`. -/
+theorem localHomologyCrossAt_eq_localHomologyMulCrossAt (x : X) (y : Y) (p q n : ℕ)
+    (h : p + q = n) :
+    localHomologyCrossAt x y p q n h =
+      localHomologyMulCrossAt (ModuleCat.uliftTensorSelfIso ℤ).hom x y p q n h := by
+  rw [localHomologyCrossAt_eq, localHomologyMulCrossAt_def, TopPair.prodComplSingletonIso_hom,
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap]
+
 /-- The local homology cross product, read back in the homology of `X × Y` relative to
 `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})` with the coefficients split again by the inverse of
 `ModuleCat.uliftTensorSelfIso ℤ`, is the cross product of the pairs `(X, X ∖ {x})` and
@@ -338,21 +351,15 @@ theorem localHomologyCrossAt_assoc (x : X) (y : Y) (z : Z) (p q r pq qr n : ℕ)
       localHomologyCrossAt (x, y) z pq r n hn ≫
         localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
           (Homeomorph.prodAssoc X Y Z).toContinuousMap
-          (by rintro ⟨⟨a, b⟩, c⟩ h; simpa [and_assoc] using h) n =
+          (Homeomorph.preimage_singleton_subset_of_apply_eq (y := (x, y, z)) rfl) n =
       (α_ _ _ _).hom ≫
         (localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({x} : Set X) p ◁
           localHomologyCrossAt y z q r qr hqr) ≫
         localHomologyCrossAt x (y, z) p qr n hn' := by
-  -- The associativity of the cross product at complements of points, with the multiplication of
-  -- `ULift ℤ`, after moving each coefficient map before the map of pairs that precedes it.
-  have h := TopCat.singularHomologyCrossRelPair_compl_singleton_mul_assoc x y z p q r pq qr n
-    hpq hqr hn hn' (ModuleCat.uliftTensorSelfIso ℤ).hom
-    (MonObj.mul_assoc (ModuleCat.of ℤ (ULift.{0} ℤ)))
-  simp only [TopPair.prodComplSingletonIso_hom,
-    TopPair.singularHomologyMap_singularHomologyCoefficientMap,
-    TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc] at h
-  simp only [localHomologyCrossAt_eq, localHomologyMap_def, Category.assoc]
-  exact h
+  -- The multiplication of `ULift ℤ` is associative: `ULift ℤ` is a monoid object.
+  simp only [localHomologyCrossAt_eq_localHomologyMulCrossAt]
+  exact localHomologyMulCrossAt_assoc _ (MonObj.mul_assoc (ModuleCat.of ℤ (ULift.{0} ℤ))) x y z
+    p q r pq qr n hpq hqr hn hn'
 
 end Assoc
 

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Module
+public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Orbit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 import SymplecticGeometry.Algebra.Torsor.Sigma
@@ -89,7 +90,7 @@ variable [I.Boundaryless] [CompactSpace M] [T2Space M] (hω : ω.IsSymplectic)
   {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
     (TopCat.of M) →+ ℝ}
   (harea : ∀ y a, area (hurewiczIntHom M y 1 a) =
-    sphereIntegralHom y ((SmoothForm.isSmoothForm ω).of_le (by simp))
+    sphereIntegralHom y (SmoothForm.isSmoothForm_of_leInfty ω 1)
       ((SmoothForm.isClosed_def ω).1 hω.isClosed) a)
   {chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
     (TopCat.of M) →+ ℤ}
@@ -111,7 +112,7 @@ with their grading and action as the generators over the vertices of the simplic
     (fun t ↦ ((jhObjEquiv ω 0 z).contMDiff_vertexH 0 t).of_le (by simp)) chern hc p
   a {z} p := DiscCappedOrbit.action
     ((jhObjEquiv ω 0 z).contMDiff_hamiltonianVectorField_neg_vertexH 0)
-    ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+    (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
     harea p
 
 variable {hω harea hc}
@@ -131,7 +132,7 @@ theorem a_orbitGenerators {z : (SSet.toSemiSSet.obj (jh ω)).obj (op ⦋0⦌ₛ)
     (p : (orbitGenerators hω harea hc).P z) :
     (orbitGenerators hω harea hc).a p = DiscCappedOrbit.action
       ((jhObjEquiv ω 0 z).contMDiff_hamiltonianVectorField_neg_vertexH 0)
-      ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+      (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
       harea p :=
   (rfl)
 
@@ -187,7 +188,7 @@ theorem a_orbitGenerators_eq_of_heq {z : (SSet.toSemiSSet.obj (jh ω)).obj (op �
       (fun p : ℝ × M ↦ (⟨p.2, ω.hamiltonianVectorField (-H' p.1) p.2⟩ : TangentBundle I M)))
     {p : (orbitGenerators hω harea hc).P z} {p' : DiscCappedOrbit ω H'} (hp : p ≍ p') :
     (orbitGenerators hω harea hc).a p = DiscCappedOrbit.action hX
-      ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+      (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
       harea p' :=
   DiscCappedOrbit.action_congr_heq _ _ _ harea hX e hp
 
@@ -202,10 +203,10 @@ is a vertex, the action of `p` is less than that of `q` (`h`). -/
     (p : DiscCappedOrbit ω (σ.vertexH 0)) (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n)))
     (h : n = 0 →
       DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
-        ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+        (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
         harea p <
       DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
-        ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+        (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
         harea q) :
     Triple (orbitGenerators hω harea hc) where
   n := n
@@ -221,10 +222,10 @@ variable {hω harea hc} (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertex
   (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n)))
   (h : n = 0 →
     DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
-      ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+      (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
       harea p <
     DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
-      ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+      (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
       harea q)
 
 @[simp]
@@ -252,7 +253,7 @@ theorem q_trajectoryTriple_heq : (trajectoryTriple hω harea hc σ p q h).q ≍ 
 theorem a_p_trajectoryTriple :
     (orbitGenerators hω harea hc).a (trajectoryTriple hω harea hc σ p q h).p =
       DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
-        ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+        (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
         harea p :=
   a_orbitGenerators_eq_of_heq (vertexH_jhObjEquiv_vertex σ 0) _ (p_trajectoryTriple_heq σ p q h)
 
@@ -261,7 +262,7 @@ theorem a_p_trajectoryTriple :
 theorem a_q_trajectoryTriple :
     (orbitGenerators hω harea hc).a (trajectoryTriple hω harea hc σ p q h).q =
       DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
-        ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+        (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
         harea q :=
   a_orbitGenerators_eq_of_heq (vertexH_jhObjEquiv_vertex σ (Fin.last n)) _
     (q_trajectoryTriple_heq σ p q h)
@@ -337,7 +338,7 @@ the capped orbit of `σ.vertexH v` that `orbitGeneratorsEquiv` reads it as. -/
 theorem action_orbitGeneratorsEquiv (v : Fin (n + 1))
     (x : (orbitGenerators hω harea hc).P (vertex (trajectoryTriple hω harea hc σ p q h).σ v)) :
     DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH v)
-        ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+        (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
         harea (orbitGeneratorsEquiv hω harea hc σ p q h v x) =
       (orbitGenerators hω harea hc).a x :=
   (a_orbitGenerators_eq_of_heq (vertexH_jhObjEquiv_vertex σ v) _
