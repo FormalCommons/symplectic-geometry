@@ -83,6 +83,8 @@ public section
 open Complex Filter Function Metric Set Topology
 open scoped Manifold
 
+open SymplecticGeometry (IsConvergentRoot)
+
 namespace TauCeti.SmoothTwoForm
 
 section Tree
@@ -346,11 +348,10 @@ theorem IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNe
   refine ⟨δ, hδ, fun p u Ω s ε w₀ η δ' m ε₀ c₀ htree hδ' hp hΩ hΩD hc₀ hu hfl hε hε₀ hsw ↦ ?_⟩
   have h8 : ∀ R x : ℝ, R * (8 * x) = 8 * R * x := fun _ _ ↦ by ring
   have h84 : ∀ x : ℝ, 8 * x / 4 = 2 * x := fun _ ↦ by ring
-  -- The roots that the induction keeps: eventually positive converging scales, and centres
-  -- whose point at the root tends to `c₀`. The root of each child tree has the same properties.
-  refine htree.imp_of_imp (fun s ε w₀ ↦ (∀ᶠ n in atTop, 0 < ε n) ∧
-      (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧ Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀))
-    ⟨hε, ⟨ε₀, hε₀⟩, hsw⟩
+  -- The roots that the induction keeps, `IsConvergentRoot c₀`: eventually positive converging
+  -- scales, and centres whose point at the root tends to `c₀`. The root of each child tree has
+  -- the same properties.
+  refine htree.imp_of_imp (IsConvergentRoot c₀) ⟨hε, ⟨ε₀, hε₀⟩, hsw⟩
     (fun _ _ _ _ _ _ _ _ _ _ hl hP z _ ↦ (hl.tendsto_mul_scale_and_tendsto_add_smul hP).2.2 z)
     fun s ε w₀ ε' s' Z v q m' a hlevel hP z _ hneck ↦
       isAttachedChild_def.2 fun ε'' s'' Z'' v'' q'' m'' a'' hc hmη ↦ ?_
@@ -368,7 +369,7 @@ theorem IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNe
       (hc.tendsto_mul_scale_and_tendsto_add_smul (hPc z)).2.1
       (by simpa using ((tendsto_nhds_of_tendsto_nhdsWithin hκ).const_mul ρ).const_mul 2)
       (hΩ.mem_nhds hc₀)).mono fun _ hn w hw ↦ hn w hw.2
-  refine hatt hlevel hc hP.1 hρ (by norm_num : (0 : ℝ) < 8) hp (.of_forall fun _ ↦ hΩ)
+  refine hatt hlevel hc hP.eventually_pos hρ (by norm_num : (0 : ℝ) < 8) hp (.of_forall fun _ ↦ hΩ)
     (.of_forall fun _ ↦ hΩD) hu hfl hAΩ ?_ (fun η' hη' ↦ ?_) (hneck.outer hc)
   · filter_upwards [hρE] with n hn
     simp only [h84]

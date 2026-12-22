@@ -92,9 +92,9 @@ tree of mass `m z` with mass gap `η`, for the rescalings `w ↦ u_{χ k}(0 + 1 
 the data `0`, `K_{χ k} dt`, and the structure `σ.J (ℓ (z.1))`, and these rescalings have a
 `TauCeti.SmoothTwoForm.BubbleTreeSpheres` for that root and that mass:
 
-* there are finitely many levels of these rescalings, indexed by a finite type `ι`, each with
-  eventually positive converging scales, with centres whose point at the root tends to `z`, and
-  with a mass `mass i`;
+* there are finitely many levels of these rescalings, indexed by a finite type `ι`, each with a
+  root that is a `SymplecticGeometry.IsConvergentRoot` for `z` (eventually positive converging
+  scales, with centres whose point at the root tends to `z`), and with a mass `mass i`;
 * one of them, `root`, has root centres `0`, root scales `1`, root point `z` and mass `m z`, and
   every other one is the child, at a bubbling point of another level, with the mass of that
   bubbling point, and every bubbling point of a level has such a child among them;
@@ -104,8 +104,9 @@ the data `0`, `K_{χ k} dt`, and the structure `σ.J (ℓ (z.1))`, and these res
 
 Moreover:
 
-* the masses of the bubbling points of each level lie between `η` and its mass minus `η`, and its
-  mass is the area of its map plus the masses of its bubbling points;
+* the levels are `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsBalanced` for `η`: the masses of the
+  bubbling points of each level lie between `η` and its mass minus `η`, and its mass is the area
+  of its map plus the masses of its bubbling points;
 * each level whose map is constant has at least two bubbling points.
 
 The energy of the sphere of each level is the area of its map: this is
@@ -143,12 +144,8 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_su
           (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
           (σ.J (ℓ.curve z.1)) e
           (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
-          (fun s ε w ↦ (∀ᶠ k in atTop, 0 < ε k) ∧ (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧
-            Tendsto (fun k ↦ s k + ε k • w) atTop (𝓝 z))
-          (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
-        (∀ j, ∀ w ∈ T.Z j, η ≤ T.m' j w ∧ T.m' j w + η ≤ T.mass j) ∧
-        (∀ j, T.mass j = (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (T.v j) y) +
-          ∑ w ∈ T.Z j, T.m' j w) ∧
+          (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
+        T.IsBalanced η ∧
         ∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card := by
   -- A parametrization of the simplex, parameters of the shifted cylinders in a compact set `C`,
   -- and data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
@@ -181,17 +178,12 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_su
           (c (χ₀ (ψ k)) + w.1, w.2))
         (σ.J (ℓ.curve z.1)) e
         (fun k w ↦ (x (χ₀ (ψ k))).cylinderMap (i (χ₀ (ψ k))) (c (χ₀ (ψ k)) + w.1, w.2))
-        (fun s ε w ↦ (∀ᶠ k in atTop, 0 < ε k) ∧ (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧
-          Tendsto (fun k ↦ s k + ε k • w) atTop (𝓝 z))
-        (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
-      (∀ j, ∀ w ∈ L.Z j, η ≤ L.m' j w ∧ L.m' j w + η ≤ L.mass j) ∧
-      (∀ j, L.mass j = (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v j) y) +
-        ∑ w ∈ L.Z j, L.m' j w) ∧
+        (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z), L.IsBalanced η ∧
       (m z = ∑ j, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v j) y) ∧
       ∀ j, (∀ y y', L.v j y = L.v j y') → 2 ≤ (L.Z j).card by
-    obtain ⟨L, hgap, hid, hsum, hghost⟩ := hlev
+    obtain ⟨L, hL, hsum, hghost⟩ := hlev
     obtain ⟨T, rfl⟩ := L.exists_bubbleTreeSpheres hsum
-    exact ⟨T, hgap, hid, hghost⟩
+    exact ⟨T, hL, hghost⟩
   -- The energy densities of the shifted cylinders are continuous, so integrable on balls.
   have hint (k : ℕ) (y : ℝ × ℝ) (R : ℝ) : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0)
       (σ.cylinderKt φ (r k)) (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2))) (ball y R) :=
