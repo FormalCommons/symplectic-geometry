@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Convex.Side
 import Mathlib.Analysis.Convex.Join
+import SymplecticGeometry.LinearAlgebra.AffineSpace.AffineSubspace.Basic
 
 /-!
 # Sides of an affine subspace
@@ -61,12 +62,9 @@ theorem WSameSide.mem_affineSpan_insert {s : AffineSubspace R P} {x y : P} (h : 
 /-- If `x` and `y` lie strictly on the same side of an affine subspace `s`, then `s` and `x` span
 the same affine subspace as `s` and `y`. -/
 theorem SSameSide.affineSpan_insert_eq {s : AffineSubspace R P} {x y : P} (h : s.SSameSide x y) :
-    affineSpan R (insert x (s : Set P)) = affineSpan R (insert y (s : Set P)) := by
-  have key : ∀ {x y : P}, s.SSameSide x y →
-      affineSpan R (insert y (s : Set P)) ≤ affineSpan R (insert x (s : Set P)) := fun h =>
-    affineSpan_le.2 (Set.insert_subset (h.wSameSide.mem_affineSpan_insert h.left_notMem)
-      ((Set.subset_insert _ _).trans (subset_affineSpan R _)))
-  exact le_antisymm (key h.symm) (key h)
+    affineSpan R (insert x (s : Set P)) = affineSpan R (insert y (s : Set P)) :=
+  affineSpan_insert_eq_of_mem_affineSpan_insert (h.wSameSide.mem_affineSpan_insert h.left_notMem)
+    (by simpa using h.right_notMem)
 
 /-- A point `y` weakly on the opposite side of an affine subspace `s` from a point `x` not in `s`
 lies in the affine span of `s` and `x`. -/
@@ -80,12 +78,9 @@ theorem WOppSide.mem_affineSpan_insert {s : AffineSubspace R P} {x y : P} (h : s
 /-- If `x` and `y` lie strictly on opposite sides of an affine subspace `s`, then `s` and `x` span
 the same affine subspace as `s` and `y`. -/
 theorem SOppSide.affineSpan_insert_eq {s : AffineSubspace R P} {x y : P} (h : s.SOppSide x y) :
-    affineSpan R (insert x (s : Set P)) = affineSpan R (insert y (s : Set P)) := by
-  have key : ∀ {x y : P}, s.SOppSide x y →
-      affineSpan R (insert y (s : Set P)) ≤ affineSpan R (insert x (s : Set P)) := fun h =>
-    affineSpan_le.2 (Set.insert_subset (h.wOppSide.mem_affineSpan_insert h.left_notMem)
-      ((Set.subset_insert _ _).trans (subset_affineSpan R _)))
-  exact le_antisymm (key h.symm) (key h)
+    affineSpan R (insert x (s : Set P)) = affineSpan R (insert y (s : Set P)) :=
+  affineSpan_insert_eq_of_mem_affineSpan_insert (h.wOppSide.mem_affineSpan_insert h.left_notMem)
+    (by simpa using h.right_notMem)
 
 section Convex
 
