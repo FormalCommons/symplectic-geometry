@@ -20,7 +20,9 @@ The equation holds by definition, but not at instance transparency. A section of
 over `U` that is followed by `TopCat.KPresheaf.kRestrict`, whose source is `F.obj.toPresheafObj U`,
 gives a composite that `rw` can reassociate only once the `eqToHom` of this equation is put
 between the two factors. That `eqToHom` is an identity, and
-`TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp` removes it again in a proof.
+`TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp` removes it again in a proof. Read in
+this way, the sheaf of a morphism of K-sheaves acts on components by that morphism
+(`TopCat.sheafEquivKSheaf_inverse_map_hom_app_comp_kRestrict`).
 
 ## References
 
@@ -58,5 +60,22 @@ theorem eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp (F : KSheaf C X) (U : 
     (g : F.obj.toPresheafObj U ⟶ Z) :
     eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C X F U) ≫ g = g :=
   (eq_whisker (eqToHom_refl _ _) g).trans (Category.id_comp g)
+
+/-- The sheaf of a morphism `φ : F ⟶ G` of K-sheaves acts on components by `φ`: a section over `U`
+of the sheaf of `F`, carried to the sheaf of `G` and read on a compact `K ⊆ U`, is its component on
+`K` followed by `φ` on `K`. Both components are read through the `eqToHom` of
+`TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`. -/
+@[reassoc]
+theorem sheafEquivKSheaf_inverse_map_hom_app_comp_kRestrict {F G : KSheaf C X} (φ : F ⟶ G)
+    (U : Opens X) (K : Compacts X) (h : (K : Set X) ⊆ U) :
+    ((sheafEquivKSheaf C X).inverse.map φ).hom.app (op U) ≫
+        eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C X G U) ≫ G.obj.kRestrict U K h =
+      eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C X F U) ≫ F.obj.kRestrict U K h ≫
+        φ.hom.app (op K) := by
+  rw [eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
+    eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
+  exact (congrArg (fun ψ ↦ ψ.app (op U) ≫ G.obj.kRestrict U K h)
+    (sheafEquivKSheaf_inverse_map_hom C X φ)).trans
+    (KPresheaf.toPresheafFunctorMap_app_kRestrict φ.hom U K h)
 
 end TopCat

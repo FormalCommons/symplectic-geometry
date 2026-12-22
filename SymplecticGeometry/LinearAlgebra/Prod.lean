@@ -30,6 +30,12 @@ onto `W` along `C`. It is bijective (`Submodule.bijective_projectionOnto_prodMap
 Hence `V ∩ (C × M₂)` is the graph of a unique linear map `σ : M₂ → M₁`
 (`Submodule.existsUnique_linearMap_mem_and_prodMk_mem`), and every `v ∈ V` splits as
 `v.1 = π v.1 + σ v.2` (`Submodule.fst_eq_projectionOnto_add_of_mem`).
+
+If `V` contains the graph `{(τ z, z)}` of a linear map `τ : M₂ → M₁`, then `V` is transverse to
+`M₁ × {0}`, since `(x, z) = (τ z, z) + (x - τ z, 0)`
+(`Submodule.sup_range_inl_eq_top_of_forall_prodMk_mem`). For a complement `C` of `W`, the map
+`σ z = p (τ z)`, with `p` the projection onto `C` along `W`, satisfies `σ z ∈ C` and
+`(σ z, z) ∈ V` (`Submodule.projection_apply_mem_and_prodMk_mem`), so it is the map `σ` above.
 -/
 
 public section
@@ -137,5 +143,29 @@ theorem Submodule.existsUnique_linearMap_mem_and_prodMk_mem {R M₁ M₂ : Type*
   have h := fst_eq_projectionOnto_add_of_mem hC hσ' (hσ z).2
   rwa [projectionOnto_apply_of_mem_right hC (hσ z).1, ZeroMemClass.coe_zero, zero_add,
     eq_comm] at h
+
+/-- A submodule `V` of `M₁ × M₂` that contains the graph `{(τ z, z)}` of a linear map
+`τ : M₂ → M₁` is transverse to `M₁ × {0}`. -/
+theorem Submodule.sup_range_inl_eq_top_of_forall_prodMk_mem {R M₁ M₂ : Type*} [Ring R]
+    [AddCommGroup M₁] [Module R M₁] [AddCommGroup M₂] [Module R M₂] {V : Submodule R (M₁ × M₂)}
+    {τ : M₂ →ₗ[R] M₁} (hτ : ∀ z, (τ z, z) ∈ V) :
+    V ⊔ LinearMap.range (LinearMap.inl R M₁ M₂) = ⊤ := by
+  refine eq_top_iff.2 fun ⟨x, z⟩ _ ↦
+    mem_sup.2 ⟨(τ z, z), hτ z, (x - τ z, 0), ⟨x - τ z, rfl⟩, ?_⟩
+  simp
+
+/-- Let `V` be a submodule of `M₁ × M₂` that contains the graph `{(τ z, z)}` of a linear map
+`τ : M₂ → M₁`, and let `C` be a complement in `M₁` of `W = {x | (x, 0) ∈ V}`. Then the projection
+`σ z` of `τ z` onto `C` along `W` satisfies `σ z ∈ C` and `(σ z, z) ∈ V`. -/
+theorem Submodule.projection_apply_mem_and_prodMk_mem {R M₁ M₂ : Type*} [Ring R]
+    [AddCommGroup M₁] [Module R M₁] [AddCommGroup M₂] [Module R M₂] {V : Submodule R (M₁ × M₂)}
+    {C : Submodule R M₁} (hC : IsCompl (V.comap (LinearMap.inl R M₁ M₂)) C) {τ : M₂ →ₗ[R] M₁}
+    (hτ : ∀ z, (τ z, z) ∈ V) (z : M₂) :
+    C.projection _ hC.symm (τ z) ∈ C ∧ (C.projection _ hC.symm (τ z), z) ∈ V := by
+  refine ⟨projection_apply_mem _ _, ?_⟩
+  have hW : LinearMap.inl R M₁ M₂ (τ z - C.projection _ hC.symm (τ z)) ∈ V :=
+    sub_projection_mem hC.symm (τ z)
+  convert V.sub_mem (hτ z) hW using 1
+  simp
 
 end
