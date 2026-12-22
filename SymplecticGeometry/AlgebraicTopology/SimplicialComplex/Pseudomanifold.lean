@@ -87,6 +87,9 @@ dimension this adds no simplex of the dimension of the orientation.
   `PreAbstractSimplicialComplex.isPseudomanifold_restrict_iff`: the same for the restriction
   `K.restrict S` to a set `S` of vertices that contains every vertex of `K`, ordered as a subset
   of `ι`.
+* `PreAbstractSimplicialComplex.isPseudomanifold_iff_of_map_eq_map`: two complexes on linearly
+  ordered types with the same image under injective maps into a common type satisfy the
+  pseudomanifold conditions together.
 * `PreAbstractSimplicialComplex.relativeTopCycles_succ_eq_comap`: in positive dimension, the
   relative top cycles are the chains whose boundary is supported on the boundary subcomplex.
 * `PreAbstractSimplicialComplex.isCoherentOrientation_iff_mem_relativeTopCycles`: a coherent
@@ -584,6 +587,27 @@ theorem isPseudomanifold_restrict_iff (hS : K.vertices ⊆ S) :
     (K.restrict S).IsPseudomanifold k ↔ K.IsPseudomanifold k := by
   rw [← isPseudomanifold_map_iff Subtype.val_injective,
     map_val_restrict_of_vertices_subset hS]
+
+/-- If two complexes `M` on `ι` and `N` on `κ`, both linearly ordered, have the same image under
+injective maps `f : ι → E` and `g : κ → E`, then `M` is a pseudomanifold of dimension `k` exactly
+when `N` is. -/
+theorem isPseudomanifold_iff_of_map_eq_map {κ E : Type*} [LinearOrder κ] [DecidableEq E]
+    {M : PreAbstractSimplicialComplex ι} {N : PreAbstractSimplicialComplex κ} {f : ι → E}
+    {g : κ → E} (hf : Function.Injective f) (hg : Function.Injective g)
+    (h : M.map f = N.map g) : M.IsPseudomanifold k ↔ N.IsPseudomanifold k := by
+  have hφ (v : M.vertices) : ∃ w, g w = f v := by
+    obtain ⟨w, -, hw⟩ := singleton_mem_map_iff.1
+      (h ▸ singleton_mem_map_iff.2 ⟨v.val, mem_vertices.1 v.property, rfl⟩ :
+        ({f v} : Finset E) ∈ N.map g)
+    exact ⟨w, hw⟩
+  choose φ hφ using hφ
+  have hgφ : g ∘ φ = f ∘ Subtype.val := funext hφ
+  have hφi : Function.Injective φ :=
+    fun v w hvw => Subtype.val_injective (hf (by rw [← hφ, ← hφ, hvw]))
+  have hN : (M.restrict M.vertices).map φ = N := map_injective hg (by
+    rw [map_map, hgφ, ← map_map, map_val_restrict_of_vertices_subset subset_rfl, h] :
+      ((M.restrict M.vertices).map φ).map g = N.map g)
+  rw [← hN, isPseudomanifold_map_iff hφi, isPseudomanifold_restrict_iff subset_rfl]
 
 end Restrict
 
