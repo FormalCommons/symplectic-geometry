@@ -10,6 +10,7 @@ public import TauCeti.Analysis.Normed.Operator.ComplexLinearPart
 public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
+import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import TauCeti.LinearAlgebra.Complex.Module
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
@@ -59,7 +60,8 @@ an operator whose complex-linear part is bounded below by `c` and whose complex-
 has operator norm at most `b` is bounded below by `c - b`
 (`TauCeti.sub_mul_norm_le_norm_apply_of_complexLinearPartContinuousLinearMap`). This is the case
 of the general fact that adding an operator of norm at most `b` to one bounded below by `c` gives
-one bounded below by `c - b` (`ContinuousLinearMap.sub_mul_norm_le_norm_add_apply`).
+one bounded below by `c - b` (`ContinuousLinearMap.sub_mul_norm_le_norm_add_apply`, in
+`SymplecticGeometry/Analysis/Normed/Operator/LowerBound.lean`).
 When `J` and `J'` do not increase norms, neither part increases operator norms
 (`TauCeti.norm_complexLinearPartContinuousLinearMap_le`,
 `TauCeti.norm_complexAntilinearPartContinuousLinearMap_le`).
@@ -149,22 +151,6 @@ pointwise step of the bound on `|s|` at the critical points of `log |s|²` in [D
 public section
 
 namespace ContinuousLinearMap
-
-section BoundedBelow
-
-variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [SeminormedAddCommGroup E]
-  [NormedSpace 𝕜 E] [SeminormedAddCommGroup F] [NormedSpace 𝕜 F]
-
-/-- If `A` is bounded below by `c`, so that `c * ‖v‖ ≤ ‖A v‖` for all `v`, and `‖B‖ ≤ b`, then
-`A + B` is bounded below by `c - b`. -/
-theorem sub_mul_norm_le_norm_add_apply {A B : E →L[𝕜] F} {c b : ℝ}
-    (hA : ∀ v, c * ‖v‖ ≤ ‖A v‖) (hB : ‖B‖ ≤ b) (v : E) : (c - b) * ‖v‖ ≤ ‖(A + B) v‖ := by
-  have hBv := B.le_of_opNorm_le hB v
-  have := norm_sub_le_norm_add (A v) (B v)
-  rw [add_apply]
-  linarith [hA v]
-
-end BoundedBelow
 
 section Module
 
