@@ -115,6 +115,8 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
 * `SymplecticGeometry.BoxChainData.eq_of_mem_paramChains`: a chain with box parameters is
   determined by its first point, its parameters and its exit points at the boxes with
   parameter `0`.
+  `SymplecticGeometry.BoxChainData.eq_of_mem_paramChains_of_chainEnd_eq`: backwards, by its
+  parameters, its last point and its entrance points at the boxes with parameter `0`.
 * `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_boxPieces`: the pieces of one box that
   end on its exit disc, chosen continuously in its parameter and along a continuous family of
   entrance discs, read on `M`, and
@@ -445,6 +447,43 @@ theorem eq_of_mem_pieceChains {I : Set ℝ} {R : ℕ → ℝ → M → M → Pro
     have hlast := hP _ _ _ _ _ hs _ hq _ hq' (hfst.trans hfst'.symm) (hR (Fin.last k))
     refine Prod.ext h₁ (Prod.ext h₂ ?_)
     rw [← Fin.snoc_init_self x.2.2, ← Fin.snoc_init_self x'.2.2, hinit.2.2, hlast]
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
+/-- **A chain is determined by its parameters, its last point and some of its entrance points**
+if each piece is determined by its exit point: let `R j s` be a relation between entrance points
+of box `j` for the parameter `s` such that, for `s ∈ I`, two pieces of box `j` for the parameter
+`s`, in the piece sets that `P j` gives for any two chains through the first `j` boxes, that have
+the same exit point and related entrance points have the same entrance point. Then two chains
+along `P` through `k` boxes with the same parameters and the same last point (`chainEnd`), whose
+entrance points at each box `j` are related by `R j (τ j)`, are equal: going back from the last
+box, the entrance point of each piece is determined by its exit point, and the last point of the
+shorter chain by that entrance point, since the transition `negGradientFlow g hf (T j)` is
+injective. For `k = 0` the last point is the first point. -/
+theorem eq_of_mem_pieceChains_of_chainEnd_eq {I : Set ℝ} {R : ℕ → ℝ → M → M → Prop}
+    (hP : ∀ j x₀ τ p x₀' τ' p' s, s ∈ I → ∀ q ∈ P j x₀ τ p s, ∀ q' ∈ P j x₀' τ' p' s,
+      q.2 = q'.2 → R j s q.1 q'.1 → q.1 = q'.1) :
+    ∀ {k : ℕ} {x x' : Chains M k},
+      x ∈ D.pieceChains P I k → x' ∈ D.pieceChains P I k → x.2.1 = x'.2.1 →
+        chainEnd x.1 x.2.2 = chainEnd x'.1 x'.2.2 →
+        (∀ j : Fin k, R j (x.2.1 j) (x.2.2 j).1 (x'.2.2 j).1) → x = x'
+  | 0, x, x', _, _, h₂, hend, _ =>
+    Prod.ext (by simpa only [chainEnd_zero] using hend) (Prod.ext h₂ (funext fun j ↦ j.elim0))
+  | k + 1, x, x', hx, hx', h₂, hend, hR => by
+    rw [chainEnd_succ, chainEnd_succ] at hend
+    obtain ⟨hinit, hs, hq, hfst⟩ := D.mem_pieceChains_succ.1 hx
+    obtain ⟨hinit', -, hq', hfst'⟩ := D.mem_pieceChains_succ.1 hx'
+    rw [← h₂] at hq'
+    have hlast := hP _ _ _ _ _ _ _ _ hs _ hq _ hq' hend (hR (Fin.last k))
+    -- The transition into box `k` is injective, so the shorter chains end at the same point.
+    have hend' : chainEnd x.1 (Fin.init x.2.2) = chainEnd x'.1 (Fin.init x'.2.2) :=
+      ((negGradientFlow g hf).toHomeomorph (D.T k)).injective (by
+        rw [Flow.toHomeomorph_apply, Flow.toHomeomorph_apply, ← hfst, ← hfst', hlast])
+    have h := eq_of_mem_pieceChains_of_chainEnd_eq hP hinit hinit' (by rw [h₂]) hend'
+      fun j ↦ hR (Fin.castSucc j)
+    simp only [Prod.mk.injEq] at h
+    refine Prod.ext h.1 (Prod.ext h₂ ?_)
+    rw [← Fin.snoc_init_self x.2.2, ← Fin.snoc_init_self x'.2.2, h.2.2]
+    exact congrArg _ (Prod.ext hlast hend)
 
 /-- The chains through `k` boxes along `P` closed off by `P'`: the chains of
 `BoxChainData.pieceChains` along `P` whose piece of the last box `k - 1`, for `k ≥ 1`, lies also in
@@ -1213,6 +1252,23 @@ theorem eq_of_mem_paramChains (hΦ : D.ReadsFlow) {I : Set ℝ} (hI : I ⊆ Icc 
     rw [D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hlog hq,
       D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hlog hq', hfst]
 
+/-- **A piece of a box with a positive parameter is determined by its exit point**, whatever its
+entrance disc and its set of exits. If each `Φ j` reads the negative gradient flow forward in box
+`j` (`BoxChainData.ReadsFlow`) and `0 < τ ≤ 1`, two pieces of box `j` with parameter `τ`, along
+the entrance discs `γ'` and `γ''` and with exits in `X` and `Y`, that have the same exit point
+have the same entrance point: both exit points are the images of the entrance points under the
+flow for the box time `-log τ ≥ 0`, which is injective. -/
+theorem fst_eq_of_mem_boxPieces_of_snd_eq (hΦ : D.ReadsFlow) {j : ℕ}
+    {γ' γ'' : (D.B j).unstable → (D.B j).stable} {X Y : Set ((D.B j).stable × (D.B j).unstable)}
+    {τ : ℝ} (hτ₀ : 0 < τ) (hτ : τ ≤ 1) {q q' : M × M} (hq : q ∈ D.boxPieces j γ' X τ)
+    (hq' : q' ∈ D.boxPieces j γ'' Y τ) (h₂ : q.2 = q'.2) : q.1 = q'.1 := by
+  have hlog : 0 ≤ -Real.log τ := neg_nonneg.2 (Real.log_nonpos hτ₀.le hτ)
+  rw [D.boxPieces_of_pos hτ₀] at hq hq'
+  rw [D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hlog hq,
+    D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hlog hq'] at h₂
+  exact ((negGradientFlow g hf).toHomeomorph _).injective
+    (by simpa only [Flow.toHomeomorph_apply] using h₂)
+
 /-- **A piece of a box with a parameter is determined by its exit point.** If each `Φ j` reads
 the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`), two pieces of box `j`
 with the same parameter `τ ≤ 1` along the same entrance disc and with the same exit point are
@@ -1225,16 +1281,30 @@ theorem eq_of_mem_boxPieces_of_snd_eq (hΦ : D.ReadsFlow) {j : ℕ}
     (hq' : q' ∈ D.boxPieces j γ' X τ) (h₂ : q.2 = q'.2) : q = q' := by
   refine Prod.ext ?_ h₂
   rcases lt_or_ge 0 τ with hτ0 | hτ0
-  · have hlog : 0 ≤ -Real.log τ := neg_nonneg.2 (Real.log_nonpos hτ0.le hτ)
-    rw [D.boxPieces_of_pos hτ0] at hq hq'
-    rw [D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hlog hq,
-      D.snd_eq_negGradientFlow_fst_of_mem_segmentPieces hΦ hlog hq'] at h₂
-    exact ((negGradientFlow g hf).toHomeomorph _).injective
-      (by simpa only [Flow.toHomeomorph_apply] using h₂)
+  · exact D.fst_eq_of_mem_boxPieces_of_snd_eq hΦ hτ0 hτ hq hq' h₂
   · rw [D.boxPieces_of_nonpos hτ0] at hq hq'
     obtain ⟨_, -, -, rfl⟩ := hq
     obtain ⟨_, -, -, rfl⟩ := hq'
     rfl
+
+/-- **A chain with box parameters is determined by its parameters, its last point and its broken
+entrances.** If each `Φ j` reads the negative gradient flow forward in box `j`
+(`BoxChainData.ReadsFlow`) and the parameters lie in `[0, 1]`, two chains with box parameters
+through `k` boxes with the same parameters and the same last point (`chainEnd`), which have the
+same entrance point at each box `j` with `τ j = 0`, are equal: a piece with parameter `τ j > 0`
+is determined by its exit point, whatever the entrance discs. For parameters in `(0, 1]` the
+last hypothesis is void, and two chains with the same parameters and the same last point are
+equal. For `k = 0` the last point is the first point. -/
+theorem eq_of_mem_paramChains_of_chainEnd_eq (hΦ : D.ReadsFlow) {I : Set ℝ} (hI : I ⊆ Icc 0 1)
+    {k : ℕ} {x x' : Chains M k} (hx : x ∈ D.paramChains Γ I k)
+    (hx' : x' ∈ D.paramChains Γ I k) (h₂ : x.2.1 = x'.2.1)
+    (hend : chainEnd x.1 x.2.2 = chainEnd x'.1 x'.2.2)
+    (h₃ : ∀ j, x.2.1 j = 0 → (x.2.2 j).1 = (x'.2.2 j).1) : x = x' := by
+  refine D.eq_of_mem_pieceChains_of_chainEnd_eq (R := fun _ s y y' ↦ s = 0 → y = y')
+    (fun j _ _ _ _ _ _ s hs q hq q' hq' h hR ↦ ?_) hx hx' h₂ hend h₃
+  rcases (hI hs).1.eq_or_lt with hs0 | hs0
+  · exact hR hs0.symm
+  · exact D.fst_eq_of_mem_boxPieces_of_snd_eq hΦ hs0 (hI hs).2 hq hq' h
 
 /-- **The pieces of one box, continuously in the box parameter and along a family of entrance
 discs.** Let `γ' p`, for `p` in a set `A` of a topological space, be entrance discs of box `j`,
