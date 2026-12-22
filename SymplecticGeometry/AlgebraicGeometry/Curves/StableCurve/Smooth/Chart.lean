@@ -266,6 +266,12 @@ def mk (p : C.Flag × Bool ⊕ L) (hp : ¬ l.IsTriplePoint p) : l.StratumIndex :
 protected def val (i : l.StratumIndex) : C.Flag × Bool ⊕ L :=
   Subtype.val (p := fun p ↦ ¬ l.IsTriplePoint p) i
 
+/-- The underlying point of `i` as an element of the subtype is `i.val`. -/
+@[simp]
+theorem subtype_val_eq_val (i : l.StratumIndex) :
+    Subtype.val (p := fun p ↦ ¬ l.IsTriplePoint p) i = i.val :=
+  (rfl)
+
 /-- The special point that a stratum index names is not a triple point. -/
 theorem not_isTriplePoint (i : l.StratumIndex) : ¬ l.IsTriplePoint i.val :=
   Subtype.property (p := fun p ↦ ¬ l.IsTriplePoint p) i
@@ -325,17 +331,37 @@ theorem equivSum_symm_inl (i : l.StratumIndex) : (equivSum l).symm (.inl i) = st
 theorem equivSum_symm_inr (f : C.Flag) : (equivSum l).symm (.inr f) = node l f :=
   (rfl)
 
-/-- **Cases on a coordinate**: a coordinate is a stratum coordinate or a node. -/
+/-- **Cases on a coordinate**: a coordinate is a stratum coordinate or a node. The motive may be
+a type, so that data can be defined by cases on a coordinate. -/
 @[elab_as_elim, cases_eliminator, induction_eliminator]
-theorem ind {motive : l.CoordIndex → Prop} (stratum : ∀ i, motive (stratum i))
+def ind {motive : l.CoordIndex → Sort*} (stratum : ∀ i, motive (stratum i))
     (node : ∀ f, motive (node l f)) (x : l.CoordIndex) : motive x :=
   Sum.rec stratum node x
+
+@[simp]
+theorem ind_stratum {motive : l.CoordIndex → Sort*} (s : ∀ i, motive (stratum i))
+    (n : ∀ f, motive (node l f)) (i : l.StratumIndex) :
+    ind (motive := motive) s n (stratum i) = s i :=
+  (rfl)
+
+@[simp]
+theorem ind_node {motive : l.CoordIndex → Sort*} (s : ∀ i, motive (stratum i))
+    (n : ∀ f, motive (node l f)) (f : C.Flag) : ind (motive := motive) s n (node l f) = n f :=
+  (rfl)
 
 theorem stratum_injective : Injective (stratum : l.StratumIndex → l.CoordIndex) :=
   Sum.inl_injective
 
 theorem node_injective : Injective (node l) :=
   Sum.inr_injective
+
+@[simp]
+theorem stratum_inj {i j : l.StratumIndex} : stratum i = stratum j ↔ i = j :=
+  stratum_injective.eq_iff
+
+@[simp]
+theorem node_inj {f g : C.Flag} : node l f = node l g ↔ f = g :=
+  node_injective.eq_iff
 
 @[simp]
 theorem stratum_ne_node (i : l.StratumIndex) (f : C.Flag) : stratum i ≠ node l f :=
