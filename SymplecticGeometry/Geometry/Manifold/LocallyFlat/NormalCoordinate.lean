@@ -133,6 +133,30 @@ theorem isSliceChart_trans_prodComm :
   simpa [Homeomorph.coe_prodComm, image_swap_prod] using
     he.isSliceChart.transHomeomorph (Homeomorph.prodComm F H')
 
+/-- **A normal slice chart transported along a homeomorphism.** Let `φ : T ≃ₜ T` map `C` onto
+`C` and the manifold interior of `T` onto itself, and move the normal coordinate by a
+homeomorphism `g` of `F` fixing `0`: `ν (φ y) = g (ν y)`. Then `y ↦ (g⁻¹ (e (φ y)).1, (e (φ y)).2)`
+is again a normal slice chart of `(ν, C)`, with source `φ⁻¹` of that of `e`. -/
+theorem homeomorph_trans (φ : T ≃ₜ T) (g : F ≃ₜ F) (hg : g 0 = 0)
+    (hC : ∀ y, φ y ∈ C ↔ y ∈ C) (hint : ∀ y, φ y ∈ I.interior T ↔ y ∈ I.interior T)
+    (hν : ∀ y, ν (φ y) = g (ν y)) :
+    IsNormalSliceChart I I' ν C (φ.toOpenPartialHomeomorph.trans
+      (e.trans (g.symm.prodCongr (Homeomorph.refl H')).toOpenPartialHomeomorph)) where
+  fst_eq y hy := by
+    have hy' : φ y ∈ e.source := by simpa using hy
+    simp [he.fst_eq _ hy', hν]
+  isSliceChart := by
+    refine TauCeti.isSliceChart_iff.2 fun y hy ↦ ?_
+    have hy' : φ y ∈ e.source := by simpa using hy
+    have hg' : ∀ a, g.symm a = 0 ↔ a = 0 := fun a ↦ by
+      rw [g.symm_apply_eq, hg]
+    rw [← hC, he.isSliceChart.mem_iff hy']
+    simp [hg']
+  mem_interior_iff y hy := by
+    have hy' : φ y ∈ e.source := by simpa using hy
+    rw [← hint, he.mem_interior_iff _ hy']
+    simp
+
 end IsNormalSliceChart
 
 namespace IsNormalCoordinate
