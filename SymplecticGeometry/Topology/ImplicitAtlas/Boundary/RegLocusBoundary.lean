@@ -66,16 +66,15 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
 atlas at `I`. It sends a point to itself: the manifold boundary of `X_I^reg` is `X_I^reg ∩ ∂X_I`
 (`boundary_regLocus`). -/
 def regLocusBoundaryInclusion (I : Finset A) :
-    @ModelWithCorners.boundary _ _ _ _ _ _ _ (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-      (𝒜.regLocus I) _ (𝒜.regLocusChartedSpace I) → 𝒜.boundary I :=
+    letI := 𝒜.regLocusChartedSpace I
+    (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)).boundary (𝒜.regLocus I) → 𝒜.boundary I :=
   fun x ↦ ⟨x.val, by simpa [boundary_regLocus] using x.property⟩
 
 /-- The map from the manifold boundary of `X_I^reg` to `∂X_I` sends a point to itself. -/
 @[simp]
 theorem coe_regLocusBoundaryInclusion_apply (I : Finset A)
-    (x : @ModelWithCorners.boundary _ _ _ _ _ _ _
-      (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocus I) _
-      (𝒜.regLocusChartedSpace I)) :
+    (x : letI := 𝒜.regLocusChartedSpace I
+      (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)).boundary (𝒜.regLocus I)) :
     (𝒜.regLocusBoundaryInclusion I x : T I) = x :=
   (rfl)
 
@@ -107,9 +106,8 @@ theorem isOpenEmbedding_regLocusBoundaryInclusion (I : Finset A) :
 the restriction to the manifold boundary (`Homeomorph.restrictModelWithCornersBoundary`) of the
 action of `g ∈ Γ_I` on `X_I^reg` with the action of `g` on `∂X_I` of the boundary atlas. -/
 theorem regLocusBoundaryInclusion_act (I : Finset A) (g : (α : I) → Γ α)
-    (x : @ModelWithCorners.boundary _ _ _ _ _ _ _
-      (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocus I) _
-      (𝒜.regLocusChartedSpace I)) :
+    (x : letI := 𝒜.regLocusChartedSpace I
+      (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)).boundary (𝒜.regLocus I)) :
     letI := 𝒜.regLocusChartedSpace I
     𝒜.regLocusBoundaryInclusion I
         (Homeomorph.restrictModelWithCornersBoundary

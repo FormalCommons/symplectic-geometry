@@ -25,7 +25,7 @@ overlaps glue to an isomorphism `F ≅ G` (`TopCat.Sheaf.glueIso`).
 
 The images in `X` of the opens of the members `U i` are the opens of `X` that lie in some `U i`,
 and they form a basis of the topology of `X`
-(`TopologicalSpace.Opens.isBasis_range_isOpenEmbedding_ofHom_val_functor_obj`). On that basis, the
+(`TopologicalSpace.Opens.isBasis_range_isOpenEmbedding_ofHomVal_functor_obj`). On that basis, the
 components of the `φ i` form a natural transformation, which Mathlib's
 `TopCat.Sheaf.restrictHomEquivHom` extends to a morphism of sheaves; Mathlib's
 `TopCat.Sheaf.hom_ext` and `TopCat.Sheaf.isIso_iff_isIso_basis` give its uniqueness and the
@@ -86,9 +86,9 @@ variable {X : TopCat.{w}} {ι : Type*} {U : ι → Opens X}
 
 /-- The images in `X` of the opens of the members of an open cover form a basis of the topology
 of `X`. -/
-theorem isBasis_range_isOpenEmbedding_ofHom_val_functor_obj (hU : IsOpenCover U) :
+theorem isBasis_range_isOpenEmbedding_ofHomVal_functor_obj (hU : IsOpenCover U) :
     IsBasis (Set.range fun p : Σ i, Opens (U i) ↦
-      (U p.1).isOpenEmbedding_ofHom_val.functor.obj p.2) := by
+      (U p.1).isOpenEmbedding_ofHomVal.functor.obj p.2) := by
   refine isBasis_iff_nbhd.mpr fun {W x} hx ↦ ?_
   obtain ⟨i, hi⟩ := hU.exists_mem x
   refine ⟨_, ⟨⟨i, (Opens.map (U i).inclusion').obj W⟩, rfl⟩, ⟨⟨x, hi⟩, hx, rfl⟩, ?_⟩
@@ -109,15 +109,15 @@ components of `φ i` at `V` and of `φ j` at `W` agree once the sections over `V
 identified with those over that image. -/
 def AgreeOnOverlaps : Prop :=
   ∀ i j (V : Opens (U i)) (W : Opens (U j))
-    (h : (U i).isOpenEmbedding_ofHom_val.functor.obj V =
-      (U j).isOpenEmbedding_ofHom_val.functor.obj W),
+    (h : (U i).isOpenEmbedding_ofHomVal.functor.obj V =
+      (U j).isOpenEmbedding_ofHomVal.functor.obj W),
     F.obj.map (eqToHom h).op ≫ (φ i).hom.app (op V) =
       (φ j).hom.app (op W) ≫ G.obj.map (eqToHom h).op
 
 theorem agreeOnOverlaps_def :
     AgreeOnOverlaps φ ↔ ∀ i j (V : Opens (U i)) (W : Opens (U j))
-      (h : (U i).isOpenEmbedding_ofHom_val.functor.obj V =
-        (U j).isOpenEmbedding_ofHom_val.functor.obj W),
+      (h : (U i).isOpenEmbedding_ofHomVal.functor.obj V =
+        (U j).isOpenEmbedding_ofHomVal.functor.obj W),
       F.obj.map (eqToHom h).op ≫ (φ i).hom.app (op V) =
         (φ j).hom.app (op W) ≫ G.obj.map (eqToHom h).op :=
   (Iff.rfl)
@@ -127,14 +127,14 @@ are compatible with restriction from the image of an open of `U j` to the image 
 `U i` lying in it. -/
 private theorem glueHom_compat (hφ : AgreeOnOverlaps φ)
     (i j : ι) (V : Opens (U i)) (W : Opens (U j))
-    (h : (U i).isOpenEmbedding_ofHom_val.functor.obj V ≤
-      (U j).isOpenEmbedding_ofHom_val.functor.obj W) :
+    (h : (U i).isOpenEmbedding_ofHomVal.functor.obj V ≤
+      (U j).isOpenEmbedding_ofHomVal.functor.obj W) :
     F.obj.map (homOfLE h).op ≫ (φ i).hom.app (op V) =
       (φ j).hom.app (op W) ≫ G.obj.map (homOfLE h).op := by
   set V' : Opens (U j) :=
-    (Opens.map (U j).inclusion').obj ((U i).isOpenEmbedding_ofHom_val.functor.obj V)
-  have e : (U i).isOpenEmbedding_ofHom_val.functor.obj V =
-      (U j).isOpenEmbedding_ofHom_val.functor.obj V' := by
+    (Opens.map (U j).inclusion').obj ((U i).isOpenEmbedding_ofHomVal.functor.obj V)
+  have e : (U i).isOpenEmbedding_ofHomVal.functor.obj V =
+      (U j).isOpenEmbedding_ofHomVal.functor.obj V' := by
     refine le_antisymm (fun x hx ↦ ?_) (Set.image_preimage_subset _ _)
     obtain ⟨y, -, rfl⟩ := h hx
     exact ⟨y, hx, rfl⟩
@@ -143,11 +143,11 @@ private theorem glueHom_compat (hφ : AgreeOnOverlaps φ)
     obtain ⟨z, hz, hzy⟩ := h hy
     rwa [← Subtype.ext hzy]
   have hsplit : homOfLE h =
-      eqToHom e ≫ (U j).isOpenEmbedding_ofHom_val.functor.map (homOfLE hV'W) :=
+      eqToHom e ≫ (U j).isOpenEmbedding_ofHomVal.functor.map (homOfLE hV'W) :=
     Subsingleton.elim _ _
-  have hnat : F.obj.map ((U j).isOpenEmbedding_ofHom_val.functor.map (homOfLE hV'W)).op ≫
+  have hnat : F.obj.map ((U j).isOpenEmbedding_ofHomVal.functor.map (homOfLE hV'W)).op ≫
       (φ j).hom.app (op V') = (φ j).hom.app (op W) ≫
-        G.obj.map ((U j).isOpenEmbedding_ofHom_val.functor.map (homOfLE hV'W)).op :=
+        G.obj.map ((U j).isOpenEmbedding_ofHomVal.functor.map (homOfLE hV'W)).op :=
     (φ j).hom.naturality (homOfLE hV'W).op
   rw [hsplit, op_comp, F.obj.map_comp, G.obj.map_comp]
   -- the composites pass through sections of the restricted sheaves, which are those of `F` and
@@ -160,9 +160,9 @@ private theorem glueHom_compat (hφ : AgreeOnOverlaps φ)
 cover, given by the components of the `φ i`. -/
 private noncomputable def glueHomAux (hφ : AgreeOnOverlaps φ) :
     (inducedFunctor fun p : Σ i, Opens (U i) ↦
-        (U p.1).isOpenEmbedding_ofHom_val.functor.obj p.2).op ⋙ F.obj ⟶
+        (U p.1).isOpenEmbedding_ofHomVal.functor.obj p.2).op ⋙ F.obj ⟶
       (inducedFunctor fun p : Σ i, Opens (U i) ↦
-        (U p.1).isOpenEmbedding_ofHom_val.functor.obj p.2).op ⋙ G.obj where
+        (U p.1).isOpenEmbedding_ofHomVal.functor.obj p.2).op ⋙ G.obj where
   app p := (φ p.unop.1).hom.app (op p.unop.2)
   naturality _ _ f := glueHom_compat hφ _ _ _ _ f.unop.hom.le
 
@@ -174,7 +174,7 @@ noncomputable def glueHom (hU : IsOpenCover U)
     (φ : ∀ i, (U i).sheafRestrict.obj F ⟶ (U i).sheafRestrict.obj G)
     (hφ : AgreeOnOverlaps φ) : F ⟶ G where
   hom := restrictHomEquivHom F.obj G
-    (Opens.isBasis_range_isOpenEmbedding_ofHom_val_functor_obj hU) (glueHomAux hφ)
+    (Opens.isBasis_range_isOpenEmbedding_ofHomVal_functor_obj hU) (glueHomAux hφ)
 
 variable (hU : IsOpenCover U) (hφ : AgreeOnOverlaps φ)
 
@@ -182,9 +182,9 @@ variable (hU : IsOpenCover U) (hφ : AgreeOnOverlaps φ)
 `φ i` at `V`. -/
 @[simp]
 theorem glueHom_hom_app (i : ι) (V : Opens (U i)) :
-    (glueHom hU φ hφ).hom.app (op ((U i).isOpenEmbedding_ofHom_val.functor.obj V)) =
+    (glueHom hU φ hφ).hom.app (op ((U i).isOpenEmbedding_ofHomVal.functor.obj V)) =
       (φ i).hom.app (op V) :=
-  extend_hom_app F.obj G (Opens.isBasis_range_isOpenEmbedding_ofHom_val_functor_obj hU)
+  extend_hom_app F.obj G (Opens.isBasis_range_isOpenEmbedding_ofHomVal_functor_obj hU)
     (glueHomAux hφ) ⟨i, V⟩
 
 /-- The restriction of the glued morphism to each member `U i` of the cover is `φ i`. -/
@@ -200,13 +200,13 @@ equal. -/
 theorem hom_ext_of_isOpenCover {f g : F ⟶ G}
     (h : ∀ i, (U i).sheafRestrict.map f = (U i).sheafRestrict.map g) : f = g := by
   ext1
-  refine hom_ext F.obj G (Opens.isBasis_range_isOpenEmbedding_ofHom_val_functor_obj hU)
+  refine hom_ext F.obj G (Opens.isBasis_range_isOpenEmbedding_ofHomVal_functor_obj hU)
     fun p ↦ ?_
   exact congr_arg (fun k ↦ k.hom.app (op p.2)) (h p.1)
 
 /-- The glued morphism is an isomorphism when every `φ i` is one. -/
 instance isIso_glueHom [∀ i, IsIso (φ i)] : IsIso (glueHom hU φ hφ) := by
-  refine isIso_iff_isIso_basis (Opens.isBasis_range_isOpenEmbedding_ofHom_val_functor_obj hU)
+  refine isIso_iff_isIso_basis (Opens.isBasis_range_isOpenEmbedding_ofHomVal_functor_obj hU)
     fun p ↦ ?_
   rw [glueHom_hom_app]
   exact NatIso.isIso_app_of_isIso _ _
@@ -266,15 +266,15 @@ theorem agreeOnOverlaps_of_sheafRestrictStalkMap_eq
   rw [agreeOnOverlaps_def]
   intro i j V W e
   refine ConcreteCategory.hom_ext _ _ fun s ↦ Presheaf.section_ext G _ _ _ fun y hy ↦ ?_
-  have hyW : y ∈ (U j).isOpenEmbedding_ofHom_val.functor.obj W := e ▸ hy
-  have mem {k : ι} {V' : Opens (U k)} (hy' : y ∈ (U k).isOpenEmbedding_ofHom_val.functor.obj V') :
+  have hyW : y ∈ (U j).isOpenEmbedding_ofHomVal.functor.obj W := e ▸ hy
+  have mem {k : ι} {V' : Opens (U k)} (hy' : y ∈ (U k).isOpenEmbedding_ofHomVal.functor.obj V') :
       y ∈ U k := by
     obtain ⟨a, -, rfl⟩ := hy'
     exact a.property
   have key : (F.obj.map (eqToHom e).op ≫ (φ i).hom.app (op V)) ≫
-        G.presheaf.germ ((U i).isOpenEmbedding_ofHom_val.functor.obj V) y hy =
+        G.presheaf.germ ((U i).isOpenEmbedding_ofHomVal.functor.obj V) y hy =
       ((φ j).hom.app (op W) ≫ G.obj.map (eqToHom e).op) ≫
-        G.presheaf.germ ((U i).isOpenEmbedding_ofHom_val.functor.obj V) y hy := by
+        G.presheaf.germ ((U i).isOpenEmbedding_ofHomVal.functor.obj V) y hy := by
     -- `erw`: the sections of the restriction of `F` to `U i` over `V` are those of `F` over the
     -- image of `V` only up to unfolding `sheafRestrict`, so the composites here are not
     -- well-typed after a syntactic rewrite; `rw [Category.assoc]` fails on the motive

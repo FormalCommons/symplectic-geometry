@@ -208,21 +208,21 @@ noncomputable def sheafEquivKSheafInverseSheafRestrictIso :
         (sheafEquivKSheaf C (TopCat.of U)).inverse :=
   NatIso.ofComponents
     (fun F ↦ ObjectProperty.isoMk _
-      (KPresheaf.toPresheafPullbackIso U.isOpenEmbedding_ofHom_val F.obj))
+      (KPresheaf.toPresheafPullbackIso U.isOpenEmbedding_ofHomVal F.obj))
     fun φ ↦ ObjectProperty.hom_ext _
-      ((KPresheaf.pullbackToPresheafFunctorIso C U.isOpenEmbedding_ofHom_val).hom.naturality
+      ((KPresheaf.pullbackToPresheafFunctorIso C U.isOpenEmbedding_ofHomVal).hom.naturality
         φ.hom)
 
 @[simp]
 theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_hom (F : KSheaf C X) :
     ((sheafEquivKSheafInverseSheafRestrictIso U).hom.app F).hom =
-      (KPresheaf.toPresheafPullbackIso U.isOpenEmbedding_ofHom_val F.obj).hom :=
+      (KPresheaf.toPresheafPullbackIso U.isOpenEmbedding_ofHomVal F.obj).hom :=
   (rfl)
 
 @[simp]
 theorem sheafEquivKSheafInverseSheafRestrictIso_inv_app_hom (F : KSheaf C X) :
     ((sheafEquivKSheafInverseSheafRestrictIso U).inv.app F).hom =
-      (KPresheaf.toPresheafPullbackIso U.isOpenEmbedding_ofHom_val F.obj).inv :=
+      (KPresheaf.toPresheafPullbackIso U.isOpenEmbedding_ofHomVal F.obj).inv :=
   (rfl)
 
 variable {F : KSheaf C X} {G : KSheaf C (TopCat.of U)} (V : Opens U) (L : Compacts U)
@@ -247,8 +247,8 @@ theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict
         G.obj.kRestrict V L hL =
       eqToHom (U.sheafRestrict_obj_obj_obj' ((sheafEquivKSheaf C X).inverse.obj F) V) ≫
         eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C X F
-          (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)) ≫
-        F.obj.kRestrict (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)
+          (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)) ≫
+        F.obj.kRestrict (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)
           (L.map _ continuous_subtypeVal) (Set.image_mono hL) ≫
         eqToHom (KSheaf.pullback_ofHom_subtypeVal_obj_obj_obj U F L).symm ≫ φ.hom.app (op L) := by
   rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc,
