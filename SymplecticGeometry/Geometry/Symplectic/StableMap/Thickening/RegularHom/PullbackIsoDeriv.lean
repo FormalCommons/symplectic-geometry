@@ -17,9 +17,9 @@ Let `f : x ⟶ y` be an arrow of thickened maps, with underlying isomorphism of 
 `ε = (ThickenedMap.homToElements f).hom`, and let `w` be a family of unfoldings at the base points
 `y.b α`. Transporting `w α` along the equality `x.b α = y.b α` (`ThickenedMap.b_eq_of_hom`) gives
 an unfolding at `x.b α`. This file shows that the derivative in the marks of the pullback of a
-perturbation (`Datum.pullbackIsoDeriv`) for the transported unfolding at `x.φ α z` is the one for
-`w α` at `y.φ α (ε z)`, a step towards the invariance of the regular locus of the thickened spaces
-under isomorphisms of thickened maps ([Pardon2016], Definitions 9.2.3 and 9.2.5).
+perturbation (`CurveChart.pullbackIsoDeriv`) for the transported unfolding at `x.φ α z` is the one
+for `w α` at `y.φ α (ε z)`, a step towards the invariance of the regular locus of the thickened
+spaces under isomorphisms of thickened maps ([Pardon2016], Definitions 9.2.3 and 9.2.5).
 
 ## Main results
 
@@ -66,8 +66,8 @@ point `z` of the curve over `b`, is the one for `w` at the image of `z` under th
 `eqToHom` from the curve over `b` to the curve over `b'`. -/
 theorem pullbackIsoDeriv_eqRec (α : Datum I M g n) (e : α.E) {b b' : α.chart.B} (h : b = b')
     (w : α.chart.Unfolding b') (z : Σ i, (α.chart.fibre b).X i) (q : M) :
-    α.pullbackIsoDeriv e (h.symm ▸ w) z q =
-      α.pullbackIsoDeriv e w
+    α.chart.pullbackIsoDeriv (α.perturbation e).val (h.symm ▸ w) z q =
+      α.chart.pullbackIsoDeriv (α.perturbation e).val w
         (DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ (α.chart.fibre b).marking
           (α.chart.fibre b').marking) (eqToHom (congrArg α.chart.fibre h)) z) q := by
   subst h
@@ -87,8 +87,9 @@ at `x.b α` transported from `w` along `x.b α = y.b α`, at `x.φ α z`, is the
 `y.φ α (ε z)`. -/
 theorem pullbackIsoDeriv_φ_hom (f : x ⟶ y) (α : A) (e : α.val.E)
     (w : α.val.chart.Unfolding (y.b α)) (z : Σ i, x.curve.X i) (q : M) :
-    α.val.pullbackIsoDeriv e ((b_eq_of_hom f α).symm ▸ w) (x.φ α z) q =
-      α.val.pullbackIsoDeriv e w
+    α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val ((b_eq_of_hom f α).symm ▸ w)
+        (x.φ α z) q =
+      α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val w
         (y.φ α (DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking)
           (homToElements f).hom z)) q := by
   rw [φ_hom_apply f, ← Datum.pullbackIsoDeriv_eqRec _ _ (b_eq_of_hom f α)]
@@ -109,7 +110,8 @@ theorem markTermIn_hom (f : x ⟶ y) (w : ∀ α : A, α.val.chart.Unfolding (y.
   -- The linear map is given explicitly: with `_`, elaboration times out.
   exact LinearMap.congr_fun (((homToElements f).hom.toIso.isComplexLinear_realMFDeriv
     z).complexAntilinearPart_comp_right
-      (((α.val.pullbackIsoDeriv e (w α) (y.φ α ((homToElements f).hom.toIso z)) q d).comp
+      (((α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val (w α)
+          (y.φ α ((homToElements f).hom.toIso z)) q d).comp
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (y.φ α) ((homToElements f).hom.toIso z)) : ℂ →L[ℝ] F) :
           ℂ →ₗ[ℝ] F)) v
 
