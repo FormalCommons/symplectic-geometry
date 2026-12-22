@@ -1153,7 +1153,9 @@ differentiated in the base.
    `thickened.continuousAt_chartRead_fibreTransport`: `f` above is
    continuous at `(c₀, z₀)`, and continuous in `c` at points near it (the
    hypotheses `hf` and `hfp` of the continuation lemma), from the upper
-   and lower halves of the Vietoris topology and the continuity of `σ`,
+   half of the Vietoris topology, the continuity of `σ` and the fact
+   that the `α`-coordinates of `chartImage c` fill the fibre over
+   `chartBase A α c`,
    since `chartImage c₀` is the graph of a continuous function on the
    compact fibre. Also `thickened.eventually_preimage_subset`: for a
    closed `S ⊆ M` and an open `W ⊆ α.val.chart.X` containing the
