@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformDa
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Attachment
 import TauCeti.Analysis.Complex.EquivRealProd
+import SymplecticGeometry.Analysis.Complex.EquivRealProd
 
 /-!
 # Attachment of the levels of a bubble tree, for data at converging parameters
@@ -68,7 +69,7 @@ unit condition of a child tree is this condition for its top level. Along the tr
 scales tend to `0` and the composed centres to the limit `c₀` of the root
 (`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`), so the necks
 eventually lie in the neighbourhood of `c₀` on which the maps are solutions
-(`TauCeti.eventually_forall_equivRealProdCLM_mem_closedBall`).
+(`Complex.eventually_forall_norm_sub_le_mem`).
 
 ## References
 
@@ -343,7 +344,6 @@ theorem IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNe
   obtain ⟨δ, hδ, hatt⟩ :=
     hω.exists_pos_forall_eq_of_isBubbleLevel_parametric (J₀ := J₀) he he_inj hC hD hF
   refine ⟨δ, hδ, fun p u Ω s ε w₀ η δ' m ε₀ c₀ htree hδ' hp hΩ hΩD hc₀ hu hfl hε hε₀ hsw ↦ ?_⟩
-  obtain ⟨r, hr, hrΩ⟩ := Metric.isOpen_iff.1 hΩ c₀ hc₀
   have h8 : ∀ R x : ℝ, R * (8 * x) = 8 * R * x := fun _ _ ↦ by ring
   have h84 : ∀ x : ℝ, 8 * x / 4 = 2 * x := fun _ ↦ by ring
   -- The roots that the induction keeps: eventually positive converging scales, and centres
@@ -364,13 +364,10 @@ theorem IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNe
       ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
       ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
         2 * (ρ * (ε n * ε' n))}, equivRealProdCLM w ∈ Ω :=
-    (TauCeti.eventually_forall_equivRealProdCLM_mem_closedBall
-      (p := fun n ↦ equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n))
-      (by simpa only [ContinuousLinearEquiv.apply_symm_apply] using
-        (hc.tendsto_mul_scale_and_tendsto_add_smul (hPc z)).2.1)
+    (Complex.eventually_forall_norm_sub_le_mem
+      (hc.tendsto_mul_scale_and_tendsto_add_smul (hPc z)).2.1
       (by simpa using ((tendsto_nhds_of_tendsto_nhdsWithin hκ).const_mul ρ).const_mul 2)
-      (half_pos hr)).mono fun _ hn w hw ↦
-      hrΩ (closedBall_subset_ball (half_lt_self hr) (hn w hw.2))
+      (hΩ.mem_nhds hc₀)).mono fun _ hn w hw ↦ hn w hw.2
   refine hatt hlevel hc hP.1 hρ (by norm_num : (0 : ℝ) < 8) hp (.of_forall fun _ ↦ hΩ)
     (.of_forall fun _ ↦ hΩD) hu hfl hAΩ ?_ (fun η' hη' ↦ ?_) (hneck.outer hc)
   · filter_upwards [hρE] with n hn
