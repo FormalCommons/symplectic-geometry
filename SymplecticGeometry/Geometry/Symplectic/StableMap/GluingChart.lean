@@ -163,11 +163,11 @@ the curves near the curve over `b₀`, and to find the moved curve as a fibre of
   `CurveChart.auxiliaryTuples c` matter.
 * `base (b, y)` is the point of the base over which the curve over `b`, with its auxiliary marks
   moved to `y`, lies; it is smooth on these pairs.
-* `move (b, y)` maps the total space to itself, the fibre over `b` to the fibre over
-  `base (b, y)`; for every position `x` of the auxiliary marks in the normalization of the curve
-  over `b` whose lift to the smooth locus is in `U`, it is the map of the glued curves of an arrow
-  `iso x` from the curve over `b` with its auxiliary marks moved to `x` to the curve over
-  `base (b, c.normalizationLift b ∘ x)`.
+* `move (b, y)` is a map of the total space to itself. For every position `x` of the auxiliary
+  marks in the normalization of the curve over `b` whose lift `y = c.normalizationLift b ∘ x` to
+  the smooth locus has `(b, y)` in `U`, `move (b, y)` is, on the fibre over `b`, the map of the
+  glued curves of an arrow `iso x` from the curve over `b` with its auxiliary marks moved to `x` to
+  the curve over `base (b, y)`.
 * `move` is continuous in the pair and the point of the fibre, nodes included, and off the nodes
   it is the map `moveLift` of the smooth locus, which is smooth in the pair and the point.
 * At `b₀` with its auxiliary marks, `base` is `b₀` and `move` is the identity of the fibre.
