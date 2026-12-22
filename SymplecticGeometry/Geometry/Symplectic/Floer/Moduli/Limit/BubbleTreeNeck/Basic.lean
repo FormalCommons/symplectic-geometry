@@ -846,9 +846,9 @@ theorem eventually_integrableOn_floerEnergyDensity_ball_add_smul_and_ae_nonneg
 /-- **The energy densities on small balls about converging centres, at converging scales.** Let
 the maps `uₙ` eventually solve the Floer equation for data `K_{s,n}`, `K_{t,n}` and structures
 `Jₙ` on a neighbourhood `U` of a point `c₀`, with `Jₙ(y, x)` tamed by `ω` for all `y ∈ U` and all
-`x`, and with energy densities integrable on `U`. Then along centres `cₙ → c₀` and eventually
-positive scales `κₙ → κ₀`, for all small `r > 0`, the energy densities are eventually integrable
-and almost everywhere nonnegative on the balls of radius `κₙ r` about `cₙ`. Unlike in
+`x`, and with energy densities integrable on `U`. Then along centres `cₙ → c₀` and scales
+`κₙ → κ₀`, for all small `r > 0`, the energy densities are eventually integrable and almost
+everywhere nonnegative on the balls of radius `κₙ r` about `cₙ`. Unlike in
 `eventually_integrableOn_floerEnergyDensity_ball_add_smul_and_ae_nonneg`, the scales need not
 tend to `0`. -/
 theorem eventually_eventually_integrableOn_floerEnergyDensity_ball_mul_and_ae_nonneg
@@ -859,21 +859,24 @@ theorem eventually_eventually_integrableOn_floerEnergyDensity_ball_mul_and_ae_no
       (J n y (u n y)) (ω.perturbedMFDeriv (Ks n) (Kt n) (u n) y).toLinearMap)
     (hint : ∀ᶠ n in atTop, IntegrableOn (ω.floerEnergyDensity (Ks n) (Kt n) (u n)) U)
     {c : ℕ → ℝ × ℝ} {κ : ℕ → ℝ} {κ₀ : ℝ} (hc : Tendsto c atTop (𝓝 c₀))
-    (hκ₀ : Tendsto κ atTop (𝓝 κ₀)) (hκ : ∀ᶠ n in atTop, 0 < κ n) :
+    (hκ₀ : Tendsto κ atTop (𝓝 κ₀)) :
     ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
       IntegrableOn (ω.floerEnergyDensity (Ks n) (Kt n) (u n)) (ball (c n) (κ n * r)) ∧
       0 ≤ᵐ[volume.restrict (ball (c n) (κ n * r))] ω.floerEnergyDensity (Ks n) (Kt n) (u n) := by
   obtain ⟨ρ, hρ, hρU⟩ := Metric.mem_nhds_iff.1 hU
   -- A radius `r₁` for which the balls of radius `κₙ r₁` eventually lie in `ball c₀ ρ`; every
-  -- smaller radius works too, since the scales are eventually positive.
+  -- smaller radius works too: where `κₙ > 0` the balls shrink, and where `κₙ ≤ 0` they are
+  -- empty.
   obtain ⟨r₁, ⟨hr₁, -⟩, hr₁U⟩ :=
     TauCeti.exists_mem_Ioc_eventually_ball_mul_subset_ball hκ₀ hc hρ hρ
   filter_upwards [Ioo_mem_nhdsGT hr₁] with r hr
   refine eventually_integrableOn_floerEnergyDensity_and_ae_nonneg_of_subset hω hJt hfl hint
     (fun _ ↦ measurableSet_ball) ?_
-  filter_upwards [hr₁U, hκ] with n hn hκn
-  exact ((ball_subset_ball (mul_le_mul_of_nonneg_left hr.2.le hκn.le)).trans hn).trans hρU
-
+  filter_upwards [hr₁U] with n hn
+  rcases le_or_gt 0 (κ n) with hκn | hκn
+  · exact ((ball_subset_ball (mul_le_mul_of_nonneg_left hr.2.le hκn)).trans hn).trans hρU
+  · rw [ball_eq_empty.2 (mul_nonpos_of_nonpos_of_nonneg hκn.le hr.1.le)]
+    exact empty_subset _
 
 /-- **The necks of a bubble tree of solutions of a family, on a neighbourhood of a point.** Let
 `uₙ` be maps into `M`, `pₙ → p₀` parameters, `Jₙ` structures and `U` a neighbourhood of a point

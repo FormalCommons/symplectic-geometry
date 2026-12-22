@@ -481,7 +481,7 @@ theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_p
   -- At the root, the concentration squares of small radius eventually lie in `Ω`, where the
   -- energy densities are integrable and nonnegative.
   have hloc₀ := eventually_eventually_integrableOn_floerEnergyDensity_ball_mul_and_ae_nonneg
-    (Ks := fun n ↦ Ks (p n)) (Kt := fun n ↦ Kt (p n)) hω hU hJt hfl hint hsw hε₀ hε
+    (Ks := fun n ↦ Ks (p n)) (Kt := fun n ↦ Kt (p n)) hω hU hJt hfl hint hsw hε₀
   -- The roots that the induction keeps: eventually positive converging scales, and centres
   -- whose point at the root tends to `c₀`.
   set P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop := fun s ε w₀ ↦
