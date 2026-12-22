@@ -17,6 +17,7 @@ import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.HomotopyKSheaf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldWithBoundary
 import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
+import SymplecticGeometry.Topology.Sets.Compacts
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 import TauCeti.Topology.Sheaves.KSheaf.ShortExact
@@ -642,7 +643,7 @@ theorem isZero_stalk_relativeConeHomologyZeroSheaf (hN : IsTameBoundarySubset n 
   rw [relativeConeHomologyZeroSheaf_def]
   exact (isPure_relativeConeKPresheafOf_coeOrderHom S hN).isZero_stalk_homologyZeroSheaf_of_exactAt
     (exactAt_relativeConeKPresheafOf_obj_singleton_of_notMem S hN
-      (Compacts.coeOrderHom (TopCat.of M)) x (by rw [Compacts.coeOrderHom_apply]; rfl) hx 0)
+      (Compacts.coeOrderHom (TopCat.of M)) x (Compacts.coeOrderHom_singleton x).subset hx 0)
 
 end Sheaf
 

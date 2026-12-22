@@ -13,7 +13,7 @@ import TauCeti.LinearAlgebra.Projectivization.OnePoint
 import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Scalar
 
 /-!
-# Double transpositions and the cross ratio, and the cross ratio in homogeneous coordinates
+# Double transpositions, homogeneous coordinates and a product formula for the cross ratio
 
 The three double transpositions of four points, which with the identity form the Klein four-group,
 leave the cross ratio `OnePoint.crossRatio` of four pairwise distinct points unchanged:
@@ -32,6 +32,11 @@ determinants of `2 × 2` matrices, taken by Tau Ceti's `OnePoint.projDiv`, which
 denominator vanishes (`OnePoint.crossRatio_eq_det`): the matrix
 `u ↦ ([v₂, v₁] [v₀, u], [v₀, v₁] [v₂, u])` sends the first three points to `0`, `1`, `∞`.
 The formula holds whatever the fourth point is, also where it equals one of the first three.
+
+Changing the second point of the normalization multiplies the cross ratio by a constant: if
+`crossRatio a b c d = x` and `crossRatio a d c e = y` are finite, then
+`crossRatio a b c e = x * y` (`OnePoint.crossRatio_eq_coe_mul`). Moving `a`, `b`, `c` to `0`, `1`,
+`∞` reduces this to `crossRatio 0 x ∞ z = z / x`.
 
 ## References
 
@@ -124,6 +129,29 @@ theorem crossRatio_eq_det {p : Fin 4 → OnePoint K} {v : Fin 4 → Fin 2 → K}
     simp only [h, ite_false]
     congr 1
     field_simp
+
+/-- **The cross ratio across a fourth point, as a product.** If `crossRatio a b c d = x` and
+`crossRatio a d c e = y` are finite, then `crossRatio a b c e = x * y`: the Möbius map that sends
+`a`, `d`, `c` to `0`, `1`, `∞` is the one that sends `a`, `b`, `c` there, divided by its value
+`x` at `d`. No distinctness is assumed, since it follows from the finiteness of `x` and `y`. -/
+theorem crossRatio_eq_coe_mul {a b c d e : OnePoint K} {x y : K} (hx : crossRatio a b c d = x)
+    (hy : crossRatio a d c e = y) : crossRatio a b c e = (x * y : K) := by
+  have h : a ≠ b ∧ a ≠ c ∧ b ≠ c := by
+    by_contra h
+    exact infty_ne_coe x (crossRatio_of_not_pairwise_ne d h ▸ hx)
+  obtain ⟨g, ha, hb, hc⟩ := exists_pgl_smul_eq_zero_one_infty h.1 h.2.1 h.2.2
+  rw [crossRatio_eq_smul d ha hb hc] at hx
+  rw [← crossRatio_smul g, ha, hc, hx] at hy
+  rw [crossRatio_eq_smul e ha hb hc]
+  have hx0 : x ≠ 0 := by
+    rintro rfl
+    exact infty_ne_coe y ((crossRatio_of_not_pairwise_ne (K := K) _ fun h ↦ h.1 rfl) ▸ hy)
+  obtain ⟨z, hz⟩ := ne_infty_iff_exists.1 fun he : g • e = ∞ ↦
+    infty_ne_coe y (by rw [← hy, he, crossRatio_fourth_eq_third])
+  rw [← hz, crossRatio_coe_coe_infty_coe (by simpa using hx0.symm), sub_zero, sub_zero] at hy
+  rw [← hz, ← coe_injective hy]
+  congr 1
+  field_simp
 
 end OnePoint
 

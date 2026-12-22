@@ -408,7 +408,7 @@ with `N ∩ σ ⊆ {z}`, and let `U ⊇ σ` be open. For a section of
 `orientationSheafIso`, and send it to `H_n(M ∖ p, M ∖ σ; k)` by the inclusion
 `TauCeti.IsCollar.boundaryCollarSegmentMap`. The result is the germ of the section at `p`, read in
 `H_(n+1)(M, M ∖ p; k)` (`relativeConeHomologyZeroSheafStalkIso`, then
-`relativeConeHomologyZeroIsoOfDisjoint`, since `p ∉ N`), followed by the connecting morphism of
+`relativeConeHomologyZeroIsoOfNotMem`, since `p ∉ N`), followed by the connecting morphism of
 the triple `TauCeti.IsCollar.collarSegmentTriple c z`. -/
 theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_collarSegment
     (hN : IsTameBoundarySubset n N) (hE : Module.finrank ℝ E = n) {D : Set M}
@@ -427,8 +427,8 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_collarS
       (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN).presheaf.germ U
           (c (z, CollarModel.half)) (hσU (IsCollar.apply_half_mem_collarSegment c z)) ≫
         (relativeConeHomologyZeroSheafStalkIso (ModuleCat.of k k) hN _).hom ≫
-        (relativeConeHomologyZeroIsoOfDisjoint (ModuleCat.of k k) n (disjoint_singleton_right.2
-          (hc.apply_half_notMem_of_inter_collarSegment_subset z hNσ))).hom ≫
+        (relativeConeHomologyZeroIsoOfNotMem (ModuleCat.of k k) n
+          (hc.apply_half_notMem_of_inter_collarSegment_subset z hNσ)).hom ≫
         (IsCollar.collarSegmentTriple c z).singularHomologyδ (ModuleCat.of k k) (n + 1) n := by
   have := ChartedSpace.locallyCompactSpace E N
   set σ : Compacts M := ⟨IsCollar.collarSegment c z, IsCollar.isCompact_collarSegment hc z⟩
@@ -442,7 +442,6 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_collarS
   refine h.trans ?_
   have hS := relativeConeSupportOf_coeOrderHom_collarSegment hc z hDN hNσ
   have hcol := relativeConeHomologyZeroδ_collarSegment (ModuleCat.of k k) n hc z hDN hNσ
-  rw [relativeConeTripleInnerMap_collarSegment_eq hc z hDN hNσ] at hcol
   rw [localHomologyRestriction_eq_eqToHom _ hS.symm]
   refine (whisker_eq _ (whisker_eq _ (whisker_eq _
     ((Category.assoc _ _ _).trans hcol.symm)))).trans ?_
