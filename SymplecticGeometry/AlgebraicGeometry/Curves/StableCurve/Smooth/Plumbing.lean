@@ -25,13 +25,13 @@ import TauCeti.LinearAlgebra.Projectivization.OnePoint
 import TauCeti.Topology.Constructions.Pi
 
 /-!
-# Plumbing a tree of spheres: the deformations along the stratum, and the plumbing matrices
+# Plumbing a tree of spheres with independent gluing parameters
 
 The plumbing of a tree of spheres `C : TreeCurve L` near its point of the space of stable
 curves has two kinds of parameters, as in McDuff–Salamon's Appendix D: parameters that move the
 special points of each component, keeping the combinatorics of the tree, and one gluing
-parameter for each node. This file builds the first kind, and the matrices of the gluing in the
-coordinates that it gives.
+parameter for each node. This file builds the first kind, writes the gluing in the coordinates
+that it gives by matrices polynomial in all the parameters, and defines the plumbing.
 
 The special points of `C` are indexed by `C.Flag × Bool ⊕ L`, the branches of its nodes and its
 labels, through `TauCeti.NodalGluing.Marking.specialPoint C.marking`. Since every component is
@@ -95,6 +95,25 @@ reverse of `e`. So at `(s, t) = (0, 0)` the vector spans the line of
 entries being polynomial, it stays nonzero near `(0, 0)`
 (`TreeCurve.eventually_markVector_ne_zero`).
 
+For a quadruple `q` of labels, `TreeCurve.plumbComponent C q` is a component onto which the
+projections of the marks of `q 0`, `q 1`, `q 2` are distinct. With `v k` the vectors of the marks
+of `q k` on it, over the polynomial ring of the parameters, and `[u, w]` the determinant of the
+matrix with rows `u` and `w`, the cross ratio `TreeCurve.plumbCrossRatios C s t q` is the
+quotient of `TreeCurve.plumbNum C q = [v₂, v₁] [v₀, v₃]` by `TreeCurve.plumbDen C q =
+[v₀, v₁] [v₂, v₃]` at `(s, t)`, read in `OnePoint ℂ`. Where the first three vectors span distinct
+lines, which holds near `(0, 0)`, this is the cross ratio of the points that the four vectors
+span (`OnePoint.crossRatio_eq_det`), and no power of the `t f` has to be divided out. At `(0, 0)`
+it is `C.crossRatios` (`TreeCurve.plumbCrossRatios_zero`). Where moreover no `t f` vanishes, the
+vectors of the marks on any one component span pairwise distinct points, related to those on any
+other component by an invertible matrix, so the cross ratios are those of a configuration. Since
+such parameters are dense and the cross ratios are continuous near `(0, 0)`, they lie in the
+closed set `moduliSet L` near `(0, 0)` (`TreeCurve.eventually_plumbCrossRatios_mem_moduliSet`),
+as in `TreeCurve.crossRatios_mem_moduliSet` of `Smoothing.lean`. The plumbing
+`TreeCurve.plumb C hC s t` of a stable tree is the point with these cross ratios, so near
+`(0, 0)` its cross ratios are quotients of polynomials in `(s, t)` that do not vanish together
+(`TreeCurve.crossRatios_plumb`), and `TreeCurve.plumb C hC 0 0 = C.toModuli hC`
+(`TreeCurve.plumb_zero`).
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.moveSpecialPoints`: the tree of spheres with the
@@ -108,6 +127,10 @@ entries being polynomial, it stays nonzero near `(0, 0)`
   matrices and the vectors of the marks.
 * `SymplecticGeometry.StableCurve.TreeCurve.stratumCoordPoly`: the positions of the moved special
   points as polynomials in the parameters.
+* `SymplecticGeometry.StableCurve.TreeCurve.plumbCrossRatios`: the cross ratios of the plumbing,
+  quotients of the polynomials `SymplecticGeometry.StableCurve.TreeCurve.plumbNum` and
+  `SymplecticGeometry.StableCurve.TreeCurve.plumbDen`.
+* `SymplecticGeometry.StableCurve.TreeCurve.plumb`: the plumbing of a stable tree of spheres.
 
 ## Main results
 
@@ -128,6 +151,12 @@ entries being polynomial, it stays nonzero near `(0, 0)`
 * `SymplecticGeometry.StableCurve.TreeCurve.mk_markVector_stratumCoord_zero`,
   `SymplecticGeometry.StableCurve.TreeCurve.eventually_markVector_ne_zero`: at `(s, t) = (0, 0)`
   the vector of a mark spans the line of its projection, and near `(0, 0)` it does not vanish.
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_plumbCrossRatios_mem_moduliSet`: near
+  `(0, 0)` the cross ratios of the plumbing lie in the space of stable curves.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_plumb`,
+  `SymplecticGeometry.StableCurve.TreeCurve.plumb_zero`: near `(0, 0)` the cross ratios of the
+  plumbing are quotients of polynomials in the parameters, and at `(0, 0)` the plumbing is the
+  point of the tree.
 
 ## References
 
@@ -1199,29 +1228,37 @@ are `TreeCurve.plumbCrossRatios C s t`, for `(s, t)` near `0`
 def plumb (hC : C.IsStable) (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) : Moduli L :=
   if h : C.plumbCrossRatios s t ∈ moduliSet L then ⟨_, h⟩ else C.toModuli hC
 
+/-- Near `(0, 0)` the cross ratios of the plumbing are `TreeCurve.plumbCrossRatios`. -/
 theorem eventually_coe_plumb (hC : C.IsStable) :
     ∀ᶠ st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) in 𝓝 0,
       (C.plumb hC st.1 st.2 : (Fin 4 ↪ L) → OnePoint ℂ) = C.plumbCrossRatios st.1 st.2 := by
   filter_upwards [C.eventually_plumbCrossRatios_mem_moduliSet hC] with st h
   simp [plumb, h]
 
+/-- **At `(0, 0)` the plumbing of a stable tree is its point** of the space of stable curves. -/
 theorem plumb_zero (hC : C.IsStable) : C.plumb hC 0 0 = C.toModuli hC := by
   refine Subtype.ext ?_
   have h := (C.eventually_coe_plumb hC).self_of_nhds
   rw [Prod.fst_zero, Prod.snd_zero] at h
   rw [h, plumbCrossRatios_zero, coe_toModuli]
 
-/-- **The cross ratios of the plumbing are rational in the parameters.** -/
+/-- **The cross ratios of the plumbing are rational in the parameters.** For each quadruple `q`
+of labels there are polynomials `P` and `Q` in the parameters `(s, t)` such that, on a
+neighbourhood of `0`, they do not vanish together and the cross ratio of `plumb C hC s t` at `q`
+is `P / Q`, read as `∞` where `Q` vanishes; at `(0, 0)` this quotient is `C.crossRatios q`. -/
 theorem crossRatios_plumb (hC : C.IsStable) (q : Fin 4 ↪ L) :
     ∃ P Q : MvPolynomial ((C.Flag × Bool ⊕ L) ⊕ C.Flag) ℂ,
-      ∀ᶠ st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) in 𝓝 0,
+      (∀ᶠ st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) in 𝓝 0,
         (eval (Sum.elim st.1 st.2) P ≠ 0 ∨ eval (Sum.elim st.1 st.2) Q ≠ 0) ∧
         (C.plumb hC st.1 st.2 : (Fin 4 ↪ L) → OnePoint ℂ) q =
           if eval (Sum.elim st.1 st.2) Q = 0 then ∞
-          else ↑(eval (Sum.elim st.1 st.2) P / eval (Sum.elim st.1 st.2) Q) := by
-  refine ⟨C.plumbNum q, C.plumbDen q, ?_⟩
-  filter_upwards [C.eventually_coe_plumb hC, C.eventually_good] with st hp hg
-  refine ⟨?_, by rw [hp, plumbCrossRatios_def]⟩
+          else ↑(eval (Sum.elim st.1 st.2) P / eval (Sum.elim st.1 st.2) Q)) ∧
+      (if eval (Sum.elim 0 0) Q = 0 then ∞
+        else ↑(eval (Sum.elim 0 0) P / eval (Sum.elim 0 0) Q)) = C.crossRatios q := by
+  refine ⟨C.plumbNum q, C.plumbDen q, ?_, by
+    rw [← plumbCrossRatios_def, plumbCrossRatios_zero]⟩
+  filter_upwards [C.eventually_coe_plumb hC, C.eventually_good] with st hcoe hg
+  refine ⟨?_, by rw [hcoe, plumbCrossRatios_def]⟩
   -- If both vanished, the fourth point would be both the third and the first.
   obtain ⟨-, hv, hq, -⟩ := hg
   obtain ⟨h01, h02, h12⟩ := hq q
