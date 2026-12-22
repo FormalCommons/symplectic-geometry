@@ -78,20 +78,22 @@ variable {n : ℕ} {M : Type w} [TopologicalSpace M] [T2Space M]
 
 variable (n) (I) (X N) in
 /-- The sheaf `f_! i^* j_! j^* 𝔬` on `OnePoint X`, for subsets `X` and `N` of `M`: the sheaf
-`interiorUnionOrientationSheaf n N I k = j_! j^* 𝔬` on `M`, the orientation sheaf
+`extendByZeroOrientationSheaf k M I W = j_! j^* 𝔬` on `M`, the orientation sheaf
 `𝔬 = orientationSheaf k M I` restricted to `W = M° ∪ int N` and extended by zero along the
 inclusion `j : W → M`, pulled back along the inclusion `i : X → M`, and extended by zero along
 the open embedding `f = OnePoint.coeHom X : X → OnePoint X`
 (`OnePoint.extendByZeroPullbackSubtype`). -/
 def relativeConeOrientationSheaf : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of (OnePoint X)) :=
   (OnePoint.extendByZeroPullbackSubtype (ModuleCat.{w} k) X).obj
-    (interiorUnionOrientationSheaf n N I k)
+    (extendByZeroOrientationSheaf k M I
+      ((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N : Opens (TopCat.of M)))
 
 variable (n) (I) (X N) in
 lemma relativeConeOrientationSheaf_def :
     relativeConeOrientationSheaf n X N I k =
       (OnePoint.extendByZeroPullbackSubtype (ModuleCat.{w} k) X).obj
-        (interiorUnionOrientationSheaf n N I k) :=
+        (extendByZeroOrientationSheaf k M I
+          ((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N : Opens (TopCat.of M))) :=
   (rfl)
 
 /-- **The cohomology sheaf of the relative cone on `OnePoint X` is `f_! i^* j_! j^* 𝔬`.** For a
@@ -201,7 +203,7 @@ def relativeConeOrientationSheafEmptyIso (hf : f ≠ 0)
       onePointOrientationRelBoundarySheaf X k hf :=
   eqToIso (relativeConeOrientationSheaf_def n X ∅ _ k) ≪≫
     (OnePoint.extendByZeroPullbackSubtype _ X).mapIso
-      (eqToIso (interiorUnionOrientationSheaf_empty n _ k hI) ≪≫
+      (eqToIso (extendByZeroOrientationSheaf_interiorUnionInteriorOpens_empty n _ k hI) ≪≫
         (orientationRelBoundarySheafIso k M hf).symm) ≪≫
     eqToIso (onePointOrientationRelBoundarySheaf_def X k hf).symm
 
@@ -211,7 +213,7 @@ lemma relativeConeOrientationSheafEmptyIso_def (hf : f ≠ 0)
     relativeConeOrientationSheafEmptyIso X k hf hI =
       eqToIso (relativeConeOrientationSheaf_def n X ∅ _ k) ≪≫
         (OnePoint.extendByZeroPullbackSubtype _ X).mapIso
-          (eqToIso (interiorUnionOrientationSheaf_empty n _ k hI) ≪≫
+          (eqToIso (extendByZeroOrientationSheaf_interiorUnionInteriorOpens_empty n _ k hI) ≪≫
             (orientationRelBoundarySheafIso k M hf).symm) ≪≫
         eqToIso (onePointOrientationRelBoundarySheaf_def X k hf).symm :=
   (rfl)

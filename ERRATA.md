@@ -3214,10 +3214,11 @@ Palais1960.
   atlas* does for stable maps, and takes the hypothesis
   `SymplecticGeometry.Floer.GenusZeroChartHypothesis 𝒞`: for every
   $r\ge1$ a chart of `𝒞` as above with unfoldings, and every chart of
-  `𝒞` satisfies `SymplecticGeometry.Floer.IsGluingChart`, the
+  `𝒞` satisfies `SymplecticGeometry.CurveChart.IsGluingChart`, the
   properties of the universal curve that the part's proof of the gluing
-  proposition uses (unfoldings smooth jointly in the base point, and the
-  standard model of a smoothed node). `𝒞` and the hypothesis are
+  proposition uses (unfoldings smooth jointly in the base point, the
+  standard model of a smoothed node, and the smoothness of
+  `normalizationLift` off the flag points). `𝒞` and the hypothesis are
   arguments of `SymplecticGeometry.Floer.trajectoryAtlas` and of every
   milestone theorem that uses the atlas, so those theorems, the Arnold
   conjecture among them, hold under it, where the source has no such
@@ -3789,9 +3790,14 @@ Palais1960.
   smooth variations and the source's on Sobolev completions.
   `SymplecticGeometry.StableMap.LinearizationSplitting.isRegularAt_iff_surjective_sobolevL`
   shows the two readings equivalent for a perturbation that has a
-  splitting of its linearization, but the library does not yet build one
-  for `regPerturbation`, so for now it has not proved that `regLocus` is
-  the source's set.
+  splitting of its linearization.
+  `SymplecticGeometry.StableMap.ThickenedMap.linearizationSplitting` builds
+  one for `regPerturbation`, and
+  `SymplecticGeometry.StableMap.mk_mem_regLocus_iff_surjective_sobolevL`
+  reads `regLocus` as the surjectivity, for some family `w`, of its Sobolev
+  realization from order $k+1$ to order $k$, for $1<p<\infty$ and
+  $(k+1)p>2$; for $k=0$ this is the source's $W^{1,p}$ condition, for
+  the term `regPerturbation`.
 - **Compared with:** [Pardon2016], read in the LaTeX source of the arXiv
   e-print arXiv:1309.2370, Definition 9.2.5; and the plan's statement.
 - **Issue:** #17597.

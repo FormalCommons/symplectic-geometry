@@ -723,8 +723,8 @@ uses nothing of holomorphic curves.
   $\overline{\mathcal C}_{0,2+r}\to\overline{\mathcal M}_{0,2+r}$ that the
   domain is, unique since stable genus-zero curves have no automorphisms
   (from *Stable curves*).
-- `Floer.MarkedTrajectory.graph : TopologicalSpace.NonemptyCompacts (𝒞 × X)`,
-  with `𝒞` the universal curve $\overline{\mathcal C}_{0,2+r}$: the closure
+- `Floer.MarkedTrajectory.graph : TopologicalSpace.NonemptyCompacts (𝒵 × X)`,
+  with `𝒵` the universal curve $\overline{\mathcal C}_{0,2+r}$: the closure
   of $\{(z,w(z))\}$, which is the graph of `4YYDM` together with the loops
   $L_i$ over the points $y_i$; with `mem_graph_iff` and
   `isCompact_graph`.
@@ -733,7 +733,7 @@ uses nothing of holomorphic curves.
   graph). Its topology is induced by `graph` from the Vietoris topology of
   `NonemptyCompacts`, so it needs no metric;
   `Floer.markedModuli.nhds_eq_hausdorff` shows that for any metrics on
-  `𝒞` and `X` it is the topology of the Hausdorff distance of graphs, by
+  `𝒵` and `X` it is the topology of the Hausdorff distance of graphs, by
   `IsCompact.nhds_hausdorff_eq_nhds_vietoris`. This is the statement of
   `4YYDM` that the topology does not depend on the metrics.
 - `Floer.forgetMarks r : markedModuli σ p q r → trajectoryModuli σ p q`
@@ -744,7 +744,7 @@ uses nothing of holomorphic curves.
   docstring carries the milestone line of `96N76`.
 - The same for thickened trajectories: marked thickened trajectories whose
   points include the $r_\alpha$ points of each divisor at recorded
-  positions, graphs in `NonemptyCompacts (𝒞 × X × E_I)`, and the topology
+  positions, graphs in `NonemptyCompacts (𝒵 × X × E_I)`, and the topology
   on `thickenedModuli σ p q 𝔰 I`; with `continuous_act`,
   `continuous_kuranishi`, `continuous_footprintMap`, which
   `ImplicitAtlas.Core` asks for. Part of `96N76`.

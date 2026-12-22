@@ -1442,23 +1442,21 @@ statements take. Nothing is asked of `Jfam` or `P`.
      `isInvariantPair_iff : c.IsInvariantPair γ η η' ↔ η' = γ • η`, and
      `smul_mem_perturbationForms`, from `smul_mem_smoothRelativeForms`
      and the invariance of the nodes and the marks of the family under
-     the group (`smul_mem_nodes_iff`, `smul_mem_markSet_iff`, from
-     `smul_fibreHomeomorph` and the fact that `fibreIso` preserves flag
-     points and marks). `perturbationForms` then carries the restricted
-     action.
-   - `CurveChart.regularRep (V : Type*) [AddCommGroup V] [Module ℝ V] :
-     Representation ℝ c.Γ (c.Γ → V)`,
-     `regularRep V γ f = fun δ ↦ f (γ⁻¹ * δ)` (as
-     `LinearMap.funLeft`; the building issue first looks for this in
-     Mathlib's `Representation`), the representation
-     $V\otimes\mathbb R[\Gamma]$. For a normed `V`, `c.Γ → V` is normed
-     through `Fintype.ofFinite`.
+     the group (`smul_mem_nodes_iff`, from the action on the smooth locus,
+     and `smul_mem_markSet_iff`, from `smul_fibreHomeomorph` and the fact
+     that `fibreIso` preserves marks). `perturbationForms` then carries the
+     restricted action.
+   - The representation $V\otimes\mathbb R[\Gamma]$ on `c.Γ → V`,
+     `γ • f = fun δ ↦ f (γ⁻¹ * δ)`, is Tau Ceti's
+     `(Representation.trivial ℝ c.Γ V).funLeft c.Γ`. For a normed `V`,
+     `c.Γ → V` is normed through `Fintype.ofFinite`.
    - `CurveChart.equivariantExtension (L : V →ₗ[ℝ] c.perturbationForms I M) :
      (c.Γ → V) →ₗ[ℝ] c.perturbationForms I M`,
      `f ↦ ∑ γ, γ • L (f γ)` (summing over `Fintype.ofFinite`), with
      `equivariantExtension_single_one : equivariantExtension L
      (Pi.single 1 v) = L v` and `isEquivariant_equivariantExtension :
-     c.IsEquivariant (regularRep V) ((c.perturbationForms I M).subtype ∘ₗ
+     c.IsEquivariant ((trivial ℝ c.Γ V).funLeft c.Γ)
+       ((c.perturbationForms I M).subtype ∘ₗ
      equivariantExtension L)`, from `isInvariantPair_iff` and the change
      of variable `δ ↦ γ * δ` in the sum.
 5. **The thickened map.** In the new file
@@ -1522,7 +1520,8 @@ statements take. Nothing is asked of `Jfam` or `P`.
      step 5 at its own map and vectors: for `w` the unfoldings of
      `hc.unfolding b`, `IsRegularAt x'.curve.data (x'.regPerturbation w)
      x'.u x'.e`, for `x' := ThickenedMap.ofStableMap …` built with
-     `α.E := c.Γ → (s → ℝ)`, `α.ρ := regularRep (s → ℝ)` and
+     `α.E := c.Γ → (s → ℝ)`,
+     `α.ρ := (trivial ℝ c.Γ (s → ℝ)).funLeft c.Γ` and
      `α.perturbation := equivariantExtension λ₀`, `λ₀` the linear map
      from `s → ℝ` sending the basis vector of `σ ∈ s` to the
      extension of step 3 of the form read from `σ` through
@@ -1796,7 +1795,7 @@ In order; each names what it waits for.
    1–7).
 9a. `DeligneMumford.lean`: `IsUnfoldingCover` (#22538). Waits for 6a.
 9b. `Thickening/Equivariant.lean`: the actions on the smooth locus and
-    on the relative forms, `regularRep` and `equivariantExtension`
+    on the relative forms and `equivariantExtension`
     (step 4). Waits for 6.
 9c. `Thickening/Extension.lean`: the local pieces of step 3. Waits for
     6, 6a and 8a.
