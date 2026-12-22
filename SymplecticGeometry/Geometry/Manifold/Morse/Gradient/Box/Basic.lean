@@ -712,18 +712,6 @@ theorem mem_comap_rangeProdKerEquiv_iff {W : Submodule ℝ E}
   rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, ContinuousLinearEquiv.coe_toLinearEquiv,
     rangeProdKerEquiv_apply]
 
-/-- A subspace `W` of the model space, pulled back along the splitting `B.rangeProdKerEquiv`, is
-its image under the inverse of `Submodule.prodEquivOfIsCompl` for the range and the kernel of
-`P`. -/
-theorem comap_rangeProdKerEquiv (W : Submodule ℝ E) :
-    W.comap (B.rangeProdKerEquiv.toLinearEquiv : _ →ₗ[ℝ] E) =
-      W.map ((Submodule.prodEquivOfIsCompl _ _
-        (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P)).symm :
-          E →ₗ[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E) × LinearMap.ker (B.P : E →ₗ[ℝ] E)) := by
-  ext x
-  rw [mem_comap_rangeProdKerEquiv_iff, Submodule.mem_map_equiv, LinearEquiv.symm_symm,
-    Submodule.coe_prodEquivOfIsCompl']
-
 /-- **The transported tangent space.** For a box chart `B'` at `c'`, a time `T` and a point `z` of
 the model space, the image of the unstable directions `ker B.P` of `B` under the derivative at `z`
 of the transition `B'.q ∘ φ T ∘ B.q.symm` of the negative gradient flow `φ`, read in the splitting
@@ -758,7 +746,10 @@ theorem transportedTangent_eq_map_prodEquivOfIsCompl_symm {c' : M}
       ((Submodule.prodEquivOfIsCompl _ _
         (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm :
           E →ₗ[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E)) := by
-  rw [transportedTangent_def, comap_rangeProdKerEquiv]
+  rw [transportedTangent_def, Submodule.comap_equiv_eq_map_symm]
+  refine congrArg (fun f : E →ₗ[ℝ] _ => Submodule.map f _) (LinearMap.ext fun v => ?_)
+  rw [LinearEquiv.coe_toLinearMap, ContinuousLinearEquiv.coe_symm_toLinearEquiv,
+    coe_rangeProdKerEquiv_symm, LinearEquiv.coe_toLinearMap]
 
 /-- The point `B.addL (τ u, u)` of the graph of `τ : B.unstable →L[ℝ] B.stable` is the sum in the
 model space of `w = B.unstableEquivKer u`, in the kernel of `P`, and of the value at `w` of the map
