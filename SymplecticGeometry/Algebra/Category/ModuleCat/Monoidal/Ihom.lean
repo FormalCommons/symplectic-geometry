@@ -14,11 +14,12 @@ public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
 For a commutative ring `R` and `R`-modules `M`, `N`, `P`, the internal hom functor `ihom M` of
 `ModuleCat R` sends `f : N ⟶ P` to postcomposition with `f`. Mathlib states this as
 `ModuleCat.ihom_map_apply`, with the element typed as a term of `ModuleCat.of R (M ⟶ N)`, so that
-`rw` finds it only where that element is given. This file states it for a term of
-`(ihom M).obj N`, applied to an element of `M`, as a `@[simp]` lemma, and states in the same way
-that `MonoidalClosed.pre f` is precomposition with `f`, and what the currying isomorphism
-`MonoidalClosed.ihomCurryIso M N P : (ihom (M ⊗ N)).obj P ≅ (ihom N).obj ((ihom M).obj P)` does
-to elements.
+`rw` finds it only where that element is given. This file states it for a term `g` of
+`(ihom M).obj N`, and states that `MonoidalClosed.pre f` is precomposition with `f`. The `@[simp]`
+forms of these two facts are equalities of linear maps; the forms applied to an element of `M`
+remain for use by `rw` and `exact`. The file also gives, as `@[simp]` lemmas on elements, what the
+currying isomorphism
+`MonoidalClosed.ihomCurryIso M N P : (ihom (M ⊗ N)).obj P ≅ (ihom N).obj ((ihom M).obj P)` does.
 
 The statements fix the domain of each linear map, such as `M` for `g : (ihom M).obj N`. Elaborated
 without it, that domain is `Opposite.unop (Opposite.op M)`, which `simp` reduces to `M` in the
@@ -42,18 +43,20 @@ of `SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed`.
 
 ## Main declarations
 
-* `ModuleCat.ihom_map_hom`, `ModuleCat.ihom_map_hom_apply`: `(ihom M).map f` sends `g : M ⟶ N`
-  to `f ∘ₗ g`, that is, to `x ↦ f (g x)`.
-* `ModuleCat.pre_app_hom`, `ModuleCat.pre_app_hom_apply`: `(MonoidalClosed.pre f).app N` sends
-  `g : M' ⟶ N` to `g ∘ₗ f`, that is, to `x ↦ g (f x)`.
-* `ModuleCat.ihomCurry_hom_apply_hom_apply`: `MonoidalClosed.ihomCurry M N P` sends
-  `f : M ⊗ N ⟶ P` to `n ↦ (m ↦ f (m ⊗ₜ n))`.
-* `ModuleCat.ihomUncurry_hom_tmul`: `MonoidalClosed.ihomUncurry M N P` sends `g : N ⟶ (M ⟶ P)`
-  to the map `m ⊗ₜ n ↦ g n m`.
+* `ModuleCat.ihom_map_hom`, `ModuleCat.ihom_map_hom'`, `ModuleCat.ihom_map_hom_apply`:
+  `(ihom M).map f` sends `g : M ⟶ N` to `f ∘ₗ g`, that is, to `x ↦ f (g x)`.
+* `ModuleCat.pre_app_hom`, `ModuleCat.pre_app_hom'`, `ModuleCat.pre_app_hom_apply`:
+  `(MonoidalClosed.pre f).app N` sends `g : M' ⟶ N` to `g ∘ₗ f`, that is, to `x ↦ g (f x)`.
+* `ModuleCat.ihomCurry_hom_apply_hom_apply`, `ModuleCat.ihomCurry_hom_apply_hom_apply'`:
+  `MonoidalClosed.ihomCurry M N P` sends `f : M ⊗ N ⟶ P` to `n ↦ (m ↦ f (m ⊗ₜ n))`.
+* `ModuleCat.ihomUncurry_hom_tmul`, `ModuleCat.ihomUncurry_hom_tmul'`:
+  `MonoidalClosed.ihomUncurry M N P` sends `g : N ⟶ (M ⟶ P)` to the map `m ⊗ₜ n ↦ g n m`.
 
-These two are stated for `ihomCurry` and `ihomUncurry`, which Mathlib's `@[simps]` lemmas put in
-place of `(MonoidalClosed.ihomCurryIso M N P).hom` and `.inv`, so that `simp` evaluates either
-direction of the isomorphism on elements.
+In each item, the primed lemma is the form for an element typed as a morphism.
+
+The last two items are stated for `ihomCurry` and `ihomUncurry`, which Mathlib's `@[simps]`
+lemmas put in place of `(MonoidalClosed.ihomCurryIso M N P).hom` and `.inv`, so that `simp`
+evaluates either direction of the isomorphism on elements.
 -/
 
 public section
