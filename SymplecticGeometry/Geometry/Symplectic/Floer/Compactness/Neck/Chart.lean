@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Floer.Compactness.Manifold
+import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Annulus.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Coordinates
 import TauCeti.Geometry.Symplectic.PolarCompatible
@@ -106,11 +107,12 @@ variable [FiniteDimensional ℝ P]
 /-- **Floer solutions in a chart for data over a parameter window, in coordinates tamed by a
 constant form.** Let the structures `J_p(z, x)` and the Hamiltonian vector fields of `K_{s,p}` and
 `K_{t,p}`, read in the chart at `α`, be `C²` on an open set `W` of triples `((p, z), y)` of a
-parameter, a domain point and a chart coordinate, with `J_p(z, x)` tamed by `ω` at the points of
-`W`, and let `((p₀, z₀), y₀) ∈ W` with `y₀` in the chart target. There are a radius `r > 0`, linear
-coordinates `T` of the chart on a Euclidean space `V`, a constant symplectic form `ω₀` compatible
-with an orthogonal complex structure `J₀` on `V`, and coordinate data `J'`, `X'` on `P × ℂ × V`,
-`C²` on an open set `W'` containing `S × D' × K'`, where `S` is the closed ball of radius `r` about
+parameter, a domain point and a chart coordinate, and let `((p₀, z₀), y₀) ∈ W` with `y₀` in the
+chart target and `J_{p₀}(z₀, x₀)` tamed by `ω` at the point `x₀` with chart coordinate `y₀`.
+There are a radius `r > 0`, linear coordinates `T` of the chart on a Euclidean space `V`, a
+constant symplectic form `ω₀` compatible with an orthogonal complex structure `J₀` on `V`, and
+coordinate data `J'`, `X'` on `P × ℂ × V`, `C²` on an open set `W'` containing `S × D' × K'`,
+where `S` is the closed ball of radius `r` about
 `p₀`, `D'` the points `w` with `equivRealProdCLM w` within `r` of `z₀`, and `K'` the image under
 `T` of the closed ball of radius `r` about `y₀`, such that `J'` squares to `-1` and is tamed by `ω₀`
 with constant `1 / 2` on `S × D' × K'`. Moreover, for `p ∈ S` and at every point `w` of `D'` where
@@ -124,10 +126,10 @@ theorem IsNondegenerate.exists_coordinates_parametric [I.Boundaryless] (hω : ω
     (hJ : ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α (uncurry J)) W)
     (hXs : ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Ks)) W)
     (hXt : ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt)) W)
-    (hJt : ∀ q ∈ W, (hω.symplecticFormAt ((extChartAt I α).symm q.2)).Tames
-      (J q.1.1 q.1.2 ((extChartAt I α).symm q.2)))
     {p₀ : P} {z₀ : ℝ × ℝ} {y₀ : E} (hq₀ : ((p₀, z₀), y₀) ∈ W)
-    (hy₀ : y₀ ∈ (extChartAt I α).target) :
+    (hy₀ : y₀ ∈ (extChartAt I α).target)
+    (hJt : (hω.symplecticFormAt ((extChartAt I α).symm y₀)).Tames
+      (J p₀ z₀ ((extChartAt I α).symm y₀))) :
     ∃ r > 0, ∃ (T : E ≃L[ℝ] EuclideanSpace ℝ (Fin (Module.finrank ℝ E)))
       (ω₀ : SymplecticForm (EuclideanSpace ℝ (Fin (Module.finrank ℝ E))))
       (J₀ : AlmostComplexStructure (EuclideanSpace ℝ (Fin (Module.finrank ℝ E))))
@@ -163,6 +165,19 @@ theorem IsNondegenerate.exists_coordinates_parametric [I.Boundaryless] (hω : ω
           ω.floerEnergyDensity (Ks p) (Kt p) u (equivRealProdCLM w) ≤
             A₂ * ‖fderiv ℝ (fun w ↦ T (extChartAt I α (u (equivRealProdCLM w)))) w 1‖ ^ 2 +
               A₂ := by
+  /- Taming is open, so `W` may be shrunk to an open set on which the structures tame `ω`, and
+  which still contains `((p₀, z₀), y₀)`. -/
+  obtain ⟨W, hWW, hW, hq₀, hJt⟩ : ∃ W' ⊆ W, IsOpen W' ∧ ((p₀, z₀), y₀) ∈ W' ∧
+      ∀ q ∈ W', (hω.symplecticFormAt ((extChartAt I α).symm q.2)).Tames
+        (J q.1.1 q.1.2 ((extChartAt I α).symm q.2)) :=
+    ⟨W ∩ univ ×ˢ (extChartAt I α).target ∩ {q | (hω.symplecticFormAt
+      ((extChartAt I α).symm q.2)).Tames (J q.1.1 q.1.2 ((extChartAt I α).symm q.2))},
+      fun q hq ↦ hq.1.1, hω.isOpen_inter_setOf_tames_inChartAt
+      (hW.inter (isOpen_univ.prod (isOpen_extChartAt_target α))) (fun q hq ↦ hq.2.2)
+      (hJ.continuousOn.mono inter_subset_left), ⟨⟨hq₀, mem_univ _, hy₀⟩, hJt⟩, fun q hq ↦ hq.2⟩
+  replace hJ := hJ.mono hWW
+  replace hXs := hXs.mono hWW
+  replace hXt := hXt.mono hWW
   obtain ⟨r, hr, Jc, hJc, T, hDK, htame⟩ :=
     exists_pos_forall_half_mul_norm_sq_le_symplecticForm_parametric α hW hJ.continuousOn hq₀ hy₀
   set V := EuclideanSpace ℝ (Fin (Module.finrank ℝ E))
@@ -229,10 +244,11 @@ open SymplecticGeometry.Floer in
 over nearby parameters.** Fix a nondegenerate two-form `ω` on `M`, and let the structures
 `J_p(z, x)` and the Hamiltonian vector fields of `K_{s,p}` and `K_{t,p}`, read in the chart at `α`,
 be `C²` on an open set `W` of triples `((p, z), y)` of a parameter in a finite-dimensional real
-normed space `P`, a domain point and a chart coordinate, with `J_p(z, x)` tamed by `ω` at the
-points of `W`. For every `((p₀, z₀), y₀) ∈ W` with `y₀` in the chart target there are `r > 0`,
-`δ > 0` and `C` with the following property, for every parameter `p` within `r` of `p₀`. Let `u` be
-`C³` and solve the Floer equation `(du - X_K)^{0,1} = 0` for `J_p(z, u)`, `K_{s,p}`, `K_{t,p}` on an
+normed space `P`, a domain point and a chart coordinate. For every `((p₀, z₀), y₀) ∈ W` with `y₀`
+in the chart target and `J_{p₀}(z₀, x₀)` tamed by `ω` at the point `x₀` with chart coordinate
+`y₀`, there are `r > 0`, `δ > 0` and `C` with the following property, for every parameter `p`
+within `r` of `p₀`. Let `u` be `C³` and solve the Floer equation `(du - X_K)^{0,1} = 0`
+for `J_p(z, u)`, `K_{s,p}`, `K_{t,p}` on an
 open set `U`, which contains the annulus `a / 2 ≤ |w - w₀| ≤ 3b / 2`, `a ≤ b`, read in the complex
 coordinate of `ℝ × ℝ`, within `r` of `z₀`. Let `u` map the annulus into the chart source, with chart
 coordinates within `r` of `y₀`, and let the energy density
@@ -250,10 +266,10 @@ theorem
     (hW : IsOpen W) (hJ : ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α (uncurry J)) W)
     (hXs : ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Ks)) W)
     (hXt : ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt)) W)
-    (hJt : ∀ q ∈ W, (hω.symplecticFormAt ((extChartAt I α).symm q.2)).Tames
-      (J q.1.1 q.1.2 ((extChartAt I α).symm q.2)))
     {p₀ : P} {z₀ : ℝ × ℝ} {y₀ : E} (hq₀ : ((p₀, z₀), y₀) ∈ W)
-    (hy₀ : y₀ ∈ (extChartAt I α).target) :
+    (hy₀ : y₀ ∈ (extChartAt I α).target)
+    (hJt : (hω.symplecticFormAt ((extChartAt I α).symm y₀)).Tames
+      (J p₀ z₀ ((extChartAt I α).symm y₀))) :
     ∃ r > 0, ∃ δ > 0, ∃ C, ∀ p ∈ closedBall p₀ r, ∀ ⦃u : ℝ × ℝ → M⦄ ⦃U : Set (ℝ × ℝ)⦄ ⦃w₀ : ℂ⦄
       ⦃a b : ℝ⦄, a ≤ b → IsOpen U → ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 u U →
       (∀ z ∈ U, IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J p z (u z))
@@ -278,7 +294,7 @@ theorem
           (∫ w in {w : ℂ | b / 2 ≤ ‖w - w₀‖ ∧ ‖w - w₀‖ ≤ 3 * b / 2},
             ω.floerEnergyDensity (Ks p) (Kt p) u (equivRealProdCLM w)) + b ^ 2) := by
   obtain ⟨r, hr, T, ω₀, J₀, J', X', W', A₁, A₂, hA₁, hA₂, hg, hW', hJ', hX', hSDKW', hJsq',
-    htame', hsol⟩ := hω.exists_coordinates_parametric α hW hJ hXs hXt hJt hq₀ hy₀
+    htame', hsol⟩ := hω.exists_coordinates_parametric α hW hJ hXs hXt hq₀ hy₀ hJt
   have hD' : IsCompact (equivRealProdCLM ⁻¹' closedBall z₀ r) :=
     equivRealProdCLM.toHomeomorph.isCompact_preimage.2 (isCompact_closedBall z₀ r)
   obtain ⟨δ', hδ', C', hneck⟩ :=
@@ -328,7 +344,7 @@ theorem
 open SymplecticGeometry.Floer in
 /-- **A neck of a Floer solution in a chart, of small energy and small scaled energy density, has
 small image, uniformly over nearby parameters.** Under the hypotheses on `ω`, `J`, `K_s`, `K_t`
-and `((p₀, z₀), y₀) ∈ W` of
+and `((p₀, z₀), y₀)` of
 `IsNondegenerate.exists_pos_exists_pos_exists_forall_setIntegral_annulus_le_inChartAt_parametric`,
 there is `r > 0` such that for every `ε > 0` there is `δ > 0` with the following property, for
 every parameter `p` within `r` of `p₀`. Let `u` be `C³` and solve the Floer equation for
@@ -348,10 +364,10 @@ theorem
     (hW : IsOpen W) (hJ : ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α (uncurry J)) W)
     (hXs : ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Ks)) W)
     (hXt : ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt)) W)
-    (hJt : ∀ q ∈ W, (hω.symplecticFormAt ((extChartAt I α).symm q.2)).Tames
-      (J q.1.1 q.1.2 ((extChartAt I α).symm q.2)))
     {p₀ : P} {z₀ : ℝ × ℝ} {y₀ : E} (hq₀ : ((p₀, z₀), y₀) ∈ W)
-    (hy₀ : y₀ ∈ (extChartAt I α).target) :
+    (hy₀ : y₀ ∈ (extChartAt I α).target)
+    (hJt : (hω.symplecticFormAt ((extChartAt I α).symm y₀)).Tames
+      (J p₀ z₀ ((extChartAt I α).symm y₀))) :
     ∃ r > 0, ∀ ε > 0, ∃ δ > 0, ∀ p ∈ closedBall p₀ r, ∀ ⦃u : ℝ × ℝ → M⦄ ⦃U : Set (ℝ × ℝ)⦄
       ⦃w₀ : ℂ⦄ ⦃a b : ℝ⦄, 0 < a → IsOpen U → ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 u U →
       (∀ z ∈ U, IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J p z (u z))
@@ -369,7 +385,7 @@ theorem
         ‖extChartAt I α (u (equivRealProdCLM w₁)) - extChartAt I α (u (equivRealProdCLM w₂))‖ <
           ε := by
   obtain ⟨r, hr, T, ω₀, J₀, J', X', W', A₁, _, hA₁, -, hg, hW', hJ', hX', hSDKW', hJsq',
-    htame', hsol⟩ := hω.exists_coordinates_parametric α hW hJ hXs hXt hJt hq₀ hy₀
+    htame', hsol⟩ := hω.exists_coordinates_parametric α hW hJ hXs hXt hq₀ hy₀ hJt
   have hD' : IsCompact (equivRealProdCLM ⁻¹' closedBall z₀ r) :=
     equivRealProdCLM.toHomeomorph.isCompact_preimage.2 (isCompact_closedBall z₀ r)
   refine ⟨r, hr, fun ε hε ↦ ?_⟩
