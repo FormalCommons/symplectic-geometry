@@ -158,6 +158,7 @@ theorem coe_threePointedSphereHomeomorph_mk (b : CurveChartModel 0 3 0)
 with the trivial group `Unit`. The family is the trivial family of the Riemann sphere
 (`NodalCurveFamily.trivial`), the marks are the constant sections at `0`, `1`, `∞`, and the arrows
 `fibreIso` are identities. -/
+@[expose]
 def threePointedSphereChart : CurveChart 0 3 0 where
   Γ := Unit
   B := CurveChartModel 0 3 0
