@@ -24,6 +24,8 @@ Facts about Mathlib's `Geometry.SimplicialComplex` that Mathlib and Tau Ceti do 
   finitely many vertices.
 * `Geometry.SimplicialComplex.locallyFinite_convexHull_of_le`: a subcomplex of a complex whose
   simplices form a locally finite family has the same property.
+* `Geometry.SimplicialComplex.locallyFinite_convexHull_of_finite`: the simplices of a complex with
+  finitely many faces form a locally finite family.
 * `Geometry.SimplicialComplex.affineSpan_eq_of_convexHull_subset`: two faces of geometric
   complexes with as many vertices as each other, the convex hull of one inside that of the other,
   have the same affine span.
@@ -69,6 +71,13 @@ theorem locallyFinite_convexHull_of_le [TopologicalSpace E] (hKL : K ≤ L)
     (hL : LocallyFinite fun f : L.faces => convexHull 𝕜 (f : Set E)) :
     LocallyFinite fun f : K.faces => convexHull 𝕜 (f : Set E) :=
   hL.comp_injective (g := Set.inclusion hKL) (Set.inclusion_injective _)
+
+/-- The convex hulls of the faces of a geometric complex with finitely many faces form a locally
+finite family. -/
+theorem locallyFinite_convexHull_of_finite [TopologicalSpace E] (hK : K.faces.Finite) :
+    LocallyFinite fun f : K.faces => convexHull 𝕜 (f : Set E) :=
+  haveI : Finite K.faces := hK.to_subtype
+  locallyFinite_of_finite _
 
 end Ring
 

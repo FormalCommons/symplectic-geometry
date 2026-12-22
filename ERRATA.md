@@ -3769,6 +3769,37 @@ Palais1960.
   e-print arXiv:1309.2370, Definition 9.2.1; and the plan's statement.
 - **Issue:** #19131.
 
+### Regular loci of thickened Floer trajectories ask for smooth decaying variations
+
+- **Kind:** `difference`.
+- **Where:** `4CBV7` *Thickened moduli spaces of Floer trajectories*,
+  statement `D7YBY@4`, the regular loci; [Pardon2016], the paragraph on
+  regular loci after Definition 10.3.2, and Appendix C, the subsection on
+  the regular locus of the setup for gluing.
+- **Difference:** the source asks, besides a trivial automorphism group,
+  that the linearized thickened operator, with the curve fixed and the
+  map, the flow line and the vectors $e_\alpha$ varied, be onto from maps
+  of class $W^{k,2}$ with an exponential weight $e^{\delta|s|}$ on the
+  ends of the cylinders, for small $\delta>0$, to sections of class
+  $W^{k-1,2}$ with the same weight. The design of
+  `Floer.thickenedModuli.regLocus` (`design/floer-trajectories.md`,
+  *The regular locus*) asks instead that every smooth section, of
+  compact support in $s$ on the cylinders, be the derivative of the
+  thickened operator along a smooth family through the point whose
+  variation of the map tends to zero at the ends of the cylinders, the
+  flow lines moving with fixed vertices and the marks of each datum
+  moving with the map and the flow line as in the source. The two
+  conditions are equivalent by elliptic regularity and exponential
+  decay at nondegenerate orbits. The design plans that theorem,
+  `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolev`, in
+  `Regular/Sobolev/`, whose own design comes first, since Tau Ceti's
+  Sobolev theory of the Floer operator is for maps into a vector space.
+  Until it is proved, the library's regular locus is not shown to be the
+  source's.
+- **Compared with:** [Pardon2016], read in the LaTeX source of the arXiv
+  e-print arXiv:1309.2370v6; and the plan's statement.
+- **Issue:** #23413.
+
 ### Regular loci of thickened spaces ask for smooth variations
 
 - **Kind:** `difference`.
