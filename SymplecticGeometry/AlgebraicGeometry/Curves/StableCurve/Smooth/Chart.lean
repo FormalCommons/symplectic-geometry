@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
@@ -56,6 +57,14 @@ sphere, in the order that `TreeCurve.ChartLabels.coordIndexEquiv` gives. All of 
 at the class `C.toModuli hC` of `C`, so `C.toModuli hC` lies in the open set
 `TreeCurve.crossRatioChartSource C hC` where they are finite, on which the chart is continuous.
 
+The coordinate of a node `f` stays `0` at the plumbing `TreeCurve.plumb C hC s t` near `(0, 0)`
+wherever `t f = 0` (`TreeCurve.eventually_crossRatioChart_plumb_node_eq_zero`). Every component
+lies on one side of `f` (`TreeCurve.ChartLabels.crosses_quad_or_crosses_quad`): seen from it,
+the branch over `f` toward the other side lies on the paths to the marks of the two labels of the
+quadruple of `f` on that side. Their vectors on the component are then dependent
+(`TreeCurve.det_markVector_eq_zero_of_crosses`), so the numerator of the cross ratio of the
+plumbing vanishes, while its denominator does not, since the cross ratio of `C` is finite.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels`: a choice of such triples and
@@ -84,6 +93,10 @@ at the class `C.toModuli hC` of `C`, so `C.toModuli hC` lies in the open set
   `SymplecticGeometry.StableCurve.TreeCurve.isOpen_crossRatioChartSource`,
   `SymplecticGeometry.StableCurve.TreeCurve.continuousOn_crossRatioChart`: the chart is
   continuous on an open neighbourhood of the class of `C`.
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_plumb_coordQuad_node_eq_zero`,
+  `SymplecticGeometry.StableCurve.TreeCurve.eventually_crossRatioChart_plumb_node_eq_zero`: near
+  `(0, 0)`, the cross ratio and the coordinate of a node at the plumbing vanish wherever its
+  gluing parameter does.
 
 ## References
 
@@ -99,7 +112,7 @@ namespace StableCurve
 
 namespace TreeCurve
 
-open Function OnePoint Set
+open Filter Function OnePoint Set Topology
 
 variable {L : Type*} {C : TreeCurve L}
 
@@ -422,6 +435,58 @@ the coordinates with `Fin (Fintype.card L - 3)`. -/
 noncomputable def coordIndexEquiv [Fintype L] : l.CoordIndex ≃ Fin (Fintype.card L - 3) :=
   Finite.equivFinOfCardEq l.natCard_coordIndex
 
+/-! ### The two sides of a node -/
+
+/-- The branch `(f, false)`, from the first end of the node `f` to its second end, lies on the
+path in the tree from the first end to the mark of the third label of `f`. -/
+theorem crosses_fst_quad_two (f : C.Flag) :
+    (serreGraph C.data).Crosses (C.data.fst f) (C.marking.point (l.quad f 2)).1 (f, false) := by
+  rw [← pointToward_eq_flagPoint_iff (serreGraph_src_false f), l.pointToward_fst_quad_two,
+    flagPointToward_data_fst_data_snd, flagPoint_false]
+
+/-- The branch `(f, false)`, from the first end of the node `f` to its second end, lies on the
+path in the tree from the first end to the mark of the fourth label of `f`. -/
+theorem crosses_fst_quad_three (f : C.Flag) :
+    (serreGraph C.data).Crosses (C.data.fst f) (C.marking.point (l.quad f 3)).1 (f, false) := by
+  rw [← pointToward_eq_flagPoint_iff (serreGraph_src_false f), l.pointToward_fst_quad_three,
+    flagPointToward_data_fst_data_snd, flagPoint_false]
+
+/-- The branch `(f, true)`, from the second end of the node `f` to its first end, lies on the
+path in the tree from the second end to the mark of the first label of `f`. -/
+theorem crosses_snd_quad_zero (f : C.Flag) :
+    (serreGraph C.data).Crosses (C.data.snd f) (C.marking.point (l.quad f 0)).1 (f, true) := by
+  rw [← pointToward_eq_flagPoint_iff (serreGraph_src_true f), l.pointToward_snd_quad_zero,
+    flagPointToward_data_snd_data_fst, flagPoint_true]
+
+/-- The branch `(f, true)`, from the second end of the node `f` to its first end, lies on the
+path in the tree from the second end to the mark of the second label of `f`. -/
+theorem crosses_snd_quad_one (f : C.Flag) :
+    (serreGraph C.data).Crosses (C.data.snd f) (C.marking.point (l.quad f 1)).1 (f, true) := by
+  rw [← pointToward_eq_flagPoint_iff (serreGraph_src_true f), l.pointToward_snd_quad_one,
+    flagPointToward_data_snd_data_fst, flagPoint_true]
+
+/-- **Every component lies on one side of a node.** For each component `w`, either the branch
+`(f, false)` lies on the paths in the tree from `w` to the marks of the last two labels of `f`,
+or the branch `(f, true)` lies on the paths from `w` to the marks of the first two. -/
+theorem crosses_quad_or_crosses_quad (f : C.Flag) (w : C.V) :
+    (serreGraph C.data).Crosses w (C.marking.point (l.quad f 2)).1 (f, false) ∧
+        (serreGraph C.data).Crosses w (C.marking.point (l.quad f 3)).1 (f, false) ∨
+      (serreGraph C.data).Crosses w (C.marking.point (l.quad f 0)).1 (f, true) ∧
+        (serreGraph C.data).Crosses w (C.marking.point (l.quad f 1)).1 (f, true) := by
+  have hpath := C.isTree.nonempty_path
+  have hac := C.isTree.isAcyclic
+  by_cases hw : (serreGraph C.data).Crosses (C.data.fst f) w (f, false)
+  · -- Then `w` lies beyond the node seen from its first end, so the path from the second end to
+    -- `w` does not cross the node.
+    have hw' : ¬(serreGraph C.data).Crosses (C.data.snd f) w (f, true) := fun h ↦
+      hw.not_crosses_right ((SerreGraph.crosses_rev (Γ := serreGraph C.data) (a := w)
+        (b := C.data.snd f) (e := (f, false))).1 h)
+    exact .inr ⟨(hac.crosses_or_crosses (l.crosses_snd_quad_zero f) (hpath _ w)).resolve_left hw',
+      (hac.crosses_or_crosses (l.crosses_snd_quad_one f) (hpath _ w)).resolve_left hw'⟩
+  · exact .inl ⟨(hac.crosses_or_crosses (l.crosses_fst_quad_two f) (hpath _ w)).resolve_left hw,
+      (hac.crosses_or_crosses (l.crosses_fst_quad_three f) (hpath _ w)).resolve_left hw⟩
+
+
 /-! ### The quadruples of labels of the coordinates -/
 
 variable [Fintype L] (hC : C.IsStable)
@@ -530,6 +595,22 @@ theorem crossRatios_coordQuad_ne_infty (x : l.CoordIndex) :
     rw [crossRatios_coordQuad_node]
     exact coe_ne_infty 0
 
+/-! ### The node coordinates where the gluing parameter vanishes -/
+
+/-- **The numerator of the cross ratio of a node vanishes with its gluing parameter.** At
+parameters `(s, t)` with `t f = 0`, the numerator `TreeCurve.plumbNum` of the cross ratio of the
+quadruple of the node `f` vanishes: on whichever component that cross ratio is computed, two
+labels of the quadruple lie beyond the node, and their marks have dependent vectors. -/
+theorem eval_plumbNum_coordQuad_node_eq_zero (f : C.Flag) {s : C.Flag × Bool ⊕ L → ℂ}
+    {t : C.Flag → ℂ} (ht : t f = 0) :
+    MvPolynomial.eval (Sum.elim s t) (C.plumbNum (l.coordQuad hC (.node l f))) = 0 := by
+  rw [plumbNum_def, map_mul, eval_det_plumbVector, eval_det_plumbVector]
+  simp only [coe_coordQuad_node, Matrix.cons_val]
+  rcases l.crosses_quad_or_crosses_quad f (C.plumbComponent (l.coordQuad hC (.node l f))) with
+    ⟨h2, h3⟩ | ⟨h0, h1⟩
+  · exact mul_eq_zero_of_right _ (C.det_markVector_eq_zero_of_crosses _ ht h2 h3)
+  · exact mul_eq_zero_of_left (C.det_markVector_eq_zero_of_crosses _ ht h0 h1) _
+
 end ChartLabels
 
 /-! ### The chart map -/
@@ -614,6 +695,29 @@ theorem crossRatioChart_toModuli_node (f : C.Flag) :
       ((C.chartLabels hC).coordIndexEquiv (.node _ f)) = 0 := by
   rw [crossRatioChart_coordIndexEquiv, coe_toModuli,
     (C.chartLabels hC).crossRatios_coordQuad_node hC f, OnePoint.affineChart_coe]
+
+/-- **The cross ratio of a node vanishes with its gluing parameter.** Near `(0, 0)`, at the
+parameters `(s, t)` with `t f = 0`, the cross ratio of the plumbing at the quadruple of the node
+`f` is `0`. -/
+theorem eventually_plumb_coordQuad_node_eq_zero (f : C.Flag) :
+    ∀ᶠ st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) in 𝓝 0, st.2 f = 0 →
+      (C.plumb hC st.1 st.2 : (Fin 4 ↪ L) → OnePoint ℂ)
+        ((C.chartLabels hC).coordQuad hC (.node _ f)) = (0 : ℂ) := by
+  filter_upwards [C.eventually_coe_plumb hC, C.eventually_eval_plumbDen_ne_zero
+    ((C.chartLabels hC).crossRatios_coordQuad_ne_infty hC (.node _ f))] with st hcoe hden ht
+  rw [hcoe, plumbCrossRatios_def,
+    (C.chartLabels hC).eval_plumbNum_coordQuad_node_eq_zero hC f ht, coe_projDiv_coe _ hden,
+    zero_div]
+
+/-- **The coordinate of a node vanishes with its gluing parameter.** Near `(0, 0)`, at the
+parameters `(s, t)` with `t f = 0`, the coordinate of the node `f` of the cross-ratio chart at
+the plumbing is `0`. -/
+theorem eventually_crossRatioChart_plumb_node_eq_zero (f : C.Flag) :
+    ∀ᶠ st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) in 𝓝 0, st.2 f = 0 →
+      C.crossRatioChart hC (C.plumb hC st.1 st.2)
+        ((C.chartLabels hC).coordIndexEquiv (.node _ f)) = 0 := by
+  filter_upwards [C.eventually_plumb_coordQuad_node_eq_zero hC f] with st h ht
+  rw [crossRatioChart_coordIndexEquiv, h ht, OnePoint.affineChart_coe]
 
 end TreeCurve
 

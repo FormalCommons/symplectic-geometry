@@ -96,6 +96,14 @@ reverse of `e`. So at `(s, t) = (0, 0)` the vector spans the line of
 entries being polynomial, it stays nonzero near `(0, 0)`
 (`TreeCurve.eventually_markVector_ne_zero`).
 
+A plumbing matrix already has rank one when only the gluing parameter of its own node vanishes
+(`TreeCurve.plumbingMatrix_mulVec_of_eq_zero`). The transition matrix from `v` to `w` is the
+product of those from `v` to `u` and from `u` to `w` for every component `u` between them
+(`TreeCurve.transitionMatrix_eq_mul_of_isBetween`). So if `t f = 0` and a branch `e` over `f`
+lies on the paths from `v` to the components of two marks, the vectors of both marks on `v` are
+multiples of one vector (`TreeCurve.exists_markVector_eq_smul_of_crosses`), and their determinant
+vanishes (`TreeCurve.det_markVector_eq_zero_of_crosses`).
+
 For a quadruple `q` of labels, `TreeCurve.plumbComponent C q` is a component onto which the
 projections of the marks of `q 0`, `q 1`, `q 2` are distinct. With `v k` the vectors of the marks
 of `q k` on it, over the polynomial ring of the parameters, and `[u, w]` the determinant of the
@@ -105,7 +113,9 @@ quotient of `TreeCurve.plumbNum C q = [v₂, v₁] [v₀, v₃]` by `TreeCurve.p
 the first three vectors span distinct lines, which holds near `(0, 0)`, this is the cross ratio
 of the points `OnePoint.ofHomogeneous` of the four vectors (`OnePoint.crossRatio_eq_det`),
 and no power of the `t f` has to be divided out. At `(0, 0)` it is `C.crossRatios`
-(`TreeCurve.plumbCrossRatios_zero`). Where moreover no `t f` vanishes, the vectors of
+(`TreeCurve.plumbCrossRatios_zero`), so where the cross ratio of the tree is finite the
+denominator does not vanish near `(0, 0)` (`TreeCurve.eventually_eval_plumbDen_ne_zero`). Where
+moreover no `t f` vanishes, the vectors of
 the marks on any one component span pairwise distinct points, related to those on any other
 component by an invertible matrix, so the cross ratios are those of a configuration. Since such
 parameters are dense and the cross ratios are continuous near `(0, 0)`, they lie in the closed set
@@ -159,6 +169,8 @@ in `(s, t)` that do not vanish together (`TreeCurve.crossRatios_plumb`), and at 
 * `SymplecticGeometry.StableCurve.TreeCurve.mk_markVector_stratumCoord_zero`,
   `SymplecticGeometry.StableCurve.TreeCurve.eventually_markVector_ne_zero`: at `(s, t) = (0, 0)`
   the vector of a mark spans the line of its projection, and near `(0, 0)` it does not vanish.
+* `SymplecticGeometry.StableCurve.TreeCurve.det_markVector_eq_zero_of_crosses`: the vectors of
+  two marks beyond a branch whose gluing parameter vanishes are dependent.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_plumbCrossRatios_mem_moduliSet`: near
   `(0, 0)` the cross ratios of the plumbing lie in the space of stable curves.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_mem_moduliSet`: the cross ratios of a
@@ -555,14 +567,25 @@ theorem plumbingMatrix_mul_plumbingMatrix_rev (x : C.Flag × Bool ⊕ L → R) (
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]
   ring
 
+/-- **A plumbing matrix whose gluing parameter vanishes has rank one**: it sends every vector `u`
+to `(u 0 - b * u 1) • ![a, 1]`, with `a` the position of the flag point of the branch and `b`
+that of its reverse. -/
+theorem plumbingMatrix_mulVec_of_eq_zero (x : C.Flag × Bool ⊕ L → R) {t : C.Flag → R}
+    {e : (serreGraph C.data).E} (ht : t e.1 = 0) (u : Fin 2 → R) :
+    C.plumbingMatrix x t e *ᵥ u =
+      (u 0 - x (.inl ((serreGraph C.data).rev e)) * u 1) • ![x (.inl e), 1] := by
+  ext k
+  fin_cases k <;> simp [plumbingMatrix_def, ht, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;>
+    ring
+
 /-- **At gluing parameter `0` the plumbing matrix has rank one**: it sends `![y, 1]` to
 `(y - b) • ![a, 1]`, with `a` the position of the flag point of the branch and `b` that of its
 reverse. -/
 theorem plumbingMatrix_zero_mulVec (x : C.Flag × Bool ⊕ L → R) (e : (serreGraph C.data).E)
     (y : R) : C.plumbingMatrix x 0 e *ᵥ ![y, 1] =
       (y - x (.inl ((serreGraph C.data).rev e))) • ![x (.inl e), 1] := by
-  ext k
-  fin_cases k <;> simp [plumbingMatrix_def] <;> ring
+  rw [C.plumbingMatrix_mulVec_of_eq_zero x (t := 0) (Pi.zero_apply _)]
+  simp
 
 /-- A ring homomorphism carries the plumbing matrix to the plumbing matrix of the images of the
 positions and of the gluing parameters. -/
@@ -618,6 +641,27 @@ theorem transitionMatrix_eq_mul_of_crosses (x : C.Flag × Bool ⊕ L → R) (t :
     (congrArg₂ (· * ·) ?_ (C.transitionMatrix_def x t _ _).symm)
   exact (Quiver.Path.weight_toPath _ _).trans (by rw [SerreGraph.dart_val])
 
+/-- **The transition matrix splits at a component on the path.** If `u` lies between `v` and `w`
+in the tree, the transition matrix from `v` to `w` is the transition matrix from `v` to `u` times
+that from `u` to `w`. -/
+theorem transitionMatrix_eq_mul_of_isBetween (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R)
+    {u v w : C.V} (h : (serreGraph C.data).IsBetween v u w) :
+    C.transitionMatrix x t v w = C.transitionMatrix x t v u * C.transitionMatrix x t u w := by
+  induction hn : (serreGraph C.data).dist v u using Nat.strong_induction_on generalizing v with
+  | _ n ih =>
+  by_cases hvu : v = u
+  · subst hvu
+    rw [transitionMatrix_self, one_mul]
+  -- The path from `v` to `u` starts with a branch `e`; the path from `v` to `w` starts with it too.
+  obtain ⟨e, he, rfl⟩ := SerreGraph.exists_crosses_of_isBetween
+    (SerreGraph.isBetween_left h.nonempty_path_left) hvu
+  have hdist : (serreGraph C.data).dist ((serreGraph C.data).tgt e) u < n := by
+    rw [← hn, he.dist_src_eq]
+    lia
+  rw [C.transitionMatrix_eq_mul_of_crosses x t he,
+    C.transitionMatrix_eq_mul_of_crosses x t (h.crosses_of_crosses_left he), mul_assoc,
+    ih _ hdist (h.trans_left_right he.isBetween_tgt) rfl]
+
 /-- A ring homomorphism carries the transition matrix to the transition matrix of the images of
 the positions and of the gluing parameters. -/
 theorem map_transitionMatrix (φ : R →+* S) (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R)
@@ -663,6 +707,38 @@ theorem markVector_eq_mulVec_of_crosses (x : C.Flag × Bool ⊕ L → R) (t : C.
   refine (C.markVector_def x t _ i).trans ?_
   rw [C.transitionMatrix_eq_mul_of_crosses x t he, ← Matrix.mulVec_mulVec]
   exact congrArg _ (C.markVector_def x t _ i).symm
+
+/-- **The vector of a mark beyond a branch whose gluing parameter vanishes.** If the gluing
+parameter of the node of `e` vanishes and the branch `e` lies on the path in the tree from `v` to
+the component of the mark of `i`, then the vector of the mark on `v` is a multiple of the vector
+that the transition matrix from `v` to the source of `e` gives `![a, 1]`, with `a` the position of
+the flag point of `e`. That vector does not depend on `i`. -/
+theorem exists_markVector_eq_smul_of_crosses (x : C.Flag × Bool ⊕ L → R) {t : C.Flag → R}
+    {v : C.V} {i : L} {e : (serreGraph C.data).E} (ht : t e.1 = 0)
+    (he : (serreGraph C.data).Crosses v (C.marking.point i).1 e) :
+    ∃ c : R, C.markVector x t v i =
+      c • (C.transitionMatrix x t v ((serreGraph C.data).src e) *ᵥ ![x (.inl e), 1]) := by
+  rw [markVector_def, C.transitionMatrix_eq_mul_of_isBetween x t he.isBetween_src,
+    C.transitionMatrix_eq_mul_of_crosses x t he.crosses_src, ← Matrix.mulVec_mulVec,
+    ← Matrix.mulVec_mulVec, C.plumbingMatrix_mulVec_of_eq_zero x ht, Matrix.mulVec_smul]
+  exact ⟨_, rfl⟩
+
+/-- **Two marks beyond a branch whose gluing parameter vanishes have dependent vectors.** If the
+gluing parameter of the node of `e` vanishes and `e` lies on the paths in the tree from `v` to the
+components of the marks of `i` and `j`, then the vectors of the two marks on `v` have determinant
+`0`. -/
+theorem det_markVector_eq_zero_of_crosses (x : C.Flag × Bool ⊕ L → R) {t : C.Flag → R}
+    {v : C.V} {i j : L} {e : (serreGraph C.data).E} (ht : t e.1 = 0)
+    (hi : (serreGraph C.data).Crosses v (C.marking.point i).1 e)
+    (hj : (serreGraph C.data).Crosses v (C.marking.point j).1 e) :
+    (Matrix.of ![C.markVector x t v i, C.markVector x t v j]).det = 0 := by
+  obtain ⟨a, ha⟩ := C.exists_markVector_eq_smul_of_crosses x ht hi
+  obtain ⟨b, hb⟩ := C.exists_markVector_eq_smul_of_crosses x ht hj
+  have h (u : Fin 2 → R) : (Matrix.of ![a • u, b • u]).det = 0 := by
+    rw [Matrix.det_of_smul_smul, Matrix.det_zero_of_row_eq zero_ne_one
+      (funext fun _ ↦ by simp), mul_zero]
+  rw [ha, hb]
+  exact h _
 
 /-- A ring homomorphism carries the vector of a mark to the vector of the mark for the images of
 the positions and of the gluing parameters. -/
@@ -1018,6 +1094,21 @@ theorem plumbCrossRatios_zero : C.plumbCrossRatios 0 0 = C.crossRatios := by
     plumbDen_def, map_mul, map_mul]
   simp only [eval_det_plumbVector, Pi.zero_apply, add_zero]
   rfl
+
+/-- **The denominator of a finite cross ratio does not vanish near `(0, 0)`.** If the cross ratio
+of the tree at the quadruple `q` is finite, the denominator `TreeCurve.plumbDen C q` of the
+plumbing cross ratio does not vanish at `(0, 0)`, where the plumbing cross ratio is that of the
+tree, so it does not vanish near `(0, 0)`. -/
+theorem eventually_eval_plumbDen_ne_zero {q : Fin 4 ↪ L} (hq : C.crossRatios q ≠ ∞) :
+    ∀ᶠ st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) in 𝓝 0,
+      eval (Sum.elim st.1 st.2) (C.plumbDen q) ≠ 0 := by
+  have hc : Continuous fun st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) ↦
+      eval (Sum.elim st.1 st.2) (C.plumbDen q) :=
+    (MvPolynomial.continuous_eval _).comp Homeomorph.sumArrowHomeomorphProdArrow.symm.continuous
+  refine hc.continuousAt.eventually_ne fun h0 ↦ hq ?_
+  rw [← congrFun C.plumbCrossRatios_zero q, plumbCrossRatios_def]
+  rw [Prod.fst_zero, Prod.snd_zero] at h0
+  rw [h0, coe_projDiv_coe_zero]
 
 /-- The vectors of the marks at the parameters `st`. -/
 private abbrev mv (st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ)) (v : C.V) (i : L) :
