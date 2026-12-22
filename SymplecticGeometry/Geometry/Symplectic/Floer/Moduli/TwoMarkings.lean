@@ -65,7 +65,7 @@ cluster on one loop over a puncture. In either case they lie in a closed set on 
 `t` of the circle is injective (`MarkedTrajectory.exists_isClosed_injOn_of_contraction_eq`,
 `PreTrajectory.punctureLoop_eq_of_fst_snd_eq`). By continuity this holds on the whole image of `w`,
 where `t` is constant on a sphere and is the coordinate `t` on a cylinder. So the image of `w` is
-a trivial component of the second limit (`Trajectory.isTrivialComponent_of_injOn`).
+a trivial component of the second limit (`PreTrajectory.isTrivialComponent_of_injOn`).
 
 The second limit is stable, so that trivial component carries three special points, nodes or the
 marks `x⁻`, `x⁺`. Read back on `w` through the isomorphism, they are flag points of `w` or

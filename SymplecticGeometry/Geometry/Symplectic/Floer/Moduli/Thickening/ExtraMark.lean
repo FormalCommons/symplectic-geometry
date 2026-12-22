@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.TrivialComponent
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
@@ -23,7 +24,7 @@ face takes the same value at two points where the map `w` does
 (`Floer.PreTrajectory.faceMap_eq_of_map_eq`).
 
 The component that carries the mark is therefore not trivial in the sense of
-`Floer.Trajectory.IsTrivialComponent`:
+`Floer.PreTrajectory.IsTrivialComponent`:
 
 * on a sphere where `u` is constant, the map read through the face is constant, since on a tree of
   spheres the other two coordinates are those of the point of attachment
@@ -34,9 +35,7 @@ The component that carries the mark is therefore not trivial in the sense of
   (`Floer.TrajectoryDomain.exists_cylinderPoint_eq`; Tau Ceti's `TauCeti.mfderiv_comp_snd`,
   `Floer.ThickenedTrajectory.not_trivial_cylinder_of_marking_inr`).
 
-`Floer.ThickenedTrajectory.not_trivial_component_marking_inr` puts the two cases together, with
-the condition of `Floer.Trajectory.IsTrivialComponent` written out for the pre-trajectory of `x`,
-since that predicate is stated for trajectories.
+`Floer.ThickenedTrajectory.not_trivial_component_marking_inr` puts the two cases together.
 
 ## References
 
@@ -178,19 +177,14 @@ theorem not_trivial_cylinder_of_marking_inr (α : A) (k : Fin α.val.2.r)
     ((LinearMap.rank_le_domain _).trans_eq (Module.rank_self ℝ))
 
 /-- **No extra mark lies on a trivial component.** The component of the domain that carries the
-extra mark `k` of a datum `α` is not trivial in the sense of `Trajectory.IsTrivialComponent`,
-whose condition is written out here for the pre-trajectory of `x`: it is not a cylinder whose
-flow line is constant and whose map does not depend on `s`
+extra mark `k` of a datum `α` is not trivial (`PreTrajectory.IsTrivialComponent`): it is not
+a cylinder whose flow line is constant and whose map does not depend on `s`
 (`not_trivial_cylinder_of_marking_inr`), nor a sphere where `u` is constant
 (`not_forall_sphereMap_eq_of_marking_inr`). -/
 theorem not_trivial_component_marking_inr (α : A) (k : Fin α.val.2.r) :
-    ¬((∀ i, x.domain.cylinders i = (x.domain.segmentIncl (x.start α) (x.stop α)
-          (x.start_lt_stop α) ((x.marking α).point (.inr k))).1 →
-        (∀ s s', x.flowLine i s = x.flowLine i s') ∧
-          ∀ s s' t, x.cylinderMap i (s, t) = x.cylinderMap i (s', t)) ∧
-      ∀ hv : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
-          ((x.marking α).point (.inr k))).1 ∉ range x.domain.cylinders,
-        ∀ z z', x.sphereMap hv z = x.sphereMap hv z') := by
+    ¬x.IsTrivialComponent (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+      ((x.marking α).point (.inr k))).1 := by
+  rw [PreTrajectory.isTrivialComponent_def]
   rintro ⟨hcyl, hsph⟩
   by_cases hv : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
       ((x.marking α).point (.inr k))).1 ∈ range x.domain.cylinders
