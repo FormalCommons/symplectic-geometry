@@ -256,7 +256,7 @@ theorem pointToward_clutch_inr_inr (v : C₂.V) (l : L₂) :
 
 /-- **From a component of `C₁` toward a component of `C₂`, the flag point of the clutching is
 the projection of the glued mark `none` in `C₁`**: the flag point on `v` toward the component of
-that mark in `C₁`, or the mark itself where it lies on `v`. -/
+that mark in `C₁`, or the position of that mark where it lies on `v`. -/
 @[simp]
 theorem flagPointToward_clutch_inl_inr (v : C₁.V) (w : C₂.V) :
     (C₁.clutch C₂).flagPointToward (.inl v) (.inr w) = C₁.pointToward v none := by
@@ -280,7 +280,7 @@ theorem flagPointToward_clutch_inl_inr (v : C₁.V) (w : C₂.V) :
 
 /-- **From a component of `C₂` toward a component of `C₁`, the flag point of the clutching is
 the projection of the glued mark `none` in `C₂`**: the flag point on `v` toward the component of
-that mark in `C₂`, or the mark itself where it lies on `v`. -/
+that mark in `C₂`, or the position of that mark where it lies on `v`. -/
 @[simp]
 theorem flagPointToward_clutch_inr_inl (v : C₂.V) (w : C₁.V) :
     (C₁.clutch C₂).flagPointToward (.inr v) (.inl w) = C₂.pointToward v none := by
