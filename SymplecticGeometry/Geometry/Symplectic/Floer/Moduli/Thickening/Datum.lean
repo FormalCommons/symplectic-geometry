@@ -110,9 +110,10 @@ structure ThickeningDatum (ω : TauCeti.SmoothTwoForm I M) (n : ℕ) where
   ρ : Representation ℝ (Equiv.Perm (Fin r)) E
   /-- The perturbation that a vector of the obstruction space defines. -/
   perturbation : E →ₗ[ℝ] chart.perturbationForms I M
-  /-- The perturbation is equivariant, for `ρ` read through `permEquiv`. -/
-  isEquivariant_perturbation : chart.IsEquivariant (ρ.comp permEquiv.toMonoidHom)
-    ((chart.perturbationForms I M).subtype ∘ₗ perturbation)
+  /-- The perturbation is equivariant: it intertwines `ρ`, read through `permEquiv`, with the
+  action of the group of the chart on its perturbation forms. -/
+  isIntertwiningMap_perturbation : Representation.IsIntertwiningMap (ρ.comp permEquiv.toMonoidHom)
+    (Representation.ofDistribMulAction ℝ chart.Γ (chart.perturbationForms I M)) perturbation
 
 namespace ThickeningDatum
 
@@ -130,16 +131,6 @@ base under its group onto the stable curves of genus zero with `2 + r` marks. -/
 theorem bijective_classifyQuotient : Function.Bijective α.chart.classifyQuotient :=
   α.chart.bijective_classifyQuotient_iff.mpr α.surjective_classify
 
-/-- **The perturbation is equivariant**: every `γ` in the group of the chart carries the
-perturbation of `e` to the perturbation of `α.ρ (α.permEquiv γ) e`
-(`CurveChart.IsInvariantPair`). -/
-theorem isInvariantPair_perturbation (γ : α.chart.Γ) (e : α.E) :
-    α.chart.IsInvariantPair γ (α.perturbation e : α.chart.family.RelativeForms I M)
-      (α.perturbation (α.ρ (α.permEquiv γ) e)) := by
-  simpa only [LinearMap.comp_apply, Submodule.subtype_apply, MonoidHom.coe_comp,
-    Function.comp_apply, MulEquiv.coe_toMonoidHom] using
-    α.isEquivariant_perturbation.isInvariantPair γ e
-
 /-- **The pullback of the perturbation is invariant under the group of the chart**: for `γ` in
 the group of the chart, the pullback of the perturbation of `α.ρ (α.permEquiv γ) e` along `φ`
 followed by the isomorphism `α.chart.fibreIso γ b` from the fibre over `b` to the fibre over
@@ -153,8 +144,12 @@ theorem pullback_perturbation_trans_fibreIso {ι Flag : Type*} {X : ι → Type*
     (u : (Σ i, X i) → M) (z : Σ i, X i) :
     α.chart.pullback (α.perturbation (α.ρ (α.permEquiv γ) e)).val
         (φ.trans (α.chart.fibreIso γ b)) u z =
-      α.chart.pullback (α.perturbation e).val φ u z :=
-  α.chart.pullback_trans_fibreIso γ (α.isInvariantPair_perturbation γ e) φ u z
+      α.chart.pullback (α.perturbation e).val φ u z := by
+  have h := α.isIntertwiningMap_perturbation.isIntertwining γ e
+  rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
+    Representation.ofDistribMulAction_apply_apply] at h
+  rw [h, CurveChart.coe_smul_perturbationForms]
+  exact α.chart.pullback_trans_fibreIso γ _ φ u z
 
 /-- **The essential boundary of a datum**: that of its divisor (`Floer.essBoundary`), the points
 of the divisor with a chart of the second local model. -/

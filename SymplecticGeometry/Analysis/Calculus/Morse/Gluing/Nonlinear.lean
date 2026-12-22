@@ -14,6 +14,7 @@ import SymplecticGeometry.Topology.EMetricSpace.Lipschitz
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Topology.Ultrafilter
+import SymplecticGeometry.Topology.Homeomorph.Closure
 
 /-!
 # Gluing through one box for a flow that is not linear
@@ -104,8 +105,9 @@ The closure and the homeomorphism follow the proofs of Tau Ceti's
 `TauCeti.closure_biUnion_splitGluingPairs` and
 `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs`: the parametrization maps the compact
 set `[0, e ^ (-T)] × A` onto the closure, and is a homeomorphism onto it once it is injective
-(`Continuous.homeoOfEquivCompactToT2`). Tau Ceti reads the gluing parameter off a norm; here two
-orbit segments of different lengths from the same point to the same point would put that point on
+(`ContinuousOn.image_eq_closure_image` and `ContinuousOn.exists_homeomorph_closure_image_of_injOn`).
+Tau Ceti reads the gluing parameter off a norm; here two orbit segments of different lengths from
+the same point to the same point would put that point on
 a periodic orbit in the box, which is the fixed point
 (`SymplecticGeometry.eq_zero_of_flow_eq_self`),
 and a glued pair is not a broken pair because orbit segments keep the stable axis
@@ -666,13 +668,10 @@ private theorem exists_image_eq_closure_biUnion_boxGluingPairs [FiniteDimensiona
   have hcl : F '' (Icc 0 (Real.exp (-T)) ×ˢ A) =
       closure (⋃ p ∈ A, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T) (g p) (h p)) := by
     rw [← himage]
-    refine subset_antisymm ?_ (closure_minimal (image_mono hsub)
-      ((isCompact_Icc.prod hA).image_of_continuousOn hc).isClosed)
+    refine hc.image_eq_closure_image (isCompact_Icc.prod hA) hsub ?_
     -- Every point of `[0, e ^ (-T)] × A` is a limit of points of `(0, e ^ (-T)] × A`.
-    rintro _ ⟨x, hx, rfl⟩
-    refine ((hc x hx).mono hsub).mem_closure_image ?_
     rw [closure_prod_eq, closure_Ioc (Real.exp_pos _).ne]
-    exact ⟨hx.1, subset_closure hx.2⟩
+    exact prod_mono subset_rfl subset_closure
   refine ⟨hc, hcl, ?_, hs, hF0⟩
   rw [← insert_left_Ioc (Real.exp_pos _).le, insert_prod, image_union, image_image,
     union_comm, ← himage]
@@ -780,12 +779,8 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs [FiniteDimensional ℝ 
     have ht := eq_of_mem_boxGluingPairs_singleton hΦ hΦ₁.toBoxEstimates hk hm hmε hρ₀r (hgr p hp)
       (hh0 p hp) (hlog τ hτ) (hlog τ' hτ') (hs τ hτ p hp) (hFq ▸ hs τ' hτ' p hp)
     rw [Real.log_injOn_pos hτ.1 hτ'.1 (neg_inj.1 ht)]
-  let f : D → K := fun q ↦ ⟨F q, hcl ▸ mem_image_of_mem F q.property⟩
-  have hf : Continuous f := hF.domRestrict.codRestrict _
-  have hfinj : Injective f := by
-    rintro ⟨⟨τ, p⟩, hτ, hp⟩ ⟨⟨τ', p'⟩, hτ', hp'⟩ hqq'
-    have hFq : F (τ, p) = F (τ', p') := congrArg Subtype.val hqq'
-    refine Subtype.ext ?_
+  have hFi : InjOn F D := by
+    rintro ⟨τ, p⟩ ⟨hτ, hp⟩ ⟨τ', p'⟩ ⟨hτ', hp'⟩ hFq
     rcases eq_or_lt_of_le hτ.1 with rfl | hτ0 <;> rcases eq_or_lt_of_le hτ'.1 with rfl | hτ0'
     · rw [hF0 p hp, hF0 p' hp'] at hFq
       simp only [Prod.mk.injEq] at hFq
@@ -798,16 +793,14 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs [FiniteDimensional ℝ 
         hΦs.flowConeEstimates hρ₀r (singleton_subset_iff.2 (hlog τ ⟨hτ0, hτ.2⟩)) (hgr p hp)
         (hh0 p hp) (hs τ ⟨hτ0, hτ.2⟩ p hp) _ _)
     · exact hgg τ ⟨hτ0, hτ.2⟩ τ' ⟨hτ0', hτ'.2⟩ p hp p' hp' hFq
-  have hfsurj : Surjective f := by
-    rintro ⟨x, hx⟩
-    rw [← hcl] at hx
-    obtain ⟨q, hq, rfl⟩ := hx
-    exact ⟨⟨q, hq⟩, rfl⟩
-  have : CompactSpace D := isCompact_iff_compactSpace.1 (isCompact_Icc.prod hA)
-  -- `f` is a continuous bijection, its domain is compact and its target is Hausdorff.
-  let e := hf.homeoOfEquivCompactToT2 (f := Equiv.ofBijective f ⟨hfinj, hfsurj⟩)
-  -- Both `homeoOfEquivCompactToT2` and `Equiv.ofBijective` keep `f` as the forward map.
-  have he (q : D) : (e q).val = F q := rfl
+  -- `F` is a homeomorphism from `D` onto the closure of `F '' D`, which is `K` since `F '' D = K`.
+  have hK : K = closure (F '' D) := by
+    -- `K` is a closure, hence closed.
+    rw [hcl]
+    exact isClosed_closure.closure_eq.symm
+  rw [hK]
+  obtain ⟨e, he⟩ := hF.exists_homeomorph_closure_image_of_injOn hFi (isCompact_Icc.prod hA)
+    subset_rfl subset_closure
   refine ⟨e, fun q hq ↦ ?_, fun p hp ↦ (he _).trans (hF0 p hp)⟩
   rw [he]
   exact hs _ ⟨hq, q.property.1.2⟩ _ q.property.2

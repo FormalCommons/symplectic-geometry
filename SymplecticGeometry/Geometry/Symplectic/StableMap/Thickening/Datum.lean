@@ -7,7 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
-public import Mathlib.RepresentationTheory.Basic
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Equivariant
+public import Mathlib.RepresentationTheory.Intertwining
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
@@ -27,23 +28,17 @@ For a chart `c : SymplecticGeometry.CurveChart g n r` of stable curves, with tot
 and smooth locus `c.Y`, the perturbations live on `c.Y × M`. At `(y, x)` such a perturbation is a
 real linear map from the vertical tangent space of the family at `y`, the tangent space of the
 fibre through `y`, to `T_x M`: an element of `SymplecticGeometry.NodalCurveFamily.RelativeForms`.
-
-* `SymplecticGeometry.CurveChart.perturbationForms`: the smooth relative forms
-  (`SymplecticGeometry.NodalCurveFamily.smoothRelativeForms`) that vanish near the nodes and
-  the marks (`SymplecticGeometry.CurveChart.markSet`) of the fibres
-  (`SymplecticGeometry.NodalCurveFamily.relativeFormsVanishingNear`);
-* `SymplecticGeometry.CurveChart.IsInvariantPair`: an element of the group of the chart carries
-  one relative form to another, for its action on the smooth locus of the total space and the
-  trivial action on `M`;
-* `SymplecticGeometry.CurveChart.IsEquivariant`: a linear map from a representation of the group
-  of the chart into the relative forms is equivariant, for the action of the group on the smooth
-  locus of the total space and the trivial action on `M`.
+They lie in the perturbation forms of the chart
+(`SymplecticGeometry.CurveChart.perturbationForms`), on which the group of the chart acts
+(`SymplecticGeometry.CurveChart.instDistribMulActionPerturbationForms`); both are in
+`StableMap/Thickening/Equivariant.lean`.
 
 `SymplecticGeometry.StableMap.Datum I M g n` is a thickening datum: a divisor, a number `r` of
 extra marks with `2g + n + r > 2`, a chart of stable curves of genus `g` with `n + r` marks,
 whose group `Datum.Γ` is the finite group of the datum, a finite-dimensional real representation
-`ρ` of that group on a normed space `E`, and an equivariant linear map `perturbation` from `E`
-into the perturbation forms of the chart.
+`ρ` of that group on a normed space `E`, and a linear map `perturbation` from `E` into the
+perturbation forms of the chart that intertwines `ρ` with the action of the group on them
+(`Representation.IsIntertwiningMap`).
 
 The perturbations take values in all real linear maps from the tangent spaces of the fibres to
 `TM`, not only in the antilinear ones. So a datum does not depend on an almost complex structure
@@ -67,10 +62,10 @@ so is its antilinear part for an almost complex structure of `M`
 (`SymplecticGeometry.CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback`,
 `CurveChart.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullback`).
 Along a composite of isomorphisms it is the pullback along the second one composed with the
-differential of the first (`CurveChart.pullback_trans`), and it is invariant under an element of
-the group of the chart that carries one form to the other (`CurveChart.pullback_trans_fibreIso`),
-as an equivariant perturbation does (`CurveChart.IsEquivariant.pullback_trans_fibreIso`, and for
-a datum `StableMap.Datum.pullback_perturbation_trans_fibreIso`).
+differential of the first (`CurveChart.pullback_trans`), and the pullback of `γ • η` along an
+isomorphism followed by `c.fibreIso γ b` is the pullback of `η`
+(`CurveChart.pullback_trans_fibreIso`, and for the perturbation of a datum
+`StableMap.Datum.pullback_perturbation_trans_fibreIso`).
 
 ## References
 
@@ -88,105 +83,6 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
   {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M]
   {g n r : ℕ}
-
-namespace CurveChart
-
-variable (c : CurveChart g n r)
-
-variable (I M)
-
-/-- **The perturbation forms** of a chart: the smooth relative forms with values in `TM` that
-vanish near the nodes and the marks of the fibres. These are the values of the perturbations of
-a thickening datum, Pardon's smooth sections over `C̄_α × M` supported away from the nodes and
-marks, with values in all real linear maps from the tangent spaces of the fibres to `TM`. -/
-def perturbationForms : Submodule ℝ (c.family.RelativeForms I M) :=
-  c.family.smoothRelativeForms I M ⊓
-    c.family.relativeFormsVanishingNear I M (c.family.nodes ∪ c.markSet)
-
-theorem perturbationForms_def :
-    c.perturbationForms I M = c.family.smoothRelativeForms I M ⊓
-      c.family.relativeFormsVanishingNear I M (c.family.nodes ∪ c.markSet) :=
-  (rfl)
-
-variable {I M c} in
-@[simp]
-theorem mem_perturbationForms_iff {η : c.family.RelativeForms I M} :
-    η ∈ c.perturbationForms I M ↔ η ∈ c.family.smoothRelativeForms I M ∧
-      η ∈ c.family.relativeFormsVanishingNear I M (c.family.nodes ∪ c.markSet) := by
-  rw [perturbationForms_def, Submodule.mem_inf]
-
-variable {I M}
-
-/-- The perturbation forms of a chart are smooth. -/
-theorem perturbationForms_le_smoothRelativeForms :
-    c.perturbationForms I M ≤ c.family.smoothRelativeForms I M := by
-  rw [perturbationForms_def]
-  exact inf_le_left
-
-/-- The perturbation forms of a chart vanish near the nodes and the marks of the fibres. -/
-theorem perturbationForms_le_relativeFormsVanishingNear :
-    c.perturbationForms I M ≤
-      c.family.relativeFormsVanishingNear I M (c.family.nodes ∪ c.markSet) := by
-  rw [perturbationForms_def]
-  exact inf_le_right
-
-/-- **A pair of relative forms related by an element of the group of a chart**: `γ` carries
-`η` to `η'` when the following holds. Let `f` be a map of the smooth locus induced by `γ`
-(`CurveChart.exists_contMDiff_smul_incl`), let `(y, x)` be a point of `Y × M`, `v` a vertical
-vector at `y`, and `w` a vertical vector at `f y` equal to the image of `v` under the
-differential of `f`. Then `η'` takes at `(f y, x)` the value on `w` that `η` takes at `(y, x)`
-on `v`. The group acts trivially on `M`. -/
-def IsInvariantPair (γ : c.Γ) (η η' : c.family.RelativeForms I M) : Prop :=
-  ∀ f : c.Y → c.Y, (∀ y, c.family.incl (f y) = γ • c.family.incl y) →
-    ∀ (y : c.Y) (x : M) (v : c.family.verticalSpace y) (w : c.family.verticalSpace (f y)),
-      (w : TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (f y)) =
-        mfderiv (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
-          (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f y v →
-      η' (f y, x) w = η (y, x) v
-
-variable {c} in
-omit [IsManifold I ∞ M] in
-theorem isInvariantPair_def {γ : c.Γ} {η η' : c.family.RelativeForms I M} :
-    c.IsInvariantPair γ η η' ↔
-      ∀ f : c.Y → c.Y, (∀ y, c.family.incl (f y) = γ • c.family.incl y) →
-        ∀ (y : c.Y) (x : M) (v : c.family.verticalSpace y) (w : c.family.verticalSpace (f y)),
-          (w : TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (f y)) =
-            mfderiv (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
-              (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f y v →
-          η' (f y, x) w = η (y, x) v :=
-  Iff.rfl
-
-/-- **Equivariance of a perturbation**: a linear map `L` from a representation `ρ` of the group
-of a chart into the relative forms is equivariant when every `γ` carries `L e` to `L (ρ γ e)`
-(`CurveChart.IsInvariantPair`), for every `e`. -/
-def IsEquivariant {V : Type*} [AddCommGroup V] [Module ℝ V] (ρ : Representation ℝ c.Γ V)
-    (L : V →ₗ[ℝ] c.family.RelativeForms I M) : Prop :=
-  ∀ (γ : c.Γ) (e : V), c.IsInvariantPair γ (L e) (L (ρ γ e))
-
-variable {c} in
-omit [IsManifold I ∞ M] in
-theorem isEquivariant_def {V : Type*} [AddCommGroup V] [Module ℝ V] {ρ : Representation ℝ c.Γ V}
-    {L : V →ₗ[ℝ] c.family.RelativeForms I M} :
-    c.IsEquivariant ρ L ↔ ∀ (γ : c.Γ) (e : V), c.IsInvariantPair γ (L e) (L (ρ γ e)) :=
-  Iff.rfl
-
-omit [IsManifold I ∞ M] in
-/-- The zero map from any representation is equivariant. -/
-theorem isEquivariant_zero {V : Type*} [AddCommGroup V] [Module ℝ V]
-    (ρ : Representation ℝ c.Γ V) :
-    c.IsEquivariant ρ (0 : V →ₗ[ℝ] c.family.RelativeForms I M) :=
-  fun _ _ _ _ _ _ _ _ _ ↦ rfl
-
-variable {c} in
-omit [IsManifold I ∞ M] in
-/-- For an equivariant linear map `L` from a representation `ρ`, every `γ` carries `L e` to
-`L (ρ γ e)` (`CurveChart.IsInvariantPair`). -/
-theorem IsEquivariant.isInvariantPair {V : Type*} [AddCommGroup V] [Module ℝ V]
-    {ρ : Representation ℝ c.Γ V} {L : V →ₗ[ℝ] c.family.RelativeForms I M}
-    (hL : c.IsEquivariant ρ L) (γ : c.Γ) (e : V) : c.IsInvariantPair γ (L e) (L (ρ γ e)) :=
-  hL γ e
-
-end CurveChart
 
 namespace StableMap
 
@@ -226,9 +122,10 @@ structure Datum (g n : ℕ) where
   ρ : Representation ℝ chart.Γ E
   /-- The perturbation that a vector of the obstruction space defines. -/
   perturbation : E →ₗ[ℝ] chart.perturbationForms I M
-  /-- The perturbation is equivariant. -/
-  isEquivariant_perturbation :
-    chart.IsEquivariant ρ ((chart.perturbationForms I M).subtype ∘ₗ perturbation)
+  /-- The perturbation is equivariant: it intertwines `ρ` with the action of the group of the
+  chart on its perturbation forms. -/
+  isIntertwiningMap_perturbation : ρ.IsIntertwiningMap
+    (Representation.ofDistribMulAction ℝ chart.Γ (chart.perturbationForms I M)) perturbation
 
 namespace Datum
 
@@ -237,16 +134,6 @@ attribute [instance] normedAddCommGroup normedSpace finiteDimensional
 /-- The finite group of a thickening datum, the group of its chart. -/
 abbrev Γ (α : Datum I M g n) : Type :=
   α.chart.Γ
-
-variable (α : Datum I M g n)
-
-/-- **The perturbation is equivariant**: every `γ` in the group of the datum carries the
-perturbation of `e` to the perturbation of `α.ρ γ e` (`CurveChart.IsInvariantPair`). -/
-theorem isInvariantPair_perturbation (γ : α.Γ) (e : α.E) :
-    α.chart.IsInvariantPair γ (α.perturbation e : α.chart.family.RelativeForms I M)
-      (α.perturbation (α.ρ γ e)) := by
-  simpa only [LinearMap.comp_apply, Submodule.subtype_apply] using
-    α.isEquivariant_perturbation.isInvariantPair γ e
 
 end Datum
 
@@ -455,54 +342,37 @@ theorem pullback_comp_eqToHom (η : c.family.RelativeForms I M) {b b' : c.B} (h 
   subst h
   rw [eqToHom_refl, Category.comp_id]
 
-/-- **The pullback is invariant under an element of the group of the chart** that carries `η`
-to `η'`: let `γ` be in the group of the chart, and suppose that for every map `f` of the smooth
-locus induced by `γ`, `η'` takes at `(f y, x)` the value on the image under the differential of
-`f` of a vertical vector `v` at `y` that `η` takes at `(y, x)` on `v`
-(`CurveChart.IsInvariantPair`). Then the pullback of `η'` along `φ` followed by the isomorphism
-`c.fibreIso γ b` from the fibre over `b` to the fibre over `γ • b` is the pullback of `η` along
-`φ`. For an equivariant linear map, see `CurveChart.IsEquivariant.pullback_trans_fibreIso`. -/
-theorem pullback_trans_fibreIso (γ : c.Γ) {η η' : c.family.RelativeForms I M}
-    (hη : c.IsInvariantPair γ η η')
+/-- **The pullback is invariant under the group of the chart**: for `γ` in the group of the
+chart, the pullback of `γ • η` (`CurveChart.instDistribMulActionRelativeForms`) along `φ`
+followed by the isomorphism `c.fibreIso γ b` from the fibre over `b` to the fibre over `γ • b` is
+the pullback of `η` along `φ`. -/
+theorem pullback_trans_fibreIso (γ : c.Γ) (η : c.family.RelativeForms I M)
     {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
     (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (u : (Σ i, X i) → M)
     (z : Σ i, X i) :
-    c.pullback η' (φ.trans (c.fibreIso γ b)) u z = c.pullback η φ u z := by
+    c.pullback (γ • η) (φ.trans (c.fibreIso γ b)) u z = c.pullback η φ u z := by
   by_cases hz : φ z ∈ flagPointSet (c.fibre b).data
   · rw [c.pullback_eq_zero_of_mem η φ u hz, c.pullback_eq_zero_of_mem _ _ u
       ((AuxiliaryIso.apply_mem_flagPointSet_iff _ z).2 ((φ.apply_mem_flagPointSet_iff z).1 hz))]
-  obtain ⟨f, -, hf⟩ := c.exists_contMDiff_smul_incl γ
   ext v
   rw [pullback_trans_apply]
   -- A plain `rw [pullback_apply]` fails here on the motive, through the dependent types.
   refine (c.pullback_apply _ _ _ _ _).trans ?_
   -- Generalize the point of the chart and the vertical vector there, which the dependent types
-  -- fix, to use the hypothesis on `η` and `η'`.
-  have key : ∀ y', y' = f (c.normalizationLift b (φ z)) →
+  -- fix, to use the value of `γ • η` at the image of a point under `γ`.
+  have key : ∀ y', y' = γ • c.normalizationLift b (φ z) →
       ∀ w' : c.family.verticalSpace y',
       (w' : TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) y') =
         mfderiv (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
-          (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f (c.normalizationLift b (φ z))
+          (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (γ • · : c.Y → c.Y)
+          (c.normalizationLift b (φ z))
           (c.verticalDeriv b (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v)) →
-      η' (y', u z) w' = c.pullback η φ u z v := by
+      (γ • η) (y', u z) w' = c.pullback η φ u z v := by
     rintro _ rfl w' hw'
     rw [pullback_apply]
-    exact hη f hf _ (u z) _ w' hw'
-  exact key _ (c.normalizationLift_fibreIso γ b hf hz) _
-    (c.coe_verticalDeriv_fibreIso γ b hf hz _)
-
-variable {c} in
-/-- **The pullback of an equivariant linear map is invariant under the group of the chart**: for
-an equivariant linear map `L` from a representation `ρ` (`CurveChart.IsEquivariant`), `γ` in the
-group of the chart and a vector `e`, the pullback of `L (ρ γ e)` along `φ` followed by the
-isomorphism `c.fibreIso γ b` from the fibre over `b` to the fibre over `γ • b` is the pullback of
-`L e` along `φ`. -/
-theorem IsEquivariant.pullback_trans_fibreIso {V : Type*} [AddCommGroup V] [Module ℝ V]
-    {ρ : Representation ℝ c.Γ V} {L : V →ₗ[ℝ] c.family.RelativeForms I M}
-    (hL : c.IsEquivariant ρ L) (γ : c.Γ) (e : V) {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
-    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) (u : (Σ i, X i) → M) (z : Σ i, X i) :
-    c.pullback (L (ρ γ e)) (φ.trans (c.fibreIso γ b)) u z = c.pullback (L e) φ u z :=
-  c.pullback_trans_fibreIso γ (hL.isInvariantPair γ e) φ u z
+    exact smul_relativeForms_apply_smul γ η _ (u z) _ w' hw'
+  exact key _ (c.normalizationLift_fibreIso γ b (c.incl_smul_Y γ) hz) _
+    (c.coe_verticalDeriv_fibreIso γ b (c.incl_smul_Y γ) hz _)
 
 /-- The pullback along an isomorphism depends on it only through its function on points: two
 isomorphisms to the same fibre of the chart, from curves with any markings, that act alike give
@@ -591,8 +461,10 @@ theorem pullback_perturbation_trans_fibreIso (γ : α.Γ) (e : α.E)
     (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
     (z : Σ i, X i) :
     α.chart.pullback (α.perturbation (α.ρ γ e)).val (φ.trans (α.chart.fibreIso γ b)) u z =
-      α.chart.pullback (α.perturbation e).val φ u z :=
-  α.chart.pullback_trans_fibreIso γ (α.isInvariantPair_perturbation γ e) φ u z
+      α.chart.pullback (α.perturbation e).val φ u z := by
+  rw [α.isIntertwiningMap_perturbation.isIntertwining,
+    Representation.ofDistribMulAction_apply_apply, CurveChart.coe_smul_perturbationForms]
+  exact α.chart.pullback_trans_fibreIso γ _ φ u z
 
 end StableMap.Datum
 
