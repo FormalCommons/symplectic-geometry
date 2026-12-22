@@ -442,6 +442,182 @@ theorem IsParamChart.exists_homeomorph {Y : Type*} [TopologicalSpace Y] {k : ℕ
   refine prod_mono (pi_mono fun _ _ ↦ ?_) subset_closure
   rw [closure_Ioc hP.pos.ne]
 
+/-- **Exit graphs along a parametrization of chains.** Over the cube
+`K = [0, a] ^ (k + 1) × S × closedBall 0 (r k)` of a parametrization `P` of chains through the
+first `k + 1` boxes, the last exit of the chain `P (τ, y, v)` is read in box `k` from
+`(h (m (τ, y)) (τ k) v, v)`, where the member map `m` is continuous on `[0, a] ^ (k + 1) × S`
+with values in a compact set `A` over which the maps `h` are exit graphs of box `k`
+(`SymplecticGeometry.IsBoxExitGraphs`) for the discs `γ` and the bound `T₀ ≥ 0`, and where the
+member map `μ` on chains gives back `m (τ, y)` on `P (τ, y, v)`. -/
+structure HasChainExitGraphs {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] (k : ℕ) (a : ℝ) (S : Set Y)
+    (P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)) (A : Set X)
+    (m : (Fin (k + 1) → ℝ) × Y → X) (μ : Chains M (k + 1) → X)
+    (γ : X → (D.B k).unstable → (D.B k).stable) (h : X → ℝ → (D.B k).unstable → (D.B k).stable)
+    (T₀ : ℝ) : Prop where
+  isCompact : IsCompact A
+  nonneg : 0 ≤ T₀
+  isBoxExitGraphs : IsBoxExitGraphs (D.Φ k) (D.r k) (D.ρ₀ k) T₀ γ A h
+  continuousOn : ContinuousOn m ((univ.pi fun _ ↦ Icc 0 a) ×ˢ S)
+  mapsTo : MapsTo m ((univ.pi fun _ ↦ Icc 0 a) ×ˢ S) A
+  read_exit : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
+    ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+      ((P (τ, y, v)).2.2 (Fin.last k)).2 = (D.B k).read (h (m (τ, y)) (τ (Fin.last k)) v, v)
+  apply_eq : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
+    ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), μ (P (τ, y, v)) = m (τ, y)
+
+/-- The step through box `k + 1` once the data at the new box are given, in the form of the
+conclusion of `BoxChainData.exists_continuousOn_mem_paramChains_succ` with the disc of box
+`k + 1` already `BoxChainData.succDisc μ Γ' pr`: the new family `P'` is a parametrization of
+`succChains` (`BoxChainData.IsParamChart`), it has exit graphs `h₁` along it
+(`BoxChainData.HasChainExitGraphs`), and at `τ' = 0` it continues `P (0, y, z)`. -/
+private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] [SeminormedAddCommGroup W] [ProperSpace W] {k : ℕ}
+    {a a' δ₁' T₀ T₁ : ℝ} (ha' : 0 < a') (ha : a' ≤ a) (haT₀ : a' ≤ Real.exp (-T₀))
+    (hT₁ : 0 ≤ T₁) (he : a' ≤ Real.exp (-T₁)) (hδ₁' : 0 ≤ δ₁') (hρ₀ : 0 ≤ D.ρ₀ (k + 1))
+    (hρr : D.ρ₀ (k + 1) ≤ D.r (k + 1))
+    (hread : MapsTo (D.B k).addL
+      (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
+      (D.B k).q.target)
+    (hread' : MapsTo (D.B (k + 1)).addL
+      (closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)) ×ˢ
+        closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1))) (D.B (k + 1)).q.target)
+    (hS : ∀ y : (D.B (k + 1)).stable, ‖y‖ ≤ D.r (k + 1) →
+      (D.B (k + 1)).read (y, 0) ∈ (negGradientFlow g hf).stableSet (D.c (k + 1 + 1)))
+    (hU : ∀ y : (D.B (k + 1)).unstable, ‖y‖ ≤ D.r (k + 1) →
+      (D.B (k + 1)).read (0, y) ∈ (negGradientFlow g hf).unstableSet (D.c (k + 1 + 1)))
+    {S : Set Y} {G : Set (Chains M (k + 1))}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    (hP : D.IsParamChart Γ k a S G P) {A : Set X} {m : (Fin (k + 1) → ℝ) × Y → X}
+    {μ : Chains M (k + 1) → X} {γ : X → (D.B k).unstable → (D.B k).stable}
+    {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    (hE : D.HasChainExitGraphs k a S P A m μ γ h T₀) {A₁ : Set (ℝ × X × W)}
+    (hA₁ : IsCompact A₁)
+    (hmc : ContinuousOn (fun q : (Fin (k + 2) → ℝ) × Y × W ↦
+        (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
+      ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')))
+    (hm : MapsTo (fun q : (Fin (k + 2) → ℝ) × Y × W ↦
+        (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
+      ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')) A₁)
+    {Γ' : ℝ → X → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
+    {ν : ℝ → X → W → (D.B (k + 1)).unstable → (D.B k).unstable}
+    (hν : ∀ q ∈ A₁, ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
+      ν q.1 q.2.1 q.2.2 u ∈ closedBall (0 : (D.B k).unstable) (D.r k) ∧
+        negGradientFlow g hf (D.T (k + 1)) ((D.B k).read
+          (h q.2.1 q.1 (ν q.1 q.2.1 q.2.2 u), ν q.1 q.2.1 q.2.2 u)) =
+          (D.B (k + 1)).read (Γ' q.1 q.2.1 q.2.2 u, u))
+    (hΓr : ∀ q ∈ A₁, MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 (D.ρ₀ (k + 1)))
+      (closedBall 0 (D.r (k + 1)) \ {0}))
+    {pr : (D.B (k + 1)).stable → W}
+    (hpr : ∀ q ∈ A₁, ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
+      pr (Γ' q.1 q.2.1 q.2.2 u) = q.2.2)
+    {h₁ : ℝ × X × W → ℝ → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
+    (hh₁ : IsBoxExitGraphs (D.Φ (k + 1)) (D.r (k + 1)) (D.ρ₀ (k + 1)) T₁
+      (fun q ↦ Γ' q.1 q.2.1 q.2.2) A₁ h₁)
+    (hΓ : Γ (k + 1) = D.succDisc μ Γ' pr)
+    {σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable}
+    (hσm : MapsTo σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
+      ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))) (S ×ˢ closedBall 0 (D.r k)))
+    {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)}
+    (hP' : ∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧ (P' (τ', x)).2.1 = τ' ∧
+      Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2)
+    (hP'c : ContinuousOn P' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
+      ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))))
+    (hP'inj : InjOn P' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
+      ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))))
+    (hP'mem : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
+      ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
+        P' (τ', x, v') ∈ D.paramChains Γ (Icc 0 a) (k + 2) ∧ (P' (τ', x, v')).2.1 = τ')
+    (hP'h : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
+      ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
+        ((P' (τ', x, v')).2.2 (Fin.last (k + 1))).2 = (D.B (k + 1)).read
+          (h₁ (τ' (Fin.last k).castSucc, m (Fin.init τ', x.1), x.2) (τ' (Fin.last (k + 1))) v',
+            v'))
+    (hP'e : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S,
+      ∀ s ∈ closedBall (0 : W) δ₁', ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
+      ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.ρ₀ (k + 1)),
+        σ (τ', (y, s), v') = (y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u) ∧
+        ((P' (τ', (y, s), v')).2.2 (Fin.last (k + 1))).1 =
+          (D.B (k + 1)).read (Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u, u))
+    {z : (D.B k).unstable}
+    (hνz : ∀ p ∈ A, ν 0 p 0 0 = z) :
+    D.IsParamChart Γ (k + 1) a' (S ×ˢ closedBall 0 δ₁') (D.succChains G Γ a' δ₁' pr) P' ∧
+      D.HasChainExitGraphs (k + 1) a' (S ×ˢ closedBall 0 δ₁') P' A₁
+        (fun q ↦ (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
+        (fun x ↦ (x.2.1 (Fin.last k).castSucc, μ (x.1, Fin.init x.2.1, Fin.init x.2.2),
+          pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)))
+        (fun q ↦ Γ' q.1 q.2.1 q.2.2) h₁ T₁ ∧
+      ∀ y ∈ S, ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
+        (P' (0, (y, 0), v')).1 = (P (0, y, z)).1 ∧
+          Fin.init (P' (0, (y, 0), v')).2.2 = (P (0, y, z)).2.2 := by
+  have ha₁ : a' ≤ 1 := haT₀.trans (Real.exp_le_one_iff.2 (neg_nonpos.2 hE.nonneg))
+  have hΓr' : ∀ q ∈ A₁, MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 (D.ρ₀ (k + 1)))
+      (closedBall 0 (D.r (k + 1))) := fun q hq ↦ (hΓr q hq).mono_right sdiff_subset
+  have hPτ : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
+      ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), (P (τ, y, v)).2.1 = τ :=
+    fun τ hτ y hy v hv ↦ hP.snd_fst (τ, y, v) ⟨hτ, hy, hv⟩
+  have htie := D.apply_eq_of_eq_succDisc ha hρr hread' hPτ hE.read_exit hE.apply_eq hm hν hΓr'
+    hpr hΓ
+  have hinit : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'),
+      Fin.init τ' ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a) := fun τ' hτ' ↦
+    mapsTo_finInit_univ_pi (s := fun _ ↦ Icc 0 a') (fun _ ↦ Icc_subset_Icc_right ha) hτ'
+  refine ⟨⟨hP.isCompact.prod (isCompact_closedBall _ _), ha', hP'c, hP'inj,
+    fun ⟨τ', x, v'⟩ hq ↦ ?_, fun ⟨τ', x, v'⟩ hq ↦ (hP'mem τ' hq.1 x hq.2.1 v' hq.2.2).2, ?_,
+    D.eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs hΦ ha ha₁ hP.eq_zero_iff hσm
+      (fun τ' x ↦ ⟨(hP' τ' x).1, (hP' τ' x).2.2⟩) hP'mem hS hU ((D.B (k + 1)).injOn_read hread')
+      hρ₀ hρr (fun τ' hτ' y hy s hs ↦ hm (x := (τ', y, s)) ⟨hτ', hy, hs⟩) hΓr
+      (fun τ' hτ' y hy s hs v' hv' ↦ (hP'e τ' hτ' y hy s hs v' hv').imp fun _ h ↦ ⟨h.1, h.2.1⟩)
+      htie⟩, ⟨hA₁, hT₁, hh₁, hmc, hm, hP'h, ?_⟩, ?_⟩
+  · -- The new chains have box parameters in `[0, a']`.
+    obtain ⟨hmem, hpar⟩ := hP'mem τ' hq.1 x hq.2.1 v' hq.2.2
+    exact D.mem_pieceChains_of_forall_mem hmem fun j ↦ by rw [hpar]; exact hq.1 j (mem_univ j)
+  · -- The positive part of the new cube parametrizes `succChains`.
+    rw [← hP.image_eq]
+    refine D.image_eq_succChains hΦ ha (Ioc_subset_Icc_self.trans (Icc_subset_Icc_right ha))
+      hE.nonneg haT₀ hT₁ he le_rfl hρr hread hread' hE.isBoxExitGraphs hE.mapsTo hPτ hE.read_exit
+      hE.apply_eq hm hν hΓr' hpr hh₁ hΓ hP' hP'mem hP'h fun τ' hτ' y hy s hs v' hv' ↦ ?_
+    obtain ⟨u, hu, hσ, hentr⟩ := hP'e τ' hτ' y hy s hs v' hv'
+    exact ⟨u, hu, hσ, hΓr' _ (hm (x := (τ', y, s)) ⟨hτ', hy, hs⟩) hu, hentr⟩
+  · -- The member map on the new chains gives back the new member map.
+    rintro τ' hτ' ⟨y, s⟩ ⟨hy, hs⟩ v' hv'
+    obtain ⟨u, hu, hσ, hentr⟩ := hP'e τ' hτ' y hy s hs v' hv'
+    obtain ⟨h1, h2, h3⟩ := hP' τ' ((y, s), v')
+    have hq := hm (x := (τ', y, s)) ⟨hτ', hy, hs⟩
+    have hνr := (hν _ hq u hu).1
+    have hx : ((P (Fin.init τ', y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u)).1,
+        Fin.init τ', (P (Fin.init τ', y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u)).2.2) =
+        P (Fin.init τ', y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u) :=
+      Prod.ext rfl (Prod.ext (hPτ _ (hinit τ' hτ') y hy _ hνr).symm rfl)
+    dsimp only
+    rw [h2, h1, h3, hσ, hentr, NegGradientBoxChart.readStable_read _
+      (hread' ⟨hΓr' _ hq hu, closedBall_subset_closedBall hρr hu⟩), hpr _ hq u hu, hx,
+      hE.apply_eq _ (hinit τ' hτ') y hy _ hνr]
+  · -- At `τ' = 0` the new chains continue the chains of `P` at `τ = 0` and `v = z`.
+    intro y hy v' hv'
+    have h0 : (0 : Fin (k + 2) → ℝ) ∈ univ.pi fun _ ↦ Icc 0 a' := fun _ _ ↦ ⟨le_rfl, ha'.le⟩
+    have hinit0 : Fin.init (0 : Fin (k + 2) → ℝ) = 0 := funext fun _ ↦ rfl
+    have hs0 : (0 : W) ∈ closedBall 0 δ₁' := mem_closedBall_self hδ₁'
+    obtain ⟨u, hu, hσ, hentr⟩ := hP'e 0 h0 y hy 0 hs0 v' hv'
+    obtain ⟨h1, h2, h3⟩ := hP' 0 ((y, 0), v')
+    have hq := hm (x := (0, y, 0)) ⟨h0, hy, hs0⟩
+    simp only [hinit0, Pi.zero_apply] at hσ hentr hq
+    -- The last piece is broken, so it enters at the centre `(Γ' 0 p 0 0, 0)` of its disc.
+    obtain ⟨hmem, hpar⟩ := hP'mem 0 h0 (y, 0) ⟨hy, hs0⟩ v' hv'
+    obtain ⟨-, -, hlast, -⟩ := D.mem_pieceChains_succ.1 hmem
+    have hdisc : Γ (k + 1) (P' (0, (y, 0), v')).1 (Fin.init (P' (0, (y, 0), v')).2.1)
+        (Fin.init (P' (0, (y, 0), v')).2.2) ((P' (0, (y, 0), v')).2.1 (Fin.last (k + 1))) =
+        Γ' 0 (m (0, y)) 0 := by
+      have := htie 0 (fun _ _ ↦ ⟨le_rfl, ha'.le⟩) y hy 0 hs0 u hu 0 ⟨le_rfl, ha'.le⟩
+      rw [h1, h2, h3, hσ, hinit0]
+      simpa only [Pi.zero_apply] using this
+    rw [hdisc, hpar, Pi.zero_apply, D.boxPieces_of_nonpos le_rfl] at hlast
+    obtain ⟨_, -, -, hpiece⟩ := hlast
+    have hu0 : u = 0 := (Prod.mk.inj ((D.B (k + 1)).injOn_read hread'
+      ⟨hΓr' _ hq hu, closedBall_subset_closedBall hρr hu⟩
+      ⟨hΓr' _ hq (mem_closedBall_self hρ₀), mem_closedBall_self (hρ₀.trans hρr)⟩
+      (hentr.symm.trans (congrArg Prod.fst hpiece)))).2
+    rw [hσ, hu0, hνz _ (hE.mapsTo ⟨fun _ _ ↦ ⟨le_rfl, hP.pos.le⟩, hy⟩), hinit0] at h1 h3
+    exact ⟨h1, h3⟩
+
 end BoxChainData
 
 end SymplecticGeometry
