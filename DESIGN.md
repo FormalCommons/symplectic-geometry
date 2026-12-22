@@ -4377,7 +4377,10 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   `Compactness.lean`, and `Stratum/AtlasIndex.lean`, for the index sets of
   the thickenings in `Thickening/`); *Gromov–Witten atlas* (only its merged
   curve charts, `StableMap/DomainCurve.lean` and
-  `StableMap/Thickening/Datum.lean`, for `Thickening/`). Tau Ceti has
+  `StableMap/Thickening/Datum.lean`, for `Thickening/`, and, for
+  `Thickening/Regular/`, the unfoldings of `StableMap/DeligneMumford.lean`,
+  `StableMap/SectionDeriv.lean` and the refactor of that part that the
+  first issue of `Regular/` makes). Tau Ceti has
   a large part of the analysis of Floer solutions
   (`Geometry/Symplectic/Floer/`: action, energy, the compactness of Floer
   solutions off bubbling points in `Floer/Compactness/`, breaking in
@@ -4585,7 +4588,7 @@ behind.
 | 4 | *Adjunction* | *First Chern number* (only `FirstChernClass.lean`, `ChernNumber/Basic.lean` and `ChernNumber/Axioms.lean`); `NormalSpace/ComplexStructure.lean` and `NormalSplitting.lean` can start at once |
 | 4 | *Chern classes* | *First Chern number* (only `FirstChernClass.lean`, for the comparison of $c_1$); the other issues of its design file can start at once |
 | 4 | *Hamiltonian fibrations* | *Coupling forms*, *Flux homomorphism*, *Symplectic fibrations*, *Parallel transport*, *Compatible symplectic forms* (only `Thurston.lean`) |
-| 4 | *Floer trajectories* | *Stable curves* (only the genus-zero spaces, for `Trajectory/` and the files after it), *Flow category diagrams* (only `Module.lean`, the files under `Stratum/` and `Basic.lean`, for `Compactness.lean`, and `Stratum/AtlasIndex.lean`, for `Thickening/`), *Gromov–Witten atlas* (only its merged curve charts, for `Thickening/`); `Simplex/Basic.lean` and `Orbit.lean` can start at once |
+| 4 | *Floer trajectories* | *Stable curves* (only the genus-zero spaces, for `Trajectory/` and the files after it), *Flow category diagrams* (only `Module.lean`, the files under `Stratum/` and `Basic.lean`, for `Compactness.lean`, and `Stratum/AtlasIndex.lean`, for `Thickening/`), *Gromov–Witten atlas* (only its merged curve charts, for `Thickening/`, and the unfoldings of `StableMap/DeligneMumford.lean`, `StableMap/SectionDeriv.lean` and the refactor of the first issue of `Regular/`, for `Thickening/Regular/`); `Simplex/Basic.lean` and `Orbit.lean` can start at once |
 | 4 | *Circle actions on implicit atlases* | *Virtual fundamental class* (for `Topology/ImplicitAtlas/Circle/`, which waits for no other part), *Flow category diagrams* (only for the files under `AlgebraicTopology/FlowCategory/`: `Basic.lean` and `ImplicitAtlas.lean` for `ChainModel.lean`, `Homology.lean` for `Circle/Partition.lean` and `Circle.lean`) |
 | 5 | *Projective hypersurfaces* | *Chern classes*, *First Chern number* (only Poincaré duality, #810); the bundle isomorphisms on $\mathbb CP^{n+1}$, the normal bundle and the Lefschetz theorems can start at once |
 | 5 | *Hamiltonian Floer cohomology* | *Flow category diagrams*, *Circle actions on implicit atlases*, *Floer trajectories*; *Stable curves* (only its smooth charts: `StableMap/GluingChart.lean` for `Gluing/LocalModel.lean` and `Cohomology/Atlas.lean`, `StableMap/GenusZeroChart/` for the statements of the four Floer milestones); `HomologyRank.lean` can start at once |
