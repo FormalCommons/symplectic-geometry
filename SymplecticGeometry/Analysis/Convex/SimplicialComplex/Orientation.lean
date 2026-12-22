@@ -61,15 +61,17 @@ open AbstractSimplicialComplex PreAbstractSimplicialComplex SymplecticGeometry
 
 namespace Geometry.SimplicialComplex
 
-/-- The vertices of a positive-dimensional cell of the vertex scheme of a geometric complex `L`,
-read as points, form a face of `L`. -/
+/-- The vertices of a cell of the vertex scheme of a geometric complex `L`, read as points, form
+a face of `L`. -/
 theorem map_subtype_mem_faces_of_realizationCell {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜]
-    [AddCommGroup E] [Module 𝕜 E] {L : SimplicialComplex 𝕜 E} {n : ℕ}
+    [AddCommGroup E] [Module 𝕜 E] {L : SimplicialComplex 𝕜 E} {k : ℕ}
     (t : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
-      (n + 1)) :
-    t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) ∈ L.faces :=
-  mem_vertexScheme_iff.1 (mem_toPreAbstractSimplicialComplex.1
-    (val_val_mem_of_realizationCell_addSingletons t))
+      k) :
+    t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) ∈ L.faces := by
+  rcases (mem_addSingletons _).mp t.val.property with h | ⟨v, hv⟩
+  · exact mem_vertexScheme_iff.1 (mem_toPreAbstractSimplicialComplex.1 h)
+  · rw [hv, Finset.map_singleton]
+    exact v.property
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (K L : SimplicialComplex ℝ E)
   [LinearOrder K.vertices] [LinearOrder L.vertices] {n : ℕ}
@@ -95,6 +97,23 @@ noncomputable def subdivisionChain (hL : L.faces.Finite)
       c h.choose * simplexSign ℝ (fun i => (t.vertexEmbedding i : E))
         (fun i => (h.choose.vertexEmbedding i : E))
     else 0
+
+open scoped Classical in
+/-- The coefficient of `subdivisionChain K L hL c` at an `(n + 1)`-simplex `t` of `L`, as the
+definition gives it. -/
+theorem subdivisionChain_def (hL : L.faces.Finite)
+    (c : TauCeti.OrderedSimplicialChain
+      (addSingletons K.vertices K.vertexScheme.toPreAbstractSimplicialComplex) ℤ (n + 1))
+    (t : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
+      (n + 1)) :
+    subdivisionChain K L hL c t =
+      if h : ∃ σ : RealizationCell
+          (addSingletons K.vertices K.vertexScheme.toPreAbstractSimplicialComplex) (n + 1),
+          convexHull ℝ (t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
+            convexHull ℝ (σ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E) then
+        c h.choose * simplexSign ℝ (fun i => (t.vertexEmbedding i : E))
+          (fun i => (h.choose.vertexEmbedding i : E))
+      else 0 := (rfl)
 
 variable {K L}
 
@@ -125,8 +144,7 @@ theorem subdivisionChain_apply_of_convexHull_subset (hL : L.faces.Finite)
       (map_subtype_mem_faces_of_realizationCell _) (map_subtype_mem_faces_of_realizationCell σ)
       (by rw [Finset.card_map, Finset.card_map, t.property, h.choose.property])
       (by rw [Finset.card_map, Finset.card_map, t.property, σ.property]) h.choose_spec hσ
-  have : Finite L.vertices := (finite_vertices hL).to_subtype
-  rw [subdivisionChain, Finsupp.coe_equivFunOnFinite_symm, dite_eq_left h, he]
+  rw [subdivisionChain_def, dite_eq_left h, he]
 
 /-- The coefficient of `subdivisionChain K L hL c` at an `(n + 1)`-simplex `t` of `L` is `0` when
 the convex hull of `t` lies in that of no `(n + 1)`-simplex of `K`. -/
@@ -140,9 +158,7 @@ theorem subdivisionChain_apply_of_forall_not_subset (hL : L.faces.Finite)
       ¬convexHull ℝ (t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
         convexHull ℝ (σ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E)) :
     subdivisionChain K L hL c t = 0 := by
-  have : Finite L.vertices := (finite_vertices hL).to_subtype
-  rw [subdivisionChain, Finsupp.coe_equivFunOnFinite_symm,
-    dite_eq_right_of_eq_false (eq_false fun h => ht _ h.choose_spec)]
+  rw [subdivisionChain_def, dite_eq_right_of_eq_false (eq_false fun h => ht _ h.choose_spec)]
 
 /-- **The induced chain has unit coefficients.** Let `L` be a finite subdivision of a geometric
 complex `K` that is pure of dimension `n + 1`. If every coefficient of an `(n + 1)`-chain `c` of
