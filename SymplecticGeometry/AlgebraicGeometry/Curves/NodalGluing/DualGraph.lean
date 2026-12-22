@@ -19,6 +19,8 @@ stabilization step, into conditions on the flag points and marks of the curve.
 
 ## Main results
 
+* `TauCeti.NodalGluing.arithmeticGenus_dualGraph_eq`: the arithmetic genus of the dual graph does
+  not depend on the marks of the curve.
 * `TauCeti.NodalGluing.valence_dualGraph_eq_ncard`: the valence of a component in the dual graph
   is the number of flag points on it.
 * `TauCeti.NodalGluing.isRationalTail_dualGraph_iff`,
@@ -57,6 +59,13 @@ variable {ι Flag : Type u} {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
   [∀ i, ConnectedSpace (X i)] {d : FlagPairData ι Flag X} [ConnectedSpace (GluedCurve d)]
   [Fintype ι] [DecidableEq ι] [Fintype Flag] [DecidableEq Flag] {L : Type*}
   (g : ι → ℕ) (m : Marking d L) {v : ι}
+
+/-- **The arithmetic genus of the dual graph does not depend on the marks**: it is computed from
+the components, their genera and the flag pairs only, so any two markings of the same nodal curve,
+with any labels, give dual graphs of the same arithmetic genus. -/
+theorem arithmeticGenus_dualGraph_eq {L' : Type*} (m' : Marking d L') :
+    (dualGraph g m).arithmeticGenus = (dualGraph g m').arithmeticGenus := by
+  simp only [DualGraph.arithmeticGenus_def, DualGraph.firstBetti_def]
 
 /-- The valence of a component in the dual graph is the number of flag points on it. -/
 theorem valence_dualGraph_eq_ncard (v : ι) :

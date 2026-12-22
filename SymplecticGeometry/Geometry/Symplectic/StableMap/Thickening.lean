@@ -290,6 +290,16 @@ theorem proj_chartPoint (x : ThickenedMap Jfam β A) (α : A) (z : Σ i, x.curve
     α.val.chart.family.proj (x.chartPoint α z) = x.b α :=
   α.val.chart.family.proj_coe_fibre _
 
+/-- Every point of the fibre of the chart of `α` over `b α` is the point that the thickened map
+assigns to some point of the normalization: the converse of `proj_chartPoint`. -/
+theorem exists_chartPoint_eq (x : ThickenedMap Jfam β A) (α : A) {p : α.val.chart.X}
+    (hp : α.val.chart.family.proj p = x.b α) : ∃ w, x.chartPoint α w = p := by
+  obtain ⟨w', hw'⟩ := Quotient.exists_rep
+    ((α.val.chart.fibreHomeomorph (x.b α)).symm ⟨p, α.val.chart.family.mem_fibre_iff.mpr hp⟩)
+  obtain ⟨w, rfl⟩ := EquivLike.surjective (x.φ α).toIso w'
+  refine ⟨w, ?_⟩
+  rw [chartPoint_def, ← AuxiliaryIso.coe_toIso, hw', Homeomorph.apply_symm_apply]
+
 /-- The point that a thickened map assigns in the chart of a datum depends continuously on the
 point of the normalization. -/
 theorem continuous_chartPoint (x : ThickenedMap Jfam β A) (α : A) :
@@ -454,8 +464,7 @@ theorem chartPoint_map_hom_apply (f : x ⟶ y) (α : A) (w : Σ i, x.curve.X i) 
 
 /-- An arrow of thickened maps preserves the points of the bases of the charts. -/
 theorem b_eq_of_hom (f : x ⟶ y) (α : A) : x.b α = y.b α := by
-  obtain ⟨q⟩ := (inferInstance : Nonempty (GluedCurve x.curve.data))
-  obtain ⟨w, -⟩ := Quotient.exists_rep q
+  obtain ⟨w⟩ : Nonempty (Σ i, x.curve.X i) := inferInstance
   rw [← x.proj_chartPoint α w, ← chartPoint_map_hom_apply f α w, proj_chartPoint]
 
 /-- **Arrows of thickened maps** from an arrow of the map groupoid between thickened maps with
@@ -555,8 +564,7 @@ theorem isIsomorphic_of_chartImage_le (hA : A.Nonempty) (hp : x.p = y.p) (he : x
     obtain ⟨w', hw'⟩ := y.mem_chartImage_iff.mp (h (x.mk_mem_chartImage w))
     exact ⟨w', congrArg Prod.fst hw', fun γ ↦ congrFun (congrArg Prod.snd hw') γ⟩
   have hb : x.b α = y.b α := by
-    obtain ⟨q⟩ := (inferInstance : Nonempty (GluedCurve x.curve.data))
-    obtain ⟨w, -⟩ := Quotient.exists_rep q
+    obtain ⟨w⟩ : Nonempty (Σ i, x.curve.X i) := inferInstance
     obtain ⟨w', -, hw'⟩ := hw w
     rw [← x.proj_chartPoint α w, ← hw' α, proj_chartPoint]
   -- Compose `φ α` of `x` with the inverse of `φ α` of `y`, over a common point of the base.

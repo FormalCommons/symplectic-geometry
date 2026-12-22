@@ -8,7 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import Mathlib.Data.Finset.Pairwise
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
-public import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
 import TauCeti.Geometry.Symplectic.Manifold.Darboux

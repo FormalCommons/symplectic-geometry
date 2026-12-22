@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.TransAffine
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 public import TauCeti.Geometry.Symplectic.Manifold.Darboux
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
@@ -17,23 +18,18 @@ import TauCeti.Geometry.Symplectic.Manifold.NeighborhoodGerm
 
 A Darboux chart of a closed two-form `σ` on `M` is here a smooth partial diffeomorphism `chart`
 from `M` to a symplectic vector space `(F, form₀)` that pulls the constant form `form₀` back to
-`σ` on its source: `σ.IsConstPullbackOn form₀ chart chart.source`. The predicate
-`TauCeti.SmoothTwoForm.IsConstPullbackOn` asks this at the points of any set, for any map into
-`F`, and needs no finite dimension; Tau Ceti's `TauCeti.SmoothTwoForm.IsDarbouxChart` is a
-predicate of this kind for the standard target `(ι → ℝ) × (ι → ℝ)` only. This file composes such
-charts with linear symplectomorphisms and with affine maps whose linear part preserves `form₀`,
-restricts and shrinks them, and compares two of them.
+`σ` on its source: `σ.IsConstPullbackOn form₀ chart chart.source`, with the predicate
+`TauCeti.SmoothTwoForm.IsConstPullbackOn` of `Manifold/TwoForm.lean`. Tau Ceti's
+`TauCeti.SmoothTwoForm.IsDarbouxChart` is a predicate of this kind for the standard target
+`(ι → ℝ) × (ι → ℝ)` only. This file composes such charts with linear symplectomorphisms and with
+affine maps whose linear part preserves `form₀`, restricts and shrinks them, and compares two of
+them.
 Darboux charts with a prescribed value and derivative at a point are Tau Ceti's
 `TauCeti.SmoothTwoForm.exists_darbouxChart_mvfderiv_eq` and
 `TauCeti.SmoothTwoForm.exists_darbouxChart_mvfderiv_eq_of_isInteriorPoint`.
 
 Any two charts that pull the same constant form back to `σ` have transition maps whose
 derivatives preserve that form.
-
-## Main definitions
-
-* `TauCeti.SmoothTwoForm.IsConstPullbackOn σ form₀ φ s`: at every point `x` of `s`,
-  `σ_x v w = form₀ (dφ_x v) (dφ_x w)` for all tangent vectors `v` and `w` at `x`.
 
 ## Main results
 
@@ -90,34 +86,6 @@ namespace SmoothTwoForm
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M]
-
-variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] in
-/-- A map `φ` from `M` to a space `F` with a linear symplectic form `form₀` pulls the constant form
-`form₀` back to the two-form `σ` at the points of `s`: `σ_x v w = form₀ (dφ_x v) (dφ_x w)` for every
-`x ∈ s` and all tangent vectors `v` and `w` at `x`. A Darboux chart for `(σ, form₀)` is a partial
-diffeomorphism `chart` with `σ.IsConstPullbackOn form₀ chart chart.source`. -/
-structure IsConstPullbackOn (σ : SmoothTwoForm I M) (form₀ : SymplecticForm F) (φ : M → F)
-    (s : Set M) : Prop where
-  /-- At every point of `s`, `σ` is the pull-back of `form₀` along the derivative of `φ`. -/
-  eval₂_eq : ∀ x ∈ s, ∀ v w : TangentSpace I x,
-    σ.eval₂ x v w = form₀ (mvfderiv I φ x v) (mvfderiv I φ x w)
-
-section IsConstPullbackOn
-
-variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {σ : SmoothTwoForm I M}
-  {form₀ : SymplecticForm F} {φ : M → F} {s t : Set M}
-
-/-- `IsConstPullbackOn` unfolded. -/
-theorem isConstPullbackOn_iff : σ.IsConstPullbackOn form₀ φ s ↔ ∀ x ∈ s,
-    ∀ v w : TangentSpace I x, σ.eval₂ x v w = form₀ (mvfderiv I φ x v) (mvfderiv I φ x w) :=
-  ⟨fun h ↦ h.eval₂_eq, fun h ↦ ⟨h⟩⟩
-
-/-- The condition on a set implies it on every subset. -/
-theorem IsConstPullbackOn.mono (h : σ.IsConstPullbackOn form₀ φ s) (hts : t ⊆ s) :
-    σ.IsConstPullbackOn form₀ φ t :=
-  ⟨fun x hx ↦ h.eval₂_eq x (hts hx)⟩
-
-end IsConstPullbackOn
 
 /-- Composing a chart `chart` into `F₁` that pulls `form₁` back to `σ` with a linear
 symplectomorphism `L : (F₁, form₁) ≃ (F₂, form₂)` gives a chart into `F₂` with the same source,

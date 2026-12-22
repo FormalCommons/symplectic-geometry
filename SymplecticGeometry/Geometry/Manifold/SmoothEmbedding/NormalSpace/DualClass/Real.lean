@@ -369,7 +369,7 @@ theorem singularKronecker_realRelDualClass_relClass_of_hasFDerivAt
   -- The inclusion `(B, B ∖ {0}) ⟶ (ℝ², ℝ² ∖ {0})`.
   set ι := TopPair.ofSubsetMap (X := TopCat.of B) (Y := TopCat.of (EuclideanSpace ℝ (Fin 2)))
     (TopCat.ofHom (ContinuousMap.subtypeVal B)) (B := {⟨0, mem_of_mem_nhds hB⟩}ᶜ)
-    (B' := {0}ᶜ) (fun _ hw h ↦ hw (Subtype.ext (Set.mem_singleton_iff.1 h)))
+    (B' := {0}ᶜ) (ContinuousMap.mapsTo_subtypeVal_compl_singleton _ _)
   set y := TopPair.singularCohomologyMap (m.complZeroPairIso.hom ≫
     f.normalSlice hn hdim Φ hΦ.apply_zeroSection x) 2 (f.realRelDualClass hn hdim hf o hr)
   -- By the local-degree lemma, `g` pulls the class back as the normal slice read through `m`.
