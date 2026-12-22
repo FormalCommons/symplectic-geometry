@@ -8,18 +8,21 @@ module
 public import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Image
 
 /-!
-# Composition of semialgebraic functions through `x ↦ Sum.elim x (f x)`
+# The semialgebraic pair `x ↦ Sum.elim (f x) (g (Sum.elim x (f x)))`
 
 Tau Ceti's `TauCeti.IsSemialgebraicOn.comp` composes semialgebraic functions when the
 intermediate coordinate space is finite, since its proof forgets the intermediate coordinates.
-For a composite `x ↦ g (Sum.elim x (f x))`, whose intermediate point keeps the input `x`, this
-file needs no finiteness of the input coordinates.
+This file forgets none: it pairs the values of `f` with those of `g` at `Sum.elim x (f x)`,
+and needs neither finiteness nor projection closure.
 
 * `TauCeti.IsSemialgebraicOn.sumElim_comp_sumElim`: if `f` is semialgebraic on `s` and `g` on `t`,
   with `Sum.elim x (f x) ∈ t` for `x ∈ s`, then `x ↦ Sum.elim (f x) (g (Sum.elim x (f x)))` is
   semialgebraic on `s`. Its graph is the intersection of inverse images of the graphs of `f`
-  and `g`, so no coordinate is eliminated: the statement needs neither finiteness nor projection
-  closure. The proof follows that of `TauCeti.IsSemialgebraicOn.sumElim`.
+  and `g`, so no coordinate is eliminated. The proof follows that of
+  `TauCeti.IsSemialgebraicOn.sumElim`.
+
+When `α` and `υ` are finite and projection closure holds, the composite
+`x ↦ g (Sum.elim x (f x))` itself follows by Tau Ceti's `TauCeti.isSemialgebraicOn_sumElim_iff`.
 
 ## References
 
