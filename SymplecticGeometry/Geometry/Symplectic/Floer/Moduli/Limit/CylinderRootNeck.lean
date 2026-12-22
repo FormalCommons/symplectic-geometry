@@ -83,7 +83,7 @@ The vanishing of the neck energy is the library's
 centres `s'ₖ`, with the outer scales `1` and the ratios `ε'ₖ`, fed with the three bounds above. Its
 data are `σ.cylinderJ φ`, `0` and `σ.cylinderKt φ` at the parameters `rₖ`, uniform over `C × D`
 for a closed ball `D` about `0` whose interior holds `Z`
-(`Floer.JHSimplex.exists_isUniformFloerData_cylinderJ_cylinderKt`), with the open ball for the
+(`exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`), with the open ball for the
 domains; the annuli eventually lie in that ball by the library's
 `Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem`
 (`SymplecticGeometry/Analysis/Complex/EquivRealProd.lean`). These choices follow the proof of the
@@ -258,9 +258,9 @@ theorem eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap
     (fun α _ ↦ (σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (k := 0)
       (hφ.of_le (by simp)) α).continuousOn)
     he.continuousOn he_inj.injOn univ_mem
-    (fun k ↦ (((x (χ (ψ (ψ' k)))).contMDiff_cylinderMap_comp_add (i (χ (ψ (ψ' k))))
+    (.of_forall fun k ↦ (((x (χ (ψ (ψ' k)))).contMDiff_cylinderMap_comp_add (i (χ (ψ (ψ' k))))
       (c (χ (ψ (ψ' k))))).mdifferentiable (by simp)).mdifferentiableOn)
-    (fun _ ↦ mapsTo_univ _ _) (mapsTo_univ _ _)
+    (.of_forall fun _ ↦ mapsTo_univ _ _) (mapsTo_univ _ _)
   simpa only [comp_apply, hKt, zero_add, one_smul, one_mul, mul_zero] using this
 
 /-- **Bubble trees with small neck energy, and the neck at their roots, for shifted cylinders.**
@@ -390,12 +390,8 @@ theorem exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_cylind
             (equivRealProdCLM w) < η' := by
   -- A parametrization of the simplex, parameters of the shifted cylinders in a compact set `C`,
   -- and data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
-  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
-  replace hφ : ContDiffOn ℝ 2 (fun r ↦ (φ r : Fin n → ℝ)) U := hφ.of_le (by simp)
-  choose r hrC hr' hKt using fun k ↦ (x k).exists_mem_cylinderKt_eq hφC (i k) (c k)
-  obtain ⟨S, hS⟩ := Z.finite_toSet.isBounded.subset_ball (0 : ℝ × ℝ)
-  obtain ⟨c', B, hFU⟩ := σ.exists_isUniformFloerData_cylinderJ_cylinderKt hU hφ he
-  have hF := hFU.mono hCU (subset_univ (closedBall (0 : ℝ × ℝ) S))
+  obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', hKt, hS, hF⟩ :=
+    exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall (x := x) he i c Z
   obtain ⟨δ₀, hδ₀, hneck⟩ :=
     σ.isNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_floer_nested_parametric
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
