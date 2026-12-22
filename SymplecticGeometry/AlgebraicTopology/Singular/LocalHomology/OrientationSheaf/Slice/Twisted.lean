@@ -544,7 +544,6 @@ theorem stalkFunctor_map_sliceRestrictPullbackIso_hom (y : h.interiorSliceSource
   refine (Iso.inv_comp_eq _).1 ((Iso.eq_inv_comp _).2 ?_)
   refine (stalkPullbackIso_hom_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map_of_comp_eq_assoc
     h.interiorInclusion _ (inclusion'_comp_interiorInclusion h he) _ y _).trans ?_
-  refine (Category.assoc _ _ _).trans ?_
   refine (eqToHom_comp_iff (C := ModuleCat.{w} k) _ _ _).2 ?_
   refine (stalkPullbackIso_ofHom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_trans_assoc
     (zeroSectionInteriorSlice h he) (productChartInteriorSlice h he) _ _ _ y _).trans ?_

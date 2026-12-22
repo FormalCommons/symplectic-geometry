@@ -1360,8 +1360,9 @@ theorem orientationRelBoundarySheafRestrictIso_hom_app_kRestrict
   rw [orientationRelBoundarySheafRestrictIso_def, Iso.trans_hom]
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Functor.mapIso_hom,
     eqToIso.hom] at h ⊢
-  erw [IsOpen.sheafRestrictPushforwardIso_hom_hom_app, TopCat.KPresheaf.toPresheaf_map_kRestrict,
-    eqToHom_refl, CategoryTheory.Functor.map_id] at h
+  rw [IsOpen.sheafRestrictPushforwardIso_hom_hom_app] at h
+  simp only [eqToHom_trans_assoc] at h
+  erw [TopCat.KPresheaf.toPresheaf_map_kRestrict, eqToHom_refl, CategoryTheory.Functor.map_id] at h
   simp only [ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app] at h
   erw [Category.id_comp] at h
   exact h

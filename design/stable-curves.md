@@ -285,10 +285,9 @@ All files are under `SymplecticGeometry/AlgebraicGeometry/Curves/StableCurve/`.
 
 ### `Smoothing.lean`
 
-- `TreeCurve.crossRatios_mem_moduliSet`: the cross ratios of a stable
-  tree are a limit of configurations. The configurations place the
-  components of the tree at scales that tend to zero around the nodes,
-  following McDuff–Salamon. Defines `TreeCurve.toModuli`.
+- `TreeCurve.toModuli`, from `TreeCurve.crossRatios_mem_moduliSet` of
+  `Smooth/Plumbing.lean` (decision 9): the cross ratios of a stable tree
+  are a limit of configurations.
 
 ### `Reconstruction.lean`
 
@@ -411,9 +410,8 @@ are rational in them.
    `C` with independent parameters: the stratum coordinates move the
    special points of each component, and each node `e` with `t_e ≠ 0` is
    smoothed by the identification `z_e w_e = t_e` of discs around its two
-   flag points, while a node with `t_e = 0` stays. This extends
-   `Smoothing.lean`, which smooths every node with a nonzero parameter
-   of its own, all tending to `0` for a limit argument. The cross
+   flag points, while a node with `t_e = 0` stays. At `(0, 0)` it
+   gives `TreeCurve.crossRatios_mem_moduliSet`. The cross
    ratios of the plumbed curve are rational functions of the parameters
    near `0`, with the values that
    `TreeCurve.crossRatios` gives at `t_e = 0`; this formula gives both
