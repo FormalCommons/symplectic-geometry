@@ -159,8 +159,7 @@ theorem IsBubbleLevel.eq_integral_add_sum_of_tendsto
     m = (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y) + ∑ z ∈ Z, m' z := by
   set L := (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y) + ∑ z ∈ Z, m' z
   set f := fun n ↦ ω.floerEnergyDensity (Ks n) (Kt n) (u n)
-  have hκ : ∀ᶠ n in atTop, 0 < ε n * ε' n := by
-    filter_upwards [hε, h.tendsto_scale self_mem_nhdsWithin] with n h₁ h₂ using mul_pos h₁ h₂
+  have hκ := h.eventually_mul_pos hε
   -- The squares of the level eventually lie in a concentration square, where the energy
   -- densities are integrable.
   obtain ⟨r₀, hr₀loc, hr₀ : 0 < r₀⟩ := (hloc.and self_mem_nhdsWithin).exists
