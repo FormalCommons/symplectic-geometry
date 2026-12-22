@@ -33,6 +33,10 @@ An element of `(ihom M).obj N` and a morphism `M ⟶ N` are the same term with t
 lemma stated for one does not match the other, so each `@[simp]` lemma has a primed form for an
 element typed as a morphism.
 
+The lemmas for `ihomCurry` and `ihomUncurry` still apply linear maps to elements of `M`, `N` and
+`M ⊗ N`, so `simp` does not use them on `ModuleCat.of` objects; Mathlib's own lemmas on elements
+of tensor products, such as `ModuleCat.MonoidalCategory.tensorHom_tmul`, behave the same way.
+
 It needs only Mathlib's closed monoidal structure on `ModuleCat R`, and not the filtered colimits
 of `SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed`.
 
