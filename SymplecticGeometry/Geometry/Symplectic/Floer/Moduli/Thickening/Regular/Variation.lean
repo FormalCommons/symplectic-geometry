@@ -31,9 +31,10 @@ A variation (`Floer.ThickenedTrajectory.Variation x`) is a family, indexed by `�
 all equal to those of `x` at `τ = 0`, such that on each cylinder the variation of `u` at `τ = 0`
 (`Floer.ThickenedTrajectory.Variation.cylinderVariation`, Tau Ceti's
 `TauCeti.familyVariationField`) tends to the zero section of the tangent bundle of `M` at both
-ends of the cylinder. Since `M` is compact, this asks for no metric. Pardon's variations lie in
-Sobolev spaces with an exponential weight at the ends; the library asks instead for smooth
-variations that decay, as `ERRATA.md` records.
+ends of the cylinder. The condition uses only the topology of the tangent bundle, whose zero
+section is compact as `M` is, and no metric. Pardon's variations lie in Sobolev spaces with an
+exponential weight at the ends; the library asks instead for smooth variations that decay, as
+`ERRATA.md` records.
 
 ## Main definitions and results
 
