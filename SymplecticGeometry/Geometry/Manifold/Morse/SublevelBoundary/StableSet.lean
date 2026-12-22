@@ -173,7 +173,7 @@ theorem stableSet_inter_sublevel_subset_stableDisc :
   by_cases hTv : Real.exp T * ‖D.chart q.val z‖ < √(2 * D.ε)
   · -- The backward orbit stays in the ball up to time `T`, and ends at `y`.
     obtain ⟨hsrc, heq, hν⟩ := D.flow_neg_mem_source_and_negativeCoord_eq_zero q hX hzs h0 h1 hTv.le
-    rw [hback, sub_self, Flow.map_zero_apply] at hsrc heq hν
+    rw [Flow.map_neg_apply_map] at hsrc heq hν
     rw [← D.stableDiscNeighborhood_inter_preimage_zero q]
     refine ⟨(D.mem_stableDiscNeighborhood_iff q).2 ⟨hsrc, hyε, ?_⟩, hν⟩
     rwa [heq, mem_ball_zero_iff, norm_smul_of_nonneg (Real.exp_pos _).le]
