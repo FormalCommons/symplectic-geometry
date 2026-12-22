@@ -102,6 +102,7 @@ def extraMarks : Finset (Σ i, x.curve.X i) :=
 
 /-- A point lies in the extra marks of `x` exactly when it is the `k`-th extra mark of some datum
 `α`. -/
+@[simp]
 theorem mem_extraMarks_iff (z : Σ i, x.curve.X i) :
     z ∈ x.extraMarks ↔ ∃ (α : A) (k : Fin α.val.r), (x.marking α).point (.inr k) = z := by
   classical
@@ -126,6 +127,7 @@ def markVelocity (α : A) : (∀ z : x.extraMarks, TangentSpace I (x.u z)) →�
     LinearMap.proj (R := ℝ) (φ := fun z : x.extraMarks ↦ TangentSpace I (x.u z))
       ⟨_, x.marking_point_inr_mem_extraMarks α ((x.φ α).perm.symm j)⟩
 
+@[simp]
 theorem markVelocity_apply (α : A) (vs : ∀ z : x.extraMarks, TangentSpace I (x.u z))
     (j : Fin α.val.r) :
     x.markVelocity α vs j = x.markDirectionL α ((x.φ α).perm.symm j)
@@ -146,6 +148,7 @@ def splittingTerm (z : Σ i, x.curve.X i) :
     ∑ α : A, ((x.markTermIn w α z (x.u z)).flip (x.e α)) ∘ₗ x.markVelocity α ∘ₗ
       LinearMap.fst ℝ _ _
 
+@[simp]
 theorem splittingTerm_apply (z : Σ i, x.curve.X i)
     (q : (∀ z : x.extraMarks, TangentSpace I (x.u z)) × ((α : A) → α.val.E)) :
     x.splittingTerm w z q = x.frozenPerturbation.toFun x.u z q.2 +
@@ -333,7 +336,9 @@ finite automorphism group, and let `𝒜 i` be finite bundle atlases of the comp
 Sobolev realization (`LinearizationSplitting.sobolevL`) of `ThickenedMap.linearizationSplitting`,
 from the pairs of Sobolev sections of order `k + 1` that agree at the nodes and parameter
 directions to the Sobolev `(0,1)`-forms of order `k`, is onto. For `k = 0` this is the `W^{1,p}`
-condition, `p > 2`, of [Pardon2016], Definition 9.2.5. -/
+condition, `p > 2`, of [Pardon2016], Definition 9.2.5, except that the linearized
+term is `regPerturbation x w`, which has the derivative of Pardon's term with moving marks along
+smooth families (`ThickenedMap.sectionDeriv_movingPullback_eq`). -/
 theorem mk_mem_regLocus_iff_surjective_sobolevL [SigmaCompactSpace M] (x : ThickenedMap Jfam β A)
     (hx : Finite (CategoryTheory.Aut x))
     (𝒜 : ∀ i, FiniteBundleAtlas ℂ (x.curve.X i) G
