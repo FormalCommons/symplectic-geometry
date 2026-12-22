@@ -31,7 +31,7 @@ as linear maps `R → N`, that is, elements of `N`. More generally, a linear equ
   `m ↦ e⁻¹ (m ⊗ n)`.
 * `Module.Invertible.apply_linearMapEquivOfEquivTensor`: a linear map `f : M → P` satisfies
   `e (f m) = m ⊗ n` for the element `n` that corresponds to it.
-* `Module.Invertible.linearMapEquivOfEquivTensor_trans_assoc`: through a decomposition
+* `Module.Invertible.linearMapEquivOfEquivTensor_congr_assoc_apply`: through a decomposition
   `P ≃ M₁ ⊗ Q`, `Q ≃ M₂ ⊗ N`, the element attached to a linear map `f : M → P`, with
   `c : M₁ ⊗ M₂ ≃ M`, is obtained by currying `f ∘ c`, first in `M₁`, then in `M₂`.
 
@@ -76,7 +76,7 @@ and `M₂` invertible, and let `c : M₁ ⊗ M₂ ≃ M` with `M` invertible. Th
 `P ≃ M₁ ⊗ (M₂ ⊗ N) ≃ (M₁ ⊗ M₂) ⊗ N ≃ M ⊗ N`, a linear map `f : M → P` corresponds to the element
 that `e₂` attaches to the map `M₂ → Q` sending `m₂` to the element that `e₁` attaches to
 `m₁ ↦ f (c (m₁ ⊗ m₂))`: the curried form of `f ∘ c`, first in `M₁`, then in `M₂`. -/
-theorem linearMapEquivOfEquivTensor_trans_assoc {M₁ M₂ Q : Type*} [AddCommMonoid M₁]
+theorem linearMapEquivOfEquivTensor_congr_assoc_apply {M₁ M₂ Q : Type*} [AddCommMonoid M₁]
     [AddCommMonoid M₂] [AddCommMonoid Q] [Module R M₁] [Module R M₂] [Module R Q]
     [Module.Invertible R M₁] [Module.Invertible R M₂] (e₁ : P ≃ₗ[R] M₁ ⊗[R] Q)
     (e₂ : Q ≃ₗ[R] M₂ ⊗[R] N) (c : M₁ ⊗[R] M₂ ≃ₗ[R] M) (f : M →ₗ[R] P) :
@@ -89,14 +89,7 @@ theorem linearMapEquivOfEquivTensor_trans_assoc {M₁ M₂ Q : Type*} [AddCommMo
   refine (LinearMap.ext fun m ↦ ?_).symm
   obtain ⟨t, rfl⟩ := c.surjective m
   induction t using TensorProduct.inductionOn with
-  | tmul m₁ m₂ =>
-    rw [linearMapEquivOfEquivTensor_symm_apply]
-    simp only [LinearEquiv.trans_symm, LinearEquiv.trans_apply, TensorProduct.congr_symm_tmul,
-      LinearEquiv.refl_symm, LinearEquiv.refl_apply, LinearEquiv.symm_apply_apply,
-      LinearEquiv.symm_symm, TensorProduct.assoc_tmul]
-    rw [← linearMapEquivOfEquivTensor_symm_apply e₂, LinearEquiv.symm_apply_apply,
-      ← linearMapEquivOfEquivTensor_symm_apply e₁]
-    simp
+  | tmul m₁ m₂ => simp [← apply_linearMapEquivOfEquivTensor]
   | add t₁ t₂ h₁ h₂ => simp only [map_add, h₁, h₂]
 
 /-- An invertible module over a commutative ring is finitely presented, being finitely generated
