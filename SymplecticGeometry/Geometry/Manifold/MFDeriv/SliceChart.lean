@@ -43,9 +43,9 @@ A map `g : X → M` is the case of a family over a one-point parameter space.
   continuous at `(p₀, z₀)` if and only if its reading in the extended chart at `z₀` is.
 * `SymplecticGeometry.eventually_hasFDerivAt_extChartAt_slice`: the derivatives of the slices of a
   family read in charts.
-* `SymplecticGeometry.continuousAt_inTangentCoordinates_slice_of_continuousAt_fderiv`: conversely,
-  continuity of the derivatives of the slices read in charts gives that of the differentials in
-  tangent coordinates.
+* `SymplecticGeometry.continuousAt_inTangentCoordinates_slice_of_continuousAt_fderiv`: continuity of
+  the derivatives of the slices read in charts gives that of the differentials in tangent
+  coordinates.
 * `SymplecticGeometry.eventually_continuousAt_extChartAt_slice`: continuity of the family read in
   charts in the parameter.
 
