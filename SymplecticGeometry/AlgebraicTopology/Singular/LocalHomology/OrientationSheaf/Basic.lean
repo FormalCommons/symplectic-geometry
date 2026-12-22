@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.KSheaf
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.KSheaf
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelBoundaryKSheaf
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Equivalence
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Restrict
 public import TauCeti.Geometry.Manifold.Boundary.Interior
 public import TauCeti.Topology.Sheaves.KSheaf.Equivalence
@@ -1203,7 +1204,8 @@ theorem orientationSheafInteriorRestrictIsoOf_def
 /-- On sections over an open `V` of the interior `M°`: send a section of the restriction of the
 sheaf of `F` over `V` by `orientationSheafInteriorRestrictIsoOf`, read the result, through
 `orientationSheaf_def` and `IsOpen.sheafRestrictPushforwardIso`, as a section of the sheaf of
-the orientation K-sheaf of `M°`, and take its component on a compact `L ⊆ V`. The result is the
+the orientation K-sheaf of `M°`, that is, by `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`, of the
+presheaf of that K-sheaf, and take its component on a compact `L ⊆ V`. The result is the
 component of the given section on `L`, seen as a compact subset of `M`, followed by `φ` at `L`. -/
 theorem orientationSheafInteriorRestrictIsoOf_hom_app_kRestrict
     (F : TopCat.KSheaf (ModuleCat.{w} k) (TopCat.of M))
@@ -1223,6 +1225,8 @@ theorem orientationSheafInteriorRestrictIsoOf_hom_app_kRestrict
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
             (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E))).hom.hom.app
           (Opposite.op V) ≫
+        eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E) V) ≫
         (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E).obj.kRestrict V L hL =
       F.obj.kRestrict
           (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)
@@ -1250,7 +1254,11 @@ theorem orientationSheafInteriorRestrictIsoOf_hom_app_kRestrict
   -- the components of the composites of sheaf morphisms are taken apart by definition, as `simp`
   -- cannot split them for the same reason
   have h := congrArg (fun ψ ↦ ψ.hom.app (Opposite.op V) ≫
+      eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E) V) ≫
       (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E).obj.kRestrict V L hL) key
+  -- the `eqToHom` of `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj` is the identity by definition,
+  -- and the lemma below is stated without it
   exact h.trans
     (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict U V L hL
       φ.hom)
