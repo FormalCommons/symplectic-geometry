@@ -134,7 +134,7 @@ theorem exists_lipschitzOnWith_comp_symm {F : Type*} [NormedAddCommGroup F] [Nor
   simp_rw [read_def] at hh ⊢
   -- `h ∘ B.q.symm` is Lipschitz near `B.addL x₀`, and `B.addL` is Lipschitz.
   obtain ⟨K, t, ht, hK⟩ := hh.exists_lipschitzOnWith_comp_symm
-    (IsManifold.maximalAtlas_subset_of_le one_le_two B.mem_maximalAtlas) hx₀
+    B.mem_maximalAtlas_one hx₀
   obtain ⟨r, hr, hrt⟩ := Metric.mem_nhds_iff.1
     (B.addL.continuous.continuousAt.preimage_mem_nhds ht)
   exact ⟨K * ‖B.addL‖₊, r / 2, half_pos hr, hK.comp B.addL.lipschitzWith.lipschitzOnWith
