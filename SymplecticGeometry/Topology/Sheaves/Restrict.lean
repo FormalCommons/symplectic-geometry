@@ -1099,7 +1099,6 @@ sections of `F` over that image are those of `F|_s` over `ι⁻¹(W)` by
 `TopCat.Sheaf.pushforward_obj_obj_obj`; the two `eqToHom`s make both sides have the same type
 without unfolding `Opens.sheafRestrict` or the pushforward, so that composites with the unit
 reassociate after a rewrite. -/
-@[simp]
 lemma sheafRestrictPushforwardAdjunction_unit_app_hom_app (F : X.Sheaf A) (W : Opens X) :
     ((hs.sheafRestrictPushforwardAdjunction A).unit.app F).hom.app (op W) =
       F.obj.map (homOfLE (hs.functor_obj_map_obj_subtypeVal_le W)).op ≫
@@ -1137,11 +1136,7 @@ lemma sheafRestrictPushforwardAdjunction_homEquiv_apply_hom_app (F : X.Sheaf A)
   rw [Adjunction.homEquiv_unit, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
     sheafRestrictPushforwardAdjunction_unit_app_hom_app, TopCat.Sheaf.pushforward_map,
     TopCat.Presheaf.pushforward_map_app']
-  -- `exact` rather than `simp only [Category.assoc]`: the component of the pushforward of `α` is
-  -- typed with the pushforward of the underlying presheaf, which agrees with the sections of
-  -- `ι_* G` only by unfolding; the last `eqToHom` of each side is an identity by definition
-  exact (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans
-    (congrArg (_ ≫ ·) ((Category.id_comp _).trans (Category.comp_id _).symm))))
+  simp
 
 /-- The counit of `IsOpen.sheafRestrictPushforwardAdjunction` is an isomorphism, so the
 pushforward of sheaves along `ContinuousMap.subtypeVal s` is fully faithful. -/
