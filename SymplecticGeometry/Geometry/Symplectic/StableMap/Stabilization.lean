@@ -8,14 +8,17 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.ChartSphereDivisor
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Sobolev.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Extension
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.Basic
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTerm.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.PullbackFiber
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.ZeroOne.Sections
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.RiemannSurface
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Sobolev.Regularity
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.FrozenTerm
 
 /-!
 # Stabilizing divisors for stable maps
@@ -104,6 +107,16 @@ this one, the frozen perturbation term at that vector is the form that `η k` ex
 This is the form that the regularity of the thickened map of a stable map asks of its obstruction
 space: each cokernel form is reached by the perturbation term at some vector.
 
+The map of a stable map is pseudoholomorphic, and at that map the perturbation term of the
+regular locus of its thickened map (`SymplecticGeometry.StableMap.ThickenedMap.ofStableMap`) is
+the frozen term. If the data of the thickened map contain the datum spanned by extensions of a
+finite set of forms that spans a cokernel for the zero perturbation, then its map and its vectors
+are a regular point of that term
+(`SymplecticGeometry.StableMap.ThickenedMap.isRegularAt_regPerturbation_ofStableMap`), by
+`SymplecticGeometry.StableMap.LinearizationSplitting.isRegularAt_of_codisjoint`. The range of the
+Sobolev realization for the zero perturbation does not depend on the parameter space, so the
+spanning set is chosen before the datum is built.
+
 ## Main results
 
 * `SymplecticGeometry.StableMap.exists_divisor_isTransverse_of_injective_mfderiv`: near a point
@@ -128,6 +141,9 @@ space: each cokernel form is reached by the perturbation term at some vector.
   finite family of perturbation forms of a chart, with obstruction space `ℝ^κ ⊗ ℝ[Γ]`.
 * `SymplecticGeometry.StableMap.ThickenedMap.frozenPerturbation_toFun_single_ofPerturbationForms`:
   the frozen perturbation term of a thickened map over that datum reaches each of the forms.
+* `SymplecticGeometry.StableMap.ThickenedMap.isRegularAt_regPerturbation_ofStableMap`: the
+  thickened map of a stable map over data that contain such a datum, built from forms that span a
+  cokernel, is a regular point of the perturbation term of the regular locus.
 
 ## References
 
@@ -140,7 +156,7 @@ public section
 noncomputable section
 
 open Set Filter Metric Module TauCeti TauCeti.NodalGluing
-open scoped Manifold ContDiff Topology
+open scoped Manifold ContDiff Topology ENNReal
 
 namespace SymplecticGeometry
 
@@ -608,6 +624,83 @@ theorem frozenPerturbation_toFun_single_ofPerturbationForms [FiniteDimensional �
     LinearMap.coe_toContinuousLinearMap']
   exact c.complexAntilinearPart_pullback_eq_fiberEquiv hu (Jfam x.p) (η k).val
     (x.φ ⟨_, hα⟩) (σ k) (hη k i y) v
+
+/-- **Regularity of the thickened map of a stable map over a datum whose forms span a
+cokernel.** On a σ-compact Hausdorff boundaryless manifold `M` modelled on a finite-dimensional
+space, let `x` be a stable map and `2 < p`. Let `s` be a finite set of families of smooth
+`(0,1)`-forms on the components, with values in `(x.u|_{X i})^*(TM, J_p)`, whose Sobolev forms
+span, together with the range of the Sobolev realization `W^{1,p} → L^p` of the splitting
+`ofDelbarEqZero` at `x.u` of the zero perturbation over some finite-dimensional parameter space
+`E₀`, all Sobolev `(0,1)`-forms of order `0`, as
+`SymplecticGeometry.StableMap.LinearizationSplitting.exists_finite_span_cokernel` provides. Let
+the finite set `A` of data contain the datum spanned by a family `η` of perturbation forms of a
+chart indexed by `s` (`StableMap.Datum.ofPerturbationForms`), and let the pullback of `η σ` along
+the isomorphism `φ` of that datum be the reading of `σ` in `TM` through `fiberEquiv`, as
+`CurveChart.pullback_zeroOneFormExtension` provides. Then for every family `w` of unfoldings at
+the points `b α`, the map and the vanishing vectors of the thickened map of `x` over `A`
+(`ThickenedMap.ofStableMap`) are a regular point of its perturbation term of the regular locus
+(`ThickenedMap.regPerturbation`).
+
+At the map of `x` that perturbation term is the frozen term, which reaches each form of `s` at a
+basis vector of the datum
+(`ThickenedMap.frozenPerturbation_toFun_single_ofPerturbationForms`); the rest is
+`SymplecticGeometry.StableMap.LinearizationSplitting.isRegularAt_of_codisjoint`. This is the
+surjectivity of the linearization in Pardon's proof of Lemma 9.2.9, which works with `W^{1,p}`,
+`p > 2`, the case of order `0` here. -/
+theorem isRegularAt_regPerturbation_ofStableMap [FiniteDimensional ℝ F] [T2Space M]
+    [I.Boundaryless] [SigmaCompactSpace M] [Fact (finrank ℝ F = 2 * finrank ℂ G)]
+    (x : StableMap Jfam g n β)
+    (Atl : ∀ i, FiniteBundleAtlas ℂ (x.curve.X i) G
+      ((Jfam x.p).pullbackComplexStructure (componentMap x.contMDiff i)).Fiber)
+    {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : 2 < p) {E₀ : Type*} [NormedAddCommGroup E₀]
+    [NormedSpace ℝ E₀] [FiniteDimensional ℝ E₀]
+    (s : Finset (∀ i, smoothZeroOneSections G
+      ((Jfam x.p).pullbackComplexStructure (componentMap x.contMDiff i)).Fiber))
+    (hs : Codisjoint ((LinearizationSplitting.ofDelbarEqZero G (d := x.curve.data)
+        x.isPrestableMap.delbar_eq_zero fun i ↦
+          Perturbation.contMDiff_zero_toFun_comp (J := Jfam x.p) (E := E₀)
+            (x.contMDiff i)).sobolevL Atl p 0 (by simpa using hp)).range
+      (Submodule.span ℝ ((fun σ i ↦ smoothZeroOneSectionsToSobolev (Atl i) p (σ i)) ''
+        (s : Set (∀ i, smoothZeroOneSections G
+          ((Jfam x.p).pullbackComplexStructure (componentMap x.contMDiff i)).Fiber)))))
+    (D : Divisor I M) (h : 2 < 2 * g + n + r) (c : CurveChart g n r)
+    (η : s → c.perturbationForms I M) (hT : ∀ α : A, IsTransverse x.curve.marking x.u α.val.divisor)
+    (m' : ∀ α : A, Marking x.curve.data (Fin n ⊕ Fin α.val.r))
+    (hm₁ : ∀ α i, (m' α).point (.inl i) = x.curve.marking.point (.inl i))
+    (hm₂ : ∀ α, Set.range (fun k ↦ (m' α).point (.inr k)) = transversePoints x.u α.val.divisor)
+    (b : ∀ α : A, α.val.chart.B)
+    (φ : ∀ α : A, AuxiliaryIso 𝓘(ℂ) ∞ (m' α) (α.val.chart.fibre (b α)).marking)
+    (hα : Datum.ofPerturbationForms D h c η ∈ A)
+    (hη : ∀ σ : s, ∀ i y v, c.pullback (η σ).val (φ ⟨_, hα⟩) x.u ⟨i, y⟩ v =
+      ((Jfam x.p).pullbackComplexStructure (componentMap x.contMDiff i)).fiberEquiv y
+        ((σ.val i).val y v))
+    (w : ∀ α : A, α.val.chart.Unfolding (b α)) :
+    IsRegularAt (ofStableMap x A hT m' hm₁ hm₂ b φ).curve.data
+      ((ofStableMap x A hT m' hm₁ hm₂ b φ).regPerturbation w)
+      (ofStableMap x A hT m' hm₁ hm₂ b φ).u (ofStableMap x A hT m' hm₁ hm₂ b φ).e := by
+  classical
+  set x' := ofStableMap x A hT m' hm₁ hm₂ b φ
+  -- `x'.u` is `x.u` by definition.
+  have hu : (x'.regPerturbation w).toFun x.u = x'.frozenPerturbation.toFun x.u :=
+    x'.regPerturbation_toFun_u w
+  -- At `x.u` the perturbation term is the frozen term, smooth on each component.
+  have hreg (i : x.curve.ι) (e : (α : A) → α.val.E) :
+      ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (x.curve.X i) ↦
+        (⟨x.u ⟨i, v.proj⟩, (x'.regPerturbation w).toFun x.u ⟨i, v.proj⟩ e v.snd⟩ :
+          TangentBundle I M) := by
+    rw [hu]
+    exact x'.contMDiff_frozenPerturbation_toFun_comp w (x.contMDiff i) e
+  have hx : x'.e = 0 := funext (ofStableMap_e x A hT m' hm₁ hm₂ b φ)
+  rw [hx]
+  refine LinearizationSplitting.isRegularAt_of_codisjoint (d := x.curve.data) Atl p
+    x.isPrestableMap.delbar_eq_zero hreg x.apply_fstPoint hp s hs fun σ hσ ↦ ?_
+  -- The form `σ` is reached at the `σ`-th basis vector at the identity of the group of the datum.
+  refine ⟨Pi.single (M := fun a : A ↦ a.val.E) ⟨_, hα⟩ (Pi.single 1 (Pi.single ⟨σ, hσ⟩ 1)),
+    fun i y v ↦ ?_⟩
+  exact (x'.frozenPerturbation_toFun_single_ofPerturbationForms D h c η hα x.contMDiff
+    (fun σ ↦ σ.val) hη ⟨σ, hσ⟩ i y v).symm.trans
+    (DFunLike.congr_fun
+      (DFunLike.congr_fun (congrFun (x'.regPerturbation_toFun_u w) ⟨i, y⟩) _) v).symm
 
 end ThickenedMap
 
