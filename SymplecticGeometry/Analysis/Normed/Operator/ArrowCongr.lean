@@ -14,7 +14,7 @@ import TauCeti.Analysis.Normed.Operator.Spectrum
 
 For continuous linear equivalences `e₁ : E ≃L[𝕜] F` and `e₂ : E' ≃L[𝕜] F'`, Mathlib's
 `ContinuousLinearEquiv.arrowCongr e₁ e₂` sends `X : E →L[𝕜] E'` to `e₂ ∘ X ∘ e₁⁻¹`. This file
-bounds its operator norm.
+bounds its operator norm, and the operator norm of each of its values.
 
 It also shows that conjugating a field of endomorphisms `J : E → (E →L[𝕜] E)` by equivalences
 close to the identity, and evaluating it at points close to a compact set `K`, stays inside a
@@ -25,6 +25,8 @@ the uniformity over `K` comes from Mathlib's `IsCompact.eventually_forall_of_for
 
 ## Main results
 
+* `ContinuousLinearEquiv.norm_arrowCongr_apply_le`: the operator norm of `e₂ ∘ X ∘ e₁⁻¹` is at
+  most `‖e₂‖ * ‖X‖ * ‖e₁⁻¹‖`.
 * `ContinuousLinearEquiv.norm_arrowCongr_le`: the operator norm of `e₁.arrowCongr e₂` is at most
   `‖e₂‖ * ‖e₁⁻¹‖`.
 * `IsCompact.exists_pos_forall_symm_comp_comp_mem`: the uniform margin for `A⁻¹ ∘ J z ∘ A`.
@@ -38,18 +40,31 @@ variable {𝕜 E F E' F' : Type*} [NontriviallyNormedField 𝕜]
   [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
   [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
 
+/-- The conjugate `e₂ ∘ X ∘ e₁⁻¹` of a continuous linear map `X` has operator norm at most
+`‖e₂‖ * ‖X‖ * ‖e₁⁻¹‖`. -/
+theorem norm_arrowCongr_apply_le (e₁ : E ≃L[𝕜] F) (e₂ : E' ≃L[𝕜] F') (X : E →L[𝕜] E') :
+    ‖e₁.arrowCongr e₂ X‖ ≤ ‖(e₂ : E' →L[𝕜] F')‖ * ‖X‖ * ‖(e₁.symm : F →L[𝕜] E)‖ := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun w ↦ ?_
+  rw [arrowCongr_apply]
+  calc ‖e₂ (X (e₁.symm w))‖ ≤ ‖(e₂ : E' →L[𝕜] F')‖ * (‖X‖ * (‖(e₁.symm : F →L[𝕜] E)‖ * ‖w‖)) :=
+        (e₂ : E' →L[𝕜] F').le_opNorm_of_le
+          (X.le_opNorm_of_le ((e₁.symm : F →L[𝕜] E).le_opNorm w))
+    _ = ‖(e₂ : E' →L[𝕜] F')‖ * ‖X‖ * ‖(e₁.symm : F →L[𝕜] E)‖ * ‖w‖ := by ring
+
+/-- The conjugate `e₂ ∘ X ∘ e₁⁻¹` of a continuous linear map `X` has operator norm at most
+`‖e₂‖₊ * ‖X‖₊ * ‖e₁⁻¹‖₊`. -/
+theorem nnnorm_arrowCongr_apply_le (e₁ : E ≃L[𝕜] F) (e₂ : E' ≃L[𝕜] F') (X : E →L[𝕜] E') :
+    ‖e₁.arrowCongr e₂ X‖₊ ≤ ‖(e₂ : E' →L[𝕜] F')‖₊ * ‖X‖₊ * ‖(e₁.symm : F →L[𝕜] E)‖₊ :=
+  norm_arrowCongr_apply_le e₁ e₂ X
+
 /-- The map `X ↦ e₂ ∘ X ∘ e₁⁻¹` between spaces of continuous linear maps has operator norm at most
 `‖e₂‖ * ‖e₁⁻¹‖`. -/
 theorem norm_arrowCongr_le (e₁ : E ≃L[𝕜] F) (e₂ : E' ≃L[𝕜] F') :
     ‖((e₁.arrowCongr e₂ : (E →L[𝕜] E') ≃L[𝕜] (F →L[𝕜] F')) : (E →L[𝕜] E') →L[𝕜] (F →L[𝕜] F'))‖ ≤
       ‖(e₂ : E' →L[𝕜] F')‖ * ‖(e₁.symm : F →L[𝕜] E)‖ := by
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun X ↦ ?_
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun w ↦ ?_
-  rw [ContinuousLinearEquiv.coe_coe, arrowCongr_apply]
-  calc ‖e₂ (X (e₁.symm w))‖ ≤ ‖(e₂ : E' →L[𝕜] F')‖ * (‖X‖ * (‖(e₁.symm : F →L[𝕜] E)‖ * ‖w‖)) :=
-        (e₂ : E' →L[𝕜] F').le_opNorm_of_le
-          (X.le_opNorm_of_le ((e₁.symm : F →L[𝕜] E).le_opNorm w))
-    _ = ‖(e₂ : E' →L[𝕜] F')‖ * ‖(e₁.symm : F →L[𝕜] E)‖ * ‖X‖ * ‖w‖ := by ring
+  rw [ContinuousLinearEquiv.coe_coe]
+  exact (norm_arrowCongr_apply_le e₁ e₂ X).trans_eq (by ring)
 
 end ContinuousLinearEquiv
 

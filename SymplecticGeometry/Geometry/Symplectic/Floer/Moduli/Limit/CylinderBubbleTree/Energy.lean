@@ -72,7 +72,7 @@ library's
 public section
 
 open Filter Function MeasureTheory Metric Set Topology TauCeti
-open scoped Manifold TauCeti.ComplexManifold
+open scoped Manifold
 
 namespace SymplecticGeometry.Floer.Trajectory
 
@@ -106,8 +106,10 @@ Moreover:
 
 * the masses of the bubbling points of each level lie between `η` and its mass minus `η`, and its
   mass is the area of its map plus the masses of its bubbling points;
-* each level whose map is constant has at least two bubbling points;
-* the energy of the sphere of each level is the area of its map.
+* each level whose map is constant has at least two bubbling points.
+
+The energy of the sphere of each level is the area of its map: this is
+`TauCeti.SmoothTwoForm.BubbleTreeSpheres.energy_sphere`.
 
 None of the soft-rescaling hypotheses of Tau Ceti's neck theorem
 `IsNondegenerate.exists_pos_forall_eventually_setIntegral_annulus_lt_of_floer_nested`
@@ -147,13 +149,7 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_su
         (∀ j, ∀ w ∈ T.Z j, η ≤ T.m' j w ∧ T.m' j w + η ≤ T.mass j) ∧
         (∀ j, T.mass j = (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (T.v j) y) +
           ∑ w ∈ T.Z j, T.m' j w) ∧
-        (∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card) ∧
-        ∀ j, ω.energy (σ.J (ℓ.curve z.1))
-            (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-            ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-              (finCongr ((finrank_real_of_complex ℂ).symm.trans
-                Complex.finrank_real_complex))) (T.sphere j) =
-          ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (T.v j) y := by
+        ∀ j, (∀ y y', T.v j y = T.v j y') → 2 ≤ (T.Z j).card := by
   -- A parametrization of the simplex, parameters of the shifted cylinders in a compact set `C`,
   -- and data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
   obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', hKt, hS, hF⟩ :=
@@ -195,7 +191,7 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_su
       ∀ j, (∀ y y', L.v j y = L.v j y') → 2 ≤ (L.Z j).card by
     obtain ⟨L, hgap, hid, hsum, hghost⟩ := hlev
     obtain ⟨T, rfl⟩ := L.exists_bubbleTreeSpheres hsum
-    exact ⟨T, hgap, hid, hghost, T.energy_sphere⟩
+    exact ⟨T, hgap, hid, hghost⟩
   -- The energy densities of the shifted cylinders are continuous, so integrable on balls.
   have hint (k : ℕ) (y : ℝ × ℝ) (R : ℝ) : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0)
       (σ.cylinderKt φ (r k)) (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2))) (ball y R) :=
