@@ -54,7 +54,9 @@ from the cross ratios: the normalized coordinate `normalizedCoords C.crossRatios
 when it is `q 0`, `q 1`, `q 2`; it is the cross ratio of the four projections onto `v`, so two
 marks project to the same point of `v` exactly when these values agree. Finally, the mark of `i`
 lies on `v` exactly when no other mark projects onto `v` where it does
-(`TreeCurve.fst_marking_point_eq_iff`).
+(`TreeCurve.fst_marking_point_eq_iff`). In the same way, a point of the glued curve is the
+image of a point of `v` that is not a flag point exactly when at most one mark projects onto `v`
+where it does (`TreeCurve.subsingleton_setOf_pointToward_eq_iff`).
 
 Write `C.median q` for the component seen by three labels `q`; it lies between the components of
 any two of their marks (`TreeCurve.isBetween_median`). If `C'` has the same cross ratios as `C`,
@@ -306,6 +308,35 @@ theorem exists_pointToward_eq [Fintype L] (hC : C.IsStable) {v : C.V} {x : OnePo
     obtain ⟨i, -, -, hi, -⟩ := exists_ne_crosses hC e
     exact ⟨i, by rw [pointToward_eq_flagPoint hes (hes ▸ hi), flagPointToward_eq_flagPoint hes he]⟩
   · exact h
+
+/-- **A point projects alone onto a component exactly when it lies there at no flag point.** On a
+stable tree, at most one mark projects onto a component `v` at the projection of a point `x` of
+the glued curve exactly when `x` is the image of a point `z` of `v` that is not a flag point. When
+`x` lies elsewhere, or at a node, its projection is the flag point of a branch out of `v`, and two
+marks lie beyond each branch (`exists_ne_crosses`). -/
+theorem subsingleton_setOf_pointToward_eq_iff [Fintype L] (hC : C.IsStable) (v : C.V)
+    (x : GluedCurve C.data) :
+    {i | C.pointToward v i = C.pointTowardPoint v x}.Subsingleton ↔
+      ∃ z : OnePoint ℂ, (⟨v, z⟩ : Σ _ : C.V, OnePoint ℂ) ∉ flagPointSet C.data ∧
+        x = Quotient.mk _ ⟨v, z⟩ := by
+  refine ⟨fun hs ↦ ?_, ?_⟩
+  · by_contra! hne
+    -- The projection of `x` onto `v` is the flag point of a branch `e` out of `v`.
+    have hz : (⟨v, C.pointTowardPoint v x⟩ : Σ _ : C.V, OnePoint ℂ) ∈ flagPointSet C.data :=
+      not_not.1 fun hz ↦ hne _ hz (eq_mk_of_pointTowardPoint_eq hz rfl)
+    rw [flagPointSet_eq_range] at hz
+    obtain ⟨e, he⟩ := hz
+    have hes : (serreGraph C.data).src e = v := (serreGraph_src e).trans (congrArg Sigma.fst he)
+    replace he : (flagPoint C.data e).2 = C.pointTowardPoint v x := congrArg Sigma.snd he
+    -- Two distinct marks lie beyond `e`.
+    obtain ⟨i, j, hij, hi, hj⟩ := exists_ne_crosses hC e
+    rw [hes] at hi hj
+    exact hij (hs ((pointToward_eq_flagPoint hes hi).trans he)
+      ((pointToward_eq_flagPoint hes hj).trans he))
+  · rintro ⟨z, hz, rfl⟩ i hi j hj
+    rw [mem_ofPred_eq, pointTowardPoint_mk_self, ← pointTowardPoint_mk_marking_point] at hi hj
+    exact C.marking.point_injective ((C.marking.mk_eq_mk_point_iff j _).1
+      ((eq_mk_of_pointTowardPoint_eq hz hi).trans (eq_mk_of_pointTowardPoint_eq hz hj).symm))
 
 /-- **Every component of a stable tree is seen by three labels.** For each component `v` of a
 stable tree of spheres there are three distinct labels whose marks project onto `v` to pairwise
