@@ -948,13 +948,7 @@ theorem not_crosses_of_pointToward_ne_flagPoint {i : L} {e₀ e : (serreGraph C.
     (he : e.1 = e₀.1) :
     ¬(serreGraph C.data).Crosses ((serreGraph C.data).src e₀) (C.marking.point i).1 e := by
   intro hc
-  have hor : e = e₀ ∨ e = (serreGraph C.data).rev e₀ := by
-    obtain ⟨f, b⟩ := e₀
-    obtain ⟨g, b'⟩ := e
-    obtain rfl : g = f := he
-    rw [serreGraph_rev]
-    cases b <;> cases b' <;> first | exact .inl rfl | exact .inr rfl
-  rcases hor with rfl | rfl
+  rcases serreGraph_eq_or_eq_rev_of_fst_eq he with rfl | rfl
   · exact hi (pointToward_eq_flagPoint rfl hc)
   · -- The reverse of `e₀` ends at the source of `e₀`, so it is not crossed from there.
     have hd := hc.dist_tgt

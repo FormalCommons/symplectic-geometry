@@ -10,8 +10,8 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
-import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Topology.Algebra.MvPolynomial
+import SymplecticGeometry.Analysis.Calculus.Deriv.Slope
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
@@ -67,7 +67,7 @@ derivative at `τ = 0` (`TreeCurve.exists_hasDerivAt_crossRatioChart_plumb_node`
 computes the cross ratio of the quadruple of `f` on its first end
 (`TreeCurve.ChartLabels.plumbComponent_coordQuad_node`), since that is the only component onto which
 the marks of the labels `c`, `b`, `a` project at pairwise distinct points
-(`TreeCurve.ChartLabels.eq_data_fst_of_pointToward_ne`). The vectors of the marks of `a` and `b` on
+(`TreeCurve.eq_of_injective_pointToward`). The vectors of the marks of `a` and `b` on
 the first end, and those of `c` and `d` on the second end, do not depend on `τ`, since the paths
 to these marks do not cross `f` (`TreeCurve.markVector_congr_of_crosses`). On the first end the
 vectors of `c` and `d` are their vectors on the second end moved by the plumbing matrix of the
@@ -196,35 +196,6 @@ theorem pointToward_snd_quad_one :
       C.flagPointToward (C.data.snd f) (C.data.fst f) :=
   pointToward_eq_flagPointToward_of_pointToward_ne (data_fst_ne_data_snd f)
     (l.pointToward_fst_quad_one_ne_flagPointToward f)
-
-/-- **The component that sees the quadruple of a node.** A component onto which the marks of the
-third, the second and the first label of the quadruple of the node `f` project at pairwise
-distinct points is the first end of `f`. -/
-theorem eq_data_fst_of_pointToward_ne {f : C.Flag} {w : C.V}
-    (h20 : C.pointToward w (l.quad f 2) ≠ C.pointToward w (l.quad f 0))
-    (h21 : C.pointToward w (l.quad f 2) ≠ C.pointToward w (l.quad f 1))
-    (h01 : C.pointToward w (l.quad f 0) ≠ C.pointToward w (l.quad f 1)) : w = C.data.fst f := by
-  by_contra hw
-  -- A mark that does not project onto the first end at the flag point toward `w` projects onto
-  -- `w` at the flag point toward the first end.
-  have key {i : L} (hi : C.pointToward (C.data.fst f) i ≠ C.flagPointToward (C.data.fst f) w) :
-      C.pointToward w i = C.flagPointToward w (C.data.fst f) :=
-    pointToward_eq_flagPointToward_of_pointToward_ne (Ne.symm hw) hi
-  by_cases hfar : C.flagPointToward (C.data.fst f) w =
-      C.flagPointToward (C.data.fst f) (C.data.snd f)
-  · -- `w` lies beyond `f`: the marks of the first two labels project onto it at the same point.
-    refine h01 ((key ?_).trans (key ?_).symm)
-    · rw [hfar]
-      exact l.pointToward_fst_quad_zero_ne_flagPointToward f
-    · rw [hfar]
-      exact l.pointToward_fst_quad_one_ne_flagPointToward f
-  · -- Otherwise the mark of the third label and one of the first two project onto `w` at the same
-    -- point.
-    have hc := key (i := l.quad f 2) (by rw [l.pointToward_fst_quad_two]; exact Ne.symm hfar)
-    by_cases ha : C.pointToward (C.data.fst f) (l.quad f 0) = C.flagPointToward (C.data.fst f) w
-    · exact h21 (hc.trans
-        (key fun hb ↦ l.pointToward_fst_quad_zero_ne_one f (ha.trans hb.symm)).symm)
-    · exact h20 (hc.trans (key ha).symm)
 
 end ChartLabels
 
@@ -682,7 +653,15 @@ theorem plumbComponent_coordQuad_node (f : C.Flag) :
     C.plumbComponent (l.coordQuad hC (.node l f)) = C.data.fst f := by
   obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent (l.coordQuad hC (.node l f))
   simp only [coe_coordQuad_node, Matrix.cons_val] at h01 h02 h12
-  exact l.eq_data_fst_of_pointToward_ne h02 h01 h12.symm
+  -- The first end also sees the marks of `c`, `b`, `a` at pairwise distinct points, and no other
+  -- component does.
+  refine C.eq_of_injective_pointToward (q := ![l.quad f 2, l.quad f 0, l.quad f 1])
+    (Fin.injective_three_iff.2 ⟨h02, h01, h12.symm⟩)
+    (Fin.injective_three_iff.2 ⟨?_, ?_, l.pointToward_fst_quad_zero_ne_one f⟩)
+  · simpa [l.pointToward_fst_quad_two] using
+      (l.pointToward_fst_quad_zero_ne_flagPointToward f).symm
+  · simpa [l.pointToward_fst_quad_two] using
+      (l.pointToward_fst_quad_one_ne_flagPointToward f).symm
 
 end ChartLabels
 
@@ -797,18 +776,12 @@ theorem exists_hasDerivAt_crossRatioChart_plumb_node (f : C.Flag) :
   have hg : ContinuousAt (fun τ : ℂ ↦ K / eval (Sum.elim 0 (Pi.single f τ)) (C.plumbDen q)) 0 :=
     continuousAt_const.div hD.continuousAt hD0
   refine ⟨K / eval (Sum.elim 0 (Pi.single f 0)) (C.plumbDen q), div_ne_zero hK hD0, ?_⟩
-  -- Near `0` the coordinate is `τ` times the continuous function `K / D τ`, whose slope at `0`
-  -- is that function.
-  have hslope : HasDerivAt (fun τ : ℂ ↦ τ * (K / eval (Sum.elim 0 (Pi.single f τ))
-      (C.plumbDen q))) (K / eval (Sum.elim 0 (Pi.single f 0)) (C.plumbDen q)) 0 := by
-    refine hasDerivAt_iff_tendsto_slope.2 ((hg.tendsto.mono_left nhdsWithin_le_nhds).congr' ?_)
-    filter_upwards [self_mem_nhdsWithin] with τ (hτ : τ ≠ 0)
-    rw [slope_def_field, zero_mul, sub_zero, sub_zero, mul_div_cancel_left₀ _ hτ]
-  refine hslope.congr_of_eventuallyEq ?_
+  -- Near `0` the coordinate is `τ` times the continuous function `K / D τ`.
+  refine (hasDerivAt_sub_smul_of_continuousAt hg).congr_of_eventuallyEq ?_
   filter_upwards [hγ.eventually (C.eventually_coe_plumb hC), hD.continuousAt.eventually_ne hD0]
     with τ hτ hDτ
   rw [crossRatioChart_coordIndexEquiv, hτ, plumbCrossRatios_def, hN, coe_projDiv_coe _ hDτ,
-    OnePoint.affineChart_coe, mul_div_assoc]
+    OnePoint.affineChart_coe, mul_div_assoc, sub_zero, smul_eq_mul]
 
 end NodeDeriv
 
