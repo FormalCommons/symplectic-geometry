@@ -100,7 +100,7 @@ def _root_.LinearIsometry.uliftComplZeroPairHom (f : E →ₗᵢ[ℝ] F) :
     TopPair.ofSubsetMap
       (TopCat.ofHom ((⟨f, f.continuous⟩ : C(E, F)).comp
         (TopCat.of E).uliftFunctorObjHomeo.{u}.symm.toContinuousMap))
-      fun _ hx h ↦ hx (f.injective (h.trans f.map_zero.symm))
+      fun _ ↦ (map_ne_zero_iff f f.injective).2
 
 /-- The definition of `LinearIsometry.uliftComplZeroPairHom`. -/
 lemma _root_.LinearIsometry.uliftComplZeroPairHom_def (f : E →ₗᵢ[ℝ] F) :
@@ -109,7 +109,7 @@ lemma _root_.LinearIsometry.uliftComplZeroPairHom_def (f : E →ₗᵢ[ℝ] F) :
         TopPair.ofSubsetMap (B' := ({0}ᶜ : Set (TopCat.of F)))
           (TopCat.ofHom ((⟨f, f.continuous⟩ : C(E, F)).comp
             (TopCat.of E).uliftFunctorObjHomeo.{u}.symm.toContinuousMap))
-          fun _ hx h ↦ hx (f.injective (h.trans f.map_zero.symm)) :=
+          fun _ ↦ (map_ne_zero_iff f f.injective).2 :=
   (rfl)
 
 /-- On the ambient spaces, `LinearIsometry.uliftComplZeroPairHom` is `f` at the point that a point
