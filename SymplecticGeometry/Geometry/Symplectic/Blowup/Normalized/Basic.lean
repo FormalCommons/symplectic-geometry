@@ -355,7 +355,7 @@ theorem exists_isNormalizedAt [T2Space M] [SigmaCompactSpace M] (hσ : σ.IsSymp
       rw [AlmostComplexStructure.constSmooth_almostComplexStructureAt]
       exact stdForm_compatible)
     (fun z hz v w ↦ (SmoothTwoForm.isSymplecticMapOn_iff.1
-        (SmoothTwoForm.isSymplecticMapOn_constSmooth_symm hχ) z hz v w).trans
+        (SmoothTwoForm.isSymplecticMapOn_constSmooth_symm ⟨hχ⟩) z hz v w).trans
       (SymplecticForm.constSmooth_apply _ _ _ _))
     (isCompact_closedBall 0 (ε / 2)) hδt
   refine ⟨J, ε / 2, χ.symm, hJ, by positivity, hψ, by rw [← hp0]; exact χ.left_inv hp,

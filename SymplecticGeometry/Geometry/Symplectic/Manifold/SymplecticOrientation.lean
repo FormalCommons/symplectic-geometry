@@ -157,8 +157,8 @@ theorem IsSymplectic.exists_mpullback_eq_of_orientation_eq
       ← hφp]
     exact φ.left_inv hpφ
   have hsymp : σ'.IsSymplecticMapOn σ (φ.symm ∘ χ) {y | (y : M) ∈ Θ.source} :=
-    ((isSymplecticMapOn_constSmooth_symm hφ).comp
-      ((isSymplecticMapOn_constSmooth_iff.2 hχ).mono fun y hy ↦ (hmem.1 hy).1)
+    ((isSymplecticMapOn_constSmooth_symm ⟨hφ⟩).comp
+      ((isSymplecticMapOn_constSmooth_iff.2 ⟨hχ⟩).mono fun y hy ↦ (hmem.1 hy).1)
       (fun y hy ↦ (hmem.1 hy).2)
       (fun y hy ↦ φ.symm.mdifferentiableAt (by simp) (hmem.1 hy).2)
       (fun y hy ↦ χ.mdifferentiableAt (by simp) (hmem.1 hy).1))
