@@ -361,6 +361,68 @@ theorem simplexSign_cons_cons_eq_one_iff {t : Fin (n + 1) → P} {a b : P}
     exact ⟨fun h => absurd h (by decide), fun h => absurd h.symm (hneg hr).not_sSameSide⟩
   · simp [hr, (hpos hr).symm]
 
+omit [IsStrictOrderedRing k] in
+/-- Two simplices with the same apex `a` over facets `t` and `t'` with the same affine span have
+the sign of `t` against `t'`. -/
+private theorem simplexSign_cons_cons_same {t t' : Fin (n + 1) → P} {a : P}
+    (ha : AffineIndependent k (Fin.cons a t : Fin (n + 2) → P))
+    (htt' : affineSpan k (range t) = affineSpan k (range t')) :
+    simplexSign k (Fin.cons a t) (Fin.cons a t') = simplexSign k t t' := by
+  set S := affineSpan k (range (Fin.cons a t : Fin (n + 2) → P))
+  set Q := affineSpan k (range t)
+  obtain ⟨ht, -⟩ := TauCeti.affineIndependent_fin_cons.1 ha
+  have hpS : ∀ i, (Fin.cons a t : Fin (n + 2) → P) i ∈ S :=
+    fun i => subset_affineSpan k _ (mem_range_self i)
+  have htQ : ∀ j, t j ∈ Q := fun j => subset_affineSpan k _ (mem_range_self j)
+  have ht'Q : ∀ j, t' j ∈ Q := fun j => htt' ▸ subset_affineSpan k _ (mem_range_self j)
+  have hQS : Q ≤ S := affineSpan_mono k (by rw [Fin.range_cons]; exact subset_insert _ _)
+  have hqS : ∀ i, (Fin.cons a t' : Fin (n + 2) → P) i ∈ S :=
+    fun i => Fin.cases (hpS 0) (fun j => hQS (ht'Q j)) i
+  let B := ha.affineBasisOf S hpS rfl
+  let bt := ht.affineBasisOf Q htQ rfl
+  rw [simplexSign_eq_of_affineBasis (p := Fin.cons a t) B (fun _ => rfl) hqS,
+    simplexSign_eq_of_affineBasis (p := t) bt (fun _ => rfl) ht'Q, Matrix.det_succ_row_zero,
+    Fin.sum_univ_succ, Finset.sum_eq_zero, add_zero]
+  · have h₀₀ : B.toMatrix (fun i => (⟨(Fin.cons a t' : Fin (n + 2) → P) i, hqS i⟩ : S)) 0 0 = 1 :=
+      B.coord_apply_eq 0
+    have hsub : (B.toMatrix fun i => (⟨(Fin.cons a t' : Fin (n + 2) → P) i, hqS i⟩ : S)).submatrix
+        Fin.succ (Fin.succAbove 0) = bt.toMatrix fun i => (⟨t' i, ht'Q i⟩ : Q) := by
+      ext i j
+      simp only [Matrix.submatrix_apply, Fin.succAbove_zero, AffineBasis.toMatrix_apply]
+      exact (coord_of_mem_facet B bt (fun _ => rfl) (hqS i.succ) (ht'Q i)).2 j
+    rw [h₀₀, hsub, Fin.val_zero, pow_zero, one_mul, one_mul]
+  · intro j _
+    have : B.toMatrix (fun i => (⟨(Fin.cons a t' : Fin (n + 2) → P) i, hqS i⟩ : S)) 0 j.succ =
+        0 :=
+      B.coord_apply_ne (i := j.succ) (j := 0) (Fin.succ_ne_zero j)
+    rw [this, mul_zero, zero_mul]
+
+/-- **Restriction to a facet.** Let `t` and `t'` be families with the same affine span `Q`, and
+let `a` and `a'` lie strictly on the same side of `Q`. If `Fin.cons a t` and `Fin.cons a' t'` are
+affinely independent with the same affine span, then their sign is the sign of `t` against `t'`. -/
+theorem simplexSign_cons_cons_of_sSameSide {t t' : Fin (n + 1) → P} {a a' : P}
+    (ha : AffineIndependent k (Fin.cons a t : Fin (n + 2) → P))
+    (ha' : AffineIndependent k (Fin.cons a' t' : Fin (n + 2) → P))
+    (hspan : affineSpan k (range (Fin.cons a t : Fin (n + 2) → P)) =
+      affineSpan k (range (Fin.cons a' t' : Fin (n + 2) → P)))
+    (htt' : affineSpan k (range t) = affineSpan k (range t'))
+    (hside : (affineSpan k (range t)).SSameSide a a') :
+    simplexSign k (Fin.cons a t) (Fin.cons a' t') = simplexSign k t t' := by
+  obtain ⟨ht, haQ⟩ := TauCeti.affineIndependent_fin_cons.1 ha
+  obtain ⟨ht', -⟩ := TauCeti.affineIndependent_fin_cons.1 ha'
+  have hat' : AffineIndependent k (Fin.cons a t' : Fin (n + 2) → P) :=
+    TauCeti.affineIndependent_fin_cons.2 ⟨ht', htt' ▸ haQ⟩
+  have hspan₁ : affineSpan k (range (Fin.cons a t : Fin (n + 2) → P)) =
+      affineSpan k (range (Fin.cons a t' : Fin (n + 2) → P)) := by
+    rw [Fin.range_cons, Fin.range_cons, ← affineSpan_insert_affineSpan, htt',
+      affineSpan_insert_affineSpan]
+  have hside' : (affineSpan k (range t')).SSameSide a a' := htt' ▸ hside
+  have hspan₂ : affineSpan k (range (Fin.cons a t' : Fin (n + 2) → P)) =
+      affineSpan k (range (Fin.cons a' t' : Fin (n + 2) → P)) := hspan₁.symm.trans hspan
+  rw [← simplexSign_mul_simplexSign ha hat' ha' hspan₁ hspan₂,
+    simplexSign_cons_cons_same ha htt', (simplexSign_cons_cons_eq_one_iff hat' ha' hspan₂).2
+      hside', mul_one]
+
 end Facet
 
 end SymplecticGeometry
