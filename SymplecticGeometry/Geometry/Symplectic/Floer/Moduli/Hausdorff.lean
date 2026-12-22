@@ -234,7 +234,7 @@ theorem forget_toCurve (z : GluedCurve x.domain.data) :
     StableCurve.forget (markLabelEmbedding e).optionMap
         (Fintype.three_le_card_option_fin_two_sum (Fin m)) (x.toCurve z) =
       (x.restrictMarks e h).toCurve z := by
-  rw [toCurve_def, TreeCurve.forget_fiberHomeomorph_of_isStable_reindex _ _ h,
+  rw [MarkedPreTrajectory.toCurve_def, TreeCurve.forget_fiberHomeomorph_of_isStable_reindex _ _ h,
     (x.restrictMarks e h).toCurve_def z]
   -- The marked domain of `x.restrictMarks e h` is `x.markedDomain.reindex (markLabelEmbedding e)`
   -- by definition (`markedDomain_restrictMarks`), and the proofs of stability are equal.
@@ -259,7 +259,7 @@ theorem tendsto_toCurve_restrictMarks {m k : ℕ} {e : Fin m ↪ Fin k} {ι : Ty
   have h' := Fintype.le_card_option_of_le_card x.three_le_card
   have h := ((continuous_forget (markLabelEmbedding e).optionMap h').tendsto _).comp hz
   rw [TreeCurve.forget_fiberHomeomorph _ hC x.three_le_card] at h
-  rw [toCurve_def, TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph f
+  rw [MarkedPreTrajectory.toCurve_def, TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph f
     (C.isStable_forget _ x.three_le_card)]
   exact h.congr fun i ↦ forget_toCurve (hys i) (zs i)
 
@@ -287,7 +287,8 @@ theorem graph_restrictMarks :
       ((continuous_forget _ (Fintype.three_le_card_option_fin_two_sum (Fin m))).prodMap
         continuous_id) := by
   refine TopologicalSpace.NonemptyCompacts.ext ?_
-  rw [TopologicalSpace.NonemptyCompacts.coe_map, coe_graph, coe_graph,
+  rw [TopologicalSpace.NonemptyCompacts.coe_map, MarkedPreTrajectory.coe_graph,
+    MarkedPreTrajectory.coe_graph,
     image_closure_of_isCompact x.isCompact_graph
       ((continuous_forget _ _).prodMap continuous_id).continuousOn, ← range_comp]
   congr 2
@@ -398,7 +399,7 @@ theorem exists_restrictMarks_eq (y : MarkedTrajectory σ p q m) {C : TreeCurve (
   obtain ⟨f⟩ := (TreeCurve.nonempty_iso_iff_toModuli_eq h y.isStable_markedDomain).2 hCy
   -- The marks of `C`, carried to the domain of `y`.
   obtain ⟨P, hPy, ⟨g⟩⟩ := TreeCurve.exists_withMarking_iso_of_iso_reindex _ f
-  rw [marking_markedDomain] at hPy
+  rw [TreeCurve.marking_withMarking] at hPy
   have hPC : (y.domain.toTreeCurve.withMarking P).IsStable := g.isStable_iff.1 hC
   refine ⟨y.extendMarks P hPy hPC, isStable_reindex_markedDomain_extendMarks hPy hPC,
     restrictMarks_extendMarks hPy hPC _, ?_⟩
@@ -435,7 +436,7 @@ variable [CompactSpace M] [T2Space M]
 
 /-- **The graph of a class lies over the point of its marked domain**: the projection of the
 universal curve to the space of stable curves sends the first component of every point of the
-graph to it (`MarkedTrajectory.image_fst_graph`, `MarkedTrajectory.proj_toCurve`). -/
+graph to it (`MarkedPreTrajectory.image_fst_graph`, `MarkedPreTrajectory.proj_toCurve`). -/
 theorem proj_fst_of_mem_graph {c : markedModuli σ p q r}
     {y : Moduli (Option (Fin 2 ⊕ Fin r)) × (M × AddCircle (1 : ℝ) × orderPolytope (Fin n))}
     (hy : y ∈ graph c) : proj c.three_le_card y.1 = markedDomain c := by
@@ -757,8 +758,8 @@ away from its special points, make the domain stable. -/
 theorem exists_toTrajectory_eq {x : Trajectory σ p q} (hx : x.IsStable) :
     ∃ (r : ℕ) (y : MarkedTrajectory σ p q r), y.toTrajectory = x := by
   obtain ⟨r, m, hm, h3⟩ := x.domain.marking.exists_reindex_inl_eq_le_encard_specialPoints 3
-  refine ⟨r, ⟨x, hx, m, fun l ↦ ?_, (TreeCurve.isStable_iff_forall_two_lt_encard _).2 fun v ↦
-    lt_of_lt_of_le (by norm_num) (h3 v)⟩, rfl⟩
+  refine ⟨r, ⟨x, m, fun l ↦ ?_, (TreeCurve.isStable_iff_forall_two_lt_encard _).2 fun v ↦
+    lt_of_lt_of_le (by norm_num) (h3 v), hx⟩, rfl⟩
   rw [← hm, Marking.point_reindex, Function.Embedding.inl_apply]
 
 end MarkedTrajectory
