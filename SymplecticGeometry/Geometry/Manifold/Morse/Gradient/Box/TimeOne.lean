@@ -303,7 +303,7 @@ theorem exists_box_estimates_comp_negGradientFlow_one_comp_symm
   obtain ⟨F, hF, hFc, S, T, -, hTA, hFd, hFs, hFu, hS, hT⟩ :=
     exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm g hf le_rfl
       (hf.of_le (by norm_num)) hc hind B.coe_A B.isIdempotentElem_P B.commute_A_P hα hs hu
-      (IsManifold.maximalAtlas_subset_of_le (by norm_num) B.mem_maximalAtlas) B.mem_source
+      B.mem_maximalAtlas_one B.mem_source
       B.apply_self B.hasFDerivAt hρ hr hPq _ _ B.stable_def B.unstable_def
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   exact ⟨F, fun p ↦ by
@@ -371,7 +371,7 @@ theorem exists_box_estimates_comp_negGradientFlow_neg_one_comp_symm
   obtain ⟨F, hF, hFc, T, S, -, hSA, hFd, hFs, hFu, hT, hS⟩ :=
     exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm g hf.neg le_rfl hf₁.neg hc.neg
       hind' hA' hQ hAQ hα hs' hu'
-      (IsManifold.maximalAtlas_subset_of_le (by norm_num) B.mem_maximalAtlas) B.mem_source
+      B.mem_maximalAtlas_one B.mem_source
       B.apply_self B.hasFDerivAt hρ hr hPq' B.unstable B.stable (hker ▸ B.unstable_def)
       (hran ▸ B.stable_def)
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩

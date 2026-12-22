@@ -189,12 +189,7 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
           (Submodule.prodEquivOfIsCompl _ _
             (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P) x)))
     {V : Submodule ℝ (LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E))}
-    (hV : V = ((LinearMap.ker (B.P : E →ₗ[ℝ] E)).map
-        (fderiv ℝ (B'.q ∘ negGradientFlow g hf T ∘ B.q.symm) (B.unstableEquivKer z) :
-          E →ₗ[ℝ] E)).map
-        ((Submodule.prodEquivOfIsCompl _ _
-          (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm :
-          E →ₗ[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E)))
+    (hV : V = B.transportedTangent B' T (B.unstableEquivKer z))
     {C : Submodule ℝ (LinearMap.range (B'.P : E →ₗ[ℝ] E))}
     (hC : IsCompl (V.comap (LinearMap.inl ℝ _ _)) C) :
     ∃ σ : LinearMap.ker (B'.P : E →ₗ[ℝ] E) →L[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E),
@@ -285,10 +280,10 @@ theorem exists_lipschitzOnWith_image_exits_comp_negGradientFlow
         eL.lipschitzWith.lipschitzOnWith hmaps
   obtain ⟨σ, hσ, H⟩ :=
     exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_uniform g hMS hf
-      hc hc' B.isIdempotentElem_P B'.isIdempotentElem_P
-      (IsManifold.maximalAtlas_subset_of_le one_le_two B.mem_maximalAtlas)
-      (IsManifold.maximalAtlas_subset_of_le one_le_two B'.mem_maximalAtlas) hρq hU hρq' hS'
-      hzρ hPz hz' hPz' hT hΨ hV hC hR (Real.exp_pos (-T₀)) hkc hk
+      hc hc' B.isIdempotentElem_P B'.isIdempotentElem_P B.mem_maximalAtlas_one
+      B'.mem_maximalAtlas_one hρq hU hρq' hS' hzρ hPz hz' hPz' hT hΨ
+      (hV.trans (B.transportedTangent_eq_map_prodEquivOfIsCompl_symm B' T _)) hC hR
+      (Real.exp_pos (-T₀)) hkc hk
   refine ⟨σ, hσ, fun L hL ↦ ?_⟩
   obtain ⟨ρ₁, hρ₁, hρ₁R, δ₁, hδ₁, τ₀, hτ₀, Γ, hΓL, hΓ, hΓconv, hΓc, hΓ0, hΓu, hΓhomeo⟩ :=
     H L hL
@@ -573,12 +568,7 @@ theorem exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow
           (Submodule.prodEquivOfIsCompl _ _
             (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P) x)))
     {V : Submodule ℝ (LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E))}
-    (hV : V = ((LinearMap.ker (B.P : E →ₗ[ℝ] E)).map
-        (fderiv ℝ (B'.q ∘ negGradientFlow g hf T ∘ B.q.symm) (B.unstableEquivKer z) :
-          E →ₗ[ℝ] E)).map
-        ((Submodule.prodEquivOfIsCompl _ _
-          (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm :
-          E →ₗ[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E)))
+    (hV : V = B.transportedTangent B' T (B.unstableEquivKer z))
     {C : Submodule ℝ (LinearMap.range (B'.P : E →ₗ[ℝ] E))}
     (hC : IsCompl (V.comap (LinearMap.inl ℝ _ _)) C) :
     ∃ σ : LinearMap.ker (B'.P : E →ₗ[ℝ] E) →L[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E),
