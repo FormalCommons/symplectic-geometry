@@ -319,8 +319,8 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
     moves this range along a path of free loops; the file gets it from
     cylinder classes instead: a class of cylinders from `x` to itself is a
     loop of free loops at `x`, the class of its chain is its Tau Ceti
-    torus class up to sign (the glued torus has the homotopy parameter first and Tau
-    Ceti's the loop coordinate first, and
+    torus class up to sign (the glued torus has the homotopy parameter
+    first and Tau Ceti's the loop coordinate first, and
     `TauCeti.singularHomologyMap_prodSwap_addCircleProdFundamentalClass`
     gives the sign), and conjugating by a cylinder from `x` to
     `y` changes neither the chain class nor, so, the range.
@@ -514,11 +514,14 @@ takes no area or Chern homomorphism as an argument, unlike `Orbit.lean`.
   `9417c6f053b8` has it only for the area form of the sphere, in private
   lemmas of `Geometry/Manifold/SmoothSingular/FundamentalClass.lean`.
 
-Issues, in build order: one for `CylinderClass.lean`; one for
-`ReferenceLoop.lean`, which can start at once; and, after both, two for
-`LoopCappedOrbit.lean`: one for the smooth representatives, the type, the
-action of `torusClasses c`, `action` and `chernHomologyHom` with their
-lemmas, and one for `grading`, `changeReference` and `toDiscCappedOrbit`.
+Issues, in build order: #23503 (cylinder classes) and #23504 (torus
+classes and the torsor) for `CylinderClass.lean`; #23506 for
+`ReferenceLoop.lean`, which can start at once; and, after both, #23507 for
+the smooth representatives, the type, the action of `torusClasses c`,
+`action`, `chernHomologyHom` and `grading` with their lemmas, and #23508
+for `changeReference`, `toDiscCappedOrbit` with the two Hurewicz lemmas and
+the comparison of the indices of caps and cylinders, and the normalization
+of the grading, which is read through the comparison.
 
 ### What changes
 
