@@ -10,7 +10,6 @@ public import Mathlib.Analysis.Convex.Side
 import Mathlib.LinearAlgebra.Matrix.Permutation
 import TauCeti.LinearAlgebra.AffineSpace.Matrix
 import TauCeti.LinearAlgebra.AffineSpace.Independent
-import SymplecticGeometry.Data.Finset.Sort
 import SymplecticGeometry.LinearAlgebra.AffineSpace.Basis
 import SymplecticGeometry.LinearAlgebra.AffineSpace.Independent
 import SymplecticGeometry.LinearAlgebra.AffineSpace.Matrix
