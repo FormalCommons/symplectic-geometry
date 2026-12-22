@@ -66,8 +66,9 @@ end ContinuousMap
 
 namespace ZerothHomotopy
 
-/-- Every path component of the space `C(N, M)` of continuous maps from a compact manifold,
-possibly with corners, to a Hausdorff manifold without boundary points contains a `C^n` map. -/
+/-- Every path component of the space `C(N, M)` of continuous maps from a compact Hausdorff
+manifold, possibly with corners, to a Hausdorff manifold without boundary points contains a
+`C^n` map. -/
 theorem exists_contMDiff_mk_eq [CompactSpace N] (n : ℕ∞) (c : ZerothHomotopy C(N, M)) :
     ∃ g : C(N, M), ContMDiff I J n g ∧ ZerothHomotopy.mk g = c := by
   induction c using ZerothHomotopy.rec with
