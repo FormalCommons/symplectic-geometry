@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeAttachment
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Basic
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
-import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData
@@ -63,13 +62,12 @@ namespace `Floer.Trajectory`, which do the same for the shifted cylinders of tra
 
 The readings solve the Floer equation for the data `σ.J (φ p)`, `0`, `0` of
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData` at parameters `p_k` in a
-compact set `C` with `φ p_k = b_k`
-(`SymplecticGeometry.exists_contDiffOn_forall_exists_eq_orderPolytope`), and these data are
-uniform over `C × D` for a closed ball `D` about `0` whose interior holds the bubbling points
-(`SymplecticGeometry.Floer.JHSimplex.exists_isUniformFloerData_J_comp`). In the chart
-`c = (g • ·)`, the reading of `w_k` is the affine reading of the sphere `x ↦ w_k (g • x)`, which is
-smooth and solves the equation on the whole plane. The levels of a tree with small neck
-energy are then attached by the library's
+compact set `C` with `φ p_k = b_k`, and these data are uniform over `C × D` for a closed ball `D`
+about `0` whose interior holds the bubbling points
+(`Floer.JHSimplex.exists_isCompact_forall_eq_isUniformFloerData_closedBall`).
+In the chart `c = (g • ·)`, the reading of `w_k` is the affine reading of the sphere
+`x ↦ w_k (g • x)`, which is smooth and solves the equation on the whole plane. The levels of a
+tree with small neck energy are then attached by the library's
 `IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric` (in the
 namespace `TauCeti.SmoothTwoForm`), with root centres `0`, root scales `1` and `c₀ = z`, and the
 trees with small neck energy are those of
@@ -139,15 +137,12 @@ theorem exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint (σ : JHSimpl
       ∀ ⦃η : ℝ⦄, m z ≤ a + η → η < δ₀ → Tendsto v (𝓝[≠] z) (𝓝 q') := by
   -- A parametrization of the simplex, parameters `p k` in a compact set `C` with
   -- `φ (p k) = b k`, and data uniform over `C × D` for a closed ball `D` whose interior holds `Z`.
-  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
-  choose p hpC hφp using fun k ↦ hφC (b k)
-  obtain ⟨c₀, B, hF⟩ := σ.exists_isUniformFloerData_J_comp hU (hφ.of_le (by simp)) he
-  obtain ⟨S, hS⟩ := Z.finite_toSet.isBounded.subset_ball (0 : ℝ × ℝ)
+  obtain ⟨C, φ, p, S, c₀, B, _, hC, hpC, hφp, hS, hF⟩ :=
+    σ.exists_isCompact_forall_eq_isUniformFloerData_closedBall he b Z
   -- The threshold for the attachment of a bubble to the limit of an outer rescaling.
   obtain ⟨δ₀, hδ₀, hroot⟩ :=
     σ.isNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric
-      (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S)
-      (hF.mono hCU (subset_univ _))
+      (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
   refine ⟨δ₀, hδ₀, fun χ hχ z hz hzV J₀ ε' s' Z' v' q' m' a hl η hmη hηδ ↦ ?_⟩
   obtain ⟨hout, hann, hin⟩ :=
     σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol hc
@@ -218,14 +213,12 @@ theorem exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_onePoint (σ 
         (fun k y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (fun _ ↦ 0) (fun _ ↦ 1) z m := by
   -- The parametrization, the parameters and the uniform data, as in the proof of the theorem
   -- above.
-  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
-  choose p hpC hφp using fun k ↦ hφC (b k)
-  obtain ⟨c₀, B, hF⟩ := σ.exists_isUniformFloerData_J_comp hU (hφ.of_le (by simp)) he
-  obtain ⟨S, hS⟩ := Z.finite_toSet.isBounded.subset_ball (0 : ℝ × ℝ)
+  obtain ⟨C, φ, p, S, c₀, B, _, hC, hpC, hφp, hS, hF⟩ :=
+    σ.exists_isCompact_forall_eq_isUniformFloerData_closedBall he b Z
   obtain ⟨δ₀, hδ₀, hatt⟩ :=
     σ.isNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric
       (J₀ := J₀) (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S)
-      (hF.mono hCU (subset_univ _))
+      hF
   refine ⟨δ₀, hδ₀, fun c hc χ z hz η δ m htree hδ ↦ ?_⟩
   exact hatt (p := p ∘ χ) htree hδ (.of_forall fun k ↦ hpC (χ k)) isOpen_ball
     ball_subset_closedBall (hS hz)

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
+import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 
@@ -38,6 +39,12 @@ proof of the uniform bounds follows that of
 * `Floer.JHSimplex.exists_isUniformFloerData_J_comp`: on a compact `M`, for a `C¹` map
   `e : M → F` and `φ` that is `C²` on an open set `U`, the data `σ.J ∘ φ`, `0`, `0` satisfy
   `IsUniformFloerData` on `U × ℝ²` over the window `U × ℝ²`.
+* `Floer.JHSimplex.exists_isCompact_forall_eq_isUniformFloerData_closedBall`: for a sequence
+  `b_k` of points of the simplex and a finite set `Z` of `ℝ²`, a parametrization `φ` of the
+  simplex with parameters `p_k` over `b_k` in a compact set `C`, and data `σ.J ∘ φ` uniform over
+  `C × closedBall 0 S` for a radius `S` with `Z ⊆ ball 0 S`. The files on the bubble trees of
+  spheres start from it, as those on the shifted cylinders start from
+  `Floer.Trajectory.exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`.
 
 ## References
 
@@ -48,7 +55,7 @@ proof of the uniform bounds follows that of
 
 public section
 
-open Function Set TauCeti
+open Function Metric Set TauCeti
 open scoped Manifold
 
 namespace SymplecticGeometry.Floer.JHSimplex
@@ -98,6 +105,35 @@ theorem exists_isUniformFloerData_J_comp [CompactSpace M] (σ : JHSimplex ω n)
       mul_norm_sq_le p _ _ _ := hJc (φ p)
       norm_le_s _ _ _ _ x := ω.norm_mvfderiv_hamiltonianVectorField_zero_le_zero e x
       norm_le_t _ _ _ _ x := ω.norm_mvfderiv_hamiltonianVectorField_zero_le_zero e x }⟩
+
+/-- **Uniform data of the sphere components over a ball about a finite set.** Let `M` be a
+compact manifold, `σ` a family of Floer data over the `n`-simplex, and `e : M → F` a `C¹` map
+into a normed space. For points `b_k` of the simplex and a finite set `Z` of `ℝ²`, there are a
+compact set `C` of parameters, a map `φ` from the parameters to the simplex, parameters `p_k ∈ C`,
+a radius `S`, constants `c`, `B` and a set `W` such that:
+
+* `φ p_k = b_k`;
+* `Z` lies in the open ball `ball 0 S`;
+* the structures `σ.J (φ p)`, the same at every domain point, with the Hamiltonians
+  `K_s = K_t = 0`, satisfy `IsUniformFloerData` on `W` over the window `C × closedBall 0 S`, with
+  the constants `c` and `B`.
+
+The map `φ` is that of `SymplecticGeometry.exists_contDiffOn_forall_exists_eq_orderPolytope`, and
+the bounds are those of `exists_isUniformFloerData_J_comp`. -/
+theorem exists_isCompact_forall_eq_isUniformFloerData_closedBall [CompactSpace M]
+    (σ : JHSimplex ω n) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {e : M → F}
+    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (b : ℕ → orderPolytope (Fin n)) (Z : Finset (ℝ × ℝ)) :
+    ∃ (C : Set (Fin (n + 1) → ℝ)) (φ : (Fin (n + 1) → ℝ) → orderPolytope (Fin n))
+      (p : ℕ → Fin (n + 1) → ℝ) (S c B : ℝ) (W : Set ((Fin (n + 1) → ℝ) × (ℝ × ℝ))),
+      IsCompact C ∧ (∀ k, p k ∈ C) ∧ (∀ k, φ (p k) = b k) ∧ (Z : Set (ℝ × ℝ)) ⊆ ball 0 S ∧
+      σ.isNondegenerate.IsUniformFloerData e
+        (fun p _ x ↦ (σ.J (φ p)).almostComplexStructureAt x) (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) W
+        C (closedBall 0 S) c B := by
+  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
+  choose p hpC hφp using fun k ↦ hφC (b k)
+  obtain ⟨c, B, hF⟩ := σ.exists_isUniformFloerData_J_comp hU (hφ.of_le (by simp)) he
+  obtain ⟨S, hS⟩ := Z.finite_toSet.isBounded.subset_ball (0 : ℝ × ℝ)
+  exact ⟨C, φ, p, S, c, B, _, hC, hpC, hφp, hS, hF.mono hCU (subset_univ _)⟩
 
 end SymplecticGeometry.Floer.JHSimplex
 
