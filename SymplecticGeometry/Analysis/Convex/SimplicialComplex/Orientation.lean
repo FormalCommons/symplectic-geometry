@@ -240,9 +240,9 @@ theorem isUnit_subdivisionChain_apply (h : L.IsSubdivision K) (hK : K.IsPure (n 
 
 open TauCeti.OrderedSimplicialChain RealizationCell in
 /-- The two terms of the boundary of the induced chain at an `n`-simplex `τ` of `L` lying in no
-`n`-simplex of `K` cancel: if `t ≠ t'` are `(n + 1)`-simplices of `L` containing `τ` whose convex
-hulls lie in that of an `(n + 1)`-simplex `σ` of `K`, their signs against `σ`, weighted by their
-boundary coefficients at `τ`, add up to `0`. -/
+`n`-simplex of `K` cancel: if `t ≠ t'` are `(n + 1)`-simplices of `L` containing `τ`, and the
+convex hull of `t` lies in that of an `(n + 1)`-simplex `σ` of `K`, their signs against `σ`,
+weighted by their boundary coefficients at `τ`, add up to `0`. -/
 private theorem simplexSign_mul_boundaryCell_add_eq_zero (h : L.IsSubdivision K)
     (hK : K.IsPure (n + 1))
     {τ : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
@@ -256,8 +256,6 @@ private theorem simplexSign_mul_boundaryCell_add_eq_zero (h : L.IsSubdivision K)
     {σ : RealizationCell (addSingletons K.vertices K.vertexScheme.toPreAbstractSimplicialComplex)
       (n + 1)}
     (htσ : convexHull ℝ (t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
-      convexHull ℝ (σ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E))
-    (ht'σ : convexHull ℝ (t'.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
       convexHull ℝ (σ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E)) :
     (simplexSign ℝ (fun i => (t.vertexEmbedding i : E)) (fun i => (σ.vertexEmbedding i : E)) :
       ℤ) * boundaryCell ℤ t τ +
@@ -271,19 +269,14 @@ private theorem simplexSign_mul_boundaryCell_add_eq_zero (h : L.IsSubdivision K)
         ((A.map (Function.Embedding.subtype (· ∈ V)) : Finset E) : Set E) := fun A hA => by
     rw [Set.range_comp, Finset.range_orderEmbOfFin, Finset.coe_map,
       Function.Embedding.coe_subtype]
-  -- Both simplices have the affine span of `σ`, and their outer vertices lie strictly on
-  -- opposite sides of that of `τ`.
-  have hspan : ∀ s : RealizationCell
-      (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex) (n + 1),
-      convexHull ℝ (s.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
-        convexHull ℝ (σ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E) →
-      affineSpan ℝ (Set.range (Subtype.val ∘ s.val.val.orderEmbOfFin s.property)) =
-        affineSpan ℝ (Set.range (Subtype.val ∘ σ.val.val.orderEmbOfFin σ.property)) :=
-    fun s hs => by
-      rw [hrange, hrange]
-      exact affineSpan_eq_of_convexHull_subset (map_subtype_mem_faces_of_realizationCell s)
-        (map_subtype_mem_faces_of_realizationCell σ)
-        (by rw [Finset.card_map, Finset.card_map, s.property, σ.property]) hs
+  -- `t` has the affine span of `σ`, and the outer vertices of `t` and `t'` lie strictly on
+  -- opposite sides of the affine span of `τ`.
+  have hspan : affineSpan ℝ (Set.range (Subtype.val ∘ t.val.val.orderEmbOfFin t.property)) =
+      affineSpan ℝ (Set.range (Subtype.val ∘ σ.val.val.orderEmbOfFin σ.property)) := by
+    rw [hrange, hrange]
+    exact affineSpan_eq_of_convexHull_subset (map_subtype_mem_faces_of_realizationCell t)
+      (map_subtype_mem_faces_of_realizationCell σ)
+      (by rw [Finset.card_map, Finset.card_map, t.property, σ.property]) htσ
   have hside := h.sOppSide_affineSpan_of_mem_cofacets hK
     (map_subtype_mem_faces_of_realizationCell (t.face i))
     (by rw [Finset.card_map, (t.face i).property]) hτ
@@ -297,12 +290,11 @@ private theorem simplexSign_mul_boundaryCell_add_eq_zero (h : L.IsSubdivision K)
   rw [Finset.coe_map, Function.Embedding.coe_subtype, face_val, coe_vertexEmbedding t,
     coe_vertexEmbedding t'] at hside
   have ht := affineIndependent_vertexEmbedding_of_realizationCell (𝕜 := ℝ) t
-  have ht' := affineIndependent_vertexEmbedding_of_realizationCell (𝕜 := ℝ) t'
   have hσ := affineIndependent_vertexEmbedding_of_realizationCell (𝕜 := ℝ) σ
-  rw [coe_vertexEmbedding] at ht ht' hσ
+  rw [coe_vertexEmbedding] at ht hσ
   have key := congrArg Units.val
-    (neg_one_pow_mul_simplexSign_orderEmbOfFin_eq_neg_of_sOppSide t.property t'.property ht ht'
-      hσ (hspan t htσ) (hspan t' ht'σ)
+    (neg_one_pow_mul_simplexSign_orderEmbOfFin_eq_neg_of_sOppSide t.property t'.property ht hσ
+      hspan
       (by rw [← coe_vertexEmbedding, ← coe_vertexEmbedding, ← face_val, ← face_val, hi'])
       hside)
   push_cast [Function.comp_def] at key
@@ -367,8 +359,8 @@ theorem boundary_subdivisionChain_apply_eq_zero (h : L.IsSubdivision K) (hK : K.
       ((ncard_cofacets_vertexScheme L (n + 1) τ.val.val).trans h2),
     subdivisionChain_apply_of_convexHull_subset hL c t _ (hsub t hτt),
     subdivisionChain_apply_of_convexHull_subset hL c t' _ (hsub t' hτt'), mul_assoc, mul_assoc,
-    ← mul_add, simplexSign_mul_boundaryCell_add_eq_zero h hK hτ htt' hτt hτt' (hsub t hτt)
-      (hsub t' hτt'), mul_zero]
+    ← mul_add, simplexSign_mul_boundaryCell_add_eq_zero h hK hτ htt' hτt hτt' (hsub t hτt),
+    mul_zero]
 
 end Geometry.SimplicialComplex
 
