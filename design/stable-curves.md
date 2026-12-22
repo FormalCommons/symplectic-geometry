@@ -596,7 +596,7 @@ except `GluingChart.lean`.
   are a limit of configurations.
 - `Smooth/Chart/Basic.lean`: `TreeCurve.chartLabels C hC` (the triples and
   quadruples of labels of decision 9), `crossRatioChart C hC : Moduli L → (Fin
-  (card L - 3) → ℂ)`, and `crossRatioChart_plumb`,
+  (card L - 3) → ℂ)`; and, in `Smooth/Chart/Homeomorph.lean`, `crossRatioChart_plumb`,
   `plumb_crossRatioChart`: the chart is a homeomorphism of a neighbourhood
   of `C.toModuli` onto an open set, with the plumbing as inverse.
 - `Smooth/Moduli.lean`: the `ChartedSpace` and `IsManifold 𝓘(ℝ, _) ∞`
