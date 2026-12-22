@@ -312,7 +312,7 @@ theorem point_optionElim_some (l : L) : (m.optionElim i x hx).point (some l) = m
 /-- Forgetting the new mark gives back the marks of `m`. -/
 @[simp]
 theorem reindex_some_optionElim : (m.optionElim i x hx).reindex Function.Embedding.some = m :=
-  ext fun l ↦ by rw [point_reindex, Function.Embedding.some_apply, point_optionElim_some]
+  reindex_eq_iff.2 fun _ ↦ point_optionElim_some ..
 
 /-- The special points of a component, after the new mark is added, are those before, with the
 point `x` added when the component is `i`. -/
@@ -372,7 +372,7 @@ theorem point_sumElim_inr (j : R) : (m.sumElim x hx hs).point (.inr j) = x j :=
 /-- Forgetting the new marks gives back the marks of `m`. -/
 @[simp]
 theorem reindex_inl_sumElim : (m.sumElim x hx hs).reindex .inl = m :=
-  ext fun l ↦ by rw [point_reindex, Function.Embedding.inl_apply, point_sumElim_inl]
+  reindex_eq_iff.2 fun _ ↦ point_sumElim_inl ..
 
 /-- The special points of a component, after the new marks are added, are those before, together
 with the points `x j` that lie on it. -/
