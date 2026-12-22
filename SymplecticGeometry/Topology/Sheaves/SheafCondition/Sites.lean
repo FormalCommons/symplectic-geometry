@@ -38,6 +38,8 @@ form. As for `Opens.map`, the instance is stated for an open of `TopCat.of T` ov
   that `Opens.sheafRestrict` uses.
 * `TopologicalSpace.Opens.coe_map_ofHomVal_obj`: the preimage of an open along it, as a set, is
   the preimage under `Subtype.val`.
+* `TopologicalSpace.Opens.mem_map_ofHomVal_obj`: a point of `U` lies in the preimage of an open
+  `V` along it exactly when it lies in `V`.
 * `TopologicalSpace.Opens.isOpenEmbedding_ofHomVal`: the inclusion of an open `U`, in the form
   that `Opens.sheafRestrict` uses, is an open embedding.
 * `TopologicalSpace.Opens.isContinuous_functor_isOpenEmbedding_ofHomVal`: its image functor is
@@ -85,6 +87,16 @@ theorem coe_map_ofHomVal_obj (V : Opens X) :
     SetLike.coe (A := Opens U) ((Opens.map U.ofHomVal).obj V) = Subtype.val ⁻¹' V := by
   rw [Opens.map_coe]
   simp
+
+/-- A point `x` of `U` lies in the preimage of an open `V` of `X` along the inclusion
+`U.ofHomVal` exactly when `x` lies in `V`.
+
+As for `coe_map_ofHomVal_obj`, the opens on the left are written `Opens U`, so that `simp` uses
+this lemma. -/
+@[simp]
+theorem mem_map_ofHomVal_obj {V : Opens X} {x : U} :
+    Membership.mem (γ := Opens U) ((Opens.map U.ofHomVal).obj V) x ↔ x.val ∈ V :=
+  Opens.mem_map
 
 /-- The inclusion of an open subset `U` is an open embedding, with the inclusion written as
 `TopCat.ofHom` of `Subtype.val`, as in the definition of `Opens.sheafRestrict`. -/
