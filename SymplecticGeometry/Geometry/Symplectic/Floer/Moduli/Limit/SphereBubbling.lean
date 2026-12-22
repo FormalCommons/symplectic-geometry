@@ -51,7 +51,10 @@ constant comes from the compactness of `M`
 Both results apply to the sphere components of a sequence of Floer trajectories of bounded
 energy, reparametrized by any pseudoholomorphic diffeomorphisms of the Riemann sphere, such as
 Möbius maps: along a subsequence, the reparametrized spheres converge off finitely many bubbling
-points to a smooth pseudoholomorphic limit sphere, and their energies
+points to a smooth pseudoholomorphic limit sphere, in both charts of the Riemann sphere and in the
+sense of `Floer.JHSimplex.exists_pos_forall_tendsto_onePoint_subseq_off_finset`: pointwise,
+locally uniformly after `e`, with the derivatives of their expressions in every chart of `M`, and
+with their energy densities. Their energies
 `Floer.Trajectory.sphereEnergy` converge to its energy plus the masses of the bubbling points
 (`Floer.Trajectory.exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset`).
 
@@ -405,6 +408,7 @@ theorem exists_contMDiff_isPseudoholomorphic_onePoint_eq_off_finset (σ : JHSimp
     (hJc b₀) hZ hZ' hv hhol hint hv' hhol' hint' hW hW'
 
 end SymplecticGeometry.Floer.JHSimplex
+
 namespace SymplecticGeometry.Floer.Trajectory
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -430,8 +434,11 @@ radius `r ∈ (1, 2)`, finite sets `Z ⊆ D_2` and `Z' ⊆ D_2` of bubbling poin
 `w₀`, pseudoholomorphic for the complex structure of the Riemann sphere and `σ.J b₀`, such that,
 along the subsequence,
 
-* off `Z`, the readings of the `w_k` in the affine chart converge pointwise to `v₀`, which is the
-  reading of `w₀` there; and likewise in the chart `invChart.symm` at `∞`, off `Z'`, with `v₀'`;
+* off `Z`, the readings of the `w_k` in the affine chart converge to `v₀` pointwise, locally
+  uniformly after `e`, and with the derivatives of their expressions in every chart of `M`; `v₀`
+  is `C¹` there and is the reading of `w₀`, and the energy densities of the readings converge
+  locally uniformly to that of `v₀`; and likewise in the chart `invChart.symm` at `∞`, off `Z'`,
+  with `v₀'`;
 * every point `z` of `Z` in `D_r` carries a mass `m z ≥ δ`: for small `ε > 0`, the energies of the
   affine readings of the `w_k` over `ball z ε` converge to `m z` plus the energy of `v₀` over the
   punctured ball; and likewise every point of `Z'` in `D_{r⁻¹}`, with `m'` and `v₀'`;
@@ -464,13 +471,44 @@ theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimpl
           w₀ (equivRealProdCLM.symm y) = v₀ y) ∧
         (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z',
           w₀ (invChart.symm (equivRealProdCLM.symm y)) = v₀' y) ∧
-        -- The convergence off the bubbling points.
+        -- The convergence off the bubbling points in the affine chart.
+        ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v₀ (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
         (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z,
           Tendsto (fun k ↦ (x (ψ k)).sphereMap (hv (ψ k)) (g (ψ k) (equivRealProdCLM.symm y)))
             atTop (𝓝 (v₀ y))) ∧
+        TendstoLocallyUniformlyOn
+          (fun k y ↦ e ((x (ψ k)).sphereMap (hv (ψ k)) (g (ψ k) (equivRealProdCLM.symm y))))
+          (e ∘ v₀) atTop (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
+        (∀ α, TendstoLocallyUniformlyOn
+          (fun k ↦ fderiv ℝ (extChartAt I α ∘
+            fun y ↦ (x (ψ k)).sphereMap (hv (ψ k)) (g (ψ k) (equivRealProdCLM.symm y))))
+          (fderiv ℝ (extChartAt I α ∘ v₀)) atTop
+          ((equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∩ v₀ ⁻¹' (extChartAt I α).source)) ∧
+        TendstoLocallyUniformlyOn
+          (fun k ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+            (fun y ↦ (x (ψ k)).sphereMap (hv (ψ k)) (g (ψ k) (equivRealProdCLM.symm y))))
+          (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀) atTop
+          (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
+        -- The convergence off the bubbling points in the chart at `∞`.
+        ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v₀' (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∧
         (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z',
           Tendsto (fun k ↦ (x (ψ k)).sphereMap (hv (ψ k))
             (g (ψ k) (invChart.symm (equivRealProdCLM.symm y)))) atTop (𝓝 (v₀' y))) ∧
+        TendstoLocallyUniformlyOn
+          (fun k y ↦ e ((x (ψ k)).sphereMap (hv (ψ k))
+            (g (ψ k) (invChart.symm (equivRealProdCLM.symm y)))))
+          (e ∘ v₀') atTop (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∧
+        (∀ α, TendstoLocallyUniformlyOn
+          (fun k ↦ fderiv ℝ (extChartAt I α ∘ fun y ↦ (x (ψ k)).sphereMap (hv (ψ k))
+            (g (ψ k) (invChart.symm (equivRealProdCLM.symm y)))))
+          (fderiv ℝ (extChartAt I α ∘ v₀')) atTop
+          ((equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∩ v₀' ⁻¹' (extChartAt I α).source)) ∧
+        TendstoLocallyUniformlyOn
+          (fun k ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+            (fun y ↦ (x (ψ k)).sphereMap (hv (ψ k))
+              (g (ψ k) (invChart.symm (equivRealProdCLM.symm y)))))
+          (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀') atTop
+          (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∧
         -- The masses and the energy.
         (∀ z ∈ Z, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r → δ ≤ m z ∧
           ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
@@ -503,8 +541,9 @@ theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimpl
       (N := OnePoint ℂ) ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)
   have hwE (k : ℕ) := (x k).sphereEnergy_def (hv k) ▸
     ω.energy_comp_diffeomorph ho ho (g k) (by simp) (isPseudoholomorphic_iff.1 (hg k))
-  obtain ⟨ψ, b₀, r, Z, Z', v₀, v₀', m, m', W, hψ, hb, hr1, hr2, hZ, hZ', hZr, hZr', hv₀, hpt, -,
-      -, hhol, hint, hdens, hv₀', hpt', -, -, hhol', hint', hdens', hW, hW', hm, hm', -⟩ :=
+  obtain ⟨ψ, b₀, r, Z, Z', v₀, v₀', m, m', W, hψ, hb, hr1, hr2, hZ, hZ', hZr, hZr', hv₀, hpt, hunif,
+      hderiv, hhol, hint, hdens, hv₀', hpt', hunif', hderiv', hhol', hint', hdens', hW, hW', hm,
+      hm', -⟩ :=
     H hwC hwhol fun k ↦ (hwE k).trans_le (((x k).sphereEnergy_le_energy (hv k)).trans (hE k))
   obtain ⟨w₀, hw₀C, hw₀hol, hw₀, hw₀'⟩ :=
     σ.exists_contMDiff_isPseudoholomorphic_onePoint_eq_off_finset b₀ he he_inj hZ hZ' hv₀ hhol
@@ -514,7 +553,8 @@ theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimpl
       hr1) hr2 hZr hZr' hdens hdens' hw₀ hw₀' (fun z hz hzr ↦ (hm z hz hzr).2)
     (fun z hz hzr ↦ (hm' z hz hzr).2)
   exact ⟨ψ, b₀, r, Z, Z', v₀, v₀', m, m', w₀, hψ, hb, hr1, hr2, hZ, hZ', hZr, hZr', hw₀C, hw₀hol,
-    hw₀, hw₀', hpt, hpt', hm, hm', hlim.congr fun k ↦ hwE (ψ k)⟩
+    hw₀, hw₀', hv₀, hpt, hunif, hderiv, hdens, hv₀', hpt', hunif', hderiv', hdens', hm, hm',
+    hlim.congr fun k ↦ hwE (ψ k)⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
