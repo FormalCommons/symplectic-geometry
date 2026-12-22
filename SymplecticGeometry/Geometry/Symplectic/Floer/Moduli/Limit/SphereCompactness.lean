@@ -269,7 +269,8 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
   have hwu' (k : ℕ) (z : ℂ) : w k (invChart.symm z) = u' k (equivRealProdCLM z) := by
     simp only [hu'_def, ContinuousLinearEquiv.symm_apply_apply]
   have hus (k : ℕ) := contMDiff_of_onePoint_of_forall_eq (hw k) (hwu k)
-  have hus' (k : ℕ) := contMDiff_of_onePoint_of_forall_invChart_symm_eq (hw k) (hwu' k)
+  have hus' (k : ℕ) : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) (u' k) :=
+    contMDiff_of_onePoint_of_exists_forall_eq_smul (hw k) ⟨_, invChart_symm_eq_smul⟩
   -- Parameters of the structures, and a subsequence along which they converge.
   obtain ⟨p, p₀, ψ₀, hpC, hφp, -, hψ₀, hp₀, hbψ₀⟩ := hφC b
   have hhol' (k : ℕ) : IsPseudoholomorphic
@@ -278,17 +279,16 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
   have hfl (k : ℕ) (y : ℝ × ℝ) :=
     SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_eq ω (hhol' k) (hwu k) y
   have hfl' (k : ℕ) (y : ℝ × ℝ) :=
-    SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_invChart_symm_eq ω (hhol' k)
-      (hwu' k) y
+    SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul ω (hhol' k)
+      ⟨_, invChart_symm_eq_smul⟩ y
   have hint (k : ℕ) := SmoothTwoForm.integrable_floerEnergyDensity_zero_of_forall_eq (ω := ω)
     (hw k) (hwu k)
   have hint' (k : ℕ) :=
-    SmoothTwoForm.integrable_floerEnergyDensity_zero_of_forall_invChart_symm_eq (ω := ω) (hw k)
-      (hwu' k)
+    SmoothTwoForm.integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul (ω := ω) (hw k)
+      ⟨_, invChart_symm_eq_smul⟩
   have hnn (k : ℕ) (y : ℝ × ℝ) :
       0 ≤ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k) y :=
-    (σ.tames (b k)).floerEnergyDensity_nonneg_of_exists_forall_eq_smul (hhol k)
-      ⟨1, fun z ↦ (one_smul _ _).symm⟩ y
+    (σ.tames (b k)).floerEnergyDensity_nonneg_of_forall_eq (hhol k) (hwu k) y
   have hnn' (k : ℕ) (y : ℝ × ℝ) :
       0 ≤ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u' k) y :=
     (σ.tames (b k)).floerEnergyDensity_nonneg_of_exists_forall_eq_smul (hhol k)
@@ -297,8 +297,8 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
     ((σ.tames (b k)).setIntegral_floerEnergyDensity_zero_le_energy_of_forall_eq (hw k) (hhol k)
       (hwu k) _).trans (hE k)
   have hA' (k : ℕ) : ∫ y in D 2, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u' k) y ≤ E₀ :=
-    ((σ.tames (b k)).setIntegral_floerEnergyDensity_zero_le_energy_of_forall_invChart_symm_eq
-      (hw k) (hhol k) (hwu' k) _).trans (hE k)
+    ((σ.tames (b k)).setIntegral_floerEnergyDensity_zero_le_energy_of_exists_forall_eq_smul
+      (hw k) (hhol k) ⟨_, invChart_symm_eq_smul⟩ _).trans (hE k)
   -- Compactness in the affine chart, then in the chart at `∞`.
   obtain ⟨φ₁, Z, v, -, hφ₁, hZ, -, hconc, hvC1, hconv, hveq, hvint, hdens, -, -, -⟩ :=
     hpar (Ω := D 2) (p := fun k ↦ p (ψ₀ k)) (p₀ := p₀) (u := fun k ↦ u (ψ₀ k)) (A := E₀)

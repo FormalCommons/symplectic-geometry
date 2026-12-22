@@ -1114,6 +1114,10 @@ def toPLHomeomorph (r : s.Retriangulation) : PLHomeomorph r.toOrderedTriangulati
 theorem coe_toPLHomeomorph (r : s.Retriangulation) : ⇑r.toPLHomeomorph = id :=
   (rfl)
 
+@[simp]
+theorem coe_toPLHomeomorph_symm (r : s.Retriangulation) : ⇑r.toPLHomeomorph.symm = id :=
+  funext fun x => by simpa using r.toPLHomeomorph.symm_apply_apply x
+
 /-- **Relative retriangulation.** Let `r` be a retriangulation of `s`, `A` a subcomplex of
 `r.complex`, and `L` a finite subdivision of `A`. Then some retriangulation `r'` of `s`
 subdivides `r.complex` and agrees with `L` on the underlying space of `A`: its simplices lying in
