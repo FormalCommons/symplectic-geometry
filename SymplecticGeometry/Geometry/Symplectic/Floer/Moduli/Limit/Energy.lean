@@ -225,6 +225,8 @@ theorem sphereEnergy_le_energy {v : x.domain.V} (hv : v ∉ range x.domain.cylin
   calc x.sphereEnergy hv = ∑ᶠ (hv' : v ∉ range x.domain.cylinders), x.sphereEnergy hv' := by
         rw [finsum_eq_dif, dite_eq_left hv]
     _ ≤ _ := Finset.single_le_sum (fun v' _ ↦ hnn v') (Finset.mem_univ v)
+
+/-- **The energy of a Floer trajectory is nonnegative.** -/
 theorem energy_nonneg : 0 ≤ x.energy :=
   (x.cylinderEnergy_nonneg 0).trans (x.cylinderEnergy_le_energy 0)
 
