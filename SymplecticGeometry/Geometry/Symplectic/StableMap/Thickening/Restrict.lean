@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening
 public import Mathlib.Data.Finset.Pi
+import SymplecticGeometry.Algebra.BigOperators.Subset
 
 /-!
 # Restricting a thickened map to a subset of its data
@@ -79,10 +80,7 @@ the fibre of `x`. -/
     delbar_add_sum_eq_zero := fun z ↦ by
       refine Eq.trans ?_ (x.delbar_add_sum_eq_zero z)
       congr 1
-      refine Fintype.sum_of_injective (fun α : A ↦ (⟨α, h α.property⟩ : B))
-        (fun _ _ hαα' ↦ Subtype.ext (congrArg (fun α : B ↦ α.val) hαα')) _ _ ?_ fun _ ↦ rfl
-      intro α hα
-      have hαA : α.val ∉ A := fun hαA ↦ hα ⟨⟨α, hαA⟩, rfl⟩
+      rw [← Finset.sum_coe_sort_of_subset h fun α hαA ↦ ?_]
       simp only [hx α hαA, map_zero, ZeroMemClass.coe_zero, CurveChart.pullback_zero] }
 
 section Fields
