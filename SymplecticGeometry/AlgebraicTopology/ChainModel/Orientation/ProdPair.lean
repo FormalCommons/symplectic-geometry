@@ -112,10 +112,8 @@ theorem orderedProdLexPolyhedronPairIso_hom_comp_realizationPolyhedronPairIso_ho
         (TopPair.Hom.fst (X.realizationPolyhedronPairIso s).hom ⊗ₘ
           TopPair.Hom.fst (Y.realizationPolyhedronPairIso t).hom)
         (TopCat.mapsTo_tensorHom_preimage_union _ _
-          (by simpa only [TopPair.range_ofInclusion_map] using
-            TopPair.mapsTo_range_map (X.realizationPolyhedronPairIso s).hom)
-          (by simpa only [TopPair.range_ofInclusion_map] using
-            TopPair.mapsTo_range_map (Y.realizationPolyhedronPairIso t).hom)) ≫
+          (TopPair.mapsTo_fst_of_hom_ofInclusion (X.realizationPolyhedronPairIso s).hom)
+          (TopPair.mapsTo_fst_of_hom_ofInclusion (Y.realizationPolyhedronPairIso t).hom)) ≫
       (X.prodClosedStratumPairIso Y s t).hom := by
   refine TopPair.hom_ext_of_fst _ ?_
   ext p
