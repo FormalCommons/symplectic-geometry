@@ -38,9 +38,11 @@ trajectories alike.
   `SymplecticGeometry.Floer.PreTrajectory.isotropy_normalizationMap_eq`: the isotropy group is
   that of `w` on the punctured domain, and does not depend on the value `y₀`.
 * `SymplecticGeometry.Floer.PreTrajectory.IsTrivialComponent.normalizationMap_exp_mul`: on a
-  trivial cylinder the dilations `z ↦ e^{2πc} z` preserve `w`, so that with only the special
-  points `0` and `∞` they give infinitely many symmetries
-  (`PreTrajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`).
+  trivial cylinder the dilations `z ↦ e^{2πc} z` preserve `w`.
+* `PreTrajectory.IsTrivialComponent.infinite_setOf_ofComponent_mem_isotropy` and
+  `PreTrajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`: a trivial
+  component with at most two special points has infinitely many symmetries, each the identity off
+  that component.
 * `SymplecticGeometry.Floer.PreTrajectory.exists_apply_coe_eq_exp_mul_of_normalizationMap_eq` and
   `SymplecticGeometry.Floer.PreTrajectory.eq_one_of_normalizationMap_eq`: a diffeomorphism of a
   cylinder that fixes its special points and preserves `w` is a translation in `s`, and it is the
@@ -54,10 +56,11 @@ trajectories alike.
 
 ## Implementation notes
 
-The proof of `PreTrajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`
+The proof of `PreTrajectory.IsTrivialComponent.infinite_setOf_ofComponent_mem_isotropy`
 adapts that of Tau Ceti's `Diffeomorph.infinite_fixingSubgroup_of_encard_le_two` to the dilations
-fixing `0` and `∞`, and its injectivity step adapts Tau Ceti's private
-`TauCeti.NodalGluing.AuxiliaryAut.injective_ofComponent_isotropy`, which proves
+fixing `0` and `∞`, and that of
+`PreTrajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two` adapts Tau
+Ceti's private `TauCeti.NodalGluing.AuxiliaryAut.injective_ofComponent_isotropy`, which proves
 `TauCeti.NodalGluing.AuxiliaryAut.infinite_isotropy_of_infinite_fixingSubgroup`, to a map that is
 not constant on the component. The proof of
 `PreTrajectory.finite_setOf_normalizationMap_eq_of_not_isTrivialComponent` is the step of Tau
@@ -224,49 +227,71 @@ theorem normalizationMap_exp_mul {i : Fin (x.domain.length + 1)}
   rw [hmul, hzst, normalizationMap_cylinderExp, normalizationMap_cylinderExp,
     h.map_cylinderPoint_add]
 
-/-- **A trivial cylinder with two special points has infinitely many symmetries.** If the cylinder
-`i` is trivial and carries at most two special points, so that they are `0` and `∞`, the isotropy
-group of its map `w`, extended to the normalization by any value `y₀`, is infinite: it contains
-the dilations `z ↦ e^{2πc} z` of the cylinder, extended by the identity on the other components
-(Tau Ceti's `NodalGluing.AuxiliaryAut.ofComponent`), one for each real `c`. -/
-theorem infinite_isotropy_of_encard_specialPoints_le_two
-    {i : Fin (x.domain.length + 1)}
-    (h : x.IsTrivialComponent (x.domain.cylinders i))
+/-- **A trivial component with two special points has infinitely many symmetries supported on
+it.** If the component `v` is trivial and carries at most two special points, infinitely many
+diffeomorphisms `φ` of `v` fixing its special points, extended by the identity on the other
+components (Tau Ceti's `NodalGluing.AuxiliaryAut.ofComponent`), lie in the isotropy group of the
+map `w`, extended to the normalization by any value `y₀`. On a sphere, `w` is constant, so every
+such `φ` does, and there are infinitely many (Tau Ceti's
+`Diffeomorph.infinite_fixingSubgroup_of_encard_le_two`); on a cylinder, the special points are
+`0` and `∞`, and the dilations `z ↦ e^{2πc} z`, one for each real `c`, do
+(`normalizationMap_exp_mul`). -/
+theorem infinite_setOf_ofComponent_mem_isotropy {v : x.domain.V} (h : x.IsTrivialComponent v)
     (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
-    (hs : (x.domain.toTreeCurve.markingSumEmpty.specialPoints (x.domain.cylinders i)).encard ≤ 2) :
-    Infinite (NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
-      (x.normalizationMap y₀)) := by
-  set S := x.domain.toTreeCurve.markingSumEmpty.specialPoints (x.domain.cylinders i)
-  -- The special points of the cylinder are exactly `0` and `∞`.
-  have hS : ({((0 : ℂ) : OnePoint ℂ), OnePoint.infty} : Set (OnePoint ℂ)) = S := by
-    have h0 := x.domain.zero_mem_specialPoints_cylinders i
-    have hinf := x.domain.infty_mem_specialPoints_cylinders i
-    rw [← StableCurve.TreeCurve.specialPoints_markingSumEmpty] at h0 hinf
-    exact (Set.toFinite _).eq_of_subset_of_encard_le
-      (Set.insert_subset h0 (Set.singleton_subset_iff.2 hinf))
-      (hs.trans (Set.encard_pair (OnePoint.coe_ne_infty 0)).ge)
-  -- The dilation by `e^{2πc}`, as a diffeomorphism fixing the special points.
-  let a (c : ℝ) : ℂˣ := Units.mk0 (Real.exp (2 * Real.pi * c) : ℂ)
-    (Complex.ofReal_ne_zero.2 (Real.exp_pos _).ne')
-  let φ (c : ℝ) : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞) S :=
-    Subgroup.inclusion (Diffeomorph.fixingSubgroup_congr hS).le
-      (OnePoint.dilationFixingZeroInfty ℂ ∞ (a c))
-  have hmem (c : ℝ) : (NodalGluing.AuxiliaryAut.ofComponent
-      (m := x.domain.toTreeCurve.markingSumEmpty) (x.domain.cylinders i) (φ c)).val ∈
+    (hs : (x.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard ≤ 2) :
+    {φ : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞)
+        (x.domain.toTreeCurve.markingSumEmpty.specialPoints v) |
+      (NodalGluing.AuxiliaryAut.ofComponent (m := x.domain.toTreeCurve.markingSumEmpty) v φ).val ∈
         NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
-          (x.normalizationMap y₀) := by
-    refine (NodalGluing.AuxiliaryAut.ofComponent_mem_isotropy_iff _).2 fun z ↦ ?_
-    induction z using OnePoint.rec with
-    | infty => simp [φ]
-    | coe z =>
-      simp only [φ, a, Subgroup.coe_inclusion, OnePoint.dilationFixingZeroInfty_apply_coe,
-        Units.val_mk0, h.normalizationMap_exp_mul]
-  refine Infinite.of_injective (fun c ↦ ⟨_, hmem c⟩) fun c c' hcc' ↦ ?_
-  have := OnePoint.dilationFixingZeroInfty_injective (Subgroup.inclusion_injective _
-    (NodalGluing.AuxiliaryAut.ofComponent_injective _ (Subtype.ext (Subtype.mk.inj hcc'))))
-  simp only [a, Units.ext_iff, Units.val_mk0, Complex.ofReal_inj, Real.exp_eq_exp] at this
-  have hπ : (2 * Real.pi) ≠ 0 := by positivity
-  simpa [mul_assoc, hπ] using this
+          (x.normalizationMap y₀)}.Infinite := by
+  by_cases hcyl : v ∈ range x.domain.cylinders
+  · obtain ⟨i, rfl⟩ := hcyl
+    set S := x.domain.toTreeCurve.markingSumEmpty.specialPoints (x.domain.cylinders i)
+    -- The special points of the cylinder are exactly `0` and `∞`.
+    have hS : ({((0 : ℂ) : OnePoint ℂ), OnePoint.infty} : Set (OnePoint ℂ)) = S := by
+      have h0 := x.domain.zero_mem_specialPoints_cylinders i
+      have hinf := x.domain.infty_mem_specialPoints_cylinders i
+      rw [← StableCurve.TreeCurve.specialPoints_markingSumEmpty] at h0 hinf
+      exact (Set.toFinite _).eq_of_subset_of_encard_le
+        (Set.insert_subset h0 (Set.singleton_subset_iff.2 hinf))
+        (hs.trans (Set.encard_pair (OnePoint.coe_ne_infty 0)).ge)
+    -- The dilation by `e^{2πc}`, as a diffeomorphism fixing the special points.
+    let a (c : ℝ) : ℂˣ := Units.mk0 (Real.exp (2 * Real.pi * c) : ℂ)
+      (Complex.ofReal_ne_zero.2 (Real.exp_pos _).ne')
+    let φ (c : ℝ) : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞) S :=
+      Subgroup.inclusion (Diffeomorph.fixingSubgroup_congr hS).le
+        (OnePoint.dilationFixingZeroInfty ℂ ∞ (a c))
+    refine Set.infinite_of_injective_forall_mem (f := φ) (fun c c' hcc' ↦ ?_) fun c ↦ ?_
+    · have := OnePoint.dilationFixingZeroInfty_injective (Subgroup.inclusion_injective _ hcc')
+      simp only [a, Units.ext_iff, Units.val_mk0, Complex.ofReal_inj, Real.exp_eq_exp] at this
+      have hπ : (2 * Real.pi) ≠ 0 := by positivity
+      simpa [mul_assoc, hπ] using this
+    · refine (NodalGluing.AuxiliaryAut.ofComponent_mem_isotropy_iff _).2 fun z ↦ ?_
+      induction z using OnePoint.rec with
+      | infty => simp [φ]
+      | coe z =>
+        simp only [φ, a, Subgroup.coe_inclusion, OnePoint.dilationFixingZeroInfty_apply_coe,
+          Units.val_mk0, h.normalizationMap_exp_mul]
+  · have := (Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞).infinite_fixingSubgroup_of_encard_le_two hs
+    refine Set.infinite_univ.mono fun φ _ ↦ Set.mem_ofPred.2 <|
+      NodalGluing.AuxiliaryAut.ofComponent_mem_isotropy (u := x.normalizationMap y₀)
+        (fun z z' ↦ ?_) φ
+    simp [x.normalizationMap_spherePoint y₀ hcyl, ← PreTrajectory.sphereMap_apply,
+      (x.isTrivialComponent_iff_of_notMem_range hcyl).1 h z z']
+
+/-- **A trivial component with two special points has infinitely many symmetries.** If the
+component `v` is trivial and carries at most two special points, the isotropy group of its map
+`w`, extended to the normalization by any value `y₀`, is infinite: it contains infinitely many
+diffeomorphisms of `v` extended by the identity on the other components
+(`infinite_setOf_ofComponent_mem_isotropy`). -/
+theorem infinite_isotropy_of_encard_specialPoints_le_two {v : x.domain.V}
+    (h : x.IsTrivialComponent v) (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    (hs : (x.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard ≤ 2) :
+    Infinite (NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+      (x.normalizationMap y₀)) :=
+  @Infinite.of_injective _ _ (h.infinite_setOf_ofComponent_mem_isotropy y₀ hs).to_subtype
+    (fun φ ↦ ⟨_, φ.property⟩) fun _ _ he ↦
+    Subtype.ext (NodalGluing.AuxiliaryAut.ofComponent_injective _ (Subtype.ext (Subtype.mk.inj he)))
 
 end IsTrivialComponent
 
