@@ -791,10 +791,10 @@ def thickenedModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0)
     (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n)))
     (h : n = 0 →
       DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
-        ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+        (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
         harea p <
       DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
-        ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+        (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
         harea q)
     (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h))
     (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)) : Type 1 :=
@@ -805,14 +805,7 @@ namespace thickenedModuli
 
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {h : n = 0 →
-    DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
-      ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
-      harea p <
-    DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
-      ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
-      harea q}
-  {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
+  {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
 
 /-- The class of a stable thickened trajectory in the thickened space. -/
