@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Data.Set.Finite.Basic
+import Mathlib.Data.Set.Finite.Basic
 public import TauCeti.Combinatorics.DepthFirstForest.Basic
 import TauCeti.Order.WellFounded.Basic
 
