@@ -33,7 +33,7 @@ the same parameter and vectors that intertwine the `φ α`. As for
 `SymplecticGeometry.StableMap`, the groupoid is induced from the product of a discrete groupoid
 with the map groupoid, here with target `M` times the total spaces of the charts
 (`SymplecticGeometry.StableMap.ThickenedMap.toChartElements`); its API is `homMk`,
-`homMkOfAuxiliaryIso`, `hom_ext`, `toElementsFunctor` and `isIsomorphic_iff`.
+`homMkOfAuxiliaryIso`, `hom_ext`, `toElementsFunctor` and `nonempty_hom_iff`.
 
 A family `γ` of elements of the groups of the data acts on the thickened maps (an `SMul`
 instance): it moves `b α` by `γ α`, composes `φ α` with the isomorphism of fibres
@@ -65,7 +65,7 @@ The image of the normalization of a thickened map under its map and its points i
 a compact subset `SymplecticGeometry.StableMap.ThickenedMap.chartImage` of `M` times the total
 spaces of the charts. When `A` is not empty, a thickened map is determined up to isomorphism by
 its parameter, its vectors and this image
-(`SymplecticGeometry.StableMap.ThickenedMap.isIsomorphic_iff_chartImage_eq`): over a datum `α`,
+(`SymplecticGeometry.StableMap.ThickenedMap.nonempty_hom_iff_chartImage_eq`): over a datum `α`,
 the image fixes the fibre of the chart, hence the curve through `φ α`, and the map. So the graph
 map `SymplecticGeometry.StableMap.graph`, to
 `P × TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) × ((α : A) → α.val.E)`, is
@@ -578,15 +578,14 @@ theorem homToElements_homMkOfAuxiliaryIso_hom (hp : x.p = y.p) (he : x.e = y.e)
   rw [homMkOfAuxiliaryIso, homToElements_homMk]
   exact AuxiliaryMarkedCurve.mapHomMk_hom (p := x.toElements) (q := y.toElements) e hu
 
-/-- Two thickened maps are isomorphic exactly when they have the same parameter and the same
-vectors, and an arrow of the map groupoid between them intertwines the isomorphisms to the
+/-- There is an arrow between two thickened maps exactly when they have the same parameter and the
+same vectors, and an arrow of the map groupoid between them intertwines the isomorphisms to the
 charts. -/
-theorem isIsomorphic_iff : IsIsomorphic x y ↔ x.p = y.p ∧ x.e = y.e ∧
+theorem nonempty_hom_iff : Nonempty (x ⟶ y) ↔ x.p = y.p ∧ x.e = y.e ∧
     ∃ f : x.toElements ⟶ y.toElements, ∀ α w, y.chartPoint α (DFunLike.coe
       (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) f.hom w) = x.chartPoint α w :=
-  ⟨fun ⟨e⟩ ↦ ⟨p_eq_of_hom e.hom, e_eq_of_hom e.hom, homToElements e.hom,
-      chartPoint_map_hom_apply e.hom⟩,
-    fun ⟨hp, he, f, hf⟩ ↦ ⟨(Groupoid.isoEquivHom _ _).symm (homMk f hp he hf)⟩⟩
+  ⟨fun ⟨f⟩ ↦ ⟨p_eq_of_hom f, e_eq_of_hom f, homToElements f, chartPoint_map_hom_apply f⟩,
+    fun ⟨hp, he, f, hf⟩ ↦ ⟨homMk f hp he hf⟩⟩
 
 /-! ### The image in the charts -/
 
@@ -624,12 +623,12 @@ theorem chartImage_eq_of_hom (f : x ⟶ y) : x.chartImage = y.chartImage := by
   simp only [Function.comp_apply, e, SmoothNodalMap.u_map_hom_apply, chartPoint_map_hom_apply]
 
 /-- **A thickened map is determined by its image in the charts.** If `A` is not empty, two
-thickened maps with the same parameter and the same vectors are isomorphic as soon as the image
-in the charts of the first lies in that of the second. For a datum `α` of `A`, the images fix
-the point `b α` of the base, and the isomorphism of curves is `φ α` of the first followed by the
-inverse of `φ α` of the second. -/
-theorem isIsomorphic_of_chartImage_le (hA : A.Nonempty) (hp : x.p = y.p) (he : x.e = y.e)
-    (h : x.chartImage ≤ y.chartImage) : IsIsomorphic x y := by
+thickened maps with the same parameter and the same vectors have an arrow from the first to the
+second as soon as the image in the charts of the first lies in that of the second. For a datum
+`α` of `A`, the images fix the point `b α` of the base, and the isomorphism of curves is `φ α` of
+the first followed by the inverse of `φ α` of the second. -/
+theorem nonempty_hom_of_chartImage_le (hA : A.Nonempty) (hp : x.p = y.p) (he : x.e = y.e)
+    (h : x.chartImage ≤ y.chartImage) : Nonempty (x ⟶ y) := by
   obtain ⟨a, ha⟩ := hA
   let α : A := ⟨a, ha⟩
   have hw (w : Σ i, x.curve.X i) :
@@ -660,20 +659,19 @@ theorem isIsomorphic_of_chartImage_le (hA : A.Nonempty) (hp : x.p = y.p) (he : x
     refine ⟨w', hu, hc, (y.chartPoint_eq_chartPoint_iff α).mp ?_⟩
     rw [hc α, AuxiliaryIso.coe_forgetAuxiliary, chartPoint_def, chartPoint_def]
     exact hψ w
-  refine ⟨(Groupoid.isoEquivHom _ _).symm (homMkOfAuxiliaryIso hp he ψ₀ (funext fun w ↦ ?_)
-    fun γ w ↦ ?_)⟩
+  refine ⟨homMkOfAuxiliaryIso hp he ψ₀ (funext fun w ↦ ?_) fun γ w ↦ ?_⟩
   · obtain ⟨w', hu, -, hq⟩ := hglued w
     rw [Function.comp_apply, ← GluedCurve.lift_mk y.curve.data y.u y.apply_fstPoint, hq,
       GluedCurve.lift_mk, hu]
   · obtain ⟨w', -, hc, hq⟩ := hglued w
     rw [(y.chartPoint_eq_chartPoint_iff γ).mpr hq, hc]
 
-/-- If `A` is not empty, two thickened maps are isomorphic exactly when they have the same
-parameter, the same vectors and the same image in the charts. -/
-theorem isIsomorphic_iff_chartImage_eq (hA : A.Nonempty) :
-    IsIsomorphic x y ↔ x.p = y.p ∧ x.e = y.e ∧ x.chartImage = y.chartImage :=
-  ⟨fun ⟨f⟩ ↦ ⟨p_eq_of_hom f.hom, e_eq_of_hom f.hom, chartImage_eq_of_hom f.hom⟩,
-    fun ⟨hp, he, h⟩ ↦ isIsomorphic_of_chartImage_le hA hp he h.le⟩
+/-- If `A` is not empty, there is an arrow between two thickened maps exactly when they have the
+same parameter, the same vectors and the same image in the charts. -/
+theorem nonempty_hom_iff_chartImage_eq (hA : A.Nonempty) :
+    Nonempty (x ⟶ y) ↔ x.p = y.p ∧ x.e = y.e ∧ x.chartImage = y.chartImage :=
+  ⟨fun ⟨f⟩ ↦ ⟨p_eq_of_hom f, e_eq_of_hom f, chartImage_eq_of_hom f⟩,
+    fun ⟨hp, he, h⟩ ↦ nonempty_hom_of_chartImage_le hA hp he h.le⟩
 
 end ThickenedMap
 
@@ -732,8 +730,8 @@ theorem graph_injective (hA : A ≠ ∅) : Function.Injective (graph Jfam β A) 
   induction c' using ObjectProperty.IsoClasses.ind with | h y hy => ?_
   rw [graph_mk, graph_mk, Prod.mk.injEq, Prod.mk.injEq] at h
   exact (ObjectProperty.IsoClasses.mk_eq_mk_iff _ _).mpr
-    (Groupoid.isIsomorphic_iff_nonempty_hom.mp (ThickenedMap.isIsomorphic_of_chartImage_le
-      (Finset.nonempty_of_ne_empty hA) h.1 h.2.2 h.2.1.le))
+    (ThickenedMap.nonempty_hom_of_chartImage_le (Finset.nonempty_of_ne_empty hA) h.1 h.2.2
+      h.2.1.le)
 
 /-! ### The action of the groups of the data -/
 
@@ -1050,14 +1048,13 @@ theorem homEquivOfEmpty_symm_apply (h : x.p = y.p) (f : x.toElements ⟶ y.toEle
     (homEquivOfEmpty h).symm f = homMk f h (Subsingleton.elim _ _) fun α ↦ isEmptyElim α :=
   (rfl)
 
-/-- Two thickened maps for no data are isomorphic exactly when they have the same parameter and
-isomorphic underlying maps in the map groupoid, as for stable maps
-(`SymplecticGeometry.StableMap.isIsomorphic_iff`). -/
-theorem isIsomorphic_iff_of_empty :
-    IsIsomorphic x y ↔ x.p = y.p ∧ IsIsomorphic x.toElements y.toElements := by
-  rw [isIsomorphic_iff]
-  exact ⟨fun ⟨hp, _, f, _⟩ ↦ ⟨hp, ⟨(Groupoid.isoEquivHom _ _).symm f⟩⟩,
-    fun ⟨hp, ⟨f⟩⟩ ↦ ⟨hp, Subsingleton.elim _ _, f.hom, fun α ↦ isEmptyElim α⟩⟩
+/-- There is an arrow between two thickened maps for no data exactly when they have the same
+parameter and there is an arrow between their underlying maps in the map groupoid, as for stable
+maps (`SymplecticGeometry.StableMap.nonempty_hom_iff`). -/
+theorem nonempty_hom_iff_of_empty :
+    Nonempty (x ⟶ y) ↔ x.p = y.p ∧ Nonempty (x.toElements ⟶ y.toElements) :=
+  ⟨fun ⟨f⟩ ↦ ⟨p_eq_of_hom f, ⟨homToElements f⟩⟩,
+    fun ⟨hp, ⟨f⟩⟩ ↦ ⟨(homEquivOfEmpty hp).symm f⟩⟩
 
 variable (x) in
 /-- **The automorphisms of a thickened map for no data are the isotropy group of its map**: the
@@ -1268,15 +1265,13 @@ def thickenedEmptyEquiv (Jfam : P → SmoothAlmostComplexStructure I M) (g n : �
     (β : secondHomology M) : thickened Jfam g n β ∅ ≃ moduli Jfam g n β where
   toFun := ObjectProperty.IsoClasses.lift
     (fun x hx ↦ Groupoid.IsoClasses.mk (x.toStableMap hx)) fun x y _ _ e ↦ by
-      rw [Groupoid.IsoClasses.mk_eq_mk_iff, ← Groupoid.isIsomorphic_iff_nonempty_hom,
-        StableMap.isIsomorphic_iff]
-      exact ThickenedMap.isIsomorphic_iff_of_empty.mp ⟨(Groupoid.isoEquivHom _ _).symm e⟩
+      rw [Groupoid.IsoClasses.mk_eq_mk_iff, StableMap.nonempty_hom_iff]
+      exact ThickenedMap.nonempty_hom_iff_of_empty.mp ⟨e⟩
   invFun := Groupoid.IsoClasses.lift
     (fun x ↦ ObjectProperty.IsoClasses.mk x.toThickenedMap x.finite_aut_toThickenedMap)
     fun x y e ↦ by
-      rw [ObjectProperty.IsoClasses.mk_eq_mk_iff, ← Groupoid.isIsomorphic_iff_nonempty_hom,
-        ThickenedMap.isIsomorphic_iff_of_empty]
-      exact StableMap.isIsomorphic_iff.mp ⟨(Groupoid.isoEquivHom _ _).symm e⟩
+      rw [ObjectProperty.IsoClasses.mk_eq_mk_iff, ThickenedMap.nonempty_hom_iff_of_empty]
+      exact StableMap.nonempty_hom_iff.mp ⟨e⟩
   left_inv c := by
     induction c using ObjectProperty.IsoClasses.ind with
     | h x hx => simp [ThickenedMap.toStableMap_toThickenedMap]

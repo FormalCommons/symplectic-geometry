@@ -26,7 +26,10 @@ submersion from the smooth locus `Y`, of dimension `dim B + 2`, to the base `B`
 (`NodalCurveFamily.isSubmersion_proj_comp_incl`). Near any point `y₀` of `Y` the local normal
 form of a submersion therefore gives a fibre chart
 (`SymplecticGeometry.NodalCurveFamily.exists_fibreChart`): a partial diffeomorphism `σ` from a
-box `V ×ˢ D` of `B × ℂ` onto an open neighbourhood of `y₀` in `Y`, over the base. It is a
+box `V ×ˢ D` of `B × ℂ` onto an open neighbourhood of `y₀` in `Y`, over the base. It can be
+taken with image inside any given neighbourhood of `y₀`
+(`SymplecticGeometry.NodalCurveFamily.exists_fibreChart_subset`), such as the complement of the
+nodes and the marks of a chart of stable curves. It is a
 diffeomorphism onto its image, with smooth inverse, which a smooth open embedding over the base
 need not be. With such a `σ`, `PartialDiffeomorph.fiberTransport σ b` moves the part of a fibre
 in the image of `σ` to the fibre over `b`, smoothly in `b`; its lemmas are in
@@ -136,6 +139,22 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
   {X : Type*} [TopologicalSpace X] {Y : Type*} [TopologicalSpace Y]
   [ChartedSpace (ModelProd H ℂ) Y] [IsManifold (I.prod 𝓘(ℝ, ℂ)) ∞ Y]
 
+/-- **Fibre charts of a family of nodal curves inside a neighbourhood.** For a base modelled
+without boundary on a finite-dimensional space, around each point `y₀` of the smooth locus and
+inside each neighbourhood `O` of `y₀` there are open sets `V ∋ proj (incl y₀)` of the base and
+`D` of `ℂ` and a smooth partial diffeomorphism `σ` from `V ×ˢ D` onto an open neighbourhood of
+`y₀` contained in `O`, over the base: `proj (incl (σ q)) = q.1` for `q ∈ V ×ˢ D`. -/
+theorem exists_fibreChart_subset [I.Boundaryless] [FiniteDimensional ℝ E]
+    (F : NodalCurveFamily I B X Y) (y₀ : Y) {O : Set Y} (hO : O ∈ 𝓝 y₀) :
+    ∃ (V : Set B) (D : Set ℂ)
+      (σ : PartialDiffeomorph (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) (B × ℂ) Y ∞),
+      IsOpen V ∧ F.proj (F.incl y₀) ∈ V ∧ IsOpen D ∧ σ.source = V ×ˢ D ∧ y₀ ∈ σ.target ∧
+      σ.target ⊆ O ∧ ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1 := by
+  have h := (F.isSubmersion_proj_comp_incl.isSubmersionAt y₀).isSubmersionAtOfComplement_complement
+  obtain ⟨e⟩ := TauCeti.nonempty_continuousLinearEquiv_of_prod_continuousLinearEquiv h.equiv.symm
+    (ContinuousLinearEquiv.refl ℝ (E × ℂ))
+  exact (h.trans_F e).exists_fiberChart_subset hO
+
 /-- **Fibre charts of a family of nodal curves.** For a base modelled without boundary on a
 finite-dimensional space, around each point `y₀` of the smooth locus there are open sets
 `V ∋ proj (incl y₀)` of the base and `D` of `ℂ` and a smooth partial diffeomorphism `σ` from
@@ -147,10 +166,8 @@ theorem exists_fibreChart [I.Boundaryless] [FiniteDimensional ℝ E]
       (σ : PartialDiffeomorph (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) (B × ℂ) Y ∞),
       IsOpen V ∧ F.proj (F.incl y₀) ∈ V ∧ IsOpen D ∧ σ.source = V ×ˢ D ∧ y₀ ∈ σ.target ∧
       ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1 := by
-  have h := (F.isSubmersion_proj_comp_incl.isSubmersionAt y₀).isSubmersionAtOfComplement_complement
-  obtain ⟨e⟩ := TauCeti.nonempty_continuousLinearEquiv_of_prod_continuousLinearEquiv h.equiv.symm
-    (ContinuousLinearEquiv.refl ℝ (E × ℂ))
-  exact (h.trans_F e).exists_fiberChart
+  obtain ⟨V, D, σ, hV, hb, hD, hs, hy, -, hσ⟩ := F.exists_fibreChart_subset y₀ Filter.univ_mem
+  exact ⟨V, D, σ, hV, hb, hD, hs, hy, hσ⟩
 
 section InChart
 

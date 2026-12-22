@@ -21,16 +21,15 @@ of `B \ A` vanish (`SymplecticGeometry.CurveChart.pullback_zero`). This is the m
 thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
 
 * `ThickenedMap.restrictHom`: an arrow of thickened maps gives an arrow of their restrictions,
-  with the same isomorphism of curves; it is functorial, so isomorphic thickened maps have
-  isomorphic restrictions (`ThickenedMap.isIsomorphic_restrict`).
+  with the same isomorphism of curves; it is functorial and injective.
 * `ThickenedMap.restrict_self` and `ThickenedMap.restrict_restrict`: restricting to all the data
   is the identity, and restricting twice is restricting once; both are equalities.
 * `ThickenedMap.restrict_smul`: the restriction of `γ • x` is `Finset.restrict₂ h γ` acting on the
   restriction of `x`, again an equality.
 * `ThickenedMap.chartImage_restrict`: the image in the charts of the restriction is the image of
   that of `x` under the projection forgetting the charts of the data of `B \ A`.
-* `ThickenedMap.exists_isIsomorphic_smul_of_isIsomorphic_restrict`: two `B`-thickened maps with
-  isomorphic restrictions to `A` differ, up to isomorphism, by the action of a family of elements
+* `ThickenedMap.exists_nonempty_hom_smul_of_hom_restrict`: two `B`-thickened maps with an arrow
+  between their restrictions to `A` differ, up to isomorphism, by the action of a family of elements
   of the groups of the data of `B` that is trivial on `A`; at a datum of `B \ A`, it is the
   element of the group of its chart given by `CurveChart.exists_smul_fibreHomeomorph_eq`.
 * `ThickenedMap.finite_aut_restrict`: for any `A`, empty or not, the restriction of a thickened
@@ -212,12 +211,6 @@ theorem restrictHom_injective : Function.Injective (restrictHom (x := x) (y := y
     rw [← homToElements_restrictHom_hom (h := h) (hx := hx) (hy := hy) f,
       ← homToElements_restrictHom_hom (h := h) (hx := hx) (hy := hy) f', hff']))
 
-/-- Isomorphic thickened maps have isomorphic restrictions. -/
-theorem isIsomorphic_restrict (hxy : IsIsomorphic x y) :
-    IsIsomorphic (x.restrict h hx) (y.restrict h hy) :=
-  let ⟨e⟩ := hxy
-  ⟨(Groupoid.isoEquivHom _ _).symm (restrictHom h hx hy e.hom)⟩
-
 /-! ### Automorphisms of a restriction -/
 
 variable (h hx) in
@@ -239,14 +232,13 @@ theorem finite_aut_restrict (hx' : Finite (Aut x)) : Finite (Aut (x.restrict h h
 
 variable (hx hy) in
 /-- **Thickened maps with isomorphic restrictions differ by the groups of the forgotten data**:
-if the restrictions to `A` of two `B`-thickened maps `x` and `y` are isomorphic, then for some
-family `γ` of elements of the groups of the data of `B`, trivial at the data of `A`, `γ • x` is
-isomorphic to `y`. -/
-theorem exists_isIsomorphic_smul_of_isIsomorphic_restrict
-    (hxy : IsIsomorphic (x.restrict h hx) (y.restrict h hy)) :
+if there is an arrow between the restrictions to `A` of two `B`-thickened maps `x` and `y`, then
+for some family `γ` of elements of the groups of the data of `B`, trivial at the data of `A`,
+there is an arrow from `γ • x` to `y`. -/
+theorem exists_nonempty_hom_smul_of_hom_restrict (f' : x.restrict h hx ⟶ y.restrict h hy) :
     ∃ γ : (α : B) → α.val.Γ, Finset.restrict₂ (π := fun α : Datum I M g n ↦ α.Γ) h γ = 1 ∧
-      IsIsomorphic (γ • x) y := by
-  obtain ⟨hp, he, f, hf⟩ := isIsomorphic_iff.mp hxy
+      Nonempty (γ • x ⟶ y) := by
+  obtain ⟨hp, he, f, hf⟩ := nonempty_hom_iff.mp ⟨f'⟩
   have key : ∀ α : B, ∃ δ : α.val.Γ, (α.val ∈ A → δ = 1) ∧ ∀ w, y.chartPoint α
       (DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) f.hom w) =
         δ • x.chartPoint α w := by
@@ -264,7 +256,7 @@ theorem exists_isIsomorphic_smul_of_isIsomorphic_restrict
   -- arrow from `(γ • x).toElements`, whose curve and map are those of `x`, to `y.toElements`.
   refine ⟨γ, funext fun α ↦ by
     simpa only [Finset.restrict₂_def, Pi.one_apply] using hγA _ α.property,
-    isIsomorphic_iff.mpr
+    nonempty_hom_iff.mpr
       ⟨by rw [smul_p]; simpa only [restrict_p] using hp, funext fun α ↦ ?_, f, fun α w ↦ ?_⟩⟩
   · rw [smul_e]
     by_cases hα : α.val ∈ A
