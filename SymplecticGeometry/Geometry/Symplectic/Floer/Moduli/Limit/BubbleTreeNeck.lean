@@ -13,6 +13,7 @@ import TauCeti.MeasureTheory.Integral.DominatedConvergence
 import TauCeti.MeasureTheory.Integral.EnergyConcentration
 import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
 import TauCeti.Topology.Algebra.Order.Field
+import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.MeasureTheory.Integral.Bochner.Set
 
@@ -47,6 +48,12 @@ In the namespace `TauCeti.SmoothTwoForm`:
   rescaled data move with parameters converging to a parameter of zero data, the maps take values
   in a compact set on which `e` is continuous and injective, and the Hamiltonian vector fields are
   continuous there in charts;
+* `IsBubbleLevel.tendstoLocallyUniformlyOn_floerEnergyDensity_of_tendsto`: for a level of data
+  `K_{pₙ}` with parameters `pₙ → p₀`, whose composed centres converge and whose composed scales
+  tend to `0`, of maps that are differentiable only on a neighbourhood of the limit centre, the
+  energy densities of the rescaled maps converge off `Z` as the third bound asks;
+  `IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop_of_tendsto` is the third bound for such
+  a level;
 * `IsBubbleTreeNeck`: a bubble tree (`TauCeti.SmoothTwoForm.IsBubbleTree`) that also carries the
   three neck bounds above, with threshold `δ` for the annulus, at every level, every bubbling point
   and every child level there; `IsBubbleTreeNeck.isBubbleTree` forgets the bounds;
@@ -100,6 +107,16 @@ as `R → ∞` since the density is integrable (`TauCeti.tendsto_setIntegral_com
 with converging parameters, Tau Ceti's
 `TauCeti.SmoothTwoForm.tendstoLocallyUniformlyOn_floerEnergyDensity_of_mapsTo_parametric` turns
 the `C¹` convergence of the level into the convergence of the rescaled densities.
+
+When the centres `cₙ = sₙ + εₙ s'ₙ` of a level of data `K_{pₙ}` tend to `c₀` and its scales
+`κₙ = εₙ ε'ₙ` tend to `0`, the rescaled data `κₙ K_{pₙ}(cₙ + κₙ w)` are one family over the
+parameters `((pₙ, cₙ), κₙ) → ((p₀, c₀), 0)`, whose Hamiltonian vector fields are continuous where
+`(p, c + κ w)` lies in the set of the data, by Tau Ceti's
+`TauCeti.SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_rescale`. If the maps `uₙ` are
+differentiable only near `c₀`, the rescaled maps are differentiable on a ball `ball 0 R` once
+`cₙ + κₙ • ball 0 R` lies in that neighbourhood. Tau Ceti's theorem then applies on
+`ball 0 R \ Z` to the sequence shifted past that index, and local uniform convergence on the union
+`(↑Z)ᶜ` of these open sets follows (`tendstoLocallyUniformlyOn_iUnion`).
 
 ## References
 
@@ -386,6 +403,140 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop_of_parametric [I.B
     fun α _ ↦ h.tendstoLocallyUniformlyOn_fderiv α
   simp only [hKs, hKt, hKs₀, hKt₀] at hdens
   exact h.eventually_setIntegral_annulus_lt_atTop hκ hloc hdens
+
+/-- **The energy densities of a level whose centres converge, for solutions on an open set.** Let
+`IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` be a level of data `K_{s,pₙ}`, `K_{t,pₙ}` at
+parameters `pₙ → p₀`, whose composed centres `cₙ = sₙ + εₙ s'ₙ` tend to `c₀` and whose composed
+scales `κₙ = εₙ ε'ₙ` tend to `0`. Suppose that:
+
+* the Hamiltonian vector fields of `K_s` and `K_t`, read in the chart at every point of a compact
+  set `K ⊆ M`, are continuous on `W × (extChartAt I x).target`, where `W` is a neighbourhood of
+  `(p₀, c₀)`;
+* `e` is continuous and injective on `K`;
+* every `uₙ` is differentiable and takes values in `K` on a neighbourhood `U` of `c₀`, and `v`
+  takes values in `K` off `Z`.
+
+Then off `Z`, the energy densities of the rescaled maps `w ↦ uₙ(cₙ + κₙ w)`, for the rescaled data
+`κₙ K_{pₙ}(cₙ + κₙ w)`, converge locally uniformly to the area density of `v`. Unlike in
+`IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop_of_parametric`, the rescaled maps need only
+be differentiable where `cₙ + κₙ w ∈ U`, which eventually holds on every bounded set. -/
+theorem IsBubbleLevel.tendstoLocallyUniformlyOn_floerEnergyDensity_of_tendsto [I.Boundaryless]
+    {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] {Ks Kt : P → ℝ × ℝ → M → ℝ}
+    {p : ℕ → P} {p₀ : P}
+    (h : IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u s ε w₀ ε' s' Z v q m' a)
+    (hp : Tendsto p atTop (𝓝 p₀)) {c₀ : ℝ × ℝ}
+    (hc : Tendsto (fun n ↦ s n + ε n • s' n) atTop (𝓝 c₀))
+    (hκ : Tendsto (fun n ↦ ε n * ε' n) atTop (𝓝 0))
+    {K : Set M} (hK : IsCompact K) {W : Set (P × (ℝ × ℝ))} (hW : W ∈ 𝓝 (p₀, c₀))
+    (hXs : ∀ x ∈ K, ContinuousOn (ω.hamiltonianVectorFieldInChartAt x (uncurry Ks))
+      (W ×ˢ (extChartAt I x).target))
+    (hXt : ∀ x ∈ K, ContinuousOn (ω.hamiltonianVectorFieldInChartAt x (uncurry Kt))
+      (W ×ˢ (extChartAt I x).target))
+    (he : ContinuousOn e K) (he_inj : InjOn e K) {U : Set (ℝ × ℝ)} (hU : U ∈ 𝓝 c₀)
+    (hu : ∀ n, MDifferentiableOn 𝓘(ℝ, ℝ × ℝ) I (u n) U) (huK : ∀ n, MapsTo (u n) U K)
+    (hvK : MapsTo v (↑Z)ᶜ K) :
+    TendstoLocallyUniformlyOn
+      (fun n ↦ ω.floerEnergyDensity
+        (fun w x ↦ (ε n * ε' n) * Ks (p n) (s n + ε n • s' n + (ε n * ε' n) • w) x)
+        (fun w x ↦ (ε n * ε' n) * Kt (p n) (s n + ε n • s' n + (ε n * ε' n) • w) x)
+        (fun w ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w)))
+      (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) atTop (↑Z)ᶜ := by
+  -- The rescaled data, as one family over the parameters `((p, c), κ)`.
+  set g : ((P × (ℝ × ℝ)) × ℝ) × (ℝ × ℝ) → P × (ℝ × ℝ) := fun r ↦
+    (r.1.1.1, r.1.1.2 + r.1.2 • r.2) with hg_def
+  have hg : Continuous g := by fun_prop
+  have hW' : ∀ z, g ⁻¹' W ∈ 𝓝 (((p₀, c₀), (0 : ℝ)), z) := fun z ↦
+    hg.continuousAt.preimage_mem_nhds
+      (by rwa [show g (((p₀, c₀), (0 : ℝ)), z) = (p₀, c₀) by simp [hg_def]])
+  have hX : ∀ {L : P → ℝ × ℝ → M → ℝ}, ∀ x ∈ K,
+      ContinuousOn (ω.hamiltonianVectorFieldInChartAt x (uncurry L))
+        (W ×ˢ (extChartAt I x).target) →
+      ContinuousOn (ω.hamiltonianVectorFieldInChartAt x (uncurry
+        fun (r : (P × (ℝ × ℝ)) × ℝ) (w : ℝ × ℝ) (y : M) ↦ r.2 * L r.1.1 (r.1.2 + r.2 • w) y))
+        ((g ⁻¹' W) ×ˢ (extChartAt I x).target) := fun x _ hL ↦
+    contDiffOn_zero.1 (contDiffOn_hamiltonianVectorFieldInChartAt_rescale
+      (contDiffOn_zero.2 hL) fun _ hr ↦ hr)
+  have hq : Tendsto (fun n ↦ ((p n, s n + ε n • s' n), ε n * ε' n)) atTop
+      (𝓝 ((p₀, c₀), (0 : ℝ))) := (hp.prodMk_nhds hc).prodMk_nhds hκ
+  -- Off `Z`, local uniform convergence is that on the bounded open sets `ball 0 R \ Z`.
+  have hZ : (↑Z)ᶜ = ⋃ R : ℕ, ball (0 : ℝ × ℝ) R ∩ (↑Z)ᶜ := by
+    rw [← iUnion_inter, iUnion_ball_nat, univ_inter]
+  have hS : ∀ R : ℕ, IsOpen (ball (0 : ℝ × ℝ) R ∩ (↑Z)ᶜ) := fun _ ↦
+    isOpen_ball.inter Z.finite_toSet.isClosed.isOpen_compl
+  rw [hZ]
+  refine tendstoLocallyUniformlyOn_iUnion hS fun R ↦ ?_
+  -- Eventually, the rescaling sends `ball 0 R` into `U`.
+  obtain ⟨δ, hδ, hδU⟩ := Metric.mem_nhds_iff.1 hU
+  have hev : ∀ᶠ n in atTop, ∀ w ∈ ball (0 : ℝ × ℝ) R,
+      s n + ε n • s' n + (ε n * ε' n) • w ∈ U := by
+    have hR : (0 : ℝ) < R + 1 := by positivity
+    filter_upwards [hc.eventually (ball_mem_nhds c₀ (half_pos hδ)),
+      hκ.eventually (ball_mem_nhds 0 (div_pos (half_pos hδ) hR))] with n hcn hκn w hw
+    simp only [mem_ball, dist_eq_norm, sub_zero] at hcn hκn hw
+    refine hδU (mem_ball_iff_norm.2 ?_)
+    rw [add_sub_right_comm]
+    refine (norm_add_le _ _).trans_lt ?_
+    rw [norm_smul]
+    have : ‖ε n * ε' n‖ * ‖w‖ < δ / 2 := by
+      calc ‖ε n * ε' n‖ * ‖w‖ ≤ ‖ε n * ε' n‖ * (R + 1) := by
+            gcongr
+            linarith
+        _ < δ / 2 / (R + 1) * (R + 1) := by gcongr
+        _ = δ / 2 := div_mul_cancel₀ _ hR.ne'
+    linarith
+  obtain ⟨N, hN⟩ := eventually_atTop.1 hev
+  rw [← map_add_atTop_eq_nat N, TauCeti.tendstoLocallyUniformlyOn_map_iff]
+  have hNt := tendsto_add_atTop_nat N
+  have hmaps : ∀ n, MapsTo (fun w ↦ s (n + N) + ε (n + N) • s' (n + N) +
+      (ε (n + N) * ε' (n + N)) • w) (ball (0 : ℝ × ℝ) R ∩ (↑Z)ᶜ) U := fun n _ hw ↦
+    hN (n + N) (Nat.le_add_left N n) _ hw.1
+  have hdens := tendstoLocallyUniformlyOn_floerEnergyDensity_of_mapsTo_parametric hK
+    (fun x hx ↦ hX x hx (hXs x hx)) (fun x hx ↦ hX x hx (hXt x hx)) he he_inj (hS R) (hq.comp hNt)
+    (fun z _ ↦ hW' z)
+    (u := fun n w ↦ u (n + N) (s (n + N) + ε (n + N) • s' (n + N) + (ε (n + N) * ε' (n + N)) • w))
+    (fun n ↦ (hu (n + N)).comp
+      ((by fun_prop : Differentiable ℝ fun w : ℝ × ℝ ↦
+        s (n + N) + ε (n + N) • s' (n + N) + (ε (n + N) * ε' (n + N)) • w).mdifferentiable
+        |>.mdifferentiableOn) (hmaps n))
+    (fun n ↦ (huK (n + N)).comp (hmaps n)) h.contMDiff.contMDiffOn
+    (hvK.mono_left inter_subset_right)
+    ((h.tendstoLocallyUniformlyOn.comp_tendsto hNt).mono inter_subset_right)
+    fun α _ ↦ ((h.tendstoLocallyUniformlyOn_fderiv α).comp_tendsto hNt).mono
+      (inter_subset_inter_left _ inter_subset_right)
+  simpa only [zero_mul, comp_def] using hdens
+
+/-- **The inner collars of a level whose centres converge, for solutions on an open set.** Under
+the hypotheses of `IsBubbleLevel.tendstoLocallyUniformlyOn_floerEnergyDensity_of_tendsto`, suppose
+also that the composed scales `κₙ = εₙ ε'ₙ` are eventually positive and that, for large `R`, the
+energy densities of the `uₙ` are eventually integrable on the balls of radius `R κₙ` about the
+composed centres `cₙ = sₙ + εₙ s'ₙ`. Then for every `η > 0` and large `R`, the energy of `uₙ` over
+the annulus `R κₙ / 2 ≤ |w - cₙ| ≤ 3 R κₙ / 2` of `ℂ` about `cₙ` is eventually less than `η`. -/
+theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop_of_tendsto [I.Boundaryless]
+    {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] {Ks Kt : P → ℝ × ℝ → M → ℝ}
+    {p : ℕ → P} {p₀ : P}
+    (h : IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u s ε w₀ ε' s' Z v q m' a)
+    (hp : Tendsto p atTop (𝓝 p₀)) {c₀ : ℝ × ℝ}
+    (hc : Tendsto (fun n ↦ s n + ε n • s' n) atTop (𝓝 c₀))
+    (hκ : Tendsto (fun n ↦ ε n * ε' n) atTop (𝓝 0)) (hκ₀ : ∀ᶠ n in atTop, 0 < ε n * ε' n)
+    (hloc : ∀ᶠ R in atTop, ∀ᶠ n in atTop,
+      IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n))
+        (ball (s n + ε n • s' n) (ε n * ε' n * R)))
+    {K : Set M} (hK : IsCompact K) {W : Set (P × (ℝ × ℝ))} (hW : W ∈ 𝓝 (p₀, c₀))
+    (hXs : ∀ x ∈ K, ContinuousOn (ω.hamiltonianVectorFieldInChartAt x (uncurry Ks))
+      (W ×ˢ (extChartAt I x).target))
+    (hXt : ∀ x ∈ K, ContinuousOn (ω.hamiltonianVectorFieldInChartAt x (uncurry Kt))
+      (W ×ˢ (extChartAt I x).target))
+    (he : ContinuousOn e K) (he_inj : InjOn e K) {U : Set (ℝ × ℝ)} (hU : U ∈ 𝓝 c₀)
+    (hu : ∀ n, MDifferentiableOn 𝓘(ℝ, ℝ × ℝ) I (u n) U) (huK : ∀ n, MapsTo (u n) U K)
+    (hvK : MapsTo v (↑Z)ᶜ K) :
+    ∀ η > 0, ∀ᶠ R in atTop, ∀ᶠ n in atTop,
+      ∫ w in {w : ℂ |
+          R * (ε n * ε' n) / 2 ≤ ‖w - equivRealProdCLM.symm (s n + ε n • s' n)‖ ∧
+          ‖w - equivRealProdCLM.symm (s n + ε n • s' n)‖ ≤ 3 * (R * (ε n * ε' n)) / 2},
+        ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (equivRealProdCLM w) < η :=
+  h.eventually_setIntegral_annulus_lt_atTop hκ₀ hloc
+    (h.tendstoLocallyUniformlyOn_floerEnergyDensity_of_tendsto hp hc hκ hK hW hXs hXt he he_inj hU
+      hu huK hvK)
 
 /-! ### The necks of a whole bubble tree -/
 
