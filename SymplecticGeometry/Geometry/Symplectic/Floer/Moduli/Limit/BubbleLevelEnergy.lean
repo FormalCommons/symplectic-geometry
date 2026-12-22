@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
+import SymplecticGeometry.MeasureTheory.Integral.Bochner.UniformLimit
 import TauCeti.Analysis.Normed.Module.Ball.Rescale
 import TauCeti.Geometry.Symplectic.Floer.Rescaling.Manifold
-import TauCeti.MeasureTheory.Integral.Bochner.Convergence
 import TauCeti.MeasureTheory.Integral.Bochner.Set
 import TauCeti.MeasureTheory.Integral.DominatedConvergence
 import TauCeti.Topology.MetricSpace.SeparatedBalls
@@ -36,13 +36,7 @@ In the namespace `TauCeti.SmoothTwoForm`:
 Both take the integrability of the energy densities of the `uₙ` on the discs `ball cₙ (κₙ R)`
 and the locally uniform convergence off `Z` of the rescaled energy densities to the area density
 of `v`: the hypotheses `hlocR` and `hdens` of `IsBubbleTree.isBubbleTreeNeck_of_imp`
-(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck.lean`).
-
-A step of the proof is stated on its own, at the root namespace:
-
-* `TendstoLocallyUniformlyOn.tendsto_setIntegral_of_subset_isCompact`: if `gₙ → f` locally
-  uniformly on `U`, the set integrals over a set `S` of finite measure inside a compact subset of
-  `U` converge.
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`).
 
 ## Proof
 
@@ -56,14 +50,14 @@ level). Split `ball 0 R` into these balls and the rest `D`, with Tau Ceti's
 energies tend to `m' z` plus the area of `v` over `ball z r`. The set `D` lies in the compact set
 `closedBall 0 R \ ⋃ z ∈ Z, ball z r`, which avoids `Z`, so there the rescaled densities converge
 uniformly and their integrals converge to the area of `v` over `D`
-(`TendstoLocallyUniformlyOn.tendsto_setIntegral_of_subset_isCompact`, from
-`tendsto_integral_of_L1` and Tau Ceti's `TendstoUniformlyOn.tendsto_setLIntegral_enorm_sub`).
+(`TendstoLocallyUniformlyOn.tendsto_setIntegral_of_subset_isCompact`).
 Adding up, the radius `r` drops out. Finally the area of `v` outside `ball 0 R` tends to `0` as
 `R → ∞` (`TauCeti.tendsto_setIntegral_compl_ball`), since the area density of `v` is integrable.
 
 The proof follows that of `IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop` in
-`BubbleTreeNeck.lean`, which treats an annulus of the level in the same way, with the union of the
-small balls about the bubbling points added.
+`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`, which
+treats an annulus of the level in the same way, with the union of the small balls about the
+bubbling points added.
 
 ## References
 
@@ -83,20 +77,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [Top
   {ω : SmoothTwoForm I M} {J₀ : SmoothAlmostComplexStructure I M} {Ks Kt : ℕ → ℝ × ℝ → M → ℝ}
   {e : M → F} {u : ℕ → ℝ × ℝ → M} {s s' : ℕ → ℝ × ℝ} {ε ε' : ℕ → ℝ} {w₀ : ℝ × ℝ}
   {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {q : M} {m' : ℝ × ℝ → ℝ} {a : ℝ}
-
-/-- **Set integrals pass to locally uniform limits on compact sets.** If `gₙ → f` locally
-uniformly on a set `U`, and `S` is a set of finite measure contained in a compact set
-`K ⊆ U`, such that `f` is almost everywhere strongly measurable on `S` and the `gₙ` are
-eventually integrable on `S`, then `∫ y in S, gₙ y ∂μ → ∫ y in S, f y ∂μ`. -/
-theorem _root_.TendstoLocallyUniformlyOn.tendsto_setIntegral_of_subset_isCompact
-    {X G ι : Type*} [TopologicalSpace X] [MeasurableSpace X] [NormedAddCommGroup G]
-    [NormedSpace ℝ G] {μ : Measure X} {l : Filter ι} {g : ι → X → G} {f : X → G}
-    {U K S : Set X} (h : TendstoLocallyUniformlyOn g f l U) (hKU : K ⊆ U)
-    (hK : IsCompact K) (hSK : S ⊆ K) (hS : μ S ≠ ⊤) (hf : AEStronglyMeasurable f (μ.restrict S))
-    (hg : ∀ᶠ n in l, IntegrableOn (g n) S μ) :
-    Tendsto (fun n ↦ ∫ y in S, g n y ∂μ) l (𝓝 (∫ y in S, f y ∂μ)) :=
-  tendsto_integral_of_L1 f hf hg
-    ((((h.mono hKU).tendstoUniformlyOn hK).mono hSK).tendsto_setLIntegral_enorm_sub hS)
 
 /-- **The energy of a level over a large disc.** Let `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a`
 be a level with eventually positive composed scales `κₙ = εₙ ε'ₙ` and composed centres
