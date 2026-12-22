@@ -7,31 +7,66 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Isotropy
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.ExtraMark
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.SegmentSymmetry
 
 /-!
-# Stability of thickened trajectories and their trivial components
+# Stability of thickened trajectories
 
-A thickened Floer trajectory `x` is stable when it has finitely many automorphisms
-(`SymplecticGeometry.Floer.ThickenedTrajectory.IsStable`). As for Floer trajectories
-(`SymplecticGeometry.Floer.Trajectory.IsStable.two_lt_encard_specialPoints`), stability forces
-each trivial component of the domain (`SymplecticGeometry.Floer.PreTrajectory.IsTrivialComponent`)
-to carry at least three special points.
+A thickened trajectory `x` is stable when it has finitely many automorphisms
+(`SymplecticGeometry.Floer.ThickenedTrajectory.IsStable`). This file gives a sufficient and a
+necessary condition for it, the thickened analogues of the two directions of
+`SymplecticGeometry.Floer.Trajectory.isStable_iff_forall_trivial`.
 
-An automorphism of the domain that lies in the isotropy group of the map `w` and is the identity
-off a trivial component `v` is an automorphism of the pre-trajectory
-(`SymplecticGeometry.Floer.PreTrajectory.isoOfIsotropy`). It keeps the punctures `start α` and
-`stop α` and the vectors `e α` of the data, since it is an automorphism of `x` itself, and it fixes
-each extra mark, since no extra mark lies on a trivial component
-(`SymplecticGeometry.Floer.ThickenedTrajectory.not_isTrivialComponent_marking_inr`). So it keeps
-the thickening data, and is an automorphism of `x`. With at most two special points on `v`,
-there are infinitely many such automorphisms of the domain
-(`PreTrajectory.IsTrivialComponent.infinite_setOf_ofComponent_mem_isotropy`).
+An automorphism of `x` is an automorphism of the domain that intertwines the map `w` of the
+pre-trajectory, extended to the normalization
+(`SymplecticGeometry.Floer.PreTrajectory.normalizationMap`), and that also fixes each extra mark
+of each datum (`SymplecticGeometry.Floer.ThickenedTrajectory.KeepsThickening`). Both conditions
+say that it lies in the isotropy group of one map: the map `w` paired, at each point, with the
+labels `(α, k)` of the extra marks there
+(`SymplecticGeometry.Floer.ThickenedTrajectory.markedNormalizationMap`). So `x` is stable exactly
+when that isotropy group is finite
+(`SymplecticGeometry.Floer.ThickenedTrajectory.isStable_iff_finite_isotropy`).
+
+For the sufficient condition, the finiteness of that isotropy group is checked one component at
+a time, by Tau Ceti's `TauCeti.NodalGluing.AuxiliaryAut.finite_isotropy_of_forall_finite_setOf`.
+On a component in the segment of a datum, the isotropy group of `w` alone may be infinite: only
+the extra marks make the symmetries there finitely many, and only the identity fixes the special
+points and the extra marks of the datum
+(`SymplecticGeometry.Floer.ThickenedTrajectory.finite_setOf_forall_marking_point_inr`). On a
+component in no segment the perturbation terms vanish, so the map solves the unperturbed equations
+there, and the analysis of one component shared with the trajectory criterion applies
+(`SymplecticGeometry.Floer.PreTrajectory.finite_setOf_normalizationMap_eq`), since a sphere in no
+segment is pseudoholomorphic
+(`SymplecticGeometry.Floer.ThickenedTrajectory.isPseudoholomorphic_sphere_of_forall_notMem`). The
+proof follows that of
+`SymplecticGeometry.Floer.Trajectory.isStable_of_forall_two_lt_encard_specialPoints`.
+
+For the necessary condition, a trivial component `v`
+(`SymplecticGeometry.Floer.PreTrajectory.IsTrivialComponent`) with at most two special points
+carries infinitely many diffeomorphisms which, extended by the identity off `v`, preserve `w`
+(`PreTrajectory.IsTrivialComponent.infinite_setOf_ofComponent_mem_isotropy`). No extra mark lies
+on a trivial component
+(`SymplecticGeometry.Floer.ThickenedTrajectory.not_isTrivialComponent_marking_inr`), so they fix
+every extra mark too, and the isotropy group above is infinite
+(`TauCeti.NodalGluing.AuxiliaryAut.infinite_isotropy_of_infinite_setOf_ofComponent_mem`).
+
+## Main definitions
+
+* `SymplecticGeometry.Floer.ThickenedTrajectory.markedNormalizationMap`: the map `w` on the
+  normalization, paired with the labels of the extra marks at each point.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.ThickenedTrajectory.keepsThickening_isoOfIsotropy_ofComponent`: a
-  symmetry of `w` supported on a trivial component keeps the thickening data.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.isStable_iff_finite_isotropy`: a thickened
+  trajectory is stable exactly when the isotropy group of `markedNormalizationMap` is finite.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.isStable_of_forall_finite_setOf`: if on every
+  component of the domain only finitely many diffeomorphisms fixing the special points preserve
+  the map `w` and fix every extra mark on that component, the thickened trajectory is stable.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.isStable_of_forall_two_lt_encard_specialPoints`:
+  if every trivial component of the domain that lies in the segment of no datum carries more than
+  two special points, the thickened trajectory is stable.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.IsStable.two_lt_encard_specialPoints`: on a
   stable thickened trajectory, each trivial component carries more than two special points.
 
@@ -42,18 +77,19 @@ there are infinitely many such automorphisms of the domain
   and their isomorphisms.
 -/
 
-public section
+public noncomputable section
 
-open AlgebraicTopology CategoryTheory HomotopyGroup TauCeti Set
-open scoped Manifold
+open AlgebraicTopology CategoryTheory HomotopyGroup TauCeti TauCeti.NodalGluing Set
+open scoped Manifold TauCeti.ComplexManifold
 
 namespace SymplecticGeometry.Floer
+
+namespace ThickenedTrajectory
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {I : ModelWithCorners ℝ E E} {M : Type} [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
-
-variable [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
+  [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
   {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
     (TopCat.of M) →+ ℝ}
   {harea : ∀ y a, area (hurewiczIntHom M y 1 a) =
@@ -62,10 +98,7 @@ variable [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
   {chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
     (TopCat.of M) →+ ℤ}
   {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
-
-namespace ThickenedTrajectory
-
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
   {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
@@ -73,51 +106,164 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
 
 open scoped ContDiff
 
-/-- **A symmetry of `w` supported on a trivial component keeps the thickening data.** Let `v` be a
-trivial component of the domain, and `φ` a diffeomorphism of `v` fixing its special points whose
-extension by the identity to the other components lies in the isotropy group of `w`, extended to
-the normalization by any value `y₀`. Then the automorphism of the pre-trajectory that it gives
-(`PreTrajectory.isoOfIsotropy`) keeps the thickening data: no extra mark lies on `v`
-(`not_isTrivialComponent_marking_inr`), so it fixes each of them. -/
-theorem keepsThickening_isoOfIsotropy_ofComponent {v : x.domain.V} (hv : x.IsTrivialComponent v)
+/-! ### The isotropy group of the map with the extra marks -/
+
+/-- **The map `w` with the extra marks.** At a point of the normalization of the domain, the
+value of the map `w` of the pre-trajectory, extended to the normalization by `y₀`
+(`PreTrajectory.normalizationMap`), together with the set of labels `(α, k)` of the extra marks
+of the data at that point. -/
+def markedNormalizationMap (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    (w : Σ _ : x.domain.V, OnePoint ℂ) :
+    (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × Set (Σ α : A, Fin α.val.2.r) :=
+  (x.normalizationMap y₀ w, {l | x.domain.segmentIncl (x.start l.1) (x.stop l.1)
+    (x.start_lt_stop l.1) ((x.marking l.1).point (.inr l.2)) = w})
+
+@[simp]
+theorem fst_markedNormalizationMap (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    (w : Σ _ : x.domain.V, OnePoint ℂ) :
+    (x.markedNormalizationMap y₀ w).1 = x.normalizationMap y₀ w :=
+  (rfl)
+
+@[simp]
+theorem mem_snd_markedNormalizationMap (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    (w : Σ _ : x.domain.V, OnePoint ℂ) (l : Σ α : A, Fin α.val.2.r) :
+    l ∈ (x.markedNormalizationMap y₀ w).2 ↔
+      x.domain.segmentIncl (x.start l.1) (x.stop l.1) (x.start_lt_stop l.1)
+        ((x.marking l.1).point (.inr l.2)) = w :=
+  Iff.rfl
+
+/-- An automorphism of the domain intertwines `markedNormalizationMap` exactly when it
+intertwines the map `w`, extended to the normalization, and fixes every extra mark of every
+datum. -/
+theorem mem_isotropy_markedNormalizationMap_iff
     (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
-    (φ : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞)
-      (x.domain.toTreeCurve.markingSumEmpty.specialPoints v))
-    (hφ : (NodalGluing.AuxiliaryAut.ofComponent (m := x.domain.toTreeCurve.markingSumEmpty) v
-        φ).val ∈ NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
-          (x.normalizationMap y₀)) :
-    KeepsThickening x x (x.isoOfIsotropy y₀ ⟨_, hφ⟩) where
+    (e : x.domain.toTreeCurve.Iso x.domain.toTreeCurve) :
+    e ∈ AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+        (x.markedNormalizationMap y₀) ↔
+      e ∈ AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+          (x.normalizationMap y₀) ∧
+        ∀ (α : A) k, e (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+            ((x.marking α).point (.inr k))) =
+          x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+            ((x.marking α).point (.inr k)) := by
+  simp only [AuxiliaryAut.mem_isotropy_iff_forall]
+  refine ⟨fun he ↦ ⟨fun w ↦ by simpa using congrArg Prod.fst (he w), fun α k ↦ ?_⟩,
+    fun he w ↦ Prod.ext (he.1 w) (Set.ext fun l ↦ ?_)⟩
+  · exact ((Set.ext_iff.1 (congrArg Prod.snd (he _)) ⟨α, k⟩).2 rfl).symm
+  · rw [mem_snd_markedNormalizationMap, mem_snd_markedNormalizationMap]
+    exact ⟨fun h ↦ EquivLike.injective e ((he.2 l.1 l.2).trans h), fun h ↦ h ▸ (he.2 l.1 l.2).symm⟩
+
+/-- **A symmetry of `w` fixing the extra marks keeps the thickening data.** If an element `g` of
+the isotropy group of `w`, extended to the normalization by `y₀`, fixes every extra mark of
+every datum, the automorphism of the pre-trajectory that it gives (`PreTrajectory.isoOfIsotropy`)
+keeps the thickening data. -/
+theorem keepsThickening_isoOfIsotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    (g : AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+      (x.normalizationMap y₀))
+    (hg : ∀ (α : A) k, (g : x.domain.toTreeCurve.Iso x.domain.toTreeCurve)
+        (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+          ((x.marking α).point (.inr k))) =
+      x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+        ((x.marking α).point (.inr k))) :
+    KeepsThickening x x (x.isoOfIsotropy y₀ g) where
   val_start _ := rfl
   val_stop _ := rfl
   e_eq _ := rfl
   domainIso_segmentIncl_marking_point_inr α k := by
     rw [PreTrajectory.domainIso_isoOfIsotropy]
-    refine NodalGluing.AuxiliaryAut.ofComponent_apply_mk_of_ne
-      (m := x.domain.toTreeCurve.markingSumEmpty) (i := v) (fun he ↦ ?_) φ _
-    exact x.not_isTrivialComponent_marking_inr α k (he ▸ hv)
+    exact hg α k
+
+/-- **Stability is the finiteness of an isotropy group.** For any value `y₀`, a thickened
+trajectory is stable exactly when only finitely many automorphisms of its domain intertwine
+`markedNormalizationMap y₀`, that is, preserve the map `w` and fix every extra mark. -/
+theorem isStable_iff_finite_isotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
+    x.IsStable ↔ Finite (AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+      (x.markedNormalizationMap y₀)) := by
+  rw [isStable_iff_finite_iso]
+  refine ⟨fun _ ↦ ?_, fun _ ↦ ?_⟩
+  · have hg (g : AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+        (x.markedNormalizationMap y₀)) :=
+      (x.mem_isotropy_markedNormalizationMap_iff y₀ _).1 g.property
+    refine Finite.of_injective (fun g ↦ (⟨InducedCategory.homMk
+        (x.isoOfIsotropy y₀ ⟨_, (hg g).1⟩), mem_isoSubgroupoid_arrows_iff.2 <|
+          x.keepsThickening_isoOfIsotropy y₀ _ (hg g).2⟩ : x.Iso x)) fun g g' he ↦ ?_
+    simpa using congrArg (fun f : x.Iso x ↦ PreTrajectory.Iso.domainIso f.val.hom) he
+  · refine Finite.of_injective (fun e : x.Iso x ↦ (⟨PreTrajectory.Iso.domainIso e.val.hom,
+        (x.mem_isotropy_markedNormalizationMap_iff y₀ _).2
+          ⟨(x.mem_isotropy_normalizationMap_iff y₀ _).2
+            (PreTrajectory.Iso.map_puncturedHomeomorph e.val.hom),
+          (Iso.keepsThickening e).domainIso_segmentIncl_marking_point_inr⟩⟩ :
+        AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+          (x.markedNormalizationMap y₀)))
+      fun e e' hee' ↦ Subtype.ext <| InducedCategory.hom_ext <| PreTrajectory.hom_ext <|
+        congrArg Subtype.val hee'
+
+/-! ### A sufficient condition -/
+
+/-- **Stability of a thickened trajectory, one component at a time.** Let `y₀` be any value. If
+on every component `v` of the domain only finitely many diffeomorphisms `φ` fixing the special
+points of `v` both preserve the map `w` of the pre-trajectory on `v`, extended to the
+normalization by `y₀` (`PreTrajectory.normalizationMap`), and fix every extra mark of every
+datum that lies on `v`, then the thickened trajectory is stable. -/
+theorem isStable_of_forall_finite_setOf (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    (hfin : ∀ v, {φ : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞)
+        (x.domain.toTreeCurve.markingSumEmpty.specialPoints v) |
+      (∀ z, x.normalizationMap y₀ ⟨v, (φ : OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ) z⟩ =
+          x.normalizationMap y₀ ⟨v, z⟩) ∧
+        ∀ (α : A) k z, x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+            ((x.marking α).point (.inr k)) = ⟨v, z⟩ →
+          (φ : OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ) z = z}.Finite) :
+    x.IsStable :=
+  (x.isStable_iff_finite_isotropy y₀).2 <|
+    AuxiliaryAut.finite_isotropy_of_forall_finite_setOf fun v ↦ (hfin v).subset fun φ hφ ↦
+      ⟨fun z ↦ by simpa using congrArg Prod.fst (hφ z), fun α k z hz ↦ by
+        have hl := (Set.ext_iff.1 (congrArg Prod.snd (hφ z)) ⟨α, k⟩).2 hz
+        rw [mem_snd_markedNormalizationMap] at hl
+        exact eq_of_heq (Sigma.mk.inj_iff.1 (hz.symm.trans hl)).2.symm⟩
+
+/-- **A thickened trajectory whose trivial components off the segments carry three or more
+special points is stable.** If every component `v` of the domain that lies in the segment of no
+datum, and on which the data of `x` are trivial (`IsTrivialComponent`), has more than two special
+points, then `x` has finitely many automorphisms. -/
+theorem isStable_of_forall_two_lt_encard_specialPoints
+    (hx : ∀ v, (∀ α : A, v ∉ x.domain.segmentSet (x.start α) (x.stop α)) →
+      x.IsTrivialComponent v →
+        2 < (x.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard) :
+    x.IsStable := by
+  refine x.isStable_of_forall_finite_setOf
+    (x.map ⟨_, x.domain.mk_coe_mem_punctured (x.domain.cylinders 0) one_ne_zero⟩) fun v ↦ ?_
+  by_cases hseg : ∃ α : A, v ∈ x.domain.segmentSet (x.start α) (x.stop α)
+  · obtain ⟨α, hα⟩ := hseg
+    exact (x.finite_setOf_forall_marking_point_inr α hα).subset fun φ hφ ↦ hφ.2 α
+  push Not at hseg
+  refine (x.toPreTrajectory.finite_setOf_normalizationMap_eq _ (hx v hseg) fun hcyl ↦ ?_).subset
+    fun φ hφ ↦ hφ.1
+  have hJ := x.isPseudoholomorphic_sphere_of_forall_notMem hcyl hseg
+  simp only [← PreTrajectory.sphereMap_apply] at hJ
+  exact ⟨_, hJ⟩
+
+/-! ### A necessary condition -/
 
 /-- **On a stable thickened trajectory, every trivial component carries three or more special
 points.** If `x` is stable, each component `v` of its domain on which its data are trivial
 (`PreTrajectory.IsTrivialComponent`), sphere or cylinder, has more than two special points.
 Otherwise infinitely many diffeomorphisms of `v`, extended by the identity off `v`, preserve `w`
-(`PreTrajectory.IsTrivialComponent.infinite_setOf_ofComponent_mem_isotropy`), and each gives an
-automorphism of `x` (`keepsThickening_isoOfIsotropy_ofComponent`), distinct ones for distinct
-diffeomorphisms. No extra mark of a datum lies on such a component
-(`not_isTrivialComponent_marking_inr`), so the theorem needs no hypothesis on the marks. -/
+(`PreTrajectory.IsTrivialComponent.infinite_setOf_ofComponent_mem_isotropy`). They fix every
+extra mark, since none lies on `v` (`not_isTrivialComponent_marking_inr`), so the theorem needs
+no hypothesis on the marks, and they make the automorphisms of `x` infinitely many
+(`isStable_iff_finite_isotropy`). -/
 theorem IsStable.two_lt_encard_specialPoints (hx : x.IsStable) {v : x.domain.V}
     (hv : x.IsTrivialComponent v) :
     2 < (x.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard := by
   refine lt_of_not_ge fun hs ↦ ?_
   let y₀ := x.map ⟨_, x.domain.mk_coe_mem_punctured (x.domain.cylinders 0) one_ne_zero⟩
-  have := (hv.infinite_setOf_ofComponent_mem_isotropy y₀ hs).to_subtype
-  have hfin : Finite (x.Iso x) := (x.isStable_iff_finite_iso).1 hx
-  refine not_finite_iff_infinite.2 (@Infinite.of_injective _ _ this
-    (fun φ ↦ (⟨InducedCategory.homMk (x.isoOfIsotropy y₀ ⟨_, φ.property⟩),
-      mem_isoSubgroupoid_arrows_iff.2 <|
-        x.keepsThickening_isoOfIsotropy_ofComponent hv y₀ φ.val φ.property⟩ : x.Iso x))
-    fun φ ψ he ↦ Subtype.ext (NodalGluing.AuxiliaryAut.ofComponent_injective
-      (m := x.domain.toTreeCurve.markingSumEmpty) v (Subtype.ext ?_))) hfin
-  simpa using congrArg (fun f : x.Iso x ↦ PreTrajectory.Iso.domainIso f.val.hom) he
+  refine not_finite_iff_infinite.2
+    (AuxiliaryAut.infinite_isotropy_of_infinite_setOf_ofComponent_mem
+      ((hv.infinite_setOf_ofComponent_mem_isotropy y₀ hs).mono fun φ hφ ↦
+        (x.mem_isotropy_markedNormalizationMap_iff y₀ _).2 ⟨hφ, fun α k ↦ ?_⟩))
+    ((x.isStable_iff_finite_isotropy y₀).1 hx)
+  exact AuxiliaryAut.ofComponent_apply_mk_of_ne (m := x.domain.toTreeCurve.markingSumEmpty)
+    (fun he ↦ x.not_isTrivialComponent_marking_inr α k (by rwa [he])) φ _
 
 end ThickenedTrajectory
 
