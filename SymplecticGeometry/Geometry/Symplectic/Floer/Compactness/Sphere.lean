@@ -178,21 +178,6 @@ open MeasureTheory
 
 variable {w : OnePoint ℂ → M}
 
-omit [FiniteDimensional ℝ E] [I.Boundaryless] [IsManifold I (⊤ : ℕ∞) M] in
-/-- A smooth map of the Riemann sphere, read on the plane in the real coordinates
-`Complex.equivRealProdCLM`, is smooth. -/
-theorem contMDiff_comp_coe_equivRealProdCLM_symm (hw : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w) :
-    ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) fun y ↦ w (equivRealProdCLM.symm y) :=
-  (hw.comp contMDiff_coe_real).comp equivRealProdCLM.symm.contDiff.contMDiff
-
-omit [FiniteDimensional ℝ E] [I.Boundaryless] [IsManifold I (⊤ : ℕ∞) M] in
-/-- A smooth map of the Riemann sphere, read in the chart at `∞` in the real coordinates
-`Complex.equivRealProdCLM`, is smooth. -/
-theorem contMDiff_comp_invChart_symm_equivRealProdCLM_symm
-    (hw : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w) :
-    ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) fun y ↦ w (invChart.symm (equivRealProdCLM.symm y)) :=
-  (hw.comp contMDiff_invChart_symm_real).comp equivRealProdCLM.symm.contDiff.contMDiff
-
 omit [FiniteDimensional ℝ E] [I.Boundaryless] in
 /-- A pseudoholomorphic sphere `w` which on the plane is a map `v : ℝ × ℝ → M`, read in the real
 coordinates `Complex.equivRealProdCLM`, gives a solution `v` of the Floer equation with zero
