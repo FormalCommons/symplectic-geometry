@@ -368,15 +368,10 @@ theorem surjective_sobolevL_ofDelbarEqZero (h : ∀ z, delbar J u₀ z = 0)
     refine ⟨⟨((x : _ × E).1, 0), mem_sobolevDomain_iff.2 hx⟩, funext fun i ↦ Subtype.ext ?_⟩
     rw [ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_coe, sobolevL_apply, sobolevL_apply,
       Submodule.coe_add, Submodule.coe_add, coe_sobolevK, coe_sobolevK,
-      -- In both, the two sides are the zero of `E'`, read as tangent spaces at
-      -- `componentMap hu₀ i y` and at `u₀ ⟨i, y⟩`.
-      (ofDelbarEqZero_K_apply_eq_iff (G := G) (d := d) (hu₀ := hu₀) (h := h) (hη := hη)
-        i _ 0).2 fun y v ↦ by simp; rfl,
-      (ofDelbarEqZero_K_apply_eq_iff (G := G) (d := d) (hu₀ := hu₀) (h := h)
-        i _ 0).2 fun y v ↦ by simp; rfl,
       IsRealCauchyRiemannOperator.sobolevSuccL_congr_of_eq (A i) (S₀.isRealCauchyRiemannOperator i)
         (S₀.contMDiffCovariantDerivativeOn i) volume p 0 (S.isRealCauchyRiemannOperator i)
         (S.contMDiffCovariantDerivativeOn i) (by rw [ofDelbarEqZero_D, ofDelbarEqZero_D])]
+    rw [ofDelbarEqZero_K_apply_of_snd_eq_zero i rfl, ofDelbarEqZero_zero_K, LinearMap.zero_apply]
   -- `S` sends `(0, e)` to the Sobolev forms of `K i (_, e)`, which are those of `σ`.
   have hσ : Submodule.span ℝ ((fun σ i ↦ smoothZeroOneSectionsToSobolev (A i) p (σ i)) ''
       (s : Set (∀ i,

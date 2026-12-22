@@ -61,8 +61,11 @@ Write `f i` for the restriction of `u₀` to the component `C i`, as a smooth ma
   the parameter `0` the derivative of the perturbation term along a family is `η u₀ · (∂_t e t)`,
   whatever the variation of the map.
   `LinearizationSplitting.ofDelbarEqZero_K_apply_eq_iff`: `K i (_, ė)` is a smooth form `σ`
-  exactly when `σ`, read in `TM`, is `η u₀ · ė`. For the zero perturbation the hypothesis `hη`
-  is `SymplecticGeometry.StableMap.Perturbation.contMDiff_zero_toFun_comp`.
+  exactly when `σ`, read in `TM`, is `η u₀ · ė`; `K i` vanishes where `ė = 0`
+  (`LinearizationSplitting.ofDelbarEqZero_K_apply_of_snd_eq_zero`), and everywhere for the zero
+  perturbation (`LinearizationSplitting.ofDelbarEqZero_zero_K`). For the zero perturbation the
+  hypothesis `hη` is `SymplecticGeometry.StableMap.Perturbation.contMDiff_zero_toFun_comp`, in
+  `SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization`.
 
 The operators `D i` collect the derivative of `∂bar_J` and the dependence of `η` on the value
 `u z`, and the `K i` its dependence on the parameter and, through finitely many moving points, on
@@ -349,26 +352,6 @@ structure LinearizationSplitting (d : NodalGluing.FlagPairData ι Flag C) (η : 
     linearization η u e ⟨i, y⟩ v = (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y
       (D i ξ y v + K i (fun x ↦ variation I u x, deriv e 0) y v)
 
-omit [FiniteDimensional ℝ E'] in
-/-- **The zero perturbation term along a map smooth on a component.** If `u` is smooth on the
-component `C i`, then for every parameter `e` the zero perturbation term at `u` and `e`, on `C i`,
-is a smooth map `TC_i → TM` over `u`, the zero section along `u`: this is the hypothesis of
-`SymplecticGeometry.StableMap.LinearizationSplitting.ofDelbarEqZero` for the zero perturbation. -/
-theorem Perturbation.contMDiff_zero_toFun_comp {u : (Σ i, C i) → M} {i : ι}
-    (hu : ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u ⟨i, y⟩) (e : E) :
-    ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞
-      fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
-        (⟨u ⟨i, v.proj⟩, (0 : Perturbation C E J).toFun u ⟨i, v.proj⟩ e v.snd⟩ :
-          TangentBundle I M) := by
-  refine ((Bundle.contMDiff_zeroSection ℝ (TangentSpace I : M → Type _)).comp
-    (hu.comp (contMDiff_proj (TangentSpace 𝓘(ℝ, ℂ))))).congr fun v ↦ ?_
-  rw [Perturbation.toFun_zero, zero_apply, zero_apply]
-  ext
-  · rw [Function.comp_apply, zeroSection_proj]
-    rfl
-  · rw [Function.comp_apply, zeroSection_snd]
-    rfl
-
 namespace LinearizationSplitting
 
 variable {G} {d : NodalGluing.FlagPairData ι Flag C} {η : Perturbation C E J} {e₀ : E}
@@ -485,6 +468,28 @@ theorem ofDelbarEqZero_K_apply_eq_iff (i : ι)
   refine ContMDiffSection.ext fun y ↦ ContinuousLinearMap.ext fun v ↦
     ((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).injective ?_
   rw [fiberEquiv_ofDelbarEqZero_K_apply, hσ]
+
+/-- The part of finite rank of `ofDelbarEqZero` vanishes at a pair whose parameter variation is
+`0`. -/
+theorem ofDelbarEqZero_K_apply_of_snd_eq_zero (i : ι)
+    {p : (∀ x : (ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).point, TangentSpace I (u₀ x)) × E}
+    (hp : p.2 = 0) :
+    (ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).K i p = 0 := by
+  -- `K i` is a linear map of the parameter, composed with the second projection.
+  obtain ⟨x, e⟩ := p
+  obtain rfl : e = 0 := hp
+  exact (LinearMap.comp_apply _ (LinearMap.snd ℝ _ E) (x, 0)).trans (map_zero _)
+
+/-- For the zero perturbation, the part of finite rank of `ofDelbarEqZero` vanishes. -/
+@[simp]
+theorem ofDelbarEqZero_zero_K
+    {hη : ∀ i (e : E), ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞
+      fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
+        (⟨u₀ ⟨i, v.proj⟩, (0 : Perturbation C E J).toFun u₀ ⟨i, v.proj⟩ e v.snd⟩ :
+          TangentBundle I M)} (i : ι) :
+    (ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).K i = 0 :=
+  -- At each point, `K i p` is the inverse of `fiberEquiv` composed with the zero term.
+  LinearMap.ext fun _ ↦ ContMDiffSection.ext fun _ ↦ ContinuousLinearMap.comp_zero _
 
 end OfDelbarEqZero
 

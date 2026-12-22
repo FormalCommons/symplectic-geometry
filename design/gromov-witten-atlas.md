@@ -1511,7 +1511,7 @@ statements take. Nothing is asked of `Jfam` or `P`.
      with `hη` the hypothesis of `ofDelbarEqZero` and `S₀` the
      splitting `ofDelbarEqZero G h _` of the zero perturbation
      `(0 : Perturbation C E J)`, whose hypothesis `hη` is
-     `Perturbation.contMDiff_zero_toFun_comp` (`Sobolev/Basic.lean`):
+     `Perturbation.contMDiff_zero_toFun_comp` (`Linearization.lean`):
      the operator parts `D i` of the two splittings are the same
      linearized operators, so the range for `η` contains that for the
      zero perturbation and the Sobolev forms of every `K i e`, hence each
