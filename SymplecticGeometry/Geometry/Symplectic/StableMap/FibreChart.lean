@@ -98,6 +98,24 @@ The proof follows that of `CurveChart.contMDiffOn_continuousLinearMapAt_comp_pul
 point of the curve moving. Such readings serve to write the structure `J̃` of the proof of
 [Pardon2016], Theorem 9.2.10, in fibre charts.
 
+Conversely, a family `S q x : ℂ →L[ℝ] E'` on `B × M` gives a relative form
+(`NodalCurveFamily.relativeFormOfChart`): on the target of `σ` times the base set of the
+trivialization of `TM` at `m₀`, it sends a vertical vector `v` at `y` to the inverse of that
+trivialization applied to `S (σ⁻¹ y) x` of the `ℂ` component of `dσ⁻¹ v`, and it is `0`
+elsewhere. Read in `σ` and followed by the trivialization it gives `S` back
+(`NodalCurveFamily.continuousLinearMapAt_comp_relativeFormInChart_relativeFormOfChart`). It is
+smooth when `S` is smooth and vanishes off a closed subset `K` of `Y × M` that lies in the target
+of `σ` times that base set
+(`NodalCurveFamily.relativeFormOfChart_mem_smoothRelativeForms`): the same formula on all
+tangent vectors is then one smooth section of `Hom(TY, TM)` over all of `Y × M`, since near
+points of `K` it is, in tangent coordinates, a coordinate change of `TM` composed with `S` along
+`σ⁻¹` and with the differential of the fibre coordinate `Prod.snd ∘ σ⁻¹`
+(`PartialDiffeomorph.mvfderiv_snd_comp_symm`), and off `K` it is `0`. A closed `K` stands in
+for the usual bump function, which would need `Y` and `M` to be Hausdorff. The section is built
+through `contMDiffAt_hom_bundle` and Tau Ceti's
+`ContinuousLinearMap.inCoordinates_pullback_of_mem`, as in Tau Ceti's
+`TauCeti.DomainDependentHomSection.ofContDiff`.
+
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic curves and symplectic topology*][McDuffSalamon2012]
@@ -268,6 +286,21 @@ theorem verticalStructureInChart_eq (hσ : ∀ q ∈ σ.source, F.proj (F.incl (
   -- Both sides are the same composite of linear maps applied to `v`.
   rfl
 
+omit [IsManifold (I.prod 𝓘(ℝ, ℂ)) ∞ Y] in
+/-- The differential of the fibre coordinate `Prod.snd ∘ σ⁻¹` of a partial diffeomorphism `σ`
+from `B × ℂ`, at a point of its target, is the `ℂ` component of the differential of `σ⁻¹`. -/
+theorem _root_.PartialDiffeomorph.mvfderiv_snd_comp_symm {y : Y} (hy : y ∈ σ.target) :
+    mvfderiv (I.prod 𝓘(ℝ, ℂ)) (Prod.snd ∘ σ.symm) y =
+      ContinuousLinearMap.snd ℝ E ℂ ∘L mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm y := by
+  rw [mvfderiv_comp _ mdifferentiableAt_snd (σ.symm.mdifferentiableAt (by simp) hy)]
+  ext u
+  rw [ContinuousLinearMap.comp_apply, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+    NormedSpace.fromTangentSpace_apply, TauCeti.mfderiv_snd_apply]
+  -- The right side is `ContinuousLinearMap.snd` composed with the same map, whose domain is the
+  -- tangent space of `B × ℂ` only by definition, so `ContinuousLinearMap.comp_apply` does not
+  -- rewrite it.
+  rfl
+
 /-- **The fibre structures read in a chart are smooth jointly in the base point.** Along a
 partial diffeomorphism `σ` over the base, the fibre structure read in `σ` is smooth, as a function
 of `(b, w)`, at each point of the source. -/
@@ -302,19 +335,8 @@ theorem contMDiffAt_verticalStructureInChart [IsManifold I ∞ B]
       mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w) ∘L ContinuousLinearMap.inr ℝ E ℂ :=
     ContinuousLinearMap.ext fun v ↦
       ((σ.mdifferentiableAt (by simp) h1).mfderiv_apply_zero_mk v).symm
-  have e2 : mvfderiv (I.prod 𝓘(ℝ, ℂ)) (Prod.snd ∘ σ.symm) (σ (b, w)) =
-      ContinuousLinearMap.snd ℝ E ℂ ∘L
-        mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w)) := by
-    rw [mvfderiv_comp _ mdifferentiableAt_snd (σ.symm.mdifferentiableAt (by simp) hy)]
-    ext u
-    rw [ContinuousLinearMap.comp_apply, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
-      NormedSpace.fromTangentSpace_apply, TauCeti.mfderiv_snd_apply]
-    -- The right side is `ContinuousLinearMap.snd` composed with the same map, whose domain is the
-    -- tangent space of `B × ℂ` only by definition, so `ContinuousLinearMap.comp_apply` does not
-    -- rewrite it.
-    rfl
   dsimp only
-  rw [e1, e2]
+  rw [e1, σ.mvfderiv_snd_comp_symm hy]
   exact (ContinuousLinearMap.comp_assoc _ _ _).symm
 
 /-- **The fibre structures read in a chart are smooth jointly in the base point**, on the whole
@@ -608,6 +630,218 @@ theorem contMDiffOn_continuousLinearMapAt_comp_relativeFormInChart_linearMap
   exact h1.smul h2
 
 end RelativeFormInChart
+
+section RelativeFormOfChart
+
+variable {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+  (I' : ModelWithCorners ℝ E' H') (M : Type*) [TopologicalSpace M] [ChartedSpace H' M]
+  [IsManifold I' ∞ M] (F : NodalCurveFamily I B X Y)
+  (σ : PartialDiffeomorph (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) (B × ℂ) Y ∞)
+
+/-- **A relative form given in a chart.** For a map `σ` from `B × ℂ` to the smooth locus, a point
+`m₀` of `M` and a family `S q x : ℂ →L[ℝ] E'`, the relative form which at `(y, x)`, with `y` in
+the target of `σ` and `x` in the base set of the trivialization of `TM` at `m₀`, sends a vertical
+vector `v` to the inverse of that trivialization at `x` applied to `S (σ⁻¹ y) x` of the `ℂ`
+component of `dσ⁻¹ v`, and which is `0` at the other points. Along a partial diffeomorphism over
+the base, its reading in `σ` is `S` (after the trivialization:
+`NodalCurveFamily.continuousLinearMapAt_comp_relativeFormInChart_relativeFormOfChart`). -/
+noncomputable def relativeFormOfChart (m₀ : M) (S : B × ℂ → M → ℂ →L[ℝ] E') :
+    F.RelativeForms I' M := fun q : Y × M ↦
+  haveI := Classical.dec
+  if q ∈ σ.target ×ˢ (trivializationAt E' (TangentSpace I') m₀).baseSet then
+    ((trivializationAt E' (TangentSpace I') m₀).symmL ℝ q.2 ∘L S (σ.symm q.1) q.2 ∘L
+        ContinuousLinearMap.snd ℝ E ℂ ∘L
+          mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm q.1).toLinearMap ∘ₗ
+      (F.verticalSpace q.1).subtype
+  else 0
+
+theorem relativeFormOfChart_def (m₀ : M) (S : B × ℂ → M → ℂ →L[ℝ] E') :
+    F.relativeFormOfChart I' M σ m₀ S = fun q : Y × M ↦
+      haveI := Classical.dec
+      if q ∈ σ.target ×ˢ (trivializationAt E' (TangentSpace I') m₀).baseSet then
+        ((trivializationAt E' (TangentSpace I') m₀).symmL ℝ q.2 ∘L S (σ.symm q.1) q.2 ∘L
+            ContinuousLinearMap.snd ℝ E ℂ ∘L
+              mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm q.1).toLinearMap ∘ₗ
+          (F.verticalSpace q.1).subtype
+      else 0 :=
+  (rfl)
+
+variable {I' M F σ}
+
+/-- At a point `(y, x)` with `y` in the target of `σ` and `x` in the base set of the
+trivialization of `TM` at `m₀`, the relative form given in `σ` by `S` sends a vertical vector `v`
+to the inverse of that trivialization applied to `S (σ⁻¹ y) x` of the `ℂ` component of
+`dσ⁻¹ v`. -/
+theorem relativeFormOfChart_apply {m₀ : M} {S : B × ℂ → M → ℂ →L[ℝ] E'} {q : Y × M}
+    (hq : q ∈ σ.target ×ˢ (trivializationAt E' (TangentSpace I') m₀).baseSet)
+    (v : F.verticalSpace q.1) :
+    F.relativeFormOfChart I' M σ m₀ S q v =
+      (trivializationAt E' (TangentSpace I') m₀).symmL ℝ q.2
+        (S (σ.symm q.1) q.2 (mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm q.1 v).2) := by
+  simp only [relativeFormOfChart_def, hq, ↓reduceIte]
+  -- Both sides are the same composite of linear maps applied to `v`.
+  rfl
+
+/-- Off the target of `σ` times the base set of the trivialization of `TM` at `m₀`, the relative
+form given in `σ` by `S` is `0`. -/
+theorem relativeFormOfChart_of_notMem {m₀ : M} {S : B × ℂ → M → ℂ →L[ℝ] E'} {q : Y × M}
+    (hq : q ∉ σ.target ×ˢ (trivializationAt E' (TangentSpace I') m₀).baseSet) :
+    F.relativeFormOfChart I' M σ m₀ S q = 0 := by
+  simp only [relativeFormOfChart_def, hq, ↓reduceIte]
+
+/-- **A relative form given in a chart reads back as its formula.** Along a partial
+diffeomorphism `σ` over the base, at `q` in the source of `σ` and `x` in the base set of the
+trivialization of `TM` at `m₀`, the reading in `σ` of the relative form given by `S`, followed
+by that trivialization, is `S q x`. -/
+theorem continuousLinearMapAt_comp_relativeFormInChart_relativeFormOfChart
+    (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1) {m₀ : M}
+    {S : B × ℂ → M → ℂ →L[ℝ] E'} {q : B × ℂ} (hq : q ∈ σ.source) {x : M}
+    (hx : x ∈ (trivializationAt E' (TangentSpace I') m₀).baseSet) :
+    (trivializationAt E' (TangentSpace I') m₀).continuousLinearMapAt ℝ x ∘L
+        LinearMap.toContinuousLinearMap
+          (F.relativeFormInChart I' M σ q x (F.relativeFormOfChart I' M σ m₀ S)) = S q x := by
+  ext v
+  rw [ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap',
+    relativeFormInChart_apply hσ hq,
+    relativeFormOfChart_apply (show (σ q, x) ∈ _ from ⟨σ.map_source hq, hx⟩)]
+  -- The `ℂ` component of `dσ⁻¹ (dσ (0, v))` is `v`.
+  have h1 := congrArg Prod.snd (σ.mfderiv_symm_apply_mfderiv_apply (by simp) hq (0, v))
+  dsimp only at h1 ⊢
+  rw [h1, ← PartialDiffeomorph.coe_toPartialEquiv_symm, σ.left_inv hq,
+    Trivialization.continuousLinearMapAt_symmL _ hx]
+
+variable (σ) in
+/-- The family of linear maps `T_y Y → T_x M` on `Y × M` given by the formula of
+`NodalCurveFamily.relativeFormOfChart` on all tangent vectors, with the `ℂ` component of
+`dσ⁻¹` written as the differential of the fibre coordinate `Prod.snd ∘ σ⁻¹`. -/
+private noncomputable def homOfChart (m₀ : M) (S : B × ℂ → M → ℂ →L[ℝ] E') (q : Y × M) :
+    TangentSpace (I.prod 𝓘(ℝ, ℂ)) q.1 →L[ℝ] TangentSpace I' q.2 :=
+  haveI := Classical.dec
+  if q ∈ σ.target ×ˢ (trivializationAt E' (TangentSpace I') m₀).baseSet then
+    (trivializationAt E' (TangentSpace I') m₀).symmL ℝ q.2 ∘L S (σ.symm q.1) q.2 ∘L
+      mvfderiv (I.prod 𝓘(ℝ, ℂ)) (Prod.snd ∘ σ.symm) q.1
+  else 0
+
+omit [IsManifold (I.prod 𝓘(ℝ, ℂ)) ∞ Y] in
+private theorem homOfChart_of_mem {m₀ : M} {S : B × ℂ → M → ℂ →L[ℝ] E'} {q : Y × M}
+    (hq : q ∈ σ.target ×ˢ (trivializationAt E' (TangentSpace I') m₀).baseSet) :
+    homOfChart σ m₀ S q = (trivializationAt E' (TangentSpace I') m₀).symmL ℝ q.2 ∘L
+      S (σ.symm q.1) q.2 ∘L mvfderiv (I.prod 𝓘(ℝ, ℂ)) (Prod.snd ∘ σ.symm) q.1 :=
+  ite_eq_left_of_eq_true _ _ (eq_true hq)
+
+/-- On the target of `σ` times the base set of the trivialization of `TM` at `m₀`, where `S` is
+smooth, the family `homOfChart` is a smooth section of `Hom(TY, TM)` near each point: in
+tangent coordinates it is a coordinate change of `TM`, `S` along `σ⁻¹`, and the differential of
+the fibre coordinate. -/
+private theorem contMDiffAt_homOfChart {m₀ : M} {S : B × ℂ → M → ℂ →L[ℝ] E'}
+    (hS : ContMDiffOn ((I.prod 𝓘(ℝ, ℂ)).prod I') 𝓘(ℝ, ℂ →L[ℝ] E') ∞ (Function.uncurry S)
+      (σ.source ×ˢ (trivializationAt E' (TangentSpace I') m₀).baseSet))
+    {q₁ : Y × M} (hq₁ : q₁ ∈ σ.target ×ˢ (trivializationAt E' (TangentSpace I') m₀).baseSet) :
+    ContMDiffAt ((I.prod 𝓘(ℝ, ℂ)).prod I')
+      ((I.prod 𝓘(ℝ, ℂ)).prod I' |>.prod 𝓘(ℝ, E × ℂ →L[ℝ] E')) ∞
+      (fun q : Y × M ↦ TotalSpace.mk' (E × ℂ →L[ℝ] E')
+        (E := fun q : Y × M ↦ TauCeti.horizontalTangentBundle I' M (I.prod 𝓘(ℝ, ℂ)) Y q →L[ℝ]
+          TauCeti.verticalTangentBundle I' M (I.prod 𝓘(ℝ, ℂ)) Y q) q (homOfChart σ m₀ S q))
+      q₁ := by
+  obtain ⟨y₁, x₁⟩ := q₁
+  set e := trivializationAt E' (TangentSpace I') m₀
+  set e₁ := trivializationAt E' (TangentSpace I') x₁
+  rw [contMDiffAt_hom_bundle]
+  refine ⟨contMDiffAt_id, ?_⟩
+  -- The coordinate change of `TM` from `e` to `e₁`, `S` along `σ⁻¹`, and the differential of the
+  -- fibre coordinate in the tangent coordinates at `y₁` are smooth.
+  have h1 : ContMDiffAt ((I.prod 𝓘(ℝ, ℂ)).prod I') 𝓘(ℝ, E' →L[ℝ] E') ∞
+      (fun q : Y × M ↦ (e.coordChangeL ℝ e₁ q.2 : E' →L[ℝ] E')) (y₁, x₁) :=
+    ((contMDiffOn_coordChangeL (IB := I') (n := ∞) e e₁).contMDiffAt
+      ((e.open_baseSet.inter e₁.open_baseSet).mem_nhds
+        ⟨hq₁.2, mem_baseSet_trivializationAt _ _ _⟩)).comp _ contMDiffAt_snd
+  have hσs : ContMDiffAt ((I.prod 𝓘(ℝ, ℂ)).prod I') (I.prod 𝓘(ℝ, ℂ)) ∞
+      (fun q : Y × M ↦ σ.symm q.1) (y₁, x₁) :=
+    (σ.symm.contMDiffAt (by simpa using hq₁.1)).comp _ contMDiffAt_fst
+  have h2 : ContMDiffAt ((I.prod 𝓘(ℝ, ℂ)).prod I') 𝓘(ℝ, ℂ →L[ℝ] E') ∞
+      (fun q : Y × M ↦ S (σ.symm q.1) q.2) (y₁, x₁) :=
+    (hS.contMDiffAt ((σ.open_source.prod e.open_baseSet).mem_nhds
+      ⟨σ.map_target hq₁.1, hq₁.2⟩)).comp (y₁, x₁) (hσs.prodMk contMDiffAt_snd)
+  have hφ : ContMDiffAt (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞ (Prod.snd ∘ σ.symm) y₁ :=
+    contMDiffAt_snd.comp _ (σ.symm.contMDiffAt (by simpa using hq₁.1))
+  have h3 := (hφ.mfderiv_const (m := ∞) (by simp)).comp (y₁, x₁)
+    (contMDiffAt_fst (I := I.prod 𝓘(ℝ, ℂ)) (J := I') (p := (y₁, x₁)))
+  refine ((h1.clm_comp h2).clm_comp h3).congr_of_eventuallyEq ?_
+  filter_upwards [(σ.open_target.prod e.open_baseSet).mem_nhds hq₁,
+    prod_mem_nhds (chart_source_mem_nhds (ModelProd H ℂ) y₁) (chart_source_mem_nhds H' x₁)]
+    with q hq hqc
+  erw [ContinuousLinearMap.inCoordinates_pullback_of_mem
+    (ContMDiffMap.fst : C^∞⟮(I.prod 𝓘(ℝ, ℂ)).prod I', Y × M; I.prod 𝓘(ℝ, ℂ), Y⟯)
+    (ContMDiffMap.snd : C^∞⟮(I.prod 𝓘(ℝ, ℂ)).prod I', Y × M; I', M⟯) (y₁, x₁) q _
+    (by rw [TangentBundle.trivializationAt_baseSet]; exact hqc.1)
+    (by rw [TangentBundle.trivializationAt_baseSet]; exact hqc.2)]
+  have hq₂ : q.2 ∈ e₁.baseSet := by rw [TangentBundle.trivializationAt_baseSet]; exact hqc.2
+  have hcc (w : E') :
+      e.coordChangeL ℝ e₁ q.2 w = e₁.continuousLinearMapAt ℝ q.2 (e.symmL ℝ q.2 w) := by
+    rw [← Trivialization.symmL_coordChangeL ℝ e₁ e ⟨hq.2, hq₂⟩ w,
+      Trivialization.continuousLinearMapAt_symmL _ hq₂]
+  refine ContinuousLinearMap.ext fun v ↦ ?_
+  simp only [ContinuousLinearMap.inCoordinates, inTangentCoordinates, Function.comp_apply,
+    ContinuousLinearMap.comp_apply, homOfChart_of_mem hq, ContinuousLinearEquiv.coe_coe, hcc,
+    TangentBundle.continuousLinearMapAt_model_space, ContinuousLinearMap.one_def, id]
+  -- The right side composes maps into the tangent spaces of `ℂ`, which are `ℂ` only by
+  -- definition, so `ContinuousLinearMap.comp_apply` does not rewrite it.
+  rfl
+
+/-- **A relative form given in a chart is smooth.** Let `σ` be a partial diffeomorphism from
+`B × ℂ` to the smooth locus, `m₀` a point of `M`, and `S` a family of maps `ℂ →L[ℝ] E'` that is
+smooth on the source of `σ` times the base set of the trivialization of `TM` at `m₀`. If, on the
+target of `σ` times that base set, `S (σ⁻¹ y) x` vanishes off a closed set `K` of `Y × M`
+contained in that product, then the relative form given in `σ` by `S` is smooth. It is the
+restriction of a single smooth section of `Hom(TY, TM)` over all of `Y × M`, given by the same
+formula on all tangent vectors: near a point of `K` the formula is smooth, and off `K` it is
+`0`. -/
+theorem relativeFormOfChart_mem_smoothRelativeForms {m₀ : M} {S : B × ℂ → M → ℂ →L[ℝ] E'}
+    (hS : ContMDiffOn ((I.prod 𝓘(ℝ, ℂ)).prod I') 𝓘(ℝ, ℂ →L[ℝ] E') ∞ (Function.uncurry S)
+      (σ.source ×ˢ (trivializationAt E' (TangentSpace I') m₀).baseSet))
+    {K : Set (Y × M)} (hK : IsClosed K)
+    (hKs : K ⊆ σ.target ×ˢ (trivializationAt E' (TangentSpace I') m₀).baseSet)
+    (hS0 : ∀ y ∈ σ.target, ∀ x ∈ (trivializationAt E' (TangentSpace I') m₀).baseSet,
+      (y, x) ∉ K → S (σ.symm y) x = 0) :
+    F.relativeFormOfChart I' M σ m₀ S ∈ F.smoothRelativeForms I' M := by
+  have hT : ContMDiff ((I.prod 𝓘(ℝ, ℂ)).prod I')
+      ((I.prod 𝓘(ℝ, ℂ)).prod I' |>.prod 𝓘(ℝ, E × ℂ →L[ℝ] E')) ∞
+      (fun q : Y × M ↦ TotalSpace.mk' (E × ℂ →L[ℝ] E')
+        (E := fun q : Y × M ↦ TauCeti.horizontalTangentBundle I' M (I.prod 𝓘(ℝ, ℂ)) Y q →L[ℝ]
+          TauCeti.verticalTangentBundle I' M (I.prod 𝓘(ℝ, ℂ)) Y q) q
+        (homOfChart σ m₀ S q)) := by
+    intro q₁
+    by_cases hq₁ : q₁ ∈ K
+    · exact contMDiffAt_homOfChart hS (hKs hq₁)
+    -- Off `K` the family is `0`, the value of the zero section.
+    refine ((0 : TauCeti.DomainDependentHomSection I' M (I.prod 𝓘(ℝ, ℂ)) Y ⊤).contMDiff
+      q₁).congr_of_eventuallyEq ?_
+    filter_upwards [hK.isOpen_compl.mem_nhds hq₁] with q hq
+    have h0 : homOfChart (I' := I') σ m₀ S q = 0 := by
+      by_cases hqU : q ∈ σ.target ×ˢ (trivializationAt E' (TangentSpace I') m₀).baseSet
+      · rw [homOfChart_of_mem hqU, hS0 _ hqU.1 _ hqU.2 hq, ContinuousLinearMap.zero_comp,
+          ContinuousLinearMap.comp_zero]
+      · rw [homOfChart, ite_eq_right_of_eq_false _ _ (eq_false hqU)]
+    rw [ContMDiffSection.coe_zero, Pi.zero_apply, h0]
+    -- The zero maps of the tangent spaces and of the fibres of the pulled-back bundles, which
+    -- are the tangent spaces by definition, are the same.
+    rfl
+  convert F.restrict_mem_smoothRelativeForms I' M ⟨fun q ↦ homOfChart σ m₀ S q, hT⟩ using 1
+  funext q
+  ext v
+  rw [LinearMap.comp_apply, Submodule.subtype_apply, ContinuousLinearMap.coe_coe,
+    TauCeti.DomainDependentHomSection.tangentHom_apply]
+  -- The fibre maps of the section built from `homOfChart` are those of `homOfChart`.
+  change F.relativeFormOfChart I' M σ m₀ S q v =
+    homOfChart σ m₀ S q (v : TangentSpace (I.prod 𝓘(ℝ, ℂ)) q.1)
+  by_cases hq : q ∈ σ.target ×ˢ (trivializationAt E' (TangentSpace I') m₀).baseSet
+  · rw [relativeFormOfChart_apply hq, homOfChart_of_mem hq, σ.mvfderiv_snd_comp_symm hq.1]
+    -- Both sides are the same composite of linear maps applied to `v`.
+    rfl
+  · rw [relativeFormOfChart_of_notMem hq, homOfChart, ite_eq_right_of_eq_false _ _ (eq_false hq)]
+    rfl
+
+end RelativeFormOfChart
 
 end NodalCurveFamily
 
