@@ -182,6 +182,26 @@ theorem productChart_mem_interior {p : F × C} (hp : p ∈ he.productChart.sourc
   rw [productChart_apply, he.mem_interior_iff _ (e.map_target ht), e.right_inv ht]
   exact (he.mem_interior_iff _ hs).1 hi
 
+/-- The product chart of a normal slice chart transported along a homeomorphism `φ`
+(`SymplecticGeometry.IsNormalSliceChart.homeomorph_trans`), followed by `φ`, is the product chart
+of the original chart after `g × φ_C`, where `φ_C : C → C` is the restriction of `φ`. -/
+theorem apply_productChart_homeomorph_trans (φ : T ≃ₜ T) (g : F ≃ₜ F) (hg : g 0 = 0)
+    (hC : ∀ y, φ y ∈ C ↔ y ∈ C) (hint : ∀ y, φ y ∈ I.interior T ↔ y ∈ I.interior T)
+    (hν : ∀ y, ν (φ y) = g (ν y)) (φC : C → C) (hφC : ∀ c, (φC c : T) = φ c) (p : F × C) :
+    φ ((he.homeomorph_trans φ g hg hC hint hν).productChart p) =
+      he.productChart (g p.1, φC p.2) := by
+  simp [hφC]
+
+/-- A pair lies in the source of the product chart of a normal slice chart transported along a
+homeomorphism `φ` exactly when its image under `g × φ_C` lies in the source of the product chart
+of the original chart. -/
+theorem mem_productChart_source_homeomorph_trans (φ : T ≃ₜ T) (g : F ≃ₜ F) (hg : g 0 = 0)
+    (hC : ∀ y, φ y ∈ C ↔ y ∈ C) (hint : ∀ y, φ y ∈ I.interior T ↔ y ∈ I.interior T)
+    (hν : ∀ y, ν (φ y) = g (ν y)) (φC : C → C) (hφC : ∀ c, (φC c : T) = φ c) {p : F × C} :
+    p ∈ (he.homeomorph_trans φ g hg hC hint hν).productChart.source ↔
+      (g p.1, φC p.2) ∈ he.productChart.source := by
+  simp [productChart_source, hφC, hint]
+
 /-- The product chart `(u, d) ↦ e.symm (u, (e d).2)` of a normal slice chart, as a continuous map
 from its source to the manifold interior of `T`. -/
 noncomputable def productChartInterior : C(he.productChart.source, I.interior T) :=

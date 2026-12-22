@@ -22,6 +22,9 @@ An open embedding `f : X ⟶ Y` is also a homeomorphism of `X` onto its range, t
 `hf.isOpenMap.functor.obj ⊤` of `Y`; it is built from Mathlib's
 `Topology.IsEmbedding.homeomorphImage`.
 
+For an open map `f`, the image of the preimage of an open `W` lies in `W`
+(`IsOpenMap.functor_obj_map_obj_le`), stated in `Opens Y` so that it can feed `homOfLE`.
+
 ## Main definitions
 
 * `Topology.IsOpenEmbedding.compactsInsideOrderIso`: for an open embedding `f` and an open `V` of
@@ -35,6 +38,12 @@ public section
 open CategoryTheory TopologicalSpace
 
 universe u
+
+/-- For an open map `f : X ⟶ Y` and an open `W ⊆ Y`, the image of the preimage of `W` lies in `W`,
+as an inequality of opens of `Y`. This is the counit of `IsOpenMap.adjunction` at `W`. -/
+theorem IsOpenMap.functor_obj_map_obj_le {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenMap f)
+    (W : Opens Y) : hf.functor.obj ((Opens.map f).obj W) ≤ W :=
+  Set.image_preimage_subset _ _
 
 namespace Topology.IsOpenEmbedding
 
