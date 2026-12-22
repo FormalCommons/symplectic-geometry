@@ -7,12 +7,12 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Normed.Algebra.Exponential
-import Mathlib.LinearAlgebra.Projection
 import TauCeti.Analysis.Normed.Operator.Exponential
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import Mathlib.Topology.Algebra.Module.Complement
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
 
 /-!
 # A map at a hyperbolic fixed point, read on the factors of a projection
@@ -108,9 +108,6 @@ theorem ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem {Φ : V → V}
         (∀ᶠ y in 𝓝 (0 : P.ker), (F (0, y)).1 = 0) ∧
         (∀ᶠ x in 𝓝 (0 : P.range), (F (x, 0)).2 = 0) ∧
         ‖S‖₊ < 1 ∧ 1 < ‖(T.symm : P.ker →L[ℝ] P.ker)‖₊⁻¹ := by
-  have hP' : IsIdempotentElem (P : V →ₗ[ℝ] V) :=
-    ContinuousLinearMap.IsIdempotentElem.toLinearMap hP
-  have hPₛ (x : P.range) : P x = x := (LinearMap.IsIdempotentElem.mem_range_iff hP').1 x.property
   have hPᵤ (y : P.ker) : P y = 0 := y.property
   -- The splitting of `V` into the range and the kernel of `P`.
   let j := Submodule.prodEquivOfIsTopCompl _ _ (ContinuousLinearMap.IsIdempotentElem.isTopCompl hP)
@@ -147,8 +144,8 @@ theorem ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem {Φ : V → V}
         ((L : V →L[ℝ] V).comp (j : P.range × P.ker →L[ℝ] V)) =
           S.prodMap (T : P.ker →L[ℝ] P.ker) := by
       refine ContinuousLinearMap.ext fun p ↦ Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
-      · simp [hjs₁, hj, hS, hLP', hPₛ, hPᵤ]
-      · simp [hjs₂, hj, hT, hLP', hPₛ, hPᵤ]
+      · simp [hjs₁, hj, hS, hLP', hPᵤ, ContinuousLinearMap.IsIdempotentElem.apply_coe_range hP]
+      · simp [hjs₂, hj, hT, hLP', hPᵤ, ContinuousLinearMap.IsIdempotentElem.apply_coe_range hP]
     rw [← hD]
     rw [← map_zero j] at hΦ'
     exact (j.symm : V →L[ℝ] P.range × P.ker).hasFDerivAt.comp _ (hΦ'.comp _ j.hasFDerivAt)
@@ -166,10 +163,13 @@ theorem ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem {Φ : V → V}
       rwa [comp_apply, id, Prod.mk_zero_zero, map_zero] at this
     filter_upwards [this.eventually hΦs] with x hx
     ext
-    obtain ⟨w, hw⟩ := hx ⟨x, by rw [hj, Submodule.coe_zero, add_zero, hPₛ]⟩
+    obtain ⟨w, hw⟩ := hx ⟨x, by
+      rw [hj, Submodule.coe_zero, add_zero,
+        ContinuousLinearMap.IsIdempotentElem.apply_coe_range hP]⟩
     rw [hjs₂, Submodule.coe_zero, ← hw, ContinuousLinearMap.IsIdempotentElem.apply_apply hP,
       sub_self]
-  · exact hlt S fun x ↦ by simpa [hS, hPₛ] using hLs x
+  · exact hlt S fun x ↦ by
+      simpa [hS, ContinuousLinearMap.IsIdempotentElem.apply_coe_range hP] using hLs x
   · have : Nontrivial P.ker := Submodule.nontrivial_iff_ne_bot.2 hP0
     rw [one_lt_inv₀ T.nnNorm_symm_pos]
     exact hlt (T.symm : P.ker →L[ℝ] P.ker) fun y ↦ by simpa [hT', hPᵤ] using hLu y
