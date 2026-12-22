@@ -136,30 +136,10 @@ theorem singularHomologyCrossRelPair_realizationPolyhedronPairIso (s : X.Idx) (t
       TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{u} (ULift.{u} ℤ)))).hom _ _ ≫
       TopPair.singularHomologyMap (X.prodClosedStratumPairIso Y s t).hom
         (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) _ := by
-  have nat := TopCat.singularHomologyCrossRelPair_naturality
-    (X' := TopCat.of ↥(X.stratum ⁻¹' Iic s)) (Y' := TopCat.of ↥(Y.stratum ⁻¹' Iic t))
-    (TopCat.of (AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
-      (X.subcomplex s)))
-    (TopCat.of (AbstractSimplicialComplex.realizationPolyhedron Y.triangulation.K
-      (Y.subcomplex t)))
-    (Subtype.val ⁻¹' AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
-      ((X.subcomplex s).pseudomanifoldBoundary (X.dim s)))
-    (Subtype.val ⁻¹' AbstractSimplicialComplex.realizationPolyhedron Y.triangulation.K
-      ((Y.subcomplex t).pseudomanifoldBoundary (Y.dim t)))
-    (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
-    (X.dim s) (Y.dim t) ((X.prod Y).dim (s, t)) rfl
-    (TopPair.Hom.fst (X.realizationPolyhedronPairIso s).hom)
-    (TopPair.mapsTo_fst_of_hom_ofInclusion (X.realizationPolyhedronPairIso s).hom)
-    (TopPair.Hom.fst (Y.realizationPolyhedronPairIso t).hom)
-    (TopPair.mapsTo_fst_of_hom_ofInclusion (Y.realizationPolyhedronPairIso t).hom)
+  rw [TopCat.singularHomologyCrossRelPair_ofInclusion_naturality_assoc]
   simp only [← TopPair.singularHomologyMap_comp]
   rw [orderedProdLexPolyhedronPairIso_hom_comp_realizationPolyhedronPairIso_hom,
-    ← TopPair.ofSubsetPreimageValIso_inv_comp_ofSubsetMap _ _
-      (X.realizationPolyhedronPairIso s).hom,
-    ← TopPair.ofSubsetPreimageValIso_inv_comp_ofSubsetMap _ _
-      (Y.realizationPolyhedronPairIso t).hom]
-  simp only [TopPair.singularHomologyMap_comp]
-  rw [← tensorHom_comp_tensorHom, Category.assoc, reassoc_of% nat,
+    TopPair.singularHomologyMap_comp,
     TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc]
   -- the coefficients `ModuleCat.of (ULift ℤ) (ULift ℤ)` are the monoidal unit by definition
   rfl

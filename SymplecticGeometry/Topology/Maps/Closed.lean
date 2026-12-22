@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Maps.Basic
+public import Mathlib.Topology.Separation.Hausdorff
 import Mathlib.Topology.NhdsWithin
 
 /-!
@@ -28,6 +29,14 @@ punctured neighbourhood of every point of the fibre over `f x` is a punctured ne
 `f x` (`IsClosedMap.nhdsNE_le_iSup`), again by `IsClosedMap.eventually_nhds_fiber`. This
 describes the punctured neighbourhoods of a point of a space glued from finitely many pieces by
 those of its representatives.
+
+A closed surjection with compact fibres carries the Hausdorff property from its source to its
+target (`IsClosedMap.t2Space`). The fibres over two distinct points are disjoint compact sets, so
+they have disjoint open neighbourhoods; by `IsClosedMap.eventually_nhds_fiber`, the points whose
+whole fibre lies in one of them form a neighbourhood of the corresponding point, and surjectivity
+makes these two neighbourhoods disjoint. Continuity is not used. This gives, for instance, that
+the base of a family of nodal curves with Hausdorff total space and proper projection is
+Hausdorff.
 -/
 
 public section
@@ -70,3 +79,17 @@ theorem IsClosedMap.nhdsNE_le_iSup {f : X → Y} (hf : IsClosedMap f) (hs : Func
   filter_upwards [h] with y hy hyx
   obtain ⟨x'', rfl⟩ := hs y
   exact hy x'' rfl hyx
+
+/-- **Hausdorff images under closed maps.** The image of a Hausdorff space under a closed
+surjection whose fibres are compact is Hausdorff. The map need not be continuous. -/
+theorem IsClosedMap.t2Space [T2Space X] {f : X → Y} (hf : IsClosedMap f)
+    (hs : Function.Surjective f) (hc : ∀ y, IsCompact (f ⁻¹' {y})) : T2Space Y := by
+  refine t2Space_iff_disjoint_nhds.2 fun y₁ y₂ hne ↦ ?_
+  obtain ⟨U₁, U₂, hU₁, hU₂, h₁, h₂, hU⟩ := SeparatedNhds.of_isCompact_isCompact (hc y₁) (hc y₂)
+    ((disjoint_singleton.2 hne).preimage f)
+  rw [Filter.disjoint_iff]
+  refine ⟨_, hf.eventually_nhds_fiber (p := (· ∈ U₁)) y₁ fun x hx ↦ hU₁.mem_nhds (h₁ hx),
+    _, hf.eventually_nhds_fiber (p := (· ∈ U₂)) y₂ fun x hx ↦ hU₂.mem_nhds (h₂ hx), ?_⟩
+  refine disjoint_left.2 fun y hy₁ hy₂ ↦ ?_
+  obtain ⟨x, rfl⟩ := hs y
+  exact disjoint_left.1 hU (hy₁ x rfl) (hy₂ x rfl)

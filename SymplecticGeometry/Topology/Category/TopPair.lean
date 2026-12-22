@@ -829,7 +829,8 @@ variable {M : Type w} [TopologicalSpace M] {A : Set M}
 `(A, A ∖ {p})` into the pair `(M, M ∖ {p})`. -/
 def ofSubsetComplSingletonSubtypeValMap (p : A) :
     ofSubset (X := TopCat.of A) ({p}ᶜ : Set A) ⟶ ofSubset (X := TopCat.of M) ({p.val}ᶜ : Set M) :=
-  ofSubsetMap (TopCat.ofHom (ContinuousMap.subtypeVal A)) fun _ hx h ↦ hx (Subtype.ext h)
+  ofSubsetMap (TopCat.ofHom (ContinuousMap.subtypeVal A))
+    (ContinuousMap.mapsTo_subtypeVal_compl_singleton A p)
 
 /-- The map of ambient spaces of `ofSubsetComplSingletonSubtypeValMap` is the inclusion of `A`
 into `M`. -/

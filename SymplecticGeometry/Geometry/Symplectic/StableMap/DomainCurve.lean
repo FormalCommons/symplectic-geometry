@@ -28,6 +28,7 @@ import TauCeti.Geometry.Manifold.Distribution.Submersion
 import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.Analysis.Complex.RiemannSurface.Genus
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
+import SymplecticGeometry.Topology.Maps.Proper
 
 /-!
 # Stable domain curves
@@ -1007,6 +1008,11 @@ attribute [instance] group finite topologicalSpaceB chartedSpaceB isManifoldB mu
   continuousConstSMulX
 
 variable {g n r : ℕ} (c : CurveChart g n r)
+
+/-- The base of a chart is Hausdorff: it is the image of the Hausdorff total space under the
+proper surjection `c.family.proj`. -/
+instance t2SpaceB : T2Space c.B :=
+  c.family.isProperMap_proj.t2Space c.family.surjective_proj
 
 /-- The curve of a chart over a point has finitely many components: it is a prestable domain
 (`CurveChart.isStableDomainCurve_fibre`). -/
