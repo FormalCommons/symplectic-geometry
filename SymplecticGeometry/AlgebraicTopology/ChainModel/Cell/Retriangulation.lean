@@ -14,6 +14,7 @@ public import Mathlib.LinearAlgebra.Pi
 public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Restrict
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Geometric
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.IsPseudomanifold
+import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
 import TauCeti.Analysis.Convex.SimplicialComplex.Relative
 import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision.Map
 
@@ -49,7 +50,8 @@ It is then also a pseudomanifold of dimension `X.dim s`, for the order of the ve
 pseudomanifold conditions on the subcomplex of `s` pass to the vertex scheme of the stratum
 complex, which relabels it, then to the vertex scheme of its subdivision by the simplices of `r`
 (`Geometry.SimplicialComplex.IsSubdivision.isPseudomanifold_vertexScheme`), and finally to the
-vertices of `r`, by `Geometry.SimplicialComplex.isPseudomanifold_vertexScheme_iff_of_map_eq`.
+vertices of `r`. The two transfers that do not subdivide compare two complexes with the same image
+in a common type, by `PreAbstractSimplicialComplex.isPseudomanifold_iff_of_map_eq_map`.
 
 The face of `X` at `s` has its own coordinate space `(X.face s).triangulation.ι → ℝ`, indexed by
 the vertices of the subcomplex of `s`. Restricting coordinates along the inclusion of these
@@ -356,17 +358,20 @@ theorem IsCompatible.isPseudomanifold_stratumSubcomplex {r : X.triangulation.Ret
   let : LinearOrder (X.stratumComplex s).vertices := IsWellOrder.linearOrder WellOrderingRel
   let : LinearOrder (r.complex.restrictConvexHull (X.stratumComplex s).space).vertices :=
     IsWellOrder.linearOrder WellOrderingRel
-  have hK := (Geometry.SimplicialComplex.isPseudomanifold_vertexScheme_iff_of_map_eq
-    (Pi.single_left_injective (one_ne_zero (α := ℝ)))
-    (toPreAbstractSimplicialComplex_stratumComplex s).symm).2 (X.isPseudomanifold s)
+  have hK := (PreAbstractSimplicialComplex.isPseudomanifold_iff_of_map_eq_map
+    (Pi.single_left_injective (one_ne_zero (α := ℝ))) Subtype.val_injective
+    ((toPreAbstractSimplicialComplex_stratumComplex s).symm.trans
+      (Geometry.SimplicialComplex.map_val_vertexScheme _).symm)).1 (X.isPseudomanifold s)
   have hL := (hr s).isPseudomanifold_vertexScheme
     (r.finite_faces.subset Geometry.SimplicialComplex.restrictConvexHull_le) hK
   rw [stratumSubcomplex_def]
-  refine (Geometry.SimplicialComplex.isPseudomanifold_vertexScheme_iff_of_map_eq
-    Subtype.val_injective (PreAbstractSimplicialComplex.map_val_restrict_of_vertices_subset
-      fun v hv => ?_)).1 hL
-  exact Geometry.SimplicialComplex.mem_vertices.2 (Geometry.SimplicialComplex.restrictConvexHull_le
-    (PreAbstractSimplicialComplex.mem_faces.2 (PreAbstractSimplicialComplex.mem_vertices.1 hv)))
+  exact (PreAbstractSimplicialComplex.isPseudomanifold_iff_of_map_eq_map Subtype.val_injective
+    Subtype.val_injective ((Geometry.SimplicialComplex.map_val_vertexScheme _).trans
+      (PreAbstractSimplicialComplex.map_val_restrict_of_vertices_subset
+        fun _ hv => Geometry.SimplicialComplex.vertices_mono
+          Geometry.SimplicialComplex.restrictConvexHull_le
+            (Geometry.SimplicialComplex.mem_vertices.2 (PreAbstractSimplicialComplex.mem_faces.2
+              (PreAbstractSimplicialComplex.mem_vertices.1 hv)))).symm)).1 hL
 
 /-! ### Faces in the coordinates of the cell -/
 

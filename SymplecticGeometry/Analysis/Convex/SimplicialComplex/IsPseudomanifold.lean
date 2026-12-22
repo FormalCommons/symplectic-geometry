@@ -41,11 +41,6 @@ Each condition was carried over to subdivisions on its own:
 * `Geometry.SimplicialComplex.IsSubdivision.isPseudomanifold_vertexScheme`: a finite subdivision
   of a pseudomanifold of dimension `k` is a pseudomanifold of dimension `k`, on the vertex
   schemes.
-* `Geometry.SimplicialComplex.isPseudomanifold_vertexScheme_iff_of_map_eq`: when the faces of a
-  geometric complex are an injective relabeling of a precomplex `M` on a linearly ordered type,
-  its vertex scheme is a pseudomanifold of dimension `k` exactly when `M` is. This moves the
-  condition between the vertex scheme and other vertex types, such as a set of points that
-  contains the vertices.
 
 ## References
 
@@ -61,39 +56,6 @@ public section
 open PreAbstractSimplicialComplex
 
 namespace Geometry.SimplicialComplex
-
-section Relabel
-
-variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
-  {K : SimplicialComplex 𝕜 E} [LinearOrder K.vertices]
-
-/-- Let `M` be a precomplex on a linearly ordered type `ι` and `f : ι → E` injective, such that
-relabeling `M` along `f` gives the faces of a geometric complex `K`. Then the vertex scheme of
-`K` is a pseudomanifold of dimension `k` exactly when `M` is, whatever linear order the vertices
-of `K` carry. -/
-theorem isPseudomanifold_vertexScheme_iff_of_map_eq {ι : Type*} [LinearOrder ι] [DecidableEq E]
-    {M : PreAbstractSimplicialComplex ι} {f : ι → E} (hf : Function.Injective f)
-    (hM : M.map f = K.toPreAbstractSimplicialComplex) {k : ℕ} :
-    K.vertexScheme.toPreAbstractSimplicialComplex.IsPseudomanifold k ↔ M.IsPseudomanifold k := by
-  have hv (v : M.vertices) : f v ∈ K.vertices := by
-    have h := (image_mem_map_iff (K := M) hf).2
-      (PreAbstractSimplicialComplex.mem_vertices.1 v.property)
-    rwa [hM, Finset.image_singleton, ← PreAbstractSimplicialComplex.mem_faces] at h
-  let g : M.vertices → K.vertices := fun v => ⟨f v, hv v⟩
-  have hg : Function.Injective g := fun v w h => Subtype.ext (hf (congrArg Subtype.val h))
-  have hmap : (M.restrict M.vertices).map g = K.vertexScheme.toPreAbstractSimplicialComplex := by
-    refine map_injective (Subtype.val_injective (p := (· ∈ K.vertices)))
-      (?_ : ((M.restrict M.vertices).map g).map Subtype.val =
-        K.vertexScheme.toPreAbstractSimplicialComplex.map Subtype.val)
-    have hfg : Subtype.val ∘ g = f ∘ Subtype.val := rfl
-    rw [map_val_vertexScheme, map_map, hfg, ← map_map,
-      map_val_restrict_of_vertices_subset subset_rfl, hM]
-  rw [← hmap, ← isPseudomanifold_restrict_iff (S := M.vertices) subset_rfl,
-    ← isPseudomanifold_map_iff hg]
-  -- The two relabelings differ only in their instances of decidable equality on `K.vertices`.
-  congr!
-
-end Relabel
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E}
   [LinearOrder K.vertices] [LinearOrder L.vertices]
