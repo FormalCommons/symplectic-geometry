@@ -485,8 +485,8 @@ structure CurveChart (g n r : ℕ) where
   /-- The lifted action acts on the fibres by the isomorphisms `fibreIso`. -/
   smul_fibreHomeomorph : ∀ γ b z, γ • (fibreHomeomorph b z : X) =
     fibreHomeomorph (γ • b) ((fibreIso γ b).toIso.gluedCurveHomeomorph z)
-  /-- Two fibres are isomorphic exactly when their points lie in one orbit. -/
-  isIsomorphic_fibre_iff : ∀ b b', IsIsomorphic (fibre b) (fibre b') ↔ ∃ γ : Γ, γ • b = b'
+  /-- There is an arrow between two fibres exactly when their points lie in one orbit. -/
+  nonempty_hom_fibre_iff : ∀ b b', Nonempty (fibre b ⟶ fibre b') ↔ ∃ γ : Γ, γ • b = b'
   /-- The automorphisms of `fibre b` induced by the stabilizer of `b` are all of them, each
   once. -/
   bijective_fibreIso : ∀ b, Function.Bijective fun γ : MulAction.stabilizer Γ b ↦
@@ -568,8 +568,7 @@ theorem classify_def (b : c.B) :
 /-- **Two points of the base have the same class exactly when they lie in one orbit** of the
 group of the chart. -/
 theorem classify_eq_iff {b b' : c.B} : c.classify b = c.classify b' ↔ ∃ γ : c.Γ, γ • b = b' :=
-  (ObjectProperty.IsoClasses.mk_eq_mk_iff _ _).trans
-    (Groupoid.isIsomorphic_iff_nonempty_hom.symm.trans (c.isIsomorphic_fibre_iff b b'))
+  (ObjectProperty.IsoClasses.mk_eq_mk_iff _ _).trans (c.nonempty_hom_fibre_iff b b')
 
 /-- The classifying map is constant on the orbits of the group of the chart. -/
 @[simp]
@@ -696,7 +695,7 @@ acts on the fibre over `b` as `f` does. -/
 theorem exists_smul_fibreHomeomorph_eq {b b' : c.B} (f : c.fibre b ⟶ c.fibre b') :
     ∃ δ : c.Γ, δ • b = b' ∧ ∀ z, δ • (c.fibreHomeomorph b z : c.X) =
       c.fibreHomeomorph b' (f.toIso.gluedCurveHomeomorph z) := by
-  obtain ⟨γ, hγ⟩ := (c.isIsomorphic_fibre_iff b b').mp ⟨asIso f⟩
+  obtain ⟨γ, hγ⟩ := (c.nonempty_hom_fibre_iff b b').mp ⟨f⟩
   obtain ⟨σ, hσ⟩ := (c.bijective_stabilizerToAut b).2
     (f ≫ inv (c.fibreIso γ b ≫ eqToHom (congrArg c.fibre hγ)) : c.fibre b ⟶ c.fibre b)
   have hf : f = (c.stabilizerToAut b σ : c.fibre b ⟶ c.fibre b) ≫ c.fibreIso γ b ≫
