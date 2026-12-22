@@ -46,6 +46,10 @@ provides along its subsequence:
 * `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_cylinderMap`: the trees with
   mass gap `η` alone.
 
+The parametrization, the parameters of the shifted cylinders and the data uniform over a closed
+ball about a finite set, which the files on these trees share, are
+`exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall`.
+
 ## Proof
 
 The shifted cylinder maps solve the Floer equation for the data `σ.cylinderJ φ r_ν`,
@@ -89,6 +93,42 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {ω : SmoothTwoForm I M} {n : ℕ} {σ : JHSimplex ω n}
   {p : DiscCappedOrbit ω (σ.vertexH 0)} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   {e : M → F}
+
+omit [I.Boundaryless] in
+/-- **Uniform data along the shifted cylinders over a ball about a finite set.** Let `M` be a
+compact manifold, `σ` a family of Floer data over the `n`-simplex, and `e : M → F` a
+`C¹` map into a normed space. For trajectories `x_ν` of type `(σ, p, q_ν)`, cylinders `i_ν` of
+`x_ν`, reals `c_ν` and a finite set `Z` of `ℝ²`, there are a compact set `C` of parameters, a map
+`φ` from the parameters to the simplex, parameters `r_ν ∈ C`, a radius `S`, constants `c'`, `B`
+and a set `W` such that:
+
+* `φ r_ν` is the point at time `c_ν` of the flow line `ℓ_ν` of the cylinder `i_ν`;
+* the Hamiltonian `σ.cylinderKt φ r_ν` at `(s, t)` is that along `ℓ_ν` at `(c_ν + s, t)`;
+* `Z` lies in the open ball `ball 0 S`;
+* the data `σ.cylinderJ φ`, `0`, `σ.cylinderKt φ` satisfy `IsUniformFloerData` on `W` over the
+  window `C × closedBall 0 S`, with the constants `c'` and `B`.
+
+The shifted cylinders `(s, t) ↦ x_ν.cylinderMap i_ν (c_ν + s, t)` then solve the Floer equation
+for the data at `r_ν` (`isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt`), which are
+uniform over a closed ball whose interior holds `Z`. -/
+theorem exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall
+    (he : ContMDiff I 𝓘(ℝ, F) 1 e)
+    {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : (k : ℕ) → Trajectory σ p (q k)}
+    (i : (k : ℕ) → Fin ((x k).domain.length + 1)) (c : ℕ → ℝ) (Z : Finset (ℝ × ℝ)) :
+    ∃ (C : Set (Fin (n + 1) → ℝ)) (φ : (Fin (n + 1) → ℝ) → orderPolytope (Fin n))
+      (r : ℕ → Fin (n + 1) → ℝ) (S c' B : ℝ) (W : Set ((Fin (n + 1) → ℝ) × (ℝ × ℝ))),
+      IsCompact C ∧ (∀ k, r k ∈ C) ∧ (∀ k, (φ (r k) : Fin n → ℝ) = (x k).flowLine (i k) (c k)) ∧
+      (∀ k, σ.cylinderKt φ (r k) =
+        fun w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2)) ∧
+      (Z : Set (ℝ × ℝ)) ⊆ ball 0 S ∧
+      σ.isNondegenerate.IsUniformFloerData e (σ.cylinderJ φ) (fun _ _ _ ↦ 0) (σ.cylinderKt φ) W
+        C (closedBall 0 S) c' B := by
+  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
+  replace hφ : ContDiffOn ℝ 2 (fun r ↦ (φ r : Fin n → ℝ)) U := hφ.of_le (by simp)
+  choose r hrC hr' hKt using fun k ↦ (x k).exists_mem_cylinderKt_eq hφC (i k) (c k)
+  obtain ⟨S, hS⟩ := Z.finite_toSet.isBounded.subset_ball (0 : ℝ × ℝ)
+  obtain ⟨c', B, hFU⟩ := σ.exists_isUniformFloerData_cylinderJ_cylinderKt hU hφ he
+  exact ⟨C, φ, r, S, c', B, _, hC, hrC, hr', hKt, hS, hFU.mono hCU (subset_univ _)⟩
 
 /-- **Bubble trees with small neck energy at the bubbling points of the shifted cylinders of
 trajectories.** Let `M` be a compact boundaryless manifold, `σ` a family of Floer data over the
