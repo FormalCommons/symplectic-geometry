@@ -70,7 +70,7 @@ theorem mk_surjective : Function.Surjective (mk : C → IsoClasses C) :=
 /-- **Functions on classes**, from functions on the objects that take the same value at the
 source and the target of each arrow. -/
 def lift {β : Sort w} (f : C → β) (hf : ∀ x y, (x ⟶ y) → f x = f y) : IsoClasses C → β :=
-  Quotient.lift f fun x y h ↦ hf x y (Groupoid.isIsomorphic_iff_nonempty_hom.1 h).some
+  Quotient.lift f fun x y ⟨e⟩ ↦ hf x y e.hom
 
 /-- The function `lift f hf` takes the value `f x` at the class of `x`. -/
 @[simp]
@@ -121,8 +121,8 @@ theorem exists_mk_eq (c : P.IsoClasses) : ∃ x hx, mk x hx = c :=
 value at the source and the target of each arrow. -/
 def lift {β : Sort w} (f : ∀ x, P x → β) (hf : ∀ x y hx hy, (x ⟶ y) → f x hx = f y hy) :
     P.IsoClasses → β :=
-  Quotient.lift (fun x ↦ f x.val x.property) fun x y h ↦
-    hf x.val y.val x.property y.property (Groupoid.isIsomorphic_iff_nonempty_hom.1 h).some
+  Quotient.lift (fun x ↦ f x.val x.property) fun x y ⟨e⟩ ↦
+    hf x.val y.val x.property y.property e.hom
 
 /-- The function `lift f hf` takes the value `f x hx` at the class of `x`. -/
 @[simp]
