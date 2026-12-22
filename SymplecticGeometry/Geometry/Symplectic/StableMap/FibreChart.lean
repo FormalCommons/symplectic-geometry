@@ -9,6 +9,7 @@ public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
@@ -53,9 +54,28 @@ structure of a fibre in a chart, as in McDuff–Salamon [McDuffSalamon2012], and
 as Tau Ceti's `TauCeti.ContMDiffAlmostComplexStructure.chartPushforward`, here along a partial
 diffeomorphism from `B × ℂ` and for the vertical tangent spaces only.
 
+A relative form `η` with values in `TM` is read in such a chart in the same way
+(`NodalCurveFamily.relativeFormInChart`): at `(q, y)`, the map `v ↦ η (σ q, y) (dσ (0, v))` from
+`ℂ` to `T_y M`, linear in `η`. Followed by the trivialization of `TM` at a point `y₀`, the reading
+of a smooth relative form is smooth jointly in `(q, y)`
+(`NodalCurveFamily.contMDiffOn_continuousLinearMapAt_comp_relativeFormInChart`), also with `y`
+given by its coordinate in the chart at `y₀`
+(`NodalCurveFamily.contMDiffOn_continuousLinearMapAt_comp_relativeFormInChart_extChartAt_symm`),
+and for a linear family `L` of smooth relative forms on a finite-dimensional space, jointly in
+the vector too
+(`NodalCurveFamily.contMDiffOn_continuousLinearMapAt_comp_relativeFormInChart_linearMap`).
+Near each point the form is the restriction of a smooth section of `Hom(TY, TM)`, which Tau Ceti's
+`TauCeti.DomainDependentHomSection.contMDiffOn_inCoordinates` reads smoothly in coordinates, and
+the differential of `σ` along the slices is smooth in tangent coordinates by `ContMDiffAt.mfderiv`.
+The proof follows that of `CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback`, with the
+point of the curve moving. Such readings serve to write the structure `J̃` of the proof of
+[Pardon2016], Theorem 9.2.10, in fibre charts.
+
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic curves and symplectic topology*][McDuffSalamon2012]
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016]
 -/
 
 public section
@@ -253,6 +273,170 @@ theorem contDiffOn_verticalStructureInChart [IsManifold I ∞ B]
   exact (ContinuousLinearMap.comp_assoc _ _ _).symm
 
 end InChart
+
+section RelativeFormInChart
+
+variable {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+  (I' : ModelWithCorners ℝ E' H') (M : Type*) [TopologicalSpace M] [ChartedSpace H' M]
+  (F : NodalCurveFamily I B X Y)
+  (σ : PartialDiffeomorph (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) (B × ℂ) Y ∞)
+
+/-- **A relative form read in a chart.** For a map `σ` from `B × ℂ` to the smooth locus, a point
+`q` of `B × ℂ` and a point `y` of `M`, the real linear map `v ↦ η (σ q, y) (dσ (0, v))` from `ℂ`
+to `T_y M`, for a relative form `η`; it is linear in `η`. It is meaningful when `σ` is a partial
+diffeomorphism over the base and `q` is in its source
+(`NodalCurveFamily.relativeFormInChart_apply`); it is `0` when `dσ (0, v)` is not vertical for
+some `v`. -/
+noncomputable def relativeFormInChart (q : B × ℂ) (y : M) :
+    F.RelativeForms I' M →ₗ[ℝ] ℂ →ₗ[ℝ] TangentSpace I' y :=
+  haveI := Classical.dec
+  if h : ∀ v : ℂ, mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q (0, v) ∈
+      F.verticalSpace (σ q) then
+    { toFun := fun η ↦ η (σ q, y) ∘ₗ LinearMap.codRestrict _
+          ((mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q).toLinearMap ∘ₗ
+            LinearMap.inr ℝ E ℂ) h
+      map_add' := fun _ _ ↦ LinearMap.add_comp _ _ _
+      map_smul' := fun _ _ ↦ LinearMap.smul_comp _ _ _ }
+  else 0
+
+theorem relativeFormInChart_def (q : B × ℂ) (y : M) :
+    F.relativeFormInChart I' M σ q y =
+      haveI := Classical.dec
+      if h : ∀ v : ℂ, mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q (0, v) ∈
+          F.verticalSpace (σ q) then
+        { toFun := fun η ↦ η (σ q, y) ∘ₗ LinearMap.codRestrict _
+              ((mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q).toLinearMap ∘ₗ
+                LinearMap.inr ℝ E ℂ) h
+          map_add' := fun _ _ ↦ LinearMap.add_comp _ _ _
+          map_smul' := fun _ _ ↦ LinearMap.smul_comp _ _ _ }
+      else 0 :=
+  (rfl)
+
+variable {I' M F σ}
+
+/-- At a point `q` of the source of a partial diffeomorphism `σ` over the base, a relative form
+read in `σ` sends `v` to the value of the form at `(σ q, y)` on the vertical vector `dσ (0, v)`. -/
+theorem relativeFormInChart_apply (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1)
+    {q : B × ℂ} (hq : q ∈ σ.source) (y : M) (η : F.RelativeForms I' M) (v : ℂ) :
+    F.relativeFormInChart I' M σ q y η v = η (σ q, y) ⟨_, mfderiv_mem_verticalSpace hσ hq v⟩ := by
+  rw [relativeFormInChart_def, dite_eq_left fun v ↦ mfderiv_mem_verticalSpace hσ hq v]
+  -- What is left unfolds the composite of linear maps applied to `v`.
+  rfl
+
+/-- **A smooth relative form read in a chart is jointly smooth.** Along a partial diffeomorphism
+`σ` over the base, a smooth relative form read in `σ` at `(q, y)` and followed by the
+trivialization of `TM` at `y₀` is a smooth map into `ℂ →L[ℝ] E'`, jointly in `(q, y)`, on the
+product of the source of `σ` and the chart source at `y₀`. -/
+theorem contMDiffOn_continuousLinearMapAt_comp_relativeFormInChart [IsManifold I ∞ B]
+    [IsManifold I' ∞ M] (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1)
+    {η : F.RelativeForms I' M} (hη : η ∈ F.smoothRelativeForms I' M) (y₀ : M) :
+    ContMDiffOn ((I.prod 𝓘(ℝ, ℂ)).prod I') 𝓘(ℝ, ℂ →L[ℝ] E') ∞
+      (fun p : (B × ℂ) × M ↦
+        (trivializationAt E' (TangentSpace I') y₀).continuousLinearMapAt ℝ p.2 ∘L
+          LinearMap.toContinuousLinearMap (F.relativeFormInChart I' M σ p.1 p.2 η))
+      (σ.source ×ˢ (chartAt H' y₀).source) := by
+  rintro ⟨q₁, y₁⟩ ⟨hq₁, hy₁⟩
+  obtain ⟨A, hA⟩ := mem_smoothRelativeForms_iff.mp hη (σ q₁, y₁)
+  have hσq : ContMDiffAt ((I.prod 𝓘(ℝ, ℂ)).prod I') (I.prod 𝓘(ℝ, ℂ)) ∞
+      (fun p : (B × ℂ) × M ↦ σ p.1) (q₁, y₁) :=
+    (σ.contMDiffAt hq₁).comp _ contMDiffAt_fst
+  -- The differential of `σ` along the slices, in the tangent coordinates at `σ q₁`.
+  have hf : ContMDiffAt ((I.prod 𝓘(ℝ, ℂ)).prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) ∞
+      (Function.uncurry fun (q : B × ℂ) (w : ℂ) ↦ σ (q.1, w)) (q₁, q₁.2) :=
+    (σ.contMDiffAt hq₁).comp (q₁, q₁.2) (contMDiffAt_fst.fst.prodMk contMDiffAt_snd)
+  have hD := ContMDiffAt.mfderiv (fun (q : B × ℂ) (w : ℂ) ↦ σ (q.1, w)) Prod.snd hf
+    contMDiffAt_snd (m := ∞) (n := ∞) (by simp)
+  -- `A` in the trivializations at `σ q₁` and at `y₀`.
+  have hAc := (A.contMDiffOn_inCoordinates (σ q₁) y₀).contMDiffAt
+    (prod_mem_nhds (chart_source_mem_nhds _ _) ((chartAt H' y₀).open_source.mem_nhds hy₁))
+  refine (((hAc.comp (q₁, y₁) (hσq.prodMk contMDiffAt_snd)).clm_comp
+    (hD.comp (q₁, y₁) contMDiffAt_fst)).congr_of_eventuallyEq ?_).contMDiffWithinAt
+  have hc : ContinuousAt (fun p : (B × ℂ) × M ↦ (σ p.1, p.2)) (q₁, y₁) :=
+    hσq.continuousAt.prodMk continuousAt_snd
+  filter_upwards [continuousAt_fst.preimage_mem_nhds (σ.open_source.mem_nhds hq₁),
+    hσq.continuousAt.preimage_mem_nhds (chart_source_mem_nhds (ModelProd H ℂ) (σ q₁)),
+    hc.preimage_mem_nhds hA] with ⟨q, y⟩ hq hqc hqA
+  have hslice (v : ℂ) : mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) (fun w ↦ σ (q.1, w)) q.2 v =
+      mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q (0, v) := by
+    have h2 : MDifferentiableAt 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) (fun w : ℂ ↦ (q.1, w)) q.2 :=
+      mdifferentiableAt_const.prodMk mdifferentiableAt_id
+    rw [show (fun w ↦ σ (q.1, w)) = σ ∘ fun w ↦ (q.1, w) from rfl,
+      mfderiv_comp q.2 (σ.mdifferentiableAt (by simp) hq) h2]
+    exact congrArg _ (mfderiv_prodMk_right_apply (x := q.1) v)
+  ext v
+  simp only [Function.comp_apply, ContinuousLinearMap.comp_apply, inTangentCoordinates,
+    ContinuousLinearMap.inCoordinates, TangentBundle.symmL_model_space,
+    LinearMap.coe_toContinuousLinearMap']
+  rw [relativeFormInChart_apply hσ hq, hqA,
+    TauCeti.DomainDependentHomSection.tangentHom_apply]
+  refine congrArg _ (congrArg (A (σ q, y)) ?_)
+  -- The right side applies `1` and composites of linear maps between tangent spaces, which are
+  -- `E × ℂ` and `ℂ` only by definition, so it is unfolded by `exact` rather than rewritten.
+  exact ((Trivialization.symmL_continuousLinearMapAt _ (by simpa using hqc) _).trans
+    (hslice v)).symm
+
+/-- **A smooth relative form read in a chart and in a chart of the target.** The map of
+`NodalCurveFamily.contMDiffOn_continuousLinearMapAt_comp_relativeFormInChart` with the point of
+`M` given by its coordinate `x` in the extended chart at `y₀`, `y = (extChartAt I' y₀).symm x`:
+it is smooth jointly in `q` and in `x`, on the product of the source of `σ` and the target of the
+extended chart. These are the tangent coordinates of `TauCeti.Floer.almostComplexInChartAt`. -/
+theorem contMDiffOn_continuousLinearMapAt_comp_relativeFormInChart_extChartAt_symm
+    [IsManifold I ∞ B] [IsManifold I' ∞ M] (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1)
+    {η : F.RelativeForms I' M} (hη : η ∈ F.smoothRelativeForms I' M) (y₀ : M) :
+    ContMDiffOn ((I.prod 𝓘(ℝ, ℂ)).prod 𝓘(ℝ, E')) 𝓘(ℝ, ℂ →L[ℝ] E') ∞
+      (fun p : (B × ℂ) × E' ↦
+        (trivializationAt E' (TangentSpace I') y₀).continuousLinearMapAt ℝ
+            ((extChartAt I' y₀).symm p.2) ∘L
+          LinearMap.toContinuousLinearMap
+            (F.relativeFormInChart I' M σ p.1 ((extChartAt I' y₀).symm p.2) η))
+      (σ.source ×ˢ (extChartAt I' y₀).target) :=
+  (contMDiffOn_continuousLinearMapAt_comp_relativeFormInChart hσ hη y₀).comp
+    (contMDiffOn_fst.prodMk ((contMDiffOn_extChartAt_symm y₀).comp contMDiffOn_snd
+      fun _ (hp : _ ∈ σ.source ×ˢ (extChartAt I' y₀).target) ↦ hp.2))
+    fun _ hp ↦ ⟨hp.1, by simpa using (extChartAt I' y₀).map_target hp.2⟩
+
+/-- **A linear family of smooth relative forms read in a chart is jointly smooth.** For a linear
+map `L` from a finite-dimensional space `V` to the relative forms whose values are smooth, such as
+the perturbation of a thickening datum, the reading in a partial diffeomorphism `σ` over the base
+of `L e` at `(q, y)`, followed by the trivialization of `TM` at `y₀`, is smooth jointly in
+`(q, e, y)`, on the source of `σ` times `V` times the chart source at `y₀`. -/
+theorem contMDiffOn_continuousLinearMapAt_comp_relativeFormInChart_linearMap
+    [IsManifold I ∞ B] [IsManifold I' ∞ M] (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1)
+    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+    {L : V →ₗ[ℝ] F.RelativeForms I' M} (hL : ∀ e, L e ∈ F.smoothRelativeForms I' M) (y₀ : M) :
+    ContMDiffOn ((I.prod 𝓘(ℝ, ℂ)).prod (𝓘(ℝ, V).prod I')) 𝓘(ℝ, ℂ →L[ℝ] E') ∞
+      (fun p : (B × ℂ) × V × M ↦
+        (trivializationAt E' (TangentSpace I') y₀).continuousLinearMapAt ℝ p.2.2 ∘L
+          LinearMap.toContinuousLinearMap (F.relativeFormInChart I' M σ p.1 p.2.2 (L p.2.1)))
+      (σ.source ×ˢ univ ×ˢ (chartAt H' y₀).source) := by
+  let b := Module.finBasis ℝ V
+  -- In a basis of `V`, the reading is a sum of smooth readings with smooth coefficients.
+  have key : ∀ p : (B × ℂ) × V × M,
+      (trivializationAt E' (TangentSpace I') y₀).continuousLinearMapAt ℝ p.2.2 ∘L
+          LinearMap.toContinuousLinearMap (F.relativeFormInChart I' M σ p.1 p.2.2 (L p.2.1)) =
+        ∑ i, b.repr p.2.1 i •
+          ((trivializationAt E' (TangentSpace I') y₀).continuousLinearMapAt ℝ p.2.2 ∘L
+            LinearMap.toContinuousLinearMap
+              (F.relativeFormInChart I' M σ p.1 p.2.2 (L (b i)))) := by
+    intro p
+    conv_lhs => rw [← b.sum_repr p.2.1]
+    simp only [map_sum, map_smul, ContinuousLinearMap.comp_finsetSum,
+      ContinuousLinearMap.comp_smul]
+  refine (contMDiffOn_finsetSum fun i _ ↦ ?_).congr fun p _ ↦ key p
+  have h1 : ContMDiffOn ((I.prod 𝓘(ℝ, ℂ)).prod (𝓘(ℝ, V).prod I')) 𝓘(ℝ, ℝ) ∞
+      (fun p : (B × ℂ) × V × M ↦ b.repr p.2.1 i)
+      (σ.source ×ˢ univ ×ˢ (chartAt H' y₀).source) :=
+    ((LinearMap.toContinuousLinearMap (b.coord i)).contMDiff.comp
+      contMDiff_snd.fst).contMDiffOn.congr fun p _ ↦ by simp
+  have h2 := (contMDiffOn_continuousLinearMapAt_comp_relativeFormInChart hσ (hL (b i)) y₀).comp
+      (contMDiff_fst.prodMk contMDiff_snd.snd :
+        ContMDiff ((I.prod 𝓘(ℝ, ℂ)).prod (𝓘(ℝ, V).prod I')) ((I.prod 𝓘(ℝ, ℂ)).prod I') ∞
+          fun p : (B × ℂ) × V × M ↦ (p.1, p.2.2)).contMDiffOn
+      fun (p : (B × ℂ) × V × M) (hp : p ∈ σ.source ×ˢ univ ×ˢ (chartAt H' y₀).source) ↦
+        (⟨hp.1, hp.2.2⟩ : (p.1, p.2.2) ∈ σ.source ×ˢ (chartAt H' y₀).source)
+  exact h1.smul h2
+
+end RelativeFormInChart
 
 end NodalCurveFamily
 
