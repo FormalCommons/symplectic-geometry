@@ -288,23 +288,15 @@ def frozenInhomogeneousTerm (w : ∀ α : A, α.val.chart.Unfolding (x.b α)) (i
   ⟨DomainDependentHomSection.ofContMDiffTangentBundle
       (fun q ↦ x.frozenPerturbation.toFun (fun _ ↦ q.2) ⟨i, q.1⟩ e)
       (x.contMDiff_frozenPerturbation_toFun w i e),
-    (mem_inhomogeneousTerms_iff_tangentHom _ _ _).2 fun q v ↦ by
-      have h := (x.frozenPerturbation.isComplexAntilinear (fun _ ↦ q.2) ⟨i, q.1⟩ e).apply v
-      rw [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
-        SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap] at h
-      rw [ContMDiffAlmostComplexStructureFamily.tangentEndomorphism_apply,
+    (mem_inhomogeneousTerms_iff_tangentHom_isComplexAntilinear _ _ _).2 fun q ↦ by
+      simp only [SmoothAlmostComplexStructure.toContMDiff_almostComplexStructureAt,
+        ContMDiffAlmostComplexStructureFamily.freeze_const,
         DomainDependentHomSection.tangentHom_ofContMDiffTangentBundle]
-      beta_reduce
-      rw [ContMDiffAlmostComplexStructureFamily.const_toEndomorphism_apply,
-        SmoothAlmostComplexStructure.toContMDiff_toEndomorphism_apply,
-        SmoothAlmostComplexStructure.toContMDiff_toEndomorphism_apply]
-      simp only [ContinuousLinearMap.coe_coe] at h
-      -- `h` and the goal differ only in the instance path of `ℂ` as a real normed space and in the
-      -- projection `⟨i, q.1⟩.1`, which is `i`; they agree up to unfolding.
-      exact h⟩
+      exact x.frozenPerturbation.isComplexAntilinear (fun _ ↦ q.2) ⟨i, q.1⟩ e⟩
 
 /-- The value of the frozen inhomogeneous term at `(y, q)`: the frozen perturbation term at the
 constant map with value `q`, at `⟨i, y⟩` and `e`. -/
+@[simp]
 theorem frozenInhomogeneousTerm_tangentHom (w : ∀ α : A, α.val.chart.Unfolding (x.b α))
     (i : x.curve.ι) (e : (α : A) → α.val.E) (q : x.curve.X i × M) :
     (x.frozenInhomogeneousTerm w i e).val.tangentHom q =

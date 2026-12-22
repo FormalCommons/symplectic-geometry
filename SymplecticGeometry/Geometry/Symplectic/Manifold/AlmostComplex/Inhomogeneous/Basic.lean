@@ -32,6 +32,9 @@ It also builds such a section from a map of total spaces:
   family of linear maps `T (x, y) : T_x P → T_y M` such that `(v, y) ↦ (y, T (x, y) v)` is a
   `Cⁿ` map `TP × M → TM`, as a section, with fibre maps `T`
   (`TauCeti.DomainDependentHomSection.tangentHom_ofContMDiffTangentBundle`).
+* `TauCeti.mem_inhomogeneousTerms_iff_tangentHom_isComplexAntilinear`: such a section is an
+  inhomogeneous term exactly when its fibre maps are complex antilinear, for the structure of `P`
+  and the frozen structures on `M`. Tau Ceti has the direction from terms to antilinear maps.
 
 On the chart source at `q₀`, the trivialization `T_{q₀}` is the derivative of the extended chart
 (`TangentBundle.continuousLinearMapAt_trivializationAt`). The first result is Tau Ceti's
@@ -176,6 +179,27 @@ theorem tangentHom_ofContMDiffTangentBundle
   ContinuousLinearMap.ext fun v ↦ tangentHom_apply _ q v
 
 end OfTotalSpace
+
+/-- **Inhomogeneous terms by antilinearity in the tangent spaces.** A `Cⁿ` section `A` over
+`P × M` of the bundle of linear maps `T_x P → T_y M` is an inhomogeneous term for `j` and `J`
+exactly when each fibre map `A (x, y)` is complex antilinear from `j x` on `T_x P` to the
+structure `J (x, ·)` frozen at `x`, at `y`. Tau Ceti's
+`TauCeti.InhomogeneousTerm.tangentHom_isComplexAntilinear` gives one direction. -/
+theorem _root_.TauCeti.mem_inhomogeneousTerms_iff_tangentHom_isComplexAntilinear
+    (j : ContMDiffAlmostComplexStructure IP n P)
+    (J : ContMDiffAlmostComplexStructureFamily I M IP P n)
+    (A : DomainDependentHomSection I M IP P n) :
+    A ∈ inhomogeneousTerms j J ↔ ∀ q : P × M,
+      IsComplexAntilinear (j.almostComplexStructureAt q.1).toLinearMap
+        ((J.freeze q.1).almostComplexStructureAt q.2).toLinearMap (A.tangentHom q).toLinearMap := by
+  refine ⟨fun hA q ↦ InhomogeneousTerm.tangentHom_isComplexAntilinear ⟨A, hA⟩ q,
+    fun hA ↦ (mem_inhomogeneousTerms_iff_tangentHom j J A).2 fun ⟨x, y⟩ v ↦ ?_⟩
+  have h := (hA (x, y)).apply v
+  rw [ContMDiffAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
+    ContMDiffAlmostComplexStructure.almostComplexStructureAt_toLinearMap] at h
+  simp only [ContinuousLinearMap.coe_coe] at h
+  rw [← ContMDiffAlmostComplexStructureFamily.freeze_apply]
+  exact h
 
 end TauCeti.DomainDependentHomSection
 
