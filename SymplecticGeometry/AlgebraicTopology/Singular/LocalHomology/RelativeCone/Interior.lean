@@ -667,7 +667,10 @@ theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_comp_germ
       (homOfLE (Compacts.map_singleton continuous_subtypeVal x).ge).op
       (Set.image_subset_iff.2 hL)]
   simp only [Category.assoc, eqToHom_trans_assoc]
-  -- term steps, for the reason above
+  -- term steps: the left side reaches local homology through `localHomologyMap` along
+  -- `ContinuousMap.subtypeVal (I.interior M)`, the right side along
+  -- `(I.interiorOpens M).subtypeVal`, so the objects between adjacent `eqToHom`s agree only after
+  -- unfolding, and `rw [eqToHom_trans]` and `simp` cannot merge them
   refine whisker_eq _ (whisker_eq _ (Eq.trans ?_
     (relativeConeHomologyZeroKPresheafPullbackIso_hom_app_singleton_comp_localHomologyMap
       (ModuleCat.of k k) hNI hN x)))
