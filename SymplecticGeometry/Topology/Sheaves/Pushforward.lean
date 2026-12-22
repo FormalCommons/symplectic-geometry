@@ -23,7 +23,9 @@ identifications of pushforwards along equal maps, along the identity, and along 
 
 * `TopCat.Sheaf.pushforwardObjObjIso`: the identification of the sections of `f_* F` over `U` with
   those of `F` over `f⁻¹ U`, whose two components are identities
-  (`TopCat.Sheaf.pushforwardObjObjIso_hom_def`, `TopCat.Sheaf.pushforwardObjObjIso_inv_def`), and
+  (`TopCat.Sheaf.pushforwardObjObjIso_hom_def`, `TopCat.Sheaf.pushforwardObjObjIso_inv_def`), its
+  equation form (`TopCat.Sheaf.pushforward_obj_obj_obj`), which can serve as the proof of an
+  `eqToHom` and so merges with other `eqToHom`s under `eqToHom_trans_assoc`, and
   its naturality in `U` (`TopCat.Sheaf.pushforwardObjObjIso_hom_naturality`) and in the sheaf
   (`TopCat.Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom`).
 * `TopCat.Sheaf.pushforwardObjIso`: the identification of the underlying presheaf of `f_* F` with
@@ -70,7 +72,9 @@ variable {C : Type*} [Category* C] {X Y : TopCat.{u}}
 
 /-- The sections of the pushforward `f_* F` of a sheaf over `U` are the sections of `F` over
 `f⁻¹ U`. The two objects are equal by definition; the isomorphism names the identification, so
-that statements that mix them typecheck without unfolding `TopCat.Sheaf.pushforward`. -/
+that statements that mix them typecheck without unfolding `TopCat.Sheaf.pushforward`. Its
+equation form is `pushforward_obj_obj_obj`, whose `eqToHom`s merge with others under
+`eqToHom_trans`. -/
 def pushforwardObjObjIso (f : X ⟶ Y) (F : X.Sheaf C) (U : Opens Y) :
     ((pushforward C f).obj F).obj.obj (op U) ≅ F.obj.obj (op ((Opens.map f).obj U)) :=
   Iso.refl _
@@ -84,6 +88,15 @@ theorem pushforwardObjObjIso_hom_def (f : X ⟶ Y) (F : X.Sheaf C) (U : Opens Y)
 `F` over `f⁻¹ U`. -/
 theorem pushforwardObjObjIso_inv_def (f : X ⟶ Y) (F : X.Sheaf C) (U : Opens Y) :
     (pushforwardObjObjIso f F U).inv = 𝟙 (F.obj.obj (op ((Opens.map f).obj U))) := (rfl)
+
+/-- The sections of the pushforward `f_* F` of a sheaf over `U` are the sections of `F` over
+`f⁻¹ U`: the identification `pushforwardObjObjIso` as an equation. A plain `simp` proves it from
+Mathlib's `TopCat.Sheaf.pushforward_obj_val` and `TopCat.Presheaf.pushforward_obj_obj`; stated as
+one lemma, it serves as the proof of an `eqToHom` without unfolding `TopCat.Sheaf.pushforward` at
+instance transparency. -/
+theorem pushforward_obj_obj_obj (f : X ⟶ Y) (F : X.Sheaf C) (U : Opens Y) :
+    ((pushforward C f).obj F).obj.obj (op U) = F.obj.obj (op ((Opens.map f).obj U)) :=
+  (rfl)
 
 /-- The underlying presheaf of the pushforward `f_* F` of a sheaf is the pushforward of the
 underlying presheaf of `F`. The two are equal by definition; the isomorphism names the

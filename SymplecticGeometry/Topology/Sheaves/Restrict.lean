@@ -89,8 +89,8 @@ isomorphisms together.
   `α : F|_s ⟶ G` is a restriction map of `F` followed by a component of `α`
   (`IsOpen.sheafRestrictPushforwardAdjunction_homEquiv_apply_hom_app`), written with the
   `eqToHom`s of `TopologicalSpace.Opens.sheafRestrict_obj_obj_obj'` and
-  `TopCat.Sheaf.pushforward_obj_obj_obj`, so that composites with it reassociate without
-  unfolding.
+  `TopCat.Sheaf.pushforward_obj_obj_obj` (from `Pushforward.lean`), so that composites with it
+  reassociate without unfolding.
 * `TopologicalSpace.Opens.pullbackCompSheafRestrictIso`: for a continuous map `f : X ⟶ Y`, the
   sheaf pullback along `f` followed by restriction to `U` is the pullback along any map equal to
   `U → X → Y`, by uniqueness of left adjoints, with its action on images of sections under the
@@ -370,15 +370,6 @@ unfolding `Opens.sheafRestrict` and can serve as the proof of an `eqToHom`. -/
 lemma sheafRestrict_obj_obj_obj' (F : Sheaf (Opens.grothendieckTopology X) A) (V : Opens U) :
     (U.sheafRestrict.obj F).obj.obj (op V) =
       F.obj.obj (op (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)) :=
-  (rfl)
-
-/-- The sections of the pushforward of a sheaf `G` along `f : Y ⟶ X` over an open `W` of `X` are
-the sections of `G` over the preimage of `W`. Mathlib's `TopCat.Sheaf.pushforward` is a plain
-definition, so the two sides agree only by unfolding it; stated as a lemma, the equation can serve
-as the proof of an `eqToHom`. -/
-lemma _root_.TopCat.Sheaf.pushforward_obj_obj_obj {Y : TopCat.{u}} (f : Y ⟶ X)
-    (G : Y.Sheaf A) (W : Opens X) :
-    ((TopCat.Sheaf.pushforward A f).obj G).obj.obj (op W) = G.obj.obj (op ((Opens.map f).obj W)) :=
   (rfl)
 
 end SheafRestrict
