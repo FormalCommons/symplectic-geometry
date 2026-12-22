@@ -16,6 +16,7 @@ public import SymplecticGeometry.Topology.Sheaves.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Restrict
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
+import SymplecticGeometry.CategoryTheory.Limits.Preserves.Limits
 
 /-!
 # Stalks, pushforwards, pullbacks and restrictions of a sheaf composed with a functor
@@ -69,7 +70,8 @@ colimits; so for the twist by a finitely presented module `L`, the pullback of `
 * `TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply`: its form
   for precomposition `MonoidalClosed.pre u` with a morphism of modules.
 * `TopCat.Presheaf.stalkCompIso_comp`: `stalkCompIso` for a composite functor `G ⋙ G'` is
-  `stalkCompIso G'` followed by `G'` applied to `stalkCompIso G`.
+  `stalkCompIso G'` followed by `G'` applied to `stalkCompIso G`, the case for stalks of
+  `CategoryTheory.preservesColimitIso_comp`.
 * `TopCat.Presheaf.stalkFunctor_map_sheafComposeIhomTensorIso_hom_app_hom_comp`: on stalks, the
   isomorphism `Hom(L ⊗ L', F) ≅ Hom(L', Hom(L, F))` of
   `CategoryTheory.Sheaf.sheafComposeIhomTensorIso` is internal currying at the stalk `F_x`.
@@ -190,11 +192,11 @@ presheaf `F ⋙ G`, followed by `G'` applied to `stalkCompIso G` for `F`. -/
 theorem stalkCompIso_comp {D : Type w'} [Category.{u} D] [HasColimits D] (G' : B ⥤ D)
     [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G'] (F : X.Presheaf A) :
     stalkCompIso (G ⋙ G') x F = stalkCompIso G' x (F ⋙ G) ≪≫ G'.mapIso (stalkCompIso G x F) := by
-  refine Iso.ext <| stalk_hom_ext (F ⋙ G ⋙ G') fun U hx ↦ ?_
-  rw [Iso.trans_hom, Functor.mapIso_hom, germ_stalkCompIso_hom, Functor.comp_map]
-  -- the presheaves `F ⋙ G ⋙ G'` and `(F ⋙ G) ⋙ G'` agree up to `Functor.assoc`, by definition
-  exact ((germ_stalkCompIso_hom_assoc G' x (F ⋙ G) U hx _).trans
-    (by rw [← G'.map_comp, germ_stalkCompIso_hom])).symm
+  rw [stalkCompIso_def, preservesColimitIso_comp, Iso.trans_symm, ← Functor.mapIso_symm,
+    ← stalkCompIso_def G x F]
+  -- the diagrams `((OpenNhds.inclusion x).op ⋙ F) ⋙ G` and `(OpenNhds.inclusion x).op ⋙ F ⋙ G`
+  -- of `stalkCompIso G' x (F ⋙ G)` agree up to `Functor.assoc`, by definition
+  exact congrArg (· ≪≫ _) (stalkCompIso_def G' x (F ⋙ G)).symm
 
 section IhomTensor
 
