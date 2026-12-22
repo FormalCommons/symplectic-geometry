@@ -13,7 +13,8 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 Basic API for Tau Ceti's Serre graph `TauCeti.NodalGluing.serreGraph d` of flag-pair data `d`
 that Tau Ceti's file `TauCeti/AlgebraicGeometry/Curves/NodalGluing/SerreGraph.lean` does not
 have yet: the target of a half-edge (`TauCeti.NodalGluing.serreGraph_tgt`), beside Tau Ceti's
-`TauCeti.NodalGluing.serreGraph_src`; the two ends of a half-edge `(f, b)` as the components
+`TauCeti.NodalGluing.serreGraph_src`; the node of the reverse of a half-edge
+(`TauCeti.NodalGluing.serreGraph_rev_fst`); the two ends of a half-edge `(f, b)` as the components
 `d.fst f` and `d.snd f` of its node (`TauCeti.NodalGluing.serreGraph_src_false` and its three
 siblings), stated as Tau Ceti's `TauCeti.SerreGraph.ofParent_src_true` states the ends of a
 half-edge of `TauCeti.SerreGraph.ofParent`; and the decidability of equality of half-edges when
@@ -30,6 +31,11 @@ variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X}
 node. -/
 @[simp]
 theorem serreGraph_tgt (p : Flag × Bool) : (serreGraph d).tgt p = (flagPoint d (p.1, !p.2)).1 :=
+  (rfl)
+
+/-- A half-edge of the Serre graph and its reverse lie over the same node. -/
+@[simp]
+theorem serreGraph_rev_fst (e : (serreGraph d).E) : ((serreGraph d).rev e).1 = e.1 :=
   (rfl)
 
 /-- The half-edge `(f, false)` of the Serre graph starts at the first component of the node `f`. -/

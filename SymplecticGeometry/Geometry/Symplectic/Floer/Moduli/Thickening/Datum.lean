@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Divisor
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Datum
 public import TauCeti.Geometry.Manifold.TwoForm.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.EssBoundary
 
 /-!
@@ -37,6 +38,24 @@ The essential boundary of a datum, `ThickeningDatum.essBoundary`, is that of its
 closed (`ThickeningDatum.isClosed_essBoundary`) and is the closure of the points of the boundary
 of the divisor over the interior of the simplex (`ThickeningDatum.essBoundary_eq_closure`).
 
+The identification of a marked curve with a curve of the chart of a datum is unique once it keeps
+the label of each auxiliary mark. This is proved for any chart `c` of curves with an injective
+homomorphism `p` from its group to the permutations of the auxiliary marks such that each
+`c.fibreIso γ b` permutes them by `p γ`, as `permEquiv` and `perm_fibreIso` give for a datum `α`
+(take `p := α.permEquiv.toMonoidHom`):
+
+* `CurveChart.eq_one_of_perm_eq_refl`: an automorphism of a curve of the chart that fixes each
+  auxiliary mark is the identity;
+* `CurveChart.eq_of_perm_eq_refl`: an arrow from the curve over `b` to the curve over `b'` that
+  fixes each auxiliary mark forces `b = b'`;
+* `CurveChart.auxiliaryIso_eq_of_perm_eq` and `CurveChart.sigma_mk_eq_of_perm_eq`: two
+  isomorphisms from a marked curve onto curves of the chart that permute the auxiliary marks alike
+  lie over the same point and are equal.
+
+These follow from `CurveChart.isIsomorphic_fibre_iff` and `CurveChart.bijective_fibreIso`, with
+`CurveChart.perm_stabilizerToAut`. For every chart, `CurveChart.fibreIso_one_comp_eqToHom` says
+that the arrow of the unit of the group is the identity.
+
 The universal curve of the library's stable curves has no smooth structure, so a datum carries
 its own chart, as the thickening data of stable maps (`SymplecticGeometry.StableMap.Datum`) do;
 the perturbations are all real linear maps on the tangent spaces of the fibres, and only their
@@ -51,6 +70,85 @@ antilinear parts for an almost complex structure enter the thickened equation.
 public noncomputable section
 
 open scoped Manifold
+
+namespace SymplecticGeometry.CurveChart
+
+open CategoryTheory TauCeti.NodalGluing
+open scoped ContDiff
+
+variable {g n r : ℕ} (c : CurveChart g n r)
+
+/-- **The arrow of the unit of the group is the identity**: `fibreIso 1 b`, followed by the
+transport along `1 • b = b`, is the identity arrow of the curve over `b`. -/
+@[simp]
+theorem fibreIso_one_comp_eqToHom (b : c.B) :
+    c.fibreIso 1 b ≫ eqToHom (congrArg c.fibre (one_smul c.Γ b)) = 𝟙 (c.fibre b) := by
+  simpa [stabilizerToAut_def, AuxiliaryAut.one_def, ← AuxiliaryMarkedCurve.id_def] using
+    map_one (c.stabilizerToAut b)
+
+/-- The automorphism `stabilizerToAut b γ` permutes the auxiliary marks as `fibreIso γ b`
+does. -/
+@[simp]
+theorem perm_stabilizerToAut (b : c.B) (γ : MulAction.stabilizer c.Γ b) :
+    (c.stabilizerToAut b γ).perm = (c.fibreIso γ b).perm := by
+  simp [stabilizerToAut_def, AuxiliaryMarkedCurve.comp_def]
+
+variable {c} (p : c.Γ →* Equiv.Perm (Fin r)) (hp : Function.Injective p)
+  (hperm : ∀ γ b, (c.fibreIso γ b).perm = p γ)
+include hp hperm
+
+/-- **An automorphism of a curve of the chart that fixes each auxiliary mark is the identity**,
+when each arrow `fibreIso γ b` permutes the auxiliary marks by `p γ`, for an injective
+homomorphism `p` from the group of the chart to the permutations of the auxiliary marks. -/
+theorem eq_one_of_perm_eq_refl {b : c.B} {e : AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking}
+    (he : e.perm = Equiv.refl _) : e = 1 := by
+  obtain ⟨σ, rfl⟩ := (c.bijective_stabilizerToAut b).2 e
+  rw [perm_stabilizerToAut, hperm, ← Equiv.Perm.one_def, ← map_one p] at he
+  rw [show σ = 1 from Subtype.ext (hp he), map_one]
+
+/-- **An arrow between curves of the chart that fixes each auxiliary mark lies over one point**,
+when each arrow `fibreIso γ b` permutes the auxiliary marks by `p γ`, for an injective
+homomorphism `p` from the group of the chart to the permutations of the auxiliary marks. -/
+theorem eq_of_perm_eq_refl {b b' : c.B} (f : c.fibre b ⟶ c.fibre b')
+    (hf : f.perm = Equiv.refl _) : b = b' := by
+  obtain ⟨γ, hγ⟩ := (c.isIsomorphic_fibre_iff b b').mp ⟨asIso f⟩
+  obtain ⟨σ, hσ⟩ := (c.bijective_stabilizerToAut b).2
+    (f ≫ inv (c.fibreIso γ b ≫ eqToHom (congrArg c.fibre hγ)) : c.fibre b ⟶ c.fibre b)
+  have h : p σ = p γ⁻¹ := by
+    simpa [perm_stabilizerToAut, hperm, hf, AuxiliaryMarkedCurve.comp_def, ← Groupoid.inv_eq_inv,
+      AuxiliaryMarkedCurve.inv_def, Equiv.Perm.inv_def] using congrArg AuxiliaryIso.perm hσ
+  have hb : γ⁻¹ • b = b := hp h ▸ MulAction.mem_stabilizer_iff.mp σ.property
+  exact (inv_smul_eq_iff.mp hb).trans hγ
+
+/-- **Two isomorphisms onto a curve of the chart that permute the auxiliary marks alike are
+equal**, when each arrow `fibreIso γ b` permutes the auxiliary marks by `p γ`, for an injective
+homomorphism `p` from the group of the chart to the permutations of the auxiliary marks. -/
+theorem auxiliaryIso_eq_of_perm_eq {ι Flag : Type*} {X : ι → Type*}
+    [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace ℂ (X i)] {d : FlagPairData ι Flag X}
+    {m : Marking d (Fin n ⊕ Fin r)} {b : c.B} {φ φ' : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking}
+    (h : φ.perm = φ'.perm) : φ = φ' := by
+  have h₁ : (φ.symm.trans φ' : AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking) = 1 :=
+    eq_one_of_perm_eq_refl p hp hperm (by
+      rw [AuxiliaryIso.perm_trans, AuxiliaryIso.perm_symm, h, Equiv.symm_trans_self])
+  rw [AuxiliaryAut.one_def] at h₁
+  rw [← AuxiliaryIso.trans_refl φ, ← h₁, ← AuxiliaryIso.trans_assoc, AuxiliaryIso.self_trans_symm,
+    AuxiliaryIso.refl_trans]
+
+/-- **A marked curve determines the point of the chart and the isomorphism onto its curve**: two
+pairs of a point `b` of the base and an isomorphism from a marked curve onto the curve over `b`
+are equal if the two isomorphisms permute the auxiliary marks alike, when each arrow
+`fibreIso γ b` permutes the auxiliary marks by `p γ`, for an injective homomorphism `p` from the
+group of the chart to the permutations of the auxiliary marks. -/
+theorem sigma_mk_eq_of_perm_eq {ι Flag : Type*} {X : ι → Type*}
+    [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace ℂ (X i)] {d : FlagPairData ι Flag X}
+    {m : Marking d (Fin n ⊕ Fin r)} {b b' : c.B} {φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking}
+    {φ' : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b').marking} (h : φ.perm = φ'.perm) :
+    (⟨b, φ⟩ : Σ b, AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) = ⟨b', φ'⟩ := by
+  obtain rfl : b = b' := eq_of_perm_eq_refl p hp hperm (φ.symm.trans φ' : c.fibre b ⟶ c.fibre b')
+    (by rw [AuxiliaryIso.perm_trans, AuxiliaryIso.perm_symm, h, Equiv.symm_trans_self])
+  rw [auxiliaryIso_eq_of_perm_eq p hp hperm h]
+
+end SymplecticGeometry.CurveChart
 
 namespace SymplecticGeometry.Floer
 
@@ -124,22 +222,17 @@ theorem isClosed_divisor : IsClosed α.divisor :=
 /-- **The classifying map of the chart of a datum induces a bijection** from the orbits of its
 base under its group onto the stable curves of genus zero with `2 + r` marks. -/
 theorem bijective_classifyQuotient : Function.Bijective α.chart.classifyQuotient :=
-  ⟨α.chart.injective_classifyQuotient, by
-    rw [← Set.range_eq_univ, CurveChart.range_classifyQuotient, Set.range_eq_univ]
-    exact α.surjective_classify⟩
+  α.chart.bijective_classifyQuotient_iff.mpr α.surjective_classify
 
-/-- The perturbation of a vector of the obstruction space is smooth. -/
-theorem perturbation_mem_smoothRelativeForms (e : α.E) :
-    (α.perturbation e : α.chart.family.RelativeForms I M) ∈
-      α.chart.family.smoothRelativeForms I M :=
-  (CurveChart.mem_perturbationForms_iff.mp (α.perturbation e).property).1
-
-/-- The perturbation of a vector of the obstruction space vanishes near the nodes and the marks
-of the fibres of the chart. -/
-theorem perturbation_mem_relativeFormsVanishingNear (e : α.E) :
-    (α.perturbation e : α.chart.family.RelativeForms I M) ∈
-      α.chart.family.relativeFormsVanishingNear I M (α.chart.family.nodes ∪ α.chart.markSet) :=
-  (CurveChart.mem_perturbationForms_iff.mp (α.perturbation e).property).2
+/-- **The perturbation is equivariant**: every `γ` in the group of the chart carries the
+perturbation of `e` to the perturbation of `α.ρ (α.permEquiv γ) e`
+(`CurveChart.IsInvariantPair`). -/
+theorem isInvariantPair_perturbation (γ : α.chart.Γ) (e : α.E) :
+    α.chart.IsInvariantPair γ (α.perturbation e : α.chart.family.RelativeForms I M)
+      (α.perturbation (α.ρ (α.permEquiv γ) e)) := by
+  simpa only [LinearMap.comp_apply, Submodule.subtype_apply, MonoidHom.coe_comp,
+    Function.comp_apply, MulEquiv.coe_toMonoidHom] using
+    α.isEquivariant_perturbation.isInvariantPair γ e
 
 /-- **The pullback of the perturbation is invariant under the group of the chart**: for `γ` in
 the group of the chart, the pullback of the perturbation of `α.ρ (α.permEquiv γ) e` along `φ`
@@ -154,10 +247,8 @@ theorem pullback_perturbation_trans_fibreIso {ι Flag : Type*} {X : ι → Type*
     (u : (Σ i, X i) → M) (z : Σ i, X i) :
     α.chart.pullback (α.perturbation (α.ρ (α.permEquiv γ) e)).val
         (φ.trans (α.chart.fibreIso γ b)) u z =
-      α.chart.pullback (α.perturbation e).val φ u z := by
-  simpa only [LinearMap.comp_apply, Submodule.subtype_apply, MonoidHom.coe_comp,
-    Function.comp_apply, MulEquiv.coe_toMonoidHom] using
-    α.isEquivariant_perturbation.pullback_trans_fibreIso γ e φ u z
+      α.chart.pullback (α.perturbation e).val φ u z :=
+  α.chart.pullback_trans_fibreIso γ (α.isInvariantPair_perturbation γ e) φ u z
 
 /-- **The essential boundary of a datum**: that of its divisor (`Floer.essBoundary`), the points
 of the divisor with a chart of the second local model. -/
