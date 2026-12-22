@@ -285,6 +285,16 @@ theorem mfderiv_mk_zero_snd_mfderiv_symm (hσ : ∀ q ∈ σ.source, f (σ q) = 
     Prod.ext hfst.symm rfl
   exact (congrArg (mfderiv (J.prod 𝓘(𝕜, F)) I σ q) he).trans hinv
 
+/-- **Vertical vectors are determined by their fiber component.** If `σ` lies over `N` for a map
+`f : M → N` that is differentiable at `σ q`, then a vector `u` at `σ q` in the kernel of the
+differential of `f` whose image under `dσ⁻¹` has fiber component `0` is itself `0`. -/
+theorem eq_zero_of_snd_mfderiv_symm_eq_zero (hσ : ∀ q ∈ σ.source, f (σ q) = q.1) (hn : n ≠ 0)
+    (hq : q ∈ σ.source) (hf : MDifferentiableAt I J f (σ q)) {u : TangentSpace I (σ q)}
+    (hu : mfderiv I J f (σ q) u = 0)
+    (h : (mfderiv I (J.prod 𝓘(𝕜, F)) σ.symm (σ q) u).2 = 0) : u = 0 := by
+  rw [← mfderiv_mk_zero_snd_mfderiv_symm hσ hn hq hf hu, h]
+  exact map_zero (mfderiv (J.prod 𝓘(𝕜, F)) I σ q)
+
 end MFDeriv
 
 end PartialDiffeomorph
