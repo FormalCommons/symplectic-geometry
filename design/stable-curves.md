@@ -668,6 +668,12 @@ their final form wait for row 23: #17504 (`Cohomology/Basic.lean`),
 #17527 (`Floer/Arnold.lean`). No other building issue of *Hamiltonian
 Floer cohomology* waits for this part.
 
+The split of #22569 along this table also creates the issue of row 23,
+as a sub-issue of #22569: #17353 has already been split, and its job
+does not come back for that row. The split sets issue 15 as a blocker of
+#17495 and #17498, and the issue of row 23 as a blocker of #17504,
+#17517, #17523 and #17527.
+
 ## References
 
 * [D. McDuff, D. Salamon, *J-holomorphic Curves and Symplectic Topology*,

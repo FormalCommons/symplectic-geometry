@@ -308,7 +308,10 @@ part's design file once it is merged.
       smoothly on the base point and the marks jointly, and near each
       nodal fibre a smooth chart of the base by the stratum and one
       gluing parameter per node, over which the curve is the standard
-      smoothing of the node. `CurveChart.IsGluingChart c` is a condition on
+      smoothing of the node; and over every base point, a lift of the
+      fibre to its normalization that is smooth off the flag points
+      (`CurveChart.normalizationLift`).
+      `CurveChart.IsGluingChart c` is a condition on
       the chart `c` alone: on the family over its base, its marks and the
       action of `c.Γ`, never on `ω`, `J`, `H` or trajectories. A building
       issue of `Gluing/` whose proof needs more of the charts may add to
