@@ -537,8 +537,9 @@ carries a chart of curves of *Gromov–Witten atlas*, `CurveChart 0 2 r`: a
 smooth family of stable genus-zero curves with `2` ordered and `r`
 auxiliary marks, with its relative forms `NodalCurveFamily.RelativeForms`,
 the smooth ones vanishing near nodes and marks
-(`CurveChart.perturbationForms`), and the equivariance
-`CurveChart.IsEquivariant`. The datum asks the chart to be global and to
+(`CurveChart.perturbationForms`), and the action of its group on them
+(`CurveChart.instDistribMulActionPerturbationForms`). The datum asks the
+chart to be global and to
 have the symmetric group: an isomorphism of its group with
 `Equiv.Perm (Fin r)` through which `fibreIso γ b` permutes the auxiliary
 marks, and a surjective `CurveChart.classify`. Then, by
@@ -580,8 +581,10 @@ stable-map datum `α` pulls back `α.perturbation e` with it.
   `surjective_classify : Function.Surjective chart.classify`; `E`, a
   finite-dimensional real normed space with
   `ρ : Representation ℝ (Equiv.Perm (Fin r)) E`; and `perturbation`, a
-  linear map `E →ₗ[ℝ] chart.perturbationForms I M` that is
-  `chart.IsEquivariant` for `ρ.comp permEquiv.toMonoidHom`, as in
+  linear map `E →ₗ[ℝ] chart.perturbationForms I M` that intertwines
+  `ρ.comp permEquiv.toMonoidHom` with the action of the chart's group
+  on its perturbation forms
+  (`Representation.IsIntertwiningMap`), as in
   `StableMap.Datum`. With it,
   `ThickeningDatum.essBoundary`, which is `Floer.essBoundary` of the
   divisor, and its closure formula, from `Floer.essBoundary_eq_closure`.
