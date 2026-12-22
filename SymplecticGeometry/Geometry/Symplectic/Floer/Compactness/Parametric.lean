@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+public import SymplecticGeometry.Geometry.Manifold.TendstoLocallyC1On
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import TauCeti.Geometry.Symplectic.Floer.Chart
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
@@ -60,6 +61,7 @@ of data and along the same sequence,
 public section
 
 open Filter Function MeasureTheory Metric Set Topology
+open SymplecticGeometry (TendstoLocallyC1On)
 open scoped Manifold
 
 namespace TauCeti.SmoothTwoForm
@@ -91,8 +93,8 @@ energies at most `A`. Then there are a subsequence `φ`, a finite set `Z ⊆ Ω`
 map `v` and masses `m` such that, along `φ`,
 
 * energy at least `δ` concentrates at every point of `Z`;
-* on `Ω \ Z` the `uₙ` converge to `v` in `C¹`: locally uniformly through `e`, pointwise in `M`, and
-  with the derivatives of their coordinate expressions in every chart;
+* on `Ω \ Z` the `uₙ` converge to `v` in `C¹` (`TendstoLocallyC1On`): locally uniformly through
+  `e`, pointwise in `M`, and with the derivatives of their coordinate expressions in every chart;
 * `v` is `C¹` on `Ω \ Z` and solves there the Floer equation for the limit data `J_{p₀}`,
   `K_{p₀}`, and its energy density for `K_{p₀}` is integrable over `Ω \ Z`;
 * on `Ω \ Z` the energy densities of the `uₙ` for `K_{pₙ}` converge locally uniformly to that of
@@ -118,10 +120,7 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_subseq_off
         (∀ z ∈ Z, ∀ ε > 0, ∀ᶠ n in atTop, δ ≤ ∫ y in ball z ε ∩ Ω,
           ω.floerEnergyDensity (Ks (p (φ n))) (Kt (p (φ n))) (u (φ n)) y) ∧
         ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v (Ω \ ↑Z) ∧
-        TendstoLocallyUniformlyOn (fun n ↦ e ∘ u (φ n)) (e ∘ v) atTop (Ω \ ↑Z) ∧
-        (∀ y ∈ Ω \ ↑Z, Tendsto (fun n ↦ u (φ n) y) atTop (𝓝 (v y))) ∧
-        (∀ α, TendstoLocallyUniformlyOn (fun n ↦ fderiv ℝ (extChartAt I α ∘ u (φ n)))
-          (fderiv ℝ (extChartAt I α ∘ v)) atTop ((Ω \ ↑Z) ∩ v ⁻¹' (extChartAt I α).source)) ∧
+        TendstoLocallyC1On I e (fun n ↦ u (φ n)) v atTop (Ω \ ↑Z) ∧
         (∀ y ∈ Ω \ ↑Z, IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J p₀ y (v y))
           (ω.perturbedMFDeriv (Ks p₀) (Kt p₀) v y).toLinearMap) ∧
         IntegrableOn (ω.floerEnergyDensity (Ks p₀) (Kt p₀) v) (Ω \ ↑Z) ∧
@@ -175,8 +174,8 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_subseq_off
     (fun n ↦ ((hu (φ₁ n)).mono sdiff_subset).mdifferentiableOn (by simp))
     (fun _ ↦ mapsTo_univ _ _) hvC1 (mapsTo_univ _ _) hconv hdconv
   exact ⟨φ₁ ∘ ψ, Z, v, m, hφ₁.comp hψ, hZ, hcard, hconcψ, hvC1,
-    hconv.comp_tendsto hψ.tendsto_atTop, fun y hy ↦ (hpt y hy).comp hψ.tendsto_atTop,
-    fun α ↦ (hdconv α (mem_univ α)).comp_tendsto hψ.tendsto_atTop, hveq, hintv,
+    (TendstoLocallyC1On.mk hconv hpt fun α ↦ hdconv α (mem_univ α)).comp_tendsto
+      hψ.tendsto_atTop, hveq, hintv,
     hdens.comp_tendsto hψ.tendsto_atTop, hδm, hm, hmE⟩
 
 end IsNondegenerate

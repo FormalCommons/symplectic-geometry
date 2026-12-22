@@ -709,21 +709,6 @@ theorem eq_or_eq_neg_of_mem_relativeTopCycles_of_subset {n : ℕ}
     z σ = z σ' ∨ z σ = -z σ' := by
   by_cases hne : σ = σ'
   · exact .inl (congrArg z hne)
-  have hcof (ρ : RealizationCell (addSingletons ι K) (n + 1)) (hρ : τ.val.val ⊆ ρ.val.val) :
-      ρ.val.val ∈ K.cofacets (n + 1) τ.val.val :=
-    ⟨val_val_mem_of_realizationCell_addSingletons ρ, ρ.property, hρ⟩
-  have hval {ρ ρ' : RealizationCell (addSingletons ι K) (n + 1)} (h : ρ ≠ ρ') :
-      ρ.val.val ≠ ρ'.val.val := fun h' => h (RealizationCell.ext h')
-  -- No third `(n + 1)`-simplex contains `τ`.
-  have hthird (ρ : RealizationCell (addSingletons ι K) (n + 1)) (h₁ : ρ ≠ σ) (h₂ : ρ ≠ σ') :
-      OrderedSimplicialChain.boundaryCell R ρ τ = 0 := by
-    refine OrderedSimplicialChain.boundaryCell_apply_eq_zero_of_not_subset R ρ τ fun hρ => ?_
-    have hfin : (K.cofacets (n + 1) τ.val.val).Finite := Set.finite_of_ncard_ne_zero (by omega)
-    have h3 : ({σ.val.val, σ'.val.val, ρ.val.val} : Set (Finset ι)).ncard = 3 :=
-      Set.ncard_eq_three.mpr ⟨_, _, _, hval hne, hval h₁.symm, hval h₂.symm, rfl⟩
-    have := Set.ncard_le_ncard (s := {σ.val.val, σ'.val.val, ρ.val.val})
-      (by simp [Set.insert_subset_iff, hcof σ hσ, hcof σ' hσ', hcof ρ hρ]) hfin
-    omega
   -- `τ` is not in the boundary subcomplex, so its boundary coefficient vanishes.
   have hτ : OrderedSimplicialChain.boundary R n z τ = 0 := by
     by_contra hτ
@@ -732,20 +717,14 @@ theorem eq_or_eq_neg_of_mem_relativeTopCycles_of_subset {n : ℕ}
         (Finsupp.mem_support_iff.mpr hτ))
     obtain rfl := Finset.eq_of_subset_of_card_le hτρ (by rw [hρ, τ.property])
     omega
-  rw [OrderedSimplicialChain.boundary_apply, Finsupp.sum, Finset.sum_eq_add σ σ' hne] at hτ
-  · rcases OrderedSimplicialChain.boundaryCell_apply_eq_one_or_neg_one R hσ with h | h <;>
-    rcases OrderedSimplicialChain.boundaryCell_apply_eq_one_or_neg_one R hσ' with h' | h' <;>
-    simp only [h, h', mul_one, mul_neg] at hτ
-    · exact .inr (eq_neg_of_add_eq_zero_left hτ)
-    · exact .inl (sub_eq_zero.mp ((sub_eq_add_neg _ _).trans hτ))
-    · exact .inl (sub_eq_zero.mp ((neg_add_eq_sub _ _).symm.trans hτ)).symm
-    · exact .inr (neg_injective (eq_neg_of_add_eq_zero_left hτ))
-  · intro ρ _ hρ
-    simp [hthird ρ hρ.1 hρ.2]
-  · intro h
-    simp [Finsupp.notMem_support_iff.mp h]
-  · intro h
-    simp [Finsupp.notMem_support_iff.mp h]
+  rw [boundary_apply_eq_add_of_ncard_cofacets_eq_two z hne hσ hσ' h2] at hτ
+  rcases OrderedSimplicialChain.boundaryCell_apply_eq_one_or_neg_one R hσ with h | h <;>
+  rcases OrderedSimplicialChain.boundaryCell_apply_eq_one_or_neg_one R hσ' with h' | h' <;>
+  simp only [h, h', mul_one, mul_neg] at hτ
+  · exact .inr (eq_neg_of_add_eq_zero_left hτ)
+  · exact .inl (sub_eq_zero.mp ((sub_eq_add_neg _ _).trans hτ))
+  · exact .inl (sub_eq_zero.mp ((neg_add_eq_sub _ _).symm.trans hτ)).symm
+  · exact .inr (neg_injective (eq_neg_of_add_eq_zero_left hτ))
 
 /-- If each `n`-simplex of `K` lies in one or two `(n + 1)`-simplices and any two
 `(n + 1)`-simplices are joined by a chain of adjacent ones, as on a pseudomanifold of dimension
