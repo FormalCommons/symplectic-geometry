@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Restrict
-public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Sigma
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Sigma
 import SymplecticGeometry.Data.Sigma.Basic
 
 /-!
