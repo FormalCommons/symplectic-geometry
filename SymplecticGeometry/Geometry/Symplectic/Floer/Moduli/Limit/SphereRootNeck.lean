@@ -62,11 +62,10 @@ for shifted cylinders, through the same shared steps.
 
 In the chart `c = (g • ·)`, the reading of `w_k` is the affine reading of the sphere
 `x ↦ w_k (g • x)`. So the energy densities of the readings are integrable over the plane
-(`TauCeti.SmoothTwoForm.integrable_floerEnergyDensity_zero_of_forall_smul_eq`) and nonnegative,
-since the readings solve the Floer equation with zero data
-(`TauCeti.SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_smul_eq`) and
-`σ.J b_k` is tamed by `ω` (`TauCeti.SmoothTwoForm.floerEnergyDensity_nonneg`). The outer collars
-and the annulus are then bounded by the library's
+(`TauCeti.SmoothTwoForm.integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul`) and
+nonnegative, since `σ.J b_k` is tamed by `ω`
+(`TauCeti.SmoothTwoForm.Tames.floerEnergyDensity_nonneg_of_exists_forall_eq_smul`).
+The outer collars and the annulus are then bounded by the library's
 `TauCeti.SmoothTwoForm.IsBubbleLevel.eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`); the
 energy density of `v` is integrable near `z`, since `V` is a neighbourhood of `z` and `Z` is a
@@ -166,24 +165,17 @@ theorem eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint (σ : JHSimp
           ‖y - equivRealProdCLM.symm (s' k)‖ ≤ 3 * (R * ε' k) / 2},
         ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
           (fun y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (equivRealProdCLM y) < η') := by
-  -- In the chart `c = (g • ·)`, the reading of `w_k` is the affine reading of `w_k ∘ (g • ·)`.
-  obtain ⟨g, hg⟩ := hc
-  have hwu (k : ℕ) (z : ℂ) : w k (g • (z : OnePoint ℂ)) =
-      (fun y ↦ w k (c (equivRealProdCLM.symm y))) (equivRealProdCLM z) := by
-    simp only [ContinuousLinearEquiv.symm_apply_apply, hg]
   -- The energy densities of the readings are integrable and nonnegative.
   have hint (k : ℕ) : Integrable (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
       (fun y ↦ w k (c (equivRealProdCLM.symm y)))) :=
-    SmoothTwoForm.integrable_floerEnergyDensity_zero_of_forall_smul_eq (hw k) g (hwu k)
+    SmoothTwoForm.integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul (hw k) hc
   have hloc : ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ᶠ k in atTop,
       IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
         (fun y ↦ w (χ k) (c (equivRealProdCLM.symm y)))) (ball z r) ∧
       0 ≤ᵐ[volume.restrict (ball z r)] ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
         (fun y ↦ w (χ k) (c (equivRealProdCLM.symm y))) :=
     .of_forall fun _ ↦ .of_forall fun k ↦ ⟨(hint (χ k)).integrableOn, .of_forall fun y ↦
-      SmoothTwoForm.floerEnergyDensity_nonneg σ.isNondegenerate (σ.tames_symplecticFormAt_J _ _)
-        (SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_smul_eq ω (hhol (χ k)) g
-          (hwu (χ k)) y)⟩
+      (σ.tames _).floerEnergyDensity_nonneg_of_exists_forall_eq_smul (hhol (χ k)) hc y⟩
   -- The energy density of the limit is integrable near `z`, since `Z` is a null set.
   have hf : IntegrableAtFilter
       (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) (𝓝 z) :=
@@ -203,7 +195,7 @@ theorem eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint (σ : JHSimp
     (fun x _ ↦ (ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero x (n := 0)).continuousOn)
     he.continuousOn he_inj.injOn univ_mem
     (.of_forall fun k ↦
-      ((contMDiff_of_onePoint_of_forall_smul_eq (hw (χ k)) g (hwu (χ k))).mdifferentiable
+      ((contMDiff_of_onePoint_of_exists_forall_eq_smul (hw (χ k)) hc).mdifferentiable
         (by simp)).mdifferentiableOn)
     (.of_forall fun _ ↦ mapsTo_univ _ _) (mapsTo_univ _ _)
   simpa only [zero_add, one_smul, one_mul] using hinner
@@ -361,20 +353,15 @@ theorem exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoi
   obtain ⟨hout, hann, hin⟩ :=
     σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol hc
       hV hvint hm hχ hz hzV hl
-  -- In the chart `c = (g • ·)`, the reading of `w_k` is the affine reading of `w_k ∘ (g • ·)`.
-  obtain ⟨g, hg⟩ := hc
-  have hwu (k : ℕ) (z : ℂ) : w k (g • (z : OnePoint ℂ)) =
-      (fun y ↦ w k (c (equivRealProdCLM.symm y))) (equivRealProdCLM z) := by
-    simp only [ContinuousLinearEquiv.symm_apply_apply, hg]
   exact hneck (p := p ∘ χ) (U := ball 0 S) hl hδ (.of_forall fun k ↦ hpC (χ k)) isOpen_ball
     ball_subset_closedBall (hS hz)
     (.of_forall fun k ↦
-      ((contMDiff_of_onePoint_of_forall_smul_eq (hw (χ k)) g (hwu (χ k))).of_le
+      ((contMDiff_of_onePoint_of_exists_forall_eq_smul (hw (χ k)) hc).of_le
         (by simp)).contMDiffOn)
     (.of_forall fun k y _ ↦ by
       simpa only [comp_apply, hφp] using
-        SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_smul_eq ω (hhol (χ k)) g
-          (hwu (χ k)) y)
+        SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul ω
+          (hhol (χ k)) hc y)
     hout (hann hmη hηδ) hin
 
 end SymplecticGeometry.Floer.JHSimplex
