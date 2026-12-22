@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Analysis.Convex.SimplicialComplex.Map
 public import TauCeti.Analysis.Convex.SimplicialComplex.Restrict
-import TauCeti.Analysis.Convex.OpenSimplex
+import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 import TauCeti.Analysis.Convex.SimplicialComplex.Carrier
 
 /-!
@@ -74,9 +74,7 @@ theorem restrictConvexHull_space_of_le (hAK : A ≤ K) : K.restrictConvexHull A.
   refine le_antisymm (fun s hsK => ?_) (le_restrictConvexHull_iff.2 ⟨hAK, subset_rfl⟩)
   obtain ⟨hs, hsA⟩ := mem_restrictConvexHull_faces.1 hsK
   by_contra hs'
-  have : Nonempty s := (K.nonempty_of_mem_faces hs).coe_sort
-  have hc := (K.indep hs).centroid_mem_intrinsicInterior_convexHull
-  rw [Subtype.range_coe_subtype, Finset.setOfPred_mem] at hc
+  have hc := K.centroid_mem_intrinsicInterior_convexHull hs
   exact disjoint_left.1 (disjoint_intrinsicInterior_space_of_not_mem hAK hs hs') hc
     (hsA (intrinsicInterior_subset hc))
 
