@@ -126,7 +126,8 @@ theorem contMDiff_pullback_tangentBundle (w : α.chart.Unfolding b) (i : ι) :
     have h0 := CurveChart.eventually_pullback_eq_zero (c := α.chart)
       (η := (α.perturbation e).val) (φ := φ)
       ((NodalCurveFamily.mem_relativeFormsVanishingNear_iff.mp
-        (α.perturbation_mem_relativeFormsVanishingNear e)).filter_mono (nhds_le_nhdsSet hN))
+        (α.chart.perturbationForms_le_relativeFormsVanishingNear
+          (α.perturbation e).property)).filter_mono (nhds_le_nhdsSet hN))
     have hc : Continuous fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦ (⟨i, p.1.proj⟩ : Σ i, X i) :=
       continuous_sigmaMk.comp hproj
     refine ((contMDiff_zeroSection ℝ (TangentSpace I)).comp contMDiff_snd).contMDiffAt
@@ -147,7 +148,8 @@ theorem contMDiff_pullback_tangentBundle (w : α.chart.Unfolding b) (i : ι) :
   set T := trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀
   -- Near `(L z₀, q₀)` the perturbation is the restriction of a smooth section `A`.
   obtain ⟨A, hA⟩ :=
-    NodalCurveFamily.mem_smoothRelativeForms_iff.mp (α.perturbation_mem_smoothRelativeForms e)
+    NodalCurveFamily.mem_smoothRelativeForms_iff.mp
+      (α.chart.perturbationForms_le_smoothRelativeForms (α.perturbation e).property)
       (L z₀, q₀)
   have hpr : ContMDiffAt (𝓘(ℝ, ℂ).tangent.prod I) 𝓘(ℝ, ℂ) ∞
       (fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦ p.1.proj) (v₀, q₀) :=
