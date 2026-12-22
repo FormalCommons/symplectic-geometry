@@ -250,7 +250,8 @@ part's design file once it is merged.
     is a step of its own (`SmallHamiltonian/Existence.lean`): Tau Ceti has
     no existence theorem for Morse–Smale pseudo-gradients or metrics.
 11. **The atlas takes a family of genus-zero charts, with a hypothesis on
-    it; the milestones take the universal curves.** A thickening datum of *Floer trajectories*
+    it; the milestones take the universal curves.** A thickening datum of
+    *Floer trajectories*
     (`Floer.ThickeningDatum`, `Thickening/`) carries a `CurveChart 0 2 r`
     whose group is identified with `Equiv.Perm (Fin r)` and whose
     `classify` is onto, and nothing more is asked of that chart. The
@@ -359,8 +360,9 @@ part's design file once it is merged.
     curves alone for two reasons: the building issues of the atlas, the
     gluing and the orientations go on before the charts are built, as
     #22569 asks, and the hypothesis records, as one statement, what their
-    proofs use of the charts. Since the milestones fix one family, nothing
-    needs to show that the cohomology does not depend on `𝒞`. The data of `4CBV7`, the
+    proofs use of the charts. Since the milestones fix one family, no
+    independence of the cohomology from the family is to be proved. The
+    data of `4CBV7`, the
     thickened trajectories and their isomorphisms stay those of *Floer
     trajectories*, defined for every finite set of data; the atlas uses
     them at the images `↑I := I.map (Function.Embedding.subtype _)` of

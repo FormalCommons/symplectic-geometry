@@ -401,8 +401,10 @@ are rational in them.
    sphere of `v` (`normalizedCoords` of `Moduli.lean`, for a triple of
    labels whose projections onto `v` are distinct), and the positions of
    the other special points of `v` in that normalization are the
-   coordinates along the stratum; for each node `e`, one cross ratio of
-   four labels, two on each side of `e`, is its gluing parameter `t_e`,
+   coordinates along the stratum; for each node `e`, with labels `a`,
+   `b` on one side of `e` and `c`, `d` on the other, its gluing
+   parameter `t_e` is the image of `d` under the Möbius map that sends
+   `a`, `b`, `c` to `∞`, `1`, `0` (a cross ratio of the four labels),
    which vanishes exactly where the node persists. There are
    `Fintype.card L - 3` of them in all (the stratum has complex dimension
    `card L - 3 - #nodes`). The inverse of a chart is the *plumbing* of
@@ -422,11 +424,13 @@ are rational in them.
    McDuff–Salamon, Appendix D, done in coordinates; it needs no
    deformation theory.
 10. **The models are Euclidean.** `Moduli L` is a `ChartedSpace` over
-    `EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))`, which for
-    `L = Fin 2 ⊕ Fin r` is `CurveChartModel 0 2 r` by definition, through a
-    fixed real linear isometry of `Fin m → ℂ` with
-    `EuclideanSpace ℝ (Fin (2 * m))`. For `card L = 3` the space is a point
-    and the model is `ℝ⁰`.
+    `EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))`, through a fixed real
+    linear isometry of `Fin m → ℂ` with `EuclideanSpace ℝ (Fin (2 * m))`.
+    For `L = Fin 2 ⊕ Fin r` the dimension is equal, but not by definition,
+    to `curveChartDim 0 2 r`, so the base of the chart is charted over
+    `CurveChartModel 0 2 r` through the isometry that `finCongr` of that
+    equality induces (Mathlib's `LinearIsometryEquiv.piLpCongrLeft`). For
+    `card L = 3` the space is a point and the model is `ℝ⁰`.
 11. **The total space is only charted off the nodes.** `CurveChart` asks
     for a Hausdorff total space `X` and a manifold `Y`, its smooth locus,
     modelled on `ModelProd (CurveChartModel 0 2 r) ℂ`. The library takes
@@ -441,10 +445,12 @@ are rational in them.
     fibres is multiplication by `i` on the second factor. No manifold
     structure is put on `Moduli (Option L)` as a whole, though it is the
     space of decision 10 for `Option L`; nothing needs the comparison.
-    At a point of `nodeLocus L` over a node `e` of the fibre, the two
-    cross ratios of `none` with labels on either side of `e`, normalized
-    so that the node is `0` in both, are coordinates `z` and `w` with
-    `z w = t_e` on a neighbourhood: this is the node chart that
+    At a point of `nodeLocus L` over a node `e` of the fibre, with the
+    labels `a`, `b`, `c`, `d` of `t_e`, let `z` be the image of
+    `none` under the Möbius map that sends `a`, `b`, `c` to `∞`, `1`,
+    `0`, and `w` its image under the one that sends `c`, `d`, `a` to
+    `∞`, `1`, `0`. In the plumbing these are the coordinates `u` and
+    `v = t_e / u` of the two discs, so `z w = t_e` on a neighbourhood: this is the node chart that
     `NodalCurveFamily.exists_nodeChart` asks for, with the `t` of the
     base chart of decision 9. It is the local model of a node that
     Robbin–Salamon [RobbinSalamon2006] use in their construction of
@@ -465,7 +471,9 @@ are rational in them.
     `AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin 2) (Fin r)`. The library
     takes a stable tree that represents `b` (`exists_toModuli_eq`,
     `Compactness.lean`), read as a curve with the ordered marks `Fin 2`
-    and the auxiliary marks `Fin r` (`TreeCurve.toAuxiliaryMarkedCurve`).
+    and the auxiliary marks `Fin r` (`TreeCurve.toAuxiliaryMarkedCurve`, which
+    exists in `StableMap/TreeCurve.lean` with
+    `TreeCurve.IsStable.isStableDomainCurve`).
     Its glued curve is the fibre by `TreeCurve.fiberHomeomorph`, and its
     marks go to `markSection` (`fiberHomeomorph_mark`). The arrow
     `fibreIso γ b` is the unique isomorphism of stable trees
@@ -563,9 +571,9 @@ are rational in them.
 
 ### Files
 
-New files under `AlgebraicGeometry/Curves/StableCurve/Smooth/`, unless another path is
-given, in the namespace `SymplecticGeometry.StableCurve`, except
-`GluingChart.lean`.
+New files under `AlgebraicGeometry/Curves/StableCurve/Smooth/`, unless
+another path is given, in the namespace `SymplecticGeometry.StableCurve`,
+except `GluingChart.lean`.
 
 - `Smooth/Plumbing.lean`: `TreeCurve.plumb C s t`, the plumbing of
   decision 9 with stratum parameters `s` and gluing parameters
@@ -583,23 +591,23 @@ given, in the namespace `SymplecticGeometry.StableCurve`, except
   it is finite, and `contMDiff_forgetHomeomorph`.
 - `Smooth/UniversalCurve.lean`: `curveSmoothLocus L`, the subtype of the
   complement of `nodeLocus L`, with its product charts (decision 11),
-  `isSubmersion_proj_curveSmoothLocus`, `contMDiff_markSection_curveSmoothLocus` (the sections
-  land in it), the vertical complex structure and its
-  smoothness.
+  `isSubmersion_proj_curveSmoothLocus`,
+  `contMDiff_markSection_curveSmoothLocus` (the sections land in it), the
+  vertical complex structure and its smoothness.
 - `Smooth/NodeChart.lean`: the node charts at `nodeLocus L`
   (decision 11) and `nodalCurveFamily L : NodalCurveFamily _ (Moduli L)
   (Moduli (Option L)) (curveSmoothLocus L)`.
 - `Smooth/Remark.lean`: `remarkBase`, `remarkMove` (decision 16), their
   smoothness off the nodes and continuity through them.
-- `AlgebraicGeometry/Curves/StableCurve/Uniformization.lean`:
-  `TreeCurve.toAuxiliaryMarkedCurve` and
-  `exists_treeCurve_iso_of_isStableDomainCurve` (decision 14).
+- `Geometry/Symplectic/StableMap/TreeCurve.lean`, which exists: add
+  `exists_treeCurve_iso_of_isStableDomainCurve` (decision 14), the
+  converse of the conversion that the file has.
 - `Geometry/Symplectic/StableMap/GluingChart.lean`:
   `CurveChart.Remarking`, `CurveChart.auxiliaryTuples`,
   `CurveChart.IsGluingChart`, `CurveChart.IsGluingChart.hasUnfoldings`
   and `isGluingChart_threePointedSphereChart` (decision 15), in the
   namespace `SymplecticGeometry`.
-- `Geometry/Symplectic/StableMap/GenusZeroChart.lean`:
+- `Geometry/Symplectic/StableMap/GenusZeroChart/Basic.lean`:
   `genusZeroChart r : CurveChart 0 2 r` for `1 ≤ r` (decisions 12 and
   13), whose group is `Equiv.Perm (Fin r)`; the equivalence that the
   covering clause asks for, `genusZeroChartPermEquiv r :
@@ -612,7 +620,7 @@ given, in the namespace `SymplecticGeometry.StableCurve`, except
   `IsGluingChart.hasUnfoldings`, `hasUnfoldings_genusZeroChart`.
 
 The names may change in review where a statement reads better under
-another; the declarations of `GluingChart.lean` and `GenusZeroChart.lean`
+another; the declarations of `GluingChart.lean` and `GenusZeroChart/`
 are the ones *Hamiltonian Floer cohomology* uses.
 
 ### Building issues of the smooth charts
@@ -626,9 +634,9 @@ In this order, as sub-issues of #22569. Sizes are estimates.
 | 11 | The smooth structure of `Moduli L` and smooth relabelling | `Smooth/Moduli.lean` | 10 | 350 |
 | 12 | The smooth locus of the universal curve, the projection, the sections and the fibre structure | `Smooth/UniversalCurve.lean` | 11 | 450 |
 | 13 | Node charts and the family of nodal curves | `Smooth/NodeChart.lean` | 12 | 400 |
-| 14 | Stable genus-zero curves are trees | `Uniformization.lean` | — | 300 |
+| 14 | Stable genus-zero curves are trees | `StableMap/TreeCurve.lean` | — | 300 |
 | 15 | The gluing condition on charts | `StableMap/GluingChart.lean` | — | 300 |
-| 16 | The chart `genusZeroChart r` and its covering clause | `StableMap/GenusZeroChart.lean` | 13, 14 | 450 |
+| 16 | The chart `genusZeroChart r` and its covering clause | `StableMap/GenusZeroChart/Basic.lean` | 13, 14 | 450 |
 | 17 | Remarking the universal curve | `Smooth/Remark.lean` | 12 | 400 |
 | 18 | The gluing condition for `genusZeroChart r` | `StableMap/GenusZeroChart/Gluing.lean` | 13, 15, 16, 17 | 350 |
 

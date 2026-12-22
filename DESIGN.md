@@ -4346,7 +4346,7 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   [McDuffSalamon2012], Appendix D), and the smooth charts `CurveChart 0 2 r`
   given by their universal curves (`StableCurve/Smooth/`,
   `Geometry/Symplectic/StableMap/GluingChart.lean` and
-  `Geometry/Symplectic/StableMap/GenusZeroChart.lean`). The Deligne–Mumford spaces
+  `Geometry/Symplectic/StableMap/GenusZeroChart/`). The Deligne–Mumford spaces
   $\overline{\mathcal M}_{g,n}$ of higher genus are not built: *Gromov–Witten
   atlas* takes their charts as given, on Tau Ceti's nodal curves.
 - **Builds on:** Mathlib and Tau Ceti; the smooth charts also on the merged
