@@ -250,7 +250,8 @@ part's design file once it is merged.
     is a step of its own (`SmallHamiltonian/Existence.lean`): Tau Ceti has
     no existence theorem for Morse–Smale pseudo-gradients or metrics.
 11. **The atlas takes a family of genus-zero charts, with a hypothesis on
-    it.** A thickening datum of *Floer trajectories*
+    it; the milestones take the universal curves.** A thickening datum of
+    *Floer trajectories*
     (`Floer.ThickeningDatum`, `Thickening/`) carries a `CurveChart 0 2 r`
     whose group is identified with `Equiv.Perm (Fin r)` and whose
     `classify` is onto, and nothing more is asked of that chart. The
@@ -264,7 +265,10 @@ part's design file once it is merged.
     and no auxiliary one. A smooth structure on
     $\overline{\mathcal M}_{0,2+r}$ and on its universal curve, with the
     local model of a smoothed node at each node, is a construction of the
-    size of a part.
+    size of a part: *Stable curves* builds it, in the section *Smooth
+    structure and the charts `CurveChart 0 2 r`* of
+    `design/stable-curves.md`, as the chart
+    `StableCurve.genusZeroChart r` for every `r ≥ 1`.
 
     Asking only for the existence of one chart for each `r` is not
     enough, because the atlas would still be indexed by every datum, and
@@ -298,12 +302,16 @@ part's design file once it is merged.
       datum of the index set; since `classify` is onto, one chart meets
       every curve, and this is the genus-zero form of
       `StableMap.IsUnfoldingCover`. The gluing clause: every `c ∈ 𝒞 r`
-      satisfies `Floer.IsGluingChart c` (`Gluing/Pregluing.lean`), what
+      satisfies `CurveChart.IsGluingChart c` (`StableMap/GluingChart.lean`,
+      decision 15 of `design/stable-curves.md`), what
       the gluing of `Gluing/` uses of a chart: unfoldings that depend
       smoothly on the base point and the marks jointly, and near each
       nodal fibre a smooth chart of the base by the stratum and one
       gluing parameter per node, over which the curve is the standard
-      smoothing of the node. `Floer.IsGluingChart c` is a condition on
+      smoothing of the node; and over every base point, a lift of the
+      fibre to its normalization that is smooth off the flag points
+      (`CurveChart.normalizationLift`).
+      `CurveChart.IsGluingChart c` is a condition on
       the chart `c` alone: on the family over its base, its marks and the
       action of `c.Γ`, never on `ω`, `J`, `H` or trajectories. A building
       issue of `Gluing/` whose proof needs more of the charts may add to
@@ -317,11 +325,19 @@ part's design file once it is merged.
       chart of genus-zero curves*, which lists the content of the clause.
       Everything the proof uses of `ω`, `J`, `H` and the trajectories
       stays proved, as Decision 2 asks.
-    - **Why it holds.** Take for `𝒞 r` the single chart given by the
-      universal curve over $\overline{\mathcal M}_{0,2+r}$ with its action
-      of $S_r$. It satisfies both clauses, and the data of the index set
-      are then Pardon's data of Definition 10.3.1, so the index set is
-      his.
+    - **Why it holds.** `Floer.genusZeroCharts : ∀ r, Set (CurveChart 0 2 r)`
+      (`Atlas.lean`) takes for `𝒞 r` the single chart
+      `StableCurve.genusZeroChart r`, the universal curve over
+      $\overline{\mathcal M}_{0,2+r}$ with its action of $S_r$, for
+      `r ≥ 1`, and the empty set for `r = 0`.
+      `Floer.genusZeroChartHypothesis_genusZeroCharts` proves both
+      clauses for it, from `genusZeroChartPermEquiv`,
+      `genusZeroChart_fibreIso_perm`,
+      `surjective_classify_genusZeroChart` and
+      `isGluingChart_genusZeroChart` of *Stable curves*, with
+      `CurveChart.IsGluingChart.hasUnfoldings` for `HasUnfoldings`. The
+      data of the index set are then Pardon's data of Definition 10.3.1,
+      so the index set is his.
     - **Why a condition on the charts here.** *Gromov–Witten atlas*
       takes no condition on single charts, since its gluing proposition
       is a hypothesis quoted from Pardon, who proves it only for his
@@ -331,16 +347,38 @@ part's design file once it is merged.
       the base point.
 
     `𝒞` and the hypothesis are arguments, never fields of a structure, of
-    `Floer.trajectoryAtlas` and of every declaration that uses it, so of
-    the milestone theorems of `Basic.lean`, `SmallHamiltonian.lean` (its
-    fourth statement compares with this atlas), `Calculation.lean` and
-    `Floer/Arnold.lean`; a later construction of the charts discharges the
-    hypothesis without changing a statement. The data of `4CBV7`, the
+    `Floer.trajectoryAtlas` and of the declarations about the atlas that
+    the milestones use: its axioms (`Atlas.lean`), the coherent
+    orientations (`Orientation.lean`), the degenerate simplices
+    (`Degenerate.lean`) and the subatlas of `SmallHamiltonian/Atlas.lean`;
+    the gluing (`Gluing/`) takes the conditions on single data instead.
+    The four milestones take neither: `Floer.floerComplex ω` and every
+    declaration built on it, `Floer.floerCohomology ω` and the theorems of
+    `Basic.lean`, `SmallHamiltonian.lean` (whose fourth statement
+    compares with this atlas), `Calculation.lean` and `Floer/Arnold.lean`,
+    use the atlas `Floer.trajectoryAtlas ω Floer.genusZeroCharts
+    Floer.genusZeroChartHypothesis_genusZeroCharts`, and nothing about
+    `ω`, `J`, `H` or the trajectories becomes a hypothesis in their
+    place. The atlas keeps `𝒞` rather than being stated for the universal
+    curves alone for two reasons: the building issues of the atlas, the
+    gluing and the orientations go on before the charts are built, as
+    #22569 asks, and the hypothesis records, as one statement, what their
+    proofs use of the charts. Since the milestones fix one family, no
+    independence of the cohomology from the family is to be proved. The
+    data of `4CBV7`, the
     thickened trajectories and their isomorphisms stay those of *Floer
     trajectories*, defined for every finite set of data; the atlas uses
     them at the images `↑I := I.map (Function.Embedding.subtype _)` of
     finite sets of `Floer.UnfoldableThickeningDatum 𝒞`. ERRATA entry:
     *Floer thickening data carry their own chart of genus-zero curves*.
+    Once `Floer.genusZeroChartHypothesis_genusZeroCharts` is proved and
+    the milestones are stated as above, that entry no longer describes a
+    hypothesis of the milestones: the pull request that proves it rewrites
+    the entry to say that the milestones use the universal curves of
+    *Stable curves*, whose data are Pardon's, and keeps only what still
+    differs from the source, the thickening data of *Floer trajectories*
+    being defined for every chart and their perturbations taking all real
+    linear values.
 
 ## Files
 
@@ -850,8 +888,11 @@ Theorem 10.3.5):
 - `Floer.GenusZeroChartHypothesis 𝒞 : Prop` (Decision 11): for every
   `r ≥ 1`, a chart of `𝒞 r` with unfoldings, onto `classify`, and its
   group identified with `Equiv.Perm (Fin r)` compatibly with the
-  permutations of `fibreIso`; and `Floer.IsGluingChart c` for every
+  permutations of `fibreIso`; and `CurveChart.IsGluingChart c` for every
   `c ∈ 𝒞 r`.
+- `Floer.genusZeroCharts` and `Floer.genusZeroChartHypothesis_genusZeroCharts`
+  (Decision 11): the family of the universal curves of *Stable curves*
+  and the proof that it satisfies the hypothesis.
 - `Floer.trajectoryAtlas ω 𝒞 (h𝒞 : Floer.GenusZeroChartHypothesis 𝒞)`:
   the thickened trajectories of *Floer
   trajectories* (`Thickening/`), over the finite sets of
@@ -880,7 +921,7 @@ Theorem 10.3.5):
 
 The gluing proposition (Decision 2): for the finite sets of data
 `α : Floer.ThickeningDatum ω n` with `α.chart.HasUnfoldings` and
-`Floer.IsGluingChart α.chart` (Decision 11), conditions that every datum of
+`CurveChart.IsGluingChart α.chart` (Decision 11), conditions that every datum of
 `Floer.UnfoldableThickeningDatum 𝒞` meets under the hypothesis on `𝒞`;
 stated so, the folder does not use `Atlas.lean`: openness of the regular
 loci of the thickenings, the local form of $s_{J\setminus I}$ (locally, the second
@@ -894,8 +935,7 @@ equivariant form for the modified thickenings of
   of the asymptotic operators, Fredholm with the index of the grading
   difference plus the dimension of the simplex minus one, from Tau Ceti's
   semi-Fredholm and asymptotic operator files.
-- `Gluing/Pregluing.lean`: `Floer.IsGluingChart c` for
-  `c : CurveChart 0 2 r` (Decision 11), and pregluing of a broken
+- `Gluing/Pregluing.lean`: pregluing of a broken
   trajectory at its orbits, nodes and flow-line breaks, on a manifold,
   with the thickening parameters, extending `Floer/Pregluing/`.
 - `Gluing/Newton.lean`: the correction to a solution and its uniqueness,
@@ -942,7 +982,8 @@ simplices of a vertex.
 - `Floer.floerComplex ω`: the functor from $\mathcal{JH}$ to the homotopy
   category of differential graded $\mathbb Q[[\pi]]$-modules given by the
   homology groups of *Flow category diagrams* (`Homology.lean`) for
-  `Floer.trajectoryAtlas ω 𝒞 h𝒞` and a coherent orientation; its independence
+  `Floer.trajectoryAtlas ω Floer.genusZeroCharts _` (Decision 11) and a
+  coherent orientation; its independence
   of the orientation and of the atlas is that part's uniqueness.
 - `Floer.floerModule ω z`: the module of a vertex `z = (J, H)`,
   $\mathbb Q[[\mathcal P_H]]$, with `Floer.free_floerModule` and
@@ -1068,8 +1109,7 @@ statement is an existence (`Nonempty`).
 `TauCeti.SmoothTwoForm.IsSymplectic.sum_bettiNumber_le_ncard_contractibleFixedPoints`:
 for `M : Type` closed, `ω.IsSymplectic`, `H : ℝ → M → ℝ` smooth on
 `ℝ × M` with `Function.Periodic H 1`, every fixed point of `φ`
-nondegenerate, and `𝒞 : ∀ r, Set (CurveChart 0 2 r)` with
-`Floer.GenusZeroChartHypothesis 𝒞` (Decision 11),
+nondegenerate,
 `∑ i ∈ Finset.range (finrank ℝ E + 1), TauCeti.bettiNumber ℚ M i` is at most
 the number of contractible fixed points of `φ`, as `Set.ncard`. And
 `sum_bettiNumber_le_ncard_fixedPoints`, the same for all fixed points.
@@ -1079,8 +1119,8 @@ compatible `J` (Tau Ceti's
 the number of contractible solutions (`Floer.finrank_floerModule`), its
 cohomology is free of rank the sum of the Betti numbers
 (`Floer.finrank_floerCohomology` with `Floer.floerCohomologyIso`), and
-`LinearMap.finrank_homology_le` compares them (Decision 9). Apart from
-the hypothesis on `𝒞`, the statement uses no Floer theory. Milestone: *The Arnold conjecture for nondegenerate
+`LinearMap.finrank_homology_le` compares them (Decision 9). The
+statement uses no Floer theory. Milestone: *The Arnold conjecture for nondegenerate
 Hamiltonian functions* (`DJ9XR`, `JBC45@1`), on the first theorem; the
 second is the plan's "in particular".
 
@@ -1130,21 +1170,22 @@ replaces them by those issues once they exist. Sizes are estimates.
 | 5 | The flow category diagram of trajectories | `Cohomology/Diagram.lean` | P70 `Basic.lean`, P73 | 500 |
 | 6 | Linear theory of the gluing | `Gluing/Linear.lean` | P73 `Trajectory/` | 600 |
 | 7 | Pregluing and the Newton iteration | `Gluing/Pregluing.lean`, `Gluing/Newton.lean` | 6 | 900 |
-| 8 | The local model of the thickenings | `Gluing/LocalModel.lean` | 7, P70 `ImplicitAtlas.lean` | 500 |
-| 9 | The implicit atlas | `Cohomology/Atlas.lean` | 5, 8 | 500 |
+| 8 | The local model of the thickenings | `Gluing/LocalModel.lean` | 7, P70 `ImplicitAtlas.lean`, P72 `StableMap/GluingChart.lean` | 500 |
+| 9 | The implicit atlas | `Cohomology/Atlas.lean` | 5, 8, P72 `StableMap/GluingChart.lean` | 500 |
 | 10 | Coherent orientations | `Cohomology/Orientation.lean` | 6, 9, P70 `Orientation.lean` | 600 |
 | 11 | The degenerate simplices | `Cohomology/Degenerate.lean` | 9, 10 | 300 |
-| 12 | $HF^\bullet(M)$ and its invariance; the milestone `PW3VE` | `Cohomology/Basic.lean` | 11, P70 `Homology.lean` | 400 |
+| 12 | $HF^\bullet(M)$ and its invariance; the milestone `PW3VE` | `Cohomology/Basic.lean` | 11, 23, P70 `Homology.lean` | 400 |
 | 13 | Generators for small Hamiltonians | `SmallHamiltonian/Generators.lean` | 3, P73 `Orbit.lean` | 300 |
 | 14 | The circle action and its fixed points | `SmallHamiltonian/Circle.lean` | 5, 13 | 400 |
 | 15 | Regularity of the fixed points | `SmallHamiltonian/Regular.lean` | 4, 6, 14 | 600 |
 | 16 | Broken gradient lines with corners; openness | `SmallHamiltonian/Corners.lean` | 4, 14, 15 | 600 |
 | 17 | Modified thickenings and invariant divisors | `SmallHamiltonian/Thickening.lean` | 9, 14 | 400 |
 | 18 | The equivariant gluing proposition | `Gluing/Equivariant.lean` | 8, 15, 17 | 500 |
-| 19 | The equivariant atlas; the milestone `WYMZB` | `SmallHamiltonian/Atlas.lean`, `SmallHamiltonian.lean` | 4, 10, 16, 18, P70 `Homology.lean`, P71 `Circle/Basic.lean` | 500 |
+| 19 | The equivariant atlas; the milestone `WYMZB` | `SmallHamiltonian/Atlas.lean`, `SmallHamiltonian.lean` | 4, 10, 16, 18, 23, P70 `Homology.lean`, P71 `Circle/Basic.lean` | 500 |
 | 20 | A Morse–Smale small Hamiltonian with Euclidean Morse charts (may be split) | `SmallHamiltonian/Existence.lean` | 3 | 800 |
-| 21 | The calculation; the milestone `YK817` | `Cohomology/Calculation.lean` | 2, 3, 12, 19, 20, P70 `Transverse.lean`, P71 `FlowCategory/Circle.lean` | 400 |
+| 21 | The calculation; the milestone `YK817` | `Cohomology/Calculation.lean` | 2, 3, 12, 19, 20, 23, P70 `Transverse.lean`, P71 `FlowCategory/Circle.lean` | 400 |
 | 22 | The Arnold conjecture; the milestone `DJ9XR` | `Floer/Arnold.lean` | 1, 21 | 200 |
+| 23 | The universal curves as genus-zero charts: `Floer.genusZeroCharts`, `Floer.genusZeroChartHypothesis_genusZeroCharts` | `Cohomology/Atlas.lean` | 9, P72 `StableMap/GenusZeroChart/Basic.lean`, P72 `StableMap/GenusZeroChart/Gluing.lean` | 100 |
 
 Issues 1, 2 and 3 can start at once. Issues 7, 15 and 20, and issues 2 and 4, are
 the ones most likely to need a further split.
