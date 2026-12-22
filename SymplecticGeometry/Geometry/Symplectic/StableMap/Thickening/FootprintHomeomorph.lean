@@ -7,8 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.SliceRegularity
 import SymplecticGeometry.Geometry.Manifold.Transversality.IntersectionContinuation
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 
 /-!
 # Transverse intersections persist in the thickened spaces
@@ -29,13 +27,12 @@ transversally, towards the homeomorphism axiom of the footprint maps in the proo
   `z₀` that `x₀.u` sends transversally to an interior point of a parametrized divisor is followed
   uniquely near `z₀` by a point `ζ c`, continuous in `c` near `c₀`, at which the slice of `f`
   meets the divisor, and meets it transversally. This is
-  `SymplecticGeometry.exists_continuousOn_mem_range_transverse_continuation`, whose hypotheses on
-  `f` are `thickened.continuousAt_chartRead_fiberTransport` and
-  `thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport`.
-  The continuation lemma asks for a manifold, which the disjoint union of the components of the
-  normalization is not in the library, so it is applied on the component of `z₀`, and the result
-  is carried to the normalization by `TauCeti.mfderiv_sigma`, as in
-  `SymplecticGeometry.StableMap.ThickenedMap.exists_contMDiffAt_continuation_mem_markNbhd`.
+  `SymplecticGeometry.exists_continuousOn_mem_range_transverse_continuation`, applied on the
+  normalization with Tau Ceti's scoped manifold structure on it. The regularity of the slices of
+  `f` comes from
+  `thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk`,
+  the continuity of `f` from `thickened.continuousAt_chartRead_fiberTransport`, and the
+  transversality at `c₀` from the slice there being `x₀.u`.
 
 ## References
 
@@ -85,6 +82,7 @@ variable [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ F] [I
   [TopologicalSpace.PseudoMetrizableSpace M]
   [∀ γ : A, TopologicalSpace.PseudoMetrizableSpace γ.val.chart.X]
 
+open scoped TauCeti.ComplexManifold in
 /-- **A transverse intersection point is followed in the thickened space.** Let `Jfam` be the
 frozen family of a smooth family of almost complex structures, let the charts of all the data of
 `A` have unfoldings, let `x₀` be a thickened map with class `c₀`, and let `σ` be a partial
@@ -135,60 +133,24 @@ theorem thickened.exists_transverse_continuation_chartRead_mk
                     ℂ →L[ℝ] F).toLinearMap ⊔
                 LinearMap.range (mfderiv p.J I p.ι y : p.F →L[ℝ] F).toLinearMap = ⊤ := by
   set c₀ : thickened Jfam g n β A := CategoryTheory.ObjectProperty.IsoClasses.mk x₀ hx₀
-  -- The library has no manifold structure on the normalization, a disjoint union, so the point
-  -- is followed on its component `X i`, which is a real manifold.
-  obtain ⟨i, w₀⟩ := z₀
-  have : IsManifold 𝓘(ℝ, ℂ) 1 (x₀.curve.X i) :=
-    IsManifold.restrictScalars_of_ne_zero 1 (m := ∞) (by simp) inferInstance
-  set Z' : Set (x₀.curve.X i) := Sigma.mk i ⁻¹' Z
-  have hZ' : IsOpen Z' := hZ.preimage continuous_sigmaMk
-  have hφ : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (fun w : x₀.curve.X i ↦ x₀.φ α ⟨i, w⟩) :=
-    (x₀.φ α).contMDiff_real.comp (contMDiff_sigmaMk i)
-  have hlift : ContinuousOn
-      (fun w : x₀.curve.X i ↦ α.val.chart.normalizationLift (x₀.b α) (x₀.φ α ⟨i, w⟩)) Z' :=
-    (α.val.chart.continuousOn_normalizationLift (x₀.b α)).comp hφ.continuous.continuousOn
-      fun w hw ↦ hZf _ hw
-  -- The fibre coordinate of the lift is smooth off the flag points, by the unfoldings.
-  have hψ : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) 1 (fun w : x₀.curve.X i ↦
-      (σ.symm (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α ⟨i, w⟩))).2) Z' := fun w hw ↦ by
-    have hL := ((hA α).unfolding (x₀.b α)).contMDiffAt_normalizationLift (hZf _ hw)
-    exact ((contMDiffAt_snd.comp w ((σ.symm.contMDiffAt (by simpa using hZσ _ hw)).comp w
-      (hL.comp w (hφ w)))).of_le (by simp)).contMDiffWithinAt
   obtain ⟨hd, hc⟩ :=
-    thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport
-      hJ hA α hV (by rwa [thickened.chartBase_mk]) hs hσ hZ' hlift (fun w hw ↦ hZσ _ hw) hψ hz₀
-      BoundarylessManifold.isInteriorPoint
+    thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk
+      hJ hA α x₀ hx₀ hV hb₀ hs hσ hZ hZf hZσ hz₀
   obtain ⟨hf, hfp⟩ := thickened.continuousAt_chartRead_fiberTransport α hV
-    (by rwa [thickened.chartBase_mk]) hs hσ hZ' hlift (fun w hw ↦ hZσ _ hw) hz₀
-  -- Near `w₀`, the slice at `c₀` is `x₀.u`, so its differential at `w₀` is that of `x₀.u`.
-  have heq : (fun w : x₀.curve.X i ↦ thickened.chartRead A α c₀
-      (σ.fiberTransport (thickened.chartBase A α c₀)
-        (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α ⟨i, w⟩)))) =ᶠ[𝓝 w₀]
-      x₀.u ∘ Sigma.mk i :=
-    Filter.eventually_of_mem (hZ'.mem_nhds hz₀) fun w hw ↦
-      thickened.chartRead_fiberTransport_normalizationLift_mk α x₀ hx₀ hσ (hZf _ hw) (hZσ _ hw)
-  have htr' : LinearMap.range (mfderiv 𝓘(ℝ, ℂ) I (fun w : x₀.curve.X i ↦
-      thickened.chartRead A α c₀ (σ.fiberTransport (thickened.chartBase A α c₀)
-        (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α ⟨i, w⟩)))) w₀ :
-          ℂ →L[ℝ] F).toLinearMap ⊔
-      LinearMap.range (mfderiv p.J I p.ι y₀ : p.F →L[ℝ] F).toLinearMap = ⊤ := by
-    rwa [heq.mfderiv_eq, ← mfderiv_sigma]
-  intro U hU
-  obtain ⟨O, hO, hc₀O, hOU, W, hW, ζ, hζ₀, hζc, hζ⟩ :=
-    exists_continuousOn_mem_range_transverse_continuation p.ι.isEmbedding.isInducing
-      (p.ι.contMDiff.contMDiffAt.of_le (by simp)) (heq.self_of_nhds.trans hu₀) hf hfp hd hc
-      BoundarylessManifold.isInteriorPoint hy₀ htr' (p.finrank_real_complex_add_finrank ⟨y₀⟩)
-      U hU
-  refine ⟨O, hO, hc₀O, hOU, Sigma.mk i '' W, ?_, fun c ↦ ⟨i, ζ c⟩, congrArg (Sigma.mk i) hζ₀,
-    continuous_sigmaMk.comp_continuousOn hζc, fun c hc ↦ ?_⟩
-  · rw [← Topology.IsOpenEmbedding.sigmaMk.map_nhds_eq]
-    exact Filter.image_mem_map hW
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := hζ c hc
-  refine ⟨Set.mem_image_of_mem _ h₁, h₂, ?_, fun y hy ↦ ?_⟩
-  · rintro _ ⟨w, hw, rfl⟩ h
-    exact congrArg (Sigma.mk i) (h₃ w hw h)
-  · rw [mfderiv_sigma]
-    exact h₄ y hy
+    (by rwa [thickened.chartBase_mk]) hs hσ hZ ((α.val.chart.continuousOn_normalizationLift
+      (x₀.b α)).comp (x₀.φ α).contMDiff_real.continuous.continuousOn hZf) hZσ hz₀
+  -- Near `z₀`, the slice at `c₀` is `x₀.u`, so its differential at `z₀` is that of `x₀.u`.
+  have heq : (fun z ↦ thickened.chartRead A α c₀ (σ.fiberTransport (thickened.chartBase A α c₀)
+      (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z)))) =ᶠ[𝓝 z₀] x₀.u :=
+    Filter.eventually_of_mem (hZ.mem_nhds hz₀) fun z hz ↦
+      thickened.chartRead_fiberTransport_normalizationLift_mk α x₀ hx₀ hσ (hZf z hz) (hZσ z hz)
+  exact exists_continuousOn_mem_range_transverse_continuation
+    (f := fun q : thickened Jfam g n β A × (Σ i, x₀.curve.X i) ↦ thickened.chartRead A α q.1
+      (σ.fiberTransport (thickened.chartBase A α q.1)
+        (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α q.2))))
+    p.ι.isEmbedding.isInducing (p.ι.contMDiff.contMDiffAt.of_le (by simp))
+    (heq.self_of_nhds.trans hu₀) hf hfp hd hc BoundarylessManifold.isInteriorPoint hy₀
+    (by rwa [heq.mfderiv_eq]) (p.finrank_real_complex_add_finrank ⟨y₀⟩)
 
 end StableMap
 
