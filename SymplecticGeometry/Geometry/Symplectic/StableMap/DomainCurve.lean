@@ -697,6 +697,14 @@ theorem relativeFormsVanishingNear_anti {S T : Set X} (h : S ⊆ T) :
   fun _ hη ↦ mem_relativeFormsVanishingNear_iff.mpr <|
     (mem_relativeFormsVanishingNear_iff.mp hη).filter_mono (nhdsSet_mono h)
 
+variable {F I' M} in
+/-- A relative form vanishing near a set `S` of the total space vanishes near each point `x` of
+`S`: for every `x'` near `x`, it is zero at `(y, q)`, for every `q`, whenever `F.incl y = x'`. -/
+theorem eventually_nhds_of_mem_relativeFormsVanishingNear {S : Set X}
+    {η : F.RelativeForms I' M} (hη : η ∈ F.relativeFormsVanishingNear I' M S) {x : X}
+    (hx : x ∈ S) : ∀ᶠ x' in 𝓝 x, ∀ q : Y × M, F.incl q.1 = x' → η q = 0 :=
+  (mem_relativeFormsVanishingNear_iff.mp hη).filter_mono (nhds_le_nhdsSet hx)
+
 variable [IsManifold I' ∞ M]
 
 /-- **The smooth relative forms** with values in `TM`: the relative forms which near each point

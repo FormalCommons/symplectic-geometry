@@ -91,18 +91,6 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
   [IsManifold I ∞ M]
   {g n r : ℕ}
 
-omit [IsManifold I ∞ M] in
-/-- A relative form vanishing near a set `S` of the total space vanishes near each point `x` of
-`S`: for every `x'` near `x`, it is zero at `(y, q)`, for every `q`, whenever `P.incl y = x'`. -/
-theorem NodalCurveFamily.eventually_nhds_of_mem_relativeFormsVanishingNear {E H₀ : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H₀] {J : ModelWithCorners ℝ E H₀}
-    {B : Type*} [TopologicalSpace B] [ChartedSpace H₀ B] {X Y : Type*} [TopologicalSpace X]
-    [TopologicalSpace Y] [ChartedSpace (ModelProd H₀ ℂ) Y] [IsManifold (J.prod 𝓘(ℝ, ℂ)) ∞ Y]
-    {P : NodalCurveFamily J B X Y} {S : Set X} {η : P.RelativeForms I M}
-    (hη : η ∈ P.relativeFormsVanishingNear I M S) {x : X} (hx : x ∈ S) :
-    ∀ᶠ x' in 𝓝 x, ∀ q : Y × M, P.incl q.1 = x' → η q = 0 :=
-  (NodalCurveFamily.mem_relativeFormsVanishingNear_iff.mp hη).filter_mono (nhds_le_nhdsSet hx)
-
 namespace CurveChart
 
 variable (c : CurveChart g n r)
