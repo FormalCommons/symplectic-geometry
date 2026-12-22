@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CrossAt
 public import SymplecticGeometry.Data.Set.Prod
-public import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
 public import SymplecticGeometry.Topology.Category.TopPair
 public import SymplecticGeometry.Topology.ContinuousMap.Basic
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Cross
@@ -444,12 +443,14 @@ factor: `L` acts on `H_b(F, F ∖ {0}; k)` by the sign of its determinant
 theorem localHomologyMap_prodMap_comp_orientationLineCross {Y' : Type w} [TopologicalSpace Y']
     (L : F ≃L[ℝ] F) (g : C(Y, Y')) {y : Y} {y' : Y'} (hg : g ⁻¹' {y'} ⊆ {y}) (a : ℕ) :
     (localHomologyMap (ModuleCat.of k k) ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap g)
-        (ContinuousMap.preimage_prodMap_singleton_subset _ g L.preimage_ofClass_zero.subset hg)
+        (Set.preimage_prodMap_singleton_subset
+          (L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)) hg)
         (finrank ℝ F + a)).hom ∘ₗ orientationLineCross k F y a =
       (SignType.sign (L : F →L[ℝ] F).det : ℤ) •
         (orientationLineCross k F y' a ∘ₗ
           (localHomologyMap (ModuleCat.of k k) g hg a).hom.lTensor _) := by
-  have hL0 := L.preimage_ofClass_zero.subset
+  have hL0 : ContinuousMap.ofClass (L : F →L[ℝ] F) ⁻¹' {0} ⊆ {0} :=
+    L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)
   have h0 := localHomologyMap_continuousLinearMap_eq_sign_det_smul (ModuleCat.of k k)
     (L : F →L[ℝ] F) hL0 (finrank ℝ F)
   have nat := localHomologyMap_tensorHom_localHomologyMap_localHomologyLinearCross k
