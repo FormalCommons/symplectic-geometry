@@ -669,9 +669,9 @@ stable-map datum `α` pulls back `α.perturbation e` with it.
   a `TreeCurve (Fin 2 ⊕ Fin (r α))`, and forgetting its extra marks is
   `TreeCurve.reindex .inl` (through `Marking.reindex`), with
   `reindex_inl_markedSegment`, stated and proved as
-  `MarkedTrajectory.marking_reindex_inl` and
-  `MarkedTrajectory.reindex_inl_markedDomain` are; where the lemmas of
-  `MarkedTrajectory` about its `marking` hold for any marking that keeps
+  `MarkedPreTrajectory.marking_reindex_inl` and
+  `MarkedPreTrajectory.reindex_inl_markedDomain` are; where the lemmas of
+  `MarkedPreTrajectory` about its `marking` hold for any marking that keeps
   the marks `inl`, the issue states them once for such markings and uses
   them for both. `ThickenedTrajectory.Iso x y` is an isomorphism `ι` of the
   underlying pre-trajectories that keeps `start`, `stop` and `e`, and whose
@@ -728,15 +728,16 @@ uses nothing of holomorphic curves.
 
 - `Floer.MarkedTrajectory σ p q r`: a stable trajectory with `r ≥ 1` extra
   points on $C^\circ$, distinct and off the nodes, making the domain with
-  $x^\pm$ a stable curve; `Floer.MarkedTrajectory.toCurve`, the fibre of
-  $\overline{\mathcal C}_{0,2+r}\to\overline{\mathcal M}_{0,2+r}$ that the
-  domain is, unique since stable genus-zero curves have no automorphisms
-  (from *Stable curves*).
-- `Floer.MarkedTrajectory.graph : TopologicalSpace.NonemptyCompacts (𝒵 × X)`,
+  $x^\pm$ a stable curve. It extends `Floer.MarkedPreTrajectory`, which is
+  in `Trajectory/Marked.lean` with `Floer.MarkedPreTrajectory.toCurve`, the
+  fibre of $\overline{\mathcal C}_{0,2+r}\to\overline{\mathcal M}_{0,2+r}$
+  that the domain is, unique since stable genus-zero curves have no
+  automorphisms (from *Stable curves*).
+- `Floer.MarkedPreTrajectory.graph : TopologicalSpace.NonemptyCompacts (𝒵 × X)`,
   with `𝒵` the universal curve $\overline{\mathcal C}_{0,2+r}$: the closure
   of $\{(z,w(z))\}$, which is the graph of `4YYDM` together with the loops
   $L_i$ over the points $y_i$; with `mem_graph_iff` and
-  `isCompact_graph`.
+  `isCompact_graph`, all in `Trajectory/Marked.lean`.
 - `Floer.markedModuli σ p q r`, the classes of marked trajectories (an
   abbreviation for `CategoryTheory.Groupoid.IsoClasses`), and
   `Floer.markedModuli.graph_injective` (a class is determined by its

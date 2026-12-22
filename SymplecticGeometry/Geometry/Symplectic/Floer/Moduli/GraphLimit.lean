@@ -23,11 +23,12 @@ of the universal curve with `M × S¹ × Δⁿ`, whose first coordinates `u ν` 
   the Vietoris topology (Mathlib's `TopologicalSpace.Compacts.isClosed_setOfPred_mem`).
 * `SymplecticGeometry.Floer.MarkedTrajectory.tendsto_map_of_tendsto_toCurve`: if `z` lies in
   the punctured domain of `x`, then `y ν` tends to `w z`. The only point of the graph of `x` over
-  `x.toCurve z` is `(x.toCurve z, w z)` (`MarkedTrajectory.mem_graph_iff`), and `M × S¹ × Δⁿ` is
+  `x.toCurve z` is `(x.toCurve z, w z)` (`MarkedPreTrajectory.mem_graph_iff`), and `M × S¹ × Δⁿ` is
   compact, so a family whose only cluster point is `w z` tends to it.
 * `SymplecticGeometry.Floer.MarkedTrajectory.mem_range_punctureLoop_of_mapClusterPt`: if `z` is
   the puncture `j` of `x`, then every cluster point of `y ν` lies on the loop
-  `PreTrajectory.punctureLoop j` of `x` (`MarkedTrajectory.mem_range_punctureLoop_of_mem_closure`).
+  `PreTrajectory.punctureLoop j` of `x`
+  (`MarkedPreTrajectory.mem_range_punctureLoop_of_mem_closure`).
 
 The results hold along any filter, not only for sequences. They are steps of the proof that the
 space of Floer trajectories is Hausdorff.

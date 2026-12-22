@@ -53,7 +53,7 @@ of a given `z` in the fibre over `C`. When `z` is neither a node nor one of the 
 its point lies off the closed set of the node locus and of the sections of these two marks; off
 the node locus the projection of the universal curve sends neighbourhoods to neighbourhoods
 (`StableCurve.image_proj_mem_nhds`), and in each fibre the points off that closed set are the
-images of the punctured domain (`MarkedTrajectory.exists_toCurve_eq_of_notMem_nodeLocus`). So
+images of the punctured domain (`MarkedPreTrajectory.exists_toCurve_eq_of_notMem_nodeLocus`). So
 every neighbourhood of the point of `z` eventually meets these images, and a sequence of such
 points is chosen by `TauCeti.exists_seq_of_mem_innerLimit`.
 
@@ -79,7 +79,7 @@ With the same components collapsed, forgetting along the two embeddings gives is
 once only `x⁻` and `x⁺` are kept, by an isomorphism that commutes with the two contractions
 (`TreeCurve.exists_iso_reindex_forget_of_isContractedBy_iff`). Read through `f₁` and `f₂` with
 the extra marks forgotten, it is an isomorphism `ι` of the domains of the two limits
-(`MarkedTrajectory.domainIsoOfReindexIso`). Let `z` be a point of the punctured domain of the
+(`MarkedPreTrajectory.domainIsoOfReindexIso`). Let `z` be a point of the punctured domain of the
 first limit that is not the image of a node of `C` or of `x⁻`, `x⁺`. It is the image of a point
 `ζ` of `C`, and points of the domains of the `ys ν` tend to `ζ`; along them `w` of the `ys ν`
 tends both to `w` of the first limit at `z` and to `w` of the second at `ι z`, which are therefore
@@ -578,7 +578,7 @@ theorem nonempty_hom_toTrajectory {ys : ℕ → MarkedTrajectory σ p q k}
       (tendsto_map_of_tendsto_toCurve_contraction hys' f₂ hx₂ hzs ?_)
       (tendsto_map_of_tendsto_toCurve_contraction hys f₁ hx₁ hzs hζ.symm)
     rw [TrajectoryDomain.coe_puncturedHomeomorph_apply, ← hζ, Function.comp_apply,
-      gluedCurveHomeomorph_domainIsoOfReindexIso_trans, hg]
+      MarkedPreTrajectory.gluedCurveHomeomorph_domainIsoOfReindexIso_trans, hg]
   -- `B` is finite, so the points off `B` are dense in the punctured domain, and both sides are
   -- continuous.
   have hB : B.Finite :=
