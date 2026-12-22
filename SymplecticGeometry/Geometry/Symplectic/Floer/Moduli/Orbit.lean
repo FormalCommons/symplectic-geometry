@@ -186,22 +186,6 @@ theorem sphericalCapClass_mk_vadd
         SphericalCapClass.mk area chern D := by
   rw [coe_hurewiczSphericalHom_eq_ofHomotopyGroup, SphericalCapClass.ofHomotopyGroup_vadd_mk]
 
-/-- `sphericalCapClass_mk_vadd` with the quotient map onto the period group written as the
-homomorphism `QuotientAddGroup.mk'`: gluing a sphere `a` to a raw cap translates its cap class by
-the image of the Hurewicz class of `a` under that homomorphism. This is the compatibility that
-`SymplecticGeometry.InducedAddTorsor.lift` asks for. -/
-theorem sphericalCapClass_mk_vadd'
-    (area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-      (TopCat.of M) →+ ℝ)
-    (chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
-      (TopCat.of M) →+ ℤ) [PathConnectedSpace M] {y : M} {γ : Ω M y}
-    (a : Additive (π_ 2 M y)) (D : RawCap γ) :
-    SphericalCapClass.mk area chern (a +ᵥ D) =
-      (QuotientAddGroup.mk' _ : sphericalClasses M 1 →+ SphericalPeriodGroup area chern)
-          (hurewiczSphericalHom y 1 a) +ᵥ
-        SphericalCapClass.mk area chern D := by
-  rw [QuotientAddGroup.mk'_apply, sphericalCapClass_mk_vadd]
-
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [ChartedSpace H M] {X : ℝ → (x : M) → TangentSpace I x}
 
@@ -378,14 +362,14 @@ def toOrbitCapClass (q : DiscClass x) : OrbitCapClass area chern x :=
     (InducedAddTorsor.lift (A := Additive (π_ 2 M (x.val 0))) (hurewiczSphericalHom _ 1)
       (QuotientAddGroup.mk' _ : sphericalClasses M 1 →+ SphericalPeriodGroup area chern)
       (SphericalCapClass.mk area chern)
-      (sphericalCapClass_mk_vadd' area chern) q)
+      (sphericalCapClass_mk_vadd area chern) q)
 
 theorem toOrbitCapClass_def (q : DiscClass x) :
     toOrbitCapClass area chern q = OrbitCapClass.toSphericalCapClass.symm
       (InducedAddTorsor.lift (A := Additive (π_ 2 M (x.val 0))) (hurewiczSphericalHom _ 1)
         (QuotientAddGroup.mk' _ : sphericalClasses M 1 →+ SphericalPeriodGroup area chern)
         (SphericalCapClass.mk area chern)
-        (sphericalCapClass_mk_vadd' area chern) q) :=
+        (sphericalCapClass_mk_vadd area chern) q) :=
   (rfl)
 
 /-- The comparison sends the disc class of a raw cap to its cap class. -/
