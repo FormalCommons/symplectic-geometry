@@ -5,10 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData
-public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
-import SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.Gap
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
 import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip
 
@@ -28,15 +27,24 @@ This file proves that there is `η₁ > 0` such that, for every `η` with `0 < �
 subsequence, chosen after `η`, carries at every `z ∈ Z`, all at once, a bubble tree of mass `m z`
 with mass gap `η` (Tau Ceti's `TauCeti.SmoothTwoForm.IsBubbleTree`) for the structure
 `σ.J (ℓ (z.1))`: the structure of the family frozen at the point of `ℓ` over `z`, which is the
-limit of the points `ℓ_{i_ν}(c_ν + z.1)` of the shifted flow lines.
+limit of the points `ℓ_{i_ν}(c_ν + z.1)` of the shifted flow lines. Given moreover a threshold
+`δ > η`, the subsequence can be chosen so that these trees have neck energy below `δ`
+(`TauCeti.SmoothTwoForm.IsBubbleTreeNeck`): at every parent/child pair, the outer collars of the
+parent and the inner collars of the child eventually carry arbitrarily little energy, and the
+annulus between them less than `δ`. These are the hypotheses of Tau Ceti's neck theorems.
 
 ## Main results
 
-* `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_cylinderMap`, in the namespace
-  `SymplecticGeometry.Floer.Trajectory`: the theorem above, stated for any sequence of
-  trajectories with the convergence and the masses that the theorem
-  `exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMap_subseq_off_finset`
-  provides along its subsequence.
+In the namespace `SymplecticGeometry.Floer.Trajectory`, for any sequence of trajectories with the
+convergence and the masses that the theorem
+`exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMap_subseq_off_finset`
+provides along its subsequence:
+
+* `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylinderMap`: the trees
+  with mass gap `η` and neck energy below `δ`, for every `δ` and `η` with `0 < η ≤ η₁` and
+  `η < δ`;
+* `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_cylinderMap`: the trees with
+  mass gap `η` alone.
 
 ## Proof
 
@@ -46,17 +54,18 @@ at parameters `r_ν` of a parametrization `φ` of the simplex, smooth on an open
 simplex from a compact set `C`
 (`SymplecticGeometry.exists_contDiffOn_forall_exists_eq_orderPolytope`), with
 `φ r_ν = ℓ_{i_ν}(c_ν)` (`Floer.Trajectory.exists_mem_cylinderKt_eq`); along a subsequence `r_ν`
-converges to some `r₀ ∈ C`, and then `φ r₀ = ℓ 0`. The parametric theorem with one small gap
-`IsNondegenerate.exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_parametric`,
-in the namespace `TauCeti.SmoothTwoForm`
-(`SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.Gap`),
+converges to some `r₀ ∈ C`, and then `φ r₀ = ℓ 0`. The parametric theorem with one small gap and
+small neck energy, in the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`
+(`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck`),
+`exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTreeNeck_parametric`,
 applies to this family on a bounded open set about `Z` of height two in `t`, on which the energy
 densities are integrable: those of the `u_ν` because they are continuous, and that of the limit
 because it has period one in `t` and is integrable over the strip. This follows the proof of Tau
 Ceti's `exists_pos_forall_exists_isBubbleTree_subseq_off_finset_translates_of_ends_Icc`, in the
 namespace `TauCeti.SmoothTwoForm.IsNondegenerate`
 (`TauCeti.Geometry.Symplectic.Floer.Trajectory.Compactness.Tree`), which does the same for fixed
-data of period one in `t`.
+data of period one in `t`. The trees with mass gap alone are those trees, for the threshold
+`δ = η + 1`, without their neck bounds (`TauCeti.SmoothTwoForm.IsBubbleTreeNeck.isBubbleTree`).
 
 ## References
 
@@ -81,25 +90,29 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {p : DiscCappedOrbit ω (σ.vertexH 0)} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   {e : M → F}
 
-/-- **Bubble trees at the bubbling points of the shifted cylinders of trajectories.** Let `M` be a
-compact boundaryless manifold, `σ` a family of Floer data over the `n`-simplex, and `e : M → F` an
-injective `C¹` map into a normed space. Let `x_ν` be trajectories of type `(σ, p, q_ν)`, `i_ν` a
-cylinder of `x_ν` and `c_ν` a real, and write `u_ν (s, t) = x_ν.cylinderMap i_ν (c_ν + s, t)` and
+/-- **Bubble trees with small neck energy at the bubbling points of the shifted cylinders of
+trajectories.** Let `M` be a compact boundaryless manifold, `σ` a family of Floer data over the
+`n`-simplex, and `e : M → F` an injective `C¹` map into a normed space. Let `x_ν` be
+trajectories of type `(σ, p, q_ν)`, `i_ν` a cylinder of `x_ν` and `c_ν` a real, and write
+`u_ν (s, t) = x_ν.cylinderMap i_ν (c_ν + s, t)` and
 `K_ν (s, t) = σ.flowLineHamiltonian ℓ_ν (c_ν + s, t)`, `ℓ_ν` being the flow line of the cylinder
 `i_ν`. Let `ℓ` be a flow line of the simplex with `ℓ_ν (c_ν) → ℓ 0`, let `v` be a map of period
 one in `t` whose energy density for the Hamiltonian along `ℓ` is integrable over the strip
 `ℝ × [0, 1)`, and let a finite set `Z` in the strip carry masses `m z > 0`: for small `ε > 0`, the
 energies of `u_ν` over `B_ε(z)` converge to `m z` plus the energy of `v` over `B_ε(z) \ {z}`.
 
-Then there is `η₁ > 0` such that for every `η` with `0 < η ≤ η₁` there is one subsequence `χ`
-along which every `z ∈ Z` carries a bubble tree of mass `m z` with mass gap `η`,
-for the rescalings `w ↦ u_{χ k}(0 + 1 • w)`, the energies of the data `0`, `K_{χ k} dt`,
-and the structure `σ.J (ℓ (z.1))` frozen at the point of `ℓ` over `z`.
+Then there is `η₁ > 0` such that for every threshold `δ` and every gap `η` with `0 < η ≤ η₁` and
+`η < δ` there is one subsequence `χ` along which every `z ∈ Z` carries a bubble tree of mass `m z`
+with mass gap `η` and neck energy below `δ` (`TauCeti.SmoothTwoForm.IsBubbleTreeNeck`), for the
+rescalings `w ↦ u_{χ k}(0 + 1 • w)`, the energies of the data `0`, `K_{χ k} dt`, and the structure
+`σ.J (ℓ (z.1))` frozen at the point of `ℓ` over `z`. So for every `δ > 0`, taking
+`η = min η₁ (δ / 2)`, the trees at all points of `Z` along one subsequence have neck energy
+below `δ`.
 
 These are the convergence of the starting points and the masses that
 `exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMap_subseq_off_finset`
 provides along its subsequence, so the trees are found along a further subsequence of it. -/
-theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_cylinderMap
+theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylinderMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : (k : ℕ) → Trajectory σ p (q k)}
     {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}
@@ -115,10 +128,10 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_cylinderM
       (𝓝 (m z + ∫ y in ball z ε \ {z},
         ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y)))
     (hm₀ : ∀ z ∈ Z, 0 < m z) :
-    ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, 0 < η → η ≤ η₁ → ∃ χ : ℕ → ℕ, StrictMono χ ∧ ∀ z ∈ Z,
-      SmoothTwoForm.IsBubbleTree ω (fun _ _ _ ↦ 0)
+    ∃ η₁ > 0, ∀ ⦃δ η : ℝ⦄, 0 < η → η ≤ η₁ → η < δ → ∃ χ : ℕ → ℕ, StrictMono χ ∧ ∀ z ∈ Z,
+      SmoothTwoForm.IsBubbleTreeNeck ω (fun _ _ _ ↦ 0)
         (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
-        (σ.J (ℓ.curve z.1)) e η
+        (σ.J (ℓ.curve z.1)) e η δ
         (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)) (fun _ ↦ 0)
         (fun _ ↦ 1) z (m z) := by
   classical
@@ -162,7 +175,7 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_cylinderM
       SmoothAlmostComplexStructure.almostComplexStructureAt_apply]
   obtain ⟨B, -, hB⟩ := σ.exists_forall_norm_mvfderiv_hamiltonianVectorField_cylinderKt_le φ he
   obtain ⟨η₁, hη₁, htree⟩ :=
-    hω.exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_parametric
+    hω.exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTreeNeck_parametric
       (J := σ.cylinderJ φ) (Ks := fun _ _ _ ↦ 0) (Kt := σ.cylinderKt φ) (W := U ×ˢ univ)
       (C := U) (p₀ := r₀) (U := V) (p := r ∘ ψ)
       (u := fun k (w : ℝ × ℝ) ↦ (x (ψ k)).cylinderMap (i (ψ k)) (c (ψ k) + w.1, w.2))
@@ -187,14 +200,50 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_cylinderM
       (fun z _ ↦ ⟨σ.J (ℓ.curve z.1), hJ₀ z⟩) (hvV.mono_set sdiff_subset)
       (fun z hz ↦ (hm z hz).mono fun _ h ↦ by
         simpa only [comp_def, hKt, hK₀] using h.comp hψ.tendsto_atTop) hm₀
-  refine ⟨η₁, hη₁, fun η hη hηη₁ ↦ ?_⟩
-  obtain ⟨χ, hχ, htree⟩ := htree hη hηη₁
+  refine ⟨η₁, hη₁, fun δ η hη hηη₁ hηδ ↦ ?_⟩
+  obtain ⟨χ, hχ, htree⟩ := htree hη hηη₁ hηδ
   refine ⟨ψ ∘ χ, hψ.comp hχ, fun z hz ↦ ?_⟩
   obtain ⟨J₀, hJ₀z, hT⟩ := htree z hz
   have hJ : J₀ = σ.J (ℓ.curve z.1) :=
     SmoothAlmostComplexStructure.ext fun y w ↦ ((hJ₀z y w).symm.trans (hJ₀ z y w))
   subst hJ
   simpa only [comp_def, hKt] using hT
+
+/-- **Bubble trees at the bubbling points of the shifted cylinders of trajectories.** Under the
+hypotheses of `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylinderMap`,
+there is `η₁ > 0` such that for every `η` with `0 < η ≤ η₁` there is one subsequence `χ` along
+which every `z ∈ Z` carries a bubble tree of mass `m z` with mass gap `η`, for the rescalings
+`w ↦ u_{χ k}(0 + 1 • w)`, the energies of the data `0`, `K_{χ k} dt`, and the structure
+`σ.J (ℓ (z.1))` frozen at the point of `ℓ` over `z`. -/
+theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_cylinderMap
+    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
+    {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : (k : ℕ) → Trajectory σ p (q k)}
+    {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}
+    {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
+    (hℓ : Tendsto (fun k ↦ (x k).flowLine (i k) (c k)) atTop (𝓝 (ℓ 0)))
+    (hZ : (Z : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1) (hvper : ∀ s t, v (s, t + 1) = v (s, t))
+    (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v)
+      (univ ×ˢ Ico 0 1))
+    (hm : ∀ z ∈ Z, ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
+        ω.floerEnergyDensity (fun _ _ ↦ 0)
+          (fun w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2))
+          (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) y) atTop
+      (𝓝 (m z + ∫ y in ball z ε \ {z},
+        ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y)))
+    (hm₀ : ∀ z ∈ Z, 0 < m z) :
+    ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, 0 < η → η ≤ η₁ → ∃ χ : ℕ → ℕ, StrictMono χ ∧ ∀ z ∈ Z,
+      SmoothTwoForm.IsBubbleTree ω (fun _ _ _ ↦ 0)
+        (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
+        (σ.J (ℓ.curve z.1)) e η
+        (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)) (fun _ ↦ 0)
+        (fun _ ↦ 1) z (m z) := by
+  obtain ⟨η₁, hη₁, htree⟩ :=
+    exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylinderMap he he_inj hℓ hZ
+      hvper hvint hm hm₀
+  refine ⟨η₁, hη₁, fun η hη hηη₁ ↦ ?_⟩
+  -- Any threshold above `η` will do; the neck bounds are then forgotten.
+  obtain ⟨χ, hχ, hT⟩ := htree (δ := η + 1) hη hηη₁ (lt_add_one η)
+  exact ⟨χ, hχ, fun z hz ↦ (hT z hz).isBubbleTree⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
