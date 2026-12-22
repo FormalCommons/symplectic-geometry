@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeAttachment
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRootNeck
-import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Topology.Algebra.Order.Floor
 
 /-!
@@ -68,14 +67,13 @@ once their Hamiltonians are written as `σ.cylinderKt φ r_k`, the parametric th
 on the open ball, with root centres `0`, root scales `1` and `c₀ = z`.
 
 For the attachment of a root to `v`, the threshold of the trees is taken also below that of the
-library's `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric`
+library's `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeAttachment.lean`) for the
 same data, with the gap at most half of it. That theorem applies to the root as a level of the
-identity rescaling (centres `0`, scales `1`), whose limit off `z` is `v`, with the constant
-`k = 8`: the root-neck bounds have an annulus that starts at `2 ε'ₖ`, a quarter of `8 ε'ₖ`.
-It gives the limit of `v` at `z` from the neck estimates, with no removal of singularities. The
-points `y ≠ z` near `z` do not lie over `Z` (`(y.1, Int.fract y.2) ∉ Z`), by
-`SymplecticGeometry.eventually_nhdsNE_fract_snd_notMem`.
+identity rescaling (centres `0`, scales `1`), whose limit off `z` is `v`, and takes the
+root-neck bounds as they are. It gives the limit of `v` at `z` from the neck estimates, with no
+removal of singularities. The points `y ≠ z` near `z` do not lie over `Z`
+(`(y.1, Int.fract y.2) ∉ Z`), by `SymplecticGeometry.eventually_nhdsNE_fract_snd_notMem`.
 
 ## References
 
@@ -232,13 +230,11 @@ In terms of the sphere `V'` of such a level, as in
 `TauCeti.SmoothTwoForm.IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint`, which has
 `V' ∞ = q'`, the second point says that `v y → V' ∞` as `y → z`.
 
-The attachment of the root takes the soft-rescaling hypotheses of Tau Ceti's
-`TauCeti.SmoothTwoForm.IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel` from the root-neck
-bounds of `eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap`, for the bubble scale
-`8 ε'ₖ`. No limit of `v` at `z` is assumed, since `v` is only known off the points over `Z`:
-as in the library's
-`IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric`,
-that limit comes from the neck estimates. -/
+The attachment of the root applies the library's
+`IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one` to the root-neck
+bounds of `eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap`. No limit of `v` at
+`z` is assumed, since `v` is only known off the points over `Z`: that limit comes from the neck
+estimates. -/
 theorem
     exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_tendsto_cylinderMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
@@ -281,10 +277,10 @@ theorem
       (fun w : ℝ × ℝ ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) :=
     (x k).contMDiff_cylinderMap (i k) |>.comp
       ((contDiff_const.add contDiff_fst).prodMk contDiff_snd).contMDiff
-  -- The threshold for the attachment of a bubble to the limit of an outer rescaling, and the
-  -- trees with neck energy below it and below the threshold of the child levels.
+  -- The threshold for the attachment of a root level to the limit of the shifted cylinders, and
+  -- the trees with neck energy below it and below the threshold of the child levels.
   obtain ⟨δr, hδr, hroot⟩ :=
-    σ.isNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric
+    σ.isNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
   obtain ⟨δ₀, hδ₀, η₁, hη₁, htree⟩ :=
     exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_annulus_cylinderMap
@@ -297,17 +293,6 @@ theorem
   obtain ⟨hout, hann, hin⟩ := (hT z hz).2 hlev
   -- Near `z`, the points other than `z` do not lie over `Z`, since `Z` is finite.
   have hZz := eventually_nhdsNE_fract_snd_notMem Z z
-  -- The neck radius `ρ`, so small that the necks eventually lie in the ball `ball 0 S`.
-  obtain ⟨ρ, hρE, hρ, hρS⟩ := ((hann hmη).and (eventually_mem_nhdsWithin.and
-    (eventually_nhdsGT_zero_mul_left two_pos
-      (Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem hlev.tendsto_center
-        (isOpen_ball.mem_nhds (hS hz)))))).exists
-  replace hρ : 0 < ρ := mem_Ioi.1 hρ
-  have hAΩ : ∀ᶠ k in atTop, ∀ w ∈ {w : ℂ | 8 * ε' k / 4 ≤ ‖w - equivRealProdCLM.symm (s' k)‖ ∧
-      ‖w - equivRealProdCLM.symm (s' k)‖ ≤ 2 * ρ}, equivRealProdCLM w ∈ ball (0 : ℝ × ℝ) S := by
-    filter_upwards [hρS] with k hk w hw
-    exact hk w hw.2
-  have h8 : ∀ R x : ℝ, R * (8 * x) = 8 * R * x := fun _ _ ↦ by ring
   -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`.
   have hK : (fun k ↦ σ.cylinderKt φ (r (χ k))) = fun k w ↦
       σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2) :=
@@ -315,27 +300,17 @@ theorem
   have hlev' := hlev
   rw [← hK] at hlev'
   -- The root is attached to the identity rescaling, of centres `0` and scales `1`, whose limit off
-  -- `z` is `v`, for the bubble scale `8 ε'ₖ`.
-  refine hroot (p := fun k ↦ r (χ k)) (Ω := fun _ ↦ ball 0 S) (k := 8) hlev'
-    (.of_forall fun _ ↦ one_pos) hρ (by norm_num) (.of_forall fun k ↦ hrC (χ k))
-    (.of_forall fun _ ↦ isOpen_ball) (.of_forall fun _ ↦ ball_subset_closedBall)
+  -- `z` is `v`.
+  refine hroot (p := fun k ↦ r (χ k)) hlev' (min_le_right _ _) (.of_forall fun k ↦ hrC (χ k))
+    isOpen_ball ball_subset_closedBall (hS hz)
     (.of_forall fun k ↦ ((hu (χ k)).of_le (by simp)).contMDiffOn)
     (.of_forall fun k y _ ↦
       (x (χ k)).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i (χ k)) (hr' (χ k)) y)
-    ?_ ?_ (fun η' hη' ↦ ?_) (fun η' hη' ↦ ?_) ?_
-  · simpa only [zero_add, one_smul, one_mul, mul_one] using hAΩ
-  · filter_upwards [hρE] with k hk
-    simp only [zero_add, one_smul, one_mul, mul_one, hKt]
-    rw [show 8 * ε' k / 4 = 2 * ε' k by ring]
-    exact hk.trans_le (min_le_right _ _)
-  · filter_upwards [(tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 8)).eventually
-      (hin η' hη')] with R hR
-    simpa only [zero_add, one_smul, one_mul, h8, id, hKt] using hR
-  · simpa only [zero_add, one_smul, mul_one, hKt] using hout η' hη'
-  · -- Off `z`, the shifted cylinders converge to `v`.
-    filter_upwards [hZz] with y hy
-    simpa only [zero_add, one_smul, comp_def] using
-      ((he.continuous.tendsto _).comp (hv _ hy)).comp hχ.tendsto_atTop
+    (by simpa only [hKt] using hout) (by simpa only [hKt] using hann hmη)
+    (by simpa only [hKt] using hin) ?_
+  -- Off `z`, the shifted cylinders converge to `v`.
+  filter_upwards [hZz] with y hy
+  simpa only [comp_def] using ((he.continuous.tendsto _).comp (hv _ hy)).comp hχ.tendsto_atTop
 
 end SymplecticGeometry.Floer.Trajectory
 
