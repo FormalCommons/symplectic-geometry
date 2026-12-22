@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.AffineSingularChain
+import SymplecticGeometry.Algebra.Category.ModuleCat.RestrictScalars
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.ChangeOfCoefficients
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopHomology
@@ -42,8 +43,9 @@ singular simplex in the realization of `X.triangulation.K` (`TauCeti.affineSingu
 moved to `X` along the triangulation homeomorphism. `ULift ℤ`, the
 integers in the universe of `X`, are the coefficients that
 `SymplecticGeometry.PLCell.orientationEquivSingularHomology` uses. It satisfies the same boundary
-formula (`SymplecticGeometry.PLCell.d_fundamentalSingularChain`), since the singular chain map is a
-map of chain complexes.
+formula (`SymplecticGeometry.PLCell.d_fundamentalSingularChain`), since the change of
+coefficients (`TauCeti.orderedSimplicialChainComplexCoeffMap`) and the singular chain map are
+maps of chain complexes.
 
 The fundamental chains of the strata `t` in these formulas are taken in `X` itself, not in the
 face `X.face t`. The cells of the fundamental chain of `t` lie in the subcomplex of `t`
@@ -170,25 +172,54 @@ theorem boundary_fundamentalChain {s : X.Idx} {n : ℕ} (hn : X.dim s = n + 1)
 
 /-! ### The fundamental singular chain -/
 
+/-- The chain map from the ordered simplicial chains of the triangulating complex of `X` with
+coefficients in `ℤ` to the singular chains of `X` with coefficients in `ULift ℤ`, seen as complexes
+of `ℤ`-modules: the change of coefficients along `ℤ ≃+* ULift ℤ`
+(`TauCeti.orderedSimplicialChainComplexCoeffMap`), followed by the singular chain map of the
+triangulation (`SymplecticGeometry.OrderedTriangulation.singularChainMap`). -/
+private def toSingularChainMap :
+    orderedSimplicialChainComplex X.triangulation.K ℤ ⟶
+      ((ModuleCat.restrictScalars
+          (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom).mapHomologicalComplex _).obj
+        ((singularChains (ULift.{u} ℤ)).obj (TopCat.of X)) :=
+  orderedSimplicialChainComplexCoeffMap X.triangulation.K
+      (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom ≫
+    ((ModuleCat.restrictScalars
+        (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom).mapHomologicalComplex _).map
+      (X.triangulation.singularChainMap (ULift.{u} ℤ))
+
 /-- The singular chains of `X` with coefficients in `ULift ℤ` given by the ordered simplicial
-chains of its triangulating complex: the coefficients are moved to `ULift ℤ`, and the result goes
-through the singular chain map of the triangulation
-(`SymplecticGeometry.OrderedTriangulation.singularChainMap`). -/
+chains of its triangulating complex: the chain map `toSingularChainMap` in degree `k`, read on
+ordered chains. -/
 private def toSingularChain (k : ℕ) :
     OrderedSimplicialChain X.triangulation.K ℤ k →+
       ((singularChains (ULift.{u} ℤ)).obj (TopCat.of X)).X k :=
-  (eqToHom (orderedSimplicialChainComplex_X (ULift.{u} ℤ) k).symm ≫
-      (X.triangulation.singularChainMap (ULift.{u} ℤ)).f k).hom.toAddMonoidHom.comp
-    (Finsupp.mapRange.addMonoidHom
-      (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom.toAddMonoidHom)
+  (eqToHom (orderedSimplicialChainComplex_X ℤ k).symm ≫
+    (toSingularChainMap (X := X)).f k).hom.toAddMonoidHom
 
 private theorem toSingularChain_apply (k : ℕ) (y : OrderedSimplicialChain X.triangulation.K ℤ k) :
     toSingularChain k y =
       (eqToHom (orderedSimplicialChainComplex_X (ULift.{u} ℤ) k).symm ≫
           (X.triangulation.singularChainMap (ULift.{u} ℤ)).f k).hom
         (Finsupp.mapRange (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom
-          (map_zero _) y) :=
-  (rfl)
+          (map_zero _) y) := by
+  have h : eqToHom (orderedSimplicialChainComplex_X ℤ k).symm ≫ (toSingularChainMap (X := X)).f k =
+      ModuleCat.semilinearMapAddEquiv _ _ _
+          (Finsupp.mapRange.linearMap
+            (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom.toSemilinearMap) ≫
+        (ModuleCat.restrictScalars _).map
+          (eqToHom (orderedSimplicialChainComplex_X (ULift.{u} ℤ) k).symm ≫
+            (X.triangulation.singularChainMap (ULift.{u} ℤ)).f k) := by
+    rw [toSingularChainMap, HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f,
+      ← eqToHom_comp_orderedSimplicialChainComplexCoeffMap_f_comp_assoc, Functor.map_comp,
+      ← Functor.map_comp_assoc, eqToHom_trans, eqToHom_refl, CategoryTheory.Functor.map_id,
+      Category.id_comp]
+  have hy := congrArg (fun g ↦ g.hom y) h
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hy
+  rw [ModuleCat.hom_semilinearMapAddEquiv_apply] at hy
+  -- `hy` is the claim: `toSingularChain k` is by definition the left side of `hy`, and the
+  -- restriction of scalars has the carrier of the singular chains.
+  exact hy
 
 /-- The singular chains of the ordered chains commute with the boundaries. -/
 private theorem d_toSingularChain {k n : ℕ} (h : k = n + 1)
@@ -197,14 +228,17 @@ private theorem d_toSingularChain {k n : ℕ} (h : k = n + 1)
       toSingularChain n (boundary ℤ n
         (LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain X.triangulation.K ℤ) h y)) := by
   subst h
-  rw [toSingularChain_apply, toSingularChain_apply, ← ModuleCat.comp_apply, Category.assoc,
-    HomologicalComplex.Hom.comm, orderedSimplicialChainComplex_d, Category.assoc, Category.assoc,
-    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, ModuleCat.comp_apply,
-    ModuleCat.ofHom_apply, ← boundary_mapRange]
-  -- The sides differ by `LinearEquiv.cast rfl`, the identity by definition, for which Mathlib
-  -- states no lemma, and by `ConcreteCategory.hom` against `ModuleCat.Hom.hom`, equal by
-  -- definition.
-  rfl
+  have hd := congrArg (fun g ↦ g.hom y)
+    (eqToHom (orderedSimplicialChainComplex_X ℤ (n + 1)).symm ≫=
+      (toSingularChainMap (X := X)).comm (n + 1) n)
+  rw [orderedSimplicialChainComplex_d, Functor.mapHomologicalComplex_obj_d, Category.assoc,
+    Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp] at hd
+  simp only [← Category.assoc, ModuleCat.hom_comp, LinearMap.comp_apply,
+    ModuleCat.hom_ofHom] at hd
+  -- `hd` is the claim: `toSingularChain` is by definition read off `toSingularChainMap`, the
+  -- restriction of scalars has the carrier of the singular chains, and `LinearEquiv.cast rfl` is
+  -- the identity by definition, for which Mathlib states no lemma.
+  exact hd
 
 /-- Moving the singular chain of an ordered chain to an equal degree is moving the ordered
 chain. -/
