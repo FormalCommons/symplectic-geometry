@@ -16,9 +16,9 @@ import TauCeti.Topology.UniformSpace.UniformConvergence.Comp
 
 Let the derivatives of outer maps `u k` converge uniformly to that of `u₀` on a compact set `L`,
 and let inner maps `ε k` and their derivatives converge uniformly to `ε₀` and its derivative on a
-compact set `Q` that `ε₀` and eventually every `ε k` map into `L`. If the limit derivatives are continuous, then by the
-chain rule the derivatives of `u k ∘ ε k` converge uniformly on `Q` to that of `u₀ ∘ ε₀`
-(`TendstoUniformlyOn.fderiv_comp_of_tendstoUniformlyOn`).
+compact set `Q` that `ε₀` and eventually every `ε k` map into `L`. If the limit derivatives are
+continuous, then by the chain rule the derivatives of `u k ∘ ε k` converge uniformly on `Q` to that
+of `u₀ ∘ ε₀` (`TendstoUniformlyOn.fderiv_comp_of_tendstoUniformlyOn`).
 
 Tau Ceti's `TendstoUniformlyOn.fderiv_comp` is the case of one fixed inner map, where neither
 compactness nor continuity of the limit derivatives is needed. Here the inner maps move with `k`,
