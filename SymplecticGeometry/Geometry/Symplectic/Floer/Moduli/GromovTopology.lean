@@ -282,10 +282,8 @@ isomorphism of domains is `toCurve` of `x` at `z`. -/
 @[simp]
 theorem toCurve_gluedCurveHomeomorph (e : x ⟶ y) (w : GluedCurve x.domain.data) :
     y.toCurve ((PreTrajectory.Iso.domainIso e.val.hom.hom).toIso.gluedCurveHomeomorph w) =
-      x.toCurve w := by
-  rw [← MarkedPreTrajectory.KeepsExtraMarks.toIso_markedDomainIso (keepsExtraMarks e)]
-  exact MarkedPreTrajectory.toCurve_gluedCurveHomeomorph_of_iso (x := x.toMarkedPreTrajectory)
-    (y := y.toMarkedPreTrajectory) _ w
+      x.toCurve w :=
+  (keepsExtraMarks e).toCurve_gluedCurveHomeomorph w
 
 /-- Isomorphic marked trajectories have marked domains with the same point in the space of
 stable curves. -/
@@ -334,16 +332,8 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ} {x y : MarkedTrajectory σ p q r}
 
 /-- **Isomorphic marked trajectories have the same graph.** -/
-theorem Iso.graph_eq [CompactSpace M] (e : x ⟶ y) : x.graph = y.graph := by
-  -- The isomorphism carries the punctured domain of `x` onto that of `y`
-  -- (`TrajectoryDomain.puncturedHomeomorph`), compatibly with `toCurve` and with the maps `w`.
-  refine TopologicalSpace.NonemptyCompacts.ext ?_
-  rw [MarkedPreTrajectory.coe_graph, MarkedPreTrajectory.coe_graph,
-    ← (TrajectoryDomain.puncturedHomeomorph
-      (PreTrajectory.Iso.domainIso e.val.hom.hom)).surjective.range_comp]
-  refine congrArg (closure ∘ range) (funext fun z ↦ ?_)
-  rw [Function.comp_apply, TrajectoryDomain.coe_puncturedHomeomorph_apply,
-    toCurve_gluedCurveHomeomorph, PreTrajectory.Iso.map_puncturedHomeomorph]
+theorem Iso.graph_eq [CompactSpace M] (e : x ⟶ y) : x.graph = y.graph :=
+  (keepsExtraMarks e).graph_eq
 
 /-- **Marked trajectories with the same graph are isomorphic**, for compact Hausdorff `M`: the
 isomorphism of marked domains of `MarkedPreTrajectory.exists_markedDomainIso_of_graph_eq`

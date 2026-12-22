@@ -1173,12 +1173,13 @@ uses nothing of holomorphic curves.
   A marked thickened trajectory `x` (`Floer.MarkedThickenedTrajectory`)
   is a stable thickened trajectory with marks `marks` of its whole domain
   by `Fin 2 ⊕ Fin r'`, making it a marked pre-trajectory, and a map
-  `pos : (Σ α : I, Fin (r α)) → Fin r'` with `marks_point_inr_pos`: the
+  `pos : (Σ α : A, Fin (r α)) → Fin r'` with `marks_point_inr_pos`: the
   extra mark `k` of `marking α`, carried into the domain by `segmentIncl`,
-  compact set, since the compact set does not see `pos`. So the graph is a
-  pair:
+  is the extra mark `pos ⟨α, k⟩` of the domain. The graph of a class must
+  record more than a compact set, since the compact set does not see `pos`.
+  So the graph is a pair:
   - `pos`, a finite datum with the discrete topology;
-  - the compact set `graph x : NonemptyCompacts (𝒵 × X × E_I)`, the graph
+  - the compact set `graph x : NonemptyCompacts (𝒵 × X × E_A)`, the graph
     of the marked pre-trajectory times the point `e`, with `coe_graph`
     and `mem_graph_iff`.
 
@@ -1190,7 +1191,7 @@ uses nothing of holomorphic curves.
   the mark `pos_x ⟨α, k⟩` of `y`, and `Marking.point_injective` gives
   `pos_x = pos_y`. The compact set alone does not suffice: if `r α ≥ 2`
   and `ρ (γ α) (e α) = e α` for some
-  `γ : (β : I) → Equiv.Perm (Fin (r β))` that is the identity away from
+  `γ : (β : A) → Equiv.Perm (Fin (r β))` that is the identity away from
   `α` and not at `α`, as for `e α = 0`, then the thickened trajectory
   `γ • x` of `Thickening/Action.lean` (`smul_toPreTrajectory`, `smul_e`,
   `smul_marking`), with the same `marks`, has the same compact set. Its
@@ -1229,15 +1230,15 @@ uses nothing of holomorphic curves.
     `pos ⟨α, k⟩`, so `ι` satisfies
     `KeepsThickening.domainIso_segmentIncl_marking_point_inr`; the labels
     `inl` need nothing more;
-  - `e`, the factor `E_I` of the compact set;
+  - `e`, the factor `E_A` of the compact set;
   - `b α` and `φ α`, which `Iso` does not ask to keep. They are determined
     by the marked segment (`Iso.sigma_mk_b_trans_φ`).
 
   So `ι` keeps `start`, `stop`, `e` and each `marking α`, and is an
   isomorphism of marked thickened trajectories. The topology on
-  `markedThickenedModuli σ p q h 𝔰 I r'` is induced by the class's pair,
+  `markedThickenedModuli σ p q h 𝔰 A r'` is induced by the class's pair,
   with `isInducing_graph`, `continuous_graph` and `isEmbedding_graph`. The
-  topology on `thickenedModuli σ p q h 𝔰 I` is the supremum over `r'` of
+  topology on `thickenedModuli σ p q h 𝔰 A` is the supremum over `r'` of
   the topologies coinduced by `thickenedModuli.forgetMarks`, as on
   `trajectoryModuli`. The atlas maps change `pos` only through finite
   maps: `act γ` composes it with the relabelling by `γ`, and
