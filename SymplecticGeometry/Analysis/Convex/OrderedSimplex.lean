@@ -369,8 +369,9 @@ theorem simplexCoordsToBary_simplexVertex (n : ℕ) (i : Fin (n + 1)) :
 nonnegative; their sum is `1` by `sum_simplexCoordsToBary`. -/
 theorem simplexCoordsToBary_nonneg {n : ℕ} {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n))
     (i : Fin (n + 1)) : 0 ≤ simplexCoordsToBary n x i := by
-  rw [mem_orderPolytope] at hx
-  exact tupleSpacings_nonneg hx.2 (fun k ↦ (hx.1 k).1) (fun k ↦ (hx.1 k).2) zero_le_one i.rev
+  exact tupleSpacings_nonneg (monotone_of_mem_orderPolytope hx)
+    (fun k ↦ (apply_mem_Icc_of_mem_orderPolytope hx k).1)
+    (fun k ↦ (apply_mem_Icc_of_mem_orderPolytope hx k).2) zero_le_one i.rev
 
 /-- The barycentric coordinate of a point `x` of the simplex at the vertex `i` that counts its
 positive coordinates, `i = #{k | 0 < x k}`, is positive. This coordinate is the gap between the
