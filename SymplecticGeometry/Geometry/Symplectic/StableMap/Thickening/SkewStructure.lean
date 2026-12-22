@@ -27,10 +27,12 @@ need not be `ℂ`: it may, for instance, be a product of several disc coordinate
 
 the field `SymplecticGeometry.StableMap.skewStructure j J L q` sends a point `(w, x)` to the
 endomorphism `(a, h) ↦ (j q w a, J q x (h + L q (w, x) a) - L q (w, x) (j q w a))` of `E × V`.
-Tau Ceti's `TauCeti.DomainDependentHomSection.graphStructure` is the same construction on a
-product of manifolds, and `TauCeti.Floer.graphStructure` is the case where `j` is the constant
-`I`, on the Euclidean product; this file is the construction in charts, with the joint
-dependence on parameters that a convergence argument needs.
+Tau Ceti has analogous constructions: `TauCeti.DomainDependentHomSection.graphStructure`, on a
+product of manifolds, and `TauCeti.Floer.graphStructure`, on the Euclidean product `ℂ × V` with
+`j = I` and its one-form `X` in the place of `-L`. In both, the target structure may also
+depend on the domain point, so neither is a case of the field here, nor the reverse. In this
+file `J` depends on the target point only, and all the data depend jointly on a parameter, as
+a convergence argument needs.
 
 ## Main results
 
