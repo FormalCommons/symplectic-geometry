@@ -35,7 +35,7 @@ The maps have the types of the fields `kuranishi` and `footprintMap` of Tau Ceti
 names:
 
 * `kuranishi_act`: the Kuranishi map of `α` intertwines the action with the representation
-  `α.val.2.ρ`;
+  `α.val.2.ρ` (`kuranishi_smul` for the action written `γ • c`);
 * `footprintMap_act`: the footprint map of `A ⊆ B` is equivariant, `Γ_B` acting on the thickened
   space of `A` through `Finset.restrict₂` (`ThickenedTrajectory.restrict_smul`);
 * `kuranishi_footprintMap`: the Kuranishi maps of the indices of `A` commute with the footprint
@@ -171,12 +171,21 @@ theorem act_mk (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : ThickenedTra
 
 /-- **The Kuranishi maps are equivariant**: the Kuranishi map of an index `α` of `A` intertwines
 the action of `γ` on the thickened space with the representation of `γ α` on the obstruction
-space of `α`. This is the form of the field `TauCeti.ImplicitAtlas.Core.kuranishi_act`. -/
+space of `α`. `kuranishi_act` states it through `act`. -/
+@[simp]
+theorem kuranishi_smul (α : A) (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
+    (c : thickenedModuli σ p q h 𝔰 A) :
+    kuranishi A α (γ • c) = α.val.2.ρ (γ α) (kuranishi A α c) := by
+  induction c using ind with | h x hx => ?_
+  rw [smul_mk, kuranishi_mk, kuranishi_mk, ThickenedTrajectory.smul_e]
+
+/-- The Kuranishi map of an index `α` of `A` intertwines `act γ` with the representation of `γ α`
+on the obstruction space of `α` (`kuranishi_smul`). This is the form of the field
+`TauCeti.ImplicitAtlas.Core.kuranishi_act`. -/
 theorem kuranishi_act (α : A) (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
     (c : thickenedModuli σ p q h 𝔰 A) :
     kuranishi A α (act γ c) = α.val.2.ρ (γ α) (kuranishi A α c) := by
-  induction c using ind with | h x hx => ?_
-  rw [act_mk, kuranishi_mk, kuranishi_mk, ThickenedTrajectory.smul_e]
+  rw [act_apply, kuranishi_smul]
 
 /-! ### The footprint maps -/
 
