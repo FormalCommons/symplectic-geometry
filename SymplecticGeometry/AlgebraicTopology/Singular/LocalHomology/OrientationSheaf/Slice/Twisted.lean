@@ -611,9 +611,7 @@ theorem localHomologyMap_comp_stalkFunctor_map_sliceRestrictPullbackIso_hom
       (Opens.inclusion' (X := TopCat.of _) (productChartInteriorSource h he)).hom
       (M := productChartInteriorSource h he) (S := {zeroSectionInteriorSlice h he y})
       (T := {TopCat.zeroSectionProd F (I'.interior C) y})
-      (fun _ hx ↦ (Opens.isOpenEmbedding (X := TopCat.of _)
-        (productChartInteriorSource h he)).injective
-          ((mem_singleton_iff.1 hx).trans (inclusion'_zeroSectionInteriorSlice h he y).symm))
+      (preimage_inclusion'_zeroSectionProd h he y).subset
       (finrank ℝ F + finrank ℝ E') := by
   let := h.chartedSpace
   have := ChartedSpace.locallyCompactSpace E (I.interior T)
