@@ -20,8 +20,8 @@ Giroux [Giroux2017], Theorems 1 and 2, Remark 3, Corollary 4 and Sections
 A, B and C.
 
 Paths of Tau Ceti files are relative to `.lake/packages/TauCeti/TauCeti/`,
-and every Tau Ceti name below was checked at commit `0651fdb`, the version
-pinned when this file was written. Paths of new files are under
+and every Tau Ceti name below was checked, when it was written, at the
+version then pinned: at first commit `0651fdbae946`. Paths of new files are under
 `SymplecticGeometry/`. A new name without a namespace is in
 `SymplecticGeometry`.
 

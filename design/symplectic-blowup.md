@@ -17,9 +17,9 @@ profiles; McDuff [McDuff1991], Lemma 2.1 and Corollary 2.2, for the
 neighbourhood of the divisor; McDuff–Polterovich [McDuffPolterovich1994],
 whom the book follows for Theorem 7.1.21.
 
-All statements about Tau Ceti and Mathlib below were checked against the
-versions pinned when this file was written, Tau Ceti `0651fdbae946` and the
-Mathlib it pins. Tau Ceti paths are relative to
+All statements about Tau Ceti and Mathlib below were checked, when they
+were written, against the versions then pinned: at first Tau Ceti
+`0651fdbae946` and the Mathlib it pins. Tau Ceti paths are relative to
 `.lake/packages/TauCeti/TauCeti/`, and paths of new files are under
 `SymplecticGeometry/`.
 

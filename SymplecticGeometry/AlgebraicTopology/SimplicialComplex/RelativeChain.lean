@@ -70,6 +70,8 @@ to the triple sequence given by the quotient maps (Tau Ceti's
 * `TauCeti.relativeOrderedSimplicialChainComplexπ`: the quotient map `C(M) ⟶ C(M, L)`.
 * `TauCeti.relativeOrderedSimplicialChainComplexMap`: the map `C(M, L) ⟶ C(M', L')` for
   `M ≤ M'` and `L ≤ L'`.
+* `TauCeti.relativeOrderedSimplicialChainComplexIsoOfEq`: the isomorphism `C(M, L) ≅ C(M', L')`
+  for `M = M'` and `L = L'`, whose two directions are such maps.
 * `TauCeti.relativeOrderedSimplicialChainComplexShortComplex`: the short complex
   `C(L) ⟶ C(M) ⟶ C(M, L)`.
 * `TauCeti.relativeOrderedSimplicialChainComplexTripleShortComplex`: for `N ≤ L ≤ M`, the short
@@ -751,6 +753,40 @@ theorem relativeOrderedSimplicialChainComplexMap_comp
       relativeOrderedSimplicialChainComplexMap R (hM.trans hM') (hL.trans hL') := by
   ext n : 1
   exact ModuleCat.hom_ext (Submodule.linearMap_qext _ (LinearMap.ext fun _ ↦ rfl))
+
+variable {M L} in
+/-- The isomorphism of relative chain complexes `C(M, L) ≅ C(M', L')` for equal pairs `M = M'`
+and `L = L'`: both directions are maps of relative chains induced by inclusions. -/
+def relativeOrderedSimplicialChainComplexIsoOfEq {M' L' : PreAbstractSimplicialComplex ι}
+    (hM : M = M') (hL : L = L') :
+    relativeOrderedSimplicialChainComplex K R M L ≅
+      relativeOrderedSimplicialChainComplex K R M' L' where
+  hom := relativeOrderedSimplicialChainComplexMap R hM.le hL.le
+  inv := relativeOrderedSimplicialChainComplexMap R hM.ge hL.ge
+  hom_inv_id := by
+    rw [relativeOrderedSimplicialChainComplexMap_comp]
+    exact relativeOrderedSimplicialChainComplexMap_refl R M L
+  inv_hom_id := by
+    rw [relativeOrderedSimplicialChainComplexMap_comp]
+    exact relativeOrderedSimplicialChainComplexMap_refl R M' L'
+
+variable {M L} in
+/-- The isomorphism of equal pairs is the map of relative chains `C(M, L) ⟶ C(M', L')`. -/
+@[simp]
+theorem relativeOrderedSimplicialChainComplexIsoOfEq_hom {M' L' : PreAbstractSimplicialComplex ι}
+    (hM : M = M') (hL : L = L') :
+    (relativeOrderedSimplicialChainComplexIsoOfEq (K := K) R hM hL).hom =
+      relativeOrderedSimplicialChainComplexMap R hM.le hL.le :=
+  (rfl)
+
+variable {M L} in
+/-- The inverse of the isomorphism of equal pairs is the map `C(M', L') ⟶ C(M, L)`. -/
+@[simp]
+theorem relativeOrderedSimplicialChainComplexIsoOfEq_inv {M' L' : PreAbstractSimplicialComplex ι}
+    (hM : M = M') (hL : L = L') :
+    (relativeOrderedSimplicialChainComplexIsoOfEq (K := K) R hM hL).inv =
+      relativeOrderedSimplicialChainComplexMap R hM.ge hL.ge :=
+  (rfl)
 
 variable {M L} in
 /-- The map of relative `n`-chains `C(M, L) ⟶ C(M', L')` is injective when every face of `M` with

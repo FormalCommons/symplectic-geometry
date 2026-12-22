@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntCast
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.RealChernClass
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.TwistCore
 public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
+public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 import TauCeti.Geometry.Manifold.SmoothSingular.DeRham.Equiv
 import SymplecticGeometry.Topology.VectorBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.ChernWeil

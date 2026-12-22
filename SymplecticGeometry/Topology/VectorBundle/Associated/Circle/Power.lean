@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.VectorBundle.Associated.Metric
-public import TauCeti.Topology.VectorBundle.Associated.LinearMap
 public import SymplecticGeometry.Topology.VectorBundle.Associated.Basic
 public import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.Character
 import SymplecticGeometry.Analysis.Normed.Operator.LinearIsometryEquiv
@@ -41,7 +40,7 @@ check these structures. The relation between the Euler classes of the weights `k
 `SymplecticGeometry/Topology/VectorBundle/Associated/Circle/EulerClass.lean`. The smooth
 structure, the identification of the bundle of weight one of the unitary frames of a Hermitian
 line bundle with that bundle, and the Euler classes that it gives are in
-`SymplecticGeometry/Geometry/Symplectic/AsymptoticallyHolomorphic/Power/Basic.lean`.
+`SymplecticGeometry/Geometry/Manifold/VectorBundle/Associated/Circle/Power.lean`.
 
 `PowerBundle P k` is built as an associated bundle, not as a tensor power, so that its model fibre
 is `ℂ` for every `k`. The declarations adapt Tau Ceti's for the determinant line of a `Spinᶜ`
@@ -70,8 +69,6 @@ multiplication by `(g : ℂ) ^ k`.
 * `SymplecticGeometry.PowerBundle.finrank_real_eq_two`: the fibres have real dimension two.
 * `SymplecticGeometry.PowerBundle.frameEquiv_smul_mk_one`: `frameEquiv p₀ v • [p₀, 1] = v`.
 * `SymplecticGeometry.PowerBundle.mk_eq_smul_mk`: `[p, x] = (g ^ k * x) • [p₀, 1]` for `p = p₀ · g`.
-* `SymplecticGeometry.PowerBundle.continuousLinearMap_lsmul_apply`: multiplication by a complex
-  number `c` on the model fibre descends to multiplication by `c` on the fibres.
 
 ## References
 
@@ -196,19 +193,6 @@ theorem mk_eq_smul_mk {b : B} (p₀ p : P b) (x : 𝕃 k) :
         AssociatedBundle.mk Circle p₀ ((CharacterLine.toComplex _).symm 1) :
           PowerBundle P k b) := by
   rw [← frameEquiv_apply_mk, frameEquiv_smul_mk_one]
-
-/-- **Scalar multiplication descends**: multiplication by a complex number `c`, a real-linear map
-of the model fibre `𝕃 k` that commutes with the circle action, descends
-(`TauCeti.AssociatedBundle.continuousLinearMap`) to multiplication by `c` on the fibres of
-`PowerBundle P k`. -/
-theorem continuousLinearMap_lsmul_apply (c : ℂ)
-    (hc : ∀ (g : Circle) (w : 𝕃 k), ContinuousLinearMap.lsmul ℝ ℂ c (g • w) =
-      g • ContinuousLinearMap.lsmul ℝ ℂ c w) {b : B} (v : PowerBundle P k b) :
-    AssociatedBundle.continuousLinearMap (P := P) (ContinuousLinearMap.lsmul ℝ ℂ c) hc b v =
-      c • v := by
-  obtain ⟨p, v, rfl⟩ := AssociatedBundle.exists_mk v
-  rw [AssociatedBundle.continuousLinearMap_mk, ContinuousLinearMap.lsmul_apply,
-    AssociatedBundle.mk_smul_scalar]
 
 /-! The vector bundle and metric structures of Tau Ceti apply. -/
 

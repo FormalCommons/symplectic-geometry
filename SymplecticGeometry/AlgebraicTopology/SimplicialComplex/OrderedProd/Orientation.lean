@@ -257,15 +257,11 @@ theorem mem_pseudomanifoldBoundary_of_mem_support_flagFaceSum_staircaseProd (hK 
     τ ∈ (K.orderedProdLex L).pseudomanifoldBoundary (k + l) := by
   classical
   rw [flagFaceSum_staircaseProd fun s hs ↦ (hf s hs).2] at hτ
-  rw [mem_pseudomanifoldBoundary_orderedProdLex_iff hK hL]
+  rw [pseudomanifoldBoundary_orderedProdLex hK hL, mem_sup]
   rcases mem_union.1 (Finsupp.support_add hτ) with hτ | hτ
-  · have h := mem_orderedProdLex_of_mem_support_staircaseProd hf' hg hτ
-    exact ⟨orderedProdLex_mono (pseudomanifoldBoundary_le _ _) le_rfl h,
-      Or.inl (image_fst_mem_of_mem_orderedProd (mem_orderedProdLex_iff.1 h))⟩
-  · have h := mem_orderedProdLex_of_mem_support_staircaseProd (fun s hs ↦ (hf s hs).1) hg'
-      (Finsupp.support_smul hτ)
-    exact ⟨orderedProdLex_mono le_rfl (pseudomanifoldBoundary_le _ _) h,
-      Or.inr (image_snd_mem_of_mem_orderedProd (mem_orderedProdLex_iff.1 h))⟩
+  · exact Or.inl (mem_orderedProdLex_of_mem_support_staircaseProd hf' hg hτ)
+  · exact Or.inr (mem_orderedProdLex_of_mem_support_staircaseProd (fun s hs ↦ (hf s hs).1) hg'
+      (Finsupp.support_smul hτ))
 
 /-! ### Relative top cycles of the staircase product -/
 

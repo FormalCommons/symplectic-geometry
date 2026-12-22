@@ -900,7 +900,8 @@ and the prerequisites, placed by topic.
   frame bundle with `hα.curvature = -(2 * π) • ω`
   (`g.IsConnectionCurvature hI (-(2 * π) • ω)`, for any closed $\omega$);
   the sign of the Euler class is that of prerequisite 3.
-- `Power/Basic.lean`: the smooth structure of `L k`; `powerOneEquiv : L 1 ≃ L`;
+- `Geometry/Manifold/VectorBundle/Associated/Circle/Power.lean`: the smooth
+  structure of `L k`; `powerOneEquiv : L 1 ≃ L`;
   `complexEulerClass_power` (`k •` the class of `L`, so $-k\,a$ for the bundle of
   `LineBundle.lean`). `L k` itself, the associated bundle `PowerBundle P k` for $g\cdot z=g^kz$,
   with its Hermitian metric and its frames, is in
@@ -1044,7 +1045,8 @@ each prerequisite issue first searches both for its statement.
 4. **Chern–Weil in degree two** (`Hermitian/ChernWeil.lean`, and the
    pull-back lemmas in `Principal/RealChernClass.lean`). Waits for 3.
 5. **The prequantum line bundle** (`LineBundle.lean`). Waits for 1, 3 and 4.
-6. **Powers of a Hermitian line bundle** (`Power/Basic.lean`). Waits for nothing.
+6. **Powers of a Hermitian line bundle**
+   (`Geometry/Manifold/VectorBundle/Associated/Circle/Power.lean`). Waits for nothing.
 7. **The connection on the powers** (`Power/Connection.lean`). Waits for 6.
 8. **Real-linear forms with dominant complex-linear part**
    (`DominantLinearPart/`). Waits for nothing.

@@ -16,10 +16,10 @@ import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Pseudo
 
 Let `X` and `Y` be cells, `s` a stratum of `X` and `t` a stratum of `Y`, and write `K_s` and `K_t`
 for their subcomplexes. The subcomplex of `(s, t)` in the product of cells `X.prod Y` is the
-staircase product `K_s.orderedProdLex K_t`, and its boundary subcomplex contains
-`∂K_s.orderedProdLex K_t ⊔ K_s.orderedProdLex ∂K_t` (the two are equal, by
-`PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProdLex_iff`, but only the
-inclusion is used here). So the pair of polyhedra of the staircase product of the pairs
+staircase product `K_s.orderedProdLex K_t`, and its boundary subcomplex is
+`∂K_s.orderedProdLex K_t ⊔ K_s.orderedProdLex ∂K_t`
+(`PreAbstractSimplicialComplex.pseudomanifoldBoundary_orderedProdLex`; only the inclusion of the
+latter in the former is used here). So the pair of polyhedra of the staircase product of the pairs
 `(K_s, ∂K_s)` and `(K_t, ∂K_t)` maps into the pair of polyhedra of the subcomplex of `(s, t)` and
 its boundary subcomplex, by the identity of ambient spaces.
 
@@ -82,15 +82,10 @@ theorem realizationPolyhedron_orderedProdLex_sup_subset_prod_pseudomanifoldBound
         (((X.subcomplex s).pseudomanifoldBoundary (X.dim s)).orderedProdLex (Y.subcomplex t) ⊔
           (X.subcomplex s).orderedProdLex ((Y.subcomplex t).pseudomanifoldBoundary (Y.dim t))) ⊆
       AbstractSimplicialComplex.realizationPolyhedron (X.prod Y).triangulation.K
-        (((X.prod Y).subcomplex (s, t)).pseudomanifoldBoundary ((X.prod Y).dim (s, t))) := by
-  refine AbstractSimplicialComplex.realizationPolyhedron_mono fun σ hσ ↦ ?_
-  have hσ' := orderedProdLex_sup_orderedProdLex_le (pseudomanifoldBoundary_le _ _)
-    (pseudomanifoldBoundary_le _ _) hσ
-  refine (mem_pseudomanifoldBoundary_orderedProdLex_iff (X.isPseudomanifold s).isPure
-    (Y.isPseudomanifold t).isPure).mpr ⟨hσ', ?_⟩
-  rcases hσ with hσ | hσ
-  · exact Or.inl ((mem_orderedProdLex_iff_of_mem hσ').mp hσ).1
-  · exact Or.inr ((mem_orderedProdLex_iff_of_mem hσ').mp hσ).2
+        (((X.prod Y).subcomplex (s, t)).pseudomanifoldBoundary ((X.prod Y).dim (s, t))) :=
+  AbstractSimplicialComplex.realizationPolyhedron_mono
+    (pseudomanifoldBoundary_orderedProdLex (X.isPseudomanifold s).isPure
+      (Y.isPseudomanifold t).isPure).ge
 
 /-- **The pair of a product stratum, read through the product triangulation, is the product of
 the pairs.** For strata `s` of `X` and `t` of `Y`, the following two morphisms of pairs, from the
