@@ -87,6 +87,8 @@ This is the orientation of a subdivision used in the proof of [Pardon2016], Lemm
   a pure complex, the induced chain of a coherent orientation is a coherent orientation, and
   `Geometry.SimplicialComplex.IsSubdivision.exists_isCoherentOrientation`: such a subdivision of a
   coherently oriented complex is coherently oriented.
+* `Geometry.SimplicialComplex.exists_realizationCell_map_subtype_eq`: every face of a complex is,
+  read as points, the vertex set of a cell of its vertex scheme.
 * `Geometry.SimplicialComplex.affineIndependent_vertexEmbedding_of_realizationCell`: the vertices
   of a cell of the vertex scheme, read as points, are affinely independent.
 * `Geometry.SimplicialComplex.map_subtype_mem_cofacets_of_realizationCell`: a cell of the vertex
@@ -115,6 +117,18 @@ theorem map_subtype_mem_faces_of_realizationCell {𝕜 E : Type*} [Ring 𝕜] [P
       k) :
     t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) ∈ L.faces :=
   mem_vertexScheme_iff.1 (addSingletons_le_iff.2 le_rfl t.val.property)
+
+/-- Every face of a geometric complex `L` with `k + 1` vertices is, read as points, the vertex
+set of a `k`-cell of the vertex scheme of `L`. -/
+theorem exists_realizationCell_map_subtype_eq {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜]
+    [AddCommGroup E] [Module 𝕜 E] {L : SimplicialComplex 𝕜 E} {k : ℕ} {ρ : Finset E}
+    (hρ : ρ ∈ L.faces) (hρk : ρ.card = k + 1) :
+    ∃ t : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
+      k, t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) = ρ := by
+  obtain ⟨σ, hσ, rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 hρ
+  rw [Finset.card_map] at hρk
+  exact ⟨addSingletonsCell (mem_toPreAbstractSimplicialComplex.2 hσ) hρk,
+    by rw [addSingletonsCell_val_val]⟩
 
 /-- The vertices of a cell of the vertex scheme of a geometric complex `L`, listed in increasing
 order and read as points, are affinely independent. -/
@@ -272,11 +286,8 @@ theorem isUnit_subdivisionChain_apply (h : L.IsSubdivision K) (hK : K.IsPure (n 
     IsUnit (subdivisionChain K L hL c t) := by
   obtain ⟨σ, hσ, hσn, htσ⟩ :=
     h.exists_convexHull_subset_card_eq hK (map_subtype_mem_faces_of_realizationCell t)
-  obtain ⟨σ', hσ', rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 hσ
-  rw [Finset.card_map] at hσn
-  rw [subdivisionChain_apply_of_convexHull_subset hL c t
-    (addSingletonsCell (mem_toPreAbstractSimplicialComplex.2 hσ') hσn)
-    (by rwa [addSingletonsCell_val_val])]
+  obtain ⟨σ', rfl⟩ := exists_realizationCell_map_subtype_eq hσ hσn
+  rw [subdivisionChain_apply_of_convexHull_subset hL c t σ' htσ]
   exact (hc _).mul (Units.isUnit _)
 
 open TauCeti.OrderedSimplicialChain RealizationCell in
@@ -372,13 +383,9 @@ private theorem existsUnique_realizationCell_convexHull_subset (h : L.IsSubdivis
     (by rw [Finset.card_map, ρ.property]) hτρ (map_subtype_mem_cofacets_of_realizationCell hρσ)
   obtain ⟨t', ht', ht'σ⟩ := hu.exists
   obtain ⟨ht'L, ht'k, hτt'⟩ := mem_cofacets.1 ht'
-  obtain ⟨t, htL, rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 ht'L
-  rw [Finset.card_map] at ht'k
-  refine ⟨addSingletonsCell (mem_toPreAbstractSimplicialComplex.2 htL) ht'k,
-    ⟨by rw [addSingletonsCell_val_val]; exact Finset.map_subset_map.1 hτt',
-      by rwa [addSingletonsCell_val_val]⟩, fun s ⟨hτs, hsσ⟩ => ?_⟩
+  obtain ⟨t, rfl⟩ := exists_realizationCell_map_subtype_eq ht'L ht'k
+  refine ⟨t, ⟨Finset.map_subset_map.1 hτt', ht'σ⟩, fun s ⟨hτs, hsσ⟩ => ?_⟩
   refine RealizationCell.ext (Finset.map_injective (Function.Embedding.subtype _) ?_)
-  rw [addSingletonsCell_val_val]
   exact hu.unique ⟨map_subtype_mem_cofacets_of_realizationCell hτs, hsσ⟩ ⟨ht', ht'σ⟩
 
 omit [LinearOrder K.vertices] [LinearOrder L.vertices] in
@@ -404,11 +411,8 @@ private theorem exists_realizationCell_convexHull_subset (h : L.IsSubdivision K)
     (map_subtype_mem_faces_of_realizationCell ρ) (by rw [Finset.card_map, ρ.property]) hτρ
     (map_subtype_mem_cofacets_of_realizationCell hτt)
   obtain ⟨hσ'K, hσ'k, hρσ'⟩ := mem_cofacets.1 hσ'
-  obtain ⟨σ, hσK, rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 hσ'K
-  rw [Finset.card_map] at hσ'k
-  exact ⟨addSingletonsCell (mem_toPreAbstractSimplicialComplex.2 hσK) hσ'k,
-    by rw [addSingletonsCell_val_val]; exact Finset.map_subset_map.1 hρσ',
-    by rwa [addSingletonsCell_val_val]⟩
+  obtain ⟨σ, rfl⟩ := exists_realizationCell_map_subtype_eq hσ'K hσ'k
+  exact ⟨σ, Finset.map_subset_map.1 hρσ', htσ'⟩
 
 open TauCeti.OrderedSimplicialChain in
 /-- **The boundary of the induced chain over a codimension-one simplex.** Let `L` be a finite
@@ -430,9 +434,7 @@ theorem boundary_subdivisionChain_apply_of_convexHull_subset (h : L.IsSubdivisio
     boundary ℤ n (subdivisionChain K L hL c) τ = boundary ℤ n c ρ *
       simplexSign ℝ (fun i => (τ.vertexEmbedding i : E)) (fun i => (ρ.vertexEmbedding i : E)) := by
   classical
-  have hLf : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E) :=
-    haveI : Finite L.faces := hL.to_subtype
-    locallyFinite_of_finite _
+  have hLf := locallyFinite_convexHull_of_finite hL
   -- Each `(n + 1)`-simplex `σ ⊇ ρ` of `K` receives exactly one cofacet of `τ`; each cofacet of `τ`
   -- lies in only one `(n + 1)`-simplex of `K` (`realizationCell_eq_of_convexHull_subset`).
   have hex := fun (σ : RealizationCell
@@ -563,9 +565,7 @@ theorem boundary_subdivisionChain_apply_eq_zero (h : L.IsSubdivision K) (hK : K.
       ¬convexHull ℝ (τ.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
         convexHull ℝ (ρ : Set E)) :
     boundary ℤ n (subdivisionChain K L hL c) τ = 0 := by
-  have hLf : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E) :=
-    haveI : Finite L.faces := hL.to_subtype
-    locallyFinite_of_finite _
+  have hLf := locallyFinite_convexHull_of_finite hL
   have hτL := map_subtype_mem_faces_of_realizationCell τ
   have hτk : (τ.val.val.map (Function.Embedding.subtype (· ∈ L.vertices))).card = n + 1 := by
     rw [Finset.card_map, τ.property]
@@ -576,11 +576,8 @@ theorem boundary_subdivisionChain_apply_eq_zero (h : L.IsSubdivision K) (hK : K.
         τ.val.val ⊆ t.val.val ∧ t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) = x :=
     fun x hx => by
       obtain ⟨hxL, hxk, hτx⟩ := mem_cofacets.1 hx
-      obtain ⟨t, htL, rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 hxL
-      rw [Finset.card_map] at hxk
-      exact ⟨addSingletonsCell (mem_toPreAbstractSimplicialComplex.2 htL) hxk,
-        by rw [addSingletonsCell_val_val]; exact Finset.map_subset_map.1 hτx,
-        by rw [addSingletonsCell_val_val]⟩
+      obtain ⟨t, rfl⟩ := exists_realizationCell_map_subtype_eq hxL hxk
+      exact ⟨t, Finset.map_subset_map.1 hτx, rfl⟩
   -- There are two such cells, `t` and `t'`, both inside one `(n + 1)`-simplex `σ` of `K`.
   obtain ⟨σ, hσ, hσk, -, hset⟩ := h.exists_cofacets_eq_setOf_convexHull_subset hK hτL hτk hτ
   have h2 := h.ncard_cofacets_eq_two hLf hK hτL hτk hτ
@@ -588,18 +585,15 @@ theorem boundary_subdivisionChain_apply_eq_zero (h : L.IsSubdivision K) (hK : K.
   obtain ⟨t, hτt, rfl⟩ := hlift x (hxy' ▸ Set.mem_insert _ _)
   obtain ⟨t', hτt', rfl⟩ := hlift y (hxy' ▸ Set.mem_insert_of_mem _ rfl)
   have htt' : t ≠ t' := fun he => hxy (by rw [he])
-  obtain ⟨σ, hσK, rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 hσ
-  rw [Finset.card_map] at hσk
+  obtain ⟨σ, rfl⟩ := exists_realizationCell_map_subtype_eq hσ hσk
   have hsub : ∀ s : RealizationCell
       (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex) (n + 1),
       τ.val.val ⊆ s.val.val →
       convexHull ℝ (s.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
-        convexHull ℝ ((addSingletonsCell (mem_toPreAbstractSimplicialComplex.2 hσK)
-          hσk).val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E) :=
+        convexHull ℝ (σ.val.val.map (Function.Embedding.subtype (· ∈ K.vertices)) : Set E) :=
     fun s hs => by
       have := map_subtype_mem_cofacets_of_realizationCell hs
       rw [hset] at this
-      rw [addSingletonsCell_val_val]
       exact this.2.2.2
   rw [boundary_apply_eq_add_of_ncard_cofacets_eq_two _ htt' hτt hτt'
       ((ncard_cofacets_vertexScheme L (n + 1) τ.val.val).trans h2),
@@ -619,9 +613,7 @@ theorem isCoherentOrientation_subdivisionChain (h : L.IsSubdivision K) (hK : K.I
     (hc : K.vertexScheme.toPreAbstractSimplicialComplex.IsCoherentOrientation n c) :
     L.vertexScheme.toPreAbstractSimplicialComplex.IsCoherentOrientation n
       (subdivisionChain K L hL c) := by
-  have hLf : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E) :=
-    haveI : Finite L.faces := hL.to_subtype
-    locallyFinite_of_finite _
+  have hLf := locallyFinite_convexHull_of_finite hL
   rw [isCoherentOrientation_iff] at hc ⊢
   refine ⟨isUnit_subdivisionChain_apply h hK hL hc.1, fun τ hτ => ?_⟩
   have hτ0 := Finsupp.mem_support_iff.1 hτ
@@ -630,11 +622,7 @@ theorem isCoherentOrientation_subdivisionChain (h : L.IsSubdivision K) (hK : K.I
       convexHull ℝ (τ.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) : Set E) ⊆
         convexHull ℝ (ρ : Set E)
   · obtain ⟨ρ, hρK, hρk, hτρ⟩ := hρ
-    obtain ⟨ρ, hρ, rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 hρK
-    rw [Finset.card_map] at hρk
-    set ρ' := addSingletonsCell (mem_toPreAbstractSimplicialComplex.2 hρ) hρk
-    have hρ'ρ : ρ'.val.val = ρ := addSingletonsCell_val_val _ hρk
-    rw [← hρ'ρ] at hτρ
+    obtain ⟨ρ', rfl⟩ := exists_realizationCell_map_subtype_eq hρK hρk
     rw [boundary_subdivisionChain_apply_of_convexHull_subset h hK hL c τ ρ' hτρ] at hτ0
     -- `ρ` lies in the boundary subcomplex of `K`, as `c` is coherent, so `τ` lies in that of `L`.
     have hρb := hc.2 ρ' (Finsupp.mem_support_iff.2 (left_ne_zero_of_mul hτ0))
