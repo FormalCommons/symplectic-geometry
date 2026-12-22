@@ -337,22 +337,24 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app (F : Y.
 omit [HasLimits A] in
 /-- On stalks, the inverse `F ≅ (𝟙 Y)_* F` of `TopCat.Sheaf.pushforwardId` at `F` is the identity:
 followed by the comparison map `TopCat.Presheaf.stalkPushforward` for `𝟙 Y` from the stalk of
-`(𝟙 Y)_* F` at `y` to that of `F`, its map on stalks at `y` is the identity. -/
+`(𝟙 Y)_* F` at `y` to that of `F`, its map on stalks at `y` is the identity. The proof reads the
+comparison map through Mathlib's `TopCat.Presheaf.stalkPushforward.id`. -/
 @[reassoc]
 theorem stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward (F : Y.Sheaf A) (y : Y) :
     (Presheaf.stalkFunctor A y).map ((pushforwardId A).inv.app F).hom ≫
         F.presheaf.stalkPushforward A (𝟙 Y) y = 𝟙 _ := by
-  refine Presheaf.stalk_hom_ext _ fun U hU ↦ ?_
-  -- on sections over `U`, the inverse is the restriction along `(𝟙 Y)⁻¹ U = U`
-  have h := pushforwardId_inv_app_hom_app_comp_pushforwardObjObjIso_hom F U
-  rw [pushforwardObjObjIso_hom_def] at h
-  -- the stalks and sections of `(𝟙 Y)_* F` are those of `F` only by unfolding, so the steps
-  -- below are applied by `refine`
-  refine (Presheaf.stalkFunctor_map_germ_assoc _ _ _ _ _).trans ?_
-  refine (whisker_eq _ (Presheaf.stalkPushforward_germ A (𝟙 Y) F.presheaf U y hU)).trans ?_
-  refine (eq_whisker ((Category.comp_id _).symm.trans h) _).trans ?_
-  exact (F.presheaf.germ_res (eqToHom (Opens.map_id_obj U).symm) y hU).trans
-    (Category.comp_id _).symm
+  rw [Presheaf.stalkPushforward.id]
+  refine ((Presheaf.stalkFunctor A y).map_comp _ _).symm.trans
+    ((congrArg (Presheaf.stalkFunctor A y).map ?_).trans ((Presheaf.stalkFunctor A y).map_id _))
+  ext U
+  -- the sheaf `(𝟙 Y)_* F` and the presheaf pushforward of `F` along `𝟙 Y` agree only by
+  -- unfolding, so the components are taken by `refine` rather than `rw`
+  refine (NatTrans.comp_app _ _ U).trans ?_
+  refine (congrArg (_ ≫ ·) (Presheaf.Pushforward.id_hom_app F.presheaf U)).trans ?_
+  refine (Category.comp_id _).trans ((Category.comp_id _).symm.trans ?_)
+  refine (congrArg (_ ≫ ·) (pushforwardObjObjIso_hom_def (𝟙 Y) F U.unop).symm).trans ?_
+  refine (pushforwardId_inv_app_hom_app_comp_pushforwardObjObjIso_hom F U.unop).trans ?_
+  exact (congrArg F.obj.map (eqToHom_refl _ rfl)).trans (F.obj.map_id _)
 
 end TopCat.Sheaf
 

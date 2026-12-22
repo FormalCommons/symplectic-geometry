@@ -60,7 +60,8 @@ composite of the following steps, each with the lemma that reads it on stalks.
 * The pullback along `ψ` identified with the pushforward along `φ`: `ψ^* ≅ ψ^* 𝟙_*` by the
   inverse of `TopCat.Sheaf.pushforwardId`
   (`TopCat.Sheaf.stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward`), the base change
-  isomorphism `ψ^* 𝟙_* ≅ φ_* 𝟙^*` of the square `𝟙 ≫ 𝟙 = φ ≫ ψ`,
+  isomorphism `ψ^* 𝟙_* ≅ φ_* 𝟙^*` of the square `𝟙 ≫ 𝟙 = φ ≫ ψ` (from Mathlib's
+  `TopCat.isoOfHomeo`),
   `TopCat.Sheaf.pullbackPushforwardBaseChangeIso`
   (`TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app`), and `φ_* 𝟙^* ≅ φ_*` by Tau
   Ceti's `TopCat.Sheaf.pullbackIdIso`
@@ -110,17 +111,6 @@ theorem ofHom_sndSliceHomeomorph_symm_comp_subtypeVal :
       TopCat.ofHom (ContinuousMap.subtypeVal C) := by
   ext x
   simp [sndSliceHomeomorph_symm_apply]
-
-/-- The homeomorphism `φ : C₂ → C` of `IsNormalCoordinate.sndSliceHomeomorph`, followed by its
-inverse, is the identity of `C₂`: the square `𝟙 ≫ 𝟙 = φ ≫ φ⁻¹` along which
-`IsNormalCoordinate.twoStepSliceOrientationSheafIso` identifies the pullback along `φ⁻¹` with the
-pushforward along `φ`. -/
-theorem id_comp_id_eq_ofHom_sndSliceHomeomorph_comp_symm :
-    𝟙 (TopCat.of h.sndSlice) ≫ 𝟙 (TopCat.of h.sndSlice) =
-      TopCat.ofHom h.sndSliceHomeomorph.toContinuousMap ≫
-        TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap := by
-  ext x
-  simp
 
 variable [FiniteDimensional ℝ E] [T2Space T] [FiniteDimensional ℝ E₂] [NormedSpace ℝ F₁]
   [FiniteDimensional ℝ F₁] [NormedSpace ℝ F₂] [FiniteDimensional ℝ F₂] (k : Type w) [CommRing k]
@@ -182,7 +172,9 @@ def twoStepSliceOrientationSheafIso :
       ((TopCat.Sheaf.pushforwardId (ModuleCat.{w} k)).symm.app
         (orientationSheaf k h.sndSlice I₂)) ≪≫
     (TopCat.Sheaf.pullbackPushforwardBaseChangeIso (ModuleCat.{w} k)
-      h.id_comp_id_eq_ofHom_sndSliceHomeomorph_comp_symm Topology.IsInducing.id
+      ((Category.comp_id _).trans (TopCat.isoOfHomeo (X := TopCat.of h.sndSlice)
+        (Y := TopCat.of C) h.sndSliceHomeomorph).hom_inv_id.symm)
+      Topology.IsInducing.id
       h.sndSliceHomeomorph.isInducing h.sndSliceHomeomorph.surjective).app
       (orientationSheaf k h.sndSlice I₂) ≪≫
     (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
@@ -231,7 +223,9 @@ theorem twoStepSliceOrientationSheafIso_def :
           ((TopCat.Sheaf.pushforwardId (ModuleCat.{w} k)).symm.app
             (orientationSheaf k h.sndSlice I₂)) ≪≫
         (TopCat.Sheaf.pullbackPushforwardBaseChangeIso (ModuleCat.{w} k)
-          h.id_comp_id_eq_ofHom_sndSliceHomeomorph_comp_symm Topology.IsInducing.id
+          ((Category.comp_id _).trans (TopCat.isoOfHomeo (X := TopCat.of h.sndSlice)
+            (Y := TopCat.of C) h.sndSliceHomeomorph).hom_inv_id.symm)
+          Topology.IsInducing.id
           h.sndSliceHomeomorph.isInducing h.sndSliceHomeomorph.surjective).app
           (orientationSheaf k h.sndSlice I₂) ≪≫
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
@@ -290,7 +284,9 @@ theorem twoStepSliceOrientationSheafIso_hom :
           ((TopCat.Sheaf.pushforwardId (ModuleCat.{w} k)).inv.app
             (orientationSheaf k h.sndSlice I₂)) ≫
         (TopCat.Sheaf.pullbackPushforwardBaseChangeIso (ModuleCat.{w} k)
-          h.id_comp_id_eq_ofHom_sndSliceHomeomorph_comp_symm Topology.IsInducing.id
+          ((Category.comp_id _).trans (TopCat.isoOfHomeo (X := TopCat.of h.sndSlice)
+            (Y := TopCat.of C) h.sndSliceHomeomorph).hom_inv_id.symm)
+          Topology.IsInducing.id
           h.sndSliceHomeomorph.isInducing h.sndSliceHomeomorph.surjective).hom.app
           (orientationSheaf k h.sndSlice I₂) ≫
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
