@@ -466,10 +466,12 @@ theorem eq_of_mem_pieceChains_of_chainEnd_eq {I : Set ℝ} {R : ℕ → ℝ → 
       x ∈ D.pieceChains P I k → x' ∈ D.pieceChains P I k → x.2.1 = x'.2.1 →
         chainEnd x.1 x.2.2 = chainEnd x'.1 x'.2.2 →
         (∀ j : Fin k, R j (x.2.1 j) (x.2.2 j).1 (x'.2.2 j).1) → x = x'
-  | 0, x, x', _, _, h₂, hend, _ => Prod.ext hend (Prod.ext h₂ (funext fun j ↦ j.elim0))
+  | 0, x, x', _, _, h₂, hend, _ =>
+    Prod.ext (by simpa only [chainEnd_zero] using hend) (Prod.ext h₂ (funext fun j ↦ j.elim0))
   | k + 1, x, x', hx, hx', h₂, hend, hR => by
-    obtain ⟨hinit, hs, hq, hfst⟩ := hx
-    obtain ⟨hinit', -, hq', hfst'⟩ := hx'
+    rw [chainEnd_succ, chainEnd_succ] at hend
+    obtain ⟨hinit, hs, hq, hfst⟩ := D.mem_pieceChains_succ.1 hx
+    obtain ⟨hinit', -, hq', hfst'⟩ := D.mem_pieceChains_succ.1 hx'
     rw [← h₂] at hq'
     have hlast := hP _ _ _ _ _ _ _ _ hs _ hq _ hq' hend (hR (Fin.last k))
     -- The transition into box `k` is injective, so the shorter chains end at the same point.
