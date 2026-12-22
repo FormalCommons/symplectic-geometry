@@ -90,12 +90,21 @@ theorem eqToHom_comp_singularChainMap_f (n : ℕ) :
 variable {R} in
 /-- The singular chain map sends an ordered `n`-chain `y` to the image, under the map of singular
 chains of the triangulation homeomorphism, of the affine singular chain of `y`. -/
+@[simp]
 theorem singularChainMap_f_eqToHom_apply {n : ℕ} (y : OrderedSimplicialChain s.K R n) :
-    ((s.singularChainMap R).f n).hom ((eqToHom (orderedSimplicialChainComplex_X R n).symm).hom y) =
+    dsimp% ((s.singularChainMap R).f n).hom
+        ((eqToHom (orderedSimplicialChainComplex_X R n).symm).hom y) =
       (((singularChains R).map (TopCat.ofHom s.e.toContinuousMap)).f n).hom
         (affineSingularChainLinearMap s.K R n y) := by
   rw [← ModuleCat.comp_apply, eqToHom_comp_singularChainMap_f]
   exact ModuleCat.comp_apply _ _ _
+
+-- `simp` uses the lemma above.
+example {n : ℕ} (y : OrderedSimplicialChain s.K R n) :
+    ((s.singularChainMap R).f n).hom ((eqToHom (orderedSimplicialChainComplex_X R n).symm).hom y) =
+      (((singularChains R).map (TopCat.ofHom s.e.toContinuousMap)).f n).hom
+        (affineSingularChainLinearMap s.K R n y) := by
+  simp
 
 end OrderedTriangulation
 

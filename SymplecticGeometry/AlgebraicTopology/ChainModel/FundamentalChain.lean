@@ -243,8 +243,9 @@ theorem fundamentalSingularChain_apply (s : X.Idx) (z : X.orientation s) :
         (affineSingularChainLinearMap X.triangulation.K (ULift.{u} ℤ) (X.dim s)
           (Finsupp.mapRange (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom
             (map_zero _) (X.fundamentalChain s z))) := by
-  rw [fundamentalSingularChain_eq_toSingularChain, toSingularChain_apply, ModuleCat.comp_apply,
-    OrderedTriangulation.singularChainMap_f_eqToHom_apply]
+  rw [fundamentalSingularChain_eq_toSingularChain, toSingularChain_apply, ModuleCat.comp_apply]
+  simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe,
+    OrderedTriangulation.singularChainMap_f_eqToHom_apply, singularChainComplexFunctor_obj_map]
 
 /-- The **boundary formula** of the fundamental singular chain: for a stratum `s` of dimension
 `n + 1`, the singular boundary of the fundamental singular chain of `z` is the sum, over the
