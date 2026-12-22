@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+public import SymplecticGeometry.Geometry.Manifold.TendstoLocallyC1On
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderCompactness
 import TauCeti.Geometry.Symplectic.Floer.Compactness.Bubbling
@@ -139,13 +140,8 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinder_s
             ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ (p (ψ j))) (u (ψ j)) y ≤ A) ∧
         ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} ∧
         (∀ s t, v (s, t + 1) = v (s, t)) ∧
-        TendstoLocallyUniformlyOn (fun j ↦ e ∘ u (ψ j)) (e ∘ v) atTop
+        TendstoLocallyC1On I e (fun j ↦ u (ψ j)) v atTop
           {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} ∧
-        (∀ z ∈ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z},
-          Tendsto (fun j ↦ u (ψ j) z) atTop (𝓝 (v z))) ∧
-        (∀ α, TendstoLocallyUniformlyOn (fun j ↦ fderiv ℝ (extChartAt I α ∘ u (ψ j)))
-          (fderiv ℝ (extChartAt I α ∘ v)) atTop
-          ({y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} ∩ v ⁻¹' (extChartAt I α).source)) ∧
         (∀ y ∈ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z},
           IsComplexLinearMap (AlmostComplexStructure.product ℝ) (σ.cylinderJ φ p₀ y (v y))
             (ω.perturbedMFDeriv (fun _ _ ↦ 0) (σ.cylinderKt φ p₀) v y).toLinearMap) ∧
@@ -208,8 +204,8 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinder_s
   exact ⟨ψ₁ ∘ ψ, p₀, Z, v, m, hψ₁.comp hψ, hp₀C, hp₀.comp hψ.tendsto_atTop, hZ, hcard,
     fun z hz ε hε ↦ hψ.tendsto_atTop.eventually (hconc z hz ε hε),
     fun L hL hLG ↦ (hbd L hL hLG).imp fun _ h j ↦ h (ψ j), hvC1, hvper,
-    hconv.comp_tendsto hψ.tendsto_atTop, fun y hy ↦ (hpt y hy).comp hψ.tendsto_atTop,
-    fun α ↦ (hdconv α (mem_univ α)).comp_tendsto hψ.tendsto_atTop, hvfl,
+    (TendstoLocallyC1On.mk hconv hpt fun α ↦ hdconv α (mem_univ α)).comp_tendsto
+      hψ.tendsto_atTop, hvfl,
     hdens.comp_tendsto hψ.tendsto_atTop, hvint, hδm, hm, hmE⟩
 
 end SymplecticGeometry.Floer.JHSimplex
