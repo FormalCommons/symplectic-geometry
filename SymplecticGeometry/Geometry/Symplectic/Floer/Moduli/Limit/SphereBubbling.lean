@@ -334,8 +334,10 @@ theorem tendsto_energy_onePoint_of_tendstoLocallyUniformlyOn
     (fun k ↦ integrable_floerEnergyDensity_zero_of_forall_eq (hw k) (hwu (w k)))
     (integrable_floerEnergyDensity_zero_of_forall_eq hw₀ (hwu w₀)) hZr hw₀v hdens hm
   have hB := tendsto_setIntegral_floerEnergyDensity_zero_ball hr2'
-    (fun k ↦ integrable_floerEnergyDensity_zero_of_forall_invChart_symm_eq (hw k) (hwu' (w k)))
-    (integrable_floerEnergyDensity_zero_of_forall_invChart_symm_eq hw₀ (hwu' w₀)) hZr' hw₀v'
+    (fun k ↦ integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul (hw k)
+      ⟨_, invChart_symm_eq_smul⟩)
+    (integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul hw₀ ⟨_, invChart_symm_eq_smul⟩)
+    hZr' hw₀v'
     hdens' hm'
   rw [energy_eq_setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv hw₀ hhol₀
     (v := fun y ↦ w₀ (equivRealProdCLM.symm y))
