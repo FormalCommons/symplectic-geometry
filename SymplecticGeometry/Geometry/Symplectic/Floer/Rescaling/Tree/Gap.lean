@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 import Mathlib.Data.Finset.Fold
 import TauCeti.Order.Filter.AtTopBot
@@ -83,21 +84,8 @@ Tau Ceti's theorem follows with `η = η₁`. -/
 theorem exists_pos_forall_le_exists_isBubbleTree
     (hω : ω.IsNondegenerate) (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
     (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {p₀ : P} {z₀ : ℝ × ℝ} {ρ : ℝ}
-    (hW : IsOpen W) (hC : C ∈ 𝓝 p₀) (hρ : 0 < ρ) (hCW : C ×ˢ closedBall z₀ ρ ⊆ W)
-    (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α (uncurry J))
-      (W ×ˢ (extChartAt I α).target))
-    (hXs : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Ks))
-      (W ×ˢ (extChartAt I α).target))
-    (hXt : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt))
-      (W ×ˢ (extChartAt I α).target))
-    (hJt : ∀ p ∈ C, ∀ z ∈ closedBall z₀ ρ, ∀ x, (hω.symplecticFormAt x).Tames (J p z x))
-    {c B : ℝ} (hc : 0 < c)
-    (hJc : ∀ p ∈ C, ∀ z ∈ closedBall z₀ ρ, ∀ x v, c * ‖mvfderiv I e x v‖ ^ 2 ≤
-      hω.symplecticFormAt x v (J p z x v))
-    (hBs : ∀ p ∈ C, ∀ z ∈ closedBall z₀ ρ, ∀ x,
-      ‖mvfderiv I e x (ω.hamiltonianVectorField (Ks p z) x)‖ ≤ B)
-    (hBt : ∀ p ∈ C, ∀ z ∈ closedBall z₀ ρ, ∀ x,
-      ‖mvfderiv I e x (ω.hamiltonianVectorField (Kt p z) x)‖ ≤ B)
+    (hC : C ∈ 𝓝 p₀) (hρ : 0 < ρ) {c B : ℝ}
+    (hF : hω.IsUniformFloerData e J Ks Kt W C (closedBall z₀ ρ) c B)
     {J₀ : SmoothAlmostComplexStructure I M}
     (hJ₀ : ∀ x, J p₀ z₀ x = J₀.almostComplexStructureAt x) :
     ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, 0 < η → η ≤ η₁ →
@@ -118,6 +106,7 @@ theorem exists_pos_forall_le_exists_isBubbleTree
       0 < m → ∃ φ : ℕ → ℕ, StrictMono φ ∧
         IsBubbleTree ω (fun n ↦ Ks (p (φ n))) (fun n ↦ Kt (p (φ n))) J₀ e η (u ∘ φ) (s ∘ φ)
           (ε ∘ φ) w₀ m := by
+  have ⟨hW, hCW, hJ, hXs, hXt, hJt, hc, hJc, hBs, hBt⟩ := hF
   obtain ⟨δ, hδ, hlevel⟩ := hω.exists_pos_forall_exists_isBubbleLevel he he_inj hW hC hρ hCW hJ
     hXs hXt hJt hc hJc hBs hBt hJ₀
   refine ⟨δ / 2, half_pos hδ, fun η hη hηδ p u s ε w₀ A m ε₀ ρ₁ f hu hfl hint hA hp hε hε₀ hsw
@@ -182,21 +171,8 @@ parameters `p_{φ n}`. -/
 theorem exists_pos_forall_le_exists_isBubbleTree_of_tendsto_setIntegral_ball
     (hω : ω.IsNondegenerate) (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
     (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {p₀ : P} {z₀ : ℝ × ℝ} {ρ : ℝ}
-    (hW : IsOpen W) (hC : C ∈ 𝓝 p₀) (hρ : 0 < ρ) (hCW : C ×ˢ closedBall z₀ ρ ⊆ W)
-    (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α (uncurry J))
-      (W ×ˢ (extChartAt I α).target))
-    (hXs : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Ks))
-      (W ×ˢ (extChartAt I α).target))
-    (hXt : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt))
-      (W ×ˢ (extChartAt I α).target))
-    (hJt : ∀ p ∈ C, ∀ z ∈ closedBall z₀ ρ, ∀ x, (hω.symplecticFormAt x).Tames (J p z x))
-    {c B : ℝ} (hc : 0 < c)
-    (hJc : ∀ p ∈ C, ∀ z ∈ closedBall z₀ ρ, ∀ x v, c * ‖mvfderiv I e x v‖ ^ 2 ≤
-      hω.symplecticFormAt x v (J p z x v))
-    (hBs : ∀ p ∈ C, ∀ z ∈ closedBall z₀ ρ, ∀ x,
-      ‖mvfderiv I e x (ω.hamiltonianVectorField (Ks p z) x)‖ ≤ B)
-    (hBt : ∀ p ∈ C, ∀ z ∈ closedBall z₀ ρ, ∀ x,
-      ‖mvfderiv I e x (ω.hamiltonianVectorField (Kt p z) x)‖ ≤ B)
+    (hC : C ∈ 𝓝 p₀) (hρ : 0 < ρ) {c B : ℝ}
+    (hF : hω.IsUniformFloerData e J Ks Kt W C (closedBall z₀ ρ) c B)
     {J₀ : SmoothAlmostComplexStructure I M}
     (hJ₀ : ∀ x, J p₀ z₀ x = J₀.almostComplexStructureAt x) :
     ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, 0 < η → η ≤ η₁ →
@@ -214,8 +190,7 @@ theorem exists_pos_forall_le_exists_isBubbleTree_of_tendsto_setIntegral_ball
       0 < m → ∃ φ : ℕ → ℕ, StrictMono φ ∧
         IsBubbleTree ω (fun n ↦ Ks (p (φ n))) (fun n ↦ Kt (p (φ n))) J₀ e η (u ∘ φ) (fun _ ↦ 0)
           (fun _ ↦ 1) z₀ m := by
-  obtain ⟨η₁, hη₁, htree⟩ := hω.exists_pos_forall_le_exists_isBubbleTree he he_inj hW hC hρ hCW
-    hJ hXs hXt hJt hc hJc hBs hBt hJ₀
+  obtain ⟨η₁, hη₁, htree⟩ := hω.exists_pos_forall_le_exists_isBubbleTree he he_inj hC hρ hF hJ₀
   refine ⟨η₁, hη₁, fun η hη hηη₁ p u A m f hu hfl hint hA hp hf hm hm₀ ↦ ?_⟩
   -- The rescaling `w ↦ 0 + 1 • w` of the solutions themselves, concentrating at `z₀`.
   exact htree hη hηη₁ (s := fun _ ↦ 0) (ε := fun _ ↦ 1) (w₀ := z₀) hu hfl hint hA hp
@@ -291,10 +266,10 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_pa
     obtain ⟨c, hc, hJcD⟩ := hJc _ (isCompact_closedBall z _) hDU
     obtain ⟨B, hBD⟩ := hB _ (isCompact_closedBall z _) hDU
     obtain ⟨η₁, hη₁, htree⟩ :=
-      hω.exists_pos_forall_le_exists_isBubbleTree_of_tendsto_setIntegral_ball he he_inj hW hC hρ
-        ((prod_mono subset_rfl hDU).trans hCU) hJ hXs hXt
-        (fun q hq y hy ↦ hJt q hq y (hDU hy)) hc hJcD (fun q hq y hy x ↦ (hBD q hq y hy x).1)
-        (fun q hq y hy x ↦ (hBD q hq y hy x).2) fun x ↦ AlmostComplexStructure.ext fun v ↦ by
+      hω.exists_pos_forall_le_exists_isBubbleTree_of_tendsto_setIntegral_ball he he_inj hC hρ
+        ⟨hW, (prod_mono subset_rfl hDU).trans hCU, hJ, hXs, hXt,
+          fun q hq y hy ↦ hJt q hq y (hDU hy), hc, hJcD, fun q hq y hy x ↦ (hBD q hq y hy x).1,
+          fun q hq y hy x ↦ (hBD q hq y hy x).2⟩ fun x ↦ AlmostComplexStructure.ext fun v ↦ by
           rw [hJ₀z, SmoothAlmostComplexStructure.almostComplexStructureAt_apply]
     refine ⟨η₁, hη₁, fun _ ↦ ⟨J₀, hJ₀z, fun η hη hηη₁ ψ hψ ↦ ?_⟩⟩
     -- The energies over the disc converge, so they are bounded.
