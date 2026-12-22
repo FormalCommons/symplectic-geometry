@@ -24,9 +24,9 @@ agree: under these identifications, `orientationProd` is the cross product of pa
 universe of the cells) and by the identification of the product of the pairs of `s` and `t` with
 the pair of `(s, t)` (`SymplecticGeometry.PLCell.prodClosedStratumPairIso`).
 
-So the product of orientations is determined by the topology of the pairs alone, and not by the
-triangulations, which is what makes it compatible with the transport of orientations along
-isomorphisms of cells.
+So, read in singular homology, the product of orientations is an operation on the pairs of closed
+strata that makes no reference to the triangulations; the transport of orientations along
+isomorphisms of cells, which goes through singular homology, can then be compared with it.
 
 The proof combines three comparisons:
 
