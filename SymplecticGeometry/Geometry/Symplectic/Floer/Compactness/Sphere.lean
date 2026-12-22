@@ -82,9 +82,12 @@ the energy of `w` (`TauCeti.SmoothTwoForm.energy_eq_integral_eval₂_of_forall_e
 the chart at `∞` is the Möbius transformation `z ↦ 1 / z` (`OnePoint.invChart_symm_eq_smul`), so
 the reading of `w` there is the reading in the affine chart of `w` after that transformation,
 which has the same energy (`TauCeti.SmoothTwoForm.energy_comp_smul`). The same argument serves for
-the reading after any Möbius transformation `g • ·`, so each fact for the chart at `∞` is the case
-of one for `g • ·` (the lemmas `…_of_forall_smul_eq`). Two maps of the plane that agree on an open
-set have there the same density (`TauCeti.SmoothTwoForm.eqOn_floerEnergyDensity_of_eqOn`, in
+the reading in any map `c : ℂ → OnePoint ℂ` that is the restriction to the plane of a Möbius
+transformation `g • ·`, so each fact for the chart at `∞` is the case of one for such a `c` (the
+lemmas `…_of_exists_forall_eq_smul`). If `ω` tames `J₀`, the density of such a reading is
+nonnegative (`TauCeti.SmoothTwoForm.Tames.floerEnergyDensity_nonneg_of_exists_forall_eq_smul`).
+Two maps of the plane that agree on an open set have there the same density
+(`TauCeti.SmoothTwoForm.eqOn_floerEnergyDensity_of_eqOn`, in
 `SymplecticGeometry.Geometry.Symplectic.Floer.Equation`).
 
 The two readings are related by the inversion `ζ ↦ ζ⁻¹` of the plane, in real coordinates. The
@@ -324,18 +327,23 @@ theorem isComplexLinearMap_perturbedMFDeriv_zero_of_forall_eq (ω : SmoothTwoFor
     (isPseudoholomorphic_iff.1 h y)).2
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] in
-/-- A pseudoholomorphic sphere `w` which, after a Möbius transformation `g • ·`, is on the plane a
-map `v : ℝ × ℝ → M`, read in the real coordinates `Complex.equivRealProdCLM`, gives a solution `v`
-of the Floer equation with zero perturbation and the structure `J₀`: at every point the perturbed
-derivative of `v` with zero data is complex linear. -/
-theorem isComplexLinearMap_perturbedMFDeriv_zero_of_forall_smul_eq (ω : SmoothTwoForm I M)
+/-- A pseudoholomorphic sphere `w`, read in a map `c : ℂ → OnePoint ℂ` that is the restriction to
+the plane of a Möbius transformation `g • ·` and in the real coordinates
+`Complex.equivRealProdCLM`, gives a solution of the Floer equation with zero perturbation and the
+structure `J₀`: at every point the perturbed derivative of the reading with zero data is complex
+linear. -/
+theorem isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul (ω : SmoothTwoForm I M)
     (hhol : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-      J₀ w) (g : GL (Fin 2) ℂ) {v : ℝ × ℝ → M}
-    (hwv : ∀ z : ℂ, w (g • (z : OnePoint ℂ)) = v (equivRealProdCLM z)) (y : ℝ × ℝ) :
-    IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J₀.almostComplexStructureAt (v y))
-      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y).toLinearMap :=
-  isComplexLinearMap_perturbedMFDeriv_zero_of_forall_eq ω
-    (hhol.comp (isPseudoholomorphic_const_smul (M := OnePoint ℂ) g)) hwv y
+      J₀ w) {c : ℂ → OnePoint ℂ} (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ))
+    (y : ℝ × ℝ) :
+    IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J₀.almostComplexStructureAt (w (c (equivRealProdCLM.symm y))))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+        (fun y ↦ w (c (equivRealProdCLM.symm y))) y).toLinearMap := by
+  obtain ⟨g, hg⟩ := hc
+  exact isComplexLinearMap_perturbedMFDeriv_zero_of_forall_eq ω
+    (hhol.comp (isPseudoholomorphic_const_smul (M := OnePoint ℂ) g))
+    (fun z ↦ by simp only [comp_apply, ContinuousLinearEquiv.symm_apply_apply, hg]) y
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] in
 /-- A pseudoholomorphic sphere `w` which in the chart at `∞` is a map `v : ℝ × ℝ → M`, read in the
@@ -348,10 +356,12 @@ theorem isComplexLinearMap_perturbedMFDeriv_zero_of_forall_invChart_symm_eq
       J₀ w) {v : ℝ × ℝ → M} (hwv : ∀ z : ℂ, w (invChart.symm z) = v (equivRealProdCLM z))
     (y : ℝ × ℝ) :
     IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J₀.almostComplexStructureAt (v y))
-      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y).toLinearMap :=
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y).toLinearMap := by
+  obtain rfl : v = fun y ↦ w (invChart.symm (equivRealProdCLM.symm y)) :=
+    funext fun y ↦ by rw [hwv, ContinuousLinearEquiv.apply_symm_apply]
   -- On the plane, the chart at `∞` is the Möbius transformation `z ↦ 1 / z`.
-  isComplexLinearMap_perturbedMFDeriv_zero_of_forall_smul_eq ω hhol _
-    (fun z ↦ by rw [← invChart_symm_eq_smul, hwv]) y
+  exact isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul ω hhol
+    ⟨_, invChart_symm_eq_smul⟩ y
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] in
 /-- The Floer energy density with zero data of the plane `v` that a smooth sphere `w` restricts
@@ -363,15 +373,18 @@ theorem integrable_floerEnergyDensity_zero_of_forall_eq (hw : ContMDiff 𝓘(ℝ
     (Filter.Eventually.of_forall fun y ↦ (floerEnergyDensity_zero ω v y).symm)
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] in
-/-- The Floer energy density with zero data of the map `v` that a smooth sphere `w` is on the
-plane after a Möbius transformation `g • ·`, read in the real coordinates
-`Complex.equivRealProdCLM`, is integrable over `ℝ × ℝ`. -/
-theorem integrable_floerEnergyDensity_zero_of_forall_smul_eq
-    (hw : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w) (g : GL (Fin 2) ℂ) {v : ℝ × ℝ → M}
-    (hwv : ∀ z : ℂ, w (g • (z : OnePoint ℂ)) = v (equivRealProdCLM z)) :
-    Integrable (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) :=
-  integrable_floerEnergyDensity_zero_of_forall_eq (w := fun x ↦ w (g • x))
-    (hw.comp (contMDiff_const_smul g)) hwv
+/-- The Floer energy density with zero data of the reading of a smooth sphere `w` in a map
+`c : ℂ → OnePoint ℂ` that is the restriction to the plane of a Möbius transformation `g • ·`, in
+the real coordinates `Complex.equivRealProdCLM`, is integrable over `ℝ × ℝ`. -/
+theorem integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul
+    (hw : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w) {c : ℂ → OnePoint ℂ}
+    (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ)) :
+    Integrable (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+      (fun y ↦ w (c (equivRealProdCLM.symm y)))) := by
+  obtain ⟨g, hg⟩ := hc
+  exact integrable_floerEnergyDensity_zero_of_forall_eq (w := fun x ↦ w (g • x))
+    (hw.comp (contMDiff_const_smul g))
+    fun z ↦ by simp only [ContinuousLinearEquiv.symm_apply_apply, hg]
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] in
 /-- The Floer energy density with zero data of the map `v` that a smooth sphere `w` is in the chart
@@ -379,10 +392,25 @@ at `∞`, read in the real coordinates `Complex.equivRealProdCLM`, is integrable
 theorem integrable_floerEnergyDensity_zero_of_forall_invChart_symm_eq
     (hw : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w) {v : ℝ × ℝ → M}
     (hwv : ∀ z : ℂ, w (invChart.symm z) = v (equivRealProdCLM z)) :
-    Integrable (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) :=
+    Integrable (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) := by
+  obtain rfl : v = fun y ↦ w (invChart.symm (equivRealProdCLM.symm y)) :=
+    funext fun y ↦ by rw [hwv, ContinuousLinearEquiv.apply_symm_apply]
   -- On the plane, the chart at `∞` is the Möbius transformation `z ↦ 1 / z`.
-  integrable_floerEnergyDensity_zero_of_forall_smul_eq hw _
-    fun z ↦ by rw [← invChart_symm_eq_smul, hwv]
+  exact integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul hw ⟨_, invChart_symm_eq_smul⟩
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] in
+/-- If `ω` tames `J₀`, the Floer energy density with zero data of the reading of a
+pseudoholomorphic sphere `w` in a map `c : ℂ → OnePoint ℂ` that is the restriction to the plane of
+a Möbius transformation `g • ·`, in the real coordinates `Complex.equivRealProdCLM`, is
+nonnegative. -/
+theorem Tames.floerEnergyDensity_nonneg_of_exists_forall_eq_smul (htame : ω.Tames J₀)
+    (hhol : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      J₀ w) {c : ℂ → OnePoint ℂ} (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ))
+    (y : ℝ × ℝ) :
+    0 ≤ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+      (fun y ↦ w (c (equivRealProdCLM.symm y))) y :=
+  floerEnergyDensity_nonneg htame.isNondegenerate (htame.isNondegenerate.tames_iff.mp htame _)
+    (isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul ω hhol hc y)
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] in
 /-- **The energy of a pseudoholomorphic sphere bounds that of its plane chart.** Let `ω` tame
@@ -406,23 +434,26 @@ theorem Tames.setIntegral_floerEnergyDensity_zero_le_energy_of_forall_eq (htame 
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] in
 /-- **The energy of a pseudoholomorphic sphere bounds that of its plane chart after a Möbius
-transformation.** Let `ω` tame `J₀`, and let `w` be a smooth pseudoholomorphic sphere which, after
-a Möbius transformation `g • ·`, is on the plane a map `v : ℝ × ℝ → M`, read in the real
-coordinates `Complex.equivRealProdCLM`. Then over every set `S`, the integral of the Floer energy
-density of `v` with zero data is at most the energy of `w`. -/
-theorem Tames.setIntegral_floerEnergyDensity_zero_le_energy_of_forall_smul_eq
+transformation.** Let `ω` tame `J₀`, let `w` be a smooth pseudoholomorphic sphere, and let
+`c : ℂ → OnePoint ℂ` be the restriction to the plane of a Möbius transformation `g • ·`. Then over
+every set `S`, the integral of the Floer energy density with zero data of the reading of `w` in `c`,
+in the real coordinates `Complex.equivRealProdCLM`, is at most the energy of `w`. -/
+theorem Tames.setIntegral_floerEnergyDensity_zero_le_energy_of_exists_forall_eq_smul
     (htame : ω.Tames J₀) (hw : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w)
     (hhol : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-      J₀ w) (g : GL (Fin 2) ℂ) {v : ℝ × ℝ → M}
-    (hwv : ∀ z : ℂ, w (g • (z : OnePoint ℂ)) = v (equivRealProdCLM z)) (S : Set (ℝ × ℝ)) :
-    ∫ y in S, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y ≤
+      J₀ w) {c : ℂ → OnePoint ℂ} (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ))
+    (S : Set (ℝ × ℝ)) :
+    ∫ y in S, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+        (fun y ↦ w (c (equivRealProdCLM.symm y))) y ≤
       ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
         ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
           (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex))) w := by
+  obtain ⟨g, hg⟩ := hc
   rw [← energy_comp_smul g]
   exact htame.setIntegral_floerEnergyDensity_zero_le_energy_of_forall_eq
     (hw.comp (contMDiff_const_smul g))
-    (hhol.comp (isPseudoholomorphic_const_smul (M := OnePoint ℂ) g)) hwv S
+    (hhol.comp (isPseudoholomorphic_const_smul (M := OnePoint ℂ) g))
+    (fun z ↦ by simp only [comp_apply, ContinuousLinearEquiv.symm_apply_apply, hg]) S
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] in
 /-- **The energy of a pseudoholomorphic sphere bounds that of its chart at `∞`.** Let `ω` tame
@@ -437,10 +468,12 @@ theorem Tames.setIntegral_floerEnergyDensity_zero_le_energy_of_forall_invChart_s
     ∫ y in S, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y ≤
       ω.energy J₀ (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
         ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-          (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex))) w :=
+          (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex))) w := by
+  obtain rfl : v = fun y ↦ w (invChart.symm (equivRealProdCLM.symm y)) :=
+    funext fun y ↦ by rw [hwv, ContinuousLinearEquiv.apply_symm_apply]
   -- On the plane, the chart at `∞` is the Möbius transformation `z ↦ 1 / z`.
-  htame.setIntegral_floerEnergyDensity_zero_le_energy_of_forall_smul_eq hw hhol _
-    (fun z ↦ by rw [← invChart_symm_eq_smul, hwv]) S
+  exact htame.setIntegral_floerEnergyDensity_zero_le_energy_of_exists_forall_eq_smul hw hhol
+    ⟨_, invChart_symm_eq_smul⟩ S
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] in
 /-- **Change of variables between the two chart readings of a sphere.** Let `w` be a smooth map
