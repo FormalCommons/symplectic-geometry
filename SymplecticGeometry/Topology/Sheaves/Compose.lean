@@ -66,13 +66,13 @@ colimits; so for the twist by a finitely presented module `L`, the pullback of `
   `TopCat.Presheaf.germ_stalkCompIso_hom` and its naturality in the presheaf and in the functor
   (`TopCat.Presheaf.stalkFunctor_map_whiskerLeft_comp_stalkCompIso_hom`, with its form for
   `CategoryTheory.sheafCompose_map`).
+* `TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply`: its form
+  for precomposition `MonoidalClosed.pre u` with a morphism of modules.
 * `TopCat.Presheaf.stalkCompIso_comp`: `stalkCompIso` for a composite functor `G ⋙ G'` is
   `stalkCompIso G'` followed by `G'` applied to `stalkCompIso G`.
 * `TopCat.Presheaf.stalkFunctor_map_sheafComposeIhomTensorIso_hom_app_hom_comp`: on stalks, the
   isomorphism `Hom(L ⊗ L', F) ≅ Hom(L', Hom(L, F))` of
   `CategoryTheory.Sheaf.sheafComposeIhomTensorIso` is internal currying at the stalk `F_x`.
-* `TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply`: its form
-  for precomposition `MonoidalClosed.pre u` with a morphism of modules.
 * `TopCat.Presheaf.stalkCompIso_ihom_hom_germ_apply`: the isomorphism on germs for the twist
   `F ⋙ ihom L` of a presheaf of modules by a module.
 * `TopCat.Sheaf.sheafPushforwardContinuousCompSheafComposeIso_hom_comp_pushforwardObjObjIso_hom`:
@@ -203,7 +203,6 @@ open MonoidalCategory
 variable [MonoidalCategory A] [MonoidalClosed A] (L L' : A)
   [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom L)]
   [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom L')]
-  [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom (L ⊗ L'))]
   [(Opens.grothendieckTopology X).HasSheafCompose (ihom L)]
   [(Opens.grothendieckTopology X).HasSheafCompose (ihom L')]
   [(Opens.grothendieckTopology X).HasSheafCompose (ihom (L ⊗ L'))]
@@ -221,19 +220,17 @@ theorem stalkFunctor_map_sheafComposeIhomTensorIso_hom_app_hom_comp (F : X.Sheaf
         (ihom L').map (stalkCompIso (ihom L) x F.presheaf).hom =
       (stalkCompIso (ihom (L ⊗ L')) x F.presheaf).hom ≫
         (MonoidalClosed.ihomCurryIso L L' (F.presheaf.stalk x)).hom := by
-  refine stalk_hom_ext _ fun U hx ↦ ?_
-  rw [stalkFunctor_map_germ_assoc, CategoryTheory.Sheaf.sheafComposeIhomTensorIso_hom_app_hom_app,
-    MonoidalClosed.ihomCurryIso_hom]
-  -- the presheaf of `(sheafCompose _ G).obj P` is `P.obj ⋙ G` by definition, so the germ lemma
-  -- of `stalkCompIso` applies to the germs of the twists, stated here in these forms
-  have h : germ ((sheafCompose _ (ihom L)).obj F).obj U x hx ≫
-      (stalkCompIso (ihom L) x F.presheaf).hom = (ihom L).map (F.presheaf.germ U x hx) :=
-    germ_stalkCompIso_hom (ihom L) x F.presheaf U hx
-  refine ((congrArg (MonoidalClosed.ihomCurry L L' _ ≫ ·)
-    (germ_stalkCompIso_hom_assoc (ihom L') x ((sheafCompose _ (ihom L)).obj F).obj U hx _)).trans
-    ?_).trans (germ_stalkCompIso_hom_assoc (ihom (L ⊗ L')) x F.presheaf U hx _).symm
-  rw [← Functor.map_comp, h, MonoidalClosed.ihom_map_comp_ihomCurry]
-  dsimp only [ObjectProperty.ι_obj]
+  have h := stalkFunctor_map_whiskerLeft_comp_stalkCompIso_hom x
+    (MonoidalClosed.ihomCurryNatIso L L').hom F.presheaf
+  rw [stalkCompIso_comp, Iso.trans_hom, Functor.mapIso_hom,
+    MonoidalClosed.ihomCurryNatIso_hom_app] at h
+  have e : ((CategoryTheory.Sheaf.sheafComposeIhomTensorIso L L').hom.app F).hom =
+      Functor.whiskerLeft F.presheaf (MonoidalClosed.ihomCurryNatIso L L').hom := by
+    ext U; simp
+  rw [e, MonoidalClosed.ihomCurryIso_hom]
+  -- the presheaf of `(sheafCompose _ (ihom L)).obj F` is `F.presheaf ⋙ ihom L`
+  -- (`sheafCompose_obj_obj`), and `stalkCompIso_comp` is stated for the latter
+  exact h
 
 end IhomTensor
 

@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.CategoryTheory.Limits.Preserves.Basic
 public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
 
 import TauCeti.CategoryTheory.Monoidal.Closed.InternalCurrying
@@ -26,6 +27,9 @@ the components into an isomorphism of functors `ihom (x ⊗ y) ≅ ihom x ⋙ ih
   `ihomCurry` and `ihomUncurry`, the simp normal forms of the two directions.
 * `CategoryTheory.MonoidalClosed.ihomCurryNatIso`: the isomorphism of functors
   `ihom (x ⊗ y) ≅ ihom x ⋙ ihom y` whose components are `ihomCurryIso x y z`.
+* `CategoryTheory.MonoidalClosed.preservesColimitsOfShape_ihom_tensor`: through
+  `ihomCurryNatIso`, `ihom (x ⊗ y)` preserves the colimits of a shape that `ihom x` and `ihom y`
+  preserve.
 
 The proof of naturality uncurries twice, as Tau Ceti's
 `CategoryTheory.MonoidalClosed.pre_whiskerLeft_app_comp_ihomCurryIso_hom`, the naturality in
@@ -90,6 +94,14 @@ theorem ihom_map_ihom_map_comp_ihomUncurry (x y : C) [Closed x] [Closed y] [Clos
     (ihom y).map ((ihom x).map f) ≫ ihomUncurry x y z' =
       ihomUncurry x y z ≫ (ihom (x ⊗ y)).map f := by
   simpa using (ihomCurryNatIso x y).inv.naturality f
+
+open Limits in
+/-- If `ihom x` and `ihom y` preserve colimits of shape `K`, then so does `ihom (x ⊗ y)`, which is
+isomorphic to `ihom x ⋙ ihom y` by `ihomCurryNatIso`. -/
+instance preservesColimitsOfShape_ihom_tensor {K : Type*} [Category K] (x y : C) [Closed x]
+    [Closed y] [Closed (x ⊗ y)] [PreservesColimitsOfShape K (ihom x)]
+    [PreservesColimitsOfShape K (ihom y)] : PreservesColimitsOfShape K (ihom (x ⊗ y)) :=
+  preservesColimitsOfShape_of_natIso (ihomCurryNatIso x y).symm
 
 end CategoryTheory.MonoidalClosed
 
