@@ -336,8 +336,7 @@ homeomorphism of the glued curve with the fibre both match the nodes. -/
 theorem chartPoint_mem_smoothLocus_iff (x : ThickenedMap Jfam β A) (α : A)
     (z : Σ i, x.curve.X i) :
     x.chartPoint α z ∈ α.val.chart.family.smoothLocus ↔ z ∉ flagPointSet x.curve.data := by
-  rw [← Set.notMem_compl_iff, ← NodalCurveFamily.nodes_def, chartPoint_def,
-    α.val.chart.fibreHomeomorph_mem_nodes_iff, ← Set.mem_preimage, preimage_nodeSet,
+  rw [chartPoint_def, α.val.chart.fibreHomeomorph_mk_mem_smoothLocus_iff,
     AuxiliaryIso.apply_mem_flagPointSet_iff]
 
 /-- An isomorphism `e` of the marked curves of thickened maps `x` and `y` with `y.u ∘ e = x.u`

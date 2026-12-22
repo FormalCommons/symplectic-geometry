@@ -211,8 +211,7 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMa
   obtain ⟨ψ, p₀, Z, v, m, hψ, hp₀C, hp₀, hZ, hcard, hconc, hbdd, hv, hvper, hconv, hpt, hdconv,
       hvfl, hdens, hvint, hδm, hm, hmE⟩ :=
     h (p := r) (u := fun k w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) (E₀ := E₀) hrC
-      (fun k ↦ (x k).contMDiff_cylinderMap (i k) |>.comp
-        ((contDiff_const.add contDiff_fst).prodMk contDiff_snd).contMDiff)
+      (fun k ↦ (x k).contMDiff_cylinderMap_comp_add (i k) (c k))
       (fun k s t ↦ (x k).cylinderMap_add_one (i k) _ _)
       (fun k z ↦ (x k).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i k) (hr' k) z)
       (fun k ↦ by rw [hKt]; exact (hbd k).1)
