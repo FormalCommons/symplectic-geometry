@@ -8,6 +8,7 @@ module
 public import Mathlib.Dynamics.Flow
 public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
 public import Mathlib.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Invertible
 import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import TauCeti.Dynamics.Flow.Variational
@@ -37,7 +38,7 @@ the flow gives `Ψ u = Ψ (u - s) ∘ Ψ s` for every `u`, the family `τ ↦ Ψ
 identity at `τ = 0` and moves along `W`, so the equation at the initial time applies to it, and
 the chain rule carries it to time `s`. The maps `Ψ τ` are differentiable at `Ψ s z` for small `τ`
 since their derivatives there are close to the identity, hence invertible
-(`ContinuousLinearMap.IsInvertible.eventually_nhds`, `differentiableAt_of_isInvertible_fderiv`).
+(`ContinuousAt.eventually_differentiableAt_family_of_isInvertible_fderiv`).
 
 ## Main results
 
@@ -101,9 +102,8 @@ theorem _root_.Flow.hasDerivAt_fderiv_comp_comp_symm_of_mem_maximalAtlas {ϕ : F
   -- For small `τ`, the map `ψ τ` is differentiable at `w`, since `F τ` is close to `F 0 = id`.
   have hsmall : ∀ᶠ τ in 𝓝 (0 : ℝ), DifferentiableAt ℝ (ψ τ) w := by
     have hF00 : F 0 = ContinuousLinearMap.id ℝ E := ϕ.fderiv_comp_zero_comp_symm hw
-    have hinv : (F 0).IsInvertible := hF00 ▸ ContinuousLinearMap.isInvertible_id
-    exact (hF0.continuousAt.eventually hinv.eventually_nhds).mono
-      fun _ h ↦ differentiableAt_of_isInvertible_fderiv h
+    exact hF0.continuousAt.eventually_differentiableAt_family_of_isInvertible_fderiv
+      (hF00 ▸ ContinuousLinearMap.isInvertible_id : (F 0).IsInvertible)
   -- Near `z`, the group law of the flow gives `ψ u = ψ (u - s) ∘ ψ s`.
   have hsrc : ∀ᶠ y in 𝓝 z, ϕ s (q.symm y) ∈ q.source :=
     ((ϕ.continuous_toFun _).continuousAt.comp
