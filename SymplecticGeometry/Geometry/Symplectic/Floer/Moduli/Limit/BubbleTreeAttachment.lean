@@ -9,8 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformDa
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Attachment
 import TauCeti.Analysis.Complex.EquivRealProd
-import TauCeti.Analysis.Normed.Module.Ball.Rescale
-import TauCeti.Topology.Algebra.Module.AddSMul
 
 /-!
 # Attachment of the levels of a bubble tree, for data at converging parameters
@@ -68,9 +66,9 @@ neck bounds of such a tree into attachment (`IsBubbleTreeWith.imp_of_imp`): it a
 with `k = 8` at each level, to every child level whose unit disc keeps the mass up to `η`; the
 unit condition of a child tree is this condition for its top level. Along the tree the composed
 scales tend to `0` and the composed centres to the limit `c₀` of the root
-(`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_add_smul`), so the necks eventually lie in the
-neighbourhood of `c₀` on which the maps are solutions
-(`TauCeti.eventually_ball_add_smul_subset_ball`).
+(`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`), so the necks
+eventually lie in the neighbourhood of `c₀` on which the maps are solutions
+(`TauCeti.eventually_forall_equivRealProdCLM_mem_closedBall`).
 
 ## References
 
@@ -349,36 +347,31 @@ theorem IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNe
   have h8 : ∀ R x : ℝ, R * (8 * x) = 8 * R * x := fun _ _ ↦ by ring
   have h84 : ∀ x : ℝ, 8 * x / 4 = 2 * x := fun _ ↦ by ring
   -- The roots that the induction keeps: eventually positive converging scales, and centres
-  -- whose point at the root tends to `c₀`.
+  -- whose point at the root tends to `c₀`. The root of each child tree has the same properties.
   refine htree.imp_of_imp (fun s ε w₀ ↦ (∀ᶠ n in atTop, 0 < ε n) ∧
       (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧ Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀))
-    ⟨hε, ⟨ε₀, hε₀⟩, hsw⟩ (fun _ _ _ _ _ _ _ _ _ _ hl ⟨hε, ⟨_, hε₀⟩, hsw⟩ z _ ↦ ?_)
-    fun s ε w₀ ε' s' Z v q m' a hlevel ⟨hε, ⟨ε₀, hε₀⟩, hsw⟩ z _ hneck ↦
+    ⟨hε, ⟨ε₀, hε₀⟩, hsw⟩
+    (fun _ _ _ _ _ _ _ _ _ _ hl hP z _ ↦ (hl.tendsto_mul_scale_and_tendsto_add_smul hP).2.2 z)
+    fun s ε w₀ ε' s' Z v q m' a hlevel hP z _ hneck ↦
       isAttachedChild_def.2 fun ε'' s'' Z'' v'' q'' m'' a'' hc hmη ↦ ?_
-  · -- The root of each child tree has the same properties.
-    have hκ := hl.tendsto_mul_scale hε hε₀
-    exact ⟨hκ.eventually self_mem_nhdsWithin, ⟨0, tendsto_nhds_of_tendsto_nhdsWithin hκ⟩,
-      hl.tendsto_add_smul hε₀ hsw z⟩
-  -- The composed scales `κₙ = εₙ ε'ₙ` tend to `0⁺`.
-  have hκ := hlevel.tendsto_mul_scale hε hε₀
-  have hκpos : ∀ᶠ n in atTop, 0 < ε n * ε' n := hκ.eventually self_mem_nhdsWithin
-  have hκ0 := tendsto_nhds_of_tendsto_nhdsWithin hκ
+  -- The composed scales `κₙ = εₙ ε'ₙ` tend to `0⁺`, and the root of the child tree at `z` has
+  -- the same properties as that of the level.
+  obtain ⟨hκ, -, hPc⟩ := hlevel.tendsto_mul_scale_and_tendsto_add_smul hP
   obtain ⟨ρ, hρE, hρ⟩ := ((hneck.annulus hc hmη).and self_mem_nhdsWithin).exists
-  -- The composed centres `σₙ = cₙ + κₙ s''ₙ` of the child tend to `c₀`, so the necks about them
-  -- eventually lie in `Ω`.
-  have hσ := tendsto_add_smul_of_tendsto_add_smul hκ0 (hlevel.tendsto_add_smul hε₀ hsw z)
-    hc.tendsto_center
+  -- The composed centres `σₙ = cₙ + κₙ s''ₙ` of the child tend to `c₀`, so the annuli about them
+  -- of radii at most `2 ρ κₙ` eventually lie in `Ω`.
   have hAΩ : ∀ᶠ n in atTop, ∀ w ∈ {w : ℂ | 8 * (ε n * ε' n * ε'' n) / 4 ≤
       ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
       ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
-        2 * (ρ * (ε n * ε' n))}, equivRealProdCLM w ∈ Ω := by
-    filter_upwards [TauCeti.eventually_ball_add_smul_subset_ball hr hκ0 hσ 0 (3 * ρ), hκpos]
-      with n hn hκn w hw
-    refine hrΩ (hn ?_)
-    rw [smul_zero, add_zero, mem_ball, dist_eq_norm]
-    have : 2 * (ρ * (ε n * ε' n)) < ε n * ε' n * (3 * ρ) := by nlinarith
-    exact ((TauCeti.norm_equivRealProdCLM_sub_le w _).trans hw.2).trans_lt this
-  refine hatt hlevel hc hε hρ (by norm_num : (0 : ℝ) < 8) hp (.of_forall fun _ ↦ hΩ)
+        2 * (ρ * (ε n * ε' n))}, equivRealProdCLM w ∈ Ω :=
+    (TauCeti.eventually_forall_equivRealProdCLM_mem_closedBall
+      (p := fun n ↦ equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n))
+      (by simpa only [ContinuousLinearEquiv.apply_symm_apply] using
+        (hc.tendsto_mul_scale_and_tendsto_add_smul (hPc z)).2.1)
+      (by simpa using ((tendsto_nhds_of_tendsto_nhdsWithin hκ).const_mul ρ).const_mul 2)
+      (half_pos hr)).mono fun _ hn w hw ↦
+      hrΩ (closedBall_subset_ball (half_lt_self hr) (hn w hw.2))
+  refine hatt hlevel hc hP.1 hρ (by norm_num : (0 : ℝ) < 8) hp (.of_forall fun _ ↦ hΩ)
     (.of_forall fun _ ↦ hΩD) hu hfl hAΩ ?_ (fun η' hη' ↦ ?_) (hneck.outer hc)
   · filter_upwards [hρE] with n hn
     simp only [h84]
