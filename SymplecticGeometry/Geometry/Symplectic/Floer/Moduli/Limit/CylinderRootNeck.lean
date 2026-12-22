@@ -7,7 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Basic
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Energy
 import SymplecticGeometry.MeasureTheory.Integral.ConcentrationAnnulus
+import TauCeti.Analysis.Complex.EquivRealProd
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
 import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
@@ -26,7 +28,9 @@ as the outer one: for annuli of `ℂ` about `s'ₖ`, read through `Complex.equiv
 energy of `uₖ` is small on the outer collars `r / 2 ≤ |w - s'ₖ| ≤ 3 r / 2` for small `r`, less
 than a threshold `δ` on the annulus `2 ε'ₖ ≤ |w - s'ₖ| ≤ 2 ρ` for small `ρ` when the mass `m z`
 exceeds the energy of the unit disc of the level by less than `δ`, and small on the inner
-collars `R ε'ₖ / 2 ≤ |w - s'ₖ| ≤ 3 R ε'ₖ / 2` for large `R`.
+collars `R ε'ₖ / 2 ≤ |w - s'ₖ| ≤ 3 R ε'ₖ / 2` for large `R`. From these three bounds it follows,
+below a threshold `δ₀` fixed in advance, that the energy of the necks `R ε'ₖ ≤ |w - s'ₖ| ≤ r`
+tends to `0` for large `R` and then small `r`.
 
 ## Main results
 
@@ -41,7 +45,13 @@ In the namespace `SymplecticGeometry.Floer.Trajectory`:
   the trees of
   `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylinderMap`, along the
   same subsequence, together with these three bounds at every level of the rescalings at centres
-  `0` and scales `1` at each point of `Z`, such as the root level of the tree there.
+  `0` and scales `1` at each point of `Z`, such as the root level of the tree there;
+* `exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_cylinderMap`: there is
+  `δ₀ > 0` such that, along any subsequence and for any level at `z ∈ Z` of these rescalings
+  whose unit disc keeps the mass `m z` up to a gap `η < δ ≤ δ₀`, the necks between the limit and
+  the level carry vanishing energy. This is the hypothesis `hneck₀` of
+  `TauCeti.SmoothTwoForm.IsBubbleTree.exists_eq_sum_integral_of_tendsto` at the centres `0` and
+  the scales `1`.
 
 ## Proof
 
@@ -66,6 +76,18 @@ gives the convergence of the densities, since the centres of the level converge 
 scales tend to `0`. Tau Ceti's subsequence principle
 `TauCeti.tendstoLocallyUniformlyOn_of_forall_exists_subseq` then gives it along the whole
 subsequence.
+
+The vanishing of the neck energy is the library's
+`IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_floer_nested_parametric`
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Energy.lean`) about the
+centres `s'ₖ`, with the outer scales `1` and the ratios `ε'ₖ`, fed with the three bounds above. Its
+data are `σ.cylinderJ φ`, `0` and `σ.cylinderKt φ` at the parameters `rₖ`, uniform over `C × D`
+for a closed ball `D` about `0` whose interior holds `Z`
+(`Floer.JHSimplex.exists_isUniformFloerData_cylinderJ_cylinderKt`), with the open ball for the
+domains. These choices, and the argument that the annuli eventually lie in that ball, follow the
+proof of the library's
+`exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_tendsto_cylinderMap`
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/CylinderBubbleTree/Attachment.lean`).
 
 ## References
 
@@ -313,6 +335,101 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_and_a
     eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap he.continuous he_inj hZ hvper
       hvint hm hχ hz hc
   exact ⟨houter, fun hmη ↦ hannulus hmη hηδ, hinner⟩
+
+/-- **No energy is lost in the neck between the limit and a root level, for shifted cylinders.**
+Let `e : M → F` be `C¹` and injective, and let the trajectories `x_k`, the map `v`, the finite set
+`Z` and the masses `m` be as in `eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap`.
+Write `u_k (s, t) = x_k.cylinderMap i_k (c_k + s, t)`. There is `δ₀ > 0` with the following
+property. Let `χ` be a subsequence, `z ∈ Z`, and let a level of the rescalings
+`w ↦ u_{χ k}(0 + 1 • w)` at `z` have scales `ε'ₖ`, centres `s'ₖ` and unit-disc energy `a`, for the
+energies of the data `0`, `K_{χ k} dt` and a structure `J₀`. If `m z ≤ a + η` for some `η < δ`
+with `δ ≤ δ₀`, then for every `η' > 0`, for large `R` and then small `r > 0`, the necks
+`R ε'ₖ ≤ |w - s'ₖ| ≤ r` of `ℂ`, read through `Complex.equivRealProdCLM`, eventually carry energy
+less than `η'`.
+
+This is the hypothesis `hneck₀` of
+`TauCeti.SmoothTwoForm.IsBubbleTree.exists_eq_sum_integral_of_tendsto` at the centres `0` and the
+scales `1`, with `0 + 1 • s'ₖ`, `1 * ε'ₖ` and `r * 1` simplified. None of the soft-rescaling
+hypotheses of Tau Ceti's neck theorem
+`IsNondegenerate.exists_pos_forall_eventually_setIntegral_annulus_lt_of_floer_nested`
+is taken: the bounds on the collars and on the annulus come from
+`eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap`, the Floer equation and the
+regularity of the `u_k` from the trajectories, and the annuli lie in a fixed ball about `0` that
+holds `Z` once the centres `s'ₖ` are close to `z`. The threshold `δ₀` does not depend on `J₀`, the
+subsequence or the level. -/
+theorem exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_cylinderMap
+    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
+    {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : (k : ℕ) → Trajectory σ p (q k)}
+    {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}
+    {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
+    (hZ : (Z : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1) (hvper : ∀ s t, v (s, t + 1) = v (s, t))
+    (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v)
+      (univ ×ˢ Ico 0 1))
+    (hm : ∀ z ∈ Z, ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
+        ω.floerEnergyDensity (fun _ _ ↦ 0)
+          (fun w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2))
+          (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) y) atTop
+      (𝓝 (m z + ∫ y in ball z ε \ {z},
+        ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y))) :
+    ∃ δ₀ > 0, ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ Z →
+      ∀ ⦃J₀ : SmoothAlmostComplexStructure I M⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
+        ⦃Z' : Finset (ℝ × ℝ)⦄ ⦃v' : ℝ × ℝ → M⦄ ⦃q' : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
+      SmoothTwoForm.IsBubbleLevel ω (fun _ _ _ ↦ 0)
+        (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
+        J₀ e (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)) (fun _ ↦ 0)
+        (fun _ ↦ 1) z ε' s' Z' v' q' m' a →
+      ∀ ⦃η δ : ℝ⦄, m z ≤ a + η → η < δ → δ ≤ δ₀ →
+      ∀ η' > 0, ∀ᶠ R in atTop, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ k in atTop,
+        ∫ w in {w : ℂ | R * ε' k ≤ ‖w - equivRealProdCLM.symm (s' k)‖ ∧
+            ‖w - equivRealProdCLM.symm (s' k)‖ ≤ r},
+          ω.floerEnergyDensity (fun _ _ ↦ 0)
+            (fun w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
+            (fun w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
+            (equivRealProdCLM w) < η' := by
+  -- A parametrization of the simplex, parameters of the shifted cylinders in a compact set `C`,
+  -- and data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
+  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
+  replace hφ : ContDiffOn ℝ 2 (fun r ↦ (φ r : Fin n → ℝ)) U := hφ.of_le (by simp)
+  choose r hrC hr' hKt using fun k ↦ (x k).exists_mem_cylinderKt_eq hφC (i k) (c k)
+  obtain ⟨S, hS⟩ := Z.finite_toSet.isBounded.subset_ball (0 : ℝ × ℝ)
+  obtain ⟨c', B, hFU⟩ := σ.exists_isUniformFloerData_cylinderJ_cylinderKt hU hφ he
+  have hF := hFU.mono hCU (subset_univ (closedBall (0 : ℝ × ℝ) S))
+  obtain ⟨δ₀, hδ₀, hneck⟩ :=
+    σ.isNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_floer_nested_parametric
+      (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
+  refine ⟨δ₀, hδ₀, fun χ hχ z hz J₀ ε' s' Z' v' q' m' a hc η δ hmη hηδ hδ η' hη' ↦ ?_⟩
+  obtain ⟨hout, hann, hin⟩ :=
+    eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap he.continuous he_inj hZ hvper
+      hvint hm hχ hz hc
+  -- For `ρ < R₀ / 3`, the annuli `|w - s'ₖ| ≤ 2 ρ` eventually lie in the ball `ball 0 S`.
+  obtain ⟨R₀, hR₀, hR₀S⟩ := Metric.isOpen_iff.1 isOpen_ball z (hS hz)
+  have hsub : ∀ᶠ ρ in 𝓝[>] (0 : ℝ), ∀ᶠ k in atTop,
+      ∀ w ∈ {w : ℂ | 2 * (1 * ε' k) ≤ ‖w - equivRealProdCLM.symm (s' k)‖ ∧
+        ‖w - equivRealProdCLM.symm (s' k)‖ ≤ 2 * (ρ * 1)},
+        equivRealProdCLM w ∈ ball (0 : ℝ × ℝ) S := by
+    filter_upwards [Ioo_mem_nhdsGT (div_pos hR₀ three_pos)] with ρ hρ
+    filter_upwards [hc.tendsto_center (ball_mem_nhds z (div_pos hR₀ three_pos))] with k hk w hw
+    refine hR₀S ?_
+    rw [mem_preimage, mem_ball] at hk
+    rw [mem_ball]
+    have h1 := (norm_equivRealProdCLM_sub_le w (s' k)).trans hw.2
+    rw [← dist_eq_norm] at h1
+    linarith [dist_triangle (equivRealProdCLM w) (s' k) z, hρ.2]
+  have h := hneck (p := r ∘ χ)
+    (u := fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
+    (Ω := fun _ ↦ ball 0 S) (σ := s') (κ := fun _ ↦ 1) (ε'' := ε') hc.tendsto_scale
+    (.of_forall fun _ ↦ one_pos) hδ (.of_forall fun k ↦ hrC (χ k))
+    (.of_forall fun _ ↦ isOpen_ball) (.of_forall fun _ ↦ ball_subset_closedBall)
+    (.of_forall fun k ↦
+      (((x (χ k)).contMDiff_cylinderMap_comp_add (i (χ k)) (c (χ k))).of_le (by simp)).contMDiffOn)
+    (.of_forall fun k y _ ↦
+      (x (χ k)).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i (χ k)) (hr' (χ k)) y)
+    ?_ hsub ?_ ?_ η' hη'
+  · simpa only [comp_apply, hKt, one_mul, mul_one] using h
+  · simpa only [comp_apply, hKt, mul_one] using hout
+  · filter_upwards [hann hmη hηδ] with ρ hρ
+    simpa only [comp_apply, hKt, one_mul, mul_one] using hρ
+  · simpa only [comp_apply, hKt, one_mul] using hin
 
 end SymplecticGeometry.Floer.Trajectory
 
