@@ -15,11 +15,12 @@ import TauCeti.Topology.MetricSpace.Annulus
 
 This file is a part of Tau Ceti's file
 `TauCeti/Geometry/Symplectic/Floer/Compactness/Annulus/Chart.lean`, as of the commit
-`9417c6f053b8` of Tau Ceti, from which it was copied. It contains five steps of the proof of
+`9417c6f053b8` of Tau Ceti, from which it was copied. It contains six steps of the proofs of
 Tau Ceti's collar control in a chart,
 `IsNondegenerate.exists_pos_exists_pos_exists_forall_setIntegral_annulus_le_inChartAt` in the
-namespace `TauCeti.SmoothTwoForm`, and not that theorem itself, which the library takes from Tau
-Ceti:
+namespace `TauCeti.SmoothTwoForm`, and of its small image of a neck in a chart,
+`IsNondegenerate.exists_pos_forall_exists_pos_forall_norm_sub_lt_annulus_inChartAt` in the same
+namespace, and not those theorems themselves, which the library takes from Tau Ceti:
 
 * `TauCeti.SmoothTwoForm.mul_add_lt_of_lt_div` and `TauCeti.SmoothTwoForm.le_mul_add_add_of_le`:
   the arithmetic of the thresholds and of the final bound;
@@ -28,7 +29,9 @@ Ceti:
 * `TauCeti.SmoothTwoForm.sq_norm_le_and_le_sq_norm`: the pointwise comparison of the energy
   density with the coordinate density through a linear equivalence;
 * `TauCeti.SmoothTwoForm.setIntegral_le_mul_add_setIntegral_annulus`: the comparison of the two
-  energies over the parts of an annulus.
+  energies over the parts of an annulus;
+* `TauCeti.SmoothTwoForm.norm_sub_lt_of_norm_sub_lt`: distances read back through a linear
+  equivalence.
 
 They are stated under their Tau Ceti names and namespace, with Tau Ceti's statements, proofs and
 docstrings. There are two changes. They are public, where Tau Ceti's are `private`, since
@@ -216,6 +219,20 @@ theorem setIntegral_le_mul_add_setIntegral_annulus {V : Type*} [NormedAddCommGro
       fun w hw ↦ h₁ w (hsub hw),
     setIntegral_le_mul_measureReal_add_setIntegral_of_le hK.isClosed.measurableSet
       hK.measure_lt_top.ne hA₂ hA₂ hρint hvint (fun _ _ ↦ sq_nonneg _) fun w hw ↦ h₂ w (hsub hw)⟩
+
+omit [FiniteDimensional ℝ E] in
+/-- Points whose images under a linear equivalence `T` are within `ε / (‖T⁻¹‖ + 1)` of each other
+are within `ε` of each other. -/
+theorem norm_sub_lt_of_norm_sub_lt {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (T : E ≃L[ℝ] V) {x y : E} {ε : ℝ} (hε : 0 < ε)
+    (h : ‖T x - T y‖ < ε / (‖(T.symm : V →L[ℝ] E)‖ + 1)) : ‖x - y‖ < ε := by
+  set nS := ‖(T.symm : V →L[ℝ] E)‖
+  have hxy : ‖x - y‖ ≤ nS * ‖T x - T y‖ := by
+    simpa using (T.symm : V →L[ℝ] E).le_opNorm (T x - T y)
+  calc ‖x - y‖ ≤ nS * (ε / (nS + 1)) := hxy.trans (by gcongr)
+    _ < ε := by
+      rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
+      nlinarith [norm_nonneg (T.symm : V →L[ℝ] E)]
 
 end TauCeti.SmoothTwoForm
 

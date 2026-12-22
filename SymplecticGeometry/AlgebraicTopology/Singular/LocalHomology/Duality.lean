@@ -83,9 +83,6 @@ or `i^* 𝔬`) on `X` itself.
 * `SymplecticGeometry.isZero_compactCoverCechCohomology_onePointOrientationRelBoundarySheaf` and
   `SymplecticGeometry.isZero_cechCohomology_onePointOrientationRelBoundarySheaf`: the Čech
   cohomology of `ι_! i^* 𝔬_(M rel ∂)` on `OnePoint X` vanishes in degrees above `n + 1`.
-* `SymplecticGeometry.isZero_localHomology_of_isClosed_of_lt`: for a closed subset `X` of a
-  Hausdorff `n`-manifold `M` without boundary, the local homology `Hₘ(M, M ∖ X)` vanishes for
-  `m > n`.
 
 ## References
 
@@ -409,24 +406,6 @@ section Boundaryless
 omit [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
 
 variable [ChartedSpace E M]
-
-/-- **Local homology along a closed subset of a manifold without boundary vanishes above the
-dimension.** For a closed subset `X` of a Hausdorff space `M` charted on a real normed space `E`
-of finite dimension `n`, coefficients in a module `S` and `m > n`, the local homology
-`Hₘ(M, M ∖ X; S)` vanishes. It is the cohomology in the negative degree `n - m` of the global
-sections of the local chains along `X` on `OnePoint X`
-(`localChainKPresheafOnePointPreimageHomologyIso`), which are pure
-(`TauCeti.isPure_localChainKPresheaf_onePointPreimage`) and so exact in negative degrees
-(`TopCat.KPresheaf.IsPure.exactAt_of_neg`). This is the analogue without boundary of
-`isZero_localHomology_of_isClosed_euclideanHalfSpace`, with the same proof. -/
-theorem isZero_localHomology_of_isClosed_of_lt {Λ : Type w} [Ring Λ] (S : ModuleCat.{w} Λ)
-    (hn : Module.finrank ℝ E = n) (hX : IsClosed X) {m : ℕ} (hm : n < m) :
-    IsZero (TauCeti.localHomology S X m) :=
-  have := ChartedSpace.locallyCompactSpace E M
-  have := hX.weaklyLocallyCompactSpace
-  ((TauCeti.isPure_localChainKPresheaf_onePointPreimage S hX hn).exactAt_of_neg ⊤
-    (i := n - m) (by omega)).isZero_homology.of_iso
-      (localChainKPresheafOnePointPreimageHomologyIso S n m rfl).symm
 
 /-- **Poincaré–Lefschetz duality for a closed subset of a manifold without boundary.** For a
 closed subset `X` of a Hausdorff space `M` charted on a real normed space `E` of finite dimension

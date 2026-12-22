@@ -13,8 +13,8 @@ fibre sum on pp. 318–319, Exercise 7.2.6, Theorem 7.2.8), and Gompf
 All names below are in the namespace `SymplecticGeometry` unless they are
 written with another one. Paths of new files are under `SymplecticGeometry/`;
 Tau Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`. Merged
-declarations named below were checked against the library and Tau Ceti
-`0651fdbae946`. Names given for other parts that are not yet built are those
+declarations named below were checked, when they were added here, against
+the library and Tau Ceti of that time: at first Tau Ceti `0651fdbae946`. Names given for other parts that are not yet built are those
 of `DESIGN.md`; the issue that uses one checks it against that part's
 design file once it exists.
 
