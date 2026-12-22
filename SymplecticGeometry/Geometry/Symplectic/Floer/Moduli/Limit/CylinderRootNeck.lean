@@ -6,10 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Basic
+import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Energy
 import SymplecticGeometry.MeasureTheory.Integral.ConcentrationAnnulus
-import TauCeti.Analysis.Complex.EquivRealProd
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
 import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
@@ -84,8 +84,10 @@ centres `s'ₖ`, with the outer scales `1` and the ratios `ε'ₖ`, fed with the
 data are `σ.cylinderJ φ`, `0` and `σ.cylinderKt φ` at the parameters `rₖ`, uniform over `C × D`
 for a closed ball `D` about `0` whose interior holds `Z`
 (`Floer.JHSimplex.exists_isUniformFloerData_cylinderJ_cylinderKt`), with the open ball for the
-domains. These choices, and the argument that the annuli eventually lie in that ball, follow the
-proof of the library's
+domains; the annuli eventually lie in that ball by the library's
+`Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem`
+(`SymplecticGeometry/Analysis/Complex/EquivRealProd.lean`). These choices follow the proof of the
+library's
 `exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_tendsto_cylinderMap`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/CylinderBubbleTree/Attachment.lean`).
 
@@ -401,20 +403,16 @@ theorem exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_cylind
   obtain ⟨hout, hann, hin⟩ :=
     eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap he.continuous he_inj hZ hvper
       hvint hm hχ hz hc
-  -- For `ρ < R₀ / 3`, the annuli `|w - s'ₖ| ≤ 2 ρ` eventually lie in the ball `ball 0 S`.
-  obtain ⟨R₀, hR₀, hR₀S⟩ := Metric.isOpen_iff.1 isOpen_ball z (hS hz)
+  -- For small `ρ`, the annuli `|w - s'ₖ| ≤ 2 ρ` eventually lie in the ball `ball 0 S`.
   have hsub : ∀ᶠ ρ in 𝓝[>] (0 : ℝ), ∀ᶠ k in atTop,
       ∀ w ∈ {w : ℂ | 2 * (1 * ε' k) ≤ ‖w - equivRealProdCLM.symm (s' k)‖ ∧
         ‖w - equivRealProdCLM.symm (s' k)‖ ≤ 2 * (ρ * 1)},
         equivRealProdCLM w ∈ ball (0 : ℝ × ℝ) S := by
-    filter_upwards [Ioo_mem_nhdsGT (div_pos hR₀ three_pos)] with ρ hρ
-    filter_upwards [hc.tendsto_center (ball_mem_nhds z (div_pos hR₀ three_pos))] with k hk w hw
-    refine hR₀S ?_
-    rw [mem_preimage, mem_ball] at hk
-    rw [mem_ball]
-    have h1 := (norm_equivRealProdCLM_sub_le w (s' k)).trans hw.2
-    rw [← dist_eq_norm] at h1
-    linarith [dist_triangle (equivRealProdCLM w) (s' k) z, hρ.2]
+    filter_upwards [eventually_nhdsGT_zero_mul_left two_pos
+      (Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem hc.tendsto_center
+        (isOpen_ball.mem_nhds (hS hz)))] with ρ hρ
+    filter_upwards [hρ] with k hk w hw
+    exact hk w (by simpa only [mul_one] using hw.2)
   have h := hneck (p := r ∘ χ)
     (u := fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
     (Ω := fun _ ↦ ball 0 S) (σ := s') (κ := fun _ ↦ 1) (ε'' := ε') hc.tendsto_scale
