@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Geometry.Manifold.ContMDiff.Constructions
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Pi
@@ -66,7 +67,10 @@ groupoid has the inverse isomorphism of nodal curves
 real derivative at `e z` undoes that of the arrow at `z`
 (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.realMFDeriv_inv_comp_realMFDeriv`). The
 normalization of a curve is nonempty when its glued curve is
-(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.nonempty_sigma`).
+(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.nonempty_sigma`). When the components are connected,
+an arrow carries the special points of each component onto those of its image
+(`TauCeti.NodalGluing.AuxiliaryIso.image_specialPoints`), so the two components have the same
+number of special points (`TauCeti.NodalGluing.AuxiliaryIso.encard_specialPoints_vertexEquiv`).
 -/
 
 public section
@@ -97,6 +101,50 @@ point of the target if and only if `x` is a flag point of the source. This is
 theorem apply_mem_flagPointSet_iff (e : AuxiliaryIso I n m m') (x : Σ i, X i) :
     e x ∈ flagPointSet d' ↔ x ∈ flagPointSet d := by
   rw [← coe_toIso, Iso.apply_mem_flagPointSet_iff]
+
+end AuxiliaryIso
+
+/-! ### Special points of a component under an arrow -/
+
+namespace AuxiliaryIso
+
+variable [∀ i, ConnectedSpace (X i)] [∀ i, ConnectedSpace (X' i)] {N R : Type*}
+  {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)}
+
+-- High priority, as for `apply_mem_flagPointSet_iff`: `simp` removes the arrow before
+-- `Marking.mem_specialPoints_iff` unfolds the membership.
+/-- **An arrow keeps the special points of each component.** A point of the component `i` is a
+special point, a flag point or a mark, exactly when its image on the component
+`e.toIso.vertexEquiv i` is. -/
+@[simp high]
+theorem componentDiffeomorph_mem_specialPoints_iff (e : AuxiliaryIso I n m m') (i : ι) {z : X i} :
+    e.toIso.componentDiffeomorph i z ∈ m'.specialPoints (e.toIso.vertexEquiv i) ↔
+      z ∈ m.specialPoints i := by
+  simp only [Marking.mem_specialPoints_iff, Iso.mk_componentDiffeomorph_apply,
+    Iso.apply_mem_flagPointSet_iff]
+  refine or_congr_right ⟨fun ⟨l, hl⟩ ↦ ⟨Sum.map id e.perm.symm l, EquivLike.injective e ?_⟩,
+    fun ⟨l, hl⟩ ↦ ⟨Sum.map id e.perm l, ?_⟩⟩
+  · rw [apply_point, Sum.map_map, ← coe_toIso, ← hl]
+    congr 1
+    cases l <;> simp
+  · rw [← hl, coe_toIso, apply_point]
+
+/-- **An arrow carries the special points of each component onto those of its image**: the
+diffeomorphism of the component `i` onto the component `e.toIso.vertexEquiv i` maps the special
+points of the one onto the special points of the other. -/
+theorem image_specialPoints (e : AuxiliaryIso I n m m') (i : ι) :
+    e.toIso.componentDiffeomorph i '' m.specialPoints i =
+      m'.specialPoints (e.toIso.vertexEquiv i) := by
+  ext y
+  obtain ⟨z, rfl⟩ := (e.toIso.componentDiffeomorph i).surjective y
+  simp
+
+/-- **An arrow keeps the number of special points of each component**: the component
+`e.toIso.vertexEquiv i` has as many special points as the component `i`. -/
+theorem encard_specialPoints_vertexEquiv (e : AuxiliaryIso I n m m') (i : ι) :
+    (m'.specialPoints (e.toIso.vertexEquiv i)).encard = (m.specialPoints i).encard := by
+  rw [← image_specialPoints]
+  exact (e.toIso.componentDiffeomorph i).injective.encard_image _
 
 end AuxiliaryIso
 
