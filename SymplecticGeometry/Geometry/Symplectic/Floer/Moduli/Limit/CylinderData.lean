@@ -342,8 +342,6 @@ theorem continuousOn_hamiltonianVectorFieldInChartAt_uncurry_rescaledKt (σ : JH
     ContinuousOn (ω.hamiltonianVectorFieldInChartAt α (uncurry σ.rescaledKt))
       (univ ×ˢ (extChartAt I α).target) := by
   classical
-  have : Nonempty (orderPolytope (Fin n)) :=
-    interior_orderPolytope_nonempty.mono interior_subset |>.to_subtype
   -- The simplex as a parameter space over itself, through any map that is the identity on it.
   set φ : (Fin n → ℝ) → orderPolytope (Fin n) :=
     fun b ↦ if h : b ∈ orderPolytope (Fin n) then ⟨b, h⟩ else Classical.arbitrary _ with hφ_def
