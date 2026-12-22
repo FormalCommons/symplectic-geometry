@@ -233,6 +233,12 @@ theorem contMDiff_cylinderMap (i : Fin (x.domain.length + 1)) :
   rw [cylinderMap_def]
   exact x.contMDiff_cylinder i
 
+/-- The map of a cylinder shifted by `c` in `s`, `(s, t) ↦ u_i(c + s, t)`, is smooth. -/
+theorem contMDiff_cylinderMap_comp_add (i : Fin (x.domain.length + 1)) (c : ℝ) :
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) fun w : ℝ × ℝ ↦ x.cylinderMap i (c + w.1, w.2) :=
+  (x.contMDiff_cylinderMap i).comp
+    ((contDiff_const.add contDiff_fst).prodMk contDiff_snd).contMDiff
+
 /-- The map of a cylinder is differentiable at every point. -/
 theorem mdifferentiableAt_cylinderMap (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     MDifferentiableAt 𝓘(ℝ, ℝ × ℝ) I (x.cylinderMap i) z :=
