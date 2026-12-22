@@ -412,15 +412,15 @@ theorem exists_forall_ge_lipschitzOnWith_read_image_exits_comp_negGradientFlow
         ∀ τ ∈ Icc 0 τ₃, ∀ p ∈ Q, ∀ v ∈ closedBall z ε,
         ∃ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) (min δ₁ δ₁''),
           ∃ u ∈ closedBall (0 : B'.unstable) (min δ₂ ρ''), ν τ p s u = v) := by
-  obtain ⟨K, T₀, hK⟩ := exists_forall_ge_exists_isCompl_nnnorm_le_comp_negGradientFlow g hMS hf
+  obtain ⟨K, T₂, hK⟩ := exists_forall_ge_exists_isCompl_nnnorm_le_comp_negGradientFlow g hMS hf
     hc hc' hnd' hind hind' B B' hρ' hρq hU hρq' hS' hzρ hz
   set eS := (B'.stableEquivRange.symm : LinearMap.range (B'.P : E →ₗ[ℝ] E) →L[ℝ] B'.stable)
   set eU := (B'.unstableEquivKer : B'.unstable →L[ℝ] LinearMap.ker (B'.P : E →ₗ[ℝ] E))
-  refine ⟨‖eS‖₊ * K * ‖eU‖₊ + 1, T₀, ?_, fun T hT₀ ↦ ?_⟩
+  refine ⟨‖eS‖₊ * K * ‖eU‖₊ + 1, T₂, ?_, fun T hT₂ ↦ ?_⟩
   · -- The orbit tends to `c'`, which `B'.q` reads as `0`.
     rw [← B'.apply_self]
     exact ((B'.q.continuousAt B'.mem_source).tendsto).comp hz
-  obtain ⟨hsrc, hlt, hmem, C, hC, σ', hσ', hσK⟩ := hK T hT₀
+  obtain ⟨hsrc, hlt, hmem, C, hC, σ', hσ', hσK⟩ := hK T hT₂
   refine ⟨hsrc, hlt, hmem, fun {z'} hz' hPz' hT Ψ hΨ V hV ↦ ?_⟩
   subst hV
   obtain ⟨σ, hσ, H⟩ :=
