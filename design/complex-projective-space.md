@@ -535,9 +535,8 @@ Manifolds*, 2nd ed., Chapters 15–16, as Tau Ceti's `UnitSphere.lean` cites.
   $\zeta\mapsto(\check\zeta,\sqrt{1-\lVert\zeta\rVert^2})$ of the sphere,
   whose last coordinate is real, so it pulls `sphereStdForm` back to
   `stdForm`.
-- `eval₂_fubiniStudyForm_eq_stdForm_mvfderiv_darbouxChart`: for `x` in the
-  source and tangent vectors `v w`,
-  `(fubiniStudyForm n).eval₂ x v w = stdForm _ (mvfderiv _ ψ x v) (mvfderiv _ ψ x w)`
+- `isConstPullbackOn_fubiniStudyDarbouxChart`:
+  `(fubiniStudyForm n).IsConstPullbackOn (stdForm (Fin n)) ψ ψ.source`
   (part 5).
 - `exists_darbouxChart_compl_hyperplane (ℓ : Module.Dual ℂ (Fin (n + 1) → ℂ))
   (hℓ : ℓ ≠ 0)`: a chart of the same kind with source

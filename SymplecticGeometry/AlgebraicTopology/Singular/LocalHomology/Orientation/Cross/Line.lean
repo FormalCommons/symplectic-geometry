@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
 public import SymplecticGeometry.Data.Set.Prod
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import SymplecticGeometry.Topology.Category.TopPair
+public import SymplecticGeometry.Topology.ContinuousMap.Basic
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Cross
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.DualLine
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
@@ -401,12 +402,11 @@ a subspace `U` of `Y` and a point `y ∈ U`, the maps of local homology induced 
 `TauCeti.isIso_localHomologyMap_singleton_of_isEmbedding`). -/
 theorem localHomologyMap_subtypeVal_comp_orientationLineCross (U : Set Y) (y : U) (a : ℕ) :
     (localHomologyMap (ModuleCat.of k k) ((ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal U))
-        (Set.preimage_prodMap_singleton_subset (x := (0 : F)) (fun _ h ↦ h)
-          (y := y) (y' := (y : Y)) fun _ h ↦ Subtype.ext (Set.mem_singleton_iff.1 h))
+        (ContinuousMap.preimage_id_prodMap_subtypeVal_singleton_subset U 0 y)
         (finrank ℝ F + a)).hom ∘ₗ orientationLineCross k F y a =
       orientationLineCross k F (y : Y) a ∘ₗ
-        (localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal U) (S := {y})
-          (T := {(y : Y)}) (fun _ h ↦ Subtype.ext (Set.mem_singleton_iff.1 h)) a).hom.lTensor _ :=
+        (localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal U)
+          (ContinuousMap.preimage_subtypeVal_singleton U y).subset a).hom.lTensor _ :=
   localHomologyMap_comp_orientationLineCross k F _ _ a
 
 end SymplecticGeometry

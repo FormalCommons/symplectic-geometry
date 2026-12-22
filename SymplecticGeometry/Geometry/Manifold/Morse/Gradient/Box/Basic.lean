@@ -9,13 +9,14 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
+import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Analysis.Calculus.ProjectionGraph
 import SymplecticGeometry.LinearAlgebra.Prod
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Dynamics.Flow.Reverse
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
-import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 
 /-!
 # A chart at a critical point straightening the local stable and unstable sets
@@ -65,6 +66,16 @@ The construction has two steps.
   (`NegGradientBoxChart.isCompl_stable_unstable`); and `NegGradientBoxChart.read`, the point
   of `M` that the chart reads as a pair `(x, y)` of `B.stable × B.unstable`, the image of `x + y`
   (`NegGradientBoxChart.addL`) under the inverse of the chart.
+* `SymplecticGeometry.NegGradientBoxChart.stableEquivRange` and
+  `SymplecticGeometry.NegGradientBoxChart.unstableEquivKer`: the stable and unstable subspaces
+  at `c` identified with the range and the kernel of `P` in the model space; through them,
+  `B.addL` adds the images in the range and the kernel of `P`
+  (`NegGradientBoxChart.addL_apply_eq_add`), so a point read in `B.stable × B.unstable` or in
+  `range P × ker P` is the same point of `M` (`NegGradientBoxChart.read_eq_symm_add`).
+* `SymplecticGeometry.NegGradientBoxChart.readStable`: the stable coordinate of a point of `M`,
+  `P (B.q x)` read back in `B.stable`; it recovers the stable part of a point read by the chart
+  (`NegGradientBoxChart.readStable_read`) and is continuous on the source of the chart
+  (`NegGradientBoxChart.continuousOn_readStable`).
 * `SymplecticGeometry.nonempty_negGradientBoxChart`: a `C³` function has a box chart at each of
   its nondegenerate critical points.
 
@@ -413,6 +424,116 @@ theorem injOn_read {s : Set (B.stable × B.unstable)} (hs : MapsTo B.addL s B.q.
     InjOn B.read s := by
   rw [show B.read = B.q.symm ∘ B.addL from funext B.read_def]
   exact B.q.symm.injOn.comp B.addL_injective.injOn (B.q.symm_source ▸ hs)
+
+/-- The reading `tangentSpaceCastModel` of the stable subspace of a box chart is the range of its
+projection `P`. -/
+theorem map_stable : B.stable.map (tangentSpaceCastModel 𝓘(ℝ, E) c : _ →ₗ[ℝ] E) =
+    LinearMap.range (B.P : E →ₗ[ℝ] E) := by
+  ext v
+  simp [Submodule.mem_map_equiv, mem_stable_iff]
+
+/-- The reading `tangentSpaceCastModel` of the unstable subspace of a box chart is the kernel of
+its projection `P`. -/
+theorem map_unstable : B.unstable.map (tangentSpaceCastModel 𝓘(ℝ, E) c : _ →ₗ[ℝ] E) =
+    LinearMap.ker (B.P : E →ₗ[ℝ] E) := by
+  ext v
+  simp [Submodule.mem_map_equiv, mem_unstable_iff]
+
+/-- The stable subspace of a box chart, in the tangent space at the critical point, is identified
+with the range of the projection `P` in the model space by `tangentSpaceCastModel`. -/
+noncomputable def stableEquivRange :
+    B.stable ≃L[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E) :=
+  (tangentSpaceCastModel 𝓘(ℝ, E) c).ofSubmodules _ _ B.map_stable
+
+/-- The unstable subspace of a box chart, in the tangent space at the critical point, is identified
+with the kernel of the projection `P` in the model space by `tangentSpaceCastModel`. -/
+noncomputable def unstableEquivKer :
+    B.unstable ≃L[ℝ] LinearMap.ker (B.P : E →ₗ[ℝ] E) :=
+  (tangentSpaceCastModel 𝓘(ℝ, E) c).ofSubmodules _ _ B.map_unstable
+
+@[simp]
+theorem coe_stableEquivRange_apply (v : B.stable) :
+    (B.stableEquivRange v : E) = tangentSpaceCastModel 𝓘(ℝ, E) c (v : TangentSpace 𝓘(ℝ, E) c) :=
+  ContinuousLinearEquiv.ofSubmodules_apply _ _ _
+
+@[simp]
+theorem coe_stableEquivRange_symm_apply (v : LinearMap.range (B.P : E →ₗ[ℝ] E)) :
+    (B.stableEquivRange.symm v : TangentSpace 𝓘(ℝ, E) c) =
+      (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (v : E) :=
+  ContinuousLinearEquiv.ofSubmodules_symm_apply _ _ _
+
+@[simp]
+theorem coe_unstableEquivKer_apply (v : B.unstable) :
+    (B.unstableEquivKer v : E) = tangentSpaceCastModel 𝓘(ℝ, E) c (v : TangentSpace 𝓘(ℝ, E) c) :=
+  ContinuousLinearEquiv.ofSubmodules_apply _ _ _
+
+@[simp]
+theorem coe_unstableEquivKer_symm_apply (v : LinearMap.ker (B.P : E →ₗ[ℝ] E)) :
+    (B.unstableEquivKer.symm v : TangentSpace 𝓘(ℝ, E) c) =
+      (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (v : E) :=
+  ContinuousLinearEquiv.ofSubmodules_symm_apply _ _ _
+
+/-- A pair of a stable and an unstable vector at the critical point is read by the chart of a box
+chart as the sum, in the model space, of their images in the range and the kernel of `P`. -/
+theorem addL_apply_eq_add (x : B.stable × B.unstable) :
+    B.addL x = (B.stableEquivRange x.1 : E) + B.unstableEquivKer x.2 := by
+  simp [addL_apply]
+
+/-- The point of `M` that a box chart reads as `x ∈ B.stable × B.unstable` is the image, under the
+inverse of the chart, of the sum in the model space of the images of `x.1` in the range and of
+`x.2` in the kernel of `P`. -/
+theorem read_eq_symm_add (x : B.stable × B.unstable) :
+    B.read x = B.q.symm ((B.stableEquivRange x.1 : E) + B.unstableEquivKer x.2) := by
+  rw [read_def, addL_apply_eq_add]
+
+/-- The stable coordinate of a point `x` of `M` in a box chart: the vector of the stable subspace
+at the critical point whose reading in the model space is the projection `P (B.q x)` of the chart
+value of `x` onto the range of `P`. -/
+noncomputable def readStable (x : M) :
+    B.stable :=
+  B.stableEquivRange.symm ⟨B.P (B.q x), LinearMap.mem_range_self _ _⟩
+
+theorem readStable_def (x : M) :
+    B.readStable x = B.stableEquivRange.symm ⟨B.P (B.q x), LinearMap.mem_range_self _ _⟩ := (rfl)
+
+/-- The stable coordinate of `x` in a box chart, as a vector of the tangent space at the critical
+point, is the projection `P (B.q x)` read in that tangent space. -/
+@[simp]
+theorem coe_readStable (x : M) :
+    (B.readStable x : TangentSpace 𝓘(ℝ, E) c) =
+      (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (B.P (B.q x)) := by
+  rw [readStable_def, coe_stableEquivRange_symm_apply]
+
+/-- The image of the stable coordinate of `x` in the range of `P` is the projection `P (B.q x)` of
+the chart value of `x`. -/
+@[simp]
+theorem stableEquivRange_readStable (x : M) :
+    B.stableEquivRange (B.readStable x) = ⟨B.P (B.q x), LinearMap.mem_range_self _ _⟩ := by
+  rw [readStable_def, ContinuousLinearEquiv.apply_symm_apply]
+
+/-- The projection `P` of a box chart sends the sum `B.addL x` of a stable and an unstable vector
+to the image of the stable vector `x.1` in the range of `P`. -/
+theorem P_addL (x : B.stable × B.unstable) : B.P (B.addL x) = B.stableEquivRange x.1 := by
+  have h1 : B.P (B.stableEquivRange x.1 : E) = B.stableEquivRange x.1 :=
+    (LinearMap.IsIdempotentElem.mem_range_iff
+      (ContinuousLinearMap.IsIdempotentElem.toLinearMap B.isIdempotentElem_P)).1
+      (B.stableEquivRange x.1).property
+  have h2 : B.P (B.unstableEquivKer x.2 : E) = 0 := (B.unstableEquivKer x.2).property
+  rw [addL_apply_eq_add, map_add, h1, h2, add_zero]
+
+/-- **The stable coordinate inverts the reading of a box chart**: the point `B.read y` has stable
+coordinate `y.1`, for every `y` whose sum `B.addL y` lies in the target of the chart `B.q`. -/
+theorem readStable_read
+    {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) : B.readStable (B.read y) = y.1 := by
+  rw [readStable_def, ContinuousLinearEquiv.symm_apply_eq, read_def, B.q.right_inv hy]
+  exact Subtype.ext (B.P_addL y)
+
+/-- The stable coordinate of a box chart is continuous on the source of the chart `B.q`. -/
+theorem continuousOn_readStable :
+    ContinuousOn B.readStable B.q.source :=
+  (B.stableEquivRange.symm.continuous.comp (B.P.continuous.subtype_mk
+    fun _ ↦ LinearMap.mem_range_self _ _)).comp_continuousOn
+    B.q.continuousOn
 
 end NegGradientBoxChart
 

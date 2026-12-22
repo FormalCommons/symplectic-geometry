@@ -1150,10 +1150,12 @@ differentiated in the base.
    `chartImage` under the projection to the base of `α` is the point
    `chartBase`, and the image of a compact set under a continuous map is
    continuous for the Vietoris topology; and
-   `thickened.continuousAt_chartRead_fibreTransport`: `f` above is
+   `thickened.continuousAt_chartRead_fiberTransport`: `f` above is
    continuous at `(c₀, z₀)`, and continuous in `c` at points near it (the
    hypotheses `hf` and `hfp` of the continuation lemma), from the upper
-   and lower halves of the Vietoris topology and the continuity of `σ`,
+   half of the Vietoris topology, the continuity of `σ` and the fact
+   that the `α`-coordinates of `chartImage c` fill the fibre over
+   `chartBase A α c`,
    since `chartImage c₀` is the graph of a continuous function on the
    compact fibre. Also `thickened.eventually_preimage_subset`: for a
    closed `S ⊆ M` and an open `W ⊆ α.val.chart.X` containing the
@@ -1304,10 +1306,10 @@ Pardon's Lemmas 9.2.7–9.2.9. Imports the files of
 - `exists_divisor_stabilizes` (Lemma 9.2.8): a stable map has a divisor
   transverse to it whose preimage stabilizes the domain (for $m=0$ every
   component is constant, hence stable, and the empty divisor does); uses
-  `TauCeti.IsPrestableMap.finite_isotropy_iff` to see that unstable
-  components are not constant, and Tau Ceti's injectivity of $du$ off a
-  discrete set
-  (`TauCeti.setOf_mfderiv_ne_zero_mem_codiscrete_of_isPseudoholomorphic`).
+  `exists_apply_ne_of_not_two_mul_surfaceGenus_sub_two_add_ncard_pos` to
+  see that unstable components are not constant, and the injectivity of
+  $du$ off a finite set of such a component
+  (`finite_setOf_not_injective_mfderiv`).
 - `exists_datum_mem_footprint` (Lemma 9.2.9, the covering axiom): with a
   chart at the stabilized curve, which `DeligneMumfordHypothesis` gives,
   $E_\alpha=E_0\otimes\mathbb R[\Gamma_\alpha]$ from

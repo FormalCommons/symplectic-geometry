@@ -40,7 +40,9 @@ A point of a component that is neither a flag point nor a mark carries a new mar
 `Function.Embedding.some` forgets. More generally, an injective family of points labelled by `R`,
 none of them a flag point or a mark, carries new marks labelled through `Sum.inr`
 (`TauCeti.NodalGluing.Marking.sumElim`), which relabelling along `Function.Embedding.inl`
-forgets (`TauCeti.NodalGluing.Marking.reindex_inl_sumElim`).
+forgets (`TauCeti.NodalGluing.Marking.reindex_inl_sumElim`). In particular a finite set of such
+points, numbered by `Fin r`, becomes a set of new marks
+(`TauCeti.NodalGluing.Marking.exists_reindex_inl_eq_and_range_eq`).
 It also records that a mark is never a flag point
 (`TauCeti.NodalGluing.Marking.point_ne_flagPoint`), which points of the normalization are glued
 to a flag point (`TauCeti.NodalGluing.mk_eq_mk_flagPoint_iff`), that two points form a flag pair
@@ -376,7 +378,20 @@ theorem specialPoints_sumElim (i : ι) :
 
 end SumElim
 
-open Classical in
+/-- **Adding a finite set of points as marks.** Let `S` be a finite set of points of the
+normalization, none of them a flag point or a mark of `m`. Numbering its points by `Fin r` gives a
+marking `m'` labelled by `L ⊕ Fin r` whose marks `inl l` are those of `m` and whose marks `inr k`
+are exactly the points of `S`. On each component `i`, `m'` has as special points those of `m`
+and the points of `S` lying on `i`. -/
+theorem exists_reindex_inl_eq_and_range_eq (m : Marking d L) {S : Set (Σ i, X i)} (hS : S.Finite)
+    (hSm : ∀ x ∈ S, x ∉ flagPointSet d ∧ ∀ l, x ≠ m.point l) :
+    ∃ (r : ℕ) (m' : Marking d (L ⊕ Fin r)), m'.reindex .inl = m ∧
+      range (fun k ↦ m'.point (.inr k)) = S ∧
+        ∀ i, m'.specialPoints i = m.specialPoints i ∪ Sigma.mk i ⁻¹' S := by
+  obtain ⟨r, y, hy, rfl⟩ := hS.fin_param
+  exact ⟨r, m.sumElim y hy fun k ↦ hSm _ ⟨k, rfl⟩, reindex_inl_sumElim .., rfl,
+    fun i ↦ specialPoints_sumElim ..⟩
+
 /-- **Two markings with common marks merge into one.** Let `m` and `m'` be markings labelled by
 `L ⊕ Fin r` and `L ⊕ Fin s` with the same marks of the labels `inl l`. Then there are a marking
 `m''` labelled by `L ⊕ Fin k`, for some `k`, and embeddings `e : Fin r ↪ Fin k` and
@@ -392,51 +407,38 @@ theorem exists_reindex_sumMap_eq_and_eq {r s : ℕ} (m : Marking d (L ⊕ Fin r)
   -- enumerated; a point can carry both, so `k` can be less than `r + s`.
   let g : Fin r ⊕ Fin s → Σ i, X i :=
     Sum.elim (fun i ↦ m.point (.inr i)) fun j ↦ m'.point (.inr j)
-  let eqv := Fintype.equivFin (range g)
-  let idx : Fin r ⊕ Fin s → Fin (Fintype.card (range g)) := fun a ↦ eqv ⟨g a, mem_range_self a⟩
-  let pt : Fin (Fintype.card (range g)) → Σ i, X i := fun t ↦ (eqv.symm t).val
-  have hpt (a) : pt (idx a) = g a := by simp [pt, idx]
-  have hptinj : Function.Injective pt := Subtype.val_injective.comp eqv.symm.injective
-  have hgl (l : L) (a) : m.point (.inl l) ≠ g a := by
+  have hg (a) : g a ∉ flagPointSet d ∧ ∀ l, g a ≠ m.point (.inl l) := by
     rcases a with i | j
-    · exact fun h ↦ Sum.inl_ne_inr (m.point_injective h)
-    · rw [h]
-      exact fun h ↦ Sum.inl_ne_inr (m'.point_injective h)
-  have hgflag (a) : g a ∉ flagPointSet d := by
-    rcases a with i | j
-    · exact m.point_notMem_flagPointSet _
-    · exact m'.point_notMem_flagPointSet _
-  let e : Fin r ↪ Fin (Fintype.card (range g)) :=
-    ⟨idx ∘ Sum.inl, fun i j hij ↦ by
-      have h' := congrArg pt hij
-      simp only [Function.comp_apply, hpt, g, Sum.elim_inl] at h'
-      exact Sum.inr_injective (m.point_injective h')⟩
-  let e' : Fin s ↪ Fin (Fintype.card (range g)) :=
-    ⟨idx ∘ Sum.inr, fun i j hij ↦ by
-      have h' := congrArg pt hij
-      simp only [Function.comp_apply, hpt, g, Sum.elim_inr] at h'
-      exact Sum.inr_injective (m'.point_injective h')⟩
-  let m'' : Marking d (L ⊕ Fin (Fintype.card (range g))) :=
-    (m.reindex .inl).sumElim pt hptinj fun t ↦ by
-      obtain ⟨a, ha⟩ := (eqv.symm t).property
-      refine ⟨by simpa only [pt, ← ha] using hgflag a, fun l hl ↦ hgl l a ?_⟩
-      simpa only [point_reindex, Function.Embedding.inl_apply, pt, ← ha] using hl.symm
-  -- Every new label `t` is `idx a` for some `a`, as the point of `t` is in the range of `g`.
-  have hidx (t) : ∃ a, idx a = t := by
-    obtain ⟨a, ha⟩ := (eqv.symm t).property
-    exact ⟨a, by simp only [idx, ha, Subtype.coe_eta, Equiv.apply_symm_apply]⟩
-  refine ⟨_, e, e', m'', ext fun l ↦ ?_, ext fun l ↦ ?_, fun t ↦ ?_⟩
+    · exact ⟨m.point_notMem_flagPointSet _, fun l h ↦ Sum.inr_ne_inl (m.point_injective h)⟩
+    · exact ⟨m'.point_notMem_flagPointSet _, fun l h' ↦ Sum.inr_ne_inl (m'.point_injective
+        (h'.trans (h l)))⟩
+  obtain ⟨k, m'', hm'', hr, -⟩ := (m.reindex .inl).exists_reindex_inl_eq_and_range_eq
+    (finite_range g) fun _ ⟨a, ha⟩ ↦ ha ▸ by
+      simpa only [point_reindex, Function.Embedding.inl_apply] using hg a
+  -- Each `g a` is the mark of a label `idx a` of `m''`, and every new label of `m''` is one.
+  have hmem (a) : ∃ t, m''.point (.inr t) = g a := by
+    rw [← mem_range (f := fun t ↦ m''.point (.inr t)), hr]
+    exact mem_range_self a
+  choose idx hidx using hmem
+  have hinl (l : L) : m''.point (.inl l) = m.point (.inl l) := by
+    simpa only [point_reindex, Function.Embedding.inl_apply] using congrArg (point · l) hm''
+  let e : Fin r ↪ Fin k := ⟨idx ∘ Sum.inl, fun i j hij ↦ Sum.inr_injective <| m.point_injective <|
+    (hidx (.inl i)).symm.trans ((congrArg (m''.point ∘ Sum.inr) hij).trans (hidx (.inl j)))⟩
+  let e' : Fin s ↪ Fin k := ⟨idx ∘ Sum.inr, fun i j hij ↦ Sum.inr_injective <| m'.point_injective <|
+    (hidx (.inr i)).symm.trans ((congrArg (m''.point ∘ Sum.inr) hij).trans (hidx (.inr j)))⟩
+  refine ⟨k, e, e', m'', ext fun l ↦ ?_, ext fun l ↦ ?_, fun t ↦ ?_⟩
   rotate_left 2
-  · obtain ⟨i | j, rfl⟩ := hidx t
-    exacts [.inl ⟨i, rfl⟩, .inr ⟨j, rfl⟩]
+  · obtain ⟨a, ha⟩ : m''.point (.inr t) ∈ range g := hr ▸ mem_range_self t
+    have hat : idx a = t := Sum.inr_injective (m''.point_injective ((hidx a).trans ha))
+    rcases a with i | j
+    exacts [.inl ⟨i, hat⟩, .inr ⟨j, hat⟩]
   all_goals
     rcases l with l | i <;>
     simp only [point_reindex, Function.Embedding.coe_sumMap, Sum.map_inl, Sum.map_inr,
-      Function.Embedding.refl_apply, m'', point_sumElim_inl, point_sumElim_inr,
-      Function.Embedding.inl_apply]
-  · exact hpt (.inl i)
+      Function.Embedding.refl_apply, hinl]
+  · exact hidx (.inl i)
   · exact h l
-  · exact hpt (.inr i)
+  · exact hidx (.inr i)
 
 /-! ### Tails and bridges to contract -/
 

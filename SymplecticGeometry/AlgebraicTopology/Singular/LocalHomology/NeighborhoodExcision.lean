@@ -11,6 +11,7 @@ public import TauCeti.Topology.Category.TopPair
 import SymplecticGeometry.Topology.Category.TopPair
 import SymplecticGeometry.AlgebraicTopology.Singular.ChainComplexFunctor
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # Excision of a neighbourhood of a point
@@ -57,7 +58,8 @@ theorem isIso_singularHomologyMap_restrictPreimagePairMap_of_mem_nhds (hT : π �
     IsIso (TopPair.singularHomologyMap
       (restrictPreimagePairMap (X := TopCat.of M) π ({y}ᶜ : Set M) T) R k) := by
   have hy : y ∈ π ⁻¹' T := mem_of_mem_nhds hT
-  have h : ContinuousMap.subtypeVal (π ⁻¹' T) ⁻¹' {y} ⊆ {⟨y, hy⟩} := fun _ hz ↦ Subtype.ext hz
+  have h : ContinuousMap.subtypeVal (π ⁻¹' T) ⁻¹' {y} ⊆ {⟨y, hy⟩} :=
+    (ContinuousMap.preimage_subtypeVal_singleton _ ⟨y, hy⟩).subset
   -- The ascription states the map at `{y}` rather than at `{(subtypeVal _) ⟨y, hy⟩}`, so that
   -- `localHomologyMap_def` rewrites it and its target pair is the one of `e` below.
   have : IsIso (TauCeti.localHomologyMap R (ContinuousMap.subtypeVal (π ⁻¹' T)) h k) :=

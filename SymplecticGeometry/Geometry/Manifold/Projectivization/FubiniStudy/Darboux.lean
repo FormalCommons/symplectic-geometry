@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Kahler
 import TauCeti.Analysis.Matrix.OrthogonalRows
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
@@ -32,7 +33,7 @@ and `ζ̌ = (complexToRealEuclidean (Fin n))⁻¹ ζ ∈ ℂⁿ` for `ζ : StdSp
   `OpenPartialHomeomorph.univUnitBall`, `x ↦ x / √(1 + ‖x‖²)`, from a real inner product space onto
   its unit ball, which is smooth with a smooth inverse there. Its inverse sends `ζ` in the ball to
   `[Fin.insertNth j √(1 - ‖ζ‖²) ζ̌]` (`fubiniStudyDarbouxChart_symm_apply`).
-* `SymplecticGeometry.eval₂_fubiniStudyForm_eq_stdForm_mvfderiv_darbouxChart`: the chart pulls the
+* `SymplecticGeometry.isConstPullbackOn_fubiniStudyDarbouxChart`: the chart pulls the
   standard form `stdForm (Fin n)` back to the Fubini–Study form on its source. On the ball, the
   inverse chart is the projection `Projectivization.mkNonzero ℂ n` after the lift
   `ζ ↦ z = Fin.insertNth j √(1 - ‖ζ‖²) ζ̌`, along which `ω_FS` pulls back to the form
@@ -75,7 +76,7 @@ partial diffeomorphism `[v] ↦ (|v_j| / |v|) (v_{j.succAbove k} / v_j)_k`, read
 through `complexToRealEuclidean`, onto the open unit ball, with inverse
 `ζ ↦ [Fin.insertNth j √(1 - ‖ζ‖²) ζ̌]` (`fubiniStudyDarbouxChart_mk`,
 `fubiniStudyDarbouxChart_symm_apply`). It pulls `stdForm (Fin n)` back to `fubiniStudyForm n`
-(`eval₂_fubiniStudyForm_eq_stdForm_mvfderiv_darbouxChart`). -/
+(`isConstPullbackOn_fubiniStudyDarbouxChart`). -/
 noncomputable def fubiniStudyDarbouxChart (j : Fin (n + 1)) :
     PartialDiffeomorph 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, StdSpace (Fin n)) (ℙ ℂ (Fin (n + 1) → ℂ))
       (StdSpace (Fin n)) ∞ where
@@ -291,16 +292,14 @@ private theorem eval₂_fubiniStudyForm_mfderiv_darbouxChart_symm (j : Fin (n + 
   simp
 
 /-- **Darboux charts of the Fubini–Study form.** The Darboux chart `ψ` of `j` pulls the standard
-form back to the Fubini–Study form: at every point `x` of its source `affineOpen j`,
+form back to the Fubini–Study form on its source `affineOpen j`: at every point `x` of it,
 `ω_FS(v, w) = ω₀(dψ_x v, dψ_x w)` for all tangent vectors `v`, `w`. With
 `fubiniStudyDarbouxChart_target`, this makes `ψ` a symplectomorphism from `(affineOpen j, ω_FS)`
 onto the open unit ball of `(StdSpace (Fin n), stdForm (Fin n))`. -/
-theorem eval₂_fubiniStudyForm_eq_stdForm_mvfderiv_darbouxChart (j : Fin (n + 1))
-    {x : ℙ ℂ (Fin (n + 1) → ℂ)} (hx : x ∈ (fubiniStudyDarbouxChart n j).source)
-    (v w : TangentSpace 𝓘(ℝ, Fin n → ℂ) x) :
-    (fubiniStudyForm n).eval₂ x v w =
-      stdForm (Fin n) (mvfderiv 𝓘(ℝ, Fin n → ℂ) (fubiniStudyDarbouxChart n j) x v)
-        (mvfderiv 𝓘(ℝ, Fin n → ℂ) (fubiniStudyDarbouxChart n j) x w) := by
+theorem isConstPullbackOn_fubiniStudyDarbouxChart (j : Fin (n + 1)) :
+    (fubiniStudyForm n).IsConstPullbackOn (stdForm (Fin n)) (fubiniStudyDarbouxChart n j)
+      (fubiniStudyDarbouxChart n j).source := by
+  refine ⟨fun x hx v w ↦ ?_⟩
   have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
   have hinv : (fubiniStudyDarbouxChart n j).symm (fubiniStudyDarbouxChart n j x) = x :=
     (fubiniStudyDarbouxChart n j).left_inv hx
@@ -317,25 +316,20 @@ theorem eval₂_fubiniStudyForm_eq_stdForm_mvfderiv_darbouxChart (j : Fin (n + 1
 /-- The Darboux chart of `j` after the action of a unitary matrix, taken as a diffeomorphism `D`
 of the underlying real manifold, still pulls the standard form back to the Fubini–Study form,
 since that action preserves it. -/
-private theorem eval₂_fubiniStudyForm_eq_stdForm_mvfderiv_unitary_trans_darbouxChart
+private theorem isConstPullbackOn_unitary_trans_fubiniStudyDarbouxChart
     (W : unitaryGroup (Fin (n + 1)) ℂ)
     {D : ℙ ℂ (Fin (n + 1) → ℂ) ≃ₘ^∞⟮𝓘(ℝ, Fin n → ℂ), 𝓘(ℝ, Fin n → ℂ)⟯ ℙ ℂ (Fin (n + 1) → ℂ)}
-    (hD : ⇑D = fun x ↦ W • x) (j : Fin (n + 1))
-    {x : ℙ ℂ (Fin (n + 1) → ℂ)}
-    (hx : x ∈ (D.toPartialDiffeomorph.trans (fubiniStudyDarbouxChart n j)).source)
-    (v w : TangentSpace 𝓘(ℝ, Fin n → ℂ) x) :
-    (fubiniStudyForm n).eval₂ x v w =
-      stdForm (Fin n)
-        (mvfderiv 𝓘(ℝ, Fin n → ℂ)
-          (D.toPartialDiffeomorph.trans (fubiniStudyDarbouxChart n j)) x v)
-        (mvfderiv 𝓘(ℝ, Fin n → ℂ)
-          (D.toPartialDiffeomorph.trans (fubiniStudyDarbouxChart n j)) x w) := by
+    (hD : ⇑D = fun x ↦ W • x) (j : Fin (n + 1)) :
+    (fubiniStudyForm n).IsConstPullbackOn (stdForm (Fin n))
+      (D.toPartialDiffeomorph.trans (fubiniStudyDarbouxChart n j))
+      (D.toPartialDiffeomorph.trans (fubiniStudyDarbouxChart n j)).source := by
+  refine ⟨fun x hx v w ↦ ?_⟩
   have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
   have hx' : D x ∈ (fubiniStudyDarbouxChart n j).source := by simpa using hx
   have hψ := (fubiniStudyDarbouxChart n j).mdifferentiableAt hn hx'
   rw [D.coe_toPartialDiffeomorph_trans, mvfderiv_comp_apply x hψ (D.mdifferentiable hn x),
     mvfderiv_comp_apply x hψ (D.mdifferentiable hn x),
-    ← eval₂_fubiniStudyForm_eq_stdForm_mvfderiv_darbouxChart j hx', hD,
+    ← (isConstPullbackOn_fubiniStudyDarbouxChart j).eval₂_eq _ hx', hD,
     ← SmoothForm.eval₂_mpullback _ (contMDiff_const_smul W),
     mpullback_unitary_smul_fubiniStudyForm]
 
@@ -348,9 +342,7 @@ theorem exists_darbouxChart_compl_hyperplane (ℓ : Module.Dual ℂ (Fin (n + 1)
         (StdSpace (Fin n)) ∞,
       ψ.source = {x | ℓ x.rep ≠ 0} ∧ ψ.target = ball 0 1 ∧
       (∀ (v : Fin (n + 1) → ℂ) (hv : v ≠ 0), mk ℂ v hv ∈ ψ.source ↔ ℓ v ≠ 0) ∧
-      ∀ x ∈ ψ.source, ∀ v w : TangentSpace 𝓘(ℝ, Fin n → ℂ) x,
-        (fubiniStudyForm n).eval₂ x v w =
-          stdForm (Fin n) (mvfderiv 𝓘(ℝ, Fin n → ℂ) ψ x v) (mvfderiv 𝓘(ℝ, Fin n → ℂ) ψ x w) := by
+      (fubiniStudyForm n).IsConstPullbackOn (stdForm (Fin n)) ψ ψ.source := by
   -- The coefficients `a` of `ℓ`, so that `ℓ v = ∑ᵢ vᵢ aᵢ`.
   set a : Fin (n + 1) → ℂ := fun i ↦ ℓ fun k ↦ if i = k then 1 else 0
   have hℓa (v : Fin (n + 1) → ℂ) : ℓ v = ∑ i, v i * a i := by
@@ -383,8 +375,7 @@ theorem exists_darbouxChart_compl_hyperplane (ℓ : Module.Dual ℂ (Fin (n + 1)
   refine ⟨D.toPartialDiffeomorph.trans (fubiniStudyDarbouxChart n 0), ?_,
     by simp [fubiniStudyDarbouxChart_target],
     fun v hv ↦ by simpa [fubiniStudyDarbouxChart_source] using hDmk v hv,
-    fun x hx v w ↦ eval₂_fubiniStudyForm_eq_stdForm_mvfderiv_unitary_trans_darbouxChart W
-      hDW 0 hx v w⟩
+    isConstPullbackOn_unitary_trans_fubiniStudyDarbouxChart W hDW 0⟩
   ext x
   induction x using ind with
   | h v hv =>

@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffe
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Topology.Maps.Embedding
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CharacteristicFoliation
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 
@@ -207,13 +208,12 @@ private theorem exists_partialDiffeomorph_apply_eq_of_mpullback_eq {H : StdSpace
       (stdForm (Fin n)).constSmooth.val v)
     {u : E' → M} {ι : E' →L[ℝ] StdSpace (Fin n)} (hHu : ∀ᶠ s in 𝓝 0, H (ι s) = u s) :
     ∃ e₀ : PartialDiffeomorph I 𝓘(ℝ, StdSpace (Fin n)) M (StdSpace (Fin n)) ∞,
-      (∀ x ∈ e₀.source, ∀ v w : TangentSpace I x,
-        σ.eval₂ x v w = stdForm (Fin n) (mvfderiv I e₀ x v) (mvfderiv I e₀ x w)) ∧
+      σ.IsConstPullbackOn (stdForm (Fin n)) e₀ e₀.source ∧
       ∀ᶠ s in 𝓝 0, u s ∈ e₀.source ∧ e₀ (u s) = ι s := by
   set Λ := hH.localInverse
   obtain ⟨O, hOsub, hOo, h0O⟩ := mem_nhds_iff.1 hHpb
   have hOΛ : IsOpen (Λ.source ∩ Λ ⁻¹' O) := Λ.isOpen_inter_preimage hOo
-  refine ⟨Λ.restrOpen _ hOΛ, (restrOpen_darbouxChart hOΛ ⟨fun x hx v w ↦ ?_⟩).eval₂_eq, ?_⟩
+  refine ⟨Λ.restrOpen _ hOΛ, restrOpen_darbouxChart hOΛ ⟨fun x hx v w ↦ ?_⟩, ?_⟩
   · -- `Λ` pulls `stdForm` back to `σ` at `x`, since `H^* σ = stdForm` at `Λ x`.
     obtain ⟨hxΛ, -, hxO⟩ := hx
     rw [SmoothBundleForm.eval₂_apply,
@@ -249,8 +249,7 @@ theorem exists_darbouxChart_inter_range_eq_of_chart (hσ : σ.IsNondegenerate)
         (mfderiv 𝓘(ℝ, E') I (f ∘ c.symm) s b) = stdForm (Fin n) (ι a) (ι b)) :
     ∃ e : PartialDiffeomorph I 𝓘(ℝ, StdSpace (Fin n)) M (StdSpace (Fin n)) ∞,
       f q₀ ∈ e.source ∧ e (f q₀) = 0 ∧
-      (∀ x ∈ e.source, ∀ v w : TangentSpace I x,
-        σ.eval₂ x v w = stdForm (Fin n) (mvfderiv I e x v) (mvfderiv I e x w)) ∧
+      σ.IsConstPullbackOn (stdForm (Fin n)) e e.source ∧
       e.source ∩ range f = e.source ∩ e ⁻¹' range ι := by
   -- The parametrization `u = f ∘ c⁻¹` of `Q` near `q₀` is an immersion at `0`.
   have h0t : (0 : E') ∈ c.target := hc₀ ▸ c.map_source hq₀
@@ -280,7 +279,7 @@ theorem exists_darbouxChart_inter_range_eq_of_chart (hσ : σ.IsNondegenerate)
     rwa [comp_apply, hcs0, map_zero] at h
   replace hUsub : U ⊆ e₀.source := by simpa using hUsub
   refine ⟨e₀.restrOpen U hUo, ?_, by rwa [PartialDiffeomorph.coe_restrOpen],
-    (restrOpen_darbouxChart hUo ⟨fun x hx ↦ he₀σ x hx.1⟩).eval₂_eq, ?_⟩
+    restrOpen_darbouxChart hUo (he₀σ.mono inter_subset_left), ?_⟩
   · rw [PartialDiffeomorph.restrOpen_source]
     exact ⟨hUsub hU0, hU0⟩
   · rw [PartialDiffeomorph.restrOpen_source, PartialDiffeomorph.coe_restrOpen,
@@ -294,8 +293,7 @@ embedding `f` exactly where `e` takes values in the range of an injective linear
 `σ`-orthogonal of the tangent image `df_q (T_q Q)` onto the `ω₀`-orthogonal of the range of `ι`. -/
 private theorem image_mvfderiv_orthogonal_range_mfderiv {hσ : σ.IsNondegenerate}
     {e : PartialDiffeomorph I 𝓘(ℝ, StdSpace (Fin n)) M (StdSpace (Fin n)) ∞}
-    (he : ∀ x ∈ e.source, ∀ v w : TangentSpace I x,
-      σ.eval₂ x v w = stdForm (Fin n) (mvfderiv I e x v) (mvfderiv I e x w))
+    (he : σ.IsConstPullbackOn (stdForm (Fin n)) e e.source)
     (f : SmoothEmbedding J I ∞ Q M) {ι : E' →L[ℝ] StdSpace (Fin n)} (hι : Injective ι)
     (hrange : e.source ∩ range f = e.source ∩ e ⁻¹' range ι) {q : Q} (hq : f q ∈ e.source) :
     mvfderiv I e (f q) '' (hσ.symplecticFormAt (f q)).orthogonal
@@ -330,7 +328,7 @@ private theorem image_mvfderiv_orthogonal_range_mfderiv {hσ : σ.IsNondegenerat
     (e.bijective_mvfderiv (by simp) hq)
   have hA : SymplecticForm.IsSymplectomorphism (hσ.symplecticFormAt (f q)) (stdForm (Fin n)) A :=
     SymplecticForm.isSymplectomorphism_iff.2 fun v w ↦
-      (he _ hq v w).symm.trans (symplecticFormAt_apply hσ (f q) v w).symm
+      (he.eval₂_eq _ hq v w).symm.trans (symplecticFormAt_apply hσ (f q) v w).symm
   rw [LinearMap.range_comp] at hrange'
   have h := congrArg (fun W : Submodule ℝ _ ↦ (W : Set (StdSpace (Fin n))))
     (hA.map_orthogonal (LinearMap.range (mfderiv J I f q).toLinearMap))
@@ -360,8 +358,7 @@ theorem HasSymplecticTangentImages.exists_darbouxChart_inter_range_eq
     (hn : finrank ℝ E = 2 * n) {k : ℕ} (hk : finrank ℝ E' = 2 * k) (q₀ : Q) :
     ∃ e : PartialDiffeomorph I 𝓘(ℝ, StdSpace (Fin n)) M (StdSpace (Fin n)) ∞,
       f q₀ ∈ e.source ∧ e (f q₀) = 0 ∧
-      (∀ x ∈ e.source, ∀ v w : TangentSpace I x,
-        σ.eval₂ x v w = stdForm (Fin n) (mvfderiv I e x v) (mvfderiv I e x w)) ∧
+      σ.IsConstPullbackOn (stdForm (Fin n)) e e.source ∧
       e.source ∩ range f =
         e.source ∩ e ⁻¹' {z | ∀ j : Fin n, k ≤ (j : ℕ) → z.x j = 0 ∧ z.y j = 0} := by
   have hinj (q : Q) : Injective (mfderiv J I f q) := f.isImmersion.mfderiv_injective (by simp) q
@@ -412,8 +409,7 @@ theorem IsIsotropicMap.exists_darbouxChart_inter_range_eq
     (hcl : σ.IsClosed) (hn : finrank ℝ E = 2 * n) {k : ℕ} (hk : finrank ℝ E' = k) (q₀ : Q) :
     ∃ e : PartialDiffeomorph I 𝓘(ℝ, StdSpace (Fin n)) M (StdSpace (Fin n)) ∞,
       f q₀ ∈ e.source ∧ e (f q₀) = 0 ∧
-      (∀ x ∈ e.source, ∀ v w : TangentSpace I x,
-        σ.eval₂ x v w = stdForm (Fin n) (mvfderiv I e x v) (mvfderiv I e x w)) ∧
+      σ.IsConstPullbackOn (stdForm (Fin n)) e e.source ∧
       e.source ∩ range f =
         e.source ∩ e ⁻¹' {z | z.y = 0 ∧ ∀ j : Fin n, k ≤ (j : ℕ) → z.x j = 0} := by
   have hinj (q : Q) : Injective (mfderiv J I f q) := f.isImmersion.mfderiv_injective (by simp) q
@@ -459,8 +455,7 @@ theorem IsLagrangianMap.exists_darbouxChart_inter_range_eq
     (hcl : σ.IsClosed) (hn : finrank ℝ E = 2 * n) (q₀ : Q) :
     ∃ e : PartialDiffeomorph I 𝓘(ℝ, StdSpace (Fin n)) M (StdSpace (Fin n)) ∞,
       f q₀ ∈ e.source ∧ e (f q₀) = 0 ∧
-      (∀ x ∈ e.source, ∀ v w : TangentSpace I x,
-        σ.eval₂ x v w = stdForm (Fin n) (mvfderiv I e x v) (mvfderiv I e x w)) ∧
+      σ.IsConstPullbackOn (stdForm (Fin n)) e e.source ∧
       e.source ∩ range f = e.source ∩ e ⁻¹' {z | z.y = 0} := by
   have hk : finrank ℝ E' = n := by
     have := h.two_mul_finrank (f.isImmersion.mfderiv_injective (by simp) q₀)
@@ -514,8 +509,7 @@ private theorem IsCoisotropicMap.exists_darbouxChart_inter_range_eq_of_eq_add
     (hk : finrank ℝ E' = k + 2 * r) (q₀ : Q) :
     ∃ e : PartialDiffeomorph I 𝓘(ℝ, StdSpace (Fin n)) M (StdSpace (Fin n)) ∞,
       f q₀ ∈ e.source ∧ e (f q₀) = 0 ∧
-      (∀ x ∈ e.source, ∀ v w : TangentSpace I x,
-        σ.eval₂ x v w = stdForm (Fin n) (mvfderiv I e x v) (mvfderiv I e x w)) ∧
+      σ.IsConstPullbackOn (stdForm (Fin n)) e e.source ∧
       e.source ∩ range f = e.source ∩ e ⁻¹' {z | ∀ j : Fin n, (j : ℕ) < k → z.y j = 0} ∧
       ∀ q, f q ∈ e.source →
         mvfderiv I e (f q) '' (hσ.symplecticFormAt (f q)).orthogonal
@@ -575,8 +569,7 @@ theorem IsCoisotropicMap.exists_darbouxChart_inter_range_eq
     (q₀ : Q) :
     ∃ e : PartialDiffeomorph I 𝓘(ℝ, StdSpace (Fin n)) M (StdSpace (Fin n)) ∞,
       f q₀ ∈ e.source ∧ e (f q₀) = 0 ∧
-      (∀ x ∈ e.source, ∀ v w : TangentSpace I x,
-        σ.eval₂ x v w = stdForm (Fin n) (mvfderiv I e x v) (mvfderiv I e x w)) ∧
+      σ.IsConstPullbackOn (stdForm (Fin n)) e e.source ∧
       e.source ∩ range f = e.source ∩ e ⁻¹' {z | ∀ j : Fin n, (j : ℕ) < k → z.y j = 0} ∧
       ∀ q, f q ∈ e.source →
         mvfderiv I e (f q) '' (hσ.symplecticFormAt (f q)).orthogonal

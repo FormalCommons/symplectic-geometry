@@ -10,8 +10,8 @@ public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Analysis.Calculus.DifferentialForm.Poincare
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Neighborhood
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
-import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
 import TauCeti.Geometry.Symplectic.Manifold.RelativeMoser
 import TauCeti.Topology.MetricSpace.SeparatedBalls
@@ -358,11 +358,10 @@ theorem isSymplecticBallEmbedding_id (r : ℝ) :
 its source, is a symplectic embedding of every closed ball `B(r)` contained in its target. -/
 theorem _root_.PartialDiffeomorph.isSymplecticBallEmbedding_symm {r : ℝ}
     {χ : PartialDiffeomorph I 𝓘(ℝ, StdSpace (Fin n)) M (StdSpace (Fin n)) ∞}
-    (hχ : ∀ y ∈ χ.source, ∀ v w : TangentSpace I y,
-      σ.eval₂ y v w = stdForm (Fin n) (mvfderiv I χ y v) (mvfderiv I χ y w))
+    (hχ : σ.IsConstPullbackOn (stdForm (Fin n)) χ χ.source)
     (hr : closedBall 0 r ⊆ χ.target) : IsSymplecticBallEmbedding σ r χ.symm :=
   ⟨⟨χ.target, χ.open_target, hr, χ.symm.contMDiffOn⟩, χ.symm.injOn.mono hr, fun _ hz ↦
-    SmoothTwoForm.mpullback_symm_apply_eq_constSmooth ⟨hχ⟩ (hr (ball_subset_closedBall hz))⟩
+    SmoothTwoForm.mpullback_symm_apply_eq_constSmooth hχ (hr (ball_subset_closedBall hz))⟩
 
 /-- The constant family at a symplectic embedding of `B(r)`. -/
 theorem isSymplecticBallFamily_const {r : ℝ} {j : StdSpace (Fin n) → M}

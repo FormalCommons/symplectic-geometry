@@ -456,7 +456,7 @@ theorem cubeCurvePoint_one (x : Fin (1 - 1) → ℝ) {c : ℝ} (hc : c ∈ Icc (
     cubeCurvePoint x c = fun _ ↦ c := by
   have hmem : (fun _ ↦ c : Fin 1 → ℝ) ∈ cubeCurve x := by
     rw [cubeCurve_of_le_one le_rfl]
-    exact mem_orderPolytope.2 ⟨fun _ ↦ hc, monotone_const⟩
+    exact const_mem_orderPolytope hc
   have hx : ∀ j, 0 ≤ x j := fun j ↦ j.elim0
   simpa using cubeCurvePoint_sum hx hmem
 

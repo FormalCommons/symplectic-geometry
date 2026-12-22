@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.LinearAlgebra.BilinearForm.Dual.Form
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.NormSq.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.LieAlgebraValued
 import SymplecticGeometry.LinearAlgebra.BilinearForm.CauchySchwarz
@@ -39,8 +38,6 @@ uses. Nothing here uses a symplectic form.
   does.
 * `SymplecticGeometry.momentNormSq_toDual_symm_eq_apply_lieAlgebraMomentMap`: the norm square at
   `x` is `B (μ♯ x) (μ♯ x)`.
-* `SymplecticGeometry.momentNormSq_toDual_symm_eq_dualForm`: the norm square is the value of
-  Tau Ceti's form `LinearMap.BilinForm.dualForm` on `𝔤*` at `(μ x, μ x)`.
 * `SymplecticGeometry.momentNormSq_nonneg`, `SymplecticGeometry.momentNormSq_eq_zero_iff`: for a
   nonnegative, respectively anisotropic, `B`, the norm square is nonnegative, and it
   vanishes exactly where `μ` does; `SymplecticGeometry.bddBelow_range_momentNormSq_comp` bounds
@@ -88,12 +85,6 @@ theorem momentNormSq_toDual_symm_eq_apply_lieAlgebraMomentMap :
     momentNormSq μ (B.toDual hB).symm x =
       B (lieAlgebraMomentMap B hB μ x) (lieAlgebraMomentMap B hB μ x) := by
   rw [momentNormSq_toDual_symm, lieAlgebraMomentMap_apply]
-
-/-- The norm square of `μ x` for the inverse of `ξ ↦ B ξ` is the value at `μ x` of the form
-`B.dualForm hB` that `B` induces on `𝔤*`. -/
-theorem momentNormSq_toDual_symm_eq_dualForm :
-    momentNormSq μ (B.toDual hB).symm x = B.dualForm hB (μ x) (μ x) := by
-  rw [momentNormSq_apply, LinearEquiv.coe_toLinearMap, LinearMap.BilinForm.dualForm_apply_eq]
 
 /-- For a nonnegative form `B`, the norm square of `μ x` is nonnegative. -/
 theorem momentNormSq_nonneg (hpos : B.IsNonneg) :

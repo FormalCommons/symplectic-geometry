@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Basic
 import SymplecticGeometry.Geometry.Symplectic.Liouville.RadialPrimitive
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
 import TauCeti.Analysis.Real.Sqrt
@@ -148,8 +149,7 @@ theorem IsCircleConnectionForm.exists_mpullback_symm_mpullback_eq_stdConnectionF
     (hα : IsCircleConnectionForm α) {σ : SmoothTwoForm I M}
     (hασ : hα.curvature = -(2 * Real.pi) • σ)
     (χ : PartialDiffeomorph I 𝓘(ℝ, StdSpace ι) M (StdSpace ι) ∞)
-    (hχ : ∀ x ∈ χ.source, ∀ v w : TangentSpace I x,
-      σ.eval₂ x v w = stdForm ι (mvfderiv I χ x v) (mvfderiv I χ x w))
+    (hχ : σ.IsConstPullbackOn (stdForm ι) χ χ.source)
     {s : Set (StdSpace ι)} {z₀ : StdSpace ι} (hs : StarConvex ℝ z₀ s) (hso : IsOpen s)
     (hsχ : s ⊆ χ.target) {τ₀ : ∀ x, P x}
     (hτ₀ : ContMDiffOn I (I.prod (𝓡 1)) ∞
@@ -181,7 +181,7 @@ theorem IsCircleConnectionForm.exists_mpullback_symm_mpullback_eq_stdConnectionF
     rw [← mpullback_mextDeriv_at ((hχs hz').of_le (by simp)) ((hα₀ hz).of_le (by simp)),
       mpullback_apply_congr (hα.curvature_apply_eq_mextDeriv_mpullback (ht₀ hz)).symm, hασ,
       SetLike.val_smul, mpullback_smul, Pi.smul_apply,
-      SmoothTwoForm.mpullback_symm_apply_eq_constSmooth ⟨hχ⟩ hz', SmoothBundleForm.smul_apply]
+      SmoothTwoForm.mpullback_symm_apply_eq_constSmooth hχ hz', SmoothBundleForm.smul_apply]
   obtain ⟨θ, hθ, hθβ⟩ :=
     exists_contDiffOn_add_mextDeriv_eq_stdConnectionForm hs hso le_top hβ hdβ
   have hθ' : ContDiffOn ℝ ∞ θ s := by simpa using hθ
@@ -327,7 +327,7 @@ theorem exists_rescaledUnitaryCharts [FiniteDimensional ℝ E] [CompactSpace M]
     exact h.mono (Set.image_subset_iff.2 fun z hz ↦
         hc x ((D.chart x).map_target (D.ball_subset_target x hz)))
   have hframe (x : M) := hα.exists_mpullback_symm_mpullback_eq_stdConnectionForm hασ (D.chart x)
-    (D.eval₂_eq x) ((convex_ball (0 : StdSpace ι) D.radius).starConvex
+    (D.isConstPullbackOn x) ((convex_ball (0 : StdSpace ι) D.radius).starConvex
       (mem_ball_self D.radius_pos)) isOpen_ball (D.ball_subset_target x) (hsec x)
   choose τ hτ hτα using hframe
   choose u hu using exists_unit_eq_sqrt
@@ -493,9 +493,8 @@ theorem isSymplecticBallEmbedding_chart_symm_smul
   have hsymm : ⇑χ.symm = fun z ↦ (D.chart k x).symm ((c : ℝ) • z) := funext fun z ↦ by
     rw [PartialDiffeomorph.transAffine_symm_apply, ContinuousLinearEquiv.smulLeft_symm_apply,
       inv_inv, add_zero, Units.smul_def]
-  have hχ : ∀ y ∈ χ.source, ∀ v w : TangentSpace I y,
-      σ.eval₂ y v w = stdForm (Fin n) (mvfderiv I χ y v) (mvfderiv I χ y w) := by
-    intro y hy v w
+  have hχ : σ.IsConstPullbackOn (stdForm (Fin n)) χ χ.source := by
+    refine ⟨fun y hy v w ↦ ?_⟩
     rw [PartialDiffeomorph.transAffine_source] at hy
     rw [PartialDiffeomorph.mvfderiv_transAffine]
     simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
