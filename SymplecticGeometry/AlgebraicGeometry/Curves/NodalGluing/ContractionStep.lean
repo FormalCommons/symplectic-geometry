@@ -6,13 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Restrict
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Contraction
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBridge
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Restrict
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 import SymplecticGeometry.SetTheory.Cardinal.NatCard
 
@@ -70,8 +70,10 @@ for bridges. No component is both a tail and a bridge.
   `TauCeti.NodalGluing.AuxiliaryMarkedCurve.not_contractionStep_stabilize`).
 * `TauCeti.NodalGluing.Iso.deleteComponent`: the restriction of an isomorphism to the components
   other than `v`, between the data `FlagPairData.deleteComponent`, whose diffeomorphism is
-  that of `Iso.restrict` to the complements of `v` and of its image. It acts on points, components,
-  nodes and branches as the isomorphism does (`Iso.sigmaMap_deleteComponent_apply`,
+  that of `Iso.restrict` to the complements of `v` and of its image
+  (`Iso.toDiffeomorph_deleteComponent`, `Iso.coe_deleteComponent`,
+  `Iso.vertexEquiv_deleteComponent`). It acts on points, components, nodes and branches as the
+  isomorphism does (`Iso.sigmaMap_deleteComponent_apply`,
   `Iso.coe_vertexEquiv_deleteComponent_apply`,
   `Iso.coe_edgeEquiv_deleteComponent_apply`, `Iso.prodMap_branchEquiv_deleteComponent_apply`).
 * `TauCeti.NodalGluing.Iso.contractBridge`: the restriction of an isomorphism to the curves with a
@@ -618,35 +620,64 @@ def deleteComponent (e : Iso I n d d') (v : ι) :
 
 variable (e : Iso I n d d') (v : ι)
 
-/-! The next two lemmas are those of `Iso.restrict`: `Iso.deleteComponent` has the
-diffeomorphism of `Iso.restrict`, and `{i // i ≠ v}` is `↑{v}ᶜ` after unfolding membership in
-`{v}ᶜ`. `rw` does not see this, so the `restrict` lemmas are applied as terms. -/
+/-! The lemmas below transport those of `Iso.restrict` along `Iso.coe_deleteComponent` and
+`Iso.vertexEquiv_deleteComponent`. The two sides of these have types that agree only after
+unfolding membership in `{v}ᶜ`, where `↑{v}ᶜ` becomes `{i // i ≠ v}`. -/
+
+/-- The restriction of an isomorphism to the components other than `v` has the diffeomorphism of
+the restriction `Iso.restrict` to the complements of `v` and of its image. -/
+theorem toDiffeomorph_deleteComponent :
+    (e.deleteComponent v).toDiffeomorph =
+      (e.restrict {v}ᶜ {e.vertexEquiv v}ᶜ
+        fun _ ↦ e.vertexEquiv.injective.ne_iff.symm).toDiffeomorph :=
+  (rfl)
+
+/-- The restriction of an isomorphism to the components other than `v` is, as a map, the
+restriction `Iso.restrict` to the complements of `v` and of its image. -/
+theorem coe_deleteComponent :
+    ⇑(e.deleteComponent v) =
+      ⇑(e.restrict {v}ᶜ {e.vertexEquiv v}ᶜ fun _ ↦ e.vertexEquiv.injective.ne_iff.symm) :=
+  -- The two `coe_toDiffeomorph` are taken at the types of their sides, which `simp` does not
+  -- identify.
+  (coe_toDiffeomorph _).symm.trans
+    ((congrArg DFunLike.coe (e.toDiffeomorph_deleteComponent v)).trans (coe_toDiffeomorph _))
 
 /-- The restriction of an isomorphism to the components other than `v` acts as the isomorphism,
 on the points of these components. -/
 @[simp]
 theorem sigmaMap_deleteComponent_apply (x : Σ i : {i // i ≠ v}, X i) :
     Sigma.map Subtype.val (fun _ ↦ id) (e.deleteComponent v x) =
-      e (Sigma.map Subtype.val (fun _ ↦ id) x) :=
-  e.sigmaMap_restrict_apply {v}ᶜ {e.vertexEquiv v}ᶜ _ x
+      e (Sigma.map Subtype.val (fun _ ↦ id) x) := by
+  rw [coe_deleteComponent]
+  exact e.sigmaMap_restrict_apply {v}ᶜ {e.vertexEquiv v}ᶜ _ x
 
 /-- The restriction of an isomorphism to the components other than `v` sends `x` to `y` exactly
 when the isomorphism sends `x` to `y`, as points of the whole normalizations. -/
 theorem deleteComponent_apply_eq_iff (x : Σ i : {i // i ≠ v}, X i)
     (y : Σ j : {j // j ≠ e.vertexEquiv v}, X' j) :
     e.deleteComponent v x = y ↔
-      e (Sigma.map Subtype.val (fun _ ↦ id) x) = Sigma.map Subtype.val (fun _ ↦ id) y :=
-  e.restrict_apply_eq_iff {v}ᶜ {e.vertexEquiv v}ᶜ _ x y
+      e (Sigma.map Subtype.val (fun _ ↦ id) x) = Sigma.map Subtype.val (fun _ ↦ id) y := by
+  rw [coe_deleteComponent]
+  exact e.restrict_apply_eq_iff {v}ᶜ {e.vertexEquiv v}ᶜ _ x y
+
+/-- The restriction of an isomorphism to the components other than `v` has the component map of
+the restriction `Iso.restrict` to the complements of `v` and of its image. -/
+theorem vertexEquiv_deleteComponent :
+    (e.deleteComponent v).vertexEquiv =
+      (e.restrict {v}ᶜ {e.vertexEquiv v}ᶜ
+        fun _ ↦ e.vertexEquiv.injective.ne_iff.symm).vertexEquiv :=
+  Equiv.ext fun i ↦ by
+    rw [← fst_apply (e.deleteComponent v) ⟨i, Classical.arbitrary (X i)⟩, coe_deleteComponent]
+    -- `fst_apply` of `Iso.restrict`, at `↑{v}ᶜ`, which `rw` does not match with `{i // i ≠ v}`.
+    exact fst_apply _ _
 
 /-- The restriction of an isomorphism to the components other than `v` carries a component to its
 image under the isomorphism. -/
 @[simp]
 theorem coe_vertexEquiv_deleteComponent_apply (i : {i // i ≠ v}) :
     ((e.deleteComponent v).vertexEquiv i : ι') = e.vertexEquiv i := by
-  have h := congrArg Sigma.fst
-    (e.sigmaMap_deleteComponent_apply v ⟨i, Classical.arbitrary (X i)⟩)
-  simp only [Sigma.map, fst_apply] at h
-  exact h
+  rw [vertexEquiv_deleteComponent]
+  exact e.coe_vertexEquiv_restrict_apply {v}ᶜ {e.vertexEquiv v}ᶜ _ i
 
 /-- The restriction of an isomorphism to the components other than `v` acts as the isomorphism on
 branches, as branches of the whole curves. -/
