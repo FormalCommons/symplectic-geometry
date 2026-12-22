@@ -359,7 +359,7 @@ theorem markedDomain_extendMarks :
 /-- Forgetting the added marks of the marked domain gives back the marked domain of `y`. -/
 theorem reindex_markedDomain_extendMarks :
     (y.extendMarks P hP hst).markedDomain.reindex (markLabelEmbedding e) = y.markedDomain := by
-  rw [markedDomain_extendMarks, TreeCurve.reindex, TreeCurve.marking_withMarking, hP]
+  rw [markedDomain_extendMarks, TreeCurve.reindex_withMarking, hP]
 
 /-- The marked domain of the marked trajectory with added marks stays stable when the added marks
 are forgotten. -/
@@ -694,11 +694,11 @@ theorem exists_restrictMarks_eq_and_nonempty_iso (x : MarkedTrajectory σ p q r)
   -- The domain with all these marks is stable, since it is with fewer of them.
   have hst : (x.domain.toTreeCurve.withMarking R).IsStable := by
     refine TreeCurve.IsStable.of_reindex (e := markLabelEmbedding e) ?_
-    rw [TreeCurve.reindex, TreeCurve.marking_withMarking, hRe]
+    rw [TreeCurve.reindex_withMarking, hRe]
     exact x.isStable_markedDomain
   -- The domain with the marks `e' j` is isomorphic to the marked domain of `x'`.
   have hz' : ((x.extendMarks R hRe hst).markedDomain.reindex (markLabelEmbedding e')).IsStable := by
-    rw [markedDomain_extendMarks, TreeCurve.reindex, TreeCurve.marking_withMarking]
+    rw [markedDomain_extendMarks, TreeCurve.reindex_withMarking]
     exact (TreeCurve.Iso.mk' (C := x'.markedDomain)
       (C' := x.domain.toTreeCurve.withMarking (R.reindex (markLabelEmbedding e'))) F.toIso
       fun l ↦ by rw [AuxiliaryIso.coe_toIso]; exact hRe'' l).isStable_iff.1 x'.isStable_markedDomain
