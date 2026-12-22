@@ -29,13 +29,12 @@ uses, this disc is the disc `Γ'` that the step asks for, so that the family of 
 box `k + 1` by `succDisc` meets the hypothesis on the discs of
 `exists_continuousOn_mem_paramChains_succ`.
 
-The hypothesis that the step takes and gives back is
-`SymplecticGeometry.BoxChainData.IsParamChart`: a map `P` that parametrizes a set `G` of chains
+`SymplecticGeometry.BoxChainData.IsParamChart` bundles part of the hypothesis that the induction
+over the boxes carries from one box to the next: a map `P` that parametrizes a set `G` of chains
 through the first `k + 1` boxes by a corner cube `K`, continuous and injective on `K`, with the
-faces of `K` at the broken chains. Then `P` is a
-homeomorphism from `K` onto the closure of `G` (`IsParamChart.exists_homeomorph`), by
-`ContinuousOn.exists_homeomorph_closure_image_of_injOn`, as `K` is the closure of its positive
-part.
+faces of `K` at the broken chains. Then `P` is a homeomorphism from `K` onto the closure of `G`
+(`IsParamChart.exists_homeomorph`), by `ContinuousOn.exists_homeomorph_closure_image_of_injOn`,
+since `K` is compact and lies in the closure of its positive part.
 
 The step through one more box adapts the proof of Tau Ceti's two-box corner chart
 `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs_corner`
