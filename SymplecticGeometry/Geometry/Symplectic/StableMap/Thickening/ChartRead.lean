@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Topology
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 
 /-!
 # Reading a point of a thickened space in the chart of a datum
@@ -103,8 +104,7 @@ a point. -/
 theorem thickened.nonempty_prod_pi (c : thickened Jfam g n β A) :
     Nonempty (M × ((γ : A) → γ.val.chart.X)) := by
   induction c with | h x _ => ?_
-  obtain ⟨q⟩ := (inferInstance : Nonempty (TauCeti.NodalGluing.GluedCurve x.curve.data))
-  obtain ⟨w, -⟩ := Quotient.exists_rep q
+  obtain ⟨w⟩ : Nonempty (Σ i, x.curve.X i) := inferInstance
   exact ⟨(x.u w, fun γ ↦ x.chartPoint γ w)⟩
 
 variable (A) in
@@ -190,8 +190,7 @@ theorem thickened.continuous_chartBase (α : A) :
       TopologicalSpace.Compacts.coe_map, TopologicalSpace.Compacts.coe_singleton]
     refine (Set.eq_singleton_iff_nonempty_unique_mem.mpr ⟨Set.Nonempty.image _ ?_, ?_⟩).symm
     · induction c with | h x hx => ?_
-      obtain ⟨q⟩ := (inferInstance : Nonempty (TauCeti.NodalGluing.GluedCurve x.curve.data))
-      obtain ⟨w, -⟩ := Quotient.exists_rep q
+      obtain ⟨w⟩ : Nonempty (Σ i, x.curve.X i) := inferInstance
       rw [graph_mk]
       exact ⟨_, x.mk_mem_chartImage w⟩
     · rintro _ ⟨q, hq, rfl⟩
