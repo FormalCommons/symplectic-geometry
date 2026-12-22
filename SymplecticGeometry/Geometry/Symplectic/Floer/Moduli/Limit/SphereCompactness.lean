@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.TendstoC1
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Complex.Orientation
@@ -189,14 +190,8 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
         (∀ z ∈ Z, ‖equivRealProdCLM.symm z‖ ≠ r) ∧ (∀ z ∈ Z', ‖equivRealProdCLM.symm z‖ ≠ r⁻¹) ∧
         -- The affine chart.
         ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
-        (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z,
-          Tendsto (fun k ↦ w (ψ k) (equivRealProdCLM.symm y)) atTop (𝓝 (v y))) ∧
-        TendstoLocallyUniformlyOn (fun k y ↦ e (w (ψ k) (equivRealProdCLM.symm y))) (e ∘ v)
-          atTop (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
-        (∀ α, TendstoLocallyUniformlyOn
-          (fun k ↦ fderiv ℝ (extChartAt I α ∘ fun y ↦ w (ψ k) (equivRealProdCLM.symm y)))
-          (fderiv ℝ (extChartAt I α ∘ v)) atTop
-          ((equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∩ v ⁻¹' (extChartAt I α).source)) ∧
+        TendstoLocallyC1On I e (fun k y ↦ w (ψ k) (equivRealProdCLM.symm y)) v atTop
+          (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
         (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z,
           IsComplexLinearMap (AlmostComplexStructure.product ℝ)
             ((σ.J b₀).almostComplexStructureAt (v y))
@@ -210,17 +205,8 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
           (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
         -- The chart at `∞`.
         ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v' (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∧
-        (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z',
-          Tendsto (fun k ↦ w (ψ k) (invChart.symm (equivRealProdCLM.symm y))) atTop
-            (𝓝 (v' y))) ∧
-        TendstoLocallyUniformlyOn
-          (fun k y ↦ e (w (ψ k) (invChart.symm (equivRealProdCLM.symm y)))) (e ∘ v')
+        TendstoLocallyC1On I e (fun k y ↦ w (ψ k) (invChart.symm (equivRealProdCLM.symm y))) v'
           atTop (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∧
-        (∀ α, TendstoLocallyUniformlyOn
-          (fun k ↦ fderiv ℝ
-            (extChartAt I α ∘ fun y ↦ w (ψ k) (invChart.symm (equivRealProdCLM.symm y))))
-          (fderiv ℝ (extChartAt I α ∘ v')) atTop
-          ((equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∩ v' ⁻¹' (extChartAt I α).source)) ∧
         (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z',
           IsComplexLinearMap (AlmostComplexStructure.product ℝ)
             ((σ.J b₀).almostComplexStructureAt (v' y))
@@ -308,11 +294,11 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
     ((σ.tames (b k)).setIntegral_floerEnergyDensity_zero_le_energy_of_forall_invChart_symm_eq
       (hw k) (hhol k) (hwu' k) _).trans (hE k)
   -- Compactness in the affine chart, then in the chart at `∞`.
-  obtain ⟨φ₁, Z, v, -, hφ₁, hZ, -, hconc, hvC1, hconv, hpt, hdconv, hveq, hvint, hdens, -, -, -⟩ :=
+  obtain ⟨φ₁, Z, v, -, hφ₁, hZ, -, hconc, hvC1, hconv, hveq, hvint, hdens, -, -, -⟩ :=
     hpar (Ω := D 2) (p := fun k ↦ p (ψ₀ k)) (p₀ := p₀) (u := fun k ↦ u (ψ₀ k)) (A := E₀)
       (hDo 2) hD2D (fun k ↦ hpC _) hp₀ (fun k ↦ (hus _).contMDiffOn) (fun k y _ ↦ hfl _ y)
       (fun k ↦ (hint _).integrableOn) (fun k ↦ hA _)
-  obtain ⟨φ₂, Z', v', -, hφ₂, hZ', -, hc', hvC1', hconv', hpt', hd', hveq', hvint', hρ', -, -, -⟩ :=
+  obtain ⟨φ₂, Z', v', -, hφ₂, hZ', -, hc', hvC1', hconv', hveq', hvint', hρ', -, -, -⟩ :=
     hpar (Ω := D 2) (p := fun k ↦ p (ψ₀ (φ₁ k))) (p₀ := p₀) (u := fun k ↦ u' (ψ₀ (φ₁ k)))
       (A := E₀) (hDo 2) hD2D (fun k ↦ hpC _) (hp₀.comp hφ₁.tendsto_atTop)
       (fun k ↦ (hus' _).contMDiffOn) (fun k y _ ↦ hfl' _ y) (fun k ↦ (hint' _).integrableOn)
@@ -350,13 +336,11 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
         (hp₀.comp (hφ₁.comp hχ).tendsto_atTop)
   exact ⟨ψ₀ ∘ φ₁ ∘ φ₂ ∘ ψ, φ p₀, r, Z, Z', v, v', m, m',
     fun x ↦ limUnder atTop fun k ↦ w (ψ₀ (φ₁ (φ₂ (ψ k)))) x, hψ₀.comp (hφ₁.comp hχ), hb, hr1,
-    hr2, hZ, hZ', hrZ₀, hrZ₁, hvC1, fun y hy ↦ (hpt y hy).comp hχ.tendsto_atTop,
-    hconv.comp_tendsto hχ.tendsto_atTop, fun α ↦ (hdconv α).comp_tendsto hχ.tendsto_atTop, hveq,
-    hvint, hdens.comp_tendsto hχ.tendsto_atTop, hvC1',
-    fun y hy ↦ (hpt' y hy).comp hψ.tendsto_atTop, hconv'.comp_tendsto hψ.tendsto_atTop,
-    fun α ↦ (hd' α).comp_tendsto hψ.tendsto_atTop, hveq', hvint', hρ'.comp_tendsto hψ.tendsto_atTop,
-    fun y hy ↦ ((hpt y hy).comp hχ.tendsto_atTop).limUnder_eq,
-    fun y hy ↦ ((hpt' y hy).comp hψ.tendsto_atTop).limUnder_eq, hm, hm', hsum⟩
+    hr2, hZ, hZ', hrZ₀, hrZ₁, hvC1, hconv.comp_tendsto hχ.tendsto_atTop, hveq,
+    hvint, hdens.comp_tendsto hχ.tendsto_atTop, hvC1', hconv'.comp_tendsto hψ.tendsto_atTop,
+    hveq', hvint', hρ'.comp_tendsto hψ.tendsto_atTop,
+    fun y hy ↦ ((hconv.tendsto_apply y hy).comp hχ.tendsto_atTop).limUnder_eq,
+    fun y hy ↦ ((hconv'.tendsto_apply y hy).comp hψ.tendsto_atTop).limUnder_eq, hm, hm', hsum⟩
 
 end SymplecticGeometry.Floer.JHSimplex
 

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.TendstoC1
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Energy
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData
@@ -164,16 +165,9 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMa
             (fun w ↦ (x (ψ j)).cylinderMap (i (ψ j)) (c (ψ j) + w.1, w.2)) y ≤ A) ∧
         ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} ∧
         (∀ s t, v (s, t + 1) = v (s, t)) ∧
-        TendstoLocallyUniformlyOn
-          (fun j ↦ e ∘ fun w ↦ (x (ψ j)).cylinderMap (i (ψ j)) (c (ψ j) + w.1, w.2)) (e ∘ v)
+        TendstoLocallyC1On I e
+          (fun j w ↦ (x (ψ j)).cylinderMap (i (ψ j)) (c (ψ j) + w.1, w.2)) v
           atTop {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} ∧
-        (∀ z ∈ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z},
-          Tendsto (fun j ↦ (x (ψ j)).cylinderMap (i (ψ j)) (c (ψ j) + z.1, z.2)) atTop
-            (𝓝 (v z))) ∧
-        (∀ α, TendstoLocallyUniformlyOn (fun j ↦ fderiv ℝ
-            (extChartAt I α ∘ fun w ↦ (x (ψ j)).cylinderMap (i (ψ j)) (c (ψ j) + w.1, w.2)))
-          (fderiv ℝ (extChartAt I α ∘ v)) atTop
-          ({y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} ∩ v ⁻¹' (extChartAt I α).source)) ∧
         (∀ y ∈ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z},
           IsComplexLinearMap (AlmostComplexStructure.product ℝ)
             ((σ.J (ℓ.curve y.1)).almostComplexStructureAt (v y))
@@ -208,8 +202,8 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMa
   choose r hrC hr' hKt using fun k ↦ (x k).exists_mem_cylinderKt_eq hφC (i k) (c k)
   have hbd (k : ℕ) := integrableOn_floerEnergyDensity_cylinderMap_comp_add_and_setIntegral_le_energy
     hω (x k) (i k) (c k)
-  obtain ⟨ψ, p₀, Z, v, m, hψ, hp₀C, hp₀, hZ, hcard, hconc, hbdd, hv, hvper, hconv, hpt, hdconv,
-      hvfl, hdens, hvint, hδm, hm, hmE⟩ :=
+  obtain ⟨ψ, p₀, Z, v, m, hψ, hp₀C, hp₀, hZ, hcard, hconc, hbdd, hv, hvper, hconv, hvfl, hdens,
+      hvint, hδm, hm, hmE⟩ :=
     h (p := r) (u := fun k w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) (E₀ := E₀) hrC
       (fun k ↦ (x k).contMDiff_cylinderMap_comp_add (i k) (c k))
       (fun k s t ↦ (x k).cylinderMap_add_one (i k) _ _)
@@ -228,8 +222,8 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMa
     exact ((hφ.continuousOn.continuousAt (hU.mem_nhds (hCU hp₀C))).tendsto).comp hp₀
   simp only [hKt, hK₀] at hconc hbdd hdens hm hmE hvint
   simp only [hJ₀, hK₀] at hvfl
-  exact ⟨ψ, ℓ, Z, v, m, hψ, hstart, hZ, hcard, hconc, hbdd, hv, hvper, hconv, hpt, hdconv, hvfl,
-    hdens, hvint, hδm, hm, hmE⟩
+  exact ⟨ψ, ℓ, Z, v, m, hψ, hstart, hZ, hcard, hconc, hbdd, hv, hvper, hconv, hvfl, hdens, hvint,
+    hδm, hm, hmE⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
