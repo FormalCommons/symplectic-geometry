@@ -39,7 +39,8 @@ coordinate `(b, z) ↦ cayley (J b z) 1` is `C¹` at `(b₀, w₀)`
 (`ContDiffAt.exists_lipschitzOnWith`), which contains a product of balls on which tameness also
 holds (`SymplecticForm.Tames.eventually_of_continuousAt`). There the Cayley coordinate is the
 scalar coefficient (`TauCeti.Beltrami.coefficientEquiv_apply`). Its Lipschitz bound in `z` gives
-the uniform Lipschitz constant, and its Lipschitz bound in `b` the uniform convergence.
+the uniform Lipschitz constant, and its uniform continuity on the product of balls the uniform
+convergence (`UniformContinuousOn.tendstoUniformlyOn`).
 -/
 
 public section
@@ -96,16 +97,9 @@ theorem exists_lipschitzOnWith_tendstoUniformlyOn_coefficient {B : Type*}
     filter_upwards [hbsρ] with m hm
     simpa [Function.comp_def] using hK.comp (LipschitzWith.prodMk_left (bs m)).lipschitzOnWith
       fun z hz ↦ (hmem hm hz).1
-  · -- In `b`, the same Lipschitz bound gives `dist (μ b₀ z) (μ b z) ≤ K * dist b₀ b`.
-    rw [Metric.tendstoUniformlyOn_iff]
-    intro ε hε
-    have hK1 : (0 : ℝ) < K + 1 := by positivity
-    filter_upwards [hbsρ, hbs.eventually (ball_mem_nhds b₀ (div_pos hε hK1))] with m hm hmε z hz
-    have hdist := hK.dist_le_mul (b₀, z) (hmem hb₀ hz).1 (bs m, z) (hmem hm hz).1
-    rw [Prod.dist_eq, dist_self, max_eq_left dist_nonneg] at hdist
-    rw [dist_comm, lt_div_iff₀ hK1] at hmε
-    calc dist (μ b₀ z) (μ (bs m) z) ≤ K * dist b₀ (bs m) := hdist
-      _ ≤ (K + 1) * dist b₀ (bs m) := by nlinarith [dist_nonneg (x := b₀) (y := bs m)]
-      _ < ε := by linarith
+  · -- In `b`, uniform continuity on the product gives uniform convergence.
+    have hU : UniformContinuousOn (Function.uncurry μ) (ball b₀ ρ ×ˢ ball w₀ ρ) :=
+      (hK.mono fun p hp ↦ (hρt hp).1).uniformContinuousOn
+    exact (hU.tendstoUniformlyOn hb₀).filter_mono (tendsto_nhdsWithin_iff.mpr ⟨hbs, hbsρ⟩)
 
 end TauCeti.Beltrami
