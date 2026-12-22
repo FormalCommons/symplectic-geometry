@@ -934,21 +934,19 @@ theorem pointToward_eq_flagPoint_iff {v : C.V} {i : L} {e : (serreGraph C.data).
 `i` onto the first end of the node `f` is the point of `f` there exactly when the branch
 `(f, false)`, from the first end to the second, lies on the path in the tree from the first end to
 the component of the mark. -/
-theorem pointToward_data_fst_eq_flagPointToward_iff (f : C.Flag) (i : L) :
-    C.pointToward (C.data.fst f) i = C.flagPointToward (C.data.fst f) (C.data.snd f) ↔
+theorem pointToward_data_fst_eq_fstPoint_iff (f : C.Flag) (i : L) :
+    C.pointToward (C.data.fst f) i = (fstPoint C.data f).2 ↔
       (serreGraph C.data).Crosses (C.data.fst f) (C.marking.point i).1 (f, false) := by
-  rw [flagPointToward_data_fst_data_snd, ← flagPoint_false,
-    pointToward_eq_flagPoint_iff (serreGraph_src_false f)]
+  rw [← flagPoint_false, pointToward_eq_flagPoint_iff (serreGraph_src_false f)]
 
 /-- **The mark of `i` lies beyond a node, seen from its second end.** The projection of the mark
 of `i` onto the second end of the node `f` is the point of `f` there exactly when the branch
 `(f, true)`, from the second end to the first, lies on the path in the tree from the second end to
 the component of the mark. -/
-theorem pointToward_data_snd_eq_flagPointToward_iff (f : C.Flag) (i : L) :
-    C.pointToward (C.data.snd f) i = C.flagPointToward (C.data.snd f) (C.data.fst f) ↔
+theorem pointToward_data_snd_eq_sndPoint_iff (f : C.Flag) (i : L) :
+    C.pointToward (C.data.snd f) i = (sndPoint C.data f).2 ↔
       (serreGraph C.data).Crosses (C.data.snd f) (C.marking.point i).1 (f, true) := by
-  rw [flagPointToward_data_snd_data_fst, ← flagPoint_true,
-    pointToward_eq_flagPoint_iff (serreGraph_src_true f)]
+  rw [← flagPoint_true, pointToward_eq_flagPoint_iff (serreGraph_src_true f)]
 
 /-- If the branch `e` lies on the path in the tree from its source to the component of the mark of
 `i`, then the projection of the mark onto the target of `e` is not the flag point of the reverse
@@ -1135,13 +1133,33 @@ theorem pointToward_eq_flagPointToward_of_pointToward_ne {a x : C.V} {i : L} (hx
 /-- **A mark lies on one side of a node.** Its projections onto the two ends of a node `f` are
 not both the point of `f`. -/
 theorem not_pointToward_fst_eq_and_pointToward_snd_eq (f : C.Flag) (i : L) :
-    ¬(C.pointToward (C.data.fst f) i = C.flagPointToward (C.data.fst f) (C.data.snd f) ∧
-      C.pointToward (C.data.snd f) i = C.flagPointToward (C.data.snd f) (C.data.fst f)) := by
+    ¬(C.pointToward (C.data.fst f) i = (fstPoint C.data f).2 ∧
+      C.pointToward (C.data.snd f) i = (sndPoint C.data f).2) := by
   rintro ⟨h₁, h₂⟩
-  rw [pointToward_data_fst_eq_flagPointToward_iff] at h₁
-  rw [flagPointToward_data_snd_data_fst, ← flagPoint_true] at h₂
+  rw [pointToward_data_fst_eq_fstPoint_iff] at h₁
+  rw [← flagPoint_true] at h₂
   exact pointToward_tgt_ne_flagPoint_rev (e := (f, false)) (by rwa [serreGraph_src_false])
     (by rwa [serreGraph_tgt_false, serreGraph_rev])
+
+/-- **A mark not beyond a node from its second end lies beyond it from its first end.** If the
+projection of the mark of `i` onto the second end of the node `f` is not the point of `f` there,
+then its projection onto the first end is the point of `f` there. -/
+theorem pointToward_data_fst_eq_fstPoint_of_ne {f : C.Flag} {i : L}
+    (hi : C.pointToward (C.data.snd f) i ≠ (sndPoint C.data f).2) :
+    C.pointToward (C.data.fst f) i = (fstPoint C.data f).2 := by
+  rw [← flagPointToward_data_snd_data_fst] at hi
+  rw [← flagPointToward_data_fst_data_snd]
+  exact pointToward_eq_flagPointToward_of_pointToward_ne (data_fst_ne_data_snd f).symm hi
+
+/-- **A mark not beyond a node from its first end lies beyond it from its second end.** If the
+projection of the mark of `i` onto the first end of the node `f` is not the point of `f` there,
+then its projection onto the second end is the point of `f` there. -/
+theorem pointToward_data_snd_eq_sndPoint_of_ne {f : C.Flag} {i : L}
+    (hi : C.pointToward (C.data.fst f) i ≠ (fstPoint C.data f).2) :
+    C.pointToward (C.data.snd f) i = (sndPoint C.data f).2 := by
+  rw [← flagPointToward_data_fst_data_snd] at hi
+  rw [← flagPointToward_data_snd_data_fst]
+  exact pointToward_eq_flagPointToward_of_pointToward_ne (data_fst_ne_data_snd f) hi
 
 /-- **The part of the tree beyond a branch has a leaf.** For components `u ≠ v`, consider the
 components `u' ≠ v` whose flag point on `v` is the flag point on `v` toward `u`. One of them, `u'`,
