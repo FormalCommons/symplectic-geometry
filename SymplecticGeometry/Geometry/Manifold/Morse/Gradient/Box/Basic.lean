@@ -366,56 +366,50 @@ theorem isCompl_stable_unstable : IsCompl B.stable B.unstable := by
 
 /-- The continuous linear map `(x, y) ↦ x + y` from `B.stable × B.unstable` to the model space
 `E`, through which the chart `B.q` reads a pair of a stable and an unstable vector at `c`. -/
-noncomputable def addL [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] :
+noncomputable def addL :
     B.stable × B.unstable →L[ℝ] E :=
   (tangentSpaceCastModel 𝓘(ℝ, E) c).toContinuousLinearMap.comp
     (B.stable.subtypeL.coprod B.unstable.subtypeL)
 
-theorem addL_apply [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-    (x : B.stable × B.unstable) :
+theorem addL_apply (x : B.stable × B.unstable) :
     B.addL x = tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2) := by
   simp [addL]
 
 /-- `B.addL x = v` exactly when the sum `x.1 + x.2` in the tangent space at `c` is the vector `v`
 of the model space read in that tangent space. -/
-theorem addL_eq_iff [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-    {x : B.stable × B.unstable} {v : E} :
+theorem addL_eq_iff {x : B.stable × B.unstable} {v : E} :
     B.addL x = v ↔
       (x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2 = (tangentSpaceCastModel 𝓘(ℝ, E) c).symm v := by
   rw [addL_apply, ContinuousLinearEquiv.eq_symm_apply]
 
 /-- The map `B.addL` is injective, since `B.stable` and `B.unstable` are complements. -/
-theorem addL_injective [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] :
+theorem addL_injective :
     Function.Injective B.addL := fun x y hxy ↦
   Submodule.injective_coprod_subtype_of_disjoint B.isCompl_stable_unstable.disjoint
     ((tangentSpaceCastModel 𝓘(ℝ, E) c).injective (by simpa [addL_apply] using hxy))
 
 /-- The point of `M` that the box chart `B` reads as `y ∈ B.stable × B.unstable`: the image of
 `B.addL y` under the inverse of the chart `B.q`. -/
-noncomputable def read [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-    (y : B.stable × B.unstable) : M :=
+noncomputable def read (y : B.stable × B.unstable) : M :=
   B.q.symm (B.addL y)
 
-theorem read_def [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-    (y : B.stable × B.unstable) : B.read y = B.q.symm (B.addL y) := (rfl)
+theorem read_def (y : B.stable × B.unstable) : B.read y = B.q.symm (B.addL y) := (rfl)
 
 /-- A box chart reads the origin as its critical point. -/
 @[simp]
-theorem read_zero [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] : B.read 0 = c := by
+theorem read_zero : B.read 0 = c := by
   rw [read_def, map_zero, ← B.apply_self, B.q.left_inv B.mem_source]
 
 /-- The reading of a box chart is continuous on every set that `B.addL` maps into the target of
 the chart `B.q`. -/
-theorem continuousOn_read [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-    {s : Set (B.stable × B.unstable)} (hs : MapsTo B.addL s B.q.target) :
+theorem continuousOn_read {s : Set (B.stable × B.unstable)} (hs : MapsTo B.addL s B.q.target) :
     ContinuousOn B.read s := by
   rw [show B.read = B.q.symm ∘ B.addL from funext B.read_def]
   exact B.q.continuousOn_symm.comp B.addL.continuous.continuousOn hs
 
 /-- The reading of a box chart is injective on every set that `B.addL` maps into the target of
 the chart `B.q`. -/
-theorem injOn_read [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-    {s : Set (B.stable × B.unstable)} (hs : MapsTo B.addL s B.q.target) :
+theorem injOn_read {s : Set (B.stable × B.unstable)} (hs : MapsTo B.addL s B.q.target) :
     InjOn B.read s := by
   rw [show B.read = B.q.symm ∘ B.addL from funext B.read_def]
   exact B.q.symm.injOn.comp B.addL_injective.injOn (B.q.symm_source ▸ hs)

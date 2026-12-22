@@ -1320,13 +1320,17 @@ orientation sheaf is the sheaf of the K-sheaf `K ↦ Hₙ(M, M ∖ K; k)` of com
 (`orientationRelBoundaryKSheafPullbackIso`) identifies it with the orientation K-sheaf
 `K ↦ Hₙ(M°, M° ∖ K; k)` of `M°`, whose sheaf is the restriction of the orientation sheaf. -/
 def orientationRelBoundarySheafRestrictIso :
-    ((f.halfSpaceModelWithCorners hf).interiorOpens M :
+    (⟨(f.halfSpaceModelWithCorners hf).interior M,
+        (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
         Opens (TopCat.of M)).sheafRestrict.obj (orientationRelBoundarySheaf k M hf) ≅
-      ((f.halfSpaceModelWithCorners hf).interiorOpens M :
+      (⟨(f.halfSpaceModelWithCorners hf).interior M,
+          (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
         Opens (TopCat.of M)).sheafRestrict.obj
         (orientationSheaf k M (f.halfSpaceModelWithCorners hf)) :=
   haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
-  ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso
+  (⟨(f.halfSpaceModelWithCorners hf).interior M,
+      (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
+      Opens (TopCat.of M)).sheafRestrict.mapIso
       (eqToIso (orientationRelBoundarySheaf_def k M hf)) ≪≫
     orientationSheafInteriorRestrictIsoOf k M (f.halfSpaceModelWithCorners hf)
       (orientationRelBoundaryKSheaf k M hf) (orientationRelBoundaryKSheafPullbackIso k M hf)
@@ -1338,7 +1342,9 @@ sheaf is the relative orientation sheaf, and for the excision isomorphism
 theorem orientationRelBoundarySheafRestrictIso_def :
     orientationRelBoundarySheafRestrictIso k M hf =
       haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
-      ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso
+      (⟨(f.halfSpaceModelWithCorners hf).interior M,
+          (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
+          Opens (TopCat.of M)).sheafRestrict.mapIso
           (eqToIso (orientationRelBoundarySheaf_def k M hf)) ≪≫
         orientationSheafInteriorRestrictIsoOf k M (f.halfSpaceModelWithCorners hf)
           (orientationRelBoundaryKSheaf k M hf) (orientationRelBoundaryKSheafPullbackIso k M hf) :=
@@ -1352,11 +1358,12 @@ as a section of the local homology K-presheaf of `M` (`orientationRelBoundaryShe
 followed by the excision isomorphism `orientationRelBoundaryKSheafPullbackIso` at `L`. -/
 @[reassoc]
 theorem orientationRelBoundarySheafRestrictIso_hom_app_kRestrict
-    (V : Opens ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)))
-    (L : Compacts ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)))
-    (hL : (L : Set ((f.halfSpaceModelWithCorners hf).interiorOpens M)) ⊆ V) :
+    (V : Opens ((f.halfSpaceModelWithCorners hf).interior M))
+    (L : Compacts ((f.halfSpaceModelWithCorners hf).interior M))
+    (hL : (L : Set ((f.halfSpaceModelWithCorners hf).interior M)) ⊆ V) :
     haveI := ChartedSpace.locallyCompactSpace E ((f.halfSpaceModelWithCorners hf).interior M)
-    let U : Opens (TopCat.of M) := (f.halfSpaceModelWithCorners hf).interiorOpens M
+    let U : Opens (TopCat.of M) := ⟨(f.halfSpaceModelWithCorners hf).interior M,
+      (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩
     (orientationRelBoundarySheafRestrictIso k M hf).hom.hom.app (Opposite.op V) ≫
         eqToHom (congrArg
           (fun F ↦ F.presheaf.obj (Opposite.op (U.isOpenEmbedding_ofHom_val.functor.obj V)))
@@ -1377,11 +1384,7 @@ theorem orientationRelBoundarySheafRestrictIso_hom_app_kRestrict
   have h := orientationSheafInteriorRestrictIsoOf_hom_app_kRestrict k M
     (f.halfSpaceModelWithCorners hf) (orientationRelBoundaryKSheaf k M hf)
     (orientationRelBoundaryKSheafPullbackIso k M hf) V L hL
-  rw [orientationRelBoundarySheafRestrictIso_def]
-  -- `erw`: the isomorphism is stated on `(f.halfSpaceModelWithCorners hf).interiorOpens M`, and
-  -- the factor `orientationSheafInteriorRestrictIsoOf` on the open
-  -- `⟨(f.halfSpaceModelWithCorners hf).interior M, _⟩`, which agree only by unfolding
-  erw [Iso.trans_hom]
+  rw [orientationRelBoundarySheafRestrictIso_def, Iso.trans_hom]
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Functor.mapIso_hom,
     eqToIso.hom] at h ⊢
   erw [IsOpen.sheafRestrictPushforwardIso_hom_hom_app, TopCat.KPresheaf.toPresheaf_map_kRestrict,
@@ -1404,7 +1407,7 @@ def orientationRelBoundarySheafIso :
       (fun _ hx ↦ isZero_stalk_orientationRelBoundarySheaf k hf
         (by rw [← ModelWithCorners.compl_interior]; exact hx))
       (orientationRelBoundarySheafRestrictIso k M hf) ≪≫
-    eqToIso (interiorOrientationSheaf_def k M (f.halfSpaceModelWithCorners hf)).symm
+    eqToIso (by rw [interiorOrientationSheaf_def, ModelWithCorners.interiorOpens_def])
 
 /-- The isomorphism `orientationRelBoundarySheafIso` is
 `TopologicalSpace.Opens.isoExtendByZeroObj` applied to
@@ -1416,20 +1419,25 @@ theorem orientationRelBoundarySheafIso_def :
           (fun _ hx ↦ isZero_stalk_orientationRelBoundarySheaf k hf
             (by rw [← ModelWithCorners.compl_interior]; exact hx))
           (orientationRelBoundarySheafRestrictIso k M hf) ≪≫
-        eqToIso (interiorOrientationSheaf_def k M (f.halfSpaceModelWithCorners hf)).symm :=
+        eqToIso (by rw [interiorOrientationSheaf_def, ModelWithCorners.interiorOpens_def]) :=
   (rfl)
 
 /-- The isomorphism `orientationRelBoundarySheafIso`, followed by the counit
 `interiorOrientationSheafToOrientationSheaf : j_! j^* 𝔬_M ⟶ 𝔬_M`, restricts on the interior to
 `orientationRelBoundarySheafRestrictIso`. -/
 theorem sheafRestrict_map_orientationRelBoundarySheafIso_hom_comp_counit :
-    ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)).sheafRestrict.map
+    (⟨(f.halfSpaceModelWithCorners hf).interior M,
+        (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
+        Opens (TopCat.of M)).sheafRestrict.map
         ((orientationRelBoundarySheafIso k M hf).hom ≫
           interiorOrientationSheafToOrientationSheaf k M (f.halfSpaceModelWithCorners hf)) =
       (orientationRelBoundarySheafRestrictIso k M hf).hom := by
   rw [orientationRelBoundarySheafIso_def, interiorOrientationSheafToOrientationSheaf_def,
-    Iso.trans_hom, eqToIso.hom, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
-    Opens.sheafRestrict_map_isoExtendByZeroObj_hom_comp_counit]
+    Iso.trans_hom, eqToIso.hom, Category.assoc, eqToHom_trans_assoc]
+  -- `delta`: the counit is that of `interiorOpens`, which `rw [ModelWithCorners.interiorOpens_def]`
+  -- cannot replace, since the types of the morphisms around it depend on it
+  delta ModelWithCorners.interiorOpens
+  rw [eqToHom_refl, Category.id_comp, Opens.sheafRestrict_map_isoExtendByZeroObj_hom_comp_counit]
 
 /-- A morphism `φ : 𝔬_rel → 𝔬_M` from the relative orientation sheaf to the orientation sheaf
 whose restriction to the interior is `orientationRelBoundarySheafRestrictIso` is, after the
@@ -1439,14 +1447,17 @@ inverse of `orientationRelBoundarySheafIso`, the counit
 theorem orientationRelBoundarySheafIso_inv_comp_eq_counit
     (φ : orientationRelBoundarySheaf k M hf ⟶
       orientationSheaf k M (f.halfSpaceModelWithCorners hf))
-    (h : ((f.halfSpaceModelWithCorners hf).interiorOpens M :
+    (h : (⟨(f.halfSpaceModelWithCorners hf).interior M,
+        (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
         Opens (TopCat.of M)).sheafRestrict.map φ =
       (orientationRelBoundarySheafRestrictIso k M hf).hom) :
     (orientationRelBoundarySheafIso k M hf).inv ≫ φ =
       interiorOrientationSheafToOrientationSheaf k M (f.halfSpaceModelWithCorners hf) := by
   rw [orientationRelBoundarySheafIso_def, interiorOrientationSheafToOrientationSheaf_def,
-    Iso.trans_inv, eqToIso.inv, Category.assoc,
-    Opens.isoExtendByZeroObj_inv_comp_eq_counit _ _ _ φ h]
+    Iso.trans_inv, eqToIso.inv, Category.assoc]
+  -- `delta`: as in `sheafRestrict_map_orientationRelBoundarySheafIso_hom_comp_counit`
+  delta ModelWithCorners.interiorOpens
+  rw [Opens.isoExtendByZeroObj_inv_comp_eq_counit _ _ _ φ h]
 
 /-- The morphism `𝔬_rel ⟶ 𝔬_M` from the orientation sheaf of `M` relative to its boundary to the
 orientation sheaf of `M`, for the half-space model `I = f.halfSpaceModelWithCorners hf`: the
@@ -1470,13 +1481,15 @@ theorem isIso_stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf {x 
     (hx : x ∈ (f.halfSpaceModelWithCorners hf).interiorOpens M) :
     IsIso ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
       (orientationRelBoundarySheafToOrientationSheaf k M hf).hom) := by
-  have : IsIso (((f.halfSpaceModelWithCorners hf).interiorOpens M :
+  have : IsIso ((⟨(f.halfSpaceModelWithCorners hf).interior M,
+      (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
       Opens (TopCat.of M)).sheafRestrict.map
         (orientationRelBoundarySheafToOrientationSheaf k M hf)) := by
     rw [orientationRelBoundarySheafToOrientationSheaf_def,
       sheafRestrict_map_orientationRelBoundarySheafIso_hom_comp_counit]
     infer_instance
-  exact Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map _ _ hx
+  exact Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map _ _
+    (Opens.mem_mk.2 (ModelWithCorners.mem_interiorOpens_iff_mem_interior.1 hx))
 
 end ExtensionByZero
 
