@@ -259,7 +259,7 @@ theorem card_filter_eq_one_eq_card_filter_pos_iff {n : ℕ} {x : Fin n → ℝ}
     #{k | x k = 1} = #{k | 0 < x k} ↔ ∃ i, simplexVertex n i = x := by
   rw [exists_simplexVertex_eq_iff]
   refine ⟨fun h ↦ ⟨hx, fun k ↦ ?_⟩, fun ⟨_, h01⟩ ↦ ?_⟩
-  · refine (((mem_orderPolytope.1 hx).1 k).1.eq_or_lt).imp Eq.symm fun hk ↦ ?_
+  · refine ((apply_mem_Icc_of_mem_orderPolytope hx k).1.eq_or_lt).imp Eq.symm fun hk ↦ ?_
     rw [apply_eq_one_iff_le_card_add hx, h]
     exact (apply_pos_iff_le_card_add hx k).1 hk
   · refine le_antisymm (card_filter_eq_one_le_card_filter_pos x) (card_le_card fun k hk ↦ ?_)
@@ -390,7 +390,7 @@ theorem simplexCoordsToBary_pos_of_val_eq_card {n : ℕ} {x : Fin n → ℝ}
     | zero => rw [Fin.castSucc_zero, Fin.cons_zero]
     | succ k =>
       rw [← Fin.succ_castSucc, Fin.cons_succ, Fin.snoc_castSucc]
-      refine le_antisymm (not_lt.1 fun hk ↦ ?_) ((mem_orderPolytope.1 hx).1 k).1
+      refine le_antisymm (not_lt.1 fun hk ↦ ?_) (apply_mem_Icc_of_mem_orderPolytope hx k).1
       have := (apply_pos_iff_le_card_add hx k).1 hk
       rw [Fin.val_succ] at hrev
       omega

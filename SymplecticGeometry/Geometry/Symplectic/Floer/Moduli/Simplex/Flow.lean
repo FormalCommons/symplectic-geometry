@@ -9,6 +9,7 @@ public import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 public import TauCeti.Geometry.Manifold.Flow.Basic
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Analysis.SpecialFunctions.Trigonometric.Arctan
 import TauCeti.Analysis.SpecialFunctions.Trigonometric.Arctan
 
@@ -92,7 +93,7 @@ theorem simplexFlowField_eq_zero_iff {x : Fin n → ℝ} (hx : x ∈ orderPolyto
     simplexFlowField n x = 0 ↔ ∃ i, simplexVertex n i = x := by
   rw [exists_simplexVertex_eq_iff, funext_iff]
   refine ⟨fun h ↦ ⟨hx, fun k ↦ ?_⟩, fun h k ↦ simplexFlowField_apply_eq_zero (h.2 k)⟩
-  have hk := (mem_orderPolytope.1 hx).1 k
+  have hk := apply_mem_Icc_of_mem_orderPolytope hx k
   by_contra! hne
   -- strictly between `0` and `1`, the sine of `π x k` is positive
   have hsin : 0 < sin (π * x k) :=
@@ -222,46 +223,47 @@ theorem simplexFlow_apply (n : ℕ) (s : ℝ) (x : Fin n → ℝ) (i : Fin n) :
 
 theorem simplexFlow_zero {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n)) :
     simplexFlow n 0 x = x :=
-  funext fun i ↦ simplexFlowCoord_zero_left ((mem_orderPolytope.1 hx).1 i)
+  funext fun i ↦ simplexFlowCoord_zero_left (apply_mem_Icc_of_mem_orderPolytope hx i)
 
 theorem simplexFlow_simplexFlow (s t : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n)) :
     simplexFlow n s (simplexFlow n t x) = simplexFlow n (s + t) x :=
-  funext fun i ↦ simplexFlowCoord_simplexFlowCoord s t ((mem_orderPolytope.1 hx).1 i)
+  funext fun i ↦ simplexFlowCoord_simplexFlowCoord s t (apply_mem_Icc_of_mem_orderPolytope hx i)
 
 /-- The flow line of a point of the simplex solves the equation of `simplexFlowField n`. -/
 theorem hasDerivAt_simplexFlow {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n)) (s : ℝ) :
     HasDerivAt (fun s ↦ simplexFlow n s x) (simplexFlowField n (simplexFlow n s x)) s :=
-  hasDerivAt_pi.2 fun i ↦ hasDerivAt_simplexFlowCoord ((mem_orderPolytope.1 hx).1 i) s
+  hasDerivAt_pi.2 fun i ↦ hasDerivAt_simplexFlowCoord (apply_mem_Icc_of_mem_orderPolytope hx i) s
 
 /-- The flow on the simplex preserves the order of the coordinates of a point of the simplex. -/
 theorem simplexFlow_apply_le_apply_iff (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n))
     (i j : Fin n) : simplexFlow n s x i ≤ simplexFlow n s x j ↔ x i ≤ x j :=
-  (strictMonoOn_simplexFlowCoord s).le_iff_le ((mem_orderPolytope.1 hx).1 i)
-    ((mem_orderPolytope.1 hx).1 j)
+  (strictMonoOn_simplexFlowCoord s).le_iff_le (apply_mem_Icc_of_mem_orderPolytope hx i)
+    (apply_mem_Icc_of_mem_orderPolytope hx j)
 
 theorem simplexFlow_apply_lt_apply_iff (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n))
     (i j : Fin n) : simplexFlow n s x i < simplexFlow n s x j ↔ x i < x j :=
-  (strictMonoOn_simplexFlowCoord s).lt_iff_lt ((mem_orderPolytope.1 hx).1 i)
-    ((mem_orderPolytope.1 hx).1 j)
+  (strictMonoOn_simplexFlowCoord s).lt_iff_lt (apply_mem_Icc_of_mem_orderPolytope hx i)
+    (apply_mem_Icc_of_mem_orderPolytope hx j)
 
 theorem simplexFlow_apply_eq_apply_iff (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n))
     (i j : Fin n) : simplexFlow n s x i = simplexFlow n s x j ↔ x i = x j :=
-  (strictMonoOn_simplexFlowCoord s).injOn.eq_iff ((mem_orderPolytope.1 hx).1 i)
-    ((mem_orderPolytope.1 hx).1 j)
+  (strictMonoOn_simplexFlowCoord s).injOn.eq_iff (apply_mem_Icc_of_mem_orderPolytope hx i)
+    (apply_mem_Icc_of_mem_orderPolytope hx j)
 
 theorem simplexFlow_apply_eq_zero_iff (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n))
     (i : Fin n) : simplexFlow n s x i = 0 ↔ x i = 0 :=
-  simplexFlowCoord_eq_zero_iff s ((mem_orderPolytope.1 hx).1 i)
+  simplexFlowCoord_eq_zero_iff s (apply_mem_Icc_of_mem_orderPolytope hx i)
 
 theorem simplexFlow_apply_eq_one_iff (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n))
     (i : Fin n) : simplexFlow n s x i = 1 ↔ x i = 1 :=
-  simplexFlowCoord_eq_one_iff s ((mem_orderPolytope.1 hx).1 i)
+  simplexFlowCoord_eq_one_iff s (apply_mem_Icc_of_mem_orderPolytope hx i)
 
 /-- The flow on the simplex preserves the simplex `orderPolytope (Fin n)`. -/
 theorem simplexFlow_mem_orderPolytope (s : ℝ) {x : Fin n → ℝ} (hx : x ∈ orderPolytope (Fin n)) :
     simplexFlow n s x ∈ orderPolytope (Fin n) :=
-  mem_orderPolytope.2 ⟨fun i ↦ simplexFlowCoord_mem_Icc s ((mem_orderPolytope.1 hx).1 i),
-    fun i j hij ↦ (simplexFlow_apply_le_apply_iff s hx i j).2 ((mem_orderPolytope.1 hx).2 hij)⟩
+  mem_orderPolytope.2
+    ⟨fun i ↦ simplexFlowCoord_mem_Icc s (apply_mem_Icc_of_mem_orderPolytope hx i),
+      fun i j hij ↦ (simplexFlow_apply_le_apply_iff s hx i j).2 ((mem_orderPolytope.1 hx).2 hij)⟩
 
 theorem mapsTo_simplexFlow (n : ℕ) (s : ℝ) :
     MapsTo (simplexFlow n s) (orderPolytope (Fin n)) (orderPolytope (Fin n)) :=
