@@ -388,14 +388,9 @@ theorem exists_reindex_inl_eq_and_range_eq (m : Marking d L) {S : Set (Σ i, X i
     ∃ (r : ℕ) (m' : Marking d (L ⊕ Fin r)), m'.reindex .inl = m ∧
       range (fun k ↦ m'.point (.inr k)) = S ∧
         ∀ i, m'.specialPoints i = m.specialPoints i ∪ Sigma.mk i ⁻¹' S := by
-  have := hS.fintype
-  let e := Fintype.equivFin S
-  let y : Fin (Fintype.card S) → Σ i, X i := fun k ↦ (e.symm k).val
-  have hy : range y = S := (e.symm.surjective.range_comp Subtype.val).trans Subtype.range_coe
-  refine ⟨_, m.sumElim y (Subtype.val_injective.comp e.symm.injective)
-    fun k ↦ hSm _ (e.symm k).property, reindex_inl_sumElim .., ?_, fun i ↦ ?_⟩
-  · simpa only [point_sumElim_inr] using hy
-  · rw [specialPoints_sumElim, hy]
+  obtain ⟨r, y, hy, rfl⟩ := hS.fin_param
+  exact ⟨r, m.sumElim y hy fun k ↦ hSm _ ⟨k, rfl⟩, reindex_inl_sumElim .., rfl,
+    fun i ↦ specialPoints_sumElim ..⟩
 
 /-- **Two markings with common marks merge into one.** Let `m` and `m'` be markings labelled by
 `L ⊕ Fin r` and `L ⊕ Fin s` with the same marks of the labels `inl l`. Then there are a marking

@@ -58,7 +58,6 @@ theorem exists_reindex_inl_eq_le_encard_specialPoints [Finite ι] [Finite Flag] 
         rw [hsp]
         exact .inr ⟨(i, j), rfl⟩
 
-
 end TauCeti.NodalGluing.Marking
 
 end
