@@ -198,7 +198,8 @@ theorem flagPointToward_clutch_inl_inl (u w : C₁.V) :
   · rw [huw, flagPointToward_self, flagPointToward_self]
   refine flagPointToward_eq_apply_flagPointToward huw
     (fun e ↦ (some (.inl e.1), e.2)) id (fun e hes _ ↦ ?_)
-    (fun _ _ hec ↦ (crosses_serreGraph_clutch_inl_inl_iff C₁.isTree C₂.isTree.isAcyclic).2 hec)
+    (fun _ _ hec ↦ (crosses_serreGraph_clutch_inl_inl_iff C₁.isTree.isAcyclic C₂.isTree.isAcyclic
+      (C₁.isTree.nonempty_path _ _)).2 hec)
     (fun e _ _ ↦ ?_)
   · rw [← hes]
     exact serreGraph_src_clutch_some_inl (X := fun _ ↦ OnePoint ℂ)
@@ -215,7 +216,8 @@ theorem flagPointToward_clutch_inr_inr (u w : C₂.V) :
   · rw [huw, flagPointToward_self, flagPointToward_self]
   refine flagPointToward_eq_apply_flagPointToward huw
     (fun e ↦ (some (.inr e.1), e.2)) id (fun e hes _ ↦ ?_)
-    (fun _ _ hec ↦ (crosses_serreGraph_clutch_inr_inr_iff C₁.isTree.isAcyclic C₂.isTree).2 hec)
+    (fun _ _ hec ↦ (crosses_serreGraph_clutch_inr_inr_iff C₁.isTree.isAcyclic C₂.isTree.isAcyclic
+      (C₂.isTree.nonempty_path _ _)).2 hec)
     (fun e _ _ ↦ ?_)
   · rw [← hes]
     exact serreGraph_src_clutch_some_inr (X := fun _ ↦ OnePoint ℂ)

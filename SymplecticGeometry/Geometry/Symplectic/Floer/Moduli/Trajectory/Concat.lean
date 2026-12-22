@@ -270,7 +270,8 @@ theorem cylinders_concat_castAdd (i : Fin (D₁.length + 1)) :
   · rw [marking_point_concat_zero, Fin.val_cast, Fin.val_castAdd, concatInl_eq_inl,
       concatInl_eq_inl]
     -- As in `length_concat`, the relabelled tree has the gluing data of `D₁`.
-    exact (dist_serreGraph_clutch_inl_inl D₁.isTree D₂.isTree.isAcyclic _ _).trans
+    exact (dist_serreGraph_clutch_inl_inl D₁.isTree.isAcyclic D₂.isTree.isAcyclic
+      (D₁.isTree.nonempty_path _ _)).trans
       (D₁.dist_cylinders i)
 
 /-- **The cylinders of `D₂` come next.** The `j`-th cylinder of `D₂` is the cylinder of index
@@ -320,7 +321,8 @@ theorem attachedCylinder_concatInl (v : D₁.V) :
     rw [marking_point_reindex_none_left]
     exact D₁.isBetween_attachedCylinder v
   · rw [marking_point_concat_zero, concatInl_eq_inl, concatInl_eq_inl, concatInl_eq_inl]
-    exact (isBetween_serreGraph_clutch_inl_inl_iff D₁.isTree D₂.isTree.isAcyclic).2
+    exact (isBetween_serreGraph_clutch_inl_inl_iff D₁.isTree.isAcyclic D₂.isTree.isAcyclic
+      (D₁.isTree.nonempty_path _ _)).2
       ⟨_, D₁.isBetween_fst_marking_attachedCylinder v 0, rfl⟩
   · rw [marking_point_concat_one, concatInl_eq_inl, concatInl_eq_inl, concatInr_eq_inr]
     refine (isBetween_serreGraph_clutch_inr_inl_iff D₁.isTree D₂.isTree).2 (.inr ⟨_, ?_, rfl⟩)
@@ -343,7 +345,8 @@ theorem attachedCylinder_concatInr (v : D₂.V) :
     rw [marking_point_reindex_none_right]
     exact D₂.isBetween_fst_marking_attachedCylinder v 0
   · rw [marking_point_concat_one, concatInr_eq_inr, concatInr_eq_inr, concatInr_eq_inr]
-    exact (isBetween_serreGraph_clutch_inr_inr_iff D₁.isTree.isAcyclic D₂.isTree).2
+    exact (isBetween_serreGraph_clutch_inr_inr_iff D₁.isTree.isAcyclic D₂.isTree.isAcyclic
+      (D₂.isTree.nonempty_path _ _)).2
       ⟨_, D₂.isBetween_fst_marking_attachedCylinder v 1, rfl⟩
 
 /-- **The index of the cylinder to which a component of `D₁` is attached** in the concatenation
