@@ -387,7 +387,9 @@ normed space of dimension `n`, `f ≠ 0`, and coefficients `k`:
   sheaf of `TauCeti.orientationKSheaf` of the interior, with
   `orientationSheaf_def`; for a boundaryless `M`, `orientationSheafIso`
   with the sheaf of `orientationKSheaf` itself;
-- `orientationRelBoundarySheafIso`: $\mathfrak o_{M\,\mathrm{rel}\,\partial}
+- `orientationRelBoundarySheafIso`, in
+  `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/ExtensionByZero.lean`:
+  $\mathfrak o_{M\,\mathrm{rel}\,\partial}
   \cong j_!\,j^*\mathfrak o_M$, $j$ the inclusion of the interior;
 - `orientationSheaf_isLocallyConstant`, for any model with corners `I`, and
   the same for the interior: the sheaves are locally isomorphic to the
