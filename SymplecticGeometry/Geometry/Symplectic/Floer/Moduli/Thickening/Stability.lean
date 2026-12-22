@@ -25,9 +25,13 @@ pre-trajectory, extended to the normalization
 of each datum (`SymplecticGeometry.Floer.ThickenedTrajectory.KeepsThickening`). Both conditions
 say that it lies in the isotropy group of one map: the map `w` paired, at each point, with the
 labels `(α, k)` of the extra marks there
-(`SymplecticGeometry.Floer.ThickenedTrajectory.markedNormalizationMap`). So `x` is stable exactly
-when that isotropy group is finite
-(`SymplecticGeometry.Floer.ThickenedTrajectory.isStable_iff_finite_isotropy`).
+(`SymplecticGeometry.Floer.ThickenedTrajectory.markedNormalizationMap`). The automorphism group of
+`x` is isomorphic to that isotropy group
+(`SymplecticGeometry.Floer.ThickenedTrajectory.autMulEquivIsotropy`), as for trajectories
+(`SymplecticGeometry.Floer.Trajectory.autMulEquivIsotropy`), so `x` is stable exactly when that
+isotropy group is finite
+(`SymplecticGeometry.Floer.ThickenedTrajectory.isStable_iff_finite_isotropy`). The proof of
+`autMulEquivIsotropy` follows that of `SymplecticGeometry.Floer.Trajectory.autMulEquivIsotropy`.
 
 For the sufficient condition, the finiteness of that isotropy group is checked one component at
 a time, by Tau Ceti's `TauCeti.NodalGluing.AuxiliaryAut.finite_isotropy_of_forall_finite_setOf`.
@@ -56,6 +60,8 @@ every extra mark too, and the isotropy group above is infinite
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.markedNormalizationMap`: the map `w` on the
   normalization, paired with the labels of the extra marks at each point.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.autMulEquivIsotropy`: the automorphism group of a
+  thickened trajectory is isomorphic to the isotropy group of `markedNormalizationMap`.
 
 ## Main results
 
@@ -173,30 +179,61 @@ theorem keepsThickening_isoOfIsotropy (y₀ : M × AddCircle (1 : ℝ) × orderP
     rw [PreTrajectory.domainIso_isoOfIsotropy]
     exact hg α k
 
+/-- **The automorphisms of a thickened trajectory are an isotropy group.** For any value `y₀`,
+an automorphism of `x` is its automorphism of the domain, which lies in the isotropy group of
+`markedNormalizationMap y₀`: it preserves the map `w`, extended to the normalization by `y₀`, and
+fixes every extra mark. Conversely, each element of that isotropy group is the automorphism of the
+domain of exactly one automorphism of `x` (`PreTrajectory.isoOfIsotropy`, which keeps the
+thickening data by `keepsThickening_isoOfIsotropy`). The product of automorphisms is the composite
+of their automorphisms of the domain. This is the thickened counterpart of
+`Trajectory.autMulEquivIsotropy`. -/
+def autMulEquivIsotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
+    Aut x ≃* AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+      (x.markedNormalizationMap y₀) where
+  toFun g := ⟨PreTrajectory.Iso.domainIso (g.asIso.hom : x.Iso x).val.hom,
+    (x.mem_isotropy_markedNormalizationMap_iff y₀ _).2
+      ⟨(x.mem_isotropy_normalizationMap_iff y₀ _).2
+        (PreTrajectory.Iso.map_puncturedHomeomorph _),
+      (Iso.keepsThickening g.asIso.hom).domainIso_segmentIncl_marking_point_inr⟩⟩
+  invFun g := .of <| (Groupoid.isoEquivHom x x).symm
+    (⟨InducedCategory.homMk (x.isoOfIsotropy y₀
+        ⟨g, ((x.mem_isotropy_markedNormalizationMap_iff y₀ _).1 g.property).1⟩),
+      mem_isoSubgroupoid_arrows_iff.2 <| x.keepsThickening_isoOfIsotropy y₀ _
+        ((x.mem_isotropy_markedNormalizationMap_iff y₀ _).1 g.property).2⟩ : x.Iso x)
+  left_inv _ := Aut.ext <| CategoryTheory.Iso.ext <| InducedWideGroupoid.hom_ext <|
+    PreTrajectory.hom_ext (x.domainIso_isoOfIsotropy y₀ _)
+  right_inv g := Subtype.ext (x.domainIso_isoOfIsotropy y₀ _)
+  map_mul' g g' := Subtype.ext <| by
+    simp [Aut.mul_asIso, AuxiliaryAut.mul_def]
+
+/-- The isotropy element of an automorphism of a thickened trajectory is its automorphism of the
+domain. -/
+@[simp]
+theorem coe_autMulEquivIsotropy_apply (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    (g : Aut x) :
+    (x.autMulEquivIsotropy y₀ g : x.domain.toTreeCurve.Iso x.domain.toTreeCurve) =
+      PreTrajectory.Iso.domainIso (g.asIso.hom : x.Iso x).val.hom :=
+  (rfl)
+
+/-- The automorphism of a thickened trajectory given by an isotropy element acts on the domain
+by that element. -/
+@[simp]
+theorem domainIso_autMulEquivIsotropy_symm_apply_hom
+    (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    (g : AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+      (x.markedNormalizationMap y₀)) :
+    PreTrajectory.Iso.domainIso
+        (((x.autMulEquivIsotropy y₀).symm g).asIso.hom : x.Iso x).val.hom = g :=
+  x.domainIso_isoOfIsotropy y₀
+    ⟨g, ((x.mem_isotropy_markedNormalizationMap_iff y₀ _).1 g.property).1⟩
+
 /-- **Stability is the finiteness of an isotropy group.** For any value `y₀`, a thickened
 trajectory is stable exactly when only finitely many automorphisms of its domain intertwine
 `markedNormalizationMap y₀`, that is, preserve the map `w` and fix every extra mark. -/
 theorem isStable_iff_finite_isotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
     x.IsStable ↔ Finite (AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
-      (x.markedNormalizationMap y₀)) := by
-  rw [isStable_iff_finite_iso]
-  refine ⟨fun _ ↦ ?_, fun _ ↦ ?_⟩
-  · have hg (g : AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
-        (x.markedNormalizationMap y₀)) :=
-      (x.mem_isotropy_markedNormalizationMap_iff y₀ _).1 g.property
-    refine Finite.of_injective (fun g ↦ (⟨InducedCategory.homMk
-        (x.isoOfIsotropy y₀ ⟨_, (hg g).1⟩), mem_isoSubgroupoid_arrows_iff.2 <|
-          x.keepsThickening_isoOfIsotropy y₀ _ (hg g).2⟩ : x.Iso x)) fun g g' he ↦ ?_
-    simpa using congrArg (fun f : x.Iso x ↦ PreTrajectory.Iso.domainIso f.val.hom) he
-  · refine Finite.of_injective (fun e : x.Iso x ↦ (⟨PreTrajectory.Iso.domainIso e.val.hom,
-        (x.mem_isotropy_markedNormalizationMap_iff y₀ _).2
-          ⟨(x.mem_isotropy_normalizationMap_iff y₀ _).2
-            (PreTrajectory.Iso.map_puncturedHomeomorph e.val.hom),
-          (Iso.keepsThickening e).domainIso_segmentIncl_marking_point_inr⟩⟩ :
-        AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
-          (x.markedNormalizationMap y₀)))
-      fun e e' hee' ↦ Subtype.ext <| InducedCategory.hom_ext <| PreTrajectory.hom_ext <|
-        congrArg Subtype.val hee'
+      (x.markedNormalizationMap y₀)) :=
+  x.isStable_def.trans (x.autMulEquivIsotropy y₀).toEquiv.finite_iff
 
 /-! ### A sufficient condition -/
 

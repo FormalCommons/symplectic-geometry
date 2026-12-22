@@ -160,7 +160,7 @@ theorem apply_eq_coe_mul {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ moduli
     {q₁ q₂ q : Fin 4 ↪ L} (h₁ : ⇑q₁ = ![c, b, a, d]) (h₂ : ⇑q₂ = ![c, d, a, e])
     (h : ⇑q = ![c, b, a, e]) {x y : ℂ} (hx : w q₁ = x) (hy : w q₂ = y) :
     w q = (x * y : ℂ) := by
-  obtain ⟨p, hp, -⟩ := exists_tendsto_crossRatios_of_mem_moduliSet hw (Fin.castSuccEmb.trans q₁)
+  obtain ⟨p, hp, -⟩ := exists_tendsto_crossRatios_of_mem_moduliSet hw (Fin.Embedding.init q₁)
   have hlim (r : Fin 4 ↪ L) := tendsto_pi_nhds.1 hp r
   obtain ⟨u, hu, hu'⟩ := exists_tendsto_of_tendsto_coe (hx ▸ hlim q₁)
   obtain ⟨v, hv, hv'⟩ := exists_tendsto_of_tendsto_coe (hy ▸ hlim q₂)
