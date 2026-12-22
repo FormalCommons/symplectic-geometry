@@ -20,9 +20,9 @@ a child level at a bubbling point `z`. Write `κₙ = εₙ ε'ₙ` and `σₙ =
 file shows that the energy of the maps `uₙ` over the necks `R κₙ ε''ₙ ≤ |w - σₙ| ≤ r κₙ` of `ℂ`
 tends to `0`, for large `R` and then small `r > 0`, when the `uₙ` solve the Floer equation for
 data at parameters `pₙ` in a compact window, the three neck bounds `outer`, `annulus` and `inner`
-of `TauCeti.SmoothTwoForm.IsBubbleTreeNeck`
-(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`) hold for
-the pair of levels, and the annuli of the bound `annulus` lie in the domains of the `uₙ`. The
+of `TauCeti.SmoothTwoForm.IsSmallNeck`, the condition of `IsBubbleTreeNeck` at each pair
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`), hold
+for the pair of levels, and the annuli of the bound `annulus` lie in the domains of the `uₙ`. The
 result is first stated for any centres `σₙ`, outer scales `κₙ` and ratios `ε''ₙ → 0⁺`.
 
 ## Main results
@@ -92,7 +92,7 @@ Then for every `η' > 0`, for large `R` and then small `r > 0`, the necks
 `R κₙ ε''ₙ ≤ |w - σₙ| ≤ r κₙ` eventually carry energy less than `η'`.
 
 The first, third and fourth hypotheses have the form of the bounds `outer`, `annulus` and `inner`
-of `IsBubbleTreeNeck`. With the second, they are the soft-rescaling hypotheses of Tau Ceti's
+of `IsSmallNeck`. With the second, they are the soft-rescaling hypotheses of Tau Ceti's
 neck theorem `IsNondegenerate.exists_pos_forall_eventually_setIntegral_annulus_lt_of_floer_nested`
 at the child scale `8 κₙ ε''ₙ` and the outer scale `κₙ`. -/
 theorem
@@ -163,8 +163,8 @@ parameters in a compact window.** With the Floer data and `δ₀` of
 `IsBubbleLevel … u (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z ε'' s'' Z'' v'' q'' m'' a''`
 be a level for the data `K_{pₙ}`, such as a child at `z` of a level
 `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a`, with `κₙ = εₙ ε'ₙ` eventually positive, and write
-`σₙ = sₙ + εₙ s'ₙ + κₙ s''ₙ`. Suppose that the bounds `outer` and `inner` of `IsBubbleTreeNeck`
-hold for this pair, and its bound `annulus` with a threshold `δ ≤ δ₀` (`IsBubbleTreeNeck` gives it
+`σₙ = sₙ + εₙ s'ₙ + κₙ s''ₙ`. Suppose that the bounds `outer` and `inner` of `IsSmallNeck`
+hold for this pair, and its bound `annulus` with a threshold `δ ≤ δ₀` (`IsSmallNeck` gives it
 when `m' z ≤ a'' + η`). Suppose further, beyond what `IsBubbleTreeNeck` gives, that for small
 `ρ > 0` the annuli `2 κₙ ε''ₙ ≤ |w - σₙ| ≤ 2 ρ κₙ` eventually lie in `Ωₙ`. Then for every
 `η' > 0`, for large `R` and then small `r > 0`, the necks `R κₙ ε''ₙ ≤ |w - σₙ| ≤ r κₙ` eventually
