@@ -40,7 +40,10 @@ then with `ihom y`, by internal currying (`MonoidalClosed.ihomCurryNatIso`).
   (`CategoryTheory.Sheaf.sheafComposeIhomUnitIso_hom_hom_app_apply`).
 * `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`: the isomorphism of functors
   `sheafCompose J (ihom (x ⊗ y)) ≅ sheafCompose J (ihom x) ⋙ sheafCompose J (ihom y)`, whose
-  component at a sheaf `F` and an object `U` is `MonoidalClosed.ihomCurryIso x y (F.obj.obj U)`.
+  component at a sheaf `F` and an object `U` is `MonoidalClosed.ihomCurryIso x y (F.obj.obj U)`,
+  whose two directions `MonoidalClosed.ihomCurry` and `MonoidalClosed.ihomUncurry` the simp lemmas
+  `CategoryTheory.Sheaf.sheafComposeIhomTensorIso_hom_app_hom_app` and
+  `CategoryTheory.Sheaf.sheafComposeIhomTensorIso_inv_app_hom_app` give.
 -/
 
 public section
@@ -145,19 +148,22 @@ def sheafComposeIhomTensorIso :
   sheafComposeMapIso J (MonoidalClosed.ihomCurryNatIso x y) ≪≫
     sheafComposeCompIso J (ihom x) (ihom y)
 
-/-- The component of `sheafComposeIhomTensorIso x y` at a sheaf `F` and an object `U` is the
-internal currying isomorphism `MonoidalClosed.ihomCurryIso x y (F.obj.obj U)`. -/
+/-- The component of `sheafComposeIhomTensorIso x y` at a sheaf `F` and an object `U` is internal
+currying `MonoidalClosed.ihomCurry x y (F.obj.obj U)`, the forward map of the isomorphism
+`MonoidalClosed.ihomCurryIso x y (F.obj.obj U)`. -/
+@[simp]
 theorem sheafComposeIhomTensorIso_hom_app_hom_app (F : Sheaf J A) (U : Cᵒᵖ) :
     ((sheafComposeIhomTensorIso x y).hom.app F).hom.app U =
-      (MonoidalClosed.ihomCurryIso x y (F.obj.obj U)).hom := by
+      MonoidalClosed.ihomCurry x y (F.obj.obj U) := by
   simp [sheafComposeIhomTensorIso]
 
 /-- The component of the inverse of `sheafComposeIhomTensorIso x y` at a sheaf `F` and an object
-`U` is the inverse of the internal currying isomorphism
-`MonoidalClosed.ihomCurryIso x y (F.obj.obj U)`. -/
+`U` is internal uncurrying `MonoidalClosed.ihomUncurry x y (F.obj.obj U)`, the inverse map of the
+isomorphism `MonoidalClosed.ihomCurryIso x y (F.obj.obj U)`. -/
+@[simp]
 theorem sheafComposeIhomTensorIso_inv_app_hom_app (F : Sheaf J A) (U : Cᵒᵖ) :
     ((sheafComposeIhomTensorIso x y).inv.app F).hom.app U =
-      (MonoidalClosed.ihomCurryIso x y (F.obj.obj U)).inv := by
+      MonoidalClosed.ihomUncurry x y (F.obj.obj U) := by
   simp [sheafComposeIhomTensorIso]
 
 end Tensor
