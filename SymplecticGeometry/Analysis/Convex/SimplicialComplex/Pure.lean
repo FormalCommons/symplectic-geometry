@@ -58,6 +58,8 @@ subdivision lies in no edge.
   `k`-dimensional complex is pure of dimension `k`.
 * `Geometry.SimplicialComplex.IsSubdivision.exists_mem_faces_card_eq`: it has a face with `k + 1`
   vertices if the subdivided complex has a face.
+* `Geometry.SimplicialComplex.map_val_vertexScheme`: relabeling the faces of the vertex scheme
+  by their points gives back the complex.
 * `Geometry.SimplicialComplex.isPure_vertexScheme_iff`,
   `Geometry.SimplicialComplex.exists_mem_vertexScheme_card_eq_iff`: purity and faces of a given
   size read on the vertex scheme.
@@ -106,14 +108,23 @@ section VertexScheme
 variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
   {K : SimplicialComplex 𝕜 E} {n : ℕ}
 
+variable (K) in
+/-- Relabeling the faces of the vertex scheme of a geometric complex `K` by their points gives
+back the faces of `K`. -/
+theorem map_val_vertexScheme [DecidableEq E] :
+    K.vertexScheme.toPreAbstractSimplicialComplex.map (Subtype.val : K.vertices → E) =
+      K.toPreAbstractSimplicialComplex := by
+  rw [vertexScheme_toPreAbstractSimplicialComplex]
+  exact PreAbstractSimplicialComplex.map_val_restrict fun _ hτ _ hx =>
+    mem_vertices_of_mem_faces hτ hx
+
 /-- The vertex scheme of a geometric complex is pure of dimension `n` exactly when the complex
 is. -/
 theorem isPure_vertexScheme_iff :
     K.vertexScheme.IsPure n ↔ K.IsPure n := by
   classical
-  rw [vertexScheme_toPreAbstractSimplicialComplex,
-    ← PreAbstractSimplicialComplex.isPure_map_iff Subtype.val Subtype.val_injective,
-    PreAbstractSimplicialComplex.map_val_restrict fun _ hτ _ hx => mem_vertices_of_mem_faces hτ hx]
+  rw [← PreAbstractSimplicialComplex.isPure_map_iff Subtype.val Subtype.val_injective,
+    map_val_vertexScheme]
 
 /-- The vertex scheme of a geometric complex has a face with `n` vertices exactly when the
 complex has. -/
