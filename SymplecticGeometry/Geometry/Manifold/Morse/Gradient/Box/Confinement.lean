@@ -155,7 +155,7 @@ theorem exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq
   -- Otherwise the orbit never meets `a`.
   have hne (s : ℝ) : φ s (q.symm z) ≠ a := fun h ↦ hz0 <| by
     have hya : q.symm z = a := by
-      rw [← Flow.map_zero_apply φ (q.symm z), ← neg_add_cancel s, Flow.map_add, h, hφa]
+      rw [← φ.map_neg_apply_map s (q.symm z), h, hφa]
     rw [← q.right_inv hzt, hya, hqa]
   -- The piece of orbit stays in `U`.
   have hU' (s : ℝ) (hs : s ∈ Icc 0 t) : φ s (q.symm z) ∈ U :=

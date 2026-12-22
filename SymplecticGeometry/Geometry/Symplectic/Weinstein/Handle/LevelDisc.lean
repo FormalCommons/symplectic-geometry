@@ -1309,7 +1309,7 @@ theorem stableSet_inter_preimage_Ioi_subset_image_ball
   obtain ⟨u, hu, hut⟩ : hW.flow t y ∈ ι '' closedBall 0 1 :=
     hS ▸ ⟨(Flow.apply_mem_stableSet_iff _ t).2 hyS, by simp [← ht]⟩
   have hyu : hW.flow (-t) (ι u) = y := by
-    rw [hut, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
+    rw [hut, Flow.map_neg_apply_map]
   -- On the disc, `f ∘ ι ≥ f y` cuts out the closed ball of radius `ρ < s`.
   set ρ := √((f p - f y) / (f p - c))
   have hρs : ρ < s := (Real.sqrt_lt' (zero_lt_one.trans hs.1)).2 <| by
