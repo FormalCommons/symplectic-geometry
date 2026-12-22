@@ -273,18 +273,18 @@ def linearizationSplitting :
         (f := componentMap x.contMDiff i) (J := Jfam x.p) (ν := x.frozenInhomogeneousTerm w i x.e)
         (hf := hf i)
     point := x.extraMarks
-    K i := pullbackFormSectionₗ (Jfam x.p) G x.contMDiff i
-      (LinearMap.pi fun y ↦ x.splittingTerm w ⟨i, y⟩) (x.contMDiff_splittingTerm w i)
+    K i := (Jfam x.p).pullbackFormSectionₗ G (componentMap x.contMDiff i)
+      (fun y ↦ x.splittingTerm w ⟨i, y⟩)
+      fun q ↦ (x.contMDiff_splittingTerm w i q).congr fun v ↦ by rw [componentMap_apply]
     isZeroOneForm i q y :=
-      (isZeroOneForm_pullbackFormSectionₗ_apply_iff
-        (T := LinearMap.pi fun y ↦ x.splittingTerm w ⟨i, y⟩) q y).2
-        (x.isComplexAntilinear_splittingTerm w ⟨i, y⟩ q)
+      (SmoothAlmostComplexStructure.isZeroOneForm_pullbackFormSectionₗ_apply_iff _ q y).2
+        (componentMap_apply x.contMDiff i y ▸ x.isComplexAntilinear_splittingTerm w ⟨i, y⟩ q)
     linearization_eq u e hu0 he0 hu he _hn i ξ hξ y v := by
       rw [x.linearization_regPerturbation_eq w hu he hu0 he0
         (fun y' ↦ by rw [componentMap_apply, hu0]) hξ, map_add]
       congr 1
-      exact (fiberEquiv_pullbackFormSectionₗ_apply
-        (T := LinearMap.pi fun y ↦ x.splittingTerm w ⟨i, y⟩) _ y v).symm }
+      exact (SmoothAlmostComplexStructure.fiberEquiv_pullbackFormSectionₗ_apply
+        (T := fun y ↦ x.splittingTerm w ⟨i, y⟩) _ y v).symm }
 
 /-- The operators of `linearizationSplitting` are the linearized operators of the inhomogeneous
 equation of the frozen term at `x.e`, at the restrictions of `x.u`. -/
@@ -311,8 +311,8 @@ theorem fiberEquiv_linearizationSplitting_K_apply (i : x.curve.ι)
         ((x.linearizationSplitting G w).K i q y v) =
       x.splittingTerm w ⟨i, y⟩
         (fun z ↦ q.1 ⟨z, (x.linearizationSplitting_point G w).symm ▸ z.property⟩, q.2) v :=
-  fiberEquiv_pullbackFormSectionₗ_apply (T := LinearMap.pi fun y ↦ x.splittingTerm w ⟨i, y⟩) q y
-    v
+  SmoothAlmostComplexStructure.fiberEquiv_pullbackFormSectionₗ_apply
+    (T := fun y ↦ x.splittingTerm w ⟨i, y⟩) q y v
 
 end ThickenedMap
 

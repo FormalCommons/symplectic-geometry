@@ -39,13 +39,6 @@ Write `f i` for the restriction of `u₀` to the component `C i`, as a smooth ma
 (`SymplecticGeometry.StableMap.componentMap hu₀ i`, from
 `SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization`).
 
-* `SymplecticGeometry.StableMap.pullbackFormSection J G hu₀ i s hs`: a family `s` of real linear
-  maps `T_y C_i → T_{u₀ ⟨i, y⟩} M`, smooth as a map `T C_i → TM`, read through the inverse of
-  `fiberEquiv` as a smooth `V i`-valued one-form on `C i`, for `V i` the bundle below; its
-  values are `(0,1)`-forms exactly where those of `s` are complex antilinear
-  (`isZeroOneForm_pullbackFormSection_iff`). `pullbackFormSectionₗ J G hu₀ i T hT` is the same
-  for a real linear family `T` of such maps, as a real linear map; the fields `K` of the
-  splittings below are built from it.
 * `SymplecticGeometry.StableMap.LinearizationSplitting G d η u₀ e₀ hu₀`: on each component a
   smooth real Cauchy–Riemann operator `D i` on the complex bundle
   `V i = (f i)^*(TM, J)`
@@ -308,115 +301,6 @@ variable [IsManifold I ∞ M] [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)] [FiniteDim
   (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
   [Fact (Module.finrank ℝ E' = 2 * Module.finrank ℂ G)]
 
-section PullbackFormSection
-
-variable (J) in
-/-- **A one-form along a component, read in `(f i)^*(TM, J)`.** Let `u₀` be smooth on each
-component, `f i` its restriction to `C i`, and `s` a family of real linear maps
-`T_y C_i → T_{u₀ ⟨i, y⟩} M` such that the map of total spaces `v ↦ (u₀ ⟨i, y⟩, s y v)` from
-`T C_i` to `TM` is smooth, where `y` is the base point of `v`. This is the smooth one-form
-`y ↦ (fiberEquiv y)⁻¹ ∘ s y` on `C i` with values in `(f i)^*(TM, J)`. -/
-def pullbackFormSection (hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩) (i : ι)
-    (s : ∀ y : C i, TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] TangentSpace I (u₀ ⟨i, y⟩))
-    (hs : ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
-      (⟨u₀ ⟨i, v.proj⟩, s v.proj v.snd⟩ : TangentBundle I M)) :
-    Cₛ^∞⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : C i ↦
-      TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y⟯ :=
-  ⟨_, (J.contMDiff_hom_pullback_fiberEquiv_symm_comp_iff G (componentMap hu₀ i).contMDiff s).2
-    (hs.congr fun v ↦ by rw [componentMap_apply])⟩
-
-variable {G} {hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩} {i : ι}
-  {s : ∀ y : C i, TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] TangentSpace I (u₀ ⟨i, y⟩)}
-  {hs : ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
-    (⟨u₀ ⟨i, v.proj⟩, s v.proj v.snd⟩ : TangentBundle I M)}
-
-/-- `pullbackFormSection`, read in `TM` through `fiberEquiv`, is the family it is built from. -/
-@[simp]
-theorem fiberEquiv_pullbackFormSection_apply (y : C i) (v : TangentSpace 𝓘(ℝ, ℂ) y) :
-    (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y
-        (pullbackFormSection J G hu₀ i s hs y v) = s y v :=
-  ((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).apply_symm_apply _
-
-/-- A smooth form `σ` is `pullbackFormSection` of `s` exactly when `σ`, read in `TM` through
-`fiberEquiv`, is `s`. -/
-theorem pullbackFormSection_eq_iff
-    {σ : Cₛ^∞⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : C i ↦
-      TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y⟯} :
-    pullbackFormSection J G hu₀ i s hs = σ ↔
-      ∀ y v, (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y (σ y v) = s y v := by
-  refine ⟨fun hσ y v ↦ by rw [← hσ, fiberEquiv_pullbackFormSection_apply], fun hσ ↦ ?_⟩
-  refine ContMDiffSection.ext fun y ↦ ContinuousLinearMap.ext fun v ↦
-    ((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).injective ?_
-  rw [fiberEquiv_pullbackFormSection_apply, hσ]
-
-/-- A value of `pullbackFormSection` of `s` is a `(0,1)`-form exactly when the corresponding
-value of `s` is complex antilinear for `J`. -/
-theorem isZeroOneForm_pullbackFormSection_iff (y : C i) :
-    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)).IsZeroOneForm
-        (pullbackFormSection J G hu₀ i s hs y) ↔
-      IsComplexAntilinear
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)).almostComplexStructureAt
-          y).toLinearMap
-        (J.almostComplexStructureAt (u₀ ⟨i, y⟩)).toLinearMap (s y).toLinearMap :=
-  componentMap_apply hu₀ i y ▸
-    J.isZeroOneForm_pullback_fiberEquiv_symm_comp_iff _ (componentMap hu₀ i) (s y)
-
-variable (J G) in
-/-- **A linear family of one-forms along a component, read in `(f i)^*(TM, J)`.** For a real
-linear map `T` from a real vector space `P` to the families of real linear maps
-`T_y C_i → T_{u₀ ⟨i, y⟩} M`, each value of which is smooth in the sense of
-`pullbackFormSection`, the real linear map `q ↦ pullbackFormSection (T q)` into the smooth
-`(f i)^*(TM, J)`-valued one-forms on `C i`. -/
-def pullbackFormSectionₗ (hu₀ : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u₀ ⟨i, y⟩) (i : ι)
-    {P : Type*} [AddCommMonoid P] [Module ℝ P]
-    (T : P →ₗ[ℝ] ∀ y : C i, TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] TangentSpace I (u₀ ⟨i, y⟩))
-    (hT : ∀ q, ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
-      (⟨u₀ ⟨i, v.proj⟩, T q v.proj v.snd⟩ : TangentBundle I M)) :
-    P →ₗ[ℝ] Cₛ^∞⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : C i ↦
-      TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y⟯ where
-  toFun q := pullbackFormSection J G hu₀ i (T q) (hT q)
-  -- Each side is read in `TM` through `fiberEquiv`; the two sums, and the two scalar multiples,
-  -- are taken in `TangentSpace I (u₀ ⟨i, y⟩)` and in the fibre of the pull-back of `TM`, which is
-  -- the same space with instances that agree only up to unfolding.
-  map_add' q q' := pullbackFormSection_eq_iff.2 fun y v ↦ by simp; rfl
-  map_smul' c q := pullbackFormSection_eq_iff.2 fun y v ↦ by simp; rfl
-
-/-- `pullbackFormSectionₗ` at `q` is `pullbackFormSection` of `T q`. -/
-@[simp]
-theorem pullbackFormSectionₗ_apply {P : Type*} [AddCommMonoid P] [Module ℝ P]
-    {T : P →ₗ[ℝ] ∀ y : C i, TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] TangentSpace I (u₀ ⟨i, y⟩)}
-    {hT : ∀ q, ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
-      (⟨u₀ ⟨i, v.proj⟩, T q v.proj v.snd⟩ : TangentBundle I M)} (q : P) :
-    pullbackFormSectionₗ J G hu₀ i T hT q = pullbackFormSection J G hu₀ i (T q) (hT q) :=
-  (rfl)
-
-/-- `pullbackFormSectionₗ` at `q`, read in `TM` through `fiberEquiv`, is `T q`. Unlike
-`pullbackFormSectionₗ_apply`, this applies where the domain `P` is written in another form. -/
-theorem fiberEquiv_pullbackFormSectionₗ_apply {P : Type*} [AddCommMonoid P] [Module ℝ P]
-    {T : P →ₗ[ℝ] ∀ y : C i, TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] TangentSpace I (u₀ ⟨i, y⟩)}
-    {hT : ∀ q, ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
-      (⟨u₀ ⟨i, v.proj⟩, T q v.proj v.snd⟩ : TangentBundle I M)} (q : P) (y : C i)
-    (v : TangentSpace 𝓘(ℝ, ℂ) y) :
-    (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y
-        (pullbackFormSectionₗ J G hu₀ i T hT q y v) = T q y v := by
-  rw [pullbackFormSectionₗ_apply, fiberEquiv_pullbackFormSection_apply]
-
-/-- A value of `pullbackFormSectionₗ` at `q` is a `(0,1)`-form exactly when the corresponding
-value of `T q` is complex antilinear for `J`. -/
-theorem isZeroOneForm_pullbackFormSectionₗ_apply_iff {P : Type*} [AddCommMonoid P] [Module ℝ P]
-    {T : P →ₗ[ℝ] ∀ y : C i, TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] TangentSpace I (u₀ ⟨i, y⟩)}
-    {hT : ∀ q, ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
-      (⟨u₀ ⟨i, v.proj⟩, T q v.proj v.snd⟩ : TangentBundle I M)} (q : P) (y : C i) :
-    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)).IsZeroOneForm
-        (pullbackFormSectionₗ J G hu₀ i T hT q y) ↔
-      IsComplexAntilinear
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)).almostComplexStructureAt
-          y).toLinearMap
-        (J.almostComplexStructureAt (u₀ ⟨i, y⟩)).toLinearMap (T q y).toLinearMap := by
-  rw [pullbackFormSectionₗ_apply, isZeroOneForm_pullbackFormSection_iff]
-
-end PullbackFormSection
-
 /-- A **splitting of the vertical linearization** at `(u₀, e₀)`, for the nodes `d`, the
 perturbation term `η` and `u₀` smooth on each component (`hu₀`). With `f i` the restriction of
 `u₀` to the component `C i` and `V i = (f i)^*(TM, J)`, a complex vector bundle with model fibre
@@ -513,12 +397,13 @@ def ofDelbarEqZero (h : ∀ z, delbar J u₀ z = 0)
       contMDiffCovariantDerivativeOn_linearizedCauchyRiemannOperator (G := G)
         (f := componentMap hu₀ i) (J := J) (hf i)
     point := ∅
-    K i := pullbackFormSectionₗ J G hu₀ i
-      ((LinearMap.pi fun y ↦ (η.toFun u₀ ⟨i, y⟩).toLinearMap) ∘ₗ LinearMap.snd ℝ _ E)
-      fun p ↦ by simpa using hη i p.2
-    isZeroOneForm i p y := by
-      rw [pullbackFormSectionₗ_apply, isZeroOneForm_pullbackFormSection_iff]
-      simpa using η.isComplexAntilinear u₀ ⟨i, y⟩ p.2
+    K i := J.pullbackFormSectionₗ G (componentMap hu₀ i)
+      (fun y ↦ (η.toFun u₀ ⟨i, y⟩).toLinearMap)
+      (fun e ↦ (hη i e).congr fun v ↦ by rw [componentMap_apply, ContinuousLinearMap.coe_coe]) ∘ₗ
+        LinearMap.snd ℝ _ E
+    isZeroOneForm i p y :=
+      (SmoothAlmostComplexStructure.isZeroOneForm_pullbackFormSectionₗ_apply_iff _ p.2 y).2
+        (componentMap_apply hu₀ i y ▸ η.isComplexAntilinear u₀ ⟨i, y⟩ p.2)
     linearization_eq u e hu0 he0 hu he _hn i ξ hξ y v := by
       subst hu0
       have hD := sectionDeriv_delbar_eq_fiberEquiv_linearizedCauchyRiemannOperator J hu
@@ -527,9 +412,8 @@ def ofDelbarEqZero (h : ∀ z, delbar J u₀ z = 0)
         map_add, ← hD]
       -- The sum is of maps between tangent spaces, which `add_apply` matches only up to unfolding.
       refine (add_apply _ _ _).trans (congrArg (_ + ·) ?_)
-      simp only [pullbackFormSectionₗ_apply, fiberEquiv_pullbackFormSection_apply,
-        LinearMap.comp_apply, LinearMap.snd_apply, LinearMap.pi_apply,
-        ContinuousLinearMap.coe_coe] }
+      rw [LinearMap.comp_apply, LinearMap.snd_apply]
+      exact Eq.symm (SmoothAlmostComplexStructure.fiberEquiv_pullbackFormSectionₗ_apply _ y v) }
 
 variable {h : ∀ z, delbar J u₀ z = 0}
   {hη : ∀ i (e : E), ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞
@@ -559,7 +443,7 @@ theorem fiberEquiv_ofDelbarEqZero_K_apply (i : ι)
     (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y
         ((ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).K i p y v) =
       η.toFun u₀ ⟨i, y⟩ p.2 v :=
-  fiberEquiv_pullbackFormSectionₗ_apply p y v
+  SmoothAlmostComplexStructure.fiberEquiv_pullbackFormSectionₗ_apply p.2 y v
 
 /-- The part of finite rank of `ofDelbarEqZero` at `(_, ė)` is the smooth form `σ` exactly when
 `σ`, read in `TM` through `fiberEquiv`, is the perturbation term `η u₀ · ė` on `C i`. -/
@@ -569,11 +453,9 @@ theorem ofDelbarEqZero_K_apply_eq_iff (i : ι)
       TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y⟯) :
     (ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).K i p = σ ↔
       ∀ y v, (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y (σ y v) =
-        η.toFun u₀ ⟨i, y⟩ p.2 v := by
-  refine ⟨fun hσ y v ↦ by rw [← hσ, fiberEquiv_ofDelbarEqZero_K_apply], fun hσ ↦ ?_⟩
-  refine ContMDiffSection.ext fun y ↦ ContinuousLinearMap.ext fun v ↦
-    ((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).injective ?_
-  rw [fiberEquiv_ofDelbarEqZero_K_apply, hσ]
+        η.toFun u₀ ⟨i, y⟩ p.2 v :=
+  (Iff.of_eq (congrArg (· = σ) (SmoothAlmostComplexStructure.pullbackFormSectionₗ_apply p.2))).trans
+    SmoothAlmostComplexStructure.pullbackFormSection_eq_iff
 
 /-- The part of finite rank of `ofDelbarEqZero` vanishes at a pair whose parameter variation is
 `0`. -/
@@ -581,10 +463,10 @@ theorem ofDelbarEqZero_K_apply_of_snd_eq_zero (i : ι)
     {p : (∀ x : (ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).point, TangentSpace I (u₀ x)) × E}
     (hp : p.2 = 0) :
     (ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).K i p = 0 := by
-  -- The zero of the fibre of the pull-back of `TM` is that of `TM` only up to unfolding.
-  refine (ofDelbarEqZero_K_apply_eq_iff i p 0).2 fun _ _ ↦ ?_
-  simp [hp]
-  rfl
+  -- `K i` is a linear map of the parameter, composed with the second projection.
+  obtain ⟨x, e⟩ := p
+  obtain rfl : e = 0 := hp
+  exact (LinearMap.comp_apply _ (LinearMap.snd ℝ _ E) (x, 0)).trans (map_zero _)
 
 /-- For the zero perturbation, the part of finite rank of `ofDelbarEqZero` vanishes. -/
 @[simp]
@@ -594,8 +476,12 @@ theorem ofDelbarEqZero_zero_K
         (⟨u₀ ⟨i, v.proj⟩, (0 : Perturbation C E J).toFun u₀ ⟨i, v.proj⟩ e v.snd⟩ :
           TangentBundle I M)} (i : ι) :
     (ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).K i = 0 :=
-  -- As above, the two zeros agree only up to unfolding.
-  LinearMap.ext fun p ↦ (ofDelbarEqZero_K_apply_eq_iff i p 0).2 fun _ _ ↦ by simp; rfl
+  LinearMap.ext fun p ↦ (SmoothAlmostComplexStructure.pullbackFormSectionₗ_apply p.2).trans
+    (SmoothAlmostComplexStructure.pullbackFormSection_eq_zero (funext fun y ↦ by
+      simp only [Perturbation.toFun_zero, ContinuousLinearMap.toLinearMap_zero, Pi.zero_apply]
+      -- `LinearMap.zero_apply` does not match: the zero map takes values in
+      -- `TangentSpace I (u₀ ⟨i, y⟩)`, the goal in `TangentSpace I (componentMap hu₀ i y)`.
+      rfl))
 
 end OfDelbarEqZero
 

@@ -284,10 +284,12 @@ theorem isRegularAt_of_surjective_sobolevL [I.Boundaryless] [T2Space M] [SigmaCo
     (h : Function.Surjective (S.sobolevL A p k hkp)) : IsRegularAt d η u₀ e₀ := by
   refine isRegularAt_iff.2 ⟨hu₀, h0, fun s hsm hsa ↦ ?_⟩
   -- Read `s` on each component as a smooth `(0,1)`-form with values in `V i`.
-  let σ (i : ι) := pullbackFormSection J G hu₀ i (fun y ↦ s ⟨i, y⟩) (hsm i)
+  let σ (i : ι) := J.pullbackFormSection G (componentMap hu₀ i) (fun y ↦ s ⟨i, y⟩)
+    ((hsm i).congr fun v ↦ by rw [componentMap_apply])
   have hσ (i : ι) (y : C i) :
       (SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)).IsZeroOneForm (σ i y) :=
-    (isZeroOneForm_pullbackFormSection_iff _).2 (hsa ⟨i, y⟩)
+    (SmoothAlmostComplexStructure.isZeroOneForm_pullbackFormSection_iff _ y).2
+      (componentMap_apply hu₀ i y ▸ hsa ⟨i, y⟩)
   -- A preimage under `sobolevL` of the Sobolev forms of the `σ i` gives the family.
   obtain ⟨x, hx⟩ := h fun i ↦
     ⟨_, ofContMDiffSection_mem_zeroOneSobolevSections (A := A i) (μ := volume) (p := p)
@@ -296,7 +298,7 @@ theorem isRegularAt_of_surjective_sobolevL [I.Boundaryless] [T2Space M] [SigmaCo
   obtain ⟨u, e, hu0, he0, hu, he, hnu, hlin⟩ := S.exists_linearization_eq_of_sobolevL_eq A p k hp
     hkp hn σ x fun i ↦ congrArg (fun F ↦ (F i : SobolevSection (A i).tangentHom volume p k)) hx
   exact ⟨u, e, hu0, he0, hu, he, hnu, fun ⟨i, y⟩ ↦ ContinuousLinearMap.ext fun v ↦
-    (hlin i y v).trans (fiberEquiv_pullbackFormSection_apply y v)⟩
+    (hlin i y v).trans (SmoothAlmostComplexStructure.fiberEquiv_pullbackFormSection_apply y v)⟩
 
 /-- **Regularity is the surjectivity of the Sobolev realization.** On a σ-compact Hausdorff
 boundaryless manifold `M` modelled on a finite-dimensional space, let `(u₀, e₀)` be a zero of the

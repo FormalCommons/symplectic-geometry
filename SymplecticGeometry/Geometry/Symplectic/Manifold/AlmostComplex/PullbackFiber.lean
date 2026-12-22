@@ -50,6 +50,14 @@ which needs `f` to be `C¹` only at the point, is the lemma
 `TauCeti.SmoothAlmostComplexStructure.pullback_fiberEquiv_symm_comp_add`, adapted from the same
 proof.
 
+The last two translations give `TauCeti.SmoothAlmostComplexStructure.pullbackFormSection`,
+written `J.pullbackFormSection G f s hs`: for `f` smooth and a family `s` of real linear maps
+`T_x X → T_{f x} M` that is smooth as a map from `TX` to `TM`, the smooth one-form
+`x ↦ (fiberEquiv x)⁻¹ ∘ s x` with values in `f^*(TM, J)`. It comes with its reading through
+`fiberEquiv`, its extensionality, its `(0,1)` criterion, and its additivity, homogeneity and zero.
+`pullbackFormSectionₗ` is the same construction for a family of linear maps
+`P →ₗ[ℝ] (T_x X →L[ℝ] T_{f x} M)`, as a real linear map from `P` into the smooth one-forms.
+
 ## Implementation notes
 
 `pullbackFiberEquivModel` is Tau Ceti's `Bundle.ContinuousComplexStructure.fiberEquiv` with its
@@ -295,6 +303,142 @@ theorem isRealCauchyRiemannOperator_pullback_fiberEquiv_symm_comp [IsManifold IX
       rw [map_smul, map_smul, hT]
       module
     exact key _ (Jf.apply_apply x) _ _ _
+
+section PullbackFormSection
+
+variable [IsManifold IX ∞ X] [FiniteDimensional ℝ EX]
+
+/-- **A one-form along a smooth map, read in `f^*(TM, J)`.** For a smooth map `f : X → M` and a
+family `s` of real linear maps `T_x X → T_{f x} M` such that the map of total spaces
+`v ↦ (f x, s x v)` from `TX` to `TM` is smooth, where `x` is the base point of `v`, this is the
+smooth one-form `x ↦ (fiberEquiv x)⁻¹ ∘ s x` on `X` with values in `f^*(TM, J)`. -/
+def pullbackFormSection (J : SmoothAlmostComplexStructure I M) (f : C^∞⟮IX, X; I, M⟯)
+    (s : ∀ x, TangentSpace IX x →L[ℝ] TangentSpace I (f x))
+    (hs : ContMDiff IX.tangent I.tangent ∞ fun v : TangentBundle IX X ↦
+      (⟨f v.proj, s v.proj v.snd⟩ : TangentBundle I M)) :
+    Cₛ^∞⟮IX; EX →L[ℝ] G, fun x ↦
+      TangentSpace IX x →L[ℝ] (J.pullbackComplexStructure f).Fiber x⟯ :=
+  ⟨_, (J.contMDiff_hom_pullback_fiberEquiv_symm_comp_iff G f.contMDiff s).2 hs⟩
+
+variable {G} {J : SmoothAlmostComplexStructure I M} {f : C^∞⟮IX, X; I, M⟯}
+  {s s' : ∀ x, TangentSpace IX x →L[ℝ] TangentSpace I (f x)}
+  {hs : ContMDiff IX.tangent I.tangent ∞ fun v : TangentBundle IX X ↦
+    (⟨f v.proj, s v.proj v.snd⟩ : TangentBundle I M)}
+  {hs' : ContMDiff IX.tangent I.tangent ∞ fun v : TangentBundle IX X ↦
+    (⟨f v.proj, s' v.proj v.snd⟩ : TangentBundle I M)}
+
+/-- `pullbackFormSection`, read in `TM` through `fiberEquiv`, is the family it is built from. -/
+@[simp]
+theorem fiberEquiv_pullbackFormSection_apply (x : X) (v : TangentSpace IX x) :
+    (J.pullbackComplexStructure f).fiberEquiv x (J.pullbackFormSection G f s hs x v) = s x v :=
+  ((J.pullbackComplexStructure f).fiberEquiv x).apply_symm_apply _
+
+/-- A smooth form `σ` is `pullbackFormSection` of `s` exactly when `σ`, read in `TM` through
+`fiberEquiv`, is `s`. -/
+theorem pullbackFormSection_eq_iff {σ : Cₛ^∞⟮IX; EX →L[ℝ] G, fun x ↦
+      TangentSpace IX x →L[ℝ] (J.pullbackComplexStructure f).Fiber x⟯} :
+    J.pullbackFormSection G f s hs = σ ↔
+      ∀ x v, (J.pullbackComplexStructure f).fiberEquiv x (σ x v) = s x v := by
+  refine ⟨fun hσ x v ↦ by rw [← hσ, fiberEquiv_pullbackFormSection_apply], fun hσ ↦ ?_⟩
+  refine ContMDiffSection.ext fun x ↦ ContinuousLinearMap.ext fun v ↦
+    ((J.pullbackComplexStructure f).fiberEquiv x).injective ?_
+  rw [fiberEquiv_pullbackFormSection_apply, hσ]
+
+/-- For an almost complex structure `j` on `X`, a value of `pullbackFormSection` of `s` is a
+`(0,1)`-form exactly when the corresponding value of `s` is complex antilinear from `(T_x X, j)`
+to `(T_{f x} M, J)`. -/
+theorem isZeroOneForm_pullbackFormSection_iff (j : SmoothAlmostComplexStructure IX X) (x : X) :
+    j.IsZeroOneForm (J.pullbackFormSection G f s hs x) ↔
+      IsComplexAntilinear (j.almostComplexStructureAt x).toLinearMap
+        (J.almostComplexStructureAt (f x)).toLinearMap (s x).toLinearMap :=
+  J.isZeroOneForm_pullback_fiberEquiv_symm_comp_iff j f (s x)
+
+/-- `pullbackFormSection` is additive in the family it is built from. -/
+theorem pullbackFormSection_add
+    {hss' : ContMDiff IX.tangent I.tangent ∞ fun v : TangentBundle IX X ↦
+      (⟨f v.proj, (s + s') v.proj v.snd⟩ : TangentBundle I M)} :
+    J.pullbackFormSection G f (s + s') hss' =
+      J.pullbackFormSection G f s hs + J.pullbackFormSection G f s' hs' :=
+  ContMDiffSection.ext fun _ ↦ ContinuousLinearMap.comp_add _ _ _
+
+/-- `pullbackFormSection` commutes with real scalar multiplication of the family it is built
+from. -/
+theorem pullbackFormSection_smul (c : ℝ)
+    {hcs : ContMDiff IX.tangent I.tangent ∞ fun v : TangentBundle IX X ↦
+      (⟨f v.proj, (c • s) v.proj v.snd⟩ : TangentBundle I M)} :
+    J.pullbackFormSection G f (c • s) hcs = c • J.pullbackFormSection G f s hs :=
+  ContMDiffSection.ext fun x ↦ ContinuousLinearMap.ext fun v ↦
+    map_smul ((J.pullbackComplexStructure f).fiberEquiv x).symm c (s x v)
+
+/-- `pullbackFormSection` of the zero family is the zero form. -/
+@[simp]
+theorem pullbackFormSection_zero
+    {h0 : ContMDiff IX.tangent I.tangent ∞ fun v : TangentBundle IX X ↦
+      (⟨f v.proj, (0 : ∀ x, TangentSpace IX x →L[ℝ] TangentSpace I (f x)) v.proj v.snd⟩ :
+        TangentBundle I M)} :
+    J.pullbackFormSection G f 0 h0 = 0 :=
+  ContMDiffSection.ext fun _ ↦ ContinuousLinearMap.comp_zero _
+
+/-- `pullbackFormSection` of a family that is zero is the zero form. -/
+theorem pullbackFormSection_eq_zero (h : s = 0) : J.pullbackFormSection G f s hs = 0 := by
+  subst h
+  exact pullbackFormSection_zero
+
+variable (J G f) in
+/-- **A linear family of one-forms along a smooth map, read in `f^*(TM, J)`.** For a real vector
+space `P` and, at each `x`, a real linear map `T x` from `P` to the real linear maps
+`T_x X → T_{f x} M`, such that for each `q` the family `x ↦ T x q` is smooth in the sense of
+`pullbackFormSection`, the real linear map `q ↦ pullbackFormSection (x ↦ T x q)` into the smooth
+`f^*(TM, J)`-valued one-forms on `X`. -/
+def pullbackFormSectionₗ {P : Type*} [AddCommMonoid P] [Module ℝ P]
+    (T : ∀ x, P →ₗ[ℝ] TangentSpace IX x →L[ℝ] TangentSpace I (f x))
+    (hT : ∀ q, ContMDiff IX.tangent I.tangent ∞ fun v : TangentBundle IX X ↦
+      (⟨f v.proj, T v.proj q v.snd⟩ : TangentBundle I M)) :
+    P →ₗ[ℝ] Cₛ^∞⟮IX; EX →L[ℝ] G, fun x ↦
+      TangentSpace IX x →L[ℝ] (J.pullbackComplexStructure f).Fiber x⟯ where
+  toFun q := J.pullbackFormSection G f (fun x ↦ T x q) (hT q)
+  map_add' q q' := by
+    have h := hT (q + q')
+    simp_rw [map_add] at h
+    rw [← pullbackFormSection_add (hss' := h)]
+    congr 1
+    exact funext fun x ↦ map_add (T x) q q'
+  map_smul' c q := by
+    have h := hT (c • q)
+    simp_rw [map_smul] at h
+    rw [RingHom.id_apply, ← pullbackFormSection_smul c (hcs := h)]
+    congr 1
+    exact funext fun x ↦ map_smul (T x) c q
+
+variable {P : Type*} [AddCommMonoid P] [Module ℝ P]
+  {T : ∀ x, P →ₗ[ℝ] TangentSpace IX x →L[ℝ] TangentSpace I (f x)}
+  {hT : ∀ q, ContMDiff IX.tangent I.tangent ∞ fun v : TangentBundle IX X ↦
+    (⟨f v.proj, T v.proj q v.snd⟩ : TangentBundle I M)}
+
+/-- `pullbackFormSectionₗ` at `q` is `pullbackFormSection` of `x ↦ T x q`. -/
+@[simp]
+theorem pullbackFormSectionₗ_apply (q : P) :
+    J.pullbackFormSectionₗ G f T hT q = J.pullbackFormSection G f (fun x ↦ T x q) (hT q) :=
+  (rfl)
+
+/-- `pullbackFormSectionₗ` at `q`, read in `TM` through `fiberEquiv`, is `x ↦ T x q`. Unlike
+`pullbackFormSectionₗ_apply`, this applies where the domain `P` is written in another form. -/
+theorem fiberEquiv_pullbackFormSectionₗ_apply (q : P) (x : X) (v : TangentSpace IX x) :
+    (J.pullbackComplexStructure f).fiberEquiv x (J.pullbackFormSectionₗ G f T hT q x v) =
+      T x q v := by
+  rw [pullbackFormSectionₗ_apply, fiberEquiv_pullbackFormSection_apply]
+
+/-- For an almost complex structure `j` on `X`, a value of `pullbackFormSectionₗ` at `q` is a
+`(0,1)`-form exactly when `T x q` is complex antilinear from
+`(T_x X, j)` to `(T_{f x} M, J)`. -/
+theorem isZeroOneForm_pullbackFormSectionₗ_apply_iff (j : SmoothAlmostComplexStructure IX X)
+    (q : P) (x : X) :
+    j.IsZeroOneForm (J.pullbackFormSectionₗ G f T hT q x) ↔
+      IsComplexAntilinear (j.almostComplexStructureAt x).toLinearMap
+        (J.almostComplexStructureAt (f x)).toLinearMap (T x q).toLinearMap :=
+  isZeroOneForm_pullbackFormSection_iff (hs := hT q) j x
+
+end PullbackFormSection
 
 end Translations
 
