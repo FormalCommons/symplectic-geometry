@@ -127,7 +127,45 @@ theorem mem_pseudomanifoldBoundary_vertexScheme_iff (K : SimplicialComplex 𝕜 
 end VertexScheme
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E}
-  {s t τ ρ : Finset E} {k : ℕ}
+  {s t σ τ ρ : Finset E} {k : ℕ}
+
+/-- **Matching cofacets over a codimension-one face.** Let `L` be a locally finite subdivision of
+a pure `k`-dimensional complex `K`, `τ` a face of `L` with `k` vertices, and `ρ` a face of `K` with
+`k` vertices whose convex hull contains that of `τ`. For each `k`-simplex `σ` of `K` containing
+`ρ`, exactly one `k`-simplex of `L` containing `τ` has its convex hull in that of `σ`. -/
+theorem IsSubdivision.existsUnique_mem_cofacets_convexHull_subset (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hK : K.IsPure k)
+    (hτ : τ ∈ L.faces) (hτk : τ.card = k) (hρk : ρ.card = k)
+    (hτρ : convexHull ℝ (τ : Set E) ⊆ convexHull ℝ (ρ : Set E)) (hσ : σ ∈ K.cofacets k ρ) :
+    ∃! t, t ∈ L.cofacets k τ ∧ convexHull ℝ (t : Set E) ⊆ convexHull ℝ (σ : Set E) := by
+  obtain ⟨hσ, hσk, hρσ⟩ := mem_cofacets.1 hσ
+  obtain ⟨t, ht⟩ := encard_eq_one.1 <| h.encard_setOf_convexHull_subset_eq_one hL
+    (hK.maximal_of_card_eq hσ hσk) hτ (by omega) hρσ (by omega) hτρ
+  have hmem : ∀ t', t' ∈ L.cofacets k τ ∧ convexHull ℝ (t' : Set E) ⊆ convexHull ℝ (σ : Set E) ↔
+      t' ∈ {t ∈ L.faces | t.card = σ.card ∧ τ ⊆ t ∧
+        convexHull ℝ (t : Set E) ⊆ convexHull ℝ (σ : Set E)} := fun t' => by
+    rw [mem_cofacets, hσk]
+    exact ⟨fun ⟨⟨ht', ht'k, hτt'⟩, ht'σ⟩ => ⟨ht', ht'k, hτt', ht'σ⟩,
+      fun ⟨ht', ht'k, hτt', ht'σ⟩ => ⟨⟨ht', ht'k, hτt'⟩, ht'σ⟩⟩
+  refine ⟨t, (hmem t).2 (ht ▸ mem_singleton t), fun t' ht' => ?_⟩
+  simpa only [ht, mem_singleton_iff] using (hmem t').1 ht'
+
+/-- Let `L` be a subdivision of a pure `k`-dimensional complex `K`, `τ` a face of `L` with `k`
+vertices, and `ρ` a face of `K` with `k` vertices whose convex hull contains that of `τ`. Then the
+convex hull of each `k`-simplex of `L` containing `τ` lies in that of a `k`-simplex of `K`
+containing `ρ`. -/
+theorem IsSubdivision.exists_mem_cofacets_convexHull_subset (h : L.IsSubdivision K)
+    (hK : K.IsPure k) (hτ : τ ∈ L.faces) (hτk : τ.card = k) (hρ : ρ ∈ K.faces) (hρk : ρ.card = k)
+    (hτρ : convexHull ℝ (τ : Set E) ⊆ convexHull ℝ (ρ : Set E)) (ht : t ∈ L.cofacets k τ) :
+    ∃ σ ∈ K.cofacets k ρ, convexHull ℝ (t : Set E) ⊆ convexHull ℝ (σ : Set E) := by
+  obtain ⟨ht, -, hτt⟩ := mem_cofacets.1 ht
+  obtain ⟨σ, hσ, hσk, htσ⟩ := h.exists_convexHull_subset_card_eq hK ht
+  -- A point of the open simplex of `τ` lies in the convex hulls of `ρ` and of `σ`, so `ρ ⊆ σ`.
+  have hx := L.centroid_mem_intrinsicInterior_convexHull hτ
+  have hρσ : ρ ⊆ σ := subset_of_mem_intrinsicInterior_of_convexHull_subset hτ hρ hσ
+    (hτk.trans hρk.symm) hτρ hx
+    (htσ (convexHull_mono (Finset.coe_subset.2 hτt) (intrinsicInterior_subset hx)))
+  exact ⟨σ, mem_cofacets.2 ⟨hσ, hσk, hρσ⟩, htσ⟩
 
 /-- **Cofacets of a subdivision over a codimension-one face.** Let `L` be a locally finite
 subdivision of a pure `k`-dimensional complex `K`, `τ` a face of `L` with `k` vertices, and `ρ` a
@@ -138,42 +176,20 @@ theorem IsSubdivision.ncard_cofacets_eq_of_convexHull_subset (h : L.IsSubdivisio
     (hτ : τ ∈ L.faces) (hτk : τ.card = k) (hρ : ρ ∈ K.faces) (hρk : ρ.card = k)
     (hτρ : convexHull ℝ (τ : Set E) ⊆ convexHull ℝ (ρ : Set E)) :
     (L.cofacets k τ).ncard = (K.cofacets k ρ).ncard := by
-  classical
-  -- Inside each `k`-simplex `σ ⊇ ρ` of `K` lies exactly one cofacet of `τ`.
-  have hone : ∀ σ ∈ K.cofacets k ρ, ∃ t, {t ∈ L.faces | t.card = σ.card ∧ τ ⊆ t ∧
-      convexHull ℝ (t : Set E) ⊆ convexHull ℝ (σ : Set E)} = {t} := fun σ hσ' => by
-    obtain ⟨hσ, hσk, hρσ⟩ := mem_cofacets.1 hσ'
-    exact encard_eq_one.1 <| h.encard_setOf_convexHull_subset_eq_one hL
-      (hK.maximal_of_card_eq hσ hσk) hτ (by omega) hρσ (by omega) hτρ
-  set f : ∀ σ ∈ K.cofacets k ρ, Finset E := fun σ hσ => (hone σ hσ).choose
-  have hf : ∀ σ (hσ : σ ∈ K.cofacets k ρ), f σ hσ ∈ {t ∈ L.faces | t.card = σ.card ∧ τ ⊆ t ∧
-      convexHull ℝ (t : Set E) ⊆ convexHull ℝ (σ : Set E)} := fun σ hσ => by
-    rw [(hone σ hσ).choose_spec]
-    exact mem_singleton _
+  have hone := fun σ (hσ : σ ∈ K.cofacets k ρ) =>
+    h.existsUnique_mem_cofacets_convexHull_subset hL hK hτ hτk hρk hτρ hσ
   symm
-  refine ncard_congr f (fun σ hσ => ?_) (fun σ σ' hσ hσ' he => ?_) (fun t ht' => ?_)
-  · obtain ⟨ht, htk, hτt, -⟩ := hf σ hσ
-    exact mem_cofacets.2 ⟨ht, htk.trans (mem_cofacets.1 hσ).2.1, hτt⟩
+  refine ncard_congr (fun σ hσ => (hone σ hσ).choose) (fun σ hσ => (hone σ hσ).choose_spec.1.1)
+    (fun σ σ' hσ hσ' he => ?_) (fun t ht => ?_)
   · -- A cofacet lies in the convex hull of only one `k`-simplex of `K`.
-    obtain ⟨ht, htk, -, htσ⟩ := hf σ hσ
-    obtain ⟨-, htk', -, htσ'⟩ := hf σ' hσ'
-    rw [← he] at htk' htσ'
+    obtain ⟨ht', htσ⟩ := (hone σ hσ).choose_spec.1
+    obtain ⟨ht, htk, -⟩ := mem_cofacets.1 ht'
+    obtain ⟨-, htσ'⟩ := (hone σ' hσ').choose_spec.1
+    rw [← he] at htσ'
     exact eq_of_convexHull_subset_of_card_eq ht (mem_cofacets.1 hσ).1 (mem_cofacets.1 hσ').1
-      htk htk' htσ htσ'
-  · -- The `k`-simplex of `K` whose convex hull contains that of a cofacet contains `ρ`.
-    obtain ⟨ht, htk, hτt⟩ := mem_cofacets.1 ht'
-    obtain ⟨σ, hσ, hσk, htσ⟩ := h.exists_convexHull_subset_card_eq hK ht
-    have hx := L.centroid_mem_intrinsicInterior_convexHull hτ
-    have hρσ : ρ ⊆ σ := subset_of_mem_intrinsicInterior_of_convexHull_subset hτ hρ hσ
-      (hτk.trans hρk.symm) hτρ hx
-      (htσ (convexHull_mono (Finset.coe_subset.2 hτt) (intrinsicInterior_subset hx)))
-    have hσ' : σ ∈ K.cofacets k ρ := mem_cofacets.2 ⟨hσ, hσk, hρσ⟩
-    refine ⟨σ, hσ', ?_⟩
-    have hmem : t ∈ {t ∈ L.faces | t.card = σ.card ∧ τ ⊆ t ∧
-        convexHull ℝ (t : Set E) ⊆ convexHull ℝ (σ : Set E)} :=
-      ⟨ht, htk.trans hσk.symm, hτt, htσ⟩
-    rw [(hone σ hσ').choose_spec] at hmem
-    exact hmem.symm
+      (htk.trans (mem_cofacets.1 hσ).2.1.symm) (htk.trans (mem_cofacets.1 hσ').2.1.symm) htσ htσ'
+  · obtain ⟨σ, hσ, htσ⟩ := h.exists_mem_cofacets_convexHull_subset hK hτ hτk hρ hρk hτρ ht
+    exact ⟨σ, hσ, ((hone σ hσ).choose_spec.2 t ⟨ht, htσ⟩).symm⟩
 
 /-- **Cofacets of a subdivision away from the codimension-one faces.** Let `L` be a locally
 finite subdivision of a pure `k`-dimensional complex `K`, and `τ` a face of `L` with `k` vertices
