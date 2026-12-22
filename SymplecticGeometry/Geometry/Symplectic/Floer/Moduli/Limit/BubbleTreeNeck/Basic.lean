@@ -13,15 +13,13 @@ import TauCeti.Geometry.Symplectic.Floer.Compactness.EnergyDensity
 import TauCeti.Geometry.Symplectic.Floer.Manifold
 import TauCeti.MeasureTheory.Integral.Bochner.Convergence
 import TauCeti.MeasureTheory.Integral.DominatedConvergence
-import TauCeti.MeasureTheory.Integral.EnergyConcentration
 import TauCeti.MeasureTheory.Integral.ShrinkingAffineImage
 import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
 import TauCeti.Topology.Algebra.Module.AddSMul
-import TauCeti.Topology.Algebra.Order.Field
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.Gap
-import SymplecticGeometry.MeasureTheory.Integral.Bochner.Set
+import SymplecticGeometry.MeasureTheory.Integral.ConcentrationAnnulus
 
 /-!
 # Energy of the necks between a bubble level and a child level
@@ -64,8 +62,6 @@ In the namespace `TauCeti.SmoothTwoForm`:
   every level of the data whose root has a property `P` that the root of the tree has and that
   passes from a level to its children. The proof is an induction on the tree, in which the unit
   condition of a child tree is the mass gap that the annulus bound needs;
-* `IsBubbleTree.isBubbleTreeNeck`: the case of trees with eventually positive root scales, with
-  the hypotheses at every level of the data;
 * `IsBubbleTree.isBubbleTreeNeck_of_tendsto`: the case of trees with eventually positive root
   scales `εₙ → ε₀` and `sₙ + εₙ w₀ → c₀`, with the hypotheses only at the levels whose composed
   scales tend to `0` and whose composed centres tend to `c₀`, such as for maps defined only near
@@ -82,37 +78,24 @@ In the namespace `TauCeti.SmoothTwoForm`:
   every gap `η` with `0 < η ≤ η₁` and `η < δ`, one subsequence carries, at every point of the
   finite set `Z` of bubbling points, a bubble tree with mass gap `η` and neck energy below `δ`.
 
-The first two proofs bound the integral over a part of a difference of nested balls with
-`MeasureTheory.setIntegral_le_sub_of_subset_sdiff`
-(`SymplecticGeometry/MeasureTheory/Integral/Bochner/Set.lean`) and place the annulus
-between two balls of `ℝ × ℝ` with
-`Complex.preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset`
-(`SymplecticGeometry/Analysis/Complex/EquivRealProd.lean`).
+The first two bounds are the scaled bounds
+`MeasureTheory.eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball` and
+`MeasureTheory.eventually_setIntegral_annulus_lt_of_setIntegral_ball_eq`
+(`SymplecticGeometry/MeasureTheory/Integral/ConcentrationAnnulus.lean`), at the centres
+`sₙ + εₙ s'ₙ` and the scales `κₙ`.
 
 ## Proof
 
 The first two bounds come from the concentration of the mass `m' z` at `z`
 (`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_setIntegral_ball_sdiff`), on balls of `ℝ × ℝ` about
-the centres `cₙ = sₙ + εₙ s'ₙ + κₙ z`, and from the area of the map `v` of the level over small
-punctured balls about `z`, which tends to `0` since that area density is integrable
-(`TauCeti.tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero`). Since
-`|σₙ - cₙ| = κₙ |s''ₙ - z|` is small compared with `κₙ`, the outer collar lies in
-`ball cₙ (2 r κₙ) \ ball cₙ (r κₙ / 8)`, and the annulus about the child lies in
-`ball cₙ (3 ρ κₙ)` minus the unit disc `ball σₙ (κₙ ε''ₙ)` of the child.
+the centres `cₙ = sₙ + εₙ s'ₙ + κₙ z`, and from the integrability of the area density of the map
+`v` of the level, by the scaled bounds above.
 
 The balls of `ℝ × ℝ` are those of its sup norm, while the annuli are taken for the norm of `ℂ`,
 which lies between the sup norm and twice it.
 This is why the inner radius of the second annulus is `2 κₙ ε''ₙ`: an annulus of `ℂ` with inner
 radius `κₙ ε''ₙ` meets the corners of the square `ball σₙ (κₙ ε''ₙ)`, which carries the energy
 `a''`. Tau Ceti's neck theorems then apply with the child scale `8 κₙ ε''ₙ`.
-
-The proof of the second bound adapts that of Tau Ceti's
-`TauCeti.SmoothTwoForm.eventually_setIntegral_ball_sdiff_ball_lt` (in
-`TauCeti/Geometry/Symplectic/Floer/Rescaling/Level.lean`), which bounds the energy of an annulus
-about a single bubbling point, to the annulus about a child level: choose the radius so that the
-mass converges and the area of `v` is small, bound the energy of the large ball, fit the annulus
-inside the large ball minus the unit disc of the child, and subtract the energy `a''` of that
-disc.
 
 For the third bound, the inner collar is the image of the annulus
 `Complex.closedAnnulus (R / 2) (3 * R / 2)` under
@@ -168,7 +151,6 @@ open Filter Function MeasureTheory Metric Set Topology
 open scoped Manifold
 
 open Complex (equivRealProdCLM preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_eq_image
-  preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset
   setIntegral_preimage_equivRealProdCLM_symm)
 
 namespace TauCeti.SmoothTwoForm
@@ -201,40 +183,10 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_of_tendsto
             ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
           ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
             3 * (r * (ε n * ε' n)) / 2},
-        ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η := by
-  intro η hη
-  -- The area of `v` over small punctured balls about `z` is small, and the energies of the
-  -- `uₙ` over the balls of radii `2 r κₙ` and `r κₙ / 8` about `cₙ` converge.
-  have hL := tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero one_pos h.integrable.integrableOn
-    (z := z)
-  have h2 := tendsto_const_mul_nhdsGT_zero (two_pos : (0 : ℝ) < 2)
-  have h8 := tendsto_const_mul_nhdsGT_zero (by norm_num : (0 : ℝ) < 8⁻¹)
-  have hm := h.tendsto_setIntegral_ball_sdiff hz
-  filter_upwards [self_mem_nhdsWithin, h2.eventually hm, h8.eventually hm, h2.eventually hloc,
-    (hL.comp h2).eventually (Iio_mem_nhds (half_pos hη)),
-    (hL.comp h8).eventually (Ioi_mem_nhds (neg_lt_zero.2 (half_pos hη)))]
-    with r (hr : 0 < r) hm2 hm8 hloc2 (hL2 : _ < η / 2) (hL8 : -(η / 2) < _)
-  simp only [comp_apply] at hL2 hL8
-  have hlt : (m' z + ∫ y in ball z (2 * r) \ {z},
-        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y) -
-      (m' z + ∫ y in ball z (8⁻¹ * r) \ {z},
-        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y) < η := by
-    linarith
-  filter_upwards [hκ, hs'' (ball_mem_nhds z (by positivity : 0 < r / 8)), hloc2,
-    (hm2.sub hm8).eventually (gt_mem_nhds hlt)] with n hκn (hsn : dist _ _ < _) ⟨hint, hnn⟩ hEn
-  -- The annulus about `σₙ` lies in `ball cₙ (2 r κₙ) \ ball cₙ (r κₙ / 8)`, since
-  -- `|σₙ - cₙ| = κₙ |s''ₙ - z| < r κₙ / 8`.
-  have hσc : ‖s n + ε n • s' n + (ε n * ε' n) • s'' n - (s n + ε n • s' n + (ε n * ε' n) • z)‖ <
-      ε n * ε' n * (r / 8) := by
-    rw [← dist_eq_norm, dist_add_left, dist_smul₀, Real.norm_of_nonneg hκn.le]
-    exact mul_lt_mul_of_pos_left hsn hκn
-  rw [← setIntegral_preimage_equivRealProdCLM_symm]
-  refine (setIntegral_le_sub_of_subset_sdiff hint hnn measurableSet_ball.nullMeasurableSet
-    (ball_subset_ball (mul_le_mul_of_nonneg_left (by linarith) hκn.le))
-    ((preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset hσc).trans
-      (sdiff_le_sdiff (ball_subset_ball (by nlinarith)) (ball_subset_ball' ?_)))).trans_lt hEn
-  rw [dist_comm, dist_eq_norm]
-  linarith
+        ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η :=
+  eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball
+    (c := fun n ↦ s n + ε n • s' n) (κ := fun n ↦ ε n * ε' n) hκ
+    (h.integrable.integrableAtFilter _) (h.tendsto_setIntegral_ball_sdiff hz) hloc hs''
 
 /-- **The annulus about a child level.** Let `z ∈ Z` be a bubbling point of a level, with
 eventually positive composed scales `κₙ = εₙ ε'ₙ`, carrying a child level at `z` with scales
@@ -264,39 +216,12 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_of_isBubbleLevel
             ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
           ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
             2 * (ρ * (ε n * ε' n))},
-        ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < δ := by
-  -- The energies of the `uₙ` over the balls of radius `3 ρ κₙ` about `cₙ` converge to
-  -- `m' z` plus an area of `v` that is small for small `ρ`.
-  have hL := tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero one_pos h.integrable.integrableOn
-    (z := z)
-  have h3 := tendsto_const_mul_nhdsGT_zero (three_pos : (0 : ℝ) < 3)
-  filter_upwards [self_mem_nhdsWithin, h3.eventually (h.tendsto_setIntegral_ball_sdiff hz),
-    h3.eventually hloc, (hL.comp h3).eventually (Iio_mem_nhds (sub_pos.2 hηδ))]
-    with ρ (hρ : 0 < ρ) hm3 hloc3 (hL3 : _ < δ - η)
-  simp only [comp_apply] at hL3
-  have hlt : m' z + ∫ y in ball z (3 * ρ) \ {z},
-      ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y < a'' + δ := by
-    linarith
-  filter_upwards [hκ, hc.tendsto_center (ball_mem_nhds z hρ),
-    (tendsto_nhds_of_tendsto_nhdsWithin hc.tendsto_scale).eventually (gt_mem_nhds hρ),
-    hc.eventually_setIntegral_ball_eq, hloc3, hm3.eventually (gt_mem_nhds hlt)]
-    with n hκn (hsn : dist _ _ < _) (hεn : ε'' n < ρ) han ⟨hint, hnn⟩ hEn
-  -- The annulus about `σₙ` lies in `ball cₙ (3 ρ κₙ)` minus the unit disc `ball σₙ (κₙ ε''ₙ)` of
-  -- the child, which carries the energy `a''`, since `|σₙ - cₙ| = κₙ |s''ₙ - z| < ρ κₙ`.
-  have hσc : ‖s n + ε n • s' n + (ε n * ε' n) • s'' n - (s n + ε n • s' n + (ε n * ε' n) • z)‖ <
-      ε n * ε' n * ρ := by
-    rw [← dist_eq_norm, dist_add_left, dist_smul₀, Real.norm_of_nonneg hκn.le]
-    exact mul_lt_mul_of_pos_left hsn hκn
-  have hεκ : ε n * ε' n * ε'' n < ε n * ε' n * ρ := mul_lt_mul_of_pos_left hεn hκn
-  rw [← setIntegral_preimage_equivRealProdCLM_symm]
-  refine (setIntegral_le_sub_of_subset_sdiff hint hnn measurableSet_ball.nullMeasurableSet
-    (B' := ball (s n + ε n • s' n + (ε n * ε' n) • s'' n) (ε n * ε' n * ε'' n))
-    (ball_subset_ball' ?_)
-    ((preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset hσc).trans
-      (sdiff_le_sdiff (ball_subset_ball (by linarith))
-        (ball_subset_ball (by linarith))))).trans_lt (by rw [han]; linarith)
-  rw [dist_eq_norm]
-  nlinarith
+        ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < δ :=
+  eventually_setIntegral_annulus_lt_of_setIntegral_ball_eq
+    (c := fun n ↦ s n + ε n • s' n) (κ := fun n ↦ ε n * ε' n) hκ
+    (h.integrable.integrableAtFilter _) (h.tendsto_setIntegral_ball_sdiff hz) hloc
+    hc.tendsto_center (tendsto_nhds_of_tendsto_nhdsWithin hc.tendsto_scale)
+    hc.eventually_setIntegral_ball_eq hmη hηδ
 
 /-- **The inner collars of a level.** Let `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` be a level
 with eventually positive composed scales `κₙ = εₙ ε'ₙ` and composed centres `σₙ = sₙ + εₙ s'ₙ`.
@@ -531,8 +456,8 @@ condition `m' z ≤ a'' + η` of `annulus` is the unit condition of the child tr
 scale `8 κₙ ε''ₙ`, and `8 R` in place of `R` in `inner`, the bounds have the form of the
 hypotheses of Tau Ceti's
 `IsNondegenerate.exists_pos_forall_eventually_setIntegral_annulus_lt_of_floer_nested`.
-`IsBubbleTreeNeck.isBubbleTree` forgets the bounds, and `IsBubbleTree.isBubbleTreeNeck` proves
-them from hypotheses on the levels. -/
+`IsBubbleTreeNeck.isBubbleTree` forgets the bounds, and `IsBubbleTree.isBubbleTreeNeck_of_imp`
+proves them from hypotheses on the levels. -/
 inductive IsBubbleTreeNeck (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ → M → ℝ)
     (J₀ : SmoothAlmostComplexStructure I M) (e : M → F) (η δ : ℝ) (u : ℕ → ℝ × ℝ → M) :
     (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → ℝ → Prop
@@ -656,64 +581,13 @@ theorem IsBubbleTree.isBubbleTreeNeck_of_imp {η δ m : ℝ}
     exact hc.eventually_setIntegral_annulus_lt_atTop (hchild hc (hPc z hz)).1
       (hlocR hc (hPc z hz)) (hdens hc (hPc z hz))
 
-/-- **The necks of a bubble tree.** A bubble tree with mass gap `η < δ` and eventually positive
-root scales `εₙ` has neck energy below `δ` (`TauCeti.SmoothTwoForm.IsBubbleTreeNeck`), provided
-that every level `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` of the data with eventually positive
-composed scales `κₙ = εₙ ε'ₙ` and composed centres `cₙ = sₙ + εₙ s'ₙ` satisfies:
-
-* `hloc`: at every `z ∈ Z`, for small `r > 0`, the energy densities of the `uₙ` are eventually
-  integrable and almost everywhere nonnegative on the balls of radius `κₙ r` about `cₙ + κₙ z`;
-* `hlocR`: for large `R`, the energy densities of the `uₙ` are eventually integrable on the balls
-  of radius `R κₙ` about `cₙ`;
-* `hdens`: off `Z`, the energy densities of the rescaled maps `w ↦ uₙ(cₙ + κₙ w)`, for the rescaled
-  data `κₙ K(cₙ + κₙ w)`, converge locally uniformly to the area density of the map `v` of the
-  level.
-
-These are the hypotheses of `IsBubbleLevel.eventually_setIntegral_annulus_lt_of_tendsto`,
-`IsBubbleLevel.eventually_setIntegral_annulus_lt_of_isBubbleLevel` and
-`IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop`, which give the bounds at each pair. -/
-theorem IsBubbleTree.isBubbleTreeNeck {η δ m : ℝ}
-    (h : IsBubbleTree ω Ks Kt J₀ e η u s ε w₀ m) (hηδ : η < δ) (hε : ∀ᶠ n in atTop, 0 < ε n)
-    (hloc : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
-      ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
-      IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a → (∀ᶠ n in atTop, 0 < ε n * ε' n) →
-      ∀ z ∈ Z, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
-        IntegrableOn (ω.floerEnergyDensity (Ks n) (Kt n) (u n))
-          (ball (s n + ε n • s' n + (ε n * ε' n) • z) (ε n * ε' n * r)) ∧
-        0 ≤ᵐ[volume.restrict (ball (s n + ε n • s' n + (ε n * ε' n) • z) (ε n * ε' n * r))]
-          ω.floerEnergyDensity (Ks n) (Kt n) (u n))
-    (hlocR : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
-      ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
-      IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a → (∀ᶠ n in atTop, 0 < ε n * ε' n) →
-      ∀ᶠ R in atTop, ∀ᶠ n in atTop,
-        IntegrableOn (ω.floerEnergyDensity (Ks n) (Kt n) (u n))
-          (ball (s n + ε n • s' n) (ε n * ε' n * R)))
-    (hdens : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
-      ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
-      IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a → (∀ᶠ n in atTop, 0 < ε n * ε' n) →
-      TendstoLocallyUniformlyOn
-        (fun n ↦ ω.floerEnergyDensity
-          (fun w x ↦ (ε n * ε' n) * Ks n (s n + ε n • s' n + (ε n * ε' n) • w) x)
-          (fun w x ↦ (ε n * ε' n) * Kt n (s n + ε n • s' n + (ε n * ε' n) • w) x)
-          (fun w ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w)))
-        (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) atTop (↑Z)ᶜ) :
-    IsBubbleTreeNeck ω Ks Kt J₀ e η δ u s ε w₀ m := by
-  -- The composed scales of a level with eventually positive scales are eventually positive.
-  have hpos : ∀ {ε ε' : ℕ → ℝ}, (∀ᶠ n in atTop, 0 < ε n) → Tendsto ε' atTop (𝓝[>] 0) →
-      ∀ᶠ n in atTop, 0 < ε n * ε' n := fun hε hε' ↦
-    (hε.and (hε'.eventually self_mem_nhdsWithin)).mono fun _ hn ↦ mul_pos hn.1 hn.2
-  refine h.isBubbleTreeNeck_of_imp (fun _ ε _ ↦ ∀ᶠ n in atTop, 0 < ε n) hηδ hε
-    (fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ ⟨hpos hP hl.tendsto_scale, fun _ _ ↦ hpos hP hl.tendsto_scale⟩)
-    (fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ hloc hl (hpos hP hl.tendsto_scale))
-    (fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ hlocR hl (hpos hP hl.tendsto_scale))
-    (fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ hdens hl (hpos hP hl.tendsto_scale))
-
 /-- **The necks of a bubble tree, from hypotheses at the levels about one point.** Let a bubble
 tree with mass gap `η < δ` have eventually positive root scales `εₙ → ε₀` and root centres with
 `sₙ + εₙ w₀ → c₀`. Then it has neck energy below `δ` (`TauCeti.SmoothTwoForm.IsBubbleTreeNeck`),
-provided that the hypotheses `hloc`, `hlocR` and `hdens` of `IsBubbleTree.isBubbleTreeNeck` hold
-at every level `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` of the data with eventually positive
-composed scales `κₙ = εₙ ε'ₙ → 0` and composed centres `sₙ + εₙ s'ₙ → c₀`.
+provided that the hypotheses `hloc`, `hlocR` and `hdens` of `IsBubbleTree.isBubbleTreeNeck_of_imp`
+hold at every level `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` of the data with eventually
+positive composed scales `κₙ = εₙ ε'ₙ → 0` and composed centres `sₙ + εₙ s'ₙ → c₀`, these
+conditions taking the place of the property `P` of the root there.
 
 Every level of the tree is such a level. The hypotheses concern only the levels that concentrate
 at `c₀`, so that they can hold for maps `uₙ` defined only on a neighbourhood of `c₀`. The proof is

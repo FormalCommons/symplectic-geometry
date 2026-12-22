@@ -369,6 +369,35 @@ theorem simplexCoordsToBary_nonneg {n : ℕ} {x : Fin n → ℝ} (hx : x ∈ ord
   rw [mem_orderPolytope] at hx
   exact tupleSpacings_nonneg hx.2 (fun k ↦ (hx.1 k).1) (fun k ↦ (hx.1 k).2) zero_le_one i.rev
 
+/-- The barycentric coordinate of a point `x` of the simplex at the vertex `i` that counts its
+positive coordinates, `i = #{k | 0 < x k}`, is positive. This coordinate is the gap between the
+coordinates `n - i` and `n - i - 1` of `x`, read as `1` and `0` where they fall outside; the first
+is positive and the second is `0` by `apply_pos_iff_le_card_add`. -/
+theorem simplexCoordsToBary_pos_of_val_eq_card {n : ℕ} {x : Fin n → ℝ}
+    (hx : x ∈ orderPolytope (Fin n)) {i : Fin (n + 1)} (hi : (i : ℕ) = #{k | 0 < x k}) :
+    0 < simplexCoordsToBary n x i := by
+  have hrev : (i.rev : ℕ) + #{k | 0 < x k} = n := by
+    rw [Fin.val_rev, ← hi]
+    have := i.isLt
+    omega
+  rw [simplexCoordsToBary_apply, tupleSpacings_apply, Fin.cons_succ]
+  generalize i.rev = j at hrev
+  have hlo : (Fin.cons 0 (Fin.snoc x 1) : Fin (n + 2) → ℝ) j.castSucc = 0 := by
+    induction j using Fin.cases with
+    | zero => rw [Fin.castSucc_zero, Fin.cons_zero]
+    | succ k =>
+      rw [← Fin.succ_castSucc, Fin.cons_succ, Fin.snoc_castSucc]
+      refine le_antisymm (not_lt.1 fun hk ↦ ?_) ((mem_orderPolytope.1 hx).1 k).1
+      have := (apply_pos_iff_le_card_add hx k).1 hk
+      rw [Fin.val_succ] at hrev
+      omega
+  rw [hlo, sub_zero]
+  induction j using Fin.lastCases with
+  | last => simp
+  | cast k =>
+    rw [Fin.snoc_castSucc]
+    exact (apply_pos_iff_le_card_add hx k).2 (by rw [Fin.val_castSucc] at hrev; omega)
+
 /-- Nonnegative weights of sum at most one give a point of the simplex `orderPolytope (Fin n)`. -/
 theorem baryToSimplexCoords_mem_orderPolytope_of_sum_le {n : ℕ} {y : Fin (n + 1) → ℝ}
     (hy₀ : ∀ i, 0 ≤ y i) (hy₁ : ∑ i, y i ≤ 1) :
