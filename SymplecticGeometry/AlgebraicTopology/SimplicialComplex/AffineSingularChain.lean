@@ -266,11 +266,19 @@ theorem affineSingularChainMap_f (n : ℕ) :
 /-- Read on ordered `n`-chains, through the identification
 `TauCeti.orderedSimplicialChainComplex_X`, the affine singular chain map in degree `n` is the
 linear map `affineSingularChainLinearMap`. -/
-@[simp]
+@[reassoc (attr := simp)]
 theorem eqToHom_comp_affineSingularChainMap_f (n : ℕ) :
     eqToHom (orderedSimplicialChainComplex_X R n).symm ≫ (affineSingularChainMap K R).f n =
       ModuleCat.ofHom (affineSingularChainLinearMap K R n) := by
   rw [affineSingularChainMap_f, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+
+-- `simp` uses the `_assoc` form of the lemma above on a longer composite.
+example {n : ℕ} {M : ModuleCat.{u} R}
+    (g : ((TopCat.toSSet.obj (TopCat.of (Realization K))).chainComplex
+      (ModuleCat.of R R)).X n ⟶ M) :
+    eqToHom (orderedSimplicialChainComplex_X R n).symm ≫ (affineSingularChainMap K R).f n ≫ g =
+      ModuleCat.ofHom (affineSingularChainLinearMap K R n) ≫ g := by
+  simp
 
 variable {K R} in
 /-- The affine singular chain map sends `a` times an `n`-cell `c` to the singular chain with

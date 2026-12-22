@@ -633,7 +633,8 @@ private theorem transition_zero (c c' : DivisorChart I D p) :
   rw [OpenPartialHomeomorph.coe_trans, Function.comp_apply, chart_symm_zero,
     c'.chart_apply]
 
-private theorem hasFDerivAt_transition (c c' : DivisorChart I D p) :
+/-- The transition between two charts at `p` has a derivative at `0`. -/
+theorem hasFDerivAt_transition (c c' : DivisorChart I D p) :
     HasFDerivAt (c.chart.symm ≫ₕ c'.chart) (fderiv ℝ (c.chart.symm ≫ₕ c'.chart) 0) 0 :=
   (mdifferentiableAt_iff_differentiableAt.1
     ((c.mdifferentiable.symm.trans c'.mdifferentiable).mdifferentiableAt
@@ -649,7 +650,7 @@ private theorem injective_fderiv_transition (c c' : DivisorChart I D p) :
 /-- The derivative at `0` of the transition between two charts at `p` carries the positive
 tangent cone at `0` of a model set of the first chart into that of the corresponding set of the
 second, where the two model sets are the images of the same set `A`. -/
-private theorem mapsTo_fderiv_transition (c c' : DivisorChart I D p)
+theorem mapsTo_fderiv_transition (c c' : DivisorChart I D p)
     {A : Set (M × AddCircle (1 : ℝ) × (Fin n → ℝ))} {S S' : Set (Fin (finrank ℝ E + 1 + n) → ℝ)}
     (hS : c.chart '' (c.chart.source ∩ A) = c.chart.target ∩ S)
     (hS' : c'.chart '' (c'.chart.source ∩ A) = c'.chart.target ∩ S') :
