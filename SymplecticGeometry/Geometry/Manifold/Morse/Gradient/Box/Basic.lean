@@ -649,25 +649,15 @@ noncomputable def rangeProdKerEquiv :
   Submodule.prodEquivOfIsTopCompl _ _
     (ContinuousLinearMap.IsIdempotentElem.isTopCompl B.isIdempotentElem_P)
 
+theorem rangeProdKerEquiv_def :
+    B.rangeProdKerEquiv = Submodule.prodEquivOfIsTopCompl _ _
+      (ContinuousLinearMap.IsIdempotentElem.isTopCompl B.isIdempotentElem_P) := (rfl)
+
 @[simp]
 theorem rangeProdKerEquiv_apply
     (x : LinearMap.range (B.P : E →ₗ[ℝ] E) × LinearMap.ker (B.P : E →ₗ[ℝ] E)) :
     B.rangeProdKerEquiv x = (x.1 : E) + x.2 :=
   Submodule.prodEquivOfIsTopCompl_apply _ _
-
-/-- As a map, the splitting `B.rangeProdKerEquiv` is the linear equivalence
-`Submodule.prodEquivOfIsCompl` of the range and the kernel of `P`. -/
-theorem coe_rangeProdKerEquiv :
-    ⇑B.rangeProdKerEquiv = Submodule.prodEquivOfIsCompl _ _
-      (ContinuousLinearMap.IsIdempotentElem.isTopCompl B.isIdempotentElem_P).isCompl :=
-  Submodule.coe_prodEquivOfIsTopCompl _
-
-/-- As a map, the inverse of the splitting `B.rangeProdKerEquiv` is the inverse of the linear
-equivalence `Submodule.prodEquivOfIsCompl` of the range and the kernel of `P`. -/
-theorem coe_rangeProdKerEquiv_symm :
-    ⇑B.rangeProdKerEquiv.symm = (Submodule.prodEquivOfIsCompl _ _
-      (ContinuousLinearMap.IsIdempotentElem.isTopCompl B.isIdempotentElem_P).isCompl).symm :=
-  Submodule.coe_symm_prodEquivOfIsTopCompl _
 
 /-- The inverse of the splitting `B.rangeProdKerEquiv` sends `v` to its projection `P v` onto the
 range of `P` and to `v - P v` in the kernel of `P`. -/
@@ -736,20 +726,6 @@ theorem mem_transportedTangent_iff {c' : M} {B' : NegGradientBoxChart g hf c'} {
     x ∈ B.transportedTangent B' T z ↔ (x.1 : E) + x.2 ∈ (LinearMap.ker (B.P : E →ₗ[ℝ] E)).map
       (fderiv ℝ (B'.q ∘ negGradientFlow g hf T ∘ B.q.symm) z : E →ₗ[ℝ] E) := by
   rw [transportedTangent_def, mem_comap_rangeProdKerEquiv_iff]
-
-/-- The transported tangent space is the image of `ker B.P` under the derivative of the transition,
-read in `range B'.P × ker B'.P` through the inverse of `Submodule.prodEquivOfIsCompl`. -/
-theorem transportedTangent_eq_map_prodEquivOfIsCompl_symm {c' : M}
-    (B' : NegGradientBoxChart g hf c') (T : ℝ) (z : E) :
-    B.transportedTangent B' T z = ((LinearMap.ker (B.P : E →ₗ[ℝ] E)).map
-      (fderiv ℝ (B'.q ∘ negGradientFlow g hf T ∘ B.q.symm) z : E →ₗ[ℝ] E)).map
-      ((Submodule.prodEquivOfIsCompl _ _
-        (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm :
-          E →ₗ[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E)) := by
-  rw [transportedTangent_def, Submodule.comap_equiv_eq_map_symm]
-  refine congrArg (fun f : E →ₗ[ℝ] _ => Submodule.map f _) (LinearMap.ext fun v => ?_)
-  rw [LinearEquiv.coe_toLinearMap, ContinuousLinearEquiv.coe_symm_toLinearEquiv,
-    coe_rangeProdKerEquiv_symm, LinearEquiv.coe_toLinearMap]
 
 /-- The point `B.addL (τ u, u)` of the graph of `τ : B.unstable →L[ℝ] B.stable` is the sum in the
 model space of `w = B.unstableEquivKer u`, in the kernel of `P`, and of the value at `w` of the map

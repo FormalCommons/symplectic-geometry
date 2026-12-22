@@ -166,19 +166,16 @@ theorem surjective_sobolevL_of_isRegularAt [Finite ι] [Finite Flag]
           _ →L[ℝ] ((componentMap hu₀ z.1 : C z.1 → M) *ᵖ (TangentSpace I)) z.2).comp
         (σ z.1 z.2) : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u₀ z)))
       -- The general lemmas have the base point `componentMap hu₀ i y`, which is `u₀ ⟨i, y⟩` by
-      -- `componentMap_apply`; for smoothness, `σ i` is the inverse of `fiberEquiv` composed with
-      -- its reading in `TM`.
-      (fun i ↦ ((J.contMDiff_hom_pullback_fiberEquiv_symm_comp_iff G
-          (componentMap hu₀ i).contMDiff fun y ↦
-            ((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y :
-              _ →L[ℝ] ((componentMap hu₀ i : C i → M) *ᵖ (TangentSpace I)) y).comp (σ i y)).1
-          ((σ i).contMDiff.congr fun y ↦ congrArg _ (ContinuousLinearMap.ext fun v ↦
-            ContinuousLinearEquiv.symm_apply_apply _ _))).congr fun v ↦ by
-        rw [componentMap_apply])
+      -- `componentMap_apply`. `fiberEquiv_comp_apply` types the composite into
+      -- `TangentSpace I (componentMap hu₀ i y)`, the composite above into `TangentSpace I (u₀ z)`:
+      -- `exact` unfolds `componentMap` to match them, which `rw` would not.
+      (fun i ↦ ((J.contMDiff_hom_pullback_fiberEquiv_comp_iff G (componentMap hu₀ i).contMDiff
+          (σ i)).1 (σ i).contMDiff).congr fun v ↦ by
+        rw [componentMap_apply]
+        exact congrArg _ (J.fiberEquiv_comp_apply _ _ _))
       (fun z ↦ componentMap_apply hu₀ z.1 z.2 ▸
-        (J.isZeroOneForm_pullback_fiberEquiv_symm_comp_iff _ (componentMap hu₀ z.1) _).1 <| by
-          convert hσ z.1 z.2 using 1
-          exact ContinuousLinearMap.ext fun v ↦ ContinuousLinearEquiv.symm_apply_apply _ _)
+        (J.isZeroOneForm_iff_isComplexAntilinear_pullback_fiberEquiv_comp _
+          (componentMap hu₀ z.1) _).1 (hσ z.1 z.2))
     let ξ (i : ι) : Cₛ^((k + 1 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); G,
         (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber⟯ :=
       ⟨_, (hu.contMDiff_fiberEquiv_symm_variation hu0 i).of_le (by simp)⟩
