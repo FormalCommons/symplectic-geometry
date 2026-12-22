@@ -95,8 +95,8 @@ their charts at `b₀ γ`, vectors `e γ` of the obstruction spaces, and a param
 * `SymplecticGeometry.StableMap.exists_contDiff_cutoff_skewStructureInCharts`: along convergent
   parameters, near a compact set over whose points at the limit parameter the charts apply, the
   skew structures agree with fields that are smooth on all of `(A → ℂ) × F` and square to `-1`
-  near that set, and whose derivatives of every order converge locally uniformly, also after
-  precomposition with `Prod.snd`. It cuts off the skew structures by
+  near that set, and whose derivatives of every order converge uniformly on the whole space, and
+  locally uniformly after precomposition with `Prod.snd`. It cuts off the skew structures by
   `ContDiffOn.exists_contDiff_cutoff_slice` and reads them through `Prod.snd` by Tau Ceti's
   `tendstoLocallyUniformly_iteratedFDeriv_comp`.
 
@@ -559,9 +559,10 @@ set of points with `(q₀, p)` in the set where the skew structure is read in ch
 `p ∈ K`, and let `q i → q₀` along `l`. Then there are an open neighbourhood `W` of `K` and
 fields `J₀` and `J i` on `(A → ℂ) × F`, all smooth on the whole space, such that `J₀` agrees with
 the skew structure of `q₀` on `W` and squares to `-1` there; eventually in `l`, each `J i` agrees
-with the skew structure of `q i` on `W` and squares to `-1` there; and, read as fields on
-`D × ((A → ℂ) × F)` that do not depend on the first factor, the derivatives of every order of
-the `J i` converge locally uniformly to those of `J₀`. For `D = ℂ`, these are fields of the form
+with the skew structure of `q i` on `W` and squares to `-1` there; the derivatives of every
+order of the `J i` converge uniformly on the whole space to those of `J₀`; and, read as fields
+on `D × ((A → ℂ) × F)` that do not depend on the first factor, their derivatives of every order
+converge locally uniformly to those of `J₀`. For `D = ℂ`, these are fields of the form
 that Tau Ceti's compactness theorems for the Cauchy–Riemann equation take. -/
 theorem exists_contDiff_cutoff_skewStructureInCharts [I.Boundaryless]
     {Jfam : P → TauCeti.SmoothAlmostComplexStructure I M}
@@ -578,6 +579,7 @@ theorem exists_contDiff_cutoff_skewStructureInCharts [I.Boundaryless]
       EqOn J₀ (skewStructureInCharts Jfam σ b₀ y₀ q₀) W ∧ (∀ p ∈ W, J₀ p * J₀ p = -1) ∧
       (∀ᶠ i in l, EqOn (J i) (skewStructureInCharts Jfam σ b₀ y₀ (q i)) W ∧
         ∀ p ∈ W, J i p * J i p = -1) ∧
+      (∀ k : ℕ, TendstoUniformly (fun i ↦ iteratedFDeriv ℝ k (J i)) (iteratedFDeriv ℝ k J₀) l) ∧
       ∀ k : ℕ, TendstoLocallyUniformly
         (fun i ↦ iteratedFDeriv ℝ k (fun z : D × ((A → ℂ) × F) ↦ J i z.2))
         (iteratedFDeriv ℝ k (fun z : D × ((A → ℂ) × F) ↦ J₀ z.2)) l := by
@@ -594,7 +596,8 @@ theorem exists_contDiff_cutoff_skewStructureInCharts [I.Boundaryless]
       (a, (p.1, p.2)) ∈ chartsSource P σ b₀ y₀ :=
     hNV (mk_mem_prod ha hp.2)
   refine ⟨W ∩ V, hW.inter hV, subset_inter hKW hKV, J₀, J, hJ₀, hJi,
-    hJ₀W.mono inter_subset_left, fun p hp ↦ ?_, ?_, fun k ↦ ?_⟩
+    hJ₀W.mono inter_subset_left, fun p hp ↦ ?_, ?_, fun k ↦ hconv k (by exact_mod_cast le_top),
+    fun k ↦ ?_⟩
   · rw [hJ₀W hp.1]
     exact skewStructureInCharts_mul_self hσ Jfam (hmem (hq₀N rfl) hp)
   · filter_upwards [hJiW, hq (hN.mem_nhds (hq₀N rfl))] with i hi hiN
