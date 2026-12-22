@@ -201,7 +201,6 @@ variable {Z : TopCat.{w}} [T2Space Z] [LocallyCompactSpace Z] (g : Y ⟶ Z) (hg 
 
 /-- Tau Ceti's comparison `pushforwardSheafEquivKSheafFunctorIso` for a composite `f ≫ g` is the
 comparison for `g` at `f_* P` followed by `g_*` of the comparison for `f` at `P`. -/
-@[reassoc]
 theorem pushforwardSheafEquivKSheafFunctorIso_hom_app_comp (P : Sheaf C X) :
     (pushforwardSheafEquivKSheafFunctorIso (f ≫ g) (hg.comp hf)).hom.app P =
       (pushforwardSheafEquivKSheafFunctorIso g hg).hom.app ((pushforward C f).obj P) ≫
@@ -220,9 +219,22 @@ theorem pushforwardSheafEquivKSheafFunctorIso_hom_app_comp (P : Sheaf C X) :
     ((Presheaf.kGerm_toKPresheafPushforwardIso_hom_app f hf P.obj _ _ _).symm.trans
       (Presheaf.kGerm_toKPresheafPushforwardIso_hom_app_assoc g hg _ K U hU _).symm)
 
+-- The target of the composite on the right is `g_*` of a pushforward along `f`, which agrees
+-- with the target of the left side only by unfolding the pushforwards. So `reassoc` cannot
+-- reassociate the right side, and the `_assoc` form is stated by hand.
+theorem pushforwardSheafEquivKSheafFunctorIso_hom_app_comp_assoc (P : Sheaf C X)
+    {W : KSheaf C Z}
+    (h : (KSheaf.pushforward (f ≫ g) (hg.comp hf)).obj ((sheafEquivKSheaf C X).functor.obj P) ⟶
+      W) :
+    (pushforwardSheafEquivKSheafFunctorIso (f ≫ g) (hg.comp hf)).hom.app P ≫ h =
+      (pushforwardSheafEquivKSheafFunctorIso g hg).hom.app ((pushforward C f).obj P) ≫
+        (KSheaf.pushforward g hg).map ((pushforwardSheafEquivKSheafFunctorIso f hf).hom.app P) ≫
+          h :=
+  (congrArg (· ≫ h) (pushforwardSheafEquivKSheafFunctorIso_hom_app_comp f hf g hg P)).trans
+    (Category.assoc _ _ _)
+
 /-- `sheafEquivKSheafInversePushforwardIso` for a composite `f ≫ g`, at a K-sheaf `F` on `X`, is
 `g_*` of the comparison for `f` at `F` followed by the comparison for `g` at `f_* F`. -/
-@[reassoc]
 theorem sheafEquivKSheafInversePushforwardIso_hom_app_comp (F : KSheaf C X) :
     (sheafEquivKSheafInversePushforwardIso (f ≫ g) (hg.comp hf)).hom.app F =
       (pushforward C g).map ((sheafEquivKSheafInversePushforwardIso f hf).hom.app F) ≫
@@ -256,6 +268,20 @@ theorem sheafEquivKSheafInversePushforwardIso_hom_app_comp (F : KSheaf C X) :
   rw [sheafEquivKSheaf_functor_map_sheafEquivKSheafInversePushforwardIso_hom_app,
     pushforwardSheafEquivKSheafFunctorIso_hom_app_comp f hf g hg]
   exact Category.assoc _ _ _
+
+-- As for `pushforwardSheafEquivKSheafFunctorIso_hom_app_comp_assoc`, the objects of the composite
+-- on the right agree with those of the left side only by unfolding the pushforwards, so the
+-- `_assoc` form is stated by hand.
+theorem sheafEquivKSheafInversePushforwardIso_hom_app_comp_assoc (F : KSheaf C X)
+    {W : Sheaf C Z}
+    (h : (sheafEquivKSheaf C Z).inverse.obj ((KSheaf.pushforward (f ≫ g) (hg.comp hf)).obj F) ⟶
+      W) :
+    (sheafEquivKSheafInversePushforwardIso (f ≫ g) (hg.comp hf)).hom.app F ≫ h =
+      (pushforward C g).map ((sheafEquivKSheafInversePushforwardIso f hf).hom.app F) ≫
+        (sheafEquivKSheafInversePushforwardIso g hg).hom.app ((KSheaf.pushforward f hf).obj F) ≫
+          h :=
+  (congrArg (· ≫ h) (sheafEquivKSheafInversePushforwardIso_hom_app_comp f hf g hg F)).trans
+    (Category.assoc _ _ _)
 
 end Comp
 
