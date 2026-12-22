@@ -15,6 +15,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Tra
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.CategoryTheory.Conj
+import SymplecticGeometry.CategoryTheory.Endomorphism
 import SymplecticGeometry.CategoryTheory.InducedCategory
 import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreIso
 
@@ -593,8 +594,7 @@ theorem toPreTrajectoryAut_apply_asIso_hom (g : Aut x) :
 /-- Distinct automorphisms of a thickened trajectory have distinct automorphisms of the underlying
 pre-trajectory. -/
 theorem toPreTrajectoryAut_injective : Function.Injective x.toPreTrajectoryAut :=
-  fun g g' h ↦ Aut.ext <| CategoryTheory.Iso.ext <| InducedWideGroupoid.hom_ext <| by
-    simpa using congrArg (fun g ↦ g.asIso.hom) h
+  Functor.mapAut_injective _ x
 
 end ToPreTrajectoryAut
 
