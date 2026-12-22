@@ -30,7 +30,7 @@ the first result, the cup product being bilinear, the Euler class of the rank-tw
 
 For the unitary frames of a Hermitian line bundle `V`, the bundle of weight one is identified with
 `V`, and its Euler class with that of `V`, in
-`SymplecticGeometry/Geometry/Symplectic/AsymptoticallyHolomorphic/Power/Basic.lean`.
+`SymplecticGeometry/Geometry/Manifold/VectorBundle/Associated/Circle/Power.lean`.
 
 ## Main results
 
