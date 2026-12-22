@@ -28,7 +28,8 @@ perturbations of a thickening datum ([Pardon2016], Lemma 9.2.9).
 * `SymplecticGeometry.CurveChart.smul_mem_smoothLocus_iff`,
   `SymplecticGeometry.CurveChart.smul_mem_nodes_iff`: the smooth locus and the nodes of the
   family are invariant under `c.Γ`;
-* `SymplecticGeometry.CurveChart.smul_incl_markSection`,
+* `SymplecticGeometry.CurveChart.smul_markSection`,
+  `SymplecticGeometry.CurveChart.smul_incl_markSection`,
   `SymplecticGeometry.CurveChart.smul_mem_markSet_iff`: `γ` maps the mark `k` over `b` to the
   mark over `γ • b` whose label is the image of `k` under the permutation of the arrow
   `c.fibreIso γ b`, so the set of marks of the family is invariant under `c.Γ`.
@@ -124,6 +125,13 @@ theorem smul_incl_markSection (γ : c.Γ) (k : Fin n ⊕ Fin r) (b : c.B) :
       c.family.incl (c.markSection (Sum.map id (c.fibreIso γ b).perm k) (γ • b)) := by
   rw [c.incl_markSection, c.smul_fibreHomeomorph, Iso.gluedCurveHomeomorph_mk,
     AuxiliaryIso.coe_toIso, AuxiliaryIso.apply_point, c.incl_markSection]
+
+/-- **The group of a chart permutes the marks**, on the smooth locus: `γ` maps the mark `k` over
+`b` to the mark over `γ • b` labelled by the image of `k` under the permutation of the auxiliary
+labels of the arrow `c.fibreIso γ b`. -/
+theorem smul_markSection (γ : c.Γ) (k : Fin n ⊕ Fin r) (b : c.B) :
+    γ • c.markSection k b = c.markSection (Sum.map id (c.fibreIso γ b).perm k) (γ • b) :=
+  c.family.isOpenEmbedding_incl.injective (by rw [incl_smul_Y, c.smul_incl_markSection])
 
 /-- **The marks of the family of a chart are invariant under its group.** -/
 theorem smul_mem_markSet_iff (γ : c.Γ) {x : c.X} : γ • x ∈ c.markSet ↔ x ∈ c.markSet := by
