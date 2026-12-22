@@ -404,13 +404,13 @@ with boundary modelled on the half-space of dimension `n + 1`
 that Tau Ceti's results about that atlas apply to it. -/
 noncomputable abbrev truncationChartedSpace {T : ℝ} (hT : 0 ≤ T) :
     ChartedSpace (EuclideanHalfSpace (n + 1)) {z | h.completionHeight z ≤ T} :=
-  scalarRegularSublevelChartedSpace (h.contMDiff_completionHeight.of_le (by simp))
+  scalarRegularSublevelChartedSpace (h.contMDiff_completionHeight.of_le ENat.LEInfty.out)
     (isRegularValue_completionHeight hT) finrank_euclideanSpace_fin
 
 /-- The atlas `truncationChartedSpace` is Tau Ceti's regular sublevel atlas. -/
 theorem truncationChartedSpace_def {T : ℝ} (hT : 0 ≤ T) :
     h.truncationChartedSpace hT =
-      scalarRegularSublevelChartedSpace (h.contMDiff_completionHeight.of_le (by simp))
+      scalarRegularSublevelChartedSpace (h.contMDiff_completionHeight.of_le ENat.LEInfty.out)
         (isRegularValue_completionHeight hT) finrank_euclideanSpace_fin :=
   rfl
 
