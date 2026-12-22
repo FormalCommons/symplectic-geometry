@@ -366,6 +366,22 @@ theorem plumbChart_zero_mem_plumbChartOpenPartialHomeomorph_target :
     C.plumbChart hC 0 ∈ (C.plumbChartOpenPartialHomeomorph hC).target :=
   (C.hasStrictFDerivAt_plumbChart hC).image_mem_toOpenPartialHomeomorph_target
 
+/-- The value of the cross-ratio chart at the class of `C` lies in the target of the chart of the
+plumbing. -/
+theorem crossRatioChart_toModuli_mem_plumbChartOpenPartialHomeomorph_target :
+    C.crossRatioChart hC (C.toModuli hC) ∈ (C.plumbChartOpenPartialHomeomorph hC).target := by
+  rw [← plumbChart_zero]
+  exact C.plumbChart_zero_mem_plumbChartOpenPartialHomeomorph_target hC
+
+/-- The inverse of the chart of the plumbing takes the value of the cross-ratio chart at the class
+of `C` to `0`. -/
+@[simp]
+theorem plumbChartOpenPartialHomeomorph_symm_crossRatioChart_toModuli :
+    (C.plumbChartOpenPartialHomeomorph hC).symm (C.crossRatioChart hC (C.toModuli hC)) = 0 := by
+  rw [← plumbChart_zero, ← coe_plumbChartOpenPartialHomeomorph]
+  exact (C.plumbChartOpenPartialHomeomorph hC).left_inv
+    (C.zero_mem_plumbChartOpenPartialHomeomorph_source hC)
+
 end FDeriv
 
 end TreeCurve
