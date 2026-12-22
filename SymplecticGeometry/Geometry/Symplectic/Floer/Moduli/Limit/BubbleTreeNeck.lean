@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 import TauCeti.Analysis.Complex.EquivRealProd
 import TauCeti.Analysis.Normed.Module.Ball.Rescale
@@ -968,20 +969,8 @@ and the energies of the data at the parameters `p_{φ n}`. The underlying bubble
 theorem exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTreeNeck_parametric
     (hω : ω.IsNondegenerate)
     (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x) (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))}
-    {C : Set P} {p₀ : P} {U : Set (ℝ × ℝ)} (hW : IsOpen W) (hC : C ∈ 𝓝 p₀) (hU : IsOpen U)
-    (hCU : C ×ˢ U ⊆ W)
-    (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α (uncurry J))
-      (W ×ˢ (extChartAt I α).target))
-    (hXs : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Ks))
-      (W ×ˢ (extChartAt I α).target))
-    (hXt : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt))
-      (W ×ˢ (extChartAt I α).target))
-    (hJt : ∀ p ∈ C, ∀ z ∈ U, ∀ x, (hω.symplecticFormAt x).Tames (J p z x))
-    (hJc : ∀ D, IsCompact D → D ⊆ U → ∃ c > 0, ∀ p ∈ C, ∀ z ∈ D, ∀ x v,
-      c * ‖mvfderiv I e x v‖ ^ 2 ≤ hω.symplecticFormAt x v (J p z x v))
-    (hB : ∀ D, IsCompact D → D ⊆ U → ∃ B, ∀ p ∈ C, ∀ z ∈ D, ∀ x,
-      ‖mvfderiv I e x (ω.hamiltonianVectorField (Ks p z) x)‖ ≤ B ∧
-      ‖mvfderiv I e x (ω.hamiltonianVectorField (Kt p z) x)‖ ≤ B)
+    {C : Set P} {p₀ : P} {U : Set (ℝ × ℝ)} (hC : C ∈ 𝓝 p₀) (hU : IsOpen U)
+    (hF : ∀ D, IsCompact D → D ⊆ U → ∃ c B, hω.IsUniformFloerData e J Ks Kt W C D c B)
     {p : ℕ → P} (hp : Tendsto p atTop (𝓝 p₀)) {u : ℕ → ℝ × ℝ → M} {Z : Finset (ℝ × ℝ)}
     {m f : ℝ × ℝ → ℝ} (hu : ∀ n, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) (u n) U)
     (hfl : ∀ n, ∀ y ∈ U, IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J (p n) y (u n y))
@@ -1000,20 +989,27 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTreeNec
           (fun _ ↦ 0) (fun _ ↦ 1) z (m z) := by
   obtain ⟨η₁, hη₁, htree⟩ :=
     hω.exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_parametric he he_inj
-      hW hC hU hCU hJ hXs hXt hJt hJc hB hp hu hfl hint hZU hJ₀ hf hm hm₀
+      hC hU hF hp hu hfl hint hZU hJ₀ hf hm hm₀
+  -- The conditions over a single point of `U` give the regularity on `W` and the taming there.
+  have hFpt (y : ℝ × ℝ) (hy : y ∈ U) : ∃ c B, hω.IsUniformFloerData e J Ks Kt W C {y} c B :=
+    hF {y} isCompact_singleton (singleton_subset_iff.2 hy)
   refine ⟨η₁, hη₁, fun δ η hη hηη₁ hηδ ↦ ?_⟩
   obtain ⟨φ, hφ, hT⟩ := htree hη hηη₁
   have hpφ : Tendsto (p ∘ φ) atTop (𝓝 p₀) := hp.comp hφ.tendsto_atTop
   refine ⟨φ, hφ, fun z hz ↦ ?_⟩
   obtain ⟨J₀, hJ₀z, hTz⟩ := hT z hz
+  obtain ⟨_, _, hFz⟩ := hFpt z (hZU hz)
   refine ⟨J₀, hJ₀z, ?_⟩
   -- The tree at `z` is rooted at `0 + 1 • z = z`, inside the open set `U`.
   exact hTz.isBubbleTreeNeck_of_parametric (p := p ∘ φ) (J := fun n ↦ J (p (φ n))) (c₀ := z)
     hηδ (.of_forall fun _ ↦ one_pos) tendsto_const_nhds (by simp) hpφ hω
     (continuous_iff_continuousAt.2 fun x ↦ (he x).continuousAt) he_inj
-    (hW.mem_nhds (hCU ⟨mem_of_mem_nhds hC, hZU hz⟩)) (fun x ↦ (hXs x).continuousOn)
-    (fun x ↦ (hXt x).continuousOn) (hU.mem_nhds (hZU hz))
-    ((hpφ.eventually hC).mono fun n hn y hy x ↦ hJt _ hn y hy x)
+    (hFz.isOpen.mem_nhds (hFz.prod_subset ⟨mem_of_mem_nhds hC, rfl⟩))
+    (fun x ↦ (hFz.contDiffOn_hamiltonianVectorField_s x).continuousOn)
+    (fun x ↦ (hFz.contDiffOn_hamiltonianVectorField_t x).continuousOn) (hU.mem_nhds (hZU hz))
+    ((hpφ.eventually hC).mono fun n hn y hy x ↦ by
+      obtain ⟨_, _, hFy⟩ := hFpt y hy
+      exact hFy.tames _ hn y rfl x)
     (fun n ↦ (hu (φ n)).mdifferentiableOn (by simp)) (fun n ↦ hfl (φ n)) (fun n ↦ hint (φ n))
 
 end TauCeti.SmoothTwoForm.IsNondegenerate
