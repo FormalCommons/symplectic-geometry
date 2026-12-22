@@ -9,7 +9,6 @@ public import Mathlib.Topology.UniformSpace.UniformConvergence
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.ChartRead
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.NormalizationLift
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.SkewStructure
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
@@ -61,13 +60,15 @@ chart `c` of stable curves, an isomorphism `φ` from a marked curve to the fibre
 `b` and a partial diffeomorphism `σ` from `B × ℂ` to the smooth locus over the base, let
 `ψ z = (σ.symm (c.normalizationLift b (φ z))).2`; with `c = γ.val.chart`, `b = x.b γ` and
 `φ = x.φ γ` this is `v_γ` read on the normalization of `x`. Where `φ z` is not a flag point and
-its lift lies in the target of `σ`:
+its lift lies in the target of `σ`, `ψ` is real differentiable at `z`, with differential that of
+the lift read in `σ` after that of `φ`
+(`SymplecticGeometry.CurveChart.mdifferentiableAt_snd_symm_normalizationLift_comp` and
+`SymplecticGeometry.CurveChart.mfderiv_snd_symm_normalizationLift_comp`, in
+`StableMap/NormalizationLift.lean`), and:
 
-* `SymplecticGeometry.CurveChart.mdifferentiableAt_snd_symm_normalizationLift_comp`: `ψ` is real
-  differentiable at `z`;
-* `SymplecticGeometry.CurveChart.isComplexLinear_mfderiv_snd_symm_normalizationLift_comp`: its
-  differential is complex linear, from multiplication by `i` to the fibre structure read in `σ`
-  at `(b, ψ z)`, which `SymplecticGeometry.StableMap.fibreStructureInCharts` takes on the
+* `SymplecticGeometry.CurveChart.isComplexLinear_mfderiv_snd_symm_normalizationLift_comp`: the
+  differential of `ψ` is complex linear, from multiplication by `i` to the fibre structure read
+  in `σ` at `(b, ψ z)`, which `SymplecticGeometry.StableMap.fibreStructureInCharts` takes on the
   `γ`-component;
 * `SymplecticGeometry.CurveChart.coe_verticalDeriv_mfderiv_eq_verticalDerivInChart`: the vertical
   differential of the lift after `dφ` is that of `σ` at `(b, ψ z)` after `dψ`, and
@@ -317,24 +318,6 @@ variable {g n r : ℕ} {c : CurveChart g n r}
   {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace ℂ (X i)]
   {d : FlagPairData ι Flag X} {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
   {φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking} {z : Σ i, X i}
-
-/-- **The coordinate of a curve in a fibre chart is differentiable**: where `φ z` is not a flag
-point and its lift lies in the target of `σ`, the map
-`z ↦ (σ.symm (c.normalizationLift b (φ z))).2` is real differentiable at `z`. -/
-theorem mdifferentiableAt_snd_symm_normalizationLift_comp
-    (hz : φ z ∉ flagPointSet (c.fibre b).data) (hzσ : c.normalizationLift b (φ z) ∈ σ.target) :
-    MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b (φ z))).2) z :=
-  (mdifferentiableAt_snd_symm_normalizationLift hz hzσ).comp z (φ.mdifferentiableAt_real z)
-
-/-- The differential of the coordinate of a curve in a fibre chart is that of the lift of the
-normalization read in the chart, after the differential of `φ`. -/
-theorem mfderiv_snd_symm_normalizationLift_comp
-    (hz : φ z ∉ flagPointSet (c.fibre b).data) (hzσ : c.normalizationLift b (φ z) ∈ σ.target) :
-    mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b (φ z))).2) z =
-      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b z)).2) (φ z) ∘L
-        mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z :=
-  mfderiv_comp (g := fun z ↦ (σ.symm (c.normalizationLift b z)).2) z
-    (mdifferentiableAt_snd_symm_normalizationLift hz hzσ) (φ.mdifferentiableAt_real z)
 
 variable (hσ : ∀ q ∈ σ.source, c.family.proj (c.family.incl (σ q)) = q.1)
 include hσ

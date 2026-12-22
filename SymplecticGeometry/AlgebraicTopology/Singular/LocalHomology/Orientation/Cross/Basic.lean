@@ -230,7 +230,9 @@ theorem localHomologyCrossAt_eq_localHomologyMulCrossAt (x : X) (y : Y) (p q n :
     (h : p + q = n) :
     localHomologyCrossAt x y p q n h =
       localHomologyMulCrossAt (ModuleCat.uliftTensorSelfIso ℤ).hom x y p q n h := by
-  rw [localHomologyCrossAt_eq, localHomologyMulCrossAt_def, TopPair.prodComplSingletonIso_hom,
+  rw [localHomologyCrossAt_eq,
+    localHomologyMulCrossAt_eq_comp_singularHomologyMap_prodComplSingletonIso,
+    TopPair.prodComplSingletonIso_hom,
     TopPair.singularHomologyMap_singularHomologyCoefficientMap]
 
 /-- The local homology cross product, read back in the homology of `X × Y` relative to

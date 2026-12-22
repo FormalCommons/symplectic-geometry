@@ -8,8 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
-import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
-import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip
 
 /-!
 # Bubble trees at the bubbling points of the cylinders of a sequence of trajectories
@@ -195,17 +193,14 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylin
   -- The energy densities of the shifted cylinders are continuous, so integrable on `V`.
   have hint (k : ℕ) : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ (r k))
       (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2))) V :=
-    ((σ.continuous_floerEnergyDensity_cylinderKt φ (r k)
-      (((x k).contMDiff_cylinderMap_comp_add (i k) (c k)).of_le (by simp))
+    (((x k).continuous_floerEnergyDensity_cylinderKt_cylinderMap φ (r k) (i k) (c k)
       ).continuousOn.integrableOn_compact (isCompact_closedBall 0 S)).mono_set
       (inter_subset_left.trans ball_subset_closedBall)
   -- The energy density of the limit has period one in `t`, so it is integrable on `V`.
   have hvV : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ r₀) v) V := by
     rw [hK₀]
-    refine (integrableOn_prod_Ico_sub_add_of_periodic (μ := volume) (s := univ) (a := 0)
-      (ω.floerEnergyDensity_add_one_of_periodic (fun _ _ ↦ rfl)
-        (σ.flowLineHamiltonian_add_one ℓ) hvper) (by rwa [zero_add])).mono_set ?_
-    exact fun y hy ↦ ⟨mem_univ _, by simpa using Ioo_subset_Ico_self hy.2.2⟩
+    exact (σ.integrableOn_univ_prod_Ioo_floerEnergyDensity_flowLineHamiltonian ℓ hvper
+      hvint).mono_set inter_subset_right
   have hJ₀ (z : ℝ × ℝ) (y : M) (w : TangentSpace I y) :
       σ.cylinderJ φ r₀ z y w = σ.J (ℓ.curve z.1) y w := by
     rw [σ.cylinderJ_eq_of_eq φ hr₀, zero_add,
