@@ -25,7 +25,7 @@ On the interior of an open subset of the half-line, Tau Ceti's charted interior,
 those of positive coordinate (`TauCeti.ModelWithCorners.isInteriorPoint_euclideanHalfSpace_iff`),
 the coordinate is an injective local diffeomorphism, hence an open embedding into `ℝ`.
 
-That the coordinate preserves orientation is in
+That the coordinate of `[0, 1)` preserves orientation is in
 `SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Orientation`.
 
 ## Main results
