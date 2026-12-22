@@ -10,6 +10,7 @@ public import Mathlib.Dynamics.Flow
 public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 import SymplecticGeometry.Analysis.Normed.Algebra.Exponential
+import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import TauCeti.Dynamics.Flow.Variational
 import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
@@ -109,9 +110,8 @@ theorem _root_.Flow.hasFDerivAt_extChartAt_comp_comp_symm_of_eq_zero {ϕ : Flow 
   have hψ0 : ψ 0 =ᶠ[𝓝 z] id := by
     filter_upwards [hte] with q hq
     simp [ψ, e.right_inv hq]
-  have hF00 : F 0 = ContinuousLinearMap.id ℝ E := by
-    simp only [F]
-    rw [hψ0.fderiv_eq, fderiv_id]
+  have hF00 : F 0 = ContinuousLinearMap.id ℝ E :=
+    ϕ.fderiv_comp_zero_comp_symm_of_target_mem_nhds hte
   -- The variational equation at the initial time: `F' 0 = A`.
   have hF0 : HasDerivAt F A 0 := by
     rw [← hAY]
