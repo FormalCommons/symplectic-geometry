@@ -7,8 +7,11 @@ module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Basic
+public import TauCeti.Geometry.Manifold.Instances.Sigma
+import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import Mathlib.Geometry.Manifold.MFDeriv.Tangent
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Topology.VectorBundle.Frame
 import TauCeti.Geometry.Manifold.ContMDiff.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
@@ -90,6 +93,17 @@ point, is `Cᵐ` for `m + 1 ≤ n` on the points that `f` sends to the base set 
 (`ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_mfderiv`). Its proof adapts that of Tau
 Ceti's `ContMDiffAt.mfderiv_inTangentCoordinates`, which it applies near each point `y₁`, and
 then changes trivialization from the one at `f y₁` to `Φ₀`.
+
+The same holds for a section along a map out of a disjoint union, read along a map from a
+finite-dimensional normed space. Let `s z : T_z D →L T_{u z} M` be a section along a map
+`u : (Σ i, D i) → M` whose map of total spaces on each component `TD i → TM` is `Cᵐ`, and let
+`f` be a `Cⁿ` map from an open subset of a finite-dimensional normed space into `Σ i, D i`. Then
+`w ↦ Φ₀ (u (f w)) ∘ s (f w) ∘ df_w` is `Cᵐ` on the points that `u ∘ f` sends to the base set of
+`Φ₀` (`ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_section_comp_mfderiv`). Its proof
+applies `TauCeti.contMDiffOn_comp_mfderiv_into_sigma`
+(`SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma`) to `f`, restricts the resulting map of
+total spaces to constant vector fields, reads it in `Φ₀`, and concludes by Mathlib's
+`contDiffOn_clm_apply`.
 
 For a tangent field along a map `f : S → M`, continuous at `x`, the coordinate reading
 (`TauCeti.Manifold.sectionCoord`) in the charts at `x` and `f x` agrees near the chart image of
@@ -432,6 +446,44 @@ theorem _root_.ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_mfderiv {f : E'
   exact ((contMDiffAt_iff_contDiffAt.1 (hC.clm_comp hA)).congr_of_eventuallyEq
     heq).contDiffWithinAt
 
+
+/-- Let `D : κ → Type*` be a family of manifolds, `u : (Σ i, D i) → M` a map, and
+`s z : T_z D →L[𝕜] T_{u z} M` a section along `u` whose map of total spaces on each component,
+`v ↦ (u ⟨i, v.proj⟩, s ⟨i, v.proj⟩ v.snd)` from `TD i` to `TM`, is `C^m` (as in
+`SymplecticGeometry.StableMap.IsRegularAt`). Let `f` be a map from a finite-dimensional normed
+space `E'` to `Σ i, D i` that is `Cⁿ` on an open set `U`, with `m + 1 ≤ n`, and let `Φ₀` be a
+trivialization in the atlas of the tangent bundle of `M`. Then
+`w ↦ Φ₀ (u (f w)) ∘ s (f w) ∘ df_w : E' →L[𝕜] E` is `C^m` on the points of `U` that `u ∘ f`
+sends to the base set of `Φ₀`. -/
+theorem _root_.ContMDiffOn.contDiffOn_continuousLinearMapAt_comp_section_comp_mfderiv
+    [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E'] {EC HC : Type*} [NormedAddCommGroup EC]
+    [NormedSpace 𝕜 EC] [TopologicalSpace HC] {J : ModelWithCorners 𝕜 EC HC} {κ : Type*}
+    {D : κ → Type*} [∀ i, TopologicalSpace (D i)] [∀ i, ChartedSpace HC (D i)]
+    [∀ i, IsManifold J 1 (D i)] {f : E' → Σ i, D i} {U : Set E'}
+    (hf : ContMDiffOn 𝓘(𝕜, E') J n f U) (hmn : m + 1 ≤ n) (hU : IsOpen U) {u : (Σ i, D i) → M}
+    (s : ∀ z : Σ i, D i, TangentSpace J z →L[𝕜] TangentSpace I (u z))
+    (hs : ∀ i, ContMDiff J.tangent I.tangent m fun p : TangentBundle J (D i) ↦
+      (⟨u ⟨i, p.proj⟩, s ⟨i, p.proj⟩ p.snd⟩ : TangentBundle I M))
+    (Φ₀ : Trivialization E (π E (TangentSpace I : M → Type _))) [MemTrivializationAtlas Φ₀] :
+    ContDiffOn 𝕜 m (fun w ↦ (Φ₀.continuousLinearMapAt 𝕜 (u (f w)) ∘L s (f w) ∘L
+        mfderiv 𝓘(𝕜, E') J f w : E' →L[𝕜] E)) (U ∩ {w | u (f w) ∈ Φ₀.baseSet}) := by
+  let := TangentBundle.contMDiffVectorBundle (I := I) (M := M) (n := m)
+  -- The map of total spaces `(w, ξ) ↦ (u (f w), s (f w) (df_w ξ))` is `C^m` over `U`.
+  have hΘ := TauCeti.contMDiffOn_comp_mfderiv_into_sigma (I := 𝓘(𝕜, E')) hU hf
+    (Φ := fun v : TangentBundle J (Σ i, D i) ↦ (⟨u v.proj, s v.proj v.snd⟩ : TangentBundle I M))
+    hs hmn
+  refine contDiffOn_clm_apply.2 fun ξ ↦ ?_
+  rw [← contMDiffOn_iff_contDiffOn]
+  -- Restrict it to the constant vector field `ξ`, and read it in `Φ₀`.
+  have hξ : ContMDiff 𝓘(𝕜, E') 𝓘(𝕜, E').tangent m
+      fun w ↦ (⟨w, ξ⟩ : TangentBundle 𝓘(𝕜, E') E') :=
+    contMDiff_vectorSpace_iff_contDiff.2 contDiff_const
+  have h1 := hΘ.comp hξ.contMDiffOn
+    (fun w hw ↦ hw.1 : Set.MapsTo _ (U ∩ {w | u (f w) ∈ Φ₀.baseSet}) _)
+  have h2 := Φ₀.contMDiffOn.comp h1 fun w hw ↦ Φ₀.mem_source.2 hw.2
+  refine (contMDiff_snd.comp_contMDiffOn h2).congr fun w hw ↦ ?_
+  simp only [ContinuousLinearMap.comp_apply]
+  exact Φ₀.continuousLinearMapAt_apply_of_mem 𝕜 hw.2 _
 end TrivializationAtlas
 
 section RestrictScalars
