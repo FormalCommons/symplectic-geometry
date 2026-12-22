@@ -240,7 +240,7 @@ theorem contMDiffOn_normalizationLift_threePointedSphereChart (b : threePointedS
       (fun z : Σ i, threePointedSphere.X i ↦ ((b, z.2) : CurveChartModel 0 3 0 × OnePoint ℂ)) :=
     TauCeti.contMDiff_sigma_iff.2 fun _ ↦ contMDiff_const.prodMk contMDiff_id
   refine hf.contMDiffOn.congr fun z hz ↦ ?_
-  have h := (threePointedSphereChart.normalizationLift_spec b hz).1
+  have h := threePointedSphereChart.incl_normalizationLift b hz
   -- The family of `threePointedSphereChart` is the trivial family by definition, whose smooth
   -- locus is its total space; its inclusion cannot be stated to be `id` outside this proof, since
   -- the definition of the chart is not exposed.
