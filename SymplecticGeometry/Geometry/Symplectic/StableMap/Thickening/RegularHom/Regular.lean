@@ -37,7 +37,7 @@ the perturbation term of the regular locus (`ThickenedMap.regPerturbation`) exac
 * `ThickenedMap.exists_isRegularAt_regPerturbation_iff_of_isIsomorphic`: for isomorphic
   thickened maps, there is a family of unfoldings at which `x` is regular exactly when there is
   one at which `y` is regular; this is the form in which the regular locus descends along
-  `thickened.lift`.
+  `ObjectProperty.IsoClasses.lift`.
 
 ## References
 

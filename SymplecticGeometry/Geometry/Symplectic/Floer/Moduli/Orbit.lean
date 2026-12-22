@@ -362,14 +362,14 @@ def toOrbitCapClass (q : DiscClass x) : OrbitCapClass area chern x :=
     (InducedAddTorsor.lift (A := Additive (π_ 2 M (x.val 0))) (hurewiczSphericalHom _ 1)
       (QuotientAddGroup.mk' _ : sphericalClasses M 1 →+ SphericalPeriodGroup area chern)
       (SphericalCapClass.mk area chern)
-      (fun a D ↦ by rw [QuotientAddGroup.mk'_apply, sphericalCapClass_mk_vadd]) q)
+      (sphericalCapClass_mk_vadd area chern) q)
 
 theorem toOrbitCapClass_def (q : DiscClass x) :
     toOrbitCapClass area chern q = OrbitCapClass.toSphericalCapClass.symm
       (InducedAddTorsor.lift (A := Additive (π_ 2 M (x.val 0))) (hurewiczSphericalHom _ 1)
         (QuotientAddGroup.mk' _ : sphericalClasses M 1 →+ SphericalPeriodGroup area chern)
         (SphericalCapClass.mk area chern)
-        (fun a D ↦ by rw [QuotientAddGroup.mk'_apply, sphericalCapClass_mk_vadd]) q) :=
+        (sphericalCapClass_mk_vadd area chern) q) :=
   (rfl)
 
 /-- The comparison sends the disc class of a raw cap to its cap class. -/

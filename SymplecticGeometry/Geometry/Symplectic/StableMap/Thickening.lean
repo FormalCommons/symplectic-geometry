@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Datum
-public import Mathlib.CategoryTheory.IsomorphismClasses
+public import SymplecticGeometry.CategoryTheory.IsoClasses
 public import TauCeti.RepresentationTheory.Continuous.Intertwining
 public import TauCeti.RepresentationTheory.Pi.External
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
@@ -55,9 +55,8 @@ Kuranishi maps are equivariant (`SymplecticGeometry.StableMap.kuranishi_act`).
 
 The thickened space `SymplecticGeometry.StableMap.thickened Jfam g n β A` is the set of
 isomorphism classes of the `A`-thickened maps of class `β` with finite automorphism group, with
-the API of `SymplecticGeometry.StableMap.moduli` (`thickened.mk`, `thickened.lift`,
-`thickened.ind`, `thickened.mk_eq_mk_iff`). Since an arrow of thickened maps preserves the
-vectors, the vector `e α` descends to the Kuranishi map
+the API of `CategoryTheory.ObjectProperty.IsoClasses`, of which it is an abbreviation. Since an
+arrow of thickened maps preserves the vectors, the vector `e α` descends to the Kuranishi map
 `SymplecticGeometry.StableMap.kuranishi A α` of each datum `α` of `A`. The arrows of thickened
 maps may permute the extra marks of the markings, so the order of these marks is not part of a
 point of the thickened space.
@@ -535,7 +534,8 @@ theorem subsingleton_hom (x y : ThickenedMap Jfam β A) (hA : A.Nonempty) :
 
 /-- **A thickened map over a nonempty set of data has trivial automorphism group**
 ([Pardon2016], Lemma 9.2.9, the step that makes the automorphism groups of thickened maps finite).
-A subsingleton group is finite (`Finite.of_subsingleton`), which is what `thickened.mk` asks. -/
+A subsingleton group is finite (`Finite.of_subsingleton`), which is what the class
+`CategoryTheory.ObjectProperty.IsoClasses.mk` of a thickened map asks. -/
 theorem subsingleton_aut (x : ThickenedMap Jfam β A) (hA : A.Nonempty) : Subsingleton (Aut x) :=
   have := subsingleton_hom x x hA
   ⟨fun _ _ ↦ Aut.ext (Iso.ext (Subsingleton.elim _ _))⟩
@@ -688,61 +688,24 @@ members have finite automorphism group.
 
 Milestone: *Thickened moduli spaces of stable maps* (`Q40JG`, `KS994@1`), the thickened spaces,
 as sets. -/
-def thickened (Jfam : P → SmoothAlmostComplexStructure I M) (g n : ℕ) (β : secondHomology M)
+abbrev thickened (Jfam : P → SmoothAlmostComplexStructure I M) (g n : ℕ) (β : secondHomology M)
     (A : Finset (Datum I M g n)) : Type 1 :=
-  Quotient ((isIsomorphicSetoid.{1} (ThickenedMap Jfam β A)).comap
-    (Subtype.val : {x : ThickenedMap Jfam β A // Finite (Aut x)} → _))
+  ObjectProperty.IsoClasses fun x : ThickenedMap Jfam β A ↦ Finite (Aut x)
 
 variable {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
   {A : Finset (Datum I M g n)} {x y : ThickenedMap Jfam β A}
-
-/-- The isomorphism class of a thickened map with finite automorphism group. -/
-def thickened.mk (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) : thickened Jfam g n β A :=
-  Quotient.mk _ ⟨x, hx⟩
-
-/-- A function on the thickened maps with finite automorphism group that takes the same value on
-isomorphic ones, as a function on the thickened space. -/
-def thickened.lift {α : Sort*} (f : (x : ThickenedMap Jfam β A) → Finite (Aut x) → α)
-    (hf : ∀ x hx y hy, IsIsomorphic x y → f x hx = f y hy) : thickened Jfam g n β A → α :=
-  Quotient.lift (fun x ↦ f x.val x.property) fun x y ↦ hf x.val x.property y.val y.property
-
-@[simp]
-theorem thickened.lift_mk {α : Sort*} (f : (x : ThickenedMap Jfam β A) → Finite (Aut x) → α)
-    (hf : ∀ x hx y hy, IsIsomorphic x y → f x hx = f y hy) (x : ThickenedMap Jfam β A)
-    (hx : Finite (Aut x)) : thickened.lift f hf (thickened.mk x hx) = f x hx :=
-  (rfl)
-
-/-- **Induction on the thickened space**: a property that holds for the class of every thickened
-map with finite automorphism group holds for every point of the thickened space. -/
-@[elab_as_elim, induction_eliminator]
-theorem thickened.ind {motive : thickened Jfam g n β A → Prop}
-    (h : ∀ x hx, motive (thickened.mk x hx)) (c : thickened Jfam g n β A) : motive c :=
-  Quotient.ind (fun x ↦ h x.val x.property) c
-
-theorem thickened.mk_surjective (c : thickened Jfam g n β A) :
-    ∃ x hx, thickened.mk x hx = c :=
-  c.ind fun x hx ↦ ⟨x, hx, rfl⟩
-
-theorem thickened.mk_eq_mk_iff {hx : Finite (Aut x)} {hy : Finite (Aut y)} :
-    thickened.mk x hx = thickened.mk y hy ↔ IsIsomorphic x y :=
-  Quotient.eq (r := (isIsomorphicSetoid.{1} (ThickenedMap Jfam β A)).comap Subtype.val)
-
-/-- Isomorphic thickened maps have the same class. -/
-theorem thickened.mk_eq_mk_of_iso (e : x ≅ y) {hx : Finite (Aut x)} {hy : Finite (Aut y)} :
-    thickened.mk x hx = thickened.mk y hy :=
-  thickened.mk_eq_mk_iff.mpr ⟨e⟩
 
 variable (A) in
 /-- **The Kuranishi map** of a datum `α` of `A` on the thickened space: the class of a thickened
 map goes to its vector `e α` of the obstruction space of `α`. -/
 def kuranishi (α : A) : thickened Jfam g n β A → α.val.E :=
-  thickened.lift (fun x _ ↦ x.e α) fun _ _ _ _ ⟨f⟩ ↦
-    congrFun (ThickenedMap.e_eq_of_hom f.hom) α
+  ObjectProperty.IsoClasses.lift (fun x _ ↦ x.e α) fun _ _ _ _ f ↦
+    congrFun (ThickenedMap.e_eq_of_hom f) α
 
 @[simp]
 theorem kuranishi_mk (α : A) (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) :
-    kuranishi A α (thickened.mk x hx) = x.e α :=
-  thickened.lift_mk _ _ x hx
+    kuranishi A α (ObjectProperty.IsoClasses.mk x hx) = x.e α :=
+  ObjectProperty.IsoClasses.lift_mk _ _ x hx
 
 /-- **The graph map** of the thickened space: the class of a thickened map goes to its parameter,
 the compact image of its normalization in `M` times the total spaces of the charts of the data
@@ -752,24 +715,25 @@ def graph (Jfam : P → SmoothAlmostComplexStructure I M) (β : secondHomology M
     (A : Finset (Datum I M g n)) :
     thickened Jfam g n β A →
       P × TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) × ((α : A) → α.val.E) :=
-  thickened.lift (fun x _ ↦ (x.p, x.chartImage, x.e)) fun _ _ _ _ ⟨f⟩ ↦ by
-    rw [ThickenedMap.p_eq_of_hom f.hom, ThickenedMap.chartImage_eq_of_hom f.hom,
-      ThickenedMap.e_eq_of_hom f.hom]
+  ObjectProperty.IsoClasses.lift (fun x _ ↦ (x.p, x.chartImage, x.e)) fun _ _ _ _ f ↦ by
+    rw [ThickenedMap.p_eq_of_hom f, ThickenedMap.chartImage_eq_of_hom f,
+      ThickenedMap.e_eq_of_hom f]
 
 @[simp]
 theorem graph_mk (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) :
-    graph Jfam β A (thickened.mk x hx) = (x.p, x.chartImage, x.e) :=
-  thickened.lift_mk _ _ x hx
+    graph Jfam β A (ObjectProperty.IsoClasses.mk x hx) = (x.p, x.chartImage, x.e) :=
+  ObjectProperty.IsoClasses.lift_mk _ _ x hx
 
 /-- **The graph map is injective** when `A` is not empty: a point of the thickened space is
 determined by its parameter, its image in the charts and its vectors. -/
 theorem graph_injective (hA : A ≠ ∅) : Function.Injective (graph Jfam β A) := by
   intro c c' h
-  induction c with | h x hx => ?_
-  induction c' with | h y hy => ?_
+  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
+  induction c' using ObjectProperty.IsoClasses.ind with | h y hy => ?_
   rw [graph_mk, graph_mk, Prod.mk.injEq, Prod.mk.injEq] at h
-  exact thickened.mk_eq_mk_iff.mpr (ThickenedMap.isIsomorphic_of_chartImage_le
-    (Finset.nonempty_of_ne_empty hA) h.1 h.2.2 h.2.1.le)
+  exact (ObjectProperty.IsoClasses.mk_eq_mk_iff _ _).mpr
+    (Groupoid.isIsomorphic_iff_nonempty_hom.mp (ThickenedMap.isIsomorphic_of_chartImage_le
+      (Finset.nonempty_of_ne_empty hA) h.1 h.2.2 h.2.1.le))
 
 /-! ### The action of the groups of the data -/
 
@@ -1012,26 +976,32 @@ end ThickenedMap
 the groups of the data of `A` sends the class of a thickened map `x` to the class of `γ • x`
 (`thickened.smul_mk`). It is well defined since the action carries arrows to arrows
 (`ThickenedMap.smulFunctor`) and keeps the finiteness of the automorphism group
-(`ThickenedMap.finite_aut_smul_iff`); its laws hold on classes, through the arrows
-`ThickenedMap.oneSmulHom` and `ThickenedMap.mulSmulHom`. -/
-instance : MulAction ((α : A) → α.val.Γ) (thickened Jfam g n β A) where
-  smul γ := thickened.lift
-    (fun x hx ↦ thickened.mk (γ • x) ((ThickenedMap.finite_aut_smul_iff γ x).mpr hx))
-    fun _ _ _ _ ⟨e⟩ ↦ thickened.mk_eq_mk_of_iso ((ThickenedMap.smulFunctor γ).mapIso e)
-  one_smul c := by
-    induction c with | h x hx => ?_
-    exact thickened.mk_eq_mk_of_iso ((Groupoid.isoEquivHom _ _).symm (ThickenedMap.oneSmulHom x))
-  mul_smul γ δ c := by
-    induction c with | h x hx => ?_
-    exact thickened.mk_eq_mk_of_iso
-      ((Groupoid.isoEquivHom _ _).symm (ThickenedMap.mulSmulHom γ δ x))
+(`ThickenedMap.finite_aut_smul_iff`). -/
+instance : SMul ((α : A) → α.val.Γ) (thickened Jfam g n β A) where
+  smul γ := ObjectProperty.IsoClasses.lift
+    (fun x hx ↦ (ObjectProperty.IsoClasses.mk (γ • x)
+      ((ThickenedMap.finite_aut_smul_iff γ x).mpr hx) : thickened Jfam g n β A))
+    fun _ _ _ _ e ↦
+      ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ ((ThickenedMap.smulFunctor γ).map e)
 
 @[simp]
 theorem thickened.smul_mk (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A)
     (hx : Finite (Aut x)) :
-    γ • thickened.mk x hx =
-      thickened.mk (γ • x) ((ThickenedMap.finite_aut_smul_iff γ x).mpr hx) :=
-  thickened.lift_mk _ _ x hx
+    γ • (ObjectProperty.IsoClasses.mk x hx : thickened Jfam g n β A) =
+      ObjectProperty.IsoClasses.mk (γ • x) ((ThickenedMap.finite_aut_smul_iff γ x).mpr hx) :=
+  ObjectProperty.IsoClasses.lift_mk _ _ x hx
+
+/-- The action of the groups of the data on the thickened space is a `MulAction`: its laws hold
+on classes, through the arrows `ThickenedMap.oneSmulHom` and `ThickenedMap.mulSmulHom`. -/
+instance : MulAction ((α : A) → α.val.Γ) (thickened Jfam g n β A) where
+  one_smul c := by
+    induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
+    rw [thickened.smul_mk]
+    exact ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ (ThickenedMap.oneSmulHom x)
+  mul_smul γ δ c := by
+    induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
+    rw [thickened.smul_mk, thickened.smul_mk, thickened.smul_mk]
+    exact ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ (ThickenedMap.mulSmulHom γ δ x)
 
 /-- **The Kuranishi map is equivariant**: the Kuranishi map of a datum `α` of `A` intertwines the
 action of a family `γ` on the thickened space with the representation of `γ α` on the obstruction
@@ -1039,7 +1009,7 @@ space of `α`. This is the form of the field `TauCeti.ImplicitAtlas.Core.kuranis
 @[simp]
 theorem kuranishi_act (α : A) (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
     kuranishi A α (γ • c) = α.val.ρ (γ α) (kuranishi A α c) := by
-  induction c with | h x hx => ?_
+  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   rw [thickened.smul_mk, kuranishi_mk, kuranishi_mk, ThickenedMap.smul_e]
 
 /-- The graph map of `γ • c`: the same parameter, the image in the charts moved by the action of
@@ -1051,7 +1021,7 @@ theorem graph_smul (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
         (chartSMulHomeomorph γ).continuous,
         (Representation.externalPi fun α : A ↦ α.val.ρ).toContinuousLinearEquiv γ
           (graph Jfam β A c).2.2) := by
-  induction c with | h x hx => ?_
+  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   rw [thickened.smul_mk, graph_mk, graph_mk, ThickenedMap.smul_p, ThickenedMap.chartImage_smul,
     ThickenedMap.externalPi_toContinuousLinearEquiv_e]
 
@@ -1296,29 +1266,35 @@ The class of a thickened map goes to the class of its stable map (`thickenedEmpt
 the class of a stable map to the class of its thickened map (`thickenedEmptyEquiv_symm_mk`). -/
 def thickenedEmptyEquiv (Jfam : P → SmoothAlmostComplexStructure I M) (g n : ℕ)
     (β : secondHomology M) : thickened Jfam g n β ∅ ≃ moduli Jfam g n β where
-  toFun := thickened.lift (fun x hx ↦ moduli.mk (x.toStableMap hx)) fun x _ y _ h ↦ by
-    rw [moduli.mk_eq_mk_iff, StableMap.isIsomorphic_iff]
-    exact ThickenedMap.isIsomorphic_iff_of_empty.mp h
-  invFun := moduli.lift (fun x ↦ thickened.mk x.toThickenedMap x.finite_aut_toThickenedMap)
-    fun x y h ↦ by
-      rw [thickened.mk_eq_mk_iff, ThickenedMap.isIsomorphic_iff_of_empty]
-      exact StableMap.isIsomorphic_iff.mp h
+  toFun := ObjectProperty.IsoClasses.lift
+    (fun x hx ↦ Groupoid.IsoClasses.mk (x.toStableMap hx)) fun x y _ _ e ↦ by
+      rw [Groupoid.IsoClasses.mk_eq_mk_iff, ← Groupoid.isIsomorphic_iff_nonempty_hom,
+        StableMap.isIsomorphic_iff]
+      exact ThickenedMap.isIsomorphic_iff_of_empty.mp ⟨(Groupoid.isoEquivHom _ _).symm e⟩
+  invFun := Groupoid.IsoClasses.lift
+    (fun x ↦ ObjectProperty.IsoClasses.mk x.toThickenedMap x.finite_aut_toThickenedMap)
+    fun x y e ↦ by
+      rw [ObjectProperty.IsoClasses.mk_eq_mk_iff, ← Groupoid.isIsomorphic_iff_nonempty_hom,
+        ThickenedMap.isIsomorphic_iff_of_empty]
+      exact StableMap.isIsomorphic_iff.mp ⟨(Groupoid.isoEquivHom _ _).symm e⟩
   left_inv c := by
-    induction c with | h x hx => simp [ThickenedMap.toStableMap_toThickenedMap]
+    induction c using ObjectProperty.IsoClasses.ind with
+    | h x hx => simp [ThickenedMap.toStableMap_toThickenedMap]
   right_inv c := by
-    induction c with | h x => simp [toThickenedMap_toStableMap]
+    induction c using Groupoid.IsoClasses.ind with | h x => simp [toThickenedMap_toStableMap]
 
 @[simp]
 theorem thickenedEmptyEquiv_mk (x : ThickenedMap Jfam β (∅ : Finset (Datum I M g n)))
     (hx : Finite (Aut x)) :
-    thickenedEmptyEquiv Jfam g n β (thickened.mk x hx) = moduli.mk (x.toStableMap hx) := by
-  rw [thickenedEmptyEquiv, Equiv.coe_fn_mk, thickened.lift_mk]
+    thickenedEmptyEquiv Jfam g n β (ObjectProperty.IsoClasses.mk x hx) =
+      Groupoid.IsoClasses.mk (x.toStableMap hx) := by
+  rw [thickenedEmptyEquiv, Equiv.coe_fn_mk, ObjectProperty.IsoClasses.lift_mk]
 
 @[simp]
 theorem thickenedEmptyEquiv_symm_mk (x : StableMap Jfam g n β) :
-    (thickenedEmptyEquiv Jfam g n β).symm (moduli.mk x) =
-      thickened.mk x.toThickenedMap x.finite_aut_toThickenedMap := by
-  rw [thickenedEmptyEquiv, Equiv.coe_fn_symm_mk, moduli.lift_mk]
+    (thickenedEmptyEquiv Jfam g n β).symm (Groupoid.IsoClasses.mk x) =
+      ObjectProperty.IsoClasses.mk x.toThickenedMap x.finite_aut_toThickenedMap := by
+  rw [thickenedEmptyEquiv, Equiv.coe_fn_symm_mk, Groupoid.IsoClasses.lift_mk]
 
 end ThickenedMap
 
