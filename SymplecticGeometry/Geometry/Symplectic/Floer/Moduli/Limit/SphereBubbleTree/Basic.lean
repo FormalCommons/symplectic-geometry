@@ -58,9 +58,9 @@ affine chart and `|z| < r⁻¹` of the chart at `∞`:
 The readings of the spheres solve the Floer equation for the data `σ.J (φ p)`, `0`, `0` of
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData`, at parameters `p_k` of a
 parametrization `φ` of the simplex, smooth on an open set and onto the simplex from a compact set
-(`SymplecticGeometry.exists_contDiffOn_forall_exists_eq_orderPolytope`), with `φ p_k = b_k`;
-along a subsequence `p_k` converges to some `p₀`, and then `φ p₀ = b₀`. The parametric theorem
-with one small gap, in the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`,
+(`SymplecticGeometry.exists_isCompact_forall_exists_tendsto_subseq_orderPolytope`), with
+`φ p_k = b_k`; along a subsequence `p_k` converges to some `p₀`, and then `φ p₀ = b₀`. The
+parametric theorem with one small gap, in the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`,
 `exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_parametric`
 (`SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.Gap`), applies to each reading,
 and gives a threshold that serves every subsequence. So the trees of the affine reading are found
@@ -250,16 +250,13 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTree_onePoint (σ : JHSim
         SmoothTwoForm.IsBubbleTree ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e η
           (fun k y ↦ w (χ k) (invChart.symm (equivRealProdCLM.symm y))) (fun _ ↦ 0)
           (fun _ ↦ 1) z (m' z)) := by
-  -- A parametrization of the simplex, smooth on an open set and onto from a compact subset.
-  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
+  -- A parametrization of the simplex, smooth on an open set and onto from a compact subset, and
+  -- parameters of the structures, converging along a subsequence to `p₀` with `φ p₀ = b₀`.
+  obtain ⟨U, C, φ, hU, hCU, -, hφ, hφC⟩ :=
+    exists_isCompact_forall_exists_tendsto_subseq_orderPolytope n
   replace hφ : ContDiffOn ℝ 2 (fun p ↦ (φ p : Fin n → ℝ)) U := hφ.of_le (by simp)
-  -- Parameters of the structures, converging along a subsequence to `p₀` with `φ p₀ = b₀`.
-  choose p hpC hφp using fun k ↦ hφC (b k)
-  obtain ⟨p₀, hp₀C, ψ₀, hψ₀, hp₀⟩ := hC.tendsto_subseq hpC
-  have hφp₀ : φ p₀ = b₀ := by
-    refine tendsto_nhds_unique (tendsto_subtype_rng.2 ((hφ.continuousOn.continuousAt
-      (hU.mem_nhds (hCU hp₀C))).tendsto.comp hp₀)) ?_
-    simpa only [comp_def, hφp] using hb.comp hψ₀.tendsto_atTop
+  obtain ⟨p, p₀, ψ₀, -, hφp, hp₀C, hψ₀, hp₀, hbψ₀⟩ := hφC b
+  have hφp₀ : φ p₀ = b₀ := tendsto_nhds_unique hbψ₀ (hb.comp hψ₀.tendsto_atTop)
   -- The two readings of the spheres.
   set u : ℕ → ℝ × ℝ → M := fun k y ↦ w k (equivRealProdCLM.symm y) with hu_def
   set u' : ℕ → ℝ × ℝ → M := fun k y ↦ w k (invChart.symm (equivRealProdCLM.symm y))

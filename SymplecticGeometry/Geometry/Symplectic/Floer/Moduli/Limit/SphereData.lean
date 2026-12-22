@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
+import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 
@@ -32,6 +33,10 @@ proof of the uniform bounds follows that of
 
 ## Main results
 
+* `SymplecticGeometry.exists_isCompact_forall_exists_tendsto_subseq_orderPolytope`: the
+  parametrization of the simplex that the proofs on the sphere components share, with, for any
+  sequence `b_k` of points of the simplex, parameters `p_k` in a compact set with `φ p_k = b_k`, a
+  subsequence along which they converge to some `p₀`, and along which `b_k` converges to `φ p₀`.
 * `Floer.JHSimplex.contDiffOn_almostComplexInChartAt_uncurry_J_comp`: if `φ` is `Cᵏ` on a set
   `U`, the structures `σ.J (φ p)`, read in the charts of `M`, are `Cᵏ` jointly in
   `(p, z) ∈ U × ℝ²` and the point of the chart.
@@ -48,10 +53,37 @@ proof of the uniform bounds follows that of
 
 public section
 
-open Function Set TauCeti
+open Filter Function Set TauCeti Topology
 open scoped Manifold
 
-namespace SymplecticGeometry.Floer.JHSimplex
+namespace SymplecticGeometry
+
+/-- **Parameters of a sequence of points of the simplex.** There are an open set `U`, a compact
+set `C ⊆ U` and a map `φ` to the simplex `orderPolytope (Fin n)`, smooth on `U` as a map to
+`Fin n → ℝ`, such that for every sequence `b_k` of points of the simplex there are parameters
+`p_k ∈ C` with `φ p_k = b_k`, a point `p₀ ∈ C` and a subsequence `ψ` along which `p_k` converges
+to `p₀` and `b_k` to `φ p₀`.
+
+The map is that of `exists_contDiffOn_forall_exists_eq_orderPolytope`, and the subsequence comes
+from the compactness of `C`. -/
+theorem exists_isCompact_forall_exists_tendsto_subseq_orderPolytope (n : ℕ) :
+    ∃ (U C : Set (Fin (n + 1) → ℝ)) (φ : (Fin (n + 1) → ℝ) → orderPolytope (Fin n)),
+      IsOpen U ∧ C ⊆ U ∧ IsCompact C ∧
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun r ↦ (φ r : Fin n → ℝ)) U ∧
+      ∀ b : ℕ → orderPolytope (Fin n), ∃ (p : ℕ → Fin (n + 1) → ℝ) (p₀ : Fin (n + 1) → ℝ)
+        (ψ : ℕ → ℕ), (∀ k, p k ∈ C) ∧ (∀ k, φ (p k) = b k) ∧ p₀ ∈ C ∧ StrictMono ψ ∧
+        Tendsto (p ∘ ψ) atTop (𝓝 p₀) ∧ Tendsto (b ∘ ψ) atTop (𝓝 (φ p₀)) := by
+  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
+  refine ⟨U, C, φ, hU, hCU, hC, hφ, fun b ↦ ?_⟩
+  choose p hpC hφp using fun k ↦ hφC (b k)
+  obtain ⟨p₀, hp₀C, ψ, hψ, hp₀⟩ := hC.tendsto_subseq hpC
+  refine ⟨p, p₀, ψ, hpC, hφp, hp₀C, hψ, hp₀, ?_⟩
+  have hb : b ∘ ψ = φ ∘ (p ∘ ψ) := funext fun k ↦ (hφp (ψ k)).symm
+  rw [hb]
+  exact tendsto_subtype_rng.2
+    ((hφ.continuousOn.continuousAt (hU.mem_nhds (hCU hp₀C))).tendsto.comp hp₀)
+
+namespace Floer.JHSimplex
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
@@ -99,6 +131,8 @@ theorem exists_isUniformFloerData_J_comp [CompactSpace M] (σ : JHSimplex ω n)
       norm_le_s _ _ _ _ x := ω.norm_mvfderiv_hamiltonianVectorField_zero_le_zero e x
       norm_le_t _ _ _ _ x := ω.norm_mvfderiv_hamiltonianVectorField_zero_le_zero e x }⟩
 
-end SymplecticGeometry.Floer.JHSimplex
+end Floer.JHSimplex
+
+end SymplecticGeometry
 
 end

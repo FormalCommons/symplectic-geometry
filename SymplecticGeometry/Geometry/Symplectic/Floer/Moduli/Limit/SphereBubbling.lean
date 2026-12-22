@@ -232,9 +232,8 @@ private theorem tendsto_setIntegral_floerEnergyDensity_zero_ball {u : ℕ → �
   have hopen (t : ℝ) : IsOpen (R.symm ⁻¹' ball (0 : ℂ) t) :=
     isOpen_ball.preimage R.symm.continuous
   -- The densities of `u₀` and `v` agree off `Z` in the disc of radius `2`.
-  have hρ : ∀ y ∈ R.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z, ρ u₀ y = ρ v y := fun y hy ↦
-    floerEnergyDensity_congr_of_eventuallyEq ω _ _ <| Filter.eventually_of_mem
-      (((hopen 2).sdiff Z.finite_toSet.isClosed).mem_nhds hy) hv
+  have hρ : EqOn (ρ u₀) (ρ v) (R.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) :=
+    eqOn_floerEnergyDensity_of_eqOn ((hopen 2).sdiff Z.finite_toSet.isClosed) hv
   have hclosure : closure (R.symm ⁻¹' ball (0 : ℂ) s) ⊆ R.symm ⁻¹' closedBall (0 : ℂ) s :=
     closure_minimal (preimage_mono ball_subset_closedBall)
       (isClosed_closedBall.preimage R.symm.continuous)
@@ -242,7 +241,7 @@ private theorem tendsto_setIntegral_floerEnergyDensity_zero_ball {u : ℕ → �
     sdiff_subset_sdiff_left (preimage_mono (ball_subset_ball hs.le))
   -- Off the null set `Z`, the densities of `u₀` and `v` agree on `D_s`.
   have hae : ∀ᵐ y, y ∈ R.symm ⁻¹' ball (0 : ℂ) s → ρ u₀ y = ρ v y :=
-    (Z.finite_toSet.countable.ae_notMem _).mono fun y hyZ hy ↦ hρ y (hsub ⟨hy, hyZ⟩)
+    (Z.finite_toSet.countable.ae_notMem _).mono fun _ hyZ hy ↦ hρ (hsub ⟨hy, hyZ⟩)
   have hint : IntegrableOn (ρ v) (R.symm ⁻¹' ball (0 : ℂ) s) :=
     hu₀.integrableOn.congr_fun_ae ((ae_restrict_iff' (hopen s).measurableSet).2 hae)
   have hlim := tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset (hopen s)
