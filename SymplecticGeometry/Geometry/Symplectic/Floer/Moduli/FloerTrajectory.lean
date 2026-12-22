@@ -47,10 +47,9 @@ do not use the equations, are those of the underlying pre-trajectory, in
 
 * `SymplecticGeometry.Floer.Trajectory`: the Floer trajectories of type `(σ, p, q)`.
 * The groupoid of trajectories of type `(σ, p, q)`, the full subgroupoid of that of
-  pre-trajectories: its arrows are the isomorphisms `SymplecticGeometry.Floer.PreTrajectory.Iso`
-  of the underlying pre-trajectories (`SymplecticGeometry.Floer.Trajectory.hom_id_def`,
-  `SymplecticGeometry.Floer.Trajectory.hom_comp_def` and
-  `SymplecticGeometry.Floer.Trajectory.hom_inv_def`).
+  pre-trajectories, Mathlib's `CategoryTheory.InducedCategory` along `toPreTrajectory`: an
+  arrow `e` wraps an isomorphism `e.hom` (a `SymplecticGeometry.Floer.PreTrajectory.Iso`) of the
+  underlying pre-trajectories.
 * `SymplecticGeometry.Floer.Trajectory.normalizationMap`: the map `w` of a trajectory extended to
   the normalization of its domain by a value `y₀` at the points outside the punctured domain.
 * `SymplecticGeometry.Floer.Trajectory.IsStable`: stability of a trajectory, the finiteness of Tau
@@ -218,50 +217,13 @@ theorem isPseudoholomorphic_sphereMap {v : x.domain.V} (hv : v ∉ range x.domai
 
 section Groupoid
 
-variable {x} {y z : Trajectory σ p q}
-
 /-- **The groupoid of Floer trajectories** of type `(σ, p, q)`, the full subgroupoid of the
-groupoid of pre-trajectories: its arrows `x ⟶ y` are the isomorphisms
-`PreTrajectory.Iso x.toPreTrajectory y.toPreTrajectory` of the underlying pre-trajectories, with
-their identities, composites and inverses (`hom_id_def`, `hom_comp_def`, `hom_inv_def`). -/
-instance : Groupoid.{0} (Trajectory σ p q) where
-  Hom x y := x.toPreTrajectory ⟶ y.toPreTrajectory
-  id x := 𝟙 x.toPreTrajectory
-  comp {x y z} (e : x.toPreTrajectory ⟶ y.toPreTrajectory)
-    (e' : y.toPreTrajectory ⟶ z.toPreTrajectory) := e ≫ e'
-  inv {x y} (e : x.toPreTrajectory ⟶ y.toPreTrajectory) := Groupoid.inv e
-  id_comp := Category.id_comp (obj := PreTrajectory σ p q)
-  comp_id := Category.comp_id (obj := PreTrajectory σ p q)
-  assoc := Category.assoc (obj := PreTrajectory σ p q)
-  inv_comp := Groupoid.inv_comp (obj := PreTrajectory σ p q)
-  comp_inv := Groupoid.comp_inv (obj := PreTrajectory σ p q)
-
-variable (x) in
-/-- The identity of a trajectory is that of its pre-trajectory. -/
-@[simp]
-theorem hom_id_def : 𝟙 x = 𝟙 x.toPreTrajectory :=
-  (rfl)
-
-/-- The composite of arrows of trajectories is their composite as arrows of pre-trajectories. -/
-@[simp]
-theorem hom_comp_def (e : x ⟶ y) (e' : y ⟶ z) :
-    e ≫ e' = CategoryStruct.comp (obj := PreTrajectory σ p q) (X := x.toPreTrajectory)
-      (Y := y.toPreTrajectory) (Z := z.toPreTrajectory) e e' :=
-  (rfl)
-
-/-- The inverse of an arrow of trajectories is its inverse as an arrow of pre-trajectories. -/
-@[simp]
-theorem hom_inv_def (e : x ⟶ y) :
-    inv e = inv (C := PreTrajectory σ p q) (X := x.toPreTrajectory) (Y := y.toPreTrajectory) e := by
-  rw [← Groupoid.inv_eq_inv, ← Groupoid.inv_eq_inv]
-  -- `Groupoid.inv e` is the field `inv` of the instance above, the inverse in `PreTrajectory`.
-  rfl
-
-/-- Two arrows of trajectories are equal when they act in the same way on the domains. -/
-@[ext]
-theorem hom_ext {e e' : x ⟶ y}
-    (h : PreTrajectory.Iso.domainIso e = PreTrajectory.Iso.domainIso e') : e = e' :=
-  PreTrajectory.hom_ext h
+groupoid of pre-trajectories, as Mathlib's `InducedCategory` along `toPreTrajectory`: an arrow
+`e : x ⟶ y` is an isomorphism `e.hom : x.toPreTrajectory ⟶ y.toPreTrajectory` of the underlying
+pre-trajectories, with their identities, composites and inverses (`InducedCategory.id_hom`,
+`InducedCategory.comp_hom` and `InducedCategory.hom_inv`). -/
+instance : Groupoid.{0} (Trajectory σ p q) :=
+  inferInstanceAs (Groupoid (InducedCategory (PreTrajectory σ p q) toPreTrajectory))
 
 end Groupoid
 
@@ -371,22 +333,25 @@ their automorphisms of the domain, as for Tau Ceti's
 def autMulEquivIsotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
     Aut x ≃* NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
       (x.normalizationMap y₀) where
-  toFun g := ⟨PreTrajectory.Iso.domainIso g.asIso.hom,
+  toFun g := ⟨PreTrajectory.Iso.domainIso g.asIso.hom.hom,
     (x.mem_isotropy_normalizationMap_iff y₀ _).2
-      (PreTrajectory.Iso.map_puncturedHomeomorph g.asIso.hom)⟩
+      (PreTrajectory.Iso.map_puncturedHomeomorph g.asIso.hom.hom)⟩
   invFun g := .of <| (Groupoid.isoEquivHom x x).symm
-    ⟨g.val, (x.mem_isotropy_normalizationMap_iff y₀ _).1 g.property⟩
-  left_inv _ := Aut.ext <| CategoryTheory.Iso.ext <| hom_ext rfl
+    (InducedCategory.homMk ⟨g.val, (x.mem_isotropy_normalizationMap_iff y₀ _).1 g.property⟩)
+  left_inv _ := Aut.ext <| CategoryTheory.Iso.ext <|
+    InducedCategory.hom_ext <| PreTrajectory.hom_ext rfl
   right_inv _ := rfl
   map_mul' g g' := Subtype.ext <| by
-    simp [Aut.mul_asIso, NodalGluing.AuxiliaryAut.mul_def]
+    -- `simp` does not find the map `F` of `InducedCategory.comp_hom` on trajectories by itself.
+    simp [Aut.mul_asIso, NodalGluing.AuxiliaryAut.mul_def,
+      InducedCategory.comp_hom (F := toPreTrajectory)]
 
 /-- The isotropy element of an automorphism of a trajectory is its automorphism of the domain. -/
 @[simp]
 theorem coe_autMulEquivIsotropy_apply (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
     (g : Aut x) :
     (x.autMulEquivIsotropy y₀ g : x.domain.toTreeCurve.Iso x.domain.toTreeCurve) =
-      PreTrajectory.Iso.domainIso g.asIso.hom :=
+      PreTrajectory.Iso.domainIso g.asIso.hom.hom :=
   (rfl)
 
 /-- The automorphism of a trajectory given by an isotropy element acts on the domain by that
@@ -396,7 +361,7 @@ theorem domainIso_autMulEquivIsotropy_symm_apply_hom
     (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
     (g : NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
       (x.normalizationMap y₀)) :
-    PreTrajectory.Iso.domainIso ((x.autMulEquivIsotropy y₀).symm g).asIso.hom = g :=
+    PreTrajectory.Iso.domainIso ((x.autMulEquivIsotropy y₀).symm g).asIso.hom.hom = g :=
   (rfl)
 
 /-- **Stability is finiteness of automorphisms.** A trajectory is stable exactly when it has

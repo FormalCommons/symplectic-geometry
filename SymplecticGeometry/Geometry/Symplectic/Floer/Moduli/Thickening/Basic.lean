@@ -754,8 +754,8 @@ trajectories**: an isomorphism of thickened trajectories is an isomorphism of th
 pre-trajectories, and every condition on the data is empty. -/
 def homEquivOfEqEmpty (x y : ThickenedTrajectory σ p q h 𝔰 ∅) :
     (x ⟶ y) ≃ (x.toTrajectoryOfEqEmpty rfl ⟶ y.toTrajectoryOfEqEmpty rfl) where
-  toFun e := e.val.hom
-  invFun f := (⟨⟨f⟩, mem_isoSubgroupoid_arrows_iff.2
+  toFun e := InducedCategory.homMk e.val.hom
+  invFun f := (⟨⟨f.hom⟩, mem_isoSubgroupoid_arrows_iff.2
     ⟨isEmptyElim, isEmptyElim, isEmptyElim, isEmptyElim⟩⟩ : x.Iso y)
   left_inv _ := rfl
   right_inv _ := rfl
