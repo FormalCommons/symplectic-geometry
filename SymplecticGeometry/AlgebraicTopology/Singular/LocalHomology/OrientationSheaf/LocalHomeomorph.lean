@@ -585,7 +585,9 @@ theorem orientationSheafPullbackRestrictIso_hom_app_kRestrict_singleton (f : C(M
       (E := E)] at hN
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app] at hN
   erw [reassoc_of% hN]
-  exact Category.assoc _ _ _
+  rw [TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
+  -- a term: the right side has one `eqToHom` after the component, bracketed on the left
+  exact (whisker_eq _ (eqToHom_trans_assoc _ _ _)).trans (Category.assoc _ _ _).symm
 
 /-- For a local homeomorphism `f`, the map on stalks at a point `x` of `U` of
 `orientationSheafPullbackRestrictIso`, read through
@@ -732,7 +734,7 @@ theorem homEquiv_orientationSheafPullbackIso_hom (f : C(M, N)) (hf : IsHomeomorp
     (orientationKSheafStalkIso k N (f x) (E := E)).hom).1 ?_
   simp only [Category.assoc, TopCat.Presheaf.stalkFunctor_map_germ_assoc,
     germ_orientationKSheafStalkIso_hom, ObjectProperty.FullSubcategory.id_hom,
-    CategoryTheory.Functor.map_id]
+    CategoryTheory.Functor.map_id, TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
   -- `erw`: the identity is that of the stalk written as the image of the stalk functor
   erw [Category.id_comp]
   rw [germ_orientationKSheafStalkIso_hom]
@@ -748,6 +750,7 @@ theorem homEquiv_orientationSheafPullbackIso_hom (f : C(M, N)) (hf : IsHomeomorp
   refine Eq.trans ?_ ((TopCat.Sheaf.germ_stalkPullbackIso_hom_assoc (TopCat.ofHom f) _ x V hV
     _).trans (whisker_eq _ ((TopCat.Presheaf.stalkFunctor_map_germ_assoc _ _ _ _ _).trans
       (whisker_eq _ (germ_orientationKSheafStalkIso_hom_assoc k M x _ _ _))))).symm
+  rw [eqToHom_trans]
   refine (Category.assoc _ _ _).symm.trans ((comp_eqToHom_iff _ _ _).2 ?_)
   have hP := orientationSheafPushforwardIso_hom_app_kRestrict k f hf V {f x}
     (Set.singleton_subset_iff.2 hV) {x}
