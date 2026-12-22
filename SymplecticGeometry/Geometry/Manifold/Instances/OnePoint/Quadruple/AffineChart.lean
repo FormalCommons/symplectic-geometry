@@ -5,11 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
-import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
+import SymplecticGeometry.Geometry.Manifold.Algebra.Inv
+import SymplecticGeometry.Geometry.Manifold.Algebra.Structures
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 
 /-!
@@ -20,30 +21,35 @@ nontrivially normed field `𝕜`, such as `ℝ` or `ℂ` itself. For points `a x
 the projective line `OnePoint 𝕜'` and `ζ x` of `𝕜'` that depend on a parameter `x` of a manifold
 over `𝕜`, the affine coordinate `OnePoint.affineChart` of the cross ratio
 `OnePoint.crossRatio (a x) (b x) (c x) (ζ x)` is `C^n` at `x₀` as soon as the cross ratio is finite
-at `x₀`, `ζ` is `C^n` at `x₀`, and each of `a`, `b`, `c` is continuous at `x₀` and `C^n` at `x₀`
-when read in the chart of `OnePoint 𝕜'` at its value at `x₀`: the affine chart where that value is
-finite, the inverted chart `OnePoint.invChart` where it is `∞`
-(`OnePoint.contMDiffAt_affineChart_crossRatio`). For fixed `a`, `b`, `c` this gives that
-`ζ ↦ affineChart (crossRatio a b c ζ)` is differentiable over `𝕜'`, so holomorphic for `𝕜' = ℂ`,
-wherever the cross ratio is finite (`OnePoint.differentiableAt_affineChart_crossRatio`).
+at `x₀` and `a`, `b`, `c`, `ζ` are `C^n` at `x₀`, with `OnePoint 𝕜'` modelled on `𝓘(𝕜, 𝕜')`
+(`OnePoint.contMDiffAt_affineChart_crossRatio`). By `contMDiffAt_iff_target`, with Tau Ceti's
+`OnePoint.chartAt_coe` and `OnePoint.chartAt_infty`, a map `f` into `OnePoint 𝕜'` is `C^n` at `x₀`
+exactly when it is continuous at `x₀` and, read in the affine chart if `f x₀` is finite and in
+the inverted chart `OnePoint.invChart` if `f x₀ = ∞`, is `C^n` at `x₀`. For fixed `a`, `b`, `c`,
+the map `ζ ↦ affineChart (crossRatio a b c ζ)` is `C^n` over `𝕜'`, for every `n`, wherever the
+cross ratio is finite (`OnePoint.contDiffAt_affineChart_crossRatio`); in particular it is
+differentiable over `𝕜'`, so holomorphic for `𝕜' = ℂ`
+(`OnePoint.differentiableAt_affineChart_crossRatio`).
 
 The parameter space need not be a manifold over `𝕜'`, and the points are not asked to be
 distinct, so Tau Ceti's `OnePoint.contMDiffAt_crossRatio` does not apply. The proof is in
 homogeneous coordinates. Each moving point has, near `x₀`, homogeneous coordinates that are `C^n`
 at `x₀`: `[w : 1]` from the affine chart, or `[1 : w]` from the inverted chart
-(`OnePoint.exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_chartAt`, the analogue of
-Tau Ceti's `OnePoint.exists_contMDiffAt_eventually_equivProjectivization_eq_mk` for a parameter
-space over a smaller field). The cross ratio is then a quotient of products of `2 × 2`
+(`OnePoint.exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedAlgebra`, the
+analogue of Tau Ceti's `OnePoint.exists_contMDiffAt_eventually_equivProjectivization_eq_mk` for a
+parameter space over a smaller field). The cross ratio is then a quotient of products of `2 × 2`
 determinants of these coordinates (`OnePoint.crossRatio_eq_det`). It is finite at `x₀`, so its
 denominator does not vanish there, nor near `x₀`, and its affine reading near `x₀` is a quotient
 of `C^n` functions.
 
 ## Main results
 
-* `OnePoint.exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_chartAt`: local `C^n`
-  homogeneous coordinates of a point of the projective line that moves `C^n` in a chart.
+* `OnePoint.exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedAlgebra`: local
+  `C^n` homogeneous coordinates of a point of the projective line that moves `C^n`.
 * `OnePoint.contMDiffAt_affineChart_crossRatio`: the affine reading of a cross ratio is `C^n` in
   points that move `C^n`, where it is finite.
+* `OnePoint.contDiffAt_affineChart_crossRatio`: the affine reading of a cross ratio is `C^n` over
+  `𝕜'` in its fourth point, where it is finite.
 * `OnePoint.differentiableAt_affineChart_crossRatio`: the affine reading of a cross ratio is
   differentiable in its fourth point, where it is finite.
 
@@ -80,16 +86,17 @@ theorem equivProjectivization_eq_mk_invChart {x : OnePoint 𝕜'}
     rw [equivProjectivization_apply_coe, Projectivization.mk_eq_mk_iff']
     exact ⟨z, by ext i; fin_cases i <;> simp [hz]⟩
 
-/-- **Local homogeneous coordinates of a moving point of the projective line.** If `f` is
-continuous at `x₀`, and `C^n` at `x₀` when read in the chart of `OnePoint 𝕜'` at `f x₀`, then near
-`x₀` the point `f x` has nonzero homogeneous coordinates that are `C^n` at `x₀`. The parameter
-space is a manifold over a field `𝕜` over which `𝕜'` is a normed algebra. -/
-theorem exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_chartAt
-    {f : M → OnePoint 𝕜'} {x₀ : M} (hf : ContinuousAt f x₀)
-    (hf' : ContMDiffAt I 𝓘(𝕜, 𝕜') n (fun x ↦ chartAt 𝕜' (f x₀) (f x)) x₀) :
+/-- **Local homogeneous coordinates of a moving point of the projective line.** If
+`f : M → OnePoint 𝕜'` is `C^n` at `x₀`, with `OnePoint 𝕜'` modelled on `𝓘(𝕜, 𝕜')`, then near `x₀`
+the point `f x` has nonzero homogeneous coordinates that are `C^n` at `x₀`. The parameter space is
+a manifold over a field `𝕜` over which `𝕜'` is a normed algebra. -/
+theorem exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedAlgebra
+    {f : M → OnePoint 𝕜'} {x₀ : M} (hf : ContMDiffAt I 𝓘(𝕜, 𝕜') n f x₀) :
     ∃ v : M → Fin 2 → 𝕜', ContMDiffAt I 𝓘(𝕜, Fin 2 → 𝕜') n v x₀ ∧
       ∀ᶠ x in 𝓝 x₀, ∃ h : v x ≠ 0,
         equivProjectivization 𝕜' (f x) = Projectivization.mk 𝕜' (v x) h := by
+  obtain ⟨hf, hf'⟩ := contMDiffAt_iff_target.1 hf
+  simp only [extChartAt_coe, modelWithCornersSelf_coe, Function.id_comp] at hf'
   rcases eq_or_ne (f x₀) ∞ with h | h
   · rw [h, chartAt_infty] at hf'
     refine ⟨fun x ↦ ![1, invChart (f x)], ?_, ?_⟩
@@ -110,28 +117,19 @@ theorem exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_chartAt
       exact ⟨by simp, by rw [← equivProjectivization_apply_coe, coe_affineChart_of_ne_infty hx]⟩
 
 /-- **The affine reading of a cross ratio is `C^n` in moving points.** Let `a`, `b`, `c` be maps
-from a manifold over `𝕜` to the projective line `OnePoint 𝕜'`, each continuous at `x₀` and `C^n`
-at `x₀` when read in the chart at its value at `x₀` (the affine chart if that value is finite, the
-inverted chart if it is `∞`), and let `ζ` be `C^n` at `x₀`. If the cross ratio
+from a manifold over `𝕜` to the projective line `OnePoint 𝕜'`, modelled on `𝓘(𝕜, 𝕜')`, and let
+`a`, `b`, `c` and `ζ : M → 𝕜'` be `C^n` at `x₀`. If the cross ratio
 `crossRatio (a x₀) (b x₀) (c x₀) (ζ x₀)` is finite, then the affine coordinate of
 `crossRatio (a x) (b x) (c x) (ζ x)` is `C^n` at `x₀`. Finiteness at `x₀` makes `a x₀`, `b x₀`,
 `c x₀` pairwise distinct, since the cross ratio is `∞` otherwise. -/
 theorem contMDiffAt_affineChart_crossRatio {a b c : M → OnePoint 𝕜'} {ζ : M → 𝕜'} {x₀ : M}
     (hfin : crossRatio (a x₀) (b x₀) (c x₀) (ζ x₀) ≠ ∞)
-    (ha : ContinuousAt a x₀)
-    (ha' : ContMDiffAt I 𝓘(𝕜, 𝕜') n (fun x ↦ chartAt 𝕜' (a x₀) (a x)) x₀)
-    (hb : ContinuousAt b x₀)
-    (hb' : ContMDiffAt I 𝓘(𝕜, 𝕜') n (fun x ↦ chartAt 𝕜' (b x₀) (b x)) x₀)
-    (hc : ContinuousAt c x₀)
-    (hc' : ContMDiffAt I 𝓘(𝕜, 𝕜') n (fun x ↦ chartAt 𝕜' (c x₀) (c x)) x₀)
-    (hζ : ContMDiffAt I 𝓘(𝕜, 𝕜') n ζ x₀) :
+    (ha : ContMDiffAt I 𝓘(𝕜, 𝕜') n a x₀) (hb : ContMDiffAt I 𝓘(𝕜, 𝕜') n b x₀)
+    (hc : ContMDiffAt I 𝓘(𝕜, 𝕜') n c x₀) (hζ : ContMDiffAt I 𝓘(𝕜, 𝕜') n ζ x₀) :
     ContMDiffAt I 𝓘(𝕜, 𝕜') n (fun x ↦ affineChart (crossRatio (a x) (b x) (c x) (ζ x))) x₀ := by
   have hne : a x₀ ≠ b x₀ ∧ a x₀ ≠ c x₀ ∧ b x₀ ≠ c x₀ := by
     by_contra h
     exact hfin (crossRatio_of_not_pairwise_ne _ h)
-  have hmul {f g : M → 𝕜'} (hf : ContMDiffAt I 𝓘(𝕜, 𝕜') n f x₀)
-      (hg : ContMDiffAt I 𝓘(𝕜, 𝕜') n g x₀) : ContMDiffAt I 𝓘(𝕜, 𝕜') n (fun x ↦ f x * g x) x₀ :=
-    (contDiff_mul (𝕜 := 𝕜)).contDiffAt.comp_contMDiffAt (hf.prodMk_space hg)
   have hdet {p q : M → Fin 2 → 𝕜'} (hp : ContMDiffAt I 𝓘(𝕜, Fin 2 → 𝕜') n p x₀)
       (hq : ContMDiffAt I 𝓘(𝕜, Fin 2 → 𝕜') n q x₀) :
       ContMDiffAt I 𝓘(𝕜, 𝕜') n (fun x ↦ (Matrix.of ![p x, q x]).det) x₀ := by
@@ -141,11 +139,11 @@ theorem contMDiffAt_affineChart_crossRatio {a b c : M → OnePoint 𝕜'} {ζ : 
       fun_prop
     exact h.contDiffAt.comp_contMDiffAt (hp.prodMk_space hq)
   obtain ⟨va, hva, hea⟩ :=
-    exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_chartAt ha ha'
+    exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedAlgebra ha
   obtain ⟨vb, hvb, heb⟩ :=
-    exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_chartAt hb hb'
+    exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedAlgebra hb
   obtain ⟨vc, hvc, hec⟩ :=
-    exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_chartAt hc hc'
+    exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedAlgebra hc
   -- Homogeneous coordinates `[ζ : 1]` of the fourth point.
   let vζ : M → Fin 2 → 𝕜' := fun x ↦ ![ζ x, 1]
   have hvζ : ContMDiffAt I 𝓘(𝕜, Fin 2 → 𝕜') n vζ x₀ := by
@@ -156,12 +154,14 @@ theorem contMDiffAt_affineChart_crossRatio {a b c : M → OnePoint 𝕜'} {ζ : 
   -- The numerator and the denominator of the cross ratio in homogeneous coordinates.
   let N : M → 𝕜' := fun x ↦ (Matrix.of ![vc x, vb x]).det * (Matrix.of ![va x, vζ x]).det
   let D : M → 𝕜' := fun x ↦ (Matrix.of ![va x, vb x]).det * (Matrix.of ![vc x, vζ x]).det
-  have hN : ContMDiffAt I 𝓘(𝕜, 𝕜') n N x₀ := hmul (hdet hvc hvb) (hdet hva hvζ)
-  have hD : ContMDiffAt I 𝓘(𝕜, 𝕜') n D x₀ := hmul (hdet hva hvb) (hdet hvc hvζ)
+  have hN : ContMDiffAt I 𝓘(𝕜, 𝕜') n N x₀ := (hdet hvc hvb).mul (hdet hva hvζ)
+  have hD : ContMDiffAt I 𝓘(𝕜, 𝕜') n D x₀ := (hdet hva hvb).mul (hdet hvc hvζ)
   have heq : ∀ᶠ x in 𝓝 x₀,
       crossRatio (a x) (b x) (c x) (ζ x) = projDiv (N x : OnePoint 𝕜') (D x) := by
-    filter_upwards [hea, heb, hec, (ha.ne_iff_eventually_ne hb).1 hne.1,
-      (ha.ne_iff_eventually_ne hc).1 hne.2.1, (hb.ne_iff_eventually_ne hc).1 hne.2.2]
+    filter_upwards [hea, heb, hec,
+      (ha.continuousAt.ne_iff_eventually_ne hb.continuousAt).1 hne.1,
+      (ha.continuousAt.ne_iff_eventually_ne hc.continuousAt).1 hne.2.1,
+      (hb.continuousAt.ne_iff_eventually_ne hc.continuousAt).1 hne.2.2]
       with x ⟨ha0, hax⟩ ⟨hb0, hbx⟩ ⟨hc0, hcx⟩ hab hac hbc
     have hv : ∀ k, ![va x, vb x, vc x, vζ x] k ≠ 0 := by
       intro k
@@ -179,11 +179,21 @@ theorem contMDiffAt_affineChart_crossRatio {a b c : M → OnePoint 𝕜'} {ζ : 
     intro h
     apply hfin
     rw [heq.self_of_nhds, h, coe_projDiv_coe_zero]
-  have hdiv : ContMDiffAt I 𝓘(𝕜, 𝕜') n (fun x ↦ N x * (D x)⁻¹) x₀ :=
-    hmul hN ((contDiffAt_inv 𝕜 hD0).comp_contMDiffAt hD)
-  refine hdiv.congr_of_eventuallyEq ?_
+  refine (hN.div₀ hD hD0).congr_of_eventuallyEq ?_
   filter_upwards [heq, hD.continuousAt.eventually_ne hD0] with x hx hx0
-  rw [hx, coe_projDiv_coe _ hx0, affineChart_coe, div_eq_mul_inv]
+  rw [hx, coe_projDiv_coe _ hx0, affineChart_coe, Pi.div_apply]
+
+omit [NormedAlgebra 𝕜 𝕜'] in
+/-- **The affine reading of a cross ratio is `C^n` in its fourth point.** For fixed points `a`,
+`b`, `c` of the projective line `OnePoint 𝕜'`, the map `ζ ↦ affineChart (crossRatio a b c ζ)` is
+`C^n` over `𝕜'`, for every `n`, at each `ζ` at which the cross ratio is finite. -/
+theorem contDiffAt_affineChart_crossRatio {a b c : OnePoint 𝕜'} {ζ : 𝕜'}
+    (hfin : crossRatio a b c ζ ≠ ∞) :
+    ContDiffAt 𝕜' n (fun ζ : 𝕜' ↦ affineChart (crossRatio a b c ζ)) ζ :=
+  contMDiffAt_iff_contDiffAt.1 <|
+    contMDiffAt_affineChart_crossRatio (𝕜 := 𝕜') (I := 𝓘(𝕜', 𝕜')) (a := fun _ ↦ a)
+      (b := fun _ ↦ b) (c := fun _ ↦ c) (ζ := id) hfin contMDiffAt_const contMDiffAt_const
+      contMDiffAt_const contMDiffAt_id
 
 omit [NormedAlgebra 𝕜 𝕜'] in
 /-- **The affine reading of a cross ratio is differentiable in its fourth point.** For fixed
@@ -193,10 +203,7 @@ ratio is finite; for `𝕜' = ℂ` it is holomorphic there. -/
 theorem differentiableAt_affineChart_crossRatio {a b c : OnePoint 𝕜'} {ζ : 𝕜'}
     (hfin : crossRatio a b c ζ ≠ ∞) :
     DifferentiableAt 𝕜' (fun ζ : 𝕜' ↦ affineChart (crossRatio a b c ζ)) ζ :=
-  ((contMDiffAt_affineChart_crossRatio (𝕜 := 𝕜') (M := 𝕜') (I := 𝓘(𝕜', 𝕜')) (n := 1)
-    (a := fun _ ↦ a) (b := fun _ ↦ b) (c := fun _ ↦ c) (ζ := id) (x₀ := ζ) hfin continuousAt_const
-    contMDiffAt_const continuousAt_const contMDiffAt_const continuousAt_const contMDiffAt_const
-    contMDiffAt_id).mdifferentiableAt one_ne_zero).differentiableAt
+  (contDiffAt_affineChart_crossRatio (n := 1) hfin).differentiableAt one_ne_zero
 
 end OnePoint
 
