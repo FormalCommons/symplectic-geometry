@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
+public import TauCeti.Combinatorics.DepthFirstForest.Basic
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
@@ -13,6 +14,7 @@ import TauCeti.MeasureTheory.Integral.EnergyConcentration
 import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
 import TauCeti.Topology.Algebra.Order.Field
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
+import SymplecticGeometry.Combinatorics.ParentForest
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleLevelEnergy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Energy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSphere
@@ -44,6 +46,8 @@ In the namespace `TauCeti.SmoothTwoForm`:
   tree is listed once.
 * `BubbleTreeLevels.exists_parent`, `BubbleTreeLevels.exists_child`: the parent of each level
   other than the root, and the child at each bubbling point.
+* `BubbleTreeLevels.isAncestor_root`: the root is an ancestor of every level, in the sense of
+  Tau Ceti's `TauCeti.IsAncestor` for the parent map.
 * `BubbleTreeLevels.IsBalanced`: the masses of the bubbling points of each level of such a family
   lie between `η` and the mass of the level minus `η`, and the mass of each level is the area of
   its map plus the masses of its bubbling points.
@@ -378,6 +382,12 @@ theorem exists_child (j : L.ι) (z : ℝ × ℝ) (hz : z ∈ L.Z j) : ∃ i ≠ 
   refine ⟨i, fun h ↦ ?_, rfl, L.s_eq_of_parent_eq_some hi, L.ε_eq_of_parent_eq_some hi,
     L.mass_eq_of_parent_eq_some hi⟩
   simp [h, parent_root] at hi
+
+/-- The level `root` is an ancestor of every level: every level reaches the root in finitely many
+steps from a level to its parent. -/
+theorem isAncestor_root (i : L.ι) : IsAncestor L.parent L.root i := by
+  obtain ⟨r, hr, hri⟩ := exists_isAncestor_parent_eq_none L.wellFounded_parent i
+  rwa [(L.parent_eq_none_iff r).1 hr] at hri
 
 end BubbleTreeLevels
 
