@@ -34,8 +34,8 @@ about the centres `cₖ + κₖ sₖ`, for `sₖ → z`, with radii proportional
   `2 κₖ εₖ ≤ |w - (cₖ + κₖ sₖ)| ≤ 2 ρ κₖ` is eventually less than `δ`.
 
 These are the bounds on the outer collars and on the annulus of a neck in the soft rescaling.
-`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck` uses them for a level
-of a bubble tree and a child level, and
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic` uses them for a
+level of a bubble tree and a child level, and
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRootNeck` for the identity
 rescaling (`cₖ = 0`, `κₖ = 1`) and the root level of a bubble tree.
 

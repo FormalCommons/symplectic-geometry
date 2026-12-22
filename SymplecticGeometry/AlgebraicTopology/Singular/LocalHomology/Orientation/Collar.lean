@@ -281,7 +281,7 @@ theorem collarCrossDepthClass_complCollar_eq_localHomologyMap_localHomologyCross
         (B := ({(z, CollarModel.half)}ᶜ : Set (_ × Ico (0 : ℝ) 1)))
         (B' := {c.complCollar (z, CollarModel.half)}ᶜ)
         (TopCat.ofHom ⟨c.complCollar, c.isCollar_complCollar.isOpenEmbedding.continuous⟩)
-        (fun _ hq h ↦ hq (c.isCollar_complCollar.isOpenEmbedding.injective h)))
+        (c.isCollar_complCollar.isOpenEmbedding.injective.mapsTo_compl_singleton _))
       (ModuleCat.of ℤ (ULift.{0} ℤ)) (p + 1) =
       localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) Φ (S := {(z, CollarModel.half)})
           (T := {(Set.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset z,
