@@ -39,6 +39,14 @@ through the first `k + 1` boxes by a corner cube `K`, continuous and injective o
 faces of `K` at the broken chains. Then `P` is a homeomorphism from `K` onto the closure of `G`
 (`IsParamChart.exists_homeomorph`), by `ContinuousOn.exists_homeomorph_closure_image_of_injOn`,
 since `K` is compact and lies in the closure of its positive part.
+`SymplecticGeometry.BoxChainData.HasChainExitGraphs` bundles the rest of that hypothesis: exit
+graphs of the last box along `P`, with the member maps they are taken over.
+
+`SymplecticGeometry.BoxChainData.IsParamChart.exists_succ` is the step itself. It applies
+`exists_continuousOn_mem_paramChains_succ` with the disc `succDisc` at box `k + 1`, which meets
+the hypothesis on the discs by `SymplecticGeometry.BoxChainData.apply_eq_of_eq_succDisc`, and
+shows that the new family `P'` is again a parametrization, now of `succChains` of `G`, with exit
+graphs along it and with the broken chain of `P` at the corner `τ' = 0`.
 
 The step through one more box adapts the proof of Tau Ceti's two-box corner chart
 `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs_corner`
@@ -54,16 +62,22 @@ place of two and continuity in place of smoothness.
   through the first `k + 1` boxes.
 * `SymplecticGeometry.BoxChainData.IsParamChart`: a parametrization of a set of chains by a
   corner cube.
+* `SymplecticGeometry.BoxChainData.HasChainExitGraphs`: exit graphs of the last box along such a
+  parametrization.
 
 ## Main results
 
 * `SymplecticGeometry.BoxChainData.succDisc_eq`: on a chain of `P` at the exit coordinate
   `ν (τ k) (m (τ, y)) s u` that the transition carries to the point read from
   `(Γ' (τ k) (m (τ, y)) s u, u)`, of slice `s`, the disc `succDisc` is `Γ' (τ k) (m (τ, y)) s`.
+* `SymplecticGeometry.BoxChainData.apply_eq_of_eq_succDisc`: the same over the whole cube of the
+  step, in the form that `exists_continuousOn_mem_paramChains_succ` asks of the discs.
 * `SymplecticGeometry.BoxChainData.image_eq_succChains`: the image of the positive part of the
   cube under `P'` is `succChains G`.
 * `SymplecticGeometry.BoxChainData.IsParamChart.exists_homeomorph`: such a parametrization is
   a homeomorphism from the cube onto the closure of the chains.
+* `SymplecticGeometry.BoxChainData.IsParamChart.exists_succ`: the step through box `k + 1` turns
+  a parametrization with exit graphs into one through one more box.
 
 ## References
 
