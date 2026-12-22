@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
+import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 
 /-!
 # Domain-dependent hom sections along a moving base point
@@ -25,11 +26,23 @@ bundle of `M`:
   case at a fixed point `x : P`, with `D` the identity: the map `y ↦ T_{y₀}(y) ∘ A (x, y)` is
   `Cⁿ` on the chart source at `y₀`.
 
+It also builds such a section from a map of total spaces:
+
+* `TauCeti.DomainDependentHomSection.ofContMDiffTangentBundle`: for `P` of finite dimension, a
+  family of linear maps `T (x, y) : T_x P → T_y M` such that `(v, y) ↦ (y, T (x, y) v)` is a
+  `Cⁿ` map `TP × M → TM`, as a section, with fibre maps `T`
+  (`TauCeti.DomainDependentHomSection.tangentHom_ofContMDiffTangentBundle`).
+
 On the chart source at `q₀`, the trivialization `T_{q₀}` is the derivative of the extended chart
 (`TangentBundle.continuousLinearMapAt_trivializationAt`). The first result is Tau Ceti's
 `TauCeti.DomainDependentHomSection.contMDiffOn_inCoordinates` composed with `b` and with `D`
 in tangent coordinates, with the trivialization of the tangent bundle of `P` at `(b p₀).1`
-undone.
+undone. The smoothness of the section of a map of total spaces
+(`TauCeti.DomainDependentHomSection.contMDiff_totalSpace_mk_of_contMDiff_tangentBundle`) adapts
+the proof of Tau Ceti's `TauCeti.InhomogeneousTerm.contMDiff_compField`: by
+`TauCeti.contMDiff_hom_bundle_iff` it is the smoothness of a map from the horizontal to the
+vertical tangent bundle of `P × M`, read through `Bundle.Pullback.contMDiff_lift` and
+`Bundle.Pullback.contMDiff_iff`.
 
 ## References
 
@@ -116,6 +129,53 @@ theorem contMDiffOn_continuousLinearMapAt_comp_tangentHom
   -- The source change, the inverse of the trivialization at `x` taken over `x`, is the identity.
   ext v
   exact congrArg _ (Manifold.symmL_trivializationAt_self (I := IP) x v).symm
+
+section OfTotalSpace
+
+variable [FiniteDimensional ℝ EP]
+
+/-- A family of real-linear maps `T (x, y) : T_x P → T_y M` is a `Cⁿ` section over `P × M` of
+the bundle of linear maps from the horizontal to the vertical tangent bundle when the map
+`(v, y) ↦ (y, T (x, y) v)` from `TP × M` to `TM`, with `x` the base point of `v`, is `Cⁿ`. -/
+theorem contMDiff_totalSpace_mk_of_contMDiff_tangentBundle
+    {T : ∀ q : P × M, TangentSpace IP q.1 →L[ℝ] TangentSpace I q.2}
+    (hT : ContMDiff (IP.tangent.prod I) I.tangent n fun p : TangentBundle IP P × M ↦
+      (⟨p.2, T (p.1.proj, p.2) p.1.snd⟩ : TangentBundle I M)) :
+    ContMDiff (IP.prod I) ((IP.prod I).prod 𝓘(ℝ, EP →L[ℝ] E)) n
+      (fun q : P × M ↦ TotalSpace.mk' (EP →L[ℝ] E)
+        (E := fun q : P × M ↦ horizontalTangentBundle I M IP P q →L[ℝ]
+          verticalTangentBundle I M IP P q) q (T q)) := by
+  refine (TauCeti.contMDiff_hom_bundle_iff (E₁ := horizontalTangentBundle I M IP P)
+    (E₂ := verticalTangentBundle I M IP P) T).2 ?_
+  -- A horizontal vector at `(x, y)` is a tangent vector at `x`, together with `y`.
+  have hS : ContMDiff ((IP.prod I).prod 𝓘(ℝ, EP)) (IP.tangent.prod I) n
+      (fun p : TotalSpace EP (horizontalTangentBundle I M IP P) ↦
+        ((Pullback.lift (ContMDiffMap.fst : C^∞⟮IP.prod I, P × M; IP, P⟯) p :
+          TangentBundle IP P), p.proj.2)) :=
+    (Pullback.contMDiff_lift (ContMDiffMap.fst : C^∞⟮IP.prod I, P × M; IP, P⟯)
+      contMDiff_fst).prodMk (contMDiff_snd.comp (contMDiff_proj _))
+  exact (Pullback.contMDiff_iff (ContMDiffMap.snd : C^∞⟮IP.prod I, P × M; I, M⟯)
+    contMDiff_snd).2 ⟨contMDiff_proj _, hT.comp hS⟩
+
+/-- **The section of a smooth map of total spaces.** A family of real-linear maps
+`T (x, y) : T_x P → T_y M` such that `(v, y) ↦ (y, T (x, y) v)` is a `Cⁿ` map from `TP × M` to
+`TM`, with `x` the base point of `v`, as a `Cⁿ` section over `P × M`. -/
+def ofContMDiffTangentBundle (T : ∀ q : P × M, TangentSpace IP q.1 →L[ℝ] TangentSpace I q.2)
+    (hT : ContMDiff (IP.tangent.prod I) I.tangent n fun p : TangentBundle IP P × M ↦
+      (⟨p.2, T (p.1.proj, p.2) p.1.snd⟩ : TangentBundle I M)) :
+    DomainDependentHomSection I M IP P n :=
+  ⟨T, contMDiff_totalSpace_mk_of_contMDiff_tangentBundle hT⟩
+
+/-- The section of a smooth map of total spaces has the given fibre maps. -/
+@[simp]
+theorem tangentHom_ofContMDiffTangentBundle
+    (T : ∀ q : P × M, TangentSpace IP q.1 →L[ℝ] TangentSpace I q.2)
+    (hT : ContMDiff (IP.tangent.prod I) I.tangent n fun p : TangentBundle IP P × M ↦
+      (⟨p.2, T (p.1.proj, p.2) p.1.snd⟩ : TangentBundle I M)) (q : P × M) :
+    (ofContMDiffTangentBundle T hT).tangentHom q = T q :=
+  ContinuousLinearMap.ext fun v ↦ tangentHom_apply _ q v
+
+end OfTotalSpace
 
 end TauCeti.DomainDependentHomSection
 

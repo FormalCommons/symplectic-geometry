@@ -12,9 +12,10 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneo
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Solution
 
 /-!
-# Smoothness of the pullback of a datum in the point of the curve
+# Smoothness of the pullback of a datum in the point of the curve, and the frozen term
 
 For a thickening datum `α` and a fixed isomorphism `φ` from a marked curve to the fibre of its
 chart over `b`, the pullback of the perturbation of `e` along `φ` (`CurveChart.pullback`) is, at a
@@ -40,6 +41,23 @@ chart has an unfolding at `b`:
   `SymplecticGeometry.StableMap.LinearizationSplitting.ofDelbarEqZero` asks of a perturbation
   term.
 
+At fixed parameters, the frozen term on a component is therefore an inhomogeneous term in the
+sense of McDuff–Salamon, Appendix B, that is a smooth section over `X i × M` of the bundle of
+antilinear maps `T_y X_i → T_q M`:
+
+* `SymplecticGeometry.StableMap.ThickenedMap.frozenInhomogeneousTerm`: the inhomogeneous term
+  on `X i × M` whose value at `(y, q)` is the frozen perturbation term at the constant map with
+  value `q`, at `⟨i, y⟩` and `e` (`ThickenedMap.frozenInhomogeneousTerm_tangentHom`); along any
+  map `u` the frozen term at `⟨i, y⟩` is its value at `(y, u ⟨i, y⟩)`
+  (`ThickenedMap.frozenPerturbation_toFun_eq_frozenInhomogeneousTerm`), the hypothesis of
+  `StableMap.linearization_eq_fiberEquiv_inhomogeneousLinearizedCauchyRiemannOperator_add`.
+* `ThickenedMap.solvesInhomogeneousCauchyRiemannAt_frozenInhomogeneousTerm`:
+  at the parameters `x.e`, the restriction of `x.u` to `X i` solves the inhomogeneous
+  Cauchy–Riemann equation of that term at every point.
+
+The inhomogeneous term is built from the smoothness on total spaces by
+`TauCeti.DomainDependentHomSection.ofContMDiffTangentBundle`.
+
 Near a point off the flag points the perturbation is the restriction of a smooth section `A` of
 `Hom(TY, TM)` over `Y × M`, and the pullback is `A` at `(L z, q)` composed with the differential
 of the lift `L` of the normalization after `φ`. With an unfolding at `b`, `L` is smooth there
@@ -57,7 +75,9 @@ Mathlib's `ContMDiff.clm_bundle_apply`.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Definitions 9.2.1 and 9.2.3.
+  pseudo-holomorphic curves*][Pardon2016], Definitions 9.2.1, 9.2.3 and 9.2.5.
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  Appendix B.
 -/
 
 public noncomputable section
@@ -256,6 +276,60 @@ theorem contMDiff_frozenPerturbation_toFun_comp (w : ∀ α : A, α.val.chart.Un
     (contMDiff_id.prodMk (hu.comp (contMDiff_proj (TangentSpace 𝓘(ℝ, ℂ)))))).congr fun v ↦ ?_
   simp only [Function.comp_apply]
   rw [x.frozenPerturbation_toFun_eq_const u, id]
+
+/-- **The frozen term at fixed parameters as an inhomogeneous term.** Let `x` be a thickened map
+whose data have unfoldings `w α` at the points `x.b α`, `i` a component of its curve and `e`
+parameters. The inhomogeneous term on `X i × M` whose value at `(y, q)` is the frozen
+perturbation term at the constant map with value `q`, at `⟨i, y⟩` and `e`. It is smooth by
+`ThickenedMap.contMDiff_frozenPerturbation_toFun`, and antilinear since the values of a
+perturbation term are. -/
+def frozenInhomogeneousTerm (w : ∀ α : A, α.val.chart.Unfolding (x.b α)) (i : x.curve.ι)
+    (e : (α : A) → α.val.E) : ComponentInhomogeneousTerm x.curve.X (Jfam x.p) ⊤ i :=
+  ⟨DomainDependentHomSection.ofContMDiffTangentBundle
+      (fun q ↦ x.frozenPerturbation.toFun (fun _ ↦ q.2) ⟨i, q.1⟩ e)
+      (x.contMDiff_frozenPerturbation_toFun w i e),
+    (mem_inhomogeneousTerms_iff_tangentHom _ _ _).2 fun q v ↦ by
+      have h := (x.frozenPerturbation.isComplexAntilinear (fun _ ↦ q.2) ⟨i, q.1⟩ e).apply v
+      rw [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
+        SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap] at h
+      rw [ContMDiffAlmostComplexStructureFamily.tangentEndomorphism_apply,
+        DomainDependentHomSection.tangentHom_ofContMDiffTangentBundle]
+      beta_reduce
+      rw [ContMDiffAlmostComplexStructureFamily.const_toEndomorphism_apply,
+        SmoothAlmostComplexStructure.toContMDiff_toEndomorphism_apply,
+        SmoothAlmostComplexStructure.toContMDiff_toEndomorphism_apply]
+      simp only [ContinuousLinearMap.coe_coe] at h
+      -- `h` and the goal differ only in the instance path of `ℂ` as a real normed space and in the
+      -- projection `⟨i, q.1⟩.1`, which is `i`; they agree up to unfolding.
+      exact h⟩
+
+/-- The value of the frozen inhomogeneous term at `(y, q)`: the frozen perturbation term at the
+constant map with value `q`, at `⟨i, y⟩` and `e`. -/
+theorem frozenInhomogeneousTerm_tangentHom (w : ∀ α : A, α.val.chart.Unfolding (x.b α))
+    (i : x.curve.ι) (e : (α : A) → α.val.E) (q : x.curve.X i × M) :
+    (x.frozenInhomogeneousTerm w i e).val.tangentHom q =
+      x.frozenPerturbation.toFun (fun _ ↦ q.2) ⟨i, q.1⟩ e :=
+  DomainDependentHomSection.tangentHom_ofContMDiffTangentBundle _ _ q
+
+/-- The frozen perturbation term at a map `u`, at `⟨i, y⟩` and `e`, is the frozen inhomogeneous
+term at `(y, u ⟨i, y⟩)`. -/
+theorem frozenPerturbation_toFun_eq_frozenInhomogeneousTerm
+    (w : ∀ α : A, α.val.chart.Unfolding (x.b α)) (u : (Σ i, x.curve.X i) → M) (i : x.curve.ι)
+    (y : x.curve.X i) (e : (α : A) → α.val.E) :
+    x.frozenPerturbation.toFun u ⟨i, y⟩ e =
+      (x.frozenInhomogeneousTerm w i e).val.tangentHom (y, u ⟨i, y⟩) := by
+  rw [frozenInhomogeneousTerm_tangentHom, x.frozenPerturbation_toFun_eq_const u]
+
+/-- **The map of a thickened map solves the inhomogeneous equation of its frozen term.** On each
+component `X i`, the restriction of `x.u` solves `∂bar_{J_p} f + ν(·, f) = 0` at every point, for
+the frozen inhomogeneous term `ν` at the parameters `x.e`. -/
+theorem solvesInhomogeneousCauchyRiemannAt_frozenInhomogeneousTerm
+    (w : ∀ α : A, α.val.chart.Unfolding (x.b α)) (i : x.curve.ι) (y : x.curve.X i) :
+    SolvesInhomogeneousCauchyRiemannAt (x.frozenInhomogeneousTerm w i x.e)
+      (fun y ↦ x.u ⟨i, y⟩) y := by
+  rw [solvesInhomogeneousCauchyRiemannAt_iff, ← delbar_def (u := x.u) (z := ⟨i, y⟩),
+    ← frozenPerturbation_toFun_eq_frozenInhomogeneousTerm]
+  exact x.delbar_add_frozenPerturbation_eq_zero ⟨i, y⟩
 
 end ThickenedMap
 
