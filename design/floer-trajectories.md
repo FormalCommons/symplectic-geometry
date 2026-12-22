@@ -1344,12 +1344,82 @@ uses nothing of holomorphic curves.
   with `Floer.isOpen_trajectoryModuli_iff` (open exactly when every
   preimage is, from `isOpen_iSup_iff`) and `continuous_forgetMarks`. Its
   docstring carries the milestone line of `96N76`.
-- The same for thickened trajectories: marked thickened trajectories whose
-  points include the $r_\alpha$ points of each divisor at recorded
-  positions, graphs in `NonemptyCompacts (𝒵 × X × E_I)`, and the topology
-  on `thickenedModuli σ p q h 𝔰 I`; with `continuous_act`,
-  `continuous_kuranishi`, `continuous_footprintMap`, which
-  `ImplicitAtlas.Core` asks for. Part of `96N76`.
+- The same for thickened trajectories, in `Thickening/GromovTopology.lean`.
+  A marked thickened trajectory `x` (`Floer.MarkedThickenedTrajectory`)
+  is a stable thickened trajectory with marks `marks` of its whole domain
+  by `Fin 2 ⊕ Fin r'`, making it a marked pre-trajectory, and a map
+  `pos : (Σ α : I, Fin (r α)) → Fin r'` with `marks_point_inr_pos`: the
+  extra mark `k` of `marking α`, carried into the domain by `segmentIncl`,
+  compact set, since the compact set does not see `pos`. So the graph is a
+  pair:
+  - `pos`, a finite datum with the discrete topology;
+  - the compact set `graph x : NonemptyCompacts (𝒵 × X × E_I)`, the graph
+    of the marked pre-trajectory times the point `e`, with `coe_graph`
+    and `mem_graph_iff`.
+
+  An isomorphism keeps both: the compact set as for marked trajectories
+  and by `KeepsThickening` for `e`; and `pos`, since by
+  `KeepsThickening.domainIso_segmentIncl_marking_point_inr` and
+  `marks_point_inr_pos` it carries the mark `pos_x ⟨α, k⟩` of `x` to the
+  mark `pos_y ⟨α, k⟩` of `y`, while by `KeepsExtraMarks` it carries it to
+  the mark `pos_x ⟨α, k⟩` of `y`, and `Marking.point_injective` gives
+  `pos_x = pos_y`. The compact set alone does not suffice: if `r α ≥ 2`
+  and `ρ (γ α) (e α) = e α` for some
+  `γ : (β : I) → Equiv.Perm (Fin (r β))` that is the identity away from
+  `α` and not at `α`, as for `e α = 0`, then the thickened trajectory
+  `γ • x` of `Thickening/Action.lean` (`smul_toPreTrajectory`, `smul_e`,
+  `smul_marking`), with the same `marks`, has the same compact set. Its
+  `pos` is that of `x` composed with the relabelling by `γ α`, which
+  differs from it, since `pos` is injective on the labels of one datum.
+  So it is not isomorphic to `x`. The punctures `start α` and `stop α`
+  are not recorded directly: a puncture is not a locally constant datum
+  near a more broken trajectory, and the orbits at the punctures, which
+  `orbit_start` and `orbit_stop` fix, need not be distinct, since nothing
+  in the library rules out a perturbed cylinder between two equal orbits.
+  `pos` determines them, as below.
+
+  **A class is determined by its graph**, for Hausdorff `M`
+  (`markedThickenedModuli.graph_injective`). Let `x` and `y` have the same
+  pair. Then `MarkedPreTrajectory.exists_markedDomainIso_of_graph_eq`
+  gives an isomorphism `ι` of their marked pre-trajectories that keeps the
+  label of each mark, and the data are recovered in this order:
+  - `start` and `stop`. The marked segment of `α` is stable
+    (`ThickenedTrajectory.isStable_markedSegment`), and its marks `inl` sit
+    only on its end cylinders (`segmentMarking`). So each cylinder `i` with
+    `start α ≤ i < stop α` carries an extra mark of `marking α`, or has a
+    tree of the segment attached to it whose leaves carry such marks. By
+    `marks_point_inr_pos` these are the domain marks `inr (pos ⟨α, k⟩)`.
+    So `start α ≤ i < stop α` holds exactly when the mark
+    `inr (pos ⟨α, k⟩)` lies on a component attached to `i`
+    (`attachedIndex`) for some `k`: the lemma
+    `MarkedThickenedTrajectory.start_le_and_lt_stop_iff`. Then `start α`
+    is the least such cylinder and `stop α` is one more than the greatest.
+    `ι` carries the marks of `x` to those of `y` label by label and
+    keeps the index of the cylinder to which a component is attached
+    (`TrajectoryDomain.attachedIndex_vertexEquiv`), so `x` and `y`
+    have the same `start` and `stop`;
+  - `marking α`. By `marks_point_inr_pos`, the mark `inr k` of
+    `marking α`, carried into the domain, is the mark `pos ⟨α, k⟩` of the
+    domain. `x` and `y` have the same `pos`, and `ι` keeps the label
+    `pos ⟨α, k⟩`, so `ι` satisfies
+    `KeepsThickening.domainIso_segmentIncl_marking_point_inr`; the labels
+    `inl` need nothing more;
+  - `e`, the factor `E_I` of the compact set;
+  - `b α` and `φ α`, which `Iso` does not ask to keep. They are determined
+    by the marked segment (`Iso.sigma_mk_b_trans_φ`).
+
+  So `ι` keeps `start`, `stop`, `e` and each `marking α`, and is an
+  isomorphism of marked thickened trajectories. The topology on
+  `markedThickenedModuli σ p q h 𝔰 I r'` is induced by the class's pair,
+  with `isInducing_graph`, `continuous_graph` and `isEmbedding_graph`. The
+  topology on `thickenedModuli σ p q h 𝔰 I` is the supremum over `r'` of
+  the topologies coinduced by `thickenedModuli.forgetMarks`, as on
+  `trajectoryModuli`. The atlas maps change `pos` only through finite
+  maps: `act γ` composes it with the relabelling by `γ`, and
+  `footprintMap` restricts it to the smaller set of data. So
+  `continuous_act`, `continuous_kuranishi` and `continuous_footprintMap`,
+  which `ImplicitAtlas.Core` asks for, reduce
+  to the compact sets. Part of `96N76`.
 
 Issues: one for marked trajectories, graphs and the metric independence;
 one for the topology on `trajectoryModuli`; one for the thickened version
