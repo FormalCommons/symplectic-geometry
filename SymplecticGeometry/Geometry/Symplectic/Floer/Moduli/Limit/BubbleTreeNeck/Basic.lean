@@ -751,26 +751,24 @@ theorem IsBubbleTree.isBubbleTreeNeck_of_tendsto {η δ m : ℝ} {c₀ : ℝ × 
           (fun w ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w)))
         (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) atTop (↑Z)ᶜ) :
     IsBubbleTreeNeck ω Ks Kt J₀ e η δ u s ε w₀ m := by
-  -- At a level whose root is an `IsConvergentRoot` for `c₀`, the composed scales tend to `0⁺`
-  -- and the composed centres tend to `c₀`.
-  have hlev := fun ⦃s ε w₀ ε' s' Z v q m' a⦄
-      (hl : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a)
-      (hP : IsConvergentRoot c₀ s ε w₀) ↦
-    hl.tendsto_mul_scale_and_tendsto_add_smul hP
-  -- The level hypotheses: the hypotheses `hloc` and `hdens` apply at every level whose
-  -- root is an `IsConvergentRoot` for `c₀`.
+  -- The level hypotheses: the hypotheses `hloc` and `hdens` apply at every level whose root is an
+  -- `IsConvergentRoot` for `c₀`, since there the composed scales tend to `0⁺` and the composed
+  -- centres tend to `c₀`.
   have hP : IsBubbleRootProperty ω Ks Kt J₀ e u (IsConvergentRoot c₀) :=
     { pos := fun _ _ _ hP ↦ hP.eventually_pos
       child := fun _ _ _ _ _ _ _ _ _ _ hl hP z _ ↦ hl.isConvergentRoot hP z
       loc := fun _ _ _ _ _ _ _ _ _ _ hl hP ↦
-        hloc hl ((hlev hl hP).1.eventually self_mem_nhdsWithin) (hlev hl hP).2
-          (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1)
+        have hκc := hl.tendsto_mul_scale_and_tendsto_add_smul hP
+        hloc hl (hκc.1.eventually self_mem_nhdsWithin) hκc.2
+          (tendsto_nhds_of_tendsto_nhdsWithin hκc.1)
       dens := fun _ _ _ _ _ _ _ _ _ _ hl hP ↦
-        hdens hl ((hlev hl hP).1.eventually self_mem_nhdsWithin) (hlev hl hP).2
-          (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1) }
-  exact h.isBubbleTreeNeck_of_imp hP hηδ hr
-    fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ hlocR hl ((hlev hl hP).1.eventually self_mem_nhdsWithin)
-      (hlev hl hP).2 (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1)
+        have hκc := hl.tendsto_mul_scale_and_tendsto_add_smul hP
+        hdens hl (hκc.1.eventually self_mem_nhdsWithin) hκc.2
+          (tendsto_nhds_of_tendsto_nhdsWithin hκc.1) }
+  exact h.isBubbleTreeNeck_of_imp hP hηδ hr fun _ _ _ _ _ _ _ _ _ _ hl hP ↦
+    have hκc := hl.tendsto_mul_scale_and_tendsto_add_smul hP
+    hlocR hl (hκc.1.eventually self_mem_nhdsWithin) hκc.2
+      (tendsto_nhds_of_tendsto_nhdsWithin hκc.1)
 
 /-- **The energy densities on sets inside a neighbourhood.** Let the maps `uₙ` eventually solve
 the Floer equation for data `K_{s,n}`, `K_{t,n}` and structures `Jₙ` on a set `U`, with

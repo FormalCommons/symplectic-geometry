@@ -734,14 +734,10 @@ theorem IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric
     hF.isOpen.mem_nhds (hF.prod_subset ⟨hC.isClosed.mem_of_tendsto hp hpC, hΩD hc₀⟩)
   have hJt : ∀ᶠ n in atTop, ∀ y ∈ Ω, ∀ x, (hω.symplecticFormAt x).Tames (J (p n) y x) :=
     hpC.mono fun n hn y hy x ↦ hF.tames _ hn y (hΩD hy) x
-  -- At a level whose root is an `IsConvergentRoot` for `c₀`, the composed scales tend to `0⁺`
-  -- and the composed centres tend to `c₀`.
-  have hlev := fun ⦃s ε w₀ ε' s' Z v q m' a⦄
-      (hl : IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u s ε w₀ ε' s' Z v q m' a)
-      (hP : IsConvergentRoot c₀ s ε w₀) ↦
-    hl.tendsto_mul_scale_and_tendsto_add_smul hP
   -- The hypotheses at the levels below the root, as in `IsBubbleTree.isBubbleTreeNeck_of_tendsto`
-  -- and `IsBubbleTree.isBubbleTreeNeck_of_parametric`.
+  -- and `IsBubbleTree.isBubbleTreeNeck_of_parametric`. At a level whose root is an
+  -- `IsConvergentRoot` for `c₀`, the composed scales tend to `0⁺` and the composed centres tend
+  -- to `c₀` (`IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`).
   have hball ⦃c : ℕ → ℝ × ℝ⦄ ⦃κ : ℕ → ℝ⦄ (hc : Tendsto c atTop (𝓝 c₀))
       (hκ : Tendsto κ atTop (𝓝 0)) (z : ℝ × ℝ) (r : ℝ) :=
     eventually_integrableOn_floerEnergyDensity_ball_add_smul_and_ae_nonneg
@@ -755,7 +751,8 @@ theorem IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric
         0 ≤ᵐ[volume.restrict (ball (s n + ε n • s' n + (ε n * ε' n) • z) (ε n * ε' n * r))]
           ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) :=
     fun _ _ _ _ _ _ _ _ _ _ hl hP z _ ↦ .of_forall fun r ↦
-      hball (hlev hl hP).2 (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1) z r
+      have hκc := hl.tendsto_mul_scale_and_tendsto_add_smul hP
+      hball hκc.2 (tendsto_nhds_of_tendsto_nhdsWithin hκc.1) z r
   have hlocR : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
       ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
       IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u s ε w₀ ε' s' Z v q m' a →
@@ -763,8 +760,9 @@ theorem IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric
         IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n))
           (ball (s n + ε n • s' n) (ε n * ε' n * R)) :=
     fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ .of_forall fun R ↦ by
-      simpa using (hball (hlev hl hP).2 (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1)
-        0 R).mono fun _ hn ↦ hn.1
+      have hκc := hl.tendsto_mul_scale_and_tendsto_add_smul hP
+      simpa using (hball hκc.2 (tendsto_nhds_of_tendsto_nhdsWithin hκc.1) 0 R).mono
+        fun _ hn ↦ hn.1
   have hdens : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
       ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
       IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u s ε w₀ ε' s' Z v q m' a →
@@ -775,8 +773,9 @@ theorem IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric
           (fun w ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w)))
         (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) atTop (↑Z)ᶜ :=
     fun _ _ _ _ _ _ _ _ _ _ hl hP ↦
-      hl.tendstoLocallyUniformlyOn_floerEnergyDensity_of_tendsto hp (hlev hl hP).2
-        (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1) isCompact_univ hW
+      have hκc := hl.tendsto_mul_scale_and_tendsto_add_smul hP
+      hl.tendstoLocallyUniformlyOn_floerEnergyDensity_of_tendsto hp hκc.2
+        (tendsto_nhds_of_tendsto_nhdsWithin hκc.1) isCompact_univ hW
         (fun x _ ↦ (hF.contDiffOn_hamiltonianVectorField_s x).continuousOn)
         (fun x _ ↦ (hF.contDiffOn_hamiltonianVectorField_t x).continuousOn)
         (MDifferentiable.continuous he).continuousOn he_inj.injOn hU
@@ -792,7 +791,7 @@ theorem IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric
       neck := fun s ε w₀ ε' s' Z v q m' a hl hP z hz ↦
         ⟨fun ε'' s'' Z'' v'' q'' m'' a'' hc hmη ↦ ?_⟩ }
   -- The neck between a level and a child level whose unit disc keeps the mass up to `η`.
-  have hκ := (hlev hl hP).1
+  have hκ := (hl.tendsto_mul_scale_and_tendsto_add_smul hP).1
   have hPc := hl.isConvergentRoot hP
   -- The bounds `outer`, `annulus` and `inner` on the necks below the level at `z`.
   have hsn := hl.isSmallNeck_of_tendstoLocallyUniformlyOn hz (hκ.eventually self_mem_nhdsWithin) hη
@@ -805,7 +804,8 @@ theorem IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric
         ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
       ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
         2 * (ρ * (ε n * ε' n))}, equivRealProdCLM w ∈ Ω :=
-    .of_forall fun ρ ↦ (Complex.eventually_forall_norm_sub_le_mem (hlev hc (hPc z)).2
+    .of_forall fun ρ ↦ (Complex.eventually_forall_norm_sub_le_mem
+      (hc.tendsto_mul_scale_and_tendsto_add_smul (hPc z)).2
       (by simpa using ((tendsto_nhds_of_tendsto_nhdsWithin hκ).const_mul ρ).const_mul 2)
       hU).mono fun _ hn w hw ↦ hn w hw.2
   exact hneckF (Ω := fun _ ↦ Ω) hc (hκ.eventually self_mem_nhdsWithin) le_rfl hpC
