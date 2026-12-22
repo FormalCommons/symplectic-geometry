@@ -31,11 +31,11 @@ public section
 
 open CategoryTheory Opposite TopologicalSpace
 
-universe u w
+universe u v w
 
 namespace TopCat
 
-variable {C : Type u} [Category.{w} C] {X : TopCat.{w}} [Limits.HasLimitsOfSize.{w, w} C]
+variable {C : Type u} [Category.{v} C] {X : TopCat.{w}} [Limits.HasLimitsOfSize.{w, w} C]
   [Limits.HasColimitsOfSize.{w, w} C] [T2Space X] [LocallyCompactSpace X]
   {FC : C → C → Type*} {CC : C → Type w} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)]
   [ConcreteCategory C FC] [(forget C).ReflectsIsomorphisms]
