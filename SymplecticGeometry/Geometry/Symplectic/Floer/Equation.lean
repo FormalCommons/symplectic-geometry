@@ -31,7 +31,7 @@ structures on `M` parametrized by the domain.
   `ℝ × (-1, 1)` once it is integrable over `ℝ × [0, 1)`.
 * `TauCeti.SmoothTwoForm.eqOn_floerEnergyDensity_of_eqOn`,
   `TauCeti.SmoothTwoForm.integrableOn_floerEnergyDensity_of_eqOn`: two maps that agree on an open
-  set have there the same Floer energy density, and so the same integrability.
+  set have there the same Floer energy density, and so the same integrability for any measure.
 
 The two last results follow from Tau Ceti's
 `TauCeti.SmoothTwoForm.floerEnergyDensity_congr_of_eventuallyEq`: the density at a point depends
@@ -139,12 +139,13 @@ theorem eqOn_floerEnergyDensity_of_eqOn {ω : SmoothTwoForm I M} {Ks Kt : ℝ ×
 
 omit [FiniteDimensional ℝ E] in
 /-- If two maps `u`, `v` of the plane agree on an open set `O` and the Floer energy density of `u`
-is integrable on `O`, so is that of `v`, for the same Hamiltonians: the two densities agree on
-`O`, since there they only depend on the germs of the maps. -/
+is integrable on `O` for a measure `μ`, so is that of `v`, for the same Hamiltonians: the two
+densities agree on `O`, since there they only depend on the germs of the maps. -/
 theorem integrableOn_floerEnergyDensity_of_eqOn {ω : SmoothTwoForm I M} {Ks Kt : ℝ × ℝ → M → ℝ}
-    {u v : ℝ × ℝ → M} {O : Set (ℝ × ℝ)} (hO : IsOpen O)
-    (hu : MeasureTheory.IntegrableOn (ω.floerEnergyDensity Ks Kt u) O) (huv : Set.EqOn u v O) :
-    MeasureTheory.IntegrableOn (ω.floerEnergyDensity Ks Kt v) O :=
+    {u v : ℝ × ℝ → M} {O : Set (ℝ × ℝ)} {μ : MeasureTheory.Measure (ℝ × ℝ)} (hO : IsOpen O)
+    (hu : MeasureTheory.IntegrableOn (ω.floerEnergyDensity Ks Kt u) O μ)
+    (huv : Set.EqOn u v O) :
+    MeasureTheory.IntegrableOn (ω.floerEnergyDensity Ks Kt v) O μ :=
   hu.congr_fun (eqOn_floerEnergyDensity_of_eqOn hO huv) hO.measurableSet
 
 end SmoothTwoForm
