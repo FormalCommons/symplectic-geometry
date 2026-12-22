@@ -132,8 +132,7 @@ theorem singularHomologyCrossRelPair_relativeOrderedSimplicialHomologyIsoSingula
   -- the cycles of the tensor product are those of `cyclesCross` only up to unfolding the
   -- relative singular chain complexes, so `rw` does not see them
   erw [hcc]
-  simp only [moduleCat_iCycles_cyclesMap_apply, iCycles_relativeStaircaseProdCycles,
-    LinearEquiv.cast_apply, cast_eq]
+  simp only [moduleCat_iCycles_cyclesMap_apply, iCycles_relativeStaircaseProdCycles_rfl]
   have key := shufflePair_relativeAffineSingularChainMap hprod h h'
     (((relativeOrderedSimplicialChainComplex K k M L).iCycles p).hom a)
     (((relativeOrderedSimplicialChainComplex K' k M' L').iCycles q).hom b)

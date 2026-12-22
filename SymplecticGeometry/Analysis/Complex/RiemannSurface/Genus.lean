@@ -7,9 +7,12 @@ module
 
 public import TauCeti.Analysis.Complex.RiemannSurface.Genus
 public import TauCeti.Analysis.Complex.RiemannSurface.Differential.AbelJacobi
+public import TauCeti.Geometry.Diffeomorphism.FixingSubgroup.Basic
 import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.LatticeQuotient
 import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
+import TauCeti.Analysis.Complex.RiemannSurface.ComplexTorus
 import TauCeti.Geometry.Manifold.Complex.FundamentalClass
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 
 /-!
 # Riemann surfaces of genus at most one
@@ -18,6 +21,15 @@ The genus `TauCeti.surfaceGenus` of a one-dimensional complex torus `ℂ / L` is
 connected Riemann surface has genus at most one exactly when it is biholomorphic to the Riemann
 sphere or to such a torus. The file has the name of Tau Ceti's file on the genus of Riemann
 surfaces, so that the two can merge.
+
+As a consequence, if `s` is a finite set of points of a compact connected Hausdorff Riemann
+surface `X` and only finitely many biholomorphisms of `X` fix every point of `s`, then
+`2 g - 2 + #s > 0`, for the genus `g = TauCeti.surfaceGenus X`: this is the stability condition
+of Deligne–Mumford and Knudsen for one component of a marked nodal curve. The inequality can only
+fail in genus `0` and `1`. On the Riemann sphere, the biholomorphisms fixing `s` form a finite
+group only when `s` has at least three points
+(`Diffeomorph.finite_fixingSubgroup_iff_two_lt_encard`), and on a complex torus only when `s` is
+nonempty (`Diffeomorph.finite_fixingSubgroup_iff_nonempty`).
 
 ## Main results
 
@@ -33,10 +45,14 @@ surfaces, so that the two can merge.
   most one exactly when it is biholomorphic to the Riemann sphere or to a torus `ℂ / L`, from the
   above and Tau Ceti's
   `TauCeti.RiemannSurface.surfaceGenus_eq_zero_iff_nonempty_diffeomorph_onePoint`.
+* `Diffeomorph.two_mul_surfaceGenus_sub_two_add_ncard_pos_of_finite_fixingSubgroup`: if finitely
+  many biholomorphisms fix a finite set `s`, then `0 < 2 g - 2 + #s`.
 
 ## References
 
 * Otto Forster, *Lectures on Riemann Surfaces*, Graduate Texts in Mathematics 81, Springer, 1981.
+* [Joel W. Robbin and Dietmar A. Salamon, *A construction of the Deligne–Mumford orbifold*,
+  J. Eur. Math. Soc. 8 (2006)][RobbinSalamon2006], §3, for the stability of marked nodal curves.
 -/
 
 public section
@@ -85,5 +101,34 @@ theorem surfaceGenus_le_one_iff :
     surfaceGenus_eq_one_iff_exists_zlattice_nonempty_diffeomorph]
 
 end TauCeti.RiemannSurface
+
+namespace Diffeomorph
+
+variable {X : Type} [TopologicalSpace X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ∞ X]
+  [CompactSpace X] [T2Space X] [ConnectedSpace X]
+
+/-- **Stability of a component with finitely many automorphisms.** On a compact connected
+Hausdorff Riemann surface `X` of genus `g = TauCeti.surfaceGenus X`, if a finite set `s` is fixed
+pointwise by only finitely many biholomorphisms of `X`, then `0 < 2 g - 2 + #s`. -/
+theorem two_mul_surfaceGenus_sub_two_add_ncard_pos_of_finite_fixingSubgroup {s : Set X}
+    (hs : s.Finite) [Finite (fixingSubgroup (I := 𝓘(ℂ)) (n := ∞) s)] :
+    0 < 2 * (surfaceGenus X : ℤ) - 2 + s.ncard := by
+  rcases Nat.lt_or_ge (surfaceGenus X) 2 with hg | hg
+  · interval_cases h : surfaceGenus X
+    · -- A sphere: at least three points.
+      obtain ⟨e⟩ := RiemannSurface.surfaceGenus_eq_zero_iff_nonempty_diffeomorph_onePoint.mp h
+      have h3 := (e.finite_fixingSubgroup_iff_two_lt_encard (by simp)).mp ‹_›
+      rw [← hs.cast_ncard_eq] at h3
+      have : 2 < s.ncard := by exact_mod_cast h3
+      omega
+    · -- A torus: at least one point.
+      obtain ⟨L, _, _, ⟨e⟩⟩ :=
+        RiemannSurface.surfaceGenus_eq_one_iff_exists_zlattice_nonempty_diffeomorph.mp h
+      have : 0 < s.ncard := (Set.ncard_pos hs).mpr
+        ((e.finite_fixingSubgroup_iff_nonempty (by simp)).mp ‹_›)
+      omega
+  · omega
+
+end Diffeomorph
 
 end
