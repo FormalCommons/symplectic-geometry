@@ -284,9 +284,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
       ⟨exists_homeomorph_closure_biUnion_boxGluingPairs hΦ hcont hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ
         hLS' hρ₀' hγ hγr hη hηr hγc hηc hQ hinj hη0, fun a a' hin hout ↦ ?_⟩⟩
   · -- The exit over `z` is reached from a point `w` of the entrance disc inside the box.
-    have hexit : (h p τ z, z) ∈ (fun z ↦ (h p τ z, z)) '' closedBall 0 δ := mem_image_of_mem _ hz
-    rw [hE.image_eq τ hτ p hp] at hexit
-    obtain ⟨w, hw, hseg, heq⟩ := mem_boxExits.1 hexit
+    obtain ⟨w, hw, hseg, heq⟩ := mem_boxExits.1 (hE.mk_mem_boxExits hp hτ hz)
     have hw₀ : (γ p w, w) ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ :=
       ⟨hγr p hp hw, closedBall_subset_closedBall hρ₀δ hw⟩
     have ht : 0 ≤ -Real.log τ := hT₀.trans (Real.le_neg_log_of_le_exp_neg hτ.1 hτ.2)

@@ -505,9 +505,8 @@ theorem exists_eq_of_mem_paramChains_succ (hΦ : D.ReadsFlow) {X Y W : Type*}
             ((fun q : ℝ × X × W ↦ Γ' q.1 q.2.1 q.2.2)
               (τ'' (Fin.last k).castSucc, m (Fin.init τ'', y), s)) :=
         mem_boxExits.2 ⟨w, hw, hseg, rfl⟩
-      rw [← hh₁.image_eq _ ⟨ht0, ht.2⟩ _ hq] at hmem
-      obtain ⟨v', hv', hv'eq⟩ := hmem
-      exact ⟨v', hv', by rw [hpsl, ← hv'eq]⟩
+      obtain ⟨v', hv', hv'eq⟩ := hh₁.exists_eq_of_mem_boxExits hq ⟨ht0, ht.2⟩ hmem
+      exact ⟨v', hv', by rw [hpsl, hv'eq]⟩
   -- The last piece of `P' (τ', ((y, s), v'))` runs along the same disc.
   obtain ⟨u', hu', hσ, hΓu', hentr'⟩ := hP'e τ'' hτ' y hy s hs v' hv'
   obtain ⟨-, -, hlast', -⟩ := D.mem_pieceChains_succ.1 (hP'mem τ'' hτ' (y, s) ⟨hy, hs⟩ v' hv').1
