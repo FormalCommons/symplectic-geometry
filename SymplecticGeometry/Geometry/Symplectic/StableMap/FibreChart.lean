@@ -121,8 +121,8 @@ theorem verticalStructureInChart_def (b : B) (w : ℂ) :
 
 variable {F σ}
 
-/-- Along a map `σ` over the base, the differential of the projection undoes the differential
-of `σ` in the base direction. -/
+/-- Along a map `σ` over the base, the differential of the projection sends `dσ v` to the base
+component `v.1` of `v`. -/
 theorem mfderiv_proj_comp_incl_mfderiv_apply
     (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1) {q : B × ℂ} (hq : q ∈ σ.source)
     (v : E × ℂ) :
