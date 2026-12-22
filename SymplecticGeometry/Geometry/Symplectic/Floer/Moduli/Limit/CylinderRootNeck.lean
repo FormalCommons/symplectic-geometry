@@ -157,16 +157,13 @@ theorem eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap
   -- parameters of the shifted cylinders.
   obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
   choose r hrC hr' hKt using fun k ↦ (x k).exists_mem_cylinderKt_eq hφC (i k) (c k)
-  have hu (k : ℕ) : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞)
-      (fun w : ℝ × ℝ ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) :=
-    (x k).contMDiff_cylinderMap (i k) |>.comp
-      ((contDiff_const.add contDiff_fst).prodMk contDiff_snd).contMDiff
   -- The energy densities of the shifted cylinders are continuous and nonnegative.
   have hcont (k : ℕ) : Continuous (ω.floerEnergyDensity (fun _ _ ↦ 0)
       (fun w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2))
       (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2))) := by
     rw [← hKt k]
-    exact σ.continuous_floerEnergyDensity_cylinderKt φ (r k) ((hu k).of_le (by simp))
+    exact σ.continuous_floerEnergyDensity_cylinderKt φ (r k)
+      (((x k).contMDiff_cylinderMap_comp_add (i k) (c k)).of_le (by simp))
   have hnn (k : ℕ) (y : ℝ × ℝ) : 0 ≤ ω.floerEnergyDensity (fun _ _ ↦ 0)
       (fun w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2))
       (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) y := by
@@ -236,7 +233,8 @@ theorem eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap
     (fun α _ ↦ (σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (k := 0)
       (hφ.of_le (by simp)) α).continuousOn)
     he.continuousOn he_inj.injOn univ_mem
-    (fun k ↦ ((hu (χ (ψ (ψ' k)))).mdifferentiable (by simp)).mdifferentiableOn)
+    (fun k ↦ (((x (χ (ψ (ψ' k)))).contMDiff_cylinderMap_comp_add (i (χ (ψ (ψ' k))))
+      (c (χ (ψ (ψ' k))))).mdifferentiable (by simp)).mdifferentiableOn)
     (fun _ ↦ mapsTo_univ _ _) (mapsTo_univ _ _)
   simpa only [comp_apply, hKt, zero_add, one_smul, one_mul, mul_zero] using this
 
