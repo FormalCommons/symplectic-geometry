@@ -415,25 +415,6 @@ end thickenedModuli
 
 /-! ### The graph of a marked thickened trajectory -/
 
-namespace MarkedPreTrajectory
-
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ} {x y : MarkedPreTrajectory σ p q r}
-
-omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
-/-- An isomorphism of the marked domains of two marked pre-trajectories keeps the index of the
-cylinder to which the mark of each label is attached
-(`TrajectoryDomain.attachedIndex_vertexEquiv`). -/
-theorem val_attachedIndex_marking_point (f : x.markedDomain.Iso y.markedDomain)
-    (l : Fin 2 ⊕ Fin r) :
-    (y.domain.attachedIndex (y.marking.point l).1 : ℕ) =
-      x.domain.attachedIndex (x.marking.point l).1 := by
-  have hl := TreeCurve.Iso.vertexEquiv_fst_point f l
-  rw [← toIso_domainIsoOfMarkedDomainIso] at hl
-  rw [← hl, TrajectoryDomain.attachedIndex_vertexEquiv, Fin.val_cast]
-
-end MarkedPreTrajectory
-
 namespace MarkedThickenedTrajectory
 
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
@@ -576,6 +557,31 @@ def Iso.ofMarkedDomainIso
   ⟨InducedCategory.homMk g, mem_isoSubgroupoid_arrows_iff.2 ⟨fun i ↦ by
     rw [InducedCategory.homMk_hom]
     exact hι (.inr i)⟩⟩
+
+/-- The isomorphism of pre-trajectories of `Iso.ofMarkedDomainIso f hf hpos he` has the
+isomorphism of domains that forgets the extra marks of `f`. -/
+@[simp]
+theorem Iso.domainIso_val_hom_val_hom_ofMarkedDomainIso
+    (f : x.toMarkedPreTrajectory.markedDomain.Iso y.toMarkedPreTrajectory.markedDomain)
+    (hf : ∀ z, y.map (TrajectoryDomain.puncturedHomeomorph
+      (x.toMarkedPreTrajectory.domainIsoOfMarkedDomainIso f) z) = x.map z)
+    (hpos : x.pos = y.pos) (he : x.e = y.e) :
+    PreTrajectory.Iso.domainIso (Iso.ofMarkedDomainIso f hf hpos he).val.hom.val.hom =
+      x.toMarkedPreTrajectory.domainIsoOfMarkedDomainIso f :=
+  (rfl)
+
+/-- The isomorphism of marked domains of `Iso.ofMarkedDomainIso f hf hpos he` is `f`. -/
+@[simp]
+theorem Iso.markedDomainIso_ofMarkedDomainIso
+    (f : x.toMarkedPreTrajectory.markedDomain.Iso y.toMarkedPreTrajectory.markedDomain)
+    (hf : ∀ z, y.map (TrajectoryDomain.puncturedHomeomorph
+      (x.toMarkedPreTrajectory.domainIsoOfMarkedDomainIso f) z) = x.map z)
+    (hpos : x.pos = y.pos) (he : x.e = y.e) :
+    (Iso.ofMarkedDomainIso f hf hpos he).keepsExtraMarks.markedDomainIso = f :=
+  AuxiliaryIso.toIso_injective (by
+    rw [MarkedPreTrajectory.KeepsExtraMarks.toIso_markedDomainIso,
+      Iso.domainIso_val_hom_val_hom_ofMarkedDomainIso,
+      MarkedPreTrajectory.toIso_domainIsoOfMarkedDomainIso])
 
 end MarkedDomainIso
 
