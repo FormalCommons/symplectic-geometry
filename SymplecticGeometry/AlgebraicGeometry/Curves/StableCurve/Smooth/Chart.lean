@@ -22,9 +22,9 @@ chooses the labels that these cross ratios are read from.
   end `C.data.fst f` of `f` at two distinct points other than the point of `f`, and those of `c`
   and `d` project onto the second end `C.data.snd f` at two distinct points other than the point
   of `f`. So `f` is the only node that separates `{a, b}` from `{c, d}`, and the cross ratio of
-  the four marks is the gluing parameter of `f`. On the first end, the marks of `c` and `d` both
+  the four marks gives the gluing parameter of `f`. On the first end, the marks of `c` and `d` both
   project to the point of `f` (`TreeCurve.ChartLabels.pointToward_fst_quad_two`,
-  `TreeCurve.ChartLabels.pointToward_fst_quad_three`), which makes that cross ratio vanish at `C`.
+  `TreeCurve.ChartLabels.pointToward_fst_quad_three`), so that cross ratio vanishes at `C`.
 
 ## Main definitions
 
@@ -35,9 +35,6 @@ chooses the labels that these cross ratios are read from.
 
 ## Main results
 
-* `SymplecticGeometry.StableCurve.TreeCurve.exists_pointToward_ne_ne_flagPointToward`: on a
-  component of a stable tree, two marks project to distinct points that are not the flag point
-  toward a given other component.
 * `SymplecticGeometry.StableCurve.TreeCurve.nonempty_chartLabels`: a stable tree has chart labels.
 
 ## References
@@ -57,24 +54,6 @@ namespace TreeCurve
 open Function
 
 variable {L : Type*} {C : TreeCurve L}
-
-/-- **Two marks beyond the other branches of a component.** On a component `u` of a stable tree
-and for a component `w ≠ u`, there are two labels whose marks project onto `u` at distinct points,
-neither of which is the flag point on `u` toward `w`. -/
-theorem exists_pointToward_ne_ne_flagPointToward [Fintype L] (hC : C.IsStable) {u w : C.V}
-    (huw : u ≠ w) : ∃ i j : L, C.pointToward u i ≠ C.pointToward u j ∧
-      C.pointToward u i ≠ C.flagPointToward u w ∧ C.pointToward u j ≠ C.flagPointToward u w := by
-  set s := C.marking.specialPoints u
-  have hmem : C.flagPointToward u w ∈ s := flagPointToward_mem_specialPoints huw.symm
-  have h3 : 2 < s.encard := C.isStable_iff_forall_two_lt_encard.1 hC u
-  have h2 : 1 < (s \ {C.flagPointToward u w}).encard := by
-    rw [← Set.encard_sdiff_singleton_add_one hmem] at h3
-    by_contra h
-    exact absurd h3 (not_lt.2 ((add_le_add_left (not_lt.1 h) 1).trans_eq one_add_one_eq_two))
-  obtain ⟨x, y, hx, hy, hxy⟩ := Set.one_lt_encard_iff.1 h2
-  obtain ⟨i, hi⟩ := exists_pointToward_eq hC hx.1
-  obtain ⟨j, hj⟩ := exists_pointToward_eq hC hy.1
-  exact ⟨i, j, hi ▸ hj ▸ hxy, hi ▸ hx.2, hj ▸ hy.2⟩
 
 variable (C) in
 /-- **The labels of the cross-ratio chart at a tree of spheres.** For each component `v`, three
