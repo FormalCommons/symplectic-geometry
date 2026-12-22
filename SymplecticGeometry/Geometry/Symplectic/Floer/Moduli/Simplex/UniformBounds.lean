@@ -194,12 +194,9 @@ theorem exists_pos_forall_le_energy (hω : ω.IsClosed) (σ : JHSimplex ω n) :
     hJ'σ ⟨φ p, hφU hp⟩
   obtain ⟨ħ, hħ, h⟩ := SmoothTwoForm.exists_pos_forall_le_sphereIntegral_parametric hω
     (J := fun p ↦ J' (φ p)) hU hCU hC
-    (fun α ↦ by
-      refine (((hJ' α).of_le (by simp)).comp
-        ((hφ.of_le (by simp)).prodMap contDiffOn_id) ?_).congr ?_
-      · exact fun q hq ↦ ⟨hφU hq.1, hq.2⟩
-      · intro q _
-        simp)
+    (fun α ↦ (Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn
+      (S := U ×ˢ (extChartAt I α).target) ((hJ' α).of_le (by simp)) (hφ.of_le (by simp))
+      (fun _ hq ↦ hq.1) fun q hq ↦ ⟨hφU hq.1, hq.2⟩).congr fun q _ ↦ by simp)
     (fun p hp ↦ by rw [hJφ p (hCU hp)]; exact σ.tames _)
   refine ⟨ħ, hħ, fun b u hu hhol hnc ↦ ?_⟩
   obtain ⟨p, hp, hpb⟩ := hφC b.property
