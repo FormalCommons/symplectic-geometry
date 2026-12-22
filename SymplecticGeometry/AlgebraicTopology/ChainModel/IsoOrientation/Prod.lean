@@ -58,9 +58,10 @@ is the cross product of pairs of the closed strata
 identification of the product of the pairs of `s` and `t` with the pair of `(s, t)` is natural in
 `f` and `g`
 (`SymplecticGeometry.PLCell.prodClosedStratumPairIso_hom_comp_closedStratumPairHom_prod`), and the
-cross product of pairs is natural in maps of pairs
-(`TopCat.singularHomologyCrossRelPair_naturality`). Since the dimensions of the strata of `X` and
-of `X'` agree only propositionally, the comparison generalizes the degrees. No sign appears.
+cross product of pairs is natural in maps of pairs of nested subsets
+(`TopCat.singularHomologyCrossRelPair_ofInclusion_naturality`). Since the dimensions of the strata
+of `X` and of `X'` agree only propositionally, the comparison generalizes the degrees. No sign
+appears.
 
 ## Main results
 
@@ -186,15 +187,13 @@ the pair of `(s, t)`, followed by the map of pairs of `f.prod g`, is the product
 pairs of `f` and `g`, followed by the same identification for `s'` and `t'`. -/
 theorem prodClosedStratumPairIso_hom_comp_closedStratumPairHom_prod (f : X.Iso X')
     (g : Y.Iso Y') {s : X.Idx} {t : Y.Idx} {s' : X'.Idx} {t' : Y'.Idx}
-    (hs : f.idxIso s = s') (ht : g.idxIso t = t') (h : (f.prod g).idxIso (s, t) = (s', t'))
-    (hf : MapsTo (TopPair.Hom.fst (f.closedStratumPairHom hs))
-      (Subtype.val ⁻¹' (X.stratum ⁻¹' Iio s)) (Subtype.val ⁻¹' (X'.stratum ⁻¹' Iio s')))
-    (hg : MapsTo (TopPair.Hom.fst (g.closedStratumPairHom ht))
-      (Subtype.val ⁻¹' (Y.stratum ⁻¹' Iio t)) (Subtype.val ⁻¹' (Y'.stratum ⁻¹' Iio t'))) :
+    (hs : f.idxIso s = s') (ht : g.idxIso t = t') (h : (f.prod g).idxIso (s, t) = (s', t')) :
     (X.prodClosedStratumPairIso Y s t).hom ≫ (f.prod g).closedStratumPairHom h =
       TopPair.ofSubsetMap (TopPair.Hom.fst (f.closedStratumPairHom hs) ⊗ₘ
           TopPair.Hom.fst (g.closedStratumPairHom ht))
-        (TopCat.mapsTo_tensorHom_preimage_union _ _ hf hg) ≫
+        (TopCat.mapsTo_tensorHom_preimage_union _ _
+          (TopPair.mapsTo_fst_of_hom_ofInclusion (f.closedStratumPairHom hs))
+          (TopPair.mapsTo_fst_of_hom_ofInclusion (g.closedStratumPairHom ht))) ≫
         (X'.prodClosedStratumPairIso Y' s' t').hom := by
   refine TopPair.hom_ext_of_fst _ ?_
   ext p
@@ -249,29 +248,11 @@ theorem Iso.singularHomologyCrossRelPair_closedStratumPairHom_prod (f : X.Iso X'
       TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{u} (ULift.{u} ℤ)))).hom _ _ ≫
       TopPair.singularHomologyMap (X'.prodClosedStratumPairIso Y' s' t').hom
         (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) _ := by
-  have hf : MapsTo (TopPair.Hom.fst (f.closedStratumPairHom hs))
-      (Subtype.val ⁻¹' (X.stratum ⁻¹' Iio s)) (Subtype.val ⁻¹' (X'.stratum ⁻¹' Iio s')) := by
-    simpa only [TopPair.range_ofInclusion_map] using
-      TopPair.mapsTo_range_map (f.closedStratumPairHom hs)
-  have hg : MapsTo (TopPair.Hom.fst (g.closedStratumPairHom ht))
-      (Subtype.val ⁻¹' (Y.stratum ⁻¹' Iio t)) (Subtype.val ⁻¹' (Y'.stratum ⁻¹' Iio t')) := by
-    simpa only [TopPair.range_ofInclusion_map] using
-      TopPair.mapsTo_range_map (g.closedStratumPairHom ht)
-  have nat := TopCat.singularHomologyCrossRelPair_naturality
-    (X' := TopCat.of ↥(X'.stratum ⁻¹' Iic s')) (Y' := TopCat.of ↥(Y'.stratum ⁻¹' Iic t'))
-    (TopCat.of ↥(X.stratum ⁻¹' Iic s)) (TopCat.of ↥(Y.stratum ⁻¹' Iic t))
-    (Subtype.val ⁻¹' (X.stratum ⁻¹' Iio s)) (Subtype.val ⁻¹' (Y.stratum ⁻¹' Iio t))
-    (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
-    (X.dim s) (Y.dim t) ((X.prod Y).dim (s, t)) rfl
-    (TopPair.Hom.fst (f.closedStratumPairHom hs)) hf
-    (TopPair.Hom.fst (g.closedStratumPairHom ht)) hg
-  simp only [← TopPair.singularHomologyMap_comp]
-  rw [← TopPair.ofSubsetPreimageValIso_inv_comp_ofSubsetMap _ _ _ hf,
-    ← TopPair.ofSubsetPreimageValIso_inv_comp_ofSubsetMap _ _ _ hg,
-    prodClosedStratumPairIso_hom_comp_closedStratumPairHom_prod f g hs ht h hf hg]
-  simp only [TopPair.singularHomologyMap_comp]
-  rw [← tensorHom_comp_tensorHom, Category.assoc, reassoc_of% nat,
+  rw [TopCat.singularHomologyCrossRelPair_ofInclusion_naturality_assoc,
     TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc]
+  simp only [← TopPair.singularHomologyMap_comp]
+  rw [prodClosedStratumPairIso_hom_comp_closedStratumPairHom_prod f g hs ht h,
+    TopPair.singularHomologyMap_comp]
   -- the coefficients `ModuleCat.of (ULift ℤ) (ULift ℤ)` are the monoidal unit by definition
   rfl
 
