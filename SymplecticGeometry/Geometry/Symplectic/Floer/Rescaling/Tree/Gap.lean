@@ -198,9 +198,11 @@ theorem exists_pos_forall_le_exists_isBubbleTree_of_tendsto_setIntegral_ball
     (by simpa only [zero_add, one_smul, one_mul] using hm) hm₀
 
 /-- **Bubble trees with one small mass gap at all the bubbling points at once, for a family of
-data.** Under the hypotheses of
-`TauCeti.SmoothTwoForm.IsNondegenerate.exists_strictMono_forall_mem_exists_isBubbleTree_parametric`,
-there is `η₁ > 0` such that for every `η` with `0 < η ≤ η₁` there is one subsequence `φ` along
+data.** Let the data satisfy `IsUniformFloerData` on `W` over `C × D` for every compact subset
+`D` of the open set `U`, with constants `c` and `B` that may depend on `D`, and let the
+solutions be as in
+`TauCeti.SmoothTwoForm.IsNondegenerate.exists_strictMono_forall_mem_exists_isBubbleTree_parametric`.
+Then there is `η₁ > 0` such that for every `η` with `0 < η ≤ η₁` there is one subsequence `φ` along
 which every point `z` of the finite set `Z` of bubbling points carries a bubble tree of mass `m z`
 with mass gap `η`, for the structure `J₀ = J_{p₀}(z, ·)` frozen at `z` and the energies of the data
 at the parameters `p_{φ n}`.
@@ -210,20 +212,8 @@ Tau Ceti's theorem gives each point a gap of its own. Here a single gap serves e
 theorem exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_parametric
     (hω : ω.IsNondegenerate)
     (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x) (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))}
-    {C : Set P} {p₀ : P} {U : Set (ℝ × ℝ)} (hW : IsOpen W) (hC : C ∈ 𝓝 p₀) (hU : IsOpen U)
-    (hCU : C ×ˢ U ⊆ W)
-    (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α (uncurry J))
-      (W ×ˢ (extChartAt I α).target))
-    (hXs : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Ks))
-      (W ×ˢ (extChartAt I α).target))
-    (hXt : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt))
-      (W ×ˢ (extChartAt I α).target))
-    (hJt : ∀ p ∈ C, ∀ z ∈ U, ∀ x, (hω.symplecticFormAt x).Tames (J p z x))
-    (hJc : ∀ D, IsCompact D → D ⊆ U → ∃ c > 0, ∀ p ∈ C, ∀ z ∈ D, ∀ x v,
-      c * ‖mvfderiv I e x v‖ ^ 2 ≤ hω.symplecticFormAt x v (J p z x v))
-    (hB : ∀ D, IsCompact D → D ⊆ U → ∃ B, ∀ p ∈ C, ∀ z ∈ D, ∀ x,
-      ‖mvfderiv I e x (ω.hamiltonianVectorField (Ks p z) x)‖ ≤ B ∧
-      ‖mvfderiv I e x (ω.hamiltonianVectorField (Kt p z) x)‖ ≤ B)
+    {C : Set P} {p₀ : P} {U : Set (ℝ × ℝ)} (hC : C ∈ 𝓝 p₀) (hU : IsOpen U)
+    (hF : ∀ D, IsCompact D → D ⊆ U → ∃ c B, hω.IsUniformFloerData e J Ks Kt W C D c B)
     {p : ℕ → P} (hp : Tendsto p atTop (𝓝 p₀)) {u : ℕ → ℝ × ℝ → M} {Z : Finset (ℝ × ℝ)}
     {m f : ℝ × ℝ → ℝ} (hu : ∀ n, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) (u n) U)
     (hfl : ∀ n, ∀ y ∈ U, IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J (p n) y (u n y))
@@ -263,13 +253,10 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_pa
     have hBZ : ball z ρ \ {z} ⊆ U \ ↑Z := fun y hy ↦
       ⟨hBU hy.1, fun hyZ ↦ (hDU' (ball_subset_closedBall hy.1)).2 ⟨hyZ, hy.2⟩⟩
     obtain ⟨J₀, hJ₀z⟩ := hJ₀ z hz
-    obtain ⟨c, hc, hJcD⟩ := hJc _ (isCompact_closedBall z _) hDU
-    obtain ⟨B, hBD⟩ := hB _ (isCompact_closedBall z _) hDU
+    obtain ⟨c, B, hFD⟩ := hF _ (isCompact_closedBall z _) hDU
     obtain ⟨η₁, hη₁, htree⟩ :=
-      hω.exists_pos_forall_le_exists_isBubbleTree_of_tendsto_setIntegral_ball he he_inj hC hρ
-        ⟨hW, (prod_mono subset_rfl hDU).trans hCU, hJ, hXs, hXt,
-          fun q hq y hy ↦ hJt q hq y (hDU hy), hc, hJcD, fun q hq y hy x ↦ (hBD q hq y hy x).1,
-          fun q hq y hy x ↦ (hBD q hq y hy x).2⟩ fun x ↦ AlmostComplexStructure.ext fun v ↦ by
+      hω.exists_pos_forall_le_exists_isBubbleTree_of_tendsto_setIntegral_ball he he_inj hC hρ hFD
+        fun x ↦ AlmostComplexStructure.ext fun v ↦ by
           rw [hJ₀z, SmoothAlmostComplexStructure.almostComplexStructureAt_apply]
     refine ⟨η₁, hη₁, fun _ ↦ ⟨J₀, hJ₀z, fun η hη hηη₁ ψ hψ ↦ ?_⟩⟩
     -- The energies over the disc converge, so they are bounded.

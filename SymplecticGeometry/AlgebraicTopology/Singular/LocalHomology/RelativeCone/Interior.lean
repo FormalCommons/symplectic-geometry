@@ -452,7 +452,8 @@ lemma relativeConeHomologyZeroSheafRestrictIso_def
 `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN` over `V` by
 `relativeConeHomologyZeroSheafRestrictIso`, read the result, through
 `orientationSheaf_def` and `IsOpen.sheafRestrictPushforwardIso`, as a section of the sheaf of the
-orientation K-sheaf of `M°`, and take its component on a compact `L ⊆ V`. The result is the
+orientation K-sheaf of `M°`, that is, by `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`, of the
+presheaf of that K-sheaf, and take its component on a compact `L ⊆ V`. The result is the
 component of the given section, read as a section of the sheaf of
 `relativeConeHomologyZeroKSheaf`, on `L` seen as a compact subset of `M`, followed by the K-sheaf
 isomorphism `relativeConeHomologyZeroKSheafPullbackIso` at `L`. -/
@@ -473,6 +474,8 @@ theorem relativeConeHomologyZeroSheafRestrictIso_hom_app_kRestrict
             (TopCat.of (I.interior M))).inverse.obj
             (orientationKSheaf (ModuleCat.of k k) (I.interior M)
               (E)))).hom.hom.app (op V) ≫
+        eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
+          (orientationKSheaf (ModuleCat.of k k) (I.interior M) E) V) ≫
         (orientationKSheaf (ModuleCat.of k k) (I.interior M)
           (E)).obj.kRestrict V L hL =
       (U.sheafRestrict.map
