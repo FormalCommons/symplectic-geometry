@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import TauCeti.Geometry.Symplectic.Floer.Compactness.Closed
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Annulus.Closed
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Chart
@@ -176,19 +177,8 @@ the annulus `a / 4 ≤ |w - w₀| ≤ 2b`, `0 < a`, within `r` of `z₁`, and le
 of `φ q`, to a set of diameter less than `ε`. -/
 private theorem IsNondegenerate.exists_pos_forall_mapsTo_and_norm_sub_lt_annulus_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
-    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hW : IsOpen W)
-    (hC : IsCompact C) (hD : IsCompact D) (hCDW : C ×ˢ D ⊆ W)
-    (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α (uncurry J))
-      (W ×ˢ (extChartAt I α).target))
-    (hXs : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Ks))
-      (W ×ˢ (extChartAt I α).target))
-    (hXt : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt))
-      (W ×ˢ (extChartAt I α).target))
-    (hJt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, (hω.symplecticFormAt x).Tames (J p z x)) {c B : ℝ} (hc : 0 < c)
-    (hJc : ∀ p ∈ C, ∀ z ∈ D, ∀ x v, c * ‖mvfderiv I e x v‖ ^ 2 ≤
-      hω.symplecticFormAt x v (J p z x v))
-    (hBs : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Ks p z) x)‖ ≤ B)
-    (hBt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Kt p z) x)‖ ≤ B)
+    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
+    (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B)
     {q : M} {p₀ : P} {z₁ : ℝ × ℝ} {r : ℝ} (hr : 0 < r)
     (hrt : closedBall (extChartAt I q q) r ⊆ (extChartAt I q).target)
     (hchart : ∀ ε > 0, ∃ δ > 0, ∀ p ∈ closedBall p₀ r, ∀ ⦃u : ℝ × ℝ → M⦄ ⦃U : Set (ℝ × ℝ)⦄
@@ -224,6 +214,7 @@ private theorem IsNondegenerate.exists_pos_forall_mapsTo_and_norm_sub_lt_annulus
         ‖w - w₀‖ ≤ 3 * b / 2},
         ‖extChartAt I q (u (equivRealProdCLM w₁)) - extChartAt I q (u (equivRealProdCLM w₂))‖ <
           ε := by
+  have ⟨hW, hCDW, hJ, hXs, hXt, hJt, hc, hJc, hBs, hBt⟩ := hF
   set φ := extChartAt I q
   have hecont : Continuous e := continuous_iff_continuousAt.2 fun x ↦ (he x).continuousAt
   have : T2Space M := T2Space.of_injective_continuous he_inj hecont
@@ -294,19 +285,8 @@ The subsequence is chosen so that the parameters converge to some `p₀ ∈ C`, 
 the estimates in the chart at `q` for parameters near `p₀` then apply eventually. -/
 private theorem IsNondegenerate.exists_strictMono_annulus_of_lt_one_div_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
-    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hW : IsOpen W)
-    (hC : IsCompact C) (hD : IsCompact D) (hCDW : C ×ˢ D ⊆ W)
-    (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α (uncurry J))
-      (W ×ˢ (extChartAt I α).target))
-    (hXs : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Ks))
-      (W ×ˢ (extChartAt I α).target))
-    (hXt : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt))
-      (W ×ˢ (extChartAt I α).target))
-    (hJt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, (hω.symplecticFormAt x).Tames (J p z x)) {c B : ℝ} (hc : 0 < c)
-    (hJc : ∀ p ∈ C, ∀ z ∈ D, ∀ x v, c * ‖mvfderiv I e x v‖ ^ 2 ≤
-      hω.symplecticFormAt x v (J p z x v))
-    (hBs : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Ks p z) x)‖ ≤ B)
-    (hBt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Kt p z) x)‖ ≤ B)
+    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
+    (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B)
     {p : ℕ → P} {u : ℕ → ℝ × ℝ → M} {Ω : ℕ → Set (ℝ × ℝ)} {w₀ : ℕ → ℂ} {a b : ℕ → ℝ}
     (hp : ∀ n, p n ∈ C) (ha : ∀ n, 0 < a n) (hab : ∀ n, a n ≤ 3 * b n) (hΩ : ∀ n, IsOpen (Ω n))
     (hΩD : ∀ n, Ω n ⊆ D) (hu : ∀ n, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 (u n) (Ω n))
@@ -331,6 +311,7 @@ private theorem IsNondegenerate.exists_strictMono_annulus_of_lt_one_div_parametr
             (∫ w in {w : ℂ | b (σ k) / 2 ≤ ‖w - w₀ (σ k)‖ ∧ ‖w - w₀ (σ k)‖ ≤ 3 * b (σ k) / 2},
               ω.floerEnergyDensity (Ks (p (σ k))) (Kt (p (σ k))) (u (σ k))
                 (equivRealProdCLM w)) + b (σ k) ^ 2) := by
+  have ⟨hW, hCDW, hJ, hXs, hXt, hJt, _, _, _, _⟩ := hF
   set L' : ℂ ≃L[ℝ] ℝ × ℝ := equivRealProdCLM
   let A := fun n ↦ {w : ℂ | a n / 2 ≤ ‖w - w₀ n‖ ∧ ‖w - w₀ n‖ ≤ 3 * b n / 2}
   have hecont : Continuous e := continuous_iff_continuousAt.2 fun x ↦ (he x).continuousAt
@@ -370,7 +351,7 @@ private theorem IsNondegenerate.exists_strictMono_annulus_of_lt_one_div_parametr
       ∀ w₁ ∈ A (σ k), ∀ w₂ ∈ A (σ k),
         ‖extChartAt I q (u (σ k) (L' w₁)) - extChartAt I q (u (σ k) (L' w₂))‖ < ε := by
     obtain ⟨δ, hδ, h⟩ := hω.exists_pos_forall_mapsTo_and_norm_sub_lt_annulus_parametric he
-      he_inj hW hC hD hCDW hJ hXs hXt hJt hc hJc hBs hBt hr hrt hchart hε
+      he_inj hC hD hF hr hrt hchart hε
     have hnear := hq.eventually (inter_mem (extChartAt_source_mem_nhds (I := I) q)
       ((continuousAt_extChartAt (I := I) q).preimage_mem_nhds
         (ball_mem_nhds _ (by positivity : 0 < r / 8))))
@@ -423,19 +404,8 @@ This is Tau Ceti's `IsNondegenerate.exists_pos_forall_dist_lt_annulus_of_sq_lt` 
 depend on a parameter. -/
 theorem IsNondegenerate.exists_pos_forall_dist_lt_annulus_of_sq_lt_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
-    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hW : IsOpen W)
-    (hC : IsCompact C) (hD : IsCompact D) (hCDW : C ×ˢ D ⊆ W)
-    (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α (uncurry J))
-      (W ×ˢ (extChartAt I α).target))
-    (hXs : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Ks))
-      (W ×ˢ (extChartAt I α).target))
-    (hXt : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt))
-      (W ×ˢ (extChartAt I α).target))
-    (hJt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, (hω.symplecticFormAt x).Tames (J p z x)) {c B : ℝ} (hc : 0 < c)
-    (hJc : ∀ p ∈ C, ∀ z ∈ D, ∀ x v, c * ‖mvfderiv I e x v‖ ^ 2 ≤
-      hω.symplecticFormAt x v (J p z x v))
-    (hBs : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Ks p z) x)‖ ≤ B)
-    (hBt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Kt p z) x)‖ ≤ B)
+    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
+    (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∀ ⦃p : P⦄ ⦃u : ℝ × ℝ → M⦄ ⦃Ω : Set (ℝ × ℝ)⦄ ⦃w₀ : ℂ⦄ ⦃a b : ℝ⦄, p ∈ C → 0 < a →
       IsOpen Ω → Ω ⊆ D → ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 u Ω →
@@ -452,8 +422,8 @@ theorem IsNondegenerate.exists_pos_forall_dist_lt_annulus_of_sq_lt_parametric
   by_contra! h
   choose p u Ω w₀ a b hp ha hΩ hΩD hu hfl hAΩ hE hb w₁ hw₁ w₂ hw₂ hdist using
     fun n : ℕ ↦ h (1 / (n + 1)) Nat.one_div_pos_of_nat
-  obtain ⟨σ, -, hdiam, -⟩ := hω.exists_strictMono_annulus_of_lt_one_div_parametric he he_inj hW hC
-    hD hCDW hJ hXs hXt hJt hc hJc hBs hBt hp ha
+  obtain ⟨σ, -, hdiam, -⟩ := hω.exists_strictMono_annulus_of_lt_one_div_parametric he he_inj hC
+    hD hF hp ha
     (fun n ↦ by linarith [(hw₁ n).1, (hw₁ n).2]) hΩ hΩD hu hfl hAΩ hE hb
   obtain ⟨k, hk⟩ := (hdiam ε hε).exists
   exact (hdist (σ k)).not_gt (hk _ (hw₁ _) _ (hw₂ _))
@@ -473,19 +443,8 @@ This is Tau Ceti's `IsNondegenerate.exists_pos_exists_forall_setIntegral_annulus
 data that depend on a parameter. -/
 theorem IsNondegenerate.exists_pos_exists_forall_setIntegral_annulus_le_add_sq_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
-    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hW : IsOpen W)
-    (hC : IsCompact C) (hD : IsCompact D) (hCDW : C ×ˢ D ⊆ W)
-    (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α (uncurry J))
-      (W ×ˢ (extChartAt I α).target))
-    (hXs : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Ks))
-      (W ×ˢ (extChartAt I α).target))
-    (hXt : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt))
-      (W ×ˢ (extChartAt I α).target))
-    (hJt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, (hω.symplecticFormAt x).Tames (J p z x)) {c B : ℝ} (hc : 0 < c)
-    (hJc : ∀ p ∈ C, ∀ z ∈ D, ∀ x v, c * ‖mvfderiv I e x v‖ ^ 2 ≤
-      hω.symplecticFormAt x v (J p z x v))
-    (hBs : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Ks p z) x)‖ ≤ B)
-    (hBt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Kt p z) x)‖ ≤ B) :
+    (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
+    (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
     ∃ δ > 0, ∃ C', ∀ ⦃p : P⦄ ⦃u : ℝ × ℝ → M⦄ ⦃Ω : Set (ℝ × ℝ)⦄ ⦃w₀ : ℂ⦄ ⦃a b : ℝ⦄, p ∈ C →
       0 < a → a ≤ b → IsOpen Ω → Ω ⊆ D → ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 u Ω →
       (∀ y ∈ Ω, IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J p y (u y))
@@ -499,6 +458,7 @@ theorem IsNondegenerate.exists_pos_exists_forall_setIntegral_annulus_le_add_sq_p
             ω.floerEnergyDensity (Ks p) (Kt p) u (equivRealProdCLM w)) +
           (∫ w in {w : ℂ | b / 2 ≤ ‖w - w₀‖ ∧ ‖w - w₀‖ ≤ 3 * b / 2},
             ω.floerEnergyDensity (Ks p) (Kt p) u (equivRealProdCLM w)) + b ^ 2) := by
+  have hJt := hF.tames
   -- Otherwise there are solutions, at parameters in `C`, with energies and `b²` less than
   -- `1 / (n + 1)` whose necks carry more than `n (E_a + E_b + b²)`.
   by_contra! h
@@ -510,8 +470,8 @@ theorem IsNondegenerate.exists_pos_exists_forall_setIntegral_annulus_le_add_sq_p
     setIntegral_nonneg_of_ae_restrict (hω.ae_nonneg_floerEnergyDensity_annulus (hfl n)
       (fun y hy ↦ hJt (p n) (hp n) y (hΩD n hy) _)
       fun w hw ↦ hAΩ n w ⟨h₁.trans hw.1, hw.2.trans h₂⟩)
-  obtain ⟨σ, hσ, -, K, hK⟩ := hω.exists_strictMono_annulus_of_lt_one_div_parametric he he_inj hW
-    hC hD hCDW hJ hXs hXt hJt hc hJc hBs hBt hp ha
+  obtain ⟨σ, hσ, -, K, hK⟩ := hω.exists_strictMono_annulus_of_lt_one_div_parametric he he_inj
+    hC hD hF hp ha
     (fun n ↦ by linarith [ha n, hab n]) hΩ hΩD hu hfl hAΩ hE hb
   obtain ⟨k, hk, hkK⟩ := (hK.and (eventually_ge_atTop ⌈K⌉₊)).exists
   have hak := ha (σ k)
