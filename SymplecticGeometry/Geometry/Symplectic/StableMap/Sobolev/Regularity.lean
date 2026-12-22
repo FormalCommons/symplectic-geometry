@@ -26,6 +26,10 @@ linearization on smooth sections, with the surjectivity of `S.sobolevL`.
   at the nodes, surjectivity of the Sobolev realization gives regularity.
 * `SymplecticGeometry.StableMap.LinearizationSplitting.isRegularAt_iff_surjective_sobolevL`: the
   two together, the Sobolev form of regularity.
+* `SymplecticGeometry.StableMap.LinearizationSplitting.surjective_sobolevL_ofDelbarEqZero`: at a
+  zero `u₀` of `∂bar_J`, the Sobolev realization `W^{1,p} → L^p` of the splitting
+  `ofDelbarEqZero` of a perturbation term `η` is onto if `η u₀` reaches finitely many smooth
+  `(0,1)`-forms that span a cokernel of the realization for the zero perturbation.
 
 It first reads the variation of a smooth family through `u₀` in the bundles
 `V i = (f i)^*(TM, J)` on the components, as `sobolevL` reads sections:
@@ -59,6 +63,11 @@ subspace. With `ė` they form a realized pair
 (`SymplecticGeometry.StableMap.isRealizedAt_of_contMDiff`), and along a family that realizes it
 the vertical linearization is `σ` by the identity of the splitting
 (`SymplecticGeometry.StableMap.LinearizationSplitting.exists_linearization_eq_of_sobolevL_eq`).
+
+The surjectivity at a zero of `∂bar_J` compares two splittings `ofDelbarEqZero`, for `η` and for
+the zero perturbation. They have the same operators `D i`, so their realizations of the `D i`
+agree (`TauCeti.IsRealCauchyRiemannOperator.sobolevSuccL_congr_of_eq`), and the part of finite
+rank of the first sends a parameter `e` to the Sobolev forms of `η u₀ · e`.
 
 ## References
 
@@ -314,6 +323,80 @@ theorem isRegularAt_iff_surjective_sobolevL [Finite ι] [Finite Flag] [I.Boundar
     IsRegularAt d η u₀ e₀ ↔ Function.Surjective (S.sobolevL A p k hkp) :=
   ⟨S.surjective_sobolevL_of_isRegularAt A p k hp hp_top hkp,
     S.isRegularAt_of_surjective_sobolevL A p k hp hkp h0 hn⟩
+
+section OfDelbarEqZero
+
+variable [I.Boundaryless]
+
+/-- **Surjectivity from forms reached by the perturbation.** Let `u₀` be pseudoholomorphic,
+`∂bar_J u₀ = 0`, with the perturbation term `η u₀ · e` smooth on each component, and let
+`2 < (0 + 1) p`, that is `2 < p`. Let `s` be a finite set of families of smooth `(0,1)`-forms,
+one on each component, whose Sobolev forms together with the range of the Sobolev realization
+`W^{1,p} → L^p` of the splitting `ofDelbarEqZero` of the zero perturbation span all Sobolev
+`(0,1)`-forms of order `0`. If each family of `s`, read in `TM` through `fiberEquiv`, is the
+perturbation term `η u₀ · e` for some parameter `e`, then the Sobolev realization of the
+splitting `ofDelbarEqZero` of `η` at `(u₀, 0)` is surjective.
+
+The two splittings have the same operators `D i`, so the range for `η` contains that for the zero
+perturbation, and it contains the Sobolev forms of the forms `η u₀ · e`. This is a step of the
+surjectivity of the linearization in Pardon's proof of Lemma 9.2.9;
+`SymplecticGeometry.StableMap.LinearizationSplitting.exists_finite_span_cokernel` provides `s`. -/
+theorem surjective_sobolevL_ofDelbarEqZero (h : ∀ z, delbar J u₀ z = 0)
+    (hη : ∀ i (e : E), ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞
+      fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
+        (⟨u₀ ⟨i, v.proj⟩, η.toFun u₀ ⟨i, v.proj⟩ e v.snd⟩ : TangentBundle I M))
+    (hkp : 2 < ((0 + 1 : ℕ) : ℝ≥0∞) * p)
+    (s : Finset (∀ i,
+      smoothZeroOneSections G (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber))
+    (hs : Codisjoint ((ofDelbarEqZero G (d := d) h fun i ↦
+        Perturbation.contMDiff_zero_toFun_comp (J := J) (E := E) (hu₀ i)).sobolevL A p 0 hkp).range
+      (Submodule.span ℝ ((fun σ i ↦ smoothZeroOneSectionsToSobolev (A i) p (σ i)) ''
+        (s : Set (∀ i,
+          smoothZeroOneSections G (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber)))))
+    (hK : ∀ σ ∈ s, ∃ e : E, ∀ i y v,
+      (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y ((σ i).val y v) =
+        η.toFun u₀ ⟨i, y⟩ e v) :
+    Function.Surjective ((ofDelbarEqZero G (d := d) h hη).sobolevL A p 0 hkp) := by
+  set S := ofDelbarEqZero G (d := d) h hη
+  set S₀ := ofDelbarEqZero G (d := d) h
+    fun i ↦ Perturbation.contMDiff_zero_toFun_comp (J := J) (E := E) (hu₀ i)
+  rw [← ContinuousLinearMap.coe_coe, ← LinearMap.range_eq_top]
+  -- `S₀` sends `(w, ė)` where `S` sends `(w, 0)`: the operators agree and `K` vanishes for `0`.
+  have h₀ : (S₀.sobolevL A p 0 hkp).range ≤ (S.sobolevL A p 0 hkp).range := by
+    rintro _ ⟨x, rfl⟩
+    have hx := mem_sobolevDomain_iff.1 x.property
+    refine ⟨⟨((x : _ × E).1, 0), mem_sobolevDomain_iff.2 hx⟩, funext fun i ↦ Subtype.ext ?_⟩
+    rw [ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_coe, sobolevL_apply, sobolevL_apply,
+      Submodule.coe_add, Submodule.coe_add, coe_sobolevK, coe_sobolevK,
+      -- In both, the two sides are the zero of `E'`, read as tangent spaces at
+      -- `componentMap hu₀ i y` and at `u₀ ⟨i, y⟩`.
+      (ofDelbarEqZero_K_apply_eq_iff (G := G) (d := d) (hu₀ := hu₀) (h := h) (hη := hη)
+        i _ 0).2 fun y v ↦ by simp; rfl,
+      (ofDelbarEqZero_K_apply_eq_iff (G := G) (d := d) (hu₀ := hu₀) (h := h)
+        i _ 0).2 fun y v ↦ by simp; rfl,
+      IsRealCauchyRiemannOperator.sobolevSuccL_congr_of_eq (A i) (S₀.isRealCauchyRiemannOperator i)
+        (S₀.contMDiffCovariantDerivativeOn i) volume p 0 (S.isRealCauchyRiemannOperator i)
+        (S.contMDiffCovariantDerivativeOn i) (by rw [ofDelbarEqZero_D, ofDelbarEqZero_D])]
+  -- `S` sends `(0, e)` to the Sobolev forms of `K i (_, e)`, which are those of `σ`.
+  have hσ : Submodule.span ℝ ((fun σ i ↦ smoothZeroOneSectionsToSobolev (A i) p (σ i)) ''
+      (s : Set (∀ i,
+        smoothZeroOneSections G (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber))) ≤
+      (S.sobolevL A p 0 hkp).range := by
+    rw [Submodule.span_le]
+    rintro _ ⟨σ, hσs, rfl⟩
+    obtain ⟨e, he⟩ := hK σ (Finset.mem_coe.1 hσs)
+    refine ⟨⟨(0, e), mem_sobolevDomain_iff.2 fun f ↦
+      (ContinuousLinearMap.map_zero _).trans (ContinuousLinearMap.map_zero _).symm⟩,
+      funext fun i ↦ Subtype.ext ?_⟩
+    rw [ContinuousLinearMap.coe_coe, sobolevL_apply, Submodule.coe_add, coe_sobolevK,
+      (ofDelbarEqZero_K_apply_eq_iff (G := G) (d := d) (hu₀ := hu₀) (h := h) (hη := hη)
+        i _ (σ i).val).2 (he i)]
+    dsimp only
+    rw [Pi.zero_apply, ContinuousLinearMap.map_zero, ZeroMemClass.coe_zero, zero_add,
+      coe_smoothZeroOneSectionsToSobolev, ContMDiffSection.ofLE_eq_mk]
+  exact codisjoint_self.1 (hs.mono h₀ hσ)
+
+end OfDelbarEqZero
 
 end LinearizationSplitting
 
