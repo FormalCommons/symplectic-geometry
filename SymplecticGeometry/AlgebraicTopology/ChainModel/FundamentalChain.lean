@@ -1,0 +1,267 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.AffineSingularChain
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.ChangeOfCoefficients
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopHomology
+
+/-!
+# The fundamental chains of the strata of a cell
+
+Let `s` be a stratum of a cell `X` (`SymplecticGeometry.PLCell`). An element `z` of the orientation
+module `X.orientation s` is an ordered simplicial chain of degree `X.dim s` of the complex
+`addSingletons ι (X.subcomplex s)` on the vertices of `X`. Its **fundamental chain**
+`SymplecticGeometry.PLCell.fundamentalChain X s z` is the same chain read in the triangulating
+complex `X.triangulation.K` of the whole cell: the image of `z` under the inclusion of complexes,
+which sends each cell to the cell with the same vertices. It is supported on the subcomplex of
+`s`, and as a function on finite sets of vertices
+(`TauCeti.OrderedSimplicialChain.toFinsetFinsupp`) it is the function of `z`.
+
+Its boundary is the sum, over the strata `t < s` of dimension one less, of the fundamental chains
+of the images of `z` under the incidence maps `SymplecticGeometry.PLCell.incidence`
+(`SymplecticGeometry.PLCell.boundary_fundamentalChain`). On functions on finite sets of vertices
+the boundary is the face operator `TauCeti.IntervalDiagram.flagFaceSum`, the incidence map from
+`s` to `t` is the part of `∂z` on the faces of `t`, and every face of `∂z` lies on exactly one
+stratum of codimension one in `s`
+(`SymplecticGeometry.PLCell.sum_filter_flagFaceSum_toFinsetFinsupp`). A cell of dimension `0` has
+no such boundary formula to state: the boundary goes from degree `n + 1` to degree `n`, and the
+chains of degree `0` are cycles.
+
+The **fundamental singular chain** `SymplecticGeometry.PLCell.fundamentalSingularChain X s z` is
+the singular chain of `X`, with coefficients in `ULift ℤ`, given by the affine singular simplices
+of the cells of the fundamental chain (`TauCeti.affineSingularChainLinearMap`), moved from the
+realization of `X.triangulation.K` to `X` along the triangulation homeomorphism. These are the
+coefficients of `SymplecticGeometry.PLCell.orientationEquivSingularHomology`, the integers in the
+universe of `X`. It satisfies the same boundary formula
+(`SymplecticGeometry.PLCell.d_fundamentalSingularChain`), since the affine singular chains
+and the maps of singular chains commute with the boundaries.
+
+The fundamental chains of a stratum `t` are stated directly in `X`: they are supported on the
+closed stratum of `t`, the underlying space of the face `X.face t`, whose orientation module of
+the top stratum is identified with that of `t` by `SymplecticGeometry.PLCell.faceOrientationEquiv`.
+
+These are the chains of cells that the comparison of the chain models with singular chains uses.
+Nothing here is specific to circle actions; it is part of the general chain-model infrastructure.
+
+## Main definitions
+
+* `SymplecticGeometry.PLCell.fundamentalChain`: the fundamental chain of a stratum, an ordered
+  simplicial chain of the triangulating complex.
+* `SymplecticGeometry.PLCell.fundamentalSingularChain`: the fundamental singular chain of a
+  stratum, a singular chain of the cell.
+
+## Main results
+
+* `SymplecticGeometry.PLCell.toFinsetFinsupp_fundamentalChain`: as a function on finite sets of
+  vertices, the fundamental chain of `z` is the function of `z`.
+* `SymplecticGeometry.PLCell.fundamentalChain_mem_supportedOn`: it is supported on the subcomplex
+  of the stratum.
+* `SymplecticGeometry.PLCell.boundary_fundamentalChain`,
+  `SymplecticGeometry.PLCell.d_fundamentalSingularChain`: the boundary of the fundamental chain,
+  simplicial or singular, of `z` is the sum of the fundamental chains of the images of `z` under
+  the incidence maps to the strata of codimension one.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7, the chains of
+  cells in the proof of Lemma 8.7.4
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], §2.1, the map from simplicial to singular
+  chains
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Finset PreAbstractSimplicialComplex TauCeti TauCeti.OrderedSimplicialChain
+  AbstractSimplicialComplex
+
+namespace SymplecticGeometry
+
+namespace PLCell
+
+universe u
+
+variable (X : PLCell.{u})
+
+/-! ### The fundamental chain -/
+
+/-- The **fundamental chain** of a stratum `s` of a cell `X`: the linear map that sends `z` in the
+orientation module of `s`, a chain of `addSingletons ι (X.subcomplex s)`, to the same chain in the
+triangulating complex of `X`, its image under the inclusion of complexes. -/
+def fundamentalChain (s : X.Idx) :
+    X.orientation s →ₗ[ℤ] OrderedSimplicialChain X.triangulation.K ℤ (X.dim s) :=
+  OrderedSimplicialChain.map ℤ
+      (SimplicialMap.inclusion (addSingletons_le_iff.mpr (X.subcomplex_le s))) (X.dim s) ∘ₗ
+    (X.orientation s).subtype
+
+variable {X}
+
+theorem fundamentalChain_def (s : X.Idx) :
+    X.fundamentalChain s =
+      OrderedSimplicialChain.map ℤ
+          (SimplicialMap.inclusion (addSingletons_le_iff.mpr (X.subcomplex_le s))) (X.dim s) ∘ₗ
+        (X.orientation s).subtype :=
+  (rfl)
+
+theorem fundamentalChain_apply (s : X.Idx) (z : X.orientation s) :
+    X.fundamentalChain s z =
+      OrderedSimplicialChain.map ℤ
+        (SimplicialMap.inclusion (addSingletons_le_iff.mpr (X.subcomplex_le s))) (X.dim s) z.val :=
+  (rfl)
+
+/-- As a function on finite sets of vertices, the fundamental chain of `z` is the function of
+`z`. -/
+@[simp]
+theorem toFinsetFinsupp_fundamentalChain (s : X.Idx) (z : X.orientation s) :
+    toFinsetFinsupp ℤ (X.dim s) (X.fundamentalChain s z) = toFinsetFinsupp ℤ (X.dim s) z.val := by
+  rw [fundamentalChain_apply, toFinsetFinsupp_map_inclusion]
+
+/-- The fundamental chain is injective. -/
+theorem fundamentalChain_injective (s : X.Idx) : Function.Injective (X.fundamentalChain s) :=
+  fun z w h => Subtype.ext (toFinsetFinsupp_injective (by
+    rw [← toFinsetFinsupp_fundamentalChain, h, toFinsetFinsupp_fundamentalChain]))
+
+/-- The fundamental chain of a stratum is supported on the subcomplex of the stratum. -/
+theorem fundamentalChain_mem_supportedOn (s : X.Idx) (z : X.orientation s) :
+    X.fundamentalChain s z ∈ supportedOn X.triangulation.K ℤ (X.subcomplex s) (X.dim s) :=
+  map_inclusion_mem_supportedOn_of_mem_relativeTopCycles _ ((orientation_def s).le z.property)
+
+/-- The **boundary formula** of the fundamental chain: for a stratum `s` of dimension `n + 1`,
+the boundary of the fundamental chain of `z` is the sum, over the strata `t < s` of dimension `n`,
+of the fundamental chains of the images of `z` under the incidence maps from `s` to `t`. The
+degree of the fundamental chain of `s` is moved from `X.dim s` to `n + 1`, and that of `t` from
+`X.dim t` to `n`, by `LinearEquiv.cast`. -/
+theorem boundary_fundamentalChain {s : X.Idx} {n : ℕ} (hn : X.dim s = n + 1)
+    (z : X.orientation s) :
+    boundary ℤ n (LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain X.triangulation.K ℤ) hn
+        (X.fundamentalChain s z)) =
+      ∑ᶠ t : {t // t < s ∧ X.dim t = n},
+        LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain X.triangulation.K ℤ) t.prop.2
+          (X.fundamentalChain t.val (X.incidence t.prop.1 (hn.trans (by rw [t.prop.2])) z)) := by
+  classical
+  let := Fintype.ofFinite {t // t < s ∧ X.dim t = n}
+  rw [finsum_eq_sum_of_fintype]
+  refine toFinsetFinsupp_injective ?_
+  rw [toFinsetFinsupp_boundary, toFinsetFinsupp_cast, toFinsetFinsupp_fundamentalChain, map_sum]
+  simp_rw [toFinsetFinsupp_cast, toFinsetFinsupp_fundamentalChain, toFinsetFinsupp_incidence]
+  rw [sum_filter_flagFaceSum_toFinsetFinsupp (fun _ ht => ht.1), eq_comm,
+    Finsupp.filter_eq_self_iff]
+  -- Every face of `∂z` lies on a stratum below `s` of dimension `n`.
+  intro σ hσ
+  have hσF := Finsupp.mem_support_iff.mpr hσ
+  have hz := mem_relativeTopCycles_iff_toFinsetFinsupp.mp ((orientation_def s).le z.property)
+  have hσc := (mem_and_card_of_mem_support_flagFaceSum _ hσF).2
+  obtain ⟨t, ⟨hts, hσt⟩, -⟩ := X.existsUnique_lt_mem_subcomplex (hz.2 σ hσF) hσc
+  have hdim := X.dim_add_one_eq_of_lt_of_mem_subcomplex hts hσt hσc
+  exact ⟨⟨t, hts, by omega⟩, hσt⟩
+
+/-! ### The fundamental singular chain -/
+
+/-- The singular chains of `X` with coefficients in `ULift ℤ` given by the ordered simplicial
+chains of its triangulating complex: the coefficients are moved to `ULift ℤ`, each cell goes to
+its affine singular simplex in the realization, and the result is moved to `X` along the
+triangulation homeomorphism. -/
+private def toSingularChain (k : ℕ) :
+    OrderedSimplicialChain X.triangulation.K ℤ k →+
+      ((singularChains (ULift.{u} ℤ)).obj (TopCat.of X)).X k :=
+  ((((singularChains (ULift.{u} ℤ)).map
+      (TopCat.ofHom X.triangulation.e.toContinuousMap)).f k).hom.toAddMonoidHom.comp
+    ((affineSingularChainLinearMap X.triangulation.K (ULift.{u} ℤ) k).toAddMonoidHom.comp
+      (Finsupp.mapRange.addMonoidHom
+        (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom.toAddMonoidHom)))
+
+private theorem toSingularChain_apply (k : ℕ) (y : OrderedSimplicialChain X.triangulation.K ℤ k) :
+    toSingularChain k y =
+      (((singularChains (ULift.{u} ℤ)).map
+          (TopCat.ofHom X.triangulation.e.toContinuousMap)).f k).hom
+        (affineSingularChainLinearMap X.triangulation.K (ULift.{u} ℤ) k
+          (Finsupp.mapRange (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom
+            (map_zero _) y)) :=
+  (rfl)
+
+/-- The singular chains of the ordered chains commute with the boundaries. -/
+private theorem d_toSingularChain {k n : ℕ} (h : k = n + 1)
+    (y : OrderedSimplicialChain X.triangulation.K ℤ k) :
+    (((singularChains (ULift.{u} ℤ)).obj (TopCat.of X)).d k n).hom (toSingularChain k y) =
+      toSingularChain n (boundary ℤ n
+        (LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain X.triangulation.K ℤ) h y)) := by
+  subst h
+  -- The two sides are chained by `Eq.trans`: the singular chains of the realization are the
+  -- target of `affineSingularChainLinearMap` only up to unfolding `singularChains`, so `rw`
+  -- cannot rewrite there.
+  refine (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
+    (((singularChains (ULift.{u} ℤ)).map (TopCat.ofHom X.triangulation.e.toContinuousMap)).comm
+      (n + 1) n)) _).trans (congrArg (((singularChains (ULift.{u} ℤ)).map
+        (TopCat.ofHom X.triangulation.e.toContinuousMap)).f n).hom ?_)
+  exact (LinearMap.congr_fun (d_comp_affineSingularChainLinearMap X.triangulation.K
+    (ULift.{u} ℤ) n) _).trans (congrArg (affineSingularChainLinearMap X.triangulation.K
+      (ULift.{u} ℤ) n) (boundary_mapRange _ n y))
+
+/-- Moving the singular chain of an ordered chain to an equal degree is moving the ordered
+chain. -/
+private theorem XIsoOfEq_toSingularChain {k n : ℕ} (h : k = n)
+    (y : OrderedSimplicialChain X.triangulation.K ℤ k) :
+    (((singularChains (ULift.{u} ℤ)).obj (TopCat.of X)).XIsoOfEq h).hom.hom
+        (toSingularChain k y) =
+      toSingularChain n
+        (LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain X.triangulation.K ℤ) h y) := by
+  subst h
+  rw [HomologicalComplex.XIsoOfEq_rfl]
+  rfl
+
+variable (X) in
+/-- The **fundamental singular chain** of a stratum `s` of a cell `X`: the singular chain of `X`,
+with coefficients in `ULift ℤ`, of the fundamental chain of `z`. Each cell of the fundamental
+chain goes to its affine singular simplex in the realization of the triangulating complex
+(`TauCeti.affineSingularChainLinearMap`), followed by the triangulation homeomorphism. -/
+def fundamentalSingularChain (s : X.Idx) :
+    X.orientation s →ₗ[ℤ] ((singularChains (ULift.{u} ℤ)).obj (TopCat.of X)).X (X.dim s) :=
+  ((toSingularChain (X.dim s)).comp (X.fundamentalChain s).toAddMonoidHom).toIntLinearMap
+
+/-- The fundamental singular chain of `z` is the image, under the map of singular chains of the
+triangulation homeomorphism, of the affine singular chain of the fundamental chain of `z`, with
+its coefficients moved from `ℤ` to `ULift ℤ`. -/
+theorem fundamentalSingularChain_apply (s : X.Idx) (z : X.orientation s) :
+    X.fundamentalSingularChain s z =
+      (((singularChains (ULift.{u} ℤ)).map
+          (TopCat.ofHom X.triangulation.e.toContinuousMap)).f (X.dim s)).hom
+        (affineSingularChainLinearMap X.triangulation.K (ULift.{u} ℤ) (X.dim s)
+          (Finsupp.mapRange (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom
+            (map_zero _) (X.fundamentalChain s z))) :=
+  (rfl)
+
+private theorem fundamentalSingularChain_eq_toSingularChain (s : X.Idx) (z : X.orientation s) :
+    X.fundamentalSingularChain s z = toSingularChain (X.dim s) (X.fundamentalChain s z) :=
+  (rfl)
+
+/-- The **boundary formula** of the fundamental singular chain: for a stratum `s` of dimension
+`n + 1`, the singular boundary of the fundamental singular chain of `z` is the sum, over the
+strata `t < s` of dimension `n`, of the fundamental singular chains of the images of `z` under the
+incidence maps from `s` to `t`, moved from degree `X.dim t` to degree `n`. -/
+theorem d_fundamentalSingularChain {s : X.Idx} {n : ℕ} (hn : X.dim s = n + 1)
+    (z : X.orientation s) :
+    (((singularChains (ULift.{u} ℤ)).obj (TopCat.of X)).d (X.dim s) n).hom
+        (X.fundamentalSingularChain s z) =
+      ∑ᶠ t : {t // t < s ∧ X.dim t = n},
+        (((singularChains (ULift.{u} ℤ)).obj (TopCat.of X)).XIsoOfEq t.prop.2).hom.hom
+          (X.fundamentalSingularChain t.val
+            (X.incidence t.prop.1 (hn.trans (by rw [t.prop.2])) z)) := by
+  classical
+  let := Fintype.ofFinite {t // t < s ∧ X.dim t = n}
+  simp_rw [fundamentalSingularChain_eq_toSingularChain, XIsoOfEq_toSingularChain]
+  rw [finsum_eq_sum_of_fintype, ← map_sum, ← finsum_eq_sum_of_fintype,
+    ← boundary_fundamentalChain hn]
+  exact d_toSingularChain hn _
+
+end PLCell
+
+end SymplecticGeometry
+
+end
