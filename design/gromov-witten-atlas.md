@@ -1453,7 +1453,7 @@ statements take. Nothing is asked of `Jfam` or `P`.
      `c.Γ → V` is normed through `Fintype.ofFinite`.
    - `CurveChart.equivariantExtension (L : V →ₗ[ℝ] c.perturbationForms I M) :
      (c.Γ → V) →ₗ[ℝ] c.perturbationForms I M`,
-     `f ↦ ∑ γ, γ • L (f γ)` (summing over `Fintype.ofFinite`), with
+     `f ↦ ∑ᶠ γ, γ • L (f γ)`, with
      `equivariantExtension_single_one : equivariantExtension L
      (Pi.single 1 v) = L v` and `isIntertwiningMap_equivariantExtension :
      IsIntertwiningMap ((trivial ℝ c.Γ V).funLeft c.Γ)
