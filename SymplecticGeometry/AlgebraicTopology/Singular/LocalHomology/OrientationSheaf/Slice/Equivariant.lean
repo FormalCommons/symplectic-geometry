@@ -96,13 +96,14 @@ theorem localHomologyProductChartIso_hom_comp_localHomologyMap (φ : T ≃ₜ T)
         k x hx' hxT).hom ≫
       localHomologyMap (ModuleCat.of k k) r hrpre (finrank ℝ E) =
     localHomologyMap (ModuleCat.of k k) ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap φC)
-        (Set.preimage_prodMap_singleton_subset (x := (0 : F))
-          (fun _ hv ↦ L.injective (hv.trans (map_zero L).symm)) hφCpre)
+        (Set.preimage_prodMap_singleton_subset
+          (L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)) hφCpre)
         (finrank ℝ F + finrank ℝ E') ≫
       (he.localHomologyProductChartIso k (φC x) hx hφxT).hom := by
   have hmpre : (ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap φC ⁻¹' {((0 : F), φC x)} ⊆
-      {((0 : F), x)} := Set.preimage_prodMap_singleton_subset
-    (fun _ hv ↦ L.injective (hv.trans (map_zero L).symm)) hφCpre
+      {((0 : F), x)} :=
+    Set.preimage_prodMap_singleton_subset
+      (L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)) hφCpre
   set he' := he.homeomorph_trans φ L.toHomeomorph (map_zero L) hC hint hν
   have : Nonempty C := ⟨x⟩
   have hsrc := fun p ↦ he.mem_productChart_source_homeomorph_trans φ L.toHomeomorph (map_zero L)
@@ -192,8 +193,9 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
   have hφCpre : φC.toContinuousMap ⁻¹' {φC x} ⊆ {x} :=
     φC.preimage_singleton_subset_of_apply_eq rfl
   have hmpre : (ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap φC.toContinuousMap ⁻¹'
-      {((0 : F), φC x)} ⊆ {((0 : F), x)} := Set.preimage_prodMap_singleton_subset
-    (fun _ hv ↦ L.injective (hv.trans (map_zero L).symm)) hφCpre
+      {((0 : F), φC x)} ⊆ {((0 : F), x)} :=
+    Set.preimage_prodMap_singleton_subset
+      (L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)) hφCpre
   -- the cross product, after the stalk isomorphism of `C` at a point, is injective
   set Φ := orientationLineCross k F (φC x) a ∘ₗ TensorProduct.map LinearMap.id
     (orientationSheafStalkIsoOfMemInterior k C I' ⟨φC x, hφxC⟩).hom.hom
