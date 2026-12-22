@@ -716,6 +716,11 @@ theorem mem_transversePoints {α : Type*} {u : α → M} {z : α} :
     z ∈ transversePoints u D ↔ u z ∈ D.carrier :=
   Iff.rfl
 
+/-- A larger divisor receives more points of `u`. -/
+theorem transversePoints_mono {α : Type*} {u : α → M} {D D' : Divisor I M}
+    (h : D.carrier ⊆ D'.carrier) : transversePoints u D ⊆ transversePoints u D' :=
+  preimage_mono h
+
 /-- No point is sent into the empty divisor. -/
 @[simp]
 theorem transversePoints_empty {α : Type*} (u : α → M) :

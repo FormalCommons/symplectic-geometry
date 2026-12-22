@@ -17,7 +17,8 @@ import SymplecticGeometry.Topology.ContinuousMap.Basic
 `TauCeti.localHomologyIsoOfIsOpenEmbeddingOfPreimage` is excision along an open embedding
 `j : M → N` as an isomorphism `Hₖ(M, M ∖ S) ≅ Hₖ(N, N ∖ T)`, for a closed set `T` in the image
 of `j` with `S = j ⁻¹' T`; Tau Ceti's `TauCeti.localHomologyIsoOfIsOpenEmbedding` is the case
-of a point.
+of a point, and the two agree when `S` is a point
+(`TauCeti.localHomologyIsoOfIsOpenEmbeddingOfPreimage_singleton`).
 
 Tau Ceti's `TauCeti.localHomologyIsoOfIsOpenEmbedding` identifies the local homology of `M` at
 `x` with that of `N` at `j x`, for an open embedding `j : M → N` into a `T₁` space. This file
@@ -115,6 +116,38 @@ lemma localHomologyIsoOfIsOpenEmbeddingOfPreimage_hom {j : M → N} (hj : IsOpen
     (localHomologyIsoOfIsOpenEmbeddingOfPreimage R hj h hT hTj k).hom =
       localHomologyMap R ⟨j, hj.continuous⟩ h.subset k :=
   (rfl)
+
+/-- **Excision at a point is the case `S = {x}` of excision along an open embedding.** For an
+open embedding `j : M → N` into a `T₁` space and a point `x` of `M` with `j ⁻¹' {j x} = {x}`,
+the isomorphism `Hₖ(M, M ∖ {x}) ≅ Hₖ(N, N ∖ {j x})` of
+`TauCeti.localHomologyIsoOfIsOpenEmbeddingOfPreimage` is that of
+`TauCeti.localHomologyIsoOfIsOpenEmbedding` at `x`. -/
+@[simp]
+theorem localHomologyIsoOfIsOpenEmbeddingOfPreimage_singleton [T1Space N] {j : M → N}
+    (hj : IsOpenEmbedding j) {x : M} (hS : j ⁻¹' {j x} = {x}) (hT : IsClosed ({j x} : Set N))
+    (hTj : {j x} ⊆ range j) (k : ℕ) :
+    localHomologyIsoOfIsOpenEmbeddingOfPreimage R hj hS hT hTj k =
+      localHomologyIsoOfIsOpenEmbedding R hj x k :=
+  Iso.ext ((localHomologyIsoOfIsOpenEmbeddingOfPreimage_hom R hj hS hT hTj k).trans
+    (localHomologyIsoOfIsOpenEmbedding_hom R hj x k).symm)
+
+/-- **Excision at a point, followed by a map of local homology.** Let `j : M → N` be an open
+embedding into a `T₁` space, `x = x'` points of `M` with `j ⁻¹' {j x'} = {x}`, and `p : M → P` a
+continuous map with `p ⁻¹' q ⊆ {x'}`. Then the inverse of the excision isomorphism
+`Hₖ(M, M ∖ {x}) ≅ Hₖ(N, N ∖ {j x'})` of `TauCeti.localHomologyIsoOfIsOpenEmbeddingOfPreimage`,
+followed by the map `Hₖ(M, M ∖ {x}) → Hₖ(P, P ∖ q)` induced by `p`, is the inverse of
+`TauCeti.localHomologyIsoOfIsOpenEmbedding` at `x'` followed by the map induced by `p`. This is
+`localHomologyIsoOfIsOpenEmbeddingOfPreimage_singleton` with the point of the preimage
+hypothesis and the point of the conclusion given as two equal points. -/
+theorem localHomologyIsoOfIsOpenEmbeddingOfPreimage_singleton_inv_comp {P : Type w}
+    [TopologicalSpace P] [T1Space N] {j : M → N} (hj : IsOpenEmbedding j) (p : C(M, P))
+    {x x' : M} (hxx : x = x') (hS : j ⁻¹' {j x'} = {x}) (hT : IsClosed ({j x'} : Set N))
+    (hTj : {j x'} ⊆ range j) {q : Set P} (hp' : p ⁻¹' q ⊆ {x'}) (k : ℕ) :
+    (localHomologyIsoOfIsOpenEmbeddingOfPreimage R hj hS hT hTj k).inv ≫
+        localHomologyMap R p (hxx ▸ hp') k =
+      (localHomologyIsoOfIsOpenEmbedding R hj x' k).inv ≫ localHomologyMap R p hp' k := by
+  subst hxx
+  rw [localHomologyIsoOfIsOpenEmbeddingOfPreimage_singleton]
 
 /-- **Excision at a point along an embedding onto a neighbourhood.** An embedding `g : M → N`
 into a `T₁` space whose image is a neighbourhood of `g x` induces an isomorphism
