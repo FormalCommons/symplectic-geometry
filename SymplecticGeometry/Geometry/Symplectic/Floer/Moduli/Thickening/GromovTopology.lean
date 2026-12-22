@@ -46,7 +46,8 @@ thickened trajectories in place of that of trajectories.
   `r'` extra marks, and `MarkedThickenedTrajectory.toMarkedPreTrajectory`, the marked
   pre-trajectory that they are.
 * `SymplecticGeometry.Floer.MarkedThickenedTrajectory.Iso`: their isomorphisms, the arrows of a
-  groupoid, with the isomorphism of marked domains `Iso.markedDomainIso`.
+  groupoid: the isomorphisms of thickened trajectories whose isomorphisms of pre-trajectories keep
+  the extra marks (`MarkedPreTrajectory.KeepsExtraMarks`).
 * `SymplecticGeometry.Floer.markedThickenedModuli`: their isomorphism classes, an abbreviation
   for `CategoryTheory.Groupoid.IsoClasses`.
 * `SymplecticGeometry.Floer.thickenedModuli.forgetMarks`: the map from these classes to the
@@ -166,45 +167,41 @@ instance : IsEmpty (MarkedThickenedTrajectory σ p q h 𝔰 A 0) :=
 
 /-! ### Isomorphisms -/
 
-/-- An arrow `f : x.toThickenedTrajectory ⟶ y.toThickenedTrajectory` of thickened trajectories
-**keeps the extra marks** when its isomorphism of domains carries the `i`-th extra mark of `x` to
-the `i`-th extra mark of `y`, for every `i`. It carries the marks `x⁻` and `x⁺` to themselves
-already. -/
-structure KeepsExtraMarks (x y : MarkedThickenedTrajectory σ p q h 𝔰 A r')
-    (f : x.toThickenedTrajectory ⟶ y.toThickenedTrajectory) : Prop where
-  /-- The isomorphism of domains carries each extra mark to the extra mark of the same label. -/
-  apply_marks_point_inr (i : Fin r') :
-    PreTrajectory.Iso.domainIso f.val.hom (x.marks.point (.inr i)) = y.marks.point (.inr i)
-
 /-- **The subgroupoid of the isomorphisms of marked thickened trajectories**: the subgroupoid of
 the groupoid of thickened trajectories, induced on marked thickened trajectories by
-`toThickenedTrajectory`, of the arrows that keep the extra marks (`KeepsExtraMarks`). It is wide
-(`isWide_isoSubgroupoid`). -/
+`toThickenedTrajectory`, of the arrows whose arrows of pre-trajectories keep the extra marks
+(`MarkedPreTrajectory.KeepsExtraMarks`). It is wide (`isWide_isoSubgroupoid`). -/
 def isoSubgroupoid : Subgroupoid
     (InducedCategory (ThickenedTrajectory σ p q h 𝔰 A) (toThickenedTrajectory (r' := r'))) where
-  arrows x y := {f | KeepsExtraMarks x y f.hom}
-  inv {_ _ f} hf := ⟨fun i ↦ by
-    rw [Groupoid.inv_eq_inv, InducedCategory.hom_inv, InducedWideGroupoid.val_hom_inv,
-      PreTrajectory.domainIso_inv, ← hf.apply_marks_point_inr, AuxiliaryIso.symm_apply_apply]⟩
-  mul {_ _ _ f} hf g hg := ⟨fun i ↦ by
-    rw [InducedCategory.comp_hom, InducedWideGroupoid.val_hom_comp, PreTrajectory.domainIso_comp,
-      AuxiliaryIso.trans_apply, hf.apply_marks_point_inr, hg.apply_marks_point_inr]⟩
+  arrows x y := {f | MarkedPreTrajectory.KeepsExtraMarks (toMarkedPreTrajectory x)
+    (toMarkedPreTrajectory y) f.hom.val.hom}
+  inv {_ _ f} hf := by
+    rw [Set.mem_ofPred_eq, Groupoid.inv_eq_inv, InducedCategory.hom_inv,
+      InducedWideGroupoid.val_hom_inv]
+    exact hf.inv
+  mul {_ _ _ f} hf g hg := by
+    rw [Set.mem_ofPred_eq, InducedCategory.comp_hom, InducedWideGroupoid.val_hom_comp]
+    exact hf.comp hg
 
-/-- An arrow of thickened trajectories lies in `isoSubgroupoid` when it keeps the extra marks. -/
+/-- An arrow of thickened trajectories lies in `isoSubgroupoid` when its arrow of
+pre-trajectories keeps the extra marks. -/
 @[simp]
 theorem mem_isoSubgroupoid_arrows_iff
     {x y : InducedCategory (ThickenedTrajectory σ p q h 𝔰 A) (toThickenedTrajectory (r' := r'))}
-    {f : x ⟶ y} : f ∈ isoSubgroupoid.arrows x y ↔ KeepsExtraMarks x y f.hom :=
+    {f : x ⟶ y} : f ∈ isoSubgroupoid.arrows x y ↔ MarkedPreTrajectory.KeepsExtraMarks
+      (toMarkedPreTrajectory x) (toMarkedPreTrajectory y) f.hom.val.hom :=
   Iff.rfl
 
 /-- The identities keep the extra marks, so `isoSubgroupoid` is wide. -/
 theorem isWide_isoSubgroupoid :
     (isoSubgroupoid (σ := σ) (p := p) (q := q) (h := h) (𝔰 := 𝔰) (A := A) (r' := r')).IsWide :=
-  ⟨fun _ ↦ mem_isoSubgroupoid_arrows_iff.2 ⟨fun _ ↦ by simp⟩⟩
+  ⟨fun x ↦ mem_isoSubgroupoid_arrows_iff.2 (by
+    rw [InducedCategory.id_hom, InducedWideGroupoid.val_hom_id]
+    exact .id (toMarkedPreTrajectory x))⟩
 
 /-- **An isomorphism of marked thickened trajectories** from `x` to `y`: an isomorphism of the
-underlying thickened trajectories that keeps the extra marks (`KeepsExtraMarks`), an element of
-`isoSubgroupoid.arrows x y`. -/
+underlying thickened trajectories whose isomorphism of pre-trajectories keeps the extra marks
+(`MarkedPreTrajectory.KeepsExtraMarks`), an element of `isoSubgroupoid.arrows x y`. -/
 abbrev Iso (x y : MarkedThickenedTrajectory σ p q h 𝔰 A r') : Type :=
   isoSubgroupoid.arrows x y
 
@@ -212,42 +209,20 @@ namespace Iso
 
 variable {x} {y : MarkedThickenedTrajectory σ p q h 𝔰 A r'}
 
-/-- An isomorphism of marked thickened trajectories carries the mark of each label to the mark of
-the same label. -/
-@[simp]
-theorem apply_marks_point (e : x.Iso y) (l : Fin 2 ⊕ Fin r') :
-    PreTrajectory.Iso.domainIso e.val.hom.val.hom (x.marks.point l) = y.marks.point l := by
-  rcases l with l | i
-  · rw [x.marks_point_inl, y.marks_point_inl]
-    exact TreeCurve.Iso.apply_point _ l
-  · exact (mem_isoSubgroupoid_arrows_iff.1 e.property).apply_marks_point_inr i
-
-/-- **The isomorphism of marked domains** of an isomorphism of marked thickened trajectories: the
-isomorphism of domains, which carries every mark of `x` to the mark of the same label of `y`. -/
-def markedDomainIso (e : x.Iso y) :
-    x.toMarkedPreTrajectory.markedDomain.Iso y.toMarkedPreTrajectory.markedDomain :=
-  TreeCurve.Iso.mk' (PreTrajectory.Iso.domainIso e.val.hom.val.hom).toIso fun l ↦ by
-    rw [AuxiliaryIso.coe_toIso]
-    exact e.apply_marks_point l
-
-/-- The isomorphism of marked domains has the isomorphism of nodal curves of the isomorphism of
-domains. -/
-@[simp]
-theorem toIso_markedDomainIso (e : x.Iso y) :
-    e.markedDomainIso.toIso = (PreTrajectory.Iso.domainIso e.val.hom.val.hom).toIso :=
-  TreeCurve.Iso.toIso_mk' ..
+/-- The isomorphism of pre-trajectories of an isomorphism of marked thickened trajectories keeps
+the extra marks; its isomorphism of marked domains is `e.keepsExtraMarks.markedDomainIso`
+(`MarkedPreTrajectory.KeepsExtraMarks.markedDomainIso`). -/
+theorem keepsExtraMarks (e : x.Iso y) :
+    MarkedPreTrajectory.KeepsExtraMarks x.toMarkedPreTrajectory y.toMarkedPreTrajectory
+      e.val.hom.val.hom :=
+  mem_isoSubgroupoid_arrows_iff.1 e.property
 
 /-- **Isomorphisms of marked thickened trajectories are unique.** There is at most one isomorphism
 between two marked thickened trajectories, since their isomorphisms of marked domains are
-isomorphisms of stable trees of spheres (`StableCurve.TreeCurve.Iso.subsingleton_of_isStable`). -/
+isomorphisms of stable trees of spheres (`MarkedPreTrajectory.hom_ext_of_keepsExtraMarks`). -/
 instance instSubsingleton : Subsingleton (x.Iso y) where
-  allEq e e' := by
-    have := TreeCurve.Iso.subsingleton_of_isStable (C' := y.toMarkedPreTrajectory.markedDomain)
-      x.isStable_markedDomain
-    have h := congrArg AuxiliaryIso.toIso (Subsingleton.elim e.markedDomainIso e'.markedDomainIso)
-    rw [toIso_markedDomainIso, toIso_markedDomainIso] at h
-    exact Subtype.ext (InducedCategory.hom_ext (InducedWideGroupoid.hom_ext
-      (PreTrajectory.hom_ext (AuxiliaryIso.toIso_injective h))))
+  allEq e e' := Subtype.ext (InducedCategory.hom_ext (InducedWideGroupoid.hom_ext
+    (MarkedPreTrajectory.hom_ext_of_keepsExtraMarks e.keepsExtraMarks e'.keepsExtraMarks)))
 
 end Iso
 

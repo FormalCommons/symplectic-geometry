@@ -59,6 +59,10 @@ isomorphism that intertwines their maps `w`
   compact `M`.
 * `SymplecticGeometry.Floer.MarkedPreTrajectory.domainIsoOfMarkedDomainIso`: an isomorphism of
   marked domains, with the extra marks forgotten, as an isomorphism of domains.
+* `SymplecticGeometry.Floer.MarkedPreTrajectory.KeepsExtraMarks`: an arrow of pre-trajectories
+  keeps the extra marks, and `KeepsExtraMarks.markedDomainIso`, its isomorphism of marked
+  domains. The isomorphisms of marked Floer trajectories and of marked thickened trajectories are
+  built on it.
 
 ## Main results
 
@@ -76,6 +80,9 @@ isomorphism that intertwines their maps `w`
 * `SymplecticGeometry.Floer.MarkedPreTrajectory.toCurve_gluedCurveHomeomorph_of_iso`: `toCurve`
   is compatible with isomorphisms of marked domains, from
   `StableCurve.TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph`.
+* `SymplecticGeometry.Floer.MarkedPreTrajectory.hom_ext_of_keepsExtraMarks`: there is at most one
+  arrow of pre-trajectories that keeps the extra marks, since a stable tree of spheres has no
+  automorphism but the identity (`StableCurve.TreeCurve.Iso.subsingleton_of_isStable`).
 * `SymplecticGeometry.Floer.MarkedPreTrajectory.exists_markedDomainIso_of_graph_eq`: for compact
   Hausdorff `M`, marked pre-trajectories with the same graph have isomorphic marked domains, by an
   isomorphism that intertwines their maps `w`.
@@ -472,6 +479,81 @@ theorem toIso_domainIsoOfMarkedDomainIso {y : MarkedPreTrajectory σ p q r}
 theorem coe_domainIsoOfMarkedDomainIso {y : MarkedPreTrajectory σ p q r}
     (f : x.markedDomain.Iso y.markedDomain) : ⇑(x.domainIsoOfMarkedDomainIso f) = ⇑f := by
   rw [← AuxiliaryIso.coe_toIso, toIso_domainIsoOfMarkedDomainIso, AuxiliaryIso.coe_toIso]
+
+/-! ### Arrows of pre-trajectories that keep the extra marks -/
+
+/-- An arrow `f : x.toPreTrajectory ⟶ y.toPreTrajectory` of pre-trajectories **keeps the extra
+marks** when its isomorphism of domains carries the `i`-th extra mark of `x` to the `i`-th extra
+mark of `y`, for every `i`. It carries the marks `x⁻` and `x⁺` to themselves already
+(`KeepsExtraMarks.apply_marking_point`). The isomorphisms of marked Floer trajectories and of
+marked thickened trajectories are the arrows whose arrows of pre-trajectories keep the extra
+marks. -/
+structure KeepsExtraMarks (x y : MarkedPreTrajectory σ p q r)
+    (f : x.toPreTrajectory ⟶ y.toPreTrajectory) : Prop where
+  /-- The isomorphism of domains carries each extra mark to the extra mark of the same label. -/
+  apply_marking_point_inr (i : Fin r) :
+    PreTrajectory.Iso.domainIso f (x.marking.point (.inr i)) = y.marking.point (.inr i)
+
+namespace KeepsExtraMarks
+
+variable {x} {y z : MarkedPreTrajectory σ p q r}
+
+variable (x) in
+/-- The identity keeps the extra marks. -/
+protected theorem id : KeepsExtraMarks x x (𝟙 x.toPreTrajectory) :=
+  ⟨fun _ ↦ by simp⟩
+
+/-- A composite of arrows that keep the extra marks keeps them. -/
+protected theorem comp {f : x.toPreTrajectory ⟶ y.toPreTrajectory}
+    {g : y.toPreTrajectory ⟶ z.toPreTrajectory} (hf : KeepsExtraMarks x y f)
+    (hg : KeepsExtraMarks y z g) : KeepsExtraMarks x z (f ≫ g) :=
+  ⟨fun i ↦ by
+    rw [PreTrajectory.domainIso_comp, AuxiliaryIso.trans_apply, hf.apply_marking_point_inr,
+      hg.apply_marking_point_inr]⟩
+
+/-- The inverse of an arrow that keeps the extra marks keeps them. -/
+protected theorem inv {f : x.toPreTrajectory ⟶ y.toPreTrajectory} (hf : KeepsExtraMarks x y f) :
+    KeepsExtraMarks y x (CategoryTheory.inv f) :=
+  ⟨fun i ↦ by
+    rw [PreTrajectory.domainIso_inv, ← hf.apply_marking_point_inr, AuxiliaryIso.symm_apply_apply]⟩
+
+variable {f : x.toPreTrajectory ⟶ y.toPreTrajectory}
+
+/-- An arrow that keeps the extra marks carries the mark of each label to the mark of the same
+label. -/
+theorem apply_marking_point (hf : KeepsExtraMarks x y f) (l : Fin 2 ⊕ Fin r) :
+    PreTrajectory.Iso.domainIso f (x.marking.point l) = y.marking.point l := by
+  rcases l with l | i
+  · rw [x.marking_point_inl, y.marking_point_inl]
+    exact TreeCurve.Iso.apply_point _ l
+  · exact hf.apply_marking_point_inr i
+
+/-- **The isomorphism of marked domains** of an arrow that keeps the extra marks: its isomorphism
+of domains, which carries every mark of `x` to the mark of the same label of `y`. -/
+def markedDomainIso (hf : KeepsExtraMarks x y f) : x.markedDomain.Iso y.markedDomain :=
+  TreeCurve.Iso.mk' (PreTrajectory.Iso.domainIso f).toIso fun l ↦ by
+    rw [AuxiliaryIso.coe_toIso]
+    exact hf.apply_marking_point l
+
+/-- The isomorphism of marked domains has the isomorphism of nodal curves of the isomorphism of
+domains. -/
+@[simp]
+theorem toIso_markedDomainIso (hf : KeepsExtraMarks x y f) :
+    hf.markedDomainIso.toIso = (PreTrajectory.Iso.domainIso f).toIso :=
+  TreeCurve.Iso.toIso_mk' ..
+
+end KeepsExtraMarks
+
+/-- **Arrows that keep the extra marks are unique.** Two arrows of pre-trajectories from `x` to
+`y` that keep the extra marks are equal, since their isomorphisms of marked domains are
+isomorphisms of stable trees of spheres (`StableCurve.TreeCurve.Iso.subsingleton_of_isStable`). -/
+theorem hom_ext_of_keepsExtraMarks {x y : MarkedPreTrajectory σ p q r}
+    {f g : x.toPreTrajectory ⟶ y.toPreTrajectory} (hf : KeepsExtraMarks x y f)
+    (hg : KeepsExtraMarks x y g) : f = g := by
+  have := TreeCurve.Iso.subsingleton_of_isStable (C' := y.markedDomain) x.isStable_markedDomain
+  have h := congrArg AuxiliaryIso.toIso (Subsingleton.elim hf.markedDomainIso hg.markedDomainIso)
+  rw [KeepsExtraMarks.toIso_markedDomainIso, KeepsExtraMarks.toIso_markedDomainIso] at h
+  exact PreTrajectory.hom_ext (AuxiliaryIso.toIso_injective h)
 
 /-- **`toCurve` is compatible with isomorphisms of marked domains.** For an isomorphism
 `f` from the marked domain of `x` to that of `y`, `toCurve` of `y` at the image of a point `w` of
