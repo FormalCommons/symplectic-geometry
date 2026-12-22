@@ -148,14 +148,6 @@ private theorem exists_pos_forall_exists_bubbleTreeSpheres_of_reading (σ : JHSi
     σ.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoint (b := φ ∘ p) he
       he_inj hw hhol hc hV hvint hm
   refine ⟨min δa δb, lt_min hδa hδb, fun χ hχ J₀ η hη hηδ z hz hzV hT ↦ ?_⟩
-  suffices hlev : ∃ L : SmoothTwoForm.BubbleTreeLevels ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e
-        (fun k y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (IsConvergentRoot z) (fun _ ↦ 0)
-        (fun _ ↦ 1) z (m z), L.IsBalanced η ∧
-      (m z = ∑ j, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v j) y) ∧
-      ∀ j, (∀ y y', L.v j y = L.v j y') → 2 ≤ (L.Z j).card by
-    obtain ⟨L, hL, hsum, hghost⟩ := hlev
-    obtain ⟨T, rfl⟩ := L.exists_bubbleTreeSpheres hsum
-    exact ⟨T, hL, hghost⟩
   -- The energy density of the limit is integrable near `z`, since `Z` is a null set, so its
   -- energy over the punctured balls about `z` tends to `0`.
   obtain ⟨ρ, hρ, hρV⟩ := Metric.isOpen_iff.1 hV z hzV

@@ -505,9 +505,8 @@ theorem exists_eq_of_mem_paramChains_succ (hΦ : D.ReadsFlow) {X Y W : Type*}
             ((fun q : ℝ × X × W ↦ Γ' q.1 q.2.1 q.2.2)
               (τ'' (Fin.last k).castSucc, m (Fin.init τ'', y), s)) :=
         mem_boxExits.2 ⟨w, hw, hseg, rfl⟩
-      rw [← hh₁.image_eq _ ⟨ht0, ht.2⟩ _ hq] at hmem
-      obtain ⟨v', hv', hv'eq⟩ := hmem
-      exact ⟨v', hv', by rw [hpsl, ← hv'eq]⟩
+      obtain ⟨v', hv', hv'eq⟩ := hh₁.exists_eq_of_mem_boxExits hq ⟨ht0, ht.2⟩ hmem
+      exact ⟨v', hv', by rw [hpsl, hv'eq]⟩
   -- The last piece of `P' (τ', ((y, s), v'))` runs along the same disc.
   obtain ⟨u', hu', hσ, hΓu', hentr'⟩ := hP'e τ'' hτ' y hy s hs v' hv'
   obtain ⟨-, -, hlast', -⟩ := D.mem_pieceChains_succ.1 (hP'mem τ'' hτ' (y, s) ⟨hy, hs⟩ v' hv').1
@@ -835,7 +834,9 @@ data that `SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGr
 
 Then there are `τ₁ ∈ (0, τ₀]`, `δ₁' ∈ (0, δ₁]` and `δ₂' ∈ (0, δ₂]` such that, for every entrance
 radius `ρ₂ ∈ (0, min δ₂' r']` of box `k + 1`, written `D'` for `D` with `ρ₀ (k + 1) = ρ₂`,
-`r (k + 1) = r'` and `T (k + 1) = T`, there are `τ₃ ∈ (0, τ₁]` and `ε' > 0` such that, whenever
+`r (k + 1) = r'` and `T (k + 1) = T`, there are `τ₃ ∈ (0, τ₁]` and `ε' > 0` such that, for
+`τ ∈ [0, τ₃]` and `p ∈ A`, every `v` with `‖v - z‖ ≤ ε'` is `ν τ p s u` for some `‖s‖ ≤ δ₁'` and
+`‖u‖ ≤ ρ₂`, and such that, whenever
 the box estimates of `BoxChainData.exists_continuousOn_mem_boxPieces_univ` hold at box `k + 1`
 of radius `r'` for a slope bound `S₁ ≥ L'`, there are `T₁ ≥ 0` and exit graphs `h₁` of box
 `k + 1` for the entrance radius `ρ₂` along the discs `Γ'`, over the compact set of members
@@ -917,6 +918,9 @@ theorem exists_continuousOn_mem_paramChains_succ_of_discs {k : ℕ} (hΦ : D.Rea
         ((P (τ, y, v)).2.2 (Fin.last k)).2 = (D.B k).read (h (m (τ, y)) (τ (Fin.last k)) v, v)) :
     ∃ τ₁ ∈ Ioc 0 τ₀, ∃ δ₁' ∈ Ioc 0 δ₁, ∃ δ₂' ∈ Ioc 0 δ₂, ∀ ρ₂ ∈ Ioc 0 (min δ₂' r'),
       ∃ τ₃ ∈ Ioc 0 τ₁, ∃ ε' > (0 : ℝ),
+      (∀ τ ∈ Icc 0 τ₃, ∀ p ∈ A, ∀ v ∈ closedBall z ε',
+        ∃ s ∈ closedBall (0 : W) δ₁',
+          ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂, ν τ p s u = v) ∧
       ∀ {S₁ : ℝ≥0}, L' ≤ S₁ → FlowBoxEstimates (D.Φ (k + 1)) r' S₁ →
       ∀ {κ ε : ℝ≥0} {L : (D.B (k + 1)).unstable ≃L[ℝ] (D.B (k + 1)).unstable},
         SlabBoxEstimates (D.Φ (k + 1) 1) r' κ ε L → κ < 1 →
@@ -997,6 +1001,9 @@ theorem exists_continuousOn_mem_paramChains_succ_of_discs {k : ℕ} (hΦ : D.Rea
   -- The exit coordinate `ν` covers the exits near `z` with `‖s‖ ≤ δ₁'` and `‖u‖ ≤ ρ₂`.
   obtain ⟨τ₃, hτ₃, ε', hε', hcov⟩ := hcover δ₁' hδ₁'.1 ρ₂ hρ₂.1
   refine ⟨min τ₁ τ₃, ⟨lt_min hτ₁.1 hτ₃.1, min_le_left _ _⟩, ε', hε',
+    fun τ hτ p hp v hv ↦ (hcov τ ⟨hτ.1, hτ.2.trans (min_le_right _ _)⟩ p hp v hv).imp
+      fun _ ⟨hs, u, hu, h⟩ ↦ ⟨closedBall_subset_closedBall (min_le_right _ _) hs, u,
+        closedBall_subset_closedBall (min_le_right _ _) hu, h⟩,
     fun {S₁} hLS hΦs {κ ε L} hΦ₁ hκ {μ} hμ hμS hS ↦ ?_⟩
   -- Box `k + 1` gets the entrance radius `ρ₂`, the radius `r'` and the time `T`, which the chains
   -- through `k + 1` boxes do not see.

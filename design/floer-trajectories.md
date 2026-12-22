@@ -275,10 +275,16 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
   torus API, `freeLoopTorusClassHom` and the lemmas of `ParameterTorus.lean`,
   takes `Q : Type`) and loops `x y : C(AddCircle (1 : ℝ), X)`. Tau Ceti's
   torus API reads loops on `Circle` and parametrizes the torus by
-  `UnitAddCircle`, which is `AddCircle (1 : ℝ)`; the lemmas that move a loop
-  or a loop of free loops between `AddCircle 1` and `Circle` through
-  `AddCircle.homeomorphCircle` stand together in one section at the top of
-  the file, and nothing else in the part restates them.
+  `UnitAddCircle`, which is `AddCircle (1 : ℝ)`; a loop moves between
+  `AddCircle 1` and `Circle` by Mathlib's `Homeomorph.arrowCongr` of
+  `AddCircle.homeomorphCircle one_ne_zero` and `Homeomorph.refl X`
+  (evaluated by `Homeomorph.arrowCongr_apply` and `Homeomorph.arrowCongr_symm`,
+  `Topology/CompactOpen.lean`), its path component by Tau Ceti's
+  `Homeomorph.zerothHomotopyCongr`, and a loop of free loops by composing
+  with that homeomorphism, whose swept torus
+  `TauCeti.freeLoopTorusMap_comp_arrowCongr_homeomorphCircle`
+  (`AlgebraicTopology/Homotopy/LoopSpace/ParameterTorus.lean`) evaluates;
+  nothing in the part restates them.
   - The chains. The circuit chain of a loop is the push-forward of
     `TauCeti.AddCircle.circuitSimplex`, with boundary zero by
     `TauCeti.AddCircle.singularChains_d_circuitSimplex`. The chain of a
@@ -292,8 +298,9 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
     transitivity is the additivity of homology. Classes live in
     `((singularChains ℤ).obj (TopCat.of X)).homology 2`, which is by
     definition the object `H₂(X; ℤ)` of `singularHomologyFunctor` that Tau
-    Ceti's torus classes use; the file states that identification once, as
-    a lemma, and uses it instead of unfolding. API: `mk`, `mk_eq_mk_iff`,
+    Ceti's torus classes use; Tau Ceti's
+    `TauCeti.singularHomologyFunctor_obj_obj` states that identification,
+    and the part uses it instead of unfolding. API: `mk`, `mk_eq_mk_iff`,
     `mk_eq_of_homotopicRel` (homotopies that are homotopic relative to the
     two ends have one class), `CylinderClass.refl`, `CylinderClass.trans`
     (the plan's concatenation, without notation, so that `+ᵥ` below is the
