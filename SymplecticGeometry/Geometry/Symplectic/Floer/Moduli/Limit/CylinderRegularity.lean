@@ -91,11 +91,11 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {φ : P → orderPolytope (Fin n)} {U C : Set P}
 
 /-- **`C¹` convergence off bubbling points on the shifted cylinders, with the limit equation and
-the masses.** Let `ω` be a nondegenerate two-form on a compact boundaryless manifold `M`, `σ` a
-family of Floer data over the `n`-simplex, and `e : M → F` an injective `C¹` map into a normed
-space. Let `φ` map a finite-dimensional normed space `P` to the simplex, `C²` on an open set `U`
-and onto the simplex from a compact set `C ⊆ U`. There is a threshold `δ > 0` with the following
-property.
+the masses.** Let `ω` be a two-form on a compact boundaryless manifold `M`, `σ` a family of
+Floer data over the `n`-simplex, which makes `ω` nondegenerate, and `e : M → F` an injective `C¹`
+map into a normed space. Let `φ` map a finite-dimensional normed space `P` to the simplex, `C²`
+on an open set `U` and onto the simplex from a compact set `C ⊆ U`. There is a threshold `δ > 0`
+with the following property.
 
 Let `u_ν : ℝ × ℝ → M` be smooth maps of period one in `t` that solve the Floer equation for the
 data `σ.cylinderJ φ (p_ν)`, `σ.cylinderKt φ (p_ν) dt` at parameters `p_ν ∈ C`, with integrable
@@ -116,7 +116,7 @@ complement of the translates `Z + (0, k)` of `Z`, along the subsequence
   converge to `m z` plus the energy of `v` over the punctured disc `B_ε(z) \ {z}`;
 * the energy of `v` over the strip and the masses together are at most `E₀`. -/
 theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinder_subseq_off_finset
-    (hω : ω.IsNondegenerate) (σ : JHSimplex ω n) (he : ContMDiff I 𝓘(ℝ, F) 1 e)
+    (σ : JHSimplex ω n) (he : ContMDiff I 𝓘(ℝ, F) 1 e)
     (he_inj : Injective e) (hU : IsOpen U) (hCU : C ⊆ U) (hC : IsCompact C)
     (hφ : ContDiffOn ℝ 2 (fun p ↦ (φ p : Fin n → ℝ)) U)
     (hφC : ∀ b : orderPolytope (Fin n), ∃ p ∈ C, φ p = b) :
@@ -163,8 +163,9 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinder_s
         (∫ y in univ ×ˢ Ico 0 1, ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ p₀) v y) +
           ∑ z ∈ Z, m z ≤ E₀ := by
   obtain ⟨δ, hδ, h0⟩ :=
-    exists_pos_forall_tendstoLocallyUniformlyOn_comp_cylinder_subseq_off_finset hω σ he he_inj hU
-      hCU hC hφ hφC
+    exists_pos_forall_tendstoLocallyUniformlyOn_comp_cylinder_subseq_off_finset σ he he_inj hU hCU
+      hC hφ hφC
+  have hω := σ.isNondegenerate
   refine ⟨δ, hδ, fun p u E₀ hpC hu hper hfl hint hE ↦ ?_⟩
   obtain ⟨ψ₁, p₀, Z, v, hψ₁, hp₀C, hp₀, hZ, hcard, hconc, hbd, hv, hvper, hconv, hpt⟩ :=
     h0 hpC (fun k ↦ (hu k).of_le (by norm_cast)) hper hfl hint hE
