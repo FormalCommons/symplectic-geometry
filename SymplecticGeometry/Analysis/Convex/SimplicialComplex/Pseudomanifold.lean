@@ -17,7 +17,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 import TauCeti.Analysis.Convex.SimplicialComplex.Carrier
 
 /-!
-# Top simplices of a subdivision around a codimension-one simplex
+# Cofacet counts in subdivisions of pure complexes
 
 Let `L` be a locally finite subdivision of a geometric simplicial complex `K` that is pure of
 dimension `k`, and let `τ` be a `(k - 1)`-simplex of `L`, a face with `k` vertices. This file
@@ -48,6 +48,8 @@ that receives the cofacets, and it receives two.
   convex hull of a face `s` of a complex lies in that of a face `t` of another, with as many
   vertices, a face of the second complex whose convex hull meets the open simplex of `s`
   contains `t`.
+* `Geometry.SimplicialComplex.eq_of_convexHull_subset_of_card_eq`: the convex hull of a face `s`
+  of a complex lies in that of at most one face of another complex with as many vertices.
 * `Geometry.SimplicialComplex.IsSubdivision.ncard_cofacets_eq_of_convexHull_subset`: the count
   when the convex hull of `τ` lies in that of a `(k - 1)`-simplex `ρ` of `K`.
 * `Geometry.SimplicialComplex.IsSubdivision.ncard_cofacets_eq_two`: the count otherwise.
@@ -106,11 +108,23 @@ theorem subset_of_mem_intrinsicInterior_of_convexHull_subset (hs : s ∈ L.faces
   rw [affineSpan_convexHull, affineSpan_convexHull]
   exact affineSpan_eq_of_convexHull_subset hs ht hst hconv
 
+/-- Let `s` be a face of `L` and `t`, `t'` faces of `K`, for geometric complexes `K` and `L`, all
+three with the same number of vertices. If the convex hull of `s` lies in those of `t` and `t'`,
+then `t = t'`. -/
+theorem eq_of_convexHull_subset_of_card_eq (hs : s ∈ L.faces) (ht : t ∈ K.faces)
+    (ht' : t' ∈ K.faces) (hst : s.card = t.card) (hst' : s.card = t'.card)
+    (hconv : convexHull ℝ (s : Set E) ⊆ convexHull ℝ (t : Set E))
+    (hconv' : convexHull ℝ (s : Set E) ⊆ convexHull ℝ (t' : Set E)) : t = t' := by
+  have hx := L.centroid_mem_intrinsicInterior_convexHull hs
+  exact Finset.eq_of_subset_of_card_le
+    (subset_of_mem_intrinsicInterior_of_convexHull_subset hs ht ht' hst hconv hx
+      (hconv' (intrinsicInterior_subset hx)))
+    (by rw [← hst, ← hst'])
+
 /-- **Cofacets of a subdivision over a codimension-one face.** Let `L` be a locally finite
 subdivision of a pure `k`-dimensional complex `K`, `τ` a face of `L` with `k` vertices, and `ρ` a
 face of `K` with `k` vertices whose convex hull contains that of `τ`. Then `τ` lies in as many
-`k`-simplices of `L` as `ρ` lies in `k`-simplices of `K`. Both sides are counted with
-`Set.ncard`, so the statement includes the case where `ρ` has infinitely many cofacets. -/
+`k`-simplices of `L` as `ρ` lies in `k`-simplices of `K`. -/
 theorem IsSubdivision.ncard_cofacets_eq_of_convexHull_subset (h : L.IsSubdivision K)
     (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hK : K.IsPure k)
     (hτ : τ ∈ L.faces) (hτk : τ.card = k) (hρ : ρ ∈ K.faces) (hρk : ρ.card = k)
@@ -134,15 +148,10 @@ theorem IsSubdivision.ncard_cofacets_eq_of_convexHull_subset (h : L.IsSubdivisio
     exact mem_cofacets.2 ⟨ht, htk.trans (mem_cofacets.1 hσ).2.1, hτt⟩
   · -- A cofacet lies in the convex hull of only one `k`-simplex of `K`.
     obtain ⟨ht, htk, -, htσ⟩ := hf σ hσ
-    have htσ' := (hf σ' hσ').2.2.2
-    replace hσ := mem_cofacets.1 hσ
-    replace hσ' := mem_cofacets.1 hσ'
-    rw [← he] at htσ'
-    exact Finset.eq_of_subset_of_card_le
-      (subset_of_mem_intrinsicInterior_of_convexHull_subset ht hσ.1 hσ'.1 htk htσ
-        (L.centroid_mem_intrinsicInterior_convexHull ht)
-        (htσ' (intrinsicInterior_subset (L.centroid_mem_intrinsicInterior_convexHull ht))))
-      (by rw [hσ.2.1, hσ'.2.1])
+    obtain ⟨-, htk', -, htσ'⟩ := hf σ' hσ'
+    rw [← he] at htk' htσ'
+    exact eq_of_convexHull_subset_of_card_eq ht (mem_cofacets.1 hσ).1 (mem_cofacets.1 hσ').1
+      htk htk' htσ htσ'
   · -- The `k`-simplex of `K` whose convex hull contains that of a cofacet contains `ρ`.
     obtain ⟨ht, htk, hτt⟩ := mem_cofacets.1 ht'
     obtain ⟨σ, hσ, hσk, htσ⟩ := h.exists_convexHull_subset_card_eq hK ht

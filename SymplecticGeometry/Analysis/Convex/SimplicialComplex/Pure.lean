@@ -239,9 +239,8 @@ theorem IsSubdivision.isPure (h : L.IsSubdivision K)
   -- Every face of `L` lies in a maximal one, since the numbers of vertices are bounded.
   obtain ⟨u, hsu, hu⟩ :=
     PreAbstractSimplicialComplex.exists_subset_maximal_of_card_le (fun _ => h.card_le hK) hs
-  obtain ⟨t, ht, hut⟩ := h.exists_convexHull_subset hu.prop
-  obtain ⟨t', ht', htt', hcard⟩ := hK.exists_coface ht
-  have hle := h.card_le_card_of_maximal hL hu ht' (hut.trans (convexHull_mono htt'))
+  obtain ⟨t', ht', hcard, hut'⟩ := h.exists_convexHull_subset_card_eq hK hu.prop
+  have hle := h.card_le_card_of_maximal hL hu ht' hut'
   exact ⟨u, hu.prop, hsu, le_antisymm (h.card_le hK hu.prop) (hcard ▸ hle)⟩
 
 /-- A locally finite subdivision of a nonempty pure `k`-dimensional complex has a face with
