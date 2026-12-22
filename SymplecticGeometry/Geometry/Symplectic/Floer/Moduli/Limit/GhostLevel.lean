@@ -201,10 +201,9 @@ places in the tree and the child at each bubbling point recorded, and with the s
 level; the energies of these spheres sum to `m` (`BubbleTreeSpheres.eq_sum_energy`), and the
 energy of the sphere of each level is the area of its map (`BubbleTreeSpheres.energy_sphere`).
 
-The threshold `δ₀` and the family `T` are those of
-`IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric`; the bound at
-the ghost levels is `BubbleTreeLevels.IsBalanced.two_le_card_of_forall_eq`, which needs `0 < η` and
-`0 < m`. -/
+When `0 < η` and `0 < m`, this strengthens the conclusion of
+`IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric` by the bound
+at the ghost levels. -/
 theorem IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
     (he_inj : Function.Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)}
@@ -231,6 +230,8 @@ theorem IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_par
     hω.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric he he_inj hC hD hF
   refine ⟨δ₀, hδ₀, fun J₀ p p₀ u Ω s ε w₀ η m c₀ g h hη₀ hη hm₀ hp hpC hΩ hΩD hc₀ hu hfl hint
     hr hg hconc hneck₀ ↦ ?_⟩
+  -- The family of the energy theorem; its balance gives the bound at the ghost levels
+  -- (`BubbleTreeLevels.IsBalanced.two_le_card_of_forall_eq`).
   obtain ⟨T, hTb⟩ := hT h hη hp hpC hΩ hΩD hc₀ hu hfl hint hr hg hconc hneck₀
   exact ⟨T, hTb, hTb.two_le_card_of_forall_eq hη₀ hm₀⟩
 
