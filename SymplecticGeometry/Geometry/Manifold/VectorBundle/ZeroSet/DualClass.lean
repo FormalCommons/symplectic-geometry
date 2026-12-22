@@ -195,7 +195,7 @@ theorem singularCohomologyMap_normalSlice_thomPairMapOfNeZero
   -- Read in the same way, the fibre inclusion after `ψ` is `L` followed by `ℓ⁻¹`.
   have hLi : (TopPair.ofSubsetMap (X := TopCat.of (univ : Set F')) (Y := TopCat.of F')
         (TopCat.ofHom (ContinuousMap.subtypeVal univ)) (B := {⟨0, mem_univ 0⟩}ᶜ)
-        (B' := {0}ᶜ) (fun _ hw h ↦ hw (Subtype.ext (Set.mem_singleton_iff.1 h))) ≫
+        (B' := {0}ᶜ) (ContinuousMap.mapsTo_subtypeVal_compl_singleton _ _) ≫
         m.complZeroPairIso.hom) ≫ ψ.complZeroPairIso.hom ≫
         fiberThomPairMap F' E' (ofTransverseSection hm hsm hs hE x) =
       TopPair.ofSubsetMap (X := TopCat.of (univ : Set F')) (Y := TopCat.of F')
@@ -207,7 +207,7 @@ theorem singularCohomologyMap_normalSlice_thomPairMapOfNeZero
           fiberThomPairMap F' E' (ofTransverseSection hm hsm hs hE x) := by
     have hL : TopPair.ofSubsetMap (X := TopCat.of (univ : Set F')) (Y := TopCat.of F')
         (TopCat.ofHom (ContinuousMap.subtypeVal univ)) (B := {⟨0, mem_univ 0⟩}ᶜ)
-        (B' := {0}ᶜ) (fun _ hw h ↦ hw (Subtype.ext (Set.mem_singleton_iff.1 h))) ≫
+        (B' := {0}ᶜ) (ContinuousMap.mapsTo_subtypeVal_compl_singleton _ _) ≫
           L.complZeroPairIso.hom =
         TopPair.ofSubsetMap (X := TopCat.of (univ : Set F')) (Y := TopCat.of F')
           (TopCat.ofHom ⟨fun w : (univ : Set F') ↦ (L : F' →L[ℝ] F') w,
