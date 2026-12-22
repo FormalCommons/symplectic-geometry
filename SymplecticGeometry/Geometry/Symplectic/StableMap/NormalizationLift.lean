@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreChart
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
@@ -49,6 +50,13 @@ it is complex linear for the fibre structure read in `σ` at `(b, ψ z)`
 (`CurveChart.isComplexLinear_mfderiv_snd_symm_normalizationLift`, from
 `NodalCurveFamily.isComplexLinear_snd_mfderiv_symm`), and the vertical differential of the lift is
 that of `σ` at `(b, ψ z)` after it (`CurveChart.coe_verticalDeriv_eq_verticalDerivInChart`).
+
+For an isomorphism `φ` from a marked curve to the fibre over `b`, the composite
+`z ↦ (σ.symm (normalizationLift c b (φ z))).2` is real differentiable at each `z` where
+`φ z` is such a point, with differential that of `ψ` after that of `φ`, by the chain rule
+(`CurveChart.mdifferentiableAt_snd_symm_normalizationLift_comp` and
+`CurveChart.mfderiv_snd_symm_normalizationLift_comp`), from the real differentiability of `φ`
+(`TauCeti.NodalGluing.AuxiliaryIso.mdifferentiableAt_real`).
 
 ## References
 
@@ -270,6 +278,43 @@ theorem coe_verticalDeriv_eq_verticalDerivInChart (hz : z ∉ flagPointSet (c.fi
   exact key _ hy _
 
 end FibreChart
+
+section AuxiliaryIso
+
+/-! ### The lift after an isomorphism of marked curves, read in a fibre chart
+
+For an isomorphism `φ` from a marked curve to the fibre over `b`, the fibre coordinate
+`z ↦ (σ.symm (normalizationLift c b (φ z))).2` reads the curve in `σ`. By the chain rule,
+where `φ z` is not a flag point and its lift lies in the target of `σ`, it is real
+differentiable at `z`, with differential that of the lift read in `σ` after that of `φ`. -/
+
+open scoped ContDiff
+
+variable {c} {σ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+    (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.B × ℂ) c.Y ∞}
+  {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace ℂ (X i)]
+  {d : FlagPairData ι Flag X} {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
+  {φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking} {z : Σ i, X i}
+
+/-- **The coordinate of a curve in a fibre chart is differentiable**: where `φ z` is not a flag
+point and its lift lies in the target of `σ`, the map
+`z ↦ (σ.symm (c.normalizationLift b (φ z))).2` is real differentiable at `z`. -/
+theorem mdifferentiableAt_snd_symm_normalizationLift_comp
+    (hz : φ z ∉ flagPointSet (c.fibre b).data) (hzσ : c.normalizationLift b (φ z) ∈ σ.target) :
+    MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b (φ z))).2) z :=
+  (mdifferentiableAt_snd_symm_normalizationLift hz hzσ).comp z (φ.mdifferentiableAt_real z)
+
+/-- The differential of the coordinate of a curve in a fibre chart is that of the lift of the
+normalization read in the chart, after the differential of `φ`. -/
+theorem mfderiv_snd_symm_normalizationLift_comp
+    (hz : φ z ∉ flagPointSet (c.fibre b).data) (hzσ : c.normalizationLift b (φ z) ∈ σ.target) :
+    mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b (φ z))).2) z =
+      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b z)).2) (φ z) ∘L
+        mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z :=
+  mfderiv_comp (g := fun z ↦ (σ.symm (c.normalizationLift b z)).2) z
+    (mdifferentiableAt_snd_symm_normalizationLift hz hzσ) (φ.mdifferentiableAt_real z)
+
+end AuxiliaryIso
 
 end CurveChart
 

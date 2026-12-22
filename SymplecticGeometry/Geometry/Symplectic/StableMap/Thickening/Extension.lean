@@ -120,8 +120,7 @@ theorem pullback_relativeFormOfChart_apply {m₀ : M}
       (mfderiv (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
         (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) σ.symm (c.normalizationLift b (φ z))
           (c.verticalDeriv b (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v))).2 :=
-    (mfderiv_comp_apply (g := fun z ↦ (σ.symm (c.normalizationLift b z)).2) z
-      (mdifferentiableAt_snd_symm_normalizationLift hz hzσ) (φ.mdifferentiableAt_real z) v).trans
+    (DFunLike.congr_fun (mfderiv_snd_symm_normalizationLift_comp hz hzσ) v).trans
       (LinearMap.congr_fun (mfderiv_snd_symm_normalizationLift hz hzσ) _)
   rw [pullback_apply, NodalCurveFamily.relativeFormOfChart_apply ⟨hzσ, hu⟩, key]
 
