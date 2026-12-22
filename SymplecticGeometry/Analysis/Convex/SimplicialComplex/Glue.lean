@@ -17,10 +17,8 @@ that they agree where they overlap: every simplex of `L i` whose closed simplex 
 a simplex of `L j`. Then the simplices of `L i` and `L j` meet properly
 (`Geometry.SimplicialComplex.IsSubdivision.space_inter_subset_space_inf`), so the `L i` glue, by
 Tau Ceti's `Geometry.SimplicialComplex.glue`, to a single complex. It subdivides the glued
-subcomplexes (`Geometry.SimplicialComplex.isSubdivision_glue`), its simplices whose closed
-simplices lie in `|L j|` are those of `L j`
-(`Geometry.SimplicialComplex.restrictConvexHull_space_glue`), and it is finite when the family is
-(`Geometry.SimplicialComplex.finite_faces_glue`). This merges subdivisions of finitely many
+subcomplexes (`Geometry.SimplicialComplex.isSubdivision_glue`), and it is finite when the family
+is (`Geometry.SimplicialComplex.finite_faces_glue`). This merges subdivisions of finitely many
 subcomplexes into one subdivision of their union, to which an extension theorem for a single
 subcomplex then applies.
 
@@ -35,8 +33,6 @@ it, and then the vertex form asks more than agreement on the overlap.
   subcomplexes that agree on their overlap meet in the space of their common subcomplex.
 * `Geometry.SimplicialComplex.isSubdivision_glue`: glued subdivisions subdivide the glued
   complexes.
-* `Geometry.SimplicialComplex.restrictConvexHull_space_glue`: gluing complexes that agree on their
-  overlaps keeps each of them as the set of simplices whose closed simplices lie in its space.
 * `Geometry.SimplicialComplex.finite_faces_glue`: gluing finitely many finite complexes gives a
   finite complex.
 
@@ -69,16 +65,6 @@ theorem isSubdivision_glue (hLA : ∀ i, (L i).IsSubdivision (A i)) :
   obtain ⟨i, ht⟩ := (mem_glue_faces hL).1 ht
   obtain ⟨u, hu, htu⟩ := (hLA i).exists_convexHull_subset ht
   exact ⟨u, le_glue hA i hu, htu⟩
-
-/-- If every simplex of `L i` whose closed simplex lies in `|L j|` is a simplex of `L j`, the
-simplices of the complex glued from the `L i` whose closed simplices lie in `|L j|` are those of
-`L j`. -/
-theorem restrictConvexHull_space_glue (hLL : ∀ i j, (L i).restrictConvexHull (L j).space ≤ L j)
-    (j : ι) : (glue L hL).restrictConvexHull (L j).space = L j := by
-  ext t
-  simp only [mem_restrictConvexHull_faces, mem_glue_faces]
-  exact ⟨fun ⟨⟨i, ht⟩, htL⟩ => hLL i j (mem_restrictConvexHull_faces.2 ⟨ht, htL⟩), fun ht =>
-    ⟨⟨j, ht⟩, convexHull_subset_space ht⟩⟩
 
 /-- The complex glued from finitely many complexes with finitely many simplices has finitely many
 simplices. -/

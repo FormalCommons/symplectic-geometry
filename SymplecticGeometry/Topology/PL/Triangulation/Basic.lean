@@ -1152,9 +1152,9 @@ theorem exists_isSubdivision_forall_restrictConvexHull_eq (r : s.Retriangulation
   obtain ⟨r', hr', hr'A⟩ := r.exists_isSubdivision_restrict_eq ((glue_le_iff hAA).2 hA)
     (isSubdivision_glue hAA hLL' hLA) (finite_faces_glue hLL' hL)
   refine ⟨r', hr', fun j => ?_⟩
-  rw [← restrictConvexHull_restrict_of_subset (space_mono (le_glue hAA j)), hr'A,
-    ← (hLA j).space_eq]
-  exact restrictConvexHull_space_glue hLL' (fun i k => (hLA k).space_eq ▸ hLL i k) j
+  have := Fintype.ofFinite s.ι
+  rw [← (hLA j).space_eq]
+  exact restrictConvexHull_space_of_le ((le_glue hLL' j).trans (hr'A ▸ restrict_le))
 
 /-- **Common refinement.** Two retriangulations of `s` have a common subdivision which is again
 a retriangulation of `s`. -/
