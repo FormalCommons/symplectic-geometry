@@ -8,13 +8,13 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
 import TauCeti.Analysis.Complex.EquivRealProd
 import TauCeti.MeasureTheory.Integral.EnergyConcentration
 import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
 import TauCeti.Topology.Algebra.Order.Field
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleLevelEnergy
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Energy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSphere
 
@@ -184,8 +184,7 @@ theorem IsBubbleLevel.eq_integral_add_sum_of_tendsto
     m = (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y) + ∑ z ∈ Z, m' z := by
   set L := (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y) + ∑ z ∈ Z, m' z
   set f := fun n ↦ ω.floerEnergyDensity (Ks n) (Kt n) (u n)
-  have hκ : ∀ᶠ n in atTop, 0 < ε n * ε' n := by
-    filter_upwards [hε, h.tendsto_scale self_mem_nhdsWithin] with n h₁ h₂ using mul_pos h₁ h₂
+  have hκ := h.eventually_mul_pos hε
   -- The squares of the level eventually lie in a concentration square, where the energy
   -- densities are integrable.
   obtain ⟨r₀, hr₀loc, hr₀ : 0 < r₀⟩ := (hloc.and self_mem_nhdsWithin).exists
@@ -246,22 +245,18 @@ theorem IsBubbleLevel.eq_integral_add_sum_of_tendsto
   · linarith [(key (η / 3) (by positivity)).1]
 
 /-- **No energy is lost on the necks of a bubble tree.** Let `P` be a property of the roots
-`(sₙ, εₙ, w₀)` of rescalings `w ↦ uₙ(sₙ + εₙ w)` at `w₀` such that, at every level
-`IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` whose root has `P`, the composed scales
-`κₙ = εₙ ε'ₙ` are eventually positive and the root `(cₙ, κₙ, z)` of the child at every `z ∈ Z`,
-with `cₙ = sₙ + εₙ s'ₙ`, has `P`. Let a bubble tree of mass `m` have a root with `P` and
-eventually positive scales `εₙ`, and suppose that:
-
-* at the root, the mass `m` concentrates at `w₀` (`hg`, `hconc`, `hloc₀`), and the neck between
-  the rescaling and every level at the root whose normalisation `a` has `m ≤ a + η` carries
-  vanishing energy, as in `IsBubbleLevel.eq_integral_add_sum_of_tendsto` (`hneck₀`);
-* at every level of the data whose root has `P`: `hloc`, at every `z ∈ Z` the energy densities
-  are eventually integrable and almost everywhere nonnegative on the balls of radius `κₙ r` about
-  `cₙ + κₙ z`, for small `r > 0`; `hneck`, the neck between the level and every child level at
-  `z ∈ Z`, of scales `ε''ₙ`, centres `s''ₙ` and normalisation `a''` with `m' z ≤ a'' + η`, the
-  annulus `R κₙ ε''ₙ ≤ |w - (cₙ + κₙ s''ₙ)| ≤ r κₙ` of `ℂ`, carries vanishing energy for large
-  `R` and then small `r > 0`; and `hdens`, off `Z`, the energy densities of the rescaled maps
-  `w ↦ uₙ(cₙ + κₙ w)` converge locally uniformly to the area density of the map `v` of the level.
+`(sₙ, εₙ, w₀)` of rescalings `w ↦ uₙ(sₙ + εₙ w)` at `w₀` with the level hypotheses `hP` of
+`IsNeckRootProperty`: the scales of a root with `P` are eventually positive, and at every level
+`IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` whose root has `P`, with composed scales
+`κₙ = εₙ ε'ₙ` and composed centres `cₙ = sₙ + εₙ s'ₙ`, the root `(cₙ, κₙ, z)` of the child at
+every `z ∈ Z` has `P`, the energy densities are eventually integrable and almost everywhere
+nonnegative on the balls of radius `κₙ r` about `cₙ + κₙ z` for small `r > 0`, the rescaled
+energy densities converge off `Z` to the area density of the map `v` of the level, and the neck
+between the level and every child level at `z ∈ Z` that keeps the mass `m' z` up to `η` carries
+vanishing energy (`IsNegligibleNeck`). Let a bubble tree of mass `m` have a root with `P`, at
+which the mass `m` concentrates at `w₀` (`hg`, `hconc`, `hloc₀`), and such that the neck between
+the rescaling and every level at the root that keeps the mass `m` up to `η` carries vanishing
+energy, as in `IsBubbleLevel.eq_integral_add_sum_of_tendsto` (`hneck₀`).
 
 Then there are finitely many levels of the data, indexed by a finite type `ι`, each with a root
 that has `P`, such that `m` is the sum of the areas of their maps. The family records
@@ -270,19 +265,19 @@ every other index `i` has a parent `j` such that `wᵢ i ∈ Zᵢ j` is a bubbli
 rescaling of `i` has the composed centres and scales of `j`.
 
 At a child tree, the concentration of the mass is the field `tendsto_setIntegral_ball` of the
-parent level (`IsBubbleLevel.tendsto_setIntegral_ball_sdiff`). The hypotheses `hchild`, `hloc` and
-`hdens` are those of `IsBubbleTree.isBubbleTreeNeck_of_imp`. None of the soft-rescaling hypotheses
-of Tau Ceti's neck theorem
+parent level (`IsBubbleLevel.tendsto_setIntegral_ball_sdiff`). The hypotheses of
+`IsBubbleRootProperty` that `hP` extends are those of `IsBubbleTree.isBubbleTreeNeck_of_imp`.
+None of the soft-rescaling hypotheses of Tau Ceti's neck theorem
 `IsNondegenerate.exists_pos_forall_eventually_setIntegral_annulus_lt_of_floer_nested` is taken
-directly: `hneck₀` and `hneck` are the vanishing of the neck energy in the form that
-`IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_parametric`
+directly: `hneck₀` and the field `neck` of `hP` are the vanishing of the neck energy in the form
+that `IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_parametric`
 derives from them. Like the bound `IsSmallNeck.annulus` that theorem uses, they are asked only
 of levels whose unit disc keeps the mass up to `η`, as every level of a bubble tree does (the
 field `unit` of `IsBubbleTree.intro`): for a level that misses a bubble of the tree, the neck
 contains that bubble, and its energy does not vanish. -/
 theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
-    (P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop)
-    (h : IsBubbleTree ω Ks Kt J₀ e η u s ε w₀ m) (hP : P s ε w₀) (hε : ∀ᶠ n in atTop, 0 < ε n)
+    {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} (hP : IsNeckRootProperty ω Ks Kt J₀ e η u P)
+    (h : IsBubbleTree ω Ks Kt J₀ e η u s ε w₀ m) (hPr : P s ε w₀)
     {g : ℝ → ℝ} (hg : Tendsto g (𝓝[>] 0) (𝓝 0))
     (hconc : ∀ᶠ r in 𝓝[>] 0, Tendsto (fun n ↦ ∫ y in ball (s n + ε n • w₀) (ε n * r),
       ω.floerEnergyDensity (Ks n) (Kt n) (u n) y) atTop (𝓝 (m + g r)))
@@ -290,48 +285,7 @@ theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
       IntegrableOn (ω.floerEnergyDensity (Ks n) (Kt n) (u n)) (ball (s n + ε n • w₀) (ε n * r)) ∧
       0 ≤ᵐ[volume.restrict (ball (s n + ε n • w₀) (ε n * r))]
         ω.floerEnergyDensity (Ks n) (Kt n) (u n))
-    (hneck₀ : ∀ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄ ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄
-      ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄, IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a →
-      m ≤ a + η → ∀ η' > 0, ∀ᶠ R in atTop, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
-        ∫ w in {w : ℂ | R * (ε n * ε' n) ≤ ‖w - equivRealProdCLM.symm (s n + ε n • s' n)‖ ∧
-            ‖w - equivRealProdCLM.symm (s n + ε n • s' n)‖ ≤ r * ε n},
-          ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η')
-    (hchild : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
-      ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
-      IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a → P s ε w₀ →
-      (∀ᶠ n in atTop, 0 < ε n * ε' n) ∧
-        ∀ z ∈ Z, P (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z)
-    (hloc : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
-      ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
-      IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a → P s ε w₀ →
-      ∀ z ∈ Z, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
-        IntegrableOn (ω.floerEnergyDensity (Ks n) (Kt n) (u n))
-          (ball (s n + ε n • s' n + (ε n * ε' n) • z) (ε n * ε' n * r)) ∧
-        0 ≤ᵐ[volume.restrict (ball (s n + ε n • s' n + (ε n * ε' n) • z) (ε n * ε' n * r))]
-          ω.floerEnergyDensity (Ks n) (Kt n) (u n))
-    (hneck : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
-      ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
-      IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a → P s ε w₀ →
-      ∀ z ∈ Z, ∀ ⦃ε'' : ℕ → ℝ⦄ ⦃s'' : ℕ → ℝ × ℝ⦄ ⦃Z'' : Finset (ℝ × ℝ)⦄ ⦃v'' : ℝ × ℝ → M⦄
-        ⦃q'' : M⦄ ⦃m'' : ℝ × ℝ → ℝ⦄ ⦃a'' : ℝ⦄,
-      IsBubbleLevel ω Ks Kt J₀ e u (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z ε'' s''
-        Z'' v'' q'' m'' a'' → m' z ≤ a'' + η →
-      ∀ η' > 0, ∀ᶠ R in atTop, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
-        ∫ w in {w : ℂ |
-            R * (ε n * ε' n * ε'' n) ≤
-              ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
-            ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
-              r * (ε n * ε' n)},
-          ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η')
-    (hdens : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
-      ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
-      IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a → P s ε w₀ →
-      TendstoLocallyUniformlyOn
-        (fun n ↦ ω.floerEnergyDensity
-          (fun w x ↦ (ε n * ε' n) * Ks n (s n + ε n • s' n + (ε n * ε' n) • w) x)
-          (fun w x ↦ (ε n * ε' n) * Kt n (s n + ε n • s' n + (ε n * ε' n) • w) x)
-          (fun w ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w)))
-        (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) atTop (↑Z)ᶜ) :
+    (hneck₀ : IsNegligibleNeck ω Ks Kt J₀ e η u s ε w₀ m) :
     ∃ (ι : Type) (_ : Fintype ι) (i₀ : ι) (sᵢ : ι → ℕ → ℝ × ℝ) (εᵢ : ι → ℕ → ℝ)
       (wᵢ : ι → ℝ × ℝ) (εᵢ' : ι → ℕ → ℝ) (sᵢ' : ι → ℕ → ℝ × ℝ) (Zᵢ : ι → Finset (ℝ × ℝ))
       (vᵢ : ι → ℝ × ℝ → M) (qᵢ : ι → M) (mᵢ' : ι → ℝ × ℝ → ℝ) (aᵢ : ι → ℝ),
@@ -344,14 +298,13 @@ theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
   induction h generalizing g with
   | @intro s ε w₀ m ε' s' Z v q m' a hlevel hunit _ _ ih =>
     -- The identity at the top level, whose unit disc keeps the mass up to `η`.
-    have hm := hlevel.eq_integral_add_sum_of_tendsto hε hg hconc hloc₀ (hneck₀ hlevel hunit.2)
-      (hdens hlevel hP)
-    obtain ⟨hκ, hPc⟩ := hchild hlevel hP
+    have hm := hlevel.eq_integral_add_sum_of_tendsto (hP.pos hPr) hg hconc hloc₀
+      (hneck₀.eventually_lt hlevel hunit.2) (hP.dens hlevel hPr)
     -- The identity at each child tree, with the concentration given by the level.
-    have hsub (z : Z) := ih z.val z.prop (hPc z.val z.prop) hκ
+    have hsub (z : Z) := ih z.val z.prop (hP.child hlevel hPr z.val z.prop)
       (tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero one_pos hlevel.integrable.integrableOn)
-      (hlevel.tendsto_setIntegral_ball_sdiff z.prop) (hloc hlevel hP z.val z.prop)
-      (fun _ _ _ _ _ _ _ hc ↦ hneck hlevel hP z.val z.prop hc)
+      (hlevel.tendsto_setIntegral_ball_sdiff z.prop) (hP.loc hlevel hPr z.val z.prop)
+      (hP.neck hlevel hPr z.val z.prop)
     choose ι _ I₀ S E W E' S' ZZ V Q M' A hlev hroot hpar hsum using hsub
     -- The levels of the tree: the top level, and those of the child trees.
     refine ⟨Option (Σ z : Z, ι z), inferInstance, none, fun i ↦ i.elim s fun j ↦ S j.fst j.snd,
@@ -361,7 +314,7 @@ theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
       fun i ↦ i.elim q fun j ↦ Q j.fst j.snd, fun i ↦ i.elim m' fun j ↦ M' j.fst j.snd,
       fun i ↦ i.elim a fun j ↦ A j.fst j.snd, ?_, ⟨rfl, rfl, rfl⟩, ?_, ?_⟩
     · rintro (_ | ⟨z, j⟩) <;> simp only [Option.elim_none, Option.elim_some]
-      · exact ⟨hlevel, hP⟩
+      · exact ⟨hlevel, hPr⟩
       · exact hlev z j
     · -- The parent of the top level of a child tree is the top level, and the parent of another
       -- level of a child tree is its parent in that child tree.
@@ -395,8 +348,8 @@ The statement takes the soft-rescaling hypotheses that
 `IsBubbleTree.exists_eq_sum_integral_of_tendsto` takes. -/
 theorem IsBubbleTree.exists_eq_sum_energy_of_tendsto [FiniteDimensional ℝ E] [I.Boundaryless]
     {η m : ℝ}
-    (P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop)
-    (h : IsBubbleTree ω Ks Kt J₀ e η u s ε w₀ m) (hP : P s ε w₀) (hε : ∀ᶠ n in atTop, 0 < ε n)
+    {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} (hP : IsNeckRootProperty ω Ks Kt J₀ e η u P)
+    (h : IsBubbleTree ω Ks Kt J₀ e η u s ε w₀ m) (hPr : P s ε w₀)
     {g : ℝ → ℝ} (hg : Tendsto g (𝓝[>] 0) (𝓝 0))
     (hconc : ∀ᶠ r in 𝓝[>] 0, Tendsto (fun n ↦ ∫ y in ball (s n + ε n • w₀) (ε n * r),
       ω.floerEnergyDensity (Ks n) (Kt n) (u n) y) atTop (𝓝 (m + g r)))
@@ -404,48 +357,7 @@ theorem IsBubbleTree.exists_eq_sum_energy_of_tendsto [FiniteDimensional ℝ E] [
       IntegrableOn (ω.floerEnergyDensity (Ks n) (Kt n) (u n)) (ball (s n + ε n • w₀) (ε n * r)) ∧
       0 ≤ᵐ[volume.restrict (ball (s n + ε n • w₀) (ε n * r))]
         ω.floerEnergyDensity (Ks n) (Kt n) (u n))
-    (hneck₀ : ∀ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄ ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄
-      ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄, IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a →
-      m ≤ a + η → ∀ η' > 0, ∀ᶠ R in atTop, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
-        ∫ w in {w : ℂ | R * (ε n * ε' n) ≤ ‖w - equivRealProdCLM.symm (s n + ε n • s' n)‖ ∧
-            ‖w - equivRealProdCLM.symm (s n + ε n • s' n)‖ ≤ r * ε n},
-          ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η')
-    (hchild : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
-      ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
-      IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a → P s ε w₀ →
-      (∀ᶠ n in atTop, 0 < ε n * ε' n) ∧
-        ∀ z ∈ Z, P (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z)
-    (hloc : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
-      ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
-      IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a → P s ε w₀ →
-      ∀ z ∈ Z, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
-        IntegrableOn (ω.floerEnergyDensity (Ks n) (Kt n) (u n))
-          (ball (s n + ε n • s' n + (ε n * ε' n) • z) (ε n * ε' n * r)) ∧
-        0 ≤ᵐ[volume.restrict (ball (s n + ε n • s' n + (ε n * ε' n) • z) (ε n * ε' n * r))]
-          ω.floerEnergyDensity (Ks n) (Kt n) (u n))
-    (hneck : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
-      ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
-      IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a → P s ε w₀ →
-      ∀ z ∈ Z, ∀ ⦃ε'' : ℕ → ℝ⦄ ⦃s'' : ℕ → ℝ × ℝ⦄ ⦃Z'' : Finset (ℝ × ℝ)⦄ ⦃v'' : ℝ × ℝ → M⦄
-        ⦃q'' : M⦄ ⦃m'' : ℝ × ℝ → ℝ⦄ ⦃a'' : ℝ⦄,
-      IsBubbleLevel ω Ks Kt J₀ e u (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z ε'' s''
-        Z'' v'' q'' m'' a'' → m' z ≤ a'' + η →
-      ∀ η' > 0, ∀ᶠ R in atTop, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
-        ∫ w in {w : ℂ |
-            R * (ε n * ε' n * ε'' n) ≤
-              ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
-            ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
-              r * (ε n * ε' n)},
-          ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η')
-    (hdens : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
-      ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
-      IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a → P s ε w₀ →
-      TendstoLocallyUniformlyOn
-        (fun n ↦ ω.floerEnergyDensity
-          (fun w x ↦ (ε n * ε' n) * Ks n (s n + ε n • s' n + (ε n * ε' n) • w) x)
-          (fun w x ↦ (ε n * ε' n) * Kt n (s n + ε n • s' n + (ε n * ε' n) • w) x)
-          (fun w ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w)))
-        (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) atTop (↑Z)ᶜ) :
+    (hneck₀ : IsNegligibleNeck ω Ks Kt J₀ e η u s ε w₀ m) :
     ∃ (ι : Type) (_ : Fintype ι) (i₀ : ι) (sᵢ : ι → ℕ → ℝ × ℝ) (εᵢ : ι → ℕ → ℝ)
       (wᵢ : ι → ℝ × ℝ) (εᵢ' : ι → ℕ → ℝ) (sᵢ' : ι → ℕ → ℝ × ℝ) (Zᵢ : ι → Finset (ℝ × ℝ))
       (vᵢ : ι → ℝ × ℝ → M) (qᵢ : ι → M) (mᵢ' : ι → ℝ × ℝ → ℝ) (aᵢ : ι → ℝ)
@@ -464,7 +376,7 @@ theorem IsBubbleTree.exists_eq_sum_energy_of_tendsto [FiniteDimensional ℝ E] [
             (finCongr ((finrank_real_of_complex ℂ).symm.trans
               Complex.finrank_real_complex))) (Vᵢ i) := by
   obtain ⟨ι, _, i₀, sᵢ, εᵢ, wᵢ, εᵢ', sᵢ', Zᵢ, vᵢ, qᵢ, mᵢ', aᵢ, hlev, hroot, hpar, hm⟩ :=
-    h.exists_eq_sum_integral_of_tendsto P hP hε hg hconc hloc₀ hneck₀ hchild hloc hneck hdens
+    h.exists_eq_sum_integral_of_tendsto hP hPr hg hconc hloc₀ hneck₀
   choose Vᵢ hVv hVq hV hVh hE using fun i ↦
     (hlev i).1.exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq
   refine ⟨ι, inferInstance, i₀, sᵢ, εᵢ, wᵢ, εᵢ', sᵢ', Zᵢ, vᵢ, qᵢ, mᵢ', aᵢ, Vᵢ, hlev, hroot,
@@ -496,8 +408,8 @@ eventually integrable on `Ω`. Let a bubble tree of rescalings `w ↦ uₙ(sₙ 
 mass `m` and with mass gap `η < δ₀`, have eventually positive root scales `εₙ → ε₀` and root
 centres with `sₙ + εₙ w₀ → c₀ ∈ Ω`. Suppose that at the root the mass `m` concentrates at `w₀`
 (`hg`, `hconc`, `hloc₀`) and the neck between the rescaling and every level at the root whose
-normalisation `a` has `m ≤ a + η` carries vanishing energy (`hneck₀`), as in
-`IsBubbleTree.exists_eq_sum_energy_of_tendsto`.
+normalisation `a` has `m ≤ a + η` carries vanishing energy (`hneck₀`, an `IsNegligibleNeck`), as
+in `IsBubbleTree.exists_eq_sum_energy_of_tendsto`.
 
 Then the conclusion of `IsBubbleTree.exists_eq_sum_energy_of_tendsto` holds for the property of
 the roots of `IsBubbleTree.isBubbleTreeNeck_of_tendsto`: eventually positive converging scales,
@@ -505,8 +417,8 @@ and centres whose point at the root tends to `c₀`. That is, there are finitely
 data, each with such a root and with its place in the tree recorded, whose spheres have energies
 `TauCeti.SmoothTwoForm.energy` summing to `m`.
 
-The hypotheses of `IsBubbleTree.exists_eq_sum_energy_of_tendsto` at the levels below the root are
-derived. Of the soft-rescaling hypotheses of Tau Ceti's neck theorem
+The level hypotheses `IsNeckRootProperty` of `IsBubbleTree.exists_eq_sum_energy_of_tendsto` are
+derived for that property. Of the soft-rescaling hypotheses of Tau Ceti's neck theorem
 `IsNondegenerate.exists_pos_forall_eventually_setIntegral_annulus_lt_of_floer_nested`, the
 statement takes none directly: at the root it takes the vanishing of the neck energy `hneck₀`;
 below the root that vanishing comes from
@@ -537,13 +449,7 @@ theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_p
           (ball (s n + ε n • w₀) (ε n * r)) ∧
         0 ≤ᵐ[volume.restrict (ball (s n + ε n • w₀) (ε n * r))]
           ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n)) →
-      (∀ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄ ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄
-        ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
-        IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u s ε w₀ ε' s' Z v q m' a →
-        m ≤ a + η → ∀ η' > 0, ∀ᶠ R in atTop, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
-          ∫ w in {w : ℂ | R * (ε n * ε' n) ≤ ‖w - equivRealProdCLM.symm (s n + ε n • s' n)‖ ∧
-              ‖w - equivRealProdCLM.symm (s n + ε n • s' n)‖ ≤ r * ε n},
-            ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (equivRealProdCLM w) < η') →
+      IsNegligibleNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m →
       ∃ (ι : Type) (_ : Fintype ι) (i₀ : ι) (sᵢ : ι → ℕ → ℝ × ℝ) (εᵢ : ι → ℕ → ℝ)
         (wᵢ : ι → ℝ × ℝ) (εᵢ' : ι → ℕ → ℝ) (sᵢ' : ι → ℕ → ℝ × ℝ) (Zᵢ : ι → Finset (ℝ × ℝ))
         (vᵢ : ι → ℝ × ℝ → M) (qᵢ : ι → M) (mᵢ' : ι → ℝ × ℝ → ℝ) (aᵢ : ι → ℝ)
@@ -594,13 +500,6 @@ theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_p
       (hκ : Tendsto κ atTop (𝓝 0)) (z : ℝ × ℝ) (r : ℝ) :=
     eventually_integrableOn_floerEnergyDensity_ball_add_smul_and_ae_nonneg
       (Ks := fun n ↦ Ks (p n)) (Kt := fun n ↦ Kt (p n)) hω hU hJt hfl hint hc hκ z r
-  have hchild : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
-      ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
-      IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u s ε w₀ ε' s' Z v q m' a →
-      P s ε w₀ → (∀ᶠ n in atTop, 0 < ε n * ε' n) ∧
-        ∀ z ∈ Z, P (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z :=
-    fun _ _ _ _ _ _ _ _ _ _ hl hP ↦
-      ⟨(hlev hl hP).1.eventually self_mem_nhdsWithin, fun z _ ↦ (hlev hl hP).2.2 z⟩
   have hloc : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
       ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
       IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u s ε w₀ ε' s' Z v q m' a →
@@ -637,14 +536,21 @@ theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_p
         (MDifferentiable.continuous he).continuousOn he_inj.injOn hU
         (hu.mono fun _ hn ↦ hn.mdifferentiableOn (by norm_num))
         (.of_forall fun _ ↦ mapsTo_univ _ _) (mapsTo_univ _ _)
-  refine h.exists_eq_sum_energy_of_tendsto P ⟨hε, ⟨ε₀, hε₀⟩, hsw⟩ hε hg hconc hloc₀ hneck₀ hchild
-    hloc (fun s ε w₀ ε' s' Z v q m' a hl hP z hz ε'' s'' Z'' v'' q'' m'' a'' hc hmη ↦ ?_) hdens
+  -- The level hypotheses for `P`, with the vanishing of the neck energy below the root.
+  refine h.exists_eq_sum_energy_of_tendsto (P := P)
+    { pos := fun _ _ _ hP ↦ hP.1
+      child := fun _ _ _ _ _ _ _ _ _ _ hl hP z _ ↦ (hlev hl hP).2.2 z
+      loc := hloc
+      dens := hdens
+      neck := fun s ε w₀ ε' s' Z v q m' a hl hP z hz ↦
+        ⟨fun ε'' s'' Z'' v'' q'' m'' a'' hc hmη ↦ ?_⟩ }
+    ⟨hε, ⟨ε₀, hε₀⟩, hsw⟩ hg hconc hloc₀ hneck₀
   -- The neck between a level and a child level whose unit disc keeps the mass up to `η`.
   obtain ⟨hκ, -, hPc⟩ := hlev hl hP
   -- The bounds `outer`, `annulus` and `inner` on the necks below the level at `z`.
   have hsn := hl.isSmallNeck_of_tendstoLocallyUniformlyOn hz (hκ.eventually self_mem_nhdsWithin) hη
     (hloc hl hP z hz) fun _ _ _ _ _ _ _ hc' ↦
-      ⟨(hchild hc' (hPc z)).1, hlocR hc' (hPc z), hdens hc' (hPc z)⟩
+      ⟨hc'.eventually_mul_pos (hPc z).1, hlocR hc' (hPc z), hdens hc' (hPc z)⟩
   -- The composed centres `σₙ = cₙ + κₙ s''ₙ` of the child tend to `c₀`, so the annuli about them
   -- of radii at most `2 ρ κₙ` eventually lie in `Ω`.
   have hAΩ : ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ n in atTop, ∀ w ∈ {w : ℂ |
