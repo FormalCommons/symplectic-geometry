@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformDa
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
-import TauCeti.Analysis.Complex.EquivRealProd
 import TauCeti.MeasureTheory.Integral.EnergyConcentration
 import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
 import TauCeti.Topology.Algebra.Order.Field
@@ -90,8 +89,7 @@ vanishing of the neck energy between a level and a child level is
 three bounds of `TauCeti.SmoothTwoForm.IsSmallNeck` from
 `TauCeti.SmoothTwoForm.IsBubbleLevel.isSmallNeck_of_tendstoLocallyUniformlyOn`. The annuli of the
 bound `annulus` eventually lie in the domain `Ω` of the maps since the composed centres tend to
-`c₀ ∈ Ω` and the composed scales tend to `0` (Tau Ceti's
-`TauCeti.eventually_forall_equivRealProdCLM_mem_closedBall`).
+`c₀ ∈ Ω` and the composed scales tend to `0` (`Complex.eventually_forall_norm_sub_le_mem`).
 
 ## References
 
@@ -473,7 +471,6 @@ theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_p
   refine ⟨δ₀, hδ₀, fun J₀ p p₀ u Ω s ε w₀ η m ε₀ c₀ g h hη hp hpC hΩ hΩD hc₀ hu hfl hint hε hε₀
     hsw hg hconc hneck₀ ↦ ?_⟩
   have hU : Ω ∈ 𝓝 c₀ := hΩ.mem_nhds hc₀
-  obtain ⟨r₀, hr₀, hr₀Ω⟩ := Metric.isOpen_iff.1 hΩ c₀ hc₀
   have hW : W ∈ 𝓝 (p₀, c₀) :=
     hF.isOpen.mem_nhds (hF.prod_subset ⟨hC.isClosed.mem_of_tendsto hp hpC, hΩD hc₀⟩)
   have hJt : ∀ᶠ n in atTop, ∀ y ∈ Ω, ∀ x, (hω.symplecticFormAt x).Tames (J (p n) y x) :=
@@ -560,12 +557,9 @@ theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_p
         ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
       ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
         2 * (ρ * (ε n * ε' n))}, equivRealProdCLM w ∈ Ω :=
-    .of_forall fun ρ ↦ (TauCeti.eventually_forall_equivRealProdCLM_mem_closedBall
-      (p := fun n ↦ equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n))
-      (by simpa only [ContinuousLinearEquiv.apply_symm_apply] using (hlev hc (hPc z)).2.1)
+    .of_forall fun ρ ↦ (Complex.eventually_forall_norm_sub_le_mem (hlev hc (hPc z)).2.1
       (by simpa using ((tendsto_nhds_of_tendsto_nhdsWithin hκ).const_mul ρ).const_mul 2)
-      (half_pos hr₀)).mono fun _ hn w hw ↦
-      hr₀Ω (closedBall_subset_ball (half_lt_self hr₀) (hn w hw.2))
+      hU).mono fun _ hn w hw ↦ hn w hw.2
   exact hneckF (Ω := fun _ ↦ Ω) hc (hκ.eventually self_mem_nhdsWithin) le_rfl hpC
     (.of_forall fun _ ↦ hΩ) (.of_forall fun _ ↦ hΩD) hu hfl (hsn.outer hc) hAΩ
     (hsn.annulus hc hmη) (hsn.inner hc)

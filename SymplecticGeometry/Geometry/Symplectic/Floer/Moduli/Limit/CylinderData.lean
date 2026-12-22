@@ -11,8 +11,6 @@ public import TauCeti.Geometry.Symplectic.Floer.Manifold
 import Mathlib.Algebra.Ring.Periodic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
-import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
-import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip
 
 /-!
 # The Floer data along the shifted cylinders of a trajectory
@@ -67,7 +65,7 @@ one family of parameters then carries the data of every cylinder of every trajec
   on `ℝ` times the simplex (`Floer.contDiffOn_simplexFlow`), so the data are the smooth extensions
   of `σ.J` and `σ.H` composed with a `Cᵏ` map into the simplex, as in
   `Floer.JHSimplex.exists_pos_forall_le_energy`. The structures then follow from
-  `TauCeti.Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn`, and the vector fields
+  `Floer.JHSimplex.contDiffOn_almostComplexInChartAt_J_comp`, and the vector fields
   from `TauCeti.SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_comp_of_contDiffOn`,
   applied to the extended Hamiltonians (`Floer.JHSimplex.contMDiffOn_extend_H`) through
   `contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn`, in the namespace
@@ -88,9 +86,6 @@ one family of parameters then carries the data of every cylinder of every trajec
   as the structure `TauCeti.SmoothTwoForm.IsNondegenerate.IsUniformFloerData` for the data `0`,
   `σ.cylinderKt φ` and `σ.cylinderJ φ` on `U × ℝ²`, over every window of parameters in `U` and
   of domain points, with one pair of constants for all windows.
-* `Floer.JHSimplex.integrableOn_univ_prod_Ioo_floerEnergyDensity_flowLineHamiltonian`: the
-  energy density of a map of period one in `t`, integrable over the strip `ℝ × [0, 1)`, is
-  integrable over `ℝ × (-1, 1)`, by Tau Ceti's `TauCeti.integrableOn_prod_Ico_sub_add_of_periodic`.
 * `Floer.Trajectory.continuous_floerEnergyDensity_cylinderKt_cylinderMap`: the energy densities of
   the shifted cylinders are continuous.
 * `Floer.Trajectory.exists_mem_cylinderKt_eq`: if `φ` sends a set `C` onto the simplex, every
@@ -219,18 +214,13 @@ theorem contDiffOn_almostComplexInChartAt_uncurry_cylinderJ (σ : JHSimplex ω n
     (hφ : ContDiffOn ℝ k (fun p ↦ (φ p : Fin n → ℝ)) U) (α : M) :
     ContDiffOn ℝ k (Floer.almostComplexInChartAt I α (uncurry (σ.cylinderJ φ)))
       ((U ×ˢ univ) ×ˢ (extChartAt I α).target) := by
-  obtain ⟨J', hJ'σ, hJ'⟩ := σ.exists_contDiffOn_J
-  have hg : ContDiffOn ℝ k (fun q : P × (ℝ × ℝ) ↦ simplexFlow n q.2.1 (φ q.1)) (U ×ˢ univ) :=
-    contDiffOn_simplexFlow_comp contDiff_snd.fst.contDiffOn
+  convert σ.contDiffOn_almostComplexInChartAt_J_comp
+    (g := fun q : P × (ℝ × ℝ) ↦
+      ⟨simplexFlow n q.2.1 (φ q.1), simplexFlow_mem_orderPolytope _ (φ q.1).property⟩)
+    (contDiffOn_simplexFlow_comp contDiff_snd.fst.contDiffOn
       (hφ.comp contDiff_fst.contDiffOn fun _ (hq : _ ∈ U ×ˢ univ) ↦ hq.1)
-      fun q _ ↦ (φ q.1).property
-  have hJ : uncurry (σ.cylinderJ (I := I) φ) =
-      fun q ↦ (J' (simplexFlow n q.2.1 (φ q.1))).almostComplexStructureAt :=
-    funext fun q ↦ by rw [uncurry_apply_pair, cylinderJ_apply, ← hJ'σ]
-  rw [hJ]
-  exact Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn
-    (J := fun y ↦ (J' y).almostComplexStructureAt) ((hJ' α).of_le (by exact_mod_cast le_top)) hg
-    (fun _ hq ↦ hq.1) fun q hq ↦ ⟨simplexFlow_mem_orderPolytope _ (φ q.1.1).property, hq.2⟩
+      fun q _ ↦ (φ q.1).property) α using 3 with q
+  rw [uncurry_apply_pair, cylinderJ_apply]
 
 /-- **Joint regularity of the Hamiltonian vector fields along the shifted cylinders.** If `φ` is
 `Cᵏ` on a set `U` of parameters, then the Hamiltonian vector fields of the Hamiltonians
@@ -364,21 +354,6 @@ theorem exists_isUniformFloerData_cylinderJ_cylinderKt [CompactSpace M] [NormedA
       norm_le_s _ _ _ _ x :=
         (ω.norm_mvfderiv_hamiltonianVectorField_zero_le_zero e x).trans hB₀
       norm_le_t p _ z _ := hB p z }⟩
-
-/-- **The energy density of a map of period one, on the strip of height two.** Let `v` be a map
-of period one in `t` whose energy density with the perturbation `σ.flowLineHamiltonian ℓ dt` is
-integrable over the strip `ℝ × [0, 1)`. Then that density is integrable over the strip
-`ℝ × (-1, 1)`, which is a neighbourhood of every point of `ℝ × [0, 1)`. -/
-theorem integrableOn_univ_prod_Ioo_floerEnergyDensity_flowLineHamiltonian (σ : JHSimplex ω n)
-    (ℓ : SimplexFlowLine n) {v : ℝ × ℝ → M} (hvper : ∀ s t, v (s, t + 1) = v (s, t))
-    (hvint : MeasureTheory.IntegrableOn
-      (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v) (univ ×ˢ Ico 0 1)) :
-    MeasureTheory.IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v)
-      (univ ×ˢ Ioo (-1) 1) := by
-  refine (integrableOn_prod_Ico_sub_add_of_periodic (μ := MeasureTheory.volume) (s := univ)
-    (a := 0) (ω.floerEnergyDensity_add_one_of_periodic (fun _ _ ↦ rfl)
-      (σ.flowLineHamiltonian_add_one ℓ) hvper) (by rwa [zero_add])).mono_set ?_
-  exact fun y hy ↦ ⟨mem_univ _, by simpa using Ioo_subset_Ico_self hy.2⟩
 
 end JHSimplex
 

@@ -107,9 +107,7 @@ theorem _root_.Flow.hasFDerivAt_extChartAt_comp_comp_symm_of_eq_zero {ϕ : Flow 
       hcont.preimage_mem_nhds (by rw [hzc, hfix]; exact extChartAt_source_mem_nhds c)
     filter_upwards [hsrc] with q hq
     simp only [ψ, Function.comp_apply, e.left_inv hq, ϕ.map_add]
-  have hψ0 : ψ 0 =ᶠ[𝓝 z] id := by
-    filter_upwards [hte] with q hq
-    simp [ψ, e.right_inv hq]
+  have hψ0 : ψ 0 =ᶠ[𝓝 z] id := ϕ.comp_zero_comp_symm_eventuallyEq_id_of_target_mem_nhds hte
   have hF00 : F 0 = ContinuousLinearMap.id ℝ E :=
     ϕ.fderiv_comp_zero_comp_symm_of_target_mem_nhds hte
   -- The variational equation at the initial time: `F' 0 = A`.

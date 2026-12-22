@@ -432,14 +432,14 @@ factor: `L` acts on `H_b(F, F ∖ {0}; k)` by the sign of its determinant
 theorem localHomologyMap_prodMap_comp_orientationLineCross {Y' : Type w} [TopologicalSpace Y']
     (L : F ≃L[ℝ] F) (g : C(Y, Y')) {y : Y} {y' : Y'} (hg : g ⁻¹' {y'} ⊆ {y}) (a : ℕ) :
     (localHomologyMap (ModuleCat.of k k) ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap g)
-        (Set.preimage_prodMap_singleton_subset (x := (0 : F))
-          (fun _ hv ↦ L.injective (hv.trans (map_zero L).symm)) hg)
+        (Set.preimage_prodMap_singleton_subset
+          (L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)) hg)
         (finrank ℝ F + a)).hom ∘ₗ orientationLineCross k F y a =
       (SignType.sign (L : F →L[ℝ] F).det : ℤ) •
         (orientationLineCross k F y' a ∘ₗ
           (localHomologyMap (ModuleCat.of k k) g hg a).hom.lTensor _) := by
-  have hL0 : ContinuousMap.ofClass (L : F →L[ℝ] F) ⁻¹' {0} ⊆ {0} := fun v hv ↦
-    L.injective ((mem_singleton_iff.1 hv).trans (map_zero L).symm)
+  have hL0 : ContinuousMap.ofClass (L : F →L[ℝ] F) ⁻¹' {0} ⊆ {0} :=
+    L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)
   have h0 := localHomologyMap_continuousLinearMap_eq_sign_det_smul (ModuleCat.of k k)
     (L : F →L[ℝ] F) hL0 (finrank ℝ F)
   have nat := localHomologyMap_tensorHom_localHomologyMap_localHomologyLinearCross k

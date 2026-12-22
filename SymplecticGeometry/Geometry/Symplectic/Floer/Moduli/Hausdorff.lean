@@ -509,7 +509,7 @@ def restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q := q) e) : marked
 theorem restrictMarks_mk {x : MarkedTrajectory σ p q r} (hc : mk x ∈ restrictMarksSet e) :
     restrictMarks ⟨mk x, hc⟩ = mk (x.restrictMarks e (mk_mem_restrictMarksSet_iff.1 hc)) := by
   obtain ⟨f⟩ := mk_eq_mk_iff.1 hc.choose_spec.1
-  exact mk_eq_mk_of_iso (MarkedTrajectory.Iso.restrictMarks f _ _)
+  exact mk_eq_mk_of_hom (MarkedTrajectory.Iso.restrictMarks f _ _)
 
 /-- **Keeping some extra marks commutes with forgetting all of them.** -/
 @[simp]
@@ -686,7 +686,7 @@ theorem exists_restrictMarks_eq_and_nonempty_iso (x : MarkedTrajectory σ p q r)
   -- an extra mark of `x` or an extra mark of `x'` carried over by the isomorphism of domains `F`;
   -- an extra mark of `x` and one of `x'` may sit at the same point, so `k` can be less than
   -- `r + s`.
-  set F := PreTrajectory.Iso.domainIso f
+  set F := PreTrajectory.Iso.domainIso f.hom
   have hP (l : Fin 2) :
       x.marking.point (.inl l) = (x'.marking.map F.toIso).point (.inl l) := by
     rw [Marking.point_map, AuxiliaryIso.coe_toIso, x'.marking_point_inl, x.marking_point_inl]
@@ -740,7 +740,7 @@ theorem exists_restrictMarks_eq_and_eq (c : markedModuli σ p q r) (c' : markedM
   refine ⟨k, e, e', mk z, mk_mem_restrictMarksSet hz, mk_mem_restrictMarksSet hz', ?_, ?_, he⟩
   · rw [restrictMarks_mk, hzx]
   · rw [restrictMarks_mk]
-    exact (mk_eq_mk_of_iso g).symm
+    exact (mk_eq_mk_of_hom g).symm
 
 end markedModuli
 
