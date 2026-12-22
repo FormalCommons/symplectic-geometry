@@ -23,10 +23,11 @@ Every point of `moduliSet L` is a limit of cross ratios of configurations that p
 `t` at `0`, `1`, `∞` (`exists_tendsto_crossRatios_of_mem_moduliSet`): take any sequence whose
 cross ratios tend to `w`, and move each configuration by a Möbius map. Along any such family,
 the points of the configurations tend to the normalized coordinates of `w`
-(`tendsto_of_tendsto_crossRatios`), and their cross ratios tend to the values of `w`, label by
-label and quadruple by quadruple (`exists_tendsto_normalizedCoords_of_mem_moduliSet`), the form
-in which the proofs below use them. When the normalized coordinates are distinct, they form a
-configuration whose cross ratios are `w` (`eq_crossRatios_normalizedCoords`).
+(`tendsto_of_tendsto_crossRatios`). Both limits, stated label by label for the points and
+quadruple by quadruple for the cross ratios, are the form that the proofs below use
+(`exists_tendsto_normalizedCoords_of_mem_moduliSet`). When the normalized coordinates are
+distinct, they form a configuration whose cross ratios are `w`
+(`eq_crossRatios_normalizedCoords`).
 
 Two identities of cross ratios of configurations pass to all of `moduliSet L` along such
 sequences, where both sides are continuous at the limit. If the coordinates of a second triple
