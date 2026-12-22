@@ -126,6 +126,7 @@ theorem contMDiff_markTermIn_tangentBundle (d : Fin α.val.r → ℂ) (e : α.va
   have h3 := (Jfam x.p).contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL
     (Z := Σ i, x.curve.X i) (x := (v₀, q₀)) (zf := zf) (qf := Prod.snd) (q₀ := q₀)
     (L := L) (hzf _).continuousAt contMDiffAt_snd (mem_chart_source H q₀) hL
+  simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_ofComplexManifold_sigma] at h3
   -- The coordinate of the tangent vector in `Tz`.
   have hv := ((contMDiffAt_totalSpace_iff (IM := 𝓘(ℝ, ℂ).tangent.prod I) (IB := 𝓘(ℝ, ℂ))
     (F := ℂ) (E := TangentSpace 𝓘(ℝ, ℂ))).1
@@ -138,11 +139,7 @@ theorem contMDiff_markTermIn_tangentBundle (d : Fin α.val.r → ℂ) (e : α.va
   have hv' (v : TangentSpace 𝓘(ℝ, ℂ) (zf p)) : Tz.symmL ℝ (zf p) ((Tz ⟨zf p, v⟩).2) = v := by
     rw [← Tz.continuousLinearMapAt_apply_of_mem (R := ℝ) hz, Tz.symmL_continuousLinearMapAt hz]
   rw [← T.continuousLinearMapAt_apply_of_mem (R := ℝ) hq, markTermIn_apply]
-  -- The complex structures of the curve at `zf p` and of its component at `p.1.proj` are both
-  -- multiplication by `i`.
-  simp only [Function.comp_apply, ContinuousLinearMap.comp_apply,
-    SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
-    SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold]
+  simp only [Function.comp_apply, ContinuousLinearMap.comp_apply]
   -- The tangent spaces at `p.1.proj` and at `zf p` are both `ℂ`, but only by definition.
   exact congrArg (T.continuousLinearMapAt ℝ p.2)
     (congrArg (LinearMap.toContinuousLinearMap _) (hv' p.1.snd).symm)

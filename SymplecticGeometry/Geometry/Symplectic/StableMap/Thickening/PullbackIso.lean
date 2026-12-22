@@ -294,17 +294,10 @@ theorem contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_pullback_is
               ℂ →ₗ[ℝ] TangentSpace I p.2.2) ∘L
           (trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀).symmL ℝ p.2.1)
       (y₀, z₀, q₁) := by
-  refine (J.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL
-    (Z := Σ i, (c.fibre b).X i) (continuousAt_snd.fst (x := (y₀, z₀, q₁))) contMDiffAt_snd.snd hq₁
+  simp_rw [← SmoothAlmostComplexStructure.almostComplexStructureAt_ofComplexManifold_sigma]
+  exact J.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL
+    (continuousAt_snd.fst (x := (y₀, z₀, q₁))) contMDiffAt_snd.snd hq₁
     (c.contMDiffAt_continuousLinearMapAt_comp_pullback_iso_comp hη w hz y₀ hq₁)
-    ).congr_of_eventuallyEq (.of_forall fun p ↦ ?_)
-  -- The complex structures of the curve at `p.2.1` and of its component at `p.2.1.2` are both
-  -- multiplication by `i`.
-  simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
-    SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold]
-  -- The two sides now differ only in implicit types, the tangent spaces at `p.2.1.2` and at
-  -- `p.2.1`, which are both `ℂ` by definition.
-  rfl
 
 /-- **The pullback along an unfolding is smooth in the marks.** For every point `z` of the
 normalization of the curve over `b` and every `q : M`, the pullback of `η` at

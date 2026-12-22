@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 public import TauCeti.Topology.Algebra.Module.ComplexSmulI
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
+public import TauCeti.Geometry.Manifold.Instances.Sigma
 
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import TauCeti.LinearAlgebra.Complex.Module
@@ -47,11 +48,13 @@ family are `Cⁿ`. In the namespace `SmoothAlmostComplexStructure`, this is
 that `f` maps into that base set and at a point follow from it
 (`contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_comp`,
 `contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp`). When the source is the
-tangent space of a complex manifold at a moving point, read through the trivialization of its
-tangent bundle at a fixed point `z₀`, the change of source coordinates near `z₀` is complex
-linear, so it commutes with taking the antilinear part for the complex structure of the manifold,
-and the same conclusion holds for that part
-(`contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL`).
+tangent space of a complex manifold at a moving point `zf p`, read through the trivialization of
+its tangent bundle at `zf x`, the change of source coordinates near `zf x` is complex linear, so it
+commutes with taking the antilinear part for the complex structure of the manifold, and the same
+conclusion holds for that part
+(`contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL`). On a disjoint union
+of complex manifolds, the complex structure at a point is that of its component at that point
+(`almostComplexStructureAt_ofComplexManifold_sigma`), so this also reads on the components.
 
 ## References
 
@@ -191,6 +194,16 @@ theorem contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart {V : Type*}
       (fun y ↦ e.continuousLinearMapAt ℝ y ∘L LinearMap.toContinuousLinearMap
         (complexAntilinearPart j (J.almostComplexStructureAt y).toLinearMap (L y))) s :=
   J.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_comp j contMDiffOn_id e hs hL
+
+open scoped TauCeti.ComplexManifold in
+/-- On a disjoint union of complex manifolds, the complex structure at a point `z` is that of the
+component of `z` at `z.2`: both are multiplication by `i` on `G`. -/
+theorem almostComplexStructureAt_ofComplexManifold_sigma [FiniteDimensional ℂ G] {ι : Type*}
+    {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace G (X i)]
+    [∀ i, IsManifold 𝓘(ℂ, G) ∞ (X i)] (z : Σ i, X i) :
+    ((ofComplexManifold G (Σ i, X i)).almostComplexStructureAt z).toLinearMap =
+      ((ofComplexManifold G (X z.1)).almostComplexStructureAt z.2).toLinearMap := by
+  simp only [almostComplexStructureAt_toLinearMap, toEndomorphism_ofComplexManifold]
 
 open scoped TauCeti.ComplexManifold in
 /-- **The antilinear part commutes with a holomorphic change of source coordinates.** Let `zf`

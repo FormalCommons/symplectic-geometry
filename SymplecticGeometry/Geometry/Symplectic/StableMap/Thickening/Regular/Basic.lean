@@ -466,17 +466,11 @@ theorem contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_pullbackIso
             ((α.pullbackIsoDeriv e w p.1 p.2 v : ℂ →ₗ[ℝ] F) : ℂ →ₗ[ℝ] TangentSpace I p.2)) ∘L
           (trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀).symmL ℝ p.1)
       (z₀, q₁) := by
-  refine (J.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL
-    (Z := Σ i, (α.chart.fibre b).X i) (continuousAt_fst (p := (z₀, q₁))) contMDiffAt_snd hq₁
+  simp_rw [← SmoothAlmostComplexStructure.almostComplexStructureAt_ofComplexManifold_sigma]
+  exact J.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL
+    (continuousAt_fst (p := (z₀, q₁))) contMDiffAt_snd hq₁
     ((α.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp e w z₀ hq₁).clm_apply
-      (contMDiffAt_const (c := v)))).congr_of_eventuallyEq (.of_forall fun p ↦ ?_)
-  -- The complex structures of the curve at `p.1` and of its component at `p.1.2` are both
-  -- multiplication by `i`.
-  simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
-    SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold]
-  -- The two sides now differ only in implicit types, the tangent spaces at `p.1.2` and at `p.1`,
-  -- which are both `ℂ` by definition.
-  rfl
+      (contMDiffAt_const (c := v)))
 
 end Unfolding
 
