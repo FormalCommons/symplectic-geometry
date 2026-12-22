@@ -121,14 +121,11 @@ theorem IsBubbleLevel.two_le_card_of_forall_eq
 /-- **The ghost levels of a bubble tree are stable.** Under the hypotheses of
 `IsBubbleTree.exists_eq_sum_integral_of_tendsto`, for a bubble tree of mass `m > 0` with mass gap
 `η > 0`, the conclusion of that theorem holds together with a bound at the ghost levels. That is,
-there are finitely many levels of the data, indexed by a finite type `ι`, each with a root that has
-`P` and a mass `mᵢ i`, such that:
+there is a `BubbleTreeLevels` `L` for `P`, the root `(s, ε, w₀)` and the mass `m`, finitely many
+levels of the data, each with its mass and its place in the tree, such that:
 
-* the index `i₀` is a level at the root `(s, ε, w₀)` of mass `m`, and every other index `i` has a
-  parent `j` such that `wᵢ i ∈ Zᵢ j` is a bubbling point of `j`, the rescaling of `i` has the
-  composed centres and scales of `j`, and the mass of `i` is the mass `mᵢ' j (wᵢ i)` of that
-  bubbling point;
-* every bubbling point `z ∈ Zᵢ j` of a listed level has such a child `i ≠ i₀` with `wᵢ i = z`;
+* every bubbling point `z ∈ L.Z j` of a listed level has a child `i ≠ L.root` with `L.w i = z`,
+  with the composed centres and scales of `j` and the mass `L.m' j z`;
 * the masses of the bubbling points of each level lie between `η` and its mass minus `η`;
 * the mass of each level is the area of its map plus the masses of its bubbling points, and `m`
   is the sum of the areas of the maps of all of them;
@@ -145,34 +142,26 @@ theorem IsBubbleTree.exists_two_le_card_of_tendsto {η m : ℝ}
       0 ≤ᵐ[volume.restrict (ball (s n + ε n • w₀) (ε n * r))]
         ω.floerEnergyDensity (Ks n) (Kt n) (u n))
     (hneck₀ : IsNegligibleNeck ω Ks Kt J₀ e η u s ε w₀ m) :
-    ∃ (ι : Type) (_ : Fintype ι) (i₀ : ι) (sᵢ : ι → ℕ → ℝ × ℝ) (εᵢ : ι → ℕ → ℝ)
-      (wᵢ : ι → ℝ × ℝ) (εᵢ' : ι → ℕ → ℝ) (sᵢ' : ι → ℕ → ℝ × ℝ) (Zᵢ : ι → Finset (ℝ × ℝ))
-      (vᵢ : ι → ℝ × ℝ → M) (qᵢ : ι → M) (mᵢ' : ι → ℝ × ℝ → ℝ) (aᵢ : ι → ℝ) (mᵢ : ι → ℝ),
-      (∀ i, IsBubbleLevel ω Ks Kt J₀ e u (sᵢ i) (εᵢ i) (wᵢ i) (εᵢ' i) (sᵢ' i) (Zᵢ i) (vᵢ i)
-          (qᵢ i) (mᵢ' i) (aᵢ i) ∧ P (sᵢ i) (εᵢ i) (wᵢ i)) ∧
-      (sᵢ i₀ = s ∧ εᵢ i₀ = ε ∧ wᵢ i₀ = w₀ ∧ mᵢ i₀ = m) ∧
-      (∀ i ≠ i₀, ∃ j, wᵢ i ∈ Zᵢ j ∧ sᵢ i = (fun n ↦ sᵢ j n + εᵢ j n • sᵢ' j n) ∧
-        εᵢ i = (fun n ↦ εᵢ j n * εᵢ' j n) ∧ mᵢ i = mᵢ' j (wᵢ i)) ∧
-      (∀ j, ∀ z ∈ Zᵢ j, ∃ i ≠ i₀, wᵢ i = z ∧ sᵢ i = (fun n ↦ sᵢ j n + εᵢ j n • sᵢ' j n) ∧
-        εᵢ i = (fun n ↦ εᵢ j n * εᵢ' j n) ∧ mᵢ i = mᵢ' j z) ∧
-      (∀ i, ∀ z ∈ Zᵢ i, η ≤ mᵢ' i z ∧ mᵢ' i z + η ≤ mᵢ i) ∧
-      (∀ i, mᵢ i =
-        (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (vᵢ i) y) + ∑ z ∈ Zᵢ i, mᵢ' i z) ∧
-      (m = ∑ i, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (vᵢ i) y) ∧
-      ∀ i, (∀ y y', vᵢ i y = vᵢ i y') → 2 ≤ (Zᵢ i).card := by
-  obtain ⟨ι, _, i₀, sᵢ, εᵢ, wᵢ, εᵢ', sᵢ', Zᵢ, vᵢ, qᵢ, mᵢ', aᵢ, mᵢ, hlev, hroot, hpar, hclos,
-    hgap, hid, hsum⟩ := h.exists_eq_sum_integral_of_tendsto hP hPr hg hconc hloc₀ hneck₀
+    ∃ L : BubbleTreeLevels ω Ks Kt J₀ e u P s ε w₀ m,
+      (∀ j, ∀ z ∈ L.Z j, ∃ i ≠ L.root, L.w i = z ∧
+        L.s i = (fun n ↦ L.s j n + L.ε j n • L.s' j n) ∧ L.ε i = (fun n ↦ L.ε j n * L.ε' j n) ∧
+        L.mass i = L.m' j z) ∧
+      (∀ i, ∀ z ∈ L.Z i, η ≤ L.m' i z ∧ L.m' i z + η ≤ L.mass i) ∧
+      (∀ i, L.mass i =
+        (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v i) y) + ∑ z ∈ L.Z i, L.m' i z) ∧
+      (m = ∑ i, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v i) y) ∧
+      ∀ i, (∀ y y', L.v i y = L.v i y') → 2 ≤ (L.Z i).card := by
+  obtain ⟨L, hclos, hgap, hid, hsum⟩ := h.exists_eq_sum_integral_of_tendsto hP hPr hg hconc hloc₀
+    hneck₀
   -- Every listed level has positive mass: the root has mass `m`, and every other level has the
   -- mass of a bubbling point of its parent, which is at least `η`.
-  have hpos (i : ι) : 0 < mᵢ i := by
-    by_cases hi : i = i₀
-    · exact hi ▸ hroot.2.2.2 ▸ hm₀
-    · obtain ⟨j, hj, -, -, hmj⟩ := hpar i hi
+  have hpos (i : L.ι) : 0 < L.mass i := by
+    by_cases hi : i = L.root
+    · simpa [hi] using hm₀
+    · obtain ⟨j, hj, -, -, hmj⟩ := L.exists_parent i hi
       exact hmj ▸ hη.trans_le (hgap j _ hj).1
-  refine ⟨ι, inferInstance, i₀, sᵢ, εᵢ, wᵢ, εᵢ', sᵢ', Zᵢ, vᵢ, qᵢ, mᵢ', aᵢ, mᵢ, hlev, hroot, hpar,
-    hclos, hgap, hid, hsum, fun i hv ↦ ?_⟩
-  exact two_le_card_of_forall_eq_of_eq_integral_add_sum ω hv (hid i) (hpos i)
-    fun z hz ↦ by linarith [(hgap i z hz).2]
+  exact ⟨L, hclos, hgap, hid, hsum, fun i hv ↦ two_le_card_of_forall_eq_of_eq_integral_add_sum ω hv
+    (hid i) (hpos i) fun z hz ↦ by linarith [(hgap i z hz).2]⟩
 
 end Tree
 
@@ -222,23 +211,18 @@ theorem IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_par
       (∀ᶠ r in 𝓝[>] 0, Tendsto (fun n ↦ ∫ y in ball (s n + ε n • w₀) (ε n * r),
         ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) y) atTop (𝓝 (m + g r))) →
       IsNegligibleNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m →
-      ∃ (ι : Type) (_ : Fintype ι) (i₀ : ι) (sᵢ : ι → ℕ → ℝ × ℝ) (εᵢ : ι → ℕ → ℝ)
-        (wᵢ : ι → ℝ × ℝ) (εᵢ' : ι → ℕ → ℝ) (sᵢ' : ι → ℕ → ℝ × ℝ) (Zᵢ : ι → Finset (ℝ × ℝ))
-        (vᵢ : ι → ℝ × ℝ → M) (qᵢ : ι → M) (mᵢ' : ι → ℝ × ℝ → ℝ) (aᵢ : ι → ℝ) (mᵢ : ι → ℝ),
-        (∀ i, IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u (sᵢ i) (εᵢ i) (wᵢ i)
-            (εᵢ' i) (sᵢ' i) (Zᵢ i) (vᵢ i) (qᵢ i) (mᵢ' i) (aᵢ i) ∧
-          ((∀ᶠ n in atTop, 0 < εᵢ i n) ∧ (∃ ε₀, Tendsto (εᵢ i) atTop (𝓝 ε₀)) ∧
-            Tendsto (fun n ↦ sᵢ i n + εᵢ i n • wᵢ i) atTop (𝓝 c₀))) ∧
-        (sᵢ i₀ = s ∧ εᵢ i₀ = ε ∧ wᵢ i₀ = w₀ ∧ mᵢ i₀ = m) ∧
-        (∀ i ≠ i₀, ∃ j, wᵢ i ∈ Zᵢ j ∧ sᵢ i = (fun n ↦ sᵢ j n + εᵢ j n • sᵢ' j n) ∧
-          εᵢ i = (fun n ↦ εᵢ j n * εᵢ' j n) ∧ mᵢ i = mᵢ' j (wᵢ i)) ∧
-        (∀ j, ∀ z ∈ Zᵢ j, ∃ i ≠ i₀, wᵢ i = z ∧ sᵢ i = (fun n ↦ sᵢ j n + εᵢ j n • sᵢ' j n) ∧
-          εᵢ i = (fun n ↦ εᵢ j n * εᵢ' j n) ∧ mᵢ i = mᵢ' j z) ∧
-        (∀ i, ∀ z ∈ Zᵢ i, η ≤ mᵢ' i z ∧ mᵢ' i z + η ≤ mᵢ i) ∧
-        (∀ i, mᵢ i =
-          (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (vᵢ i) y) + ∑ z ∈ Zᵢ i, mᵢ' i z) ∧
-        (m = ∑ i, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (vᵢ i) y) ∧
-        ∀ i, (∀ y y', vᵢ i y = vᵢ i y') → 2 ≤ (Zᵢ i).card := by
+      ∃ L : BubbleTreeLevels ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u
+          (fun s ε w ↦ (∀ᶠ n in atTop, 0 < ε n) ∧ (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧
+            Tendsto (fun n ↦ s n + ε n • w) atTop (𝓝 c₀)) s ε w₀ m,
+        (∀ j, ∀ z ∈ L.Z j, ∃ i ≠ L.root, L.w i = z ∧
+          L.s i = (fun n ↦ L.s j n + L.ε j n • L.s' j n) ∧ L.ε i = (fun n ↦ L.ε j n * L.ε' j n) ∧
+          L.mass i = L.m' j z) ∧
+        (∀ i, ∀ z ∈ L.Z i, η ≤ L.m' i z ∧ L.m' i z + η ≤ L.mass i) ∧
+        (∀ i, L.mass i =
+          (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v i) y) +
+            ∑ z ∈ L.Z i, L.m' i z) ∧
+        (m = ∑ i, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v i) y) ∧
+        ∀ i, (∀ y y', L.v i y = L.v i y') → 2 ≤ (L.Z i).card := by
   obtain ⟨δ₀, hδ₀, hP⟩ := hω.exists_pos_forall_isNeckRootProperty_parametric he he_inj hC hD hF
   refine ⟨δ₀, hδ₀, fun J₀ p p₀ u Ω s ε w₀ η m ε₀ c₀ g h hη₀ hη hm₀ hp hpC hΩ hΩD hc₀ hu hfl hint
     hε hε₀ hsw hg hconc hneck₀ ↦ ?_⟩

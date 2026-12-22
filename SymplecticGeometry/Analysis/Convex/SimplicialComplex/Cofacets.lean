@@ -49,9 +49,6 @@ give two faces, and there are no more by `encard_setOf_subset_le_two`.
 
 ## Main results
 
-* `Geometry.SimplicialComplex.affineSpan_eq_of_convexHull_subset`: two faces of geometric
-  complexes with as many vertices as each other, the convex hull of one inside that of the other,
-  have the same affine span.
 * `Geometry.SimplicialComplex.IsSubdivision.eventually_exists_insert_mem_faces`: near a point of
   the open simplex of `τ`, every point of the open simplex of `σ` off the affine span of `τ` lies
   in a face `insert a τ` of `L` inside the convex hull of `σ`, with `a` on its side of `τ`.
@@ -78,19 +75,6 @@ namespace Geometry.SimplicialComplex
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E}
   {σ τ ρ : Finset E}
-
-/-- Let `s` be a face of `L` and `t` a face of `K`, for geometric complexes `K` and `L`, with as
-many vertices as each other. If the convex hull of `s` lies in that of `t`, then `s` and `t` have
-the same affine span. -/
-theorem affineSpan_eq_of_convexHull_subset {𝕜 F : Type*} [Field 𝕜] [PartialOrder 𝕜]
-    [AddCommGroup F] [Module 𝕜 F] {K L : SimplicialComplex 𝕜 F} {s t : Finset F}
-    (hs : s ∈ L.faces) (ht : t ∈ K.faces) (hst : s.card = t.card)
-    (hconv : convexHull 𝕜 (s : Set F) ⊆ convexHull 𝕜 (t : Set F)) :
-    affineSpan 𝕜 (s : Set F) = affineSpan 𝕜 (t : Set F) := by
-  have := finite_direction_affineSpan_of_finite 𝕜 t.finite_toSet
-  exact (L.indep hs).affineSpan_eq_of_subset_of_card_eq_finrank_add_one
-    ((subset_convexHull 𝕜 _).trans (hconv.trans (convexHull_subset_affineSpan _)))
-    (by rw [hst, finrank_direction_affineSpan_add_one ht])
 
 /-- Let `L` be a locally finite subdivision of `K`, `σ` a maximal face of `K`, `τ` a face of `L`
 with one vertex fewer than `σ`, and `x` a point of the open simplex of `τ`. Every point `y` close

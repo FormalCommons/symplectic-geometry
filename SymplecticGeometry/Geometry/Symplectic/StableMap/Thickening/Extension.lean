@@ -13,6 +13,8 @@ import SymplecticGeometry.Geometry.Symplectic.StableMap.NormalizationLift
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import Mathlib.Geometry.Manifold.BumpFunction
+import Mathlib.Geometry.Manifold.PartitionOfUnity
+import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.SectionIndicator
 import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
@@ -41,13 +43,16 @@ has a fibre coordinate `ζ z = (σ⁻¹ (normalizationLift c b z)).2` in `ℂ`.
   then near a point `z₀` of the curve that is neither a flag point nor a mark, every smooth form
   supported in a small enough neighbourhood of `z₀` is the pullback along `φ` of a perturbation
   form of the chart.
+* `CurveChart.exists_mem_perturbationForms_pullback_eq`: if the chart has unfoldings, then every
+  smooth form on the curve that vanishes near the flag points and the marks is the pullback along
+  `φ` of a perturbation form. The curve is compact and Hausdorff, as `φ` maps it onto the fibre.
 
 Off the flag points the real differential of `ζ` is injective
 (`CurveChart.injective_mfderiv_snd_symm_normalizationLift`). With an unfolding the lift is smooth
 (`CurveChart.Unfolding.contMDiffAt_normalizationLift`), and Tau Ceti's inverse function theorem
 `TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv` applies.
 
-For the last result, the fibre chart `σ` at the lift of `φ z₀` is taken with its image off the
+For the local result, the fibre chart `σ` at the lift of `φ z₀` is taken with its image off the
 marks (`NodalCurveFamily.exists_fibreChart_subset`, `CurveChart.isClosed_markSet`); it lies in
 the smooth locus, so it misses the nodes. The form `s` is read through the local inverse `h` of
 `z ↦ ζ (φ z)` and the trivialization of `TM` at `u z₀`, and extended by zero
@@ -60,8 +65,12 @@ the marks (`NodalCurveFamily.relativeFormOfChart_mem_relativeFormsVanishingNear`
 along `φ` is `s`, by `CurveChart.pullback_relativeFormOfChart_apply` near `z₀` and by the
 injectivity of the fibre coordinate (`CurveChart.injOn_snd_symm_normalizationLift`) elsewhere.
 
-These are the local steps of the extension of forms on the domain of a stable map to elements of
-an obstruction space in the proof of Lemma 9.2.9 of Pardon [Pardon2016].
+These are the steps of the extension of forms on the domain of a stable map to elements of an
+obstruction space in the proof of Lemma 9.2.9 of Pardon [Pardon2016]. The global extension covers
+the compact closure of the support of the form by finitely many neighbourhoods of the local
+result, splits the form by a smooth partition of unity on each component
+(`SmoothPartitionOfUnity.exists_isSubordinate`), whose pieces stay smooth by Tau Ceti's
+`ContMDiff.smul_totalSpace`, and adds the local extensions (`CurveChart.pullback_sum`).
 
 ## References
 
@@ -215,17 +224,14 @@ theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional �
   have hχb : χ b = 1 := χ.eventuallyEq_one.eq_of_nhds
   obtain ψ : SmoothBumpFunction I (u z₀) := Classical.arbitrary _
   have huc : Continuous u := continuous_sigma fun i ↦ (hu i).continuous
-  have hφc : Continuous φ := by
-    rw [← AuxiliaryIso.coe_toIso]
-    exact φ.toIso.continuous
   -- A compact neighbourhood `K₀` of `z₀` on which everything is defined.
   set U : Set (Σ i, X i) := {z | z ∈ h.target ∧ φ z ∉ flagPointSet (c.fibre b).data ∧
     L z ∈ σ.target ∧ u z ∈ Φ₀.baseSet ∧ ψ (u z) = 1}
   have hU : U ∈ 𝓝 z₀ :=
     (h.open_target.eventually_mem hf.localInverse_mem_target).and <|
-      ((flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl.preimage hφc
+      ((flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl.preimage φ.continuous
         |>.eventually_mem hz₀').and <|
-      (((c.normalizationLift_spec b hz₀').2.1.continuousAt.comp hφc.continuousAt)
+      (((c.normalizationLift_spec b hz₀').2.1.continuousAt.comp φ.continuous.continuousAt)
         |>.eventually_mem (σ.open_target.mem_nhds hy₀)).and <|
       (huc.continuousAt.eventually_mem
         (Φ₀.open_baseSet.mem_nhds (FiberBundle.mem_baseSet_trivializationAt' (u z₀)))).and <|
@@ -336,6 +342,72 @@ theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional �
   dsimp only
   rw [hG0, smul_zero, smul_zero]
   exact map_zero _
+
+/-- **Forms on the curve extend to perturbation forms of the chart.** Let the chart have
+unfoldings, `φ` be an isomorphism onto the fibre over `b` from a nodal curve, and `u` a smooth
+map from the curve to `M`. Every smooth section `s` along `u` of real linear maps from the
+tangent spaces of the curve to `TM` that vanishes near the flag points and the marks is the
+pullback along `φ` of some perturbation form `η` of the chart. -/
+theorem exists_mem_perturbationForms_pullback_eq [FiniteDimensional ℝ F] [T2Space M]
+    [∀ i, IsManifold 𝓘(ℝ, ℂ) ∞ (X i)] (hc : c.HasUnfoldings) {m : Marking d (Fin n ⊕ Fin r)}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) {u : (Σ i, X i) → M}
+    (hu : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : X i ↦ u ⟨i, y⟩)
+    (s : ∀ z : Σ i, X i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u z))
+    (hs : ∀ i, ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (X i) ↦
+      (⟨u ⟨i, v.proj⟩, s ⟨i, v.proj⟩ v.snd⟩ : TangentBundle I M))
+    (hZ : ∀ᶠ z in 𝓝ˢ (flagPointSet d ∪ range m.point), s z = 0) :
+    ∃ η ∈ c.perturbationForms I M, ∀ z, c.pullback η φ u z = (s z : _ →ₗ[ℝ] _) := by
+  classical
+  -- The curve is compact and Hausdorff, since `φ` maps it onto the fibre, which is.
+  let e : (Σ i, X i) ≃ₜ (Σ i, (c.fibre b).X i) := φ.toIso.toDiffeomorph.toHomeomorph
+  have : CompactSpace (Σ i, X i) := e.symm.compactSpace
+  have : T2Space (Σ i, X i) := e.symm.t2Space
+  have : ∀ i, T2Space (X i) := fun i ↦ (Topology.IsEmbedding.sigmaMk (σ := X) (i := i)).t2Space
+  have : ∀ i, CompactSpace (X i) := fun i ↦
+    (Topology.IsClosedEmbedding.sigmaMk (σ := X) (i := i)).compactSpace
+  -- The closure `K` of the support of `s` is compact and misses the flag points and the marks.
+  set K : Set (Σ i, X i) := closure {z | s z ≠ 0}
+  have hKc : IsCompact K := isClosed_closure.isCompact
+  obtain ⟨O, hO, hZO, hsO⟩ := eventually_nhdsSet_iff_exists.1 hZ
+  have hKO : K ⊆ Oᶜ := closure_minimal (fun z hz hzO ↦ hz (hsO z hzO)) hO.isClosed_compl
+  -- Each point of `K` has a neighbourhood `N z` of the local step.
+  have hloc : ∀ z ∈ K, ∃ N ∈ 𝓝 z, ∀ s' : ∀ z : Σ i, X i,
+      TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u z),
+      (∀ i, ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (X i) ↦
+        (⟨u ⟨i, v.proj⟩, s' ⟨i, v.proj⟩ v.snd⟩ : TangentBundle I M)) →
+      (∀ z ∉ N, s' z = 0) →
+      ∃ η ∈ c.perturbationForms I M, ∀ z, c.pullback η φ u z = (s' z : _ →ₗ[ℝ] _) := by
+    intro z hz
+    obtain ⟨N, hN, hNW⟩ := Filter.eventually_smallSets.1
+      (c.eventually_exists_mem_perturbationForms_pullback_eq hc φ hu fun hzZ ↦ hKO hz (hZO hzZ))
+    exact ⟨N, hN, hNW N subset_rfl⟩
+  choose N hN hNext using hloc
+  obtain ⟨t, htK⟩ := hKc.elim_nhds_subcover' (fun z hz ↦ interior (N z hz))
+    fun z hz ↦ interior_mem_nhds.2 (hN z hz)
+  -- On each component, a smooth partition of unity on `K` subordinate to these neighbourhoods.
+  have hρ : ∀ i, ∃ ρ : SmoothPartitionOfUnity t 𝓘(ℝ, ℂ) (X i) (Sigma.mk i ⁻¹' K),
+      ρ.IsSubordinate fun j ↦ Sigma.mk i ⁻¹' interior (N j.val.val j.val.property) := fun i ↦
+    SmoothPartitionOfUnity.exists_isSubordinate _ (isClosed_closure.preimage continuous_sigmaMk)
+      _ (fun _ ↦ isOpen_interior.preimage continuous_sigmaMk) fun y hy ↦ by
+        obtain ⟨_, ⟨j, rfl⟩, hj⟩ := htK hy
+        obtain ⟨_, ⟨hjt, rfl⟩, hyj⟩ := hj
+        exact mem_iUnion.2 ⟨⟨j, hjt⟩, hyj⟩
+  choose ρ hρN using hρ
+  -- The pieces `ρ j • s` of `s` and their local extensions.
+  have hpiece : ∀ j : t, ∃ η ∈ c.perturbationForms I M,
+      ∀ z, c.pullback η φ u z = ((ρ z.1 j z.2 • s z : _ →L[ℝ] _) : _ →ₗ[ℝ] _) := fun j ↦
+    hNext j.val.val j.val.property (fun z ↦ ρ z.1 j z.2 • s z)
+      (fun i ↦ ((ρ i j).contMDiff.comp (Bundle.contMDiff_proj _)).smul_totalSpace (hs i))
+      fun z hz ↦ by
+        rw [image_eq_zero_of_notMem_tsupport fun h ↦ hz
+          (interior_subset (hρN z.1 j h)), zero_smul]
+  choose η hη hηs using hpiece
+  refine ⟨∑ j, η j, Submodule.sum_mem _ fun j _ ↦ hη j, fun z ↦ ?_⟩
+  simp_rw [pullback_sum, hηs, ContinuousLinearMap.toLinearMap_smul, ← Finset.sum_smul]
+  by_cases hz : z ∈ K
+  · rw [← finsum_eq_sum_of_fintype, (ρ z.1).sum_eq_one hz, one_smul]
+  · have hs0 : s z = 0 := not_not.1 fun h ↦ hz (subset_closure h)
+    rw [hs0, ContinuousLinearMap.toLinearMap_zero, smul_zero]
 
 end CurveChart
 
