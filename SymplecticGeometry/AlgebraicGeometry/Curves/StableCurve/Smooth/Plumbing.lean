@@ -1242,7 +1242,7 @@ open scoped Classical in
 theorem plumb_def (hC : C.IsStable) (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) :
     C.plumb hC s t =
       if h : C.plumbCrossRatios s t ∈ moduliSet L then ⟨_, h⟩
-      else ⟨C.crossRatios, C.crossRatios_mem_moduliSet hC⟩ :=
+      else C.toModuli hC :=
   (rfl)
 
 /-- Near `(0, 0)` the cross ratios of the plumbing are `TreeCurve.plumbCrossRatios`. -/
