@@ -203,10 +203,10 @@ with coordinates `p = (s, t)`: zero unless `a ≤ i < b`, and otherwise the pull
 perturbation of `e` along `φ` at the point `Complex.cylinderExp (s, t)` of the cylinder `i` of
 `D`, a component of the segment (the cylinder `i - a` of the segment, `cylinders_segment_sub`),
 composed with the differential of the coordinates `(s, t) ↦ Complex.cylinderExp (s, t)`. It is a
-real linear map from `ℝ × ℝ` to the tangent space of `M` at `u (D.cylinderPoint i p)`. The
-pullback is taken for the map `u` on the normalization of the segment
-(`cylinderPerturbation_apply_of_mem`); at this point it depends only on the value of `u`, so the
-definition takes the constant map with that value. -/
+real linear map from `ℝ × ℝ` to the tangent space of `M` at `u (D.cylinderPoint i p)`. At this
+point the pullback depends on the map only through its value, so the definition takes the
+constant map with value `u (D.cylinderPoint i p)`; it agrees with the pullback for the map `u` on
+the normalization of the segment (`cylinderPerturbation_apply_of_mem`). -/
 def cylinderPerturbation (e : α.E) (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking)
     (u : D.punctured → M) (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
     (ℝ × ℝ) →ₗ[ℝ] TangentSpace I (u (D.cylinderPoint i p)) :=
@@ -250,6 +250,8 @@ theorem cylinderPerturbation_apply_of_mem (e : α.E)
             OnePoint ℂ)) p v) := by
   simp only [cylinderPerturbation, hi, ↓reduceDIte]
   rw [α.chart.pullback_eq_pullback_const _ _ (D.segmentMap a b h u c), segmentMap_cylinders]
+  -- The codomains of the two sides are tangent spaces of `M` at points that agree only by
+  -- `segmentMap_cylinders`; both are `F`, so `exact` closes what `rw` cannot.
   exact LinearMap.comp_apply _ _ v
 
 /-- On a component of the segment that is not a cylinder, the perturbation term is the pullback
