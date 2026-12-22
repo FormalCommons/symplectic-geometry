@@ -21,7 +21,8 @@ determines, for every component `v` of `C`, the normalized coordinates of a poin
 `Moduli L` with respect to the triple `l.triple v`
 (`TreeCurve.exists_mem_nhds_normalizedCoords_eq_of_crossRatioChart_eq`). Together with
 `TreeCurve.exists_mem_nhds_eq_of_forall_normalizedCoords_eq` this gives the injectivity of the
-chart near `C.toModuli hC`, as in McDuff–Salamon [McDuffSalamon2012], Appendix D.
+chart near `C.toModuli hC` (`TreeCurve.exists_mem_nhds_injOn_crossRatioChart`), as in
+McDuff–Salamon [McDuffSalamon2012], Appendix D.
 
 The proof shows, label by label, that near `C.toModuli hC` the normalized coordinate of a label
 `j` on `v` agrees with a function of the chart.
@@ -52,6 +53,8 @@ same point as `j`: on `u` the mark of `j` projects to a point that fewer labels 
   on a neighbourhood of the class of a stable tree, two points with the same value of the
   cross-ratio chart have the same normalized coordinates with respect to the triples of the
   chart labels.
+* `TreeCurve.exists_mem_nhds_injOn_crossRatioChart`: the cross-ratio chart is injective on a
+  neighbourhood of the class of a stable tree.
 
 ## References
 
@@ -430,6 +433,17 @@ theorem exists_mem_nhds_normalizedCoords_eq_of_crossRatioChart_eq :
   choose F hF using fun x : C.V × L ↦ isChartFun_normalizedCoords_triple hC x.1 x.2
   refine ⟨_, eventually_all.2 hF, fun w hw w' hw' h v ↦ funext fun j ↦ ?_⟩
   exact ((hw (v, j)).trans (by rw [h])).trans (hw' (v, j)).symm
+
+/-- **The cross-ratio chart is injective near a stable tree.** The cross-ratio chart
+`C.crossRatioChart hC` at a stable tree `C` is injective on some neighbourhood of the class
+`C.toModuli hC` in `Moduli L`. -/
+theorem exists_mem_nhds_injOn_crossRatioChart :
+    ∃ U ∈ 𝓝 (C.toModuli hC), InjOn (C.crossRatioChart hC) U := by
+  obtain ⟨U, hU, hUeq⟩ := exists_mem_nhds_normalizedCoords_eq_of_crossRatioChart_eq hC
+  obtain ⟨V, hV, hVeq⟩ := exists_mem_nhds_eq_of_forall_normalizedCoords_eq hC
+    (C.chartLabels hC).injective_pointToward_triple
+  exact ⟨U ∩ V, inter_mem hU hV, fun w hw w' hw' h ↦
+    hVeq w hw.2 w' hw'.2 (hUeq w hw.1 w' hw'.1 h)⟩
 
 end TreeCurve
 
