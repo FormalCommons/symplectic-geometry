@@ -1442,10 +1442,10 @@ statements take. Nothing is asked of `Jfam` or `P`.
      `isInvariantPair_iff : c.IsInvariantPair γ η η' ↔ η' = γ • η`, and
      `smul_mem_perturbationForms`, from `smul_mem_smoothRelativeForms`
      and the invariance of the nodes and the marks of the family under
-     the group (`smul_mem_nodes_iff`, `smul_mem_markSet_iff`, from
-     `smul_fibreHomeomorph` and the fact that `fibreIso` preserves flag
-     points and marks). `perturbationForms` then carries the restricted
-     action.
+     the group (`smul_mem_nodes_iff`, from the action on the smooth locus,
+     and `smul_mem_markSet_iff`, from `smul_fibreHomeomorph` and the fact
+     that `fibreIso` preserves marks). `perturbationForms` then carries the
+     restricted action.
    - The representation $V\otimes\mathbb R[\Gamma]$ on `c.Γ → V`,
      `γ • f = fun δ ↦ f (γ⁻¹ * δ)`, is Tau Ceti's
      `(Representation.trivial ℝ c.Γ V).funLeft c.Γ`. For a normed `V`,
