@@ -210,6 +210,10 @@ given on `h.sndSlice`, such as its charts `IsNormalCoordinate.sndSliceChartedSpa
 noncomputable def sndSliceHomeomorph : h.sndSlice ≃ₜ C :=
   Homeomorph.Set.preimageVal h.subset_fstSlice
 
+theorem sndSliceHomeomorph_def :
+    h.sndSliceHomeomorph = Homeomorph.Set.preimageVal h.subset_fstSlice :=
+  (rfl)
+
 @[simp]
 theorem sndSliceHomeomorph_apply (y : h.sndSlice) :
     h.sndSliceHomeomorph y = ⟨y.val.val, h.mem_sndSlice_iff.1 y.property⟩ :=
