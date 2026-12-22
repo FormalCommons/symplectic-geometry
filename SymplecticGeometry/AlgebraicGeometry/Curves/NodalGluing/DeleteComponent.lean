@@ -34,6 +34,8 @@ the complement of a tail of `TauCeti.NodalGluing.isTree_serreGraph_restrict` and
 
 ## Main results
 
+* `TauCeti.NodalGluing.FlagPairData.deleteComponent_eq_restrict`: deleting a component is
+  restricting to the others.
 * `TauCeti.NodalGluing.crosses_flagPoint_of_tail`: the branch of a tail leads to the component
   that the tail is attached to.
 * `TauCeti.NodalGluing.isTree_serreGraph_deleteComponent_of_tail`: deleting a tail of a tree of
@@ -55,9 +57,10 @@ open SerreGraph
 variable {ι Flag : Type*} {X : ι → Type*} (d : FlagPairData ι Flag X) (v : ι)
 
 /-- Deleting a component is restricting to the others: `d.deleteComponent v = d.restrict {v}ᶜ`.
-The types of the two sides agree only up to unfolding membership in `{v}ᶜ`, so this transports
-the `restrict` theorems by `▸`; after `rw` or `simp` with it the `restrict` lemmas do not apply. -/
-private theorem FlagPairData.deleteComponent_eq_restrict : d.deleteComponent v = d.restrict {v}ᶜ :=
+The types of the two sides agree only up to unfolding membership in `{v}ᶜ`: the equality transports
+results on `d.restrict {v}ᶜ` by `▸`, but after `rw` or `simp` with it the `restrict` lemmas do not
+apply. -/
+theorem FlagPairData.deleteComponent_eq_restrict : d.deleteComponent v = d.restrict {v}ᶜ :=
   FlagPairData.ext fun p ↦ Sigma.map_val_injective
     ((sigmaMap_flagPoint_deleteComponent p).trans
       (sigmaMap_flagPoint_restrict (d := d) (S := {v}ᶜ) p).symm)
