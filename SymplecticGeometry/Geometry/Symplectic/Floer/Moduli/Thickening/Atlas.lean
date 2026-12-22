@@ -17,6 +17,12 @@ stable `A`-thickened trajectory to its vector `e α` in the obstruction space
 `SymplecticGeometry.Floer.thickenedModuli.obsSpace α`; an isomorphism keeps that vector
 (`ThickenedTrajectory.KeepsThickening.e_eq`).
 
+The action of `Γ_A = (α : A) → Equiv.Perm (Fin α.val.2.r)` on the `A`-thickened trajectories
+(`ThickenedTrajectory.smul`) descends to a `MulAction` on the thickened space of `A`
+(`SymplecticGeometry.Floer.thickenedModuli.smul_mk`), and `thickenedModuli.act` is this action as
+a homomorphism to the permutations of the thickened space (`act_mk`); the topology of the thickened
+spaces will make it a homomorphism to their homeomorphisms.
+
 For `A ⊆ B`, the footprint map `SymplecticGeometry.Floer.thickenedModuli.footprintMap h`
 ([Pardon2016], Definition 9.2.4, in the setting of Definition 10.3.2) goes from the zero set
 `TauCeti.kuranishiZeroSet` of the Kuranishi maps of the indices of `B \ A` to the thickened space
@@ -28,6 +34,10 @@ The maps have the types of the fields `kuranishi` and `footprintMap` of Tau Ceti
 `TauCeti.ImplicitAtlas.Core`, and the compatibilities below are stated as its fields of the same
 names:
 
+* `kuranishi_act`: the Kuranishi map of `α` intertwines the action with the representation
+  `α.val.2.ρ`;
+* `footprintMap_act`: the footprint map of `A ⊆ B` is equivariant, `Γ_B` acting on the thickened
+  space of `A` through `Finset.restrict₂` (`ThickenedTrajectory.restrict_smul`);
 * `kuranishi_footprintMap`: the Kuranishi maps of the indices of `A` commute with the footprint
   map of `A ⊆ B`;
 * `footprintMap_self`: the footprint map of `A ⊆ A` is the identity;
@@ -40,7 +50,10 @@ trajectories to which such a restriction is isomorphic.
 
 The construction follows `SymplecticGeometry.StableMap.kuranishi` and
 `SymplecticGeometry.StableMap.footprintMap`, their counterparts for thickened stable maps, and the
-proofs follow theirs.
+proofs follow theirs; the action and its lemmas follow the `MulAction` instance of
+`SymplecticGeometry.StableMap.thickened` (`SymplecticGeometry.StableMap.thickened.smul_mk`),
+`SymplecticGeometry.StableMap.act`, `SymplecticGeometry.StableMap.kuranishi_act` and
+`SymplecticGeometry.StableMap.footprintMap_act`.
 
 ## References
 
@@ -105,6 +118,66 @@ theorem mk_mem_kuranishiZeroSet_iff {x : ThickenedTrajectory σ p q h 𝔰 B} {h
       ∀ α : B, α.val ∉ A → x.e α = 0 := by
   simp only [mem_kuranishiZeroSet, kuranishi_mk]
 
+/-! ### The action of the symmetric groups -/
+
+/-- **The action of `Γ_A` on the thickened space** of `A`: a family `γ` of permutations of the
+extra marks of the data of `A` sends the class of a stable thickened trajectory `x` to the class
+of `γ • x` (`smul_mk`). It is well defined since the action carries arrows to arrows
+(`ThickenedTrajectory.smulHom`) and keeps stability (`ThickenedTrajectory.isStable_smul_iff`). -/
+instance : SMul ((α : A) → Equiv.Perm (Fin α.val.2.r)) (thickenedModuli σ p q h 𝔰 A) where
+  smul γ := lift (fun x hx ↦ mk (γ • x) ((ThickenedTrajectory.isStable_smul_iff γ x).2 hx))
+    fun _ _ _ _ f ↦ mk_eq_mk_of_hom _ _ (ThickenedTrajectory.smulHom γ f)
+
+@[simp]
+theorem smul_mk (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : ThickenedTrajectory σ p q h 𝔰 A)
+    (hx : x.IsStable) :
+    γ • mk x hx = mk (γ • x) ((ThickenedTrajectory.isStable_smul_iff γ x).2 hx) :=
+  lift_mk _ _ x hx
+
+/-- The action of `Γ_A` on the thickened space is a `MulAction`: its laws hold on classes,
+through the arrows `ThickenedTrajectory.oneSmulHom` and `ThickenedTrajectory.mulSmulHom`. -/
+instance : MulAction ((α : A) → Equiv.Perm (Fin α.val.2.r)) (thickenedModuli σ p q h 𝔰 A) where
+  one_smul c := by
+    induction c using ind with | h x hx => ?_
+    rw [smul_mk]
+    exact mk_eq_mk_of_hom _ _ (ThickenedTrajectory.oneSmulHom x)
+  mul_smul γ δ c := by
+    induction c using ind with | h x hx => ?_
+    rw [smul_mk, smul_mk, smul_mk]
+    exact mk_eq_mk_of_hom _ _ (ThickenedTrajectory.mulSmulHom γ δ x)
+
+/-- **The action of `Γ_A` on the thickened space** of `A`, as a homomorphism to the group of
+permutations of the thickened space: `act γ c = γ • c`. This is the datum `act` of
+`TauCeti.ImplicitAtlas.Core`, without the topology of the thickened spaces.
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the action on
+the thickened spaces. -/
+def act : ((α : A) → Equiv.Perm (Fin α.val.2.r)) →* Equiv.Perm (thickenedModuli σ p q h 𝔰 A) :=
+  MulAction.toPermHom _ _
+
+theorem act_def : act (σ := σ) (p := p) (q := q) (h := h) (A := A) = MulAction.toPermHom _ _ :=
+  (rfl)
+
+@[simp]
+theorem act_apply (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (c : thickenedModuli σ p q h 𝔰 A) :
+    act γ c = γ • c := by
+  rw [act_def, MulAction.toPermHom_apply, MulAction.toPerm_apply]
+
+/-- The action sends the class of a stable thickened trajectory `x` to the class of `γ • x`. -/
+theorem act_mk (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : ThickenedTrajectory σ p q h 𝔰 A)
+    (hx : x.IsStable) :
+    act γ (mk x hx) = mk (γ • x) ((ThickenedTrajectory.isStable_smul_iff γ x).2 hx) := by
+  rw [act_apply, smul_mk]
+
+/-- **The Kuranishi maps are equivariant**: the Kuranishi map of an index `α` of `A` intertwines
+the action of `γ` on the thickened space with the representation of `γ α` on the obstruction
+space of `α`. This is the form of the field `TauCeti.ImplicitAtlas.Core.kuranishi_act`. -/
+theorem kuranishi_act (α : A) (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
+    (c : thickenedModuli σ p q h 𝔰 A) :
+    kuranishi A α (act γ c) = α.val.2.ρ (γ α) (kuranishi A α c) := by
+  induction c using ind with | h x hx => ?_
+  rw [act_mk, kuranishi_mk, kuranishi_mk, ThickenedTrajectory.smul_e]
+
 /-! ### The footprint maps -/
 
 /-- **The footprint map** of finite sets `A ⊆ B` of indices ([Pardon2016], Definition 9.2.4): on
@@ -161,6 +234,20 @@ theorem footprintMap_footprintMap (hAB : A ⊆ B) (hBC : B ⊆ C)
   obtain ⟨c, hcC⟩ := c
   induction c using ind with | h x hx => ?_
   simp only [footprintMap_mk, ThickenedTrajectory.restrict_restrict]
+
+/-- **The footprint maps are equivariant**: for `γ` in `Γ_B`, the footprint map of `A ⊆ B` sends
+the image of a point under `γ` to the image of its value under the restriction of `γ` to `A`. This
+is the form of the field `TauCeti.ImplicitAtlas.Core.footprintMap_act`. -/
+theorem footprintMap_act (hAB : A ⊆ B) (γ : (α : B) → Equiv.Perm (Fin α.val.2.r))
+    (c : kuranishiZeroSet (fun J α ↦ kuranishi J α) A B)
+    (hc : act γ c.val ∈ kuranishiZeroSet (fun J α ↦ kuranishi J α) A B) :
+    footprintMap hAB ⟨act γ c.val, hc⟩ =
+      act (Finset.restrict₂ (π := fun α ↦ Equiv.Perm (Fin α.2.r)) hAB γ)
+        (footprintMap hAB c) := by
+  obtain ⟨c, hcB⟩ := c
+  induction c using ind with | h x hx => ?_
+  simp only [act_mk, footprintMap_mk]
+  exact mk_eq_mk_of_hom _ _ (eqToHom (ThickenedTrajectory.restrict_smul hAB γ x _))
 
 /-- **The image of the footprint map** of `A ⊆ B`: the classes of the restrictions to `A` of the
 stable `B`-thickened trajectories whose vectors vanish at the indices of `B \ A`. -/
