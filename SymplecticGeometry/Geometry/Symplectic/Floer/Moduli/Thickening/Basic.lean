@@ -564,6 +564,10 @@ composites and inverses of the isomorphisms of domains (`PreTrajectory.domainIso
 instance : Groupoid.{0} (ThickenedTrajectory σ p q h 𝔰 A) :=
   InducedWideGroupoid.groupoid isoSubgroupoid isWide_isoSubgroupoid
 
+/-- An arrow of thickened trajectories preserves the vectors of the obstruction spaces. -/
+theorem e_eq_of_hom (f : x ⟶ y) : x.e = y.e :=
+  funext fun α ↦ ((Iso.keepsThickening f).e_eq α).symm
+
 end Groupoid
 
 /-! #### The restriction of an isomorphism to the marked segments -/

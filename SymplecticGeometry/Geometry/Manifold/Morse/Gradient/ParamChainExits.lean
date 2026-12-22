@@ -31,11 +31,13 @@ at `σ`, followed by the pieces `F₁`, form a continuous family `P'` of chains 
 `k + 2` boxes, whose last exit point is read in box `k + 1` from the exit graphs `h₁` in the same
 way. So the step can be repeated.
 
-`SymplecticGeometry.BoxChainData.exists_continuousOn_mem_paramChains_succ` produces these data at
-the new box: the discs `Γ'` and the map `ν` from the transition between the two boxes, and the
-pieces `F₁` with their exit graphs from the gluing in the new box, over a compact set of
-members. Its conclusion gives the exit graphs `h₁` the properties that it asks of `h`, so that
-it can be applied again at the next box.
+`SymplecticGeometry.BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs` produces the
+pieces `F₁` with their exit graphs from the gluing in the new box, over a compact set of members,
+from discs `Γ'` and a map `ν` such as the transition between the two boxes gives. Its conclusion
+gives the exit graphs `h₁` the properties that it asks of `h`, so that it can be applied again at
+the next box. `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_paramChains_succ`
+(`ParamChainSlope.lean`) takes the discs from the transition, with a slope chosen before the
+radius and the transition time of the new box.
 
 The proof of the first step is
 `SymplecticGeometry.BoxChainData.continuousOn_snoc_and_mem_paramChains`: the entrance condition
@@ -52,8 +54,8 @@ smoothness and with exit graphs in place of the exit disc.
 * `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_paramChains_succ_of_exits`: the
   chains of `P` at `σ` followed by the pieces `F₁` form a continuous family of chains through
   one more box, with exit graphs at the new box.
-* `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_paramChains_succ`: the same, with the
-  discs, the map `ν` and the new pieces built from the exit graphs of the last box; the family
+* `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs`: the same,
+  with the new pieces built along given discs from the exit graphs of the last box; the family
   through one more box is injective whenever `P` is, and it reaches every chain that continues
   a chain of `P` whose exit coordinate is near the broken trajectory.
 * `SymplecticGeometry.BoxChainData.injOn_succ_of_injOn`: if `P` is injective, so is the family
@@ -69,7 +71,8 @@ smoothness and with exit graphs in place of the exit disc.
   critical point.
 * `SymplecticGeometry.BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs`:
   the same for the family of
-  `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_paramChains_succ`, from its discs.
+  `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs`, from its
+  discs.
 
 ## References
 
@@ -608,8 +611,8 @@ theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ (hΦ : D.ReadsFlow) {
 
 /-- **The faces of the chains through one more box, from the discs of the new box.** This is
 `BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ` for the chains `P'` of
-`BoxChainData.exists_continuousOn_mem_paramChains_succ`, whose hypothesis on the entrance discs
-of box `k + 1` it takes in the form that this theorem gives.
+`BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs`, whose hypothesis on the entrance
+discs of box `k + 1` it takes in the form that this theorem gives.
 
 Let `P`, `σ` and `P'` be as there, except that `P' (τ', x')` is now asked to have the same
 first point as `P (Fin.init τ', σ (τ', x'))` too. Let `Γ' q`, for `q` in a set `A₁`, map the
@@ -617,7 +620,8 @@ closed ball of radius `ρ₀ (k + 1)` into the closed ball of radius `r (k + 1)`
 Suppose that `(τ' k, m (Fin.init τ', y), s)` lies in `A₁`, that `σ (τ', ((y, s), v'))` is
 `(y, ν (τ' k) (m (Fin.init τ', y)) s u)` for some `u` in the closed ball of radius `ρ₀ (k + 1)`,
 and that the entrance discs `Γ (k + 1)` of the chains `P (τ, y, ν (τ k) (m (τ, y)) s u)` are the
-discs `Γ' (τ k) (m (τ, y)) s`, as in `BoxChainData.exists_continuousOn_mem_paramChains_succ`.
+discs `Γ' (τ k) (m (τ, y)) s`, as in
+`BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs`.
 Then, at each box `j ≤ k + 1`, the box parameter `τ' j` vanishes exactly when the piece of
 box `j` of `P' (τ', x')` is broken at `c (j + 1)`. -/
 theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs (hΦ : D.ReadsFlow)
@@ -681,10 +685,10 @@ theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs (hΦ : D.Rea
   rw [hdisc]
   exact ⟨hmaps.mono_right sdiff_subset, (hmaps (mem_closedBall_self hρ₀)).2⟩
 
-/-- A step of the proof of `BoxChainData.exists_continuousOn_mem_paramChains_succ`, once the data
-at the new box are given: `BoxChainData.exists_continuousOn_mem_paramChains_succ_of_exits` for
-pieces `F₁` whose exit graphs `h₁` are those of `SymplecticGeometry.IsBoxExitGraphs`, together with
-injectivity (`BoxChainData.injOn_succ_of_injOn`), where a map `pr` reads `s` off the points of
+/-- A step of the proof of `BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs`, once
+the data at the new box are given: `BoxChainData.exists_continuousOn_mem_paramChains_succ_of_exits`
+for pieces `F₁` whose exit graphs `h₁` are those of `SymplecticGeometry.IsBoxExitGraphs`, together
+with injectivity (`BoxChainData.injOn_succ_of_injOn`), where a map `pr` reads `s` off the points of
 the discs `Γ' τ p s`, and with every chain over `P (Fin.init τ', y, v)`, `v ∈ V₀`, reached
 (`BoxChainData.exists_eq_of_mem_paramChains_succ`), where `ν τ p` covers `V₀`. -/
 private theorem exists_continuousOn_mem_paramChains_succ_aux (hΦ : D.ReadsFlow) {Y X W : Type*}
@@ -810,39 +814,34 @@ private theorem exists_continuousOn_mem_paramChains_succ_aux (hΦ : D.ReadsFlow)
         (closedBall_subset_closedBall hδ₁ hq.2.2) u hu) hΓr hh₁ hΓ hP'' hP'mem hP'h hP'e τ' hτ' y
       hy s hs u hu x hx hxτ hxP⟩
 
-/-- **Chains with exit graphs, one box further, from the discs of the transition.** Let the
-negative gradient of `f` be Morse–Smale, let `D.c (k + 1)` and `D.c (k + 2)` be critical points,
-and let the box charts `D.B k`, `D.B (k + 1)`, the transition time `D.T (k + 1)` and the data `ρ`,
-`ρ'`, `z`, `z'`, `Ψ`, `V`, `C` satisfy the hypotheses of
-`SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` for these two
-boxes, with `δ = D.r k`, `ρ₀ = D.ρ₀ k` and `Φ = D.Φ k`. Let each `Φ j` read the flow in its box
-(`BoxChainData.ReadsFlow`) and the charts of boxes `k` and `k + 1` read their whole boxes.
+/-- **Chains with exit graphs, one box further, from given discs at the new box.** Fix a radius
+`r' ≤ D.r (k + 1)` and a transition time `T` for box `k + 1`, at which the chart of box `k + 1`
+reads its whole box and `Φ (k + 1)` is a continuous box semiflow. Let each `Φ j` read the flow in
+its box (`BoxChainData.ReadsFlow`).
 
-*Old chains.* Let `γ p`, for `p` in a compact set `A`, be entrance discs of box `k` and `h p τ` be
-exit graphs of box `k` along them (`SymplecticGeometry.IsBoxExitGraphs`), as
-`BoxChainData.exists_continuousOn_mem_boxPieces_univ` gives them for some `T₀ ≥ 0`: flat near
-`τ = 0`, jointly continuous, with graphs the exits of `γ p` for `0 < τ ≤ e ^ (-T₀)`. Let `P`, `m`
-be as in
+*Old chains.* Let `A` be a compact set of members, `h` a map that sends `p ∈ A` and `τ` to a map
+from the unstable to the stable space of box `k`, and `P`, `m` be as in
 `BoxChainData.exists_continuousOn_mem_paramChains_succ_of_exits`: a continuous family of chains
 through the first `k + 1` boxes whose last exit point is read from `h (m (τ, y)) (τ k) v`.
 
-Then there are `τ₀, δ₁, δ₂ > 0`, a constant `L'` and discs `Γ' τ p s` of box `k + 1`, for `s` in
-the closed ball of radius `δ₁` of the slice space `W = V.comap (LinearMap.inl ℝ _ _)`, each lying
-in the slice of its `s`, such that at `τ = 0` the discs do not depend on `p ∈ A` and the disc of
-`s = 0` passes over `0` through the point `(D.B (k + 1)).stableEquivRange.symm z'` at which the
-orbit through `z` enters box `k + 1`, and a continuous map `ν` with values in the closed ball of
-radius `D.r k` such that `negGradientFlow g hf (D.T (k + 1))` carries the point read from
-`(h p τ (ν τ p s u), ν τ p s u)` to the point read from `(Γ' τ p s u, u)`, with this property.
-If `(D.B (k + 1)).stableEquivRange.symm z'` is not `0` and has norm `< D.r (k + 1)`, there are
-`τ₁ ∈ (0, τ₀]`, `δ₁' ∈ (0, δ₁]` and `δ₂' ∈ (0, δ₂]` such that, for every entrance radius
-`ρ₂ ∈ (0, min δ₂' (D.r (k + 1))]` of box `k + 1`, written `D'` for `D` with `ρ₀ (k + 1) = ρ₂`,
-there are `τ₃ ∈ (0, τ₁]` and `ε' > 0` such that, whenever the box estimates of
-`BoxChainData.exists_continuousOn_mem_boxPieces_univ` hold at box
-`k + 1` for a slope bound `S₁ ≥ L'`, there are `T₁ ≥ 0` and exit graphs `h₁` of box `k + 1` for
-the entrance radius `ρ₂` along the discs `Γ'`, over the compact set of members
+*Discs at the new box.* Let `Γ' τ p s`, for `τ ∈ [0, τ₀]`, `p ∈ A` and `s` in the closed ball of
+radius `δ₁` of a proper normed group `W`, be `L'`-Lipschitz maps on the closed ball of radius
+`δ₂`, jointly continuous, with `Γ' 0 p 0 0` in the open ball of radius `r'` and not `0`, and from
+whose values a map `pr` reads `s` back. Let `ν` be continuous, with values in the closed ball of
+radius `D.r k`, such that `negGradientFlow g hf T` carries the point read from
+`(h p τ (ν τ p s u), ν τ p s u)` to the point read from `(Γ' τ p s u, u)`, and such that `ν` takes
+every value near `z` at small `τ`, with `s` and `u` in balls as small as one likes. These are the
+data that `SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` gives.
+
+Then there are `τ₁ ∈ (0, τ₀]`, `δ₁' ∈ (0, δ₁]` and `δ₂' ∈ (0, δ₂]` such that, for every entrance
+radius `ρ₂ ∈ (0, min δ₂' r']` of box `k + 1`, written `D'` for `D` with `ρ₀ (k + 1) = ρ₂`,
+`r (k + 1) = r'` and `T (k + 1) = T`, there are `τ₃ ∈ (0, τ₁]` and `ε' > 0` such that, whenever
+the box estimates of `BoxChainData.exists_continuousOn_mem_boxPieces_univ` hold at box `k + 1`
+of radius `r'` for a slope bound `S₁ ≥ L'`, there are `T₁ ≥ 0` and exit graphs `h₁` of box
+`k + 1` for the entrance radius `ρ₂` along the discs `Γ'`, over the compact set of members
 `A₁ = [0, τ₁] × A × closedBall 0 δ₁'`, with the properties that the step asks of `h` (so that it
 can be repeated, with `D'` in place of `D`), the discs `Γ' q`, `q ∈ A₁`, mapping the closed ball
-of radius `ρ₂` into the open ball of radius `D.r (k + 1)` with `0` removed, such that for every
+of radius `ρ₂` into the open ball of radius `r'` with `0` removed, such that for every
 `a' ≤ min a (min τ₃ (e ^ (-T₁)))` with `[0, a'] ⊆ I` and every family of discs `Γ` along which
 the chains of `P` run and whose disc at box `k + 1` is `Γ'` on the chains that occur, there are
 maps `σ` and `P'` as in
@@ -854,67 +853,60 @@ piece of `P' (τ', ((y, s), v'))` enters box `k + 1` at the point read from `(Γ
 `(τ', (y, s)) ↦ (τ' k, m (Fin.init τ', y), s)` into `A₁` and the exit graphs `h₁`, the
 properties asked of `P` for the chains of `D'`, one box further. Moreover, if `P` is
 injective on `[0, a] ^ (k + 1) × (S × closedBall 0 (D.r k))`, then `P'` is injective on
-`[0, a'] ^ (k + 2) × ((S × closedBall 0 δ₁') × closedBall 0 (D.r (k + 1)))`
+`[0, a'] ^ (k + 2) × ((S × closedBall 0 δ₁') × closedBall 0 r')`
 (`BoxChainData.injOn_succ_of_injOn`). Finally, `P'` reaches every chain near the broken
 trajectory that continues a chain of `P`: if a chain `x` of `D'` through the first `k + 2` boxes
 with box parameters `τ'` has the first point and the first `k + 1` pieces of
 `P (Fin.init τ', y, v)`, with `y ∈ S` and `‖v - z‖ ≤ ε'`, then `x = P' (τ', ((y, s), v'))` for
-some `‖s‖ ≤ δ₁'` and `‖v'‖ ≤ D.r (k + 1)`
-(`BoxChainData.exists_eq_of_mem_paramChains_succ`, as `ν` takes every value near `z`). The faces
-of `P'` then follow from those of `P` by
+some `‖s‖ ≤ δ₁'` and `‖v'‖ ≤ r'` (`BoxChainData.exists_eq_of_mem_paramChains_succ`, as `ν`
+takes every value near `z`). The faces of `P'` then follow from those of `P` by
 `BoxChainData.eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs`, as the discs `Γ'`
 miss `0`.
 
 The order of the choices lets the caller take the entrance radius `ρ₂`, then `ε'`, the slope bound
 `S₁`, the bound `a'` and the disc `Γ (k + 1)` after the discs `Γ'`. The chains of `P` through the
 first `k + 1` boxes are the same for `D` and `D'` (`BoxChainData.paramChains_updateBox`).
-The discs come from
-`SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow`, whose hypothesis
-on the exits is `BoxChainData.exists_negGradientFlow_eq_read_of_image_eq_boxExits`, their bounds
-over `A₁` from `SymplecticGeometry.exists_lipschitzOnWith_mapsTo_of_isCompact`, and the new
-pieces from `BoxChainData.exists_continuousOn_mem_boxPieces_univ`. -/
-theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
-    (hc : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (k + 1)) = 0)
-    (hc' : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f (D.c (k + 1 + 1)) = 0) {ρ ρ' : ℝ}
-    (hρq : closedBall (0 : E) ρ ⊆ (D.B k).q.target)
-    (hU : ∀ w ∈ closedBall (0 : E) ρ,
-      ((D.B k).q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) (D.c (k + 1)) ↔
-        (D.B k).P w = 0))
-    (hρq' : closedBall (0 : E) ρ' ⊆ (D.B (k + 1)).q.target)
-    (hS' : ∀ w ∈ closedBall (0 : E) ρ',
-      ((D.B (k + 1)).q.symm w ∈ Flow.stableSet (negGradientFlow g hf) (D.c (k + 1 + 1)) ↔
-        w ∈ range (D.B (k + 1)).P))
-    {z : (D.B k).unstable} (hzδ : ‖z‖ < D.r k) (hzρ : ‖((D.B k).unstableEquivKer z : E)‖ < ρ)
-    {z' : E} (hz' : ‖z'‖ < ρ') (hPz' : z' ∈ range (D.B (k + 1)).P)
-    (hT : negGradientFlow g hf (D.T (k + 1)) ((D.B k).q.symm ((D.B k).unstableEquivKer z)) =
-      (D.B (k + 1)).q.symm z')
-    {Ψ : LinearMap.range ((D.B k).P : E →ₗ[ℝ] E) × LinearMap.ker ((D.B k).P : E →ₗ[ℝ] E) →
-      LinearMap.range ((D.B (k + 1)).P : E →ₗ[ℝ] E) ×
-        LinearMap.ker ((D.B (k + 1)).P : E →ₗ[ℝ] E)}
-    (hΨ : ∀ x, Ψ x = (D.B (k + 1)).rangeProdKerEquiv.symm
-        (((D.B (k + 1)).q ∘ negGradientFlow g hf (D.T (k + 1)) ∘ (D.B k).q.symm)
-          ((D.B k).rangeProdKerEquiv x)))
-    {V : Submodule ℝ (LinearMap.range ((D.B (k + 1)).P : E →ₗ[ℝ] E) ×
-      LinearMap.ker ((D.B (k + 1)).P : E →ₗ[ℝ] E))}
-    (hV : V = (D.B k).transportedTangent (D.B (k + 1)) (D.T (k + 1)) ((D.B k).unstableEquivKer z))
-    {C : Submodule ℝ (LinearMap.range ((D.B (k + 1)).P : E →ₗ[ℝ] E))}
-    (hC : IsCompl (V.comap (LinearMap.inl ℝ _ _)) C)
-    (hΦ : D.ReadsFlow)
-    (hread : MapsTo (D.B k).addL
-      (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
-      (D.B k).q.target)
+The bounds on the discs over `A₁` come from
+`SymplecticGeometry.exists_lipschitzOnWith_mapsTo_of_isCompact`, and the new pieces from
+`BoxChainData.exists_continuousOn_mem_boxPieces_univ`. -/
+theorem exists_continuousOn_mem_paramChains_succ_of_discs {k : ℕ} (hΦ : D.ReadsFlow) {r' T : ℝ}
+    (hr' : r' ≤ D.r (k + 1))
     (hread' : MapsTo (D.B (k + 1)).addL
-      (closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)) ×ˢ
-        closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1))) (D.B (k + 1)).q.target)
-    (hΦ' : IsBoxSemiflow (D.Φ (k + 1)) (D.r (k + 1)))
+      (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ closedBall (0 : (D.B (k + 1)).unstable) r')
+      (D.B (k + 1)).q.target)
+    (hΦ' : IsBoxSemiflow (D.Φ (k + 1)) r')
     (hΦc' : ContinuousOn
       (fun q : ℝ × ((D.B (k + 1)).stable × (D.B (k + 1)).unstable) ↦ D.Φ (k + 1) q.1 q.2)
-      (Icc 0 1 ×ˢ (closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)) ×ˢ
-        closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)))))
+      (Icc 0 1 ×ˢ (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ
+        closedBall (0 : (D.B (k + 1)).unstable) r')))
     {X : Type*} [TopologicalSpace X] {A : Set X} (hA : IsCompact A)
-    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
-    {T₀ : ℝ} (hT₀ : 0 ≤ T₀)
-    (hh : IsBoxExitGraphs (D.Φ k) (D.r k) (D.ρ₀ k) T₀ γ A h)
+    {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    {W : Type*} [NormedAddCommGroup W] [ProperSpace W] {τ₀ δ₁ δ₂ : ℝ} (hτ₀ : 0 < τ₀)
+    (hδ₁ : 0 < δ₁) (hδ₂ : 0 < δ₂) {L' : ℝ≥0}
+    {Γ' : ℝ → X → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
+    {ν : ℝ → X → W → (D.B (k + 1)).unstable → (D.B k).unstable}
+    (hΓL : ∀ τ ∈ Icc 0 τ₀, ∀ p ∈ A, ∀ s ∈ closedBall (0 : W) δ₁,
+      LipschitzOnWith L' (Γ' τ p s) (closedBall 0 δ₂))
+    (hΓc : ContinuousOn (fun x : (ℝ × X) × W × (D.B (k + 1)).unstable ↦
+        Γ' x.1.1 x.1.2 x.2.1 x.2.2)
+      ((Icc 0 τ₀ ×ˢ A) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂))
+    (hΓ0 : ∀ p ∈ A, Γ' 0 p 0 0 ∈ ball 0 r' \ {0})
+    {pr : (D.B (k + 1)).stable → W}
+    (hpr : ∀ τ ∈ Icc 0 τ₀, ∀ p ∈ A, ∀ s ∈ closedBall (0 : W) δ₁,
+      ∀ v ∈ closedBall (0 : (D.B (k + 1)).unstable) δ₂, pr (Γ' τ p s v) = s)
+    (hνc : ContinuousOn (fun x : (ℝ × X) × W × (D.B (k + 1)).unstable ↦
+        ν x.1.1 x.1.2 x.2.1 x.2.2)
+      ((Icc 0 τ₀ ×ˢ A) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂))
+    (hν : ∀ τ ∈ Icc 0 τ₀, ∀ p ∈ A, ∀ s ∈ closedBall (0 : W) δ₁,
+      ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) δ₂,
+      ν τ p s u ∈ closedBall (0 : (D.B k).unstable) (D.r k) ∧
+        negGradientFlow g hf T ((D.B k).read (h p τ (ν τ p s u), ν τ p s u)) =
+          (D.B (k + 1)).read (Γ' τ p s u, u))
+    {z : (D.B k).unstable}
+    (hcover : ∀ δ₁'' > (0 : ℝ), ∀ ρ'' > (0 : ℝ), ∃ τ₃ ∈ Ioc 0 τ₀, ∃ ε > (0 : ℝ),
+      ∀ τ ∈ Icc 0 τ₃, ∀ p ∈ A, ∀ v ∈ closedBall z ε,
+      ∃ s ∈ closedBall (0 : W) (min δ₁ δ₁''),
+        ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) (min δ₂ ρ''), ν τ p s u = v)
     {Y : Type*} [TopologicalSpace Y] {I : Set ℝ} {a : ℝ} {S : Set Y}
     {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
     (hPc : ContinuousOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))))
@@ -923,131 +915,98 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
     (hPh : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
       ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
         ((P (τ, y, v)).2.2 (Fin.last k)).2 = (D.B k).read (h (m (τ, y)) (τ (Fin.last k)) v, v)) :
-    ∃ τ₀ > (0 : ℝ), ∃ L' : ℝ≥0, ∃ δ₁ > (0 : ℝ), ∃ δ₂ > (0 : ℝ),
-      ∃ Γ' : ℝ → X → V.comap (LinearMap.inl ℝ _ _) → (D.B (k + 1)).unstable → (D.B (k + 1)).stable,
-      ∃ ν : ℝ → X → V.comap (LinearMap.inl ℝ _ _) → (D.B (k + 1)).unstable → (D.B k).unstable,
-      (∀ τ ∈ Icc 0 τ₀, ∀ p ∈ A, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
-        ∀ v ∈ closedBall (0 : (D.B (k + 1)).unstable) δ₂,
-        (D.B (k + 1)).stableEquivRange (Γ' τ p s v) - ⟨z', hPz'⟩ - s ∈ C ∧
-          Submodule.projectionOnto _ C hC
-            ((D.B (k + 1)).stableEquivRange (Γ' τ p s v) - ⟨z', hPz'⟩) = s) ∧
-      (∀ p ∈ A, ∀ p' ∈ A, Γ' 0 p = Γ' 0 p') ∧
-      (∀ p ∈ A, Γ' 0 p 0 0 = (D.B (k + 1)).stableEquivRange.symm ⟨z', hPz'⟩) ∧
-      ContinuousOn (fun x : (ℝ × X) × V.comap (LinearMap.inl ℝ _ _) × (D.B (k + 1)).unstable ↦
-          ν x.1.1 x.1.2 x.2.1 x.2.2)
-        ((Icc 0 τ₀ ×ˢ A) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂) ∧
-      (∀ τ ∈ Icc 0 τ₀, ∀ p ∈ A, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
-        ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) δ₂,
-        ν τ p s u ∈ closedBall (0 : (D.B k).unstable) (D.r k) ∧
-          negGradientFlow g hf (D.T (k + 1)) ((D.B k).read (h p τ (ν τ p s u), ν τ p s u)) =
-            (D.B (k + 1)).read (Γ' τ p s u, u)) ∧
-      ((D.B (k + 1)).stableEquivRange.symm ⟨z', hPz'⟩ ∈ ball 0 (D.r (k + 1)) \ {0} →
-      ∃ τ₁ ∈ Ioc 0 τ₀, ∃ δ₁' ∈ Ioc 0 δ₁, ∃ δ₂' ∈ Ioc 0 δ₂, ∀ ρ₂ ∈ Ioc 0 (min δ₂' (D.r (k + 1))),
-        ∃ τ₃ ∈ Ioc 0 τ₁, ∃ ε' > (0 : ℝ),
-        ∀ {S₁ : ℝ≥0}, L' ≤ S₁ → FlowBoxEstimates (D.Φ (k + 1)) (D.r (k + 1)) S₁ →
-        ∀ {κ ε : ℝ≥0} {L : (D.B (k + 1)).unstable ≃L[ℝ] (D.B (k + 1)).unstable},
-          SlabBoxEstimates (D.Φ (k + 1) 1) (D.r (k + 1)) κ ε L → κ < 1 →
-        ∀ {μ : ℝ≥0}, 1 < μ →
-          μ + ε * (1 + S₁) ≤
-            ‖(L.symm : (D.B (k + 1)).unstable →L[ℝ] (D.B (k + 1)).unstable)‖₊⁻¹ →
-          κ * S₁ + ε ≤ μ * S₁ →
-        ∃ T₁ : ℝ, 0 ≤ T₁ ∧
-        ∃ h₁ : ℝ × X × V.comap (LinearMap.inl ℝ _ _) → ℝ → (D.B (k + 1)).unstable →
-          (D.B (k + 1)).stable,
-          IsCompact (Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁') ∧
-          IsBoxExitGraphs (D.Φ (k + 1)) (D.r (k + 1)) ρ₂ T₁ (fun q ↦ Γ' q.1 q.2.1 q.2.2)
-            (Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁') h₁ ∧
-          (∀ q ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
-            MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 ρ₂) (ball 0 (D.r (k + 1)) \ {0})) ∧
-          ∀ {a' : ℝ}, a' ≤ a → Icc 0 a' ⊆ I → a' ≤ τ₃ → a' ≤ Real.exp (-T₁) →
-          ∀ {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable →
-            (D.B j).stable},
-          (∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
-            ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
-              P (τ, y, v) ∈ D.paramChains Γ I (k + 1) ∧ (P (τ, y, v)).2.1 = τ) →
-          (∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a'), ∀ y ∈ S,
-            ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
-            ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂, ∀ t ∈ Icc 0 a',
-              Γ (k + 1) (P (τ, y, ν (τ (Fin.last k)) (m (τ, y)) s u)).1 τ
-                  (P (τ, y, ν (τ (Fin.last k)) (m (τ, y)) s u)).2.2 t =
-                Γ' (τ (Fin.last k)) (m (τ, y)) s) →
-          ∃ (σ : (Fin (k + 2) → ℝ) × (Y × V.comap (LinearMap.inl ℝ _ _)) ×
-              (D.B (k + 1)).unstable → Y × (D.B k).unstable)
-            (P' : (Fin (k + 2) → ℝ) × (Y × V.comap (LinearMap.inl ℝ _ _)) ×
-              (D.B (k + 1)).unstable → Chains M (k + 2)),
-            (∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S,
-              ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
-              ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
-              ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂,
-                σ (τ', (y, s), v') = (y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u) ∧
-                ((P' (τ', (y, s), v')).2.2 (Fin.last (k + 1))).1 = (D.B (k + 1)).read
-                  (Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u, u)) ∧
-            ContinuousOn σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-              ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))) ∧
-            MapsTo σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-              ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1))))
-              (S ×ˢ closedBall 0 (D.r k)) ∧
-            (∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧ (P' (τ', x)).2.1 = τ' ∧
-              Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2) ∧
-            ContinuousOn P' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-              ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))) ∧
-            (∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'),
-              ∀ x ∈ S ×ˢ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
-              ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
-                P' (τ', x, v') ∈
-                  (D.updateBox (k + 1) ρ₂ (D.r (k + 1)) (D.T (k + 1))).paramChains Γ I (k + 2) ∧
-                  (P' (τ', x, v')).2.1 = τ') ∧
-            ContinuousOn (fun q : (Fin (k + 2) → ℝ) × Y × V.comap (LinearMap.inl ℝ _ _) ↦
-                (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
-              ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')) ∧
-            MapsTo (fun q : (Fin (k + 2) → ℝ) × Y × V.comap (LinearMap.inl ℝ _ _) ↦
-                (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
-              ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁'))
-              (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') ∧
-            (∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'),
-              ∀ x ∈ S ×ˢ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
-              ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
-                ((P' (τ', x, v')).2.2 (Fin.last (k + 1))).2 = (D.B (k + 1)).read
-                  (h₁ (τ' (Fin.last k).castSucc, m (Fin.init τ', x.1), x.2)
-                    (τ' (Fin.last (k + 1))) v', v')) ∧
-            (InjOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))) →
-              InjOn P' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
-                ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1))))) ∧
-            ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S, ∀ v ∈ closedBall z ε',
-              ∀ x ∈ (D.updateBox (k + 1) ρ₂ (D.r (k + 1)) (D.T (k + 1))).paramChains Γ I (k + 2),
-              x.2.1 = τ' → P (Fin.init τ', y, v) = (x.1, Fin.init τ', Fin.init x.2.2) →
-              ∃ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
-                ∃ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
-                  x = P' (τ', (y, s), v')) := by
-  obtain ⟨σ, -, H⟩ :=
-    exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow g hMS hf hc hc' (D.B k)
-      (D.B (k + 1)) hρq hU hρq' hS' hh.eventuallyFlatOn hh.continuousOn
-      (D.exists_negGradientFlow_eq_read_of_image_eq_boxExits hΦ hread hT₀ hh.image_eq) hzδ hzρ hz'
-      hPz' hT hΨ hV hC
-  -- Any slope above the bound that the linear slices, read in box `k + 1`, give.
-  obtain ⟨L', hL'⟩ := exists_gt (‖(D.B (k + 1)).stableEquivRange.symm.toContinuousLinearMap‖₊ *
-    ‖σ‖₊ * ‖(D.B (k + 1)).unstableEquivKer.toContinuousLinearMap‖₊)
-  obtain ⟨τ₀, hτ₀, -, -, δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hΓL, hΓc, hslice, -, hΓ0, -, -, hΓ00,
-      hνc, hν, hcover⟩ := H L' hL'
-  refine ⟨τ₀, hτ₀, L', δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hslice, hΓ0, hΓ00, hνc, hν, fun hR ↦ ?_⟩
+    ∃ τ₁ ∈ Ioc 0 τ₀, ∃ δ₁' ∈ Ioc 0 δ₁, ∃ δ₂' ∈ Ioc 0 δ₂, ∀ ρ₂ ∈ Ioc 0 (min δ₂' r'),
+      ∃ τ₃ ∈ Ioc 0 τ₁, ∃ ε' > (0 : ℝ),
+      ∀ {S₁ : ℝ≥0}, L' ≤ S₁ → FlowBoxEstimates (D.Φ (k + 1)) r' S₁ →
+      ∀ {κ ε : ℝ≥0} {L : (D.B (k + 1)).unstable ≃L[ℝ] (D.B (k + 1)).unstable},
+        SlabBoxEstimates (D.Φ (k + 1) 1) r' κ ε L → κ < 1 →
+      ∀ {μ : ℝ≥0}, 1 < μ →
+        μ + ε * (1 + S₁) ≤
+          ‖(L.symm : (D.B (k + 1)).unstable →L[ℝ] (D.B (k + 1)).unstable)‖₊⁻¹ →
+        κ * S₁ + ε ≤ μ * S₁ →
+      ∃ T₁ : ℝ, 0 ≤ T₁ ∧
+      ∃ h₁ : ℝ × X × W → ℝ → (D.B (k + 1)).unstable → (D.B (k + 1)).stable,
+        IsCompact (Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁') ∧
+        IsBoxExitGraphs (D.Φ (k + 1)) r' ρ₂ T₁ (fun q ↦ Γ' q.1 q.2.1 q.2.2)
+          (Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁') h₁ ∧
+        (∀ q ∈ Icc 0 τ₁ ×ˢ A ×ˢ closedBall (0 : W) δ₁',
+          MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 ρ₂) (ball 0 r' \ {0})) ∧
+        ∀ {a' : ℝ}, a' ≤ a → Icc 0 a' ⊆ I → a' ≤ τ₃ → a' ≤ Real.exp (-T₁) →
+        ∀ {Γ : ∀ j : ℕ, M → (Fin j → ℝ) → (Fin j → M × M) → ℝ → (D.B j).unstable →
+          (D.B j).stable},
+        (∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
+          ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+            P (τ, y, v) ∈ D.paramChains Γ I (k + 1) ∧ (P (τ, y, v)).2.1 = τ) →
+        (∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a'), ∀ y ∈ S,
+          ∀ s ∈ closedBall (0 : W) δ₁',
+          ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂, ∀ t ∈ Icc 0 a',
+            Γ (k + 1) (P (τ, y, ν (τ (Fin.last k)) (m (τ, y)) s u)).1 τ
+                (P (τ, y, ν (τ (Fin.last k)) (m (τ, y)) s u)).2.2 t =
+              Γ' (τ (Fin.last k)) (m (τ, y)) s) →
+        ∃ (σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable)
+          (P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)),
+          (∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S,
+            ∀ s ∈ closedBall (0 : W) δ₁',
+            ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
+            ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) ρ₂,
+              σ (τ', (y, s), v') = (y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u) ∧
+              ((P' (τ', (y, s), v')).2.2 (Fin.last (k + 1))).1 = (D.B (k + 1)).read
+                (Γ' (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s u, u)) ∧
+          ContinuousOn σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
+            ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 r')) ∧
+          MapsTo σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
+            ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 r'))
+            (S ×ˢ closedBall 0 (D.r k)) ∧
+          (∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧ (P' (τ', x)).2.1 = τ' ∧
+            Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2) ∧
+          ContinuousOn P' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
+            ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 r')) ∧
+          (∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'),
+            ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
+            ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
+              P' (τ', x, v') ∈ (D.updateBox (k + 1) ρ₂ r' T).paramChains Γ I (k + 2) ∧
+                (P' (τ', x, v')).2.1 = τ') ∧
+          ContinuousOn (fun q : (Fin (k + 2) → ℝ) × Y × W ↦
+              (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
+            ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')) ∧
+          MapsTo (fun q : (Fin (k + 2) → ℝ) × Y × W ↦
+              (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
+            ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁'))
+            (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') ∧
+          (∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'),
+            ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
+            ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
+              ((P' (τ', x, v')).2.2 (Fin.last (k + 1))).2 = (D.B (k + 1)).read
+                (h₁ (τ' (Fin.last k).castSucc, m (Fin.init τ', x.1), x.2)
+                  (τ' (Fin.last (k + 1))) v', v')) ∧
+          (InjOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))) →
+            InjOn P' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
+              ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 r'))) ∧
+          ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S, ∀ v ∈ closedBall z ε',
+            ∀ x ∈ (D.updateBox (k + 1) ρ₂ r' T).paramChains Γ I (k + 2),
+            x.2.1 = τ' → P (Fin.init τ', y, v) = (x.1, Fin.init τ', Fin.init x.2.2) →
+            ∃ s ∈ closedBall (0 : W) δ₁',
+              ∃ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
+                x = P' (τ', (y, s), v') := by
   -- The discs over the compact set of members are entrance discs of box `k + 1` that miss the
   -- critical point, since the disc of `s = 0` at `τ = 0` passes over `0` through a point `≠ 0`.
   obtain ⟨τ₁, hτ₁, δ₁', hδ₁', δ₂', hδ₂', hball⟩ :=
     exists_lipschitzOnWith_mapsTo_of_isCompact hτ₀ hδ₁ hδ₂ hΓL hΓc hA subset_rfl
-      (isOpen_ball.sdiff isClosed_singleton) fun p hp ↦ by rw [hΓ00 p hp]; exact hR
+      (isOpen_ball.sdiff isClosed_singleton) hΓ0
   refine ⟨τ₁, hτ₁, δ₁', hδ₁', δ₂', hδ₂', fun ρ₂ hρ₂ ↦ ?_⟩
   -- The exit coordinate `ν` covers the exits near `z` with `‖s‖ ≤ δ₁'` and `‖u‖ ≤ ρ₂`.
   obtain ⟨τ₃, hτ₃, ε', hε', hcov⟩ := hcover δ₁' hδ₁'.1 ρ₂ hρ₂.1
   refine ⟨min τ₁ τ₃, ⟨lt_min hτ₁.1 hτ₃.1, min_le_left _ _⟩, ε', hε',
     fun {S₁} hLS hΦs {κ ε L} hΦ₁ hκ {μ} hμ hμS hS ↦ ?_⟩
-  -- Box `k + 1` gets the entrance radius `ρ₂`, which the chains through `k + 1` boxes do not see.
-  set D' := D.updateBox (k + 1) ρ₂ (D.r (k + 1)) (D.T (k + 1))
+  -- Box `k + 1` gets the entrance radius `ρ₂`, the radius `r'` and the time `T`, which the chains
+  -- through `k + 1` boxes do not see.
+  set D' := D.updateBox (k + 1) ρ₂ r' T
   have hD : D'.ρ₀ (k + 1) = ρ₂ := D.ρ₀_updateBox_self _ _ _ _
-  have hr : D'.r (k + 1) = D.r (k + 1) := D.r_updateBox_self _ _ _ _
+  have hr : D'.r (k + 1) = r' := D.r_updateBox_self _ _ _ _
   have hrk : D'.r k = D.r k := D.r_updateBox_of_ne (by omega) _ _ _
-  have hT : D'.T (k + 1) = D.T (k + 1) := D.T_updateBox_self _ _ _ _
+  have hT : D'.T (k + 1) = T := D.T_updateBox_self _ _ _ _
   simp only [← hr] at hread' hΦ' hΦc' hΦs hΦ₁ hρ₂ hball ⊢
-  simp only [← hrk] at hPc hPh hh ⊢
+  simp only [← hrk] at hPc hPh ⊢
   simp only [← hrk, ← hT] at hν
   obtain ⟨hγL, hγr, hγc⟩ := hball _ (le_min_iff.1 hρ₂.2).1
   rw [← hD] at hγL hγr hγc
@@ -1064,18 +1023,16 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
     (hball _ (le_min_iff.1 hρ₂.2).1).2.1, fun {a'} ha hI hτ₃' he {Γ} hP hΓ ↦ ?_⟩
   have hρδ : closedBall (0 : (D.B (k + 1)).unstable) ρ₂ ⊆ closedBall 0 δ₂ :=
     closedBall_subset_closedBall ((le_min_iff.1 hρ₂.2).1.trans hδ₂'.2)
-  -- The step with the data at the new box given; the slice of a disc point is its projection
-  -- onto the slice space along `C`.
+  -- The step with the data at the new box given.
   exact D'.exists_continuousOn_mem_paramChains_succ_aux
-    (hΦ.updateBox le_rfl _ _) ha hI (hτ₃'.trans (min_le_left _ _)) hτ₁.2 hT₁
+    (hΦ.updateBox hr' _ _) ha hI (hτ₃'.trans (min_le_left _ _)) hτ₁.2 hT₁
     he hδ₁'.2 (le_min_iff.1 hρ₂.2).2 hread' hPc (by rwa [paramChains_updateBox D _ _ _ le_rfl]) hmc
     hm hPh (hνc.mono (prod_mono subset_rfl (prod_mono subset_rfl hρδ)))
     (fun τ hτ p hp s hs u hu ↦ hν τ hτ p hp s hs u (hρδ hu)) hF₁c hw₁c hF₁
     (fun q hq ↦ ((hball _ (le_min_iff.1 hρ₂.2).1).2.1 q hq).mono_right
-      (sdiff_subset.trans ball_subset_closedBall)) (by rw [hD]; exact hh₁)
-    (pr := fun w ↦ Submodule.projectionOnto _ C hC ((D.B (k + 1)).stableEquivRange w - ⟨z', hPz'⟩))
-    (fun q hq u hu ↦ (hslice _ (Icc_subset_Icc_right hτ₁.2 hq.1) _ hq.2.1 _
-      (closedBall_subset_closedBall hδ₁'.2 hq.2.2) u (hρδ hu)).2)
+      (sdiff_subset.trans ball_subset_closedBall)) (by rw [hD]; exact hh₁) (pr := pr)
+    (fun q hq u hu ↦ hpr _ (Icc_subset_Icc_right hτ₁.2 hq.1) _ hq.2.1 _
+      (closedBall_subset_closedBall hδ₁'.2 hq.2.2) u (hρδ hu))
     (fun τ hτ p hp v hv ↦ (hcov τ ⟨hτ.1, hτ.2.trans (hτ₃'.trans (min_le_right _ _))⟩ p hp v
       hv).imp fun _ ⟨hs, u, hu, h⟩ ↦ ⟨closedBall_subset_closedBall (min_le_right _ _) hs, u,
         closedBall_subset_closedBall (min_le_right _ _) hu, h⟩) hΓ

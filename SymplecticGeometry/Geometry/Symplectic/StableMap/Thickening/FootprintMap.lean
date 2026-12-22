@@ -69,40 +69,6 @@ theorem mk_mem_kuranishiZeroSet_iff {x : ThickenedMap Jfam β B} {hx : Finite (A
       ∀ α : B, α.val ∉ A → x.e α = 0 := by
   simp only [mem_kuranishiZeroSet, kuranishi_mk]
 
-open Classical in
-/-- The class of the restriction to `A` of a `B`-thickened map whose vectors vanish at the data
-of `B \ A`, and nothing for the others; it depends only on the class of the map. -/
--- `ObjectProperty.IsoClasses.lift` takes values in a fixed type, while the footprint map needs
--- the vanishing of the vectors of the representative; so the class goes to an `Option`, which is
--- `some` on the zero set (`isSome_restrictOption`).
-private def restrictOption (h : A ⊆ B) :
-    thickened Jfam g n β B → Option (thickened Jfam g n β A) :=
-  ObjectProperty.IsoClasses.lift (fun x hx ↦ if hz : ∀ α : B, α.val ∉ A → x.e α = 0 then
-      some (ObjectProperty.IsoClasses.mk (x.restrict h hz)
-        (ThickenedMap.finite_aut_restrict h hz hx))
-    else none)
-    fun x y _ _ f ↦ by
-      have he := ThickenedMap.e_eq_of_hom f
-      by_cases hz : ∀ α : B, α.val ∉ A → x.e α = 0
-      · have hz' : ∀ α : B, α.val ∉ A → y.e α = 0 := he ▸ hz
-        rw [dite_eq_left_of_eq_true (eq_true hz), dite_eq_left_of_eq_true (eq_true hz'),
-          ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ (ThickenedMap.restrictHom h hz hz' f)]
-      · have hz' : ¬∀ α : B, α.val ∉ A → y.e α = 0 := he ▸ hz
-        rw [dite_eq_right_of_eq_false (eq_false hz), dite_eq_right_of_eq_false (eq_false hz')]
-
-private theorem restrictOption_mk (h : A ⊆ B) (x : ThickenedMap Jfam β B) (hx : Finite (Aut x))
-    (hz : ∀ α : B, α.val ∉ A → x.e α = 0) :
-    restrictOption h (ObjectProperty.IsoClasses.mk x hx) =
-      some (ObjectProperty.IsoClasses.mk (x.restrict h hz)
-        (ThickenedMap.finite_aut_restrict h hz hx)) := by
-  rw [restrictOption, ObjectProperty.IsoClasses.lift_mk, dite_eq_left_of_eq_true (eq_true hz)]
-
-private theorem isSome_restrictOption (h : A ⊆ B) (c : thickened Jfam g n β B)
-    (hc : c ∈ kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B) :
-    (restrictOption h c).isSome := by
-  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
-  rw [restrictOption_mk h x hx (mk_mem_kuranishiZeroSet_iff.mp hc), Option.isSome_some]
-
 /-- **The footprint map** of finite sets `A ⊆ B` of thickening data ([Pardon2016],
 Definition 9.2.4): on the points of the thickened space of `B` at which the Kuranishi maps of the
 data of `B \ A` vanish, the class of a `B`-thickened map goes to the class of its restriction to
@@ -110,7 +76,12 @@ data of `B \ A` vanish, the class of a `B`-thickened map goes to the class of it
 def footprintMap (h : A ⊆ B) :
     kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B →
       thickened Jfam g n β A :=
-  fun c ↦ (restrictOption h c.val).get (isSome_restrictOption h c.val c.property)
+  ObjectProperty.IsoClasses.liftSubtype
+    (fun x hx hc ↦ ObjectProperty.IsoClasses.mk
+      (x.restrict h (mk_mem_kuranishiZeroSet_iff.mp hc))
+      (ThickenedMap.finite_aut_restrict h _ hx))
+    fun _ _ _ _ _ _ f ↦
+      ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ (ThickenedMap.restrictHom h _ _ f)
 
 /-- The footprint map sends the class of a thickened map to the class of its restriction. -/
 @[simp]
@@ -120,7 +91,7 @@ theorem footprintMap_mk (h : A ⊆ B) (x : ThickenedMap Jfam β B) (hx : Finite 
     footprintMap h ⟨ObjectProperty.IsoClasses.mk x hx, hc⟩ =
       ObjectProperty.IsoClasses.mk (x.restrict h (mk_mem_kuranishiZeroSet_iff.mp hc))
         (ThickenedMap.finite_aut_restrict h _ hx) :=
-  Option.get_of_mem _ (restrictOption_mk h x hx _)
+  ObjectProperty.IsoClasses.liftSubtype_mk _ _ x hx hc
 
 /-- **The Kuranishi maps commute with the footprint maps**: the Kuranishi map of a datum of `A`
 at the image of a point under the footprint map of `A ⊆ B` is the Kuranishi map of the same datum
