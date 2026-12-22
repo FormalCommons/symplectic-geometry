@@ -9,11 +9,12 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
 public import SymplecticGeometry.Data.Set.Prod
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import SymplecticGeometry.Topology.Category.TopPair
-public import SymplecticGeometry.Topology.Constructions.SumProd
 public import SymplecticGeometry.Topology.ContinuousMap.Basic
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Cross
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.DualLine
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.DualLine
+public import TauCeti.Topology.Homeomorph.Action
+import Mathlib.CategoryTheory.Monoidal.Mon
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
@@ -349,6 +350,7 @@ variable {Z : Type w} [TopologicalSpace Z]
 `(a × b) × c`, read in degree `p + (q + r)` and mapped by the homeomorphism
 `(X × Y) × Z ≃ₜ X × (Y × Z)`, is `a × (b × c)`. The factors keep their order, so no sign
 enters. -/
+@[reassoc, elementwise]
 theorem localHomologyLinearCross_assoc (x : X) (y : Y) (z : Z) (p q r : ℕ) :
     (localHomologyLinearCross k x y p q ▷
         localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({z} : Set Z) r) ≫
@@ -356,17 +358,15 @@ theorem localHomologyLinearCross_assoc (x : X) (y : Y) (z : Z) (p q r : ℕ) :
         eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
           ({((x, y), z)} : Set ((X × Y) × Z))) (Nat.add_assoc p q r)) ≫
         localHomologyMap (ModuleCat.of k k) (Homeomorph.prodAssoc X Y Z).toContinuousMap
-          (Homeomorph.preimage_toContinuousMap_prodAssoc_singleton x y z).subset (p + (q + r)) =
+          (Homeomorph.preimage_singleton_subset_of_apply_eq (y := (x, y, z)) rfl) (p + (q + r)) =
       (α_ _ _ _).hom ≫
         (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({x} : Set X) p ◁
           localHomologyLinearCross k y z q r) ≫
         localHomologyLinearCross k x (y, z) p (q + r) := by
-  -- The multiplication `k ⊗ k → k` (the left unitor) is associative.
-  have hμ : ((λ_ (𝟙_ (ModuleCat.{w} k))).hom ▷ 𝟙_ (ModuleCat.{w} k)) ≫ (λ_ _).hom =
-      (α_ _ _ _).hom ≫ (𝟙_ (ModuleCat.{w} k) ◁ (λ_ _).hom) ≫ (λ_ _).hom := by
-    rw [leftUnitor_naturality, leftUnitor_tensor_hom, Category.assoc, Iso.hom_inv_id_assoc]
+  -- The multiplication `k ⊗ k → k` (the left unitor) is associative: `𝟙_` is a monoid object.
   have h := TopCat.singularHomologyCrossRelPair_compl_singleton_mul_assoc x y z p q r (p + q)
-    (q + r) (p + (q + r)) rfl rfl (Nat.add_assoc p q r) rfl _ hμ
+    (q + r) (p + (q + r)) rfl rfl (Nat.add_assoc p q r) rfl (λ_ _).hom
+    (MonObj.mul_assoc (𝟙_ (ModuleCat.{w} k)))
   -- The cross product of pairs in degree `p + (q + r)` is the one in degree `(p + q) + r`,
   -- followed by the change of degree.
   have hdeg : ∀ (n : ℕ) (hn : p + q + r = n),
@@ -385,7 +385,8 @@ theorem localHomologyLinearCross_assoc (x : X) (y : Y) (z : Z) (p q r : ℕ) :
   -- Move the change of degree to the end of both sides.
   have e₁ := eqToHom_naturality (fun n ↦ localHomologyMap (ModuleCat.of k k)
     (Homeomorph.prodAssoc X Y Z).toContinuousMap
-    (Homeomorph.preimage_toContinuousMap_prodAssoc_singleton x y z).subset n)
+    (Homeomorph.preimage_singleton_subset_of_apply_eq (x := ((x, y), z)) (y := (x, y, z))
+      rfl) n)
     (Nat.add_assoc p q r)
   have e₂ := eqToHom_naturality (fun n ↦ TopPair.singularHomologyCoefficientMap
     (λ_ (𝟙_ (ModuleCat.{w} k))).hom (TopPair.ofSubset
@@ -409,6 +410,7 @@ with points `0`, the cross product of local homology at `0` and `0` with coeffic
 read in degree `N = m + n`, is Tau Ceti's cross product of local homology at the origin
 (`TauCeti.singularHomologyComplZeroPairCross`) followed by the multiplication `k ⊗ k → k` of the
 coefficients. -/
+@[reassoc]
 theorem localHomologyLinearCross_zero_comp_eqToHom {E F : Type w} [TopologicalSpace E] [Zero E]
     [TopologicalSpace F] [Zero F] (m n N : ℕ) (h : m + n = N) :
     localHomologyLinearCross k (0 : E) (0 : F) m n ≫
@@ -560,7 +562,7 @@ theorem orientationLineCross_assoc (F₁ F₂ : Type w) [NormedAddCommGroup F₁
     (y : Y) (a : ℕ) (u₁ : k ⊗[ℤ] orientationModule F₁) (u₂ : k ⊗[ℤ] orientationModule F₂)
     (β : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y} : Set Y) a) :
     (localHomologyMap (ModuleCat.of k k) (Homeomorph.prodAssoc F₁ F₂ Y).toContinuousMap
-        (Homeomorph.preimage_toContinuousMap_prodAssoc_singleton (0 : F₁) (0 : F₂) y).subset
+        (Homeomorph.preimage_singleton_subset_of_apply_eq (y := ((0 : F₁), ((0 : F₂), y))) rfl)
         (finrank ℝ F₁ + (finrank ℝ F₂ + a))).hom
       ((eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
           ({(((0 : F₁), (0 : F₂)), y)} : Set ((F₁ × F₂) × Y)))
@@ -569,38 +571,36 @@ theorem orientationLineCross_assoc (F₁ F₂ : Type w) [NormedAddCommGroup F₁
           (baseChangeOrientationModuleCrossEquiv k F₁ F₂ (u₁ ⊗ₜ u₂) ⊗ₜ β))) =
       orientationLineCross k F₁ ((0 : F₂), y) (finrank ℝ F₂ + a)
         (u₁ ⊗ₜ orientationLineCross k F₂ y a (u₂ ⊗ₜ β)) := by
-  -- The associativity of `localHomologyLinearCross`, with the class of `u₁ × u₂` written as
-  -- Tau Ceti's cross product at the origin in any degree `N = dim F₁ + dim F₂`.
+  -- The class of `u₁ × u₂` is the cross product of the classes of `u₁` and `u₂`, read in any
+  -- degree `N = dim F₁ + dim F₂` (Tau Ceti's description of it, in degree `dim (F₁ × F₂)`).
   have key : ∀ (N : ℕ) (hN : finrank ℝ F₁ + finrank ℝ F₂ = N)
       (e : N + a = finrank ℝ F₁ + (finrank ℝ F₂ + a)),
-      ((singularHomologyComplZeroPairCross F₁ F₂ (𝟙_ (ModuleCat.{w} k)) (𝟙_ (ModuleCat.{w} k))
-          (finrank ℝ F₁) (finrank ℝ F₂) N hN ≫
-        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (F₁ × F₂)))).singularHomologyCoefficientMap
-          (λ_ (𝟙_ (ModuleCat.{w} k))).hom N) ▷
-          localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y} : Set Y) a) ≫
-        localHomologyLinearCross k ((0 : F₁), (0 : F₂)) y N a ≫
-        eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
-          ({(((0 : F₁), (0 : F₂)), y)} : Set ((F₁ × F₂) × Y))) e) ≫
-        localHomologyMap (ModuleCat.of k k) (Homeomorph.prodAssoc F₁ F₂ Y).toContinuousMap
-          (Homeomorph.preimage_toContinuousMap_prodAssoc_singleton (0 : F₁) (0 : F₂) y).subset
-          (finrank ℝ F₁ + (finrank ℝ F₂ + a)) =
-      (α_ _ _ _).hom ≫
-        (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({(0 : F₁)} : Set F₁)
-          (finrank ℝ F₁) ◁ localHomologyLinearCross k (0 : F₂) y (finrank ℝ F₂) a) ≫
-        localHomologyLinearCross k (0 : F₁) ((0 : F₂), y) (finrank ℝ F₁) (finrank ℝ F₂ + a) := by
+      (eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
+          ({(((0 : F₁), (0 : F₂)), y)} : Set ((F₁ × F₂) × Y))) e)).hom
+        (localHomologyLinearCross k ((0 : F₁), (0 : F₂)) y N a
+          ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (F₁ × F₂)))).singularHomologyCoefficientMap
+            (λ_ (𝟙_ (ModuleCat.{w} k))).hom N
+            (singularHomologyComplZeroPairCross F₁ F₂ (𝟙_ (ModuleCat.{w} k))
+              (𝟙_ (ModuleCat.{w} k)) (finrank ℝ F₁) (finrank ℝ F₂) N hN
+              (baseChangeOrientationModuleLocalHomologyEquiv k F₁ u₁ ⊗ₜ
+                baseChangeOrientationModuleLocalHomologyEquiv k F₂ u₂)) ⊗ₜ β)) =
+      (eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
+          ({(((0 : F₁), (0 : F₂)), y)} : Set ((F₁ × F₂) × Y))) (Nat.add_assoc _ _ a))).hom
+        (localHomologyLinearCross k ((0 : F₁), (0 : F₂)) y _ a
+          (localHomologyLinearCross k (0 : F₁) (0 : F₂) _ _
+            (baseChangeOrientationModuleLocalHomologyEquiv k F₁ u₁ ⊗ₜ
+              baseChangeOrientationModuleLocalHomologyEquiv k F₂ u₂) ⊗ₜ β)) := by
     rintro _ rfl e
-    rw [← localHomologyLinearCross_zero_comp_eqToHom, eqToHom_refl, Category.comp_id]
-    exact localHomologyLinearCross_assoc k (0 : F₁) (0 : F₂) y _ _ a
-  have h := ConcreteCategory.congr_hom
-    (key _ finrank_prod.symm (by rw [finrank_prod, Nat.add_assoc]))
+    rw [← ConcreteCategory.comp_apply (singularHomologyComplZeroPairCross F₁ F₂ _ _ _ _ _ _),
+      ← localHomologyLinearCross_zero_comp_eqToHom, eqToHom_refl, Category.comp_id]
+  rw [orientationLineCross_tmul, orientationLineCross_tmul, orientationLineCross_tmul,
+    baseChangeOrientationModuleLocalHomologyEquiv_baseChangeOrientationModuleCrossEquiv_tmul]
+  have h := localHomologyLinearCross_assoc_apply k (0 : F₁) (0 : F₂) y _ _ a
     ((baseChangeOrientationModuleLocalHomologyEquiv k F₁ u₁ ⊗ₜ
       baseChangeOrientationModuleLocalHomologyEquiv k F₂ u₂) ⊗ₜ β)
-  simp only [ConcreteCategory.comp_apply] at h
   rw [ModuleCat.MonoidalCategory.whiskerRight_apply,
     ModuleCat.MonoidalCategory.associator_hom_apply,
     ModuleCat.MonoidalCategory.whiskerLeft_apply] at h
-  rw [orientationLineCross_tmul, orientationLineCross_tmul, orientationLineCross_tmul,
-    baseChangeOrientationModuleLocalHomologyEquiv_baseChangeOrientationModuleCrossEquiv_tmul]
-  exact h
+  exact (congrArg _ (key _ finrank_prod.symm (by rw [finrank_prod, Nat.add_assoc]))).trans h
 
 end SymplecticGeometry
