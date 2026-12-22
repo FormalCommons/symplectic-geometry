@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
 import Mathlib.Algebra.Ring.Periodic
+import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 
@@ -35,6 +36,9 @@ one family of parameters then carries the data of every cylinder of every trajec
 ## Main definitions
 
 * `Floer.JHSimplex.cylinderJ σ φ` and `Floer.JHSimplex.cylinderKt σ φ`: the data above.
+* `Floer.JHSimplex.rescaledKt σ`: the Hamiltonians `(w, y) ↦ κ · (-σ.H (simplexFlow n (κ s) b)
+  (τ + κ t) y)`, for `w = (s, t)`, as one family over the parameters `(κ, b, τ)` with `b` in the
+  simplex. Unlike `σ.cylinderKt φ`, it does not depend on `φ`.
 
 ## Main results
 
@@ -71,6 +75,20 @@ one family of parameters then carries the data of every cylinder of every trajec
   `TauCeti.SmoothTwoForm.IsNondegenerate` (`SymplecticGeometry.Geometry.Symplectic.Floer.Chart`).
   The extended Hamiltonians are smooth, and only the map into the simplex is `Cᵏ`, so `φ` need
   not be `Cᵏ⁺¹`.
+* `Floer.JHSimplex.rescaledKt_eq_mul_cylinderKt`, `Floer.JHSimplex.rescaledKt_eq_zero`,
+  `Floer.JHSimplex.continuousOn_hamiltonianVectorFieldInChartAt_uncurry_rescaledKt`: the rescaled
+  Hamiltonians `w ↦ κ · σ.cylinderKt φ p (c + κ w)` of a shifted cylinder about a centre
+  `c = (c₁, c₂)` are those of `σ.rescaledKt` at `(κ, simplexFlow n c₁ (φ p), Int.fract c₂)`, by
+  the flow property of `simplexFlow` and the period `1` of `σ.H` in time; the family vanishes at
+  the scale `0`; and its Hamiltonian vector fields, read in the chart at any point, are continuous
+  jointly in the parameter, the domain point and the point of the chart. These are the
+  hypotheses on the rescaled data of Tau Ceti's
+  `TauCeti.SmoothTwoForm.tendstoLocallyUniformlyOn_floerEnergyDensity_of_mapsTo_parametric`, over
+  parameters that, for bounded scales, lie in a compact set even where the centres do not
+  converge. The continuity follows from
+  `Floer.JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt`, for the simplex
+  as its own space of parameters, and Tau Ceti's
+  `TauCeti.SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_rescale`.
 * `Floer.JHSimplex.tames_symplecticFormAt_cylinderJ`,
   `Floer.JHSimplex.exists_pos_forall_mul_norm_mvfderiv_sq_le_cylinderJ`,
   `Floer.JHSimplex.exists_forall_norm_mvfderiv_hamiltonianVectorField_cylinderKt_le`: on a compact
@@ -260,6 +278,96 @@ theorem contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (σ : JHSi
       ⟨⟨simplexFlow_mem_orderPolytope _ (φ q.1.1).property, mem_univ _⟩, hq.2⟩
 
 end Regularity
+
+/-! ### The rescaled Hamiltonians as one family -/
+
+/-- **The rescaled Hamiltonians along the shifted cylinders, as one family.** For a family `σ` of
+Floer data over the simplex, the Hamiltonian at the parameter `q = (κ, b, τ)`, made of a scale `κ`,
+a point `b` of the simplex and a time `τ`, is `κ` times `-σ.H` at the point at time `κ s` of the
+flow line through `b` and the time `τ + κ t`, as a function of `w = (s, t)` and of the point of `M`
+(`rescaledKt_apply`). The rescaled Hamiltonians `w ↦ κ · σ.cylinderKt φ p (c + κ w)` of every
+parameter `p` and centre `c` are members of this family (`rescaledKt_eq_mul_cylinderKt`), which
+itself depends neither on `φ` nor on the centres. -/
+noncomputable def rescaledKt (σ : JHSimplex ω n) :
+    ℝ × orderPolytope (Fin n) × ℝ → ℝ × ℝ → M → ℝ :=
+  fun q w y ↦ q.1 * -σ.H ⟨simplexFlow n (q.1 * w.1) q.2.1,
+    simplexFlow_mem_orderPolytope _ q.2.1.property⟩ (q.2.2 + q.1 * w.2) y
+
+theorem rescaledKt_def (σ : JHSimplex ω n) :
+    σ.rescaledKt = fun q w y ↦ q.1 * -σ.H ⟨simplexFlow n (q.1 * w.1) q.2.1,
+      simplexFlow_mem_orderPolytope _ q.2.1.property⟩ (q.2.2 + q.1 * w.2) y :=
+  (rfl)
+
+theorem rescaledKt_apply (σ : JHSimplex ω n) (q : ℝ × orderPolytope (Fin n) × ℝ) (w : ℝ × ℝ)
+    (y : M) : σ.rescaledKt q w y = q.1 * -σ.H ⟨simplexFlow n (q.1 * w.1) q.2.1,
+      simplexFlow_mem_orderPolytope _ q.2.1.property⟩ (q.2.2 + q.1 * w.2) y := by
+  rw [rescaledKt_def]
+
+/-- At the scale `0`, the rescaled Hamiltonians vanish. -/
+theorem rescaledKt_eq_zero (σ : JHSimplex ω n) {q : ℝ × orderPolytope (Fin n) × ℝ}
+    (hq : q.1 = 0) : σ.rescaledKt q = fun (_ : ℝ × ℝ) (_ : M) ↦ (0 : ℝ) := by
+  funext w y
+  rw [rescaledKt_apply, hq, zero_mul]
+
+/-- **The rescaled Hamiltonians along a shifted cylinder are members of the family.** For a
+parameter `p`, a centre `c = (c₁, c₂)` and a scale `κ`, the Hamiltonians
+`w ↦ κ · σ.cylinderKt φ p (c + κ w)` are those of `σ.rescaledKt` at the scale `κ`, the point
+`simplexFlow n c₁ (φ p)` of the simplex and the time `Int.fract c₂`. This follows from the flow
+property of `simplexFlow` and the period `1` of `σ.H` in time. -/
+theorem rescaledKt_eq_mul_cylinderKt (σ : JHSimplex ω n) (φ : P → orderPolytope (Fin n)) (p : P)
+    (c : ℝ × ℝ) (κ : ℝ) :
+    σ.rescaledKt (κ, ⟨simplexFlow n c.1 (φ p), simplexFlow_mem_orderPolytope c.1 (φ p).property⟩,
+        Int.fract c.2) = fun w y ↦ κ * σ.cylinderKt φ p (c + κ • w) y := by
+  funext w y
+  rw [rescaledKt_apply, cylinderKt_apply]
+  simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
+  have hb : (⟨simplexFlow n (κ * w.1) (simplexFlow n c.1 (φ p)),
+      simplexFlow_mem_orderPolytope _ (simplexFlow_mem_orderPolytope c.1 (φ p).property)⟩ :
+        orderPolytope (Fin n)) =
+      ⟨simplexFlow n (c.1 + κ * w.1) (φ p), simplexFlow_mem_orderPolytope _ (φ p).property⟩ :=
+    Subtype.ext ((simplexFlow_simplexFlow _ _ (φ p).property).trans (by rw [add_comm]))
+  have ht := Function.Periodic.sub_int_mul_eq (σ.periodic ⟨simplexFlow n (c.1 + κ * w.1) (φ p),
+    simplexFlow_mem_orderPolytope _ (φ p).property⟩) (x := c.2 + κ * w.2) ⌊c.2⌋
+  rw [mul_one, add_sub_right_comm, Int.self_sub_floor] at ht
+  rw [hb, ht]
+
+/-- **Continuity of the Hamiltonian vector fields of the rescaled family.** The Hamiltonian vector
+fields of the Hamiltonians `σ.rescaledKt`, as one family over the parameters `(q, w)`, with
+`q = (κ, b, τ)` and `w ∈ ℝ²`, and read in the chart at any `α`, are continuous on
+`univ ×ˢ (extChartAt I α).target`. This is the form of the hypotheses on the perturbations of
+Tau Ceti's `TauCeti.SmoothTwoForm.tendstoLocallyUniformlyOn_floerEnergyDensity_of_mapsTo_parametric`
+with `W = univ`. -/
+theorem continuousOn_hamiltonianVectorFieldInChartAt_uncurry_rescaledKt (σ : JHSimplex ω n)
+    (α : M) :
+    ContinuousOn (ω.hamiltonianVectorFieldInChartAt α (uncurry σ.rescaledKt))
+      (univ ×ˢ (extChartAt I α).target) := by
+  classical
+  have : Nonempty (orderPolytope (Fin n)) :=
+    interior_orderPolytope_nonempty.mono interior_subset |>.to_subtype
+  -- The simplex as a parameter space over itself, through any map that is the identity on it.
+  set φ : (Fin n → ℝ) → orderPolytope (Fin n) :=
+    fun b ↦ if h : b ∈ orderPolytope (Fin n) then ⟨b, h⟩ else Classical.arbitrary _ with hφ_def
+  have hφ (b : orderPolytope (Fin n)) : φ b = b := by simp [hφ_def]
+  -- The rescaled Hamiltonians of the cylinders over this parametrization, as one family.
+  have hX := SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_rescale
+    (σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (k := 0) (φ := φ)
+      (contDiffOn_id.congr fun b hb ↦ by simp [hφ_def, hb]) α)
+    (S := (((orderPolytope (Fin n) ×ˢ univ) ×ˢ univ) ×ˢ univ) ×ˢ (extChartAt I α).target)
+    fun _ hq ↦ ⟨⟨hq.1.1.1.1, mem_univ _⟩, hq.2⟩
+  -- `σ.rescaledKt` is this family at the point `b`, the centre `(0, τ)` and the scale `κ`.
+  set ι : ((ℝ × orderPolytope (Fin n) × ℝ) × (ℝ × ℝ)) × E →
+      ((((Fin n → ℝ) × (ℝ × ℝ)) × ℝ) × (ℝ × ℝ)) × E :=
+    fun q ↦ (((((q.1.1.2.1 : Fin n → ℝ), (0, q.1.1.2.2)), q.1.1.1), q.1.2), q.2)
+  have hι : Continuous ι := by fun_prop
+  refine (hX.continuousOn.comp hι.continuousOn
+    fun q (hq : q ∈ univ ×ˢ (extChartAt I α).target) ↦
+      ⟨⟨⟨⟨q.1.1.2.1.property, mem_univ _⟩, mem_univ _⟩, mem_univ _⟩, hq.2⟩).congr
+    fun ⟨⟨q, w⟩, y⟩ _ ↦ ?_
+  simp only [Function.comp_apply, ι, SmoothTwoForm.hamiltonianVectorFieldInChartAt_uncurry]
+  refine congrArg (fun K ↦ ω.hamiltonianVectorFieldInChartAt α K (w, y)) ?_
+  funext v x
+  rw [rescaledKt_apply, cylinderKt_apply]
+  simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul, zero_add, hφ]
 
 /-! ### Tameness and uniform constants -/
 
