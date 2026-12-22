@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regula
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
-import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIso
 
 /-!
 # The derivative of the moving term along a smooth family
@@ -26,7 +25,7 @@ part along a smooth family `t ↦ (u t, e t)` through `x.u`, with `e` differenti
   (`SymplecticGeometry.StableMap.ThickenedMap.markTermIn`) in the direction `D` of the derivative
   at `0` of the motion of the marks `t ↦ x.markDirection α (fun k ↦ u t x_k) ∘ (x.φ α).perm.symm`:
   the antilinear part of the derivative in the marks of the pullback of the perturbation of
-  `e 0` (`SymplecticGeometry.StableMap.Datum.pullbackIsoDeriv`) at `x.φ α z`, along `D`, composed
+  `e 0` (`SymplecticGeometry.CurveChart.pullbackIsoDeriv`) at `x.φ α z`, along `D`, composed
   with the differential of `x.φ α` at `z`.
 * `SymplecticGeometry.StableMap.ThickenedMap.hasDerivAt_sectionInChart_movingPullback`: the same,
   read in the chart of `M` at `u 0 z`, as a derivative that exists.
@@ -42,7 +41,7 @@ is `G` at the centre of the unfolding (`ThickenedMap.pullback_eq_comp_iso_center
 (`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`), so the derivative splits into
 the two partial derivatives
 (`SymplecticGeometry.StableMap.sectionDeriv_eq_sectionDeriv_add_mfderiv`); the one in `y` is
-`Datum.pullbackIsoDeriv` by its definition, and both chart readings are
+`CurveChart.pullbackIsoDeriv` by its definition, and both chart readings are
 differentiable (`SymplecticGeometry.StableMap.differentiableAt_sectionInChart_of_eventuallyEq`).
 For a family `e t`, both terms are linear in the vector and agree at `t = 0`
 (`ThickenedMap.movingPullback_u`). The product rule for a path of linear maps on the
@@ -223,7 +222,7 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
       ((Jfam x.p).almostComplexStructureAt (u t z)).toLinearMap
       (α.val.chart.pullback (α.val.perturbation f).val (x.φ α) (u t) z))) G hG hy hu' hs hs₀]
   -- The moving term at `u 0 z` is a fixed continuous linear map of the pullback, which is
-  -- differentiable in the position with derivative `Datum.pullbackIsoDeriv` at the centre.
+  -- differentiable in the position with derivative `CurveChart.pullbackIsoDeriv` at the centre.
   set Λ : (ℂ →L[ℝ] F) →L[ℝ] ℂ →L[ℝ] F := LinearMap.toContinuousLinearMap
     (LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ complexAntilinearPart
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
@@ -242,7 +241,7 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
   have key : ∀ c' : (w α).U, c' = ⟨_, (w α).center_mem⟩ → ∀ v,
       mfderiv (M' := ℂ →L[ℝ] F) (ModelWithCorners.pi fun _ : Fin α.val.r ↦ 𝓘(ℝ, ℂ))
         𝓘(ℝ, ℂ →L[ℝ] F) (fun p ↦ G p (u 0 z)) c' v =
-      Λ (α.val.pullbackIsoDeriv f (w α) (x.φ α z) (u 0 z) v) := by
+      Λ (α.val.chart.pullbackIsoDeriv (α.val.perturbation f).val (w α) (x.φ α z) (u 0 z) v) := by
     rintro _ rfl v
     have hP := ((α.val.chart.contMDiff_pullback_iso
       (α.val.chart.perturbationForms_le_smoothRelativeForms (α.val.perturbation f).property)
@@ -250,9 +249,10 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
       (x := ⟨_, (w α).center_mem⟩) (by simp)).hasMFDerivAt
     rw [hGΛ]
     exact (congrArg (fun L ↦ L v) (Λ.hasMFDerivAt.comp _ hP).mfderiv).trans
-      (congrArg Λ (congrArg (fun L ↦ L v) (Datum.pullbackIsoDeriv_def ..).symm))
+      (congrArg Λ (congrArg (fun L ↦ L v) (CurveChart.pullbackIsoDeriv_def ..).symm))
   refine congrArg _ ((key _ hy0 _).trans ((congrArg
-    (fun v ↦ Λ (α.val.pullbackIsoDeriv f (w α) (x.φ α z) (u 0 z) v)) hyv).trans ?_))
+    (fun v ↦ Λ (α.val.chart.pullbackIsoDeriv (α.val.perturbation f).val (w α) (x.φ α z) (u 0 z) v))
+      hyv).trans ?_))
   -- `Λ` is the antilinear part after the differential of `x.φ α`, by its definition.
   exact (markTermIn_apply ..).symm
 
