@@ -111,10 +111,14 @@ component by an invertible matrix, so the cross ratios are those of a configurat
 parameters are dense and the cross ratios are continuous near `(0, 0)`, they lie in the closed set
 `moduliSet L` near `(0, 0)` (`TreeCurve.eventually_plumbCrossRatios_mem_moduliSet`). At `(0, 0)`
 this says that the cross ratios of a stable tree lie in `moduliSet L`
-(`TreeCurve.crossRatios_mem_moduliSet`), which defines its point `TreeCurve.toModuli` in
-`Smoothing.lean`. The plumbing `TreeCurve.plumb C hC s t` of a stable tree is the point with
-these cross ratios, so near `(0, 0)` its cross ratios are quotients of polynomials in `(s, t)`
-that do not vanish together (`TreeCurve.crossRatios_plumb`).
+(`TreeCurve.crossRatios_mem_moduliSet`), so a stable tree `C` defines a point
+`TreeCurve.toModuli C hC` of `Moduli L`. It depends only on the isomorphism class of `C`
+(`TreeCurve.toModuli_eq_of_iso`), and for the curve with one component it is the cross-ratio
+vector of the configuration (`TreeCurve.toModuli_ofConfig`). The plumbing
+`TreeCurve.plumb C hC s t` of a stable tree is the point with the cross ratios
+`TreeCurve.plumbCrossRatios C s t`, so near `(0, 0)` its cross ratios are quotients of polynomials
+in `(s, t)` that do not vanish together (`TreeCurve.crossRatios_plumb`), and at `(0, 0)` it is
+`C.toModuli hC` (`TreeCurve.plumb_zero`).
 
 ## Main definitions
 
@@ -132,6 +136,8 @@ that do not vanish together (`TreeCurve.crossRatios_plumb`).
 * `SymplecticGeometry.StableCurve.TreeCurve.plumbCrossRatios`: the cross ratios of the plumbing,
   quotients of the polynomials `SymplecticGeometry.StableCurve.TreeCurve.plumbNum` and
   `SymplecticGeometry.StableCurve.TreeCurve.plumbDen`.
+* `SymplecticGeometry.StableCurve.TreeCurve.toModuli`: the point of the space of stable curves of
+  a stable tree of spheres.
 * `SymplecticGeometry.StableCurve.TreeCurve.plumb`: the plumbing of a stable tree of spheres.
 
 ## Main results
@@ -157,8 +163,12 @@ that do not vanish together (`TreeCurve.crossRatios_plumb`).
   `(0, 0)` the cross ratios of the plumbing lie in the space of stable curves.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_mem_moduliSet`: the cross ratios of a
   stable tree of spheres lie in the space of stable curves.
+* `SymplecticGeometry.StableCurve.TreeCurve.toModuli_eq_of_iso`: isomorphic stable trees give the
+  same point.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_plumb`: near `(0, 0)` the cross ratios of
   the plumbing are quotients of polynomials in the parameters.
+* `SymplecticGeometry.StableCurve.TreeCurve.plumb_zero`: the plumbing of a stable tree at
+  parameters `(0, 0)` is its point.
 
 ## References
 
@@ -1192,22 +1202,47 @@ theorem crossRatios_mem_moduliSet (hC : C.IsStable) : C.crossRatios ∈ moduliSe
   have h := (C.eventually_plumbCrossRatios_mem_moduliSet hC).self_of_nhds
   rwa [Prod.fst_zero, Prod.snd_zero, plumbCrossRatios_zero] at h
 
+/-- **The point of the space of stable curves of a stable tree of spheres**: its cross
+ratios. -/
+def toModuli (hC : C.IsStable) : Moduli L :=
+  ⟨C.crossRatios, C.crossRatios_mem_moduliSet hC⟩
+
+/-- The coordinates of the point of a stable tree of spheres are its cross ratios. -/
+@[simp]
+theorem coe_toModuli (hC : C.IsStable) :
+    (C.toModuli hC : (Fin 4 ↪ L) → OnePoint ℂ) = C.crossRatios :=
+  (rfl)
+
+/-- Isomorphic stable trees of spheres give the same point of the space of stable curves. -/
+theorem toModuli_eq_of_iso {C' : TreeCurve L} (e : C.Iso C') (hC : C.IsStable)
+    (hC' : C'.IsStable) : C.toModuli hC = C'.toModuli hC' :=
+  Subtype.ext (crossRatios_eq_of_iso e)
+
+/-- The point of the space of stable curves of the curve of a configuration is the cross-ratio
+vector of the configuration. -/
+@[simp]
+theorem toModuli_ofConfig (p : L ↪ OnePoint ℂ) (hC : (ofConfig p).IsStable) :
+    (ofConfig p).toModuli hC =
+      ⟨StableCurve.crossRatios p,
+        StableCurve.crossRatios_mem_moduliSet ((isStable_ofConfig_iff p).1 hC) p⟩ :=
+  Subtype.ext (crossRatios_ofConfig p)
+
 open scoped Classical in
 /-- **The plumbing of a stable tree of spheres** with stratum parameters `s` and gluing
 parameters `t`, one for each node: the point of the space of stable curves whose cross ratios
 are `TreeCurve.plumbCrossRatios C s t`, for `(s, t)` near `0`
-(`TreeCurve.eventually_coe_plumb`), and the point with the cross ratios `C.crossRatios` of the
-tree where `TreeCurve.plumbCrossRatios C s t` is not in `moduliSet L`. -/
+(`TreeCurve.eventually_coe_plumb`), and the point `C.toModuli hC` of the tree where
+`TreeCurve.plumbCrossRatios C s t` is not in `moduliSet L`. -/
 def plumb (hC : C.IsStable) (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) : Moduli L :=
   if h : C.plumbCrossRatios s t ∈ moduliSet L then ⟨_, h⟩
-  else ⟨C.crossRatios, C.crossRatios_mem_moduliSet hC⟩
+  else C.toModuli hC
 
 open scoped Classical in
 /-- The definition of the plumbing of a stable tree of spheres. -/
 theorem plumb_def (hC : C.IsStable) (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) :
     C.plumb hC s t =
       if h : C.plumbCrossRatios s t ∈ moduliSet L then ⟨_, h⟩
-      else ⟨C.crossRatios, C.crossRatios_mem_moduliSet hC⟩ :=
+      else C.toModuli hC :=
   (rfl)
 
 /-- Near `(0, 0)` the cross ratios of the plumbing are `TreeCurve.plumbCrossRatios`. -/
@@ -1216,6 +1251,13 @@ theorem eventually_coe_plumb (hC : C.IsStable) :
       (C.plumb hC st.1 st.2 : (Fin 4 ↪ L) → OnePoint ℂ) = C.plumbCrossRatios st.1 st.2 := by
   filter_upwards [C.eventually_plumbCrossRatios_mem_moduliSet hC] with st h
   simp [plumb_def, h]
+
+/-- **At `(0, 0)` the plumbing of a stable tree is its point** of the space of stable curves. -/
+theorem plumb_zero (hC : C.IsStable) : C.plumb hC 0 0 = C.toModuli hC := by
+  refine Subtype.ext ?_
+  have h := (C.eventually_coe_plumb hC).self_of_nhds
+  rw [Prod.fst_zero, Prod.snd_zero] at h
+  rw [h, plumbCrossRatios_zero, coe_toModuli]
 
 /-- **The cross ratios of the plumbing are rational in the parameters.** For each quadruple `q`
 of labels there are polynomials `P` and `Q` in the parameters `(s, t)` such that, on a

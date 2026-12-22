@@ -239,7 +239,8 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
   -- the stalk isomorphism of `φ_C` on `C` is the map of local homology of `φ_C`
   have hd :=
     orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom k I'
-      I' φC.toContinuousMap φC.isHomeomorph ⟨x, hxC⟩ hφxC
+      I' φC.toContinuousMap φC.isHomeomorph ⟨x, hxC⟩ _ rfl hφxC
+  rw [eqToHom_refl, Category.id_comp] at hd
   have hz : ∀ w, (localHomologyMap (ModuleCat.of k k) φC.toContinuousMap hφCpre a).hom.lTensor
       (k ⊗[ℤ] orientationModule F)
       (TensorProduct.map LinearMap.id

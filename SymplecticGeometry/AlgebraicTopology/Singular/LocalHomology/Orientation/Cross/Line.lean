@@ -11,10 +11,12 @@ public import SymplecticGeometry.Data.Set.Prod
 public import SymplecticGeometry.Topology.Category.TopPair
 public import SymplecticGeometry.Topology.ContinuousMap.Basic
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Cross
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.DualLine
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.DualLine
 public import TauCeti.Topology.Homeomorph.Action
 import Mathlib.CategoryTheory.Monoidal.Mon
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Linear
 
@@ -68,6 +70,10 @@ commutes with the maps of local homology induced by the inclusions `U → Y` and
 and `U` is a neighbourhood of `y`, these maps are the excision isomorphisms
 (`TauCeti.isIso_localHomologyMap_subtypeVal_of_mem_nhds` for `U → Y`, and
 `TauCeti.isIso_localHomologyMap_singleton_of_isEmbedding` for `F × U → F × Y`).
+For an open `U`, the inverses of these excision isomorphisms commute with the cross product too
+(`SymplecticGeometry.localHomologyIsoOfIsOpenEmbedding_inv_orientationLineCross`), and the
+naturality holds through a change of degree
+(`SymplecticGeometry.eqToHom_localHomologyMap_prodMap_orientationLineCross`).
 
 The cross product with orientation lines is associative
 (`SymplecticGeometry.orientationLineCross_assoc`). Let `F₁` and `F₂` be finite-dimensional real
@@ -462,7 +468,7 @@ on the second factor. -/
 theorem localHomologyMap_comp_orientationLineCross {Y' : Type w} [TopologicalSpace Y']
     (g : C(Y, Y')) {y : Y} {y' : Y'} (hg : g ⁻¹' {y'} ⊆ {y}) (a : ℕ) :
     (localHomologyMap (ModuleCat.of k k) ((ContinuousMap.id F).prodMap g)
-        (Set.preimage_prodMap_singleton_subset (x := (0 : F)) (fun _ h ↦ h) hg)
+        (ContinuousMap.preimage_id_prodMap_singleton_subset _ 0 hg)
         (finrank ℝ F + a)).hom ∘ₗ orientationLineCross k F y a =
       orientationLineCross k F y' a ∘ₗ
         (localHomologyMap (ModuleCat.of k k) g hg a).hom.lTensor _ := by
@@ -472,7 +478,7 @@ theorem localHomologyMap_comp_orientationLineCross {Y' : Type w} [TopologicalSpa
     ContinuousMap.ext fun _ ↦ rfl
   refine (congrArg (fun f ↦ f.hom ∘ₗ orientationLineCross k F y a)
     (localHomologyMap_congr (ModuleCat.of k k) hj
-      (Set.preimage_prodMap_singleton_subset (x := (0 : F)) (fun _ h ↦ h) hg)
+      (ContinuousMap.preimage_id_prodMap_singleton_subset _ 0 hg)
       (finrank ℝ F + a))).trans ?_
   simpa [ContinuousLinearMap.det] using localHomologyMap_prodMap_comp_orientationLineCross k F
     (ContinuousLinearEquiv.refl ℝ F) g hg a
@@ -493,28 +499,80 @@ theorem localHomologyMap_subtypeVal_comp_orientationLineCross (U : Set Y) (y : U
           (ContinuousMap.preimage_subtypeVal_singleton U y).subset a).hom.lTensor _ :=
   localHomologyMap_comp_orientationLineCross k F _ _ a
 
+/-- **Excision commutes with the cross product with the orientation line.** For an open set
+`V` of a `T₁` space `Y` and a point `p ∈ V`, the inverse of excision along `F × V ⊆ F × Y` sends
+the cross product `u × v` at `p` in `Y` to the cross product of `u` with the inverse of excision
+along `V ⊆ Y` of `v`. -/
+theorem localHomologyIsoOfIsOpenEmbedding_inv_orientationLineCross [T1Space Y] {V : Set Y}
+    (hV : IsOpen V) (p : V) (a : ℕ) (u : k ⊗[ℤ] orientationModule F)
+    (v : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({(p : Y)} : Set Y) a) :
+    (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+        (IsOpenEmbedding.id.prodMap hV.isOpenEmbedding_subtypeVal) ((0 : F), p)
+        (finrank ℝ F + a)).inv.hom (orientationLineCross k F (p : Y) a (u ⊗ₜ v)) =
+      orientationLineCross k F p a
+        (u ⊗ₜ (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+          hV.isOpenEmbedding_subtypeVal p a).inv.hom v) := by
+  have h1 := LinearMap.congr_fun (localHomologyMap_subtypeVal_comp_orientationLineCross k F V p a)
+    (u ⊗ₜ[k] (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+      hV.isOpenEmbedding_subtypeVal p a).inv.hom v)
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.lTensor_tmul,
+    ← localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal _ hV.isOpenEmbedding_subtypeVal,
+    Iso.inv_hom_id_apply] at h1
+  have hj : (ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal V) =
+      ⟨_, (IsOpenEmbedding.id.prodMap hV.isOpenEmbedding_subtypeVal (X := F)).continuous⟩ :=
+    ContinuousMap.ext fun _ ↦ rfl
+  rw [← h1, localHomologyMap_congr _ hj,
+    ← localHomologyIsoOfIsOpenEmbedding_hom _
+      (IsOpenEmbedding.id.prodMap hV.isOpenEmbedding_subtypeVal),
+    Iso.hom_inv_id_apply]
+
+/-- **Naturality of the cross product with the orientation line, through changes of degree.**
+For a continuous map `g : Y → Y'` with `g ⁻¹' {y'} ⊆ {y}`, the map of local homology of
+`id × g : F × Y → F × Y'` in a degree `d` equal to `dim F + a` sends the cross product `u × β` at
+`y` to the cross product at `y'` of `u` with the image of `β` under `g`. -/
+theorem eqToHom_localHomologyMap_prodMap_orientationLineCross {Y' : Type w}
+    [TopologicalSpace Y'] (g : C(Y, Y')) {y : Y} {y' : Y'} (hg : g ⁻¹' {y'} ⊆ {y}) (a d : ℕ)
+    (q : finrank ℝ F + a = d) (u : k ⊗[ℤ] orientationModule F)
+    (β : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y} : Set Y) a) :
+    (eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
+        ({((0 : F), y')} : Set (F × Y'))) q.symm)).hom
+      ((localHomologyMap (ModuleCat.of k k) ((ContinuousMap.id F).prodMap g)
+          (Set.preimage_prodMap_singleton_subset (x := (0 : F)) (fun _ h ↦ h) hg) d).hom
+        ((eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
+            ({((0 : F), y)} : Set (F × Y))) q)).hom
+          (orientationLineCross k F y a (u ⊗ₜ β)))) =
+      orientationLineCross k F y' a (u ⊗ₜ (localHomologyMap (ModuleCat.of k k) g hg a).hom β) := by
+  subst q
+  simp only [eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply]
+  exact LinearMap.congr_fun (localHomologyMap_comp_orientationLineCross k F g hg a) (u ⊗ₜ[k] β)
+
 /-- **Associativity of the cross product with orientation lines.** For finite-dimensional real
 normed spaces `F₁` and `F₂`, `u₁ ∈ k ⊗ o_F₁`, `u₂ ∈ k ⊗ o_F₂` and `β ∈ Hₐ(Y, Y ∖ {y}; k)`, take
 the cross product with the orientation line of `F₁ × F₂` of the element `u₁ × u₂` of
 `k ⊗ o_(F₁ × F₂)` (`TauCeti.baseChangeOrientationModuleCrossEquiv`) and `β`, read it in degree
-`dim F₁ + (dim F₂ + a)` and map it by the homeomorphism `(F₁ × F₂) × Y ≃ₜ F₁ × (F₂ × Y)`. The
-result is the cross product with the orientation line of `F₁` of `u₁` and of the cross product
-with that of `F₂` of `u₂` and `β`. The factors stay in the order `F₁`, `F₂`, `Y`, so no sign
-enters. -/
+`dim F₁ + d` for a degree `d` equal to `dim F₂ + a`, and map it by the homeomorphism
+`(F₁ × F₂) × Y ≃ₜ F₁ × (F₂ × Y)`. The result is the cross product with the orientation line of
+`F₁` of `u₁` and of the cross product with that of `F₂` of `u₂` and `β`, read in degree `d`. The
+factors stay in the order `F₁`, `F₂`, `Y`, so no sign enters. -/
 theorem orientationLineCross_assoc (F₁ F₂ : Type w) [NormedAddCommGroup F₁] [NormedSpace ℝ F₁]
     [FiniteDimensional ℝ F₁] [NormedAddCommGroup F₂] [NormedSpace ℝ F₂] [FiniteDimensional ℝ F₂]
-    (y : Y) (a : ℕ) (u₁ : k ⊗[ℤ] orientationModule F₁) (u₂ : k ⊗[ℤ] orientationModule F₂)
+    (y : Y) (a d : ℕ) (hd : finrank ℝ F₂ + a = d)
+    (e : finrank ℝ (F₁ × F₂) + a = finrank ℝ F₁ + d) (u₁ : k ⊗[ℤ] orientationModule F₁)
+    (u₂ : k ⊗[ℤ] orientationModule F₂)
     (β : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y} : Set Y) a) :
     (localHomologyMap (ModuleCat.of k k) (Homeomorph.prodAssoc F₁ F₂ Y).toContinuousMap
         (Homeomorph.preimage_singleton_subset_of_apply_eq (y := ((0 : F₁), ((0 : F₂), y))) rfl)
-        (finrank ℝ F₁ + (finrank ℝ F₂ + a))).hom
+        (finrank ℝ F₁ + d)).hom
       ((eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
-          ({(((0 : F₁), (0 : F₂)), y)} : Set ((F₁ × F₂) × Y)))
-          (by rw [finrank_prod, Nat.add_assoc]))).hom
+          ({(((0 : F₁), (0 : F₂)), y)} : Set ((F₁ × F₂) × Y))) e)).hom
         (orientationLineCross k (F₁ × F₂) y a
           (baseChangeOrientationModuleCrossEquiv k F₁ F₂ (u₁ ⊗ₜ u₂) ⊗ₜ β))) =
-      orientationLineCross k F₁ ((0 : F₂), y) (finrank ℝ F₂ + a)
-        (u₁ ⊗ₜ orientationLineCross k F₂ y a (u₂ ⊗ₜ β)) := by
+      orientationLineCross k F₁ ((0 : F₂), y) d
+        (u₁ ⊗ₜ (eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
+            ({((0 : F₂), y)} : Set (F₂ × Y))) hd)).hom
+          (orientationLineCross k F₂ y a (u₂ ⊗ₜ β))) := by
+  subst hd
+  simp only [eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply]
   -- The class of `u₁ × u₂` is the cross product of the classes of `u₁` and `u₂`, read in any
   -- degree `N = dim F₁ + dim F₂` (Tau Ceti's description of it, in degree `dim (F₁ × F₂)`).
   have key : ∀ (N : ℕ) (hN : finrank ℝ F₁ + finrank ℝ F₂ = N)
