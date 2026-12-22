@@ -119,6 +119,11 @@ theorem ofStableMap_b :
     (ofStableMap x α hT m' hm₁ hm₂ b φ).b ⟨α, Finset.mem_singleton_self α⟩ = b :=
   (rfl)
 
+@[simp]
+theorem ofStableMap_φ :
+    (ofStableMap x α hT m' hm₁ hm₂ b φ).φ ⟨α, Finset.mem_singleton_self α⟩ = φ :=
+  (rfl)
+
 /-- **The stable map of the thickened map of a stable map** is that stable map: the restriction of
 `ofStableMap x …` to the empty set of data, whose vector vanishes at `α`, has the stable map `x`. -/
 @[simp]
