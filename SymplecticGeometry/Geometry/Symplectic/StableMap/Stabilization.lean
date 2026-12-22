@@ -608,16 +608,10 @@ theorem frozenPerturbation_toFun_single_ofPerturbationForms [FiniteDimensional �
         (Pi.single (M := fun a : A ↦ a.val.E) ⟨_, hα⟩ (Pi.single 1 (Pi.single k 1))) v =
       ((Jfam x.p).pullbackComplexStructure (componentMap hu i)).fiberEquiv y
         ((σ k i).val y v) := by
-  rw [frozenPerturbation_toFun_apply, sum_apply,
-    Finset.sum_eq_single (⟨_, hα⟩ : A)]
-  · rw [Pi.single_eq_same (M := fun a : A ↦ a.val.E),
-      Datum.ofPerturbationForms_perturbation_single, LinearMap.coe_toContinuousLinearMap']
-    exact c.complexAntilinearPart_pullback_eq_fiberEquiv hu (Jfam x.p) (η k).val
-      (x.φ ⟨_, hα⟩) (σ k) (hη k i y) v
-  · intro a _ ha
-    rw [Pi.single_eq_of_ne (M := fun a : A ↦ a.val.E) ha, map_zero, ZeroMemClass.coe_zero,
-      CurveChart.pullback_zero, map_zero, map_zero, zero_apply]
-  · exact fun h ↦ (h (Finset.mem_univ _)).elim
+  rw [frozenPerturbation_toFun_single, Datum.ofPerturbationForms_perturbation_single,
+    LinearMap.coe_toContinuousLinearMap']
+  exact c.complexAntilinearPart_pullback_eq_fiberEquiv hu (Jfam x.p) (η k).val
+    (x.φ ⟨_, hα⟩) (σ k) (hη k i y) v
 
 end ThickenedMap
 
