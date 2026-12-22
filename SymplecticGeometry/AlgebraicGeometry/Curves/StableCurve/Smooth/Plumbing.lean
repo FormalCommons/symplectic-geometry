@@ -1197,7 +1197,7 @@ open scoped Classical in
 parameters `t`, one for each node: the point of the space of stable curves whose cross ratios
 are `TreeCurve.plumbCrossRatios C s t`, for `(s, t)` near `0`
 (`TreeCurve.eventually_coe_plumb`), and the point with the cross ratios `C.crossRatios` of the
-tree where they are not in `moduliSet L`. -/
+tree where `TreeCurve.plumbCrossRatios C s t` is not in `moduliSet L`. -/
 def plumb (hC : C.IsStable) (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) : Moduli L :=
   if h : C.plumbCrossRatios s t ∈ moduliSet L then ⟨_, h⟩
   else ⟨C.crossRatios, C.crossRatios_mem_moduliSet hC⟩
