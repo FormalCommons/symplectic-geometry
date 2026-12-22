@@ -9,6 +9,7 @@ public import TauCeti.Analysis.Complex.Beltrami.Linear
 import SymplecticGeometry.Analysis.Calculus.ContDiff.TendstoAt
 import TauCeti.Analysis.Calculus.InverseFunctionTheorem.Family
 import TauCeti.Analysis.Complex.Beltrami.Convergence
+import SymplecticGeometry.Logic.Equiv.PartialEquiv
 
 /-!
 # Isothermal charts of a `C¹` family of planar complex structures
@@ -164,20 +165,19 @@ theorem exists_isothermal_charts_tendstoUniformlyOn_of_contDiffAt {B : Type*}
   obtain ⟨e₀, e', T₀, hT₀o, hT₀, he₀eq, -, he₀V, hT₀e₀, he₀s, hev, hsymm⟩ :=
     exists_openPartialHomeomorph_tendstoContDiffAt_symm (Φ := fun m ↦ ⇑(es m)) hVo hw₀V le_rfl
       (hes.mono fun _ h ↦ h.2.1) he1 hconvAt (heinv w₀ hw₀V)
-  -- Two partial homeomorphisms with the same function, the source of the first in that of the
-  -- second, have the same inverse on the target of the first.
-  have key (f g : OpenPartialHomeomorph ℂ ℂ) (hfg : ⇑f = ⇑g) (hs : f.source ⊆ g.source) :
-      ∀ y ∈ f.target, y ∈ g.target ∧ g.symm y = f.symm y := by
-    intro y hy
-    have hx := hs (f.map_target hy)
-    have hgx : g (f.symm y) = y := by rw [← hfg, f.right_inv hy]
-    exact ⟨hgx ▸ g.map_source hx, by rw [← hgx, g.left_inv hx, hgx]⟩
-  have heT₀ : ∀ y ∈ T₀, y ∈ e.target ∧ e.symm y = e₀.symm y := fun y hy ↦
-    key e₀ e he₀eq (heV.symm ▸ he₀V) y (hT₀e₀ hy)
+  -- `e` and the `es m` have the functions of `e₀` and the `e' m` on larger sources, so their
+  -- targets contain `T₀`, and their inverses agree with those of `e₀` and the `e' m` there.
+  have heT₀ : ∀ y ∈ T₀, y ∈ e.target ∧ e.symm y = e₀.symm y := by
+    have hs : e₀.source ⊆ e.source := heV.symm ▸ he₀V
+    have h : Set.EqOn e₀ e e₀.source := fun x _ ↦ congrFun he₀eq x
+    exact fun y hy ↦ ⟨e₀.toPartialEquiv.target_subset_of_eqOn_of_source_subset h hs (hT₀e₀ hy),
+      e₀.toPartialEquiv.symm_eqOn_of_eqOn_of_source_subset h hs (hT₀e₀ hy)⟩
   have hesT₀ : ∀ᶠ m in l, ∀ y ∈ T₀, y ∈ (es m).target ∧ (es m).symm y = (e' m).symm y := by
     filter_upwards [hev, hes] with m hm hm'
-    exact fun y hy ↦ key (e' m) (es m) hm.1 (by rw [hm.2.1, hm'.1]; exact he₀V) y
-      (hm.2.2.1 hy)
+    have hs : (e' m).source ⊆ (es m).source := by rw [hm.2.1, hm'.1]; exact he₀V
+    have h : Set.EqOn (e' m) (es m) (e' m).source := fun x _ ↦ congrFun hm.1 x
+    exact fun y hy ↦ ⟨(e' m).toPartialEquiv.target_subset_of_eqOn_of_source_subset h hs
+      (hm.2.2.1 hy), (e' m).toPartialEquiv.symm_eqOn_of_eqOn_of_source_subset h hs (hm.2.2.1 hy)⟩
   -- The inverses converge locally uniformly with their derivatives on `T₀`.
   obtain ⟨hlu, hluD⟩ := (tendstoContDiffAt_one_iff_tendstoLocallyUniformlyOn hT₀o
     (he₀s.mono hT₀e₀)).1 hsymm

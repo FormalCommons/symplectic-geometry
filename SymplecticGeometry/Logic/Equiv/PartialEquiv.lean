@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Notation.Indicator
 public import Mathlib.Logic.Equiv.PartialEquiv
 
 /-!
-# Partial equivalences: ranges, and transport of functions
+# Partial equivalences: ranges, extensions, and transport of functions
 
 A partial equivalence `e` defined on all of `α` has its target as range
 (`PartialEquiv.range_eq_target_of_source_eq_univ`).
@@ -17,6 +17,11 @@ A partial equivalence `e` defined on all of `α` has its target as range
 If `f` agrees with `g ∘ e` on the source of `e`, then `f ∘ e.symm` agrees with `g` on the target
 of `e` (`PartialEquiv.eqOn_comp_symm_of_eqOn`). Along a chart, this turns a formula for a
 function on the chart's source into one for its reading on the chart's target.
+
+If `e'` agrees with `e` on the source of `e`, and that source lies in the source of `e'`, then
+the target of `e` lies in that of `e'` (`PartialEquiv.target_subset_of_eqOn_of_source_subset`),
+and the inverse of `e'` agrees with that of `e` on it
+(`PartialEquiv.symm_eqOn_of_eqOn_of_source_subset`).
 
 For a partial equivalence `e : PartialEquiv α β` and a function `χ` on `α`, the function
 `χ ∘ e.symm` on `e '' W`, extended by `0` off `e '' W`, takes the value `χ z` at `e z` for each
@@ -43,6 +48,20 @@ target of `e`. -/
 theorem eqOn_comp_symm_of_eqOn {f : α → γ} {g : β → γ} (h : EqOn f (g ∘ e) e.source) :
     EqOn (f ∘ e.symm) g e.target := fun _ hy ↦ by
   rw [Function.comp_apply, h (e.map_target hy), Function.comp_apply, e.right_inv hy]
+
+/-- If `e'` agrees with `e` on the source of `e`, and that source lies in the source of `e'`,
+then the target of `e` lies in the target of `e'`. -/
+theorem target_subset_of_eqOn_of_source_subset {e' : PartialEquiv α β} (h : EqOn e e' e.source)
+    (hs : e.source ⊆ e'.source) : e.target ⊆ e'.target := by
+  rw [← e.image_source_eq_target, ← e'.image_source_eq_target, h.image_eq]
+  exact image_mono hs
+
+/-- If `e'` agrees with `e` on the source of `e`, and that source lies in the source of `e'`,
+then the inverse of `e'` agrees with that of `e` on the target of `e`. -/
+theorem symm_eqOn_of_eqOn_of_source_subset {e' : PartialEquiv α β} (h : EqOn e e' e.source)
+    (hs : e.source ⊆ e'.source) : EqOn e'.symm e.symm e.target := by
+  simpa using (e.isImage_source_target.symm_eq_on_of_inter_eq_of_eqOn (e' := e')
+    (by rw [inter_self, inter_eq_right.2 hs]) (by rwa [inter_self])).symm
 
 /-- The function `χ ∘ e.symm` on `e '' W`, extended by `0` off `e '' W`, takes the value `χ z`
 at `e z` for each `z ∈ W` in the source of `e`. -/

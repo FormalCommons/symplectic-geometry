@@ -12,6 +12,7 @@ import Mathlib.Analysis.Normed.Operator.Prod
 import Mathlib.Tactic.IntervalCases
 import TauCeti.Analysis.Calculus.Equicontinuity
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
+
 /-!
 # `C¹` convergence on open sets and under rescaling of the first factor
 
