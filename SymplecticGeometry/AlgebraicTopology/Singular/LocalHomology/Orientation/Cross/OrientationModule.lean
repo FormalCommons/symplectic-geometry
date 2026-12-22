@@ -236,7 +236,9 @@ theorem singularHomologyComplZeroPairCross_mul_assoc {R : ModuleCat.{w} k} (μ :
   -- The associativity of the cross product of local homology at the origins.
   have h := SymplecticGeometry.localHomologyMulCrossAt_assoc μ hμ (0 : E) (0 : F) (0 : G)
     p q r pq qr n hpq hqr hn hn'
-  simp only [SymplecticGeometry.localHomologyMulCrossAt_def, localHomologyMap_def,
+  simp only [
+    SymplecticGeometry.localHomologyMulCrossAt_eq_comp_singularHomologyMap_prodComplSingletonIso,
+    localHomologyMap_def,
     TopPair.prodComplSingletonIso_hom] at h
   simp only [singularHomologyComplZeroPairCross_def, ← Category.assoc,
     ← TopCat.singularHomologyCrossRelPair_def, TopPair.singularHomologyMapIso_hom]
