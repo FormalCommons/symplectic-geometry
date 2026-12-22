@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary
 public import SymplecticGeometry.Topology.Category.TopCat.Proper
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.KRestrictSingleton
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 import SymplecticGeometry.Topology.Sheaves.KSheaf.ToPresheaf
@@ -281,12 +282,8 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton
       (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN).presheaf.germ U p hpU ≫
         (relativeConeHomologyZeroSheafStalkBoundaryIso (ModuleCat.of k k) hN hp).hom := by
   have := ChartedSpace.locallyCompactSpace E N
-  -- the component on `{⟨p, hp⟩}` is `kRestrict` of the orientation K-sheaf between `eqToHom`s,
-  -- the first an identity, the others joined into one
-  rw [orientationKSheafKRestrictSingleton_def,
-    TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp, eqToHom_trans]
-  refine (whisker_eq _ (whisker_eq _ ((Category.assoc _ _ _).trans
-    (whisker_eq _ (eqToHom_trans _ _))))).trans ?_
+  -- the component on `{⟨p, hp⟩}` is `kRestrict` of the orientation K-sheaf and one `eqToHom`
+  rw [orientationKSheafKRestrictSingleton_comp_eqToHom]
   have hpU' : (({p} : Compacts M) : Set M) ⊆ U := by
     rw [Compacts.coe_singleton]
     exact singleton_subset_iff.2 hpU
@@ -344,12 +341,8 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_of_mem
             by rw [singleton_subset_iff, relativeConeSupportOf_apply, mem_preimage,
               Compacts.coeOrderHom_apply]; exact hpK) n := by
   have := ChartedSpace.locallyCompactSpace E N
-  -- the component on `{⟨p, hp⟩}` is `kRestrict` of the orientation K-sheaf between `eqToHom`s,
-  -- the first an identity, the others joined into one
-  rw [orientationKSheafKRestrictSingleton_def,
-    TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp, eqToHom_trans]
-  refine (whisker_eq _ (whisker_eq _ ((Category.assoc _ _ _).trans
-    (whisker_eq _ (eqToHom_trans _ _))))).trans ?_
+  -- the component on `{⟨p, hp⟩}` is `kRestrict` of the orientation K-sheaf and one `eqToHom`
+  rw [orientationKSheafKRestrictSingleton_comp_eqToHom]
   have hpK' : ({(⟨p, hp⟩ : N)} : Compacts N) ≤
       Compacts.properPreimage hN.isClosed.isProperMap_ofHom_subtypeVal K := by
     rw [← SetLike.coe_subset_coe, Compacts.coe_singleton, singleton_subset_iff]
