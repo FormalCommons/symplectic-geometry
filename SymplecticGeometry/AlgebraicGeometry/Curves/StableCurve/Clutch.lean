@@ -53,6 +53,9 @@ cross ratios of the clutching are read off from those of the two trees:
 * `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_clutch_some_inl`,
   `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_clutch_some_inr`: the nodes of the two trees
   stay where they are.
+* `SymplecticGeometry.StableCurve.TreeCurve.flagPointToward_clutch_inl_inl`,
+  `SymplecticGeometry.StableCurve.TreeCurve.flagPointToward_clutch_inr_inr`: between components of
+  one tree, the flag points of the clutching are those of that tree.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_clutch_of_inl`,
   `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_clutch_of_inr`,
   `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_clutch_eq_crossRatioOfPair`: the cross
@@ -187,6 +190,42 @@ theorem IsStable.clutch [Fintype L₁] [Fintype L₂] (h₁ : C₁.IsStable) (h�
 
 section PointToward
 
+/-- **Between components of `C₁`, the flag points of the clutching are those of `C₁`.** -/
+@[simp]
+theorem flagPointToward_clutch_inl_inl (u w : C₁.V) :
+    (C₁.clutch C₂).flagPointToward (.inl u) (.inl w) = C₁.flagPointToward u w := by
+  by_cases huw : u = w
+  · rw [huw, flagPointToward_self, flagPointToward_self]
+  refine flagPointToward_eq_apply_flagPointToward huw
+    (fun e ↦ (some (.inl e.1), e.2)) id (fun e hes _ ↦ ?_)
+    (fun _ _ hec ↦ (crosses_serreGraph_clutch_inl_inl_iff C₁.isTree.isAcyclic C₂.isTree.isAcyclic
+      (C₁.isTree.nonempty_path _ _)).2 hec)
+    (fun e _ _ ↦ ?_)
+  · rw [← hes]
+    exact serreGraph_src_clutch_some_inl (X := fun _ ↦ OnePoint ℂ)
+      (d₂ := C₂.data) C₁.marking C₂.marking e
+  · rw [flagPoint_clutch_some_inl]
+    -- The two sides agree by eta for the pair `e`.
+    rfl
+
+/-- **Between components of `C₂`, the flag points of the clutching are those of `C₂`.** -/
+@[simp]
+theorem flagPointToward_clutch_inr_inr (u w : C₂.V) :
+    (C₁.clutch C₂).flagPointToward (.inr u) (.inr w) = C₂.flagPointToward u w := by
+  by_cases huw : u = w
+  · rw [huw, flagPointToward_self, flagPointToward_self]
+  refine flagPointToward_eq_apply_flagPointToward huw
+    (fun e ↦ (some (.inr e.1), e.2)) id (fun e hes _ ↦ ?_)
+    (fun _ _ hec ↦ (crosses_serreGraph_clutch_inr_inr_iff C₁.isTree.isAcyclic C₂.isTree.isAcyclic
+      (C₂.isTree.nonempty_path _ _)).2 hec)
+    (fun e _ _ ↦ ?_)
+  · rw [← hes]
+    exact serreGraph_src_clutch_some_inr (X := fun _ ↦ OnePoint ℂ)
+      (d₁ := C₁.data) C₁.marking C₂.marking e
+  · rw [flagPoint_clutch_some_inr]
+    -- The two sides agree by eta for the pair `e`.
+    rfl
+
 /-- **Onto a component of `C₁`, a mark of `C₁` projects in the clutching as in `C₁`.** -/
 @[simp]
 theorem pointToward_clutch_inl_inl (v : C₁.V) (l : L₁) :
@@ -197,18 +236,7 @@ theorem pointToward_clutch_inl_inl (v : C₁.V) (l : L₁) :
       snd_marking_point_clutch_inl]
   rw [C₁.pointToward_of_fst_ne hv, pointToward_of_fst_ne (by
       rwa [fst_marking_point_clutch_inl, Ne, Sum.inl.injEq]),
-    fst_marking_point_clutch_inl]
-  refine (flagPointToward_eq_apply_flagPointToward (Ne.symm hv)
-    (fun e ↦ (some (.inl e.1), e.2)) id (fun e hes _ ↦ ?_)
-    (fun _ _ hec ↦ (crosses_serreGraph_clutch_inl_inl_iff C₁.isTree.isAcyclic C₂.isTree.isAcyclic
-      (C₁.isTree.nonempty_path _ _)).2 hec)
-    (fun e _ _ ↦ ?_))
-  · rw [← hes]
-    exact serreGraph_src_clutch_some_inl (X := fun _ ↦ OnePoint ℂ)
-      (d₂ := C₂.data) C₁.marking C₂.marking e
-  · rw [flagPoint_clutch_some_inl]
-    -- The two sides agree by eta for the pair `e`.
-    rfl
+    fst_marking_point_clutch_inl, flagPointToward_clutch_inl_inl]
 
 /-- **Onto a component of `C₂`, a mark of `C₂` projects in the clutching as in `C₂`.** -/
 @[simp]
@@ -220,18 +248,7 @@ theorem pointToward_clutch_inr_inr (v : C₂.V) (l : L₂) :
       snd_marking_point_clutch_inr]
   rw [C₂.pointToward_of_fst_ne hv, pointToward_of_fst_ne (by
       rwa [fst_marking_point_clutch_inr, Ne, Sum.inr.injEq]),
-    fst_marking_point_clutch_inr]
-  refine (flagPointToward_eq_apply_flagPointToward (Ne.symm hv)
-    (fun e ↦ (some (.inr e.1), e.2)) id (fun e hes _ ↦ ?_)
-    (fun _ _ hec ↦ (crosses_serreGraph_clutch_inr_inr_iff C₁.isTree.isAcyclic C₂.isTree.isAcyclic
-      (C₂.isTree.nonempty_path _ _)).2 hec)
-    (fun e _ _ ↦ ?_))
-  · rw [← hes]
-    exact serreGraph_src_clutch_some_inr (X := fun _ ↦ OnePoint ℂ)
-      (d₁ := C₁.data) C₁.marking C₂.marking e
-  · rw [flagPoint_clutch_some_inr]
-    -- The two sides agree by eta for the pair `e`.
-    rfl
+    fst_marking_point_clutch_inr, flagPointToward_clutch_inr_inr]
 
 /-- **Onto a component of `C₁`, a mark of `C₂` projects in the clutching where the glued mark
 `none` projects in `C₁`.** -/
