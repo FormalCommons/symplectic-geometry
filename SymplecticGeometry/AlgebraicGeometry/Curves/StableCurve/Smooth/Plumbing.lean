@@ -173,6 +173,14 @@ theorem specialPoint_moveSpecialPoints (p : C.Flag × Bool ⊕ L) :
   | inr l => exact (Marking.specialPoint_inr _ l).trans <|
       (marking_point_moveSpecialPoints hx l).trans (by rw [Marking.specialPoint_inr])
 
+/-- The special point of a flag of the tree with moved special points, with the flag written
+as one of the original tree, as later files write it. -/
+@[simp]
+theorem specialPoint_inl_moveSpecialPoints (e : C.Flag × Bool) :
+    (C.moveSpecialPoints x hx).marking.specialPoint (.inl e) =
+      ⟨(flagPoint C.data e).1, x (.inl e)⟩ :=
+  (specialPoint_moveSpecialPoints hx (.inl e)).trans (by rw [Marking.specialPoint_inl])
+
 /-- Leaving every special point in place gives the tree back. -/
 theorem moveSpecialPoints_self :
     C.moveSpecialPoints (fun p ↦ (C.marking.specialPoint p).2)
@@ -355,6 +363,15 @@ theorem specialPoint_stratumDeform (s : C.Flag × Bool ⊕ L → ℂ) (hs : s �
     (C.stratumDeform s hs).marking.specialPoint p =
       ⟨(C.marking.specialPoint p).1, C.stratumPoint s p⟩ :=
   specialPoint_moveSpecialPoints _ p
+
+/-- The special point of a flag of the deformation along the stratum, with the flag written as
+one of the original tree, as later files write it. -/
+@[simp]
+theorem specialPoint_inl_stratumDeform (s : C.Flag × Bool ⊕ L → ℂ) (hs : s ∈ C.stratumParams)
+    (e : C.Flag × Bool) :
+    (C.stratumDeform s hs).marking.specialPoint (.inl e) =
+      ⟨(flagPoint C.data e).1, C.stratumPoint s (.inl e)⟩ :=
+  (specialPoint_stratumDeform s hs (.inl e)).trans (by rw [Marking.specialPoint_inl])
 
 /-- The flag points of the deformation along the stratum. -/
 @[simp]
