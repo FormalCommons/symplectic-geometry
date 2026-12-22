@@ -345,7 +345,7 @@ structure BubbleTreeLevels (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ 
 attribute [instance] BubbleTreeLevels.fintype
 
 attribute [simp] BubbleTreeLevels.s_root BubbleTreeLevels.ε_root BubbleTreeLevels.w_root
-  BubbleTreeLevels.mass_root
+  BubbleTreeLevels.mass_root BubbleTreeLevels.parent_eq_none_iff
 
 namespace BubbleTreeLevels
 
@@ -353,7 +353,6 @@ variable {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s
   (L : BubbleTreeLevels ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
 
 /-- The level `root` has no parent. -/
-@[simp]
 theorem parent_root : L.parent L.root = none :=
   (L.parent_eq_none_iff _).2 rfl
 
@@ -374,7 +373,7 @@ theorem exists_child (j : L.ι) (z : ℝ × ℝ) (hz : z ∈ L.Z j) : ∃ i ≠ 
   obtain ⟨i, hi, rfl⟩ := (L.bijOn_w j).surjOn hz
   refine ⟨i, fun h ↦ ?_, rfl, L.s_eq_of_parent_eq_some hi, L.ε_eq_of_parent_eq_some hi,
     L.mass_eq_of_parent_eq_some hi⟩
-  simp [h] at hi
+  simp [h, parent_root] at hi
 
 end BubbleTreeLevels
 
@@ -439,6 +438,28 @@ theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
       (hlevel.tendsto_setIntegral_ball_sdiff z.prop) (hP.loc hlevel hPr z.val z.prop)
       (hP.neck hlevel hPr z.val z.prop)
     choose L hgap hid hsum using hsub
+    -- The parent map of the tree: the top level has none, the top level of the child tree at
+    -- `z` has the top level as parent, and any other level of a child tree keeps its parent
+    -- there. Only the two facts below about it are used.
+    obtain ⟨par, hnone, hpar⟩ :
+        ∃ par : Option (Σ z : Z, (L z).ι) → Option (Option (Σ z : Z, (L z).ι)),
+          (∀ a, par a = none ↔ a = none) ∧ ∀ a b, par a = Option.some b ↔
+            (b = none ∧ ∃ z, a = Option.some ⟨z, (L z).root⟩) ∨
+              ∃ z j k, (L z).parent j = Option.some k ∧ a = Option.some ⟨z, j⟩ ∧
+                b = Option.some ⟨z, k⟩ := by
+      refine ⟨fun i ↦ i.elim none fun j ↦ Option.some (((L j.1).parent j.2).map (Sigma.mk j.1)),
+        by rintro (_ | ⟨z, j⟩) <;> simp, ?_⟩
+      rintro (_ | ⟨z, j⟩) b
+      · simp
+      constructor
+      · intro h
+        cases hk : (L z).parent j with
+        | none =>
+          exact Or.inl ⟨by simpa [hk] using h.symm, z, by rw [((L z).parent_eq_none_iff j).1 hk]⟩
+        | some k => exact Or.inr ⟨z, j, k, hk, rfl, by simpa [hk] using h.symm⟩
+      · rintro (⟨rfl, z', h⟩ | ⟨z', j', k, hk, h, rfl⟩) <;> cases h
+        · simp
+        · simp [hk]
     -- The levels of the tree: the top level, and those of the child trees.
     refine ⟨{
         ι := Option (Σ z : Z, (L z).ι)
@@ -464,9 +485,8 @@ theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
         ε_root := rfl
         w_root := rfl
         mass_root := rfl
-        parent := fun i ↦ i.elim none fun j ↦
-          Option.some (((L j.1).parent j.2).map (Sigma.mk j.1))
-        parent_eq_none_iff := by rintro (_ | ⟨z, j⟩) <;> simp
+        parent := par
+        parent_eq_none_iff := hnone
         bijOn_w := ?_
         s_eq_of_parent_eq_some := ?_
         ε_eq_of_parent_eq_some := ?_
@@ -474,81 +494,57 @@ theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
         wellFounded_parent := ?_ }, ?_, ?_, ?_⟩
     · -- The children of the top level are the top levels of the child trees, one at each
       -- bubbling point, and the children of a level of a child tree are its children there.
-      rintro (_ | ⟨z, k⟩)
-      · refine ⟨?_, ?_, fun z hz ↦ ⟨Option.some ⟨⟨z, hz⟩, (L ⟨z, hz⟩).root⟩, by simp, by simp⟩⟩
-        · rintro (_ | ⟨z, j⟩) hj <;>
-          simp only [mem_ofPred_eq, Option.elim_none, Option.elim_some, reduceCtorEq,
-            Option.some.injEq, Option.map_eq_none_iff, BubbleTreeLevels.parent_eq_none_iff] at hj
-          subst hj
-          simp
-        · rintro (_ | ⟨z, j⟩) hj (_ | ⟨z', j'⟩) hj' hw <;>
-          simp only [mem_ofPred_eq, Option.elim_none, Option.elim_some, reduceCtorEq,
-            Option.some.injEq, Option.map_eq_none_iff,
-            BubbleTreeLevels.parent_eq_none_iff] at hj hj'
-          subst hj hj'
-          obtain rfl : z = z' := Subtype.ext (by simpa using hw)
+      intro j
+      refine ⟨fun a ha ↦ ?_, fun a ha a' ha' hw ↦ ?_, fun x hx ↦ ?_⟩
+      · obtain ⟨rfl, z, rfl⟩ | ⟨z, i, k, hk, rfl, rfl⟩ := (hpar a j).1 ha
+        · simp
+        · exact ((L z).bijOn_w k).mapsTo hk
+      · obtain ⟨rfl, z, rfl⟩ | ⟨z, i, k, hk, rfl, rfl⟩ := (hpar a j).1 ha <;>
+          obtain ⟨h, z', rfl⟩ | ⟨z', i', k', hk', rfl, h⟩ := (hpar a' _).1 ha'
+        · obtain rfl : z = z' := Subtype.ext (by simpa using hw)
           rfl
-      · refine ⟨?_, ?_, ?_⟩
-        · rintro (_ | ⟨z', j⟩) hj <;>
-          simp only [mem_ofPred_eq, Option.elim_none, Option.elim_some, reduceCtorEq,
-            Option.some.injEq, Option.map_eq_some_iff, Sigma.mk.injEq] at hj
-          obtain ⟨k', hk', rfl, rfl⟩ := hj
-          exact ((L _).bijOn_w _).mapsTo hk'
-        · rintro (_ | ⟨z₁, j⟩) hj (_ | ⟨z₂, j'⟩) hj' hw <;>
-          simp only [mem_ofPred_eq, Option.elim_none, Option.elim_some, reduceCtorEq,
-            Option.some.injEq, Option.map_eq_some_iff, Sigma.mk.injEq] at hj hj'
-          obtain ⟨k₁, hk₁, rfl, rfl⟩ := hj
-          obtain ⟨k₂, hk₂, rfl, rfl⟩ := hj'
-          rw [((L _).bijOn_w _).injOn hk₁ hk₂ hw]
-        · intro z' hz'
-          obtain ⟨i, hi, rfl⟩ := ((L z).bijOn_w k).surjOn hz'
-          exact ⟨Option.some ⟨z, i⟩, by simpa using hi, rfl⟩
+        · cases h
+        · cases h
+        · cases h
+          rw [((L z).bijOn_w k).injOn hk hk' hw]
+      · rcases j with _ | ⟨z, k⟩
+        · exact ⟨Option.some ⟨⟨x, hx⟩, (L ⟨x, hx⟩).root⟩, (hpar _ _).2 (Or.inl ⟨rfl, _, rfl⟩),
+            by simp⟩
+        · obtain ⟨i, hi, rfl⟩ := ((L z).bijOn_w k).surjOn hx
+          exact ⟨Option.some ⟨z, i⟩, (hpar _ _).2 (Or.inr ⟨z, i, k, hi, rfl, rfl⟩), rfl⟩
     · -- The parent of the top level of a child tree is the top level, and the parent of another
       -- level of a child tree is its parent in that child tree.
-      rintro (_ | ⟨z, j⟩) (_ | ⟨z', k⟩) h <;>
-        simp only [Option.elim_none, Option.elim_some, reduceCtorEq, Option.some.injEq,
-          Option.map_eq_none_iff, Option.map_eq_some_iff, Sigma.mk.injEq,
-          BubbleTreeLevels.parent_eq_none_iff] at h
-      · subst h
-        simp
-      · obtain ⟨k', hk', rfl, rfl⟩ := h
-        simpa using (L _).s_eq_of_parent_eq_some hk'
-    · rintro (_ | ⟨z, j⟩) (_ | ⟨z', k⟩) h <;>
-      simp only [Option.elim_none, Option.elim_some, reduceCtorEq, Option.some.injEq,
-        Option.map_eq_none_iff, Option.map_eq_some_iff, Sigma.mk.injEq,
-        BubbleTreeLevels.parent_eq_none_iff] at h
-      · subst h
-        simp
-      · obtain ⟨k', hk', rfl, rfl⟩ := h
-        simpa using (L _).ε_eq_of_parent_eq_some hk'
-    · rintro (_ | ⟨z, j⟩) (_ | ⟨z', k⟩) h <;>
-      simp only [Option.elim_none, Option.elim_some, reduceCtorEq, Option.some.injEq,
-        Option.map_eq_none_iff, Option.map_eq_some_iff, Sigma.mk.injEq,
-        BubbleTreeLevels.parent_eq_none_iff] at h
-      · subst h
-        simp
-      · obtain ⟨k', hk', rfl, rfl⟩ := h
-        simpa using (L _).mass_eq_of_parent_eq_some hk'
-    · -- Each level of a child tree is accessible, by induction in that tree, and so is the top
-      -- level, whose children are levels of the child trees.
-      have hacc (z : Z) (j : (L z).ι) : Acc (fun a b : Option (Σ z : Z, (L z).ι) ↦
-          a.elim none (fun i ↦ Option.some (((L i.1).parent i.2).map (Sigma.mk i.1))) =
-            Option.some b)
-          (Option.some ⟨z, j⟩) := by
-        induction j using (L z).wellFounded_parent.induction with
-        | _ j ih =>
-          refine ⟨_, ?_⟩
-          rintro (_ | ⟨z', i⟩) h <;>
-            simp only [Option.elim_none, Option.elim_some, reduceCtorEq, Option.some.injEq,
-              Option.map_eq_some_iff, Sigma.mk.injEq] at h
-          obtain ⟨k, hk, rfl, rfl⟩ := h
-          exact ih _ hk
+      intro a b h
+      obtain ⟨rfl, z, rfl⟩ | ⟨z, j, k, hk, rfl, rfl⟩ := (hpar a b).1 h
+      · simp
+      · simpa using (L z).s_eq_of_parent_eq_some hk
+    · intro a b h
+      obtain ⟨rfl, z, rfl⟩ | ⟨z, j, k, hk, rfl, rfl⟩ := (hpar a b).1 h
+      · simp
+      · simpa using (L z).ε_eq_of_parent_eq_some hk
+    · intro a b h
+      obtain ⟨rfl, z, rfl⟩ | ⟨z, j, k, hk, rfl, rfl⟩ := (hpar a b).1 h
+      · simp
+      · simpa using (L z).mass_eq_of_parent_eq_some hk
+    · -- Each level of a child tree is accessible, since the inclusion of that child tree is a
+      -- fibration for the parent relations, and so is the top level, whose children are levels
+      -- of the child trees.
+      have hacc (z : Z) (j : (L z).ι) :
+          Acc (fun a b ↦ par a = Option.some b) (Option.some ⟨z, j⟩) := by
+        have fib : Relation.Fibration (fun i k ↦ (L z).parent i = Option.some k)
+            (fun a b ↦ par a = Option.some b) fun i ↦ Option.some ⟨z, i⟩ := by
+          intro k a ha
+          obtain ⟨h, -⟩ | ⟨z', i, k', hk, rfl, h⟩ := (hpar a _).1 ha
+          · cases h
+          · cases h
+            exact ⟨i, hk, rfl⟩
+        exact ((L z).wellFounded_parent.apply j).of_fibration _ fib
       refine ⟨?_⟩
       rintro (_ | ⟨z, j⟩)
-      · refine ⟨_, fun i h ↦ ?_⟩
-        rcases i with _ | ⟨z, j⟩
-        · simp at h
-        · exact hacc z j
+      · refine ⟨_, fun a ha ↦ ?_⟩
+        obtain ⟨-, z, rfl⟩ | ⟨z, i, k, -, -, h⟩ := (hpar a none).1 ha
+        · exact hacc z _
+        · cases h
       · exact hacc z j
     · rintro (_ | ⟨z, j⟩) <;> simp only [Option.elim_none, Option.elim_some]
       · exact hmass
