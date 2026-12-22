@@ -185,22 +185,24 @@ noncomputable def chartedSpace : ChartedSpace H' C :=
 
 /-- The chart of the slice at `x` reads the second coordinate of the normal slice chart at `x`. -/
 theorem chartAt_apply (x y : C) :
-    @chartAt H' _ C _ h.chartedSpace x y = (h.chart x y).2 := by
+    letI := h.chartedSpace
+    chartAt H' x y = (h.chart x y).2 := by
   rw [chartedSpace, TauCeti.linearSliceChartedSpace_chartAt, TauCeti.linearSliceChart_apply]
   simp
 
 /-- The source of the chart of the slice at `x` is the part of the slice in the source of the
 normal slice chart at `x`. -/
 theorem chartAt_source (x : C) :
-    (@chartAt H' _ C _ h.chartedSpace x).source = Subtype.val ⁻¹' (h.chart x).source := by
+    letI := h.chartedSpace
+    (chartAt H' x).source = Subtype.val ⁻¹' (h.chart x).source := by
   rw [chartedSpace, TauCeti.linearSliceChartedSpace_chartAt, TauCeti.linearSliceChart_source]
   simp
 
 /-- A point of the slice lies in its manifold interior, for the charts `chartedSpace`, exactly
 when it lies in the manifold interior of `T`. -/
 theorem mem_interior_iff (x : C) :
-    x ∈ @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace ↔
-      (x : T) ∈ I.interior T := by
+    letI := h.chartedSpace
+    x ∈ I'.interior C ↔ (x : T) ∈ I.interior T := by
   let := h.chartedSpace
   rw [(h.isNormalSliceChart_chart x).mem_interior_iff _ (h.mem_chart_source x),
     ModelWithCorners.interior, mem_ofPred_eq, ModelWithCorners.IsInteriorPoint, extChartAt_coe,
@@ -209,15 +211,15 @@ theorem mem_interior_iff (x : C) :
 /-- **The manifold interior of the slice**, for the charts `chartedSpace`, is its trace on the
 manifold interior of `T`. -/
 theorem interior_eq :
-    @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace =
-      Subtype.val ⁻¹' I.interior T :=
+    letI := h.chartedSpace
+    I'.interior C = Subtype.val ⁻¹' I.interior T :=
   Set.ext h.mem_interior_iff
 
 /-- **The manifold boundary of the slice**, for the charts `chartedSpace`, is its trace on the
 manifold boundary of `T`. -/
 theorem boundary_eq :
-    @ModelWithCorners.boundary _ _ _ _ _ _ _ I' C _ h.chartedSpace =
-      Subtype.val ⁻¹' I.boundary T := by
+    letI := h.chartedSpace
+    I'.boundary C = Subtype.val ⁻¹' I.boundary T := by
   let := h.chartedSpace
   rw [← ModelWithCorners.compl_interior, ← ModelWithCorners.compl_interior, h.interior_eq,
     preimage_compl]
@@ -226,14 +228,15 @@ theorem boundary_eq :
 `chartedSpace` of the slice: a point of the manifold interior of `C` lies in the manifold interior
 of `T` (`IsNormalCoordinate.mem_interior_iff`). -/
 @[expose] def interiorInclusion :
-    C(@ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace, I.interior T) where
+    letI := h.chartedSpace
+    C(I'.interior C, I.interior T) where
   toFun x := ⟨x.val.val, (h.mem_interior_iff x.val).1 x.property⟩
   continuous_toFun := by fun_prop
 
 /-- The inclusion of the interior of the slice into the interior of `T` sends a point to itself. -/
 @[simp]
 theorem coe_interiorInclusion_apply
-    (x : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace) :
+    (x : letI := h.chartedSpace; I'.interior C) :
     (h.interiorInclusion x : T) = x :=
   (rfl)
 

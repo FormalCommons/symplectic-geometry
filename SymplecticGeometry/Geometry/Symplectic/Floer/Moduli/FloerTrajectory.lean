@@ -7,18 +7,18 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.TrivialComponent
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
-import SymplecticGeometry.Dynamics.Flow.Translation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Dilation
-import TauCeti.Algebra.Order.Floor.Ring
 import TauCeti.Geometry.Symplectic.JHolomorphic.RiemannSurface
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 public import SymplecticGeometry.CategoryTheory.IsoClasses
 import SymplecticGeometry.CategoryTheory.Conj
+import SymplecticGeometry.CategoryTheory.InducedCategory
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 
 /-!
@@ -41,25 +41,26 @@ A trajectory is a pre-trajectory `SymplecticGeometry.Floer.PreTrajectory σ p q`
 the two equations, and `SymplecticGeometry.Floer.Trajectory` extends that structure. The maps of
 the cylinders and spheres, the map `w`, the loops over the punctures and the isomorphisms, which
 do not use the equations, are those of the underlying pre-trajectory, in
-`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory`.
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory`, and so are its
+trivial components (`SymplecticGeometry.Floer.PreTrajectory.IsTrivialComponent`), in
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.TrivialComponent`.
 
 ## Main definitions
 
 * `SymplecticGeometry.Floer.Trajectory`: the Floer trajectories of type `(σ, p, q)`.
 * The groupoid of trajectories of type `(σ, p, q)`, the full subgroupoid of that of
-  pre-trajectories: its arrows are the isomorphisms `SymplecticGeometry.Floer.PreTrajectory.Iso`
-  of the underlying pre-trajectories (`SymplecticGeometry.Floer.Trajectory.hom_id_def`,
-  `SymplecticGeometry.Floer.Trajectory.hom_comp_def` and
-  `SymplecticGeometry.Floer.Trajectory.hom_inv_def`).
+  pre-trajectories, Mathlib's `CategoryTheory.InducedCategory` along `toPreTrajectory`: an
+  arrow `e` wraps an isomorphism `e.hom` (a `SymplecticGeometry.Floer.PreTrajectory.Iso`) of the
+  underlying pre-trajectories. Its identities, composites and inverses are those of
+  pre-trajectories (`SymplecticGeometry.Floer.Trajectory.id_hom`, `comp_hom`, `inv_hom`), and
+  an arrow is determined by its isomorphism of domains
+  (`SymplecticGeometry.Floer.Trajectory.hom_ext`).
 * `SymplecticGeometry.Floer.Trajectory.normalizationMap`: the map `w` of a trajectory extended to
   the normalization of its domain by a value `y₀` at the points outside the punctured domain.
 * `SymplecticGeometry.Floer.Trajectory.IsStable`: stability of a trajectory, the finiteness of Tau
   Ceti's isotropy group `TauCeti.NodalGluing.AuxiliaryAut.isotropy` of its map `w`.
 * `SymplecticGeometry.Floer.Trajectory.autMulEquivIsotropy`: the automorphism group of a
   trajectory in the groupoid is that isotropy group.
-* `SymplecticGeometry.Floer.Trajectory.IsTrivialComponent`: the components of the domain on which
-  the data of a trajectory do not move: spheres on which `u` is constant, and cylinders whose flow
-  line is constant and whose map is invariant under the translations in `s`.
 * `SymplecticGeometry.Floer.trajectoryModuli`: the isomorphism classes of stable trajectories,
   an abbreviation for `CategoryTheory.ObjectProperty.IsoClasses`, whose API (`mk`, `ind`,
   `lift`, `mk_eq_mk_iff`) it uses.
@@ -80,12 +81,6 @@ do not use the equations, are those of the underlying pre-trajectory, in
   Definition 10.2.2.
 * `SymplecticGeometry.Floer.Trajectory.isStable_iff_of_hom`: stability is invariant under
   isomorphism.
-* `SymplecticGeometry.Floer.Trajectory.isTrivialComponent_cylinders_of_cylinderMap_add`: a
-  cylinder whose map and flow line are preserved by a nonzero translation in `s` is trivial; on a
-  trivial cylinder `w` is invariant under every such translation
-  (`SymplecticGeometry.Floer.Trajectory.IsTrivialComponent.map_cylinderPoint_add`).
-* `SymplecticGeometry.Floer.Trajectory.isTrivialComponent_of_injOn`: a component on which `w`
-  takes values in a set where the coordinate `t` of the circle is injective is trivial.
 * `SymplecticGeometry.Floer.Trajectory.exists_apply_coe_eq_exp_mul_of_normalizationMap_eq` and
   `SymplecticGeometry.Floer.Trajectory.eq_one_of_normalizationMap_eq`: a diffeomorphism of a
   cylinder that fixes its special points and preserves `w` is a translation in `s`, and it is the
@@ -93,9 +88,9 @@ do not use the equations, are those of the underlying pre-trajectory, in
 * `SymplecticGeometry.Floer.Trajectory.IsStable.two_lt_encard_specialPoints`: on a stable
   trajectory every trivial component carries more than two special points. On a trivial cylinder
   the dilations `z ↦ e^{2πc} z` preserve `w`
-  (`SymplecticGeometry.Floer.Trajectory.IsTrivialComponent.normalizationMap_exp_mul`), so with
+  (`SymplecticGeometry.Floer.PreTrajectory.IsTrivialComponent.normalizationMap_exp_mul`), so with
   only the special points `0` and `∞` they would give infinitely many symmetries
-  (`IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`).
+  (`PreTrajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`).
 * `SymplecticGeometry.Floer.Trajectory.isStable_iff_forall_trivial`: the stability criterion, a
   trajectory is stable exactly when each of its trivial components carries three or more special
   points. The converse of the previous result is
@@ -111,7 +106,7 @@ moduli space of stable maps is (`SymplecticGeometry.StableMap`), and conjugation
 along an isomorphism is Mathlib's `CategoryTheory.Iso.conjAut`. The proof of
 `SymplecticGeometry.Floer.Trajectory.autMulEquivIsotropy` follows that of Tau Ceti's
 `TauCeti.NodalGluing.AuxiliaryMarkedCurve.autMulEquivIsotropy`. The proof of
-`Trajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`
+`PreTrajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`
 adapts that of Tau Ceti's `Diffeomorph.infinite_fixingSubgroup_of_encard_le_two` to the dilations
 fixing `0` and `∞`, and its injectivity step adapts Tau Ceti's private
 `TauCeti.NodalGluing.AuxiliaryAut.injective_ofComponent_isotropy`, which proves
@@ -218,50 +213,38 @@ theorem isPseudoholomorphic_sphereMap {v : x.domain.V} (hv : v ∉ range x.domai
 
 section Groupoid
 
+/-- **The groupoid of Floer trajectories** of type `(σ, p, q)`, the full subgroupoid of the
+groupoid of pre-trajectories, as Mathlib's `InducedCategory` along `toPreTrajectory`: an arrow
+`e : x ⟶ y` is an isomorphism `e.hom : x.toPreTrajectory ⟶ y.toPreTrajectory` of the underlying
+pre-trajectories, with their identities, composites and inverses (`id_hom`, `comp_hom` and
+`inv_hom`); an arrow is determined by its isomorphism of domains (`hom_ext`). -/
+instance : Groupoid.{0} (Trajectory σ p q) :=
+  inferInstanceAs (Groupoid (InducedCategory (PreTrajectory σ p q) toPreTrajectory))
+
+/-- The isomorphism of pre-trajectories of the identity of a trajectory is the identity. -/
+@[simp]
+theorem id_hom : InducedCategory.Hom.hom (𝟙 x) = 𝟙 x.toPreTrajectory :=
+  (rfl)
+
 variable {x} {y z : Trajectory σ p q}
 
-/-- **The groupoid of Floer trajectories** of type `(σ, p, q)`, the full subgroupoid of the
-groupoid of pre-trajectories: its arrows `x ⟶ y` are the isomorphisms
-`PreTrajectory.Iso x.toPreTrajectory y.toPreTrajectory` of the underlying pre-trajectories, with
-their identities, composites and inverses (`hom_id_def`, `hom_comp_def`, `hom_inv_def`). -/
-instance : Groupoid.{0} (Trajectory σ p q) where
-  Hom x y := x.toPreTrajectory ⟶ y.toPreTrajectory
-  id x := 𝟙 x.toPreTrajectory
-  comp {x y z} (e : x.toPreTrajectory ⟶ y.toPreTrajectory)
-    (e' : y.toPreTrajectory ⟶ z.toPreTrajectory) := e ≫ e'
-  inv {x y} (e : x.toPreTrajectory ⟶ y.toPreTrajectory) := Groupoid.inv e
-  id_comp := Category.id_comp (obj := PreTrajectory σ p q)
-  comp_id := Category.comp_id (obj := PreTrajectory σ p q)
-  assoc := Category.assoc (obj := PreTrajectory σ p q)
-  inv_comp := Groupoid.inv_comp (obj := PreTrajectory σ p q)
-  comp_inv := Groupoid.comp_inv (obj := PreTrajectory σ p q)
-
-variable (x) in
-/-- The identity of a trajectory is that of its pre-trajectory. -/
+/-- The isomorphism of pre-trajectories of a composite of arrows of trajectories is the composite
+of their isomorphisms. -/
 @[simp]
-theorem hom_id_def : 𝟙 x = 𝟙 x.toPreTrajectory :=
+theorem comp_hom (e : x ⟶ y) (e' : y ⟶ z) : (e ≫ e').hom = e.hom ≫ e'.hom :=
   (rfl)
 
-/-- The composite of arrows of trajectories is their composite as arrows of pre-trajectories. -/
+/-- The isomorphism of pre-trajectories of the inverse of an arrow of trajectories is the inverse
+of its isomorphism. -/
 @[simp]
-theorem hom_comp_def (e : x ⟶ y) (e' : y ⟶ z) :
-    e ≫ e' = CategoryStruct.comp (obj := PreTrajectory σ p q) (X := x.toPreTrajectory)
-      (Y := y.toPreTrajectory) (Z := z.toPreTrajectory) e e' :=
-  (rfl)
-
-/-- The inverse of an arrow of trajectories is its inverse as an arrow of pre-trajectories. -/
-@[simp]
-theorem hom_inv_def (e : x ⟶ y) :
-    inv e = inv (C := PreTrajectory σ p q) (X := x.toPreTrajectory) (Y := y.toPreTrajectory) e := by
-  rw [← Groupoid.inv_eq_inv, ← Groupoid.inv_eq_inv]
-  -- `Groupoid.inv e` is the field `inv` of the instance above, the inverse in `PreTrajectory`.
-  rfl
+theorem inv_hom (e : x ⟶ y) : (inv e).hom = inv e.hom :=
+  InducedCategory.hom_inv (F := toPreTrajectory) e
 
 /-- Two arrows of trajectories are equal when they act in the same way on the domains. -/
 @[ext]
 theorem hom_ext {e e' : x ⟶ y}
-    (h : PreTrajectory.Iso.domainIso e = PreTrajectory.Iso.domainIso e') : e = e' :=
-  PreTrajectory.hom_ext h
+    (h : PreTrajectory.Iso.domainIso e.hom = PreTrajectory.Iso.domainIso e'.hom) : e = e' :=
+  InducedCategory.hom_ext (PreTrajectory.hom_ext h)
 
 end Groupoid
 
@@ -371,11 +354,11 @@ their automorphisms of the domain, as for Tau Ceti's
 def autMulEquivIsotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
     Aut x ≃* NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
       (x.normalizationMap y₀) where
-  toFun g := ⟨PreTrajectory.Iso.domainIso g.asIso.hom,
+  toFun g := ⟨PreTrajectory.Iso.domainIso g.asIso.hom.hom,
     (x.mem_isotropy_normalizationMap_iff y₀ _).2
-      (PreTrajectory.Iso.map_puncturedHomeomorph g.asIso.hom)⟩
+      (PreTrajectory.Iso.map_puncturedHomeomorph g.asIso.hom.hom)⟩
   invFun g := .of <| (Groupoid.isoEquivHom x x).symm
-    ⟨g.val, (x.mem_isotropy_normalizationMap_iff y₀ _).1 g.property⟩
+    (InducedCategory.homMk ⟨g.val, (x.mem_isotropy_normalizationMap_iff y₀ _).1 g.property⟩)
   left_inv _ := Aut.ext <| CategoryTheory.Iso.ext <| hom_ext rfl
   right_inv _ := rfl
   map_mul' g g' := Subtype.ext <| by
@@ -386,7 +369,7 @@ def autMulEquivIsotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n
 theorem coe_autMulEquivIsotropy_apply (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
     (g : Aut x) :
     (x.autMulEquivIsotropy y₀ g : x.domain.toTreeCurve.Iso x.domain.toTreeCurve) =
-      PreTrajectory.Iso.domainIso g.asIso.hom :=
+      PreTrajectory.Iso.domainIso g.asIso.hom.hom :=
   (rfl)
 
 /-- The automorphism of a trajectory given by an isotropy element acts on the domain by that
@@ -396,7 +379,7 @@ theorem domainIso_autMulEquivIsotropy_symm_apply_hom
     (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
     (g : NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
       (x.normalizationMap y₀)) :
-    PreTrajectory.Iso.domainIso ((x.autMulEquivIsotropy y₀).symm g).asIso.hom = g :=
+    PreTrajectory.Iso.domainIso ((x.autMulEquivIsotropy y₀).symm g).asIso.hom.hom = g :=
   (rfl)
 
 /-- **Stability is finiteness of automorphisms.** A trajectory is stable exactly when it has
@@ -415,114 +398,6 @@ theorem IsStable.of_iso {y : Trajectory σ p q} (hx : x.IsStable) (e : x ⟶ y) 
   (x.isStable_iff_of_hom e).1 hx
 
 /-! #### Trivial components -/
-
-/-- **A trivial component** of the domain of a trajectory: a component `v` on which the data of
-the trajectory do not move. On a cylinder `v = x.domain.cylinders i`, the flow line `ℓ i` is
-constant and the map of the cylinder takes the same value at `(s, t)` and `(s', t)`
-(`isTrivialComponent_cylinders_iff`); on a component that is not a cylinder, the map `u` is
-constant (`isTrivialComponent_iff_of_notMem_range`). -/
-def IsTrivialComponent (v : x.domain.V) : Prop :=
-  (∀ i, x.domain.cylinders i = v → (∀ s s', x.flowLine i s = x.flowLine i s') ∧
-    ∀ s s' t, x.cylinderMap i (s, t) = x.cylinderMap i (s', t)) ∧
-  ∀ hv : v ∉ range x.domain.cylinders, ∀ z z', x.sphereMap hv z = x.sphereMap hv z'
-
-theorem isTrivialComponent_def (v : x.domain.V) : x.IsTrivialComponent v ↔
-    (∀ i, x.domain.cylinders i = v → (∀ s s', x.flowLine i s = x.flowLine i s') ∧
-      ∀ s s' t, x.cylinderMap i (s, t) = x.cylinderMap i (s', t)) ∧
-    ∀ hv : v ∉ range x.domain.cylinders, ∀ z z', x.sphereMap hv z = x.sphereMap hv z' :=
-  .rfl
-
-/-- **A trivial cylinder**: the cylinder `i` is trivial exactly when its flow line is constant and
-its map is invariant under every change of `s` with `t` fixed. -/
-theorem isTrivialComponent_cylinders_iff (i : Fin (x.domain.length + 1)) :
-    x.IsTrivialComponent (x.domain.cylinders i) ↔
-      (∀ s s', x.flowLine i s = x.flowLine i s') ∧
-        ∀ s s' t, x.cylinderMap i (s, t) = x.cylinderMap i (s', t) := by
-  rw [isTrivialComponent_def]
-  refine ⟨fun h ↦ h.1 i rfl, fun h ↦ ⟨fun j hj ↦ ?_, fun hv ↦ (hv (mem_range_self i)).elim⟩⟩
-  rwa [x.domain.cylinders_injective hj]
-
-/-- **A trivial sphere**: a component that is not a cylinder is trivial exactly when the map `u` is
-constant on it. -/
-theorem isTrivialComponent_iff_of_notMem_range {v : x.domain.V}
-    (hv : v ∉ range x.domain.cylinders) :
-    x.IsTrivialComponent v ↔ ∀ z z', x.sphereMap hv z = x.sphereMap hv z' := by
-  rw [isTrivialComponent_def]
-  exact ⟨fun h ↦ h.2 hv, fun h ↦ ⟨fun i hi ↦ (hv ⟨i, hi⟩).elim, fun _ ↦ h⟩⟩
-
-/-- **A component on which `t` determines `w` is trivial.** If `w` sends every punctured point of
-the component `v` into a set `K` on which the coordinate `t` of the circle is injective, then `v`
-is trivial: on a sphere `t` is constant, and on a cylinder `t` is the coordinate `t`, so `w` does
-not depend on `s`. -/
-theorem isTrivialComponent_of_injOn {v : x.domain.V}
-    {K : Set (M × AddCircle (1 : ℝ) × orderPolytope (Fin n))}
-    (hK : K.InjOn fun a ↦ a.2.1)
-    (hv : ∀ y : x.domain.punctured,
-      (∃ ζ, (y : NodalGluing.GluedCurve x.domain.data) = Quotient.mk _ ⟨v, ζ⟩) → x.map y ∈ K) :
-    x.IsTrivialComponent v := by
-  by_cases hcyl : v ∈ range x.domain.cylinders
-  · obtain ⟨i, rfl⟩ := hcyl
-    have hc (s s' t : ℝ) : x.map (x.domain.cylinderPoint i (s, t)) =
-        x.map (x.domain.cylinderPoint i (s', t)) :=
-      hK (hv _ ⟨_, TrajectoryDomain.coe_cylinderPoint _ i _⟩)
-        (hv _ ⟨_, TrajectoryDomain.coe_cylinderPoint _ i _⟩)
-        (by rw [PreTrajectory.map_cylinderPoint, PreTrajectory.map_cylinderPoint])
-    rw [isTrivialComponent_cylinders_iff]
-    refine ⟨fun s s' ↦ ?_, fun s s' t ↦ ?_⟩
-    · simpa only [PreTrajectory.map_cylinderPoint, SimplexFlowLine.coe_curve_apply] using
-        congrArg (fun y ↦ ((y.2.2 : orderPolytope (Fin n)) : Fin n → ℝ)) (hc s s' 0)
-    · simpa only [PreTrajectory.map_cylinderPoint, PreTrajectory.cylinderMap_apply] using
-        congrArg Prod.fst (hc s s' t)
-  · rw [isTrivialComponent_iff_of_notMem_range _ hcyl]
-    intro z z'
-    simpa only [PreTrajectory.sphereMap_apply, PreTrajectory.fst_map] using congrArg Prod.fst
-      (hK (hv _ ⟨z, TrajectoryDomain.coe_spherePoint _ hcyl z⟩)
-        (hv _ ⟨z', TrajectoryDomain.coe_spherePoint _ hcyl z'⟩)
-        (by rw [PreTrajectory.map_spherePoint, PreTrajectory.map_spherePoint]))
-
-/-- **On a trivial cylinder, `w` is invariant under the translations in `s`**: if the cylinder
-`i` is trivial, the map `w` takes the same value at the points with coordinates `(s + c, t)` and
-`(s, t)` of that cylinder, for every `c`. -/
-theorem IsTrivialComponent.map_cylinderPoint_add {i : Fin (x.domain.length + 1)}
-    (h : x.IsTrivialComponent (x.domain.cylinders i)) (c s t : ℝ) :
-    x.map (x.domain.cylinderPoint i (s + c, t)) = x.map (x.domain.cylinderPoint i (s, t)) := by
-  obtain ⟨hℓ, hu⟩ := (x.isTrivialComponent_cylinders_iff i).1 h
-  simp only [PreTrajectory.map_cylinderPoint, ← PreTrajectory.cylinderMap_apply, hu (s + c) s t,
-    Prod.mk.injEq, true_and]
-  exact Subtype.ext (by rw [SimplexFlowLine.coe_curve_apply, SimplexFlowLine.coe_curve_apply, hℓ])
-
-/-- **The cylinder lemma.** If a translation by `c ≠ 0` in `s` preserves the map of the cylinder
-`i` and its flow line, then the cylinder is trivial. A function of `s` with a nonzero period that
-converges as `s → ±∞` is constant, and a flow line fixed by a nonzero translation is constant
-(`SimplexFlowLine.vadd_left_injective`). -/
-theorem isTrivialComponent_cylinders_of_cylinderMap_add {i : Fin (x.domain.length + 1)} {c : ℝ}
-    (hc : c ≠ 0) (hu : ∀ s t, x.cylinderMap i (s + c, t) = x.cylinderMap i (s, t))
-    (hℓ : c +ᵥ x.flowLine i = x.flowLine i) : x.IsTrivialComponent (x.domain.cylinders i) := by
-  rw [isTrivialComponent_cylinders_iff]
-  refine ⟨fun s s' ↦ ?_, fun s s' t ↦ ?_⟩
-  · -- A flow line that is not constant has no nonzero period.
-    have hconst : (x.flowLine i).startVertex = (x.flowLine i).endVertex := by
-      by_contra hne
-      exact hc (SimplexFlowLine.vadd_left_injective hne (hℓ.trans (zero_vadd ℝ _).symm))
-    have := (x.flowLine i).startVertex_eq_endVertex_iff_forall_apply_eq.1 hconst
-    rw [this s, this s']
-  · -- `M` is `T1` as a charted space over a Hausdorff model.
-    have := I.t1Space M
-    -- Reduce `t` to `Int.fract t ∈ [0, 1]`, where the limits at the ends are given.
-    have hfract (s : ℝ) := (Function.Periodic.apply_fract
-      (f := fun t ↦ x.cylinderMap i (s, t)) (x.cylinderMap_add_one i s) t).symm
-    rw [hfract s, hfract s']
-    set t₀ : unitInterval := ⟨Int.fract t, Int.fract_nonneg t, (Int.fract_lt_one t).le⟩
-    -- The map at height `t₀` has the period `c` and converges at both ends.
-    have hper : Function.Periodic (fun s ↦ x.cylinderMap i (s, t₀)) c := (hu · t₀)
-    have hlim {l : Filter ℝ} {y : M} (h : Tendsto (x.cylinderMap i) (l ×ˢ 𝓝 (t₀ : ℝ)) (𝓝 y)) :
-        Tendsto (fun s ↦ x.cylinderMap i (s, t₀)) l (𝓝 y) :=
-      h.comp (tendsto_id.prodMk tendsto_const_nhds)
-    rcases hc.lt_or_gt with hc | hc
-    · rw [hper.eq_of_tendsto_atBot_of_neg hc (hlim (x.tendsto_cylinderMap_atBot i t₀)) s,
-        hper.eq_of_tendsto_atBot_of_neg hc (hlim (x.tendsto_cylinderMap_atBot i t₀)) s']
-    · rw [hper.eq_of_tendsto_atTop_of_pos hc (hlim (x.tendsto_cylinderMap_atTop i t₀)) s,
-        hper.eq_of_tendsto_atTop_of_pos hc (hlim (x.tendsto_cylinderMap_atTop i t₀)) s']
 
 /-- **The automorphisms of a cylinder that preserve `w` are translations in `s`.** Let `φ` be a
 diffeomorphism of the component of the cylinder `i` that fixes the special points of that
@@ -617,11 +492,21 @@ theorem normalizationMap_spherePoint (y₀ : M × AddCircle (1 : ℝ) × orderPo
   rw [x.normalizationMap_of_mem y₀ (x.domain.mk_mem_punctured_of_notMem_range hv z)]
   exact congrArg x.map (Subtype.ext (x.domain.coe_spherePoint hv z).symm)
 
-variable {x} in
+end Trajectory
+
+namespace PreTrajectory.IsTrivialComponent
+
+open Trajectory
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : Trajectory σ p q}
+
+open scoped ContDiff
+
 /-- **On a trivial cylinder, the dilations preserve `w`.** If the cylinder `i` is trivial, the
 dilation `z ↦ e^{2πc} z` of its component, the translation by `c` in `s`, preserves the map `w`
 extended to the normalization by any value `y₀`. -/
-theorem IsTrivialComponent.normalizationMap_exp_mul {i : Fin (x.domain.length + 1)}
+theorem normalizationMap_exp_mul {i : Fin (x.domain.length + 1)}
     (h : x.IsTrivialComponent (x.domain.cylinders i))
     (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) (c : ℝ) (z : ℂ) :
     x.normalizationMap y₀
@@ -640,15 +525,14 @@ theorem IsTrivialComponent.normalizationMap_exp_mul {i : Fin (x.domain.length + 
       Complex.cylinderExp (s + c, (t : AddCircle (1 : ℝ))) := by
     rw [hzst, ← hc, mul_comm, ← Complex.cylinderExp_add, Prod.mk_add_mk, add_zero]
   rw [hmul, hzst, normalizationMap_cylinderExp, normalizationMap_cylinderExp,
-    IsTrivialComponent.map_cylinderPoint_add x h]
+    h.map_cylinderPoint_add]
 
-variable {x} in
 /-- **A trivial cylinder with two special points has infinitely many symmetries.** If the cylinder
 `i` is trivial and carries at most two special points, so that they are `0` and `∞`, the isotropy
 group of its map `w`, extended to the normalization by any value `y₀`, is infinite: it contains
 the dilations `z ↦ e^{2πc} z` of the cylinder, extended by the identity on the other components
 (Tau Ceti's `NodalGluing.AuxiliaryAut.ofComponent`), one for each real `c`. -/
-theorem IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two
+theorem infinite_isotropy_of_encard_specialPoints_le_two
     {i : Fin (x.domain.length + 1)}
     (h : x.IsTrivialComponent (x.domain.cylinders i))
     (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
@@ -687,13 +571,22 @@ theorem IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two
   have hπ : (2 * Real.pi) ≠ 0 := by positivity
   simpa [mul_assoc, hπ] using this
 
+end PreTrajectory.IsTrivialComponent
+
+namespace Trajectory
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : Trajectory σ p q)
+
+open scoped ContDiff
+
 /-- **On a stable trajectory, every trivial component carries three or more special points.** If
 the trajectory is stable, each component of its domain on which its data are trivial
 (`IsTrivialComponent`), sphere or cylinder, has more than two special points. On a sphere, `w` is
 constant, and this is Tau Ceti's
 `NodalGluing.AuxiliaryAut.two_lt_encard_specialPoints_of_finite_isotropy`; on a cylinder, the
 dilations would otherwise give infinitely many symmetries
-(`IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`). -/
+(`PreTrajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`). -/
 theorem IsStable.two_lt_encard_specialPoints (hx : x.IsStable) {v : x.domain.V}
     (hv : x.IsTrivialComponent v) :
     2 < (x.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard := by
@@ -703,7 +596,8 @@ theorem IsStable.two_lt_encard_specialPoints (hx : x.IsStable) {v : x.domain.V}
   by_cases hcyl : v ∈ range x.domain.cylinders
   · obtain ⟨i, rfl⟩ := hcyl
     exact lt_of_not_ge fun hs ↦
-      not_finite_iff_infinite.2 (hv.infinite_isotropy_of_encard_specialPoints_le_two y₀ hs) this
+      not_finite_iff_infinite.2
+        (hv.infinite_isotropy_of_encard_specialPoints_le_two y₀ hs) this
   · refine NodalGluing.AuxiliaryAut.two_lt_encard_specialPoints_of_finite_isotropy
       (u := x.normalizationMap y₀) (fun z z' ↦ ?_) (Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞)
     simp [normalizationMap_spherePoint x y₀ hcyl, ← PreTrajectory.sphereMap_apply,

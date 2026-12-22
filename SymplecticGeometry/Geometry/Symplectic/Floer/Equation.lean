@@ -23,6 +23,8 @@ structures on `M` parametrized by the domain.
 * `TauCeti.SmoothTwoForm.floerEnergyDensity_nonneg_of_floerOperator_eq_zero`: at a point where
   `u` solves the Floer equation for a structure tamed by `ω`, the Floer energy density of `u` is
   nonnegative.
+* `TauCeti.SmoothTwoForm.floerEnergyDensity_zero_fun_const`: a constant map has zero area
+  density.
 * `TauCeti.SmoothTwoForm.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic`: for data and
   a map of period one in `t`, the Floer energy density is integrable over the strip
   `ℝ × (-1, 1)` once it is integrable over `ℝ × [0, 1)`.
@@ -92,6 +94,16 @@ theorem floerEnergyDensity_nonneg_of_floerOperator_eq_zero {ω : SmoothTwoForm I
   have hω := htame.isNondegenerate
   refine ω.floerEnergyDensity_nonneg hω (hω.tames_iff.1 htame (u z)) ?_
   exact (ω.floerOperator_toEndomorphism_eq_zero_iff J Ks Kt hu).1 h
+
+omit [FiniteDimensional ℝ E] in
+/-- A constant map has zero area density: its Floer energy density for the zero perturbation
+vanishes. This is the case of the zero perturbation of Tau Ceti's
+`TauCeti.SymplecticForm.floerEnergyDensity_fun_const`, for a form on a manifold. -/
+theorem floerEnergyDensity_zero_fun_const (ω : SmoothTwoForm I M) (x : M) (z : ℝ × ℝ) :
+    ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (fun _ ↦ x) z = 0 := by
+  rw [floerEnergyDensity_zero, mfderiv_const]
+  -- `exact` rather than `rw`: `stdComplexLineReal` is typed in `ℝ × ℝ`, not `TangentSpace`.
+  exact (congrArg₂ _ (zero_apply _) (zero_apply _)).trans (SmoothBundleForm.eval₂_zero_left _ _ _)
 
 omit [FiniteDimensional ℝ E] in
 /-- **The energy density of a periodic map, on the strip of height two.** Let the perturbation

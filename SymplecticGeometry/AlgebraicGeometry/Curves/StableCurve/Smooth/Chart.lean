@@ -235,20 +235,15 @@ point to its component and to the index of the label of the triple of that compo
 projects onto it is a bijection onto `C.V × Fin 3`. -/
 noncomputable def triplePointEquiv : {p // l.IsTriplePoint p} ≃ C.V × Fin 3 :=
   Equiv.ofBijective (fun p ↦ ((C.marking.specialPoint p.val).1, p.property.choose)) <| by
-    let g (x : C.V × Fin 3) : Σ _ : C.V, OnePoint ℂ := ⟨x.1, C.pointToward x.1 (l.triple x.1 x.2)⟩
-    have hg (p : {p // l.IsTriplePoint p}) :
-        g ((C.marking.specialPoint p.val).1, p.property.choose) = C.marking.specialPoint p.val :=
-      Sigma.ext rfl (heq_of_eq p.property.choose_spec)
-    refine ⟨fun p q h ↦ Subtype.ext (C.marking.specialPoint_injective
-      ((hg p).symm.trans ((congrArg g h).trans (hg q)))), fun ⟨v, k⟩ ↦ ?_⟩
+    refine ⟨fun p q h ↦ Subtype.ext (C.eq_of_specialPoint_snd_eq (congrArg Prod.fst h)
+      (p.property.choose_spec.symm.trans ((congrArg (fun x : C.V × Fin 3 ↦
+        C.pointToward x.1 (l.triple x.1 x.2)) h).trans q.property.choose_spec))),
+      fun ⟨v, k⟩ ↦ ?_⟩
     have h := C.pointToward_mem_specialPoints v (l.triple v k)
-    rw [Marking.specialPoints_eq_preimage_range] at h
-    obtain ⟨p, hp⟩ := h
-    have hv : (C.marking.specialPoint p).1 = v := congrArg Sigma.fst hp
-    subst hv
-    have hp' : l.IsTriplePoint p := ⟨k, (congrArg Sigma.snd hp).symm⟩
-    exact ⟨⟨p, hp'⟩, Prod.ext rfl (l.injective_pointToward_triple _
-      (hp'.choose_spec.trans (congrArg Sigma.snd hp)))⟩
+    rw [specialPoints_eq_image] at h
+    obtain ⟨p, rfl, hp⟩ := h
+    have hp' : l.IsTriplePoint p := ⟨k, hp.symm⟩
+    exact ⟨⟨p, hp'⟩, Prod.ext rfl (l.injective_pointToward_triple _ (hp'.choose_spec.trans hp))⟩
 
 /-- `triplePointEquiv` sends a triple point to its component. -/
 @[simp]
