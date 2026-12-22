@@ -581,16 +581,18 @@ variable {m M}
 
 /-- The chart at `x` of `chartedSpaceHalfSpace m M` has the source of the chart at `x` of `M`. -/
 lemma chartedSpaceHalfSpace_chartAt_source (x : M) :
-    (@chartAt _ _ M _ (chartedSpaceHalfSpace.{w} m M) x).source =
-      (chartAt (EuclideanHalfSpace m) x).source := by
+    letI := chartedSpaceHalfSpace.{w} m M
+    (chartAt {x : ULift.{w} (EuclideanSpace ℝ (Fin m)) | 0 ≤ euclideanHalfSpaceFunctional m x}
+      x).source = (chartAt (EuclideanHalfSpace m) x).source := by
   rw [chartedSpaceHalfSpace, Homeomorph.chartAt_chartedSpaceComp_source]
 
 /-- The chart at `x` of `chartedSpaceHalfSpace m M` is the chart at `x` of `M`, followed by
 `ULift.up`. -/
 @[simp]
 lemma chartedSpaceHalfSpace_chartAt_apply (x y : M) :
-    ((@chartAt _ _ M _ (chartedSpaceHalfSpace.{w} m M) x y : ULift _).down :
-      EuclideanSpace ℝ (Fin m)) =
+    letI := chartedSpaceHalfSpace.{w} m M
+    ((chartAt {x : ULift.{w} (EuclideanSpace ℝ (Fin m)) | 0 ≤ euclideanHalfSpaceFunctional m x}
+      x y : ULift _).down : EuclideanSpace ℝ (Fin m)) =
       Subtype.val (chartAt (EuclideanHalfSpace m) x y) := by
   rw [chartedSpaceHalfSpace, Homeomorph.chartAt_chartedSpaceComp, OpenPartialHomeomorph.coe_trans,
     Function.comp_apply, Homeomorph.toOpenPartialHomeomorph_apply,
@@ -654,15 +656,16 @@ variable {M}
 /-- The chart at `x` of `euclideanHalfSpaceChartedSpace hf hn M` has the source of the chart at
 `x` of `M`. -/
 theorem euclideanHalfSpaceChartedSpace_chartAt_source (x : M) :
-    (@chartAt _ _ M _ (euclideanHalfSpaceChartedSpace hf hn M) x).source =
-      (chartAt {x : E | 0 ≤ f x} x).source := by
+    letI := euclideanHalfSpaceChartedSpace hf hn M
+    (chartAt (EuclideanHalfSpace (n + 1)) x).source = (chartAt {x : E | 0 ≤ f x} x).source := by
   rw [euclideanHalfSpaceChartedSpace, Homeomorph.chartAt_chartedSpaceComp_source]
 
 /-- The chart at `x` of `euclideanHalfSpaceChartedSpace hf hn M` reads `y` with first coordinate
 the value of `f` at the point that the chart at `x` of `M` gives it. -/
 @[simp]
 theorem euclideanHalfSpaceChartedSpace_chartAt_apply_zero (x y : M) :
-    (@chartAt _ _ M _ (euclideanHalfSpaceChartedSpace hf hn M) x y).val 0 =
+    letI := euclideanHalfSpaceChartedSpace hf hn M
+    (chartAt (EuclideanHalfSpace (n + 1)) x y).val 0 =
       f (chartAt {x : E | 0 ≤ f x} x y) := by
   rw [euclideanHalfSpaceChartedSpace, Homeomorph.chartAt_chartedSpaceComp,
     OpenPartialHomeomorph.coe_trans, Function.comp_apply, Homeomorph.toOpenPartialHomeomorph_apply,
@@ -674,8 +677,8 @@ variable (M)
 charted on the half-space `{x | 0 ≤ f x}` has the boundary that it has for the half-space model
 `f.halfSpaceModelWithCorners hf`. -/
 theorem boundary_euclideanHalfSpaceChartedSpace :
-    @ModelWithCorners.boundary _ _ _ _ _ _ _ (𝓡∂ (n + 1)) M _
-      (euclideanHalfSpaceChartedSpace hf hn M) = (f.halfSpaceModelWithCorners hf).boundary M := by
+    letI := euclideanHalfSpaceChartedSpace hf hn M
+    (𝓡∂ (n + 1)).boundary M = (f.halfSpaceModelWithCorners hf).boundary M := by
   let := euclideanHalfSpaceChartedSpace hf hn M
   ext x
   rw [TauCeti.ModelWithCorners.mem_boundary_euclideanHalfSpace_iff (mem_chart_source _ x),
@@ -685,8 +688,8 @@ theorem boundary_euclideanHalfSpaceChartedSpace :
 charted on the half-space `{x | 0 ≤ f x}` has the interior that it has for the half-space model
 `f.halfSpaceModelWithCorners hf`. -/
 theorem interior_euclideanHalfSpaceChartedSpace :
-    @ModelWithCorners.interior _ _ _ _ _ _ _ (𝓡∂ (n + 1)) M _
-      (euclideanHalfSpaceChartedSpace hf hn M) = (f.halfSpaceModelWithCorners hf).interior M := by
+    letI := euclideanHalfSpaceChartedSpace hf hn M
+    (𝓡∂ (n + 1)).interior M = (f.halfSpaceModelWithCorners hf).interior M := by
   let := euclideanHalfSpaceChartedSpace hf hn M
   rw [← ModelWithCorners.compl_boundary, ← ModelWithCorners.compl_boundary,
     boundary_euclideanHalfSpaceChartedSpace]
@@ -695,9 +698,8 @@ theorem interior_euclideanHalfSpaceChartedSpace :
 charted on the half-space `{x | 0 ≤ f x}` has, as an open set, the interior that it has for the
 half-space model `f.halfSpaceModelWithCorners hf`. -/
 theorem interiorOpens_euclideanHalfSpaceChartedSpace [FiniteDimensional ℝ E] :
-    @ModelWithCorners.interiorOpens _ _ _ M _ _ _ _ (𝓡∂ (n + 1)) _
-      (euclideanHalfSpaceChartedSpace hf hn M) _ =
-      (f.halfSpaceModelWithCorners hf).interiorOpens M := by
+    letI := euclideanHalfSpaceChartedSpace hf hn M
+    (𝓡∂ (n + 1)).interiorOpens M = (f.halfSpaceModelWithCorners hf).interiorOpens M := by
   let := euclideanHalfSpaceChartedSpace hf hn M
   ext1
   rw [ModelWithCorners.coe_interiorOpens, ModelWithCorners.coe_interiorOpens,
