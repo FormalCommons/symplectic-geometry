@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalCoordinate
+public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalProduct
 public import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
@@ -40,6 +40,19 @@ coordinate.
   `SymplecticGeometry.IsNormalCoordinate.preimageVal_symm_mem_interior_iff`): in both, the
   manifold interior is the trace of that of `T`
   (`SymplecticGeometry.IsNormalCoordinate.mem_interior_sndSlice_iff`).
+* **The product charts.** Let `e` be the chart of `ν` at `x`, and `Ψ`, `Ψ₁`, `Ψ₂` the product
+  charts (`SymplecticGeometry.IsNormalSliceChart.productChart`) of `e`, of the chart of the first
+  step and of that of the second. Then `Ψ ((u₁, u₂), c) = Ψ₁ (u₁, Ψ₂ (u₂, c))`, with `c` carried
+  to the second slice, as soon as `((0, u₂), (e c).2)` lies in the target of `e`
+  (`SymplecticGeometry.IsNormalCoordinate.productChart_chart_apply_eq_productChart_fstSliceChart`).
+  This condition decides whether `(u₂, c)` lies in the source of `Ψ₂`
+  (`SymplecticGeometry.IsNormalCoordinate.mem_productChart_sndSliceChart_source_iff`);
+  it does not follow from `((u₁, u₂), c)` lying in the source of `Ψ`. Where both hold,
+  `(u₁, Ψ₂ (u₂, c))` lies in the source of `Ψ₁`
+  (`SymplecticGeometry.IsNormalCoordinate.mem_productChart_fstSliceChart_source`),
+  and these points form an open set
+  (`SymplecticGeometry.IsNormalCoordinate.productChartSliceSource`), which contains `((0, 0), x)`
+  when `x` is an interior point of `T`.
 
 The proofs read the interiors through `SymplecticGeometry.IsNormalCoordinate.mem_interior_iff`,
 and the charts on `C₁` through Tau Ceti's `TauCeti.IsSliceChart.subtypeChart`.
@@ -139,6 +152,25 @@ theorem fstSliceChart_apply (x : C) (y : T) :
 theorem fstSliceChart_source (x : C) : (h.fstSliceChart x).source = (h.chart x).source := by
   simp [fstSliceChart_def]
 
+@[simp]
+theorem fstSliceChart_target (x : C) :
+    (h.fstSliceChart x).target = {p | ((p.1, p.2.1), p.2.2) ∈ (h.chart x).target} := by
+  ext p
+  simp only [fstSliceChart_def, OpenPartialHomeomorph.trans_toPartialEquiv,
+    PartialEquiv.trans_target, Homeomorph.toOpenPartialHomeomorph_target,
+    PartialHomeomorph.coe_toPartialEquiv_symm, OpenPartialHomeomorph.coe_toPartialHomeomorph_symm,
+    Homeomorph.toOpenPartialHomeomorph_symm_apply, ← Homeomorph.coe_symm_toEquiv,
+    Homeomorph.prodAssoc_toEquiv, subset_univ, inf_of_le_right, mem_preimage, mem_ofPred_eq]
+  rw [Equiv.prodAssoc_symm_apply]
+
+@[simp]
+theorem fstSliceChart_symm_apply (x : C) (p : F₁ × ModelProd F₂ H₂) :
+    (h.fstSliceChart x).symm p = (h.chart x).symm ((p.1, p.2.1), p.2.2) := by
+  simp only [fstSliceChart_def, OpenPartialHomeomorph.coe_trans_symm,
+    Homeomorph.toOpenPartialHomeomorph_symm_apply, ← Homeomorph.coe_symm_toEquiv,
+    Homeomorph.prodAssoc_toEquiv, Function.comp_apply]
+  rw [Equiv.prodAssoc_symm_apply]
+
 /-! ### The second slice -/
 
 /-- **The second slice**: the slice `C`, as a subset of the first slice. Tau Ceti's
@@ -154,6 +186,16 @@ theorem sndSlice_def : h.sndSlice = Subtype.val ⁻¹' C :=
 @[simp]
 theorem mem_sndSlice_iff {y : h.fstSlice} : y ∈ h.sndSlice ↔ (y : T) ∈ C :=
   Iff.rfl
+
+/-- The first slice is nonempty when the slice is, since it contains the slice. -/
+instance nonempty_fstSlice [Nonempty C] : Nonempty h.fstSlice :=
+  have ⟨x⟩ := ‹Nonempty C›
+  ⟨⟨x, h.subset_fstSlice x.property⟩⟩
+
+/-- The second slice is nonempty when the slice is. -/
+instance nonempty_sndSlice [Nonempty C] : Nonempty h.sndSlice :=
+  have ⟨x⟩ := ‹Nonempty C›
+  ⟨⟨⟨x, h.subset_fstSlice x.property⟩, x.property⟩⟩
 
 variable [NormedSpace 𝕜 F₂]
 
@@ -193,6 +235,21 @@ theorem sndSliceChart_apply (x : C) (y : h.fstSlice) :
 theorem sndSliceChart_source (x : C) :
     (h.sndSliceChart x).source = Subtype.val ⁻¹' (h.chart x).source := by
   simp [sndSliceChart]
+
+/-- The target of the chart of `ν` at `x`, read on the first slice: the pairs `(u₂, t)` for which
+`((0, u₂), t)` lies in the target of the chart of `ν` at `x`. -/
+@[simp]
+theorem sndSliceChart_target (x : C) :
+    (h.sndSliceChart x).target = {p | ((0, p.1), p.2) ∈ (h.chart x).target} := by
+  ext p
+  simp [sndSliceChart, Homeomorph.coe_prodComm]
+
+/-- On its target, the inverse of the chart of `ν` at `x`, read on the first slice, sends
+`(u₂, t)` to the point `e.symm ((0, u₂), t)` of `T`, for the chart `e` of `ν` at `x`. -/
+theorem coe_sndSliceChart_symm_apply (x : C) {p : F₂ × H₂}
+    (hp : ((0, p.1), p.2) ∈ (h.chart x).target) :
+    ((h.sndSliceChart x).symm p : T) = (h.chart x).symm ((0, p.1), p.2) := by
+  simp [sndSliceChart, Homeomorph.coe_prodComm, hp]
 
 /-- The chart of `ν` at a point of `C`, read on the first slice, is a normal slice chart of the
 second component of `ν` and of the second slice, for the charts of the first slice that the first
@@ -272,6 +329,118 @@ theorem preimageVal_symm_preimage_interior :
         @ModelWithCorners.interior _ _ _ _ _ _ _ I₂ h.sndSlice _ h.sndSliceChartedSpace =
       @ModelWithCorners.interior _ _ _ _ _ _ _ I₂ C _ h.chartedSpace :=
   Set.ext h.preimageVal_symm_mem_interior_iff
+
+/-! ### The product charts -/
+
+variable [Nonempty C]
+
+/-- A pair `(u₂, c)`, with the point `c` of `C` carried to the second slice, lies in the source of
+the product chart of the chart of `ν` at `x` read on the first slice exactly when `c` is an
+interior point of `T` in the source of the chart `e` of `ν` at `x` and `((0, u₂), (e c).2)` lies
+in the target of `e`. -/
+theorem mem_productChart_sndSliceChart_source_iff (x c : C) (u₂ : F₂) :
+    letI := h.isNormalCoordinate_fstSlice.chartedSpace
+    (u₂, (Homeomorph.Set.preimageVal h.subset_fstSlice).symm c) ∈
+        (h.isNormalSliceChart_sndSliceChart x).productChart.source ↔
+      (c : T) ∈ (h.chart x).source ∩ I.interior T ∧
+        ((0, u₂), (h.chart x c).2) ∈ (h.chart x).target := by
+  let := h.isNormalCoordinate_fstSlice.chartedSpace
+  rw [IsNormalSliceChart.productChart_source, mem_ofPred_eq]
+  simp only [sndSliceChart_source, mem_inter_iff, mem_preimage,
+    h.isNormalCoordinate_fstSlice.mem_interior_iff, sndSliceChart_target, sndSliceChart_apply,
+    mem_ofPred_eq, Homeomorph.Set.preimageVal_symm_apply]
+  -- `mem_ofPred_eq` does not rewrite the membership in the set-builder source of the product
+  -- chart of the second slice, so it is unfolded here
+  exact Iff.rfl
+
+/-- Where `((0, u₂), (e c).2)` lies in the target of the chart `e` of `ν` at `x`, the product chart
+of `e` read on the first slice sends `(u₂, c)`, with `c` carried to the second slice, to the point
+`e.symm ((0, u₂), (e c).2)` of `T`. -/
+theorem coe_productChart_sndSliceChart_apply (x c : C) {u₂ : F₂}
+    (hc : ((0, u₂), (h.chart x c).2) ∈ (h.chart x).target) :
+    letI := h.isNormalCoordinate_fstSlice.chartedSpace
+    ((h.isNormalSliceChart_sndSliceChart x).productChart
+        (u₂, (Homeomorph.Set.preimageVal h.subset_fstSlice).symm c) : T) =
+      (h.chart x).symm ((0, u₂), (h.chart x c).2) := by
+  let := h.isNormalCoordinate_fstSlice.chartedSpace
+  rw [IsNormalSliceChart.productChart_apply, h.coe_sndSliceChart_symm_apply x (by simpa using hc)]
+  simp
+
+/-- **The product chart of a slice of a slice.** Where `((0, u₂), (e c).2)` lies in the target of
+the chart `e` of `ν` at `x`, the product chart `((u₁, u₂), c) ↦ e.symm ((u₁, u₂), (e c).2)` of `e`
+is the product chart of the first step after that of the second: first `(u₂, c)`, with `c`
+carried to the second slice, goes to the first slice by the product chart of `e` read there, then
+`u₁` moves the result off the first slice by the product chart of `e` followed by the
+reassociation. -/
+theorem productChart_chart_apply_eq_productChart_fstSliceChart (x c : C) (u₁ : F₁) {u₂ : F₂}
+    (hc : ((0, u₂), (h.chart x c).2) ∈ (h.chart x).target) :
+    letI := h.isNormalCoordinate_fstSlice.chartedSpace
+    (h.isNormalSliceChart_chart x).productChart ((u₁, u₂), c) =
+      (h.isNormalSliceChart_fstSliceChart x).productChart
+        (u₁, (h.isNormalSliceChart_sndSliceChart x).productChart
+          (u₂, (Homeomorph.Set.preimageVal h.subset_fstSlice).symm c)) := by
+  let := h.isNormalCoordinate_fstSlice.chartedSpace
+  rw [IsNormalSliceChart.productChart_apply, IsNormalSliceChart.productChart_apply,
+    h.coe_productChart_sndSliceChart_apply x c hc]
+  simp [(h.chart x).right_inv hc]
+
+/-- For a point `((u₁, u₂), c)` of the source of the product chart of the chart `e` of `ν` at `x`
+with `((0, u₂), (e c).2)` in the target of `e`, the point that the product chart of the second
+step gives from `(u₂, c)`, with `c` carried to the second slice, makes with `u₁` a point of the
+source of the product chart of the first step. -/
+theorem mem_productChart_fstSliceChart_source (x c : C) {u₁ : F₁}
+    {u₂ : F₂} (hc : ((u₁, u₂), c) ∈ (h.isNormalSliceChart_chart x).productChart.source)
+    (hc₂ : ((0, u₂), (h.chart x c).2) ∈ (h.chart x).target) :
+    letI := h.isNormalCoordinate_fstSlice.chartedSpace
+    (u₁, (h.isNormalSliceChart_sndSliceChart x).productChart
+        (u₂, (Homeomorph.Set.preimageVal h.subset_fstSlice).symm c)) ∈
+      (h.isNormalSliceChart_fstSliceChart x).productChart.source := by
+  let := h.isNormalCoordinate_fstSlice.chartedSpace
+  have he := h.isNormalSliceChart_chart x
+  rw [he.productChart_source] at hc
+  obtain ⟨⟨hcs, hci⟩, hct⟩ := hc
+  have hz := h.coe_productChart_sndSliceChart_apply x c hc₂
+  rw [IsNormalSliceChart.productChart_source, mem_ofPred_eq, hz, fstSliceChart_source,
+    fstSliceChart_apply, fstSliceChart_target, mem_ofPred_eq, (h.chart x).right_inv hc₂]
+  refine ⟨⟨(h.chart x).map_target hc₂, ?_⟩, hct⟩
+  rw [he.mem_interior_iff _ ((h.chart x).map_target hc₂), (h.chart x).right_inv hc₂]
+  exact (he.mem_interior_iff _ hcs).1 hci
+
+/-- The open set of the points `((u₁, u₂), c)` of the source of the product chart of the chart of
+`ν` at `x` for which `(u₂, c)`, with `c` carried to the second slice, lies in the source of the
+product chart of the chart read on the first slice. There the product chart of `x` is that of the
+first step after that of the second
+(`IsNormalCoordinate.productChart_chart_apply_eq_productChart_fstSliceChart`). -/
+noncomputable def productChartSliceSource (x : C) : TopologicalSpace.Opens ((F₁ × F₂) × C) :=
+  letI := h.isNormalCoordinate_fstSlice.chartedSpace
+  ⟨(h.isNormalSliceChart_chart x).productChart.source ∩
+      (fun p ↦ (p.1.2, (Homeomorph.Set.preimageVal h.subset_fstSlice).symm p.2)) ⁻¹'
+        (h.isNormalSliceChart_sndSliceChart x).productChart.source,
+    (h.isNormalSliceChart_chart x).productChart.open_source.inter
+      ((h.isNormalSliceChart_sndSliceChart x).productChart.open_source.preimage (by fun_prop))⟩
+
+/-- A point `((u₁, u₂), c)` lies in `IsNormalCoordinate.productChartSliceSource` exactly when it
+lies in the source of the product chart of the chart `e` of `ν` at `x` and `((0, u₂), (e c).2)`
+lies in the target of `e`. -/
+theorem mem_productChartSliceSource_iff (x : C) (p : (F₁ × F₂) × C) :
+    p ∈ h.productChartSliceSource x ↔
+      p ∈ (h.isNormalSliceChart_chart x).productChart.source ∧
+        ((0, p.1.2), (h.chart x p.2).2) ∈ (h.chart x).target := by
+  refine and_congr_right fun hp ↦ ?_
+  rw [IsNormalSliceChart.productChart_source] at hp
+  exact (h.mem_productChart_sndSliceChart_source_iff x p.2 p.1.2).trans
+    (and_iff_right hp.1)
+
+/-- An interior point `x` of `T` in the slice gives the point `((0, 0), x)` of
+`IsNormalCoordinate.productChartSliceSource`. -/
+theorem mk_zero_mem_productChartSliceSource {x : C} (hx : (x : T) ∈ I.interior T) :
+    ((0, 0), x) ∈ h.productChartSliceSource x := by
+  have he := h.isNormalSliceChart_chart x
+  rw [mem_productChartSliceSource_iff, Prod.mk_zero_zero]
+  refine ⟨he.mk_zero_mem_productChart_source_iff.2 ⟨h.mem_chart_source x, hx⟩, ?_⟩
+  dsimp only
+  rw [he.mk_zero_snd_eq (h.mem_chart_source x) x.property]
+  exact (h.chart x).map_source (h.mem_chart_source x)
 
 end IsNormalCoordinate
 
