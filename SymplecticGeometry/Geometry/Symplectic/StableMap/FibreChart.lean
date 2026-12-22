@@ -10,6 +10,9 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Analysis.Normed.Module.FiniteDimension
 
 /-!
@@ -38,11 +41,17 @@ applied to `dσ (0, v)` (`NodalCurveFamily.mfderiv_verticalStructureInChart`). I
 `-1` (`NodalCurveFamily.verticalStructureInChart_apply_apply`) and is smooth in `w`
 (`NodalCurveFamily.contDiffOn_verticalStructureInChart`): near each point it is
 `snd ∘ dσ⁻¹ ∘ J ∘ dσ ∘ inr` for a smooth endomorphism field `J` that restricts to the fibre
-structures, which the family provides, and Mathlib's `ContMDiffAt.mfderiv` makes the
-differentials smooth in charts. This is the planar almost complex structure of a fibre in a
-chart, as in McDuff–Salamon [McDuffSalamon2012], and the same pullback as Tau Ceti's
-`TauCeti.ContMDiffAlmostComplexStructure.chartPushforward`, here along a partial diffeomorphism
-from `B × ℂ` and for the vertical tangent spaces only.
+structures, which the family provides. Read in tangent coordinates, the differential of
+`w ↦ σ (b, w)` is smooth by Mathlib's `ContMDiffAt.mfderiv`, its composite with `J` by
+`ContMDiffAt.inTangentCoordinates_comp`, and the composite with the differential of
+`snd ∘ σ⁻¹` is then a smooth map into `ℂ →L[ℝ] ℂ` by
+`SymplecticGeometry.contMDiffAt_mvfderiv_comp_of_inTangentCoordinates`. That slice vectors go
+to vertical ones, and vertical vectors come from slice vectors, are lemmas about partial
+diffeomorphisms over the base (`PartialDiffeomorph.mfderiv_mfderiv_apply_eq_fst`,
+`PartialDiffeomorph.mfderiv_mk_zero_snd_mfderiv_symm`). This is the planar almost complex
+structure of a fibre in a chart, as in McDuff–Salamon [McDuffSalamon2012], and the same pullback
+as Tau Ceti's `TauCeti.ContMDiffAlmostComplexStructure.chartPushforward`, here along a partial
+diffeomorphism from `B × ℂ` and for the vertical tangent spaces only.
 
 ## References
 
@@ -121,48 +130,14 @@ theorem verticalStructureInChart_def (b : B) (w : ℂ) :
 
 variable {F σ}
 
-/-- Along a map `σ` over the base, the differential of the projection sends `dσ v` to the base
-component `v.1` of `v`. -/
-theorem mfderiv_proj_comp_incl_mfderiv_apply
-    (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1) {q : B × ℂ} (hq : q ∈ σ.source)
-    (v : E × ℂ) :
-    mfderiv (I.prod 𝓘(ℝ, ℂ)) I (F.proj ∘ F.incl) (σ q)
-      (mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q v) = v.1 := by
-  have hev : (F.proj ∘ F.incl) ∘ σ =ᶠ[𝓝 q] Prod.fst :=
-    Filter.eventually_of_mem (σ.open_source.mem_nhds hq) fun q' hq' ↦ hσ q' hq'
-  have hcomp := mfderiv_comp q
-    (F.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp))
-    (σ.mdifferentiableAt (by simp) hq)
-  rw [hev.mfderiv_eq, mfderiv_fst] at hcomp
-  exact (congrArg (fun L ↦ L v) hcomp).symm
-
 /-- Along a map `σ` over the base, the differential of `σ` sends the vectors tangent to the
 slices `{b} × ℂ` to vertical vectors. -/
 theorem mfderiv_mem_verticalSpace (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1)
     {q : B × ℂ} (hq : q ∈ σ.source) (v : ℂ) :
     mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q (0, v) ∈ F.verticalSpace (σ q) := by
   rw [mem_verticalSpace_iff]
-  exact mfderiv_proj_comp_incl_mfderiv_apply hσ hq (0, v)
-
-/-- Along a partial diffeomorphism `σ` over the base, a vertical vector `u` at `σ q` is the
-image under `dσ` of the slice vector `(0, (dσ⁻¹ u).2)`. -/
-theorem mfderiv_mk_zero_snd_mfderiv_symm (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1)
-    {q : B × ℂ} (hq : q ∈ σ.source) {u : TangentSpace (I.prod 𝓘(ℝ, ℂ)) (σ q)}
-    (hu : u ∈ F.verticalSpace (σ q)) :
-    mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q
-      (0, (mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ q) u).2) = u := by
-  have hinv : mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q
-      (mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ q) u) = u :=
-    σ.symm.mfderiv_symm_apply_mfderiv_apply_of_mem_target (by simp) hq u
-  have hfst : (mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ q) u).1 = 0 := by
-    have h := mfderiv_proj_comp_incl_mfderiv_apply hσ hq
-      (mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ q) u)
-    rw [hinv] at h
-    exact h.symm.trans ((mem_verticalSpace_iff F).1 hu)
-  have he : ((0 : E), (mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ q) u).2) =
-      mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ q) u :=
-    Prod.ext hfst.symm rfl
-  exact (congrArg (mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q) he).trans hinv
+  exact σ.mfderiv_mfderiv_apply_eq_fst hσ (by simp) hq
+    (F.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp)) (0, v)
 
 /-- At a point of the source of a partial diffeomorphism `σ` over the base, the fibre structure
 read in `σ` is the vertical structure at `σ (b, w)`, applied to `dσ (0, v)` and read back
@@ -184,7 +159,9 @@ theorem mfderiv_verticalStructureInChart (hσ : ∀ q ∈ σ.source, F.proj (F.i
     mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w) (0, F.verticalStructureInChart σ b w v) =
       F.verticalStructure (σ (b, w)) ⟨_, mfderiv_mem_verticalSpace hσ hq v⟩ := by
   rw [verticalStructureInChart_apply hσ hq]
-  exact mfderiv_mk_zero_snd_mfderiv_symm hσ hq (Submodule.coe_mem _)
+  exact σ.mfderiv_mk_zero_snd_mfderiv_symm hσ (by simp) hq
+    (F.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp))
+    ((mem_verticalSpace_iff F).1 (Submodule.coe_mem _))
 
 /-- **The fibre structures read in a chart are complex structures** of the plane: along a
 partial diffeomorphism `σ` over the base, `j (j v) = -v` at each point of the source. -/
@@ -205,10 +182,9 @@ theorem verticalStructureInChart_apply_apply
       (σ.mfderiv_symm_apply_mfderiv_apply (by simp) hq (0, -v)))
   exact congrArg Prod.snd h
 
-
-/-- Near a point of the source of a partial diffeomorphism `σ` over the base, the fibre structure
-read in `σ` is `snd ∘ dσ⁻¹ ∘ J ∘ dσ ∘ inr` for any endomorphism `J` of the tangent space at
-`σ (b, w)` that restricts to the vertical structure. -/
+/-- At a point `(b, w)` of the source of a partial diffeomorphism `σ` over the base, the fibre
+structure read in `σ` is `snd ∘ dσ⁻¹ ∘ J ∘ dσ ∘ inr` for any endomorphism `J` of the tangent
+space at `σ (b, w)` that restricts to the vertical structure. -/
 theorem verticalStructureInChart_eq (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1)
     {b : B} {w : ℂ} (hq : (b, w) ∈ σ.source)
     (J : TangentSpace (I.prod 𝓘(ℝ, ℂ)) (σ (b, w)) →L[ℝ] TangentSpace (I.prod 𝓘(ℝ, ℂ)) (σ (b, w)))
@@ -232,49 +208,49 @@ theorem contDiffOn_verticalStructureInChart [IsManifold I ∞ B]
   refine ContDiffAt.contDiffWithinAt ?_
   set g : ℂ → B × ℂ := fun w ↦ (b, w)
   have hg : ContMDiff 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) ∞ g := contMDiff_const.prodMk contMDiff_id
-  set y₀ := σ (g w₀)
-  obtain ⟨U, hU, J, hJ, hJV⟩ := F.exists_contMDiffOn_restrict y₀
-  have hσg : ContMDiffAt 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) ∞ (fun w ↦ σ (g w)) w₀ :=
+  obtain ⟨U, hU, J, hJ, hJV⟩ := F.exists_contMDiffOn_restrict (σ (g w₀))
+  have hσg : ContMDiffAt 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) ∞ (σ ∘ g) w₀ :=
     (σ.contMDiffAt hw₀).comp w₀ hg.contMDiffAt
-  have hA := ContMDiffAt.mfderiv (fun _ : ℂ ↦ (σ : B × ℂ → Y)) g
-    ((σ.contMDiffAt hw₀).comp (w₀, g w₀) contMDiffAt_snd) hg.contMDiffAt
+  -- The differential of `σ ∘ g`, then `J` along it, read in tangent coordinates.
+  have hA := ContMDiffAt.mfderiv (fun _ : ℂ ↦ σ ∘ g) id
+    (hσg.comp (w₀, w₀) contMDiffAt_snd) contMDiffAt_id (m := ∞) (n := ∞) (by simp)
+  -- Stated through `inTangentCoordinates`, the form that `inTangentCoordinates_comp` expects;
+  -- elaborating `contMDiffAt_hom_bundle` against this type directly does not finish.
+  have hK0 := ((contMDiffAt_hom_bundle _).1 ((hJ.contMDiffAt hU).comp w₀ hσg)).2
+  have hK : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, E × ℂ →L[ℝ] E × ℂ) ∞
+      (inTangentCoordinates (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) (σ ∘ g) (σ ∘ g)
+        (fun w ↦ J ((σ ∘ g) w)) w₀) w₀ := hK0
+  have hJA := ContMDiffAt.inTangentCoordinates_comp 𝓘(ℝ, ℂ) hσg.continuousAt hK hA
+  -- Composing with the differential of `snd ∘ σ⁻¹` lands in `ℂ →L[ℝ] ℂ`.
+  have hφ : ContMDiffAt (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞ (Prod.snd ∘ σ.symm) ((σ ∘ g) w₀) :=
+    contMDiffAt_snd.comp _ (σ.symm.contMDiffAt (σ.map_source hw₀))
+  have hM := contMDiffAt_mvfderiv_comp_of_inTangentCoordinates (I.prod 𝓘(ℝ, ℂ)) hφ hσg hJA
     (m := ∞) (n := ∞) (by simp)
-  have hP := ContMDiffAt.mfderiv (fun _ : ℂ ↦ (σ.symm : Y → B × ℂ)) (fun w ↦ σ (g w))
-    ((σ.symm.contMDiffAt (σ.map_source hw₀)).comp (w₀, σ (g w₀)) contMDiffAt_snd) hσg
-    (m := ∞) (n := ∞) (by simp)
-  have hK := ((contMDiffAt_hom_bundle _).1 ((hJ.contMDiffAt hU).comp w₀ hσg)).2
-  have hM := (contMDiffAt_const (c := ContinuousLinearMap.snd ℝ E ℂ)).clm_comp
-    ((hP.clm_comp (hK.clm_comp hA)).clm_comp
-      (contMDiffAt_const (c := ContinuousLinearMap.inr ℝ E ℂ)))
   refine (contMDiffAt_iff_contDiffAt.1 hM).congr_of_eventuallyEq ?_
   filter_upwards [hg.continuous.continuousAt.preimage_mem_nhds (σ.open_source.mem_nhds hw₀),
-    hσg.continuousAt.preimage_mem_nhds hU,
-    hσg.continuousAt.preimage_mem_nhds (chart_source_mem_nhds (ModelProd H ℂ) y₀)]
-    with w h1 h2 h3
+    hσg.continuousAt.preimage_mem_nhds hU] with w h1 h2
   rw [verticalStructureInChart_eq hσ h1 (J (σ (g w))) (hJV _ h2)]
-  ext v
-  simp only [ContinuousLinearMap.comp_apply, inTangentCoordinates,
-    ContinuousLinearMap.inCoordinates, Function.comp_apply]
-  have hb3 : σ (g w) ∈ (trivializationAt (E × ℂ) (TangentSpace (I.prod 𝓘(ℝ, ℂ))) y₀).baseSet := by
-    simpa using h3
-  rw [Trivialization.symmL_continuousLinearMapAt _ hb3,
-    Trivialization.symmL_continuousLinearMapAt _ hb3]
-  have e1 : σ.symm.toPartialEquiv (σ.toPartialEquiv (g w)) = g w := σ.left_inv h1
-  have e0 : σ.symm.toPartialEquiv (σ.toPartialEquiv (g w₀)) = g w₀ := σ.left_inv hw₀
-  have hw : g w ∈ (chartAt (ModelProd H ℂ) (g w₀)).source := by simp [g]
-  -- The charts of `B × ℂ` at `(b, w)` and `(b, w₀)` agree, so the coordinate changes between
-  -- them are identities.
-  have hL : ∀ x : E × ℂ, (trivializationAt (E × ℂ) (TangentSpace (I.prod 𝓘(ℝ, ℂ)))
-      (σ.symm.toPartialEquiv (σ.toPartialEquiv (g w₀)))).continuousLinearMapAt ℝ (g w) x = x := by
-    rw [e0, TangentBundle.continuousLinearMapAt_trivializationAt_eq_core hw]
-    exact (tangentBundleCore (I.prod 𝓘(ℝ, ℂ)) (B × ℂ)).coordChange_self _ _ hw
-  have hS : ∀ x : E × ℂ, (trivializationAt (E × ℂ) (TangentSpace (I.prod 𝓘(ℝ, ℂ)))
-      (g w₀)).symmL ℝ (g w) x = x := by
-    rw [TangentBundle.symmL_trivializationAt_eq_core hw]
-    exact (tangentBundleCore (I.prod 𝓘(ℝ, ℂ)) (B × ℂ)).coordChange_self _ _ hw
-  rw [e1, hS]
-  -- `(b, w)` is `g w`, and the remaining composites agree pointwise.
-  exact congrArg (ContinuousLinearMap.snd ℝ E ℂ) (hL _).symm
+  have hy : σ (g w) ∈ σ.target := σ.map_source h1
+  have e1 : mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) (σ ∘ g) w =
+      mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w) ∘L ContinuousLinearMap.inr ℝ E ℂ := by
+    rw [mfderiv_comp w (σ.mdifferentiableAt (by simp) h1) (hg.mdifferentiableAt (by simp)),
+      mfderiv_prod_right]
+    -- The tangent spaces of `B` and `ℂ` are `E` and `ℂ` by definition.
+    rfl
+  have e2 : mvfderiv (I.prod 𝓘(ℝ, ℂ)) (Prod.snd ∘ σ.symm) (σ (g w)) =
+      ContinuousLinearMap.snd ℝ E ℂ ∘L
+        mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w)) := by
+    rw [mvfderiv_comp _ mdifferentiableAt_snd (σ.symm.mdifferentiableAt (by simp) hy)]
+    ext u
+    rw [ContinuousLinearMap.comp_apply, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+      NormedSpace.fromTangentSpace_apply, TauCeti.mfderiv_snd_apply]
+    -- The right side is `ContinuousLinearMap.snd` composed with the same map, whose domain is the
+    -- tangent space of `B × ℂ` only by definition, so `ContinuousLinearMap.comp_apply` does not
+    -- rewrite it.
+    rfl
+  simp only [Function.comp_apply, id_eq]
+  rw [e1, e2]
+  exact (ContinuousLinearMap.comp_assoc _ _ _).symm
 
 end InChart
 
