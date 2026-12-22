@@ -47,6 +47,13 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
 
 * `SymplecticGeometry.Floer.TrajectoryDomain.mem_range_cylinders_iff`: the cylinders are the
   components between those of `x⁻` and `x⁺`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.isBetween_fst_marking_zero_cylinders_of_le`,
+  `SymplecticGeometry.Floer.TrajectoryDomain.isBetween_cylinders_fst_marking_one_of_le` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.dist_cylinders_of_le`: for `i ≤ j`, the cylinder `i`
+  is between the component of `x⁻` and the cylinder `j`, the cylinder `j` is between the cylinder
+  `i` and the component of `x⁺`, and the two are at distance `j - i`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.exists_cylinders_eq_of_isBetween`: a component
+  between two cylinders is a cylinder between them.
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_injective`,
   `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_zero` and
   `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_last`: the cylinders are distinct, the first
@@ -74,6 +81,10 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   cylinders, and the points of `ℂ \ {0}` of every component, lie in the punctured domain.
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder_cylinders`: a cylinder is attached
   to itself.
+* `SymplecticGeometry.Floer.TrajectoryDomain.le_attachedIndex_iff` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.attachedIndex_le_iff`: a component is attached to a
+  cylinder of index at least `i` (at most `j`) exactly when the cylinder `i` (`j`) lies between
+  the component of `x⁻` (`x⁺`) and it.
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder_tgt` and
   `SymplecticGeometry.Floer.TrajectoryDomain.attachmentPoint_tgt`: the two components joined by a
   node, the first not a cylinder, are attached to the same cylinder, and at the same point when
@@ -158,6 +169,25 @@ theorem cylinders_eq_of_isBetween {v : D.V} {i : Fin (D.length + 1)}
   D.isTree.isAcyclic.eq_of_isBetween_of_dist_eq (D.isBetween_cylinders i) hv
     ((D.dist_cylinders i).trans hi.symm)
 
+/-- For `i ≤ j`, the cylinder `i` lies between the component of `x⁻` and the cylinder `j`. -/
+theorem isBetween_fst_marking_zero_cylinders_of_le {i j : Fin (D.length + 1)} (hij : i ≤ j) :
+    (serreGraph D.data).IsBetween (D.marking.point 0).1 (D.cylinders i) (D.cylinders j) := by
+  obtain ⟨x, hx, hxi⟩ := SerreGraph.exists_isBetween_and_dist_eq (n := i)
+    (D.isBetween_cylinders j).nonempty_path_left (by rw [dist_cylinders]; exact hij)
+  rwa [D.cylinders_eq_of_isBetween ((D.isBetween_cylinders j).trans_left hx) hxi]
+
+/-- For `i ≤ j`, the cylinder `j` lies between the cylinder `i` and the component of `x⁺`. -/
+theorem isBetween_cylinders_fst_marking_one_of_le {i j : Fin (D.length + 1)} (hij : i ≤ j) :
+    (serreGraph D.data).IsBetween (D.cylinders i) (D.cylinders j) (D.marking.point 1).1 :=
+  (D.isBetween_cylinders j).trans_left_right (D.isBetween_fst_marking_zero_cylinders_of_le hij)
+
+/-- For `i ≤ j`, the cylinders `i` and `j` are at distance `j - i`. -/
+theorem dist_cylinders_of_le {i j : Fin (D.length + 1)} (hij : i ≤ j) :
+    (serreGraph D.data).dist (D.cylinders i) (D.cylinders j) = j - i := by
+  have := (D.isBetween_fst_marking_zero_cylinders_of_le hij).dist_add_dist
+  rw [dist_cylinders, dist_cylinders] at this
+  lia
+
 /-- **The cylinders are the components between the components of the marks.** -/
 theorem mem_range_cylinders_iff {v : D.V} : v ∈ range D.cylinders ↔
     (serreGraph D.data).IsBetween (D.marking.point 0).1 v (D.marking.point 1).1 := by
@@ -169,6 +199,25 @@ theorem mem_range_cylinders_iff {v : D.V} : v ∈ range D.cylinders ↔
       rw [length_def]
       lia
     exact ⟨⟨_, hle⟩, D.cylinders_eq_of_isBetween hv rfl⟩
+
+/-- **A component between two cylinders is a cylinder.** For `i ≤ j`, a component `v` between the
+cylinders `i` and `j` is the cylinder `k`, for some `i ≤ k ≤ j` at distance `k - i` from the
+cylinder `i`. -/
+theorem exists_cylinders_eq_of_isBetween {i j : Fin (D.length + 1)} (hij : i ≤ j) {v : D.V}
+    (hv : (serreGraph D.data).IsBetween (D.cylinders i) v (D.cylinders j)) :
+    ∃ k, i ≤ k ∧ k ≤ j ∧ (k : ℕ) = i + (serreGraph D.data).dist (D.cylinders i) v ∧
+      D.cylinders k = v := by
+  have h0 := (D.isBetween_fst_marking_zero_cylinders_of_le hij).trans_right hv
+  obtain ⟨⟨k, hk⟩, hkv⟩ := D.mem_range_cylinders_iff.2 ((D.isBetween_cylinders j).trans_left h0)
+  have hd := (D.isBetween_fst_marking_zero_cylinders_of_le hij).dist_add_dist
+  have hd0 := h0.dist_add_dist
+  have hdv := hv.dist_add_dist
+  have hk' := D.dist_cylinders ⟨k, hk⟩
+  rw [dist_cylinders, dist_cylinders] at hd
+  rw [dist_cylinders] at hd0
+  rw [hkv] at hk'
+  refine ⟨⟨k, hk⟩, Fin.le_def.2 ?_, Fin.le_def.2 ?_, ?_, hkv⟩
+  all_goals lia
 
 /-- Distinct indices give distinct cylinders. -/
 theorem cylinders_injective : Function.Injective D.cylinders := fun i j h ↦
@@ -511,6 +560,52 @@ theorem cylinders_attachedIndex (v : D.V) :
 theorem attachedIndex_eq_iff {v : D.V} {i : Fin (D.length + 1)} :
     D.attachedIndex v = i ↔ D.attachedCylinder v = D.cylinders i := by
   rw [← cylinders_attachedIndex, D.cylinders_injective.eq_iff]
+
+/-- **The components attached at or after a cylinder.** A component is attached to a cylinder of
+index at least `i` exactly when the cylinder `i` lies between the component of `x⁻` and it. -/
+theorem le_attachedIndex_iff {i : Fin (D.length + 1)} {v : D.V} :
+    i ≤ D.attachedIndex v ↔
+      (serreGraph D.data).IsBetween (D.marking.point 0).1 (D.cylinders i) v := by
+  have hk := D.isBetween_fst_marking_attachedCylinder v
+  rw [← cylinders_attachedIndex] at hk
+  refine ⟨fun h ↦ (hk 0).trans_left (D.isBetween_fst_marking_zero_cylinders_of_le h),
+    fun h ↦ Fin.le_def.2 ?_⟩
+  -- Otherwise the path from the component of `x⁺` to `v` through the cylinder `i` would be
+  -- shorter than the distance between them.
+  have h1 := h.dist_add_dist
+  have h2 := (hk 0).dist_add_dist
+  have h3 := (hk 1).dist_add_dist
+  have h4 := (D.isBetween_cylinders (D.attachedIndex v)).dist_add_dist
+  have h5 := (D.isBetween_cylinders i).dist_add_dist
+  have h6 := SerreGraph.dist_triangle
+    ⟨(D.isBetween_cylinders i).nonempty_path_right.some.reverse⟩ h.nonempty_path_right
+  have c1 := (serreGraph D.data).dist_comm (D.marking.point 1).1 (D.cylinders (D.attachedIndex v))
+  have c2 := (serreGraph D.data).dist_comm (D.marking.point 1).1 (D.cylinders i)
+  rw [dist_cylinders] at h1 h2 h4 h5
+  lia
+
+/-- **The components attached at or before a cylinder.** A component is attached to a cylinder of
+index at most `j` exactly when the cylinder `j` lies between the component of `x⁺` and it. -/
+theorem attachedIndex_le_iff {j : Fin (D.length + 1)} {v : D.V} :
+    D.attachedIndex v ≤ j ↔
+      (serreGraph D.data).IsBetween (D.marking.point 1).1 (D.cylinders j) v := by
+  have hk := D.isBetween_fst_marking_attachedCylinder v
+  rw [← cylinders_attachedIndex] at hk
+  refine ⟨fun h ↦ (hk 1).trans_left (D.isBetween_cylinders_fst_marking_one_of_le h).symm,
+    fun h ↦ Fin.le_def.2 ?_⟩
+  -- Otherwise the path from the component of `x⁻` to `v` through the cylinder `j` would be
+  -- shorter than the distance between them.
+  have h1 := h.dist_add_dist
+  have h2 := (hk 0).dist_add_dist
+  have h3 := (hk 1).dist_add_dist
+  have h4 := (D.isBetween_cylinders (D.attachedIndex v)).dist_add_dist
+  have h5 := (D.isBetween_cylinders j).dist_add_dist
+  have h6 := SerreGraph.dist_triangle
+    (D.isBetween_cylinders j).nonempty_path_left h.nonempty_path_right
+  have c1 := (serreGraph D.data).dist_comm (D.marking.point 1).1 (D.cylinders (D.attachedIndex v))
+  have c2 := (serreGraph D.data).dist_comm (D.marking.point 1).1 (D.cylinders j)
+  rw [dist_cylinders] at h2 h4 h5 h6
+  lia
 
 /-- The `i`-th cylinder is attached to the cylinder of index `i`. -/
 @[simp]

@@ -1541,8 +1541,8 @@ In order; each names what it waits for.
 8b. `StableMap/Transition.lean`: `CurveChart.fibreWithMarks`,
     `CurveChart.Transition` and `StableMap.HasTransitions`. Waits for 4.
 8c. `Thickening/ChartRead.lean`: `chartBase`, `chartRead` and the lemmas
-    of `C⁰` closeness (*The homeomorphism axiom*, steps 1–2). Waits for
-    6 and 8a.
+    of `C⁰` closeness (*The homeomorphism axiom*, the definitions of
+    step 1, and step 2). Waits for 6 and 8a.
 8d. `SymplecticGeometry/Analysis/Complex/CauchyRiemann/DerivativeBound.lean`:
     the bound on derivatives by rescaling (step 1, part (d)). Waits for nothing in
     this part.
