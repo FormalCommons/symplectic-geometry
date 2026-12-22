@@ -361,6 +361,11 @@ theorem mem_range_segmentIncl_iff (h : a < b) {p : Σ _ : D.V, OnePoint ℂ} :
       (a : ℕ) ≤ D.attachedIndex p.1 ∧ (D.attachedIndex p.1 : ℕ) < b :=
   D.mem_range_restrictIncl_iff
 
+/-- The map of normalizations of the segment sends every point to a component of the segment. -/
+theorem fst_segmentIncl_mem_segmentSet (h : a < b) (z : Σ _ : (D.segment a b h).V, OnePoint ℂ) :
+    (D.segmentIncl a b h z).1 ∈ D.segmentSet a b :=
+  mem_segmentSet_iff.2 ((mem_range_segmentIncl_iff h).1 (mem_range_self z))
+
 /-- The mark `x⁻` of the segment is the point `0` of the cylinder `a`. -/
 theorem marking_point_segment_zero (h : a < b) :
     (D.segment a b h).marking.point 0 =
