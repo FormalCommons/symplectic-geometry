@@ -285,18 +285,11 @@ theorem localHomologyMap_sndSliceProductChartMap (x : C) (hxT : (x : T) ∈ I.in
   -- the product chart of the second step after `id × φ⁻¹`, on `V`
   let g : C(h.sndSliceProductChartSource x, (𝓘(ℝ, F₂).prod I₂).interior h.fstSlice) :=
     he₂.productChartInterior.comp ⟨fun p ↦ ⟨_, hUj p p.property⟩, by fun_prop⟩
-  have hg : g ⁻¹' {⟨_, hxT₂⟩} ⊆
-      {⟨((0 : F₂), x), h.mk_zero_mem_sndSliceProductChartSource hxT⟩} := fun p hp ↦ by
-    have hp' := mem_singleton_iff.1 (he₂.productChartInterior_preimage_singleton hx₂ hxT₂ hp)
-    exact Subtype.ext (Prod.ext
-      (congrArg (fun q : he₂.productChart.source ↦ (q : F₂ × h.sndSlice).1) hp')
-      ((Homeomorph.Set.preimageVal h.subset_fstSlice).symm.injective
-        (congrArg (fun q : he₂.productChart.source ↦ (q : F₂ × h.sndSlice).2) hp')))
   have key := he₂.localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_prodMap k _ hx₂
     hxT₂ (Homeomorph.Set.preimageVal h.subset_fstSlice).symm.toContinuousMap
     (fun _ hp ↦ (Homeomorph.Set.preimageVal h.subset_fstSlice).symm.injective hp)
     (h.sndSliceProductChartSource x).isOpen (h.mk_zero_mem_sndSliceProductChartSource hxT) hUj g
-    (fun _ ↦ he₂.coe_productChartInterior_apply _) hg =≫
+    (fun _ ↦ he₂.coe_productChartInterior_apply _) =≫
     localHomologyMap (ModuleCat.of k k)
       (ContinuousMap.subtypeVal ((𝓘(ℝ, F₂).prod I₂).interior h.fstSlice))
       (T := {⟨x, h.subset_fstSlice x.property⟩})
@@ -307,7 +300,7 @@ theorem localHomologyMap_sndSliceProductChartMap (x : C) (hxT : (x : T) ∈ I.in
   -- both maps send `(u₂, c)` to the product chart of the second step at `(u₂, φ⁻¹ c)`
   refine (localHomologyMap_congr (ModuleCat.of k k) (ContinuousMap.ext fun p ↦ ?_ :
     h.sndSliceProductChartMap x = (ContinuousMap.subtypeVal _).comp g) _ _).trans
-    ((localHomologyMap_comp _ _ _ hg _ _).symm.trans key.symm)
+    ((localHomologyMap_comp _ _ _ _ _ _).symm.trans key.symm)
   exact (h.sndSliceProductChartMap_apply x p).trans
     (he₂.coe_productChartInterior_apply ⟨_, hUj p p.property⟩).symm
 end LocalHomology

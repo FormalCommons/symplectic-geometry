@@ -41,8 +41,6 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
   `s → t` sends `y`, and no other point, to `y`.
 * `ContinuousMap.preimage_id_prodMap_singleton_subset`: if `f` sends only `x` to `y`, then
   `id × f` sends only `(a, x)` to `(a, y)`.
-* `ContinuousMap.preimage_id_prodMap_subtypeVal_singleton_subset`: for `y ∈ s`,
-  `id × Subtype.val : γ × s → γ × α` sends no point other than `(a, y)` to `(a, y)`.
 
 ## Implementation notes
 
@@ -140,13 +138,6 @@ theorem preimage_id_prodMap_singleton_subset {γ : Type*} [TopologicalSpace γ] 
   simp only [Set.mem_preimage, prodMap_apply, coe_id,
     Set.mem_singleton_iff, Prod.ext_iff] at hp
   exact Prod.ext hp.1 (hf hp.2)
-
-/-- For `y : s`, the map `id × Subtype.val : γ × s → γ × α` sends no point other than `(a, y)` to
-`(a, y)`. -/
-theorem preimage_id_prodMap_subtypeVal_singleton_subset {γ : Type*} [TopologicalSpace γ]
-    (s : Set α) (a : γ) (y : s) :
-    ⇑((ContinuousMap.id γ).prodMap (subtypeVal s)) ⁻¹' {(a, (y : α))} ⊆ {(a, y)} := by
-  simp [Set.subset_def, Prod.ext_iff, Subtype.ext_iff]
 
 section Opens
 

@@ -188,8 +188,7 @@ theorem localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_prodMap (x :
     (hUj : haveI : Nonempty C := ⟨x⟩; ∀ p ∈ U, (p.1, j p.2) ∈ he.productChart.source)
     (g : C(U, I.interior T))
     (hgj : haveI : Nonempty C := ⟨x⟩
-      ∀ p : U, (g p : T) = he.productChart ((p : F × X).1, j (p : F × X).2))
-    (hg : g ⁻¹' {⟨x, hxT⟩} ⊆ {⟨((0 : F), x₀), hx₀U⟩}) :
+      ∀ p : U, (g p : T) = he.productChart ((p : F × X).1, j (p : F × X).2)) :
     haveI : Nonempty C := ⟨x⟩
     (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hU.isOpenEmbedding_subtypeVal
         ⟨((0 : F), x₀), hx₀U⟩ (finrank ℝ E)).hom ≫
@@ -200,7 +199,8 @@ theorem localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_prodMap (x :
       eqToHom (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), x)} : Set (F × C)))
         (he.finrank_eq_add hx)) ≫
       (he.localHomologyProductChartIso k x hx hxT).hom =
-      localHomologyMap (ModuleCat.of k k) g (S := {⟨((0 : F), x₀), hx₀U⟩}) (T := {⟨x, hxT⟩}) hg
+      localHomologyMap (ModuleCat.of k k) g
+        (he.preimage_singleton_subset_of_coe_eq_productChart hx hxT j hj hx₀U hUj g hgj)
         (finrank ℝ E) := by
   have : Nonempty C := ⟨x⟩
   -- the map `U → W` induced by `id × j`
@@ -255,7 +255,8 @@ theorem localHomologyMap_productChartInteriorSlice (h : IsNormalCoordinate I I' 
             ((h.mem_interiorSliceSource_iff y).2 hx)⟩ (finrank ℝ E)).hom ≫
         localHomologyMap (ModuleCat.of k k)
           ((ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal (I'.interior C)))
-          (ContinuousMap.preimage_id_prodMap_subtypeVal_singleton_subset _ 0 y)
+          (ContinuousMap.preimage_id_prodMap_singleton_subset _ 0
+            (ContinuousMap.preimage_subtypeVal_singleton _ y).le)
           (finrank ℝ E) ≫
         eqToHom (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), (y : C))} : Set (F × C)))
           (he.finrank_eq_add hx)) ≫
@@ -266,7 +267,7 @@ theorem localHomologyMap_productChartInteriorSlice (h : IsNormalCoordinate I I' 
     (ContinuousMap.subtypeVal (I'.interior C)) (ContinuousMap.preimage_subtypeVal_singleton _ y).le
     (productChartInteriorSource h he).isOpen _
     (fun p hp ↦ (mem_productChartInteriorSource_iff h he p).1 hp)
-    (productChartInteriorSlice h he) (coe_productChartInteriorSlice_apply h he) _).symm
+    (productChartInteriorSlice h he) (coe_productChartInteriorSlice_apply h he)).symm
 
 end LocalHomology
 
@@ -620,7 +621,8 @@ theorem orientationSheafStalkEquiv_productChartInteriorSlice [T2Space T]
     (l ⊗ₜ c)
   have hdeg := (eqToHom_naturality (fun d ↦ localHomologyMap (ModuleCat.of k k)
     ((ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal (I'.interior C)))
-    (ContinuousMap.preimage_id_prodMap_subtypeVal_singleton_subset _ 0 y) d)
+    (ContinuousMap.preimage_id_prodMap_singleton_subset _ 0
+      (ContinuousMap.preimage_subtypeVal_singleton _ y).le) d)
     (he.finrank_eq_add hx).symm).symm
   rw [orientationSheafStalkEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
     Iso.toLinearEquiv_apply, Iso.trans_hom, Iso.symm_hom, ConcreteCategory.comp_apply,

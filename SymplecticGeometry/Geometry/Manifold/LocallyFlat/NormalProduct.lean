@@ -46,7 +46,9 @@ of `T` near an interior point of the slice that the chart sees.
   `SymplecticGeometry.IsNormalSliceChart.productChartInterior`
   (`SymplecticGeometry.IsNormalSliceChart.isOpenEmbedding_productChartInterior`). The only point of
   its source that it sends to a point `x` of the slice is `(0, x)`
-  (`SymplecticGeometry.IsNormalSliceChart.productChartInterior_preimage_singleton`).
+  (`SymplecticGeometry.IsNormalSliceChart.productChartInterior_preimage_singleton`). So if
+  `j : X → C` sends only `x₀` to `x`, the product chart after `id × j` sends only `(0, x₀)` to `x`
+  (`SymplecticGeometry.IsNormalSliceChart.preimage_singleton_subset_of_coe_eq_productChart`).
 * For the charts `SymplecticGeometry.IsNormalCoordinate.chartedSpace` of the slice, with manifold
   interior `C°`, the points of `C°` in the source of `e` form an open set `V_e`
   (`SymplecticGeometry.IsNormalCoordinate.interiorSliceSource`); the sets `V_e` of the charts
@@ -251,6 +253,25 @@ theorem productChartInterior_comp_inclusion_preimage_singleton {x : C}
   Subtype.ext (congrArg Subtype.val
     (mem_singleton_iff.1 (he.productChartInterior_preimage_singleton hx hxT hq)) :)
 
+/-- **The product chart read through `id × j` sends only the base point to `x`.** Let `j : X → C`
+send no point other than `x₀` to `x`, let `U ⊆ F × X` contain `(0, x₀)` and be mapped into the
+source of the product chart by `id × j`, and let `g : U → T°` be the product chart after
+`id × j`. Then the only point of `U` that `g` sends to `x` is `(0, x₀)`. -/
+theorem preimage_singleton_subset_of_coe_eq_productChart {x : C} (hx : (x : T) ∈ e.source)
+    (hxT : (x : T) ∈ I.interior T) {X : Type*} (j : X → C) {x₀ : X} (hj : j ⁻¹' {x} ⊆ {x₀})
+    {U : Set (F × X)} (hx₀U : ((0 : F), x₀) ∈ U)
+    (hUj : ∀ p ∈ U, (p.1, j p.2) ∈ he.productChart.source) (g : U → I.interior T)
+    (hgj : ∀ p : U, (g p : T) = he.productChart ((p : F × X).1, j (p : F × X).2)) :
+    g ⁻¹' {⟨x, hxT⟩} ⊆ {⟨((0 : F), x₀), hx₀U⟩} := fun p hp ↦ by
+  -- the point `(p.1, j p.2)` of the source goes to `x` under the product chart, so it is `(0, x)`
+  have hq : he.productChartInterior ⟨_, hUj p p.property⟩ = ⟨x, hxT⟩ :=
+    Subtype.ext ((he.coe_productChartInterior_apply _).trans
+      ((hgj p).symm.trans (congrArg Subtype.val (mem_singleton_iff.1 hp))))
+  obtain ⟨h1, h2⟩ := Prod.mk.inj
+    (congrArg Subtype.val (he.productChartInterior_preimage_singleton hx hxT
+      (mem_singleton_iff.2 hq)))
+  exact mem_singleton_iff.2 (Subtype.ext (Prod.ext h1 (hj h2)))
+
 end IsNormalSliceChart
 
 section Interior
@@ -355,19 +376,12 @@ theorem productChartInteriorSlice_preimage_singleton
     (hx : ((y : C) : T) ∈ e.source) (hxT : ((y : C) : T) ∈ I.interior T) :
     productChartInteriorSlice h he ⁻¹' {⟨y, hxT⟩} ⊆
       {⟨((0 : F), y), mk_zero_mem_productChartInteriorSource h he y
-        ((h.mem_interiorSliceSource_iff y).2 hx)⟩} := by
-  let := h.chartedSpace
-  rintro ⟨⟨u, z⟩, hp⟩ hq
-  have hp' := (mem_productChartInteriorSource_iff h he _).1 hp
-  -- the point `(u, z)` of `W` goes to `y` under the product chart, so it is `(0, y)`
-  have hq' : he.productChartInterior ⟨(u, (z : C)), hp'⟩ = ⟨y, hxT⟩ :=
-    Subtype.ext ((he.coe_productChartInterior_apply _).trans
-      ((coe_productChartInteriorSlice_apply h he _).symm.trans
-        (congrArg Subtype.val (mem_singleton_iff.1 hq))))
-  obtain ⟨rfl, hz⟩ := Prod.mk.inj
-    (congrArg Subtype.val (he.productChartInterior_preimage_singleton hx hxT
-      (mem_singleton_iff.2 hq')))
-  exact mem_singleton_iff.2 (Subtype.ext (Prod.ext rfl (Subtype.ext hz)))
+        ((h.mem_interiorSliceSource_iff y).2 hx)⟩} :=
+  letI := h.chartedSpace
+  he.preimage_singleton_subset_of_coe_eq_productChart hx hxT Subtype.val
+    (fun _ hz ↦ mem_singleton_iff.2 (Subtype.ext hz)) _
+    (fun p hp ↦ (mem_productChartInteriorSource_iff h he p).1 hp) _
+    (coe_productChartInteriorSlice_apply h he)
 
 /-- The zero section `y ↦ (0, y)` from `V_e` to `W' ⊆ F × C°`. -/
 noncomputable def zeroSectionInteriorSlice :
