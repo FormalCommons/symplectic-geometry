@@ -1394,9 +1394,9 @@ statements take. Nothing is asked of `Jfam` or `P`.
      `ζ : z ↦ (σ.symm (c.normalizationLift b (φ z))).2` is smooth near
      `z₀` (`CurveChart.Unfolding.contMDiffAt_normalizationLift`, from
      `hc`) with invertible differential, since `verticalDeriv` is
-     injective there; the inverse function theorem
-     (`HasStrictFDerivAt.toPartialHomeomorph`, read in a chart of the
-     component) gives a smooth local inverse `ζ⁻¹`. With the
+     injective there; Tau Ceti's inverse function theorem
+     (`TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv`) gives a smooth
+     local inverse `ζ⁻¹`. With the
      trivialization of `TM` at `u z₀` (`trivializationAt`) and a
      `SmoothBumpFunction` `ψ` at `u z₀` equal to `1` on `u '' W`, and a
      smooth function `χ` on the base with compact support in the base
