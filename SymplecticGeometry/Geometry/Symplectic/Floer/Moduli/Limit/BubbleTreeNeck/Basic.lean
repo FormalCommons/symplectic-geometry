@@ -41,6 +41,7 @@ In the namespace `SymplecticGeometry`:
 
 * `IsConvergentRoot`: a root of rescalings with eventually positive converging scales, whose
   point at the root tends to a given `c₀`;
+* `IsConvergentRoot.zero_one`: the trivial root `(0, 1, z)` is a converging root about `z`;
 
 In the namespace `TauCeti.SmoothTwoForm`:
 
@@ -195,6 +196,11 @@ structure IsConvergentRoot (c₀ : ℝ × ℝ) (s : ℕ → ℝ × ℝ) (ε : �
   exists_tendsto : ∃ ε₀, Tendsto ε atTop (𝓝 ε₀)
   /-- The point at the root tends to `c₀`. -/
   tendsto : Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀)
+
+/-- The trivial root `(0, 1, z)`, with constant centres `0` and constant scales `1`, is a
+converging root about its point `z`. -/
+theorem IsConvergentRoot.zero_one (z : ℝ × ℝ) : IsConvergentRoot z (fun _ ↦ 0) (fun _ ↦ 1) z :=
+  ⟨.of_forall fun _ ↦ one_pos, ⟨1, tendsto_const_nhds⟩, by simp⟩
 
 end SymplecticGeometry
 
@@ -1011,7 +1017,7 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTreeNec
   refine ⟨J₀, hJ₀z, ?_⟩
   -- The tree at `z` is rooted at `0 + 1 • z = z`, inside the open set `U`.
   exact hTz.isBubbleTreeNeck_of_parametric (p := p ∘ φ) (J := fun n ↦ J (p (φ n))) (c₀ := z)
-    hηδ ⟨.of_forall fun _ ↦ one_pos, ⟨1, tendsto_const_nhds⟩, by simp⟩ hpφ hω
+    hηδ (IsConvergentRoot.zero_one z) hpφ hω
     (continuous_iff_continuousAt.2 fun x ↦ (he x).continuousAt) he_inj
     (hFz.isOpen.mem_nhds (hFz.prod_subset ⟨mem_of_mem_nhds hC, rfl⟩))
     (fun x ↦ (hFz.contDiffOn_hamiltonianVectorField_s x).continuousOn)

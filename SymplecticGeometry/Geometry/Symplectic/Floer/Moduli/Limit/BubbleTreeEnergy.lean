@@ -98,8 +98,7 @@ by `Option (Σ z : Z, ιz)`: the top level, and the levels `ιz` of the child tr
 
 For the parametric statement, the property of the roots is that of
 `TauCeti.SmoothTwoForm.IsBubbleTree.isBubbleTreeNeck_of_tendsto`, handed to the children by
-`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`, and the
-integrability and the
+`TauCeti.SmoothTwoForm.IsBubbleLevel.isConvergentRoot`, and the integrability and the
 convergence of the energy densities at the levels below the root come as in the proof of
 `TauCeti.SmoothTwoForm.IsBubbleTree.isBubbleTreeNeck_of_parametric` (both in
 `SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`). The

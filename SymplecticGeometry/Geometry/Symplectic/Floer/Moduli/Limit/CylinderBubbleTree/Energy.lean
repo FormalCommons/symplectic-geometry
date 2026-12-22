@@ -211,7 +211,7 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_su
       (by simp)).contMDiffOn)
     (.of_forall fun k y _ ↦
       (x _).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i _) (hr' _) y)
-    (.of_forall fun k ↦ hint _ 0 S) ⟨.of_forall fun _ ↦ one_pos, ⟨1, tendsto_const_nhds⟩, by simp⟩
+    (.of_forall fun k ↦ hint _ 0 S) (IsConvergentRoot.zero_one z)
     hg ?_
     ⟨fun ε' s' Z' v' q' m' a hl hmη η' hη' ↦ ?_⟩
   · -- The mass concentrates at `z`.
