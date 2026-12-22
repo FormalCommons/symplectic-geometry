@@ -434,12 +434,12 @@ theorem orientationSheafBoundaryMap_germ (hn : Module.finrank ℝ E = n + 1) {D 
         (orientationSheafIso k ((f.halfSpaceModelWithCorners hf).boundary M)
           (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))).hom.hom.app
           (op ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj U)) ≫
-        (orientationKSheaf (ModuleCat.of k k) _ (LinearMap.ker (f : E →ₗ[ℝ] ℝ))).obj.kRestrict _
-          {⟨z, hDB z.property⟩} (singleton_subset_iff.2 (hσU (hc.coe_mem_collarSegment z))) ≫
-        eqToHom (by
-          rw [orientationKSheaf_obj, Module.Dual.finrank_ker_eq_of_ne_zero
-            (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn]
-          rfl) =
+        orientationKSheafKRestrictSingleton k ((f.halfSpaceModelWithCorners hf).boundary M)
+          (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+          ⟨z, hDB z.property⟩ _ (Opens.mem_map.2 (hσU (hc.coe_mem_collarSegment z))) ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) _)
+          (Module.Dual.finrank_ker_eq_of_ne_zero
+            (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn)) =
       (orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.germ U
           (c (z, CollarModel.half)) (hσU (IsCollar.apply_half_mem_collarSegment c z)) ≫
         (orientationSheafStalkIsoOfMemInterior k M _
@@ -574,12 +574,12 @@ theorem orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset
         (orientationSheafIso k ((f.halfSpaceModelWithCorners hf).boundary M)
           (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))).hom.hom.app
           (op ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj U)) ≫
-        (orientationKSheaf (ModuleCat.of k k) _ (LinearMap.ker (f : E →ₗ[ℝ] ℝ))).obj.kRestrict _
-          {z} (singleton_subset_iff.2 hzU) ≫
-        eqToHom (by
-          rw [orientationKSheaf_obj, Module.Dual.finrank_ker_eq_of_ne_zero
-            (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn]
-          rfl)) s =
+        orientationKSheafKRestrictSingleton k ((f.halfSpaceModelWithCorners hf).boundary M)
+          (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) z _
+          (Opens.mem_map.2 hzU) ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) {z})
+          (Module.Dual.finrank_ker_eq_of_ne_zero
+            (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn))) s =
       TopPair.singularHomologyMap
         (TopPair.ofSubsetMap (𝟙 (TopCat.of ((f.halfSpaceModelWithCorners hf).boundary M)))
         (subset_compl_singleton_iff.2 hzB')) (ModuleCat.of k k) n β := by
@@ -724,6 +724,8 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
   -- the germ lemmas at `z` and at `e z`
   have hG := orientationSheafBoundaryMap_germ k M hf hn hc hDB hcI z' hD _ hσU
   have hG' := orientationSheafBoundaryMap_germ k M' hf hn hc' hDB' hcI' (e'.image D z') hD' V hσV
+  -- after `subst hK`, the `eqToHom` of the degree in `hG` and `hG'` is an identity
+  simp only [eqToHom_refl, Category.comp_id] at hG hG'
   -- read both sides in `H_n(∂M', ∂M' ∖ e z)`
   have := ChartedSpace.locallyCompactSpace (LinearMap.ker (f : E →ₗ[ℝ] ℝ))
     ((f.halfSpaceModelWithCorners hf).boundary M')
@@ -749,13 +751,12 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
     ((f.halfSpaceModelWithCorners hf).boundary M) z
     ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj
       ((Opens.map (TopCat.ofHom e)).obj V)) (Opens.mem_map.2 (Opens.mem_map.2 hz))
-  rw [orientationKSheafKRestrictSingleton_def] at e3
   refine ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
     (whisker_eq _ e1)))).trans ?_
   refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker e3 _).trans
-    ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _)))))).trans ?_
-  refine ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
-    (whisker_eq _ (Category.assoc _ _ _))))).symm.trans ((eq_whisker hG _).trans ?_)
+    (Category.assoc _ _ _)))).trans ?_
+  refine ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).symm.trans
+    ((eq_whisker hG _).trans ?_)
   have hKB' := hc'.inter_collarSegment_subset_of_disjoint (e'.image D z')
     (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary hcI'
   have hN := IsCollar.localHomologyCollarSuspensionIso_inv_naturality hc z' hDB hKB hD hc'
@@ -773,7 +774,6 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
     (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
     ((f.halfSpaceModelWithCorners hf).boundary M') (eB z)
     ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj V) (Opens.mem_map.2 hz)
-  rw [orientationKSheafKRestrictSingleton_def] at e3'
   refine Eq.symm (((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
     (whisker_eq _ e3')))).trans ((whisker_eq _ hG').trans ?_))
   -- It remains to compare the germs at the interior points `p = c (z, 1 / 2)` and `e p`, read in
