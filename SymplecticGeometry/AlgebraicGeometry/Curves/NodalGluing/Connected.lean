@@ -8,9 +8,11 @@ module
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Connected
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
+import SymplecticGeometry.Combinatorics.Graph.Serre.Tree
+import TauCeti.Combinatorics.Graph.Serre.Card
 
 /-!
-# Connected Serre graphs give connected glued curves
+# Connectedness of a glued curve and of its Serre graph
 
 A path in the Serre graph `serreGraph d` of a nodal curve is a chain of nodes, each crossed in
 one of its two directions. So when the Serre graph is connected and every normalization
@@ -18,6 +20,15 @@ component is nonempty and preconnected, the glued curve is connected
 (`TauCeti.NodalGluing.connectedSpace_gluedCurve_of_connected`), by Tau Ceti's
 `TauCeti.NodalGluing.connectedSpace_gluedCurve_iff`. In particular the glued curve of a tree of
 components is connected.
+
+Conversely, when the glued curve is connected and its components are nonempty and preconnected,
+the Serre graph is connected (`TauCeti.NodalGluing.connected_serreGraph_of_connectedSpace`), by
+Tau Ceti's `TauCeti.NodalGluing.reflTransGen_of_connectedSpace`, so that the two are equivalent
+(`TauCeti.NodalGluing.connected_serreGraph_iff_connectedSpace`). It is then a tree as soon as
+there is one flag pair fewer than components
+(`TauCeti.NodalGluing.isTree_serreGraph_of_natCard_add_one`, the converse of Tau Ceti's
+`TauCeti.NodalGluing.natCard_add_one_of_isTree`), by the count of edges
+`TauCeti.SerreGraph.Connected.isTree_of_card_geomEdge_add_one`.
 -/
 
 public section
@@ -48,6 +59,48 @@ theorem connectedSpace_gluedCurve_of_connected [∀ i, TopologicalSpace (X i)]
   have h := (serreGraph d).connected_iff.1 h
   (connectedSpace_gluedCurve_iff d).2 ⟨h.1, fun i j ↦
     eqvGen_of_path_serreGraph ((serreGraph d).preconnected_iff.1 h.2 i j).some⟩
+
+/-- **A connected glued curve has a connected Serre graph**, when every normalization component is
+nonempty and preconnected. -/
+theorem connected_serreGraph_of_connectedSpace [∀ i, TopologicalSpace (X i)]
+    [∀ i, PreconnectedSpace (X i)] [∀ i, Nonempty (X i)] [ConnectedSpace (GluedCurve d)] :
+    (serreGraph d).Connected := by
+  obtain ⟨⟨i₀⟩, -⟩ := (connectedSpace_gluedCurve_iff d).1 ‹_›
+  refine (serreGraph d).connected_iff.2
+    ⟨⟨i₀⟩, (serreGraph d).preconnected_of_forall_nonempty_path i₀ fun j ↦ ?_⟩
+  induction reflTransGen_of_connectedSpace d i₀ j with
+  | refl => exact ⟨.nil⟩
+  | tail _ hbc ih =>
+    obtain ⟨P⟩ := ih
+    obtain ⟨f, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := hbc
+    · have Q : Nonempty ((serreGraph d).Path _ _) := ⟨((serreGraph d).dart (f, false)).toPath⟩
+      rw [serreGraph_src_false, serreGraph_tgt_false] at Q
+      exact ⟨P.comp Q.some⟩
+    · have Q : Nonempty ((serreGraph d).Path _ _) := ⟨((serreGraph d).dart (f, true)).toPath⟩
+      rw [serreGraph_src_true, serreGraph_tgt_true] at Q
+      exact ⟨P.comp Q.some⟩
+
+/-- **The Serre graph is connected exactly when the glued curve is**, when every normalization
+component is nonempty and preconnected. -/
+theorem connected_serreGraph_iff_connectedSpace [∀ i, TopologicalSpace (X i)]
+    [∀ i, PreconnectedSpace (X i)] [∀ i, Nonempty (X i)] :
+    (serreGraph d).Connected ↔ ConnectedSpace (GluedCurve d) :=
+  ⟨connectedSpace_gluedCurve_of_connected, fun _ ↦ connected_serreGraph_of_connectedSpace⟩
+
+/-- **A connected curve with one flag pair fewer than components is a tree of components**: its
+Serre graph is a tree, when its glued curve is connected, its normalization components are
+nonempty and preconnected, and it has finitely many flag pairs. This is the converse of Tau Ceti's
+`TauCeti.NodalGluing.natCard_add_one_of_isTree`. -/
+theorem isTree_serreGraph_of_natCard_add_one [∀ i, TopologicalSpace (X i)]
+    [∀ i, PreconnectedSpace (X i)] [∀ i, Nonempty (X i)] [ConnectedSpace (GluedCurve d)]
+    [Finite Flag] (h : Nat.card Flag + 1 = Nat.card ι) : (serreGraph d).IsTree := by
+  have : Finite (serreGraph d).E := inferInstanceAs (Finite (Flag × Bool))
+  -- The darts of the Serre graph are the pairs of a flag pair and a branch.
+  have hE : Nat.card (Flag × Bool) = 2 * Nat.card (serreGraph d).GeomEdge :=
+    (serreGraph d).card_E_eq_two_mul_card_geomEdge
+  have hV : Nat.card (serreGraph d).V = Nat.card ι := rfl
+  rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at hE
+  exact connected_serreGraph_of_connectedSpace.isTree_of_card_geomEdge_add_one (by omega)
 
 end TauCeti.NodalGluing
 

@@ -173,25 +173,16 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylin
       σ.cylinderJ φ r₀ z y w = σ.J (ℓ.curve z.1) y w := by
     rw [σ.cylinderJ_eq_of_eq φ hr₀, zero_add,
       SmoothAlmostComplexStructure.almostComplexStructureAt_apply]
-  obtain ⟨B, -, hB⟩ := σ.exists_forall_norm_mvfderiv_hamiltonianVectorField_cylinderKt_le φ he
+  obtain ⟨c', B, hFU⟩ := σ.exists_isUniformFloerData_cylinderJ_cylinderKt hU hφ he
   obtain ⟨η₁, hη₁, htree⟩ :=
     hω.exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTreeNeck_parametric
       (J := σ.cylinderJ φ) (Ks := fun _ _ _ ↦ 0) (Kt := σ.cylinderKt φ) (W := U ×ˢ univ)
       (C := U) (p₀ := r₀) (U := V) (p := r ∘ ψ)
       (u := fun k (w : ℝ × ℝ) ↦ (x (ψ k)).cylinderMap (i (ψ k)) (c (ψ k) + w.1, w.2))
       (Z := Z) (m := m)
-      (he := fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj (hU.prod isOpen_univ)
+      (he := fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj
       (hU.mem_nhds (hCU hr₀C)) (isOpen_ball.inter (isOpen_univ.prod isOpen_Ioo))
-      (prod_mono subset_rfl (subset_univ _))
-      (fun α ↦ σ.contDiffOn_almostComplexInChartAt_uncurry_cylinderJ hφ α)
-      (fun α ↦ ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero α)
-      (fun α ↦ σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt hφ α)
-      (fun r' _ z _ y ↦ σ.tames_symplecticFormAt_cylinderJ hω φ r' z y)
-      (fun _ _ _ ↦ (σ.exists_pos_forall_mul_norm_mvfderiv_sq_le_cylinderJ hω φ he).imp
-        fun _ h ↦ ⟨h.1, fun r' _ z _ ↦ h.2 r' z⟩)
-      (fun _ _ _ ↦ ⟨B, fun r' _ z _ y ↦
-        ⟨(ω.norm_mvfderiv_hamiltonianVectorField_zero_le_zero e y).trans
-          ((norm_nonneg _).trans (hB 0 0 y)), hB r' z y⟩⟩)
+      (fun D _ _ ↦ ⟨c', B, hFU.mono subset_rfl (subset_univ D)⟩)
       hrψ (fun k ↦ (hu (ψ k)).contMDiffOn)
       (fun k z _ ↦ (x (ψ k)).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i (ψ k))
         (hr' (ψ k)) z)
