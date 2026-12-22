@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTerm.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.RegularSMul.Frozen
-import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.RegularSMul.PullbackIsoDeriv
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIsoDeriv
 
 /-!
 # The mark term under the action of the groups of the data
@@ -47,8 +47,9 @@ data ([Pardon2016], Definitions 9.2.4 and 9.2.5).
   `ε` of the previous result, and permutes the entries by the permutation of `ε`, which undoes
   the permutation of `ε` in that of `(γ • x).φ α`.
 * `SymplecticGeometry.StableMap.ThickenedMap.smul_markTerm`: the mark term of `γ • x` for the
-  vector `α.val.ρ (γ α) e` is that of `x` for `e`. By
-  `SymplecticGeometry.StableMap.Datum.pullbackIsoDeriv_smul_unfolding_apply`, the derivative of
+  vector `α.val.ρ (γ α) e` is that of `x` for `e`. The perturbation of `α.val.ρ (γ α) e` is
+  `γ α` acting on that of `e`, so by
+  `SymplecticGeometry.CurveChart.pullbackIsoDeriv_smul_unfolding_apply` the derivative of
   the pullback along `(w α).smul (γ α)` is that along `w α` at the image of the direction under
   the differential of `mapPosition` for `ε⁻¹`, composed with the derivative of `ε⁻¹`; the latter
   cancels the derivative of `ε` in that of `(γ • x).φ α`, and the former gives the direction of
@@ -168,7 +169,10 @@ theorem smul_markTerm (w : ∀ α : A, α.val.chart.Unfolding (x.b α)) (z : Σ 
   set ε := α.val.chart.fibreIso (γ α) (x.b α)
   have hz : (γ • x).φ α z = ε.toIso (x.φ α z) := by
     rw [smul_φ, AuxiliaryIso.trans_apply, AuxiliaryIso.coe_toIso]
-  rw [markTerm_apply, markTerm_apply, hz, Datum.pullbackIsoDeriv_smul_unfolding_apply,
+  rw [markTerm_apply, markTerm_apply, hz, α.val.isIntertwiningMap_perturbation.isIntertwining,
+    Representation.ofDistribMulAction_apply_apply, CurveChart.coe_smul_perturbationForms,
+    CurveChart.pullbackIsoDeriv_smul_unfolding_apply (w α)
+      (α.val.chart.perturbationForms_le_smoothRelativeForms (α.val.perturbation e).property),
     mfderiv_mapPosition_inv_fibreIso_smul_markDirection, mfderiv_smul_φ,
     ← Iso.realMFDeriv_def (Groupoid.inv ε).toIso]
   set P := α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val (w α) (x.φ α z) q

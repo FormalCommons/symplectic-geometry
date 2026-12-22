@@ -6,6 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIso
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
+import TauCeti.Geometry.Manifold.ContMDiff.Subtype
+import TauCeti.Geometry.Manifold.MFDeriv.Opens
 import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
 
 /-!
@@ -50,11 +53,20 @@ applies it to the perturbation of a thickening datum.
   jointly, for a form that vanishes near the nodes,
   `CurveChart.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_pullbackIsoDeriv_comp`),
   since the change of source coordinates commutes with taking that part.
+* Transport and the group of the chart. Along an unfolding transported by an equality of base
+  points the derivative is the one at the image of the point under `eqToHom`
+  (`CurveChart.pullbackIsoDeriv_eqRec`). For `γ` in the group of the chart and
+  `ε = c.fibreIso γ b`, the pullback of `γ • η` at `ε z` along the unfolding `w.smul γ` is that of
+  `η` at `z` along `w` at the moved position of the marks, composed with the differential of
+  `ε⁻¹` (`CurveChart.pullback_smul_iso_fibreIso`, from `CurveChart.pullback_trans_fibreIso`).
+  For a smooth `η` the chain rule then gives the derivative of the first in terms of that of the
+  second and the differential of `AuxiliaryIso.mapPosition` for `ε⁻¹`
+  (`CurveChart.pullbackIsoDeriv_smul_unfolding_apply`).
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Definitions 9.2.1, 9.2.3 and 9.2.5.
+  pseudo-holomorphic curves*][Pardon2016], §9.1, Definitions 9.2.1, 9.2.3 and 9.2.5.
 -/
 
 public noncomputable section
@@ -63,7 +75,7 @@ open scoped Manifold ContDiff TauCeti.ComplexManifold Topology
 
 namespace SymplecticGeometry
 
-open TauCeti TauCeti.NodalGluing
+open CategoryTheory TauCeti TauCeti.NodalGluing
 
 variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
   {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
@@ -402,6 +414,120 @@ theorem contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_pullbackIso
     (continuousAt_fst (p := (z₀, q₁))) contMDiffAt_snd hq₁
     ((c.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp w hη hη' z₀ hq₁).clm_apply
       (contMDiffAt_const (c := v)))
+
+/-! ### Transport of the unfolding and the action of the group of the chart -/
+
+variable (η) in
+omit [IsManifold I ∞ M] in
+/-- **The derivative in the marks along a transported unfolding.** For an equality `h : b = b'`
+of base points of `c` and an unfolding `w` at `b'`, the derivative in the marks of the pullback
+of `η` for the unfolding `h.symm ▸ w` at `b`, at a point `z` of the curve over `b`, is the one for
+`w` at the image of `z` under the arrow `eqToHom` from the curve over `b` to the curve over
+`b'`. After `subst h`, both the transport and `eqToHom` are identities. -/
+theorem pullbackIsoDeriv_eqRec {b b' : c.B} (h : b = b') (w : c.Unfolding b')
+    (z : Σ i, (c.fibre b).X i) (q : M) :
+    c.pullbackIsoDeriv η (h.symm ▸ w) z q =
+      c.pullbackIsoDeriv η w
+        (DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ (c.fibre b).marking (c.fibre b').marking)
+          (eqToHom (congrArg c.fibre h)) z) q := by
+  subst h
+  rw [eqToHom_refl, AuxiliaryMarkedCurve.id_def, AuxiliaryIso.refl_apply]
+
+variable (η w) in
+omit [IsManifold I ∞ M] in
+/-- **The pullback along an unfolding moved by the group of the chart.** Let
+`ε = c.fibreIso γ b`. At a position `y` of the marks over `γ • b`, the pullback of `γ • η` at
+`ε z` along the arrow of `w.smul γ` at `y`, for the constant map with value `q`, is the pullback
+of `η` at `z` along the arrow of `w` at the position that `ε⁻¹` carries `y` to, composed with the
+real differential of `ε⁻¹` at `ε z`. The arrow of `w.smul γ` is `ε⁻¹`, then `w.iso x`, then
+`c.fibreIso γ`, so this is the pullback along a composite (`CurveChart.pullback_trans_apply`) and
+the invariance of the pullback under the action (`CurveChart.pullback_trans_fibreIso`). -/
+theorem pullback_smul_iso_fibreIso (γ : c.Γ) (y : (w.smul γ).U) (z : Σ i, (c.fibre b).X i)
+    (q : M) :
+    (c.pullback (γ • η) ((w.smul γ).iso y) (fun _ ↦ q) ((c.fibreIso γ b).toIso z) :
+        ℂ →ₗ[ℝ] TangentSpace I q) =
+      (c.pullback η (w.iso ⟨_, (w.mem_smul_U_iff γ).mp y.property⟩) (fun _ ↦ q) z :
+        ℂ →ₗ[ℝ] TangentSpace I q) ∘ₗ
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (Groupoid.inv (c.fibreIso γ b)).toIso
+          ((c.fibreIso γ b).toIso z) : ℂ →L[ℝ] ℂ).toLinearMap := by
+  set ε := c.fibreIso γ b
+  set x : w.U := ⟨_, (w.mem_smul_U_iff γ).mp y.property⟩
+  have hz : (Groupoid.inv ε).toIso (ε.toIso z) = z := by
+    rw [AuxiliaryMarkedCurve.toIso_groupoid_inv, Iso.symm_apply_apply]
+  -- The point of the fibre over `b` is fixed by the dependent types: generalize it.
+  have key : ∀ z₁, z₁ = z → ∀ v₁ : ℂ,
+      c.pullback η (w.iso x) (fun _ ↦ q) z₁ v₁ = c.pullback η (w.iso x) (fun _ ↦ q) z v₁ := by
+    rintro _ rfl _
+    rfl
+  set A := (Groupoid.inv ε).withAuxiliary y.val ((w.smul γ).subset_auxiliaryPositions y.property)
+  have hA : ⇑A = ⇑(Groupoid.inv ε).toIso := by
+    rw [AuxiliaryIso.coe_withAuxiliary, AuxiliaryIso.coe_toIso]
+  ext v
+  have h := c.pullback_trans_apply (γ • η) A ((w.iso x).trans (c.fibreIso γ (w.base x)))
+    (fun _ ↦ q) (ε.toIso z) v
+  have h2 := c.pullback_trans_fibreIso γ η (w.iso x) (fun _ ↦ q) (A (ε.toIso z))
+  rw [CurveChart.Unfolding.smul_iso, AuxiliaryMarkedCurve.comp_def]
+  refine h.trans ((LinearMap.congr_fun h2 _).trans ((key _ (hA ▸ hz) _).trans ?_))
+  have hD : ∀ v₁ : ℂ, (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) A (ε.toIso z) v₁ : ℂ) =
+      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (Groupoid.inv ε).toIso (ε.toIso z) v₁ := fun v₁ ↦ by rw [hA]
+  exact (congrArg _ (hD v)).trans (LinearMap.comp_apply _ _ _).symm
+
+variable (w) in
+/-- **The derivative of the pullback along an unfolding moved by the group of the chart.** Let
+`ε = c.fibreIso γ b` and let `η` be smooth. The derivative in the marks of the pullback of
+`γ • η` at `ε z` along `w.smul γ`, for the constant map with value `q`, on a tuple `v` of tangent
+vectors at the present position of the marks over `γ • b`, is the derivative of the pullback of
+`η` at `z` along `w`, on the image of `v` under the differential of `AuxiliaryIso.mapPosition`
+for `ε⁻¹` at that position, composed with the real differential of `ε⁻¹` at `ε z`. The
+differential of `mapPosition` moves each entry of `v` by the differential of `ε⁻¹` and permutes
+the entries (`AuxiliaryIso.mfderiv_mapPosition_apply`). -/
+theorem pullbackIsoDeriv_smul_unfolding_apply (hη : η ∈ c.family.smoothRelativeForms I M)
+    (γ : c.Γ) (z : Σ i, (c.fibre b).X i) (q : M) (v : Fin r → ℂ) :
+    c.pullbackIsoDeriv (γ • η) (w.smul γ) ((c.fibreIso γ b).toIso z) q v =
+      (c.pullbackIsoDeriv η w z q
+        (mfderiv (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))
+          (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))
+          (Groupoid.inv (c.fibreIso γ b)).mapPosition
+          ((c.fibre (γ • b)).marking.point ∘ Sum.inr) v)).comp
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (Groupoid.inv (c.fibreIso γ b)).toIso
+          ((c.fibreIso γ b).toIso z) : ℂ →L[ℝ] ℂ) := by
+  set ε := c.fibreIso γ b
+  set D : ℂ →L[ℝ] ℂ := mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (Groupoid.inv ε).toIso (ε.toIso z)
+  -- The positions over `b` that `ε⁻¹` carries the positions of `(w.smul γ).U` to.
+  let m : (w.smul γ).U → w.U :=
+    fun y ↦ ⟨(Groupoid.inv ε).mapPosition y, (w.mem_smul_U_iff γ).mp y.property⟩
+  have hm : ContMDiff (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))
+      (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)) ∞ m :=
+    ContMDiff.restrictPreimage (Groupoid.inv ε).contMDiff_mapPosition w.U
+  set G : w.U → ℂ →L[ℝ] F := fun x ↦ LinearMap.toContinuousLinearMap
+    (c.pullback η (w.iso x) (fun _ ↦ q) z : ℂ →ₗ[ℝ] TangentSpace I q)
+  have hfun : (fun y : (w.smul γ).U ↦ (LinearMap.toContinuousLinearMap
+      (c.pullback (γ • η) ((w.smul γ).iso y) (fun _ ↦ q) (ε.toIso z) :
+        ℂ →ₗ[ℝ] TangentSpace I q) : ℂ →L[ℝ] F)) = fun y ↦ (G (m y)).comp D :=
+    funext fun y ↦ ContinuousLinearMap.ext fun v₁ ↦
+      LinearMap.congr_fun (c.pullback_smul_iso_fibreIso η w γ y z q) v₁
+  set y₀ : (w.smul γ).U := ⟨_, (w.smul γ).center_mem⟩
+  have hc : m y₀ = ⟨_, w.center_mem⟩ :=
+    Subtype.ext (AuxiliaryIso.mapPosition_point_comp_inr (Groupoid.inv ε))
+  have hG : HasMFDerivAt (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ →L[ℝ] F) G
+      (m y₀) (c.pullbackIsoDeriv η w z q) := by
+    rw [hc, pullbackIsoDeriv_def]
+    exact ((c.contMDiff_pullback_iso hη w z q).mdifferentiable (by simp) _).hasMFDerivAt
+  have hmd : HasMFDerivAt (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))
+      (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)) m y₀
+      (mfderiv (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))
+        (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)) (Groupoid.inv ε).mapPosition
+        ((c.fibre (γ • b)).marking.point ∘ Sum.inr)) :=
+    ((hm.mdifferentiable (by simp) y₀).hasMFDerivAt).congr_mfderiv
+      (TauCeti.Manifold.mfderiv_restrictPreimage (AuxiliaryIso.continuous_mapPosition _) w.U)
+  have hP := ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip D).hasMFDerivAt (x := G (m y₀))
+  have h : HasMFDerivAt (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ →L[ℝ] F)
+      (fun y ↦ (G (m y)).comp D) y₀ _ := hP.comp y₀ (hG.comp y₀ hmd)
+  rw [pullbackIsoDeriv_def, hfun, h.mfderiv]
+  -- `rfl`: the two sides agree by `ContinuousLinearMap.comp_apply`, `flip_apply` and
+  -- `compL_apply`, but the composites are typed through tangent spaces that are the model spaces
+  -- only after unfolding `TangentSpace`, so `rw` with these lemmas fails on the motive.
+  rfl
 
 end CurveChart
 
