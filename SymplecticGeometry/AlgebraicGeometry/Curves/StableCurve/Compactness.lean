@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
-import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Clutch
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
@@ -15,7 +14,6 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
 import SymplecticGeometry.Logic.Embedding.Option
-import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 
 /-!
 # Compactness of the space of stable curves
