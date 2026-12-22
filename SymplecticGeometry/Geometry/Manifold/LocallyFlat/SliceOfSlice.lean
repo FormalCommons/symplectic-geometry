@@ -422,6 +422,7 @@ noncomputable def productChartSliceSource (x : C) : TopologicalSpace.Opens ((F�
 /-- A point `((u₁, u₂), c)` lies in `IsNormalCoordinate.productChartSliceSource` exactly when it
 lies in the source of the product chart of the chart `e` of `ν` at `x` and `((0, u₂), (e c).2)`
 lies in the target of `e`. -/
+@[simp]
 theorem mem_productChartSliceSource_iff (x : C) (p : (F₁ × F₂) × C) :
     p ∈ h.productChartSliceSource x ↔
       p ∈ (h.isNormalSliceChart_chart x).productChart.source ∧
