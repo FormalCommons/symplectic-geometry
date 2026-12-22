@@ -515,7 +515,10 @@ sheaf of the orientation K-sheaf of `N` over an open `V ∋ f x`. Take its image
 pullback along `f`, restrict it to the image in `M` of the preimage of `V` in `U`, and carry it
 by the isomorphism: its component on `{x}`, in `Hₙ(M, M ∖ {x})`, `n = dim E`, is the component of
 `s` on `{f x}`, in `Hₙ(N, N ∖ {f x})`, carried to `Hₙ(U, U ∖ {x})` by the inverse of the excision
-isomorphism of `U → N` and then to `Hₙ(M, M ∖ {x})` by that of `U → M`. -/
+isomorphism of `U → N` and then to `Hₙ(M, M ∖ {x})` by that of `U → M`. The `eqToHom`s are those
+of `germ_orientationKSheafStalkIso_hom`, identities by definition; with them, adjacent factors have
+the same objects without unfolding, so the composite reassociates. -/
+@[reassoc]
 theorem orientationSheafPullbackRestrictIso_hom_app_kRestrict_singleton (f : C(M, N))
     (U : Opens (TopCat.of M)) (hU : IsOpenEmbedding (f ∘ (Subtype.val : U → M)))
     (V : Opens (TopCat.of N)) (x : U) (hx : f x ∈ V) :
@@ -534,22 +537,26 @@ theorem orientationSheafPullbackRestrictIso_hom_app_kRestrict_singleton (f : C(M
       (orientationSheafPullbackRestrictIso k f U hU (E := E)).hom.hom.app
         (Opposite.op
           ((Opens.map (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M))))).obj V)) ≫
-      CategoryStruct.comp
-        (Z := (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (finrank ℝ E)).obj
-          (Opposite.op ({(x : M)} : Compacts (TopCat.of M))))
-        ((TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj.kRestrict
+      eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) M E)
+          (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj
+            ((Opens.map (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M))))).obj V))) ≫
+      (TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj.kRestrict
           (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj
             ((Opens.map (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M))))).obj V))
-          {(x : M)} (Set.singleton_subset_iff.2 ⟨x, hx, rfl⟩))
-        (eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({(x : M)} : Compacts (TopCat.of M))))
-          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E))) =
-      CategoryStruct.comp
-        (Z := (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) N (finrank ℝ E)).obj
-          (Opposite.op ({f x} : Compacts (TopCat.of N))))
-        ((TauCeti.orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict V {f x}
-          (Set.singleton_subset_iff.2 hx))
-        (eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({f x} : Compacts (TopCat.of N))))
-          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) N E))) ≫
+          {(x : M)} (Set.singleton_subset_iff.2 ⟨x, hx, rfl⟩) ≫
+      eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({(x : M)} : Compacts (TopCat.of M))))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E)) ≫
+      eqToHom (TauCeti.localHomologyKPresheaf_obj (ModuleCat.of k k) M (finrank ℝ E)
+          (Opposite.op ({(x : M)} : Compacts (TopCat.of M)))) =
+      eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) N E) V) ≫
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict V {f x}
+          (Set.singleton_subset_iff.2 hx) ≫
+        eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({f x} : Compacts (TopCat.of N))))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) N E)) ≫
+        eqToHom (TauCeti.localHomologyKPresheaf_obj (ModuleCat.of k k) N (finrank ℝ E)
+          (Opposite.op ({f x} : Compacts (TopCat.of N)))) ≫
         (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hU x (finrank ℝ E)).inv ≫
         (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
           U.isOpenEmbedding' x (finrank ℝ E)).hom := by
@@ -585,9 +592,9 @@ theorem orientationSheafPullbackRestrictIso_hom_app_kRestrict_singleton (f : C(M
       (E := E)] at hN
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app] at hN
   erw [reassoc_of% hN]
-  rw [TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
-  -- a term: the right side has one `eqToHom` after the component, bracketed on the left
-  exact (whisker_eq _ (eqToHom_trans_assoc _ _ _)).trans (Category.assoc _ _ _).symm
+  -- `rfl`: the two sides differ only in the point, `(f.comp Subtype.val) x` and `f x`;
+  -- `rw [ContinuousMap.comp_apply]` fails its motive, as the proofs of membership depend on it
+  rfl
 
 /-- For a local homeomorphism `f`, the map on stalks at a point `x` of `U` of
 `orientationSheafPullbackRestrictIso`, read through
