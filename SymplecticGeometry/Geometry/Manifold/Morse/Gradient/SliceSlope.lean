@@ -330,11 +330,9 @@ theorem exists_forall_ge_lipschitzOnWith_read_image_exits_comp_negGradientFlow
     negGradientFlow g hf T (B.q.symm (B.unstableEquivKer z)) = B'.q.symm z' →
     ∀ {Ψ : LinearMap.range (B.P : E →ₗ[ℝ] E) × LinearMap.ker (B.P : E →ₗ[ℝ] E) →
       LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E)},
-    (∀ x, Ψ x = (Submodule.prodEquivOfIsCompl _ _
-      (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm
+    (∀ x, Ψ x = B'.rangeProdKerEquiv.symm
         ((B'.q ∘ negGradientFlow g hf T ∘ B.q.symm)
-          (Submodule.prodEquivOfIsCompl _ _
-            (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P) x))) →
+          (B.rangeProdKerEquiv x))) →
     ∀ {V : Submodule ℝ (LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E))},
     V = B.transportedTangent B' T (B.unstableEquivKer z) →
     ∃ C : Submodule ℝ (LinearMap.range (B'.P : E →ₗ[ℝ] E)),

@@ -8,7 +8,10 @@ module
 public import Mathlib.Topology.LocallyFinite
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 public import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision
+public import TauCeti.AlgebraicTopology.SimplicialComplex.VertexScheme
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
+import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Cofacets
+import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pseudomanifold
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
 import SymplecticGeometry.Analysis.Normed.Affine.GeneralPosition
 import TauCeti.Analysis.Convex.Intrinsic
@@ -16,7 +19,7 @@ import TauCeti.Analysis.Convex.SimplicialComplex.Restrict
 import TauCeti.Topology.Connected.Basic
 
 /-!
-# Connectedness of the top simplices of a subdivision of a simplex
+# Connectedness of the top simplices of a subdivision
 
 Let `L` be a locally finite subdivision of a geometric simplicial complex `K`, and `σ` a face of
 `K` with `k + 1` vertices. The faces of `L` with `k + 1` vertices whose convex hulls lie in that of
@@ -40,11 +43,28 @@ which consecutive ones meet at a point `y` of the segment. Then `y` lies in the 
 faces `t`, `t'` share `k` vertices, so they are adjacent
 (`PreAbstractSimplicialComplex.facetAdj_of_card_inter_eq`).
 
+From there the connectedness goes over to the whole of `L` when `K` is pure of dimension `k` and
+its `k`-simplices are connected in the same way. Each `k`-simplex of `L` lies in the convex hull
+of a `k`-simplex of `K`. If two `k`-simplices `σ`, `σ'` of `K` share a `(k - 1)`-simplex `ρ`,
+then some `(k - 1)`-simplex `τ` of `L` lies in the convex hull of `ρ`, since the `(k - 1)`-simplices
+of `L` inside `ρ` cover it, and `τ` has a cofacet inside `σ` and another inside `σ'`
+(`IsSubdivision.encard_setOf_convexHull_subset_eq_one`); these two are adjacent along `τ`. Along a
+chain of adjacent `k`-simplices of `K`, the local step joins the `k`-simplices of `L` inside each
+of them, and these crossings link consecutive ones.
+
 ## Main results
 
 * `Geometry.SimplicialComplex.IsSubdivision.reflTransGen_facetAdj`: any two faces of `L` with
   `k + 1` vertices inside the convex hull of a face of `K` with `k + 1` vertices are joined by a
   chain of adjacent faces of `L` with `k + 1` vertices.
+* `Geometry.SimplicialComplex.IsSubdivision.exists_facetAdj_of_facetAdj`: when `K` is pure of
+  dimension `k`, two adjacent `k`-simplices of `K` contain, in their convex hulls, two adjacent
+  `k`-simplices of `L`.
+* `Geometry.SimplicialComplex.IsSubdivision.reflTransGen_facetAdj_of_forall`: if the
+  `k`-simplices of a pure `k`-dimensional `K` are connected through `(k - 1)`-simplices, so are
+  those of `L`.
+* `Geometry.SimplicialComplex.IsSubdivision.reflTransGen_facetAdj_vertexScheme`: the same on the
+  vertex schemes.
 
 ## References
 
@@ -59,7 +79,7 @@ open Set Topology
 namespace Geometry.SimplicialComplex
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E}
-  {σ t₁ t₂ : Finset E} {k : ℕ}
+  {σ σ' t₁ t₂ : Finset E} {k : ℕ}
 
 /-- **The top simplices of a subdivision of a simplex are connected through faces of codimension
 one.** Let `L` be a locally finite subdivision of `K`, for instance a finite one, and `σ` a face of
@@ -149,6 +169,96 @@ theorem IsSubdivision.reflTransGen_facetAdj (h : L.IsSubdivision K)
     exact htt' (Subtype.ext (h₁.symm.trans h₂))
   exact .single (PreAbstractSimplicialComplex.facetAdj_of_card_inter_eq t.prop.1 t'.prop.1
     t.prop.2.1 t'.prop.2.1 hne hcard)
+
+/-- **Crossing a codimension-one face of `K` in a subdivision.** Let `L` be a locally finite
+subdivision of a pure `k`-dimensional complex `K`, and `σ`, `σ'` two `k`-simplices of `K` sharing a
+`(k - 1)`-simplex of `K`. Then some `k`-simplex of `L` inside the convex hull of `σ` and some
+`k`-simplex of `L` inside the convex hull of `σ'` share a `(k - 1)`-simplex of `L`. -/
+theorem IsSubdivision.exists_facetAdj_of_facetAdj (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hK : K.IsPure k)
+    (hσσ' : K.FacetAdj k σ σ') :
+    ∃ t ∈ L.faces, t.card = k + 1 ∧ convexHull ℝ (t : Set E) ⊆ convexHull ℝ (σ : Set E) ∧
+      ∃ t' ∈ L.faces, t'.card = k + 1 ∧
+        convexHull ℝ (t' : Set E) ⊆ convexHull ℝ (σ' : Set E) ∧ L.FacetAdj k t t' := by
+  obtain ⟨ρ, hρ, hρk, hσρ, hσ'ρ⟩ := PreAbstractSimplicialComplex.facetAdj_iff.1 hσσ'
+  obtain ⟨hσ, hσk, hρσ⟩ := PreAbstractSimplicialComplex.mem_cofacets.1 hσρ
+  obtain ⟨hσ', hσ'k, hρσ'⟩ := PreAbstractSimplicialComplex.mem_cofacets.1 hσ'ρ
+  obtain ⟨v, hv⟩ := K.nonempty_of_mem_faces hρ
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 :=
+    Nat.exists_eq_add_one.2 (hρk ▸ Finset.card_pos.2 ⟨v, hv⟩)
+  -- A `(k - 1)`-simplex `τ` of `L` inside the convex hull of `ρ`.
+  obtain ⟨τ, ⟨hτ, hτk, hτρ⟩, -⟩ :=
+    mem_iUnion₂.1 (h.convexHull_subset_biUnion_card_eq hL hρ hρk (subset_convexHull ℝ _ hv))
+  -- It has a cofacet inside the convex hull of each `k`-simplex of `K` containing `ρ`.
+  have hcof (s : Finset E) (hs : s ∈ K.faces) (hsk : s.card = j + 1 + 1) (hρs : ρ ⊆ s) :
+      ∃ t ∈ L.faces, t.card = j + 1 + 1 ∧ τ ⊆ t ∧
+        convexHull ℝ (t : Set E) ⊆ convexHull ℝ (s : Set E) := by
+    obtain ⟨t, ht, htk, hτt, hts⟩ := nonempty_of_encard_ne_zero <| by
+      rw [h.encard_setOf_convexHull_subset_eq_one hL (hK.maximal_of_card_eq hs hsk) hτ
+        (by omega) hρs (hρk.trans hτk.symm) hτρ]
+      exact one_ne_zero
+    exact ⟨t, ht, htk.trans hsk, hτt, hts⟩
+  obtain ⟨t, ht, htk, hτt, htσ⟩ := hcof σ hσ hσk hρσ
+  obtain ⟨t', ht', ht'k, hτt', ht'σ'⟩ := hcof σ' hσ' hσ'k hρσ'
+  exact ⟨t, ht, htk, htσ, t', ht', ht'k, ht'σ', PreAbstractSimplicialComplex.facetAdj_iff.2
+    ⟨τ, hτ, hτk, PreAbstractSimplicialComplex.mem_cofacets.2 ⟨ht, htk, hτt⟩,
+      PreAbstractSimplicialComplex.mem_cofacets.2 ⟨ht', ht'k, hτt'⟩⟩⟩
+
+/-- **Subdivisions keep the connectedness of the top simplices.** Let `L` be a locally finite
+subdivision, for instance a finite one, of a pure `k`-dimensional complex `K`. If any two
+`k`-simplices of `K` are joined by a chain of `k`-simplices of `K`, any two consecutive ones
+sharing a `(k - 1)`-simplex, then any two `k`-simplices of `L` are joined by such a chain in `L`. -/
+theorem IsSubdivision.reflTransGen_facetAdj_of_forall (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hK : K.IsPure k)
+    (hK' : ∀ σ ∈ K.faces, σ.card = k + 1 → ∀ σ' ∈ K.faces, σ'.card = k + 1 →
+      Relation.ReflTransGen (K.FacetAdj k) σ σ')
+    (ht₁ : t₁ ∈ L.faces) (ht₁k : t₁.card = k + 1) (ht₂ : t₂ ∈ L.faces)
+    (ht₂k : t₂.card = k + 1) :
+    Relation.ReflTransGen (L.FacetAdj k) t₁ t₂ := by
+  obtain ⟨σ₁, hσ₁, hσ₁k, ht₁σ₁⟩ := h.exists_convexHull_subset_card_eq hK ht₁
+  obtain ⟨σ₂, hσ₂, hσ₂k, ht₂σ₂⟩ := h.exists_convexHull_subset_card_eq hK ht₂
+  -- Follow a chain from `σ₁` to `σ₂` in `K`: every `k`-simplex of `L` inside a `k`-simplex of the
+  -- chain is joined to `t₁`.
+  suffices H : ∀ σ, Relation.ReflTransGen (K.FacetAdj k) σ₁ σ → σ ∈ K.faces →
+      σ.card = k + 1 → ∀ t ∈ L.faces, t.card = k + 1 →
+        convexHull ℝ (t : Set E) ⊆ convexHull ℝ (σ : Set E) →
+          Relation.ReflTransGen (L.FacetAdj k) t₁ t from
+    H σ₂ (hK' σ₁ hσ₁ hσ₁k σ₂ hσ₂ hσ₂k) hσ₂ hσ₂k t₂ ht₂ ht₂k ht₂σ₂
+  intro σ hchain
+  induction hchain with
+  | refl => exact fun hσ hσk t ht htk htσ =>
+      h.reflTransGen_facetAdj hL hσ hσk ht₁ ht₁k ht₁σ₁ ht htk htσ
+  | @tail σ σ' _ hσσ' ih =>
+    intro hσ' hσ'k t ht htk htσ'
+    obtain ⟨ρ, -, -, hσρ, -⟩ := PreAbstractSimplicialComplex.facetAdj_iff.1 hσσ'
+    obtain ⟨hσ, hσk, -⟩ := PreAbstractSimplicialComplex.mem_cofacets.1 hσρ
+    obtain ⟨u, hu, huk, huσ, u', hu', hu'k, hu'σ', huu'⟩ :=
+      h.exists_facetAdj_of_facetAdj hL hK hσσ'
+    exact ((ih hσ hσk u hu huk huσ).tail huu').trans
+      (h.reflTransGen_facetAdj hL hσ' hσ'k hu' hu'k hu'σ' ht htk htσ')
+
+/-- **Subdivisions keep the connectedness of the top simplices, on the vertex schemes.** Let `L`
+be a locally finite subdivision of a pure `k`-dimensional complex `K`. If any two `k`-simplices of
+the vertex scheme of `K` are joined by a chain of adjacent `k`-simplices, then so are any two
+`k`-simplices of the vertex scheme of `L`: this is the condition `facets_connected` of
+`PreAbstractSimplicialComplex.IsPseudomanifold`. -/
+theorem IsSubdivision.reflTransGen_facetAdj_vertexScheme (h : L.IsSubdivision K)
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hK : K.IsPure k)
+    (hK' : ∀ σ ∈ K.vertexScheme.toPreAbstractSimplicialComplex, σ.card = k + 1 →
+      ∀ σ' ∈ K.vertexScheme.toPreAbstractSimplicialComplex, σ'.card = k + 1 →
+        Relation.ReflTransGen (K.vertexScheme.toPreAbstractSimplicialComplex.FacetAdj k) σ σ') :
+    ∀ τ ∈ L.vertexScheme.toPreAbstractSimplicialComplex, τ.card = k + 1 →
+      ∀ τ' ∈ L.vertexScheme.toPreAbstractSimplicialComplex, τ'.card = k + 1 →
+        Relation.ReflTransGen (L.vertexScheme.toPreAbstractSimplicialComplex.FacetAdj k) τ τ' := by
+  intro τ hτ hτk τ' hτ' hτ'k
+  rw [reflTransGen_facetAdj_vertexScheme_iff]
+  refine h.reflTransGen_facetAdj_of_forall hL hK (fun σ hσ hσk σ' hσ' hσ'k => ?_)
+    (mem_vertexScheme_iff.1 hτ) (by rw [Finset.card_map, hτk])
+    (mem_vertexScheme_iff.1 hτ') (by rw [Finset.card_map, hτ'k])
+  obtain ⟨σ, hσK, rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 hσ
+  obtain ⟨σ', hσ'K, rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 hσ'
+  rw [Finset.card_map] at hσk hσ'k
+  exact (reflTransGen_facetAdj_vertexScheme_iff K k).1 (hK' σ hσK hσk σ' hσ'K hσ'k)
 
 end Geometry.SimplicialComplex
 
