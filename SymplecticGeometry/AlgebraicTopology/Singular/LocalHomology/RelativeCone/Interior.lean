@@ -638,7 +638,7 @@ theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_comp_germ
   refine (whisker_eq _ (whisker_eq _
     (orientationSheafStalkIsoOfMemInterior_hom_comp_eqToHom k M I x hE))).trans ?_
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
-  have hL : ∀ y ∈ ({x} : Compacts (I.interiorOpens M : Opens (TopCat.of M))), (y : M) ∈ U := by
+  have hL : ∀ y ∈ ({x} : Compacts (I.interior M)), (y : M) ∈ U := by
     rintro _ rfl
     exact hx
   rw [germ_relativeConeHomologyZeroSheafStalkIso_hom_assoc,
@@ -652,7 +652,7 @@ theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_comp_germ
   · rfl
   rw [relativeConeHomologyZeroKSheafPullbackIso_hom_hom, NatTrans.comp_app, eqToHom_app,
     ← (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN).obj.kRestrict_map_assoc U
-      (homOfLE (Compacts.map_singleton continuous_subtypeVal (x : I.interiorOpens M)).ge).op
+      (homOfLE (Compacts.map_singleton continuous_subtypeVal x).ge).op
       (Set.image_subset_iff.2 hL)]
   -- term steps, for the reason above
   refine (Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans (whisker_eq _
