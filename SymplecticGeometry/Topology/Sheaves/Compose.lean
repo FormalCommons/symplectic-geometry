@@ -7,16 +7,18 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+public import Mathlib.CategoryTheory.Adjunction.Mates
 public import Mathlib.CategoryTheory.Sites.Whiskering
 public import Mathlib.Topology.Sheaves.Stalks
 public import SymplecticGeometry.CategoryTheory.Sites.Continuous
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Restrict
+public import SymplecticGeometry.Topology.Sheaves.Stalks
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.CategoryTheory.Sites.Whiskering
 
 /-!
-# Stalks, pushforwards and restrictions of a sheaf composed with a functor
+# Stalks, pushforwards, pullbacks and restrictions of a sheaf composed with a functor
 
 For a functor `G : A ⥤ B` and a presheaf `F` on a space `X` with values in `A`, the presheaf
 `F ⋙ G` has the stalk `G(F_x)` at `x` whenever `G` preserves the colimits that define stalks at
@@ -46,6 +48,16 @@ Both `G ∘ f_* F` and `f_* (G ∘ F)` have the sections `G(F(f⁻¹ U))` over `
 of `U`, the stalks of `G ∘ F|_U` and `(G ∘ F)|_U` are both `G(F_x)`, through `stalkCompIso` and
 `TopologicalSpace.Opens.sheafRestrictStalkIso`, and the isomorphism is the identity there too.
 
+Composing with `G` is also compared with the sheaf pullback `f^*` along `f : X ⟶ Y`, for sheaves
+with values in concrete categories as Mathlib's `TopCat.Sheaf.pullback` requires. The comparison
+morphism `f^* (G ∘ F) ⟶ G ∘ f^* F`, natural in `F`, is the mate, in the sense of Mathlib's
+`CategoryTheory.mateEquiv`, of the isomorphism `G ∘ f_* ≅ f_* ∘ G` above, through the
+adjunctions `f^* ⊣ f_*` for both categories of values. On stalks at `x`, read through Tau Ceti's
+`TopCat.Sheaf.stalkPullbackIso` and `stalkCompIso`, both sides are `G(F_(f x))` and the
+comparison is the identity there; so it is an isomorphism when `G` preserves filtered colimits,
+by Mathlib's `TopCat.Presheaf.isIso_iff_stalkFunctor_map_iso`. For the twist by a finitely
+presented module `L`, the pullback of `Hom(L, F)` is thus `Hom(L, f^* F)`.
+
 ## Main declarations
 
 * `TopCat.Presheaf.stalkCompIso`: the isomorphism `(F ⋙ G)_x ≅ G(F_x)`, with its germ lemma
@@ -63,6 +75,13 @@ of `U`, the stalks of `G ∘ F|_U` and `(G ∘ F)|_U` are both `G(F_x)`, through
 * `Opens.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom`:
   the isomorphism `G ∘ F|_U ≅ (G ∘ F)|_U` on stalks, and its form for the twist by a module,
   `Opens.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_ihom_germ_apply`.
+* `TopCat.Sheaf.pullbackSheafComposeComparison`: the comparison `f^* (G ∘ F) ⟶ G ∘ f^* F`, with
+  its form on sections against the unit of `f^* ⊣ f_*`
+  (`Sheaf.pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app`)
+  and on stalks
+  (`Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackSheafComposeComparison_app_hom`).
+* `TopCat.Sheaf.pullbackSheafComposeIso`: the comparison as an isomorphism, for a functor `G`
+  that preserves filtered colimits.
 -/
 
 public section
@@ -279,6 +298,120 @@ theorem stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_h
     _).symm
 
 end PushforwardStalk
+
+section Pullback
+
+variable {A : Type v} {B : Type w} [Category.{u} A] [Category.{u} B]
+  {FA : A → A → Type*} {CA : A → Type u} [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)]
+  [ConcreteCategory.{u} A FA] [HasColimits A] [HasLimits A]
+  [PreservesLimits (CategoryTheory.forget A)] [PreservesFilteredColimits (CategoryTheory.forget A)]
+  [(CategoryTheory.forget A).ReflectsIsomorphisms]
+  {FB : B → B → Type*} {CB : B → Type u} [∀ X Y, FunLike (FB X Y) (CB X) (CB Y)]
+  [ConcreteCategory.{u} B FB] [HasColimits B] [HasLimits B]
+  [PreservesLimits (CategoryTheory.forget B)] [PreservesFilteredColimits (CategoryTheory.forget B)]
+  [(CategoryTheory.forget B).ReflectsIsomorphisms]
+  (G : A ⥤ B) {X Y : TopCat.{u}} (f : X ⟶ Y)
+  [(Opens.grothendieckTopology X).HasSheafCompose G]
+  [(Opens.grothendieckTopology Y).HasSheafCompose G]
+
+/-- The comparison morphism `f^* (G ∘ F) ⟶ G ∘ f^* F` between the sheaf pullback along `f` of a
+sheaf composed with `G` and the composite with `G` of the sheaf pullback, natural in the sheaf
+`F`. It is the mate, through the adjunctions `f^* ⊣ f_*` for `A` and for `B`, of the isomorphism
+`G ∘ f_* ≅ f_* ∘ G`, which is `Functor.sheafPushforwardContinuousCompSheafComposeIso` for the
+functor `Opens.map f`. -/
+noncomputable def pullbackSheafComposeComparison :
+    sheafCompose (Opens.grothendieckTopology Y) G ⋙ pullback B f ⟶
+      pullback A f ⋙ sheafCompose (Opens.grothendieckTopology X) G :=
+  (mateEquiv (pullbackPushforwardAdjunction A f) (pullbackPushforwardAdjunction B f)).symm
+    ((Opens.map f).sheafPushforwardContinuousCompSheafComposeIso G _ _).hom
+
+theorem pullbackSheafComposeComparison_def :
+    pullbackSheafComposeComparison G f =
+      (mateEquiv (pullbackPushforwardAdjunction A f) (pullbackPushforwardAdjunction B f)).symm
+        ((Opens.map f).sheafPushforwardContinuousCompSheafComposeIso G _ _).hom :=
+  (rfl)
+
+/-- On sections over an open `U` of `Y`, the unit `G ∘ F ⟶ f_* f^* (G ∘ F)` followed by the
+comparison morphism `f^* (G ∘ F) ⟶ G ∘ f^* F` over `f⁻¹ U` is `G` applied to the unit
+`F ⟶ f_* f^* F` over `U`. -/
+@[reassoc]
+theorem pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app
+    (F : Y.Sheaf A) (U : Opens Y) :
+    (pullbackPushforwardUnit f ((sheafCompose _ G).obj F)).app (op U) ≫
+        ((pullbackSheafComposeComparison G f).app F).hom.app (op ((Opens.map f).obj U)) =
+      G.map ((pullbackPushforwardUnit f F).app (op U)) := by
+  have h := NatTrans.congr_app (congrArg (fun φ ↦ φ.hom)
+    (unit_mateEquiv_symm (pullbackPushforwardAdjunction A f) (pullbackPushforwardAdjunction B f)
+      ((Opens.map f).sheafPushforwardContinuousCompSheafComposeIso G _ _).hom F)) (op U)
+  rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app, NatTrans.comp_app] at h
+  rw [pullbackPushforwardUnit_def, pullbackPushforwardUnit_def, pullbackSheafComposeComparison_def]
+  refine h.symm.trans ?_
+  -- The component of the isomorphism is the identity of `G(f^* F (f⁻¹ U))`, whose type is that
+  -- of the sections of `f_* (G ∘ f^* F)` only by unfolding the pushforward, so the steps are
+  -- chained as terms.
+  exact (congrArg _ (Functor.sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_app
+    (Opens.map f) G _ _ _ (op U))).trans (Category.comp_id _)
+
+/-- On stalks at `x`, read through Tau Ceti's `stalkPullbackIso` and through
+`TopCat.Presheaf.stalkCompIso`, the comparison morphism `f^* (G ∘ F) ⟶ G ∘ f^* F` is `G`
+applied to `stalkPullbackIso`: both sides go from the stalk of `G ∘ F` at `f x` to `G` of the
+stalk of `f^* F` at `x`, and identify both with `G(F_(f x))`. -/
+@[reassoc]
+theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackSheafComposeComparison_app_hom
+    (F : Y.Sheaf A) (x : X) [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [PreservesColimitsOfShape (OpenNhds (f x))ᵒᵖ G] :
+    (stalkPullbackIso B f ((sheafCompose _ G).obj F) x).hom ≫
+        (Presheaf.stalkFunctor B x).map ((pullbackSheafComposeComparison G f).app F).hom ≫
+          (Presheaf.stalkCompIso G x ((pullback A f).obj F).presheaf).hom =
+      (Presheaf.stalkCompIso G (f x) F.presheaf).hom ≫ G.map (stalkPullbackIso A f F x).hom := by
+  refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
+  rw [germ_stalkPullbackIso_hom_assoc, Presheaf.stalkFunctor_map_germ_assoc,
+    pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc]
+  refine ((congrArg _ (Presheaf.germ_stalkCompIso_hom G x ((pullback A f).obj F).presheaf _
+    (Opens.mem_map.2 hx))).trans ?_)
+  rw [← G.map_comp, ← germ_stalkPullbackIso_hom, G.map_comp]
+  exact (Presheaf.germ_stalkCompIso_hom_assoc G (f x) F.presheaf U hx _).symm
+
+/-- For a functor `G` that preserves filtered colimits, such as the twist `ihom L` by a finitely
+presented module `L` (`ModuleCat.preservesFilteredColimits_ihom`), the comparison morphism
+`f^* (G ∘ F) ⟶ G ∘ f^* F` is an isomorphism: by
+`stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackSheafComposeComparison_app_hom`, it is one on
+every stalk. -/
+instance isIso_pullbackSheafComposeComparison_app [PreservesFilteredColimits G] (F : Y.Sheaf A) :
+    IsIso ((pullbackSheafComposeComparison G f).app F) := by
+  refine (Presheaf.isIso_iff_stalkFunctor_map_iso _).2 fun x ↦ ?_
+  have h :=
+    stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackSheafComposeComparison_app_hom G f F x
+  have : IsIso ((stalkPullbackIso B f ((sheafCompose _ G).obj F) x).hom ≫
+      (Presheaf.stalkFunctor B x).map ((pullbackSheafComposeComparison G f).app F).hom ≫
+        (Presheaf.stalkCompIso G x ((pullback A f).obj F).presheaf).hom) := by
+    rw [h]
+    infer_instance
+  have := IsIso.of_isIso_comp_left (stalkPullbackIso B f ((sheafCompose _ G).obj F) x).hom
+    ((Presheaf.stalkFunctor B x).map ((pullbackSheafComposeComparison G f).app F).hom ≫
+      (Presheaf.stalkCompIso G x ((pullback A f).obj F).presheaf).hom)
+  exact IsIso.of_isIso_comp_right _ (Presheaf.stalkCompIso G x ((pullback A f).obj F).presheaf).hom
+
+instance isIso_pullbackSheafComposeComparison [PreservesFilteredColimits G] :
+    IsIso (pullbackSheafComposeComparison G f) :=
+  NatIso.isIso_of_isIso_app _
+
+/-- For a functor `G` that preserves filtered colimits, the isomorphism `f^* (G ∘ F) ≅ G ∘ f^* F`,
+natural in the sheaf `F`, given by the comparison morphism `pullbackSheafComposeComparison`. Its
+main example is the twist `Hom(L, -) = ihom L` of sheaves of modules by a finitely presented
+module `L`: the pullback of `Hom(L, F)` is `Hom(L, f^* F)`. -/
+noncomputable def pullbackSheafComposeIso [PreservesFilteredColimits G] :
+    sheafCompose (Opens.grothendieckTopology Y) G ⋙ pullback B f ≅
+      pullback A f ⋙ sheafCompose (Opens.grothendieckTopology X) G :=
+  asIso (pullbackSheafComposeComparison G f)
+
+@[simp]
+theorem pullbackSheafComposeIso_hom [PreservesFilteredColimits G] :
+    (pullbackSheafComposeIso G f).hom = pullbackSheafComposeComparison G f :=
+  (rfl)
+
+end Pullback
 
 end Sheaf
 
