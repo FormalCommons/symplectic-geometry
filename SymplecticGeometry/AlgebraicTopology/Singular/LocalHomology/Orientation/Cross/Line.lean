@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CrossAt
 public import SymplecticGeometry.Data.Set.Prod
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import SymplecticGeometry.Topology.Category.TopPair
@@ -15,7 +16,6 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.DualL
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.DualLine
 public import TauCeti.Topology.Homeomorph.Action
 import Mathlib.CategoryTheory.Monoidal.Mon
-import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Linear
@@ -78,11 +78,13 @@ normed spaces. Take the cross product with the orientation line of `F₁ × F₂
 `(F₁ × F₂) × Y ≃ₜ F₁ × (F₂ × Y)`: this gives the cross product with the orientation line of `F₁`
 of `u₁` and of the cross product with that of `F₂` of `u₂` and `β`, with no sign. The proof rests
 on two facts. First, the cross product of local homology at points is associative
-(`SymplecticGeometry.localHomologyLinearCross_assoc`); like the integral
-`SymplecticGeometry.localHomologyCrossAt_assoc`, this is the associativity of the cross product of
-pairs at complements of points, followed by the multiplication of the coefficients
-(`TopCat.singularHomologyCrossRelPair_compl_singleton_mul_assoc`). Second, at two origins the
-cross product of local homology is Tau Ceti's `TauCeti.singularHomologyComplZeroPairCross`
+(`SymplecticGeometry.localHomologyLinearCross_assoc`). Like the integral
+`SymplecticGeometry.localHomologyCrossAt_assoc`, it is derived from
+`SymplecticGeometry.localHomologyMulCrossAt_assoc`, since the cross product with coefficients in
+`k` is the cross product at points for the unit `k` with the left unitor as its multiplication
+(`SymplecticGeometry.localHomologyLinearCross_eq_localHomologyMulCrossAt`). Second, at two
+origins the cross product of local homology is Tau Ceti's
+`TauCeti.singularHomologyComplZeroPairCross`
 followed by that multiplication
 (`SymplecticGeometry.localHomologyLinearCross_zero_comp_eqToHom`), and this is how Tau Ceti
 describes `u₁ × u₂`, in
@@ -302,6 +304,14 @@ theorem localHomologyLinearCross_eq_comp_singularHomologyMap_prodComplSingletonI
   exact congrArg (TopPair.singularHomologyMap · _ _)
     (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (Category.comp_id _))
 
+/-- The cross product of local homology at points with coefficients in `k` is the cross product
+of local homology at points with the coefficients multiplied by the left unitor `k ⊗ k ≅ k`. -/
+theorem localHomologyLinearCross_eq_localHomologyMulCrossAt (x : X) (y : Y) (p q : ℕ) :
+    localHomologyLinearCross k x y p q =
+      localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom x y p q (p + q) rfl := by
+  rw [localHomologyLinearCross_eq_comp_singularHomologyMap_prodComplSingletonIso,
+    localHomologyMulCrossAt_def, TopPair.singularHomologyMap_singularHomologyCoefficientMap]
+
 /-- **Naturality of the cross product of local homology** in maps `f : X → X'` and
 `g : Y → Y'` with `f ⁻¹' {x'} ⊆ {x}` and `g ⁻¹' {y'} ⊆ {y}`: `f_* a × g_* b = (f × g)_* (a × b)`. -/
 @[reassoc]
@@ -364,43 +374,12 @@ theorem localHomologyLinearCross_assoc (x : X) (y : Y) (z : Z) (p q r : ℕ) :
           localHomologyLinearCross k y z q r) ≫
         localHomologyLinearCross k x (y, z) p (q + r) := by
   -- The multiplication `k ⊗ k → k` (the left unitor) is associative: `𝟙_` is a monoid object.
-  have h := TopCat.singularHomologyCrossRelPair_compl_singleton_mul_assoc x y z p q r (p + q)
-    (q + r) (p + (q + r)) rfl rfl (Nat.add_assoc p q r) rfl (λ_ _).hom
-    (MonObj.mul_assoc (𝟙_ (ModuleCat.{w} k)))
-  -- The cross product of pairs in degree `p + (q + r)` is the one in degree `(p + q) + r`,
-  -- followed by the change of degree.
-  have hdeg : ∀ (n : ℕ) (hn : p + q + r = n),
-      TopCat.singularHomologyCrossRelPair (TopCat.of (X × Y)) (TopCat.of Z) {(x, y)}ᶜ {z}ᶜ
-        (𝟙_ (ModuleCat.{w} k)) (𝟙_ (ModuleCat.{w} k)) (p + q) r n hn =
-      TopCat.singularHomologyCrossRelPair (TopCat.of (X × Y)) (TopCat.of Z) {(x, y)}ᶜ {z}ᶜ
-        (𝟙_ (ModuleCat.{w} k)) (𝟙_ (ModuleCat.{w} k)) (p + q) r (p + q + r) rfl ≫
-        eqToHom (by rw [hn]) := by
-    rintro _ rfl
-    rw [eqToHom_refl, Category.comp_id]
-  rw [hdeg] at h
-  simp only [TopPair.singularHomologyMap_singularHomologyCoefficientMap,
-    TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc] at h
-  simp only [localHomologyLinearCross_eq_comp_singularHomologyMap_prodComplSingletonIso,
-    Category.assoc, comp_whiskerRight, whiskerLeft_comp] at h ⊢
-  -- Move the change of degree to the end of both sides.
-  have e₁ := eqToHom_naturality (fun n ↦ localHomologyMap (ModuleCat.of k k)
-    (Homeomorph.prodAssoc X Y Z).toContinuousMap
-    (Homeomorph.preimage_singleton_subset_of_apply_eq (x := ((x, y), z)) (y := (x, y, z))
-      rfl) n)
-    (Nat.add_assoc p q r)
-  have e₂ := eqToHom_naturality (fun n ↦ TopPair.singularHomologyCoefficientMap
-    (λ_ (𝟙_ (ModuleCat.{w} k))).hom (TopPair.ofSubset
-      (fst (TopCat.of (X × Y)) (TopCat.of Z) ⁻¹' ({(x, y)}ᶜ : Set (TopCat.of (X × Y))) ∪
-        snd (TopCat.of (X × Y)) (TopCat.of Z) ⁻¹' ({z}ᶜ : Set (TopCat.of Z)))) n)
-    (Nat.add_assoc p q r)
-  have e₃ := eqToHom_naturality (fun n ↦ TopPair.singularHomologyMap
-    (TopPair.prodComplSingletonIso (x, y) z).hom (𝟙_ (ModuleCat.{w} k)) n) (Nat.add_assoc p q r)
-  have e₄ := eqToHom_naturality (fun n ↦ TopPair.singularHomologyMap
-    (TopPair.ofSubsetMap _ (TopCat.mapsTo_prodAssoc_compl_singleton x y z))
-    (𝟙_ (ModuleCat.{w} k)) n) (Nat.add_assoc p q r)
-  dsimp only at e₁ e₂ e₃ e₄
-  rw [← reassoc_of% e₂, ← reassoc_of% e₃, ← e₄] at h
-  rw [← e₁, localHomologyMap_def]
+  have h := localHomologyMulCrossAt_assoc (λ_ _).hom (MonObj.mul_assoc (𝟙_ (ModuleCat.{w} k)))
+    x y z p q r (p + q) (q + r) (p + (q + r)) rfl rfl (Nat.add_assoc p q r) rfl
+  rw [localHomologyMulCrossAt_eq_comp_eqToHom _ (x, y) z] at h
+  simp only [localHomologyLinearCross_eq_localHomologyMulCrossAt]
+  -- `h` writes the coefficients `𝟙_ (ModuleCat k)`, the goal `ModuleCat.of k k`: the same module
+  -- by definition, so `exact` closes it where `simpa` does not.
   exact h
 
 end Assoc
