@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreChart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.RestrictScalars
+import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import TauCeti.Analysis.Complex.RiemannSurface.CriticalPoint
 
 /-!
@@ -24,9 +24,9 @@ The proof reads the lift in a holomorphic coordinate of the fibre. Near the imag
 a map `ψ` to `ℂ` (`NodalCurveFamily.exists_fibreCoordinate`) that is injective on the fibre and
 whose differential on vertical vectors is injective and complex linear. Near `z`, off the flag
 points, the composite `ψ ∘ normalizationLift c b` is real differentiable with a differential that
-commutes with multiplication by `i`, so it is holomorphic
-(`MDifferentiableAt.mdifferentiableAt_complex_iff`), and it is injective, since the lift is
-(`CurveChart.eq_of_fibreHomeomorph_mk_eq`). By Tau Ceti's
+commutes with multiplication by `i`, so it is holomorphic by Tau Ceti's
+`TauCeti.mdifferentiableAt_iff_mvfderiv_ofComplexManifold_apply`, and it is injective, since the
+lift is (`CurveChart.eq_of_fibreHomeomorph_mk_eq`). By Tau Ceti's
 `TauCeti.RiemannSurface.localMultiplicity_eq_one_iff` it has local multiplicity one at `z`, so by
 `TauCeti.RiemannSurface.mfderiv_real_eq_zero_iff_localMultiplicity_ne_one` its real differential
 at `z` is nonzero. That differential is the differential of `ψ` on vertical vectors after the
@@ -84,9 +84,9 @@ theorem injective_verticalDeriv (b : c.B) {z : Σ i, (c.fibre b).X i}
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (ψ ∘ L) z').toLinearMap := by
       rw [hder hz']
       exact (hψl _ hz'.2 (hb hz')).1.comp (c.isComplexLinear_verticalDeriv b hz'.1)
-    have h1 := hl.apply 1
-    simp only [DistribSMul.toLinearMap_apply, smul_eq_mul, mul_one] at h1
-    exact hr.mdifferentiableAt_complex_iff.2 h1
+    refine (TauCeti.mdifferentiableAt_iff_mvfderiv_ofComplexManifold_apply hr).2 fun v ↦ ?_
+    rw [TauCeti.SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace (E := ℂ)]
+    exact hl.apply v
   have hinj : InjOn (ψ ∘ L) W := by
     intro z₁ hz₁ z₂ hz₂ h
     have hL := hψi ⟨hz₁.2, hb hz₁⟩ ⟨hz₂.2, hb hz₂⟩ h
