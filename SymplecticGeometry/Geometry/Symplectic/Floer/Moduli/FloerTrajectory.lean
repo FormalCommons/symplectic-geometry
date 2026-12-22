@@ -58,7 +58,8 @@ whose isotropy group defines stability, and the symmetries of a trivial cylinder
 * `SymplecticGeometry.Floer.Trajectory.IsStable`: stability of a trajectory, the finiteness of Tau
   Ceti's isotropy group `TauCeti.NodalGluing.AuxiliaryAut.isotropy` of its map `w`.
 * `SymplecticGeometry.Floer.Trajectory.autMulEquivIsotropy`: the automorphism group of a
-  trajectory in the groupoid is that isotropy group.
+  trajectory in the groupoid is that isotropy group, since it is the automorphism group of the
+  underlying pre-trajectory (`SymplecticGeometry.Floer.PreTrajectory.autMulEquivIsotropy`).
 * `SymplecticGeometry.Floer.trajectoryModuli`: the isomorphism classes of stable trajectories,
   an abbreviation for `CategoryTheory.ObjectProperty.IsoClasses`, whose API (`mk`, `ind`,
   `lift`, `mk_eq_mk_iff`) it uses.
@@ -99,9 +100,7 @@ whose isotropy group defines stability, and the symmetries of a trivial cylinder
 The moduli space is the quotient of the stable objects of the groupoid by isomorphism
 (`CategoryTheory.ObjectProperty.IsoClasses`), as the
 moduli space of stable maps is (`SymplecticGeometry.StableMap`), and conjugation of automorphisms
-along an isomorphism is Mathlib's `CategoryTheory.Iso.conjAut`. The proof of
-`SymplecticGeometry.Floer.Trajectory.autMulEquivIsotropy` follows that of Tau Ceti's
-`TauCeti.NodalGluing.AuxiliaryMarkedCurve.autMulEquivIsotropy`.
+along an isomorphism is Mathlib's `CategoryTheory.Iso.conjAut`.
 The proof of `Trajectory.isStable_of_forall_two_lt_encard_specialPoints` follows that of Tau Ceti's
 `TauCeti.IsPrestableMap.finite_isotropy_iff`, with the cylinders as a third kind of component.
 
@@ -267,30 +266,24 @@ theorem isStable_iff_finite_isotropy (y₀ : M × AddCircle (1 : ℝ) × orderPo
   rwa [x.isotropy_normalizationMap_eq y₁ y₀]
 
 /-- **The automorphisms of a trajectory are its isotropy group**: an automorphism of a
-trajectory is its automorphism of the domain, which lies in the isotropy group of the map `w`
-extended to the normalization by any value `y₀`. The product of automorphisms is the composite of
-their automorphisms of the domain, as for Tau Ceti's
-`NodalGluing.AuxiliaryMarkedCurve.autMulEquivIsotropy` on the map groupoid. -/
+trajectory is an automorphism of the underlying pre-trajectory, since the groupoid of trajectories
+is a full subgroupoid of that of pre-trajectories, and so is its automorphism of the domain, which
+lies in the isotropy group of the map `w` extended to the normalization by any value `y₀`
+(`PreTrajectory.autMulEquivIsotropy`). -/
 def autMulEquivIsotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
     Aut x ≃* NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
-      (x.normalizationMap y₀) where
-  toFun g := ⟨PreTrajectory.Iso.domainIso g.asIso.hom.hom,
-    (x.mem_isotropy_normalizationMap_iff y₀ _).2
-      (PreTrajectory.Iso.map_puncturedHomeomorph g.asIso.hom.hom)⟩
-  invFun g := .of <| (Groupoid.isoEquivHom x x).symm
-    (InducedCategory.homMk (x.isoOfIsotropy y₀ g))
-  left_inv _ := Aut.ext <| CategoryTheory.Iso.ext <| hom_ext (x.domainIso_isoOfIsotropy y₀ _)
-  right_inv g := Subtype.ext (x.domainIso_isoOfIsotropy y₀ g)
-  map_mul' g g' := Subtype.ext <| by
-    simp [Aut.mul_asIso, NodalGluing.AuxiliaryAut.mul_def]
+      (x.normalizationMap y₀) :=
+  ((fullyFaithfulInducedFunctor toPreTrajectory).autMulEquivOfFullyFaithful x).trans
+    (x.toPreTrajectory.autMulEquivIsotropy y₀)
 
 /-- The isotropy element of an automorphism of a trajectory is its automorphism of the domain. -/
 @[simp]
 theorem coe_autMulEquivIsotropy_apply (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
     (g : Aut x) :
     (x.autMulEquivIsotropy y₀ g : x.domain.toTreeCurve.Iso x.domain.toTreeCurve) =
-      PreTrajectory.Iso.domainIso g.asIso.hom.hom :=
-  (rfl)
+      PreTrajectory.Iso.domainIso g.asIso.hom.hom := by
+  rw [autMulEquivIsotropy, MulEquiv.trans_apply, PreTrajectory.coe_autMulEquivIsotropy_apply,
+    Functor.FullyFaithful.autMulEquivOfFullyFaithful_apply_asIso_hom, inducedFunctor_map]
 
 /-- The automorphism of a trajectory given by an isotropy element acts on the domain by that
 element. -/
@@ -299,8 +292,8 @@ theorem domainIso_autMulEquivIsotropy_symm_apply_hom
     (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
     (g : NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
       (x.normalizationMap y₀)) :
-    PreTrajectory.Iso.domainIso ((x.autMulEquivIsotropy y₀).symm g).asIso.hom.hom = g :=
-  x.domainIso_isoOfIsotropy y₀ g
+    PreTrajectory.Iso.domainIso ((x.autMulEquivIsotropy y₀).symm g).asIso.hom.hom = g := by
+  rw [← coe_autMulEquivIsotropy_apply, MulEquiv.apply_symm_apply]
 
 /-- **Stability is finiteness of automorphisms.** A trajectory is stable exactly when it has
 finitely many automorphisms. -/

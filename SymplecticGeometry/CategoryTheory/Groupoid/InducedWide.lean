@@ -20,6 +20,8 @@ of `D` (`InducedWideGroupoid.val_hom_id`, `InducedWideGroupoid.val_hom_comp`,
 `InducedWideGroupoid.val_hom_inv`); an arrow is determined by its arrow of `D`
 (`InducedWideGroupoid.hom_ext`). A type whose groupoid structure is defined as
 `InducedWideGroupoid.groupoid S hS` gets these lemmas for its own arrows.
+`CategoryTheory.InducedWideGroupoid.inclusion S hS` is the functor to `InducedCategory D F` that
+is the identity on objects and forgets that an arrow lies in `S`.
 
 Mathlib's groupoid of a subgroupoid, `CategoryTheory.Subgroupoid.coe`, lives on the subtype
 `S.objs` of the objects; for a wide subgroupoid that subtype is all of `C`, but its objects are
@@ -83,6 +85,16 @@ theorem val_hom_inv (e : letI := groupoid S hS; x ⟶ y) :
   let := groupoid S hS
   refine IsIso.eq_inv_of_hom_inv_id ?_
   rw [← val_hom_comp, IsIso.hom_inv_id, val_hom_id]
+
+variable (S hS) in
+/-- **The inclusion of `InducedWideGroupoid.groupoid S hS` in `InducedCategory D F`**: the
+identity on objects, sending an arrow, an element of `S.arrows x y`, to that arrow of
+`InducedCategory D F`. -/
+@[simps]
+def inclusion : letI := groupoid S hS; C ⥤ InducedCategory D F :=
+  letI := groupoid S hS
+  { obj x := x
+    map e := e.val }
 
 end InducedWideGroupoid
 
