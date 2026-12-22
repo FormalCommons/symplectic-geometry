@@ -254,6 +254,12 @@ noncomputable def sndSliceChart (x : C) : OpenPartialHomeomorph h.fstSlice (F₂
   haveI : Nonempty h.fstSlice := ⟨⟨x, h.subset_fstSlice x.property⟩⟩
   (h.isNormalSliceChart_fstSliceChart x).isSliceChart_trans_prodComm.subtypeChart
 
+theorem sndSliceChart_def (x : C) :
+    h.sndSliceChart x =
+      haveI : Nonempty h.fstSlice := ⟨⟨x, h.subset_fstSlice x.property⟩⟩
+      (h.isNormalSliceChart_fstSliceChart x).isSliceChart_trans_prodComm.subtypeChart :=
+  (rfl)
+
 @[simp]
 theorem sndSliceChart_apply (x : C) (y : h.fstSlice) :
     h.sndSliceChart x y = ((h.chart x y).1.2, (h.chart x y).2) := by
@@ -283,9 +289,9 @@ theorem coe_sndSliceChart_symm_apply (x : C) {p : F₂ × H₂}
 second component of `ν` and of the second slice, for the charts of the first slice that the first
 step gives. -/
 theorem isNormalSliceChart_sndSliceChart (x : C) :
-    @IsNormalSliceChart 𝕜 _ _ _ _ _ _ (𝓘(𝕜, F₂).prod I₂) h.fstSlice _
-      h.isNormalCoordinate_fstSlice.chartedSpace _ _ _ _ _ I₂ F₂ _ _
-      (fun y ↦ (ν y).2) h.sndSlice (h.sndSliceChart x) := by
+    letI := h.isNormalCoordinate_fstSlice.chartedSpace
+    IsNormalSliceChart (𝓘(𝕜, F₂).prod I₂) I₂ (fun y : h.fstSlice ↦ (ν y).2) h.sndSlice
+      (h.sndSliceChart x) := by
   let := h.isNormalCoordinate_fstSlice.chartedSpace
   have hs (y : h.fstSlice) (hy : y ∈ (h.sndSliceChart x).source) :
       (y : T) ∈ (h.chart x).source := by simpa using hy
@@ -304,9 +310,8 @@ on the first slice, charted by the first step, the second component of `ν` is a
 of the second slice, for the models `𝓘(𝕜, F₂).prod I₂` and `I₂`, as the charts
 `IsNormalCoordinate.sndSliceChart` witness. -/
 theorem isNormalCoordinate_sndSlice :
-    @IsNormalCoordinate 𝕜 _ _ _ _ _ _ (𝓘(𝕜, F₂).prod I₂) h.fstSlice _
-      h.isNormalCoordinate_fstSlice.chartedSpace _ _ _ _ _ I₂ F₂ _ _
-      (fun y ↦ (ν y).2) h.sndSlice := by
+    letI := h.isNormalCoordinate_fstSlice.chartedSpace
+    IsNormalCoordinate (𝓘(𝕜, F₂).prod I₂) I₂ (fun y : h.fstSlice ↦ (ν y).2) h.sndSlice := by
   let := h.isNormalCoordinate_fstSlice.chartedSpace
   exact isNormalCoordinate_iff.2 fun y hy ↦
     ⟨h.sndSliceChart ⟨y, hy⟩, by simpa using h.mem_chart_source ⟨y, hy⟩,
@@ -444,6 +449,17 @@ noncomputable def productChartSliceSource (x : C) : TopologicalSpace.Opens ((F�
     (h.isNormalSliceChart_chart x).productChart.open_source.inter
       ((h.isNormalSliceChart_sndSliceChart x).productChart.open_source.preimage (by fun_prop))⟩
 
+/-- The points of `IsNormalCoordinate.productChartSliceSource`: those of the source of the product
+chart of the chart of `ν` at `x` whose last two coordinates, carried to the second slice, lie in
+the source of the product chart of the chart read on the first slice. -/
+theorem coe_productChartSliceSource (x : C) :
+    letI := h.isNormalCoordinate_fstSlice.chartedSpace
+    (h.productChartSliceSource x : Set ((F₁ × F₂) × C)) =
+      (h.isNormalSliceChart_chart x).productChart.source ∩
+        (fun p ↦ (p.1.2, h.sndSliceHomeomorph.symm p.2)) ⁻¹'
+          (h.isNormalSliceChart_sndSliceChart x).productChart.source :=
+  (rfl)
+
 /-- A point `((u₁, u₂), c)` lies in `IsNormalCoordinate.productChartSliceSource` exactly when it
 lies in the source of the product chart of the chart `e` of `ν` at `x` and `((0, u₂), (e c).2)`
 lies in the target of `e`. -/
@@ -476,6 +492,16 @@ noncomputable def sndSliceProductChartSource (x : C) : TopologicalSpace.Opens (F
   ⟨(fun p ↦ (p.1, h.sndSliceHomeomorph.symm p.2)) ⁻¹'
       (h.isNormalSliceChart_sndSliceChart x).productChart.source,
     (h.isNormalSliceChart_sndSliceChart x).productChart.open_source.preimage (by fun_prop)⟩
+
+/-- The points of `IsNormalCoordinate.sndSliceProductChartSource`: the pairs `(u₂, c)` that, with
+`c` carried to the second slice, lie in the source of the product chart of the chart of `ν` at
+`x` read on the first slice. -/
+theorem coe_sndSliceProductChartSource (x : C) :
+    letI := h.isNormalCoordinate_fstSlice.chartedSpace
+    (h.sndSliceProductChartSource x : Set (F₂ × C)) =
+      (fun p ↦ (p.1, h.sndSliceHomeomorph.symm p.2)) ⁻¹'
+        (h.isNormalSliceChart_sndSliceChart x).productChart.source :=
+  (rfl)
 
 /-- A pair `(u₂, c)` lies in `IsNormalCoordinate.sndSliceProductChartSource` exactly when
 `(u₂, c)`, with `c` carried to the second slice, lies in the source of the product chart of the
