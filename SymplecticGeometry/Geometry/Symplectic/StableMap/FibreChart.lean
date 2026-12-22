@@ -84,6 +84,10 @@ surface with an isothermal chart for the structure read in it and gets complex l
 chain rule. Here the chart is a fibre chart from `B × ℂ` instead, the isothermal chart is taken
 for the field over a single point of the base, and only vertical vectors are considered.
 
+A map on the total space that agrees with the fibre coordinate `Prod.snd ∘ σ.symm` on the target
+of `σ` is continuous on the image of that target, since the inclusion of the smooth locus is an
+open embedding (`NodalCurveFamily.continuousOn_image_target_of_forall_eq_snd_symm`).
+
 Over base points `bs m` that tend to `b₀`, the fields read in `σ` have isothermal charts on one
 neighbourhood of a point `w₀`, converging in `C¹` to one for the field over `b₀`, with inverses
 that converge in `C¹` on one neighbourhood of the image of `w₀`
@@ -434,6 +438,16 @@ theorem injective_snd_mfderiv_symm (hσ : ∀ q ∈ σ.source, F.proj (F.incl (�
   exact σ.eq_zero_of_snd_mfderiv_symm_eq_zero hσ (by simp) hq
     (F.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp))
     ((mem_verticalSpace_iff F).1 u.property) hu
+
+variable (F) in
+/-- **A reading of the fibre coordinate is continuous on the target**: a map `R` on the total
+space that agrees with `y ↦ (σ.symm y).2` on the target of `σ` is continuous on the image of that
+target, since the inclusion of the smooth locus is an open embedding. -/
+theorem continuousOn_image_target_of_forall_eq_snd_symm {R : X → ℂ}
+    (hR : ∀ y ∈ σ.target, R (F.incl y) = (σ.symm y).2) :
+    ContinuousOn R (F.incl '' σ.target) :=
+  F.isOpenEmbedding_incl.isInducing.continuousOn_image_iff.2 <|
+    (continuous_snd.comp_continuousOn σ.symm.contMDiffOn.continuousOn).congr hR
 
 /-- **Isothermal charts of the fibre structures read in a chart, over converging base points.**
 Let `σ` be a partial diffeomorphism from `B × ℂ` to the smooth locus over the base, `(b₀, w₀)` a

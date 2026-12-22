@@ -182,7 +182,7 @@ when the charts of all the data have unfoldings everywhere:
   `SymplecticGeometry.StableMap.thickened.tendstoUniformlyOn_graphCoordInCharts`, the case of
   `thickened.tendstoUniformlyOn_graphCoord` for the reading in charts, which is continuous on the
   open set where the hypotheses hold
-  (`SymplecticGeometry.CurveChart.continuousOn_image_target_of_forall_eq_snd_symm`).
+  (`SymplecticGeometry.NodalCurveFamily.continuousOn_image_target_of_forall_eq_snd_symm`).
 
 ## References
 
@@ -417,15 +417,6 @@ theorem eventually_notMem_flagPointSet_and_normalizationLift_mem_target
       c.normalizationLift b (φ z') ∈ σ.target := by
   exact ((c.isOpen_compl_flagPointSet_inter_preimage_normalizationLift b σ.open_target).preimage
     φ.continuous).eventually_mem ⟨hz, hzσ⟩
-
-/-- **A reading of the fibre coordinate is continuous on the target**: a map `R` on the total
-space that agrees with `y ↦ (σ.symm y).2` on the target of `σ` is continuous on the image of that
-target, since the inclusion of the smooth locus is an open embedding. -/
-theorem continuousOn_image_target_of_forall_eq_snd_symm {R : c.X → ℂ}
-    (hR : ∀ y ∈ σ.target, R (c.family.incl y) = (σ.symm y).2) :
-    ContinuousOn R (c.family.incl '' σ.target) :=
-  c.family.isOpenEmbedding_incl.isInducing.continuousOn_image_iff.2 <|
-    (continuous_snd.comp_continuousOn σ.symm.contMDiffOn.continuousOn).congr hR
 
 variable (hσ : ∀ q ∈ σ.source, c.family.proj (c.family.incl (σ q)) = q.1)
 include hσ
@@ -1283,7 +1274,7 @@ theorem thickened.tendstoUniformlyOn_graphCoordInCharts [TopologicalSpace P] {α
   have hΦ : ContinuousOn (fun p : M × ((γ : A) → γ.val.chart.X) ↦
       ((fun γ ↦ R γ (p.2 γ)), extChartAt I y₀ p.1)) O :=
     (continuousOn_pi.2 fun γ ↦
-      (CurveChart.continuousOn_image_target_of_forall_eq_snd_symm (hR γ)).comp
+      (γ.val.chart.family.continuousOn_image_target_of_forall_eq_snd_symm (hR γ)).comp
         ((continuous_apply γ).comp continuous_snd).continuousOn fun p hp ↦ (hOR p hp).1 γ).prodMk
       ((continuousOn_extChartAt y₀).comp continuous_fst.continuousOn fun p hp ↦ (hOR p hp).2)
   have hG : thickened.graphCoordInCharts A α (σ α) R y₀ =
