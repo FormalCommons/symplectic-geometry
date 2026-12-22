@@ -5,15 +5,29 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.Normed.Field.Basic
+public import Mathlib.Topology.MetricSpace.ProperSpace
+public import TauCeti.Topology.Compactification.OnePoint.Division
 public import TauCeti.Topology.Compactification.OnePoint.ProjectiveLine
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Projectivization
+import TauCeti.LinearAlgebra.Projectivization.OnePoint
 
 /-!
-# Möbius transformations of the projective line over an infinite field
+# Möbius transformations and homogeneous coordinates on the projective line
 
 Over an infinite field `K`, some element of `PSL(2, K)` sends any given finite set of points of
 `OnePoint K` to points of `K` (`OnePoint.exists_psl_smul_ne_infty`): it is enough to send to `∞`
 a point outside the set, which the transitivity of the action of `PSL(2, K)` on `OnePoint K` (in
 Tau Ceti's `TauCeti.Topology.Compactification.OnePoint.ProjectiveLine`) allows.
+
+Over any field, `OnePoint.ofHomogeneous u` is the point of `OnePoint K` with homogeneous
+coordinates `u : Fin 2 → K`, the quotient `OnePoint.projDiv (u 0) (u 1)`, which is `∞` for
+`u = 0`. For `u ≠ 0` it is the point of the line spanned by `u` under Mathlib's
+`OnePoint.equivProjectivization` (`OnePoint.ofHomogeneous_eq_symm_mk`); two such points agree
+exactly when the determinant of the matrix with rows `u` and `w` vanishes
+(`OnePoint.ofHomogeneous_eq_ofHomogeneous_iff`, from Tau Ceti's `OnePoint.eq_iff_det_eq_zero`);
+and over a proper nontrivially normed field the map is continuous at every `u ≠ 0`
+(`OnePoint.continuousAt_ofHomogeneous`).
 -/
 
 public section
@@ -21,6 +35,8 @@ public section
 open scoped MatrixGroups
 
 namespace OnePoint
+
+section Infinite
 
 variable {K : Type*} [Field K] [DecidableEq K] [Infinite K]
 
@@ -31,6 +47,76 @@ theorem exists_psl_smul_ne_infty (S : Finset (OnePoint K)) :
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq PSL(2, K) e ∞
   refine ⟨g, fun z hz h ↦ he ?_⟩
   rwa [← smul_left_cancel_iff g |>.1 (h.trans hg.symm)]
+
+end Infinite
+
+section Homogeneous
+
+variable {K : Type*} [Field K]
+
+/-- The point of the projective line with homogeneous coordinates `u`: the quotient
+`u 0 / u 1` in `OnePoint K`, which is `∞` where `u 1 = 0`, also for `u = 0`. -/
+noncomputable def ofHomogeneous (u : Fin 2 → K) : OnePoint K :=
+  projDiv (u 0 : OnePoint K) (u 1 : OnePoint K)
+
+theorem ofHomogeneous_def (u : Fin 2 → K) :
+    ofHomogeneous u = projDiv (u 0 : OnePoint K) (u 1 : OnePoint K) :=
+  (rfl)
+
+/-- Rescaling the coordinates by a nonzero scalar does not change the point. -/
+theorem ofHomogeneous_smul_of_ne_zero {c : K} (hc : c ≠ 0) (u : Fin 2 → K) :
+    ofHomogeneous (c • u) = ofHomogeneous u := by
+  simp only [ofHomogeneous_def, Pi.smul_apply, smul_eq_mul]
+  by_cases h : u 1 = 0
+  · rw [h, mul_zero, coe_projDiv_coe_zero, coe_projDiv_coe_zero]
+  · rw [coe_projDiv_coe _ h, coe_projDiv_coe _ (mul_ne_zero hc h), mul_div_mul_left _ _ hc]
+
+section DecidableEq
+
+variable [DecidableEq K]
+
+/-- For `u ≠ 0`, `ofHomogeneous u` is the point of the line spanned by `u`. -/
+theorem ofHomogeneous_eq_symm_mk {u : Fin 2 → K} (hu : u ≠ 0) :
+    ofHomogeneous u = (equivProjectivization K).symm (Projectivization.mk K u hu) := by
+  rw [equivProjectivization_symm_apply_mk, ofHomogeneous_def]
+  by_cases h : u 1 = 0
+  · simp [h]
+  · simp [h, coe_projDiv_coe _ h, div_eq_inv_mul]
+
+theorem equivProjectivization_ofHomogeneous {u : Fin 2 → K} (hu : u ≠ 0) :
+    equivProjectivization K (ofHomogeneous u) = Projectivization.mk K u hu := by
+  rw [ofHomogeneous_eq_symm_mk hu, Equiv.apply_symm_apply]
+
+/-- The point of `g • u` is the image under `g` of the point of `u`. -/
+theorem ofHomogeneous_gl_smul (g : GL (Fin 2) K) {u : Fin 2 → K} (hu : u ≠ 0) :
+    ofHomogeneous (g • u) = g • ofHomogeneous u := by
+  rw [ofHomogeneous_eq_symm_mk ((smul_ne_zero_iff_ne g).2 hu), Equiv.symm_apply_eq,
+    equivProjectivization_smul, equivProjectivization_ofHomogeneous hu, Projectivization.smul_mk]
+
+end DecidableEq
+
+/-- Two nonzero vectors give the same point exactly when the determinant of the matrix with rows
+`u` and `w` vanishes. -/
+theorem ofHomogeneous_eq_ofHomogeneous_iff {u w : Fin 2 → K} (hu : u ≠ 0) (hw : w ≠ 0) :
+    ofHomogeneous u = ofHomogeneous w ↔ (Matrix.of ![u, w]).det = 0 := by
+  classical
+  exact eq_iff_det_eq_zero (equivProjectivization_ofHomogeneous hu)
+    (equivProjectivization_ofHomogeneous hw)
+
+end Homogeneous
+
+/-- The point with homogeneous coordinates `u` depends continuously on `u ≠ 0`. -/
+theorem continuousAt_ofHomogeneous {𝕜 : Type*} [NontriviallyNormedField 𝕜] [ProperSpace 𝕜]
+    {u : Fin 2 → 𝕜} (hu : u ≠ 0) : ContinuousAt ofHomogeneous u := by
+  classical
+  refine ContinuousOn.continuousAt ?_ (isOpen_ne.mem_nhds hu)
+  rw [continuousOn_iff_continuous_domRestrict]
+  have : Set.domRestrict {u : Fin 2 → 𝕜 | u ≠ 0} ofHomogeneous =
+      (equivProjectivization 𝕜).symm ∘ Projectivization.mk' 𝕜 := by
+    ext ⟨u, hu⟩
+    exact ofHomogeneous_eq_symm_mk hu
+  rw [this]
+  exact continuous_equivProjectivization_symm.comp Projectivization.continuous_mk'
 
 end OnePoint
 

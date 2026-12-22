@@ -346,7 +346,9 @@ theorem pullbackPushforwardUnit_app_comp_orientationKSheafPullbackIso_kRestrict
   rw [← TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp
       (TauCeti.orientationKSheaf (ModuleCat.of k k) X E) ((Opens.map (TopCat.ofHom j)).obj V)
       ((TauCeti.orientationKSheaf (ModuleCat.of k k) X E).obj.kRestrict _ L hL), Category.assoc,
-    TopCat.Sheaf.sheafEquivKSheafInversePullbackIso_hom_app_comp_map_app_kRestrict_assoc]
+    TopCat.Sheaf.sheafEquivKSheafInversePullbackIso_hom_app_comp_map_app_kRestrict_assoc,
+    TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
+    TopCat.KSheaf.eqToHom_pullback_obj_obj_obj_symm_comp]
   refine (whisker_eq _ (TauCeti.orientationKSheafPullbackIso_hom_hom_app_comp_localHomologyMap
     (M := X) (N := N) (ModuleCat.of k k) E (j := j) hj (Opposite.op L))).trans ?_
   -- both sides are `eqToHom`s between the same objects, up to `TopCat.KSheaf.pullback_obj_obj`
