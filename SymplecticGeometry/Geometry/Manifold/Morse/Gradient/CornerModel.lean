@@ -181,48 +181,72 @@ namespace BoxChainData
 
 variable {g} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf)
 
-/-- The data `D` with the entrance radius `ρ₀ j` of box `j` replaced by `ρ`, and every other
-field kept. It is reducible and exposed, as statements about it apply its
-fields to data whose types mention `D.B j`, which must be the types over `(D.updateρ₀ j ρ).B j`. -/
-@[expose, reducible] def updateρ₀ (j : ℕ) (ρ : ℝ) : BoxChainData g hf :=
-  { D with ρ₀ := Function.update D.ρ₀ j ρ }
+/-- The data `D` with the entrance radius `ρ₀ j`, the radius `r j` and the transition time `T j`
+of box `j` replaced by `ρ`, `r` and `T`, and every other field kept. It is reducible and exposed,
+as statements about it apply its fields to data whose types mention `D.B j`, which must be the
+types over `(D.updateBox j ρ r T).B j`. -/
+@[expose, reducible] def updateBox (j : ℕ) (ρ r T : ℝ) : BoxChainData g hf :=
+  { D with
+    ρ₀ := Function.update D.ρ₀ j ρ
+    r := Function.update D.r j r
+    T := Function.update D.T j T }
 
-theorem ρ₀_updateρ₀_self (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).ρ₀ j = ρ :=
+@[simp]
+theorem ρ₀_updateBox (j : ℕ) (ρ r T : ℝ) :
+    (D.updateBox j ρ r T).ρ₀ = Function.update D.ρ₀ j ρ :=
+  rfl
+
+@[simp]
+theorem r_updateBox (j : ℕ) (ρ r T : ℝ) : (D.updateBox j ρ r T).r = Function.update D.r j r :=
+  rfl
+
+@[simp]
+theorem T_updateBox (j : ℕ) (ρ r T : ℝ) : (D.updateBox j ρ r T).T = Function.update D.T j T :=
+  rfl
+
+theorem ρ₀_updateBox_self (j : ℕ) (ρ r T : ℝ) : (D.updateBox j ρ r T).ρ₀ j = ρ :=
   Function.update_self _ _ _
 
-theorem ρ₀_updateρ₀_of_ne {i j : ℕ} (hij : i ≠ j) (ρ : ℝ) : (D.updateρ₀ j ρ).ρ₀ i = D.ρ₀ i :=
+theorem ρ₀_updateBox_of_ne {i j : ℕ} (hij : i ≠ j) (ρ r T : ℝ) :
+    (D.updateBox j ρ r T).ρ₀ i = D.ρ₀ i :=
+  Function.update_of_ne hij _ _
+
+theorem r_updateBox_self (j : ℕ) (ρ r T : ℝ) : (D.updateBox j ρ r T).r j = r :=
+  Function.update_self _ _ _
+
+theorem r_updateBox_of_ne {i j : ℕ} (hij : i ≠ j) (ρ r T : ℝ) :
+    (D.updateBox j ρ r T).r i = D.r i :=
+  Function.update_of_ne hij _ _
+
+theorem T_updateBox_self (j : ℕ) (ρ r T : ℝ) : (D.updateBox j ρ r T).T j = T :=
+  Function.update_self _ _ _
+
+theorem T_updateBox_of_ne {i j : ℕ} (hij : i ≠ j) (ρ r T : ℝ) :
+    (D.updateBox j ρ r T).T i = D.T i :=
   Function.update_of_ne hij _ _
 
 @[simp]
-theorem c_updateρ₀ (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).c = D.c :=
+theorem c_updateBox (j : ℕ) (ρ r T : ℝ) : (D.updateBox j ρ r T).c = D.c :=
   rfl
 
 @[simp]
-theorem B_updateρ₀ (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).B = D.B :=
+theorem B_updateBox (j : ℕ) (ρ r T : ℝ) : (D.updateBox j ρ r T).B = D.B :=
   rfl
 
 @[simp]
-theorem Φ_updateρ₀ (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).Φ = D.Φ :=
+theorem Φ_updateBox (j : ℕ) (ρ r T : ℝ) : (D.updateBox j ρ r T).Φ = D.Φ :=
   rfl
 
 @[simp]
-theorem r_updateρ₀ (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).r = D.r :=
+theorem ρ₀'_updateBox (j : ℕ) (ρ r T : ℝ) : (D.updateBox j ρ r T).ρ₀' = D.ρ₀' :=
   rfl
 
 @[simp]
-theorem ρ₀'_updateρ₀ (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).ρ₀' = D.ρ₀' :=
+theorem γ_updateBox (j : ℕ) (ρ r T : ℝ) : (D.updateBox j ρ r T).γ = D.γ :=
   rfl
 
 @[simp]
-theorem γ_updateρ₀ (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).γ = D.γ :=
-  rfl
-
-@[simp]
-theorem η_updateρ₀ (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).η = D.η :=
-  rfl
-
-@[simp]
-theorem T_updateρ₀ (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).T = D.T :=
+theorem η_updateBox (j : ℕ) (ρ r T : ℝ) : (D.updateBox j ρ r T).η = D.η :=
   rfl
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
@@ -784,22 +808,30 @@ theorem boxPieces_of_nonpos {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable
       q = ((D.B j).read (γ' 0, 0), (D.B j).read (0, y))} :=
   ite_eq_right hτ.not_gt
 
-/-- Whether the maps `Φ i` read the flow does not depend on the entrance radii: it holds for
-`D.updateρ₀ j ρ` exactly when it holds for `D`. -/
-@[simp]
-theorem readsFlow_update_ρ₀ (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).ReadsFlow ↔ D.ReadsFlow :=
-  Iff.rfl
+variable {D} in
+/-- If the maps `Φ i` read the flow in their boxes, they still do after box `j` is updated to a
+radius `r ≤ D.r j`, whatever its entrance radius and transition time: the reading is asked only
+along orbits that stay in the smaller box. -/
+theorem ReadsFlow.updateBox (hΦ : D.ReadsFlow) {j : ℕ} {r : ℝ} (hr : r ≤ D.r j) (ρ T : ℝ) :
+    (D.updateBox j ρ r T).ReadsFlow := by
+  intro i t y ht hy
+  refine hΦ i t y ht fun u hu ↦ ?_
+  have hri : (D.updateBox j ρ r T).r i ≤ D.r i := by
+    rcases eq_or_ne i j with rfl | hij
+    · rwa [r_updateBox_self]
+    · rw [r_updateBox_of_ne _ hij]
+  exact prod_mono (closedBall_subset_closedBall hri) (closedBall_subset_closedBall hri) (hy u hu)
 
-/-- The pieces of box `k` with a parameter do not depend on the entrance radius `ρ₀ j` of another
-box `j ≠ k`. -/
-theorem boxPieces_update_ρ₀_of_ne {j k : ℕ} (hkj : k ≠ j) (ρ : ℝ)
+/-- The pieces of box `k` with a parameter do not depend on the entrance radius, the radius and
+the transition time of another box `j ≠ k`. -/
+theorem boxPieces_updateBox_of_ne {j k : ℕ} (hkj : k ≠ j) (ρ r T : ℝ)
     (γ' : (D.B k).unstable → (D.B k).stable) (X : Set ((D.B k).stable × (D.B k).unstable))
     (τ : ℝ) :
-    (D.updateρ₀ j ρ).boxPieces k γ' X τ = D.boxPieces k γ' X τ := by
+    (D.updateBox j ρ r T).boxPieces k γ' X τ = D.boxPieces k γ' X τ := by
   rcases lt_or_ge 0 τ with hτ | hτ
   · rw [boxPieces_of_pos _ hτ, D.boxPieces_of_pos hτ, segmentPieces_def, segmentPieces_def,
-      ρ₀_updateρ₀_of_ne _ hkj]
-  · rw [boxPieces_of_nonpos _ hτ, D.boxPieces_of_nonpos hτ]
+      ρ₀_updateBox_of_ne _ hkj, r_updateBox_of_ne _ hkj]
+  · rw [boxPieces_of_nonpos _ hτ, D.boxPieces_of_nonpos hτ, r_updateBox_of_ne _ hkj]
 
 /-- The pieces of a box with a parameter are monotone in the set of exits. -/
 theorem boxPieces_mono {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable}
@@ -838,17 +870,19 @@ parameter `τ j` (`BoxChainData.boxPieces`) along the entrance disc `Γ j x₀ �
 noncomputable abbrev paramChains (I : Set ℝ) (k : ℕ) : Set (Chains M k) :=
   D.pieceChains (fun j x₀ τ p s ↦ D.boxPieces j (Γ j x₀ τ p s) univ s) I k
 
-/-- The chains through the first `k` boxes do not depend on the entrance radius `ρ₀ j` of a box
-`j ≥ k`: changing it leaves `BoxChainData.paramChains` unchanged. -/
-theorem paramChains_update_ρ₀ {I : Set ℝ} {j : ℕ} (ρ : ℝ) :
+/-- The chains through the first `k` boxes do not depend on the entrance radius, the radius and
+the transition time of a box `j ≥ k`: updating them leaves `BoxChainData.paramChains`
+unchanged. -/
+theorem paramChains_updateBox {I : Set ℝ} {j : ℕ} (ρ r T : ℝ) :
     ∀ {k : ℕ}, k ≤ j →
-      (D.updateρ₀ j ρ).paramChains Γ I k = D.paramChains Γ I k
+      (D.updateBox j ρ r T).paramChains Γ I k = D.paramChains Γ I k
   | 0, _ => rfl
   | k + 1, hk => by
     ext x
     rw [mem_pieceChains_succ, mem_pieceChains_succ,
-      boxPieces_update_ρ₀_of_ne (D := D) (by omega : k ≠ j)]
-    exact and_congr (Set.ext_iff.1 (paramChains_update_ρ₀ ρ (k := k) (by omega)) _) Iff.rfl
+      boxPieces_updateBox_of_ne (D := D) (by omega : k ≠ j),
+      T_updateBox_of_ne _ (by omega : k ≠ j)]
+    exact and_congr (Set.ext_iff.1 (paramChains_updateBox ρ r T (k := k) (by omega)) _) Iff.rfl
 
 /-- The chains through the first `k` boxes do not depend on the entrance discs `Γ i` of a box
 `i ≥ k`: replacing them leaves `BoxChainData.paramChains` unchanged. -/
