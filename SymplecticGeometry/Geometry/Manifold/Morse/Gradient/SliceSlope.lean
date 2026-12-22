@@ -10,6 +10,7 @@ public import SymplecticGeometry.Analysis.Normed.Operator.ConeGraph
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Analysis.Normed.Module.BoundedComplement
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerStep
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Derivative
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
 import SymplecticGeometry.LinearAlgebra.Prod
@@ -33,6 +34,11 @@ depend on `T`, for all `T` after some `T₀`: the theorem
 `SymplecticGeometry.exists_forall_ge_exists_isCompl_nnnorm_le_comp_negGradientFlow`. When one
 glues through several boxes, this gives a slope bound for box `c'` that serves every transition
 time, so that the radius of box `c'` can be chosen after it.
+`SymplecticGeometry.exists_forall_ge_lipschitzOnWith_read_image_exits_comp_negGradientFlow` puts
+this bound into the theorem of `CornerStep.lean`: one slope `L'` for the entrance discs of box
+`c'` that serves every transition time `T ≥ T₁`, while the entrance point read in `B'` tends to
+`0`. The `σ` that the theorem of `CornerStep.lean` returns for the complement `C` is the one of
+norm at most `K`, since a linear map with values in `C` and graph in `V_T` is unique.
 
 The proof follows the orbit into box `c'`. After some time `T₀` the orbit reads in the open box
 of a radius `δ` on the stable axis of `B'`
@@ -62,6 +68,8 @@ This is the step of the λ-lemma that follows tangent spaces along an orbit
   independently of `T`.
 * `SymplecticGeometry.exists_forall_ge_exists_isCompl_nnnorm_le_comp_negGradientFlow`: the bound
   `K` and the time `T₀`.
+* `SymplecticGeometry.exists_forall_ge_lipschitzOnWith_read_image_exits_comp_negGradientFlow`:
+  the entrance discs of `CornerStep.lean` at one slope `L'`, chosen before the transition time.
 
 ## References
 
@@ -290,6 +298,144 @@ theorem exists_forall_ge_exists_isCompl_nnnorm_le_comp_negGradientFlow
   simp only [K, NNReal.coe_mul, NNReal.coe_add, Real.coe_sqrt, NNReal.coe_one]
   rw [← coe_nnNorm σ']
   exact mul_le_mul_of_nonneg_left (by exact_mod_cast hσ'n) (by positivity)
+
+/-- **The entrance discs at the next box, with one slope for all late transition times.** Take
+the hypotheses of `exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` that do not
+involve the transition time: the charts, the radii `ρ`, `ρ'` with `0 < ρ'`, the exit graphs `h`
+of box `c`, and the point `z` of the unstable factor of `B`. Let `c'` be nondegenerate of Morse
+index neither `0` nor `finrank ℝ E`, and let the orbit `t ↦ φ t x` of `x = B.q.symm z₁`,
+`z₁ = B.unstableEquivKer z`, tend to `c'`.
+
+Then there are a slope `L'` and a time `T₁` such that `B'.q (φ T x)` tends to `0` as `T → ∞`, and
+for every `T ≥ T₁` the point `φ T x` lies in the source of `B'.q`, is read there in `range B'.P`
+with norm less than `ρ'`, and, for every `z'`, `Ψ` and `V` given by `T` as in that theorem, some
+complement `C` of the slice space of `V` gives the conclusion of that theorem at slope `L'`:
+discs `Γ'` that are `L'`-Lipschitz, with the maps `ν` and all the other properties listed there.
+So `L'` is chosen before `T`, and hence before the radius of box `c'`, which only has to exceed
+`‖B'.q (φ T x)‖`. -/
+theorem exists_forall_ge_lipschitzOnWith_read_image_exits_comp_negGradientFlow
+    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (hMS : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c c' : M}
+    (hc : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f c = 0) (hc' : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f c' = 0)
+    (hnd' : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c')
+    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c')
+    (hind' : manifoldMorseIndex 𝓘(ℝ, E) f c' < Module.finrank ℝ E)
+    (B : NegGradientBoxChart g hf c) (B' : NegGradientBoxChart g hf c') {ρ ρ' : ℝ}
+    (hρ' : 0 < ρ')
+    (hρq : closedBall (0 : E) ρ ⊆ B.q.target)
+    (hU : ∀ w ∈ closedBall (0 : E) ρ,
+      (B.q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) c ↔ B.P w = 0))
+    (hρq' : closedBall (0 : E) ρ' ⊆ B'.q.target)
+    (hS' : ∀ w ∈ closedBall (0 : E) ρ',
+      (B'.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c' ↔ w ∈ range B'.P))
+    {δ ρ₀ T₀ : ℝ} {X : Type*} [TopologicalSpace X] {Q : Set X} {γ : X → B.unstable → B.stable}
+    {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable} {h : X → ℝ → B.unstable → B.stable}
+    (hsmall : EventuallyFlatOn (𝓝[≥] 0) Q (fun τ p ↦ h p τ) (closedBall 0 δ))
+    (hjoint : ContinuousOn (fun x : (ℝ × X) × B.unstable ↦ h x.1.2 x.1.1 x.2)
+      ((Icc 0 (Real.exp (-T₀)) ×ˢ Q) ×ˢ closedBall 0 δ))
+    (hexit : ∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T₀)), ∀ v ∈ closedBall (0 : B.unstable) δ,
+      ∃ w ∈ closedBall (0 : B.unstable) ρ₀,
+        (∀ u ∈ Icc 0 (-Real.log τ),
+          Φ u (γ p w, w) ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ ∧
+          negGradientFlow g hf u (B.read (γ p w, w)) ∈ B.q.source ∧
+          negGradientFlow g hf u (B.read (γ p w, w)) = B.read (Φ u (γ p w, w))) ∧
+        negGradientFlow g hf (-Real.log τ) (B.read (γ p w, w)) = B.read (h p τ v, v))
+    {z : B.unstable} (hzδ : ‖z‖ < δ) (hzρ : ‖(B.unstableEquivKer z : E)‖ < ρ)
+    (hz : Tendsto (fun t ↦ negGradientFlow g hf t (B.q.symm (B.unstableEquivKer z))) atTop
+      (𝓝 c')) :
+    ∃ L' : ℝ≥0, ∃ T₁ : ℝ,
+    Tendsto (fun T ↦ B'.q (negGradientFlow g hf T (B.q.symm (B.unstableEquivKer z)))) atTop
+      (𝓝 0) ∧
+    ∀ T ≥ T₁,
+    negGradientFlow g hf T (B.q.symm (B.unstableEquivKer z)) ∈ B'.q.source ∧
+    ‖B'.q (negGradientFlow g hf T (B.q.symm (B.unstableEquivKer z)))‖ < ρ' ∧
+    B'.q (negGradientFlow g hf T (B.q.symm (B.unstableEquivKer z))) ∈ range B'.P ∧
+    ∀ {z' : E}, ‖z'‖ < ρ' → ∀ hPz' : z' ∈ range B'.P,
+    negGradientFlow g hf T (B.q.symm (B.unstableEquivKer z)) = B'.q.symm z' →
+    ∀ {Ψ : LinearMap.range (B.P : E →ₗ[ℝ] E) × LinearMap.ker (B.P : E →ₗ[ℝ] E) →
+      LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E)},
+    (∀ x, Ψ x = (Submodule.prodEquivOfIsCompl _ _
+      (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm
+        ((B'.q ∘ negGradientFlow g hf T ∘ B.q.symm)
+          (Submodule.prodEquivOfIsCompl _ _
+            (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P) x))) →
+    ∀ {V : Submodule ℝ (LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E))},
+    V = ((LinearMap.ker (B.P : E →ₗ[ℝ] E)).map
+        (fderiv ℝ (B'.q ∘ negGradientFlow g hf T ∘ B.q.symm) (B.unstableEquivKer z) :
+          E →ₗ[ℝ] E)).map
+        ((Submodule.prodEquivOfIsCompl _ _
+          (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm :
+          E →ₗ[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E)) →
+    ∃ C : Submodule ℝ (LinearMap.range (B'.P : E →ₗ[ℝ] E)),
+    ∃ hC : IsCompl (V.comap (LinearMap.inl ℝ _ _)) C,
+    ∃ τ₀ > (0 : ℝ), ∃ ρ₁ > (0 : ℝ), ∃ δ₁ > (0 : ℝ), ∃ δ₂ > (0 : ℝ),
+      ∃ Γ' : ℝ → X → V.comap (LinearMap.inl ℝ _ _) → B'.unstable → B'.stable,
+      ∃ ν : ℝ → X → V.comap (LinearMap.inl ℝ _ _) → B'.unstable → B.unstable,
+      (∀ τ ∈ Icc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
+        LipschitzOnWith L' (Γ' τ p s) (closedBall 0 δ₂)) ∧
+      ContinuousOn (fun x : (ℝ × X) × V.comap (LinearMap.inl ℝ _ _) × B'.unstable ↦
+          Γ' x.1.1 x.1.2 x.2.1 x.2.2)
+        ((Icc 0 τ₀ ×ˢ Q) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂) ∧
+      (∀ τ ∈ Icc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
+        ∀ v ∈ closedBall (0 : B'.unstable) δ₂,
+        B'.stableEquivRange (Γ' τ p s v) - ⟨z', hPz'⟩ - s ∈ C ∧
+          Submodule.projectionOnto _ C hC (B'.stableEquivRange (Γ' τ p s v) - ⟨z', hPz'⟩) = s) ∧
+      (∀ τ ∈ Ioc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
+        ∀ v ∈ closedBall (0 : B'.unstable) δ₂,
+        ∃ w₀ ∈ closedBall (0 : B.unstable) ρ₀,
+          (∀ u ∈ Icc 0 (-Real.log τ),
+            ∃ y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
+              negGradientFlow g hf u (B.read (γ p w₀, w₀)) = B.read y) ∧
+          negGradientFlow g hf (-Real.log τ) (B.read (γ p w₀, w₀)) =
+            B.read (h p τ (ν τ p s v), ν τ p s v)) ∧
+      (∀ p ∈ Q, ∀ p' ∈ Q, Γ' 0 p = Γ' 0 p') ∧
+      (∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
+        ∀ v ∈ closedBall (0 : B'.unstable) δ₂,
+        B'.read (Γ' 0 p s v, v) ∈ Flow.unstableSet (negGradientFlow g hf) c ∧
+          (v = 0 → B'.read (Γ' 0 p s v, v) ∈ Flow.stableSet (negGradientFlow g hf) c')) ∧
+      (∀ p ∈ Q, ∃ G : closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁ ≃ₜ
+          {y : B'.stable |
+            (B'.stableEquivRange y, 0) ∈
+                Ψ '' ((fun u ↦ (0, u)) '' closedBall (B.unstableEquivKer z) ρ₁) ∧
+              ‖Submodule.projectionOnto _ C hC (B'.stableEquivRange y - ⟨z', hPz'⟩)‖ ≤ δ₁},
+        ∀ s, (G s : B'.stable) = Γ' 0 p s 0) ∧
+      (∀ p ∈ Q, Γ' 0 p 0 0 = B'.stableEquivRange.symm ⟨z', hPz'⟩) ∧
+      ContinuousOn (fun x : (ℝ × X) × V.comap (LinearMap.inl ℝ _ _) × B'.unstable ↦
+          ν x.1.1 x.1.2 x.2.1 x.2.2)
+        ((Icc 0 τ₀ ×ˢ Q) ×ˢ closedBall 0 δ₁ ×ˢ closedBall 0 δ₂) ∧
+      (∀ τ ∈ Icc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁,
+        ∀ v ∈ closedBall (0 : B'.unstable) δ₂,
+        ν τ p s v ∈ closedBall (0 : B.unstable) δ ∧
+          negGradientFlow g hf T (B.read (h p τ (ν τ p s v), ν τ p s v)) =
+            B'.read (Γ' τ p s v, v)) ∧
+      (∀ δ₁'' > (0 : ℝ), ∀ ρ'' > (0 : ℝ), ∃ τ₃ ∈ Ioc 0 τ₀, ∃ ε > (0 : ℝ),
+        ∀ τ ∈ Icc 0 τ₃, ∀ p ∈ Q, ∀ v ∈ closedBall z ε,
+        ∃ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) (min δ₁ δ₁''),
+          ∃ u ∈ closedBall (0 : B'.unstable) (min δ₂ ρ''), ν τ p s u = v) := by
+  obtain ⟨K, T₀, hK⟩ := exists_forall_ge_exists_isCompl_nnnorm_le_comp_negGradientFlow g hMS hf
+    hc hc' hnd' hind hind' B B' hρ' hρq hU hρq' hS' hzρ hz
+  set eS := (B'.stableEquivRange.symm : LinearMap.range (B'.P : E →ₗ[ℝ] E) →L[ℝ] B'.stable)
+  set eU := (B'.unstableEquivKer : B'.unstable →L[ℝ] LinearMap.ker (B'.P : E →ₗ[ℝ] E))
+  refine ⟨‖eS‖₊ * K * ‖eU‖₊ + 1, T₀, ?_, fun T hT₀ ↦ ?_⟩
+  · -- The orbit tends to `c'`, which `B'.q` reads as `0`.
+    rw [← B'.apply_self]
+    exact ((B'.q.continuousAt B'.mem_source).tendsto).comp hz
+  obtain ⟨hsrc, hlt, hmem, C, hC, σ', hσ', hσK⟩ := hK T hT₀
+  refine ⟨hsrc, hlt, hmem, fun {z'} hz' hPz' hT Ψ hΨ V hV ↦ ?_⟩
+  subst hV
+  obtain ⟨σ, hσ, H⟩ :=
+    exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow g hMS hf hc hc' B B' hρq hU hρq'
+      hS' hsmall hjoint hexit hzδ hzρ hz' hPz' hT hΨ rfl hC
+  -- Both `σ` and `σ'` have values in `C` and graph in `V_T`, so they agree, as `C` meets the slice
+  -- space only in `0`.
+  have hσσ : σ = σ' := by
+    refine ContinuousLinearMap.ext fun w ↦ sub_eq_zero.1 ?_
+    refine Submodule.disjoint_def.1 hC.disjoint _ ?_ (sub_mem (hσ w).1 (hσ' w).1)
+    simpa using sub_mem (hσ w).2 (hσ' w).2
+  refine ⟨C, hC, H _ ?_⟩
+  rw [hσσ]
+  calc ‖eS‖₊ * ‖σ'‖₊ * ‖eU‖₊ ≤ ‖eS‖₊ * K * ‖eU‖₊ := by gcongr
+    _ < ‖eS‖₊ * K * ‖eU‖₊ + 1 := lt_add_one _
 
 end SymplecticGeometry
 
