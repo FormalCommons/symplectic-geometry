@@ -243,16 +243,6 @@ theorem productChartInterior_preimage_singleton {x : C} (hx : (x : T) ∈ e.sour
   he.isOpenEmbedding_productChartInterior.injective
     ((mem_singleton_iff.1 hq).trans (he.productChartInterior_mk_zero hx hxT).symm)
 
-/-- On a neighbourhood `U ⊆ W` of `(0, x)` in the source `W` of the product chart, the only point
-that the product chart sends to `x` is `(0, x)`. -/
-theorem productChartInterior_comp_inclusion_preimage_singleton {x : C}
-    (hx : (x : T) ∈ e.source) (hxT : (x : T) ∈ I.interior T) {U : Set (F × C)}
-    (hxU : ((0 : F), x) ∈ U) (hUs : U ⊆ he.productChart.source) :
-    (he.productChartInterior.comp (ContinuousMap.inclusion hUs)) ⁻¹' {⟨x, hxT⟩} ⊆
-      {⟨((0 : F), x), hxU⟩} := fun _ hq ↦
-  Subtype.ext (congrArg Subtype.val
-    (mem_singleton_iff.1 (he.productChartInterior_preimage_singleton hx hxT hq)) :)
-
 /-- **The product chart read through `id × j` sends only the base point to `x`.** Let `j : X → C`
 send no point other than `x₀` to `x`, let `U ⊆ F × X` contain `(0, x₀)` and be mapped into the
 source of the product chart by `id × j`, and let `g : U → T°` be the product chart after

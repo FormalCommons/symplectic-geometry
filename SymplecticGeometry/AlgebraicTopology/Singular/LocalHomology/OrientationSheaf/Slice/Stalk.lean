@@ -290,7 +290,8 @@ theorem localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_
       localHomologyMap (M := U) (N := I.interior T) (S := {⟨((0 : F), x), hxU⟩})
         (T := {⟨x, hxT⟩}) (ModuleCat.of k k)
         (he.productChartInterior.comp (ContinuousMap.inclusion hUs))
-        (he.productChartInterior_comp_inclusion_preimage_singleton hx hxT hxU hUs)
+        (he.preimage_singleton_subset_of_coe_eq_productChart hx hxT id (fun _ h ↦ h) hxU
+          (fun _ hp ↦ hUs hp) _ (fun _ ↦ he.coe_productChartInterior_apply _))
         (finrank ℝ E) := by
   have : Nonempty C := ⟨x⟩
   -- excision onto `U` is the inclusion `U ⊆ W` followed by excision onto `W`
