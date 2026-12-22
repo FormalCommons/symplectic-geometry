@@ -222,18 +222,8 @@ theorem localHomologyLinearCrossProd_comp_localHomologyRestriction {S S' : Set X
         localHomologyRestriction (ModuleCat.of k k) (Set.prod_mono hS hT) (p + q) =
       (localHomologyRestriction (ModuleCat.of k k) hS p ⊗ₘ
           localHomologyRestriction (ModuleCat.of k k) hT q) ≫
-        localHomologyLinearCrossProd k S' T' p q := by
-  -- Restrictions are the maps of local homology induced by identities.
-  have h := localHomologyMap_tensorHom_localHomologyMap_localHomologyLinearCrossProd k
-    (ContinuousMap.id X) (ContinuousMap.id Y) hS hT p q
-  rw [localHomologyMap_id (ModuleCat.of k k) hS p, localHomologyMap_id (ModuleCat.of k k) hT q]
-    at h
-  refine Eq.trans ?_ h.symm
-  congr 1
-  exact ((localHomologyMap_congr (ModuleCat.of k k) (ContinuousMap.ext fun _ ↦ rfl :
-    (ContinuousMap.id X).prodMap (ContinuousMap.id Y) = ContinuousMap.id (X × Y))
-      (Set.preimage_prodMap_prod_subset hS hT) (p + q)).trans
-      (localHomologyMap_id (ModuleCat.of k k) _ _)).symm
+        localHomologyLinearCrossProd k S' T' p q :=
+  localHomologyMulCross_comp_localHomologyRestriction _ hS hT p q _ rfl
 
 /-- **The cross product of local homology with coefficients in a commutative ring `k`**,
 `Hₚ(X, X ∖ {x}; k) ⊗ H_q(Y, Y ∖ {y}; k) ⟶ H_(p+q)(X × Y, X × Y ∖ {(x, y)}; k)`: the cross product
@@ -255,16 +245,6 @@ theorem localHomologyLinearCross_def (x : X) (y : Y) (p q : ℕ) :
         localHomologyRestriction (ModuleCat.of k k) Set.singleton_prod_singleton.ge (p + q) :=
   (rfl)
 
-/-- At two points, the cross product of local homology along the sets `{x}` and `{y}` is the cross
-product of local homology at `x` and `y`, followed by the restriction from `(x, y)` to
-`{x} × {y}`. -/
-theorem localHomologyLinearCross_comp_localHomologyRestriction (x : X) (y : Y) (p q : ℕ) :
-    localHomologyLinearCross k x y p q ≫
-        localHomologyRestriction (ModuleCat.of k k) Set.singleton_prod_singleton.subset (p + q) =
-      localHomologyLinearCrossProd k {x} {y} p q := by
-  rw [localHomologyLinearCross_def, Category.assoc, localHomologyRestriction_comp,
-    localHomologyRestriction_refl, Category.comp_id]
-
 /-- The cross product of local homology at points with coefficients in `k` is the cross product
 of local homology at points with the coefficients multiplied by the left unitor `k ⊗ k ≅ k`. -/
 theorem localHomologyLinearCross_eq_localHomologyMulCrossAt (x : X) (y : Y) (p q : ℕ) :
@@ -274,6 +254,17 @@ theorem localHomologyLinearCross_eq_localHomologyMulCrossAt (x : X) (y : Y) (p q
   -- The coefficients of `localHomologyRestriction` are written `ModuleCat.of k k`, those of the
   -- cross product `𝟙_ (ModuleCat k)`: the same module, so `exact` closes it where `rw` does not.
   exact (localHomologyMulCrossAt_def _ x y p q _ rfl).symm
+
+/-- At two points, the cross product of local homology along the sets `{x}` and `{y}` is the cross
+product of local homology at `x` and `y`, followed by the restriction from `(x, y)` to
+`{x} × {y}`. -/
+theorem localHomologyLinearCross_comp_localHomologyRestriction (x : X) (y : Y) (p q : ℕ) :
+    localHomologyLinearCross k x y p q ≫
+        localHomologyRestriction (ModuleCat.of k k) Set.singleton_prod_singleton.subset (p + q) =
+      localHomologyLinearCrossProd k {x} {y} p q := by
+  rw [localHomologyLinearCross_eq_localHomologyMulCrossAt, localHomologyLinearCrossProd_def]
+  -- As above, the coefficients are written `ModuleCat.of k k` and `𝟙_ (ModuleCat k)`.
+  exact localHomologyMulCrossAt_comp_localHomologyRestriction _ x y p q _ rfl
 
 /-- The cross product of local homology at points is the cross product of the pairs
 `(X, X ∖ {x})` and `(Y, Y ∖ {y})`, followed by the multiplication `k ⊗ k → k` of the coefficients

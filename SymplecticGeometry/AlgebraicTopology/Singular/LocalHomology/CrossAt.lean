@@ -146,6 +146,26 @@ theorem localHomologyMap_tensorHom_localHomologyMap_localHomologyMulCross (f : C
   exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _
     (TopCat.tensorObjIsoProd_hom_comp_ofHom_prodMap f g).symm
 
+/-- **The cross product of local homology along sets commutes with restriction**: for `S' ⊆ S`
+and `T' ⊆ T`, the cross product along `S` and `T` followed by the restriction from `S × T` to
+`S' × T'` is the restrictions from `S` to `S'` and from `T` to `T'` followed by the cross product
+along `S'` and `T'`. -/
+@[reassoc]
+theorem localHomologyMulCross_comp_localHomologyRestriction {S S' : Set X} {T T' : Set Y}
+    (hS : S' ⊆ S) (hT : T' ⊆ T) (p q n : ℕ) (h : p + q = n) :
+    localHomologyMulCross μ S T p q n h ≫ localHomologyRestriction R (Set.prod_mono hS hT) n =
+      (localHomologyRestriction R hS p ⊗ₘ localHomologyRestriction R hT q) ≫
+        localHomologyMulCross μ S' T' p q n h := by
+  -- Restrictions are the maps of local homology induced by identities.
+  have h' := localHomologyMap_tensorHom_localHomologyMap_localHomologyMulCross μ
+    (ContinuousMap.id X) (ContinuousMap.id Y) hS hT p q n h
+  rw [localHomologyMap_id R hS p, localHomologyMap_id R hT q] at h'
+  refine Eq.trans ?_ h'.symm
+  congr 1
+  exact ((localHomologyMap_congr R (ContinuousMap.ext fun _ ↦ rfl :
+    (ContinuousMap.id X).prodMap (ContinuousMap.id Y) = ContinuousMap.id (X × Y))
+      (Set.preimage_prodMap_prod_subset hS hT) n).trans (localHomologyMap_id R _ n)).symm
+
 /-- **The cross product of local homology at points, followed by a multiplication `μ` of the
 coefficients**, `Hₚ(X, X ∖ {x}; R) ⊗ H_q(Y, Y ∖ {y}; R) ⟶ Hₙ(X × Y, X × Y ∖ {(x, y)}; R)` for
 `p + q = n`: the cross product of local homology along the sets `{x}` and `{y}`
