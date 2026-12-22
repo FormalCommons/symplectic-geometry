@@ -85,6 +85,10 @@ isomorphisms together.
   `Opens.inclusion'`. The first two are the declarations for `⟨s, hs⟩`, as their `_def` lemmas
   say; the third, like the one for opens, is `sheafRestrictPushforwardIso` of `V` at the
   pushforward along `s → V`, as its `_def` lemma says.
+  On an open `W` of `X`, the morphism that `IsOpen.sheafRestrictPushforwardAdjunction` attaches to
+  `α : F|_s ⟶ G` is a restriction map of `F` followed by a component of `α`
+  (`IsOpen.sheafRestrictPushforwardAdjunction_homEquiv_apply_hom_app`), written with
+  `TopologicalSpace.Opens.sheafRestrict_obj_obj_obj'` so that the composite type-checks.
 * `TopologicalSpace.Opens.pullbackCompSheafRestrictIso`: for a continuous map `f : X ⟶ Y`, the
   sheaf pullback along `f` followed by restriction to `U` is the pullback along any map equal to
   `U → X → Y`, by uniqueness of left adjoints, with its action on images of sections under the
@@ -353,6 +357,21 @@ lemma pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app (G : X.She
 
 end RestrictPreimage
 
+section SheafRestrict
+
+variable {X : TopCat.{u}} (U : Opens X) {A : Type v} [Category.{w} A]
+
+/-- The sections of the restriction of a sheaf `F` to `U` over an open `V` of `U` are the sections
+of `F` over the image of `V` in `X`. Unlike Mathlib's `Opens.sheafRestrict_obj_obj_obj`, the image
+is taken along `Opens.isOpenEmbedding_ofHom_val`, so that this equation type-checks without
+unfolding `Opens.sheafRestrict` and can serve as the proof of an `eqToHom`. -/
+lemma sheafRestrict_obj_obj_obj' (F : Sheaf (Opens.grothendieckTopology X) A) (V : Opens U) :
+    (U.sheafRestrict.obj F).obj.obj (op V) =
+      F.obj.obj (op (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)) :=
+  (rfl)
+
+end SheafRestrict
+
 section ConstantSheaf
 
 variable {X : TopCat.{u}} (U : Opens X) (A : Type v) [Category.{w} A]
@@ -372,8 +391,7 @@ restriction map of `F` from `W` to `W ∩ U`, the image of the preimage of `W` i
 lemma sheafRestrictPushforwardAdjunction_unit_app_hom_app
     (F : Sheaf (Opens.grothendieckTopology X) A) (W : Opens X) :
     ((U.sheafRestrictPushforwardAdjunction A).unit.app F).hom.app (op W) =
-      F.obj.map (homOfLE (Set.image_preimage_subset _ _) :
-        U.isOpenEmbedding.isOpenMap.functor.obj ((Opens.map U.inclusion').obj W) ⟶ W).op := by
+      F.obj.map (homOfLE (U.isOpenEmbedding.isOpenMap.functor_obj_map_obj_le W)).op := by
   exact Adjunction.sheafPushforwardContinuous_unit_app_hom_app
     U.isOpenEmbedding_ofHom_val.isOpenMap.adjunction _ _ F (op W)
 
@@ -1053,14 +1071,21 @@ lemma sheafRestrictPushforwardAdjunction_def :
     hs.sheafRestrictPushforwardAdjunction A = Opens.sheafRestrictPushforwardAdjunction ⟨s, hs⟩ A :=
   (rfl)
 
+/-- For an open subset `s` of `X` and an open `W` of `X`, the image in `X` of the preimage of `W`
+in `s` lies in `W`. This is `IsOpenMap.functor_obj_map_obj_le`, with the image taken along
+`Opens.isOpenEmbedding_ofHom_val` and the preimage along `ContinuousMap.subtypeVal s`, the two forms
+of the inclusion of `s` in which `IsOpen.sheafRestrictPushforwardAdjunction` is stated. -/
+lemma functor_obj_map_obj_subtypeVal_le (W : Opens X) :
+    (Opens.isOpenEmbedding_ofHom_val ⟨s, hs⟩).isOpenMap.functor.obj
+      ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj W) ≤ W :=
+  (Opens.isOpenEmbedding_ofHom_val ⟨s, hs⟩).isOpenMap.functor_obj_map_obj_le W
+
 /-- On an open `W` of `X`, the unit of `IsOpen.sheafRestrictPushforwardAdjunction` at a sheaf `F`
 is the restriction map of `F` from `W` to `W ∩ s`, the image of the preimage of `W` in `s`. -/
 @[simp]
 lemma sheafRestrictPushforwardAdjunction_unit_app_hom_app (F : X.Sheaf A) (W : Opens X) :
     ((hs.sheafRestrictPushforwardAdjunction A).unit.app F).hom.app (op W) =
-      F.obj.map (homOfLE (Set.image_preimage_subset _ _) :
-        hs.isOpenEmbedding_subtypeVal.isOpenMap.functor.obj
-          ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj W) ⟶ W).op :=
+      F.obj.map (homOfLE (hs.functor_obj_map_obj_subtypeVal_le W)).op :=
   Opens.sheafRestrictPushforwardAdjunction_unit_app_hom_app ⟨s, hs⟩ F W
 
 /-- At a sheaf `G` on `s`, the counit of `IsOpen.sheafRestrictPushforwardAdjunction` is the
@@ -1070,6 +1095,24 @@ lemma sheafRestrictPushforwardAdjunction_counit_app (G : (TopCat.of s).Sheaf A) 
     (hs.sheafRestrictPushforwardAdjunction A).counit.app G =
       (hs.sheafRestrictPushforwardIso G).hom :=
   Opens.sheafRestrictPushforwardAdjunction_counit_app ⟨s, hs⟩ G
+
+/-- On an open `W` of `X`, the morphism `F ⟶ ι_* G` that `IsOpen.sheafRestrictPushforwardAdjunction`
+attaches to `α : F|_s ⟶ G` is the restriction map of `F` from `W` to the image of the preimage
+`ι⁻¹(W)`, followed by the component of `α` on `ι⁻¹(W)`. The sections of `F|_s` over `ι⁻¹(W)` are
+those of `F` over that image by `Opens.sheafRestrict_obj_obj_obj'`, which gives the `eqToHom`.
+Stated for `homEquiv`, the composite type-checks without unfolding the pushforward. -/
+lemma sheafRestrictPushforwardAdjunction_homEquiv_apply_hom_app (F : X.Sheaf A)
+    (G : (TopCat.of s).Sheaf A) (α : (⟨s, hs⟩ : Opens X).sheafRestrict.obj F ⟶ G) (W : Opens X) :
+    ((hs.sheafRestrictPushforwardAdjunction A).homEquiv F G α).hom.app (op W) =
+      F.obj.map (homOfLE (hs.functor_obj_map_obj_subtypeVal_le W)).op ≫
+        eqToHom (Opens.sheafRestrict_obj_obj_obj' ⟨s, hs⟩ F _).symm ≫
+        α.hom.app (op ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj W)) := by
+  rw [Adjunction.homEquiv_unit, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    sheafRestrictPushforwardAdjunction_unit_app_hom_app, TopCat.Sheaf.pushforward_map,
+    TopCat.Presheaf.pushforward_map_app']
+  -- the two sides differ by the `eqToHom` of `Opens.sheafRestrict_obj_obj_obj'`, an identity by
+  -- definition; `rw [eqToHom_refl]` does not match it, since its two sides agree only by unfolding
+  exact congrArg (_ ≫ ·) (Category.id_comp _).symm
 
 /-- The counit of `IsOpen.sheafRestrictPushforwardAdjunction` is an isomorphism, so the
 pushforward of sheaves along `ContinuousMap.subtypeVal s` is fully faithful. -/
