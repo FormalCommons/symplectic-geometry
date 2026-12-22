@@ -1023,8 +1023,12 @@ differentiated in the base.
    Gromov–Schwarz lemma, bootstrapping and Arzelà–Ascoli, along his
    gluing construction. The library proves it instead through
    trivializations of the charts, as the theorem
-   `thickened.continuousAt_mfderiv_chartRead`, for `Jfam` with
-   `TamesSmoothFamily ω IP Jfam`; no hypothesis is added. Its statement
+   `thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk`,
+   for `Jfam` the frozen family `K.freezeSmooth` of a smooth family `K`
+   (`hJ`, a consequence of `TamesSmoothFamily ω IP Jfam`), with the
+   parameter space `P` a normed space, the charts of all the data of `A`
+   having unfoldings (`hA`), `I.Boundaryless`, and `M` and the total
+   spaces of the charts pseudo-metrizable. Its statement
    uses:
    - `NodalCurveFamily.exists_fibreChart (y₀ : Y)`, in the new file
      `StableMap/FibreChart.lean` (imports `DomainCurve.lean`): open sets
@@ -1054,16 +1058,18 @@ differentiated in the base.
      `chartRead A α (mk x) y = x.u z` when `chartPoint x α z = incl y`.
      Both in `Thickening/ChartRead.lean`, which imports
      `Thickening/Topology.lean` and `StableMap/FibreChart.lean`.
-   - `thickened.continuousAt_mfderiv_chartRead`, in the new file
+   - `thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk`,
+     in `Thickening/SliceRegularity.lean`, next to the new file
      `Thickening/FibreRegularity.lean`, which imports
      `Thickening/ChartRead.lean`: for `A ≠ ∅`, `α ∈ A`, `c₀`, a
-     trivialization `σ` as above at a point over `b₀ := chartBase A α c₀`,
-     an open set `Z` of one component `C i` of the normalization of a
+     trivialization `σ` as above with source `V ×ˢ D`, where
+     `b₀ := chartBase A α c₀ ∈ V`,
+     an open set `Z` of the normalization of a
      representative `x₀` of `c₀`, off the flag points, whose image under
      `lift` (`α.val.chart.normalizationLift b₀` after the map of
      normalizations that `x₀.φ α` gives) lies in that of `σ`,
      the map `f (c, z) := chartRead A α c (fiberTransport σ
-     (chartBase A α c) (lift z))` on `thickened A × C i` has, at every
+     (chartBase A α c) (lift z))` on `thickened A × Σ i, C i` has, at every
      `(c₀, z₀)` with `z₀ ∈ Z`, slices `f (c, ·)` differentiable near
      `(c₀, z₀)` whose derivatives, in tangent coordinates, are continuous
      at `(c₀, z₀)`. At `c = c₀` the slice is `x₀.u` near `z₀`, so its
@@ -1077,8 +1083,8 @@ differentiated in the base.
    `z k → z₀`: `thickened A` is first countable, since `graph` induces
    its topology from `P`, the compact subsets of `M × ∀ α : A, 𝒞 α`, on
    which the Vietoris topology is that of the Hausdorff distance, and
-   `E_A` (the building issue assumes `P` and `M` metrizable if the
-   standing assumptions do not give it). Its parts:
+   `E_A` (the theorem assumes `P` a normed space, and `M` and the total
+   spaces of the charts pseudo-metrizable). Its parts:
    - (a) **Graph coordinates.** On a disc around the point of the fibre of
       `α` over `z₀`, read through `σ`, write the point of `c` over `w` as
       `W_c w = (v, u)`: `u` is the map and `v = (v_γ)_{γ ∈ A}` are the
@@ -1780,9 +1786,10 @@ In order; each names what it waits for.
 8e. `Thickening/FibreRegularity.lean`: the graph coordinates, the
     structure `J̃` and the equation of `W_c` (step 1, parts (a)–(b)).
     Waits for 8c.
-8f. `Thickening/FibreRegularity.lean`: the standard domain and
-    `thickened.continuousAt_mfderiv_chartRead` (step 1, parts (c) and
-    (e)). Waits for 8d and 8e.
+8f. `Thickening/FibreRegularity.lean`: the standard domain;
+    `Thickening/SliceRegularity.lean`:
+    `thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRead_fiberTransport_mk`
+    (step 1, parts (c) and (e)). Waits for 8d and 8e.
 8g. `Thickening/FootprintHomeomorph.lean`: the persistence of transverse
     intersections, `thickened.eventually_isTransverse` (step 3). Waits
     for 8f.

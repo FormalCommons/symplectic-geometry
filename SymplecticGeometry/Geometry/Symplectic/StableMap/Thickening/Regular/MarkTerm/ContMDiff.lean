@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTerm.Basic
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
-import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIso
 
 /-!
 # Smoothness of the mark term in the point of the curve
@@ -30,11 +29,12 @@ point, and hence along any map that is smooth on that component:
   (`ThickenedMap.sectionDeriv_markPerturbation`).
 
 The mark term at `z` and `q` is the complex-antilinear part of the derivative in the marks of the
-pullback, `Datum.pullbackIsoDeriv`, at `x.φ α z` and `q`, composed with the differential of
+pullback, `CurveChart.pullbackIsoDeriv`, at `x.φ α z` and `q`, composed with the differential of
 `x.φ α` at `z`. Read on the source in the trivialization of the tangent bundle of the curve at
 `z₀` and on the target in that of `TM` at `q₀`, this composite is the product of the derivative
 read through the trivialization of the fibre at `x.φ α z₀`, which is smooth jointly in the point
-and the target point (`Datum.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp`), and
+and the target point
+(`CurveChart.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp`), and
 of the differential of `x.φ α` in tangent coordinates, which is smooth by Mathlib's
 `ContMDiffAt.mfderiv`. Its antilinear part is then smooth by the lemma
 `contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL`, in the namespace
@@ -93,9 +93,13 @@ theorem contMDiff_markTermIn_tangentBundle (d : Fin α.val.r → ℂ) (e : α.va
   -- The derivative of the pullback at `x.φ α z`, read through `Tw` on the source.
   have h1 : ContMDiffAt (𝓘(ℝ, ℂ).tangent.prod I) 𝓘(ℝ, ℂ →L[ℝ] F) ∞
       (fun p ↦ T.continuousLinearMapAt ℝ p.2 ∘L
-        α.val.pullbackIsoDeriv e (w α) (x.φ α (zf p)) p.2 d ∘L Tw.symmL ℝ (x.φ α (zf p)))
+        α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val (w α) (x.φ α (zf p)) p.2 d ∘L
+          Tw.symmL ℝ (x.φ α (zf p)))
       (v₀, q₀) := by
-    refine (((α.val.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp e (w α)
+    refine (((α.val.chart.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp (w α)
+      (α.val.chart.perturbationForms_le_smoothRelativeForms (α.val.perturbation e).property)
+      (α.val.chart.perturbationForms_le_relativeFormsVanishingNear_nodes
+        (α.val.perturbation e).property)
       (x.φ α z₀) (mem_chart_source H q₀)).clm_apply (contMDiffAt_const (c := d))).comp (v₀, q₀)
       (((hφ.comp hzf) (v₀, q₀)).prodMk contMDiffAt_snd)).congr_of_eventuallyEq
       (.of_forall fun p ↦ ?_)
@@ -110,7 +114,8 @@ theorem contMDiff_markTermIn_tangentBundle (d : Fin α.val.r → ℂ) (e : α.va
   -- Their product is the composite of the derivative with the differential of `x.φ α`.
   set L : ∀ p : TangentBundle 𝓘(ℝ, ℂ) (x.curve.X i) × M, ℂ →ₗ[ℝ] TangentSpace I p.2 := fun p ↦
     ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) (zf p))
-      (α.val.pullbackIsoDeriv e (w α) (x.φ α (zf p)) p.2 d) : ℂ →ₗ[ℝ] F)
+      (α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val (w α) (x.φ α (zf p)) p.2 d) :
+        ℂ →ₗ[ℝ] F)
   have hL : ContMDiffAt (𝓘(ℝ, ℂ).tangent.prod I) 𝓘(ℝ, ℂ →L[ℝ] F) ∞
       (fun p ↦ T.continuousLinearMapAt ℝ p.2 ∘L LinearMap.toContinuousLinearMap (L p) ∘L
         Tz.symmL ℝ (zf p)) (v₀, q₀) := by
@@ -121,7 +126,7 @@ theorem contMDiff_markTermIn_tangentBundle (d : Fin α.val.r → ℂ) (e : α.va
     -- Both sides are `T` applied to the derivative on `dφ (Tz.symmL v)`, once `Tw.symmL` undoes
     -- `Tw`; the composites have middle spaces that are `ℂ` only by definition.
     exact congrArg (T.continuousLinearMapAt ℝ p.2)
-      (congrArg (α.val.pullbackIsoDeriv e (w α) (x.φ α (zf p)) p.2 d)
+      (congrArg (α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val (w α) (x.φ α (zf p)) p.2 d)
         (Tw.symmL_continuousLinearMapAt (R := ℝ) hp _).symm)
   have h3 := (Jfam x.p).contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL
     (Z := Σ i, x.curve.X i) (x := (v₀, q₀)) (zf := zf) (qf := Prod.snd) (q₀ := q₀)
