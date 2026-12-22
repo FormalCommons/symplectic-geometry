@@ -49,6 +49,8 @@ curve; here the curve moves along the base of the first chart.
 
 * `SymplecticGeometry.CurveChart.fibreWithMarks_markSection_inr`: marking the curve over `b` by
   the chart's own auxiliary marks gives the curve over `b` back.
+* `SymplecticGeometry.CurveChart.incl_normalizationLift_mem_markSet_iff`: off the flag points, the
+  lift of the normalization meets the marks of the chart exactly at the marks of the curve.
 * `SymplecticGeometry.CurveChart.Transition.base_center`: a transition sends the centre to `b'₀`.
 * `SymplecticGeometry.StableMap.HasTransitions.mono`: a subfamily of a family with transitions has
   transitions.
@@ -167,6 +169,25 @@ theorem normalizationLift_comp_point_comp_inr :
     c.normalizationLift b ∘ (c.fibre b).marking.point ∘ Sum.inr =
       fun j ↦ c.markSection (.inr j) b :=
   funext fun j ↦ c.normalizationLift_point b (.inr j)
+
+/-- **The lift of the normalization meets the marks only at the marks.** A point `z` of the
+normalization of the curve over `b` that is not a flag point lifts to a point of the smooth locus
+whose image in the total space is a mark (`CurveChart.markSet`) if and only if `z` is a mark of
+the curve over `b`. -/
+theorem incl_normalizationLift_mem_markSet_iff {z : Σ i, (c.fibre b).X i}
+    (hz : z ∉ flagPointSet (c.fibre b).data) :
+    c.family.incl (c.normalizationLift b z) ∈ c.markSet ↔
+      z ∈ Set.range (c.fibre b).marking.point := by
+  refine ⟨fun h ↦ ?_, fun ⟨k, hk⟩ ↦ ?_⟩
+  · obtain ⟨k, b', hk⟩ := c.mem_markSet_iff.1 h
+    obtain rfl : b' = b := by
+      rw [← c.proj_incl_markSection k b', hk, c.proj_incl_normalizationLift b hz]
+    refine ⟨k, c.injOn_normalizationLift b'
+      ((c.fibre b').marking.point_notMem_flagPointSet k) hz ?_⟩
+    rw [normalizationLift_point]
+    exact c.family.isOpenEmbedding_incl.injective hk
+  · rw [← hk, normalizationLift_point]
+    exact c.incl_markSection_mem_markSet k b
 
 variable {b}
 
