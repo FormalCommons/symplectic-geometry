@@ -36,8 +36,8 @@ This file builds, from the slice isomorphisms of the two steps, an isomorphism o
 
 (`SymplecticGeometry.IsNormalCoordinate.twoStepSliceOrientationSheafIso`, with
 `twoStepSliceOrientationSheafIso_def` and `twoStepSliceOrientationSheafIso_hom`). It is the
-composite of the following steps, each with the lemma that reads it on stalks. The first five
-steps, up to the slice isomorphism of the first slice, make up
+composite of the following steps, each with the lemma that reads it on stalks. The steps up to
+the slice isomorphism of the first slice, with the twist by `L₂` moved past `ψ^*`, make up
 `SymplecticGeometry.IsNormalCoordinate.twoStepSliceFstIso`
 `Hom_k(L, i^* (orientationSheaf k T I)) ≅ ψ^* Hom_k(L₂, i₂^* (orientationSheaf k C₁))`, which
 `IsNormalCoordinate.stalkCompIso_hom_stalkPullbackIso_inv_stalkFunctor_map_twoStepSliceFstIso_hom`
