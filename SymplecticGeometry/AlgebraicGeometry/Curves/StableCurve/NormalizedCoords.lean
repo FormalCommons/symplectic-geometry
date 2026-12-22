@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 import SymplecticGeometry.Topology.Compactification.OnePoint.Nhds
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.Topology.Compactification.OnePoint.MultipleTransitivity
 
 /-!
@@ -57,6 +58,8 @@ coordinates with respect to one of them (`eq_of_forall_normalizedCoords_eq`).
   product of its finite values at `c, b, a, d` and at `c, d, a, e`.
 * `SymplecticGeometry.StableCurve.apply_eq_apply_of_coe_eq_swap_pairs`: the value of `w` does
   not change when the two pairs of a quadruple are exchanged.
+* `SymplecticGeometry.StableCurve.apply_eq_inversion_smul_of_coe_eq_swap_first_third`: exchanging
+  the first and third labels of a quadruple inverts the value of `w`.
 * `SymplecticGeometry.StableCurve.eq_of_forall_normalizedCoords_eq`: a point of `moduliSet L` is
   determined by its normalized coordinates with respect to a family of triples that separates
   every triple of labels.
@@ -198,6 +201,29 @@ theorem apply_eq_apply_of_coe_eq_swap_pairs {w : (Fin 4 ↪ L) → OnePoint ℂ}
     (hp.ne (by decide : (0 : Fin 4) ≠ 2)) (hp.ne (by decide : (0 : Fin 4) ≠ 3))
     (hp.ne (by decide : (1 : Fin 4) ≠ 2)) (hp.ne (by decide : (1 : Fin 4) ≠ 3))
     (hp.ne (by decide : (2 : Fin 4) ≠ 3))
+
+/-- **Exchanging the first and third labels of a quadruple.** For `w ∈ moduliSet L`, the value of
+`w` at `q 2, q 1, q 0, q 3` is the image of its value at `q` under the inversion `z ↦ z⁻¹`, which
+exchanges `0` and `∞`. For configurations this is `OnePoint.crossRatio_swap_first_third`, since
+the cross ratio of four distinct points is neither `0` nor `∞` (`OnePoint.crossRatio_mem_compl`),
+and both sides are continuous in `w`. -/
+theorem apply_eq_inversion_smul_of_coe_eq_swap_first_third {w : (Fin 4 ↪ L) → OnePoint ℂ}
+    (hw : w ∈ moduliSet L) {q q' : Fin 4 ↪ L} (h : ⇑q' = ![q 2, q 1, q 0, q 3]) :
+    w q' = inversion (K := ℂ) • w q := by
+  have hcl : IsClosed {w : (Fin 4 ↪ L) → OnePoint ℂ | w q' = inversion (K := ℂ) • w q} :=
+    isClosed_eq (continuous_apply _) ((continuous_const_smul _).comp (continuous_apply _))
+  rw [moduliSet_def, mem_ofPred_eq] at hw
+  refine hcl.closure_subset_iff.2 ?_ hw.2
+  rintro _ ⟨p, rfl⟩
+  have hc := crossRatio_mem_compl (q.trans p)
+  simp only [Function.Embedding.trans_apply, mem_compl_iff, mem_insert_iff, mem_singleton_iff,
+    not_or] at hc
+  obtain ⟨t, ht⟩ := ne_infty_iff_exists.1 hc.2.2
+  have h0 : t ≠ 0 := by
+    rintro rfl
+    exact hc.1 ht.symm
+  simp only [mem_ofPred_eq, crossRatios_apply, h, Matrix.cons_val, ← ht, inversion_smul_coe h0]
+  exact crossRatio_swap_first_third ht.symm h0
 
 /-! ### Points determined by their normalized coordinates -/
 
