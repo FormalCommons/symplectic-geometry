@@ -548,6 +548,7 @@ variable {g n r : ℕ} (c : CurveChart g n r)
 
 /-- The image in the total space of a point `z` of the normalization of `fibre b` is a node of
 the family exactly when `z` is a flag point. -/
+@[simp]
 theorem fibreHomeomorph_mk_mem_nodes_iff (b : c.B) (z : Σ i, (c.fibre b).X i) :
     (c.fibreHomeomorph b (Quotient.mk _ z) : c.X) ∈ c.family.nodes ↔
       z ∈ flagPointSet (c.fibre b).data := by
@@ -555,6 +556,7 @@ theorem fibreHomeomorph_mk_mem_nodes_iff (b : c.B) (z : Σ i, (c.fibre b).X i) :
 
 /-- The image in the total space of a point `z` of the normalization of `fibre b` lies in the
 smooth locus of the family exactly when `z` is not a flag point. -/
+@[simp]
 theorem fibreHomeomorph_mk_mem_smoothLocus_iff (b : c.B) (z : Σ i, (c.fibre b).X i) :
     (c.fibreHomeomorph b (Quotient.mk _ z) : c.X) ∈ c.family.smoothLocus ↔
       z ∉ flagPointSet (c.fibre b).data := by
