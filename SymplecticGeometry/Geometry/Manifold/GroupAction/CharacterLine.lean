@@ -35,8 +35,8 @@ takes.
 * `TauCeti.CharacterLine.instContMDiffSMulIdZPow`: the circle acts smoothly on the line of the
   character `z ↦ zᵏ`.
 * `TauCeti.CharacterLine.fundamentalVectorField_circlePeriodOneGenerator`,
-  `TauCeti.CharacterLine.fundamentalVectorField_eq_two_pi_mul_circlePeriodOneCoord_smul`: the
-  fundamental vector field of `ξ₁` at `z` is `2πi k z`, and that of `ξ` is `2πi k ξ₁*(ξ) z`,
+  `CharacterLine.fundamentalVectorField_eq_two_pi_mul_intCast_mul_circlePeriodOneCoord_mul_I_smul`:
+  the fundamental vector field of `ξ₁` at `z` is `2πi k z`, and that of `ξ` is `2πi k ξ₁*(ξ) z`,
   where `ξ₁*` is `SymplecticGeometry.circlePeriodOneCoord`.
 * `TauCeti.CharacterLine.fundamentalLinearMap_smul_circleLieGenerator`: the infinitesimal
   action of `r • ξ₀` is multiplication by `i k r`.
@@ -110,7 +110,7 @@ theorem fundamentalVectorField_circlePeriodOneGenerator (z : 𝕃 k) :
 variable (k) in
 /-- The fundamental vector field of `ξ` for the action of weight `k` at `z` is
 `2πi k ξ₁*(ξ) z`, where `ξ₁*` is the coordinate along `circlePeriodOneGenerator`. -/
-theorem fundamentalVectorField_eq_two_pi_mul_circlePeriodOneCoord_smul
+theorem fundamentalVectorField_eq_two_pi_mul_intCast_mul_circlePeriodOneCoord_mul_I_smul
     (ξ : GroupLieAlgebra (𝓡 1) Circle) (z : 𝕃 k) :
     NormedSpace.fromTangentSpace z (fundamentalVectorField 𝓘(ℝ, 𝕃 k) ξ z) =
       (2 * π * k * circlePeriodOneCoord ξ * I : ℂ) • z := by
@@ -127,7 +127,7 @@ theorem fundamentalLinearMap_smul_circleLieGenerator (r : ℝ) (z : 𝕃 k) :
     fundamentalLinearMap (𝓡 1) Circle (𝕃 k) (r • circleLieGenerator) z =
       (I * k * r : ℂ) • z := by
   rw [fundamentalLinearMap_apply_eq_fundamentalVectorField,
-    fundamentalVectorField_eq_two_pi_mul_circlePeriodOneCoord_smul, map_smul,
+    fundamentalVectorField_eq_two_pi_mul_intCast_mul_circlePeriodOneCoord_mul_I_smul, map_smul,
     circlePeriodOneCoord_circleLieGenerator, smul_eq_mul]
   congr 1
   push_cast
