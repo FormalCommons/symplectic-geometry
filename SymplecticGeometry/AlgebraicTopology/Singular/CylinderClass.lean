@@ -10,7 +10,8 @@ public import TauCeti.Algebra.Homology.ModuleCat.Basic
 public import TauCeti.AlgebraicTopology.Singular.AddCircle
 public import TauCeti.AlgebraicTopology.Singular.Cubical.Triangulation.Chains
 public import TauCeti.Topology.Instances.AddCircle.UnitInterval
-import TauCeti.AlgebraicTopology.Singular.Cubical.Triangulation.Comparison
+import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.Triangulation
+import TauCeti.AlgebraicTopology.Singular.Cubical.Prism
 import TauCeti.Topology.Homotopy.Homotopic.With
 import TauCeti.Topology.PathComponent
 
@@ -27,7 +28,9 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   `t ↦ x [t]` (`ContinuousMap.circuitChain_eq_pathChain`) and a cycle
   (`ContinuousMap.d_circuitChain`).
 * `ContinuousMap.Homotopy.cylinderSquare w`: the singular square `(s, t) ↦ w (s, [t])` of a
-  cylinder, the homotopy parameter first and the loop coordinate second, and
+  cylinder, the homotopy parameter first and the loop coordinate second, which is the
+  push-forward along `w` of the standard square `ContinuousMap.Homotopy.stdCylinderSquare` of
+  `I × AddCircle 1`, and
   `ContinuousMap.Homotopy.cylinderChain w`, its ordered triangulation
   `TauCeti.SingularCube.orderedChain` with integral coefficients. Its boundary is
   `y.circuitChain - x.circuitChain` (`ContinuousMap.Homotopy.d_cylinderChain`), by Tau Ceti's
@@ -50,12 +53,12 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   by Tau Ceti's `ContinuousMap.homotopic_iff_joined`. Two cylinders that are homotopic relative
   to their ends have one class (`CylinderClass.mk_eq_of_homotopicRel`).
 
-The proof of that last fact sweeps the homotopy into a singular `3`-cube whose two faces in the
+The proof of that last fact sweeps the standard square along the homotopy into the singular
+`3`-cube `TauCeti.SingularCube.prism F.toHomotopy stdCylinderSquare`, whose two faces in the
 homotopy parameter are the squares of the cylinders, as Tau Ceti's
-`GenLoop.cubicalHurewicz_eq_of_homotopic` does for generalized loops; the faces at the ends of
-the cylinder are degenerate, and Tau Ceti's natural homotopy
-`TauCeti.orderedTriangulationHomotopy` between the ordered triangulation and the normalized
-comparison makes their triangulations boundaries.
+`GenLoop.cubicalHurewicz_eq_of_homotopic` does for generalized loops. The faces at the ends of
+the cylinder are degenerate cycles, so their triangulations are boundaries
+(`TauCeti.orderedTriangulationNatTrans_app_f_eq_d_of_isDegenerate`).
 
 Ginzburg–Gürel identify two cappings of a loop by cylinders from a reference loop when `c₁`
 vanishes on the torus glued from them. Here two cylinders are identified when the cycle of their
@@ -108,11 +111,37 @@ theorem d_circuitChain (x : C(AddCircle (1 : ℝ), X)) :
 
 namespace Homotopy
 
+/-- The standard square of the cylinder `I × AddCircle 1`: `(s, t) ↦ (s, [t])`, the singular
+square of which the squares of all cylinders are push-forwards. -/
+def stdCylinderSquare : SingularCube (I × AddCircle (1 : ℝ)) 2 :=
+  ⟨fun v ↦ (v 0, AddCircle.ofUnitInterval 1 (v 1)), by fun_prop⟩
+
+@[simp]
+theorem stdCylinderSquare_apply (v : Fin 2 → I) :
+    stdCylinderSquare v = (v 0, AddCircle.ofUnitInterval 1 (v 1)) :=
+  (rfl)
+
+/-- The two faces of the standard square across the seam `t = 0`, `t = 1` agree. -/
+theorem face_one_one_stdCylinderSquare :
+    SingularCube.face 1 1 stdCylinderSquare = SingularCube.face 1 0 stdCylinderSquare := by
+  ext v
+  · simp [Fin.insertNth_apply_below]
+  · simp [AddCircle.coe_period, Fin.insertNth_apply_below]
+
+/-- The faces of the standard square at the ends `s = 0`, `s = 1` lie in the end circles. -/
+theorem face_zero_stdCylinderSquare_apply (t : I) (v : Fin 1 → I) :
+    SingularCube.face 0 t stdCylinderSquare v = (t, AddCircle.ofUnitInterval 1 (v 0)) := by
+  simp [Fin.insertNth_zero']
+
 /-- The singular square of a cylinder `w` from `x` to `y`: `(s, t) ↦ w (s, [t])`, with the
-homotopy parameter `s` as first coordinate and the loop coordinate `t` as second. -/
+homotopy parameter `s` as first coordinate and the loop coordinate `t` as second; the
+push-forward of `stdCylinderSquare` along `w`. -/
 def cylinderSquare (w : Homotopy x y) : SingularCube X 2 :=
-  w.toContinuousMap.comp
-    ⟨fun v ↦ (v 0, AddCircle.ofUnitInterval 1 (v 1)), by fun_prop⟩
+  w.toContinuousMap.comp stdCylinderSquare
+
+theorem cylinderSquare_def (w : Homotopy x y) :
+    w.cylinderSquare = w.toContinuousMap.comp stdCylinderSquare :=
+  (rfl)
 
 @[simp]
 theorem cylinderSquare_apply (w : Homotopy x y) (v : Fin 2 → I) :
@@ -140,8 +169,8 @@ theorem d_cylinderChain (w : Homotopy x y) :
     (SingularCube.orderedChain_boundary (X := TopCat.of X) w.cylinderSquare (ModuleCat.of ℤ ℤ))
   -- The faces across the seam `t = 0`, `t = 1` of the square are the same path.
   have hseam : SingularCube.face 1 1 w.cylinderSquare = SingularCube.face 1 0 w.cylinderSquare := by
-    ext v
-    simp [AddCircle.coe_period, Fin.insertNth_apply_below]
+    rw [cylinderSquare_def, SingularCube.face_comp, SingularCube.face_comp,
+      face_one_one_stdCylinderSquare]
   rw [Fin.sum_univ_two, hseam, sub_self, smul_zero, add_zero, Fin.val_zero, pow_zero, one_smul,
     ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_sub, LinearMap.sub_apply] at h
   rw [cylinderChain_def]
@@ -210,58 +239,47 @@ section HomotopicRel
 variable {w w' : Homotopy x y}
   (F : w.toContinuousMap.HomotopyRel w'.toContinuousMap {p | p.1 = 0 ∨ p.1 = 1})
 
-/-- The singular `3`-cube `(r, s, t) ↦ F (r, (s, [t]))` of a homotopy `F` between two cylinders
-relative to their ends. -/
-private def homotopyRelCube : SingularCube X 3 :=
-  ⟨fun v ↦ F (v 0, (v 1, AddCircle.ofUnitInterval 1 (v 2))), by fun_prop⟩
-
-private theorem homotopyRelCube_apply (v : Fin 3 → I) :
-    homotopyRelCube F v = F (v 0, (v 1, AddCircle.ofUnitInterval 1 (v 2))) :=
-  (rfl)
-
-private theorem face_zero_zero_homotopyRelCube :
-    SingularCube.face 0 0 (homotopyRelCube F) = w.cylinderSquare := by
-  ext v
-  simp [homotopyRelCube_apply, Fin.insertNth_zero',
-    show (Fin.cons 0 v : Fin 3 → I) 2 = v 1 from rfl]
-
-private theorem face_zero_one_homotopyRelCube :
-    SingularCube.face 0 1 (homotopyRelCube F) = w'.cylinderSquare := by
-  ext v
-  simp [homotopyRelCube_apply, Fin.insertNth_zero',
-    show (Fin.cons 1 v : Fin 3 → I) 2 = v 1 from rfl]
-
-/-- The two faces of the cube across the seam `t = 0`, `t = 1` agree. -/
-private theorem face_two_one_homotopyRelCube :
-    SingularCube.face 2 1 (homotopyRelCube F) = SingularCube.face 2 0 (homotopyRelCube F) := by
-  ext v
-  simp [homotopyRelCube_apply, AddCircle.coe_period, Fin.insertNth_apply_below]
+/-- The faces of the cube `SingularCube.prism F.toHomotopy stdCylinderSquare` across the seam
+`t = 0`, `t = 1` agree. -/
+private theorem face_two_one_prism_stdCylinderSquare :
+    SingularCube.face 2 1 (SingularCube.prism F.toHomotopy stdCylinderSquare) =
+      SingularCube.face 2 0 (SingularCube.prism F.toHomotopy stdCylinderSquare) := by
+  rw [show (2 : Fin 3) = (1 : Fin 2).succ from rfl, SingularCube.face_succ_prism,
+    SingularCube.face_succ_prism, face_one_one_stdCylinderSquare]
 
 /-- The faces of the cube at the ends `s = 0`, `s = 1` do not depend on `r`. -/
-private theorem face_one_homotopyRelCube_apply {t : I} (ht : t = 0 ∨ t = 1) (v : Fin 2 → I) :
-    SingularCube.face 1 t (homotopyRelCube F) v = w (t, AddCircle.ofUnitInterval 1 (v 1)) := by
-  rw [SingularCube.face_apply, homotopyRelCube_apply,
-    show (Fin.insertNth 1 t v : Fin 3 → I) 2 = v 1 from rfl]
+private theorem face_one_prism_stdCylinderSquare_apply {t : I} (ht : t = 0 ∨ t = 1)
+    (v : Fin 2 → I) :
+    SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare) v =
+      w (t, AddCircle.ofUnitInterval 1 (v 1)) := by
+  rw [show (1 : Fin 3) = (0 : Fin 2).succ from rfl, SingularCube.face_succ_prism,
+    SingularCube.prism_apply, face_zero_stdCylinderSquare_apply]
   exact F.eq_fst (v 0) (x := (t, AddCircle.ofUnitInterval 1 (v 1))) ht
 
-private theorem isDegenerate_face_one_homotopyRelCube {t : I} (ht : t = 0 ∨ t = 1) :
-    SingularCube.IsDegenerate (SingularCube.face 1 t (homotopyRelCube F)) :=
+private theorem isDegenerate_face_one_prism_stdCylinderSquare {t : I} (ht : t = 0 ∨ t = 1) :
+    SingularCube.IsDegenerate
+      (SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare)) :=
   SingularCube.isDegenerate_iff.2 ⟨0, SingularCube.isDegenerateAt_iff.2 fun v s ↦ by
-    rw [face_one_homotopyRelCube_apply F ht, face_one_homotopyRelCube_apply F ht,
+    rw [face_one_prism_stdCylinderSquare_apply F ht, face_one_prism_stdCylinderSquare_apply F ht,
       Function.update_of_ne (by decide)]⟩
 
 /-- The faces of the cube at the ends are raw cubical cycles. -/
-private theorem d_face_one_homotopyRelCube {t : I} (ht : t = 0 ∨ t = 1) :
+private theorem d_face_one_prism_stdCylinderSquare {t : I} (ht : t = 0 ∨ t = 1) :
     ((rawCubicalChainComplex ℤ).obj (TopCat.of X)).d 2 1
-      (rawCubicalChainOfCube (SingularCube.face 1 t (homotopyRelCube F))) = 0 := by
-  have h0 : SingularCube.face 0 0 (SingularCube.face 1 t (homotopyRelCube F)) =
-      SingularCube.face 0 1 (SingularCube.face 1 t (homotopyRelCube F)) := by
+      (rawCubicalChainOfCube
+        (SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare))) = 0 := by
+  have h0 : SingularCube.face 0 0
+        (SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare)) =
+      SingularCube.face 0 1
+        (SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare)) := by
     ext v
-    simp [face_one_homotopyRelCube_apply F ht, Fin.insertNth_zero']
-  have h1 : SingularCube.face 1 0 (SingularCube.face 1 t (homotopyRelCube F)) =
-      SingularCube.face 1 1 (SingularCube.face 1 t (homotopyRelCube F)) := by
+    simp [face_one_prism_stdCylinderSquare_apply F ht, Fin.insertNth_zero']
+  have h1 : SingularCube.face 1 0
+        (SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare)) =
+      SingularCube.face 1 1
+        (SingularCube.face 1 t (SingularCube.prism F.toHomotopy stdCylinderSquare)) := by
     ext v
-    simp [face_one_homotopyRelCube_apply F ht, AddCircle.coe_period]
+    simp [face_one_prism_stdCylinderSquare_apply F ht, AddCircle.coe_period]
   simp [Fin.sum_univ_two, h0, h1]
 
 include F in
@@ -269,6 +287,7 @@ include F in
 theorem exists_d_eq_cylinderChain_sub_of_homotopyRel :
     ∃ b : ((singularChains ℤ).obj (TopCat.of X)).X 3,
       ((singularChains ℤ).obj (TopCat.of X)).d 3 2 b = w.cylinderChain - w'.cylinderChain := by
+  set P := SingularCube.prism F.toHomotopy stdCylinderSquare
   set T := (orderedTriangulationNatTrans ℤ).app (TopCat.of X)
   set H := orderedTriangulationHomotopy ℤ (TopCat.of X)
   have hT (c : SingularCube (TopCat.of X) 2) :
@@ -277,32 +296,24 @@ theorem exists_d_eq_cylinderChain_sub_of_homotopyRel :
     -- The scalar action is the module structure of the chains, which `one_smul` does not
     -- synthesize, so the instance is left to unification.
     exact @one_smul ℤ _ _ ?_ _
-  -- On the degenerate end faces, which are cycles, the triangulation is the boundary of the
-  -- natural homotopy `H`, since the normalized comparison kills them.
+  -- On the degenerate end faces, which are cycles, the triangulation is a boundary.
   have hD {t : I} (ht : t = 0 ∨ t = 1) :
-      T.f 2 (rawCubicalChainOfCube (SingularCube.face 1 t (homotopyRelCube F))) =
+      T.f 2 (rawCubicalChainOfCube (SingularCube.face 1 t P)) =
         ((singularChains ℤ).obj (TopCat.of X)).d 3 2
-          (H.hom 2 3 (rawCubicalChainOfCube (SingularCube.face 1 t (homotopyRelCube F)))) := by
-    have h := ConcreteCategory.congr_hom (H.comm 2)
-      (rawCubicalChainOfCube (SingularCube.face 1 t (homotopyRelCube F)))
-    rw [dNext_eq _ (show (ComplexShape.down ℕ).Rel 2 1 from rfl),
-      prevD_eq _ (show (ComplexShape.down ℕ).Rel 3 2 from rfl)] at h
-    simpa [-orderedTriangulationNatTrans_app_f_rawCubicalChainOfCube,
-      d_face_one_homotopyRelCube F ht, rawCubicalChainComplexπ_app_f_rawCubicalChainOfCube,
-      NormalizedCubicalChain.ofCube_eq_zero (R := ℤ) (isDegenerate_face_one_homotopyRelCube F ht)]
-      using h
-  refine ⟨T.f 3 (rawCubicalChainOfCube (homotopyRelCube F)) +
-    H.hom 2 3 (rawCubicalChainOfCube (SingularCube.face 1 0 (homotopyRelCube F))) -
-    H.hom 2 3 (rawCubicalChainOfCube (SingularCube.face 1 1 (homotopyRelCube F))), ?_⟩
+          (H.hom 2 3 (rawCubicalChainOfCube (SingularCube.face 1 t P))) :=
+    orderedTriangulationNatTrans_app_f_eq_d_of_isDegenerate (n := 1)
+      (isDegenerate_face_one_prism_stdCylinderSquare F ht) (d_face_one_prism_stdCylinderSquare F ht)
+  refine ⟨T.f 3 (rawCubicalChainOfCube P) +
+    H.hom 2 3 (rawCubicalChainOfCube (SingularCube.face 1 0 P)) -
+    H.hom 2 3 (rawCubicalChainOfCube (SingularCube.face 1 1 P)), ?_⟩
   simp only [map_add, map_sub]
   rw [← hD (.inl rfl), ← hD (.inr rfl), ← ConcreteCategory.comp_apply, T.comm,
     ConcreteCategory.comp_apply, rawCubicalChainComplex_d_rawCubicalChainOfCube, cylinderChain_def,
     cylinderChain_def, ← hT, ← hT]
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.succ_zero_eq_one, Fin.succ_one_eq_two,
-    face_zero_zero_homotopyRelCube, face_zero_one_homotopyRelCube, face_two_one_homotopyRelCube,
-    sub_self, smul_zero, add_zero, Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  -- The scalar action of the raw cubical chains is not the one `one_smul` synthesizes.
-  erw [one_smul, neg_one_smul]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.succ_zero_eq_one, Fin.succ_one_eq_two, P,
+    SingularCube.face_zero_prism, SingularCube.face_one_prism, ← cylinderSquare_def,
+    face_two_one_prism_stdCylinderSquare, sub_self, smul_zero, add_zero, Fin.val_zero, Fin.val_one,
+    pow_zero, pow_one, neg_one_smul]
   rw [← map_add, ← map_sub, ← map_sub]
   congr 1
   abel
