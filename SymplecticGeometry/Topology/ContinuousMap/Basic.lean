@@ -39,6 +39,8 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
   and no other point, to `y`.
 * `ContinuousMap.preimage_inclusion_singleton`: for `s ⊆ t` and `y ∈ s`, the inclusion
   `s → t` sends `y`, and no other point, to `y`.
+* `ContinuousMap.preimage_prodMap_singleton_subset`: if `g` sends only `a` to `b` and `f` sends
+  only `x` to `y`, then `g × f` sends only `(a, x)` to `(b, y)`.
 * `ContinuousMap.preimage_id_prodMap_singleton_subset`: if `f` sends only `x` to `y`, then
   `id × f` sends only `(a, x)` to `(a, y)`.
 
@@ -130,14 +132,21 @@ theorem preimage_inclusion_singleton {s t : Set α} (h : s ⊆ t) (y : s) :
     ⇑(inclusion h) ⁻¹' {⟨y, h y.property⟩} = {y} :=
   (Set.inclusion_injective h).preimage_singleton y
 
+/-- If `g : γ → δ` sends no point other than `a` to `b` and `f : α → β` sends no point other than
+`x` to `y`, then `g × f : γ × α → δ × β` sends no point other than `(a, x)` to `(b, y)`. This is
+`Set.preimage_prodMap_singleton_subset` for the bundled product map `g.prodMap f`. -/
+theorem preimage_prodMap_singleton_subset {γ δ : Type*} [TopologicalSpace γ] [TopologicalSpace δ]
+    (g : C(γ, δ)) (f : C(α, β)) {a : γ} {b : δ} {x : α} {y : β} (hg : g ⁻¹' {b} ⊆ {a})
+    (hf : f ⁻¹' {y} ⊆ {x}) : ⇑(g.prodMap f) ⁻¹' {(b, y)} ⊆ {(a, x)} := fun p hp ↦ by
+  simp only [Set.mem_preimage, prodMap_apply, Set.mem_singleton_iff, Prod.ext_iff] at hp
+  exact Prod.ext (hg hp.1) (hf hp.2)
+
 /-- If `f : α → β` sends no point other than `x` to `y`, then `id × f : γ × α → γ × β` sends no
 point other than `(a, x)` to `(a, y)`. -/
 theorem preimage_id_prodMap_singleton_subset {γ : Type*} [TopologicalSpace γ] (f : C(α, β))
     (a : γ) {x : α} {y : β} (hf : f ⁻¹' {y} ⊆ {x}) :
-    ⇑((ContinuousMap.id γ).prodMap f) ⁻¹' {(a, y)} ⊆ {(a, x)} := fun p hp ↦ by
-  simp only [Set.mem_preimage, prodMap_apply, coe_id,
-    Set.mem_singleton_iff, Prod.ext_iff] at hp
-  exact Prod.ext hp.1 (hf hp.2)
+    ⇑((ContinuousMap.id γ).prodMap f) ⁻¹' {(a, y)} ⊆ {(a, x)} :=
+  preimage_prodMap_singleton_subset _ f (by rw [coe_id, Set.preimage_id]) hf
 
 section Opens
 

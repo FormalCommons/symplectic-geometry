@@ -23,11 +23,27 @@ kept in its namespace so that they can move upstream unchanged.
   `ContinuousLinearEquiv.unitsEquiv_symm_apply`: the unit of the ring of continuous endomorphisms
   given by an automorphism `e` is `e`, with inverse `e.symm`, and it is the image of `e` under the
   inverse of `ContinuousLinearEquiv.unitsEquiv`.
+* `ContinuousLinearEquiv.preimage_ofClass_zero`: a continuous linear equivalence, seen as a
+  bundled continuous map, sends only `0` to `0`.
 -/
 
 public section
 
 namespace ContinuousLinearEquiv
+
+section Zero
+
+variable {R : Type*} [Semiring R] {M M₂ : Type*} [TopologicalSpace M] [AddCommMonoid M]
+  [Module R M] [TopologicalSpace M₂] [AddCommMonoid M₂] [Module R M₂]
+
+/-- A continuous linear equivalence `e`, seen as a bundled continuous map, sends only `0` to
+`0`. -/
+theorem preimage_ofClass_zero (e : M ≃L[R] M₂) :
+    ⇑(ContinuousMap.ofClass (e : M →L[R] M₂)) ⁻¹' {0} = {0} := by
+  ext v
+  simp
+
+end Zero
 
 section DistribMulAction
 
