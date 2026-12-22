@@ -5,12 +5,14 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
+import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
 
 /-!
-# The labels of the cross-ratio chart at a stable tree
+# The labels and coordinates of the cross-ratio chart at a stable tree
 
 Near the class of a stable tree of spheres `C`, the moduli space of stable curves is charted by
 cross ratios of the marks, as in McDuff–Salamon [McDuffSalamon2012], Appendix D. This file
@@ -27,16 +29,32 @@ chooses the labels that these cross ratios are read from.
   project to the point of `f` (`TreeCurve.ChartLabels.pointToward_fst_quad_two`,
   `TreeCurve.ChartLabels.pointToward_fst_quad_three`), so that cross ratio vanishes at `C`.
 
+The coordinates of the chart are indexed by `TreeCurve.ChartLabels.CoordIndex`. The special
+points of `C` are named by the branches of its nodes and by its labels, as in
+`TauCeti.NodalGluing.Marking.specialPoint`, the same names that the stratum parameters of the
+plumbing in `Smooth/Plumbing.lean` use. On each component, three of them sit at the projections
+of the marks of its triple: these are the triple points (`TreeCurve.ChartLabels.IsTriplePoint`),
+three for each component (`TreeCurve.ChartLabels.triplePointEquiv`). The coordinates are the
+other special points and the nodes. There are `2 #nodes + card L` special points and one more
+component than nodes in a tree (Tau Ceti's `TauCeti.NodalGluing.natCard_add_one_of_isTree`), so
+there are `card L - 3` coordinates.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels`: a choice of such triples and
   quadruples of labels for a tree of spheres, with the properties above.
 * `SymplecticGeometry.StableCurve.TreeCurve.chartLabels`: a fixed choice of chart labels for a
   stable tree.
+* `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.CoordIndex`: the indices of the
+  coordinates of the chart, and
+  `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.coordIndexEquiv`: their equivalence with
+  `Fin (Fintype.card L - 3)`.
 
 ## Main results
 
 * `SymplecticGeometry.StableCurve.TreeCurve.nonempty_chartLabels`: a stable tree has chart labels.
+* `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.natCard_coordIndex`: the chart has
+  `Fintype.card L - 3` coordinates.
 
 ## References
 
@@ -162,6 +180,87 @@ variable (C) in
 that the cross-ratio chart at the stable tree `C` reads its coordinates from. -/
 noncomputable def chartLabels [Fintype L] (hC : C.IsStable) : C.ChartLabels :=
   Classical.choice (nonempty_chartLabels hC)
+
+namespace ChartLabels
+
+open TauCeti NodalGluing
+
+variable (l : C.ChartLabels)
+
+/-- A special point of `C`, named by a branch of a node or by a label as in
+`TauCeti.NodalGluing.Marking.specialPoint`, is a **triple point** of the chart labels `l` when
+its position is the projection, onto its component, of the mark of one of the three labels of
+that component. -/
+def IsTriplePoint (p : C.Flag × Bool ⊕ L) : Prop :=
+  ∃ k, C.pointToward (C.marking.specialPoint p).1 (l.triple (C.marking.specialPoint p).1 k) =
+    (C.marking.specialPoint p).2
+
+/-- The definition of a triple point. -/
+theorem isTriplePoint_def (p : C.Flag × Bool ⊕ L) :
+    l.IsTriplePoint p ↔ ∃ k, C.pointToward (C.marking.specialPoint p).1
+      (l.triple (C.marking.specialPoint p).1 k) = (C.marking.specialPoint p).2 :=
+  .rfl
+
+/-- **The triple points are the components with an index of their triple.** Sending a triple
+point to its component and to the index of the label of the triple of that component whose mark
+projects onto it is a bijection onto `C.V × Fin 3`. -/
+noncomputable def triplePointEquiv : {p // l.IsTriplePoint p} ≃ C.V × Fin 3 :=
+  Equiv.ofBijective (fun p ↦ ((C.marking.specialPoint p.val).1, p.property.choose)) <| by
+    -- A triple point is the special point at the projection of the mark of its label.
+    let g (x : C.V × Fin 3) : Σ _ : C.V, OnePoint ℂ := ⟨x.1, C.pointToward x.1 (l.triple x.1 x.2)⟩
+    have hg (p : {p // l.IsTriplePoint p}) :
+        g ((C.marking.specialPoint p.val).1, p.property.choose) = C.marking.specialPoint p.val :=
+      Sigma.ext rfl (heq_of_eq p.property.choose_spec)
+    refine ⟨fun p q h ↦ Subtype.ext (C.marking.specialPoint_injective
+      ((hg p).symm.trans ((congrArg g h).trans (hg q)))), fun ⟨v, k⟩ ↦ ?_⟩
+    have h := C.pointToward_mem_specialPoints v (l.triple v k)
+    rw [Marking.specialPoints_eq_preimage_range] at h
+    obtain ⟨p, hp⟩ := h
+    have hv : (C.marking.specialPoint p).1 = v := congrArg Sigma.fst hp
+    subst hv
+    have hp' : l.IsTriplePoint p := ⟨k, (congrArg Sigma.snd hp).symm⟩
+    exact ⟨⟨p, hp'⟩, Prod.ext rfl (l.injective_pointToward_triple _
+      (hp'.choose_spec.trans (congrArg Sigma.snd hp)))⟩
+
+/-- The indices of the coordinates of the cross-ratio chart along the stratum of `C`: the special
+points of `C`, named by branches of nodes and labels, that are not triple points. On each
+component `v` they name the special points of `v` other than the three projections of the marks
+of the triple of `v` (`TauCeti.NodalGluing.Marking.specialPoints_eq_preimage_range`). -/
+def StratumIndex : Type _ :=
+  {p : C.Flag × Bool ⊕ L // ¬ l.IsTriplePoint p}
+
+/-- **The indices of the coordinates of the cross-ratio chart**: the special points of `C` other
+than the triple points, which move along the stratum of `C`, and the nodes, whose gluing
+parameters are read from the quadruples `l.quad`. -/
+def CoordIndex : Type _ :=
+  l.StratumIndex ⊕ C.Flag
+
+instance [Finite L] : Finite l.StratumIndex :=
+  inferInstanceAs (Finite {p : C.Flag × Bool ⊕ L // ¬ l.IsTriplePoint p})
+
+instance [Finite L] : Finite l.CoordIndex :=
+  inferInstanceAs (Finite (l.StratumIndex ⊕ C.Flag))
+
+/-- **The cross-ratio chart has `card L - 3` coordinates.** The special points of `C` are the two
+branches of each node and the marks, and three of them on each component are triple points; a
+tree has one more component than nodes, so there are
+`(2 #nodes + card L - 3 (#nodes + 1)) + #nodes = card L - 3` coordinates. -/
+theorem natCard_coordIndex [Fintype L] : Nat.card l.CoordIndex = Fintype.card L - 3 := by
+  classical
+  have hsplit := Nat.card_congr (Equiv.sumCompl l.IsTriplePoint)
+  have htree := natCard_add_one_of_isTree C.isTree
+  rw [Nat.card_sum, Nat.card_congr l.triplePointEquiv] at hsplit
+  rw [CoordIndex, StratumIndex, Nat.card_sum]
+  simp only [Nat.card_eq_fintype_card, Fintype.card_fin, Fintype.card_sum,
+    Fintype.card_prod, Fintype.card_bool] at hsplit htree ⊢
+  omega
+
+/-- **The coordinates of the cross-ratio chart, counted**: an equivalence of the index type of
+the coordinates with `Fin (Fintype.card L - 3)`. -/
+noncomputable def coordIndexEquiv [Fintype L] : l.CoordIndex ≃ Fin (Fintype.card L - 3) :=
+  (Finite.equivFin _).trans (finCongr l.natCard_coordIndex)
+
+end ChartLabels
 
 end TreeCurve
 
