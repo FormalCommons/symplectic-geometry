@@ -14,6 +14,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
 import SymplecticGeometry.Logic.Embedding.Option
+import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 import TauCeti.Topology.Compactification.OnePoint.MultipleTransitivity
 
 /-!
@@ -31,6 +32,13 @@ cross ratios tend to `w`, and move each configuration by a Möbius map. Along an
 the points of the configurations tend to the normalized coordinates of `w`
 (`tendsto_of_tendsto_crossRatios`). When the normalized coordinates are distinct, they form a
 configuration whose cross ratios are `w` (`eq_crossRatios_normalizedCoords`).
+
+Two identities of cross ratios of configurations pass to all of `moduliSet L` along such
+sequences, where both sides are continuous at the limit. If the coordinates of a second triple
+`t'` with respect to `t` are distinct, the coordinates with respect to `t'` are their images under
+the Möbius map that sends those three to `0`, `1`, `∞`
+(`normalizedCoords_eq_crossRatio_normalizedCoords`). And `w` at `c, b, a, e` is the product of
+`w` at `c, b, a, d` and `w` at `c, d, a, e` when these two are finite (`apply_eq_coe_mul`).
 
 When some normalized coordinates coincide, the labels whose coordinate is a given point `c` form
 a cluster. The limit lemmas of `Quadruple/Cluster.lean`, applied to normalized approximating
@@ -71,6 +79,10 @@ ratios are `w`. Together with the reconstruction of a stable tree from its cross
   `SymplecticGeometry.StableCurve.apply_eq_apply_of_normalizedCoords_ne`,
   `SymplecticGeometry.StableCurve.apply_eq_crossRatioOfPair_of_normalizedCoords_eq`: the
   constraints on `w` at quadruples that meet a cluster.
+* `SymplecticGeometry.StableCurve.normalizedCoords_eq_crossRatio_normalizedCoords`: the
+  normalized coordinates with respect to another triple, through a cross ratio.
+* `SymplecticGeometry.StableCurve.apply_eq_coe_mul`: the value of `w` at `c, b, a, e` is the
+  product of its finite values at `c, b, a, d` and at `c, d, a, e`.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_crossRatios_eq`: every point of `moduliSet L`
   is the vector of cross ratios of a stable tree of spheres.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_toModuli_eq`: the same, for points of
@@ -212,6 +224,63 @@ theorem apply_eq_crossRatioOfPair_of_normalizedCoords_eq {w : (Fin 4 ↪ L) → 
   exact tendsto_nhds_unique (hpw q) (tendsto_crossRatio_crossRatioOfPair_of_tendsto hkl
     (.of_forall fun n ↦ (p n).injective.comp q.injective) (fun m ↦ hpc (q m))
     (hk.trans hl.symm) (fun m hm₁ hm₂ ↦ hk ▸ hne m hm₁ hm₂))
+
+/-! ### Identities between cross ratios on the closure -/
+
+/-- **Change of the normalizing triple.** Let `w ∈ moduliSet L`, and let `t`, `t'` be triples of
+labels such that the normalized coordinates of `t' 0`, `t' 1`, `t' 2` with respect to `t` are
+distinct. Then the normalized coordinates of `w` with respect to `t'` are the images of those
+with respect to `t` under the Möbius map that sends the coordinates of `t' 0`, `t' 1`, `t' 2`
+to `0`, `1`, `∞`. -/
+theorem normalizedCoords_eq_crossRatio_normalizedCoords {w : (Fin 4 ↪ L) → OnePoint ℂ}
+    (hw : w ∈ moduliSet L) {t t' : Fin 3 ↪ L} (h : Injective fun k ↦ normalizedCoords w t (t' k))
+    (i : L) :
+    normalizedCoords w t' i = crossRatio (normalizedCoords w t (t' 0))
+      (normalizedCoords w t (t' 1)) (normalizedCoords w t (t' 2)) (normalizedCoords w t i) := by
+  obtain ⟨p, hp, hpt⟩ := exists_tendsto_crossRatios_of_mem_moduliSet hw t
+  have hc := tendsto_of_tendsto_crossRatios hp (.of_forall fun n ↦ (hpt n).1)
+    (.of_forall fun n ↦ (hpt n).2.1) (.of_forall fun n ↦ (hpt n).2.2)
+  refine tendsto_nhds_unique
+    (tendsto_pi_nhds.1 (((continuous_normalizedCoords t').tendsto w).comp hp) i) ?_
+  simp only [comp_def, normalizedCoords_crossRatios]
+  let Q : Fin 4 → L := ![t' 0, t' 1, t' 2, i]
+  exact (continuousAt_crossRatio_of_pairwise_ne (p := fun k ↦ normalizedCoords w t (Q k))
+    (h.ne (by decide : (0 : Fin 3) ≠ 1)) (h.ne (by decide : (0 : Fin 3) ≠ 2))
+    (h.ne (by decide : (1 : Fin 3) ≠ 2))).tendsto.comp
+    (tendsto_pi_nhds.2 fun k ↦ tendsto_pi_nhds.1 hc (Q k))
+
+/-- **The cross ratio across a label, as a product.** Let `w ∈ moduliSet L`, and let `q₁`, `q₂`,
+`q` be the quadruples of labels `c, b, a, d`, then `c, d, a, e`, then `c, b, a, e`. If `w q₁` and
+`w q₂` are finite, then `w q` is their product. For configurations, this says that the Möbius map
+sending `c`, `d`, `a` to `0`, `1`, `∞` is the one sending `c`, `b`, `a` there divided by its value
+at `d` (`OnePoint.crossRatio_eq_coe_mul`). -/
+theorem apply_eq_coe_mul {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ moduliSet L) {a b c d e : L}
+    {q₁ q₂ q : Fin 4 ↪ L} (h₁ : ⇑q₁ = ![c, b, a, d]) (h₂ : ⇑q₂ = ![c, d, a, e])
+    (h : ⇑q = ![c, b, a, e]) {x y : ℂ} (hx : w q₁ = x) (hy : w q₂ = y) :
+    w q = (x * y : ℂ) := by
+  rw [moduliSet_def, mem_ofPred_eq] at hw
+  obtain ⟨v, hv, hvw⟩ := mem_closure_iff_seq_limit.1 hw.2
+  choose p hp using hv
+  have hlim (r : Fin 4 ↪ L) : Tendsto (fun n ↦ crossRatios (p n) r) atTop (𝓝 (w r)) := by
+    simpa only [hp] using tendsto_pi_nhds.1 hvw r
+  -- A left inverse of the inclusion of `ℂ`, continuous at every finite point.
+  let φ : OnePoint ℂ → ℂ := fun z ↦ z.elim 0 id
+  have hφ (z : ℂ) : Tendsto φ (𝓝 ↑z) (𝓝 z) := by
+    rw [nhds_coe_eq, tendsto_map'_iff]
+    exact tendsto_id
+  have hfin {u : ℕ → OnePoint ℂ} {z : ℂ} (hu : Tendsto u atTop (𝓝 ↑z)) :
+      ∀ᶠ n in atTop, u n = (φ (u n) : OnePoint ℂ) := by
+    filter_upwards [hu.eventually_ne (coe_ne_infty z)] with n hn
+    obtain ⟨y, hy⟩ := ne_infty_iff_exists.1 hn
+    rw [← hy]
+    rfl
+  have hx' := hx ▸ hlim q₁
+  have hy' := hy ▸ hlim q₂
+  refine tendsto_nhds_unique (hlim q) <| ((continuous_coe.tendsto _).comp
+    (((hφ x).comp hx').mul ((hφ y).comp hy'))).congr' ?_
+  filter_upwards [hfin hx', hfin hy'] with n hn₁ hn₂
+  simp only [crossRatios_apply, h₁, h₂, h, comp_apply] at hn₁ hn₂ ⊢
+  exact (crossRatio_eq_coe_mul hn₁ hn₂).symm
 
 /-! ### Every point of the space comes from a stable tree -/
 
