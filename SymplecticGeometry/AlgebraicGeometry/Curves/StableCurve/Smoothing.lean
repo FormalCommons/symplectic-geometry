@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.Compactification.OnePoint.ScaledInvers
 public import TauCeti.Combinatorics.Graph.Serre.SpanningTree
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 
@@ -243,18 +244,12 @@ theorem tendsto_plumbingCoord (v : C.V) (i : L) :
   -- The path from `v` to the mark starts with `e`; its target is closer to the mark.
   have hdist :
       (serreGraph C.data).dist ((serreGraph C.data).tgt e) (C.marking.point i).1 < n := by
-    have h1 := he.isBetween_tgt.dist_add_dist
-    have h2 := he.dist_tgt
-    have h3 := SerreGraph.dist_self (Γ := serreGraph C.data) v
-    rw [hes] at h2
-    omega
+    rw [← hn, ← hes, he.dist_src_eq]
+    lia
   have hw := ih _ hdist _ rfl
   -- The projection onto the target of `e` is not the flag point of the reverse of `e`.
-  have hne : C.pointToward ((serreGraph C.data).tgt e) i ≠
-      (flagPoint C.data ((serreGraph C.data).rev e)).2 := by
-    rw [Ne, pointToward_eq_flagPoint_iff (SerreGraph.src_rev (serreGraph C.data) e)]
-    exact fun h ↦ he.not_crosses_right (SerreGraph.crosses_rev.1 h)
-  have hlim := C.tendsto_plumbing_smul e (tendsto_pi.1 tendsto_id e.1) hw hne
+  have hlim := C.tendsto_plumbing_smul e (tendsto_pi.1 tendsto_id e.1) hw
+    (pointToward_tgt_ne_flagPoint_rev (hes ▸ he))
   rw [← pointToward_eq_flagPoint hes he] at hlim
   refine hlim.congr fun t ↦ ?_
   rw [C.plumbingCoord_eq_transition_smul t v ((serreGraph C.data).tgt e), ← hes,

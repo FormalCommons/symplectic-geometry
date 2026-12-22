@@ -81,20 +81,13 @@ variable {E H : Type*} {M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [Fi
   {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
     (TopCat.of M) →+ ℝ}
   {harea : ∀ y a, area (hurewiczIntHom M y 1 a) =
-    sphereIntegralHom y ((SmoothForm.isSmoothForm ω).of_le (by simp))
+    sphereIntegralHom y (SmoothForm.isSmoothForm_of_leInfty ω 1)
       ((SmoothForm.isClosed_def ω).1 hω.isClosed) a}
   {chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
     (TopCat.of M) →+ ℤ}
   {hc : ∀ y a, chern (hurewiczIntHom M y 1 a) = hω.isNondegenerate.firstChernHom y a}
   {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-  {h : n = 0 →
-    DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
-      ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
-      harea p <
-    DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
-      ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
-      harea q}
 
 namespace PreTrajectory
 
@@ -105,7 +98,7 @@ with a capped orbit of `σ.vertexH v`, is the orbit `x.orbit j` at some puncture
 
 It does not ask for the cut pairs at punctures in their order: on different vertices the order
 is forced by `antitone_fst_orbit`, on one vertex it is not. -/
-structure IsBrokenAtLeast (x : PreTrajectory σ p q)
+structure IsBrokenAtLeast {h} (x : PreTrajectory σ p q)
     (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)) : Prop where
   /-- Every point of every flow line has barycentric coordinate `0` at each vertex that `𝔰` does
   not keep. -/
@@ -114,7 +107,7 @@ structure IsBrokenAtLeast (x : PreTrajectory σ p q)
   /-- Every cut pair of `𝔰`, read as a vertex with a capped orbit, is an orbit of `x`. -/
   image_cuts_subset : orbitGeneratorsSigmaEquiv hω harea hc σ p q h '' 𝔰.cuts ⊆ Set.range x.orbit
 
-variable {x : PreTrajectory σ p q} {𝔰 𝔰' : Stratum (trajectoryTriple hω harea hc σ p q h)}
+variable {x : PreTrajectory σ p q} {h} {𝔰 𝔰' : Stratum (trajectoryTriple hω harea hc σ p q h)}
 
 /-- A pre-trajectory is broken at least as `𝔰` when its flow lines lie in the face spanned by the
 vertices of `𝔰` and the cut pair at each cut point of `𝔰` is an orbit of it. -/

@@ -48,6 +48,11 @@ The chain rule
 `TauCeti.mextDeriv_ofFunction_comp_of_hasDerivAt`. These lemmas let proofs
 about smooth forms stay with smooth forms instead of passing to the underlying rough forms.
 
+A smooth form, which Tau Ceti's `TauCeti.SmoothForm.isSmoothForm` shows to be `C^∞`, is `Cⁿ`
+for every order `n` with `ENat.LEInfty n` (`TauCeti.SmoothForm.isSmoothForm_of_leInfty`). As a
+named term, it lets the type of a public declaration ask for a smooth form of finite order
+without a tactic proof inside it.
+
 A smooth one-form evaluated on a vector field differentiable at `x`, and a smooth two-form
 evaluated on two such vector fields, are functions differentiable at `x`
 (`TauCeti.SmoothForm.mdifferentiableAt_apply_one`,
@@ -94,6 +99,7 @@ vector, `TauCeti.SmoothForm.mextDerivₗ_ofFunction_apply`, is the smooth-form v
 * `TauCeti.SmoothForm.mextDerivₗ_eq_iff`: `d φ = ψ` for smooth forms exactly when it holds for
   their underlying rough forms.
 * `TauCeti.SmoothForm.mextDerivₗ_ofFunction_comp_of_hasDerivAt`: `d (g ∘ f) = (g' ∘ f) df`.
+* `TauCeti.SmoothForm.isSmoothForm_of_leInfty`: a smooth form is `Cⁿ` for each `n ≤ ∞`.
 * `TauCeti.SmoothForm.mdifferentiableAt_apply_one`: a smooth one-form on a vector field
   differentiable at `x` is differentiable at `x`.
 * `TauCeti.SmoothForm.mdifferentiableAt_apply_two`: a smooth two-form on two vector fields
@@ -353,6 +359,18 @@ theorem mextDerivₗ_ofFunction_comp_of_hasDerivAt [IsManifold I 2 M] {g : ℝ �
     (f.contMDiff.mdifferentiableAt (by simp)) (hg x)
 
 end FunSMul
+
+section Regularity
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ}
+
+/-- A smooth form is `Cⁿ` for every order `n ≤ ∞`, the bound being the class
+`ENat.LEInfty n`, which holds for `0`, `1` and every natural number. -/
+theorem isSmoothForm_of_leInfty (φ : SmoothForm I M F k) (n : WithTop ℕ∞) [ENat.LEInfty n] :
+    IsSmoothForm I n φ.val :=
+  φ.isSmoothForm.of_le ENat.LEInfty.out
+
+end Regularity
 
 section Evaluation
 
