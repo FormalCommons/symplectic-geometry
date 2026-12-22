@@ -5,6 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Data.Fin.Tuple.Embedding
+public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Set.Function
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic.FinCases
@@ -19,6 +21,10 @@ last index exactly when its first three entries are pairwise distinct
 (`Fin.injOn_compl_singleton_three_iff`). The first and the last of these are the forms in which
 the hypothesis of Tau Ceti's `OnePoint.crossRatio_bijective` and of the extended cross ratio arise
 from an injective triple.
+
+Extending an embedding `t : Fin 3 ↪ α` by a value `a` outside its range gives the quadruple
+`![t 0, t 1, t 2, a]` (`Fin.Embedding.coe_snoc_three`), as an explicit vector rather than the
+`Fin.snoc` of Mathlib's `Fin.Embedding.coe_snoc`.
 -/
 
 public section
@@ -52,6 +58,18 @@ theorem injOn_compl_singleton_three_iff {f : Fin 4 → α} :
   rintro ⟨h01, h02, h12⟩ m hm n hn hmn
   simp only [Set.mem_compl_iff, Set.mem_singleton_iff] at hm hn
   fin_cases m <;> fin_cases n <;> simp_all [eq_comm]
+
+namespace Embedding
+
+/-- Extending an embedding of `Fin 3` by a value outside its range gives the quadruple of its three
+entries followed by that value. -/
+theorem coe_snoc_three (t : Fin 3 ↪ α) {a : α} (ha : a ∉ Set.range t) :
+    ⇑(snoc t ha) = ![t 0, t 1, t 2, a] := by
+  ext k : 1
+  fin_cases k
+  exacts [snoc_castSucc (i := 0), snoc_castSucc (i := 1), snoc_castSucc (i := 2), snoc_last]
+
+end Embedding
 
 end Fin
 

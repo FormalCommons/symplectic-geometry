@@ -304,7 +304,7 @@ def smul : c.Unfolding (γ • b) where
   continuous_fibreHomeomorph_iso := by
     refine ((w.continuous_fibreHomeomorph_iso.comp
       ((Continuous.restrictPreimage (AuxiliaryIso.continuous_mapPosition _)).prodMap
-        (Groupoid.inv (c.fibreIso γ b)).toIso.continuous)).const_smul γ).congr fun p ↦ ?_
+        (Groupoid.inv (c.fibreIso γ b)).continuous)).const_smul γ).congr fun p ↦ ?_
     obtain ⟨⟨y, hy⟩, z⟩ := p
     -- `erw` for the reason given in `fibreHomeomorph_iso_center` above.
     erw [toIso_withAuxiliary_trans_iso_comp_fibreIso_apply]

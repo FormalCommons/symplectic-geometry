@@ -213,16 +213,13 @@ theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional �
   have hχb : χ b = 1 := χ.eventuallyEq_one.eq_of_nhds
   obtain ψ : SmoothBumpFunction I (u z₀) := Classical.arbitrary _
   have huc : Continuous u := continuous_sigma fun i ↦ (hu i).continuous
-  have hφc : Continuous φ := by
-    rw [← AuxiliaryIso.coe_toIso]
-    exact φ.toIso.continuous
   -- A compact neighbourhood `K₀` of `z₀` on which everything is defined.
   set U : Set (Σ i, X i) := {z | z ∈ h.target ∧ φ z ∉ flagPointSet (c.fibre b).data ∧
     L z ∈ σ.target ∧ u z ∈ Φ₀.baseSet ∧ ψ (u z) = 1}
   have hU : U ∈ 𝓝 z₀ := by
     filter_upwards [h.open_target.eventually_mem hf.localInverse_mem_target,
       (c.isOpen_compl_flagPointSet_inter_preimage_normalizationLift b σ.open_target).preimage
-        hφc |>.eventually_mem ⟨hz₀', hy₀⟩,
+        φ.continuous |>.eventually_mem ⟨hz₀', hy₀⟩,
       huc.continuousAt.eventually_mem
         (Φ₀.open_baseSet.mem_nhds (FiberBundle.mem_baseSet_trivializationAt' (u z₀))),
       huc.continuousAt.eventually ψ.eventuallyEq_one] with z h₁ h₂ h₃ h₄
