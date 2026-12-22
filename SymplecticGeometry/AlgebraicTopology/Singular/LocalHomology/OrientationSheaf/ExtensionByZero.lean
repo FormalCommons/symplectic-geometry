@@ -261,16 +261,7 @@ theorem orientationRelBoundarySheafRestrictIso_hom_app_kRestrict
   rw [IsOpen.sheafRestrictPushforwardIso_hom_hom_app] at h
   simp only [eqToHom_trans_assoc] at h
   erw [TopCat.KPresheaf.toPresheaf_map_kRestrict] at h
-  -- the bodies of `orientationSheaf` and `orientationRelBoundarySheaf` are not visible outside
-  -- `OrientationSheaf/Basic.lean`, so the `eqToHom`s that their `_def` lemmas give are turned into
-  -- `eqToHom`s of sections by a statement about any equation of sheaves
-  have hmap : ∀ {S S' : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of M)} (e : S = S'),
-      (((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)).sheafRestrict.map
-        (eqToHom e)).hom.app (Opposite.op V) = eqToHom (by rw [e]) := by
-    intro S S' e
-    subst e
-    simp
-  rw [hmap] at h ⊢
+  simp only [eqToHom_map, ObjectProperty.eqToHom_hom, eqToHom_app] at h ⊢
   rw [Category.assoc]
   refine (eqToHom_comp_iff _ _ _).2 ?_
   refine h.trans ?_
