@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import Mathlib.Dynamics.Flow
 public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Invertible
 import SymplecticGeometry.Analysis.Normed.Algebra.Exponential
 import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
@@ -133,10 +134,9 @@ theorem _root_.Flow.hasFDerivAt_extChartAt_comp_comp_symm_of_eq_zero {ϕ : Flow 
       exact (hϕ (e.symm p.2) p.1).hasDerivAt_extChartAt_comp_mpullbackWithin hp
   -- The time maps are differentiable at `z` for small times: `F s` is close to `F 0 = id`, so
   -- it is invertible, and a map whose `fderiv` is invertible is differentiable.
-  have hsmall : ∀ᶠ s in 𝓝 (0 : ℝ), DifferentiableAt ℝ (ψ s) z := by
-    have hinv : (F 0).IsInvertible := hF00 ▸ ContinuousLinearMap.isInvertible_id
-    exact (hF0.continuousAt.eventually hinv.eventually_nhds).mono
-      fun _ h ↦ differentiableAt_of_isInvertible_fderiv h
+  have hsmall : ∀ᶠ s in 𝓝 (0 : ℝ), DifferentiableAt ℝ (ψ s) z :=
+    hF0.continuousAt.eventually_differentiableAt_family_of_isInvertible_fderiv
+      (hF00 ▸ ContinuousLinearMap.isInvertible_id : (F 0).IsInvertible)
   have hdiffAdd {s u : ℝ} (hs : DifferentiableAt ℝ (ψ s) z) (hu : DifferentiableAt ℝ (ψ u) z) :
       DifferentiableAt ℝ (ψ (s + u)) z :=
     (DifferentiableAt.comp z (by rwa [hψz u]) hu).congr_of_eventuallyEq (hadd s u)

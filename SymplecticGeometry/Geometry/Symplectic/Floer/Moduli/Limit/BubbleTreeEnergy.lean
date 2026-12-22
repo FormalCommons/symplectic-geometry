@@ -49,6 +49,10 @@ In the namespace `TauCeti.SmoothTwoForm`:
   for trees of solutions for Floer data at parameters in a compact window, about a point `c₀`,
   with a mass gap below a threshold that depends only on the data; it asks only for the
   hypotheses at the root.
+* `IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`: the level hypotheses
+  `IsNeckRootProperty` for such data and a mass gap below that threshold, for the roots with
+  eventually positive converging scales and centres tending to `c₀`; the previous theorem is
+  proved from it.
 
 ## Proof
 
@@ -495,76 +499,47 @@ variable {E H M F P : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteD
   {ω : SmoothTwoForm I M} {Ks Kt : P → ℝ × ℝ → M → ℝ}
   {J : P → ℝ × ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)}
 
-/-- **No energy is lost on the necks of a bubble tree of solutions for data at parameters in a
-compact window.** Let the Floer data `J_p`, `K_{s,p}`, `K_{t,p}` be uniformly tame over a window
-`C × D` of parameters and domain points, with `C` and `D` compact
-(`IsNondegenerate.IsUniformFloerData`). Then there is `δ₀ > 0`, depending only on the data, with
-the following property.
+/-- **The level hypotheses of the necks, for solutions for data at parameters in a compact
+window.** Let the Floer data `J_p`, `K_{s,p}`, `K_{t,p}` be uniformly tame over a window `C × D` of
+parameters and domain points, with `C` and `D` compact (`IsNondegenerate.IsUniformFloerData`).
+Then there is `δ₀ > 0`, depending only on the data, with the following property. Let `uₙ` be maps
+that, for all large `n`, are `C³` on an open set `Ω ⊆ D` and solve the Floer equation there for
+the data at parameters `pₙ → p₀`, eventually in `C`, with energy densities eventually integrable
+on `Ω`, and let `c₀ ∈ Ω`. Then for every mass gap `η < δ₀`, the property of a root `(sₙ, εₙ, w₀)`
+that its scales are eventually positive and converge and that `sₙ + εₙ w₀ → c₀` satisfies
+`IsNeckRootProperty`.
 
-Let `uₙ` be maps that, for all large `n`, are `C³` on an open set `Ω ⊆ D` and solve the Floer
-equation there for the data at parameters `pₙ → p₀`, eventually in `C`, with energy densities
-eventually integrable on `Ω`. Let a bubble tree of rescalings `w ↦ uₙ(sₙ + εₙ w)` at `w₀`, of
-mass `m` and with mass gap `η < δ₀`, have eventually positive root scales `εₙ → ε₀` and root
-centres with `sₙ + εₙ w₀ → c₀ ∈ Ω`. Suppose that at the root the mass `m` concentrates at `w₀`
-(`hg`, `hconc`) and the neck between the rescaling and every level at the root whose
-normalisation `a` has `m ≤ a + η` carries vanishing energy (`hneck₀`, an `IsNegligibleNeck`), as
-in `IsBubbleTree.exists_eq_sum_energy_of_tendsto`.
-
-Then the conclusion of `IsBubbleTree.exists_eq_sum_energy_of_tendsto` holds for the property of
-the roots of `IsBubbleTree.isBubbleTreeNeck_of_tendsto`: eventually positive converging scales,
-and centres whose point at the root tends to `c₀`. That is, there is a `BubbleTreeSpheres` for
-that property, the root `(s, ε, w₀)` and the mass `m`: finitely many levels of the data, each
-with such a root and with its place in the tree recorded, whose spheres have energies
-`TauCeti.SmoothTwoForm.energy` summing to `m`.
-
-The level hypotheses `IsNeckRootProperty` of `IsBubbleTree.exists_eq_sum_energy_of_tendsto` are
-derived for that property. Of the soft-rescaling hypotheses of Tau Ceti's neck theorem
-`IsNondegenerate.exists_pos_forall_eventually_setIntegral_annulus_lt_of_floer_nested`, the
-statement takes none directly: at the root it takes the vanishing of the neck energy `hneck₀`;
-below the root that vanishing comes from
+At a level whose root has this property, the composed scales tend to `0⁺` and the composed
+centres to `c₀` (`IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`), so the balls about them
+eventually lie in `Ω`, where the energy densities are integrable and, by the taming of the data,
+nonnegative. The vanishing of the neck energy below a level comes from
 `IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_parametric`, for
 the threshold `δ₀`, with the bounds `outer`, `annulus` and `inner` of `IsSmallNeck` proved at each
-pair of levels, and the annuli of the bound `annulus` eventually in `Ω`. Nor does it take the
-integrability and nonnegativity of the energy densities on the concentration squares at the root:
-for small radii these squares eventually lie in `Ω`, where the densities are integrable and, by
-the taming of the data, nonnegative. -/
-theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric
+pair of levels, and the annuli of the bound `annulus` eventually in `Ω`. -/
+theorem IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
     (he_inj : Function.Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)}
     (hC : IsCompact C) (hD : IsCompact D) {c B : ℝ}
     (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
     ∃ δ₀ > 0, ∀ ⦃J₀ : SmoothAlmostComplexStructure I M⦄ ⦃p : ℕ → P⦄ ⦃p₀ : P⦄
-      ⦃u : ℕ → ℝ × ℝ → M⦄ ⦃Ω : Set (ℝ × ℝ)⦄ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄
-      ⦃η m ε₀ : ℝ⦄ ⦃c₀ : ℝ × ℝ⦄ ⦃g : ℝ → ℝ⦄,
-      IsBubbleTree ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m → η < δ₀ →
+      ⦃u : ℕ → ℝ × ℝ → M⦄ ⦃Ω : Set (ℝ × ℝ)⦄ ⦃η : ℝ⦄ ⦃c₀ : ℝ × ℝ⦄, η < δ₀ →
       Tendsto p atTop (𝓝 p₀) → (∀ᶠ n in atTop, p n ∈ C) → IsOpen Ω → Ω ⊆ D → c₀ ∈ Ω →
       (∀ᶠ n in atTop, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 (u n) Ω) →
       (∀ᶠ n in atTop, ∀ y ∈ Ω, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
         (J (p n) y (u n y)) (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap) →
       (∀ᶠ n in atTop, IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n)) Ω) →
-      (∀ᶠ n in atTop, 0 < ε n) → Tendsto ε atTop (𝓝 ε₀) →
-      Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀) →
-      Tendsto g (𝓝[>] 0) (𝓝 0) →
-      (∀ᶠ r in 𝓝[>] 0, Tendsto (fun n ↦ ∫ y in ball (s n + ε n • w₀) (ε n * r),
-        ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) y) atTop (𝓝 (m + g r))) →
-      IsNegligibleNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m →
-      Nonempty (BubbleTreeSpheres ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u
-        (fun s ε w ↦ (∀ᶠ n in atTop, 0 < ε n) ∧ (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧
-          Tendsto (fun n ↦ s n + ε n • w) atTop (𝓝 c₀)) s ε w₀ m) := by
+      IsNeckRootProperty ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u fun s ε w₀ ↦
+        (∀ᶠ n in atTop, 0 < ε n) ∧ (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧
+          Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀) := by
   obtain ⟨δ₀, hδ₀, hneckF⟩ :=
     hω.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_parametric he he_inj hC hD
       hF
-  refine ⟨δ₀, hδ₀, fun J₀ p p₀ u Ω s ε w₀ η m ε₀ c₀ g h hη hp hpC hΩ hΩD hc₀ hu hfl hint hε hε₀
-    hsw hg hconc hneck₀ ↦ ?_⟩
+  refine ⟨δ₀, hδ₀, fun J₀ p p₀ u Ω η c₀ hη hp hpC hΩ hΩD hc₀ hu hfl hint ↦ ?_⟩
   have hU : Ω ∈ 𝓝 c₀ := hΩ.mem_nhds hc₀
   have hW : W ∈ 𝓝 (p₀, c₀) :=
     hF.isOpen.mem_nhds (hF.prod_subset ⟨hC.isClosed.mem_of_tendsto hp hpC, hΩD hc₀⟩)
   have hJt : ∀ᶠ n in atTop, ∀ y ∈ Ω, ∀ x, (hω.symplecticFormAt x).Tames (J (p n) y x) :=
     hpC.mono fun n hn y hy x ↦ hF.tames _ hn y (hΩD hy) x
-  -- At the root, the concentration squares of small radius eventually lie in `Ω`, where the
-  -- energy densities are integrable and nonnegative.
-  have hloc₀ := eventually_eventually_integrableOn_floerEnergyDensity_ball_mul_and_ae_nonneg
-    (Ks := fun n ↦ Ks (p n)) (Kt := fun n ↦ Kt (p n)) hω hU hJt hfl hint hsw hε₀
   -- The roots that the induction keeps: eventually positive converging scales, and centres
   -- whose point at the root tends to `c₀`.
   set P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop := fun s ε w₀ ↦
@@ -622,14 +597,13 @@ theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_p
         (hu.mono fun _ hn ↦ hn.mdifferentiableOn (by norm_num))
         (.of_forall fun _ ↦ mapsTo_univ _ _) (mapsTo_univ _ _)
   -- The level hypotheses for `P`, with the vanishing of the neck energy below the root.
-  refine h.exists_eq_sum_energy_of_tendsto (P := P)
+  refine
     { pos := fun _ _ _ hP ↦ hP.1
       child := fun _ _ _ _ _ _ _ _ _ _ hl hP z _ ↦ (hlev hl hP).2.2 z
       loc := hloc
       dens := hdens
       neck := fun s ε w₀ ε' s' Z v q m' a hl hP z hz ↦
         ⟨fun ε'' s'' Z'' v'' q'' m'' a'' hc hmη ↦ ?_⟩ }
-    ⟨hε, ⟨ε₀, hε₀⟩, hsw⟩ hg hconc hloc₀ hneck₀
   -- The neck between a level and a child level whose unit disc keeps the mass up to `η`.
   obtain ⟨hκ, -, hPc⟩ := hlev hl hP
   -- The bounds `outer`, `annulus` and `inner` on the necks below the level at `z`.
@@ -649,6 +623,71 @@ theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_p
   exact hneckF (Ω := fun _ ↦ Ω) hc (hκ.eventually self_mem_nhdsWithin) le_rfl hpC
     (.of_forall fun _ ↦ hΩ) (.of_forall fun _ ↦ hΩD) hu hfl (hsn.outer hc) hAΩ
     (hsn.annulus hc hmη) (hsn.inner hc)
+
+/-- **No energy is lost on the necks of a bubble tree of solutions for data at parameters in a
+compact window.** Let the Floer data `J_p`, `K_{s,p}`, `K_{t,p}` be uniformly tame over a window
+`C × D` of parameters and domain points, with `C` and `D` compact
+(`IsNondegenerate.IsUniformFloerData`). Then there is `δ₀ > 0`, depending only on the data, with
+the following property.
+
+Let `uₙ` be maps that, for all large `n`, are `C³` on an open set `Ω ⊆ D` and solve the Floer
+equation there for the data at parameters `pₙ → p₀`, eventually in `C`, with energy densities
+eventually integrable on `Ω`. Let a bubble tree of rescalings `w ↦ uₙ(sₙ + εₙ w)` at `w₀`, of
+mass `m` and with mass gap `η < δ₀`, have eventually positive root scales `εₙ → ε₀` and root
+centres with `sₙ + εₙ w₀ → c₀ ∈ Ω`. Suppose that at the root the mass `m` concentrates at `w₀`
+(`hg`, `hconc`) and the neck between the rescaling and every level at the root whose
+normalisation `a` has `m ≤ a + η` carries vanishing energy (`hneck₀`, an `IsNegligibleNeck`), as
+in `IsBubbleTree.exists_eq_sum_energy_of_tendsto`.
+
+Then the conclusion of `IsBubbleTree.exists_eq_sum_energy_of_tendsto` holds for the property of
+the roots of `IsBubbleTree.isBubbleTreeNeck_of_tendsto`: eventually positive converging scales,
+and centres whose point at the root tends to `c₀`. That is, there is a `BubbleTreeSpheres` for
+that property, the root `(s, ε, w₀)` and the mass `m`: finitely many levels of the data, each
+with such a root and with its place in the tree recorded, whose spheres have energies
+`TauCeti.SmoothTwoForm.energy` summing to `m`.
+
+The level hypotheses `IsNeckRootProperty` of `IsBubbleTree.exists_eq_sum_energy_of_tendsto` for
+that property are `IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`. Of the
+soft-rescaling hypotheses of Tau Ceti's neck theorem
+`IsNondegenerate.exists_pos_forall_eventually_setIntegral_annulus_lt_of_floer_nested`, the
+statement takes none directly: at the root it takes the vanishing of the neck energy `hneck₀`;
+below the root that vanishing is a field of `IsNeckRootProperty`. Nor does it take the
+integrability and nonnegativity of the energy densities on the concentration squares at the root:
+for small radii these squares eventually lie in `Ω`, where the densities are integrable and, by
+the taming of the data, nonnegative. -/
+theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric
+    (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
+    (he_inj : Function.Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)}
+    (hC : IsCompact C) (hD : IsCompact D) {c B : ℝ}
+    (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
+    ∃ δ₀ > 0, ∀ ⦃J₀ : SmoothAlmostComplexStructure I M⦄ ⦃p : ℕ → P⦄ ⦃p₀ : P⦄
+      ⦃u : ℕ → ℝ × ℝ → M⦄ ⦃Ω : Set (ℝ × ℝ)⦄ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄
+      ⦃η m ε₀ : ℝ⦄ ⦃c₀ : ℝ × ℝ⦄ ⦃g : ℝ → ℝ⦄,
+      IsBubbleTree ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m → η < δ₀ →
+      Tendsto p atTop (𝓝 p₀) → (∀ᶠ n in atTop, p n ∈ C) → IsOpen Ω → Ω ⊆ D → c₀ ∈ Ω →
+      (∀ᶠ n in atTop, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 (u n) Ω) →
+      (∀ᶠ n in atTop, ∀ y ∈ Ω, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+        (J (p n) y (u n y)) (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap) →
+      (∀ᶠ n in atTop, IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n)) Ω) →
+      (∀ᶠ n in atTop, 0 < ε n) → Tendsto ε atTop (𝓝 ε₀) →
+      Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀) →
+      Tendsto g (𝓝[>] 0) (𝓝 0) →
+      (∀ᶠ r in 𝓝[>] 0, Tendsto (fun n ↦ ∫ y in ball (s n + ε n • w₀) (ε n * r),
+        ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) y) atTop (𝓝 (m + g r))) →
+      IsNegligibleNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m →
+      Nonempty (BubbleTreeSpheres ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u
+        (fun s ε w ↦ (∀ᶠ n in atTop, 0 < ε n) ∧ (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧
+          Tendsto (fun n ↦ s n + ε n • w) atTop (𝓝 c₀)) s ε w₀ m) := by
+  obtain ⟨δ₀, hδ₀, hP⟩ := hω.exists_pos_forall_isNeckRootProperty_parametric he he_inj hC hD hF
+  refine ⟨δ₀, hδ₀, fun J₀ p p₀ u Ω s ε w₀ η m ε₀ c₀ g h hη hp hpC hΩ hΩD hc₀ hu hfl hint hε hε₀
+    hsw hg hconc hneck₀ ↦ ?_⟩
+  -- At the root, the concentration squares of small radius eventually lie in `Ω`, where the
+  -- energy densities are integrable and nonnegative.
+  have hloc₀ := eventually_eventually_integrableOn_floerEnergyDensity_ball_mul_and_ae_nonneg
+    (Ks := fun n ↦ Ks (p n)) (Kt := fun n ↦ Kt (p n)) hω (hΩ.mem_nhds hc₀)
+    (hpC.mono fun n hn y hy x ↦ hF.tames _ hn y (hΩD hy) x) hfl hint hsw hε₀
+  exact h.exists_eq_sum_energy_of_tendsto (hP hη hp hpC hΩ hΩD hc₀ hu hfl hint)
+    ⟨hε, ⟨ε₀, hε₀⟩, hsw⟩ hg hconc hloc₀ hneck₀
 
 end Parametric
 

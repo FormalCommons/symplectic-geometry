@@ -669,11 +669,11 @@ def twistedSliceIso :
   haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
   haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
   ((Functor.sheafPushforwardContinuousCompSheafComposeIso
-      (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
+      (Opens.isOpenEmbedding_ofHomVal (X := TopCat.of (I'.interior C))
         (h.interiorSliceSource e)).functor _ _ _).app _).symm ≪≫
     (sheafCompose _ _).mapIso (sliceRestrictPullbackIso h he k) ≪≫
     (Functor.sheafPushforwardContinuousCompSheafComposeIso
-      (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
+      (Opens.isOpenEmbedding_ofHomVal (X := TopCat.of (I'.interior C))
         (h.interiorSliceSource e)).functor _ _ _).app _ ≪≫
     (Opens.sheafRestrict (X := TopCat.of _) (h.interiorSliceSource e)).mapIso
       (orientationLineCrossSheafIso k F (I'.interior C) E')
@@ -684,11 +684,11 @@ theorem twistedSliceIso_def :
     haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
     twistedSliceIso h he k =
       ((Functor.sheafPushforwardContinuousCompSheafComposeIso
-          (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
+          (Opens.isOpenEmbedding_ofHomVal (X := TopCat.of (I'.interior C))
             (h.interiorSliceSource e)).functor _ _ _).app _).symm ≪≫
         (sheafCompose _ _).mapIso (sliceRestrictPullbackIso h he k) ≪≫
         (Functor.sheafPushforwardContinuousCompSheafComposeIso
-          (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
+          (Opens.isOpenEmbedding_ofHomVal (X := TopCat.of (I'.interior C))
             (h.interiorSliceSource e)).functor _ _ _).app _ ≪≫
         (Opens.sheafRestrict (X := TopCat.of _) (h.interiorSliceSource e)).mapIso
           (orientationLineCrossSheafIso k F (I'.interior C) E') :=
@@ -1048,7 +1048,7 @@ maps at `y` of the isomorphisms `twistedSliceIso` of `e` and of `e₂`, read on 
 (`TopologicalSpace.Opens.sheafRestrictStalkMap`), are equal. -/
 theorem sheafRestrictStalkMap_twistedSliceIso_eq
     {e₂ : OpenPartialHomeomorph T (F × H')} (he₂ : IsNormalSliceChart I I' ν C e₂)
-    (y : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace)
+    (y : letI := h.chartedSpace; I'.interior C)
     (hy : y ∈ h.interiorSliceSource e) (hy₂ : y ∈ h.interiorSliceSource e₂) :
     letI := h.chartedSpace
     haveI := ChartedSpace.locallyCompactSpace E (I.interior T)

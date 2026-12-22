@@ -157,7 +157,7 @@ of `IsNormalCoordinate.sliceOrientationSheafIso` at `y` is the element of
 linear map through the normal factor of the slice on stalks,
 `IsNormalCoordinate.orientationSheafStalkEquiv` at `y`. -/
 theorem stalkFunctor_map_sliceOrientationSheafIso_hom
-    (y : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace)
+    (y : letI := h.chartedSpace; I'.interior C)
     (s : letI := h.chartedSpace
       ↑(TopCat.Presheaf.stalk (X := TopCat.of C)
         ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj

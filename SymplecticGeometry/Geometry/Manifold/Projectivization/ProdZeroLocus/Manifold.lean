@@ -512,7 +512,8 @@ noncomputable def complexProjectiveProdZeroLocusChartedSpace :
 
 /-- The chart of `s` at `z` reads the first coordinate of the slice chart at `z`. -/
 theorem complexProjectiveProdZeroLocusChartedSpace_chartAt_apply (z w : s) :
-    @chartAt _ _ _ _ (complexProjectiveProdZeroLocusChartedSpace hk hp₁ hp₂ hV hs hrank) z w =
+    letI := complexProjectiveProdZeroLocusChartedSpace hk hp₁ hp₂ hV hs hrank
+    chartAt (Fin k → ℂ) z w =
       (complexProjectiveProdZeroLocusSliceChart hk hp₁ hp₂ (hs.subset z.property).1
         (exists_mem_affineOpen (z : ℙ ℂ (Fin (m + 1) → ℂ) × ℙ ℂ (Fin (n + 1) → ℂ)).1).choose_spec
         (exists_mem_affineOpen (z : ℙ ℂ (Fin (m + 1) → ℂ) × ℙ ℂ (Fin (n + 1) → ℂ)).2).choose_spec
@@ -523,8 +524,8 @@ theorem complexProjectiveProdZeroLocusChartedSpace_chartAt_apply (z w : s) :
 /-- The chart of `s` at `z` is defined on the part of `s` in the source of the slice chart at
 `z`. -/
 theorem complexProjectiveProdZeroLocusChartedSpace_chartAt_source (z : s) :
-    (@chartAt _ _ _ _
-      (complexProjectiveProdZeroLocusChartedSpace hk hp₁ hp₂ hV hs hrank) z).source =
+    letI := complexProjectiveProdZeroLocusChartedSpace hk hp₁ hp₂ hV hs hrank
+    (chartAt (Fin k → ℂ) z).source =
       Subtype.val ⁻¹' (complexProjectiveProdZeroLocusSliceChart hk hp₁ hp₂ (hs.subset z.property).1
         (exists_mem_affineOpen (z : ℙ ℂ (Fin (m + 1) → ℂ) × ℙ ℂ (Fin (n + 1) → ℂ)).1).choose_spec
         (exists_mem_affineOpen (z : ℙ ℂ (Fin (m + 1) → ℂ) × ℙ ℂ (Fin (n + 1) → ℂ)).2).choose_spec
