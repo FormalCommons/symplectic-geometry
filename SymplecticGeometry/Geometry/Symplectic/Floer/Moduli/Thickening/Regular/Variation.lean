@@ -100,6 +100,7 @@ points at time `0` of the flow lines of `x` at `τ = 0`, such that
 * on each cylinder, the variation of `u` at `τ = 0`, a tangent vector of `M` at the point of
   `x.u` (Tau Ceti's `familyVariationField`), tends to the zero section of the tangent bundle as
   `|s| → ∞`. -/
+@[ext]
 structure Variation (x : ThickenedTrajectory σ p q h 𝔰 A) where
   /-- The maps of the family. -/
   u : ℝ → x.domain.punctured → M
@@ -138,7 +139,7 @@ structure Variation (x : ThickenedTrajectory σ p q h 𝔰 A) where
 
 namespace Variation
 
-attribute [simp] u_zero e_zero
+attribute [simp] u_zero e_zero c_zero
 
 variable {x : ThickenedTrajectory σ p q h 𝔰 A} (v : x.Variation)
 
