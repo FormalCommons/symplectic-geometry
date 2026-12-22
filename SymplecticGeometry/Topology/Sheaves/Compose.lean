@@ -11,11 +11,11 @@ public import Mathlib.CategoryTheory.Adjunction.Mates
 public import Mathlib.CategoryTheory.Sites.Whiskering
 public import Mathlib.Topology.Sheaves.Stalks
 public import SymplecticGeometry.CategoryTheory.Sites.Continuous
+public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Restrict
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
-import SymplecticGeometry.CategoryTheory.Sites.Whiskering
 
 /-!
 # Stalks, pushforwards, pullbacks and restrictions of a sheaf composed with a functor
@@ -24,10 +24,10 @@ For a functor `G : A ⥤ B` and a presheaf `F` on a space `X` with values in `A`
 `F ⋙ G` has the stalk `G(F_x)` at `x` whenever `G` preserves the colimits that define stalks at
 `x`, for instance when `G` preserves filtered colimits: the stalk of `F ⋙ G` is the colimit of
 `G` applied to the diagram whose colimit is `F_x`, and the isomorphism is Mathlib's
-`CategoryTheory.Limits.preservesColimitIso`. This file names it, with its germ lemma and its
-naturality in the presheaf and in the functor. For a sheaf `F`, the underlying presheaf of
-Mathlib's composite `(CategoryTheory.sheafCompose _ G).obj F` is `F.obj ⋙ G`, so the same
-isomorphism gives its stalks.
+`CategoryTheory.Limits.preservesColimitIso`. This file names it, with its germ lemma, its
+naturality in the presheaf and in the functor, and its form for a composite functor. For a sheaf
+`F`, the underlying presheaf of Mathlib's composite `(CategoryTheory.sheafCompose _ G).obj F` is
+`F.obj ⋙ G`, so the same isomorphism gives its stalks.
 
 The main example is the twist `Hom(L, F)` of a sheaf `F` of modules over a commutative ring `k`
 by a `k`-module `L`, the sheaf `(sheafCompose _ (ihom (ModuleCat.of k L))).obj F` whose sections
@@ -66,6 +66,11 @@ colimits; so for the twist by a finitely presented module `L`, the pullback of `
   `TopCat.Presheaf.germ_stalkCompIso_hom` and its naturality in the presheaf and in the functor
   (`TopCat.Presheaf.stalkFunctor_map_whiskerLeft_comp_stalkCompIso_hom`, with its form for
   `CategoryTheory.sheafCompose_map`).
+* `TopCat.Presheaf.stalkCompIso_comp`: `stalkCompIso` for a composite functor `G ⋙ G'` is
+  `stalkCompIso G'` followed by `G'` applied to `stalkCompIso G`.
+* `TopCat.Presheaf.stalkFunctor_map_sheafComposeIhomTensorIso_hom_app_hom_comp`: on stalks, the
+  isomorphism `Hom(L ⊗ L', F) ≅ Hom(L', Hom(L, F))` of
+  `CategoryTheory.Sheaf.sheafComposeIhomTensorIso` is internal currying at the stalk `F_x`.
 * `TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply`: its form
   for precomposition `MonoidalClosed.pre u` with a morphism of modules.
 * `TopCat.Presheaf.stalkCompIso_ihom_hom_germ_apply`: the isomorphism on germs for the twist
@@ -91,7 +96,7 @@ public section
 
 open CategoryTheory Limits TopologicalSpace Opposite
 
-universe v w u
+universe v w w' u
 
 namespace TopCat
 
@@ -178,6 +183,59 @@ theorem stalkFunctor_map_sheafCompose_map_app_hom_comp_stalkCompIso_hom {G' : A 
       (stalkCompIso G x F.presheaf).hom ≫ η.app (F.presheaf.stalk x) := by
   rw [sheafCompose_map_app_hom]
   exact stalkFunctor_map_whiskerLeft_comp_stalkCompIso_hom x η F.presheaf
+
+/-- For functors `G : A ⥤ B` and `G' : B ⥤ D` that both preserve the colimits defining stalks at
+`x`, the isomorphism `stalkCompIso` for the composite `G ⋙ G'` is `stalkCompIso G'` for the
+presheaf `F ⋙ G`, followed by `G'` applied to `stalkCompIso G` for `F`. -/
+theorem stalkCompIso_comp {D : Type w'} [Category.{u} D] [HasColimits D] (G' : B ⥤ D)
+    [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G'] (F : X.Presheaf A) :
+    stalkCompIso (G ⋙ G') x F = stalkCompIso G' x (F ⋙ G) ≪≫ G'.mapIso (stalkCompIso G x F) := by
+  refine Iso.ext <| stalk_hom_ext (F ⋙ G ⋙ G') fun U hx ↦ ?_
+  rw [Iso.trans_hom, Functor.mapIso_hom, germ_stalkCompIso_hom, Functor.comp_map]
+  -- the presheaves `F ⋙ G ⋙ G'` and `(F ⋙ G) ⋙ G'` agree up to `Functor.assoc`, by definition
+  exact ((germ_stalkCompIso_hom_assoc G' x (F ⋙ G) U hx _).trans
+    (by rw [← G'.map_comp, germ_stalkCompIso_hom])).symm
+
+section IhomTensor
+
+open MonoidalCategory
+
+variable [MonoidalCategory A] [MonoidalClosed A] (L L' : A)
+  [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom L)]
+  [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom L')]
+  [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom (L ⊗ L'))]
+  [(Opens.grothendieckTopology X).HasSheafCompose (ihom L)]
+  [(Opens.grothendieckTopology X).HasSheafCompose (ihom L')]
+  [(Opens.grothendieckTopology X).HasSheafCompose (ihom (L ⊗ L'))]
+
+/-- Read the stalk at `x` of the twist `Hom(L ⊗ L', F)` of a sheaf `F` as `Hom(L ⊗ L', F_x)`, and
+that of `Hom(L', Hom(L, F))` as `Hom(L', Hom(L, F_x))`, through `stalkCompIso` applied twice. Then
+the stalk map at `x` of the isomorphism `Sheaf.sheafComposeIhomTensorIso L L'` at `F` is internal
+currying `MonoidalClosed.ihomCurryIso L L'` at the stalk `F_x`. For sheaves of modules over a
+commutative ring, the hypotheses on `ihom` hold when `L` and `L'` are finitely presented, by
+`ModuleCat.preservesFilteredColimits_ihom`. -/
+@[reassoc]
+theorem stalkFunctor_map_sheafComposeIhomTensorIso_hom_app_hom_comp (F : X.Sheaf A) :
+    (stalkFunctor A x).map ((CategoryTheory.Sheaf.sheafComposeIhomTensorIso L L').hom.app F).hom ≫
+        (stalkCompIso (ihom L') x ((sheafCompose _ (ihom L)).obj F).obj).hom ≫
+        (ihom L').map (stalkCompIso (ihom L) x F.presheaf).hom =
+      (stalkCompIso (ihom (L ⊗ L')) x F.presheaf).hom ≫
+        (MonoidalClosed.ihomCurryIso L L' (F.presheaf.stalk x)).hom := by
+  refine stalk_hom_ext _ fun U hx ↦ ?_
+  rw [stalkFunctor_map_germ_assoc, CategoryTheory.Sheaf.sheafComposeIhomTensorIso_hom_app_hom_app,
+    MonoidalClosed.ihomCurryIso_hom]
+  -- the presheaf of `(sheafCompose _ G).obj P` is `P.obj ⋙ G` by definition, so the germ lemma
+  -- of `stalkCompIso` applies to the germs of the twists, stated here in these forms
+  have h : germ ((sheafCompose _ (ihom L)).obj F).obj U x hx ≫
+      (stalkCompIso (ihom L) x F.presheaf).hom = (ihom L).map (F.presheaf.germ U x hx) :=
+    germ_stalkCompIso_hom (ihom L) x F.presheaf U hx
+  refine ((congrArg (MonoidalClosed.ihomCurry L L' _ ≫ ·)
+    (germ_stalkCompIso_hom_assoc (ihom L') x ((sheafCompose _ (ihom L)).obj F).obj U hx _)).trans
+    ?_).trans (germ_stalkCompIso_hom_assoc (ihom (L ⊗ L')) x F.presheaf U hx _).symm
+  rw [← Functor.map_comp, h, MonoidalClosed.ihom_map_comp_ihomCurry]
+  dsimp only [ObjectProperty.ι_obj]
+
+end IhomTensor
 
 section Ihom
 
