@@ -23,6 +23,9 @@ finite set `s`, in the `Finset` form, which complement Tau Ceti's
 * `Finset.sum_smul_mem_intrinsicInterior_convexHull`: a combination of an affinely independent
   finite set with positive weights of sum one lies in the open simplex that it spans. This reads
   Tau Ceti's `AffineIndependent.mem_intrinsicInterior_convexHull_iff` for a finset.
+* `Finset.centroid_mem_intrinsicInterior_convexHull`: the centroid of a nonempty affinely
+  independent finite set lies in the open simplex that it spans. This reads Tau Ceti's
+  `AffineIndependent.centroid_mem_intrinsicInterior_convexHull` for a finset.
 * `Finset.lineMap_centroid_mem_intrinsicInterior_convexHull_insert`: the points strictly between
   the centroid of `τ` and a further vertex `a` lie in the open simplex of `insert a τ`.
 * `Finset.nonempty_intrinsicInterior_convexHull_insert_inter_of_sSameSide`: if `b` lies strictly
@@ -52,6 +55,15 @@ theorem Finset.sum_smul_mem_intrinsicInterior_convexHull {s : Finset E}
   refine ⟨fun y => w y, fun y => hw₀ _ y.property, hw₁', ?_⟩
   rw [Finset.affineCombination_eq_linear_combination _ _ _ hw₁']
   exact Finset.sum_coe_sort s fun y => w y • y
+
+/-- The centroid of a nonempty affinely independent finite set lies in the open simplex that the
+set spans. -/
+theorem Finset.centroid_mem_intrinsicInterior_convexHull {s : Finset E} (hne : s.Nonempty)
+    (hs : AffineIndependent ℝ ((↑) : s → E)) :
+    s.centroid ℝ id ∈ intrinsicInterior ℝ (convexHull ℝ (s : Set E)) := by
+  have : Nonempty s := hne.coe_sort
+  rw [← Finset.centroid_univ, ← Finset.setOfPred_mem, ← Subtype.range_coe_subtype]
+  exact hs.centroid_mem_intrinsicInterior_convexHull
 
 /-- Moving from the centroid of a nonempty finite set `τ` towards a point `a ∉ τ`, a positive
 distance less than the whole way, lands in the open simplex spanned by `insert a τ`, when that set
@@ -109,13 +121,8 @@ theorem Finset.nonempty_intrinsicInterior_convexHull_insert_inter_of_sSameSide [
   -- Moving from the centroid `c` of `τ` inside the affine span of `τ` keeps us in the simplex of
   -- `τ` for a while.
   set c : E := τ.centroid ℝ id
-  have : Nonempty τ := hτ.to_subtype
-  have hc : c ∈ intrinsicInterior ℝ (convexHull ℝ (τ : Set E)) := by
-    have hτi : AffineIndependent ℝ ((↑) : τ → E) := hs.mono (by exact_mod_cast subset_insert a τ)
-    have h : univ.centroid ℝ ((↑) : τ → E) ∈
-        intrinsicInterior ℝ (convexHull ℝ (Set.range ((↑) : τ → E))) :=
-      hτi.centroid_mem_intrinsicInterior_convexHull
-    rwa [centroid_univ, Subtype.range_coe_subtype, setOfPred_mem] at h
+  have hc : c ∈ intrinsicInterior ℝ (convexHull ℝ (τ : Set E)) :=
+    centroid_mem_intrinsicInterior_convexHull hτ (hs.mono (by exact_mod_cast subset_insert a τ))
   have hcA : c ∈ A := by
     have h := TauCeti.intrinsicInterior_subset_affineSpan hc
     rwa [affineSpan_convexHull] at h
