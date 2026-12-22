@@ -98,7 +98,7 @@ theorem pullback_segmentMap_eq
   -- The point `z` is a node or a mark of the segment, so `φ z` is a node or a mark of the fibre.
   have h0 : ∀ u', α.chart.pullback (α.perturbation e).val φ u' z = 0 := by
     refine α.chart.pullback_eq_zero_of_mem_relativeFormsVanishingNear
-      (α.perturbation_mem_relativeFormsVanishingNear e) φ ?_
+      (α.chart.perturbationForms_le_relativeFormsVanishingNear (α.perturbation e).property) φ ?_
     obtain hn | ⟨l, hl⟩ :=
       (D.segment a b h).mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured hz'
     · refine Or.inl ((α.chart.fibreHomeomorph_mem_nodes_iff b₀ _).2 ?_)
