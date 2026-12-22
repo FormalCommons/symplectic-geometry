@@ -97,14 +97,13 @@ the data `0`, `K_{χ k} dt`, and the structure `σ.J (ℓ (z.1))`, and these res
   with a mass `mass i`;
 * one of them, `root`, has root centres `0`, root scales `1`, root point `z` and mass `m z`, and
   every other one is the child, at a bubbling point of another level, with the mass of that
-  bubbling point;
+  bubbling point, and every bubbling point of a level has such a child among them;
 * their spheres `sphere i`, the smooth pseudoholomorphic maps of `OnePoint ℂ` that are the maps of
   the levels on the plane and their limits at `∞`, have energies `TauCeti.SmoothTwoForm.energy`
   summing to `m z`.
 
 Moreover:
 
-* every bubbling point of a level has such a child among them;
 * the masses of the bubbling points of each level lie between `η` and its mass minus `η`, and its
   mass is the area of its map plus the masses of its bubbling points;
 * each level whose map is constant has at least two bubbling points;
@@ -145,9 +144,6 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_su
           (fun s ε w ↦ (∀ᶠ k in atTop, 0 < ε k) ∧ (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧
             Tendsto (fun k ↦ s k + ε k • w) atTop (𝓝 z))
           (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
-        (∀ j', ∀ w ∈ T.Z j', ∃ j ≠ T.root, T.w j = w ∧
-          T.s j = (fun k ↦ T.s j' k + T.ε j' k • T.s' j' k) ∧
-          T.ε j = (fun k ↦ T.ε j' k * T.ε' j' k) ∧ T.mass j = T.m' j' w) ∧
         (∀ j, ∀ w ∈ T.Z j, η ≤ T.m' j w ∧ T.m' j w + η ≤ T.mass j) ∧
         (∀ j, T.mass j = (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (T.v j) y) +
           ∑ w ∈ T.Z j, T.m' j w) ∧
@@ -192,17 +188,14 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_su
         (fun s ε w ↦ (∀ᶠ k in atTop, 0 < ε k) ∧ (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧
           Tendsto (fun k ↦ s k + ε k • w) atTop (𝓝 z))
         (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
-      (∀ j', ∀ w ∈ L.Z j', ∃ j ≠ L.root, L.w j = w ∧
-        L.s j = (fun k ↦ L.s j' k + L.ε j' k • L.s' j' k) ∧
-        L.ε j = (fun k ↦ L.ε j' k * L.ε' j' k) ∧ L.mass j = L.m' j' w) ∧
       (∀ j, ∀ w ∈ L.Z j, η ≤ L.m' j w ∧ L.m' j w + η ≤ L.mass j) ∧
       (∀ j, L.mass j = (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v j) y) +
         ∑ w ∈ L.Z j, L.m' j w) ∧
       (m z = ∑ j, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v j) y) ∧
       ∀ j, (∀ y y', L.v j y = L.v j y') → 2 ≤ (L.Z j).card by
-    obtain ⟨L, hclos, hgap, hid, hsum, hghost⟩ := hlev
+    obtain ⟨L, hgap, hid, hsum, hghost⟩ := hlev
     obtain ⟨T, rfl⟩ := L.exists_bubbleTreeSpheres hsum
-    exact ⟨T, hclos, hgap, hid, hghost, T.energy_sphere⟩
+    exact ⟨T, hgap, hid, hghost, T.energy_sphere⟩
   -- The energy densities of the shifted cylinders are continuous, so integrable on balls.
   have hint (k : ℕ) (y : ℝ × ℝ) (R : ℝ) : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0)
       (σ.cylinderKt φ (r k)) (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2))) (ball y R) :=

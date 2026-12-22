@@ -32,6 +32,12 @@ their base points and their images under a continuous `f : X → Y` converge, if
 on the fibre of the limit (`TopologicalSpace.NonemptyCompacts.tendsto_of_tendsto_map_of_injOn`):
 by the tube lemma, a closed set that the limit fibre meets only away from the preimage of a
 compact set stays away from it over a neighbourhood of the base point.
+
+The space of compact subsets of a pseudo-metrizable space, with the Vietoris topology, is
+pseudo-metrizable (`TopologicalSpace.Compacts.pseudoMetrizableSpace`): Mathlib's Hausdorff
+uniform structure on `Compacts` (`TopologicalSpace.Compacts.uniformSpace`) induces the Vietoris
+topology, and is countably generated when the uniformity of the space is. For a metrizable space,
+instance search then finds that the compact subsets form a metrizable space, as they are Hausdorff.
 -/
 
 public section
@@ -151,5 +157,19 @@ theorem tendsto_of_tendsto_map_of_injOn {f : X → Y} (hf : Continuous f) {p : X
 end Fibres
 
 end TopologicalSpace.NonemptyCompacts
+
+namespace TopologicalSpace.Compacts
+
+/-- **The compact subsets of a pseudo-metrizable space form a pseudo-metrizable space** for the
+Vietoris topology: for any pseudo-metric inducing the topology of `α`, the Hausdorff uniform
+structure induces the Vietoris topology of `Compacts α` and is countably generated. -/
+instance pseudoMetrizableSpace {α : Type*} [TopologicalSpace α] [PseudoMetrizableSpace α] :
+    PseudoMetrizableSpace (Compacts α) :=
+  letI := pseudoMetrizableSpacePseudoMetric α
+  have : (uniformity (Compacts α)).IsCountablyGenerated :=
+    (uniformity_basis_dist_inv_nat_succ (α := α)).uniformity_compacts.isCountablyGenerated
+  UniformSpace.pseudoMetrizableSpace
+
+end TopologicalSpace.Compacts
 
 end
