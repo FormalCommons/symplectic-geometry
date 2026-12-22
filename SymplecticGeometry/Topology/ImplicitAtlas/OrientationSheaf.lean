@@ -92,10 +92,10 @@ footprint maps compose as `ψ_IJ ∘ ψ_JK = ψ_IK` on `W_IK`
 Over `W_IJ`, the sheaf `o_(X_J^reg) ⊗ o_(E_J)^∨` restricted from `Z_J` and the pullback along
 `ψ_IJ` of `o_(X_I^reg) ⊗ o_(E_I)^∨` are isomorphic:
 `TauCeti.ImplicitAtlasWithBoundary.regZeroSetSliceOrientationIso`, with
-`regZeroSetSliceOrientationIso_def`. It splits the orientation line of `E_J` along `I ⊆ J`
-(`Representation.orientationSplitting`) and exchanges the two factors with the Koszul sign
-`(-1)^(dim E_I · dim E_(J∖I))`. Then `regZeroSetSliceNormalOrientationIso` cancels the factor
-`k ⊗ o(E_(J∖I))` against the normal directions of the slice by the slice isomorphism
+`regZeroSetSliceOrientationIso_def`. It splits the orientation line of `E_J` along `I ⊆ J` with the
+factors exchanged and the Koszul sign `(-1)^(dim E_I · dim E_(J∖I))`
+(`Representation.orientationSplittingKoszul`). Then `regZeroSetSliceNormalOrientationIso` cancels
+the factor `k ⊗ o(E_(J∖I))` against the normal directions of the slice by the slice isomorphism
 `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso` for the normal coordinate
 `s_(J∖I)`, and identifies the orientation sheaf of the slice with the pullback of that of
 `X_I^reg` along the local homeomorphism `ψ_IJ`
@@ -838,8 +838,9 @@ composite (`regZeroSetSliceOrientationIso_def`) of
 
 * the twist moved past the pullback along `w` (`TopCat.Sheaf.pullbackSheafComposeIso`);
 * the twist along the splitting `k ⊗ o(E_J) ≅ (k ⊗ o(E_(J∖I))) ⊗ (k ⊗ o(E_I))`, which is
-  `Representation.orientationSplitting` followed by the exchange of the two factors with the
-  Koszul sign `(-1)^(a b)`, `x ⊗ y ↦ (-1)^(a b) • y ⊗ x`; then the currying
+  `Representation.orientationSplittingKoszul`: `Representation.orientationSplitting` followed
+  by the exchange of the two factors with the Koszul sign `(-1)^(a b)`,
+  `x ⊗ y ↦ (-1)^(a b) • y ⊗ x`; then the currying
   `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`, which makes the twist by `k ⊗ o(E_J)` the
   twist by `k ⊗ o(E_I)` of the twist by `k ⊗ o(E_(J∖I))`;
 * inside the twist by `k ⊗ o(E_I)`, the slice comparison
@@ -860,10 +861,7 @@ def regZeroSetSliceOrientationIso {I J : Finset A} (h : I ⊆ J) :
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
       (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).app _ ≪≫
     (sheafComposeMapIso _ (MonoidalClosed.internalHom.mapIso
-      ((Representation.orientationSplitting ρ k h).toLinearEquiv ≪≫ₗ
-        TensorProduct.comm k _ _ ≪≫ₗ
-        LinearEquiv.smulOfUnit ((-1 : kˣ) ^ (Module.finrank ℝ ((α : I) → E α) *
-          Module.finrank ℝ ((α : (J \ I : Finset A)) → E α)))).symm.toModuleIso.op)).app _ ≪≫
+      (Representation.orientationSplittingKoszul ρ k h).toLinearEquiv.symm.toModuleIso.op)).app _ ≪≫
     (Sheaf.sheafComposeIhomTensorIso
       (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
       (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).app _ ≪≫
@@ -879,10 +877,8 @@ theorem regZeroSetSliceOrientationIso_def {I J : Finset A} (h : I ⊆ J) :
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
           (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).app _ ≪≫
         (sheafComposeMapIso _ (MonoidalClosed.internalHom.mapIso
-          ((Representation.orientationSplitting ρ k h).toLinearEquiv ≪≫ₗ
-            TensorProduct.comm k _ _ ≪≫ₗ
-            LinearEquiv.smulOfUnit ((-1 : kˣ) ^ (Module.finrank ℝ ((α : I) → E α) *
-              Module.finrank ℝ ((α : (J \ I : Finset A)) → E α)))).symm.toModuleIso.op)).app _ ≪≫
+          (Representation.orientationSplittingKoszul ρ k h).toLinearEquiv.symm.toModuleIso.op)).app
+          _ ≪≫
         (Sheaf.sheafComposeIhomTensorIso
           (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
           (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).app _ ≪≫
