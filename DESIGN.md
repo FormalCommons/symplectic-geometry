@@ -599,8 +599,10 @@ These conventions serve parts 67–75.
 - **Classes of loops.** A class of loops in $M$ up to free homotopy is a point
   of `ZerothHomotopy C(AddCircle (1 : ℝ), M)`; Tau Ceti states its free
   loop results for `C(Circle, M)`, and Mathlib's `AddCircle.homeomorphCircle`
-  carries them over. The classes of cylinders between loops and the
-  groups $\Gamma_c$ (`torusClasses c`) are those of *Floer trajectories*
+  carries them over. The classes of cylinders between loops, quotients of
+  Mathlib's `ContinuousMap.Homotopy`, and the groups $\Gamma_c$
+  (`torusClasses c`, the range of Tau Ceti's `TauCeti.freeLoopTorusClassHom`)
+  are those of *Floer trajectories*
   (`AlgebraicTopology/Singular/CylinderClass.lean`), and *Hamiltonian
   Floer cohomology* states its results for each class $c$ with them.
 
@@ -4965,7 +4967,7 @@ loops, cappings by cylinders and trivializations, Ginzburg–Gürel
 
 | Item | Where |
 |---|---|
-| *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`) | *Floer trajectories* (`Simplex/`, `ReferenceLoop.lean`, `LoopCappedOrbit.lean`, `Trajectory/`, `Thickening/`, and `AlgebraicTopology/Singular/CylinderClass.lean` for the classes of cylinders and $\Gamma_c$). Existing inputs: the free homotopy classes of loops, `ZerothHomotopy C(Circle, X)` in Tau Ceti's `AlgebraicTopology/FundamentalGroup/FreeLoop.lean`, and the torus class `TauCeti.addCircleProdFundamentalClass`. |
+| *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`) | *Floer trajectories* (`Simplex/`, `ReferenceLoop.lean`, `LoopCappedOrbit.lean`, `Trajectory/`, `Thickening/`, and `AlgebraicTopology/Singular/CylinderClass.lean` for the classes of cylinders and $\Gamma_c$). Existing inputs: the free homotopy classes of loops, `ZerothHomotopy C(Circle, X)` in Tau Ceti's `AlgebraicTopology/FundamentalGroup/FreeLoop.lean`, the torus class of a loop of free loops `TauCeti.freeLoopTorusClassHom` (`AlgebraicTopology/Homotopy/LoopSpace/TorusClass.lean`), whose range is $\Gamma_c$, and Mathlib's `ContinuousMap.Homotopy` for the cylinders. |
 | *Hamiltonian Floer cohomology for closed symplectic manifolds* (`PW3VE`, `6XYWZ@2`) | *Hamiltonian Floer cohomology* (`Cohomology/Basic.lean`). |
 | *The circle action for small Hamiltonian functions* (`WYMZB`, `EZVVT@3`) | *Hamiltonian Floer cohomology* (`Cohomology/SmallHamiltonian.lean`). |
 | *Calculation of Hamiltonian Floer cohomology* (`YK817`, `ZZGDX@2`) | *Hamiltonian Floer cohomology* (`Cohomology/Calculation.lean`). |

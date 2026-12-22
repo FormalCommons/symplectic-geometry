@@ -233,51 +233,77 @@ contains.
   `TauCeti.SmoothTwoForm.frameConleyZehnderIndex`
   (`Geometry/Symplectic/Manifold/ConleyZehnder.lean`,
   `Floer/Cap/TrivializedLoop.lean`).
+- Tau Ceti: the torus swept by a loop of free loops. For `γ : C(Circle, X)`,
+  `TauCeti.freeLoopTorusClassHom X γ : Additive (HomotopyGroup (Fin 1)
+  C(Circle, X) γ) →+ H₂(X; ℤ)` sends a loop of free loops at `γ` to the
+  class of the torus it sweeps; its range is the plan's $\Gamma_c$ for the
+  class `c` of `γ`. `TauCeti.range_freeLoopTorusClassHom_const` says that at
+  a constant loop that range is the range of `TauCeti.hurewiczIntHom X x 1`,
+  and `TauCeti.freeLoopTorusClassHom_const_mem_sphericalClasses` that it is
+  spherical (`AlgebraicTopology/Homotopy/LoopSpace/TorusClass.lean`).
+  `TauCeti.freeLoopTorusMap ℓ` is the torus swept by a circle `ℓ` of free
+  loops, with the loop coordinate first and the parameter second, and
+  `TauCeti.freeLoopTorusClassHom_ofMul_mk_eq_singularHomologyMap` and
+  `TauCeti.exists_freeLoopTorusClassHom_eq_singularHomologyMap` identify the
+  torus class with the push-forward
+  `ContinuousMap.singularHomologyMap ℤ 2 f (addCircleProdFundamentalClass 1 1)`
+  of the parameter torus along that map `f`
+  (`AlgebraicTopology/Homotopy/LoopSpace/ParameterTorus.lean`).
+- Mathlib and Tau Ceti: a cylinder from `x` to `y` is a
+  `ContinuousMap.Homotopy x y`, with `Homotopy.refl`, `.trans`, `.symm`,
+  `apply_zero` and `apply_one`; `ContinuousMap.homotopic_iff_joined`
+  (Tau Ceti, `Topology/Homotopy/Homotopic/With.lean`) says that two maps are
+  homotopic iff they are joined in the mapping space. Tau Ceti's ordered
+  triangulation of a singular cube, `TauCeti.SingularCube.orderedChain` with
+  `TauCeti.SingularCube.orderedChain_two` for a square cut into two
+  simplices (`AlgebraicTopology/Singular/Cubical/Triangulation/Chains.lean`,
+  `Square.lean`), gives the singular `2`-chain of a cylinder.
 - Tau Ceti's cylinder classes of `Floer/Cap/Cylinder.lean` are differences
   of caps of contractible orbits in its period group, not classes of
   cylinders between two arbitrary loops, and its caps
   (`RawCap`, `SphericalCapClass`) need contractible loops. Neither Tau Ceti,
   Mathlib nor the library has classes of cylinders between loops in the
-  plan's sense, the group $\Gamma_c$, or reference loops.
+  plan's sense, or reference loops.
 
 ### New files
 
 - `SymplecticGeometry/AlgebraicTopology/Singular/CylinderClass.lean`, in the
   namespace `SymplecticGeometry`: pure topology, for any topological space
   `X` and loops `x y : C(AddCircle (1 : ℝ), X)`.
-  - `Cylinder x y`: continuous maps `unitInterval × AddCircle 1 → X` that
-    restrict to `x` at `0` and to `y` at `1`, with `Cylinder.refl`,
-    `Cylinder.trans` and `Cylinder.symm`.
-  - `Cylinder.chain w`: the singular `2`-chain of `w`, the square cut into
-    two simplices, whose boundary is the circuit chain of `y` minus that of
-    `x`; and `torusMapClass f`, for `f : C(AddCircle 1 × AddCircle 1, X)`, the
-    image of `TauCeti.addCircleProdFundamentalClass 1 1` in
-    $H_2(X;\mathbb Z)$. It is not Tau Ceti's `TauCeti.torusClass`, the
-    first homology class of a curve on the standard torus.
-  - `CylinderClass x y`: cylinders modulo `w ~ w'` iff the cycle
-    `chain w - chain w'` is zero in $H_2(X;\mathbb Z)$, so that
-    transitivity is the additivity of homology. `Cylinder.homologyClass_chain_sub`
-    shows that this class is `torusMapClass` of the torus glued from `w` and
-    the reversed `w'`, so that the relation is the plan's. API: `mk`,
-    `CylinderClass.trans` (written `+`, the plan's concatenation) with
-    associativity and `refl` as unit, and `CylinderClass.nonempty_iff`:
-    there is a cylinder from `x` to `y` iff the two loops lie in the same
-    class of `ZerothHomotopy C(AddCircle 1, X)`. So a trajectory between
-    solutions in different classes has no class to carry, and there is
-    none, as the plan says.
+  - `CylinderClass x y`: the quotient of `ContinuousMap.Homotopy x y` by
+    `w ~ w'` iff the cycle of `w` minus that of `w'` is zero in
+    $H_2(X;\mathbb Z)$, the chain of a homotopy being the ordered
+    triangulation `TauCeti.SingularCube.orderedChain` of its square, whose
+    boundary is the circuit chain of `y` minus that of `x`; so transitivity
+    is the additivity of homology. `CylinderClass.homologyClass_chain_sub` shows
+    that this class is the push-forward of
+    `TauCeti.addCircleProdFundamentalClass 1 1` along the torus glued from
+    `w` and the reversed `w'`, so that the relation is the plan's. API:
+    `mk`, `CylinderClass.trans` (written `+`, the plan's concatenation) with
+    associativity and `refl` as unit, and `CylinderClass.nonempty_iff`, from
+    `ContinuousMap.homotopic_iff_joined`: there is a cylinder from `x` to
+    `y` iff the two loops lie in the same class of
+    `ZerothHomotopy C(AddCircle 1, X)`. So a trajectory between solutions in
+    different classes has no class to carry, and there is none, as the plan
+    says.
   - `torusClasses c`, for `c : ZerothHomotopy C(AddCircle 1, X)`: the
-    plan's $\Gamma_c$, the subgroup of $H_2(X;\mathbb Z)$ of the classes
-    `torusMapClass f` of the maps `f` whose loops `t ↦ f (s, t)` lie in `c`
-    (a subgroup, since two such tori can be moved to a common loop and
-    concatenated in `s`).
+    plan's $\Gamma_c$, defined as `(TauCeti.freeLoopTorusClassHom X γ).range`
+    for a representative of `c` read on `Circle` through
+    `AddCircle.homeomorphCircle`, so a subgroup with no further proof; the
+    one new lemma says that it does not depend on the representative. The
+    glued torus of a cylinder has the homotopy parameter first and the loop
+    coordinate second, while Tau Ceti's torus has the loop coordinate
+    first; the swap of the factors only changes the sign of the class, so
+    the subgroup is the same, and the torsor below uses the order of the
+    cylinders.
     API: for loops `x y` in `c`, the equivalence
     `CylinderClass.equivTorusClasses : CylinderClass x x ≃ torusClasses c`
     (independence of `x` included), and the `AddTorsor (torusClasses c)
     (CylinderClass x y)` with the plan's translation $\beta\mapsto\beta+h$;
     `torusClasses_const`: for the class of the constant loop at `m`, the
-    group is the range of `TauCeti.hurewiczIntHom X m 1`, the image of
-    $\pi_2$ of the component of `m`, and `sphericalClasses X 1` when `X`
-    is path connected (`TauCeti.sphericalClasses_eq_range`);
+    group is the range of `TauCeti.hurewiczIntHom X m 1`, from
+    `TauCeti.range_freeLoopTorusClassHom_const`, and `sphericalClasses X 1`
+    when `X` is path connected (`TauCeti.sphericalClasses_eq_range`);
     `range_hurewiczIntHom_le_torusClasses`: that range lies in $\Gamma_c$
     for every class `c` over the component of `m`; and the plan's example
     on `AddCircle 1 × AddCircle 1`: $\Gamma_c=0$ for the constant loops
