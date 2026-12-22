@@ -1,0 +1,153 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Analysis.Convex.Intrinsic
+public import Mathlib.Analysis.Convex.Side
+public import Mathlib.Analysis.Normed.Module.Basic
+import TauCeti.Analysis.Convex.Intrinsic
+import TauCeti.Analysis.Convex.OpenSimplex
+
+/-!
+# Points of open simplices
+
+Facts about the open simplex `intrinsicInterior ℝ (convexHull ℝ s)` of an affinely independent
+finite set `s`, in the `Finset` form, which complement Tau Ceti's
+`TauCeti/Analysis/Convex/OpenSimplex.lean`.
+
+## Main results
+
+* `Finset.sum_smul_mem_intrinsicInterior_convexHull`: a combination of an affinely independent
+  finite set with positive weights of sum one lies in the open simplex that it spans. This reads
+  Tau Ceti's `AffineIndependent.mem_intrinsicInterior_convexHull_iff` for a finset.
+* `Finset.lineMap_centroid_mem_intrinsicInterior_convexHull_insert`: the points strictly between
+  the centroid of `τ` and a further vertex `a` lie in the open simplex of `insert a τ`.
+* `Finset.nonempty_intrinsicInterior_convexHull_insert_inter_of_sSameSide`: if `b` lies strictly
+  on the side of `a` with respect to `affineSpan ℝ τ`, the open simplex of `insert a τ` meets the
+  closed simplex of `insert b τ`.
+
+## References
+
+* [C. P. Rourke, B. J. Sanderson, *Introduction to Piecewise-Linear Topology*][RourkeSanderson1972],
+  Chapter 2.
+-/
+
+public section
+
+open Set Filter Topology
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- A combination of the points of an affinely independent finite set with positive weights of
+sum one lies in the open simplex that the set spans. -/
+theorem Finset.sum_smul_mem_intrinsicInterior_convexHull {s : Finset E}
+    (hs : AffineIndependent ℝ ((↑) : s → E)) {w : E → ℝ} (hw₀ : ∀ y ∈ s, 0 < w y)
+    (hw₁ : ∑ y ∈ s, w y = 1) :
+    ∑ y ∈ s, w y • y ∈ intrinsicInterior ℝ (convexHull ℝ (s : Set E)) := by
+  rw [← Finset.setOfPred_mem, ← Subtype.range_coe_subtype, hs.mem_intrinsicInterior_convexHull_iff]
+  have hw₁' : ∑ y : s, w y = 1 := by rw [Finset.sum_coe_sort s w, hw₁]
+  refine ⟨fun y => w y, fun y => hw₀ _ y.property, hw₁', ?_⟩
+  rw [Finset.affineCombination_eq_linear_combination _ _ _ hw₁']
+  exact Finset.sum_coe_sort s fun y => w y • y
+
+/-- Moving from the centroid of a nonempty finite set `τ` towards a point `a ∉ τ`, a positive
+distance less than the whole way, lands in the open simplex spanned by `insert a τ`, when that set
+is affinely independent. -/
+theorem Finset.lineMap_centroid_mem_intrinsicInterior_convexHull_insert [DecidableEq E]
+    {τ : Finset E} {a : E} (hs : AffineIndependent ℝ ((↑) : ↥(insert a τ) → E)) (haτ : a ∉ τ)
+    (hne : τ.Nonempty) {μ : ℝ} (hμ₀ : 0 < μ) (hμ₁ : μ < 1) :
+    AffineMap.lineMap (τ.centroid ℝ id) a μ ∈
+      intrinsicInterior ℝ (convexHull ℝ (insert a (τ : Set E))) := by
+  set n : ℝ := (τ.card : ℝ)
+  have hn : 0 < n := by simp [n, hne.card_pos]
+  set w : E → ℝ := Function.update (fun _ => (1 - μ) * n⁻¹) a μ
+  have hwτ : ∀ z ∈ τ, w z = (1 - μ) * n⁻¹ := fun z hz =>
+    Function.update_of_ne (by rintro rfl; exact haτ hz) _ _
+  have hwa : w a = μ := Function.update_self ..
+  have h := sum_smul_mem_intrinsicInterior_convexHull hs (w := w) (by
+      intro z hz
+      rcases mem_insert.1 hz with rfl | hz
+      · exact hwa ▸ hμ₀
+      · exact hwτ z hz ▸ mul_pos (by linarith) (inv_pos.2 hn))
+    (by
+      rw [sum_insert haτ, hwa, sum_congr rfl hwτ, sum_const, nsmul_eq_mul]
+      field_simp
+      ring)
+  rw [coe_insert] at h
+  convert h using 1
+  rw [sum_insert haτ, hwa, sum_congr rfl fun z hz => by rw [hwτ z hz], centroid_def,
+    affineCombination_eq_linear_combination _ _ _ (sum_centroidWeights_eq_one_of_nonempty ℝ τ hne),
+    AffineMap.lineMap_apply_module]
+  simp only [centroidWeights_apply, id, smul_sum, smul_smul, n]
+  rw [add_comm]
+
+/-- If a point `b` lies strictly on the side of `a` with respect to the affine span of a finite set
+`τ`, and `insert a τ` is affinely independent, then the open simplex spanned by `insert a τ` meets
+the closed simplex spanned by `insert b τ`: for the centroid `c` of `τ`, the point
+`c + ε • (a - c)` lies in both for `ε > 0` small. -/
+theorem Finset.nonempty_intrinsicInterior_convexHull_insert_inter_of_sSameSide [DecidableEq E]
+    {τ : Finset E} {a b : E} (hs : AffineIndependent ℝ ((↑) : ↥(insert a τ) → E))
+    (h : (affineSpan ℝ (τ : Set E)).SSameSide a b) :
+    (intrinsicInterior ℝ (convexHull ℝ (insert a (τ : Set E))) ∩
+      convexHull ℝ (insert b (τ : Set E))).Nonempty := by
+  set A := affineSpan ℝ (τ : Set E)
+  have hτ : τ.Nonempty := coe_nonempty.1 ((affineSpan_nonempty ℝ).1 h.nonempty)
+  have haτ : a ∉ τ := fun ha => h.left_notMem (subset_affineSpan ℝ _ ha)
+  -- Write `b` as `r • (a - p₁) + p₀` with `r > 0` and `p₀`, `p₁` in the affine span of `τ`.
+  obtain ⟨p₁, hp₁, p₀, hp₀, hray⟩ := h.wSameSide
+  obtain ⟨r, hr, hrb⟩ := hray.exists_pos_left
+    (vsub_ne_zero.2 fun e => h.left_notMem (e ▸ hp₁))
+    (vsub_ne_zero.2 fun e => h.right_notMem (e ▸ hp₀))
+  have hb : b = r • (a - p₁) + p₀ := by
+    rw [vsub_eq_sub, vsub_eq_sub] at hrb
+    rw [hrb]
+    abel
+  subst hb
+  -- Moving from the centroid `c` of `τ` inside the affine span of `τ` keeps us in the simplex of
+  -- `τ` for a while.
+  set c : E := τ.centroid ℝ id
+  have : Nonempty τ := hτ.to_subtype
+  have hc : c ∈ intrinsicInterior ℝ (convexHull ℝ (τ : Set E)) := by
+    have hτi : AffineIndependent ℝ ((↑) : τ → E) := hs.mono (by exact_mod_cast subset_insert a τ)
+    have h : univ.centroid ℝ ((↑) : τ → E) ∈
+        intrinsicInterior ℝ (convexHull ℝ (Set.range ((↑) : τ → E))) :=
+      hτi.centroid_mem_intrinsicInterior_convexHull
+    rwa [centroid_univ, Subtype.range_coe_subtype, setOfPred_mem] at h
+  have hcA : c ∈ A := by
+    have h := TauCeti.intrinsicInterior_subset_affineSpan hc
+    rwa [affineSpan_convexHull] at h
+  set v : E := (c - p₀) + r • (p₁ - c)
+  have hv : v ∈ (affineSpan ℝ (convexHull ℝ (τ : Set E))).direction := by
+    rw [affineSpan_convexHull]
+    exact A.direction.add_mem (AffineSubspace.vsub_mem_direction hcA hp₀)
+      (A.direction.smul_mem r (AffineSubspace.vsub_mem_direction hp₁ hcA))
+  have hev : ∀ᶠ t in 𝓝 (0 : ℝ), c + t • v ∈ convexHull ℝ (τ : Set E) :=
+    TauCeti.eventually_add_smul_mem_of_mem_intrinsicInterior hc hv
+  have hlim : Tendsto (fun l : ℝ => l / (1 - l)) (𝓝[>] 0) (𝓝 0) := by
+    have : Tendsto (fun l : ℝ => l / (1 - l)) (𝓝 0) (𝓝 (0 / (1 - 0))) :=
+      tendsto_id.div (tendsto_const_nhds.sub tendsto_id) (by norm_num)
+    simpa using this.mono_left nhdsWithin_le_nhds
+  have hsmall : ∀ᶠ l in 𝓝[>] (0 : ℝ), l * r < 1 ∧ l < 1 := by
+    have h1 : Tendsto (fun l : ℝ => l * r) (𝓝[>] 0) (𝓝 0) := by
+      simpa using (tendsto_id.mul_const r).mono_left (nhdsWithin_le_nhds (a := (0 : ℝ)))
+    exact (h1.eventually (gt_mem_nhds one_pos)).and
+      ((tendsto_id.mono_left nhdsWithin_le_nhds).eventually (gt_mem_nhds one_pos))
+  obtain ⟨l, ⟨hlr, hl1⟩, hq, hl0⟩ :=
+    (hsmall.and ((hlim.eventually hev).and self_mem_nhdsWithin)).exists
+  -- The point `c + (l * r) • (a - c)` lies in the open simplex of `insert a τ`, and in the closed
+  -- simplex of `insert b τ`, between a point of the simplex of `τ` and `b`.
+  refine ⟨AffineMap.lineMap c a (l * r), lineMap_centroid_mem_intrinsicInterior_convexHull_insert
+    hs haτ hτ (mul_pos hl0 hr) hlr, ?_⟩
+  have hq' : c + (l / (1 - l)) • v ∈ convexHull ℝ (insert (r • (a - p₁) + p₀) (τ : Set E)) :=
+    convexHull_mono (Set.subset_insert _ _) hq
+  have := convex_convexHull ℝ _ hq' (subset_convexHull ℝ _ (Set.mem_insert _ _))
+    (by linarith : 0 ≤ 1 - l) hl0.le (by ring)
+  convert this using 1
+  simp only [AffineMap.lineMap_apply_module, v, smul_add, smul_sub, smul_smul]
+  field_simp
+  module
+
+end
