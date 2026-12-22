@@ -5,14 +5,19 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
+import Mathlib.Analysis.Analytic.Constructions
+import Mathlib.Analysis.Analytic.Polynomial
+import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
+import TauCeti.Topology.Compactification.OnePoint.Division
 
 /-!
 # The labels and coordinates of the cross-ratio chart at a stable tree
@@ -57,6 +62,17 @@ sphere, in the order that `TreeCurve.ChartLabels.coordIndexEquiv` gives. All of 
 at the class `C.toModuli hC` of `C`, so `C.toModuli hC` lies in the open set
 `TreeCurve.crossRatioChartSource C hC` where they are finite, on which the chart is continuous.
 
+To compare the chart with the plumbing of `Smooth/Plumbing.lean`, a point `y` of the coordinate
+space `Fin (card L - 3) → ℂ` gives parameters of the plumbing,
+`TreeCurve.ChartLabels.plumbParams`: each stratum coordinate becomes the stratum parameter of
+its special point, each triple point keeps the parameter `0`, and each node coordinate becomes
+the gluing parameter of its node. The chart of the plumbing `TreeCurve.plumbChart C hC` sends
+`y` to the cross-ratio chart of `TreeCurve.plumb C hC` at these parameters. Near `0` the cross
+ratios of the plumbing are quotients of polynomials (`TreeCurve.eventually_coe_plumb`), so each
+coordinate of the chart of the plumbing is a quotient of two polynomials in `y` whose denominator
+does not vanish at `0`, where the cross ratio is finite. So the chart of the plumbing is analytic,
+and in particular smooth, on a neighbourhood of `0`.
+
 The coordinate of a node `f` stays `0` at the plumbing `TreeCurve.plumb C hC s t` near `(0, 0)`
 wherever `t f = 0` (`TreeCurve.eventually_crossRatioChart_plumb_node_eq_zero`). Every component
 lies on one side of `f` (`TreeCurve.ChartLabels.crosses_quad_or_crosses_quad`): seen from it,
@@ -80,6 +96,10 @@ plumbing vanishes, while its denominator does not, since the cross ratio of `C` 
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatioChart`: the cross-ratio chart at a stable
   tree, and `SymplecticGeometry.StableCurve.TreeCurve.crossRatioChartSource`: the open set where
   the cross ratios that it reads are finite.
+* `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.plumbParams`: the parameters of the
+  plumbing at a point of the coordinate space, and
+  `SymplecticGeometry.StableCurve.TreeCurve.plumbChart`: the cross-ratio chart of the plumbing
+  at these parameters.
 
 ## Main results
 
@@ -93,6 +113,13 @@ plumbing vanishes, while its denominator does not, since the cross ratio of `C` 
   `SymplecticGeometry.StableCurve.TreeCurve.isOpen_crossRatioChartSource`,
   `SymplecticGeometry.StableCurve.TreeCurve.continuousOn_crossRatioChart`: the chart is
   continuous on an open neighbourhood of the class of `C`.
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_continuousAt_plumb_plumbParams`: the
+  plumbing at these parameters is continuous near `0`.
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_plumbChart_coordIndexEquiv_eq_div`,
+  `SymplecticGeometry.StableCurve.TreeCurve.eventually_analyticAt_plumbChart`,
+  `SymplecticGeometry.StableCurve.TreeCurve.contDiffAt_plumbChart`: near `0` the chart of the
+  plumbing is a quotient of polynomials with nonvanishing denominators, so it is analytic and
+  smooth there.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_plumb_coordQuad_node_eq_zero`,
   `SymplecticGeometry.StableCurve.TreeCurve.eventually_crossRatioChart_plumb_node_eq_zero`: near
   `(0, 0)`, the cross ratio and the coordinate of a node at the plumbing vanish wherever its
@@ -717,6 +744,144 @@ theorem eventually_crossRatioChart_plumb_node_eq_zero (f : C.Flag) :
         ((C.chartLabels hC).coordIndexEquiv (.node _ f)) = 0 := by
   filter_upwards [C.eventually_plumb_coordQuad_node_eq_zero hC f] with st h ht
   rw [crossRatioChart_coordIndexEquiv, h ht, OnePoint.affineChart_coe]
+
+/-! ### The cross-ratio chart of the plumbing -/
+
+namespace ChartLabels
+
+variable (l : C.ChartLabels)
+
+open scoped Classical in
+/-- **The plumbing parameters of a point of the coordinate space** of the chart labels `l`, a
+continuous linear map. A vector `y` indexed by the coordinates, through `coordIndexEquiv`, gives
+the stratum parameter `y (coordIndexEquiv (stratum i))` to the special point that a stratum index
+`i` names, the stratum parameter `0` to each triple point, and the gluing parameter
+`y (coordIndexEquiv (node f))` to each node `f`. -/
+noncomputable def plumbParams :
+    (Fin (Fintype.card L - 3) → ℂ) →L[ℂ] (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) :=
+  (ContinuousLinearMap.pi fun p ↦ if hp : l.IsTriplePoint p then 0
+      else ContinuousLinearMap.proj (l.coordIndexEquiv (.stratum (.mk p hp)))).prod
+    (ContinuousLinearMap.pi fun f ↦ ContinuousLinearMap.proj (l.coordIndexEquiv (.node l f)))
+
+/-- The plumbing parameters keep each triple point in place. -/
+@[simp]
+theorem plumbParams_fst_of_isTriplePoint (y : Fin (Fintype.card L - 3) → ℂ)
+    {p : C.Flag × Bool ⊕ L} (hp : l.IsTriplePoint p) : (l.plumbParams y).1 p = 0 := by
+  simp [plumbParams, hp]
+
+/-- The stratum parameter of a special point that is not a triple point is the coordinate of its
+stratum index. -/
+theorem plumbParams_fst_of_not_isTriplePoint (y : Fin (Fintype.card L - 3) → ℂ)
+    {p : C.Flag × Bool ⊕ L} (hp : ¬ l.IsTriplePoint p) :
+    (l.plumbParams y).1 p = y (l.coordIndexEquiv (.stratum (.mk p hp))) := by
+  simp [plumbParams, hp]
+
+/-- The stratum parameter of the special point that a stratum index names is the coordinate of
+that index. -/
+@[simp]
+theorem plumbParams_fst_val (y : Fin (Fintype.card L - 3) → ℂ) (i : l.StratumIndex) :
+    (l.plumbParams y).1 i.val = y (l.coordIndexEquiv (.stratum i)) := by
+  rw [l.plumbParams_fst_of_not_isTriplePoint y i.not_isTriplePoint, StratumIndex.mk_val]
+
+/-- The gluing parameter of a node is the coordinate of that node. -/
+@[simp]
+theorem plumbParams_snd (y : Fin (Fintype.card L - 3) → ℂ) (f : C.Flag) :
+    (l.plumbParams y).2 f = y (l.coordIndexEquiv (.node l f)) := by
+  simp [plumbParams]
+
+end ChartLabels
+
+variable (C) in
+/-- **The cross-ratio chart of the plumbing** of a stable tree `C`: the cross-ratio chart at `C`
+of the plumbing of `C` at the parameters `plumbParams` of a point `y` of the coordinate space.
+Near `0` each of its coordinates is a quotient of polynomials in `y` whose denominator does not
+vanish (`eventually_plumbChart_coordIndexEquiv_eq_div`), so it is analytic there
+(`eventually_analyticAt_plumbChart`). -/
+noncomputable def plumbChart (y : Fin (Fintype.card L - 3) → ℂ) : Fin (Fintype.card L - 3) → ℂ :=
+  C.crossRatioChart hC
+    (C.plumb hC ((C.chartLabels hC).plumbParams y).1 ((C.chartLabels hC).plumbParams y).2)
+
+theorem plumbChart_def (y : Fin (Fintype.card L - 3) → ℂ) :
+    C.plumbChart hC y = C.crossRatioChart hC
+      (C.plumb hC ((C.chartLabels hC).plumbParams y).1 ((C.chartLabels hC).plumbParams y).2) :=
+  (rfl)
+
+/-- At `0` the chart of the plumbing is the cross-ratio chart at the class of `C`. -/
+theorem plumbChart_zero : C.plumbChart hC 0 = C.crossRatioChart hC (C.toModuli hC) := by
+  rw [plumbChart_def, map_zero, Prod.fst_zero, Prod.snd_zero, plumb_zero]
+
+/-- **The plumbing at the parameters of the chart is continuous near `0`.** -/
+theorem eventually_continuousAt_plumb_plumbParams :
+    ∀ᶠ y in 𝓝 (0 : Fin (Fintype.card L - 3) → ℂ),
+      ContinuousAt (fun y ↦ C.plumb hC ((C.chartLabels hC).plumbParams y).1
+        ((C.chartLabels hC).plumbParams y).2) y := by
+  have h := (C.chartLabels hC).plumbParams.continuous.tendsto' 0 0 (map_zero _)
+  filter_upwards [h.eventually (C.eventually_continuousAt_plumb hC)] with y hy
+  exact hy.comp (C.chartLabels hC).plumbParams.continuous.continuousAt
+
+open MvPolynomial in
+/-- A polynomial in the parameters of the plumbing, evaluated at the parameters `plumbParams y`,
+is analytic in `y`. -/
+theorem analyticAt_eval_plumbParams (p : MvPolynomial ((C.Flag × Bool ⊕ L) ⊕ C.Flag) ℂ)
+    (y : Fin (Fintype.card L - 3) → ℂ) :
+    AnalyticAt ℂ (fun y ↦ eval (Sum.elim ((C.chartLabels hC).plumbParams y).1
+      ((C.chartLabels hC).plumbParams y).2) p) y := by
+  -- The inverse of `sumPiEquivProdPi` sends a pair of tuples to their `Sum.elim`, by definition.
+  exact AnalyticOnNhd.eval_continuousLinearMap
+    ((ContinuousLinearEquiv.sumPiEquivProdPi ℂ _ _ _).symm.toContinuousLinearMap.comp
+      (C.chartLabels hC).plumbParams) p y trivial
+
+open MvPolynomial in
+/-- **Near `0` the chart of the plumbing is rational.** On a neighbourhood of `0`, the coordinate
+of index `coordIndexEquiv x` of the chart of the plumbing at `y` is the quotient of the
+numerator `plumbNum` by the denominator `plumbDen` of the plumbing cross ratio at the quadruple
+`coordQuad hC x`, evaluated at the parameters `plumbParams y`, and the denominator does not
+vanish. -/
+theorem eventually_plumbChart_coordIndexEquiv_eq_div :
+    ∀ᶠ y in 𝓝 (0 : Fin (Fintype.card L - 3) → ℂ), ∀ x : (C.chartLabels hC).CoordIndex,
+      eval (Sum.elim ((C.chartLabels hC).plumbParams y).1 ((C.chartLabels hC).plumbParams y).2)
+          (C.plumbDen ((C.chartLabels hC).coordQuad hC x)) ≠ 0 ∧
+        C.plumbChart hC y ((C.chartLabels hC).coordIndexEquiv x) =
+          eval (Sum.elim ((C.chartLabels hC).plumbParams y).1
+              ((C.chartLabels hC).plumbParams y).2)
+              (C.plumbNum ((C.chartLabels hC).coordQuad hC x)) /
+            eval (Sum.elim ((C.chartLabels hC).plumbParams y).1
+              ((C.chartLabels hC).plumbParams y).2)
+              (C.plumbDen ((C.chartLabels hC).coordQuad hC x)) := by
+  set P := (C.chartLabels hC).plumbParams
+  have hP := P.continuous.tendsto' 0 0 (map_zero _)
+  -- Near `0` the denominators do not vanish, since the cross ratios of `C` are finite.
+  have hden (x : (C.chartLabels hC).CoordIndex) : ∀ᶠ y in 𝓝 0,
+      eval (Sum.elim (P y).1 (P y).2) (C.plumbDen ((C.chartLabels hC).coordQuad hC x)) ≠ 0 :=
+    hP.eventually (C.eventually_eval_plumbDen_ne_zero
+      ((C.chartLabels hC).crossRatios_coordQuad_ne_infty hC x))
+  filter_upwards [hP.eventually (C.eventually_coe_plumb hC), eventually_all.2 hden]
+    with y hy hd x
+  refine ⟨hd x, ?_⟩
+  rw [plumbChart_def, crossRatioChart_coordIndexEquiv, hy, plumbCrossRatios_def,
+    coe_projDiv_coe _ (hd x), affineChart_coe]
+
+/-- **The chart of the plumbing is analytic near `0`**: near `0` its coordinates are quotients of
+polynomials in the coordinates with denominators that do not vanish. -/
+theorem eventually_analyticAt_plumbChart :
+    ∀ᶠ y in 𝓝 (0 : Fin (Fintype.card L - 3) → ℂ), AnalyticAt ℂ (C.plumbChart hC) y := by
+  filter_upwards [(C.eventually_plumbChart_coordIndexEquiv_eq_div hC).eventually_nhds] with y hy
+  refine analyticAt_pi_iff.2 fun i ↦ ?_
+  obtain ⟨x, rfl⟩ := (C.chartLabels hC).coordIndexEquiv.surjective i
+  set q := (C.chartLabels hC).coordQuad hC x
+  refine ((C.analyticAt_eval_plumbParams hC (C.plumbNum q) y).div
+    (C.analyticAt_eval_plumbParams hC (C.plumbDen q) y) (hy.self_of_nhds x).1).congr ?_
+  filter_upwards [hy] with y' hy'
+  rw [(hy' x).2, Pi.div_apply]
+
+/-- **The chart of the plumbing is smooth near `0`**, of every order. -/
+theorem eventually_contDiffAt_plumbChart (n : WithTop ℕ∞) :
+    ∀ᶠ y in 𝓝 (0 : Fin (Fintype.card L - 3) → ℂ), ContDiffAt ℂ n (C.plumbChart hC) y :=
+  (C.eventually_analyticAt_plumbChart hC).mono fun _ h ↦ h.contDiffAt
+
+/-- **The chart of the plumbing is smooth at `0`**, of every order. -/
+theorem contDiffAt_plumbChart (n : WithTop ℕ∞) : ContDiffAt ℂ n (C.plumbChart hC) 0 :=
+  (C.eventually_contDiffAt_plumbChart hC n).self_of_nhds
 
 end TreeCurve
 
