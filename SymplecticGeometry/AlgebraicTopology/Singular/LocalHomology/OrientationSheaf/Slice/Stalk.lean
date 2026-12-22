@@ -243,7 +243,7 @@ map of local homology of `id × Subtype.val : F × C° → F × C`, the change o
 `localHomologyProductChartIso`, which reads the local homology of `T` at `x` through the product
 chart on `W ⊆ F × C`. -/
 theorem localHomologyMap_productChartInteriorSlice (h : IsNormalCoordinate I I' ν C)
-    (y : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace)
+    (y : letI := h.chartedSpace; I'.interior C)
     (hx : ((y : C) : T) ∈ e.source) (hxT : ((y : C) : T) ∈ I.interior T) :
     letI := h.chartedSpace
     haveI : Nonempty C := ⟨y⟩
@@ -603,7 +603,7 @@ the stalk at `y` of the orientation sheaf of `T`
 under `SymplecticGeometry.orientationSheafInteriorStalkIso`. -/
 theorem orientationSheafStalkEquiv_productChartInteriorSlice [T2Space T]
     (h : IsNormalCoordinate I I' ν C)
-    (y : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace)
+    (y : letI := h.chartedSpace; I'.interior C)
     (hx : ((y : C) : T) ∈ e.source) (hxT : ((y : C) : T) ∈ I.interior T) :
     letI := h.chartedSpace
     haveI : Nonempty C := ⟨y⟩

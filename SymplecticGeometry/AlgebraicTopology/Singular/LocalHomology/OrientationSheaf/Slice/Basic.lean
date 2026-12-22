@@ -146,7 +146,7 @@ inverse of `orientationSheafInteriorStalkIso` for `C`. Then that image is the el
 factor of the slice on stalks, `IsNormalCoordinate.orientationSheafStalkEquiv` at `y`: the stalk
 map is that isomorphism with the invertible factor `L` cancelled. -/
 theorem orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk
-    (y : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace)
+    (y : letI := h.chartedSpace; I'.interior C)
     (s : letI := h.chartedSpace
       haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
       ↑(TopCat.Presheaf.stalk (X := TopCat.of (I'.interior C))

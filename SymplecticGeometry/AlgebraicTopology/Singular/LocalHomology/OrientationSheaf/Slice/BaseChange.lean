@@ -160,7 +160,7 @@ for `i`, then the comparison map `TopCat.Presheaf.stalkPushforward` for `j`. Bot
 the stalk of `i^* (orientationSheaf k T I)` at `x` to the stalk of `G` at `x`. -/
 @[reassoc]
 theorem stalkFunctor_map_pullbackOrientationSheafIso_hom
-    (x : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace) :
+    (x : letI := h.chartedSpace; I'.interior C) :
     letI := h.chartedSpace
     haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
     (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (x : C)).map
@@ -203,7 +203,7 @@ for `T` at `i° x`. Both sides go from the stalk of `i^* (orientationSheaf k T I
 `Hₙ(T°, T° ∖ {i° x}; k)`. -/
 @[reassoc]
 theorem stalkFunctor_map_pullbackOrientationSheafIso_hom_comp_orientationKSheafStalkIso_hom
-    (x : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace) :
+    (x : letI := h.chartedSpace; I'.interior C) :
     letI := h.chartedSpace
     haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
     ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (x : C)).map
