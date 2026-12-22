@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreChart
 import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
@@ -52,14 +53,19 @@ it is complex linear for the fibre structure read in `σ` at `(b, ψ z)`
 `NodalCurveFamily.isComplexLinear_snd_mfderiv_symm`), and the vertical differential of the lift is
 that of `σ` at `(b, ψ z)` after it (`CurveChart.coe_verticalDeriv_eq_verticalDerivInChart`).
 For `σ` over the base, `ψ` itself is injective on these points
-(`CurveChart.injOn_snd_symm_normalizationLift`), since the lift is.
+(`CurveChart.injOn_snd_symm_normalizationLift`), since the lift is. If the chart has an
+unfolding at `b`, then `ψ` is smooth at these points
+(`CurveChart.Unfolding.contMDiffAt_snd_symm_normalizationLift`), as the lift is
+(`CurveChart.Unfolding.contMDiffAt_normalizationLift`).
 
 For an isomorphism `φ` from a marked curve to the fibre over `b`, the composite
 `z ↦ (σ.symm (normalizationLift c b (φ z))).2` is real differentiable at each `z` where
 `φ z` is such a point, with differential that of `ψ` after that of `φ`, by the chain rule
 (`CurveChart.mdifferentiableAt_snd_symm_normalizationLift_comp` and
 `CurveChart.mfderiv_snd_symm_normalizationLift_comp`), from the real differentiability of `φ`
-(`TauCeti.NodalGluing.AuxiliaryIso.mdifferentiableAt_real`).
+(`TauCeti.NodalGluing.AuxiliaryIso.mdifferentiableAt_real`). If the chart has an unfolding at
+`b`, the composite is smooth at such `z`
+(`CurveChart.Unfolding.contMDiffAt_snd_symm_normalizationLift_comp`), as `φ` is smooth.
 
 ## References
 
@@ -176,6 +182,16 @@ theorem mdifferentiableAt_snd_symm_normalizationLift (hz : z ∉ flagPointSet (c
     MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b z)).2) z :=
   mdifferentiableAt_snd.comp z ((σ.symm.mdifferentiableAt (by simp) hzσ).comp z
     (c.mdifferentiableAt_normalizationLift b hz))
+
+/-- **The lift of the normalization read in a fibre chart is smooth** if the chart has an
+unfolding `w` at `b`: off the flag points, where the lift lies in the target of `σ`, its fibre
+coordinate `z ↦ (σ.symm (normalizationLift c b z)).2` is smooth, since the lift is
+(`CurveChart.Unfolding.contMDiffAt_normalizationLift`). -/
+theorem Unfolding.contMDiffAt_snd_symm_normalizationLift (w : c.Unfolding b)
+    (hz : z ∉ flagPointSet (c.fibre b).data) (hzσ : c.normalizationLift b z ∈ σ.target) :
+    ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (fun z ↦ (σ.symm (c.normalizationLift b z)).2) z :=
+  contMDiffAt_snd.comp z ((σ.symm.contMDiffOn.contMDiffAt (σ.open_target.mem_nhds hzσ)).comp z
+    (w.contMDiffAt_normalizationLift hz))
 
 /-- **The differential of the lift read in a fibre chart**: off the flag points, where the lift
 lies in the target of `σ`, the differential of the fibre coordinate
@@ -327,6 +343,14 @@ theorem mdifferentiableAt_snd_symm_normalizationLift_comp
     (hz : φ z ∉ flagPointSet (c.fibre b).data) (hzσ : c.normalizationLift b (φ z) ∈ σ.target) :
     MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b (φ z))).2) z :=
   (mdifferentiableAt_snd_symm_normalizationLift hz hzσ).comp z (φ.mdifferentiableAt_real z)
+
+/-- **The coordinate of a curve in a fibre chart is smooth** if the chart has an unfolding `w` at
+`b`: where `φ z` is not a flag point and its lift lies in the target of `σ`, the map
+`z ↦ (σ.symm (c.normalizationLift b (φ z))).2` is smooth at `z`. -/
+theorem Unfolding.contMDiffAt_snd_symm_normalizationLift_comp (w : c.Unfolding b)
+    (hz : φ z ∉ flagPointSet (c.fibre b).data) (hzσ : c.normalizationLift b (φ z) ∈ σ.target) :
+    ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (fun z ↦ (σ.symm (c.normalizationLift b (φ z))).2) z :=
+  (w.contMDiffAt_snd_symm_normalizationLift hz hzσ).comp z (φ.contMDiff_real z)
 
 /-- The differential of the coordinate of a curve in a fibre chart is that of the lift of the
 normalization read in the chart, after the differential of `φ`. -/
