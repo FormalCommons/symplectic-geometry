@@ -12,6 +12,7 @@ import TauCeti.Data.Fin.Tuple.Basic
 import TauCeti.LinearAlgebra.AffineSpace.Matrix
 import TauCeti.LinearAlgebra.AffineSpace.Independent
 import SymplecticGeometry.Analysis.Convex.Side
+import SymplecticGeometry.Data.Fin.Tuple.RemoveNth
 import SymplecticGeometry.LinearAlgebra.AffineSpace.Basis
 import SymplecticGeometry.LinearAlgebra.AffineSpace.Independent
 import SymplecticGeometry.LinearAlgebra.AffineSpace.Matrix
@@ -414,30 +415,21 @@ theorem neg_one_pow_mul_simplexSign_orderEmbOfFin_eq {α β : Type*} [LinearOrde
   have hq : j.removeNth q = w ∘ (σ.erase (σ.orderEmbOfFin hσ j)).orderEmbOfFin hρ := by
     rw [← removeNth_orderEmbOfFin hσ j hρ]
     exact Fin.removeNth_comp w j _
-  have hra : range (Fin.cons (p i) (i.removeNth p) : Fin (n + 2) → P) = range p := by
-    rw [Fin.cons_removeNth_eq_comp_cycleRange_symm, EquivLike.range_comp]
-  have hrb : range (Fin.cons (q j) (j.removeNth q) : Fin (n + 2) → P) = range q := by
-    rw [Fin.cons_removeNth_eq_comp_cycleRange_symm, EquivLike.range_comp]
   -- the two simplices span the same affine subspace, since their removed vertices lie on the same
   -- side of the common span of their facets
   have hpi : p i = v (t.orderEmbOfFin ht i) := Function.comp_apply
   have hqj : q j = w (σ.orderEmbOfFin hσ j) := Function.comp_apply
   have hpq : affineSpan k (range p) = affineSpan k (range q) := by
-    rw [← hra, ← hrb, Fin.range_cons, Fin.range_cons, hpi, hqj, hp, hq, range_comp, range_comp,
-      range_orderEmbOfFin, range_orderEmbOfFin, ← affineSpan_insert_affineSpan,
-      hside.affineSpan_insert_eq, hfacet, affineSpan_insert_affineSpan]
+    rw [← Fin.range_cons_removeNth p i, ← Fin.range_cons_removeNth q j, Fin.range_cons,
+      Fin.range_cons, hpi, hqj, hp, hq, range_comp, range_comp, range_orderEmbOfFin,
+      range_orderEmbOfFin, ← affineSpan_insert_affineSpan, hside.affineSpan_insert_eq, hfacet,
+      affineSpan_insert_affineSpan]
   have hσi : AffineIndependent k q := hti.of_affineSpan_range_eq hpq
-  -- the two listings with their removed vertices moved to the front
-  have ha : AffineIndependent k (Fin.cons (p i) (i.removeNth p) : Fin (n + 2) → P) := by
-    rw [Fin.cons_removeNth_eq_comp_cycleRange_symm]
-    exact hti.comp_embedding i.cycleRange.symm.toEmbedding
-  have hb : AffineIndependent k (Fin.cons (q j) (j.removeNth q) : Fin (n + 2) → P) := by
-    rw [Fin.cons_removeNth_eq_comp_cycleRange_symm]
-    exact hσi.comp_embedding j.cycleRange.symm.toEmbedding
-  have key := simplexSign_cons_cons_of_sSameSide (t' := j.removeNth q) (a' := q j) ha
-    (by simp only [hp, hq, range_comp, range_orderEmbOfFin, hfacet])
+  have key := simplexSign_cons_cons_of_sSameSide (t' := j.removeNth q) (a' := q j)
+    (hti.cons_removeNth i) (by simp only [hp, hq, range_comp, range_orderEmbOfFin, hfacet])
     (by simpa only [hp, p, q, Function.comp_apply, range_comp, range_orderEmbOfFin] using hside)
-  rw [simplexSign_cons_removeNth_left hti hb (by rw [hrb, hpq]) i,
+  rw [simplexSign_cons_removeNth_left hti (hσi.cons_removeNth j)
+      (by rw [Fin.range_cons_removeNth, hpq]) i,
     simplexSign_cons_removeNth_right hti hσi hpq j, hp, hq] at key
   rw [← key, mul_left_comm ((-1 : ℤˣ) ^ (i : ℕ)), ← mul_assoc, Int.units_mul_self, one_mul]
 
@@ -453,25 +445,18 @@ theorem neg_one_pow_mul_simplexSign_eq_neg_of_sOppSide {p p' q : Fin (n + 2) →
     (hface : i.removeNth p = i'.removeNth p')
     (hside : (affineSpan k (range (i.removeNth p))).SOppSide (p i) (p' i')) :
     (-1) ^ (i : ℕ) * simplexSign k p q = -((-1) ^ (i' : ℕ) * simplexSign k p' q) := by
-  have ha : AffineIndependent k (Fin.cons (p i) (i.removeNth p) : Fin (n + 2) → P) := by
-    rw [Fin.cons_removeNth_eq_comp_cycleRange_symm]
-    exact hp.comp_embedding i.cycleRange.symm.toEmbedding
   have ha' : AffineIndependent k (Fin.cons (p' i') (i.removeNth p) : Fin (n + 2) → P) := by
-    rw [hface, Fin.cons_removeNth_eq_comp_cycleRange_symm]
-    exact hp'.comp_embedding i'.cycleRange.symm.toEmbedding
-  have hra : range (Fin.cons (p i) (i.removeNth p) : Fin (n + 2) → P) = range p := by
-    rw [Fin.cons_removeNth_eq_comp_cycleRange_symm]
-    exact i.cycleRange.symm.surjective.range_comp p
+    rw [hface]
+    exact hp'.cons_removeNth i'
   have hra' : range (Fin.cons (p' i') (i.removeNth p) : Fin (n + 2) → P) = range p' := by
-    rw [hface, Fin.cons_removeNth_eq_comp_cycleRange_symm]
-    exact i'.cycleRange.symm.surjective.range_comp p'
+    rw [hface, Fin.range_cons_removeNth]
   have hspan : affineSpan k (range (Fin.cons (p i) (i.removeNth p) : Fin (n + 2) → P)) =
       affineSpan k (range (Fin.cons (p' i') (i.removeNth p) : Fin (n + 2) → P)) := by
-    rw [hra, hra', hpq, hp'q]
+    rw [Fin.range_cons_removeNth, hra', hpq, hp'q]
   rw [← simplexSign_cons_removeNth_left hp hq hpq i,
     ← simplexSign_cons_removeNth_left hp' hq hp'q i', ← hface,
-    ← simplexSign_mul_simplexSign ha ha' hq hspan (by rw [hra', hp'q]),
-    (simplexSign_cons_cons_eq_neg_one_iff ha ha' hspan).2 hside, neg_one_mul]
+    ← simplexSign_mul_simplexSign (hp.cons_removeNth i) ha' hq hspan (by rw [hra', hp'q]),
+    (simplexSign_cons_cons_eq_neg_one_iff (hp.cons_removeNth i) ha' hspan).2 hside, neg_one_mul]
 
 /-- **Cancellation across a common facet**, for simplices listed in increasing order. Let `t` and
 `t'` be finsets of `n + 2` elements of a linear order `α`, whose elements name points `v x`, such
