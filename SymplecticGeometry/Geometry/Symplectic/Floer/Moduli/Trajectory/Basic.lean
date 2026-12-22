@@ -672,6 +672,36 @@ theorem attachedIndex_le_iff {j : Fin (D.length + 1)} {v : D.V} :
 theorem attachedIndex_cylinders (i : Fin (D.length + 1)) : D.attachedIndex (D.cylinders i) = i :=
   D.attachedIndex_eq_iff.2 (D.attachedCylinder_cylinders i)
 
+/-- **Components attached before a cylinder lie in the direction of `0`.** On the cylinder `i`,
+the flag point toward a component attached to a cylinder of index less than `i` is `0`. -/
+theorem flagPointToward_cylinders_of_attachedIndex_lt {i : Fin (D.length + 1)} {v : D.V}
+    (h : D.attachedIndex v < i) :
+    D.flagPointToward (D.cylinders i) v = ((0 : ℂ) : OnePoint ℂ) := by
+  have h0 : (D.marking.point 0).1 ≠ D.cylinders i := by
+    rw [← cylinders_zero]
+    exact D.cylinders_injective.ne ((Fin.zero_le _).trans_lt h).ne
+  have hv : D.cylinders i ≠ v := by
+    rintro rfl
+    exact (D.attachedIndex_cylinders i ▸ h).false
+  have hb := (D.le_attachedIndex_iff (i := i) (v := v)).not.1 (not_le.2 h)
+  rw [TreeCurve.isBetween_iff_flagPointToward_ne h0.symm hv, not_ne_iff] at hb
+  rw [← hb, ← TreeCurve.pointToward_of_fst_ne h0, pointToward_cylinders_zero]
+
+/-- **Components attached after a cylinder lie in the direction of `∞`.** On the cylinder `i`,
+the flag point toward a component attached to a cylinder of index greater than `i` is `∞`. -/
+theorem flagPointToward_cylinders_of_lt_attachedIndex {i : Fin (D.length + 1)} {v : D.V}
+    (h : i < D.attachedIndex v) :
+    D.flagPointToward (D.cylinders i) v = ∞ := by
+  have h1 : (D.marking.point 1).1 ≠ D.cylinders i := by
+    rw [← cylinders_last]
+    exact D.cylinders_injective.ne (h.trans_le (Fin.le_last _)).ne'
+  have hv : D.cylinders i ≠ v := by
+    rintro rfl
+    exact (D.attachedIndex_cylinders i ▸ h).false
+  have hb := (D.attachedIndex_le_iff (j := i) (v := v)).not.1 (not_le.2 h)
+  rw [TreeCurve.isBetween_iff_flagPointToward_ne h1.symm hv, not_ne_iff] at hb
+  rw [← hb, ← TreeCurve.pointToward_of_fst_ne h1, pointToward_cylinders_one]
+
 /-- Out of the cylinder to which a component `v` that is not a cylinder is attached, some branch of
 the dual tree lies on the path toward `v`. -/
 theorem exists_crosses_attachedCylinder {v : D.V} (hv : v ∉ range D.cylinders) :

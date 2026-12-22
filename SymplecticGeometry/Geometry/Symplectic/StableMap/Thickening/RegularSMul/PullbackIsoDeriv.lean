@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regula
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIso
 
 /-!
 # The derivative of the pullback along an unfolding moved by the group of the chart
@@ -141,7 +142,8 @@ theorem pullbackIsoDeriv_smul_unfolding_apply (z : Σ i, (α.chart.fibre b).X i)
   have hG : HasMFDerivAt (ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ →L[ℝ] F) G
       (m c) (α.pullbackIsoDeriv e w z q) := by
     rw [hc, pullbackIsoDeriv_def]
-    exact ((α.contMDiff_pullback_iso e w z q).mdifferentiable (by simp) _).hasMFDerivAt
+    have hs := α.chart.perturbationForms_le_smoothRelativeForms (α.perturbation e).property
+    exact ((α.chart.contMDiff_pullback_iso hs w z q).mdifferentiable (by simp) _).hasMFDerivAt
   have hmd : HasMFDerivAt (ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ))
       (ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ)) m c
       (mfderiv (ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ))

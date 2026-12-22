@@ -65,7 +65,7 @@ of the lift `L` of the normalization after `φ`. With an unfolding at `b`, `L` i
 is smooth in tangent coordinates by `ContMDiffAt.mfderiv`; the composite is smooth by
 `TauCeti.DomainDependentHomSection.contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp`. The
 proof follows the one in the target point and the marks,
-`SymplecticGeometry.StableMap.Datum.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`. Near a
+`SymplecticGeometry.CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`. Near a
 flag point the perturbation vanishes, since it vanishes near the nodes, and so does the pullback
 (`SymplecticGeometry.CurveChart.eventually_pullback_eq_zero`). The antilinear part
 `½ (P v + J (P (i v)))` and the sum over the data are then assembled with Tau Ceti's
