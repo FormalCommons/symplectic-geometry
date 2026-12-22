@@ -18,7 +18,8 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffe
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Topology.Maps.Embedding
 import SymplecticGeometry.Geometry.Symplectic.Manifold.CharacteristicFoliation
-public import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 
 /-!

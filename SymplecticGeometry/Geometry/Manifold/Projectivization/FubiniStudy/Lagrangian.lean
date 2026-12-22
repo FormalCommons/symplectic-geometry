@@ -447,19 +447,14 @@ theorem fubiniStudyForm_spec :
               mk ℂ (Fin.insertNth (α := fun _ ↦ ℂ) j (√(1 - ‖ζ‖ ^ 2) : ℂ)
                 ((complexToRealEuclidean (Fin n)).symm ζ))
                 (insertNth_sqrt_one_sub_norm_sq_ne_zero j ζ)) ∧
-          ∀ x ∈ (fubiniStudyDarbouxChart n j).source, ∀ v w : TangentSpace 𝓘(ℝ, Fin n → ℂ) x,
-            (fubiniStudyForm n).eval₂ x v w =
-              stdForm (Fin n) (mvfderiv 𝓘(ℝ, Fin n → ℂ) (fubiniStudyDarbouxChart n j) x v)
-                (mvfderiv 𝓘(ℝ, Fin n → ℂ) (fubiniStudyDarbouxChart n j) x w)) ∧
+          (fubiniStudyForm n).IsConstPullbackOn (stdForm (Fin n)) (fubiniStudyDarbouxChart n j)
+            (fubiniStudyDarbouxChart n j).source) ∧
       ∀ ℓ : Module.Dual ℂ (Fin (n + 1) → ℂ), ℓ ≠ 0 →
         ∃ ψ : PartialDiffeomorph 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, StdSpace (Fin n))
             (ℙ ℂ (Fin (n + 1) → ℂ)) (StdSpace (Fin n)) ∞,
           ψ.source = {x | ℓ x.rep ≠ 0} ∧ ψ.target = ball 0 1 ∧
           (∀ (v : Fin (n + 1) → ℂ) (hv : v ≠ 0), mk ℂ v hv ∈ ψ.source ↔ ℓ v ≠ 0) ∧
-          ∀ x ∈ ψ.source, ∀ v w : TangentSpace 𝓘(ℝ, Fin n → ℂ) x,
-            (fubiniStudyForm n).eval₂ x v w =
-              stdForm (Fin n) (mvfderiv 𝓘(ℝ, Fin n → ℂ) ψ x v)
-                (mvfderiv 𝓘(ℝ, Fin n → ℂ) ψ x w)) ∧
+          (fubiniStudyForm n).IsConstPullbackOn (stdForm (Fin n)) ψ ψ.source) ∧
     -- 6. Lagrangian `ℝPⁿ` and Clifford torus
     ((isSymplectic_fubiniStudyForm n).isNondegenerate.IsLagrangianEmbedding 𝓘(ℝ, Fin n → ℝ)
         (Complex.ofRealHom.mapProjective : ℙ ℝ (Fin (n + 1) → ℝ) → ℙ ℂ (Fin (n + 1) → ℂ)) ∧
@@ -482,7 +477,7 @@ theorem fubiniStudyForm_spec :
       integralTopForm_mpullback_map_fubiniStudyForm⟩,
     ⟨fun j ↦ ⟨fubiniStudyDarbouxChart_source j, fubiniStudyDarbouxChart_target j,
         fubiniStudyDarbouxChart_mk j, fubiniStudyDarbouxChart_symm_apply j,
-        fun _ hx ↦ eval₂_fubiniStudyForm_eq_stdForm_mvfderiv_darbouxChart j hx⟩,
+        isConstPullbackOn_fubiniStudyDarbouxChart j⟩,
       exists_darbouxChart_compl_hyperplane⟩,
     ⟨isLagrangianEmbedding_mapProjective_ofReal n, range_cliffordTorus n,
       isLagrangianEmbedding_cliffordTorus n⟩⟩
