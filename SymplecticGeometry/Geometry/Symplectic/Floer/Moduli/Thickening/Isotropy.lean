@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.SegmentSymmetry
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Isotropy
 
 /-!
 # Stability of thickened trajectories from the symmetries of each component
@@ -21,11 +23,29 @@ make the symmetries there finitely many. So the stability of `x` is checked here
 a time, for the diffeomorphisms of the component that fix its special points, preserve `w` and fix
 the extra marks on it.
 
+From this follows a criterion in terms of special points, the thickened analogue of
+`SymplecticGeometry.Floer.Trajectory.isStable_of_forall_two_lt_encard_specialPoints`, whose proof
+it follows. On a component in the segment of a datum, only the identity fixes the special points
+and the extra marks of the datum
+(`SymplecticGeometry.Floer.ThickenedTrajectory.finite_setOf_forall_marking_point_inr`). On a
+component in no segment the perturbation terms vanish, so the map solves the unperturbed equations
+there, and the cases of the trajectory criterion apply: a trivial component by the hypothesis
+(Tau Ceti's `Diffeomorph.finite_fixingSubgroup_iff_two_lt_encard`), a cylinder that is not
+trivial by `SymplecticGeometry.Floer.PreTrajectory.eq_one_of_normalizationMap_eq`, and a sphere
+that is not trivial by
+`PreTrajectory.finite_setOf_normalizationMap_eq_of_not_isTrivialComponent`, since that sphere is
+pseudoholomorphic
+(`SymplecticGeometry.Floer.ThickenedTrajectory.isPseudoholomorphic_sphere_of_forall_notMem`).
+
 ## Main results
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.isStable_of_forall_finite_setOf`: if on every
   component of the domain only finitely many diffeomorphisms fixing the special points preserve
   the map `w` and fix every extra mark on that component, the thickened trajectory is stable.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.isStable_of_forall_two_lt_encard_specialPoints`:
+  if every component of the domain that lies in the segment of no datum, and on which the data
+  are trivial (`SymplecticGeometry.Floer.PreTrajectory.IsTrivialComponent`), carries more than
+  two special points, the thickened trajectory is stable.
 
 ## Implementation notes
 
@@ -114,6 +134,34 @@ theorem isStable_of_forall_finite_setOf (y₀ : M × AddCircle (1 : ℝ) × orde
     simp only [F, P, mem_ofPred_eq]
     conv_lhs => rw [← (Iso.keepsThickening e).domainIso_segmentIncl_marking_point_inr l.1 l.2]
     exact (EquivLike.injective (PreTrajectory.Iso.domainIso e.val.hom)).eq_iff
+
+/-- **A thickened trajectory whose trivial components off the segments carry three or more
+special points is stable.** If every component `v` of the domain that lies in the segment of no
+datum, and on which the data of `x` are trivial (`IsTrivialComponent`), has more than two special
+points, then `x` has finitely many automorphisms. -/
+theorem isStable_of_forall_two_lt_encard_specialPoints
+    (hx : ∀ v, (∀ α : A, v ∉ x.domain.segmentSet (x.start α) (x.stop α)) →
+      x.IsTrivialComponent v →
+        2 < (x.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard) :
+    x.IsStable := by
+  refine x.isStable_of_forall_finite_setOf
+    (x.map ⟨_, x.domain.mk_coe_mem_punctured (x.domain.cylinders 0) one_ne_zero⟩) fun v ↦ ?_
+  by_cases hseg : ∃ α : A, v ∈ x.domain.segmentSet (x.start α) (x.stop α)
+  · obtain ⟨α, hα⟩ := hseg
+    exact (x.finite_setOf_forall_marking_point_inr α hα).subset fun φ hφ ↦ hφ.2 α
+  push Not at hseg
+  by_cases hvt : x.IsTrivialComponent v
+  · have := (Diffeomorph.finite_fixingSubgroup_iff_two_lt_encard
+      (Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞) (by simp)).2 (hx v hseg hvt)
+    exact Set.toFinite _
+  by_cases hcyl : v ∈ range x.domain.cylinders
+  · obtain ⟨i, rfl⟩ := hcyl
+    exact (Set.finite_singleton 1).subset fun φ hφ ↦
+      x.toPreTrajectory.eq_one_of_normalizationMap_eq _ hvt φ hφ.1
+  · have hJ := x.isPseudoholomorphic_sphere_of_forall_notMem hcyl hseg
+    simp only [← PreTrajectory.sphereMap_apply] at hJ
+    exact (x.toPreTrajectory.finite_setOf_normalizationMap_eq_of_not_isTrivialComponent _ hcyl
+      hJ hvt).subset fun φ hφ ↦ hφ.1
 
 end ThickenedTrajectory
 
