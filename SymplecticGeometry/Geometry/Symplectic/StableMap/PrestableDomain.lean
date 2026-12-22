@@ -10,7 +10,9 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
+public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Confluence
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Connected
 import TauCeti.Geometry.Manifold.ChartedSpace
 
 /-!
@@ -45,6 +47,11 @@ every stable map and every thickened map
 * `SymplecticGeometry.IsPrestableDomain.mk`: building the predicate from instances.
 * `SymplecticGeometry.IsPrestableDomain.arithmeticGenus_eq`: the arithmetic genus of a prestable
   domain of genus `g` is `g`, for any choice of the finiteness and decidability instances.
+* `SymplecticGeometry.IsPrestableDomain.surfaceGenus_le`: the components of a prestable domain of
+  genus `g` have genus at most `g`.
+* `SymplecticGeometry.IsPrestableDomain.isTree_serreGraph`: a prestable domain of genus `0` is a
+  tree of components, all of genus `0`
+  (`SymplecticGeometry.IsPrestableDomain.surfaceGenus_eq_zero`).
 * `SymplecticGeometry.IsPrestableDomain.dense_compl_flagPointSet`: the points of the
   normalization that are not flag points are dense, a case of the general
   `TauCeti.NodalGluing.dense_compl_flagPointSet_of_perfectSpace`.
@@ -307,6 +314,31 @@ are unchanged, and only the marks change. -/
 theorem forgetAuxiliary {R' : Type} [IsEmpty R'] (h : IsPrestableDomain g C) :
     IsPrestableDomain g (C.forgetAuxiliary R') :=
   h.replace_marking _
+
+/-- **The components of a prestable domain of genus `g` have genus at most `g`**: the arithmetic
+genus is the sum of the genera of the components and the first Betti number of the dual graph
+(`TauCeti.DualGraph.genus_le_arithmeticGenus`). -/
+theorem surfaceGenus_le (h : IsPrestableDomain g C) (i : C.ι) : surfaceGenus (C.X i) ≤ g := by
+  obtain ⟨_, _, _, _, -, -, -, _, _, hg⟩ := h
+  exact hg ▸ (dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).genus_le_arithmeticGenus i
+
+/-- **A prestable domain of genus `0` has components of genus `0`.** -/
+theorem surfaceGenus_eq_zero (h : IsPrestableDomain 0 C) (i : C.ι) : surfaceGenus (C.X i) = 0 :=
+  Nat.le_zero.mp (h.surfaceGenus_le i)
+
+/-- **A prestable domain of genus `0` is a tree of components**: its Serre graph is a tree, since
+the first Betti number of its dual graph vanishes, so that it has one node fewer than components
+(`TauCeti.NodalGluing.isTree_serreGraph_of_natCard_add_one`). -/
+theorem isTree_serreGraph (h : IsPrestableDomain 0 C) : (serreGraph C.data).IsTree := by
+  obtain ⟨_, _, _, _, -, -, -, _, _, hg⟩ := h
+  have h1 := (dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).firstBetti_add_card_vertex
+  rw [DualGraph.arithmeticGenus_def, Nat.add_eq_zero_iff] at hg
+  rw [hg.2, zero_add] at h1
+  have h2 : Fintype.card (dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).Edge =
+      Fintype.card C.Flag := Fintype.card_congr (Equiv.refl _)
+  have h3 : Fintype.card (dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).Vertex =
+      Fintype.card C.ι := Fintype.card_congr (Equiv.refl _)
+  exact isTree_serreGraph_of_natCard_add_one (by simp only [Nat.card_eq_fintype_card]; omega)
 
 end IsPrestableDomain
 

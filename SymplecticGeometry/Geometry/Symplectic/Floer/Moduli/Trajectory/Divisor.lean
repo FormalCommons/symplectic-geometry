@@ -122,7 +122,8 @@ those of the other.
   `SymplecticGeometry.Floer.essBoundary_halfLine`: an example with charts of both kinds, the
   ray `[0, ∞) × {0}` of `ℝ³` times `S¹ × Δ⁰`, whose essential boundary is the set of its points
   over `0` (`mem_essBoundary_halfLine` gives one inclusion). Its charts pair affine coordinates
-  on `ℝ³` with the charts of Tau Ceti's atlas of `AddCircle (1 : ℝ)`.
+  on `ℝ³` with the charts of Tau Ceti's atlas of `AddCircle (1 : ℝ)`; `halfLineDivisorChart` is the
+  chart at a point, whose normal coordinates are `y₂` and `y₃`.
 
 ## References
 
@@ -900,10 +901,15 @@ private theorem image_simplexIncl_halfLine :
   · intro hq
     exact ⟨(y, φ, ⟨v, (TauCeti.orderPolytope_eq_univ (P := Fin 0)) ▸ mem_univ v⟩), hq, rfl⟩
 
-/-- The chart of the example at a point `p` of the divisor. -/
-private noncomputable def halfLineDivisorChart
-    (p : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0)) (hp : p ∈ halfLine) :
-    DivisorChart 𝓘(ℝ, ℝ × ℝ × ℝ) halfLine p where
+/-- The chart of the example at a point `p = (x, θ)` of the ray `[0, ∞) × {0}` of `ℝ³` times
+`S¹ × Δ⁰`: `(y, φ) ↦ (y - x, c (φ) - c (θ))` in the coordinates `(y₁, y₂, y₃, t)`, for the chart
+`c` of the circle at `θ`, on the points with `y₁ > 0` if `x₁ > 0` and on all points if not. -/
+noncomputable def halfLineDivisorChart
+    (p : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0))
+    (hp : p.1.2 = 0 ∧ 0 ≤ p.1.1) :
+    DivisorChart 𝓘(ℝ, ℝ × ℝ × ℝ)
+      {p : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0) |
+        p.1.2 = 0 ∧ 0 ≤ p.1.1} p where
   model := halfLineModel p.1
   chart := halfLineChart p.1 p.2.1
   contMDiffOn_chart :=
@@ -940,6 +946,42 @@ private noncomputable def halfLineDivisorChart
     split_ifs with hx
     · simp [(hq₁ hx).le]
     · simp [h₁, le_antisymm (not_lt.1 hx) hp₁, and_assoc]
+
+private theorem halfLineDivisorChart_chart
+    (p : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0))
+    (hp : p.1.2 = 0 ∧ 0 ≤ p.1.1) : (halfLineDivisorChart p hp).chart = halfLineChart p.1 p.2.1 :=
+  (rfl)
+
+private theorem halfLineDivisorChart_model
+    (p : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0))
+    (hp : p.1.2 = 0 ∧ 0 ≤ p.1.1) : (halfLineDivisorChart p hp).model = halfLineModel p.1 :=
+  (rfl)
+
+/-- The source of `halfLineDivisorChart p`. -/
+theorem halfLineDivisorChart_chart_source
+    (p : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0))
+    (hp : p.1.2 = 0 ∧ 0 ≤ p.1.1) :
+    (halfLineDivisorChart p hp).chart.source =
+      {y : ℝ × ℝ × ℝ | 0 < p.1.1 → 0 < y.1} ×ˢ (chartAt ℝ p.2.1).source ×ˢ univ :=
+  (rfl)
+
+/-- The first normal coordinate of `halfLineDivisorChart p` is `y₂`. -/
+theorem halfLineDivisorChart_chart_apply_normal₁
+    (p : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0))
+    (hp : p.1.2 = 0 ∧ 0 ≤ p.1.1) (q : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × (Fin 0 → ℝ)) :
+    (halfLineDivisorChart p hp).chart q (halfLineDivisorChart p hp).model.normal₁ = q.1.2.1 := by
+  have h : (halfLineModel p.1).normal₁ = halfLineIdx 1 := rfl
+  rw [halfLineDivisorChart_chart, halfLineDivisorChart_model, h]
+  simpa [hp.1] using halfLineChart_apply p.1 p.2.1 q 1
+
+/-- The second normal coordinate of `halfLineDivisorChart p` is `y₃`. -/
+theorem halfLineDivisorChart_chart_apply_normal₂
+    (p : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin 0))
+    (hp : p.1.2 = 0 ∧ 0 ≤ p.1.1) (q : (ℝ × ℝ × ℝ) × AddCircle (1 : ℝ) × (Fin 0 → ℝ)) :
+    (halfLineDivisorChart p hp).chart q (halfLineDivisorChart p hp).model.normal₂ = q.1.2.2 := by
+  have h : (halfLineModel p.1).normal₂ = halfLineIdx 2 := rfl
+  rw [halfLineDivisorChart_chart, halfLineDivisorChart_model, h]
+  simpa [hp.1] using halfLineChart_apply p.1 p.2.1 q 2
 
 /-- The ray `[0, ∞) × {0}` of `ℝ³`, times the circle and the simplex `Δ⁰`, is locally modelled on
 the divisor models. -/
