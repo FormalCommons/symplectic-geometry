@@ -1029,7 +1029,7 @@ theorem orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk (y : h.interi
       localHomologyMap (ModuleCat.of k k) (productChartInteriorSlice h he) h₂ m)
     (he.finrank_eq_add hx).symm)
   simp only [ConcreteCategory.comp_apply] at hdeg
-  rw [← he.orientationSheafStalkEquiv_productChartInteriorSlice k h (y : I'.interior C) hx _ hy h₂,
+  rw [← he.orientationSheafStalkEquiv_productChartInteriorSlice k h (y : I'.interior C) hx _,
     ← hdeg]
   refine congrArg _ ?_
   have hT := twistedSliceIso_stalk_apply h he k y t l
