@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.ChartSphereDivisor
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.Sobolev.Regularity
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Sobolev.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Extension
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTerm.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.PullbackFiber
@@ -17,6 +17,7 @@ public import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.RiemannSurface
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Sobolev.Regularity
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.FrozenTerm
 
 /-!

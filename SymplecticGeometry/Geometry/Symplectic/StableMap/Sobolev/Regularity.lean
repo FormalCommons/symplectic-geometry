@@ -36,7 +36,7 @@ linearization on smooth sections, with the surjectivity of `S.sobolevL`.
 * `SymplecticGeometry.StableMap.LinearizationSplitting.isRegularAt_of_codisjoint`: at such a
   zero `u₀` whose values agree at the nodes, on `M` σ-compact, Hausdorff and boundaryless, if
   `η u₀` reaches finitely many smooth `(0,1)`-forms that span a cokernel of the realization for
-  the zero perturbation over any parameter space, then `(u₀, 0)` is a regular point of `η`.
+  the zero perturbation over some parameter space, then `(u₀, 0)` is a regular point of `η`.
 
 It first reads the variation of a smooth family through `u₀` in the bundles
 `V i = (f i)^*(TM, J)` on the components, as `sobolevL` reads sections:
@@ -437,7 +437,7 @@ manifold `M` modelled on a finite-dimensional space, let `u₀` be pseudoholomor
 `∂bar_J u₀ = 0`, take equal values at the two points of each node, and let the perturbation term
 `η u₀ · e` be smooth on each component; let `2 < p`. Let `s` be a finite set of families of smooth
 `(0,1)`-forms, one on each component, whose Sobolev forms together with the range of the Sobolev
-realization `W^{1,p} → L^p` of the splitting `ofDelbarEqZero` of the zero perturbation, over any
+realization `W^{1,p} → L^p` of the splitting `ofDelbarEqZero` of the zero perturbation, over some
 finite-dimensional parameter space `E₀`, span all Sobolev `(0,1)`-forms of order `0`. If each
 family of `s`, read in `TM` through `fiberEquiv`, is the perturbation term `η u₀ · e` for some
 parameter `e`, then `(u₀, 0)` is a regular point of `η`.
