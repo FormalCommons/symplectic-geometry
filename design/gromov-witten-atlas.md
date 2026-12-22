@@ -618,7 +618,8 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   nodes, mapping properly onto `B`, whose fibre over `b` is the glued curve of a curve
   `fibre b`, with the complex structures of the fibres smooth in `b`.
   At each node the family has the local model of a smoothed node
-  (`NodalCurveFamily.exists_nodeChart`, with `nodeModel`): over an open
+  (`NodalCurveFamily.exists_nodeChart`, in `StableMap/NodalCurveFamily.lean`,
+  with `nodeModel` of `StableMap/NodeChart.lean`): over an open
   set $V$ of `B`, a neighbourhood of the node is homeomorphic to
   $\{(b,z,w) : b\in V,\ |z|<1,\ |w|<1,\ zw=t(b)\}$ for a smooth
   $t\colon V\to\mathbb C$, with the node at $z=w=0$, by a map whose
@@ -1425,7 +1426,7 @@ statements take. Nothing is asked of `Jfam` or `P`.
      (`CurveChart.pullback_sum`, and `perturbationForms` is a
      submodule).
 4. **The equivariant obstruction space.** In the new file
-   `StableMap/Thickening/Equivariant.lean` (imports
+   `StableMap/Thickening/Equivariant.lean` (imported by
    `Thickening/Datum.lean`). Neither the library nor Tau Ceti has an
    action of the group of a chart on its smooth locus or on its relative
    forms; this file adds them.
@@ -1439,8 +1440,7 @@ statements take. Nothing is asked of `Jfam` or `P`.
    - `CurveChart.instDistribMulActionRelativeForms :
      DistribMulAction c.Γ (c.family.RelativeForms I M)`, by
      `(γ • η) (γ • y, q) w := η (y, q) (d(γ⁻¹ • ·) w)`; lemmas
-     `smul_relativeForms_apply`,
-     `isInvariantPair_iff : c.IsInvariantPair γ η η' ↔ η' = γ • η`, and
+     `smul_relativeForms_apply` and
      `smul_mem_perturbationForms`, from `smul_mem_smoothRelativeForms`
      and the invariance of the nodes and the marks of the family under
      the group (`smul_mem_nodes_iff`, from the action on the smooth locus,
@@ -1455,10 +1455,10 @@ statements take. Nothing is asked of `Jfam` or `P`.
      (c.Γ → V) →ₗ[ℝ] c.perturbationForms I M`,
      `f ↦ ∑ γ, γ • L (f γ)` (summing over `Fintype.ofFinite`), with
      `equivariantExtension_single_one : equivariantExtension L
-     (Pi.single 1 v) = L v` and `isEquivariant_equivariantExtension :
-     c.IsEquivariant ((trivial ℝ c.Γ V).funLeft c.Γ)
-       ((c.perturbationForms I M).subtype ∘ₗ
-     equivariantExtension L)`, from `isInvariantPair_iff` and the change
+     (Pi.single 1 v) = L v` and `isIntertwiningMap_equivariantExtension :
+     IsIntertwiningMap ((trivial ℝ c.Γ V).funLeft c.Γ)
+       (ofDistribMulAction ℝ c.Γ (c.perturbationForms I M))
+       (equivariantExtension L)`, from the change
      of variable `δ ↦ γ * δ` in the sum.
 5. **The thickened map.** In `Thickening.lean`, before
    `toThickenedMap`: `ThickenedMap.ofStableMap (x : StableMap Jfam g n β)

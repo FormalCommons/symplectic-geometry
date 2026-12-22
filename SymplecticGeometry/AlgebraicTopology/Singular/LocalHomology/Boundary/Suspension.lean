@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Data.Set.Function
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Triple
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Connecting
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Point
@@ -210,7 +211,7 @@ def collarCrossDepthClass (k : ℕ) (τ : C(I, Ico (0 : ℝ) 1)) (h₀ : (τ 0 :
         (B := ({(z, CollarModel.half)}ᶜ : Set (D × Ico (0 : ℝ) 1)))
         (B' := {c (z, CollarModel.half)}ᶜ)
         (TopCat.ofHom ⟨c, hc.isOpenEmbedding.continuous⟩)
-        (fun _ hq h ↦ hq (hc.isOpenEmbedding.injective h)))
+        (hc.isOpenEmbedding.injective.mapsTo_compl_singleton _))
       (ModuleCat.of ℤ (ULift.{0} ℤ)) (k + 1)
 
 lemma collarCrossDepthClass_def (k : ℕ) (τ : C(I, Ico (0 : ℝ) 1)) (h₀ : (τ 0 : ℝ) < 1 / 2)
@@ -233,7 +234,7 @@ lemma collarCrossDepthClass_def (k : ℕ) (τ : C(I, Ico (0 : ℝ) 1)) (h₀ : (
             (B := ({(z, CollarModel.half)}ᶜ : Set (D × Ico (0 : ℝ) 1)))
             (B' := {c (z, CollarModel.half)}ᶜ)
             (TopCat.ofHom ⟨c, hc.isOpenEmbedding.continuous⟩)
-            (fun _ hq h ↦ hq (hc.isOpenEmbedding.injective h)))
+            (hc.isOpenEmbedding.injective.mapsTo_compl_singleton _))
           (ModuleCat.of ℤ (ULift.{0} ℤ)) (k + 1) :=
   (rfl)
 
@@ -248,7 +249,7 @@ lemma collarCrossDepthClass_apply (k : ℕ) (τ : C(I, Ico (0 : ℝ) 1)) (h₀ :
           (B := ({(z, CollarModel.half)}ᶜ : Set (D × Ico (0 : ℝ) 1)))
           (B' := {c (z, CollarModel.half)}ᶜ)
           (TopCat.ofHom ⟨c, hc.isOpenEmbedding.continuous⟩)
-          (fun _ hq h ↦ hq (hc.isOpenEmbedding.injective h)))
+          (hc.isOpenEmbedding.injective.mapsTo_compl_singleton _))
         (ModuleCat.of ℤ (ULift.{0} ℤ)) (k + 1)
         (localHomologyCrossAt z CollarModel.half k 1 (k + 1) rfl (a ⊗ₜ
           TopPair.singularHomologyMap (pathPairHom (X := TopCat.of (Ico (0 : ℝ) 1))

@@ -180,7 +180,52 @@ structure BoxChainData (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) where
 namespace BoxChainData
 
 variable {g} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf)
-  [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+
+/-- The data `D` with the entrance radius `ρ₀ j` of box `j` replaced by `ρ`, and every other
+field kept. It is reducible and exposed, as statements about it apply its
+fields to data whose types mention `D.B j`, which must be the types over `(D.updateρ₀ j ρ).B j`. -/
+@[expose, reducible] def updateρ₀ (j : ℕ) (ρ : ℝ) : BoxChainData g hf :=
+  { D with ρ₀ := Function.update D.ρ₀ j ρ }
+
+theorem ρ₀_updateρ₀_self (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).ρ₀ j = ρ :=
+  Function.update_self _ _ _
+
+theorem ρ₀_updateρ₀_of_ne {i j : ℕ} (hij : i ≠ j) (ρ : ℝ) : (D.updateρ₀ j ρ).ρ₀ i = D.ρ₀ i :=
+  Function.update_of_ne hij _ _
+
+@[simp]
+theorem c_updateρ₀ (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).c = D.c :=
+  rfl
+
+@[simp]
+theorem B_updateρ₀ (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).B = D.B :=
+  rfl
+
+@[simp]
+theorem Φ_updateρ₀ (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).Φ = D.Φ :=
+  rfl
+
+@[simp]
+theorem r_updateρ₀ (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).r = D.r :=
+  rfl
+
+@[simp]
+theorem ρ₀'_updateρ₀ (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).ρ₀' = D.ρ₀' :=
+  rfl
+
+@[simp]
+theorem γ_updateρ₀ (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).γ = D.γ :=
+  rfl
+
+@[simp]
+theorem η_updateρ₀ (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).η = D.η :=
+  rfl
+
+@[simp]
+theorem T_updateρ₀ (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).T = D.T :=
+  rfl
+
+variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
 /-- The last point of a chain `(x₀, p)` through `k` boxes: `x₀` if `k = 0`, and the exit point of
 the last box otherwise. -/
@@ -739,18 +784,21 @@ theorem boxPieces_of_nonpos {j : ℕ} {γ' : (D.B j).unstable → (D.B j).stable
       q = ((D.B j).read (γ' 0, 0), (D.B j).read (0, y))} :=
   ite_eq_right hτ.not_gt
 
+/-- Whether the maps `Φ i` read the flow does not depend on the entrance radii: it holds for
+`D.updateρ₀ j ρ` exactly when it holds for `D`. -/
+@[simp]
+theorem readsFlow_update_ρ₀ (j : ℕ) (ρ : ℝ) : (D.updateρ₀ j ρ).ReadsFlow ↔ D.ReadsFlow :=
+  Iff.rfl
+
 /-- The pieces of box `k` with a parameter do not depend on the entrance radius `ρ₀ j` of another
 box `j ≠ k`. -/
 theorem boxPieces_update_ρ₀_of_ne {j k : ℕ} (hkj : k ≠ j) (ρ : ℝ)
     (γ' : (D.B k).unstable → (D.B k).stable) (X : Set ((D.B k).stable × (D.B k).unstable))
     (τ : ℝ) :
-    ({ D with ρ₀ := Function.update D.ρ₀ j ρ } : BoxChainData g hf).boxPieces k γ' X τ =
-      D.boxPieces k γ' X τ := by
+    (D.updateρ₀ j ρ).boxPieces k γ' X τ = D.boxPieces k γ' X τ := by
   rcases lt_or_ge 0 τ with hτ | hτ
-  · rw [boxPieces_of_pos _ hτ, D.boxPieces_of_pos hτ, segmentPieces_def, segmentPieces_def]
-    -- reduce the field `ρ₀` of the updated structure to `Function.update D.ρ₀ j ρ`
-    dsimp only
-    rw [Function.update_of_ne hkj]
+  · rw [boxPieces_of_pos _ hτ, D.boxPieces_of_pos hτ, segmentPieces_def, segmentPieces_def,
+      ρ₀_updateρ₀_of_ne _ hkj]
   · rw [boxPieces_of_nonpos _ hτ, D.boxPieces_of_nonpos hτ]
 
 /-- The pieces of a box with a parameter are monotone in the set of exits. -/
@@ -794,8 +842,7 @@ noncomputable abbrev paramChains (I : Set ℝ) (k : ℕ) : Set (Chains M k) :=
 `j ≥ k`: changing it leaves `BoxChainData.paramChains` unchanged. -/
 theorem paramChains_update_ρ₀ {I : Set ℝ} {j : ℕ} (ρ : ℝ) :
     ∀ {k : ℕ}, k ≤ j →
-      ({ D with ρ₀ := Function.update D.ρ₀ j ρ } : BoxChainData g hf).paramChains Γ I k =
-        D.paramChains Γ I k
+      (D.updateρ₀ j ρ).paramChains Γ I k = D.paramChains Γ I k
   | 0, _ => rfl
   | k + 1, hk => by
     ext x
@@ -852,6 +899,31 @@ theorem exists_apply_eq_of_mem_paramChains {I : Set ℝ} {k : ℕ}
   rw [D.boxPieces_of_nonpos hj] at hq
   obtain ⟨y, hy, -, hq⟩ := hq
   exact ⟨y, hy, hq⟩
+
+/-- **The entrance of a broken last piece is the centre of its disc.** In a chain through the
+first `k + 1` boxes with last box parameter `≤ 0`, let the entrance disc `γ'` that `Γ k` gives
+for the chain through the first `k` boxes map `closedBall 0 (ρ₀ k)` into `closedBall 0 (r k)`,
+with `ρ₀ k ≤ r k`, and let box `k` read its box of radius `r k` inside its chart. If the
+last piece enters box `k` at the point read as `(γ' u, u)` with `‖u‖ ≤ ρ₀ k`, then `u = 0`. -/
+theorem eq_zero_of_mem_paramChains_of_nonpos {I : Set ℝ} {k : ℕ}
+    {x : Chains M (k + 1)} (hx : x ∈ D.paramChains Γ I (k + 1)) (hτ : x.2.1 (Fin.last k) ≤ 0)
+    (hread : MapsTo (D.B k).addL
+      (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
+      (D.B k).q.target)
+    (hρr : D.ρ₀ k ≤ D.r k)
+    (hΓr : MapsTo (Γ k x.1 (Fin.init x.2.1) (Fin.init x.2.2) (x.2.1 (Fin.last k)))
+      (closedBall 0 (D.ρ₀ k)) (closedBall 0 (D.r k)))
+    {u : (D.B k).unstable} (hu : u ∈ closedBall 0 (D.ρ₀ k))
+    (he : (x.2.2 (Fin.last k)).1 = (D.B k).read
+      (Γ k x.1 (Fin.init x.2.1) (Fin.init x.2.2) (x.2.1 (Fin.last k)) u, u)) : u = 0 := by
+  have hρ₀ : 0 ≤ D.ρ₀ k := nonneg_of_mem_closedBall hu
+  obtain ⟨-, -, hlast, -⟩ := D.mem_pieceChains_succ.1 hx
+  rw [D.boxPieces_of_nonpos hτ] at hlast
+  obtain ⟨_, -, -, hpiece⟩ := hlast
+  exact (Prod.mk.inj ((D.B k).injOn_read hread
+    ⟨hΓr hu, closedBall_subset_closedBall hρr hu⟩
+    ⟨hΓr (mem_closedBall_self hρ₀), mem_closedBall_self (hρ₀.trans hρr)⟩
+    (he.symm.trans (congrArg Prod.fst hpiece)))).2
 
 /-- **A piece of a box at a vanishing parameter, in the stable and unstable sets.** Suppose that
 the points that box `j` reads in its box of radius `r j` on the stable factor lie in the stable

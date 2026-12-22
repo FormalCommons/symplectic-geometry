@@ -170,22 +170,17 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinder_s
     h0 hpC (fun k ↦ (hu k).of_le (by norm_cast)) hper hfl hint hE
   set G : Set (ℝ × ℝ) := {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z}
   have hG : IsOpen G := isOpen_setOf_fract_snd_notMem Z
-  -- The data over `W = U × ℝ²`, read in the charts of `M`, are `C²`.
-  have hW : IsOpen (U ×ˢ (univ : Set (ℝ × ℝ))) := hU.prod isOpen_univ
-  have hJ (α : M) := σ.contDiffOn_almostComplexInChartAt_uncurry_cylinderJ (k := 2) hφ α
-  have hXs (α : M) : ContDiffOn ℝ 2
-      (ω.hamiltonianVectorFieldInChartAt α (uncurry fun (_ : P) (_ : ℝ × ℝ) (_ : M) ↦ (0 : ℝ)))
-      ((U ×ˢ univ) ×ˢ (extChartAt I α).target) :=
-    ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero α
-  have hXt (α : M) := σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (k := 2) hφ α
+  -- The data over `W = U × ℝ²`, read in the charts of `M`, are `C²`, and over `C × G` the
+  -- structures are tamed by `ω`.
+  obtain ⟨_, _, hF⟩ := σ.exists_isUniformFloerData_cylinderJ_cylinderKt hU hφ he
+  obtain ⟨hW, hCW, hJ, hXs, hXt, hJt, -, -, -, -⟩ := hF.mono hCU (subset_univ G)
   have he' : ContinuousOn e univ := he.continuous.continuousOn
   have hWp₀ (z : ℝ × ℝ) : U ×ˢ univ ∈ 𝓝 (p₀, z) := hW.mem_nhds ⟨hCU hp₀C, mem_univ z⟩
   -- The convergence holds in `C¹`, and the limit solves the equation of the limit data.
   obtain ⟨hvC1, hdconv, hvfl, -⟩ :=
     hω.contMDiffOn_and_isComplexLinearMap_of_eventually_floerEnergyDensity_le_parametric
       (J := σ.cylinderJ φ) (Ks := fun _ _ _ ↦ 0) (Kt := σ.cylinderKt φ) hG isCompact_univ hW
-      (prod_mono hCU (subset_univ _)) (fun α _ ↦ hJ α) hXs hXt he' he_inj.injOn
-      (fun q _ z _ x ↦ σ.tames_symplecticFormAt_cylinderJ hω φ q z x) (fun k ↦ hpC (ψ₁ k)) hp₀C
+      hCW (fun α _ ↦ hJ α) hXs hXt he' he_inj.injOn hJt (fun k ↦ hpC (ψ₁ k)) hp₀C
       hp₀ (fun k ↦ (hu (ψ₁ k)).contMDiffOn) (fun _ ↦ mapsTo_univ _ _)
       (fun k z _ ↦ hfl (ψ₁ k) z)
       (fun y hy ↦ by
