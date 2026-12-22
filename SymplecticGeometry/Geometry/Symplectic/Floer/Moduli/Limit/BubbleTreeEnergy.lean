@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
 import TauCeti.Analysis.Complex.EquivRealProd
-import TauCeti.Analysis.Normed.Module.Ball.Rescale
 import TauCeti.MeasureTheory.Integral.EnergyConcentration
 import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
 import TauCeti.Topology.Algebra.Order.Field
@@ -480,21 +479,9 @@ theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_p
   have hJt : ∀ᶠ n in atTop, ∀ y ∈ Ω, ∀ x, (hω.symplecticFormAt x).Tames (J (p n) y x) :=
     hpC.mono fun n hn y hy x ↦ hF.tames _ hn y (hΩD hy) x
   -- At the root, the concentration squares of small radius eventually lie in `Ω`, where the
-  -- energy densities are integrable and nonnegative. The root scales need not tend to `0`, so
-  -- the inclusion comes from a radius `r₁` chosen for the limit `ε₀` of the scales.
-  have hloc₀ : ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
-      IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n))
-        (ball (s n + ε n • w₀) (ε n * r)) ∧
-      0 ≤ᵐ[volume.restrict (ball (s n + ε n • w₀) (ε n * r))]
-        ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) := by
-    obtain ⟨r₁, ⟨hr₁, -⟩, hr₁Ω⟩ :=
-      TauCeti.exists_mem_Ioc_eventually_ball_mul_subset_ball hε₀ hsw hr₀ hr₀
-    filter_upwards [Ioo_mem_nhdsGT hr₁] with r hr
-    filter_upwards [hr₁Ω, hε, hJt, hfl, hint] with n hn hεn hJn hfln hintn
-    have hnΩ : ball (s n + ε n • w₀) (ε n * r) ⊆ Ω :=
-      ((ball_subset_ball (mul_le_mul_of_nonneg_left hr.2.le hεn.le)).trans hn).trans hr₀Ω
-    exact ⟨hintn.mono_set hnΩ, ae_restrict_of_forall_mem measurableSet_ball fun y hy ↦
-      floerEnergyDensity_nonneg hω (hJn y (hnΩ hy) _) (hfln y (hnΩ hy))⟩
+  -- energy densities are integrable and nonnegative.
+  have hloc₀ := eventually_eventually_integrableOn_floerEnergyDensity_ball_mul_and_ae_nonneg
+    (Ks := fun n ↦ Ks (p n)) (Kt := fun n ↦ Kt (p n)) hω hU hJt hfl hint hsw hε₀ hε
   -- The roots that the induction keeps: eventually positive converging scales, and centres
   -- whose point at the root tends to `c₀`.
   set P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop := fun s ε w₀ ↦
