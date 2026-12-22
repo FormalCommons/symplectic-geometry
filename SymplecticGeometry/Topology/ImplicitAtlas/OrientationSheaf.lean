@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
-public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart
+public import SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
 public import TauCeti.RepresentationTheory.Pi.External
 
@@ -67,11 +67,27 @@ the obstruction spaces in one universe `Type w` (the sheaves of
 As for the equivariant structure, neither local orientability nor the invertibility of the
 orders of the groups `Γ_α` is assumed.
 
+For `I ⊆ J`, the file also sets up the spaces and maps on which the sheaves at `J` and at `I` are
+compared, before any sheaf enters. The footprint map `ψ_IJ` of the slice
+`TauCeti.ImplicitAtlasWithBoundary.regLocusSlice h ⊆ X_J^reg` over `X_I^reg`
+(`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceFootprint`, a local homeomorphism, in
+`SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate`) intertwines the action of
+`g ∈ Γ_J` with that of its restriction to `Γ_I` (from Tau Ceti's
+`TauCeti.ImplicitAtlas.Core.footprintMap_act`). The points of the regular zero set `Z_J` that lie
+in the slice form an open set `W_IJ` of `Z_J`
+(`TauCeti.ImplicitAtlasWithBoundary.regZeroSetSlice`, `isOpen_regZeroSetSlice`), and `ψ_IJ` maps
+it to `Z_I` (`TauCeti.ImplicitAtlasWithBoundary.regZeroSetSliceFootprint`), compatibly with the
+inclusions `W_IJ → regLocusSlice h` and `Z_I → X_I^reg` and with the actions. For
+`I ⊆ J ⊆ K`, `W_IK` lies in `W_JK` (`regZeroSetSlice_subset_regZeroSetSlice`, from
+`TauCeti.ImplicitAtlasWithBoundary.regLocusSlice_subset_regLocusSlice`), and the
+footprint maps compose as `ψ_IJ ∘ ψ_JK = ψ_IK` on `W_IK`
+(`regZeroSetSliceFootprint_regZeroSetSliceFootprint`, from the cocycle condition of the atlas).
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions 4.1.1,
-  4.1.3 and A.6.2.
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions 3.2.1,
+  4.1.1, 4.1.3 and A.6.2.
 -/
 
 public section
@@ -164,6 +180,169 @@ theorem regZeroSetFootprint_regLocusAct (I : Finset A) (g : (α : I) → Γ α)
   rw [coe_zeroSetAct_apply, coe_regLocusAct_apply]
 
 end TauCeti.ImplicitAtlas.Core
+
+/-! ### The regular zeros of `X_J` over the regular locus of `X_I`
+
+For `I ⊆ J`, the slice `C = regLocusSlice h ⊆ X_J^reg` over `X_I^reg`, the part `W_IJ` of the
+regular zero set `Z_J` that lies in it, and the footprint maps `C → X_I^reg` and `W_IJ → Z_I`. -/
+
+namespace TauCeti.ImplicitAtlasWithBoundary
+
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
+
+/-- The action of `g ∈ Γ_J` on `X_J^reg` maps the slice `regLocusSlice h` over `X_I^reg` into
+itself. -/
+theorem mapsTo_regLocusAct_regLocusSlice {I J : Finset A} (h : I ⊆ J) (g : (α : J) → Γ α) :
+    Set.MapsTo (𝒜.regLocusAct J g) (𝒜.regLocusSlice h) (𝒜.regLocusSlice h) := by
+  intro y hy'
+  obtain ⟨hy, hreg⟩ := 𝒜.mem_regLocusSlice.1 hy'
+  have hgy : (𝒜.regLocusAct J g y : T J) ∈ kuranishiZeroSet 𝒜.kuranishi I J := by
+    rw [𝒜.coe_regLocusAct_apply]
+    exact 𝒜.act_mem_kuranishiZeroSet g hy
+  refine 𝒜.mem_regLocusSlice.2 ⟨hgy, 𝒜.footprintMap_zeroSetAct_mem_regLocus h g ?_ hreg⟩
+  exact Subtype.ext (by rw [𝒜.coe_zeroSetAct_apply, 𝒜.coe_regLocusAct_apply])
+
+/-- The footprint map of the slice intertwines the action of `g ∈ Γ_J` on the slice with that of
+its restriction `g|_I ∈ Γ_I` on `X_I^reg`. -/
+theorem regLocusSliceFootprint_regLocusAct {I J : Finset A} (h : I ⊆ J) (g : (α : J) → Γ α)
+    (y : 𝒜.regLocusSlice h) :
+    𝒜.regLocusSliceFootprint h
+        ⟨𝒜.regLocusAct J g y, 𝒜.mapsTo_regLocusAct_regLocusSlice h g y.property⟩ =
+      𝒜.regLocusAct I (Finset.restrict₂ (π := Γ) h g) (𝒜.regLocusSliceFootprint h y) := by
+  refine Subtype.ext ?_
+  simp only [coe_regLocusSliceFootprint_apply, 𝒜.coe_regLocusAct_apply]
+  exact 𝒜.footprintMap_act h g ⟨y.val, (𝒜.mem_regLocusSlice.1 y.property).fst⟩ _
+
+/-- The part `W_IJ` of the regular zero set `Z_J` that lies in the slice `regLocusSlice h` of
+`X_J^reg` over `X_I^reg`, for `I ⊆ J`: the points of `Z_J` whose footprint `ψ_IJ` lies in
+`X_I^reg`. -/
+def regZeroSetSlice {I J : Finset A} (h : I ⊆ J) : Set (𝒜.regZeroSet J) :=
+  {x | (x : 𝒜.regLocus J) ∈ 𝒜.regLocusSlice h}
+
+@[simp]
+theorem mem_regZeroSetSlice {I J : Finset A} {h : I ⊆ J} {x : 𝒜.regZeroSet J} :
+    x ∈ 𝒜.regZeroSetSlice h ↔ (x : 𝒜.regLocus J) ∈ 𝒜.regLocusSlice h :=
+  Iff.rfl
+
+/-- A point `x` of the regular zero set `Z_J` lies in `W_IJ` exactly when its footprint `ψ_IJ(x)`
+lies in `X_I^reg`. -/
+theorem mem_regZeroSetSlice_iff_footprintMap_mem {I J : Finset A} (h : I ⊆ J)
+    (x : 𝒜.regZeroSet J) :
+    x ∈ 𝒜.regZeroSetSlice h ↔ 𝒜.footprintMap h
+      ⟨x.val, kuranishiZeroSet_mono _ (Finset.empty_subset I) J (𝒜.mem_regZeroSet.1 x.property)⟩
+        ∈ 𝒜.regLocus I :=
+  ⟨fun hx ↦ (𝒜.mem_regLocusSlice.1 hx).snd, fun hx ↦ 𝒜.mem_regLocusSlice.2 ⟨_, hx⟩⟩
+
+/-- The part `W_IJ` of the regular zero set `Z_J` over `X_I^reg` is open in `Z_J`. -/
+theorem isOpen_regZeroSetSlice {I J : Finset A} (h : I ⊆ J) :
+    IsOpen (𝒜.regZeroSetSlice h) := by
+  have hc : Continuous fun x : 𝒜.regZeroSet J ↦ 𝒜.footprintMap h
+      ⟨x.val, kuranishiZeroSet_mono _ (Finset.empty_subset I) J (𝒜.mem_regZeroSet.1 x.property)⟩ :=
+    (𝒜.continuous_footprintMap h).comp
+      ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _)
+  convert (𝒜.isOpen_regLocus I).preimage hc using 1
+  ext x
+  exact 𝒜.mem_regZeroSetSlice_iff_footprintMap_mem h x
+
+/-- The inclusion of the part `W_IJ` of the regular zero set `Z_J` into the slice
+`regLocusSlice h` of `X_J^reg` over `X_I^reg`. -/
+def regZeroSetSliceInclusion {I J : Finset A} (h : I ⊆ J) :
+    C(𝒜.regZeroSetSlice h, 𝒜.regLocusSlice h) where
+  toFun x := ⟨x.val.val, x.property⟩
+  continuous_toFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
+
+@[simp]
+theorem coe_regZeroSetSliceInclusion_apply {I J : Finset A} (h : I ⊆ J)
+    (x : 𝒜.regZeroSetSlice h) :
+    (𝒜.regZeroSetSliceInclusion h x : 𝒜.regLocus J) = x.val.val :=
+  (rfl)
+
+/-- The footprint map `ψ_IJ : W_IJ → Z_I`, for `I ⊆ J`, from the part of the regular zero set
+`Z_J` over `X_I^reg` to the regular zero set `Z_I`: a zero of `s_J` goes to a zero of `s_I`. -/
+def regZeroSetSliceFootprint {I J : Finset A} (h : I ⊆ J) :
+    C(𝒜.regZeroSetSlice h, 𝒜.regZeroSet I) where
+  toFun x := ⟨𝒜.regLocusSliceFootprint h (𝒜.regZeroSetSliceInclusion h x), 𝒜.mem_regZeroSet.2 <| by
+    rw [coe_regLocusSliceFootprint_apply]
+    exact (𝒜.mem_kuranishiZeroSet_iff_footprintMap_mem h _).1 (𝒜.mem_regZeroSet.1 x.val.property)⟩
+  continuous_toFun :=
+    ((𝒜.regLocusSliceFootprint h).continuous.comp
+      (𝒜.regZeroSetSliceInclusion h).continuous).subtype_mk _
+
+/-- The footprint maps of `W_IJ` and of the slice commute with the inclusions `W_IJ → C` and
+`Z_I → X_I^reg`. -/
+@[simp]
+theorem coe_regZeroSetSliceFootprint_apply {I J : Finset A} (h : I ⊆ J)
+    (x : 𝒜.regZeroSetSlice h) :
+    (𝒜.regZeroSetSliceFootprint h x : 𝒜.regLocus I) =
+      𝒜.regLocusSliceFootprint h (𝒜.regZeroSetSliceInclusion h x) :=
+  (rfl)
+
+/-- The action of `g ∈ Γ_J` on the regular zero set `Z_J` maps `W_IJ` into itself. -/
+theorem mapsTo_restrictAction_regZeroSetSlice {I J : Finset A} (h : I ⊆ J) (g : (α : J) → Γ α) :
+    Set.MapsTo (TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J)
+      (𝒜.regZeroSet J) (𝒜.mapsTo_regLocusAct_regZeroSet J) g)
+      (𝒜.regZeroSetSlice h) (𝒜.regZeroSetSlice h) := fun x hx ↦ by
+  rw [mem_regZeroSetSlice, TopCat.restrictAction_apply_coe]
+  exact 𝒜.mapsTo_regLocusAct_regLocusSlice h g hx
+
+/-- The footprint map `W_IJ → Z_I` intertwines the action of `g ∈ Γ_J` on `W_IJ` with that of
+its restriction `g|_I ∈ Γ_I` on `Z_I`. -/
+theorem regZeroSetSliceFootprint_restrictAction {I J : Finset A} (h : I ⊆ J) (g : (α : J) → Γ α)
+    (x : 𝒜.regZeroSetSlice h) :
+    𝒜.regZeroSetSliceFootprint h
+        ⟨_, 𝒜.mapsTo_restrictAction_regZeroSetSlice h g x.property⟩ =
+      TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
+        (𝒜.mapsTo_regLocusAct_regZeroSet I) (Finset.restrict₂ (π := Γ) h g)
+        (𝒜.regZeroSetSliceFootprint h x) := by
+  refine Subtype.ext ?_
+  rw [TopCat.restrictAction_apply_coe, coe_regZeroSetSliceFootprint_apply,
+    coe_regZeroSetSliceFootprint_apply, ← regLocusSliceFootprint_regLocusAct]
+  refine congrArg _ (Subtype.ext ?_)
+  rw [coe_regZeroSetSliceInclusion_apply]
+  exact TopCat.restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus J)) _ _ _ g x.val
+
+/-- For `I ⊆ J ⊆ K`, the part `W_IK` of `Z_K` over `X_I^reg` lies in the part `W_JK` over
+`X_J^reg`: a point of `Z_K` whose footprint `ψ_IK` is regular has a regular footprint `ψ_JK`. -/
+theorem regZeroSetSlice_subset_regZeroSetSlice {I J K : Finset A} (hIJ : I ⊆ J) (hJK : J ⊆ K) :
+    𝒜.regZeroSetSlice (hIJ.trans hJK) ⊆ 𝒜.regZeroSetSlice hJK := fun _ hx ↦
+  𝒜.mem_regZeroSetSlice.2 <|
+    𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK (𝒜.mem_regZeroSetSlice.1 hx)
+
+/-- For `I ⊆ J ⊆ K`, the footprint map `ψ_JK` sends a point of `W_IK` into `W_IJ`. -/
+theorem regZeroSetSliceFootprint_mem_regZeroSetSlice {I J K : Finset A} (hIJ : I ⊆ J)
+    (hJK : J ⊆ K) (x : 𝒜.regZeroSet K) (hI : x ∈ 𝒜.regZeroSetSlice (hIJ.trans hJK)) :
+    𝒜.regZeroSetSliceFootprint hJK ⟨x, 𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK hI⟩ ∈
+      𝒜.regZeroSetSlice hIJ := by
+  obtain ⟨hIK, hreg⟩ := 𝒜.mem_regLocusSlice.1 hI
+  have hmem : ((𝒜.regZeroSetSliceFootprint hJK
+      ⟨x, 𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK hI⟩ : 𝒜.regLocus J) : T J) ∈
+      kuranishiZeroSet 𝒜.kuranishi I J := by
+    rw [coe_regZeroSetSliceFootprint_apply, coe_regLocusSliceFootprint_apply]
+    exact (𝒜.mem_kuranishiZeroSet_iff_footprintMap_mem hJK _).1 hIK
+  refine 𝒜.mem_regZeroSetSlice.2 (𝒜.mem_regLocusSlice.2 ⟨hmem, ?_⟩)
+  simp only [coe_regZeroSetSliceFootprint_apply, coe_regLocusSliceFootprint_apply,
+    coe_regZeroSetSliceInclusion_apply]
+  rwa [𝒜.footprintMap_footprintMap_mk hIJ hJK]
+
+/-- **The cocycle condition on the regular zeros.** For `I ⊆ J ⊆ K`, on the part `W_IK` of `Z_K`
+over `X_I^reg`, the footprint maps satisfy `ψ_IJ ∘ ψ_JK = ψ_IK`. -/
+theorem regZeroSetSliceFootprint_regZeroSetSliceFootprint {I J K : Finset A} (hIJ : I ⊆ J)
+    (hJK : J ⊆ K) (x : 𝒜.regZeroSet K) (hI : x ∈ 𝒜.regZeroSetSlice (hIJ.trans hJK)) :
+    𝒜.regZeroSetSliceFootprint hIJ
+        ⟨_, 𝒜.regZeroSetSliceFootprint_mem_regZeroSetSlice hIJ hJK x hI⟩ =
+      𝒜.regZeroSetSliceFootprint (hIJ.trans hJK) ⟨x, hI⟩ := by
+  refine Subtype.ext (Subtype.ext ?_)
+  simp only [coe_regZeroSetSliceFootprint_apply, coe_regLocusSliceFootprint_apply,
+    coe_regZeroSetSliceInclusion_apply]
+  exact 𝒜.footprintMap_footprintMap_mk hIJ hJK _ (𝒜.mem_regLocusSlice.1 hI).fst
+
+end TauCeti.ImplicitAtlasWithBoundary
 
 open CategoryTheory Opposite TopCat TopologicalSpace TensorProduct
 
