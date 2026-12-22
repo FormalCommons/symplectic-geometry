@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.Sets.Opens
 public import TauCeti.Topology.ContinuousMap.CodRestrict
+import TauCeti.Data.Set.Image
 
 /-!
 # Corestriction and inclusion of bundled continuous maps
@@ -32,6 +33,9 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
   `ContinuousMap.subtypeVal`.
 * `ContinuousMap.subtypeVal_apply_coe`: `ContinuousMap.subtypeVal s` sends `x` to `x.val`, also
   when `s` is the coercion of an open set.
+* `ContinuousMap.preimage_subtypeVal_singleton` and
+  `ContinuousMap.mapsTo_subtypeVal_compl_singleton`: for `y ∈ s`, the inclusion `s → α` sends `y`,
+  and no other point, to `y`.
 * `ContinuousMap.preimage_id_prodMap_subtypeVal_singleton_subset`: for `y ∈ s`,
   `id × Subtype.val : γ × s → γ × α` sends no point other than `(a, y)` to `(a, y)`.
 
@@ -104,6 +108,18 @@ theorem mk_val_eq_subtypeVal {s : Set α} (h : Continuous (Subtype.val : s → �
 theorem subtypeVal_apply_coe {s : Set α} (x : s) :
     DFunLike.coe (F := no_index _) (α := no_index _) (β := no_index _) (subtypeVal s) x = x.val :=
   (rfl)
+
+/-- For `y : s`, the preimage of the point `y` of `α` under the inclusion `s → α` is the point `y`
+of `s`. -/
+theorem preimage_subtypeVal_singleton (s : Set α) (y : s) :
+    ⇑(subtypeVal s) ⁻¹' {(y : α)} = {y} :=
+  Subtype.val_injective.preimage_singleton y
+
+/-- For `y : s`, the inclusion `s → α` sends every point of `s` other than `y` to a point of `α`
+other than `y`. -/
+theorem mapsTo_subtypeVal_compl_singleton (s : Set α) (y : s) :
+    Set.MapsTo (subtypeVal s) {y}ᶜ {(y : α)}ᶜ := fun _ hz h ↦
+  hz ((preimage_subtypeVal_singleton s y).subset h)
 
 /-- For `y : s`, the map `id × Subtype.val : γ × s → γ × α` sends no point other than `(a, y)` to
 `(a, y)`. -/

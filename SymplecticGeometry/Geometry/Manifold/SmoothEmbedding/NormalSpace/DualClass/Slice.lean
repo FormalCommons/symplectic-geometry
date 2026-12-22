@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.T
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 public import SymplecticGeometry.Topology.VectorBundle.Thom.FiberCoordinate
 public import TauCeti.Geometry.Manifold.LocallyContractible
+public import SymplecticGeometry.Topology.ContinuousMap.Basic
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Local.Restrict
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 
@@ -238,7 +239,7 @@ theorem ofSubsetMap_subtypeVal_comp_complZeroPairIso_hom_comp_normalSlice_comp
     (hg : ∀ w, TopPair.Hom.fst h (Φ (TotalSpace.mk' P x (m w)) : X) = g w) :
     (TopPair.ofSubsetMap (X := TopCat.of (univ : Set P)) (Y := TopCat.of P)
         (TopCat.ofHom (ContinuousMap.subtypeVal univ)) (B := {⟨0, mem_univ 0⟩}ᶜ)
-        (B' := {0}ᶜ) (fun _ hw h ↦ hw (Subtype.ext (Set.mem_singleton_iff.1 h))) ≫
+        (B' := {0}ᶜ) (ContinuousMap.mapsTo_subtypeVal_compl_singleton _ _) ≫
         m.complZeroPairIso.hom) ≫ f.normalSlice hn hdim Φ hΦ x ≫ h =
       TopPair.ofSubsetMap (X := TopCat.of (univ : Set P)) (Y := Y)
         (TopCat.ofHom ⟨univ.domRestrict g, hgc.domRestrict⟩) (B := {⟨0, mem_univ 0⟩}ᶜ)
@@ -326,7 +327,7 @@ private theorem singularCohomologyMap_slice_eq_of_isOpen {f : SmoothEmbedding I 
       TopPair.singularCohomologyMap
         (TopPair.ofSubsetMap (X := TopCat.of O) (Y := TopCat.of P)
           (TopCat.ofHom (ContinuousMap.subtypeVal O)) (B := {⟨0, hO0⟩}ᶜ) (B' := {0}ᶜ)
-          (fun _ hw h ↦ hw (Subtype.ext (Set.mem_singleton_iff.1 h))) ≫
+          (ContinuousMap.mapsTo_subtypeVal_compl_singleton _ _) ≫
           ((trivializationAt P (fun x ↦ f.isImmersion.NormalSpace x hn) x).continuousLinearEquivAt ℝ
               x
             (mem_baseSet_trivializationAt P _ x)).symm.complZeroPairIso.hom) n
@@ -413,7 +414,7 @@ private theorem singularCohomologyMap_slice_eq_of_hasFDerivAt_trivializationAt
       TopPair.singularCohomologyMap
         (TopPair.ofSubsetMap (X := TopCat.of B) (Y := TopCat.of P)
           (TopCat.ofHom (ContinuousMap.subtypeVal B)) (B := {⟨0, mem_of_mem_nhds hB⟩}ᶜ)
-          (B' := {0}ᶜ) (fun _ hw h ↦ hw (Subtype.ext (Set.mem_singleton_iff.1 h))) ≫
+          (B' := {0}ᶜ) (ContinuousMap.mapsTo_subtypeVal_compl_singleton _ _) ≫
           ((trivializationAt P (fun x ↦ f.isImmersion.NormalSpace x hn) x).continuousLinearEquivAt ℝ
               x
             (mem_baseSet_trivializationAt P _ x)).symm.complZeroPairIso.hom) n
@@ -496,7 +497,7 @@ theorem singularCohomologyMap_slice_eq_of_hasFDerivAt {f : SmoothEmbedding I J �
       TopPair.singularCohomologyMap
         (TopPair.ofSubsetMap (X := TopCat.of B) (Y := TopCat.of Q)
           (TopCat.ofHom (ContinuousMap.subtypeVal B)) (B := {⟨0, mem_of_mem_nhds hB⟩}ᶜ)
-          (B' := {0}ᶜ) (fun _ hw h ↦ hw (Subtype.ext (Set.mem_singleton_iff.1 h))) ≫
+          (B' := {0}ᶜ) (ContinuousMap.mapsTo_subtypeVal_compl_singleton _ _) ≫
           m.complZeroPairIso.hom) n
         (TopPair.singularCohomologyMap (f.normalSlice hn hdim Φ hΦ.apply_zeroSection x) n c) := by
   let := f.normalSpaceFiberBundle hn hdim
@@ -542,11 +543,11 @@ theorem singularCohomologyMap_slice_eq_of_hasFDerivAt {f : SmoothEmbedding I J �
   have h2 : φ ≫ TopPair.ofSubsetMap (X := TopCat.of (L ⁻¹' B)) (Y := TopCat.of P)
           (TopCat.ofHom (ContinuousMap.subtypeVal (L ⁻¹' B)))
           (B := {⟨0, mem_of_mem_nhds hB'⟩}ᶜ) (B' := {0}ᶜ)
-          (fun _ hw h ↦ hw (Subtype.ext (Set.mem_singleton_iff.1 h))) ≫
+          (ContinuousMap.mapsTo_subtypeVal_compl_singleton _ _) ≫
           ℓ.symm.complZeroPairIso.hom =
       TopPair.ofSubsetMap (X := TopCat.of B) (Y := TopCat.of Q)
           (TopCat.ofHom (ContinuousMap.subtypeVal B)) (B := {⟨0, mem_of_mem_nhds hB⟩}ᶜ)
-          (B' := {0}ᶜ) (fun _ hw h ↦ hw (Subtype.ext (Set.mem_singleton_iff.1 h))) ≫
+          (B' := {0}ᶜ) (ContinuousMap.mapsTo_subtypeVal_compl_singleton _ _) ≫
           m.complZeroPairIso.hom := by
     rw [ContinuousLinearEquiv.complZeroPairIso_hom, ContinuousLinearEquiv.complZeroPairIso_hom]
     simp only [φ]

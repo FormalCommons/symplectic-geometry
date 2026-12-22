@@ -483,8 +483,9 @@ need `Stratum/AtlasIndex.lean` of *Flow category diagrams*, are in
     directions together give the two equalities, as in Tau Ceti's
     `ModelWithCorners.finrank_sub_depthAt_le_of_mapsTo`, which the module
     docstring credits.
-  - `Floer.essBoundary_eq_closure`: for `D` with `IsDivisorModel I D` and
-    `IsClosed D` (which a compact `D` satisfies), `essBoundary I D` is the
+  - `Floer.essBoundary_eq_closure`, in `Trajectory/EssBoundary.lean`: for
+    `D` with `IsDivisorModel I D` and `IsClosed D` (which a compact `D`
+    satisfies), `essBoundary I D` is the
     closure of the points `p` of `divisorBoundary I D` with
     `(p.2.2 : Fin n → ℝ) ∈ interior (orderPolytope (Fin n))`. For `n = 0`
     the simplex is a point, its own interior, and the closure is that of

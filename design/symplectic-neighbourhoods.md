@@ -695,7 +695,7 @@ closed image), and `q₀ : Q`, each theorem gives a chart
 `e : PartialDiffeomorph I 𝓘(ℝ, StdSpace (Fin n)) M (StdSpace (Fin n)) ∞`
 with `f q₀ ∈ e.source`, `e (f q₀) = 0`,
 `ω.IsConstPullbackOn (stdForm (Fin n)) e e.source` (the predicate of
-`Manifold/Darboux.lean`), and
+`Manifold/TwoForm.lean`), and
 `e.source ∩ Set.range f = e.source ∩ e ⁻¹' S`. Here `S` is the following
 set:
 

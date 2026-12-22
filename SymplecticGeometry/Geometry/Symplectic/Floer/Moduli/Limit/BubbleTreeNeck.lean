@@ -7,7 +7,9 @@ module
 
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 import TauCeti.Analysis.Complex.EquivRealProd
+import TauCeti.Analysis.Normed.Module.Ball.Rescale
 import TauCeti.Geometry.Symplectic.Floer.Compactness.EnergyDensity
+import TauCeti.Geometry.Symplectic.Floer.Manifold
 import TauCeti.MeasureTheory.Integral.Bochner.Convergence
 import TauCeti.MeasureTheory.Integral.DominatedConvergence
 import TauCeti.MeasureTheory.Integral.EnergyConcentration
@@ -71,7 +73,13 @@ In the namespace `TauCeti.SmoothTwoForm`:
 * `IsBubbleTree.isBubbleTreeNeck_of_tendsto`: the case of trees with eventually positive root
   scales `εₙ → ε₀` and `sₙ + εₙ w₀ → c₀`, with the hypotheses only at the levels whose composed
   scales tend to `0` and whose composed centres tend to `c₀`, such as for maps defined only near
-  `c₀`.
+  `c₀`;
+* `IsBubbleTree.isBubbleTreeNeck_of_parametric`: a bubble tree with mass gap `η < δ` of Floer
+  solutions of a family of data at parameters `pₙ → p₀`, for structures tamed by `ω`, on a
+  neighbourhood of the limit `c₀` of its root, in a compact manifold, has neck energy below `δ`,
+  if the energy densities are integrable on that neighbourhood. The trees of
+  `IsNondegenerate.exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_parametric`
+  (`SymplecticGeometry/Geometry/Symplectic/Floer/Rescaling/Tree/Gap.lean`) are such trees.
 
 The first two proofs bound the integral over a part of a difference of nested balls with
 `MeasureTheory.setIntegral_le_sub_of_subset_sdiff`
@@ -133,6 +141,11 @@ differentiable only near `c₀`, the rescaled maps are differentiable on a ball 
 `TauCeti.SmoothTwoForm.tendstoLocallyUniformlyOn_indicator_floerEnergyDensity_of_eventually_subset`
 (in `TauCeti/Geometry/Symplectic/Floer/Compactness/MovingDomain.lean`), with balls about the
 origin that eventually lie in the domain of the rescaled maps in place of the moving domains.
+
+For solutions on a neighbourhood `U` of `c₀`, the balls of radius `κₙ r` about `cₙ + κₙ z` lie
+eventually in `U` when `cₙ → c₀` and `κₙ → 0` (Tau Ceti's
+`TauCeti.eventually_ball_add_smul_subset_ball`). There the energy densities are integrable, and
+nonnegative for tame structures by Tau Ceti's `TauCeti.SmoothTwoForm.floerEnergyDensity_nonneg`.
 
 ## References
 
@@ -859,6 +872,64 @@ theorem IsBubbleTree.isBubbleTreeNeck_of_tendsto {η δ m ε₀ : ℝ} {c₀ : �
     ⟨hκ.eventually self_mem_nhdsWithin, ⟨0, tendsto_nhds_of_tendsto_nhdsWithin hκ⟩, ?_⟩⟩
   obtain ⟨_, ⟨_, hP₀⟩, hPs⟩ := hP
   exact hl.tendsto_add_smul hP₀ hPs z
+
+/-- **The necks of a bubble tree of solutions of a family, on a neighbourhood of a point.** Let
+`uₙ` solve the Floer equation for the data `K_{s,pₙ}`, `K_{t,pₙ}` at parameters `pₙ → p₀` and
+structures `Jₙ`, on a neighbourhood `U` of a point `c₀`. Suppose that:
+
+* `M` is compact and `e : M → F` is continuous and injective;
+* the Hamiltonian vector fields of `K_s` and `K_t`, read in the chart at every point of `M`, are
+  continuous on `W × (extChartAt I x).target`, where `W` is a neighbourhood of `(p₀, c₀)`;
+* for all large `n`, `Jₙ(y, x)` is tamed by `ω` for all `y ∈ U` and all `x`;
+* every `uₙ` is differentiable on `U`, and its energy density is integrable on `U`.
+
+Then a bubble tree of the `uₙ` with mass gap `η < δ`, eventually positive root scales `εₙ → ε₀`
+and root centres with `sₙ + εₙ w₀ → c₀`, has neck energy below `δ`
+(`TauCeti.SmoothTwoForm.IsBubbleTreeNeck`). The trees of
+`IsNondegenerate.exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_parametric`,
+of root scales `1` and root centres `0` at points `c₀` of an open set `U`, are such trees. -/
+theorem IsBubbleTree.isBubbleTreeNeck_of_parametric [I.Boundaryless] [CompactSpace M]
+    {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] {Ks Kt : P → ℝ × ℝ → M → ℝ}
+    {J : ℕ → ℝ × ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)}
+    {p : ℕ → P} {p₀ : P} {η δ m ε₀ : ℝ} {c₀ : ℝ × ℝ}
+    (h : IsBubbleTree ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m) (hηδ : η < δ)
+    (hε : ∀ᶠ n in atTop, 0 < ε n) (hε₀ : Tendsto ε atTop (𝓝 ε₀))
+    (hsw : Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀)) (hp : Tendsto p atTop (𝓝 p₀))
+    (hω : ω.IsNondegenerate) (he : Continuous e) (he_inj : Injective e)
+    {W : Set (P × (ℝ × ℝ))} (hW : W ∈ 𝓝 (p₀, c₀))
+    (hXs : ∀ x, ContinuousOn (ω.hamiltonianVectorFieldInChartAt x (uncurry Ks))
+      (W ×ˢ (extChartAt I x).target))
+    (hXt : ∀ x, ContinuousOn (ω.hamiltonianVectorFieldInChartAt x (uncurry Kt))
+      (W ×ˢ (extChartAt I x).target))
+    {U : Set (ℝ × ℝ)} (hU : U ∈ 𝓝 c₀)
+    (hJt : ∀ᶠ n in atTop, ∀ y ∈ U, ∀ x, (hω.symplecticFormAt x).Tames (J n y x))
+    (hu : ∀ n, MDifferentiableOn 𝓘(ℝ, ℝ × ℝ) I (u n) U)
+    (hfl : ∀ n, ∀ y ∈ U, IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J n y (u n y))
+      (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap)
+    (hint : ∀ n, IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n)) U) :
+    IsBubbleTreeNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η δ u s ε w₀ m := by
+  obtain ⟨ρ, hρ, hρU⟩ := Metric.mem_nhds_iff.1 hU
+  -- Along centres `cₙ → c₀` and scales `κₙ → 0`, the balls about `cₙ + κₙ z` of radius `κₙ r`
+  -- eventually lie in `U`, where the energy densities are integrable and nonnegative.
+  have hball : ∀ ⦃c : ℕ → ℝ × ℝ⦄ ⦃κ : ℕ → ℝ⦄, Tendsto c atTop (𝓝 c₀) →
+      Tendsto κ atTop (𝓝 0) → ∀ z r, ∀ᶠ n in atTop,
+        IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n))
+          (ball (c n + κ n • z) (κ n * r)) ∧
+        0 ≤ᵐ[volume.restrict (ball (c n + κ n • z) (κ n * r))]
+          ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) := fun c κ hc hκ z r ↦ by
+    filter_upwards [TauCeti.eventually_ball_add_smul_subset_ball hρ hκ hc z r, hJt]
+      with n hn hJn
+    have hnU := hn.trans hρU
+    exact ⟨(hint n).mono_set hnU, ae_restrict_of_forall_mem measurableSet_ball fun y hy ↦
+      floerEnergyDensity_nonneg hω (hJn y (hnU hy) _) (hfl n y (hnU hy))⟩
+  refine h.isBubbleTreeNeck_of_tendsto hηδ hε hε₀ hsw
+    (fun _ _ _ _ _ _ _ _ _ _ _ _ hc hκ z _ ↦ Eventually.of_forall fun r ↦ hball hc hκ z r)
+    (fun _ _ _ _ _ _ _ _ _ _ _ _ hc hκ ↦ Eventually.of_forall fun R ↦ ?_)
+    (fun _ _ _ _ _ _ _ _ _ _ hl _ hc hκ ↦
+      hl.tendstoLocallyUniformlyOn_floerEnergyDensity_of_tendsto hp hc hκ isCompact_univ hW
+        (fun x _ ↦ hXs x) (fun x _ ↦ hXt x) he.continuousOn he_inj.injOn hU hu
+        (fun _ ↦ mapsTo_univ _ _) (mapsTo_univ _ _))
+  simpa using (hball hc hκ 0 R).mono fun _ hn ↦ hn.1
 
 end TauCeti.SmoothTwoForm
 

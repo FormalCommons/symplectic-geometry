@@ -266,9 +266,7 @@ variable (h𝒰 : ∀ r, 𝒰' r ⊆ 𝒰 r)
 
 /-- The embedding of the index type of a smaller family of charts in that of a larger one. -/
 private abbrev inclusion : UnfoldableDatum I M 𝒰' ↪ UnfoldableDatum I M 𝒰 :=
-  Subtype.impEmbedding _ _ fun _ hα ↦
-    mem_unfoldableCharts_iff.2 ⟨h𝒰 _ (mem_unfoldableCharts_iff.1 hα).1,
-      (mem_unfoldableCharts_iff.1 hα).2⟩
+  Subtype.impEmbedding _ _ fun _ hα ↦ unfoldableCharts_mono h𝒰 _ hα
 
 omit [FiniteDimensional ℝ F] [T2Space M] [I.Boundaryless] [DecidableEq (UnfoldableDatum I M 𝒰)]
   [DecidableEq (UnfoldableDatum I M 𝒰')] in

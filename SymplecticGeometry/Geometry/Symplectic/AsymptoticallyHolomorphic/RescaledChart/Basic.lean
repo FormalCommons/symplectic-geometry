@@ -13,7 +13,8 @@ import SymplecticGeometry.Analysis.Normed.Module.Ball.Pointwise
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TransAffine
-public import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.LinearAlgebra.Symplectic.UnitaryNormalForm
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
 import TauCeti.Topology.Algebra.Module.Equiv.SMul

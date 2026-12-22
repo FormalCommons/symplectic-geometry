@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pushforward
-public import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
 # The chart pushforward of a smooth almost complex structure

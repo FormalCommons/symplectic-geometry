@@ -405,8 +405,8 @@ theorem localHomologyMap_subtypeVal_comp_orientationLineCross (U : Set Y) (y : U
         (ContinuousMap.preimage_id_prodMap_subtypeVal_singleton_subset U 0 y)
         (finrank ℝ F + a)).hom ∘ₗ orientationLineCross k F y a =
       orientationLineCross k F (y : Y) a ∘ₗ
-        (localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal U) (S := {y})
-          (T := {(y : Y)}) (fun _ h ↦ Subtype.ext (Set.mem_singleton_iff.1 h)) a).hom.lTensor _ :=
+        (localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal U)
+          (ContinuousMap.preimage_subtypeVal_singleton U y).subset a).hom.lTensor _ :=
   localHomologyMap_comp_orientationLineCross k F _ _ a
 
 end SymplecticGeometry
