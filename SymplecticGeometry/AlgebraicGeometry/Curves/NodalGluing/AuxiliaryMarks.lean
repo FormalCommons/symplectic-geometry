@@ -326,6 +326,8 @@ noncomputable def reindexPerm (m : Marking d (N ⊕ R)) (π : Equiv.Perm R) :
 
 variable (m : Marking d (N ⊕ R)) (π : Equiv.Perm R)
 
+/-- The isomorphism of nodal curves of the arrow that relabels the auxiliary marks is the
+identity. -/
 @[simp]
 theorem toIso_reindexPerm : (reindexPerm I n m π).toIso = Iso.refl I n d :=
   (rfl)
@@ -340,6 +342,7 @@ theorem reindexPerm_apply (x : Σ i, X i) : reindexPerm I n m π x = x :=
 theorem reindexPerm_symm_apply (x : Σ i, X i) : (reindexPerm I n m π).symm x = x :=
   (congrArg _ (reindexPerm_apply m π x).symm).trans (symm_apply_apply _ x)
 
+/-- The permutation of the arrow that relabels the auxiliary marks by `π` is `π`. -/
 @[simp]
 theorem perm_reindexPerm : (reindexPerm I n m π).perm = π :=
   (rfl)
