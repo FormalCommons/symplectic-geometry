@@ -30,16 +30,15 @@ isomorphisms of thickened maps ([Pardon2016], Definitions 9.2.3 and 9.2.5).
   (`ThickenedMap.choose_u_marking_inr_mem_range_eq`); the chain rule for `y.u ∘ e = x.u` then
   shows that the image of `x.markCorrection α k v` satisfies the condition that characterizes
   `y.markCorrection α (σ k) v` (`ThickenedMap.eq_markCorrection_of_mfderiv_add_mem`).
-* `SymplecticGeometry.StableMap.ThickenedMap.markDisplacement_markingIso`:
-  `x.markDisplacement α k = y.markDisplacement α (σ k)`, since the displacement from an extra
-  mark depends only on the image of the mark in `M` (`ThickenedMap.markDisplacement_eq_of_u_eq`).
 * `SymplecticGeometry.StableMap.ThickenedMap.markDirection_comp_perm_symm_hom`: for values `ys`
   at the extra marks of `y`, the motion `x.markDirection α (ys ∘ σ)` of the extra marks of `x`,
   indexed by the auxiliary marks of the fibre through the permutation of `x.φ α`, is the motion
   `y.markDirection α ys` indexed in the same way through the permutation of `y.φ α`. Besides the
-  two results above, this uses the chain rule along `y.φ α ∘ ε`, which is `x.φ α` followed by the
-  arrow `eqToHom` between the fibres over `x.b α` and `y.b α`
-  (`ThickenedMap.φ_hom_apply`), and the relation between the permutations
+  result above and the equality of the images of the two marks in `M`
+  (`ThickenedMap.u_marking_point_inr_eq`), so that the displacements from them
+  (`SymplecticGeometry.chartDisplacement`) are the same, this uses the chain rule along
+  `y.φ α ∘ ε`, which is `x.φ α` followed by the arrow `eqToHom` between the fibres over `x.b α`
+  and `y.b α` (`ThickenedMap.φ_hom_apply`), and the relation between the permutations
   (`ThickenedMap.perm_markingIso_trans_perm_φ`).
 
 ## References
@@ -109,15 +108,6 @@ theorem mfderiv_markCorrection (e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y
 
 variable [FiniteDimensional ℝ F]
 
-/-- **The displacements from the extra marks under an isomorphism of thickened maps**: for an
-isomorphism `e` of the marked curves of `x` and `y` with `y.u ∘ e = x.u`, the displacement from
-the `k`-th extra mark of `x` for `α` is that from the `σ k`-th one of `y`, where `σ` is the
-permutation of `markingIso e he α`. -/
-theorem markDisplacement_markingIso (e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking)
-    (he : y.u ∘ e = x.u) (α : A) (k : Fin α.val.r) :
-    x.markDisplacement α k = y.markDisplacement α ((markingIso e he α).perm k) :=
-  markDisplacement_eq_of_u_eq (u_marking_point_inr_eq e he α k)
-
 /-- **The motion of the extra marks under an arrow of thickened maps**: for an arrow `f : x ⟶ y`
 with underlying isomorphism of curves `ε`, a datum `α` and values `ys` at the extra marks of `y`
 for `α`, the motion of the extra marks of `x` for the values `ys ∘ σ`, where `σ` is the
@@ -137,8 +127,7 @@ theorem markDirection_comp_perm_symm_hom (f : x ⟶ y) (α : A) (ys : Fin α.val
   have hσ : (y.φ α).perm.symm ((x.φ α).perm k) = (markingIso ε hu α).perm k := by
     rw [← perm_markingIso_trans_perm_φ f α, Equiv.trans_apply, Equiv.symm_apply_apply]
   set z := (x.marking α).point (.inr k)
-  set c := x.markCorrection α k (y.markDisplacement α ((markingIso ε hu α).perm k)
-    (ys ((markingIso ε hu α).perm k)))
+  set c := x.markCorrection α k (chartDisplacement I (x.u z) (ys ((markingIso ε hu α).perm k)))
   -- After `subst` of the equality of base points, the arrow `eqToHom` between the fibres is the
   -- identity, so a map that is `x.φ α` followed by it has the differential of `x.φ α`.
   have hfib : ∀ (b : α.val.chart.B) (h : x.b α = b)
@@ -163,7 +152,7 @@ theorem markDirection_comp_perm_symm_hom (f : x ⟶ y) (α : A) (ys : Fin α.val
     exact hfib _ (b_eq_of_hom f α) _ fun w ↦ by
       rw [Iso.trans_apply, AuxiliaryIso.coe_toIso, AuxiliaryIso.coe_toIso, φ_hom_apply]
   rw [Function.comp_apply, Equiv.symm_apply_apply, Function.comp_apply, hσ, markDirection_apply,
-    markDirection_apply, Function.comp_apply, markDisplacement_markingIso ε hu α k,
+    markDirection_apply, Function.comp_apply, ← u_marking_point_inr_eq ε hu α k,
     ← mfderiv_markCorrection ε hu α k]
   exact (key _ (apply_marking_point_inr ε hu α k)).symm
 
