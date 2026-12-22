@@ -301,6 +301,16 @@ lemma eqToHom_sheafRestrict_obj_obj_obj'_comp (F : Sheaf (Opens.grothendieckTopo
     eqToHom (U.sheafRestrict_obj_obj_obj' F V) ≫ g = g :=
   (eq_whisker (eqToHom_refl _ _) g).trans (Category.id_comp g)
 
+/-- The `eqToHom` of `Opens.sheafRestrict_obj_obj_obj'`, read from the sections of `F` over the
+image of `V` to those of the restriction of `F` over `V`, is an identity: after a morphism `g` into
+the sections of `F` over the image of `V`, it gives `g`, now read as a morphism into the sections
+of the restriction of `F` over `V`. -/
+lemma comp_eqToHom_sheafRestrict_obj_obj_obj'_symm (F : Sheaf (Opens.grothendieckTopology X) A)
+    (V : Opens U) {Z : A}
+    (g : Z ⟶ F.obj.obj (op (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V))) :
+    g ≫ eqToHom (U.sheafRestrict_obj_obj_obj' F V).symm = g :=
+  (whisker_eq g (eqToHom_refl _ _)).trans (Category.comp_id g)
+
 end SheafRestrict
 
 variable {X : TopCat.{u}} (U : Opens X) (A : Type v) [Category.{w} A]
@@ -336,10 +346,9 @@ lemma sheafRestrictPushforwardIso_hom_hom_app (G : (TopCat.of U).Sheaf A) (V : O
           (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X) G
           (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)) ≫
         G.obj.map (eqToHom (map_functor_eq' _ U.isOpenEmbedding_ofHom_val V).symm).op := by
-  rw [eqToHom_trans_assoc]
-  -- the composite of the two `eqToHom`s is an identity by definition
-  exact (U.isOpenEmbedding_ofHom_val.pushforwardCompSheafPushforwardIso_hom_app_hom_app G V).trans
-    (Category.id_comp _).symm
+  -- both `eqToHom`s are identities: removing them leaves Mathlib's description of the component
+  rw [eqToHom_sheafRestrict_obj_obj_obj'_comp, TopCat.Sheaf.eqToHom_pushforward_obj_obj_obj_comp]
+  exact U.isOpenEmbedding_ofHom_val.pushforwardCompSheafPushforwardIso_hom_app_hom_app G V
 
 /-- On an open `V` of `U`, the inverse of `sheafRestrictPushforwardIso` is the restriction map of
 `G` along the equality of the preimage of the image of `V` with `V`, followed by the `eqToHom`s of
@@ -353,10 +362,12 @@ lemma sheafRestrictPushforwardIso_inv_hom_app (G : (TopCat.of U).Sheaf A) (V : O
           (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X) G
           (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)).symm ≫
         eqToHom (U.sheafRestrict_obj_obj_obj' _ V).symm := by
-  rw [eqToHom_trans]
-  -- the composite of the two `eqToHom`s is an identity by definition
-  exact (U.isOpenEmbedding_ofHom_val.pushforwardCompSheafPushforwardIso_inv_app_hom_app G V).trans
-    (Category.comp_id _).symm
+  -- both `eqToHom`s are identities: removing them leaves Mathlib's description of the component
+  -- (`rw` cannot remove them, since each one changes the type of the composite)
+  refine Eq.trans ?_ (Category.assoc _ _ _)
+  refine Eq.trans ?_ (U.comp_eqToHom_sheafRestrict_obj_obj_obj'_symm _ V _).symm
+  refine Eq.trans ?_ (TopCat.Sheaf.comp_eqToHom_pushforward_obj_obj_obj_symm _ G _ _).symm
+  exact U.isOpenEmbedding_ofHom_val.pushforwardCompSheafPushforwardIso_inv_app_hom_app G V
 
 section RestrictPreimage
 
@@ -443,10 +454,13 @@ lemma sheafRestrictPushforwardAdjunction_unit_app_hom_app
         eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj
           (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)
           (U.sheafRestrict.obj F) W).symm := by
-  rw [eqToHom_trans]
-  -- the composite of the two `eqToHom`s is an identity by definition
-  exact (Adjunction.sheafPushforwardContinuous_unit_app_hom_app
-    U.isOpenEmbedding_ofHom_val.isOpenMap.adjunction _ _ F (op W)).trans (Category.comp_id _).symm
+  -- both `eqToHom`s are identities: removing them leaves Mathlib's description of the component
+  -- (`rw` cannot remove them, since each one changes the type of the composite)
+  refine Eq.trans ?_ (Category.assoc _ _ _)
+  refine Eq.trans ?_ (TopCat.Sheaf.comp_eqToHom_pushforward_obj_obj_obj_symm _ _ W _).symm
+  refine Eq.trans ?_ (U.comp_eqToHom_sheafRestrict_obj_obj_obj'_symm F _ _).symm
+  exact Adjunction.sheafPushforwardContinuous_unit_app_hom_app
+    U.isOpenEmbedding_ofHom_val.isOpenMap.adjunction _ _ F (op W)
 
 variable (A) in
 /-- The counit of `sheafRestrictPushforwardAdjunction` is the isomorphism
