@@ -58,6 +58,8 @@ composed with either is onto exactly when its range and that kernel span the tan
   are transverse to the ray `[0, ∞) × {0}` of `ℝ³` times the circle, `halfLine`; for `t ≥ 0`
   they meet it (`halfLine_plane_mem_image_simplexIncl_iff`), at a point of its essential boundary
   exactly when `t = 0` (`mem_essBoundary_halfLine_iff`).
+* `SymplecticGeometry.Floer.not_isTransverseAt_of_rank_range_mfderiv_le_one`: a map whose
+  derivative at a point sent into `D` has rank at most one is not transverse to `D` there.
 * `SymplecticGeometry.Floer.not_isTransverse_const`: a constant map from a nonempty manifold onto
   a point at which `D` has a chart is not transverse to `D`;
   `SymplecticGeometry.Floer.not_isTransverse_halfLine_const` is its case for `halfLine`.
@@ -356,6 +358,26 @@ theorem isTransverse_empty : IsTransverse I_S I (∅ : Set (M × AddCircle (1 : 
     TauCeti.orderPolytope (Fin n))) f :=
   isTransverse_of_forall_notMem fun _ ↦ by simp
 
+/-- **A map whose derivative has rank at most one is not transverse to a divisor.** If `f` sends
+`z` into `D`, `D` has a chart whose source contains `f z`, and the range of the derivative of `f`
+at `z` has rank at most one, then `f` is not transverse to `D` at `z`: the normal coordinates of
+the chart composed with that derivative have rank at most one, so they are not onto `ℝ × ℝ`. -/
+theorem not_isTransverseAt_of_rank_range_mfderiv_le_one (hz : f z ∈ simplexIncl M n '' D)
+    (c : DivisorChart I D p) (hc : f z ∈ c.chart.source)
+    (hf : Module.rank ℝ
+      (LinearMap.range (mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z).toLinearMap) ≤ 1) :
+    ¬IsTransverseAt I_S I D f z := by
+  rw [isTransverseAt_iff hz c hc]
+  intro hs
+  set L := (mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z).toLinearMap
+  have htop : LinearMap.range ((c.normalDeriv (f z)).toLinearMap ∘ₗ L) = ⊤ :=
+    LinearMap.range_eq_top.2 hs
+  have hle := (lift_rank_map_le (c.normalDeriv (f z)).toLinearMap (LinearMap.range L)).trans
+    (Cardinal.lift_le.2 hf)
+  rw [← LinearMap.range_comp, htop, rank_top, rank_prod', rank_self, Cardinal.lift_one,
+    Cardinal.lift_le_one_iff] at hle
+  exact absurd hle (by norm_num)
+
 /-- **A constant map onto a point of a divisor is not transverse to it.** If `D` has a chart `c`
 at `p`, then a constant map from a nonempty manifold onto `p` has zero derivative, so the normal
 coordinates of `c` composed with it are not onto `ℝ × ℝ`. -/
@@ -363,11 +385,10 @@ theorem not_isTransverse_const [Nonempty S] (c : DivisorChart I D p) :
     ¬IsTransverse I_S I D fun _ : S ↦ simplexIncl M n p := by
   intro h
   obtain ⟨z⟩ := ‹Nonempty S›
-  have hs := isTransverseAt_def.1 (h.isTransverseAt z) (mem_image_of_mem _ c.mem) p c
-    c.mem_source
-  rw [mfderiv_const, ContinuousLinearMap.comp_zero] at hs
-  obtain ⟨v, hv⟩ := hs (1, 0)
-  simpa using congrArg Prod.fst hv
+  refine not_isTransverseAt_of_rank_range_mfderiv_le_one (f := fun _ : S ↦ simplexIncl M n p)
+    (z := z) (mem_image_of_mem _ c.mem) c c.mem_source ?_ (h.isTransverseAt z)
+  rw [mfderiv_const, ContinuousLinearMap.toLinearMap_zero, LinearMap.range_zero, rank_bot]
+  exact zero_le_one
 
 /-! ### Example: planes and the ray times the circle -/
 
