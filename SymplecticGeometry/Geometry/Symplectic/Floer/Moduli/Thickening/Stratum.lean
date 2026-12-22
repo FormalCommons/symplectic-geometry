@@ -81,7 +81,7 @@ variable {E H : Type*} {M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [Fi
   {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
     (TopCat.of M) →+ ℝ}
   {harea : ∀ y a, area (hurewiczIntHom M y 1 a) =
-    sphereIntegralHom y ((SmoothForm.isSmoothForm ω).of_le (by simp))
+    sphereIntegralHom y (SmoothForm.isSmoothForm_of_leInfty ω 1)
       ((SmoothForm.isClosed_def ω).1 hω.isClosed) a}
   {chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
     (TopCat.of M) →+ ℤ}
@@ -90,10 +90,10 @@ variable {E H : Type*} {M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [Fi
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
   {h : n = 0 →
     DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
-      ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+      (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
       harea p <
     DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
-      ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+      (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
       harea q}
 
 namespace PreTrajectory

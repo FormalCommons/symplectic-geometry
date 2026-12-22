@@ -132,7 +132,7 @@ variable [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
   {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
     (TopCat.of M) →+ ℝ}
   {harea : ∀ y a, area (hurewiczIntHom M y 1 a) =
-    sphereIntegralHom y ((SmoothForm.isSmoothForm ω).of_le (by simp))
+    sphereIntegralHom y (SmoothForm.isSmoothForm_of_leInfty ω 1)
       ((SmoothForm.isClosed_def ω).1 hω.isClosed) a}
   {chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
     (TopCat.of M) →+ ℤ}
@@ -177,10 +177,10 @@ structure ThickenedTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.
     (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n)))
     (h : n = 0 →
       DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
-        ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+        (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
         harea p <
       DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
-        ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+        (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
         harea q)
     (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h))
     (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)) : Type 1
@@ -276,10 +276,10 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
   {h : n = 0 →
     DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
-      ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+      (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
       harea p <
     DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
-      ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+      (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
       harea q}
   {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
@@ -360,10 +360,10 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
   {h : n = 0 →
     DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
-      ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+      (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
       harea p <
     DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
-      ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+      (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
       harea q}
   {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
 
@@ -411,10 +411,10 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
   {h : n = 0 →
     DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
-      ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+      (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
       harea p <
     DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
-      ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+      (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
       harea q}
   {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
 
