@@ -441,33 +441,37 @@ theorem neg_one_pow_mul_simplexSign_orderEmbOfFin_eq {α β : Type*} [LinearOrde
     simplexSign_cons_removeNth_right hti hσi hpq j, hp, hq] at key
   rw [← key, mul_left_comm ((-1 : ℤˣ) ^ (i : ℕ)), ← mul_assoc, Int.units_mul_self, one_mul]
 
-/-- **Cancellation across a common facet.** Let `p` and `p'` be simplices with the same affine
-span as a simplex `q`, such that removing the vertex `i` of `p` and the vertex `i'` of `p'` leaves
-the same facet, listed in the same order, and such that `p i` and `p' i'` lie strictly on opposite
-sides of the affine span of that facet. Then the signs of `p` and `p'` against `q`, weighted by
-`(-1) ^ i` and `(-1) ^ i'`, are opposite. -/
+/-- **Cancellation across a common facet.** Let `p` be a simplex with the same affine span as a
+simplex `q`, and `p'` a family such that removing the vertex `i` of `p` and the vertex `i'` of
+`p'` leaves the same facet, listed in the same order, and such that `p i` and `p' i'` lie strictly
+on opposite sides of the affine span of that facet. Then the signs of `p` and `p'` against `q`,
+weighted by `(-1) ^ i` and `(-1) ^ i'`, are opposite. (Then `p'` is affinely independent too, and
+has the same affine span as `q`.) -/
 theorem neg_one_pow_mul_simplexSign_eq_neg_of_sOppSide {p p' q : Fin (n + 2) → P}
-    {i i' : Fin (n + 2)} (hp : AffineIndependent k p) (hp' : AffineIndependent k p')
+    {i i' : Fin (n + 2)} (hp : AffineIndependent k p)
     (hq : AffineIndependent k q) (hpq : affineSpan k (range p) = affineSpan k (range q))
-    (hp'q : affineSpan k (range p') = affineSpan k (range q))
     (hface : i.removeNth p = i'.removeNth p')
     (hside : (affineSpan k (range (i.removeNth p))).SOppSide (p i) (p' i')) :
     (-1) ^ (i : ℕ) * simplexSign k p q = -((-1) ^ (i' : ℕ) * simplexSign k p' q) := by
   have ha : AffineIndependent k (Fin.cons (p i) (i.removeNth p) : Fin (n + 2) → P) := by
     rw [Fin.cons_removeNth_eq_comp_cycleRange_symm]
     exact hp.comp_embedding i.cycleRange.symm.toEmbedding
-  have ha' : AffineIndependent k (Fin.cons (p' i') (i.removeNth p) : Fin (n + 2) → P) := by
-    rw [hface, Fin.cons_removeNth_eq_comp_cycleRange_symm]
-    exact hp'.comp_embedding i'.cycleRange.symm.toEmbedding
   have hra : range (Fin.cons (p i) (i.removeNth p) : Fin (n + 2) → P) = range p := by
     rw [Fin.cons_removeNth_eq_comp_cycleRange_symm]
     exact i.cycleRange.symm.surjective.range_comp p
   have hra' : range (Fin.cons (p' i') (i.removeNth p) : Fin (n + 2) → P) = range p' := by
     rw [hface, Fin.cons_removeNth_eq_comp_cycleRange_symm]
     exact i'.cycleRange.symm.surjective.range_comp p'
+  -- `p` and `p'` span the same affine subspace, since `p i` and `p' i'` lie on opposite sides of
+  -- the span of their common facet
   have hspan : affineSpan k (range (Fin.cons (p i) (i.removeNth p) : Fin (n + 2) → P)) =
       affineSpan k (range (Fin.cons (p' i') (i.removeNth p) : Fin (n + 2) → P)) := by
-    rw [hra, hra', hpq, hp'q]
+    rw [Fin.range_cons, Fin.range_cons, ← affineSpan_insert_affineSpan,
+      hside.affineSpan_insert_eq, affineSpan_insert_affineSpan]
+  have hp'q : affineSpan k (range p') = affineSpan k (range q) := by
+    rw [← hra', ← hspan, hra, hpq]
+  have hp' : AffineIndependent k p' := hp.of_affineSpan_range_eq (hpq.trans hp'q.symm)
+  have ha' := ha.of_affineSpan_range_eq hspan
   rw [← simplexSign_cons_removeNth_left hp hq hpq i,
     ← simplexSign_cons_removeNth_left hp' hq hp'q i', ← hface,
     ← simplexSign_mul_simplexSign ha ha' hq hspan (by rw [hra', hp'q]),
@@ -476,17 +480,15 @@ theorem neg_one_pow_mul_simplexSign_eq_neg_of_sOppSide {p p' q : Fin (n + 2) →
 /-- **Cancellation across a common facet**, for simplices listed in increasing order. Let `t` and
 `t'` be finsets of `n + 2` elements of a linear order `α`, whose elements name points `v x`, such
 that removing the `i`-th smallest element from `t` and the `i'`-th smallest element from `t'`
-leaves the same finset `τ`. If the increasing listings of `t` and `t'` give affinely independent
-families with the same affine span as a simplex `q`, and the two removed elements name points
-strictly on opposite sides of the affine span of the points of `τ`, then the signs of the two
-listings against `q`, weighted by `(-1) ^ i` and `(-1) ^ i'`, are opposite. -/
+leaves the same finset `τ`. If the increasing listing of `t` gives an affinely independent family
+with the same affine span as a simplex `q`, and the two removed elements name points strictly on
+opposite sides of the affine span of the points of `τ`, then the signs of the increasing listings
+of `t` and `t'` against `q`, weighted by `(-1) ^ i` and `(-1) ^ i'`, are opposite. -/
 theorem neg_one_pow_mul_simplexSign_orderEmbOfFin_eq_neg_of_sOppSide {α : Type*} [LinearOrder α]
     {v : α → P} {t t' : Finset α} (ht : t.card = n + 2) (ht' : t'.card = n + 2)
     {i i' : Fin (n + 2)} {q : Fin (n + 2) → P}
-    (hp : AffineIndependent k (v ∘ t.orderEmbOfFin ht))
-    (hp' : AffineIndependent k (v ∘ t'.orderEmbOfFin ht')) (hq : AffineIndependent k q)
+    (hp : AffineIndependent k (v ∘ t.orderEmbOfFin ht)) (hq : AffineIndependent k q)
     (hpq : affineSpan k (range (v ∘ t.orderEmbOfFin ht)) = affineSpan k (range q))
-    (hp'q : affineSpan k (range (v ∘ t'.orderEmbOfFin ht')) = affineSpan k (range q))
     (hface : t.erase (t.orderEmbOfFin ht i) = t'.erase (t'.orderEmbOfFin ht' i'))
     (hside : (affineSpan k (v '' ↑(t.erase (t.orderEmbOfFin ht i)))).SOppSide
       (v (t.orderEmbOfFin ht i)) (v (t'.orderEmbOfFin ht' i'))) :
@@ -505,8 +507,7 @@ theorem neg_one_pow_mul_simplexSign_orderEmbOfFin_eq_neg_of_sOppSide {α : Type*
     simp only [hface, ← Finset.removeNth_orderEmbOfFin ht' i' hτ']
     ext l
     simp [Fin.removeNth_apply]
-  refine neg_one_pow_mul_simplexSign_eq_neg_of_sOppSide hp hp' hq hpq hp'q
-    (hrem.trans hrem'.symm) ?_
+  refine neg_one_pow_mul_simplexSign_eq_neg_of_sOppSide hp hq hpq (hrem.trans hrem'.symm) ?_
   rwa [hrem, range_comp, Finset.range_orderEmbOfFin]
 
 end Facet

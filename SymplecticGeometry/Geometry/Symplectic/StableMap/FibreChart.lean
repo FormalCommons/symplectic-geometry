@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
+import SymplecticGeometry.Analysis.Complex.Beltrami.Parametric
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -82,6 +83,15 @@ and complex linear for multiplication by `i`. The construction is adapted from T
 surface with an isothermal chart for the structure read in it and gets complex linearity by the
 chain rule. Here the chart is a fibre chart from `B × ℂ` instead, the isothermal chart is taken
 for the field over a single point of the base, and only vertical vectors are considered.
+
+Over base points `bs m` that tend to `b₀`, the fields read in `σ` have isothermal charts on one
+neighbourhood of a point `w₀`, converging in `C¹` to one for the field over `b₀`, with inverses
+that converge in `C¹` on one neighbourhood of the image of `w₀`
+(`NodalCurveFamily.exists_isothermal_charts_verticalStructureInChart_tendstoUniformlyOn`). This
+applies `TauCeti.Beltrami.exists_isothermal_charts_tendstoUniformlyOn_of_mul_self_eq_neg_one`
+(`SymplecticGeometry/Analysis/Complex/Beltrami/Parametric.lean`) to the fields read in `σ`, with
+the base point read in a chart of `B`. These are the charts of a standard domain in the proof of
+[Pardon2016], Theorem 9.2.10, where the fibres move.
 
 A relative form `η` with values in `TM` is read in such a chart in the same way
 (`NodalCurveFamily.relativeFormInChart`): at `(q, y)`, the map `v ↦ η (σ q, y) (dσ (0, v))` from
@@ -424,6 +434,63 @@ theorem injective_snd_mfderiv_symm (hσ : ∀ q ∈ σ.source, F.proj (F.incl (�
   exact σ.eq_zero_of_snd_mfderiv_symm_eq_zero hσ (by simp) hq
     (F.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp))
     ((mem_verticalSpace_iff F).1 u.property) hu
+
+/-- **Isothermal charts of the fibre structures read in a chart, over converging base points.**
+Let `σ` be a partial diffeomorphism from `B × ℂ` to the smooth locus over the base, `(b₀, w₀)` a
+point of its source, `s` a neighbourhood of `w₀`, and `bs m → b₀` along a nontrivial filter.
+Then there are an open neighbourhood `V ⊆ s` of `w₀` and partial homeomorphisms `e`, `es m` of
+`ℂ` such that `e`, and eventually each `es m`, has source `V`, is `C¹` there with invertible
+derivatives, and has derivatives that carry the fibre structure read in `σ` over `b₀` (resp. over
+`bs m`) to multiplication by `i`; `es m → e` and `d(es m) → de` uniformly on `V`; and there
+is an open neighbourhood `T` of `e w₀` inside the target of `e`, and eventually inside that of
+each `es m`, on which `e⁻¹`, and eventually each `(es m)⁻¹`, is `C¹`, and on which
+`(es m)⁻¹ → e⁻¹` and `d(es m)⁻¹ → de⁻¹` uniformly.
+
+This is `TauCeti.Beltrami.exists_isothermal_charts_tendstoUniformlyOn_of_mul_self_eq_neg_one`
+applied to the fibre structures read in `σ`, with the base point read in the extended chart of
+`B` at `b₀` (`NodalCurveFamily.contDiffOn_verticalStructureInChart_extChartAt_symm`). -/
+theorem exists_isothermal_charts_verticalStructureInChart_tendstoUniformlyOn [I.Boundaryless]
+    [IsManifold I ∞ B] (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1) {b₀ : B} {w₀ : ℂ}
+    (hq₀ : (b₀, w₀) ∈ σ.source) {s : Set ℂ} (hs : s ∈ 𝓝 w₀) {ι : Type*} {l : Filter ι}
+    [l.NeBot] {bs : ι → B} (hbs : Filter.Tendsto bs l (𝓝 b₀)) :
+    ∃ V : Set ℂ, IsOpen V ∧ w₀ ∈ V ∧ V ⊆ s ∧
+      ∃ (e : OpenPartialHomeomorph ℂ ℂ) (es : ι → OpenPartialHomeomorph ℂ ℂ),
+        e.source = V ∧ ContDiffOn ℝ 1 e V ∧ (∀ z ∈ V, (fderiv ℝ e z).IsInvertible) ∧
+        (∀ z ∈ V, ∀ v, fderiv ℝ e z (F.verticalStructureInChart σ b₀ z v) =
+          Complex.I * fderiv ℝ e z v) ∧
+        (∀ᶠ m in l, (es m).source = V ∧ ContDiffOn ℝ 1 (es m) V ∧
+          (∀ z ∈ V, (fderiv ℝ (es m) z).IsInvertible) ∧
+          ∀ z ∈ V, ∀ v, fderiv ℝ (es m) z (F.verticalStructureInChart σ (bs m) z v) =
+            Complex.I * fderiv ℝ (es m) z v) ∧
+        TendstoUniformlyOn (fun m ↦ ⇑(es m)) e l V ∧
+        TendstoUniformlyOn (fun m ↦ fderiv ℝ (es m)) (fderiv ℝ e) l V ∧
+        ∃ T : Set ℂ, IsOpen T ∧ e w₀ ∈ T ∧ T ⊆ e.target ∧ ContDiffOn ℝ 1 e.symm T ∧
+          (∀ᶠ m in l, T ⊆ (es m).target ∧ ContDiffOn ℝ 1 (es m).symm T) ∧
+          TendstoUniformlyOn (fun m ↦ ⇑(es m).symm) e.symm l T ∧
+          TendstoUniformlyOn (fun m ↦ fderiv ℝ (es m).symm) (fderiv ℝ e.symm) l T := by
+  set φ := extChartAt I b₀
+  -- The set on which the field read through the chart of the base is smooth and squares to `-1`
+  -- is a neighbourhood of `(φ b₀, w₀)`.
+  set U := {p : E × ℂ | p.1 ∈ φ.target ∧ (φ.symm p.1, p.2) ∈ σ.source}
+  have hU : U ∈ 𝓝 (φ b₀, w₀) :=
+    (isOpen_setOf_extChartAt_symm_prodMk_mem σ.open_source b₀).mem_nhds
+      ⟨mem_extChartAt_target b₀, by rwa [extChartAt_to_inv]⟩
+  have hj := (contDiffOn_verticalStructureInChart_extChartAt_symm hσ b₀).contDiffAt hU
+  have hj2 : ∀ᶠ p in 𝓝 (φ b₀, w₀), F.verticalStructureInChart σ (φ.symm p.1) p.2 *
+      F.verticalStructureInChart σ (φ.symm p.1) p.2 = -1 := by
+    filter_upwards [hU] with p hp
+    ext1 v
+    exact verticalStructureInChart_apply_apply hσ hp.2 v
+  have hφbs : Filter.Tendsto (φ ∘ bs) l (𝓝 (φ b₀)) := (continuousAt_extChartAt b₀).tendsto.comp hbs
+  obtain ⟨V, hVo, hw₀V, hVs, e, es, heV, he1, heinv, heiso, hes, hrest⟩ :=
+    TauCeti.Beltrami.exists_isothermal_charts_tendstoUniformlyOn_of_mul_self_eq_neg_one
+      (j := fun x w ↦ F.verticalStructureInChart σ (φ.symm x) w)
+      (hj.of_le (by simp)) hj2 hs hφbs
+  rw [extChartAt_to_inv] at heiso
+  refine ⟨V, hVo, hw₀V, hVs, e, es, heV, he1, heinv, heiso, ?_, hrest⟩
+  filter_upwards [hes, hbs.eventually (extChartAt_source_mem_nhds (I := I) b₀)] with m hm hmφ
+  rw [Function.comp_apply, φ.left_inv hmφ] at hm
+  exact hm
 
 end InChart
 
