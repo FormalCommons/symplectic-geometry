@@ -555,17 +555,9 @@ theorem orientationLineCross_map_orientationSheafStalkEquiv_germ (x : C)
             (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior T)))
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
               (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)) U) ≫
-          eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
-            (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)
-            ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior T)))).obj U)) ≫
-          (orientationKSheaf (ModuleCat.of k k) (I.interior T) E).obj.kRestrict
+          orientationKSheafKRestrictSingleton k (I.interior T) ⟨x, hxT⟩
             ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior T)))).obj U)
-            {⟨x, hxT⟩} (Set.singleton_subset_iff.2 hxU) ≫
-          eqToHom (congrArg
-            (fun P ↦ P.obj (Opposite.op ({⟨x, hxT⟩} : Compacts (TopCat.of (I.interior T)))))
-            (orientationKSheaf_obj (ModuleCat.of k k) (I.interior T) E)) ≫
-          eqToHom (localHomologyKPresheaf_obj (ModuleCat.of k k) (I.interior T) (finrank ℝ E)
-            (Opposite.op ({⟨x, hxT⟩} : Compacts (TopCat.of (I.interior T)))))) s) := by
+            (Opens.mem_map.2 hxU)) s) := by
   have h := ConcreteCategory.congr_hom
     (germ_orientationSheafInteriorStalkIso_hom k T I ⟨x, hxT⟩ U hxU) s
   rw [ConcreteCategory.comp_apply] at h
