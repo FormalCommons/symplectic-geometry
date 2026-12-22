@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.SpecialPoints
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.Geometry.Symplectic.StableMap.PrestableDomain
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
@@ -29,10 +29,9 @@ segment are nodes of the domain, and its two marks are the point `0` of a cylind
 and the extra marks of `α` on `v` fixes at least three points of a sphere, and is the identity
 (Tau Ceti's `Diffeomorph.fixingSubgroup_eq_bot_of_two_lt_encard`). An automorphism of `x` fixes
 the extra marks of `α` (`ThickenedTrajectory.KeepsThickening`), so on `v` it acts by the
-identity as soon as it acts by a diffeomorphism fixing the special points of `v`. This is the
-bound on each such component that Tau Ceti's
-`TauCeti.NodalGluing.AuxiliaryAut.finite_isotropy_of_forall_finite_setOf` takes, as in
-`SymplecticGeometry.Floer.Trajectory.isStable_of_forall_two_lt_encard_specialPoints`.
+identity as soon as it acts by a diffeomorphism fixing the special points of `v`. This bounds
+the automorphisms of `x` on each such component, as the stability of thickened trajectories
+needs (#22984).
 
 ## Main results
 
@@ -131,13 +130,8 @@ theorem two_lt_encard_specialPoints_union (α : A) {v : x.domain.V}
     (encard_le_encard fun z hz ↦ ?_)
   rw [StableCurve.TreeCurve.specialPoints_markingSumEmpty]
   rcases Marking.mem_specialPoints_iff.1 hz with hf | ⟨l | k, hl⟩
-  · rw [flagPointSet_eq_range] at hf
-    obtain ⟨e, he⟩ := hf
-    refine .inl (Marking.mem_specialPoints_iff.2 (.inl ?_))
-    rw [flagPointSet_eq_range]
-    refine ⟨(e.1.val, e.2), ?_⟩
-    rw [← x.domain.restrictIncl_flagPoint (S := x.domain.segmentSet (x.start α) (x.stop α)) e]
-    exact (congrArg (x.domain.restrictIncl _) he).trans (x.domain.restrictIncl_mk _ _)
+  · exact .inl (Marking.mem_specialPoints_iff.2
+      (.inl (sigmaMap_mem_flagPointSet_of_mem_flagPointSet_restrict hf)))
   · have hz' := congrArg (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)) hl
     rw [x.marking_point_inl, TrajectoryDomain.segmentIncl_mk] at hz'
     refine .inl ?_
@@ -177,8 +171,8 @@ theorem eq_one_of_forall_marking_point_inr (α : A) {v : x.domain.V}
 
 /-- **On a component of the domain in the segment of a datum, finitely many diffeomorphisms fix
 the special points and the extra marks of the datum**: only the identity does
-(`eq_one_of_forall_marking_point_inr`). This is the bound on a component that Tau Ceti's
-`NodalGluing.AuxiliaryAut.finite_isotropy_of_forall_finite_setOf` takes. -/
+(`eq_one_of_forall_marking_point_inr`). This bounds the automorphisms of a thickened trajectory
+on such a component, as the stability of thickened trajectories needs (#22984). -/
 theorem finite_setOf_forall_marking_point_inr (α : A) {v : x.domain.V}
     (hv : v ∈ x.domain.segmentSet (x.start α) (x.stop α)) :
     {φ : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞)
