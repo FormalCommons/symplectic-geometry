@@ -276,12 +276,17 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton
     (relativeConeHomologyZeroSheafBoundaryMap k hN hE).hom.app (op U) ≫
         (orientationSheafIso k N).hom.hom.app
           (op ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal N))).obj U)) ≫
-        (orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict _ {⟨p, hp⟩}
-          (singleton_subset_iff.2 hpU) ≫
-        eqToHom (by rw [orientationKSheaf_obj, hE]; rfl) =
+        orientationKSheafKRestrictSingleton k N ⟨p, hp⟩ _ (Opens.mem_map.2 hpU) ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) {(⟨p, hp⟩ : N)}) hE) =
       (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN).presheaf.germ U p hpU ≫
         (relativeConeHomologyZeroSheafStalkBoundaryIso (ModuleCat.of k k) hN hp).hom := by
   have := ChartedSpace.locallyCompactSpace E N
+  -- the component on `{⟨p, hp⟩}` is `kRestrict` of the orientation K-sheaf between `eqToHom`s,
+  -- the first an identity, the others joined into one
+  rw [orientationKSheafKRestrictSingleton_def,
+    TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp, eqToHom_trans]
+  refine (whisker_eq _ (whisker_eq _ ((Category.assoc _ _ _).trans
+    (whisker_eq _ (eqToHom_trans _ _))))).trans ?_
   have hpU' : (({p} : Compacts M) : Set M) ⊆ U := by
     rw [Compacts.coe_singleton]
     exact singleton_subset_iff.2 hpU
@@ -325,9 +330,8 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_of_mem
     (relativeConeHomologyZeroSheafBoundaryMap k hN hE).hom.app (op U) ≫
         (orientationSheafIso k N).hom.hom.app
           (op ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal N))).obj U)) ≫
-        (orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict _ {⟨p, hp⟩}
-          (singleton_subset_iff.2 (hKU hpK)) ≫
-        eqToHom (by rw [orientationKSheaf_obj, hE]; rfl) =
+        orientationKSheafKRestrictSingleton k N ⟨p, hp⟩ _ (Opens.mem_map.2 (hKU hpK)) ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) {(⟨p, hp⟩ : N)}) hE) =
       eqToHom (congrArg (fun P ↦ P.obj (op U))
           (relativeConeHomologyZeroSheaf_presheaf (ModuleCat.of k k) hN)) ≫
         (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN).obj.kRestrict U K hKU ≫
@@ -340,6 +344,12 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_of_mem
             by rw [singleton_subset_iff, relativeConeSupportOf_apply, mem_preimage,
               Compacts.coeOrderHom_apply]; exact hpK) n := by
   have := ChartedSpace.locallyCompactSpace E N
+  -- the component on `{⟨p, hp⟩}` is `kRestrict` of the orientation K-sheaf between `eqToHom`s,
+  -- the first an identity, the others joined into one
+  rw [orientationKSheafKRestrictSingleton_def,
+    TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp, eqToHom_trans]
+  refine (whisker_eq _ (whisker_eq _ ((Category.assoc _ _ _).trans
+    (whisker_eq _ (eqToHom_trans _ _))))).trans ?_
   have hpK' : ({(⟨p, hp⟩ : N)} : Compacts N) ≤
       Compacts.properPreimage hN.isClosed.isProperMap_ofHom_subtypeVal K := by
     rw [← SetLike.coe_subset_coe, Compacts.coe_singleton, singleton_subset_iff]
@@ -398,7 +408,7 @@ with `N ∩ σ ⊆ {z}`, and let `U ⊇ σ` be open. For a section of
 `orientationSheafIso`, and send it to `H_n(M ∖ p, M ∖ σ; k)` by the inclusion
 `TauCeti.IsCollar.boundaryCollarSegmentMap`. The result is the germ of the section at `p`, read in
 `H_(n+1)(M, M ∖ p; k)` (`relativeConeHomologyZeroSheafStalkIso`, then
-`relativeConeHomologyZeroIsoOfDisjoint`, since `p ∉ N`), followed by the connecting morphism of
+`relativeConeHomologyZeroIsoOfNotMem`, since `p ∉ N`), followed by the connecting morphism of
 the triple `TauCeti.IsCollar.collarSegmentTriple c z`. -/
 theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_collarSegment
     (hN : IsTameBoundarySubset n N) (hE : Module.finrank ℝ E = n) {D : Set M}
@@ -409,16 +419,16 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_collarS
     (relativeConeHomologyZeroSheafBoundaryMap k hN hE).hom.app (op U) ≫
         (orientationSheafIso k N).hom.hom.app
           (op ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal N))).obj U)) ≫
-        (orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict _ {⟨z, hDN z.property⟩}
-          (singleton_subset_iff.2 (hσU (hc.coe_mem_collarSegment z))) ≫
-        eqToHom (by rw [orientationKSheaf_obj, hE]; rfl) ≫
+        orientationKSheafKRestrictSingleton k N ⟨z, hDN z.property⟩ _
+          (Opens.mem_map.2 (hσU (hc.coe_mem_collarSegment z))) ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) {(⟨z, hDN z.property⟩ : N)}) hE) ≫
         TopPair.singularHomologyMap (IsCollar.boundaryCollarSegmentMap hc z hDN hNσ)
           (ModuleCat.of k k) n =
       (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN).presheaf.germ U
           (c (z, CollarModel.half)) (hσU (IsCollar.apply_half_mem_collarSegment c z)) ≫
         (relativeConeHomologyZeroSheafStalkIso (ModuleCat.of k k) hN _).hom ≫
-        (relativeConeHomologyZeroIsoOfDisjoint (ModuleCat.of k k) n (disjoint_singleton_right.2
-          (hc.apply_half_notMem_of_inter_collarSegment_subset z hNσ))).hom ≫
+        (relativeConeHomologyZeroIsoOfNotMem (ModuleCat.of k k) n
+          (hc.apply_half_notMem_of_inter_collarSegment_subset z hNσ)).hom ≫
         (IsCollar.collarSegmentTriple c z).singularHomologyδ (ModuleCat.of k k) (n + 1) n := by
   have := ChartedSpace.locallyCompactSpace E N
   set σ : Compacts M := ⟨IsCollar.collarSegment c z, IsCollar.isCompact_collarSegment hc z⟩
@@ -432,7 +442,6 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_collarS
   refine h.trans ?_
   have hS := relativeConeSupportOf_coeOrderHom_collarSegment hc z hDN hNσ
   have hcol := relativeConeHomologyZeroδ_collarSegment (ModuleCat.of k k) n hc z hDN hNσ
-  rw [relativeConeTripleInnerMap_collarSegment_eq hc z hDN hNσ] at hcol
   rw [localHomologyRestriction_eq_eqToHom _ hS.symm]
   refine (whisker_eq _ (whisker_eq _ (whisker_eq _
     ((Category.assoc _ _ _).trans hcol.symm)))).trans ?_

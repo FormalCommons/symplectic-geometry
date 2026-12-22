@@ -37,6 +37,8 @@ chart of the maximal atlas.
   boundary, every chart of the maximal atlas has an open extended target.
 * `ModelWithCorners.isHomeomorph_subtypeVal_interior`: in a manifold without boundary, the
   inclusion of the interior is a homeomorphism.
+* `ModelWithCorners.notMem_of_mem_interior_of_subset_boundary`: a point of the interior of `M`
+  does not lie in a subset of the boundary.
 * `ModelWithCorners.interiorOpens`: the interior of `M` as an open subset, for a
   finite-dimensional model, with no smoothness. It is locally compact.
 * `ModelWithCorners.interiorUnionInteriorOpens`: for a finite-dimensional model and a set
@@ -127,6 +129,11 @@ theorem isHomeomorph_subtypeVal_interior [BoundarylessManifold I M] :
     IsHomeomorph (ContinuousMap.subtypeVal (I.interior M)) :=
   (Homeomorph.subtypeUnivEquiv
     (Set.eq_univ_iff_forall.1 (I.interior_eq_univ (M := M)))).isHomeomorph
+
+/-- A point of the interior of `M` does not lie in a subset `N` of the boundary of `M`. -/
+theorem notMem_of_mem_interior_of_subset_boundary {N : Set M} {x : M} (hx : x ∈ I.interior M)
+    (hN : N ⊆ I.boundary M) : x ∉ N :=
+  fun h ↦ Set.disjoint_left.1 I.disjoint_interior_boundary hx (hN h)
 
 /-- The interior of a connected `C¹` manifold is connected. -/
 theorem isConnected_interior [IsManifold I n M] [ConnectedSpace M]

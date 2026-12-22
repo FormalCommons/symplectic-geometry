@@ -102,7 +102,7 @@ and `orientationSheafStalkLocalHomologyIso` on `∂M`, after which a chart ident
 homology with `k` (`TauCeti.nontrivial_localHomology_singleton`).
 
 At a point `x` of the interior, read in `H_(n+1)(M, M ∖ x)` through
-`SymplecticGeometry.relativeConeHomologyZeroIsoOfDisjoint`, the germ of the image of a section
+`SymplecticGeometry.relativeConeHomologyZeroIsoOfNotMem`, the germ of the image of a section
 under `SymplecticGeometry.orientationSheafRelativeConeIso` is the germ of the section in
 `H_(n+1)(M°, M° ∖ x)` followed by the map that the inclusion `M° → M` induces
 (`SymplecticGeometry.orientationSheafRelativeConeIso_hom_app_comp_germ`). This is the same
@@ -288,13 +288,11 @@ interior `M°` and `s` a section of `orientationSheaf k M I` over an open `U ∋
 `orientationSheafRelativeConeIso` to a section of the cohomology sheaf of the relative cone at
 `N = ∂M`, and read its germ at `x` in `H_(n+1)(M, M ∖ x)`: the stalk is the cohomology in degree
 `0` of the cone at `{x}` (`relativeConeHomologyZeroSheafStalkIso`), which is
-`H_(n+1)(M, M ∖ x)` since `{x}` misses `∂M` (`relativeConeHomologyZeroIsoOfDisjoint`). The result
-is the germ of `s` at `x`, read in `H_(n+1)(M, M ∖ x)` through
-`orientationSheafStalkIsoOfMemInterior`: in `H_(n+1)(M°, M° ∖ x)` through
-`orientationSheafInteriorStalkIso`, then sent to `H_(n+1)(M, M ∖ x)` by the map that the
-inclusion `M° → M` induces (`orientationSheafStalkIsoOfMemInterior_hom`). On the left, an
-`eqToHom` reads the compact set `{x}` of that local homology as the set `{x}`, as on the
-right. -/
+`H_(n+1)(M, M ∖ x)`, for the set `{x}`, since `x ∉ ∂M`
+(`relativeConeHomologyZeroIsoOfNotMem`). The result is the germ of `s` at `x`, read in
+`H_(n+1)(M, M ∖ x)` through `orientationSheafStalkIsoOfMemInterior`: in `H_(n+1)(M°, M° ∖ x)`
+through `orientationSheafInteriorStalkIso`, then sent to `H_(n+1)(M, M ∖ x)` by the map that the
+inclusion `M° → M` induces (`orientationSheafStalkIsoOfMemInterior_hom`). -/
 theorem orientationSheafRelativeConeIso_hom_app_comp_germ (hE : Module.finrank ℝ E = n + 1)
     (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) (U : Opens M) (x : I.interior M)
     (hx : x.val ∈ U) :
@@ -303,11 +301,10 @@ theorem orientationSheafRelativeConeIso_hom_app_comp_germ (hE : Module.finrank �
           (isTameBoundarySubset_boundary (n := n) M)).presheaf.germ U x.val hx ≫
         (relativeConeHomologyZeroSheafStalkIso (ModuleCat.of k k)
           (isTameBoundarySubset_boundary (n := n) M) x.val).hom ≫
-        (relativeConeHomologyZeroIsoOfDisjoint (ModuleCat.of k k) n
-          (disjoint_singleton_interior
-            ((isTameBoundarySubset_boundary (n := n) M).subset_boundary_of_interiorOpens_eq hI)
-            x)).hom ≫
-        eqToHom (by rw [Compacts.coeOrderHom_apply, Compacts.coe_singleton]) =
+        (relativeConeHomologyZeroIsoOfNotMem (ModuleCat.of k k) n
+          (I.notMem_of_mem_interior_of_subset_boundary x.property
+            ((isTameBoundarySubset_boundary (n := n) M).subset_boundary_of_interiorOpens_eq
+              hI))).hom =
       (orientationSheaf k M I).presheaf.germ U x.val hx ≫
         (orientationSheafStalkIsoOfMemInterior k M I x).hom ≫
         eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set M)) hE) := by
@@ -319,7 +316,7 @@ theorem orientationSheafRelativeConeIso_hom_app_comp_germ (hE : Module.finrank �
 /-- Along an equality of tame boundary subsets `N₁ = N₂`, the identification of the cohomology
 sheaves of the relative cone commutes with their germs at a point `p ∉ N₁`, read in
 `H_(n+1)(M, M ∖ p)`. -/
-private lemma eqToHom_app_germ_relativeConeHomologyZeroIsoOfDisjoint {N₁ N₂ : Set M}
+private lemma eqToHom_app_germ_relativeConeHomologyZeroIsoOfNotMem {N₁ N₂ : Set M}
     (h : N₁ = N₂) (hN₁ : IsTameBoundarySubset n N₁) (hN₂ : IsTameBoundarySubset n N₂)
     (e : relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN₁ =
       relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN₂)
@@ -327,12 +324,10 @@ private lemma eqToHom_app_germ_relativeConeHomologyZeroIsoOfDisjoint {N₁ N₂ 
     (eqToHom e).hom.app (op U) ≫
         (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN₂).presheaf.germ U p hpU ≫
         (relativeConeHomologyZeroSheafStalkIso (ModuleCat.of k k) hN₂ p).hom ≫
-        (relativeConeHomologyZeroIsoOfDisjoint (ModuleCat.of k k) n
-          (disjoint_singleton_right.2 hp₂)).hom =
+        (relativeConeHomologyZeroIsoOfNotMem (ModuleCat.of k k) n hp₂).hom =
       (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN₁).presheaf.germ U p hpU ≫
         (relativeConeHomologyZeroSheafStalkIso (ModuleCat.of k k) hN₁ p).hom ≫
-        (relativeConeHomologyZeroIsoOfDisjoint (ModuleCat.of k k) n
-          (disjoint_singleton_right.2 hp₁)).hom := by
+        (relativeConeHomologyZeroIsoOfNotMem (ModuleCat.of k k) n hp₁).hom := by
   subst h
   obtain rfl : hN₁ = hN₂ := rfl
   rw [eqToHom_refl, ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app]
@@ -434,12 +429,12 @@ theorem orientationSheafBoundaryMap_germ (hn : Module.finrank ℝ E = n + 1) {D 
         (orientationSheafIso k ((f.halfSpaceModelWithCorners hf).boundary M)
           (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))).hom.hom.app
           (op ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj U)) ≫
-        (orientationKSheaf (ModuleCat.of k k) _ (LinearMap.ker (f : E →ₗ[ℝ] ℝ))).obj.kRestrict _
-          {⟨z, hDB z.property⟩} (singleton_subset_iff.2 (hσU (hc.coe_mem_collarSegment z))) ≫
-        eqToHom (by
-          rw [orientationKSheaf_obj, Module.Dual.finrank_ker_eq_of_ne_zero
-            (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn]
-          rfl) =
+        orientationKSheafKRestrictSingleton k ((f.halfSpaceModelWithCorners hf).boundary M)
+          (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+          ⟨z, hDB z.property⟩ _ (Opens.mem_map.2 (hσU (hc.coe_mem_collarSegment z))) ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) _)
+          (Module.Dual.finrank_ker_eq_of_ne_zero
+            (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn)) =
       (orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.germ U
           (c (z, CollarModel.half)) (hσU (IsCollar.apply_half_mem_collarSegment c z)) ≫
         (orientationSheafStalkIsoOfMemInterior k M _
@@ -473,7 +468,7 @@ theorem orientationSheafBoundaryMap_germ (hn : Module.finrank ℝ E = n + 1) {D 
     (whisker_eq _ (Category.assoc _ _ _))).trans hA))).trans ?_
   have hpB := hc.apply_half_notMem_of_inter_collarSegment_subset z hBσ
   have hb := ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace hf hn M
-  have hH := eqToHom_app_germ_relativeConeHomologyZeroIsoOfDisjoint k hb
+  have hH := eqToHom_app_germ_relativeConeHomologyZeroIsoOfNotMem k hb
     (isTameBoundarySubset_boundary (n := n) M)
     (isTameBoundarySubset_boundary_halfSpaceModelWithCorners M hf hn)
     (by congr 1) U (hσU (IsCollar.apply_half_mem_collarSegment c z))
@@ -483,19 +478,7 @@ theorem orientationSheafBoundaryMap_germ (hn : Module.finrank ℝ E = n + 1) {D 
     (ContinuousLinearMap.interiorOpens_euclideanHalfSpaceChartedSpace hf hn M).symm U
     ⟨c (z, CollarModel.half), hcI _ CollarModel.coe_half_pos⟩
     (hσU (IsCollar.apply_half_mem_collarSegment c z))
-  -- `hG` ends its left side in the `eqToHom` that reads the compact set `{p}` as the set `{p}`,
-  -- and the collar lemmas above go from the compact set straight to the connecting morphism of
-  -- `collarSegmentTriple c z`. The two sets agree by definition (the singleton of `Compacts` is
-  -- built from the set `{p}`, and `Compacts.coeOrderHom` is the coercion), so that `eqToHom`
-  -- before the connecting morphism is the identity: the one step that uses this identification
-  have hδ : eqToHom (by rw [Compacts.coeOrderHom_apply, Compacts.coe_singleton] :
-        localHomology (ModuleCat.of k k)
-            (Compacts.coeOrderHom (TopCat.of M) {c (z, CollarModel.half)}) (n + 1) =
-          localHomology (ModuleCat.of k k) ({c (z, CollarModel.half)} : Set M) (n + 1)) ≫
-        (IsCollar.collarSegmentTriple c z).singularHomologyδ (ModuleCat.of k k) (n + 1) n =
-      (IsCollar.collarSegmentTriple c z).singularHomologyδ (ModuleCat.of k k) (n + 1) n :=
-    Category.id_comp _
-  rw [← hδ, reassoc_of% hG]
+  rw [reassoc_of% hG]
 
 omit [T2Space M] [FiniteDimensional ℝ E] in
 /-- **A local collar of the boundary inside a neighbourhood.** For a boundary point `z` of `M`
@@ -574,12 +557,12 @@ theorem orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset
         (orientationSheafIso k ((f.halfSpaceModelWithCorners hf).boundary M)
           (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))).hom.hom.app
           (op ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj U)) ≫
-        (orientationKSheaf (ModuleCat.of k k) _ (LinearMap.ker (f : E →ₗ[ℝ] ℝ))).obj.kRestrict _
-          {z} (singleton_subset_iff.2 hzU) ≫
-        eqToHom (by
-          rw [orientationKSheaf_obj, Module.Dual.finrank_ker_eq_of_ne_zero
-            (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn]
-          rfl)) s =
+        orientationKSheafKRestrictSingleton k ((f.halfSpaceModelWithCorners hf).boundary M)
+          (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) z _
+          (Opens.mem_map.2 hzU) ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) {z})
+          (Module.Dual.finrank_ker_eq_of_ne_zero
+            (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn))) s =
       TopPair.singularHomologyMap
         (TopPair.ofSubsetMap (𝟙 (TopCat.of ((f.halfSpaceModelWithCorners hf).boundary M)))
         (subset_compl_singleton_iff.2 hzB')) (ModuleCat.of k k) n β := by
@@ -724,6 +707,8 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
   -- the germ lemmas at `z` and at `e z`
   have hG := orientationSheafBoundaryMap_germ k M hf hn hc hDB hcI z' hD _ hσU
   have hG' := orientationSheafBoundaryMap_germ k M' hf hn hc' hDB' hcI' (e'.image D z') hD' V hσV
+  -- after `subst hK`, the `eqToHom` of the degree in `hG` and `hG'` is an identity
+  simp only [eqToHom_refl, Category.comp_id] at hG hG'
   -- read both sides in `H_n(∂M', ∂M' ∖ e z)`
   have := ChartedSpace.locallyCompactSpace (LinearMap.ker (f : E →ₗ[ℝ] ℝ))
     ((f.halfSpaceModelWithCorners hf).boundary M')
@@ -749,13 +734,12 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
     ((f.halfSpaceModelWithCorners hf).boundary M) z
     ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj
       ((Opens.map (TopCat.ofHom e)).obj V)) (Opens.mem_map.2 (Opens.mem_map.2 hz))
-  rw [orientationKSheafKRestrictSingleton_def] at e3
   refine ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
     (whisker_eq _ e1)))).trans ?_
   refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker e3 _).trans
-    ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _)))))).trans ?_
-  refine ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
-    (whisker_eq _ (Category.assoc _ _ _))))).symm.trans ((eq_whisker hG _).trans ?_)
+    (Category.assoc _ _ _)))).trans ?_
+  refine ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).symm.trans
+    ((eq_whisker hG _).trans ?_)
   have hKB' := hc'.inter_collarSegment_subset_of_disjoint (e'.image D z')
     (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary hcI'
   have hN := IsCollar.localHomologyCollarSuspensionIso_inv_naturality hc z' hDB hKB hD hc'
@@ -773,7 +757,6 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
     (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
     ((f.halfSpaceModelWithCorners hf).boundary M') (eB z)
     ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj V) (Opens.mem_map.2 hz)
-  rw [orientationKSheafKRestrictSingleton_def] at e3'
   refine Eq.symm (((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
     (whisker_eq _ e3')))).trans ((whisker_eq _ hG').trans ?_))
   -- It remains to compare the germs at the interior points `p = c (z, 1 / 2)` and `e p`, read in

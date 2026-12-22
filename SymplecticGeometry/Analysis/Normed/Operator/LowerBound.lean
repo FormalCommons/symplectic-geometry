@@ -17,7 +17,8 @@ family tending to `T` in operator norm is eventually bounded below in this way. 
 transposes of onto maps between Banach spaces are locally uniformly bounded below. Bounds of
 this kind on the ranges of a linear map `P` and of `1 - P` make small boxes around `0`, measured
 by the two components, shrink into any neighbourhood of `0`. If `B` is invertible and `w` lies
-within `δ * ‖y‖` of `B y`, then `‖w‖` is at least `(‖B⁻¹‖⁻¹ - δ) * ‖y‖`. No
+within `δ * ‖y‖` of `B y`, then `‖w‖` is at least `(‖B⁻¹‖⁻¹ - δ) * ‖y‖`. Adding an operator
+of norm at most `b` to one bounded below by `c` gives one bounded below by `c - b`. No
 finite-dimensionality is assumed.
 
 ## Main results
@@ -34,6 +35,8 @@ finite-dimensionality is assumed.
   `{z | ‖f₁ (P z)‖ ≤ r, ‖f₂ ((1 - P) z)‖ ≤ r}` of small radius.
 * `ContinuousLinearEquiv.mul_norm_le_norm_of_norm_sub_apply_le`: from `m + δ ≤ ‖B⁻¹‖⁻¹` and
   `‖w - B y‖ ≤ δ * ‖y‖`, `m * ‖y‖ ≤ ‖w‖`.
+* `ContinuousLinearMap.sub_mul_norm_le_norm_add_apply`: from `c * ‖v‖ ≤ ‖A v‖` for all `v` and
+  `‖B‖ ≤ b`, `(c - b) * ‖v‖ ≤ ‖(A + B) v‖`.
 
 ## Implementation notes
 
@@ -50,6 +53,22 @@ maps on the dual.
 public section
 
 open scoped NNReal Topology
+
+section Seminormed
+
+variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [SeminormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [SeminormedAddCommGroup F] [NormedSpace 𝕜 F]
+
+/-- If `A` is bounded below by `c`, so that `c * ‖v‖ ≤ ‖A v‖` for all `v`, and `‖B‖ ≤ b`, then
+`A + B` is bounded below by `c - b`. -/
+theorem ContinuousLinearMap.sub_mul_norm_le_norm_add_apply {A B : E →L[𝕜] F} {c b : ℝ}
+    (hA : ∀ v, c * ‖v‖ ≤ ‖A v‖) (hB : ‖B‖ ≤ b) (v : E) : (c - b) * ‖v‖ ≤ ‖(A + B) v‖ := by
+  have hBv := B.le_of_opNorm_le hB v
+  have := norm_sub_le_norm_add (A v) (B v)
+  rw [add_apply]
+  linarith [hA v]
+
+end Seminormed
 
 variable {𝕜 E F X : Type*} [NontriviallyNormedField 𝕜]
   [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
