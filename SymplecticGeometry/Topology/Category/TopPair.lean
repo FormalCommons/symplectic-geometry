@@ -183,9 +183,8 @@ pairs `f : (t, s) ⟶ (t', s')`, reading `(t, s)` as the pair of `t` and the pre
 applying the map of ambient spaces of `f` is the same as applying `f` and then reading `(t', s')`
 as the pair of `t'` and the preimage of `s'`. -/
 theorem ofSubsetPreimageValIso_inv_comp_ofSubsetMap {X Y : TopCat.{w}} {s t : Set X}
-    {s' t' : Set Y} (hst : s ⊆ t) (hst' : s' ⊆ t') (f : ofInclusion hst ⟶ ofInclusion hst')
-    (hf : Set.MapsTo (Hom.fst f) (Subtype.val ⁻¹' s) (Subtype.val ⁻¹' s')) :
-    (ofSubsetPreimageValIso hst).inv ≫ ofSubsetMap (Hom.fst f) hf =
+    {s' t' : Set Y} (hst : s ⊆ t) (hst' : s' ⊆ t') (f : ofInclusion hst ⟶ ofInclusion hst') :
+    (ofSubsetPreimageValIso hst).inv ≫ ofSubsetMap (Hom.fst f) (mapsTo_fst_of_hom_ofInclusion f) =
       f ≫ (ofSubsetPreimageValIso hst').inv :=
   hom_ext_of_fst _ <| by
     rw [Hom.fst_comp, Hom.fst_comp, ofSubsetPreimageValIso_inv_fst,

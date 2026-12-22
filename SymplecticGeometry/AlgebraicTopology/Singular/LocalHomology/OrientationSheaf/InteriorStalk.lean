@@ -28,6 +28,10 @@ germ to the image of its component on `{x}` under the map of the inclusion `M° 
 
 Since the orientation sheaf is a pushforward from `M°`, two morphisms into it are equal once their
 maps on the stalks at the points of `M°` are (`SymplecticGeometry.orientationSheaf_hom_ext`).
+For a morphism into it that is the pushforward of a morphism `φ` into the sheaf of the
+orientation K-sheaf of `M°`, the stalk map at a point of `M°`, read through
+`SymplecticGeometry.orientationSheafInteriorStalkIso`, is that of `φ`
+(`SymplecticGeometry.stalkFunctor_map_pushforward_map_comp_orientationSheafInteriorStalkIso_hom`).
 
 When `M` is charted on a half-space `{x : E | 0 ≤ f x}`, the stalk at `x ∈ M°` of the orientation
 sheaf relative to the boundary is `Hₙ(M, M ∖ {x}; k)` too
@@ -145,6 +149,40 @@ theorem orientationSheaf_hom_ext {F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of 
   rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
     Functor.map_comp, Functor.map_comp]
   exact congrArg (· ≫ _) (h x)
+
+/-- **Naturality of `orientationSheafInteriorStalkIso`.** Let `G` be a sheaf on the interior
+`M°`, and `φ` a morphism from `G` to the sheaf of the orientation K-sheaf of `M°`. At a point `x`
+of `M°`, the stalk map of the morphism `j_* G ⟶ orientationSheaf k M I` that `φ` induces (`j_* φ`
+followed by the identification `orientationSheaf_def`), read through
+`orientationSheafInteriorStalkIso`, is the comparison map `TopCat.Presheaf.stalkPushforward` of
+`G` along `j : M° → M`, followed by the stalk map of `φ` at `x`, read through
+`orientationKSheafStalkIso`. -/
+@[reassoc]
+theorem stalkFunctor_map_pushforward_map_comp_orientationSheafInteriorStalkIso_hom
+    (x : I.interior M) {G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))}
+    (φ : haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
+      G ⟶ (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E)) :
+    haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x.val).map
+        ((TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).map φ).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x.val).map
+        (eqToHom (orientationSheaf_def k M I).symm).hom ≫
+      (orientationSheafInteriorStalkIso k M I x).hom =
+    G.presheaf.stalkPushforward (ModuleCat.{w} k)
+        (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M))) x ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map φ.hom ≫
+      (orientationKSheafStalkIso k (I.interior M) x).hom := by
+  have := ChartedSpace.locallyCompactSpace E (I.interior M)
+  rw [TopCat.Sheaf.stalkFunctor_map_eqToHom_hom, orientationSheafInteriorStalkIso_def]
+  simp only [Iso.trans_hom, eqToIso.hom, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  rw [TopCat.Sheaf.pushforward_map,
+    ← TopCat.Presheaf.stalkPushforwardIso_hom (TopCat.isInducing_ofHom_subtypeVal (I.interior M)),
+    ← TopCat.Presheaf.stalkPushforwardIso_hom_naturality_assoc]
+  -- the two sides differ only in how the point is written, `x.val` or `j x`, and `rw` cannot
+  -- change the point that a stalk depends on
+  rfl
 
 section RelBoundary
 

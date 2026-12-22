@@ -17,13 +17,16 @@ where `S` may live in a larger universe than `R`. Tau Ceti's
 (`ModuleCat.uliftUnitToRestrictScalarsMax_eq_uliftUnitToRestrictScalars`), and the definition
 here follows it. The typical case is `ℤ → k` for a ring `k` in any universe, which casts the
 coefficients `ULift ℤ` of integral chains to `k`.
+
+The file also reads Mathlib's `ModuleCat.semilinearMapAddEquiv` on elements
+(`ModuleCat.hom_semilinearMapAddEquiv_apply`): the morphism given by a semilinear map is that map.
 -/
 
 public section
 
 noncomputable section
 
-universe u v
+universe u v w
 
 namespace ModuleCat
 
@@ -52,6 +55,18 @@ lemma uliftUnitToRestrictScalarsMax_eq_uliftUnitToRestrictScalars {R S : Type u}
     uliftUnitToRestrictScalarsMax.{u, u} f = uliftUnitToRestrictScalars f := by
   ext x
   rw [uliftUnitToRestrictScalarsMax_apply, uliftUnitToRestrictScalars_apply]
+
+/-- The morphism into a restriction of scalars given by an `f`-semilinear map `g` sends `x` to
+`g x`.
+
+It is a simp lemma applied before `simp` visits subterms, since otherwise Mathlib's
+`ModuleCat.semilinearMapAddEquiv_apply` rewrites the morphism first, to an `ofHom` from which
+`simp` cannot go on. -/
+@[simp↓]
+lemma hom_semilinearMapAddEquiv_apply {R : Type u} {S : Type v} [Ring R] [Ring S] (f : R →+* S)
+    {M : ModuleCat.{w} R} {N : ModuleCat.{w} S} (g : M →ₛₗ[f] N) (x : M) :
+    (semilinearMapAddEquiv f M N g).hom x = g x :=
+  (rfl)
 
 end ModuleCat
 
