@@ -17,7 +17,8 @@ For complementary submodules `p` and `q` of `E`, Mathlib's
 `LinearMap.ofIsComplProdEquiv h : ((p →ₗ F) × (q →ₗ F)) ≃ₗ (E →ₗ F)` glues a pair of linear
 maps on `p` and on `q` into one on `E`. This file gives its value,
 `LinearMap.ofIsComplProdEquiv_apply`: the equivalence sends `(φ, ψ)` to `ofIsCompl h φ ψ`, the
-map that is `φ` on `p` and `ψ` on `q`.
+map that is `φ` on `p` and `ψ` on `q`. For an idempotent linear map `p`, the vector `v - p v`
+lies in the kernel of `p` (`LinearMap.IsIdempotentElem.sub_apply_mem_ker`).
 
 It also reads a submodule `V` of `E` in the product `p × q` through Mathlib's
 `Submodule.prodEquivOfIsCompl`: the first factor `p × {0}` is the image of `p`
@@ -48,6 +49,12 @@ submodules into the linear map `ofIsCompl h φ.1 φ.2`. -/
 theorem ofIsComplProdEquiv_apply (h : IsCompl p q) (φ : (p →ₗ[R] F) × (q →ₗ[R] F)) :
     ofIsComplProdEquiv h φ = ofIsCompl h φ.1 φ.2 :=
   rfl
+
+/-- An idempotent linear map `p` kills `v - p v`: this vector is the component of `v` in the
+kernel of `p`, along the range of `p`. -/
+theorem IsIdempotentElem.sub_apply_mem_ker {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+    {p : M →ₗ[R] M} (hp : IsIdempotentElem p) (v : M) : v - p v ∈ LinearMap.ker p :=
+  sub_mem_ker_iff.2 (IsIdempotentElem.mem_range_iff hp |>.1 ⟨v, rfl⟩).symm
 
 end LinearMap
 

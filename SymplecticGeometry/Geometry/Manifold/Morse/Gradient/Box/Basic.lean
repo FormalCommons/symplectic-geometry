@@ -12,7 +12,7 @@ import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Analysis.Calculus.ProjectionGraph
 import SymplecticGeometry.LinearAlgebra.Prod
-import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
+public import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Dynamics.Flow.Reverse
@@ -614,9 +614,8 @@ in the unstable subspace. -/
 theorem addLEquiv_symm_apply (v : E) :
     B.addLEquiv.symm v =
       (B.stableEquivRange.symm ⟨B.P v, LinearMap.mem_range_self _ _⟩,
-        B.unstableEquivKer.symm ⟨v - B.P v, by
-          rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, map_sub,
-            ← mul_apply_eq_comp, B.isIdempotentElem_P.eq, sub_self]⟩) := by
+        B.unstableEquivKer.symm ⟨v - B.P v,
+          ContinuousLinearMap.IsIdempotentElem.sub_apply_mem_ker B.isIdempotentElem_P v⟩) := by
   rw [ContinuousLinearEquiv.symm_apply_eq, addLEquiv_apply, addL_apply_eq_add]
   simp
 
@@ -668,9 +667,8 @@ theorem coe_rangeProdKerEquiv_symm :
 range of `P` and to `v - P v` in the kernel of `P`. -/
 theorem rangeProdKerEquiv_symm_apply (v : E) :
     B.rangeProdKerEquiv.symm v =
-      (⟨B.P v, LinearMap.mem_range_self _ _⟩, ⟨v - B.P v, by
-          rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, map_sub,
-            ← mul_apply_eq_comp, B.isIdempotentElem_P.eq, sub_self]⟩) := by
+      (⟨B.P v, LinearMap.mem_range_self _ _⟩, ⟨v - B.P v,
+        ContinuousLinearMap.IsIdempotentElem.sub_apply_mem_ker B.isIdempotentElem_P v⟩) := by
   rw [ContinuousLinearEquiv.symm_apply_eq, rangeProdKerEquiv_apply, add_sub_cancel]
 
 /-- The inverse of the splitting `B.rangeProdKerEquiv` sends a vector of the range of `P` to that
