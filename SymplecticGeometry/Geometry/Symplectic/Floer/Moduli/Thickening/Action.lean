@@ -153,9 +153,7 @@ to the arrows `oneSmulHom` and `mulSmulHom`. -/
   φ α := (AuxiliaryIso.reindexPerm 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α) (γ α)).symm.trans
     ((x.φ α).trans (α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α)) (x.b α)))
   perm_φ_eq_one α := by
-    rw [AuxiliaryIso.perm_trans, AuxiliaryIso.perm_trans, AuxiliaryIso.perm_symm,
-      AuxiliaryIso.perm_reindexPerm, x.perm_φ_eq_one, α.val.2.perm_fibreIso,
-      MulEquiv.apply_symm_apply, Equiv.Perm.one_def, Equiv.refl_trans, Equiv.symm_trans_self]
+    simp [x.perm_φ_eq_one, α.val.2.perm_fibreIso, Equiv.Perm.one_def]
   floerOperator_add_cylinder i z := by
     simp only [cylinderPerturbation_smul]
     exact x.floerOperator_add_cylinder i z
@@ -208,6 +206,7 @@ theorem smul_e (α : A) : (γ • x).e α = α.val.2.ρ (γ α) (x.e α) :=
 theorem smul_b (α : A) : (γ • x).b α = α.val.2.permEquiv.symm (γ α) • x.b α :=
   (rfl)
 
+@[simp]
 theorem smul_φ (α : A) :
     (γ • x).φ α = (AuxiliaryIso.reindexPerm 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α) (γ α)).symm.trans
       ((x.φ α).trans (α.val.2.chart.fibreIso (α.val.2.permEquiv.symm (γ α)) (x.b α))) :=
@@ -263,17 +262,15 @@ theorem smulHom_comp (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (f : x ⟶ 
 
 /-- **The action of `γ` as a functor** of the groupoid of thickened trajectories: it sends `x` to
 `γ • x` and an arrow `f` to `smulHom γ f`. -/
+-- Exposed, as `StableMap.ThickenedMap.smulFunctor` is, so that `simps` can prove its `obj` and
+-- `map` lemmas by `rfl`.
+@[expose, simps]
 def smulFunctor (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) :
     ThickenedTrajectory σ p q h 𝔰 A ⥤ ThickenedTrajectory σ p q h 𝔰 A where
   obj x := γ • x
   map := smulHom γ
   map_id := smulHom_id γ
   map_comp := smulHom_comp γ
-
-@[simp]
-theorem smulFunctor_obj (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q h 𝔰 A) : (smulFunctor γ).obj x = γ • x :=
-  (rfl)
 
 /-- **The action of `1` is the identity up to an arrow**, the identity of the pre-trajectory. -/
 def oneSmulHom (x : ThickenedTrajectory σ p q h 𝔰 A) :
