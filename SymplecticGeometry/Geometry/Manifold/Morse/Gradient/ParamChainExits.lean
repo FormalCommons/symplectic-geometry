@@ -819,8 +819,8 @@ private theorem exists_continuousOn_mem_paramChains_succ_aux (hΦ : D.ReadsFlow)
 reads its whole box and `Φ (k + 1)` is a continuous box semiflow. Let each `Φ j` read the flow in
 its box (`BoxChainData.ReadsFlow`).
 
-*Old chains.* Let `h p τ`, for `p` in a compact set `A`, be exit graphs of box `k` along discs
-`γ p` (`SymplecticGeometry.IsBoxExitGraphs`), and `P`, `m` be as in
+*Old chains.* Let `A` be a compact set of members, `h` a map that sends `p ∈ A` and `τ` to a map
+from the unstable to the stable space of box `k`, and `P`, `m` be as in
 `BoxChainData.exists_continuousOn_mem_paramChains_succ_of_exits`: a continuous family of chains
 through the first `k + 1` boxes whose last exit point is read from `h (m (τ, y)) (τ k) v`.
 
@@ -880,8 +880,7 @@ theorem exists_continuousOn_mem_paramChains_succ_of_discs {k : ℕ} (hΦ : D.Rea
       (Icc 0 1 ×ˢ (closedBall (0 : (D.B (k + 1)).stable) r' ×ˢ
         closedBall (0 : (D.B (k + 1)).unstable) r')))
     {X : Type*} [TopologicalSpace X] {A : Set X} (hA : IsCompact A)
-    {γ : X → (D.B k).unstable → (D.B k).stable} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
-    {T₀ : ℝ} (hh : IsBoxExitGraphs (D.Φ k) (D.r k) (D.ρ₀ k) T₀ γ A h)
+    {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
     {W : Type*} [NormedAddCommGroup W] [ProperSpace W] {τ₀ δ₁ δ₂ : ℝ} (hτ₀ : 0 < τ₀)
     (hδ₁ : 0 < δ₁) (hδ₂ : 0 < δ₂) {L' : ℝ≥0}
     {Γ' : ℝ → X → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
@@ -1007,7 +1006,7 @@ theorem exists_continuousOn_mem_paramChains_succ_of_discs {k : ℕ} (hΦ : D.Rea
   have hrk : D'.r k = D.r k := D.r_updateBox_of_ne (by omega) _ _ _
   have hT : D'.T (k + 1) = T := D.T_updateBox_self _ _ _ _
   simp only [← hr] at hread' hΦ' hΦc' hΦs hΦ₁ hρ₂ hball ⊢
-  simp only [← hrk] at hPc hPh hh ⊢
+  simp only [← hrk] at hPc hPh ⊢
   simp only [← hrk, ← hT] at hν
   obtain ⟨hγL, hγr, hγc⟩ := hball _ (le_min_iff.1 hρ₂.2).1
   rw [← hD] at hγL hγr hγc

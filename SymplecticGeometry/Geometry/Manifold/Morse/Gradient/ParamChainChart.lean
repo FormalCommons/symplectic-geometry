@@ -28,7 +28,7 @@ needs in order to describe the image of `P'` without referring to `P'`:
 `SymplecticGeometry.BoxChainData.succDisc_eq` shows that on the chains of `P` that the step
 uses, this disc is the disc `Γ'` that the step asks for, so that the family of discs updated at
 box `k + 1` by `succDisc` meets the hypothesis on the discs of
-`exists_continuousOn_mem_paramChains_succ`.
+`exists_continuousOn_mem_paramChains_succ_of_discs`.
 `SymplecticGeometry.BoxChainData.image_eq_succChains` shows that, when the disc of box `k + 1`
 is `succDisc`, the family `P'` maps the positive part of its cube onto `succChains` of the image
 `G` of the positive part of the cube of `P`.
@@ -42,11 +42,12 @@ since `K` is compact and lies in the closure of its positive part.
 `SymplecticGeometry.BoxChainData.HasChainExitGraphs` bundles the rest of that hypothesis: exit
 graphs of the last box along `P`, with the member maps they are taken over.
 
+`SymplecticGeometry.BoxChainData.IsParamChart.exists_succ` is the step itself. It applies
 `exists_continuousOn_mem_paramChains_succ_of_discs`, at the radius and the transition time of
 box `k + 1` and with the discs of
 `SymplecticGeometry.exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow`, with the disc
-`exists_continuousOn_mem_paramChains_succ` with the disc `succDisc` at box `k + 1`, which meets
-the hypothesis on the discs by `SymplecticGeometry.BoxChainData.apply_eq_of_eq_succDisc`, and
+`succDisc` at box `k + 1`, which meets the hypothesis on the discs by
+`SymplecticGeometry.BoxChainData.apply_eq_of_eq_succDisc`, and
 shows that the new family `P'` is again a parametrization, now of `succChains` of `G`, with exit
 graphs along it and with the broken chain of `P` at the corner `τ' = 0`.
 
@@ -73,7 +74,7 @@ place of two and continuity in place of smoothness.
   `ν (τ k) (m (τ, y)) s u` that the transition carries to the point read from
   `(Γ' (τ k) (m (τ, y)) s u, u)`, of slice `s`, the disc `succDisc` is `Γ' (τ k) (m (τ, y)) s`.
 * `SymplecticGeometry.BoxChainData.apply_eq_of_eq_succDisc`: the same over the whole cube of the
-  step, in the form that `exists_continuousOn_mem_paramChains_succ` asks of the discs.
+  step, in the form that `exists_continuousOn_mem_paramChains_succ_of_discs` asks of the discs.
 * `SymplecticGeometry.BoxChainData.image_eq_succChains`: the image of the positive part of the
   cube under `P'` is `succChains G`.
 * `SymplecticGeometry.BoxChainData.IsParamChart.exists_homeomorph`: such a parametrization is
@@ -198,7 +199,7 @@ radius `R` into that of radius `r (k + 1)`, where box `k + 1` reads points, and 
 off them; and let the disc of box `k + 1` be `BoxChainData.succDisc μ Γ' pr`. Then, on the chain
 `P (τ, y, ν (τ k) (m (τ, y)) s u)` with `τ ∈ [0, a'] ^ (k + 1)`, `y ∈ S`, `‖s‖ ≤ δ₁'` and
 `‖u‖ ≤ R`, this disc is `Γ' (τ k) (m (τ, y)) s` at every box parameter in `[0, a']`, as
-`BoxChainData.exists_continuousOn_mem_paramChains_succ` asks of the discs. -/
+`BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs` asks of the discs. -/
 theorem apply_eq_of_eq_succDisc {X Y W : Type*} [SeminormedAddCommGroup W] {k : ℕ}
     {a a' δ₁' R : ℝ} (ha : a' ≤ a) (hR : R ≤ D.r (k + 1))
     (hread' : MapsTo (D.B (k + 1)).addL
@@ -807,7 +808,7 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
       hcover⟩ := H L' hL'
   obtain ⟨τ₁, hτ₁, δ₁', hδ₁', δ₂', hδ₂', hρ⟩ :=
     D.exists_continuousOn_mem_paramChains_succ_of_discs hΦ le_rfl hread' hΦ' hΦc' hE.isCompact
-      hE.isBoxExitGraphs hτ₀ hδ₁ hδ₂ hΓL hΓc (fun p hp ↦ by rw [hΓ00 p hp]; exact hR)
+      hτ₀ hδ₁ hδ₂ hΓL hΓc (fun p hp ↦ by rw [hΓ00 p hp]; exact hR)
       (pr := pr) (fun τ hτ p hp s hs v hv ↦ by rw [hpr]; exact (hslice τ hτ p hp s hs v hv).2)
       hνc hν hcover (I := Icc 0 a) hP.continuousOn hE.continuousOn hE.mapsTo hE.read_exit
   refine ⟨L', δ₁', hδ₁'.1, δ₂', hδ₂'.1, fun ρ₂ hρ₂ {S₁} hLS hΦs {κ ε L} hΦ₁ hκ {θ} hθ hθS hS ↦ ?_⟩

@@ -20,10 +20,10 @@ only on boxes of small radius, and the entrance point of the orbit into box `k +
 such a box only after a long transition time.
 
 `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_paramChains_succ` takes `L'` and a time
-`T₁` from
+`T₂` from
 `SymplecticGeometry.exists_forall_ge_lipschitzOnWith_read_image_exits_comp_negGradientFlow`,
 which bounds the linear slices uniformly along the orbit into box `k + 1`, and then, for every
-transition time `T ≥ T₁` and every radius `r' ≤ D.r (k + 1)` of box `k + 1` that contains the
+transition time `T ≥ T₂` and every radius `r' ≤ D.r (k + 1)` of box `k + 1` that contains the
 entrance point, applies
 `SymplecticGeometry.BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs`
 (`ParamChainExits.lean`) to the data `D` updated at box `k + 1` (`BoxChainData.updateBox`).
@@ -67,11 +67,13 @@ hypotheses of
 `SymplecticGeometry.exists_forall_ge_lipschitzOnWith_read_image_exits_comp_negGradientFlow`
 for these boxes, with `δ = D.r k`, `ρ₀ = D.ρ₀ k` and `Φ = D.Φ k`: in particular the orbit through
 the point `x` read from `z` tends to `c (k + 2)`. Let each `Φ j` read the flow in its box
-(`BoxChainData.ReadsFlow`), the chart of box `k` read its whole box, and `γ`, `h`, `A`, `P`, `m`
-be as in `BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs`, with `T₀ ≥ 0`.
+(`BoxChainData.ReadsFlow`), the chart of box `k` read its whole box, `h p τ`, for `p` in a compact
+set `A`, be exit graphs of box `k` along discs `γ p` (`SymplecticGeometry.IsBoxExitGraphs`) at a
+time `T₀ ≥ 0`, and `P`, `m` be as in
+`BoxChainData.exists_continuousOn_mem_paramChains_succ_of_discs`.
 
-Then there are a slope bound `L'` and a time `T₁` such that the entrance point `(D.B (k + 1)).q
-(φ T x)` tends to `0` as `T → ∞`, and for every transition time `T ≥ T₁` the point `φ T x` lies
+Then there are a slope bound `L'` and a time `T₂` such that the entrance point `(D.B (k + 1)).q
+(φ T x)` tends to `0` as `T → ∞`, and for every transition time `T ≥ T₂` the point `φ T x` lies
 in the source of `(D.B (k + 1)).q` and is read there in the range of `(D.B (k + 1)).P` with norm
 less than `ρ'`, and for the entrance vector `z'`, the
 transition `Ψ` and the tangent space `V` that `T` gives, there are a complement `C` of the slice
@@ -120,10 +122,10 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
     (hPh : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
       ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
         ((P (τ, y, v)).2.2 (Fin.last k)).2 = (D.B k).read (h (m (τ, y)) (τ (Fin.last k)) v, v)) :
-    ∃ L' : ℝ≥0, ∃ T₁ : ℝ,
+    ∃ L' : ℝ≥0, ∃ T₂ : ℝ,
     Tendsto (fun T ↦ (D.B (k + 1)).q
       (negGradientFlow g hf T ((D.B k).q.symm ((D.B k).unstableEquivKer z)))) atTop (𝓝 0) ∧
-    ∀ T ≥ T₁,
+    ∀ T ≥ T₂,
     negGradientFlow g hf T ((D.B k).q.symm ((D.B k).unstableEquivKer z)) ∈
       (D.B (k + 1)).q.source ∧
     ‖(D.B (k + 1)).q (negGradientFlow g hf T ((D.B k).q.symm ((D.B k).unstableEquivKer z)))‖ <
@@ -248,12 +250,12 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
               ∃ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
                 ∃ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) r',
                   x = P' (τ', (y, s), v') := by
-  -- The slope `L'` and the time `T₁`, from the bound on the linear slices along the orbit.
-  obtain ⟨L', T₁, hlim, H⟩ :=
+  -- The slope `L'` and the time `T₂`, from the bound on the linear slices along the orbit.
+  obtain ⟨L', T₂, hlim, H⟩ :=
     exists_forall_ge_lipschitzOnWith_read_image_exits_comp_negGradientFlow g hMS hf hc hc' hnd'
       hind hind' (D.B k) (D.B (k + 1)) hρ' hρq hU hρq' hS' hh.eventuallyFlatOn hh.continuousOn
       (D.exists_negGradientFlow_eq_read_of_image_eq_boxExits hΦ hread hT₀ hh.image_eq) hzδ hzρ hz
-  refine ⟨L', T₁, hlim, fun T hT ↦ ?_⟩
+  refine ⟨L', T₂, hlim, fun T hT ↦ ?_⟩
   obtain ⟨hsrc, hlt, hmem, H⟩ := H T hT
   refine ⟨hsrc, hlt, hmem, fun {z'} hz' hPz' hTz {Ψ} hΨ {V} hV ↦ ?_⟩
   obtain ⟨C, hC, τ₀, hτ₀, -, -, δ₁, hδ₁, δ₂, hδ₂, Γ', ν, hΓL, hΓc, hslice, -, hΓ0, -, -, hΓ00,
@@ -262,7 +264,7 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
     fun r' hr' hread' hΦ' hΦc' hR ↦ ?_⟩
   -- The step at the radius `r'` and the time `T`, with the slice of a disc point its projection
   -- onto the slice space along `C`.
-  exact D.exists_continuousOn_mem_paramChains_succ_of_discs hΦ hr' hread' hΦ' hΦc' hA hh hτ₀ hδ₁
+  exact D.exists_continuousOn_mem_paramChains_succ_of_discs hΦ hr' hread' hΦ' hΦc' hA hτ₀ hδ₁
     hδ₂ hΓL hΓc (fun p hp ↦ by rw [hΓ00 p hp]; exact hR)
     (pr := fun w ↦ Submodule.projectionOnto _ C hC ((D.B (k + 1)).stableEquivRange w - ⟨z', hPz'⟩))
     (fun τ hτ p hp s hs v hv ↦ (hslice τ hτ p hp s hs v hv).2) hνc hν hcover hPc hmc hm hPh
