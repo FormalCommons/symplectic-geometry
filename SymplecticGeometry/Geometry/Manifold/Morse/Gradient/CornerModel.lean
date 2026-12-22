@@ -57,6 +57,8 @@ could not fill a neighbourhood of it in the corner model once `k ≥ 2`.
 * `SymplecticGeometry.BoxChainData`: the critical points, box charts, readings of the flow,
   radii, discs and transition times along which one glues.
 * `SymplecticGeometry.BoxChainData.chainEnd`: the last point of a chain.
+* `SymplecticGeometry.BoxChainData.Chains`: the type `M × (Fin n → ℝ) × (Fin n → M × M)` of
+  chains through `n` boxes with their box parameters.
 * `SymplecticGeometry.BoxChainData.ReadsFlow`: each `Φ j` reads the flow forward in box `j`,
   through the point `SymplecticGeometry.NegGradientBoxChart.read` that the box chart reads.
 * `SymplecticGeometry.BoxChainData.exitGraph`: the exit disc of a box, in box coordinates.
@@ -194,6 +196,12 @@ omit [TopologicalSpace M] [CompactSpace M] [T2Space M] in
 @[simp]
 theorem chainEnd_succ (x₀ : M) {k : ℕ} (p : Fin (k + 1) → M × M) :
     chainEnd x₀ p = (p (Fin.last k)).2 := (rfl)
+
+variable (M) in
+/-- A chain through `n` boxes together with its box parameters: its first point `x₀`, the box
+parameters `τ j`, and the entrance and exit points of its pieces. The chains of
+`BoxChainData.paramChains` are sets of these. -/
+abbrev Chains (n : ℕ) : Type _ := M × (Fin n → ℝ) × (Fin n → M × M)
 
 /-- The exit disc of box `j` in box coordinates: the graph of `η j` over the ball of radius
 `ρ₀' j` of the stable factor. -/
