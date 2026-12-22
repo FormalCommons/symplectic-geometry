@@ -67,7 +67,7 @@ is the parameter of the moduli space with the Gromov topology
 public noncomputable section
 
 open scoped Manifold ContDiff
-open TauCeti Topology
+open CategoryTheory TauCeti Topology
 
 namespace SymplecticGeometry
 
@@ -152,23 +152,25 @@ variable (A) in
 thickened map `x` of its class (`thickened.param_mk`), which is well defined since arrows of
 thickened maps keep the parameter. -/
 def thickened.param : thickened Jfam g n β A → P :=
-  thickened.lift (fun x _ ↦ x.p) fun _ _ _ _ ⟨f⟩ ↦ ThickenedMap.p_eq_of_hom f.hom
+  ObjectProperty.IsoClasses.lift (fun x _ ↦ x.p) fun _ _ _ _ f ↦
+    ThickenedMap.p_eq_of_hom f
 
 @[simp]
 theorem thickened.param_mk (x : ThickenedMap Jfam β A) (hx : Finite (CategoryTheory.Aut x)) :
-    thickened.param A (thickened.mk x hx) = x.p :=
-  thickened.lift_mk _ _ x hx
+    thickened.param A (ObjectProperty.IsoClasses.mk x hx) = x.p :=
+  ObjectProperty.IsoClasses.lift_mk _ _ x hx
 
 /-- The first coordinate of the graph map is the parameter. -/
 @[simp]
 theorem fst_graph (c : thickened Jfam g n β A) : (graph Jfam β A c).1 = thickened.param A c := by
-  induction c with | h x hx => rw [graph_mk, thickened.param_mk]
+  induction c using ObjectProperty.IsoClasses.ind with
+  | h x hx => rw [graph_mk, thickened.param_mk]
 
 /-- The groups of the data keep the parameter. -/
 @[simp]
 theorem thickened.param_smul (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
     thickened.param A (γ • c) = thickened.param A c := by
-  induction c with
+  induction c using ObjectProperty.IsoClasses.ind with
   | h x hx => rw [thickened.smul_mk, thickened.param_mk, thickened.param_mk, ThickenedMap.smul_p]
 
 /-- **The footprint maps keep the parameter**: the parameter of the image of a point under the
@@ -178,7 +180,7 @@ theorem thickened.param_footprintMap {B : Finset (Datum I M g n)} (h : A ⊆ B)
     (c : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B) :
     thickened.param A (footprintMap h c) = thickened.param B c.val := by
   obtain ⟨c, hc⟩ := c
-  induction c with
+  induction c using ObjectProperty.IsoClasses.ind with
   | h x hx =>
     rw [footprintMap_mk, thickened.param_mk, thickened.param_mk, ThickenedMap.restrict_p]
 
@@ -187,7 +189,7 @@ parameter of the moduli space. -/
 @[simp]
 theorem moduli.param_thickenedEmptyEquiv (c : thickened Jfam g n β ∅) :
     (thickenedEmptyEquiv Jfam g n β c).param = thickened.param ∅ c := by
-  induction c with
+  induction c using ObjectProperty.IsoClasses.ind with
   | h x hx => rw [thickenedEmptyEquiv_mk, moduli.param_mk, ThickenedMap.toStableMap_p,
       thickened.param_mk]
 
@@ -309,7 +311,7 @@ theorem continuous_footprintMap {B : Finset (Datum I M g n)} (h : A ⊆ B) :
 theorem continuous_kuranishi (α : A) : Continuous (kuranishi (Jfam := Jfam) (β := β) A α) := by
   have h : kuranishi A α = (fun q ↦ q.2.2 α) ∘ graph Jfam β A := by
     funext c
-    induction c with | h x hx => simp
+    induction c using ObjectProperty.IsoClasses.ind with | h x hx => simp
   rw [h]
   exact (continuous_apply α).comp (continuous_snd_snd_graph (Finset.ne_empty_of_mem α.property))
 
