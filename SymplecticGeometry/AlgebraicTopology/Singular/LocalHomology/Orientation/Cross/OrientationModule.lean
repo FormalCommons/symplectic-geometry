@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Equiv
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CrossAt
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OrientationModule
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
@@ -60,11 +61,12 @@ through `F × G`
 and `TauCeti.baseChangeOrientationModuleCrossEquiv_assoc` for the linear
 equivalences). It comes from the associativity of the cross product of local homology at the
 origin (`TauCeti.singularHomologyComplZeroPairCross_assoc`), and with the coefficients multiplied
-afterwards (`TauCeti.singularHomologyComplZeroPairCross_mul_assoc`). Both are the associativity
-of the cross product of pairs at complements of points
-(`TopCat.singularHomologyCrossRelPair_compl_singleton_assoc` and
-`TopCat.singularHomologyCrossRelPair_compl_singleton_mul_assoc`) at the origins, once
-`complZeroProdPairIso` and the map of the associator are written as maps of pairs. On generators,
+afterwards (`TauCeti.singularHomologyComplZeroPairCross_mul_assoc`). The first is the
+associativity of the cross product of pairs at complements of points
+(`TopCat.singularHomologyCrossRelPair_compl_singleton_assoc`) at the origins, and the second is
+that of the cross product of local homology at points with a multiplication of the coefficients
+(`SymplecticGeometry.localHomologyMulCrossAt_assoc`) at the origins, once `complZeroProdPairIso`
+and the map of the associator are written as maps of pairs. On generators,
 the coefficients `c` above then satisfy `c_(E,F) c_(E × F, G) = c_(F,G) c_(E, F × G)`, the
 orientation of `E × (F × G)` being the image of that of `(E × F) × G`.
 
@@ -231,10 +233,11 @@ theorem singularHomologyComplZeroPairCross_mul_assoc {R : ModuleCat.{w} k} (μ :
         singularHomologyComplZeroPairCross E (F × G) R R p qr n hn' ≫
           (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (E × (F × G))))).singularHomologyCoefficientMap
             μ n := by
-  -- The same, with the multiplication `μ` after each cross product.
-  have h := TopCat.singularHomologyCrossRelPair_compl_singleton_mul_assoc (0 : E) (0 : F) (0 : G)
-    p q r pq qr n hpq hqr hn hn' μ hμ
-  simp only [TopPair.prodComplSingletonIso_hom] at h
+  -- The associativity of the cross product of local homology at the origins.
+  have h := SymplecticGeometry.localHomologyMulCrossAt_assoc μ hμ (0 : E) (0 : F) (0 : G)
+    p q r pq qr n hpq hqr hn hn'
+  simp only [SymplecticGeometry.localHomologyMulCrossAt_def, localHomologyMap_def,
+    TopPair.prodComplSingletonIso_hom] at h
   simp only [singularHomologyComplZeroPairCross_def, ← Category.assoc,
     ← TopCat.singularHomologyCrossRelPair_def, TopPair.singularHomologyMapIso_hom]
   simp only [complZeroProdPairIso_hom_eq_ofSubsetMap, ContinuousLinearEquiv.complZeroPairIso_hom,
