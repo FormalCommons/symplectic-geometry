@@ -477,6 +477,19 @@ theorem coe_coordQuad_node (f : C.Flag) :
   ext k
   fin_cases k <;> simp [coordQuad_node, Equiv.swap_apply_of_ne_of_ne]
 
+/-- The quadruple of a stratum coordinate `i` is the triple of labels of its component followed
+by `i.label hC`. -/
+@[simp]
+theorem coe_coordQuad_stratum (i : l.StratumIndex) :
+    ⇑(l.coordQuad hC (.stratum i)) =
+      ![l.triple (C.marking.specialPoint i.val).1 0, l.triple (C.marking.specialPoint i.val).1 1,
+        l.triple (C.marking.specialPoint i.val).1 2, i.label hC] := by
+  rw [coordQuad_stratum]
+  ext k : 1
+  fin_cases k
+  exacts [Fin.Embedding.snoc_castSucc (i := 0), Fin.Embedding.snoc_castSucc (i := 1),
+    Fin.Embedding.snoc_castSucc (i := 2), Fin.Embedding.snoc_last]
+
 /-- **The cross ratio of a stratum coordinate at `C`**: the image of the special point that it
 names under the Möbius map that sends the projections of the marks of the triple of its
 component to `0`, `1`, `∞`. -/
@@ -489,22 +502,10 @@ theorem crossRatios_coordQuad_stratum (i : l.StratumIndex) :
         (C.pointToward (C.marking.specialPoint i.val).1
           (l.triple (C.marking.specialPoint i.val).1 2))
         (C.marking.specialPoint i.val).2 := by
-  have h := l.injective_pointToward_triple (C.marking.specialPoint i.val).1
-  have hq (k : Fin 3) : l.coordQuad hC (.stratum i) k.castSucc =
-      l.triple (C.marking.specialPoint i.val).1 k := by
-    rw [coordQuad_stratum, Fin.Embedding.snoc_castSucc]
-  have h0 : l.coordQuad hC (.stratum i) 0 = l.triple (C.marking.specialPoint i.val).1 0 := by
-    simpa using hq 0
-  have h1 : l.coordQuad hC (.stratum i) 1 = l.triple (C.marking.specialPoint i.val).1 1 := by
-    simpa using hq 1
-  have h2 : l.coordQuad hC (.stratum i) 2 = l.triple (C.marking.specialPoint i.val).1 2 := by
-    simpa using hq 2
-  have h3 : l.coordQuad hC (.stratum i) 3 = i.label hC := by
-    rw [coordQuad_stratum]
-    exact Fin.Embedding.snoc_last
-  rw [crossRatios_eq_crossRatio (v := (C.marking.specialPoint i.val).1), h0, h1, h2, h3,
-      StratumIndex.pointToward_label] <;>
-    simp only [h0, h1, h2] <;> exact h.ne (by decide)
+  obtain ⟨h01, h02, h12⟩ := Fin.injective_three_iff.1
+    (l.injective_pointToward_triple (C.marking.specialPoint i.val).1)
+  rw [crossRatios_eq_crossRatio (v := (C.marking.specialPoint i.val).1)] <;>
+    simp [StratumIndex.pointToward_label, h01, h02, h12]
 
 /-- **The cross ratio of a node at `C` vanishes**: on the first end of the node `f`, the marks of
 the first and the last label of its quadruple both project to the flag point of `f`, and those
@@ -523,10 +524,12 @@ theorem crossRatios_coordQuad_ne_infty (x : l.CoordIndex) :
     C.crossRatios (l.coordQuad hC x) ≠ ∞ := by
   cases x with
   | stratum i =>
-    have h := l.injective_pointToward_triple (C.marking.specialPoint i.val).1
-    rw [crossRatios_coordQuad_stratum, Ne, crossRatio_eq_infty_iff, not_or, not_not]
-    refine ⟨⟨h.ne (by decide), h.ne (by decide), h.ne (by decide)⟩, fun h2 ↦ ?_⟩
-    exact i.not_isTriplePoint ⟨2, h2.symm⟩
+    obtain ⟨h01, h02, h12⟩ := Fin.injective_three_iff.1
+      (l.injective_pointToward_triple (C.marking.specialPoint i.val).1)
+    rw [Ne, crossRatios_eq_infty_iff_of_pairwise_ne (v := (C.marking.specialPoint i.val).1)] <;>
+      simp only [coe_coordQuad_stratum, Matrix.cons_val, StratumIndex.pointToward_label, ne_eq,
+        h01, h02, h12, not_false_eq_true]
+    exact fun h2 ↦ i.not_isTriplePoint ⟨2, h2.symm⟩
   | node f =>
     rw [crossRatios_coordQuad_node]
     exact coe_ne_infty 0
