@@ -281,8 +281,7 @@ theorem stalkFunctor_map_orientationSheafRelativeConeIso_hom (hE : Module.finran
     (x := x) (by rw [ModelWithCorners.interiorUnionInteriorOpens_boundary]; trivial)
   refine IsIso.eq_inv_of_hom_inv_id ?_
   rw [← orientationSheafRelativeConeIso_inv k hE hI, ← Functor.map_comp,
-    ← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id]
-  exact CategoryTheory.Functor.map_id _ _
+    ObjectProperty.isoInv_hom_id_hom, CategoryTheory.Functor.map_id]
 
 /-- **`orientationSheafRelativeConeIso` at a point of the interior.** Let `x` be a point of the
 interior `M°` and `s` a section of `orientationSheaf k M I` over an open `U ∋ x`. Send `s` by
