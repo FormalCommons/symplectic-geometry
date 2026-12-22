@@ -309,9 +309,9 @@ the extra marks `e i` kept. -/
 def restrictMarks (f : x ⟶ y) (hx : (x.markedDomain.reindex (markLabelEmbedding e)).IsStable)
     (hy : (y.markedDomain.reindex (markLabelEmbedding e)).IsStable) :
     x.restrictMarks e hx ⟶ y.restrictMarks e hy :=
-  ⟨(f : x.Iso y).toHom, fun i ↦ by
+  ⟨⟨(f : x.Iso y).val.hom⟩, mem_isoSubgroupoid_arrows_iff.2 ⟨fun i ↦ by
     rw [marking_restrictMarks, marking_restrictMarks, Marking.point_reindex, Marking.point_reindex]
-    exact f.property (e i)⟩
+    exact (mem_isoSubgroupoid_arrows_iff.1 f.property).apply_marking_point_inr (e i)⟩⟩
 
 end MarkedTrajectory.Iso
 
@@ -703,7 +703,8 @@ theorem exists_restrictMarks_eq_and_nonempty_iso (x : MarkedTrajectory σ p q r)
       (C' := x.domain.toTreeCurve.withMarking (R.reindex (markLabelEmbedding e'))) F.toIso
       fun l ↦ by rw [AuxiliaryIso.coe_toIso]; exact hRe'' l).isStable_iff.1 x'.isStable_markedDomain
   refine ⟨_, e, e', x.extendMarks R hRe hst, isStable_reindex_markedDomain_extendMarks hRe hst, hz',
-    restrictMarks_extendMarks hRe hst _, ⟨⟨f, fun j ↦ ?_⟩⟩, he⟩
+    restrictMarks_extendMarks hRe hst _,
+    ⟨⟨⟨f⟩, mem_isoSubgroupoid_arrows_iff.2 ⟨fun j ↦ ?_⟩⟩⟩, he⟩
   rw [marking_restrictMarks, marking_extendMarks]
   exact hRe'' (.inr j)
 

@@ -55,10 +55,10 @@ vanish off the segment of `α`.
 * `Floer.ThickenedTrajectory.equivTrajectoryOfEqEmpty`: for no data, the thickened trajectories
   are the Floer trajectories (`Floer.Trajectory`) broken at least as `𝔰`.
 * `Floer.ThickenedTrajectory.Iso x y`: the isomorphisms of thickened trajectories, the arrows of
-  a groupoid, the wide subgroupoid of the groupoid of pre-trajectories
-  (`CategoryTheory.InducedWideGroupoid.groupoid`) of the isomorphisms that keep the thickening data
-  (`Floer.ThickenedTrajectory.KeepsThickening`): those that keep `start`, `stop` and `e`, and
-  carry each extra mark to the extra mark of the same label.
+  a groupoid (`CategoryTheory.InducedWideGroupoid.groupoid`): the wide subgroupoid
+  `Floer.ThickenedTrajectory.isoSubgroupoid` of the groupoid of pre-trajectories of the
+  isomorphisms that keep the thickening data (`Floer.ThickenedTrajectory.KeepsThickening`): those
+  that keep `start`, `stop` and `e`, and carry each extra mark to the extra mark of the same label.
 * `Floer.ThickenedTrajectory.Iso.markingIso e α` and `Floer.ThickenedTrajectory.Iso.markedSegmentIso
   e α`: the restriction of an isomorphism to the segment of `α`, as an isomorphism of the curves
   marked by `marking α` and as an isomorphism of the marked segments; forgetting the extra marks
@@ -480,27 +480,41 @@ structure KeepsThickening (x y : ThickenedTrajectory σ p q h 𝔰 A)
       y.domain.segmentIncl (y.start α) (y.stop α) (y.start_lt_stop α)
         ((y.marking α).point (.inr k))
 
-/-- The isomorphisms of pre-trajectories that keep the thickening data contain the identities and
-are closed under composites and inverses, by `PreTrajectory.domainIso_id`,
-`PreTrajectory.domainIso_comp` and `PreTrajectory.domainIso_inv`. -/
-instance : InducedWideGroupoid.IsClosed (toPreTrajectory (h := h) (𝔰 := 𝔰) (A := A))
-    KeepsThickening where
-  id_mem x := ⟨fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ _ ↦ by simp⟩
-  comp_mem hf hg := ⟨fun α ↦ (hg.val_start α).trans (hf.val_start α),
+/-- **The subgroupoid of the isomorphisms of thickened trajectories**: the subgroupoid of the
+groupoid of pre-trajectories, induced on thickened trajectories by `toPreTrajectory`, of the
+isomorphisms that keep the thickening data (`KeepsThickening`). It is closed under composites and
+inverses by `PreTrajectory.domainIso_comp` and `PreTrajectory.domainIso_inv`, and it is wide
+(`isWide_isoSubgroupoid`). -/
+def isoSubgroupoid : Subgroupoid
+    (InducedCategory (PreTrajectory σ p q) (toPreTrajectory (h := h) (𝔰 := 𝔰) (A := A))) where
+  arrows x y := {f | KeepsThickening x y f.hom}
+  inv {_ _ f} hf := ⟨fun α ↦ (hf.val_start α).symm, fun α ↦ (hf.val_stop α).symm,
+    fun α ↦ (hf.e_eq α).symm, fun α k ↦ by
+      rw [Groupoid.inv_eq_inv, InducedCategory.inv_hom, PreTrajectory.domainIso_inv,
+        ← hf.domainIso_segmentIncl_marking_point_inr, AuxiliaryIso.symm_apply_apply]⟩
+  mul {_ _ _ f} hf g hg := ⟨fun α ↦ (hg.val_start α).trans (hf.val_start α),
     fun α ↦ (hg.val_stop α).trans (hf.val_stop α), fun α ↦ (hg.e_eq α).trans (hf.e_eq α),
     fun α k ↦ by
-      rw [PreTrajectory.domainIso_comp, AuxiliaryIso.trans_apply,
+      rw [InducedCategory.comp_hom, PreTrajectory.domainIso_comp, AuxiliaryIso.trans_apply,
         hf.domainIso_segmentIncl_marking_point_inr, hg.domainIso_segmentIncl_marking_point_inr]⟩
-  inv_mem hf := ⟨fun α ↦ (hf.val_start α).symm, fun α ↦ (hf.val_stop α).symm,
-    fun α ↦ (hf.e_eq α).symm, fun α k ↦ by
-      rw [PreTrajectory.domainIso_inv, ← hf.domainIso_segmentIncl_marking_point_inr,
-        AuxiliaryIso.symm_apply_apply]⟩
+
+/-- An isomorphism of pre-trajectories lies in `isoSubgroupoid` when it keeps the thickening
+data. -/
+@[simp]
+theorem mem_isoSubgroupoid_arrows_iff
+    {x y : InducedCategory (PreTrajectory σ p q) (toPreTrajectory (h := h) (𝔰 := 𝔰) (A := A))}
+    {f : x ⟶ y} : f ∈ isoSubgroupoid.arrows x y ↔ KeepsThickening x y f.hom :=
+  Iff.rfl
+
+/-- The identities keep the thickening data, so `isoSubgroupoid` is wide. -/
+theorem isWide_isoSubgroupoid :
+    (isoSubgroupoid (σ := σ) (p := p) (q := q) (h := h) (𝔰 := 𝔰) (A := A)).IsWide :=
+  ⟨fun _ ↦ mem_isoSubgroupoid_arrows_iff.2
+    ⟨fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ rfl, fun _ _ ↦ by simp⟩⟩
 
 /-- **An isomorphism of thickened trajectories** `x ⟶ y`, an arrow of the groupoid of thickened
-trajectories: an isomorphism `toHom` of the underlying pre-trajectories (`PreTrajectory.Iso`)
-that keeps the thickening data (`KeepsThickening`), as an arrow of the wide subgroupoid of the
-groupoid of pre-trajectories that these isomorphisms form
-(`CategoryTheory.InducedWideGroupoid.groupoid`).
+trajectories: an isomorphism of the underlying pre-trajectories (`PreTrajectory.Iso`) that keeps
+the thickening data (`KeepsThickening`), an element of `isoSubgroupoid.arrows x y`.
 
 It permutes no label ([Pardon2016], Definition 10.3.2): the arrows of `StableMap.ThickenedMap`
 may permute the extra marks, through the isomorphisms `φ α` of that structure, but here each
@@ -514,7 +528,12 @@ isomorphism keeps.
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the
 isomorphisms of thickened trajectories. -/
 abbrev Iso (x y : ThickenedTrajectory σ p q h 𝔰 A) : Type :=
-  InducedWideGroupoid.Hom toPreTrajectory KeepsThickening x y
+  isoSubgroupoid.arrows x y
+
+/-- An isomorphism of thickened trajectories keeps the thickening data. -/
+theorem Iso.keepsThickening {x y : ThickenedTrajectory σ p q h 𝔰 A} (e : x.Iso y) :
+    KeepsThickening x y e.val.hom :=
+  mem_isoSubgroupoid_arrows_iff.1 e.property
 
 section Groupoid
 
@@ -522,13 +541,13 @@ variable {x y : ThickenedTrajectory σ p q h 𝔰 A}
 
 /-- **The groupoid of thickened trajectories**: its arrows `x ⟶ y` are the isomorphisms
 `ThickenedTrajectory.Iso x y`, with the identities, composites and inverses of the isomorphisms
-of the underlying pre-trajectories (`CategoryTheory.InducedWideGroupoid.toHom_id`,
-`CategoryTheory.InducedWideGroupoid.toHom_comp`, `CategoryTheory.InducedWideGroupoid.toHom_inv`),
-which act on the domains by the identities, composites and inverses of the isomorphisms of
-domains (`PreTrajectory.domainIso_id`, `PreTrajectory.domainIso_comp`,
-`PreTrajectory.domainIso_inv`). -/
+of the underlying pre-trajectories (`CategoryTheory.InducedWideGroupoid.val_hom_id`,
+`CategoryTheory.InducedWideGroupoid.val_hom_comp`,
+`CategoryTheory.InducedWideGroupoid.val_hom_inv`), which act on the domains by the identities,
+composites and inverses of the isomorphisms of domains (`PreTrajectory.domainIso_id`,
+`PreTrajectory.domainIso_comp`, `PreTrajectory.domainIso_inv`). -/
 instance : Groupoid.{0} (ThickenedTrajectory σ p q h 𝔰 A) :=
-  InducedWideGroupoid.groupoid (toPreTrajectory (h := h) (𝔰 := 𝔰) (A := A)) KeepsThickening
+  InducedWideGroupoid.groupoid isoSubgroupoid isWide_isoSubgroupoid
 
 end Groupoid
 
@@ -545,30 +564,30 @@ domains (`TrajectoryDomain.segmentIso`), with the identity permutation. -/
 def markingIso (e : x.Iso y) (α : A) :
     AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α) (y.marking α) where
   toIso := (TrajectoryDomain.segmentIso (x.start α) (x.stop α)
-    (PreTrajectory.Iso.domainIso e.toHom) (x.start_lt_stop α) (y.start α) (y.stop α)
-    (y.start_lt_stop α) (e.property.val_start α) (e.property.val_stop α)).toIso
+    (PreTrajectory.Iso.domainIso e.val.hom) (x.start_lt_stop α) (y.start α) (y.stop α)
+    (y.start_lt_stop α) (e.keepsThickening.val_start α) (e.keepsThickening.val_stop α)).toIso
   perm := Equiv.refl _
   apply_inl' l := by
     rw [x.marking_point_inl, y.marking_point_inl, AuxiliaryIso.coe_toIso]
     exact StableCurve.TreeCurve.Iso.apply_point _ l
   apply_inr' k := y.domain.injective_segmentIncl (y.start_lt_stop α) <| by
     rw [AuxiliaryIso.coe_toIso, TrajectoryDomain.segmentIncl_segmentIso_apply,
-      e.property.domainIso_segmentIncl_marking_point_inr, Equiv.refl_apply]
+      e.keepsThickening.domainIso_segmentIncl_marking_point_inr, Equiv.refl_apply]
 
 /-- The isomorphism of nodal curves of the restriction of an isomorphism to the segment of a datum
 is that of the restriction of the isomorphism of domains. -/
 theorem toIso_markingIso (e : x.Iso y) (α : A) :
     (e.markingIso α).toIso = (TrajectoryDomain.segmentIso (x.start α) (x.stop α)
-      (PreTrajectory.Iso.domainIso e.toHom) (x.start_lt_stop α) (y.start α) (y.stop α)
-      (y.start_lt_stop α) (e.property.val_start α) (e.property.val_stop α)).toIso :=
+      (PreTrajectory.Iso.domainIso e.val.hom) (x.start_lt_stop α) (y.start α) (y.stop α)
+      (y.start_lt_stop α) (e.keepsThickening.val_start α) (e.keepsThickening.val_stop α)).toIso :=
   (rfl)
 
 /-- The restriction of an isomorphism to the segment of a datum acts as the restriction of the
 isomorphism of domains. -/
 theorem coe_markingIso (e : x.Iso y) (α : A) :
     ⇑(e.markingIso α) = TrajectoryDomain.segmentIso (x.start α) (x.stop α)
-      (PreTrajectory.Iso.domainIso e.toHom) (x.start_lt_stop α) (y.start α) (y.stop α)
-      (y.start_lt_stop α) (e.property.val_start α) (e.property.val_stop α) :=
+      (PreTrajectory.Iso.domainIso e.val.hom) (x.start_lt_stop α) (y.start α) (y.stop α)
+      (y.start_lt_stop α) (e.keepsThickening.val_start α) (e.keepsThickening.val_stop α) :=
   (rfl)
 
 /-- The restriction of an isomorphism to the segment of a datum keeps the label of every mark. -/
@@ -589,7 +608,7 @@ domains**, through the maps of normalizations of the two segments. -/
 theorem segmentIncl_markingIso_apply (e : x.Iso y) (α : A)
     (w : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
     y.domain.segmentIncl (y.start α) (y.stop α) (y.start_lt_stop α) (e.markingIso α w) =
-      PreTrajectory.Iso.domainIso e.toHom
+      PreTrajectory.Iso.domainIso e.val.hom
         (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α) w) := by
   rw [coe_markingIso, TrajectoryDomain.segmentIncl_segmentIso_apply]
 
@@ -642,8 +661,9 @@ isomorphism of nodal curves; the two tree curves agree by `reindex_inl_markedSeg
 theorem toIso_reindex_inl_markedSegmentIso (e : x.Iso y) (α : A) :
     ((e.markedSegmentIso α).reindex .inl).toIso =
       (TrajectoryDomain.segmentIso (x.start α) (x.stop α)
-        (PreTrajectory.Iso.domainIso e.toHom) (x.start_lt_stop α) (y.start α) (y.stop α)
-        (y.start_lt_stop α) (e.property.val_start α) (e.property.val_stop α)).toIso := by
+        (PreTrajectory.Iso.domainIso e.val.hom) (x.start_lt_stop α) (y.start α) (y.stop α)
+        (y.start_lt_stop α) (e.keepsThickening.val_start α)
+        (e.keepsThickening.val_stop α)).toIso := by
   rw [StableCurve.TreeCurve.Iso.toIso_reindex, toIso_markedSegmentIso, toIso_markingIso]
 
 variable (x) in
@@ -733,8 +753,9 @@ trajectories**: an isomorphism of thickened trajectories is an isomorphism of th
 pre-trajectories, and every condition on the data is empty. -/
 def homEquivOfEqEmpty (x y : ThickenedTrajectory σ p q h 𝔰 ∅) :
     (x ⟶ y) ≃ (x.toTrajectoryOfEqEmpty rfl ⟶ y.toTrajectoryOfEqEmpty rfl) where
-  toFun e := InducedWideGroupoid.Hom.toHom e
-  invFun f := (⟨f, isEmptyElim, isEmptyElim, isEmptyElim, isEmptyElim⟩ : x.Iso y)
+  toFun e := e.val.hom
+  invFun f := (⟨⟨f⟩, mem_isoSubgroupoid_arrows_iff.2
+    ⟨isEmptyElim, isEmptyElim, isEmptyElim, isEmptyElim⟩⟩ : x.Iso y)
   left_inv _ := rfl
   right_inv _ := rfl
 

@@ -23,7 +23,7 @@ Pardon's footprint maps ([Pardon2016], Definitions 9.2.4 and 10.3.2).
   all the data is the identity, and restricting twice is restricting once; both are equalities.
 * `ThickenedTrajectory.restrictHom`: an isomorphism of thickened trajectories gives an
   isomorphism of their restrictions, with the same isomorphism of pre-trajectories
-  (`ThickenedTrajectory.toHom_restrictHom`); it is functorial and injective, so isomorphic
+  (`ThickenedTrajectory.val_hom_restrictHom`); it is functorial and injective, so isomorphic
   thickened trajectories have isomorphic restrictions
   (`ThickenedTrajectory.isIsomorphic_restrict`).
 
@@ -166,25 +166,26 @@ variable {hAB : A ⊆ B} {x y z : ThickenedTrajectory σ p q h 𝔰 B}
 variable (hAB hx hy) in
 /-- **An isomorphism of thickened trajectories restricts**: an isomorphism `x ⟶ y` gives an
 isomorphism between their restrictions to `A`, with the same isomorphism of pre-trajectories. -/
-def restrictHom (f : x ⟶ y) : x.restrict hAB hx ⟶ y.restrict hAB hy where
-  toHom := Iso.toHom (x := x) (y := y) f
-  val_start α := Iso.val_start f ⟨α, hAB α.property⟩
-  val_stop α := Iso.val_stop f ⟨α, hAB α.property⟩
-  e_eq α := Iso.e_eq f ⟨α, hAB α.property⟩
-  domainIso_segmentIncl_marking_point_inr α :=
-    Iso.domainIso_segmentIncl_marking_point_inr f ⟨α, hAB α.property⟩
+def restrictHom (f : x ⟶ y) : x.restrict hAB hx ⟶ y.restrict hAB hy :=
+  ⟨⟨(f : x.Iso y).val.hom⟩, mem_isoSubgroupoid_arrows_iff.2
+    { val_start α := (Iso.keepsThickening f).val_start ⟨α, hAB α.property⟩
+      val_stop α := (Iso.keepsThickening f).val_stop ⟨α, hAB α.property⟩
+      e_eq α := (Iso.keepsThickening f).e_eq ⟨α, hAB α.property⟩
+      domainIso_segmentIncl_marking_point_inr α :=
+        (Iso.keepsThickening f).domainIso_segmentIncl_marking_point_inr ⟨α, hAB α.property⟩ }⟩
 
 /-- The restriction of an isomorphism has the same isomorphism of pre-trajectories. -/
 @[simp]
-theorem toHom_restrictHom (f : x ⟶ y) : Iso.toHom (restrictHom hAB hx hy f) = Iso.toHom f :=
+theorem val_hom_restrictHom (f : x ⟶ y) :
+    (restrictHom hAB hx hy f).val.hom = (f : x.Iso y).val.hom :=
   (rfl)
 
 @[simp]
 theorem restrictHom_id (x : ThickenedTrajectory σ p q h 𝔰 B)
     (hx : ∀ α : B, α.val ∉ A → x.e α = 0) :
     restrictHom hAB hx hx (𝟙 x) = 𝟙 (x.restrict hAB hx) :=
-  Iso.ext (by
-    rw [toHom_restrictHom, toHom_id, toHom_id]
+  InducedWideGroupoid.hom_ext (by
+    rw [val_hom_restrictHom, InducedWideGroupoid.val_hom_id, InducedWideGroupoid.val_hom_id]
     -- The identity of `x.toPreTrajectory` is that of `(x.restrict hAB hx).toPreTrajectory`
     -- (`restrict_toPreTrajectory`); the pre-trajectory occurs in the type of the identity, so
     -- `restrict_toPreTrajectory` cannot rewrite it.
@@ -193,8 +194,9 @@ theorem restrictHom_id (x : ThickenedTrajectory σ p q h 𝔰 B)
 @[simp]
 theorem restrictHom_comp (f : x ⟶ y) (f' : y ⟶ z) :
     restrictHom hAB hx hz (f ≫ f') = restrictHom hAB hx hy f ≫ restrictHom hAB hy hz f' :=
-  Iso.ext (by
-    rw [toHom_restrictHom, toHom_comp, toHom_comp, toHom_restrictHom, toHom_restrictHom]
+  InducedWideGroupoid.hom_ext (by
+    rw [val_hom_restrictHom, InducedWideGroupoid.val_hom_comp, InducedWideGroupoid.val_hom_comp,
+      val_hom_restrictHom, val_hom_restrictHom]
     -- The left composite is taken between the pre-trajectories of `x`, `y` and `z`, the right one
     -- between those of their restrictions; these are the same (`restrict_toPreTrajectory`), and
     -- occur in the types of the arrows, so `restrict_toPreTrajectory` cannot rewrite them.
@@ -203,9 +205,9 @@ theorem restrictHom_comp (f : x ⟶ y) (f' : y ⟶ z) :
 /-- An isomorphism of thickened trajectories is determined by its restriction. -/
 theorem restrictHom_injective :
     Function.Injective (restrictHom (x := x) (y := y) hAB hx hy) :=
-  fun f f' hff' ↦ Iso.ext <| by
-    rw [← toHom_restrictHom (hAB := hAB) (hx := hx) (hy := hy) f,
-      ← toHom_restrictHom (hAB := hAB) (hx := hx) (hy := hy) f', hff']
+  fun f f' hff' ↦ InducedWideGroupoid.hom_ext <| by
+    rw [← val_hom_restrictHom (hAB := hAB) (hx := hx) (hy := hy) f,
+      ← val_hom_restrictHom (hAB := hAB) (hx := hx) (hy := hy) f', hff']
 
 /-- Isomorphic thickened trajectories have isomorphic restrictions. -/
 theorem isIsomorphic_restrict (hxy : IsIsomorphic x y) :
