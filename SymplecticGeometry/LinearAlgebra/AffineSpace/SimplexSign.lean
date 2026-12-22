@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Convex.Side
 import Mathlib.LinearAlgebra.Matrix.Permutation
 import TauCeti.LinearAlgebra.AffineSpace.Matrix
 import TauCeti.LinearAlgebra.AffineSpace.Independent
+import SymplecticGeometry.Data.Finset.Sort
 import SymplecticGeometry.LinearAlgebra.AffineSpace.Basis
 import SymplecticGeometry.LinearAlgebra.AffineSpace.Independent
 import SymplecticGeometry.LinearAlgebra.AffineSpace.Matrix
@@ -48,6 +49,15 @@ some `q i` lies outside the affine span of `p`.
 * `SymplecticGeometry.simplexSign_cons_cons_of_sSameSide`: for simplices with facets `t`, `t'`
   spanning the same affine subspace `Q` and opposite vertices strictly on the same side of `Q`,
   the sign is that of `t` against `t'`.
+* `SymplecticGeometry.simplexSign_cons_removeNth_left`: moving the vertex `i` of a simplex to the
+  front multiplies the sign by `(-1) ^ i`.
+* `SymplecticGeometry.neg_one_pow_mul_simplexSign_eq_neg_of_sOppSide` and
+  `SymplecticGeometry.neg_one_pow_mul_simplexSign_orderEmbOfFin_eq_neg_of_sOppSide`: if two
+  simplices share a facet, which they leave by removing their vertices `i` and `i'`, and these
+  vertices lie strictly on opposite sides of it, then their signs against a third simplex,
+  weighted by `(-1) ^ i` and `(-1) ^ i'`, are opposite. So the facet's coefficients in the two
+  boundaries cancel when each simplex is oriented by its sign. The second form lists the vertices
+  of finsets of a linear order in increasing order.
 
 These are the facts behind the orientation induced on a subdivision in the proof of
 [Pardon2016], Lemma 8.7.4. The proof of the exchange across a facet uses Tau Ceti's
@@ -350,6 +360,82 @@ theorem simplexSign_cons_cons_of_sSameSide {t t' : Fin (n + 1) → P} {a a' : P}
   rw [← simplexSign_mul_simplexSign ha hat' ha' hspan₁ hspan₂,
     simplexSign_cons_cons_of_affineSpan_eq ha htt',
     (simplexSign_cons_cons_eq_one_iff hat' ha' hspan₂).2 hside', mul_one]
+
+/-- Moving the vertex `p i` of a simplex to the front, and keeping the others in their order,
+multiplies its sign against a simplex `q` with the same affine span by `(-1) ^ i`. -/
+theorem simplexSign_cons_removeNth_left {p q : Fin (n + 1) → P} (hp : AffineIndependent k p)
+    (hq : AffineIndependent k q) (hpq : affineSpan k (range p) = affineSpan k (range q))
+    (i : Fin (n + 1)) :
+    simplexSign k (Fin.cons (p i) (i.removeNth p)) q = (-1) ^ (i : ℕ) * simplexSign k p q := by
+  rw [Fin.cons_removeNth_eq_comp_cycleRange_symm, simplexSign_comp_perm_left hp hq hpq,
+    Equiv.Perm.sign_symm, Fin.sign_cycleRange]
+
+/-- **Cancellation across a common facet.** Let `p` and `p'` be simplices with the same affine
+span as a simplex `q`, such that removing the vertex `i` of `p` and the vertex `i'` of `p'` leaves
+the same facet, listed in the same order, and such that `p i` and `p' i'` lie strictly on opposite
+sides of the affine span of that facet. Then the signs of `p` and `p'` against `q`, weighted by
+`(-1) ^ i` and `(-1) ^ i'`, are opposite. -/
+theorem neg_one_pow_mul_simplexSign_eq_neg_of_sOppSide {p p' q : Fin (n + 2) → P}
+    {i i' : Fin (n + 2)} (hp : AffineIndependent k p) (hp' : AffineIndependent k p')
+    (hq : AffineIndependent k q) (hpq : affineSpan k (range p) = affineSpan k (range q))
+    (hp'q : affineSpan k (range p') = affineSpan k (range q))
+    (hface : i.removeNth p = i'.removeNth p')
+    (hside : (affineSpan k (range (i.removeNth p))).SOppSide (p i) (p' i')) :
+    (-1) ^ (i : ℕ) * simplexSign k p q = -((-1) ^ (i' : ℕ) * simplexSign k p' q) := by
+  have ha : AffineIndependent k (Fin.cons (p i) (i.removeNth p) : Fin (n + 2) → P) := by
+    rw [Fin.cons_removeNth_eq_comp_cycleRange_symm]
+    exact hp.comp_embedding i.cycleRange.symm.toEmbedding
+  have ha' : AffineIndependent k (Fin.cons (p' i') (i.removeNth p) : Fin (n + 2) → P) := by
+    rw [hface, Fin.cons_removeNth_eq_comp_cycleRange_symm]
+    exact hp'.comp_embedding i'.cycleRange.symm.toEmbedding
+  have hra : range (Fin.cons (p i) (i.removeNth p) : Fin (n + 2) → P) = range p := by
+    rw [Fin.cons_removeNth_eq_comp_cycleRange_symm]
+    exact i.cycleRange.symm.surjective.range_comp p
+  have hra' : range (Fin.cons (p' i') (i.removeNth p) : Fin (n + 2) → P) = range p' := by
+    rw [hface, Fin.cons_removeNth_eq_comp_cycleRange_symm]
+    exact i'.cycleRange.symm.surjective.range_comp p'
+  have hspan : affineSpan k (range (Fin.cons (p i) (i.removeNth p) : Fin (n + 2) → P)) =
+      affineSpan k (range (Fin.cons (p' i') (i.removeNth p) : Fin (n + 2) → P)) := by
+    rw [hra, hra', hpq, hp'q]
+  rw [← simplexSign_cons_removeNth_left hp hq hpq i,
+    ← simplexSign_cons_removeNth_left hp' hq hp'q i', ← hface,
+    ← simplexSign_mul_simplexSign ha ha' hq hspan (by rw [hra', hp'q]),
+    (simplexSign_cons_cons_eq_neg_one_iff ha ha' hspan).2 hside, neg_one_mul]
+
+/-- **Cancellation across a common facet**, for simplices listed in increasing order. Let `t` and
+`t'` be finsets of `n + 2` elements of a linear order `α`, whose elements name points `v x`, such
+that removing the `i`-th smallest element from `t` and the `i'`-th smallest element from `t'`
+leaves the same finset `τ`. If the increasing listings of `t` and `t'` give affinely independent
+families with the same affine span as a simplex `q`, and the two removed elements name points
+strictly on opposite sides of the affine span of the points of `τ`, then the signs of the two
+listings against `q`, weighted by `(-1) ^ i` and `(-1) ^ i'`, are opposite. -/
+theorem neg_one_pow_mul_simplexSign_orderEmbOfFin_eq_neg_of_sOppSide {α : Type*} [LinearOrder α]
+    {v : α → P} {t t' : Finset α} (ht : t.card = n + 2) (ht' : t'.card = n + 2)
+    {i i' : Fin (n + 2)} {q : Fin (n + 2) → P}
+    (hp : AffineIndependent k (v ∘ t.orderEmbOfFin ht))
+    (hp' : AffineIndependent k (v ∘ t'.orderEmbOfFin ht')) (hq : AffineIndependent k q)
+    (hpq : affineSpan k (range (v ∘ t.orderEmbOfFin ht)) = affineSpan k (range q))
+    (hp'q : affineSpan k (range (v ∘ t'.orderEmbOfFin ht')) = affineSpan k (range q))
+    (hface : t.erase (t.orderEmbOfFin ht i) = t'.erase (t'.orderEmbOfFin ht' i'))
+    (hside : (affineSpan k (v '' ↑(t.erase (t.orderEmbOfFin ht i)))).SOppSide
+      (v (t.orderEmbOfFin ht i)) (v (t'.orderEmbOfFin ht' i'))) :
+    (-1) ^ (i : ℕ) * simplexSign k (v ∘ t.orderEmbOfFin ht) q =
+      -((-1) ^ (i' : ℕ) * simplexSign k (v ∘ t'.orderEmbOfFin ht') q) := by
+  have hτ := Finset.card_erase_orderEmbOfFin ht i
+  have hτ' := Finset.card_erase_orderEmbOfFin ht' i'
+  -- the facet, listed in increasing order, is what remains of either listing
+  have hrem : i.removeNth (v ∘ t.orderEmbOfFin ht) =
+      v ∘ (t.erase (t.orderEmbOfFin ht i)).orderEmbOfFin hτ := by
+    ext l
+    simp [Fin.removeNth_apply, Finset.orderEmbOfFin_erase_orderEmbOfFin ht i hτ]
+  have hrem' : i'.removeNth (v ∘ t'.orderEmbOfFin ht') =
+      v ∘ (t.erase (t.orderEmbOfFin ht i)).orderEmbOfFin hτ := by
+    ext l
+    simp only [hface]
+    simp [Fin.removeNth_apply, Finset.orderEmbOfFin_erase_orderEmbOfFin ht' i' hτ']
+  refine neg_one_pow_mul_simplexSign_eq_neg_of_sOppSide hp hp' hq hpq hp'q
+    (hrem.trans hrem'.symm) ?_
+  rwa [hrem, range_comp, Finset.range_orderEmbOfFin]
 
 end Facet
 
