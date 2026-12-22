@@ -598,7 +598,7 @@ stable-map datum `α` pulls back `α.perturbation e` with it.
   identity on each component; `cylinders_segment` (the cylinder `j` of the
   segment is the cylinder `a + j` of `D`); `length_segment`; and
   `mem_range_segmentIncl_iff`.
-- `Floer.ThickenedTrajectory σ p q 𝔰 I` (`Basic.lean`), for a stratum
+- `Floer.ThickenedTrajectory σ p q h 𝔰 I` (`Basic.lean`), for a stratum
   `𝔰 : Stratum (Floer.trajectoryTriple σ p q h)` and a finite subset `I` of
   the index set $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$, which is
   `Stratum.atlasIndex Abar 𝔰` for `Abar t := Floer.ThickeningDatum ω t.n`
