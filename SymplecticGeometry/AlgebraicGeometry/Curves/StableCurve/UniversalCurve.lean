@@ -257,7 +257,7 @@ contracting, gives the tree back. -/
 @[simp]
 theorem reindex_some_markAt (v : C.V) (z : OnePoint ℂ) (hz : z ∉ C.marking.specialPoints v) :
     (C.markAt v z hz).reindex Function.Embedding.some = C := by
-  simp only [reindex, Marking.reindex_some_optionElim]
+  simp only [reindex_withMarking, Marking.reindex_some_optionElim]
 
 section AddMark
 
