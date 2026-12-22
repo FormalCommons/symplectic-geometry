@@ -113,8 +113,7 @@ theorem isLocalDiffeomorphAt_snd_symm_normalizationLift (w : c.Unfolding b)
   have hs : IsOpen s :=
     c.isOpen_compl_flagPointSet_inter_preimage_normalizationLift b σ.open_target
   have hf : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (fun z ↦ (σ.symm (L z)).2) s := fun z hz ↦
-    (contMDiffAt_snd.comp z ((σ.symm.contMDiffOn.contMDiffAt (σ.open_target.mem_nhds hz.2)).comp z
-      (w.contMDiffAt_normalizationLift hz.1))).contMDiffWithinAt
+    (w.contMDiffAt_snd_symm_normalizationLift hz.1 hz.2).contMDiffWithinAt
   exact TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv hf hs ⟨hz₀, hσz₀⟩
     BoundarylessManifold.isInteriorPoint (by simp)
     (injective_mfderiv_snd_symm_normalizationLift hσ hz₀ hσz₀) rfl
