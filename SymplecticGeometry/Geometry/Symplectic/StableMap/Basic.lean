@@ -235,11 +235,6 @@ attribute [instance] fintypeIndex decidableEqIndex fintypeFlag decidableEqFlag t
 
 variable {g n : ℕ} {β : secondHomology M}
 
-/-- The normalization of the curve of a smooth map from a prestable domain is nonempty, since it
-maps onto the glued curve, which is connected, hence nonempty. -/
-instance nonempty_sigma (x : SmoothNodalMap I M g n β) : Nonempty (Σ i, x.curve.X i) :=
-  (nonempty_quotient_iff _).mp (inferInstance : Nonempty (GluedCurve x.curve.data))
-
 /-- **The curve of a smooth map from a prestable domain is a prestable domain** of genus `g`: it
 has finitely many components and flag pairs, Hausdorff, compact and connected complex manifolds
 as components, a connected glued curve, and arithmetic genus `g`. -/
