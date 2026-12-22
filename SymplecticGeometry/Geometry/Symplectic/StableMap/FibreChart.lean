@@ -37,6 +37,11 @@ The complement of `E` in `E × ℂ` that a submersion comes with is isomorphic t
 `TauCeti.nonempty_continuousLinearEquiv_of_prod_continuousLinearEquiv`, so the fibre coordinate
 of the chart can be taken in `ℂ`.
 
+Along the slices `{b} × ℂ`, the differential of such a chart takes values in the vertical spaces
+(`NodalCurveFamily.mfderiv_mem_verticalSpace`); as a linear map from `ℂ` to the vertical space,
+it is `NodalCurveFamily.verticalDerivInChart`. The structures read in a chart below are pulled
+back along it.
+
 Read in such a chart, the fibre structures `NodalCurveFamily.verticalStructure` become a field
 of complex structures of the plane (`NodalCurveFamily.verticalStructureInChart`): at `(b, w)`,
 the endomorphism `j` of `ℂ` such that `dσ (0, j v)` is the vertical structure at `σ (b, w)`
@@ -51,8 +56,9 @@ smooth in the chart coordinate and `w`
 structures, which the family provides. Read in tangent coordinates, the differential
 `dσ_(b, w) ∘ inr` of `w ↦ σ (b, w)` is smooth in `(b, w)` by Mathlib's
 `ContMDiffAt.mfderiv`, applied to this family of maps on `ℂ` with `(b, w)` as parameter, so
-that only the tangent coordinates of `Y` enter; its composite with `J` is smooth by
-`ContMDiffAt.inTangentCoordinates_comp`, and the composite with the differential of
+that only the tangent coordinates of `Y` enter
+(`PartialDiffeomorph.contMDiffAt_inTangentCoordinates_mfderiv_slice`); its composite with `J`
+is smooth by `ContMDiffAt.inTangentCoordinates_comp`, and the composite with the differential of
 `snd ∘ σ⁻¹` is then a smooth map into `ℂ →L[ℝ] ℂ` by
 `SymplecticGeometry.contMDiffAt_mvfderiv_comp_of_inTangentCoordinates`. That slice vectors go
 to vertical ones, and vertical vectors come from slice vectors, are lemmas about partial
@@ -87,7 +93,7 @@ the vector too
 (`NodalCurveFamily.contMDiffOn_continuousLinearMapAt_comp_relativeFormInChart_linearMap`).
 Near each point the form is the restriction of a smooth section of `Hom(TY, TM)`, which Tau Ceti's
 `TauCeti.DomainDependentHomSection.contMDiffOn_inCoordinates` reads smoothly in coordinates, and
-the differential of `σ` along the slices is smooth in tangent coordinates by `ContMDiffAt.mfderiv`.
+the differential of `σ` along the slices is smooth in tangent coordinates, as above.
 The proof follows that of `CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback`, with the
 point of the curve moving. Such readings serve to write the structure `J̃` of the proof of
 [Pardon2016], Theorem 9.2.10, in fibre charts.
@@ -134,39 +140,52 @@ section InChart
 variable (F : NodalCurveFamily I B X Y)
   (σ : PartialDiffeomorph (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) (B × ℂ) Y ∞)
 
+/-- **The vertical differential of a chart.** For a map `σ` from `B × ℂ` to the smooth locus and
+a point `q`, the real linear map `v ↦ dσ (0, v)` from `ℂ` to the vertical space at `σ q`: the
+differential of `σ` along the slice `{q.1} × ℂ`. It is `0` when `dσ (0, v)` is not vertical for
+some `v`, which does not happen on the source of a partial diffeomorphism over the base
+(`NodalCurveFamily.verticalDerivInChart_apply`). -/
+noncomputable def verticalDerivInChart (q : B × ℂ) : ℂ →ₗ[ℝ] F.verticalSpace (σ q) :=
+  haveI := Classical.dec
+  if h : ∀ v : ℂ, mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q (0, v) ∈
+      F.verticalSpace (σ q) then
+    LinearMap.codRestrict _
+      ((mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q).toLinearMap ∘ₗ LinearMap.inr ℝ E ℂ) h
+  else 0
+
+theorem verticalDerivInChart_def (q : B × ℂ) :
+    F.verticalDerivInChart σ q =
+      haveI := Classical.dec
+      if h : ∀ v : ℂ, mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q (0, v) ∈
+          F.verticalSpace (σ q) then
+        LinearMap.codRestrict _
+          ((mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q).toLinearMap ∘ₗ
+            LinearMap.inr ℝ E ℂ) h
+      else 0 :=
+  (rfl)
+
 /-- **The fibre structures read in a chart.** For a map `σ` from `B × ℂ` to the smooth locus and
 a point `(b, w)`, the endomorphism of `ℂ` obtained by pulling `F.verticalStructure (σ (b, w))`
-back along `v ↦ dσ (0, v)` and reading the result in the `ℂ` factor through `dσ⁻¹`. It is
-meaningful when `σ` is a partial diffeomorphism over the base and `(b, w)` is in its source
+back along the vertical differential `v ↦ dσ (0, v)` (`NodalCurveFamily.verticalDerivInChart`)
+and reading the result in the `ℂ` factor through `dσ⁻¹`. It is meaningful when `σ` is a partial
+diffeomorphism over the base and `(b, w)` is in its source
 (`NodalCurveFamily.mfderiv_verticalStructureInChart`); it is `0` when `dσ (0, v)` is not
 vertical for some `v`. -/
 noncomputable def verticalStructureInChart (b : B) (w : ℂ) : ℂ →L[ℝ] ℂ :=
-  haveI := Classical.dec
-  if h : ∀ v : ℂ, mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w) (0, v) ∈
-      F.verticalSpace (σ (b, w)) then
-    LinearMap.toContinuousLinearMap
-      ((ContinuousLinearMap.snd ℝ E ℂ ∘L
-          mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w))).toLinearMap ∘ₗ
-        (F.verticalSpace (σ (b, w))).subtype ∘ₗ (F.verticalStructure (σ (b, w))).toLinearMap ∘ₗ
-        LinearMap.codRestrict _
-          ((mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w)).toLinearMap ∘ₗ
-            LinearMap.inr ℝ E ℂ) h)
-  else 0
+  LinearMap.toContinuousLinearMap
+    ((ContinuousLinearMap.snd ℝ E ℂ ∘L
+        mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w))).toLinearMap ∘ₗ
+      (F.verticalSpace (σ (b, w))).subtype ∘ₗ (F.verticalStructure (σ (b, w))).toLinearMap ∘ₗ
+      F.verticalDerivInChart σ (b, w))
 
 theorem verticalStructureInChart_def (b : B) (w : ℂ) :
     F.verticalStructureInChart σ b w =
-      haveI := Classical.dec
-      if h : ∀ v : ℂ, mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w) (0, v) ∈
-          F.verticalSpace (σ (b, w)) then
-        LinearMap.toContinuousLinearMap
-          ((ContinuousLinearMap.snd ℝ E ℂ ∘L
-              mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w))).toLinearMap ∘ₗ
-            (F.verticalSpace (σ (b, w))).subtype ∘ₗ
-              (F.verticalStructure (σ (b, w))).toLinearMap ∘ₗ
-            LinearMap.codRestrict _
-              ((mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w)).toLinearMap ∘ₗ
-                LinearMap.inr ℝ E ℂ) h)
-      else 0 :=
+      LinearMap.toContinuousLinearMap
+        ((ContinuousLinearMap.snd ℝ E ℂ ∘L
+            mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w))).toLinearMap ∘ₗ
+          (F.verticalSpace (σ (b, w))).subtype ∘ₗ
+            (F.verticalStructure (σ (b, w))).toLinearMap ∘ₗ
+          F.verticalDerivInChart σ (b, w)) :=
   (rfl)
 
 variable {F σ}
@@ -180,6 +199,27 @@ theorem mfderiv_mem_verticalSpace (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ
   exact σ.mfderiv_mfderiv_apply_eq_fst hσ (by simp) hq
     (F.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp)) (0, v)
 
+/-- At a point `q` of the source of a partial diffeomorphism `σ` over the base, the vertical
+differential of `σ` sends `v` to the vertical vector `dσ (0, v)`. -/
+theorem verticalDerivInChart_apply (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1)
+    {q : B × ℂ} (hq : q ∈ σ.source) (v : ℂ) :
+    F.verticalDerivInChart σ q v = ⟨_, mfderiv_mem_verticalSpace hσ hq v⟩ := by
+  rw [verticalDerivInChart_def, dite_eq_left fun v ↦ mfderiv_mem_verticalSpace hσ hq v]
+  -- What is left unfolds the composite of linear maps applied to `v`.
+  rfl
+
+/-- **The differential of a chart along the slices is smooth.** For a partial diffeomorphism
+`σ` from `B × ℂ` and a point `q₀` of its source, the differential at `q.2` of the slice
+`w ↦ σ (q.1, w)`, read in the tangent coordinates at `σ q₀`, is smooth in `q` at `q₀`. -/
+theorem _root_.PartialDiffeomorph.contMDiffAt_inTangentCoordinates_mfderiv_slice
+    [IsManifold I ∞ B] {q₀ : B × ℂ} (hq₀ : q₀ ∈ σ.source) :
+    ContMDiffAt (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ →L[ℝ] E × ℂ) ∞
+      (inTangentCoordinates 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) Prod.snd σ
+        (fun q ↦ mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) (fun w ↦ σ (q.1, w)) q.2) q₀) q₀ :=
+  ContMDiffAt.mfderiv (fun (q : B × ℂ) (w : ℂ) ↦ σ (q.1, w)) Prod.snd
+    ((σ.contMDiffAt hq₀).comp (q₀, q₀.2) (contMDiffAt_fst.fst.prodMk contMDiffAt_snd))
+    contMDiffAt_snd (m := ∞) (n := ∞) (by simp)
+
 /-- At a point of the source of a partial diffeomorphism `σ` over the base, the fibre structure
 read in `σ` is the vertical structure at `σ (b, w)`, applied to `dσ (0, v)` and read back
 through `dσ⁻¹` in the `ℂ` factor. -/
@@ -188,7 +228,8 @@ theorem verticalStructureInChart_apply (hσ : ∀ q ∈ σ.source, F.proj (F.inc
     F.verticalStructureInChart σ b w v =
       (mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w))
         (F.verticalStructure (σ (b, w)) ⟨_, mfderiv_mem_verticalSpace hσ hq v⟩)).2 := by
-  rw [verticalStructureInChart_def, dite_eq_left fun v ↦ mfderiv_mem_verticalSpace hσ hq v]
+  simp only [verticalStructureInChart_def, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_comp,
+    Function.comp_apply, verticalDerivInChart_apply hσ hq]
   -- What is left unfolds the composite of linear maps applied to `v`.
   rfl
 
@@ -250,9 +291,7 @@ theorem contMDiffAt_verticalStructureInChart [IsManifold I ∞ B]
   have hσ₀ : ContMDiffAt (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) ∞ σ q₀ := σ.contMDiffAt hq₀
   -- The differential of `σ` along the slices `{q.1} × ℂ`, then `J` along it, read in tangent
   -- coordinates. Its source is the model space `ℂ`, so only the coordinates of `Y` enter.
-  have hA := ContMDiffAt.mfderiv (fun (q : B × ℂ) (w : ℂ) ↦ σ (q.1, w)) Prod.snd
-    (hσ₀.comp (q₀, q₀.2) (contMDiffAt_fst.fst.prodMk contMDiffAt_snd)) contMDiffAt_snd
-    (m := ∞) (n := ∞) (by simp)
+  have hA := σ.contMDiffAt_inTangentCoordinates_mfderiv_slice hq₀
   -- Stated through `inTangentCoordinates`, the form that `inTangentCoordinates_comp` expects;
   -- elaborating `contMDiffAt_hom_bundle` against this type directly does not finish.
   have hK0 := ((contMDiffAt_hom_bundle _).1 ((hJ.contMDiffAt hU).comp q₀ hσ₀)).2
@@ -271,14 +310,9 @@ theorem contMDiffAt_verticalStructureInChart [IsManifold I ∞ B]
   rw [verticalStructureInChart_eq hσ h1 (J (σ (b, w))) (hJV _ h2)]
   have hy : σ (b, w) ∈ σ.target := σ.map_source h1
   have e1 : mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) (fun w ↦ σ (b, w)) w =
-      mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w) ∘L ContinuousLinearMap.inr ℝ E ℂ := by
-    have hg : ContMDiff 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) ∞ fun w : ℂ ↦ (b, w) :=
-      contMDiff_const.prodMk contMDiff_id
-    refine (mfderiv_comp w (σ.mdifferentiableAt (by simp) h1)
-      (hg.mdifferentiableAt (by simp))).trans ?_
-    rw [mfderiv_prod_right]
-    -- The tangent spaces of `B` and `ℂ` are `E` and `ℂ` by definition.
-    rfl
+      mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w) ∘L ContinuousLinearMap.inr ℝ E ℂ :=
+    ContinuousLinearMap.ext fun v ↦
+      ((σ.mdifferentiableAt (by simp) h1).mfderiv_apply_zero_mk v).symm
   have e2 : mvfderiv (I.prod 𝓘(ℝ, ℂ)) (Prod.snd ∘ σ.symm) (σ (b, w)) =
       ContinuousLinearMap.snd ℝ E ℂ ∘L
         mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w)) := by
@@ -460,27 +494,15 @@ diffeomorphism over the base and `q` is in its source
 some `v`. -/
 noncomputable def relativeFormInChart (q : B × ℂ) (y : M) :
     F.RelativeForms I' M →ₗ[ℝ] ℂ →ₗ[ℝ] TangentSpace I' y :=
-  haveI := Classical.dec
-  if h : ∀ v : ℂ, mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q (0, v) ∈
-      F.verticalSpace (σ q) then
-    { toFun := fun η ↦ η (σ q, y) ∘ₗ LinearMap.codRestrict _
-          ((mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q).toLinearMap ∘ₗ
-            LinearMap.inr ℝ E ℂ) h
-      map_add' := fun _ _ ↦ LinearMap.add_comp _ _ _
-      map_smul' := fun _ _ ↦ LinearMap.smul_comp _ _ _ }
-  else 0
+  { toFun := fun η ↦ η (σ q, y) ∘ₗ F.verticalDerivInChart σ q
+    map_add' := fun _ _ ↦ LinearMap.add_comp _ _ _
+    map_smul' := fun _ _ ↦ LinearMap.smul_comp _ _ _ }
 
 theorem relativeFormInChart_def (q : B × ℂ) (y : M) :
     F.relativeFormInChart I' M σ q y =
-      haveI := Classical.dec
-      if h : ∀ v : ℂ, mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q (0, v) ∈
-          F.verticalSpace (σ q) then
-        { toFun := fun η ↦ η (σ q, y) ∘ₗ LinearMap.codRestrict _
-              ((mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q).toLinearMap ∘ₗ
-                LinearMap.inr ℝ E ℂ) h
-          map_add' := fun _ _ ↦ LinearMap.add_comp _ _ _
-          map_smul' := fun _ _ ↦ LinearMap.smul_comp _ _ _ }
-      else 0 :=
+      { toFun := fun η ↦ η (σ q, y) ∘ₗ F.verticalDerivInChart σ q
+        map_add' := fun _ _ ↦ LinearMap.add_comp _ _ _
+        map_smul' := fun _ _ ↦ LinearMap.smul_comp _ _ _ } :=
   (rfl)
 
 variable {I' M F σ}
@@ -490,9 +512,8 @@ read in `σ` sends `v` to the value of the form at `(σ q, y)` on the vertical v
 theorem relativeFormInChart_apply (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1)
     {q : B × ℂ} (hq : q ∈ σ.source) (y : M) (η : F.RelativeForms I' M) (v : ℂ) :
     F.relativeFormInChart I' M σ q y η v = η (σ q, y) ⟨_, mfderiv_mem_verticalSpace hσ hq v⟩ := by
-  rw [relativeFormInChart_def, dite_eq_left fun v ↦ mfderiv_mem_verticalSpace hσ hq v]
-  -- What is left unfolds the composite of linear maps applied to `v`.
-  rfl
+  simp only [relativeFormInChart_def, LinearMap.coe_mk, AddHom.coe_mk, LinearMap.coe_comp,
+    Function.comp_apply, verticalDerivInChart_apply hσ hq]
 
 /-- **A smooth relative form read in a chart is jointly smooth.** Along a partial diffeomorphism
 `σ` over the base, a smooth relative form read in `σ` at `(q, y)` and followed by the
@@ -512,11 +533,7 @@ theorem contMDiffOn_continuousLinearMapAt_comp_relativeFormInChart [IsManifold I
       (fun p : (B × ℂ) × M ↦ σ p.1) (q₁, y₁) :=
     (σ.contMDiffAt hq₁).comp _ contMDiffAt_fst
   -- The differential of `σ` along the slices, in the tangent coordinates at `σ q₁`.
-  have hf : ContMDiffAt ((I.prod 𝓘(ℝ, ℂ)).prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) ∞
-      (Function.uncurry fun (q : B × ℂ) (w : ℂ) ↦ σ (q.1, w)) (q₁, q₁.2) :=
-    (σ.contMDiffAt hq₁).comp (q₁, q₁.2) (contMDiffAt_fst.fst.prodMk contMDiffAt_snd)
-  have hD := ContMDiffAt.mfderiv (fun (q : B × ℂ) (w : ℂ) ↦ σ (q.1, w)) Prod.snd hf
-    contMDiffAt_snd (m := ∞) (n := ∞) (by simp)
+  have hD := σ.contMDiffAt_inTangentCoordinates_mfderiv_slice hq₁
   -- `A` in the trivializations at `σ q₁` and at `y₀`.
   have hAc := (A.contMDiffOn_inCoordinates (σ q₁) y₀).contMDiffAt
     (prod_mem_nhds (chart_source_mem_nhds _ _) ((chartAt H' y₀).open_source.mem_nhds hy₁))
