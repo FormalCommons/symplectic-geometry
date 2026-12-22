@@ -82,6 +82,9 @@ The construction has two steps.
   `Submodule.prodEquivOfIsTopCompl`; its inverse sends the sum `B.addL x` to the images of `x.1`
   and `x.2` in the range and the kernel of `P`
   (`NegGradientBoxChart.rangeProdKerEquiv_symm_addL`).
+* `SymplecticGeometry.NegGradientBoxChart.forall_prodMk_mem_map_symm_iff_forall_addL_mem`: a
+  graph `B.unstable → B.stable`, read through `B.addL`, and the graph `ker P → range P` that it
+  induces, read in `range P × ker P`, lie in the same subspaces of `E`.
 * `SymplecticGeometry.NegGradientBoxChart.readStable`: the stable coordinate of a point of `M`,
   `P (B.q x)` read back in `B.stable`; it recovers the stable part of a point read by the chart
   (`NegGradientBoxChart.readStable_read`), vanishes at the critical point
@@ -692,6 +695,32 @@ unstable vector at the critical point to their images in the range and the kerne
 theorem rangeProdKerEquiv_symm_addL (x : B.stable × B.unstable) :
     B.rangeProdKerEquiv.symm (B.addL x) = (B.stableEquivRange x.1, B.unstableEquivKer x.2) := by
   rw [ContinuousLinearEquiv.symm_apply_eq, rangeProdKerEquiv_stableEquivRange_unstableEquivKer]
+
+/-- The point `B.addL (τ u, u)` of the graph of `τ : B.unstable →L[ℝ] B.stable` is the sum in the
+model space of `w = B.unstableEquivKer u`, in the kernel of `P`, and of the value at `w` of the map
+`ker P →L[ℝ] range P` that `τ` induces through `B.unstableEquivKer` and `B.stableEquivRange`. -/
+theorem addL_apply_prodMk_self (τ : B.unstable →L[ℝ] B.stable) (u : B.unstable) :
+    B.addL (τ u, u) =
+      (B.unstableEquivKer.arrowCongr B.stableEquivRange τ (B.unstableEquivKer u) : E) +
+        B.unstableEquivKer u := by
+  rw [addL_apply_eq_add, ContinuousLinearEquiv.arrowCongr_apply,
+    ContinuousLinearEquiv.symm_apply_apply]
+
+/-- **Graphs in the two splittings of the model space of a box chart.** Let
+`τ : B.unstable →L[ℝ] B.stable`, and let `σ : ker P →L[ℝ] range P` be the map that it induces
+through `B.unstableEquivKer` and `B.stableEquivRange`. A subspace `W` of `E`, read in
+`range P × ker P` by the inverse of `Submodule.prodEquivOfIsCompl`, contains every pair `(σ w, w)`
+exactly when `W` contains every point `B.addL (τ u, u)`. -/
+theorem forall_prodMk_mem_map_symm_iff_forall_addL_mem (τ : B.unstable →L[ℝ] B.stable)
+    (W : Submodule ℝ E) :
+    (∀ w, (B.unstableEquivKer.arrowCongr B.stableEquivRange τ w, w) ∈
+      W.map ((Submodule.prodEquivOfIsCompl _ _
+        (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P)).symm :
+          E →ₗ[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E) × LinearMap.ker (B.P : E →ₗ[ℝ] E))) ↔
+      ∀ u, B.addL (τ u, u) ∈ W := by
+  simp only [Submodule.mem_map_equiv, LinearEquiv.symm_symm, Submodule.coe_prodEquivOfIsCompl',
+    addL_apply_prodMk_self]
+  exact ⟨fun h u ↦ h _, fun h w ↦ by simpa using h (B.unstableEquivKer.symm w)⟩
 
 /-- **The stable coordinate inverts the reading of a box chart**: the point `B.read y` has stable
 coordinate `y.1`, for every `y` whose sum `B.addL y` lies in the target of the chart `B.q`. -/
