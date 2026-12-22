@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import Mathlib.Data.Finset.Pairwise
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
-import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
 import TauCeti.Geometry.Symplectic.Manifold.Darboux
@@ -78,8 +78,7 @@ theorem IsSymplectic.exists_compatible_metric_eq_inner_darbouxChart_of_isInterio
     ∃ (J : SmoothAlmostComplexStructure I M) (hJ : σ.Compatible J), ∀ x ∈ S,
       ∃ (χ : PartialDiffeomorph I 𝓘(ℝ, W) M W ∞) (form₀ : SymplecticForm W),
         x ∈ χ.source ∧ χ x = 0 ∧
-        (∀ y ∈ χ.source, ∀ u v : TangentSpace I y,
-          σ.eval₂ y u v = form₀ (mvfderiv I χ y u) (mvfderiv I χ y v)) ∧
+        σ.IsConstPullbackOn form₀ χ χ.source ∧
         ∀ y ∈ χ.source, ∀ u v : TangentSpace I y,
           letI := hJ.riemannianBundle
           ⟪u, v⟫ = ⟪mvfderiv I χ y u, mvfderiv I χ y v⟫ := by
@@ -93,9 +92,8 @@ theorem IsSymplectic.exists_compatible_metric_eq_inner_darbouxChart_of_isInterio
   let ψ : S → PartialDiffeomorph I 𝓘(ℝ, W) M W ∞ := fun x ↦ (χ₁ x).restrOpen (U x) (hU x).2
   have hψs (x : S) : (ψ x).source = (χ₁ x).source ∩ U x := (χ₁ x).restrOpen_source _
   have hψc (x : S) : ⇑(ψ x) = χ₁ x := (χ₁ x).coe_restrOpen _
-  have hψ (x : S) : ∀ y ∈ (ψ x).source, ∀ u v : TangentSpace I y,
-      σ.eval₂ y u v = form₀ x (mvfderiv I (ψ x) y u) (mvfderiv I (ψ x) y v) :=
-    (restrOpen_darbouxChart (hU x).2 ⟨fun y hy ↦ hχ₁ x y hy.1⟩).eval₂_eq
+  have hψ (x : S) : σ.IsConstPullbackOn (form₀ x) (ψ x) (ψ x).source :=
+    restrOpen_darbouxChart (hU x).2 ⟨fun y hy ↦ hχ₁ x y hy.1⟩
   have hxψ (x : S) : (x : M) ∈ (ψ x).source := by rw [hψs]; exact ⟨hx₁ x, (hU x).1⟩
   have h0ψ (x : S) : ψ x x = 0 := by rw [hψc]; exact h0₁ x
   -- A closed ball around `0` inside the target of each restricted chart.
@@ -120,13 +118,13 @@ theorem IsSymplectic.exists_compatible_metric_eq_inner_darbouxChart_of_isInterio
     ((ψ x).contMDiffOn.continuousOn.isOpen_inter_preimage (ψ x).open_source
       Metric.isOpen_ball).mem_nhds
       ⟨hxψ x, by simp [show ψ x x₀ = 0 from h0ψ x, hr0 x]⟩
-  obtain ⟨χ, hxχ, hχs, hχc, hχ⟩ := exists_darbouxChart_source_subset ⟨hψ x⟩ (hxψ x) hs
-  refine ⟨χ, form₀ x, hxχ, by rw [hχc]; exact h0ψ x, hχ.eval₂_eq, fun y hy u v ↦ ?_⟩
+  obtain ⟨χ, hxχ, hχs, hχc, hχ⟩ := exists_darbouxChart_source_subset (hψ x) (hxψ x) hs
+  refine ⟨χ, form₀ x, hxχ, by rw [hχc]; exact h0ψ x, hχ, fun y hy u v ↦ ?_⟩
   obtain ⟨hyψ, hyr⟩ := hχs hy
   have hJv : mvfderiv I (ψ x) y (J y v) = J₀ x (mvfderiv I (ψ x) y v) := by
     rw [← J.chartPushforward_apply_mvfderiv (ψ x) hyψ v]
     exact hJK x (Finset.mem_univ x) _ (Metric.ball_subset_closedBall hyr) _
-  rw [hχc, hJ.inner_eq_eval₂ y u v, hψ x y hyψ, hJv]
+  rw [hχc, hJ.inner_eq_eval₂ y u v, (hψ x).eval₂_eq y hyψ, hJv]
   exact hJ₀ x _ _
 
 /-- **A compatible almost complex structure that is Euclidean in Darboux charts at finitely many
@@ -143,8 +141,7 @@ theorem IsSymplectic.exists_compatible_metric_eq_inner_darbouxChart [T2Space M]
     ∃ (J : SmoothAlmostComplexStructure I M) (hJ : σ.Compatible J), ∀ x ∈ S,
       ∃ (χ : PartialDiffeomorph I 𝓘(ℝ, W) M W ∞) (form₀ : SymplecticForm W),
         x ∈ χ.source ∧ χ x = 0 ∧
-        (∀ y ∈ χ.source, ∀ u v : TangentSpace I y,
-          σ.eval₂ y u v = form₀ (mvfderiv I χ y u) (mvfderiv I χ y v)) ∧
+        σ.IsConstPullbackOn form₀ χ χ.source ∧
         ∀ y ∈ χ.source, ∀ u v : TangentSpace I y,
           letI := hJ.riemannianBundle
           ⟪u, v⟫ = ⟪mvfderiv I χ y u, mvfderiv I χ y v⟫ :=
