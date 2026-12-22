@@ -67,6 +67,12 @@ the maps in the charts after `ε k`, which for large `k` sends the disc into one
 `T`; so their derivatives converge uniformly on the disc by the chain rule for moving inner maps,
 `TendstoUniformlyOn.fderiv_comp_of_tendstoUniformlyOn`.
 
+When `M` and the charts are pseudo-metrizable, the thickened space is first countable
+(`SymplecticGeometry.StableMap.firstCountableTopology_thickened`), so this convergence along
+every sequence, with Mathlib's `TendstoUniformlyOn.tendsto_comp`, makes
+`(c, w) ↦ fderiv ℝ (thickened.graphCoordInCharts A α (σ α) R y₀ c) w` continuous at `(c₀, w₀)`:
+`thickened.continuousAt_fderiv_graphCoordInCharts`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -410,6 +416,44 @@ theorem thickened.exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts
     exact tendstoUniformlyOn_map_iff.2 (hC0.mono Metric.ball_subset_closedBall)
   · rw [← map_add_atTop_eq_nat N]
     exact tendstoUniformlyOn_map_iff.2 (hC1.mono Metric.ball_subset_closedBall)
+
+/-- **The derivatives of the graph coordinates in charts are jointly continuous.** Under the
+hypotheses of `thickened.exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts`, without the
+sequence, and when `M` and the total spaces of the charts of the data are pseudo-metrizable, the
+map `(c, w) ↦ fderiv ℝ (thickened.graphCoordInCharts A α (σ α) R y₀ c) w` is continuous at
+`(c₀, w₀)`. -/
+theorem thickened.continuousAt_fderiv_graphCoordInCharts
+    [FiniteDimensional ℝ F] [I.Boundaryless] [TopologicalSpace.PseudoMetrizableSpace M]
+    [∀ γ : A, TopologicalSpace.PseudoMetrizableSpace γ.val.chart.X]
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hA : ∀ γ : A, γ.val.chart.HasUnfoldings) {α : A}
+    {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
+    (hσ : ∀ γ : A, ∀ q ∈ (σ γ).source,
+      γ.val.chart.family.proj (γ.val.chart.family.incl (σ γ q)) = q.1)
+    {R : (γ : A) → γ.val.chart.X → ℂ}
+    (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
+    {b₀ : (γ : A) → γ.val.chart.B} {y₀ : M} {c₀ : thickened Jfam g n β A} {w₀ : ℂ}
+    (hw : (thickened.chartBase A α c₀, w₀) ∈ (σ α).source)
+    (hγ : ∀ γ, γ ≠ α → (thickened.graphCoord A α (σ α) c₀ w₀).2 γ ∈
+      γ.val.chart.family.incl '' (σ γ).target)
+    (hb : ∀ γ, thickened.chartBase A γ c₀ ∈
+      (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source)
+    (hu : (thickened.graphCoord A α (σ α) c₀ w₀).1 ∈ (extChartAt I y₀).source) :
+    ContinuousAt (fun q : thickened Jfam g n β A × ℂ ↦
+      fderiv ℝ (thickened.graphCoordInCharts A α (σ α) R y₀ q.1) q.2) (c₀, w₀) := by
+  -- The thickened space is first countable, so it is enough to check sequences.
+  have := firstCountableTopology_thickened (Jfam := Jfam) (g := g) (n := n) (β := β)
+    (Finset.ne_empty_of_mem α.property)
+  rw [ContinuousAt, tendsto_nhds_iff_seq_tendsto]
+  intro x hx
+  obtain ⟨U, hU, hwU, hC1, -, hD⟩ :=
+    thickened.exists_isOpen_tendstoUniformlyOn_fderiv_graphCoordInCharts hJ hA hσ hR hw hγ hb hu
+      ((continuous_fst.tendsto _).comp hx)
+  have hx₂ : Tendsto (fun k ↦ (x k).2) atTop (𝓝[U] w₀) := by
+    have h := (continuous_snd.tendsto _).comp hx
+    exact tendsto_nhdsWithin_iff.2 ⟨h, h.eventually_mem (hU.mem_nhds hwU)⟩
+  exact hD.tendsto_comp ((hC1.continuousOn_fderiv_of_isOpen hU le_rfl).continuousWithinAt hwU) hx₂
 
 end StableMap
 
