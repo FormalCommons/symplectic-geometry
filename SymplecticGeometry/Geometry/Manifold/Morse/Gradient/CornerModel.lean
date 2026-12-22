@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ExitGraph
 public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.Nonlinear
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelCrossing
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Dynamics.Flow.Stable
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.ContinuousOn
 
