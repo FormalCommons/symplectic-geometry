@@ -234,9 +234,9 @@ theorem eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap
     (fun α _ ↦ (σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (k := 0)
       (hφ.of_le (by simp)) α).continuousOn)
     he.continuousOn he_inj.injOn univ_mem
-    (fun k ↦ (((x (χ (ψ (ψ' k)))).contMDiff_cylinderMap_comp_add (i (χ (ψ (ψ' k))))
+    (.of_forall fun k ↦ (((x (χ (ψ (ψ' k)))).contMDiff_cylinderMap_comp_add (i (χ (ψ (ψ' k))))
       (c (χ (ψ (ψ' k))))).mdifferentiable (by simp)).mdifferentiableOn)
-    (fun _ ↦ mapsTo_univ _ _) (mapsTo_univ _ _)
+    (.of_forall fun _ ↦ mapsTo_univ _ _) (mapsTo_univ _ _)
   simpa only [comp_apply, hKt, zero_add, one_smul, one_mul, mul_zero] using this
 
 /-- **Bubble trees with small neck energy, and the neck at their roots, for shifted cylinders.**

@@ -54,8 +54,14 @@ In the namespace `TauCeti.SmoothTwoForm`:
   energy densities of the rescaled maps converge off `Z` as the third bound asks;
   `IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop_of_tendsto` is the third bound for such
   a level;
+* `IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`: below a level whose root has
+  eventually positive converging scales and whose point at the root tends to `c₀`, the composed
+  scales tend to `0⁺`, the composed centres tend to `c₀`, and the root of every child has the
+  same properties;
 * `IsSmallNeck`: the three neck bounds above, with threshold `δ` for the annulus, between a level
   and every child level at one of its bubbling points;
+  `IsBubbleLevel.isSmallNeck_of_tendstoLocallyUniformlyOn` proves them from the hypotheses of the
+  three bounds;
 * `IsBubbleTreeNeck`: a bubble tree (`TauCeti.SmoothTwoForm.IsBubbleTree`) with these bounds at
   every level and every bubbling point, the instance of `TauCeti.SmoothTwoForm.IsBubbleTreeWith`
   for `IsSmallNeck`; `IsBubbleTreeWith.isBubbleTree` forgets the bounds;
@@ -322,8 +328,8 @@ scales `κₙ = εₙ ε'ₙ` tend to `0`. Suppose that:
   set `K ⊆ M`, are continuous on `W × (extChartAt I x).target`, where `W` is a neighbourhood of
   `(p₀, c₀)`;
 * `e` is continuous and injective on `K`;
-* every `uₙ` is differentiable and takes values in `K` on a neighbourhood `U` of `c₀`, and `v`
-  takes values in `K` off `Z`.
+* for all large `n`, `uₙ` is differentiable and takes values in `K` on a neighbourhood `U` of
+  `c₀`, and `v` takes values in `K` off `Z`.
 
 Then off `Z`, the energy densities of the rescaled maps `w ↦ uₙ(cₙ + κₙ w)`, for the rescaled data
 `κₙ K_{pₙ}(cₙ + κₙ w)`, converge locally uniformly to the area density of `v`. The rescaled
@@ -342,8 +348,8 @@ theorem IsBubbleLevel.tendstoLocallyUniformlyOn_floerEnergyDensity_of_tendsto [I
     (hXt : ∀ x ∈ K, ContinuousOn (ω.hamiltonianVectorFieldInChartAt x (uncurry Kt))
       (W ×ˢ (extChartAt I x).target))
     (he : ContinuousOn e K) (he_inj : InjOn e K) {U : Set (ℝ × ℝ)} (hU : U ∈ 𝓝 c₀)
-    (hu : ∀ n, MDifferentiableOn 𝓘(ℝ, ℝ × ℝ) I (u n) U) (huK : ∀ n, MapsTo (u n) U K)
-    (hvK : MapsTo v (↑Z)ᶜ K) :
+    (hu : ∀ᶠ n in atTop, MDifferentiableOn 𝓘(ℝ, ℝ × ℝ) I (u n) U)
+    (huK : ∀ᶠ n in atTop, MapsTo (u n) U K) (hvK : MapsTo v (↑Z)ᶜ K) :
     TendstoLocallyUniformlyOn
       (fun n ↦ ω.floerEnergyDensity
         (fun w x ↦ (ε n * ε' n) * Ks (p n) (s n + ε n • s' n + (ε n * ε' n) • w) x)
@@ -379,21 +385,21 @@ theorem IsBubbleLevel.tendstoLocallyUniformlyOn_floerEnergyDensity_of_tendsto [I
       s n + ε n • s' n + (ε n * ε' n) • w ∈ U :=
     ((isCompact_closedBall 0 _).eventually_forall_add_smul_mem_of_tendsto hc hκ hU).mono
       fun _ h w hw ↦ h w (ball_subset_closedBall hw)
-  obtain ⟨N, hN⟩ := eventually_atTop.1 hev
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (hev.and (hu.and huK))
   rw [← map_add_atTop_eq_nat N, TauCeti.tendstoLocallyUniformlyOn_map_iff]
   have hNt := tendsto_add_atTop_nat N
   have hmaps : ∀ n, MapsTo (fun w ↦ s (n + N) + ε (n + N) • s' (n + N) +
       (ε (n + N) * ε' (n + N)) • w) (ball (0 : ℝ × ℝ) R ∩ (↑Z)ᶜ) U := fun n _ hw ↦
-    hN (n + N) (Nat.le_add_left N n) _ hw.1
+    (hN (n + N) (Nat.le_add_left N n)).1 _ hw.1
   have hdens := tendstoLocallyUniformlyOn_floerEnergyDensity_of_mapsTo_parametric hK
     (fun x hx ↦ hX x hx (hXs x hx)) (fun x hx ↦ hX x hx (hXt x hx)) he he_inj (hS R) (hq.comp hNt)
     (fun z _ ↦ hW' z)
     (u := fun n w ↦ u (n + N) (s (n + N) + ε (n + N) • s' (n + N) + (ε (n + N) * ε' (n + N)) • w))
-    (fun n ↦ (hu (n + N)).comp
+    (fun n ↦ (hN (n + N) (Nat.le_add_left N n)).2.1.comp
       ((by fun_prop : Differentiable ℝ fun w : ℝ × ℝ ↦
         s (n + N) + ε (n + N) • s' (n + N) + (ε (n + N) * ε' (n + N)) • w).mdifferentiable
         |>.mdifferentiableOn) (hmaps n))
-    (fun n ↦ (huK (n + N)).comp (hmaps n)) h.contMDiff.contMDiffOn
+    (fun n ↦ (hN (n + N) (Nat.le_add_left N n)).2.2.comp (hmaps n)) h.contMDiff.contMDiffOn
     (hvK.mono_left inter_subset_right)
     ((h.tendstoLocallyUniformlyOn.comp_tendsto hNt).mono inter_subset_right)
     fun α _ ↦ ((h.tendstoLocallyUniformlyOn_fderiv α).comp_tendsto hNt).mono
@@ -422,8 +428,8 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop_of_tendsto [I.Boun
     (hXt : ∀ x ∈ K, ContinuousOn (ω.hamiltonianVectorFieldInChartAt x (uncurry Kt))
       (W ×ˢ (extChartAt I x).target))
     (he : ContinuousOn e K) (he_inj : InjOn e K) {U : Set (ℝ × ℝ)} (hU : U ∈ 𝓝 c₀)
-    (hu : ∀ n, MDifferentiableOn 𝓘(ℝ, ℝ × ℝ) I (u n) U) (huK : ∀ n, MapsTo (u n) U K)
-    (hvK : MapsTo v (↑Z)ᶜ K) :
+    (hu : ∀ᶠ n in atTop, MDifferentiableOn 𝓘(ℝ, ℝ × ℝ) I (u n) U)
+    (huK : ∀ᶠ n in atTop, MapsTo (u n) U K) (hvK : MapsTo v (↑Z)ᶜ K) :
     ∀ η > 0, ∀ᶠ R in atTop, ∀ᶠ n in atTop,
       ∫ w in {w : ℂ |
           R * (ε n * ε' n) / 2 ≤ ‖w - equivRealProdCLM.symm (s n + ε n • s' n)‖ ∧
@@ -432,6 +438,26 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop_of_tendsto [I.Boun
   h.eventually_setIntegral_annulus_lt_atTop hκ₀ hloc
     (h.tendstoLocallyUniformlyOn_floerEnergyDensity_of_tendsto hp hc hκ hK hW hXs hXt he he_inj hU
       hu huK hvK)
+
+/-- **The roots below a level about one point.** Let `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` be
+a level whose root has eventually positive scales `εₙ → ε₀` and centres with `sₙ + εₙ w₀ → c₀`.
+Then its composed scales `κₙ = εₙ ε'ₙ` tend to `0` from above, its composed centres
+`cₙ = sₙ + εₙ s'ₙ` tend to `c₀`, and for every point `z` the root `(cₙ, κₙ, z)` of a child at `z`
+has the same three properties: eventually positive scales, which converge, and centres with
+`cₙ + κₙ z → c₀`. -/
+theorem IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul
+    (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) {c₀ : ℝ × ℝ}
+    (hP : (∀ᶠ n in atTop, 0 < ε n) ∧ (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧
+      Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀)) :
+    Tendsto (fun n ↦ ε n * ε' n) atTop (𝓝[>] 0) ∧
+      Tendsto (fun n ↦ s n + ε n • s' n) atTop (𝓝 c₀) ∧
+      ∀ z, (∀ᶠ n in atTop, 0 < ε n * ε' n) ∧ (∃ κ₀, Tendsto (fun n ↦ ε n * ε' n) atTop (𝓝 κ₀)) ∧
+        Tendsto (fun n ↦ s n + ε n • s' n + (ε n * ε' n) • z) atTop (𝓝 c₀) := by
+  obtain ⟨hε, ⟨_, hε₀⟩, hsw⟩ := hP
+  have hκ := h.tendsto_mul_scale hε hε₀
+  exact ⟨hκ, tendsto_add_smul_of_tendsto_add_smul hε₀ hsw h.tendsto_center, fun z ↦
+    ⟨hκ.eventually self_mem_nhdsWithin, ⟨0, tendsto_nhds_of_tendsto_nhdsWithin hκ⟩,
+      h.tendsto_add_smul hε₀ hsw z⟩⟩
 
 /-! ### The necks of a whole bubble tree -/
 
@@ -508,6 +534,49 @@ abbrev IsBubbleTreeNeck (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ →
     (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → ℝ → Prop :=
   IsBubbleTreeWith ω Ks Kt J₀ e η u (IsSmallNeck ω Ks Kt J₀ e η δ u)
 
+/-- **Small energy on the neck between a level and its children at a point.** Let `z ∈ Z` be a
+bubbling point of a level `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a`, with eventually positive
+composed scales `κₙ = εₙ ε'ₙ` and composed centres `cₙ = sₙ + εₙ s'ₙ`, and let `η < δ`. Suppose
+that, for small `r > 0`, the energy densities of the `uₙ` are eventually integrable and almost
+everywhere nonnegative on the balls of radius `κₙ r` about `cₙ + κₙ z`. Suppose also that every
+child level at `z`, of scales `ε''ₙ` and centres `s''ₙ`, has eventually positive composed scales
+`κₙ ε''ₙ`, that for large `R` the energy densities are eventually integrable on the balls of
+radius `κₙ ε''ₙ R` about `cₙ + κₙ s''ₙ`, and that off its bubbling points `Z''` the energy
+densities of its rescaled maps converge locally uniformly to the area density of its map `v''`.
+Then the neck between the level and its children at `z` has the bounds of `IsSmallNeck`, with
+threshold `δ`. -/
+theorem IsBubbleLevel.isSmallNeck_of_tendstoLocallyUniformlyOn {η δ : ℝ}
+    (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) {z : ℝ × ℝ} (hz : z ∈ Z)
+    (hκ : ∀ᶠ n in atTop, 0 < ε n * ε' n) (hηδ : η < δ)
+    (hloc : ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
+      IntegrableOn (ω.floerEnergyDensity (Ks n) (Kt n) (u n))
+        (ball (s n + ε n • s' n + (ε n * ε' n) • z) (ε n * ε' n * r)) ∧
+      0 ≤ᵐ[volume.restrict (ball (s n + ε n • s' n + (ε n * ε' n) • z) (ε n * ε' n * r))]
+        ω.floerEnergyDensity (Ks n) (Kt n) (u n))
+    (hchild : ∀ ⦃ε'' : ℕ → ℝ⦄ ⦃s'' : ℕ → ℝ × ℝ⦄ ⦃Z'' : Finset (ℝ × ℝ)⦄
+      ⦃v'' : ℝ × ℝ → M⦄ ⦃q'' : M⦄ ⦃m'' : ℝ × ℝ → ℝ⦄ ⦃a'' : ℝ⦄,
+      IsBubbleLevel ω Ks Kt J₀ e u (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z ε'' s''
+        Z'' v'' q'' m'' a'' →
+      (∀ᶠ n in atTop, 0 < ε n * ε' n * ε'' n) ∧
+      (∀ᶠ R in atTop, ∀ᶠ n in atTop,
+        IntegrableOn (ω.floerEnergyDensity (Ks n) (Kt n) (u n))
+          (ball (s n + ε n • s' n + (ε n * ε' n) • s'' n) (ε n * ε' n * ε'' n * R))) ∧
+      TendstoLocallyUniformlyOn
+        (fun n ↦ ω.floerEnergyDensity
+          (fun w x ↦ (ε n * ε' n * ε'' n) *
+            Ks n (s n + ε n • s' n + (ε n * ε' n) • s'' n + (ε n * ε' n * ε'' n) • w) x)
+          (fun w x ↦ (ε n * ε' n * ε'' n) *
+            Kt n (s n + ε n • s' n + (ε n * ε' n) • s'' n + (ε n * ε' n * ε'' n) • w) x)
+          (fun w ↦ u n (s n + ε n • s' n + (ε n * ε' n) • s'' n + (ε n * ε' n * ε'' n) • w)))
+        (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v'') atTop (↑Z'')ᶜ) :
+    IsSmallNeck ω Ks Kt J₀ e η δ u s ε ε' s' v m' z where
+  outer _ _ _ _ _ _ _ hc :=
+    h.eventually_setIntegral_annulus_lt_of_tendsto hz hκ hc.tendsto_center hloc
+  annulus _ _ _ _ _ _ _ hc hmη :=
+    h.eventually_setIntegral_annulus_lt_of_isBubbleLevel hz hκ hc hmη hηδ hloc
+  inner _ _ _ _ _ _ _ hc :=
+    hc.eventually_setIntegral_annulus_lt_atTop (hchild hc).1 (hchild hc).2.1 (hchild hc).2.2
+
 /-- **The necks of a bubble tree, for a property of the roots kept by the tree.** Let `P` be a
 property of the roots `(sₙ, εₙ, w₀)` of rescalings `w ↦ uₙ(sₙ + εₙ w)` at `w₀` such that, at every
 level `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` whose root has `P`, the composed scales
@@ -564,16 +633,9 @@ theorem IsBubbleTree.isBubbleTreeNeck_of_imp {η δ m : ℝ}
   refine h.isBubbleTreeWith_of_imp P hP (fun _ _ _ _ _ _ _ _ _ _ hl hPl ↦ (hchild hl hPl).2)
     fun _ _ _ _ _ _ _ _ _ _ hlevel hPl z hz ↦ ?_
   obtain ⟨hκ, hPc⟩ := hchild hlevel hPl
-  exact
-    { outer := fun _ _ _ _ _ _ _ hc ↦
-        hlevel.eventually_setIntegral_annulus_lt_of_tendsto hz hκ hc.tendsto_center
-          (hloc hlevel hPl z hz)
-      annulus := fun _ _ _ _ _ _ _ hc hmη ↦
-        hlevel.eventually_setIntegral_annulus_lt_of_isBubbleLevel hz hκ hc hmη hηδ
-          (hloc hlevel hPl z hz)
-      inner := fun _ _ _ _ _ _ _ hc ↦
-        hc.eventually_setIntegral_annulus_lt_atTop (hchild hc (hPc z hz)).1
-          (hlocR hc (hPc z hz)) (hdens hc (hPc z hz)) }
+  exact hlevel.isSmallNeck_of_tendstoLocallyUniformlyOn hz hκ hηδ (hloc hlevel hPl z hz)
+    fun _ _ _ _ _ _ _ hc ↦
+      ⟨(hchild hc (hPc z hz)).1, hlocR hc (hPc z hz), hdens hc (hPc z hz)⟩
 
 /-- **The necks of a bubble tree, from hypotheses at the levels about one point.** Let a bubble
 tree with mass gap `η < δ` have eventually positive root scales `εₙ → ε₀` and root centres with
@@ -626,30 +688,20 @@ theorem IsBubbleTree.isBubbleTreeNeck_of_tendsto {η δ m ε₀ : ℝ} {c₀ : �
   set P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop := fun s ε w₀ ↦
     (∀ᶠ n in atTop, 0 < ε n) ∧ (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧
       Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀)
-  -- At a level whose root is in `P`, the composed scales tend to `0⁺` and the composed centres
-  -- tend to `c₀`.
-  have hlev : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
-      ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
-      IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a → P s ε w₀ →
-      Tendsto (fun n ↦ ε n * ε' n) atTop (𝓝[>] 0) ∧
-        Tendsto (fun n ↦ s n + ε n • s' n) atTop (𝓝 c₀) := by
-    rintro _ _ _ _ _ _ _ _ _ _ hl ⟨hP, ⟨_, hP₀⟩, hPs⟩
-    exact ⟨hl.tendsto_mul_scale hP hP₀,
-      tendsto_add_smul_of_tendsto_add_smul hP₀ hPs hl.tendsto_center⟩
+  -- At a level whose root is in `P`, the composed scales tend to `0⁺`, the composed centres tend
+  -- to `c₀`, and the root of the child at every point is in `P`.
+  have hlev := fun ⦃s ε w₀ ε' s' Z v q m' a⦄
+      (hl : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) (hP : P s ε w₀) ↦
+    hl.tendsto_mul_scale_and_tendsto_add_smul hP
   refine h.isBubbleTreeNeck_of_imp P hηδ ⟨hε, ⟨ε₀, hε₀⟩, hsw⟩
-    (fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ ?_)
+    (fun _ _ _ _ _ _ _ _ _ _ hl hP ↦
+      ⟨(hlev hl hP).1.eventually self_mem_nhdsWithin, fun z _ ↦ (hlev hl hP).2.2 z⟩)
     (fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ hloc hl ((hlev hl hP).1.eventually self_mem_nhdsWithin)
-      (hlev hl hP).2 (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1))
+      (hlev hl hP).2.1 (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1))
     (fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ hlocR hl ((hlev hl hP).1.eventually self_mem_nhdsWithin)
-      (hlev hl hP).2 (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1))
+      (hlev hl hP).2.1 (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1))
     (fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ hdens hl ((hlev hl hP).1.eventually self_mem_nhdsWithin)
-      (hlev hl hP).2 (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1))
-  -- The root of each child tree is in `P`.
-  have hκ := (hlev hl hP).1
-  refine ⟨hκ.eventually self_mem_nhdsWithin, fun z _ ↦
-    ⟨hκ.eventually self_mem_nhdsWithin, ⟨0, tendsto_nhds_of_tendsto_nhdsWithin hκ⟩, ?_⟩⟩
-  obtain ⟨_, ⟨_, hP₀⟩, hPs⟩ := hP
-  exact hl.tendsto_add_smul hP₀ hPs z
+      (hlev hl hP).2.1 (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1))
 
 /-- **The energy densities on shrinking balls near a point.** Let the maps `uₙ` eventually solve
 the Floer equation for data `K_{s,n}`, `K_{t,n}` and structures `Jₙ` on a neighbourhood `U` of a
@@ -725,8 +777,8 @@ theorem IsBubbleTree.isBubbleTreeNeck_of_parametric [I.Boundaryless] [CompactSpa
     (fun _ _ _ _ _ _ _ _ _ _ _ _ hc hκ ↦ Eventually.of_forall fun R ↦ ?_)
     (fun _ _ _ _ _ _ _ _ _ _ hl _ hc hκ ↦
       hl.tendstoLocallyUniformlyOn_floerEnergyDensity_of_tendsto hp hc hκ isCompact_univ hW
-        (fun x _ ↦ hXs x) (fun x _ ↦ hXt x) he.continuousOn he_inj.injOn hU hu
-        (fun _ ↦ mapsTo_univ _ _) (mapsTo_univ _ _))
+        (fun x _ ↦ hXs x) (fun x _ ↦ hXt x) he.continuousOn he_inj.injOn hU (.of_forall hu)
+        (.of_forall fun _ ↦ mapsTo_univ _ _) (mapsTo_univ _ _))
   simpa using (hball hc hκ 0 R).mono fun _ hn ↦ hn.1
 
 end TauCeti.SmoothTwoForm
