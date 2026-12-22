@@ -148,7 +148,12 @@ For solutions on a neighbourhood `U` of `c₀`, the balls of radius `κₙ r` ab
 eventually in `U` when `cₙ → c₀` and `κₙ → 0` (Tau Ceti's
 `TauCeti.eventually_ball_add_smul_subset_ball`). There the energy densities are integrable, and
 nonnegative for tame structures by Tau Ceti's `TauCeti.SmoothTwoForm.floerEnergyDensity_nonneg`
-(`eventually_integrableOn_floerEnergyDensity_ball_add_smul_and_ae_nonneg`).
+(`eventually_integrableOn_floerEnergyDensity_ball_add_smul_and_ae_nonneg`, through
+`eventually_integrableOn_floerEnergyDensity_and_ae_nonneg_of_subset`). When the scales `κₙ`
+only converge, to some `κ₀`, the balls of radius `κₙ r` about `cₙ` lie eventually in `U` for all
+small `r > 0`, by Tau Ceti's `TauCeti.exists_mem_Ioc_eventually_ball_mul_subset_ball`; where
+`κₙ ≤ 0` these balls are empty
+(`eventually_eventually_integrableOn_floerEnergyDensity_ball_mul_and_ae_nonneg`).
 
 The last theorem takes the subsequence and the trees of
 `IsNondegenerate.exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_parametric`.
@@ -793,6 +798,26 @@ theorem IsBubbleTree.isBubbleTreeNeck_of_tendsto {η δ m ε₀ : ℝ} {c₀ : �
     fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ hlocR hl ((hlev hl hP).1.eventually self_mem_nhdsWithin)
       (hlev hl hP).2.1 (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1)
 
+/-- **The energy densities on sets inside a neighbourhood.** Let the maps `uₙ` eventually solve
+the Floer equation for data `K_{s,n}`, `K_{t,n}` and structures `Jₙ` on a set `U`, with
+`Jₙ(y, x)` tamed by `ω` for all `y ∈ U` and all `x`, and with energy densities integrable on `U`.
+Then for measurable sets `Bₙ` that eventually lie in `U`, the energy densities are eventually
+integrable and almost everywhere nonnegative on `Bₙ`. -/
+theorem eventually_integrableOn_floerEnergyDensity_and_ae_nonneg_of_subset
+    {J : ℕ → ℝ × ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)}
+    (hω : ω.IsNondegenerate) {U : Set (ℝ × ℝ)}
+    (hJt : ∀ᶠ n in atTop, ∀ y ∈ U, ∀ x, (hω.symplecticFormAt x).Tames (J n y x))
+    (hfl : ∀ᶠ n in atTop, ∀ y ∈ U, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J n y (u n y)) (ω.perturbedMFDeriv (Ks n) (Kt n) (u n) y).toLinearMap)
+    (hint : ∀ᶠ n in atTop, IntegrableOn (ω.floerEnergyDensity (Ks n) (Kt n) (u n)) U)
+    {B : ℕ → Set (ℝ × ℝ)} (hB : ∀ n, MeasurableSet (B n)) (hBU : ∀ᶠ n in atTop, B n ⊆ U) :
+    ∀ᶠ n in atTop,
+      IntegrableOn (ω.floerEnergyDensity (Ks n) (Kt n) (u n)) (B n) ∧
+      0 ≤ᵐ[volume.restrict (B n)] ω.floerEnergyDensity (Ks n) (Kt n) (u n) := by
+  filter_upwards [hBU, hJt, hfl, hint] with n hn hJn hfln hintn
+  exact ⟨hintn.mono_set hn, ae_restrict_of_forall_mem (hB n) fun y hy ↦
+    floerEnergyDensity_nonneg hω (hJn y (hn hy) _) (hfln y (hn hy))⟩
+
 /-- **The energy densities on shrinking balls near a point.** Let the maps `uₙ` eventually solve
 the Floer equation for data `K_{s,n}`, `K_{t,n}` and structures `Jₙ` on a neighbourhood `U` of a
 point `c₀`, with `Jₙ(y, x)` tamed by `ω` for all `y ∈ U` and all `x`, and with energy densities
@@ -814,11 +839,44 @@ theorem eventually_integrableOn_floerEnergyDensity_ball_add_smul_and_ae_nonneg
         ω.floerEnergyDensity (Ks n) (Kt n) (u n) := by
   obtain ⟨ρ, hρ, hρU⟩ := Metric.mem_nhds_iff.1 hU
   -- The balls eventually lie in `U`.
-  filter_upwards [TauCeti.eventually_ball_add_smul_subset_ball hρ hκ hc z r, hJt, hfl, hint]
-    with n hn hJn hfln hintn
-  have hnU := hn.trans hρU
-  exact ⟨hintn.mono_set hnU, ae_restrict_of_forall_mem measurableSet_ball fun y hy ↦
-    floerEnergyDensity_nonneg hω (hJn y (hnU hy) _) (hfln y (hnU hy))⟩
+  exact eventually_integrableOn_floerEnergyDensity_and_ae_nonneg_of_subset hω hJt hfl hint
+    (fun _ ↦ measurableSet_ball)
+    ((TauCeti.eventually_ball_add_smul_subset_ball hρ hκ hc z r).mono fun _ hn ↦ hn.trans hρU)
+
+/-- **The energy densities on small balls about converging centres, at converging scales.** Let
+the maps `uₙ` eventually solve the Floer equation for data `K_{s,n}`, `K_{t,n}` and structures
+`Jₙ` on a neighbourhood `U` of a point `c₀`, with `Jₙ(y, x)` tamed by `ω` for all `y ∈ U` and all
+`x`, and with energy densities integrable on `U`. Then along centres `cₙ → c₀` and scales
+`κₙ → κ₀`, for all small `r > 0`, the energy densities are eventually integrable and almost
+everywhere nonnegative on the balls of radius `κₙ r` about `cₙ`. Unlike in
+`eventually_integrableOn_floerEnergyDensity_ball_add_smul_and_ae_nonneg`, the scales need not
+tend to `0`. -/
+theorem eventually_eventually_integrableOn_floerEnergyDensity_ball_mul_and_ae_nonneg
+    {J : ℕ → ℝ × ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)}
+    (hω : ω.IsNondegenerate) {c₀ : ℝ × ℝ} {U : Set (ℝ × ℝ)} (hU : U ∈ 𝓝 c₀)
+    (hJt : ∀ᶠ n in atTop, ∀ y ∈ U, ∀ x, (hω.symplecticFormAt x).Tames (J n y x))
+    (hfl : ∀ᶠ n in atTop, ∀ y ∈ U, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J n y (u n y)) (ω.perturbedMFDeriv (Ks n) (Kt n) (u n) y).toLinearMap)
+    (hint : ∀ᶠ n in atTop, IntegrableOn (ω.floerEnergyDensity (Ks n) (Kt n) (u n)) U)
+    {c : ℕ → ℝ × ℝ} {κ : ℕ → ℝ} {κ₀ : ℝ} (hc : Tendsto c atTop (𝓝 c₀))
+    (hκ₀ : Tendsto κ atTop (𝓝 κ₀)) :
+    ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
+      IntegrableOn (ω.floerEnergyDensity (Ks n) (Kt n) (u n)) (ball (c n) (κ n * r)) ∧
+      0 ≤ᵐ[volume.restrict (ball (c n) (κ n * r))] ω.floerEnergyDensity (Ks n) (Kt n) (u n) := by
+  obtain ⟨ρ, hρ, hρU⟩ := Metric.mem_nhds_iff.1 hU
+  -- A radius `r₁` for which the balls of radius `κₙ r₁` eventually lie in `ball c₀ ρ`; every
+  -- smaller radius works too: where `κₙ > 0` the balls shrink, and where `κₙ ≤ 0` they are
+  -- empty.
+  obtain ⟨r₁, ⟨hr₁, -⟩, hr₁U⟩ :=
+    TauCeti.exists_mem_Ioc_eventually_ball_mul_subset_ball hκ₀ hc hρ hρ
+  filter_upwards [Ioo_mem_nhdsGT hr₁] with r hr
+  refine eventually_integrableOn_floerEnergyDensity_and_ae_nonneg_of_subset hω hJt hfl hint
+    (fun _ ↦ measurableSet_ball) ?_
+  filter_upwards [hr₁U] with n hn
+  rcases le_or_gt 0 (κ n) with hκn | hκn
+  · exact ((ball_subset_ball (mul_le_mul_of_nonneg_left hr.2.le hκn)).trans hn).trans hρU
+  · rw [ball_eq_empty.2 (mul_nonpos_of_nonpos_of_nonneg hκn.le hr.1.le)]
+    exact empty_subset _
 
 /-- **The necks of a bubble tree of solutions of a family, on a neighbourhood of a point.** Let
 `uₙ` be maps into `M`, `pₙ → p₀` parameters, `Jₙ` structures and `U` a neighbourhood of a point

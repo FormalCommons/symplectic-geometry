@@ -86,7 +86,7 @@ private def restrictOption (h : A ⊆ B) :
       by_cases hz : ∀ α : B, α.val ∉ A → x.e α = 0
       · have hz' : ∀ α : B, α.val ∉ A → y.e α = 0 := he ▸ hz
         rw [dite_eq_left_of_eq_true (eq_true hz), dite_eq_left_of_eq_true (eq_true hz'),
-          ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ (ThickenedMap.restrictHom h hz hz' f)]
+          ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ (ThickenedMap.restrictHom h hz hz' f)]
       · have hz' : ¬∀ α : B, α.val ∉ A → y.e α = 0 := he ▸ hz
         rw [dite_eq_right_of_eq_false (eq_false hz), dite_eq_right_of_eq_false (eq_false hz')]
 
@@ -182,7 +182,7 @@ theorem footprintMap_act (h : A ⊆ B) (γ : (α : B) → α.val.Γ)
   obtain ⟨c, hcB⟩ := c
   induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   simp only [thickened.smul_mk, footprintMap_mk]
-  exact ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ (eqToHom (ThickenedMap.restrict_smul h γ x _))
+  exact ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ (eqToHom (ThickenedMap.restrict_smul h γ x _))
 
 /-- **The fibres of the footprint map are the orbits of the groups of the forgotten data**: two
 points of the zero set over `B` have the same image under the footprint map of `A ⊆ B` exactly
