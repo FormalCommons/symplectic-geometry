@@ -349,7 +349,7 @@ point of the normalization. -/
 theorem continuous_chartPoint (x : ThickenedMap Jfam β A) (α : A) :
     Continuous (x.chartPoint α) :=
   continuous_subtypeVal.comp ((α.val.chart.fibreHomeomorph (x.b α)).continuous.comp
-    (continuous_quot_mk.comp (x.φ α).toIso.continuous))
+    (continuous_quot_mk.comp (x.φ α).continuous))
 
 /-- Two points of the normalization have the same point in the chart of a datum exactly when
 they have the same image in the glued curve. -/

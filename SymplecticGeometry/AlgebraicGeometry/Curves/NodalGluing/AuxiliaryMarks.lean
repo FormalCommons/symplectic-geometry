@@ -93,6 +93,13 @@ namespace AuxiliaryIso
 
 variable {N R : Type*} {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)}
 
+/-- An arrow of marked curves is continuous on the normalizations. This is `Iso.continuous` for
+the underlying isomorphism of nodal curves. -/
+@[continuity, fun_prop]
+protected theorem continuous (e : AuxiliaryIso I n m m') : Continuous e := by
+  rw [← coe_toIso]
+  exact e.toIso.continuous
+
 -- High priority, as for `Iso.apply_mem_flagPointSet_iff`: `simp` removes the arrow before
 -- `mem_flagPointSet` unfolds the membership.
 /-- **An arrow carries flag points exactly to flag points**: the image of `x` under `e` is a flag
@@ -501,7 +508,7 @@ theorem mdifferentiableAt_real {X : ι → Type*} [∀ i, TopologicalSpace (X i)
 
 /-- The map `mapPosition` is continuous on tuples. -/
 theorem continuous_mapPosition : Continuous e.mapPosition :=
-  continuous_pi fun _ ↦ e.toIso.continuous.comp (continuous_apply _)
+  continuous_pi fun _ ↦ e.continuous.comp (continuous_apply _)
 
 /-- **The map `mapPosition` is smooth**: for curves modelled on `ℂ`, read as real surfaces, the
 tuple carried by an arrow depends smoothly on the tuple, since each of its entries is the image of
