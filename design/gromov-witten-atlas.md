@@ -1245,8 +1245,8 @@ differentiated in the base.
    give a thickened map over `B` that restricts to a representative of
    `c`, with `e β = 0` for `β ∈ B \ A`: the thickened equation holds
    since `Datum.pullback` is linear in the vector, and the automorphism
-   group is finite since it is that of the restriction
-   (`endRestrictMulEquiv`). So the range is a neighbourhood of `c₀`, and
+   group is finite since it is trivial, `B` being nonempty
+   (`subsingleton_aut`). So the range is a neighbourhood of `c₀`, and
    it is open. Its class `s c` lies in the zero set, with `s c₀ = d`,
    and `s` is continuous at `c₀` (`thickened.continuousAt_extend`): its
    parameter, vectors and `A`-coordinates are those of `c`, and its
@@ -1460,26 +1460,29 @@ statements take. Nothing is asked of `Jfam` or `P`.
        ((c.perturbationForms I M).subtype ∘ₗ
      equivariantExtension L)`, from `isInvariantPair_iff` and the change
      of variable `δ ↦ γ * δ` in the sum.
-5. **The thickened map.** In the new file
-   `StableMap/Thickening/OfStableMap.lean` (imports
-   `Thickening/FootprintMap.lean`):
-   `ThickenedMap.ofStableMap (x : StableMap Jfam g n β) (α : Datum I M g n)
-   (hT : IsTransverse x.curve.marking x.u α.divisor)
-   (m' : Marking x.curve.data (Fin n ⊕ Fin α.r)) (hm₁ : ∀ a, m'.point (.inl a) =
-   x.curve.marking.point (.inl a)) (hm₂ : range (fun k ↦ m'.point (.inr k)) =
-   transversePoints x.u α.divisor) (b : α.chart.B)
-   (φ : AuxiliaryIso 𝓘(ℂ) ∞ m' (α.chart.fibre b).marking) :
-   ThickenedMap Jfam β {α}`, with the parameter, curve and map of `x`,
-   `e := 0`, and these marking, point and isomorphism. The thickened
-   equation holds since `delbar (Jfam x.p) x.u = 0` (`x` is
+5. **The thickened map.** In `Thickening.lean`, before
+   `toThickenedMap`: `ThickenedMap.ofStableMap (x : StableMap Jfam g n β)
+   (A : Finset (Datum I M g n))
+   (hT : ∀ α : A, IsTransverse x.curve.marking x.u α.val.divisor)
+   (m' : ∀ α : A, Marking x.curve.data (Fin n ⊕ Fin α.val.r))
+   (hm₁ : ∀ α i, (m' α).point (.inl i) = x.curve.marking.point (.inl i))
+   (hm₂ : ∀ α, Set.range (fun k ↦ (m' α).point (.inr k)) =
+   transversePoints x.u α.val.divisor) (b : ∀ α : A, α.val.chart.B)
+   (φ : ∀ α : A, AuxiliaryIso 𝓘(ℂ) ∞ (m' α) (α.val.chart.fibre (b α)).marking) :
+   ThickenedMap Jfam β A`, with the parameter, curve and map of `x`,
+   `e := 0`, and these markings, points and isomorphisms; the case used
+   here is `A = {α}`, and `toThickenedMap` is the case `A = ∅`. The
+   thickened equation holds since `delbar (Jfam x.p) x.u = 0` (`x` is
    pseudoholomorphic) and the perturbation of `0` is `0`
-   (`map_zero`, `CurveChart.pullback_zero`). Lemmas: `ofStableMap_e`,
-   `ofStableMap_toStableMap` (its stable map is `x`),
-   `ofStableMap_mem_kuranishiZeroSet` (its class lies in the zero set
-   of `∅ ⊆ {α}`), and
+   (`map_zero`, `CurveChart.pullback_zero`). Lemma there:
+   `ofStableMap_e`. In the new file
+   `StableMap/Thickening/OfStableMap.lean` (imports
+   `Thickening/FootprintMap.lean`): `ofStableMap_toStableMap` (its stable
+   map is `x`), `ofStableMap_mem_kuranishiZeroSet` (its class lies in the
+   zero set of `A' ⊆ A`), and
    `thickenedEmptyEquiv_footprintMap_ofStableMap`: the footprint of its
    class in `thickened ∅`, read by `thickenedEmptyEquiv`, is
-   `moduli.mk x`; the footprint map forgets the datum
+   `moduli.mk x`; the footprint map forgets the data
    (`Thickening/FootprintMap.lean`), and what is left is
    `x.toThickenedMap` (`thickenedEmptyEquiv_symm_mk`).
 6. **The automorphism group.** In `Thickening.lean`, after
@@ -1503,13 +1506,14 @@ statements take. Nothing is asked of `Jfam` or `P`.
        (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber))
      (hs : Codisjoint (S₀.sobolevL A p 0 hkp).range
        (Submodule.span ℝ ((fun σ i ↦ smoothZeroOneSectionsToSobolev (A i) p (σ i)) '' s)))
-     (hK : ∀ σ ∈ s, ∃ e : E, ∀ i y,
-       (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y (σ i y) =
-         η.toFun u₀ ⟨i, y⟩ e) :
+     (hK : ∀ σ ∈ s, ∃ e : E, ∀ i y v,
+       (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y ((σ i).val y v) =
+         η.toFun u₀ ⟨i, y⟩ e v) :
      Function.Surjective ((ofDelbarEqZero G h hη).sobolevL A p 0 hkp)`,
      with `hη` the hypothesis of `ofDelbarEqZero` and `S₀` the
      splitting `ofDelbarEqZero G h _` of the zero perturbation
-     `(0 : Perturbation C E J)`, whose hypothesis `hη` the lemma proves:
+     `(0 : Perturbation C E J)`, whose hypothesis `hη` is
+     `Perturbation.contMDiff_zero_toFun_comp` (`Linearization.lean`):
      the operator parts `D i` of the two splittings are the same
      linearized operators, so the range for `η` contains that for the
      zero perturbation and the Sobolev forms of every `K i e`, hence each
@@ -1801,9 +1805,9 @@ In order; each names what it waits for.
     6, 6a and 8a.
 9d. `Thickening/Extension.lean`: `exists_mem_perturbationForms_pullback_eq`,
     by a partition of unity (step 3). Waits for 9c.
-9e. `Thickening.lean`: `ThickenedMap.subsingleton_aut` (step 6);
-    `Thickening/OfStableMap.lean`: `ThickenedMap.ofStableMap` and its
-    footprint (step 5). Waits for 6.
+9e. `Thickening.lean`: `ThickenedMap.subsingleton_aut` (step 6) and
+    `ThickenedMap.ofStableMap` (step 5); `Thickening/OfStableMap.lean`:
+    its footprint (step 5). Waits for 6.
 9f. `Sobolev/Regularity.lean`:
     `LinearizationSplitting.surjective_sobolevL_ofDelbarEqZero` (step 7,
     first part). Waits for 3.
