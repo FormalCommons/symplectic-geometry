@@ -25,13 +25,13 @@ as `Sum.inl`, and those of `T`, as `Sum.inr`.
 In the dual tree of a clutching, the components between two components of the first curve are
 those of the first curve between them, at the same distances
 (`TauCeti.NodalGluing.isBetween_serreGraph_clutch_inl_inl_iff`,
-`TauCeti.NodalGluing.exists_inl_eq_of_isBetween_serreGraph_clutch`,
 `TauCeti.NodalGluing.dist_serreGraph_clutch_inl_inl`). So the components between the two marks of
 the new curve are those of `D` between them, at the same distances; on them the marks project as
 in `D`
 (`SymplecticGeometry.StableCurve.TreeCurve.pointToward_clutch_inl_inl`). So the new curve is a
 trajectory domain with the cylinders of `D` and the same number of them. The path in the dual
-tree from a component of `D` to a component of `T` runs through `v` and then the new node, so
+tree from a component of `D` to a component of `T` runs through `v` and then the new node
+(`TauCeti.NodalGluing.isBetween_serreGraph_clutch_inl_inr_iff`), so
 every component of `T` is attached to the cylinder to which `v` is attached: at the point `z`
 when `v` is a cylinder, and at the point of attachment of `v` otherwise.
 
@@ -131,12 +131,22 @@ These are the lemmas on the dual tree of a clutching
 (`TauCeti.NodalGluing.isBetween_serreGraph_clutch_inl_inl_iff` and its neighbours), for the
 attached tree. -/
 
+/-- **Between two components of `D` lie only components of `D`**, those between them in `D`. -/
+theorem exists_inl_eq_of_isBetween_attachTreeCurve {a b : D.V} {y : (D.attachTreeCurve hz T).V}
+    (h : (serreGraph (D.attachTreeCurve hz T).data).IsBetween (.inl a) y (.inl b)) :
+    ∃ x : D.V, (serreGraph D.data).IsBetween a x b ∧ .inl x = y :=
+  (isBetween_serreGraph_clutch_inl_inl_iff (X := fun _ ↦ OnePoint ℂ) D.isTree
+    T.isTree.isAcyclic).1 h
+
 /-- **Betweenness among components of `D`** is the same in the attached tree as in `D`. -/
 @[simp]
 theorem isBetween_attachTreeCurve_inl_iff {a x b : D.V} :
     (serreGraph (D.attachTreeCurve hz T).data).IsBetween (.inl a) (.inl x) (.inl b) ↔
-      (serreGraph D.data).IsBetween a x b :=
-  isBetween_serreGraph_clutch_inl_inl_iff (X := fun _ ↦ OnePoint ℂ) D.isTree T.isTree.isAcyclic
+      (serreGraph D.data).IsBetween a x b := by
+  refine ⟨fun h ↦ ?_, fun h ↦ (isBetween_serreGraph_clutch_inl_inl_iff (X := fun _ ↦ OnePoint ℂ)
+    D.isTree T.isTree.isAcyclic).2 ⟨x, h, rfl⟩⟩
+  obtain ⟨y, hy, hyx⟩ := D.exists_inl_eq_of_isBetween_attachTreeCurve hz T h
+  rwa [← Sum.inl_injective hyx]
 
 /-- **Distances between components of `D`** are the same in the attached tree as in `D`. -/
 @[simp]
@@ -145,20 +155,15 @@ theorem dist_attachTreeCurve_inl (a b : D.V) :
       (serreGraph D.data).dist a b :=
   dist_serreGraph_clutch_inl_inl (X := fun _ ↦ OnePoint ℂ) D.isTree T.isTree.isAcyclic a b
 
-/-- **Between two components of `D` lie only components of `D`.** -/
-theorem exists_inl_eq_of_isBetween_attachTreeCurve {a b : D.V} {y : (D.attachTreeCurve hz T).V}
-    (h : (serreGraph (D.attachTreeCurve hz T).data).IsBetween (.inl a) y (.inl b)) :
-    ∃ x : D.V, (serreGraph D.data).IsBetween a x b ∧ .inl x = y :=
-  exists_inl_eq_of_isBetween_serreGraph_clutch (X := fun _ ↦ OnePoint ℂ) D.isTree
-    T.isTree.isAcyclic h
-
 /-- **The path to a component of `T` runs through `v`.** From a component `a` of `D` to a
 component `w` of `T`, the dual tree of the attached tree passes through the component `v` that
 carries the point of attachment. -/
 theorem isBetween_attachTreeCurve_inl_inr (a : D.V) (w : T.V) :
     (serreGraph (D.attachTreeCurve hz T).data).IsBetween (.inl a) (.inl v) (.inr w) := by
-  have h := isBetween_serreGraph_clutch_inl_inr (X := fun _ ↦ OnePoint ℂ)
-    (m₁ := (D.markAt v z hz).marking) (m₂ := T.marking) D.isTree T.isTree a w
+  have h := (isBetween_serreGraph_clutch_inl_inr_iff (X := fun _ ↦ OnePoint ℂ)
+    (m₁ := (D.markAt v z hz).marking) (m₂ := T.marking) D.isTree T.isTree (u := a) (w := w)
+    (x := .inl ((D.markAt v z hz).marking.point none).1)).2
+    (.inl ⟨_, SerreGraph.isBetween_right (D.isTree.nonempty_path _ _), rfl⟩)
   rwa [TreeCurve.marking_point_markAt_none] at h
 
 /-! ### The trajectory domain -/
