@@ -43,7 +43,7 @@ trajectories (`MarkedTrajectory.forgetMarks_mk_eq_forgetMarks_mk`), so `a = b`.
 
 public section
 
-open Filter TauCeti Topology
+open CategoryTheory Filter TauCeti Topology
 
 namespace SymplecticGeometry
 
@@ -88,20 +88,20 @@ instance trajectoryModuli.t2Space : T2Space (trajectoryModuli σ p q) := by
   -- The common limit curve of the merged classes, and representatives of all the classes.
   obtain ⟨ψ, C, hC, hψ, hdC, -, -⟩ := markedModuli.exists_strictMono_tendsto_markedDomain d hd hd'
     h₁ h₂
-  obtain ⟨x₁, rfl⟩ := markedModuli.exists_mk_eq c₁
-  obtain ⟨x₂, rfl⟩ := markedModuli.exists_mk_eq c₂
-  choose ys hys using fun ν ↦ markedModuli.exists_mk_eq (d (ψ ν))
-  have hk : ∀ ν, markedModuli.mk (ys ν) ∈ markedModuli.restrictMarksSet e :=
+  obtain ⟨x₁, rfl⟩ := Groupoid.IsoClasses.mk_surjective c₁
+  obtain ⟨x₂, rfl⟩ := Groupoid.IsoClasses.mk_surjective c₂
+  choose ys hys using fun ν ↦ Groupoid.IsoClasses.mk_surjective (d (ψ ν))
+  have hk : ∀ ν, Groupoid.IsoClasses.mk (ys ν) ∈ markedModuli.restrictMarksSet e :=
     fun ν ↦ hys ν ▸ hd (ψ ν)
-  have hk' : ∀ ν, markedModuli.mk (ys ν) ∈ markedModuli.restrictMarksSet e' :=
+  have hk' : ∀ ν, Groupoid.IsoClasses.mk (ys ν) ∈ markedModuli.restrictMarksSet e' :=
     fun ν ↦ hys ν ▸ hd' (ψ ν)
-  have hψ₁ : Tendsto (fun ν ↦ markedModuli.restrictMarks ⟨markedModuli.mk (ys ν), hk ν⟩) atTop
-      (𝓝 (markedModuli.mk x₁)) :=
+  have hψ₁ : Tendsto (fun ν ↦ markedModuli.restrictMarks ⟨Groupoid.IsoClasses.mk (ys ν), hk ν⟩)
+      atTop (𝓝 (Groupoid.IsoClasses.mk x₁)) :=
     (h₁.comp hψ.tendsto_atTop).congr fun ν ↦ congrArg _ (Subtype.ext (hys ν).symm)
-  have hψ₂ : Tendsto (fun ν ↦ markedModuli.restrictMarks ⟨markedModuli.mk (ys ν), hk' ν⟩) atTop
-      (𝓝 (markedModuli.mk x₂)) :=
+  have hψ₂ : Tendsto (fun ν ↦ markedModuli.restrictMarks ⟨Groupoid.IsoClasses.mk (ys ν), hk' ν⟩)
+      atTop (𝓝 (Groupoid.IsoClasses.mk x₂)) :=
     (h₂.comp hψ.tendsto_atTop).congr fun ν ↦ congrArg _ (Subtype.ext (hys ν).symm)
-  have hdC' : Tendsto (fun ν ↦ markedModuli.markedDomain (markedModuli.mk (ys ν))) atTop
+  have hdC' : Tendsto (fun ν ↦ markedModuli.markedDomain (Groupoid.IsoClasses.mk (ys ν))) atTop
       (𝓝 (C.toModuli hC)) :=
     hdC.congr fun ν ↦ congrArg _ (hys ν).symm
   obtain ⟨f₁⟩ := markedModuli.nonempty_iso_forget_markedDomain hk hC hdC' hψ₁

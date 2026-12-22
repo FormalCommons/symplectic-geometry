@@ -411,6 +411,8 @@ end MarkedTrajectory
 
 namespace markedModuli
 
+open Groupoid.IsoClasses
+
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ}
 
@@ -437,7 +439,7 @@ graph to it (`MarkedTrajectory.image_fst_graph`, `MarkedTrajectory.proj_toCurve`
 theorem proj_fst_of_mem_graph {c : markedModuli σ p q r}
     {y : Moduli (Option (Fin 2 ⊕ Fin r)) × (M × AddCircle (1 : ℝ) × orderPolytope (Fin n))}
     (hy : y ∈ graph c) : proj c.three_le_card y.1 = markedDomain c := by
-  induction c with | h x => ?_
+  induction c using ind with | h x => ?_
   rw [graph_mk] at hy
   obtain ⟨z, hz⟩ : y.1 ∈ range x.toCurve := x.image_fst_graph ▸ mem_image_of_mem _ hy
   rw [← hz, markedDomain_mk]
@@ -468,6 +470,8 @@ theorem continuous_markedDomain :
 end markedModuli
 
 namespace markedModuli
+
+open Groupoid.IsoClasses
 
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {m r : ℕ} (e : Fin m ↪ Fin r)
@@ -512,7 +516,7 @@ theorem restrictMarks_mk {x : MarkedTrajectory σ p q r} (hc : mk x ∈ restrict
 theorem forgetMarks_restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q := q) e) :
     forgetMarks m (restrictMarks c) = forgetMarks r c := by
   obtain ⟨c, hc⟩ := c
-  induction c with | h x => ?_
+  induction c using ind with | h x => ?_
   simp
 
 /-- **The point of the marked domain of the class with fewer marks** is the point of the marked
@@ -521,7 +525,7 @@ theorem markedDomain_restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q 
     markedDomain (restrictMarks c) = StableCurve.forget (markLabelEmbedding e)
       (restrictMarks c).three_le_card (markedDomain (c : markedModuli σ p q r)) := by
   obtain ⟨c, hc⟩ := c
-  induction c with | h x => ?_
+  induction c using ind with | h x => ?_
   rw [restrictMarks_mk, markedDomain_mk, markedDomain_mk]
   -- The marked domain of `x.restrictMarks e _` is `x.markedDomain.reindex (markLabelEmbedding e)`
   -- by definition (`MarkedTrajectory.markedDomain_restrictMarks`).
@@ -540,7 +544,7 @@ theorem graph_restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q := q) e
       ((continuous_forget _ (Fintype.three_le_card_option_fin_two_sum (Fin m))).prodMap
         continuous_id) := by
   obtain ⟨c, hc⟩ := c
-  induction c with | h x => ?_
+  induction c using ind with | h x => ?_
   rw [restrictMarks_mk, graph_mk, graph_mk, MarkedTrajectory.graph_restrictMarks]
 
 /-- **The classes whose kept marks are stable form an open set.** Whether the kept marks are
@@ -554,7 +558,7 @@ theorem isOpen_restrictMarksSet :
   convert (isOpen_reindexStableLocus (markLabelEmbedding e)).preimage
     (continuous_markedDomain (σ := σ) (p := p) (q := q) (r := r)) using 1
   ext c
-  induction c with | h x => ?_
+  induction c using ind with | h x => ?_
   rw [mk_mem_restrictMarksSet_iff, mem_preimage, markedDomain_mk,
     TreeCurve.toModuli_mem_reindexStableLocus_iff]
 
@@ -595,7 +599,7 @@ theorem isInducing_restrictMarks_markedDomain :
     continuous_restrictMarks.prodMk (continuous_markedDomain.comp continuous_subtypeVal)
   refine isInducing_iff_nhds.2 fun c ↦ le_antisymm (hcont.tendsto c).le_comap ?_
   obtain ⟨c, hc⟩ := c
-  induction c with | h x => ?_
+  induction c using ind with | h x => ?_
   have h₃ := x.three_le_card
   have hl := Filter.tendsto_comap (f := fun c : restrictMarksSet (σ := σ) (p := p) (q := q) e ↦
       (restrictMarks c, markedDomain (c : markedModuli σ p q r)))
@@ -631,7 +635,7 @@ theorem isOpenMap_restrictMarks :
     IsOpenMap (restrictMarks : restrictMarksSet (σ := σ) (p := p) (q := q) e → _) := by
   refine IsOpenMap.of_nhds_le fun c ↦ Filter.le_map fun U hU ↦ ?_
   obtain ⟨c, hc⟩ := c
-  induction c with | h x => ?_
+  induction c using ind with | h x => ?_
   have h' := (restrictMarks ⟨mk x, hc⟩).three_le_card
   -- A neighbourhood `V × W` of the class with fewer marks and of the point of the marked domain
   -- whose preimage lies in `U`.
@@ -647,7 +651,7 @@ theorem isOpenMap_restrictMarks :
   rw [← markedDomain_restrictMarks ⟨mk x, hc⟩] at hWS
   refine Filter.mem_of_superset (Filter.inter_mem hV (continuous_markedDomain.continuousAt hWS)) ?_
   rintro d ⟨hdV, w, ⟨hwW, hwS⟩, hwd⟩
-  induction d with | h y => ?_
+  induction d using ind with | h y => ?_
   obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
   have h := (TreeCurve.toModuli_mem_reindexStableLocus_iff hC).1 hwS
   rw [TreeCurve.toModuli_reindex _ _ hC h, markedDomain_mk] at hwd
@@ -712,6 +716,8 @@ end MarkedTrajectory
 
 namespace markedModuli
 
+open Groupoid.IsoClasses
+
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r s : ℕ}
 
@@ -725,9 +731,9 @@ theorem exists_restrictMarks_eq_and_eq (c : markedModuli σ p q r) (c' : markedM
       (hd : d ∈ restrictMarksSet e) (hd' : d ∈ restrictMarksSet e'),
       restrictMarks ⟨d, hd⟩ = c ∧ restrictMarks ⟨d, hd'⟩ = c' ∧
         ∀ t, (∃ i, e i = t) ∨ ∃ j, e' j = t := by
-  induction c with | h x => ?_
-  induction c' with | h x' => ?_
-  rw [forgetMarks_mk, forgetMarks_mk, trajectoryModuli.mk_eq_mk_iff] at h
+  induction c using ind with | h x => ?_
+  induction c' using ind with | h x' => ?_
+  rw [forgetMarks_mk, forgetMarks_mk, ObjectProperty.IsoClasses.mk_eq_mk_iff] at h
   obtain ⟨f⟩ := h
   obtain ⟨k, e, e', z, hz, hz', hzx, ⟨g⟩, he⟩ :=
     MarkedTrajectory.exists_restrictMarks_eq_and_nonempty_iso x x' (inv f)
@@ -764,9 +770,9 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
 of marked trajectories with some number `r` of extra marks. -/
 theorem exists_forgetMarks_eq (c : trajectoryModuli σ p q) :
     ∃ (r : ℕ) (d : markedModuli σ p q r), forgetMarks r d = c := by
-  induction c using trajectoryModuli.ind with | h x hx => ?_
+  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   obtain ⟨r, y, rfl⟩ := MarkedTrajectory.exists_toTrajectory_eq hx
-  exact ⟨r, markedModuli.mk y, forgetMarks_mk y⟩
+  exact ⟨r, Groupoid.IsoClasses.mk y, forgetMarks_mk y⟩
 
 /-! ### Forgetting the marks is open, and a countable base -/
 
