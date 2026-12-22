@@ -201,8 +201,8 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_su
       (m z = ∑ j, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v j) y) ∧
       ∀ j, (∀ y y', L.v j y = L.v j y') → 2 ≤ (L.Z j).card by
     obtain ⟨L, hclos, hgap, hid, hsum, hghost⟩ := hlev
-    obtain ⟨T, rfl, hE⟩ := L.exists_bubbleTreeSpheres hsum
-    exact ⟨T, hclos, hgap, hid, hghost, hE⟩
+    obtain ⟨T, rfl⟩ := L.exists_bubbleTreeSpheres hsum
+    exact ⟨T, hclos, hgap, hid, hghost, T.energy_sphere⟩
   -- The energy densities of the shifted cylinders are continuous, so integrable on balls.
   have hint (k : ℕ) (y : ℝ × ℝ) (R : ℝ) : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0)
       (σ.cylinderKt φ (r k)) (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2))) (ball y R) :=
