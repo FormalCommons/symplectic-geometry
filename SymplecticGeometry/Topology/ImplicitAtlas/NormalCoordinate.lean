@@ -23,7 +23,10 @@ On the slice, `ψ_IJ` is a continuous map to `X_I^reg`
 (`TauCeti.ImplicitAtlasWithBoundary.isLocalHomeomorph_regLocusSliceFootprint`): the slice is
 homeomorphic to the open set `ψ_IJ⁻¹(X_I^reg)` of `Z_IJ`
 (`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceHomeomorph`), on which Tau Ceti's
-`TauCeti.ImplicitAtlas.Core.isLocalHomeomorph_restrict_footprintMap` applies.
+`TauCeti.ImplicitAtlas.Core.isLocalHomeomorph_restrict_footprintMap` applies. For
+`I ⊆ J ⊆ K`, the slice of `X_K^reg` over `X_I^reg` lies in the slice over `X_J^reg`
+(`TauCeti.ImplicitAtlasWithBoundary.regLocusSlice_subset_regLocusSlice`, whose proof follows a
+step of Tau Ceti's `TauCeti.ImplicitAtlas.Core.exists_isOpen_forall_footprintMap_mem_regLocus`).
 
 With the charts `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace` on `X_J^reg` and
 `X_I^reg`, the map `s_(J ∖ I) : X_J^reg → E_(J ∖ I)` is a normal coordinate of this slice in the
@@ -80,6 +83,18 @@ theorem mem_regLocusSlice {I J : Finset A} {h : I ⊆ J} {y : 𝒜.regLocus J} :
     y ∈ 𝒜.regLocusSlice h ↔ ∃ hy : (y : T J) ∈ kuranishiZeroSet 𝒜.kuranishi I J,
       𝒜.footprintMap h ⟨y, hy⟩ ∈ 𝒜.regLocus I :=
   Iff.rfl
+
+/-- For `I ⊆ J ⊆ K`, the slice of `X_K^reg` over `X_I^reg` lies in the slice over `X_J^reg`: a
+point of `Z_IK` whose footprint `ψ_IK` is regular lies in `Z_JK` and has a regular footprint
+`ψ_JK`. -/
+theorem regLocusSlice_subset_regLocusSlice {I J K : Finset A} (hIJ : I ⊆ J) (hJK : J ⊆ K) :
+    𝒜.regLocusSlice (hIJ.trans hJK) ⊆ 𝒜.regLocusSlice hJK := by
+  intro y hy
+  obtain ⟨hIK, hreg⟩ := 𝒜.mem_regLocusSlice.1 hy
+  have hJK' : (y : T K) ∈ kuranishiZeroSet 𝒜.kuranishi J K := kuranishiZeroSet_mono _ hIJ K hIK
+  refine 𝒜.mem_regLocusSlice.2 ⟨hJK', 𝒜.mem_regLocus_of_footprintMap_mem hIJ
+    ⟨_, (𝒜.mem_kuranishiZeroSet_iff_footprintMap_mem hJK ⟨_, hJK'⟩).1 hIK⟩ ?_⟩
+  rwa [𝒜.footprintMap_footprintMap_mk hIJ hJK ⟨_, hJK'⟩ hIK]
 
 /-- The footprint map `ψ_IJ`, for `I ⊆ J`, read on the slice `regLocusSlice h ⊆ X_J^reg` over
 `X_I^reg`, as a continuous map to the regular locus `X_I^reg`. -/

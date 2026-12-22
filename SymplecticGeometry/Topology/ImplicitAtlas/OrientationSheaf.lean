@@ -78,9 +78,8 @@ in the slice form an open set `W_IJ` of `Z_J`
 (`TauCeti.ImplicitAtlasWithBoundary.regZeroSetSlice`, `isOpen_regZeroSetSlice`), and `ψ_IJ` maps
 it to `Z_I` (`TauCeti.ImplicitAtlasWithBoundary.regZeroSetSliceFootprint`), compatibly with the
 inclusions `W_IJ → regLocusSlice h` and `Z_I → X_I^reg` and with the actions. For
-`I ⊆ J ⊆ K`, `W_IK` lies in `W_JK` (`regZeroSetSlice_subset_regZeroSetSlice`, whose proof
-follows a step of Tau Ceti's
-`TauCeti.ImplicitAtlas.Core.exists_isOpen_forall_footprintMap_mem_regLocus`), and the
+`I ⊆ J ⊆ K`, `W_IK` lies in `W_JK` (`regZeroSetSlice_subset_regZeroSetSlice`, from
+`TauCeti.ImplicitAtlasWithBoundary.regLocusSlice_subset_regLocusSlice`), and the
 footprint maps compose as `ψ_IJ ∘ ψ_JK = ψ_IK` on `W_IK`
 (`regZeroSetSliceFootprint_regZeroSetSliceFootprint`, from the cocycle condition of the atlas).
 
@@ -311,14 +310,9 @@ theorem regZeroSetSliceFootprint_restrictAction {I J : Finset A} (h : I ⊆ J) (
 /-- For `I ⊆ J ⊆ K`, the part `W_IK` of `Z_K` over `X_I^reg` lies in the part `W_JK` over
 `X_J^reg`: a point of `Z_K` whose footprint `ψ_IK` is regular has a regular footprint `ψ_JK`. -/
 theorem regZeroSetSlice_subset_regZeroSetSlice {I J K : Finset A} (hIJ : I ⊆ J) (hJK : J ⊆ K) :
-    𝒜.regZeroSetSlice (hIJ.trans hJK) ⊆ 𝒜.regZeroSetSlice hJK := by
-  intro x hI
-  obtain ⟨hIK, hreg⟩ := 𝒜.mem_regLocusSlice.1 hI
-  have hJK' : (x : T K) ∈ kuranishiZeroSet 𝒜.kuranishi J K :=
-    kuranishiZeroSet_mono _ (Finset.empty_subset J) K (𝒜.mem_regZeroSet.1 x.property)
-  refine 𝒜.mem_regLocusSlice.2 ⟨hJK', 𝒜.mem_regLocus_of_footprintMap_mem hIJ
-    ⟨_, (𝒜.mem_kuranishiZeroSet_iff_footprintMap_mem hJK ⟨_, hJK'⟩).1 hIK⟩ ?_⟩
-  rwa [𝒜.footprintMap_footprintMap_mk hIJ hJK ⟨_, hJK'⟩ hIK]
+    𝒜.regZeroSetSlice (hIJ.trans hJK) ⊆ 𝒜.regZeroSetSlice hJK := fun _ hx ↦
+  𝒜.mem_regZeroSetSlice.2 <|
+    𝒜.regLocusSlice_subset_regLocusSlice hIJ hJK (𝒜.mem_regZeroSetSlice.1 hx)
 
 /-- For `I ⊆ J ⊆ K`, the footprint map `ψ_JK` sends a point of `W_IK` into `W_IJ`. -/
 theorem regZeroSetSliceFootprint_mem_regZeroSetSlice {I J K : Finset A} (hIJ : I ⊆ J)
