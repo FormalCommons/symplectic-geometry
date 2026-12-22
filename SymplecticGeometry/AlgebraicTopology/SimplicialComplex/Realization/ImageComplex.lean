@@ -53,7 +53,9 @@ Ceti's `AbstractSimplicialComplex.injective_linearExtension_single`.
 `coordSubcomplex` is Mathlib's `Geometry.SimplicialComplex.ofAffineIndependent` applied to the
 image of `K ⊓ M` under `v ↦ Pi.single v 1`; the proof that the standard basis vectors are affinely
 independent follows that of Mathlib's `Geometry.SimplicialComplex.onFinsupp`, with `ι → ℝ` in
-place of `ι →₀ ℝ`.
+place of `ι →₀ ℝ`. `toPreAbstractSimplicialComplex_coordSubcomplex` states its faces for any
+decidable equality on `ι → ℝ`, as Tau Ceti's
+`AbstractSimplicialComplex.toPreAbstractSimplicialComplex_imageComplex` does for image complexes.
 -/
 
 public section
@@ -125,6 +127,23 @@ def coordSubcomplex (M : PreAbstractSimplicialComplex ι) :
 
 variable {K}
 
+open Classical in
+/-- The coordinate subcomplex spanned by `M` is Mathlib's geometric complex of the affinely
+independent precomplex that is the image of `K ⊓ M` under `v ↦ Pi.single v 1`. -/
+theorem coordSubcomplex_def (M : PreAbstractSimplicialComplex ι) (h) :
+    K.coordSubcomplex M = Geometry.SimplicialComplex.ofAffineIndependent
+      ((K.toPreAbstractSimplicialComplex ⊓ M).map fun v => Pi.single v (1 : ℝ)) h :=
+  (rfl)
+
+/-- The faces of the coordinate subcomplex spanned by `M` are the images of the faces of `K ⊓ M`
+under `v ↦ Pi.single v 1`. -/
+theorem toPreAbstractSimplicialComplex_coordSubcomplex [inst : DecidableEq (ι → ℝ)]
+    (M : PreAbstractSimplicialComplex ι) :
+    (K.coordSubcomplex M).toPreAbstractSimplicialComplex =
+      (K.toPreAbstractSimplicialComplex ⊓ M).map fun v => Pi.single v (1 : ℝ) := by
+  obtain rfl : inst = fun a b => Classical.propDecidable (a = b) := Subsingleton.elim _ _
+  rfl
+
 /-- The simplices of the coordinate subcomplex of `K` spanned by `M` are the images of the faces
 of `K` that are faces of `M` under `v ↦ Pi.single v 1`. -/
 @[simp]
@@ -132,13 +151,10 @@ theorem mem_coordSubcomplex_faces {M : PreAbstractSimplicialComplex ι} {t : Fin
     t ∈ (K.coordSubcomplex M).faces ↔
       ∃ σ ∈ M, σ ∈ K ∧ (fun v => Pi.single v (1 : ℝ)) '' (σ : Set ι) = t := by
   classical
-  -- `ofAffineIndependent` keeps the faces of the precomplex it is given, a step that Mathlib
-  -- states by no lemma.
-  change t ∈ (K.toPreAbstractSimplicialComplex ⊓ M).map _ ↔ _
+  rw [PreAbstractSimplicialComplex.mem_faces, toPreAbstractSimplicialComplex_coordSubcomplex]
   simp only [PreAbstractSimplicialComplex.mem_map_iff, PreAbstractSimplicialComplex.mem_inf,
     ← Finset.coe_image, Finset.coe_inj]
-  exact ⟨fun ⟨σ, ⟨hσK, hσ⟩, h⟩ => ⟨σ, hσ, hσK, by convert h⟩,
-    fun ⟨σ, hσ, hσK, h⟩ => ⟨σ, ⟨hσK, hσ⟩, by convert h⟩⟩
+  exact ⟨fun ⟨σ, ⟨hσK, hσ⟩, h⟩ => ⟨σ, hσ, hσK, h⟩, fun ⟨σ, hσ, hσK, h⟩ => ⟨σ, ⟨hσK, hσ⟩, h⟩⟩
 
 /-- The coordinate subcomplex spanned by `M` is a subcomplex of the coordinate complex. -/
 theorem coordSubcomplex_le (M : PreAbstractSimplicialComplex ι) :
