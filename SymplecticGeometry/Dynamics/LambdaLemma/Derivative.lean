@@ -33,10 +33,11 @@ another such linear map. This is the step of the λ-lemma that follows the tange
 * `SymplecticGeometry.BoxEstimates.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt`: under the
   conditions `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S`, the derivative keeps the cone
   `‖v.1‖ ≤ S ‖v.2‖` and multiplies the norm of the unstable part of its vectors by at least `m`.
-* `SymplecticGeometry.BoxEstimates.exists_nnnorm_le_and_map_range_prod_eq_of_hasFDerivAt`: when
-  `Eᵤ` is finite-dimensional and `0 < m`, the derivative of `F` at a point of the open box maps the
-  graph of a linear map of norm at most `S` onto the graph of another. It applies
-  `ContinuousLinearMap.exists_nnnorm_le_and_map_range_prod_eq`, which gives this for every linear
+* `SymplecticGeometry.BoxEstimates.mapsConeGraphs_of_hasFDerivAt`: when `Eᵤ` is
+  finite-dimensional and `0 < m`, the derivative of `F` at a point of the open box maps the graph
+  of each linear map of norm at most `S` onto the graph of another
+  (`ContinuousLinearMap.MapsConeGraphs`). It applies
+  `ContinuousLinearMap.mapsConeGraphs_of_mapsTo_cone`, which gives this for every linear
   map of `Eₛ × Eᵤ` that keeps that cone and sends no vector `v` of it with `v.2 ≠ 0` to one with
   `(D v).2 = 0`.
 
@@ -123,20 +124,16 @@ theorem BoxEstimates.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt (hF : BoxEst
 
 /-- **The derivative keeps graphs of slope at most `S`.** Let `Eᵤ` be finite-dimensional, let `F`
 satisfy the box estimates with `0 < m`, `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S`, and let `D`
-be its derivative at a point of the open box. Then `D` maps the graph `{(τ u, u)}` of a linear map
-`τ : Eᵤ →L[ℝ] Eₛ` with `‖τ‖₊ ≤ S` onto the graph of a linear map `τ'` with `‖τ'‖₊ ≤ S`. -/
-theorem BoxEstimates.exists_nnnorm_le_and_map_range_prod_eq_of_hasFDerivAt [FiniteDimensional ℝ Eᵤ]
+be its derivative at a point of the open box. Then `D` maps the graph `{(τ u, u)}` of each linear
+map `τ : Eᵤ →L[ℝ] Eₛ` with `‖τ‖₊ ≤ S` onto the graph of a linear map `τ'` with `‖τ'‖₊ ≤ S`. -/
+theorem BoxEstimates.mapsConeGraphs_of_hasFDerivAt [FiniteDimensional ℝ Eᵤ]
     (hF : BoxEstimates F r k ε B) (hp : p ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r)
     (hD : HasFDerivAt F D p) {m S : ℝ≥0} (hm : 0 < m)
-    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
-    {τ : Eᵤ →L[ℝ] Eₛ} (hτ : ‖τ‖₊ ≤ S) :
-    ∃ τ' : Eᵤ →L[ℝ] Eₛ, ‖τ'‖₊ ≤ S ∧
-      Submodule.map (D : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)
-        (LinearMap.range (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) =
-          LinearMap.range (τ'.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) := by
-  refine D.exists_nnnorm_le_and_map_range_prod_eq
+    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S) :
+    D.MapsConeGraphs S := by
+  refine D.mapsConeGraphs_of_mapsTo_cone
     (fun v hv ↦ (hF.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt hp hD hmS hS hv).2)
-    (fun v hv h0 ↦ ?_) hτ
+    (fun v hv h0 ↦ ?_)
   have h := (hF.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt hp hD hmS hS hv).1
   rw [h0, norm_zero] at h
   exact norm_eq_zero.1 (le_antisymm (nonpos_of_mul_nonpos_right h (by exact_mod_cast hm))
