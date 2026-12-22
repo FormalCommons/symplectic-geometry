@@ -822,7 +822,7 @@ least as `𝔰` (`range_toTrajectoryModuli`). -/
 def toTrajectoryModuli : thickenedModuli σ p q h 𝔰 ∅ → trajectoryModuli σ p q :=
   lift (fun x hx ↦ mk (x.toTrajectoryOfEqEmpty rfl)
       ((x.isStable_iff_of_eq_empty).1 hx))
-    fun x y _ _ e ↦ mk_eq_mk_of_iso _ _ (x.homEquivOfEqEmpty y e)
+    fun x y _ _ e ↦ mk_eq_mk_of_hom _ _ (x.homEquivOfEqEmpty y e)
 
 @[simp]
 theorem toTrajectoryModuli_mk (x : ThickenedTrajectory σ p q h 𝔰 ∅) (hx : x.IsStable) :

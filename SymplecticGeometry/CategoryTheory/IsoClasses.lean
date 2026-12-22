@@ -53,7 +53,7 @@ theorem mk_eq_mk_iff {x y : C} : mk x = mk y ↔ Nonempty (x ⟶ y) :=
   TauCeti.isomorphismClassesMk_eq_iff
 
 /-- Objects joined by an arrow have the same class. -/
-theorem mk_eq_mk_of_iso {x y : C} (e : x ⟶ y) : mk x = mk y :=
+theorem mk_eq_mk_of_hom {x y : C} (e : x ⟶ y) : mk x = mk y :=
   mk_eq_mk_iff.2 ⟨e⟩
 
 /-- **Induction on classes**: a property of the classes that holds for the class of every object
@@ -111,7 +111,7 @@ theorem mk_eq_mk_iff {x y : C} (hx : P x) (hy : P y) : mk x hx = mk y hy ↔ Non
   Quotient.eq.trans ((Setoid.comap_rel _ _ _ _).trans Groupoid.isIsomorphic_iff_nonempty_hom)
 
 /-- Objects that satisfy `P` and are joined by an arrow have the same class. -/
-theorem mk_eq_mk_of_iso {x y : C} (hx : P x) (hy : P y) (e : x ⟶ y) : mk x hx = mk y hy :=
+theorem mk_eq_mk_of_hom {x y : C} (hx : P x) (hy : P y) (e : x ⟶ y) : mk x hx = mk y hy :=
   (mk_eq_mk_iff hx hy).2 ⟨e⟩
 
 /-- **Induction on classes**: a property of the classes that holds for the class of every object
@@ -124,6 +124,10 @@ theorem ind {motive : P.IsoClasses → Prop} (h : ∀ x hx, motive (mk x hx)) (c
 /-- Every class is the class of an object that satisfies `P`. -/
 theorem exists_mk_eq (c : P.IsoClasses) : ∃ x hx, mk x hx = c :=
   ind (fun x hx ↦ ⟨x, hx, rfl⟩) c
+
+/-- The map sending an object of the subtype `{x // P x}` to its class is surjective. -/
+theorem mk_surjective : Function.Surjective (fun x : {x // P x} ↦ mk x.val x.property) :=
+  Quotient.mk_surjective
 
 /-- If no object satisfies `P`, there are no classes. -/
 instance [IsEmpty {x // P x}] : IsEmpty P.IsoClasses :=

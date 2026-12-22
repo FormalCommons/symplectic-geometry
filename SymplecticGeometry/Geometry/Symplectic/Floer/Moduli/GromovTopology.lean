@@ -906,7 +906,7 @@ class of its trajectory, which is stable. It is well defined since an isomorphis
 trajectories is an isomorphism of their trajectories. -/
 def forgetMarks (r : ℕ) : markedModuli σ p q r → trajectoryModuli σ p q :=
   Groupoid.IsoClasses.lift (fun x ↦ ObjectProperty.IsoClasses.mk x.toTrajectory x.isStable)
-    fun _ _ e ↦ ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ e.val.hom
+    fun _ _ e ↦ ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ e.val.hom
 
 /-- Forgetting the marks of the class of a marked trajectory gives the class of its
 trajectory. -/
