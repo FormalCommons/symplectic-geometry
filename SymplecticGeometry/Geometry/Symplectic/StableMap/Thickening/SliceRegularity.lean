@@ -186,14 +186,8 @@ theorem thickened.eventually_mdifferentiableAt_chartRead_fiberTransport_mk
   refine thickened.eventually_mdifferentiableAt_chartRead_fiberTransport hA α hσ ?_
     (Filter.mem_of_superset (hZ.mem_nhds hz₀) fun z hz ↦
       CurveChart.mdifferentiableAt_snd_symm_normalizationLift_comp (hZf z hz) (hZσ z hz))
-  have hy := hZσ z₀ hz₀
-  have h1 : (x₀.b α, (σ.symm (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z₀))).2) =
-      σ.symm (α.val.chart.normalizationLift (x₀.b α) (x₀.φ α z₀)) :=
-    Prod.ext ((PartialDiffeomorph.fst_symm_apply
-      (f := fun y ↦ α.val.chart.family.proj (α.val.chart.family.incl y)) hσ hy).trans
-      (α.val.chart.proj_incl_normalizationLift _ (hZf z₀ hz₀))).symm rfl
-  rw [thickened.chartBase_mk, h1]
-  exact σ.map_target hy
+  rw [thickened.chartBase_mk]
+  exact (α.val.chart.apply_mk_snd_symm_normalizationLift hσ (hZf z₀ hz₀) (hZσ z₀ hz₀)).1
 
 end StableMap
 
