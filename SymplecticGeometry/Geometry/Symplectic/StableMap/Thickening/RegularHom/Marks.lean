@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
-import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
+import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreIso
 
 /-!
 # The extra marks under an arrow of thickened maps
