@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.LocallyFinite
+public import TauCeti.Analysis.Convex.SimplicialComplex.Restrict
 public import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Pure
 public import TauCeti.AlgebraicTopology.SimplicialComplex.VertexScheme
@@ -58,6 +59,8 @@ subdivision lies in no edge.
   `k`-dimensional complex is pure of dimension `k`.
 * `Geometry.SimplicialComplex.IsSubdivision.exists_mem_faces_card_eq`: it has a face with `k + 1`
   vertices if the subdivided complex has a face.
+* `Geometry.SimplicialComplex.isPure_restrictConvexHull_convexHull`: the faces of a complex inside
+  the convex hull of one of its `k`-simplices form a pure complex of dimension `k`.
 * `Geometry.SimplicialComplex.map_val_vertexScheme`: relabeling the faces of the vertex scheme
   by their points gives back the complex.
 * `Geometry.SimplicialComplex.isPure_vertexScheme_iff`,
@@ -138,6 +141,22 @@ theorem exists_mem_vertexScheme_card_eq_iff :
     exact ⟨σ, hσ, (Finset.card_map _).symm⟩
 
 end VertexScheme
+
+section Ring
+
+variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
+  {K : SimplicialComplex 𝕜 E} {t : Finset E} {k : ℕ}
+
+/-- The faces of `K` inside the convex hull of a face `t` with `k + 1` vertices form a pure
+complex of dimension `k`: each of them is a subset of `t`. -/
+theorem isPure_restrictConvexHull_convexHull (ht : t ∈ K.faces) (htk : t.card = k + 1) :
+    (K.restrictConvexHull (convexHull 𝕜 (t : Set E))).IsPure k :=
+  PreAbstractSimplicialComplex.isPure_iff.2 fun _ hs =>
+    have hs := mem_restrictConvexHull_faces.1 hs
+    ⟨t, mem_restrictConvexHull_faces.2 ⟨ht, subset_rfl⟩,
+      (K.face_subset_face_iff hs.1 ht).1 hs.2, htk⟩
+
+end Ring
 
 section Field
 
