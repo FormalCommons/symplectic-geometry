@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.ChartSphereDiviso
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Extension
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.PullbackFiber
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.ZeroOne.Sections
 public import TauCeti.LinearAlgebra.Complex.LinearPart
@@ -20,7 +21,7 @@ import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.RiemannSurface
 # Stabilizing divisors for stable maps
 
 This file is about the divisors that stabilize the domain of a stable map
-([Pardon2016], Lemmas 9.2.7–9.2.9). For now it holds Lemmas 9.2.7 and 9.2.8, and a step of the
+([Pardon2016], Lemmas 9.2.7–9.2.9). For now it holds Lemmas 9.2.7 and 9.2.8, and steps of the
 proof of Lemma 9.2.9.
 
 Let `u` be a `C¹` map from the normalization `Σ i, X i` of a marked nodal curve, with countably
@@ -89,6 +90,19 @@ its own antilinear part
 form in which perturbation terms of data take the pullback
 (`SymplecticGeometry.StableMap.Datum.pullbackPerturbation_toFun_apply`).
 
+The extension of each family of a finite set of cokernel forms is chosen once
+(`SymplecticGeometry.CurveChart.zeroOneFormExtension`). A finite family `η` of perturbation forms
+of a chart spans a thickening datum (`SymplecticGeometry.StableMap.Datum.ofPerturbationForms`):
+its obstruction space is `ℝ^κ ⊗ ℝ[Γ]`, the functions `c.Γ → κ → ℝ` with the representation
+`(Representation.trivial ℝ c.Γ (κ → ℝ)).funLeft c.Γ`, and its perturbation is the equivariant
+extension over the group of the chart (`SymplecticGeometry.CurveChart.equivariantExtension`) of the
+linear map that sends the `k`-th basis vector to `η k`, which it gives back on the vector
+supported at the identity of the group. For a thickened map over a set of data that contains
+this one, the frozen perturbation term at that vector is the form that `η k` extends
+(`SymplecticGeometry.StableMap.ThickenedMap.frozenPerturbation_toFun_single_ofPerturbationForms`).
+This is the form that the regularity of the thickened map of a stable map asks of its obstruction
+space: each cokernel form is reached by the perturbation term at some vector.
+
 ## Main results
 
 * `SymplecticGeometry.StableMap.exists_divisor_isTransverse_of_injective_mfderiv`: near a point
@@ -109,6 +123,10 @@ form in which perturbation terms of data take the pullback
   unfoldings.
 * `SymplecticGeometry.CurveChart.complexAntilinearPart_pullback_eq_fiberEquiv`: such a pullback
   is its own antilinear part.
+* `SymplecticGeometry.StableMap.Datum.ofPerturbationForms`: the thickening datum spanned by a
+  finite family of perturbation forms of a chart, with obstruction space `ℝ^κ ⊗ ℝ[Γ]`.
+* `SymplecticGeometry.StableMap.ThickenedMap.frozenPerturbation_toFun_single_ofPerturbationForms`:
+  the frozen perturbation term of a thickened map over that datum reaches each of the forms.
 
 ## References
 
@@ -462,9 +480,150 @@ theorem complexAntilinearPart_pullback_eq_fiberEquiv [FiniteDimensional ℝ F]
   rw [hs, ha, ← hs]
   exact hη v
 
+/-- **A chosen extension of a family of `(0,1)`-forms to the chart.** For a family `σ` of smooth
+`(0,1)`-forms on the components with values in `(u|_{X i})^*(TM, J)`, whose closed supports miss
+the flag points and the marks, a perturbation form of the chart whose pullback along `φ` is `σ`,
+read in `TM` through `fiberEquiv` (`CurveChart.pullback_zeroOneFormExtension`), chosen by
+`CurveChart.exists_mem_perturbationForms_pullback_eq_fiberEquiv`. -/
+def zeroOneFormExtension [FiniteDimensional ℝ F] [T2Space M]
+    [Fact (finrank ℝ F = 2 * finrank ℂ G)] (hc : c.HasUnfoldings)
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
+    (σ : ∀ i, smoothZeroOneSections G (J.pullbackComplexStructure (componentMap hu i)).Fiber)
+    (hσ : ∀ i, Disjoint (σ i).val.tsupport (Sigma.mk i ⁻¹' (flagPointSet d ∪ range m.point))) :
+    c.perturbationForms I M :=
+  ⟨(c.exists_mem_perturbationForms_pullback_eq_fiberEquiv hu J hc φ σ hσ).choose,
+    (c.exists_mem_perturbationForms_pullback_eq_fiberEquiv hu J hc φ σ hσ).choose_spec.1⟩
+
+/-- The pullback along `φ` of the chosen extension of a family `σ` of `(0,1)`-forms is `σ`, read
+in `TM` through `fiberEquiv`. -/
+theorem pullback_zeroOneFormExtension [FiniteDimensional ℝ F] [T2Space M]
+    [Fact (finrank ℝ F = 2 * finrank ℂ G)] (hc : c.HasUnfoldings)
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
+    (σ : ∀ i, smoothZeroOneSections G (J.pullbackComplexStructure (componentMap hu i)).Fiber)
+    (hσ : ∀ i, Disjoint (σ i).val.tsupport (Sigma.mk i ⁻¹' (flagPointSet d ∪ range m.point)))
+    (i : ι) (y : X i) (v : TangentSpace 𝓘(ℝ, ℂ) y) :
+    c.pullback (c.zeroOneFormExtension hu J hc φ σ hσ).val φ u ⟨i, y⟩ v =
+      (J.pullbackComplexStructure (componentMap hu i)).fiberEquiv y ((σ i).val y v) :=
+  (c.exists_mem_perturbationForms_pullback_eq_fiberEquiv hu J hc φ σ hσ).choose_spec.2 i y v
+
 end CokernelForms
 
 end CurveChart
+
+/-! ### The thickening datum whose obstruction space reaches given perturbation forms -/
+
+namespace StableMap
+
+section CokernelDatum
+
+open scoped VectorBundle.ComplexToReal TauCeti.ComplexManifold
+
+variable {g n r : ℕ} {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M]
+
+namespace Datum
+
+variable (D : Divisor I M) (h : 2 < 2 * g + n + r) (c : CurveChart g n r) {κ : Type}
+  [Fintype κ] (η : κ → c.perturbationForms I M)
+
+/-- **The thickening datum spanned by finitely many perturbation forms.** For a divisor `D`, a
+chart `c` of curves with `r` auxiliary marks, `2 < 2g + n + r`, and a finite family `η` of
+perturbation forms of `c` indexed by `κ`: the datum with obstruction space `ℝ^κ ⊗ ℝ[Γ]`, as
+`c.Γ → κ → ℝ` with the representation `(Representation.trivial ℝ c.Γ (κ → ℝ)).funLeft c.Γ`, and
+with perturbation the equivariant extension (`CurveChart.equivariantExtension`) of the linear map
+`ℝ^κ → c.perturbationForms I M` that sends the `k`-th basis vector to `η k`. The norm on
+`c.Γ → κ → ℝ` is the sup norm. -/
+-- Reducible, so that the obstruction space, the number of marks and the chart of the datum are
+-- `c.Γ → κ → ℝ`, `r` and `c` in the types of statements about it, also for `rw` and `simp`.
+abbrev ofPerturbationForms : Datum I M g n :=
+  letI := Fintype.ofFinite c.Γ
+  { divisor := D
+    r := r
+    two_mul_add_lt := h
+    chart := c
+    E := c.Γ → κ → ℝ
+    ρ := (Representation.trivial ℝ c.Γ (κ → ℝ)).funLeft c.Γ
+    perturbation := c.equivariantExtension (Fintype.linearCombination ℝ η)
+    isIntertwiningMap_perturbation :=
+      c.isIntertwiningMap_equivariantExtension (Fintype.linearCombination ℝ η) }
+
+@[simp]
+theorem ofPerturbationForms_divisor : (ofPerturbationForms D h c η).divisor = D :=
+  (rfl)
+
+@[simp]
+theorem ofPerturbationForms_r : (ofPerturbationForms D h c η).r = r :=
+  (rfl)
+
+theorem ofPerturbationForms_chart : (ofPerturbationForms D h c η).chart = c :=
+  (rfl)
+
+theorem ofPerturbationForms_E : (ofPerturbationForms D h c η).E = (c.Γ → κ → ℝ) :=
+  (rfl)
+
+/-- The perturbation of the datum spanned by `η` is the equivariant extension of the linear map
+that sends the `k`-th basis vector of `ℝ^κ` to `η k`. -/
+theorem ofPerturbationForms_perturbation :
+    (ofPerturbationForms D h c η).perturbation =
+      c.equivariantExtension (Fintype.linearCombination ℝ η) :=
+  (rfl)
+
+/-- **The datum spanned by `η` reaches each `η k`**: the perturbation of the vector supported at
+the identity of the group, with value the `k`-th basis vector of `ℝ^κ`, is `η k`. -/
+theorem ofPerturbationForms_perturbation_single [DecidableEq c.Γ] [DecidableEq κ] (k : κ) :
+    (ofPerturbationForms D h c η).perturbation (Pi.single 1 (Pi.single k 1) : c.Γ → κ → ℝ) =
+      η k := by
+  rw [ofPerturbationForms_perturbation, CurveChart.equivariantExtension_single_one,
+    Fintype.linearCombination_apply_single, one_smul]
+
+end Datum
+
+namespace ThickenedMap
+
+variable {P : Type} {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
+  {A : Finset (Datum I M g n)} {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G]
+  [FiniteDimensional ℂ G]
+
+/-- **The frozen perturbation term reaches the forms of the datum.** Let `x` be a thickened map
+over a set `A` of data that contains the datum spanned by a finite family `η` of perturbation
+forms of a chart `c` (`StableMap.Datum.ofPerturbationForms`), and let `σ k` be a family of smooth
+`(0,1)`-forms on the components with values in `(x.u|_{X i})^*(TM, J_p)` whose reading in `TM`
+through `fiberEquiv` is the pullback of `η k` along the isomorphism `x.φ` of that datum. Then at
+the vector of parameters that is the `k`-th basis vector at the identity of the group of that
+datum, and zero at the other data, the frozen perturbation term of `x` at `x.u` is that reading
+of `σ k`. -/
+theorem frozenPerturbation_toFun_single_ofPerturbationForms [FiniteDimensional ℝ F]
+    [Fact (finrank ℝ F = 2 * finrank ℂ G)] [DecidableEq A] (x : ThickenedMap Jfam β A)
+    (D : Divisor I M) (h : 2 < 2 * g + n + r) (c : CurveChart g n r) [DecidableEq c.Γ] {κ : Type}
+    [Fintype κ] [DecidableEq κ] (η : κ → c.perturbationForms I M)
+    (hα : Datum.ofPerturbationForms D h c η ∈ A)
+    (hu : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : x.curve.X i ↦ x.u ⟨i, y⟩)
+    (σ : κ → ∀ i,
+      smoothZeroOneSections G ((Jfam x.p).pullbackComplexStructure (componentMap hu i)).Fiber)
+    (hη : ∀ k i y v, c.pullback (η k).val (x.φ ⟨_, hα⟩) x.u ⟨i, y⟩ v =
+      ((Jfam x.p).pullbackComplexStructure (componentMap hu i)).fiberEquiv y ((σ k i).val y v))
+    (k : κ) (i : x.curve.ι) (y : x.curve.X i) (v : TangentSpace 𝓘(ℝ, ℂ) y) :
+    x.frozenPerturbation.toFun x.u ⟨i, y⟩
+        (Pi.single (M := fun a : A ↦ a.val.E) ⟨_, hα⟩ (Pi.single 1 (Pi.single k 1))) v =
+      ((Jfam x.p).pullbackComplexStructure (componentMap hu i)).fiberEquiv y
+        ((σ k i).val y v) := by
+  rw [frozenPerturbation_toFun_apply, sum_apply,
+    Finset.sum_eq_single (⟨_, hα⟩ : A)]
+  · rw [Pi.single_eq_same (M := fun a : A ↦ a.val.E),
+      Datum.ofPerturbationForms_perturbation_single, LinearMap.coe_toContinuousLinearMap']
+    exact c.complexAntilinearPart_pullback_eq_fiberEquiv hu (Jfam x.p) (η k).val
+      (x.φ ⟨_, hα⟩) (σ k) (hη k i y) v
+  · intro a _ ha
+    rw [Pi.single_eq_of_ne (M := fun a : A ↦ a.val.E) ha, map_zero, ZeroMemClass.coe_zero,
+      CurveChart.pullback_zero, map_zero, map_zero, zero_apply]
+  · exact fun h ↦ (h (Finset.mem_univ _)).elim
+
+end ThickenedMap
+
+end CokernelDatum
+
+end StableMap
 
 end SymplecticGeometry
 
