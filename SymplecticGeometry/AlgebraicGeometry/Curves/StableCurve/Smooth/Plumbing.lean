@@ -167,6 +167,8 @@ in `(s, t)` that do not vanish together (`TreeCurve.crossRatios_plumb`), and at 
   same point.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_plumb`: near `(0, 0)` the cross ratios of
   the plumbing are quotients of polynomials in the parameters.
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_continuousAt_plumb`: the plumbing is
+  continuous near `(0, 0)`.
 * `SymplecticGeometry.StableCurve.TreeCurve.plumb_zero`: the plumbing of a stable tree at
   parameters `(0, 0)` is its point.
 
@@ -1234,6 +1236,20 @@ theorem eventually_coe_plumb (hC : C.IsStable) :
       (C.plumb hC st.1 st.2 : (Fin 4 ↪ L) → OnePoint ℂ) = C.plumbCrossRatios st.1 st.2 := by
   filter_upwards [C.eventually_plumbCrossRatios_mem_moduliSet hC] with st h
   simp [plumb_def, h]
+
+/-- **The plumbing is continuous near `(0, 0)`**: on a neighbourhood of `0`, its cross ratios
+are the quotients `TreeCurve.plumbCrossRatios` of polynomials in the parameters, which are
+continuous there. -/
+theorem eventually_continuousAt_plumb (hC : C.IsStable) :
+    ∀ᶠ st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) in 𝓝 0,
+      ContinuousAt (fun st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) ↦ C.plumb hC st.1 st.2)
+        st := by
+  filter_upwards [C.eventually_good.eventually_nhds, (C.eventually_coe_plumb hC).eventually_nhds]
+    with st hg hcoe
+  refine IsInducing.subtypeVal.continuousAt_iff.2 (continuousAt_pi.2 fun q ↦ ?_)
+  refine (C.continuousAt_plumbCrossRatios hg q).congr ?_
+  filter_upwards [hcoe] with st' h
+  exact (congrFun h q).symm
 
 /-- **At `(0, 0)` the plumbing of a stable tree is its point** of the space of stable curves. -/
 theorem plumb_zero (hC : C.IsStable) : C.plumb hC 0 0 = C.toModuli hC := by
