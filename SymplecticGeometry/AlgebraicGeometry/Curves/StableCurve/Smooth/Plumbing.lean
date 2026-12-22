@@ -883,9 +883,8 @@ theorem eventually_markVector_ne_zero (v : C.V) (i : L) :
   have hc : Continuous fun st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) ↦
       C.markVector (fun p ↦ C.stratumCoord p + st.1 p) st.2 v i := by
     simp only [markVector_eq_eval_comp]
-    have hse : Continuous fun st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) ↦ Sum.elim st.1 st.2 :=
-      continuous_pi fun k ↦ by cases k <;> simp only [Sum.elim_inl, Sum.elim_inr] <;> fun_prop
-    exact continuous_pi fun j ↦ (MvPolynomial.continuous_eval _).comp hse
+    exact continuous_pi fun j ↦
+      (MvPolynomial.continuous_eval _).comp Homeomorph.sumArrowHomeomorphProdArrow.symm.continuous
   refine hc.continuousAt.eventually_ne ?_
   simpa using C.markVector_zero_ne_zero _ (fun _ _ ↦ C.eq_of_stratumCoord_eq) v i
 
