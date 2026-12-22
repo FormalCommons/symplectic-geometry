@@ -178,6 +178,19 @@ variable {m}
 theorem mem_ambientSet_iff {z : Fin N → ℝ} : z ∈ m.ambientSet ↔ ∀ i ∈ m.corners, 0 ≤ z i :=
   (Iff.rfl)
 
+/-- The ambient set is a neighbourhood of `0` if and only if the model has no corner
+coordinates. -/
+theorem ambientSet_mem_nhds_zero_iff : m.ambientSet ∈ 𝓝 0 ↔ m.corners = ∅ := by
+  have he : m.ambientSet = (m.corners : Set (Fin N)).pi fun _ ↦ Ici 0 := by
+    ext; simp [mem_ambientSet_iff]
+  constructor
+  · intro h
+    rw [← mem_interior_iff_mem_nhds, he, interior_pi_set m.corners.finite_toSet] at h
+    exact Finset.eq_empty_of_forall_notMem fun i hi ↦ by simpa using h i hi
+  · intro h
+    rw [he, h]
+    simp
+
 @[simp]
 theorem mem_divisorSet_iff {z : Fin N → ℝ} :
     z ∈ m.divisorSet ↔

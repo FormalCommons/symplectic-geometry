@@ -32,6 +32,8 @@ the point.
   essential boundary can be read off any chart at it.
 * `SymplecticGeometry.Floer.DivisorChart.eventually_notMem_essBoundary`: the points of `D` near a
   point with a chart of the first kind are not in the essential boundary.
+* `SymplecticGeometry.Floer.closure_essBoundary_inter_subset`: the essential boundary of a
+  divisor with charts at all its points is closed in `D`.
 * `SymplecticGeometry.Floer.isClosed_essBoundary`: the essential boundary of a closed divisor with
   charts at all its points is closed.
 * `SymplecticGeometry.Floer.essBoundary_eq_closure`: it is the closure of the points of
@@ -74,14 +76,7 @@ theorem corners_eq_empty_of_mem_interior (c : DivisorChart I D p)
       rw [range_simplexIncl]
       exact ⟨mem_univ _, mem_univ _, interior_subset hx'⟩
     exact (c.image_source_inter_range.le (mem_image_of_mem _ ⟨hx, hxr⟩)).2
-  refine Finset.eq_empty_of_forall_notMem fun i hi ↦ ?_
-  have hg : Tendsto (fun t : ℝ ↦ Pi.single (M := fun _ ↦ ℝ) i t) (𝓝 0) (𝓝 0) := by
-    simpa using (continuous_single (A := fun _ ↦ ℝ) i).tendsto (0 : ℝ)
-  obtain ⟨t, ht, htneg⟩ := ((eventually_nhdsWithin_of_eventually_nhds
-    (hg (mem_of_superset h0 hsub))).and (self_mem_nhdsWithin (s := Iio (0 : ℝ)))).exists
-  have := DivisorModel.mem_ambientSet_iff.1 ht i hi
-  simp only [Pi.single_eq_same] at this
-  exact (not_le.2 htneg) this
+  exact DivisorModel.ambientSet_mem_nhds_zero_iff.1 (mem_of_superset h0 hsub)
 
 /-- The source of a chart without corner coordinates lies in `M × S¹ × Δⁿ`. -/
 theorem source_subset_range_of_corners_eq_empty (c : DivisorChart I D p)
@@ -128,18 +123,24 @@ theorem eventually_notMem_essBoundary (c : DivisorChart I D p) (h : c.model.extr
 
 end DivisorChart
 
-/-- The essential boundary of a closed divisor with a chart at each of its points is closed. -/
-theorem isClosed_essBoundary (hD : IsDivisorModel I D) (hDc : IsClosed D) :
-    IsClosed (essBoundary I D) := by
-  refine closure_subset_iff_isClosed.1 fun p hp ↦ ?_
-  obtain ⟨c⟩ := isDivisorModel_iff.1 hD p
-    (hDc.closure_subset (closure_mono (essBoundary_subset I D) hp))
+/-- The essential boundary of a divisor with a chart at each of its points is closed in `D`: a
+point of `D` in its closure lies in it. -/
+theorem closure_essBoundary_inter_subset (hD : IsDivisorModel I D) :
+    closure (essBoundary I D) ∩ D ⊆ essBoundary I D := by
+  rintro p ⟨hp, hpD⟩
+  obtain ⟨c⟩ := isDivisorModel_iff.1 hD p hpD
   cases he : c.model.extra with
   | some e => exact c.mem_essBoundary_iff_isSome.2 (by simp [he])
   | none =>
     obtain ⟨q, hq, hq'⟩ := ((mem_closure_iff_frequently.1 hp).and_eventually
       (eventually_nhdsWithin_iff.1 (c.eventually_notMem_essBoundary he))).exists
     exact absurd hq (hq' (essBoundary_subset I D hq))
+
+/-- The essential boundary of a closed divisor with a chart at each of its points is closed. -/
+theorem isClosed_essBoundary (hD : IsDivisorModel I D) (hDc : IsClosed D) :
+    IsClosed (essBoundary I D) :=
+  closure_subset_iff_isClosed.1 fun _ hp ↦ closure_essBoundary_inter_subset hD
+    ⟨hp, hDc.closure_subset (closure_mono (essBoundary_subset I D) hp)⟩
 
 /-- The points of the boundary of `D` over the interior of the simplex lie in its essential
 boundary: a chart there has no corner coordinates, so it has an `extra` coordinate. -/
