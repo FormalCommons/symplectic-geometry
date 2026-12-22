@@ -944,27 +944,13 @@ end ThickenedMap
 the groups of the data of `A` sends the class of a thickened map `x` to the class of `γ • x`
 (`thickened.smul_mk`). It is well defined since the action carries arrows to arrows
 (`ThickenedMap.smulFunctor`) and keeps the finiteness of the automorphism group
-(`ThickenedMap.finite_aut_smul_iff`); its laws hold on classes, through the arrows
-`ThickenedMap.oneSmulHom` and `ThickenedMap.mulSmulHom`. -/
-instance : MulAction ((α : A) → α.val.Γ) (thickened Jfam g n β A) :=
-  letI : SMul ((α : A) → α.val.Γ) (thickened Jfam g n β A) := ⟨fun γ ↦
-    ObjectProperty.IsoClasses.lift
-      (fun x hx ↦ (ObjectProperty.IsoClasses.mk (γ • x)
-        ((ThickenedMap.finite_aut_smul_iff γ x).mpr hx) : thickened Jfam g n β A))
-      fun _ _ _ _ e ↦
-        ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ ((ThickenedMap.smulFunctor γ).map e)⟩
-  have smul_mk (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) :
-      γ • (ObjectProperty.IsoClasses.mk x hx : thickened Jfam g n β A) =
-        ObjectProperty.IsoClasses.mk (γ • x) ((ThickenedMap.finite_aut_smul_iff γ x).mpr hx) :=
-    ObjectProperty.IsoClasses.lift_mk _ _ x hx
-  { one_smul c := by
-      induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
-      rw [smul_mk]
-      exact ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ (ThickenedMap.oneSmulHom x)
-    mul_smul γ δ c := by
-      induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
-      rw [smul_mk, smul_mk, smul_mk]
-      exact ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ (ThickenedMap.mulSmulHom γ δ x) }
+(`ThickenedMap.finite_aut_smul_iff`). -/
+instance : SMul ((α : A) → α.val.Γ) (thickened Jfam g n β A) where
+  smul γ := ObjectProperty.IsoClasses.lift
+    (fun x hx ↦ (ObjectProperty.IsoClasses.mk (γ • x)
+      ((ThickenedMap.finite_aut_smul_iff γ x).mpr hx) : thickened Jfam g n β A))
+    fun _ _ _ _ e ↦
+      ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ ((ThickenedMap.smulFunctor γ).map e)
 
 @[simp]
 theorem thickened.smul_mk (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A)
@@ -972,6 +958,18 @@ theorem thickened.smul_mk (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam �
     γ • (ObjectProperty.IsoClasses.mk x hx : thickened Jfam g n β A) =
       ObjectProperty.IsoClasses.mk (γ • x) ((ThickenedMap.finite_aut_smul_iff γ x).mpr hx) :=
   ObjectProperty.IsoClasses.lift_mk _ _ x hx
+
+/-- The action of the groups of the data on the thickened space is a `MulAction`: its laws hold
+on classes, through the arrows `ThickenedMap.oneSmulHom` and `ThickenedMap.mulSmulHom`. -/
+instance : MulAction ((α : A) → α.val.Γ) (thickened Jfam g n β A) where
+  one_smul c := by
+    induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
+    rw [thickened.smul_mk]
+    exact ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ (ThickenedMap.oneSmulHom x)
+  mul_smul γ δ c := by
+    induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
+    rw [thickened.smul_mk, thickened.smul_mk, thickened.smul_mk]
+    exact ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ (ThickenedMap.mulSmulHom γ δ x)
 
 /-- **The Kuranishi map is equivariant**: the Kuranishi map of a datum `α` of `A` intertwines the
 action of a family `γ` on the thickened space with the representation of `γ α` on the obstruction
