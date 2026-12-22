@@ -71,8 +71,7 @@ theorem eventually_integrableOn_floerEnergyDensity_Ici_prod_Icc (hω : ω.IsClos
   filter_upwards [eventually_ge_atTop a] with s₀ hs₀
   refine (integrableOn_floerEnergyDensity_Ici_prod_Icc hσ (H := -σ.vertexH v)
     (fun t ↦ by rw [Pi.neg_apply, Pi.neg_apply, σ.periodic_vertexH v t])
-    (fun t ↦ ((σ.contMDiff_uncurry_vertexH v).neg.comp (contMDiff_const.prodMk contMDiff_id)).of_le
-      (by simp))
+    (fun t ↦ (σ.contMDiff_vertexH v t).neg)
     (σ.isCompleteVectorField_timeDependentSuspensionField_neg_vertexH v)
     ((σ.contMDiff_hamiltonianVectorField_neg_vertexH v).of_le (by simp))
     (J := fun _ ↦ (σ.vertexJ v).almostComplexStructureAt)
@@ -100,8 +99,7 @@ theorem eventually_integrableOn_floerEnergyDensity_Iic_prod_Icc (hω : ω.IsClos
   filter_upwards [eventually_le_atBot a] with s₀ hs₀
   refine (integrableOn_floerEnergyDensity_Iic_prod_Icc hσ (H := -σ.vertexH v)
     (fun t ↦ by rw [Pi.neg_apply, Pi.neg_apply, σ.periodic_vertexH v t])
-    (fun t ↦ ((σ.contMDiff_uncurry_vertexH v).neg.comp (contMDiff_const.prodMk contMDiff_id)).of_le
-      (by simp))
+    (fun t ↦ (σ.contMDiff_vertexH v t).neg)
     (σ.isCompleteVectorField_timeDependentSuspensionField_neg_vertexH v)
     ((σ.contMDiff_hamiltonianVectorField_neg_vertexH v).of_le (by simp))
     (J := fun _ ↦ (σ.vertexJ v).almostComplexStructureAt)
