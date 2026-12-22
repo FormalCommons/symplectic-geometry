@@ -21,6 +21,9 @@ the components into an isomorphism of functors `ihom (x ⊗ y) ≅ ihom x ⋙ ih
 
 * `CategoryTheory.MonoidalClosed.ihom_map_comp_ihomCurryIso_hom`: naturality of
   `ihomCurryIso x y z` in `z`.
+* `CategoryTheory.MonoidalClosed.ihom_map_comp_ihomCurry`,
+  `CategoryTheory.MonoidalClosed.ihom_map_ihom_map_comp_ihomUncurry`: the same naturality for
+  `ihomCurry` and `ihomUncurry`, the simp normal forms of the two directions.
 * `CategoryTheory.MonoidalClosed.ihomCurryNatIso`: the isomorphism of functors
   `ihom (x ⊗ y) ≅ ihom x ⋙ ihom y` whose components are `ihomCurryIso x y z`.
 
@@ -53,6 +56,15 @@ theorem ihom_map_comp_ihomCurryIso_hom (x y : C) [Closed x] [Closed y] [Closed (
     uncurry_natural_right, ihomCurryIso_hom, uncurry_uncurry_ihomCurry,
     Category.assoc]
 
+/-- Internal currying `ihomCurry x y z : C(x ⊗ y, z) ⟶ C(y, C(x, z))` is natural in `z`. This is
+`ihom_map_comp_ihomCurryIso_hom` in simp normal form. -/
+@[reassoc (attr := simp)]
+theorem ihom_map_comp_ihomCurry (x y : C) [Closed x] [Closed y] [Closed (x ⊗ y)]
+    {z z' : C} (f : z ⟶ z') :
+    (ihom (x ⊗ y)).map f ≫ ihomCurry x y z' =
+      ihomCurry x y z ≫ (ihom y).map ((ihom x).map f) := by
+  simpa using ihom_map_comp_ihomCurryIso_hom x y f
+
 /-- The internal currying isomorphism as an isomorphism of functors
 `C(x ⊗ y, -) ≅ C(y, C(x, -))`, with components `ihomCurryIso x y z`. -/
 def ihomCurryNatIso (x y : C) [Closed x] [Closed y] [Closed (x ⊗ y)] :
@@ -70,6 +82,14 @@ theorem ihomCurryNatIso_hom_app (x y : C) [Closed x] [Closed y] [Closed (x ⊗ y
 theorem ihomCurryNatIso_inv_app (x y : C) [Closed x] [Closed y] [Closed (x ⊗ y)] (z : C) :
     (ihomCurryNatIso x y).inv.app z = ihomUncurry x y z :=
   by simp [ihomCurryNatIso]
+
+/-- Internal uncurrying `ihomUncurry x y z : C(y, C(x, z)) ⟶ C(x ⊗ y, z)` is natural in `z`. -/
+@[reassoc (attr := simp)]
+theorem ihom_map_ihom_map_comp_ihomUncurry (x y : C) [Closed x] [Closed y] [Closed (x ⊗ y)]
+    {z z' : C} (f : z ⟶ z') :
+    (ihom y).map ((ihom x).map f) ≫ ihomUncurry x y z' =
+      ihomUncurry x y z ≫ (ihom (x ⊗ y)).map f := by
+  simpa using (ihomCurryNatIso x y).inv.naturality f
 
 end CategoryTheory.MonoidalClosed
 
