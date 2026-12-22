@@ -35,8 +35,15 @@ subdivision lies in no edge.
 
 ## Main results
 
+* `PreAbstractSimplicialComplex.exists_subset_maximal_of_card_le`: in a complex with a bound on
+  the number of vertices of its faces, every face lies in a maximal face.
+* `Geometry.SimplicialComplex.IsSubdivision.exists_card_le`: every face of a subdivision has at
+  most as many vertices as some face of the subdivided complex.
 * `Geometry.SimplicialComplex.IsSubdivision.card_le`: a face of a subdivision of a pure
   `k`-dimensional complex has at most `k + 1` vertices.
+* `Geometry.SimplicialComplex.convexHull_mem_nhdsWithin_space_of_maximal`: near a point of the
+  intrinsic interior of a maximal face of a locally finite complex, the space of the complex lies
+  in that face.
 * `Geometry.SimplicialComplex.IsSubdivision.card_le_card_of_maximal`: a maximal face of a locally
   finite subdivision has at least as many vertices as any face of the subdivided complex
   containing it.
@@ -60,6 +67,25 @@ subdivision lies in no edge.
 public section
 
 open Set Filter Topology
+
+namespace PreAbstractSimplicialComplex
+
+variable {ι : Type*} {K : PreAbstractSimplicialComplex ι} {m : ℕ} {σ : Finset ι}
+
+/-- In a complex whose faces have at most `m` vertices, every face lies in a maximal face. -/
+theorem exists_subset_maximal_of_card_le (hK : ∀ τ ∈ K, τ.card ≤ m) (hσ : σ ∈ K) :
+    ∃ τ, σ ⊆ τ ∧ Maximal (· ∈ K) τ := by
+  induction hn : m - σ.card using Nat.strong_induction_on generalizing σ with
+  | _ n ih =>
+    by_cases hm : Maximal (· ∈ K) σ
+    · exact ⟨σ, subset_rfl, hm⟩
+    · obtain ⟨τ, hτ, hστ, hτσ⟩ : ∃ τ ∈ K, σ ⊆ τ ∧ ¬τ ⊆ σ := by
+        simpa [Maximal, hσ] using hm
+      have hlt := Finset.card_lt_card ⟨hστ, hτσ⟩
+      obtain ⟨ρ, hτρ, hρ⟩ := ih _ (by have := hK τ hτ; omega) hτ rfl
+      exact ⟨ρ, hστ.trans hτρ, hρ⟩
+
+end PreAbstractSimplicialComplex
 
 namespace Geometry.SimplicialComplex
 
@@ -95,20 +121,47 @@ section Field
 variable {𝕜 E : Type*} [Field 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
   {K L : SimplicialComplex 𝕜 E} {s : Finset E} {k : ℕ}
 
+/-- Every face of a subdivision `L` of `K` has at most as many vertices as some face of `K`. -/
+theorem IsSubdivision.exists_card_le (h : L.IsSubdivision K) (hs : s ∈ L.faces) :
+    ∃ t ∈ K.faces, s.card ≤ t.card := by
+  obtain ⟨t, ht, hst⟩ := h.exists_convexHull_subset hs
+  exact ⟨t, ht, (L.indep hs).card_le_card_of_subset_affineSpan <|
+    (subset_convexHull 𝕜 _).trans (hst.trans (convexHull_subset_affineSpan _))⟩
+
 /-- A face of a subdivision of a pure `k`-dimensional complex has at most `k + 1` vertices. -/
 theorem IsSubdivision.card_le (h : L.IsSubdivision K)
     (hK : K.IsPure k) (hs : s ∈ L.faces) : s.card ≤ k + 1 := by
-  obtain ⟨t, ht, hst⟩ := h.exists_convexHull_subset hs
-  exact ((L.indep hs).card_le_card_of_subset_affineSpan <|
-    (subset_convexHull 𝕜 _).trans (hst.trans (convexHull_subset_affineSpan _))).trans
-    (hK.card_le ht)
+  obtain ⟨t, ht, hst⟩ := h.exists_card_le hs
+  exact hst.trans (hK.card_le ht)
 
 end Field
 
 section Real
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E}
-  {s t : Finset E} {k : ℕ}
+  {s t : Finset E} {x : E} {k : ℕ}
+
+/-- If `s` is a maximal face of a locally finite complex `L` and `x` lies in the intrinsic
+interior of the convex hull of `s`, then every point of the space of `L` close enough to `x` lies
+in the convex hull of `s`. -/
+theorem convexHull_mem_nhdsWithin_space_of_maximal
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E))
+    (hs : Maximal (· ∈ L.faces) s) (hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (s : Set E))) :
+    convexHull ℝ (s : Set E) ∈ 𝓝[L.space] x := by
+  -- The faces of `L` that miss `x` have closed union `C`.
+  set C := ⋃ f : {f : L.faces // x ∉ convexHull ℝ (f : Set E)}, convexHull ℝ (f : Set E)
+  have hC : IsClosed C := (hL.comp_injective Subtype.val_injective).isClosed_iUnion
+    fun f => f.val.val.finite_toSet.isClosed_convexHull ℝ
+  have hxC : x ∉ C := by
+    simp only [C, mem_iUnion, not_exists]
+    exact fun f => f.property
+  -- A point of the space of `L` outside `C` lies in a face of `L` through `x`, which is `s`.
+  refine mem_nhdsWithin.2 ⟨Cᶜ, hC.isOpen_compl, hxC, fun y ⟨hyC, hyL⟩ => ?_⟩
+  obtain ⟨f, hf, hyf⟩ := mem_iUnion₂.1 hyL
+  by_cases hxf : x ∈ convexHull ℝ (f : Set E)
+  · have hsf := subset_of_mem_intrinsicInterior_of_mem_convexHull hs.prop hf hx hxf
+    rwa [(hs.2 hf hsf).antisymm hsf] at hyf
+  · exact absurd (mem_iUnion.2 ⟨⟨⟨f, hf⟩, hxf⟩, hyf⟩) hyC
 
 /-- In a locally finite subdivision `L` of `K`, a maximal face `s` of `L` has at least as many
 vertices as any face `t` of `K` whose convex hull contains that of `s`. -/
@@ -122,35 +175,23 @@ theorem IsSubdivision.card_le_card_of_maximal (h : L.IsSubdivision K)
     have h0 := (L.indep hs.prop).centroid_mem_intrinsicInterior_convexHull
     rwa [Subtype.range_coe_subtype, Finset.setOfPred_mem] at h0
   have hxs : x ∈ convexHull ℝ (s : Set E) := intrinsicInterior_subset hx
-  -- The faces of `L` that miss `x` have closed union `C`.
-  set C := ⋃ f : {f : L.faces // x ∉ convexHull ℝ (f : Set E)}, convexHull ℝ (f : Set E)
-  have hC : IsClosed C := (hL.comp_injective Subtype.val_injective).isClosed_iUnion
-    fun f => f.val.val.finite_toSet.isClosed_convexHull ℝ
-  have hxC : x ∉ C := by
-    simp only [C, mem_iUnion, not_exists]
-    exact fun f => f.property
-  -- A point of the hull of `t` outside `C` lies in a face of `L` through `x`, which is `s`.
-  have hout : ∀ y ∈ convexHull ℝ (t : Set E), y ∉ C → y ∈ convexHull ℝ (s : Set E) := by
-    intro y hy hyC
-    have hyL : y ∈ L.space := h.space_eq ▸ mem_iUnion₂.2 ⟨t, ht, hy⟩
-    obtain ⟨f, hf, hyf⟩ := mem_iUnion₂.1 hyL
-    by_cases hxf : x ∈ convexHull ℝ (f : Set E)
-    · have hsf := subset_of_mem_intrinsicInterior_of_mem_convexHull hs.prop hf hx hxf
-      rwa [(hs.2 hf hsf).antisymm hsf] at hyf
-    · exact absurd (mem_iUnion.2 ⟨⟨⟨f, hf⟩, hxf⟩, hyf⟩) hyC
+  have hloc := mem_nhdsWithin_iff_eventually.1
+    (convexHull_mem_nhdsWithin_space_of_maximal hL hs hx)
   -- Every vertex of `t` lies in the affine span of `s`.
   refine (K.indep ht).card_le_card_of_subset_affineSpan fun v hv => ?_
   have hcont : Continuous fun ε : ℝ => x + ε • (v - x) := by fun_prop
-  have hnear : ∀ᶠ ε in 𝓝[>] (0 : ℝ), x + ε • (v - x) ∉ C ∧ ε ≤ 1 := by
+  have hnear : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      (x + ε • (v - x) ∈ L.space → x + ε • (v - x) ∈ convexHull ℝ (s : Set E)) ∧ ε ≤ 1 := by
     refine (Filter.Eventually.and ?_ (eventually_le_nhds one_pos)).filter_mono
       nhdsWithin_le_nhds
     have h0 : Tendsto (fun ε : ℝ => x + ε • (v - x)) (𝓝 0) (𝓝 x) := by
       simpa using hcont.tendsto 0
-    exact h0.eventually (hC.isOpen_compl.mem_nhds hxC)
-  obtain ⟨ε, ⟨hεC, hε1⟩, hε0⟩ := (hnear.and self_mem_nhdsWithin).exists
+    exact h0.eventually hloc
+  obtain ⟨ε, ⟨hεs, hε1⟩, hε0⟩ := (hnear.and self_mem_nhdsWithin).exists
+  have hyt : x + ε • (v - x) ∈ convexHull ℝ (t : Set E) :=
+    (convex_convexHull ℝ _).add_smul_sub_mem (hst hxs) (subset_convexHull ℝ _ hv) ⟨hε0.le, hε1⟩
   have hy : x + ε • (v - x) ∈ convexHull ℝ (s : Set E) :=
-    hout _ ((convex_convexHull ℝ _).add_smul_sub_mem (hst hxs)
-      (subset_convexHull ℝ _ hv) ⟨hε0.le, hε1⟩) hεC
+    hεs (h.space_eq ▸ mem_iUnion₂.2 ⟨t, ht, hyt⟩)
   set A := affineSpan ℝ (s : Set E)
   have hxA : x ∈ A := convexHull_subset_affineSpan _ hxs
   have hd : ε • (v - x) ∈ A.direction := by
@@ -167,22 +208,10 @@ theorem IsSubdivision.isPure (h : L.IsSubdivision K)
     (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E))
     (hK : K.IsPure k) :
     L.IsPure k := by
-  -- Every face of `L` lies in a maximal one, since the numbers of vertices are bounded.
-  have hmax : ∀ n, ∀ s ∈ L.faces, k + 1 - s.card = n →
-      ∃ u, s ⊆ u ∧ Maximal (· ∈ L.faces) u := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | _ n ih =>
-      intro s hs hn
-      by_cases hm : Maximal (· ∈ L.faces) s
-      · exact ⟨s, subset_rfl, hm⟩
-      · obtain ⟨f, hf, hsf, hfs⟩ : ∃ f ∈ L.faces, s ⊆ f ∧ ¬f ⊆ s := by
-          simpa [Maximal, hs] using hm
-        have hlt := Finset.card_lt_card ⟨hsf, hfs⟩
-        obtain ⟨u, hfu, hu⟩ := ih _ (by have := h.card_le hK hf; omega) f hf rfl
-        exact ⟨u, hsf.trans hfu, hu⟩
   refine PreAbstractSimplicialComplex.isPure_iff.2 fun s hs => ?_
-  obtain ⟨u, hsu, hu⟩ := hmax _ s hs rfl
+  -- Every face of `L` lies in a maximal one, since the numbers of vertices are bounded.
+  obtain ⟨u, hsu, hu⟩ :=
+    PreAbstractSimplicialComplex.exists_subset_maximal_of_card_le (fun _ => h.card_le hK) hs
   obtain ⟨t, ht, hut⟩ := h.exists_convexHull_subset hu.prop
   obtain ⟨t', ht', htt', hcard⟩ := hK.exists_coface ht
   have hle := h.card_le_card_of_maximal hL hu ht' (hut.trans (convexHull_mono htt'))
