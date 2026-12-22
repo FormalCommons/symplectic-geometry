@@ -85,9 +85,8 @@ points are finitely many, and the lift is continuous off them. -/
 theorem isOpen_compl_flagPointSet_inter_preimage_normalizationLift (b : c.B) {U : Set c.Y}
     (hU : IsOpen U) :
     IsOpen ((flagPointSet (c.fibre b).data)ᶜ ∩ c.normalizationLift b ⁻¹' U) :=
-  ContinuousOn.isOpen_inter_preimage
-    (fun _ hz ↦ (c.normalizationLift_spec b hz).2.1.continuousAt.continuousWithinAt)
-    (flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl hU
+  (c.continuousOn_normalizationLift b).isOpen_inter_preimage
+    (complFlagPointSet (c.fibre b).data).isOpen hU
 
 /-- **The vertical differential of the lift of the normalization is injective** off the flag
 points: at a point `z` of the normalization of the curve over `b` that is not a flag point, the

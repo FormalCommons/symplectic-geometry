@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEnergy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRootNeck
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostLevel
 import TauCeti.MeasureTheory.Integral.EnergyConcentration
 
@@ -195,13 +194,8 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_su
       (m z = ∑ j, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v j) y) ∧
       ∀ j, (∀ y y', L.v j y = L.v j y') → 2 ≤ (L.Z j).card by
     obtain ⟨L, hgap, hid, hsum, hghost⟩ := hlev
-    choose V hVv hVq hV hVh hE using fun j ↦
-      (L.isBubbleLevel j).exists_contMDiff_isPseudoholomorphic_onePoint_energy_eq
-    exact ⟨{
-        toBubbleTreeLevels := L, sphere := V, sphere_coe := hVv, sphere_infty := hVq,
-        contMDiff_sphere := hV, isPseudoholomorphic_sphere := hVh,
-        eq_sum_energy := hsum.trans (Finset.sum_congr rfl fun j _ ↦ (hE j).symm) },
-      hgap, hid, hghost, hE⟩
+    obtain ⟨T, rfl⟩ := L.exists_bubbleTreeSpheres hsum
+    exact ⟨T, hgap, hid, hghost, T.energy_sphere⟩
   -- The energy densities of the shifted cylinders are continuous, so integrable on balls.
   have hint (k : ℕ) (y : ℝ × ℝ) (R : ℝ) : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0)
       (σ.cylinderKt φ (r k)) (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2))) (ball y R) :=
