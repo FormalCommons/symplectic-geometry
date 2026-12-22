@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ScaledInversion
 public import TauCeti.Combinatorics.Graph.Serre.SpanningTree
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 
@@ -52,9 +53,9 @@ map of `e` carries it to points tending to the flag point of `e`
 (`TreeCurve.tendsto_plumbing_smul`, from `OnePoint.tendsto_scaledInversion_smul`), which is the
 projection onto `v` (`TreeCurve.pointToward_eq_flagPoint`).
 
-For `t` near `0`, the coordinates of the marks on a component are pairwise distinct
-(`TreeCurve.eventually_injective_plumbingCoord`): on the component of the mark of `i`, the limits
-of the coordinates of the marks of `i` and of `j ≠ i` are distinct projections
+When the parameters of all nodes are near `0`, the coordinates of the marks on a component are
+pairwise distinct (`TreeCurve.eventually_injective_plumbingCoord`): on the component of the mark
+of `i`, the limits of the coordinates of the marks of `i` and of `j ≠ i` are distinct projections
 (`TreeCurve.pointToward_ne_of_isBetween`), and the coordinates on two components differ by a
 Möbius transformation. So they form a configuration of distinct points on the sphere. Its cross
 ratios do not depend on the component, since Möbius transformations preserve cross ratios. On a
@@ -158,10 +159,7 @@ theorem tendsto_plumbing_smul {α : Type*} {l : Filter α} {t : α → C.Flag �
 /-- The plumbing map of the reverse of a branch is the inverse of its plumbing map. -/
 theorem plumbing_rev (t : C.Flag → ℂˣ) (e : (serreGraph C.data).E) :
     C.plumbing t ((serreGraph C.data).rev e) = (C.plumbing t e)⁻¹ := by
-  -- A branch and its reverse have the same node.
-  have h : ((serreGraph C.data).rev e).1 = e.1 := by
-    simpa using congrArg Prod.fst (serreGraph_rev (d := C.data) e)
-  simp [plumbing_def, mul_assoc, h]
+  simp [plumbing_def, mul_assoc]
 
 /-- **The transition map between two components.** For units `t f`, one for each node `f`, and
 components `v` and `w`, the weight of the path in the tree from `v` to `w` for the plumbing maps
