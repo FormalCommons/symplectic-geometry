@@ -72,7 +72,9 @@ the component of the mark applied to `![x i, 1]`. All three commute with ring ho
 (`TreeCurve.map_transitionMatrix` and its siblings). So for the positions
 `stratumCoord C p + s p` they are polynomial in `(s, t)`: the evaluations at `(s, t)` of the same
 matrices over `MvPolynomial ((C.Flag × Bool ⊕ L) ⊕ C.Flag) ℂ` with the parameters as variables
-(`TreeCurve.transitionMatrix_eq_map_eval`), at every `t`, `t f = 0` included.
+(`TreeCurve.transitionMatrix_eq_map_eval`), at every `t`, `t f = 0` included. The vector of a mark
+on `v` involves only the gluing parameters of the nodes on the path in the tree from `v` to the
+mark (`TreeCurve.markVector_congr_of_crosses`).
 
 Over a field, where every `t f` is nonzero, the transition matrices are invertible
 (`TreeCurve.det_transitionMatrix_ne_zero`). They compose along the tree only up to a nonzero
@@ -94,7 +96,8 @@ through the first branch `e` of the path (`TreeCurve.transitionMatrix_eq_mul_of_
 reverse of `e`. So at `(s, t) = (0, 0)` the vector spans the line of
 `stratumChart C v • C.pointToward v i` (`TreeCurve.mk_markVector_stratumCoord_zero`), and, its
 entries being polynomial, it stays nonzero near `(0, 0)`
-(`TreeCurve.eventually_markVector_ne_zero`).
+(`TreeCurve.eventually_markVector_ne_zero`). There the vectors of two marks with distinct
+projections onto `v` are independent (`TreeCurve.det_markVector_stratumCoord_zero_ne_zero`).
 
 For a quadruple `q` of labels, `TreeCurve.plumbComponent C q` is a component onto which the
 projections of the marks of `q 0`, `q 1`, `q 2` are distinct. With `v k` the vectors of the marks
@@ -667,6 +670,29 @@ theorem markVector_eq_mulVec_of_crosses (x : C.Flag × Bool ⊕ L → R) (t : C.
   rw [C.transitionMatrix_eq_mul_of_crosses x t he, ← Matrix.mulVec_mulVec]
   exact congrArg _ (C.markVector_def x t _ i).symm
 
+/-- **The vector of a mark depends only on the gluing parameters along its path.** If `t` and
+`t'` agree at the node of every branch on the path in the tree from `v` to the component of the
+mark of `i`, the vectors of that mark on `v` for `t` and for `t'` are equal. -/
+theorem markVector_congr_of_crosses (x : C.Flag × Bool ⊕ L → R) {t t' : C.Flag → R} {v : C.V}
+    {i : L} (h : ∀ e, (serreGraph C.data).Crosses v (C.marking.point i).1 e → t e.1 = t' e.1) :
+    C.markVector x t v i = C.markVector x t' v i := by
+  induction hn : (serreGraph C.data).dist v (C.marking.point i).1
+    using Nat.strong_induction_on generalizing v with
+  | _ n ih =>
+  by_cases hv : (C.marking.point i).1 = v
+  · subst hv
+    rw [markVector_fst, markVector_fst]
+  obtain ⟨e, rfl, he⟩ := exists_crosses_of_fst_ne hv
+  -- The path from the source of `e` to the mark starts with `e`; its target is closer to the mark.
+  have hdist :
+      (serreGraph C.data).dist ((serreGraph C.data).tgt e) (C.marking.point i).1 < n := by
+    rw [← hn, he.dist_src_eq]
+    lia
+  have ih' := ih _ hdist (v := (serreGraph C.data).tgt e)
+    (fun e' he' ↦ h e' (he.isBetween_tgt.crosses_of_crosses_right he')) rfl
+  rw [C.markVector_eq_mulVec_of_crosses x t he, C.markVector_eq_mulVec_of_crosses x t' he,
+    plumbingMatrix_def, plumbingMatrix_def, h e he, ih']
+
 /-- A ring homomorphism carries the vector of a mark to the vector of the mark for the images of
 the positions and of the gluing parameters. -/
 theorem map_markVector (φ : R →+* S) (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R) (v : C.V)
@@ -901,6 +927,18 @@ theorem mk_markVector_stratumCoord_zero (v : C.V) (i : L) :
   rw [← hcoe, equivProjectivization_apply_coe, Projectivization.mk_eq_mk_iff']
   exact ⟨c, h.symm⟩
 
+/-- **At `(s, t) = (0, 0)` the vectors of two marks with distinct projections are
+independent**: for the positions `stratumCoord C p` and all gluing parameters `0`, if the marks of
+`i` and `j` project to distinct points of `v`, their vectors on `v` are the rows of a matrix of
+nonzero determinant. -/
+theorem det_markVector_stratumCoord_zero_ne_zero {v : C.V} {i j : L}
+    (h : C.pointToward v i ≠ C.pointToward v j) :
+    (Matrix.of ![C.markVector C.stratumCoord 0 v i, C.markVector C.stratumCoord 0 v j]).det ≠
+      0 := by
+  rw [Ne, ← eq_iff_det_eq_zero (C.mk_markVector_stratumCoord_zero v i).symm
+    (C.mk_markVector_stratumCoord_zero v j).symm]
+  exact (MulAction.injective _).ne h
+
 /-- **The vectors of the marks are continuous in the parameters**, their entries being
 polynomials in `(s, t)` (`TreeCurve.markVector_eq_eval_comp`). -/
 theorem continuous_markVector (v : C.V) (i : L) :
@@ -1044,9 +1082,8 @@ private theorem eventually_det_mv_ne_zero {v : C.V} {i j : L}
     (h : C.pointToward v i ≠ C.pointToward v j) :
     ∀ᶠ st in 𝓝 0, (of ![C.mv st v i, C.mv st v j]).det ≠ 0 := by
   refine (C.continuous_det_mv v i j).continuousAt.eventually_ne ?_
-  rw [mv_zero, mv_zero, Ne, ← eq_iff_det_eq_zero (C.mk_markVector_stratumCoord_zero v i).symm
-    (C.mk_markVector_stratumCoord_zero v j).symm]
-  exact (MulAction.injective _).ne h
+  rw [mv_zero, mv_zero]
+  exact C.det_markVector_stratumCoord_zero_ne_zero h
 
 /-- The conditions on the parameters under which the plumbing is computed. -/
 private def Good (st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ)) : Prop :=

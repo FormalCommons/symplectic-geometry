@@ -239,7 +239,7 @@ theorem eventually_pullback_eq_zero {η : c.family.RelativeForms I M}
     ∀ᶠ z in 𝓝 z₀, ∀ u : (Σ i, X i) → M, c.pullback η φ u z = 0 := by
   have hc : Continuous fun z : Σ i, X i ↦ (c.fibreHomeomorph b (Quotient.mk _ (φ z)) : c.X) :=
     continuous_subtypeVal.comp ((c.fibreHomeomorph b).continuous.comp
-      (continuous_quotient_mk'.comp φ.contMDiff_real.continuous))
+      (continuous_quotient_mk'.comp φ.continuous))
   filter_upwards [hc.continuousAt.preimage_mem_nhds h] with z hz u
   by_cases hφz : φ z ∈ flagPointSet (c.fibre b).data
   · exact c.pullback_eq_zero_of_mem η φ u hφz
