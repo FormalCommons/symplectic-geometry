@@ -138,6 +138,7 @@ theorem contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL
   -- compositions whose middle spaces are `ℂ` only by definition, which `rw` does not see through.
   exact congrArg ((trivializationAt F (TangentSpace I) q₀).continuousLinearMapAt ℝ (qf p))
     (LinearMap.congr_fun key v).symm
+
 end StableMap
 
 namespace CurveChart
