@@ -9,6 +9,7 @@ public import SymplecticGeometry.Analysis.Normed.Module.Ball.Collar
 public import SymplecticGeometry.Topology.MetricSpace.Ball
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.RelativeFundamentalClass
 public import TauCeti.Geometry.Manifold.Complex.FundamentalClass
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # The closed unit disc and the local orientation of `ℂ`
@@ -96,9 +97,6 @@ private abbrev discVal : C(closedBall (0 : ℂ) 1, ℂ) := ContinuousMap.subtype
 
 private abbrev discCenter : openDisc := ⟨0, mem_ball_self one_pos⟩
 
-private lemma preimage_discVal_subset : discVal ⁻¹' {0} ⊆ {ι discCenter} :=
-  fun _ hw ↦ Subtype.ext hw
-
 /-- **The fundamental class of the closed unit disc in `ℂ`.** Orient the open unit disc as an
 open subset of `ℂ` (`TauCeti.complexHomologicalOrientation`). The inclusion of the closed unit
 disc into `ℂ`, a map of pairs from the disc relative to its boundary circle to `(ℂ, ℂ ∖ {0})`,
@@ -117,10 +115,12 @@ theorem localHomologyMap_fundamentalClassRel_closedBall
       (Complex.orientation.localOrientation Complex.finrank_real_complex).val := by
   have hval : IsOpenEmbedding (Subtype.val : openDisc → ℂ) :=
     openDisc.isOpen.isOpenEmbedding_subtypeVal
+  have hpre : discVal ⁻¹' {0} ⊆ {ι discCenter} :=
+    (ContinuousMap.preimage_subtypeVal_singleton _ (ι discCenter)).subset
   have h1 : localHomologyMap R discVal h 2 =
       localHomologyRestriction R (singleton_subset_iff.2 (mem_range_self discCenter)) 2 ≫
-        localHomologyMap R discVal preimage_discVal_subset 2 :=
-    (localHomologyRestriction_comp_localHomologyMap R discVal _ preimage_discVal_subset 2).symm
+        localHomologyMap R discVal hpre 2 :=
+    (localHomologyRestriction_comp_localHomologyMap R discVal _ hpre 2).symm
   rw [h1, ConcreteCategory.comp_apply,
     HomologicalOrientation.localHomologyRestriction_fundamentalClassRel,
     localHomologyIsoOfIsOpenEmbedding_hom, ← ConcreteCategory.comp_apply, localHomologyMap_comp,
