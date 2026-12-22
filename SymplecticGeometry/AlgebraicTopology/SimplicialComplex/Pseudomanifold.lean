@@ -62,6 +62,8 @@ dimension this adds no simplex of the dimension of the orientation.
 
 ## Main results
 
+* `PreAbstractSimplicialComplex.facetAdj_of_card_inter_eq`: two `k`-simplices whose
+  intersection is nonempty and has `k` vertices are adjacent.
 * `PreAbstractSimplicialComplex.isPseudomanifold_simplex`,
   `PreAbstractSimplicialComplex.pseudomanifoldBoundary_simplex`: a simplex on `k + 1` vertices is
   a pseudomanifold of dimension `k`, whose boundary is `simplexBoundary V`.
@@ -226,6 +228,16 @@ variable {K k} in
 theorem FacetAdj.symm {σ σ' : Finset ι} (h : K.FacetAdj k σ σ') : K.FacetAdj k σ' σ := by
   obtain ⟨τ, hτ, hτc, hσ, hσ'⟩ := facetAdj_iff.mp h
   exact facetAdj_iff.mpr ⟨τ, hτ, hτc, hσ', hσ⟩
+
+variable {K k} in
+/-- Two `k`-simplices of `K` whose intersection is nonempty and has `k` vertices are adjacent:
+both contain that intersection, which is a `(k - 1)`-simplex of `K`. -/
+theorem facetAdj_of_card_inter_eq [DecidableEq ι] {σ σ' : Finset ι} (hσ : σ ∈ K) (hσ' : σ' ∈ K)
+    (hσk : σ.card = k + 1) (hσ'k : σ'.card = k + 1) (hne : (σ ∩ σ').Nonempty)
+    (hcard : (σ ∩ σ').card = k) : K.FacetAdj k σ σ' :=
+  facetAdj_iff.mpr ⟨σ ∩ σ', (K.isRelLowerSet_faces hσ).2 Finset.inter_subset_left hne, hcard,
+    mem_cofacets.mpr ⟨hσ, hσk, Finset.inter_subset_left⟩,
+    mem_cofacets.mpr ⟨hσ', hσ'k, Finset.inter_subset_right⟩⟩
 
 section Map
 
