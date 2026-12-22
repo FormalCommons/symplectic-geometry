@@ -16,8 +16,8 @@ The collar theorem that the collar of a filling rests on is Hirsch, *Differentia
 *Introduction to Smooth Manifolds*, 2nd ed., Theorem 9.25.
 
 Paths of Tau Ceti files are relative to `.lake/packages/TauCeti/TauCeti/`,
-and every Tau Ceti name below was checked at commit `e0e414c`, the version
-pinned when this file was written.
+and every Tau Ceti name below was checked, when it was written, at the
+version then pinned: at first commit `e0e414ce5752`.
 Paths of new files are under `SymplecticGeometry/`. Names are written in
 full; a new name without a namespace is in `SymplecticGeometry`.
 

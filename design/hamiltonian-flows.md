@@ -9,9 +9,9 @@ Proposition 3.1.10 and the discussion after it, Definition 3.1.13,
 Exercise 3.1.14 and Remark 3.1.15, with the correction to p. 100 in
 [McDuffSalamon2019Errata].
 
-All declarations of Tau Ceti and Mathlib named below were checked against
-Tau Ceti `v4.37.0-rc1` and its Mathlib, the versions pinned when this file
-was written. Paths of Tau Ceti files are relative to
+All declarations of Tau Ceti and Mathlib named below were checked, when
+they were added here, against the versions then pinned: at first Tau Ceti
+`v4.37.0-rc1` (commit `e0e414ce5752`) and its Mathlib. Paths of Tau Ceti files are relative to
 `.lake/packages/TauCeti/TauCeti/`.
 
 ## What there is, and what is missing
