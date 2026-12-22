@@ -15,6 +15,7 @@ public import TauCeti.AlgebraicTopology.Cohomology.Local.Orientation
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.StdSimplex
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # The class of a positively oriented simplex in local homology
@@ -161,7 +162,8 @@ theorem relativeClass_eq_fundamentalClassOn [FiniteDimensional ℝ E'] [T2Space 
   let f : C(U, C) := ⟨g ∘ (↑), hg.continuous⟩
   let ι : C(U, EuclideanSpace ℝ (Fin 2)) := ⟨(↑), continuous_subtypeVal⟩
   have hf : f ⁻¹' {f p'} ⊆ {p'} := fun _ hz ↦ hg.injective hz
-  have hι : ι ⁻¹' {ι p'} ⊆ {p'} := fun _ hz ↦ Subtype.ext hz
+  have hι : ι ⁻¹' {ι p'} ⊆ {p'} :=
+    (ContinuousMap.preimage_subtypeVal_singleton (U : Set (EuclideanSpace ℝ (Fin 2))) p').subset
   have hstd := TopPair.range_toSSetObjEquiv_δ_fullSimplex_subset hp
   -- The faces of the simplex read on `U` avoid `p`.
   have hσU := TopPair.range_toSSetObjEquiv_δ_subset_of_toSSet_map_app ι (S := {p'}) (T := {p})
