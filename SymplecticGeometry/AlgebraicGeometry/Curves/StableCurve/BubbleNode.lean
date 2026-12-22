@@ -782,12 +782,12 @@ theorem pointToward_bubbleNode_none_some (j : L) :
       else OnePoint.infty := by
   split_ifs with h
   · refine pointToward_bubbleNode_none_some_of_crosses_true ?_
-    exact (pointToward_eq_flagPoint_iff (serreGraph_src_true f)).1 (by rwa [flagPoint_true])
-  · have h' := pointToward_eq_flagPointToward_of_pointToward_ne (data_fst_ne_data_snd f).symm
+    exact (pointToward_data_snd_eq_flagPointToward_iff f j).1
       (by rwa [flagPointToward_data_snd_data_fst])
-    rw [flagPointToward_data_fst_data_snd] at h'
-    refine pointToward_bubbleNode_none_some_of_crosses_false ?_
-    exact (pointToward_eq_flagPoint_iff (serreGraph_src_false f)).1 (by rwa [flagPoint_false])
+  · refine pointToward_bubbleNode_none_some_of_crosses_false
+      ((pointToward_data_fst_eq_flagPointToward_iff f j).1 ?_)
+    exact pointToward_eq_flagPointToward_of_pointToward_ne (data_fst_ne_data_snd f).symm
+      (by rwa [flagPointToward_data_snd_data_fst])
 
 /-- **Inserting a new sphere at a node keeps the cross ratios** of the old marks: for a quadruple
 `q` of distinct labels of `C`, the cross ratio of the quadruple of marks `some (q k)` of

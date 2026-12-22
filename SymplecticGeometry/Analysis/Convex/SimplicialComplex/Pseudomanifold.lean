@@ -232,9 +232,8 @@ theorem IsSubdivision.exists_cofacets_eq_setOf_convexHull_subset (h : L.IsSubdiv
   -- A point of the open simplex of `τ` lies in the open simplex of `σ`, so `σ` is the only
   -- `k`-simplex of `K` whose convex hull contains that of a cofacet of `τ`.
   have hx := L.centroid_mem_intrinsicInterior_convexHull hτ
-  have hxσ := Finset.mem_intrinsicInterior_convexHull_of_forall_not_subset_erase (K.indep hσ)
-    hτσ hx fun v hv => not_convexHull_subset_of_subset_of_card_eq hσ (L.nonempty_of_mem_faces hτ)
-      hτk hρ _ (Finset.erase_subset v σ) (by rw [Finset.card_erase_of_mem hv]; omega)
+  have hxσ := centroid_mem_intrinsicInterior_convexHull_of_forall_not_subset hσ hτ (by omega) hτσ
+    (not_convexHull_subset_of_subset_of_card_eq hσ (L.nonempty_of_mem_faces hτ) hτk hρ)
   ext t
   rw [mem_cofacets]
   refine ⟨fun ⟨ht, htk, hτt⟩ => ?_, fun ⟨ht, htk, hτt, _⟩ => ⟨ht, htk.trans hσk, hτt⟩⟩

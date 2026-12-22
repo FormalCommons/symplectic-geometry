@@ -736,12 +736,10 @@ theorem IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric
     hpC.mono fun n hn y hy x ↦ hF.tames _ hn y (hΩD hy) x
   -- At a level whose root is an `IsConvergentRoot` for `c₀`, the composed scales tend to `0⁺`
   -- and the composed centres tend to `c₀`.
-  have hlev : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄ ⦃ε' : ℕ → ℝ⦄ ⦃s' : ℕ → ℝ × ℝ⦄
-      ⦃Z : Finset (ℝ × ℝ)⦄ ⦃v : ℝ × ℝ → M⦄ ⦃q : M⦄ ⦃m' : ℝ × ℝ → ℝ⦄ ⦃a : ℝ⦄,
-      IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u s ε w₀ ε' s' Z v q m' a →
-      IsConvergentRoot c₀ s ε w₀ → Tendsto (fun n ↦ ε n * ε' n) atTop (𝓝[>] 0) ∧
-        Tendsto (fun n ↦ s n + ε n • s' n) atTop (𝓝 c₀) :=
-    fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ hl.tendsto_mul_scale_and_tendsto_add_smul hP
+  have hlev := fun ⦃s ε w₀ ε' s' Z v q m' a⦄
+      (hl : IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u s ε w₀ ε' s' Z v q m' a)
+      (hP : IsConvergentRoot c₀ s ε w₀) ↦
+    hl.tendsto_mul_scale_and_tendsto_add_smul hP
   -- The hypotheses at the levels below the root, as in `IsBubbleTree.isBubbleTreeNeck_of_tendsto`
   -- and `IsBubbleTree.isBubbleTreeNeck_of_parametric`.
   have hball ⦃c : ℕ → ℝ × ℝ⦄ ⦃κ : ℕ → ℝ⦄ (hc : Tendsto c atTop (𝓝 c₀))
