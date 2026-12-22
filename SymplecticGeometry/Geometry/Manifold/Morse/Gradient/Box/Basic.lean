@@ -73,7 +73,7 @@ The construction has two steps.
   (`NegGradientBoxChart.addL_apply_eq_add`), so a point read in `B.stable × B.unstable` or in
   `range P × ker P` is the same point of `M` (`NegGradientBoxChart.read_eq_symm_add`).
 * `SymplecticGeometry.NegGradientBoxChart.addLEquiv`: `B.addL` as a continuous linear
-  equivalence `B.stable × B.unstable ≃L[ℝ] E` (`NegGradientBoxChart.coe_addLEquiv`), whose
+  equivalence `(B.stable × B.unstable) ≃L[ℝ] E` (`NegGradientBoxChart.coe_addLEquiv`), whose
   inverse sends `v` to `P v` and `v - P v`, read in the stable and unstable subspaces
   (`NegGradientBoxChart.addLEquiv_symm_apply`).
 * `SymplecticGeometry.NegGradientBoxChart.readStable`: the stable coordinate of a point of `M`,
@@ -552,10 +552,10 @@ theorem P_addL (x : B.stable × B.unstable) : B.P (B.addL x) = B.stableEquivRang
   have h2 : B.P (B.unstableEquivKer x.2 : E) = 0 := (B.unstableEquivKer x.2).property
   rw [addL_apply_eq_add, map_add, h1, h2, add_zero]
 
-/-- The map `B.addL` as a continuous linear equivalence `B.stable × B.unstable ≃L[ℝ] E`: since the
-stable and unstable subspaces of a box chart are complements, every vector of the model space is
-read as `x + y` for exactly one pair of a stable vector `x` and an unstable vector `y` at the
-critical point. -/
+/-- The map `B.addL` as a continuous linear equivalence `(B.stable × B.unstable) ≃L[ℝ] E`:
+since the stable and unstable subspaces of a box chart are complements, every vector of the model
+space is read as `x + y` for exactly one pair of a stable vector `x` and an unstable vector `y` at
+the critical point. -/
 noncomputable def addLEquiv : (B.stable × B.unstable) ≃L[ℝ] E :=
   (B.stable.prodEquivOfIsCompl B.unstable B.isCompl_stable_unstable).toContinuousLinearEquiv.trans
     (tangentSpaceCastModel 𝓘(ℝ, E) c)
