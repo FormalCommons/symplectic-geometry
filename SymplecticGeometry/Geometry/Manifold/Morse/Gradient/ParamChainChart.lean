@@ -173,6 +173,68 @@ theorem succDisc_eq {X Y W : Type*} {k : ℕ} {a : ℝ} {S : Set Y}
     NegGradientBoxChart.readStable_read _ hq]
   exact congrArg _ hpr
 
+/-- **The disc of the step through box `k + 1` on its chains, over the new cube.** Let `P`, `m`,
+`h` and `μ` be as in `BoxChainData.succDisc_eq`. Let the triples `(τ' k, m (Fin.init τ', y), s)`
+for `(τ', y, s)` in `[0, a'] ^ (k + 2) × S × closedBall 0 δ₁'` lie in a set `A₁` over which the
+transition carries the exit read from `ν q.1 q.2.1 q.2.2 u` to the point read from
+`(Γ' q.1 q.2.1 q.2.2 u, u)` for `‖u‖ ≤ R ≤ r (k + 1)`; let the discs `Γ' q` map the closed ball of
+radius `R` into that of radius `r (k + 1)`, where box `k + 1` reads points, and `pr` read `q.2.2`
+off them; and let the disc of box `k + 1` be `BoxChainData.succDisc μ Γ' pr`. Then, on the chain
+`P (τ, y, ν (τ k) (m (τ, y)) s u)` with `τ ∈ [0, a'] ^ (k + 1)`, `y ∈ S`, `‖s‖ ≤ δ₁'` and
+`‖u‖ ≤ R`, this disc is `Γ' (τ k) (m (τ, y)) s` at every box parameter in `[0, a']`, as
+`BoxChainData.exists_continuousOn_mem_paramChains_succ` asks of the discs. -/
+theorem apply_eq_of_eq_succDisc {X Y W : Type*} [SeminormedAddCommGroup W] {k : ℕ}
+    {a a' δ₁' R : ℝ} (ha : a' ≤ a) (hR : R ≤ D.r (k + 1))
+    (hread' : MapsTo (D.B (k + 1)).addL
+      (closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)) ×ˢ
+        closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1))) (D.B (k + 1)).q.target)
+    {S : Set Y} {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
+    {m : (Fin (k + 1) → ℝ) × Y → X} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
+    (hPτ : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
+      ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), (P (τ, y, v)).2.1 = τ)
+    (hPh : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
+      ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
+        ((P (τ, y, v)).2.2 (Fin.last k)).2 = (D.B k).read (h (m (τ, y)) (τ (Fin.last k)) v, v))
+    {μ : Chains M (k + 1) → X}
+    (hμ : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
+      ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), μ (P (τ, y, v)) = m (τ, y))
+    {A₁ : Set (ℝ × X × W)}
+    (hm : MapsTo (fun q : (Fin (k + 2) → ℝ) × Y × W ↦
+        (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
+      ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')) A₁)
+    {Γ' : ℝ → X → W → (D.B (k + 1)).unstable → (D.B (k + 1)).stable}
+    {ν : ℝ → X → W → (D.B (k + 1)).unstable → (D.B k).unstable}
+    (hν : ∀ q ∈ A₁, ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) R,
+      ν q.1 q.2.1 q.2.2 u ∈ closedBall (0 : (D.B k).unstable) (D.r k) ∧
+        negGradientFlow g hf (D.T (k + 1)) ((D.B k).read
+          (h q.2.1 q.1 (ν q.1 q.2.1 q.2.2 u), ν q.1 q.2.1 q.2.2 u)) =
+          (D.B (k + 1)).read (Γ' q.1 q.2.1 q.2.2 u, u))
+    (hΓr : ∀ q ∈ A₁, MapsTo (Γ' q.1 q.2.1 q.2.2) (closedBall 0 R) (closedBall 0 (D.r (k + 1))))
+    {pr : (D.B (k + 1)).stable → W}
+    (hpr : ∀ q ∈ A₁, ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) R,
+      pr (Γ' q.1 q.2.1 q.2.2 u) = q.2.2)
+    (hΓ : Γ (k + 1) = D.succDisc μ Γ' pr) :
+    ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a'), ∀ y ∈ S,
+      ∀ s ∈ closedBall (0 : W) δ₁', ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) R,
+        ∀ t ∈ Icc 0 a', Γ (k + 1) (P (τ, y, ν (τ (Fin.last k)) (m (τ, y)) s u)).1 τ
+            (P (τ, y, ν (τ (Fin.last k)) (m (τ, y)) s u)).2.2 t =
+          Γ' (τ (Fin.last k)) (m (τ, y)) s := by
+  intro τ hτ y hy s hs u hu t ht
+  have hsnoc : (Fin.snoc τ 0 : Fin (k + 2) → ℝ) ∈ univ.pi fun _ ↦ Icc 0 a' := by
+    intro i _
+    refine Fin.lastCases ?_ (fun j ↦ ?_) i
+    · rw [Fin.snoc_last]
+      exact ⟨le_rfl, ht.1.trans ht.2⟩
+    · rw [Fin.snoc_castSucc]
+      exact hτ j (mem_univ j)
+  have hq : (τ (Fin.last k), m (τ, y), s) ∈ A₁ := by
+    simpa only [Fin.snoc_castSucc, Fin.init_snoc] using
+      hm (x := (Fin.snoc τ 0, y, s)) ⟨hsnoc, hy, hs⟩
+  obtain ⟨hνr, hflow⟩ := hν _ hq u hu
+  rw [hΓ]
+  exact D.succDisc_eq hPτ hPh hμ (pi_mono (fun _ _ ↦ Icc_subset_Icc_right ha) hτ) hy hνr hflow
+    (hread' ⟨hΓr _ hq hu, closedBall_subset_closedBall hR hu⟩) (hpr _ hq u hu) t
+
 /-- **The chains of the step through box `k + 1` are its new chains.** Let `P`, `m`, `h`, `A₁`,
 `ν`, `Γ'`, `h₁`, `σ` and `P'` be as in `BoxChainData.exists_eq_of_mem_paramChains_succ`, where now
 `P (τ, y, v)` has box parameters `τ`, `m` takes values in a set `A` over which `h` are exit graphs
@@ -260,26 +322,7 @@ theorem image_eq_succChains (hΦ : D.ReadsFlow) {X Y W : Type*}
         pr := by
   have hIcc : ∀ {n : ℕ} {b : ℝ}, (univ.pi fun _ : Fin n ↦ Ioc 0 b) ⊆ univ.pi fun _ ↦ Icc 0 b :=
     fun {_ _} ↦ pi_mono fun _ _ ↦ Ioc_subset_Icc_self
-  have htie : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a'), ∀ y ∈ S,
-      ∀ s ∈ closedBall (0 : W) δ₁', ∀ u ∈ closedBall (0 : (D.B (k + 1)).unstable) R,
-        ∀ t ∈ Icc 0 a', Γ (k + 1) (P (τ, y, ν (τ (Fin.last k)) (m (τ, y)) s u)).1 τ
-            (P (τ, y, ν (τ (Fin.last k)) (m (τ, y)) s u)).2.2 t =
-          Γ' (τ (Fin.last k)) (m (τ, y)) s := by
-    intro τ hτ y hy s hs u hu t ht
-    have hsnoc : (Fin.snoc τ 0 : Fin (k + 2) → ℝ) ∈ univ.pi fun _ ↦ Icc 0 a' := by
-      intro i _
-      refine Fin.lastCases ?_ (fun j ↦ ?_) i
-      · rw [Fin.snoc_last]
-        exact ⟨le_rfl, ht.1.trans ht.2⟩
-      · rw [Fin.snoc_castSucc]
-        exact hτ j (mem_univ j)
-    have hq : (τ (Fin.last k), m (τ, y), s) ∈ A₁ := by
-      simpa only [Fin.snoc_castSucc, Fin.init_snoc] using
-        hm (x := (Fin.snoc τ 0, y, s)) ⟨hsnoc, hy, hs⟩
-    obtain ⟨hνr, hflow⟩ := hν _ hq u hu
-    rw [hΓ]
-    exact D.succDisc_eq hPτ hPh hμ (pi_mono (fun _ _ ↦ Icc_subset_Icc_right ha) hτ) hy hνr hflow
-      (hread' ⟨hΓr _ hq hu, closedBall_subset_closedBall hR hu⟩) (hpr _ hq u hu) t
+  have htie := D.apply_eq_of_eq_succDisc ha hR hread' hPτ hPh hμ hm hν hΓr hpr hΓ
   ext x
   constructor
   · -- A value of `P'` is a chain of `succChains`.
