@@ -221,7 +221,7 @@ theorem exists_pos_forall_eq_zero_of_negGradientFlow_comp_symm_eq
   rcases lt_trichotomy t 0 with ht | ht | ht
   · -- In negative time, the flow carries `q.symm z'` back to `q.symm z` in positive time.
     refine absurd (neg_pos.2 ht) (hpos r hr hrr z' z (-t) h1' h2' h1 h2 ?_)
-    rw [← hzz', ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
+    rw [← hzz', Flow.map_neg_apply_map]
   · exact ht
   · exact absurd ht (hpos r hr hrr z z' t h1 h2 h1' h2' hzz')
 

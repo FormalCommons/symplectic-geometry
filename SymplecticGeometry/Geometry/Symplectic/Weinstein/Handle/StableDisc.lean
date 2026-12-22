@@ -484,7 +484,6 @@ theorem exists_localStableDisc {p : M} (hp : IsManifoldNondegenerateCriticalPoin
         (by exact_mod_cast le_top)
     exact hsymm.comp z (hF m z hgz).contMDiffAt
   -- A confined forward solution that starts over the ball starts on the graph of `g`.
-  have hinv (T : ℝ) (x : M) : hW.flow (-T) (hW.flow T x) = x := by simp
   have hQ (x : E) : P x ∈ S := hPS ▸ LinearMap.mem_range_self (P : E →ₗ[ℝ] E) x
   set Q : E →L[ℝ] S := P.codRestrict S hQ
   have hQP (x : E) : (Q x : E) = P x := ContinuousLinearMap.coe_codRestrict_apply _ _ _ x
@@ -532,7 +531,7 @@ theorem exists_localStableDisc {p : M} (hp : IsManifoldNondegenerateCriticalPoin
     have hgh : ContDiffAt ℝ m g (h z) :=
       hgm _ (by simpa [Submodule.norm_coe] using hhz.le.trans (min_le_right _ _))
     have hιhz : ContMDiffAt 𝓘(ℝ, S) 𝓘(ℝ, E) m ι (h z) := hιC m (h z) hhzρ hgh
-    have hback : hW.flow (-T) (ι (h z)) = ι z := by rw [hιh.self_of_nhds, hinv]
+    have hback : hW.flow (-T) (ι (h z)) = ι z := by rw [hιh.self_of_nhds, Flow.map_neg_apply_map]
     -- The left inverse of `h`.
     have hk : ContDiffAt ℝ m (fun u ↦ Q (κ (hW.flow (-T) (ι u)))) (h z) := by
       have hsrc : ι z ∈ κ.source :=
@@ -544,13 +543,14 @@ theorem exists_localStableDisc {p : M} (hp : IsManifoldNondegenerateCriticalPoin
             (h z) hιhz) hback
       exact Q.contDiff.contDiffAt.comp _ (contMDiffAt_iff_contDiffAt.1 h1)
     have hkh : ∀ᶠ w in 𝓝 z, Q (κ (hW.flow (-T) (ι (h w)))) = w :=
-      (hιh.and hev).mono fun w ⟨hw, hw', _⟩ ↦ by rw [hw, hinv, hQι w hw']
+      (hιh.and hev).mono fun w ⟨hw, hw', _⟩ ↦ by rw [hw, Flow.map_neg_apply_map, hQι w hw']
     have hhC : ContDiffAt ℝ m h z :=
       ContDiffAt.of_local_left_inverse_of_finrank_eq hk hhd hkh hm0 rfl
     have hcomp : ContMDiffAt 𝓘(ℝ, S) 𝓘(ℝ, E) m (fun w ↦ hW.flow (-T) (ι (h w))) z :=
       (((hW.contMDiff_flow_apply (-T)).of_le (by exact_mod_cast le_top)).contMDiffAt).comp z
         (hιhz.comp z hhC.contMDiffAt)
-    exact hcomp.congr_of_eventuallyEq (hιh.mono fun w hw ↦ by beta_reduce; rw [hw, hinv])
+    exact hcomp.congr_of_eventuallyEq
+      (hιh.mono fun w hw ↦ by beta_reduce; rw [hw, Flow.map_neg_apply_map])
   -- Smoothness and injectivity of the differential.
   have hιz (z : S) (hz : z ∈ ball (0 : S) ρ) :
       ContMDiffAt 𝓘(ℝ, S) 𝓘(ℝ, E) (⊤ : ℕ∞) ι z ∧ Injective (mfderiv 𝓘(ℝ, S) 𝓘(ℝ, E) ι z) := by
