@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Equivalence
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 public import TauCeti.Topology.Sheaves.KSheaf.Pullback
@@ -269,19 +270,24 @@ noncomputable def sheafEquivKSheafInversePullbackIso :
 /-- `sheafEquivKSheafInversePullbackIso` on sections. Let `P` be the sheaf of `G`. For a section
 `s` of `P` over an open `U ⊆ Y`, the component at `G` sends the image of `s` in `f^* P` over
 `f⁻¹(U)`, under the unit `P ⟶ f_* f^* P` of the adjunction, to the section of the sheaf of
-`f^* G` whose component on a compact `L ⊆ f⁻¹(U)` is the component of `s` on `f(L)`. -/
+`f^* G` whose component on a compact `L ⊆ f⁻¹(U)` is the component of `s` on `f(L)`. The
+section of the sheaf of `f^* G` is read as a section of its presheaf by
+`TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`. -/
 @[reassoc]
 theorem sheafEquivKSheafInversePullbackIso_hom_app_kRestrict (U : Opens Y) (L : Compacts X)
     (hL : (L : Set X) ⊆ (Opens.map f).obj U) :
     (pullbackPushforwardUnit f ((sheafEquivKSheaf C Y).inverse.obj G)).app (op U) ≫
         ((sheafEquivKSheafInversePullbackIso hf).hom.app G).hom.app (op ((Opens.map f).obj U)) ≫
+        eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C X ((KSheaf.pullback f hf).obj G)
+          ((Opens.map f).obj U)) ≫
         ((KSheaf.pullback f hf).obj G).obj.kRestrict ((Opens.map f).obj U) L hL =
       G.obj.kRestrict U (Compacts.map f f.hom.continuous L)
-        (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hL) :=
+        (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hL) := by
+  rw [eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
   -- the underlying morphism of `toPushforwardPullback hf G` is
   -- `KPresheaf.toPresheafPushforwardPullback f G.obj` by `ObjectProperty.homMk`
-  (pullbackPushforwardUnit_app_comp_homEquiv_symm_app_assoc f (toPushforwardPullback hf G) U
-    _).trans (KPresheaf.toPresheafPushforwardPullback_app_kRestrict f G.obj U L hL)
+  exact (pullbackPushforwardUnit_app_comp_homEquiv_symm_app_assoc f (toPushforwardPullback hf G)
+    U _).trans (KPresheaf.toPresheafPushforwardPullback_app_kRestrict f G.obj U L hL)
 
 /-- `sheafEquivKSheafInversePullbackIso` on stalks. At a point `x`, read the stalk of the sheaf
 pullback as the stalk of the sheaf of `G` at `f x` (`TopCat.Sheaf.stalkPullbackIso`), the stalks
@@ -305,42 +311,46 @@ theorem stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafSt
 /-- Let `φ : f^* G ⟶ H` be a morphism of K-sheaves on `X`. For a section `s` of the sheaf of `G`
 over an open `U ⊆ Y`, the image of `s` in the sheaf pullback over `f⁻¹(U)`, carried by
 `sheafEquivKSheafInversePullbackIso` and then by the morphism of sheaves that `φ` gives, has as
-component on a compact `L ⊆ f⁻¹(U)` the component of `s` on `f(L)` followed by `φ` on `L`. -/
+component on a compact `L ⊆ f⁻¹(U)` the component of `s` on `f(L)` followed by `φ` on `L`. The
+section of the sheaf of `H` is read as a section of its presheaf by
+`TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`. -/
 theorem sheafEquivKSheafInversePullbackIso_hom_app_comp_map_app_kRestrict
     {H : KSheaf C X} (φ : (KSheaf.pullback f hf).obj G ⟶ H) (U : Opens Y) (L : Compacts X)
     (hL : (L : Set X) ⊆ (Opens.map f).obj U) :
     (pullbackPushforwardUnit f ((sheafEquivKSheaf C Y).inverse.obj G)).app (op U) ≫
         ((sheafEquivKSheafInversePullbackIso hf).hom.app G ≫
           (sheafEquivKSheaf C X).inverse.map φ).hom.app (op ((Opens.map f).obj U)) ≫
+        eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C X H ((Opens.map f).obj U)) ≫
         H.obj.kRestrict ((Opens.map f).obj U) L hL =
       G.obj.kRestrict U (Compacts.map f f.hom.continuous L)
           (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hL) ≫
         φ.hom.app (op L) := by
-  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
-  refine (whisker_eq _ (Category.assoc _ _ _)).trans ?_
-  -- past this point the goal is well typed only up to unfolding the inverse of
-  -- `sheafEquivKSheaf`, which `rw` does not do, so the last steps are chained by hand
-  refine (whisker_eq _ (whisker_eq _ ((congrArg
-    (fun ψ ↦ ψ.app (op ((Opens.map f).obj U)) ≫ H.obj.kRestrict _ L hL)
-    (sheafEquivKSheaf_inverse_map_hom C _ φ)).trans
-    (KPresheaf.toPresheafFunctorMap_app_kRestrict φ.hom _ L hL)))).trans ?_
-  exact (whisker_eq _ (Category.assoc _ _ _).symm).trans
-    (sheafEquivKSheafInversePullbackIso_hom_app_kRestrict_assoc hf G U L hL _)
+  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc]
+  -- the composite passes through the sheaf `(KSheaf.pullback f hf ⋙ _).obj G`, the target of the
+  -- isomorphism, which `rw` does not match with the source of the sheaf map of `φ` until
+  -- `Functor.comp_obj` is unfolded in the implicit objects of the composite
+  dsimp only [Functor.comp_obj]
+  rw [sheafEquivKSheaf_inverse_map_hom_app_comp_kRestrict]
+  -- the right side of the lemma below has `(f^* G)(L)` where the goal has `G(f(L))`, which are
+  -- the same object by definition of `KSheaf.pullback`
+  exact sheafEquivKSheafInversePullbackIso_hom_app_kRestrict_assoc hf G U L hL _
 
--- The objects of the composite above agree with those of `H.obj.kRestrict` only by unfolding the
--- inverse of `sheafEquivKSheaf`, so `reassoc` cannot reassociate it, and the `_assoc` form is
--- stated by hand.
+-- The right side of the composite above ends in `φ.hom.app (op L)`, whose source `(f^* G)(L)` is
+-- the target `G(f(L))` of the component before it only by unfolding `KSheaf.pullback`. So
+-- `reassoc` cannot reassociate the right side, and the `_assoc` form is stated by hand.
 theorem sheafEquivKSheafInversePullbackIso_hom_app_comp_map_app_kRestrict_assoc
     {H : KSheaf C X} (φ : (KSheaf.pullback f hf).obj G ⟶ H) (U : Opens Y) (L : Compacts X)
     (hL : (L : Set X) ⊆ (Opens.map f).obj U) {Z : C} (h : H.obj.obj (op L) ⟶ Z) :
     (pullbackPushforwardUnit f ((sheafEquivKSheaf C Y).inverse.obj G)).app (op U) ≫
         ((sheafEquivKSheafInversePullbackIso hf).hom.app G ≫
           (sheafEquivKSheaf C X).inverse.map φ).hom.app (op ((Opens.map f).obj U)) ≫
+        eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C X H ((Opens.map f).obj U)) ≫
         H.obj.kRestrict ((Opens.map f).obj U) L hL ≫ h =
       G.obj.kRestrict U (Compacts.map f f.hom.continuous L)
           (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hL) ≫
         φ.hom.app (op L) ≫ h :=
-  (whisker_eq _ (Category.assoc _ _ _).symm).trans <| (Category.assoc _ _ _).symm.trans <|
+  (whisker_eq _ (whisker_eq _ (Category.assoc _ _ _).symm)).trans <|
+    (whisker_eq _ (Category.assoc _ _ _).symm).trans <| (Category.assoc _ _ _).symm.trans <|
     (congrArg (· ≫ h)
       (sheafEquivKSheafInversePullbackIso_hom_app_comp_map_app_kRestrict hf G φ U L hL)).trans
     (Category.assoc _ _ _)

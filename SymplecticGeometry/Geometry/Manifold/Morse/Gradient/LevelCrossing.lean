@@ -90,7 +90,7 @@ theorem contMDiffAt_levelCrossingTime_negGradientFlow (hf : ContMDiff 𝓘(ℝ, 
   set T := Flow.levelCrossingTime (negGradientFlow g hf) f a x
   have hyc : negGradientFlow g hf T x ∉ criticalPoints 𝓘(ℝ, E) f := fun h ↦ hxc <| by
     have hback := negGradientFlow_eq_self g hf h (-T)
-    rw [← Flow.map_add, neg_add_cancel, Flow.map_zero_apply] at hback
+    rw [Flow.map_neg_apply_map] at hback
     rwa [hback]
   exact contMDiffAt_levelCrossingTime hn (contMDiff_neg_mgradient hfn) hcomplete
     (flowOf_neg_mgradient_eq_negGradientFlow g hf)
