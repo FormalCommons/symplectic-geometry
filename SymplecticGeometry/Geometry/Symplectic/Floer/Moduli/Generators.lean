@@ -42,6 +42,12 @@ a capped orbit `p` of the Hamiltonian at the vertex `0` and a capped orbit `q` o
   The vertex `i` of `σ` as a simplex of `jh ω` carries the Hamiltonian `σ.vertexH i`
   (`Floer.vertexH_jhObjEquiv_vertex`, from `Floer.JHSimplex.vertexH_pullback`), along which `p`
   and `q` are carried to generators over the first and the last vertex.
+* `Floer.orbitGeneratorsEquiv hω harea hc σ p q h v`: the generators over the vertex `v` of the
+  simplex of that triple are the capped orbits of `σ.vertexH v`, with the same action and
+  grading (`Floer.action_orbitGeneratorsEquiv`, `Floer.grading_orbitGeneratorsEquiv`); it reads
+  the two ends of the triple as `p` and `q`. Its sum over the vertices,
+  `Floer.orbitGeneratorsSigmaEquiv`, reads a pair of a vertex and a generator over it, such as a
+  cut pair of a stratum, as a pair of the type of the orbits of a pre-trajectory.
 
 ## References
 
@@ -277,6 +283,103 @@ theorem gr_q_trajectoryTriple :
         (fun t ↦ (σ.contMDiff_vertexH (Fin.last n) t).of_le (by simp)) chern hc q :=
   gr_orbitGenerators_eq_of_heq (vertexH_jhObjEquiv_vertex σ (Fin.last n)) _ _
     (q_trajectoryTriple_heq σ p q h)
+
+variable (hω harea hc) in
+/-- The generators over the vertex `v` of the simplex of the triple of a trajectory of type
+`(σ, p, q)` are the capped orbits of the Hamiltonian of `σ` at the vertex `v`: the Hamiltonian
+there is `σ.vertexH v` (`vertexH_jhObjEquiv_vertex`). -/
+noncomputable def orbitGeneratorsEquiv (v : Fin (n + 1)) :
+    (orbitGenerators hω harea hc).P (vertex (trajectoryTriple hω harea hc σ p q h).σ v) ≃
+      DiscCappedOrbit ω (σ.vertexH v) :=
+  Equiv.cast ((P_orbitGenerators _).trans
+    (congrArg (DiscCappedOrbit ω) (vertexH_jhObjEquiv_vertex σ v)))
+
+variable (hω harea hc) in
+/-- The pairs of a vertex of the simplex of the triple of a trajectory of type `(σ, p, q)` and a
+generator over it, such as the cut pairs of its strata, are the pairs of a vertex `v` and a capped
+orbit of `σ.vertexH v`, the type of the orbits of a pre-trajectory, through
+`orbitGeneratorsEquiv` at each vertex. -/
+noncomputable def orbitGeneratorsSigmaEquiv :
+    (Σ v : Fin ((trajectoryTriple hω harea hc σ p q h).n + 1),
+        (orbitGenerators hω harea hc).P (vertex (trajectoryTriple hω harea hc σ p q h).σ v)) ≃
+      Σ v : Fin (n + 1), DiscCappedOrbit ω (σ.vertexH v) :=
+  Equiv.sigmaCongrRight (orbitGeneratorsEquiv hω harea hc σ p q h)
+
+theorem orbitGeneratorsEquiv_apply_heq (v : Fin (n + 1))
+    (x : (orbitGenerators hω harea hc).P (vertex (trajectoryTriple hω harea hc σ p q h).σ v)) :
+    orbitGeneratorsEquiv hω harea hc σ p q h v x ≍ x := by
+  rw [orbitGeneratorsEquiv, Equiv.cast_apply]
+  exact cast_heq _ x
+
+/-- `orbitGeneratorsEquiv` sends a generator to the capped orbit that it is heterogeneously equal
+to. -/
+theorem orbitGeneratorsEquiv_eq_iff_heq {v : Fin (n + 1)}
+    {x : (orbitGenerators hω harea hc).P (vertex (trajectoryTriple hω harea hc σ p q h).σ v)}
+    {y : DiscCappedOrbit ω (σ.vertexH v)} :
+    orbitGeneratorsEquiv hω harea hc σ p q h v x = y ↔ x ≍ y :=
+  ⟨fun e ↦ e ▸ (orbitGeneratorsEquiv_apply_heq σ p q h v x).symm,
+    fun e ↦ eq_of_heq ((orbitGeneratorsEquiv_apply_heq σ p q h v x).trans e)⟩
+
+/-- `orbitGeneratorsEquiv` reads the first end of the triple of a trajectory as `p`. -/
+@[simp]
+theorem orbitGeneratorsEquiv_p_trajectoryTriple :
+    orbitGeneratorsEquiv hω harea hc σ p q h 0 (trajectoryTriple hω harea hc σ p q h).p = p :=
+  (orbitGeneratorsEquiv_eq_iff_heq σ p q h).2 (p_trajectoryTriple_heq σ p q h)
+
+/-- `orbitGeneratorsEquiv` reads the last end of the triple of a trajectory as `q`. -/
+@[simp]
+theorem orbitGeneratorsEquiv_q_trajectoryTriple :
+    orbitGeneratorsEquiv hω harea hc σ p q h (Fin.last n)
+      (trajectoryTriple hω harea hc σ p q h).q = q :=
+  (orbitGeneratorsEquiv_eq_iff_heq σ p q h).2 (q_trajectoryTriple_heq σ p q h)
+
+/-- A generator over the vertex `v` of the simplex of the triple of a trajectory has the action of
+the capped orbit of `σ.vertexH v` that `orbitGeneratorsEquiv` reads it as. -/
+theorem action_orbitGeneratorsEquiv (v : Fin (n + 1))
+    (x : (orbitGenerators hω harea hc).P (vertex (trajectoryTriple hω harea hc σ p q h).σ v)) :
+    DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH v)
+        ((SmoothForm.isSmoothForm ω).of_le (by simp)) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+        harea (orbitGeneratorsEquiv hω harea hc σ p q h v x) =
+      (orbitGenerators hω harea hc).a x :=
+  (a_orbitGenerators_eq_of_heq (vertexH_jhObjEquiv_vertex σ v) _
+    (orbitGeneratorsEquiv_apply_heq σ p q h v x).symm).symm
+
+/-- A generator over the vertex `v` of the simplex of the triple of a trajectory has the grading
+of the capped orbit of `σ.vertexH v` that `orbitGeneratorsEquiv` reads it as. -/
+theorem grading_orbitGeneratorsEquiv (v : Fin (n + 1))
+    (x : (orbitGenerators hω harea hc).P (vertex (trajectoryTriple hω harea hc σ p q h).σ v)) :
+    DiscCappedOrbit.grading (σ.contMDiff_hamiltonianVectorField_neg_vertexH v) hω
+        (fun t ↦ (σ.contMDiff_vertexH v t).of_le (by simp)) chern hc
+        (orbitGeneratorsEquiv hω harea hc σ p q h v x) =
+      (orbitGenerators hω harea hc).gr x :=
+  (gr_orbitGenerators_eq_of_heq (vertexH_jhObjEquiv_vertex σ v) _ _
+    (orbitGeneratorsEquiv_apply_heq σ p q h v x).symm).symm
+
+@[simp]
+theorem orbitGeneratorsSigmaEquiv_apply
+    (c : Σ v : Fin ((trajectoryTriple hω harea hc σ p q h).n + 1),
+      (orbitGenerators hω harea hc).P (vertex (trajectoryTriple hω harea hc σ p q h).σ v)) :
+    orbitGeneratorsSigmaEquiv hω harea hc σ p q h c =
+      ⟨c.1, orbitGeneratorsEquiv hω harea hc σ p q h c.1 c.2⟩ :=
+  (rfl)
+
+/-- `orbitGeneratorsSigmaEquiv` reads the first end of the triple of a trajectory, at the first
+vertex, as `p`. -/
+theorem orbitGeneratorsSigmaEquiv_mk_p :
+    orbitGeneratorsSigmaEquiv hω harea hc σ p q h ⟨0, (trajectoryTriple hω harea hc σ p q h).p⟩ =
+      ⟨0, p⟩ :=
+  -- The vertex of the triple is `0` for `n_trajectoryTriple`, which is `rfl`.
+  (orbitGeneratorsSigmaEquiv_apply σ p q h _).trans (Sigma.ext rfl
+    ((orbitGeneratorsEquiv_apply_heq σ p q h _ _).trans (p_trajectoryTriple_heq σ p q h)))
+
+/-- `orbitGeneratorsSigmaEquiv` reads the last end of the triple of a trajectory, at the last
+vertex, as `q`. -/
+theorem orbitGeneratorsSigmaEquiv_mk_q :
+    orbitGeneratorsSigmaEquiv hω harea hc σ p q h
+        ⟨Fin.last _, (trajectoryTriple hω harea hc σ p q h).q⟩ = ⟨Fin.last n, q⟩ :=
+  -- The vertex of the triple is `Fin.last n` for `n_trajectoryTriple`, which is `rfl`.
+  (orbitGeneratorsSigmaEquiv_apply σ p q h _).trans (Sigma.ext rfl
+    ((orbitGeneratorsEquiv_apply_heq σ p q h _ _).trans (q_trajectoryTriple_heq σ p q h)))
 
 end SymplecticGeometry.Floer
 
