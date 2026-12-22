@@ -451,7 +451,7 @@ attribute [local instance] Complex.finrank_real_complex_fact in
 with the energies of the data `Ks`, `Kt`, the almost complex structure `J₀` and the embedding
 `e`, a property `P` of roots, a root `(s₀, ε₀, w₀)` and a mass `m`, this is a
 `BubbleTreeLevels` for these data, that is, finitely many levels whose roots have `P`, each with
-its mass and its place in the tree, together with:
+its mass, its place in the tree and the child at each of its bubbling points, together with:
 
 * for each level, its sphere: the map of the Riemann sphere `OnePoint ℂ` that is `v i` on the
   plane, read in the real coordinates `Complex.equivRealProdCLM`, and `q i` at `∞`, smooth and
