@@ -41,8 +41,9 @@ morphism `ψ : G → j^* F'`, it restricts on `U` to `e` followed by `ψ`
 
 The file also compares the sheaves `j_{V!} j_V^* F` for nested open subsets. For `V ≤ W`, the
 restriction to `V` of the counit `j_{W!} j_W^* F → F` is an isomorphism
-(`TopologicalSpace.Opens.isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app`, an instance
-for `V = W`), so is
+(`TopologicalSpace.Opens.isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app`; for `V = W`
+it is the instance
+`TopologicalSpace.Opens.isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app_self`), so is
 the counit on the sections over `V`
 (`TopologicalSpace.Opens.isIso_extendByZeroAdjunction_counit_app_hom_app`) and, on the K-presheaves,
 on the compact subsets of `W`
