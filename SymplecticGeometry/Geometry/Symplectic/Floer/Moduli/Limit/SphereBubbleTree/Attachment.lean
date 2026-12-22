@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeAttachment
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Basic
-import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData
@@ -74,10 +73,9 @@ trees with small neck energy are those of
 `exists_pos_forall_le_exists_strictMono_isBubbleTreeNeck_onePoint`.
 
 A level of the rescalings at centres `0` and scales `1` is attached to the limit `v` of the readings
-by the library's `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric`,
-for the outer rescaling with centres `0` and scales `1` and the constant `k = 8`, fed with the
-bounds of `eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint`: these hold along any
-subsequence, and their annulus starts at `2 ε'ₖ`, a quarter of `8 ε'ₖ`. The value of `w₀` at the
+by the library's `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one`,
+fed with the bounds of `eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint`, which hold
+along any subsequence. The value of `w₀` at the
 bubbling point is then the limit at infinity of the level, by continuity of `w₀`, read through the
 injective map `e` into a Hausdorff space.
 
@@ -139,33 +137,21 @@ theorem exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint (σ : JHSimpl
   -- `φ (p k) = b k`, and data uniform over `C × D` for a closed ball `D` whose interior holds `Z`.
   obtain ⟨C, φ, p, S, c₀, B, _, hC, hpC, hφp, hS, hF⟩ :=
     σ.exists_isCompact_forall_eq_isUniformFloerData_closedBall he b Z
-  -- The threshold for the attachment of a bubble to the limit of an outer rescaling.
+  -- The threshold for the attachment of a root level to the limit of the readings.
   obtain ⟨δ₀, hδ₀, hroot⟩ :=
-    σ.isNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_parametric
+    σ.isNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
   refine ⟨δ₀, hδ₀, fun χ hχ z hz hzV J₀ ε' s' Z' v' q' m' a hl η hmη hηδ ↦ ?_⟩
   obtain ⟨hout, hann, hin⟩ :=
     σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol hc
       hV hvint hm hχ hz hzV hl
-  -- The neck radius `ρ`, so small that the necks eventually lie in the ball `ball 0 S`.
-  obtain ⟨ρ, hρE, hρ, hρS⟩ := ((hann hmη hηδ).and (eventually_mem_nhdsWithin.and
-    (eventually_nhdsGT_zero_mul_left two_pos
-      (Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem hl.tendsto_center
-        (isOpen_ball.mem_nhds (hS hz)))))).exists
-  replace hρ : 0 < ρ := mem_Ioi.1 hρ
-  have hAΩ : ∀ᶠ k in atTop, ∀ w ∈ {w : ℂ | 8 * ε' k / 4 ≤ ‖w - equivRealProdCLM.symm (s' k)‖ ∧
-      ‖w - equivRealProdCLM.symm (s' k)‖ ≤ 2 * ρ}, equivRealProdCLM w ∈ ball (0 : ℝ × ℝ) S := by
-    filter_upwards [hρS] with k hk w hw
-    exact hk w hw.2
-  have h8 : ∀ R x : ℝ, R * (8 * x) = 8 * R * x := fun _ _ ↦ by ring
   -- Near `z`, the points other than `z` lie in `V \ Z`.
   have hZz : ∀ᶠ y in 𝓝[≠] z, y ∈ V \ ↑Z :=
     nhdsNE_of_nhdsNE_sdiff_finite (nhdsWithin_le_nhds (hV.mem_nhds hzV)) inferInstance
   -- The level is attached to the identity rescaling, of centres `0` and scales `1`, whose limit
-  -- off `z` is `v`, for the bubble scale `8 ε'ₖ`.
-  refine hroot (p := p ∘ χ) (Ω := fun _ ↦ ball 0 S) (k := 8) hl
-    (.of_forall fun _ ↦ one_pos) hρ (by norm_num) (.of_forall fun k ↦ hpC (χ k))
-    (.of_forall fun _ ↦ isOpen_ball) (.of_forall fun _ ↦ ball_subset_closedBall)
+  -- off `z` is `v`.
+  refine hroot (p := p ∘ χ) hl le_rfl (.of_forall fun k ↦ hpC (χ k)) isOpen_ball
+    ball_subset_closedBall (hS hz)
     (.of_forall fun k ↦
       ((contMDiff_of_onePoint_of_exists_forall_eq_smul (hw (χ k)) hc).of_le
         (by simp)).contMDiffOn)
@@ -173,19 +159,10 @@ theorem exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint (σ : JHSimpl
       simpa only [comp_apply, hφp] using
         SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul ω
           (hhol (χ k)) hc y)
-    ?_ ?_ (fun η' hη' ↦ ?_) (fun η' hη' ↦ ?_) ?_
-  · simpa only [zero_add, one_smul, one_mul, mul_one] using hAΩ
-  · filter_upwards [hρE] with k hk
-    simp only [zero_add, one_smul, one_mul, mul_one]
-    rwa [show 8 * ε' k / 4 = 2 * ε' k by ring]
-  · filter_upwards [(tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 8)).eventually
-      (hin η' hη')] with R hR
-    simpa only [zero_add, one_smul, one_mul, h8, id] using hR
-  · simpa only [zero_add, one_smul, mul_one] using hout η' hη'
-  · -- Off `z`, the readings converge to `v`.
-    filter_upwards [hZz] with y hy
-    simpa only [zero_add, one_smul, comp_def] using
-      ((he.continuous.tendsto _).comp (hv y hy)).comp hχ.tendsto_atTop
+    hout (hann hmη hηδ) hin ?_
+  -- Off `z`, the readings converge to `v`.
+  filter_upwards [hZz] with y hy
+  simpa only [comp_def] using ((he.continuous.tendsto _).comp (hv y hy)).comp hχ.tendsto_atTop
 
 /-- **Bubble trees of the readings of spheres with small neck energy are attached.** Let `σ` be a
 family of Floer data over the `n`-simplex on a compact boundaryless manifold `M`, `e : M → F` an

@@ -35,9 +35,8 @@ reads for the underlying real surface, modelled on `𝓘(ℝ, ℂ)`, and compare
 * `TauCeti.contMDiff_of_onePoint_of_exists_forall_eq_smul`: a `Cⁿ` map of the sphere, read in
   the restriction to the plane of a Möbius transformation `g • ·`, in real coordinates, is
   `Cⁿ`. This is Tau Ceti's `TauCeti.contMDiff_of_onePoint_of_forall_eq`, for the affine chart,
-  composed with `g • ·`;
-* `TauCeti.contMDiff_of_onePoint_of_forall_invChart_symm_eq`: the same in the chart at `∞`, which
-  on the plane is the Möbius transformation `z ↦ 1 / z` (`OnePoint.invChart_symm_eq_smul`);
+  composed with `g • ·`. The chart at `∞` is the case `z ↦ 1 / z`
+  (`OnePoint.invChart_symm_eq_smul`);
 * `OnePoint.contMDiff_equivProjectivization_real` and
   `OnePoint.contMDiff_equivProjectivization_symm_real`: Mathlib's identification
   `OnePoint.equivProjectivization` of `OnePoint ℂ` with `ℙ ℂ (Fin 2 → ℂ)` and its inverse are
@@ -243,20 +242,6 @@ theorem contMDiff_of_onePoint_of_exists_forall_eq_smul {E H M : Type*} [NormedAd
   exact contMDiff_of_onePoint_of_forall_eq (v := fun x ↦ v (g • x))
     (hv.comp (contMDiff_const_smul g))
     fun z ↦ by simp only [ContinuousLinearEquiv.symm_apply_apply, hg]
-
-/-- A `Cⁿ` map `v` of the Riemann sphere, read in the chart at `∞` and in the real coordinates
-`Complex.equivRealProdCLM` as a map `u` of `ℝ × ℝ`, is `Cⁿ`. This is Tau Ceti's
-`TauCeti.contMDiff_of_onePoint_of_forall_eq` for the other chart. -/
-theorem contMDiff_of_onePoint_of_forall_invChart_symm_eq {E H M : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M]
-    [ChartedSpace H M] {n : WithTop ℕ∞} {v : OnePoint ℂ → M} {u : ℝ × ℝ → M}
-    (hv : ContMDiff 𝓘(ℝ, ℂ) I n v)
-    (huv : ∀ z : ℂ, v (OnePoint.invChart.symm z) = u (Complex.equivRealProdCLM z)) :
-    ContMDiff 𝓘(ℝ, ℝ × ℝ) I n u := by
-  obtain rfl : u = fun y ↦ v (OnePoint.invChart.symm (Complex.equivRealProdCLM.symm y)) :=
-    funext fun y ↦ by rw [huv, ContinuousLinearEquiv.apply_symm_apply]
-  -- On the plane, the chart at `∞` is the Möbius transformation `z ↦ 1 / z`.
-  exact contMDiff_of_onePoint_of_exists_forall_eq_smul hv ⟨_, OnePoint.invChart_symm_eq_smul⟩
 
 end TauCeti
 
