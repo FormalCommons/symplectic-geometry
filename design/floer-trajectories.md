@@ -250,13 +250,14 @@ contains.
     `Cylinder.trans` and `Cylinder.symm`.
   - `Cylinder.chain w`: the singular `2`-chain of `w`, the square cut into
     two simplices, whose boundary is the circuit chain of `y` minus that of
-    `x`; and `torusClass f`, for `f : C(AddCircle 1 × AddCircle 1, X)`, the
+    `x`; and `torusMapClass f`, for `f : C(AddCircle 1 × AddCircle 1, X)`, the
     image of `TauCeti.addCircleProdFundamentalClass 1 1` in
-    $H_2(X;\mathbb Z)$.
+    $H_2(X;\mathbb Z)$. It is not Tau Ceti's `TauCeti.torusClass`, the
+    first homology class of a curve on the standard torus.
   - `CylinderClass x y`: cylinders modulo `w ~ w'` iff the cycle
     `chain w - chain w'` is zero in $H_2(X;\mathbb Z)$, so that
     transitivity is the additivity of homology. `Cylinder.homologyClass_chain_sub`
-    shows that this class is `torusClass` of the torus glued from `w` and
+    shows that this class is `torusMapClass` of the torus glued from `w` and
     the reversed `w'`, so that the relation is the plan's. API: `mk`,
     `CylinderClass.trans` (written `+`, the plan's concatenation) with
     associativity and `refl` as unit, and `CylinderClass.nonempty_iff`:
@@ -266,7 +267,9 @@ contains.
     none, as the plan says.
   - `torusClasses c`, for `c : ZerothHomotopy C(AddCircle 1, X)`: the
     plan's $\Gamma_c$, the subgroup of $H_2(X;\mathbb Z)$ of the classes
-    `torusClass f` of the maps `f` whose loops `f (·, s)` lie in `c`.
+    `torusMapClass f` of the maps `f` whose loops `t ↦ f (s, t)` lie in `c`
+    (a subgroup, since two such tori can be moved to a common loop and
+    concatenated in `s`).
     API: for loops `x y` in `c`, the equivalence
     `CylinderClass.equivTorusClasses : CylinderClass x x ≃ torusClasses c`
     (independence of `x` included), and the `AddTorsor (torusClasses c)
