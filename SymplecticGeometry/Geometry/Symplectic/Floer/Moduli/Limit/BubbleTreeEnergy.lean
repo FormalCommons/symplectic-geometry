@@ -14,6 +14,7 @@ import TauCeti.MeasureTheory.Integral.EnergyConcentration
 import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
 import TauCeti.Topology.Algebra.Order.Field
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
+import SymplecticGeometry.Combinatorics.ParentForest
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleLevelEnergy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Energy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSphere
@@ -386,15 +387,8 @@ theorem exists_child (j : L.ι) (z : ℝ × ℝ) (hz : z ∈ L.Z j) : ∃ i ≠ 
 /-- The level `root` is an ancestor of every level: every level reaches the root in finitely many
 steps from a level to its parent. -/
 theorem isAncestor_root (i : L.ι) : IsAncestor L.parent L.root i := by
-  -- The strict ancestor relation is transitive, and irreflexive since `wellFounded_parent` rules
-  -- out cycles, so it is well founded on the finite type of levels.
-  have : Std.Irrefl (Relation.TransGen fun j i ↦ L.parent i = Option.some j) :=
-    ⟨fun a h ↦ L.wellFounded_parent.transGen.irrefl.irrefl a (Relation.transGen_swap.1 h)⟩
-  refine (Finite.wellFounded_of_trans_of_irrefl
-    (Relation.TransGen fun j i ↦ L.parent i = Option.some j)).induction i fun i ih ↦ ?_
-  obtain h | ⟨j, hj⟩ := Option.eq_none_or_eq_some (L.parent i)
-  · rw [(L.parent_eq_none_iff i).1 h]
-  · exact (ih j (.single hj)).tail hj
+  obtain ⟨r, hr, hri⟩ := exists_isAncestor_parent_eq_none L.wellFounded_parent i
+  rwa [(L.parent_eq_none_iff r).1 hr] at hri
 
 end BubbleTreeLevels
 
