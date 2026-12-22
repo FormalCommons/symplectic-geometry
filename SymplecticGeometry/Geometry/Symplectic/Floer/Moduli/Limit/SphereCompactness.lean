@@ -47,9 +47,10 @@ are at most `E₀`.
 ## Proof
 
 Over a parametrization `φ` of the simplex, `C²` on an open set and onto the simplex from a compact
-set (`SymplecticGeometry.exists_contDiffOn_forall_exists_eq_orderPolytope`), each reading of
-`w_ν` solves the unperturbed Floer equation for the data `p ↦ σ.J (φ p)` at a parameter `p_ν`
-with `φ p_ν = b_ν` (`TauCeti.SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_eq`
+set, with parameters `p_ν` such that `φ p_ν = b_ν`, converging along a subsequence
+(`SymplecticGeometry.exists_isCompact_forall_exists_tendsto_subseq_orderPolytope`), each reading
+of `w_ν` solves the unperturbed Floer equation for the data `p ↦ σ.J (φ p)` at `p_ν`
+(`TauCeti.SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_eq`
 and its analogue for the chart at `∞`). These data are uniform
 (`Floer.JHSimplex.exists_isUniformFloerData_J_comp`), so the parametric compactness theorem
 `exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_subseq_off_finset_parametric`, in
@@ -244,7 +245,8 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
           ∑ z ∈ Z' with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹, m' z) ≤ E₀ := by
   classical
   -- The parametrization of the simplex and the threshold of the parametric theorem.
-  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
+  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ :=
+    exists_isCompact_forall_exists_tendsto_subseq_orderPolytope n
   obtain ⟨c, B, hF⟩ := σ.exists_isUniformFloerData_J_comp hU (hφ.of_le (by norm_cast)) he
   open SmoothTwoForm.IsNondegenerate in
   obtain ⟨δ, hδ, hpar⟩ := (
@@ -268,11 +270,10 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
   have hus (k : ℕ) := contMDiff_of_onePoint_of_forall_eq (hw k) (hwu k)
   have hus' (k : ℕ) := contMDiff_of_onePoint_of_forall_invChart_symm_eq (hw k) (hwu' k)
   -- Parameters of the structures, and a subsequence along which they converge.
-  choose p hpC hφp using fun k ↦ hφC (b k)
+  obtain ⟨p, p₀, ψ₀, hpC, hφp, -, hψ₀, hp₀, hbψ₀⟩ := hφC b
   have hhol' (k : ℕ) : IsPseudoholomorphic
       (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (φ (p k))) (w k) :=
     (hφp k).symm ▸ hhol k
-  obtain ⟨p₀, hp₀C, ψ₀, hψ₀, hp₀⟩ := hC.tendsto_subseq hpC
   have hfl (k : ℕ) (y : ℝ × ℝ) :=
     SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_eq ω (hhol' k) (hwu k) y
   have hfl' (k : ℕ) (y : ℝ × ℝ) :=
@@ -329,13 +330,9 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
   have hχ : StrictMono (φ₂ ∘ ψ) := hφ₂.comp hψ
   have : T2Space M := .of_injective_continuous he_inj he.continuous
   have : Nonempty M := ⟨w 0 ∞⟩
-  have hb : Tendsto (fun k ↦ b (ψ₀ (φ₁ (φ₂ (ψ k))))) atTop (𝓝 (φ p₀)) := by
-    simp only [← hφp]
-    exact tendsto_subtype_rng.2 <|
-      (hφ.continuousOn.continuousAt (hU.mem_nhds (hCU hp₀C))).tendsto.comp
-        (hp₀.comp (hφ₁.comp hχ).tendsto_atTop)
   exact ⟨ψ₀ ∘ φ₁ ∘ φ₂ ∘ ψ, φ p₀, r, Z, Z', v, v', m, m',
-    fun x ↦ limUnder atTop fun k ↦ w (ψ₀ (φ₁ (φ₂ (ψ k)))) x, hψ₀.comp (hφ₁.comp hχ), hb, hr1,
+    fun x ↦ limUnder atTop fun k ↦ w (ψ₀ (φ₁ (φ₂ (ψ k)))) x, hψ₀.comp (hφ₁.comp hχ),
+    hbψ₀.comp (hφ₁.comp hχ).tendsto_atTop, hr1,
     hr2, hZ, hZ', hrZ₀, hrZ₁, hvC1, hconv.comp_tendsto hχ.tendsto_atTop, hveq,
     hvint, hdens.comp_tendsto hχ.tendsto_atTop, hvC1', hconv'.comp_tendsto hψ.tendsto_atTop,
     hveq', hvint', hρ'.comp_tendsto hψ.tendsto_atTop,

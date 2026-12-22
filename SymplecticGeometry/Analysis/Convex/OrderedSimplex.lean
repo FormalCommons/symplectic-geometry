@@ -139,6 +139,9 @@ trajectories.
   `Fin (n + 1) → ℝ`, sends `U` into the simplex `orderPolytope (Fin n)` and a compact subset of
   `U` onto it.
 * `exists_contDiffOn_forall_exists_eq_orderPolytope`: the same, with `φ` a map to the simplex.
+* `exists_isCompact_forall_exists_tendsto_subseq_orderPolytope`: with such a `φ`, every sequence
+  `b_k` in the simplex has parameters `p_k` in the compact set with `φ p_k = b_k`, and a
+  subsequence along which `p_k` tends to some `p₀` and `b_k` to `φ p₀`.
 
 ## References
 
@@ -1032,6 +1035,32 @@ theorem exists_contDiffOn_forall_exists_eq_orderPolytope (n : ℕ) :
   refine ⟨U, C, φ, hU, hCU, hC, hφ₀.congr hφU, fun b ↦ ?_⟩
   obtain ⟨r, hr, hrb⟩ := hφ₀C b.property
   exact ⟨r, hr, Subtype.ext ((hφU r (hCU hr)).trans hrb)⟩
+
+/-- **Convergent parameters of sequences in the simplex.** There are an open set `U`, a compact
+set `C ⊆ U` and a map `φ` to the simplex `orderPolytope (Fin n)`, smooth on `U` as a map to
+`Fin n → ℝ`, such that every sequence `b_k` of points of the simplex has parameters `p_k ∈ C`
+with `φ p_k = b_k`, and a point `p₀ ∈ C` and a strictly monotone `ψ` such that `p_{ψ k}` tends to
+`p₀` and `b_{ψ k}` to `φ p₀`. The map `φ` is the same for every sequence.
+
+The map is that of `exists_contDiffOn_forall_exists_eq_orderPolytope`, and the subsequence comes
+from the compactness of `C`. -/
+theorem exists_isCompact_forall_exists_tendsto_subseq_orderPolytope (n : ℕ) :
+    ∃ (U C : Set (Fin (n + 1) → ℝ)) (φ : (Fin (n + 1) → ℝ) → orderPolytope (Fin n)),
+      IsOpen U ∧ C ⊆ U ∧ IsCompact C ∧
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun r ↦ (φ r : Fin n → ℝ)) U ∧
+      ∀ b : ℕ → orderPolytope (Fin n), ∃ (p : ℕ → Fin (n + 1) → ℝ) (p₀ : Fin (n + 1) → ℝ)
+        (ψ : ℕ → ℕ), (∀ k, p k ∈ C) ∧ (∀ k, φ (p k) = b k) ∧ p₀ ∈ C ∧ StrictMono ψ ∧
+        Filter.Tendsto (p ∘ ψ) Filter.atTop (𝓝 p₀) ∧
+        Filter.Tendsto (b ∘ ψ) Filter.atTop (𝓝 (φ p₀)) := by
+  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
+  refine ⟨U, C, φ, hU, hCU, hC, hφ, fun b ↦ ?_⟩
+  choose p hpC hφp using fun k ↦ hφC (b k)
+  obtain ⟨p₀, hp₀C, ψ, hψ, hp₀⟩ := hC.tendsto_subseq hpC
+  refine ⟨p, p₀, ψ, hpC, hφp, hp₀C, hψ, hp₀, ?_⟩
+  have hb : b ∘ ψ = φ ∘ (p ∘ ψ) := funext fun k ↦ (hφp (ψ k)).symm
+  rw [hb]
+  exact tendsto_subtype_rng.2
+    ((hφ.continuousOn.continuousAt (hU.mem_nhds (hCU hp₀C))).tendsto.comp hp₀)
 
 variable {F : Type*} [AddCommGroup F] [Module ℝ F]
 
