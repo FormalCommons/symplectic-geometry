@@ -186,13 +186,21 @@ the normalized coordinate of `some i` with respect to `some (t 0)`, `some (t 1)`
 equal to that of `none`. The coordinate of `none` is the value of `w` at the quadruple
 `some (t 0), some (t 1), some (t 2), none`, and those of `some (t 0)`, `some (t 1)`,
 `some (t 2)` are `0`, `1`, `∞`. At the point of a stable tree with a new mark, these are the
-points where the new mark lies off the nodes on a component onto which the marks of `t` project
-at distinct points (`TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff`). -/
+points where the new mark lies, on a component onto which the marks of `t` project at distinct
+points, at a point that is not a flag point
+(`TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff`). -/
 def uniqueCoordLocus : Set (Moduli (Option L)) :=
   {w | {i : L | normalizedCoords (w : (Fin 4 ↪ Option L) → OnePoint ℂ)
       (t.trans Function.Embedding.some) (some i) =
     normalizedCoords (w : (Fin 4 ↪ Option L) → OnePoint ℂ) (t.trans Function.Embedding.some)
       none}.Subsingleton}
+
+theorem uniqueCoordLocus_def : uniqueCoordLocus t =
+    {w : Moduli (Option L) | {i : L | normalizedCoords (w : (Fin 4 ↪ Option L) → OnePoint ℂ)
+        (t.trans Function.Embedding.some) (some i) =
+      normalizedCoords (w : (Fin 4 ↪ Option L) → OnePoint ℂ) (t.trans Function.Embedding.some)
+        none}.Subsingleton} :=
+  (rfl)
 
 /-- A point lies in `uniqueCoordLocus t` exactly when at most one label has the normalized
 coordinate of `none`. -/
@@ -256,11 +264,7 @@ locus.** -/
 theorem uniqueCoordLocus_subset_compl_nodeLocus : uniqueCoordLocus t ⊆ (nodeLocus L)ᶜ := by
   classical
   intro w hw hwn
-  -- The node locus is empty unless there are at least three labels.
-  have h : 3 ≤ Fintype.card L := by
-    obtain ⟨A, ⟨a, ha, a', ha', haa'⟩, ⟨b, hb, -⟩, -⟩ := mem_nodeLocus_iff.1 hwn
-    exact Fintype.two_lt_card_iff.2 ⟨a, a', b, haa', fun h ↦ hb (h ▸ ha),
-      fun h ↦ hb (h ▸ ha')⟩
+  have h : 3 ≤ Fintype.card L := by simpa using Fintype.card_le_of_embedding t
   obtain ⟨C, hC, hCw⟩ := TreeCurve.exists_toModuli_eq (proj h w)
   obtain ⟨x, rfl⟩ := TreeCurve.exists_toModuli_addMark_eq hC hCw.symm
   obtain ⟨v, z, -, hz, rfl⟩ := (TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff t hC x).1 hw
