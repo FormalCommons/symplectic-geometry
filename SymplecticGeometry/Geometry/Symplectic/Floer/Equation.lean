@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
-public import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip
+import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
 
 /-!
