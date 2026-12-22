@@ -49,6 +49,9 @@ give two faces, and there are no more by `encard_setOf_subset_le_two`.
 
 ## Main results
 
+* `Geometry.SimplicialComplex.centroid_mem_intrinsicInterior_convexHull_of_forall_not_subset`:
+  the centroid of `τ` lies in the open simplex of `σ` when the convex hull of `τ` lies in that of
+  `σ` but in no facet of `σ`.
 * `Geometry.SimplicialComplex.IsSubdivision.eventually_exists_insert_mem_faces`: near a point of
   the open simplex of `τ`, every point of the open simplex of `σ` off the affine span of `τ` lies
   in a face `insert a τ` of `L` inside the convex hull of `σ`, with `a` on its side of `τ`.
@@ -75,6 +78,19 @@ namespace Geometry.SimplicialComplex
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E}
   {σ τ ρ : Finset E}
+
+/-- Let `σ` be a face of `K` and `τ` a face of `L` with one vertex fewer than `σ` whose convex hull
+lies in that of `σ` but not in that of any `ρ ⊆ σ` with as many points as `τ`. Then the centroid
+of `τ` lies in the open simplex of `σ`. -/
+theorem centroid_mem_intrinsicInterior_convexHull_of_forall_not_subset (hσ : σ ∈ K.faces)
+    (hτ : τ ∈ L.faces) (hτσ : τ.card + 1 = σ.card)
+    (hτσ' : convexHull ℝ (τ : Set E) ⊆ convexHull ℝ (σ : Set E))
+    (hρ : ∀ ρ ⊆ σ, ρ.card = τ.card → ¬convexHull ℝ (τ : Set E) ⊆ convexHull ℝ (ρ : Set E)) :
+    τ.centroid ℝ id ∈ intrinsicInterior ℝ (convexHull ℝ (σ : Set E)) := by
+  classical
+  exact Finset.mem_intrinsicInterior_convexHull_of_forall_not_subset_erase (K.indep hσ) hτσ'
+    (L.centroid_mem_intrinsicInterior_convexHull hτ) fun v hv =>
+      hρ _ (Finset.erase_subset v σ) (by rw [Finset.card_erase_of_mem hv]; omega)
 
 /-- Let `L` be a locally finite subdivision of `K`, `σ` a maximal face of `K`, `τ` a face of `L`
 with one vertex fewer than `σ`, and `x` a point of the open simplex of `τ`. Every point `y` close
@@ -229,8 +245,7 @@ theorem IsSubdivision.encard_setOf_convexHull_subset_eq_two (h : L.IsSubdivision
   have hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (τ : Set E)) :=
     L.centroid_mem_intrinsicInterior_convexHull hτ
   have hxσ : x ∈ intrinsicInterior ℝ (convexHull ℝ (σ : Set E)) :=
-    Finset.mem_intrinsicInterior_convexHull_of_forall_not_subset_erase (K.indep hσ.prop) hτσ' hx
-      fun v hv => hρ _ (Finset.erase_subset v σ) (by rw [Finset.card_erase_of_mem hv]; omega)
+    centroid_mem_intrinsicInterior_convexHull_of_forall_not_subset hσ.prop hτ hτσ hτσ' hρ
   have hxH : x ∈ H := convexHull_subset_affineSpan _ (intrinsicInterior_subset hx)
   -- A vertex `w` of `σ` off the affine span of `τ`; moving from `x` towards `w` or away from it
   -- gives points of the open simplex of `σ` on both sides of `τ`.
