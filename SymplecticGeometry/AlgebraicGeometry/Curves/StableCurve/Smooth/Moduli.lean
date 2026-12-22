@@ -9,6 +9,8 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Cha
 public import Mathlib.Geometry.Manifold.ContMDiff.Defs
 public import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 
 /-!
 # The smooth structure of the moduli space of stable genus-zero curves
@@ -52,6 +54,12 @@ total space.
   `w ↦ w q`, read in `ℂ`, is smooth on the open set where it is finite.
 * `SymplecticGeometry.StableCurve.Moduli.contMDiffAt_affineChart_coe`: the same, at a point where
   the cross ratio is finite.
+* `SymplecticGeometry.StableCurve.Moduli.invChart_coe_eq_affineChart_coe`: a cross ratio read in
+  the inverted chart is the cross ratio with the first and third labels exchanged, read in the
+  affine chart.
+* `SymplecticGeometry.StableCurve.Moduli.contMDiffOn_invChart_coe`,
+  `SymplecticGeometry.StableCurve.Moduli.contMDiffAt_invChart_coe`: every cross ratio, read in
+  `ℂ` by the inverted chart, is smooth where it is not `0`.
 * `SymplecticGeometry.StableCurve.Moduli.contMDiffAt_iff_affineChart`: a map into `Moduli L` is
   `C^n` at a point, for every `n : ℕ∞`, if and only if it is continuous there and its cross
   ratios that are finite there are `C^n` there.
@@ -262,6 +270,46 @@ theorem contMDiffAt_affineChart_coe {q : Fin 4 ↪ L} {w : Moduli L}
     ContMDiffAt 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) 𝓘(ℝ, ℂ) ∞
       (fun w : Moduli L ↦ OnePoint.affineChart ((w : (Fin 4 ↪ L) → OnePoint ℂ) q)) w :=
   (contMDiffOn_affineChart_coe q).contMDiffAt
+    ((isOpen_ne_fun (continuous_coe_apply q) continuous_const).mem_nhds hw)
+
+/-- **The inverted chart of a cross ratio is the affine chart of another.** If `q'` is the
+quadruple `q 2, q 1, q 0, q 3`, then the cross ratio of a point `w` of `Moduli L` at `q`, read in
+the inverted chart `OnePoint.invChart`, is its cross ratio at `q'`, read in the affine chart:
+exchanging the first and third labels inverts the cross ratio
+(`apply_eq_inversion_smul_of_coe_eq_swap_first_third`). -/
+theorem invChart_coe_eq_affineChart_coe (w : Moduli L) {q q' : Fin 4 ↪ L}
+    (h : ⇑q' = ![q 2, q 1, q 0, q 3]) :
+    OnePoint.invChart ((w : (Fin 4 ↪ L) → OnePoint ℂ) q) =
+      OnePoint.affineChart ((w : (Fin 4 ↪ L) → OnePoint ℂ) q') := by
+  rw [apply_eq_inversion_smul_of_coe_eq_swap_first_third (w := w) w.property h,
+    OnePoint.affineChart_inversion_smul]
+
+/-- **The cross ratios are smooth in the inverted chart.** For every quadruple `q` of labels, the
+cross ratio `w ↦ w q` of `Moduli L`, read in `ℂ` by the inverted chart `OnePoint.invChart`, is
+smooth on the open set where it is not `0`: there it is the cross ratio at `q 2, q 1, q 0, q 3`,
+finite and read in the affine chart (`invChart_coe_eq_affineChart_coe`). -/
+theorem contMDiffOn_invChart_coe (q : Fin 4 ↪ L) :
+    ContMDiffOn 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) 𝓘(ℝ, ℂ) ∞
+      (fun w : Moduli L ↦ OnePoint.invChart ((w : (Fin 4 ↪ L) → OnePoint ℂ) q))
+      {w | (w : (Fin 4 ↪ L) → OnePoint ℂ) q ≠ ((0 : ℂ) : OnePoint ℂ)} := by
+  let q' : Fin 4 ↪ L := (Equiv.swap (0 : Fin 4) 2).toEmbedding.trans q
+  have h : ⇑q' = ![q 2, q 1, q 0, q 3] := by
+    funext i
+    fin_cases i <;> rfl
+  refine ((contMDiffOn_affineChart_coe q').congr fun w _ ↦
+    invChart_coe_eq_affineChart_coe w h).mono fun w hw ↦ ?_
+  simp only [mem_ofPred_eq, apply_eq_inversion_smul_of_coe_eq_swap_first_third (w := w)
+    w.property h, ne_eq, OnePoint.inversion_smul_eq_infty_iff] at hw ⊢
+  exact hw
+
+/-- **The cross ratios are smooth in the inverted chart near a point.** If the cross ratio `w q`
+of a point `w` of `Moduli L` is not `0`, then `w' ↦ w' q`, read in `ℂ` by the inverted chart, is
+smooth at `w`. -/
+theorem contMDiffAt_invChart_coe {q : Fin 4 ↪ L} {w : Moduli L}
+    (hw : (w : (Fin 4 ↪ L) → OnePoint ℂ) q ≠ ((0 : ℂ) : OnePoint ℂ)) :
+    ContMDiffAt 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) 𝓘(ℝ, ℂ) ∞
+      (fun w : Moduli L ↦ OnePoint.invChart ((w : (Fin 4 ↪ L) → OnePoint ℂ) q)) w :=
+  (contMDiffOn_invChart_coe q).contMDiffAt
     ((isOpen_ne_fun (continuous_coe_apply q) continuous_const).mem_nhds hw)
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
