@@ -451,9 +451,9 @@ theorem orientationSheafRestrictIso_inv_app_kRestrict_singleton (U : Opens (TopC
           (Z := (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (finrank ℝ E)).obj
             (Opposite.op ({(x : M)} : Compacts (TopCat.of M))))
           ((TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj.kRestrict
-            (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V) {(x : M)}
+            (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V) {(x : M)}
             (Set.singleton_subset_iff.2 ((IsOpenMap.apply_mem_functor_obj_iff
-            U.isOpenEmbedding_ofHom_val.isOpenMap U.isOpenEmbedding_ofHom_val.injective).2 hx)))
+            U.isOpenEmbedding_ofHomVal.isOpenMap U.isOpenEmbedding_ofHomVal.injective).2 hx)))
           (eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({(x : M)} : Compacts (TopCat.of M))))
             (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E))) =
       (TauCeti.orientationKSheaf (ModuleCat.of k k) U E).obj.kRestrict V {x}
@@ -533,7 +533,7 @@ theorem orientationSheafPullbackRestrictIso_hom_app_kRestrict_singleton (f : C(M
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)).inverse.obj
             (TauCeti.orientationKSheaf (ModuleCat.of k k) N E))).presheaf.map
         (homOfLE (by rintro _ ⟨_, hy, rfl⟩; exact hy) :
-          U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj
+          U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
             ((Opens.map (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M))))).obj V) ⟶
           (Opens.map (TopCat.ofHom f)).obj V).op ≫
       eqToHom (U.sheafRestrict_obj_obj_obj'
@@ -546,10 +546,10 @@ theorem orientationSheafPullbackRestrictIso_hom_app_kRestrict_singleton (f : C(M
           ((Opens.map (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M))))).obj V)) ≫
       eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
           (TauCeti.orientationKSheaf (ModuleCat.of k k) M E)
-          (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj
+          (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
             ((Opens.map (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M))))).obj V))) ≫
       (TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj.kRestrict
-          (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj
+          (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
             ((Opens.map (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M))))).obj V))
           {(x : M)} (Set.singleton_subset_iff.2 ⟨x, hx, rfl⟩) ≫
       eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({(x : M)} : Compacts (TopCat.of M))))

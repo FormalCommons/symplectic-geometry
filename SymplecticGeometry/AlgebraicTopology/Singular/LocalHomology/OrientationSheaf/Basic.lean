@@ -621,7 +621,7 @@ theorem orientationSheafRestrictIso_hom_app_kRestrict (V : Opens U) (L : Compact
         (Z := (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E)).obj
           (Opposite.op (L.map _ continuous_subtypeVal)))
         ((TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj.kRestrict
-          (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)
+          (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)
           (L.map _ continuous_subtypeVal) (Set.image_mono hL))
         (eqToHom (congrArg (fun P ↦ P.obj (Opposite.op (L.map _ continuous_subtypeVal)))
           (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E))) := by
@@ -668,7 +668,7 @@ theorem kGerm_orientationSheafRestrictIso_hom (K : Compacts U) (V : Opens U)
         (Z := (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E)).obj
           (Opposite.op (K.map _ continuous_subtypeVal)))
         ((TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj.kRestrict
-          (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)
+          (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)
           (K.map _ continuous_subtypeVal) (Set.image_mono h))
         (eqToHom (congrArg (fun P ↦ P.obj (Opposite.op (K.map _ continuous_subtypeVal)))
           (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E))) := by
@@ -1261,7 +1261,7 @@ theorem orientationSheafInteriorRestrictIsoOf_hom_app_kRestrict
           (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E) V) ≫
         (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E).obj.kRestrict V L hL =
       F.obj.kRestrict
-          (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)
+          (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)
           (L.map _ continuous_subtypeVal) (Set.image_mono hL) ≫
         φ.hom.hom.app (Opposite.op L) := by
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
@@ -1351,18 +1351,18 @@ theorem orientationRelBoundarySheafRestrictIso_hom_app_kRestrict
     let U : Opens (TopCat.of M) := (f.halfSpaceModelWithCorners hf).interiorOpens M
     (orientationRelBoundarySheafRestrictIso k M hf).hom.hom.app (Opposite.op V) ≫
         eqToHom (congrArg
-          (fun F ↦ F.presheaf.obj (Opposite.op (U.isOpenEmbedding_ofHom_val.functor.obj V)))
+          (fun F ↦ F.presheaf.obj (Opposite.op (U.isOpenEmbedding_ofHomVal.functor.obj V)))
           (orientationSheaf_def k M (f.halfSpaceModelWithCorners hf))) ≫
         (TauCeti.orientationKSheaf (ModuleCat.of k k)
           ((f.halfSpaceModelWithCorners hf).interior M) E).obj.kRestrict
           ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal
             ((f.halfSpaceModelWithCorners hf).interior M)))).obj
-            (U.isOpenEmbedding_ofHom_val.functor.obj V)) L
+            (U.isOpenEmbedding_ofHomVal.functor.obj V)) L
           (fun z hz ↦ ⟨z, hL hz, rfl⟩) =
-      eqToHom (congrArg (fun P ↦ P.obj (Opposite.op (U.isOpenEmbedding_ofHom_val.functor.obj V)))
+      eqToHom (congrArg (fun P ↦ P.obj (Opposite.op (U.isOpenEmbedding_ofHomVal.functor.obj V)))
           (orientationRelBoundarySheaf_presheaf k M hf)) ≫
         (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E)).kRestrict
-          (U.isOpenEmbedding_ofHom_val.functor.obj V) (L.map _ continuous_subtypeVal)
+          (U.isOpenEmbedding_ofHomVal.functor.obj V) (L.map _ continuous_subtypeVal)
           (Set.image_mono hL) ≫
         (orientationRelBoundaryKSheafPullbackIso k M hf).hom.hom.app (Opposite.op L) := by
   have := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
