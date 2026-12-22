@@ -31,6 +31,9 @@ of `t`.
 * `Finset.orderEmbOfFin_erase_orderEmbOfFin`: removing the `i`-th smallest element of `s` leaves
   the elements of `s` at the positions `i.succAbove l`. It specializes Tau Ceti's
   `Finset.removeNth_orderEmbOfFin_symm_eq` to an element given by its index.
+* `Finset.removeNth_orderEmbOfFin`: dropping the `i`-th entry of the increasing enumeration of `s`
+  gives the increasing enumeration of `s` with its `i`-th smallest element removed: Tau Ceti's
+  `Finset.removeNth_orderEmbOfFin_symm_eq` for an element given by its index.
 * `Finset.orderEmbOfFin_comp_cycleRange_symm`: reordered by the cycle `i.cycleRange.symm`, the
   increasing enumeration of `s` starts with its `i`-th element and goes on with that of the rest.
 * `Finset.map_preimage_orderEmbOfFin`: a subset of `t` is the image of the positions of its
@@ -69,6 +72,15 @@ theorem orderEmbOfFin_erase_orderEmbOfFin {α : Type*} [LinearOrder α] {s : Fin
   rw [← removeNth_orderEmbOfFin_symm_eq _ s (s.orderEmbOfFin_mem h i) h h']
   simp [Fin.removeNth, ← coe_orderIsoOfFin_apply]
 
+/-- Removing the `i`-th entry from the increasing enumeration of a finite set of a linear order
+gives the increasing enumeration of the set with its `i`-th smallest element removed. This is Tau
+Ceti's `Finset.removeNth_orderEmbOfFin_symm_eq` with the removed element given by its index. -/
+theorem removeNth_orderEmbOfFin {α : Type*} [LinearOrder α] {s : Finset α} {m : ℕ}
+    (h : #s = m + 1) (i : Fin (m + 1)) (h' : #(s.erase (s.orderEmbOfFin h i)) = m) :
+    i.removeNth (s.orderEmbOfFin h) = (s.erase (s.orderEmbOfFin h i)).orderEmbOfFin h' := by
+  ext l
+  simp [Fin.removeNth_apply, orderEmbOfFin_erase_orderEmbOfFin h i h']
+
 /-- Moving the `i`-th smallest element of a finite set of a linear order to the front: composed
 with the cycle `i.cycleRange.symm`, of sign `(-1) ^ i` (`Fin.sign_cycleRange`), the increasing
 enumeration of `s` lists `s.orderEmbOfFin h i` first, followed by the increasing enumeration of
@@ -77,10 +89,7 @@ theorem orderEmbOfFin_comp_cycleRange_symm {α : Type*} [LinearOrder α] {s : Fi
     (h : #s = m + 1) (i : Fin (m + 1)) (h' : #(s.erase (s.orderEmbOfFin h i)) = m) :
     ⇑(s.orderEmbOfFin h) ∘ i.cycleRange.symm =
       Fin.cons (s.orderEmbOfFin h i) ⇑((s.erase (s.orderEmbOfFin h i)).orderEmbOfFin h') := by
-  rw [← Fin.cons_removeNth_eq_comp_cycleRange_symm]
-  congr 1
-  ext l
-  rw [Fin.removeNth_apply, orderEmbOfFin_erase_orderEmbOfFin]
+  rw [← Fin.cons_removeNth_eq_comp_cycleRange_symm, removeNth_orderEmbOfFin h i h']
 
 /-- The image of a set of positions under the increasing enumeration of `t` is contained in
 `t`. -/
