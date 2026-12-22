@@ -71,7 +71,9 @@ them. Read further in `Hₙ(M, M ∖ {x})` and `Hₙ(N, N ∖ {f x})` through
 its image at `f x` by the map of local homology of `f`
 (`orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap`), and so the
 stalk isomorphism is that map of local homology
-(`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom`).
+(`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom`, and
+`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_eq`
+at a point given as equal to `f p`).
 
 For a homeomorphism `f : M → M` fixing a point `x` of `M°`, the stalk endomorphism
 `orientationSheafStalkEndOfIsHomeomorph` at `x` is carried by `orientationSheafInteriorStalkIso`
@@ -520,6 +522,28 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIso
   rw [germ_orientationSheafStalkIsoOfIsHomeomorph_hom_assoc]
   exact orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap k I I' f
     hf V p hx (f p) rfl hx hp
+
+/-- `orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom` at
+a point `q` of the interior `N°` equal to `f p`: the stalk isomorphism of `f` at `p`, followed by
+the identification of the stalks at `f p` and `q`, and read in `Hₙ(M, M ∖ {p})` and
+`Hₙ(N, N ∖ {q})` through `orientationSheafStalkIsoOfMemInterior`, is the map of local homology
+that `f` induces, `n = dim E`. -/
+@[reassoc]
+theorem
+    orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_eq
+    (f : C(M, N)) (hf : IsHomeomorph f) (p : I.interior M) (q : N) (hq : f p = q)
+    (hqI : q ∈ I'.interior N) :
+    (orientationSheafStalkIsoOfIsHomeomorph k I I' f hf p).hom ≫
+        eqToHom (congrArg (orientationSheaf k N I').presheaf.stalk hq) ≫
+        (orientationSheafStalkIsoOfMemInterior k N I' ⟨q, hqI⟩).hom =
+      (orientationSheafStalkIsoOfMemInterior k M I p).hom ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) f (S := {p.val}) (T := {q})
+          (fun _ hx ↦ hf.injective ((Set.mem_singleton_iff.1 hx).trans hq.symm))
+          (Module.finrank ℝ E) := by
+  subst hq
+  rw [eqToHom_refl, Category.id_comp]
+  exact orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
+    k I I' f hf p hqI
 
 section Boundaryless
 

@@ -36,16 +36,17 @@ the charts of the two steps at `x`
 (`SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv_eq`).
 The product chart of `ν` is that of the first step after the reassociation, excision and the map
 `id × g` (`SymplecticGeometry.IsNormalCoordinate.localHomologyProductChartIso_chart_hom`), and `g`
-is read through the product chart of the second step
-(`SymplecticGeometry.IsNormalCoordinate.localHomologyMap_sndSliceProductChartMap`). On local
-homology the reassociation splits the orientation line of `F₁ × F₂`
-(`SymplecticGeometry.orientationLineCross_assoc`, here in any degree as
-`SymplecticGeometry.orientationLineCross_assoc_eqToHom`), and excision, `id × g` and `id × φ⁻¹`
-act on the second factor of the cross product
+is read through the product chart of the second step at the point `x` of the second slice
+(`SymplecticGeometry.IsNormalCoordinate.localHomologyMap_sndSliceProductChartMap_of_eq`). On
+local homology the reassociation splits the orientation line of `F₁ × F₂`
+(`SymplecticGeometry.orientationLineCross_assoc`), and excision, `id × g` and `id × φ⁻¹` act on
+the second factor of the cross product
 (`SymplecticGeometry.localHomologyIsoOfIsOpenEmbedding_inv_orientationLineCross`,
 `SymplecticGeometry.localHomologyMap_comp_orientationLineCross`,
-`SymplecticGeometry.eqToHom_localHomologyMap_prodMap_orientationLineCross`). The factors stay in
-the order `F₁`, `F₂`, slice throughout, so no sign enters.
+`SymplecticGeometry.eqToHom_localHomologyMap_prodMap_orientationLineCross`). The stalk
+isomorphism of `φ` is the map of local homology of `φ`
+(`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_eq`).
+The factors stay in the order `F₁`, `F₂`, slice throughout, so no sign enters.
 
 ## References
 
@@ -63,91 +64,6 @@ open scoped TensorProduct
 universe w
 
 namespace SymplecticGeometry
-
-section Cross
-
-variable (k : Type w) [CommRing k] (F : Type w) [NormedAddCommGroup F] [NormedSpace ℝ F]
-  [FiniteDimensional ℝ F]
-
-/-- **Excision commutes with the cross product with the orientation line.** For an open set
-`V` of a `T₁` space `Y` and a point `p ∈ V`, the inverse of excision along `F × V ⊆ F × Y` sends
-the cross product `u × v` at `p` in `Y` to the cross product of `u` with the inverse of excision
-along `V ⊆ Y` of `v`. -/
-theorem localHomologyIsoOfIsOpenEmbedding_inv_orientationLineCross {Y : Type w}
-    [TopologicalSpace Y] [T1Space Y] {V : Set Y} (hV : IsOpen V) (p : V) (a : ℕ)
-    (u : k ⊗[ℤ] orientationModule F)
-    (v : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({(p : Y)} : Set Y) a) :
-    (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-        (IsOpenEmbedding.id.prodMap hV.isOpenEmbedding_subtypeVal) ((0 : F), p)
-        (finrank ℝ F + a)).inv.hom (orientationLineCross k F (p : Y) a (u ⊗ₜ v)) =
-      orientationLineCross k F p a
-        (u ⊗ₜ (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-          hV.isOpenEmbedding_subtypeVal p a).inv.hom v) := by
-  have h1 := LinearMap.congr_fun (localHomologyMap_subtypeVal_comp_orientationLineCross k F V p a)
-    (u ⊗ₜ[k] (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-      hV.isOpenEmbedding_subtypeVal p a).inv.hom v)
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.lTensor_tmul,
-    ← localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal _ hV.isOpenEmbedding_subtypeVal,
-    Iso.inv_hom_id_apply] at h1
-  have hj : (ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal V) =
-      ⟨_, (IsOpenEmbedding.id.prodMap hV.isOpenEmbedding_subtypeVal (X := F)).continuous⟩ :=
-    ContinuousMap.ext fun _ ↦ rfl
-  rw [← h1, localHomologyMap_congr _ hj,
-    ← localHomologyIsoOfIsOpenEmbedding_hom _
-      (IsOpenEmbedding.id.prodMap hV.isOpenEmbedding_subtypeVal),
-    Iso.hom_inv_id_apply]
-
-/-- **A homeomorphism of the second factor moves across the cross product with the orientation
-line**, read through changes of degree: for a homeomorphism `e : Y ≃ₜ Y'` and a point `y` of `Y`,
-the map of local homology of `id × e : F × Y → F × Y'` in a degree `d` equal to `dim F + a` sends
-the cross product `u × β` at `y` to the cross product of `u` with the image of `β` under `e`. -/
-theorem eqToHom_localHomologyMap_prodMap_orientationLineCross {Y Y' : Type w}
-    [TopologicalSpace Y] [TopologicalSpace Y'] (e : Y ≃ₜ Y') (y : Y) (a d : ℕ)
-    (q : finrank ℝ F + a = d) (u : k ⊗[ℤ] orientationModule F)
-    (β : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y} : Set Y) a) :
-    (eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
-        ({((0 : F), e y)} : Set (F × Y'))) q.symm)).hom
-      ((localHomologyMap (ModuleCat.of k k) ((ContinuousMap.id F).prodMap e.toContinuousMap)
-          (T := {((0 : F), e y)})
-          (Set.preimage_prodMap_singleton_subset (fun _ h ↦ h) (fun _ hp ↦ e.injective hp)) d).hom
-        ((eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
-            ({((0 : F), y)} : Set (F × Y))) q)).hom
-          (orientationLineCross k F y a (u ⊗ₜ β)))) =
-      orientationLineCross k F (e y) a (u ⊗ₜ
-        (localHomologyMap (ModuleCat.of k k) e.toContinuousMap (S := {y}) (T := {e y})
-          (fun _ hp ↦ e.injective hp) a).hom β) := by
-  subst q
-  simp only [eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply]
-  exact LinearMap.congr_fun (localHomologyMap_comp_orientationLineCross k F e.toContinuousMap
-    (y := y) (y' := e y) (fun _ hp ↦ e.injective hp) a) (u ⊗ₜ[k] β)
-
-omit [NormedSpace ℝ F] [FiniteDimensional ℝ F] [NormedAddCommGroup F] in
-/-- **Associativity of the cross product with orientation lines, in any degree.**
-`SymplecticGeometry.orientationLineCross_assoc`, with the cross product with the orientation line
-of `F₂` read in a degree `d` equal to `dim F₂ + a`, and the result in degree `dim F₁ + d`. -/
-theorem orientationLineCross_assoc_eqToHom (F₁ F₂ : Type w) [NormedAddCommGroup F₁]
-    [NormedSpace ℝ F₁] [FiniteDimensional ℝ F₁] [NormedAddCommGroup F₂] [NormedSpace ℝ F₂]
-    [FiniteDimensional ℝ F₂] {Y : Type w} [TopologicalSpace Y] (y : Y) (a d : ℕ)
-    (hd : finrank ℝ F₂ + a = d) (e : finrank ℝ (F₁ × F₂) + a = finrank ℝ F₁ + d)
-    (u₁ : k ⊗[ℤ] orientationModule F₁) (u₂ : k ⊗[ℤ] orientationModule F₂)
-    (β : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y} : Set Y) a) :
-    (localHomologyMap (ModuleCat.of k k) (Homeomorph.prodAssoc F₁ F₂ Y).toContinuousMap
-        (S := {((0 : F₁ × F₂), y)}) (T := {((0 : F₁), (0 : F₂), y)})
-        (fun _ hp ↦ (Homeomorph.prodAssoc F₁ F₂ Y).injective (mem_singleton_iff.1 hp))
-        (finrank ℝ F₁ + d)).hom
-      ((eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
-          ({((0 : F₁ × F₂), y)} : Set ((F₁ × F₂) × Y))) e)).hom
-        (orientationLineCross k (F₁ × F₂) y a
-          (baseChangeOrientationModuleCrossEquiv k F₁ F₂ (u₁ ⊗ₜ u₂) ⊗ₜ β))) =
-      orientationLineCross k F₁ ((0 : F₂), y) d
-        (u₁ ⊗ₜ (eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
-            ({((0 : F₂), y)} : Set (F₂ × Y))) hd)).hom
-          (orientationLineCross k F₂ y a (u₂ ⊗ₜ β))) := by
-  subst hd
-  simp only [eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply]
-  exact orientationLineCross_assoc k F₁ F₂ y a u₁ u₂ β
-
-end Cross
 
 namespace IsNormalCoordinate
 
@@ -255,7 +171,7 @@ theorem orientationSheafStalkEquiv_eq_fstSlice_sndSlice (x : C)
     LinearMap.id_apply]
   -- the reassociation splits off the orientation line of `F₁`, and excision and `id × g` act on
   -- the second factor
-  rw [orientationLineCross_assoc_eqToHom k F₁ F₂ x _ _ finrank_prod.symm
+  rw [orientationLineCross_assoc k F₁ F₂ x _ _ finrank_prod.symm
       (by rw [finrank_prod, finrank_prod, add_assoc]),
     localHomologyIsoOfIsOpenEmbedding_inv_orientationLineCross k F₁
       (h.sndSliceProductChartSource x).isOpen
@@ -277,79 +193,42 @@ theorem orientationSheafStalkEquiv_eq_fstSlice_sndSlice (x : C)
   · rw [Iso.inv_hom_id_apply, orientationSheafStalkIsoOfMemInterior_hom,
       ConcreteCategory.comp_apply]
   -- the homeomorphism `φ` of the second slice onto `C`, on stalks and on local homology
-  have hφ : ∀ (z : C)
-      (hz : (Homeomorph.Set.preimageVal h.subset_fstSlice).toContinuousMap x₂ = z)
-      (hzC : z ∈ I₂.interior C),
-      (orientationSheafStalkIsoOfMemInterior k C I₂ ⟨z, hzC⟩).hom.hom
-        ((eqToHom (congrArg (orientationSheaf k C I₂).presheaf.stalk hz)).hom
-          ((@orientationSheafStalkIsoOfIsHomeomorph k _ h.sndSlice C _ _ E₂ _ _ H₂ _ I₂
-            h.sndSliceChartedSpace H₂ _ I₂ h.chartedSpace _ _ _
-            (Homeomorph.Set.preimageVal h.subset_fstSlice).toContinuousMap
-            (Homeomorph.Set.preimageVal h.subset_fstSlice).isHomeomorph x₂).hom.hom w)) =
-      (localHomologyMap (ModuleCat.of k k)
-        (Homeomorph.Set.preimageVal h.subset_fstSlice).toContinuousMap
-        (S := {x₂}) (T := {z})
-        (fun _ hp ↦ (Homeomorph.Set.preimageVal h.subset_fstSlice).injective
-          ((mem_singleton_iff.1 hp).trans hz.symm)) (finrank ℝ E₂)).hom
-        ((orientationSheafStalkIsoOfMemInterior k h.sndSlice I₂ ⟨x₂, hx₂C⟩).hom.hom w) := by
-    rintro _ rfl hzC
-    exact ConcreteCategory.congr_hom
-      (@orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
-        k _ h.sndSlice C _ _ E₂ _ _ H₂ _ I₂ h.sndSliceChartedSpace H₂ _ I₂ h.chartedSpace _ _ _
-        _ (Homeomorph.Set.preimageVal h.subset_fstSlice).isHomeomorph ⟨x₂, hx₂C⟩ hzC) w
-  rw [Iso.toLinearEquiv_apply, Iso.trans_hom, eqToIso.hom, ConcreteCategory.comp_apply,
-    hφ x (Homeomorph.Set.preimageVal_apply h.subset_fstSlice _) hxC]
+  have hφ :=
+    @orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_eq
+      k _ h.sndSlice C _ _ E₂ _ _ H₂ _ I₂ h.sndSliceChartedSpace H₂ _ I₂ h.chartedSpace _ _ _
+      (Homeomorph.Set.preimageVal h.subset_fstSlice).toContinuousMap
+      (Homeomorph.Set.preimageVal h.subset_fstSlice).isHomeomorph ⟨x₂, hx₂C⟩ x
+      (Homeomorph.Set.preimageVal_apply h.subset_fstSlice _) hxC
+  replace hφ := ConcreteCategory.congr_hom hφ w
+  simp only [ConcreteCategory.comp_apply] at hφ
+  rw [Iso.toLinearEquiv_apply, Iso.trans_hom, eqToIso.hom, ConcreteCategory.comp_apply, hφ]
   generalize (orientationSheafStalkIsoOfMemInterior k h.sndSlice I₂ ⟨x₂, hx₂C⟩).hom.hom w = β
-  -- `localHomologyMap_sndSliceProductChartMap` reads `g` through the product chart of the second
-  -- step at `φ⁻¹ x`, which is `x₂` only up to `Homeomorph.Set.preimageVal_symm_apply`
-  have hg : ∀ (y : h.sndSlice)
-      (hy : (Homeomorph.Set.preimageVal h.subset_fstSlice).symm x = y)
-      (hy₁ : (y : h.fstSlice) = x₁) (hy₂ : (y : h.fstSlice) ∈ (h.sndSliceChart x).source)
-      (hyT : (y : h.fstSlice) ∈ (𝓘(ℝ, F₂).prod I₂).interior h.fstSlice)
-      (β : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y} : Set h.sndSlice)
-        (finrank ℝ E₂)),
-      (localHomologyMap (ModuleCat.of k k) (h.sndSliceProductChartMap x)
-          (h.sndSliceProductChartMap_preimage_singleton hxT) (finrank ℝ (F₂ × E₂))).hom
-        ((localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-            (h.sndSliceProductChartSource x).isOpen.isOpenEmbedding_subtypeVal
-            ⟨((0 : F₂), x), h.mk_zero_mem_sndSliceProductChartSource hxT⟩
-            (finrank ℝ (F₂ × E₂))).inv.hom
-          ((eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
-              ({((0 : F₂), x)} : Set (F₂ × C))) finrank_prod.symm)).hom
-            (orientationLineCross k F₂ x (finrank ℝ E₂)
-              (u₂ ⊗ₜ[k] (localHomologyMap (ModuleCat.of k k)
-                (Homeomorph.Set.preimageVal h.subset_fstSlice).toContinuousMap
-                (S := {y}) (T := {x})
-                (fun p hp ↦ ((Homeomorph.Set.preimageVal h.subset_fstSlice).eq_symm_apply.2
-                  (mem_singleton_iff.1 hp)).trans hy) (finrank ℝ E₂)).hom β)))) =
-        (localHomologyMap (ModuleCat.of k k)
-            (ContinuousMap.subtypeVal ((𝓘(ℝ, F₂).prod I₂).interior h.fstSlice))
-            (S := {⟨(y : h.fstSlice), hyT⟩}) (T := {x₁})
-            (fun p hp ↦ Subtype.ext ((mem_singleton_iff.1 hp).trans hy₁.symm))
-            (finrank ℝ (F₂ × E₂))).hom
-          ((he₂.localHomologyProductChartIso k y hy₂ hyT).hom.hom
-            (orientationLineCross k F₂ y (finrank ℝ E₂) (u₂ ⊗ₜ[k] β))) := by
-    rintro _ rfl hy₁ hy₂ hyT β
-    rw [h.localHomologyMap_sndSliceProductChartMap k x hxT]
-    simp only [ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
-    -- `erw`: the target is well typed only up to unfolding `IsNormalCoordinate.sndSlice`
-    erw [ConcreteCategory.comp_apply, eqToHom_localHomologyMap_prodMap_orientationLineCross]
-    · -- `φ⁻¹` undoes `φ` on local homology
-      have hβ := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-        (localHomologyMap_comp_localHomologyMap_symm
-          (ModuleCat.of k k) (Homeomorph.Set.preimageVal h.subset_fstSlice)
-          (S := {(Homeomorph.Set.preimageVal h.subset_fstSlice).symm x}) (T := {x})
-          (fun p hp ↦ ((Homeomorph.Set.preimageVal h.subset_fstSlice).eq_symm_apply.2
-            (mem_singleton_iff.1 hp)))
-          (fun _ hp ↦ (Homeomorph.Set.preimageVal h.subset_fstSlice).symm.injective hp)
-          (finrank ℝ E₂))) β
-      simp only [ModuleCat.hom_comp, ModuleCat.hom_id] at hβ
-      erw [hβ]
-      -- the sides differ only in `LinearMap.id` and in `ConcreteCategory.hom` against
-      -- `ModuleCat.Hom.hom`, which `rw` cannot reach here, for the same reason
-      rfl
-    exact finrank_prod.symm
-  exact hg x₂ (by ext; simp [x₂, x₁]) rfl hx₂ hx₁T β
+  -- the map `g`, through the product chart of the second step at `x`
+  rw [h.localHomologyMap_sndSliceProductChartMap_of_eq k x hxT x₂ (by ext; simp [x₂, x₁]) hx₂ hx₁T]
+  simp only [ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
+  -- `id × φ⁻¹` acts on the second factor of the cross product with the orientation line of `F₂`
+  refine (congrArg (ConcreteCategory.hom ((he₂.localHomologyProductChartIso k x₂ hx₂ hx₁T).hom ≫
+      localHomologyMap (ModuleCat.of k k)
+        (ContinuousMap.subtypeVal ((𝓘(ℝ, F₂).prod I₂).interior h.fstSlice)) _ _))
+    (eqToHom_localHomologyMap_prodMap_orientationLineCross k F₂
+      (Homeomorph.Set.preimageVal h.subset_fstSlice).symm.toContinuousMap
+      (fun _ hp ↦ (Homeomorph.Set.preimageVal h.subset_fstSlice).symm.injective
+        (hp.trans (Homeomorph.Set.preimageVal_symm_apply h.subset_fstSlice x).symm))
+      (finrank ℝ E₂) _ finrank_prod.symm u₂ _)).trans ?_
+  -- `φ⁻¹` undoes `φ` on local homology
+  have hβ := (ConcreteCategory.comp_apply _ _ β).symm.trans <|
+    (ConcreteCategory.congr_hom (localHomologyMap_comp_localHomologyMap_symm
+      (ModuleCat.of k k) (Homeomorph.Set.preimageVal h.subset_fstSlice) (S := {x₂}) (T := {x})
+      (fun _ hp ↦ (Homeomorph.Set.preimageVal h.subset_fstSlice).injective
+        (hp.trans (Homeomorph.Set.preimageVal_apply h.subset_fstSlice x₂).symm))
+      (fun _ hp ↦ (Homeomorph.Set.preimageVal h.subset_fstSlice).symm.injective
+        (hp.trans (Homeomorph.Set.preimageVal_symm_apply h.subset_fstSlice x).symm))
+      (finrank ℝ E₂)) β).trans (ConcreteCategory.id_apply β)
+  refine (congrArg (fun z ↦ ConcreteCategory.hom
+      ((he₂.localHomologyProductChartIso k x₂ hx₂ hx₁T).hom ≫ localHomologyMap (ModuleCat.of k k)
+        (ContinuousMap.subtypeVal ((𝓘(ℝ, F₂).prod I₂).interior h.fstSlice)) _ _)
+      (orientationLineCross k F₂ x₂ (finrank ℝ E₂) (u₂ ⊗ₜ[k] z))) hβ).trans ?_
+  exact ConcreteCategory.comp_apply _ _ _
 
 end IsNormalCoordinate
 
