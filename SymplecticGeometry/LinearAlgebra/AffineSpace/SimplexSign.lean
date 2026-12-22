@@ -14,6 +14,7 @@ import SymplecticGeometry.Data.Finset.Sort
 import SymplecticGeometry.LinearAlgebra.AffineSpace.Basis
 import SymplecticGeometry.LinearAlgebra.AffineSpace.Independent
 import SymplecticGeometry.LinearAlgebra.AffineSpace.Matrix
+public import SymplecticGeometry.Data.Finset.Sort
 
 /-!
 # The sign comparing two ordered simplices with the same affine span
@@ -49,6 +50,10 @@ some `q i` lies outside the affine span of `p`.
 * `SymplecticGeometry.simplexSign_cons_cons_of_sSameSide`: for simplices with facets `t`, `t'`
   spanning the same affine subspace `Q` and opposite vertices strictly on the same side of `Q`,
   the sign is that of `t` against `t'`.
+* `SymplecticGeometry.neg_one_pow_mul_simplexSign_orderEmbOfFin_eq`: the same for finite sets of
+  vertices listed in increasing order, where removing the `i`-th and the `j`-th vertex gives the
+  facets: the signs then differ by `(-1) ^ i` and `(-1) ^ j`, the coefficients of the facets in
+  the ordered boundaries.
 * `SymplecticGeometry.simplexSign_cons_removeNth_left`: moving the vertex `i` of a simplex to the
   front multiplies the sign by `(-1) ^ i`.
 * `SymplecticGeometry.neg_one_pow_mul_simplexSign_eq_neg_of_sOppSide` and
@@ -360,6 +365,60 @@ theorem simplexSign_cons_cons_of_sSameSide {t t' : Fin (n + 1) → P} {a a' : P}
   rw [← simplexSign_mul_simplexSign ha hat' ha' hspan₁ hspan₂,
     simplexSign_cons_cons_of_affineSpan_eq ha htt',
     (simplexSign_cons_cons_eq_one_iff hat' ha' hspan₂).2 hside', mul_one]
+
+open Finset in
+/-- **Restriction to a facet, for finite sets of vertices.** Let `t` and `σ` be finite sets of
+`n + 2` vertices, in linearly ordered types, placed in `P` by `v` and `w`, and listed in increasing
+order. Suppose they give affinely independent families with the same affine span, that removing
+the `i`-th vertex of `t` and the `j`-th vertex of `σ` leaves facets with the same affine span `Q`,
+and that the removed vertices lie strictly on the same side of `Q`. Then the sign of `t` against
+`σ`, weighted by `(-1) ^ i`, is the sign of the facet of `t` against that of `σ`, weighted by
+`(-1) ^ j`. -/
+theorem neg_one_pow_mul_simplexSign_orderEmbOfFin_eq {α β : Type*} [LinearOrder α]
+    [LinearOrder β] {v : α → P} {w : β → P} {t : Finset α} {σ : Finset β} (ht : #t = n + 2)
+    (hσ : #σ = n + 2) (i j : Fin (n + 2))
+    (hti : AffineIndependent k (v ∘ t.orderEmbOfFin ht))
+    (hσi : AffineIndependent k (w ∘ σ.orderEmbOfFin hσ))
+    (hspan : affineSpan k (v '' t) = affineSpan k (w '' σ))
+    (hfacet : affineSpan k (v '' (t.erase (t.orderEmbOfFin ht i))) =
+      affineSpan k (w '' (σ.erase (σ.orderEmbOfFin hσ j))))
+    (hside : (affineSpan k (v '' (t.erase (t.orderEmbOfFin ht i)))).SSameSide
+      (v (t.orderEmbOfFin ht i)) (w (σ.orderEmbOfFin hσ j))) :
+    (-1) ^ (i : ℕ) * simplexSign k (v ∘ t.orderEmbOfFin ht) (w ∘ σ.orderEmbOfFin hσ) =
+      (-1) ^ (j : ℕ) * simplexSign k
+        (v ∘ (t.erase (t.orderEmbOfFin ht i)).orderEmbOfFin (card_erase_orderEmbOfFin ht i))
+        (w ∘ (σ.erase (σ.orderEmbOfFin hσ j)).orderEmbOfFin (card_erase_orderEmbOfFin hσ j)) := by
+  set τ := t.erase (t.orderEmbOfFin ht i)
+  set ρ := σ.erase (σ.orderEmbOfFin hσ j)
+  have hτ : #τ = n + 1 := card_erase_orderEmbOfFin ht i
+  have hρ : #ρ = n + 1 := card_erase_orderEmbOfFin hσ j
+  set p := v ∘ t.orderEmbOfFin ht
+  set q := w ∘ σ.orderEmbOfFin hσ
+  set π := i.cycleRange.symm
+  set π' := j.cycleRange.symm
+  have hrt : p ∘ π = Fin.cons (v (t.orderEmbOfFin ht i)) (v ∘ τ.orderEmbOfFin hτ) := by
+    rw [Function.comp_assoc, orderEmbOfFin_comp_cycleRange_symm ht i hτ, Fin.comp_cons]
+  have hrσ : q ∘ π' = Fin.cons (w (σ.orderEmbOfFin hσ j)) (w ∘ ρ.orderEmbOfFin hρ) := by
+    rw [Function.comp_assoc, orderEmbOfFin_comp_cycleRange_symm hσ j hρ, Fin.comp_cons]
+  have hpq : affineSpan k (range p) = affineSpan k (range q) := by
+    simp only [p, q, range_comp, range_orderEmbOfFin, hspan]
+  have hpπ : range (p ∘ π) = range p := π.surjective.range_comp p
+  have hqπ : range (q ∘ π') = range q := π'.surjective.range_comp q
+  have hpi' : AffineIndependent k (p ∘ π) := hti.comp_embedding π.toEmbedding
+  have hqi' : AffineIndependent k (q ∘ π') := hσi.comp_embedding π'.toEmbedding
+  have key : simplexSign k (p ∘ π) (q ∘ π') = simplexSign k
+      (v ∘ τ.orderEmbOfFin hτ) (w ∘ ρ.orderEmbOfFin hρ) := by
+    rw [hrt] at hpi' ⊢
+    rw [hrσ] at hqi' ⊢
+    refine simplexSign_cons_cons_of_sSameSide hpi' hqi' ?_
+      (by simp only [range_comp, range_orderEmbOfFin, hfacet])
+      (by simpa only [range_comp, range_orderEmbOfFin] using hside)
+    rw [← hrt, ← hrσ, hpπ, hqπ, hpq]
+  rw [simplexSign_comp_perm_left hti hqi' (by rw [hqπ, hpq]),
+    simplexSign_comp_perm_right hti hσi hpq, Equiv.Perm.sign_symm, Equiv.Perm.sign_symm,
+    Fin.sign_cycleRange, Fin.sign_cycleRange] at key
+  rw [← key, mul_comm (simplexSign k p q), mul_left_comm,
+    ← mul_assoc ((-1 : ℤˣ) ^ (j : ℕ)) ((-1) ^ (j : ℕ)), Int.units_mul_self, one_mul]
 
 /-- Moving the vertex `p i` of a simplex to the front, and keeping the others in their order,
 multiplies its sign against a simplex `q` with the same affine span by `(-1) ^ i`. -/
