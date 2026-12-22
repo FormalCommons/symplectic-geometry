@@ -1150,7 +1150,7 @@ differentiated in the base.
    `chartImage` under the projection to the base of `α` is the point
    `chartBase`, and the image of a compact set under a continuous map is
    continuous for the Vietoris topology; and
-   `thickened.continuousAt_chartRead_fibreTransport`: `f` above is
+   `thickened.continuousAt_chartRead_fiberTransport`: `f` above is
    continuous at `(c₀, z₀)`, and continuous in `c` at points near it (the
    hypotheses `hf` and `hfp` of the continuation lemma), from the upper
    half of the Vietoris topology, the continuity of `σ` and the fact

@@ -42,7 +42,7 @@ For the topology of the thickened space, induced by the graph map:
   `chartBase`. The image in the charts is a graph over the compact fibre, every point of which it
   covers (`thickened.exists_mem_graph_of_proj_eq`), so this follows from
   `thickened.eventually_preimage_subset`.
-* `SymplecticGeometry.StableMap.thickened.continuousAt_chartRead_fibreTransport`: the map
+* `SymplecticGeometry.StableMap.thickened.continuousAt_chartRead_fiberTransport`: the map
   `(c, z) ↦ chartRead A α c (σ.fiberTransport (chartBase A α c) (lift z))`, for a fibre chart
   `σ` of the family of `α`, is continuous at `(c₀, z₀)` and continuous in `c` near it: the
   hypotheses on continuity of the continuation of transverse intersection points.
@@ -165,13 +165,8 @@ theorem thickened.exists_mem_graph_of_proj_eq (α : A) (c : thickened Jfam g n �
     ∃ q ∈ (graph Jfam β A c).2.1, q.2 α = p := by
   induction c with | h x hx => ?_
   rw [chartBase_mk] at hp
-  obtain ⟨w', hw'⟩ := Quotient.exists_rep
-    ((α.val.chart.fibreHomeomorph (x.b α)).symm ⟨p, α.val.chart.family.mem_fibre_iff.mpr hp⟩)
-  obtain ⟨w, rfl⟩ := EquivLike.surjective (x.φ α).toIso w'
-  refine ⟨(x.u w, fun γ ↦ x.chartPoint γ w), graph_mk x hx ▸ x.mk_mem_chartImage w, ?_⟩
-  dsimp only
-  rw [ThickenedMap.chartPoint_def, ← NodalGluing.AuxiliaryIso.coe_toIso, hw',
-    Homeomorph.apply_symm_apply]
+  obtain ⟨w, rfl⟩ := x.exists_chartPoint_eq α hp
+  exact ⟨(x.u w, fun γ ↦ x.chartPoint γ w), graph_mk x hx ▸ x.mk_mem_chartImage w, rfl⟩
 
 section Continuity
 
@@ -275,7 +270,7 @@ which it maps into the image of `σ`. For `z₀ ∈ Z`, the map
 `f (c, z) := thickened.chartRead A α c (σ.fiberTransport (thickened.chartBase A α c) (lift z))`
 is continuous at `(c₀, z₀)`, and at every point `(c, z)` near `(c₀, z₀)` the map `f (·, z)` is
 continuous at `c`. -/
-theorem thickened.continuousAt_chartRead_fibreTransport (α : A) {c₀ : thickened Jfam g n β A}
+theorem thickened.continuousAt_chartRead_fiberTransport (α : A) {c₀ : thickened Jfam g n β A}
     {V : Set α.val.chart.B} {D : Set ℂ}
     {σ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ)) (α.val.chart.B × ℂ) α.val.chart.Y ∞}
