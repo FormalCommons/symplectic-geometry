@@ -7,16 +7,21 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import Mathlib.Analysis.Analytic.Constructions
 import Mathlib.Analysis.Analytic.Polynomial
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Analysis.Calculus.Deriv.Slope
 import SymplecticGeometry.Data.Fin.Tuple.Injective
@@ -25,6 +30,7 @@ import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 import TauCeti.Topology.Compactification.OnePoint.Division
+import TauCeti.Topology.Constructions.Pi
 
 /-!
 # The labels and coordinates of the cross-ratio chart at a stable tree
@@ -43,6 +49,14 @@ chooses the labels that these cross ratios are read from.
   the four marks gives the gluing parameter of `f`. On the first end, the marks of `c` and `d` both
   project to the point of `f` (`TreeCurve.ChartLabels.pointToward_fst_quad_two`,
   `TreeCurve.ChartLabels.pointToward_fst_quad_three`), so that cross ratio vanishes at `C`.
+
+The triples of the components already pin down the points of `Moduli L` near `C.toModuli hC`.
+Any three labels see some component of `C` (`TreeCurve.median`), on which their normalized
+coordinates with respect to the triple of that component are pairwise distinct at `C`, hence also
+nearby. The change of normalizing triple of `NormalizedCoords.lean`
+(`eq_of_forall_normalizedCoords_eq`) then shows that on a neighbourhood of `C.toModuli hC`, a
+point is determined by its normalized coordinates with respect to these triples
+(`TreeCurve.exists_mem_nhds_eq_of_forall_normalizedCoords_eq`).
 
 The coordinates of the chart are indexed by `TreeCurve.ChartLabels.CoordIndex`. The special
 points of `C` are named by the branches of its nodes and by its labels, as in
@@ -110,6 +124,20 @@ vectors of `c` and `d` are their vectors on the second end moved by the plumbing
 branch `(f, false)`, of determinant `-τ`. So the numerator of the cross ratio is `τ` times a
 nonzero constant, while its denominator does not vanish at `τ = 0`.
 
+These facts make the derivative `D` of the chart of the plumbing at `0` injective
+(`TreeCurve.injective_fderiv_plumbChart`). A node row of `D` is a nonzero multiple of its own
+coordinate (`TreeCurve.exists_fderiv_plumbChart_node`): it vanishes on the vectors whose
+coordinate of that node vanishes, since along them the node coordinate of the plumbing stays
+`0`, and its diagonal entry is the derivative in the gluing parameter of the node. On the vectors
+whose node coordinates all vanish, a stratum row of `D` is a nonzero multiple of its own
+coordinate (`TreeCurve.exists_fderiv_plumbChart_stratum`). So a vector in the kernel of `D` has
+node coordinates `0`, and then stratum coordinates `0`. In finite dimension `D` is then
+invertible (`TreeCurve.plumbChartFDerivEquiv`), and it is a strict derivative since the chart is
+smooth near `0`. Mathlib's inverse function theorem
+`HasStrictFDerivAt.toOpenPartialHomeomorph` then makes the chart of the plumbing a homeomorphism
+of an open neighbourhood of `0` onto an open neighbourhood of its value at `0`
+(`TreeCurve.plumbChartOpenPartialHomeomorph`).
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels`: a choice of such triples and
@@ -129,10 +157,17 @@ nonzero constant, while its denominator does not vanish at `τ = 0`.
   plumbing at a point of the coordinate space, and
   `SymplecticGeometry.StableCurve.TreeCurve.plumbChart`: the cross-ratio chart of the plumbing
   at these parameters.
+* `SymplecticGeometry.StableCurve.TreeCurve.plumbChartFDerivEquiv`: the derivative of the chart
+  of the plumbing at `0`, as a continuous linear automorphism, and
+  `SymplecticGeometry.StableCurve.TreeCurve.plumbChartOpenPartialHomeomorph`: the chart of the
+  plumbing as a homeomorphism near `0`.
 
 ## Main results
 
 * `SymplecticGeometry.StableCurve.TreeCurve.nonempty_chartLabels`: a stable tree has chart labels.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_mem_nhds_eq_of_forall_normalizedCoords_eq`:
+  near the point of a stable tree, a point of `Moduli L` is determined by its normalized
+  coordinates with respect to triples of labels that see the components of the tree.
 * `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.natCard_coordIndex`: the chart has
   `Fintype.card L - 3` coordinates.
 * `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.crossRatios_coordQuad_ne_infty`,
@@ -159,6 +194,12 @@ nonzero constant, while its denominator does not vanish at `τ = 0`.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_hasDerivAt_crossRatioChart_plumb_node`: the
   coordinate of a node, along the plumbing in its gluing parameter alone, has a nonzero derivative
   at `0`.
+* `SymplecticGeometry.StableCurve.TreeCurve.injective_fderiv_plumbChart`,
+  `SymplecticGeometry.StableCurve.TreeCurve.hasStrictFDerivAt_plumbChart`: the derivative of the
+  chart of the plumbing at `0` is injective, and invertible as a strict derivative.
+* `SymplecticGeometry.StableCurve.TreeCurve.zero_mem_plumbChartOpenPartialHomeomorph_source`,
+  `SymplecticGeometry.StableCurve.TreeCurve.coe_plumbChartOpenPartialHomeomorph`: the chart of
+  the plumbing is a homeomorphism of a neighbourhood of `0` onto an open set.
 
 ## References
 
@@ -285,6 +326,33 @@ variable (C) in
 that the cross-ratio chart at the stable tree `C` reads its coordinates from. -/
 noncomputable def chartLabels [Fintype L] (hC : C.IsStable) : C.ChartLabels :=
   Classical.choice (nonempty_chartLabels hC)
+
+/-! ### Points near a stable tree -/
+
+/-- **Near a stable tree, a point of `Moduli L` is determined by its normalized coordinates on
+the components.** Let `t v` be, for each component `v` of a stable tree `C`, three labels whose
+marks project onto `v` at pairwise distinct points. Then on some neighbourhood of
+`C.toModuli hC`, two points with the same normalized coordinates with respect to every `t v` are
+equal. -/
+theorem exists_mem_nhds_eq_of_forall_normalizedCoords_eq [Fintype L] (hC : C.IsStable)
+    {t : C.V → Fin 3 ↪ L} (ht : ∀ v, Injective fun k ↦ C.pointToward v (t v k)) :
+    ∃ U ∈ 𝓝 (C.toModuli hC), ∀ w ∈ U, ∀ w' ∈ U,
+      (∀ v, normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t v) = normalizedCoords w' (t v)) →
+        w = w' := by
+  -- Every triple `q` has distinct normalized coordinates with respect to the triple of the
+  -- component that it sees, at `C` and hence nearby.
+  have hU : ∀ᶠ w : Moduli L in 𝓝 (C.toModuli hC), ∀ q : Fin 3 ↪ L,
+      Injective fun k ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t (C.median q)) (q k) := by
+    refine eventually_all.2 fun q ↦ ?_
+    have h := (injective_pointToward_iff_injective_normalizedCoords (ht (C.median q)) q).1
+      (injective_pointToward_median q)
+    rw [← coe_toModuli C hC] at h
+    have hc : Continuous fun (w : Moduli L) (k : Fin 3) ↦
+        normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t (C.median q)) (q k) := by
+      fun_prop
+    exact hc.continuousAt.preimage_mem_nhds (TauCeti.isOpen_setOf_injective.mem_nhds h)
+  exact ⟨_, hU, fun w hw w' _ h ↦ Subtype.ext
+    (eq_of_forall_normalizedCoords_eq w.property w'.property (fun q ↦ ⟨_, hw q⟩) h)⟩
 
 namespace ChartLabels
 
@@ -1144,6 +1212,154 @@ theorem exists_hasDerivAt_crossRatioChart_plumb_node (f : C.Flag) :
   rw [hline, (hτ (.node l f)).2, hN', mul_div_assoc, sub_zero, smul_eq_mul, Pi.div_apply]
 
 end NodeDeriv
+
+/-! ### The derivative of the chart of the plumbing at `0` -/
+
+section FDeriv
+
+/-- **The chart of the plumbing along a line through `0`.** The coordinate `x` of the chart of
+the plumbing at `τ • w` has derivative `fderiv ℂ (plumbChart C hC) 0 w x` at `τ = 0`. -/
+theorem hasDerivAt_plumbChart_smul (w : Fin (Fintype.card L - 3) → ℂ)
+    (x : Fin (Fintype.card L - 3)) :
+    HasDerivAt (fun τ : ℂ ↦ C.plumbChart hC (τ • w) x)
+      (fderiv ℂ (C.plumbChart hC) 0 w x) 0 := by
+  simpa using hasDerivAt_pi.1
+    (((C.contDiffAt_plumbChart hC 1).differentiableAt one_ne_zero).hasFDerivAt.hasLineDerivAt w) x
+
+/-- **The node rows of the derivative of the chart of the plumbing.** The coordinate of a node
+`f` of the derivative at `0` of the chart of the plumbing of a stable tree is a nonzero multiple
+of the coordinate of `f` of the vector. -/
+theorem exists_fderiv_plumbChart_node (f : C.Flag) :
+    ∃ c ≠ 0, ∀ v, fderiv ℂ (C.plumbChart hC) 0 v
+        ((C.chartLabels hC).coordIndexEquiv (.node _ f)) =
+      c * v ((C.chartLabels hC).coordIndexEquiv (.node _ f)) := by
+  set D := fderiv ℂ (C.plumbChart hC) 0
+  set P := (C.chartLabels hC).plumbParams with hP_def
+  obtain ⟨c, hc, hder⟩ := C.exists_hasDerivAt_crossRatioChart_plumb_node hC f
+  set x := (C.chartLabels hC).coordIndexEquiv (.node _ f) with hx
+  refine ⟨c, hc, fun v ↦ ?_⟩
+  set w₀ : Fin (Fintype.card L - 3) → ℂ := Pi.single x 1
+  -- On the line through `w₀`, only the gluing parameter of `f` moves.
+  have hP (τ : ℂ) : P (τ • w₀) = (0, Pi.single f τ) := by
+    refine Prod.ext (funext fun p ↦ ?_) (funext fun g ↦ ?_)
+    · by_cases hp : (C.chartLabels hC).IsTriplePoint p
+      · simp [P, hp]
+      · simp [P, (C.chartLabels hC).plumbParams_fst_of_not_isTriplePoint _ hp, w₀, hx]
+    · simp [P, w₀, hx, Pi.single_apply]
+  have hw₀ : D w₀ x = c := by
+    refine (C.hasDerivAt_plumbChart_smul hC w₀ x).unique ?_
+    simpa only [plumbChart_def, ← hP_def, hP] using hder
+  -- The row vanishes on the vectors whose coordinate of `f` vanishes, since there the node
+  -- coordinate of the plumbing stays `0`.
+  have hu : D (v - v x • w₀) x = 0 := by
+    set u := v - v x • w₀
+    have hu0 : u x = 0 := by simp [u, w₀]
+    refine (C.hasDerivAt_plumbChart_smul hC u x).unique
+      ((hasDerivAt_const (0 : ℂ) (0 : ℂ)).congr_of_eventuallyEq ?_)
+    have hγ : Tendsto (fun τ : ℂ ↦ P (τ • u)) (𝓝 0) (𝓝 0) :=
+      (P.continuous.comp (continuous_id.smul continuous_const)).tendsto' 0 0 (by simp)
+    filter_upwards [hγ.eventually (C.eventually_crossRatioChart_plumb_node_eq_zero hC f)]
+      with τ hτ
+    exact hτ (by simp [P, ← hx, hu0])
+  simp only [map_sub, _root_.map_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hw₀] at hu
+  linear_combination hu
+
+/-- **The stratum rows of the derivative of the chart of the plumbing.** On the vectors whose
+node coordinates vanish, the stratum coordinate `i` of the derivative at `0` of the chart of the
+plumbing of a stable tree is a nonzero multiple of the coordinate `i` of the vector. -/
+theorem exists_fderiv_plumbChart_stratum (i : (C.chartLabels hC).StratumIndex) :
+    ∃ d ≠ 0, ∀ v : Fin (Fintype.card L - 3) → ℂ,
+      (∀ f, v ((C.chartLabels hC).coordIndexEquiv (.node _ f)) = 0) →
+        fderiv ℂ (C.plumbChart hC) 0 v ((C.chartLabels hC).coordIndexEquiv (.stratum i)) =
+          d * v ((C.chartLabels hC).coordIndexEquiv (.stratum i)) := by
+  obtain ⟨g, d, hd, hg, hgeq⟩ := C.exists_hasDerivAt_crossRatioChart_plumb_stratum hC i
+  refine ⟨d, hd, fun v hv ↦ ?_⟩
+  set a := v ((C.chartLabels hC).coordIndexEquiv (.stratum i))
+  -- On the line through `v` the gluing parameters stay `0`.
+  have hP₂ (τ : ℂ) : ((C.chartLabels hC).plumbParams (τ • v)).2 = 0 :=
+    funext fun f ↦ by simp [hv]
+  have hγ : Tendsto (fun τ : ℂ ↦ ((C.chartLabels hC).plumbParams (τ • v)).1) (𝓝 0) (𝓝 0) :=
+    (continuous_fst.comp ((C.chartLabels hC).plumbParams.continuous.comp
+      (continuous_id.smul continuous_const))).tendsto' 0 0 (by simp)
+  have hga : HasDerivAt (fun τ : ℂ ↦ g (τ * a)) (d * a) 0 :=
+    hg.comp_of_eq 0 (hasDerivAt_mul_const a) (zero_mul a).symm
+  refine (C.hasDerivAt_plumbChart_smul hC v _).unique (hga.congr_of_eventuallyEq ?_)
+  filter_upwards [hγ.eventually C.stratumParams_mem_nhds] with τ hτ
+  rw [plumbChart_def, hP₂, hgeq _ hτ fun p hp ↦ by simp [hp],
+    (C.chartLabels hC).plumbParams_fst_val]
+  simp [a]
+
+/-- **The derivative of the chart of the plumbing at `0` is injective.** In the order of
+`CoordIndex.equivSum`, stratum coordinates then nodes, it is block triangular: each node row is a
+nonzero multiple of its own coordinate (`exists_fderiv_plumbChart_node`), and on the vectors
+whose node coordinates vanish, each stratum row is a nonzero multiple of its own coordinate
+(`exists_fderiv_plumbChart_stratum`). -/
+theorem injective_fderiv_plumbChart : Injective (fderiv ℂ (C.plumbChart hC) 0) := by
+  set e := (C.chartLabels hC).coordIndexEquiv
+  refine (injective_iff_map_eq_zero _).2 fun v hv ↦ ?_
+  have hnode (f : C.Flag) : v (e (.node _ f)) = 0 := by
+    obtain ⟨c, hc, h⟩ := C.exists_fderiv_plumbChart_node hC f
+    simpa [hv, hc] using (h v).symm
+  have hstratum (i : (C.chartLabels hC).StratumIndex) : v (e (.stratum i)) = 0 := by
+    obtain ⟨d, hd, h⟩ := C.exists_fderiv_plumbChart_stratum hC i
+    simpa [hv, hd] using (h v hnode).symm
+  funext k
+  obtain ⟨x, rfl⟩ := e.surjective k
+  cases x with
+  | stratum i => exact hstratum i
+  | node f => exact hnode f
+
+variable (C) in
+/-- **The derivative of the chart of the plumbing at `0`**, as a continuous linear automorphism
+of the coordinate space: it is injective (`injective_fderiv_plumbChart`), hence invertible in
+finite dimension. -/
+noncomputable def plumbChartFDerivEquiv :
+    (Fin (Fintype.card L - 3) → ℂ) ≃L[ℂ] (Fin (Fintype.card L - 3) → ℂ) :=
+  (LinearEquiv.ofInjectiveEndo (fderiv ℂ (C.plumbChart hC) 0).toLinearMap
+    (C.injective_fderiv_plumbChart hC)).toContinuousLinearEquiv
+
+@[simp]
+theorem coe_plumbChartFDerivEquiv :
+    (C.plumbChartFDerivEquiv hC : (Fin (Fintype.card L - 3) → ℂ) →L[ℂ] _) =
+      fderiv ℂ (C.plumbChart hC) 0 :=
+  ContinuousLinearMap.ext fun v ↦ by simp [plumbChartFDerivEquiv]
+
+@[simp]
+theorem plumbChartFDerivEquiv_apply (v : Fin (Fintype.card L - 3) → ℂ) :
+    C.plumbChartFDerivEquiv hC v = fderiv ℂ (C.plumbChart hC) 0 v :=
+  congr($(C.coe_plumbChartFDerivEquiv hC) v)
+
+/-- **The chart of the plumbing has an invertible strict derivative at `0`.** -/
+theorem hasStrictFDerivAt_plumbChart :
+    HasStrictFDerivAt (C.plumbChart hC)
+      (C.plumbChartFDerivEquiv hC : (Fin (Fintype.card L - 3) → ℂ) →L[ℂ] _) 0 := by
+  rw [coe_plumbChartFDerivEquiv]
+  exact (C.contDiffAt_plumbChart hC 1).hasStrictFDerivAt_fderiv one_ne_zero
+
+variable (C) in
+/-- **The chart of the plumbing as a local homeomorphism at `0`**: by the inverse function
+theorem, the chart of the plumbing of a stable tree restricts to a homeomorphism of an open
+neighbourhood of `0` (`zero_mem_plumbChartOpenPartialHomeomorph_source`) onto an open
+neighbourhood of its value at `0` (`plumbChart_zero_mem_plumbChartOpenPartialHomeomorph_target`).
+-/
+noncomputable def plumbChartOpenPartialHomeomorph :
+    OpenPartialHomeomorph (Fin (Fintype.card L - 3) → ℂ) (Fin (Fintype.card L - 3) → ℂ) :=
+  (C.hasStrictFDerivAt_plumbChart hC).toOpenPartialHomeomorph _
+
+@[simp]
+theorem coe_plumbChartOpenPartialHomeomorph :
+    ⇑(C.plumbChartOpenPartialHomeomorph hC) = C.plumbChart hC :=
+  (C.hasStrictFDerivAt_plumbChart hC).toOpenPartialHomeomorph_coe
+
+theorem zero_mem_plumbChartOpenPartialHomeomorph_source :
+    0 ∈ (C.plumbChartOpenPartialHomeomorph hC).source :=
+  (C.hasStrictFDerivAt_plumbChart hC).mem_toOpenPartialHomeomorph_source
+
+theorem plumbChart_zero_mem_plumbChartOpenPartialHomeomorph_target :
+    C.plumbChart hC 0 ∈ (C.plumbChartOpenPartialHomeomorph hC).target :=
+  (C.hasStrictFDerivAt_plumbChart hC).image_mem_toOpenPartialHomeomorph_target
+
+end FDeriv
 
 end TreeCurve
 
