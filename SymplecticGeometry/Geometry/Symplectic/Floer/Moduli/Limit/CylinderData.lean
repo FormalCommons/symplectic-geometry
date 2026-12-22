@@ -275,7 +275,7 @@ theorem tames_symplecticFormAt_cylinderJ (σ : JHSimplex ω n)
     (φ : P → orderPolytope (Fin n)) (p : P) (z : ℝ × ℝ) (x : M) :
     (σ.isNondegenerate.symplecticFormAt x).Tames (σ.cylinderJ φ p z x) := by
   rw [cylinderJ_apply]
-  exact σ.tames_symplecticFormAt_J σ.isNondegenerate _ x
+  exact σ.tames_symplecticFormAt_J _ x
 
 /-- The energy density of a map `u` that solves the Floer equation at `z` for the structure
 `σ.cylinderJ φ p z`, with any perturbation, is nonnegative at `z`. -/
@@ -308,7 +308,7 @@ theorem exists_pos_forall_mul_norm_mvfderiv_sq_le_cylinderJ [CompactSpace M]
     ∃ c > 0, ∀ (p : P) (z : ℝ × ℝ) (x : M) (v : TangentSpace I x),
       c * ‖mvfderiv I e x v‖ ^ 2 ≤
         σ.isNondegenerate.symplecticFormAt x v (σ.cylinderJ φ p z x v) := by
-  obtain ⟨c, hc, h⟩ := σ.exists_pos_forall_mul_norm_mvfderiv_sq_le σ.isNondegenerate he
+  obtain ⟨c, hc, h⟩ := σ.exists_pos_forall_mul_norm_mvfderiv_sq_le he
   exact ⟨c, hc, fun p z x v ↦ by rw [cylinderJ_apply]; exact h _ x v⟩
 
 /-- **Uniform bound on the Hamiltonian vector fields along the shifted cylinders.** On a compact

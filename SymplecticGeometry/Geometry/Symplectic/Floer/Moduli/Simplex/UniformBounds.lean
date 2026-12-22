@@ -74,22 +74,22 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M] {ω : SmoothTwoForm I M} {n : ℕ}
 
 /-- **Uniform tameness of a family of Floer data over the simplex.** On a compact manifold `M`,
-for a nondegenerate `ω`, a family `σ` of Floer data over the simplex and a `C¹` map `e : M → F`
-into a normed space, there is `c > 0` with `c ‖d e v‖² ≤ ω(v, J v)` for the structure `J = σ.J b`
-of every point `b` of the simplex and every tangent vector `v` of `M`. -/
-theorem exists_pos_forall_mul_norm_mvfderiv_sq_le (hω : ω.IsNondegenerate)
-    (σ : JHSimplex ω n) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {e : M → F}
+for a family `σ` of Floer data over the simplex, whose two-form `ω` is then nondegenerate, and a
+`C¹` map `e : M → F` into a normed space, there is `c > 0` with `c ‖d e v‖² ≤ ω(v, J v)` for the
+structure `J = σ.J b` of every point `b` of the simplex and every tangent vector `v` of `M`. -/
+theorem exists_pos_forall_mul_norm_mvfderiv_sq_le (σ : JHSimplex ω n)
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) :
     ∃ c > 0, ∀ (b : orderPolytope (Fin n)) (x : M) (v : TangentSpace I x),
       c * ‖mvfderiv I e x v‖ ^ 2 ≤
-        hω.symplecticFormAt x v ((σ.J b).almostComplexStructureAt x v) := by
+        σ.isNondegenerate.symplecticFormAt x v ((σ.J b).almostComplexStructureAt x v) := by
   obtain ⟨J', hJ'σ, hJ'⟩ := σ.exists_contDiffOn_J
-  obtain ⟨c, hc, h⟩ := hω.exists_pos_forall_mul_norm_mvfderiv_sq_le
+  obtain ⟨c, hc, h⟩ := σ.isNondegenerate.exists_pos_forall_mul_norm_mvfderiv_sq_le
     (J := fun y ↦ (J' y).almostComplexStructureAt) isCompact_orderPolytope isCompact_univ
     (fun α _ ↦ (hJ' α).continuousOn)
     (fun y hy x _ ↦ by
       rw [hJ'σ ⟨y, hy⟩]
-      exact σ.tames_symplecticFormAt_J hω _ x) he
+      exact σ.tames_symplecticFormAt_J _ x) he
   refine ⟨c, hc, fun b x v ↦ ?_⟩
   have := h b b.property x (mem_univ x) v
   rwa [hJ'σ b] at this
