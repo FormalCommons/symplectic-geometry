@@ -76,7 +76,8 @@ The gap is taken below the thresholds of these theorems, in both charts. This fo
 the library's
 `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_sum_energy_cylinderMap`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/CylinderBubbleTree/Energy.lean`),
-which does the same for the shifted cylinders of trajectories, in one chart. As there, in the chart
+which does the same for the shifted cylinders of trajectories, in one chart. As in
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereRootNeck`, in the chart
 `c = (g • ·)` the reading of `w_k` is the affine reading of the sphere `x ↦ w_k (g • x)`, so it is
 smooth, pseudoholomorphic and of integrable energy density.
 
