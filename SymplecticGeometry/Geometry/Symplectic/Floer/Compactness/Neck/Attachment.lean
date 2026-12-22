@@ -10,7 +10,6 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Attachment
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Closed
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Energy
 import TauCeti.Geometry.Symplectic.Floer.Compactness.Annulus.Energy
-import TauCeti.Topology.Algebra.Order.Field
 
 /-!
 # Middles of necks and attachment of bubbles for Floer data at converging parameters

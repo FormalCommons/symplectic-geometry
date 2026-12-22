@@ -37,8 +37,10 @@ docstrings. The changes are these: they are public, where Tau Ceti's are `privat
 `SymplecticGeometry/Geometry/Symplectic/Floer/Compactness/Neck/Energy.lean` and
 `SymplecticGeometry/Geometry/Symplectic/Floer/Compactness/Neck/Attachment.lean` use them; and the
 variables are declared by `variable {M F : Type*} [TopologicalSpace M]`, the part of Tau Ceti's
-`variable` line that these declarations use. Because of them, a move of Tau Ceti past this commit
-keeps this file: a declaration can be deleted only once Tau Ceti makes it public.
+`variable` line that these declarations use; and the `open` line opens only what they use, without
+Tau Ceti's `MeasureTheory`, `open scoped Manifold` and `open SmoothAlmostComplexStructure`. Because
+of the first change, a move of Tau Ceti past this commit keeps this file: a declaration can be
+deleted only once Tau Ceti makes it public.
 
 ## References
 
