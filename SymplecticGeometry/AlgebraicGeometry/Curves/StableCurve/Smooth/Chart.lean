@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
@@ -39,6 +41,21 @@ other special points and the nodes. There are `2 #nodes + card L` special points
 component than nodes in a tree (Tau Ceti's `TauCeti.NodalGluing.natCard_add_one_of_isTree`), so
 there are `card L - 3` coordinates.
 
+Each coordinate reads a cross ratio at a quadruple of labels,
+`TreeCurve.ChartLabels.coordQuad`. For a special point `p` that is not a triple point, it is the
+triple of the component of `p` followed by a label whose mark projects onto `p`
+(`TreeCurve.ChartLabels.StratumIndex.label`); at `C` its cross ratio is the position of `p` in
+the coordinate of its component that sends the triple points to `0`, `1`, `∞`. For a node `f`
+with quadruple `a, b, c, d`, it is `c, b, a, d`: in the convention of Tau Ceti's
+`OnePoint.crossRatio`, its cross ratio is the image of the mark of `d` under the Möbius map that
+sends those of `a`, `b`, `c` to `∞`, `1`, `0`, and it vanishes at `C`.
+
+The cross-ratio chart `TreeCurve.crossRatioChart C hC : Moduli L → (Fin (card L - 3) → ℂ)` reads
+these cross ratios in `ℂ` through Tau Ceti's affine chart `OnePoint.affineChart` of the Riemann
+sphere, in the order that `TreeCurve.ChartLabels.coordIndexEquiv` gives. All of them are finite
+at the class `C.toModuli hC` of `C`, so `C.toModuli hC` lies in the open set
+`TreeCurve.crossRatioChartSource C hC` where they are finite, on which the chart is continuous.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels`: a choice of such triples and
@@ -49,12 +66,24 @@ there are `card L - 3` coordinates.
   coordinates of the chart, and
   `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.coordIndexEquiv`: their equivalence with
   `Fin (Fintype.card L - 3)`.
+* `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.coordQuad`: the quadruple of labels of
+  each coordinate.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatioChart`: the cross-ratio chart at a stable
+  tree, and `SymplecticGeometry.StableCurve.TreeCurve.crossRatioChartSource`: the open set where
+  the cross ratios that it reads are finite.
 
 ## Main results
 
 * `SymplecticGeometry.StableCurve.TreeCurve.nonempty_chartLabels`: a stable tree has chart labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.natCard_coordIndex`: the chart has
   `Fintype.card L - 3` coordinates.
+* `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.crossRatios_coordQuad_ne_infty`,
+  `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.crossRatios_coordQuad_node`: at `C` every
+  chosen cross ratio is finite, and that of a node vanishes.
+* `SymplecticGeometry.StableCurve.TreeCurve.toModuli_mem_crossRatioChartSource`,
+  `SymplecticGeometry.StableCurve.TreeCurve.isOpen_crossRatioChartSource`,
+  `SymplecticGeometry.StableCurve.TreeCurve.continuousOn_crossRatioChart`: the chart is
+  continuous on an open neighbourhood of the class of `C`.
 
 ## References
 
@@ -70,7 +99,7 @@ namespace StableCurve
 
 namespace TreeCurve
 
-open Function
+open Function OnePoint Set
 
 variable {L : Type*} {C : TreeCurve L}
 
@@ -398,7 +427,199 @@ the coordinates with `Fin (Fintype.card L - 3)`. -/
 noncomputable def coordIndexEquiv [Fintype L] : l.CoordIndex ≃ Fin (Fintype.card L - 3) :=
   Finite.equivFinOfCardEq l.natCard_coordIndex
 
+/-! ### The quadruples of labels of the coordinates -/
+
+variable [Fintype L] (hC : C.IsStable)
+
+namespace StratumIndex
+
+variable {l}
+
+/-- A label whose mark projects onto the component of the special point that `i` names at that
+point, chosen. Every special point of a stable tree is such a projection
+(`SymplecticGeometry.StableCurve.TreeCurve.exists_pointToward_eq`). -/
+noncomputable def label (i : l.StratumIndex) : L :=
+  (exists_pointToward_eq hC (C.marking.specialPoint_snd_mem_specialPoints i.val)).choose
+
+/-- The mark of `i.label hC` projects onto the component of the special point that `i` names at
+that point. -/
+theorem pointToward_label (i : l.StratumIndex) :
+    C.pointToward (C.marking.specialPoint i.val).1 (i.label hC) =
+      (C.marking.specialPoint i.val).2 :=
+  (exists_pointToward_eq hC (C.marking.specialPoint_snd_mem_specialPoints i.val)).choose_spec
+
+/-- The label of a stratum index is none of the three labels of the triple of its component,
+since the special point that it names is not a triple point. -/
+theorem label_notMem_range_triple (i : l.StratumIndex) :
+    i.label hC ∉ range (l.triple (C.marking.specialPoint i.val).1) := by
+  rintro ⟨k, hk⟩
+  exact i.not_isTriplePoint ⟨k, by rw [hk, pointToward_label]⟩
+
+end StratumIndex
+
+/-- **The quadruple of labels of a coordinate** of the cross-ratio chart. For a stratum
+coordinate `i`, the triple of labels of its component followed by `i.label hC`; for a node `f`
+with `l.quad f = a, b, c, d`, the quadruple `c, b, a, d`, whose cross ratio is the image of the
+mark of `d` under the Möbius map that sends those of `a`, `b`, `c` to `∞`, `1`, `0`. -/
+noncomputable def coordQuad (x : l.CoordIndex) : Fin 4 ↪ L :=
+  CoordIndex.ind (motive := fun _ ↦ Fin 4 ↪ L)
+    (fun i : l.StratumIndex ↦ Fin.Embedding.snoc (l.triple _) (i.label_notMem_range_triple hC))
+    (fun f ↦ (Equiv.swap 0 2).toEmbedding.trans (l.quad f)) x
+
+theorem coordQuad_stratum (i : l.StratumIndex) :
+    l.coordQuad hC (.stratum i) =
+      Fin.Embedding.snoc (l.triple _) (i.label_notMem_range_triple hC) :=
+  CoordIndex.ind_stratum (motive := fun _ ↦ Fin 4 ↪ L) _ _ i
+
+theorem coordQuad_node (f : C.Flag) :
+    l.coordQuad hC (.node l f) = (Equiv.swap 0 2).toEmbedding.trans (l.quad f) :=
+  CoordIndex.ind_node (motive := fun _ ↦ Fin 4 ↪ L) _ _ f
+
+/-- The quadruple of a node `f` is `l.quad f` with its first and third labels swapped. -/
+@[simp]
+theorem coe_coordQuad_node (f : C.Flag) :
+    ⇑(l.coordQuad hC (.node l f)) = ![l.quad f 2, l.quad f 1, l.quad f 0, l.quad f 3] := by
+  ext k
+  fin_cases k <;> simp [coordQuad_node, Equiv.swap_apply_of_ne_of_ne]
+
+/-- **The cross ratio of a stratum coordinate at `C`**: the image of the special point that it
+names under the Möbius map that sends the projections of the marks of the triple of its
+component to `0`, `1`, `∞`. -/
+theorem crossRatios_coordQuad_stratum (i : l.StratumIndex) :
+    C.crossRatios (l.coordQuad hC (.stratum i)) =
+      OnePoint.crossRatio (C.pointToward (C.marking.specialPoint i.val).1
+          (l.triple (C.marking.specialPoint i.val).1 0))
+        (C.pointToward (C.marking.specialPoint i.val).1
+          (l.triple (C.marking.specialPoint i.val).1 1))
+        (C.pointToward (C.marking.specialPoint i.val).1
+          (l.triple (C.marking.specialPoint i.val).1 2))
+        (C.marking.specialPoint i.val).2 := by
+  have h := l.injective_pointToward_triple (C.marking.specialPoint i.val).1
+  have hq (k : Fin 3) : l.coordQuad hC (.stratum i) k.castSucc =
+      l.triple (C.marking.specialPoint i.val).1 k := by
+    rw [coordQuad_stratum, Fin.Embedding.snoc_castSucc]
+  have h0 : l.coordQuad hC (.stratum i) 0 = l.triple (C.marking.specialPoint i.val).1 0 := by
+    simpa using hq 0
+  have h1 : l.coordQuad hC (.stratum i) 1 = l.triple (C.marking.specialPoint i.val).1 1 := by
+    simpa using hq 1
+  have h2 : l.coordQuad hC (.stratum i) 2 = l.triple (C.marking.specialPoint i.val).1 2 := by
+    simpa using hq 2
+  have h3 : l.coordQuad hC (.stratum i) 3 = i.label hC := by
+    rw [coordQuad_stratum]
+    exact Fin.Embedding.snoc_last
+  rw [crossRatios_eq_crossRatio (v := (C.marking.specialPoint i.val).1), h0, h1, h2, h3,
+      StratumIndex.pointToward_label] <;>
+    simp only [h0, h1, h2] <;> exact h.ne (by decide)
+
+/-- **The cross ratio of a node at `C` vanishes**: on the first end of the node `f`, the marks of
+the first and the last label of its quadruple both project to the flag point of `f`, and those
+of the other two elsewhere. -/
+theorem crossRatios_coordQuad_node (f : C.Flag) :
+    C.crossRatios (l.coordQuad hC (.node l f)) = (0 : ℂ) := by
+  refine (crossRatios_eq_zero_iff_of_pairwise_ne (v := C.data.fst f) ?_ ?_ ?_).2 ?_ <;>
+    simp only [coe_coordQuad_node, Matrix.cons_val, l.pointToward_fst_quad_two,
+      l.pointToward_fst_quad_three]
+  · exact (l.pointToward_fst_quad_one_ne_flagPointToward f).symm
+  · exact (l.pointToward_fst_quad_zero_ne_flagPointToward f).symm
+  · exact (l.pointToward_fst_quad_zero_ne_one f).symm
+
+/-- **Every chosen cross ratio is finite at `C`.** -/
+theorem crossRatios_coordQuad_ne_infty (x : l.CoordIndex) :
+    C.crossRatios (l.coordQuad hC x) ≠ ∞ := by
+  cases x with
+  | stratum i =>
+    have h := l.injective_pointToward_triple (C.marking.specialPoint i.val).1
+    rw [crossRatios_coordQuad_stratum, Ne, crossRatio_eq_infty_iff, not_or, not_not]
+    refine ⟨⟨h.ne (by decide), h.ne (by decide), h.ne (by decide)⟩, fun h2 ↦ ?_⟩
+    exact i.not_isTriplePoint ⟨2, h2.symm⟩
+  | node f =>
+    rw [crossRatios_coordQuad_node]
+    exact coe_ne_infty 0
+
 end ChartLabels
+
+/-! ### The chart map -/
+
+variable [Fintype L]
+
+variable (C) in
+/-- **The cross-ratio chart at a stable tree** `C`. Its coordinate of index
+`(C.chartLabels hC).coordIndexEquiv x` at a point `w` of the space of stable curves is the
+cross ratio of `w` at the quadruple `(C.chartLabels hC).coordQuad hC x`, read in `ℂ` by the
+affine chart `OnePoint.affineChart`. It is continuous where these cross ratios are all finite,
+on `crossRatioChartSource C hC` (`continuousOn_crossRatioChart`). -/
+noncomputable def crossRatioChart (hC : C.IsStable) (w : Moduli L) :
+    Fin (Fintype.card L - 3) → ℂ :=
+  fun i ↦ OnePoint.affineChart ((w : (Fin 4 ↪ L) → OnePoint ℂ)
+    ((C.chartLabels hC).coordQuad hC ((C.chartLabels hC).coordIndexEquiv.symm i)))
+
+variable (hC : C.IsStable)
+
+theorem crossRatioChart_def :
+    C.crossRatioChart hC = fun (w : Moduli L) i ↦
+      OnePoint.affineChart ((w : (Fin 4 ↪ L) → OnePoint ℂ)
+        ((C.chartLabels hC).coordQuad hC ((C.chartLabels hC).coordIndexEquiv.symm i))) :=
+  (rfl)
+
+theorem crossRatioChart_apply (w : Moduli L) (i : Fin (Fintype.card L - 3)) :
+    C.crossRatioChart hC w i = OnePoint.affineChart ((w : (Fin 4 ↪ L) → OnePoint ℂ)
+      ((C.chartLabels hC).coordQuad hC ((C.chartLabels hC).coordIndexEquiv.symm i))) :=
+  (rfl)
+
+/-- The coordinate of the cross-ratio chart of index `coordIndexEquiv x` is the cross ratio at
+the quadruple `coordQuad hC x`, read in `ℂ`. -/
+@[simp]
+theorem crossRatioChart_coordIndexEquiv (w : Moduli L) (x : (C.chartLabels hC).CoordIndex) :
+    C.crossRatioChart hC w ((C.chartLabels hC).coordIndexEquiv x) =
+      OnePoint.affineChart
+        ((w : (Fin 4 ↪ L) → OnePoint ℂ) ((C.chartLabels hC).coordQuad hC x)) := by
+  rw [crossRatioChart_apply, Equiv.symm_apply_apply]
+
+variable (C) in
+/-- The points of the space of stable curves at which every cross ratio that the cross-ratio
+chart at `C` reads is finite. -/
+def crossRatioChartSource : Set (Moduli L) :=
+  {w | ∀ x, (w : (Fin 4 ↪ L) → OnePoint ℂ) ((C.chartLabels hC).coordQuad hC x) ≠ ∞}
+
+theorem mem_crossRatioChartSource_iff {w : Moduli L} :
+    w ∈ C.crossRatioChartSource hC ↔
+      ∀ x, (w : (Fin 4 ↪ L) → OnePoint ℂ) ((C.chartLabels hC).coordQuad hC x) ≠ ∞ :=
+  .rfl
+
+theorem isOpen_crossRatioChartSource : IsOpen (C.crossRatioChartSource hC) := by
+  simp only [crossRatioChartSource, ofPred_forall]
+  exact isOpen_iInter_of_finite fun x ↦
+    isOpen_ne_fun ((continuous_apply _).comp continuous_subtypeVal) continuous_const
+
+/-- The class of `C` lies in the domain of its cross-ratio chart. -/
+theorem toModuli_mem_crossRatioChartSource : C.toModuli hC ∈ C.crossRatioChartSource hC :=
+  fun x ↦ by
+    rw [coe_toModuli]
+    exact (C.chartLabels hC).crossRatios_coordQuad_ne_infty hC x
+
+/-- The cross-ratio chart is continuous where every cross ratio that it reads is finite. -/
+theorem continuousOn_crossRatioChart :
+    ContinuousOn (C.crossRatioChart hC) (C.crossRatioChartSource hC) := by
+  refine continuousOn_pi.2 fun i ↦ OnePoint.affineChart.continuousOn.comp
+    ((continuous_apply _).comp continuous_subtypeVal).continuousOn fun w hw ↦ ?_
+  rw [OnePoint.affineChart_source]
+  exact hw _
+
+/-- **The values of the cross-ratio chart at `C`**: each coordinate is the cross ratio of `C`
+at the quadruple of its index, which is finite. -/
+theorem coe_crossRatioChart_toModuli (x : (C.chartLabels hC).CoordIndex) :
+    (C.crossRatioChart hC (C.toModuli hC) ((C.chartLabels hC).coordIndexEquiv x) :
+      OnePoint ℂ) = C.crossRatios ((C.chartLabels hC).coordQuad hC x) := by
+  rw [crossRatioChart_coordIndexEquiv, coe_toModuli]
+  exact OnePoint.coe_affineChart_of_ne_infty
+    ((C.chartLabels hC).crossRatios_coordQuad_ne_infty hC x)
+
+/-- **The coordinate of a node vanishes at `C`.** -/
+theorem crossRatioChart_toModuli_node (f : C.Flag) :
+    C.crossRatioChart hC (C.toModuli hC)
+      ((C.chartLabels hC).coordIndexEquiv (.node _ f)) = 0 := by
+  rw [crossRatioChart_coordIndexEquiv, coe_toModuli,
+    (C.chartLabels hC).crossRatios_coordQuad_node hC f, OnePoint.affineChart_coe]
 
 end TreeCurve
 

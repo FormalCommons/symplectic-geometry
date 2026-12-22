@@ -329,6 +329,13 @@ theorem specialPoints_eq_preimage_range (m : Marking d L) (i : ι) :
     m.specialPoints i = Sigma.mk i ⁻¹' range m.specialPoint := by
   rw [specialPoints_def, specialPoint_def, Sum.elim_range, flagPointSet_eq_range]
 
+/-- The special point that a branch or a label names lies among the special points of its
+component. -/
+theorem specialPoint_snd_mem_specialPoints (m : Marking d L) (p : Flag × Bool ⊕ L) :
+    (m.specialPoint p).2 ∈ m.specialPoints (m.specialPoint p).1 := by
+  rw [specialPoints_eq_preimage_range]
+  exact ⟨p, rfl⟩
+
 /-- Relabelling the marks along an embedding of labels does not change the special points of a
 component `i` on which no forgotten mark lies: every label outside the range of `e` has its mark
 on another component. -/
