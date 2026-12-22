@@ -14,6 +14,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
+import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Topology.UniformSpace.HeineCantor
 
 /-!
@@ -78,20 +79,21 @@ These follow from the same statements for the lift alone, in `StableMap/Normaliz
 and the complex linearity of the differential of `φ`
 (`TauCeti.NodalGluing.Iso.realMFDeriv_I_smul`).
 
-The thickened equation, read in these coordinates:
+The thickened equation, read in these coordinates, starts from its form as complex linearity,
+`SymplecticGeometry.StableMap.ThickenedMap.isComplexLinear_mfderiv_add_sum_pullback` of
+`StableMap/Thickening.lean`: `du` plus the sum of the pullbacks of the perturbations is complex
+linear, from multiplication by `i` to `J_p` at `x.u z`.
 
-* `SymplecticGeometry.StableMap.ThickenedMap.isComplexLinear_mfderiv_add_sum_pullback`: since the
-  antilinear part is additive, the thickened equation of a thickened map `x` says that `du` plus
-  the sum of the pullbacks of the perturbations is complex linear, from multiplication by `i` to
-  `J_p` at `x.u z`;
 * `SymplecticGeometry.StableMap.ThickenedMap.isComplexLinear_mvfderiv_add_perturbationInCharts`:
   for fibre charts `σ γ` of all the data, points `b₀ γ` of their bases and a point `y₀` of `M`,
   `du' + λ ∘ dv` is complex linear, from multiplication by `i` to `J_p` read in the chart at
   `y₀` (`TauCeti.Floer.almostComplexInChartAt`), where `u' = extChartAt I y₀ ∘ x.u`,
   `v = (v_γ)_γ` and `λ` is the perturbation term read in these charts
   (`SymplecticGeometry.StableMap.perturbationInCharts`). The pullbacks become `λ ∘ dv` by
-  `CurveChart.pullback_eq_relativeFormInChart_comp`, and the tangent coordinates of the chart at
-  `y₀`, the derivative of `extChartAt I y₀`, carry `J_p` to its reading in the chart.
+  `CurveChart.pullback_eq_relativeFormInChart_comp`. The tangent coordinates of the chart at
+  `y₀` are the derivative of `extChartAt I y₀` (`mvfderiv_extChartAt_comp`), and they carry
+  `J_p` to its reading in the chart
+  (`TauCeti.Floer.isComplexLinear_continuousLinearMapAt_almostComplexInChartAt`).
 
 ## References
 
@@ -415,7 +417,8 @@ namespace ThickenedMap
 
 The thickened equation of a thickened map `x` says that the antilinear part of `du` plus the sum
 of the antilinear parts of the pullbacks of the perturbations vanishes. Since the antilinear part
-is additive, this says that `du` plus the sum of the pullbacks is complex linear. Reading the
+is additive, this says that `du` plus the sum of the pullbacks is complex linear
+(`ThickenedMap.isComplexLinear_mfderiv_add_sum_pullback`). Reading the
 pullbacks in fibre charts `σ γ` (`CurveChart.pullback_eq_relativeFormInChart_comp`) and `M` in the
 chart at `y₀`, it says that `du' + λ ∘ dv` is complex linear, where `u'` is `x.u` read in the
 chart, `v = (v_γ)_γ` are the coordinates of the curve in the fibre charts and `λ` is the
@@ -429,35 +432,6 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
   [IsManifold I ∞ M] {g n : ℕ} {P : Type}
   {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
   {A : Finset (Datum I M g n)}
-
-/-- **The thickened equation as complex linearity**: for a thickened map `x` and a point `z` of
-the normalization, the derivative at `z` of `x.u` on the component of `z` plus the sum over the
-data `α` of the pullbacks of the perturbations of `x.e α` along `x.φ α` is complex linear, from
-multiplication by `i` to `J_p` at `x.u z`. -/
-theorem isComplexLinear_mfderiv_add_sum_pullback (x : ThickenedMap Jfam β A)
-    (z : Σ i, x.curve.X i) :
-    IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
-      ((Jfam x.p).almostComplexStructureAt (x.u z)).toLinearMap
-      ((mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ x.u ⟨z.1, y⟩) z.2).toLinearMap +
-        ∑ α : A, α.val.chart.pullback (α.val.perturbation (x.e α)).val (x.φ α) x.u z) := by
-  obtain ⟨i, w⟩ := z
-  have h : IsComplexLinear
-      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X i)).almostComplexStructureAt
-        w).toLinearMap
-      ((Jfam x.p).almostComplexStructureAt (x.u ⟨i, w⟩)).toLinearMap
-      ((mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ x.u ⟨i, y⟩) w).toLinearMap +
-        ∑ α : A, α.val.chart.pullback (α.val.perturbation (x.e α)).val (x.φ α) x.u ⟨i, w⟩) := by
-    have h0 := x.delbar_add_sum_eq_zero ⟨i, w⟩
-    rw [delbar_def, toLinearMap_cauchyRiemannSection] at h0
-    rw [isComplexLinear_iff_complexAntilinearPart_eq_zero
-      ((Jfam x.p).almostComplexStructureAt (x.u ⟨i, w⟩)).square_neg, map_add, map_sum]
-    exact h0
-  refine isComplexLinear_of_apply fun v ↦ ?_
-  convert h.apply v using 2
-  refine congrArg _ ?_
-  rw [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
-    ContinuousLinearMap.coe_coe]
-  exact (SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace (E := ℂ) w v).symm
 
 /-- **The thickened equation in fibre charts and a chart of `M`.** Let `x` be a thickened map,
 `σ γ` partial diffeomorphisms from `B × ℂ` to the smooth loci of the chart families of the data
@@ -491,59 +465,35 @@ theorem isComplexLinear_mvfderiv_add_perturbationInCharts
         mvfderiv 𝓘(ℝ, ℂ)
           (fun z γ ↦ ((σ γ).symm (γ.val.chart.normalizationLift (x.b γ) (x.φ γ z))).2)
           z).toLinearMap := by
-  set T := (trivializationAt F (TangentSpace I) y₀).continuousLinearMapAt ℝ (x.u z) with hT
-  have hbase : x.u z ∈ (trivializationAt F (TangentSpace I) y₀).baseSet := by
-    simpa using hu
-  -- `T` carries `J_p` at `x.u z` to its reading in the chart at `y₀`.
-  have hTJ : IsComplexLinear ((Jfam x.p).almostComplexStructureAt (x.u z)).toLinearMap
-      (Floer.almostComplexInChartAt I y₀ (fun p ↦ (Jfam p).almostComplexStructureAt)
-        (x.p, extChartAt I y₀ (x.u z))).toLinearMap T.toLinearMap :=
-    isComplexLinear_of_apply fun w ↦ by
-      rw [ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_coe,
-        Floer.almostComplexInChartAt_apply, PartialEquiv.left_inv _ hu,
-        (trivializationAt F (TangentSpace I) y₀).symmL_continuousLinearMapAt hbase]
+  set T := (trivializationAt F (TangentSpace I) y₀).continuousLinearMapAt ℝ (x.u z)
   have hv : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, A → ℂ)
       (fun z γ ↦ ((σ γ).symm (γ.val.chart.normalizationLift (x.b γ) (x.φ γ z))).2) z :=
     mdifferentiableAt_pi_space.2 fun γ ↦
       CurveChart.mdifferentiableAt_snd_symm_normalizationLift_comp (hz γ) (hzσ γ)
-  -- The operator of the statement is `T` after `du` plus the sum of the pullbacks.
-  have key : (mvfderiv 𝓘(ℝ, ℂ) (extChartAt I y₀ ∘ x.u) z +
-        perturbationInCharts σ b₀ y₀
-          ((fun γ ↦ extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ) (x.b γ)), x.e, x.p)
-          ((fun γ ↦ ((σ γ).symm (γ.val.chart.normalizationLift (x.b γ) (x.φ γ z))).2),
-            extChartAt I y₀ (x.u z)) ∘L
-        mvfderiv 𝓘(ℝ, ℂ)
-          (fun z γ ↦ ((σ γ).symm (γ.val.chart.normalizationLift (x.b γ) (x.φ γ z))).2)
-          z).toLinearMap =
-      T.toLinearMap ∘ₗ ((mfderiv 𝓘(ℝ, ℂ) I (fun y ↦ x.u ⟨z.1, y⟩) z.2).toLinearMap +
-        ∑ α : A, α.val.chart.pullback (α.val.perturbation (x.e α)).val (x.φ α) x.u z) := by
-    have hu' : x.u z ∈ (chartAt H y₀).source := by rwa [← extChartAt_source I]
-    have hdu : mvfderiv 𝓘(ℝ, ℂ) (extChartAt I y₀ ∘ x.u) z =
-        T ∘L mfderiv 𝓘(ℝ, ℂ) I x.u z := by
-      rw [mvfderiv_eq_mfderiv, mfderiv_comp z (mdifferentiableAt_extChartAt hu')
-        (x.contMDiff_u.mdifferentiableAt (by simp)), hT,
-        TangentBundle.continuousLinearMapAt_trivializationAt hu']
-      -- The two sides differ only in the identification of `TangentSpace 𝓘(ℝ, F)` with `F`.
-      rfl
-    ext w
-    rw [ContinuousLinearMap.coe_coe, add_apply, hdu,
-      ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, perturbationInCharts_apply]
-    dsimp only
-    -- The right side is applied to a vector of the tangent space at `z`, which is that at `z.2`
-    -- only by definition, so `rw` does not apply `comp_apply`, `add_apply` and `sum_apply` there.
-    refine Eq.trans ?_ (LinearMap.comp_apply (T : TangentSpace I (x.u z) →ₗ[ℝ] F) _ w).symm
-    refine Eq.trans ?_ (congrArg T (LinearMap.add_apply _ _ w)).symm
-    refine Eq.trans ?_ (congrArg (fun a ↦ T (_ + a)) (LinearMap.sum_apply _ _ w)).symm
-    rw [map_add, map_sum, TauCeti.mfderiv_sigma x.u z.2, PartialEquiv.left_inv _ hu]
-    congr 1
-    refine Finset.sum_congr rfl fun γ _ ↦ ?_
-    rw [TauCeti.mvfderiv_apply_apply hv, PartialEquiv.left_inv _ (hb γ),
-      CurveChart.pullback_eq_relativeFormInChart_comp (hσ γ) _ _ (hz γ) (hzσ γ),
-      mvfderiv_eq_mfderiv]
-    -- The same: `LinearMap.comp_apply` does not rewrite the composite applied to `w`.
-    rfl
-  rw [key]
-  exact hTJ.comp (x.isComplexLinear_mfderiv_add_sum_pullback z)
+  -- The operator of the statement is `T` after `du` plus the sum of the pullbacks, and `T` carries
+  -- `J_p` at `x.u z` to its reading in the chart at `y₀`.
+  refine (congrArg (IsComplexLinear _ _) ?_).mpr
+    ((Floer.isComplexLinear_continuousLinearMapAt_almostComplexInChartAt
+      (J := fun p ↦ (Jfam p).almostComplexStructureAt) hu x.p).comp
+      (x.isComplexLinear_mfderiv_add_sum_pullback z))
+  ext w
+  rw [ContinuousLinearMap.coe_coe, add_apply,
+    mvfderiv_extChartAt_comp (x.contMDiff_u.mdifferentiableAt (by simp)) hu,
+    ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, perturbationInCharts_apply]
+  dsimp only
+  -- The right side is applied to a vector of the tangent space at `z`, which is that at `z.2`
+  -- only by definition, so `rw` does not apply `comp_apply`, `add_apply` and `sum_apply` there.
+  refine Eq.trans ?_ (LinearMap.comp_apply (T : TangentSpace I (x.u z) →ₗ[ℝ] F) _ w).symm
+  refine Eq.trans ?_ (congrArg T (LinearMap.add_apply _ _ w)).symm
+  refine Eq.trans ?_ (congrArg (fun a ↦ T (_ + a)) (LinearMap.sum_apply _ _ w)).symm
+  rw [map_add, map_sum, TauCeti.mfderiv_sigma x.u z.2, PartialEquiv.left_inv _ hu]
+  congr 1
+  refine Finset.sum_congr rfl fun γ _ ↦ ?_
+  rw [TauCeti.mvfderiv_apply_apply hv, PartialEquiv.left_inv _ (hb γ),
+    CurveChart.pullback_eq_relativeFormInChart_comp (hσ γ) _ _ (hz γ) (hzσ γ),
+    mvfderiv_eq_mfderiv]
+  -- The same: `LinearMap.comp_apply` does not rewrite the composite applied to `w`.
+  rfl
 
 end ThickenedMap
 

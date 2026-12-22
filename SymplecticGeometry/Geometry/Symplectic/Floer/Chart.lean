@@ -30,6 +30,11 @@ only within a set of parameters, such as a family over a closed simplex.
   in the chart is `Cⁿ`. They are Tau Ceti's `TauCeti.Floer.contDiffOn_almostComplexInChartAt_comp`
   and `TauCeti.SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_comp`, whose `f` is `Cⁿ`
   everywhere, with the same proofs.
+* `TauCeti.Floer.isComplexLinear_continuousLinearMapAt_almostComplexInChartAt`: on the source of
+  the chart, its tangent coordinates are complex linear, from a structure of the family to that
+  structure read in the chart. Tau Ceti makes the same rewrite inside the proof of
+  `isComplexLinearMap_perturbedMFDeriv_iff_fderiv_extChartAt_comp_stdComplexLineImag_sub`, in
+  the namespace `TauCeti.SmoothTwoForm`.
 * `IsNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn_mvfderiv`, in the
   namespace `TauCeti.SmoothTwoForm`:
   for a nondegenerate `ω` and a family of functions `K` whose differentials in the point of `M`
@@ -86,6 +91,19 @@ theorem contDiffOn_almostComplexInChartAt_comp_of_contDiffOn {Q : Type*} [Normed
     ContDiffOn ℝ n (almostComplexInChartAt I α fun q ↦ J (f q)) S :=
   (hJ.comp ((hf.comp contDiff_fst.contDiffOn hSU).prodMk contDiff_snd.contDiffOn) hS).congr
     fun p _ ↦ almostComplexInChartAt_comp f p
+
+/-- On the source of the chart at `α`, the tangent coordinates of the chart at `y` are complex
+linear, from the structure `J p y` to the structure read in the chart at
+`(p, extChartAt I α y)`. -/
+theorem isComplexLinear_continuousLinearMapAt_almostComplexInChartAt {y : M}
+    (hy : y ∈ (extChartAt I α).source) (p : P) :
+    IsComplexLinear (J p y).toLinearMap
+      (almostComplexInChartAt I α J (p, extChartAt I α y)).toLinearMap
+      ((trivializationAt E (TangentSpace I) α).continuousLinearMapAt ℝ y).toLinearMap :=
+  isComplexLinear_of_apply fun w ↦ by
+    rw [ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_coe, almostComplexInChartAt_apply,
+      PartialEquiv.left_inv _ hy, Bundle.Trivialization.symmL_continuousLinearMapAt _
+        (TangentBundle.mem_trivializationAt_baseSet_of_mem_extChartAt_source hy)]
 
 end Floer
 
