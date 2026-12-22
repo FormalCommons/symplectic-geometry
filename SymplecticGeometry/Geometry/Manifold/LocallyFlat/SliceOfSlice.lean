@@ -131,11 +131,11 @@ theorem fstSliceChart_def (x : C) :
 @[simp]
 theorem fstSliceChart_apply (x : C) (y : T) :
     h.fstSliceChart x y = ((h.chart x y).1.1, ((h.chart x y).1.2, (h.chart x y).2)) := by
-  simp [fstSliceChart, ← Homeomorph.coe_toEquiv, Homeomorph.prodAssoc_toEquiv]
+  simp [fstSliceChart_def, ← Homeomorph.coe_toEquiv, Homeomorph.prodAssoc_toEquiv]
 
 @[simp]
 theorem fstSliceChart_source (x : C) : (h.fstSliceChart x).source = (h.chart x).source := by
-  simp [fstSliceChart]
+  simp [fstSliceChart_def]
 
 /-! ### The second slice and the slice inside it -/
 
@@ -160,7 +160,8 @@ theorem coe_coe_toSndSlice_apply (x : C) : ((h.toSndSlice x : h.fstSlice) : T) =
 
 theorem isHomeomorph_toSndSlice : IsHomeomorph h.toSndSlice :=
   isHomeomorph_iff_exists_inverse.2 ⟨h.toSndSlice.continuous,
-    fun y ↦ ⟨y.val.val, y.property⟩, fun _ ↦ rfl, fun _ ↦ rfl, by fun_prop⟩
+    fun y ↦ ⟨y.val.val, y.property⟩, fun x ↦ Subtype.ext (h.coe_coe_toSndSlice_apply x),
+    fun y ↦ Subtype.ext (Subtype.ext (h.coe_coe_toSndSlice_apply _)), by fun_prop⟩
 
 variable [NormedSpace 𝕜 F₂]
 
