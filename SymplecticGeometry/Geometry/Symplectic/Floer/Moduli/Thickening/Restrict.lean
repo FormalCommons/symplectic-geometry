@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
 import SymplecticGeometry.Algebra.BigOperators.Subset
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Isotropy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Stability
 
 /-!
