@@ -13,7 +13,8 @@ public import TauCeti.Topology.ImplicitAtlas.Basic
 
 For a finite set `A` of indices of thickening data, the Kuranishi map
 `SymplecticGeometry.Floer.thickenedModuli.kuranishi A α` of an index `α ∈ A` sends the class of a
-stable `A`-thickened trajectory to its vector `e α`, which an isomorphism keeps
+stable `A`-thickened trajectory to its vector `e α` in the obstruction space
+`SymplecticGeometry.Floer.thickenedModuli.obsSpace α`; an isomorphism keeps that vector
 (`ThickenedTrajectory.KeepsThickening.e_eq`).
 
 For `A ⊆ B`, the footprint map `SymplecticGeometry.Floer.thickenedModuli.footprintMap h`
@@ -78,13 +79,18 @@ open ObjectProperty.IsoClasses
 
 /-! ### The Kuranishi maps -/
 
+/-- The obstruction space of an index `β` of the thickened spaces: the space `E` of the
+thickening datum `β.2`, the codomain of the Kuranishi map of `β`. -/
+abbrev obsSpace (β : Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰) : Type :=
+  β.2.E
+
 variable (A) in
 /-- **The Kuranishi map** of an index `α` of `A` on the thickened space: the class of a stable
 thickened trajectory goes to its vector `e α` of the obstruction space of the datum of `α`.
 
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the Kuranishi
 maps. -/
-def kuranishi (α : A) : thickenedModuli σ p q h 𝔰 A → α.val.2.E :=
+def kuranishi (α : A) : thickenedModuli σ p q h 𝔰 A → obsSpace α.val :=
   lift (fun x _ ↦ x.e α) fun _ _ _ _ f ↦
     ((ThickenedTrajectory.Iso.keepsThickening f).e_eq α).symm
 
@@ -93,18 +99,10 @@ theorem kuranishi_mk (α : A) (x : ThickenedTrajectory σ p q h 𝔰 A) (hx : x.
     kuranishi A α (mk x hx) = x.e α :=
   lift_mk _ _ x hx
 
-/- The zero set `TauCeti.kuranishiZeroSet` of the Kuranishi maps of the indices of `B \ A` in
-the thickened space of `B`, the domain of the footprint map of `A ⊆ B`. The codomains of the
-Kuranishi maps are given explicitly, since unification does not find them. -/
-local notation "zeroSet" => kuranishiZeroSet
-  (E := fun β : Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰 ↦
-    ThickeningDatum.E (Sigma.snd β))
-  fun J α ↦ kuranishi (σ := σ) (p := p) (q := q) (h := h) J α
-
 /-- A point of the thickened space of `B` lies in the zero set of the Kuranishi maps of the
 indices of `B \ A` exactly when the vectors of a representative at those indices vanish. -/
 theorem mk_mem_kuranishiZeroSet_iff {x : ThickenedTrajectory σ p q h 𝔰 B} {hx : x.IsStable} :
-    mk x hx ∈ zeroSet A B ↔
+    mk x hx ∈ kuranishiZeroSet (fun J α ↦ kuranishi J α) A B ↔
       ∀ α : B, α.val ∉ A → x.e α = 0 := by
   simp only [mem_kuranishiZeroSet, kuranishi_mk]
 
@@ -137,7 +135,7 @@ private theorem restrictOption_mk (hAB : A ⊆ B) (x : ThickenedTrajectory σ p 
   rw [restrictOption, lift_mk, dite_eq_left_of_eq_true (eq_true hz)]
 
 private theorem isSome_restrictOption (hAB : A ⊆ B) (c : thickenedModuli σ p q h 𝔰 B)
-    (hc : c ∈ zeroSet A B) :
+    (hc : c ∈ kuranishiZeroSet (fun J α ↦ kuranishi J α) A B) :
     (restrictOption hAB c).isSome := by
   induction c using ind with | h x hx => ?_
   rw [restrictOption_mk hAB x hx (mk_mem_kuranishiZeroSet_iff.mp hc), Option.isSome_some]
@@ -151,16 +149,14 @@ vanish, the class of a stable `B`-thickened trajectory goes to the class of its 
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the footprint
 maps. -/
 def footprintMap (hAB : A ⊆ B) :
-    zeroSet A B →
-      thickenedModuli σ p q h 𝔰 A :=
+    kuranishiZeroSet (fun J α ↦ kuranishi J α) A B → thickenedModuli σ p q h 𝔰 A :=
   fun c ↦ (restrictOption hAB c.val).get (isSome_restrictOption hAB c.val c.property)
 
 /-- The footprint map sends the class of a thickened trajectory to the class of its
 restriction. -/
 @[simp]
 theorem footprintMap_mk (hAB : A ⊆ B) (x : ThickenedTrajectory σ p q h 𝔰 B) (hx : x.IsStable)
-    (hc : mk x hx ∈
-      zeroSet A B) :
+    (hc : mk x hx ∈ kuranishiZeroSet (fun J α ↦ kuranishi J α) A B) :
     footprintMap hAB ⟨mk x hx, hc⟩ =
       mk (x.restrict hAB (mk_mem_kuranishiZeroSet_iff.mp hc))
         (hx.restrict hAB (mk_mem_kuranishiZeroSet_iff.mp hc)) :=
@@ -171,8 +167,7 @@ at the image of a point under the footprint map of `A ⊆ B` is the Kuranishi ma
 at that point. -/
 @[simp]
 theorem kuranishi_footprintMap (hAB : A ⊆ B)
-    (c : zeroSet A B)
-    (α : A) :
+    (c : kuranishiZeroSet (fun J α ↦ kuranishi J α) A B) (α : A) :
     kuranishi A α (footprintMap hAB c) = kuranishi B ⟨α, hAB α.property⟩ c.val := by
   obtain ⟨c, hc⟩ := c
   induction c using ind with | h x hx => ?_
@@ -190,11 +185,9 @@ theorem footprintMap_self (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningD
 /-- **The cocycle condition**: for `A ⊆ B ⊆ C`, the footprint map of `A ⊆ B` after that of
 `B ⊆ C` is the footprint map of `A ⊆ C`, where both are defined. -/
 theorem footprintMap_footprintMap (hAB : A ⊆ B) (hBC : B ⊆ C)
-    (c : zeroSet B C)
-    (hc : footprintMap hBC c ∈
-      zeroSet A B)
-    (hc' : c.val ∈
-      zeroSet A C) :
+    (c : kuranishiZeroSet (fun J α ↦ kuranishi J α) B C)
+    (hc : footprintMap hBC c ∈ kuranishiZeroSet (fun J α ↦ kuranishi J α) A B)
+    (hc' : c.val ∈ kuranishiZeroSet (fun J α ↦ kuranishi J α) A C) :
     footprintMap hAB ⟨footprintMap hBC c, hc⟩ = footprintMap (hAB.trans hBC) ⟨c, hc'⟩ := by
   obtain ⟨c, hcC⟩ := c
   induction c using ind with | h x hx => ?_
