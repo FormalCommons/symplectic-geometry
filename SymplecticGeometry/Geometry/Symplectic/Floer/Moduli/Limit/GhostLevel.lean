@@ -125,9 +125,10 @@ there is a `BubbleTreeLevels` `L` for `P`, the root `(s, ε, w₀)` and the mass
 levels of the data, each with its mass, its place in the tree and the child at each of its
 bubbling points, such that:
 
-* the masses of the bubbling points of each level lie between `η` and its mass minus `η`;
-* the mass of each level is the area of its map plus the masses of its bubbling points, and `m`
-  is the sum of the areas of the maps of all of them;
+* `L` is `BubbleTreeLevels.IsBalanced` for `η`: the masses of the bubbling points of each level
+  lie between `η` and its mass minus `η`, and the mass of each level is the area of its map plus
+  the masses of its bubbling points;
+* `m` is the sum of the areas of the maps of all the levels;
 * each level whose map is constant has at least two bubbling points, so that its sphere, with the
   point at infinity, has at least three special points. -/
 theorem IsBubbleTree.exists_two_le_card_of_tendsto {η m : ℝ}
@@ -141,23 +142,19 @@ theorem IsBubbleTree.exists_two_le_card_of_tendsto {η m : ℝ}
       0 ≤ᵐ[volume.restrict (ball (s n + ε n • w₀) (ε n * r))]
         ω.floerEnergyDensity (Ks n) (Kt n) (u n))
     (hneck₀ : IsNegligibleNeck ω Ks Kt J₀ e η u s ε w₀ m) :
-    ∃ L : BubbleTreeLevels ω Ks Kt J₀ e u P s ε w₀ m,
-      (∀ i, ∀ z ∈ L.Z i, η ≤ L.m' i z ∧ L.m' i z + η ≤ L.mass i) ∧
-      (∀ i, L.mass i =
-        (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v i) y) + ∑ z ∈ L.Z i, L.m' i z) ∧
+    ∃ L : BubbleTreeLevels ω Ks Kt J₀ e u P s ε w₀ m, L.IsBalanced η ∧
       (m = ∑ i, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v i) y) ∧
       ∀ i, (∀ y y', L.v i y = L.v i y') → 2 ≤ (L.Z i).card := by
-  obtain ⟨L, hgap, hid, hsum⟩ := h.exists_eq_sum_integral_of_tendsto hP hPr hg hconc hloc₀
-    hneck₀
+  obtain ⟨L, hL, hsum⟩ := h.exists_eq_sum_integral_of_tendsto hP hPr hg hconc hloc₀ hneck₀
   -- Every listed level has positive mass: the root has mass `m`, and every other level has the
   -- mass of a bubbling point of its parent, which is at least `η`.
   have hpos (i : L.ι) : 0 < L.mass i := by
     by_cases hi : i = L.root
     · simpa [hi] using hm₀
     · obtain ⟨j, hj, -, -, hmj⟩ := L.exists_parent i hi
-      exact hmj ▸ hη.trans_le (hgap j _ hj).1
-  exact ⟨L, hgap, hid, hsum, fun i hv ↦ two_le_card_of_forall_eq_of_eq_integral_add_sum ω hv
-    (hid i) (hpos i) fun z hz ↦ by linarith [(hgap i z hz).2]⟩
+      exact hmj ▸ hη.trans_le (hL.gap j _ hj).1
+  exact ⟨L, hL, hsum, fun i hv ↦ two_le_card_of_forall_eq_of_eq_integral_add_sum ω hv
+    (hL.mass_eq i) (hpos i) fun z hz ↦ by linarith [(hL.gap i z hz).2]⟩
 
 end Tree
 
@@ -178,14 +175,15 @@ that, under the hypotheses of
 `IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric` for a bubble
 tree of mass `m > 0` with mass gap `0 < η < δ₀`, the conclusion of
 `IsBubbleTree.exists_two_le_card_of_tendsto` holds for the property of the roots of
-`IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`: eventually positive converging
-scales, and centres whose point at the root tends to `c₀`.
+`IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`, `IsConvergentRoot c₀`:
+eventually positive converging scales, and centres whose point at the root tends to `c₀`.
 
 That is, there are finitely many levels of the data, each with such a root and a mass, with their
-places in the tree and the child at each bubbling point recorded, whose bubbling points carry
-masses between `η` and the mass of their level minus `η`, such that the mass of each level is the
-area of its map plus the masses of its bubbling points, `m` is the sum of the areas of their
-maps, and each level whose map is constant has at least two bubbling points. -/
+places in the tree and the child at each bubbling point recorded, that are
+`BubbleTreeLevels.IsBalanced` for `η`: their bubbling points carry masses between `η` and the
+mass of their level minus `η`, and the mass of each level is the area of its map plus the masses
+of its bubbling points. Moreover, `m` is the sum of the areas of their maps, and each level whose
+map is constant has at least two bubbling points. -/
 theorem IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
     (he_inj : Function.Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)}
@@ -208,12 +206,7 @@ theorem IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_par
         ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) y) atTop (𝓝 (m + g r))) →
       IsNegligibleNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m →
       ∃ L : BubbleTreeLevels ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u
-          (fun s ε w ↦ (∀ᶠ n in atTop, 0 < ε n) ∧ (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧
-            Tendsto (fun n ↦ s n + ε n • w) atTop (𝓝 c₀)) s ε w₀ m,
-        (∀ i, ∀ z ∈ L.Z i, η ≤ L.m' i z ∧ L.m' i z + η ≤ L.mass i) ∧
-        (∀ i, L.mass i =
-          (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v i) y) +
-            ∑ z ∈ L.Z i, L.m' i z) ∧
+          (IsConvergentRoot c₀) s ε w₀ m, L.IsBalanced η ∧
         (m = ∑ i, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v i) y) ∧
         ∀ i, (∀ y y', L.v i y = L.v i y') → 2 ≤ (L.Z i).card := by
   obtain ⟨δ₀, hδ₀, hP⟩ := hω.exists_pos_forall_isNeckRootProperty_parametric he he_inj hC hD hF

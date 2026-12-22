@@ -56,10 +56,11 @@ In the namespace `TauCeti.SmoothTwoForm`:
   energy densities of the rescaled maps converge off `Z` as the third bound asks;
   `IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop_of_tendsto` is the third bound for such
   a level;
-* `IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`: below a level whose root has
-  eventually positive converging scales and whose point at the root tends to `c₀`, the composed
-  scales tend to `0⁺`, the composed centres tend to `c₀`, and the root of every child has the
-  same properties;
+* `IsConvergentRoot`: a root of rescalings with eventually positive converging scales, whose
+  point at the root tends to a given `c₀`;
+* `IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`: below a level whose root is an
+  `IsConvergentRoot` for `c₀`, the composed scales tend to `0⁺`, the composed centres tend to
+  `c₀`, and the root of every child is an `IsConvergentRoot` for `c₀`;
 * `IsSmallNeck`: the three neck bounds above, with threshold `δ` for the annulus, between a level
   and every child level at one of its bubbling points;
   `IsBubbleLevel.isSmallNeck_of_tendstoLocallyUniformlyOn` proves them from the hypotheses of the
@@ -462,20 +463,29 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop_of_tendsto [I.Boun
     (h.tendstoLocallyUniformlyOn_floerEnergyDensity_of_tendsto hp hc hκ hK hW hXs hXt he he_inj hU
       hu huK hvK)
 
+/-- **A converging root about a point.** The root `(sₙ, εₙ, w₀)` of the rescalings
+`w ↦ uₙ(sₙ + εₙ w)` has eventually positive scales `εₙ`, which converge, and its point
+`sₙ + εₙ w₀` tends to `c₀`. Below a level whose root has this property, the root of every child
+has it too (`IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul`). -/
+structure IsConvergentRoot (c₀ : ℝ × ℝ) (s : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (w₀ : ℝ × ℝ) : Prop where
+  /-- The scales are eventually positive. -/
+  eventually_pos : ∀ᶠ n in atTop, 0 < ε n
+  /-- The scales converge. -/
+  exists_tendsto : ∃ ε₀, Tendsto ε atTop (𝓝 ε₀)
+  /-- The point at the root tends to `c₀`. -/
+  tendsto : Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀)
+
 /-- **The roots below a level about one point.** Let `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` be
-a level whose root has eventually positive scales `εₙ → ε₀` and centres with `sₙ + εₙ w₀ → c₀`.
-Then its composed scales `κₙ = εₙ ε'ₙ` tend to `0` from above, its composed centres
-`cₙ = sₙ + εₙ s'ₙ` tend to `c₀`, and for every point `z` the root `(cₙ, κₙ, z)` of a child at `z`
-has the same three properties: eventually positive scales, which converge, and centres with
-`cₙ + κₙ z → c₀`. -/
+a level whose root is an `IsConvergentRoot` for `c₀`: it has eventually positive scales
+`εₙ → ε₀` and centres with `sₙ + εₙ w₀ → c₀`. Then its composed scales `κₙ = εₙ ε'ₙ` tend to `0`
+from above, its composed centres `cₙ = sₙ + εₙ s'ₙ` tend to `c₀`, and for every point `z` the
+root `(cₙ, κₙ, z)` of a child at `z` is an `IsConvergentRoot` for `c₀` too. -/
 theorem IsBubbleLevel.tendsto_mul_scale_and_tendsto_add_smul
     (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) {c₀ : ℝ × ℝ}
-    (hP : (∀ᶠ n in atTop, 0 < ε n) ∧ (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧
-      Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀)) :
+    (hP : IsConvergentRoot c₀ s ε w₀) :
     Tendsto (fun n ↦ ε n * ε' n) atTop (𝓝[>] 0) ∧
       Tendsto (fun n ↦ s n + ε n • s' n) atTop (𝓝 c₀) ∧
-      ∀ z, (∀ᶠ n in atTop, 0 < ε n * ε' n) ∧ (∃ κ₀, Tendsto (fun n ↦ ε n * ε' n) atTop (𝓝 κ₀)) ∧
-        Tendsto (fun n ↦ s n + ε n • s' n + (ε n * ε' n) • z) atTop (𝓝 c₀) := by
+      ∀ z, IsConvergentRoot c₀ (fun n ↦ s n + ε n • s' n) (fun n ↦ ε n * ε' n) z := by
   obtain ⟨hε, ⟨_, hε₀⟩, hsw⟩ := hP
   have hκ := h.tendsto_mul_scale hε hε₀
   exact ⟨hκ, tendsto_add_smul_of_tendsto_add_smul hε₀ hsw h.tendsto_center, fun z ↦
@@ -773,20 +783,16 @@ theorem IsBubbleTree.isBubbleTreeNeck_of_tendsto {η δ m ε₀ : ℝ} {c₀ : �
           (fun w ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w)))
         (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) atTop (↑Z)ᶜ) :
     IsBubbleTreeNeck ω Ks Kt J₀ e η δ u s ε w₀ m := by
-  -- The roots that the induction keeps: eventually positive converging scales, and centres
-  -- whose point at the root tends to `c₀`.
-  set P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop := fun s ε w₀ ↦
-    (∀ᶠ n in atTop, 0 < ε n) ∧ (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧
-      Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀)
-  -- At a level whose root is in `P`, the composed scales tend to `0⁺`, the composed centres tend
-  -- to `c₀`, and the root of the child at every point is in `P`.
+  -- At a level whose root is an `IsConvergentRoot` for `c₀`, the composed scales tend to `0⁺`,
+  -- the composed centres tend to `c₀`, and the root of the child at every point is one too.
   have hlev := fun ⦃s ε w₀ ε' s' Z v q m' a⦄
-      (hl : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) (hP : P s ε w₀) ↦
+      (hl : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a)
+      (hP : IsConvergentRoot c₀ s ε w₀) ↦
     hl.tendsto_mul_scale_and_tendsto_add_smul hP
-  -- The level hypotheses for `P`: the hypotheses `hloc` and `hdens` apply at every level whose
-  -- root is in `P`.
-  have hP : IsBubbleRootProperty ω Ks Kt J₀ e u P :=
-    { pos := fun _ _ _ hP ↦ hP.1
+  -- The level hypotheses: the hypotheses `hloc` and `hdens` apply at every level whose
+  -- root is an `IsConvergentRoot` for `c₀`.
+  have hP : IsBubbleRootProperty ω Ks Kt J₀ e u (IsConvergentRoot c₀) :=
+    { pos := fun _ _ _ hP ↦ hP.eventually_pos
       child := fun _ _ _ _ _ _ _ _ _ _ hl hP z _ ↦ (hlev hl hP).2.2 z
       loc := fun _ _ _ _ _ _ _ _ _ _ hl hP ↦
         hloc hl ((hlev hl hP).1.eventually self_mem_nhdsWithin) (hlev hl hP).2.1
