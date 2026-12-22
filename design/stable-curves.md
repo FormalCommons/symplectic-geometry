@@ -600,8 +600,8 @@ except `GluingChart.lean`.
   `plumb_crossRatioChart`: the chart is a homeomorphism of a neighbourhood
   of `C.toModuli` onto an open set, with the plumbing as inverse.
 - `Smooth/Moduli.lean`: the `ChartedSpace` and `IsManifold 𝓘(ℝ, _) ∞`
-  instances on `Moduli L` (decision 10), with
-  `contMDiffOn_crossRatio`: every coordinate `w ↦ w q` is smooth where
+  instances on `Moduli L` (decision 10), scoped to the namespace `Moduli`, with
+  `Moduli.contMDiffOn_affineChart_coe`: every coordinate `w ↦ w q` is smooth where
   it is finite, and `contMDiff_forgetHomeomorph`.
 - `Smooth/UniversalCurve.lean`: `curveSmoothLocus L`, the subtype of the
   complement of `nodeLocus L`, with its product charts (decision 11),

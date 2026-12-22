@@ -422,10 +422,10 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
 /-- **The point of the marked domain** of a class of marked trajectories with `r` extra marks: the
 point in the space of stable curves of the marked domain of any of its marked trajectories
 (`markedDomain_mk`), which does not depend on the choice
-(`MarkedTrajectory.Iso.toModuli_markedDomain_eq`). -/
+(`MarkedPreTrajectory.KeepsExtraMarks.toModuli_markedDomain_eq`). -/
 def markedDomain : markedModuli σ p q r → Moduli (Fin 2 ⊕ Fin r) :=
   lift (fun x ↦ x.markedDomain.toModuli x.isStable_markedDomain) fun _ _ f ↦
-    MarkedTrajectory.Iso.toModuli_markedDomain_eq f
+    (MarkedTrajectory.Iso.keepsExtraMarks f).toModuli_markedDomain_eq
 
 /-- The point of the marked domain of the class of a marked trajectory is the point of its
 marked domain in the space of stable curves. -/
