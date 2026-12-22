@@ -311,8 +311,10 @@ def restrictMarks (f : x ⟶ y) (hx : (x.markedDomain.reindex (markLabelEmbeddin
     (hy : (y.markedDomain.reindex (markLabelEmbedding e)).IsStable) :
     x.restrictMarks e hx ⟶ y.restrictMarks e hy :=
   ⟨⟨(f : x.Iso y).val.hom⟩, mem_isoSubgroupoid_arrows_iff.2 ⟨fun i ↦ by
+    -- `dsimp only` turns the marks of the marked pre-trajectories into those of the trajectories.
+    dsimp only
     rw [marking_restrictMarks, marking_restrictMarks, Marking.point_reindex, Marking.point_reindex]
-    exact (mem_isoSubgroupoid_arrows_iff.1 f.property).apply_marking_point_inr (e i)⟩⟩
+    exact (keepsExtraMarks f).apply_marking_point_inr (e i)⟩⟩
 
 end MarkedTrajectory.Iso
 
@@ -497,7 +499,7 @@ theorem mk_mem_restrictMarksSet_iff {x : MarkedTrajectory σ p q r} :
     mk x ∈ restrictMarksSet e ↔ (x.markedDomain.reindex (markLabelEmbedding e)).IsStable := by
   refine ⟨fun ⟨y, hyx, hy⟩ ↦ ?_, mk_mem_restrictMarksSet⟩
   obtain ⟨f⟩ := mk_eq_mk_iff.1 hyx
-  exact ((MarkedTrajectory.Iso.markedDomainIso f).reindex _).isStable_iff.1 hy
+  exact ((MarkedTrajectory.Iso.keepsExtraMarks f).markedDomainIso.reindex _).isStable_iff.1 hy
 
 /-- **Keeping only some of the extra marks on classes**: on the classes whose kept marks are
 stable, the class of the marked trajectory with only the extra marks `e i` kept, for any
@@ -710,6 +712,8 @@ theorem exists_restrictMarks_eq_and_nonempty_iso (x : MarkedTrajectory σ p q r)
   refine ⟨_, e, e', x.extendMarks R hRe hst, isStable_reindex_markedDomain_extendMarks hRe hst, hz',
     restrictMarks_extendMarks hRe hst _,
     ⟨⟨⟨f⟩, mem_isoSubgroupoid_arrows_iff.2 ⟨fun j ↦ ?_⟩⟩⟩, he⟩
+  -- `dsimp only` turns the marks of the marked pre-trajectories into those of the trajectories.
+  dsimp only
   rw [marking_restrictMarks, marking_extendMarks]
   exact hRe'' (.inr j)
 

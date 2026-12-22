@@ -46,6 +46,10 @@ All in the namespace `TauCeti.SmoothTwoForm`:
 * `IsBubbleLevel.eventually_setIntegral_annulus_lt_of_isBubbleLevel`: if the mass `m' z` exceeds
   the energy `a''` of the unit disc of the child level by at most `η < δ`, then for small `ρ > 0`
   the annulus `2 κₙ ε''ₙ ≤ |w - σₙ| ≤ 2 ρ κₙ` eventually carries less than `δ`;
+* `IsBubbleLevel.eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball`: the first two
+  bounds for a level of the rescalings at the centres `0` and the scales `1`, whose parent is the
+  sequence `uₙ` itself, when the energies of the `uₙ` over small balls about its root point
+  converge to a mass plus the integral of a function integrable there;
 * `IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop`: if the energy densities of the
   rescaled maps converge locally uniformly off `Z` to the area density of `v`, then for every
   `η > 0` and large `R`, the inner collars `R κₙ / 2 ≤ |w - (sₙ + εₙ s'ₙ)| ≤ 3 R κₙ / 2`
@@ -252,6 +256,54 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_of_isBubbleLevel
     (h.integrable.integrableAtFilter _) (h.tendsto_setIntegral_ball_sdiff hz) hloc
     hc.tendsto_center (tendsto_nhds_of_tendsto_nhdsWithin hc.tendsto_scale)
     hc.eventually_setIntegral_ball_eq hmη hηδ
+
+/-- **The outer collars and the annulus at a root level.** Let
+`IsBubbleLevel … u (fun _ ↦ 0) (fun _ ↦ 1) w₀ ε' s' Z v q m' a` be a level of the rescalings of the
+`uₙ` at the centres `0` and the scales `1`, such as the root level of a bubble tree whose parent
+is the sequence `uₙ` itself rather than a level. Suppose that the energies of the `uₙ` over small
+balls about `w₀` converge to `m` plus the integral over the punctured ball of a function `f`
+integrable near `w₀`, and that on small balls about `w₀` the energy densities of the `uₙ` are
+eventually integrable and almost everywhere nonnegative. Then, for annuli of `ℂ` about `s'ₙ`:
+
+* for every `η > 0` and small `r > 0`, the outer collars `r / 2 ≤ |w - s'ₙ| ≤ 3 r / 2` eventually
+  carry energy less than `η`;
+* if `m ≤ a + η` and `η < δ`, then for small `ρ > 0` the annuli `2 ε'ₙ ≤ |w - s'ₙ| ≤ 2 ρ`
+  eventually carry energy less than `δ`.
+
+These are `IsBubbleLevel.eventually_setIntegral_annulus_lt_of_tendsto` and
+`IsBubbleLevel.eventually_setIntegral_annulus_lt_of_isBubbleLevel` for the identity rescaling in
+place of a parent level, with the mass at `w₀` given by the hypothesis on `f` in place of the
+concentration of the mass of a level. -/
+theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball
+    (hc : IsBubbleLevel ω Ks Kt J₀ e u (fun _ ↦ 0) (fun _ ↦ 1) w₀ ε' s' Z v q m' a)
+    {f : ℝ × ℝ → ℝ} {m : ℝ} (hf : IntegrableAtFilter f (𝓝 w₀))
+    (hm : ∀ᶠ r in 𝓝[>] 0, Tendsto (fun n ↦ ∫ y in ball w₀ r,
+      ω.floerEnergyDensity (Ks n) (Kt n) (u n) y) atTop (𝓝 (m + ∫ y in ball w₀ r \ {w₀}, f y)))
+    (hloc : ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
+      IntegrableOn (ω.floerEnergyDensity (Ks n) (Kt n) (u n)) (ball w₀ r) ∧
+      0 ≤ᵐ[volume.restrict (ball w₀ r)] ω.floerEnergyDensity (Ks n) (Kt n) (u n)) :
+    (∀ η > 0, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
+      ∫ w in {w : ℂ | r / 2 ≤ ‖w - equivRealProdCLM.symm (s' n)‖ ∧
+          ‖w - equivRealProdCLM.symm (s' n)‖ ≤ 3 * r / 2},
+        ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η) ∧
+    (∀ ⦃η δ : ℝ⦄, m ≤ a + η → η < δ → ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ n in atTop,
+      ∫ w in {w : ℂ | 2 * ε' n ≤ ‖w - equivRealProdCLM.symm (s' n)‖ ∧
+          ‖w - equivRealProdCLM.symm (s' n)‖ ≤ 2 * ρ},
+        ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < δ) := by
+  -- The general bounds at the centres `0` and the scales `1`, with `0 + 1 • w₀` and `1 * r`
+  -- simplified.
+  have h1 : ∀ᶠ _n : ℕ in atTop, (0 : ℝ) < 1 := .of_forall fun _ ↦ one_pos
+  have hout := MeasureTheory.eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball
+    (g := fun n ↦ ω.floerEnergyDensity (Ks n) (Kt n) (u n)) (f := f) (z := w₀) (m := m)
+    (c := fun _ ↦ 0) (κ := fun _ ↦ 1)
+  have hann := eventually_setIntegral_annulus_lt_of_setIntegral_ball_eq
+    (g := fun n ↦ ω.floerEnergyDensity (Ks n) (Kt n) (u n)) (f := f) (z := w₀) (m := m)
+    (c := fun _ ↦ 0) (κ := fun _ ↦ 1)
+  simp only [zero_add, one_smul, one_mul, mul_one] at hout hann
+  exact ⟨hout h1 hf hm hloc hc.tendsto_center,
+    fun η δ hmη hηδ ↦ hann h1 hf hm hloc hc.tendsto_center
+      (tendsto_nhds_of_tendsto_nhdsWithin hc.tendsto_scale)
+      (by simpa only [zero_add, one_smul, one_mul] using hc.eventually_setIntegral_ball_eq) hmη hηδ⟩
 
 /-- **The inner collars of a level.** Let `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` be a level
 with eventually positive composed scales `κₙ = εₙ ε'ₙ` and composed centres `σₙ = sₙ + εₙ s'ₙ`.

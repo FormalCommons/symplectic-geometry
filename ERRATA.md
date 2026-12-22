@@ -3137,7 +3137,8 @@ Palais1960.
 
 - **Kind:** `difference`.
 - **Where:** `4CBV7` *Thickened moduli spaces of Floer trajectories*,
-  statement `D7YBY@4`, the broken flow lines on a simplex and the cube;
+  statement `D7YBY@5` (the same passage in `D7YBY@4`), the broken flow
+  lines on a simplex and the cube;
   [Pardon2016], Definition 10.1.4.
 - **Difference:** Pardon describes the homeomorphism of the space of broken
   flow lines on $\Delta^n$ with $[0,1]^{n-1}$ by its coordinates, one for
@@ -3182,11 +3183,13 @@ Palais1960.
 
 - **Kind:** `difference`.
 - **Where:** `4CBV7` *Thickened moduli spaces of Floer trajectories*,
-  statement `D7YBY@4`, the thickening data; and, through the hypothesis
-  below, `PW3VE` *Hamiltonian Floer cohomology for closed symplectic
-  manifolds*, statement `6XYWZ@1`, `WYMZB` *The circle action for small
-  Hamiltonian functions*, statement `EZVVT@2`, `YK817` *Calculation of
-  Hamiltonian Floer cohomology*, statement `ZZGDX@1`, and `DJ9XR` *The Arnold
+  statement `D7YBY@5`, the thickening data, which `D7YBY@4` had in the
+  same words; and, through the hypothesis below, `PW3VE` *Hamiltonian Floer
+  cohomology for closed symplectic manifolds*, statement `6XYWZ@2`, `WYMZB`
+  *The circle action for small Hamiltonian functions*, statement `EZVVT@3`,
+  `YK817` *Calculation of Hamiltonian Floer cohomology*, statement
+  `ZZGDX@2` (the earlier `6XYWZ@1`, `EZVVT@2` and `ZZGDX@1` used the
+  atlas in the same way), and `DJ9XR` *The Arnold
   conjecture for nondegenerate Hamiltonian functions*, statement
   `JBC45@1`; [Pardon2016], Definition 10.3.1 and Lemma 10.3.4.
 - **Difference:** the plan and the source take the perturbation
@@ -3235,7 +3238,8 @@ Palais1960.
   e-print arXiv:1309.2370, Definitions 10.3.1 and 10.3.2, Proposition
   10.3.3, Lemma 10.3.4 and the covering argument that follows it; and the
   plan's statements `D7YBY@4`, `6XYWZ@1`, `EZVVT@2`, `ZZGDX@1` and
-  `JBC45@1`.
+  `JBC45@1`. The thickening data and the use of the atlas are the
+  same in `D7YBY@5`, `6XYWZ@2`, `EZVVT@3` and `ZZGDX@2`.
 - **Issue:** #21999, #22018.
 
 ### Gromov compactness of stable maps is a hypothesis
@@ -3649,7 +3653,8 @@ Palais1960.
 
 - **Kind:** `difference`.
 - **Where:** `4CBV7` *Thickened moduli spaces of Floer trajectories*,
-  statement `D7YBY@4`, the normalization of the grading of capped orbits;
+  statement `D7YBY@5` (the same sentence in `D7YBY@4`), the normalization
+  of the grading of capped orbits;
   [Pardon2016], §10.2 and §10.5.
 - **Difference:** the plan fixes the grading by asking that a Morse
   Hamiltonian $H$ which is small in $C^2$ give each critical point, capped
@@ -3773,7 +3778,8 @@ Palais1960.
 
 - **Kind:** `difference`.
 - **Where:** `4CBV7` *Thickened moduli spaces of Floer trajectories*,
-  statement `D7YBY@4`, the regular loci; [Pardon2016], the paragraph on
+  statement `D7YBY@5` (the same passage in `D7YBY@4`), the regular
+  loci; [Pardon2016], the paragraph on
   regular loci after Definition 10.3.2, and Appendix C, the subsection on
   the regular locus of the setup for gluing.
 - **Difference:** the source asks, besides a trivial automorphism group,
@@ -4002,7 +4008,8 @@ Palais1960.
 
 - **Kind:** `difference`.
 - **Where:** `EZVVT` *The circle action for small Hamiltonian functions —
-  statement*, statement `EZVVT@2`, whose proof (`RES86@1`, Step 3) relies on
+  statement*, statement `EZVVT@3` (as in `EZVVT@2`), whose proof (`RES86@1`,
+  Step 3) relies on
   [Wehrheim2012] for the corners of the fixed point set, as its sources
   (`1STCE@2`) say; `1STCE@2` cites the paper without a theorem number, and
   taking Theorem 2.3 as the result meant is the library's reading.
