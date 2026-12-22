@@ -11,6 +11,7 @@ import TauCeti.Geometry.Symplectic.Floer.Rescaling.Manifold
 import TauCeti.MeasureTheory.Integral.Bochner.Convergence
 import TauCeti.MeasureTheory.Integral.Bochner.Set
 import TauCeti.MeasureTheory.Integral.DominatedConvergence
+import TauCeti.Topology.MetricSpace.SeparatedBalls
 
 /-!
 # Energy of a bubble level over large discs
@@ -37,20 +38,28 @@ and the locally uniform convergence off `Z` of the rescaled energy densities to 
 of `v`: the hypotheses `hlocR` and `hdens` of `IsBubbleTree.isBubbleTreeNeck_of_imp`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck.lean`).
 
+A step of the proof is stated on its own, at the root namespace:
+
+* `TendstoLocallyUniformlyOn.tendsto_setIntegral_of_subset_isCompact`: if `gₙ → f` locally
+  uniformly on `U`, the set integrals over a set `S` of finite measure inside a compact subset of
+  `U` converge.
+
 ## Proof
 
 By the change of variables `TauCeti.SmoothTwoForm.setIntegral_floerEnergyDensity_rescale_ball`,
 the energy of `uₙ` over `ball cₙ (κₙ R)` is that of the rescaled map `w ↦ uₙ(cₙ + κₙ w)` over
 `ball 0 R`. Choose `r > 0` so small that the balls `ball z r`, `z ∈ Z`, are disjoint, lie in
-`ball 0 R`, and carry the mass of `z` (the field `tendsto_setIntegral_ball` of the level). Split
-`ball 0 R` into these balls and the rest `D`, with Tau Ceti's
+`ball 0 R`, and carry the mass of `z` (Tau Ceti's
+`TauCeti.eventually_closedBall_subset_and_lt_dist` and the field `tendsto_setIntegral_ball` of the
+level). Split `ball 0 R` into these balls and the rest `D`, with Tau Ceti's
 `MeasureTheory.setIntegral_eq_setIntegral_sdiff_iUnion_add_sum`. On each `ball z r` the rescaled
 energies tend to `m' z` plus the area of `v` over `ball z r`. The set `D` lies in the compact set
 `closedBall 0 R \ ⋃ z ∈ Z, ball z r`, which avoids `Z`, so there the rescaled densities converge
-uniformly and their integrals converge to the area of `v` over `D` (`tendsto_integral_of_L1`, with
-Tau Ceti's `TendstoUniformlyOn.tendsto_setLIntegral_enorm_sub`). Adding up, the radius `r` drops
-out. Finally the area of `v` outside `ball 0 R` tends to `0` as `R → ∞`
-(`TauCeti.tendsto_setIntegral_compl_ball`), since the area density of `v` is integrable.
+uniformly and their integrals converge to the area of `v` over `D`
+(`TendstoLocallyUniformlyOn.tendsto_setIntegral_of_subset_isCompact`, from
+`tendsto_integral_of_L1` and Tau Ceti's `TendstoUniformlyOn.tendsto_setLIntegral_enorm_sub`).
+Adding up, the radius `r` drops out. Finally the area of `v` outside `ball 0 R` tends to `0` as
+`R → ∞` (`TauCeti.tendsto_setIntegral_compl_ball`), since the area density of `v` is integrable.
 
 The proof follows that of `IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop` in
 `BubbleTreeNeck.lean`, which treats an annulus of the level in the same way, with the union of the
@@ -74,6 +83,20 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [Top
   {ω : SmoothTwoForm I M} {J₀ : SmoothAlmostComplexStructure I M} {Ks Kt : ℕ → ℝ × ℝ → M → ℝ}
   {e : M → F} {u : ℕ → ℝ × ℝ → M} {s s' : ℕ → ℝ × ℝ} {ε ε' : ℕ → ℝ} {w₀ : ℝ × ℝ}
   {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {q : M} {m' : ℝ × ℝ → ℝ} {a : ℝ}
+
+/-- **Set integrals pass to locally uniform limits on compact sets.** If `gₙ → f` locally
+uniformly on a set `U`, and `S` is a set of finite measure contained in a compact set
+`K ⊆ U`, on which `f` is almost everywhere strongly measurable and the `gₙ` are eventually
+integrable, then `∫ y in S, gₙ y ∂μ → ∫ y in S, f y ∂μ`. -/
+theorem _root_.TendstoLocallyUniformlyOn.tendsto_setIntegral_of_subset_isCompact
+    {X G ι : Type*} [TopologicalSpace X] [MeasurableSpace X] [NormedAddCommGroup G]
+    [NormedSpace ℝ G] {μ : Measure X} {l : Filter ι} {g : ι → X → G} {f : X → G}
+    {U K S : Set X} (h : TendstoLocallyUniformlyOn g f l U) (hKU : K ⊆ U)
+    (hK : IsCompact K) (hSK : S ⊆ K) (hS : μ S ≠ ⊤) (hf : AEStronglyMeasurable f (μ.restrict S))
+    (hg : ∀ᶠ n in l, IntegrableOn (g n) S μ) :
+    Tendsto (fun n ↦ ∫ y in S, g n y ∂μ) l (𝓝 (∫ y in S, f y ∂μ)) :=
+  tendsto_integral_of_L1 f hf hg
+    ((((h.mono hKU).tendstoUniformlyOn hK).mono hSK).tendsto_setLIntegral_enorm_sub hS)
 
 /-- **The energy of a level over a large disc.** Let `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a`
 be a level with eventually positive composed scales `κₙ = εₙ ε'ₙ` and composed centres
@@ -110,47 +133,29 @@ theorem IsBubbleLevel.tendsto_setIntegral_ball_mul
     rwa [image_add_smul_ball hκn, smul_zero, add_zero]
   -- A radius `r` for which the balls about the bubbling points are disjoint, lie in `ball 0 R`
   -- and carry the masses.
-  obtain ⟨r, hr0, hrR, hsep, hmass⟩ : ∃ r : ℝ, 0 < r ∧ (∀ z ∈ Z, ball z r ⊆ ball 0 R) ∧
-      (∀ z ∈ Z, ∀ z' ∈ Z, z ≠ z' → r + r ≤ dist z z') ∧
-      ∀ z ∈ Z, Tendsto (fun n ↦ ∫ y in ball (s n + ε n • s' n + (ε n * ε' n) • z)
-        (ε n * ε' n * r), ω.floerEnergyDensity (Ks n) (Kt n) (u n) y) atTop
-        (𝓝 (m' z + ∫ y in ball z r, f y)) := by
-    have hsub : ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ z ∈ Z, r < R - dist z 0 :=
-      (eventually_all_finset Z).2 fun z hz ↦
-        (gt_mem_nhds (sub_pos.2 (mem_ball.1 (hZ hz)))).filter_mono nhdsWithin_le_nhds
-    have hsep : ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ z ∈ Z, ∀ z' ∈ Z, z ≠ z' → r < dist z z' / 2 :=
-      (eventually_all_finset Z).2 fun z _ ↦ (eventually_all_finset Z).2 fun z' _ ↦ by
-        by_cases hzz : z = z'
-        · exact .of_forall fun _ h ↦ absurd hzz h
-        · exact ((gt_mem_nhds (half_pos (dist_pos.2 hzz))).filter_mono nhdsWithin_le_nhds).mono
-            fun _ hr _ ↦ hr
-    obtain ⟨r, hr0, hrs, hrd, hrm⟩ := (eventually_mem_nhdsWithin.and (hsub.and (hsep.and
-      ((eventually_all_finset Z).2 fun z hz ↦ h.tendsto_setIntegral_ball z hz)))).exists
-    exact ⟨r, hr0, fun z hz ↦ ball_subset_ball' (by linarith [hrs z hz]),
-      fun z hz z' hz' hzz ↦ by linarith [hrd z hz z' hz' hzz], hrm⟩
+  obtain ⟨r, hr0, ⟨hrR, hsep⟩, hmass⟩ := (eventually_mem_nhdsWithin.and
+    (((eventually_closedBall_subset_and_lt_dist Z.finite_toSet (U := fun _ ↦ ball 0 R)
+      fun z hz ↦ isOpen_ball.mem_nhds (hZ hz)).filter_mono nhdsWithin_le_nhds).and
+    ((eventually_all_finset Z).2 fun z hz ↦ h.tendsto_setIntegral_ball z hz))).exists
   set B := ⋃ z : Z, ball (z : ℝ × ℝ) r
   -- Integrals over `ball 0 R` split into the rest `ball 0 R \ B` and the balls about `Z`.
   have hsplit (φ : ℝ × ℝ → ℝ) (hφ : IntegrableOn φ (ball 0 R)) :
       ∫ y in ball 0 R, φ y = (∫ y in ball 0 R \ B, φ y) + ∑ z : Z, ∫ y in ball (z : ℝ × ℝ) r, φ y :=
     setIntegral_eq_setIntegral_sdiff_iUnion_add_sum (A := fun z : Z ↦ ball (z : ℝ × ℝ) r)
       (fun _ ↦ measurableSet_ball)
-      (fun z z' hzz ↦ ball_disjoint_ball
-        (hsep z z.property z' z'.property (Subtype.coe_injective.ne hzz)))
-      (fun z ↦ hrR z z.property) hφ
-  -- On the rest, the rescaled densities converge uniformly, since it lies in a compact set off
-  -- `Z`.
+      (fun z z' hzz ↦ ball_disjoint_ball (by
+        linarith [hsep z z.property z' z'.property (Subtype.coe_injective.ne hzz)]))
+      (fun z ↦ ball_subset_closedBall.trans (hrR z z.property)) hφ
+  -- On the rest, which lies in a compact set off `Z`, the integrals of the rescaled densities
+  -- converge.
   have hK : IsCompact (closedBall (0 : ℝ × ℝ) R \ B) :=
     (isCompact_closedBall _ _).diff (isOpen_iUnion fun _ ↦ isOpen_ball)
   have hKZ : closedBall (0 : ℝ × ℝ) R \ B ⊆ (↑Z)ᶜ := fun y hy hyZ ↦
     hy.2 (mem_iUnion.2 ⟨⟨y, hyZ⟩, mem_ball_self hr0⟩)
-  have hunif := ((tendstoLocallyUniformlyOn_iff_forall_isCompact
-    Z.finite_toSet.isClosed.isOpen_compl).1 hdens _ hKZ hK).mono
-      (sdiff_subset_sdiff_left ball_subset_closedBall)
-  have hD : volume (ball (0 : ℝ × ℝ) R \ B) ≠ ⊤ :=
+  have hlimD := hdens.tendsto_setIntegral_of_subset_isCompact hKZ hK
+    (sdiff_subset_sdiff_left ball_subset_closedBall)
     ((measure_mono sdiff_subset).trans_lt measure_ball_lt_top).ne
-  have hlimD := tendsto_integral_of_L1 (μ := volume.restrict (ball 0 R \ B)) f
-    h.integrable.integrableOn.aestronglyMeasurable
-    (hgint.mono fun _ hn ↦ hn.mono_set sdiff_subset) (hunif.tendsto_setLIntegral_enorm_sub hD)
+    h.integrable.integrableOn.aestronglyMeasurable (hgint.mono fun _ hn ↦ hn.mono_set sdiff_subset)
   -- On each ball about a bubbling point, the rescaled energies converge to the mass plus the area.
   have hball (z : Z) : Tendsto (fun n ↦ ∫ y in ball (z : ℝ × ℝ) r, g n y) atTop
       (𝓝 (m' z + ∫ y in ball (z : ℝ × ℝ) r, f y)) :=
