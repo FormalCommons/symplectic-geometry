@@ -24,6 +24,8 @@ Facts about Mathlib's `Geometry.SimplicialComplex` that Mathlib and Tau Ceti do 
   finitely many vertices.
 * `Geometry.SimplicialComplex.locallyFinite_convexHull_of_le`: a subcomplex of a complex whose
   simplices form a locally finite family has the same property.
+* `Geometry.SimplicialComplex.locallyFinite_convexHull_of_finite`: the simplices of a complex with
+  finitely many faces form a locally finite family.
 * `Geometry.SimplicialComplex.not_convexHull_subset_of_subset_of_card_eq`: if the convex hull of a
   nonempty finite set `τ` with `k` points lies in that of no face of a complex with `k` vertices,
   it lies in that of no subset of a face with as many points as `τ`.
@@ -65,6 +67,13 @@ theorem locallyFinite_convexHull_of_le [TopologicalSpace E] (hKL : K ≤ L)
     (hL : LocallyFinite fun f : L.faces => convexHull 𝕜 (f : Set E)) :
     LocallyFinite fun f : K.faces => convexHull 𝕜 (f : Set E) :=
   hL.comp_injective (g := Set.inclusion hKL) (Set.inclusion_injective _)
+
+/-- The convex hulls of the faces of a geometric complex with finitely many faces form a locally
+finite family. -/
+theorem locallyFinite_convexHull_of_finite [TopologicalSpace E] (hK : K.faces.Finite) :
+    LocallyFinite fun f : K.faces => convexHull 𝕜 (f : Set E) :=
+  haveI : Finite K.faces := hK.to_subtype
+  locallyFinite_of_finite _
 
 /-- Let `τ` be a nonempty finite set with `k` points whose convex hull lies in that of no face of
 `K` with `k` vertices. Then its convex hull lies in that of no subset of a face `σ` of `K` with as

@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Group.Action.Defs
 public import Mathlib.CategoryTheory.IsomorphismClasses
 public import Mathlib.CategoryTheory.ObjectProperty.Basic
 import TauCeti.Topology.CategoryTheory.IsomorphismClasses
@@ -24,6 +25,12 @@ the surjectivity of `mk`, the instances saying when there are no classes or some
 functions `lift` on classes defined by functions on objects that are constant along arrows.
 For a property `P`, `liftSubtype` defines in the same way a function on a set `S` of classes,
 from a function on the objects whose class lies in `S` that may use that membership.
+
+For a property `P`, `ObjectProperty.IsoClasses.mulAction` makes an action of a monoid `G` on the
+objects of `C` that keeps `P` into a `MulAction` on `P.IsoClasses`. The action on objects need
+only carry arrows to arrows and satisfy its laws up to arrows `1 • x ⟶ x` and
+`(γ * δ) • x ⟶ γ • δ • x`, as the actions of the groups of thickening data on thickened maps and
+on thickened trajectories do.
 
 The criterion for the full quotient is Tau Ceti's `TauCeti.isomorphismClassesMk_eq_iff`.
 -/
@@ -168,6 +175,43 @@ theorem liftSubtype_mk {S : Set P.IsoClasses} {β : Sort w} (f : ∀ x hx, mk x 
     (hf : ∀ x y hx hy hS hS', (x ⟶ y) → f x hx hS = f y hy hS') (x : C) (hx : P x)
     (hS : mk x hx ∈ S) : liftSubtype f hf ⟨mk x hx, hS⟩ = f x hx hS :=
   (rfl)
+
+section Action
+
+variable {G : Type*} [SMul G C]
+
+/-- **The action on classes** of an action of `G` on the objects of `C` that keeps `P` (`hP`) and
+carries arrows to arrows (`map`): `γ` sends the class of `x` to the class of `γ • x`
+(`smul_mk`). -/
+abbrev smul (hP : ∀ (γ : G) x, P x → P (γ • x))
+    (map : ∀ (γ : G) {x y : C}, (x ⟶ y) → (γ • x ⟶ γ • y)) : SMul G P.IsoClasses where
+  smul γ := lift (fun x hx ↦ mk (γ • x) (hP γ x hx)) fun _ _ _ _ e ↦ mk_eq_mk_of_hom _ _ (map γ e)
+
+/-- The action `smul hP map` sends the class of `x` to the class of `γ • x`. -/
+theorem smul_mk (hP : ∀ (γ : G) x, P x → P (γ • x))
+    (map : ∀ (γ : G) {x y : C}, (x ⟶ y) → (γ • x ⟶ γ • y)) (γ : G) (x : C) (hx : P x) :
+    letI := smul hP map
+    γ • mk x hx = mk (γ • x) (hP γ x hx) :=
+  lift_mk _ _ x hx
+
+/-- **A `MulAction` on classes**: for a monoid `G`, the action `smul hP map` on the classes of the
+objects satisfying `P` is a `MulAction` when the action on objects satisfies its laws up to
+arrows, `one x : 1 • x ⟶ x` and `mul γ δ x : (γ * δ) • x ⟶ γ • δ • x`. -/
+abbrev mulAction [Monoid G] (hP : ∀ (γ : G) x, P x → P (γ • x))
+    (map : ∀ (γ : G) {x y : C}, (x ⟶ y) → (γ • x ⟶ γ • y))
+    (one : ∀ x : C, (1 : G) • x ⟶ x) (mul : ∀ (γ δ : G) (x : C), (γ * δ) • x ⟶ γ • δ • x) :
+    MulAction G P.IsoClasses where
+  toSMul := smul hP map
+  one_smul c := by
+    induction c with | h x hx => ?_
+    rw [smul_mk]
+    exact mk_eq_mk_of_hom _ _ (one x)
+  mul_smul γ δ c := by
+    induction c with | h x hx => ?_
+    rw [smul_mk, smul_mk, smul_mk]
+    exact mk_eq_mk_of_hom _ _ (mul γ δ x)
+
+end Action
 
 end IsoClasses
 
