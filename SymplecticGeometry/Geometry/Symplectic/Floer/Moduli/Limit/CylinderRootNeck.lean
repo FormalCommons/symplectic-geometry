@@ -48,11 +48,12 @@ In the namespace `SymplecticGeometry.Floer.Trajectory`:
 The outer collars and the annulus are bounded by
 `MeasureTheory.eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball` and
 `MeasureTheory.eventually_setIntegral_annulus_lt_of_setIntegral_ball_eq`
-(`SymplecticGeometry/MeasureTheory/Integral/ConcentrationAnnulus.lean`), for the energy densities
-of the `uₖ` and of `v`. The masses are a hypothesis of the theorem on the trees; the energy density
-of `v` has period one in `t` and is integrable over the strip, so it is integrable near `z`; and
-the energy densities of the `uₖ` are continuous and nonnegative, as those of solutions of the Floer
-equation for the data of `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData`.
+(`SymplecticGeometry/MeasureTheory/Integral/ConcentrationAnnulus.lean`), at the centres `0` and the
+scales `1`, for the energy densities of the `uₖ` and of `v`. The masses are a hypothesis of the
+theorem on the trees; the energy density of `v` has period one in `t` and is integrable over the
+strip, so it is integrable near `z`; and the energy densities of the `uₖ` are continuous and
+nonnegative, as those of solutions of the Floer equation for the data of
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData`.
 
 The inner collars come from
 `TauCeti.SmoothTwoForm.IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop`,
@@ -197,10 +198,20 @@ theorem eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap
   have hmz := (hm z hz).mono fun _ h ↦ h.comp hχ.tendsto_atTop
   have hcen : Tendsto s' atTop (𝓝 z) := hc.tendsto_center
   have hscale : Tendsto ε' atTop (𝓝 0) := tendsto_nhds_of_tendsto_nhdsWithin hc.tendsto_scale
-  refine ⟨eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball hf hmz hloc hcen,
-    fun η δ hmη hηδ ↦ eventually_setIntegral_annulus_lt_of_setIntegral_ball_eq hf hmz hloc hcen
-      hscale (by simpa only [zero_add, one_smul, one_mul] using hc.eventually_setIntegral_ball_eq)
-      hmη hηδ, ?_⟩
+  -- The general bounds at the centres `0` and the scales `1`, with `0 + 1 • z` and `1 * r`
+  -- simplified.
+  have h1 : ∀ᶠ _k : ℕ in atTop, (0 : ℝ) < 1 := .of_forall fun _ ↦ one_pos
+  have hout := fun (g : ℕ → ℝ × ℝ → ℝ) (f : ℝ × ℝ → ℝ) z m ↦
+    eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball (g := g) (f := f) (z := z)
+      (m := m) (c := fun _ ↦ 0) (κ := fun _ ↦ 1)
+  have hann := fun (g : ℕ → ℝ × ℝ → ℝ) (f : ℝ × ℝ → ℝ) z m ↦
+    eventually_setIntegral_annulus_lt_of_setIntegral_ball_eq (g := g) (f := f) (z := z)
+      (m := m) (c := fun _ ↦ 0) (κ := fun _ ↦ 1)
+  simp only [zero_add, one_smul, one_mul, mul_one] at hout hann
+  refine ⟨hout _ _ _ _ h1 hf hmz hloc hcen,
+    fun η δ hmη hηδ ↦ hann _ _ _ _ h1 hf hmz hloc hcen hscale
+      (by simpa only [zero_add, one_smul, one_mul] using hc.eventually_setIntegral_ball_eq) hmη hηδ,
+      ?_⟩
   -- The inner collars: the energy densities of the rescaled maps converge off `Z'`, since every
   -- subsequence has a further one along which the parameters converge.
   have hinner := hc.eventually_setIntegral_annulus_lt_atTop
