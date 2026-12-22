@@ -110,10 +110,8 @@ theorem isLocalDiffeomorphAt_snd_symm_normalizationLift (w : c.Unfolding b)
   set L := c.normalizationLift b
   -- The points off the flag points whose lift lies in the target of `σ` form an open set.
   set s := (flagPointSet (c.fibre b).data)ᶜ ∩ L ⁻¹' σ.target
-  have hs : IsOpen s := isOpen_iff_mem_nhds.2 fun z hz ↦ Filter.inter_mem
-    ((flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl.mem_nhds hz.1)
-    ((c.normalizationLift_spec b hz.1).2.1.continuousAt.preimage_mem_nhds
-      (σ.open_target.mem_nhds hz.2))
+  have hs : IsOpen s :=
+    c.isOpen_compl_flagPointSet_inter_preimage_normalizationLift b σ.open_target
   have hf : ContMDiffOn 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (fun z ↦ (σ.symm (L z)).2) s := fun z hz ↦
     (contMDiffAt_snd.comp z ((σ.symm.contMDiffOn.contMDiffAt (σ.open_target.mem_nhds hz.2)).comp z
       (w.contMDiffAt_normalizationLift hz.1))).contMDiffWithinAt
@@ -227,15 +225,14 @@ theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional �
   -- A compact neighbourhood `K₀` of `z₀` on which everything is defined.
   set U : Set (Σ i, X i) := {z | z ∈ h.target ∧ φ z ∉ flagPointSet (c.fibre b).data ∧
     L z ∈ σ.target ∧ u z ∈ Φ₀.baseSet ∧ ψ (u z) = 1}
-  have hU : U ∈ 𝓝 z₀ :=
-    (h.open_target.eventually_mem hf.localInverse_mem_target).and <|
-      ((flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl.preimage φ.continuous
-        |>.eventually_mem hz₀').and <|
-      (((c.normalizationLift_spec b hz₀').2.1.continuousAt.comp φ.continuous.continuousAt)
-        |>.eventually_mem (σ.open_target.mem_nhds hy₀)).and <|
-      (huc.continuousAt.eventually_mem
-        (Φ₀.open_baseSet.mem_nhds (FiberBundle.mem_baseSet_trivializationAt' (u z₀)))).and <|
-      huc.continuousAt.eventually ψ.eventuallyEq_one
+  have hU : U ∈ 𝓝 z₀ := by
+    filter_upwards [h.open_target.eventually_mem hf.localInverse_mem_target,
+      (c.isOpen_compl_flagPointSet_inter_preimage_normalizationLift b σ.open_target).preimage
+        φ.continuous |>.eventually_mem ⟨hz₀', hy₀⟩,
+      huc.continuousAt.eventually_mem
+        (Φ₀.open_baseSet.mem_nhds (FiberBundle.mem_baseSet_trivializationAt' (u z₀))),
+      huc.continuousAt.eventually ψ.eventuallyEq_one] with z h₁ h₂ h₃ h₄
+    exact ⟨h₁, h₂.1, h₂.2, h₃, h₄⟩
   -- The normalization is charted over `ℂ`, hence locally compact.
   have := ChartedSpace.locallyCompactSpace ℂ (Σ i, X i)
   obtain ⟨K₀, hK₀, hK₀U, hK₀c⟩ := local_compact_nhds hU
