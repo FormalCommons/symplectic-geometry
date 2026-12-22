@@ -203,6 +203,13 @@ theorem keepsExtraMarks (e : x.Iso y) :
       e.val.hom.hom :=
   mem_isoSubgroupoid_arrows_iff.1 e.property
 
+/-- An isomorphism of marked trajectories carries the mark of each label to the mark of the same
+label (`MarkedPreTrajectory.KeepsExtraMarks.apply_marking_point`, with the marks of `x` and `y`). -/
+@[simp]
+theorem apply_marking_point (e : x.Iso y) (l : Fin 2 ⊕ Fin r) :
+    PreTrajectory.Iso.domainIso e.val.hom.hom (x.marking.point l) = y.marking.point l :=
+  e.keepsExtraMarks.apply_marking_point l
+
 /-- **An isomorphism of marked trajectories from one of marked domains.** An isomorphism `f` of
 the marked domains such that `w_y ∘ f = w_x` on the punctured domain of `x`, for the maps
 `w = PreTrajectory.map`, is an isomorphism of marked trajectories. It carries the extra marks of `x`

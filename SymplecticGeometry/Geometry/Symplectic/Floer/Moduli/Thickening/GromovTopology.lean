@@ -217,6 +217,14 @@ theorem keepsExtraMarks (e : x.Iso y) :
       e.val.hom.val.hom :=
   mem_isoSubgroupoid_arrows_iff.1 e.property
 
+/-- An isomorphism of marked thickened trajectories carries the mark of each label to the mark of
+the same label (`MarkedPreTrajectory.KeepsExtraMarks.apply_marking_point`, with the marks of `x`
+and `y`). -/
+@[simp]
+theorem apply_marks_point (e : x.Iso y) (l : Fin 2 ⊕ Fin r') :
+    PreTrajectory.Iso.domainIso e.val.hom.val.hom (x.marks.point l) = y.marks.point l :=
+  e.keepsExtraMarks.apply_marking_point l
+
 /-- **Isomorphisms of marked thickened trajectories are unique.** There is at most one isomorphism
 between two marked thickened trajectories, since their isomorphisms of marked domains are
 isomorphisms of stable trees of spheres (`MarkedPreTrajectory.hom_ext_of_keepsExtraMarks`). -/
