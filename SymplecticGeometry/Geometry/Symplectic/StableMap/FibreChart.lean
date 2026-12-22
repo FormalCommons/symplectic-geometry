@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
+import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Analysis.Normed.Module.FiniteDimension
@@ -54,10 +55,9 @@ smooth in the chart coordinate and `w`
 (`NodalCurveFamily.contDiffOn_verticalStructureInChart_extChartAt_symm`). Near each point it is
 `snd ∘ dσ⁻¹ ∘ J ∘ dσ ∘ inr` for a smooth endomorphism field `J` that restricts to the fibre
 structures, which the family provides. Read in tangent coordinates, the differential
-`dσ_(b, w) ∘ inr` of `w ↦ σ (b, w)` is smooth in `(b, w)` by Mathlib's
-`ContMDiffAt.mfderiv`, applied to this family of maps on `ℂ` with `(b, w)` as parameter, so
-that only the tangent coordinates of `Y` enter
-(`PartialDiffeomorph.contMDiffAt_inTangentCoordinates_mfderiv_slice`); its composite with `J`
+`dσ_(b, w) ∘ inr` of `w ↦ σ (b, w)` is smooth in `(b, w)` by Tau Ceti's
+`ContMDiffAt.mfderiv_right`, applied to this family of maps on `ℂ` with `(b, w)` as parameter,
+so that only the tangent coordinates of `Y` enter; its composite with `J`
 is smooth by `ContMDiffAt.inTangentCoordinates_comp`, and the composite with the differential of
 `snd ∘ σ⁻¹` is then a smooth map into `ℂ →L[ℝ] ℂ` by
 `SymplecticGeometry.contMDiffAt_mvfderiv_comp_of_inTangentCoordinates`. That slice vectors go
@@ -208,18 +208,6 @@ theorem verticalDerivInChart_apply (hσ : ∀ q ∈ σ.source, F.proj (F.incl (�
   -- What is left unfolds the composite of linear maps applied to `v`.
   rfl
 
-/-- **The differential of a chart along the slices is smooth.** For a partial diffeomorphism
-`σ` from `B × ℂ` and a point `q₀` of its source, the differential at `q.2` of the slice
-`w ↦ σ (q.1, w)`, read in the tangent coordinates at `σ q₀`, is smooth in `q` at `q₀`. -/
-theorem _root_.PartialDiffeomorph.contMDiffAt_inTangentCoordinates_mfderiv_slice
-    [IsManifold I ∞ B] {q₀ : B × ℂ} (hq₀ : q₀ ∈ σ.source) :
-    ContMDiffAt (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ →L[ℝ] E × ℂ) ∞
-      (inTangentCoordinates 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) Prod.snd σ
-        (fun q ↦ mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) (fun w ↦ σ (q.1, w)) q.2) q₀) q₀ :=
-  ContMDiffAt.mfderiv (fun (q : B × ℂ) (w : ℂ) ↦ σ (q.1, w)) Prod.snd
-    ((σ.contMDiffAt hq₀).comp (q₀, q₀.2) (contMDiffAt_fst.fst.prodMk contMDiffAt_snd))
-    contMDiffAt_snd (m := ∞) (n := ∞) (by simp)
-
 /-- At a point of the source of a partial diffeomorphism `σ` over the base, the fibre structure
 read in `σ` is the vertical structure at `σ (b, w)`, applied to `dσ (0, v)` and read back
 through `dσ⁻¹` in the `ℂ` factor. -/
@@ -291,7 +279,8 @@ theorem contMDiffAt_verticalStructureInChart [IsManifold I ∞ B]
   have hσ₀ : ContMDiffAt (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) ∞ σ q₀ := σ.contMDiffAt hq₀
   -- The differential of `σ` along the slices `{q.1} × ℂ`, then `J` along it, read in tangent
   -- coordinates. Its source is the model space `ℂ`, so only the coordinates of `Y` enter.
-  have hA := σ.contMDiffAt_inTangentCoordinates_mfderiv_slice hq₀
+  have hA := ContMDiffAt.mfderiv_right (f := fun b w ↦ σ (b, w)) (m := ∞)
+    (σ.contMDiffAt hq₀) (by simp)
   -- Stated through `inTangentCoordinates`, the form that `inTangentCoordinates_comp` expects;
   -- elaborating `contMDiffAt_hom_bundle` against this type directly does not finish.
   have hK0 := ((contMDiffAt_hom_bundle _).1 ((hJ.contMDiffAt hU).comp q₀ hσ₀)).2
@@ -494,15 +483,12 @@ diffeomorphism over the base and `q` is in its source
 some `v`. -/
 noncomputable def relativeFormInChart (q : B × ℂ) (y : M) :
     F.RelativeForms I' M →ₗ[ℝ] ℂ →ₗ[ℝ] TangentSpace I' y :=
-  { toFun := fun η ↦ η (σ q, y) ∘ₗ F.verticalDerivInChart σ q
-    map_add' := fun _ _ ↦ LinearMap.add_comp _ _ _
-    map_smul' := fun _ _ ↦ LinearMap.smul_comp _ _ _ }
+  LinearMap.lcomp ℝ (TangentSpace I' y) (F.verticalDerivInChart σ q) ∘ₗ LinearMap.proj (σ q, y)
 
 theorem relativeFormInChart_def (q : B × ℂ) (y : M) :
     F.relativeFormInChart I' M σ q y =
-      { toFun := fun η ↦ η (σ q, y) ∘ₗ F.verticalDerivInChart σ q
-        map_add' := fun _ _ ↦ LinearMap.add_comp _ _ _
-        map_smul' := fun _ _ ↦ LinearMap.smul_comp _ _ _ } :=
+      LinearMap.lcomp ℝ (TangentSpace I' y) (F.verticalDerivInChart σ q) ∘ₗ
+        LinearMap.proj (σ q, y) :=
   (rfl)
 
 variable {I' M F σ}
@@ -512,8 +498,8 @@ read in `σ` sends `v` to the value of the form at `(σ q, y)` on the vertical v
 theorem relativeFormInChart_apply (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1)
     {q : B × ℂ} (hq : q ∈ σ.source) (y : M) (η : F.RelativeForms I' M) (v : ℂ) :
     F.relativeFormInChart I' M σ q y η v = η (σ q, y) ⟨_, mfderiv_mem_verticalSpace hσ hq v⟩ := by
-  simp only [relativeFormInChart_def, LinearMap.coe_mk, AddHom.coe_mk, LinearMap.coe_comp,
-    Function.comp_apply, verticalDerivInChart_apply hσ hq]
+  simp only [relativeFormInChart_def, LinearMap.coe_comp, Function.comp_apply,
+    LinearMap.proj_apply, LinearMap.lcomp_apply, verticalDerivInChart_apply hσ hq]
 
 /-- **A smooth relative form read in a chart is jointly smooth.** Along a partial diffeomorphism
 `σ` over the base, a smooth relative form read in `σ` at `(q, y)` and followed by the
@@ -533,7 +519,8 @@ theorem contMDiffOn_continuousLinearMapAt_comp_relativeFormInChart [IsManifold I
       (fun p : (B × ℂ) × M ↦ σ p.1) (q₁, y₁) :=
     (σ.contMDiffAt hq₁).comp _ contMDiffAt_fst
   -- The differential of `σ` along the slices, in the tangent coordinates at `σ q₁`.
-  have hD := σ.contMDiffAt_inTangentCoordinates_mfderiv_slice hq₁
+  have hD := ContMDiffAt.mfderiv_right (f := fun b w ↦ σ (b, w)) (m := ∞)
+    (σ.contMDiffAt hq₁) (by simp)
   -- `A` in the trivializations at `σ q₁` and at `y₀`.
   have hAc := (A.contMDiffOn_inCoordinates (σ q₁) y₀).contMDiffAt
     (prod_mem_nhds (chart_source_mem_nhds _ _) ((chartAt H' y₀).open_source.mem_nhds hy₁))
