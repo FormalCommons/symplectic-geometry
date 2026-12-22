@@ -125,9 +125,9 @@ theorem exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall
   obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
   replace hφ : ContDiffOn ℝ 2 (fun r ↦ (φ r : Fin n → ℝ)) U := hφ.of_le (by simp)
   choose r hrC hr' hKt using fun k ↦ (x k).exists_mem_cylinderKt_eq hφC (i k) (c k)
-  obtain ⟨S, hS⟩ := Z.finite_toSet.isBounded.subset_ball (0 : ℝ × ℝ)
-  obtain ⟨c', B, hFU⟩ := σ.exists_isUniformFloerData_cylinderJ_cylinderKt hU hφ he
-  exact ⟨C, φ, r, S, c', B, _, hC, hrC, hr', hKt, hS, hFU.mono hCU (subset_univ _)⟩
+  obtain ⟨S, c', B, -, hS, hF⟩ :=
+    σ.exists_pos_subset_ball_isUniformFloerData_cylinderJ_cylinderKt_closedBall hU hCU hφ he Z
+  exact ⟨C, φ, r, S, c', B, _, hC, hrC, hr', hKt, hS, hF⟩
 
 /-- **Bubble trees with small neck energy at the bubbling points of the shifted cylinders of
 trajectories.** Let `M` be a compact boundaryless manifold, `σ` a family of Floer data over the
