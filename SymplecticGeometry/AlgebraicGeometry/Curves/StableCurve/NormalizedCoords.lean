@@ -1,0 +1,226 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
+import SymplecticGeometry.Topology.Compactification.OnePoint.Nhds
+import TauCeti.Topology.Compactification.OnePoint.MultipleTransitivity
+import TauCeti.Topology.Constructions.Pi
+
+/-!
+# Normalized coordinates of points of the space of stable curves
+
+This file proves identities between the normalized coordinates `normalizedCoords w t` of a point
+`w` of `moduliSet L`, defined in `Moduli.lean`, with respect to different triples of labels
+`t : Fin 3 ↪ L`. They hold for configurations of distinct points, and pass to the closure along
+configurations whose cross ratios tend to `w`.
+
+Every point of `moduliSet L` is a limit of cross ratios of configurations that put the marks of
+`t` at `0`, `1`, `∞` (`exists_tendsto_crossRatios_of_mem_moduliSet`): take any sequence whose
+cross ratios tend to `w`, and move each configuration by a Möbius map. Along any such family,
+the points of the configurations tend to the normalized coordinates of `w`
+(`tendsto_of_tendsto_crossRatios`). When the normalized coordinates are distinct, they form a
+configuration whose cross ratios are `w` (`eq_crossRatios_normalizedCoords`).
+
+Two identities of cross ratios of configurations pass to all of `moduliSet L` along such
+sequences, where both sides are continuous at the limit. If the coordinates of a second triple
+`t'` with respect to `t` are distinct, the coordinates with respect to `t'` are their images under
+the Möbius map that sends those three to `0`, `1`, `∞`
+(`normalizedCoords_eq_crossRatio_normalizedCoords`). And `w` at `c, b, a, e` is the product of
+`w` at `c, b, a, d` and `w` at `c, d, a, e` when these two are finite (`apply_eq_coe_mul`).
+
+The value of `w` at a quadruple `q` is the normalized coordinate of `q 3` with respect to the
+first three labels of `q`. So by the change of triple, `w` is determined by its normalized
+coordinates with respect to a family of triples once every triple of labels has distinct
+coordinates with respect to one of them (`eq_of_forall_normalizedCoords_eq`). Near the point of a
+stable tree `C`, take for each component the triple of a choice of three labels whose marks
+project onto it at distinct points: a triple of labels sees a component of `C`
+(`TreeCurve.median`), where its coordinates are distinct at `C`, and they stay distinct
+nearby. Hence on a neighbourhood of `C.toModuli hC` a point is determined by its normalized
+coordinates on the components
+(`TreeCurve.exists_mem_nhds_eq_of_forall_normalizedCoords_eq`).
+
+## Main results
+
+* `SymplecticGeometry.StableCurve.exists_tendsto_crossRatios_of_mem_moduliSet`: normalized
+  configurations whose cross ratios approximate a point of `moduliSet L`.
+* `SymplecticGeometry.StableCurve.tendsto_of_tendsto_crossRatios`: their points tend to the
+  normalized coordinates.
+* `SymplecticGeometry.StableCurve.eq_crossRatios_normalizedCoords`: a point of `moduliSet L`
+  whose normalized coordinates are distinct is the vector of cross ratios of a configuration.
+* `SymplecticGeometry.StableCurve.normalizedCoords_eq_crossRatio_normalizedCoords`: the
+  normalized coordinates with respect to another triple, through a cross ratio.
+* `SymplecticGeometry.StableCurve.apply_eq_coe_mul`: the value of `w` at `c, b, a, e` is the
+  product of its finite values at `c, b, a, d` and at `c, d, a, e`.
+* `SymplecticGeometry.StableCurve.eq_of_forall_normalizedCoords_eq`: a point of `moduliSet L` is
+  determined by its normalized coordinates with respect to a family of triples that separates
+  every triple of labels.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_mem_nhds_eq_of_forall_normalizedCoords_eq`:
+  near the point of a stable tree, a point of `Moduli L` is determined by its normalized
+  coordinates with respect to triples of labels that see the components of the tree.
+
+## References
+
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  Appendix D.
+-/
+
+public section
+
+open Filter Function Set Topology OnePoint
+
+namespace SymplecticGeometry
+
+namespace StableCurve
+
+variable {L : Type*}
+
+/-! ### Normalized approximating configurations -/
+
+/-- **The points of normalized approximating configurations tend to the normalized
+coordinates.** If the cross ratios of configurations `p n` that eventually put `t 0`, `t 1`, `t 2`
+at `0`, `1`, `∞` tend to `w`, the points of `p n` tend to the normalized coordinates of `w`. -/
+theorem tendsto_of_tendsto_crossRatios {ι : Type*} {l : Filter ι} {w : (Fin 4 ↪ L) → OnePoint ℂ}
+    {t : Fin 3 ↪ L} {p : ι → L ↪ OnePoint ℂ}
+    (hp : Tendsto (fun n ↦ crossRatios (p n)) l (𝓝 w))
+    (h0 : ∀ᶠ n in l, p n (t 0) = (0 : ℂ)) (h1 : ∀ᶠ n in l, p n (t 1) = (1 : ℂ))
+    (h2 : ∀ᶠ n in l, p n (t 2) = ∞) :
+    Tendsto (fun n ↦ ⇑(p n)) l (𝓝 (normalizedCoords w t)) := by
+  refine (((continuous_normalizedCoords t).tendsto w).comp hp).congr' ?_
+  filter_upwards [h0, h1, h2] with n hn0 hn1 hn2
+  exact normalizedCoords_crossRatios_of_eq hn0 hn1 hn2
+
+variable [Fintype L]
+
+/-- **Normalized approximating configurations.** Every point `w` of `moduliSet L` is the limit
+of the cross ratios of a sequence of configurations that put three given labels `t 0`, `t 1`,
+`t 2` at `0`, `1`, `∞`. -/
+theorem exists_tendsto_crossRatios_of_mem_moduliSet {w : (Fin 4 ↪ L) → OnePoint ℂ}
+    (hw : w ∈ moduliSet L) (t : Fin 3 ↪ L) :
+    ∃ p : ℕ → L ↪ OnePoint ℂ, Tendsto (fun n ↦ crossRatios (p n)) atTop (𝓝 w) ∧
+      ∀ n, p n (t 0) = (0 : ℂ) ∧ p n (t 1) = (1 : ℂ) ∧ p n (t 2) = ∞ := by
+  rw [moduliSet_def, mem_ofPred_eq] at hw
+  obtain ⟨x, hx, hxw⟩ := mem_closure_iff_seq_limit.1 hw.2
+  choose p hp using hx
+  have hg (n : ℕ) := (existsUnique_psl_smul_zero_one_infty_eq (K := ℂ)
+    (x := p n (t 0)) (y := p n (t 1)) (z := p n (t 2)) (by simp) (by simp) (by simp)).exists
+  choose g hg using hg
+  refine ⟨fun n ↦ (g n)⁻¹ • p n, ?_, fun n ↦ ?_⟩
+  · simpa only [crossRatios_smul, hp] using hxw
+  · obtain ⟨h0, h1, h2⟩ := hg n
+    simp only [FunLike.coe_smul, Pi.smul_apply, ← h0, ← h1, ← h2, inv_smul_smul,
+      and_self]
+
+/-- A point `w` of `moduliSet L` whose normalized coordinates with respect to three labels are
+distinct is the vector of cross ratios of the configuration that they form. -/
+theorem eq_crossRatios_normalizedCoords {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ moduliSet L)
+    {t : Fin 3 ↪ L} (h : Injective (normalizedCoords w t)) :
+    w = crossRatios ⟨normalizedCoords w t, h⟩ := by
+  obtain ⟨p, hp, hpt⟩ := exists_tendsto_crossRatios_of_mem_moduliSet hw t
+  exact tendsto_nhds_unique hp (tendsto_crossRatios
+    (tendsto_of_tendsto_crossRatios hp (.of_forall fun n ↦ (hpt n).1)
+      (.of_forall fun n ↦ (hpt n).2.1) (.of_forall fun n ↦ (hpt n).2.2)))
+
+/-! ### Identities between cross ratios on the closure -/
+
+/-- **Change of the normalizing triple.** Let `w ∈ moduliSet L`, and let `t`, `t'` be triples of
+labels such that the normalized coordinates of `t' 0`, `t' 1`, `t' 2` with respect to `t` are
+distinct. Then the normalized coordinates of `w` with respect to `t'` are the images of those
+with respect to `t` under the Möbius map that sends the coordinates of `t' 0`, `t' 1`, `t' 2`
+to `0`, `1`, `∞`. -/
+theorem normalizedCoords_eq_crossRatio_normalizedCoords {w : (Fin 4 ↪ L) → OnePoint ℂ}
+    (hw : w ∈ moduliSet L) {t t' : Fin 3 ↪ L} (h : Injective fun k ↦ normalizedCoords w t (t' k))
+    (i : L) :
+    normalizedCoords w t' i = crossRatio (normalizedCoords w t (t' 0))
+      (normalizedCoords w t (t' 1)) (normalizedCoords w t (t' 2)) (normalizedCoords w t i) := by
+  obtain ⟨p, hp, hpt⟩ := exists_tendsto_crossRatios_of_mem_moduliSet hw t
+  have hc := tendsto_of_tendsto_crossRatios hp (.of_forall fun n ↦ (hpt n).1)
+    (.of_forall fun n ↦ (hpt n).2.1) (.of_forall fun n ↦ (hpt n).2.2)
+  refine tendsto_nhds_unique
+    (tendsto_pi_nhds.1 (((continuous_normalizedCoords t').tendsto w).comp hp) i) ?_
+  simp only [comp_def, normalizedCoords_crossRatios]
+  let Q : Fin 4 → L := ![t' 0, t' 1, t' 2, i]
+  exact (continuousAt_crossRatio_of_pairwise_ne (p := fun k ↦ normalizedCoords w t (Q k))
+    (h.ne (by decide : (0 : Fin 3) ≠ 1)) (h.ne (by decide : (0 : Fin 3) ≠ 2))
+    (h.ne (by decide : (1 : Fin 3) ≠ 2))).tendsto.comp
+    (tendsto_pi_nhds.2 fun k ↦ tendsto_pi_nhds.1 hc (Q k))
+
+/-- **The cross ratio across a label, as a product.** Let `w ∈ moduliSet L`, and let `q₁`, `q₂`,
+`q` be the quadruples of labels `c, b, a, d`, then `c, d, a, e`, then `c, b, a, e`. If `w q₁` and
+`w q₂` are finite, then `w q` is their product. For configurations, this says that the Möbius map
+sending `c`, `d`, `a` to `0`, `1`, `∞` is the one sending `c`, `b`, `a` there divided by its value
+at `d` (`OnePoint.crossRatio_eq_coe_mul`). -/
+theorem apply_eq_coe_mul {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ moduliSet L) {a b c d e : L}
+    {q₁ q₂ q : Fin 4 ↪ L} (h₁ : ⇑q₁ = ![c, b, a, d]) (h₂ : ⇑q₂ = ![c, d, a, e])
+    (h : ⇑q = ![c, b, a, e]) {x y : ℂ} (hx : w q₁ = x) (hy : w q₂ = y) :
+    w q = (x * y : ℂ) := by
+  obtain ⟨p, hp, -⟩ := exists_tendsto_crossRatios_of_mem_moduliSet hw (Fin.castSuccEmb.trans q₁)
+  have hlim (r : Fin 4 ↪ L) := tendsto_pi_nhds.1 hp r
+  obtain ⟨u, hu, hu'⟩ := exists_tendsto_of_tendsto_coe (hx ▸ hlim q₁)
+  obtain ⟨v, hv, hv'⟩ := exists_tendsto_of_tendsto_coe (hy ▸ hlim q₂)
+  refine tendsto_nhds_unique (hlim q) <| ((continuous_coe.tendsto _).comp (hu'.mul hv')).congr' ?_
+  filter_upwards [hu, hv] with n hn₁ hn₂
+  simp only [crossRatios_apply, h₁, h₂, h, comp_apply] at hn₁ hn₂ ⊢
+  exact (crossRatio_eq_coe_mul hn₁ hn₂).symm
+
+/-! ### Points determined by their normalized coordinates -/
+
+/-- **A point of `moduliSet L` is determined by normalized coordinates that separate every
+triple.** Let `t` be a family of triples of labels such that for every triple `q` of labels,
+the normalized coordinates of `q 0`, `q 1`, `q 2` with respect to some `t v` are distinct. If
+`w'` has the same normalized coordinates as `w` with respect to every `t v`, then `w = w'`: the
+value at a quadruple `q` is the normalized coordinate of `q 3` with respect to `q 0`, `q 1`,
+`q 2`, which the change of triple writes through the normalized coordinates with respect to
+`t v`. -/
+theorem eq_of_forall_normalizedCoords_eq {ι : Type*} {w w' : (Fin 4 ↪ L) → OnePoint ℂ}
+    (hw : w ∈ moduliSet L) (hw' : w' ∈ moduliSet L) {t : ι → Fin 3 ↪ L}
+    (ht : ∀ q : Fin 3 ↪ L, ∃ v, Injective fun k ↦ normalizedCoords w (t v) (q k))
+    (h : ∀ v, normalizedCoords w (t v) = normalizedCoords w' (t v)) : w = w' := by
+  funext q
+  obtain ⟨v, hv⟩ := ht (Fin.Embedding.init q)
+  rw [← normalizedCoords_init_last w, ← normalizedCoords_init_last w',
+    normalizedCoords_eq_crossRatio_normalizedCoords hw hv,
+    normalizedCoords_eq_crossRatio_normalizedCoords hw' (h v ▸ hv), h v]
+
+namespace TreeCurve
+
+/-! ### Points near a stable tree -/
+
+/-- **Near a stable tree, a point of `Moduli L` is determined by its normalized coordinates on
+the components.** Let `t v` be, for each component `v` of a stable tree `C`, three labels whose
+marks project onto `v` at pairwise distinct points. Then on some neighbourhood of
+`C.toModuli hC`, two points with the same normalized coordinates with respect to every `t v` are
+equal. -/
+theorem exists_mem_nhds_eq_of_forall_normalizedCoords_eq {C : TreeCurve L} (hC : C.IsStable)
+    {t : C.V → Fin 3 ↪ L} (ht : ∀ v, Injective fun k ↦ C.pointToward v (t v k)) :
+    ∃ U ∈ 𝓝 (C.toModuli hC), ∀ w ∈ U, ∀ w' ∈ U,
+      (∀ v, normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t v) = normalizedCoords w' (t v)) →
+        w = w' := by
+  -- Every triple `q` has distinct normalized coordinates with respect to the triple of the
+  -- component that it sees, at `C` and hence nearby.
+  have hU : ∀ᶠ w : Moduli L in 𝓝 (C.toModuli hC), ∀ q : Fin 3 ↪ L,
+      Injective fun k ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t (C.median q)) (q k) := by
+    refine eventually_all.2 fun q ↦ ?_
+    have h := (injective_pointToward_iff_injective_normalizedCoords (ht (C.median q)) q).1
+      (injective_pointToward_median q)
+    rw [← coe_toModuli C hC] at h
+    have hc : Continuous fun (w : Moduli L) (k : Fin 3) ↦
+        normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t (C.median q)) (q k) := by
+      fun_prop
+    exact hc.continuousAt.preimage_mem_nhds (TauCeti.isOpen_setOf_injective.mem_nhds h)
+  exact ⟨_, hU, fun w hw w' _ h ↦ Subtype.ext
+    (eq_of_forall_normalizedCoords_eq w.property w'.property (fun q ↦ ⟨_, hw q⟩) h)⟩
+
+end TreeCurve
+
+end StableCurve
+
+end SymplecticGeometry
+
+end
