@@ -610,7 +610,7 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
   · -- At `τ' = 0` the new chains continue the chains of `P` at `τ = 0` and `v = z`.
     intro y hy v' hv'
     have h0 : (0 : Fin (k + 2) → ℝ) ∈ univ.pi fun _ ↦ Icc 0 a' := fun _ _ ↦ ⟨le_rfl, ha'.le⟩
-    have hinit0 : Fin.init (0 : Fin (k + 2) → ℝ) = 0 := funext fun _ ↦ rfl
+    have hinit0 : Fin.init (0 : Fin (k + 2) → ℝ) = 0 := by ext; simp [Fin.init_def]
     have hs0 : (0 : W) ∈ closedBall 0 δ₁' := mem_closedBall_self hδ₁'
     obtain ⟨u, hu, hσ, hentr⟩ := hP'e 0 h0 y hy 0 hs0 v' hv'
     obtain ⟨h1, h2, h3⟩ := hP' 0 ((y, 0), v')
