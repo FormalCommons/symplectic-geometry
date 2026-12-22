@@ -100,6 +100,19 @@ theorem ncard_cofacets_vertexScheme (K : SimplicialComplex 𝕜 E) (k : ℕ)
     ← PreAbstractSimplicialComplex.ncard_cofacets_map_image Subtype.val_injective,
     map_val_vertexScheme]
 
+/-- Two faces of the vertex scheme of a geometric complex `K` are joined by a chain of faces with
+`k + 1` vertices, consecutive ones sharing a face with `k` vertices, exactly when the corresponding
+faces of `K` are. -/
+theorem reflTransGen_facetAdj_vertexScheme_iff (K : SimplicialComplex 𝕜 E) (k : ℕ)
+    {σ σ' : Finset K.vertices} :
+    Relation.ReflTransGen (K.vertexScheme.toPreAbstractSimplicialComplex.FacetAdj k) σ σ' ↔
+      Relation.ReflTransGen (K.FacetAdj k) (σ.map (Function.Embedding.subtype (· ∈ K.vertices)))
+        (σ'.map (Function.Embedding.subtype (· ∈ K.vertices))) := by
+  classical
+  rw [Finset.map_eq_image, Finset.map_eq_image, Function.Embedding.coe_subtype,
+    ← PreAbstractSimplicialComplex.reflTransGen_facetAdj_map_image_iff Subtype.val_injective,
+    map_val_vertexScheme]
+
 /-- A face of the vertex scheme of a geometric complex `K` lies in the boundary subcomplex of the
 vertex scheme exactly when the corresponding face of `K` lies in the boundary subcomplex of `K`. -/
 theorem mem_pseudomanifoldBoundary_vertexScheme_iff (K : SimplicialComplex 𝕜 E) (k : ℕ)
