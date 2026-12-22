@@ -115,9 +115,11 @@ theorem isIso_sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf
           (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN))) :=
     Opens.isIso_sheafRestrict_map_of_isIso_stalkFunctor_map _ _ fun _ hx ↦
       IsOpen.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app _ _ fun W hxW ↦ by
-        -- the hypothesis of the unit lemma is stated for the open `⟨I.interior M, _⟩`
-        exact I.interiorOpens_def M ▸ hI ▸
-          exists_isIso_relativeConeHomologyZeroSheaf_map_inf_interiorOpens _ hN hx W hxW
+        have h := exists_isIso_relativeConeHomologyZeroSheaf_map_inf_interiorOpens
+          (ModuleCat.of k k) hN hx W hxW
+        rw [← hI] at h
+        -- `I.interiorOpens M` is reducibly the open `⟨I.interior M, _⟩` of the unit lemma
+        exact h
   have : IsIso (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
       Opens (TopCat.of M)).sheafRestrict.map
         (relativeConeHomologyZeroSheafToOrientationSheaf k hE
@@ -181,17 +183,17 @@ theorem restrictAlongInclusion_relativeConeHomologyZeroSheafInteriorUnionRestric
     (hE : Module.finrank ℝ E = n + 1) (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M)
     (hN : IsTameBoundarySubset n N) :
     (Opens.sheafRestrictionCompositionIso
-          (V := ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩)
+          (V := I.interiorOpens M)
           ((𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens_of_interiorOpens_eq hI
             N)).inv.app
           (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN) ≫
         (Opens.restrictAlongInclusion
-          (V := ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩)
+          (V := I.interiorOpens M)
           ((𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens_of_interiorOpens_eq hI
             N)).map
           (relativeConeHomologyZeroSheafInteriorUnionRestrictIso k hE hI hN).hom ≫
         (Opens.sheafRestrictionCompositionIso
-          (V := ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩)
+          (V := I.interiorOpens M)
           ((𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens_of_interiorOpens_eq hI
             N)).hom.app
           (orientationSheaf k M I) =
