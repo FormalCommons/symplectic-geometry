@@ -281,8 +281,7 @@ theorem stalkFunctor_map_orientationSheafRelativeConeIso_hom (hE : Module.finran
     (x := x) (by rw [ModelWithCorners.interiorUnionInteriorOpens_boundary]; trivial)
   refine IsIso.eq_inv_of_hom_inv_id ?_
   rw [← orientationSheafRelativeConeIso_inv k hE hI, ← Functor.map_comp,
-    ← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id]
-  exact CategoryTheory.Functor.map_id _ _
+    ObjectProperty.isoInv_hom_id_hom, CategoryTheory.Functor.map_id]
 
 /-- **`orientationSheafRelativeConeIso` at a point of the interior.** Let `x` be a point of the
 interior `M°` and `s` a section of `orientationSheaf k M I` over an open `U ∋ x`. Send `s` by
@@ -749,10 +748,8 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
     (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
     ((f.halfSpaceModelWithCorners hf).boundary M) z
     ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj
-      ((Opens.map (TopCat.ofHom e)).obj V)) hz
-  -- `erw`: the proof that `z` lies in the preimage of `V` has that type only up to unfolding
-  -- `Opens.map`
-  erw [orientationKSheafKRestrictSingleton_def] at e3
+      ((Opens.map (TopCat.ofHom e)).obj V)) (Opens.mem_map.2 (Opens.mem_map.2 hz))
+  rw [orientationKSheafKRestrictSingleton_def] at e3
   refine ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
     (whisker_eq _ e1)))).trans ?_
   refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker e3 _).trans
@@ -775,9 +772,8 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
   have e3' := germ_orientationSheafStalkLocalHomologyIso_hom k
     (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
     ((f.halfSpaceModelWithCorners hf).boundary M') (eB z)
-    ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj V) hz
-  -- `erw`: as for `e3`
-  erw [orientationKSheafKRestrictSingleton_def] at e3'
+    ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj V) (Opens.mem_map.2 hz)
+  rw [orientationKSheafKRestrictSingleton_def] at e3'
   refine Eq.symm (((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
     (whisker_eq _ e3')))).trans ((whisker_eq _ hG').trans ?_))
   -- It remains to compare the germs at the interior points `p = c (z, 1 / 2)` and `e p`, read in

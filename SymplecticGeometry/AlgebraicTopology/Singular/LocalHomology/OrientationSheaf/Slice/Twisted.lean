@@ -669,11 +669,11 @@ def twistedSliceIso :
   haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
   haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
   ((Functor.sheafPushforwardContinuousCompSheafComposeIso
-      (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
+      (Opens.isOpenEmbedding_ofHomVal (X := TopCat.of (I'.interior C))
         (h.interiorSliceSource e)).functor _ _ _).app _).symm ≪≫
     (sheafCompose _ _).mapIso (sliceRestrictPullbackIso h he k) ≪≫
     (Functor.sheafPushforwardContinuousCompSheafComposeIso
-      (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
+      (Opens.isOpenEmbedding_ofHomVal (X := TopCat.of (I'.interior C))
         (h.interiorSliceSource e)).functor _ _ _).app _ ≪≫
     (Opens.sheafRestrict (X := TopCat.of _) (h.interiorSliceSource e)).mapIso
       (orientationLineCrossSheafIso k F (I'.interior C) E')
@@ -684,11 +684,11 @@ theorem twistedSliceIso_def :
     haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
     twistedSliceIso h he k =
       ((Functor.sheafPushforwardContinuousCompSheafComposeIso
-          (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
+          (Opens.isOpenEmbedding_ofHomVal (X := TopCat.of (I'.interior C))
             (h.interiorSliceSource e)).functor _ _ _).app _).symm ≪≫
         (sheafCompose _ _).mapIso (sliceRestrictPullbackIso h he k) ≪≫
         (Functor.sheafPushforwardContinuousCompSheafComposeIso
-          (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of (I'.interior C))
+          (Opens.isOpenEmbedding_ofHomVal (X := TopCat.of (I'.interior C))
             (h.interiorSliceSource e)).functor _ _ _).app _ ≪≫
         (Opens.sheafRestrict (X := TopCat.of _) (h.interiorSliceSource e)).mapIso
           (orientationLineCrossSheafIso k F (I'.interior C) E') :=

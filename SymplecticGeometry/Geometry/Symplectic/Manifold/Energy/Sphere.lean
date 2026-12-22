@@ -5,8 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Energy.Sphere.FromTauCeti
+import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
+import TauCeti.Geometry.Manifold.Algebra.SMul.Basic
+import TauCeti.Geometry.Symplectic.Manifold.Energy.Surface
 
 /-!
 # The energy of a pseudoholomorphic sphere, read on the plane
@@ -28,10 +32,17 @@ The proof follows that of Tau Ceti's
 (`TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere`), which computes the area of the class of
 `u` in the same way for a closed `form` on a compact manifold.
 
+The energy of any map of the Riemann sphere is unchanged when the map is composed with a Möbius
+transformation `x ↦ g • x`, `g ∈ GL(2, ℂ)` (`TauCeti.SmoothTwoForm.energy_comp_smul`): this is
+Tau Ceti's `TauCeti.SmoothTwoForm.energy_comp_diffeomorph` for that biholomorphism, since the
+frames `(e, i e)` of the sphere are positive for the orientation of its complex structure.
+
 ## Main results
 
 * `TauCeti.SmoothTwoForm.energy_eq_integral_eval₂_of_forall_eq`: the energy of a pseudoholomorphic
   sphere is the area of its plane chart.
+* `TauCeti.SmoothTwoForm.energy_comp_smul`: the energy of a sphere is invariant under Möbius
+  transformations.
 
 ## References
 
@@ -69,6 +80,28 @@ theorem energy_eq_integral_eval₂_of_forall_eq (hu : ContMDiff 𝓘(ℝ, ℂ) I
     integralTopForm_mpullback_eq_integral_eval₂ hu]
   exact ((Complex.volume_preserving_equiv_real_prod.symm).integral_comp
     Complex.measurableEquivRealProd.symm.measurableEmbedding _).symm
+
+/-- **The energy of a sphere is invariant under Möbius transformations.** For every map
+`u : OnePoint ℂ → X` and every `g ∈ GL(2, ℂ)`, the energy of `x ↦ u (g • x)` is the energy of `u`,
+both taken for the complex structure and orientation of the Riemann sphere. This is
+`TauCeti.SmoothTwoForm.energy_comp_diffeomorph` for the biholomorphism `x ↦ g • x`. -/
+theorem energy_comp_smul (g : GL (Fin 2) ℂ) :
+    form.energy J (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
+          (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)))
+        (fun x ↦ u (g • x)) =
+      form.energy J (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
+          (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex))) u := by
+  have ho :=
+    SmoothAlmostComplexStructure.orientation_eq_orientationAt_of_apply_one_eq_ofComplexManifold
+      (N := OnePoint ℂ) ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)
+  have hΦ : ⇑(Diffeomorph.constSmul 𝓘(ℝ, ℂ) ∞ g) = (g • · : OnePoint ℂ → _) :=
+    funext (Diffeomorph.constSmul_apply g)
+  have h := energy_comp_diffeomorph (form := form) (J := J) (u := u) ho ho
+    (Diffeomorph.constSmul 𝓘(ℝ, ℂ) ∞ g) (by simp)
+    (hΦ ▸ isPseudoholomorphic_iff.1 (isPseudoholomorphic_const_smul (M := OnePoint ℂ) g))
+  rwa [hΦ] at h
 
 end TauCeti.SmoothTwoForm
 

@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Basic
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
+import TauCeti.Topology.Homeomorph.Action
 
 /-!
 # Local homology isomorphisms of orientations and linear equivalences
@@ -74,8 +75,9 @@ theorem localHomologyIso_inv_singularHomologyMap_complZeroPairIso_hom (f : F ≃
         singularHomologyComplSingletonIsoOfFinrankEqZero_inv_eq_localHomologyPointClass,
         singularHomologyComplSingletonIsoOfFinrankEqZero_inv_eq_localHomologyPointClass,
         ContinuousLinearEquiv.complZeroPairIso_hom]
-      have h : (ContinuousMap.ofClass (f : F →L[ℝ] G)) ⁻¹' {0} ⊆ {0} := fun x hx ↦ by
-        simpa using hx
+      -- typed with `ContinuousMap.ofClass`, so that `rw [localHomologyMap_def]` below matches `h`
+      have h : (ContinuousMap.ofClass (f : F →L[ℝ] G)) ⁻¹' {0} ⊆ {0} :=
+        f.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero f)
       have := localHomologyPointClass_map R (ContinuousMap.ofClass (f : F →L[ℝ] G)) h 0
       rw [localHomologyMap_def] at this
       convert this using 2

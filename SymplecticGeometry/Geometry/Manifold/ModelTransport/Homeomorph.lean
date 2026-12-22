@@ -28,7 +28,8 @@ namespace OpenPartialHomeomorph
 /-- The chart at `x` of `e.chartedSpaceComp he M` has the source of the chart at `x` of `M`. -/
 theorem chartAt_chartedSpaceComp_source (e : OpenPartialHomeomorph H H') (he : e.source = univ)
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] (x : M) :
-    (@chartAt H' _ M _ (e.chartedSpaceComp he M) x).source = (chartAt H x).source := by
+    letI := e.chartedSpaceComp he M
+    (chartAt H' x).source = (chartAt H x).source := by
   rw [chartAt_chartedSpaceComp, trans_source, he, preimage_univ, inter_univ]
 
 end OpenPartialHomeomorph
@@ -38,7 +39,8 @@ namespace Homeomorph
 /-- The chart at `x` of `Φ.chartedSpaceComp M` has the source of the chart at `x` of `M`. -/
 theorem chartAt_chartedSpaceComp_source (Φ : H ≃ₜ H') {M : Type*} [TopologicalSpace M]
     [ChartedSpace H M] (x : M) :
-    (@chartAt H' _ M _ (Φ.chartedSpaceComp M) x).source = (chartAt H x).source := by
+    letI := Φ.chartedSpaceComp M
+    (chartAt H' x).source = (chartAt H x).source := by
   rw [chartedSpaceComp_def, OpenPartialHomeomorph.chartAt_chartedSpaceComp_source]
 
 end Homeomorph

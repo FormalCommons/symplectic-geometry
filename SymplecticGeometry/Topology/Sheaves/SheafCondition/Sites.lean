@@ -36,9 +36,13 @@ form. As for `Opens.map`, the instance is stated for an open of `TopCat.of T` ov
   and so for every continuous map of spaces.
 * `TopologicalSpace.Opens.ofHomVal`: the inclusion `TopCat.of U ⟶ X` of an open `U`, in the form
   that `Opens.sheafRestrict` uses.
-* `TopologicalSpace.Opens.isOpenEmbedding_ofHom_val`: the inclusion of an open `U`, in the form
+* `TopologicalSpace.Opens.coe_map_ofHomVal_obj`: the preimage of an open along it, as a set, is
+  the preimage under `Subtype.val`.
+* `TopologicalSpace.Opens.mem_map_ofHomVal_obj`: a point of `U` lies in the preimage of an open
+  `V` along it exactly when it lies in `V`.
+* `TopologicalSpace.Opens.isOpenEmbedding_ofHomVal`: the inclusion of an open `U`, in the form
   that `Opens.sheafRestrict` uses, is an open embedding.
-* `TopologicalSpace.Opens.isContinuous_functor_isOpenEmbedding_ofHom_val`: its image functor is
+* `TopologicalSpace.Opens.isContinuous_functor_isOpenEmbedding_ofHomVal`: its image functor is
   continuous for the Grothendieck topologies of open covers.
 -/
 
@@ -73,9 +77,30 @@ source is `TopCat.of U`. It is reducible, so that it unifies with the map inside
 abbrev ofHomVal : TopCat.of U ⟶ X :=
   TopCat.ofHom ⟨_, continuous_subtypeVal⟩
 
+/-- The preimage of an open `V` of `X` along the inclusion `U.ofHomVal` is the preimage of `V`
+under `Subtype.val`.
+
+The opens on the left are written `Opens U` rather than `Opens (TopCat.of U)`, the form that
+`simp` puts them in, so that `simp` uses this lemma. -/
+@[simp]
+theorem coe_map_ofHomVal_obj (V : Opens X) :
+    SetLike.coe (A := Opens U) ((Opens.map U.ofHomVal).obj V) = Subtype.val ⁻¹' V := by
+  rw [Opens.map_coe]
+  simp
+
+/-- A point `x` of `U` lies in the preimage of an open `V` of `X` along the inclusion
+`U.ofHomVal` exactly when `x` lies in `V`.
+
+As for `coe_map_ofHomVal_obj`, the opens on the left are written `Opens U`, so that `simp` uses
+this lemma. -/
+@[simp]
+theorem mem_map_ofHomVal_obj {V : Opens X} {x : U} :
+    Membership.mem (γ := Opens U) ((Opens.map U.ofHomVal).obj V) x ↔ x.val ∈ V :=
+  Opens.mem_map
+
 /-- The inclusion of an open subset `U` is an open embedding, with the inclusion written as
 `TopCat.ofHom` of `Subtype.val`, as in the definition of `Opens.sheafRestrict`. -/
-theorem isOpenEmbedding_ofHom_val : Topology.IsOpenEmbedding U.ofHomVal :=
+theorem isOpenEmbedding_ofHomVal : Topology.IsOpenEmbedding U.ofHomVal :=
   U.isOpenEmbedding
 
 end Inclusion
@@ -87,10 +112,10 @@ there.
 
 The ambient space is written `TopCat.of T` so that instance search finds this both for an open of
 `TopCat.of T` and for an open of any `X : TopCat`. -/
-instance isContinuous_functor_isOpenEmbedding_ofHom_val (U : Opens T) :
-    (isOpenEmbedding_ofHom_val (X := TopCat.of T) U).functor.IsContinuous
+instance isContinuous_functor_isOpenEmbedding_ofHomVal (U : Opens T) :
+    (isOpenEmbedding_ofHomVal (X := TopCat.of T) U).functor.IsContinuous
       (Opens.grothendieckTopology (TopCat.of U)) (Opens.grothendieckTopology (TopCat.of T)) :=
-  (isOpenEmbedding_ofHom_val (X := TopCat.of T) U).functor_isContinuous
+  (isOpenEmbedding_ofHomVal (X := TopCat.of T) U).functor_isContinuous
 
 end TopologicalSpace.Opens
 
