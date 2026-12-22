@@ -24,8 +24,9 @@ maps near `0` that use only the continuity of `φ` and its group law. Over a com
 the orbits of the points near `c` stay near `c` (`Flow.eventually_forall_apply_mem_of_isCompact`),
 which is what makes the time maps defined and well behaved near `0`. A first lemma, which needs
 no fixed point, reads `φ T` from one partial homeomorphism to another at a point of an orbit
-that runs from the target of the first to the target of the second, and a second says that the
-time-zero map read through a partial homeomorphism has the identity as derivative on its target.
+that runs from the target of the first to the target of the second. Others say that the
+time-zero map read through a partial homeomorphism agrees with the identity near each point of its
+target, and so has the identity as derivative there.
 
 * Let `A` be a set such that for `z` near `0` the forward orbit of `q.symm z` stays in
   `q.symm '' closedBall 0 r` exactly when `z ∈ A`, as for the range of a projection in a box
@@ -65,6 +66,9 @@ The main example is the negative gradient flow of a function in the box chart at
 * `Flow.mem_source_and_continuousAt_comp_comp_symm`: for two partial homeomorphisms `q`, `q'`
   and a time `T` at which the orbit of `q.symm z` reaches `q'.symm z'`, the transition
   `q' ∘ φ T ∘ q.symm` is defined and continuous at `z`, and sends it to `z'`.
+* `Flow.comp_zero_comp_symm_eventuallyEq_id_of_target_mem_nhds`: the time-zero map read through a
+  partial equivalence agrees with the identity near each point of which its target is a
+  neighbourhood.
 * `Flow.fderiv_comp_zero_comp_symm`: the time-zero map read through a partial homeomorphism `q`
   has the identity as derivative at every point of the target of `q`;
   `Flow.fderiv_comp_zero_comp_symm_of_target_mem_nhds` says the same for a partial equivalence,
@@ -112,6 +116,15 @@ theorem mem_source_and_continuousAt_comp_comp_symm (φ : Flow ℝ M)
   exact ⟨hTa, hc, (q'.continuousAt hTa).comp (f := φ T ∘ q.symm) hc, by
     rw [comp_apply, comp_apply, hT, q'.right_inv hz't]⟩
 
+/-- The time-zero map of a flow `φ`, read through a partial equivalence `q`, agrees with the
+identity near every point `p` such that the target of `q` is a neighbourhood of `p`, since `φ 0`
+is the identity and `q ∘ q.symm` is the identity on the target. -/
+theorem comp_zero_comp_symm_eventuallyEq_id_of_target_mem_nhds (φ : Flow ℝ M)
+    {q : PartialEquiv M E} {p : E} (hp : q.target ∈ 𝓝 p) :
+    q ∘ φ 0 ∘ q.symm =ᶠ[𝓝 p] id := by
+  filter_upwards [hp] with z hz
+  simp [q.right_inv hz]
+
 end Transition
 
 section Derivative
@@ -119,15 +132,11 @@ section Derivative
 variable {M E : Type*} [TopologicalSpace M] [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The time-zero map of a flow `φ`, read through a partial equivalence `q`, has the identity
-as derivative at every point `p` such that the target of `q` is a neighbourhood of `p`: near
-`p` it agrees with the identity, since `φ 0` is the identity and `q ∘ q.symm` is the identity
-on the target. -/
+as derivative at every point `p` such that the target of `q` is a neighbourhood of `p`. -/
 theorem fderiv_comp_zero_comp_symm_of_target_mem_nhds (φ : Flow ℝ M) {q : PartialEquiv M E}
     {p : E} (hp : q.target ∈ 𝓝 p) :
-    fderiv ℝ (q ∘ φ 0 ∘ q.symm) p = ContinuousLinearMap.id ℝ E := by
-  refine (Filter.EventuallyEq.fderiv_eq (f := id) ?_).trans fderiv_id
-  filter_upwards [hp] with z hz
-  simp [q.right_inv hz]
+    fderiv ℝ (q ∘ φ 0 ∘ q.symm) p = ContinuousLinearMap.id ℝ E :=
+  (φ.comp_zero_comp_symm_eventuallyEq_id_of_target_mem_nhds hp).fderiv_eq.trans fderiv_id
 
 /-- The time-zero map of a flow `φ`, read through a partial homeomorphism `q`, has the identity
 as derivative at every point of the target of `q`. -/

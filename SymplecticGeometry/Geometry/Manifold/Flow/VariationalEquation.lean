@@ -8,8 +8,10 @@ module
 public import Mathlib.Dynamics.Flow
 public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
 public import Mathlib.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import TauCeti.Dynamics.Flow.Variational
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
 /-!
 # The variational equation of a flow read in a chart, at every time
@@ -80,9 +82,9 @@ theorem _root_.Flow.hasDerivAt_fderiv_comp_comp_symm_of_mem_maximalAtlas {ϕ : F
   set F : ℝ → E →L[ℝ] E := fun τ ↦ fderiv ℝ (ψ τ) w
   have hx : q.symm w = ϕ s (q.symm z) := q.left_inv hs
   have hw : w ∈ q.target := q.map_source hs
-  have hψ0 : ψ 0 =ᶠ[𝓝 w] id := by
-    filter_upwards [q.open_target.mem_nhds hw] with y hy
-    simp [ψ, q.right_inv hy]
+  have hψ0 : ψ 0 =ᶠ[𝓝 w] id :=
+    ϕ.comp_zero_comp_symm_eventuallyEq_id_of_target_mem_nhds (q := q.toPartialEquiv)
+      (q.open_target.mem_nhds hw)
   -- The variational equation at the initial time, for the family `ψ` near `w`.
   have hF0 : HasDerivAt F (fderiv ℝ W w) 0 := by
     have h1 : ContinuousAt (fun p : ℝ × E ↦ ϕ p.1 (q.symm p.2)) (0, w) :=
@@ -100,9 +102,8 @@ theorem _root_.Flow.hasDerivAt_fderiv_comp_comp_symm_of_mem_maximalAtlas {ϕ : F
         (IsManifold.maximalAtlas_subset_of_le (by norm_num) hq) (hϕ _ p.1) hp
   -- For small `τ`, the map `ψ τ` is differentiable at `w`, since `F τ` is close to `F 0 = id`.
   have hsmall : ∀ᶠ τ in 𝓝 (0 : ℝ), DifferentiableAt ℝ (ψ τ) w := by
-    have hinv : (F 0).IsInvertible := by
-      simp only [F, hψ0.fderiv_eq, fderiv_id]
-      exact ⟨ContinuousLinearEquiv.refl ℝ E, rfl⟩
+    have hF00 : F 0 = ContinuousLinearMap.id ℝ E := ϕ.fderiv_comp_zero_comp_symm hw
+    have hinv : (F 0).IsInvertible := hF00 ▸ ContinuousLinearMap.isInvertible_id
     exact (hF0.continuousAt.eventually hinv.eventually_nhds).mono
       fun _ h ↦ differentiableAt_of_isInvertible_fderiv h
   -- Near `z`, the group law of the flow gives `ψ u = ψ (u - s) ∘ ψ s`.
