@@ -292,8 +292,7 @@ def orientationSheafRestrictIsoPushforward (V : Opens (TopCat.of M)) (hV : I.int
       (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
           (TopCat.ofHom (ContinuousMap.inclusion hV) :
             TopCat.of (I.interior M) ⟶ TopCat.of V)).obj
-        ((⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩ :
-          Opens (TopCat.of M)).sheafRestrict.obj (orientationSheaf k M I)) :=
+        ((I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.obj (orientationSheaf k M I)) :=
   haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
   V.sheafRestrict.mapIso (eqToIso (orientationSheaf_def k M I)) ≪≫
     (I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardIsoPushforwardInclusion
@@ -302,8 +301,8 @@ def orientationSheafRestrictIsoPushforward (V : Opens (TopCat.of M)) (hV : I.int
       (((I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardIso (X := TopCat.of M)
         ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
           (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E))).symm ≪≫
-        (⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩ :
-          Opens (TopCat.of M)).sheafRestrict.mapIso (eqToIso (orientationSheaf_def k M I)).symm)
+        (I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso
+          (eqToIso (orientationSheaf_def k M I)).symm)
 
 /-- The isomorphism `orientationSheafRestrictIsoPushforward` unfolds the orientation sheaf as a
 pushforward from `M°`, restricts the pushforward to `V`, and identifies the sheaf it pushes forward
@@ -318,8 +317,7 @@ theorem orientationSheafRestrictIsoPushforward_def (V : Opens (TopCat.of M))
         (TopCat.Sheaf.pushforward _ _).mapIso
           (((I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardIso
             (X := TopCat.of M) _).symm ≪≫
-            (⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩ :
-              Opens (TopCat.of M)).sheafRestrict.mapIso
+            (I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso
                 (eqToIso (orientationSheaf_def k M I)).symm) :=
   (rfl)
 
@@ -1165,13 +1163,11 @@ def orientationSheafInteriorRestrictIsoOf
         (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))
         Subtype.val_injective).obj F ≅
         TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E) :
-    (⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩ :
-      Opens (TopCat.of M)).sheafRestrict.obj
+    (I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.obj
         ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).inverse.obj F) ≅
-      (⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩ :
-        Opens (TopCat.of M)).sheafRestrict.obj (orientationSheaf k M I) :=
+      (I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.obj (orientationSheaf k M I) :=
   haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
-  let U : Opens (TopCat.of M) := ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩
+  let U : Opens (TopCat.of M) := I.interiorOpens M
   (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso U).app F ≪≫
     (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.mapIso φ ≪≫
     ((I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardIso (X := TopCat.of M)
@@ -1191,7 +1187,7 @@ theorem orientationSheafInteriorRestrictIsoOf_def
         TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E) :
     orientationSheafInteriorRestrictIsoOf k M I F φ =
       haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
-      let U : Opens (TopCat.of M) := ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩
+      let U : Opens (TopCat.of M) := I.interiorOpens M
       (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso U).app F ≪≫
         (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.mapIso
           φ ≪≫
@@ -1216,7 +1212,7 @@ theorem orientationSheafInteriorRestrictIsoOf_hom_app_kRestrict
     (L : Compacts (I.interior M))
     (hL : (L : Set (I.interior M)) ⊆ V) :
     haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
-    let U : Opens (TopCat.of M) := ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩
+    let U : Opens (TopCat.of M) := I.interiorOpens M
     (orientationSheafInteriorRestrictIsoOf k M I F φ).hom.hom.app (Opposite.op V) ≫
         (U.sheafRestrict.map (eqToHom (orientationSheaf_def k M I))).hom.app (Opposite.op V) ≫
         ((I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardIso (X := TopCat.of M)
@@ -1313,17 +1309,12 @@ orientation sheaf is the sheaf of the K-sheaf `K ↦ Hₙ(M, M ∖ K; k)` of com
 (`orientationRelBoundaryKSheafPullbackIso`) identifies it with the orientation K-sheaf
 `K ↦ Hₙ(M°, M° ∖ K; k)` of `M°`, whose sheaf is the restriction of the orientation sheaf. -/
 def orientationRelBoundarySheafRestrictIso :
-    (⟨(f.halfSpaceModelWithCorners hf).interior M,
-        (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
-        Opens (TopCat.of M)).sheafRestrict.obj (orientationRelBoundarySheaf k M hf) ≅
-      (⟨(f.halfSpaceModelWithCorners hf).interior M,
-          (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
-        Opens (TopCat.of M)).sheafRestrict.obj
+    ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)).sheafRestrict.obj
+        (orientationRelBoundarySheaf k M hf) ≅
+      ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)).sheafRestrict.obj
         (orientationSheaf k M (f.halfSpaceModelWithCorners hf)) :=
   haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
-  (⟨(f.halfSpaceModelWithCorners hf).interior M,
-      (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
-      Opens (TopCat.of M)).sheafRestrict.mapIso
+  ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso
       (eqToIso (orientationRelBoundarySheaf_def k M hf)) ≪≫
     orientationSheafInteriorRestrictIsoOf k M (f.halfSpaceModelWithCorners hf)
       (orientationRelBoundaryKSheaf k M hf) (orientationRelBoundaryKSheafPullbackIso k M hf)
@@ -1335,9 +1326,7 @@ sheaf is the relative orientation sheaf, and for the excision isomorphism
 theorem orientationRelBoundarySheafRestrictIso_def :
     orientationRelBoundarySheafRestrictIso k M hf =
       haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
-      (⟨(f.halfSpaceModelWithCorners hf).interior M,
-          (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
-          Opens (TopCat.of M)).sheafRestrict.mapIso
+      ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso
           (eqToIso (orientationRelBoundarySheaf_def k M hf)) ≪≫
         orientationSheafInteriorRestrictIsoOf k M (f.halfSpaceModelWithCorners hf)
           (orientationRelBoundaryKSheaf k M hf) (orientationRelBoundaryKSheafPullbackIso k M hf) :=
@@ -1355,8 +1344,7 @@ theorem orientationRelBoundarySheafRestrictIso_hom_app_kRestrict
     (L : Compacts ((f.halfSpaceModelWithCorners hf).interior M))
     (hL : (L : Set ((f.halfSpaceModelWithCorners hf).interior M)) ⊆ V) :
     haveI := ChartedSpace.locallyCompactSpace E ((f.halfSpaceModelWithCorners hf).interior M)
-    let U : Opens (TopCat.of M) := ⟨(f.halfSpaceModelWithCorners hf).interior M,
-      (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩
+    let U : Opens (TopCat.of M) := (f.halfSpaceModelWithCorners hf).interiorOpens M
     (orientationRelBoundarySheafRestrictIso k M hf).hom.hom.app (Opposite.op V) ≫
         eqToHom (congrArg
           (fun F ↦ F.presheaf.obj (Opposite.op (U.isOpenEmbedding_ofHom_val.functor.obj V)))
@@ -1397,8 +1385,7 @@ relative orientation sheaf vanish at the boundary points, so this is
 def orientationRelBoundarySheafIso :
     orientationRelBoundarySheaf k M hf ≅
       extendByZeroOrientationSheaf k M (f.halfSpaceModelWithCorners hf)
-        ⟨(f.halfSpaceModelWithCorners hf).interior M,
-          (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :=
+        ((f.halfSpaceModelWithCorners hf).interiorOpens M) :=
   Opens.isoExtendByZeroObj _
       (fun _ hx ↦ isZero_stalk_orientationRelBoundarySheaf k hf
         (by rw [← ModelWithCorners.compl_interior]; exact hx))
@@ -1422,9 +1409,7 @@ theorem orientationRelBoundarySheafIso_def :
 `extendByZeroOrientationSheafToOrientationSheaf : j_! j^* 𝔬_M ⟶ 𝔬_M`, restricts on the interior
 to `orientationRelBoundarySheafRestrictIso`. -/
 theorem sheafRestrict_map_orientationRelBoundarySheafIso_hom_comp_counit :
-    (⟨(f.halfSpaceModelWithCorners hf).interior M,
-        (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
-        Opens (TopCat.of M)).sheafRestrict.map
+    ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)).sheafRestrict.map
         ((orientationRelBoundarySheafIso k M hf).hom ≫
           extendByZeroOrientationSheafToOrientationSheaf k M _ _) =
       (orientationRelBoundarySheafRestrictIso k M hf).hom := by
@@ -1440,9 +1425,8 @@ inverse of `orientationRelBoundarySheafIso`, the counit
 theorem orientationRelBoundarySheafIso_inv_comp_eq_counit
     (φ : orientationRelBoundarySheaf k M hf ⟶
       orientationSheaf k M (f.halfSpaceModelWithCorners hf))
-    (h : (⟨(f.halfSpaceModelWithCorners hf).interior M,
-        (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
-        Opens (TopCat.of M)).sheafRestrict.map φ =
+    (h : ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)).sheafRestrict.map
+        φ =
       (orientationRelBoundarySheafRestrictIso k M hf).hom) :
     (orientationRelBoundarySheafIso k M hf).inv ≫ φ =
       extendByZeroOrientationSheafToOrientationSheaf k M _ _ := by
@@ -1472,10 +1456,9 @@ theorem isIso_stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf {x 
     (hx : x ∈ (f.halfSpaceModelWithCorners hf).interior M) :
     IsIso ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
       (orientationRelBoundarySheafToOrientationSheaf k M hf).hom) := by
-  have : IsIso ((⟨(f.halfSpaceModelWithCorners hf).interior M,
-      (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
-      Opens (TopCat.of M)).sheafRestrict.map
-        (orientationRelBoundarySheafToOrientationSheaf k M hf)) := by
+  have : IsIso (((f.halfSpaceModelWithCorners hf).interiorOpens M :
+        Opens (TopCat.of M)).sheafRestrict.map
+          (orientationRelBoundarySheafToOrientationSheaf k M hf)) := by
     rw [orientationRelBoundarySheafToOrientationSheaf_def,
       sheafRestrict_map_orientationRelBoundarySheafIso_hom_comp_counit]
     infer_instance

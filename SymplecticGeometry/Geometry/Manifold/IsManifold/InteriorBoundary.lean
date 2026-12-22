@@ -148,21 +148,18 @@ variable (I M) in
 /-- The interior of `M`, as an open subset, for a model on a finite-dimensional space. No
 smoothness is needed: Tau Ceti shows that the interior is open
 (`ModelWithCorners.isOpen_interior_of_finiteDimensional`). As an open subset of `M`, it has no
-boundary (`ModelWithCorners.BoundarylessManifold.interior`). Its body is exposed so that, as a
-type, it is `I.interior M`. -/
-@[expose] def interiorOpens : Opens M :=
+boundary (`ModelWithCorners.BoundarylessManifold.interior`). It is reducible, so that instance
+search, `rw` and `simp` see it as the open with carrier `I.interior M`, and as a type it is
+`I.interior M`: it is the open that the restriction lemmas for an open given as a set, such as
+`IsOpen.sheafRestrictPushforwardIso` for `I.isOpen_interior_of_finiteDimensional M`, restrict
+to. -/
+abbrev interiorOpens : Opens M :=
   ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩
-
-variable (I M) in
-theorem interiorOpens_def :
-    I.interiorOpens M = ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩ :=
-  (rfl)
 
 @[simp]
 theorem coe_interiorOpens : (I.interiorOpens M : Set M) = I.interior M :=
   (rfl)
 
-@[simp]
 theorem mem_interiorOpens {x : M} : x ∈ I.interiorOpens M ↔ I.IsInteriorPoint x :=
   (Iff.rfl)
 

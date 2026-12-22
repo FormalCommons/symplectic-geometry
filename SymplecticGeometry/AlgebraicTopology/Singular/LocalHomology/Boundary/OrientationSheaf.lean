@@ -253,8 +253,8 @@ restriction to the interior `I.interior M` of the inverse of
 `orientationSheafRelativeConeIso` is `relativeConeHomologyZeroSheafRestrictIso`. -/
 theorem sheafRestrict_map_orientationSheafRelativeConeIso_inv (hE : Module.finrank ℝ E = n + 1)
     (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) :
-    (⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩ :
-      Opens (TopCat.of M)).sheafRestrict.map (orientationSheafRelativeConeIso k hE hI).inv =
+    (I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.map
+        (orientationSheafRelativeConeIso k hE hI).inv =
       (relativeConeHomologyZeroSheafRestrictIso k hE
         ((isTameBoundarySubset_boundary (n := n) M).subset_boundary_of_interiorOpens_eq hI)
         (isTameBoundarySubset_boundary (n := n) M)).hom := by
