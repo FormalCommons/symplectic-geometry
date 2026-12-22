@@ -497,6 +497,15 @@ theorem contMDiff_real {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i
     ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ e := by
   simpa only [coe_toIso] using e.toIso.contMDiff_real
 
+/-- An arrow of marked curves modelled on `ℂ` is a local diffeomorphism at each point of the
+normalization, the components being read as real surfaces. -/
+theorem isLocalDiffeomorph_real {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
+    [∀ i, ChartedSpace ℂ (X i)] {X' : ι' → Type*} [∀ i, TopologicalSpace (X' i)]
+    [∀ i, ChartedSpace ℂ (X' i)] {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'}
+    {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)} (e : AuxiliaryIso 𝓘(ℂ) ∞ m m') :
+    IsLocalDiffeomorph 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ e := by
+  simpa only [coe_toIso] using e.toIso.isLocalDiffeomorph_real
+
 /-- An arrow of marked curves modelled on `ℂ` is real differentiable at every point of the
 normalization, the components being read as real surfaces. -/
 theorem mdifferentiableAt_real {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
