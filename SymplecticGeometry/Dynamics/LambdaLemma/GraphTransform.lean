@@ -43,7 +43,9 @@ strengthens it in both directions.
   stable coordinate by at most `k`, and that of the unstable coordinate by at least `m` when
   `m + ε ≤ ‖B⁻¹‖⁻¹`.
 * `SymplecticGeometry.mul_norm_snd_le_and_norm_fst_le`: the cone step for vectors, from the two
-  Lipschitz estimates of the box written for a single vector and its image.
+  Lipschitz estimates of the box written for a single vector and its image. Its two halves are
+  `ContinuousLinearEquiv.mul_norm_le_norm_of_norm_sub_apply_le`, the lower bound on the unstable
+  part, and `SymplecticGeometry.norm_fst_le_of_mul_norm_snd_le`, the cone condition.
 * `SymplecticGeometry.BoxEstimates.mul_norm_snd_sub_le_and_norm_fst_sub_le`: the cone step. When
   `k S + ε ≤ m S`, `F` keeps the unstable cone `‖Δx‖ ≤ S ‖Δy‖` of differences of points of the
   box, and multiplies the unstable part of such a difference by at least `m`.
@@ -174,6 +176,36 @@ theorem mul_norm_snd_le_norm_snd_apply [CompleteSpace Eᵤ]
     (fun _ _ ↦ hx.1)).1 x.2 hx.2 0 (mem_closedBall_self hr)
   simpa [hF₂₀ x.1 hx.1] using this
 
+/-- An invertible linear map `B` multiplies norms by at least `‖B⁻¹‖⁻¹`, so a vector `w` within
+`δ ‖y‖` of `B y` has norm at least `m ‖y‖` when `m + δ ≤ ‖B⁻¹‖⁻¹`. -/
+theorem _root_.ContinuousLinearEquiv.mul_norm_le_norm_of_norm_sub_apply_le {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] (B : E ≃L[ℝ] E) {m δ : ℝ≥0}
+    (hmδ : m + δ ≤ ‖(B.symm : E →L[ℝ] E)‖₊⁻¹) {y w : E} (h : ‖w - B y‖ ≤ δ * ‖y‖) :
+    m * ‖y‖ ≤ ‖w‖ := by
+  set c : ℝ := (‖(B.symm : E →L[ℝ] E)‖₊ : ℝ)⁻¹
+  have hmδ' : (m : ℝ) + δ ≤ c := by exact_mod_cast hmδ
+  -- `B` multiplies norms by at least `‖B⁻¹‖⁻¹`.
+  have hB : c * ‖y‖ ≤ ‖B y‖ := by
+    simpa [c, dist_eq_norm] using B.antilipschitzWith.mul_le_dist y 0
+  have hsub := (norm_sub_norm_le (B y) w).trans_eq (norm_sub_rev _ _)
+  calc (m : ℝ) * ‖y‖ ≤ (c - δ) * ‖y‖ := by gcongr; linarith
+    _ ≤ ‖w‖ := by linarith
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- **The cone condition for vectors.** Let `k S + ε ≤ m S`, and let `v`, `w` be vectors of
+`Eₛ × Eᵤ` with `‖w.1‖ ≤ k ‖v.1‖ + ε ‖v.2‖` and `m ‖v.2‖ ≤ ‖w.2‖`. If `v` lies in the unstable cone
+`‖v.1‖ ≤ S ‖v.2‖`, then so does `w`. -/
+theorem norm_fst_le_of_mul_norm_snd_le {m S : ℝ≥0} (hS : k * S + ε ≤ m * S)
+    {v w : Eₛ × Eᵤ} (h₁ : ‖w.1‖ ≤ k * ‖v.1‖ + ε * ‖v.2‖) (h₂ : m * ‖v.2‖ ≤ ‖w.2‖)
+    (hv : ‖v.1‖ ≤ S * ‖v.2‖) : ‖w.1‖ ≤ S * ‖w.2‖ := by
+  have hS' : (k : ℝ) * S + ε ≤ m * S := by exact_mod_cast hS
+  calc ‖w.1‖ ≤ k * ‖v.1‖ + ε * ‖v.2‖ := h₁
+    _ ≤ k * (S * ‖v.2‖) + ε * ‖v.2‖ := by gcongr
+    _ = (k * S + ε) * ‖v.2‖ := by ring
+    _ ≤ (m * S) * ‖v.2‖ := by gcongr
+    _ = S * (m * ‖v.2‖) := by ring
+    _ ≤ S * ‖w.2‖ := by gcongr
+
 /-- **The cone step for vectors.** Let `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S`, and let `v`,
 `w` be vectors of `Eₛ × Eᵤ` with `‖w.1‖ ≤ k ‖v.1‖ + ε ‖v.2‖` and
 `‖w.2 - B v.2‖ ≤ ε (‖v.1‖ + ‖v.2‖)`. If `v` lies in the unstable cone `‖v.1‖ ≤ S ‖v.2‖`, then
@@ -183,25 +215,11 @@ theorem mul_norm_snd_le_and_norm_fst_le {m S : ℝ≥0}
     {v w : Eₛ × Eᵤ} (h₁ : ‖w.1‖ ≤ k * ‖v.1‖ + ε * ‖v.2‖)
     (h₂ : ‖w.2 - B v.2‖ ≤ ε * (‖v.1‖ + ‖v.2‖)) (hv : ‖v.1‖ ≤ S * ‖v.2‖) :
     m * ‖v.2‖ ≤ ‖w.2‖ ∧ ‖w.1‖ ≤ S * ‖w.2‖ := by
-  set c : ℝ := (‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊ : ℝ)⁻¹
-  have hmS' : (m : ℝ) + ε * (1 + S) ≤ c := by exact_mod_cast hmS
-  have hS' : (k : ℝ) * S + ε ≤ m * S := by exact_mod_cast hS
-  -- `B` multiplies norms by at least `‖B⁻¹‖⁻¹`.
-  have hB : c * ‖v.2‖ ≤ ‖B v.2‖ := by
-    simpa [c, dist_eq_norm] using B.antilipschitzWith.mul_le_dist v.2 0
-  have hsub := (norm_sub_norm_le (B v.2) w.2).trans_eq (norm_sub_rev _ _)
-  have hy : (m : ℝ) * ‖v.2‖ ≤ ‖w.2‖ :=
-    calc (m : ℝ) * ‖v.2‖ ≤ (c - ε * (1 + S)) * ‖v.2‖ := by gcongr; linarith
-      _ = c * ‖v.2‖ - ε * (S * ‖v.2‖ + ‖v.2‖) := by ring
-      _ ≤ ‖B v.2‖ - ε * (‖v.1‖ + ‖v.2‖) := by gcongr
-      _ ≤ ‖w.2‖ := by linarith
-  refine ⟨hy, ?_⟩
-  calc ‖w.1‖ ≤ k * ‖v.1‖ + ε * ‖v.2‖ := h₁
-    _ ≤ k * (S * ‖v.2‖) + ε * ‖v.2‖ := by gcongr
-    _ = (k * S + ε) * ‖v.2‖ := by ring
-    _ ≤ (m * S) * ‖v.2‖ := by gcongr
-    _ = S * (m * ‖v.2‖) := by ring
-    _ ≤ S * ‖w.2‖ := by gcongr
+  have hy : (m : ℝ) * ‖v.2‖ ≤ ‖w.2‖ := by
+    refine B.mul_norm_le_norm_of_norm_sub_apply_le hmS (h₂.trans ?_)
+    push_cast
+    nlinarith [ε.coe_nonneg, norm_nonneg v.2]
+  exact ⟨hy, norm_fst_le_of_mul_norm_snd_le hS h₁ hy hv⟩
 
 /-- **The cone step.** Let `F` satisfy the box estimates with `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and
 `k S + ε ≤ m S`. If two points `p`, `q` of the box differ by a vector of the unstable cone

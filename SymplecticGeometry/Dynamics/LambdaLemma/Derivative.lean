@@ -13,6 +13,7 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
+import TauCeti.Analysis.Calculus.FDeriv.Submodule
 
 /-!
 # The box estimates for derivatives
@@ -56,11 +57,8 @@ cone step `TauCeti.hadamardPerron_cone_step` (`TauCeti/Dynamics/HadamardPerron/C
 the error of both components by the same multiple of `‖v.1‖ + ‖v.2‖` and asks for another
 smallness condition, so it does not give the conditions of `SymplecticGeometry.FlowBoxEstimates`.
 
-The proof of `SymplecticGeometry.BoxEstimates.snd_apply_mk_zero_of_hasFDerivAt` adapts that of
-Tau Ceti's `DifferentiableAt.fderiv_apply_eq_zero_of_eventually_eq_zero`
-(`TauCeti/Analysis/Analytic/AffineHyperplane.lean`): there the function vanishes on an affine
-hyperplane `ℓ = b` with `ℓ` scalar-valued, here the unstable component of `F` vanishes on the
-stable axis, which is a hyperplane only when `Eᵤ` has dimension one.
+The proof of `SymplecticGeometry.BoxEstimates.snd_apply_mk_zero_of_hasFDerivAt` applies Tau Ceti's
+`HasFDerivAt.apply_eq_zero_of_eventually_eq_zero` to the kernel of `Prod.snd`.
 
 ## References
 
@@ -157,19 +155,17 @@ the stable axis of the box (`SymplecticGeometry.BoxEstimates.snd_apply_zero_righ
 theorem BoxEstimates.snd_apply_mk_zero_of_hasFDerivAt (hF : BoxEstimates F r k ε B)
     (hp : p ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) (hp₂ : p.2 = 0) (hD : HasFDerivAt F D p)
     (x : Eₛ) : (D (x, 0)).2 = 0 := by
-  have hd : HasDerivAt (fun t : ℝ ↦ (F (p + t • (x, 0))).2) (D (x, 0)).2 0 :=
-    (ContinuousLinearMap.snd ℝ Eₛ Eᵤ).hasFDerivAt.comp_hasDerivAt _ (hD.hasLineDerivAt (x, 0))
-  -- Near `t = 0`, the point `p + t (x, 0)` lies on the stable axis in the box, where the unstable
-  -- component of `F` vanishes.
-  have hev : {t : ℝ | p.1 + t • x ∈ closedBall (0 : Eₛ) r} ∈ 𝓝 0 :=
-    (Continuous.tendsto' (by fun_prop) 0 p.1 (by simp)).eventually
-      (closedBall_mem_nhds_of_mem hp.1)
-  have h0 : HasDerivAt (fun t : ℝ ↦ (F (p + t • (x, 0))).2) 0 0 := by
-    refine (hasDerivAt_const (0 : ℝ) (0 : Eᵤ)).congr_of_eventuallyEq ?_
-    filter_upwards [hev] with t ht
-    have hpt : p + t • (x, 0) = (p.1 + t • x, 0) := by ext <;> simp [hp₂]
-    rw [hpt, hF.snd_apply_zero_right _ ht]
-  exact hd.unique h0
+  -- The unstable component of `F` vanishes on the stable axis near `p`, which is the kernel of
+  -- `Prod.snd` through `p`.
+  have := ((ContinuousLinearMap.snd ℝ Eₛ Eᵤ).hasFDerivAt.comp p hD)
+    |>.apply_eq_zero_of_eventually_eq_zero (S := LinearMap.ker (LinearMap.snd ℝ Eₛ Eᵤ))
+      (by simpa using hp₂) ?_ (v := (x, 0)) (by simp)
+  · simpa using this
+  · have : ∀ᶠ y in 𝓝 p, y.1 ∈ closedBall (0 : Eₛ) r :=
+      continuous_fst.continuousAt.eventually (closedBall_mem_nhds_of_mem hp.1)
+    filter_upwards [nhdsWithin_le_nhds this, self_mem_nhdsWithin] with ⟨y1, y2⟩ hy hyS
+    obtain rfl : y2 = 0 := by simpa using hyS
+    exact hF.snd_apply_zero_right y1 hy
 
 /-- At a point `p` of the open box on the stable axis, `p.2 = 0`, where `F` has derivative `D`, if
 `m + ε ≤ ‖B⁻¹‖⁻¹`, then `D` multiplies the norm of the unstable part of **every** vector by at least
@@ -183,16 +179,8 @@ theorem BoxEstimates.mul_norm_snd_le_norm_snd_apply_of_hasFDerivAt (hF : BoxEsti
     conv_lhs => rw [show v = (v.1, 0) + (0, v.2) by simp]
     rw [map_add, Prod.snd_add, hF.snd_apply_mk_zero_of_hasFDerivAt hp hp₂ hD, zero_add]
   have h := (hF.norm_fst_apply_le_and_norm_snd_apply_sub_le_of_hasFDerivAt hp hD (0, v.2)).2
-  simp only [norm_zero, zero_add] at h
-  set c : ℝ := (‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊ : ℝ)⁻¹
-  have hmε' : (m : ℝ) + ε ≤ c := by exact_mod_cast hmε
-  -- `B` multiplies norms by at least `‖B⁻¹‖⁻¹`.
-  have hB : c * ‖v.2‖ ≤ ‖B v.2‖ := by
-    simpa [c, dist_eq_norm] using B.antilipschitzWith.mul_le_dist v.2 0
-  have hsub := (norm_sub_norm_le (B v.2) (D (0, v.2)).2).trans_eq (norm_sub_rev _ _)
   rw [hv]
-  calc (m : ℝ) * ‖v.2‖ ≤ (c - ε) * ‖v.2‖ := by gcongr; linarith
-    _ ≤ ‖(D (0, v.2)).2‖ := by linarith
+  exact B.mul_norm_le_norm_of_norm_sub_apply_le hmε (by simpa using h)
 
 /-- **The cone step for derivatives on the stable axis.** Let `F` satisfy the box estimates, let
 `D` be its derivative at a point `p` of the open box with `p.2 = 0`, and let `m + ε ≤ ‖B⁻¹‖⁻¹` and
@@ -207,17 +195,10 @@ theorem BoxEstimates.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt_of_snd_eq_ze
     (hF : BoxEstimates F r k ε B) (hp : p ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) (hp₂ : p.2 = 0)
     (hD : HasFDerivAt F D p) {m R : ℝ≥0} (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹)
     (hR : k * R + ε ≤ m * R) {v : Eₛ × Eᵤ} (hv : ‖v.1‖ ≤ R * ‖v.2‖) :
-    m * ‖v.2‖ ≤ ‖(D v).2‖ ∧ ‖(D v).1‖ ≤ R * ‖(D v).2‖ := by
+    m * ‖v.2‖ ≤ ‖(D v).2‖ ∧ ‖(D v).1‖ ≤ R * ‖(D v).2‖ :=
   have hy := hF.mul_norm_snd_le_norm_snd_apply_of_hasFDerivAt hp hp₂ hD hmε v
-  refine ⟨hy, ?_⟩
-  have hR' : (k : ℝ) * R + ε ≤ m * R := by exact_mod_cast hR
-  calc ‖(D v).1‖ ≤ k * ‖v.1‖ + ε * ‖v.2‖ :=
-        (hF.norm_fst_apply_le_and_norm_snd_apply_sub_le_of_hasFDerivAt hp hD v).1
-    _ ≤ k * (R * ‖v.2‖) + ε * ‖v.2‖ := by gcongr
-    _ = (k * R + ε) * ‖v.2‖ := by ring
-    _ ≤ (m * R) * ‖v.2‖ := by gcongr
-    _ = R * (m * ‖v.2‖) := by ring
-    _ ≤ R * ‖(D v).2‖ := by gcongr
+  ⟨hy, norm_fst_le_of_mul_norm_snd_le hR
+    (hF.norm_fst_apply_le_and_norm_snd_apply_sub_le_of_hasFDerivAt hp hD v).1 hy hv⟩
 
 /-- **On the stable axis, the derivative keeps graphs of every slope `R` with `k R + ε ≤ m R`.**
 Let `Eᵤ` be finite-dimensional, let `F` satisfy the box estimates with `0 < m`,
