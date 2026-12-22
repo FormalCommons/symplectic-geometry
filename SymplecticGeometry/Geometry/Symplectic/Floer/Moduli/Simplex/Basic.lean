@@ -263,6 +263,11 @@ theorem contMDiff_vertexH (σ : JHSimplex ω n) (i : Fin (n + 1)) (t : ℝ) :
     ContMDiff I 𝓘(ℝ) (⊤ : ℕ∞) (σ.vertexH i t) :=
   (σ.contMDiff_uncurry_vertexH i).curry_right
 
+/-- The Hamiltonian of a family at a vertex is `C^k` on `M` at each time, for every `k ≤ ∞`. -/
+theorem contMDiff_vertexH_of_leInfty {k : WithTop ℕ∞} [ENat.LEInfty k] (σ : JHSimplex ω n)
+    (i : Fin (n + 1)) (t : ℝ) : ContMDiff I 𝓘(ℝ) k (σ.vertexH i t) :=
+  (σ.contMDiff_vertexH i t).of_le ENat.LEInfty.out
+
 /-- The Hamiltonian vector fields `X_{H_t}` of a family at a vertex, with the sign convention of
 `JHSimplex`, are smooth jointly in the time and the point of `M`. -/
 theorem contMDiff_hamiltonianVectorField_neg_vertexH (σ : JHSimplex ω n) (i : Fin (n + 1)) :

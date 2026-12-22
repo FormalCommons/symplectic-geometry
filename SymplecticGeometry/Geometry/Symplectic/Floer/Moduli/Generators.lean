@@ -33,7 +33,7 @@ a capped orbit `p` of the Hamiltonian at the vertex `0` and a capped orbit `q` o
   those of `Floer.DiscCappedOrbit.grading`, the first Chern number `chern` and its agreement `hc`
   with that of `ω` stay parameters. The smoothness in time and in `M` of the Hamiltonians at the
   vertex, and of their vector fields, that both ask for comes from the fields of `Floer.JHSimplex`
-  (`Floer.JHSimplex.contMDiff_vertexH`,
+  (`Floer.JHSimplex.contMDiff_vertexH_of_leInfty`,
   `Floer.JHSimplex.contMDiff_hamiltonianVectorField_neg_vertexH`). The spherical classes act on
   the generators over each vertex, freely, and raise the grading by `2 c₁(h)` and the action by
   the area of `h` (`Floer.gr_orbitGenerators_vadd`, `Floer.a_orbitGenerators_vadd`): a shift by
@@ -109,7 +109,7 @@ with their grading and action as the generators over the vertices of the simplic
   P z := DiscCappedOrbit ω ((jhObjEquiv ω 0 z).vertexH 0)
   gr {z} p := DiscCappedOrbit.grading
     ((jhObjEquiv ω 0 z).contMDiff_hamiltonianVectorField_neg_vertexH 0) hω
-    (fun t ↦ ((jhObjEquiv ω 0 z).contMDiff_vertexH 0 t).of_le ENat.LEInfty.out) chern hc p
+    ((jhObjEquiv ω 0 z).contMDiff_vertexH_of_leInfty 0) chern hc p
   a {z} p := DiscCappedOrbit.action
     ((jhObjEquiv ω 0 z).contMDiff_hamiltonianVectorField_neg_vertexH 0)
     (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
@@ -125,7 +125,7 @@ theorem gr_orbitGenerators {z : (SSet.toSemiSSet.obj (jh ω)).obj (op ⦋0⦌ₛ
     (p : (orbitGenerators hω harea hc).P z) :
     (orbitGenerators hω harea hc).gr p = DiscCappedOrbit.grading
       ((jhObjEquiv ω 0 z).contMDiff_hamiltonianVectorField_neg_vertexH 0) hω
-      (fun t ↦ ((jhObjEquiv ω 0 z).contMDiff_vertexH 0 t).of_le ENat.LEInfty.out) chern hc p :=
+      ((jhObjEquiv ω 0 z).contMDiff_vertexH_of_leInfty 0) chern hc p :=
   (rfl)
 
 theorem a_orbitGenerators {z : (SSet.toSemiSSet.obj (jh ω)).obj (op ⦋0⦌ₛ)}
@@ -272,7 +272,7 @@ theorem a_q_trajectoryTriple :
 theorem gr_p_trajectoryTriple :
     (orbitGenerators hω harea hc).gr (trajectoryTriple hω harea hc σ p q h).p =
       DiscCappedOrbit.grading (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0) hω
-        (fun t ↦ (σ.contMDiff_vertexH 0 t).of_le ENat.LEInfty.out) chern hc p :=
+        (σ.contMDiff_vertexH_of_leInfty 0) chern hc p :=
   gr_orbitGenerators_eq_of_heq (vertexH_jhObjEquiv_vertex σ 0) _ _
     (p_trajectoryTriple_heq σ p q h)
 
@@ -281,7 +281,7 @@ theorem gr_p_trajectoryTriple :
 theorem gr_q_trajectoryTriple :
     (orbitGenerators hω harea hc).gr (trajectoryTriple hω harea hc σ p q h).q =
       DiscCappedOrbit.grading (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n)) hω
-        (fun t ↦ (σ.contMDiff_vertexH (Fin.last n) t).of_le ENat.LEInfty.out) chern hc q :=
+        (σ.contMDiff_vertexH_of_leInfty (Fin.last n)) chern hc q :=
   gr_orbitGenerators_eq_of_heq (vertexH_jhObjEquiv_vertex σ (Fin.last n)) _ _
     (q_trajectoryTriple_heq σ p q h)
 
@@ -349,7 +349,7 @@ of the capped orbit of `σ.vertexH v` that `orbitGeneratorsEquiv` reads it as. -
 theorem grading_orbitGeneratorsEquiv (v : Fin (n + 1))
     (x : (orbitGenerators hω harea hc).P (vertex (trajectoryTriple hω harea hc σ p q h).σ v)) :
     DiscCappedOrbit.grading (σ.contMDiff_hamiltonianVectorField_neg_vertexH v) hω
-        (fun t ↦ (σ.contMDiff_vertexH v t).of_le ENat.LEInfty.out) chern hc
+        (σ.contMDiff_vertexH_of_leInfty v) chern hc
         (orbitGeneratorsEquiv hω harea hc σ p q h v x) =
       (orbitGenerators hω harea hc).gr x :=
   (gr_orbitGenerators_eq_of_heq (vertexH_jhObjEquiv_vertex σ v) _ _
