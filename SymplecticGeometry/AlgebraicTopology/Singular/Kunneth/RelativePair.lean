@@ -64,6 +64,9 @@ it descends along the two quotient maps (`Homotopy.descCokernel₂`).
 * `TopCat.singularHomologyCrossRelPair_naturality`: naturality in maps of pairs on both sides,
   which is Tau Ceti's `TopCat.homologyCross_comp_homologyMap_shufflePair_naturality` written with
   `TopCat.singularHomologyCrossRelPair_def`.
+* `TopCat.singularHomologyCrossRelPair_ofInclusion_naturality`: the same for maps of pairs of
+  nested subsets, each pair read as a subspace pair of the larger subset through
+  `TopPair.ofSubsetPreimageValIso`.
 * `TopCat.singularHomologyCrossRelPair_coefficient_naturality`: naturality in the two coefficient
   objects, from Tau Ceti's `TopCat.shufflePair_coefficient_naturality`.
 * `TopCat.singularHomologyCrossRelPair_comp_braiding`: graded commutativity, which is Tau Ceti's
@@ -366,6 +369,65 @@ theorem singularHomologyCrossRelPair_comp_braiding [BraidedCategory C]
   exact homologyCross_comp_homologyMap_shufflePair_comp_braiding X Y A B R S p q n h
 
 end CrossRelPair
+
+section CrossRelPairOfInclusion
+
+variable {X Y X' Y' : TopCat.{w}} {a b : Set X} {c d : Set Y} {a' b' : Set X'} {c' d' : Set Y'}
+  {hab : a ⊆ b} {hcd : c ⊆ d} {hab' : a' ⊆ b'} {hcd' : c' ⊆ d'} (R S : C) (p q n : ℕ)
+  (h : p + q = n)
+
+/-- **Naturality of the cross product of pairs of nested subsets.** Let
+`φ : (b, a) ⟶ (b', a')` and `ψ : (d, c) ⟶ (d', c')` be maps of pairs of nested subsets, and read
+each such pair as the pair of the larger subset and the preimage of the smaller one
+(`TopPair.ofSubsetPreimageValIso`). Applying `φ` and `ψ` before the cross product of pairs
+`TopCat.singularHomologyCrossRelPair` is applying the product of their maps of ambient spaces
+after it. -/
+@[reassoc]
+theorem singularHomologyCrossRelPair_ofInclusion_naturality
+    (φ : TopPair.ofInclusion hab ⟶ TopPair.ofInclusion hab')
+    (ψ : TopPair.ofInclusion hcd ⟶ TopPair.ofInclusion hcd')
+    [PreservesColimitsOfShape WalkingParallelPair
+      (tensorLeft (((TopPair.ofSubset (X := TopCat.of b) (Subtype.val ⁻¹' a)).singularChainComplex
+        R).homology p))]
+    [PreservesColimitsOfShape WalkingParallelPair
+      (tensorRight (((TopPair.ofSubset (X := TopCat.of d) (Subtype.val ⁻¹' c)).singularChainComplex
+        S).cycles q))]
+    [PreservesColimitsOfShape WalkingParallelPair
+      (tensorRight (((TopPair.ofSubset (X := TopCat.of d) (Subtype.val ⁻¹' c)).singularChainComplex
+        S).X ((ComplexShape.down ℕ).prev q)))]
+    [PreservesColimitsOfShape WalkingParallelPair
+      (tensorLeft (((TopPair.ofSubset (X := TopCat.of b')
+        (Subtype.val ⁻¹' a')).singularChainComplex R).homology p))]
+    [PreservesColimitsOfShape WalkingParallelPair
+      (tensorRight (((TopPair.ofSubset (X := TopCat.of d')
+        (Subtype.val ⁻¹' c')).singularChainComplex S).cycles q))]
+    [PreservesColimitsOfShape WalkingParallelPair
+      (tensorRight (((TopPair.ofSubset (X := TopCat.of d')
+        (Subtype.val ⁻¹' c')).singularChainComplex S).X ((ComplexShape.down ℕ).prev q)))] :
+    ((TopPair.singularHomologyMap φ R p ≫
+          TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso hab').inv R p) ⊗ₘ
+        (TopPair.singularHomologyMap ψ S q ≫
+          TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso hcd').inv S q)) ≫
+      singularHomologyCrossRelPair (TopCat.of b') (TopCat.of d') (Subtype.val ⁻¹' a')
+        (Subtype.val ⁻¹' c') R S p q n h =
+    (TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso hab).inv R p ⊗ₘ
+        TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso hcd).inv S q) ≫
+      singularHomologyCrossRelPair (TopCat.of b) (TopCat.of d) (Subtype.val ⁻¹' a)
+        (Subtype.val ⁻¹' c) R S p q n h ≫
+      TopPair.singularHomologyMap
+        (TopPair.ofSubsetMap (TopPair.Hom.fst φ ⊗ₘ TopPair.Hom.fst ψ)
+          (mapsTo_tensorHom_preimage_union _ _ (TopPair.mapsTo_fst_of_hom_ofInclusion φ)
+            (TopPair.mapsTo_fst_of_hom_ofInclusion ψ))) (R ⊗ S) n := by
+  rw [← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp,
+    ← TopPair.ofSubsetPreimageValIso_inv_comp_ofSubsetMap hab hab' φ
+      (TopPair.mapsTo_fst_of_hom_ofInclusion φ),
+    ← TopPair.ofSubsetPreimageValIso_inv_comp_ofSubsetMap hcd hcd' ψ
+      (TopPair.mapsTo_fst_of_hom_ofInclusion ψ),
+    TopPair.singularHomologyMap_comp, TopPair.singularHomologyMap_comp, ← tensorHom_comp_tensorHom,
+    Category.assoc]
+  exact congrArg (_ ≫ ·) (singularHomologyCrossRelPair_naturality _ _ _ _ R S p q n h _ _ _ _)
+
+end CrossRelPairOfInclusion
 
 section ShuffleSmall
 
