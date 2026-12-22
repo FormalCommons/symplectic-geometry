@@ -41,6 +41,9 @@ subdivision lies in no edge.
   most as many vertices as some face of the subdivided complex.
 * `Geometry.SimplicialComplex.IsSubdivision.card_le`: a face of a subdivision of a pure
   `k`-dimensional complex has at most `k + 1` vertices.
+* `Geometry.SimplicialComplex.iUnion_convexHull_of_subset_mem_nhdsWithin_space`: near a point of
+  the intrinsic interior of a face `t` of a locally finite complex, the space of the complex lies
+  in the union of the faces containing `t`.
 * `Geometry.SimplicialComplex.convexHull_mem_nhdsWithin_space_of_maximal`: near a point of the
   intrinsic interior of a maximal face of a locally finite complex, the space of the complex lies
   in that face.
@@ -141,13 +144,17 @@ section Real
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E}
   {s t : Finset E} {x : E} {k : ℕ}
 
-/-- If `s` is a maximal face of a locally finite complex `L` and `x` lies in the intrinsic
-interior of the convex hull of `s`, then every point of the space of `L` close enough to `x` lies
-in the convex hull of `s`. -/
-theorem convexHull_mem_nhdsWithin_space_of_maximal
+/-- **Near a point of an open face, a locally finite complex is covered by the faces through that
+face.** If `L` is locally finite, `t` is a face of `L` and `x` lies in the intrinsic interior of
+the convex hull of `t`, then every point of the space of `L` close enough to `x` lies in the
+convex hull of a face of `L` containing `t`.
+
+A face of `L` whose convex hull contains `x` contains `t`: this is
+`subset_of_mem_intrinsicInterior_of_mem_convexHull`. -/
+theorem iUnion_convexHull_of_subset_mem_nhdsWithin_space
     (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E))
-    (hs : Maximal (· ∈ L.faces) s) (hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (s : Set E))) :
-    convexHull ℝ (s : Set E) ∈ 𝓝[L.space] x := by
+    (ht : t ∈ L.faces) (hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (t : Set E))) :
+    (⋃ s ∈ L.faces, ⋃ (_ : t ⊆ s), convexHull ℝ (s : Set E)) ∈ 𝓝[L.space] x := by
   -- The faces of `L` that miss `x` have closed union `C`.
   set C := ⋃ f : {f : L.faces // x ∉ convexHull ℝ (f : Set E)}, convexHull ℝ (f : Set E)
   have hC : IsClosed C := (hL.comp_injective Subtype.val_injective).isClosed_iUnion
@@ -155,13 +162,23 @@ theorem convexHull_mem_nhdsWithin_space_of_maximal
   have hxC : x ∉ C := by
     simp only [C, mem_iUnion, not_exists]
     exact fun f => f.property
-  -- A point of the space of `L` outside `C` lies in a face of `L` through `x`, which is `s`.
+  -- A point of the space of `L` outside `C` lies in a face of `L` through `x`, which contains `t`.
   refine mem_nhdsWithin.2 ⟨Cᶜ, hC.isOpen_compl, hxC, fun y ⟨hyC, hyL⟩ => ?_⟩
   obtain ⟨f, hf, hyf⟩ := mem_iUnion₂.1 hyL
   by_cases hxf : x ∈ convexHull ℝ (f : Set E)
-  · have hsf := subset_of_mem_intrinsicInterior_of_mem_convexHull hs.prop hf hx hxf
-    rwa [(hs.2 hf hsf).antisymm hsf] at hyf
+  · exact mem_iUnion₂.2 ⟨f, hf, mem_iUnion.2
+      ⟨subset_of_mem_intrinsicInterior_of_mem_convexHull ht hf hx hxf, hyf⟩⟩
   · exact absurd (mem_iUnion.2 ⟨⟨⟨f, hf⟩, hxf⟩, hyf⟩) hyC
+
+/-- If `s` is a maximal face of a locally finite complex `L` and `x` lies in the intrinsic
+interior of the convex hull of `s`, then every point of the space of `L` close enough to `x` lies
+in the convex hull of `s`. -/
+theorem convexHull_mem_nhdsWithin_space_of_maximal
+    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E))
+    (hs : Maximal (· ∈ L.faces) s) (hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (s : Set E))) :
+    convexHull ℝ (s : Set E) ∈ 𝓝[L.space] x :=
+  mem_of_superset (iUnion_convexHull_of_subset_mem_nhdsWithin_space hL hs.prop hx) <|
+    iUnion₂_subset fun f hf => iUnion_subset fun hsf => by rw [(hs.2 hf hsf).antisymm hsf]
 
 /-- In a locally finite subdivision `L` of `K`, a maximal face `s` of `L` has at least as many
 vertices as any face `t` of `K` whose convex hull contains that of `s`. -/
