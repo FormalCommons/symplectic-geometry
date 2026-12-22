@@ -63,8 +63,8 @@ theorem exists_contDiff_cutoff_slice {n : ℕ∞} {f : Q → E → G} {U : Set (
   obtain ⟨χ, hχ, -, hχ1, hχc, hχS⟩ :=
     hK.exists_contDiff_cutoff_eventuallyEq_one hS fun x hx ↦ hKU (mk_mem_prod rfl hx)
   -- The tube lemma: the support lies in the slice of `U` over every parameter in `N`.
-  obtain ⟨N, V, hN, hV, hq₀N, hχV, hNV⟩ := generalized_tube_lemma isCompact_singleton hχc
-    hU (by rintro ⟨a, x⟩ ⟨rfl, hx⟩; exact hχS hx)
+  obtain ⟨N, V, hN, hV, hq₀N, hχV, hNV⟩ := generalized_tube_lemma isCompact_singleton
+    hχc.isCompact hU (by rintro ⟨a, x⟩ ⟨rfl, hx⟩; exact hχS hx)
   have hq₀N : q₀ ∈ N := hq₀N rfl
   have hχn : ContDiff ℝ n χ := hχ.of_le (by exact_mod_cast le_top)
   -- Off the support of `χ`, every cut-off slice vanishes near the point.
@@ -102,7 +102,7 @@ theorem exists_contDiff_cutoff_slice {n : ℕ∞} {f : Q → E → G} {U : Set (
   have hF : ContDiffOn ℝ k (fun r : Q × E ↦ χ r.2 • f r.1 r.2) (N ×ˢ V) :=
     ((hχn.comp contDiff_snd).contDiffOn.smul (hf.mono hNV)).of_le (by exact_mod_cast hk)
   have h₁ := Metric.tendstoUniformlyOn_iff.1 (hF.tendstoUniformlyOn_iteratedFDeriv_slice
-    (hN.prod hV) hχc (fun x hx ↦ mk_mem_prod hq₀N (hχV hx)) le_rfl (g := g)
+    (hN.prod hV) hχc.isCompact (fun x hx ↦ mk_mem_prod hq₀N (hχV hx)) le_rfl (g := g)
     (by filter_upwards [hN.mem_nhds hq₀N] with a ha x _ using congrFun (hgN ha) x))
   refine TendstoUniformly.tendstoLocallyUniformly (Metric.tendstoUniformly_iff.2 fun ε hε ↦ ?_)
   filter_upwards [hq (h₁ ε hε), hNl] with i hi hiN x
