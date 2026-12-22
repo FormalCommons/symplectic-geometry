@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Symplectic.Floer.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Surface
 import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Energy.Sphere
+import TauCeti.Analysis.Normed.Field.Inversion
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
@@ -408,12 +409,10 @@ theorem Tames.setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv_
   refine htame.setIntegral_floerEnergyDensity_zero_add_setIntegral_le_energy hw hhol hwv hwv'
     (Metric.isOpen_ball.preimage equivRealProdCLM.symm.continuous).measurableSet ?_
   -- The inversion sends the punctured disc `|y| < r⁻¹` into the exterior `|z| > r`.
-  refine Set.disjoint_left.2 fun z hz ⟨y, ⟨hy, hy₀⟩, hyz⟩ ↦ ?_
-  rw [Set.mem_preimage, mem_ball_zero_iff] at hz hy
-  have hpos : 0 < ‖equivRealProdCLM.symm y‖ := norm_pos_iff.2 (by simpa using hy₀)
-  have hr : 0 < r := inv_pos.1 (hpos.trans hy)
-  rw [← hyz, Complex.norm_equivRealProdCLM_symm_realChart_inv] at hz
-  exact lt_asymm hz ((lt_inv_comm₀ hpos hr).1 hy)
+  refine Set.disjoint_left.2 fun z hz ⟨y, ⟨hy, hy₀⟩, hyz⟩ ↦
+    mapsTo_inv_ball_diff_singleton_compl_closedBall (𝕜 := ℂ) r ⟨hy, by simpa using hy₀⟩ ?_
+  rw [Set.mem_preimage, ← hyz, Complex.equivRealProdCLM_symm_realChart] at hz
+  exact Metric.ball_subset_closedBall hz
 
 end Charts
 
