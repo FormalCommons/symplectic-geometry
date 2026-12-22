@@ -306,6 +306,43 @@ theorem apply_eq_one_iff_le_endVertex_add (ℓ : SimplexFlowLine n) (s : ℝ) (k
   rw [val_endVertex ℓ s]
   exact apply_eq_one_iff_le_card_add (ℓ.apply_mem_orderPolytope s) k
 
+/-- Each point of a flow line has a positive barycentric coordinate (`simplexCoordsToBary`) at the
+start vertex of the line. With `a = ℓ.startVertex`, this coordinate is the gap between the
+coordinates `n - a` and `n - a - 1` of the point, read as `1` and `0` where they fall outside; the
+first is positive and the second is `0` by `apply_pos_iff_le_startVertex_add`. -/
+theorem simplexCoordsToBary_startVertex_pos (ℓ : SimplexFlowLine n) (s : ℝ) :
+    0 < simplexCoordsToBary n (ℓ s) ℓ.startVertex := by
+  have hrev : (ℓ.startVertex.rev : ℕ) + ℓ.startVertex = n := by
+    rw [Fin.val_rev]
+    have := ℓ.startVertex.isLt
+    omega
+  have hmem := mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope s)
+  rw [simplexCoordsToBary_apply, tupleSpacings_apply, Fin.cons_succ]
+  generalize ℓ.startVertex.rev = i at hrev
+  have hlo : (Fin.cons 0 (Fin.snoc (ℓ s) 1) : Fin (n + 2) → ℝ) i.castSucc = 0 := by
+    induction i using Fin.cases with
+    | zero => rw [Fin.castSucc_zero, Fin.cons_zero]
+    | succ j =>
+      rw [← Fin.succ_castSucc, Fin.cons_succ, Fin.snoc_castSucc]
+      refine le_antisymm (not_lt.1 fun hj ↦ ?_) (hmem.1 j).1
+      have := (ℓ.apply_pos_iff_le_startVertex_add s j).1 hj
+      rw [Fin.val_succ] at hrev
+      omega
+  rw [hlo, sub_zero]
+  induction i using Fin.lastCases with
+  | last => simp
+  | cast k =>
+    rw [Fin.snoc_castSucc]
+    exact (ℓ.apply_pos_iff_le_startVertex_add s k).2 (by rw [Fin.val_castSucc] at hrev; omega)
+
+/-- A flow line one of whose points has barycentric coordinate `0` at each vertex outside a set
+`S`, so that the point lies in the face spanned by `S`, starts at a vertex of `S`. -/
+theorem startVertex_mem_of_simplexCoordsToBary_eq_zero (ℓ : SimplexFlowLine n)
+    {S : Set (Fin (n + 1))} (s : ℝ) (h : ∀ v ∉ S, simplexCoordsToBary n (ℓ s) v = 0) :
+    ℓ.startVertex ∈ S := by
+  by_contra hv
+  exact (ℓ.simplexCoordsToBary_startVertex_pos s).ne' (h _ hv)
+
 /-- As the time goes to `-∞`, a flow line tends to the vertex `simplexVertex n ℓ.startVertex`. -/
 theorem tendsto_atBot (ℓ : SimplexFlowLine n) :
     Tendsto ℓ atBot (𝓝 (simplexVertex n ℓ.startVertex)) := by
@@ -390,20 +427,6 @@ theorem startVertex_eq_endVertex_iff_forall_apply_eq (ℓ : SimplexFlowLine n) :
     exact simplexVertex_injective n
       ((tendsto_nhds_unique tendsto_const_nhds hbot).symm.trans
         (tendsto_nhds_unique tendsto_const_nhds htop))
-
-/-- Some point of a flow line has a nonzero barycentric coordinate (`simplexCoordsToBary`) at the
-start vertex of the line, which the line tends to as the time goes to `-∞`. So a flow line that
-lies in a face of the simplex, all of whose points have barycentric coordinate `0` at the vertices
-outside the face, starts at a vertex of the face. -/
-theorem exists_simplexCoordsToBary_startVertex_ne_zero (ℓ : SimplexFlowLine n) :
-    ∃ s, simplexCoordsToBary n (ℓ s) ℓ.startVertex ≠ 0 := by
-  by_contra! h
-  have hc : Tendsto (fun s ↦ simplexCoordsToBary n (ℓ s) ℓ.startVertex) atBot
-      (𝓝 (simplexCoordsToBary n (simplexVertex n ℓ.startVertex) ℓ.startVertex)) :=
-    (((continuous_apply _).comp
-      (simplexCoordsToBary n).continuous_of_finiteDimensional).tendsto _).comp ℓ.tendsto_atBot
-  simp only [h, simplexCoordsToBary_simplexVertex, Pi.single_eq_same] at hc
-  exact zero_ne_one (tendsto_nhds_unique tendsto_const_nhds hc)
 
 /-! #### The ratios of a flow line -/
 

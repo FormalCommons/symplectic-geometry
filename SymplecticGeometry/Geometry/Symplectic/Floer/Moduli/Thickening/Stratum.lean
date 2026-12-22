@@ -144,10 +144,9 @@ or is `p` at the vertex `0`. -/
 theorem IsBrokenAtLeast.fst_orbit_mem_vertices (hx : x.IsBrokenAtLeast 𝔰)
     (j : Fin (x.domain.length + 2)) : (x.orbit j).1 ∈ 𝔰.vertices := by
   obtain ⟨i, rfl⟩ | rfl := Fin.eq_castSucc_or_eq_last j
-  · by_contra hv
-    obtain ⟨s, hs⟩ := (x.flowLine i).exists_simplexCoordsToBary_startVertex_ne_zero
-    rw [← x.fst_orbit_castSucc] at hs
-    exact hs (hx.simplexCoordsToBary_flowLine_eq_zero i s _ hv)
+  · rw [x.fst_orbit_castSucc]
+    exact (x.flowLine i).startVertex_mem_of_simplexCoordsToBary_eq_zero 0
+      (hx.simplexCoordsToBary_flowLine_eq_zero i 0)
   · rw [x.orbit_last]
     exact 𝔰.zero_mem_vertices
 
