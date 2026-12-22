@@ -387,7 +387,7 @@ theorem isOpen_auxiliaryPositions [∀ i, TopologicalSpace (X i)] [∀ i, T2Spac
     simp [mem_auxiliaryPositions_iff]
   rw [h]
   exact TauCeti.isOpen_setOf_injective.inter (isOpen_iInter_of_finite fun j ↦
-    ((flagPointSet_finite d).isClosed.isOpen_compl.preimage (continuous_apply j)).inter
+    ((complFlagPointSet d).isOpen.preimage (continuous_apply j)).inter
       (isOpen_iInter_of_finite fun _ ↦ isOpen_compl_singleton.preimage (continuous_apply j)))
 
 end TauCeti.NodalGluing.Marking

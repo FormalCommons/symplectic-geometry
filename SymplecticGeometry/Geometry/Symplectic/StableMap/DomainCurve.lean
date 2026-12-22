@@ -798,6 +798,12 @@ theorem normalizationLift_spec (b : c.B) {z : Σ i, (c.fibre b).X i}
               (c.normalizationLift b) z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv) :=
   (c.exists_normalizationLift b).choose_spec z hz
 
+/-- **The lift of the normalization is continuous off the flag points**, since it is
+differentiable there. -/
+theorem continuousOn_normalizationLift (b : c.B) :
+    ContinuousOn (c.normalizationLift b) (flagPointSet (c.fibre b).data)ᶜ :=
+  fun _ hz ↦ (c.normalizationLift_spec b hz).2.1.continuousAt.continuousWithinAt
+
 /-- Off the flag points, the lift of the normalization lands in the fibre over `b`. -/
 theorem proj_incl_normalizationLift (b : c.B) {z : Σ i, (c.fibre b).X i}
     (hz : z ∉ flagPointSet (c.fibre b).data) :
@@ -813,7 +819,7 @@ theorem mfderiv_normalizationLift_mem_verticalSpace (b : c.B) {z : Σ i, (c.fibr
       c.family.verticalSpace (c.normalizationLift b z) := by
   have hev : (c.family.proj ∘ c.family.incl) ∘ c.normalizationLift b =ᶠ[𝓝 z] fun _ ↦ b :=
     Filter.eventually_of_mem
-      ((flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl.mem_nhds hz)
+      ((complFlagPointSet (c.fibre b).data).isOpen.mem_nhds hz)
       fun _ hz' ↦ c.proj_incl_normalizationLift b hz'
   have hcomp := mfderiv_comp z
     (c.family.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp))
@@ -914,7 +920,7 @@ theorem coe_verticalDeriv_fibreIso (γ : c.Γ) (b : c.B) {f : c.Y → c.Y}
     (Iso.apply_mem_flagPointSet_iff _ z).not.mpr hz
   have hev : c.normalizationLift (γ • b) ∘ ψ =ᶠ[𝓝 z] f ∘ c.normalizationLift b :=
     Filter.eventually_of_mem
-      ((flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl.mem_nhds hz)
+      ((complFlagPointSet (c.fibre b).data).isOpen.mem_nhds hz)
       fun _ hz'' ↦ c.normalizationLift_fibreIso γ b hf hz''
   have h := hev.mfderiv_eq (I := 𝓘(ℝ, ℂ)) (I' := 𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
   rw [mfderiv_comp z (c.normalizationLift_spec (γ • b) hz').2.1 (ψ.mdifferentiableAt_real z),
