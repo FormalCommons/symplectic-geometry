@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalCoordinate
+public import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
 # A slice of a slice
@@ -32,14 +33,12 @@ coordinate.
   (`SymplecticGeometry.IsNormalCoordinate.sndSlice`). So `ν₂` is a normal coordinate of `C₂` in
   `C₁` for the models `𝓘(𝕜, F₂).prod I₂` and `I₂`
   (`SymplecticGeometry.IsNormalCoordinate.isNormalCoordinate_sndSlice`).
-* **The slice inside the slice is the slice.**
-  `SymplecticGeometry.IsNormalCoordinate.toSndSlice` is the inclusion of `C` onto `C₂`, a
-  homeomorphism (`SymplecticGeometry.IsNormalCoordinate.isHomeomorph_toSndSlice`) that commutes
-  with the inclusions into `T` (`SymplecticGeometry.IsNormalCoordinate.coe_coe_toSndSlice_apply`)
-  and sends the manifold interior of `C` to that of `C₂`, for their charts given by `ν` and by the
-  second step (`SymplecticGeometry.IsNormalCoordinate.sndSliceChartedSpace`,
-  `SymplecticGeometry.IsNormalCoordinate.toSndSlice_mem_interior_iff`): in both, the manifold
-  interior is the trace of that of `T`
+* **The slice inside the slice is the slice.** Tau Ceti's homeomorphism
+  `Homeomorph.Set.preimageVal` identifies `C₂` with `C`. Its inverse sends the manifold interior
+  of `C` to that of `C₂`, for the charts of `C` that `ν` gives and those of `C₂` that the second
+  step gives (`SymplecticGeometry.IsNormalCoordinate.sndSliceChartedSpace`,
+  `SymplecticGeometry.IsNormalCoordinate.preimageVal_symm_mem_interior_iff`): in both, the
+  manifold interior is the trace of that of `T`
   (`SymplecticGeometry.IsNormalCoordinate.mem_interior_sndSlice_iff`).
 
 The proofs read the interiors through `SymplecticGeometry.IsNormalCoordinate.mem_interior_iff`,
@@ -103,9 +102,12 @@ sources of the charts `IsNormalCoordinate.chart` at which the first component of
 noncomputable def fstSlice : Set T :=
   (⋃ x : C, (h.chart x).source) ∩ {y | (ν y).1 = 0}
 
+theorem fstSlice_def : h.fstSlice = (⋃ x : C, (h.chart x).source) ∩ {y | (ν y).1 = 0} :=
+  (rfl)
+
 theorem mem_fstSlice_iff {y : T} :
     y ∈ h.fstSlice ↔ (∃ x : C, y ∈ (h.chart x).source) ∧ (ν y).1 = 0 := by
-  simp [fstSlice]
+  simp [fstSlice_def]
 
 /-- On the source of a chart of `ν`, the first slice is the zero set of the first component of
 `ν`. -/
@@ -137,36 +139,28 @@ theorem fstSliceChart_apply (x : C) (y : T) :
 theorem fstSliceChart_source (x : C) : (h.fstSliceChart x).source = (h.chart x).source := by
   simp [fstSliceChart_def]
 
-/-! ### The second slice and the slice inside it -/
+/-! ### The second slice -/
 
-/-- **The second slice**: the slice `C`, as a subset of the first slice. -/
+/-- **The second slice**: the slice `C`, as a subset of the first slice. Tau Ceti's
+`Homeomorph.Set.preimageVal h.subset_fstSlice` identifies it with `C`; the body is exposed so
+that this type-checks in other files too. -/
+@[expose]
 def sndSlice : Set h.fstSlice :=
   Subtype.val ⁻¹' C
+
+theorem sndSlice_def : h.sndSlice = Subtype.val ⁻¹' C :=
+  (rfl)
 
 @[simp]
 theorem mem_sndSlice_iff {y : h.fstSlice} : y ∈ h.sndSlice ↔ (y : T) ∈ C :=
   Iff.rfl
 
-/-- **The slice inside the slice is the slice**: the inclusion of `C` onto the second slice, a
-homeomorphism (`IsNormalCoordinate.isHomeomorph_toSndSlice`). -/
-def toSndSlice : C(C, h.sndSlice) where
-  toFun x := ⟨⟨x, h.subset_fstSlice x.property⟩, x.property⟩
-  continuous_toFun := by fun_prop
-
-/-- The inclusion of `C` onto the second slice commutes with the inclusions into `T`. -/
-@[simp]
-theorem coe_coe_toSndSlice_apply (x : C) : ((h.toSndSlice x : h.fstSlice) : T) = x :=
-  (rfl)
-
-theorem isHomeomorph_toSndSlice : IsHomeomorph h.toSndSlice :=
-  isHomeomorph_iff_exists_inverse.2 ⟨h.toSndSlice.continuous,
-    fun y ↦ ⟨y.val.val, y.property⟩, fun x ↦ Subtype.ext (h.coe_coe_toSndSlice_apply x),
-    fun y ↦ Subtype.ext (Subtype.ext (h.coe_coe_toSndSlice_apply _)), by fun_prop⟩
-
 variable [NormedSpace 𝕜 F₂]
 
 /-! ### The first step -/
 
+/-- The chart of `ν` at a point of `C`, followed by the reassociation, is a normal slice chart of
+the first component of `ν` and of the first slice, for the model `𝓘(𝕜, F₂).prod I₂`. -/
 theorem isNormalSliceChart_fstSliceChart (x : C) :
     IsNormalSliceChart I (𝓘(𝕜, F₂).prod I₂) (fun y ↦ (ν y).1) h.fstSlice (h.fstSliceChart x) :=
   h.fstSliceChart_def x ▸
@@ -174,7 +168,8 @@ theorem isNormalSliceChart_fstSliceChart (x : C) :
 
 /-- **The first step of a slice of a slice.** For a normal coordinate `ν : T → F₁ × F₂` of `C`,
 the first component of `ν` is a normal coordinate of the first slice, for the model
-`𝓘(𝕜, F₂).prod I₂` of the first slice, with the charts `IsNormalCoordinate.fstSliceChart`. -/
+`𝓘(𝕜, F₂).prod I₂` of the first slice, as the charts `IsNormalCoordinate.fstSliceChart`
+witness. -/
 theorem isNormalCoordinate_fstSlice :
     IsNormalCoordinate I (𝓘(𝕜, F₂).prod I₂) (fun y ↦ (ν y).1) h.fstSlice :=
   isNormalCoordinate_iff.2 fun y hy ↦
@@ -221,8 +216,8 @@ theorem isNormalSliceChart_sndSliceChart (x : C) :
 
 /-- **The second step of a slice of a slice.** For a normal coordinate `ν : T → F₁ × F₂` of `C`,
 on the first slice, charted by the first step, the second component of `ν` is a normal coordinate
-of the second slice, for the models `𝓘(𝕜, F₂).prod I₂` and `I₂`, with the charts
-`IsNormalCoordinate.sndSliceChart`. -/
+of the second slice, for the models `𝓘(𝕜, F₂).prod I₂` and `I₂`, as the charts
+`IsNormalCoordinate.sndSliceChart` witness. -/
 theorem isNormalCoordinate_sndSlice :
     @IsNormalCoordinate 𝕜 _ _ _ _ _ _ (𝓘(𝕜, F₂).prod I₂) h.fstSlice _
       h.isNormalCoordinate_fstSlice.chartedSpace _ _ _ _ _ I₂ F₂ _ _
@@ -234,40 +229,49 @@ theorem isNormalCoordinate_sndSlice :
 
 /-! ### The interiors -/
 
-/-- **The charts of the second slice**: those that the second step
-(`IsNormalCoordinate.isNormalCoordinate_sndSlice`) gives, for the charts of the first slice that
-the first step gives. -/
+/-- **The charts of the second slice**: the charts `IsNormalCoordinate.chartedSpace` of the
+normal coordinate `IsNormalCoordinate.isNormalCoordinate_sndSlice`, built from the normal slice
+charts that `IsNormalCoordinate.chart` chooses for it, on the first slice charted in the same way
+through `IsNormalCoordinate.isNormalCoordinate_fstSlice`. -/
 @[instance_reducible]
 noncomputable def sndSliceChartedSpace : ChartedSpace H₂ h.sndSlice :=
   letI := h.isNormalCoordinate_fstSlice.chartedSpace
   h.isNormalCoordinate_sndSlice.chartedSpace
 
-/-- A point of the second slice lies in its manifold interior, for the charts of the second step,
-exactly when it lies in the manifold interior of `T`. -/
+theorem sndSliceChartedSpace_def :
+    h.sndSliceChartedSpace =
+      letI := h.isNormalCoordinate_fstSlice.chartedSpace
+      h.isNormalCoordinate_sndSlice.chartedSpace :=
+  (rfl)
+
+/-- A point of the second slice lies in its manifold interior, for its charts
+`IsNormalCoordinate.sndSliceChartedSpace`, exactly when it lies in the manifold interior of
+`T`. -/
 theorem mem_interior_sndSlice_iff (y : h.sndSlice) :
     y ∈ @ModelWithCorners.interior _ _ _ _ _ _ _ I₂ h.sndSlice _ h.sndSliceChartedSpace ↔
       ((y : h.fstSlice) : T) ∈ I.interior T := by
   let := h.isNormalCoordinate_fstSlice.chartedSpace
-  rw [sndSliceChartedSpace, h.isNormalCoordinate_sndSlice.mem_interior_iff,
+  rw [sndSliceChartedSpace_def, h.isNormalCoordinate_sndSlice.mem_interior_iff,
     h.isNormalCoordinate_fstSlice.mem_interior_iff]
 
-/-- The inclusion of `C` onto the second slice matches the manifold interiors: that of `C` for
-its charts `IsNormalCoordinate.chartedSpace`, and that of the second slice for the charts of the
-second step. -/
-theorem toSndSlice_mem_interior_iff (x : C) :
-    h.toSndSlice x ∈ @ModelWithCorners.interior _ _ _ _ _ _ _ I₂ h.sndSlice _
-        h.sndSliceChartedSpace ↔
-      x ∈ @ModelWithCorners.interior _ _ _ _ _ _ _ I₂ C _ h.chartedSpace := by
-  rw [h.mem_interior_sndSlice_iff, h.mem_interior_iff, coe_coe_toSndSlice_apply]
+/-- The inverse of `Homeomorph.Set.preimageVal`, from `C` onto the second slice, matches the
+manifold interiors: that of `C` for its charts `IsNormalCoordinate.chartedSpace`, and that of the
+second slice for its charts `IsNormalCoordinate.sndSliceChartedSpace`. -/
+theorem preimageVal_symm_mem_interior_iff (x : C) :
+    (Homeomorph.Set.preimageVal h.subset_fstSlice).symm x ∈
+        @ModelWithCorners.interior _ _ _ _ _ _ _ I₂ h.sndSlice _ h.sndSliceChartedSpace ↔
+      x ∈ @ModelWithCorners.interior _ _ _ _ _ _ _ I₂ C _ h.chartedSpace :=
+  (h.mem_interior_sndSlice_iff _).trans <| by
+    rw [Homeomorph.Set.preimageVal_symm_apply, h.mem_interior_iff]
 
-/-- The inclusion of `C` onto the second slice pulls the manifold interior of the second slice,
-for the charts of the second step, back to that of `C`, for its charts
-`IsNormalCoordinate.chartedSpace`. -/
-theorem toSndSlice_preimage_interior :
-    h.toSndSlice ⁻¹' @ModelWithCorners.interior _ _ _ _ _ _ _ I₂ h.sndSlice _
-        h.sndSliceChartedSpace =
+/-- The inverse of `Homeomorph.Set.preimageVal`, from `C` onto the second slice, pulls the
+manifold interior of the second slice, for its charts `IsNormalCoordinate.sndSliceChartedSpace`,
+back to that of `C`, for its charts `IsNormalCoordinate.chartedSpace`. -/
+theorem preimageVal_symm_preimage_interior :
+    (Homeomorph.Set.preimageVal h.subset_fstSlice).symm ⁻¹'
+        @ModelWithCorners.interior _ _ _ _ _ _ _ I₂ h.sndSlice _ h.sndSliceChartedSpace =
       @ModelWithCorners.interior _ _ _ _ _ _ _ I₂ C _ h.chartedSpace :=
-  Set.ext h.toSndSlice_mem_interior_iff
+  Set.ext h.preimageVal_symm_mem_interior_iff
 
 end IsNormalCoordinate
 
