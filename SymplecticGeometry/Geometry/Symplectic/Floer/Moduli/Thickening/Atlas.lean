@@ -122,29 +122,21 @@ theorem mk_mem_kuranishiZeroSet_iff {x : ThickenedTrajectory σ p q h 𝔰 B} {h
 
 /-- **The action of `Γ_A` on the thickened space** of `A`: a family `γ` of permutations of the
 extra marks of the data of `A` sends the class of a stable thickened trajectory `x` to the class
-of `γ • x` (`smul_mk`). It is well defined since the action carries arrows to arrows
-(`ThickenedTrajectory.smulHom`) and keeps stability (`ThickenedTrajectory.isStable_smul_iff`). -/
-instance : SMul ((α : A) → Equiv.Perm (Fin α.val.2.r)) (thickenedModuli σ p q h 𝔰 A) where
-  smul γ := lift (fun x hx ↦ mk (γ • x) ((ThickenedTrajectory.isStable_smul_iff γ x).2 hx))
-    fun _ _ _ _ f ↦ mk_eq_mk_of_hom _ _ (ThickenedTrajectory.smulHom γ f)
+of `γ • x` (`smul_mk`). It is the action `ObjectProperty.IsoClasses.mulAction` defined by the
+action on thickened trajectories, which carries arrows to arrows
+(`ThickenedTrajectory.smulHom`), keeps stability (`ThickenedTrajectory.isStable_smul_iff`) and
+satisfies its laws up to the arrows `ThickenedTrajectory.oneSmulHom` and
+`ThickenedTrajectory.mulSmulHom`. -/
+instance : MulAction ((α : A) → Equiv.Perm (Fin α.val.2.r)) (thickenedModuli σ p q h 𝔰 A) :=
+  mulAction (fun γ x hx ↦ (ThickenedTrajectory.isStable_smul_iff γ x).2 hx)
+    (fun γ _ _ f ↦ ThickenedTrajectory.smulHom γ f) ThickenedTrajectory.oneSmulHom
+    ThickenedTrajectory.mulSmulHom
 
 @[simp]
 theorem smul_mk (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (x : ThickenedTrajectory σ p q h 𝔰 A)
     (hx : x.IsStable) :
     γ • mk x hx = mk (γ • x) ((ThickenedTrajectory.isStable_smul_iff γ x).2 hx) :=
-  lift_mk _ _ x hx
-
-/-- The action of `Γ_A` on the thickened space is a `MulAction`: its laws hold on classes,
-through the arrows `ThickenedTrajectory.oneSmulHom` and `ThickenedTrajectory.mulSmulHom`. -/
-instance : MulAction ((α : A) → Equiv.Perm (Fin α.val.2.r)) (thickenedModuli σ p q h 𝔰 A) where
-  one_smul c := by
-    induction c using ind with | h x hx => ?_
-    rw [smul_mk]
-    exact mk_eq_mk_of_hom _ _ (ThickenedTrajectory.oneSmulHom x)
-  mul_smul γ δ c := by
-    induction c using ind with | h x hx => ?_
-    rw [smul_mk, smul_mk, smul_mk]
-    exact mk_eq_mk_of_hom _ _ (ThickenedTrajectory.mulSmulHom γ δ x)
+  ObjectProperty.IsoClasses.smul_mk _ _ γ x hx
 
 /-- **The action of `Γ_A` on the thickened space** of `A`, as a homomorphism to the group of
 permutations of the thickened space: `act γ c = γ • c`. This is the datum `act` of
