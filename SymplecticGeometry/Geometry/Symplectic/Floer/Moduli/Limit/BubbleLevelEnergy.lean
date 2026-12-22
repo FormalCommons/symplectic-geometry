@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 import SymplecticGeometry.MeasureTheory.Integral.ConcentrationLimit
+import SymplecticGeometry.MeasureTheory.Measure.Prod
 import TauCeti.Analysis.Normed.Module.Ball.Rescale
 import TauCeti.Geometry.Symplectic.Floer.Rescaling.Manifold
 import TauCeti.MeasureTheory.Integral.DominatedConvergence
@@ -46,8 +47,7 @@ of Tau Ceti's `TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_setIntegral_ball_sdif
 of the rescaled densities at the points of `Z`. The general concentration-limit lemma
 `MeasureTheory.tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset`, applied on
 `ball 0 R`, whose closure is compact and contains no point of `Z` on its boundary, then gives the
-limit: the area of `v` over `ball 0 R \ Z` plus the masses. Since `Z` is finite, it is a null set,
-and the area over `ball 0 R \ Z` is the area over `ball 0 R`. Finally the area of `v` outside
+limit: the area of `v` over `ball 0 R` plus the masses. Finally the area of `v` outside
 `ball 0 R` tends to `0` as `R → ∞` (`TauCeti.tendsto_setIntegral_compl_ball`), since the area
 density of `v` is integrable.
 
@@ -94,8 +94,6 @@ theorem IsBubbleLevel.tendsto_setIntegral_ball_mul
       (𝓝 ((∫ y in ball 0 R, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y) +
         ∑ z ∈ Z, m' z)) := by
   classical
-  -- Instance search does not see `volume` on `ℝ × ℝ` as a product measure.
-  have : NullSingletonClass (volume : Measure (ℝ × ℝ)) := Measure.prod.instNullSingletonClass_fst
   -- The rescaled densities are eventually integrable on `ball 0 R`.
   have hgint : ∀ᶠ n in atTop, IntegrableOn (fun w ↦ ω.floerEnergyDensity
       (fun w x ↦ (ε n * ε' n) * Ks n (s n + ε n • s' n + (ε n * ε' n) • w) x)
@@ -113,10 +111,8 @@ theorem IsBubbleLevel.tendsto_setIntegral_ball_mul
       filter_upwards [h.tendsto_setIntegral_ball_sdiff hz] with r hr
       exact hr.congr' (hκ.mono fun n hκn ↦
         (setIntegral_floerEnergyDensity_rescale_ball ω hκn z r).symm)
-  -- The bubbling points all lie in `ball 0 R`, and they are a null set.
-  rw [Finset.filter_true_of_mem fun z hz ↦ hZ hz,
-    setIntegral_congr_set (sdiff_null_ae_eq_self (Z.finite_toSet.countable.measure_zero _))]
-    at hlim
+  -- The bubbling points all lie in `ball 0 R`.
+  rw [Finset.filter_true_of_mem fun z hz ↦ hZ hz] at hlim
   refine hlim.congr' (hκ.mono fun n hκn ↦ ?_)
   rw [setIntegral_floerEnergyDensity_rescale_ball ω hκn, smul_zero, add_zero]
 
