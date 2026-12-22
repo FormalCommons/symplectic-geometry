@@ -311,7 +311,7 @@ def restrictMarks (f : x ⟶ y) (hx : (x.markedDomain.reindex (markLabelEmbeddin
     x.restrictMarks e hx ⟶ y.restrictMarks e hy :=
   ⟨(f : x.Iso y).toHom, fun i ↦ by
     rw [marking_restrictMarks, marking_restrictMarks, Marking.point_reindex, Marking.point_reindex]
-    exact f.apply_marking_point_inr (e i)⟩
+    exact f.property (e i)⟩
 
 end MarkedTrajectory.Iso
 

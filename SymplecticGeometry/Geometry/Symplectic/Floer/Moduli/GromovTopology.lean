@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
+public import SymplecticGeometry.CategoryTheory.Groupoid.InducedWide
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Punctures
 public import SymplecticGeometry.Topology.Sets.VietorisTopology
@@ -471,17 +472,32 @@ theorem mem_graph_iff [CompactSpace M] [T2Space M]
 
 /-! ### Isomorphisms of marked trajectories -/
 
-/-- **An isomorphism of marked trajectories** from `x` to `y`: an isomorphism of the underlying
-trajectories whose isomorphism of domains carries the `i`-th extra mark of `x` to the `i`-th
-extra mark of `y`, for every `i`. It carries the marks `x⁻` and `x⁺` to themselves already, as
-an isomorphism of trajectories. -/
-@[ext]
-structure Iso (x y : MarkedTrajectory σ p q r) : Type where
-  /-- The isomorphism of the underlying trajectories. -/
-  toHom : x.toTrajectory ⟶ y.toTrajectory
-  /-- The isomorphism carries each extra mark to the extra mark of the same label. -/
-  apply_marking_point_inr : ∀ i : Fin r,
-    PreTrajectory.Iso.domainIso toHom (x.marking.point (.inr i)) = y.marking.point (.inr i)
+-- Exposed so that the arrows of marked trajectories in other files can be built from, and give,
+-- the equations of the extra marks.
+/-- An arrow `f : x.toTrajectory ⟶ y.toTrajectory` of trajectories **keeps the extra marks** when
+its isomorphism of domains carries the `i`-th extra mark of `x` to the `i`-th extra mark of `y`,
+for every `i`. It carries the marks `x⁻` and `x⁺` to themselves already, as an isomorphism of
+trajectories. -/
+@[expose] def KeepsExtraMarks (x y : MarkedTrajectory σ p q r)
+    (f : x.toTrajectory ⟶ y.toTrajectory) : Prop :=
+  ∀ i : Fin r, PreTrajectory.Iso.domainIso f (x.marking.point (.inr i)) = y.marking.point (.inr i)
+
+/-- The arrows of trajectories that keep the extra marks contain the identities and are closed
+under composites and inverses. -/
+instance : InducedWideGroupoid.IsClosed (toTrajectory (p := p) (q := q) (r := r)) KeepsExtraMarks
+    where
+  id_mem x i := by simp
+  comp_mem {_ _ _ f g} hf hg i := by
+    rw [Trajectory.hom_comp_def, PreTrajectory.domainIso_comp, AuxiliaryIso.trans_apply, hf, hg]
+  inv_mem {_ _ f} hf i := by
+    rw [Trajectory.hom_inv_def, PreTrajectory.domainIso_inv, ← hf, AuxiliaryIso.symm_apply_apply]
+
+/-- **An isomorphism of marked trajectories** from `x` to `y`: an isomorphism `toHom` of the
+underlying trajectories that keeps the extra marks (`KeepsExtraMarks`), as an arrow of the wide
+subgroupoid of the groupoid of trajectories that these arrows form
+(`CategoryTheory.InducedWideGroupoid.groupoid`). -/
+abbrev Iso (x y : MarkedTrajectory σ p q r) : Type :=
+  InducedWideGroupoid.Hom toTrajectory KeepsExtraMarks x y
 
 /-- **The isomorphism of domains** given by an isomorphism `f` of the marked domains of `x` and `y`
 with their extra marks forgotten, where `x` has `r` extra marks and `y` has `s`: `f`, with the
@@ -563,7 +579,7 @@ theorem apply_marking_point (e : x.Iso y) (l : Fin 2 ⊕ Fin r) :
   rcases l with l | i
   · rw [x.marking_point_inl, y.marking_point_inl]
     exact TreeCurve.Iso.apply_point _ l
-  · exact e.apply_marking_point_inr i
+  · exact e.property i
 
 /-- **The isomorphism of marked domains** of an isomorphism of marked trajectories: the
 isomorphism of domains, which carries every mark of `x` to the mark of the same label of `y`. -/
@@ -588,7 +604,7 @@ def ofMarkedDomainIso (f : x.markedDomain.Iso y.markedDomain)
     (hf : ∀ z, y.map (TrajectoryDomain.puncturedHomeomorph (x.domainIsoOfMarkedDomainIso f) z) =
       x.map z) : x.Iso y where
   toHom := ⟨x.domainIsoOfMarkedDomainIso f, hf⟩
-  apply_marking_point_inr i := by
+  property i := by
     rw [coe_domainIsoOfMarkedDomainIso]
     exact f.apply_point (.inr i)
 
@@ -619,58 +635,26 @@ instance instSubsingleton : Subsingleton (x.Iso y) where
     have := TreeCurve.Iso.subsingleton_of_isStable (C' := y.markedDomain) x.isStable_markedDomain
     have h := congrArg AuxiliaryIso.toIso (Subsingleton.elim e.markedDomainIso e'.markedDomainIso)
     rw [toIso_markedDomainIso, toIso_markedDomainIso] at h
-    exact Iso.ext (Trajectory.hom_ext (AuxiliaryIso.toIso_injective h))
+    exact InducedWideGroupoid.Hom.ext (Trajectory.hom_ext (AuxiliaryIso.toIso_injective h))
 
 end Iso
 
 section Groupoid
 
-variable {x} {y z : MarkedTrajectory σ p q r}
+variable {x} {y : MarkedTrajectory σ p q r}
 
 /-- **The groupoid of marked trajectories** of type `(σ, p, q)` with `r` extra marks: its arrows
 `x ⟶ y` are the isomorphisms of marked trajectories `MarkedTrajectory.Iso x y`, with the
-identities, composites and inverses of the groupoid of trajectories (`toHom_id`, `toHom_comp`,
-`toHom_inv`). There is at most one arrow between two marked trajectories
-(`instSubsingletonHom`). -/
-instance : Groupoid.{0} (MarkedTrajectory σ p q r) where
-  Hom := Iso
-  id x := ⟨𝟙 x.toTrajectory, fun i ↦ by simp⟩
-  comp e e' := ⟨e.toHom ≫ e'.toHom, fun i ↦ by
-    rw [Trajectory.hom_comp_def, PreTrajectory.domainIso_comp, AuxiliaryIso.trans_apply,
-      e.apply_marking_point_inr, e'.apply_marking_point_inr]⟩
-  inv e := ⟨inv e.toHom, fun i ↦ by
-    rw [Trajectory.hom_inv_def, PreTrajectory.domainIso_inv, ← e.apply_marking_point_inr,
-      AuxiliaryIso.symm_apply_apply]⟩
-  id_comp _ := Subsingleton.elim _ _
-  comp_id _ := Subsingleton.elim _ _
-  assoc _ _ _ := Subsingleton.elim _ _
-  inv_comp _ := Subsingleton.elim _ _
-  comp_inv _ := Subsingleton.elim _ _
+identities, composites and inverses of the groupoid of trajectories
+(`CategoryTheory.InducedWideGroupoid.toHom_id`, `CategoryTheory.InducedWideGroupoid.toHom_comp`,
+`CategoryTheory.InducedWideGroupoid.toHom_inv`). There is at most one arrow between two marked
+trajectories (`instSubsingletonHom`). -/
+instance : Groupoid.{0} (MarkedTrajectory σ p q r) :=
+  InducedWideGroupoid.groupoid (toTrajectory (p := p) (q := q) (r := r)) KeepsExtraMarks
 
 /-- There is at most one arrow between two marked trajectories. -/
 instance instSubsingletonHom : Subsingleton (x ⟶ y) :=
   inferInstanceAs (Subsingleton (x.Iso y))
-
-variable (x) in
-/-- The identity of a marked trajectory is the identity of its trajectory. -/
-@[simp]
-theorem toHom_id : Iso.toHom (𝟙 x) = 𝟙 x.toTrajectory :=
-  (rfl)
-
-/-- A composite of arrows of marked trajectories is the composite of the arrows of
-trajectories. -/
-@[simp]
-theorem toHom_comp (e : x ⟶ y) (e' : y ⟶ z) :
-    Iso.toHom (e ≫ e') = Iso.toHom e ≫ Iso.toHom e' :=
-  (rfl)
-
-/-- The inverse of an arrow of marked trajectories is the inverse of the arrow of
-trajectories. -/
-@[simp]
-theorem toHom_inv (e : x ⟶ y) : Iso.toHom (inv e) = inv (Iso.toHom e) := by
-  rw [← Groupoid.inv_eq_inv]
-  -- `Groupoid.inv e` is the field `inv` of the instance above, whose `toHom` is the inverse.
-  rfl
 
 end Groupoid
 
@@ -702,12 +686,12 @@ stable curves. -/
 theorem toModuli_markedDomain_eq (e : x ⟶ y) :
     x.markedDomain.toModuli x.isStable_markedDomain =
       y.markedDomain.toModuli y.isStable_markedDomain :=
-  TreeCurve.toModuli_eq_of_iso _ e.markedDomainIso _ _
+  TreeCurve.toModuli_eq_of_iso _ (markedDomainIso e) _ _
 
 /-- Isomorphic marked trajectories have the same range of `toCurve`, the fibre of the universal
 curve over the common point of their marked domains. -/
 theorem range_toCurve_eq (e : x ⟶ y) : range x.toCurve = range y.toCurve := by
-  rw [range_toCurve, range_toCurve, e.toModuli_markedDomain_eq]
+  rw [range_toCurve, range_toCurve, toModuli_markedDomain_eq e]
 
 end Iso
 
@@ -946,7 +930,7 @@ class of its trajectory, which is stable. It is well defined since an isomorphis
 trajectories is an isomorphism of their trajectories. -/
 def forgetMarks (r : ℕ) : markedModuli σ p q r → trajectoryModuli σ p q :=
   markedModuli.lift (fun x ↦ trajectoryModuli.mk x.toTrajectory x.isStable)
-    fun _ _ e ↦ trajectoryModuli.mk_eq_mk_of_iso _ _ (MarkedTrajectory.Iso.toHom e)
+    fun _ _ e ↦ trajectoryModuli.mk_eq_mk_of_iso _ _ (InducedWideGroupoid.Hom.toHom e)
 
 /-- Forgetting the marks of the class of a marked trajectory gives the class of its
 trajectory. -/
