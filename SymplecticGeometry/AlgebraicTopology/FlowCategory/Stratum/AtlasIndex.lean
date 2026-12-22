@@ -49,7 +49,8 @@ a family `Abar` of types at the triple of that place.
   factors of one product stratum.
 * `Stratum.atlasIndex Abar s`: the index set over `s`, the sum over the places `x` above `s` of
   `Abar x.triple`, with `Stratum.atlasIndex.place` and `Stratum.atlasIndex.ext_iff`. It is
-  finite when `Abar` is.
+  finite when `Abar` is. `Stratum.atlasIndex.faceEmb a` is the face of the place of `a`, read on
+  the vertices of the simplex of the triple of that place.
 * The inclusions of index sets, as embeddings: `Stratum.atlasIndex.inclusion` for a larger stratum,
   with `inclusion_refl` and `inclusion_trans`; `Stratum.atlasIndex.map` along an embedding of
   simplices that carries the places above one stratum to places above another, which commutes
@@ -604,6 +605,15 @@ lemma place_mk (x : s.placesAbove) (i : Abar x.val.triple) :
     place (⟨x, i⟩ : atlasIndex Abar s) = x.val := (rfl)
 
 lemma place_mem_placesAbove (a : atlasIndex Abar s) : a.place ∈ s.placesAbove := a.fst.property
+
+/-- The face of the simplex of `t` at the place of an index `a`, as a map from the vertices of
+the simplex of the triple of the place: the embedding `e` of the place, read on `Fin (k + 1)`
+for `k` the dimension of that triple. -/
+def faceEmb (a : atlasIndex Abar s) : Fin (a.fst.val.triple.n + 1) → Fin (t.n + 1) :=
+  fun j ↦ a.fst.val.e (Fin.cast (congrArg (· + 1) a.fst.val.n_triple) j)
+
+lemma faceEmb_apply (a : atlasIndex Abar s) (j : Fin (a.fst.val.triple.n + 1)) :
+    a.faceEmb j = a.fst.val.e (Fin.cast (congrArg (· + 1) a.fst.val.n_triple) j) := (rfl)
 
 /-- An index over `s` is determined by its place and its index of `Abar`. -/
 @[ext]

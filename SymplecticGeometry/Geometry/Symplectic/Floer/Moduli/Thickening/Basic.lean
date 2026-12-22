@@ -76,25 +76,6 @@ open scoped Manifold TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
 
-/-! ### The face of the place of an index -/
-
-namespace Stratum.atlasIndex
-
-variable {Z : SemiSSet} {P : Generators Z} {t : Triple P} {Abar : Triple P → Type*}
-  {s : Stratum t}
-
-/-- The face of the simplex of `t` at the place of an index `a`, as a map from the vertices of
-the simplex of the triple of the place: the embedding `e` of the place, read on `Fin (k + 1)`
-for `k` the dimension of that triple. -/
-def faceEmb (a : atlasIndex Abar s) : Fin (a.fst.val.triple.n + 1) → Fin (t.n + 1) :=
-  fun j ↦ a.fst.val.e (Fin.cast (congrArg (· + 1) a.fst.val.n_triple) j)
-
-theorem faceEmb_apply (a : atlasIndex Abar s) (j : Fin (a.fst.val.triple.n + 1)) :
-    a.faceEmb j = a.fst.val.e (Fin.cast (congrArg (· + 1) a.fst.val.n_triple) j) :=
-  (rfl)
-
-end Stratum.atlasIndex
-
 namespace Floer
 
 open SemiSSet
