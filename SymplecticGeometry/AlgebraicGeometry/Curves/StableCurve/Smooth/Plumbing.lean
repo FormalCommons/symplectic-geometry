@@ -1224,7 +1224,7 @@ open scoped Classical in
 /-- **The plumbing of a stable tree of spheres** with stratum parameters `s` and gluing
 parameters `t`, one for each node: the point of the space of stable curves whose cross ratios
 are `TreeCurve.plumbCrossRatios C s t`, for `(s, t)` near `0`
-(`TreeCurve.eventually_coe_plumb`), and `C.toModuli hC` elsewhere. -/
+(`TreeCurve.eventually_coe_plumb`), and `C.toModuli hC` where they are not in `moduliSet L`. -/
 def plumb (hC : C.IsStable) (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) : Moduli L :=
   if h : C.plumbCrossRatios s t ∈ moduliSet L then ⟨_, h⟩ else C.toModuli hC
 

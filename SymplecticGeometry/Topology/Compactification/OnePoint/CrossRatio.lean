@@ -29,8 +29,8 @@ For homogeneous coordinates `v k` of four points `p k` of `OnePoint K` whose fir
 pairwise distinct, the cross ratio is the quotient `[v₂, v₁] [v₀, v₃] / ([v₀, v₁] [v₂, v₃])` of
 determinants of `2 × 2` matrices, read as `∞` where the denominator vanishes
 (`OnePoint.crossRatio_eq_det`): the matrix `u ↦ ([v₂, v₁] [v₀, u], [v₀, v₁] [v₂, u])` sends the
-first three points to `0`, `1`, `∞`. Unlike Tau Ceti's `OnePoint.crossRatioSphere_eq_det_div`, it
-holds whatever the fourth point is.
+first three points to `0`, `1`, `∞`. The formula holds whatever the fourth point is, also where
+it equals one of the first three.
 
 ## References
 
