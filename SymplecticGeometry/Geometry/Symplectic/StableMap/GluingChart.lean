@@ -269,6 +269,131 @@ def IsGluingChart : Prop :=
   ∀ b, ContMDiffOn 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
     (c.normalizationLift b) (flagPointSet (c.fibre b).data)ᶜ
 
+/-! ### A remarking restricted to one fibre is an unfolding -/
+
+/-- **The lift of the normalization is injective off the flag points**: there the glued curve
+identifies no points, and the fibre homeomorphism and the inclusion of the smooth locus are
+injective. -/
+theorem injOn_normalizationLift (b : c.B) :
+    Set.InjOn (c.normalizationLift b) (flagPointSet (c.fibre b).data)ᶜ := by
+  intro z hz z' hz' h
+  have h' := congrArg c.family.incl h
+  rw [(c.normalizationLift_spec b hz).1, (c.normalizationLift_spec b hz').1] at h'
+  exact eq_of_mk_eq_of_notMem_flagPointSet hz ((c.fibreHomeomorph b).injective (Subtype.ext h'))
+
+/-- **The lift of the normalization sends the marks to the mark sections.** -/
+theorem normalizationLift_point (b : c.B) (k : Fin n ⊕ Fin r) :
+    c.normalizationLift b ((c.fibre b).marking.point k) = c.markSection k b :=
+  c.family.isOpenEmbedding_incl.injective <| by
+    rw [(c.normalizationLift_spec b ((c.fibre b).marking.point_notMem_flagPointSet k)).1,
+      c.incl_markSection]
+
+/-- The lift of the normalization sends the auxiliary marks over `b` to `auxiliaryMarks b`. -/
+theorem normalizationLift_comp_point_comp_inr (b : c.B) :
+    c.normalizationLift b ∘ (c.fibre b).marking.point ∘ Sum.inr = c.auxiliaryMarks b :=
+  funext fun j ↦ c.normalizationLift_point b (.inr j)
+
+/-- **A position of the auxiliary marks, lifted to the smooth locus, is in `auxiliaryTuples`.** -/
+theorem mk_normalizationLift_comp_mem_auxiliaryTuples {b : c.B}
+    {x : Fin r → Σ i, (c.fibre b).X i} (hx : x ∈ (c.fibre b).marking.auxiliaryPositions) :
+    (b, c.normalizationLift b ∘ x) ∈ c.auxiliaryTuples := by
+  rw [Marking.mem_auxiliaryPositions_iff] at hx
+  refine ⟨fun i i' h ↦ hx.1 (c.injOn_normalizationLift b (hx.2 i).1 (hx.2 i').1 h), fun j ↦
+    ⟨c.proj_incl_normalizationLift b (hx.2 j).1, fun a h ↦ (hx.2 j).2 a ?_⟩⟩
+  rw [← c.normalizationLift_point b (.inl a)] at h
+  exact c.injOn_normalizationLift b (hx.2 j).1
+    ((c.fibre b).marking.point_notMem_flagPointSet _) h
+
+/-- **Lifting positions of the auxiliary marks is continuous** where the lift of the
+normalization is continuous off the flag points. -/
+theorem continuousOn_normalizationLift_comp {b : c.B}
+    (hl : ContinuousOn (c.normalizationLift b) (flagPointSet (c.fibre b).data)ᶜ) :
+    ContinuousOn (fun x : Fin r → Σ i, (c.fibre b).X i ↦ c.normalizationLift b ∘ x)
+      (c.fibre b).marking.auxiliaryPositions :=
+  continuousOn_pi.2 fun j ↦ hl.comp (continuous_apply j).continuousOn fun _ hx ↦
+    (Marking.mem_auxiliaryPositions_iff.1 hx |>.2 j).1
+
+/-- **Lifting positions of the auxiliary marks is smooth** where the lift of the normalization is
+smooth off the flag points. -/
+theorem contMDiffOn_normalizationLift_comp {b : c.B}
+    (hl : ContMDiffOn 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
+      (c.normalizationLift b) (flagPointSet (c.fibre b).data)ᶜ) :
+    ContMDiffOn (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))
+      (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
+      (fun x : Fin r → Σ i, (c.fibre b).X i ↦ c.normalizationLift b ∘ x)
+      (c.fibre b).marking.auxiliaryPositions :=
+  contMDiffOn_pi_iff.2 fun j ↦ hl.comp contMDiffOn_apply fun _ hx ↦
+    (Marking.mem_auxiliaryPositions_iff.1 hx |>.2 j).1
+
+namespace Remarking
+
+variable {c} {b₀ : c.B} (R : c.Remarking b₀)
+
+/-- The open set of positions of the auxiliary marks of the curve over `b₀` whose lift to the
+smooth locus lies in the open set of a remarking, given that the lift is continuous off the flag
+points. -/
+def unfoldingU (hl : ContinuousOn (c.normalizationLift b₀) (flagPointSet (c.fibre b₀).data)ᶜ) :
+    TopologicalSpace.Opens (Fin r → Σ i, (c.fibre b₀).X i) :=
+  ⟨(c.fibre b₀).marking.auxiliaryPositions ∩
+      (fun x ↦ (b₀, c.normalizationLift b₀ ∘ x)) ⁻¹' (R.U : Set (c.B × (Fin r → c.Y))),
+    ContinuousOn.isOpen_inter_preimage (continuousOn_const.prodMk (c.continuousOn_normalizationLift_comp hl))
+      (Marking.isOpen_auxiliaryPositions _) R.U.isOpen⟩
+
+variable (hl : ContMDiffOn 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
+    (c.normalizationLift b₀) (flagPointSet (c.fibre b₀).data)ᶜ)
+
+/-- A point of `unfoldingU`, lifted to the smooth locus, is a point of the open set of the
+remarking and of `auxiliaryTuples`. -/
+theorem mem_inter_auxiliaryTuples (x : R.unfoldingU hl.continuousOn) :
+    (b₀, c.normalizationLift b₀ ∘ x.1) ∈ (R.U : Set (c.B × (Fin r → c.Y))) ∩ c.auxiliaryTuples :=
+  ⟨x.2.2, c.mk_normalizationLift_comp_mem_auxiliaryTuples x.2.1⟩
+
+/-- **A remarking at `b₀`, restricted to the fibre over `b₀`, is an unfolding at `b₀`**, once the
+lift of the normalization of the curve over `b₀` is smooth off the flag points: its open set
+consists of the positions of the auxiliary marks whose lift is in the open set of the remarking,
+and its base map and arrows are those of the remarking at these lifts. -/
+def toUnfolding : c.Unfolding b₀ where
+  U := R.unfoldingU hl.continuousOn
+  subset_auxiliaryPositions _ hx := hx.1
+  center_mem := ⟨(c.fibre b₀).marking.point_comp_inr_mem_auxiliaryPositions, by
+    rw [Set.mem_preimage, c.normalizationLift_comp_point_comp_inr]; exact R.center_mem⟩
+  base x := R.base (b₀, c.normalizationLift b₀ ∘ x.1)
+  contMDiff_base := R.contMDiffOn_base.comp_contMDiff (contMDiff_const.prodMk
+    ((c.contMDiffOn_normalizationLift_comp hl).comp_contMDiff contMDiff_subtypeVal fun x : R.unfoldingU hl.continuousOn ↦ x.2.1))
+    (R.mem_inter_auxiliaryTuples hl)
+  iso x := R.iso x.1 x.2.1 x.2.2
+  fibreHomeomorph_iso_center z := by
+    refine (R.fibreHomeomorph_iso _ _ _ z).trans ?_
+    dsimp only
+    rw [c.normalizationLift_comp_point_comp_inr]
+    exact R.move_center _ (c.family.proj_coe_fibre _)
+  contMDiffOn_normalizationLift_iso := by
+    have hL := (c.contMDiffOn_normalizationLift_comp hl).comp_contMDiff
+      (contMDiff_subtypeVal (U := R.unfoldingU hl.continuousOn)) fun x ↦ x.2.1
+    refine (R.contMDiffOn_moveLift.comp
+      ((contMDiff_const.prodMk (hL.comp contMDiff_fst)).contMDiffOn.prodMk
+        (hl.comp contMDiff_snd.contMDiffOn fun p (hp : p ∈ Set.univ ×ˢ _) ↦ hp.2))
+      fun p (hp : p ∈ Set.univ ×ˢ _) ↦ ⟨R.mem_inter_auxiliaryTuples hl p.1,
+        c.proj_incl_normalizationLift b₀ hp.2⟩).congr fun p hp ↦ ?_
+    have hz : (R.iso p.1.1 p.1.2.1 p.1.2.2).toIso p.2 ∉ flagPointSet _ :=
+      (Iso.apply_mem_flagPointSet_iff _ _).not.mpr hp.2
+    refine c.family.isOpenEmbedding_incl.injective ?_
+    dsimp only [Function.comp_apply]
+    rw [(c.normalizationLift_spec _ hz).1, R.fibreHomeomorph_iso,
+      R.incl_moveLift _ (R.mem_inter_auxiliaryTuples hl p.1) _
+        (c.proj_incl_normalizationLift b₀ hp.2), (c.normalizationLift_spec b₀ hp.2).1]
+  continuous_fibreHomeomorph_iso := by
+    have hL := (c.contMDiffOn_normalizationLift_comp hl).comp_contMDiff
+      (contMDiff_subtypeVal (U := R.unfoldingU hl.continuousOn)) fun x ↦ x.2.1
+    refine (R.continuousOn_move.comp_continuous
+      ((continuous_const.prodMk (hL.continuous.comp continuous_fst)).prodMk
+        (continuous_subtypeVal.comp ((c.fibreHomeomorph b₀).continuous.comp
+          (continuous_quotient_mk'.comp continuous_snd))))
+      fun p ↦ ⟨R.mem_inter_auxiliaryTuples hl p.1, c.family.proj_coe_fibre _⟩).congr
+      fun p ↦ (R.fibreHomeomorph_iso _ _ _ _).symm
+
+end Remarking
+
 end CurveChart
 
 end SymplecticGeometry
