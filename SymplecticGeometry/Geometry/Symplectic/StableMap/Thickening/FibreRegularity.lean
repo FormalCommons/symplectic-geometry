@@ -25,13 +25,17 @@ route of [Pardon2016], Proposition B.11.5.
   (`thickened.fst_graphPoint`), its `α`-coordinate is the image of `y`
   (`thickened.snd_graphPoint_self`), and it is the only point of the image in the charts with that
   `α`-coordinate (`thickened.graphPoint_eq_of_mem`, from
-  `thickened.eq_of_mem_graph_of_snd_eq`).
+  `thickened.eq_of_mem_graph_of_snd_eq`). For a representative `x`, it is computed from a point of
+  the normalization by `thickened.graphPoint_mk`. Over the base, no `γ`-coordinate is a node
+  (`thickened.snd_graphPoint_mem_smoothLocus`, from
+  `ThickenedMap.chartPoint_mem_smoothLocus_iff`).
 * `SymplecticGeometry.StableMap.thickened.graphCoord A α σ c w`: the graph coordinates `W_c w`
   along a fibre chart `σ : B × ℂ → Y` of the family of `α`, such as
   `NodalCurveFamily.exists_fibreChart` gives: the point `graphPoint A α c (σ (b, w))` with
   `b = chartBase A α c`. Its first coordinate is the map `u` read in the chart, and its
-  `γ`-coordinates are the points `v_γ w` of the charts of the other data, which a fibre chart of
-  the family of `γ` reads in `ℂ` where they are not nodes. Where `σ (b, w)` lies over `b`, the
+  `γ`-coordinates are the points `v_γ w` of the charts of the other data. Over the base, these lie
+  in the smooth locus of the family of `γ` (`thickened.snd_graphCoord_mem_smoothLocus`), where a
+  fibre chart of that family reads them in `ℂ`. Where `σ (b, w)` lies over `b`, the
   `α`-coordinate is that point itself, which `σ` reads as `w` (`thickened.snd_graphCoord_self`).
 
 For the topology of the thickened space:
@@ -49,7 +53,9 @@ For the topology of the thickened space:
   the box, the maps `W_c` stay in any open set that contains `W_{c₀} '' K` for `c` near `c₀`, and
   every reading `Φ ∘ W_c`, by a map `Φ` into a uniform space continuous on such an open set,
   converges uniformly on `K` as `c → c₀`. With `Φ` a chart of `M` on the first coordinate, or a
-  fibre chart of the family of `γ` on the `γ`-coordinate, this is the local uniform convergence of
+  map continuous on the smooth locus of the family of `γ` on the `γ`-coordinate
+  (`thickened.tendstoUniformlyOn_snd_graphCoord`, which uses
+  `thickened.snd_graphCoord_mem_smoothLocus`), this is the local uniform convergence of
   all the components of `W_c`; along a sequence `c k → c₀` it follows by composition with the
   sequence.
 
@@ -139,6 +145,15 @@ theorem thickened.graphPoint_eq_of_mem (α : A) {c : thickened Jfam g n β A}
   have hp := thickened.graphPoint_spec α ⟨q, hq, h⟩
   thickened.eq_of_mem_graph_of_snd_eq α hp.1 hq (hp.2.trans h.symm)
 
+/-- **The point over `y` is that of a representative**: for a thickened map `x`, if `x` assigns to
+a point `z` of the normalization the image of `y` in the chart of `α`, then the point over `y` of
+the image in the charts of the class of `x` is `(x.u z, fun γ ↦ x.chartPoint γ z)`. -/
+theorem thickened.graphPoint_mk (α : A) (x : ThickenedMap Jfam β A)
+    (hx : Finite (CategoryTheory.Aut x)) {y : α.val.chart.Y} {z : Σ i, x.curve.X i}
+    (h : x.chartPoint α z = α.val.chart.family.incl y) :
+    thickened.graphPoint A α (thickened.mk x hx) y = (x.u z, fun γ ↦ x.chartPoint γ z) :=
+  thickened.graphPoint_eq_of_mem α (graph_mk x hx ▸ x.mk_mem_chartImage z) h
+
 /-- The point over a point `y` of the fibre over `thickened.chartBase A α c` lies in the image of
 `c` in the charts. -/
 theorem thickened.graphPoint_mem (α : A) {c : thickened Jfam g n β A} {y : α.val.chart.Y}
@@ -152,6 +167,26 @@ theorem thickened.snd_graphPoint_self (α : A) {c : thickened Jfam g n β A} {y 
     (hy : α.val.chart.family.proj (α.val.chart.family.incl y) = thickened.chartBase A α c) :
     (thickened.graphPoint A α c y).2 α = α.val.chart.family.incl y :=
   (thickened.graphPoint_spec α (thickened.exists_mem_graph_of_proj_eq α c hy)).2
+
+/-- **No coordinate of the point over `y` is a node**: for `y` in the fibre over
+`thickened.chartBase A α c`, the `γ`-coordinate of the point over `y` lies in the smooth locus of
+the family of the chart of `γ`, for every datum `γ` of `A`. For a representative, that point comes
+from a point of the normalization whose `α`-coordinate is not a node, hence which is not a flag
+point (`ThickenedMap.chartPoint_mem_smoothLocus_iff`). -/
+theorem thickened.snd_graphPoint_mem_smoothLocus (α : A) {c : thickened Jfam g n β A}
+    {y : α.val.chart.Y}
+    (hy : α.val.chart.family.proj (α.val.chart.family.incl y) = thickened.chartBase A α c)
+    (γ : A) : (thickened.graphPoint A α c y).2 γ ∈ γ.val.chart.family.smoothLocus := by
+  have hmem := thickened.graphPoint_mem α hy
+  have hα := thickened.snd_graphPoint_self α hy
+  induction c with | h x hx => ?_
+  rw [graph_mk] at hmem
+  obtain ⟨z, hz⟩ := x.mem_chartImage_iff.mp hmem
+  rw [← hz] at hα ⊢
+  dsimp only at hα ⊢
+  exact (x.chartPoint_mem_smoothLocus_iff γ z).mpr
+    ((x.chartPoint_mem_smoothLocus_iff α z).mp
+      (α.val.chart.family.mem_smoothLocus_iff.mpr ⟨y, hα.symm⟩))
 
 variable (A) in
 /-- **The graph coordinates along a fibre chart.** For a map `σ : B × ℂ → Y` to the smooth locus
@@ -200,6 +235,17 @@ theorem thickened.snd_graphCoord_self (α : A) {σ : α.val.chart.B × ℂ → �
       α.val.chart.family.incl (σ (thickened.chartBase A α c, w)) := by
   rw [graphCoord_def]
   exact thickened.snd_graphPoint_self α hσ
+
+/-- **No coordinate of the graph coordinates is a node**: where `σ` lies over the base, the
+`γ`-coordinate `v_γ w` of `W_c w` lies in the smooth locus of the family of the chart of `γ`, for
+every datum `γ` of `A`, so that a fibre chart of that family can read it. -/
+theorem thickened.snd_graphCoord_mem_smoothLocus (α : A) {σ : α.val.chart.B × ℂ → α.val.chart.Y}
+    {c : thickened Jfam g n β A} {w : ℂ}
+    (hσ : α.val.chart.family.proj (α.val.chart.family.incl (σ (thickened.chartBase A α c, w))) =
+      thickened.chartBase A α c) (γ : A) :
+    (thickened.graphCoord A α σ c w).2 γ ∈ γ.val.chart.family.smoothLocus := by
+  rw [graphCoord_def]
+  exact thickened.snd_graphPoint_mem_smoothLocus α hσ γ
 
 section Continuity
 
@@ -313,7 +359,10 @@ theorem thickened.eventually_forall_graphCoord_mem (α : A) {V : Set α.val.char
 `thickened.continuousAt_graphCoord`, let `K ⊆ D` be compact and `thickened.chartBase A α c₀ ∈ V`,
 and let `Φ` be a map from `M × ((γ : A) → γ.val.chart.X)` to a uniform space, continuous on an
 open set `O` that contains `W_{c₀} w` for every `w ∈ K`. Then `Φ ∘ W_c` converges to
-`Φ ∘ W_{c₀}` uniformly on `K` as `c` tends to `c₀`. -/
+`Φ ∘ W_{c₀}` uniformly on `K` as `c` tends to `c₀`. To read a `γ`-coordinate in a fibre chart of
+the family of `γ`, take for `O` the points whose `γ`-coordinate lies in its domain; every
+`v_γ w` lies in the smooth locus (`thickened.snd_graphCoord_mem_smoothLocus`), and
+`thickened.tendstoUniformlyOn_snd_graphCoord` treats a map continuous on all of it. -/
 theorem thickened.tendstoUniformlyOn_graphCoord (α : A) {V : Set α.val.chart.B} {D : Set ℂ}
     (hV : IsOpen V) (hD : IsOpen D) {σ : α.val.chart.B × ℂ → α.val.chart.Y}
     (hσc : ContinuousOn σ (V ×ˢ D))
@@ -338,6 +387,27 @@ theorem thickened.tendstoUniformlyOn_graphCoord (α : A) {V : Set α.val.chart.B
     exact ((hΦ.continuousAt (hO.mem_nhds (hc.2 w hw))).comp
       (f := fun q : thickened Jfam g n β A × ℂ ↦ thickened.graphCoord A α σ q.1 q.2)
       (thickened.continuousAt_graphCoord α hV hD hσc hσ hc.1 (hKD hw))).continuousWithinAt
+
+/-- **The `γ`-coordinates of the graph coordinates converge uniformly on compact sets.** With
+`σ`, `K` and `c₀` as in `thickened.tendstoUniformlyOn_graphCoord`, let `γ` be a datum of `A` and
+`Φ` a map from the total space of the chart of `γ` to a uniform space, continuous on the smooth
+locus of its family. Then `w ↦ Φ (v_γ w)`, read in `W_c`, converges to its value at `c₀`
+uniformly on `K` as `c` tends to `c₀`. The hypothesis on the open set of
+`thickened.tendstoUniformlyOn_graphCoord` holds by `thickened.snd_graphCoord_mem_smoothLocus`. -/
+theorem thickened.tendstoUniformlyOn_snd_graphCoord (α : A) {V : Set α.val.chart.B}
+    {D : Set ℂ} (hV : IsOpen V) (hD : IsOpen D) {σ : α.val.chart.B × ℂ → α.val.chart.Y}
+    (hσc : ContinuousOn σ (V ×ˢ D))
+    (hσ : ∀ q ∈ V ×ˢ D, α.val.chart.family.proj (α.val.chart.family.incl (σ q)) = q.1)
+    {c₀ : thickened Jfam g n β A} (hc₀ : thickened.chartBase A α c₀ ∈ V) {K : Set ℂ}
+    (hK : IsCompact K) (hKD : K ⊆ D) (γ : A) {E : Type*} [UniformSpace E]
+    {Φ : γ.val.chart.X → E} (hΦ : ContinuousOn Φ γ.val.chart.family.smoothLocus) :
+    TendstoUniformlyOn (fun c w ↦ Φ ((thickened.graphCoord A α σ c w).2 γ))
+      (fun w ↦ Φ ((thickened.graphCoord A α σ c₀ w).2 γ)) (𝓝 c₀) K :=
+  have hγ : Continuous fun q : M × ((γ : A) → γ.val.chart.X) ↦ q.2 γ :=
+    (continuous_apply γ).comp continuous_snd
+  thickened.tendstoUniformlyOn_graphCoord α hV hD hσc hσ hc₀ hK hKD
+    (γ.val.chart.family.isOpen_smoothLocus.preimage hγ) (hΦ.comp hγ.continuousOn fun _ ↦ id)
+    fun _ hw ↦ thickened.snd_graphCoord_mem_smoothLocus α (hσ _ ⟨hc₀, hKD hw⟩) γ
 
 end Continuity
 
