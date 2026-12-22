@@ -37,10 +37,13 @@ coordinate.
   homeomorphism (`SymplecticGeometry.IsNormalCoordinate.isHomeomorph_toSndSlice`) that commutes
   with the inclusions into `T` (`SymplecticGeometry.IsNormalCoordinate.coe_coe_toSndSlice_apply`)
   and sends the manifold interior of `C` to that of `C₂`, for their charts given by `ν` and by the
-  second step (`SymplecticGeometry.IsNormalCoordinate.toSndSlice_mem_interior_iff`).
+  second step (`SymplecticGeometry.IsNormalCoordinate.sndSliceChartedSpace`,
+  `SymplecticGeometry.IsNormalCoordinate.toSndSlice_mem_interior_iff`): in both, the manifold
+  interior is the trace of that of `T`
+  (`SymplecticGeometry.IsNormalCoordinate.mem_interior_sndSlice_iff`).
 
-The proofs read the interiors through `SymplecticGeometry.IsNormalCoordinate.interior_eq`, and
-the charts on `C₁` through Tau Ceti's `TauCeti.IsSliceChart.subtypeChart`.
+The proofs read the interiors through `SymplecticGeometry.IsNormalCoordinate.mem_interior_iff`,
+and the charts on `C₁` through Tau Ceti's `TauCeti.IsSliceChart.subtypeChart`.
 
 ## References
 
@@ -60,16 +63,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {I₂ : ModelWithCorners 𝕜 E₂ H₂}
   {F₁ : Type*} [TopologicalSpace F₁] [Zero F₁]
   {F₂ : Type*} [NormedAddCommGroup F₂]
-
-/-- A point of `F₂ × H₂` is sent by the product model `𝓘(𝕜, F₂).prod I₂` into the interior of
-its range exactly when `I₂` sends its second coordinate into the interior of its range. -/
-theorem ModelWithCorners.prod_apply_mem_interior_range_iff [NormedSpace 𝕜 F₂]
-    (p : ModelProd F₂ H₂) :
-    (𝓘(𝕜, F₂).prod I₂) p ∈ interior (range (𝓘(𝕜, F₂).prod I₂)) ↔
-      I₂ p.2 ∈ interior (range I₂) := by
-  rw [ModelWithCorners.range_prod, interior_prod_eq, modelWithCornersSelf_coe, range_id,
-    interior_univ, ModelWithCorners.prod_apply, mem_prod]
-  simp
 
 namespace SymplecticGeometry
 
@@ -93,9 +86,9 @@ theorem trans_prodAssoc [NormedSpace 𝕜 F₂] {ν : T → F₁ × F₂} {C : S
   · simp [← Homeomorph.coe_toEquiv, Homeomorph.prodAssoc_toEquiv, he.fst_eq y (hs y hy)]
   · rw [hC₁ y (hs y hy), ← he.fst_eq y (hs y hy)]
     simp [← Homeomorph.coe_toEquiv, Homeomorph.prodAssoc_toEquiv]
-  · rw [he.mem_interior_iff y (hs y hy)]
-    erw [ModelWithCorners.prod_apply_mem_interior_range_iff]
-    simp [← Homeomorph.coe_toEquiv, Homeomorph.prodAssoc_toEquiv]
+  · rw [he.mem_interior_iff y (hs y hy), ModelWithCorners.range_prod, interior_prod_eq,
+      modelWithCornersSelf_coe, range_id, interior_univ]
+    simp [← Homeomorph.coe_toEquiv, Homeomorph.prodAssoc_toEquiv, ModelWithCorners.prod_apply]
 
 end IsNormalSliceChart
 
@@ -130,6 +123,10 @@ theorem subset_fstSlice : C ⊆ h.fstSlice := fun x hx ↦ by
 normal slice chart of the first slice (`IsNormalCoordinate.isNormalSliceChart_fstSliceChart`). -/
 noncomputable def fstSliceChart (x : C) : OpenPartialHomeomorph T (F₁ × ModelProd F₂ H₂) :=
   (h.chart x).trans (Homeomorph.prodAssoc F₁ F₂ H₂).toOpenPartialHomeomorph
+
+theorem fstSliceChart_def (x : C) :
+    h.fstSliceChart x = (h.chart x).trans (Homeomorph.prodAssoc F₁ F₂ H₂).toOpenPartialHomeomorph :=
+  (rfl)
 
 @[simp]
 theorem fstSliceChart_apply (x : C) (y : T) :
@@ -171,7 +168,8 @@ variable [NormedSpace 𝕜 F₂]
 
 theorem isNormalSliceChart_fstSliceChart (x : C) :
     IsNormalSliceChart I (𝓘(𝕜, F₂).prod I₂) (fun y ↦ (ν y).1) h.fstSlice (h.fstSliceChart x) :=
-  (h.isNormalSliceChart_chart x).trans_prodAssoc fun _ hy ↦ h.mem_fstSlice_iff_of_mem_source x hy
+  h.fstSliceChart_def x ▸
+    (h.isNormalSliceChart_chart x).trans_prodAssoc fun _ hy ↦ h.mem_fstSlice_iff_of_mem_source x hy
 
 /-- **The first step of a slice of a slice.** For a normal coordinate `ν : T → F₁ × F₂` of `C`,
 the first component of `ν` is a normal coordinate of the first slice, for the model
@@ -184,7 +182,7 @@ theorem isNormalCoordinate_fstSlice :
 
 /-! ### The second step -/
 
-/-- The chart of `ν` at `x`, read on the first slice: it sends `y` to `((e y).1.2, (e y).2)`
+/-- The chart `e` of `ν` at `x`, read on the first slice: it sends `y` to `((e y).1.2, (e y).2)`
 (`IsNormalCoordinate.sndSliceChart_apply`). -/
 noncomputable def sndSliceChart (x : C) : OpenPartialHomeomorph h.fstSlice (F₂ × H₂) :=
   haveI : Nonempty h.fstSlice := ⟨⟨x, h.subset_fstSlice x.property⟩⟩
