@@ -474,11 +474,11 @@ theorem b_eq_of_hom (f : x ⟶ y) (α : A) : x.b α = y.b α := by
   obtain ⟨w⟩ : Nonempty (Σ i, x.curve.X i) := inferInstance
   rw [← x.proj_chartPoint α w, ← chartPoint_map_hom_apply f α w, proj_chartPoint]
 
-/-- **Thickened maps over a nonempty set of data have at most one arrow between them.** Two
-arrows `x ⟶ y` send a point to points with the same point in the chart of a datum `α ∈ A`, hence
-to the same point of the glued curve (`chartPoint_eq_chartPoint_iff`); an isomorphism out of a
-prestable domain is determined by its action on the glued curve. -/
-theorem subsingleton_hom (hA : A.Nonempty) : Subsingleton (x ⟶ y) := by
+/-- **Thickened maps over a nonempty set of data have at most one arrow between them.** -/
+theorem subsingleton_hom (x y : ThickenedMap Jfam β A) (hA : A.Nonempty) :
+    Subsingleton (x ⟶ y) := by
+  -- For a datum `α`, two arrows send each point to points with the same chart point, hence to the
+  -- same point of the glued curve; an isomorphism out of a prestable domain is determined there.
   obtain ⟨α⟩ := hA.coe_sort
   refine ⟨fun f f' ↦ hom_ext (Functor.Elements.Hom.ext
     (x.isPrestableDomain.gluedCurveHomeomorph_injective (Homeomorph.ext fun z ↦ ?_)))⟩
@@ -490,7 +490,7 @@ theorem subsingleton_hom (hA : A.Nonempty) : Subsingleton (x ⟶ y) := by
 ([Pardon2016], Lemma 9.2.9, the step that makes the automorphism groups of thickened maps finite).
 A subsingleton group is finite (`Finite.of_subsingleton`), which is what `thickened.mk` asks. -/
 theorem subsingleton_aut (x : ThickenedMap Jfam β A) (hA : A.Nonempty) : Subsingleton (Aut x) :=
-  have := subsingleton_hom (x := x) (y := x) hA
+  have := subsingleton_hom x x hA
   ⟨fun _ _ ↦ Aut.ext (Iso.ext (Subsingleton.elim _ _))⟩
 
 /-- **Arrows of thickened maps** from an arrow of the map groupoid between thickened maps with
