@@ -309,8 +309,8 @@ theorem
     ((hηη₁.trans (min_le_right _ _)).trans_lt (half_lt_self hδ)) (min_le_left _ _)
   refine ⟨χ, hχ, fun z hz ↦ ⟨(hT z hz).1, fun ε' s' Z' v' q' m' a hlev hmη ↦ ?_⟩⟩
   obtain ⟨hout, hann, hin⟩ := (hT z hz).2 hlev
-  -- Near `z`, the points other than `z` do not lie over `Z`, since `Z` is finite in the strip.
-  have hZz := eventually_nhdsNE_fract_snd_notMem Z (hZ hz).2
+  -- Near `z`, the points other than `z` do not lie over `Z`, since `Z` is finite.
+  have hZz := eventually_nhdsNE_fract_snd_notMem Z z
   -- The neck radius `ρ`, so small that the necks eventually lie in the ball `ball 0 S`.
   obtain ⟨R₀, hR₀, hR₀S⟩ := Metric.isOpen_iff.1 isOpen_ball z (hS hz)
   obtain ⟨ρ, hρE, hρ⟩ := ((hann hmη).and (Ioo_mem_nhdsGT (div_pos hR₀ three_pos))).exists
@@ -324,11 +324,6 @@ theorem
     have h1 := (norm_equivRealProdCLM_sub_le w (s' k)).trans hw.2
     rw [← dist_eq_norm] at h1
     linarith [dist_triangle (equivRealProdCLM w) (s' k) z, hρ.2]
-  have hequiv : Tendsto equivRealProdCLM (𝓝[≠] (equivRealProdCLM.symm z)) (𝓝[≠] z) := by
-    simpa [Tendsto] using (equivRealProdCLM.toHomeomorph.map_punctured_nhds_eq
-      (equivRealProdCLM.symm z)).le
-  have hsymm : Tendsto equivRealProdCLM.symm (𝓝[≠] z) (𝓝[≠] (equivRealProdCLM.symm z)) := by
-    simpa [Tendsto] using (equivRealProdCLM.symm.toHomeomorph.map_punctured_nhds_eq z).le
   -- The homothety `w ↦ 8 w` of `ℂ` followed by the real coordinates is proper.
   have h8coc : Tendsto (fun w : ℂ ↦ equivRealProdCLM ((8 : ℝ) • w)) (cocompact ℂ)
       (cocompact (ℝ × ℝ)) :=
@@ -346,7 +341,8 @@ theorem
     (.of_forall fun k y _ ↦
       (x (χ k)).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i (χ k)) (hr' (χ k)) y)
     hAΩ ?_ ?_ ?_ ?_ ?_ ?_ (hlev.tendsto_cocompact.comp h8coc)
-  · simpa [comp_def] using hlim.comp hsymm
+  · rw [← map_equivRealProdCLM_nhdsNE z]
+    exact tendsto_map'_iff.2 (by simpa [comp_def] using hlim)
   · -- The ratio of the bubble scale to the outer scale is `8 ε'ₖ`, which tends to `0⁺`.
     refine tendsto_nhdsWithin_iff.2 ⟨?_, (hlev.tendsto_scale.eventually
       self_mem_nhdsWithin).mono fun k hk ↦ ?_⟩
@@ -364,7 +360,7 @@ theorem
     simpa only [mul_one, comp_apply, hKt] using hout η' hη'
   · simpa [comp_def] using (equivRealProdCLM.symm.continuous.tendsto z).comp hlev.tendsto_center
   · -- Off `z`, the shifted cylinders converge to `v`.
-    filter_upwards [hequiv.eventually hZz] with w hw
+    filter_upwards [(map_equivRealProdCLM_nhdsNE z).le hZz] with w hw
     simpa [comp_def] using ((he.continuous.tendsto _).comp (hv _ hw)).comp hχ.tendsto_atTop
   · -- Near infinity, the rescalings at the root converge to `w ↦ v'(8 w)`.
     filter_upwards [h8coc Z'.finite_toSet.isCompact.compl_mem_cocompact] with w hw
