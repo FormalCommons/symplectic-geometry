@@ -598,7 +598,7 @@ except `GluingChart.lean`.
   stable tree `C` (`hC : C.IsStable`), and `TreeCurve.crossRatios_plumb`: its
   cross ratios as rational functions of `(s, t)` near `0`, equal to
   `C.crossRatios` at `(0, 0)`.
-- `Smooth/Chart.lean`: `TreeCurve.chartLabels C` (the triples and
+- `Smooth/Chart.lean`: `TreeCurve.chartLabels C hC` (the triples and
   quadruples of labels of decision 9), `crossRatioChart C : Moduli L → (Fin
   (card L - 3) → ℂ)`, and `crossRatioChart_plumb`,
   `plumb_crossRatioChart`: the chart is a homeomorphism of a neighbourhood

@@ -747,14 +747,14 @@ The field `Y` is a choice, determined only on `[0, 1] × M`. -/
 noncomputable def grayDiffeotopy (hξ : IsContactFamily ξ) : Diffeotopy I ∞ M :=
   timeDependentFlowDiffeotopy le_top hξ.exists_grayField.choose_spec.1
     (isCompleteVectorField_timeDependentSuspensionField_of_compactSpace
-      (hξ.exists_grayField.choose_spec.1.of_le (by simp)))
+      (hξ.exists_grayField.choose_spec.1.of_le ENat.LEInfty.out))
 
 /-- The Gray isotopy is the time-dependent diffeotopy of the Gray field chosen by
 `SymplecticGeometry.IsContactFamily.exists_grayField`. -/
 theorem grayDiffeotopy_def (hξ : IsContactFamily ξ) :
     hξ.grayDiffeotopy = timeDependentFlowDiffeotopy le_top hξ.exists_grayField.choose_spec.1
       (isCompleteVectorField_timeDependentSuspensionField_of_compactSpace
-        (hξ.exists_grayField.choose_spec.1.of_le (by simp))) :=
+        (hξ.exists_grayField.choose_spec.1.of_le ENat.LEInfty.out)) :=
   (rfl)
 
 /-- The Gray isotopy at time `t` is the time-dependent flow from time `0` to time `t` of a smooth

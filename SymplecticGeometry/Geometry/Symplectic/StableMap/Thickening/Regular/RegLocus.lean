@@ -78,12 +78,13 @@ it on smooth variations.
 
 Milestone: *Thickened moduli spaces of stable maps* (`Q40JG`, `KS994@1`), the regular loci. -/
 def regLocus : Set (thickened Jfam g n β A) :=
-  {c | thickened.lift (fun x _ ↦ Subsingleton (Aut x) ∧
+  {c | ObjectProperty.IsoClasses.lift (fun x _ ↦ Subsingleton (Aut x) ∧
       ∃ w : ∀ α : A, α.val.chart.Unfolding (x.b α),
         IsRegularAt x.curve.data (x.regPerturbation w) x.u x.e)
-    (fun _ _ _ _ h ↦ propext <| and_congr
-      (h.elim Iso.subsingleton_aut_iff)
-      (ThickenedMap.exists_isRegularAt_regPerturbation_iff_of_isIsomorphic h)) c}
+    (fun _ _ _ _ f ↦ propext <| and_congr
+      (Iso.subsingleton_aut_iff ((Groupoid.isoEquivHom _ _).symm f))
+      (ThickenedMap.exists_isRegularAt_regPerturbation_iff_of_isIsomorphic
+        (Groupoid.isIsomorphic_iff_nonempty_hom.mpr ⟨f⟩))) c}
 
 variable {Jfam β A}
 
@@ -91,10 +92,10 @@ variable {Jfam β A}
 of `x` is trivial and the map and the vectors of `x` are a regular point of the perturbation term
 `ThickenedMap.regPerturbation x w` for some family `w` of unfoldings at the points `x.b α`. -/
 theorem mk_mem_regLocus_iff (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) :
-    thickened.mk x hx ∈ regLocus Jfam β A ↔ Subsingleton (Aut x) ∧
+    ObjectProperty.IsoClasses.mk x hx ∈ regLocus Jfam β A ↔ Subsingleton (Aut x) ∧
       ∃ w : ∀ α : A, α.val.chart.Unfolding (x.b α),
         IsRegularAt x.curve.data (x.regPerturbation w) x.u x.e := by
-  rw [regLocus, Set.mem_ofPred_eq, thickened.lift_mk]
+  rw [regLocus, Set.mem_ofPred_eq, ObjectProperty.IsoClasses.lift_mk]
 
 /-- **Regularity in the regular locus holds for every family of unfoldings.** If the chart of
 every datum of `A` has unfoldings (`CurveChart.HasUnfoldings`), the class of a thickened map `x`
@@ -103,7 +104,7 @@ vectors of `x` are a regular point of `ThickenedMap.regPerturbation x w` for eve
 unfoldings at the points `x.b α`. -/
 theorem mem_regLocus_iff_forall (hA : ∀ α : A, α.val.chart.HasUnfoldings)
     (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) :
-    thickened.mk x hx ∈ regLocus Jfam β A ↔ Subsingleton (Aut x) ∧
+    ObjectProperty.IsoClasses.mk x hx ∈ regLocus Jfam β A ↔ Subsingleton (Aut x) ∧
       ∀ w : ∀ α : A, α.val.chart.Unfolding (x.b α),
         IsRegularAt x.curve.data (x.regPerturbation w) x.u x.e := by
   rw [mk_mem_regLocus_iff]
@@ -118,7 +119,7 @@ map `x` regular for the unfoldings `w`, the thickened map `γ • x` is regular 
 `TauCeti.ImplicitAtlas.Core.act_mem_regLocus`. -/
 theorem act_mem_regLocus (γ : (α : A) → α.val.Γ) {c : thickened Jfam g n β A}
     (hc : c ∈ regLocus Jfam β A) : γ • c ∈ regLocus Jfam β A := by
-  induction c with | h x hx => ?_
+  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
   rw [thickened.smul_mk, mk_mem_regLocus_iff]
   obtain ⟨hs, w, hw⟩ := (mk_mem_regLocus_iff x hx).1 hc
   -- `γ • x` keeps the curve and the map of `x`, and its points `b α` are `γ α • x.b α`, by the

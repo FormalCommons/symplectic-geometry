@@ -252,7 +252,7 @@ thrice-marked Riemann sphere. -/
 @[simp]
 theorem classify_threePointedSphereChart (b : threePointedSphereChart.B) :
     threePointedSphereChart.classify b =
-      curveModuli.mk threePointedSphere isStableDomainCurve_threePointedSphere := by
+      ObjectProperty.IsoClasses.mk threePointedSphere isStableDomainCurve_threePointedSphere := by
   simp only [CurveChart.classify_def, threePointedSphereChart_fibre]
 
 /-- **The stabilizer of the point of `threePointedSphereChart`** has one element. -/

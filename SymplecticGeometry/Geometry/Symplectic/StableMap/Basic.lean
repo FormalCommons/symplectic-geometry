@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Manifold.PrestableMap.StableClasses
 public import Mathlib.CategoryTheory.Groupoid.Discrete
+public import SymplecticGeometry.CategoryTheory.IsoClasses
 public import Mathlib.CategoryTheory.IsomorphismClasses
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
@@ -68,8 +69,9 @@ nodal curves (a `TauCeti.NodalGluing.AuxiliaryIso`) that sends the mark labelled
 labelled `i` for each `i : Fin n`, and satisfies `u' ∘ e = u`; since there are no auxiliary marks,
 it permutes no labels. The stable maps form the groupoid of these arrows (a
 `CategoryTheory.InducedCategory` of `CategoryTheory.Discrete P` times the map groupoid), and the
-**moduli set** `SymplecticGeometry.StableMap.moduli Jfam g n β` is its set of isomorphism classes,
-the set $\overline{\mathcal M}^\beta_{g,n}$ of the parameter family. It comes with the parameter
+**moduli set** `SymplecticGeometry.StableMap.moduli Jfam g n β` is its set of isomorphism classes
+(`CategoryTheory.Groupoid.IsoClasses`, whose API it uses), the set
+$\overline{\mathcal M}^\beta_{g,n}$ of the parameter family. It comes with the parameter
 `moduli.param` and the evaluation `moduli.eval` at the marks. The case of one structure is
 `P = PUnit`. The topology of the moduli set is not defined here.
 
@@ -125,8 +127,8 @@ in that universe; every curve of the source is isomorphic to one of them.
 * The groupoid of stable maps, with `SymplecticGeometry.StableMap.homMk`,
   `SymplecticGeometry.StableMap.homMkOfAuxiliaryIso`, and the forgetful functor
   `SymplecticGeometry.StableMap.toElementsFunctor` to the map groupoid.
-* `SymplecticGeometry.StableMap.moduli Jfam g n β`: the moduli set, with
-  `SymplecticGeometry.StableMap.moduli.lift` and `SymplecticGeometry.StableMap.moduli.ind`.
+* `SymplecticGeometry.StableMap.moduli Jfam g n β`: the moduli set, an abbreviation for
+  `CategoryTheory.Groupoid.IsoClasses` of the groupoid of stable maps.
 * `SymplecticGeometry.StableMap.moduli.param`, `SymplecticGeometry.StableMap.moduli.eval`: the
   parameter of a class and the values at its marks.
 * `SymplecticGeometry.StableMap.Divisor`: compact codimension-two submanifolds with boundary, with
@@ -151,8 +153,6 @@ in that universe; every curve of the source is isomorphic to one of them.
   effective.
 * `SymplecticGeometry.StableMap.isIsomorphic_iff`: two stable maps are isomorphic exactly when
   their parameters agree and their underlying maps are isomorphic in the map groupoid.
-* `SymplecticGeometry.StableMap.moduli.mk_eq_mk_iff`: two stable maps have the same class in the
-  moduli set exactly when they are isomorphic.
 * `SymplecticGeometry.StableMap.isTransverse_of_forall_notMem`: a map that misses a divisor is
   transverse to it.
 * `SymplecticGeometry.StableMap.isTransverse_iff_of_range_eq`: transversality to a divisor can be
@@ -427,49 +427,17 @@ the stable maps of type `(g, n)` in the class `β` up to isomorphism.
 
 Milestone: *Thickened moduli spaces of stable maps* (`Q40JG`, `KS994@1`), the moduli space of
 stable maps, as a set. -/
-def moduli : Type 1 :=
-  Quotient (isIsomorphicSetoid.{0} (StableMap Jfam g n β))
-
-/-- The isomorphism class of a stable map. -/
-def moduli.mk (x : StableMap Jfam g n β) : moduli Jfam g n β :=
-  Quotient.mk _ x
-
-/-- A function on stable maps that takes the same value on isomorphic stable maps, as a function
-on the moduli set. -/
-def moduli.lift {α : Sort*} (f : StableMap Jfam g n β → α)
-    (hf : ∀ x y, IsIsomorphic x y → f x = f y) : moduli Jfam g n β → α :=
-  Quotient.lift f hf
-
-@[simp]
-theorem moduli.lift_mk {α : Sort*} (f : StableMap Jfam g n β → α)
-    (hf : ∀ x y, IsIsomorphic x y → f x = f y) (x : StableMap Jfam g n β) :
-    moduli.lift f hf (moduli.mk x) = f x :=
-  (rfl)
-
-/-- **Induction on the moduli set**: a property that holds for the class of every stable map
-holds for every element of the moduli set. -/
-@[elab_as_elim, induction_eliminator]
-theorem moduli.ind {motive : moduli Jfam g n β → Prop} (h : ∀ x, motive (moduli.mk x))
-    (c : moduli Jfam g n β) : motive c :=
-  Quotient.ind h c
-
-theorem moduli.mk_surjective : Function.Surjective (moduli.mk : StableMap Jfam g n β → _) :=
-  Quotient.mk_surjective
-
-theorem moduli.mk_eq_mk_iff : moduli.mk x = moduli.mk y ↔ IsIsomorphic x y :=
-  Quotient.eq (r := isIsomorphicSetoid.{0} (StableMap Jfam g n β))
-
-/-- Isomorphic stable maps have the same class. -/
-theorem moduli.mk_eq_mk_of_iso (e : x ≅ y) : moduli.mk x = moduli.mk y :=
-  moduli.mk_eq_mk_iff.mpr ⟨e⟩
+abbrev moduli : Type 1 :=
+  Groupoid.IsoClasses (StableMap Jfam g n β)
 
 /-- The parameter of a class of stable maps. -/
 def moduli.param : moduli Jfam g n β → P :=
-  moduli.lift StableMap.p fun _ _ ⟨e⟩ ↦ p_eq_of_hom e.hom
+  Groupoid.IsoClasses.lift StableMap.p fun _ _ e ↦ p_eq_of_hom e
 
 @[simp]
-theorem moduli.param_mk (x : StableMap Jfam g n β) : (moduli.mk x).param = x.p :=
-  moduli.lift_mk _ _ x
+theorem moduli.param_mk (x : StableMap Jfam g n β) :
+    moduli.param (Groupoid.IsoClasses.mk x) = x.p :=
+  Groupoid.IsoClasses.lift_mk _ _ x
 
 /-- The values of a stable map at its marks, in the order of their labels. -/
 def eval (x : StableMap Jfam g n β) : Fin n → M :=
@@ -487,11 +455,12 @@ theorem eval_eq_of_hom (f : x ⟶ y) : x.eval = y.eval :=
 
 /-- The values at the marks of a class of stable maps. -/
 def moduli.eval : moduli Jfam g n β → (Fin n → M) :=
-  moduli.lift StableMap.eval fun _ _ ⟨e⟩ ↦ eval_eq_of_hom e.hom
+  Groupoid.IsoClasses.lift StableMap.eval fun _ _ e ↦ eval_eq_of_hom e
 
 @[simp]
-theorem moduli.eval_mk (x : StableMap Jfam g n β) : (moduli.mk x).eval = x.eval :=
-  moduli.lift_mk _ _ x
+theorem moduli.eval_mk (x : StableMap Jfam g n β) :
+    moduli.eval (Groupoid.IsoClasses.mk x) = x.eval :=
+  Groupoid.IsoClasses.lift_mk _ _ x
 
 /-! ### Divisors -/
 

@@ -10,7 +10,7 @@ public import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Pure
 public import TauCeti.AlgebraicTopology.SimplicialComplex.VertexScheme
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
-import TauCeti.Analysis.Convex.OpenSimplex
+import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 import TauCeti.Analysis.Convex.SimplicialComplex.Carrier
 
 /-!
@@ -180,11 +180,9 @@ theorem IsSubdivision.card_le_card_of_maximal (h : L.IsSubdivision K)
     (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E))
     (hs : Maximal (· ∈ L.faces) s) (ht : t ∈ K.faces)
     (hst : convexHull ℝ (s : Set E) ⊆ convexHull ℝ (t : Set E)) : t.card ≤ s.card := by
-  have := (L.nonempty_of_mem_faces hs.prop).coe_sort
-  set x := Finset.univ.centroid ℝ ((↑) : s → E)
-  have hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (s : Set E)) := by
-    have h0 := (L.indep hs.prop).centroid_mem_intrinsicInterior_convexHull
-    rwa [Subtype.range_coe_subtype, Finset.setOfPred_mem] at h0
+  set x := s.centroid ℝ id
+  have hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (s : Set E)) :=
+    L.centroid_mem_intrinsicInterior_convexHull hs.prop
   have hxs : x ∈ convexHull ℝ (s : Set E) := intrinsicInterior_subset hx
   have hloc := mem_nhdsWithin_iff_eventually.1
     (convexHull_mem_nhdsWithin_space_of_maximal hL hs hx)
