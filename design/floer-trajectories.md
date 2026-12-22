@@ -681,7 +681,7 @@ stable-map datum `α` pulls back `α.perturbation e` with it.
   trajectories of `GromovTopology.lean` record the marks of each `α` among
   their extra marks by a map `Σ α : I, Fin (r α) → Fin r'`, which need not
   be injective, since the marks of different data may coincide.
-  `Floer.thickenedModuli σ p q 𝔰 I` is the quotient of the stable ones by
+  `Floer.thickenedModuli σ p q h 𝔰 I` is the quotient of the stable ones by
   isomorphism.
 - The atlas data (`Atlas.lean`), with the types of the fields of
   `TauCeti.ImplicitAtlas.Core`: the action of $\Gamma_I=\prod_{\alpha\in I}S_{r_\alpha}$
@@ -748,7 +748,7 @@ uses nothing of holomorphic curves.
 - The same for thickened trajectories: marked thickened trajectories whose
   points include the $r_\alpha$ points of each divisor at recorded
   positions, graphs in `NonemptyCompacts (𝒵 × X × E_I)`, and the topology
-  on `thickenedModuli σ p q 𝔰 I`; with `continuous_act`,
+  on `thickenedModuli σ p q h 𝔰 I`; with `continuous_act`,
   `continuous_kuranishi`, `continuous_footprintMap`, which
   `ImplicitAtlas.Core` asks for. Part of `96N76`.
 
