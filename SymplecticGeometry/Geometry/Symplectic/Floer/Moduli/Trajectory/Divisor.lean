@@ -462,7 +462,14 @@ variable (M) in
 theorem range_simplexIncl_zero : range (simplexIncl M 0) = univ := by
   rw [range_simplexIncl, TauCeti.orderPolytope_eq_univ, univ_prod_univ, univ_prod_univ]
 
-variable [TopologicalSpace M] [ChartedSpace E M]
+variable [TopologicalSpace M]
+
+variable (M n) in
+/-- `M × S¹ × Δⁿ` carries the topology induced from `M × S¹ × ℝⁿ`. -/
+theorem isEmbedding_simplexIncl : Topology.IsEmbedding (simplexIncl M n) :=
+  Topology.IsEmbedding.id.prodMap (Topology.IsEmbedding.id.prodMap .subtypeVal)
+
+variable [ChartedSpace E M]
 
 /-- A chart of a divisor `D ⊆ M × S¹ × Δⁿ` at a point `p`, where `M` is modelled on `E` through
 `I`: a model `model` in `ℝ^N`, `N = dim E + 1 + n`, and a homeomorphism `chart` from an open
