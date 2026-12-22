@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Basic
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
+import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Energy
 import SymplecticGeometry.MeasureTheory.Integral.ConcentrationAnnulus
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
@@ -210,7 +211,8 @@ theorem eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap
       (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v) (𝓝 z) :=
     ⟨univ ×ˢ Ioo (-1) 1, prod_mem_nhds univ_mem
       (Ioo_mem_nhds (by linarith [(hZ hz).2.1]) (hZ hz).2.2),
-      σ.integrableOn_univ_prod_Ioo_floerEnergyDensity_flowLineHamiltonian ℓ hvper hvint⟩
+      ω.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic (fun _ _ ↦ rfl)
+        (σ.flowLineHamiltonian_add_one ℓ) hvper hvint⟩
   have hmz := (hm z hz).mono fun _ h ↦ h.comp hχ.tendsto_atTop
   have hcen : Tendsto s' atTop (𝓝 z) := hc.tendsto_center
   have hscale : Tendsto ε' atTop (𝓝 0) := tendsto_nhds_of_tendsto_nhdsWithin hc.tendsto_scale
