@@ -39,7 +39,8 @@ of `σ` the transports are inverse bijections (`PartialDiffeomorph.bijOn_fiberTr
 When `σ` lies over `N` for a map `f` differentiable at `σ q`, the differential of `f` sends
 `dσ v` to the component of `v` in `N` (`PartialDiffeomorph.mfderiv_mfderiv_apply_eq_fst`), so
 `dσ` sends the vectors tangent to `{b} × F` into the kernel of `df`; conversely, each vector in
-that kernel is `dσ (0, (dσ⁻¹ u).2)` (`PartialDiffeomorph.mfderiv_mk_zero_snd_mfderiv_symm`).
+that kernel is `dσ (0, (dσ⁻¹ u).2)` (`PartialDiffeomorph.mfderiv_mk_zero_snd_mfderiv_symm`), and
+is `0` when `(dσ⁻¹ u).2` is (`PartialDiffeomorph.eq_zero_of_snd_mfderiv_symm_eq_zero`).
 
 ## References
 
