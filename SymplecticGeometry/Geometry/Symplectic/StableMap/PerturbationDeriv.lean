@@ -27,9 +27,21 @@ the existential:
   derivative of `∂bar_J` (`SymplecticGeometry.StableMap.sectionDeriv_delbar_eq_smul_add_smul`)
   to the first, and so needs a manifold `M` without boundary; the first holds on any manifold.
 
+* `SymplecticGeometry.StableMap.Perturbation.sectionDeriv_const_eq_toFun_deriv`: along a constant
+  family of maps, the derivative of the perturbation term is `η u₀ z (∂_t e t)`.
+
 * `SymplecticGeometry.StableMap.Perturbation.sectionDeriv_eq_toFun_deriv_of_eq_zero`: along a
   smooth family with `e 0 = 0`, the derivative of the perturbation term is `η (u 0) z (∂_t e t)`.
-  It follows from the first, applied to the families `t ↦ (u t, 0)` and `t ↦ (u 0, e t)`.
+  It follows from the first, applied to the families `t ↦ (u t, 0)` and `t ↦ (u 0, e t)`,
+  and from the previous one.
+
+* `SymplecticGeometry.StableMap.linearization_const_eq_toFun_deriv`: along a constant family of
+  maps, the vertical linearization is `η u₀ z (∂_t e t)`.
+
+* `SymplecticGeometry.StableMap.linearization_eq_linearization_const_add`: the vertical
+  linearization along `t ↦ (u t, e t)` is that along `t ↦ (u t, e 0)` plus `η (u 0) z (∂_t e t)`.
+  It follows from `linearization_eq_smul_add_smul`, applied to the families `t ↦ (u t, e 0)` and
+  `t ↦ (u 0, e t)`, and from the previous one.
 
 ## References
 
@@ -88,6 +100,18 @@ theorem sectionDeriv_eq_smul_add_smul (η : Perturbation C E J) (a b : ℝ)
   -- definition of the tangent spaces.
   rfl
 
+/-- **The derivative of a perturbation term along a moving parameter.** Along the constant family
+of maps `t ↦ u₀` and a family of parameters `e` differentiable at `0`, the derivative at `t = 0`
+of `t ↦ η u₀ z (e t)` is `η u₀ z (∂_t e t)`, since `η u₀ z` is linear in the parameter. -/
+theorem sectionDeriv_const_eq_toFun_deriv (η : Perturbation C E J) (u₀ : (Σ i, C i) → M)
+    (he : DifferentiableAt ℝ e 0) (z : Σ i, C i) :
+    sectionDeriv (fun _ ↦ u₀) (fun t w ↦ η.toFun u₀ w (e t)) z = η.toFun u₀ z (deriv e 0) := by
+  rw [sectionDeriv_const]
+  -- The derivative is computed in `ℂ →L[ℝ] E'`: Lean finds no norm on the maps between the
+  -- tangent spaces, which are that space only by definition.
+  exact (HasFDerivAt.comp_hasDerivAt (E := ℂ →L[ℝ] E') (0 : ℝ) (η.toFun u₀ z).hasFDerivAt
+    he.hasDerivAt).deriv
+
 /-- **The derivative of a perturbation term at the zero parameter.** Along a smooth family
 `t ↦ (u t, e t)` with `e 0 = 0`, the derivative at `t = 0` of `t ↦ η (u t) z (e t)` is
 `η (u 0) z (∂_t e t)`: since `η` is linear in the parameter, the variation of the map contributes
@@ -101,11 +125,7 @@ theorem sectionDeriv_eq_toFun_deriv_of_eq_zero (η : Perturbation C E J)
     (fun z ↦ by simp [variation_apply]) (by simp)]
   simp only [map_zero, sectionDeriv_zero (hu.continuous z).continuousAt, smul_zero, zero_add,
     one_smul]
-  rw [sectionDeriv_const]
-  -- The derivative is computed in `ℂ →L[ℝ] E'`: Lean finds no norm on the maps between the
-  -- tangent spaces, which are that space only by definition.
-  exact (HasFDerivAt.comp_hasDerivAt (E := ℂ →L[ℝ] E') (0 : ℝ) (η.toFun (u 0) z).hasFDerivAt
-    ((he.differentiable (by simp)) 0).hasDerivAt).deriv
+  exact η.sectionDeriv_const_eq_toFun_deriv (u 0) ((he.differentiable (by simp)) 0) z
 
 end Perturbation
 
@@ -139,6 +159,33 @@ theorem linearization_eq_smul_add_smul [I.Boundaryless] (η : Perturbation C E J
       (a • D₁ + b • D₂) + (a • N₁ + b • N₂) = a • (D₁ + N₁) + b • (D₂ + N₂) := by
     module
   exact key _ _ _ _
+
+/-- **The vertical linearization along a moving parameter.** Along the constant family of maps
+`t ↦ u₀` and a family of parameters `e` differentiable at `0`, the vertical linearization at `z`
+is `η u₀ z (∂_t e t)`: the term `∂bar_J u₀` does not move, and `η u₀ z` is linear in the
+parameter. -/
+theorem linearization_const_eq_toFun_deriv (η : Perturbation C E J) (u₀ : (Σ i, C i) → M)
+    (he : DifferentiableAt ℝ e 0) (z : Σ i, C i) :
+    linearization η (fun _ ↦ u₀) e z = η.toFun u₀ z (deriv e 0) := by
+  rw [linearization_def, sectionDeriv_const]
+  -- The derivative is computed in `ℂ →L[ℝ] E'`.
+  exact ((HasFDerivAt.comp_hasDerivAt (E := ℂ →L[ℝ] E') (0 : ℝ) (η.toFun u₀ z).hasFDerivAt
+    he.hasDerivAt).const_add _).deriv
+
+/-- **The vertical linearization splits into a part along the maps and one along the parameter.**
+Along a smooth family `t ↦ (u t, e t)`, the vertical linearization at `z` is that along
+`t ↦ (u t, e 0)`, with the parameter frozen, plus `η (u 0) z (∂_t e t)`. -/
+theorem linearization_eq_linearization_const_add [I.Boundaryless] (η : Perturbation C E J)
+    (hu : IsSmoothFamily I u) (he : ContDiff ℝ ∞ e) (z : Σ i, C i) :
+    linearization η u e z =
+      HAdd.hAdd (α := TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u 0 z))
+        (β := TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u 0 z))
+        (linearization η u (fun _ ↦ e 0) z) (η.toFun (u 0) z (deriv e 0)) := by
+  have hc : IsSmoothFamily I fun _ : ℝ ↦ u 0 := isSmoothFamily_const (hu.contMDiff_apply 0)
+  -- Split the variation into that of `t ↦ (u t, e 0)` and that of `t ↦ (u 0, e t)`.
+  rw [linearization_eq_smul_add_smul η 1 1 hu hu hc he contDiff_const he rfl rfl rfl rfl
+    (fun z ↦ by simp [variation_apply]) (by simp), one_smul, one_smul,
+    linearization_const_eq_toFun_deriv η (u 0) ((he.differentiable (by simp)) 0)]
 
 end StableMap
 

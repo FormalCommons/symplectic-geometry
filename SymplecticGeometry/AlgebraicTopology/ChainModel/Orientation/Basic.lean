@@ -58,6 +58,8 @@ subcomplexes.
 * `SymplecticGeometry.PLCell.toFinsetFinsupp_orientationProd_tmul`: the value of
   `SymplecticGeometry.PLCell.orientationProd` on pure tensors, as a function on finite sets of
   vertices.
+* `SymplecticGeometry.PLCell.ofEq_orientationProd_tmul`: the value of
+  `SymplecticGeometry.PLCell.orientationProd` on pure tensors, read as relative top cycles.
 
 ## References
 
@@ -180,6 +182,19 @@ def orientationProd (s : X.Idx) (t : Y.Idx) :
     X.orientation s ⊗[ℤ] Y.orientation t ≃ₗ[ℤ]
       (X.prod Y).orientation ((s, t) : (X.prod Y).Idx) :=
   (X.isPseudomanifold s).relativeTopCyclesTensorEquiv (Y.isPseudomanifold t)
+
+/-- Read as relative top cycles (`PLCell.orientation_def`), the image of `z ⊗ w` under
+`PLCell.orientationProd` is the image of `z ⊗ w` under
+`PreAbstractSimplicialComplex.IsPseudomanifold.relativeTopCyclesTensorEquiv` for the subcomplexes
+of `s` and `t`. -/
+theorem ofEq_orientationProd_tmul {s : X.Idx} {t : Y.Idx} (z : X.orientation s)
+    (w : Y.orientation t) :
+    LinearEquiv.ofEq _ _ (orientation_def (X := X.prod Y) (s, t))
+        (X.orientationProd Y s t (z ⊗ₜ w)) =
+      (X.isPseudomanifold s).relativeTopCyclesTensorEquiv (Y.isPseudomanifold t)
+        (LinearEquiv.ofEq _ _ (orientation_def s) z ⊗ₜ
+          LinearEquiv.ofEq _ _ (orientation_def t) w) :=
+  (rfl)
 
 /-- As a function on finite sets of vertices, the image of `z ⊗ w` under `PLCell.orientationProd`
 is the signed staircase product of the functions of `z` and `w`. -/
