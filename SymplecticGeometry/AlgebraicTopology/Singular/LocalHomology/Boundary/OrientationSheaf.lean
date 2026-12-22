@@ -1064,10 +1064,7 @@ theorem orientationSheaf_shortExact (hn : Module.finrank ℝ E = n + 1) :
         (@IsIso.mono_of_iso _ _ _ _ _ hg))
       (Limits.mono_of_source_iso_zero _ h₁.isoZero) (@IsIso.epi_of_iso _ _ _ _ _ hg)
   · have hf' := isIso_stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf k M hf
-      (x := x) (by
-        rw [← SetLike.mem_coe, ModelWithCorners.coe_interiorOpens,
-          ← ModelWithCorners.compl_boundary]
-        exact hx)
+      (x := x) (by rw [← ModelWithCorners.compl_boundary]; exact hx)
     have h₃ := isZero_stalk_pushforward_orientationSheaf_of_notMem k
       (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
       (ModelWithCorners.isClosed_boundary_of_finiteDimensional _ M) hx
