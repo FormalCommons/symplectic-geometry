@@ -61,7 +61,9 @@ the stalk isomorphism of the first slice attaches to `l₁ ↦ f (c (l₁ ⊗ l�
 * The twist by `L₁` moved past the pullbacks along `ψ` and `i₂`, and the twist by `L₂` past the
   pullback along `ψ`, by `TopCat.Sheaf.pullbackSheafComposeIso`
   (`stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackSheafComposeComparison_app_hom`, and
-  `stalkFunctor_map_pullbackSheafComposeIso_inv_app_hom_comp_stalkPullbackIso_inv` for its inverse).
+  `stalkFunctor_map_pullbackSheafComposeIso_inv_app_hom_comp_stalkPullbackIso_inv` for its inverse,
+  with its form for the twist by a module on the germ of a morphism,
+  `stalkCompIso_ihom_stalkPullbackIso_inv_pullbackSheafComposeIso_inv_apply`).
 * `ψ^* i₂^*` of the slice isomorphism of the first step,
   `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso`, and then `ψ^*` of that of the
   second step
@@ -708,38 +710,12 @@ theorem stalkCompIso_hom_stalkPullbackIso_inv_stalkFunctor_map_twoStepSliceFstIs
       ConcreteCategory.comp_apply]
   refine LinearMap.ext fun l₂ ↦ ?_
   rw [twoStepSliceFstIso_hom]
-  -- `erw` here and below: the sheaves of the steps agree with those of `key`, `key2` and the
-  -- lemma of the first slice only up to unfolding `Functor.comp_obj` and `sheafCompose_obj_obj`
+  -- `erw` here and below: the sheaves of the steps agree with those of `key`, of the stalk lemma
+  -- for `ihom` of `pullbackSheafComposeIso` and of the lemma of the first slice only up to
+  -- unfolding `Functor.comp_obj` and `sheafCompose_obj_obj`
   erw [key]
-  have key2 {Fs : (TopCat.of h.sndSlice).Sheaf (ModuleCat.{w} k)}
-      {Q : (TopCat.of C).Sheaf (ModuleCat.{w} k)}
-      (Gm : Q ⟶ (TopCat.Sheaf.pullback (ModuleCat.{w} k)
-        (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).obj Fs) (z)
-      (l₂ : ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)) :
-      ((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))
-        (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap y) Fs.presheaf).hom
-        ((TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
-          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap) _ y).inv
-          ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
-            ((TopCat.Sheaf.pullbackSheafComposeIso
-              (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))
-              (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).inv.app Fs).hom
-            ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
-              ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))).map Gm).hom
-              z)))).hom l₂ =
-        (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
-          (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap) Fs y).inv
-          ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map Gm.hom
-            (((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))
-              y Q.presheaf).hom z).hom l₂)) := by
-    rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
-      TopCat.Sheaf.stalkFunctor_map_pullbackSheafComposeIso_inv_app_hom_comp_stalkPullbackIso_inv,
-      ConcreteCategory.comp_apply,
-      ← ConcreteCategory.comp_apply (g := (TopCat.Presheaf.stalkCompIso _ _ _).hom),
-      TopCat.Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom]
-    simp only [ConcreteCategory.comp_apply, ModuleCat.ihom_map_hom_apply]
   erw [ModuleCat.hom_comp, LinearMap.comp_apply]
-  erw [key2]
+  erw [TopCat.Sheaf.stalkCompIso_ihom_stalkPullbackIso_inv_pullbackSheafComposeIso_inv_apply]
   -- the first slice, through the pullbacks
   erw [stalkPullbackIso_inv_stalkFunctor_map_twistedFstSliceIso_hom h k y]
   refine congrArg _ (LinearMap.ext fun l₁ ↦ ?_)
