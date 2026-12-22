@@ -780,12 +780,12 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    The theorem `BoxChainData.IsParamChart.exists_succ` takes the
    hypotheses of `exists_continuousOn_mem_paramChains_succ` on the boxes
    `k`, `k + 1`, with the two structures in place of its hypotheses on `P`,
-   `m`, `h` and `A`; the hypotheses `hS`, `hU`, `hread` of the faces lemma
+   `m`, `h` and `A`; the hypotheses `hS`, `hU` of the faces lemma (its `hread` follows from `hread'`)
    at box `k + 1`; and `stableEquivRange.symm ⟨z', hPz'⟩ ∈ ball 0 (D.r (k + 1)) \ {0}`.
    It keeps the order of choices of that theorem and hides the rest: there
    are `L'`, `δ₁' > 0` and `δ₂' > 0` such that for every
    `ρ₂ ∈ Ioc 0 (min δ₂' (D.r (k + 1)))` and every box estimate at box
-   `k + 1` with slope bound at least `L'`, there are `a' ∈ Ioc 0 a`, `Γ'`,
+   `k + 1` with slope bound at least `L'`, there are `τ₁ > 0`, `a' ∈ Ioc 0 a`, `Γ'`,
    `P'`, `h₁`, `T₁` such that, for `D'` the data with
    `ρ₀ (k + 1) = ρ₂` and `Γ₁ = Function.update Γ (k + 1) (D.succDisc μ Γ' pr)`:
    `D'.IsParamChart Γ₁ (k + 1) a' S' (D'.succChains G Γ₁ a' δ₁' pr) P'`;
