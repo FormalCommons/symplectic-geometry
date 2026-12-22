@@ -5,12 +5,14 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Energy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Surface
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereCompactness
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 import SymplecticGeometry.MeasureTheory.Integral.ConcentrationLimit
 import TauCeti.Geometry.Symplectic.Floer.Compactness.RemovableSingularity.Discrete
@@ -46,6 +48,13 @@ differentiable map `e : M → F`
 constant comes from the compactness of `M`
 (`Floer.JHSimplex.exists_pos_forall_mul_norm_mvfderiv_sq_le`).
 
+Both results apply to the sphere components of a sequence of Floer trajectories of bounded
+energy, reparametrized by any pseudoholomorphic diffeomorphisms of the Riemann sphere, such as
+Möbius maps: along a subsequence, the reparametrized spheres converge off finitely many bubbling
+points to a smooth pseudoholomorphic limit sphere, and their energies
+`Floer.Trajectory.sphereEnergy` converge to its energy plus the masses of the bubbling points
+(`Floer.Trajectory.exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset`).
+
 ## Proof
 
 In each chart, Tau Ceti's removal of finitely many finite-energy punctures,
@@ -66,6 +75,13 @@ On each disc, whose closure lies in `|z| < 2` and whose boundary meets no bubbli
 energies converge to that of the limit plus the masses inside
 (`MeasureTheory.tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset`), and the limit
 reading agrees with that of the limit sphere off the bubbling points.
+
+For trajectories, a sphere component composed with a pseudoholomorphic diffeomorphism is smooth
+and pseudoholomorphic for the structure of `σ` at its point of attachment
+(`Floer.Trajectory.isPseudoholomorphic_sphereMap`), and has the energy of the component, by Tau
+Ceti's `TauCeti.SmoothTwoForm.energy_comp_diffeomorph`; that energy is at most the energy of the
+trajectory (`Floer.Trajectory.sphereEnergy_le_energy`). So the compactness theorem and the two
+results above apply to these spheres.
 
 ## References
 
@@ -389,5 +405,117 @@ theorem exists_contMDiff_isPseudoholomorphic_onePoint_eq_off_finset (σ : JHSimp
     (hJc b₀) hZ hZ' hv hhol hint hv' hhol' hint' hW hW'
 
 end SymplecticGeometry.Floer.JHSimplex
+namespace SymplecticGeometry.Floer.Trajectory
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type}
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M]
+  {ω : SmoothTwoForm I M} {n : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+open scoped Classical in
+/-- **The limit of the sphere components of a sequence of trajectories, and their energies.** Let
+`σ` be a family of Floer data over the `n`-simplex on a compact boundaryless manifold `M`, and
+`e : M → F` an injective `C¹` map into a normed space. There is a threshold `δ > 0` with the
+following property.
+
+Let `x_k` be Floer trajectories of types `(σ, p_k, q_k)` with energies `Trajectory.energy` at most
+`E₀`, let `v_k` be components of their domains that are not cylinders, and let `g_k` be
+diffeomorphisms of the Riemann sphere that are pseudoholomorphic for its complex structure, such as
+the Möbius maps `Diffeomorph.constSmul`. Let `b_k` be the point of the simplex at the point of
+attachment of `v_k`, so that the sphere `w_k = x_k.sphereMap hv_k ∘ g_k` is pseudoholomorphic for
+`σ.J b_k`. Write `D_s` for the Euclidean disc `|z| < s` in the real coordinates
+`Complex.equivRealProdCLM`. Then there are a subsequence `ψ`, a limit `b₀` of the `b_k` along it, a
+radius `r ∈ (1, 2)`, finite sets `Z ⊆ D_2` and `Z' ⊆ D_2` of bubbling points, none on the circles
+`|z| = r` and `|z| = r⁻¹` respectively, maps `v₀`, `v₀'`, masses `m`, `m'`, and a smooth sphere
+`w₀`, pseudoholomorphic for the complex structure of the Riemann sphere and `σ.J b₀`, such that,
+along the subsequence,
+
+* off `Z`, the readings of the `w_k` in the affine chart converge pointwise to `v₀`, which is the
+  reading of `w₀` there; and likewise in the chart `invChart.symm` at `∞`, off `Z'`, with `v₀'`;
+* every point `z` of `Z` in `D_r` carries a mass `m z ≥ δ`: for small `ε > 0`, the energies of the
+  affine readings of the `w_k` over `ball z ε` converge to `m z` plus the energy of `v₀` over the
+  punctured ball; and likewise every point of `Z'` in `D_{r⁻¹}`, with `m'` and `v₀'`;
+* the energies `Trajectory.sphereEnergy` of the `v_k` converge to the energy of `w₀` plus the
+  masses of the points of `Z` in `D_r` and of `Z'` in `D_{r⁻¹}`. -/
+theorem exists_pos_forall_tendsto_sphereMap_comp_subseq_off_finset (σ : JHSimplex ω n)
+    {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
+    ∃ δ > 0, ∀ ⦃p : ℕ → DiscCappedOrbit ω (σ.vertexH 0)⦄
+      ⦃q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))⦄ ⦃x : ∀ k, Trajectory σ (p k) (q k)⦄
+      ⦃v : ∀ k, (x k).domain.V⦄ (hv : ∀ k, v k ∉ range (x k).domain.cylinders)
+      ⦃g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄ ⦃E₀ : ℝ⦄,
+      (∀ k, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+        (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g k)) →
+      (∀ k, (x k).energy ≤ E₀) →
+      ∃ (ψ : ℕ → ℕ) (b₀ : orderPolytope (Fin n)) (r : ℝ) (Z Z' : Finset (ℝ × ℝ))
+        (v₀ v₀' : ℝ × ℝ → M) (m m' : ℝ × ℝ → ℝ) (w₀ : OnePoint ℂ → M),
+        StrictMono ψ ∧
+        Tendsto (fun k ↦ ((x (ψ k)).flowLine ((x (ψ k)).domain.attachedIndex (v (ψ k)))).curve
+          (OnePoint.cylinderCoord ((x (ψ k)).domain.attachmentPoint (v (ψ k)))).1) atTop
+          (𝓝 b₀) ∧
+        1 < r ∧ r < 2 ∧
+        ↑Z ⊆ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 ∧
+        ↑Z' ⊆ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 ∧
+        (∀ z ∈ Z, ‖equivRealProdCLM.symm z‖ ≠ r) ∧ (∀ z ∈ Z', ‖equivRealProdCLM.symm z‖ ≠ r⁻¹) ∧
+        -- The limit sphere.
+        ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w₀ ∧
+        IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+          (σ.J b₀) w₀ ∧
+        (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z,
+          w₀ (equivRealProdCLM.symm y) = v₀ y) ∧
+        (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z',
+          w₀ (invChart.symm (equivRealProdCLM.symm y)) = v₀' y) ∧
+        -- The convergence off the bubbling points.
+        (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z,
+          Tendsto (fun k ↦ (x (ψ k)).sphereMap (hv (ψ k)) (g (ψ k) (equivRealProdCLM.symm y)))
+            atTop (𝓝 (v₀ y))) ∧
+        (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z',
+          Tendsto (fun k ↦ (x (ψ k)).sphereMap (hv (ψ k))
+            (g (ψ k) (invChart.symm (equivRealProdCLM.symm y)))) atTop (𝓝 (v₀' y))) ∧
+        -- The masses and the energy.
+        (∀ z ∈ Z, z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r → δ ≤ m z ∧
+          ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
+              ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+                (fun y ↦ (x (ψ k)).sphereMap (hv (ψ k)) (g (ψ k) (equivRealProdCLM.symm y))) y)
+            atTop (𝓝 (m z + ∫ y in ball z ε \ {z},
+              ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀ y))) ∧
+        (∀ z ∈ Z', z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹ → δ ≤ m' z ∧
+          ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
+              ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+                (fun y ↦ (x (ψ k)).sphereMap (hv (ψ k))
+                  (g (ψ k) (invChart.symm (equivRealProdCLM.symm y)))) y)
+            atTop (𝓝 (m' z + ∫ y in ball z ε \ {z},
+              ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀' y))) ∧
+        Tendsto (fun k ↦ (x (ψ k)).sphereEnergy (hv (ψ k))) atTop
+          (𝓝 (ω.energy (σ.J b₀) (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+              ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
+                (finCongr ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)))
+              w₀ +
+            ((∑ z ∈ Z with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r, m z) +
+              ∑ z ∈ Z' with z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹, m' z))) := by
+  obtain ⟨δ, hδ, H⟩ := σ.exists_pos_forall_tendsto_onePoint_subseq_off_finset he he_inj
+  refine ⟨δ, hδ, fun p q x v hv g E₀ hg hE ↦ ?_⟩
+  -- The spheres `w k` are smooth and pseudoholomorphic, with the energies of the `v k`.
+  have hwC (k : ℕ) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) fun z ↦ (x k).sphereMap (hv k) (g k z) :=
+    ((x k).contMDiff_sphereMap (hv k)).comp (g k).contMDiff
+  have hwhol (k : ℕ) := ((x k).isPseudoholomorphic_sphereMap (hv k)).comp (hg k)
+  have ho :=
+    SmoothAlmostComplexStructure.orientation_eq_orientationAt_of_apply_one_eq_ofComplexManifold
+      (N := OnePoint ℂ) ((finrank_real_of_complex ℂ).symm.trans Complex.finrank_real_complex)
+  have hwE (k : ℕ) := (x k).sphereEnergy_def (hv k) ▸
+    ω.energy_comp_diffeomorph ho ho (g k) (by simp) (isPseudoholomorphic_iff.1 (hg k))
+  obtain ⟨ψ, b₀, r, Z, Z', v₀, v₀', m, m', W, hψ, hb, hr1, hr2, hZ, hZ', hZr, hZr', hv₀, hpt, -,
+      -, hhol, hint, hdens, hv₀', hpt', -, -, hhol', hint', hdens', hW, hW', hm, hm', -⟩ :=
+    H hwC hwhol fun k ↦ (hwE k).trans_le (((x k).sphereEnergy_le_energy (hv k)).trans (hE k))
+  obtain ⟨w₀, hw₀C, hw₀hol, hw₀, hw₀'⟩ :=
+    σ.exists_contMDiff_isPseudoholomorphic_onePoint_eq_off_finset b₀ he he_inj hZ hZ' hv₀ hhol
+      hint hv₀' hhol' hint' hW hW'
+  have hlim := SmoothTwoForm.tendsto_energy_onePoint_of_tendstoLocallyUniformlyOn
+    (fun k ↦ hwC (ψ k)) (fun k ↦ hwhol (ψ k)) hw₀C hw₀hol ((inv_lt_one_of_one_lt₀ one_lt_two).trans
+      hr1) hr2 hZr hZr' hdens hdens' hw₀ hw₀' (fun z hz hzr ↦ (hm z hz hzr).2)
+    (fun z hz hzr ↦ (hm' z hz hzr).2)
+  exact ⟨ψ, b₀, r, Z, Z', v₀, v₀', m, m', w₀, hψ, hb, hr1, hr2, hZ, hZ', hZr, hZr', hw₀C, hw₀hol,
+    hw₀, hw₀', hpt, hpt', hm, hm', hlim.congr fun k ↦ hwE (ψ k)⟩
+
+end SymplecticGeometry.Floer.Trajectory
 
 end
