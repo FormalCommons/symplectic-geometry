@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.MvPolynomial.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smoothing
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import TauCeti.Combinatorics.Graph.Serre.SpanningTree
 public import TauCeti.Topology.Compactification.OnePoint.Division
@@ -67,7 +66,7 @@ reverse: the matrix of `z ↦ a + t f / (z - b)`, of determinant `-t f`
 (`TreeCurve.det_plumbingMatrix`), whose product with the matrix of the reverse branch is
 `t f • 1` (`TreeCurve.plumbingMatrix_mul_plumbingMatrix_rev`). The transition matrix
 `TreeCurve.transitionMatrix C x t v w` is the weight of the path in the tree from `v` to `w` for
-these matrices, as `TreeCurve.transition` of `Smoothing.lean` is for the plumbing maps, and the
+these matrices, and the
 vector `TreeCurve.markVector C x t v i` of the mark of `i` on `v` is the transition matrix from
 the component of the mark applied to `![x i, 1]`. All three commute with ring homomorphisms
 (`TreeCurve.map_transitionMatrix` and its siblings). So for the positions
@@ -86,8 +85,8 @@ two components differ by the transition matrix between them, up to a nonzero sca
 
 At gluing parameters `0` the plumbing matrix of a branch has rank one: it sends `![y, 1]` to
 `(y - b) • ![a, 1]` (`TreeCurve.plumbingMatrix_zero_mulVec`). When the positions are distinct on
-each component, induction along the path in the tree from `v` to the component of a mark, as in
-`TreeCurve.tendsto_plumbingCoord` of `Smoothing.lean`, shows that the vector of the mark on `v` is
+each component, induction along the path in the tree from `v` to the component of a mark shows
+that the vector of the mark on `v` is
 then a nonzero multiple of `![x q, 1]`, for the special point `q` of `v` at the projection
 `C.pointToward v i` of the mark (`TreeCurve.exists_markVector_zero_eq_smul`): each step goes
 through the first branch `e` of the path (`TreeCurve.transitionMatrix_eq_mul_of_crosses`), and
@@ -110,11 +109,12 @@ and no power of the `t f` has to be divided out. At `(0, 0)` it is `C.crossRatio
 the marks on any one component span pairwise distinct points, related to those on any other
 component by an invertible matrix, so the cross ratios are those of a configuration. Since such
 parameters are dense and the cross ratios are continuous near `(0, 0)`, they lie in the closed set
-`moduliSet L` near `(0, 0)` (`TreeCurve.eventually_plumbCrossRatios_mem_moduliSet`), as in
-`TreeCurve.crossRatios_mem_moduliSet` of `Smoothing.lean`. The plumbing `TreeCurve.plumb C hC s t`
-of a stable tree is the point with these cross ratios, so near `(0, 0)` its cross ratios are
-quotients of polynomials in `(s, t)` that do not vanish together (`TreeCurve.crossRatios_plumb`),
-and `TreeCurve.plumb C hC 0 0 = C.toModuli hC` (`TreeCurve.plumb_zero`).
+`moduliSet L` near `(0, 0)` (`TreeCurve.eventually_plumbCrossRatios_mem_moduliSet`). At `(0, 0)`
+this says that the cross ratios of a stable tree lie in `moduliSet L`
+(`TreeCurve.crossRatios_mem_moduliSet`), which defines its point `TreeCurve.toModuli` in
+`Smoothing.lean`. The plumbing `TreeCurve.plumb C hC s t` of a stable tree is the point with
+these cross ratios, so near `(0, 0)` its cross ratios are quotients of polynomials in `(s, t)`
+that do not vanish together (`TreeCurve.crossRatios_plumb`).
 
 ## Main definitions
 
@@ -155,10 +155,10 @@ and `TreeCurve.plumb C hC 0 0 = C.toModuli hC` (`TreeCurve.plumb_zero`).
   the vector of a mark spans the line of its projection, and near `(0, 0)` it does not vanish.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_plumbCrossRatios_mem_moduliSet`: near
   `(0, 0)` the cross ratios of the plumbing lie in the space of stable curves.
-* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_plumb`,
-  `SymplecticGeometry.StableCurve.TreeCurve.plumb_zero`: near `(0, 0)` the cross ratios of the
-  plumbing are quotients of polynomials in the parameters, and at `(0, 0)` the plumbing is the
-  point of the tree.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_mem_moduliSet`: the cross ratios of a
+  stable tree of spheres lie in the space of stable curves.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_plumb`: near `(0, 0)` the cross ratios of
+  the plumbing are quotients of polynomials in the parameters.
 
 ## References
 
@@ -1186,19 +1186,28 @@ theorem eventually_plumbCrossRatios_mem_moduliSet (hC : C.IsStable) :
   filter_upwards [nhdsWithin_le_nhds hst, self_mem_nhdsWithin] with st' hg hD'
   exact C.plumbCrossRatios_mem_range hg hD'
 
+/-- **The cross ratios of a stable tree of spheres lie in the space of stable curves**: they are
+the plumbing cross ratios at `(0, 0)`. -/
+theorem crossRatios_mem_moduliSet (hC : C.IsStable) : C.crossRatios ∈ moduliSet L := by
+  have h := (C.eventually_plumbCrossRatios_mem_moduliSet hC).self_of_nhds
+  rwa [Prod.fst_zero, Prod.snd_zero, plumbCrossRatios_zero] at h
+
 open scoped Classical in
 /-- **The plumbing of a stable tree of spheres** with stratum parameters `s` and gluing
 parameters `t`, one for each node: the point of the space of stable curves whose cross ratios
 are `TreeCurve.plumbCrossRatios C s t`, for `(s, t)` near `0`
-(`TreeCurve.eventually_coe_plumb`), and `C.toModuli hC` where they are not in `moduliSet L`. -/
+(`TreeCurve.eventually_coe_plumb`), and the point with the cross ratios `C.crossRatios` of the
+tree where `TreeCurve.plumbCrossRatios C s t` is not in `moduliSet L`. -/
 def plumb (hC : C.IsStable) (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) : Moduli L :=
-  if h : C.plumbCrossRatios s t ∈ moduliSet L then ⟨_, h⟩ else C.toModuli hC
+  if h : C.plumbCrossRatios s t ∈ moduliSet L then ⟨_, h⟩
+  else ⟨C.crossRatios, C.crossRatios_mem_moduliSet hC⟩
 
 open scoped Classical in
 /-- The definition of the plumbing of a stable tree of spheres. -/
 theorem plumb_def (hC : C.IsStable) (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) :
     C.plumb hC s t =
-      if h : C.plumbCrossRatios s t ∈ moduliSet L then ⟨_, h⟩ else C.toModuli hC :=
+      if h : C.plumbCrossRatios s t ∈ moduliSet L then ⟨_, h⟩
+      else ⟨C.crossRatios, C.crossRatios_mem_moduliSet hC⟩ :=
   (rfl)
 
 /-- Near `(0, 0)` the cross ratios of the plumbing are `TreeCurve.plumbCrossRatios`. -/
@@ -1207,13 +1216,6 @@ theorem eventually_coe_plumb (hC : C.IsStable) :
       (C.plumb hC st.1 st.2 : (Fin 4 ↪ L) → OnePoint ℂ) = C.plumbCrossRatios st.1 st.2 := by
   filter_upwards [C.eventually_plumbCrossRatios_mem_moduliSet hC] with st h
   simp [plumb_def, h]
-
-/-- **At `(0, 0)` the plumbing of a stable tree is its point** of the space of stable curves. -/
-theorem plumb_zero (hC : C.IsStable) : C.plumb hC 0 0 = C.toModuli hC := by
-  refine Subtype.ext ?_
-  have h := (C.eventually_coe_plumb hC).self_of_nhds
-  rw [Prod.fst_zero, Prod.snd_zero] at h
-  rw [h, plumbCrossRatios_zero, coe_toModuli]
 
 /-- **The cross ratios of the plumbing are rational in the parameters.** For each quadruple `q`
 of labels there are polynomials `P` and `Q` in the parameters `(s, t)` such that, on a
