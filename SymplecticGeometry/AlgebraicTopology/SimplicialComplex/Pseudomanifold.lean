@@ -596,10 +596,9 @@ theorem isPseudomanifold_iff_of_map_eq_map {κ E : Type*} [LinearOrder κ] [Deci
     {g : κ → E} (hf : Function.Injective f) (hg : Function.Injective g)
     (h : M.map f = N.map g) : M.IsPseudomanifold k ↔ N.IsPseudomanifold k := by
   have hφ (v : M.vertices) : ∃ w, g w = f v := by
-    have hv := (image_mem_map_iff (K := M) hf).2 (mem_vertices.1 v.property)
-    rw [h, Finset.image_singleton] at hv
-    obtain ⟨ρ, -, hρ⟩ := mem_map_iff.1 hv
-    obtain ⟨w, -, hw⟩ := Finset.mem_image.1 (hρ ▸ Finset.mem_singleton_self (f v))
+    obtain ⟨w, -, hw⟩ := singleton_mem_map_iff.1
+      (h ▸ singleton_mem_map_iff.2 ⟨v.val, mem_vertices.1 v.property, rfl⟩ :
+        ({f v} : Finset E) ∈ N.map g)
     exact ⟨w, hw⟩
   choose φ hφ using hφ
   have hgφ : g ∘ φ = f ∘ Subtype.val := funext hφ

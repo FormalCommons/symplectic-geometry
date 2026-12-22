@@ -352,6 +352,16 @@ theorem stratumSubcomplex_def (r : X.triangulation.Retriangulation) (s : X.Idx) 
       r.complex.vertices :=
   (rfl)
 
+/-- The vertices of the simplices of `r` whose closed simplices lie in the closed stratum of `s`
+are vertices of `r`. -/
+theorem vertices_restrictConvexHull_stratumComplex_subset (r : X.triangulation.Retriangulation)
+    (s : X.Idx) :
+    PreAbstractSimplicialComplex.vertices
+        (r.complex.restrictConvexHull (X.stratumComplex s).space).toPreAbstractSimplicialComplex ⊆
+      r.complex.vertices := fun _ hv =>
+  Geometry.SimplicialComplex.vertices_mono Geometry.SimplicialComplex.restrictConvexHull_le
+    (Geometry.SimplicialComplex.mem_vertices.2 (PreAbstractSimplicialComplex.mem_vertices.1 hv))
+
 /-- A finite set of vertices of `r` is a face of the stratum subcomplex of `r` at `s` exactly when,
 as a finite set of points, it is a simplex of `r` whose closed simplex lies in the closed stratum
 of `s`. -/
@@ -425,10 +435,7 @@ theorem IsCompatible.isPseudomanifold_stratumSubcomplex {r : X.triangulation.Ret
   exact (PreAbstractSimplicialComplex.isPseudomanifold_iff_of_map_eq_map Subtype.val_injective
     Subtype.val_injective ((Geometry.SimplicialComplex.map_val_vertexScheme _).trans
       (PreAbstractSimplicialComplex.map_val_restrict_of_vertices_subset
-        fun _ hv => Geometry.SimplicialComplex.vertices_mono
-          Geometry.SimplicialComplex.restrictConvexHull_le
-            (Geometry.SimplicialComplex.mem_vertices.2 (PreAbstractSimplicialComplex.mem_faces.2
-              (PreAbstractSimplicialComplex.mem_vertices.1 hv)))).symm)).1 hL
+        (vertices_restrictConvexHull_stratumComplex_subset r s)).symm)).1 hL
 
 /-- For a retriangulation `r` compatible with the strata, a finite set of vertices of `r` lies in
 the boundary subcomplex of the stratum subcomplex of `r` at `s`, as a pseudomanifold of dimension
@@ -444,9 +451,6 @@ theorem IsCompatible.mem_pseudomanifoldBoundary_stratumSubcomplex_iff
   have hLf := Geometry.SimplicialComplex.locallyFinite_convexHull_of_finite
     (r.finite_faces.subset fun _ h => Geometry.SimplicialComplex.restrictConvexHull_le (B :=
       (X.stratumComplex s).space) h)
-  have hS : L.toPreAbstractSimplicialComplex.vertices ⊆ r.complex.vertices := fun _ hv =>
-    Geometry.SimplicialComplex.vertices_mono Geometry.SimplicialComplex.restrictConvexHull_le
-      (Geometry.SimplicialComplex.mem_vertices.2 (PreAbstractSimplicialComplex.mem_vertices.1 hv))
   -- Both sides only hold for faces of the stratum subcomplex at `s`.
   by_cases hσ : σ ∈ stratumSubcomplex r s
   swap
@@ -455,7 +459,8 @@ theorem IsCompatible.mem_pseudomanifoldBoundary_stratumSubcomplex_iff
   obtain ⟨hσr, hσs⟩ := mem_stratumSubcomplex_iff.1 hσ
   have hσL : σ.map (Function.Embedding.subtype (· ∈ r.complex.vertices)) ∈ L.faces :=
     Geometry.SimplicialComplex.mem_restrictConvexHull_faces.2 ⟨hσr, hσs⟩
-  rw [stratumSubcomplex_def, PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict hS,
+  rw [stratumSubcomplex_def, PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict
+    (vertices_restrictConvexHull_stratumComplex_subset r s),
     PreAbstractSimplicialComplex.mem_restrict_iff_map]
   refine ((hr s).mem_pseudomanifoldBoundary_iff hLf (isPure_stratumComplex s) hσL).trans ?_
   rw [biUnion_pseudomanifoldBoundary_stratumComplex]
