@@ -37,7 +37,7 @@ the charts of the two steps at `x`
 The product chart of `ν` is that of the first step after the reassociation, excision and the map
 `id × g` (`SymplecticGeometry.IsNormalCoordinate.localHomologyProductChartIso_chart_hom`), and `g`
 is read through the product chart of the second step at the point `x` of the second slice
-(`SymplecticGeometry.IsNormalCoordinate.localHomologyMap_sndSliceProductChartMap_of_eq`). On
+(`SymplecticGeometry.IsNormalCoordinate.localHomologyMap_sndSliceProductChartMap`). On
 local homology the reassociation splits the orientation line of `F₁ × F₂`
 (`SymplecticGeometry.orientationLineCross_assoc`), and excision, `id × g` and `id × φ⁻¹` act on
 the second factor of the cross product
@@ -45,7 +45,7 @@ the second factor of the cross product
 `SymplecticGeometry.localHomologyMap_comp_orientationLineCross`,
 `SymplecticGeometry.eqToHom_localHomologyMap_prodMap_orientationLineCross`). The stalk
 isomorphism of `φ` is the map of local homology of `φ`
-(`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_eq`).
+(`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom`).
 The factors stay in the order `F₁`, `F₂`, slice throughout, so no sign enters.
 
 ## References
@@ -194,7 +194,7 @@ theorem orientationSheafStalkEquiv_eq_fstSlice_sndSlice (x : C)
       ConcreteCategory.comp_apply]
   -- the homeomorphism `φ` of the second slice onto `C`, on stalks and on local homology
   have hφ :=
-    @orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_eq
+    @orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
       k _ h.sndSlice C _ _ E₂ _ _ H₂ _ I₂ h.sndSliceChartedSpace H₂ _ I₂ h.chartedSpace _ _ _
       (Homeomorph.Set.preimageVal h.subset_fstSlice).toContinuousMap
       (Homeomorph.Set.preimageVal h.subset_fstSlice).isHomeomorph ⟨x₂, hx₂C⟩ x
@@ -204,7 +204,7 @@ theorem orientationSheafStalkEquiv_eq_fstSlice_sndSlice (x : C)
   rw [Iso.toLinearEquiv_apply, Iso.trans_hom, eqToIso.hom, ConcreteCategory.comp_apply, hφ]
   generalize (orientationSheafStalkIsoOfMemInterior k h.sndSlice I₂ ⟨x₂, hx₂C⟩).hom.hom w = β
   -- the map `g`, through the product chart of the second step at `x`
-  rw [h.localHomologyMap_sndSliceProductChartMap_of_eq k x hxT x₂ (by ext; simp [x₂, x₁]) hx₂ hx₁T]
+  rw [h.localHomologyMap_sndSliceProductChartMap k x hxT x₂ (by ext; simp [x₂, x₁]) hx₂ hx₁T]
   simp only [ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
   -- `id × φ⁻¹` acts on the second factor of the cross product with the orientation line of `F₂`
   refine (congrArg (ConcreteCategory.hom ((he₂.localHomologyProductChartIso k x₂ hx₂ hx₁T).hom ≫
