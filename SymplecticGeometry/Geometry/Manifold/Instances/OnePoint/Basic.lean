@@ -37,6 +37,8 @@ reads for the underlying real surface, modelled on `𝓘(ℝ, ℂ)`, and compare
   `Cⁿ`. This is Tau Ceti's `TauCeti.contMDiff_of_onePoint_of_forall_eq`, for the affine chart,
   composed with `g • ·`. The chart at `∞` is the case `z ↦ 1 / z`
   (`OnePoint.invChart_symm_eq_smul`);
+* `OnePoint.exists_forall_coe_eq_smul`: the inclusion, the affine chart's inverse, is the
+  restriction to the plane of a Möbius transformation, the identity;
 * `OnePoint.contMDiff_equivProjectivization_real` and
   `OnePoint.contMDiff_equivProjectivization_symm_real`: Mathlib's identification
   `OnePoint.equivProjectivization` of `OnePoint ℂ` with `ℙ ℂ (Fin 2 → ℂ)` and its inverse are
@@ -223,6 +225,13 @@ theorem isOrientationPreservingAt_equivProjectivization (x : OnePoint ℂ) :
     rw [SymplecticGeometry.orientationAt_complexCurveOrientation,
       SymplecticGeometry.orientationAt_complexCurveOrientation]
     exact key
+
+/-- The inclusion of `K` in `OnePoint K` is the restriction to `K` of a Möbius transformation, the
+identity. This is the hypothesis of `TauCeti.contMDiff_of_onePoint_of_exists_forall_eq_smul`, and
+of the other lemmas of that form, for the affine chart. -/
+theorem exists_forall_coe_eq_smul {K : Type*} [Field K] [DecidableEq K] :
+    ∃ g : GL (Fin 2) K, ∀ z : K, (z : OnePoint K) = g • (z : OnePoint K) :=
+  ⟨1, fun _ ↦ (one_smul _ _).symm⟩
 
 end OnePoint
 

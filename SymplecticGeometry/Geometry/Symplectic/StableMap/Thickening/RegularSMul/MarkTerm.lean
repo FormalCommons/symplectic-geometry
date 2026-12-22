@@ -171,7 +171,8 @@ theorem smul_markTerm (w : ∀ α : A, α.val.chart.Unfolding (x.b α)) (z : Σ 
   rw [markTerm_apply, markTerm_apply, hz, Datum.pullbackIsoDeriv_smul_unfolding_apply,
     mfderiv_mapPosition_inv_fibreIso_smul_markDirection, mfderiv_smul_φ,
     ← Iso.realMFDeriv_def (Groupoid.inv ε).toIso]
-  set P := α.val.pullbackIsoDeriv e (w α) (x.φ α z) q (x.markDirection α ys ∘ (x.φ α).perm.symm)
+  set P := α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val (w α) (x.φ α z) q
+    (x.markDirection α ys ∘ (x.φ α).perm.symm)
   have key : (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
       ((ε.toIso.realMFDeriv (x.φ α z)).comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z))
       (P.comp ((Groupoid.inv ε).toIso.realMFDeriv (ε.toIso (x.φ α z)))) =

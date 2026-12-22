@@ -6,10 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.Basic
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIsoDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
-import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIso
 
 /-!
 # The derivative of the pullback along an unfolding moved by the group of the chart
@@ -18,7 +18,7 @@ For a thickening datum `α`, an unfolding `w` of its chart at `b` and an element
 of the chart, let `ε = α.chart.fibreIso γ b` be the arrow from the fibre over `b` to the fibre over
 `γ • b`, and `w.smul γ` the unfolding at `γ • b` that `ε` carries `w` to
 (`CurveChart.Unfolding.smul`). This file compares the derivatives in the marks of the pullbacks
-along the two unfoldings (`SymplecticGeometry.StableMap.Datum.pullbackIsoDeriv`), the one along
+along the two unfoldings (`SymplecticGeometry.CurveChart.pullbackIsoDeriv`), the one along
 `w.smul γ` being taken for the vector `α.ρ γ e` and at the point `ε z`.
 
 * `SymplecticGeometry.StableMap.Datum.pullback_smul_iso_fibreIso`: at each position `y` of the
@@ -113,8 +113,9 @@ of `AuxiliaryIso.mapPosition` for `ε⁻¹` at that position, composed with the 
 `ε⁻¹` and permutes the entries (`AuxiliaryIso.mfderiv_mapPosition_apply`). -/
 theorem pullbackIsoDeriv_smul_unfolding_apply (z : Σ i, (α.chart.fibre b).X i) (q : M)
     (v : Fin α.r → ℂ) :
-    α.pullbackIsoDeriv (α.ρ γ e) (w.smul γ) ((α.chart.fibreIso γ b).toIso z) q v =
-      (α.pullbackIsoDeriv e w z q
+    α.chart.pullbackIsoDeriv (α.perturbation (α.ρ γ e)).val (w.smul γ)
+        ((α.chart.fibreIso γ b).toIso z) q v =
+      (α.chart.pullbackIsoDeriv (α.perturbation e).val w z q
         (mfderiv (ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ))
           (ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ))
           (Groupoid.inv (α.chart.fibreIso γ b)).mapPosition
@@ -140,8 +141,8 @@ theorem pullbackIsoDeriv_smul_unfolding_apply (z : Σ i, (α.chart.fibre b).X i)
   have hc : m c = ⟨_, w.center_mem⟩ :=
     Subtype.ext (AuxiliaryIso.mapPosition_point_comp_inr (Groupoid.inv ε))
   have hG : HasMFDerivAt (ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ →L[ℝ] F) G
-      (m c) (α.pullbackIsoDeriv e w z q) := by
-    rw [hc, pullbackIsoDeriv_def]
+      (m c) (α.chart.pullbackIsoDeriv (α.perturbation e).val w z q) := by
+    rw [hc, CurveChart.pullbackIsoDeriv_def]
     have hs := α.chart.perturbationForms_le_smoothRelativeForms (α.perturbation e).property
     exact ((α.chart.contMDiff_pullback_iso hs w z q).mdifferentiable (by simp) _).hasMFDerivAt
   have hmd : HasMFDerivAt (ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ))
@@ -154,7 +155,7 @@ theorem pullbackIsoDeriv_smul_unfolding_apply (z : Σ i, (α.chart.fibre b).X i)
   have hP := ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip D).hasMFDerivAt (x := G (m c))
   have h : HasMFDerivAt (ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ →L[ℝ] F)
       (fun y ↦ (G (m y)).comp D) c _ := hP.comp c (hG.comp c hmd)
-  rw [pullbackIsoDeriv_def, hfun, h.mfderiv]
+  rw [CurveChart.pullbackIsoDeriv_def, hfun, h.mfderiv]
   -- `rfl`: the two sides agree by `ContinuousLinearMap.comp_apply`, `flip_apply` and
   -- `compL_apply`, but the composites are typed through tangent spaces that are the model spaces
   -- only after unfolding `TangentSpace`, so `rw` with these lemmas fails on the motive.
