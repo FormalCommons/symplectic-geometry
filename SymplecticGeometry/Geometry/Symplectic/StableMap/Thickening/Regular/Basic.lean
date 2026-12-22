@@ -765,6 +765,26 @@ theorem frozenPerturbation_toFun_apply (u : (Σ i, x.curve.X i) → M) (z : Σ i
         (α.val.chart.pullback (α.val.perturbation (e α)).val (x.φ α) u z)) := by
   simp [frozenPerturbation, sum_apply]
 
+/-- The value of the frozen perturbation term of a thickened map `x` at the vector of parameters
+that is `e` at the datum `α` and zero at the other data: the antilinear part, for the complex
+structure of the curve and for `Jfam x.p` at `u z`, of the pullback of the perturbation of `e`
+along `x.φ α`. -/
+theorem frozenPerturbation_toFun_single [DecidableEq A] (u : (Σ i, x.curve.X i) → M)
+    (z : Σ i, x.curve.X i) (α : A) (e : α.val.E) :
+    x.frozenPerturbation.toFun u z (Pi.single (M := fun a : A ↦ a.val.E) α e) =
+      LinearMap.toContinuousLinearMap
+        (complexAntilinearPart
+          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
+            (x.curve.X z.1)).almostComplexStructureAt z.2).toLinearMap
+          ((Jfam x.p).almostComplexStructureAt (u z)).toLinearMap
+          (α.val.chart.pullback (α.val.perturbation e).val (x.φ α) u z)) := by
+  rw [frozenPerturbation_toFun_apply, Finset.sum_eq_single α]
+  · rw [Pi.single_eq_same (M := fun a : A ↦ a.val.E)]
+  · intro a _ ha
+    rw [Pi.single_eq_of_ne (M := fun a : A ↦ a.val.E) ha, map_zero, ZeroMemClass.coe_zero,
+      CurveChart.pullback_zero, map_zero, map_zero]
+  · exact fun h ↦ (h (Finset.mem_univ _)).elim
+
 /-- The frozen perturbation term at `z` depends on the map `u` only through its value `u z`: it is
 the term at the constant map with that value. -/
 theorem frozenPerturbation_toFun_eq_const (u : (Σ i, x.curve.X i) → M) (z : Σ i, x.curve.X i) :
