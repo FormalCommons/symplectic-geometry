@@ -15,6 +15,7 @@ import SymplecticGeometry.Data.SignType.Basic
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.Cross
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Path
 import TauCeti.Analysis.Normed.MulAction
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # The radial collar of the unit sphere on local orientations and the depth path class
@@ -182,7 +183,7 @@ theorem coe_depthChart_localOrientationOfOrientedChart_eq_neg_pathPairHom {t : I
           (fun h ↦ h₁.ne' (congrArg Subtype.val (mem_singleton_iff.1 h))))
         (ModuleCat.of ℤ (ULift.{0} ℤ)) 1 (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1) := by
   refine depthChart.coe_localOrientationOfOrientedChart_eq_neg_pathPairHom ht
-    (ContinuousMap.subtypeVal _) (fun _ hs ↦ Subtype.ext hs) ?_ τ h₀ h₁
+    (ContinuousMap.subtypeVal _) (ContinuousMap.preimage_subtypeVal_singleton _ t).subset ?_ τ h₀ h₁
   filter_upwards [depthChart.open_source.mem_nhds ht] with s hs
   exact (depthChart_apply hs).symm
 

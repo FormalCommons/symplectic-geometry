@@ -387,8 +387,8 @@ theorem singularKronecker_realRelDualClass_relClass_of_hasFDerivAt
   refine (congrArg _ ?_).trans (singularKronecker_normalSlice_realRelDualClass_relClass f hn hdim
     hf o hr hΦ x m hm σ hU hφσ hφ ho h0)
   -- The inclusion carries the class of `τ` to that of `σ`.
-  rw [← localHomologyMap_def (j := ContinuousMap.subtypeVal B)
-    (S := {(⟨0, mem_of_mem_nhds hB⟩ : B)}) (T := {0}) _ (fun _ h ↦ Subtype.ext h)]
+  rw [← localHomologyMap_def (j := ContinuousMap.subtypeVal B) _
+    (ContinuousMap.preimage_subtypeVal_singleton B ⟨0, mem_of_mem_nhds hB⟩).subset]
   exact TopPair.relClass_localHomologyMap_apply _ _ _ τ _ _ hτ 1
 
 /-- **The value of the real dual class of a codimension-two submanifold on a simplex through a
