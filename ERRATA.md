@@ -3378,8 +3378,9 @@ Palais1960.
   given by all charts is the classical one, and every `classify` is open
   for it. The other clauses are properties of the Deligne–Mumford spaces:
   compactness and the Hausdorff property by [RobbinSalamon2006],
-  Theorem 6.6 and Corollary 2.13; the covering clause with
-  `HasUnfoldings`, since the universal families cover
+  Theorem 6.6 and Corollary 2.13; the covering clause
+  `isUnfoldingCover_univ`, that charts with `HasUnfoldings` cover,
+  since the universal families cover
   ([RobbinSalamon2006], Definition 6.2 and Proposition 6.3) and have
   unfoldings by their universality ([RobbinSalamon2006], §§5–6,
   [Pardon2016], §§9.1–9.2); and the continuity of forgetting marks and
