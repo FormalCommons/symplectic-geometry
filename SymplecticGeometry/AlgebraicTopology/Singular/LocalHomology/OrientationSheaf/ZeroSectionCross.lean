@@ -378,8 +378,7 @@ private theorem stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_sheafStal
   simp only [Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp,
     Category.assoc, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom]
   rw [TopCat.KSheaf.sheafStalkIso_hom_naturality_assoc, ← NatTrans.comp_app_assoc,
-    ← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id,
-    ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app, Category.id_comp,
+    ObjectProperty.isoInv_hom_id_hom, NatTrans.id_app, Category.id_comp,
     TopCat.KSheaf.stalkFunctor_map_sheafComposeIso_hom_app_comp_sheafStalkIso_hom_assoc]
   dsimp only [Functor.comp_obj]
   rw [TopCat.Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom_assoc,

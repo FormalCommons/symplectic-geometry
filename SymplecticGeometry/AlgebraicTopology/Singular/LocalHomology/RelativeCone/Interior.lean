@@ -418,7 +418,7 @@ the one that lemma gives for `s = M°`. -/
 @[reassoc]
 lemma relativeConeHomologyZeroSheaf_map_comp_sheafRestrict_map_comp_kRestrict
     (hN : IsTameBoundarySubset n N) {s : Set M} (hs : IsOpen s) (V : Opens s) (U : Opens M)
-    (hVU : (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of M) ⟨s, hs⟩).isOpenMap.functor.obj V ≤
+    (hVU : (Opens.isOpenEmbedding_ofHomVal (X := TopCat.of M) ⟨s, hs⟩).isOpenMap.functor.obj V ≤
       U)
     (L : Compacts s) (hL : (L : Set s) ⊆ V) :
     haveI := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
@@ -432,7 +432,7 @@ lemma relativeConeHomologyZeroSheaf_map_comp_sheafRestrict_map_comp_kRestrict
       eqToHom ((Opens.sheafRestrict_obj_obj_obj' (X := TopCat.of M) ⟨s, hs⟩ _ V).trans
         (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _ (relativeConeHomologyZeroKSheaf S hN) _)) ≫
       (relativeConeHomologyZeroKSheaf S hN).obj.kRestrict
-        ((Opens.isOpenEmbedding_ofHom_val (X := TopCat.of M) ⟨s, hs⟩).isOpenMap.functor.obj V)
+        ((Opens.isOpenEmbedding_ofHomVal (X := TopCat.of M) ⟨s, hs⟩).isOpenMap.functor.obj V)
         (L.map _ continuous_subtypeVal) (Set.image_mono hL) =
     eqToHom (congrArg (fun P ↦ P.obj (op U)) (relativeConeHomologyZeroSheaf_presheaf S hN)) ≫
       (relativeConeHomologyZeroKSheaf S hN).obj.kRestrict U (L.map _ continuous_subtypeVal)
@@ -450,7 +450,7 @@ lemma relativeConeHomologyZeroSheaf_map_comp_sheafRestrict_map_comp_kRestrict
           (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
             (relativeConeHomologyZeroKSheaf S hN) _)) ≫
         (relativeConeHomologyZeroKSheaf S hN).obj.kRestrict
-          ((Opens.isOpenEmbedding_ofHom_val (X := TopCat.of M) ⟨s, hs⟩).isOpenMap.functor.obj V)
+          ((Opens.isOpenEmbedding_ofHomVal (X := TopCat.of M) ⟨s, hs⟩).isOpenMap.functor.obj V)
           (L.map _ continuous_subtypeVal) (Set.image_mono hL) =
       eqToHom (by rw [hF]; rfl) ≫
         (relativeConeHomologyZeroKSheaf S hN).obj.kRestrict U (L.map _ continuous_subtypeVal)
@@ -563,7 +563,7 @@ theorem relativeConeHomologyZeroSheafRestrictIso_hom_app_kRestrict
           (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
             (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN) _)) ≫
         (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN).obj.kRestrict
-          (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)
+          (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)
           (L.map _ continuous_subtypeVal) (Set.image_mono hL) ≫
         eqToHom (TopCat.KSheaf.pullback_ofHom_subtypeVal_obj_obj_obj (I.interiorOpens M)
           (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN) L).symm ≫
@@ -671,7 +671,7 @@ theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_kRestrict
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
   let V : Opens (I.interior M) :=
     (Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj U
-  have hVU : (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of M)
+  have hVU : (Opens.isOpenEmbedding_ofHomVal (X := TopCat.of M)
       (I.interiorOpens M)).isOpenMap.functor.obj V ≤ U := by
     rintro _ ⟨y, hy, rfl⟩
     exact hy
