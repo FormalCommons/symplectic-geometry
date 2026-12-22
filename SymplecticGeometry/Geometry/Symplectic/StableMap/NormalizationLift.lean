@@ -20,6 +20,8 @@ For a chart of stable curves `c : CurveChart g n r` and a point `b` of its base,
 is an immersion into the fibre off the flag points: its vertical differential
 `CurveChart.verticalDeriv c b z` is injective (`CurveChart.injective_verticalDeriv`), hence a
 real linear isomorphism onto the vertical tangent space (`CurveChart.bijective_verticalDeriv`).
+The points off the flag points whose lift lies in a given open set form an open set
+(`CurveChart.isOpen_compl_flagPointSet_inter_preimage_normalizationLift`).
 
 The proof reads the lift in a holomorphic coordinate of the fibre. Near the image of `z` there is
 a map `ψ` to `ℂ` (`NodalCurveFamily.exists_fibreCoordinate`) that is injective on the fibre and
@@ -76,6 +78,17 @@ namespace CurveChart
 
 variable {g n r : ℕ} (c : CurveChart g n r)
 
+/-- **Off the flag points, the preimage of an open set under the lift is open**: for an open set
+`U` of the smooth locus, the points `z` of the normalization of the curve over `b` that are not
+flag points and satisfy `CurveChart.normalizationLift c b z ∈ U` form an open set. The flag
+points are finitely many, and the lift is continuous off them. -/
+theorem isOpen_compl_flagPointSet_inter_preimage_normalizationLift (b : c.B) {U : Set c.Y}
+    (hU : IsOpen U) :
+    IsOpen ((flagPointSet (c.fibre b).data)ᶜ ∩ c.normalizationLift b ⁻¹' U) :=
+  ContinuousOn.isOpen_inter_preimage
+    (fun _ hz ↦ (c.normalizationLift_spec b hz).2.1.continuousAt.continuousWithinAt)
+    (flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl hU
+
 /-- **The vertical differential of the lift of the normalization is injective** off the flag
 points: at a point `z` of the normalization of the curve over `b` that is not a flag point, the
 differential of `CurveChart.normalizationLift c b` at `z`, with values in the vertical tangent
@@ -85,9 +98,8 @@ theorem injective_verticalDeriv (b : c.B) {z : Σ i, (c.fibre b).X i}
   set L := c.normalizationLift b
   obtain ⟨U, ψ, hUo, hzU, hψd, hψi, hψl⟩ := c.family.exists_fibreCoordinate (L z)
   set W := (flagPointSet (c.fibre b).data)ᶜ ∩ L ⁻¹' U
-  have hW : W ∈ 𝓝 z := inter_mem
-    ((flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl.mem_nhds hz)
-    ((c.normalizationLift_spec b hz).2.1.continuousAt.preimage_mem_nhds (hUo.mem_nhds hzU))
+  have hW : W ∈ 𝓝 z :=
+    (c.isOpen_compl_flagPointSet_inter_preimage_normalizationLift b hUo).mem_nhds ⟨hz, hzU⟩
   have hb {z' : Σ i, (c.fibre b).X i} (hz' : z' ∈ W) :
       c.family.proj (c.family.incl (L z')) = c.family.proj (c.family.incl (L z)) :=
     (c.proj_incl_normalizationLift b hz'.1).trans (c.proj_incl_normalizationLift b hz).symm
