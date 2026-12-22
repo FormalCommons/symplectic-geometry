@@ -343,7 +343,8 @@ category diagram of trajectories (`Cohomology/Diagram.lean`) exists.
   `FlowCategoryDiagram.EquivariantStructure` asks for.
 - `Floer.trajectoryTriple σ p q h`, for `σ : JHSimplex ω n`,
   `p : DiscCappedOrbit ω (σ.vertexH 0)`, `q : DiscCappedOrbit ω (σ.vertexH n)`
-  and `h : n = 0 → action p < action q`: the triple of
+  and `h : Floer.TrajectoryActionLT σ p q`, which says
+  `n = 0 → action p < action q`: the triple of
   `Floer.orbitGenerators` with simplex `σ` and ends `p` and `q`, carried to
   the vertices of `σ` by `JHSimplex.vertexH_pullback`. API:
   `n_trajectoryTriple`, `σ_trajectoryTriple`, and lemmas that read its ends
