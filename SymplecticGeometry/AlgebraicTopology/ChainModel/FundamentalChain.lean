@@ -7,7 +7,10 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.AffineSingularChain
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Homology
+public import TauCeti.Algebra.Homology.ModuleCat.Basic
 import SymplecticGeometry.Algebra.Category.ModuleCat.RestrictScalars
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.AffinePairHomology
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.ChangeOfCoefficients
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopHomology
@@ -54,6 +57,19 @@ face `X.face t`. The cells of the fundamental chain of `t` lie in the subcomplex
 stratum of `t`, the underlying space of `X.face t`; the orientation module of the top stratum of
 `X.face t` is identified with that of `t` by `SymplecticGeometry.PLCell.faceOrientationEquiv`.
 
+The fundamental singular chain comes from a singular chain of the closed stratum
+`X.stratum ⁻¹' Iic s`, `SymplecticGeometry.PLCell.fundamentalSingularChainOn X s z`: the affine
+singular chain of the fundamental chain in the polyhedron of the subcomplex of `s`, moved to the
+closed stratum by the triangulation homeomorphism
+(`SymplecticGeometry.PLCell.map_fundamentalSingularChainOn`). It is a relative cycle of the pair
+`X.closedStratumPair s`
+(`SymplecticGeometry.PLCell.d_singularChainComplexπ_fundamentalSingularChainOn`), and its
+relative singular homology class is `X.orientationEquivSingularHomology s z`
+(`SymplecticGeometry.PLCell.homologyπ_fundamentalSingularChainOn`). The proof reads the
+comparison of relative simplicial and singular homology on classes of relative cycles
+(`TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap`): it sends the
+class of `z` to the class of its relative affine singular chain.
+
 These are the chains of cells that the comparison of the chain models with singular chains uses.
 Nothing here is specific to circle actions; it is part of the general chain-model infrastructure.
 
@@ -63,6 +79,8 @@ Nothing here is specific to circle actions; it is part of the general chain-mode
   simplicial chain of the triangulating complex.
 * `SymplecticGeometry.PLCell.fundamentalSingularChain`: the fundamental singular chain of a
   stratum, a singular chain of the cell.
+* `SymplecticGeometry.PLCell.fundamentalSingularChainOn`: the same chain as a singular chain of
+  the closed stratum.
 
 ## Main results
 
@@ -74,6 +92,11 @@ Nothing here is specific to circle actions; it is part of the general chain-mode
   `SymplecticGeometry.PLCell.d_fundamentalSingularChain`: the boundary of the fundamental chain,
   simplicial or singular, of `z` is the sum of the fundamental chains of the images of `z` under
   the incidence maps to the strata of codimension one.
+* `SymplecticGeometry.PLCell.map_fundamentalSingularChainOn`: the fundamental singular chain comes
+  from a singular chain of the closed stratum.
+* `SymplecticGeometry.PLCell.d_singularChainComplexπ_fundamentalSingularChainOn`,
+  `SymplecticGeometry.PLCell.homologyπ_fundamentalSingularChainOn`: that chain is a relative
+  cycle of `X.closedStratumPair s`, whose class is `X.orientationEquivSingularHomology s z`.
 
 ## References
 
@@ -89,7 +112,7 @@ public section
 noncomputable section
 
 open CategoryTheory Finset PreAbstractSimplicialComplex TauCeti TauCeti.OrderedSimplicialChain
-  AbstractSimplicialComplex
+  AbstractSimplicialComplex Set
 
 namespace SymplecticGeometry
 
@@ -299,6 +322,153 @@ theorem d_fundamentalSingularChain {s : X.Idx} {n : ℕ} (hn : X.dim s = n + 1)
   rw [finsum_eq_sum_of_fintype, ← map_sum, ← finsum_eq_sum_of_fintype,
     ← boundary_fundamentalChain hn]
   exact d_toSingularChain hn _
+
+/-! ### The fundamental singular chain as a relative cycle of the closed stratum -/
+
+/-- The integral relative top cycle `z` of the subcomplex of `s`, with its coefficients moved to
+`ULift ℤ`, as a chain of the triangulating complex supported on the subcomplex of `s`. -/
+private def supportedChain (s : X.Idx) :
+    X.orientation s →+ supportedOn X.triangulation.K (ULift.{u} ℤ) (X.subcomplex s) (X.dim s) where
+  toFun z := ⟨OrderedSimplicialChain.map (ULift.{u} ℤ)
+      (SimplicialMap.inclusion (addSingletons_le_iff.mpr (X.subcomplex_le s))) (X.dim s)
+      ((X.subcomplex s).relativeTopCyclesAddEquiv ULift.ringEquiv.symm (X.dim s)
+        (LinearEquiv.ofEq _ _ (orientation_def s) z)),
+    map_inclusion_mem_supportedOn_of_mem_relativeTopCycles _ (Subtype.prop _)⟩
+  map_zero' := Subtype.ext (by simp)
+  map_add' _ _ := Subtype.ext (by simp)
+
+private theorem supportedChain_apply (s : X.Idx) (z : X.orientation s) :
+    (supportedChain s z : OrderedSimplicialChain X.triangulation.K (ULift.{u} ℤ) (X.dim s)) =
+      OrderedSimplicialChain.map (ULift.{u} ℤ)
+        (SimplicialMap.inclusion (addSingletons_le_iff.mpr (X.subcomplex_le s))) (X.dim s)
+        ((X.subcomplex s).relativeTopCyclesAddEquiv ULift.ringEquiv.symm (X.dim s)
+          (LinearEquiv.ofEq _ _ (orientation_def s) z)) :=
+  (rfl)
+
+private theorem coe_supportedChain (s : X.Idx) (z : X.orientation s) :
+    (supportedChain s z : OrderedSimplicialChain X.triangulation.K (ULift.{u} ℤ) (X.dim s)) =
+      Finsupp.mapRange (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom (map_zero _)
+        (X.fundamentalChain s z) := by
+  rw [supportedChain_apply, coe_relativeTopCyclesAddEquiv_apply, LinearEquiv.coe_ofEq_apply,
+    fundamentalChain_apply, ← map_mapRange]
+  simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
+
+variable (X) in
+/-- The **fundamental singular chain of `s` in its closed stratum**: the singular chain of the
+closed stratum `X.stratum ⁻¹' Iic s`, with coefficients in `ULift ℤ`, whose singular simplices are
+the affine singular simplices of the cells of the fundamental chain of `z`, which lie in the
+polyhedron of the subcomplex of `s`, moved to the closed stratum by the triangulation
+homeomorphism (`SymplecticGeometry.PLCell.realizationPolyhedronPairIso`). Its image in `X` is the
+fundamental singular chain (`SymplecticGeometry.PLCell.map_fundamentalSingularChainOn`). -/
+def fundamentalSingularChainOn (s : X.Idx) :
+    X.orientation s →ₗ[ℤ] ((TopCat.toSSet.obj (X.closedStratumPair s).fst).chainComplex
+      (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).X (X.dim s) :=
+  ((((singularChains (ULift.{u} ℤ)).map
+        (TopPair.Hom.fst (X.realizationPolyhedronPairIso s).hom)).f
+          (X.dim s)).hom.toAddMonoidHom.comp
+    ((((affineSingularChainMapOn X.triangulation.K (ULift.{u} ℤ) (X.subcomplex s)).f
+        (X.dim s)).hom.toAddMonoidHom.comp (supportedChain s)))).toIntLinearMap
+
+private theorem fundamentalSingularChainOn_apply (s : X.Idx) (z : X.orientation s) :
+    X.fundamentalSingularChainOn s z =
+      (((singularChains (ULift.{u} ℤ)).map
+        (TopPair.Hom.fst (X.realizationPolyhedronPairIso s).hom)).f (X.dim s)).hom
+        (((affineSingularChainMapOn X.triangulation.K (ULift.{u} ℤ) (X.subcomplex s)).f
+          (X.dim s)).hom (supportedChain s z)) :=
+  (rfl)
+
+/-- The fundamental singular chain of `s` in its closed stratum, read in `X` by the inclusion of
+the closed stratum, is the fundamental singular chain of `s`. -/
+theorem map_fundamentalSingularChainOn (s : X.Idx) (z : X.orientation s) :
+    (((singularChains (ULift.{u} ℤ)).map
+        (TopCat.ofHom (ContinuousMap.subtypeVal (X.stratum ⁻¹' Iic s)))).f (X.dim s)).hom
+        (X.fundamentalSingularChainOn s z) =
+      X.fundamentalSingularChain s z := by
+  have h : TopPair.Hom.fst (X.realizationPolyhedronPairIso s).hom ≫
+      TopCat.ofHom (ContinuousMap.subtypeVal (X.stratum ⁻¹' Iic s)) =
+        TopCat.ofHom (ContinuousMap.subtypeVal _) ≫
+          TopCat.ofHom X.triangulation.e.toContinuousMap := by
+    ext x
+    exact realizationPolyhedronPairIso_hom_fst_apply X s x
+  rw [fundamentalSingularChainOn_apply]
+  -- `erw`: the affine singular chain map lands in the singular chains of the polyhedron of the
+  -- subcomplex of `s`, which is the ambient space of the pair of polyhedra only up to unfolding
+  -- `AbstractSimplicialComplex.realizationPolyhedronPair`.
+  erw [← ModuleCat.comp_apply, ← HomologicalComplex.comp_f, ← Functor.map_comp, h, Functor.map_comp,
+    HomologicalComplex.comp_f, ModuleCat.comp_apply]
+  rw [singularChains_map_subtypeVal_affineSingularChainMapOn, coe_supportedChain,
+    fundamentalSingularChain_apply]
+
+/-- The class of the fundamental singular chain of `s` in the relative singular chains of
+`X.closedStratumPair s` is the image of the relative top cycle `z`, under the relative affine
+singular chain map and the triangulation homeomorphism. -/
+theorem singularChainComplexπ_fundamentalSingularChainOn (s : X.Idx)
+    (z : X.orientation s) :
+    (((X.closedStratumPair s).singularChainComplexπ
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).f (X.dim s)).hom
+        (X.fundamentalSingularChainOn s z) =
+      ((TopPair.singularChainComplexMap (X.realizationPolyhedronPairIso s).hom
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).f (X.dim s)).hom
+        (((relativeAffineSingularChainMap (ULift.{u} ℤ)
+          ((X.subcomplex s).pseudomanifoldBoundary_le (k := X.dim s))).f (X.dim s)).hom
+          (relativeTopCyclesToRelativeChain (X.subcomplex_le s) (X.dim s)
+            ((X.subcomplex s).relativeTopCyclesAddEquiv ULift.ringEquiv.symm (X.dim s)
+              (LinearEquiv.ofEq _ _ (orientation_def s) z)))) := by
+  rw [relativeTopCyclesToRelativeChain_apply]
+  rw [relativeAffineSingularChainMap_f_quotientMk]
+  have := congrArg (fun φ ↦ (φ.f (X.dim s)).hom
+      (((affineSingularChainMapOn X.triangulation.K (ULift.{u} ℤ) (X.subcomplex s)).f
+        (X.dim s)).hom (supportedChain s z)))
+    (TopPair.singularChainComplexπ_pair_naturality (X.realizationPolyhedronPairIso s).hom
+      (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)))
+  simp only [HomologicalComplex.comp_f] at this
+  exact this
+
+/-- The fundamental singular chain of `s` in its closed stratum is a **relative cycle** of
+`X.closedStratumPair s`: its boundary lies in the union of the closed strata below `s`, so its
+class in the relative singular chains is killed by the differential. -/
+theorem d_singularChainComplexπ_fundamentalSingularChainOn (s : X.Idx) (z : X.orientation s)
+    (j : ℕ) :
+    (((X.closedStratumPair s).singularChainComplex
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).d (X.dim s) j).hom
+      ((((X.closedStratumPair s).singularChainComplexπ
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).f (X.dim s)).hom
+        (X.fundamentalSingularChainOn s z)) = 0 := by
+  by_cases hj : (ComplexShape.down ℕ).Rel (X.dim s) j
+  · obtain rfl := (ComplexShape.down ℕ).next_eq' hj
+    have hx := (mem_range_relativeTopCyclesToRelativeChain_iff (R := ULift.{u} ℤ)
+      (X.subcomplex_le s) _).mp ⟨(X.subcomplex s).relativeTopCyclesAddEquiv ULift.ringEquiv.symm
+        (X.dim s) (LinearEquiv.ofEq _ _ (orientation_def s) z), rfl⟩
+    rw [singularChainComplexπ_fundamentalSingularChainOn, HomologicalComplex.Hom.comm_apply,
+      HomologicalComplex.Hom.comm_apply, hx, map_zero, map_zero]
+  · rw [HomologicalComplex.shape _ _ _ hj, ModuleCat.hom_zero, LinearMap.zero_apply]
+
+/-- **The fundamental singular chain represents the orientation class.** The class in the
+singular homology of `X.closedStratumPair s` of the relative cycle given by the fundamental
+singular chain of `z` in the closed stratum of `s`
+(`SymplecticGeometry.PLCell.d_singularChainComplexπ_fundamentalSingularChainOn`) is the image of
+`z` under `SymplecticGeometry.PLCell.orientationEquivSingularHomology`. -/
+theorem homologyπ_fundamentalSingularChainOn (s : X.Idx) (z : X.orientation s) :
+    (((X.closedStratumPair s).singularChainComplex
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).homologyπ (X.dim s)).hom
+      (HomologicalComplex.moduleCatCyclesMk _
+        ((((X.closedStratumPair s).singularChainComplexπ
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).f (X.dim s)).hom
+          (X.fundamentalSingularChainOn s z)) _ rfl
+        (d_singularChainComplexπ_fundamentalSingularChainOn s z _)) =
+      X.orientationEquivSingularHomology s z := by
+  have hx := (mem_range_relativeTopCyclesToRelativeChain_iff (R := ULift.{u} ℤ)
+    (X.subcomplex_le s) _).mp ⟨(X.subcomplex s).relativeTopCyclesAddEquiv ULift.ringEquiv.symm
+      (X.dim s) (LinearEquiv.ofEq _ _ (orientation_def s) z), rfl⟩
+  rw [orientationEquivSingularHomology_apply,
+    relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap,
+    ← homologyπ_eq_relativeTopCyclesEquivHomology (X.subcomplex_le s)
+      (fun _ hσ ↦ (X.isPseudomanifold s).isPure.card_le hσ)
+      (HomologicalComplex.iCycles_moduleCatCyclesMk _ _ _ _ rfl hx),
+    HomologicalComplex.homologyMap_homologyπ_moduleCatCyclesMk,
+    HomologicalComplex.homologyMap_homologyπ_moduleCatCyclesMk]
+  congr 2
+  exact singularChainComplexπ_fundamentalSingularChainOn s z
 
 end PLCell
 
