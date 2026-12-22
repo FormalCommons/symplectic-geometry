@@ -246,7 +246,7 @@ near a flag point `z₀`, and every `q`, it is zero. -/
 theorem eventually_pullbackIsoDeriv_eq_zero_of_mem {z₀ : Σ i, (α.chart.fibre b).X i}
     (hz₀ : z₀ ∈ flagPointSet (α.chart.fibre b).data) :
     ∀ᶠ z in 𝓝 z₀, ∀ q : M, α.pullbackIsoDeriv e w z q = 0 := by
-  have h := CurveChart.eventually_pullback_iso_eq_zero (w := w)
+  have h := CurveChart.eventually_pullback_iso_eq_zero_of_mem_flagPointSet (w := w)
     (NodalCurveFamily.relativeFormsVanishingNear_anti _ _ _ Set.subset_union_left
       (α.chart.perturbationForms_le_relativeFormsVanishingNear (α.perturbation e).property))
     ⟨_, w.center_mem⟩ hz₀
@@ -448,7 +448,8 @@ on the target in the trivialization of the tangent bundle of `M` at `q₀`, is s
 `(z₀, q₁)` for every `q₁` in the chart source at `q₀`.
 
 This follows from `Datum.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp` by
-`StableMap.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL`, as
+`contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL`, in the namespace
+`TauCeti.SmoothAlmostComplexStructure`, as
 `CurveChart.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_pullback_iso_comp` does:
 the change of source coordinates near `z₀` is complex linear, so it commutes with taking the
 antilinear part. -/
@@ -465,7 +466,7 @@ theorem contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_pullbackIso
             ((α.pullbackIsoDeriv e w p.1 p.2 v : ℂ →ₗ[ℝ] F) : ℂ →ₗ[ℝ] TangentSpace I p.2)) ∘L
           (trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀).symmL ℝ p.1)
       (z₀, q₁) :=
-  contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL J
+  J.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL
     (continuousAt_fst (p := (z₀, q₁))) rfl contMDiffAt_snd hq₁
     ((α.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp e w z₀ hq₁).clm_apply
       contMDiffAt_const)

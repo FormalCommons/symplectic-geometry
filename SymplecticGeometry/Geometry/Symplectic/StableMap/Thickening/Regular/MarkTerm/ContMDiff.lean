@@ -37,11 +37,11 @@ read through the trivialization of the fibre at `x.φ α z₀`, which is smooth 
 and the target point (`Datum.contMDiffAt_continuousLinearMapAt_comp_pullbackIsoDeriv_comp`), and
 of the differential of `x.φ α` in tangent coordinates, which is smooth by Mathlib's
 `ContMDiffAt.mfderiv`. Its antilinear part is then smooth by the lemma
-`StableMap.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL`. The
-tangent vector is read in the trivialization at `z₀` through the inclusion of the tangent bundle
-of the component into that of the curve (`TauCeti.contMDiff_sigmaMk_tangentBundle`).
-The proof of the joint statement follows that of the frozen term,
-`SymplecticGeometry.StableMap.Datum.contMDiff_pullback_tangentBundle`.
+`contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL`, in the namespace
+`TauCeti.SmoothAlmostComplexStructure`. The tangent vector is read in the trivialization at `z₀`
+through the inclusion of the tangent bundle of the component into that of the curve
+(`TauCeti.contMDiff_sigmaMk_tangentBundle`). The proof of the joint statement follows that of
+the frozen term, `SymplecticGeometry.StableMap.Datum.contMDiff_pullback_tangentBundle`.
 
 ## References
 
@@ -123,7 +123,7 @@ theorem contMDiff_markTermIn_tangentBundle (d : Fin α.val.r → ℂ) (e : α.va
     exact congrArg (T.continuousLinearMapAt ℝ p.2)
       (congrArg (α.val.pullbackIsoDeriv e (w α) (x.φ α (zf p)) p.2 d)
         (Tw.symmL_continuousLinearMapAt (R := ℝ) hp _).symm)
-  have h3 := contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL (Jfam x.p)
+  have h3 := (Jfam x.p).contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL
     (X := x.curve.X) (zf := zf) (z₀ := z₀) (qf := Prod.snd) (q₀ := q₀) (L := L)
     (hzf _).continuousAt rfl contMDiffAt_snd (mem_chart_source H q₀) hL
   -- The coordinate of the tangent vector in `Tz`.

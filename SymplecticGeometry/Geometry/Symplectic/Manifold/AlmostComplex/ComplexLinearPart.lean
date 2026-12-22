@@ -8,12 +8,16 @@ module
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 public import TauCeti.Topology.Algebra.Module.ComplexSmulI
 public import TauCeti.LinearAlgebra.Complex.LinearPart
+public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
+public import TauCeti.Geometry.Manifold.Instances.Sigma
 
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import TauCeti.LinearAlgebra.Complex.Module
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import TauCeti.Topology.VectorBundle.Coordinates
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Trivialization
+import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
+import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 
 /-!
 # The `J`-linear part of a family of maps into the tangent spaces
@@ -43,7 +47,12 @@ family are `Cⁿ`. In the namespace `SmoothAlmostComplexStructure`, this is
 `contMDiffWithinAt_continuousLinearMapAt_comp_complexAntilinearPart_comp`, and its forms on a set
 that `f` maps into that base set and at a point follow from it
 (`contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_comp`,
-`contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp`).
+`contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp`). When the source is `ℂ`,
+read at a moving point of a disjoint union of complex curves through the trivialization of the
+tangent bundle at a fixed point `z₀`, the change of source coordinates near `z₀` is complex
+linear, so it commutes with taking the antilinear part for the complex structure of the curve, and
+the same conclusion holds for that part
+(`contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL`).
 
 ## References
 
@@ -183,6 +192,69 @@ theorem contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart {V : Type*}
       (fun y ↦ e.continuousLinearMapAt ℝ y ∘L LinearMap.toContinuousLinearMap
         (complexAntilinearPart j (J.almostComplexStructureAt y).toLinearMap (L y))) s :=
   J.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_comp j contMDiffOn_id e hs hL
+
+open scoped TauCeti.ComplexManifold in
+/-- **The antilinear part commutes with a holomorphic change of source coordinates.** Let `zf`
+be a family of points of a disjoint union of complex curves, continuous at `x` with `zf x = z₀`,
+`qf` a family of points of `M`, smooth at `x` with `qf x` in the chart source at `q₀`, and
+`L p : ℂ → T_{qf p} M` a family of real-linear maps. Suppose that `L p`, read on the source in the
+trivialization of the tangent bundle of the curves at `z₀` and on the target in the trivialization
+of the tangent bundle of `M` at `q₀`, is smooth at `x`. Then so is, read in the same way, the
+complex-antilinear part of `L p` for the complex structure of the component of `zf p` and for
+`J` at `qf p`.
+
+Near `z₀` the source change is complex linear
+(`SymplecticGeometry.symmL_trivializationAt_complex_smul`), so it commutes with taking the
+antilinear part, and the claim follows from
+`contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp`. -/
+theorem contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp_symmL
+    {ι : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace ℂ (X i)]
+    [∀ i, IsManifold 𝓘(ℂ) ∞ (X i)]
+    {EN HN N : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
+    {IN : ModelWithCorners ℝ EN HN} [TopologicalSpace N] [ChartedSpace HN N] {x : N}
+    {zf : N → Σ i, X i} {z₀ : Σ i, X i} (hzf : ContinuousAt zf x) (hzx : zf x = z₀)
+    {qf : N → M} (hqf : ContMDiffAt IN I ∞ qf x) {q₀ : M} (hq : qf x ∈ (chartAt H q₀).source)
+    {L : ∀ p : N, ℂ →ₗ[ℝ] TangentSpace I (qf p)}
+    (hL : ContMDiffAt IN 𝓘(ℝ, ℂ →L[ℝ] E) ∞
+      (fun p ↦ (trivializationAt E (TangentSpace I) q₀).continuousLinearMapAt ℝ (qf p) ∘L
+        LinearMap.toContinuousLinearMap (L p) ∘L
+        (trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀).symmL ℝ (zf p)) x) :
+    ContMDiffAt IN 𝓘(ℝ, ℂ →L[ℝ] E) ∞
+      (fun p ↦ (trivializationAt E (TangentSpace I) q₀).continuousLinearMapAt ℝ (qf p) ∘L
+        LinearMap.toContinuousLinearMap (complexAntilinearPart
+          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
+            (X (zf p).1)).almostComplexStructureAt (zf p).2).toLinearMap
+          (J.almostComplexStructureAt (qf p)).toLinearMap (L p)) ∘L
+        (trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) z₀).symmL ℝ (zf p)) x := by
+  subst hzx
+  set Tz := trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) (zf x)
+  -- Multiplication by `i` on `ℂ`, and the source change as a real-linear map.
+  set j : ℂ →ₗ[ℝ] ℂ := Complex.I • LinearMap.id
+  set S : ∀ z : Σ i, X i, ℂ →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 := fun z ↦ (Tz.symmL ℝ z).toLinearMap
+  have h := J.contMDiffAt_continuousLinearMapAt_comp_complexAntilinearPart_comp j hqf
+    (L := fun p ↦ L p ∘ₗ S (zf p)) (trivializationAt E (TangentSpace I) q₀) (by simpa using hq)
+    (hL.congr_of_eventuallyEq
+      -- `LinearMap.comp_apply` does not fire on the composite: its middle space is the tangent
+      -- space at `zf p`, which is `ℂ` only by definition. The two sides agree by unfolding.
+      (.of_forall fun p ↦ by ext v; rfl))
+  refine h.congr_of_eventuallyEq ?_
+  filter_upwards [hzf.preimage_mem_nhds
+    ((chartAt ℂ (zf x)).open_source.mem_nhds (mem_chart_source ℂ (zf x)))] with p hp
+  have hS : IsComplexLinear j
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ
+        (X (zf p).1)).almostComplexStructureAt (zf p).2).toLinearMap (S (zf p)) :=
+    isComplexLinear_of_apply fun v ↦ by
+      simp only [j, S, LinearMap.smul_apply, LinearMap.id_apply, ContinuousLinearMap.coe_coe,
+        SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap]
+      exact (SymplecticGeometry.symmL_trivializationAt_complex_smul hp Complex.I v).trans
+        (SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold_apply _ _).symm
+  have key := hS.complexAntilinearPart_comp_right
+    (J' := (J.almostComplexStructureAt (qf p)).toLinearMap) (L p)
+  ext v
+  -- Both sides are the trivialization at `q₀` applied to the two sides of `key` at `v`, through
+  -- compositions whose middle spaces are `ℂ` only by definition, which `rw` does not see through.
+  exact congrArg ((trivializationAt E (TangentSpace I) q₀).continuousLinearMapAt ℝ (qf p))
+    (LinearMap.congr_fun key v).symm
 
 end TauCeti.SmoothAlmostComplexStructure
 
