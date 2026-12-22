@@ -3214,10 +3214,11 @@ Palais1960.
   atlas* does for stable maps, and takes the hypothesis
   `SymplecticGeometry.Floer.GenusZeroChartHypothesis 𝒞`: for every
   $r\ge1$ a chart of `𝒞` as above with unfoldings, and every chart of
-  `𝒞` satisfies `SymplecticGeometry.Floer.IsGluingChart`, the
+  `𝒞` satisfies `SymplecticGeometry.CurveChart.IsGluingChart`, the
   properties of the universal curve that the part's proof of the gluing
-  proposition uses (unfoldings smooth jointly in the base point, and the
-  standard model of a smoothed node). `𝒞` and the hypothesis are
+  proposition uses (unfoldings smooth jointly in the base point, the
+  standard model of a smoothed node, and the smoothness of
+  `normalizationLift` off the flag points). `𝒞` and the hypothesis are
   arguments of `SymplecticGeometry.Floer.trajectoryAtlas` and of every
   milestone theorem that uses the atlas, so those theorems, the Arnold
   conjecture among them, hold under it, where the source has no such
@@ -3378,8 +3379,9 @@ Palais1960.
   given by all charts is the classical one, and every `classify` is open
   for it. The other clauses are properties of the Deligne–Mumford spaces:
   compactness and the Hausdorff property by [RobbinSalamon2006],
-  Theorem 6.6 and Corollary 2.13; the covering clause with
-  `HasUnfoldings`, since the universal families cover
+  Theorem 6.6 and Corollary 2.13; the covering clause
+  `isUnfoldingCover_univ`, that charts with `HasUnfoldings` cover,
+  since the universal families cover
   ([RobbinSalamon2006], Definition 6.2 and Proposition 6.3) and have
   unfoldings by their universality ([RobbinSalamon2006], §§5–6,
   [Pardon2016], §§9.1–9.2); and the continuity of forgetting marks and

@@ -26,10 +26,10 @@ subcomplex of the subcomplex of `s`, which is the union of the subcomplexes of t
 instance of `SymplecticGeometry.PLCell.polyhedronPairIso`, as
 `SymplecticGeometry.PLCell.realizationPolyhedronPairIso` is for `closedStratumPair`.
 
-Under these identifications, the inclusion `X.closedStratumPair t ⟶ (A, B)` is the map of pairs
-of polyhedra induced by the identity of the triangulating complex, and so on singular homology it
-is, by the naturality of `TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology`, the map of
-relative ordered simplicial homology induced by the inclusions of subcomplexes. In degree
+Under these identifications, the inclusion `X.closedStratumPair t ⟶ (A, B)` is the inclusion of
+pairs of polyhedra, and so on singular homology it is, by the naturality of
+`TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology` in inclusions, the map of relative
+ordered simplicial homology induced by the inclusions of subcomplexes. In degree
 `X.dim t` this map is injective
 (`TauCeti.mono_homologyMap_relativeOrderedSimplicialChainComplexMap`): the boundary subcomplex of
 `s` has no face with `X.dim t + 2` vertices, and a face with `X.dim t + 1` vertices of the
@@ -51,7 +51,7 @@ subcomplex of `t` that lies in the subcomplex of a stratum `r` has `t ≤ r`
 ## Main results
 
 * `SymplecticGeometry.PLCell.closedStratumPairToLowerStrataPair_eq`: the inclusion of pairs is the
-  map of pairs of polyhedra of the identity, under the two identifications with pairs of polyhedra.
+  inclusion of pairs of polyhedra, under the two identifications with pairs of polyhedra.
 * `SymplecticGeometry.PLCell.closedStratumPairToLowerStrataPair_singularHomology_naturality`: on
   singular homology, through these identifications, the inclusion of pairs is the map of relative
   ordered simplicial homology induced by the inclusions of subcomplexes.
@@ -185,17 +185,19 @@ theorem pseudomanifoldBoundary_le_lowerStrataSubcomplex {t s : X.Idx} (hts : t <
     exact mem_lowerStrataSubcomplex.mpr ⟨r, hrt.trans hts, hrt.ne, hr⟩
 
 variable {X} in
-/-- **The inclusion of pairs is a map of pairs of polyhedra.** If `X.dim s = X.dim t + 1`, then
-under `PLCell.realizationPolyhedronPairIso` and `PLCell.lowerStrataPolyhedronPairIso`, the
-inclusion `X.closedStratumPair t ⟶ X.lowerStrataPair t s` is the map of pairs of polyhedra induced
-by the identity of the triangulating complex. -/
+/-- **The inclusion of pairs is an inclusion of pairs of polyhedra.** If
+`X.dim s = X.dim t + 1`, then under `PLCell.realizationPolyhedronPairIso` and
+`PLCell.lowerStrataPolyhedronPairIso`, the inclusion `X.closedStratumPair t ⟶ X.lowerStrataPair t s`
+is the inclusion of pairs of polyhedra (`TopPair.ofInclusionInclusion`) given by the inclusions of
+subcomplexes `X.subcomplex t ≤ ∂(X.subcomplex s)` and
+`∂(X.subcomplex t) ≤ X.lowerStrataSubcomplex t s`. -/
 theorem closedStratumPairToLowerStrataPair_eq {t s : X.Idx} (hts : t < s)
     (hdim : X.dim s = X.dim t + 1) :
     X.closedStratumPairToLowerStrataPair hts =
       (X.realizationPolyhedronPairIso t).inv ≫
-        realizationPolyhedronPairMap _ _ _
-          (SimplicialMap.map_id_le _ (X.subcomplex_le_pseudomanifoldBoundary hts))
-          (SimplicialMap.map_id_le _ (pseudomanifoldBoundary_le_lowerStrataSubcomplex hts)) ≫
+        TopPair.ofInclusionInclusion _ _
+          (realizationPolyhedron_mono (pseudomanifoldBoundary_le_lowerStrataSubcomplex hts))
+          (realizationPolyhedron_mono (X.subcomplex_le_pseudomanifoldBoundary hts)) ≫
         (lowerStrataPolyhedronPairIso hdim).hom := by
   refine TopPair.hom_ext_of_fst _ ?_
   ext x
@@ -224,17 +226,9 @@ theorem closedStratumPairToLowerStrataPair_singularHomology_naturality (R : Type
       (relativeOrderedSimplicialHomologyIsoSingularHomology X.triangulation.K R
         (X.lowerStrataSubcomplex_le_pseudomanifoldBoundary t s) n).hom ≫
       TopPair.singularHomologyMap (lowerStrataPolyhedronPairIso hdim).hom (ModuleCat.of R R) n := by
-  have hnat := relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality R
-    _ ((X.subcomplex t).pseudomanifoldBoundary_le (k := X.dim t))
-    (X.lowerStrataSubcomplex_le_pseudomanifoldBoundary t s)
-    (SimplicialMap.map_id_le X.triangulation.K.toPreAbstractSimplicialComplex
-      (X.subcomplex_le_pseudomanifoldBoundary hts))
-    (SimplicialMap.map_id_le X.triangulation.K.toPreAbstractSimplicialComplex
-      (pseudomanifoldBoundary_le_lowerStrataSubcomplex hts)) n
-  rw [relativeOrderedSimplicialChainComplexSimplicialMap_id_eq_map _
-    (X.subcomplex_le_pseudomanifoldBoundary hts)
-    (pseudomanifoldBoundary_le_lowerStrataSubcomplex hts)] at hnat
-  rw [reassoc_of% hnat, ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp,
+  rw [relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality_inclusion_assoc
+      (h := (X.subcomplex t).pseudomanifoldBoundary_le (k := X.dim t)),
+    ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp,
     closedStratumPairToLowerStrataPair_eq hts hdim, Iso.hom_inv_id_assoc]
 
 variable {X} in

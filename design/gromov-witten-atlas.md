@@ -288,8 +288,9 @@ Pardon's in general.
   every point of its base satisfies the predicate
   `CurveChart.HasUnfoldings c`, and
   `DeligneMumfordHypothesis g n` asks for it only of the charts that its
-  covering clause gives: `exists_hasUnfoldings_classify_eq` gives, for every curve, a
-  chart through it with `HasUnfoldings`. Pardon has this from the
+  covering clause gives: `isUnfoldingCover_univ`, which is `IsUnfoldingCover` for
+  the family of all charts, gives for every curve a chart through it with
+  `HasUnfoldings`. Pardon has this from the
   universality of the Deligne–Mumford family and the étaleness of its
   charts, which the open-map clause alone does not give. ERRATA entry:
   *The Deligne–Mumford spaces are a hypothesis*. That two unfoldings at
@@ -861,7 +862,8 @@ here from `DomainCurve.lean`, which is close to the limit of 1500 lines.
   equality gives); a theorem from the fields of `CurveChart`, with the
   proof of *Moving marks*, and no hypothesis.
 - `CurveChart.HasUnfoldings c`: an unfolding at every point of the base.
-- `DeligneMumfordHypothesis g n`, with `exists_hasUnfoldings_classify_eq` giving a
+- `DeligneMumfordHypothesis g n`, with `isUnfoldingCover_univ :
+  IsUnfoldingCover fun _ ↦ Set.univ` giving, through every curve, a
   chart with `HasUnfoldings`, and otherwise the clauses of *Decisions*.
 - `StableMap.IsUnfoldingCover (𝒰 : ∀ r, Set (CurveChart g n r)) : Prop`
   (*Which charts*): for every `r` and every `x : curveModuli g n r` there
@@ -1444,19 +1446,17 @@ statements take. Nothing is asked of `Jfam` or `P`.
      `smul_fibreHomeomorph` and the fact that `fibreIso` preserves flag
      points and marks). `perturbationForms` then carries the restricted
      action.
-   - `CurveChart.regularRep (V : Type*) [AddCommGroup V] [Module ℝ V] :
-     Representation ℝ c.Γ (c.Γ → V)`,
-     `regularRep V γ f = fun δ ↦ f (γ⁻¹ * δ)` (as
-     `LinearMap.funLeft`; the building issue first looks for this in
-     Mathlib's `Representation`), the representation
-     $V\otimes\mathbb R[\Gamma]$. For a normed `V`, `c.Γ → V` is normed
-     through `Fintype.ofFinite`.
+   - The representation $V\otimes\mathbb R[\Gamma]$ on `c.Γ → V`,
+     `γ • f = fun δ ↦ f (γ⁻¹ * δ)`, is Tau Ceti's
+     `(Representation.trivial ℝ c.Γ V).funLeft c.Γ`. For a normed `V`,
+     `c.Γ → V` is normed through `Fintype.ofFinite`.
    - `CurveChart.equivariantExtension (L : V →ₗ[ℝ] c.perturbationForms I M) :
      (c.Γ → V) →ₗ[ℝ] c.perturbationForms I M`,
      `f ↦ ∑ γ, γ • L (f γ)` (summing over `Fintype.ofFinite`), with
      `equivariantExtension_single_one : equivariantExtension L
      (Pi.single 1 v) = L v` and `isEquivariant_equivariantExtension :
-     c.IsEquivariant (regularRep V) ((c.perturbationForms I M).subtype ∘ₗ
+     c.IsEquivariant ((trivial ℝ c.Γ V).funLeft c.Γ)
+       ((c.perturbationForms I M).subtype ∘ₗ
      equivariantExtension L)`, from `isInvariantPair_iff` and the change
      of variable `δ ↦ γ * δ` in the sum.
 5. **The thickened map.** In the new file
@@ -1519,7 +1519,8 @@ statements take. Nothing is asked of `Jfam` or `P`.
      step 5 at its own map and vectors: for `w` the unfoldings of
      `hc.unfolding b`, `IsRegularAt x'.curve.data (x'.regPerturbation w)
      x'.u x'.e`, for `x' := ThickenedMap.ofStableMap …` built with
-     `α.E := c.Γ → (s → ℝ)`, `α.ρ := regularRep (s → ℝ)` and
+     `α.E := c.Γ → (s → ℝ)`,
+     `α.ρ := (trivial ℝ c.Γ (s → ℝ)).funLeft c.Γ` and
      `α.perturbation := equivariantExtension λ₀`, `λ₀` the linear map
      from `s → ℝ` sending the basis vector of `σ ∈ s` to the
      extension of step 3 of the form read from `σ` through
@@ -1793,7 +1794,7 @@ In order; each names what it waits for.
    1–7).
 9a. `DeligneMumford.lean`: `IsUnfoldingCover` (#22538). Waits for 6a.
 9b. `Thickening/Equivariant.lean`: the actions on the smooth locus and
-    on the relative forms, `regularRep` and `equivariantExtension`
+    on the relative forms and `equivariantExtension`
     (step 4). Waits for 6.
 9c. `Thickening/Extension.lean`: the local pieces of step 3. Waits for
     6, 6a and 8a.
