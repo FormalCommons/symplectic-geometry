@@ -100,10 +100,10 @@ theorem relativeConeSupportOf_coeOrderHom_functor_op_comp_localHomologyFunctor (
     (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M))).monotone.functor.op ⋙
         localHomologyFunctor R N k =
       (TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal N))
-        hN.isProperMap_subtypeVal).obj (localHomologyKPresheaf R N k) := by
+        hN.isProperMap_ofHom_subtypeVal).obj (localHomologyKPresheaf R N k) := by
   have h : relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)) =
-      ⟨fun K ↦ (Compacts.properPreimage hN.isProperMap_subtypeVal K : Set N),
-        fun _ _ h ↦ Compacts.properPreimage_mono hN.isProperMap_subtypeVal h⟩ := by
+      ⟨fun K ↦ (Compacts.properPreimage hN.isProperMap_ofHom_subtypeVal K : Set N),
+        fun _ _ h ↦ Compacts.properPreimage_mono hN.isProperMap_ofHom_subtypeVal h⟩ := by
     ext K : 2
     rw [relativeConeSupportOf_apply, Compacts.coeOrderHom_apply]
     -- both sides are the preimage of `K` under the inclusion, written as `Subtype.val` and as the
@@ -286,8 +286,9 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton
     rw [Compacts.coe_singleton]
     exact singleton_subset_iff.2 hpU
   -- the preimage of `{p}` under the inclusion is `{⟨p, hp⟩}`
-  have hK : Compacts.properPreimage hN.isClosed.isProperMap_subtypeVal ({p} : Compacts M) =
-      {(⟨p, hp⟩ : N)} := by
+  have hK :
+      Compacts.properPreimage hN.isClosed.isProperMap_ofHom_subtypeVal ({p} : Compacts M) =
+        {(⟨p, hp⟩ : N)} := by
     ext x
     simp [Compacts.properPreimage, Subtype.ext_iff]
   rw [← TopCat.KPresheaf.kRestrict_comp_eqToHom _
@@ -340,7 +341,7 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_of_mem
               Compacts.coeOrderHom_apply]; exact hpK) n := by
   have := ChartedSpace.locallyCompactSpace E N
   have hpK' : ({(⟨p, hp⟩ : N)} : Compacts N) ≤
-      Compacts.properPreimage hN.isClosed.isProperMap_subtypeVal K := by
+      Compacts.properPreimage hN.isClosed.isProperMap_ofHom_subtypeVal K := by
     rw [← SetLike.coe_subset_coe, Compacts.coe_singleton, singleton_subset_iff]
     exact hpK
   -- the component on `{⟨p, hp⟩}` is the component on `K ∩ N` followed by the restriction
@@ -361,7 +362,7 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_of_mem
   -- the restriction map of the orientation K-sheaf of `N` is that of local homology, read on
   -- `K ∩ N`, which is the support of `K`, and on `{⟨p, hp⟩}`
   have hS : relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)) K =
-      Compacts.properPreimage hN.isClosed.isProperMap_subtypeVal K := by
+      Compacts.properPreimage hN.isClosed.isProperMap_ofHom_subtypeVal K := by
     ext x
     rw [relativeConeSupportOf_apply, mem_preimage, Compacts.coeOrderHom_apply]
     simp [Compacts.properPreimage]
@@ -378,7 +379,7 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_of_mem
       (_ : G = localHomologyKPresheaf (ModuleCat.of k k) N (Module.finrank ℝ E))
       (e : localHomology (ModuleCat.of k k)
           (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)) K) (Module.finrank ℝ E) =
-        G.obj (op (Compacts.properPreimage hN.isClosed.isProperMap_subtypeVal K)))
+        G.obj (op (Compacts.properPreimage hN.isClosed.isProperMap_ofHom_subtypeVal K)))
       (e' : G.obj (op ({⟨p, hp⟩} : Compacts N)) =
         localHomology (ModuleCat.of k k) {(⟨p, hp⟩ : N)} (Module.finrank ℝ E))
       (h : {(⟨p, hp⟩ : N)} ⊆ relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)) K),
