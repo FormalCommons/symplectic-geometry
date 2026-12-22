@@ -61,8 +61,6 @@ every extra mark too, and the isotropy group above is infinite
 
 ## Main definitions
 
-* `SymplecticGeometry.Floer.ThickenedTrajectory.toPreTrajectoryAut`: the injective homomorphism
-  from the automorphisms of a thickened trajectory to those of its pre-trajectory.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.markedNormalizationMap`: the map `w` on the
   normalization, paired with the labels of the extra marks at each point.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.autMulEquivIsotropy`: the automorphism group of a
@@ -116,30 +114,6 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   (x : ThickenedTrajectory σ p q h 𝔰 A)
 
 open scoped ContDiff
-
-/-! ### The automorphisms of the underlying pre-trajectory -/
-
-/-- **The automorphism of the underlying pre-trajectory** of an automorphism of a thickened
-trajectory, as a group homomorphism: the action on automorphisms of the inclusion of the groupoid
-of thickened trajectories in that of pre-trajectories. It is injective
-(`toPreTrajectoryAut_injective`), since an isomorphism of thickened trajectories is an isomorphism
-of pre-trajectories with a property. -/
-def toPreTrajectoryAut : Aut x →* Aut x.toPreTrajectory :=
-  (InducedWideGroupoid.inclusion isoSubgroupoid isWide_isoSubgroupoid ⋙
-    inducedFunctor toPreTrajectory).mapAut x
-
-/-- The automorphism of the underlying pre-trajectory of an automorphism of a thickened trajectory
-is its isomorphism of pre-trajectories. -/
-@[simp]
-theorem toPreTrajectoryAut_apply_asIso_hom (g : Aut x) :
-    (x.toPreTrajectoryAut g).asIso.hom = (g.asIso.hom : x.Iso x).val.hom :=
-  (rfl)
-
-/-- Distinct automorphisms of a thickened trajectory have distinct automorphisms of the underlying
-pre-trajectory. -/
-theorem toPreTrajectoryAut_injective : Function.Injective x.toPreTrajectoryAut :=
-  fun g g' h ↦ Aut.ext <| CategoryTheory.Iso.ext <| InducedWideGroupoid.hom_ext <| by
-    simpa using congrArg (fun g ↦ g.asIso.hom) h
 
 /-! ### The isotropy group of the map with the extra marks -/
 
@@ -227,23 +201,17 @@ def autMulEquivIsotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n
       ((x.toPreTrajectory.autMulEquivIsotropy y₀).toMonoidHom.comp
         x.toPreTrajectoryAut)).codRestrict _ fun g ↦
       (x.mem_isotropy_markedNormalizationMap_iff y₀ _).2 ⟨SetLike.coe_mem _, by
-        simpa only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype,
-          PreTrajectory.coe_autMulEquivIsotropy_apply, toPreTrajectoryAut_apply_asIso_hom] using
-          (Iso.keepsThickening g.asIso.hom).domainIso_segmentIncl_marking_point_inr⟩)
+        simpa using (Iso.keepsThickening g.asIso.hom).domainIso_segmentIncl_marking_point_inr⟩)
     ⟨fun g g' h ↦ x.toPreTrajectoryAut_injective <|
       (x.toPreTrajectory.autMulEquivIsotropy y₀).injective <| Subtype.ext <| by
-        simpa only [MonoidHom.codRestrict_apply, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-          Subgroup.coe_subtype] using congrArg Subtype.val h,
+        simpa using congrArg Subtype.val h,
     fun g ↦ ⟨.of <| asIso
       (⟨InducedCategory.homMk (x.isoOfIsotropy y₀
           ⟨g, ((x.mem_isotropy_markedNormalizationMap_iff y₀ _).1 g.property).1⟩),
         mem_isoSubgroupoid_arrows_iff.2 <| x.keepsThickening_isoOfIsotropy y₀ _
           ((x.mem_isotropy_markedNormalizationMap_iff y₀ _).1 g.property).2⟩ : x.Iso x), by
       ext1
-      simp only [MonoidHom.codRestrict_apply, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-        Subgroup.coe_subtype, PreTrajectory.coe_autMulEquivIsotropy_apply,
-        toPreTrajectoryAut_apply_asIso_hom, asIso_hom, InducedCategory.homMk_hom,
-        PreTrajectory.domainIso_isoOfIsotropy]⟩⟩
+      simp⟩⟩
 
 /-- The isotropy element of an automorphism of a thickened trajectory is its automorphism of the
 domain. -/
@@ -251,12 +219,8 @@ domain. -/
 theorem coe_autMulEquivIsotropy_apply (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
     (g : Aut x) :
     (x.autMulEquivIsotropy y₀ g : x.domain.toTreeCurve.Iso x.domain.toTreeCurve) =
-      PreTrajectory.Iso.domainIso (g.asIso.hom : x.Iso x).val.hom :=
-  -- By its definition, `autMulEquivIsotropy y₀ g` is `PreTrajectory.autMulEquivIsotropy y₀` at
-  -- `toPreTrajectoryAut g`; `trans` sees this by unfolding the definition, since rewriting with
-  -- it gives a term that is not type correct.
-  (PreTrajectory.coe_autMulEquivIsotropy_apply _ y₀ (x.toPreTrajectoryAut g)).trans
-    (congrArg _ (x.toPreTrajectoryAut_apply_asIso_hom g))
+      PreTrajectory.Iso.domainIso (g.asIso.hom : x.Iso x).val.hom := by
+  simp [autMulEquivIsotropy]
 
 /-- The automorphism of a thickened trajectory given by an isotropy element acts on the domain
 by that element. -/
