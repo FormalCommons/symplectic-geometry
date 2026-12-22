@@ -202,9 +202,7 @@ theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional �
       |>.mem_nhds ?_
     rw [mem_compl_iff, mem_preimage, c.incl_normalizationLift_mem_markSet_iff b hz₀']
     rintro ⟨k, hk⟩
-    refine hz₀m ⟨Sum.map id φ.perm.symm k, EquivLike.injective φ.toIso ?_⟩
-    rw [AuxiliaryIso.coe_toIso, AuxiliaryIso.apply_point, hk.symm]
-    cases k <;> simp
+    exact hz₀m ((φ.apply_mem_range_point_iff z₀).1 ⟨k, hk⟩)
   obtain ⟨V, D, σ, hV, hbV, -, hσs, hy₀, hσO, hσ⟩ := c.family.exists_fibreChart_subset (L z₀) hO
   rw [c.proj_incl_normalizationLift b hz₀'] at hbV
   have hf := (hc.unfolding b).isLocalDiffeomorphAt_snd_symm_normalizationLift_comp hσ φ hz₀' hy₀
@@ -232,14 +230,9 @@ theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional �
       (huc.continuousAt.eventually_mem
         (Φ₀.open_baseSet.mem_nhds (FiberBundle.mem_baseSet_trivializationAt' (u z₀)))).and <|
       huc.continuousAt.eventually ψ.eventuallyEq_one
-  -- The normalization is locally compact, since each of its components is.
-  have := ChartedSpace.locallyCompactSpace ℂ (X z₀.1)
-  obtain ⟨K', hK', hK'U, hK'c⟩ := local_compact_nhds
-    (continuous_sigmaMk.continuousAt.preimage_mem_nhds hU : Sigma.mk z₀.1 ⁻¹' U ∈ 𝓝 z₀.2)
-  set K₀ := Sigma.mk z₀.1 '' K'
-  have hK₀ : K₀ ∈ 𝓝 z₀ := isOpenMap_sigmaMk.image_mem_nhds hK'
-  have hK₀U : K₀ ⊆ U := image_subset_iff.2 hK'U
-  have hK₀c : IsCompact K₀ := hK'c.image continuous_sigmaMk
+  -- The normalization is charted over `ℂ`, hence locally compact.
+  have := ChartedSpace.locallyCompactSpace ℂ (Σ i, X i)
+  obtain ⟨K₀, hK₀, hK₀U, hK₀c⟩ := local_compact_nhds hU
   refine Filter.eventually_smallSets.2 ⟨K₀, hK₀, fun W hW s hs hsW ↦ ?_⟩
   have hsK : ∀ z ∉ K₀, s z = 0 := fun z hz ↦ hsW z fun hzW ↦ hz (hW hzW)
   -- The first coordinate of `σ⁻¹ (L z)` is `b`.
