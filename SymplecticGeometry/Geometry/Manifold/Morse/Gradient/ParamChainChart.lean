@@ -703,9 +703,10 @@ space `V` that `T` gives, there are a complement `C` of the slice space `W = V.c
 slice coordinate `pr`, the projection of `w - w₀` onto `W` along `C`, `w₀` the stable vector read
 as `z'`, with the following property. For every radius `r' ≤ r (k + 1)` of box `k + 1` at which
 the chart of box `k + 1` reads its box, `Φ (k + 1)` is a continuous box semiflow, the axes of box
-`k + 1` lie in the stable and unstable sets of `c (k + 2)`, and `w₀ ≠ 0` lies in the open ball,
-there are `δ₁', δ₂' > 0` such that, for every entrance radius `ρ₂ ∈ (0, min δ₂' r']` and all box
-estimates at box `k + 1` of radius `r'` with slope bound at least `L'`, there are `τ₁ > 0`,
+`k + 1` lie in the stable and unstable sets of `c (k + 2)`, and `w₀ ≠ 0` lies in the open ball of
+radius `r'`, there are `δ₁', δ₂' > 0` such that, for every entrance radius
+`ρ₂ ∈ (0, min δ₂' r']` and all box estimates at box `k + 1` of radius `r'` with slope bound at
+least `L'`, there are `τ₁ > 0`,
 `a' ∈ (0, a]`, `T₁` with `a' ≤ e ^ (-T₁)`, discs `Γ'`, exit graphs `h₁`, a map `P'` and `ε' > 0`
 with the following properties, where `D'` is `D` with entrance radius `ρ₂`, radius `r'` and
 transition time `T` at box `k + 1` (`BoxChainData.updateBox`) and `Γ₁` is `Γ` with disc
