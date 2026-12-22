@@ -5,13 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 import SymplecticGeometry.Topology.Compactification.OnePoint.Nhds
 import TauCeti.Topology.Compactification.OnePoint.MultipleTransitivity
-import TauCeti.Topology.Constructions.Pi
 
 /-!
 # Normalized coordinates of points of the space of stable curves
@@ -25,7 +23,9 @@ Every point of `moduliSet L` is a limit of cross ratios of configurations that p
 `t` at `0`, `1`, `∞` (`exists_tendsto_crossRatios_of_mem_moduliSet`): take any sequence whose
 cross ratios tend to `w`, and move each configuration by a Möbius map. Along any such family,
 the points of the configurations tend to the normalized coordinates of `w`
-(`tendsto_of_tendsto_crossRatios`). When the normalized coordinates are distinct, they form a
+(`tendsto_of_tendsto_crossRatios`), and their cross ratios tend to the values of `w`, label by
+label and quadruple by quadruple (`exists_tendsto_normalizedCoords_of_mem_moduliSet`), the form
+in which the proofs below use them. When the normalized coordinates are distinct, they form a
 configuration whose cross ratios are `w` (`eq_crossRatios_normalizedCoords`).
 
 Two identities of cross ratios of configurations pass to all of `moduliSet L` along such
@@ -38,13 +38,7 @@ the Möbius map that sends those three to `0`, `1`, `∞`
 The value of `w` at a quadruple `q` is the normalized coordinate of `q 3` with respect to the
 first three labels of `q`. So by the change of triple, `w` is determined by its normalized
 coordinates with respect to a family of triples once every triple of labels has distinct
-coordinates with respect to one of them (`eq_of_forall_normalizedCoords_eq`). Near the point of a
-stable tree `C`, take for each component the triple of a choice of three labels whose marks
-project onto it at distinct points: a triple of labels sees a component of `C`
-(`TreeCurve.median`), where its coordinates are distinct at `C`, and they stay distinct
-nearby. Hence on a neighbourhood of `C.toModuli hC` a point is determined by its normalized
-coordinates on the components
-(`TreeCurve.exists_mem_nhds_eq_of_forall_normalizedCoords_eq`).
+coordinates with respect to one of them (`eq_of_forall_normalizedCoords_eq`).
 
 ## Main results
 
@@ -52,6 +46,8 @@ coordinates on the components
   configurations whose cross ratios approximate a point of `moduliSet L`.
 * `SymplecticGeometry.StableCurve.tendsto_of_tendsto_crossRatios`: their points tend to the
   normalized coordinates.
+* `SymplecticGeometry.StableCurve.exists_tendsto_normalizedCoords_of_mem_moduliSet`: normalized
+  approximating configurations, stated label by label and quadruple by quadruple.
 * `SymplecticGeometry.StableCurve.eq_crossRatios_normalizedCoords`: a point of `moduliSet L`
   whose normalized coordinates are distinct is the vector of cross ratios of a configuration.
 * `SymplecticGeometry.StableCurve.normalizedCoords_eq_crossRatio_normalizedCoords`: the
@@ -61,9 +57,6 @@ coordinates on the components
 * `SymplecticGeometry.StableCurve.eq_of_forall_normalizedCoords_eq`: a point of `moduliSet L` is
   determined by its normalized coordinates with respect to a family of triples that separates
   every triple of labels.
-* `SymplecticGeometry.StableCurve.TreeCurve.exists_mem_nhds_eq_of_forall_normalizedCoords_eq`:
-  near the point of a stable tree, a point of `Moduli L` is determined by its normalized
-  coordinates with respect to triples of labels that see the components of the tree.
 
 ## References
 
@@ -117,15 +110,30 @@ theorem exists_tendsto_crossRatios_of_mem_moduliSet {w : (Fin 4 ↪ L) → OnePo
     simp only [FunLike.coe_smul, Pi.smul_apply, ← h0, ← h1, ← h2, inv_smul_smul,
       and_self]
 
+/-- Every point `w` of `moduliSet L` is approached by a sequence of configurations whose points
+tend to the normalized coordinates of `w` with respect to `t`, label by label, and whose cross
+ratio at each quadruple `q` of labels tends to `w q`. -/
+theorem exists_tendsto_normalizedCoords_of_mem_moduliSet {w : (Fin 4 ↪ L) → OnePoint ℂ}
+    (hw : w ∈ moduliSet L) (t : Fin 3 ↪ L) :
+    ∃ p : ℕ → L ↪ OnePoint ℂ,
+      (∀ i, Tendsto (fun n ↦ p n i) atTop (𝓝 (normalizedCoords w t i))) ∧
+      ∀ q : Fin 4 ↪ L, Tendsto (fun n ↦ crossRatio (p n (q 0)) (p n (q 1)) (p n (q 2))
+        (p n (q 3))) atTop (𝓝 (w q)) := by
+  obtain ⟨p, hp, hpt⟩ := exists_tendsto_crossRatios_of_mem_moduliSet hw t
+  have hc := tendsto_of_tendsto_crossRatios hp (.of_forall fun n ↦ (hpt n).1)
+    (.of_forall fun n ↦ (hpt n).2.1) (.of_forall fun n ↦ (hpt n).2.2)
+  exact ⟨p, fun i ↦ tendsto_pi_nhds.1 hc i, fun q ↦ by
+    simpa only [crossRatios_apply] using tendsto_pi_nhds.1 hp q⟩
+
 /-- A point `w` of `moduliSet L` whose normalized coordinates with respect to three labels are
 distinct is the vector of cross ratios of the configuration that they form. -/
 theorem eq_crossRatios_normalizedCoords {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ moduliSet L)
     {t : Fin 3 ↪ L} (h : Injective (normalizedCoords w t)) :
     w = crossRatios ⟨normalizedCoords w t, h⟩ := by
-  obtain ⟨p, hp, hpt⟩ := exists_tendsto_crossRatios_of_mem_moduliSet hw t
-  exact tendsto_nhds_unique hp (tendsto_crossRatios
-    (tendsto_of_tendsto_crossRatios hp (.of_forall fun n ↦ (hpt n).1)
-      (.of_forall fun n ↦ (hpt n).2.1) (.of_forall fun n ↦ (hpt n).2.2)))
+  obtain ⟨p, hpc, hpw⟩ := exists_tendsto_normalizedCoords_of_mem_moduliSet hw t
+  refine tendsto_nhds_unique (tendsto_pi_nhds.2 fun q ↦ ?_)
+    (tendsto_crossRatios (tendsto_pi_nhds.2 hpc))
+  simpa only [crossRatios_apply] using hpw q
 
 /-! ### Identities between cross ratios on the closure -/
 
@@ -139,9 +147,9 @@ theorem normalizedCoords_eq_crossRatio_normalizedCoords {w : (Fin 4 ↪ L) → O
     (i : L) :
     normalizedCoords w t' i = crossRatio (normalizedCoords w t (t' 0))
       (normalizedCoords w t (t' 1)) (normalizedCoords w t (t' 2)) (normalizedCoords w t i) := by
-  obtain ⟨p, hp, hpt⟩ := exists_tendsto_crossRatios_of_mem_moduliSet hw t
-  have hc := tendsto_of_tendsto_crossRatios hp (.of_forall fun n ↦ (hpt n).1)
-    (.of_forall fun n ↦ (hpt n).2.1) (.of_forall fun n ↦ (hpt n).2.2)
+  obtain ⟨p, hpc, hpw⟩ := exists_tendsto_normalizedCoords_of_mem_moduliSet hw t
+  have hp : Tendsto (fun n ↦ crossRatios (p n)) atTop (𝓝 w) :=
+    tendsto_pi_nhds.2 fun q ↦ by simpa only [crossRatios_apply] using hpw q
   refine tendsto_nhds_unique
     (tendsto_pi_nhds.1 (((continuous_normalizedCoords t').tendsto w).comp hp) i) ?_
   simp only [comp_def, normalizedCoords_crossRatios]
@@ -149,7 +157,7 @@ theorem normalizedCoords_eq_crossRatio_normalizedCoords {w : (Fin 4 ↪ L) → O
   exact (continuousAt_crossRatio_of_pairwise_ne (p := fun k ↦ normalizedCoords w t (Q k))
     (h.ne (by decide : (0 : Fin 3) ≠ 1)) (h.ne (by decide : (0 : Fin 3) ≠ 2))
     (h.ne (by decide : (1 : Fin 3) ≠ 2))).tendsto.comp
-    (tendsto_pi_nhds.2 fun k ↦ tendsto_pi_nhds.1 hc (Q k))
+    (tendsto_pi_nhds.2 fun k ↦ hpc (Q k))
 
 /-- **The cross ratio across a label, as a product.** Let `w ∈ moduliSet L`, and let `q₁`, `q₂`,
 `q` be the quadruples of labels `c, b, a, d`, then `c, d, a, e`, then `c, b, a, e`. If `w q₁` and
@@ -187,37 +195,6 @@ theorem eq_of_forall_normalizedCoords_eq {ι : Type*} {w w' : (Fin 4 ↪ L) → 
   rw [← normalizedCoords_init_last w, ← normalizedCoords_init_last w',
     normalizedCoords_eq_crossRatio_normalizedCoords hw hv,
     normalizedCoords_eq_crossRatio_normalizedCoords hw' (h v ▸ hv), h v]
-
-namespace TreeCurve
-
-/-! ### Points near a stable tree -/
-
-/-- **Near a stable tree, a point of `Moduli L` is determined by its normalized coordinates on
-the components.** Let `t v` be, for each component `v` of a stable tree `C`, three labels whose
-marks project onto `v` at pairwise distinct points. Then on some neighbourhood of
-`C.toModuli hC`, two points with the same normalized coordinates with respect to every `t v` are
-equal. -/
-theorem exists_mem_nhds_eq_of_forall_normalizedCoords_eq {C : TreeCurve L} (hC : C.IsStable)
-    {t : C.V → Fin 3 ↪ L} (ht : ∀ v, Injective fun k ↦ C.pointToward v (t v k)) :
-    ∃ U ∈ 𝓝 (C.toModuli hC), ∀ w ∈ U, ∀ w' ∈ U,
-      (∀ v, normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t v) = normalizedCoords w' (t v)) →
-        w = w' := by
-  -- Every triple `q` has distinct normalized coordinates with respect to the triple of the
-  -- component that it sees, at `C` and hence nearby.
-  have hU : ∀ᶠ w : Moduli L in 𝓝 (C.toModuli hC), ∀ q : Fin 3 ↪ L,
-      Injective fun k ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t (C.median q)) (q k) := by
-    refine eventually_all.2 fun q ↦ ?_
-    have h := (injective_pointToward_iff_injective_normalizedCoords (ht (C.median q)) q).1
-      (injective_pointToward_median q)
-    rw [← coe_toModuli C hC] at h
-    have hc : Continuous fun (w : Moduli L) (k : Fin 3) ↦
-        normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t (C.median q)) (q k) := by
-      fun_prop
-    exact hc.continuousAt.preimage_mem_nhds (TauCeti.isOpen_setOf_injective.mem_nhds h)
-  exact ⟨_, hU, fun w hw w' _ h ↦ Subtype.ext
-    (eq_of_forall_normalizedCoords_eq w.property w'.property (fun q ↦ ⟨_, hw q⟩) h)⟩
-
-end TreeCurve
 
 end StableCurve
 

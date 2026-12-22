@@ -17,6 +17,7 @@ import Mathlib.Analysis.Analytic.Constructions
 import Mathlib.Analysis.Analytic.Polynomial
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Analysis.Calculus.Deriv.Slope
 import SymplecticGeometry.Data.Fin.Tuple.Injective
@@ -25,6 +26,7 @@ import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 import TauCeti.Topology.Compactification.OnePoint.Division
+import TauCeti.Topology.Constructions.Pi
 
 /-!
 # The labels and coordinates of the cross-ratio chart at a stable tree
@@ -43,6 +45,14 @@ chooses the labels that these cross ratios are read from.
   the four marks gives the gluing parameter of `f`. On the first end, the marks of `c` and `d` both
   project to the point of `f` (`TreeCurve.ChartLabels.pointToward_fst_quad_two`,
   `TreeCurve.ChartLabels.pointToward_fst_quad_three`), so that cross ratio vanishes at `C`.
+
+The triples of the components already pin down the points of `Moduli L` near `C.toModuli hC`.
+Any three labels see some component of `C` (`TreeCurve.median`), on which their normalized
+coordinates with respect to the triple of that component are pairwise distinct at `C`, hence also
+nearby. The change of normalizing triple of `NormalizedCoords.lean`
+(`eq_of_forall_normalizedCoords_eq`) then shows that on a neighbourhood of `C.toModuli hC`, a
+point is determined by its normalized coordinates with respect to these triples
+(`TreeCurve.exists_mem_nhds_eq_of_forall_normalizedCoords_eq`).
 
 The coordinates of the chart are indexed by `TreeCurve.ChartLabels.CoordIndex`. The special
 points of `C` are named by the branches of its nodes and by its labels, as in
@@ -133,6 +143,9 @@ nonzero constant, while its denominator does not vanish at `τ = 0`.
 ## Main results
 
 * `SymplecticGeometry.StableCurve.TreeCurve.nonempty_chartLabels`: a stable tree has chart labels.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_mem_nhds_eq_of_forall_normalizedCoords_eq`:
+  near the point of a stable tree, a point of `Moduli L` is determined by its normalized
+  coordinates with respect to triples of labels that see the components of the tree.
 * `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.natCard_coordIndex`: the chart has
   `Fintype.card L - 3` coordinates.
 * `SymplecticGeometry.StableCurve.TreeCurve.ChartLabels.crossRatios_coordQuad_ne_infty`,
@@ -285,6 +298,33 @@ variable (C) in
 that the cross-ratio chart at the stable tree `C` reads its coordinates from. -/
 noncomputable def chartLabels [Fintype L] (hC : C.IsStable) : C.ChartLabels :=
   Classical.choice (nonempty_chartLabels hC)
+
+/-! ### Points near a stable tree -/
+
+/-- **Near a stable tree, a point of `Moduli L` is determined by its normalized coordinates on
+the components.** Let `t v` be, for each component `v` of a stable tree `C`, three labels whose
+marks project onto `v` at pairwise distinct points. Then on some neighbourhood of
+`C.toModuli hC`, two points with the same normalized coordinates with respect to every `t v` are
+equal. -/
+theorem exists_mem_nhds_eq_of_forall_normalizedCoords_eq [Fintype L] (hC : C.IsStable)
+    {t : C.V → Fin 3 ↪ L} (ht : ∀ v, Injective fun k ↦ C.pointToward v (t v k)) :
+    ∃ U ∈ 𝓝 (C.toModuli hC), ∀ w ∈ U, ∀ w' ∈ U,
+      (∀ v, normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t v) = normalizedCoords w' (t v)) →
+        w = w' := by
+  -- Every triple `q` has distinct normalized coordinates with respect to the triple of the
+  -- component that it sees, at `C` and hence nearby.
+  have hU : ∀ᶠ w : Moduli L in 𝓝 (C.toModuli hC), ∀ q : Fin 3 ↪ L,
+      Injective fun k ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t (C.median q)) (q k) := by
+    refine eventually_all.2 fun q ↦ ?_
+    have h := (injective_pointToward_iff_injective_normalizedCoords (ht (C.median q)) q).1
+      (injective_pointToward_median q)
+    rw [← coe_toModuli C hC] at h
+    have hc : Continuous fun (w : Moduli L) (k : Fin 3) ↦
+        normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t (C.median q)) (q k) := by
+      fun_prop
+    exact hc.continuousAt.preimage_mem_nhds (TauCeti.isOpen_setOf_injective.mem_nhds h)
+  exact ⟨_, hU, fun w hw w' _ h ↦ Subtype.ext
+    (eq_of_forall_normalizedCoords_eq w.property w'.property (fun q ↦ ⟨_, hw q⟩) h)⟩
 
 namespace ChartLabels
 
