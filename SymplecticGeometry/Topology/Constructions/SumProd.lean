@@ -18,7 +18,8 @@ near `x.1`. These are the counterparts for `Filter.EventuallyEq` of Mathlib's
 
 The file also gives the values of the homeomorphism `Homeomorph.prodAssoc` of `(X × Y) × Z`
 onto `X × Y × Z` and of its inverse, which Mathlib states only through
-`Homeomorph.prodAssoc_toEquiv`.
+`Homeomorph.prodAssoc_toEquiv`, and the preimage of a point under it
+(`Homeomorph.preimage_toContinuousMap_prodAssoc_singleton`).
 
 ## Main results
 
@@ -63,6 +64,14 @@ theorem prodAssoc_apply (p : (X × Y) × Z) : prodAssoc X Y Z p = (p.1.1, p.1.2,
 theorem prodAssoc_symm_apply (p : X × Y × Z) :
     (prodAssoc X Y Z).symm p = ((p.1, p.2.1), p.2.2) :=
   (rfl)
+
+/-- The preimage of the point `(x, (y, z))` under `Homeomorph.prodAssoc`, read as a continuous
+map, is the point `((x, y), z)`. -/
+theorem preimage_toContinuousMap_prodAssoc_singleton (x : X) (y : Y) (z : Z) :
+    (prodAssoc X Y Z).toContinuousMap ⁻¹' {(x, y, z)} = {((x, y), z)} := by
+  rw [coe_toContinuousMap]
+  ext ⟨⟨a, b⟩, c⟩
+  simp [and_assoc]
 
 end Homeomorph
 
