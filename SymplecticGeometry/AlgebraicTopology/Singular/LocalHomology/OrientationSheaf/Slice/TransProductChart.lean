@@ -230,55 +230,49 @@ theorem localHomologyProductChartIso_chart_hom (x : C) (hxT : (x : T) ∈ I.inte
 
 omit [FiniteDimensional ℝ E] [NormedSpace ℝ F₁] [FiniteDimensional ℝ F₁] in
 /-- **The second factor, through the product chart of the second step.** For a point `x` of `C`
-in the manifold interior of `T`, the map of local homology at `(0, x)` of
-`IsNormalCoordinate.sndSliceProductChartMap`, from `V ⊆ F₂ × C` to the first slice `C₁`, is
-excision along `V ⊆ F₂ × C`, the map of local homology of `id × φ⁻¹ : F₂ × C → F₂ × C₂`, with `φ`
-the homeomorphism `Homeomorph.Set.preimageVal` from the second slice `C₂` onto `C`, the change of
-degree, the isomorphism `localHomologyProductChartIso` of the chart of the second step at `φ⁻¹ x`,
-into the local homology of the manifold interior `C₁°` of `C₁`, and the map of local homology of
-the inclusion `C₁° → C₁`. -/
+in the manifold interior of `T`, and a point `y` of the second slice `C₂` equal to `φ⁻¹ x`, with
+`φ` the homeomorphism `Homeomorph.Set.preimageVal` from `C₂` onto `C`, the map of local homology
+at `(0, x)` of `IsNormalCoordinate.sndSliceProductChartMap`, from `V ⊆ F₂ × C` to the first slice
+`C₁`, is excision along `V ⊆ F₂ × C`, the map of local homology of
+`id × φ⁻¹ : F₂ × C → F₂ × C₂`, the change of degree, the isomorphism
+`localHomologyProductChartIso` of the chart of the second step at `y`, into the local homology of
+the manifold interior `C₁°` of `C₁`, and the map of local homology of the inclusion `C₁° → C₁`.
+The point `y` may be given in any form equal to `φ⁻¹ x`, such as the point `x` of `C₂`. -/
 theorem localHomologyMap_sndSliceProductChartMap (x : C) (hxT : (x : T) ∈ I.interior T) :
     haveI : Nonempty C := ⟨x⟩
     letI := h.isNormalCoordinate_fstSlice.chartedSpace
-    haveI hx₂ : (((Homeomorph.Set.preimageVal h.subset_fstSlice).symm x : h.sndSlice) :
-        h.fstSlice) ∈ (h.sndSliceChart x).source := by simpa using h.mem_chart_source x
-    haveI hxT₂ : (((Homeomorph.Set.preimageVal h.subset_fstSlice).symm x : h.sndSlice) :
-        h.fstSlice) ∈ (𝓘(ℝ, F₂).prod I₂).interior h.fstSlice :=
-      (h.isNormalCoordinate_fstSlice.mem_interior_iff _).2 (by simpa using hxT)
-    localHomologyMap (ModuleCat.of k k) (h.sndSliceProductChartMap x)
-        (h.sndSliceProductChartMap_preimage_singleton hxT) (finrank ℝ (F₂ × E₂)) =
-      (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-          (h.sndSliceProductChartSource x).isOpen.isOpenEmbedding_subtypeVal
-          ⟨((0 : F₂), x), h.mk_zero_mem_sndSliceProductChartSource hxT⟩
-          (finrank ℝ (F₂ × E₂))).hom ≫
-        localHomologyMap (ModuleCat.of k k)
-          ((ContinuousMap.id F₂).prodMap
-            (Homeomorph.Set.preimageVal h.subset_fstSlice).symm.toContinuousMap)
-          (S := {((0 : F₂), x)})
-          (T := {((0 : F₂), (Homeomorph.Set.preimageVal h.subset_fstSlice).symm x)})
-          (ContinuousMap.preimage_id_prodMap_singleton_subset _ 0
-            (fun _ hp ↦ (Homeomorph.Set.preimageVal h.subset_fstSlice).symm.injective hp))
-          (finrank ℝ (F₂ × E₂)) ≫
-        eqToHom (congrArg (localHomology (ModuleCat.of k k)
-            ({((0 : F₂), (Homeomorph.Set.preimageVal h.subset_fstSlice).symm x)} :
-              Set (F₂ × h.sndSlice)))
-          ((h.isNormalSliceChart_sndSliceChart x).finrank_eq_add hx₂)) ≫
-        ((h.isNormalSliceChart_sndSliceChart x).localHomologyProductChartIso k
-          ((Homeomorph.Set.preimageVal h.subset_fstSlice).symm x) hx₂ hxT₂).hom ≫
-        localHomologyMap (ModuleCat.of k k)
-          (ContinuousMap.subtypeVal ((𝓘(ℝ, F₂).prod I₂).interior h.fstSlice))
-          (T := {⟨x, h.subset_fstSlice x.property⟩})
-          (fun y hy ↦ Subtype.ext (Subtype.ext
-            (by simpa using congrArg Subtype.val (mem_singleton_iff.1 hy))))
-          (finrank ℝ (F₂ × E₂)) := by
+    ∀ (y : h.sndSlice) (hy : (Homeomorph.Set.preimageVal h.subset_fstSlice).symm x = y)
+      (hy₂ : (y : h.fstSlice) ∈ (h.sndSliceChart x).source)
+      (hyT : (y : h.fstSlice) ∈ (𝓘(ℝ, F₂).prod I₂).interior h.fstSlice),
+      localHomologyMap (ModuleCat.of k k) (h.sndSliceProductChartMap x)
+          (h.sndSliceProductChartMap_preimage_singleton hxT) (finrank ℝ (F₂ × E₂)) =
+        (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+            (h.sndSliceProductChartSource x).isOpen.isOpenEmbedding_subtypeVal
+            ⟨((0 : F₂), x), h.mk_zero_mem_sndSliceProductChartSource hxT⟩
+            (finrank ℝ (F₂ × E₂))).hom ≫
+          localHomologyMap (ModuleCat.of k k)
+            ((ContinuousMap.id F₂).prodMap
+              (Homeomorph.Set.preimageVal h.subset_fstSlice).symm.toContinuousMap)
+            (S := {((0 : F₂), x)}) (T := {((0 : F₂), y)})
+            (ContinuousMap.preimage_id_prodMap_singleton_subset _ 0
+              (fun _ hp ↦ (Homeomorph.Set.preimageVal h.subset_fstSlice).symm.injective
+                (hp.trans hy.symm)))
+            (finrank ℝ (F₂ × E₂)) ≫
+          eqToHom (congrArg (localHomology (ModuleCat.of k k)
+              ({((0 : F₂), y)} : Set (F₂ × (Subtype.val ⁻¹' C : Set h.fstSlice))))
+            ((h.isNormalSliceChart_sndSliceChart x).finrank_eq_add hy₂)) ≫
+          ((h.isNormalSliceChart_sndSliceChart x).localHomologyProductChartIso k y hy₂ hyT).hom ≫
+          localHomologyMap (ModuleCat.of k k)
+            (ContinuousMap.subtypeVal ((𝓘(ℝ, F₂).prod I₂).interior h.fstSlice))
+            (T := {⟨x, h.subset_fstSlice x.property⟩})
+            (fun _ hp ↦ by
+              subst hy; rw [mem_preimage, mem_singleton_iff] at hp
+              exact Subtype.ext (hp.trans (by simp)))
+            (finrank ℝ (F₂ × E₂)) := by
+  rintro _ rfl hx₂ hxT₂
   have : Nonempty C := ⟨x⟩
   let := h.isNormalCoordinate_fstSlice.chartedSpace
   have he₂ := h.isNormalSliceChart_sndSliceChart x
-  have hx₂ : (((Homeomorph.Set.preimageVal h.subset_fstSlice).symm x : h.sndSlice) :
-      h.fstSlice) ∈ (h.sndSliceChart x).source := by simpa using h.mem_chart_source x
-  have hxT₂ : (((Homeomorph.Set.preimageVal h.subset_fstSlice).symm x : h.sndSlice) :
-      h.fstSlice) ∈ (𝓘(ℝ, F₂).prod I₂).interior h.fstSlice :=
-    (h.isNormalCoordinate_fstSlice.mem_interior_iff _).2 (by simpa using hxT)
   have hUj : ∀ p ∈ h.sndSliceProductChartSource x,
       (p.1, (Homeomorph.Set.preimageVal h.subset_fstSlice).symm p.2) ∈ he₂.productChart.source :=
     fun p hp ↦ (h.mem_sndSliceProductChartSource_iff_mem_productChart_source x _).1 hp

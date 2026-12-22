@@ -34,7 +34,7 @@ the perturbation term of the regular locus (`ThickenedMap.regPerturbation`) exac
   `y.regPerturbation`, by `isRegularAt_comp_iso_iff`, since `y.u ∘ ε = x.u` and `x.e = y.e`. The
   two terms are for the structures `Jfam x.p` and `Jfam y.p`, which agree since `x.p = y.p`
   (`ThickenedMap.p_eq_of_hom`).
-* `ThickenedMap.exists_isRegularAt_regPerturbation_iff_of_isIsomorphic`: for isomorphic
+* `ThickenedMap.exists_isRegularAt_regPerturbation_iff_of_hom`: for an arrow `x ⟶ y` of
   thickened maps, there is a family of unfoldings at which `x` is regular exactly when there is
   one at which `y` is regular; this is the form in which the regular locus descends along
   `ObjectProperty.IsoClasses.lift`.
@@ -116,19 +116,17 @@ theorem isRegularAt_regPerturbation_iff_of_hom [I.Boundaryless] (f : x ⟶ y)
   exact isRegularAt_comp_iso_iff_of_eq _ (p_eq_of_hom f) (regPerturbation_toFun_comp_hom f w)
 
 /-- **Regularity for the perturbation term of the regular locus is invariant under isomorphisms
-of thickened maps.** For isomorphic thickened maps `x` and `y`, there is a family of unfoldings at
-the points `x.b α` for which the map and the vectors of `x` are a regular point of
+of thickened maps.** For an arrow `f : x ⟶ y` of thickened maps, there is a family of unfoldings
+at the points `x.b α` for which the map and the vectors of `x` are a regular point of
 `ThickenedMap.regPerturbation x` exactly when there is a family at the points `y.b α` for which
 those of `y` are one of `ThickenedMap.regPerturbation y`. -/
-theorem exists_isRegularAt_regPerturbation_iff_of_isIsomorphic [I.Boundaryless]
-    (h : IsIsomorphic x y) :
+theorem exists_isRegularAt_regPerturbation_iff_of_hom [I.Boundaryless] (f : x ⟶ y) :
     (∃ w : ∀ α : A, α.val.chart.Unfolding (x.b α),
         IsRegularAt x.curve.data (x.regPerturbation w) x.u x.e) ↔
       ∃ w : ∀ α : A, α.val.chart.Unfolding (y.b α),
-        IsRegularAt y.curve.data (y.regPerturbation w) y.u y.e := by
-  obtain ⟨φ⟩ := h
-  exact ⟨fun ⟨w, hw⟩ ↦ ⟨_, (isRegularAt_regPerturbation_iff_of_hom φ.inv w).2 hw⟩,
-    fun ⟨w, hw⟩ ↦ ⟨_, (isRegularAt_regPerturbation_iff_of_hom φ.hom w).2 hw⟩⟩
+        IsRegularAt y.curve.data (y.regPerturbation w) y.u y.e :=
+  ⟨fun ⟨w, hw⟩ ↦ ⟨_, (isRegularAt_regPerturbation_iff_of_hom (inv f) w).2 hw⟩,
+    fun ⟨w, hw⟩ ↦ ⟨_, (isRegularAt_regPerturbation_iff_of_hom f w).2 hw⟩⟩
 
 end ThickenedMap
 
