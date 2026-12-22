@@ -80,11 +80,12 @@ points and the marks span a cokernel of the linearized operator
 each of them must be reached by the perturbation term of a thickened map. A family `σ` of such
 forms, `σ i` with values in `(u|_{X i})^*(TM, J)`, is read in `TM` through `fiberEquiv`; that
 reading is smooth as a map `TX_i → TM`
-(`TauCeti.SmoothAlmostComplexStructure.contMDiff_hom_pullback_fiberEquiv_symm_comp_iff`) and
+(`TauCeti.SmoothAlmostComplexStructure.contMDiff_hom_pullback_fiberEquiv_comp_iff`) and
 vanishes near the flag points and the marks, so it is the pullback of a perturbation form of a
 chart with unfoldings (`SymplecticGeometry.CurveChart.exists_mem_perturbationForms_pullback_eq`).
-The reading is complex antilinear
-(`TauCeti.SmoothAlmostComplexStructure.isZeroOneForm_pullback_fiberEquiv_symm_comp_iff`), hence
+The reading is complex antilinear, by the lemma
+`isZeroOneForm_iff_isComplexAntilinear_pullback_fiberEquiv_comp` of
+`TauCeti.SmoothAlmostComplexStructure`, hence
 its own antilinear part
 (`TauCeti.SmoothAlmostComplexStructure.complexAntilinearPart_eq_self_of_fiberEquiv`), which is the
 form in which perturbation terms of data take the pullback
@@ -429,12 +430,12 @@ theorem exists_mem_perturbationForms_pullback_eq_fiberEquiv [FiniteDimensional �
   have hs (i : ι) : ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞
       fun v : TangentBundle 𝓘(ℝ, ℂ) (X i) ↦
         (⟨u ⟨i, v.proj⟩, s ⟨i, v.proj⟩ v.snd⟩ : TangentBundle I M) := by
-    refine ((J.contMDiff_hom_pullback_fiberEquiv_symm_comp_iff G (componentMap hu i).contMDiff
-      fun y ↦ s ⟨i, y⟩).1 ((σ i).val.contMDiff.congr fun y ↦ ?_)).congr fun v ↦ by
-        rw [StableMap.componentMap_apply]
-    -- `fiberEquiv⁻¹ ∘ fiberEquiv ∘ σ i y = σ i y`.
-    refine congrArg (Bundle.TotalSpace.mk' (ℂ →L[ℝ] G) y) (ContinuousLinearMap.ext fun v ↦ ?_)
-    exact ((J.pullbackComplexStructure (componentMap hu i)).fiberEquiv y).symm_apply_apply _
+    refine ((J.contMDiff_hom_pullback_fiberEquiv_comp_iff G (componentMap hu i).contMDiff
+      (σ i).val).1 (σ i).val.contMDiff).congr fun v ↦ ?_
+    rw [StableMap.componentMap_apply]
+    -- `s` types `fiberEquiv ∘ σ i` into `TangentSpace I (u ⟨i, y⟩)`, `fiberEquiv_comp_apply` into
+    -- `TangentSpace I (componentMap hu i y)`: `exact` unfolds `componentMap` to match them.
+    exact congrArg _ (J.fiberEquiv_comp_apply _ _ _)
   -- `s` vanishes near the flag points and the marks, which miss the closed supports of the `σ i`.
   have hZ : ∀ᶠ z in 𝓝ˢ (flagPointSet d ∪ range m.point), s z = 0 := by
     refine eventually_nhdsSet_iff_forall.2 ?_
