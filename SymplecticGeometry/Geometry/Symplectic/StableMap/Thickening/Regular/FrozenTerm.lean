@@ -121,13 +121,12 @@ theorem contMDiff_pullback_tangentBundle (w : α.chart.Unfolding b) (i : ι) :
   · -- Near a flag point the pullback vanishes, since the perturbation vanishes near the nodes.
     have hN : (α.chart.fibreHomeomorph b (Quotient.mk _ (φ ⟨i, v₀.proj⟩)) : α.chart.X) ∈
         α.chart.family.nodes ∪ α.chart.markSet :=
-      Or.inl ((α.chart.fibreHomeomorph_mem_nodes_iff b _).2 (by
-        rwa [← preimage_nodeSet] at hz))
+      α.chart.fibreHomeomorph_mk_mem_nodes_union_markSet φ (.inl (by
+        rwa [AuxiliaryIso.apply_mem_flagPointSet_iff, ← preimage_nodeSet] at hz))
     have h0 := CurveChart.eventually_pullback_eq_zero (c := α.chart)
       (η := (α.perturbation e).val) (φ := φ)
-      ((NodalCurveFamily.mem_relativeFormsVanishingNear_iff.mp
-        (α.chart.perturbationForms_le_relativeFormsVanishingNear
-          (α.perturbation e).property)).filter_mono (nhds_le_nhdsSet hN))
+      (NodalCurveFamily.eventually_nhds_of_mem_relativeFormsVanishingNear
+        (α.chart.perturbationForms_le_relativeFormsVanishingNear (α.perturbation e).property) hN)
     have hc : Continuous fun p : TangentBundle 𝓘(ℝ, ℂ) (X i) × M ↦ (⟨i, p.1.proj⟩ : Σ i, X i) :=
       continuous_sigmaMk.comp hproj
     refine ((contMDiff_zeroSection ℝ (TangentSpace I)).comp contMDiff_snd).contMDiffAt
