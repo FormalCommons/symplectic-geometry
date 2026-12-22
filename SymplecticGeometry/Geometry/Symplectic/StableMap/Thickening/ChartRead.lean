@@ -175,7 +175,7 @@ theorem thickened.continuous_chartBase (α : A) :
       exact thickened.proj_eq_chartBase_of_mem α hq
   rw [h]
   exact hπ.compacts_map.comp
-    (thickened.continuous_fst_snd_graph (Finset.ne_empty_of_mem α.property))
+    (continuous_fst_snd_graph (Finset.ne_empty_of_mem α.property))
 
 /-- **The image in the charts over a closed set stays in an open set nearby.** Let `S` be a
 closed subset of `M` and `W` an open subset of the total space of the chart of `α`. If every
@@ -194,7 +194,7 @@ theorem thickened.eventually_preimage_subset (α : A) {c₀ : thickened Jfam g n
         K ∩ Prod.fst ⁻¹' S ⊆ (fun q ↦ q.2 α) ⁻¹' W := by
     simp only [Set.subset_def, Set.mem_compl_iff, Set.mem_prod, Set.mem_inter_iff,
       Set.mem_preimage, not_and, not_not, and_imp]
-  filter_upwards [(thickened.continuous_fst_snd_graph
+  filter_upwards [(continuous_fst_snd_graph
       (Finset.ne_empty_of_mem α.property)).continuousAt.preimage_mem_nhds
     ((TopologicalSpace.Compacts.isOpen_subsets_of_isOpen hU).mem_nhds (hsub.mpr h))] with c hc
   exact hsub.mp hc
