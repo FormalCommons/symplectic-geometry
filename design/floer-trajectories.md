@@ -318,11 +318,11 @@ against Tau Ceti `9417c6f053b8`; paths are under `TauCeti/` there.
     `c` the supremum is the range at that loop. Tau Ceti has no lemma that
     moves this range along a path of free loops; the file gets it from
     cylinder classes instead: a class of cylinders from `x` to itself is a
-    loop of free loops at `x`, the class of its chain is minus its Tau Ceti
-    torus class (the glued torus has the homotopy parameter first and Tau
+    loop of free loops at `x`, the class of its chain is its Tau Ceti
+    torus class up to sign (the glued torus has the homotopy parameter first and Tau
     Ceti's the loop coordinate first, and
     `TauCeti.singularHomologyMap_prodSwap_addCircleProdFundamentalClass`
-    gives the sign of the swap), and conjugating by a cylinder from `x` to
+    gives the sign), and conjugating by a cylinder from `x` to
     `y` changes neither the chain class nor, so, the range.
     API: for loops `x y` in `c`, `CylinderClass.equivTorusClasses :
     CylinderClass x x ≃ torusClasses ⟦x⟧`, sending `mk w` to the class of
