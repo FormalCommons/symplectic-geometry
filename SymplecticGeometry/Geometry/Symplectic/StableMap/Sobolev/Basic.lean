@@ -397,19 +397,12 @@ def ofDelbarEqZero (h : ∀ z, delbar J u₀ z = 0)
       contMDiffCovariantDerivativeOn_linearizedCauchyRiemannOperator (G := G)
         (f := componentMap hu₀ i) (J := J) (hf i)
     point := ∅
-    K i :=
-      { toFun e := ⟨_, (J.contMDiff_hom_pullback_fiberEquiv_symm_comp_iff G
-          (componentMap hu₀ i).contMDiff fun y ↦ η.toFun u₀ ⟨i, y⟩ e).2
-          ((hη i e).congr fun v ↦ by rw [componentMap_apply])⟩
-        map_add' e e' := ContMDiffSection.ext fun y ↦ by
-          simp only [map_add]
-          exact ContinuousLinearMap.comp_add _ _ _
-        map_smul' c e := ContMDiffSection.ext fun y ↦ by
-          simp only [map_smul]
-          exact ContinuousLinearMap.ext fun v ↦ map_smul (((J.pullbackComplexStructure
-            (componentMap hu₀ i)).fiberEquiv y).symm) c _ } ∘ₗ LinearMap.snd ℝ _ E
+    K i := J.pullbackFormSectionₗ G (componentMap hu₀ i)
+      (fun y ↦ (η.toFun u₀ ⟨i, y⟩).toLinearMap)
+      (fun e ↦ (hη i e).congr fun v ↦ by rw [componentMap_apply, ContinuousLinearMap.coe_coe]) ∘ₗ
+        LinearMap.snd ℝ _ E
     isZeroOneForm i p y :=
-      (J.isZeroOneForm_pullback_fiberEquiv_symm_comp_iff _ (componentMap hu₀ i) _).2
+      (SmoothAlmostComplexStructure.isZeroOneForm_pullbackFormSectionₗ_apply_iff _ p.2 y).2
         (componentMap_apply hu₀ i y ▸ η.isComplexAntilinear u₀ ⟨i, y⟩ p.2)
     linearization_eq u e hu0 he0 hu he _hn i ξ hξ y v := by
       subst hu0
@@ -417,13 +410,10 @@ def ofDelbarEqZero (h : ∀ z, delbar J u₀ z = 0)
         (h ⟨i, y⟩) (componentMap_apply hu₀ i) hξ v
       rw [linearization_eq_add η hu he, η.sectionDeriv_eq_toFun_deriv_of_eq_zero hu he he0,
         map_add, ← hD]
-      simp only [LinearMap.comp_apply, LinearMap.snd_apply, LinearMap.coe_mk, AddHom.coe_mk,
-        ContMDiffSection.coeFn_mk]
-      -- The sum is of maps between tangent spaces, which `add_apply` matches only up to unfolding;
-      -- the second summand is `fiberEquiv` applied to its inverse.
-      exact (add_apply _ _ _).trans (congrArg (_ + ·)
-        (ContinuousLinearEquiv.apply_symm_apply
-          ((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y) _).symm) }
+      -- The sum is of maps between tangent spaces, which `add_apply` matches only up to unfolding.
+      refine (add_apply _ _ _).trans (congrArg (_ + ·) ?_)
+      rw [LinearMap.comp_apply, LinearMap.snd_apply]
+      exact Eq.symm (SmoothAlmostComplexStructure.fiberEquiv_pullbackFormSectionₗ_apply _ y v) }
 
 variable {h : ∀ z, delbar J u₀ z = 0}
   {hη : ∀ i (e : E), ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞
@@ -453,7 +443,7 @@ theorem fiberEquiv_ofDelbarEqZero_K_apply (i : ι)
     (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y
         ((ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).K i p y v) =
       η.toFun u₀ ⟨i, y⟩ p.2 v :=
-  ((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).apply_symm_apply _
+  SmoothAlmostComplexStructure.fiberEquiv_pullbackFormSectionₗ_apply p.2 y v
 
 /-- The part of finite rank of `ofDelbarEqZero` at `(_, ė)` is the smooth form `σ` exactly when
 `σ`, read in `TM` through `fiberEquiv`, is the perturbation term `η u₀ · ė` on `C i`. -/
@@ -463,11 +453,9 @@ theorem ofDelbarEqZero_K_apply_eq_iff (i : ι)
       TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y⟯) :
     (ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).K i p = σ ↔
       ∀ y v, (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y (σ y v) =
-        η.toFun u₀ ⟨i, y⟩ p.2 v := by
-  refine ⟨fun hσ y v ↦ by rw [← hσ, fiberEquiv_ofDelbarEqZero_K_apply], fun hσ ↦ ?_⟩
-  refine ContMDiffSection.ext fun y ↦ ContinuousLinearMap.ext fun v ↦
-    ((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).injective ?_
-  rw [fiberEquiv_ofDelbarEqZero_K_apply, hσ]
+        η.toFun u₀ ⟨i, y⟩ p.2 v :=
+  (Iff.of_eq (congrArg (· = σ) (SmoothAlmostComplexStructure.pullbackFormSectionₗ_apply p.2))).trans
+    SmoothAlmostComplexStructure.pullbackFormSection_eq_iff
 
 /-- The part of finite rank of `ofDelbarEqZero` vanishes at a pair whose parameter variation is
 `0`. -/
@@ -488,8 +476,12 @@ theorem ofDelbarEqZero_zero_K
         (⟨u₀ ⟨i, v.proj⟩, (0 : Perturbation C E J).toFun u₀ ⟨i, v.proj⟩ e v.snd⟩ :
           TangentBundle I M)} (i : ι) :
     (ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).K i = 0 :=
-  -- At each point, `K i p` is the inverse of `fiberEquiv` composed with the zero term.
-  LinearMap.ext fun _ ↦ ContMDiffSection.ext fun _ ↦ ContinuousLinearMap.comp_zero _
+  LinearMap.ext fun p ↦ (SmoothAlmostComplexStructure.pullbackFormSectionₗ_apply p.2).trans
+    (SmoothAlmostComplexStructure.pullbackFormSection_eq_zero (funext fun y ↦ by
+      simp only [Perturbation.toFun_zero, ContinuousLinearMap.toLinearMap_zero, Pi.zero_apply]
+      -- `LinearMap.zero_apply` does not match: the zero map takes values in
+      -- `TangentSpace I (u₀ ⟨i, y⟩)`, the goal in `TangentSpace I (componentMap hu₀ i y)`.
+      rfl))
 
 end OfDelbarEqZero
 
