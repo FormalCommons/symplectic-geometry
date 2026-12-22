@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
@@ -110,11 +111,11 @@ of `σ` times that base set
 tangent vectors is then one smooth section of `Hom(TY, TM)` over all of `Y × M`, since near
 points of `K` it is, in tangent coordinates, a coordinate change of `TM` composed with `S` along
 `σ⁻¹` and with the differential of the fibre coordinate `Prod.snd ∘ σ⁻¹`
-(`PartialDiffeomorph.mvfderiv_snd_comp_symm`), and off `K` it is `0`. A closed `K` stands in
-for the usual bump function, which would need `Y` and `M` to be Hausdorff. The section is built
-through `contMDiffAt_hom_bundle` and Tau Ceti's
-`ContinuousLinearMap.inCoordinates_pullback_of_mem`, as in Tau Ceti's
-`TauCeti.DomainDependentHomSection.ofContDiff`.
+(`MDifferentiableAt.mvfderiv_snd_comp`), and off `K` it is `0`. A closed `K` stands in
+for the usual bump function, which would need `Y` and `M` to be Hausdorff. The section is read in
+tangent coordinates through `Bundle.Pullback.contMDiffAt_hom_section_iff_inCoordinates`, as Tau
+Ceti's `TauCeti.DomainDependentHomSection.ofContDiff` does through `contMDiffAt_hom_bundle` and
+`ContinuousLinearMap.inCoordinates_pullback_of_mem`.
 
 ## References
 
@@ -286,21 +287,6 @@ theorem verticalStructureInChart_eq (hσ : ∀ q ∈ σ.source, F.proj (F.incl (
   -- Both sides are the same composite of linear maps applied to `v`.
   rfl
 
-omit [IsManifold (I.prod 𝓘(ℝ, ℂ)) ∞ Y] in
-/-- The differential of the fibre coordinate `Prod.snd ∘ σ⁻¹` of a partial diffeomorphism `σ`
-from `B × ℂ`, at a point of its target, is the `ℂ` component of the differential of `σ⁻¹`. -/
-theorem _root_.PartialDiffeomorph.mvfderiv_snd_comp_symm {y : Y} (hy : y ∈ σ.target) :
-    mvfderiv (I.prod 𝓘(ℝ, ℂ)) (Prod.snd ∘ σ.symm) y =
-      ContinuousLinearMap.snd ℝ E ℂ ∘L mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm y := by
-  rw [mvfderiv_comp _ mdifferentiableAt_snd (σ.symm.mdifferentiableAt (by simp) hy)]
-  ext u
-  rw [ContinuousLinearMap.comp_apply, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
-    NormedSpace.fromTangentSpace_apply, TauCeti.mfderiv_snd_apply]
-  -- The right side is `ContinuousLinearMap.snd` composed with the same map, whose domain is the
-  -- tangent space of `B × ℂ` only by definition, so `ContinuousLinearMap.comp_apply` does not
-  -- rewrite it.
-  rfl
-
 /-- **The fibre structures read in a chart are smooth jointly in the base point.** Along a
 partial diffeomorphism `σ` over the base, the fibre structure read in `σ` is smooth, as a function
 of `(b, w)`, at each point of the source. -/
@@ -336,7 +322,7 @@ theorem contMDiffAt_verticalStructureInChart [IsManifold I ∞ B]
     ContinuousLinearMap.ext fun v ↦
       ((σ.mdifferentiableAt (by simp) h1).mfderiv_apply_zero_mk v).symm
   dsimp only
-  rw [e1, σ.mvfderiv_snd_comp_symm hy]
+  rw [e1, (σ.symm.mdifferentiableAt (by simp) hy).mvfderiv_snd_comp]
   exact (ContinuousLinearMap.comp_assoc _ _ _).symm
 
 /-- **The fibre structures read in a chart are smooth jointly in the base point**, on the whole
@@ -746,8 +732,10 @@ private theorem contMDiffAt_homOfChart {m₀ : M} {S : B × ℂ → M → ℂ �
   obtain ⟨y₁, x₁⟩ := q₁
   set e := trivializationAt E' (TangentSpace I') m₀
   set e₁ := trivializationAt E' (TangentSpace I') x₁
-  rw [contMDiffAt_hom_bundle]
-  refine ⟨contMDiffAt_id, ?_⟩
+  refine (Bundle.Pullback.contMDiffAt_hom_section_iff_inCoordinates (n := ∞)
+    (ContMDiffMap.fst : C^∞⟮(I.prod 𝓘(ℝ, ℂ)).prod I', Y × M; I.prod 𝓘(ℝ, ℂ), Y⟯)
+    (ContMDiffMap.snd : C^∞⟮(I.prod 𝓘(ℝ, ℂ)).prod I', Y × M; I', M⟯)
+    (fun q ↦ homOfChart σ m₀ S q)).2 ?_
   -- The coordinate change of `TM` from `e` to `e₁`, `S` along `σ⁻¹`, and the differential of the
   -- fibre coordinate in the tangent coordinates at `y₁` are smooth.
   have h1 : ContMDiffAt ((I.prod 𝓘(ℝ, ℂ)).prod I') 𝓘(ℝ, E' →L[ℝ] E') ∞
@@ -768,14 +756,9 @@ private theorem contMDiffAt_homOfChart {m₀ : M} {S : B × ℂ → M → ℂ �
     (contMDiffAt_fst (I := I.prod 𝓘(ℝ, ℂ)) (J := I') (p := (y₁, x₁)))
   refine ((h1.clm_comp h2).clm_comp h3).congr_of_eventuallyEq ?_
   filter_upwards [(σ.open_target.prod e.open_baseSet).mem_nhds hq₁,
-    prod_mem_nhds (chart_source_mem_nhds (ModelProd H ℂ) y₁) (chart_source_mem_nhds H' x₁)]
+    continuousAt_snd.preimage_mem_nhds (chart_source_mem_nhds H' x₁)]
     with q hq hqc
-  erw [ContinuousLinearMap.inCoordinates_pullback_of_mem
-    (ContMDiffMap.fst : C^∞⟮(I.prod 𝓘(ℝ, ℂ)).prod I', Y × M; I.prod 𝓘(ℝ, ℂ), Y⟯)
-    (ContMDiffMap.snd : C^∞⟮(I.prod 𝓘(ℝ, ℂ)).prod I', Y × M; I', M⟯) (y₁, x₁) q _
-    (by rw [TangentBundle.trivializationAt_baseSet]; exact hqc.1)
-    (by rw [TangentBundle.trivializationAt_baseSet]; exact hqc.2)]
-  have hq₂ : q.2 ∈ e₁.baseSet := by rw [TangentBundle.trivializationAt_baseSet]; exact hqc.2
+  have hq₂ : q.2 ∈ e₁.baseSet := by rw [TangentBundle.trivializationAt_baseSet]; exact hqc
   have hcc (w : E') :
       e.coordChangeL ℝ e₁ q.2 w = e₁.continuousLinearMapAt ℝ q.2 (e.symmL ℝ q.2 w) := by
     rw [← Trivialization.symmL_coordChangeL ℝ e₁ e ⟨hq.2, hq₂⟩ w,
@@ -835,7 +818,8 @@ theorem relativeFormOfChart_mem_smoothRelativeForms {m₀ : M} {S : B × ℂ →
   change F.relativeFormOfChart I' M σ m₀ S q v =
     homOfChart σ m₀ S q (v : TangentSpace (I.prod 𝓘(ℝ, ℂ)) q.1)
   by_cases hq : q ∈ σ.target ×ˢ (trivializationAt E' (TangentSpace I') m₀).baseSet
-  · rw [relativeFormOfChart_apply hq, homOfChart_of_mem hq, σ.mvfderiv_snd_comp_symm hq.1]
+  · rw [relativeFormOfChart_apply hq, homOfChart_of_mem hq,
+      (σ.symm.mdifferentiableAt (by simp) hq.1).mvfderiv_snd_comp]
     -- Both sides are the same composite of linear maps applied to `v`.
     rfl
   · rw [relativeFormOfChart_of_notMem hq, homOfChart, ite_eq_right_of_eq_false _ _ (eq_false hq)]

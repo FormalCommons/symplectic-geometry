@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.ImmersionDiff
 public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
@@ -50,6 +51,10 @@ For `Φ : M × M' → M''` differentiable at `(f x, g x)`, the derivative within
 derivatives applied to the two velocities
 (`MDifferentiableAt.hasMFDerivWithinAt_comp_prodMk_smulRight`). These follow from Mathlib's
 `mfderiv_prod_eq_add_apply` and `HasMFDerivWithinAt.prodMk`, or `HasMFDerivAt.prodMk`.
+
+For a map `g : N → M × F'` into the product of a manifold and a normed space, differentiable at
+`x`, the derivative of its second component `Prod.snd ∘ g`, as a function into `F'`, is the
+second component of the differential of `g` (`MDifferentiableAt.mvfderiv_snd_comp`).
 
 Both slice inclusions are immersions in the sense of differentials, Mathlib's
 `IsDiffImmersionAt`, since their differentials are `ContinuousLinearMap.inr` and
@@ -167,6 +172,22 @@ theorem hasMFDerivWithinAt_comp_prodMk_smulRight {s : Set 𝕜} {t : 𝕜} {f : 
       (1 : 𝕜) • (mfderiv I I'' (fun a ↦ Φ (a, g t)) (f t) v +
         mfderiv I' I'' (fun b ↦ Φ (f t, b)) (g t) w)
     rw [one_smul, one_smul, one_smul]
+
+/-- For a map `g : N → M × F'` into the product of a manifold and a normed space, differentiable
+at `x`, the derivative at `x` of its second component, as a function into `F'`, is the second
+component of the differential of `g` at `x`. -/
+theorem mvfderiv_snd_comp {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
+    {g : N → M × F'} {x : N} (hg : MDifferentiableAt J (I.prod 𝓘(𝕜, F')) g x) :
+    mvfderiv J (Prod.snd ∘ g) x =
+      ContinuousLinearMap.snd 𝕜 E F' ∘L mfderiv J (I.prod 𝓘(𝕜, F')) g x := by
+  rw [mvfderiv_comp _ mdifferentiableAt_snd hg]
+  ext u
+  rw [ContinuousLinearMap.comp_apply, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+    NormedSpace.fromTangentSpace_apply, TauCeti.mfderiv_snd_apply]
+  -- The right side is `ContinuousLinearMap.snd` composed with the same map, whose domain is the
+  -- tangent space of `M × F'` only by definition, so `ContinuousLinearMap.comp_apply` does not
+  -- rewrite it.
+  rfl
 
 end MDifferentiableAt
 
