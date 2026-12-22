@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.BrokenFlowLine.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.CubeCurve
+import SymplecticGeometry.Analysis.Convex.OrderPolytope
 
 /-!
 # Broken flow lines on a simplex form a cube
@@ -145,7 +146,7 @@ theorem coe_toNonemptyCompacts_eq_cubeCurve (γ : BrokenSimplexFlowLine n) :
   have hn : (n : ℝ) ∈ (fun z : Fin n → ℝ ↦ ∑ i, z i) '' γ.toNonemptyCompacts :=
     ⟨simplexVertex n (Fin.last n), (γ.mem_toNonemptyCompacts_iff _).2 (Or.inl rfl),
       by simp [simplexVertex_last]⟩
-  have hb := (TauCeti.mem_orderPolytope.1 (cubeCurve_subset_orderPolytope x hy)).1
+  have hb := TauCeti.apply_mem_Icc_of_mem_orderPolytope (cubeCurve_subset_orderPolytope x hy)
   obtain ⟨z, hz, hsum⟩ := hconn.isPreconnected.Icc_subset h0 hn
     ⟨Finset.sum_nonneg fun i _ ↦ (hb i).1,
       by simpa using Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦ (hb i).2⟩

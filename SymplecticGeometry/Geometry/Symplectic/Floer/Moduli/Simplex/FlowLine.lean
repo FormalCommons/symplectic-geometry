@@ -10,6 +10,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Flow
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Analysis.SpecialFunctions.Trigonometric.Arctan
 import SymplecticGeometry.MeasureTheory.Integral.IntegralEqImproper
 import TauCeti.Analysis.ODE.Regularity
@@ -127,7 +128,7 @@ theorem apply_mem_orderPolytope (ℓ : SimplexFlowLine n) (s : ℝ) :
 
 /-- Every coordinate of a point of a flow line lies in `[0, 1]`. -/
 theorem apply_mem_Icc (ℓ : SimplexFlowLine n) (s : ℝ) (k : Fin n) : ℓ s k ∈ Icc (0 : ℝ) 1 :=
-  (mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope s)).1 k
+  apply_mem_Icc_of_mem_orderPolytope (ℓ.apply_mem_orderPolytope s) k
 
 /-- A flow line is the flow line of its point at time `0`. -/
 theorem apply_eq_simplexFlow (ℓ : SimplexFlowLine n) (s : ℝ) :
