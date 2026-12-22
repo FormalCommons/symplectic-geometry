@@ -391,6 +391,20 @@ theorem startVertex_eq_endVertex_iff_forall_apply_eq (ℓ : SimplexFlowLine n) :
       ((tendsto_nhds_unique tendsto_const_nhds hbot).symm.trans
         (tendsto_nhds_unique tendsto_const_nhds htop))
 
+/-- Some point of a flow line has a nonzero barycentric coordinate (`simplexCoordsToBary`) at the
+start vertex of the line, which the line tends to as the time goes to `-∞`. So a flow line that
+lies in a face of the simplex, all of whose points have barycentric coordinate `0` at the vertices
+outside the face, starts at a vertex of the face. -/
+theorem exists_simplexCoordsToBary_startVertex_ne_zero (ℓ : SimplexFlowLine n) :
+    ∃ s, simplexCoordsToBary n (ℓ s) ℓ.startVertex ≠ 0 := by
+  by_contra! h
+  have hc : Tendsto (fun s ↦ simplexCoordsToBary n (ℓ s) ℓ.startVertex) atBot
+      (𝓝 (simplexCoordsToBary n (simplexVertex n ℓ.startVertex) ℓ.startVertex)) :=
+    (((continuous_apply _).comp
+      (simplexCoordsToBary n).continuous_of_finiteDimensional).tendsto _).comp ℓ.tendsto_atBot
+  simp only [h, simplexCoordsToBary_simplexVertex, Pi.single_eq_same] at hc
+  exact zero_ne_one (tendsto_nhds_unique tendsto_const_nhds hc)
+
 /-! #### The ratios of a flow line -/
 
 section Ratio

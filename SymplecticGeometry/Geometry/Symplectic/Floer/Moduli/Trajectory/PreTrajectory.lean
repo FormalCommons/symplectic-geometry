@@ -58,7 +58,9 @@ that does not use the equations serves both.
 * `SymplecticGeometry.Floer.PreTrajectory.startVertex_flowLine_zero`,
   `SymplecticGeometry.Floer.PreTrajectory.startVertex_flowLine_succ` and
   `SymplecticGeometry.Floer.PreTrajectory.endVertex_flowLine_last`: the flow lines run from the
-  vertex `n` to the vertex `0`, each starting where the one before ends.
+  vertex `n` to the vertex `0`, each starting where the one before ends, so that the vertices
+  of the orbits decrease along the punctures
+  (`SymplecticGeometry.Floer.PreTrajectory.antitone_fst_orbit`).
 * `SymplecticGeometry.Floer.PreTrajectory.snd_snd_orbit_succ`: the disc classes along the chain,
   through the maps of the cylinders and of the spheres.
 * `SymplecticGeometry.Floer.PreTrajectory.continuous_map`: the map `w` is continuous.
@@ -182,6 +184,14 @@ theorem endVertex_flowLine_last : (x.flowLine (Fin.last _)).endVertex = 0 := by
 theorem startVertex_flowLine_succ (i : Fin x.domain.length) :
     (x.flowLine i.succ).startVertex = (x.flowLine i.castSucc).endVertex := by
   rw [← x.fst_orbit_castSucc, ← x.fst_orbit_succ, Fin.succ_castSucc]
+
+/-- The vertices of the orbits decrease along the punctures, from the vertex `n` at the puncture
+`0` to the vertex `0` at the last one: each flow line ends at a vertex no larger than its start
+vertex. -/
+theorem antitone_fst_orbit : Antitone fun j ↦ (x.orbit j).1 :=
+  Fin.antitone_iff_succ_le.2 fun i ↦ by
+    simpa only [x.fst_orbit_succ, x.fst_orbit_castSucc] using
+      (x.flowLine i).endVertex_le_startVertex
 
 /-! #### The maps of the cylinders -/
 
