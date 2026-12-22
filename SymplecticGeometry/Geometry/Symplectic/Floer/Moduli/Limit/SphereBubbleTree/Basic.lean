@@ -342,7 +342,7 @@ densities are integrable on `D_2 \ Z` and `D_2 \ Z'`: the spheres are smooth and
 pseudoholomorphic for the structures `σ.J` at the points of the simplex that the flow lines of the
 `x_k` reach at the attachment points of the `v_k`, the discs are open, and the energy densities of
 `v₀` and `v₀'` are integrable on the smaller sets `D_r \ Z` and `D_{r⁻¹} \ Z'`. -/
-private theorem contMDiff_isPseudoholomorphic_integrableOn_sphereMap_comp
+theorem contMDiff_isPseudoholomorphic_integrableOn_sphereMap_comp
     {p : ℕ → DiscCappedOrbit ω (σ.vertexH 0)} {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
     {x : ∀ k, Trajectory σ (p k) (q k)} {v : ∀ k, (x k).domain.V}
     (hv : ∀ k, v k ∉ range (x k).domain.cylinders)
