@@ -521,7 +521,7 @@ theorem isPure_relativeConeKPresheafOf [T2Space Y] (hN : IsTameBoundarySubset n 
   locallyBoundedBelow := TopCat.KPresheaf.LocallyBoundedBelow.mappingConeFunctor _
     (TopCat.KPresheaf.locallyBoundedBelow_iff.2 fun _ ↦ ⟨univ, Filter.univ_mem, -1,
       fun K _ _ hi ↦ hN.exactAt_localChainKPresheaf_obj_of_isClosed S _ (op K)
-        ((hZc K).preimage continuous_subtypeVal) hi⟩)
+        ((hZc K).preimage continuous_subtypeVal) (by omega)⟩)
     (TopCat.KPresheaf.locallyBoundedBelow_iff.2 fun _ ↦ ⟨univ, Filter.univ_mem, -1,
       fun K _ _ hi ↦ exactAt_localChainKPresheaf_obj_of_isClosed S Z (op K) (hZc K) hi⟩)
 
