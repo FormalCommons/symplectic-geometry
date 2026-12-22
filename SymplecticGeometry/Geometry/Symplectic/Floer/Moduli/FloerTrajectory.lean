@@ -80,11 +80,11 @@ whose isotropy group defines stability, and the symmetries of a trivial cylinder
 * `SymplecticGeometry.Floer.Trajectory.isStable_iff_of_hom`: stability is invariant under
   isomorphism.
 * `SymplecticGeometry.Floer.Trajectory.IsStable.two_lt_encard_specialPoints`: on a stable
-  trajectory every trivial component carries more than two special points. On a trivial cylinder
-  the dilations `z ↦ e^{2πc} z` preserve `w`
-  (`SymplecticGeometry.Floer.PreTrajectory.IsTrivialComponent.normalizationMap_exp_mul`), so with
-  only the special points `0` and `∞` they would give infinitely many symmetries
-  (`PreTrajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`).
+  trajectory every trivial component carries more than two special points. With at most two,
+  `PreTrajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two` gives
+  infinitely many symmetries: on a trivial sphere `w` is constant, and on a trivial cylinder the
+  dilations `z ↦ e^{2πc} z` preserve `w`
+  (`SymplecticGeometry.Floer.PreTrajectory.IsTrivialComponent.normalizationMap_exp_mul`).
 * `SymplecticGeometry.Floer.Trajectory.isStable_iff_forall_trivial`: the stability criterion, a
   trajectory is stable exactly when each of its trivial components carries three or more special
   points. The converse of the previous result is
@@ -321,52 +321,33 @@ theorem IsStable.of_iso {y : Trajectory σ p q} (hx : x.IsStable) (e : x ⟶ y) 
 
 /-- **On a stable trajectory, every trivial component carries three or more special points.** If
 the trajectory is stable, each component of its domain on which its data are trivial
-(`IsTrivialComponent`), sphere or cylinder, has more than two special points. On a sphere, `w` is
-constant, and this is Tau Ceti's
-`NodalGluing.AuxiliaryAut.two_lt_encard_specialPoints_of_finite_isotropy`; on a cylinder, the
-dilations would otherwise give infinitely many symmetries
-(`PreTrajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`). -/
+(`IsTrivialComponent`), sphere or cylinder, has more than two special points: with at most two,
+`PreTrajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two` would give
+infinitely many symmetries preserving `w`, whether the component is a sphere (where `w` is
+constant) or a cylinder (where the dilations preserve `w`). -/
 theorem IsStable.two_lt_encard_specialPoints (hx : x.IsStable) {v : x.domain.V}
     (hv : x.IsTrivialComponent v) :
     2 < (x.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard := by
   let y₀ := x.map ⟨_, x.domain.mk_coe_mem_punctured (x.domain.cylinders 0) one_ne_zero⟩
   have : Finite (NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
       (x.normalizationMap y₀)) := hx y₀
-  by_cases hcyl : v ∈ range x.domain.cylinders
-  · obtain ⟨i, rfl⟩ := hcyl
-    exact lt_of_not_ge fun hs ↦
-      not_finite_iff_infinite.2
-        (hv.infinite_isotropy_of_encard_specialPoints_le_two y₀ hs) this
-  · refine NodalGluing.AuxiliaryAut.two_lt_encard_specialPoints_of_finite_isotropy
-      (u := x.normalizationMap y₀) (fun z z' ↦ ?_) (Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞)
-    simp [x.normalizationMap_spherePoint y₀ hcyl, ← PreTrajectory.sphereMap_apply,
-      (x.isTrivialComponent_iff_of_notMem_range hcyl).1 hv z z']
+  exact lt_of_not_ge fun hs ↦
+    not_finite_iff_infinite.2 (hv.infinite_isotropy_of_encard_specialPoints_le_two y₀ hs) this
 
 /-- **A trajectory whose trivial components carry three or more special points is stable.** If
 every component of the domain on which the data of the trajectory are trivial
 (`IsTrivialComponent`) has more than two special points, the isotropy group of `w` is finite. On
-each component only finitely many diffeomorphisms fixing the special points preserve `w`: on a
-trivial component, sphere or cylinder, all of them form a finite group (Tau Ceti's
-`Diffeomorph.finite_fixingSubgroup_iff_two_lt_encard`); on a sphere where `u` is not constant,
-`PreTrajectory.finite_setOf_normalizationMap_eq_of_not_isTrivialComponent`, since the map of the
-sphere is pseudoholomorphic (`isPseudoholomorphic_sphereMap`); on a cylinder that is not trivial,
-only the identity (`PreTrajectory.eq_one_of_normalizationMap_eq`). Tau Ceti's
+each component only finitely many diffeomorphisms fixing the special points preserve `w`
+(`PreTrajectory.finite_setOf_normalizationMap_eq`, since the map of each sphere is
+pseudoholomorphic by `isPseudoholomorphic_sphereMap`), and Tau Ceti's
 `NodalGluing.AuxiliaryAut.finite_isotropy_of_forall_finite_setOf` assembles them. -/
 theorem isStable_of_forall_two_lt_encard_specialPoints [I.Boundaryless]
     (h : ∀ v, x.IsTrivialComponent v →
       2 < (x.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard) :
-    x.IsStable := fun y₀ ↦ by
-  refine NodalGluing.AuxiliaryAut.finite_isotropy_of_forall_finite_setOf fun v ↦ ?_
-  by_cases hvt : x.IsTrivialComponent v
-  · have := (Diffeomorph.finite_fixingSubgroup_iff_two_lt_encard
-      (Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞) (by simp)).2 (h v hvt)
-    exact Set.toFinite _
-  by_cases hcyl : v ∈ range x.domain.cylinders
-  · obtain ⟨i, rfl⟩ := hcyl
-    exact (Set.finite_singleton 1).subset fun φ hφ ↦
-      x.toPreTrajectory.eq_one_of_normalizationMap_eq y₀ hvt φ hφ
-  · exact x.toPreTrajectory.finite_setOf_normalizationMap_eq_of_not_isTrivialComponent y₀ hcyl
-      (x.isPseudoholomorphic_sphereMap hcyl) hvt
+    x.IsStable := fun y₀ ↦
+  NodalGluing.AuxiliaryAut.finite_isotropy_of_forall_finite_setOf fun v ↦
+    x.toPreTrajectory.finite_setOf_normalizationMap_eq y₀ (h v) fun hv ↦
+      ⟨_, x.isPseudoholomorphic_sphereMap hv⟩
 
 /-- **The stability criterion for Floer trajectories.** A trajectory is stable exactly when every
 component of its domain on which its data are trivial (`IsTrivialComponent`: a sphere on which
