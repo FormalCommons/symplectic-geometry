@@ -475,6 +475,27 @@ theorem pullbackSheafComposeIso_hom
     (pullbackSheafComposeIso G f).hom = pullbackSheafComposeComparison G f :=
   (rfl)
 
+/-- On stalks at `x`, read through Tau Ceti's `stalkPullbackIso` and through
+`TopCat.Presheaf.stalkCompIso`, the inverse `G ∘ f^* F ⟶ f^* (G ∘ F)` of
+`pullbackSheafComposeIso` is `G` applied to the inverse of `stalkPullbackIso`: both sides go from
+the stalk of `G ∘ f^* F` at `x` to `G` of the stalk of `F` at `f x`. -/
+@[reassoc]
+theorem stalkFunctor_map_pullbackSheafComposeIso_inv_app_hom_comp_stalkPullbackIso_inv
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G] (F : Y.Sheaf A) (x : X) :
+    (Presheaf.stalkFunctor B x).map ((pullbackSheafComposeIso G f).inv.app F).hom ≫
+        (stalkPullbackIso B f ((sheafCompose _ G).obj F) x).inv ≫
+          (Presheaf.stalkCompIso G (f x) F.presheaf).hom =
+      (Presheaf.stalkCompIso G x ((pullback A f).obj F).presheaf).hom ≫
+        G.map (stalkPullbackIso A f F x).inv := by
+  have h := (Iso.eq_inv_comp _).2
+    (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackSheafComposeComparison_app_hom G f F x)
+  rw [← cancel_epi ((Presheaf.stalkFunctor B x).map ((pullbackSheafComposeIso G f).hom.app F).hom),
+    ← Functor.map_comp_assoc, ← ObjectProperty.FullSubcategory.comp_hom, Iso.hom_inv_id_app,
+    ObjectProperty.FullSubcategory.id_hom, CategoryTheory.Functor.map_id, Category.id_comp,
+    pullbackSheafComposeIso_hom, reassoc_of% h, ← G.map_comp, Iso.hom_inv_id,
+    CategoryTheory.Functor.map_id, Category.comp_id]
+
 end Pullback
 
 end Sheaf
