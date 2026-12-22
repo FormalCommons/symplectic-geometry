@@ -1170,6 +1170,27 @@ theorem analyticAt_eval_plumbParams (p : MvPolynomial ((C.Flag × Bool ⊕ L) �
       (C.chartLabels hC).plumbParams) p y trivial
 
 open MvPolynomial in
+/-- **A finite plumbing cross ratio is analytic in the chart coordinates.** If the plumbing cross
+ratio at a quadruple `q`, at the parameters `plumbParams y`, is not `∞`, then the plumbing cross
+ratio at `q` at the parameters `plumbParams y'`, read in `ℂ` by the affine chart, is analytic in
+`y'` at `y`. -/
+theorem analyticAt_affineChart_plumbCrossRatios_plumbParams (q : Fin 4 ↪ L)
+    {y : Fin (Fintype.card L - 3) → ℂ}
+    (hq : C.plumbCrossRatios ((C.chartLabels hC).plumbParams y).1
+      ((C.chartLabels hC).plumbParams y).2 q ≠ ∞) :
+    AnalyticAt ℂ (fun y ↦ affineChart (C.plumbCrossRatios ((C.chartLabels hC).plumbParams y).1
+      ((C.chartLabels hC).plumbParams y).2 q)) y := by
+  have hN := C.analyticAt_eval_plumbParams hC (C.plumbNum q) y
+  have hD := C.analyticAt_eval_plumbParams hC (C.plumbDen q) y
+  -- The denominator does not vanish at `y`, since the cross ratio is finite there.
+  have hD0 : eval (Sum.elim ((C.chartLabels hC).plumbParams y).1
+      ((C.chartLabels hC).plumbParams y).2) (C.plumbDen q) ≠ 0 := fun h ↦ hq <| by
+    rw [plumbCrossRatios_def, h, coe_projDiv_coe_zero]
+  refine (hN.div hD hD0).congr ?_
+  filter_upwards [hD.continuousAt.eventually_ne hD0] with y' hD'
+  rw [plumbCrossRatios_def, coe_projDiv_coe _ hD', affineChart_coe, Pi.div_apply]
+
+open MvPolynomial in
 /-- **Near `0` the chart of the plumbing is rational.** On a neighbourhood of `0`, the coordinate
 of index `coordIndexEquiv x` of the chart of the plumbing at `y` is the quotient of the
 numerator `plumbNum` by the denominator `plumbDen` of the plumbing cross ratio at the quadruple
@@ -1203,14 +1224,20 @@ theorem eventually_plumbChart_coordIndexEquiv_eq_div :
 polynomials in the coordinates with denominators that do not vanish. -/
 theorem eventually_analyticAt_plumbChart :
     ∀ᶠ y in 𝓝 (0 : Fin (Fintype.card L - 3) → ℂ), AnalyticAt ℂ (C.plumbChart hC) y := by
-  filter_upwards [(C.eventually_plumbChart_coordIndexEquiv_eq_div hC).eventually_nhds] with y hy
+  have hP := (C.chartLabels hC).plumbParams.continuous.tendsto' 0 0 (map_zero _)
+  filter_upwards [((hP.eventually (C.eventually_coe_plumb hC)).and
+    (C.eventually_plumbChart_coordIndexEquiv_eq_div hC)).eventually_nhds] with y hy
   refine analyticAt_pi_iff.2 fun i ↦ ?_
   obtain ⟨x, rfl⟩ := (C.chartLabels hC).coordIndexEquiv.surjective i
-  set q := (C.chartLabels hC).coordQuad x
-  refine ((C.analyticAt_eval_plumbParams hC (C.plumbNum q) y).div
-    (C.analyticAt_eval_plumbParams hC (C.plumbDen q) y) (hy.self_of_nhds x).1).congr ?_
+  -- The plumbing cross ratio read by the coordinate is finite at `y`, as its denominator does
+  -- not vanish there.
+  have hq : C.plumbCrossRatios ((C.chartLabels hC).plumbParams y).1
+      ((C.chartLabels hC).plumbParams y).2 ((C.chartLabels hC).coordQuad x) ≠ ∞ := by
+    rw [plumbCrossRatios_def, coe_projDiv_coe _ (hy.self_of_nhds.2 x).1]
+    exact coe_ne_infty _
+  refine (C.analyticAt_affineChart_plumbCrossRatios_plumbParams hC _ hq).congr ?_
   filter_upwards [hy] with y' hy'
-  rw [(hy' x).2, Pi.div_apply]
+  rw [plumbChart_def, crossRatioChart_coordIndexEquiv, hy'.1]
 
 /-- **The chart of the plumbing is smooth near `0`**, of every order. -/
 theorem eventually_contDiffAt_plumbChart (n : WithTop ℕ∞) :
