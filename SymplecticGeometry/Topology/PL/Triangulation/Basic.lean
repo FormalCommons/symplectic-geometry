@@ -16,6 +16,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 import SymplecticGeometry.Topology.Algebra.Monoid.FunOnFinite
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Glue
+import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Restrict
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Finite
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Star.Basic
 import Mathlib.Topology.Instances.AddCircle.Real
@@ -107,8 +108,9 @@ retriangulations have a common refinement.
   piecewise linear.
 * `OrderedTriangulation.Retriangulation.exists_isSubdivision_restrict_eq`: a retriangulation
   subdividing a given one and extending a given finite subdivision of a subcomplex.
-* `OrderedTriangulation.Retriangulation.exists_isSubdivision_forall_restrict_eq`: the same for
-  finite subdivisions of finitely many subcomplexes that agree where they overlap.
+* `OrderedTriangulation.Retriangulation.exists_isSubdivision_forall_restrictConvexHull_eq`: the
+  same for finite subdivisions of finitely many subcomplexes that agree where they overlap, the
+  agreement being read on closed simplices.
 * `OrderedTriangulation.Retriangulation.exists_isSubdivision_isSubdivision`: two
   retriangulations have a common refinement.
 
@@ -1128,15 +1130,19 @@ theorem exists_isSubdivision_restrict_eq (r : s.Retriangulation)
 open Geometry.SimplicialComplex in
 /-- **Relative retriangulation along finitely many subcomplexes.** Let `r` be a retriangulation
 of `s`, `A i` finitely many subcomplexes of `r.complex`, and `L i` finite subdivisions of them
-that agree where they overlap: the simplices of `L i` lying in `|A j|` are simplices of `L j`.
-Then some retriangulation `r'` of `s` subdivides `r.complex` and agrees with each `L i` on the
-underlying space of `A i`. -/
-theorem exists_isSubdivision_forall_restrict_eq (r : s.Retriangulation) {J : Type*} [Finite J]
-    {A L : J → Geometry.SimplicialComplex ℝ (s.ι → ℝ)} (hA : ∀ j, A j ≤ r.complex)
+that agree where they overlap: the simplices of `L i` whose closed simplices lie in `|A j|` are
+simplices of `L j`. Then some retriangulation `r'` of `s` subdivides `r.complex`, and for each
+`j` its simplices whose closed simplices lie in `|A j|` are those of `L j`.
+
+The overlap condition and the conclusion are read on closed simplices
+(`Geometry.SimplicialComplex.restrictConvexHull`), not on vertices: `|A j|` need not be convex,
+and a simplex of `L i` with its vertices in `|A j|` need not lie in `|A j|`. -/
+theorem exists_isSubdivision_forall_restrictConvexHull_eq (r : s.Retriangulation) {J : Type*}
+    [Finite J] {A L : J → Geometry.SimplicialComplex ℝ (s.ι → ℝ)} (hA : ∀ j, A j ≤ r.complex)
     (hLA : ∀ j, (L j).IsSubdivision (A j)) (hL : ∀ j, (L j).faces.Finite)
-    (hLL : ∀ i j, (L i).restrict (A j).space ≤ L j) :
+    (hLL : ∀ i j, (L i).restrictConvexHull (A j).space ≤ L j) :
     ∃ r' : s.Retriangulation, r'.complex.IsSubdivision r.complex ∧
-      ∀ j, r'.complex.restrict (A j).space = L j := by
+      ∀ j, r'.complex.restrictConvexHull (A j).space = L j := by
   -- Glue the subcomplexes, and glue their subdivisions, which meet properly by `hLL`.
   have hAA : ∀ i j, ∀ ⦃s t⦄, s ∈ (A i).faces → t ∈ (A j).faces → _ :=
     fun i j _ _ hs ht => r.complex.inter_subset_convexHull (hA i hs) (hA j ht)
@@ -1146,9 +1152,9 @@ theorem exists_isSubdivision_forall_restrict_eq (r : s.Retriangulation) {J : Typ
   obtain ⟨r', hr', hr'A⟩ := r.exists_isSubdivision_restrict_eq ((glue_le_iff hAA).2 hA)
     (isSubdivision_glue hAA hLL' hLA) (finite_faces_glue hLL' hL)
   refine ⟨r', hr', fun j => ?_⟩
-  rw [← inter_eq_right.2 (space_mono (le_glue hAA j)), ← restrict_restrict, hr'A,
-    ← (hLA j).space_eq]
-  exact restrict_space_glue hLL' (fun i k => (hLA k).space_eq ▸ hLL i k) j
+  have := Fintype.ofFinite s.ι
+  rw [← (hLA j).space_eq]
+  exact restrictConvexHull_space_of_le ((le_glue hLL' j).trans (hr'A ▸ restrict_le))
 
 /-- **Common refinement.** Two retriangulations of `s` have a common subdivision which is again
 a retriangulation of `s`. -/

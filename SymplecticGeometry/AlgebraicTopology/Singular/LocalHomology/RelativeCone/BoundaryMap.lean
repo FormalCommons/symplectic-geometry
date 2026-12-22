@@ -256,11 +256,8 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict
     (TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_inv_app_app_kRestrict
       (C := ModuleCat.{w} k) i hN.isClosed.isProperMap_subtypeVal
       (orientationKSheaf (ModuleCat.of k k) N E) U K hKU)))).trans ?_
-  rw [TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
-  -- the sheaf of a morphism of K-sheaves acts on components by that morphism
-  rw [TopCat.sheafEquivKSheaf_inverse_map_hom, ObjectProperty.eqToHom_hom, eqToHom_app]
-  exact whisker_eq _ (TopCat.KPresheaf.toPresheafFunctorMap_app_kRestrict
-    (relativeConeHomologyZeroKSheafBoundaryMap k hN hE).hom U K hKU)
+  rw [TopCat.sheafEquivKSheaf_inverse_map_hom_app_comp_kRestrict, ObjectProperty.eqToHom_hom,
+    eqToHom_app, eqToHom_trans_assoc]
 
 /-- **The boundary map of the relative cone on germs at a point of `N`.** Let `p ∈ N` and let `U`
 be an open neighbourhood of `p` in `M`. Take a section of

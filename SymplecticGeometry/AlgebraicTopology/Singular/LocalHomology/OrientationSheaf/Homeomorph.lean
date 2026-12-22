@@ -48,7 +48,11 @@ transport there. Its germ lemma `germ_orientationSheafStalkIsoOfIsHomeomorph_hom
 `orientationSheafStalkIsoOfIsHomeomorph_hom_id` and
 `orientationSheafStalkIsoOfIsHomeomorph_hom_comp` follow from the general ones for
 `TopCat.Presheaf.stalkIsoOfPushforwardIso` and from the identity and composition laws of the
-transport.
+transport. For a morphism of sheaves `S` into the orientation sheaf of `M`, the stalk map at `f x`
+of `f_* S` followed by the transport is the comparison map `TopCat.Presheaf.stalkPushforward`,
+then the stalk map of `S` at `x` and the stalk isomorphism
+(`stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`, the
+case of `TopCat.Presheaf.stalkFunctor_map_pushforward_map_comp_iso_hom`).
 
 For a homeomorphism `f : M → M` fixing `x`, the stalk isomorphism followed by the identification
 of the stalks at `f x = x` is an endomorphism of the stalk at `x`,
@@ -297,6 +301,29 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp {P : Type w}
   -- `exact`: the presheaf of the sheaf pushforward of a morphism is the presheaf pushforward of
   -- its presheaf only by unfolding
   exact (TopCat.Sheaf.forget _ _).map_comp _ _
+
+/-- For a homeomorphism `f : M → N` and a morphism of sheaves `S : G ⟶ orientationSheaf k M I` on
+`M`, the stalk map at `f x` of the pushforward of `S` along `f` followed by
+`orientationSheafPushforwardIsoOfIsHomeomorph` is the comparison map
+`TopCat.Presheaf.stalkPushforward` from the stalk of `f_* G` at `f x` to that of `G` at `x`,
+followed by the stalk map of `S` at `x` and the stalk isomorphism
+`orientationSheafStalkIsoOfIsHomeomorph` at `x`. -/
+theorem stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom
+    (f : C(M, N)) (hf : IsHomeomorph f) {G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of M)}
+    (S : G ⟶ orientationSheaf k M I) (x : M) :
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (f x)).map
+        ((TopCat.Sheaf.pushforward (ModuleCat.{w} k) (TopCat.ofHom f)).map S ≫
+          (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf).hom).hom =
+      G.presheaf.stalkPushforward (ModuleCat.{w} k) (TopCat.ofHom f) x ≫
+        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map S.hom ≫
+        (orientationSheafStalkIsoOfIsHomeomorph k I I' f hf x).hom := by
+  rw [orientationSheafStalkIsoOfIsHomeomorph_def, ObjectProperty.FullSubcategory.comp_hom,
+    TopCat.Sheaf.pushforward_map]
+  -- `exact`: the forgetful functor `TopCat.Sheaf.forget` sends a morphism of sheaves to its
+  -- morphism of presheaves only by unfolding
+  exact TopCat.Presheaf.stalkFunctor_map_pushforward_map_comp_iso_hom (f := TopCat.ofHom f)
+    hf.isInducing ((TopCat.Sheaf.forget _ _).mapIso
+      (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf)) S.hom x
 
 /-- For a homeomorphism `f : M → M` fixing a point `x`, the endomorphism of the stalk at `x` of
 the orientation sheaf of `M`: the stalk isomorphism `orientationSheafStalkIsoOfIsHomeomorph` of
