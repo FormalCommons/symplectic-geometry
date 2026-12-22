@@ -490,7 +490,8 @@ sheaf on `U` given by `M`, both being the units of the adjunctions `constantShea
 lemma constantSheafAdj_unit_app_comp_map_comp_constantSheafCompSheafRestrictIso_hom (M : A) :
     (constantSheafAdj _ A Limits.isTerminalTop).unit.app M ≫
       ((constantSheaf (Opens.grothendieckTopology X) A).obj M).obj.map
-        (homOfLE le_top : U.isOpenEmbedding.isOpenMap.functor.obj ⊤ ⟶ ⊤).op ≫
+        (homOfLE le_top : U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj ⊤ ⟶ ⊤).op ≫
+      eqToHom (U.sheafRestrict_obj_obj_obj' _ ⊤).symm ≫
       ((U.constantSheafCompSheafRestrictIso A).hom.app M).hom.app (op ⊤) =
     (constantSheafAdj _ A (Limits.isTerminalTop : Limits.IsTerminal (⊤ : Opens U))).unit.app M := by
   have := Adjunction.unit_leftAdjointUniq_hom_app
@@ -502,10 +503,7 @@ lemma constantSheafAdj_unit_app_comp_map_comp_constantSheafCompSheafRestrictIso_
     sheafRestrictPushforwardAdjunction_unit_app_hom_app, Category.assoc,
     eqToHom_trans_assoc] at this
   rw [constantSheafCompSheafRestrictIso]
-  refine Eq.trans ?_ this
-  -- the `eqToHom` that the unit lemma leaves is one between terms equal by definition, so it is
-  -- the identity by definition
-  exact congrArg (_ ≫ _ ≫ ·) (Category.id_comp _).symm
+  exact this
 
 end ConstantSheaf
 
@@ -607,37 +605,45 @@ the composite `U → X → Y`, pulling a sheaf back along `f` and then restricti
 same as pulling it back along `g`, naturally in the sheaf. Both functors are left adjoint to the
 pushforward along `U → X → Y`, so for `g` the composite the isomorphism is the one that the
 uniqueness of left adjoints gives. -/
-noncomputable def pullbackCompSheafRestrictIso {g : TopCat.of U ⟶ Y} (hg : U.inclusion' ≫ f = g) :
+noncomputable def pullbackCompSheafRestrictIso {g : TopCat.of U ⟶ Y}
+    (hg : (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X) ≫ f = g) :
     TopCat.Sheaf.pullback C f ⋙ U.sheafRestrict ≅ TopCat.Sheaf.pullback C g :=
   ((TopCat.Sheaf.pullbackPushforwardAdjunction C f).comp
       (U.sheafRestrictPushforwardAdjunction C)).leftAdjointUniq
     -- the pushforward along the composite is the composite of the pushforwards by definition
-    (TopCat.Sheaf.pullbackPushforwardAdjunction C (U.inclusion' ≫ f) :
-      _ ⊣ TopCat.Sheaf.pushforward C U.inclusion' ⋙ TopCat.Sheaf.pushforward C f) ≪≫
+    (TopCat.Sheaf.pullbackPushforwardAdjunction C ((TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X) ≫ f) :
+      _ ⊣ TopCat.Sheaf.pushforward C (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X) ⋙
+        TopCat.Sheaf.pushforward C f) ≪≫
     eqToIso (congrArg (TopCat.Sheaf.pullback C) hg)
 
 variable (C) in
-theorem pullbackCompSheafRestrictIso_def {g : TopCat.of U ⟶ Y} (hg : U.inclusion' ≫ f = g) :
+theorem pullbackCompSheafRestrictIso_def {g : TopCat.of U ⟶ Y}
+    (hg : (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X) ≫ f = g) :
     pullbackCompSheafRestrictIso C f U hg =
       ((TopCat.Sheaf.pullbackPushforwardAdjunction C f).comp
           (U.sheafRestrictPushforwardAdjunction C)).leftAdjointUniq
-        (TopCat.Sheaf.pullbackPushforwardAdjunction C (U.inclusion' ≫ f) :
-          _ ⊣ TopCat.Sheaf.pushforward C U.inclusion' ⋙ TopCat.Sheaf.pushforward C f) ≪≫
+        (TopCat.Sheaf.pullbackPushforwardAdjunction C ((TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X) ≫ f) :
+          _ ⊣ TopCat.Sheaf.pushforward C (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X) ⋙
+            TopCat.Sheaf.pushforward C f) ≪≫
         eqToIso (congrArg (TopCat.Sheaf.pullback C) hg) :=
   (rfl)
 
 /-- `pullbackCompSheafRestrictIso` on sections. For a section `s` of a sheaf `F` on `Y` over an
 open `V`, take its image in `f^* F` over `f⁻¹(V)` under the unit `F ⟶ f_* f^* F` and restrict it
 to the image in `X` of the preimage of `f⁻¹(V)` in `U`; the isomorphism sends this section of the
-restriction of `f^* F` to `U` to the image of `s` under the unit of the pullback along `g`. -/
+restriction of `f^* F` to `U` to the image of `s` under the unit of the pullback along `g`. The
+`eqToHom` of `sheafRestrict_obj_obj_obj'` reads the section of `f^* F` over the image as a section
+of the restriction, so that both sides have the same type without unfolding `Opens.sheafRestrict`. -/
 @[reassoc]
 theorem pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app
-    {g : TopCat.of U ⟶ Y} (hg : U.inclusion' ≫ f = g) (F : Y.Sheaf C) (V : Opens Y) :
+    {g : TopCat.of U ⟶ Y} (hg : (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X) ≫ f = g)
+    (F : Y.Sheaf C) (V : Opens Y) :
     (TopCat.Sheaf.pullbackPushforwardUnit f F).app (op V) ≫
         ((TopCat.Sheaf.pullback C f).obj F).presheaf.map
           (homOfLE (by subst hg; rintro _ ⟨_, hy, rfl⟩; exact hy) :
-            U.isOpenEmbedding.isOpenMap.functor.obj ((Opens.map g).obj V) ⟶
+            U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj ((Opens.map g).obj V) ⟶
               (Opens.map f).obj V).op ≫
+        eqToHom (U.sheafRestrict_obj_obj_obj' _ _).symm ≫
         ((pullbackCompSheafRestrictIso C f U hg).hom.app F).hom.app
           (op ((Opens.map g).obj V)) =
       (TopCat.Sheaf.pullbackPushforwardUnit g F).app (op V) := by
@@ -646,12 +652,11 @@ theorem pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app
   have h := Adjunction.unit_leftAdjointUniq_hom_app
     ((TopCat.Sheaf.pullbackPushforwardAdjunction C f).comp
       (U.sheafRestrictPushforwardAdjunction C))
-    (TopCat.Sheaf.pullbackPushforwardAdjunction C (X := TopCat.of U) (U.inclusion' ≫ f) :
-      _ ⊣ TopCat.Sheaf.pushforward C U.inclusion' ⋙ TopCat.Sheaf.pushforward C f) F
+    (TopCat.Sheaf.pullbackPushforwardAdjunction C (X := TopCat.of U) ((TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X) ≫ f) :
+      _ ⊣ TopCat.Sheaf.pushforward C (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X) ⋙
+        TopCat.Sheaf.pushforward C f) F
   refine Eq.trans ?_ (congrArg (fun φ ↦ φ.hom.app (op V)) h)
-  unfold pullbackCompSheafRestrictIso
-  -- `erw`: `subst` leaves the domain `TopCat.of U` of `g` in place of `U.toTopCat`
-  erw [Iso.trans_hom, eqToIso_refl, Iso.refl_hom, Category.comp_id]
+  rw [pullbackCompSheafRestrictIso, Iso.trans_hom, eqToIso_refl, Iso.refl_hom, Category.comp_id]
   -- `erw`: the unit of the composite adjunction is stated after `dsimp`
   erw [Adjunction.comp_unit_app]
   simp only [NatTrans.comp_app, Category.assoc,
@@ -660,9 +665,10 @@ theorem pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app
   have hu := sheafRestrictPushforwardAdjunction_unit_app_hom_app U
     ((TopCat.Sheaf.pullback C f).obj F) ((Opens.map f).obj V)
   rw [eqToHom_trans] at hu
-  -- the `eqToHom` left in `hu` is one between terms equal by definition, so it is the identity by
-  -- definition
-  exact congrArg (· ≫ _) ((Category.comp_id _).symm.trans hu.symm)
+  -- the right side is the component of a composite of natural transformations, which is the
+  -- composite of their components by definition, and its first component is the unit, whose two
+  -- `eqToHom`s merge into one with the same source as the `eqToHom` of the left side
+  exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) hu.symm)
 
 variable (C) in
 /-- For a continuous map `f : X ⟶ Y` and an open `V ⊆ Y`, pulling a sheaf back along `f` and
@@ -675,17 +681,17 @@ noncomputable def pullbackCompSheafRestrictIsoRestrictPreimage (V : Opens Y) :
         TopCat.of ((Opens.map f).obj V) ⟶ TopCat.of V) :=
   -- both maps send a point `x` of `f⁻¹(V)` to `f x`
   ((Opens.map f).obj V).pullbackCompSheafRestrictIso C f
-      (g := TopCat.ofHom (f.hom.restrictPreimage V) ≫ V.inclusion') rfl ≪≫
-    (TopCat.Sheaf.pullbackCompIsoOfEq C (f := _) (g := V.inclusion') rfl).symm ≪≫
-    Functor.isoWhiskerRight (V.isOpenEmbedding.sheafPullbackIso C) _
+      (g := TopCat.ofHom (f.hom.restrictPreimage V) ≫ (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of V ⟶ Y)) rfl ≪≫
+    (TopCat.Sheaf.pullbackCompIsoOfEq C (f := _) (g := (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of V ⟶ Y)) rfl).symm ≪≫
+    Functor.isoWhiskerRight (V.isOpenEmbedding_ofHom_val.sheafPullbackIso C) _
 
 variable (C) in
 theorem pullbackCompSheafRestrictIsoRestrictPreimage_def (V : Opens Y) :
     pullbackCompSheafRestrictIsoRestrictPreimage C f V =
       ((Opens.map f).obj V).pullbackCompSheafRestrictIso C f
-          (g := TopCat.ofHom (f.hom.restrictPreimage V) ≫ V.inclusion') rfl ≪≫
-        (TopCat.Sheaf.pullbackCompIsoOfEq C (f := _) (g := V.inclusion') rfl).symm ≪≫
-        Functor.isoWhiskerRight (V.isOpenEmbedding.sheafPullbackIso C) _ :=
+          (g := TopCat.ofHom (f.hom.restrictPreimage V) ≫ (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of V ⟶ Y)) rfl ≪≫
+        (TopCat.Sheaf.pullbackCompIsoOfEq C (f := _) (g := (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of V ⟶ Y)) rfl).symm ≪≫
+        Functor.isoWhiskerRight (V.isOpenEmbedding_ofHom_val.sheafPullbackIso C) _ :=
   (rfl)
 
 end Pullback
@@ -701,9 +707,9 @@ theorem isIso_stalkFunctor_map_of_isIso_sheafRestrict_map {F G : TopCat.Sheaf C 
     IsIso ((TopCat.Presheaf.stalkFunctor C x).map φ.hom) := by
   refine TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app _ fun W hxW ↦ ?_
   -- the image in `X` of `W ∩ U`, seen as an open of `U`
-  refine ⟨U.isOpenEmbedding.functor.obj ((Opens.map U.inclusion').obj W),
+  refine ⟨U.isOpenEmbedding.functor.obj ((Opens.map (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)).obj W),
     Set.image_preimage_subset _ _, ⟨⟨x, hx⟩, hxW, rfl⟩, ?_⟩
-  have : IsIso ((U.sheafRestrict.map φ).hom.app (op ((Opens.map U.inclusion').obj W))) :=
+  have : IsIso ((U.sheafRestrict.map φ).hom.app (op ((Opens.map (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)).obj W))) :=
     inferInstance
   rwa [Opens.sheafRestrict_map_hom_app] at this
 
@@ -936,7 +942,7 @@ stalks of the isomorphism is then the identification of the stalks of `F` at the
 @[reassoc]
 theorem stalkPullbackIso_hom_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map_of_comp_eq
     (f : C(X, Y)) (U : Opens (TopCat.of X)) {g : C(U, Y)}
-    (hg : U.inclusion' ≫ TopCat.ofHom f = TopCat.ofHom g) (F : (TopCat.of Y).Sheaf C) (x : U) :
+    (hg : (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ TopCat.of X) ≫ TopCat.ofHom f = TopCat.ofHom g) (F : (TopCat.of Y).Sheaf C) (x : U) :
     (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom f) F x).hom ≫
         (U.sheafRestrictStalkIso _ x).inv ≫
         (TopCat.Presheaf.stalkFunctor C (X := TopCat.of U) x).map
@@ -1004,7 +1010,7 @@ equal points `q (p x)` and `f x`. -/
 @[reassoc]
 theorem stalkPullbackIso_stalkFunctor_map_pullbackCompIsoOfEq_trans_pullbackCompSheafRestrictIso
     {W : TopCat.{u}} (f : C(X, Y)) (U : Opens (TopCat.of X)) (p : C(U, W))
-    (q : W ⟶ TopCat.of Y) (hpq : TopCat.ofHom p ≫ q = U.inclusion' ≫ TopCat.ofHom f)
+    (q : W ⟶ TopCat.of Y) (hpq : TopCat.ofHom p ≫ q = (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ TopCat.of X) ≫ TopCat.ofHom f)
     (F : (TopCat.of Y).Sheaf C) (x : U) :
     (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom p) ((TopCat.Sheaf.pullback C q).obj F) x).hom ≫
         (TopCat.Presheaf.stalkFunctor C x).map
