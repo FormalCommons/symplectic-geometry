@@ -21,8 +21,10 @@ Let `M` be a Hausdorff `(n + 1)`-manifold with boundary, `N` a tame boundary sub
 the K-sheaf `K ↦ H⁰(cone(C_(n + 1 - •)(N, N ∖ K) ⟶ C_(n + 1 - •)(M, M ∖ K)))`. This file
 identifies its restriction to the interior `M°` of `M` with the restriction of the orientation
 sheaf `orientationSheaf k M I`. Here `I : ModelWithCorners ℝ E H` is any model with
-`[ChartedSpace H M]`, `finrank ℝ E = n + 1` and `N ⊆ I.boundary M`, and `M°` is
-`I.interiorOpens M`; the model `𝓡∂ (n + 1)` is the case `I = 𝓡∂ (n + 1)`.
+`[ChartedSpace H M]`, `finrank ℝ E = n + 1` and `N ⊆ I.boundary M`, and `M°` is the interior
+`I.interior M`: the open `I.interiorOpens M` in the statements about K-presheaves, and the open
+`⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩` that `IsOpen.sheafRestrictPushforwardIso`
+restricts to in those about sheaves. The model `𝓡∂ (n + 1)` is the case `I = 𝓡∂ (n + 1)`.
 
 A compact set `K ⊆ M°` does not meet `N`, which lies in the boundary, so the relative chains
 `C(N, N ∖ K) = C(N, N)` vanish (`SymplecticGeometry.relativeConeSupportOf_eq_empty_iff`). The
@@ -399,8 +401,8 @@ variable (k : Type w) [Ring k]
 
 /-- **The cohomology sheaf of the relative cone is the orientation sheaf on the interior.** For a
 Hausdorff `(n + 1)`-manifold with boundary `M`, a tame boundary subset `N`, a ring `k` and a model
-`I` of `M` on a space of dimension `n + 1` with `N ⊆ I.boundary M`, the restrictions to the
-interior `M° = I.interiorOpens M` of the sheaf `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN`
+`I` of `M` on a space of dimension `n + 1` with `N ⊆ I.boundary M`, the restrictions to the open
+interior `M° = I.interior M` of the sheaf `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN`
 of the cohomology in degree `0` of the relative cone and of the orientation sheaf
 `orientationSheaf k M I` are isomorphic. The restriction of the first is the sheaf of
 the pullback of its K-sheaf (`TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso`), which is the
@@ -409,12 +411,14 @@ restriction of the second (`IsOpen.sheafRestrictPushforwardIso`). -/
 def relativeConeHomologyZeroSheafRestrictIso
     (hE : Module.finrank ℝ E = n + 1) (hNI : N ⊆ I.boundary M)
     (hN : IsTameBoundarySubset n N) :
-    (I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.obj
+    (⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩ :
+      Opens (TopCat.of M)).sheafRestrict.obj
         (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN) ≅
-      (I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.obj
-        (orientationSheaf k M I) :=
+      (⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩ :
+        Opens (TopCat.of M)).sheafRestrict.obj (orientationSheaf k M I) :=
   haveI := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
-  (I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso
+  (⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩ :
+      Opens (TopCat.of M)).sheafRestrict.mapIso
       (eqToIso ((relativeConeHomologyZeroSheaf_def (ModuleCat.of k k) hN).trans <|
         (TopCat.KPresheaf.IsPure.homologyZeroSheaf_def
           (isPure_relativeConeKPresheafOf_coeOrderHom (ModuleCat.of k k) hN)).trans <|
@@ -432,7 +436,8 @@ lemma relativeConeHomologyZeroSheafRestrictIso_def
     (hN : IsTameBoundarySubset n N) :
     relativeConeHomologyZeroSheafRestrictIso k hE hNI hN =
       haveI := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
-      (I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso
+      (⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩ :
+          Opens (TopCat.of M)).sheafRestrict.mapIso
           (eqToIso ((relativeConeHomologyZeroSheaf_def (ModuleCat.of k k) hN).trans <|
             (TopCat.KPresheaf.IsPure.homologyZeroSheaf_def
               (isPure_relativeConeKPresheafOf_coeOrderHom (ModuleCat.of k k) hN)).trans <|
@@ -454,13 +459,12 @@ isomorphism `relativeConeHomologyZeroKSheafPullbackIso` at `L`. -/
 theorem relativeConeHomologyZeroSheafRestrictIso_hom_app_kRestrict
     (hE : Module.finrank ℝ E = n + 1) (hNI : N ⊆ I.boundary M)
     (hN : IsTameBoundarySubset n N)
-    (V : Opens (I.interiorOpens M : Opens (TopCat.of M)))
-    (L : Compacts (I.interiorOpens M : Opens (TopCat.of M)))
-    (hL : (L : Set (I.interiorOpens M)) ⊆ V) :
+    (V : Opens (I.interior M)) (L : Compacts (I.interior M))
+    (hL : (L : Set (I.interior M)) ⊆ V) :
     haveI := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
     haveI := ChartedSpace.locallyCompactSpace (E)
       (I.interior M)
-    let U : Opens (TopCat.of M) := I.interiorOpens M
+    let U : Opens (TopCat.of M) := ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩
     (relativeConeHomologyZeroSheafRestrictIso k hE hNI hN).hom.hom.app (op V) ≫
         (U.sheafRestrict.map
           (eqToHom (orientationSheaf_def k M I))).hom.app (op V) ≫
@@ -484,11 +488,8 @@ theorem relativeConeHomologyZeroSheafRestrictIso_hom_app_kRestrict
           (op L) := by
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   intro U
-  rw [relativeConeHomologyZeroSheafRestrictIso_def]
-  -- `erw`: the isomorphism is stated on `I.interiorOpens M`, and its factor
-  -- `orientationSheafInteriorRestrictIsoOf` on `⟨I.interior M, _⟩`, which agree only by unfolding
-  erw [Iso.trans_hom]
-  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc,
+  rw [relativeConeHomologyZeroSheafRestrictIso_def, Iso.trans_hom,
+    ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc,
     Functor.mapIso_hom, eqToIso.hom]
   exact whisker_eq _ (orientationSheafInteriorRestrictIsoOf_hom_app_kRestrict k M I
     _ _ V L hL)
@@ -511,7 +512,7 @@ def relativeConeHomologyZeroSheafToOrientationSheaf
     relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN ⟶ orientationSheaf k M I :=
   haveI := ChartedSpace.locallyCompactSpace (E)
     (I.interior M)
-  let U : Opens (TopCat.of M) := I.interiorOpens M
+  let U : Opens (TopCat.of M) := ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩
   ((I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardAdjunction (X := TopCat.of M)
       _).homEquiv _ _
       (((relativeConeHomologyZeroSheafRestrictIso k hE hNI hN).hom ≫
@@ -528,7 +529,7 @@ lemma relativeConeHomologyZeroSheafToOrientationSheaf_def
     relativeConeHomologyZeroSheafToOrientationSheaf k hE hNI hN =
       haveI := ChartedSpace.locallyCompactSpace (E)
         (I.interior M)
-      let U : Opens (TopCat.of M) := I.interiorOpens M
+      let U : Opens (TopCat.of M) := ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩
       ((I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardAdjunction
           (X := TopCat.of M) _).homEquiv _ _
           (((relativeConeHomologyZeroSheafRestrictIso k hE hNI hN).hom ≫
@@ -544,19 +545,16 @@ interior `M°` of `relativeConeHomologyZeroSheafToOrientationSheaf k hE hNI hN` 
 theorem sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf
     (hE : Module.finrank ℝ E = n + 1) (hNI : N ⊆ I.boundary M)
     (hN : IsTameBoundarySubset n N) :
-    (I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.map
+    (⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩ :
+      Opens (TopCat.of M)).sheafRestrict.map
         (relativeConeHomologyZeroSheafToOrientationSheaf k hE hNI hN) =
       (relativeConeHomologyZeroSheafRestrictIso k hE hNI hN).hom := by
   have := ChartedSpace.locallyCompactSpace (E)
     (I.interior M)
-  rw [relativeConeHomologyZeroSheafToOrientationSheaf_def, Functor.map_comp]
-  -- `erw`: the lemma is stated for the restriction to the open `⟨I.interior M, _⟩`, the goal
-  -- for the restriction to `I.interiorOpens M`, which agree only by unfolding `interiorOpens`
-  erw [IsOpen.sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIso_hom]
-  -- term steps, for the same reason: `rw` does not see the composite as type-correct
-  exact (Category.assoc _ _ _).trans ((whisker_eq _
-    ((I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso
-      (eqToIso (orientationSheaf_def k M I))).hom_inv_id).trans (Category.comp_id _))
+  rw [relativeConeHomologyZeroSheafToOrientationSheaf_def, Functor.map_comp,
+    IsOpen.sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIso_hom, Category.assoc,
+    ← Functor.map_comp, eqToHom_trans, eqToHom_refl, CategoryTheory.Functor.map_id,
+    Category.comp_id]
 
 /-- **The comparison map on components over compact subsets of the interior.** Let `U` be an open
 subset of `M` and `L` a compact subset of `M°` that lies in `U`. Send a section of
@@ -569,7 +567,7 @@ subset of `M`, followed by the K-sheaf isomorphism `relativeConeHomologyZeroKShe
 theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_kRestrict
     (hE : Module.finrank ℝ E = n + 1) (hNI : N ⊆ I.boundary M)
     (hN : IsTameBoundarySubset n N) (U : Opens M)
-    (L : Compacts (I.interiorOpens M : Opens (TopCat.of M))) (hL : ∀ y ∈ L, (y : M) ∈ U) :
+    (L : Compacts (I.interior M)) (hL : ∀ y ∈ L, (y : M) ∈ U) :
     haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
     (relativeConeHomologyZeroSheafToOrientationSheaf k hE hNI hN).hom.app (op U) ≫
         eqToHom (congrArg (fun F ↦ F.presheaf.obj (op U)) (orientationSheaf_def k M I)) ≫
@@ -583,10 +581,10 @@ theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_kRestrict
           (op L) := by
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
-  let V : Opens (I.interiorOpens M : Opens (TopCat.of M)) :=
+  let V : Opens (I.interior M) :=
     (Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj U
   have hVU : (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of M)
-      (I.interiorOpens M)).isOpenMap.functor.obj V ≤ U := by
+      ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩).isOpenMap.functor.obj V ≤ U := by
     rintro _ ⟨y, hy, rfl⟩
     exact hy
   rw [relativeConeHomologyZeroSheafToOrientationSheaf_def]
@@ -595,33 +593,27 @@ theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_kRestrict
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc]
   rw [IsOpen.sheafRestrictPushforwardAdjunction_unit_app_hom_app, TopCat.Sheaf.pushforward_map,
     TopCat.Presheaf.pushforward_map_app']
-  -- `erw`: the goal mentions sections over opens of `TopCat.of M°` and of
-  -- `TopCat.of (interiorOpens M)`, which agree only by unfolding `interiorOpens`, so `rw` cannot
-  -- abstract its subterms
-  erw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-    ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
   have hX : (eqToHom (orientationSheaf_def k M I).symm).hom.app (op U) ≫
       eqToHom (congrArg (fun F ↦ F.presheaf.obj (op U)) (orientationSheaf_def k M I)) ≫
       (orientationKSheaf (ModuleCat.of k k) (I.interior M) E).obj.kRestrict V L hL =
       (orientationKSheaf (ModuleCat.of k k) (I.interior M) E).obj.kRestrict V L hL := by
     rw [ObjectProperty.eqToHom_hom, eqToHom_app]
-    -- the composite `eqToHom` relates the sections of the pushforward of the sheaf of the
-    -- orientation K-sheaf of `M°` over `U` with those of its presheaf over `V`, which agree by
-    -- definition; `exact` and not `rw [eqToHom_trans_assoc]`, since `V` is an open of
-    -- `TopCat.of (interiorOpens M)`, the composite is type-correct only up to unfolding
-    -- `interiorOpens`
+    -- the composite `eqToHom` goes from the sections of the pushforward over `U` to those of the
+    -- presheaf of the orientation K-sheaf over `V`, which agree only by unfolding the pushforward
+    -- and `TopCat.KPresheaf.toPresheafObj`; `rw [eqToHom_trans_assoc]` does not see the composite
+    -- as type-correct, so the lemma is applied as a term
     exact (eqToHom_trans_assoc _ _ _).trans (Category.id_comp _)
-  have h1 := relativeConeHomologyZeroSheafRestrictIso_hom_app_kRestrict k hE hNI hN V L hL
-  rw [← hX] at h1
-  -- `h1` meets the goal and the next lemma only up to the association of composites and to
-  -- `V = (Opens.map _).obj (unop (op U))`, which the two `rfl` goals check: `simp` and `rw`
-  -- cannot reassociate them, for the reason above
-  refine Eq.trans ?_ ((whisker_eq ((relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN).obj.map
-    (homOfLE hVU).op) h1).trans (Eq.trans ?_
-    ((relativeConeHomologyZeroSheaf_map_comp_sheafRestrict_map_comp_kRestrict
-      (ModuleCat.of k k) hN _ V U hVU L hL =≫ _).trans (Category.assoc _ _ _))))
-  · rfl
-  · rfl
+  rw [hX]
+  -- for the same reason, the factors of the goal meet at sections of a pushforward over `U` and of
+  -- a restriction over `V`, so `rw` and `simp` cannot reassociate them: the restriction
+  -- isomorphism on `M°` and then the components of the cohomology sheaf apply as terms
+  refine (whisker_eq _ ((Category.assoc _ _ _).trans ((whisker_eq _ (Category.assoc _ _ _)).trans
+    (relativeConeHomologyZeroSheafRestrictIso_hom_app_kRestrict k hE hNI hN V L hL)))).trans ?_
+  exact ((whisker_eq _ (Category.assoc _ _ _).symm).trans (Category.assoc _ _ _).symm).trans
+    ((relativeConeHomologyZeroSheaf_map_comp_sheafRestrict_map_comp_kRestrict (ModuleCat.of k k) hN
+      ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩ V U hVU L hL =≫ _).trans
+        (Category.assoc _ _ _))
 
 /-- **The comparison map at a point of the interior.** Let `x` be a point of the interior `M°` and
 `s` a section of `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN` over an open `U ∋ x`. The
@@ -705,32 +697,14 @@ theorem sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf_comp_r
   have := ChartedSpace.locallyCompactSpace (E)
     (I.interior M)
   rw [relativeConeHomologyZeroSheafToOrientationSheaf_def,
-    orientationSheafRestrictIsoPushforward_def, Functor.map_comp]
-  have hB := orientationSheaf_def k M I
-  -- the lemma is applied to explicit arguments: `rw` with it alone does not unify sheaves on
-  -- `TopCat.of (interiorOpens M)` with those on `TopCat.of (interior M)`, which agree only by
-  -- unfolding `interiorOpens`
-  have key :=
-    IsOpen.sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIsoPushforwardInclusion_hom
-      (A := ModuleCat.{w} k) (I.isOpen_interior_of_finiteDimensional M) hV
-      (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN) _
-      (((relativeConeHomologyZeroSheafRestrictIso k hE hNI hN).hom ≫
-        (I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.map (eqToHom hB)) ≫
-        ((I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardIso (X := TopCat.of M)
-          _).hom)
-  -- term steps, for the same reason: `rw` and `simp` do not see the composites as type-correct.
-  -- First the two restrictions of `eqToHom` of `orientationSheaf_def` cancel, then `key` applies
-  refine (Category.assoc _ _ _).trans ((whisker_eq _
-    (Iso.inv_hom_id_assoc (V.sheafRestrict.mapIso (eqToIso hB)) _)).trans ?_)
-  refine (Category.assoc _ _ _).symm.trans ((key =≫ _).trans ?_)
-  refine (Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
-    (whisker_eq _ ((Functor.map_comp _ _ _).symm.trans
-      (congrArg (CategoryTheory.Functor.map _) ?_)))))
-  -- the identification of the restriction of the orientation sheaf to `M°` with the sheaf of the
-  -- orientation K-sheaf of `M°` cancels against its inverse
-  refine (Category.assoc _ _ _).trans ((congrArg _ (Iso.hom_inv_id_assoc _ _)).trans
-    ((Category.assoc _ _ _).trans ((congrArg _ ?_).trans (Category.comp_id _))))
-  exact ((I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso (eqToIso hB)).hom_inv_id
+    orientationSheafRestrictIsoPushforward_def]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Functor.map_comp, Category.assoc,
+    eqToHom_map, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  rw [← Category.assoc,
+    IsOpen.sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIsoPushforwardInclusion_hom,
+    Category.assoc, Category.assoc, ← Functor.map_comp, ← Functor.map_comp]
+  simp only [Category.assoc, Iso.symm_hom, Iso.hom_inv_id_assoc, eqToIso.inv, eqToHom_map,
+    eqToHom_trans, eqToHom_refl, Category.comp_id]
 
 end Orientation
 
