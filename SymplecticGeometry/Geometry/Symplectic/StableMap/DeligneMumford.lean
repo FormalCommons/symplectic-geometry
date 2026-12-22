@@ -53,8 +53,9 @@ need not be asked.
 * `SymplecticGeometry.StableMap.IsUnfoldingCover 𝒰`: every stable curve, with any number `r` of
   auxiliary marks, is the class of a point of the base of a chart of `unfoldableCharts 𝒰 r`.
 * `SymplecticGeometry.StableMap.DeligneMumfordHypothesis g n`: the properties of the
-  Deligne–Mumford spaces assumed here: charts with unfoldings cover the stable curves, the
-  classifying maps of all charts are open, `curveModuli g n 0` is compact and Hausdorff,
+  Deligne–Mumford spaces assumed here: the family of all charts covers the stable curves by charts
+  with unfoldings (`DeligneMumfordHypothesis.isUnfoldingCover_univ`), the classifying maps of all
+  charts are open, `curveModuli g n 0` is compact and Hausdorff,
   and `curveModuli.forgetStabilize` is continuous.
 
 ## Main results
@@ -78,9 +79,6 @@ need not be asked.
 * `SymplecticGeometry.StableMap.DeligneMumfordHypothesis.finite_auxiliaryAut`,
   `SymplecticGeometry.StableMap.DeligneMumfordHypothesis.finite_ordered`: under the
   Deligne–Mumford hypothesis, a stable curve has finitely many automorphisms.
-* `SymplecticGeometry.StableMap.DeligneMumfordHypothesis.isUnfoldingCover_univ`: under the
-  Deligne–Mumford hypothesis, the family of all charts covers the stable curves by charts with
-  unfoldings.
 
 ## References
 
@@ -606,8 +604,9 @@ of the Deligne–Mumford spaces that are assumed of the charts of stable curves 
 them needs the deformation theory of nodal curves ([Pardon2016], Definition 9.2.1, item 4, and
 §9.1).
 
-* For every `r`, every stable curve with `r` auxiliary marks is the class of a point of the base
-  of some chart that has unfoldings (`CurveChart.HasUnfoldings`). There are no such curves unless
+* The family of all charts is an `IsUnfoldingCover`: for every `r`, every stable curve with `r`
+  auxiliary marks is the class of a point of the base of some chart that has unfoldings
+  (`CurveChart.HasUnfoldings`). There are no such curves unless
   `2g + n + r > 2` (`IsStableDomainCurve.two_lt_two_mul_add_add`), so this bound need not be
   assumed.
 * The classifying map of every chart is open. With its continuity and
@@ -624,10 +623,10 @@ without it, collapsing two disjoint compact sets of one fibre of a chart would g
 whose classifying map differs from the first at one point only, which the Hausdorff clause
 forbids. -/
 structure StableMap.DeligneMumfordHypothesis (g n : ℕ) : Prop where
-  /-- Every stable curve with `r` auxiliary marks lies in the range of the classifying map of
-  some chart that has unfoldings. -/
-  exists_hasUnfoldings_classify_eq : ∀ r (x : curveModuli g n r),
-    ∃ c : CurveChart g n r, c.HasUnfoldings ∧ ∃ b : c.B, c.classify b = x
+  /-- The family of all charts covers the stable curves by charts with unfoldings: every stable
+  curve with `r` auxiliary marks lies in the range of the classifying map of some chart that has
+  unfoldings. -/
+  isUnfoldingCover_univ : StableMap.IsUnfoldingCover fun r ↦ (Set.univ : Set (CurveChart g n r))
   /-- The classifying map of every chart is an open map. -/
   isOpenMap_classify : ∀ {r} (c : CurveChart g n r), IsOpenMap c.classify
   /-- The stable curves without auxiliary marks form a compact space. -/
@@ -661,21 +660,14 @@ theorem isOpenEmbedding_classifyQuotient : Topology.IsOpenEmbedding c.classifyQu
 theorem isOpen_range_classify : IsOpen (Set.range c.classify) :=
   (h.isOpenMap_classify c).isOpen_range
 
-/-- Under the Deligne–Mumford hypothesis, the family of all charts covers the stable curves by
-charts with unfoldings. -/
-theorem isUnfoldingCover_univ : IsUnfoldingCover fun r ↦ (Set.univ : Set (CurveChart g n r)) :=
-  isUnfoldingCover_iff.2 fun r x ↦
-    let ⟨c, hc, hx⟩ := h.exists_hasUnfoldings_classify_eq r x
-    ⟨c, Set.mem_univ c, hc, hx⟩
-
 /-- **Under the Deligne–Mumford hypothesis, a stable domain curve has finitely many
 automorphisms**: it is isomorphic to the curve over a point of the base of some chart, given by
-the covering clause `exists_hasUnfoldings_classify_eq`, whose automorphisms are the stabilizer of
+the covering clause `isUnfoldingCover_univ`, whose automorphisms are the stabilizer of
 that point in the finite group of the chart (`CurveChart.bijective_stabilizerToAut`). -/
 theorem finite_auxiliaryAut {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)}
     (hC : IsStableDomainCurve g C) :
     Finite (AuxiliaryAut 𝓘(ℂ) ∞ C.marking) := by
-  obtain ⟨c, -, b, hb⟩ := h.exists_hasUnfoldings_classify_eq r (curveModuli.mk C hC)
+  obtain ⟨c, -, b, hb⟩ := h.isUnfoldingCover_univ r (curveModuli.mk C hC)
   rw [CurveChart.classify_def, curveModuli.mk_eq_mk_iff] at hb
   obtain ⟨α⟩ := hb
   exact c.finite_auxiliaryAut_of_auxiliaryIso α.inv

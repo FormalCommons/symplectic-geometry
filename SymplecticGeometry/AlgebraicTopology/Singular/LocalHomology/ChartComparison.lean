@@ -13,6 +13,7 @@ import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import TauCeti.Topology.OpenPartialHomeomorph.ClosedBall
 import TauCeti.Topology.Stratification.Dimension
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.NhdsSetColimit
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # Comparing local homology at two points of a chart ball
@@ -213,7 +214,7 @@ theorem isSplitMono_localHomologyMap_prodMk_const (φ : OpenPartialHomeomorph M 
   have := isIso_localHomologyMap R ι hι rfl hΓ hΓι k
   let z' : φ.source := ⟨γ t, hγ t⟩
   let s : C(φ.source, M) := ContinuousMap.subtypeVal _
-  have hs : s ⁻¹' {γ t} ⊆ {z'} := fun m hm ↦ Subtype.ext hm
+  have hs : s ⁻¹' {γ t} ⊆ {z'} := (ContinuousMap.preimage_subtypeVal_singleton _ z').subset
   have : IsIso (localHomologyMap R s hs k) :=
     isIso_localHomologyMap_singleton_of_isOpenEmbedding R s
       φ.open_source.isOpenEmbedding_subtypeVal (a := z') rfl hs k
