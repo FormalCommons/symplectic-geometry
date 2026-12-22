@@ -103,7 +103,7 @@ two ways around the squares of inclusions and footprint maps are matched by
 `ofHom_subtypeVal_regZeroSetSlice_comp` and `ofHom_regZeroSetSliceFootprint_comp`. At a point of
 `W_IJ` whose image lies in the manifold interior of the slice, the stalk map of
 `regZeroSetSliceNormalOrientationIso` is the stalk isomorphism of the slice followed by the inverse
-of that of `ψ_IJ`:
+of that of the footprint `ψ_C = regLocusSliceFootprint h` of the slice:
 `stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceNormalOrientationIso_hom`, read through
 `TopCat.Presheaf.stalkCompIso` and `TopCat.Sheaf.stalkPullbackIso`, from the stalk lemmas of the
 steps (`SymplecticGeometry.IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom`,
