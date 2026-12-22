@@ -26,6 +26,8 @@ point of the product, and how a product of pairs of subsets is a pair of nested 
   Tau Ceti's `TopPair.mapsTo_range_map_of_hom` is the case of a pair `Q` of the form `(X, B)`.
 * `TopPair.mapsTo_fst_of_hom`: a map of pairs `(X, A) ⟶ (Y, B)` sends `A` into `B`, and
   `TopPair.ofSubsetMap_hom_fst` recovers it from its map of ambient spaces.
+* `TopPair.mapsTo_fst_of_hom_ofInclusion`: a map of pairs of nested subsets `(t, s) ⟶ (t', s')`
+  sends the preimage of `s` in `t` into that of `s'` in `t'`.
 * `TopPair.ofSubsetIso_hom_fst` and `TopPair.ofSubsetIso_inv_fst`: the isomorphism of pairs that
   Tau Ceti's `TopPair.ofSubsetIso` builds from a homeomorphism, and its inverse, are that
   homeomorphism and its inverse on ambient spaces; `TopPair.ofSubsetIso_hom_fst_apply` and
@@ -163,6 +165,13 @@ theorem mapsTo_range_map {P Q : TopPair.{w}} (f : P ⟶ Q) :
 theorem mapsTo_fst_of_hom {X Y : TopCat.{w}} {A : Set X} {B : Set Y}
     (f : ofSubset A ⟶ ofSubset B) : Set.MapsTo (Hom.fst f) A B :=
   fun _ hx ↦ mapsTo_range_map_of_hom f (by rwa [range_ofSubset_map])
+
+/-- A map of pairs of nested subsets `(t, s) ⟶ (t', s')` sends the preimage of `s` in `t` into the
+preimage of `s'` in `t'`. -/
+theorem mapsTo_fst_of_hom_ofInclusion {X Y : TopCat.{w}} {s t : Set X} {s' t' : Set Y}
+    {hst : s ⊆ t} {hst' : s' ⊆ t'} (f : ofInclusion hst ⟶ ofInclusion hst') :
+    Set.MapsTo (Hom.fst f) (Subtype.val ⁻¹' s) (Subtype.val ⁻¹' s') := by
+  simpa only [range_ofInclusion_map] using mapsTo_range_map f
 
 /-- A map of pairs `(X, A) ⟶ (Y, B)` is the map of pairs that its map of ambient spaces gives. -/
 theorem ofSubsetMap_hom_fst {X Y : TopCat.{w}} {A : Set X} {B : Set Y}
