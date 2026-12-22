@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Bounda
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChartComparison
 public import TauCeti.Topology.Homeomorph.SetCongr
 public import SymplecticGeometry.Topology.Category.TopPair
+public import SymplecticGeometry.Topology.ContinuousMap.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 
 /-!
@@ -167,13 +168,6 @@ lemma preimageVal_symm_preimage_subset :
   simp only [mem_preimage, Homeomorph.coe_toContinuousMap, Homeomorph.Set.preimageVal_symm_apply,
     mem_singleton_iff, Subtype.ext_iff] at hx ⊢
   exact hx.trans c.coe_base
-
-/-- The inclusion of `Y` into `M` sends only the point of the collar at depth `1 / 2` to its
-image in `M`. -/
-lemma subtypeVal_preimage_subset :
-    ContinuousMap.subtypeVal Y ⁻¹' {((c.collar (c.base, CollarModel.half) : Y) : M)} ⊆
-      {c.collar (c.base, CollarModel.half)} :=
-  fun _ hx ↦ Subtype.ext hx
 
 /-! ### The collar segment in `M` -/
 
@@ -381,11 +375,16 @@ the local homology of `Y` at the point `q` of the collar at depth `1 / 2`, the i
 through the compact set of the chart. -/
 def localHomologyIso (k : ℕ) :
     localHomology R ({⟨p, c.mem⟩} : Set B) k ≅ localHomology R {p} (k + 1) :=
-  have : IsIso (localHomologyMap R (ContinuousMap.subtypeVal Y) c.subtypeVal_preimage_subset
+  have : IsIso (localHomologyMap R (ContinuousMap.subtypeVal Y)
+      (ContinuousMap.preimage_subtypeVal_singleton Y (c.collar (c.base, CollarModel.half))).subset
       (k + 1)) :=
-    isIso_localHomologyMap_subtypeVal_of_mem_nhds R c.mem_nhds c.subtypeVal_preimage_subset (k + 1)
+    isIso_localHomologyMap_subtypeVal_of_mem_nhds R c.mem_nhds
+      (ContinuousMap.preimage_subtypeVal_singleton Y (c.collar (c.base, CollarModel.half))).subset
+      (k + 1)
   c.localHomologyCollarSuspensionIso R k ≪≫
-    asIso (localHomologyMap R _ c.subtypeVal_preimage_subset (k + 1)) ≪≫
+    asIso (localHomologyMap R _
+      (ContinuousMap.preimage_subtypeVal_singleton Y (c.collar (c.base, CollarModel.half))).subset
+      (k + 1)) ≪≫
     localHomologyChartIso R c.chart c.isCompact_compactSet c.compactSet_subset_target
       c.mem_source_collar c.mem_compactSet_collar c.starConvex_collar c.mem_source
       c.mem_compactSet c.starConvex (k + 1)
@@ -395,7 +394,9 @@ suspension of the boundary in `Y`, the inclusion of `Y` in `M`, and the chart co
 lemma localHomologyIso_hom (k : ℕ) :
     (c.localHomologyIso R k).hom =
       (c.localHomologyCollarSuspensionIso R k).hom ≫
-        localHomologyMap R _ c.subtypeVal_preimage_subset (k + 1) ≫
+        localHomologyMap R _
+          (ContinuousMap.preimage_subtypeVal_singleton Y
+            (c.collar (c.base, CollarModel.half))).subset (k + 1) ≫
         (localHomologyChartIso R c.chart c.isCompact_compactSet c.compactSet_subset_target
           c.mem_source_collar c.mem_compactSet_collar c.starConvex_collar c.mem_source
           c.mem_compactSet c.starConvex (k + 1)).hom :=
