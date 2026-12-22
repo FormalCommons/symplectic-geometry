@@ -6,14 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 import Mathlib.Analysis.Analytic.Constructions
 import Mathlib.Analysis.Analytic.Polynomial
-import Mathlib.Topology.Algebra.MvPolynomial
+import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
@@ -724,15 +723,10 @@ theorem analyticAt_eval_plumbParams (p : MvPolynomial ((C.Flag × Bool ⊕ L) �
     (y : Fin (Fintype.card L - 3) → ℂ) :
     AnalyticAt ℂ (fun y ↦ eval (Sum.elim ((C.chartLabels hC).plumbParams y).1
       ((C.chartLabels hC).plumbParams y).2) p) y := by
-  set P := (C.chartLabels hC).plumbParams
-  have han (i : (C.Flag × Bool ⊕ L) ⊕ C.Flag) :
-      AnalyticAt ℂ (fun y ↦ Sum.elim (P y).1 (P y).2 i) y := by
-    cases i with
-    | inl p => exact ((ContinuousLinearMap.proj p).comp ((ContinuousLinearMap.fst ℂ _ _).comp
-        P)).analyticAt y
-    | inr f => exact ((ContinuousLinearMap.proj f).comp ((ContinuousLinearMap.snd ℂ _ _).comp
-        P)).analyticAt y
-  simpa only [aeval_eq_eval] using AnalyticAt.aeval_mvPolynomial han p
+  -- The inverse of `sumPiEquivProdPi` sends a pair of tuples to their `Sum.elim`, by definition.
+  exact AnalyticOnNhd.eval_continuousLinearMap
+    ((ContinuousLinearEquiv.sumPiEquivProdPi ℂ _ _ _).symm.toContinuousLinearMap.comp
+      (C.chartLabels hC).plumbParams) p y trivial
 
 open MvPolynomial in
 /-- **Near `0` the chart of the plumbing is rational.** On a neighbourhood of `0`, the coordinate
