@@ -355,9 +355,8 @@ theorem thickened.eventually_mdifferentiableAt_and_continuousAt_mfderiv_chartRea
       (x₀.φ α).contMDiff_real.continuous.continuousOn hZf) hZσ (fun z hz ↦ ?_) hz₀
     BoundarylessManifold.isInteriorPoint
   -- The fibre coordinate of the lift is smooth off the flag points, by the unfoldings.
-  have hL := ((hA α).unfolding (x₀.b α)).contMDiffAt_normalizationLift (hZf z hz)
-  exact ((contMDiffAt_snd.comp z ((σ.symm.contMDiffAt (by simpa using hZσ z hz)).comp z
-    (hL.comp z ((x₀.φ α).contMDiff_real z)))).of_le (by simp)).contMDiffWithinAt
+  exact ((((hA α).unfolding (x₀.b α)).contMDiffAt_snd_symm_normalizationLift_comp (hZf z hz)
+    (hZσ z hz)).of_le (by simp)).contMDiffWithinAt
 
 end Derivative
 
