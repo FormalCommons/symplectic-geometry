@@ -37,8 +37,10 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
 * `ContinuousMap.preimage_subtypeVal_singleton` and
   `ContinuousMap.mapsTo_subtypeVal_compl_singleton`: for `y ∈ s`, the inclusion `s → α` sends `y`,
   and no other point, to `y`.
-* `ContinuousMap.preimage_id_prodMap_subtypeVal_singleton_subset`: for `y ∈ s`,
-  `id × Subtype.val : γ × s → γ × α` sends no point other than `(a, y)` to `(a, y)`.
+* `ContinuousMap.preimage_inclusion_singleton`: for `s ⊆ t` and `y ∈ s`, the inclusion
+  `s → t` sends `y`, and no other point, to `y`.
+* `ContinuousMap.preimage_id_prodMap_singleton_subset`: if `f` sends only `x` to `y`, then
+  `id × f` sends only `(a, x)` to `(a, y)`.
 
 ## Implementation notes
 
@@ -122,12 +124,20 @@ theorem mapsTo_subtypeVal_compl_singleton (s : Set α) (y : s) :
     Set.MapsTo (subtypeVal s) {y}ᶜ {(y : α)}ᶜ :=
   Subtype.val_injective.mapsTo_compl_singleton y
 
-/-- For `y : s`, the map `id × Subtype.val : γ × s → γ × α` sends no point other than `(a, y)` to
-`(a, y)`. -/
-theorem preimage_id_prodMap_subtypeVal_singleton_subset {γ : Type*} [TopologicalSpace γ]
-    (s : Set α) (a : γ) (y : s) :
-    ⇑((ContinuousMap.id γ).prodMap (subtypeVal s)) ⁻¹' {(a, (y : α))} ⊆ {(a, y)} := by
-  simp [Set.subset_def, Prod.ext_iff, Subtype.ext_iff]
+/-- For `s ⊆ t` and `y : s`, the preimage of the point `y` of `t` under the inclusion `s → t` is
+the point `y` of `s`. -/
+theorem preimage_inclusion_singleton {s t : Set α} (h : s ⊆ t) (y : s) :
+    ⇑(inclusion h) ⁻¹' {⟨y, h y.property⟩} = {y} :=
+  (Set.inclusion_injective h).preimage_singleton y
+
+/-- If `f : α → β` sends no point other than `x` to `y`, then `id × f : γ × α → γ × β` sends no
+point other than `(a, x)` to `(a, y)`. -/
+theorem preimage_id_prodMap_singleton_subset {γ : Type*} [TopologicalSpace γ] (f : C(α, β))
+    (a : γ) {x : α} {y : β} (hf : f ⁻¹' {y} ⊆ {x}) :
+    ⇑((ContinuousMap.id γ).prodMap f) ⁻¹' {(a, y)} ⊆ {(a, x)} := fun p hp ↦ by
+  simp only [Set.mem_preimage, prodMap_apply, coe_id,
+    Set.mem_singleton_iff, Prod.ext_iff] at hp
+  exact Prod.ext hp.1 (hf hp.2)
 
 section Opens
 
