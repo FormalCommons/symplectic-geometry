@@ -130,6 +130,15 @@ theorem IsAcyclic.exists_crosses_of_dist_eq_succ (h : Γ.IsAcyclic) (hx : Γ.IsB
   obtain ⟨e, he, rfl⟩ := exists_crosses_of_isBetween hx hxb
   exact ⟨e, he, rfl, h.eq_of_isBetween_of_dist_eq he.isBetween_tgt hy (he.dist_tgt.trans hxy.symm)⟩
 
+/-- **A crossed dart takes one step toward the far end.** If `e` is crossed from `a` to `b`, its
+source is one step farther from `b` than its target. -/
+theorem Crosses.dist_src_eq {e : Γ.E} (h : Γ.Crosses a b e) :
+    Γ.dist (Γ.src e) b = Γ.dist (Γ.tgt e) b + 1 := by
+  have := h.isBetween_tgt.dist_add_dist
+  have := h.isBetween_src.dist_add_dist
+  have := h.dist_tgt
+  lia
+
 /-- A dart that is not a loop is crossed from its source to its target. -/
 theorem crosses_src_tgt {e : Γ.E} (h : Γ.src e ≠ Γ.tgt e) : Γ.Crosses (Γ.src e) (Γ.tgt e) e := by
   have hp : Nonempty (Γ.Path (Γ.src e) (Γ.tgt e)) := ⟨(Γ.dart e).toPath⟩
