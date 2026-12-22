@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Basic
-import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Energy
@@ -81,9 +80,9 @@ The vanishing of the neck energy is the library's
 `IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_zero_one`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Energy.lean`), fed with
 the three bounds above. Its data are `σ.J (φ p)`, `0`, `0` at parameters `p_k` with `φ p_k = b_k`
-in a compact set `C` (`SymplecticGeometry.exists_contDiffOn_forall_exists_eq_orderPolytope`),
-uniform over `C × D` (`SymplecticGeometry.Floer.JHSimplex.exists_isUniformFloerData_J_comp`) for
-a closed ball `D` about `0` whose interior, the domain of the solutions, holds `Z`.
+in a compact set `C`, uniform over `C × D` for a closed ball `D` about `0` whose interior, the
+domain of the solutions, holds `Z`
+(`Floer.JHSimplex.exists_isCompact_forall_eq_isUniformFloerData_closedBall`).
 
 ## References
 
@@ -341,14 +340,11 @@ theorem exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_onePoi
             (fun y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (equivRealProdCLM y) < η' := by
   -- A parametrization of the simplex, parameters `p k` in a compact set `C` with
   -- `φ (p k) = b k`, and data uniform over `C × D` for a closed ball `D` whose interior holds `Z`.
-  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
-  choose p hpC hφp using fun k ↦ hφC (b k)
-  obtain ⟨c₀, B, hF⟩ := σ.exists_isUniformFloerData_J_comp hU (hφ.of_le (by simp)) he
-  obtain ⟨S, hS⟩ := Z.finite_toSet.isBounded.subset_ball (0 : ℝ × ℝ)
+  obtain ⟨C, φ, p, S, c₀, B, _, hC, hpC, hφp, hS, hF⟩ :=
+    σ.exists_isCompact_forall_eq_isUniformFloerData_closedBall he b Z
   obtain ⟨δ₀, hδ₀, hneck⟩ :=
     σ.isNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_zero_one
-      (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S)
-      (hF.mono hCU (subset_univ _))
+      (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 S) hF
   refine ⟨δ₀, hδ₀, fun χ hχ z hz hzV J₀ ε' s' Z' v' q' m' a hl η δ hmη hηδ hδ ↦ ?_⟩
   obtain ⟨hout, hann, hin⟩ :=
     σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol hc
