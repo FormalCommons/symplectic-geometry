@@ -1372,7 +1372,6 @@ statements take. Nothing is asked of `Jfam` or `P`.
 
    ```
    theorem CurveChart.exists_mem_perturbationForms_pullback_eq
-       [Finite ι] [∀ i, CompactSpace (X i)] [∀ i, T2Space (X i)]
        [∀ i, IsManifold 𝓘(ℝ, ℂ) ∞ (X i)] (c : CurveChart g n r) (hc : c.HasUnfoldings) {b : c.B}
        {m : Marking d (Fin n ⊕ Fin r)} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
        {u : (Σ i, X i) → M} (hu : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : X i ↦ u ⟨i, y⟩)
@@ -1384,8 +1383,8 @@ statements take. Nothing is asked of `Jfam` or `P`.
        ∃ η ∈ c.perturbationForms I M, ∀ z, c.pullback η φ u z = (s z : _ →ₗ[ℝ] _)
    ```
 
-   for a nodal curve `d` with finitely many compact Hausdorff components, as in
-   `CurveChart.pullback`. The pullback is `s` itself, not only its
+   for a nodal curve `d`, as in `CurveChart.pullback`; `d` is compact and
+   Hausdorff because `φ` is a diffeomorphism onto the fibre. The pullback is `s` itself, not only its
    antilinear part, so for a `(0,1)`-form `s` the antilinear part is `s`
    too. The proof has two parts, each a building issue.
    - *Local pieces* (9c), for `s` supported in a small neighbourhood `W`

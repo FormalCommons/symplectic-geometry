@@ -43,9 +43,9 @@ has a fibre coordinate `ζ z = (σ⁻¹ (normalizationLift c b z)).2` in `ℂ`.
   then near a point `z₀` of the curve that is neither a flag point nor a mark, every smooth form
   supported in a small enough neighbourhood of `z₀` is the pullback along `φ` of a perturbation
   form of the chart.
-* `CurveChart.exists_mem_perturbationForms_pullback_eq`: if the chart has unfoldings and the
-  curve has finitely many compact Hausdorff components, then every smooth form on the curve that
-  vanishes near the flag points and the marks is the pullback along `φ` of a perturbation form.
+* `CurveChart.exists_mem_perturbationForms_pullback_eq`: if the chart has unfoldings, then every
+  smooth form on the curve that vanishes near the flag points and the marks is the pullback along
+  `φ` of a perturbation form. The curve is compact and Hausdorff, as `φ` maps it onto the fibre.
 
 Off the flag points the real differential of `ζ` is injective
 (`CurveChart.injective_mfderiv_snd_symm_normalizationLift`). With an unfolding the lift is smooth
@@ -347,14 +347,12 @@ theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional �
   exact map_zero _
 
 /-- **Forms on the curve extend to perturbation forms of the chart.** Let the chart have
-unfoldings, `φ` be an isomorphism onto the fibre over `b` from a nodal curve with finitely many
-compact Hausdorff components, and `u` a smooth map from the curve to `M`. Every smooth section
-`s` along `u` of real linear maps from the tangent spaces of the curve to `TM` that vanishes near
-the flag points and the marks is the pullback along `φ` of some perturbation form `η` of the
-chart. -/
-theorem exists_mem_perturbationForms_pullback_eq [FiniteDimensional ℝ F] [T2Space M] [Finite ι]
-    [∀ i, CompactSpace (X i)] [∀ i, T2Space (X i)] [∀ i, IsManifold 𝓘(ℝ, ℂ) ∞ (X i)]
-    (hc : c.HasUnfoldings) {m : Marking d (Fin n ⊕ Fin r)}
+unfoldings, `φ` be an isomorphism onto the fibre over `b` from a nodal curve, and `u` a smooth
+map from the curve to `M`. Every smooth section `s` along `u` of real linear maps from the
+tangent spaces of the curve to `TM` that vanishes near the flag points and the marks is the
+pullback along `φ` of some perturbation form `η` of the chart. -/
+theorem exists_mem_perturbationForms_pullback_eq [FiniteDimensional ℝ F] [T2Space M]
+    [∀ i, IsManifold 𝓘(ℝ, ℂ) ∞ (X i)] (hc : c.HasUnfoldings) {m : Marking d (Fin n ⊕ Fin r)}
     (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) {u : (Σ i, X i) → M}
     (hu : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : X i ↦ u ⟨i, y⟩)
     (s : ∀ z : Σ i, X i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u z))
@@ -363,6 +361,13 @@ theorem exists_mem_perturbationForms_pullback_eq [FiniteDimensional ℝ F] [T2Sp
     (hZ : ∀ᶠ z in 𝓝ˢ (flagPointSet d ∪ range m.point), s z = 0) :
     ∃ η ∈ c.perturbationForms I M, ∀ z, c.pullback η φ u z = (s z : _ →ₗ[ℝ] _) := by
   classical
+  -- The curve is compact and Hausdorff, since `φ` maps it onto the fibre, which is.
+  let e : (Σ i, X i) ≃ₜ (Σ i, (c.fibre b).X i) := φ.toIso.toDiffeomorph.toHomeomorph
+  have : CompactSpace (Σ i, X i) := e.symm.compactSpace
+  have : T2Space (Σ i, X i) := e.symm.t2Space
+  have : ∀ i, T2Space (X i) := fun i ↦ (Topology.IsEmbedding.sigmaMk (σ := X) (i := i)).t2Space
+  have : ∀ i, CompactSpace (X i) := fun i ↦
+    (Topology.IsClosedEmbedding.sigmaMk (σ := X) (i := i)).compactSpace
   -- The closure `K` of the support of `s` is compact and misses the flag points and the marks.
   set K : Set (Σ i, X i) := closure {z | s z ≠ 0}
   have hKc : IsCompact K := isClosed_closure.isCompact
