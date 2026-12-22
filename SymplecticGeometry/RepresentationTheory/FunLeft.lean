@@ -25,8 +25,10 @@ itself by left multiplication, `(Representation.trivial k G V).funLeft G` is the
 For a representation `σ` of a finite group `G` on `W` and a linear map `L : V → W`,
 `Representation.funLeftLift σ L : (G → V) →ₗ[k] W` is `f ↦ ∑ g, σ g (L (f g))`. It extends `L`
 along `v ↦ Pi.single 1 v` (`Representation.funLeftLift_single_one`) and intertwines the
-representation `V ⊗ k[G]` with `σ` (`Representation.isIntertwiningMap_funLeftLift`): it is the
-lift of `L` through the representation induced from the trivial subgroup. Mathlib's
+representation `V ⊗ k[G]` with `σ` (`Representation.isIntertwiningMap_funLeftLift`), and it is
+the only such map: an intertwining map `F` is the lift of `v ↦ F (Pi.single 1 v)`
+(`Representation.funLeftLift_comp_single`). So it is the lift of `L` through the representation
+induced from the trivial subgroup. Mathlib's
 `Representation.freeLift` is the same sum on the free representation `α →₀ G →₀ k`, which needs
 `V` to be free on `α`; here `V` is any module and the domain is the functions `G → V`. The proof
 of `Representation.funLeftLift_funLeft`, by the change of variable `h ↦ g⁻¹ * h`, follows a step of
@@ -103,6 +105,18 @@ theorem funLeftLift_funLeft (L : V →ₗ[k] W) (g : G) (f : G → V) :
 theorem isIntertwiningMap_funLeftLift (L : V →ₗ[k] W) :
     ((trivial k G V).funLeft G).IsIntertwiningMap σ (σ.funLeftLift L) :=
   ⟨σ.funLeftLift_funLeft L⟩
+
+/-- A linear map `F : (G → V) → W` that intertwines the representation `V ⊗ k[G]` on `G → V`
+with `σ` is `Representation.funLeftLift σ` of its restriction `v ↦ F (Pi.single 1 v)`: the
+intertwining maps that extend a given `L` along `v ↦ Pi.single 1 v` are unique. -/
+theorem funLeftLift_comp_single [DecidableEq G] (F : (G → V) →ₗ[k] W)
+    (hF : ((trivial k G V).funLeft G).IsIntertwiningMap σ F) :
+    σ.funLeftLift (F ∘ₗ LinearMap.single k (fun _ ↦ V) 1) = F := by
+  have := Fintype.ofFinite G
+  refine LinearMap.ext fun f ↦ ?_
+  conv_rhs => rw [← Finset.univ_sum_single f]
+  simp only [funLeftLift_apply_eq_sum, LinearMap.comp_apply, LinearMap.coe_single, map_sum,
+    ← hF.isIntertwining, funLeft_single, smul_eq_mul, mul_one, trivial_apply]
 
 end Lift
 
