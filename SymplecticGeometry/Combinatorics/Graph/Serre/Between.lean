@@ -427,11 +427,6 @@ theorem dist_mapV (hf : Function.Injective f.mapE) (hΓ : Γ.IsTree) (hΔ : Δ.I
   rw [Prefunctor.length_mapPath, Hom.toPrefunctor_obj, Hom.toPrefunctor_obj] at h
   rw [h, hΓ.isAcyclic.dist_eq_length hp]
 
-/-- A map injective on darts from a tree to an acyclic graph is injective on vertices. -/
-theorem mapV_injective (hf : Function.Injective f.mapE) (hΓ : Γ.IsTree) (hΔ : Δ.IsAcyclic) :
-    Function.Injective f.mapV := fun u w h ↦ by
-  rw [← dist_eq_zero_iff (hΓ.nonempty_path u w), ← f.dist_mapV hf hΓ hΔ, h, dist_self]
-
 /-- **Between two images, only images.** For a map injective on darts from a tree to an acyclic
 graph, a vertex between `f u` and `f w` is the image of a vertex between `u` and `w`. -/
 theorem exists_mapV_eq_of_isBetween (hf : Function.Injective f.mapE) (hΓ : Γ.IsTree)
@@ -450,7 +445,8 @@ theorem isBetween_mapV_iff (hf : Function.Injective f.mapE) (hΓ : Γ.IsTree) (h
     {u x w : Γ.V} : Δ.IsBetween (f.mapV u) (f.mapV x) (f.mapV w) ↔ Γ.IsBetween u x w := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · obtain ⟨x', hx', hxx'⟩ := f.exists_mapV_eq_of_isBetween hf hΓ hΔ h
-    rwa [← f.mapV_injective hf hΓ hΔ hxx']
+    rwa [← f.mapV_injective_of_isAcyclic (Γ.preconnected_iff.2 hΓ.nonempty_path) hΔ
+      (fun _ _ _ h ↦ hf h) hxx']
   · obtain ⟨p⟩ := hΓ.nonempty_path u w
     have hp := Path.isReduced_reduce _ p
     have h' := hΔ.isBetween_iff_mem_vertices (x := f.mapV x)

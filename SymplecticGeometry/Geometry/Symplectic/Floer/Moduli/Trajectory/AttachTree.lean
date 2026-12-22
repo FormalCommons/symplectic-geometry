@@ -8,8 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Clutch
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.MarkAtPoint
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Coordinates
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Clutching
-import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
 /-!
 # Attaching a tree of spheres to a trajectory domain at a point
@@ -24,12 +22,13 @@ of `v`. Its tree of spheres is the clutching
 `none`, with the marks `Fin 2 ⊕ Empty` relabelled by `Fin 2`. Its components are those of `D`,
 as `Sum.inl`, and those of `T`, as `Sum.inr`.
 
-A map injective on darts from a tree into an acyclic graph keeps distances and betweenness
-(`TauCeti.SerreGraph.Hom.dist_mapV`, `TauCeti.SerreGraph.Hom.isBetween_mapV_iff`), and a vertex
-between two images is an image (`TauCeti.SerreGraph.Hom.exists_mapV_eq_of_isBetween`). Applied to
-the inclusion of the dual tree of `D` into that of the clutching
-(`TauCeti.NodalGluing.serreGraphInlClutch`), this shows that the components between the two marks
-are those of `D` between them, at the same distances; on them the marks project as in `D`
+In the dual tree of a clutching, the components between two components of the first curve are
+those of the first curve between them, at the same distances
+(`TauCeti.NodalGluing.isBetween_serreGraph_clutch_inl_inl_iff`,
+`TauCeti.NodalGluing.exists_inl_eq_of_isBetween_serreGraph_clutch`,
+`TauCeti.NodalGluing.dist_serreGraph_clutch_inl_inl`). So the components between the two marks of
+the new curve are those of `D` between them, at the same distances; on them the marks project as
+in `D`
 (`SymplecticGeometry.StableCurve.TreeCurve.pointToward_clutch_inl_inl`). So the new curve is a
 trajectory domain with the cylinders of `D` and the same number of them. The path in the dual
 tree from a component of `D` to a component of `T` runs through `v` and then the new node, so
@@ -126,61 +125,48 @@ theorem pointToward_attachTreeCurve_inl (u : D.V) (l : Fin 2) :
   rw [TreeCurve.pointToward_withMarking_of_point_eq _ (D.marking_point_attachTreeCurve hz T l),
     TreeCurve.pointToward_clutch_inl_inl, TreeCurve.pointToward_markAt_some]
 
-/-! ### The dual tree -/
+/-! ### The dual tree
+
+These are the lemmas on the dual tree of a clutching
+(`TauCeti.NodalGluing.isBetween_serreGraph_clutch_inl_inl_iff` and its neighbours), for the
+attached tree. -/
 
 /-- **Betweenness among components of `D`** is the same in the attached tree as in `D`. -/
 @[simp]
 theorem isBetween_attachTreeCurve_inl_iff {a x b : D.V} :
     (serreGraph (D.attachTreeCurve hz T).data).IsBetween (.inl a) (.inl x) (.inl b) ↔
-      (serreGraph D.data).IsBetween a x b := by
-  have h := (serreGraphInlClutch (X := fun _ ↦ OnePoint ℂ) T.data (D.markAt v z hz).marking
-    T.marking).isBetween_mapV_iff (serreGraphInlClutch_mapE_injective _ _) D.isTree
-      (D.attachTreeCurve hz T).isTree.isAcyclic (u := a) (x := x) (w := b)
-  rwa [serreGraphInlClutch_mapV, serreGraphInlClutch_mapV, serreGraphInlClutch_mapV] at h
+      (serreGraph D.data).IsBetween a x b :=
+  isBetween_serreGraph_clutch_inl_inl_iff (X := fun _ ↦ OnePoint ℂ) D.isTree T.isTree.isAcyclic
 
 /-- **Distances between components of `D`** are the same in the attached tree as in `D`. -/
 @[simp]
 theorem dist_attachTreeCurve_inl (a b : D.V) :
     (serreGraph (D.attachTreeCurve hz T).data).dist (.inl a) (.inl b) =
-      (serreGraph D.data).dist a b := by
-  have h := (serreGraphInlClutch (X := fun _ ↦ OnePoint ℂ) T.data (D.markAt v z hz).marking
-    T.marking).dist_mapV (serreGraphInlClutch_mapE_injective _ _) D.isTree
-      (D.attachTreeCurve hz T).isTree.isAcyclic a b
-  rwa [serreGraphInlClutch_mapV, serreGraphInlClutch_mapV] at h
+      (serreGraph D.data).dist a b :=
+  dist_serreGraph_clutch_inl_inl (X := fun _ ↦ OnePoint ℂ) D.isTree T.isTree.isAcyclic a b
 
 /-- **Between two components of `D` lie only components of `D`.** -/
 theorem exists_inl_eq_of_isBetween_attachTreeCurve {a b : D.V} {y : (D.attachTreeCurve hz T).V}
     (h : (serreGraph (D.attachTreeCurve hz T).data).IsBetween (.inl a) y (.inl b)) :
-    ∃ x : D.V, (serreGraph D.data).IsBetween a x b ∧ .inl x = y := by
-  have hm := serreGraphInlClutch_mapV (X := fun _ ↦ OnePoint ℂ) (d₂ := T.data)
-    (D.markAt v z hz).marking T.marking
-  rw [← hm a, ← hm b] at h
-  obtain ⟨x, hx, rfl⟩ := (serreGraphInlClutch (X := fun _ ↦ OnePoint ℂ) T.data
-    (D.markAt v z hz).marking T.marking).exists_mapV_eq_of_isBetween
-      (serreGraphInlClutch_mapE_injective _ _) D.isTree (D.attachTreeCurve hz T).isTree.isAcyclic h
-  exact ⟨x, hx, (hm x).symm⟩
-
-/-- No component of `T` lies between two components of `D`. -/
-theorem not_isBetween_attachTreeCurve_inr (a b : D.V) (w : T.V) :
-    ¬ (serreGraph (D.attachTreeCurve hz T).data).IsBetween (.inl a) (.inr w) (.inl b) := fun h ↦ by
-  obtain ⟨x, -, hx⟩ := D.exists_inl_eq_of_isBetween_attachTreeCurve hz T h
-  exact Sum.inl_ne_inr hx
+    ∃ x : D.V, (serreGraph D.data).IsBetween a x b ∧ .inl x = y :=
+  exists_inl_eq_of_isBetween_serreGraph_clutch (X := fun _ ↦ OnePoint ℂ) D.isTree
+    T.isTree.isAcyclic h
 
 /-- **The path to a component of `T` runs through `v`.** From a component `a` of `D` to a
 component `w` of `T`, the dual tree of the attached tree passes through the component `v` that
 carries the point of attachment. -/
 theorem isBetween_attachTreeCurve_inl_inr (a : D.V) (w : T.V) :
     (serreGraph (D.attachTreeCurve hz T).data).IsBetween (.inl a) (.inl v) (.inr w) := by
-  have h := crosses_serreGraph_clutch_inl_inr_none (X := fun _ ↦ OnePoint ℂ)
+  have h := isBetween_serreGraph_clutch_inl_inr (X := fun _ ↦ OnePoint ℂ)
     (m₁ := (D.markAt v z hz).marking) (m₂ := T.marking) D.isTree T.isTree a w
-  have hs := h.isBetween_src
-  rwa [serreGraph_src_clutch_none_false, TreeCurve.marking_point_markAt_none] at hs
+  rwa [TreeCurve.marking_point_markAt_none] at h
 
 /-! ### The trajectory domain -/
 
 /-- **A tree of spheres attached to a trajectory domain at a point**, as a trajectory domain: the
 tree `T`, with its only mark `none`, glued at that mark to the point `z` of the component `v` of
-`D`, which is neither a node point nor a mark. Its cylinders are those of `D`
+`D`, which is neither a node point nor a mark, so that its class lies in the punctured domain
+(`mk_mem_punctured_of_notMem_specialPoints`). Its cylinders are those of `D`
 (`cylinders_attachTree`). It is reducible so that its components are seen to be `D.V ⊕ T.V`. -/
 abbrev attachTree : TrajectoryDomain where
   toTreeCurve := D.attachTreeCurve hz T
@@ -205,7 +191,6 @@ theorem length_attachTree : (D.attachTree hz T).length = D.length := by
 
 /-- A component of `D` is a cylinder of the attached domain exactly when it is a cylinder of
 `D`. -/
-@[simp]
 theorem inl_mem_range_cylinders_attachTree_iff {u : D.V} :
     (.inl u : (D.attachTree hz T).V) ∈ range (D.attachTree hz T).cylinders ↔
       u ∈ range D.cylinders := by
@@ -217,7 +202,9 @@ theorem inr_notMem_range_cylinders_attachTree (w : T.V) :
     (.inr w : (D.attachTree hz T).V) ∉ range (D.attachTree hz T).cylinders := by
   rw [mem_range_cylinders_iff, fst_marking_point_attachTreeCurve,
     fst_marking_point_attachTreeCurve]
-  exact D.not_isBetween_attachTreeCurve_inr hz T _ _ w
+  intro h
+  obtain ⟨x, -, hx⟩ := D.exists_inl_eq_of_isBetween_attachTreeCurve hz T h
+  exact Sum.inl_ne_inr hx
 
 /-- **The cylinders of the attached domain are those of `D`.** -/
 theorem cylinders_attachTree (i : Fin ((D.attachTree hz T).length + 1)) :
@@ -235,12 +222,14 @@ theorem cylinders_attachTree (i : Fin ((D.attachTree hz T).length + 1)) :
 @[simp]
 theorem attachedCylinder_attachTree_inl (u : D.V) :
     (D.attachTree hz T).attachedCylinder (.inl u) = .inl (D.attachedCylinder u) := by
-  refine attachedCylinder_eq_of_isBetween _ ?_ ?_ ?_ <;>
-    rw [fst_marking_point_attachTreeCurve] <;>
-    try rw [fst_marking_point_attachTreeCurve]
-  all_goals rw [isBetween_attachTreeCurve_inl_iff]
-  exacts [D.isBetween_attachedCylinder u, D.isBetween_fst_marking_attachedCylinder u 0,
-    D.isBetween_fst_marking_attachedCylinder u 1]
+  refine attachedCylinder_eq_of_isBetween _ ?_ ?_ ?_
+  · rw [fst_marking_point_attachTreeCurve, fst_marking_point_attachTreeCurve,
+      isBetween_attachTreeCurve_inl_iff]
+    exact D.isBetween_attachedCylinder u
+  · rw [fst_marking_point_attachTreeCurve, isBetween_attachTreeCurve_inl_iff]
+    exact D.isBetween_fst_marking_attachedCylinder u 0
+  · rw [fst_marking_point_attachTreeCurve, isBetween_attachTreeCurve_inl_iff]
+    exact D.isBetween_fst_marking_attachedCylinder u 1
 
 /-- **The components of `T` are attached to the cylinder to which `v` is attached.** -/
 @[simp]

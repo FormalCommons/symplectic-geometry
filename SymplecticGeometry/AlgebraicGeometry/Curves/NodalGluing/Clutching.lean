@@ -62,6 +62,14 @@ the two curves (`TauCeti.NodalGluing.crosses_serreGraph_clutch_inl_inl_iff`,
   `TauCeti.NodalGluing.crosses_serreGraph_clutch_inr_inl_iff`: between components of the two
   curves, the clutching crosses the branches towards the glued mark, the new node, and the branches
   from the other glued mark.
+* `TauCeti.NodalGluing.dist_serreGraph_clutch_inl_inl`,
+  `TauCeti.NodalGluing.isBetween_serreGraph_clutch_inl_inl_iff` and
+  `TauCeti.NodalGluing.exists_inl_eq_of_isBetween_serreGraph_clutch`: between components of the
+  first curve, the clutching has the distances and the betweenness of the first curve, and nothing
+  of the second curve lies between them (by `TauCeti.SerreGraph.Hom.dist_mapV` and its
+  neighbours).
+* `TauCeti.NodalGluing.isBetween_serreGraph_clutch_inl_inr`: from the first curve to the second,
+  the path runs through the component of the first glued mark.
 
 ## References
 
@@ -434,6 +442,45 @@ theorem crosses_serreGraph_clutch_inl_inr_none (h₁ : (serreGraph d₁).IsTree)
     (h₂ : (serreGraph d₂).IsTree) (u : ι₁)
     (w : ι₂) : (serreGraph (d₁.clutch d₂ m₁ m₂)).Crosses (.inl u) (.inr w) (none, false) :=
   (crosses_serreGraph_clutch_iff_of_hom h₁ h₂ (u := u) (w := w) newDart rfl).2 (.inr (.inl rfl))
+
+/-- Between components of the first curve, distances in the clutching are those of the first
+curve. Here the Serre graph of the first curve is a tree, and that of the second is acyclic. -/
+theorem dist_serreGraph_clutch_inl_inl (h₁ : (serreGraph d₁).IsTree)
+    (h₂ : (serreGraph d₂).IsAcyclic) (u w : ι₁) :
+    (serreGraph (d₁.clutch d₂ m₁ m₂)).dist (.inl u) (.inl w) = (serreGraph d₁).dist u w := by
+  simpa only [serreGraphInlClutch_mapV] using
+    (serreGraphInlClutch d₂ m₁ m₂).dist_mapV (serreGraphInlClutch_mapE_injective m₁ m₂) h₁
+      (isAcyclic_serreGraph_clutch m₁ m₂ h₁.isAcyclic h₂) u w
+
+/-- Between two components of the first curve lie, in the clutching, only components of the first
+curve, those between them in the first curve. Here the Serre graph of the first curve is a tree,
+and that of the second is acyclic. -/
+theorem exists_inl_eq_of_isBetween_serreGraph_clutch (h₁ : (serreGraph d₁).IsTree)
+    (h₂ : (serreGraph d₂).IsAcyclic) {u w : ι₁} {y : ι₁ ⊕ ι₂}
+    (hy : (serreGraph (d₁.clutch d₂ m₁ m₂)).IsBetween (.inl u) y (.inl w)) :
+    ∃ x, (serreGraph d₁).IsBetween u x w ∧ .inl x = y := by
+  obtain ⟨x, hx, rfl⟩ := (serreGraphInlClutch d₂ m₁ m₂).exists_mapV_eq_of_isBetween
+    (serreGraphInlClutch_mapE_injective m₁ m₂) h₁
+    (isAcyclic_serreGraph_clutch m₁ m₂ h₁.isAcyclic h₂) (u := u) (w := w) hy
+  exact ⟨x, hx, (serreGraphInlClutch_mapV m₁ m₂ x).symm⟩
+
+/-- Among components of the first curve, betweenness in the clutching is betweenness in the first
+curve. Here the Serre graph of the first curve is a tree, and that of the second is acyclic. -/
+theorem isBetween_serreGraph_clutch_inl_inl_iff (h₁ : (serreGraph d₁).IsTree)
+    (h₂ : (serreGraph d₂).IsAcyclic) {u x w : ι₁} :
+    (serreGraph (d₁.clutch d₂ m₁ m₂)).IsBetween (.inl u) (.inl x) (.inl w) ↔
+      (serreGraph d₁).IsBetween u x w := by
+  simpa only [serreGraphInlClutch_mapV] using
+    (serreGraphInlClutch d₂ m₁ m₂).isBetween_mapV_iff (serreGraphInlClutch_mapE_injective m₁ m₂)
+      h₁ (isAcyclic_serreGraph_clutch m₁ m₂ h₁.isAcyclic h₂) (u := u) (x := x) (w := w)
+
+/-- From a component `u` of the first curve to a component `w` of the second, the path in the
+clutching runs through the component of the first glued mark. -/
+theorem isBetween_serreGraph_clutch_inl_inr (h₁ : (serreGraph d₁).IsTree)
+    (h₂ : (serreGraph d₂).IsTree) (u : ι₁) (w : ι₂) :
+    (serreGraph (d₁.clutch d₂ m₁ m₂)).IsBetween (.inl u) (.inl (m₁.point none).1) (.inr w) := by
+  simpa only [serreGraph_src_clutch_none_false] using
+    (crosses_serreGraph_clutch_inl_inr_none (m₁ := m₁) (m₂ := m₂) h₁ h₂ u w).isBetween_src
 
 /-- From a component `u` of the second curve to a component `w` of the first, the clutching
 crosses the image of a branch of the second curve exactly when the second curve crosses it from
