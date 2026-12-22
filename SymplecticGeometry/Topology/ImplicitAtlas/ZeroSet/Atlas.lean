@@ -11,6 +11,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Basic
 public import TauCeti.Data.Finset.Pi
 public import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
 public import TauCeti.Topology.ImplicitAtlas.Basic
+import SymplecticGeometry.Algebra.BigOperators.Subset
 import TauCeti.Topology.Algebra.Module.ExtendByZero
 
 /-!
@@ -174,12 +175,10 @@ theorem thickenedSection_extendByZero₂ [DecidableEq (SectionThickeningIndex IB
     thickenedSection s J (b, Finset.extendByZero₂ J e) = thickenedSection s I (b, e) := by
   simp only [thickenedSection]
   congr 1
-  refine (Fintype.sum_of_injective (fun α : I ↦ (⟨α.val, h α.property⟩ : J))
-    (fun α β hαβ ↦ Subtype.ext (congrArg Subtype.val hαβ :)) _ _ (fun α hα ↦ ?_)
-    (fun α ↦ ?_)).symm
-  · have hαI : α.val ∉ I := fun hαI ↦ hα ⟨⟨α.val, hαI⟩, rfl⟩
-    simp [Finset.extendByZero₂_of_notMem e α hαI]
+  refine ((Finset.sum_congr rfl fun α _ ↦ ?_).trans
+    (Finset.sum_coe_sort_of_subset h fun α hαI ↦ ?_)).symm
   · simp
+  · simp [Finset.extendByZero₂_of_notMem e α hαI]
 
 variable {s}
 
