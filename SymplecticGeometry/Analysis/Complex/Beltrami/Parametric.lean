@@ -6,10 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Complex.Beltrami.Linear
-import SymplecticGeometry.Analysis.Calculus.ContDiff.TendstoAt
-import TauCeti.Analysis.Calculus.InverseFunctionTheorem.Family
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Equiv
+import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.UniformConvergence
 import TauCeti.Analysis.Complex.Beltrami.Convergence
-import SymplecticGeometry.Logic.Equiv.PartialEquiv
 
 /-!
 # Isothermal charts of a `C¹` family of planar complex structures
@@ -37,7 +36,7 @@ of real-linear endomorphisms of the plane that squares to `-1` near `(b₀, w₀
   eventually uniformly Lipschitz on a disc around `w₀` and converge uniformly there to that of
   `J b₀`.
 * `TauCeti.Beltrami.exists_isothermal_charts_tendstoUniformlyOn_of_contDiffAt_of_tames`: for such
-  a family, a neighbourhood `s` of `w₀` and a nontrivial filter, isothermal charts `es m` for
+  a family, a neighbourhood `s` of `w₀` and a filter, isothermal charts `es m` for
   `J (bs m)` and `e` for `J b₀` on a common open neighbourhood `V ⊆ s` of `w₀`, with `es m → e` in
   `C¹` uniformly there, and with inverses that are `C¹` on a common open neighbourhood of `e w₀`
   and converge to `e.symm` in `C¹` uniformly there.
@@ -60,22 +59,20 @@ scalar coefficient (`TauCeti.Beltrami.coefficientEquiv_apply`). Its Lipschitz bo
 the uniform Lipschitz constant, and its uniform continuity on the product of balls the uniform
 convergence (`UniformContinuousOn.tendstoUniformlyOn`).
 
-For the inverses, the uniform convergence of the charts and of their derivatives is `C¹`
-convergence at every point of the common source
-(`TauCeti.tendstoContDiffAt_one_iff_tendstoLocallyUniformlyOn`), so Tau Ceti's inverse function
-theorem for families, `TauCeti.exists_openPartialHomeomorph_tendstoContDiffAt_symm`, gives
-partial homeomorphisms with the same maps on a smaller source, whose inverses are `C¹` and
-converge in `C¹` on a common open set. These inverses agree with those of the charts there, by
-injectivity on the source, and locally uniform convergence gives uniform convergence on a closed
-ball inside that set.
+The inverses of the charts converge by `OpenPartialHomeomorph.exists_tendstoUniformlyOn_symm`,
+which holds for any converging family of `C¹` partial homeomorphisms with an invertible limiting
+derivative. Tau Ceti's theorem asks for a nontrivial filter. Along `⊥` every eventual or uniform
+clause on the family holds trivially, so the proof takes the chart `e` that the nontrivial case
+gives for the constant parameter `b₀`, and the constant family `es m = e`.
 
 If `J b₀ w₀` is not tame, then its conjugate by complex conjugation is
 (`TauCeti.stdComplexSymplecticForm_tames_or_tames_transport_conj`). The untamed case then applies
 the tame one to the conjugated family `(b, z) ↦ conj ∘ J b (conj z) ∘ conj` at `(b₀, conj w₀)`
 and precomposes its charts with `conj`, which keeps the uniform convergence of the maps and of
-their derivatives, as precomposition with an isometry. This adapts, from one chart to a family,
-the proof of Tau Ceti's `TauCeti.Beltrami.exists_isothermal_chart_of_contDiffAt` and of its private
-step `TauCeti.Beltrami.exists_isothermal_chart_of_transport_conj`
+their derivatives (`ContinuousLinearEquiv.tendstoUniformlyOn_fderiv_comp_right`, and
+`ContinuousLinearEquiv.tendstoUniformlyOn_fderiv_comp` for the inverses). This adapts, from one
+chart to a family, the proof of Tau Ceti's `TauCeti.Beltrami.exists_isothermal_chart_of_contDiffAt`
+and of its private step `TauCeti.Beltrami.exists_isothermal_chart_of_transport_conj`
 (`TauCeti/Analysis/Complex/Beltrami/Isothermal.lean`). A field of endomorphisms that squares to
 `-1` near `(b₀, w₀)` agrees there with a family of almost complex structures, and the charts are
 taken inside that neighbourhood.
@@ -86,6 +83,8 @@ public section
 open Complex Filter Metric Topology
 open scoped ComplexConjugate
 open scoped NNReal
+
+universe u
 
 namespace TauCeti.Beltrami
 
@@ -144,7 +143,7 @@ theorem exists_lipschitzOnWith_tendstoUniformlyOn_coefficient {B : Type*}
 /-- **Isothermal charts of a `C¹` tame family, with their inverses.** Let `J` be a family of
 fields of almost complex structures on the plane, parametrized by a real normed space `B`, which
 is `C¹` in `(b, z)` at `(b₀, w₀)` as a map into `ℂ →L[ℝ] ℂ`, with `J b₀ w₀` tamed by the standard
-area form, let `s` be a neighbourhood of `w₀`, and let `bs m → b₀` along a nontrivial filter `l`.
+area form, let `s` be a neighbourhood of `w₀`, and let `bs m → b₀` along a filter `l`.
 Then there are an open neighbourhood `V ⊆ s` of `w₀`, a chart `e` with source `V`, `C¹` on `V`
 with invertible derivatives and isothermal for `J b₀` (`de_z (J b₀ z v) = i · de_z v`), and
 charts `es m` which eventually have the same properties for `J (bs m)`, such that:
@@ -158,8 +157,8 @@ theorem exists_isothermal_charts_tendstoUniformlyOn_of_contDiffAt_of_tames {B : 
     {w₀ : ℂ}
     (hJ : ContDiffAt ℝ 1
       (fun p : B × ℂ ↦ LinearMap.toContinuousLinearMap (J p.1 p.2).toLinearMap) (b₀, w₀))
-    (hJ₀ : stdComplexSymplecticForm.Tames (J b₀ w₀)) {s : Set ℂ} (hs : s ∈ 𝓝 w₀) {ι : Type*}
-    {l : Filter ι} [l.NeBot] {bs : ι → B} (hbs : Tendsto bs l (𝓝 b₀)) :
+    (hJ₀ : stdComplexSymplecticForm.Tames (J b₀ w₀)) {s : Set ℂ} (hs : s ∈ 𝓝 w₀) {ι : Type u}
+    {l : Filter ι} {bs : ι → B} (hbs : Tendsto bs l (𝓝 b₀)) :
     ∃ V : Set ℂ, IsOpen V ∧ w₀ ∈ V ∧ V ⊆ s ∧
       ∃ (e : OpenPartialHomeomorph ℂ ℂ) (es : ι → OpenPartialHomeomorph ℂ ℂ),
         e.source = V ∧ ContDiffOn ℝ 1 e V ∧ (∀ z ∈ V, (fderiv ℝ e z).IsInvertible) ∧
@@ -173,67 +172,50 @@ theorem exists_isothermal_charts_tendstoUniformlyOn_of_contDiffAt_of_tames {B : 
           (∀ᶠ m in l, T ⊆ (es m).target ∧ ContDiffOn ℝ 1 (es m).symm T) ∧
           TendstoUniformlyOn (fun m ↦ ⇑(es m).symm) e.symm l T ∧
           TendstoUniformlyOn (fun m ↦ fderiv ℝ (es m).symm) (fderiv ℝ e.symm) l T := by
-  obtain ⟨ρ, hρ, K, μ, hJρ, hμ₀, hμs, hK, hconv⟩ :=
-    exists_lipschitzOnWith_tendstoUniformlyOn_coefficient hJ hJ₀ hbs
-  -- Shrink the disc into `s`; the charts then have their source inside `s`.
-  obtain ⟨δ, hδ, hδs⟩ := Metric.mem_nhds_iff.mp hs
-  have hρδ : ball w₀ (min ρ δ) ⊆ ball w₀ ρ := ball_subset_ball (min_le_left _ _)
-  obtain ⟨V, hVo, hw₀V, hVρ, e, es, heV, he1, heinv, heiso, hes, hconvV, hconvD⟩ :=
-    exists_isothermal_charts_tendstoUniformlyOn (Js := fun m ↦ J (bs m))
-      (μs := fun m ↦ μ (bs m)) one_pos le_rfl (lt_min hρ hδ) (fun z hz ↦ hJρ z (hρδ hz))
-      (fun z hz ↦ hμ₀ z (hρδ hz)) (hμs.mono fun _ h z hz ↦ h z (hρδ hz))
-      (hK.mono fun _ h ↦ (h.mono hρδ).holderOnWith) (hconv.mono hρδ)
-  -- The charts converge in `C¹` at every point of `V`.
-  have hconvAt : ∀ x ∈ V, TendstoContDiffAt ℝ 1 (fun m ↦ ⇑(es m)) e l x :=
-    (tendstoContDiffAt_one_iff_tendstoLocallyUniformlyOn hVo he1).2
-      ⟨hconvV.tendstoLocallyUniformlyOn, hconvD.tendstoLocallyUniformlyOn⟩
-  obtain ⟨e₀, e', T₀, hT₀o, hT₀, he₀eq, -, he₀V, hT₀e₀, he₀s, hev, hsymm⟩ :=
-    exists_openPartialHomeomorph_tendstoContDiffAt_symm (Φ := fun m ↦ ⇑(es m)) hVo hw₀V le_rfl
-      (hes.mono fun _ h ↦ h.2.1) he1 hconvAt (heinv w₀ hw₀V)
-  -- `e` and the `es m` have the functions of `e₀` and the `e' m` on larger sources, so their
-  -- targets contain `T₀`, and their inverses agree with those of `e₀` and the `e' m` there.
-  have heT₀ : ∀ y ∈ T₀, y ∈ e.target ∧ e.symm y = e₀.symm y := by
-    have hs : e₀.source ⊆ e.source := heV.symm ▸ he₀V
-    have h : Set.EqOn e₀ e e₀.source := fun x _ ↦ congrFun he₀eq x
-    exact fun y hy ↦ ⟨e₀.toPartialEquiv.target_subset_of_eqOn_of_source_subset h hs (hT₀e₀ hy),
-      e₀.toPartialEquiv.symm_eqOn_of_eqOn_of_source_subset h hs (hT₀e₀ hy)⟩
-  have hesT₀ : ∀ᶠ m in l, ∀ y ∈ T₀, y ∈ (es m).target ∧ (es m).symm y = (e' m).symm y := by
-    filter_upwards [hev, hes] with m hm hm'
-    have hs : (e' m).source ⊆ (es m).source := by rw [hm.2.1, hm'.1]; exact he₀V
-    have h : Set.EqOn (e' m) (es m) (e' m).source := fun x _ ↦ congrFun hm.1 x
-    exact fun y hy ↦ ⟨(e' m).toPartialEquiv.target_subset_of_eqOn_of_source_subset h hs
-      (hm.2.2.1 hy), (e' m).toPartialEquiv.symm_eqOn_of_eqOn_of_source_subset h hs (hm.2.2.1 hy)⟩
-  -- The inverses converge locally uniformly with their derivatives on `T₀`.
-  obtain ⟨hlu, hluD⟩ := (tendstoContDiffAt_one_iff_tendstoLocallyUniformlyOn hT₀o
-    (he₀s.mono hT₀e₀)).1 hsymm
-  -- On a ball around `e w₀` whose closure lies in `T₀`, they converge uniformly.
-  obtain ⟨r, hr, hrT₀⟩ := nhds_basis_closedBall.mem_iff.1 (hT₀o.mem_nhds hT₀)
-  have hTT₀ : ball (e w₀) r ⊆ T₀ := ball_subset_closedBall.trans hrT₀
-  have hunif {β : Type} [UniformSpace β] {F : ι → ℂ → β} {f : ℂ → β}
-      (h : TendstoLocallyUniformlyOn F f l T₀) : TendstoUniformlyOn F f l (ball (e w₀) r) :=
-    ((tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact (isCompact_closedBall _ _)).1
-      (h.mono hrT₀)).mono ball_subset_closedBall
-  have hfd {f g : ℂ → ℂ} (h : ∀ y ∈ T₀, f y = g y) :
-      ∀ y ∈ ball (e w₀) r, fderiv ℝ f y = fderiv ℝ g y := fun y hy ↦
-    (eventuallyEq_of_mem (hT₀o.mem_nhds (hTT₀ hy)) h).fderiv_eq
-  refine ⟨V, hVo, hw₀V, hVρ.trans ((ball_subset_ball (min_le_right _ _)).trans hδs), e, es,
-    heV, he1, heinv, heiso, hes, hconvV, hconvD, ball (e w₀) r, isOpen_ball, mem_ball_self hr,
-    fun y hy ↦ (heT₀ y (hTT₀ hy)).1,
-    (he₀s.mono (hTT₀.trans hT₀e₀)).congr fun y hy ↦ (heT₀ y (hTT₀ hy)).2, ?_, ?_, ?_⟩
-  · filter_upwards [hesT₀, hev] with m hm hm'
-    exact ⟨fun y hy ↦ (hm y (hTT₀ hy)).1,
-      (hm'.2.2.2.mono (hTT₀.trans hm'.2.2.1)).congr fun y hy ↦ (hm y (hTT₀ hy)).2⟩
-  · refine ((hunif hlu).congr ?_).congr_right fun y hy ↦ (heT₀ y (hTT₀ hy)).2.symm
-    filter_upwards [hesT₀] with m hm y hy using (hm y (hTT₀ hy)).2.symm
-  · refine ((hunif hluD).congr ?_).congr_right (hfd fun y hy ↦ (heT₀ y hy).2.symm)
-    filter_upwards [hesT₀] with m hm using hfd fun y hy ↦ (hm y hy).2.symm
+  -- The statement along a nontrivial filter; along `⊥`, a constant family satisfies it.
+  have main {κ : Type u} (l' : Filter κ) [l'.NeBot] (bs' : κ → B) (hbs' : Tendsto bs' l' (𝓝 b₀)) :
+      ∃ V : Set ℂ, IsOpen V ∧ w₀ ∈ V ∧ V ⊆ s ∧
+        ∃ (e : OpenPartialHomeomorph ℂ ℂ) (es : κ → OpenPartialHomeomorph ℂ ℂ),
+          e.source = V ∧ ContDiffOn ℝ 1 e V ∧ (∀ z ∈ V, (fderiv ℝ e z).IsInvertible) ∧
+          (∀ z ∈ V, ∀ v, fderiv ℝ e z (J b₀ z v) = I * fderiv ℝ e z v) ∧
+          (∀ᶠ m in l', (es m).source = V ∧ ContDiffOn ℝ 1 (es m) V ∧
+            (∀ z ∈ V, (fderiv ℝ (es m) z).IsInvertible) ∧
+            ∀ z ∈ V, ∀ v, fderiv ℝ (es m) z (J (bs' m) z v) = I * fderiv ℝ (es m) z v) ∧
+          TendstoUniformlyOn (fun m ↦ ⇑(es m)) e l' V ∧
+          TendstoUniformlyOn (fun m ↦ fderiv ℝ (es m)) (fderiv ℝ e) l' V ∧
+          ∃ T : Set ℂ, IsOpen T ∧ e w₀ ∈ T ∧ T ⊆ e.target ∧ ContDiffOn ℝ 1 e.symm T ∧
+            (∀ᶠ m in l', T ⊆ (es m).target ∧ ContDiffOn ℝ 1 (es m).symm T) ∧
+            TendstoUniformlyOn (fun m ↦ ⇑(es m).symm) e.symm l' T ∧
+            TendstoUniformlyOn (fun m ↦ fderiv ℝ (es m).symm) (fderiv ℝ e.symm) l' T := by
+    obtain ⟨ρ, hρ, K, μ, hJρ, hμ₀, hμs, hK, hconv⟩ :=
+      exists_lipschitzOnWith_tendstoUniformlyOn_coefficient hJ hJ₀ hbs'
+    -- Shrink the disc into `s`; the charts then have their source inside `s`.
+    obtain ⟨δ, hδ, hδs⟩ := Metric.mem_nhds_iff.mp hs
+    have hρδ : ball w₀ (min ρ δ) ⊆ ball w₀ ρ := ball_subset_ball (min_le_left _ _)
+    obtain ⟨V, hVo, hw₀V, hVρ, e, es, heV, he1, heinv, heiso, hes, hconvV, hconvD⟩ :=
+      exists_isothermal_charts_tendstoUniformlyOn (Js := fun m ↦ J (bs' m))
+        (μs := fun m ↦ μ (bs' m)) one_pos le_rfl (lt_min hρ hδ) (fun z hz ↦ hJρ z (hρδ hz))
+        (fun z hz ↦ hμ₀ z (hρδ hz)) (hμs.mono fun _ h z hz ↦ h z (hρδ hz))
+        (hK.mono fun _ h ↦ (h.mono hρδ).holderOnWith) (hconv.mono hρδ)
+    exact ⟨V, hVo, hw₀V, hVρ.trans ((ball_subset_ball (min_le_right _ _)).trans hδs), e, es,
+      heV, he1, heinv, heiso, hes, hconvV, hconvD,
+      e.exists_tendstoUniformlyOn_symm hVo hw₀V heV.symm.subset he1
+        (hes.mono fun _ h ↦ ⟨h.1.symm.subset, h.2.1⟩) hconvV.tendstoLocallyUniformlyOn
+        hconvD.tendstoLocallyUniformlyOn (heinv w₀ hw₀V)⟩
+  rcases l.eq_or_neBot with rfl | _
+  · obtain ⟨V, hVo, hw₀V, hVs, e, -, heV, he1, heinv, heiso, -, -, -, T, hTo, hT, hTe, heT, -⟩ :=
+      main (⊤ : Filter PUnit) (fun _ ↦ b₀) tendsto_const_nhds
+    exact ⟨V, hVo, hw₀V, hVs, e, fun _ ↦ e, heV, he1, heinv, heiso, eventually_bot,
+      fun _ _ ↦ eventually_bot, fun _ _ ↦ eventually_bot, T, hTo, hT, hTe, heT, eventually_bot,
+      fun _ _ ↦ eventually_bot, fun _ _ ↦ eventually_bot⟩
+  · exact main l bs hbs
 
 /-- **Isothermal charts of a `C¹` family, with their inverses.** The conclusion of
 `exists_isothermal_charts_tendstoUniformlyOn_of_contDiffAt_of_tames` without the hypothesis that
 `J b₀ w₀` is tamed by the standard area form: let `J` be a family of fields of almost complex
 structures on the plane, parametrized by a real normed space `B`, which is `C¹` in `(b, z)` at
 `(b₀, w₀)` as a map into `ℂ →L[ℝ] ℂ`, let `s` be a neighbourhood of `w₀`, and let `bs m → b₀`
-along a nontrivial filter `l`. Then there are an open neighbourhood `V ⊆ s` of `w₀`, a chart `e`
+along a filter `l`. Then there are an open neighbourhood `V ⊆ s` of `w₀`, a chart `e`
 with source `V`, `C¹` on `V` with invertible derivatives and isothermal for `J b₀`
 (`de_z (J b₀ z v) = i · de_z v`), and charts `es m` which eventually have the same properties for
 `J (bs m)`, such that:
@@ -247,7 +229,7 @@ theorem exists_isothermal_charts_tendstoUniformlyOn_of_contDiffAt {B : Type*}
     {w₀ : ℂ}
     (hJ : ContDiffAt ℝ 1
       (fun p : B × ℂ ↦ LinearMap.toContinuousLinearMap (J p.1 p.2).toLinearMap) (b₀, w₀))
-    {s : Set ℂ} (hs : s ∈ 𝓝 w₀) {ι : Type*} {l : Filter ι} [l.NeBot] {bs : ι → B}
+    {s : Set ℂ} (hs : s ∈ 𝓝 w₀) {ι : Type*} {l : Filter ι} {bs : ι → B}
     (hbs : Tendsto bs l (𝓝 b₀)) :
     ∃ V : Set ℂ, IsOpen V ∧ w₀ ∈ V ∧ V ⊆ s ∧
       ∃ (e : OpenPartialHomeomorph ℂ ℂ) (es : ι → OpenPartialHomeomorph ℂ ℂ),
@@ -312,10 +294,6 @@ theorem exists_isothermal_charts_tendstoUniformlyOn_of_contDiffAt {B : Type*}
       fderiv ℝ (C f) z = (fderiv ℝ f (σ z)).comp (σ : ℂ →L[ℝ] ℂ) := by
     rw [hCcoe]
     exact σ.comp_right_fderiv
-  have hCsd (f : OpenPartialHomeomorph ℂ ℂ) (y : ℂ) :
-      fderiv ℝ (C f).symm y = (σ.symm : ℂ →L[ℝ] ℂ).comp (fderiv ℝ f.symm y) := by
-    rw [hCsymm]
-    exact σ.symm.comp_fderiv
   have hCsrcV {f : OpenPartialHomeomorph ℂ ℂ} (hf : f.source = V') : (C f).source = σ ⁻¹' V' := by
     rw [hCsrc, hf]
   have hC1 {f : OpenPartialHomeomorph ℂ ℂ} (hf : ContDiffOn ℝ 1 f V') :
@@ -346,31 +324,18 @@ theorem exists_isothermal_charts_tendstoUniformlyOn_of_contDiffAt {B : Type*}
   · filter_upwards [hes'] with m hm
     exact ⟨hCsrcV hm.1, hC1 hm.2.1, hCinv hm.2.2.1, hCiso hm.2.2.2⟩
   · exact hconvV.comp σ
-  · -- Precomposition with `σ` is uniformly continuous on operators.
-    have h := ((ContinuousLinearMap.compL ℝ ℂ ℂ ℂ).flip (σ : ℂ →L[ℝ] ℂ)).uniformContinuous
-      |>.comp_tendstoUniformlyOn (hconvD.comp σ)
-    convert h using 1
-    · funext m z
-      exact hCd (es' m) z
-    · funext z
-      exact hCd e' z
+  · simpa only [Function.comp_apply, hCcoe] using σ.tendstoUniformlyOn_fderiv_comp_right hconvD
   · filter_upwards [hes'T] with m hm
     exact ⟨(hCtgt (es' m)).symm ▸ hm.1, hCT hm.2⟩
   · rw [hCsymm]
     simp_rw [Function.comp_apply, hCsymm]
     exact (σ.symm : ℂ →L[ℝ] ℂ).uniformContinuous.comp_tendstoUniformlyOn hconvS
-  · have h := (ContinuousLinearMap.compL ℝ ℂ ℂ ℂ (σ.symm : ℂ →L[ℝ] ℂ)).uniformContinuous
-      |>.comp_tendstoUniformlyOn hconvSD
-    convert h using 1
-    · funext m y
-      exact hCsd (es' m) y
-    · funext y
-      exact hCsd e' y
+  · simpa only [Function.comp_apply, hCsymm] using σ.symm.tendstoUniformlyOn_fderiv_comp hconvSD
 
 /-- **Isothermal charts of a `C¹` family of linear complex structures, with their inverses.** Let
 `j : B → ℂ → ℂ →L[ℝ] ℂ` be a family of real-linear endomorphisms of the plane, parametrized by a
 real normed space `B`, which is `C¹` in `(b, z)` at `(b₀, w₀)` and squares to `-1` near
-`(b₀, w₀)`, let `s` be a neighbourhood of `w₀`, and let `bs m → b₀` along a nontrivial filter `l`.
+`(b₀, w₀)`, let `s` be a neighbourhood of `w₀`, and let `bs m → b₀` along a filter `l`.
 No orientation condition is asked of `j b₀ w₀`. Then there are an open neighbourhood `V ⊆ s` of
 `w₀`, a chart `e` with source `V`, `C¹` on `V` with invertible derivatives and isothermal for
 `j b₀` (`de_z (j b₀ z v) = i · de_z v`), and charts `es m` which eventually have the same
@@ -384,7 +349,7 @@ theorem exists_isothermal_charts_tendstoUniformlyOn_of_mul_self_eq_neg_one {B : 
     [NormedAddCommGroup B] [NormedSpace ℝ B] {j : B → ℂ → ℂ →L[ℝ] ℂ} {b₀ : B} {w₀ : ℂ}
     (hj : ContDiffAt ℝ 1 (fun p : B × ℂ ↦ j p.1 p.2) (b₀, w₀))
     (hj2 : ∀ᶠ p in 𝓝 (b₀, w₀), j p.1 p.2 * j p.1 p.2 = -1)
-    {s : Set ℂ} (hs : s ∈ 𝓝 w₀) {ι : Type*} {l : Filter ι} [l.NeBot] {bs : ι → B}
+    {s : Set ℂ} (hs : s ∈ 𝓝 w₀) {ι : Type*} {l : Filter ι} {bs : ι → B}
     (hbs : Tendsto bs l (𝓝 b₀)) :
     ∃ V : Set ℂ, IsOpen V ∧ w₀ ∈ V ∧ V ⊆ s ∧
       ∃ (e : OpenPartialHomeomorph ℂ ℂ) (es : ι → OpenPartialHomeomorph ℂ ℂ),
