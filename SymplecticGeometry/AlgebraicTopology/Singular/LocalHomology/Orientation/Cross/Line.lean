@@ -526,7 +526,7 @@ theorem eqToHom_localHomologyMap_prodMap_orientationLineCross {Y' : Type w}
     (eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
         ({((0 : F), y')} : Set (F × Y'))) q.symm)).hom
       ((localHomologyMap (ModuleCat.of k k) ((ContinuousMap.id F).prodMap g)
-          (Set.preimage_prodMap_singleton_subset (x := (0 : F)) (fun _ h ↦ h) hg) d).hom
+          (ContinuousMap.preimage_id_prodMap_singleton_subset _ 0 hg) d).hom
         ((eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
             ({((0 : F), y)} : Set (F × Y))) q)).hom
           (orientationLineCross k F y a (u ⊗ₜ β)))) =

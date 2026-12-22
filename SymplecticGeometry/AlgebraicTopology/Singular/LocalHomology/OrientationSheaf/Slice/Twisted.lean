@@ -1048,7 +1048,7 @@ maps at `y` of the isomorphisms `twistedSliceIso` of `e` and of `e₂`, read on 
 (`TopologicalSpace.Opens.sheafRestrictStalkMap`), are equal. -/
 theorem sheafRestrictStalkMap_twistedSliceIso_eq
     {e₂ : OpenPartialHomeomorph T (F × H')} (he₂ : IsNormalSliceChart I I' ν C e₂)
-    (y : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace)
+    (y : letI := h.chartedSpace; I'.interior C)
     (hy : y ∈ h.interiorSliceSource e) (hy₂ : y ∈ h.interiorSliceSource e₂) :
     letI := h.chartedSpace
     haveI := ChartedSpace.locallyCompactSpace E (I.interior T)

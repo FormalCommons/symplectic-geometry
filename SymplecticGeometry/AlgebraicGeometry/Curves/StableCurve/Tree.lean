@@ -11,11 +11,11 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 public import TauCeti.Combinatorics.Graph.Serre.Between
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Connected
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
@@ -78,6 +78,12 @@ distinct, so onto the median of the components of three marks
 The flag points depend only on the gluing data, so a new marking `m` of the same components and
 nodes, `TreeCurve.withMarking C m`, keeps them, and its projections are computed from the points
 of `m` and the flag points of `C`.
+
+The special points of a tree of spheres are indexed by `C.Flag × Bool ⊕ L`, the branches of its
+nodes and its labels, through `TauCeti.NodalGluing.Marking.specialPoint C.marking`. Each
+component carries as special points the positions of the indices that lie on it
+(`TreeCurve.specialPoints_eq_image`), and two indices on one component at the same position are
+equal (`TreeCurve.eq_of_specialPoint_snd_eq`).
 
 The cross ratio `TreeCurve.crossRatios C q` of a quadruple `q` of distinct labels is the extended
 cross ratio `OnePoint.crossRatioExtend` of the four projections onto a component on which at least
@@ -291,6 +297,23 @@ theorem eq_of_forall_mk_sigmaMk_eq {v w : C.V}
   exacts [(hvw (Sigma.mk.inj h).1).elim, h.1]
 
 end Components
+
+/-! ### The special points of a tree of spheres -/
+
+/-- Two indices of special points on the same component that name the same point are equal. -/
+theorem eq_of_specialPoint_snd_eq {p q : C.Flag × Bool ⊕ L}
+    (h₁ : (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1)
+    (h₂ : (C.marking.specialPoint p).2 = (C.marking.specialPoint q).2) : p = q :=
+  C.marking.specialPoint_injective (Sigma.ext h₁ (heq_of_eq h₂))
+
+/-- On each component, the special points are the positions of the indices lying on it. -/
+theorem specialPoints_eq_image (v : C.V) :
+    C.marking.specialPoints v =
+      (fun p ↦ (C.marking.specialPoint p).2) '' {p | (C.marking.specialPoint p).1 = v} := by
+  ext z
+  rw [Marking.specialPoints_eq_preimage_range]
+  refine ⟨fun ⟨p, hp⟩ ↦ ⟨p, congrArg Sigma.fst hp, by simp [hp]⟩, fun ⟨p, hp, hz⟩ ↦ ⟨p, ?_⟩⟩
+  exact Sigma.ext hp (heq_of_eq hz)
 
 /-! ### Marks with no auxiliary labels -/
 
