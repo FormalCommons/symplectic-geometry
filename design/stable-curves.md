@@ -283,12 +283,6 @@ All files are under `SymplecticGeometry/AlgebraicGeometry/Curves/StableCurve/`.
   not depend on that component.
 - `crossRatios_ofConfig` and `crossRatios_eq_of_iso`.
 
-### `Smoothing.lean`
-
-- `TreeCurve.toModuli`, from `TreeCurve.crossRatios_mem_moduliSet` of
-  `Smooth/Plumbing.lean` (decision 9): the cross ratios of a stable tree
-  are a limit of configurations.
-
 ### `Reconstruction.lean`
 
 - `TreeCurve.nonempty_iso_iff_crossRatios_eq`: the components, nodes and
@@ -364,7 +358,7 @@ curves*. Sizes are estimates.
 |---|---|---|---|---|
 | 1 | The space $\overline{\mathcal M}_{0,L}$, forgetful maps, the universal curve and its sections | `Moduli.lean` | — | 350 |
 | 2 | Stable trees of spheres, their isomorphisms and cross ratios | `Tree.lean` | 1 | 400 |
-| 3 | Smoothing: the cross ratios of a stable tree lie in the space | `Smoothing.lean` | 2 | 350 |
+| 3 | Smoothing: the cross ratios of a stable tree lie in the space | `Smooth/Plumbing.lean` | 2 | 350 |
 | 4 | Reconstruction of a stable tree from its cross ratios | `Reconstruction.lean` | 2 | 450 |
 | 5 | Every point of the space comes from a stable tree | `Compactness.lean` | 3, 4 | 450 |
 | 6 | Forgetting marks on trees and the contraction map | `Forget/Basic.lean` | 2, 3 | 300 |
@@ -597,7 +591,9 @@ except `GluingChart.lean`.
   `t : C.Flag → ℂ` (one per node, `C.Flag` being the type of nodes) of a
   stable tree `C` (`hC : C.IsStable`), and `TreeCurve.crossRatios_plumb`: its
   cross ratios as rational functions of `(s, t)` near `0`, equal to
-  `C.crossRatios` at `(0, 0)`.
+  `C.crossRatios` at `(0, 0)`. It also has `TreeCurve.toModuli`, from
+  `TreeCurve.crossRatios_mem_moduliSet`: the cross ratios of a stable tree
+  are a limit of configurations.
 - `Smooth/Chart.lean`: `TreeCurve.chartLabels C` (the triples and
   quadruples of labels of decision 9), `crossRatioChart C : Moduli L → (Fin
   (card L - 3) → ℂ)`, and `crossRatioChart_plumb`,
