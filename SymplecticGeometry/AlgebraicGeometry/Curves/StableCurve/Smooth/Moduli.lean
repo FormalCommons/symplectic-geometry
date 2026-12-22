@@ -1,0 +1,251 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Chart.Smooth
+public import Mathlib.Geometry.Manifold.ContMDiff.Defs
+public import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
+
+/-!
+# The smooth structure of the moduli space of stable genus-zero curves
+
+This file makes `Moduli L`, the space of stable genus-zero curves with marks labelled by a finite
+type `L`, a smooth real manifold of dimension `2 * Fintype.card L - 6`, modelled on the Euclidean
+space `EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))`, as in McDuff–Salamon
+[McDuffSalamon2012], Appendix D.
+
+Every point of `Moduli L` is the class of a stable tree of spheres `C`
+(`TreeCurve.exists_toModuli_eq`), and near that class the cross-ratio chart of `C` is a local
+homeomorphism onto an open set of `Fin (Fintype.card L - 3) → ℂ` whose inverse has every cross
+ratio analytic where it is finite (`TreeCurve.exists_openPartialHomeomorph_contDiffOn_crossRatio`).
+Composed with a fixed real linear equivalence `Moduli.coordEquiv L` of
+`Fin (Fintype.card L - 3) → ℂ` with the Euclidean model, built from Tau Ceti's real linear
+isometry `complexEuclideanRealLinearIsometryEquiv`, it is the chart `TreeCurve.moduliChart C hC`.
+Every coordinate of a chart is a cross ratio, finite on the source of the chart, so every
+coordinate of a transition map is a cross ratio of the inverse of a chart, finite on the
+overlap: the transition maps are smooth, even complex analytic.
+
+The charted space structure and the manifold structure are scoped instances, in the namespace
+`SymplecticGeometry.StableCurve.Moduli`: a global instance on every `Moduli L` would also chart
+`Moduli (Option L)`, the total space of the universal curve, which is only charted off its nodes.
+
+## Main definitions
+
+* `SymplecticGeometry.StableCurve.Moduli.coordEquiv`: the real linear equivalence of
+  `Fin (Fintype.card L - 3) → ℂ` with `EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))`.
+* `SymplecticGeometry.StableCurve.TreeCurve.moduliChart`: the chart of `Moduli L` at the class of
+  a stable tree.
+* `SymplecticGeometry.StableCurve.Moduli.chartedSpace`: the charted space structure of
+  `Moduli L`, whose atlas is the set of charts at the classes of stable trees.
+
+## Main results
+
+* `SymplecticGeometry.StableCurve.Moduli.isManifold`: `Moduli L` is a smooth real manifold.
+* `SymplecticGeometry.StableCurve.Moduli.contMDiffOn_affineChart_coe`: every cross ratio
+  `w ↦ w q`, read in `ℂ`, is smooth on the open set where it is finite.
+
+## References
+
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  Appendix D.
+-/
+
+public section
+
+namespace SymplecticGeometry
+
+namespace StableCurve
+
+open Set Filter Topology
+open scoped ContDiff Manifold
+
+variable {L : Type*} [Fintype L]
+
+namespace Moduli
+
+variable (L) in
+/-- The real linear equivalence of the coordinate space `Fin (Fintype.card L - 3) → ℂ` of the
+cross-ratio charts with the Euclidean model `EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))` of
+`Moduli L`: Tau Ceti's real linear isometry `complexEuclideanRealLinearIsometryEquiv` of
+`EuclideanSpace ℂ (Fin m)` with `EuclideanSpace ℝ (Fin (2 * m))`, for `m = Fintype.card L - 3`,
+followed by the relabelling of coordinates along `2 * (Fintype.card L - 3) =
+2 * Fintype.card L - 6`. -/
+noncomputable def coordEquiv :
+    (Fin (Fintype.card L - 3) → ℂ) ≃L[ℝ] EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)) :=
+  (PiLp.continuousLinearEquiv 2 ℝ fun _ : Fin (Fintype.card L - 3) ↦ ℂ).symm.trans
+    ((TauCeti.complexEuclideanRealLinearIsometryEquiv _).toContinuousLinearEquiv.trans
+      (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+        (finCongr (by omega : 2 * (Fintype.card L - 3) = 2 * Fintype.card L - 6))
+        ).toContinuousLinearEquiv)
+
+end Moduli
+
+namespace TreeCurve
+
+variable {C : TreeCurve L} (hC : C.IsStable)
+
+variable (C) in
+/-- **The chart of `Moduli L` at the class of a stable tree.** The cross-ratio chart of the stable
+tree `C`, restricted to an open neighbourhood of the class `C.toModuli hC` on which it is a
+local homeomorphism with an inverse analytic in every cross ratio
+(`exists_openPartialHomeomorph_contDiffOn_crossRatio`), followed by the real linear equivalence
+`Moduli.coordEquiv L` with the Euclidean model. -/
+noncomputable def moduliChart :
+    OpenPartialHomeomorph (Moduli L) (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) :=
+  (C.exists_openPartialHomeomorph_contDiffOn_crossRatio hC).choose.transHomeomorph
+    (Moduli.coordEquiv L).toHomeomorph
+
+private theorem moduliChart_spec :
+    let e := (C.exists_openPartialHomeomorph_contDiffOn_crossRatio hC).choose
+    C.toModuli hC ∈ e.source ∧ e.source ⊆ C.crossRatioChartSource hC ∧
+      ⇑e = C.crossRatioChart hC ∧ ⇑e.symm = C.crossRatioChartInv hC ∧
+      ∀ q : Fin 4 ↪ L, ContDiffOn ℂ ω
+        (fun y ↦ OnePoint.affineChart ((e.symm y : (Fin 4 ↪ L) → OnePoint ℂ) q))
+        (e.target ∩ {y | (e.symm y : (Fin 4 ↪ L) → OnePoint ℂ) q ≠ OnePoint.infty}) :=
+  (C.exists_openPartialHomeomorph_contDiffOn_crossRatio hC).choose_spec
+
+/-- The chart at the class of `C` is the cross-ratio chart of `C`, followed by
+`Moduli.coordEquiv L`. -/
+theorem moduliChart_apply (w : Moduli L) :
+    C.moduliChart hC w = Moduli.coordEquiv L (C.crossRatioChart hC w) := by
+  rw [moduliChart, OpenPartialHomeomorph.transHomeomorph_apply, (moduliChart_spec hC).2.2.1,
+    ContinuousLinearEquiv.coe_toHomeomorph, Function.comp_apply]
+
+/-- The inverse of the chart at the class of `C` is the inverse of the cross-ratio chart of `C`,
+the plumbing of `C`, after the inverse of `Moduli.coordEquiv L`. -/
+theorem moduliChart_symm_apply (x : EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) :
+    (C.moduliChart hC).symm x = C.crossRatioChartInv hC ((Moduli.coordEquiv L).symm x) := by
+  rw [moduliChart, OpenPartialHomeomorph.transHomeomorph_symm_apply,
+    (moduliChart_spec hC).2.2.2.1, ContinuousLinearEquiv.coe_symm_toHomeomorph,
+    Function.comp_apply]
+
+/-- The class of `C` lies in the source of its chart. -/
+theorem toModuli_mem_moduliChart_source : C.toModuli hC ∈ (C.moduliChart hC).source :=
+  (moduliChart_spec hC).1
+
+/-- The source of the chart at the class of `C` lies where every cross ratio that the
+cross-ratio chart of `C` reads is finite. -/
+theorem moduliChart_source_subset : (C.moduliChart hC).source ⊆ C.crossRatioChartSource hC :=
+  (moduliChart_spec hC).2.1
+
+/-- **The inverse of a chart is smooth in every cross ratio.** For every quadruple `q` of labels,
+the cross ratio at `q` of the inverse of the chart at the class of `C`, read in `ℂ`, is smooth on
+the set of points of the target of the chart where it is finite. -/
+theorem contDiffOn_affineChart_moduliChart_symm (q : Fin 4 ↪ L) :
+    ContDiffOn ℝ ∞
+      (fun x ↦ OnePoint.affineChart (((C.moduliChart hC).symm x : (Fin 4 ↪ L) → OnePoint ℂ) q))
+      ((C.moduliChart hC).target ∩
+        {x | ((C.moduliChart hC).symm x : (Fin 4 ↪ L) → OnePoint ℂ) q ≠ OnePoint.infty}) := by
+  have h := (((moduliChart_spec hC).2.2.2.2 q).restrict_scalars ℝ).of_le
+    (le_top : (∞ : WithTop ℕ∞) ≤ ω)
+  rw [(moduliChart_spec hC).2.2.2.1] at h
+  simp only [moduliChart_symm_apply]
+  refine h.comp (Moduli.coordEquiv L).symm.contDiff.contDiffOn ?_
+  rintro x ⟨hx, hq⟩
+  rw [moduliChart, OpenPartialHomeomorph.transHomeomorph_target,
+    ContinuousLinearEquiv.coe_symm_toHomeomorph] at hx
+  exact ⟨hx, hq⟩
+
+/-- **The transition maps are smooth.** The transition map from the chart at the class of a stable
+tree `C` to the chart at the class of a stable tree `C'` is smooth on its domain: each of its
+coordinates is a cross ratio of the inverse of the first chart, finite on the overlap. -/
+theorem contDiffOn_moduliChart_symm_trans {C' : TreeCurve L} (hC' : C'.IsStable) :
+    ContDiffOn ℝ ∞ (C'.moduliChart hC' ∘ (C.moduliChart hC).symm)
+      ((C.moduliChart hC).symm ≫ₕ C'.moduliChart hC').source := by
+  have h : ContDiffOn ℝ ∞ (fun x ↦ C'.crossRatioChart hC' ((C.moduliChart hC).symm x))
+      ((C.moduliChart hC).symm ≫ₕ C'.moduliChart hC').source := by
+    refine contDiffOn_pi.2 fun i ↦ ?_
+    simp only [crossRatioChart_apply]
+    refine (C.contDiffOn_affineChart_moduliChart_symm hC _).mono fun x hx ↦ ?_
+    rw [OpenPartialHomeomorph.trans_source, OpenPartialHomeomorph.symm_source] at hx
+    exact ⟨hx.1, (mem_crossRatioChartSource_iff hC').1 (moduliChart_source_subset hC' hx.2) _⟩
+  refine ((Moduli.coordEquiv L).contDiff.comp_contDiffOn h).congr fun x _ ↦ ?_
+  rw [Function.comp_apply, Function.comp_apply, moduliChart_apply]
+
+end TreeCurve
+
+namespace Moduli
+
+variable (L) in
+/-- **The charted space structure of `Moduli L`**, over the Euclidean space
+`EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))`: its atlas is the set of charts
+`TreeCurve.moduliChart C hC` at the classes of stable trees `C`, and the chart at a point `w` is
+the chart at a stable tree whose class is `w` (`TreeCurve.exists_toModuli_eq`).
+
+It is a scoped instance: `Moduli (Option L)` is not charted as a whole. -/
+noncomputable scoped instance chartedSpace :
+    ChartedSpace (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (Moduli L) where
+  atlas := {e | ∃ (C : TreeCurve L) (hC : C.IsStable), e = C.moduliChart hC}
+  chartAt w := (TreeCurve.exists_toModuli_eq w).choose.moduliChart
+    (TreeCurve.exists_toModuli_eq w).choose_spec.choose
+  mem_chart_source w := by
+    obtain ⟨hC, hw⟩ := (TreeCurve.exists_toModuli_eq w).choose_spec
+    have h := TreeCurve.toModuli_mem_moduliChart_source hC
+    rwa [hw] at h
+  chart_mem_atlas w := ⟨_, _, rfl⟩
+
+/-- The charts of the atlas of `Moduli L` are the charts at the classes of stable trees. -/
+theorem mem_atlas_iff {e : OpenPartialHomeomorph (Moduli L)
+    (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))} :
+    e ∈ atlas (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (Moduli L) ↔
+      ∃ (C : TreeCurve L) (hC : C.IsStable), e = C.moduliChart hC := by
+  exact Iff.rfl
+
+/-- The chart of `Moduli L` at a point `w` is the chart at the class of a stable tree whose class
+is `w`. -/
+theorem exists_chartAt_eq (w : Moduli L) :
+    ∃ (C : TreeCurve L) (hC : C.IsStable), C.toModuli hC = w ∧
+      chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) w = C.moduliChart hC :=
+  ⟨_, _, (TreeCurve.exists_toModuli_eq w).choose_spec.choose_spec, by exact rfl⟩
+
+variable (L) in
+/-- **`Moduli L` is a smooth manifold**, modelled on the Euclidean space
+`EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))`: the transition maps of its charts are smooth
+(`TreeCurve.contDiffOn_moduliChart_symm_trans`). It is a scoped instance, as `chartedSpace` is. -/
+scoped instance isManifold :
+    IsManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) ∞ (Moduli L) :=
+  isManifold_of_contDiffOn _ _ _ fun e e' he he' ↦ by
+    obtain ⟨C, hC, rfl⟩ := mem_atlas_iff.1 he
+    obtain ⟨C', hC', rfl⟩ := mem_atlas_iff.1 he'
+    simpa only [OpenPartialHomeomorph.coe_trans, modelWithCornersSelf_coe,
+      modelWithCornersSelf_coe_symm, Function.id_comp, Function.comp_id, range_id, preimage_id,
+      inter_univ]
+      using TreeCurve.contDiffOn_moduliChart_symm_trans hC hC'
+
+/-- **The cross ratios are smooth coordinates.** For every quadruple `q` of labels, the cross ratio
+`w ↦ w q` of `Moduli L`, read in `ℂ` by the affine chart, is smooth on the open set where it is
+finite. -/
+theorem contMDiffOn_affineChart_coe (q : Fin 4 ↪ L) :
+    ContMDiffOn 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) 𝓘(ℝ, ℂ) ∞
+      (fun w : Moduli L ↦ OnePoint.affineChart ((w : (Fin 4 ↪ L) → OnePoint ℂ) q))
+      {w | (w : (Fin 4 ↪ L) → OnePoint ℂ) q ≠ OnePoint.infty} := by
+  intro w hw
+  refine ContMDiffAt.contMDiffWithinAt ?_
+  obtain ⟨C, hC, -, hchart⟩ := exists_chartAt_eq w
+  set e := C.moduliChart hC
+  have hx : e w ∈ e.target ∩ {x | (e.symm x : (Fin 4 ↪ L) → OnePoint ℂ) q ≠ OnePoint.infty} := by
+    have hw' : w ∈ e.source := hchart ▸ mem_chart_source _ w
+    refine ⟨e.map_source hw', ?_⟩
+    rw [mem_ofPred_eq, e.left_inv hw']
+    exact hw
+  have hU := e.isOpen_inter_preimage_symm
+    (s := {w : Moduli L | (w : (Fin 4 ↪ L) → OnePoint ℂ) q ≠ OnePoint.infty})
+    (isOpen_ne_fun (continuous_coe_apply q) continuous_const)
+  rw [contMDiffAt_iff_source, contMDiffWithinAt_iff_contDiffWithinAt, extChartAt_coe_symm,
+    extChartAt_coe, hchart]
+  simp only [modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, Function.comp_id,
+    Function.id_comp, range_id]
+  exact ((C.contDiffOn_affineChart_moduliChart_symm hC q).contDiffAt
+    (hU.mem_nhds hx)).contDiffWithinAt
+
+end Moduli
+
+end StableCurve
+
+end SymplecticGeometry
+
+end
