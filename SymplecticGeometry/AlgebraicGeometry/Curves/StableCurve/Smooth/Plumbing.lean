@@ -648,20 +648,9 @@ that from `u` to `w`. -/
 theorem transitionMatrix_eq_mul_of_isBetween (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R)
     {u v w : C.V} (h : (serreGraph C.data).IsBetween v u w) :
     C.transitionMatrix x t v w = C.transitionMatrix x t v u * C.transitionMatrix x t u w := by
-  induction hn : (serreGraph C.data).dist v u using Nat.strong_induction_on generalizing v with
-  | _ n ih =>
-  by_cases hvu : v = u
-  · subst hvu
-    rw [transitionMatrix_self, one_mul]
-  -- The path from `v` to `u` starts with a branch `e`; the path from `v` to `w` starts with it too.
-  obtain ⟨e, he, rfl⟩ := SerreGraph.exists_crosses_of_isBetween
-    (SerreGraph.isBetween_left h.nonempty_path_left) hvu
-  have hdist : (serreGraph C.data).dist ((serreGraph C.data).tgt e) u < n := by
-    rw [← hn, he.dist_src_eq]
-    lia
-  rw [C.transitionMatrix_eq_mul_of_crosses x t he,
-    C.transitionMatrix_eq_mul_of_crosses x t (h.crosses_of_crosses_left he), mul_assoc,
-    ih _ hdist (h.trans_left_right he.isBetween_tgt) rfl]
+  refine (C.transitionMatrix_def x t _ _).trans ((congrArg _
+    (C.isTree.path_eq_comp_of_isBetween h)).trans ((Quiver.Path.weight_comp _ _ _).trans ?_))
+  rw [transitionMatrix_def, transitionMatrix_def]
 
 /-- A ring homomorphism carries the transition matrix to the transition matrix of the images of
 the positions and of the gluing parameters. -/

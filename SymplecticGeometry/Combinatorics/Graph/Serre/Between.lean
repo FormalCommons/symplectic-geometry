@@ -20,7 +20,8 @@ vertices between `a` and `b`, ordered by their distance from `a`, run along the 
 `b`. The darts of the reduced path lie on every path from `a` to `b`, so in an acyclic graph, when
 `a` and `b` are joined by a path, the darts crossed from `a` to `b` are those through which every
 path from `a` to `b` passes. In a tree, the tree path from `a` to `w` therefore begins with any dart
-out of `a` that is crossed from `a` to `w`.
+out of `a` that is crossed from `a` to `w`; and the tree path from `a` to `b` passes through each
+vertex between them, since the composite of the tree paths through it is as long as the distance.
 
 Reduced paths between vertices of a convex set lift to the subgraph induced on the set, which
 keeps their distances (Tau Ceti's `TauCeti.SerreGraph.IsConvex.dist_induce`), so betweenness and
@@ -74,6 +75,8 @@ dart `e` is.
   from `a` to `b` passes.
 * `TauCeti.SerreGraph.IsTree.path_eq_comp_of_crosses`: in a tree, the path in the tree from `a` to
   `w` starts with each dart out of `a` that is crossed from `a` to `w`.
+* `TauCeti.SerreGraph.IsTree.path_eq_comp_of_isBetween`: in a tree, the path in the tree from `a`
+  to `b` is the composite of the paths in the tree through any vertex between them.
 * `TauCeti.SerreGraph.IsAcyclic.isBetween_iff_not_crosses`: in an acyclic graph, `x` lies between
   `a` and `b` exactly when the dart out of `x` towards `a` is not crossed from `x` to `b`.
 * `TauCeti.SerreGraph.crosses_iff_crosses_rev_of_forall_src_eq`: if `e` and `f` are the only
@@ -205,6 +208,16 @@ theorem IsTree.path_eq_comp_of_crosses (h : Γ.IsTree) {w : Γ.V} (f : Quiver.Ho
     refine absurd ?_ (hf.not_crosses_right (b := b))
     rw [h.isAcyclic.crosses_iff_mem_darts (h.spanningTree.isReduced_path w b), hp]
     simp
+
+/-- **The tree path splits at a vertex between its ends.** In a tree, if `x` lies between `a` and
+`b`, the path in the tree from `a` to `b` is the path in the tree from `a` to `x` followed by the
+path in the tree from `x` to `b`. -/
+theorem IsTree.path_eq_comp_of_isBetween (h : Γ.IsTree) (hx : Γ.IsBetween a x b) :
+    h.spanningTree.path a b = (h.spanningTree.path a x).comp (h.spanningTree.path x b) := by
+  -- The composite has length the distance from `a` to `b`, so it is reduced.
+  refine (h.spanningTree.eq_path (Path.isReduced_of_length_le_dist ?_) fun e _ ↦ by simp).symm
+  rw [Quiver.Path.length_comp, ← h.isAcyclic.dist_eq_length (h.spanningTree.isReduced_path a x),
+    ← h.isAcyclic.dist_eq_length (h.spanningTree.isReduced_path x b), hx.dist_add_dist]
 
 /-- **The vertices beyond a vertex form a convex set.** In an acyclic graph, the vertices `x` such
 that `b` lies between `a` and `x` form a convex set: for `b ≠ a`, they are the vertices whose path
