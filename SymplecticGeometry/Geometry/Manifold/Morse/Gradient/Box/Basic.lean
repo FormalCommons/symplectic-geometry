@@ -66,17 +66,17 @@ The construction has two steps.
   (`NegGradientBoxChart.isCompl_stable_unstable`); and `NegGradientBoxChart.read`, the point
   of `M` that the chart reads as a pair `(x, y)` of `B.stable × B.unstable`, the image of `x + y`
   (`NegGradientBoxChart.addL`) under the inverse of the chart. Since the two subspaces are
-  complements, `B.addL` is a linear equivalence onto `E` (`NegGradientBoxChart.addLEquiv`).
+  complements, `B.addL` is a continuous linear equivalence `(B.stable × B.unstable) ≃L[ℝ] E`
+  (`NegGradientBoxChart.addLEquiv`, `NegGradientBoxChart.coe_addLEquiv`), so it is injective
+  and surjective (`NegGradientBoxChart.addL_injective`, `NegGradientBoxChart.addL_surjective`).
 * `SymplecticGeometry.NegGradientBoxChart.stableEquivRange` and
   `SymplecticGeometry.NegGradientBoxChart.unstableEquivKer`: the stable and unstable subspaces
   at `c` identified with the range and the kernel of `P` in the model space; through them,
   `B.addL` adds the images in the range and the kernel of `P`
   (`NegGradientBoxChart.addL_apply_eq_add`), so a point read in `B.stable × B.unstable` or in
   `range P × ker P` is the same point of `M` (`NegGradientBoxChart.read_eq_symm_add`).
-* `SymplecticGeometry.NegGradientBoxChart.addLEquiv`: `B.addL` as a continuous linear
-  equivalence `(B.stable × B.unstable) ≃L[ℝ] E` (`NegGradientBoxChart.coe_addLEquiv`), whose
-  inverse sends `v` to `P v` and `v - P v`, read in the stable and unstable subspaces
-  (`NegGradientBoxChart.addLEquiv_symm_apply`).
+* `SymplecticGeometry.NegGradientBoxChart.addLEquiv_symm_apply`: the inverse of
+  `B.addLEquiv` sends `v` to `P v` and `v - P v`, read in the stable and unstable subspaces.
 * `SymplecticGeometry.NegGradientBoxChart.rangeProdKerEquiv`: the model space `E` split as
   `range P × ker P`, a continuous linear equivalence built from
   `Submodule.prodEquivOfIsTopCompl`; its inverse sends the sum `B.addL x` to the images of `x.1`
@@ -410,11 +410,41 @@ theorem addL_eq_iff {x : B.stable × B.unstable} {v : E} :
       (x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2 = (tangentSpaceCastModel 𝓘(ℝ, E) c).symm v := by
   rw [addL_apply, ContinuousLinearEquiv.eq_symm_apply]
 
+/-- The map `B.addL` as a continuous linear equivalence `(B.stable × B.unstable) ≃L[ℝ] E`:
+since the stable and unstable subspaces of a box chart are complements, every vector of the model
+space is read as `x + y` for exactly one pair of a stable vector `x` and an unstable vector `y` at
+the critical point. -/
+noncomputable def addLEquiv : (B.stable × B.unstable) ≃L[ℝ] E :=
+  (B.stable.prodEquivOfIsCompl B.unstable B.isCompl_stable_unstable).toContinuousLinearEquiv.trans
+    (tangentSpaceCastModel 𝓘(ℝ, E) c)
+
+@[simp]
+theorem coe_addLEquiv : (B.addLEquiv : B.stable × B.unstable →L[ℝ] E) = B.addL := by
+  ext x <;> simp [addLEquiv, addL_apply]
+
+@[simp]
+theorem addLEquiv_apply (x : B.stable × B.unstable) : B.addLEquiv x = B.addL x := by
+  rw [← coe_addLEquiv, ContinuousLinearEquiv.coe_coe]
+
+/-- The inverse of `B.addLEquiv` recovers a pair of a stable and an unstable vector from its sum
+`B.addL x`. -/
+@[simp]
+theorem addLEquiv_symm_addL (x : B.stable × B.unstable) : B.addLEquiv.symm (B.addL x) = x := by
+  rw [← addLEquiv_apply, ContinuousLinearEquiv.symm_apply_apply]
+
+/-- Summing the two parts that the inverse of `B.addLEquiv` gives for `v` returns `v`. -/
+@[simp]
+theorem addL_addLEquiv_symm (v : E) : B.addL (B.addLEquiv.symm v) = v := by
+  rw [← addLEquiv_apply, ContinuousLinearEquiv.apply_symm_apply]
+
 /-- The map `B.addL` is injective, since `B.stable` and `B.unstable` are complements. -/
-theorem addL_injective :
-    Function.Injective B.addL := fun x y hxy ↦
-  Submodule.injective_coprod_subtype_of_disjoint B.isCompl_stable_unstable.disjoint
-    ((tangentSpaceCastModel 𝓘(ℝ, E) c).injective (by simpa [addL_apply] using hxy))
+theorem addL_injective : Function.Injective B.addL := by
+  simpa [← coe_addLEquiv] using B.addLEquiv.injective
+
+/-- The map `B.addL` is surjective: every vector of the model space is the sum of a stable and an
+unstable vector at the critical point. -/
+theorem addL_surjective : Function.Surjective B.addL := by
+  simpa [← coe_addLEquiv] using B.addLEquiv.surjective
 
 /-- The point of `M` that the box chart `B` reads as `y ∈ B.stable × B.unstable`: the image of
 `B.addL y` under the inverse of the chart `B.q`. -/
@@ -575,38 +605,6 @@ theorem P_addL (x : B.stable × B.unstable) : B.P (B.addL x) = B.stableEquivRang
       (B.stableEquivRange x.1).property
   have h2 : B.P (B.unstableEquivKer x.2 : E) = 0 := (B.unstableEquivKer x.2).property
   rw [addL_apply_eq_add, map_add, h1, h2, add_zero]
-
-/-- The map `B.addL` as a continuous linear equivalence `(B.stable × B.unstable) ≃L[ℝ] E`:
-since the stable and unstable subspaces of a box chart are complements, every vector of the model
-space is read as `x + y` for exactly one pair of a stable vector `x` and an unstable vector `y` at
-the critical point. -/
-noncomputable def addLEquiv : (B.stable × B.unstable) ≃L[ℝ] E :=
-  (B.stable.prodEquivOfIsCompl B.unstable B.isCompl_stable_unstable).toContinuousLinearEquiv.trans
-    (tangentSpaceCastModel 𝓘(ℝ, E) c)
-
-@[simp]
-theorem coe_addLEquiv : (B.addLEquiv : B.stable × B.unstable →L[ℝ] E) = B.addL := by
-  ext x <;> simp [addLEquiv, addL_apply]
-
-@[simp]
-theorem addLEquiv_apply (x : B.stable × B.unstable) : B.addLEquiv x = B.addL x := by
-  rw [← coe_addLEquiv, ContinuousLinearEquiv.coe_coe]
-
-/-- The inverse of `B.addLEquiv` recovers a pair of a stable and an unstable vector from its sum
-`B.addL x`. -/
-@[simp]
-theorem addLEquiv_symm_addL (x : B.stable × B.unstable) : B.addLEquiv.symm (B.addL x) = x := by
-  rw [← addLEquiv_apply, ContinuousLinearEquiv.symm_apply_apply]
-
-/-- Summing the two parts that the inverse of `B.addLEquiv` gives for `v` returns `v`. -/
-@[simp]
-theorem addL_addLEquiv_symm (v : E) : B.addL (B.addLEquiv.symm v) = v := by
-  rw [← addLEquiv_apply, ContinuousLinearEquiv.apply_symm_apply]
-
-/-- The map `B.addL` is surjective: every vector of the model space is the sum of a stable and an
-unstable vector at the critical point. -/
-theorem addL_surjective : Function.Surjective B.addL := by
-  simpa [← coe_addLEquiv] using B.addLEquiv.surjective
 
 /-- The inverse of `B.addLEquiv` splits a vector `v` of the model space into its projection
 `P v` onto the range of `P`, read in the stable subspace, and `v - P v` in the kernel of `P`, read
