@@ -15,7 +15,7 @@ import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 The trees of `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree` sit at
 the bubbling points `z ∈ Z` of the shifted cylinder maps `u_k (s, t) = x_k.cylinderMap i_k
 (c_k + s, t)` of a sequence of Floer trajectories. This file shows that, for a neck threshold `δ`
-below a constant `δ₀ > 0` that depends only on the family of Floer data, these trees can be chosen
+below a constant `δ₀ > 0` chosen before the gap and the threshold, these trees can be chosen
 with all their levels attached (`TauCeti.SmoothTwoForm.IsAttachedBubbleTree`): at every level and
 every bubbling point `z'` of it, the sphere of each child level at `z'` that keeps the mass there up
 to the gap `η` has, at infinity, the value of the parent at `z'`. Along the same subsequence, the
@@ -95,7 +95,7 @@ for every gap `η` and threshold `δ` with `0 < η ≤ η₁` and `η < δ ≤ �
   collars for small `r`, on the annulus `2 ε'ₖ ≤ |w - s'ₖ| ≤ 2 ρ` below `δ` for small `ρ` when
   `m z ≤ a + η`, and on the inner collars for large `R`.
 
-The threshold `δ₀` depends only on `σ`, `e` and the structures `σ.J (ℓ (z.1))`, and the theorem
+The threshold `δ₀` is chosen before `δ` and `η`, and the theorem
 holds for every `δ ≤ δ₀`, so a caller may take `δ` below a threshold of its own. The attachment
 takes the soft-rescaling hypotheses of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel` from the neck
