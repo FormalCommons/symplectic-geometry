@@ -37,7 +37,8 @@ than those containing `σ`. The cofacets of `τ` in `L` are thus sorted by the `
 whose convex hull contains theirs, and the counts inside one `k`-simplex of `K` are those of
 `IsSubdivision.encard_setOf_convexHull_subset_eq_one` and
 `IsSubdivision.encard_setOf_convexHull_subset_eq_two`. In the first case, the `k`-simplices of
-`K` that receive a cofacet of `τ` are those containing `ρ`, and each receives one. In the second
+`K` that receive a cofacet of `τ` are those containing `ρ`, and each receives one: this matches
+the cofacets of `τ` with those of `ρ`. In the second
 case, a point of the open simplex of `τ` lies in the open simplex of the one `k`-simplex of `K`
 that receives the cofacets, and it receives two.
 
@@ -54,6 +55,11 @@ vertices whose convex hull lies in that of `ρ`, and that face has one cofacet b
 
 ## Main results
 
+* `Geometry.SimplicialComplex.IsSubdivision.existsUnique_mem_cofacets_convexHull_subset` and
+  `Geometry.SimplicialComplex.IsSubdivision.exists_mem_cofacets_convexHull_subset`: when the
+  convex hull of `τ` lies in that of a `(k - 1)`-simplex `ρ` of `K`, each `k`-simplex of `K`
+  containing `ρ` has exactly one cofacet of `τ` in its convex hull, and each cofacet of `τ` lies in
+  the convex hull of such a `k`-simplex.
 * `Geometry.SimplicialComplex.IsSubdivision.ncard_cofacets_eq_of_convexHull_subset`: the count
   when the convex hull of `τ` lies in that of a `(k - 1)`-simplex `ρ` of `K`.
 * `Geometry.SimplicialComplex.IsSubdivision.ncard_cofacets_eq_two`: the count otherwise.
