@@ -1122,24 +1122,34 @@ lemma sheafRestrictPushforwardIso_def (G : (TopCat.of s).Sheaf A) :
   (rfl)
 
 /-- On an open `V` of `s`, the isomorphism `IsOpen.sheafRestrictPushforwardIso` is the
-restriction map of `G` along the equality of `V` with the preimage of its image. -/
+restriction map of `G` along the equality of `V` with the preimage of its image, after the
+`eqToHom`s of `Opens.sheafRestrict_obj_obj_obj'` and `TopCat.Sheaf.pushforward_obj_obj_obj`, as in
+`Opens.sheafRestrictPushforwardIso_hom_hom_app`. -/
 @[simp]
 lemma sheafRestrictPushforwardIso_hom_hom_app (G : (TopCat.of s).Sheaf A)
     (V : Opens (TopCat.of s)) :
     (hs.sheafRestrictPushforwardIso G).hom.hom.app (op V) =
-      G.obj.map (eqToHom (Opens.map_functor_eq' (TopCat.ofHom (ContinuousMap.subtypeVal s))
-        hs.isOpenEmbedding_subtypeVal V).symm).op :=
-  (Opens.isOpenEmbedding_ofHom_val ⟨s, hs⟩).pushforwardCompSheafPushforwardIso_hom_app_hom_app G V
+      eqToHom (Opens.sheafRestrict_obj_obj_obj' ⟨s, hs⟩ _ V) ≫
+        eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj (TopCat.ofHom (ContinuousMap.subtypeVal s))
+          G ((Opens.isOpenEmbedding_ofHom_val ⟨s, hs⟩).isOpenMap.functor.obj V)) ≫
+        G.obj.map (eqToHom (Opens.map_functor_eq' (TopCat.ofHom (ContinuousMap.subtypeVal s))
+          hs.isOpenEmbedding_subtypeVal V).symm).op :=
+  Opens.sheafRestrictPushforwardIso_hom_hom_app ⟨s, hs⟩ G V
 
 /-- On an open `V` of `s`, the inverse of `IsOpen.sheafRestrictPushforwardIso` is the restriction
-map of `G` along the equality of the preimage of the image of `V` with `V`. -/
+map of `G` along the equality of the preimage of the image of `V` with `V`, followed by the
+`eqToHom`s of `TopCat.Sheaf.pushforward_obj_obj_obj` and `Opens.sheafRestrict_obj_obj_obj'`, as in
+`Opens.sheafRestrictPushforwardIso_inv_hom_app`. -/
 @[simp]
 lemma sheafRestrictPushforwardIso_inv_hom_app (G : (TopCat.of s).Sheaf A)
     (V : Opens (TopCat.of s)) :
     (hs.sheafRestrictPushforwardIso G).inv.hom.app (op V) =
       G.obj.map (eqToHom (Opens.map_functor_eq' (TopCat.ofHom (ContinuousMap.subtypeVal s))
-        hs.isOpenEmbedding_subtypeVal V)).op :=
-  (Opens.isOpenEmbedding_ofHom_val ⟨s, hs⟩).pushforwardCompSheafPushforwardIso_inv_app_hom_app G V
+          hs.isOpenEmbedding_subtypeVal V)).op ≫
+        eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj (TopCat.ofHom (ContinuousMap.subtypeVal s))
+          G ((Opens.isOpenEmbedding_ofHom_val ⟨s, hs⟩).isOpenMap.functor.obj V)).symm ≫
+        eqToHom (Opens.sheafRestrict_obj_obj_obj' ⟨s, hs⟩ _ V).symm :=
+  Opens.sheafRestrictPushforwardIso_inv_hom_app ⟨s, hs⟩ G V
 
 variable (A) in
 /-- For an open subset `s` of `X`, restriction of sheaves to `s` is left adjoint to the
