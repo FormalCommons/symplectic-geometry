@@ -42,8 +42,6 @@ different levels; `IsBubbleTreeWith.and_of_imp` is the form of the conjunction t
 
 public section
 
-open Filter
-
 namespace TauCeti.SmoothTwoForm
 
 variable {E H M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]

@@ -108,8 +108,9 @@ for annuli of `ℂ` about `s'ₖ`, read through `Complex.equivRealProdCLM`:
 * for every `η' > 0` and large `R`, the annuli `R ε'ₖ / 2 ≤ |w - s'ₖ| ≤ 3 R ε'ₖ / 2` eventually
   carry energy less than `η'`.
 
-These are the bounds of `TauCeti.SmoothTwoForm.IsBubbleTreeNeck` for the pair formed by the
-identity rescaling, as the outer level, and the given level. -/
+These are the bounds of `TauCeti.SmoothTwoForm.IsSmallNeck`, the condition of `IsBubbleTreeNeck`
+at each pair, for the pair formed by the identity rescaling, as the outer level, and the given
+level. -/
 theorem eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap
     (he : Continuous e) (he_inj : Injective e)
     {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : (k : ℕ) → Trajectory σ p (q k)}

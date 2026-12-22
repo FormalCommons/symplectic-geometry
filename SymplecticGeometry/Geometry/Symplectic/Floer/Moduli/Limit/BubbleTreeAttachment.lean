@@ -263,9 +263,10 @@ parameters `pₙ`, eventually in `C`, on an open set `Ω ⊆ D`. Let a bubble tr
 every child level is attached to its parent, as `IsAttachedBubbleTree` says.
 
 The theorem takes the soft-rescaling hypotheses of Tau Ceti's
-`IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel` from the bounds of `IsBubbleTreeNeck`, for
-the child scale `8 κₙ ε''ₙ`: its `annulus` bound for the annulus, for every child level whose unit
-disc keeps the mass up to `η`, and its `inner` and `outer` bounds for the collars. -/
+`IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel` from the bounds of
+`IsSmallNeck` that `IsBubbleTreeNeck` gives at each pair, for the child scale `8 κₙ ε''ₙ`: the
+`annulus` bound for the annulus, for every child level whose unit disc keeps the mass up to `η`,
+and the `inner` and `outer` bounds for the collars. -/
 theorem IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
     (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
