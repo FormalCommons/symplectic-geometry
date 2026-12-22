@@ -606,10 +606,10 @@ def rawCapConleyZehnderIndex
     (x : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
     (D : RawCap (orbitLoop x)) : ℝ :=
   RawCap.conleyZehnderIndex hω.isNondegenerate (exists_isSmoothBasedCap_orbitLoop hX x)
-    (continuous_orbitLinearizedFlow (hX.of_le (by simp)) x)
+    (continuous_orbitLinearizedFlow (hX.of_le ENat.LEInfty.out) x)
     (SmoothTwoForm.eval₂_orbitLinearizedFlow hω.isClosed
       (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
-      (fun t ↦ (hH t).neg) (hX.of_le (by simp)) x) D
+      (fun t ↦ (hH t).neg) (hX.of_le ENat.LEInfty.out) x) D
 
 /-- The Conley–Zehnder index of a raw cap is Tau Ceti's index of the raw cap
 (`TauCeti.Floer.RawCap.conleyZehnderIndex`) for the linearized flow along the orbit. -/
@@ -618,10 +618,10 @@ theorem rawCapConleyZehnderIndex_def
     (D : RawCap (orbitLoop x)) :
     rawCapConleyZehnderIndex hX hω hH x D =
       RawCap.conleyZehnderIndex hω.isNondegenerate (exists_isSmoothBasedCap_orbitLoop hX x)
-        (continuous_orbitLinearizedFlow (hX.of_le (by simp)) x)
+        (continuous_orbitLinearizedFlow (hX.of_le ENat.LEInfty.out) x)
         (SmoothTwoForm.eval₂_orbitLinearizedFlow hω.isClosed
           (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (-H t))
-          (fun t ↦ (hH t).neg) (hX.of_le (by simp)) x) D :=
+          (fun t ↦ (hH t).neg) (hX.of_le ENat.LEInfty.out) x) D :=
   (rfl)
 
 /-- Gluing a sphere `a` to a raw cap lowers its Conley–Zehnder index by twice the first Chern
