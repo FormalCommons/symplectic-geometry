@@ -486,7 +486,6 @@ theorem crosses_quad_or_crosses_quad (f : C.Flag) (w : C.V) :
   · exact .inl ⟨(hac.crosses_or_crosses (l.crosses_fst_quad_two f) (hpath _ w)).resolve_left hw,
       (hac.crosses_or_crosses (l.crosses_fst_quad_three f) (hpath _ w)).resolve_left hw⟩
 
-
 /-! ### The quadruples of labels of the coordinates -/
 
 variable [Fintype L] (hC : C.IsStable)
