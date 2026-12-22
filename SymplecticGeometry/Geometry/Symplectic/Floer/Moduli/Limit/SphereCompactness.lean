@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
 import TauCeti.Analysis.Complex.EquivRealProd
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.MeasureTheory.Integral.EnergyConcentration
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 
@@ -284,10 +285,14 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
   have hint' (k : ℕ) :=
     SmoothTwoForm.integrable_floerEnergyDensity_zero_of_forall_invChart_symm_eq (ω := ω) (hw k)
       (hwu' k)
-  have hnn (k : ℕ) (y : ℝ × ℝ) := SmoothTwoForm.floerEnergyDensity_nonneg σ.isNondegenerate
-    (σ.tames_symplecticFormAt_J (φ (p k)) _) (hfl k y)
-  have hnn' (k : ℕ) (y : ℝ × ℝ) := SmoothTwoForm.floerEnergyDensity_nonneg σ.isNondegenerate
-    (σ.tames_symplecticFormAt_J (φ (p k)) _) (hfl' k y)
+  have hnn (k : ℕ) (y : ℝ × ℝ) :
+      0 ≤ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k) y :=
+    (σ.tames (b k)).floerEnergyDensity_nonneg_of_exists_forall_eq_smul (hhol k)
+      ⟨1, fun z ↦ (one_smul _ _).symm⟩ y
+  have hnn' (k : ℕ) (y : ℝ × ℝ) :
+      0 ≤ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u' k) y :=
+    (σ.tames (b k)).floerEnergyDensity_nonneg_of_exists_forall_eq_smul (hhol k)
+      ⟨_, invChart_symm_eq_smul⟩ y
   have hA (k : ℕ) : ∫ y in D 2, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k) y ≤ E₀ :=
     ((σ.tames (b k)).setIntegral_floerEnergyDensity_zero_le_energy_of_forall_eq (hw k) (hhol k)
       (hwu k) _).trans (hE k)

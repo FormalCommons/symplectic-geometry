@@ -8,7 +8,9 @@ module
 public import Mathlib.Topology.Sets.VietorisTopology
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Marked
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.CategoryTheory.InducedCategory
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.SegmentSymmetry
 
 /-!
 # Marked thickened Floer trajectories and the Gromov topology
@@ -82,6 +84,15 @@ class.
 * `SymplecticGeometry.Floer.MarkedThickenedTrajectory.Iso.instSubsingleton`: there is at most one
   isomorphism between two marked thickened trajectories
   (`StableCurve.TreeCurve.Iso.subsingleton_of_isStable`).
+* `SymplecticGeometry.Floer.MarkedThickenedTrajectory.start_le_and_lt_stop_iff`: the cylinders
+  of the segment of a datum are those to which one of its extra marks is attached. Since the
+  marked segment is stable (`ThickenedTrajectory.isStable_markedSegment`), each of its cylinders
+  carries a special point other than `0` and `∞`, the projection of a mark
+  (`StableCurve.TreeCurve.exists_pointToward_eq`); the two marks of the segment project to
+  `0` and `∞` (`TrajectoryDomain.pointToward_cylinders_zero`,
+  `TrajectoryDomain.pointToward_cylinders_one`), and the components attached to other cylinders
+  to `0` or `∞` (`TrajectoryDomain.flagPointToward_cylinders_of_attachedIndex_lt`,
+  `TrajectoryDomain.flagPointToward_cylinders_of_lt_attachedIndex`).
 * `SymplecticGeometry.Floer.MarkedThickenedTrajectory.Iso.graph_eq` and
   `SymplecticGeometry.Floer.MarkedThickenedTrajectory.Iso.pos_eq`: isomorphic marked thickened
   trajectories have the same graph and the same labels `pos`.
@@ -104,6 +115,7 @@ class.
 public noncomputable section
 
 open AlgebraicTopology CategoryTheory HomotopyGroup TauCeti TauCeti.NodalGluing Set
+open scoped OnePoint
 
 namespace SymplecticGeometry.Floer
 
@@ -195,6 +207,59 @@ theorem ext {x y : MarkedThickenedTrajectory σ p q h 𝔰 A r'}
   obtain rfl : f = g := funext fun ⟨α, k⟩ ↦
     Sum.inr_injective (P.point_injective ((hf α k).trans (hg α k).symm))
   rfl
+
+/-! ### The cylinders of the segment of a datum -/
+
+/-- **The extra marks of a datum see every cylinder of its segment.** The cylinder `i` lies in the
+segment of the datum `α`, `start α ≤ i < stop α`, exactly when some extra mark
+`inr (pos ⟨α, k⟩)` of the domain lies on a component attached to the cylinder `i`. -/
+theorem start_le_and_lt_stop_iff (α : A) (i : Fin (x.domain.length + 1)) :
+    ((x.start α : ℕ) ≤ i ∧ (i : ℕ) < x.stop α) ↔
+      ∃ k, x.domain.attachedIndex (x.marks.point (.inr (x.pos ⟨α, k⟩))).1 = i := by
+  refine ⟨fun hi ↦ ?_, fun ⟨k, hk⟩ ↦ ?_⟩
+  swap
+  · have hs := TrajectoryDomain.fst_segmentIncl_mem_segmentSet (x.start_lt_stop α)
+      ((x.marking α).point (.inr k))
+    rwa [← x.marks_point_inr_pos, TrajectoryDomain.mem_segmentSet_iff, hk] at hs
+  have hw := TrajectoryDomain.cylinders_mem_segmentSet_iff.2 hi
+  set w : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V := ⟨_, hw⟩
+  -- The cylinder `i` carries a special point other than `0` and `∞`.
+  obtain ⟨z, hz, hz0, hzi⟩ : ∃ z ∈ (x.marking α).specialPoints w,
+      z ≠ ((0 : ℂ) : OnePoint ℂ) ∧ z ≠ ∞ := by
+    by_contra! H
+    have h2 := (x.two_lt_encard_specialPoints_marking α w).trans_le
+      ((encard_le_encard (fun z hz ↦ ?_)).trans_eq (encard_pair (OnePoint.coe_ne_infty 0)))
+    · exact absurd h2 (lt_irrefl _)
+    · by_cases h0 : z = ((0 : ℂ) : OnePoint ℂ)
+      · exact .inl h0
+      · exact .inr (H z hz h0)
+  obtain ⟨l, hl⟩ := StableCurve.TreeCurve.exists_pointToward_eq (x.isStable_markedSegment α) hz
+  rcases l with m | k
+  · -- The marks `inl` lie on the end cylinders, at `0` and `∞`.
+    exfalso
+    have hw : (x.domain.segment _ _ (x.start_lt_stop α)).cylinders
+        ⟨i - x.start α, by rw [TrajectoryDomain.length_segment]; lia⟩ = w :=
+      Subtype.ext (TrajectoryDomain.cylinders_segment_sub (x.start_lt_stop α) hi)
+    rw [← hw, StableCurve.TreeCurve.pointToward_withMarking_of_point_eq _
+      (x.marking_point_inl α m)] at hl
+    fin_cases m
+    · exact hz0 (hl.symm.trans (TrajectoryDomain.pointToward_cylinders_zero _ _))
+    · exact hzi (hl.symm.trans (TrajectoryDomain.pointToward_cylinders_one _ _))
+  · -- An extra mark that projects onto the cylinder `i` away from `0` and `∞` is attached to it.
+    rw [StableCurve.TreeCurve.pointToward_def] at hl
+    refine ⟨k, ?_⟩
+    rw [x.marks_point_inr_pos]
+    generalize (x.marking α).point (.inr k) = q at hl ⊢
+    obtain ⟨⟨u, hu⟩, z'⟩ := q
+    rw [TrajectoryDomain.segmentIncl_mk]
+    by_contra hne
+    split_ifs at hl with huw
+    · exact hne ((congrArg x.domain.attachedIndex (congrArg Subtype.val huw)).trans
+        (x.domain.attachedIndex_cylinders i))
+    rw [ThickenedTrajectory.flagPointToward_markedSegment] at hl
+    rcases lt_or_gt_of_ne hne with h' | h'
+    · exact hz0 (hl.symm.trans (x.domain.flagPointToward_cylinders_of_attachedIndex_lt h'))
+    · exact hzi (hl.symm.trans (x.domain.flagPointToward_cylinders_of_lt_attachedIndex h'))
 
 /-- There are no marked thickened trajectories without extra marks
 (`MarkedPreTrajectory.one_le`). -/

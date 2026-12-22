@@ -133,11 +133,6 @@ private theorem exists_pos_forall_le_forall_strictMono_exists_isBubbleTree_of_re
           (fun k y ↦ w (ψ (χ k)) (c (equivRealProdCLM.symm y))) (fun _ ↦ 0) (fun _ ↦ 1) z
           (m z) := by
   classical
-  -- In the chart `c`, the reading of `w_k` is the affine reading of `w_k ∘ (g • ·)`.
-  obtain ⟨g, hg⟩ := hc
-  have hwu (k : ℕ) (z : ℂ) : w k (g • (z : OnePoint ℂ)) =
-      (fun y ↦ w k (c (equivRealProdCLM.symm y))) (equivRealProdCLM z) := by
-    simp only [ContinuousLinearEquiv.symm_apply_apply, hg]
   obtain ⟨c₀, B, hF⟩ := σ.exists_isUniformFloerData_J_comp hU hφ he
   have hZV : ↑(Z.filter (· ∈ V)) ⊆ V := fun z hz ↦ (Finset.mem_filter.1 hz).2
   have hVZ : V \ ↑(Z.filter (· ∈ V)) = V \ ↑Z := by
@@ -152,11 +147,12 @@ private theorem exists_pos_forall_le_forall_strictMono_exists_isBubbleTree_of_re
       (u := fun k y ↦ w k (c (equivRealProdCLM.symm y))) (Z := Z.filter (· ∈ V)) (m := m)
       (fun x ↦ he.mdifferentiableAt one_ne_zero) he_inj (hU.mem_nhds hp₀) hV
       (fun D _ _ ↦ ⟨c₀, B, hF.mono subset_rfl (subset_univ D)⟩) hp
-      (fun k ↦ (contMDiff_of_onePoint_of_forall_smul_eq (hw k) g (hwu k)).contMDiffOn)
-      (fun k y _ ↦ SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_smul_eq ω
-        (hhol k) g (hwu k) y)
-      (fun k ↦ (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_forall_smul_eq (hw k) g
-        (hwu k)).integrableOn) hZV
+      (fun k ↦ (contMDiff_of_onePoint_of_exists_forall_eq_smul (hw k) hc).contMDiffOn)
+      (fun k y _ ↦
+        SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul ω (hhol k)
+          hc y)
+      (fun k ↦ (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul (hw k)
+        hc).integrableOn) hZV
       (fun _ _ ↦ ⟨σ.J (φ p₀),
         SmoothAlmostComplexStructure.almostComplexStructureAt_apply _⟩) (hVZ ▸ hvint)
       (fun z hz ↦ hm z (Finset.mem_filter.1 hz).1 (Finset.mem_filter.1 hz).2)
@@ -189,11 +185,6 @@ private theorem isBubbleTreeNeck_of_isBubbleTree (σ : JHSimplex ω n)
       (fun k y ↦ w k (c (equivRealProdCLM.symm y))) (fun _ ↦ 0) (fun _ ↦ 1) z m) :
     SmoothTwoForm.IsBubbleTreeNeck ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e η δ
       (fun k y ↦ w k (c (equivRealProdCLM.symm y))) (fun _ ↦ 0) (fun _ ↦ 1) z m := by
-  -- In the chart `c`, the reading of `w_k` is the affine reading of `w_k ∘ (g • ·)`.
-  obtain ⟨g, hg⟩ := hc
-  have hwu (k : ℕ) (z : ℂ) : w k (g • (z : OnePoint ℂ)) =
-      (fun y ↦ w k (c (equivRealProdCLM.symm y))) (equivRealProdCLM z) := by
-    simp only [ContinuousLinearEquiv.symm_apply_apply, hg]
   exact h.isBubbleTreeNeck_of_parametric (Ks := fun (_ : ℝ) _ _ ↦ 0) (Kt := fun (_ : ℝ) _ _ ↦ 0)
     (J := fun k _ x ↦ (σ.J (b k)).almostComplexStructureAt x) (p := fun _ ↦ 0) (p₀ := 0)
     hηδ (IsConvergentRoot.zero_one z) tendsto_const_nhds σ.isNondegenerate
@@ -201,13 +192,13 @@ private theorem isBubbleTreeNeck_of_isBubbleTree (σ : JHSimplex ω n)
     (fun x ↦ (ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero x (n := 0)).continuousOn)
     (fun x ↦ (ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero x (n := 0)).continuousOn)
     univ_mem (.of_forall fun k _ _ x ↦ σ.tames_symplecticFormAt_J (b k) x)
-    (.of_forall fun k ↦ ((contMDiff_of_onePoint_of_forall_smul_eq (hw k) g (hwu k)).mdifferentiable
+    (.of_forall fun k ↦ ((contMDiff_of_onePoint_of_exists_forall_eq_smul (hw k) hc).mdifferentiable
       (by simp)).mdifferentiableOn)
     (.of_forall fun k y _ ↦
-      SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_smul_eq ω (hhol k) g
-        (hwu k) y)
-    (.of_forall fun k ↦ (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_forall_smul_eq (hw k)
-      g (hwu k)).integrableOn)
+      SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul ω (hhol k) hc
+        y)
+    (.of_forall fun k ↦ (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul
+      (hw k) hc).integrableOn)
 
 /-- **Bubble trees at the bubbling points of a sequence of spheres over the simplex.** Let `σ` be
 a family of Floer data over the `n`-simplex on a compact boundaryless manifold `M`, and
