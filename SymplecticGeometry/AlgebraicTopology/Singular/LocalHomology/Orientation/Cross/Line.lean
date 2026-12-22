@@ -462,7 +462,7 @@ on the second factor. -/
 theorem localHomologyMap_comp_orientationLineCross {Y' : Type w} [TopologicalSpace Y']
     (g : C(Y, Y')) {y : Y} {y' : Y'} (hg : g ⁻¹' {y'} ⊆ {y}) (a : ℕ) :
     (localHomologyMap (ModuleCat.of k k) ((ContinuousMap.id F).prodMap g)
-        (Set.preimage_prodMap_singleton_subset (x := (0 : F)) (fun _ h ↦ h) hg)
+        (ContinuousMap.preimage_id_prodMap_singleton_subset _ 0 hg)
         (finrank ℝ F + a)).hom ∘ₗ orientationLineCross k F y a =
       orientationLineCross k F y' a ∘ₗ
         (localHomologyMap (ModuleCat.of k k) g hg a).hom.lTensor _ := by
@@ -472,7 +472,7 @@ theorem localHomologyMap_comp_orientationLineCross {Y' : Type w} [TopologicalSpa
     ContinuousMap.ext fun _ ↦ rfl
   refine (congrArg (fun f ↦ f.hom ∘ₗ orientationLineCross k F y a)
     (localHomologyMap_congr (ModuleCat.of k k) hj
-      (Set.preimage_prodMap_singleton_subset (x := (0 : F)) (fun _ h ↦ h) hg)
+      (ContinuousMap.preimage_id_prodMap_singleton_subset _ 0 hg)
       (finrank ℝ F + a))).trans ?_
   simpa [ContinuousLinearMap.det] using localHomologyMap_prodMap_comp_orientationLineCross k F
     (ContinuousLinearEquiv.refl ℝ F) g hg a
