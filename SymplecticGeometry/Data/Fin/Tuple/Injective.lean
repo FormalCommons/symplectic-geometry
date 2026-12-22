@@ -24,10 +24,11 @@ from an injective triple.
 
 Extending an embedding `t : Fin 3 ↪ α` by a value `a` outside its range gives the quadruple
 `![t 0, t 1, t 2, a]` (`Fin.Embedding.coe_snoc_three`), as an explicit vector rather than the
-`Fin.snoc` of Mathlib's `Fin.Embedding.coe_snoc`. The last value of an embedding
-`x : Fin (n + 1) ↪ α` lies outside the range of its restriction `Fin.Embedding.init x`
-(`Fin.Embedding.last_notMem_range_init`), and extending that restriction by it gives `x` back
-(`Fin.Embedding.snoc_init_self`, the embedding form of Mathlib's `Fin.snoc_init_self`).
+`Fin.snoc` of Mathlib's `Fin.Embedding.coe_snoc`. The restriction `Fin.Embedding.init x` of an
+embedding `x : Fin (n + 1) ↪ α` to the first `n` indices takes at `i` the value of `x` at
+`i.castSucc` (`Fin.Embedding.init_apply`). The last value of `x` lies outside the range of that
+restriction (`Fin.Embedding.last_notMem_range_init`), and extending that restriction by it gives
+`x` back (`Fin.Embedding.snoc_init_self`, the embedding form of Mathlib's `Fin.snoc_init_self`).
 -/
 
 public section
@@ -71,6 +72,12 @@ theorem coe_snoc_three (t : Fin 3 ↪ α) {a : α} (ha : a ∉ Set.range t) :
   ext k : 1
   fin_cases k
   exacts [snoc_castSucc (i := 0), snoc_castSucc (i := 1), snoc_castSucc (i := 2), snoc_last]
+
+/-- The restriction of an embedding of `Fin (n + 1)` to the first `n` indices takes at `i` the
+value of the embedding at `i.castSucc`. -/
+@[simp]
+theorem init_apply {n : ℕ} (x : Fin (n + 1) ↪ α) (i : Fin n) : init x i = x i.castSucc :=
+  rfl
 
 /-- The last value of an embedding of `Fin (n + 1)` is not a value of its restriction to the
 first `n` indices. -/

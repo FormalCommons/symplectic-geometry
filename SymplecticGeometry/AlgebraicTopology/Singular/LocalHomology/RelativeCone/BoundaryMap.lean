@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary
 public import SymplecticGeometry.Topology.Category.TopCat.Proper
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.KRestrictSingleton
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 import SymplecticGeometry.Topology.Sheaves.KSheaf.ToPresheaf
