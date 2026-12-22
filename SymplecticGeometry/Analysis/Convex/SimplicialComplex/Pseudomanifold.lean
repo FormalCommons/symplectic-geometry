@@ -14,7 +14,6 @@ import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Cofacets
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
 import TauCeti.Analysis.Convex.SimplicialComplex.Carrier
-import TauCeti.Analysis.Convex.SimplicialComplex.Relative
 
 /-!
 # Cofacet counts and boundaries in subdivisions of pure complexes
@@ -49,11 +48,9 @@ the boundary subcomplex of `K`. No condition on the cofacet counts of `K` is nee
 `L` with `k` vertices and one cofacet has its convex hull in that of a face of `K` with `k`
 vertices, by the second count, and that face has one cofacet, by the first. Conversely, if the
 convex hull of a face `s` of `L` lies in that union, then the centroid of `s`, and so all of its
-convex hull, lies in the convex hull of a face `ρ` of `K` with `k` vertices and one cofacet. The
-faces of `L` inside the convex hull of `ρ` subdivide the faces of `K` inside it
-(Tau Ceti's `IsSubdivision.restrictConvexHull`), which form a pure complex of dimension `k - 1`, so
-by `IsSubdivision.isPure` the face `s` lies in one of them with `k` vertices, which has one cofacet
-by the first count.
+convex hull, lies in the convex hull of a face `ρ` of `K` with `k` vertices and one cofacet. By
+`IsSubdivision.exists_coface_of_convexHull_subset`, the face `s` lies in a face of `L` with `k`
+vertices whose convex hull lies in that of `ρ`, and that face has one cofacet by the first count.
 
 ## Main results
 
@@ -272,20 +269,9 @@ theorem IsSubdivision.mem_pseudomanifoldBoundary_iff (h : L.IsSubdivision K)
       (convexHull_mono (Finset.coe_subset.2 hρ'ρ) hxρ')
     obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 :=
       Nat.exists_eq_add_one.2 (hρk ▸ (K.nonempty_of_mem_faces hρ).card_pos)
-    -- The faces of `L` inside the convex hull of `ρ` subdivide the faces of `K` inside it, which
-    -- form a pure complex of dimension `j`.
-    set A := K.restrictConvexHull (convexHull ℝ (ρ : Set E))
-    have hρA : ρ ∈ A.faces := mem_restrictConvexHull_faces.2 ⟨hρ, subset_rfl⟩
-    have hA : A.space ⊆ convexHull ℝ (ρ : Set E) :=
-      space_restrictConvexHull_subset.trans inter_subset_right
-    obtain ⟨τ, hτ, hsτ, hτk⟩ :=
-      ((h.restrictConvexHull restrictConvexHull_le).isPure
-        (locallyFinite_convexHull_of_le restrictConvexHull_le hL)
-        (isPure_restrictConvexHull_convexHull hρ hρk)).exists_coface
-        (mem_restrictConvexHull_faces.2 ⟨hs, hsρ.trans (convexHull_subset_space hρA)⟩)
-    obtain ⟨hτ, hτA⟩ := mem_restrictConvexHull_faces.1 hτ
+    obtain ⟨τ, hτ, hsτ, hτk, hτρ⟩ := h.exists_coface_of_convexHull_subset hL hρ hρk hs hsρ
     refine ⟨L.nonempty_of_mem_faces hs, τ, hτ, hτk, ?_, hsτ⟩
-    rw [h.ncard_cofacets_eq_of_convexHull_subset hL hK hτ hτk hρ hρk (hτA.trans hA), hρ1]
+    rw [h.ncard_cofacets_eq_of_convexHull_subset hL hK hτ hτk hρ hρk hτρ, hρ1]
 
 /-- **The pseudomanifold boundary of a subdivision, on the vertex schemes.** Let `L` be a locally
 finite subdivision of a pure `k`-dimensional complex `K`. A face of the vertex scheme of `L` lies
