@@ -202,16 +202,19 @@ theorem Finset.mem_intrinsicInterior_convexHull_of_forall_not_subset_erase [Deci
     · rw [sum_erase s (by rw [hwv0, zero_smul]), hwx]
   exact hF.subset_of_mem_intrinsicInterior hCs hxF hx
 
-/-- Let `σ` be an affinely independent finite set and `τ` a nonempty affinely independent finite
-set with one point fewer than `σ`, whose convex hull lies in that of `σ` but not in that of any
-`ρ ⊆ σ` with as many points as `τ`. Then the centroid of `τ` lies in the open simplex of `σ`. -/
+/-- Let `σ` be an affinely independent finite set and `τ` an affinely independent finite set with
+one point fewer than `σ`, whose convex hull lies in that of `σ` but not in that of any `ρ ⊆ σ`
+with as many points as `τ`. Then the centroid of `τ` lies in the open simplex of `σ`. -/
 theorem Finset.centroid_mem_intrinsicInterior_convexHull_of_forall_not_subset {σ τ : Finset E}
-    (hσ : AffineIndependent ℝ ((↑) : σ → E)) (hτne : τ.Nonempty)
-    (hτ : AffineIndependent ℝ ((↑) : τ → E)) (hτσ : τ.card + 1 = σ.card)
+    (hσ : AffineIndependent ℝ ((↑) : σ → E)) (hτ : AffineIndependent ℝ ((↑) : τ → E))
+    (hτσ : τ.card + 1 = σ.card)
     (hτσ' : convexHull ℝ (τ : Set E) ⊆ convexHull ℝ (σ : Set E))
     (hρ : ∀ ρ ⊆ σ, ρ.card = τ.card → ¬convexHull ℝ (τ : Set E) ⊆ convexHull ℝ (ρ : Set E)) :
     τ.centroid ℝ id ∈ intrinsicInterior ℝ (convexHull ℝ (σ : Set E)) := by
   classical
+  -- `τ` is nonempty, since otherwise `ρ = ∅` would contradict `hρ`.
+  have hτne : τ.Nonempty := Finset.ne_empty_iff_nonempty.1 fun h =>
+    hρ ∅ (Finset.empty_subset _) (by simp [h]) (by simp [h])
   exact mem_intrinsicInterior_convexHull_of_forall_not_subset_erase hσ hτσ'
     (centroid_mem_intrinsicInterior_convexHull hτne hτ) fun v hv =>
       hρ _ (erase_subset v σ) (by rw [card_erase_of_mem hv]; omega)

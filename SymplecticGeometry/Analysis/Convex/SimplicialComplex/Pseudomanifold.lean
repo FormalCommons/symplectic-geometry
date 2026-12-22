@@ -223,7 +223,7 @@ theorem IsSubdivision.exists_cofacets_eq_setOf_convexHull_subset (h : L.IsSubdiv
   -- `k`-simplex of `K` whose convex hull contains that of a cofacet of `τ`.
   have hx := L.centroid_mem_intrinsicInterior_convexHull hτ
   have hxσ := Finset.centroid_mem_intrinsicInterior_convexHull_of_forall_not_subset (K.indep hσ)
-    (L.nonempty_of_mem_faces hτ) (L.indep hτ) (by omega) hτσ
+    (L.indep hτ) (by omega) hτσ
     (not_convexHull_subset_of_subset_of_card_eq hσ (L.nonempty_of_mem_faces hτ) hτk hρ)
   ext t
   rw [mem_cofacets]
