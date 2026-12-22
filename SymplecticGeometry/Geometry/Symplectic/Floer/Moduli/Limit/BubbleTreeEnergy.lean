@@ -491,8 +491,7 @@ the hypotheses of `IsBubbleTree.exists_eq_sum_integral_of_tendsto`, there is a
 `BubbleTreeSpheres` for `P`, the root `(s, ε, w₀)` and the mass `m` of the tree: finitely many
 levels of the data, indexed by a finite type `ι`, each with a root that has `P` and with its
 mass, its place in the tree and the child at each of its bubbling points recorded as there,
-whose spheres `sphere i` have energies
-`TauCeti.SmoothTwoForm.energy` summing to `m`. The
+whose spheres `sphere i` have energies `TauCeti.SmoothTwoForm.energy` summing to `m`. The
 sphere `sphere i` of a level of map `v i` and limit `q i` at infinity is the smooth
 pseudoholomorphic map of the Riemann sphere `OnePoint ℂ` that is `v i` on the plane, read in the
 real coordinates `Complex.equivRealProdCLM`, and `q i` at `∞`
