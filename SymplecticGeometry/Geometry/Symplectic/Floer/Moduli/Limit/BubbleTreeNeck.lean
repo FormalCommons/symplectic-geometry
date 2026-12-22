@@ -827,13 +827,13 @@ theorem IsBubbleTree.isBubbleTreeNeck_of_tendsto {η δ m ε₀ : ℝ} {c₀ : �
   exact hl.tendsto_add_smul hP₀ hPs z
 
 /-- **The necks of a bubble tree of solutions of a family, on a neighbourhood of a point.** Let
-`uₙ` solve the Floer equation for the data `K_{s,pₙ}`, `K_{t,pₙ}` and structures `J_{pₙ}` at
-parameters `pₙ → p₀`, on a neighbourhood `U` of a point `c₀`. Suppose that:
+`uₙ` solve the Floer equation for the data `K_{s,pₙ}`, `K_{t,pₙ}` at parameters `pₙ → p₀` and
+structures `Jₙ`, on a neighbourhood `U` of a point `c₀`. Suppose that:
 
 * `M` is compact and `e : M → F` is continuous and injective;
 * the Hamiltonian vector fields of `K_s` and `K_t`, read in the chart at every point of `M`, are
   continuous on `W × (extChartAt I x).target`, where `W` is a neighbourhood of `(p₀, c₀)`;
-* `J_p(y, x)` is tamed by `ω` for all `p` in a neighbourhood `C` of `p₀`, all `y ∈ U` and all `x`;
+* for all large `n`, `Jₙ(y, x)` is tamed by `ω` for all `y ∈ U` and all `x`;
 * every `uₙ` is differentiable on `U`, and its energy density is integrable on `U`.
 
 Then a bubble tree of the `uₙ` with mass gap `η < δ`, eventually positive root scales `εₙ → ε₀`
@@ -843,7 +843,7 @@ and root centres with `sₙ + εₙ w₀ → c₀`, has neck energy below `δ`
 of root scales `1` and root centres `0` at points `c₀` of an open set `U`, are such trees. -/
 theorem IsBubbleTree.isBubbleTreeNeck_of_parametric [I.Boundaryless] [CompactSpace M]
     {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] {Ks Kt : P → ℝ × ℝ → M → ℝ}
-    {J : P → ℝ × ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)}
+    {J : ℕ → ℝ × ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)}
     {p : ℕ → P} {p₀ : P} {η δ m ε₀ : ℝ} {c₀ : ℝ × ℝ}
     (h : IsBubbleTree ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m) (hηδ : η < δ)
     (hε : ∀ᶠ n in atTop, 0 < ε n) (hε₀ : Tendsto ε atTop (𝓝 ε₀))
@@ -854,10 +854,10 @@ theorem IsBubbleTree.isBubbleTreeNeck_of_parametric [I.Boundaryless] [CompactSpa
       (W ×ˢ (extChartAt I x).target))
     (hXt : ∀ x, ContinuousOn (ω.hamiltonianVectorFieldInChartAt x (uncurry Kt))
       (W ×ˢ (extChartAt I x).target))
-    {C : Set P} (hC : C ∈ 𝓝 p₀) {U : Set (ℝ × ℝ)} (hU : U ∈ 𝓝 c₀)
-    (hJt : ∀ q ∈ C, ∀ y ∈ U, ∀ x, (hω.symplecticFormAt x).Tames (J q y x))
+    {U : Set (ℝ × ℝ)} (hU : U ∈ 𝓝 c₀)
+    (hJt : ∀ᶠ n in atTop, ∀ y ∈ U, ∀ x, (hω.symplecticFormAt x).Tames (J n y x))
     (hu : ∀ n, MDifferentiableOn 𝓘(ℝ, ℝ × ℝ) I (u n) U)
-    (hfl : ∀ n, ∀ y ∈ U, IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J (p n) y (u n y))
+    (hfl : ∀ n, ∀ y ∈ U, IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J n y (u n y))
       (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap)
     (hint : ∀ n, IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n)) U) :
     IsBubbleTreeNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η δ u s ε w₀ m := by
@@ -870,11 +870,11 @@ theorem IsBubbleTree.isBubbleTreeNeck_of_parametric [I.Boundaryless] [CompactSpa
           (ball (c n + κ n • z) (κ n * r)) ∧
         0 ≤ᵐ[volume.restrict (ball (c n + κ n • z) (κ n * r))]
           ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) := fun c κ hc hκ z r ↦ by
-    filter_upwards [TauCeti.eventually_ball_add_smul_subset_ball hρ hκ hc z r, hp hC]
-      with n hn hpn
+    filter_upwards [TauCeti.eventually_ball_add_smul_subset_ball hρ hκ hc z r, hJt]
+      with n hn hJn
     have hnU := hn.trans hρU
     exact ⟨(hint n).mono_set hnU, ae_restrict_of_forall_mem measurableSet_ball fun y hy ↦
-      floerEnergyDensity_nonneg hω (hJt _ hpn y (hnU hy) _) (hfl n y (hnU hy))⟩
+      floerEnergyDensity_nonneg hω (hJn y (hnU hy) _) (hfl n y (hnU hy))⟩
   refine h.isBubbleTreeNeck_of_tendsto hηδ hε hε₀ hsw
     (fun _ _ _ _ _ _ _ _ _ _ _ _ hc hκ z _ ↦ Eventually.of_forall fun r ↦ hball hc hκ z r)
     (fun _ _ _ _ _ _ _ _ _ _ _ _ hc hκ ↦ Eventually.of_forall fun R ↦ ?_)
