@@ -437,6 +437,18 @@ noncomputable def read (y : B.stable × B.unstable) : M :=
 
 theorem read_def (y : B.stable × B.unstable) : B.read y = B.q.symm (B.addL y) := (rfl)
 
+/-- A pair that `B.addL` maps into the target of the chart `B.q` reads as a point of its source. -/
+theorem read_mem_source {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) :
+    B.read y ∈ B.q.source := by
+  rw [read_def]
+  exact B.q.map_target hy
+
+/-- The chart `B.q` sends the reading of a pair that `B.addL` maps into its target back to the
+image of the pair under `B.addL`. -/
+theorem apply_read {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) :
+    B.q (B.read y) = B.addL y := by
+  rw [read_def, B.q.right_inv hy]
+
 /-- A box chart reads the origin as its critical point. -/
 @[simp]
 theorem read_zero : B.read 0 = c := by
@@ -576,7 +588,7 @@ theorem P_addL (x : B.stable × B.unstable) : B.P (B.addL x) = B.stableEquivRang
 coordinate `y.1`, for every `y` whose sum `B.addL y` lies in the target of the chart `B.q`. -/
 theorem readStable_read
     {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) : B.readStable (B.read y) = y.1 := by
-  rw [readStable_def, ContinuousLinearEquiv.symm_apply_eq, read_def, B.q.right_inv hy]
+  rw [readStable_def, ContinuousLinearEquiv.symm_apply_eq, B.apply_read hy]
   exact Subtype.ext (B.P_addL y)
 
 /-- The critical point has stable coordinate `0` in a box chart. -/
