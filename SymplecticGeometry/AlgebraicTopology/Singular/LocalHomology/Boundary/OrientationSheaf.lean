@@ -750,6 +750,9 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
     ((f.halfSpaceModelWithCorners hf).boundary M) z
     ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj
       ((Opens.map (TopCat.ofHom e)).obj V)) hz
+  -- `erw`: the proof that `z` lies in the preimage of `V` has that type only up to unfolding
+  -- `Opens.map`
+  erw [orientationKSheafKRestrictSingleton_def] at e3
   refine ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
     (whisker_eq _ e1)))).trans ?_
   refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker e3 _).trans
@@ -773,6 +776,8 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
     (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
     ((f.halfSpaceModelWithCorners hf).boundary M') (eB z)
     ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj V) hz
+  -- `erw`: as for `e3`
+  erw [orientationKSheafKRestrictSingleton_def] at e3'
   refine Eq.symm (((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
     (whisker_eq _ e3')))).trans ((whisker_eq _ hG').trans ?_))
   -- It remains to compare the germs at the interior points `p = c (z, 1 / 2)` and `e p`, read in
