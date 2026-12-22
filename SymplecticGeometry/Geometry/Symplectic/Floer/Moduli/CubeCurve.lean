@@ -195,8 +195,10 @@ theorem le_of_mem_cubeCurve_of_apply_lt {x : Fin (n - 1) → ℝ} (hx : ∀ j, 0
     (hm : y m < y' m) : y ≤ y' := by
   obtain ⟨hP, heq⟩ := hy
   obtain ⟨hP', heq'⟩ := hy'
-  obtain ⟨hb, hmono⟩ := mem_orderPolytope.1 hP
-  obtain ⟨hb', hmono'⟩ := mem_orderPolytope.1 hP'
+  have hb := apply_mem_Icc_of_mem_orderPolytope hP
+  have hb' := apply_mem_Icc_of_mem_orderPolytope hP'
+  have hmono := monotone_of_mem_orderPolytope hP
+  have hmono' := monotone_of_mem_orderPolytope hP'
   -- In terms of the angles `π * y k / 2 ∈ [0, π / 2]`.
   have mem : ∀ k, π * y k / 2 ∈ Icc 0 (π / 2) := fun k ↦
     ⟨by nlinarith [pi_pos, (hb k).1], by nlinarith [pi_pos, (hb k).2]⟩

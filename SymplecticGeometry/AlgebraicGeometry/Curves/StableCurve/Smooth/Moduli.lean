@@ -50,6 +50,14 @@ total space.
 * `SymplecticGeometry.StableCurve.Moduli.isManifold`: `Moduli L` is a smooth real manifold.
 * `SymplecticGeometry.StableCurve.Moduli.contMDiffOn_affineChart_coe`: every cross ratio
   `w ↦ w q`, read in `ℂ`, is smooth on the open set where it is finite.
+* `SymplecticGeometry.StableCurve.Moduli.contMDiffAt_affineChart_coe`: the same, at a point where
+  the cross ratio is finite.
+* `SymplecticGeometry.StableCurve.Moduli.contMDiffAt_iff_affineChart`: a map into `Moduli L` is
+  `C^n` at a point, for every `n : ℕ∞`, if and only if it is continuous there and its cross
+  ratios that are finite there are `C^n` there.
+* `SymplecticGeometry.StableCurve.contMDiff_forget`,
+  `SymplecticGeometry.StableCurve.contMDiff_forgetHomeomorph`: forgetting marks, and in particular
+  relabelling them, is smooth.
 
 ## References
 
@@ -246,7 +254,68 @@ theorem contMDiffOn_affineChart_coe (q : Fin 4 ↪ L) :
   exact ((C.contDiffOn_affineChart_moduliChart_symm hC q).contDiffAt
     (hU.mem_nhds hx)).contDiffWithinAt
 
+/-- **The cross ratios are smooth coordinates near a point.** If the cross ratio `w q` of a point
+`w` of `Moduli L` is finite, then `w' ↦ w' q`, read in `ℂ` by the affine chart, is smooth at
+`w`. -/
+theorem contMDiffAt_affineChart_coe {q : Fin 4 ↪ L} {w : Moduli L}
+    (hw : (w : (Fin 4 ↪ L) → OnePoint ℂ) q ≠ OnePoint.infty) :
+    ContMDiffAt 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) 𝓘(ℝ, ℂ) ∞
+      (fun w : Moduli L ↦ OnePoint.affineChart ((w : (Fin 4 ↪ L) → OnePoint ℂ) q)) w :=
+  (contMDiffOn_affineChart_coe q).contMDiffAt
+    ((isOpen_ne_fun (continuous_coe_apply q) continuous_const).mem_nhds hw)
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+
+/-- **Smooth maps into `Moduli L` are read on cross ratios.** A map `f` from a manifold to
+`Moduli L` is `C^n` at `x`, for `n : ℕ∞`, if and only if it is continuous at `x` and every cross
+ratio `y ↦ f y q` that is finite at `x`, read in `ℂ` by the affine chart, is `C^n` at `x`. -/
+theorem contMDiffAt_iff_affineChart {n : ℕ∞} {f : M → Moduli L} {x : M} :
+    ContMDiffAt I 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) n f x ↔
+      ContinuousAt f x ∧ ∀ q : Fin 4 ↪ L, (f x : (Fin 4 ↪ L) → OnePoint ℂ) q ≠ OnePoint.infty →
+        ContMDiffAt I 𝓘(ℝ, ℂ) n
+          (fun y ↦ OnePoint.affineChart ((f y : (Fin 4 ↪ L) → OnePoint ℂ) q)) x := by
+  refine ⟨fun hf ↦ ⟨hf.continuousAt, fun q hq ↦ ?_⟩, fun ⟨hc, hq⟩ ↦ ?_⟩
+  · exact ((contMDiffAt_affineChart_coe hq).of_le (by exact_mod_cast le_top)).comp x hf
+  obtain ⟨C, hC, -, hchart⟩ := exists_chartAt_eq (f x)
+  have hfx : f x ∈ C.crossRatioChartSource hC :=
+    TreeCurve.moduliChart_source_subset hC (hchart ▸ mem_chart_source _ (f x))
+  refine contMDiffAt_iff_target.2 ⟨hc, ?_⟩
+  have h : extChartAt 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (f x) ∘ f =
+      coordEquiv L ∘ fun y ↦ C.crossRatioChart hC (f y) := by
+    ext1 y
+    simp [hchart, TreeCurve.moduliChart_apply]
+  rw [h]
+  refine (coordEquiv L).contDiff.contMDiff.contMDiffAt.comp x
+    (contMDiffAt_pi_module_iff.2 fun i ↦ ?_)
+  simp only [TreeCurve.crossRatioChart_apply]
+  exact hq _ ((TreeCurve.mem_crossRatioChartSource_iff hC).1 hfx _)
+
 end Moduli
+
+variable {L' : Type*} [Fintype L']
+
+open scoped Moduli in
+/-- **Forgetting marks is smooth.** For an embedding of labels `e : L' ↪ L`, the map
+`forget e h : Moduli L → Moduli L'` is smooth: every cross ratio of its value is a cross ratio
+of its argument (`forget_apply`), and these are smooth coordinates where they are finite. -/
+theorem contMDiff_forget (e : L' ↪ L) (h : 3 ≤ Fintype.card L') :
+    ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))
+      𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L' - 6))) ∞ (forget e h) := fun w ↦
+  Moduli.contMDiffAt_iff_affineChart.2 ⟨(continuous_forget e h).continuousAt, fun q hq ↦ by
+    simp only [forget_apply] at hq ⊢
+    exact Moduli.contMDiffAt_affineChart_coe hq⟩
+
+open scoped Moduli in
+/-- **Relabelling is smooth.** For a bijection of labels `σ : L' ≃ L`, the relabelling
+`forgetHomeomorph σ h : Moduli L ≃ₜ Moduli L'` is smooth; it is `forget` along the embedding
+`σ.toEmbedding` (`contMDiff_forget`). -/
+theorem contMDiff_forgetHomeomorph (σ : L' ≃ L) (h : 3 ≤ Fintype.card L') :
+    ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))
+      𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L' - 6))) ∞ (forgetHomeomorph σ h) := by
+  rw [show ⇑(forgetHomeomorph σ h) = forget σ.toEmbedding h from
+    funext (forgetHomeomorph_apply σ h)]
+  exact contMDiff_forget σ.toEmbedding h
 
 end StableCurve
 

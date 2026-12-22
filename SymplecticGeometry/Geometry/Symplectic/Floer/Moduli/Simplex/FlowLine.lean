@@ -497,16 +497,16 @@ theorem pi_mul_apply_div_two_mem_Ioo (ℓ : SimplexFlowLine n) {s : ℝ} {k : Fi
 
 /-- The ratios of a flow line lie in `[0, 1]`. -/
 theorem ratio_mem_Icc (ℓ : SimplexFlowLine n) (j : Fin (n - 1)) : ℓ.ratio j ∈ Icc (0 : ℝ) 1 := by
-  have hx := mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope 0)
   have hle : ℓ 0 ⟨j, by omega⟩ ≤ ℓ 0 ⟨j + 1, by omega⟩ :=
-    hx.2 (Fin.mk_le_mk.2 (Nat.le_succ _))
+    monotone_of_mem_orderPolytope (ℓ.apply_mem_orderPolytope 0) (Fin.mk_le_mk.2 (Nat.le_succ _))
   rw [ratio_def]
   rcases eq_or_ne (ℓ 0 ⟨j + 1, by omega⟩) 1 with h | h
   · rw [h, mul_one, tan_pi_div_two, div_zero]
     exact ⟨le_rfl, zero_le_one⟩
-  have hA := ℓ.pi_mul_apply_div_two_mem_Ioo (hle.trans_lt (lt_of_le_of_ne (hx.1 _).2 h)).ne
+  have hA :=
+    ℓ.pi_mul_apply_div_two_mem_Ioo (hle.trans_lt (lt_of_le_of_ne (ℓ.apply_mem_Icc 0 _).2 h)).ne
   have hB := ℓ.pi_mul_apply_div_two_mem_Ioo h
-  have := (hx.1 ⟨j, by omega⟩).1
+  have := (ℓ.apply_mem_Icc 0 ⟨j, by omega⟩).1
   have h0 : 0 ≤ tan (π * ℓ 0 ⟨j, by omega⟩ / 2) :=
     tan_nonneg_of_nonneg_of_le_pi_div_two (by positivity) hA.2.le
   have hAB := strictMonoOn_tan.monotoneOn hA hB (by gcongr)
@@ -531,7 +531,6 @@ theorem ratio_pos_iff (ℓ : SimplexFlowLine n) (j : Fin (n - 1)) :
     0 < ℓ.ratio j ↔ n ≤ (ℓ.startVertex : ℕ) + j ∧ (j : ℕ) + 2 + ℓ.endVertex ≤ n := by
   have hj := ℓ.apply_pos_iff_le_startVertex_add 0 ⟨j, by omega⟩
   have hj' := ℓ.apply_eq_one_iff_le_endVertex_add 0 ⟨j + 1, by omega⟩
-  have hx := mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope 0)
   simp only at hj hj'
   have hiff : n ≤ (ℓ.startVertex : ℕ) + j ∧ (j : ℕ) + 2 + ℓ.endVertex ≤ n ↔
       0 < ℓ 0 ⟨j, by omega⟩ ∧ ℓ 0 ⟨j + 1, by omega⟩ ≠ 1 := by
@@ -539,16 +538,16 @@ theorem ratio_pos_iff (ℓ : SimplexFlowLine n) (j : Fin (n - 1)) :
     omega
   rw [hiff]
   refine ⟨fun h ↦ ⟨?_, fun h1 ↦ ?_⟩, fun ⟨h0, h1⟩ ↦ ?_⟩
-  · refine lt_of_le_of_ne (hx.1 _).1 fun h0 ↦ ?_
+  · refine lt_of_le_of_ne (ℓ.apply_mem_Icc 0 _).1 fun h0 ↦ ?_
     rw [ratio_def, ← h0, mul_zero, zero_div, tan_zero, zero_div] at h
     exact h.false
   · rw [ratio_def, h1, mul_one, tan_pi_div_two, div_zero] at h
     exact h.false
   · have hle : ℓ 0 ⟨j, by omega⟩ ≤ ℓ 0 ⟨j + 1, by omega⟩ :=
-      hx.2 (Fin.mk_le_mk.2 (Nat.le_succ _))
+      monotone_of_mem_orderPolytope (ℓ.apply_mem_orderPolytope 0) (Fin.mk_le_mk.2 (Nat.le_succ _))
     rw [ratio_def]
     exact div_pos (ℓ.tan_pi_mul_apply_div_two_pos h0
-      (lt_of_le_of_lt hle (lt_of_le_of_ne (hx.1 _).2 h1)).ne)
+      (lt_of_le_of_lt hle (lt_of_le_of_ne (ℓ.apply_mem_Icc 0 _).2 h1)).ne)
       (ℓ.tan_pi_mul_apply_div_two_pos (h0.trans_le hle) h1)
 
 /-- Translation acts freely on the flow lines that are not constant. -/
