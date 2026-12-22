@@ -7,8 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
-import SymplecticGeometry.Analysis.SpecialFunctions.Trigonometric.Arctan
 import TauCeti.Analysis.Calculus.Deriv.Const
 
 /-!
@@ -22,13 +20,14 @@ parameter and its decay at both ends, and the behaviour of the Floer data along 
 
 The flow acts on each coordinate by `simplexFlowCoord s`, which is not linear in the initial
 value. On `(-1, 1)` it is `y ↦ (2 / π) arctan (e tan (π y / 2))`, with `e = exp (-π² s)`, whose
-derivative is `e / (cos² (π y / 2) + e² sin² (π y / 2))`
-(`Floer.hasDerivAt_simplexFlowCoord_right`). This tends to `0` as `s → ∞` for every such `y`, and
-as `s → -∞` for `y ∈ (0, 1)`. A family of lines with fixed vertices has the same coordinates
-equal to `0` and to `1` near each parameter (`Floer.SimplexFlowLine.startVertex_eq_startVertex_iff`,
-`Floer.SimplexFlowLine.endVertex_eq_endVertex_iff`), and those coordinates do not move. The other
-coordinates lie in `(0, 1)`, where the chain rule applies. So the derivative in the parameter of
-the point at time `s` of the line tends to `0` as `s → ±∞`.
+derivative is `e / (cos² (π y / 2) + e² sin² (π y / 2))`. This tends to `0` as `s → ∞` for every
+such `y`, and as `s → -∞` for `y ∈ (0, 1)` (`Floer.hasDerivAt_simplexFlowCoord_right`,
+`Floer.tendsto_deriv_simplexFlowCoord_atTop`, `Floer.tendsto_deriv_simplexFlowCoord_atBot`, in
+`Simplex.Flow`). A family of lines with fixed vertices has the same coordinates equal to `0` and
+to `1` near each parameter (`Floer.SimplexFlowLine.startVertex_eq_startVertex_iff`,
+`Floer.SimplexFlowLine.endVertex_eq_endVertex_iff`, in `Simplex.FlowLine`), and those
+coordinates do not move. The other coordinates lie in `(0, 1)`, where the chain rule applies. So
+the derivative in the parameter of the point at time `s` of the line tends to `0` as `s → ±∞`.
 
 Near a parameter the family also converges to its end vertices uniformly in the parameter: the
 moving coordinates stay away from `1` (from `0`) near the parameter, and the flow is monotone in
@@ -43,13 +42,10 @@ and that of the Floer data along them is
 `Floer.JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt`; these hold for
 any smooth family of points of the simplex, with or without fixed vertices. A constant line, and
 every line for `n = 0`, does not move (`Floer.SimplexFlowLine.eq_of_startVertex_eq_endVertex`, and
-the instance `Subsingleton (Floer.SimplexFlowLine 0)`).
+the instance `Subsingleton (Floer.SimplexFlowLine 0)`, both in `Simplex.FlowLine`).
 
 ## Main results
 
-* `Floer.hasDerivAt_simplexFlowCoord_right`, `Floer.tendsto_deriv_simplexFlowCoord_atTop`,
-  `Floer.tendsto_deriv_simplexFlowCoord_atBot`: the derivative of the flow on a coordinate in the
-  initial value, and its decay.
 * `Floer.SimplexFlowLine.hasDerivAt_apply_of_eventually_endVertex_eq`: the derivative in the
   parameter of the point at time `s` of a family of flow lines whose end vertex is fixed.
 * `Floer.SimplexFlowLine.tendsto_deriv_apply_atTop`,
@@ -79,106 +75,9 @@ namespace SymplecticGeometry
 
 namespace Floer
 
-/-! ### The derivative of the flow in the initial value -/
-
-/-- The derivative of the flow on a coordinate, `simplexFlowCoord s`, at an initial value
-`y ∈ (-1, 1)`: it is `e / (cos² (π y / 2) + e² sin² (π y / 2))` for `e = exp (-π² s)`. -/
-theorem hasDerivAt_simplexFlowCoord_right (s : ℝ) {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) :
-    HasDerivAt (simplexFlowCoord s)
-      (exp (-π ^ 2 * s) / (cos (π * y / 2) ^ 2 + exp (-π ^ 2 * s) ^ 2 * sin (π * y / 2) ^ 2))
-      y := by
-  have hc : cos (π * y / 2) ≠ 0 := (cos_pos_of_mem_Ioo (pi_mul_div_two_mem_Ioo_of_mem_Ioo hy)).ne'
-  have ht := (hasDerivAt_tan hc).comp y (((hasDerivAt_id y).const_mul π).div_const 2)
-  have hd := ((ht.const_mul (exp (-π ^ 2 * s))).arctan).const_mul (2 / π)
-  -- on the open set `(-1, 1)` the flow is given by the formula for initial values other than `1`
-  have heq : simplexFlowCoord s =ᶠ[𝓝 y]
-      fun y ↦ 2 / π * arctan (exp (-π ^ 2 * s) * tan (π * y / 2)) := by
-    filter_upwards [isOpen_Ioo.mem_nhds hy] with z hz
-    exact simplexFlowCoord_of_ne_one s hz.2.ne
-  refine (hd.congr_of_eventuallyEq heq).congr_deriv ?_
-  simp only [Function.comp_def, id, tan_eq_sin_div_cos]
-  have := pi_pos.ne'
-  field_simp
-
-theorem deriv_simplexFlowCoord_right (s : ℝ) {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) :
-    deriv (simplexFlowCoord s) y =
-      exp (-π ^ 2 * s) / (cos (π * y / 2) ^ 2 + exp (-π ^ 2 * s) ^ 2 * sin (π * y / 2) ^ 2) :=
-  (hasDerivAt_simplexFlowCoord_right s hy).deriv
-
-/-- As the time goes to `∞`, the derivative of the flow on a coordinate at an initial value in
-`(-1, 1)` tends to `0`. -/
-theorem tendsto_deriv_simplexFlowCoord_atTop {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) :
-    Tendsto (fun s ↦ deriv (simplexFlowCoord s) y) atTop (𝓝 0) := by
-  have hc : 0 < cos (π * y / 2) := cos_pos_of_mem_Ioo (pi_mul_div_two_mem_Ioo_of_mem_Ioo hy)
-  have hexp : Tendsto (fun s : ℝ ↦ exp (-π ^ 2 * s)) atTop (𝓝 0) :=
-    tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (by nlinarith [pi_pos]))
-  have h := hexp.div (((hexp.pow 2).mul_const (sin (π * y / 2) ^ 2)).const_add
-    (cos (π * y / 2) ^ 2)) (by positivity)
-  simp only [zero_div] at h
-  exact h.congr fun s ↦ (deriv_simplexFlowCoord_right s hy).symm
-
-/-- As the time goes to `-∞`, the derivative of the flow on a coordinate at an initial value in
-`(0, 1)` tends to `0`. At the initial value `0` it is `exp (-π² s)`, which does not. -/
-theorem tendsto_deriv_simplexFlowCoord_atBot {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
-    Tendsto (fun s ↦ deriv (simplexFlowCoord s) y) atBot (𝓝 0) := by
-  have hy' : y ∈ Ioo (-1 : ℝ) 1 := ⟨neg_one_lt_zero.trans hy.1, hy.2⟩
-  have hS : 0 < sin (π * y / 2) ^ 2 := by
-    have := hy.1
-    have : 0 < sin (π * y / 2) := sin_pos_of_pos_of_lt_pi (by positivity)
-      ((pi_mul_div_two_mem_Ioo_of_mem_Ioo hy').2.trans (by linarith [pi_pos]))
-    positivity
-  have hexp : Tendsto (fun s : ℝ ↦ exp (-π ^ 2 * s)) atBot atTop :=
-    tendsto_exp_atTop.comp (tendsto_id.const_mul_atBot_of_neg (by nlinarith [pi_pos]))
-  have hup : Tendsto (fun s : ℝ ↦ (exp (-π ^ 2 * s) * sin (π * y / 2) ^ 2)⁻¹) atBot (𝓝 0) :=
-    tendsto_inv_atTop_zero.comp (hexp.atTop_mul_const hS)
-  -- the derivative lies between `0` and `(e sin² (π y / 2))⁻¹`
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hup (fun s ↦ ?_)
-    fun s ↦ ?_
-  · rw [deriv_simplexFlowCoord_right s hy']
-    positivity
-  · rw [deriv_simplexFlowCoord_right s hy']
-    have := exp_pos (-π ^ 2 * s)
-    rw [div_le_iff₀ (by positivity), inv_mul_eq_div, le_div_iff₀ (by positivity)]
-    nlinarith [sq_nonneg (cos (π * y / 2))]
-
 namespace SimplexFlowLine
 
 variable {n : ℕ}
-
-/-! ### Flow lines with given vertices -/
-
-/-- For `n = 0` the simplex is a point, and there is only one flow line. -/
-instance : Subsingleton (SimplexFlowLine 0) :=
-  ⟨fun _ _ ↦ ext_apply_zero (Subsingleton.elim _ _)⟩
-
-/-- Two flow lines have the same start vertex exactly when the same coordinates of their points
-at time `0` are positive. -/
-theorem startVertex_eq_startVertex_iff {ℓ₁ ℓ₂ : SimplexFlowLine n} :
-    ℓ₁.startVertex = ℓ₂.startVertex ↔ ∀ k, (0 < ℓ₁ 0 k ↔ 0 < ℓ₂ 0 k) := by
-  refine ⟨fun h k ↦ by rw [apply_pos_iff_le_startVertex_add, apply_pos_iff_le_startVertex_add, h],
-    fun h ↦ Fin.ext ?_⟩
-  rw [val_startVertex ℓ₁ 0, val_startVertex ℓ₂ 0]
-  exact congrArg Finset.card (Finset.filter_congr fun k _ ↦ h k)
-
-/-- Two flow lines have the same end vertex exactly when the same coordinates of their points at
-time `0` are equal to `1`. -/
-theorem endVertex_eq_endVertex_iff {ℓ₁ ℓ₂ : SimplexFlowLine n} :
-    ℓ₁.endVertex = ℓ₂.endVertex ↔ ∀ k, (ℓ₁ 0 k = 1 ↔ ℓ₂ 0 k = 1) := by
-  refine ⟨fun h k ↦ by
-      rw [apply_eq_one_iff_le_endVertex_add, apply_eq_one_iff_le_endVertex_add, h],
-    fun h ↦ Fin.ext ?_⟩
-  rw [val_endVertex ℓ₁ 0, val_endVertex ℓ₂ 0]
-  exact congrArg Finset.card (Finset.filter_congr fun k _ ↦ h k)
-
-/-- A constant flow line is the only flow line with its start and end vertices: a family of flow
-lines with fixed vertices through a constant line does not move. -/
-theorem eq_of_startVertex_eq_endVertex {ℓ₁ ℓ₂ : SimplexFlowLine n}
-    (h : ℓ₁.startVertex = ℓ₁.endVertex) (hs : ℓ₂.startVertex = ℓ₁.startVertex)
-    (he : ℓ₂.endVertex = ℓ₁.endVertex) : ℓ₂ = ℓ₁ := by
-  have h₂ : ℓ₂.startVertex = ℓ₂.endVertex := hs.trans (h.trans he.symm)
-  refine ext_apply_zero ?_
-  rw [← (ℓ₁.startVertex_eq_endVertex_iff_simplexVertex_eq 0).1 h,
-    ← (ℓ₂.startVertex_eq_endVertex_iff_simplexVertex_eq 0).1 h₂, hs]
 
 /-! ### Families of flow lines with fixed vertices -/
 
@@ -197,11 +96,11 @@ theorem eventually_apply_eq_one (he : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).endVerte
 to `0` at `τ₀` is `0` on every line near `τ₀`, at every time. -/
 theorem eventually_apply_eq_zero (hs : ∀ᶠ τ in 𝓝 τ₀, (ℓ τ).startVertex = (ℓ τ₀).startVertex)
     {k : Fin n} (hk : ℓ τ₀ 0 k = 0) : ∀ᶠ τ in 𝓝 τ₀, ∀ s, ℓ τ s k = 0 := by
+  have h0 (τ : X) : 0 ≤ ℓ τ 0 k := ((mem_orderPolytope.1 ((ℓ τ).apply_mem_orderPolytope 0)).1 k).1
   filter_upwards [hs] with τ hτ s
-  refine le_antisymm (not_lt.1 fun h ↦ ?_)
-    ((mem_orderPolytope.1 ((ℓ τ).apply_mem_orderPolytope s)).1 k).1
-  rw [apply_pos_iff, startVertex_eq_startVertex_iff.1 hτ, hk] at h
-  exact lt_irrefl 0 h
+  have h := startVertex_eq_startVertex_iff.1 hτ k
+  rw [(h0 τ).lt_iff_ne', (h0 τ₀).lt_iff_ne', ne_eq, ne_eq, not_iff_not] at h
+  rw [apply_eq_zero_iff, h, hk]
 
 /-- **Uniform convergence to the end vertex.** If the points at time `0` of a family of flow lines
 depend continuously on the parameter at `τ₀`, and the end vertex is that at `τ₀` near `τ₀`, then
@@ -246,7 +145,7 @@ theorem tendsto_prod_atBot (hc : ContinuousAt (fun τ ↦ ℓ τ 0) τ₀)
   split_ifs with h
   swap
   · refine tendsto_const_nhds.congr' ?_
-    filter_upwards [(eventually_apply_eq_zero hs (le_antisymm (not_lt.1 h) hk.1)).prod_inl
+    filter_upwards [(eventually_apply_eq_zero hs ((not_lt.1 h).antisymm hk.1)).prod_inl
       atBot] with p hp
     exact (hp p.2).symm
   -- near `τ₀` the coordinate stays above `y₀ > 0`, and the flow is monotone in the point
