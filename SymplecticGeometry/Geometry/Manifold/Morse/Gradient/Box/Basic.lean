@@ -76,6 +76,9 @@ The construction has two steps.
   `P (B.q x)` read back in `B.stable`; it recovers the stable part of a point read by the chart
   (`NegGradientBoxChart.readStable_read`) and is continuous on the source of the chart
   (`NegGradientBoxChart.continuousOn_readStable`).
+* `SymplecticGeometry.NegGradientBoxChart.eventually_negGradientFlow_mem_box_of_tendsto`: a
+  forward orbit that converges to the critical point eventually lies in the source of the chart,
+  in the stable set read as the range of `P`, and in the open box of every radius.
 * `SymplecticGeometry.nonempty_negGradientBoxChart`: a `C³` function has a box chart at each of
   its nondegenerate critical points.
 
