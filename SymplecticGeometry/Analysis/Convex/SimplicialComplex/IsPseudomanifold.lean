@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 public import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision
 public import TauCeti.AlgebraicTopology.SimplicialComplex.VertexScheme
+import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Connected
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Orientation
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pseudomanifold
@@ -67,9 +68,7 @@ theorem IsSubdivision.isPseudomanifold_vertexScheme {k : ℕ} (h : L.IsSubdivisi
     (hL : L.faces.Finite)
     (hK : K.vertexScheme.toPreAbstractSimplicialComplex.IsPseudomanifold k) :
     L.vertexScheme.toPreAbstractSimplicialComplex.IsPseudomanifold k := by
-  have hLf : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E) :=
-    haveI : Finite L.faces := hL.to_subtype
-    locallyFinite_of_finite _
+  have hLf := locallyFinite_convexHull_of_finite hL
   have hKp : K.IsPure k := isPure_vertexScheme_iff.1 hK.isPure
   obtain ⟨σ, hσ, -⟩ := hK.exists_facet
   refine ⟨isPure_vertexScheme_iff.2 (h.isPure hLf hKp),
