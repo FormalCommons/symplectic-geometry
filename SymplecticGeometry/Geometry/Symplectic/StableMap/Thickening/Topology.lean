@@ -141,6 +141,67 @@ theorem continuous_snd_snd_graph (hA : A ≠ ∅) :
     Continuous fun c : thickened Jfam g n β A ↦ (graph Jfam β A c).2.2 :=
   (continuous_snd.comp continuous_snd).comp (isEmbedding_graph hA).continuous
 
+/-! ### The parameter of a point of a thickened space -/
+
+section
+
+omit [TopologicalSpace P]
+
+variable (A) in
+/-- **The parameter** of a point of the thickened space of `A`: the parameter `x.p` of any
+thickened map `x` of its class (`thickened.param_mk`), which is well defined since arrows of
+thickened maps keep the parameter. -/
+def thickened.param : thickened Jfam g n β A → P :=
+  thickened.lift (fun x _ ↦ x.p) fun _ _ _ _ ⟨f⟩ ↦ ThickenedMap.p_eq_of_hom f.hom
+
+@[simp]
+theorem thickened.param_mk (x : ThickenedMap Jfam β A) (hx : Finite (CategoryTheory.Aut x)) :
+    thickened.param A (thickened.mk x hx) = x.p :=
+  thickened.lift_mk _ _ x hx
+
+/-- The first coordinate of the graph map is the parameter. -/
+@[simp]
+theorem fst_graph (c : thickened Jfam g n β A) : (graph Jfam β A c).1 = thickened.param A c := by
+  induction c with | h x hx => rw [graph_mk, thickened.param_mk]
+
+/-- The groups of the data keep the parameter. -/
+@[simp]
+theorem thickened.param_smul (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
+    thickened.param A (γ • c) = thickened.param A c := by
+  induction c with
+  | h x hx => rw [thickened.smul_mk, thickened.param_mk, thickened.param_mk, ThickenedMap.smul_p]
+
+/-- **The footprint maps keep the parameter**: the parameter of the image of a point under the
+footprint map of `A ⊆ B` is the parameter of that point. -/
+@[simp]
+theorem thickened.param_footprintMap {B : Finset (Datum I M g n)} (h : A ⊆ B)
+    (c : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B) :
+    thickened.param A (footprintMap h c) = thickened.param B c.val := by
+  obtain ⟨c, hc⟩ := c
+  induction c with
+  | h x hx =>
+    rw [footprintMap_mk, thickened.param_mk, thickened.param_mk, ThickenedMap.restrict_p]
+
+/-- Through `thickenedEmptyEquiv`, the parameter of the thickened space of no data is the
+parameter of the moduli space. -/
+@[simp]
+theorem moduli.param_thickenedEmptyEquiv (c : thickened Jfam g n β ∅) :
+    (thickenedEmptyEquiv Jfam g n β c).param = thickened.param ∅ c := by
+  induction c with
+  | h x hx => rw [thickenedEmptyEquiv_mk, moduli.param_mk, ThickenedMap.toStableMap_p,
+      thickened.param_mk]
+
+end
+
+/-- The parameter is continuous on the thickened space of a set of data that is not empty, as the
+first coordinate of the graph map. -/
+theorem thickened.continuous_param_of_ne_empty (hA : A ≠ ∅) :
+    Continuous (thickened.param (Jfam := Jfam) (β := β) A) := by
+  simpa only [Function.comp_def, fst_graph] using
+    continuous_fst.comp (isEmbedding_graph (Jfam := Jfam) (β := β) hA).continuous
+
+/-! ### The thickened space of no data, the footprint maps and the action -/
+
 /-- **The thickened space of no data is homeomorphic to the moduli space**, with the Gromov
 topology, through `thickenedEmptyEquiv`. -/
 def thickenedEmptyHomeomorph (Jfam : P → SmoothAlmostComplexStructure I M) (g n : ℕ)
@@ -196,9 +257,8 @@ private theorem continuous_footprintMap_of_ne_empty {B : Finset (Datum I M g n)}
     (h : A ⊆ B) : Continuous (footprintMap (Jfam := Jfam) (β := β) h) := by
   have hB : B ≠ ∅ := ((Finset.ne_empty_iff_nonempty.mp hA).mono h).ne_empty
   refine (isEmbedding_graph hA).continuous_iff.mpr ?_
-  simp only [Function.comp_def, graph_footprintMap]
-  exact ((continuous_fst.comp (isEmbedding_graph hB).continuous).comp
-    continuous_subtypeVal).prodMk
+  simp only [Function.comp_def, graph_footprintMap, fst_graph]
+  exact ((thickened.continuous_param_of_ne_empty hB).comp continuous_subtypeVal).prodMk
     (((continuous_id.prodMap (Finset.continuous_restrict₂ h)).compacts_map.comp
       ((continuous_fst_snd_graph hB).comp continuous_subtypeVal)).prodMk
       ((Finset.continuous_restrict₂ h).comp ((continuous_snd_snd_graph hB).comp
@@ -283,69 +343,10 @@ theorem act_apply (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
     act Jfam β A γ c = γ • c := by
   rw [act_def, Homeomorph.smulHom_apply, Homeomorph.smul_apply]
 
-/-! ### The parameter of a point of a thickened space -/
-
-section
-
-omit [TopologicalSpace P]
-
-variable (A) in
-/-- **The parameter** of a point of the thickened space of `A`: the parameter `x.p` of any
-thickened map `x` of its class (`thickened.param_mk`), which is well defined since arrows of
-thickened maps keep the parameter. -/
-def thickened.param : thickened Jfam g n β A → P :=
-  thickened.lift (fun x _ ↦ x.p) fun _ _ _ _ ⟨f⟩ ↦ ThickenedMap.p_eq_of_hom f.hom
-
-@[simp]
-theorem thickened.param_mk (x : ThickenedMap Jfam β A) (hx : Finite (CategoryTheory.Aut x)) :
-    thickened.param A (thickened.mk x hx) = x.p :=
-  thickened.lift_mk _ _ x hx
-
-/-- The first coordinate of the graph map is the parameter. -/
-@[simp]
-theorem fst_graph (c : thickened Jfam g n β A) : (graph Jfam β A c).1 = thickened.param A c := by
-  induction c with | h x hx => rw [graph_mk, thickened.param_mk]
-
-/-- The groups of the data keep the parameter. -/
-@[simp]
-theorem thickened.param_smul (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
-    thickened.param A (γ • c) = thickened.param A c := by
-  induction c with
-  | h x hx => rw [thickened.smul_mk, thickened.param_mk, thickened.param_mk, ThickenedMap.smul_p]
-
-/-- **The footprint maps keep the parameter**: the parameter of the image of a point under the
-footprint map of `A ⊆ B` is the parameter of that point. -/
-@[simp]
-theorem thickened.param_footprintMap {B : Finset (Datum I M g n)} (h : A ⊆ B)
-    (c : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B) :
-    thickened.param A (footprintMap h c) = thickened.param B c.val := by
-  obtain ⟨c, hc⟩ := c
-  induction c with
-  | h x hx =>
-    rw [footprintMap_mk, thickened.param_mk, thickened.param_mk, ThickenedMap.restrict_p]
-
-/-- Through `thickenedEmptyEquiv`, the parameter of the thickened space of no data is the
-parameter of the moduli space. -/
-@[simp]
-theorem moduli.param_thickenedEmptyEquiv (c : thickened Jfam g n β ∅) :
-    (thickenedEmptyEquiv Jfam g n β c).param = thickened.param ∅ c := by
-  induction c with
-  | h x hx => rw [thickenedEmptyEquiv_mk, moduli.param_mk, ThickenedMap.toStableMap_p,
-      thickened.param_mk]
-
-end
-
 /-- **The action keeps the parameter.** -/
 theorem thickened.param_act (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
     thickened.param A (act Jfam β A γ c) = thickened.param A c := by
   rw [act_apply, thickened.param_smul]
-
-/-- The parameter is continuous on the thickened space of a set of data that is not empty, as the
-first coordinate of the graph map. -/
-theorem thickened.continuous_param_of_ne_empty (hA : A ≠ ∅) :
-    Continuous (thickened.param (Jfam := Jfam) (β := β) A) := by
-  simpa only [Function.comp_def, fst_graph] using
-    continuous_fst.comp (isEmbedding_graph (Jfam := Jfam) (β := β) hA).continuous
 
 /-- **The parameter is continuous on the moduli space**, with the Gromov topology. -/
 @[fun_prop]
