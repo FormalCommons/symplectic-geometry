@@ -67,11 +67,8 @@ theorem map_subtype_mem_faces_of_realizationCell {𝕜 E : Type*} [Ring 𝕜] [P
     [AddCommGroup E] [Module 𝕜 E] {L : SimplicialComplex 𝕜 E} {k : ℕ}
     (t : RealizationCell (addSingletons L.vertices L.vertexScheme.toPreAbstractSimplicialComplex)
       k) :
-    t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) ∈ L.faces := by
-  rcases (mem_addSingletons _).mp t.val.property with h | ⟨v, hv⟩
-  · exact mem_vertexScheme_iff.1 (mem_toPreAbstractSimplicialComplex.1 h)
-  · rw [hv, Finset.map_singleton]
-    exact v.property
+    t.val.val.map (Function.Embedding.subtype (· ∈ L.vertices)) ∈ L.faces :=
+  mem_vertexScheme_iff.1 (addSingletons_le_iff.2 le_rfl t.val.property)
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (K L : SimplicialComplex ℝ E)
   [LinearOrder K.vertices] [LinearOrder L.vertices] {n : ℕ}
