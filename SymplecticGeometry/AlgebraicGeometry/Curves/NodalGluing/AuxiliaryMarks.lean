@@ -61,7 +61,9 @@ groupoid has the inverse isomorphism of nodal curves
 (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.toIso_groupoid_inv`, and
 `TauCeti.NodalGluing.AuxiliaryMarkedCurve.toIso_inv` for `CategoryTheory.inv`), so that its
 real derivative at `e z` undoes that of the arrow at `z`
-(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.realMFDeriv_inv_comp_realMFDeriv`).
+(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.realMFDeriv_inv_comp_realMFDeriv`). The
+normalization of a curve is nonempty when its glued curve is
+(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.nonempty_sigma`).
 -/
 
 public section
@@ -367,6 +369,10 @@ theorem realMFDeriv_inv_comp_realMFDeriv {C C' : AuxiliaryMarkedCurve 𝓘(ℂ) 
       (e.toIso.realMFDeriv z) = ContinuousLinearMap.id ℝ _ := by
   rw [toIso_groupoid_inv]
   exact Iso.realMFDeriv_symm_comp_realMFDeriv _ z
+
+/-- The normalization of a curve whose glued curve is nonempty is nonempty. -/
+instance nonempty_sigma [Nonempty (GluedCurve C.data)] : Nonempty (Σ i, C.X i) :=
+  (nonempty_quotient_iff _).mp ‹_›
 
 end TauCeti.NodalGluing.AuxiliaryMarkedCurve
 

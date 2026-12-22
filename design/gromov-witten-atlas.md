@@ -1297,7 +1297,9 @@ differentiated in the base.
 ### `Stabilization.lean`
 
 Pardon's Lemmas 9.2.7–9.2.9. Imports the files of
-`Thickening/Regular/`.
+`Thickening/Regular/` and, for the covering axiom,
+`Thickening/Unfoldable.lean`, `Sobolev/Regularity.lean` and the three
+new files of its steps 3–5 below.
 
 - `exists_divisor_isTransverse_of_injective_mfderiv` (Lemma 9.2.7): near a
   point where $du$ is injective there is a small divisor transverse to $u$
@@ -1310,17 +1312,237 @@ Pardon's Lemmas 9.2.7–9.2.9. Imports the files of
   see that unstable components are not constant, and the injectivity of
   $du$ off a finite set of such a component
   (`finite_setOf_not_injective_mfderiv`).
-- `exists_datum_mem_footprint` (Lemma 9.2.9, the covering axiom): with a
-  chart at the stabilized curve, which `DeligneMumfordHypothesis` gives,
-  $E_\alpha=E_0\otimes\mathbb R[\Gamma_\alpha]$ from
-  `exists_finite_span_cokernel` for the splitting
-  `LinearizationSplitting.ofDelbarEqZero` of the stable map, the point
-  lies in the regular footprint of $\{\alpha\}$; the chart satisfies
-  `HasUnfoldings` and lies in `𝒰`, since it comes from
-  `IsUnfoldingCover 𝒰`, so the datum is in the atlas's index set. At
-  `e = 0` the mark term of
-  `regPerturbation` has derivative zero, since it is linear in `e`, so
-  that splitting is one of `regPerturbation`.
+- `exists_datum_mem_footprint` (Lemma 9.2.9, the covering axiom): every
+  point of the moduli space is the footprint of a regular zero of the
+  thickened space of a single datum of `UnfoldableDatum 𝒰`. The datum is
+  built from the divisor of `exists_divisor_stabilizes`, a chart of `𝒰`
+  through the stabilized curve, and an obstruction space
+  $E_0\otimes\mathbb R[\Gamma_\alpha]$ whose forms span the cokernel of
+  the linearization. Its proof is laid out in the seven steps below,
+  which name the declarations, their files and their statements; their
+  building issues are 9a–9g of *Building issues*. The steps follow the
+  proof of Lemma 9.2.9 in [Pardon2016], compared with the LaTeX source
+  of arXiv:1309.2370v6, and the plan's step on the covering axiom.
+
+The standing assumptions of the covering axiom are
+`[FiniteDimensional ℝ F] [T2Space M] [I.Boundaryless] [SigmaCompactSpace M]`
+(the last for `isRegularAt_of_surjective_sobolevL`; a compact `M` has
+it) and `hF : Module.finrank ℝ F = 2 * m` of *Setting and conventions*,
+which gives the complex model `G := Fin m → ℂ` with
+`Fact (Module.finrank ℝ F = 2 * Module.finrank ℂ G)` that the Sobolev
+statements take. Nothing is asked of `Jfam` or `P`.
+
+1. **The statement.** In `Stabilization.lean`, with `open scoped
+   UnfoldableDatum`:
+
+   ```
+   theorem exists_datum_mem_footprint (hF : Module.finrank ℝ F = 2 * m)
+       {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : IsUnfoldingCover 𝒰) (y : moduli Jfam g n β) :
+       ∃ (α : UnfoldableDatum I M 𝒰) (x : 𝒵[Jfam, β] ∅ {α}),
+         x.val ∈ regLocus Jfam β (({α} : Finset _).map (Function.Embedding.subtype _)) ∧
+         thickenedEmptyEquiv Jfam g n β (unfoldableFootprintMap (Finset.empty_subset _) x) = y
+   ```
+
+   This is the field `TauCeti.ImplicitAtlas.Core.exists_footprintMap_eq`
+   for the index type `UnfoldableDatum I M 𝒰`, with the witness
+   `I := {α}`; the thickened space of `(∅ : Finset _).map _` is that of
+   `∅` (`Finset.map_empty`). `ImplicitAtlas.lean` reads the field from
+   it, with `thickenedEmptyHomeomorph` as `baseHomeomorph`, whose
+   underlying map is `thickenedEmptyEquiv`. Pardon's lemma also gives a
+   single datum, so the statement is his.
+2. **The chart and the fibre isomorphism.** In `DeligneMumford.lean`,
+   beside `IsUnfoldingCover`:
+   `IsUnfoldingCover.exists_auxiliaryIso (h𝒰 : IsUnfoldingCover 𝒰)
+   {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)}
+   (hC : IsStableDomainCurve g C) : ∃ c ∈ unfoldableCharts 𝒰 r, ∃ b : c.B,
+   Nonempty (AuxiliaryIso 𝓘(ℂ) ∞ C.marking (c.fibre b).marking)`, by
+   `CurveChart.classify_def` and `curveModuli.mk_eq_mk_iff`, as in
+   `DeligneMumfordHypothesis.finite_auxiliaryAut`. It is applied to the
+   domain of the stable map marked by the marking `m'` of
+   `exists_divisor_stabilizes`; the field `two_mul_add_lt` of the datum
+   is `IsStableDomainCurve.two_lt_two_mul_add_add` of that curve.
+3. **Extending forms to perturbations of the chart.** In the new file
+   `StableMap/Thickening/Extension.lean` (imports `Thickening/Datum.lean`,
+   `DeligneMumford.lean` and `StableMap/FibreChart.lean`):
+
+   ```
+   theorem CurveChart.exists_mem_perturbationForms_pullback_eq
+       (c : CurveChart g n r) (hc : c.HasUnfoldings) {b : c.B}
+       {m : Marking d (Fin n ⊕ Fin r)} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
+       {u : (Σ i, X i) → M} (hu : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : X i ↦ u ⟨i, y⟩)
+       (s : ∀ z : Σ i, X i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u z))
+       (hs : ∀ i, ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞
+         fun v : TangentBundle 𝓘(ℝ, ℂ) (X i) ↦
+           (⟨u ⟨i, v.proj⟩, s ⟨i, v.proj⟩ v.snd⟩ : TangentBundle I M))
+       (hZ : ∀ᶠ z in 𝓝ˢ (flagPointSet d ∪ range m.point), s z = 0) :
+       ∃ η ∈ c.perturbationForms I M, ∀ z, (c.pullback η φ u z : _ →ₗ[ℝ] _) = s z
+   ```
+
+   for a nodal curve `d` with finitely many compact components, as in
+   `CurveChart.pullback`. The pullback is `s` itself, not only its
+   antilinear part, so for a `(0,1)`-form `s` the antilinear part is `s`
+   too. The proof has two parts, each a building issue.
+   - *Local pieces* (9c), for `s` supported in a small neighbourhood `W`
+     of a point `z₀` off the flag points and the marks. Take a fibre
+     chart `σ` at `y₀ := c.normalizationLift b (φ z₀)`
+     (`NodalCurveFamily.exists_fibreChart`), shrunk so that its image
+     misses the closed sets of nodes and marks of the family. The map
+     `ζ : z ↦ (σ.symm (c.normalizationLift b (φ z))).2` is smooth near
+     `z₀` (`CurveChart.Unfolding.contMDiffAt_normalizationLift`, from
+     `hc`) with invertible differential, since `verticalDeriv` is
+     injective there; the inverse function theorem
+     (`HasStrictFDerivAt.toPartialHomeomorph`, read in a chart of the
+     component) gives a smooth local inverse `ζ⁻¹`. With the
+     trivialization of `TM` at `u z₀` (`trivializationAt`) and a
+     `SmoothBumpFunction` `ψ` at `u z₀` equal to `1` on `u '' W`, and a
+     smooth function `χ` on the base with compact support in the base
+     factor `V` of `σ.source = V ×ˢ D` and equal to `1` near `b`, put
+     `η (y, q) v := χ (σ.symm y).1 • ψ q •
+     τ_q (s (ζ⁻¹ w) ((dζ)⁻¹ (pr₂ (dσ⁻¹ v))))`,
+     with `w := (σ.symm y).2`, `τ_q` the map from `T_{u (ζ⁻¹ w)} M` to
+     `T_q M` through the trivialization, and `η` zero off the image of
+     `σ`. Since `χ` has compact support in `V` and `s` in `W`, the
+     support of `η` is a compact subset of the image of `σ`, so `η` is
+     smooth across the boundary of that image; on the fibre over `b`,
+     `χ = 1`. It is the restriction of a smooth section of `Hom(TY, TM)`
+     near every point (`smoothRelativeForms`), vanishes near the nodes
+     and the marks, and its pullback along `φ` is `s`, by
+     `CurveChart.pullback_apply`. Statement:
+     `CurveChart.eventually_exists_mem_perturbationForms_pullback_eq
+     (hz₀ : z₀ ∉ flagPointSet d ∪ range m.point) :
+     ∀ᶠ W in (𝓝 z₀).smallSets, ∀ s, hs s → (∀ z ∉ W, s z = 0) →
+     ∃ η ∈ c.perturbationForms I M, ∀ z, c.pullback η φ u z = s z`,
+     with `hs s` the smoothness hypothesis above.
+   - *Gluing* (9d). The support of `s` is compact and misses the flag
+     points and the marks; cover it by finitely many sets `W` of the
+     local step, and split `s` by a smooth partition of unity of the
+     normalization subordinate to them (Mathlib's
+     `SmoothPartitionOfUnity`, on each component); each piece has a
+     local extension, and the sum of these is the extension of `s`
+     (`CurveChart.pullback_sum`, and `perturbationForms` is a
+     submodule).
+4. **The equivariant obstruction space.** In the new file
+   `StableMap/Thickening/Equivariant.lean` (imports
+   `Thickening/Datum.lean`). Neither the library nor Tau Ceti has an
+   action of the group of a chart on its smooth locus or on its relative
+   forms; this file adds them.
+   - `CurveChart.instMulActionY : MulAction c.Γ c.Y`, with `γ • y` the
+     lift of `CurveChart.exists_contMDiff_smul_incl`, unique since
+     `incl` is injective; lemmas `incl_smul_Y : c.family.incl (γ • y) =
+     γ • c.family.incl y` and `contMDiff_smul_Y`, and
+     `mfderiv_smul_Y_mem_verticalSpace`: the differential of `γ • ·`
+     maps vertical vectors to vertical vectors, since the action covers
+     that on the base.
+   - `CurveChart.instDistribMulActionRelativeForms :
+     DistribMulAction c.Γ (c.family.RelativeForms I M)`, by
+     `(γ • η) (γ • y, q) w := η (y, q) (d(γ⁻¹ • ·) w)`; lemmas
+     `smul_relativeForms_apply`,
+     `isInvariantPair_iff : c.IsInvariantPair γ η η' ↔ η' = γ • η`, and
+     `smul_mem_perturbationForms`, from `smul_mem_smoothRelativeForms`
+     and the invariance of the nodes and the marks of the family under
+     the group (`smul_mem_nodes_iff`, `smul_mem_markSet_iff`, from
+     `smul_fibreHomeomorph` and the fact that `fibreIso` preserves flag
+     points and marks). `perturbationForms` then carries the restricted
+     action.
+   - `CurveChart.regularRep (V : Type*) [AddCommGroup V] [Module ℝ V] :
+     Representation ℝ c.Γ (c.Γ → V)`,
+     `regularRep V γ f = fun δ ↦ f (γ⁻¹ * δ)` (as
+     `LinearMap.funLeft`; the building issue first looks for this in
+     Mathlib's `Representation`), the representation
+     $V\otimes\mathbb R[\Gamma]$. For a normed `V`, `c.Γ → V` is normed
+     through `Fintype.ofFinite`.
+   - `CurveChart.equivariantExtension (L : V →ₗ[ℝ] c.perturbationForms I M) :
+     (c.Γ → V) →ₗ[ℝ] c.perturbationForms I M`,
+     `f ↦ ∑ γ, γ • L (f γ)` (summing over `Fintype.ofFinite`), with
+     `equivariantExtension_single_one : equivariantExtension L
+     (Pi.single 1 v) = L v` and `isEquivariant_equivariantExtension :
+     c.IsEquivariant (regularRep V) ((c.perturbationForms I M).subtype ∘ₗ
+     equivariantExtension L)`, from `isInvariantPair_iff` and the change
+     of variable `δ ↦ γ * δ` in the sum.
+5. **The thickened map.** In the new file
+   `StableMap/Thickening/OfStableMap.lean` (imports
+   `Thickening/FootprintMap.lean`):
+   `ThickenedMap.ofStableMap (x : StableMap Jfam g n β) (α : Datum I M g n)
+   (hT : IsTransverse x.curve.marking x.u α.divisor)
+   (m' : Marking x.curve.data (Fin n ⊕ Fin α.r)) (hm₁ : ∀ a, m'.point (.inl a) =
+   x.curve.marking.point (.inl a)) (hm₂ : range (fun k ↦ m'.point (.inr k)) =
+   transversePoints x.u α.divisor) (b : α.chart.B)
+   (φ : AuxiliaryIso 𝓘(ℂ) ∞ m' (α.chart.fibre b).marking) :
+   ThickenedMap Jfam β {α}`, with the parameter, curve and map of `x`,
+   `e := 0`, and these marking, point and isomorphism. The thickened
+   equation holds since `delbar (Jfam x.p) x.u = 0` (`x` is
+   pseudoholomorphic) and the perturbation of `0` is `0`
+   (`map_zero`, `CurveChart.pullback_zero`). Lemmas: `ofStableMap_e`,
+   `ofStableMap_toStableMap` (its stable map is `x`),
+   `ofStableMap_mem_kuranishiZeroSet` (its class lies in the zero set
+   of `∅ ⊆ {α}`), and
+   `thickenedEmptyEquiv_footprintMap_ofStableMap`: the footprint of its
+   class in `thickened ∅`, read by `thickenedEmptyEquiv`, is
+   `moduli.mk x`; the footprint map forgets the datum
+   (`Thickening/FootprintMap.lean`), and what is left is
+   `x.toThickenedMap` (`thickenedEmptyEquiv_symm_mk`).
+6. **The automorphism group.** In `Thickening.lean`, after
+   `b_eq_of_hom`: `ThickenedMap.subsingleton_aut (x : ThickenedMap Jfam β A)
+   (hA : A.Nonempty) : Subsingleton (Aut x)`. It holds for every
+   thickened map over a nonempty set of data: for a datum `α` of `A`,
+   an automorphism `f` satisfies `x.chartPoint α (f w) = x.chartPoint α w`
+   (`chartPoint_map_hom_apply`); since `φ α` is an isomorphism and
+   `fibreHomeomorph` is injective, the glued homeomorphism of `f` is the
+   identity, so `f` is the identity (`Iso.gluedCurveHomeomorph_injective`,
+   with the density of the complement of the flag points of a prestable
+   domain, as in `CurveChart.iso_ext`; an arrow of thickened maps is
+   determined by its arrow `homToElements` of the map groupoid). A
+   subsingleton group is finite, which is the hypothesis of
+   `thickened.mk`.
+7. **Regularity.** Two declarations.
+   - In `Sobolev/Regularity.lean`:
+     `LinearizationSplitting.surjective_sobolevL_ofDelbarEqZero
+     (h : ∀ z, delbar J u₀ z = 0) (hη : …)
+     (s : Finset (∀ i, smoothZeroOneSections G
+       (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber))
+     (hs : Codisjoint (S₀.sobolevL A p 0 hkp).range
+       (Submodule.span ℝ ((fun σ i ↦ smoothZeroOneSectionsToSobolev (A i) p (σ i)) '' s)))
+     (hK : ∀ σ ∈ s, ∃ e : E, ∀ i y,
+       (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y (σ i y) =
+         η.toFun u₀ ⟨i, y⟩ e) :
+     Function.Surjective ((ofDelbarEqZero G h hη).sobolevL A p 0 hkp)`,
+     with `hη` the hypothesis of `ofDelbarEqZero` and `S₀` the
+     splitting `ofDelbarEqZero G h _` of the zero perturbation
+     `(0 : Perturbation C E J)`, whose hypothesis `hη` the lemma proves:
+     the operator parts `D i` of the two splittings are the same
+     linearized operators, so the range for `η` contains that for the
+     zero perturbation and the Sobolev forms of every `K i e`, hence each
+     form of `s`; `hs` then gives `⊤`. `exists_finite_span_cokernel`
+     for `S₀` gives `s` and `hs`, for `p := 3`, `k := 0` and `Z` the
+     flag points and the marks of `m'`.
+   - In `Stabilization.lean`, the regularity of the thickened map of
+     step 5 at its own map and vectors: for `w` the unfoldings of
+     `hc.unfolding b`, `IsRegularAt x'.curve.data (x'.regPerturbation w)
+     x'.u x'.e`, for `x' := ThickenedMap.ofStableMap …` built with
+     `α.E := c.Γ → (s → ℝ)`, `α.ρ := regularRep (s → ℝ)` and
+     `α.perturbation := equivariantExtension λ₀`, `λ₀` the linear map
+     from `s → ℝ` sending the basis vector of `σ ∈ s` to the
+     extension of step 3 of the form read from `σ` through
+     `fiberEquiv` (the inverse of the reading in the proof of
+     `isRegularAt_of_surjective_sobolevL`). By
+     `isRegularAt_of_surjective_sobolevL` for the splitting
+     `ofDelbarEqZero` of `x'.regPerturbation w` at `(x.u, 0)`: its
+     hypothesis `hη` is `contMDiff_frozenPerturbation_toFun_comp` after
+     `regPerturbation_toFun_u`; `h0` is
+     `delbar_add_regPerturbation_eq_zero`; and `hK` of the lemma above
+     holds with `e := Pi.single α (Pi.single 1 (Pi.single σ 1))`,
+     by `equivariantExtension_single_one`, step 3, and the fact that a
+     `(0,1)`-form is its own antilinear part. That this splitting is one
+     of `regPerturbation`, with no term from the marks, is
+     `Perturbation.sectionDeriv_eq_toFun_deriv_of_eq_zero`
+     (`PerturbationDeriv.lean`), which `ofDelbarEqZero` uses at
+     `e = 0`.
+
+   The theorem then follows: by `mk_mem_regLocus_iff`, the class of
+   `x'` is in the regular locus (step 6 and the regularity above), it is
+   in the zero set (step 5), the datum lies in `UnfoldableDatum 𝒰` since
+   its chart is in `unfoldableCharts 𝒰 α.r` (step 2), and its footprint
+   is `y` (step 5, with `moduli.mk` surjective).
 
 ### `ImplicitAtlas.lean`
 
@@ -1566,12 +1788,31 @@ In order; each names what it waits for.
     theorems for all `A` (step 6). Waits for 8h.
 8j. `Thickening/FootprintMap.lean`: `footprintMap_eq_footprintMap_iff`
     (step 5, last part). Waits for 6.
-9. `Stabilization.lean`, with `IsUnfoldingCover` in `DeligneMumford.lean`.
-   Waits for 3 and 7.
+9. `Stabilization.lean`: Lemmas 9.2.7 and 9.2.8. Waits for 3 and 7.
+   The covering axiom follows in 9a–9g (*`Stabilization.lean`*, steps
+   1–7).
+9a. `DeligneMumford.lean`: `IsUnfoldingCover` (#22538). Waits for 6a.
+9b. `Thickening/Equivariant.lean`: the actions on the smooth locus and
+    on the relative forms, `regularRep` and `equivariantExtension`
+    (step 4). Waits for 6.
+9c. `Thickening/Extension.lean`: the local pieces of step 3. Waits for
+    6, 6a and 8a.
+9d. `Thickening/Extension.lean`: `exists_mem_perturbationForms_pullback_eq`,
+    by a partition of unity (step 3). Waits for 9c.
+9e. `Thickening.lean`: `ThickenedMap.subsingleton_aut` (step 6);
+    `Thickening/OfStableMap.lean`: `ThickenedMap.ofStableMap` and its
+    footprint (step 5). Waits for 6.
+9f. `Sobolev/Regularity.lean`:
+    `LinearizationSplitting.surjective_sobolevL_ofDelbarEqZero` (step 7,
+    first part). Waits for 3.
+9g. `DeligneMumford.lean`: `IsUnfoldingCover.exists_auxiliaryIso`
+    (step 2); `Stabilization.lean`: the regularity of step 7 and
+    `exists_datum_mem_footprint` (step 1). Waits for 9, 9a, 9b, 9d, 9e
+    and 9f.
 10. `ImplicitAtlas.lean`: `virtualDim`, `atlas` and `atlasWithBoundary`
     over `UnfoldableDatum 𝒰`, local
     orientability, `GluingOrientation` and the trivialization. Waits for
-    7, 8, 8i, 8j, 9, `Topology/ImplicitAtlas/OrientationSheaf.lean` of *Virtual
+    7, 8, 8i, 8j, 9g, `Topology/ImplicitAtlas/OrientationSheaf.lean` of *Virtual
     fundamental class* (#17424), for `GluingOrientation`, and
     `Topology/ImplicitAtlas/Union.lean` of *Virtual fundamental class*
     (#17430), for the boundary atlas of `atlasWithBoundary`.
