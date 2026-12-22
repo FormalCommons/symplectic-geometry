@@ -66,6 +66,13 @@ boundary subcomplex exactly when its closed simplex lies in the union of the clo
 centroid of the face contains the whole face, so the face then lies in the stratum subcomplex of
 one stratum below `s`.
 
+These are the axioms of a cell: a compatible retriangulation `r` triangulates a cell
+(`SymplecticGeometry.PLCell.IsCompatible.toPLCell`) with the underlying space, strata and
+dimensions of `X`, the ordered triangulation that `r` gives, and the stratum subcomplexes of `r`.
+The identity of the underlying space is an isomorphism of cells from `X` to it
+(`SymplecticGeometry.PLCell.IsCompatible.isoToPLCell`), since it is piecewise linear in both
+directions.
+
 The face of `X` at `s` has its own coordinate space `(X.face s).triangulation.ι → ℝ`, indexed by
 the vertices of the subcomplex of `s`. Restricting coordinates along the inclusion of these
 vertices (`LinearMap.funLeft` along `SymplecticGeometry.PLCell.faceVertexEmb`) is injective on
@@ -96,6 +103,10 @@ codimension-one one, since there are finitely many strata.
 * `SymplecticGeometry.PLCell.IsCompatible`: a retriangulation compatible with the strata.
 * `SymplecticGeometry.PLCell.stratumSubcomplex`: the simplices of a retriangulation lying in a
   closed stratum, as a subcomplex of its vertex scheme.
+* `SymplecticGeometry.PLCell.IsCompatible.toPLCell`: the cell triangulated by a compatible
+  retriangulation.
+* `SymplecticGeometry.PLCell.IsCompatible.isoToPLCell`: the isomorphism of cells, whose map is the
+  identity, from a cell to the cell triangulated by a compatible retriangulation.
 * `SymplecticGeometry.PLCell.faceComplex`: the complex induced by a retriangulation on a face,
   in the coordinates of the face.
 * `SymplecticGeometry.PLCell.mapExtendByZero`: a complex on a face, carried into the coordinates
@@ -478,6 +489,93 @@ theorem IsCompatible.mem_pseudomanifoldBoundary_stratumSubcomplex_iff
         hτr hx hxτ).trans hτt⟩⟩
   · rintro ⟨t, hts, hσt⟩
     exact fun x hx => mem_iUnion₂.2 ⟨t, hts, (mem_stratumSubcomplex_iff.1 hσt).2 hx⟩
+
+/-! ### The cell triangulated by a compatible retriangulation -/
+
+/-- The **cell triangulated by a compatible retriangulation** `r` of the triangulation of a cell
+`X`: the underlying space, strata, order of the strata and dimensions of `X`, triangulated by `r`
+(`OrderedTriangulation.Retriangulation.toOrderedTriangulation`), with the stratum subcomplex of `r`
+at `s` as the subcomplex of `s`. The definition is exposed and reducible, so that the underlying
+space and the index poset are those of `X`, and the vertices those of `r.complex`, by definition
+and also for instance search and `simp`. -/
+@[expose, reducible]
+noncomputable def IsCompatible.toPLCell {r : X.triangulation.Retriangulation}
+    (hr : X.IsCompatible r) : PLCell.{u} where
+  carrier := X
+  triangulation := r.toOrderedTriangulation
+  Idx := X.Idx
+  stratum := X.stratum
+  subcomplex := stratumSubcomplex r
+  subcomplex_le := stratumSubcomplex_le r
+  stratum_le_iff x s := by
+    -- The vertex type and complex of `r.toOrderedTriangulation` are those of `r.complex` by
+    -- definition, so the last step is the polyhedron of the stratum subcomplex.
+    refine (coe_e_symm_mem_space_stratumComplex_iff x s).symm.trans <| Iff.trans ?_
+      (hr.mem_realizationPolyhedron_stratumSubcomplex_iff s (r.homeomorph.symm x)).symm
+    rw [← OrderedTriangulation.Retriangulation.coe_e_symm_homeomorph_apply,
+      Homeomorph.apply_symm_apply]
+  closure_preimage_singleton := X.closure_preimage_singleton
+  dim := X.dim
+  isPseudomanifold := hr.isPseudomanifold_stratumSubcomplex
+  mem_pseudomanifoldBoundary_iff s _ := hr.mem_pseudomanifoldBoundary_stratumSubcomplex_iff s
+
+section ToPLCell
+
+variable {r : X.triangulation.Retriangulation} (hr : X.IsCompatible r)
+
+/-- The cell triangulated by a compatible retriangulation `r` is triangulated by `r`. -/
+theorem IsCompatible.toPLCell_triangulation :
+    hr.toPLCell.triangulation = r.toOrderedTriangulation :=
+  (rfl)
+
+/-- A point of the cell triangulated by a compatible retriangulation of `X` has its stratum
+in `X`. -/
+@[simp]
+theorem IsCompatible.toPLCell_stratum (x : hr.toPLCell) : hr.toPLCell.stratum x = X.stratum x :=
+  (rfl)
+
+/-- The subcomplex of `s` of the cell triangulated by a compatible retriangulation `r` is the
+stratum subcomplex of `r` at `s`. -/
+@[simp]
+theorem IsCompatible.toPLCell_subcomplex (s : hr.toPLCell.Idx) :
+    hr.toPLCell.subcomplex s = stratumSubcomplex r s :=
+  (rfl)
+
+/-- The strata of the cell triangulated by a compatible retriangulation of `X` have their
+dimensions in `X`. -/
+@[simp]
+theorem IsCompatible.toPLCell_dim (s : hr.toPLCell.Idx) : hr.toPLCell.dim s = X.dim s :=
+  (rfl)
+
+/-- The isomorphism of cells from `X` to the cell triangulated by a compatible retriangulation
+`r`: the identity of the underlying space, piecewise linear from the triangulation of `X` to `r`
+(`OrderedTriangulation.Retriangulation.isPLMap_id_symm`), and the identity of the strata. -/
+def IsCompatible.isoToPLCell : Iso X hr.toPLCell where
+  toPLHomeomorph :=
+    { toHomeomorph := Homeomorph.refl X
+      isPLMap := r.isPLMap_id_symm }
+  idxIso := OrderIso.refl X.Idx
+  stratum_apply' _ := (rfl)
+
+/-- The isomorphism from `X` to the cell triangulated by a compatible retriangulation maps a point
+to itself. -/
+@[simp]
+theorem IsCompatible.isoToPLCell_apply (x : X) : hr.isoToPLCell x = x :=
+  (rfl)
+
+/-- The inverse of the isomorphism from `X` to the cell triangulated by a compatible
+retriangulation maps a point to itself. It is not a `simp` lemma: `simp` reduces the type of the
+point to `X` first, so that its left side no longer matches. -/
+theorem IsCompatible.isoToPLCell_symm_apply (x : hr.toPLCell) : hr.isoToPLCell.symm x = x :=
+  hr.isoToPLCell.symm_apply_apply x
+
+/-- The isomorphism from `X` to the cell triangulated by a compatible retriangulation maps the
+stratum of index `s` to that of index `s`. -/
+@[simp]
+theorem IsCompatible.isoToPLCell_idxIso : hr.isoToPLCell.idxIso = OrderIso.refl X.Idx :=
+  (rfl)
+
+end ToPLCell
 
 /-! ### Faces in the coordinates of the cell -/
 
