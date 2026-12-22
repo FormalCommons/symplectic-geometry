@@ -783,19 +783,20 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
      `μ (P (τ, y, v)) = m (τ, y)` on `K`.
 
    The theorem `BoxChainData.IsParamChart.exists_succ` takes the
-   hypotheses of `exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow`
-   and of `exists_continuousOn_mem_paramChains_succ_of_discs` on the boxes
-   `k`, `k + 1`, at the time `D.T (k + 1)` and the radius `D.r (k + 1)`, with
-   the two structures in place of their hypotheses on `P`,
-   `m`, `h` and `A`; the hypotheses `hS`, `hU` of the faces lemma (its `hread` follows from `hread'`)
-   at box `k + 1`; and `stableEquivRange.symm ⟨z', hPz'⟩ ∈ ball 0 (D.r (k + 1)) \ {0}`.
-   It chooses `L'` after that time and radius; the order in which `L'`
-   comes first reaches it in #23249. It hides the rest: there
-   are `L'`, `δ₁' > 0` and `δ₂' > 0` such that for every
-   `ρ₂ ∈ Ioc 0 (min δ₂' (D.r (k + 1)))` and every box estimate at box
-   `k + 1` with slope bound at least `L'`, there are `τ₁ > 0`, `a' ∈ Ioc 0 a`, `Γ'`,
-   `P'`, `h₁`, `T₁` such that, for `D'` the data with
-   `ρ₀ (k + 1) = ρ₂` and `Γ₁ = Function.update Γ (k + 1) (D.succDisc μ Γ' pr)`:
+   hypotheses of `exists_continuousOn_mem_paramChains_succ` on the boxes
+   `k`, `k + 1`, with the two structures in place of their hypotheses on
+   `P`, `m`, `h` and `A`, and keeps its order of choices: there are `L'`
+   and `T₂` such that for every time `T ≥ T₂`, every `z'` and `V` that `T`
+   gives, there are `C` and `pr`, and then for every radius
+   `r' ≤ D.r (k + 1)` at which `hread'`, `hΦ'`, `hΦc'`, the hypotheses
+   `hS`, `hU` of the faces lemma (its `hread` follows from `hread'`) and
+   `stableEquivRange.symm ⟨z', hPz'⟩ ∈ ball 0 r' \ {0}` hold, it hides the
+   rest: there are `δ₁' > 0` and `δ₂' > 0` such that for every
+   `ρ₂ ∈ Ioc 0 (min δ₂' r')` and every box estimate at box
+   `k + 1` of radius `r'` with slope bound at least `L'`, there are `τ₁ > 0`,
+   `a' ∈ Ioc 0 a`, `Γ'`, `P'`, `h₁`, `T₁` with `a' ≤ Real.exp (-T₁)` and
+   `ε' > 0` such that, for `D' = D.updateBox (k + 1) ρ₂ r' T` and
+   `Γ₁ = Function.update Γ (k + 1) (D'.succDisc μ Γ' pr)`:
    `D'.IsParamChart Γ₁ (k + 1) a' S' (D'.succChains G Γ₁ a' δ₁' pr) P'`;
    `D'.HasChainExitGraphs (k + 1) a' S' P' (Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') m' μ' γ' h₁ T₁`,
    with `m' (τ', (y, s)) = (τ' (Fin.last k).castSucc, m (Fin.init τ', y), s)`,
@@ -803,9 +804,11 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    and `μ' x` the triple of `x.2.1 (Fin.last k).castSucc`,
    `μ (x.1, Fin.init x.2.1, Fin.init x.2.2)` and
    `pr ((D.B (k + 1)).readStable (x.2.2 (Fin.last (k + 1))).1)`;
-   and the clause on the broken trajectory of point 3. So the conclusion
+   the clause on the broken trajectory of point 3; and the reachability
+   clause of `exists_continuousOn_mem_paramChains_succ` for the chains of
+   `D'.paramChains Γ₁ (Icc 0 a') (k + 2)`. So the conclusion
    has the form of the hypothesis at the next box. Its proof applies
-   `exists_continuousOn_mem_paramChains_succ_of_discs` with `I = Icc 0 a`
+   `exists_continuousOn_mem_paramChains_succ` with `I = Icc 0 a`
    (and
    moves the chains to `Icc 0 a'` by a lemma that a chain of `pieceChains`
    with parameters in `I` whose parameters lie in `J` is a chain with
@@ -875,12 +878,16 @@ final theorem does not use them.
      box `j + 1`, as indexed families of hypotheses;
    - the broken trajectory: a point of the orbit from `c (j + 1)` to
      `c (j + 2)`, for each `j`. The induction picks on it the exit vector
-     `z j` of box `j`, the entrance vector `z' (j + 1)` and the time
-     `D.T (j + 1)` of the transition clause `hT`, close enough to the two
-     critical points for the bounds `hzδ`, `hzρ`, `hz'` and `hR` in the
-     radii it has chosen. The data `Ψ`, `V` are determined by their
-     equations and the complement `C` and `pr` are chosen by the
-     induction, so they are not hypotheses either;
+     `z j` of box `j`, close enough to `c (j + 1)` for `hzδ` and `hzρ`,
+     and gives `hz`, that the orbit through `z j` tends to `c (j + 2)`.
+     It takes `L'` and `T₂` from `exists_succ`, chooses the radius
+     `r (j + 1)`, and then a time `T ≥ T₂` at which the entrance vector
+     `z' (j + 1)` has `‖z' (j + 1)‖ < ρ'` and meets `hR` at that radius;
+     the transition equation and these two bounds are premises inside the
+     conclusion of `exists_succ`, not its hypotheses. The data `Ψ`, `V`
+     are determined by their equations, and the complement `C` and `pr`
+     come out of the conclusion of `exists_succ`, so they are not
+     hypotheses either;
    - the box estimates of box `j + 1` in the form that
      `exists_flowBoxEstimates_comp_negGradientFlow_comp_symm` and
      `exists_box_estimates_comp_negGradientFlow_one_comp_symm` give them:
@@ -890,8 +897,8 @@ final theorem does not use them.
      at that slope only hold on small boxes, so the induction also picks
      the radius `r (j + 1)` after `L'`.
 
-   This last point fixes an order of choices that the merged step does not
-   have: `IsParamChart.exists_succ` picks `L'` after the whole of `D`,
+   This last point fixes an order of choices that the first merged step did
+   not have: it picked `L'` after the whole of `D`,
    radius `D.r (j + 1)` included, while the box estimates for slope `L'`
    need a radius chosen after `L'`. The slope bound comes from
    `exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow`, which
