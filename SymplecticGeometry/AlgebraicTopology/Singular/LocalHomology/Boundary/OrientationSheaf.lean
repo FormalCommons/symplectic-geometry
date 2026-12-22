@@ -302,9 +302,9 @@ theorem orientationSheafRelativeConeIso_hom_app_comp_germ (hE : Module.finrank �
         (relativeConeHomologyZeroSheafStalkIso (ModuleCat.of k k)
           (isTameBoundarySubset_boundary (n := n) M) x.val).hom ≫
         (relativeConeHomologyZeroIsoOfNotMem (ModuleCat.of k k) n
-          (val_notMem_of_subset_boundary
-            ((isTameBoundarySubset_boundary (n := n) M).subset_boundary_of_interiorOpens_eq hI)
-            x)).hom =
+          (I.notMem_of_mem_interior_of_subset_boundary x.property
+            ((isTameBoundarySubset_boundary (n := n) M).subset_boundary_of_interiorOpens_eq
+              hI))).hom =
       (orientationSheaf k M I).presheaf.germ U x.val hx ≫
         (orientationSheafStalkIsoOfMemInterior k M I x).hom ≫
         eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set M)) hE) := by

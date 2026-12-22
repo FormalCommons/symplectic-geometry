@@ -134,13 +134,6 @@ lemma disjoint_map_subtypeVal_interiorOpens (hN : N ⊆ I.boundary M)
   rintro _ ⟨x, -, rfl⟩
   exact x.property
 
-omit [FiniteDimensional ℝ E] in
-/-- For a model `I` of `M`, a point of the interior of `M`, seen in `M`, does not lie in a subset
-`N` of the boundary. -/
-lemma val_notMem_of_subset_boundary (hN : N ⊆ I.boundary M) (x : I.interior M) : x.val ∉ N :=
-  fun h ↦ Set.disjoint_left.1 (ModelWithCorners.disjoint_interior_boundary (I := I))
-    x.property (hN h)
-
 variable {Λ : Type w} [Ring Λ] (S : ModuleCat.{w} Λ)
 
 variable (n N I) in
@@ -293,7 +286,8 @@ theorem relativeConeHomologyZeroKPresheafPullbackIso_hom_app_singleton_comp_loca
       (relativeConeHomologyZeroKSheaf S hN).obj.map
           (homOfLE (Compacts.map_singleton continuous_subtypeVal x).ge).op ≫
         eqToHom (congrArg (fun P ↦ P.obj (op {x.val})) (relativeConeHomologyZeroKSheaf_obj S hN)) ≫
-        (relativeConeHomologyZeroIsoOfNotMem S n (val_notMem_of_subset_boundary hNI x)).hom := by
+        (relativeConeHomologyZeroIsoOfNotMem S n
+          (I.notMem_of_mem_interior_of_subset_boundary x.property hNI)).hom := by
   rw [relativeConeHomologyZeroIsoOfNotMem_hom]
   have hx : {x.val} ⊆ Subtype.val '' (({x} : Compacts (TopCat.of (I.interiorOpens M))) : Set _) :=
     Set.singleton_subset_iff.2 (Set.mem_image_of_mem Subtype.val (Set.mem_singleton x))
@@ -387,7 +381,8 @@ theorem relativeConeHomologyZeroKSheafPullbackIso_hom_hom_app_singleton_comp_loc
       (relativeConeHomologyZeroKSheaf S hN).obj.map
           (homOfLE (Compacts.map_singleton continuous_subtypeVal x).ge).op ≫
         eqToHom (congrArg (fun P ↦ P.obj (op {x.val})) (relativeConeHomologyZeroKSheaf_obj S hN)) ≫
-        (relativeConeHomologyZeroIsoOfNotMem S n (val_notMem_of_subset_boundary hNI x)).hom := by
+        (relativeConeHomologyZeroIsoOfNotMem S n
+          (I.notMem_of_mem_interior_of_subset_boundary x.property hNI)).hom := by
   rw [relativeConeHomologyZeroKSheafPullbackIso_hom_hom, NatTrans.comp_app, eqToHom_app]
   -- `erw`: the `eqToHom` that `eqToHom_app` gives ends at the value of the orientation K-sheaf
   -- read as a K-presheaf on `I.interiorOpens M`, the next one starts at it read on
@@ -697,7 +692,7 @@ theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_comp_germ
       (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN).presheaf.germ U x.val hx ≫
         (relativeConeHomologyZeroSheafStalkIso (ModuleCat.of k k) hN x.val).hom ≫
         (relativeConeHomologyZeroIsoOfNotMem (ModuleCat.of k k) n
-          (val_notMem_of_subset_boundary hNI x)).hom := by
+          (I.notMem_of_mem_interior_of_subset_boundary x.property hNI)).hom := by
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
   have hL : (({x} : Compacts (I.interior M)) : Set (I.interior M)) ⊆
       (Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)))).obj U := by
