@@ -13,15 +13,13 @@ import TauCeti.Geometry.Symplectic.Floer.Compactness.EnergyDensity
 import TauCeti.Geometry.Symplectic.Floer.Manifold
 import TauCeti.MeasureTheory.Integral.Bochner.Convergence
 import TauCeti.MeasureTheory.Integral.DominatedConvergence
-import TauCeti.MeasureTheory.Integral.EnergyConcentration
 import TauCeti.MeasureTheory.Integral.ShrinkingAffineImage
 import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
 import TauCeti.Topology.Algebra.Module.AddSMul
-import TauCeti.Topology.Algebra.Order.Field
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.Gap
-import SymplecticGeometry.MeasureTheory.Integral.Bochner.Set
+import SymplecticGeometry.MeasureTheory.Integral.ConcentrationAnnulus
 
 /-!
 # Energy of the necks between a bubble level and a child level
@@ -82,37 +80,24 @@ In the namespace `TauCeti.SmoothTwoForm`:
   every gap `η` with `0 < η ≤ η₁` and `η < δ`, one subsequence carries, at every point of the
   finite set `Z` of bubbling points, a bubble tree with mass gap `η` and neck energy below `δ`.
 
-The first two proofs bound the integral over a part of a difference of nested balls with
-`MeasureTheory.setIntegral_le_sub_of_subset_sdiff`
-(`SymplecticGeometry/MeasureTheory/Integral/Bochner/Set.lean`) and place the annulus
-between two balls of `ℝ × ℝ` with
-`Complex.preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset`
-(`SymplecticGeometry/Analysis/Complex/EquivRealProd.lean`).
+The first two bounds are the scaled bounds
+`MeasureTheory.eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball` and
+`MeasureTheory.eventually_setIntegral_annulus_lt_of_setIntegral_ball_eq`
+(`SymplecticGeometry/MeasureTheory/Integral/ConcentrationAnnulus.lean`), at the centres
+`sₙ + εₙ s'ₙ` and the scales `κₙ`.
 
 ## Proof
 
 The first two bounds come from the concentration of the mass `m' z` at `z`
 (`TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_setIntegral_ball_sdiff`), on balls of `ℝ × ℝ` about
-the centres `cₙ = sₙ + εₙ s'ₙ + κₙ z`, and from the area of the map `v` of the level over small
-punctured balls about `z`, which tends to `0` since that area density is integrable
-(`TauCeti.tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero`). Since
-`|σₙ - cₙ| = κₙ |s''ₙ - z|` is small compared with `κₙ`, the outer collar lies in
-`ball cₙ (2 r κₙ) \ ball cₙ (r κₙ / 8)`, and the annulus about the child lies in
-`ball cₙ (3 ρ κₙ)` minus the unit disc `ball σₙ (κₙ ε''ₙ)` of the child.
+the centres `cₙ = sₙ + εₙ s'ₙ + κₙ z`, and from the integrability of the area density of the map
+`v` of the level, by the scaled bounds above.
 
 The balls of `ℝ × ℝ` are those of its sup norm, while the annuli are taken for the norm of `ℂ`,
 which lies between the sup norm and twice it.
 This is why the inner radius of the second annulus is `2 κₙ ε''ₙ`: an annulus of `ℂ` with inner
 radius `κₙ ε''ₙ` meets the corners of the square `ball σₙ (κₙ ε''ₙ)`, which carries the energy
 `a''`. Tau Ceti's neck theorems then apply with the child scale `8 κₙ ε''ₙ`.
-
-The proof of the second bound adapts that of Tau Ceti's
-`TauCeti.SmoothTwoForm.eventually_setIntegral_ball_sdiff_ball_lt` (in
-`TauCeti/Geometry/Symplectic/Floer/Rescaling/Level.lean`), which bounds the energy of an annulus
-about a single bubbling point, to the annulus about a child level: choose the radius so that the
-mass converges and the area of `v` is small, bound the energy of the large ball, fit the annulus
-inside the large ball minus the unit disc of the child, and subtract the energy `a''` of that
-disc.
 
 For the third bound, the inner collar is the image of the annulus
 `Complex.closedAnnulus (R / 2) (3 * R / 2)` under
@@ -168,7 +153,6 @@ open Filter Function MeasureTheory Metric Set Topology
 open scoped Manifold
 
 open Complex (equivRealProdCLM preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_eq_image
-  preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset
   setIntegral_preimage_equivRealProdCLM_symm)
 
 namespace TauCeti.SmoothTwoForm
@@ -201,40 +185,10 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_of_tendsto
             ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
           ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
             3 * (r * (ε n * ε' n)) / 2},
-        ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η := by
-  intro η hη
-  -- The area of `v` over small punctured balls about `z` is small, and the energies of the
-  -- `uₙ` over the balls of radii `2 r κₙ` and `r κₙ / 8` about `cₙ` converge.
-  have hL := tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero one_pos h.integrable.integrableOn
-    (z := z)
-  have h2 := tendsto_const_mul_nhdsGT_zero (two_pos : (0 : ℝ) < 2)
-  have h8 := tendsto_const_mul_nhdsGT_zero (by norm_num : (0 : ℝ) < 8⁻¹)
-  have hm := h.tendsto_setIntegral_ball_sdiff hz
-  filter_upwards [self_mem_nhdsWithin, h2.eventually hm, h8.eventually hm, h2.eventually hloc,
-    (hL.comp h2).eventually (Iio_mem_nhds (half_pos hη)),
-    (hL.comp h8).eventually (Ioi_mem_nhds (neg_lt_zero.2 (half_pos hη)))]
-    with r (hr : 0 < r) hm2 hm8 hloc2 (hL2 : _ < η / 2) (hL8 : -(η / 2) < _)
-  simp only [comp_apply] at hL2 hL8
-  have hlt : (m' z + ∫ y in ball z (2 * r) \ {z},
-        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y) -
-      (m' z + ∫ y in ball z (8⁻¹ * r) \ {z},
-        ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y) < η := by
-    linarith
-  filter_upwards [hκ, hs'' (ball_mem_nhds z (by positivity : 0 < r / 8)), hloc2,
-    (hm2.sub hm8).eventually (gt_mem_nhds hlt)] with n hκn (hsn : dist _ _ < _) ⟨hint, hnn⟩ hEn
-  -- The annulus about `σₙ` lies in `ball cₙ (2 r κₙ) \ ball cₙ (r κₙ / 8)`, since
-  -- `|σₙ - cₙ| = κₙ |s''ₙ - z| < r κₙ / 8`.
-  have hσc : ‖s n + ε n • s' n + (ε n * ε' n) • s'' n - (s n + ε n • s' n + (ε n * ε' n) • z)‖ <
-      ε n * ε' n * (r / 8) := by
-    rw [← dist_eq_norm, dist_add_left, dist_smul₀, Real.norm_of_nonneg hκn.le]
-    exact mul_lt_mul_of_pos_left hsn hκn
-  rw [← setIntegral_preimage_equivRealProdCLM_symm]
-  refine (setIntegral_le_sub_of_subset_sdiff hint hnn measurableSet_ball.nullMeasurableSet
-    (ball_subset_ball (mul_le_mul_of_nonneg_left (by linarith) hκn.le))
-    ((preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset hσc).trans
-      (sdiff_le_sdiff (ball_subset_ball (by nlinarith)) (ball_subset_ball' ?_)))).trans_lt hEn
-  rw [dist_comm, dist_eq_norm]
-  linarith
+        ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < η :=
+  eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball
+    (c := fun n ↦ s n + ε n • s' n) (κ := fun n ↦ ε n * ε' n) hκ
+    (h.integrable.integrableAtFilter _) (h.tendsto_setIntegral_ball_sdiff hz) hloc hs''
 
 /-- **The annulus about a child level.** Let `z ∈ Z` be a bubbling point of a level, with
 eventually positive composed scales `κₙ = εₙ ε'ₙ`, carrying a child level at `z` with scales
@@ -264,39 +218,12 @@ theorem IsBubbleLevel.eventually_setIntegral_annulus_lt_of_isBubbleLevel
             ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
           ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
             2 * (ρ * (ε n * ε' n))},
-        ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < δ := by
-  -- The energies of the `uₙ` over the balls of radius `3 ρ κₙ` about `cₙ` converge to
-  -- `m' z` plus an area of `v` that is small for small `ρ`.
-  have hL := tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero one_pos h.integrable.integrableOn
-    (z := z)
-  have h3 := tendsto_const_mul_nhdsGT_zero (three_pos : (0 : ℝ) < 3)
-  filter_upwards [self_mem_nhdsWithin, h3.eventually (h.tendsto_setIntegral_ball_sdiff hz),
-    h3.eventually hloc, (hL.comp h3).eventually (Iio_mem_nhds (sub_pos.2 hηδ))]
-    with ρ (hρ : 0 < ρ) hm3 hloc3 (hL3 : _ < δ - η)
-  simp only [comp_apply] at hL3
-  have hlt : m' z + ∫ y in ball z (3 * ρ) \ {z},
-      ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y < a'' + δ := by
-    linarith
-  filter_upwards [hκ, hc.tendsto_center (ball_mem_nhds z hρ),
-    (tendsto_nhds_of_tendsto_nhdsWithin hc.tendsto_scale).eventually (gt_mem_nhds hρ),
-    hc.eventually_setIntegral_ball_eq, hloc3, hm3.eventually (gt_mem_nhds hlt)]
-    with n hκn (hsn : dist _ _ < _) (hεn : ε'' n < ρ) han ⟨hint, hnn⟩ hEn
-  -- The annulus about `σₙ` lies in `ball cₙ (3 ρ κₙ)` minus the unit disc `ball σₙ (κₙ ε''ₙ)` of
-  -- the child, which carries the energy `a''`, since `|σₙ - cₙ| = κₙ |s''ₙ - z| < ρ κₙ`.
-  have hσc : ‖s n + ε n • s' n + (ε n * ε' n) • s'' n - (s n + ε n • s' n + (ε n * ε' n) • z)‖ <
-      ε n * ε' n * ρ := by
-    rw [← dist_eq_norm, dist_add_left, dist_smul₀, Real.norm_of_nonneg hκn.le]
-    exact mul_lt_mul_of_pos_left hsn hκn
-  have hεκ : ε n * ε' n * ε'' n < ε n * ε' n * ρ := mul_lt_mul_of_pos_left hεn hκn
-  rw [← setIntegral_preimage_equivRealProdCLM_symm]
-  refine (setIntegral_le_sub_of_subset_sdiff hint hnn measurableSet_ball.nullMeasurableSet
-    (B' := ball (s n + ε n • s' n + (ε n * ε' n) • s'' n) (ε n * ε' n * ε'' n))
-    (ball_subset_ball' ?_)
-    ((preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset hσc).trans
-      (sdiff_le_sdiff (ball_subset_ball (by linarith))
-        (ball_subset_ball (by linarith))))).trans_lt (by rw [han]; linarith)
-  rw [dist_eq_norm]
-  nlinarith
+        ω.floerEnergyDensity (Ks n) (Kt n) (u n) (equivRealProdCLM w) < δ :=
+  eventually_setIntegral_annulus_lt_of_setIntegral_ball_eq
+    (c := fun n ↦ s n + ε n • s' n) (κ := fun n ↦ ε n * ε' n) hκ
+    (h.integrable.integrableAtFilter _) (h.tendsto_setIntegral_ball_sdiff hz) hloc
+    hc.tendsto_center (tendsto_nhds_of_tendsto_nhdsWithin hc.tendsto_scale)
+    hc.eventually_setIntegral_ball_eq hmη hηδ
 
 /-- **The inner collars of a level.** Let `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` be a level
 with eventually positive composed scales `κₙ = εₙ ε'ₙ` and composed centres `σₙ = sₙ + εₙ s'ₙ`.
