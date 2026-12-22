@@ -47,7 +47,7 @@ variable {ι κ G E H M F : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
   [TopologicalSpace M] [ChartedSpace H M] [UniformSpace F]
 
-/-- The maps `u k : G → M` converge to `v` in `C¹` on compact subsets of `s` along the filter
+/-- The maps `u k : G → M` converge to `v` in `C¹`, locally uniformly on `s`, along the filter
 `l`, read through the auxiliary map `e : M → F` and the charts of `M`: the maps `e ∘ u k`
 converge to `e ∘ v` locally uniformly on `s`; the values `u k y` converge to `v y` in `M` at
 every `y ∈ s`; and for every point `α` of `M`, the derivatives of `extChartAt I α ∘ u k`
