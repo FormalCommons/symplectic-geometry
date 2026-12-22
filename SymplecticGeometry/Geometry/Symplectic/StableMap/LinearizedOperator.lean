@@ -31,6 +31,10 @@ along `f`:
   linearization `SymplecticGeometry.StableMap.linearization` of the thickened operator with the
   zero perturbation term.
 
+`deriv_extChartAt_eventuallyEq_sectionCoord_comp_extChartAt_symm` states the step shared with
+`SymplecticGeometry.Geometry.Symplectic.StableMap.InhomogeneousLinearizedOperator`: near the
+chart centre, the chart reading of the variation is the coordinate reading of `ξ`.
+
 The map `f` is any smooth map with `f y = u 0 ⟨i, y⟩` for every `y`, not the restriction
 itself, so that every smooth family through `u 0` meets the same operator `D_f`: the bundle
 `f *ᵖ TM`, and so the type of `ξ`, would otherwise depend on the family and on its proof of
@@ -80,6 +84,42 @@ variable {E' H' M : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Topolog
 
 variable [IsManifold I ∞ M] [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)]
 
+/-- **The chart reading of the variation is the coordinate reading of `ξ`.** Let `u` be a smooth
+family, `f` a smooth map that agrees with `u 0` on the component `C i`, and `ξ` a section of
+`f *ᵖ TM` whose value at each `y` is the variation `∂_t u t` at `⟨i, y⟩` at `t = 0`. Near the
+chart image of `x`, the reading `w ↦ ∂_t (φ ∘ u t ∘ ψ⁻¹) w` at `t = 0` of the variation, in the
+extended charts `ψ` of `C i` at `x` and `φ` of `M` at `u 0 ⟨i, x⟩`, is the coordinate reading of
+`ξ` in the tangent trivialization at `u 0 ⟨i, x⟩`, composed with `ψ⁻¹`. -/
+theorem deriv_extChartAt_eventuallyEq_sectionCoord_comp_extChartAt_symm
+    (hu : IsSmoothFamily I u) {i : ι} (x : C i) {f : C^∞⟮𝓘(ℝ, ℂ), C i; I, M⟯}
+    (hf : ∀ y, f y = u 0 ⟨i, y⟩) {ξ : ∀ y, ((f : C i → M) *ᵖ (TangentSpace I)) y}
+    (hξ : ∀ y, ξ y = variation I u ⟨i, y⟩) :
+    (fun w ↦ deriv (fun t ↦
+        extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, (extChartAt 𝓘(ℝ, ℂ) x).symm w⟩)) 0) =ᶠ[
+        𝓝 (extChartAt 𝓘(ℝ, ℂ) x x)]
+      Manifold.sectionCoord ℝ (F := E') (V := TangentSpace I) f ξ
+        (u 0 ⟨i, x⟩) ∘ (extChartAt 𝓘(ℝ, ℂ) x).symm := by
+  set ψ := extChartAt 𝓘(ℝ, ℂ) x
+  have hψ : Tendsto ψ.symm (𝓝 (ψ x)) (𝓝 x) := by
+    simpa only [ψ, extChartAt_to_inv] using
+      (continuousAt_extChartAt_symm (I := 𝓘(ℝ, ℂ)) x).tendsto
+  have hu2 := hu.contMDiffAt (n := 2) i (0, x)
+  -- Near `x`, `f` stays in the chart of `M` at `f x = u 0 ⟨i, x⟩`.
+  have hsrc : ∀ᶠ y in 𝓝 x, f y ∈ (chartAt H' (u 0 ⟨i, x⟩)).source :=
+    f.contMDiff.continuous.continuousAt.preimage_mem_nhds (hf x ▸ chart_source_mem_nhds H' _)
+  -- The tangent trivialization at `u 0 ⟨i, x⟩` is the derivative of the chart there.
+  filter_upwards [hψ.eventually (ContMDiffAt.eventually_deriv_extChartAt_apply_eq
+    (f := fun t y ↦ u t ⟨i, y⟩) (hu2.of_le one_le_two) (mem_extChartAt_source _)),
+    hψ.eventually hsrc] with w h1 h2
+  refine h1.trans ?_
+  rw [← Manifold.curveVelocity_apply, ← variation_apply, ← hξ]
+  -- The coordinate reading of `ξ` is its image under the trivialization at `u 0 ⟨i, x⟩`.
+  have hc := DFunLike.congr_fun (TangentBundle.continuousLinearMapAt_trivializationAt (𝕜 := ℝ)
+    (I := I) (x₀ := u 0 ⟨i, x⟩) h2) (ξ (ψ.symm w))
+  rw [Function.comp_apply, ← hf (ψ.symm w)]
+  exact ((Manifold.sectionCoord_apply (𝕜 := ℝ) (F := E') (V := TangentSpace I)
+    f ξ (u 0 ⟨i, x⟩) (ψ.symm w)).trans hc).symm
+
 /-- **The derivative of `∂bar_J` at a zero is Tau Ceti's linearization.** Let `u` be a smooth
 family, `f` a smooth map that agrees with `u 0` on the component `C i`, and `ξ` the section of
 `f *ᵖ TM` given by the variation `∂_t u t` at `t = 0` along `C i`. At a point `x` of `C i` where
@@ -92,38 +132,14 @@ theorem sectionDeriv_delbar_eq_normalizedManifoldCauchyRiemannLinearization [I.B
     (hξ : ∀ y, ξ y = variation I u ⟨i, y⟩) :
     sectionDeriv u (fun t z ↦ delbar J (u t) z) ⟨i, x⟩ =
       normalizedManifoldCauchyRiemannLinearization f J ξ x := by
-  set ψ := extChartAt 𝓘(ℝ, ℂ) x
-  have hψ : Tendsto ψ.symm (𝓝 (ψ x)) (𝓝 x) := by
-    simpa only [ψ, extChartAt_to_inv] using
-      (continuousAt_extChartAt_symm (I := 𝓘(ℝ, ℂ)) x).tendsto
-  have hu2 := hu.contMDiffAt (n := 2) i (0, x)
-  -- Near `x`, `f` stays in the chart of `M` at `f x = u 0 ⟨i, x⟩`.
-  have hsrc : ∀ᶠ y in 𝓝 x, f y ∈ (chartAt H' (u 0 ⟨i, x⟩)).source :=
-    f.contMDiff.continuous.continuousAt.preimage_mem_nhds (hf x ▸ chart_source_mem_nhds H' _)
-  -- Near `ψ x`, the library's direction is the coordinate reading of `ξ`, since the tangent
-  -- trivialization at `u 0 ⟨i, x⟩` is the derivative of the chart there.
-  have hdir : (fun w ↦ deriv (fun t ↦
-        extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, ψ.symm w⟩)) 0) =ᶠ[𝓝 (ψ x)]
-      Manifold.sectionCoord ℝ (F := E') (V := TangentSpace I) f ξ
-        (u 0 ⟨i, x⟩) ∘ ψ.symm := by
-    filter_upwards [hψ.eventually (ContMDiffAt.eventually_deriv_extChartAt_apply_eq
-      (f := fun t y ↦ u t ⟨i, y⟩) (hu2.of_le one_le_two) (mem_extChartAt_source _)),
-      hψ.eventually hsrc] with w h1 h2
-    refine h1.trans ?_
-    rw [← Manifold.curveVelocity_apply, ← variation_apply, ← hξ]
-    -- The coordinate reading of `ξ` is its image under the trivialization at `u 0 ⟨i, x⟩`.
-    have hc := DFunLike.congr_fun (TangentBundle.continuousLinearMapAt_trivializationAt (𝕜 := ℝ)
-      (I := I) (x₀ := u 0 ⟨i, x⟩) h2) (ξ (ψ.symm w))
-    rw [Function.comp_apply, ← hf (ψ.symm w)]
-    exact ((Manifold.sectionCoord_apply (𝕜 := ℝ) (F := E') (V := TangentSpace I)
-      f ξ (u 0 ⟨i, x⟩) (ψ.symm w)).trans hc).symm
   have hj : (ContinuousLinearMap.lsmul ℝ ℂ Complex.I : ℂ →L[ℝ] ℂ) =
       Complex.I • ContinuousLinearMap.id ℝ ℂ := by
     ext v
     simp
-  rw [sectionDeriv_delbar_eq_normalizedCauchyRiemannLinearization J hu2 h0,
-    normalizedManifoldCauchyRiemannLinearization_def, hdir.normalizedCauchyRiemannLinearization_eq,
-    hj]
+  rw [sectionDeriv_delbar_eq_normalizedCauchyRiemannLinearization J (hu.contMDiffAt i (0, x)) h0,
+    normalizedManifoldCauchyRiemannLinearization_def,
+    (deriv_extChartAt_eventuallyEq_sectionCoord_comp_extChartAt_symm hu x hf hξ
+      ).normalizedCauchyRiemannLinearization_eq, hj]
   have hw : writtenInExtChartAt 𝓘(ℝ, ℂ) I x f =
       writtenInExtChartAt 𝓘(ℝ, ℂ) I x fun y ↦ u 0 ⟨i, y⟩ := by
     rw [funext hf]
