@@ -249,7 +249,7 @@ noncomputable def sheafPullbackCompPushforwardIso :
       (hf.isOpenMap.functor.obj ⊤).sheafRestrict :=
   Functor.sheafPushforwardContinuousComp' (F := Opens.map hf.isoFunctorObjTop.hom)
     (G := hf.functor)
-    (FG := (hf.isOpenMap.functor.obj ⊤).isOpenEmbedding_ofHom_val.functor)
+    (FG := (hf.isOpenMap.functor.obj ⊤).isOpenEmbedding_ofHomVal.functor)
     (NatIso.ofComponents fun V ↦ eqToIso (hf.functor_obj_map_isoFunctorObjTop_hom V)) _ _ _ _
 
 variable {C}
@@ -286,11 +286,11 @@ variable {X : TopCat.{u}} (U : Opens X) {A : Type v} [Category.{w} A]
 
 /-- The sections of the restriction of a sheaf `F` to `U` over an open `V` of `U` are the sections
 of `F` over the image of `V` in `X`. Unlike Mathlib's `Opens.sheafRestrict_obj_obj_obj`, the image
-is taken along `Opens.isOpenEmbedding_ofHom_val`, so that this equation type-checks without
+is taken along `Opens.isOpenEmbedding_ofHomVal`, so that this equation type-checks without
 unfolding `Opens.sheafRestrict` and can serve as the proof of an `eqToHom`. -/
 lemma sheafRestrict_obj_obj_obj' (F : Sheaf (Opens.grothendieckTopology X) A) (V : Opens U) :
     (U.sheafRestrict.obj F).obj.obj (op V) =
-      F.obj.obj (op (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)) :=
+      F.obj.obj (op (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)) :=
   (rfl)
 
 /-- The `eqToHom` of `Opens.sheafRestrict_obj_obj_obj'` is an identity: followed by a morphism `g`
@@ -298,7 +298,7 @@ out of the sections of `F` over the image of `V`, it gives `g`, now read as a mo
 sections of the restriction of `F` over `V`. -/
 lemma eqToHom_sheafRestrict_obj_obj_obj'_comp (F : Sheaf (Opens.grothendieckTopology X) A)
     (V : Opens U) {Z : A}
-    (g : F.obj.obj (op (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)) ⟶ Z) :
+    (g : F.obj.obj (op (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)) ⟶ Z) :
     eqToHom (U.sheafRestrict_obj_obj_obj' F V) ≫ g = g :=
   (eq_whisker (eqToHom_refl _ _) g).trans (Category.id_comp g)
 
@@ -308,7 +308,7 @@ the sections of `F` over the image of `V`, it gives `g`, now read as a morphism 
 of the restriction of `F` over `V`. -/
 lemma comp_eqToHom_sheafRestrict_obj_obj_obj'_symm (F : Sheaf (Opens.grothendieckTopology X) A)
     (V : Opens U) {Z : A}
-    (g : Z ⟶ F.obj.obj (op (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V))) :
+    (g : Z ⟶ F.obj.obj (op (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V))) :
     g ≫ eqToHom (U.sheafRestrict_obj_obj_obj' F V).symm = g :=
   (whisker_eq g (eqToHom_refl _ _)).trans (Category.comp_id g)
 
@@ -321,7 +321,7 @@ back that sheaf, naturally in the sheaf. -/
 noncomputable def pushforwardCompSheafRestrictIso :
     TopCat.Sheaf.pushforward A U.ofHomVal ⋙
       U.sheafRestrict ≅ 𝟭 ((TopCat.of U).Sheaf A) :=
-  U.isOpenEmbedding_ofHom_val.pushforwardCompSheafPushforwardIso A
+  U.isOpenEmbedding_ofHomVal.pushforwardCompSheafPushforwardIso A
 
 variable {A}
 
@@ -343,11 +343,11 @@ lemma sheafRestrictPushforwardIso_hom_hom_app (G : (TopCat.of U).Sheaf A) (V : O
     (U.sheafRestrictPushforwardIso G).hom.hom.app (op V) =
       eqToHom (U.sheafRestrict_obj_obj_obj' _ V) ≫
         eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj U.ofHomVal G
-          (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)) ≫
-        G.obj.map (eqToHom (map_functor_eq' _ U.isOpenEmbedding_ofHom_val V).symm).op := by
+          (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)) ≫
+        G.obj.map (eqToHom (map_functor_eq' _ U.isOpenEmbedding_ofHomVal V).symm).op := by
   -- both `eqToHom`s are identities: removing them leaves Mathlib's description of the component
   rw [eqToHom_sheafRestrict_obj_obj_obj'_comp, TopCat.Sheaf.eqToHom_pushforward_obj_obj_obj_comp]
-  exact U.isOpenEmbedding_ofHom_val.pushforwardCompSheafPushforwardIso_hom_app_hom_app G V
+  exact U.isOpenEmbedding_ofHomVal.pushforwardCompSheafPushforwardIso_hom_app_hom_app G V
 
 /-- On an open `V` of `U`, the inverse of `sheafRestrictPushforwardIso` is the restriction map of
 `G` along the equality of the preimage of the image of `V` with `V`, followed by the `eqToHom`s of
@@ -356,14 +356,14 @@ lemma sheafRestrictPushforwardIso_hom_hom_app (G : (TopCat.of U).Sheaf A) (V : O
 @[simp]
 lemma sheafRestrictPushforwardIso_inv_hom_app (G : (TopCat.of U).Sheaf A) (V : Opens U) :
     (U.sheafRestrictPushforwardIso G).inv.hom.app (op V) =
-      G.obj.map (eqToHom (map_functor_eq' _ U.isOpenEmbedding_ofHom_val V)).op ≫
+      G.obj.map (eqToHom (map_functor_eq' _ U.isOpenEmbedding_ofHomVal V)).op ≫
         eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj U.ofHomVal G
-          (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)).symm ≫
+          (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)).symm ≫
         eqToHom (U.sheafRestrict_obj_obj_obj' _ V).symm := by
   -- both `eqToHom`s are identities: removing them leaves Mathlib's description of the component
   rw [← Category.assoc, comp_eqToHom_sheafRestrict_obj_obj_obj'_symm,
     TopCat.Sheaf.comp_eqToHom_pushforward_obj_obj_obj_symm]
-  exact U.isOpenEmbedding_ofHom_val.pushforwardCompSheafPushforwardIso_inv_app_hom_app G V
+  exact U.isOpenEmbedding_ofHomVal.pushforwardCompSheafPushforwardIso_inv_app_hom_app G V
 
 section RestrictPreimage
 
@@ -379,7 +379,7 @@ noncomputable def pushforwardCompSheafRestrictIsoRestrictPreimage :
         TopCat.Sheaf.pushforward A (TopCat.ofHom (f.hom.restrictPreimage U) :
           TopCat.of ((Opens.map f).obj U) ⟶ TopCat.of U) :=
   -- both composites of functors on opens send `V ⊆ U` to `f⁻¹(V)`
-  Functor.sheafPushforwardContinuousComp' (F := U.isOpenEmbedding_ofHom_val.functor)
+  Functor.sheafPushforwardContinuousComp' (F := U.isOpenEmbedding_ofHomVal.functor)
     (G := Opens.map f)
     (NatIso.ofComponents (fun V ↦ eqToIso (by
       ext x
@@ -404,10 +404,10 @@ lemma pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app (G : X.She
       G.obj.map (homOfLE (by
         rintro x ⟨y, hy, rfl⟩
         exact ⟨_, hy, rfl⟩) :
-          (((Opens.map f).obj U).isOpenEmbedding_ofHom_val.isOpenMap.functor.obj
+          (((Opens.map f).obj U).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
             ((Opens.map (TopCat.ofHom (f.hom.restrictPreimage U) :
               TopCat.of ((Opens.map f).obj U) ⟶ TopCat.of U)).obj V)) ⟶
-          (Opens.map f).obj (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)).op := by
+          (Opens.map f).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)).op := by
   rw [pushforwardCompSheafRestrictIsoRestrictPreimage]
   -- `erw`: the instances of continuity in the statement are those of `Opens.sheafRestrict`, which
   -- agree with those of the definition only up to unfolding
@@ -431,7 +431,7 @@ is Mathlib's `Adjunction.sheafPushforwardContinuous` applied to the adjunction
 noncomputable def sheafRestrictPushforwardAdjunction :
     U.sheafRestrict ⊣
       TopCat.Sheaf.pushforward A U.ofHomVal :=
-  U.isOpenEmbedding_ofHom_val.isOpenMap.adjunction.sheafPushforwardContinuous (E := A) _ _
+  U.isOpenEmbedding_ofHomVal.isOpenMap.adjunction.sheafPushforwardContinuous (E := A) _ _
 
 variable {A}
 
@@ -444,7 +444,7 @@ pushforward, so that composites with the unit reassociate after a rewrite. -/
 lemma sheafRestrictPushforwardAdjunction_unit_app_hom_app
     (F : Sheaf (Opens.grothendieckTopology X) A) (W : Opens X) :
     ((U.sheafRestrictPushforwardAdjunction A).unit.app F).hom.app (op W) =
-      F.obj.map (homOfLE (U.isOpenEmbedding_ofHom_val.isOpenMap.functor_obj_map_obj_le W)).op ≫
+      F.obj.map (homOfLE (U.isOpenEmbedding_ofHomVal.isOpenMap.functor_obj_map_obj_le W)).op ≫
         eqToHom (U.sheafRestrict_obj_obj_obj' F
           ((Opens.map U.ofHomVal).obj W)).symm ≫
         eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj U.ofHomVal
@@ -456,7 +456,7 @@ lemma sheafRestrictPushforwardAdjunction_unit_app_hom_app
   refine Eq.trans ?_ (TopCat.Sheaf.comp_eqToHom_pushforward_obj_obj_obj_symm _ _ W _).symm
   refine Eq.trans ?_ (U.comp_eqToHom_sheafRestrict_obj_obj_obj'_symm F _ _).symm
   exact Adjunction.sheafPushforwardContinuous_unit_app_hom_app
-    U.isOpenEmbedding_ofHom_val.isOpenMap.adjunction _ _ F (op W)
+    U.isOpenEmbedding_ofHomVal.isOpenMap.adjunction _ _ F (op W)
 
 variable (A) in
 /-- The counit of `sheafRestrictPushforwardAdjunction` is the isomorphism
@@ -512,7 +512,7 @@ type without unfolding `Opens.sheafRestrict`. -/
 lemma constantSheafAdj_unit_app_comp_map_comp_constantSheafCompSheafRestrictIso_hom (M : A) :
     (constantSheafAdj _ A Limits.isTerminalTop).unit.app M ≫
       ((constantSheaf (Opens.grothendieckTopology X) A).obj M).obj.map
-        (homOfLE le_top : U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj ⊤ ⟶ ⊤).op ≫
+        (homOfLE le_top : U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj ⊤ ⟶ ⊤).op ≫
       eqToHom (U.sheafRestrict_obj_obj_obj' _ ⊤).symm ≫
       ((U.constantSheafCompSheafRestrictIso A).hom.app M).hom.app (op ⊤) =
     (constantSheafAdj _ A (Limits.isTerminalTop : Limits.IsTerminal (⊤ : Opens U))).unit.app M := by
@@ -665,7 +665,7 @@ theorem pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app
     (TopCat.Sheaf.pullbackPushforwardUnit f F).app (op V) ≫
         ((TopCat.Sheaf.pullback C f).obj F).presheaf.map
           (homOfLE (by subst hg; rintro _ ⟨_, hy, rfl⟩; exact hy) :
-            U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj ((Opens.map g).obj V) ⟶
+            U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj ((Opens.map g).obj V) ⟶
               (Opens.map f).obj V).op ≫
         eqToHom (U.sheafRestrict_obj_obj_obj' _ _).symm ≫
         ((pullbackCompSheafRestrictIso C f U hg).hom.app F).hom.app
@@ -709,7 +709,7 @@ noncomputable def pullbackCompSheafRestrictIsoRestrictPreimage (V : Opens Y) :
       (g := TopCat.ofHom (f.hom.restrictPreimage V) ≫ V.ofHomVal) rfl ≪≫
     (TopCat.Sheaf.pullbackCompIsoOfEq C (f := _)
       (g := V.ofHomVal) rfl).symm ≪≫
-    Functor.isoWhiskerRight (V.isOpenEmbedding_ofHom_val.sheafPullbackIso C) _
+    Functor.isoWhiskerRight (V.isOpenEmbedding_ofHomVal.sheafPullbackIso C) _
 
 variable (C) in
 theorem pullbackCompSheafRestrictIsoRestrictPreimage_def (V : Opens Y) :
@@ -718,7 +718,7 @@ theorem pullbackCompSheafRestrictIsoRestrictPreimage_def (V : Opens Y) :
           (g := TopCat.ofHom (f.hom.restrictPreimage V) ≫ V.ofHomVal) rfl ≪≫
         (TopCat.Sheaf.pullbackCompIsoOfEq C (f := _)
       (g := V.ofHomVal) rfl).symm ≪≫
-        Functor.isoWhiskerRight (V.isOpenEmbedding_ofHom_val.sheafPullbackIso C) _ :=
+        Functor.isoWhiskerRight (V.isOpenEmbedding_ofHomVal.sheafPullbackIso C) _ :=
   (rfl)
 
 end Pullback
@@ -734,7 +734,7 @@ theorem isIso_stalkFunctor_map_of_isIso_sheafRestrict_map {F G : TopCat.Sheaf C 
     IsIso ((TopCat.Presheaf.stalkFunctor C x).map φ.hom) := by
   refine TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app _ fun W hxW ↦ ?_
   -- the image in `X` of `W ∩ U`, seen as an open of `U`
-  refine ⟨U.isOpenEmbedding_ofHom_val.functor.obj ((Opens.map U.ofHomVal).obj W),
+  refine ⟨U.isOpenEmbedding_ofHomVal.functor.obj ((Opens.map U.ofHomVal).obj W),
     Set.image_preimage_subset _ _, ⟨⟨x, hx⟩, hxW, rfl⟩, ?_⟩
   have : IsIso ((U.sheafRestrict.map φ).hom.app (op ((Opens.map U.ofHomVal).obj W))) :=
     inferInstance
@@ -753,14 +753,14 @@ theorem isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app (F : 
   obtain ⟨V, hVW, hxV, hV⟩ := h W hxW
   refine ⟨V, hVW, hxV, ?_⟩
   have e : F.presheaf.map
-        (homOfLE (U.isOpenEmbedding_ofHom_val.isOpenMap.functor_obj_map_obj_le V)).op =
+        (homOfLE (U.isOpenEmbedding_ofHomVal.isOpenMap.functor_obj_map_obj_le V)).op =
         F.presheaf.map (homOfLE inf_le_left).op ≫
           F.presheaf.map (eqToHom (functor_map_eq_inf U V)).op := by
     rw [← Functor.map_comp, ← op_comp]
     congr 2
   have : IsIso (F.presheaf.map (eqToHom (functor_map_eq_inf U V)).op) := inferInstance
   have : IsIso (F.presheaf.map
-      (homOfLE (U.isOpenEmbedding_ofHom_val.isOpenMap.functor_obj_map_obj_le V)).op) :=
+      (homOfLE (U.isOpenEmbedding_ofHomVal.isOpenMap.functor_obj_map_obj_le V)).op) :=
     e ▸ IsIso.comp_isIso' hV this
   rw [sheafRestrictPushforwardAdjunction_unit_app_hom_app]
   infer_instance
@@ -791,8 +791,8 @@ noncomputable def sheafRestrictStalkIso (F : X.Sheaf C) (x : U) :
     TopCat.Presheaf.stalk (X := TopCat.of U) (U.sheafRestrict.obj F).obj x ≅
       F.presheaf.stalk (x : X) :=
   -- `functorNhds x` is a left adjoint, hence initial, so its opposite is final
-  haveI := Functor.initial_of_adjunction (U.isOpenEmbedding_ofHom_val.adjunctionNhds x)
-  Functor.Final.colimitIso (U.isOpenEmbedding_ofHom_val.functorNhds x).op
+  haveI := Functor.initial_of_adjunction (U.isOpenEmbedding_ofHomVal.adjunctionNhds x)
+  Functor.Final.colimitIso (U.isOpenEmbedding_ofHomVal.functorNhds x).op
     ((OpenNhds.inclusion (x : X)).op ⋙ F.presheaf)
 
 /-- `sheafRestrictStalkIso` sends the germ at `x` of a section of the restriction of `F` over an
@@ -801,14 +801,14 @@ open `W` of `U` to the germ at `x` of the same section of `F` over the image of 
 theorem germ_sheafRestrictStalkIso_hom (F : X.Sheaf C) (W : Opens U) (x : U) (hx : x ∈ W) :
     TopCat.Presheaf.germ (X := TopCat.of U) (U.sheafRestrict.obj F).obj W x hx ≫
         (U.sheafRestrictStalkIso F x).hom =
-      F.presheaf.germ (U.isOpenEmbedding_ofHom_val.functor.obj W) x
-        ((IsOpenMap.apply_mem_functor_obj_iff U.isOpenEmbedding_ofHom_val.isOpenMap
-          U.isOpenEmbedding_ofHom_val.injective).2 hx) :=
+      F.presheaf.germ (U.isOpenEmbedding_ofHomVal.functor.obj W) x
+        ((IsOpenMap.apply_mem_functor_obj_iff U.isOpenEmbedding_ofHomVal.isOpenMap
+          U.isOpenEmbedding_ofHomVal.injective).2 hx) :=
   -- the membership on the right is `apply_mem_functor_obj_iff` and not `⟨x, hx, rfl⟩`, whose type
   -- is the existential that the image unfolds to: `rw` matches lemmas about germs of `F` with
   -- this germ only if that proof has the type that `germ` expects
-  haveI := Functor.initial_of_adjunction (U.isOpenEmbedding_ofHom_val.adjunctionNhds x)
-  Functor.Final.ι_colimitIso_hom (U.isOpenEmbedding_ofHom_val.functorNhds x).op
+  haveI := Functor.initial_of_adjunction (U.isOpenEmbedding_ofHomVal.adjunctionNhds x)
+  Functor.Final.ι_colimitIso_hom (U.isOpenEmbedding_ofHomVal.functorNhds x).op
     ((OpenNhds.inclusion (x : X)).op ⋙ F.presheaf) (op ⟨W, hx⟩)
 
 /-- `germ_sheafRestrictStalkIso_hom` followed by a morphism `h` out of the stalk of `F`. -/
@@ -817,9 +817,9 @@ theorem germ_sheafRestrictStalkIso_hom_assoc (F : X.Sheaf C) (W : Opens U) (x : 
     {Z : C} (h : F.presheaf.stalk (x : X) ⟶ Z) :
     TopCat.Presheaf.germ (X := TopCat.of U) (U.sheafRestrict.obj F).obj W x hx ≫
         (U.sheafRestrictStalkIso F x).hom ≫ h =
-      F.presheaf.germ (U.isOpenEmbedding_ofHom_val.functor.obj W) x
-        ((IsOpenMap.apply_mem_functor_obj_iff U.isOpenEmbedding_ofHom_val.isOpenMap
-          U.isOpenEmbedding_ofHom_val.injective).2 hx) ≫ h :=
+      F.presheaf.germ (U.isOpenEmbedding_ofHomVal.functor.obj W) x
+        ((IsOpenMap.apply_mem_functor_obj_iff U.isOpenEmbedding_ofHomVal.isOpenMap
+          U.isOpenEmbedding_ofHomVal.injective).2 hx) ≫ h :=
   -- written out, not generated by `@[reassoc]`: the generated form keeps, as the source of the
   -- composite on the right, the sections of the restriction of `F` over `W`, which are those of
   -- `F` over the image of `W` only by unfolding `Opens.sheafRestrict`, so that lemmas about
@@ -832,25 +832,25 @@ in `X` of an open `W` of `U` to the germ at `x` of the same section of the restr
 germ. -/
 @[simp]
 theorem germ_sheafRestrictStalkIso_inv (F : X.Sheaf C) (W : Opens U) (x : U)
-    (hx : (x : X) ∈ U.isOpenEmbedding_ofHom_val.functor.obj W) :
-    F.presheaf.germ (U.isOpenEmbedding_ofHom_val.functor.obj W) x hx ≫
+    (hx : (x : X) ∈ U.isOpenEmbedding_ofHomVal.functor.obj W) :
+    F.presheaf.germ (U.isOpenEmbedding_ofHomVal.functor.obj W) x hx ≫
         (U.sheafRestrictStalkIso F x).inv =
       TopCat.Presheaf.germ (X := TopCat.of U) (U.sheafRestrict.obj F).obj W x
-        ((IsOpenMap.apply_mem_functor_obj_iff U.isOpenEmbedding_ofHom_val.isOpenMap
-          U.isOpenEmbedding_ofHom_val.injective).1 hx) :=
+        ((IsOpenMap.apply_mem_functor_obj_iff U.isOpenEmbedding_ofHomVal.isOpenMap
+          U.isOpenEmbedding_ofHomVal.injective).1 hx) :=
   (Iso.comp_inv_eq _).2 (germ_sheafRestrictStalkIso_hom U F W x _).symm
 
 /-- `germ_sheafRestrictStalkIso_inv` followed by a morphism `h` out of the stalk at `x` of the
 restriction of `F` to `U`. -/
 @[simp]
 theorem germ_sheafRestrictStalkIso_inv_assoc (F : X.Sheaf C) (W : Opens U) (x : U)
-    (hx : (x : X) ∈ U.isOpenEmbedding_ofHom_val.functor.obj W) {Z : C}
+    (hx : (x : X) ∈ U.isOpenEmbedding_ofHomVal.functor.obj W) {Z : C}
     (h : TopCat.Presheaf.stalk (X := TopCat.of U) (U.sheafRestrict.obj F).obj x ⟶ Z) :
-    F.presheaf.germ (U.isOpenEmbedding_ofHom_val.functor.obj W) x hx ≫
+    F.presheaf.germ (U.isOpenEmbedding_ofHomVal.functor.obj W) x hx ≫
         (U.sheafRestrictStalkIso F x).inv ≫ h =
       TopCat.Presheaf.germ (X := TopCat.of U) (U.sheafRestrict.obj F).obj W x
-        ((IsOpenMap.apply_mem_functor_obj_iff U.isOpenEmbedding_ofHom_val.isOpenMap
-          U.isOpenEmbedding_ofHom_val.injective).1 hx) ≫ h :=
+        ((IsOpenMap.apply_mem_functor_obj_iff U.isOpenEmbedding_ofHomVal.isOpenMap
+          U.isOpenEmbedding_ofHomVal.injective).1 hx) ≫ h :=
   -- written out, not generated by `@[reassoc]`: the generated form keeps, as the source of the
   -- composite on the right, the sections of `F` over the image of `W`, which are those of the
   -- restriction of `F` over `W` only by unfolding `Opens.sheafRestrict`, so that lemmas about
@@ -899,10 +899,10 @@ the component of `φ` at `V` followed by the germ of `G` at `x`. -/
 @[reassoc (attr := simp)]
 theorem germ_sheafRestrictStalkMap {F G : X.Sheaf C}
     (φ : U.sheafRestrict.obj F ⟶ U.sheafRestrict.obj G) (V : Opens U) (x : U)
-    (hx : (x : X) ∈ U.isOpenEmbedding_ofHom_val.functor.obj V) :
-    F.presheaf.germ (U.isOpenEmbedding_ofHom_val.functor.obj V) x hx ≫
+    (hx : (x : X) ∈ U.isOpenEmbedding_ofHomVal.functor.obj V) :
+    F.presheaf.germ (U.isOpenEmbedding_ofHomVal.functor.obj V) x hx ≫
         U.sheafRestrictStalkMap φ x =
-      φ.hom.app (op V) ≫ G.presheaf.germ (U.isOpenEmbedding_ofHom_val.functor.obj V) x hx := by
+      φ.hom.app (op V) ≫ G.presheaf.germ (U.isOpenEmbedding_ofHomVal.functor.obj V) x hx := by
   rw [sheafRestrictStalkMap_def, germ_sheafRestrictStalkIso_inv_assoc,
     TopCat.Presheaf.stalkFunctor_map_germ_assoc, germ_sheafRestrictStalkIso_hom]
 
@@ -990,7 +990,7 @@ theorem stalkPullbackIso_hom_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_ma
       (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set X)))) F x V hV]
   rw [← TopCat.Presheaf.germ_res_assoc _
       (homOfLE (by rintro _ ⟨_, hy, rfl⟩; exact hy) :
-        U.isOpenEmbedding_ofHom_val.functor.obj
+        U.isOpenEmbedding_ofHomVal.functor.obj
           ((Opens.map (TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set X))))).obj V) ⟶
         (Opens.map (TopCat.ofHom f)).obj V) (x : X) ⟨x, hxV, rfl⟩]
   -- `erw`: the opens of `TopCat.of X` in the goal carry the topology of `X`, and those of the germ
@@ -1140,7 +1140,7 @@ lemma sheafRestrictPushforwardIso_hom_hom_app (G : (TopCat.of s).Sheaf A)
     (hs.sheafRestrictPushforwardIso G).hom.hom.app (op V) =
       eqToHom (Opens.sheafRestrict_obj_obj_obj' ⟨s, hs⟩ _ V) ≫
         eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj (TopCat.ofHom (ContinuousMap.subtypeVal s))
-          G ((Opens.isOpenEmbedding_ofHom_val ⟨s, hs⟩).isOpenMap.functor.obj V)) ≫
+          G ((Opens.isOpenEmbedding_ofHomVal ⟨s, hs⟩).isOpenMap.functor.obj V)) ≫
         G.obj.map (eqToHom (Opens.map_functor_eq' (TopCat.ofHom (ContinuousMap.subtypeVal s))
           hs.isOpenEmbedding_subtypeVal V).symm).op :=
   Opens.sheafRestrictPushforwardIso_hom_hom_app ⟨s, hs⟩ G V
@@ -1156,7 +1156,7 @@ lemma sheafRestrictPushforwardIso_inv_hom_app (G : (TopCat.of s).Sheaf A)
       G.obj.map (eqToHom (Opens.map_functor_eq' (TopCat.ofHom (ContinuousMap.subtypeVal s))
           hs.isOpenEmbedding_subtypeVal V)).op ≫
         eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj (TopCat.ofHom (ContinuousMap.subtypeVal s))
-          G ((Opens.isOpenEmbedding_ofHom_val ⟨s, hs⟩).isOpenMap.functor.obj V)).symm ≫
+          G ((Opens.isOpenEmbedding_ofHomVal ⟨s, hs⟩).isOpenMap.functor.obj V)).symm ≫
         eqToHom (Opens.sheafRestrict_obj_obj_obj' ⟨s, hs⟩ _ V).symm :=
   Opens.sheafRestrictPushforwardIso_inv_hom_app ⟨s, hs⟩ G V
 
@@ -1177,12 +1177,12 @@ lemma sheafRestrictPushforwardAdjunction_def :
 
 /-- For an open subset `s` of `X` and an open `W` of `X`, the image in `X` of the preimage of `W`
 in `s` lies in `W`. This is `IsOpenMap.functor_obj_map_obj_le`, with the image taken along
-`Opens.isOpenEmbedding_ofHom_val` and the preimage along `ContinuousMap.subtypeVal s`, the two forms
+`Opens.isOpenEmbedding_ofHomVal` and the preimage along `ContinuousMap.subtypeVal s`, the two forms
 of the inclusion of `s` in which `IsOpen.sheafRestrictPushforwardAdjunction` is stated. -/
 lemma functor_obj_map_obj_subtypeVal_le (W : Opens X) :
-    (Opens.isOpenEmbedding_ofHom_val ⟨s, hs⟩).isOpenMap.functor.obj
+    (Opens.isOpenEmbedding_ofHomVal ⟨s, hs⟩).isOpenMap.functor.obj
       ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal s))).obj W) ≤ W :=
-  (Opens.isOpenEmbedding_ofHom_val ⟨s, hs⟩).isOpenMap.functor_obj_map_obj_le W
+  (Opens.isOpenEmbedding_ofHomVal ⟨s, hs⟩).isOpenMap.functor_obj_map_obj_le W
 
 /-- On an open `W` of `X`, the unit of `IsOpen.sheafRestrictPushforwardAdjunction` at a sheaf `F`
 is the restriction map of `F` from `W` to `W ∩ s`, the image of the preimage `ι⁻¹(W)` in `s`. The

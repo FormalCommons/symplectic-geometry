@@ -283,8 +283,8 @@ theorem stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf_comp_hom 
   -- `TopCat.KPresheaf.kRestrict_comp_eqToHom`, with the `eqToHom` between local homology
   -- groups, which the K-presheaf's values are only up to unfolding it
   have hK : ∀ (K : Compacts (TopCat.of M)) (_ : K = {x.val})
-      (hKU : (K : Set M) ⊆ V.isOpenEmbedding_ofHom_val.functor.obj W)
-      (hU : ({x.val} : Set M) ⊆ V.isOpenEmbedding_ofHom_val.functor.obj W)
+      (hKU : (K : Set M) ⊆ V.isOpenEmbedding_ofHomVal.functor.obj W)
+      (hU : ({x.val} : Set M) ⊆ V.isOpenEmbedding_ofHomVal.functor.obj W)
       (e : (localHomologyKPresheaf (ModuleCat.of k k) M (finrank ℝ E)).obj (Opposite.op K) =
         localHomology (ModuleCat.of k k) ({x.val} : Set M) (finrank ℝ E)),
       (localHomologyKPresheaf (ModuleCat.of k k) M (finrank ℝ E)).kRestrict _ K hKU ≫

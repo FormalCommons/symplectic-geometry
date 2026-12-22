@@ -304,7 +304,7 @@ the functor `IsOpenMap.functor` of the inclusion of `U`, is the identity of `G(F
 theorem stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom
     (F : X.Sheaf A) :
     (TopCat.Presheaf.stalkFunctor B (X := TopCat.of U) x).map
-        ((U.isOpenEmbedding_ofHom_val.functor.sheafPushforwardContinuousCompSheafComposeIso G _
+        ((U.isOpenEmbedding_ofHomVal.functor.sheafPushforwardContinuousCompSheafComposeIso G _
           _).hom.app F).hom ≫
         (U.sheafRestrictStalkIso ((sheafCompose _ G).obj F) x).hom ≫
           (TopCat.Presheaf.stalkCompIso G (x : X) F.presheaf).hom =
@@ -331,7 +331,7 @@ first, so that its `_assoc` form rewrites a composite that starts with it. -/
 theorem stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_inv_app_hom
     (F : X.Sheaf A) :
     (TopCat.Presheaf.stalkFunctor B (X := TopCat.of U) x).map
-        ((U.isOpenEmbedding_ofHom_val.functor.sheafPushforwardContinuousCompSheafComposeIso G _
+        ((U.isOpenEmbedding_ofHomVal.functor.sheafPushforwardContinuousCompSheafComposeIso G _
           _).inv.app F).hom ≫
         (TopCat.Presheaf.stalkCompIso G (X := TopCat.of U) x (U.sheafRestrict.obj F).obj).hom =
       (U.sheafRestrictStalkIso ((sheafCompose _ G).obj F) x).hom ≫
@@ -371,13 +371,13 @@ theorem stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_ihom_germ
     ((TopCat.Presheaf.stalkCompIso (ihom L) (x : X) F.presheaf).hom
         ((U.sheafRestrictStalkIso ((sheafCompose _ (ihom L)).obj F) x).hom
           ((TopCat.Presheaf.stalkFunctor _ (X := TopCat.of U) x).map
-            ((U.isOpenEmbedding_ofHom_val.functor.sheafPushforwardContinuousCompSheafComposeIso
+            ((U.isOpenEmbedding_ofHomVal.functor.sheafPushforwardContinuousCompSheafComposeIso
               (ihom L) _ _).hom.app F).hom
             (TopCat.Presheaf.germ (X := TopCat.of U)
               ((sheafCompose _ (ihom L)).obj (U.sheafRestrict.obj F)).obj V x hx φ)))).hom l =
-      F.presheaf.germ (U.isOpenEmbedding_ofHom_val.functor.obj V) x
-        ((IsOpenMap.apply_mem_functor_obj_iff U.isOpenEmbedding_ofHom_val.isOpenMap
-          U.isOpenEmbedding_ofHom_val.injective).2 hx)
+      F.presheaf.germ (U.isOpenEmbedding_ofHomVal.functor.obj V) x
+        ((IsOpenMap.apply_mem_functor_obj_iff U.isOpenEmbedding_ofHomVal.isOpenMap
+          U.isOpenEmbedding_ofHomVal.injective).2 hx)
         ((φ : L ⟶ (U.sheafRestrict.obj F).obj.obj (op V)).hom l) := by
   -- As in `stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom`, the steps
   -- are chained as terms: the left side is that lemma applied to the germ of `φ`, but `rw` cannot
