@@ -53,7 +53,8 @@ set, with parameters `p_ν` such that `φ p_ν = b_ν`, converging along a subse
 of `w_ν` solves the unperturbed Floer equation for the data `p ↦ σ.J (φ p)` at `p_ν`
 (`TauCeti.SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_eq`
 and its analogue for the chart at `∞`). These data are uniform
-(`Floer.JHSimplex.exists_isUniformFloerData_J_comp`), so the parametric compactness theorem
+(`Floer.JHSimplex.exists_isUniformFloerData_J_comp_closedBall`), so the parametric
+compactness theorem
 `exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_subseq_off_finset_parametric`, in
 the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`, applies to both readings, along one
 subsequence, with one threshold. The radius `r` avoids the finitely many radii of the bubbling
@@ -248,13 +249,14 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
   -- The parametrization of the simplex and the threshold of the parametric theorem.
   obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ :=
     exists_isCompact_forall_exists_tendsto_subseq_orderPolytope n
-  obtain ⟨c, B, hF⟩ := σ.exists_isUniformFloerData_J_comp hU (hφ.of_le (by norm_cast)) he
+  obtain ⟨c, B, hF⟩ :=
+    σ.exists_isUniformFloerData_J_comp_closedBall hU hCU (hφ.of_le (by norm_cast)) he 2
   open SmoothTwoForm.IsNondegenerate in
   obtain ⟨δ, hδ, hpar⟩ := (
   exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_subseq_off_finset_parametric
       σ.isNondegenerate
       (fun x ↦ he.mdifferentiable (by norm_num) x) he_inj hC (isCompact_closedBall (0 : ℝ × ℝ) 2)
-      (hF.mono hCU (subset_univ _)))
+      hF)
   refine ⟨δ, hδ, fun b w E₀ hw hhol hE ↦ ?_⟩
   set D : ℝ → Set (ℝ × ℝ) := fun s ↦ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) s
   have hDo (s : ℝ) : IsOpen (D s) := isOpen_ball.preimage equivRealProdCLM.symm.continuous
