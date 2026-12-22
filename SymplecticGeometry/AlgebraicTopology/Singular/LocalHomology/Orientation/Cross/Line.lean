@@ -523,7 +523,8 @@ a subspace `U` of `Y` and a point `y ∈ U`, the maps of local homology induced 
 `TauCeti.isIso_localHomologyMap_singleton_of_isEmbedding`). -/
 theorem localHomologyMap_subtypeVal_comp_orientationLineCross (U : Set Y) (y : U) (a : ℕ) :
     (localHomologyMap (ModuleCat.of k k) ((ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal U))
-        (ContinuousMap.preimage_id_prodMap_subtypeVal_singleton_subset U 0 y)
+        (ContinuousMap.preimage_id_prodMap_singleton_subset _ 0
+          (ContinuousMap.preimage_subtypeVal_singleton U y).le)
         (finrank ℝ F + a)).hom ∘ₗ orientationLineCross k F y a =
       orientationLineCross k F (y : Y) a ∘ₗ
         (localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal U)
