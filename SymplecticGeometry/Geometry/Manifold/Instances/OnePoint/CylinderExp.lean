@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Smoothness of the cylinder coordinates on the Riemann sphere
@@ -19,13 +18,13 @@ the coordinates `(s, t)` on the cylinders of the domains of Floer trajectories t
 
 ## Main results
 
-* `Complex.hasFDerivAt_cylinderExp_mk`, `Complex.contDiff_cylinderExp_mk`: the map
-  `(s, t) ↦ Complex.cylinderExp (s, [t])` from `ℝ × ℝ` to `ℂ` is `C^n` for every `n`, with
-  derivative `2π e^{2π(s + i t)}` times the identification `ℝ × ℝ ≃ ℂ`.
 * `OnePoint.hasMFDerivAt_coe_cylinderExp_mk`, `OnePoint.contMDiff_coe_cylinderExp_mk`,
-  `OnePoint.mfderiv_coe_cylinderExp_mk_apply`: the same for the map into the Riemann sphere,
-  through Tau Ceti's `OnePoint.contMDiff_coe_real` and `OnePoint.hasMFDerivAt_coe`, which say
-  that the inclusion `ℂ → OnePoint ℂ` is smooth with the identity as derivative.
+  `OnePoint.mfderiv_coe_cylinderExp_mk_apply`: the map into the Riemann sphere is `C^n` for every
+  `n`, with the derivative above. They follow from the plane statements
+  `Complex.hasFDerivAt_cylinderExp_mk` and `Complex.contDiff_cylinderExp_mk` of
+  `SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord`, through Tau Ceti's
+  `OnePoint.contMDiff_coe_real` and `OnePoint.hasMFDerivAt_coe`, which say that the inclusion
+  `ℂ → OnePoint ℂ` is smooth with the identity as derivative.
 
 ## References
 
@@ -38,35 +37,6 @@ public section
 
 open Real
 open scoped Manifold ContDiff
-
-namespace Complex
-
-/-- The map `(s, t) ↦ e^{2π(s + i t)}` from `ℝ × ℝ` to `ℂ` has derivative
-`(a, b) ↦ 2π e^{2π(s + i t)} (a + i b)` at `(s, t)`. -/
-theorem hasFDerivAt_cylinderExp_mk (q : ℝ × ℝ) :
-    HasFDerivAt (fun p : ℝ × ℝ ↦ cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))))
-      ((2 * π * cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ)))) •
-        (equivRealProdCLM.symm : (ℝ × ℝ) →L[ℝ] ℂ)) q := by
-  have h : HasFDerivAt (fun p : ℝ × ℝ ↦ 2 * π * (equivRealProdCLM.symm p : ℂ))
-      ((2 * π : ℂ) • (equivRealProdCLM.symm : (ℝ × ℝ) →L[ℝ] ℂ)) q :=
-    (equivRealProdCLM.symm : (ℝ × ℝ) →L[ℝ] ℂ).hasFDerivAt.const_mul _
-  convert h.cexp using 1
-  · ext p
-    rw [cylinderExp_mk, equivRealProdCLM_symm_apply]
-  · rw [smul_smul, cylinderExp_mk, equivRealProdCLM_symm_apply, mul_comm]
-
-/-- The map `(s, t) ↦ e^{2π(s + i t)}` from `ℝ × ℝ` to `ℂ` is `C^n` for every `n`, including
-real-analytic. -/
-theorem contDiff_cylinderExp_mk {n : WithTop ℕ∞} :
-    ContDiff ℝ n (fun p : ℝ × ℝ ↦ cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ)))) := by
-  have h : (fun p : ℝ × ℝ ↦ cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ)))) =
-      fun p ↦ exp (2 * π * (equivRealProdCLM.symm p : ℂ)) := by
-    ext p
-    rw [cylinderExp_mk, equivRealProdCLM_symm_apply]
-  rw [h]
-  exact (contDiff_const.mul (equivRealProdCLM.symm : (ℝ × ℝ) →L[ℝ] ℂ).contDiff).cexp
-
-end Complex
 
 namespace OnePoint
 
