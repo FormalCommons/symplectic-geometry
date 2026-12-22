@@ -288,7 +288,7 @@ def interiorSliceSource :
 
 @[simp]
 theorem mem_interiorSliceSource_iff
-    (y : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace) :
+    (y : letI := h.chartedSpace; I'.interior C) :
     y ∈ h.interiorSliceSource e ↔ ((y : C) : T) ∈ e.source :=
   Iff.rfl
 
@@ -319,7 +319,7 @@ noncomputable def productChartInteriorSource :
 
 @[simp]
 theorem mem_productChartInteriorSource_iff
-    (p : F × @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace) :
+    (p : letI := h.chartedSpace; F × I'.interior C) :
     p ∈ productChartInteriorSource h he ↔ (p.1, (p.2 : C)) ∈ he.productChart.source :=
   Iff.rfl
 
@@ -354,7 +354,7 @@ theorem isOpenEmbedding_productChartInteriorSlice :
 
 include he in
 theorem mk_zero_mem_productChartInteriorSource
-    (y : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace)
+    (y : letI := h.chartedSpace; I'.interior C)
     (hy : y ∈ h.interiorSliceSource e) :
     ((0 : F), y) ∈ productChartInteriorSource h he :=
   he.mk_zero_mem_productChart_source_iff.2 ⟨hy, (h.mem_interior_iff y.val).1 y.property⟩
@@ -362,7 +362,7 @@ theorem mk_zero_mem_productChartInteriorSource
 /-- The only point of `W' ⊆ F × C°` that the product chart sends to a point `y` of `C°` in the
 source of `e` is `(0, y)`. -/
 theorem productChartInteriorSlice_preimage_singleton
-    (y : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace)
+    (y : letI := h.chartedSpace; I'.interior C)
     (hx : ((y : C) : T) ∈ e.source) (hxT : ((y : C) : T) ∈ I.interior T) :
     productChartInteriorSlice h he ⁻¹' {⟨y, hxT⟩} ⊆
       {⟨((0 : F), y), mk_zero_mem_productChartInteriorSource h he y
