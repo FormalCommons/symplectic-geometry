@@ -29,6 +29,9 @@ finite set `s`, in the `Finset` form, which complement Tau Ceti's
 * `Finset.nonempty_intrinsicInterior_convexHull_insert_inter_of_sSameSide`: if `b` lies strictly
   on the side of `a` with respect to `affineSpan ℝ τ`, the open simplex of `insert a τ` meets the
   closed simplex of `insert b τ`.
+* `Finset.mem_intrinsicInterior_convexHull_of_forall_not_subset_erase`: a point of the intrinsic
+  interior of a subset `C` of the closed simplex of `s` lies in the open simplex of `s` when `C`
+  lies in no facet of it.
 
 ## References
 
