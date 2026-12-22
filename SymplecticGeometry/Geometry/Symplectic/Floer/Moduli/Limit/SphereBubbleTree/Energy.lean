@@ -156,11 +156,6 @@ private theorem exists_pos_forall_exists_bubbleTreeSpheres_of_reading (σ : JHSi
     obtain ⟨L, hL, hsum, hghost⟩ := hlev
     obtain ⟨T, rfl⟩ := L.exists_bubbleTreeSpheres hsum
     exact ⟨T, hL, hghost⟩
-  -- In the chart `c = (g • ·)`, the reading of `w_k` is the affine reading of `w_k ∘ (g • ·)`.
-  obtain ⟨g, hg⟩ := hc
-  have hwu (k : ℕ) (z : ℂ) : w k (g • (z : OnePoint ℂ)) =
-      (fun y ↦ w k (c (equivRealProdCLM.symm y))) (equivRealProdCLM z) := by
-    simp only [ContinuousLinearEquiv.symm_apply_apply, hg]
   -- The energy density of the limit is integrable near `z`, since `Z` is a null set, so its
   -- energy over the punctured balls about `z` tends to `0`.
   obtain ⟨ρ, hρ, hρV⟩ := Metric.isOpen_iff.1 hV z hzV
@@ -173,13 +168,13 @@ private theorem exists_pos_forall_exists_bubbleTreeSpheres_of_reading (σ : JHSi
     (hm₀ z hz hzV) (hp.comp hχ.tendsto_atTop) (.of_forall fun k ↦ hpC _) isOpen_ball
     ball_subset_closedBall (hS hz)
     (.of_forall fun k ↦
-      ((contMDiff_of_onePoint_of_forall_smul_eq (hw (χ k)) g (hwu (χ k))).of_le
+      ((contMDiff_of_onePoint_of_exists_forall_eq_smul (hw (χ k)) hc).of_le
         (by simp)).contMDiffOn)
     (.of_forall fun k y _ ↦
-      SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_smul_eq ω (hhol (χ k)) g
-        (hwu (χ k)) y)
-    (.of_forall fun k ↦ (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_forall_smul_eq
-      (hw (χ k)) g (hwu (χ k))).integrableOn)
+      SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_exists_forall_eq_smul ω (hhol (χ k))
+        hc y)
+    (.of_forall fun k ↦ (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_exists_forall_eq_smul
+      (hw (χ k)) hc).integrableOn)
     (IsConvergentRoot.zero_one z) hg0 ?_
     ⟨fun ε' s' Z' v' q' m' a hl hmη η' hη' ↦ ?_⟩
   · -- The mass concentrates at `z`.
