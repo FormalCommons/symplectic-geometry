@@ -82,16 +82,20 @@ The construction has two steps.
   `Submodule.prodEquivOfIsTopCompl`; its inverse sends the sum `B.addL x` to the images of `x.1`
   and `x.2` in the range and the kernel of `P`
   (`NegGradientBoxChart.rangeProdKerEquiv_symm_addL`).
-* `SymplecticGeometry.NegGradientBoxChart.forall_prodMk_mem_map_symm_iff_forall_addL_mem`: a
+* `SymplecticGeometry.NegGradientBoxChart.forall_prodMk_mem_comap_iff_forall_addL_mem`: a
   graph `B.unstable → B.stable`, read through `B.addL`, and the graph `ker P → range P` that it
   induces, read in `range P × ker P`, lie in the same subspaces of `E`.
+* `SymplecticGeometry.NegGradientBoxChart.transportedTangent`: for a second box chart `B'`, the
+  image of `ker B.P` under the derivative of the transition `B'.q ∘ φ T ∘ B.q.symm`, read in
+  `range B'.P × ker B'.P` (`NegGradientBoxChart.mem_transportedTangent_iff`).
 * `SymplecticGeometry.NegGradientBoxChart.readStable`: the stable coordinate of a point of `M`,
   `P (B.q x)` read back in `B.stable`; it recovers the stable part of a point read by the chart
   (`NegGradientBoxChart.readStable_read`), vanishes at the critical point
   (`NegGradientBoxChart.readStable_self`), and is continuous on the source of the chart
   (`NegGradientBoxChart.continuousOn_readStable`); a point of the source whose chart value lies
   in the range of `P` is read as its stable coordinate paired with `0`
-  (`NegGradientBoxChart.read_readStable_zero`).
+  (`NegGradientBoxChart.read_readStable_zero`), with chart value `B.addL` of that pair
+  (`NegGradientBoxChart.addL_readStable_zero`).
 * `SymplecticGeometry.NegGradientBoxChart.eventually_negGradientFlow_mem_box_of_tendsto`: a
   forward orbit that converges to the critical point eventually lies in the source of the chart,
   in the stable set read as the range of `P`, and in the open box of every radius, where the
@@ -360,6 +364,10 @@ structure NegGradientBoxChart (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (c : M
 namespace NegGradientBoxChart
 
 variable {g} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M} (B : NegGradientBoxChart g hf c)
+
+/-- The chart of a box chart lies in the maximal `C¹` atlas of `M`. -/
+theorem mem_maximalAtlas_one : B.q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
+  IsManifold.maximalAtlas_subset_of_le (by norm_num) B.mem_maximalAtlas
 
 /-- The stable subspace of a box chart: the range of its projection `P`, in the tangent space at
 the critical point. -/
@@ -696,6 +704,62 @@ theorem rangeProdKerEquiv_symm_addL (x : B.stable × B.unstable) :
     B.rangeProdKerEquiv.symm (B.addL x) = (B.stableEquivRange x.1, B.unstableEquivKer x.2) := by
   rw [ContinuousLinearEquiv.symm_apply_eq, rangeProdKerEquiv_stableEquivRange_unstableEquivKer]
 
+/-- A pair `x ∈ range P × ker P` lies in the pullback of a subspace `W` of the model space along
+the splitting `B.rangeProdKerEquiv` exactly when `x.1 + x.2` lies in `W`. -/
+theorem mem_comap_rangeProdKerEquiv_iff {W : Submodule ℝ E}
+    {x : LinearMap.range (B.P : E →ₗ[ℝ] E) × LinearMap.ker (B.P : E →ₗ[ℝ] E)} :
+    x ∈ W.comap (B.rangeProdKerEquiv.toLinearEquiv : _ →ₗ[ℝ] E) ↔ (x.1 : E) + x.2 ∈ W := by
+  rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, ContinuousLinearEquiv.coe_toLinearEquiv,
+    rangeProdKerEquiv_apply]
+
+/-- A subspace `W` of the model space, pulled back along the splitting `B.rangeProdKerEquiv`, is
+its image under the inverse of `Submodule.prodEquivOfIsCompl` for the range and the kernel of
+`P`. -/
+theorem comap_rangeProdKerEquiv (W : Submodule ℝ E) :
+    W.comap (B.rangeProdKerEquiv.toLinearEquiv : _ →ₗ[ℝ] E) =
+      W.map ((Submodule.prodEquivOfIsCompl _ _
+        (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P)).symm :
+          E →ₗ[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E) × LinearMap.ker (B.P : E →ₗ[ℝ] E)) := by
+  ext x
+  rw [mem_comap_rangeProdKerEquiv_iff, Submodule.mem_map_equiv, LinearEquiv.symm_symm,
+    Submodule.coe_prodEquivOfIsCompl']
+
+/-- **The transported tangent space.** For a box chart `B'` at `c'`, a time `T` and a point `z` of
+the model space, the image of the unstable directions `ker B.P` of `B` under the derivative at `z`
+of the transition `B'.q ∘ φ T ∘ B.q.symm` of the negative gradient flow `φ`, read in the splitting
+`range B'.P × ker B'.P` of the model space of `B'`. When `z` reads a point of the unstable set of
+`c` near `c`, it is the tangent space of that set carried by `φ T` into the chart of `B'`. -/
+noncomputable def transportedTangent {c' : M} (B' : NegGradientBoxChart g hf c') (T : ℝ) (z : E) :
+    Submodule ℝ (LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E)) :=
+  ((LinearMap.ker (B.P : E →ₗ[ℝ] E)).map
+    (fderiv ℝ (B'.q ∘ negGradientFlow g hf T ∘ B.q.symm) z : E →ₗ[ℝ] E)).comap
+    (B'.rangeProdKerEquiv.toLinearEquiv : _ →ₗ[ℝ] E)
+
+theorem transportedTangent_def {c' : M} (B' : NegGradientBoxChart g hf c') (T : ℝ) (z : E) :
+    B.transportedTangent B' T z = ((LinearMap.ker (B.P : E →ₗ[ℝ] E)).map
+      (fderiv ℝ (B'.q ∘ negGradientFlow g hf T ∘ B.q.symm) z : E →ₗ[ℝ] E)).comap
+      (B'.rangeProdKerEquiv.toLinearEquiv : _ →ₗ[ℝ] E) := (rfl)
+
+/-- A pair `x ∈ range B'.P × ker B'.P` lies in the transported tangent space exactly when
+`x.1 + x.2` lies in the image of `ker B.P` under the derivative at `z` of the transition
+`B'.q ∘ φ T ∘ B.q.symm`. -/
+theorem mem_transportedTangent_iff {c' : M} {B' : NegGradientBoxChart g hf c'} {T : ℝ} {z : E}
+    {x : LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E)} :
+    x ∈ B.transportedTangent B' T z ↔ (x.1 : E) + x.2 ∈ (LinearMap.ker (B.P : E →ₗ[ℝ] E)).map
+      (fderiv ℝ (B'.q ∘ negGradientFlow g hf T ∘ B.q.symm) z : E →ₗ[ℝ] E) := by
+  rw [transportedTangent_def, mem_comap_rangeProdKerEquiv_iff]
+
+/-- The transported tangent space is the image of `ker B.P` under the derivative of the transition,
+read in `range B'.P × ker B'.P` through the inverse of `Submodule.prodEquivOfIsCompl`. -/
+theorem transportedTangent_eq_map_prodEquivOfIsCompl_symm {c' : M}
+    (B' : NegGradientBoxChart g hf c') (T : ℝ) (z : E) :
+    B.transportedTangent B' T z = ((LinearMap.ker (B.P : E →ₗ[ℝ] E)).map
+      (fderiv ℝ (B'.q ∘ negGradientFlow g hf T ∘ B.q.symm) z : E →ₗ[ℝ] E)).map
+      ((Submodule.prodEquivOfIsCompl _ _
+        (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm :
+          E →ₗ[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E)) := by
+  rw [transportedTangent_def, comap_rangeProdKerEquiv]
+
 /-- The point `B.addL (τ u, u)` of the graph of `τ : B.unstable →L[ℝ] B.stable` is the sum in the
 model space of `w = B.unstableEquivKer u`, in the kernel of `P`, and of the value at `w` of the map
 `ker P →L[ℝ] range P` that `τ` induces through `B.unstableEquivKer` and `B.stableEquivRange`. -/
@@ -708,18 +772,14 @@ theorem addL_apply_prodMk_self (τ : B.unstable →L[ℝ] B.stable) (u : B.unsta
 
 /-- **Graphs in the two splittings of the model space of a box chart.** Let
 `τ : B.unstable →L[ℝ] B.stable`, and let `σ : ker P →L[ℝ] range P` be the map that it induces
-through `B.unstableEquivKer` and `B.stableEquivRange`. A subspace `W` of `E`, read in
-`range P × ker P` by the inverse of `Submodule.prodEquivOfIsCompl`, contains every pair `(σ w, w)`
-exactly when `W` contains every point `B.addL (τ u, u)`. -/
-theorem forall_prodMk_mem_map_symm_iff_forall_addL_mem (τ : B.unstable →L[ℝ] B.stable)
+through `B.unstableEquivKer` and `B.stableEquivRange`. A subspace `W` of `E`, pulled back to
+`range P × ker P` along the splitting `B.rangeProdKerEquiv`, contains every pair `(σ w, w)` exactly
+when `W` contains every point `B.addL (τ u, u)`. -/
+theorem forall_prodMk_mem_comap_iff_forall_addL_mem (τ : B.unstable →L[ℝ] B.stable)
     (W : Submodule ℝ E) :
     (∀ w, (B.unstableEquivKer.arrowCongr B.stableEquivRange τ w, w) ∈
-      W.map ((Submodule.prodEquivOfIsCompl _ _
-        (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P)).symm :
-          E →ₗ[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E) × LinearMap.ker (B.P : E →ₗ[ℝ] E))) ↔
-      ∀ u, B.addL (τ u, u) ∈ W := by
-  simp only [Submodule.mem_map_equiv, LinearEquiv.symm_symm, Submodule.coe_prodEquivOfIsCompl',
-    addL_apply_prodMk_self]
+      W.comap (B.rangeProdKerEquiv.toLinearEquiv : _ →ₗ[ℝ] E)) ↔ ∀ u, B.addL (τ u, u) ∈ W := by
+  simp only [mem_comap_rangeProdKerEquiv_iff, addL_apply_prodMk_self]
   exact ⟨fun h u ↦ h _, fun h w ↦ by simpa using h (B.unstableEquivKer.symm w)⟩
 
 /-- **The stable coordinate inverts the reading of a box chart**: the point `B.read y` has stable
@@ -735,14 +795,18 @@ theorem readStable_self : B.readStable c = 0 := by
   ext
   simp [B.apply_self]
 
+/-- A point `x` whose chart value lies in the range of `P` has chart value `B.addL` of its stable
+coordinate paired with `0`. -/
+theorem addL_readStable_zero {x : M} (hP : B.q x ∈ range B.P) :
+    B.addL (B.readStable x, 0) = B.q x := by
+  rw [addL_apply_eq_add, stableEquivRange_readStable, map_zero, ZeroMemClass.coe_zero, add_zero]
+  exact ContinuousLinearMap.IsIdempotentElem.apply_coe_range B.isIdempotentElem_P ⟨_, hP⟩
+
 /-- A point `x` of the source of a box chart whose chart value lies in the range of `P` is the
 point that the chart reads as its stable coordinate paired with `0`. -/
 theorem read_readStable_zero {x : M} (hx : x ∈ B.q.source) (hP : B.q x ∈ range B.P) :
     B.read (B.readStable x, 0) = x := by
-  have hPx : B.P (B.q x) = B.q x :=
-    ContinuousLinearMap.IsIdempotentElem.apply_coe_range B.isIdempotentElem_P ⟨_, hP⟩
-  rw [read_eq_symm_add, stableEquivRange_readStable, map_zero, ZeroMemClass.coe_zero, add_zero]
-  simp only [hPx, B.q.left_inv hx]
+  rw [read_def, B.addL_readStable_zero hP, B.q.left_inv hx]
 
 /-- The stable coordinate of a box chart is continuous on the source of the chart `B.q`. -/
 theorem continuousOn_readStable :

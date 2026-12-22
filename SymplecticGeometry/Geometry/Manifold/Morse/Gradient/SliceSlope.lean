@@ -10,6 +10,7 @@ public import SymplecticGeometry.Analysis.Normed.Operator.ConeGraph
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Analysis.Normed.Module.BoundedComplement
+import SymplecticGeometry.Analysis.Normed.Operator.ArrowCongr
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Derivative
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
 import SymplecticGeometry.LinearAlgebra.Prod
@@ -22,8 +23,9 @@ Let the negative gradient of `f` be Morse–Smale, `c` and `c'` critical points 
 and `B'`, and `z` a point of the unstable factor of `B` whose orbit under the negative gradient
 flow `φ` tends to `c'`. For a time `T`, let `V_T` be the image of `ker B.P` under the derivative
 of the transition `B'.q ∘ φ T ∘ B.q.symm` at the reading of `z`, read in
-`range B'.P × ker B'.P`. This is the tangent space of the unstable set of `c` carried to box `c'`,
-and `exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` (`CornerStep.lean`) builds the
+`range B'.P × ker B'.P` (`SymplecticGeometry.NegGradientBoxChart.transportedTangent`). This is
+the tangent space of the unstable set of `c` carried to box `c'`, and
+`exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow` (`CornerStep.lean`) builds the
 entrance discs of box `c'` with any slope above that of a linear map
 `σ : ker B'.P →L[ℝ] range B'.P` whose graph lies in `V_T` and whose values lie in a complement
 `C` of the slice space `{x | (x, 0) ∈ V_T}`.
@@ -47,7 +49,7 @@ derivative at time `T` as the derivative of the box time map for `T - T₀` comp
 and `δ` are chosen before `T₀`, so `V_T` contains a graph of slope at most `max S₀ L`
 (`SymplecticGeometry.exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow`). Graphs
 are moved between box coordinates and `range B'.P × ker B'.P` by
-`SymplecticGeometry.NegGradientBoxChart.forall_prodMk_mem_map_symm_iff_forall_addL_mem`. A
+`SymplecticGeometry.NegGradientBoxChart.forall_prodMk_mem_comap_iff_forall_addL_mem`. A
 complement with a bounded projection
 (`Submodule.exists_isCompl_and_norm_le_sqrt_finrank_add_mul`) then gives `C` and `σ`.
 
@@ -114,27 +116,20 @@ theorem exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow
     {T : ℝ} (hT : T₀ ≤ T) :
     ∃ σ : LinearMap.ker (B'.P : E →ₗ[ℝ] E) →L[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E),
       (∀ w, (σ w, w) ∈
-        (W.map (fderiv ℝ (B'.q ∘ negGradientFlow g hf T ∘ B.q.symm) z₁ : E →ₗ[ℝ] E)).map
-          ((Submodule.prodEquivOfIsCompl _ _
-            (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm :
-            E →ₗ[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E))) ∧
+        (W.map (fderiv ℝ (B'.q ∘ negGradientFlow g hf T ∘ B.q.symm) z₁ : E →ₗ[ℝ] E)).comap
+          (B'.rangeProdKerEquiv.toLinearEquiv : _ →ₗ[ℝ] E)) ∧
       ‖σ‖₊ ≤ ‖(B'.stableEquivRange : B'.stable →L[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E))‖₊ *
         R * ‖(B'.unstableEquivKer.symm :
           LinearMap.ker (B'.P : E →ₗ[ℝ] E) →L[ℝ] B'.unstable)‖₊ := by
   set φ := negGradientFlow g hf
   set x₀ := B.q.symm z₁
-  have hq : B.q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
-    IsManifold.maximalAtlas_subset_of_le (by norm_num) B.mem_maximalAtlas
-  have hq' : B'.q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
-    IsManifold.maximalAtlas_subset_of_le (by norm_num) B'.mem_maximalAtlas
+  have hq := B.mem_maximalAtlas_one
+  have hq' := B'.mem_maximalAtlas_one
   have hx₀ : x₀ ∈ B.q.source := B.q.map_target hz₁
   -- After `T₀`, the chart value of the orbit is the sum `B'.addL` of its stable coordinate and `0`.
   have haddL (t : ℝ) (ht : T₀ ≤ t) :
-      B'.addL (B'.readStable (φ t x₀), 0) = B'.q (φ t x₀) := by
-    rw [B'.addL_apply_eq_add, B'.stableEquivRange_readStable, map_zero, ZeroMemClass.coe_zero,
-      add_zero]
-    exact ContinuousLinearMap.IsIdempotentElem.apply_coe_range B'.isIdempotentElem_P
-      ⟨_, (hT₀ t ht).2.1⟩
+      B'.addL (B'.readStable (φ t x₀), 0) = B'.q (φ t x₀) :=
+    B'.addL_readStable_zero (hT₀ t ht).2.1
   obtain ⟨hs₀, -, -⟩ := hT₀ T₀ le_rfl
   -- The box point `y₀` at `T₀`, and the derivative `G` of the box time map for `T - T₀`.
   set y₀ : B'.stable × B'.unstable := (B'.readStable (φ T₀ x₀), 0)
@@ -160,7 +155,7 @@ theorem exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow
   -- `V_T`; read in `range B'.P × ker B'.P`, it is the graph of `σ`.
   obtain ⟨τ', hτ'R, hτ'⟩ := hcone.exists_map_range_prod_eq hτR
   refine ⟨B'.unstableEquivKer.arrowCongr B'.stableEquivRange τ',
-    (B'.forall_prodMk_mem_map_symm_iff_forall_addL_mem τ' _).2 fun u ↦ ?_, ?_⟩
+    (B'.forall_prodMk_mem_comap_iff_forall_addL_mem τ' _).2 fun u ↦ ?_, ?_⟩
   · have hmem : (τ' u, u) ∈ Submodule.map
         (((B'.addLEquiv.symm : E →L[ℝ] B'.stable × B'.unstable).comp G).comp B'.addL :
           B'.stable × B'.unstable →ₗ[ℝ] B'.stable × B'.unstable)
@@ -174,15 +169,7 @@ theorem exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow
       simp [B'.addL_addLEquiv_symm]
     rw [hchain, hpt]
     exact ⟨x, hx, by simp [← hxe]⟩
-  · have h : B'.unstableEquivKer.arrowCongr B'.stableEquivRange τ' =
-        (B'.stableEquivRange : B'.stable →L[ℝ] _) ∘L τ' ∘L
-          (B'.unstableEquivKer.symm : _ →L[ℝ] B'.unstable) := by
-      ext w
-      simp
-    rw [h, mul_assoc]
-    refine (ContinuousLinearMap.opNNNorm_comp_le _ _).trans ?_
-    gcongr
-    exact (ContinuousLinearMap.opNNNorm_comp_le _ _).trans (by gcongr)
+  · exact (ContinuousLinearEquiv.nnnorm_arrowCongr_apply_le _ _ τ').trans (by gcongr)
 
 /-- **A bound on the linear slices, uniform along the orbit into the next box.** Let the negative
 gradient of `f` be Morse–Smale, `c` and `c'` critical points with box charts `B` and `B'`, and
@@ -220,20 +207,10 @@ theorem exists_forall_ge_exists_isCompl_nnnorm_le_comp_negGradientFlow
       ‖B'.q (negGradientFlow g hf T (B.q.symm (B.unstableEquivKer z)))‖ < ρ' ∧
       B'.q (negGradientFlow g hf T (B.q.symm (B.unstableEquivKer z))) ∈ range B'.P ∧
       ∃ C : Submodule ℝ (LinearMap.range (B'.P : E →ₗ[ℝ] E)),
-        IsCompl ((((LinearMap.ker (B.P : E →ₗ[ℝ] E)).map
-          (fderiv ℝ (B'.q ∘ negGradientFlow g hf T ∘ B.q.symm) (B.unstableEquivKer z) :
-            E →ₗ[ℝ] E)).map
-          ((Submodule.prodEquivOfIsCompl _ _
-            (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm :
-            E →ₗ[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E))).comap
+        IsCompl ((B.transportedTangent B' T (B.unstableEquivKer z)).comap
           (LinearMap.inl ℝ _ _)) C ∧
         ∃ σ : LinearMap.ker (B'.P : E →ₗ[ℝ] E) →L[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E),
-          (∀ w, σ w ∈ C ∧ (σ w, w) ∈ ((LinearMap.ker (B.P : E →ₗ[ℝ] E)).map
-            (fderiv ℝ (B'.q ∘ negGradientFlow g hf T ∘ B.q.symm) (B.unstableEquivKer z) :
-              E →ₗ[ℝ] E)).map
-            ((Submodule.prodEquivOfIsCompl _ _
-              (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm :
-              E →ₗ[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E))) ∧
+          (∀ w, σ w ∈ C ∧ (σ w, w) ∈ B.transportedTangent B' T (B.unstableEquivKer z)) ∧
           ‖σ‖₊ ≤ K := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   set φ := negGradientFlow g hf
@@ -241,10 +218,8 @@ theorem exists_forall_ge_exists_isCompl_nnnorm_le_comp_negGradientFlow
   set W := LinearMap.ker (B.P : E →ₗ[ℝ] E)
   set eS := (B'.stableEquivRange : B'.stable →L[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E))
   set eU' := (B'.unstableEquivKer.symm : LinearMap.ker (B'.P : E →ₗ[ℝ] E) →L[ℝ] B'.unstable)
-  have hq : B.q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
-    IsManifold.maximalAtlas_subset_of_le (by norm_num) B.mem_maximalAtlas
-  have hq' : B'.q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
-    IsManifold.maximalAtlas_subset_of_le (by norm_num) B'.mem_maximalAtlas
+  have hq := B.mem_maximalAtlas_one
+  have hq' := B'.mem_maximalAtlas_one
   have hz₁t : z₁ ∈ B.q.target := hρq (mem_closedBall_zero_iff.2 hzρ.le)
   -- The slope bound `L` of box `c'` along its stable axis, and a radius `δ` where it holds.
   obtain ⟨L, -, hL⟩ := B'.exists_forall_mapsConeGraphs_of_snd_eq_zero hnd' hind hind' 1 one_pos
@@ -258,17 +233,15 @@ theorem exists_forall_ge_exists_isCompl_nnnorm_le_comp_negGradientFlow
   have htop := map_ker_fderiv_comp_negGradientFlow_comp_symm_sup_range_inl_eq_top g hMS hf hc hc'
     B'.isIdempotentElem_P hq hq' hρq hU hρq' hS' hzρ (B.unstableEquivKer z).property
     (hb₀.trans_le (min_le_right _ _)) hP₀ (T := T₀) (B'.q.left_inv hs₀).symm
-  obtain ⟨C₀, hC₀⟩ := Submodule.exists_isCompl (((W.map
-    (fderiv ℝ (B'.q ∘ φ T₀ ∘ B.q.symm) z₁ : E →ₗ[ℝ] E)).map
-    ((Submodule.prodEquivOfIsCompl _ _
-      (ContinuousLinearMap.IsIdempotentElem.isCompl B'.isIdempotentElem_P)).symm :
-      E →ₗ[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E) × LinearMap.ker (B'.P : E →ₗ[ℝ] E))).comap
+  rw [← B.transportedTangent_eq_map_prodEquivOfIsCompl_symm] at htop
+  obtain ⟨C₀, hC₀⟩ := Submodule.exists_isCompl ((B.transportedTangent B' T₀ z₁).comap
     (LinearMap.inl ℝ _ _))
   obtain ⟨σ₀, hσ₀, -⟩ := Submodule.existsUnique_linearMap_mem_and_prodMk_mem htop hC₀
+  rw [B.transportedTangent_def] at hσ₀
   set τ₀ := (B'.unstableEquivKer.arrowCongr B'.stableEquivRange).symm
     (LinearMap.toContinuousLinearMap σ₀)
   have hτ₀ : ∀ u, B'.addL (τ₀ u, u) ∈ W.map (fderiv ℝ (B'.q ∘ φ T₀ ∘ B.q.symm) z₁ : E →ₗ[ℝ] E) :=
-    (B'.forall_prodMk_mem_map_symm_iff_forall_addL_mem τ₀ _).1 fun w ↦ by
+    (B'.forall_prodMk_mem_comap_iff_forall_addL_mem τ₀ _).1 fun w ↦ by
       rw [ContinuousLinearEquiv.apply_symm_apply, LinearMap.coe_toContinuousLinearMap']
       exact (hσ₀ w).2
   -- The bound `R = max ‖τ₀‖₊ L` along the orbit after `T₀`, and the constant `K`.
@@ -281,9 +254,12 @@ theorem exists_forall_ge_exists_isCompl_nnnorm_le_comp_negGradientFlow
   obtain ⟨σ', hσ', hσ'n⟩ := exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow g hf
     B B' hz₁t hδ (hδL R (le_max_right _ _))
     (fun t ht ↦ ⟨(hT₀ t ht).1, (hT₀ t ht).2.2.1, (hT₀ t ht).2.2.2.1⟩) W (le_max_left _ _) hτ₀ hT
+  have hσ'T : ∀ w, (σ' w, w) ∈ B.transportedTangent B' T z₁ := by
+    rw [B.transportedTangent_def]
+    exact hσ'
   -- A complement with a bounded projection gives `C` and `σ`.
   obtain ⟨C, hC, σ, hσ, hσn⟩ := Submodule.exists_isCompl_and_norm_le_sqrt_finrank_add_mul _ σ'
-    hσ' one_pos
+    hσ'T one_pos
   refine ⟨C, hC, σ, hσ, ?_⟩
   rw [← NNReal.coe_le_coe, coe_nnNorm]
   refine hσn.trans ?_
