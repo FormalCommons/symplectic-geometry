@@ -594,7 +594,7 @@ except `GluingChart.lean`.
   `C.crossRatios` at `(0, 0)`. It also has `TreeCurve.toModuli`, from
   `TreeCurve.crossRatios_mem_moduliSet`: the cross ratios of a stable tree
   are a limit of configurations.
-- `Smooth/Chart.lean`: `TreeCurve.chartLabels C hC` (the triples and
+- `Smooth/Chart/Basic.lean`: `TreeCurve.chartLabels C hC` (the triples and
   quadruples of labels of decision 9), `crossRatioChart C hC : Moduli L → (Fin
   (card L - 3) → ℂ)`, and `crossRatioChart_plumb`,
   `plumb_crossRatioChart`: the chart is a homeomorphism of a neighbourhood
@@ -645,7 +645,7 @@ In this order, as sub-issues of #22569. Sizes are estimates.
 | # | Issue | Files | Blocked by | Size |
 |---|---|---|---|---|
 | 9 | Plumbing of a stable tree with independent gluing parameters | `Smooth/Plumbing.lean` | — | 450 |
-| 10 | Cross-ratio charts and their inverses | `Smooth/Chart.lean` | 9 | 450 |
+| 10 | Cross-ratio charts and their inverses | `Smooth/Chart/Basic.lean` | 9 | 450 |
 | 11 | The smooth structure of `Moduli L` and smooth relabelling | `Smooth/Moduli.lean` | 10 | 350 |
 | 12 | The smooth locus of the universal curve, the projection, the sections and the fibre structure | `Smooth/UniversalCurve.lean` | 11 | 450 |
 | 13 | Node charts and the family of nodal curves | `Smooth/NodeChart.lean` | 12 | 400 |
