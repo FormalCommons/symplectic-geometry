@@ -46,8 +46,6 @@ centres `0`, root scales `1`, `w₀ = c₀ = z`. Its hypotheses at the root are:
   `v` over `B_r(z) \ {z}`, which tends to `0` by Tau Ceti's
   `TauCeti.tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero` since the energy density of `v`
   has period one in `t` and is integrable over the strip;
-* the integrability and nonnegativity of the energy densities of the `u_k` near `z`, which are
-  continuous and nonnegative;
 * the vanishing of the energy of the neck between the limit and the root,
   `exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_cylinderMap`
   (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/CylinderRootNeck.lean`).
@@ -203,9 +201,6 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_su
       (x _).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i _) (hr' _) y)
     (.of_forall fun k ↦ hint _ 0 S) (.of_forall fun _ ↦ one_pos) tendsto_const_nhds
     (by simp) hg ?_
-    (.of_forall fun r ↦ .of_forall fun k ↦ ⟨hint _ _ _, .of_forall fun y ↦
-      σ.floerEnergyDensity_nonneg_of_isComplexLinearMap_cylinderJ φ
-        ((x _).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i _) (hr' _) y)⟩)
     ⟨fun ε' s' Z' v' q' m' a hl hmη η' hη' ↦ ?_⟩
   · -- The mass concentrates at `z`.
     filter_upwards [hm z hz] with ε hε
