@@ -7,7 +7,12 @@ module
 
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Analysis.Normed.Module.FiniteDimension
 
 /-!
@@ -29,6 +34,25 @@ The complement of `E` in `E × ℂ` that a submersion comes with is isomorphic t
 `TauCeti.nonempty_continuousLinearEquiv_of_prod_continuousLinearEquiv`, so the fibre coordinate
 of the chart can be taken in `ℂ`.
 
+Read in such a chart, the fibre structures `NodalCurveFamily.verticalStructure` become a field
+of complex structures of the plane (`NodalCurveFamily.verticalStructureInChart`): at `(b, w)`,
+the endomorphism `j` of `ℂ` such that `dσ (0, j v)` is the vertical structure at `σ (b, w)`
+applied to `dσ (0, v)` (`NodalCurveFamily.mfderiv_verticalStructureInChart`). It squares to
+`-1` (`NodalCurveFamily.verticalStructureInChart_apply_apply`) and is smooth in `w`
+(`NodalCurveFamily.contDiffOn_verticalStructureInChart`): near each point it is
+`snd ∘ dσ⁻¹ ∘ J ∘ dσ ∘ inr` for a smooth endomorphism field `J` that restricts to the fibre
+structures, which the family provides. Read in tangent coordinates, the differential of
+`w ↦ σ (b, w)` is smooth by Mathlib's `ContMDiffAt.mfderiv`, its composite with `J` by
+`ContMDiffAt.inTangentCoordinates_comp`, and the composite with the differential of
+`snd ∘ σ⁻¹` is then a smooth map into `ℂ →L[ℝ] ℂ` by
+`SymplecticGeometry.contMDiffAt_mvfderiv_comp_of_inTangentCoordinates`. That slice vectors go
+to vertical ones, and vertical vectors come from slice vectors, are lemmas about partial
+diffeomorphisms over the base (`PartialDiffeomorph.mfderiv_mfderiv_apply_eq_fst`,
+`PartialDiffeomorph.mfderiv_mk_zero_snd_mfderiv_symm`). This is the planar almost complex
+structure of a fibre in a chart, as in McDuff–Salamon [McDuffSalamon2012], and the same pullback
+as Tau Ceti's `TauCeti.ContMDiffAlmostComplexStructure.chartPushforward`, here along a partial
+diffeomorphism from `B × ℂ` and for the vertical tangent spaces only.
+
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic curves and symplectic topology*][McDuffSalamon2012]
@@ -36,7 +60,7 @@ of the chart can be taken in `ℂ`.
 
 public section
 
-open Manifold Set
+open Manifold Set Topology Bundle
 open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
@@ -63,6 +87,172 @@ theorem exists_fibreChart [I.Boundaryless] [FiniteDimensional ℝ E]
   obtain ⟨e⟩ := TauCeti.nonempty_continuousLinearEquiv_of_prod_continuousLinearEquiv h.equiv.symm
     (ContinuousLinearEquiv.refl ℝ (E × ℂ))
   exact (h.trans_F e).exists_fiberChart
+
+section InChart
+
+variable (F : NodalCurveFamily I B X Y)
+  (σ : PartialDiffeomorph (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) (B × ℂ) Y ∞)
+
+/-- **The fibre structures read in a chart.** For a map `σ` from `B × ℂ` to the smooth locus and
+a point `(b, w)`, the endomorphism of `ℂ` obtained by pulling `F.verticalStructure (σ (b, w))`
+back along `v ↦ dσ (0, v)` and reading the result in the `ℂ` factor through `dσ⁻¹`. It is
+meaningful when `σ` is a partial diffeomorphism over the base and `(b, w)` is in its source
+(`NodalCurveFamily.mfderiv_verticalStructureInChart`); it is `0` when `dσ (0, v)` is not
+vertical for some `v`. -/
+noncomputable def verticalStructureInChart (b : B) (w : ℂ) : ℂ →L[ℝ] ℂ :=
+  haveI := Classical.dec
+  if h : ∀ v : ℂ, mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w) (0, v) ∈
+      F.verticalSpace (σ (b, w)) then
+    LinearMap.toContinuousLinearMap
+      ((ContinuousLinearMap.snd ℝ E ℂ ∘L
+          mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w))).toLinearMap ∘ₗ
+        (F.verticalSpace (σ (b, w))).subtype ∘ₗ (F.verticalStructure (σ (b, w))).toLinearMap ∘ₗ
+        LinearMap.codRestrict _
+          ((mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w)).toLinearMap ∘ₗ
+            LinearMap.inr ℝ E ℂ) h)
+  else 0
+
+theorem verticalStructureInChart_def (b : B) (w : ℂ) :
+    F.verticalStructureInChart σ b w =
+      haveI := Classical.dec
+      if h : ∀ v : ℂ, mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w) (0, v) ∈
+          F.verticalSpace (σ (b, w)) then
+        LinearMap.toContinuousLinearMap
+          ((ContinuousLinearMap.snd ℝ E ℂ ∘L
+              mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w))).toLinearMap ∘ₗ
+            (F.verticalSpace (σ (b, w))).subtype ∘ₗ
+              (F.verticalStructure (σ (b, w))).toLinearMap ∘ₗ
+            LinearMap.codRestrict _
+              ((mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w)).toLinearMap ∘ₗ
+                LinearMap.inr ℝ E ℂ) h)
+      else 0 :=
+  (rfl)
+
+variable {F σ}
+
+/-- Along a map `σ` over the base, the differential of `σ` sends the vectors tangent to the
+slices `{b} × ℂ` to vertical vectors. -/
+theorem mfderiv_mem_verticalSpace (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1)
+    {q : B × ℂ} (hq : q ∈ σ.source) (v : ℂ) :
+    mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q (0, v) ∈ F.verticalSpace (σ q) := by
+  rw [mem_verticalSpace_iff]
+  exact σ.mfderiv_mfderiv_apply_eq_fst hσ (by simp) hq
+    (F.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp)) (0, v)
+
+/-- At a point of the source of a partial diffeomorphism `σ` over the base, the fibre structure
+read in `σ` is the vertical structure at `σ (b, w)`, applied to `dσ (0, v)` and read back
+through `dσ⁻¹` in the `ℂ` factor. -/
+theorem verticalStructureInChart_apply (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1)
+    {b : B} {w : ℂ} (hq : (b, w) ∈ σ.source) (v : ℂ) :
+    F.verticalStructureInChart σ b w v =
+      (mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w))
+        (F.verticalStructure (σ (b, w)) ⟨_, mfderiv_mem_verticalSpace hσ hq v⟩)).2 := by
+  rw [verticalStructureInChart_def, dite_eq_left fun v ↦ mfderiv_mem_verticalSpace hσ hq v]
+  -- What is left unfolds the composite of linear maps applied to `v`.
+  rfl
+
+/-- **The fibre structures read in a chart intertwine the differential.** Along a partial
+diffeomorphism `σ` over the base, `dσ (0, j v)` is the vertical structure applied to
+`dσ (0, v)`, where `j` is the fibre structure read in `σ`. -/
+theorem mfderiv_verticalStructureInChart (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1)
+    {b : B} {w : ℂ} (hq : (b, w) ∈ σ.source) (v : ℂ) :
+    mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w) (0, F.verticalStructureInChart σ b w v) =
+      F.verticalStructure (σ (b, w)) ⟨_, mfderiv_mem_verticalSpace hσ hq v⟩ := by
+  rw [verticalStructureInChart_apply hσ hq]
+  exact σ.mfderiv_mk_zero_snd_mfderiv_symm hσ (by simp) hq
+    (F.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp))
+    ((mem_verticalSpace_iff F).1 (Submodule.coe_mem _))
+
+/-- **The fibre structures read in a chart are complex structures** of the plane: along a
+partial diffeomorphism `σ` over the base, `j (j v) = -v` at each point of the source. -/
+theorem verticalStructureInChart_apply_apply
+    (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1) {b : B} {w : ℂ}
+    (hq : (b, w) ∈ σ.source) (v : ℂ) :
+    F.verticalStructureInChart σ b w (F.verticalStructureInChart σ b w v) = -v := by
+  set j := F.verticalStructureInChart σ b w
+  set A := mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w)
+  have hA : A (0, j (j v)) = A (0, -v) := by
+    have h1 : (⟨A (0, j v), mfderiv_mem_verticalSpace hσ hq (j v)⟩ : F.verticalSpace (σ (b, w))) =
+        F.verticalStructure (σ (b, w)) ⟨_, mfderiv_mem_verticalSpace hσ hq v⟩ :=
+      Subtype.ext (mfderiv_verticalStructureInChart hσ hq v)
+    rw [mfderiv_verticalStructureInChart hσ hq, h1, TauCeti.AlmostComplexStructure.apply_apply]
+    exact (congrArg A (show ((0 : E), -v) = -((0 : E), v) by simp)).trans (map_neg A _) |>.symm
+  have h := (σ.mfderiv_symm_apply_mfderiv_apply (by simp) hq (0, j (j v))).symm.trans
+    ((congrArg (mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w))) hA).trans
+      (σ.mfderiv_symm_apply_mfderiv_apply (by simp) hq (0, -v)))
+  exact congrArg Prod.snd h
+
+/-- At a point `(b, w)` of the source of a partial diffeomorphism `σ` over the base, the fibre
+structure read in `σ` is `snd ∘ dσ⁻¹ ∘ J ∘ dσ ∘ inr` for any endomorphism `J` of the tangent
+space at `σ (b, w)` that restricts to the vertical structure. -/
+theorem verticalStructureInChart_eq (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1)
+    {b : B} {w : ℂ} (hq : (b, w) ∈ σ.source)
+    (J : TangentSpace (I.prod 𝓘(ℝ, ℂ)) (σ (b, w)) →L[ℝ] TangentSpace (I.prod 𝓘(ℝ, ℂ)) (σ (b, w)))
+    (hJ : ∀ u : F.verticalSpace (σ (b, w)), J u = F.verticalStructure (σ (b, w)) u) :
+    F.verticalStructureInChart σ b w =
+      ContinuousLinearMap.snd ℝ E ℂ ∘L
+        mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w)) ∘L J ∘L
+          mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w) ∘L ContinuousLinearMap.inr ℝ E ℂ := by
+  ext v
+  rw [verticalStructureInChart_apply hσ hq, ← hJ]
+  -- Both sides are the same composite of linear maps applied to `v`.
+  rfl
+
+/-- **The fibre structures read in a chart are smooth.** Along a partial diffeomorphism `σ` over
+the base, the fibre structure read in `σ` is smooth on the slice `{w | (b, w) ∈ σ.source}` of the
+source; for a fibre chart with source `V ×ˢ D` and `b ∈ V`, this slice is `D`. -/
+theorem contDiffOn_verticalStructureInChart [IsManifold I ∞ B]
+    (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1) (b : B) :
+    ContDiffOn ℝ ∞ (F.verticalStructureInChart σ b) ((b, ·) ⁻¹' σ.source) := by
+  intro w₀ hw₀
+  refine ContDiffAt.contDiffWithinAt ?_
+  set g : ℂ → B × ℂ := fun w ↦ (b, w)
+  have hg : ContMDiff 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) ∞ g := contMDiff_const.prodMk contMDiff_id
+  obtain ⟨U, hU, J, hJ, hJV⟩ := F.exists_contMDiffOn_restrict (σ (g w₀))
+  have hσg : ContMDiffAt 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) ∞ (σ ∘ g) w₀ :=
+    (σ.contMDiffAt hw₀).comp w₀ hg.contMDiffAt
+  -- The differential of `σ ∘ g`, then `J` along it, read in tangent coordinates.
+  have hA := ContMDiffAt.mfderiv (fun _ : ℂ ↦ σ ∘ g) id
+    (hσg.comp (w₀, w₀) contMDiffAt_snd) contMDiffAt_id (m := ∞) (n := ∞) (by simp)
+  -- Stated through `inTangentCoordinates`, the form that `inTangentCoordinates_comp` expects;
+  -- elaborating `contMDiffAt_hom_bundle` against this type directly does not finish.
+  have hK0 := ((contMDiffAt_hom_bundle _).1 ((hJ.contMDiffAt hU).comp w₀ hσg)).2
+  have hK : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, E × ℂ →L[ℝ] E × ℂ) ∞
+      (inTangentCoordinates (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) (σ ∘ g) (σ ∘ g)
+        (fun w ↦ J ((σ ∘ g) w)) w₀) w₀ := hK0
+  have hJA := ContMDiffAt.inTangentCoordinates_comp 𝓘(ℝ, ℂ) hσg.continuousAt hK hA
+  -- Composing with the differential of `snd ∘ σ⁻¹` lands in `ℂ →L[ℝ] ℂ`.
+  have hφ : ContMDiffAt (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞ (Prod.snd ∘ σ.symm) ((σ ∘ g) w₀) :=
+    contMDiffAt_snd.comp _ (σ.symm.contMDiffAt (σ.map_source hw₀))
+  have hM := contMDiffAt_mvfderiv_comp_of_inTangentCoordinates (I.prod 𝓘(ℝ, ℂ)) hφ hσg hJA
+    (m := ∞) (n := ∞) (by simp)
+  refine (contMDiffAt_iff_contDiffAt.1 hM).congr_of_eventuallyEq ?_
+  filter_upwards [hg.continuous.continuousAt.preimage_mem_nhds (σ.open_source.mem_nhds hw₀),
+    hσg.continuousAt.preimage_mem_nhds hU] with w h1 h2
+  rw [verticalStructureInChart_eq hσ h1 (J (σ (g w))) (hJV _ h2)]
+  have hy : σ (g w) ∈ σ.target := σ.map_source h1
+  have e1 : mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) (σ ∘ g) w =
+      mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w) ∘L ContinuousLinearMap.inr ℝ E ℂ := by
+    rw [mfderiv_comp w (σ.mdifferentiableAt (by simp) h1) (hg.mdifferentiableAt (by simp)),
+      mfderiv_prod_right]
+    -- The tangent spaces of `B` and `ℂ` are `E` and `ℂ` by definition.
+    rfl
+  have e2 : mvfderiv (I.prod 𝓘(ℝ, ℂ)) (Prod.snd ∘ σ.symm) (σ (g w)) =
+      ContinuousLinearMap.snd ℝ E ℂ ∘L
+        mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w)) := by
+    rw [mvfderiv_comp _ mdifferentiableAt_snd (σ.symm.mdifferentiableAt (by simp) hy)]
+    ext u
+    rw [ContinuousLinearMap.comp_apply, mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+      NormedSpace.fromTangentSpace_apply, TauCeti.mfderiv_snd_apply]
+    -- The right side is `ContinuousLinearMap.snd` composed with the same map, whose domain is the
+    -- tangent space of `B × ℂ` only by definition, so `ContinuousLinearMap.comp_apply` does not
+    -- rewrite it.
+    rfl
+  simp only [Function.comp_apply, id_eq]
+  rw [e1, e2]
+  exact (ContinuousLinearMap.comp_assoc _ _ _).symm
+
+end InChart
 
 end NodalCurveFamily
 
