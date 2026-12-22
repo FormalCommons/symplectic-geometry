@@ -16,6 +16,7 @@ import TauCeti.Geometry.Manifold.Submersion.Split
 import TauCeti.Geometry.Symplectic.Manifold.Darboux
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Semibasic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
 # Characteristic foliations and local symplectic quotients
@@ -309,8 +310,7 @@ private theorem eval₂_mfderiv_comp_symm_eq_of_darbouxChart {E' H' N B' : Type*
       SmoothBundleForm.eval₂ σ (g q) (mfderiv J I g q v) (mfderiv J I g q w) =
         τ.eval₂ (p q) (mfderiv J _ p q v) (mfderiv J _ p q w))
     {d : PartialDiffeomorph 𝓘(ℝ, StdSpace (Fin r)) 𝓘(ℝ, StdSpace (Fin r)) B' (StdSpace (Fin r)) ∞}
-    (hd : ∀ x ∈ d.source, ∀ v w : TangentSpace 𝓘(ℝ, StdSpace (Fin r)) x,
-      τ.eval₂ x v w = stdForm (Fin r) (mvfderiv _ d x v) (mvfderiv _ d x w))
+    (hd : τ.IsConstPullbackOn (stdForm (Fin r)) d d.source)
     {c : PartialDiffeomorph J 𝓘(ℝ, E') N E' ∞} {ρ : E' →L[ℝ] StdSpace (Fin r)}
     (hsrc : ∀ q ∈ c.source, p q ∈ d.source) (hdp : ∀ s ∈ c.target, d (p (c.symm s)) = ρ s)
     {s : E'} (hs : s ∈ c.target) (a b : TangentSpace 𝓘(ℝ, E') s) :
@@ -328,7 +328,7 @@ private theorem eval₂_mfderiv_comp_symm_eq_of_darbouxChart {E' H' N B' : Type*
       Filter.eventually_of_mem (c.open_target.mem_nhds hs) hdp
     rw [← mvfderiv_comp_apply _ hdd (hp _), ← mvfderiv_comp_apply s (hdd.comp _ (hp _)) hcd,
       hev.mvfderiv_eq, mvfderiv_eq_fderiv_apply, ρ.fderiv]
-  rw [mfderiv_comp_apply s (hg _) hcd a, mfderiv_comp_apply s (hg _) hcd b, hgp, hd _ hpu,
+  rw [mfderiv_comp_apply s (hg _) hcd a, mfderiv_comp_apply s (hg _) hcd b, hgp, hd.eval₂_eq _ hpu,
     hρ a, hρ b]
 
 omit [IsManifold I ∞ M] [FiniteDimensional ℝ E] [I.Boundaryless] in
@@ -441,7 +441,7 @@ theorem exists_partialDiffeomorph_eval₂_eq_stdForm (σ : SmoothForm I M ℝ 2)
   -- `Filter.EventuallyEq.mfderiv_eq` reads the derivative through `tangentSpaceCast`.
   refine (SmoothForm.eval₂_tangentSpaceCast σ (hcs s).symm _ _).trans ?_
   refine (eval₂_mfderiv_comp_symm_eq_of_darbouxChart mdifferentiable_subtypeVal
-    (fun u ↦ hp.isSubmersion.contMDiff.mdifferentiableAt (by simp)) hgp hd
+    (fun u ↦ hp.isSubmersion.contMDiff.mdifferentiableAt (by simp)) hgp ⟨hd⟩
     (fun u hu ↦ (hc₀s u).1 hu) hdp (hct.subset hs) a b).trans ?_
   exact congrArg₂ (stdForm (Fin r) · ·) (hρ a) (hρ b)
 
