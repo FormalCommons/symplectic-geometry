@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regula
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PullbackIso
 
 /-!
 # The derivative of the moving term along a smooth family
@@ -38,9 +39,10 @@ differential of `x.φ α` (`ThickenedMap.movingPullback_eq_comp_of_followsMarks`
 is `G` at the centre of the unfolding (`ThickenedMap.pullback_eq_comp_iso_center`). The position
 `y t` moves smoothly with derivative `D` at `0`
 (`ThickenedMap.exists_hasMFDerivAt_mapPosition_followedMarks`), and `G` is smooth jointly
-(`Datum.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`), so the derivative splits into the
-two partial derivatives (`SymplecticGeometry.StableMap.sectionDeriv_eq_sectionDeriv_add_mfderiv`);
-the one in `y` is `Datum.pullbackIsoDeriv` by its definition, and both chart readings are
+(`CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`), so the derivative splits into
+the two partial derivatives
+(`SymplecticGeometry.StableMap.sectionDeriv_eq_sectionDeriv_add_mfderiv`); the one in `y` is
+`Datum.pullbackIsoDeriv` by its definition, and both chart readings are
 differentiable (`SymplecticGeometry.StableMap.differentiableAt_sectionInChart_of_eventuallyEq`).
 For a family `e t`, both terms are linear in the vector and agree at `t = 0`
 (`ThickenedMap.movingPullback_u`). The product rule for a path of linear maps on the
@@ -176,7 +178,9 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
           TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (x.φ α z)))
       (fun _ hp ↦ by simpa using hp.2)
       -- The reading of the pullback after `dφ` is the reading of the pullback, after `dφ`.
-      (((α.val.contMDiffOn_continuousLinearMapAt_comp_pullback_iso f (w α) hz (u 0 z)).clm_comp
+      (((α.val.chart.contMDiffOn_continuousLinearMapAt_comp_pullback_iso
+        (α.val.chart.perturbationForms_le_smoothRelativeForms (α.val.perturbation f).property)
+        (w α) hz (u 0 z)).clm_comp
         (contMDiffOn_const (M' := ℂ →L[ℝ] ℂ) (c := mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z))).congr
           fun p _ ↦ by ext v; rfl)
     exact (h.contMDiffAt (prod_mem_nhds Filter.univ_mem ((chartAt H (u 0 z)).open_source.mem_nhds
@@ -240,7 +244,9 @@ private theorem sectionDeriv_movingPullback_const (hu : IsSmoothFamily I u) (h0 
         𝓘(ℝ, ℂ →L[ℝ] F) (fun p ↦ G p (u 0 z)) c' v =
       Λ (α.val.pullbackIsoDeriv f (w α) (x.φ α z) (u 0 z) v) := by
     rintro _ rfl v
-    have hP := ((α.val.contMDiff_pullback_iso f (w α) (x.φ α z) (u 0 z)).mdifferentiableAt
+    have hP := ((α.val.chart.contMDiff_pullback_iso
+      (α.val.chart.perturbationForms_le_smoothRelativeForms (α.val.perturbation f).property)
+      (w α) (x.φ α z) (u 0 z)).mdifferentiableAt
       (x := ⟨_, (w α).center_mem⟩) (by simp)).hasMFDerivAt
     rw [hGΛ]
     exact (congrArg (fun L ↦ L v) (Λ.hasMFDerivAt.comp _ hP).mfderiv).trans
