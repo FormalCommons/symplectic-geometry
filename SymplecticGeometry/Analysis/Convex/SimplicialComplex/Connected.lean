@@ -11,6 +11,7 @@ public import TauCeti.Analysis.Convex.SimplicialComplex.Subdivision
 public import TauCeti.AlgebraicTopology.SimplicialComplex.VertexScheme
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Cofacets
+import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pseudomanifold
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
 import SymplecticGeometry.Analysis.Normed.Affine.GeneralPosition
 import TauCeti.Analysis.Convex.Intrinsic
@@ -56,8 +57,9 @@ of them, and these crossings link consecutive ones.
 * `Geometry.SimplicialComplex.IsSubdivision.reflTransGen_facetAdj`: any two faces of `L` with
   `k + 1` vertices inside the convex hull of a face of `K` with `k + 1` vertices are joined by a
   chain of adjacent faces of `L` with `k + 1` vertices.
-* `Geometry.SimplicialComplex.IsSubdivision.exists_facetAdj_of_facetAdj`: two adjacent
-  `k`-simplices of `K` contain, in their convex hulls, two adjacent `k`-simplices of `L`.
+* `Geometry.SimplicialComplex.IsSubdivision.exists_facetAdj_of_facetAdj`: when `K` is pure of
+  dimension `k`, two adjacent `k`-simplices of `K` contain, in their convex hulls, two adjacent
+  `k`-simplices of `L`.
 * `Geometry.SimplicialComplex.IsSubdivision.reflTransGen_facetAdj_of_forall`: if the
   `k`-simplices of a pure `k`-dimensional `K` are connected through `(k - 1)`-simplices, so are
   those of `L`.
@@ -248,23 +250,15 @@ theorem IsSubdivision.reflTransGen_facetAdj_vertexScheme (h : L.IsSubdivision K)
     ∀ τ ∈ L.vertexScheme.toPreAbstractSimplicialComplex, τ.card = k + 1 →
       ∀ τ' ∈ L.vertexScheme.toPreAbstractSimplicialComplex, τ'.card = k + 1 →
         Relation.ReflTransGen (L.vertexScheme.toPreAbstractSimplicialComplex.FacetAdj k) τ τ' := by
-  classical
   intro τ hτ hτk τ' hτ' hτ'k
-  rw [← PreAbstractSimplicialComplex.reflTransGen_facetAdj_map_image_iff Subtype.val_injective,
-    map_val_vertexScheme]
+  rw [reflTransGen_facetAdj_vertexScheme_iff]
   refine h.reflTransGen_facetAdj_of_forall hL hK (fun σ hσ hσk σ' hσ' hσ'k => ?_)
-    (by simpa [Finset.map_eq_image] using mem_vertexScheme_iff.1 hτ)
-    (by rw [Finset.card_image_of_injective _ Subtype.val_injective, hτk])
-    (by simpa [Finset.map_eq_image] using mem_vertexScheme_iff.1 hτ')
-    (by rw [Finset.card_image_of_injective _ Subtype.val_injective, hτ'k])
+    (mem_vertexScheme_iff.1 hτ) (by rw [Finset.card_map, hτk])
+    (mem_vertexScheme_iff.1 hτ') (by rw [Finset.card_map, hτ'k])
   obtain ⟨σ, hσK, rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 hσ
   obtain ⟨σ', hσ'K, rfl⟩ := mem_faces_iff_exists_mem_vertexScheme.1 hσ'
   rw [Finset.card_map] at hσk hσ'k
-  have := (PreAbstractSimplicialComplex.reflTransGen_facetAdj_map_image_iff
-    (K := K.vertexScheme.toPreAbstractSimplicialComplex) Subtype.val_injective).2
-    (hK' σ hσK hσk σ' hσ'K hσ'k)
-  rwa [map_val_vertexScheme, ← Function.Embedding.coe_subtype, ← Finset.map_eq_image,
-    ← Finset.map_eq_image] at this
+  exact (reflTransGen_facetAdj_vertexScheme_iff K k).1 (hK' σ hσK hσk σ' hσ'K hσ'k)
 
 end Geometry.SimplicialComplex
 
