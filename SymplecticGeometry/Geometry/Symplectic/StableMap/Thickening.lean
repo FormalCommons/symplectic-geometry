@@ -290,6 +290,16 @@ theorem proj_chartPoint (x : ThickenedMap Jfam β A) (α : A) (z : Σ i, x.curve
     α.val.chart.family.proj (x.chartPoint α z) = x.b α :=
   α.val.chart.family.proj_coe_fibre _
 
+/-- Every point of the fibre of the chart of `α` over `b α` is the point that the thickened map
+assigns to some point of the normalization: the converse of `proj_chartPoint`. -/
+theorem exists_chartPoint_eq (x : ThickenedMap Jfam β A) (α : A) {p : α.val.chart.X}
+    (hp : α.val.chart.family.proj p = x.b α) : ∃ w, x.chartPoint α w = p := by
+  obtain ⟨w', hw'⟩ := Quotient.exists_rep
+    ((α.val.chart.fibreHomeomorph (x.b α)).symm ⟨p, α.val.chart.family.mem_fibre_iff.mpr hp⟩)
+  obtain ⟨w, rfl⟩ := EquivLike.surjective (x.φ α).toIso w'
+  refine ⟨w, ?_⟩
+  rw [chartPoint_def, ← AuxiliaryIso.coe_toIso, hw', Homeomorph.apply_symm_apply]
+
 /-- The point that a thickened map assigns in the chart of a datum depends continuously on the
 point of the normalization. -/
 theorem continuous_chartPoint (x : ThickenedMap Jfam β A) (α : A) :

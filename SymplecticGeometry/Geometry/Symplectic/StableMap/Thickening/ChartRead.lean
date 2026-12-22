@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Topology
 
 /-!
@@ -36,6 +37,15 @@ For the topology of the thickened space, induced by the graph map:
 * `SymplecticGeometry.StableMap.thickened.eventually_preimage_subset`: if the points of the image
   in the charts of `c₀` whose `M`-coordinate lies in a closed set `S` have their `α`-coordinates
   in an open set `W`, the same holds for every `c` near `c₀`.
+* `SymplecticGeometry.StableMap.thickened.continuousAt_chartRead`: `chartRead` is continuous
+  along maps into the thickened space and the smooth locus that are continuous and stay over
+  `chartBase`. The image in the charts is a graph over the compact fibre, every point of which it
+  covers (`thickened.exists_mem_graph_of_proj_eq`), so this follows from
+  `thickened.eventually_preimage_subset`.
+* `SymplecticGeometry.StableMap.thickened.continuousAt_chartRead_fiberTransport`: the map
+  `(c, z) ↦ chartRead A α c (σ.fiberTransport (chartBase A α c) (lift z))`, for a fibre chart
+  `σ` of the family of `α`, is continuous at `(c₀, z₀)` and continuous in `c` near it: the
+  hypotheses on continuity of the continuation of transverse intersection points.
 
 ## References
 
@@ -145,6 +155,19 @@ theorem thickened.chartRead_eq_of_mem (α : A) {c : thickened Jfam g n β A}
   obtain ⟨w, rfl⟩ := x.mem_chartImage_iff.mp hq
   exact thickened.chartRead_mk α x hx h
 
+/-- **Every point of the fibre over the point of the base lies under the image in the charts**:
+a point `p` of the total space of the chart of `α` over `thickened.chartBase A α c` is the
+`α`-coordinate of a point of the image of `c` in the charts. With
+`thickened.proj_eq_chartBase_of_mem`, the `α`-coordinates of the image in the charts are exactly
+the fibre over `thickened.chartBase A α c`. -/
+theorem thickened.exists_mem_graph_of_proj_eq (α : A) (c : thickened Jfam g n β A)
+    {p : α.val.chart.X} (hp : α.val.chart.family.proj p = thickened.chartBase A α c) :
+    ∃ q ∈ (graph Jfam β A c).2.1, q.2 α = p := by
+  induction c with | h x hx => ?_
+  rw [chartBase_mk] at hp
+  obtain ⟨w, rfl⟩ := x.exists_chartPoint_eq α hp
+  exact ⟨(x.u w, fun γ ↦ x.chartPoint γ w), graph_mk x hx ▸ x.mk_mem_chartImage w, rfl⟩
+
 section Continuity
 
 /-! ### Continuity in the thickened space -/
@@ -198,6 +221,90 @@ theorem thickened.eventually_preimage_subset (α : A) {c₀ : thickened Jfam g n
       (Finset.ne_empty_of_mem α.property)).continuousAt.preimage_mem_nhds
     ((TopologicalSpace.Compacts.isOpen_subsets_of_isOpen hU).mem_nhds (hsub.mpr h))] with c hc
   exact hsub.mp hc
+
+/-- **The map read in the chart is continuous along continuous choices in the fibres.** Let `h`
+be a map to the thickened space of `A` and `y` a map to the smooth locus of the family of the
+chart of `α`, both continuous at `t₀`, with `y t` over `thickened.chartBase A α (h t)` for `t`
+near `t₀`. Then `t ↦ thickened.chartRead A α (h t) (y t)` is continuous at `t₀`. -/
+theorem thickened.continuousAt_chartRead (α : A) {T : Type*} [TopologicalSpace T]
+    {h : T → thickened Jfam g n β A} {y : T → α.val.chart.Y} {t₀ : T}
+    (hh : ContinuousAt h t₀) (hy : ContinuousAt y t₀)
+    (hb : ∀ᶠ t in 𝓝 t₀, α.val.chart.family.proj (α.val.chart.family.incl (y t)) =
+      thickened.chartBase A α (h t)) :
+    ContinuousAt (fun t ↦ thickened.chartRead A α (h t) (y t)) t₀ := by
+  -- The points of the image of `h t₀` in the charts with `M`-coordinate off `O` have their
+  -- `α`-coordinates in a compact set `K`, which misses the image of `y t₀` since the image in
+  -- the charts is a graph over the fibre (`thickened.chartRead_eq_of_mem`).
+  refine (nhds_basis_opens _).tendsto_right_iff.mpr fun O ⟨hmem, hO⟩ ↦ ?_
+  let K := (fun q : M × ((γ : A) → γ.val.chart.X) ↦ q.2 α) ''
+    (((graph Jfam β A (h t₀)).2.1 : Set (M × ((γ : A) → γ.val.chart.X))) ∩ Prod.fst ⁻¹' Oᶜ)
+  have hK : IsCompact K :=
+    ((graph Jfam β A (h t₀)).2.1.isCompact.inter_right
+      (hO.isClosed_compl.preimage continuous_fst)).image
+      ((continuous_apply α).comp continuous_snd)
+  have hp₀ : α.val.chart.family.incl (y t₀) ∉ K := by
+    rintro ⟨q, ⟨hq, hqO⟩, hqy⟩
+    exact hqO (thickened.chartRead_eq_of_mem α hq hqy ▸ hmem)
+  obtain ⟨W, W', hW, hW', hKW, hpW', hWW'⟩ :=
+    SeparatedNhds.of_isCompact_isCompact hK isCompact_singleton
+      (Set.disjoint_singleton_right.mpr hp₀)
+  have hincl : ContinuousAt (fun t ↦ α.val.chart.family.incl (y t)) t₀ :=
+    α.val.chart.family.isOpenEmbedding_incl.continuous.continuousAt.comp hy
+  -- Near `t₀`, the points of the image of `h t` over `Oᶜ` stay over `W`, while the image of
+  -- `y t` stays in `W'`, and some point of the image of `h t` lies over it.
+  filter_upwards [hh.eventually (thickened.eventually_preimage_subset α hO.isClosed_compl hW
+      fun q hq ↦ hKW ⟨q, hq, rfl⟩),
+    hincl.preimage_mem_nhds (hW'.mem_nhds (hpW' rfl)), hb] with t ht htW' htb
+  obtain ⟨q, hq, hqy⟩ := thickened.exists_mem_graph_of_proj_eq α (h t) htb
+  rw [thickened.chartRead_eq_of_mem α hq hqy]
+  by_contra hqO
+  exact Set.disjoint_left.mp hWW' (ht ⟨hq, hqO⟩) (show q.2 α ∈ W' from hqy ▸ htW')
+
+/-- **The map read in the chart along a fibre transport is continuous**, in the form of the
+hypotheses `hf` and `hfp` of the continuation of transverse intersection points
+(`SymplecticGeometry.exists_continuousOn_mem_range_transverse_continuation`). Let `σ` be a
+partial diffeomorphism from `V ×ˢ D` to the smooth locus of the family of the chart of `α`, over
+the base, with `V` open and containing `thickened.chartBase A α c₀`, as
+`NodalCurveFamily.exists_fibreChart` gives; and let `lift` be continuous on an open set `Z`,
+which it maps into the image of `σ`. For `z₀ ∈ Z`, the map
+`f (c, z) := thickened.chartRead A α c (σ.fiberTransport (thickened.chartBase A α c) (lift z))`
+is continuous at `(c₀, z₀)`, and at every point `(c, z)` near `(c₀, z₀)` the map `f (·, z)` is
+continuous at `c`. -/
+theorem thickened.continuousAt_chartRead_fiberTransport (α : A) {c₀ : thickened Jfam g n β A}
+    {V : Set α.val.chart.B} {D : Set ℂ}
+    {σ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ)) (α.val.chart.B × ℂ) α.val.chart.Y ∞}
+    (hV : IsOpen V) (hc₀ : thickened.chartBase A α c₀ ∈ V) (hs : σ.source = V ×ˢ D)
+    (hσ : ∀ q ∈ σ.source, α.val.chart.family.proj (α.val.chart.family.incl (σ q)) = q.1)
+    {C : Type*} [TopologicalSpace C] {Z : Set C} (hZ : IsOpen Z) {lift : C → α.val.chart.Y}
+    (hlift : ContinuousOn lift Z) (hZσ : Set.MapsTo lift Z σ.target) {z₀ : C} (hz₀ : z₀ ∈ Z) :
+    ContinuousAt (fun q : thickened Jfam g n β A × C ↦ thickened.chartRead A α q.1
+        (σ.fiberTransport (thickened.chartBase A α q.1) (lift q.2))) (c₀, z₀) ∧
+      ∀ᶠ q in 𝓝 (c₀, z₀), ContinuousAt (fun c ↦ thickened.chartRead A α c
+        (σ.fiberTransport (thickened.chartBase A α c) (lift q.2))) q.1 := by
+  set N := (fun q : thickened Jfam g n β A × C ↦ thickened.chartBase A α q.1) ⁻¹' V ∩
+    Prod.snd ⁻¹' Z
+  have hN : IsOpen N :=
+    (hV.preimage ((thickened.continuous_chartBase α).comp continuous_fst)).inter
+      (hZ.preimage continuous_snd)
+  have hf : ∀ q ∈ N, ContinuousAt (fun q : thickened Jfam g n β A × C ↦ thickened.chartRead A α
+      q.1 (σ.fiberTransport (thickened.chartBase A α q.1) (lift q.2))) q := by
+    intro q hq
+    have hT : ContinuousAt (fun q : thickened Jfam g n β A × C ↦
+        (thickened.chartBase A α q.1, lift q.2)) q :=
+      ((thickened.continuous_chartBase α).comp continuous_fst).continuousAt.prodMk
+        ((hlift.continuousAt (hZ.mem_nhds hq.2)).comp continuousAt_snd)
+    refine thickened.continuousAt_chartRead α continuousAt_fst
+      (((PartialDiffeomorph.contMDiffOn_fiberTransport hs).continuousOn.continuousAt
+        ((hV.prod σ.open_target).mem_nhds (Set.mk_mem_prod hq.1 (hZσ hq.2)))).comp
+        (f := fun q : thickened Jfam g n β A × C ↦ (thickened.chartBase A α q.1, lift q.2)) hT) ?_
+    filter_upwards [hN.mem_nhds hq] with q' hq'
+    exact PartialDiffeomorph.apply_fiberTransport
+      (f := fun y ↦ α.val.chart.family.proj (α.val.chart.family.incl y)) hσ hs hq'.1 (hZσ hq'.2)
+  have h₀ : (c₀, z₀) ∈ N := ⟨hc₀, hz₀⟩
+  refine ⟨hf _ h₀, ?_⟩
+  filter_upwards [hN.mem_nhds h₀] with q hq
+  exact (hf q hq).comp_of_eq (Continuous.prodMk_left q.2).continuousAt rfl
 
 end Continuity
 

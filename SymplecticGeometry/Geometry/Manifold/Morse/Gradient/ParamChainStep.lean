@@ -70,7 +70,7 @@ Then `(τ', x') ↦ (c.1, τ', Fin.snoc c.2.2 (F (τ', x')))`, the chain `c` fol
 chains through the first `k + 1` boxes along `Γ`, with box parameters `τ'` in `I`. -/
 theorem continuousOn_snoc_and_mem_paramChains {Y Y' : Type*} [TopologicalSpace Y]
     [TopologicalSpace Y'] {I : Set ℝ} {k : ℕ} {a a' : ℝ} (ha : a' ≤ a) (hI : Icc 0 a' ⊆ I)
-    {S : Set Y} {S' : Set Y'} {P : (Fin k → ℝ) × Y → M × (Fin k → ℝ) × (Fin k → M × M)}
+    {S : Set Y} {S' : Set Y'} {P : (Fin k → ℝ) × Y → Chains M k}
     (hPc : ContinuousOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ S))
     (hP : ∀ τ ∈ univ.pi (fun _ : Fin k ↦ Icc 0 a), ∀ x ∈ S,
       P (τ, x) ∈ D.paramChains Γ I k ∧ (P (τ, x)).2.1 = τ)
