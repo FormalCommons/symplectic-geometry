@@ -33,6 +33,8 @@ Pardon's footprint maps ([Pardon2016], Definitions 9.2.4 and 10.3.2).
   (`ThickenedTrajectory.isStable_of_forall_two_lt_encard_specialPoints`). The argument of the
   stable-map counterpart, `SymplecticGeometry.StableMap.ThickenedMap.finite_aut_restrict`, does
   not carry over, since the identification `φ α` of a datum sees only the segment of `α`.
+* `ThickenedTrajectory.isStable_restrict_iff`: conversely, `x` is stable when its restriction is,
+  since `restrictHom` is injective; so the restriction is stable exactly when `x` is.
 
 The construction follows `SymplecticGeometry.StableMap.ThickenedMap.restrict` and
 `SymplecticGeometry.StableMap.ThickenedMap.restrictHom`, its counterpart for thickened stable
@@ -224,6 +226,16 @@ theorem IsStable.restrict (hAB : A ⊆ B) {x : ThickenedTrajectory σ p q h 𝔰
   -- components are those of `x`.
   (x.restrict hAB hx).isStable_of_forall_two_lt_encard_specialPoints fun _ _ hv ↦
     IsStable.two_lt_encard_specialPoints x hst hv
+
+/-- **A thickened trajectory is stable exactly when its restriction is.** For a `B`-thickened
+trajectory `x` whose vectors vanish at the indices of `B \ A`, the restriction to `A` is stable if
+and only if `x` is. The restriction of isomorphisms (`restrictHom`) is injective, which gives the
+converse of `IsStable.restrict`. -/
+theorem isStable_restrict_iff (hAB : A ⊆ B) {x : ThickenedTrajectory σ p q h 𝔰 B}
+    (hx : ∀ α : B, α.val ∉ A → x.e α = 0) : (x.restrict hAB hx).IsStable ↔ x.IsStable := by
+  refine ⟨fun hst ↦ ?_, IsStable.restrict hAB hx⟩
+  rw [isStable_iff_finite_iso] at hst ⊢
+  exact Finite.of_injective _ (restrictHom_injective (hAB := hAB) (hx := hx) (hy := hx))
 
 end ThickenedTrajectory
 
