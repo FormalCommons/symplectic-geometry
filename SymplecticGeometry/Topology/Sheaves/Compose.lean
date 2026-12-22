@@ -220,7 +220,8 @@ theorem stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_h
     Functor.sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_app_comp]
   refine ((TopCat.Presheaf.stalkPushforward_germ_assoc B f _ U x hx _).trans
     (TopCat.Presheaf.germ_stalkCompIso_hom G x F.presheaf _ _)).trans ?_
-  refine (congrArg G.map (TopCat.Presheaf.stalkPushforward_germ A f F.presheaf U x hx)).symm.trans ?_
+  refine
+    (congrArg G.map (TopCat.Presheaf.stalkPushforward_germ A f F.presheaf U x hx)).symm.trans ?_
   rw [G.map_comp]
   exact (TopCat.Presheaf.germ_stalkCompIso_hom_assoc G (f x) ((pushforward A f).obj F).presheaf U hx
     _).symm
