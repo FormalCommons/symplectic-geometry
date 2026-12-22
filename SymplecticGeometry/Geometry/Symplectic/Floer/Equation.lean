@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
 import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip
+import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
 
 /-!
@@ -28,6 +29,13 @@ structures on `M` parametrized by the domain.
 * `TauCeti.SmoothTwoForm.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic`: for data and
   a map of period one in `t`, the Floer energy density is integrable over the strip
   `ℝ × (-1, 1)` once it is integrable over `ℝ × [0, 1)`.
+* `TauCeti.SmoothTwoForm.eqOn_floerEnergyDensity_of_eqOn`,
+  `TauCeti.SmoothTwoForm.integrableOn_floerEnergyDensity_of_eqOn`: two maps that agree on an open
+  set have there the same Floer energy density, and so the same integrability.
+
+The two last results follow from Tau Ceti's
+`TauCeti.SmoothTwoForm.floerEnergyDensity_congr_of_eventuallyEq`: the density at a point depends
+only on the germ of the map there.
 
 The proof of the nonnegativity of the energy density follows that of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.floerEnergyDensity_zero_left_nonneg`, with the Floer
@@ -120,6 +128,24 @@ theorem integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic (ω : SmoothTw
   refine (integrableOn_prod_Ico_sub_add_of_periodic (μ := MeasureTheory.volume) (a := 0)
     (ω.floerEnergyDensity_add_one_of_periodic hKs hKt hu) (by rwa [zero_add])).mono_set ?_
   exact Set.prod_mono subset_rfl fun t ht ↦ by simpa using Set.Ioo_subset_Ico_self ht
+
+omit [FiniteDimensional ℝ E] in
+/-- If two maps `u`, `v` of the plane agree on an open set `O`, their Floer energy densities agree
+on `O`, for the same Hamiltonians, since there they only depend on the germs of the maps. -/
+theorem eqOn_floerEnergyDensity_of_eqOn {ω : SmoothTwoForm I M} {Ks Kt : ℝ × ℝ → M → ℝ}
+    {u v : ℝ × ℝ → M} {O : Set (ℝ × ℝ)} (hO : IsOpen O) (huv : Set.EqOn u v O) :
+    Set.EqOn (ω.floerEnergyDensity Ks Kt u) (ω.floerEnergyDensity Ks Kt v) O := fun _ hy ↦
+  floerEnergyDensity_congr_of_eventuallyEq ω Ks Kt (Filter.eventually_of_mem (hO.mem_nhds hy) huv)
+
+omit [FiniteDimensional ℝ E] in
+/-- If two maps `u`, `v` of the plane agree on an open set `O` and the Floer energy density of `u`
+is integrable on `O`, so is that of `v`, for the same Hamiltonians: the two densities agree on
+`O`, since there they only depend on the germs of the maps. -/
+theorem integrableOn_floerEnergyDensity_of_eqOn {ω : SmoothTwoForm I M} {Ks Kt : ℝ × ℝ → M → ℝ}
+    {u v : ℝ × ℝ → M} {O : Set (ℝ × ℝ)} (hO : IsOpen O)
+    (hu : MeasureTheory.IntegrableOn (ω.floerEnergyDensity Ks Kt u) O) (huv : Set.EqOn u v O) :
+    MeasureTheory.IntegrableOn (ω.floerEnergyDensity Ks Kt v) O :=
+  hu.congr_fun (eqOn_floerEnergyDensity_of_eqOn hO huv) hO.measurableSet
 
 end SmoothTwoForm
 
