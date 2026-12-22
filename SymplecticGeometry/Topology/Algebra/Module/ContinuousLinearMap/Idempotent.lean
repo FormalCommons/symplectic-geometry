@@ -9,11 +9,11 @@ public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import SymplecticGeometry.LinearAlgebra.Projection
 
 /-!
-# Complements given by an idempotent continuous linear map
+# Idempotent continuous linear maps
 
-An idempotent continuous linear map `P` splits its domain into its range and its kernel, which
-are complements, and `v - P v` is the component of a vector `v` in the kernel. This file states
-that, and gives the kernel and the range of the complementary
+An idempotent continuous linear map `P` fixes each of its values. It splits its domain into its
+range and its kernel, which are complements, and `v - P v` is the component of a vector `v` in the
+kernel. This file states these facts, and gives the kernel and the range of the complementary
 idempotent `1 - P` as a continuous linear map: they are the range and the kernel of `P`.
 Mathlib states these for linear maps (`LinearMap.IsIdempotentElem.isCompl`,
 `LinearMap.IsIdempotentElem.ker_eq_range_one_sub`,
@@ -21,6 +21,8 @@ Mathlib states these for linear maps (`LinearMap.IsIdempotentElem.isCompl`,
 
 ## Main results
 
+* `ContinuousLinearMap.IsIdempotentElem.apply_apply`: an idempotent `P` satisfies `P (P v) = P v`
+  for every vector `v`.
 * `ContinuousLinearMap.IsIdempotentElem.isCompl`: the range and the kernel of an idempotent `P`
   are complements.
 * `ContinuousLinearMap.IsIdempotentElem.sub_apply_mem_ker`: an idempotent `P` kills `v - P v`.
@@ -33,6 +35,11 @@ Mathlib states these for linear maps (`LinearMap.IsIdempotentElem.isCompl`,
 public section
 
 namespace ContinuousLinearMap.IsIdempotentElem
+
+/-- An idempotent continuous linear map fixes each of its values: `p (p x) = p x`. -/
+theorem apply_apply {S V : Type*} [Semiring S] [TopologicalSpace V] [AddCommMonoid V]
+    [Module S V] {p : V →L[S] V} (hp : IsIdempotentElem p) (x : V) : p (p x) = p x := by
+  rw [← mul_apply_eq_comp, hp.eq]
 
 /-- The range and the kernel of an idempotent continuous linear map `P` are complements: this is
 `LinearMap.IsIdempotentElem.isCompl` for the underlying linear map. -/

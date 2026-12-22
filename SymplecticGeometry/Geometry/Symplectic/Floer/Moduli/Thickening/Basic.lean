@@ -130,6 +130,12 @@ theorem faceMap_def {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) (z : x.domain.pu
     x.faceMap e z = (x.u z, (x.map z).2.1, simplexFaceRetract e ((x.map z).2.2 : Fin n → ℝ)) :=
   (rfl)
 
+/-- The map of a pre-trajectory read through a face takes the same value at two points where the
+map `w` does: it is `w` with its simplex coordinate read in the face. -/
+theorem faceMap_eq_of_map_eq {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {z z' : x.domain.punctured}
+    (h : x.map z = x.map z') : x.faceMap e z = x.faceMap e z' := by
+  rw [faceMap_def, faceMap_def, ← fst_map, ← fst_map, h]
+
 @[simp]
 theorem fst_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) (z : x.domain.punctured) :
     (x.faceMap e z).1 = x.u z :=
@@ -202,13 +208,7 @@ Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`),
 trajectories. -/
 structure ThickenedTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
     (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n)))
-    (h : n = 0 →
-      DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
-        (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
-        harea p <
-      DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
-        (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
-        harea q)
+    (h : TrajectoryActionLT hω harea σ p q)
     (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h))
     (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)) : Type 1
     extends PreTrajectory σ p q where
@@ -754,8 +754,8 @@ trajectories**: an isomorphism of thickened trajectories is an isomorphism of th
 pre-trajectories, and every condition on the data is empty. -/
 def homEquivOfEqEmpty (x y : ThickenedTrajectory σ p q h 𝔰 ∅) :
     (x ⟶ y) ≃ (x.toTrajectoryOfEqEmpty rfl ⟶ y.toTrajectoryOfEqEmpty rfl) where
-  toFun e := e.val.hom
-  invFun f := (⟨⟨f⟩, mem_isoSubgroupoid_arrows_iff.2
+  toFun e := InducedCategory.homMk e.val.hom
+  invFun f := (⟨⟨f.hom⟩, mem_isoSubgroupoid_arrows_iff.2
     ⟨isEmptyElim, isEmptyElim, isEmptyElim, isEmptyElim⟩⟩ : x.Iso y)
   left_inv _ := rfl
   right_inv _ := rfl
@@ -791,13 +791,7 @@ Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`),
 spaces, as sets without their topology. -/
 abbrev thickenedModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
     (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n)))
-    (h : n = 0 →
-      DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
-        (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
-        harea p <
-      DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
-        (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
-        harea q)
+    (h : TrajectoryActionLT hω harea σ p q)
     (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h))
     (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)) : Type 1 :=
   ObjectProperty.IsoClasses
@@ -822,7 +816,7 @@ least as `𝔰` (`range_toTrajectoryModuli`). -/
 def toTrajectoryModuli : thickenedModuli σ p q h 𝔰 ∅ → trajectoryModuli σ p q :=
   lift (fun x hx ↦ mk (x.toTrajectoryOfEqEmpty rfl)
       ((x.isStable_iff_of_eq_empty).1 hx))
-    fun x y _ _ e ↦ mk_eq_mk_of_iso _ _ (x.homEquivOfEqEmpty y e)
+    fun x y _ _ e ↦ mk_eq_mk_of_hom _ _ (x.homEquivOfEqEmpty y e)
 
 @[simp]
 theorem toTrajectoryModuli_mk (x : ThickenedTrajectory σ p q h 𝔰 ∅) (hx : x.IsStable) :

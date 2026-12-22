@@ -48,6 +48,9 @@ a convergence argument needs.
   `TauCeti.AlmostComplexStructure.skewProd` of the two structures along `-L q (w, x)`, that is,
   the direct sum transported along the shear `(a, h) ↦ (a, h - L a)`;
 * `SymplecticGeometry.StableMap.skewStructure_mul_self`: there, it squares to `-1`;
+* `SymplecticGeometry.StableMap.isComplexLinear_skewStructure_iff`: a linear map `f` into
+  `E × V` is complex linear into the field at `p` exactly when `f.1` is into `j q p.1` and
+  `f.2 + L q p ∘ f.1` is into `J q p.2`;
 * `SymplecticGeometry.StableMap.contDiffOn_skewStructure`: the field is `C^n` jointly in the
   parameter and the point on a set where `j`, `J` and `L` are;
 * `SymplecticGeometry.StableMap.tendstoUniformlyOn_iteratedFDeriv_skewStructure`: along
@@ -156,6 +159,23 @@ theorem skewStructure_mul_self {q : Q} {w : E} {x : V} (hj : j q w * j q w = -1)
   rw [TauCeti.AlmostComplexStructure.square_neg] at h
   refine ContinuousLinearMap.ext fun v ↦ ?_
   simpa using congr($h v)
+
+/-- **Complex linearity into the skew structure.** For a linear endomorphism `J₀` of `U`, a
+linear map `f` from `U` to `E × V` is complex linear from `J₀` to the skew structure at `p`
+exactly when its first component is complex linear from `J₀` to `j q p.1` and its second
+component plus `L q p` after the first is complex linear from `J₀` to `J q p.2`. -/
+theorem isComplexLinear_skewStructure_iff {U : Type*} [AddCommGroup U] [Module ℝ U]
+    (J₀ : U →ₗ[ℝ] U) {q : Q} {p : E × V} {f : U →ₗ[ℝ] E × V} :
+    TauCeti.IsComplexLinear J₀ (skewStructure j J L q p).toLinearMap f ↔
+      TauCeti.IsComplexLinear J₀ (j q p.1).toLinearMap (LinearMap.fst ℝ E V ∘ₗ f) ∧
+        TauCeti.IsComplexLinear J₀ (J q p.2).toLinearMap
+          (LinearMap.snd ℝ E V ∘ₗ f + (L q p).toLinearMap ∘ₗ LinearMap.fst ℝ E V ∘ₗ f) := by
+  simp only [TauCeti.isComplexLinear_iff, LinearMap.ext_iff, LinearMap.comp_apply,
+    LinearMap.add_apply, ContinuousLinearMap.coe_coe, skewStructure_apply, LinearMap.fst_apply,
+    LinearMap.snd_apply, Prod.ext_iff, forall_and]
+  refine ⟨fun h ↦ ⟨h.1, fun u ↦ ?_⟩, fun h ↦ ⟨h.1, fun u ↦ ?_⟩⟩
+  · rw [h.2 u, h.1 u, sub_add_cancel]
+  · rw [← h.2 u, h.1 u, add_sub_cancel_right]
 
 section Smooth
 

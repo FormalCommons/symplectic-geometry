@@ -112,7 +112,6 @@ theorem ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem {Φ : V → V}
     ContinuousLinearMap.IsIdempotentElem.toLinearMap hP
   have hPₛ (x : P.range) : P x = x := (LinearMap.IsIdempotentElem.mem_range_iff hP').1 x.property
   have hPᵤ (y : P.ker) : P y = 0 := y.property
-  have hPP (v : V) : P (P v) = P v := congr($(hP.eq) v)
   -- The splitting of `V` into the range and the kernel of `P`.
   let j := Submodule.prodEquivOfIsTopCompl _ _ (ContinuousLinearMap.IsIdempotentElem.isTopCompl hP)
   have hj (p : P.range × P.ker) : j p = (p.1 : V) + p.2 :=
@@ -168,7 +167,8 @@ theorem ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem {Φ : V → V}
     filter_upwards [this.eventually hΦs] with x hx
     ext
     obtain ⟨w, hw⟩ := hx ⟨x, by rw [hj, Submodule.coe_zero, add_zero, hPₛ]⟩
-    rw [hjs₂, Submodule.coe_zero, ← hw, hPP, sub_self]
+    rw [hjs₂, Submodule.coe_zero, ← hw, ContinuousLinearMap.IsIdempotentElem.apply_apply hP,
+      sub_self]
   · exact hlt S fun x ↦ by simpa [hS, hPₛ] using hLs x
   · have : Nontrivial P.ker := Submodule.nontrivial_iff_ne_bot.2 hP0
     rw [one_lt_inv₀ T.nnNorm_symm_pos]

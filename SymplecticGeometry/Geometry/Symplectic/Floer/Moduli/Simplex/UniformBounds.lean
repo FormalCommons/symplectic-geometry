@@ -6,9 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
+public import TauCeti.Geometry.Symplectic.Floer.Chart
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
 import Mathlib.Algebra.Field.Periodic
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import TauCeti.Geometry.Symplectic.Floer.Compactness.Quantization.Sphere
 import TauCeti.Geometry.Symplectic.Floer.Tameness
 
@@ -18,7 +20,14 @@ import TauCeti.Geometry.Symplectic.Floer.Tameness
 Let `σ : Floer.JHSimplex ω n` be a family of Floer data over the `n`-simplex on a compact manifold
 `M`. The simplex is compact, so the estimates that Tau Ceti proves for one almost complex structure
 or one Hamiltonian, or for a compact family of them, hold with one constant for all the data of
-`σ`. This file proves three of them:
+`σ`. This file proves three of them, after a regularity statement that the uses of these bounds
+share:
+
+* `Floer.JHSimplex.contDiffOn_almostComplexInChartAt_J_comp`: for a map `g` into the simplex that
+  is `Cᵏ` on a set `S` of a normed space, the structures `σ.J (g q)`, read in the chart at any
+  point of `M`, are `Cᵏ` jointly in `q ∈ S` and the point of the chart, from
+  `TauCeti.Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn` applied to the smooth
+  extension of `σ.J` given by `Floer.JHSimplex.exists_contDiffOn_J`; it needs no compactness;
 
 * `Floer.JHSimplex.exists_pos_forall_mul_norm_mvfderiv_sq_le`: for a `C¹` map `e : M → F` into a
   normed space there is `c > 0` with `c ‖d e v‖² ≤ ω(v, J v)` for the structure `J` of every point
@@ -71,7 +80,27 @@ namespace SymplecticGeometry.Floer.JHSimplex
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M]
-  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M] {ω : SmoothTwoForm I M} {n : ℕ}
+  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
+
+/-- **Joint regularity of the structures of a family over the simplex along a map.** If
+`g : Q → orderPolytope (Fin n)` is `Cᵏ` on a set `S` of a normed space `Q`, then the structures
+`σ.J (g q)`, as one family over `q ∈ S` and read in the chart at any `α`, are `Cᵏ` on
+`S × (extChartAt I α).target`. -/
+theorem contDiffOn_almostComplexInChartAt_J_comp (σ : JHSimplex ω n) {Q : Type*}
+    [NormedAddCommGroup Q] [NormedSpace ℝ Q] {g : Q → orderPolytope (Fin n)} {S : Set Q}
+    {k : ℕ∞} (hg : ContDiffOn ℝ k (fun q ↦ (g q : Fin n → ℝ)) S) (α : M) :
+    ContDiffOn ℝ k (Floer.almostComplexInChartAt I α
+      fun q x ↦ (σ.J (g q)).almostComplexStructureAt x) (S ×ˢ (extChartAt I α).target) := by
+  obtain ⟨J', hJ'σ, hJ'⟩ := σ.exists_contDiffOn_J
+  have hJ : (fun q x ↦ (σ.J (g q)).almostComplexStructureAt x) =
+      fun q ↦ (J' (g q)).almostComplexStructureAt :=
+    funext fun q ↦ by rw [← hJ'σ]
+  rw [hJ]
+  exact Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn
+    (J := fun y ↦ (J' y).almostComplexStructureAt) ((hJ' α).of_le (by exact_mod_cast le_top)) hg
+    (fun _ hq ↦ hq.1) fun q hq ↦ ⟨(g q.1).property, hq.2⟩
+
+variable [CompactSpace M]
 
 /-- **Uniform tameness of a family of Floer data over the simplex.** On a compact manifold `M`,
 for a family `σ` of Floer data over the simplex, whose two-form `ω` is then nondegenerate, and a

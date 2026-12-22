@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformDa
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
-import TauCeti.Analysis.Complex.EquivRealProd
 import TauCeti.MeasureTheory.Integral.EnergyConcentration
 import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
 import TauCeti.Topology.Algebra.Order.Field
@@ -90,8 +89,7 @@ vanishing of the neck energy between a level and a child level is
 three bounds of `TauCeti.SmoothTwoForm.IsSmallNeck` from
 `TauCeti.SmoothTwoForm.IsBubbleLevel.isSmallNeck_of_tendstoLocallyUniformlyOn`. The annuli of the
 bound `annulus` eventually lie in the domain `Ω` of the maps since the composed centres tend to
-`c₀ ∈ Ω` and the composed scales tend to `0` (Tau Ceti's
-`TauCeti.eventually_forall_equivRealProdCLM_mem_closedBall`).
+`c₀ ∈ Ω` and the composed scales tend to `0` (`Complex.eventually_forall_norm_sub_le_mem`).
 
 ## References
 
@@ -407,7 +405,7 @@ equation there for the data at parameters `pₙ → p₀`, eventually in `C`, wi
 eventually integrable on `Ω`. Let a bubble tree of rescalings `w ↦ uₙ(sₙ + εₙ w)` at `w₀`, of
 mass `m` and with mass gap `η < δ₀`, have eventually positive root scales `εₙ → ε₀` and root
 centres with `sₙ + εₙ w₀ → c₀ ∈ Ω`. Suppose that at the root the mass `m` concentrates at `w₀`
-(`hg`, `hconc`, `hloc₀`) and the neck between the rescaling and every level at the root whose
+(`hg`, `hconc`) and the neck between the rescaling and every level at the root whose
 normalisation `a` has `m ≤ a + η` carries vanishing energy (`hneck₀`, an `IsNegligibleNeck`), as
 in `IsBubbleTree.exists_eq_sum_energy_of_tendsto`.
 
@@ -424,7 +422,10 @@ statement takes none directly: at the root it takes the vanishing of the neck en
 below the root that vanishing comes from
 `IsNondegenerate.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_parametric`, for
 the threshold `δ₀`, with the bounds `outer`, `annulus` and `inner` of `IsSmallNeck` proved at each
-pair of levels, and the annuli of the bound `annulus` eventually in `Ω`. -/
+pair of levels, and the annuli of the bound `annulus` eventually in `Ω`. Nor does it take the
+integrability and nonnegativity of the energy densities on the concentration squares at the root:
+for small radii these squares eventually lie in `Ω`, where the densities are integrable and, by
+the taming of the data, nonnegative. -/
 theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
     (he_inj : Function.Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)}
@@ -444,11 +445,6 @@ theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_p
       Tendsto g (𝓝[>] 0) (𝓝 0) →
       (∀ᶠ r in 𝓝[>] 0, Tendsto (fun n ↦ ∫ y in ball (s n + ε n • w₀) (ε n * r),
         ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) y) atTop (𝓝 (m + g r))) →
-      (∀ᶠ r in 𝓝[>] 0, ∀ᶠ n in atTop,
-        IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n))
-          (ball (s n + ε n • w₀) (ε n * r)) ∧
-        0 ≤ᵐ[volume.restrict (ball (s n + ε n • w₀) (ε n * r))]
-          ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n)) →
       IsNegligibleNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m →
       ∃ (ι : Type) (_ : Fintype ι) (i₀ : ι) (sᵢ : ι → ℕ → ℝ × ℝ) (εᵢ : ι → ℕ → ℝ)
         (wᵢ : ι → ℝ × ℝ) (εᵢ' : ι → ℕ → ℝ) (sᵢ' : ι → ℕ → ℝ × ℝ) (Zᵢ : ι → Finset (ℝ × ℝ))
@@ -473,13 +469,16 @@ theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_p
     hω.exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_parametric he he_inj hC hD
       hF
   refine ⟨δ₀, hδ₀, fun J₀ p p₀ u Ω s ε w₀ η m ε₀ c₀ g h hη hp hpC hΩ hΩD hc₀ hu hfl hint hε hε₀
-    hsw hg hconc hloc₀ hneck₀ ↦ ?_⟩
+    hsw hg hconc hneck₀ ↦ ?_⟩
   have hU : Ω ∈ 𝓝 c₀ := hΩ.mem_nhds hc₀
-  obtain ⟨r₀, hr₀, hr₀Ω⟩ := Metric.isOpen_iff.1 hΩ c₀ hc₀
   have hW : W ∈ 𝓝 (p₀, c₀) :=
     hF.isOpen.mem_nhds (hF.prod_subset ⟨hC.isClosed.mem_of_tendsto hp hpC, hΩD hc₀⟩)
   have hJt : ∀ᶠ n in atTop, ∀ y ∈ Ω, ∀ x, (hω.symplecticFormAt x).Tames (J (p n) y x) :=
     hpC.mono fun n hn y hy x ↦ hF.tames _ hn y (hΩD hy) x
+  -- At the root, the concentration squares of small radius eventually lie in `Ω`, where the
+  -- energy densities are integrable and nonnegative.
+  have hloc₀ := eventually_eventually_integrableOn_floerEnergyDensity_ball_mul_and_ae_nonneg
+    (Ks := fun n ↦ Ks (p n)) (Kt := fun n ↦ Kt (p n)) hω hU hJt hfl hint hsw hε₀
   -- The roots that the induction keeps: eventually positive converging scales, and centres
   -- whose point at the root tends to `c₀`.
   set P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop := fun s ε w₀ ↦
@@ -558,12 +557,9 @@ theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_p
         ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ∧
       ‖w - equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n)‖ ≤
         2 * (ρ * (ε n * ε' n))}, equivRealProdCLM w ∈ Ω :=
-    .of_forall fun ρ ↦ (TauCeti.eventually_forall_equivRealProdCLM_mem_closedBall
-      (p := fun n ↦ equivRealProdCLM.symm (s n + ε n • s' n + (ε n * ε' n) • s'' n))
-      (by simpa only [ContinuousLinearEquiv.apply_symm_apply] using (hlev hc (hPc z)).2.1)
+    .of_forall fun ρ ↦ (Complex.eventually_forall_norm_sub_le_mem (hlev hc (hPc z)).2.1
       (by simpa using ((tendsto_nhds_of_tendsto_nhdsWithin hκ).const_mul ρ).const_mul 2)
-      (half_pos hr₀)).mono fun _ hn w hw ↦
-      hr₀Ω (closedBall_subset_ball (half_lt_self hr₀) (hn w hw.2))
+      hU).mono fun _ hn w hw ↦ hn w hw.2
   exact hneckF (Ω := fun _ ↦ Ω) hc (hκ.eventually self_mem_nhdsWithin) le_rfl hpC
     (.of_forall fun _ ↦ hΩ) (.of_forall fun _ ↦ hΩD) hu hfl (hsn.outer hc) hAΩ
     (hsn.annulus hc hmη) (hsn.inner hc)
