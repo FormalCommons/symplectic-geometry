@@ -67,10 +67,17 @@ isomorphisms of nodal curves to a set of components
   `SymplecticGeometry.Floer.TrajectoryDomain.dist_segment`: betweenness and distances in the dual
   tree of the segment are those of `D`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_segment`: its cylinder `j` is the cylinder
-  `a + j` of `D`.
+  `a + j` of `D`, and `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_segment_sub`: its
+  cylinder `i - a` is the cylinder `i` of `D`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.mk_segmentIncl_mem_punctured`: the map of
+  normalizations sends the punctured domain of the segment into that of `D`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.injective_segmentIncl`,
   `SymplecticGeometry.Floer.TrajectoryDomain.mem_range_segmentIncl_iff`: the map of
   normalizations is injective, with image the points on components of the segment.
+* `SymplecticGeometry.Floer.TrajectoryDomain.segmentMap`: a map on the punctured domain of `D`,
+  read on the normalization of the segment through `segmentIncl`
+  (`SymplecticGeometry.Floer.TrajectoryDomain.normalizationMap`), with its values on the
+  cylinders and the spheres of the segment (`segmentMap_cylinders`, `segmentMap_of_notMem_range`).
 * `SymplecticGeometry.Floer.TrajectoryDomain.segmentIncl_segmentIso_apply`: the restriction of
   an isomorphism to a segment agrees with the isomorphism through the maps of normalizations;
   `SymplecticGeometry.Floer.TrajectoryDomain.segmentIso_refl`,
@@ -385,6 +392,60 @@ theorem segmentIncl_marking_point_one (h : a < b) :
       ⟨D.cylinders (b.pred (Fin.ne_zero_of_lt h)), ∞⟩ := by
   rw [marking_point_segment_one, segmentIncl_mk]
 
+/-! ### Maps on the normalization of the segment -/
+
+section segmentMap
+
+variable {Y : Type*}
+
+variable (D a b) in
+/-- **A map on the punctured domain, on the normalization of the segment** between `a` and `b`:
+`D.normalizationMap u c` after `segmentIncl`. At a point that `segmentIncl` sends into the
+punctured domain of `D` it is `u` there, and at the other points it is `c`. -/
+def segmentMap (h : a < b) (u : D.punctured → Y) (c : Y) :
+    (Σ _ : (D.segment a b h).V, OnePoint ℂ) → Y :=
+  D.normalizationMap u c ∘ D.segmentIncl a b h
+
+theorem segmentMap_def (h : a < b) (u : D.punctured → Y) (c : Y) :
+    D.segmentMap a b h u c = D.normalizationMap u c ∘ D.segmentIncl a b h :=
+  (rfl)
+
+/-- At a point whose image under `segmentIncl` lies in the punctured domain, the map on the
+normalization of the segment takes the value of `u` there. -/
+theorem segmentMap_of_mem (h : a < b) (u : D.punctured → Y) (c : Y)
+    {z : Σ _ : (D.segment a b h).V, OnePoint ℂ}
+    (hz : Quotient.mk _ (D.segmentIncl a b h z) ∈ D.punctured) :
+    D.segmentMap a b h u c z = u ⟨_, hz⟩ := by
+  rw [segmentMap_def, Function.comp_apply, normalizationMap_of_mem]
+
+/-- At a point whose image under `segmentIncl` lies outside the punctured domain, the map on the
+normalization of the segment takes the value `c`. -/
+theorem segmentMap_of_notMem (h : a < b) (u : D.punctured → Y) (c : Y)
+    {z : Σ _ : (D.segment a b h).V, OnePoint ℂ}
+    (hz : Quotient.mk _ (D.segmentIncl a b h z) ∉ D.punctured) :
+    D.segmentMap a b h u c z = c := by
+  rw [segmentMap_def, Function.comp_apply, normalizationMap_of_notMem _ _ _ hz]
+
+/-- On the cylinder `i` of `D`, for `a ≤ i < b`, the map on the normalization of the segment at
+the point `Complex.cylinderExp (s, t)` is `u` at the point with coordinates `(s, t)`. -/
+theorem segmentMap_cylinders (h : a < b) (u : D.punctured → Y) (c : Y) {i : Fin (D.length + 1)}
+    (hi : D.cylinders i ∈ D.segmentSet a b) (p : ℝ × ℝ) :
+    D.segmentMap a b h u c ⟨⟨D.cylinders i, hi⟩,
+        ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ =
+      u (D.cylinderPoint i p) := by
+  rw [segmentMap_def, Function.comp_apply]
+  exact normalizationMap_eq_of_mk_eq _ u c (by rw [segmentIncl_mk, coe_cylinderPoint])
+
+/-- On a component `v` of the segment that is not a cylinder, the map on the normalization of the
+segment at `z` is `u` at the point `z` of `v`. -/
+theorem segmentMap_of_notMem_range (h : a < b) (u : D.punctured → Y) (c : Y)
+    {v : D.segmentSet a b} (hv : v.val ∉ range D.cylinders) (z : OnePoint ℂ) :
+    D.segmentMap a b h u c ⟨v, z⟩ = u (D.spherePoint hv z) := by
+  rw [segmentMap_def, Function.comp_apply]
+  exact normalizationMap_eq_of_mk_eq _ u c (by rw [segmentIncl_mk, coe_spherePoint])
+
+end segmentMap
+
 /-! ### The cylinders of the segment -/
 
 /-- Distances in the dual tree of the segment are those of `D`. -/
@@ -430,6 +491,39 @@ theorem cylinders_segment (h : a < b) (j : Fin ((D.segment a b h).length + 1)) :
   rw [← hkv]
   congr 1
   rw [Fin.ext_iff, hk, hd, Fin.coe_castPred]
+
+/-- **The cylinder `i - a` of the segment** between `a` and `b` is the cylinder `i` of `D`, for
+`a ≤ i < b`. -/
+theorem cylinders_segment_sub (h : a < b) {i : Fin (D.length + 1)}
+    (hi : (a : ℕ) ≤ i ∧ (i : ℕ) < b) :
+    ((D.segment a b h).cylinders ⟨i - a, by rw [length_segment]; lia⟩).val = D.cylinders i := by
+  rw [cylinders_segment]
+  congr 1
+  ext
+  simp only
+  lia
+
+/-- A point of the normalization of the segment whose class lies in the punctured domain of the
+segment is sent by `segmentIncl` to a point whose class lies in the punctured domain of `D`. -/
+theorem mk_segmentIncl_mem_punctured (h : a < b) {z : Σ _ : (D.segment a b h).V, OnePoint ℂ}
+    (hz : Quotient.mk _ z ∈ (D.segment a b h).punctured) :
+    Quotient.mk _ (D.segmentIncl a b h z) ∈ D.punctured := by
+  obtain ⟨v, w⟩ := z
+  rw [mk_mem_punctured_iff] at hz ⊢
+  -- The components of the segment are the elements of `segmentSet`, which `segmentIncl_mk` takes.
+  rw [show D.segmentIncl a b h ⟨v, w⟩ = ⟨v.val, w⟩ from segmentIncl_mk h v w]
+  intro i
+  -- If the component of `z` is the cylinder `i` of `D`, it is the cylinder `i - a` of the segment.
+  have key : v.val = D.cylinders i → ∃ j, v = (D.segment a b h).cylinders j := fun hv ↦ by
+    have hi := cylinders_mem_segmentSet_iff.mp (hv ▸ v.property)
+    exact ⟨_, Subtype.ext ((cylinders_segment_sub h hi).trans hv.symm).symm⟩
+  refine ⟨fun he ↦ ?_, fun he ↦ ?_⟩ <;>
+  · obtain ⟨hv, hw⟩ := Sigma.mk.inj_iff.mp he
+    obtain ⟨j, rfl⟩ := key hv
+    cases heq_iff_eq.mp hw
+    first
+      | exact (hz j).1 rfl
+      | exact (hz j).2 rfl
 
 
 /-! ### The restriction of an isomorphism to a segment -/
