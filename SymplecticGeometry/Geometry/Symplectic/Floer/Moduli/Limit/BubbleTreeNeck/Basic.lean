@@ -876,14 +876,15 @@ theorem eventually_eventually_integrableOn_floerEnergyDensity_ball_mul_and_ae_no
 
 
 /-- **The necks of a bubble tree of solutions of a family, on a neighbourhood of a point.** Let
-`uₙ` solve the Floer equation for the data `K_{s,pₙ}`, `K_{t,pₙ}` at parameters `pₙ → p₀` and
-structures `Jₙ`, on a neighbourhood `U` of a point `c₀`. Suppose that:
+`uₙ` be maps into `M`, `pₙ → p₀` parameters, `Jₙ` structures and `U` a neighbourhood of a point
+`c₀`. Suppose that:
 
 * `M` is compact and `e : M → F` is continuous and injective;
 * the Hamiltonian vector fields of `K_s` and `K_t`, read in the chart at every point of `M`, are
   continuous on `W × (extChartAt I x).target`, where `W` is a neighbourhood of `(p₀, c₀)`;
 * for all large `n`, `Jₙ(y, x)` is tamed by `ω` for all `y ∈ U` and all `x`;
-* every `uₙ` is differentiable on `U`, and its energy density is integrable on `U`.
+* for all large `n`, `uₙ` is differentiable on `U`, solves there the Floer equation for the data
+  `K_{s,pₙ}`, `K_{t,pₙ}` and the structure `Jₙ`, and has energy density integrable on `U`.
 
 Then a bubble tree of the `uₙ` with mass gap `η < δ`, eventually positive root scales `εₙ → ε₀`
 and root centres with `sₙ + εₙ w₀ → c₀`, has neck energy below `δ`
@@ -905,24 +906,23 @@ theorem IsBubbleTree.isBubbleTreeNeck_of_parametric [I.Boundaryless] [CompactSpa
       (W ×ˢ (extChartAt I x).target))
     {U : Set (ℝ × ℝ)} (hU : U ∈ 𝓝 c₀)
     (hJt : ∀ᶠ n in atTop, ∀ y ∈ U, ∀ x, (hω.symplecticFormAt x).Tames (J n y x))
-    (hu : ∀ n, MDifferentiableOn 𝓘(ℝ, ℝ × ℝ) I (u n) U)
-    (hfl : ∀ n, ∀ y ∈ U, IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J n y (u n y))
-      (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap)
-    (hint : ∀ n, IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n)) U) :
+    (hu : ∀ᶠ n in atTop, MDifferentiableOn 𝓘(ℝ, ℝ × ℝ) I (u n) U)
+    (hfl : ∀ᶠ n in atTop, ∀ y ∈ U, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J n y (u n y)) (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap)
+    (hint : ∀ᶠ n in atTop, IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n)) U) :
     IsBubbleTreeNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η δ u s ε w₀ m := by
   -- Along centres `cₙ → c₀` and scales `κₙ → 0`, the energy densities are eventually integrable
   -- and nonnegative on the balls about `cₙ + κₙ z` of radius `κₙ r`.
   have hball ⦃c : ℕ → ℝ × ℝ⦄ ⦃κ : ℕ → ℝ⦄ (hc : Tendsto c atTop (𝓝 c₀))
       (hκ : Tendsto κ atTop (𝓝 0)) (z : ℝ × ℝ) (r : ℝ) :=
     eventually_integrableOn_floerEnergyDensity_ball_add_smul_and_ae_nonneg
-      (Ks := fun n ↦ Ks (p n)) (Kt := fun n ↦ Kt (p n)) hω hU hJt (.of_forall hfl)
-      (.of_forall hint) hc hκ z r
+      (Ks := fun n ↦ Ks (p n)) (Kt := fun n ↦ Kt (p n)) hω hU hJt hfl hint hc hκ z r
   refine h.isBubbleTreeNeck_of_tendsto hηδ hε hε₀ hsw
     (fun _ _ _ _ _ _ _ _ _ _ _ _ hc hκ z _ ↦ Eventually.of_forall fun r ↦ hball hc hκ z r)
     (fun _ _ _ _ _ _ _ _ _ _ _ _ hc hκ ↦ Eventually.of_forall fun R ↦ ?_)
     (fun _ _ _ _ _ _ _ _ _ _ hl _ hc hκ ↦
       hl.tendstoLocallyUniformlyOn_floerEnergyDensity_of_tendsto hp hc hκ isCompact_univ hW
-        (fun x _ ↦ hXs x) (fun x _ ↦ hXt x) he.continuousOn he_inj.injOn hU (.of_forall hu)
+        (fun x _ ↦ hXs x) (fun x _ ↦ hXt x) he.continuousOn he_inj.injOn hU hu
         (.of_forall fun _ ↦ mapsTo_univ _ _) (mapsTo_univ _ _))
   simpa using (hball hc hκ 0 R).mono fun _ hn ↦ hn.1
 
@@ -990,7 +990,8 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTreeNec
     ((hpφ.eventually hC).mono fun n hn y hy x ↦ by
       obtain ⟨_, _, hFy⟩ := hFpt y hy
       exact hFy.tames _ hn y rfl x)
-    (fun n ↦ (hu (φ n)).mdifferentiableOn (by simp)) (fun n ↦ hfl (φ n)) (fun n ↦ hint (φ n))
+    (.of_forall fun n ↦ (hu (φ n)).mdifferentiableOn (by simp)) (.of_forall fun n ↦ hfl (φ n))
+    (.of_forall fun n ↦ hint (φ n))
 
 end TauCeti.SmoothTwoForm.IsNondegenerate
 

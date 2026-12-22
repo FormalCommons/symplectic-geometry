@@ -70,8 +70,8 @@ vanish off the segment of `α`.
   (`Floer.ThickenedTrajectory.isStable_iff_of_eq_empty`), since the isomorphisms are then those of
   the Floer trajectories (`Floer.ThickenedTrajectory.homEquivOfEqEmpty`).
 * `Floer.thickenedModuli σ p q h 𝔰 A`: the thickened space, the isomorphism classes of stable
-  thickened trajectories, with `Floer.thickenedModuli.mk`, `Floer.thickenedModuli.mk_eq_mk_iff`,
-  `Floer.thickenedModuli.ind` and `Floer.thickenedModuli.lift`.
+  thickened trajectories, an abbreviation for `CategoryTheory.ObjectProperty.IsoClasses`, whose
+  API (`mk`, `ind`, `lift`, `mk_eq_mk_iff`) it uses.
 * `Floer.thickenedModuli.equivOfEqEmpty`: for no data, the thickened space is in bijection, by
   `Floer.thickenedModuli.toTrajectoryModuli`, with the classes in `Floer.trajectoryModuli` of the
   stable trajectories broken at least as `𝔰`.
@@ -732,7 +732,7 @@ theorem isStable_def : x.IsStable ↔ Finite (Aut x) :=
 
 /-- A thickened trajectory is stable exactly when it has finitely many isomorphisms to itself. -/
 theorem isStable_iff_finite_iso : x.IsStable ↔ Finite (x.Iso x) :=
-  (Aut.isoEquiv.trans (Groupoid.isoEquivHom x x)).finite_iff
+  Groupoid.finite_aut_iff_finite_hom x
 
 /-- **Stability is invariant under isomorphism.** -/
 theorem isStable_iff_of_hom {y : ThickenedTrajectory σ p q h 𝔰 A} (e : x ⟶ y) :
@@ -770,7 +770,7 @@ theorem toTrajectoryOfEqEmpty_toThickenedTrajectory (y : Trajectory σ p q)
 theorem isStable_iff_of_eq_empty (x : ThickenedTrajectory σ p q h 𝔰 ∅) :
     x.IsStable ↔ (x.toTrajectoryOfEqEmpty rfl).IsStable := by
   rw [isStable_iff_finite_iso, Trajectory.isStable_iff_finite_aut,
-    (Aut.isoEquiv.trans (Groupoid.isoEquivHom _ _)).finite_iff]
+    Groupoid.finite_aut_iff_finite_hom]
   exact (homEquivOfEqEmpty x x).finite_iff
 
 end ThickenedTrajectory
@@ -780,14 +780,14 @@ end ThickenedTrajectory
 /-- **The thickened space of Floer trajectories** of type `(σ, p, q)` over the stratum `𝔰`, for a
 finite set `A` of data: the isomorphism classes of stable thickened trajectories, the quotient of
 the stable thickened trajectories by isomorphism in the groupoid of thickened trajectories
-(`CategoryTheory.isIsomorphicSetoid`), as `trajectoryModuli` is for trajectories. It lives in
-`Type 1`, since a thickened trajectory carries the types of components and nodes of its domain.
-For no data, it is the set of classes of stable trajectories broken at least as `𝔰`
-(`thickenedModuli.equivOfEqEmpty`).
+(`CategoryTheory.ObjectProperty.IsoClasses` of `ThickenedTrajectory.IsStable`), as
+`trajectoryModuli` is for trajectories. It lives in `Type 1`, since a thickened trajectory carries
+the types of components and nodes of its domain. For no data, it is the set of classes of stable
+trajectories broken at least as `𝔰` (`thickenedModuli.equivOfEqEmpty`).
 
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the thickened
 spaces, as sets without their topology. -/
-def thickenedModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
+abbrev thickenedModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
     (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n)))
     (h : n = 0 →
       DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
@@ -798,8 +798,8 @@ def thickenedModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0)
         harea q)
     (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h))
     (A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)) : Type 1 :=
-  Quotient ((isIsomorphicSetoid (ThickenedTrajectory σ p q h 𝔰 A)).comap
-    (Subtype.val : {x : ThickenedTrajectory σ p q h 𝔰 A // x.IsStable} → _))
+  ObjectProperty.IsoClasses
+    (ThickenedTrajectory.IsStable : ObjectProperty (ThickenedTrajectory σ p q h 𝔰 A))
 
 namespace thickenedModuli
 
@@ -808,45 +808,7 @@ variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {h} {𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)}
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
 
-/-- The class of a stable thickened trajectory in the thickened space. -/
-def mk (x : ThickenedTrajectory σ p q h 𝔰 A) (hx : x.IsStable) : thickenedModuli σ p q h 𝔰 A :=
-  Quotient.mk _ ⟨x, hx⟩
-
-/-- **Equality of classes.** Two stable thickened trajectories have the same class exactly when
-they are isomorphic. -/
-theorem mk_eq_mk_iff {x y : ThickenedTrajectory σ p q h 𝔰 A} (hx : x.IsStable)
-    (hy : y.IsStable) : mk x hx = mk y hy ↔ Nonempty (x ⟶ y) :=
-  Quotient.eq.trans ((Setoid.comap_rel _ _ _ _).trans Groupoid.isIsomorphic_iff_nonempty_hom)
-
-/-- Isomorphic stable thickened trajectories have the same class. -/
-theorem mk_eq_mk_of_iso {x y : ThickenedTrajectory σ p q h 𝔰 A} (hx : x.IsStable)
-    (hy : y.IsStable) (e : x ⟶ y) : mk x hx = mk y hy :=
-  (mk_eq_mk_iff hx hy).2 ⟨e⟩
-
-/-- **Induction on classes**: a property of all points of the thickened space holds once it
-holds for the class of each stable thickened trajectory. -/
-@[elab_as_elim, induction_eliminator]
-theorem ind {motive : thickenedModuli σ p q h 𝔰 A → Prop} (hmk : ∀ x hx, motive (mk x hx))
-    (c : thickenedModuli σ p q h 𝔰 A) : motive c :=
-  Quotient.ind (fun x ↦ hmk x.val x.property) c
-
-/-- Every point of the thickened space is the class of a stable thickened trajectory. -/
-theorem exists_mk_eq (c : thickenedModuli σ p q h 𝔰 A) : ∃ x hx, mk x hx = c :=
-  ind (fun x hx ↦ ⟨x, hx, rfl⟩) c
-
-/-- **Functions on the thickened space**, from functions on stable thickened trajectories that
-take the same value at isomorphic ones. -/
-def lift {β : Sort*} (f : ∀ x : ThickenedTrajectory σ p q h 𝔰 A, x.IsStable → β)
-    (hf : ∀ x y hx hy, (x ⟶ y) → f x hx = f y hy) : thickenedModuli σ p q h 𝔰 A → β :=
-  Quotient.lift (fun x ↦ f x.val x.property) fun x y ⟨e⟩ ↦
-    hf x.val y.val x.property y.property e.hom
-
-/-- The function `lift f hf` takes the value `f x hx` at the class of `x`. -/
-@[simp]
-theorem lift_mk {β : Sort*} (f : ∀ x : ThickenedTrajectory σ p q h 𝔰 A, x.IsStable → β)
-    (hf : ∀ x y hx hy, (x ⟶ y) → f x hx = f y hy) (x : ThickenedTrajectory σ p q h 𝔰 A)
-    (hx : x.IsStable) : lift f hf (mk x hx) = f x hx :=
-  (rfl)
+open ObjectProperty.IsoClasses
 
 /-! #### No data -/
 
@@ -856,14 +818,14 @@ a stable thickened trajectory goes to the class of its Floer trajectory, which i
 (`toTrajectoryModuli_injective`), with image the classes of the stable trajectories broken at
 least as `𝔰` (`range_toTrajectoryModuli`). -/
 def toTrajectoryModuli : thickenedModuli σ p q h 𝔰 ∅ → trajectoryModuli σ p q :=
-  lift (fun x hx ↦ trajectoryModuli.mk (x.toTrajectoryOfEqEmpty rfl)
+  lift (fun x hx ↦ mk (x.toTrajectoryOfEqEmpty rfl)
       ((x.isStable_iff_of_eq_empty).1 hx))
-    fun x y _ _ e ↦ trajectoryModuli.mk_eq_mk_of_iso _ _ (x.homEquivOfEqEmpty y e)
+    fun x y _ _ e ↦ mk_eq_mk_of_iso _ _ (x.homEquivOfEqEmpty y e)
 
 @[simp]
 theorem toTrajectoryModuli_mk (x : ThickenedTrajectory σ p q h 𝔰 ∅) (hx : x.IsStable) :
     toTrajectoryModuli (mk x hx) =
-      trajectoryModuli.mk (x.toTrajectoryOfEqEmpty rfl) ((x.isStable_iff_of_eq_empty).1 hx) :=
+      mk (x.toTrajectoryOfEqEmpty rfl) ((x.isStable_iff_of_eq_empty).1 hx) :=
   lift_mk _ _ x hx
 
 /-- For no data, two stable thickened trajectories whose Floer trajectories are isomorphic are
@@ -871,9 +833,9 @@ isomorphic, so the map to the moduli space of trajectories is injective. -/
 theorem toTrajectoryModuli_injective :
     Function.Injective (toTrajectoryModuli : thickenedModuli σ p q h 𝔰 ∅ → _) := by
   intro c c'
-  induction c with | hmk x hx => ?_
-  induction c' with | hmk y hy => ?_
-  rw [toTrajectoryModuli_mk, toTrajectoryModuli_mk, trajectoryModuli.mk_eq_mk_iff,
+  induction c using ind with | h x hx => ?_
+  induction c' using ind with | h y hy => ?_
+  rw [toTrajectoryModuli_mk, toTrajectoryModuli_mk, mk_eq_mk_iff,
     mk_eq_mk_iff]
   exact fun ⟨e⟩ ↦ ⟨(x.homEquivOfEqEmpty y).symm e⟩
 
@@ -881,12 +843,12 @@ theorem toTrajectoryModuli_injective :
 of classes of the stable trajectories broken at least as `𝔰`. -/
 theorem range_toTrajectoryModuli :
     range (toTrajectoryModuli : thickenedModuli σ p q h 𝔰 ∅ → _) =
-      {c | ∃ y hy, y.toPreTrajectory.IsBrokenAtLeast 𝔰 ∧ trajectoryModuli.mk y hy = c} := by
+      {c | ∃ y hy, y.toPreTrajectory.IsBrokenAtLeast 𝔰 ∧ mk y hy = c} := by
   ext c
   constructor
   · rintro ⟨c, rfl⟩
-    induction c with
-    | hmk x hx => exact ⟨_, _, x.isBrokenAtLeast, (toTrajectoryModuli_mk x hx).symm⟩
+    induction c using ind with
+    | h x hx => exact ⟨_, _, x.isBrokenAtLeast, (toTrajectoryModuli_mk x hx).symm⟩
   · rintro ⟨y, hy, hb, rfl⟩
     let x := y.toThickenedTrajectory (h := h) hb
     refine ⟨mk x ((x.isStable_iff_of_eq_empty).2 ?_), ?_⟩
@@ -898,7 +860,7 @@ theorem range_toTrajectoryModuli :
 least as `𝔰`**: the map to the moduli space of trajectories is a bijection onto these classes. -/
 def equivOfEqEmpty : thickenedModuli σ p q h 𝔰 ∅ ≃
     {c : trajectoryModuli σ p q //
-      ∃ y hy, y.toPreTrajectory.IsBrokenAtLeast 𝔰 ∧ trajectoryModuli.mk y hy = c} :=
+      ∃ y hy, y.toPreTrajectory.IsBrokenAtLeast 𝔰 ∧ mk y hy = c} :=
   (Equiv.ofInjective _ toTrajectoryModuli_injective).trans
     (Equiv.subtypeEquivRight fun c ↦ by rw [range_toTrajectoryModuli, mem_ofPred_eq])
 

@@ -17,7 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Dilation
 import TauCeti.Algebra.Order.Floor.Ring
 import TauCeti.Geometry.Symplectic.JHolomorphic.RiemannSurface
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
-import Mathlib.CategoryTheory.IsomorphismClasses
+public import SymplecticGeometry.CategoryTheory.IsoClasses
 import SymplecticGeometry.CategoryTheory.Conj
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 
@@ -61,9 +61,8 @@ do not use the equations, are those of the underlying pre-trajectory, in
   the data of a trajectory do not move: spheres on which `u` is constant, and cylinders whose flow
   line is constant and whose map is invariant under the translations in `s`.
 * `SymplecticGeometry.Floer.trajectoryModuli`: the isomorphism classes of stable trajectories,
-  with `SymplecticGeometry.Floer.trajectoryModuli.mk`,
-  `SymplecticGeometry.Floer.trajectoryModuli.ind` and
-  `SymplecticGeometry.Floer.trajectoryModuli.lift`.
+  an abbreviation for `CategoryTheory.ObjectProperty.IsoClasses`, whose API (`mk`, `ind`,
+  `lift`, `mk_eq_mk_iff`) it uses.
 
 ## Main results
 
@@ -81,8 +80,6 @@ do not use the equations, are those of the underlying pre-trajectory, in
   Definition 10.2.2.
 * `SymplecticGeometry.Floer.Trajectory.isStable_iff_of_hom`: stability is invariant under
   isomorphism.
-* `SymplecticGeometry.Floer.trajectoryModuli.mk_eq_mk_iff`: two stable trajectories have the same
-  class exactly when they are isomorphic.
 * `SymplecticGeometry.Floer.Trajectory.isTrivialComponent_cylinders_of_cylinderMap_add`: a
   cylinder whose map and flow line are preserved by a nonzero translation in `s` is trivial; on a
   trivial cylinder `w` is invariant under every such translation
@@ -108,7 +105,8 @@ do not use the equations, are those of the underlying pre-trajectory, in
 
 ## Implementation notes
 
-The moduli space is the quotient by `CategoryTheory.isIsomorphicSetoid` of the groupoid, as the
+The moduli space is the quotient of the stable objects of the groupoid by isomorphism
+(`CategoryTheory.ObjectProperty.IsoClasses`), as the
 moduli space of stable maps is (`SymplecticGeometry.StableMap`), and conjugation of automorphisms
 along an isomorphism is Mathlib's `CategoryTheory.Iso.conjAut`. The proof of
 `SymplecticGeometry.Floer.Trajectory.autMulEquivIsotropy` follows that of Tau Ceti's
@@ -777,62 +775,15 @@ end Trajectory
 
 /-- **The moduli space of Floer trajectories** of type `(σ, p, q)`: the isomorphism classes of
 stable trajectories, the quotient of the stable trajectories by isomorphism in the groupoid of
-trajectories (`CategoryTheory.isIsomorphicSetoid`). It lives
-in `Type 1`, since a trajectory carries the types of components and nodes of its domain.
+trajectories (`CategoryTheory.ObjectProperty.IsoClasses` of `Trajectory.IsStable`), with the API
+of that construction. It lives in `Type 1`, since a trajectory carries the types of components
+and nodes of its domain.
 
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the
 stable trajectories up to isomorphism, as a set without its Gromov topology. -/
-def trajectoryModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
+abbrev trajectoryModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
     (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) : Type 1 :=
-  Quotient ((isIsomorphicSetoid (Trajectory σ p q)).comap
-    (Subtype.val : {x : Trajectory σ p q // x.IsStable} → Trajectory σ p q))
-
-namespace trajectoryModuli
-
-variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
-  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
-
-/-- The class of a stable trajectory in the moduli space. -/
-def mk (x : Trajectory σ p q) (hx : x.IsStable) : trajectoryModuli σ p q :=
-  Quotient.mk _ ⟨x, hx⟩
-
-/-- **Equality of classes.** Two stable trajectories have the same class exactly when they are
-isomorphic. -/
-theorem mk_eq_mk_iff {x y : Trajectory σ p q} (hx : x.IsStable) (hy : y.IsStable) :
-    mk x hx = mk y hy ↔ Nonempty (x ⟶ y) :=
-  Quotient.eq.trans ((Setoid.comap_rel _ _ _ _).trans Groupoid.isIsomorphic_iff_nonempty_hom)
-
-/-- Isomorphic stable trajectories have the same class. -/
-theorem mk_eq_mk_of_iso {x y : Trajectory σ p q} (hx : x.IsStable) (hy : y.IsStable)
-    (e : x ⟶ y) : mk x hx = mk y hy :=
-  (mk_eq_mk_iff hx hy).2 ⟨e⟩
-
-/-- **Induction on classes**: a property of all classes of stable trajectories holds once it
-holds for the class of each stable trajectory. -/
-@[elab_as_elim, induction_eliminator]
-theorem ind {motive : trajectoryModuli σ p q → Prop} (h : ∀ x hx, motive (mk x hx))
-    (c : trajectoryModuli σ p q) : motive c :=
-  Quotient.ind (fun x ↦ h x.val x.property) c
-
-/-- Every class is the class of a stable trajectory. -/
-theorem exists_mk_eq (c : trajectoryModuli σ p q) : ∃ x hx, mk x hx = c :=
-  ind (fun x hx ↦ ⟨x, hx, rfl⟩) c
-
-/-- **Functions on the moduli space**, from functions on stable trajectories that take the same
-value at isomorphic ones. -/
-def lift {β : Sort*} (f : ∀ x : Trajectory σ p q, x.IsStable → β)
-    (hf : ∀ x y hx hy, (x ⟶ y) → f x hx = f y hy) : trajectoryModuli σ p q → β :=
-  Quotient.lift (fun x ↦ f x.val x.property) fun x y ⟨e⟩ ↦
-    hf x.val y.val x.property y.property e.hom
-
-/-- The function `lift f hf` takes the value `f x hx` at the class of `x`. -/
-@[simp]
-theorem lift_mk {β : Sort*} (f : ∀ x : Trajectory σ p q, x.IsStable → β)
-    (hf : ∀ x y hx hy, (x ⟶ y) → f x hx = f y hy) (x : Trajectory σ p q) (hx : x.IsStable) :
-    lift f hf (mk x hx) = f x hx :=
-  (rfl)
-
-end trajectoryModuli
+  ObjectProperty.IsoClasses (Trajectory.IsStable : ObjectProperty (Trajectory σ p q))
 
 end Trajectory
 
