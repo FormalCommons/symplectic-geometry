@@ -92,8 +92,8 @@ theorem contDiffOn_almostComplexInChartAt_comp_of_contDiffOn {Q : Type*} [Normed
   (hJ.comp ((hf.comp contDiff_fst.contDiffOn hSU).prodMk contDiff_snd.contDiffOn) hS).congr
     fun p _ ↦ almostComplexInChartAt_comp f p
 
-/-- On the source of the chart at `α`, the tangent coordinates of the chart at `y` are complex
-linear, from the structure `J p y` to the structure read in the chart at
+/-- On the source of the chart at `α`, the tangent coordinates at `y` of the chart at `α` are
+complex linear, from the structure `J p y` to the structure read in the chart at
 `(p, extChartAt I α y)`. -/
 theorem isComplexLinear_continuousLinearMapAt_almostComplexInChartAt {y : M}
     (hy : y ∈ (extChartAt I α).source) (p : P) :
