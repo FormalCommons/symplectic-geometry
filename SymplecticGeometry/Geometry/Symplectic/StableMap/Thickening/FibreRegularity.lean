@@ -31,8 +31,8 @@ route of [Pardon2016], Proposition B.11.5.
   `NodalCurveFamily.exists_fibreChart` gives: the point `graphPoint A α c (σ (b, w))` with
   `b = chartBase A α c`. Its first coordinate is the map `u` read in the chart, and its
   `γ`-coordinates are the points `v_γ w` of the charts of the other data, which a fibre chart of
-  the family of `γ` reads in `ℂ` where they are not nodes. For `γ = α` the coordinate is the point
-  `σ (b, w)` itself, which `σ` reads as `w` (`thickened.snd_graphCoord_self`).
+  the family of `γ` reads in `ℂ` where they are not nodes. Where `σ (b, w)` lies over `b`, the
+  `α`-coordinate is that point itself, which `σ` reads as `w` (`thickened.snd_graphCoord_self`).
 
 For the topology of the thickened space:
 
@@ -117,8 +117,9 @@ theorem thickened.fst_graphPoint (α : A) (c : thickened Jfam g n β A) (y : α.
     (thickened.graphPoint A α c y).1 = thickened.chartRead A α c y := by
   rw [graphPoint_def, chartRead_def]
 
-/-- The point over `y` has the properties that define it as soon as some point does. -/
-private theorem thickened.graphPoint_spec (α : A) {c : thickened Jfam g n β A}
+/-- The point over `y` lies in the image in the charts and has `α`-coordinate the image of `y`,
+as soon as some point of the image in the charts does. -/
+theorem thickened.graphPoint_spec (α : A) {c : thickened Jfam g n β A}
     {y : α.val.chart.Y}
     (hex : ∃ q ∈ (graph Jfam β A c).2.1, q.2 α = α.val.chart.family.incl y) :
     thickened.graphPoint A α c y ∈ (graph Jfam β A c).2.1 ∧
@@ -159,8 +160,8 @@ of the family of the chart of a datum `α`, such as a fibre chart of
 thickened space at `w ∈ ℂ` are the point of the image of `c` in the charts over
 `σ (thickened.chartBase A α c, w)`. Its first coordinate is the map read in the chart
 (`thickened.fst_graphCoord`); its `γ`-coordinates are the points of the charts of the other data
-over that point, and its `α`-coordinate is `σ (thickened.chartBase A α c, w)` itself
-(`thickened.snd_graphCoord_self`). -/
+over that point; where `σ (thickened.chartBase A α c, w)` lies over `thickened.chartBase A α c`,
+its `α`-coordinate is that point itself (`thickened.snd_graphCoord_self`). -/
 def thickened.graphCoord (α : A) (σ : α.val.chart.B × ℂ → α.val.chart.Y)
     (c : thickened Jfam g n β A) (w : ℂ) : M × ((γ : A) → γ.val.chart.X) :=
   thickened.graphPoint A α c (σ (thickened.chartBase A α c, w))
