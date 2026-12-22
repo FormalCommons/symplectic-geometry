@@ -1167,21 +1167,22 @@ replaces them by those issues once they exist. Sizes are estimates.
 | 5 | The flow category diagram of trajectories | `Cohomology/Diagram.lean` | P70 `Basic.lean`, P73 | 500 |
 | 6 | Linear theory of the gluing | `Gluing/Linear.lean` | P73 `Trajectory/` | 600 |
 | 7 | Pregluing and the Newton iteration | `Gluing/Pregluing.lean`, `Gluing/Newton.lean` | 6 | 900 |
-| 8 | The local model of the thickenings | `Gluing/LocalModel.lean` | 7, P70 `ImplicitAtlas.lean` | 500 |
-| 9 | The implicit atlas | `Cohomology/Atlas.lean` | 5, 8 | 500 |
+| 8 | The local model of the thickenings | `Gluing/LocalModel.lean` | 7, P70 `ImplicitAtlas.lean`, P72 `StableMap/GluingChart.lean` | 500 |
+| 9 | The implicit atlas | `Cohomology/Atlas.lean` | 5, 8, P72 `StableMap/GluingChart.lean` | 500 |
 | 10 | Coherent orientations | `Cohomology/Orientation.lean` | 6, 9, P70 `Orientation.lean` | 600 |
 | 11 | The degenerate simplices | `Cohomology/Degenerate.lean` | 9, 10 | 300 |
-| 12 | $HF^\bullet(M)$ and its invariance; the milestone `PW3VE` | `Cohomology/Basic.lean` | 11, P70 `Homology.lean` | 400 |
+| 12 | $HF^\bullet(M)$ and its invariance; the milestone `PW3VE` | `Cohomology/Basic.lean` | 11, 23, P70 `Homology.lean` | 400 |
 | 13 | Generators for small Hamiltonians | `SmallHamiltonian/Generators.lean` | 3, P73 `Orbit.lean` | 300 |
 | 14 | The circle action and its fixed points | `SmallHamiltonian/Circle.lean` | 5, 13 | 400 |
 | 15 | Regularity of the fixed points | `SmallHamiltonian/Regular.lean` | 4, 6, 14 | 600 |
 | 16 | Broken gradient lines with corners; openness | `SmallHamiltonian/Corners.lean` | 4, 14, 15 | 600 |
 | 17 | Modified thickenings and invariant divisors | `SmallHamiltonian/Thickening.lean` | 9, 14 | 400 |
 | 18 | The equivariant gluing proposition | `Gluing/Equivariant.lean` | 8, 15, 17 | 500 |
-| 19 | The equivariant atlas; the milestone `WYMZB` | `SmallHamiltonian/Atlas.lean`, `SmallHamiltonian.lean` | 4, 10, 16, 18, P70 `Homology.lean`, P71 `Circle/Basic.lean` | 500 |
+| 19 | The equivariant atlas; the milestone `WYMZB` | `SmallHamiltonian/Atlas.lean`, `SmallHamiltonian.lean` | 4, 10, 16, 18, 23, P70 `Homology.lean`, P71 `Circle/Basic.lean` | 500 |
 | 20 | A Morse–Smale small Hamiltonian with Euclidean Morse charts (may be split) | `SmallHamiltonian/Existence.lean` | 3 | 800 |
-| 21 | The calculation; the milestone `YK817` | `Cohomology/Calculation.lean` | 2, 3, 12, 19, 20, P70 `Transverse.lean`, P71 `FlowCategory/Circle.lean` | 400 |
+| 21 | The calculation; the milestone `YK817` | `Cohomology/Calculation.lean` | 2, 3, 12, 19, 20, 23, P70 `Transverse.lean`, P71 `FlowCategory/Circle.lean` | 400 |
 | 22 | The Arnold conjecture; the milestone `DJ9XR` | `Floer/Arnold.lean` | 1, 21 | 200 |
+| 23 | The universal curves as genus-zero charts: `Floer.genusZeroCharts`, `Floer.genusZeroChartHypothesis_genusZeroCharts` | `Cohomology/Atlas.lean` | 9, P72 `StableMap/GenusZeroChart/Basic.lean`, P72 `StableMap/GenusZeroChart/Gluing.lean` | 100 |
 
 Issues 1, 2 and 3 can start at once. Issues 7, 15 and 20, and issues 2 and 4, are
 the ones most likely to need a further split.

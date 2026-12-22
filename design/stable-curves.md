@@ -534,14 +534,23 @@ are rational in them.
       map `b ↦ (s b, t₁ b, …, t_k b)` has a bijective `mfderiv` at `b₀`:
       the gluing parameters, with coordinates along the stratum, are a
       smooth chart of the base near `b₀`.
-    `CurveChart.IsGluingChart.hasUnfoldings`: a chart with remarkings has
-    unfoldings, by restricting a remarking at `b` to tuples in the fibre
-    over `b` and reading them on the normalization through
-    `normalizationLift`. So the gluing proposition and the covering
-    clause need no separate `HasUnfoldings`. The predicate has its
-    example in the same file: `threePointedSphereChart`
-    (`StableMap/ThreePointedSphere.lean`) satisfies it, with no auxiliary
-    marks and no nodes.
+    - *Smooth lifts.* For every `b : c.B`, `c.normalizationLift b` is
+      `ContMDiffOn` off `flagPointSet (c.fibre b).data`. The fields of
+      `CurveChart` make it only differentiable there
+      (`CurveChart.normalizationLift_spec`), and the library otherwise
+      gets its smoothness only from an unfolding
+      (`CurveChart.Unfolding.contMDiffAt_normalizationLift`).
+    `CurveChart.IsGluingChart.hasUnfoldings`: a chart with remarkings and
+    smooth lifts has unfoldings. A remarking at `b`, restricted to tuples
+    in the fibre over `b`, is precomposed with `normalizationLift b` on
+    positions in the normalization; by the third clause this composite is
+    smooth, which gives `contMDiff_base` and
+    `contMDiffOn_normalizationLift_iso` of `CurveChart.Unfolding`. So the
+    gluing proposition and the covering clause need no separate
+    `HasUnfoldings`. The predicate has its example in the same file:
+    `threePointedSphereChart` (`StableMap/ThreePointedSphere.lean`)
+    satisfies it, with no auxiliary marks and no nodes; its lift
+    `z ↦ (b, z)` is smooth.
 16. **The proofs for the universal curves are in coordinates.** Remarking
     is a formula in cross ratios: for a tuple `y` in the fibre over `b`,
     `base y` is the point of `Moduli (Fin 2 ⊕ Fin r)` whose cross ratio at
@@ -554,13 +563,18 @@ are rational in them.
     jointly off the nodes; continuity through the nodes is that of the
     cross ratios in the node charts. The gluing coordinates are the charts
     of decision 9, whose node coordinates are the `t` of the node charts
-    of decision 11. The library therefore does not use Robbin–Salamon's
-    theorems on universal unfoldings ([RobbinSalamon2006], Theorems
-    5.4–5.6: an unfolding is universal exactly when it is infinitesimally
-    universal, a pseudomorphism into such an unfolding is holomorphic, and
-    a marked nodal curve has one exactly when it is stable). In the
-    analytic model they would give the joint smoothness of the remarking
-    from the universality of the family. Their Example 6.7 says that the
+    of decision 11. The smooth lifts hold because off the flag points the
+    lift is fixed by the fibre homeomorphism (the inclusion of the smooth
+    locus is injective), and in the product charts of decision 11 it is
+    the inclusion of the slice over `b`, with the coordinate of a
+    component as fibre coordinate. The library therefore does not use
+    Robbin–Salamon's theorems on universal unfoldings
+    ([RobbinSalamon2006], Theorems 5.4–5.6: an unfolding is universal
+    exactly when it is infinitesimally universal, a pseudomorphism into
+    such an unfolding is holomorphic, and a marked nodal curve has one
+    exactly when it is stable). In the analytic model they would give
+    the joint smoothness of the remarking from the universality of the
+    family. Their Example 6.7 says that the
     projection from $\overline{\mathcal M}_{0,n+1}$ to
     $\overline{\mathcal M}_{0,n}$, with the complex structure that the
     cross ratios of McDuff–Salamon give, is a universal family, without
@@ -604,7 +618,8 @@ except `GluingChart.lean`.
   converse of the conversion that the file has.
 - `Geometry/Symplectic/StableMap/GluingChart.lean`:
   `CurveChart.Remarking`, `CurveChart.auxiliaryTuples`,
-  `CurveChart.IsGluingChart`, `CurveChart.IsGluingChart.hasUnfoldings`
+  `CurveChart.IsGluingChart` (remarkings, gluing coordinates and smooth
+  lifts `normalizationLift`), `CurveChart.IsGluingChart.hasUnfoldings`
   and `isGluingChart_threePointedSphereChart` (decision 15), in the
   namespace `SymplecticGeometry`.
 - `Geometry/Symplectic/StableMap/GenusZeroChart/Basic.lean`:
@@ -640,16 +655,18 @@ In this order, as sub-issues of #22569. Sizes are estimates.
 | 17 | Remarking the universal curve | `Smooth/Remark.lean` | 12 | 400 |
 | 18 | The gluing condition for `genusZeroChart r` | `StableMap/GenusZeroChart/Gluing.lean` | 13, 15, 16, 17 | 350 |
 
-Issues 9, 14 and 15 can start at once. Issue 19 of this part is in
-*Hamiltonian Floer cohomology*: `Floer.genusZeroCharts` and
+Issues 9, 14 and 15 can start at once. Two issues of *Hamiltonian Floer
+cohomology* use `CurveChart.IsGluingChart`, so they wait for issue 15:
+#17495 (`Gluing/LocalModel.lean`, row 8 of its table) and #17498
+(`Cohomology/Atlas.lean`, row 9). Row 23 of that table,
+`Floer.genusZeroCharts` and
 `Floer.genusZeroChartHypothesis_genusZeroCharts` in
-`Cohomology/Atlas.lean` (Decision 11 there), blocked by 16, 18 and the
-issue of `Atlas.lean` that states the hypothesis (#17498). The open
-issues that state the four Floer milestones in their final form wait for
-issue 19: #17504 (`Cohomology/Basic.lean`), #17517
-(`SmallHamiltonian.lean`), #17523 (`Calculation.lean`) and #17527
-(`Floer/Arnold.lean`). No other building issue of *Hamiltonian Floer
-cohomology* waits for this part.
+`Cohomology/Atlas.lean` (Decision 11 there), waits for issues 16 and 18
+and for #17498. The open issues that state the four Floer milestones in
+their final form wait for row 23: #17504 (`Cohomology/Basic.lean`),
+#17517 (`SmallHamiltonian.lean`), #17523 (`Calculation.lean`) and
+#17527 (`Floer/Arnold.lean`). No other building issue of *Hamiltonian
+Floer cohomology* waits for this part.
 
 ## References
 

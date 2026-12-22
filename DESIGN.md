@@ -4419,8 +4419,10 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   `LinearAlgebra/Dimension/HomologyRank.lean` (the rank of the homology
   of a free module with a differential).
 - **Builds on:** *Flow category diagrams*, *Circle actions on implicit
-  atlases*, *Floer trajectories*; *Stable curves* (only its smooth charts,
-  for `Floer.genusZeroChartHypothesis_genusZeroCharts` and the four Floer
+  atlases*, *Floer trajectories*; *Stable curves* (only its smooth charts:
+  `StableMap/GluingChart.lean` for `Gluing/LocalModel.lean` and
+  `Cohomology/Atlas.lean`, and `StableMap/GenusZeroChart/` for
+  `Floer.genusZeroChartHypothesis_genusZeroCharts` and the four Floer
   milestones); Tau Ceti's Morse theory
   (`Geometry/Manifold/Morse/`) for the gradient flow lines.
   `HomologyRank.lean` can start at once: its first statement is Mathlib's
@@ -4586,7 +4588,7 @@ behind.
 | 4 | *Floer trajectories* | *Stable curves* (only the genus-zero spaces, for `Trajectory/` and the files after it), *Flow category diagrams* (only `Module.lean`, the files under `Stratum/` and `Basic.lean`, for `Compactness.lean`, and `Stratum/AtlasIndex.lean`, for `Thickening/`), *Gromov–Witten atlas* (only its merged curve charts, for `Thickening/`); `Simplex/Basic.lean` and `Orbit.lean` can start at once |
 | 4 | *Circle actions on implicit atlases* | *Virtual fundamental class* (for `Topology/ImplicitAtlas/Circle/`, which waits for no other part), *Flow category diagrams* (only for the files under `AlgebraicTopology/FlowCategory/`: `Basic.lean` and `ImplicitAtlas.lean` for `ChainModel.lean`, `Homology.lean` for `Circle/Partition.lean` and `Circle.lean`) |
 | 5 | *Projective hypersurfaces* | *Chern classes*, *First Chern number* (only Poincaré duality, #810); the bundle isomorphisms on $\mathbb CP^{n+1}$, the normal bundle and the Lefschetz theorems can start at once |
-| 5 | *Hamiltonian Floer cohomology* | *Flow category diagrams*, *Circle actions on implicit atlases*, *Floer trajectories*; *Stable curves* (only its smooth charts, for the statements of the four Floer milestones); `HomologyRank.lean` can start at once |
+| 5 | *Hamiltonian Floer cohomology* | *Flow category diagrams*, *Circle actions on implicit atlases*, *Floer trajectories*; *Stable curves* (only its smooth charts: `StableMap/GluingChart.lean` for `Gluing/LocalModel.lean` and `Cohomology/Atlas.lean`, `StableMap/GenusZeroChart/` for the statements of the four Floer milestones); `HomologyRank.lean` can start at once |
 
 The design issues of the parts marked as needing one can start at once, in
 parallel with the level-0 parts.
