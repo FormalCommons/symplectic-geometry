@@ -819,7 +819,7 @@ theorem mfderiv_normalizationLift_mem_verticalSpace (b : c.B) {z : Σ i, (c.fibr
       c.family.verticalSpace (c.normalizationLift b z) := by
   have hev : (c.family.proj ∘ c.family.incl) ∘ c.normalizationLift b =ᶠ[𝓝 z] fun _ ↦ b :=
     Filter.eventually_of_mem
-      ((isOpen_compl_flagPointSet (c.fibre b).data).mem_nhds hz)
+      ((complFlagPointSet (c.fibre b).data).isOpen.mem_nhds hz)
       fun _ hz' ↦ c.proj_incl_normalizationLift b hz'
   have hcomp := mfderiv_comp z
     (c.family.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp))
@@ -920,7 +920,7 @@ theorem coe_verticalDeriv_fibreIso (γ : c.Γ) (b : c.B) {f : c.Y → c.Y}
     (Iso.apply_mem_flagPointSet_iff _ z).not.mpr hz
   have hev : c.normalizationLift (γ • b) ∘ ψ =ᶠ[𝓝 z] f ∘ c.normalizationLift b :=
     Filter.eventually_of_mem
-      ((isOpen_compl_flagPointSet (c.fibre b).data).mem_nhds hz)
+      ((complFlagPointSet (c.fibre b).data).isOpen.mem_nhds hz)
       fun _ hz'' ↦ c.normalizationLift_fibreIso γ b hf hz''
   have h := hev.mfderiv_eq (I := 𝓘(ℝ, ℂ)) (I' := 𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
   rw [mfderiv_comp z (c.normalizationLift_spec (γ • b) hz').2.1 (ψ.mdifferentiableAt_real z),

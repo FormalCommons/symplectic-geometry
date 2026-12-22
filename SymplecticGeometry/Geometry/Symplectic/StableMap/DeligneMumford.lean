@@ -409,7 +409,7 @@ theorem contMDiffAt_normalizationLift_iso (w : c.Unfolding b) {z : Σ i, (c.fibr
         c.normalizationLift (w.base p.1) ((w.iso p.1).toIso p.2)) (y₀, z) :=
   w.contMDiffOn_normalizationLift_iso.contMDiffAt
     (prod_mem_nhds Filter.univ_mem
-      ((isOpen_compl_flagPointSet (c.fibre b).data).mem_nhds hz))
+      ((complFlagPointSet (c.fibre b).data).isOpen.mem_nhds hz))
 
 /-- **The differential of the lift along an unfolding depends smoothly on the marks and the
 point**: for a point `z₀` of the normalization of the curve over `b`, not a flag point, the
@@ -476,7 +476,7 @@ theorem contMDiffAt_normalizationLift (w : c.Unfolding b) {z : Σ i, (c.fibre b)
       (c.normalizationLift b) z := by
   refine ((w.contMDiffAt_normalizationLift_iso hz ⟨_, w.center_mem⟩).comp z
     (contMDiffAt_const.prodMk contMDiffAt_id)).congr_of_eventuallyEq ?_
-  filter_upwards [(isOpen_compl_flagPointSet (c.fibre b).data).mem_nhds hz]
+  filter_upwards [(complFlagPointSet (c.fibre b).data).isOpen.mem_nhds hz]
     with z' hz'
   exact (w.normalizationLift_iso_center hz').symm
 

@@ -86,7 +86,7 @@ theorem isOpen_compl_flagPointSet_inter_preimage_normalizationLift (b : c.B) {U 
     (hU : IsOpen U) :
     IsOpen ((flagPointSet (c.fibre b).data)ᶜ ∩ c.normalizationLift b ⁻¹' U) :=
   (c.continuousOn_normalizationLift b).isOpen_inter_preimage
-    (isOpen_compl_flagPointSet (c.fibre b).data) hU
+    (complFlagPointSet (c.fibre b).data).isOpen hU
 
 /-- **The vertical differential of the lift of the normalization is injective** off the flag
 points: at a point `z` of the normalization of the curve over `b` that is not a flag point, the
