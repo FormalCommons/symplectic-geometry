@@ -337,6 +337,12 @@ theorem thickened.continuous_param_of_ne_empty (hA : A ≠ ∅) :
   simpa only [Function.comp_def, fst_graph] using
     continuous_fst.comp (isEmbedding_graph (Jfam := Jfam) (β := β) hA).continuous
 
+/-- The image in the charts, the second coordinate of the graph map, depends continuously on the
+point of the thickened space of a set of data that is not empty. -/
+theorem thickened.continuous_fst_snd_graph (hA : A ≠ ∅) :
+    Continuous fun c : thickened Jfam g n β A ↦ (graph Jfam β A c).2.1 :=
+  (continuous_fst.comp continuous_snd).comp (isEmbedding_graph hA).continuous
+
 /-- **The parameter is continuous on the moduli space**, with the Gromov topology. -/
 @[fun_prop]
 theorem moduli.continuous_param :
