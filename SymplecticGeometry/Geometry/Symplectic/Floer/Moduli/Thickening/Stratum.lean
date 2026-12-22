@@ -17,13 +17,20 @@ A stratum `𝔰` of the triple `Floer.trajectoryTriple hω harea hc σ p q h` of
 `Stratum.cuts`. Through `Floer.orbitGeneratorsSigmaEquiv`, such a pair is a pair of a vertex `v`
 and a capped orbit of `σ.vertexH v`, the type of the orbits `PreTrajectory.orbit j` at the
 punctures of a pre-trajectory. A pre-trajectory `x` is broken at least as `𝔰` when each cut pair
-of `𝔰`, read in this way, is the orbit of `x` at some puncture. The condition serves the
-thickened trajectories over a stratum [Pardon2016, §10.3].
+of `𝔰`, read in this way, is the orbit of `x` at some puncture.
 
-The cut pairs of a stratum run from `p` at the first vertex to `q` at the last one, while the
-orbits of a pre-trajectory run from `q` (`PreTrajectory.orbit_zero`) to `p`
-(`PreTrajectory.orbit_last`); the condition asks only that each cut pair be an orbit, at any
-puncture.
+This is only the breaking half of the condition that the stratum of `x` lies below `𝔰`, which
+cuts out the thickened trajectories over a stratum [Pardon2016, §10.3]. A stratum is given by its
+kept vertices and its cut pairs (`Stratum.ext_of_vertices_cuts`), and `IsBrokenAtLeast` looks only
+at the cut pairs: it ignores `𝔰.vertices`, so it does not ask the flow line to lie in the faces
+of `σ` that `𝔰` keeps. Two strata with the same cut pairs and different vertices, such as the top
+stratum and, for `n ≥ 2`, the stratum with vertices `{0, n}` and one factor, give the same
+condition.
+
+The condition also does not ask for the cut pairs in order. The cut pairs of a stratum run from
+`p` at the first vertex to `q` at the last one, while the orbits of a pre-trajectory run from `q`
+(`PreTrajectory.orbit_zero`) to `p` (`PreTrajectory.orbit_last`); the condition asks only that
+each cut pair be an orbit, at any puncture.
 
 ## Main definitions and results
 
@@ -78,7 +85,11 @@ namespace PreTrajectory
 
 /-- A pre-trajectory `x` of type `(σ, p, q)` is **broken at least as** a stratum `𝔰` of the triple
 of the trajectory when every cut pair of `𝔰`, read through `orbitGeneratorsSigmaEquiv` as a vertex
-`v` of `σ` with a capped orbit of `σ.vertexH v`, is the orbit `x.orbit j` at some puncture `j`. -/
+`v` of `σ` with a capped orbit of `σ.vertexH v`, is the orbit `x.orbit j` at some puncture `j`.
+
+This looks only at the cut pairs `𝔰.cuts`, not at the kept vertices `𝔰.vertices`, so it is only
+the breaking half of lying below `𝔰`: it does not ask `x` to lie in the faces of `σ` that `𝔰`
+keeps. Nor does it ask for the cut pairs at punctures in their order. -/
 def IsBrokenAtLeast (x : PreTrajectory σ p q)
     (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)) : Prop :=
   orbitGeneratorsSigmaEquiv hω harea hc σ p q h '' 𝔰.cuts ⊆ Set.range x.orbit

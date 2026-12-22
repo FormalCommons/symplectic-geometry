@@ -316,9 +316,8 @@ to. -/
 theorem orbitGeneratorsEquiv_eq_iff_heq {v : Fin (n + 1)}
     {x : (orbitGenerators hω harea hc).P (vertex (trajectoryTriple hω harea hc σ p q h).σ v)}
     {y : DiscCappedOrbit ω (σ.vertexH v)} :
-    orbitGeneratorsEquiv hω harea hc σ p q h v x = y ↔ x ≍ y :=
-  ⟨fun e ↦ e ▸ (orbitGeneratorsEquiv_apply_heq σ p q h v x).symm,
-    fun e ↦ eq_of_heq ((orbitGeneratorsEquiv_apply_heq σ p q h v x).trans e)⟩
+    orbitGeneratorsEquiv hω harea hc σ p q h v x = y ↔ x ≍ y := by
+  rw [orbitGeneratorsEquiv, Equiv.cast_apply, cast_eq_iff_heq]
 
 /-- `orbitGeneratorsEquiv` reads the first end of the triple of a trajectory as `p`. -/
 @[simp]
@@ -368,18 +367,14 @@ vertex, as `p`. -/
 theorem orbitGeneratorsSigmaEquiv_mk_p :
     orbitGeneratorsSigmaEquiv hω harea hc σ p q h ⟨0, (trajectoryTriple hω harea hc σ p q h).p⟩ =
       ⟨0, p⟩ :=
-  -- The vertex of the triple is `0` for `n_trajectoryTriple`, which is `rfl`.
-  (orbitGeneratorsSigmaEquiv_apply σ p q h _).trans (Sigma.ext rfl
-    ((orbitGeneratorsEquiv_apply_heq σ p q h _ _).trans (p_trajectoryTriple_heq σ p q h)))
+  congrArg (Sigma.mk 0) (orbitGeneratorsEquiv_p_trajectoryTriple σ p q h)
 
 /-- `orbitGeneratorsSigmaEquiv` reads the last end of the triple of a trajectory, at the last
 vertex, as `q`. -/
 theorem orbitGeneratorsSigmaEquiv_mk_q :
     orbitGeneratorsSigmaEquiv hω harea hc σ p q h
         ⟨Fin.last _, (trajectoryTriple hω harea hc σ p q h).q⟩ = ⟨Fin.last n, q⟩ :=
-  -- The vertex of the triple is `Fin.last n` for `n_trajectoryTriple`, which is `rfl`.
-  (orbitGeneratorsSigmaEquiv_apply σ p q h _).trans (Sigma.ext rfl
-    ((orbitGeneratorsEquiv_apply_heq σ p q h _ _).trans (q_trajectoryTriple_heq σ p q h)))
+  congrArg (Sigma.mk (Fin.last n)) (orbitGeneratorsEquiv_q_trajectoryTriple σ p q h)
 
 end SymplecticGeometry.Floer
 
