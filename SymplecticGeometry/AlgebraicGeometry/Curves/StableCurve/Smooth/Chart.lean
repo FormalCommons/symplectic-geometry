@@ -484,11 +484,7 @@ theorem coe_coordQuad_stratum (i : l.StratumIndex) :
     ⇑(l.coordQuad hC (.stratum i)) =
       ![l.triple (C.marking.specialPoint i.val).1 0, l.triple (C.marking.specialPoint i.val).1 1,
         l.triple (C.marking.specialPoint i.val).1 2, i.label hC] := by
-  rw [coordQuad_stratum]
-  ext k : 1
-  fin_cases k
-  exacts [Fin.Embedding.snoc_castSucc (i := 0), Fin.Embedding.snoc_castSucc (i := 1),
-    Fin.Embedding.snoc_castSucc (i := 2), Fin.Embedding.snoc_last]
+  rw [coordQuad_stratum, Fin.Embedding.coe_snoc_three]
 
 /-- **The cross ratio of a stratum coordinate at `C`**: the image of the special point that it
 names under the Möbius map that sends the projections of the marks of the triple of its
@@ -587,7 +583,7 @@ theorem mem_crossRatioChartSource_iff {w : Moduli L} :
 theorem isOpen_crossRatioChartSource : IsOpen (C.crossRatioChartSource hC) := by
   simp only [crossRatioChartSource, ofPred_forall]
   exact isOpen_iInter_of_finite fun x ↦
-    isOpen_ne_fun ((continuous_apply _).comp continuous_subtypeVal) continuous_const
+    isOpen_ne_fun (Moduli.continuous_coe_apply _) continuous_const
 
 /-- The class of `C` lies in the domain of its cross-ratio chart. -/
 theorem toModuli_mem_crossRatioChartSource : C.toModuli hC ∈ C.crossRatioChartSource hC :=
@@ -599,7 +595,7 @@ theorem toModuli_mem_crossRatioChartSource : C.toModuli hC ∈ C.crossRatioChart
 theorem continuousOn_crossRatioChart :
     ContinuousOn (C.crossRatioChart hC) (C.crossRatioChartSource hC) := by
   refine continuousOn_pi.2 fun i ↦ OnePoint.affineChart.continuousOn.comp
-    ((continuous_apply _).comp continuous_subtypeVal).continuousOn fun w hw ↦ ?_
+    (Moduli.continuous_coe_apply _).continuousOn fun w hw ↦ ?_
   rw [OnePoint.affineChart_source]
   exact hw _
 

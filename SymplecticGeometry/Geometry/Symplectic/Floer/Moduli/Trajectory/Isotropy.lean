@@ -7,8 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.TrivialComponent
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
+public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
+public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Dilation
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
+import TauCeti.Geometry.Symplectic.JHolomorphic.RiemannSurface
 
 /-!
 # The isotropy group of a pre-trajectory
@@ -38,6 +41,16 @@ trajectories alike.
   trivial cylinder the dilations `z ↦ e^{2πc} z` preserve `w`, so that with only the special
   points `0` and `∞` they give infinitely many symmetries
   (`PreTrajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`).
+* `SymplecticGeometry.Floer.PreTrajectory.exists_apply_coe_eq_exp_mul_of_normalizationMap_eq` and
+  `SymplecticGeometry.Floer.PreTrajectory.eq_one_of_normalizationMap_eq`: a diffeomorphism of a
+  cylinder that fixes its special points and preserves `w` is a translation in `s`, and it is the
+  identity unless the cylinder is trivial.
+* `PreTrajectory.finite_setOf_normalizationMap_eq_of_not_isTrivialComponent`:
+  on a sphere whose map is pseudoholomorphic and not constant, only finitely many diffeomorphisms
+  fixing the special points preserve `w`. Each of these lemmas assumes nothing of the components
+  other than the one it concerns, so that it applies to Floer trajectories, through their
+  equations, and to thickened trajectories, on their components where the unperturbed equation
+  holds.
 
 ## Implementation notes
 
@@ -46,7 +59,10 @@ adapts that of Tau Ceti's `Diffeomorph.infinite_fixingSubgroup_of_encard_le_two`
 fixing `0` and `∞`, and its injectivity step adapts Tau Ceti's private
 `TauCeti.NodalGluing.AuxiliaryAut.injective_ofComponent_isotropy`, which proves
 `TauCeti.NodalGluing.AuxiliaryAut.infinite_isotropy_of_infinite_fixingSubgroup`, to a map that is
-not constant on the component.
+not constant on the component. The proof of
+`PreTrajectory.finite_setOf_normalizationMap_eq_of_not_isTrivialComponent` is the step of Tau
+Ceti's `TauCeti.IsPrestableMap.finite_isotropy_iff` for a component on which the map is not
+constant.
 
 ## References
 
@@ -253,6 +269,111 @@ theorem infinite_isotropy_of_encard_specialPoints_le_two
   simpa [mul_assoc, hπ] using this
 
 end IsTrivialComponent
+
+/-! ### The symmetries of a component that is not trivial -/
+
+open scoped TauCeti.ComplexManifold
+
+/-- **The automorphisms of a cylinder that preserve `w` are translations in `s`.** Let `φ` be a
+diffeomorphism of the component of the cylinder `i` that fixes the special points of that
+component and preserves the map `w` there, extended to the normalization by any value `y₀`
+(`PreTrajectory.normalizationMap`). Then `φ` is the dilation `z ↦ e^{2πc} z` for some real `c`,
+the translation by `c` in `s`, and this translation preserves the map and the flow line of the
+cylinder. A rotation in `t` is ruled out by the second component of `w`, the coordinate `t`. -/
+theorem exists_apply_coe_eq_exp_mul_of_normalizationMap_eq
+    (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) (i : Fin (x.domain.length + 1))
+    (φ : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞)
+      (x.domain.toTreeCurve.markingSumEmpty.specialPoints (x.domain.cylinders i)))
+    (hφ : ∀ z, x.normalizationMap y₀
+        ⟨x.domain.cylinders i, (φ : OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ) z⟩ =
+      x.normalizationMap y₀ ⟨x.domain.cylinders i, z⟩) :
+    ∃ c : ℝ, (∀ z : ℂ, (φ : OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ) z =
+        ((Real.exp (2 * Real.pi * c) * z : ℂ) : OnePoint ℂ)) ∧
+      (∀ s t, x.cylinderMap i (s + c, t) = x.cylinderMap i (s, t)) ∧
+      c +ᵥ x.flowLine i = x.flowLine i := by
+  have hfix {z} (hz : z ∈ x.domain.marking.specialPoints (x.domain.cylinders i)) :=
+    Diffeomorph.apply_eq_of_mem_fixingSubgroup φ.property
+      ((StableCurve.TreeCurve.specialPoints_markingSumEmpty _ _).symm ▸ hz)
+  obtain ⟨a, ha⟩ := (φ : OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ).exists_apply_coe_eq_mul
+    (by simp) (hfix (x.domain.zero_mem_specialPoints_cylinders i))
+    (hfix (x.domain.infty_mem_specialPoints_cylinders i))
+  set c := (Complex.cylinderCoord (a : ℂ)).1
+  -- The equation `w ∘ φ = w` at the point with coordinates `(s, t)` of the cylinder.
+  have hw (s t : ℝ) := hφ ((Complex.cylinderExp (s, (t : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)
+  have hmul (s t : ℝ) : (a : ℂ) * Complex.cylinderExp (s, (t : AddCircle (1 : ℝ))) =
+      Complex.cylinderExp ((s, (t : AddCircle (1 : ℝ))) + Complex.cylinderCoord (a : ℂ)) := by
+    rw [Complex.cylinderExp_add, Complex.cylinderExp_cylinderCoord a.ne_zero, mul_comm]
+  simp only [ha, hmul, x.normalizationMap_of_mem y₀ (x.domain.mk_coe_mem_punctured _
+      (Complex.cylinderExp_ne_zero _)), x.map_mk_cylinders i (Complex.cylinderExp_ne_zero _),
+    Complex.cylinderCoord_cylinderExp, Prod.mk.injEq] at hw
+  -- No rotation: the coordinate `t` is preserved.
+  have hθ : (Complex.cylinderCoord (a : ℂ)).2 = 0 := by simpa using (hw 0 0).2.1
+  have hsum (s t : ℝ) : (s, (t : AddCircle (1 : ℝ))) + Complex.cylinderCoord (a : ℂ) =
+      (s + c, (t : AddCircle (1 : ℝ))) := Prod.ext rfl (by rw [Prod.snd_add, hθ, add_zero])
+  simp only [hsum] at hw
+  refine ⟨c, fun z ↦ ?_, fun s t ↦ ?_, SimplexFlowLine.ext fun s ↦ ?_⟩
+  · rw [ha, ← Complex.cylinderExp_cylinderCoord a.ne_zero, Complex.cylinderExp_def, hθ,
+      AddCircle.toCircle_zero, Circle.coe_one, mul_one]
+  · have hpt (s : ℝ) : x.domain.cylinderPoint i (s, t) = ⟨_, x.domain.mk_coe_mem_punctured _
+        (Complex.cylinderExp_ne_zero (s, (t : AddCircle (1 : ℝ))))⟩ :=
+      Subtype.ext (x.domain.coe_cylinderPoint i _)
+    rw [PreTrajectory.cylinderMap_apply, PreTrajectory.cylinderMap_apply, hpt, hpt]
+    exact (hw s t).1
+  · rw [SimplexFlowLine.vadd_apply, ← SimplexFlowLine.coe_curve_apply,
+      ← SimplexFlowLine.coe_curve_apply, (hw s 0).2.2]
+
+/-- **On a cylinder that is not trivial, only the identity preserves `w`.** A diffeomorphism of
+the component of a cylinder that is not trivial, fixing the special points of that component and
+preserving the map `w` there (extended to the normalization by any value `y₀`), is the identity.
+-/
+theorem eq_one_of_normalizationMap_eq (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    {i : Fin (x.domain.length + 1)} (hi : ¬x.IsTrivialComponent (x.domain.cylinders i))
+    (φ : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞)
+      (x.domain.toTreeCurve.markingSumEmpty.specialPoints (x.domain.cylinders i)))
+    (hφ : ∀ z, x.normalizationMap y₀
+        ⟨x.domain.cylinders i, (φ : OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ) z⟩ =
+      x.normalizationMap y₀ ⟨x.domain.cylinders i, z⟩) :
+    φ = 1 := by
+  obtain ⟨c, hc, hu, hℓ⟩ := x.exists_apply_coe_eq_exp_mul_of_normalizationMap_eq y₀ i φ hφ
+  obtain rfl : c = 0 := by
+    by_contra hc0
+    exact hi (x.isTrivialComponent_cylinders_of_cylinderMap_add hc0 hu hℓ)
+  refine Subtype.ext (Diffeomorph.ext fun z ↦ ?_)
+  induction z using OnePoint.rec with
+  | infty =>
+    rw [OneMemClass.coe_one, Diffeomorph.one_apply]
+    refine Diffeomorph.apply_eq_of_mem_fixingSubgroup φ.property ?_
+    rw [StableCurve.TreeCurve.specialPoints_markingSumEmpty]
+    exact x.domain.infty_mem_specialPoints_cylinders i
+  | coe z => simp [hc]
+
+/-- **On a pseudoholomorphic sphere where `u` is not constant, finitely many symmetries preserve
+`w`.** Let `v` be a component that is not a cylinder, on which `u` is not constant, and whose map
+is pseudoholomorphic for some almost complex structure `J` on `M`. Then only finitely many
+diffeomorphisms fixing the special points of `v` preserve the map `w`, extended to the
+normalization by any value `y₀`: they preserve the map of the sphere (Tau Ceti's
+`finite_setOf_comp_eq_of_isPseudoholomorphic`). -/
+theorem finite_setOf_normalizationMap_eq_of_not_isTrivialComponent [I.Boundaryless]
+    (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) {v : x.domain.V}
+    (hv : v ∉ range x.domain.cylinders) {J : SmoothAlmostComplexStructure I M}
+    (hJ : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J
+      (x.sphereMap hv)) (hvt : ¬x.IsTrivialComponent v) :
+    {φ : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞)
+        (x.domain.toTreeCurve.markingSumEmpty.specialPoints v) |
+      ∀ z, x.normalizationMap y₀ ⟨v, (φ : OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ) z⟩ =
+        x.normalizationMap y₀ ⟨v, z⟩}.Finite := by
+  rw [x.isTrivialComponent_iff_of_notMem_range hv] at hvt
+  push Not at hvt
+  refine ((finite_setOf_comp_eq_of_isPseudoholomorphic ((x.contMDiff_sphereMap hv).of_le
+    (by simp)) hJ hvt).preimage
+      (f := fun φ : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞)
+          (x.domain.toTreeCurve.markingSumEmpty.specialPoints v) ↦
+        (φ : OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ).toHomeomorph)
+      fun φ _ ψ _ hφψ ↦ ?_).subset fun φ hφ ↦ ?_
+  · exact Subtype.ext <| Diffeomorph.ext fun z ↦ by simpa using DFunLike.congr_fun hφψ z
+  · refine funext fun z ↦ ?_
+    have := congrArg Prod.fst (hφ z)
+    simpa [x.normalizationMap_spherePoint y₀ hv] using this
 
 end PreTrajectory
 
