@@ -346,6 +346,18 @@ section ConstantFamily
 
 variable {Y : Type*} {d : FlagPairData ι Flag fun _ ↦ Y}
 
+/-- The point of a node on its first component is a special point of that component. -/
+theorem fstPoint_snd_mem_specialPoints (m : Marking d L) (f : Flag) :
+    (fstPoint d f).2 ∈ m.specialPoints (d.fst f) := by
+  simpa only [specialPoint_def, Sum.elim_inl, flagPoint_false, fstPoint_def] using
+    m.specialPoint_snd_mem_specialPoints (.inl (f, false))
+
+/-- The point of a node on its second component is a special point of that component. -/
+theorem sndPoint_snd_mem_specialPoints (m : Marking d L) (f : Flag) :
+    (sndPoint d f).2 ∈ m.specialPoints (d.snd f) := by
+  simpa only [specialPoint_def, Sum.elim_inl, flagPoint_true, sndPoint_def] using
+    m.specialPoint_snd_mem_specialPoints (.inl (f, true))
+
 /-- When all components have the same type, two indices of special points on the same component
 that name the same point are equal. -/
 theorem eq_of_specialPoint_snd_eq (m : Marking d L) {p q : Flag × Bool ⊕ L}
