@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalCoordinate
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart
+import TauCeti.Topology.ImplicitAtlas.LocalHomeomorph
 
 /-!
 # The Kuranishi maps of an implicit atlas are normal coordinates of the slices `Z_IJ`
@@ -16,6 +17,16 @@ thickenings live in a universe `Type w`, and let `I ⊆ J`. The slice `Z_IJ = s_
 the thickening `X_J`, over the regular locus `X_I^reg`, is the set
 `TauCeti.ImplicitAtlasWithBoundary.regLocusSlice` of points `y` of `X_J^reg` at which
 `s_(J ∖ I)` vanishes and whose footprint `ψ_IJ(y)` lies in `X_I^reg`.
+
+On the slice, `ψ_IJ` is a continuous map to `X_I^reg`
+(`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceFootprint`). It is a local homeomorphism
+(`TauCeti.ImplicitAtlasWithBoundary.isLocalHomeomorph_regLocusSliceFootprint`): the slice is
+homeomorphic to the open set `ψ_IJ⁻¹(X_I^reg)` of `Z_IJ`
+(`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceHomeomorph`), on which Tau Ceti's
+`TauCeti.ImplicitAtlas.Core.isLocalHomeomorph_restrict_footprintMap` applies. For
+`I ⊆ J ⊆ K`, the slice of `X_K^reg` over `X_I^reg` lies in the slice over `X_J^reg`
+(`TauCeti.ImplicitAtlasWithBoundary.regLocusSlice_subset_regLocusSlice`, whose proof follows a
+step of Tau Ceti's `TauCeti.ImplicitAtlas.Core.exists_isOpen_forall_footprintMap_mem_regLocus`).
 
 With the charts `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace` on `X_J^reg` and
 `X_I^reg`, the map `s_(J ∖ I) : X_J^reg → E_(J ∖ I)` is a normal coordinate of this slice in the
@@ -72,6 +83,71 @@ theorem mem_regLocusSlice {I J : Finset A} {h : I ⊆ J} {y : 𝒜.regLocus J} :
     y ∈ 𝒜.regLocusSlice h ↔ ∃ hy : (y : T J) ∈ kuranishiZeroSet 𝒜.kuranishi I J,
       𝒜.footprintMap h ⟨y, hy⟩ ∈ 𝒜.regLocus I :=
   Iff.rfl
+
+/-- For `I ⊆ J ⊆ K`, the slice of `X_K^reg` over `X_I^reg` lies in the slice over `X_J^reg`: a
+point of `Z_IK` whose footprint `ψ_IK` is regular lies in `Z_JK` and has a regular footprint
+`ψ_JK`. -/
+theorem regLocusSlice_subset_regLocusSlice {I J K : Finset A} (hIJ : I ⊆ J) (hJK : J ⊆ K) :
+    𝒜.regLocusSlice (hIJ.trans hJK) ⊆ 𝒜.regLocusSlice hJK := by
+  intro y hy
+  obtain ⟨hIK, hreg⟩ := 𝒜.mem_regLocusSlice.1 hy
+  have hJK' : (y : T K) ∈ kuranishiZeroSet 𝒜.kuranishi J K := kuranishiZeroSet_mono _ hIJ K hIK
+  refine 𝒜.mem_regLocusSlice.2 ⟨hJK', 𝒜.mem_regLocus_of_footprintMap_mem hIJ
+    ⟨_, (𝒜.mem_kuranishiZeroSet_iff_footprintMap_mem hJK ⟨_, hJK'⟩).1 hIK⟩ ?_⟩
+  rwa [𝒜.footprintMap_footprintMap_mk hIJ hJK ⟨_, hJK'⟩ hIK]
+
+/-- The footprint map `ψ_IJ`, for `I ⊆ J`, read on the slice `regLocusSlice h ⊆ X_J^reg` over
+`X_I^reg`, as a continuous map to the regular locus `X_I^reg`. -/
+def regLocusSliceFootprint {I J : Finset A} (h : I ⊆ J) :
+    C(𝒜.regLocusSlice h, 𝒜.regLocus I) where
+  toFun y := ⟨𝒜.footprintMap h ⟨y.val, (𝒜.mem_regLocusSlice.1 y.property).fst⟩,
+    (𝒜.mem_regLocusSlice.1 y.property).snd⟩
+  continuous_toFun := by
+    refine Continuous.subtype_mk ((𝒜.continuous_footprintMap h).comp ?_) _
+    exact (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
+
+@[simp]
+theorem coe_regLocusSliceFootprint_apply {I J : Finset A} (h : I ⊆ J) (y : 𝒜.regLocusSlice h) :
+    (𝒜.regLocusSliceFootprint h y : T I) =
+      𝒜.footprintMap h ⟨y.val, (𝒜.mem_regLocusSlice.1 y.property).fst⟩ :=
+  (rfl)
+
+/-- The slice `regLocusSlice h ⊆ X_J^reg` over `X_I^reg` and the open set `ψ_IJ⁻¹(X_I^reg)` of
+`Z_IJ` are the same subspace of `X_J`, since `ψ_IJ⁻¹(X_I^reg) ⊆ X_J^reg`. -/
+def regLocusSliceHomeomorph {I J : Finset A} (h : I ⊆ J) :
+    𝒜.regLocusSlice h ≃ₜ (𝒜.footprintMap h ⁻¹' 𝒜.regLocus I) where
+  toFun y := ⟨⟨y.val, (𝒜.mem_regLocusSlice.1 y.property).fst⟩,
+    (𝒜.mem_regLocusSlice.1 y.property).snd⟩
+  invFun p := ⟨⟨p.val, 𝒜.mem_regLocus_of_footprintMap_mem h p.val p.property⟩,
+    𝒜.mem_regLocusSlice.2 ⟨p.val.property, p.property⟩⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  continuous_toFun :=
+    ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _).subtype_mk _
+  continuous_invFun :=
+    ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _).subtype_mk _
+
+@[simp]
+theorem coe_regLocusSliceHomeomorph_apply {I J : Finset A} (h : I ⊆ J)
+    (y : 𝒜.regLocusSlice h) : ((𝒜.regLocusSliceHomeomorph h y : _) : T J) = y :=
+  (rfl)
+
+@[simp]
+theorem coe_regLocusSliceHomeomorph_symm_apply {I J : Finset A} (h : I ⊆ J)
+    (p : 𝒜.footprintMap h ⁻¹' 𝒜.regLocus I) :
+    (((𝒜.regLocusSliceHomeomorph h).symm p : 𝒜.regLocus J) : T J) = p :=
+  (rfl)
+
+/-- **The footprint map of the slice is a local homeomorphism.** For `I ⊆ J`, the footprint map
+`ψ_IJ` from the slice `regLocusSlice h ⊆ X_J^reg` over `X_I^reg` to `X_I^reg` is a local
+homeomorphism. -/
+theorem isLocalHomeomorph_regLocusSliceFootprint {I J : Finset A} (h : I ⊆ J) :
+    IsLocalHomeomorph (𝒜.regLocusSliceFootprint h) := by
+  refine IsLocalHomeomorph.of_comp (g := Subtype.val) ?_
+    (𝒜.isOpen_regLocus I).isOpenEmbedding_subtypeVal.isLocalHomeomorph
+    (𝒜.regLocusSliceFootprint h).continuous
+  exact (𝒜.isLocalHomeomorph_restrict_footprintMap h).comp
+    (𝒜.regLocusSliceHomeomorph h).isLocalHomeomorph
 
 /-- A product chart `e : X_J → HalfSpaceOrSelf n × E_(J ∖ I)` of the atlas, whose second factor is
 `s_(J ∖ I)`, cut down to an open set `W` over which the footprints of `Z_IJ` are regular and to
