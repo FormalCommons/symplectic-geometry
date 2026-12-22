@@ -85,7 +85,7 @@ disc about `c`, have a subsequence and a finite set `Z` in the unit disc `ball 0
 along it, energy at least `δ` concentrates at the points of `Z + c`, and off `Z + c` the energy
 densities are bounded on compact subsets of the disc about `c` and the solutions read through `e`
 converge locally uniformly there. -/
-private theorem exists_pos_forall_subseq_ball_add_int (hω : ω.IsNondegenerate)
+private theorem exists_pos_forall_subseq_ball_add_int
     (σ : JHSimplex ω n) (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) (hU : IsOpen U)
     (hCU : C ⊆ U) (hC : IsCompact C) (hφ : ContDiffOn ℝ 2 (fun p ↦ (φ p : Fin n → ℝ)) U)
     (hφC : ∀ b : orderPolytope (Fin n), ∃ p ∈ C, φ p = b) :
@@ -109,7 +109,7 @@ private theorem exists_pos_forall_subseq_ball_add_int (hω : ω.IsNondegenerate)
   obtain ⟨hW, hCDW, hJ, hXs, hXt, hJt, hc, hJc, hBs, hBt⟩ :=
     hF.mono hCU (subset_univ (closedBall (0 : ℝ × ℝ) 1))
   obtain ⟨δ, hδ, hwin⟩ :=
-    hω.exists_pos_forall_tendsto_tendstoLocallyUniformlyOn_comp_subseq_off_finset
+    σ.isNondegenerate.exists_pos_forall_tendsto_tendstoLocallyUniformlyOn_comp_subseq_off_finset
       (fun x ↦ he.mdifferentiable (by norm_num) x) he_inj hW hC
       (isCompact_closedBall (0 : ℝ × ℝ) 1) hCDW hJ hXs hXt hJt hc hJc hBs hBt
   refine ⟨δ, hδ, fun m p u E₀ hu hfl hE ↦ ?_⟩
@@ -168,11 +168,11 @@ private theorem exists_pos_forall_subseq_ball_add_int (hω : ω.IsNondegenerate)
   · simp
 
 /-- **Convergence off finitely many bubbling points on the shifted cylinders, with one
-threshold.** Let `ω` be a nondegenerate two-form on a compact boundaryless manifold `M`, `σ` a
-family of Floer data over the `n`-simplex, and `e : M → F` an injective `C¹` map into a normed
-space. Let `φ` map a finite-dimensional normed space `P` to the simplex, `C²` on an open set `U`
-and onto the simplex from a compact set `C ⊆ U`. There is a threshold `δ > 0` with the following
-property.
+threshold.** Let `ω` be a two-form on a compact boundaryless manifold `M`, `σ` a family of
+Floer data over the `n`-simplex, which makes `ω` nondegenerate, and `e : M → F` an injective `C¹`
+map into a normed space. Let `φ` map a finite-dimensional normed space `P` to the simplex, `C²`
+on an open set `U` and onto the simplex from a compact set `C ⊆ U`. There is a threshold `δ > 0`
+with the following property.
 
 Let `u_ν : ℝ × ℝ → M` be `C³` maps of period one in `t` that solve the Floer equation for the data
 `σ.cylinderJ φ (p_ν)`, `σ.cylinderKt φ (p_ν) dt` at parameters `p_ν ∈ C`, with integrable energy
@@ -187,7 +187,7 @@ subsequence
 * off the translates of `Z`, the solutions converge to `v` locally uniformly after `e`, and
   pointwise in `M`. -/
 theorem exists_pos_forall_tendstoLocallyUniformlyOn_comp_cylinder_subseq_off_finset
-    (hω : ω.IsNondegenerate) (σ : JHSimplex ω n) (he : ContMDiff I 𝓘(ℝ, F) 1 e)
+    (σ : JHSimplex ω n) (he : ContMDiff I 𝓘(ℝ, F) 1 e)
     (he_inj : Injective e) (hU : IsOpen U) (hCU : C ⊆ U) (hC : IsCompact C)
     (hφ : ContDiffOn ℝ 2 (fun p ↦ (φ p : Fin n → ℝ)) U)
     (hφC : ∀ b : orderPolytope (Fin n), ∃ p ∈ C, φ p = b) :
@@ -215,7 +215,7 @@ theorem exists_pos_forall_tendstoLocallyUniformlyOn_comp_cylinder_subseq_off_fin
         ∀ z ∈ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z},
           Tendsto (fun j ↦ u (ψ j) z) atTop (𝓝 (v z)) := by
   obtain ⟨δ, hδ, hwin⟩ :=
-    exists_pos_forall_subseq_ball_add_int hω σ he he_inj hU hCU hC hφ hφC
+    exists_pos_forall_subseq_ball_add_int σ he he_inj hU hCU hC hφ hφC
   refine ⟨δ / 2, half_pos hδ, fun p u E₀ hpC hu hper hfl hint hE ↦ ?_⟩
   -- First make the parameters converge.
   obtain ⟨p₀, hp₀, ψ₀, hψ₀, hlim₀⟩ := hC.tendsto_subseq hpC
