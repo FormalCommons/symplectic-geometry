@@ -179,8 +179,10 @@ when the charts of all the data have unfoldings everywhere:
   converge to those of `c₀` uniformly on every compact subset of `U`. A closed disc around `w₀`
   on which the hypotheses hold at `c₀` keeps them for `c` near `c₀`
   (`thickened.eventually_forall_graphCoord_mem`), and the uniform convergence is
+  `SymplecticGeometry.StableMap.thickened.tendstoUniformlyOn_graphCoordInCharts`, the case of
   `thickened.tendstoUniformlyOn_graphCoord` for the reading in charts, which is continuous on the
-  open set where the hypotheses hold.
+  open set where the hypotheses hold
+  (`SymplecticGeometry.CurveChart.continuousOn_image_target_of_forall_eq_snd_symm`).
 
 ## References
 
@@ -415,6 +417,15 @@ theorem eventually_notMem_flagPointSet_and_normalizationLift_mem_target
       c.normalizationLift b (φ z') ∈ σ.target := by
   exact ((c.isOpen_compl_flagPointSet_inter_preimage_normalizationLift b σ.open_target).preimage
     φ.continuous).eventually_mem ⟨hz, hzσ⟩
+
+/-- **A reading of the fibre coordinate is continuous on the target**: a map `R` on the total
+space that agrees with `y ↦ (σ.symm y).2` on the target of `σ` is continuous on the image of that
+target, since the inclusion of the smooth locus is an open embedding. -/
+theorem continuousOn_image_target_of_forall_eq_snd_symm {R : c.X → ℂ}
+    (hR : ∀ y ∈ σ.target, R (c.family.incl y) = (σ.symm y).2) :
+    ContinuousOn R (c.family.incl '' σ.target) :=
+  c.family.isOpenEmbedding_incl.isInducing.continuousOn_image_iff.2 <|
+    (continuous_snd.comp_continuousOn σ.symm.contMDiffOn.continuousOn).congr hR
 
 variable (hσ : ∀ q ∈ σ.source, c.family.proj (c.family.incl (σ q)) = q.1)
 include hσ
@@ -1195,13 +1206,28 @@ theorem thickened.eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInC
   exact thickened.eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInCharts_mk x hx
     (fun γ ↦ thickened.chartBase_mk γ x hx ▸ hA γ) hσ hR hz hzσ hb hzu
 
+/-- **Every coordinate of the graph coordinates lies in a fibre chart.** If `(b, w)` lies in the
+source of `σ α`, with `b = thickened.chartBase A α c`, and `σ α (b, w)` lies over `b`, then the
+`α`-coordinate of the graph coordinates of `c` at `w` lies in the image of the target of `σ α`;
+so if every other `γ`-coordinate lies in the image of the target of `σ γ`, all of them do. -/
+theorem thickened.snd_graphCoord_mem_image_target {c : thickened Jfam g n β A} {α : A}
+    {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
+    {w : ℂ} (hw : (thickened.chartBase A α c, w) ∈ (σ α).source)
+    (hσ : α.val.chart.family.proj (α.val.chart.family.incl (σ α (thickened.chartBase A α c, w))) =
+      thickened.chartBase A α c)
+    (hγ : ∀ γ, γ ≠ α → (thickened.graphCoord A α (σ α) c w).2 γ ∈
+      γ.val.chart.family.incl '' (σ γ).target) (γ : A) :
+    (thickened.graphCoord A α (σ α) c w).2 γ ∈ γ.val.chart.family.incl '' (σ γ).target := by
+  rcases eq_or_ne γ α with rfl | h
+  · exact ⟨_, (σ γ).map_source hw, (thickened.snd_graphCoord_self γ hσ).symm⟩
+  · exact hγ γ h
+
 /-- **The graph coordinates in charts lie where the skew structure is read in charts.** With `c`,
 `α`, `σ`, `R`, `b₀`, `y₀` and `w` as in
 `thickened.eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInCharts`, the parameter
 `thickened.chartParameter A b₀ c` and the value at `w` of the graph coordinates of `c` along
-`σ α` read in charts form a point of `chartsSource P σ b₀ y₀`. Every `γ`-coordinate of the graph
-coordinates lies over `thickened.chartBase A γ c`, so the inverse of `σ γ` sends it to a point of
-the source of `σ γ` whose base is that point. -/
+`σ α` read in charts form a point of `chartsSource P σ b₀ y₀`. -/
 theorem thickened.graphCoordInCharts_mem_chartsSource {c : thickened Jfam g n β A} {α : A}
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
@@ -1225,15 +1251,48 @@ theorem thickened.graphCoordInCharts_mem_chartsSource {c : thickened Jfam g n β
   dsimp only
   rw [(extChartAt _ (b₀ γ)).left_inv (hb γ)]
   have hproj := thickened.proj_eq_chartBase_of_mem γ (thickened.graphCoord_mem α hy)
-  obtain ⟨y, hyt, hyc⟩ : (thickened.graphCoord A α (σ α) c w).2 γ ∈
-      γ.val.chart.family.incl '' (σ γ).target := by
-    rcases eq_or_ne γ α with rfl | h
-    · exact ⟨_, (σ γ).map_source hw, (thickened.snd_graphCoord_self γ hy).symm⟩
-    · exact hγ γ h
+  obtain ⟨y, hyt, hyc⟩ := thickened.snd_graphCoord_mem_image_target hw hy hγ γ
   rw [← hyc, hR γ y hyt]
   rw [← hyc, ← (σ γ).right_inv hyt, hσ γ _ ((σ γ).map_target hyt)] at hproj
   rw [← hproj]
   exact (σ γ).map_target hyt
+
+/-- **The graph coordinates in charts converge uniformly on compact sets.** With `σ α`, `V`, `D`,
+`c₀` and `K` as in `thickened.tendstoUniformlyOn_graphCoord`, let `R γ` agree with
+`y ↦ ((σ γ).symm y).2` on the target of `σ γ` for every datum `γ`, and let `O` be an open set of
+points whose `γ`-coordinates lie in the images of the targets of the `σ γ` and whose first
+coordinate lies in the source of the extended chart of `M` at `y₀`. If `O` contains `W_{c₀} w` for
+every `w ∈ K`, then the graph coordinates of `c` along `σ α` read in charts
+(`thickened.graphCoordInCharts`) converge to those of `c₀` uniformly on `K` as `c` tends to
+`c₀`. -/
+theorem thickened.tendstoUniformlyOn_graphCoordInCharts [TopologicalSpace P] {α : A}
+    {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
+    {R : (γ : A) → γ.val.chart.X → ℂ}
+    (hR : ∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2)
+    {y₀ : M} {V : Set α.val.chart.B} {D : Set ℂ} (hV : IsOpen V) (hD : IsOpen D)
+    (hσc : ContinuousOn (σ α) (V ×ˢ D))
+    (hσ : ∀ q ∈ V ×ˢ D, α.val.chart.family.proj (α.val.chart.family.incl (σ α q)) = q.1)
+    {c₀ : thickened Jfam g n β A} (hc₀ : thickened.chartBase A α c₀ ∈ V) {K : Set ℂ}
+    (hK : IsCompact K) (hKD : K ⊆ D) {O : Set (M × ((γ : A) → γ.val.chart.X))} (hO : IsOpen O)
+    (hOR : ∀ p ∈ O, (∀ γ, p.2 γ ∈ γ.val.chart.family.incl '' (σ γ).target) ∧
+      p.1 ∈ (extChartAt I y₀).source)
+    (hKO : ∀ w ∈ K, thickened.graphCoord A α (σ α) c₀ w ∈ O) :
+    TendstoUniformlyOn (thickened.graphCoordInCharts A α (σ α) R y₀)
+      (thickened.graphCoordInCharts A α (σ α) R y₀ c₀) (𝓝 c₀) K := by
+  have hΦ : ContinuousOn (fun p : M × ((γ : A) → γ.val.chart.X) ↦
+      ((fun γ ↦ R γ (p.2 γ)), extChartAt I y₀ p.1)) O :=
+    (continuousOn_pi.2 fun γ ↦
+      (CurveChart.continuousOn_image_target_of_forall_eq_snd_symm (hR γ)).comp
+        ((continuous_apply γ).comp continuous_snd).continuousOn fun p hp ↦ (hOR p hp).1 γ).prodMk
+      ((continuousOn_extChartAt y₀).comp continuous_fst.continuousOn fun p hp ↦ (hOR p hp).2)
+  have hG : thickened.graphCoordInCharts A α (σ α) R y₀ =
+      fun (c : thickened Jfam g n β A) w ↦
+        ((fun γ ↦ R γ ((thickened.graphCoord A α (σ α) c w).2 γ)),
+          extChartAt I y₀ (thickened.graphCoord A α (σ α) c w).1) :=
+    funext fun c ↦ thickened.graphCoordInCharts_def α (σ α) R y₀ c
+  rw [hG]
+  exact thickened.tendstoUniformlyOn_graphCoord α hV hD hσc hσ hc₀ hK hKD hO hΦ hKO
 
 /-- **The graph coordinates in charts near a point, uniformly in the point of the thickened
 space.** Let the charts of all the data of `A` have unfoldings at every point of their bases, and
@@ -1298,11 +1357,8 @@ theorem thickened.exists_isOpen_eventually_forall_graphCoordInCharts [Topologica
       α.val.chart.family.proj (α.val.chart.family.incl (σ α q)) = q.1 :=
     fun q hq ↦ hσ α q (hVD hq)
   -- At `c₀`, the graph coordinates lie in `O` on a closed disc around `w₀`.
-  have h0 : thickened.graphCoord A α (σ α) c₀ w₀ ∈ O := by
-    refine hmemO.2 ⟨fun γ ↦ ?_, hu⟩
-    rcases eq_or_ne γ α with rfl | h
-    · exact ⟨_, (σ γ).map_source hw, (thickened.snd_graphCoord_self γ (hσ γ _ hw)).symm⟩
-    · exact hγ γ h
+  have h0 : thickened.graphCoord A α (σ α) c₀ w₀ ∈ O :=
+    hmemO.2 ⟨thickened.snd_graphCoord_mem_image_target hw (hσ α _ hw) hγ, hu⟩
   have hN : {w | thickened.graphCoord A α (σ α) c₀ w ∈ O} ∈ 𝓝 w₀ :=
     ((thickened.continuousAt_graphCoord α hV hD hσc hσV hbV hwD).comp
       (f := fun w : ℂ ↦ (c₀, w))
@@ -1328,25 +1384,9 @@ theorem thickened.exists_isOpen_eventually_forall_graphCoordInCharts [Topologica
     exact ⟨(thickened.eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInCharts c
         (fun γ ↦ (hA γ).unfolding _) hσ hR hwσ (fun γ _ ↦ hcγ γ) hcb hcu).self_of_nhds,
       thickened.graphCoordInCharts_mem_chartsSource hσ hR hwσ (fun γ _ ↦ hcγ γ) hcb hcu⟩
-  · -- The readings in charts are continuous on `O`, since `incl` is an open embedding.
-    have hRc : ∀ γ : A, ContinuousOn (R γ) (γ.val.chart.family.incl '' (σ γ).target) :=
-      fun γ ↦ γ.val.chart.family.isOpenEmbedding_incl.isInducing.continuousOn_image_iff.2 <|
-        (continuous_snd.comp_continuousOn (σ γ).symm.contMDiffOn.continuousOn).congr
-          fun y hy ↦ hR γ y hy
-    have hΦ : ContinuousOn (fun p : M × ((γ : A) → γ.val.chart.X) ↦
-        ((fun γ ↦ R γ (p.2 γ)), extChartAt I y₀ p.1)) O :=
-      (continuousOn_pi.2 fun γ ↦ (hRc γ).comp ((continuous_apply γ).comp
-        continuous_snd).continuousOn fun p (hp : p ∈ O) ↦ Set.mem_iInter.1 hp.1 γ).prodMk
-        ((continuousOn_extChartAt y₀).comp continuous_fst.continuousOn
-          fun p (hp : p ∈ O) ↦ hp.2)
-    have hG : thickened.graphCoordInCharts A α (σ α) R y₀ =
-        fun (c : thickened Jfam g n β A) w ↦
-          ((fun γ ↦ R γ ((thickened.graphCoord A α (σ α) c w).2 γ)),
-            extChartAt I y₀ (thickened.graphCoord A α (σ α) c w).1) :=
-      funext fun c ↦ thickened.graphCoordInCharts_def α (σ α) R y₀ c
-    rw [hG]
-    exact thickened.tendstoUniformlyOn_graphCoord α hV hD hσc hσV hbV hK
-      (fun w hw ↦ (hr (Metric.ball_subset_closedBall (hKU hw))).2) hO hΦ
+  · exact thickened.tendstoUniformlyOn_graphCoordInCharts hR hV hD hσc hσV hbV hK
+      (fun w hw ↦ (hr (Metric.ball_subset_closedBall (hKU hw))).2) hO
+      (fun p hp ↦ ⟨fun γ ↦ Set.mem_iInter.1 hp.1 γ, hp.2⟩)
       fun w hw ↦ (hr (Metric.ball_subset_closedBall (hKU hw))).1
 
 end GraphCoordInCharts
