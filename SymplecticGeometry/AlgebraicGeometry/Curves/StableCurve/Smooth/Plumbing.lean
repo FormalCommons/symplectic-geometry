@@ -812,17 +812,13 @@ theorem exists_markVector_zero_eq_smul (x : C.Flag × Bool ⊕ L → K)
   -- The path from the source of `e` to the mark starts with `e`; its target is closer to the mark.
   have hdist :
       (serreGraph C.data).dist ((serreGraph C.data).tgt e) (C.marking.point i).1 < n := by
-    have h1 := he.isBetween_tgt.dist_add_dist
-    have h2 := he.dist_tgt
-    have h3 := SerreGraph.dist_self (Γ := serreGraph C.data) ((serreGraph C.data).src e)
-    omega
+    rw [← hn, he.dist_src_eq]
+    lia
   obtain ⟨q, hq, c, hc, hm⟩ := ih _ hdist _ rfl
   -- The projection onto the target of `e` is not the flag point of the reverse of `e`, so their
   -- positions differ.
   have hne : x q - x (.inl ((serreGraph C.data).rev e)) ≠ 0 := by
-    refine sub_ne_zero.2 fun h ↦ he.not_crosses_right
-      (b := (serreGraph C.data).tgt e) (SerreGraph.crosses_rev.1 ?_)
-    rw [← pointToward_eq_flagPoint_iff (SerreGraph.src_rev (serreGraph C.data) e)]
+    refine sub_ne_zero.2 fun h ↦ pointToward_tgt_ne_flagPoint_rev he ?_
     have hq' := hx _ _ ((congrArg Sigma.fst hq).trans <|
       ((SerreGraph.src_rev _ e).symm.trans (serreGraph_src _)).trans
         (congrArg Sigma.fst (C.marking.specialPoint_inl _).symm)) h

@@ -6,7 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
-import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreChart
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreChart
+import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import TauCeti.Analysis.Complex.RiemannSurface.CriticalPoint
@@ -34,6 +35,18 @@ vertical differential of the lift, which is therefore nonzero; being complex lin
 line, it is injective (Tau Ceti's `LinearMap.eq_zero_of_apply_I_eq_of_apply_eq_zero`). This is the
 classical fact that an injective holomorphic map of Riemann surfaces is an immersion; Tau Ceti
 cites Forster [Forster1981], §2, for this local behaviour of holomorphic maps.
+
+The last section reads the lift in a partial diffeomorphism `σ` from `B × ℂ` to the smooth
+locus over the base, such as a fibre chart of `NodalCurveFamily.exists_fibreChart`. Off the flag
+points, where the lift lies in the target of `σ`, its fibre coordinate
+`ψ z = (σ.symm (normalizationLift c b z)).2` is real differentiable
+(`CurveChart.mdifferentiableAt_snd_symm_normalizationLift`), with differential the vertical
+differential followed by that of `Prod.snd ∘ σ.symm`
+(`CurveChart.mfderiv_snd_symm_normalizationLift`). That differential is complex linear for the
+fibre structure read in `σ` at `(b, ψ z)`
+(`CurveChart.isComplexLinear_mfderiv_snd_symm_normalizationLift`, from
+`NodalCurveFamily.isComplexLinear_snd_mfderiv_symm`), and the vertical differential of the lift is
+that of `σ` at `(b, ψ z)` after it (`CurveChart.coe_verticalDeriv_eq_verticalDerivInChart`).
 
 ## References
 
@@ -121,6 +134,121 @@ theorem bijective_verticalDeriv (b : c.B) {z : Σ i, (c.fibre b).X i}
     (c.injective_verticalDeriv b hz)
   rw [NodalCurveFamily.finrank_verticalSpace]
   exact Complex.finrank_real_complex
+
+section FibreChart
+
+/-! ### The lift read in a fibre chart -/
+
+open scoped ContDiff
+
+variable {c} {σ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+  (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.B × ℂ) c.Y ∞}
+  {b : c.B} {z : Σ i, (c.fibre b).X i}
+
+/-- **The lift of the normalization read in a fibre chart is differentiable**: off the flag
+points, where the lift lies in the target of a partial diffeomorphism `σ` from `B × ℂ` to the
+smooth locus, its fibre coordinate `z ↦ (σ.symm (normalizationLift c b z)).2` is real
+differentiable. -/
+theorem mdifferentiableAt_snd_symm_normalizationLift (hz : z ∉ flagPointSet (c.fibre b).data)
+    (hzσ : c.normalizationLift b z ∈ σ.target) :
+    MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b z)).2) z :=
+  mdifferentiableAt_snd.comp z ((σ.symm.mdifferentiableAt (by simp) hzσ).comp z
+    (c.normalizationLift_spec b hz).2.1)
+
+/-- **The differential of the lift read in a fibre chart**: off the flag points, where the lift
+lies in the target of `σ`, the differential of the fibre coordinate
+`z ↦ (σ.symm (normalizationLift c b z)).2` is the vertical differential of the lift followed by
+the differential of `Prod.snd ∘ σ.symm` on vertical vectors. -/
+theorem mfderiv_snd_symm_normalizationLift (hz : z ∉ flagPointSet (c.fibre b).data)
+    (hzσ : c.normalizationLift b z ∈ σ.target) :
+    (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b z)).2) z).toLinearMap =
+      ((ContinuousLinearMap.snd ℝ (CurveChartModel g n r) ℂ ∘L
+          mfderiv (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+            (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) σ.symm
+            (c.normalizationLift b z)).toLinearMap ∘ₗ
+        (c.family.verticalSpace (c.normalizationLift b z)).subtype) ∘ₗ c.verticalDeriv b z := by
+  have hσd := σ.symm.mdifferentiableAt (by simp) hzσ
+  have hL := (c.normalizationLift_spec b hz).2.1
+  rw [show (fun z ↦ (σ.symm (c.normalizationLift b z)).2) =
+      Prod.snd ∘ σ.symm ∘ c.normalizationLift b from rfl,
+    mfderiv_comp z mdifferentiableAt_snd (hσd.comp z hL), mfderiv_comp z hσd hL, mfderiv_snd]
+  ext v
+  -- Both sides are `(dσ⁻¹ w).2` for the same vector `w`, read at the lift.
+  exact congrArg (fun w ↦ (mfderiv (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+    (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) σ.symm (c.normalizationLift b z) w).2)
+    (c.coe_verticalDeriv_apply b hz v).symm
+
+variable (hσ : ∀ q ∈ σ.source, c.family.proj (c.family.incl (σ q)) = q.1)
+include hσ
+
+/-- Off the flag points, where the lift lies in the target of a partial diffeomorphism `σ` over
+the base, the point `(b, (σ.symm (normalizationLift c b z)).2)` lies in the source of `σ`, and
+`σ` sends it to the lift. -/
+theorem apply_mk_snd_symm_normalizationLift (hz : z ∉ flagPointSet (c.fibre b).data)
+    (hzσ : c.normalizationLift b z ∈ σ.target) :
+    (b, (σ.symm (c.normalizationLift b z)).2) ∈ σ.source ∧
+      σ (b, (σ.symm (c.normalizationLift b z)).2) = c.normalizationLift b z := by
+  have hb : (b, (σ.symm (c.normalizationLift b z)).2) = σ.symm (c.normalizationLift b z) :=
+    Prod.ext ((σ.fst_symm_apply (f := c.family.proj ∘ c.family.incl) hσ hzσ).trans
+      (c.proj_incl_normalizationLift b hz)).symm rfl
+  rw [hb]
+  exact ⟨σ.map_target hzσ, σ.right_inv hzσ⟩
+
+/-- **The lift of the normalization read in a fibre chart is holomorphic**: off the flag points,
+where the lift lies in the target of a partial diffeomorphism `σ` over the base, the
+differential of its fibre coordinate `ψ z = (σ.symm (normalizationLift c b z)).2` is complex
+linear, from multiplication by `i` to the fibre structure read in `σ` at `(b, ψ z)`. -/
+theorem isComplexLinear_mfderiv_snd_symm_normalizationLift
+    (hz : z ∉ flagPointSet (c.fibre b).data) (hzσ : c.normalizationLift b z ∈ σ.target) :
+    TauCeti.IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
+      (c.family.verticalStructureInChart σ b (σ.symm (c.normalizationLift b z)).2).toLinearMap
+      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b z)).2) z).toLinearMap := by
+  obtain ⟨hq, hy⟩ := apply_mk_snd_symm_normalizationLift hσ hz hzσ
+  -- The structures at `σ (b, w)` and at the lift are compared through the equality of the points.
+  have key : ∀ y (_ : σ (b, (σ.symm (c.normalizationLift b z)).2) = y),
+      TauCeti.IsComplexLinear (c.family.verticalStructure y).toLinearMap
+        (c.family.verticalStructureInChart σ b (σ.symm (c.normalizationLift b z)).2).toLinearMap
+        ((ContinuousLinearMap.snd ℝ (CurveChartModel g n r) ℂ ∘L
+            mfderiv (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+              (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) σ.symm y).toLinearMap ∘ₗ
+          (c.family.verticalSpace y).subtype) := by
+    rintro _ rfl
+    exact NodalCurveFamily.isComplexLinear_snd_mfderiv_symm hσ hq
+  rw [mfderiv_snd_symm_normalizationLift hz hzσ]
+  exact (key _ hy).comp (c.isComplexLinear_verticalDeriv b hz)
+
+/-- **The vertical differential of the lift in a fibre chart**: off the flag points, where the
+lift lies in the target of a partial diffeomorphism `σ` over the base, the vertical differential
+of the lift at `z` is the vertical differential of `σ` at `(b, ψ z)` after the differential of
+the fibre coordinate `ψ z = (σ.symm (normalizationLift c b z)).2`; both sides are read in the
+tangent space of the smooth locus, at the lift and at `σ (b, ψ z)`, which are the same point
+(`CurveChart.apply_mk_snd_symm_normalizationLift`). -/
+theorem coe_verticalDeriv_eq_verticalDerivInChart (hz : z ∉ flagPointSet (c.fibre b).data)
+    (hzσ : c.normalizationLift b z ∈ σ.target) (v : TangentSpace 𝓘(ℝ, ℂ) z) :
+    (c.verticalDeriv b z v :
+        TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.normalizationLift b z)) =
+      (c.family.verticalDerivInChart σ (b, (σ.symm (c.normalizationLift b z)).2)
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (fun z ↦ (σ.symm (c.normalizationLift b z)).2) z v) :
+        TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+          (σ (b, (σ.symm (c.normalizationLift b z)).2))) := by
+  obtain ⟨hq, hy⟩ := apply_mk_snd_symm_normalizationLift hσ hz hzσ
+  -- A vertical vector at the lift is compared with one at `σ (b, w)`, the same point.
+  have key : ∀ y (_ : σ (b, (σ.symm (c.normalizationLift b z)).2) = y)
+      (u : c.family.verticalSpace y),
+      (u : TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) y) =
+        (c.family.verticalDerivInChart σ (b, (σ.symm (c.normalizationLift b z)).2)
+          (mfderiv (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+            (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) σ.symm y u).2 :
+          TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+            (σ (b, (σ.symm (c.normalizationLift b z)).2))) := by
+    rintro _ rfl u
+    rw [NodalCurveFamily.verticalDerivInChart_snd_mfderiv_symm hσ hq]
+  have hv := LinearMap.congr_fun (mfderiv_snd_symm_normalizationLift hz hzσ) v
+  simp only [ContinuousLinearMap.coe_coe] at hv
+  rw [hv]
+  exact key _ hy _
+
+end FibreChart
 
 end CurveChart
 

@@ -484,10 +484,10 @@ theorem orientationSheafPushforwardIso_hom_comp {P : Type w} [TopologicalSpace P
   simp only [orientationSheafPushforwardIso_def, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom]
   rw [TauCeti.orientationKSheafPushforwardIso_hom_comp _ E f hf g hg, Functor.map_comp,
     Functor.map_comp, Category.assoc]
-  -- `erw`: `TopCat.ofHom (g.comp f)` is `TopCat.ofHom f ≫ TopCat.ofHom g` by definition
-  erw [TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_comp_assoc (TopCat.ofHom f)
-    hf.isProperMap (TopCat.ofHom g) hg.isProperMap]
-  refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
+  -- The lemma is applied as a term, not rewritten with: the goal has `TopCat.ofHom (g.comp f)`
+  -- where it has `TopCat.ofHom f ≫ TopCat.ofHom g`, and the two are equal only by definition.
+  refine (TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_comp_assoc (TopCat.ofHom f)
+    hf.isProperMap (TopCat.ofHom g) hg.isProperMap _ _).trans (whisker_eq _ ?_)
   exact ((TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso _ hg.isProperMap).hom.naturality_assoc
     _ _).symm
 
