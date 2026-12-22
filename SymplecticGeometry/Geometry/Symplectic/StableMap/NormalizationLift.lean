@@ -49,6 +49,8 @@ it is complex linear for the fibre structure read in `σ` at `(b, ψ z)`
 (`CurveChart.isComplexLinear_mfderiv_snd_symm_normalizationLift`, from
 `NodalCurveFamily.isComplexLinear_snd_mfderiv_symm`), and the vertical differential of the lift is
 that of `σ` at `(b, ψ z)` after it (`CurveChart.coe_verticalDeriv_eq_verticalDerivInChart`).
+For `σ` over the base, `ψ` itself is injective on these points
+(`CurveChart.injOn_snd_symm_normalizationLift`), since the lift is.
 
 For an isomorphism `φ` from a marked curve to the fibre over `b`, the composite
 `z ↦ (σ.symm (normalizationLift c b (φ z))).2` is real differentiable at each `z` where
@@ -202,6 +204,18 @@ theorem apply_mk_snd_symm_normalizationLift (hz : z ∉ flagPointSet (c.fibre b)
       (c.proj_incl_normalizationLift b hz)).symm rfl
   rw [hb]
   exact ⟨σ.map_target hzσ, σ.right_inv hzσ⟩
+
+/-- **The fibre coordinate of the lift of the normalization is injective** on the points off the
+flag points whose lift lies in the target of a partial diffeomorphism `σ` over the base: the map
+`z ↦ (σ.symm (normalizationLift c b z)).2` is injective there. -/
+theorem injOn_snd_symm_normalizationLift :
+    InjOn (fun z ↦ (σ.symm (c.normalizationLift b z)).2)
+      ((flagPointSet (c.fibre b).data)ᶜ ∩ c.normalizationLift b ⁻¹' σ.target) := by
+  intro z₁ hz₁ z₂ hz₂ h
+  refine c.injOn_normalizationLift b hz₁.1 hz₂.1 ?_
+  rw [← (apply_mk_snd_symm_normalizationLift hσ hz₁.1 hz₁.2).2,
+    ← (apply_mk_snd_symm_normalizationLift hσ hz₂.1 hz₂.2).2]
+  exact congrArg (fun w ↦ σ (b, w)) h
 
 /-- **The fibre coordinate of the lift of the normalization has injective differential**: off
 the flag points, where the lift lies in the target of a partial diffeomorphism `σ` over the base,
