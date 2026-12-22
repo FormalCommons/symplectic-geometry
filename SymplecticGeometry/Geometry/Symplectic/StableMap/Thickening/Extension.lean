@@ -14,6 +14,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import Mathlib.Geometry.Manifold.BumpFunction
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.SectionIndicator
+import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 
 /-!
@@ -36,13 +37,31 @@ has a fibre coordinate `ζ z = (σ⁻¹ (normalizationLift c b z)).2` in `ℂ`.
   relative form given by a formula `S` in the fibre chart `σ`
   (`NodalCurveFamily.relativeFormOfChart`) is `S`, read through the trivialization of `TM`,
   applied to the differential of the fibre coordinate `z ↦ ζ (φ z)`.
+* `CurveChart.eventually_exists_mem_perturbationForms_pullback_eq`: if the chart has unfoldings,
+  then near a point `z₀` of the curve that is neither a flag point nor a mark, every smooth form
+  supported in a small enough neighbourhood of `z₀` is the pullback along `φ` of a perturbation
+  form of the chart.
 
 Off the flag points the real differential of `ζ` is injective
 (`CurveChart.injective_mfderiv_snd_symm_normalizationLift`). With an unfolding the lift is smooth
 (`CurveChart.Unfolding.contMDiffAt_normalizationLift`), and Tau Ceti's inverse function theorem
-`TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv` applies. This is the first step of the
-extension of forms on the domain of a stable map to elements of an obstruction space in the proof
-of Lemma 9.2.9 of Pardon [Pardon2016].
+`TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv` applies.
+
+For the last result, the fibre chart `σ` at the lift of `φ z₀` is taken with its image off the
+marks (`NodalCurveFamily.exists_fibreChart_subset`, `CurveChart.isClosed_markSet`); it lies in
+the smooth locus, so it misses the nodes. The form `s` is read through the local inverse `h` of
+`z ↦ ζ (φ z)` and the trivialization of `TM` at `u z₀`, and extended by zero
+(`IsLocalDiffeomorphAt.contDiff_indicator_section_comp_localInverse`). Multiplied by a smooth
+bump function `χ` of the base at `b` supported in the base factor of the source of `σ`, and by a
+smooth bump function `ψ` of `M` at `u z₀`, this gives a formula `S` in `σ` whose relative form
+(`NodalCurveFamily.relativeFormOfChart`) is smooth
+(`NodalCurveFamily.relativeFormOfChart_mem_smoothRelativeForms`) and vanishes near the nodes and
+the marks (`NodalCurveFamily.relativeFormOfChart_mem_relativeFormsVanishingNear`). Its pullback
+along `φ` is `s`, by `CurveChart.pullback_relativeFormOfChart_apply` near `z₀` and by the
+injectivity of the fibre coordinate (`CurveChart.injOn_snd_symm_normalizationLift`) elsewhere.
+
+These are the local steps of the extension of forms on the domain of a stable map to elements of
+an obstruction space in the proof of Lemma 9.2.9 of Pardon [Pardon2016].
 
 ## References
 
@@ -154,8 +173,8 @@ theorem pullback_relativeFormOfChart_apply {m₀ : M}
 
 /-- **Forms near a point extend to perturbation forms of the chart.** Let the chart have
 unfoldings, `φ` be an isomorphism of marked curves onto the fibre over `b`, and `u` a smooth map
-from the curve to `M`. For a point `z₀` that is neither a flag point nor a mark, every small
-enough neighbourhood `W` of `z₀` has the following property: every smooth section `s` along `u`
+from the curve to `M`. For a point `z₀` that is neither a flag point nor a mark, there is a
+neighbourhood of `z₀` such that for every set `W` inside it, every smooth section `s` along `u`
 of real linear maps from the tangent spaces of the curve to `TM` that vanishes off `W` is the
 pullback along `φ` of some perturbation form `η` of the chart. -/
 theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional ℝ F] [T2Space M]
@@ -175,7 +194,7 @@ theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional �
   obtain ⟨hz₀d, hz₀m⟩ := hz₀
   have hz₀' : φ z₀ ∉ flagPointSet (c.fibre b).data := by
     rwa [AuxiliaryIso.apply_mem_flagPointSet_iff]
-  set L : (Σ i, X i) → c.Y := fun z ↦ c.normalizationLift b (φ z) with hL
+  set L : (Σ i, X i) → c.Y := fun z ↦ c.normalizationLift b (φ z)
   -- A fibre chart at the lift of `φ z₀` whose image misses the marks; it misses the nodes too,
   -- since it lies in the smooth locus.
   have hO : (c.family.incl ⁻¹' c.markSet)ᶜ ∈ 𝓝 (L z₀) := by
@@ -189,7 +208,7 @@ theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional �
   obtain ⟨V, D, σ, hV, hbV, -, hσs, hy₀, hσO, hσ⟩ := c.family.exists_fibreChart_subset (L z₀) hO
   rw [c.proj_incl_normalizationLift b hz₀'] at hbV
   have hf := (hc.unfolding b).isLocalDiffeomorphAt_snd_symm_normalizationLift_comp hσ φ hz₀' hy₀
-  set ζ : (Σ i, X i) → ℂ := fun z ↦ (σ.symm (L z)).2 with hζ
+  set ζ : (Σ i, X i) → ℂ := fun z ↦ (σ.symm (L z)).2
   set h := hf.localInverse
   set Φ₀ := trivializationAt F (TangentSpace I) (u z₀)
   -- A cutoff `χ` on the base supported in `V`, and a bump function `ψ` at `u z₀`.
@@ -225,10 +244,9 @@ theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional �
   have hsK : ∀ z ∉ K₀, s z = 0 := fun z hz ↦ hsW z fun hzW ↦ hz (hW hzW)
   -- The first coordinate of `σ⁻¹ (L z)` is `b`.
   have hfst : ∀ z, φ z ∉ flagPointSet (c.fibre b).data → L z ∈ σ.target →
-      (σ.symm (L z)).1 = b := fun z hz hzσ ↦ by
-    have h1 := hσ _ (σ.map_target hzσ)
-    rw [σ.right_inv hzσ, c.proj_incl_normalizationLift b hz] at h1
-    exact h1.symm
+      (σ.symm (L z)).1 = b := fun z hz hzσ ↦
+    (σ.fst_symm_apply (f := c.family.proj ∘ c.family.incl) hσ hzσ).trans
+      (c.proj_incl_normalizationLift b hz)
   -- The section read through `h` and `Φ₀`, extended by zero.
   set G : ℂ → ℂ →L[ℝ] F := h.source.indicator fun w ↦
     (Φ₀.continuousLinearMapAt ℝ (u (h w)) ∘L s (h w) ∘L
@@ -267,12 +285,6 @@ theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional �
     exact hyx ⟨⟨σ.symm y, ⟨subset_tsupport _ h1, hGK₀ _ h3⟩, σ.right_inv hy⟩,
       subset_tsupport _ h2⟩
   set η := c.family.relativeFormOfChart I M σ (u z₀) S
-  have hη0 : ∀ q : c.Y × M, q.1 ∉ σ '' C → η q = 0 := fun q hq ↦ by
-    by_cases hqU : q ∈ σ.target ×ˢ Φ₀.baseSet
-    · ext v
-      rw [NodalCurveFamily.relativeFormOfChart_apply hqU, hS0 _ hqU.1 _ fun hK ↦ hq hK.1]
-      simp
-    · exact NodalCurveFamily.relativeFormOfChart_of_notMem hqU
   have hηs : η ∈ c.family.smoothRelativeForms I M := by
     refine NodalCurveFamily.relativeFormOfChart_mem_smoothRelativeForms ?_
       (hK₁.isClosed.prod (isClosed_tsupport _))
@@ -281,16 +293,14 @@ theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional �
     exact ((χ.contMDiff.comp (contMDiff_fst.comp contMDiff_fst)).smul
       ((ψ.contMDiff.comp contMDiff_snd).smul
         (hG.contMDiff.comp (contMDiff_snd.comp contMDiff_fst)))).contMDiffOn
+  -- The image of `σ '' C` in the total space misses the nodes, since it lies in the smooth
+  -- locus, and the marks, since `σ.target` does.
   have hηv : η ∈ c.family.relativeFormsVanishingNear I M (c.family.nodes ∪ c.markSet) := by
-    rw [NodalCurveFamily.mem_relativeFormsVanishingNear_iff]
-    refine Filter.mem_of_superset ((hK₁.image c.family.isOpenEmbedding_incl.continuous).isClosed
-      |>.isOpen_compl.mem_nhdsSet.2 ?_) ?_
-    · rintro x hx ⟨y, ⟨q, hq, rfl⟩, rfl⟩
-      rcases hx with hx | hx
-      · exact c.family.mem_nodes_iff.1 hx _ rfl
-      · exact hσO (σ.map_source (hCs hq)) hx
-    · rintro x hx q rfl
-      exact hη0 q fun hq ↦ hx ⟨q.1, hq, rfl⟩
+    refine NodalCurveFamily.relativeFormOfChart_mem_relativeFormsVanishingNear hK₁
+      (fun y hy x _ hyK ↦ hS0 y hy x fun hyx ↦ hyK hyx.1) (disjoint_left.2 ?_)
+    rintro _ ⟨_, ⟨q, hq, rfl⟩, rfl⟩ (hx | hx)
+    · exact c.family.mem_nodes_iff.1 hx _ rfl
+    · exact hσO (σ.map_source (hCs hq)) hx
   refine ⟨η, mem_perturbationForms_iff.2 ⟨hηs, hηv⟩, fun z ↦ LinearMap.ext fun v ↦ ?_⟩
   by_cases hzW : z ∈ W
   · obtain ⟨hzh, hzd, hzσ, hzu, hψz⟩ := hK₀U (hW hzW)
@@ -326,11 +336,8 @@ theorem eventually_exists_mem_perturbationForms_pullback_eq [FiniteDimensional �
     by_contra hne
     obtain ⟨z', hz'W, hz'⟩ := hGW _ hne
     obtain ⟨-, hz'd, hz'σ, -⟩ := hK₀U (hW hz'W)
-    have hL' : L z' = L z := by
-      rw [← σ.right_inv hz'σ, ← σ.right_inv hzσ.1]
-      exact congrArg σ (Prod.ext ((hfst z' hz'd hz'σ).trans (hfst z hzd hzσ.1).symm) hz')
     have hzz : z' = z := EquivLike.injective φ.toIso <| by
-      simpa using c.injOn_normalizationLift b hz'd hzd hL'
+      simpa using injOn_snd_symm_normalizationLift hσ ⟨hz'd, hz'σ⟩ ⟨hzd, hzσ.1⟩ hz'
     exact hzW (hzz ▸ hz'W)
   rw [hSdef]
   dsimp only
