@@ -17,12 +17,16 @@ balls of `ℝ × ℝ`, which are balls for the sup norm. Since the norm of `ℂ`
 norm and twice it (Tau Ceti's `TauCeti.norm_equivRealProdCLM_sub_le` and
 `TauCeti.norm_sub_equivRealProdCLM_symm_le_two_mul`), the annulus `a ≤ |w - σ| ≤ b` lies in the
 square of radius `b + d` about any point `c` with `‖σ - c‖ < d`, and outside the square of radius
-`a / 2` about `σ`. For `κ > 0`, the annulus of radii `κ a` and `κ b` about `σ` is also the image
-of the annulus `Complex.closedAnnulus a b` about `0` under `y ↦ σ + κ y`.
+`a / 2` about `σ`. In the other direction, the square of radius `b` about `c` minus the square of
+radius `a` about `σ` lies in the annulus `a ≤ |w - σ| ≤ 2 (b + d)`. For `κ > 0`, the annulus of
+radii `κ a` and `κ b` about `σ` is also the image of the annulus `Complex.closedAnnulus a b`
+about `0` under `y ↦ σ + κ y`.
 
 ## Main results
 
 * `Complex.preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset`: that containment;
+* `Complex.ball_sdiff_ball_subset_preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le`: the
+  containment in the other direction;
 * `Complex.preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_eq_image`: that image.
 -/
 
@@ -47,6 +51,23 @@ theorem preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset {σ c : ℝ �
   have h₁ := norm_sub_le_norm_sub_add_norm_sub y σ c
   simp only [Set.mem_sdiff, mem_ball, dist_eq_norm, not_lt]
   constructor <;> linarith
+
+/-- The sup-norm ball of radius `b` about `c` minus the sup-norm ball of radius `a` about `σ`,
+for `‖σ - c‖ < d`, lies in the annulus `a ≤ |w - σ| ≤ 2 (b + d)` of `ℂ`, read in the real
+coordinates. -/
+theorem ball_sdiff_ball_subset_preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le
+    {σ c : ℝ × ℝ} {a b d : ℝ} (h : ‖σ - c‖ < d) :
+    ball c b \ ball σ a ⊆ equivRealProdCLM.symm ⁻¹'
+      {w : ℂ | a ≤ ‖w - equivRealProdCLM.symm σ‖ ∧
+        ‖w - equivRealProdCLM.symm σ‖ ≤ 2 * (b + d)} := by
+  rintro y ⟨hy₁, hy₂⟩
+  simp only [mem_ball, dist_eq_norm, not_lt] at hy₁ hy₂
+  have h₁ := TauCeti.norm_le_norm_equivRealProdCLM_symm (y - σ)
+  have h₂ := TauCeti.norm_equivRealProdCLM_symm_le_two_mul (y - σ)
+  have h₃ := norm_sub_le_norm_sub_add_norm_sub y c σ
+  rw [map_sub] at h₁ h₂
+  rw [norm_sub_rev c σ] at h₃
+  exact ⟨by linarith, by linarith⟩
 
 /-- For `κ > 0`, the annulus `κ a ≤ |w - σ| ≤ κ b` of `ℂ`, read in the real coordinates, is the
 image of the annulus `closedAnnulus a b`, where `a ≤ |w| ≤ b`, under the homothety
