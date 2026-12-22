@@ -423,19 +423,16 @@ theorem exists_mem_perturbationForms_pullback_eq_fiberEquiv [FiniteDimensional �
         (J.pullbackComplexStructure (componentMap hu i)).fiberEquiv y ((σ i).val y v) := by
   -- The family `σ`, read in `TM` through `fiberEquiv`.
   set s : ∀ z : Σ i, X i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u z) := fun z ↦
-    ((J.pullbackComplexStructure (componentMap hu z.1)).fiberEquiv z.2 :
-      (J.pullbackComplexStructure (componentMap hu z.1)).Fiber z.2 →L[ℝ]
-        ((componentMap hu z.1 : X z.1 → M) *ᵖ (TangentSpace I)) z.2).comp
-        ((σ z.1).val z.2)
+    J.fiberEquivComp (componentMap hu z.1) ((σ z.1).val z.2)
   have hs (i : ι) : ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞
       fun v : TangentBundle 𝓘(ℝ, ℂ) (X i) ↦
         (⟨u ⟨i, v.proj⟩, s ⟨i, v.proj⟩ v.snd⟩ : TangentBundle I M) := by
     refine ((J.contMDiff_hom_pullback_fiberEquiv_comp_iff G (componentMap hu i).contMDiff
       (σ i).val).1 (σ i).val.contMDiff).congr fun v ↦ ?_
+    -- `s` types `fiberEquivComp` into `TangentSpace I (u ⟨i, y⟩)`, the lemma into
+    -- `TangentSpace I (componentMap hu i y)`; after the rewrite of the base point, the closing
+    -- `rfl` of `rw` unfolds `componentMap` to match them.
     rw [StableMap.componentMap_apply]
-    -- `s` types `fiberEquiv ∘ σ i` into `TangentSpace I (u ⟨i, y⟩)`, `fiberEquiv_comp_apply` into
-    -- `TangentSpace I (componentMap hu i y)`: `exact` unfolds `componentMap` to match them.
-    exact congrArg _ (J.fiberEquiv_comp_apply _ _ _)
   -- `s` vanishes near the flag points and the marks, which miss the closed supports of the `σ i`.
   have hZ : ∀ᶠ z in 𝓝ˢ (flagPointSet d ∪ range m.point), s z = 0 := by
     refine eventually_nhdsSet_iff_forall.2 ?_
@@ -444,9 +441,10 @@ theorem exists_mem_perturbationForms_pullback_eq_fiberEquiv [FiniteDimensional �
     rw [← Topology.IsOpenEmbedding.sigmaMk.map_nhds_eq, Filter.eventually_map]
     filter_upwards [(σ i).val.isClosed_tsupport.isOpen_compl.mem_nhds hy] with y' (hy' : y' ∉ _)
     exact (congrArg _ ((σ i).val.eq_zero_of_notMem_tsupport hy')).trans
-      (ContinuousLinearMap.comp_zero _)
+      (J.fiberEquivComp_zero _)
   obtain ⟨η, hη, hηs⟩ := c.exists_mem_perturbationForms_pullback_eq hc φ hu s hs hZ
-  exact ⟨η, hη, fun i y v ↦ LinearMap.congr_fun (hηs ⟨i, y⟩) v⟩
+  exact ⟨η, hη, fun i y v ↦ (LinearMap.congr_fun (hηs ⟨i, y⟩) v).trans
+    (J.fiberEquivComp_apply _ _ _)⟩
 
 /-- **The antilinear part of a pullback that reads a `(0,1)`-form.** Let `σ i` be a smooth
 `(0,1)`-form on the component `X i` with values in `(u|_{X i})^*(TM, J)`, and let `η` be a
@@ -467,16 +465,13 @@ theorem complexAntilinearPart_pullback_eq_fiberEquiv [FiniteDimensional ℝ F]
           y).toLinearMap
         (J.almostComplexStructureAt (u ⟨i, y⟩)).toLinearMap (c.pullback η φ u ⟨i, y⟩) v =
       (J.pullbackComplexStructure (componentMap hu i)).fiberEquiv y ((σ i).val y v) := by
-  -- The pullback, as a continuous linear map into `T_{u ⟨i, y⟩} M`.
-  set s : TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] TangentSpace I (componentMap hu i y) :=
-    ((J.pullbackComplexStructure (componentMap hu i)).fiberEquiv y :
-      (J.pullbackComplexStructure (componentMap hu i)).Fiber y →L[ℝ]
-        ((componentMap hu i : X i → M) *ᵖ (TangentSpace I)) y).comp ((σ i).val y)
-  have hs : c.pullback η φ u ⟨i, y⟩ = s.toLinearMap := LinearMap.ext hη
+  -- The pullback is `σ i y`, read in `TM` by `fiberEquivComp`.
+  have hs : c.pullback η φ u ⟨i, y⟩ =
+      (J.fiberEquivComp (componentMap hu i) ((σ i).val y)).toLinearMap :=
+    LinearMap.ext fun v ↦ (hη v).trans (J.fiberEquivComp_apply _ _ _).symm
   have ha := J.complexAntilinearPart_eq_self_of_fiberEquiv
     (SmoothAlmostComplexStructure.ofComplexManifold ℂ (X i)) (componentMap hu i)
-    (mem_smoothZeroOneSections_iff.1 (σ i).property y) (s := s) fun v ↦
-      ((s.coe_coe ▸ LinearMap.congr_fun hs v).symm.trans (hη v))
+    (mem_smoothZeroOneSections_iff.1 (σ i).property y)
   rw [StableMap.componentMap_apply] at ha
   rw [hs, ha, ← hs]
   exact hη v

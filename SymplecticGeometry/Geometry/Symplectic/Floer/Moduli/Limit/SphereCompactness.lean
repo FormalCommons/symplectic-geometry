@@ -55,8 +55,8 @@ and its analogue for the chart at `∞`). These data are uniform
 the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`, applies to both readings, along one
 subsequence, with one threshold. The radius `r` avoids the finitely many radii of the bubbling
 points. The energies of the two readings over the discs `|z| < r` and `|z| < r⁻¹`, which do not
-overlap on the sphere, add up to at most the energy of `w_ν`
-(`SmoothTwoForm.Tames.setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv_le_energy`),
+overlap on the sphere, add up to the energy of `w_ν`
+(`SmoothTwoForm.energy_eq_setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv`),
 and Tau Ceti's accounting of the energy of finitely many sequences, in the namespace `TauCeti`,
 `exists_strictMono_forall_tendsto_setIntegral_ball_and_sum_setIntegral_add_sum_le_of_concentration`
 gives the masses and the bound. This accounting over the two charts adapts the proof of Tau
@@ -335,8 +335,8 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
     (hDo r) (hDo r⁻¹) hDr hDr' (fun k ↦ (hint _).integrableOn) (fun k ↦ (hint' _).integrableOn)
     (fun k y _ ↦ hnn _ y) (fun k y _ ↦ hnn' _ y)
     (fun k ↦ (hE (ψ₀ (φ₁ (φ₂ k)))).trans' <|
-      (σ.tames _).setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv_le_energy
-        (hw _) (hhol _) (hwu _) (hwu' _) r)
+      (SmoothTwoForm.energy_eq_setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv
+        (hw _) (hhol _) (hwu _) (hwu' _) hr0).ge)
     (hdens.comp_tendsto hφ₂.tendsto_atTop) hρ'
     (fun z hz ε hε ↦ hφ₂.tendsto_atTop.eventually (hconc z hz ε hε)) hc'
   -- Assemble the conclusions along the final subsequence.
