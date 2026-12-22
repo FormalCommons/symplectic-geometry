@@ -144,6 +144,14 @@ theorem toPreAbstractSimplicialComplex_coordSubcomplex [inst : DecidableEq (ι �
   obtain rfl : inst = fun a b => Classical.propDecidable (a = b) := Subsingleton.elim _ _
   rfl
 
+/-- For a precomplex `M` below `K`, the faces of the coordinate subcomplex spanned by `M` are the
+images of the faces of `M` under `v ↦ Pi.single v 1`. -/
+theorem toPreAbstractSimplicialComplex_coordSubcomplex_of_le [DecidableEq (ι → ℝ)]
+    {M : PreAbstractSimplicialComplex ι} (hM : M ≤ K.toPreAbstractSimplicialComplex) :
+    (K.coordSubcomplex M).toPreAbstractSimplicialComplex =
+      M.map fun v => Pi.single v (1 : ℝ) := by
+  rw [toPreAbstractSimplicialComplex_coordSubcomplex, inf_eq_right.2 hM]
+
 /-- The simplices of the coordinate subcomplex of `K` spanned by `M` are the images of the faces
 of `K` that are faces of `M` under `v ↦ Pi.single v 1`. -/
 @[simp]

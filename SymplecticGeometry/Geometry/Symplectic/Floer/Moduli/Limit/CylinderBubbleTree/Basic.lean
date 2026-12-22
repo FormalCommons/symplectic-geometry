@@ -54,11 +54,11 @@ ball about a finite set, which the files on these trees share, are
 The shifted cylinder maps solve the Floer equation for the data `σ.cylinderJ φ r_ν`,
 `σ.cylinderKt φ r_ν dt` of `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData`
 at parameters `r_ν` of a parametrization `φ` of the simplex, smooth on an open set and onto the
-simplex from a compact set `C`
-(`SymplecticGeometry.exists_contDiffOn_forall_exists_eq_orderPolytope`), with
-`φ r_ν = ℓ_{i_ν}(c_ν)` (`Floer.Trajectory.exists_mem_cylinderKt_eq`); along a subsequence `r_ν`
-converges to some `r₀ ∈ C`, and then `φ r₀ = ℓ 0`. The parametric theorem with one small gap and
-small neck energy, in the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`
+simplex from a compact set `C`, with `φ r_ν = ℓ_{i_ν}(c_ν)`, `r_ν ∈ C` converging along a
+subsequence to some `r₀ ∈ C` and `ℓ_{i_ν}(c_ν)` along it to `φ r₀`, so that `φ r₀ = ℓ 0`
+(`SymplecticGeometry.exists_isCompact_forall_exists_tendsto_subseq_orderPolytope`).
+The parametric theorem with one small gap and small neck energy, in the namespace
+`TauCeti.SmoothTwoForm.IsNondegenerate`
 (`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic`),
 `exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTreeNeck_parametric`,
 applies to this family on a bounded open set about `Z` of height two in `t`, on which the energy
@@ -176,16 +176,20 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylin
   classical
   have hω := σ.isNondegenerate
   -- A parametrization of the simplex, smooth on an open set and onto from a compact subset.
-  obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
+  obtain ⟨U, C, φ, hU, hCU, -, hφ, hφC⟩ :=
+    exists_isCompact_forall_exists_tendsto_subseq_orderPolytope n
   replace hφ : ContDiffOn ℝ 2 (fun r ↦ (φ r : Fin n → ℝ)) U := hφ.of_le (by simp)
   -- Parameters of the shifted cylinders, converging along a subsequence to `r₀` with
   -- `φ r₀ = ℓ 0`.
-  choose r hrC hr' hKt using fun k ↦ (x k).exists_mem_cylinderKt_eq hφC (i k) (c k)
-  obtain ⟨r₀, hr₀C, ψ, hψ, hrψ⟩ := hC.tendsto_subseq hrC
-  have hr₀ : (φ r₀ : Fin n → ℝ) = ℓ 0 := by
-    refine tendsto_nhds_unique (((hφ.continuousOn.continuousAt
-      (hU.mem_nhds (hCU hr₀C))).tendsto).comp hrψ) ?_
-    simpa only [comp_def, hr'] using hℓ.comp hψ.tendsto_atTop
+  obtain ⟨r, r₀, ψ, -, hr, hr₀C, hψ, hrψ, hφψ⟩ := hφC fun k ↦
+    ⟨(x k).flowLine (i k) (c k), ((x k).flowLine (i k)).apply_mem_orderPolytope (c k)⟩
+  have hr' (k : ℕ) : (φ (r k) : Fin n → ℝ) = (x k).flowLine (i k) (c k) :=
+    congrArg Subtype.val (hr k)
+  have hKt (k : ℕ) : σ.cylinderKt φ (r k) =
+      fun w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2) :=
+    funext (σ.cylinderKt_eq_of_eq φ (hr' k))
+  have hr₀ : (φ r₀ : Fin n → ℝ) = ℓ 0 :=
+    tendsto_nhds_unique (tendsto_subtype_rng.1 hφψ) (hℓ.comp hψ.tendsto_atTop)
   have hK₀ : σ.cylinderKt φ r₀ = σ.flowLineHamiltonian ℓ :=
     funext fun w ↦ by rw [σ.cylinderKt_eq_of_eq φ hr₀, zero_add]
   -- The trees are built on a bounded open set `V` about `Z`, of height two in `t`.
