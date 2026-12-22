@@ -34,7 +34,9 @@ and so builds the isomorphism
 
 (`SymplecticGeometry.IsNormalCoordinate.pullbackOrientationSheafIso`), with its action on the
 stalks at the points of `C°`
-(`SymplecticGeometry.IsNormalCoordinate.stalkFunctor_map_pullbackOrientationSheafIso_hom`).
+(`SymplecticGeometry.IsNormalCoordinate.stalkFunctor_map_pullbackOrientationSheafIso_hom`), also
+read in the local homology of `T°` through `SymplecticGeometry.orientationSheafInteriorStalkIso`
+(the same name followed by `_comp_orientationKSheafStalkIso_hom`).
 
 At the points of `C°` the stalk maps of the base change morphism are isomorphisms for any sheaf
 `G`, since `j` and `j'` are open embeddings
@@ -191,6 +193,43 @@ theorem stalkFunctor_map_pullbackOrientationSheafIso_hom
   erw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc]
   erw [TopCat.Presheaf.stalkSpecializes_refl, Category.id_comp] at e
   exact congrArg _ e
+
+variable (k) in
+/-- **The stalks of `pullbackOrientationSheafIso` at interior points, in local homology.** At a
+point `x` of `C°`, the left side of `stalkFunctor_map_pullbackOrientationSheafIso_hom`, followed
+by `orientationKSheafStalkIso` for `T°` at `i° x`, is the inverse of
+`TopCat.Sheaf.stalkPullbackIso` for `i` at `x`, followed by `orientationSheafInteriorStalkIso`
+for `T` at `i° x`. Both sides go from the stalk of `i^* (orientationSheaf k T I)` at `x` to
+`Hₙ(T°, T° ∖ {i° x}; k)`. -/
+@[reassoc]
+theorem stalkFunctor_map_pullbackOrientationSheafIso_hom_comp_orientationKSheafStalkIso_hom
+    (x : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace) :
+    letI := h.chartedSpace
+    haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
+    ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (x : C)).map
+          (h.pullbackOrientationSheafIso k).hom.hom ≫
+        TopCat.Presheaf.stalkPushforward (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C)))
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
+            ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
+              (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior T) E))).presheaf x ≫
+        (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom h.interiorInclusion) _ x).inv) ≫
+        (orientationKSheafStalkIso k (I.interior T) (h.interiorInclusion x)).hom =
+      (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+        (TopCat.ofHom (ContinuousMap.subtypeVal C)) (orientationSheaf k T I) (x : C)).inv ≫
+        (orientationSheafInteriorStalkIso k T I (h.interiorInclusion x)).hom := by
+  let := h.chartedSpace
+  have := ChartedSpace.locallyCompactSpace E (I.interior T)
+  have n := TopCat.Sheaf.stalkPullbackIso_inv_naturality (A := ModuleCat.{w} k)
+    (TopCat.ofHom (ContinuousMap.subtypeVal C)) (eqToHom (orientationSheaf_def k T I)) (x : C)
+  rw [TopCat.Sheaf.stalkFunctor_map_eqToHom_hom] at n
+  rw [orientationSheafInteriorStalkIso_def, Iso.trans_hom, eqToIso.hom]
+  -- terms, not `rw`: the two sides write the point as `i x` and as `j (i° x)`, which agree only
+  -- by unfolding, so `rw` does not find the patterns
+  refine (h.stalkFunctor_map_pullbackOrientationSheafIso_hom (k := k) x =≫ _).trans
+    ((Category.assoc _ _ _).trans ((whisker_eq _ (Category.assoc _ _ _)).trans ?_))
+  refine ((reassoc_of% n) _).trans (whisker_eq _ (whisker_eq _ ?_))
+  exact ((Iso.trans_hom _ _).trans ((TopCat.Presheaf.stalkPushforwardIso_hom _ _ _) =≫ _)).symm
 
 end SymplecticGeometry.IsNormalCoordinate
 
