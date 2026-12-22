@@ -225,6 +225,28 @@ theorem threePointedSphereChart_fibre (b : threePointedSphereChart.B) :
     threePointedSphereChart.fibre b = threePointedSphere :=
   (rfl)
 
+/-- The family of `threePointedSphereChart` has no nodes. -/
+@[simp]
+theorem threePointedSphereChart_nodes : threePointedSphereChart.family.nodes = ∅ :=
+  NodalCurveFamily.trivial_nodes
+
+/-- **The lift of the normalization of a fibre of `threePointedSphereChart` is smooth** off the
+flag points: there it is `z ↦ (b, z)`. -/
+theorem contMDiffOn_normalizationLift_threePointedSphereChart (b : threePointedSphereChart.B) :
+    ContMDiffOn 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 3 0).prod 𝓘(ℝ, ℂ)) ∞
+      (threePointedSphereChart.normalizationLift b)
+      (flagPointSet (threePointedSphereChart.fibre b).data)ᶜ := by
+  have hf : ContMDiff 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 3 0).prod 𝓘(ℝ, ℂ)) ∞
+      (fun z : Σ i, threePointedSphere.X i ↦ ((b, z.2) : CurveChartModel 0 3 0 × OnePoint ℂ)) :=
+    TauCeti.contMDiff_sigma_iff.2 fun _ ↦ contMDiff_const.prodMk contMDiff_id
+  refine hf.contMDiffOn.congr fun z hz ↦ ?_
+  have h := (threePointedSphereChart.normalizationLift_spec b hz).1
+  -- The family of `threePointedSphereChart` is the trivial family by definition, whose smooth
+  -- locus is its total space; its inclusion cannot be stated to be `id` outside this proof, since
+  -- the definition of the chart is not exposed.
+  rw [show threePointedSphereChart.family.incl = id from NodalCurveFamily.trivial_incl] at h
+  exact h.trans (coe_threePointedSphereHomeomorph_mk b z)
+
 /-- **The classifying map of `threePointedSphereChart`** sends its point to the class of the
 thrice-marked Riemann sphere. -/
 @[simp]

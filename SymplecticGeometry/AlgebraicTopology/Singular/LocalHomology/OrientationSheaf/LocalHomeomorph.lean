@@ -989,35 +989,31 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk (f : C(M, N))
         (hf.restrictModelWithCornersInterior I I' rfl x)).hom := by
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
   have := ChartedSpace.locallyCompactSpace E (I'.interior N)
-  rw [orientationSheafPullbackIsoOfIsLocalHomeomorph_def, orientationSheafInteriorStalkIso_def,
-    orientationSheafInteriorStalkIso_def]
-  simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom]
-  erw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
-    ObjectProperty.FullSubcategory.comp_hom]
-  simp only [Functor.map_comp, Category.assoc]
-  -- the `eqToHom`s between the two descriptions of the orientation sheaf of `M` cancel
-  rw [← TopCat.Sheaf.stalkPullbackIso_hom_naturality_assoc,
-    TopCat.Sheaf.stalkFunctor_map_eqToHom_hom, TopCat.Sheaf.stalkFunctor_map_eqToHom_hom,
-    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, asIso_hom]
-  -- `erw`: the stalks at `x` of the pushforward from `M°` and at the image of `x` under the
-  -- inclusion are the same only up to unfolding
-  erw [Iso.trans_hom, Iso.trans_hom]
   have hφ := orientationSheafPullbackIso_stalk k (hf.restrictModelWithCornersInterior I I' rfl)
     (hf.isLocalHomeomorph_restrictModelWithCornersInterior I I' rfl) x (E := E)
   rw [← Iso.eq_inv_comp] at hφ
-  simp only [Category.assoc]
-  have key := TopCat.Presheaf.stalkPushforwardIso_hom_naturality
-    (TopCat.isInducing_ofHom_subtypeVal (I.interior M))
-    (orientationSheafPullbackIso k (hf.restrictModelWithCornersInterior I I' rfl)
-      (hf.isLocalHomeomorph_restrictModelWithCornersInterior I I' rfl) (E := E)).hom.hom x
-  erw [reassoc_of% key, hφ, TopCat.Presheaf.stalkPushforwardIso_hom,
-    TopCat.Presheaf.stalkPushforwardIso_hom]
   have hbc := TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app
     (ModuleCat.{w} k) (hf.ofHom_restrictModelWithCornersInterior_comp_subtypeVal I I' rfl)
     ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I'.interior N))).inverse.obj
       (TauCeti.orientationKSheaf (ModuleCat.of k k) (I'.interior N) E)) x
+  rw [orientationSheafPullbackIsoOfIsLocalHomeomorph_def,
+    orientationSheafInteriorStalkIso_def k N I']
+  simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom]
+  erw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    ObjectProperty.FullSubcategory.comp_hom]
+  simp only [Functor.map_comp, Category.assoc]
+  -- the stalk map of the pushforward from `M°`, read through `orientationSheafInteriorStalkIso`
+  rw [stalkFunctor_map_pushforward_map_comp_orientationSheafInteriorStalkIso_hom_assoc]
+  -- `erw`: the stalk of the pushforward at `x` and that of the presheaf pushforward at the image
+  -- of `x` are the same only up to unfolding, so `rw [Category.assoc]` finds no instance; the
+  -- first argument is given so that `erw` does not unfold `stalkPushforward` itself
+  erw [Category.assoc (TopCat.Presheaf.stalkPushforward _ _ _ _),
+    Category.assoc ((TopCat.Presheaf.stalkFunctor _ _).map _), hφ]
+  rw [← TopCat.Sheaf.stalkPullbackIso_hom_naturality_assoc,
+    TopCat.Sheaf.stalkFunctor_map_eqToHom_hom, asIso_hom]
+  -- `erw`: `hbc` is stated at the image of `x` under the inclusion `M° → M`
   erw [reassoc_of% hbc, Iso.hom_inv_id_assoc, TopCat.Presheaf.stalkSpecializes_refl,
-    Category.id_comp]
+    Category.id_comp, Iso.trans_hom, TopCat.Presheaf.stalkPushforwardIso_hom]
   -- the two sides differ only in how the image of `x` in `N°` is written: as the inclusion
   -- `TopCat.ofHom (ContinuousMap.subtypeVal _)` applied to the image in `N°`, and as its value
   rfl
