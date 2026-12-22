@@ -73,6 +73,8 @@ hypotheses, so that any chart with them can be used.
   of the maximal `C^n` atlas to another are `C^n`.
 * `SymplecticGeometry.fderiv_comp_negGradientFlow_comp_symm`: their derivative is the composite of
   the differentials of the two charts and of the time map.
+* `SymplecticGeometry.fderiv_comp_negGradientFlow_zero_comp_symm`: at time zero, the derivative
+  is the identity.
 * `SymplecticGeometry.hasFDerivAt_comp_negGradientFlow_add_comp_symm`,
   `SymplecticGeometry.fderiv_comp_negGradientFlow_add_comp_symm`: the chain rule for these
   derivatives through three charts.
@@ -137,6 +139,17 @@ theorem fderiv_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘(ℝ, E) 𝓘(
   HasFDerivAt.fderiv <|
     ((contMDiff_negGradientFlow_apply g hf le_rfl hf t x).mdifferentiableAt
       one_ne_zero).hasFDerivAt_comp_comp_symm_of_mem_maximalAtlas hq hq' hx htx
+
+/-- At time zero, the time map of the negative gradient flow read through a partial
+homeomorphism `q` has the identity as derivative at every point of the target of `q`. -/
+theorem fderiv_comp_negGradientFlow_zero_comp_symm (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {q : OpenPartialHomeomorph M E} {p : E} (hp : p ∈ q.target) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    fderiv ℝ (q ∘ negGradientFlow g hf 0 ∘ q.symm) p = ContinuousLinearMap.id ℝ E := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  refine (Filter.EventuallyEq.fderiv_eq (f := id) ?_).trans fderiv_id
+  filter_upwards [q.eventually_right_inverse hp] with z hz
+  simp [hz]
 
 /-- **The chain rule for the time maps of the negative gradient flow through three charts.** Let
 `f` be `C²`, `φ` its negative gradient flow and `q₀`, `q₁`, `q₂` charts of the maximal `C¹` atlas.
