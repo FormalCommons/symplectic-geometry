@@ -803,6 +803,25 @@ theorem toFun_zero (u : (Σ i, C i) → M) (z : Σ i, C i) :
     (0 : Perturbation C E J).toFun u z = 0 :=
   (rfl)
 
+/-- **The zero perturbation term along a map smooth on a component.** If `u` is smooth on the
+component `C i`, then for every parameter `e` the zero perturbation term at `u` and `e`, on `C i`,
+is a smooth map `TC_i → TM` over `u`, the zero section along `u`: this is the hypothesis of
+`SymplecticGeometry.StableMap.LinearizationSplitting.ofDelbarEqZero` for the zero perturbation. -/
+theorem contMDiff_zero_toFun_comp {u : (Σ i, C i) → M} {i : ι}
+    (hu : ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : C i ↦ u ⟨i, y⟩) (e : E) :
+    ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞
+      fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
+        (⟨u ⟨i, v.proj⟩, (0 : Perturbation C E J).toFun u ⟨i, v.proj⟩ e v.snd⟩ :
+          TangentBundle I M) := by
+  refine ((Bundle.contMDiff_zeroSection ℝ (TangentSpace I : M → Type _)).comp
+    (hu.comp (Bundle.contMDiff_proj (TangentSpace 𝓘(ℝ, ℂ))))).congr fun v ↦ ?_
+  rw [toFun_zero, zero_apply, zero_apply]
+  ext
+  · rw [Function.comp_apply, Bundle.zeroSection_proj]
+    rfl
+  · rw [Function.comp_apply, Bundle.zeroSection_snd]
+    rfl
+
 /-- The sum of two perturbation terms with the same parameters:
 `(η + η') u z e = η u z e + η' u z e`.
 The thickened equation of several thickening data sums their terms, after each is read on the

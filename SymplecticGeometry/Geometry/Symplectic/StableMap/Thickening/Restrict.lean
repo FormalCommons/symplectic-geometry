@@ -28,19 +28,13 @@ thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
   restriction of `x`, again an equality.
 * `ThickenedMap.chartImage_restrict`: the image in the charts of the restriction is the image of
   that of `x` under the projection forgetting the charts of the data of `B \ A`.
-* `ThickenedMap.homOfRestrictEnd`: when `A` is not empty, an endomorphism of the restriction is one
-  of `x`, with the same isomorphism of curves. Such an isomorphism fixes the points of the charts
-  of a datum of `A`, hence the points of the glued curve
-  (`ThickenedMap.chartPoint_eq_chartPoint_iff`), hence the points of the charts of every datum
-  of `B`. It is inverse to `ThickenedMap.restrictHom`, so the endomorphism monoids of `x` and of
-  its restriction are isomorphic (`ThickenedMap.endRestrictMulEquiv`), and `x` has finite
-  automorphism group exactly when its restriction has (`ThickenedMap.finite_aut_restrict_iff`).
 * `ThickenedMap.exists_isIsomorphic_smul_of_isIsomorphic_restrict`: two `B`-thickened maps with
   isomorphic restrictions to `A` differ, up to isomorphism, by the action of a family of elements
   of the groups of the data of `B` that is trivial on `A`; at a datum of `B \ A`, it is the
   element of the group of its chart given by `CurveChart.exists_smul_fibreHomeomorph_eq`.
 * `ThickenedMap.finite_aut_restrict`: for any `A`, empty or not, the restriction of a thickened
-  map with finite automorphism group has finite automorphism group.
+  map with finite automorphism group has finite automorphism group. For `A` not empty its
+  automorphism group is even trivial (`ThickenedMap.subsingleton_aut`).
 
 ## References
 
@@ -228,80 +222,20 @@ theorem isIsomorphic_restrict (hxy : IsIsomorphic x y) :
 
 /-! ### Automorphisms of a restriction -/
 
-variable (hx) in
-/-- **An endomorphism of the restriction is one of the thickened map**, when `A` is not empty:
-its isomorphism of curves fixes the points of the charts of a datum of `A`, hence the points of
-the glued curve, hence the points of the charts of every datum of `B`. -/
-def homOfRestrictEnd (hA : A.Nonempty) (f : x.restrict h hx ⟶ x.restrict h hx) : x ⟶ x :=
-  homMkOfAuxiliaryIso rfl rfl (homToElements f).hom
-    (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) fun α w ↦ by
-      obtain ⟨a, ha⟩ := hA
-      have hw : x.chartPoint ⟨a, h ha⟩ (DFunLike.coe
-          (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking x.curve.marking) (homToElements f).hom w) =
-          x.chartPoint ⟨a, h ha⟩ w :=
-        (chartPoint_restrict h x hx ⟨a, ha⟩ _).symm.trans
-          ((chartPoint_map_hom_apply f ⟨a, ha⟩ w).trans (chartPoint_restrict h x hx ⟨a, ha⟩ w))
-      exact (x.chartPoint_eq_chartPoint_iff α).mpr ((x.chartPoint_eq_chartPoint_iff _).mp hw)
-
-@[simp]
-theorem homToElements_homOfRestrictEnd_hom (hA : A.Nonempty)
-    (f : x.restrict h hx ⟶ x.restrict h hx) :
-    (homToElements (homOfRestrictEnd hx hA f)).hom = (homToElements f).hom :=
-  homToElements_homMkOfAuxiliaryIso_hom _ _ _ _ _
-
-@[simp]
-theorem restrictHom_homOfRestrictEnd (hA : A.Nonempty) (f : x.restrict h hx ⟶ x.restrict h hx) :
-    restrictHom h hx hx (homOfRestrictEnd hx hA f) = f :=
-  hom_ext (Functor.Elements.Hom.ext (by simp))
-
-@[simp]
-theorem homOfRestrictEnd_restrictHom (hA : A.Nonempty) (f : x ⟶ x) :
-    homOfRestrictEnd hx hA (restrictHom h hx hx f) = f :=
-  restrictHom_injective (restrictHom_homOfRestrictEnd hA _)
-
-variable (h hx) in
-/-- **The endomorphisms of a thickened map are those of its restriction**, when `A` is not empty:
-`restrictHom` is an isomorphism of monoids from `End x` to `End (x.restrict h hx)`, with inverse
-`homOfRestrictEnd`. -/
-def endRestrictMulEquiv (hA : A.Nonempty) : End x ≃* End (x.restrict h hx) where
-  toFun f := .of (restrictHom h hx hx f.asHom)
-  invFun f := .of (homOfRestrictEnd hx hA f.asHom)
-  left_inv f := End.ext (homOfRestrictEnd_restrictHom hA f.asHom)
-  right_inv f := End.ext (restrictHom_homOfRestrictEnd hA f.asHom)
-  map_mul' f f' := End.ext (restrictHom_comp f'.asHom f.asHom)
-
-@[simp]
-theorem asHom_endRestrictMulEquiv (hA : A.Nonempty) (f : End x) :
-    (endRestrictMulEquiv h hx hA f).asHom = restrictHom h hx hx f.asHom :=
-  (rfl)
-
-@[simp]
-theorem asHom_endRestrictMulEquiv_symm (hA : A.Nonempty) (f : End (x.restrict h hx)) :
-    ((endRestrictMulEquiv h hx hA).symm f).asHom = homOfRestrictEnd hx hA f.asHom :=
-  (rfl)
-
-variable (h hx) in
-/-- **Restriction keeps the finiteness of the automorphism group**: if `A` is not empty, a
-thickened map has finite automorphism group exactly when its restriction to `A` has. -/
-theorem finite_aut_restrict_iff (hA : A.Nonempty) :
-    Finite (Aut (x.restrict h hx)) ↔ Finite (Aut x) := by
-  rw [(Aut.isoEquiv.trans ((Groupoid.isoEquivHom _ _).trans End.homEquiv.symm)).finite_iff,
-    (Aut.isoEquiv.trans ((Groupoid.isoEquivHom x x).trans End.homEquiv.symm)).finite_iff]
-  exact (endRestrictMulEquiv h hx hA).toEquiv.finite_iff.symm
-
 variable (h hx) in
 /-- **The restriction of a thickened map with finite automorphism group has finite automorphism
-group**, also when `A` is empty. For `A` not empty this is `finite_aut_restrict_iff`. For `A`
-empty the automorphisms of the restriction are the isotropy group of the map
-(`finite_aut_iff_of_empty`), which is finite when `B` is not empty (`finite_isotropy`), and is
-that of `x` when `B` is empty too. -/
+group**, also when `A` is empty. For `A` not empty the restriction has trivial automorphism group
+(`subsingleton_aut`), whatever the automorphisms of `x`. For `A` empty the automorphisms of the
+restriction are the isotropy group of the map (`finite_aut_iff_of_empty`), which is finite when
+`B` is not empty (`finite_isotropy`), and is that of `x` when `B` is empty too. -/
 theorem finite_aut_restrict (hx' : Finite (Aut x)) : Finite (Aut (x.restrict h hx)) := by
   rcases A.eq_empty_or_nonempty with rfl | hA
   · rcases B.eq_empty_or_nonempty with rfl | hB
     · rwa [restrict_self]
     · rw [finite_aut_iff_of_empty, restrict_toSmoothNodalMap]
       exact x.finite_isotropy hB
-  · exact (finite_aut_restrict_iff h hx hA).mpr hx'
+  · have := subsingleton_aut (x.restrict h hx) hA
+    exact Finite.of_subsingleton
 
 /-! ### Isomorphic restrictions -/
 
