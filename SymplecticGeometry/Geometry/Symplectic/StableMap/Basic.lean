@@ -797,9 +797,7 @@ theorem IsTransverse.comp {u' : (Σ i, X' i) → M} (h : IsTransverse m' u' D)
         (Or.inl ((e.apply_mem_flagPointSet_iff z).2 hf))
     · exact h.notMem_flagPointSet_union_range _ hz (Or.inr ⟨_, (e.apply_point l).symm⟩)
   range_mfderiv_sup_range_mfderiv z p hp y hy := by
-    have he := (e.toIso.isLocalDiffeomorph_real z).range_mfderiv_comp (g := u') (I' := I) (by simp)
-    rw [AuxiliaryIso.coe_toIso] at he
-    rw [he]
+    rw [(e.isLocalDiffeomorph_real z).range_mfderiv_comp (g := u') (I' := I) (by simp)]
     exact h.range_mfderiv_sup_range_mfderiv (e z) p hp y hy
 
 /-- **Transversality is invariant under isomorphisms of marked nodal curves**: for an isomorphism
