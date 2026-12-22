@@ -13,7 +13,7 @@ import SymplecticGeometry.Analysis.Normed.Module.Ball.Pointwise
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TransAffine
-import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.LinearAlgebra.Symplectic.UnitaryNormalForm
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
 import TauCeti.Topology.Algebra.Module.Equiv.SMul
@@ -115,8 +115,7 @@ that ball, uniformly in `x ∈ K`. -/
 theorem exists_transAffine_darbouxCharts_of_isCompact {σ : SmoothTwoForm I M}
     {J : SmoothAlmostComplexStructure I M} (hJ : σ.Compatible J)
     (φ : PartialDiffeomorph I 𝓘(ℝ, StdSpace ι) M (StdSpace ι) ∞)
-    (hφ : ∀ x ∈ φ.source, ∀ v w : TangentSpace I x,
-      σ.eval₂ x v w = stdForm ι (mvfderiv I φ x v) (mvfderiv I φ x w))
+    (hφ : σ.IsConstPullbackOn (stdForm ι) φ φ.source)
     {K : Set M} (hK : IsCompact K) (hKφ : K ⊆ φ.source) :
     ∃ A : M → StdSpace ι ≃L[ℝ] StdSpace ι, ∃ C₀ : ℝ, ∃ ρ > 0,
       (∀ x ∈ K,
@@ -125,9 +124,8 @@ theorem exists_transAffine_darbouxCharts_of_isCompact {σ : SmoothTwoForm I M}
         ‖((A x).symm : StdSpace ι →L[ℝ] StdSpace ι)‖ ≤ C₀ ∧
         x ∈ (φ.transAffine (φ x) (A x)).source ∧ φ.transAffine (φ x) (A x) x = 0 ∧
         ball 0 ρ ⊆ (φ.transAffine (φ x) (A x)).target ∧
-        (∀ y ∈ (φ.transAffine (φ x) (A x)).source, ∀ v w : TangentSpace I y,
-          σ.eval₂ y v w = stdForm ι (mvfderiv I (φ.transAffine (φ x) (A x)) y v)
-            (mvfderiv I (φ.transAffine (φ x) (A x)) y w)) ∧
+        σ.IsConstPullbackOn (stdForm ι) (φ.transAffine (φ x) (A x))
+          (φ.transAffine (φ x) (A x)).source ∧
         ∀ w, J.chartPushforward (φ.transAffine (φ x) (A x)).toOpenPartialHomeomorph 0 w =
           stdComplexStructure ι w) ∧
       ∀ r : ℕ, ∃ C, ∀ x ∈ K, ∀ z ∈ ball (0 : StdSpace ι) ρ,
@@ -167,9 +165,7 @@ theorem exists_transAffine_darbouxCharts_of_isCompact {σ : SmoothTwoForm I M}
     rw [ContinuousLinearEquiv.toLinearEquiv_symm]
     exact h₁.symm
   refine ⟨hA, h₄, by rwa [ContinuousLinearEquiv.symm_symm], by simpa using hKφ hx, by simp,
-    hball x hx, fun y hy v w ↦
-      (SmoothTwoForm.transAffine_darbouxChart ⟨hφ⟩ (φ x) hA).eval₂_eq y (by simpa using hy) v w,
-    fun w ↦ ?_⟩
+    hball x hx, by simpa using SmoothTwoForm.transAffine_darbouxChart hφ (φ x) hA, fun w ↦ ?_⟩
   rw [J.chartPushforward_transAffine φ _ _ (hball x hx (mem_ball_self hρ))]
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
     ContinuousLinearEquiv.symm_symm, map_zero, zero_add, ← h₂,
@@ -194,8 +190,7 @@ structure CenteredDarbouxCharts (σ : SmoothTwoForm I M) (J : SmoothAlmostComple
   mem_source (x : M) : x ∈ (chart x).source
   apply_self (x : M) : chart x x = 0
   ball_subset_target (x : M) : ball 0 radius ⊆ (chart x).target
-  eval₂_eq (x : M) : ∀ y ∈ (chart x).source, ∀ v w : TangentSpace I y,
-    σ.eval₂ y v w = stdForm ι (mvfderiv I (chart x) y v) (mvfderiv I (chart x) y w)
+  isConstPullbackOn (x : M) : σ.IsConstPullbackOn (stdForm ι) (chart x) (chart x).source
   chartPushforward_zero (x : M) (w : StdSpace ι) :
     J.chartPushforward (chart x).toOpenPartialHomeomorph 0 w = stdComplexStructure ι w
   norm_iteratedFDeriv_le (r : ℕ) (x : M) : ∀ z ∈ ball (0 : StdSpace ι) radius,
@@ -221,7 +216,7 @@ theorem exists_centeredDarbouxCharts_source_subset [FiniteDimensional ℝ E] [Co
       (finrank_stdSpace.trans hE.symm) ⟨hσ, hJ.isNondegenerate⟩ (stdForm ι) (hU p)
   choose K hK hpK hKφ using fun p ↦ exists_compact_subset (φ p).open_source (hpφ p)
   choose A C₀ ρ hρ hA hC using fun p ↦
-    exists_transAffine_darbouxCharts_of_isCompact hJ (φ p) (hφ p).eval₂_eq (hK p) (hKφ p)
+    exists_transAffine_darbouxCharts_of_isCompact hJ (φ p) (hφ p) (hK p) (hKφ p)
   choose C hC using hC
   -- Finitely many of the `K p` cover `M`.
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun p ↦ interior (K p))
@@ -249,7 +244,7 @@ theorem exists_centeredDarbouxCharts_source_subset [FiniteDimensional ℝ E] [Co
     mem_source x := (hA _ x (hcK x)).2.2.2.1
     apply_self x := (hA _ x (hcK x)).2.2.2.2.1
     ball_subset_target x := (hρ₀le x).trans (hA _ x (hcK x)).2.2.2.2.2.1
-    eval₂_eq x := (hA _ x (hcK x)).2.2.2.2.2.2.1
+    isConstPullbackOn x := (hA _ x (hcK x)).2.2.2.2.2.2.1
     chartPushforward_zero x := (hA _ x (hcK x)).2.2.2.2.2.2.2
     norm_iteratedFDeriv_le r x z hz := (hC _ r x (hcK x) z (hρ₀le x hz)).trans
       (hB r (Finset.mem_image_of_mem _ (hct x))) }, c, fun x ↦ ?_⟩
@@ -347,7 +342,7 @@ theorem eval₂_rescaledChart (y : M) (hy : y ∈ (D.rescaledChart c x).source)
     (c : ℝ) ^ 2 * σ.eval₂ y v w =
       stdForm ι (mvfderiv I (D.rescaledChart c x) y v)
         (mvfderiv I (D.rescaledChart c x) y w) := by
-  rw [mvfderiv_rescaledChart, D.eval₂_eq x y (by simpa using hy) v w]
+  rw [mvfderiv_rescaledChart, (D.isConstPullbackOn x).eval₂_eq y (by simpa using hy) v w]
   simp only [smul_apply, map_smul, LinearMap.smul_apply, smul_eq_mul]
   ring
 
