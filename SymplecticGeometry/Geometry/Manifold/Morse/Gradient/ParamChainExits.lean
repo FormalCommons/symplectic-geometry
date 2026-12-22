@@ -133,7 +133,7 @@ theorem exists_continuousOn_mem_paramChains_succ_of_exits {Y X W : Type*} [Topol
     [TopologicalSpace X] [SeminormedAddCommGroup W] {I : Set ℝ} {k : ℕ} {a a' τ₀ τ₁ e δ₁ δ₁' δ₂ : ℝ}
     (ha : a' ≤ a) (hI : Icc 0 a' ⊆ I) (hτ₀ : a' ≤ τ₀) (hτ₁ : a' ≤ τ₁) (he : a' ≤ e)
     (hδ₁ : δ₁' ≤ δ₁) {S : Set Y} {A : Set X}
-    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
     (hPc : ContinuousOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))))
     (hP : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
       ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
@@ -175,8 +175,7 @@ theorem exists_continuousOn_mem_paramChains_succ_of_exits {Y X W : Type*} [Topol
             (P (τ, y, ν (τ (Fin.last k)) (m (τ, y)) s u)).2.2 t =
           Γ' (τ (Fin.last k)) (m (τ, y)) s) :
     ∃ (σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable)
-      (P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable →
-        M × (Fin (k + 2) → ℝ) × (Fin (k + 2) → M × M)),
+      (P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)),
       (∀ τ' y s v', σ (τ', (y, s), v') = (y, ν (τ' (Fin.last k).castSucc) (m (Fin.init τ', y)) s
         (w₁ (τ' (Fin.last (k + 1)), (τ' (Fin.last k).castSucc, m (Fin.init τ', y), s), v')))) ∧
       ContinuousOn σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
@@ -319,15 +318,14 @@ theorem injOn_succ_of_injOn {Y W : Type*} {k : ℕ} {a a' δ₁' : ℝ} [Seminor
     (hread' : MapsTo (D.B (k + 1)).addL
       (closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)) ×ˢ
         closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1))) (D.B (k + 1)).q.target)
-    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
     (hinj : InjOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))))
     (hP : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
       ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), (P (τ, y, v)).2.1 = τ)
     {σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable}
     (hσm : MapsTo σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
       ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))) (S ×ˢ closedBall 0 (D.r k)))
-    {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable →
-      M × (Fin (k + 2) → ℝ) × (Fin (k + 2) → M × M)}
+    {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)}
     (hP' : ∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧ (P' (τ', x)).2.1 = τ' ∧
       Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2)
     {pr : (D.B (k + 1)).stable → W}
@@ -414,7 +412,7 @@ theorem exists_eq_of_mem_paramChains_succ (hΦ : D.ReadsFlow) {X Y W : Type*}
       (closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)) ×ˢ
         closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1))) (D.B (k + 1)).q.target)
     {S : Set Y}
-    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
     {m : (Fin (k + 1) → ℝ) × Y → X} {h : X → ℝ → (D.B k).unstable → (D.B k).stable}
     (hPh : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
       ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
@@ -440,8 +438,7 @@ theorem exists_eq_of_mem_paramChains_succ (hΦ : D.ReadsFlow) {X Y W : Type*}
             (P (τ, y, ν (τ (Fin.last k)) (m (τ, y)) s u)).2.2 t =
           Γ' (τ (Fin.last k)) (m (τ, y)) s)
     {σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable}
-    {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable →
-      M × (Fin (k + 2) → ℝ) × (Fin (k + 2) → M × M)}
+    {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)}
     (hP' : ∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧ (P' (τ', x)).2.1 = τ' ∧
       Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2)
     (hP'mem : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
@@ -555,7 +552,7 @@ At the boxes `j ≤ k` this is the property of `P`. At box `k + 1` it is
 theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ (hΦ : D.ReadsFlow) {Y W : Type*}
     {k : ℕ} {a a' δ₁' : ℝ} [SeminormedAddCommGroup W] {I : Set ℝ} (ha : a' ≤ a) (ha₁ : a' ≤ 1)
     {S : Set Y}
-    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
     (hP : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
       ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), ∀ j : Fin (k + 1),
         τ j = 0 ↔ ((P (τ, y, v)).2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
@@ -563,8 +560,7 @@ theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ (hΦ : D.ReadsFlow) {
     {σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable}
     (hσm : MapsTo σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
       ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))) (S ×ˢ closedBall 0 (D.r k)))
-    {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable →
-      M × (Fin (k + 2) → ℝ) × (Fin (k + 2) → M × M)}
+    {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)}
     (hP' : ∀ τ' x, Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2)
     (hP'mem : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
       ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
@@ -627,7 +623,7 @@ box `j` of `P' (τ', x')` is broken at `c (j + 1)`. -/
 theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs (hΦ : D.ReadsFlow)
     {X Y W : Type*} {k : ℕ} {a a' δ₁' : ℝ} [SeminormedAddCommGroup W] {I : Set ℝ} (ha : a' ≤ a)
     (ha₁ : a' ≤ 1) {S : Set Y}
-    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
     (hP : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
       ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k), ∀ j : Fin (k + 1),
         τ j = 0 ↔ ((P (τ, y, v)).2.2 j).1 ∈ (negGradientFlow g hf).stableSet (D.c (j + 1)) ∧
@@ -635,8 +631,7 @@ theorem eq_zero_iff_mem_stableSet_and_mem_unstableSet_succ_of_discs (hΦ : D.Rea
     {σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable}
     (hσm : MapsTo σ ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
       ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1)))) (S ×ˢ closedBall 0 (D.r k)))
-    {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable →
-      M × (Fin (k + 2) → ℝ) × (Fin (k + 2) → M × M)}
+    {P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)}
     (hP' : ∀ τ' x, (P' (τ', x)).1 = (P (Fin.init τ', σ (τ', x))).1 ∧
       Fin.init (P' (τ', x)).2.2 = (P (Fin.init τ', σ (τ', x))).2.2)
     (hP'mem : ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ x ∈ S ×ˢ closedBall (0 : W) δ₁',
@@ -701,7 +696,7 @@ private theorem exists_continuousOn_mem_paramChains_succ_aux (hΦ : D.ReadsFlow)
       (closedBall (0 : (D.B (k + 1)).stable) (D.r (k + 1)) ×ˢ
         closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1))) (D.B (k + 1)).q.target)
     {S : Set Y} {A : Set X}
-    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
     (hPc : ContinuousOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))))
     (hP : ∀ τ ∈ univ.pi (fun _ : Fin (k + 1) ↦ Icc 0 a), ∀ y ∈ S,
       ∀ v ∈ closedBall (0 : (D.B k).unstable) (D.r k),
@@ -749,8 +744,7 @@ private theorem exists_continuousOn_mem_paramChains_succ_aux (hΦ : D.ReadsFlow)
             (P (τ, y, ν (τ (Fin.last k)) (m (τ, y)) s u)).2.2 t =
           Γ' (τ (Fin.last k)) (m (τ, y)) s) :
     ∃ (σ : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Y × (D.B k).unstable)
-      (P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable →
-        M × (Fin (k + 2) → ℝ) × (Fin (k + 2) → M × M)),
+      (P' : (Fin (k + 2) → ℝ) × (Y × W) × (D.B (k + 1)).unstable → Chains M (k + 2)),
       (∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S, ∀ s ∈ closedBall (0 : W) δ₁',
         ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
         ∃ u ∈ closedBall (0 : (D.B (k + 1)).unstable) δ₂,
@@ -930,7 +924,7 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
     {T₀ : ℝ} (hT₀ : 0 ≤ T₀)
     (hh : IsBoxExitGraphs (D.Φ k) (D.r k) (D.ρ₀ k) T₀ γ A h)
     {Y : Type*} [TopologicalSpace Y] {I : Set ℝ} {a : ℝ} {S : Set Y}
-    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → M × (Fin (k + 1) → ℝ) × (Fin (k + 1) → M × M)}
+    {P : (Fin (k + 1) → ℝ) × Y × (D.B k).unstable → Chains M (k + 1)}
     (hPc : ContinuousOn P ((univ.pi fun _ ↦ Icc 0 a) ×ˢ (S ×ˢ closedBall 0 (D.r k))))
     {m : (Fin (k + 1) → ℝ) × Y → X} (hmc : ContinuousOn m ((univ.pi fun _ ↦ Icc 0 a) ×ˢ S))
     (hm : MapsTo m ((univ.pi fun _ ↦ Icc 0 a) ×ˢ S) A)
@@ -988,7 +982,7 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
           ∃ (σ : (Fin (k + 2) → ℝ) × (Y × V.comap (LinearMap.inl ℝ _ _)) ×
               (D.B (k + 1)).unstable → Y × (D.B k).unstable)
             (P' : (Fin (k + 2) → ℝ) × (Y × V.comap (LinearMap.inl ℝ _ _)) ×
-              (D.B (k + 1)).unstable → M × (Fin (k + 2) → ℝ) × (Fin (k + 2) → M × M)),
+              (D.B (k + 1)).unstable → Chains M (k + 2)),
             (∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S,
               ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
               ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),

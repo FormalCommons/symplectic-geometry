@@ -8,11 +8,11 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
-public import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Analysis.Calculus.ProjectionGraph
 import SymplecticGeometry.LinearAlgebra.Prod
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Dynamics.Flow.Reverse
@@ -69,10 +69,9 @@ The construction has two steps.
 * `SymplecticGeometry.NegGradientBoxChart.stableEquivRange` and
   `SymplecticGeometry.NegGradientBoxChart.unstableEquivKer`: the stable and unstable subspaces
   at `c` identified with the range and the kernel of `P` in the model space; through them,
-  `B.addL` is the decomposition of `E` along `P`
-  (`NegGradientBoxChart.addL_apply_eq_prodEquivOfIsCompl`), so a point read in
-  `B.stable × B.unstable` or in `range P × ker P` is the same point of `M`
-  (`NegGradientBoxChart.read_eq_symm_add`).
+  `B.addL` adds the images in the range and the kernel of `P`
+  (`NegGradientBoxChart.addL_apply_eq_add`), so a point read in `B.stable × B.unstable` or in
+  `range P × ker P` is the same point of `M` (`NegGradientBoxChart.read_eq_symm_add`).
 * `SymplecticGeometry.NegGradientBoxChart.readStable`: the stable coordinate of a point of `M`,
   `P (B.q x)` read back in `B.stable`; it recovers the stable part of a point read by the chart
   (`NegGradientBoxChart.readStable_read`) and is continuous on the source of the chart
@@ -479,15 +478,6 @@ chart as the sum, in the model space, of their images in the range and the kerne
 theorem addL_apply_eq_add (x : B.stable × B.unstable) :
     B.addL x = (B.stableEquivRange x.1 : E) + B.unstableEquivKer x.2 := by
   simp [addL_apply]
-
-/-- The map `B.addL` from `B.stable × B.unstable` to the model space is the decomposition
-`range P × ker P ≃ E` of the projection `P`, after the identifications `stableEquivRange` and
-`unstableEquivKer`. -/
-theorem addL_apply_eq_prodEquivOfIsCompl (x : B.stable × B.unstable) :
-    B.addL x = Submodule.prodEquivOfIsCompl _ _
-      (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P)
-      (B.stableEquivRange x.1, B.unstableEquivKer x.2) := by
-  rw [Submodule.coe_prodEquivOfIsCompl', addL_apply_eq_add]
 
 /-- The point of `M` that a box chart reads as `x ∈ B.stable × B.unstable` is the image, under the
 inverse of the chart, of the sum in the model space of the images of `x.1` in the range and of
