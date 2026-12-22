@@ -3214,7 +3214,7 @@ Palais1960.
   atlas* does for stable maps, and takes the hypothesis
   `SymplecticGeometry.Floer.GenusZeroChartHypothesis 𝒞`: for every
   $r\ge1$ a chart of `𝒞` as above with unfoldings, and every chart of
-  `𝒞` satisfies `SymplecticGeometry.Floer.IsGluingChart`, the
+  `𝒞` satisfies `SymplecticGeometry.CurveChart.IsGluingChart`, the
   properties of the universal curve that the part's proof of the gluing
   proposition uses (unfoldings smooth jointly in the base point, and the
   standard model of a smoothed node). `𝒞` and the hypothesis are
