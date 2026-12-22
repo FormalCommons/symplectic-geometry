@@ -55,7 +55,9 @@ The normal factor `F` comes first, as in `SymplecticGeometry.orientationLineCros
 normal slice charts, and no sign enters beyond the one of the cross product.
 `SymplecticGeometry.IsNormalSliceChart.orientationLineCross_map_orientationSheafStalkEquiv_germ`
 says what the isomorphism does to the germ at `x` of a section over an open `U ∋ x`, without
-inverses but that of `localHomologyProductChartIso`, which
+inverses but that of `localHomologyProductChartIso`
+(`SymplecticGeometry.IsNormalSliceChart.orientationLineCross_map_orientationSheafStalkEquiv` says
+the same for any element of the stalk, read in `Hₙ(T°, T° ∖ {x})`), which
 `localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom`
 reads without inverses.
 
@@ -456,6 +458,35 @@ def orientationSheafStalkEquiv (x : C) (hx : (x : T) ∈ e.source)
     TensorProduct.congr (LinearEquiv.refl k _)
       (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).toLinearEquiv.symm
 
+/-- **The stalk isomorphism of a normal slice chart, read in local homology.** For `s` in the stalk
+at `x` of the orientation sheaf of `T`, map its image under
+`SymplecticGeometry.IsNormalSliceChart.orientationSheafStalkEquiv` to
+`(k ⊗ o_F) ⊗ Hₐ(C, C ∖ {x}; k)` by `SymplecticGeometry.orientationSheafStalkIsoOfMemInterior` on
+the second factor, and then by the cross product with the orientation line. The result is the
+class that `SymplecticGeometry.IsNormalSliceChart.localHomologyProductChartIso` carries to the
+image of `s` in `Hₙ(T°, T° ∖ {x}; k)` under
+`SymplecticGeometry.orientationSheafInteriorStalkIso`. -/
+theorem orientationLineCross_map_orientationSheafStalkEquiv (x : C) (hx : (x : T) ∈ e.source)
+    (hxT : (x : T) ∈ I.interior T) (hxC : x ∈ I'.interior C)
+    (s : (orientationSheaf k T I).presheaf.stalk (x : T)) :
+    orientationLineCross k F x (finrank ℝ E')
+        (TensorProduct.map LinearMap.id
+          (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).hom.hom
+          (he.orientationSheafStalkEquiv k x hx hxT hxC s)) =
+      (he.localHomologyProductChartIso k x hx hxT).inv
+        ((orientationSheafInteriorStalkIso k T I ⟨x, hxT⟩).hom s) := by
+  rw [orientationSheafStalkEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply]
+  have key (z : (k ⊗[ℤ] orientationModule F) ⊗[k]
+      localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({x} : Set C) (finrank ℝ E')) :
+      TensorProduct.map LinearMap.id
+          (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).hom.hom
+          (TensorProduct.congr (LinearEquiv.refl k _)
+            (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).toLinearEquiv.symm z) = z :=
+    (TensorProduct.congr (LinearEquiv.refl k _)
+      (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).toLinearEquiv).apply_symm_apply z
+  rw [key, ← coe_orientationLineCrossEquiv, LinearEquiv.apply_symm_apply]
+  rw [Iso.toLinearEquiv_apply, Iso.trans_hom, Iso.symm_hom, ConcreteCategory.comp_apply]
+
 /-- **The stalk isomorphism of a normal slice chart on germs.** Let `s` be a section of the
 orientation sheaf of `T` over an open `U ∋ x`. Map the image of its germ at `x` under
 `SymplecticGeometry.IsNormalSliceChart.orientationSheafStalkEquiv` to
@@ -485,20 +516,8 @@ theorem orientationLineCross_map_orientationSheafStalkEquiv_germ (x : C)
   have h := ConcreteCategory.congr_hom
     (germ_orientationSheafInteriorStalkIso_hom k T I ⟨x, hxT⟩ U hxU) s
   rw [ConcreteCategory.comp_apply] at h
-  refine Eq.trans ?_ (congrArg (he.localHomologyProductChartIso k x hx hxT).inv h)
-  rw [orientationSheafStalkEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply]
-  -- on the second factor, `orientationSheafStalkIsoOfMemInterior` undoes its inverse
-  have key (z : (k ⊗[ℤ] orientationModule F) ⊗[k]
-      localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({x} : Set C) (finrank ℝ E')) :
-      TensorProduct.map LinearMap.id
-          (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).hom.hom
-          (TensorProduct.congr (LinearEquiv.refl k _)
-            (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).toLinearEquiv.symm z) = z :=
-    -- `TensorProduct.congr` of two equivalences is `TensorProduct.map` of their maps
-    (TensorProduct.congr (LinearEquiv.refl k _)
-      (orientationSheafStalkIsoOfMemInterior k C I' ⟨x, hxC⟩).toLinearEquiv).apply_symm_apply z
-  rw [key, ← coe_orientationLineCrossEquiv, LinearEquiv.apply_symm_apply]
-  rw [Iso.toLinearEquiv_apply, Iso.trans_hom, Iso.symm_hom, ConcreteCategory.comp_apply]
+  exact (he.orientationLineCross_map_orientationSheafStalkEquiv k x hx hxT hxC _).trans
+    (congrArg (he.localHomologyProductChartIso k x hx hxT).inv.hom h)
 
 /-- **The stalk isomorphism does not depend on the normal slice chart.** Two normal slice charts
 `e` and `e₂` of the same slice `C` with the same normal coordinate `ν`, at a point `x` of `C` in

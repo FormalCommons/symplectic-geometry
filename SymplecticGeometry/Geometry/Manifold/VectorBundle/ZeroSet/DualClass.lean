@@ -202,7 +202,7 @@ theorem singularCohomologyMap_normalSlice_thomPairMapOfNeZero
           (TopCat.ofHom ⟨fun w : (univ : Set F') ↦ (L : F' →L[ℝ] F') w,
             (L : F' →L[ℝ] F').continuous.comp continuous_subtypeVal⟩)
           (B := {⟨0, mem_univ 0⟩}ᶜ) (B' := {0}ᶜ)
-          (fun w hw h ↦ hw (Subtype.ext (L.map_eq_zero_iff.1 (Set.mem_singleton_iff.1 h)))) ≫
+          (fun w hw ↦ (map_ne_zero_iff L L.injective).2 fun h ↦ hw (Subtype.ext h)) ≫
         ℓ.complZeroPairIso.inv ≫
           fiberThomPairMap F' E' (ofTransverseSection hm hsm hs hE x) := by
     have hL : TopPair.ofSubsetMap (X := TopCat.of (univ : Set F')) (Y := TopCat.of F')
@@ -213,7 +213,7 @@ theorem singularCohomologyMap_normalSlice_thomPairMapOfNeZero
           (TopCat.ofHom ⟨fun w : (univ : Set F') ↦ (L : F' →L[ℝ] F') w,
             (L : F' →L[ℝ] F').continuous.comp continuous_subtypeVal⟩)
           (B := {⟨0, mem_univ 0⟩}ᶜ) (B' := {0}ᶜ)
-          (fun w hw h ↦ hw (Subtype.ext (L.map_eq_zero_iff.1 (Set.mem_singleton_iff.1 h)))) := by
+          (fun w hw ↦ (map_ne_zero_iff L L.injective).2 fun h ↦ hw (Subtype.ext h)) := by
       rw [ContinuousLinearEquiv.complZeroPairIso_hom]
       exact TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ rfl
     rw [← hL, ContinuousLinearEquiv.complZeroPairIso_trans,
