@@ -555,6 +555,58 @@ theorem continuousOn_readStable :
     fun _ ↦ LinearMap.mem_range_self _ _)).comp_continuousOn
     B.q.continuousOn
 
+/-- **An orbit converging to the critical point eventually reads in every open box.** Let the
+forward orbit of `x` under the negative gradient flow `φ` converge to the critical point `c` of
+the box chart `B`, and let `ρ > 0` be a radius up to which the chart reads the stable set of `c`
+as the range of `P`. Then for every `δ > 0`, from some time on, the point `φ t x` lies in the
+source of the chart, its chart value has norm less than `min δ ρ` and lies in the range of `P`,
+and it is the point that `B` reads as some `y ∈ B.stable × B.unstable` with `‖y.1‖ < δ` and
+`‖y.2‖ < δ`. -/
+theorem eventually_negGradientFlow_mem_box_of_tendsto
+    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {ρ : ℝ} (hρ : 0 < ρ)
+    (hS : ∀ w ∈ closedBall (0 : E) ρ,
+      (B.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c ↔ w ∈ range B.P))
+    {x : M} (hx : Tendsto (fun t ↦ negGradientFlow g hf t x) atTop (𝓝 c)) {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ t in atTop, negGradientFlow g hf t x ∈ B.q.source ∧
+      ‖B.q (negGradientFlow g hf t x)‖ < min δ ρ ∧ B.q (negGradientFlow g hf t x) ∈ range B.P ∧
+      ∃ y : B.stable × B.unstable, ‖y.1‖ < δ ∧ ‖y.2‖ < δ ∧
+        negGradientFlow g hf t x = B.read y := by
+  set φ := negGradientFlow g hf
+  -- The coordinates in `B.stable × B.unstable` of a vector of the model space.
+  have hK : ∀ w : E, w - B.P w ∈ LinearMap.ker (B.P : E →ₗ[ℝ] E) := fun w ↦ by
+    simpa [sub_eq_zero] using (DFunLike.congr_fun B.isIdempotentElem_P.eq w).symm
+  let e : E → B.stable × B.unstable := fun w ↦
+    (B.stableEquivRange.symm ⟨B.P w, LinearMap.mem_range_self _ _⟩,
+      B.unstableEquivKer.symm ⟨w - B.P w, hK w⟩)
+  have he : Continuous e := by
+    refine (B.stableEquivRange.symm.continuous.comp ?_).prodMk
+      (B.unstableEquivKer.symm.continuous.comp ?_)
+    · exact B.P.continuous.subtype_mk _
+    · exact (continuous_id.sub B.P.continuous).subtype_mk _
+  have he0 : e 0 = 0 := by
+    ext <;> simp [e]
+  have haddL : ∀ w, B.addL (e w) = w := fun w ↦ by
+    simp [e, addL_apply_eq_add]
+  -- The chart value of the orbit tends to `B.q c = 0`.
+  have hsrc : ∀ᶠ t in atTop, φ t x ∈ B.q.source :=
+    hx (B.q.open_source.mem_nhds B.mem_source)
+  have hq : Tendsto (fun t ↦ B.q (φ t x)) atTop (𝓝 0) := by
+    rw [← B.apply_self]
+    exact ((B.q.continuousAt B.mem_source).tendsto).comp hx
+  have hball : ∀ᶠ t in atTop, ‖B.q (φ t x)‖ < min δ ρ :=
+    (by simpa using hq.norm : Tendsto (fun t ↦ ‖B.q (φ t x)‖) atTop (𝓝 0)).eventually_lt_const
+      (lt_min hδ hρ)
+  have hbox : ∀ᶠ t in atTop, ‖e (B.q (φ t x))‖ < δ :=
+    (by simpa [he0] using ((he.tendsto 0).comp hq).norm :
+      Tendsto (fun t ↦ ‖e (B.q (φ t x))‖) atTop (𝓝 0)).eventually_lt_const hδ
+  filter_upwards [hsrc, hball, hbox] with t hts htb hte
+  refine ⟨hts, htb, ?_, e (B.q (φ t x)), (norm_fst_le _).trans_lt hte,
+    (norm_snd_le _).trans_lt hte, ?_⟩
+  · refine (hS _ (mem_closedBall_zero_iff.2 (htb.le.trans (min_le_right _ _)))).1 ?_
+    rw [B.q.left_inv hts]
+    exact (Flow.apply_mem_stableSet_iff φ t).2 (Flow.mem_stableSet.2 hx)
+  · rw [read_def, haddL, B.q.left_inv hts]
+
 end NegGradientBoxChart
 
 /-- **Box charts exist.** A `C³` function `f` has a box chart, for the negative gradient flow of
