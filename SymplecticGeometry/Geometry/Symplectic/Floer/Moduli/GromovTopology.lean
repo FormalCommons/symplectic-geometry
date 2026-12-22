@@ -228,24 +228,11 @@ theorem one_le (x : MarkedTrajectory σ p q r) : 1 ≤ r := by
 instance : IsEmpty (MarkedTrajectory σ p q 0) :=
   ⟨fun x ↦ by simpa using x.one_le⟩
 
-/-- The point of the domain carrying the `i`-th extra mark is neither the point `0` nor the point
-`∞` of a cylinder: these are the marks `x⁻`, `x⁺` and node points. -/
-theorem marking_point_inr_ne (i : Fin r) (j : Fin (x.domain.length + 1)) :
-    x.marking.point (.inr i) ≠ ⟨x.domain.cylinders j, ((0 : ℂ) : OnePoint ℂ)⟩ ∧
-      x.marking.point (.inr i) ≠ ⟨x.domain.cylinders j, ∞⟩ := by
-  have key {z : OnePoint ℂ} (hz : z ∈ x.domain.marking.specialPoints (x.domain.cylinders j))
-      (h : x.marking.point (.inr i) = ⟨x.domain.cylinders j, z⟩) : False := by
-    rcases Marking.mem_specialPoints_iff.1 hz with hz | ⟨l, hl⟩
-    · exact x.marking.point_notMem_flagPointSet _ (h ▸ hz)
-    · rw [← x.marking_point_inl, ← h] at hl
-      exact Sum.inl_ne_inr (x.marking.point_injective hl)
-  exact ⟨key (x.domain.zero_mem_specialPoints_cylinders j),
-    key (x.domain.infty_mem_specialPoints_cylinders j)⟩
-
 /-- **The `i`-th extra mark**, as a point of the punctured domain. -/
 def markPoint (i : Fin r) : x.domain.punctured :=
   ⟨Quotient.mk _ (x.marking.point (.inr i)),
-    x.domain.mk_mem_punctured_iff.2 (x.marking_point_inr_ne i)⟩
+    x.domain.mk_point_mem_punctured x.marking fun l h ↦
+      Sum.inr_ne_inl (x.marking.point_injective (h.trans (x.marking_point_inl l).symm))⟩
 
 @[simp]
 theorem coe_markPoint (i : Fin r) :
