@@ -599,12 +599,9 @@ theorem stableEquivRange_readStable (x : M) :
 /-- The projection `P` of a box chart sends the sum `B.addL x` of a stable and an unstable vector
 to the image of the stable vector `x.1` in the range of `P`. -/
 theorem P_addL (x : B.stable × B.unstable) : B.P (B.addL x) = B.stableEquivRange x.1 := by
-  have h1 : B.P (B.stableEquivRange x.1 : E) = B.stableEquivRange x.1 :=
-    (LinearMap.IsIdempotentElem.mem_range_iff
-      (ContinuousLinearMap.IsIdempotentElem.toLinearMap B.isIdempotentElem_P)).1
-      (B.stableEquivRange x.1).property
   have h2 : B.P (B.unstableEquivKer x.2 : E) = 0 := (B.unstableEquivKer x.2).property
-  rw [addL_apply_eq_add, map_add, h1, h2, add_zero]
+  rw [addL_apply_eq_add, map_add,
+    ContinuousLinearMap.IsIdempotentElem.apply_coe_range B.isIdempotentElem_P, h2, add_zero]
 
 /-- The inverse of `B.addLEquiv` splits a vector `v` of the model space into its projection
 `P v` onto the range of `P`, read in the stable subspace, and `v - P v` in the kernel of `P`, read
@@ -714,8 +711,7 @@ point that the chart reads as its stable coordinate paired with `0`. -/
 theorem read_readStable_zero {x : M} (hx : x ∈ B.q.source) (hP : B.q x ∈ range B.P) :
     B.read (B.readStable x, 0) = x := by
   have hPx : B.P (B.q x) = B.q x :=
-    (LinearMap.IsIdempotentElem.mem_range_iff
-      (ContinuousLinearMap.IsIdempotentElem.toLinearMap B.isIdempotentElem_P)).1 hP
+    ContinuousLinearMap.IsIdempotentElem.apply_coe_range B.isIdempotentElem_P ⟨_, hP⟩
   rw [read_eq_symm_add, stableEquivRange_readStable, map_zero, ZeroMemClass.coe_zero, add_zero]
   simp only [hPx, B.q.left_inv hx]
 
