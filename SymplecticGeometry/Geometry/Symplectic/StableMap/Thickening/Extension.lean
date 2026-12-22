@@ -26,6 +26,8 @@ has a fibre coordinate `ζ z = (σ⁻¹ (normalizationLift c b z)).2` in `ℂ`.
 * `CurveChart.Unfolding.isLocalDiffeomorphAt_snd_symm_normalizationLift`: when the chart has an
   unfolding at `b`, the fibre coordinate `ζ` is a smooth local diffeomorphism off the flag points,
   so it has a smooth local inverse (`IsLocalDiffeomorphAt.localInverse`).
+* `CurveChart.Unfolding.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp`: the same holds for
+  the fibre coordinate `z ↦ ζ (φ z)` along an isomorphism `φ` of marked curves onto the fibre.
 * `CurveChart.pullback_relativeFormOfChart_apply`: the pullback along an isomorphism `φ` of a
   relative form given by a formula `S` in the fibre chart `σ`
   (`NodalCurveFamily.relativeFormOfChart`) is `S`, read through the trivialization of `TM`,
@@ -94,6 +96,28 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
   [IsManifold I ∞ M]
   {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace ℂ (X i)]
   {d : FlagPairData ι Flag X}
+
+namespace Unfolding
+
+variable {c}
+
+/-- **The fibre coordinate along an isomorphism is a local diffeomorphism.** If the chart has an
+unfolding `w` at `b`, `σ` is a partial diffeomorphism from `B × ℂ` to the smooth locus of the
+chart over the base, and `φ` is an isomorphism of marked curves onto the fibre over `b`, then at
+a point `z₀` such that `φ z₀` is not a flag point and its lift lies in the target of `σ`, the map
+`z ↦ (σ⁻¹ (normalizationLift c b (φ z))).2` is a smooth local diffeomorphism. -/
+theorem isLocalDiffeomorphAt_snd_symm_normalizationLift_comp (w : c.Unfolding b)
+    (hσ : ∀ q ∈ σ.source, c.family.proj (c.family.incl (σ q)) = q.1)
+    {m : Marking d (Fin n ⊕ Fin r)} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
+    {z₀ : Σ i, X i} (hz₀ : φ z₀ ∉ flagPointSet (c.fibre b).data)
+    (hσz₀ : c.normalizationLift b (φ z₀) ∈ σ.target) :
+    IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞
+      (fun z ↦ (σ.symm (c.normalizationLift b (φ z))).2) z₀ := by
+  have hg := w.isLocalDiffeomorphAt_snd_symm_normalizationLift hσ hz₀ hσz₀
+  rw [← AuxiliaryIso.coe_toIso] at hg ⊢
+  exact (φ.toIso.isLocalDiffeomorph_real z₀).comp (hg := hg)
+
+end Unfolding
 
 /-- **The pullback of a relative form given in a fibre chart.** Let `S` be a formula in the
 partial diffeomorphism `σ` from `B × ℂ` to the smooth locus, and `m₀` a point of `M`. At a point
