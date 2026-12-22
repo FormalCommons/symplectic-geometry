@@ -84,7 +84,8 @@ vanishes near the flag points and the marks, so it is the pullback of a perturba
 chart with unfoldings (`SymplecticGeometry.CurveChart.exists_mem_perturbationForms_pullback_eq`).
 The reading is complex antilinear
 (`TauCeti.SmoothAlmostComplexStructure.isZeroOneForm_pullback_fiberEquiv_symm_comp_iff`), hence
-its own antilinear part (`TauCeti.IsComplexAntilinear.complexAntilinearPart_eq`), which is the
+its own antilinear part
+(`TauCeti.SmoothAlmostComplexStructure.complexAntilinearPart_eq_self_of_fiberEquiv`), which is the
 form in which perturbation terms of data take the pullback
 (`SymplecticGeometry.StableMap.Datum.pullbackPerturbation_toFun_apply`).
 
@@ -428,41 +429,38 @@ theorem exists_mem_perturbationForms_pullback_eq_fiberEquiv [FiniteDimensional �
   obtain ⟨η, hη, hηs⟩ := c.exists_mem_perturbationForms_pullback_eq hc φ hu s hs hZ
   exact ⟨η, hη, fun i y v ↦ LinearMap.congr_fun (hηs ⟨i, y⟩) v⟩
 
-/-- **The antilinear part of a pullback that reads a `(0,1)`-form.** Let `σ i` be smooth
-`(0,1)`-forms on the components `X i` with values in `(u|_{X i})^*(TM, J)`, and let `η` be a
-relative form of the chart whose pullback along `φ` is the family `σ`, read in `TM` through
+/-- **The antilinear part of a pullback that reads a `(0,1)`-form.** Let `σ i` be a smooth
+`(0,1)`-form on the component `X i` with values in `(u|_{X i})^*(TM, J)`, and let `η` be a
+relative form of the chart whose pullback along `φ` at `⟨i, y⟩` is `σ i y`, read in `TM` through
 `fiberEquiv`, as `CurveChart.exists_mem_perturbationForms_pullback_eq_fiberEquiv` provides. Then
 the complex antilinear part of that pullback at `⟨i, y⟩`, for the complex structure of `X i` and
-for `J` at `u ⟨i, y⟩`, is the same reading of `σ i`: a `(0,1)`-form is its own antilinear
-part. -/
+for `J` at `u ⟨i, y⟩`, is the same reading of `σ i y`. This is
+`TauCeti.SmoothAlmostComplexStructure.complexAntilinearPart_eq_self_of_fiberEquiv`. -/
 theorem complexAntilinearPart_pullback_eq_fiberEquiv [FiniteDimensional ℝ F]
     [Fact (finrank ℝ F = 2 * finrank ℂ G)] (η : c.family.RelativeForms I M)
     (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
     (σ : ∀ i, smoothZeroOneSections G (J.pullbackComplexStructure (componentMap hu i)).Fiber)
-    (hη : ∀ i y v, c.pullback η φ u ⟨i, y⟩ v =
+    {i : ι} {y : X i} (hη : ∀ v, c.pullback η φ u ⟨i, y⟩ v =
       (J.pullbackComplexStructure (componentMap hu i)).fiberEquiv y ((σ i).val y v))
-    (i : ι) (y : X i) (v : TangentSpace 𝓘(ℝ, ℂ) y) :
+    (v : TangentSpace 𝓘(ℝ, ℂ) y) :
     complexAntilinearPart
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X i)).almostComplexStructureAt
           y).toLinearMap
         (J.almostComplexStructureAt (u ⟨i, y⟩)).toLinearMap (c.pullback η φ u ⟨i, y⟩) v =
       (J.pullbackComplexStructure (componentMap hu i)).fiberEquiv y ((σ i).val y v) := by
-  -- The reading of `σ i y` in `TM`, which is the pullback.
+  -- The pullback, as a continuous linear map into `T_{u ⟨i, y⟩} M`.
   set s : TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] TangentSpace I (componentMap hu i y) :=
     ((J.pullbackComplexStructure (componentMap hu i)).fiberEquiv y :
       (J.pullbackComplexStructure (componentMap hu i)).Fiber y →L[ℝ]
         ((componentMap hu i : X i → M) *ᵖ (TangentSpace I)) y).comp ((σ i).val y)
-  have hs : c.pullback η φ u ⟨i, y⟩ = s.toLinearMap := LinearMap.ext (hη i y)
-  have hσ : (((J.pullbackComplexStructure (componentMap hu i)).fiberEquiv y).symm :
-      ((componentMap hu i : X i → M) *ᵖ (TangentSpace I)) y →L[ℝ] _).comp s = (σ i).val y :=
-    ContinuousLinearMap.ext fun v ↦
-      ((J.pullbackComplexStructure (componentMap hu i)).fiberEquiv y).symm_apply_apply _
-  have ha := (J.isZeroOneForm_pullback_fiberEquiv_symm_comp_iff
-    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (X i)) (componentMap hu i) s).1
-      (hσ ▸ mem_smoothZeroOneSections_iff.1 (σ i).property y)
+  have hs : c.pullback η φ u ⟨i, y⟩ = s.toLinearMap := LinearMap.ext hη
+  have ha := J.complexAntilinearPart_eq_self_of_fiberEquiv
+    (SmoothAlmostComplexStructure.ofComplexManifold ℂ (X i)) (componentMap hu i)
+    (mem_smoothZeroOneSections_iff.1 (σ i).property y) (s := s) fun v ↦
+      ((s.coe_coe ▸ LinearMap.congr_fun hs v).symm.trans (hη v))
   rw [StableMap.componentMap_apply] at ha
-  rw [hs, ha.complexAntilinearPart_eq (AlmostComplexStructure.square_neg _), ← hs]
-  exact hη i y v
+  rw [hs, ha, ← hs]
+  exact hη v
 
 end CokernelForms
 
