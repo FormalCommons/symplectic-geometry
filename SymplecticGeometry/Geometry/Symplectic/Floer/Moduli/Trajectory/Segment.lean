@@ -67,7 +67,10 @@ isomorphisms of nodal curves to a set of components
   `SymplecticGeometry.Floer.TrajectoryDomain.dist_segment`: betweenness and distances in the dual
   tree of the segment are those of `D`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_segment`: its cylinder `j` is the cylinder
-  `a + j` of `D`.
+  `a + j` of `D`, and `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_segment_sub`: its
+  cylinder `i - a` is the cylinder `i` of `D`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.mk_segmentIncl_mem_punctured`: the map of
+  normalizations sends the punctured domain of the segment into that of `D`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.injective_segmentIncl`,
   `SymplecticGeometry.Floer.TrajectoryDomain.mem_range_segmentIncl_iff`: the map of
   normalizations is injective, with image the points on components of the segment.
@@ -430,6 +433,39 @@ theorem cylinders_segment (h : a < b) (j : Fin ((D.segment a b h).length + 1)) :
   rw [← hkv]
   congr 1
   rw [Fin.ext_iff, hk, hd, Fin.coe_castPred]
+
+/-- **The cylinder `i - a` of the segment** between `a` and `b` is the cylinder `i` of `D`, for
+`a ≤ i < b`. -/
+theorem cylinders_segment_sub (h : a < b) {i : Fin (D.length + 1)}
+    (hi : (a : ℕ) ≤ i ∧ (i : ℕ) < b) :
+    ((D.segment a b h).cylinders ⟨i - a, by rw [length_segment]; lia⟩).val = D.cylinders i := by
+  rw [cylinders_segment]
+  congr 1
+  ext
+  simp only
+  lia
+
+/-- A point of the normalization of the segment whose class lies in the punctured domain of the
+segment is sent by `segmentIncl` to a point whose class lies in the punctured domain of `D`. -/
+theorem mk_segmentIncl_mem_punctured (h : a < b) {z : Σ _ : (D.segment a b h).V, OnePoint ℂ}
+    (hz : Quotient.mk _ z ∈ (D.segment a b h).punctured) :
+    Quotient.mk _ (D.segmentIncl a b h z) ∈ D.punctured := by
+  obtain ⟨v, w⟩ := z
+  rw [mk_mem_punctured_iff] at hz ⊢
+  -- The components of the segment are the elements of `segmentSet`, which `segmentIncl_mk` takes.
+  rw [show D.segmentIncl a b h ⟨v, w⟩ = ⟨v.val, w⟩ from segmentIncl_mk h v w]
+  intro i
+  -- If the component of `z` is the cylinder `i` of `D`, it is the cylinder `i - a` of the segment.
+  have key : v.val = D.cylinders i → ∃ j, v = (D.segment a b h).cylinders j := fun hv ↦ by
+    have hi := cylinders_mem_segmentSet_iff.mp (hv ▸ v.property)
+    exact ⟨_, Subtype.ext ((cylinders_segment_sub h hi).trans hv.symm).symm⟩
+  refine ⟨fun he ↦ ?_, fun he ↦ ?_⟩ <;>
+  · obtain ⟨hv, hw⟩ := Sigma.mk.inj_iff.mp he
+    obtain ⟨j, rfl⟩ := key hv
+    cases heq_iff_eq.mp hw
+    first
+      | exact (hz j).1 rfl
+      | exact (hz j).2 rfl
 
 
 /-! ### The restriction of an isomorphism to a segment -/
