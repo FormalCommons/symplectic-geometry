@@ -442,7 +442,7 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
   {A : Finset (Datum I M g n)}
 
 /-- **The coordinates of the curve in fibre charts.** For a thickened map `x` and partial
-diffeomorphisms `σ γ` from `B × ℂ` to the total spaces of the chart families of the data `γ`, the
+diffeomorphisms `σ γ` from `B × ℂ` to the smooth loci of the chart families of the data `γ`, the
 map `v` on the normalization of `x` whose `γ`-component at `z` is the `ℂ`-coordinate in `σ γ` of
 the lift of `x.φ γ z` to the normalization of the fibre over `x.b γ`. -/
 def fibreCoordinates (x : ThickenedMap Jfam β A)
