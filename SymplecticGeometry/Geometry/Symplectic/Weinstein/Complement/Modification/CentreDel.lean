@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Modification.
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.ChartChange
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakQuotient
 import SymplecticGeometry.Analysis.Calculus.MeanValue
+import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Analysis.Normed.Module.RCLike.Real
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.Calculus.FDeriv.Antilipschitz
