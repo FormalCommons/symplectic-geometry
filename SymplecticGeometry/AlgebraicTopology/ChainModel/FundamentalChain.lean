@@ -12,6 +12,7 @@ import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.ChangeOfCoefficien
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopHomology
 import SymplecticGeometry.Topology.PL.Triangulation.SingularChain
+import TauCeti.LinearAlgebra.LinearEquiv.Basic
 
 /-!
 # The fundamental chains of the strata of a cell
@@ -228,6 +229,7 @@ private theorem d_toSingularChain {k n : ℕ} (h : k = n + 1)
       toSingularChain n (boundary ℤ n
         (LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain X.triangulation.K ℤ) h y)) := by
   subst h
+  rw [LinearEquiv.cast_refl_apply]
   have hd := congrArg (fun g ↦ g.hom y)
     (eqToHom (orderedSimplicialChainComplex_X ℤ (n + 1)).symm ≫=
       (toSingularChainMap (X := X)).comm (n + 1) n)
@@ -235,9 +237,8 @@ private theorem d_toSingularChain {k n : ℕ} (h : k = n + 1)
     Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp] at hd
   simp only [← Category.assoc, ModuleCat.hom_comp, LinearMap.comp_apply,
     ModuleCat.hom_ofHom] at hd
-  -- `hd` is the claim: `toSingularChain` is by definition read off `toSingularChainMap`, the
-  -- restriction of scalars has the carrier of the singular chains, and `LinearEquiv.cast rfl` is
-  -- the identity by definition, for which Mathlib states no lemma.
+  -- `hd` is the claim: `toSingularChain` is by definition read off `toSingularChainMap`, and the
+  -- restriction of scalars has the carrier of the singular chains.
   exact hd
 
 /-- Moving the singular chain of an ordered chain to an equal degree is moving the ordered
@@ -249,9 +250,8 @@ private theorem XIsoOfEq_toSingularChain {k n : ℕ} (h : k = n)
       toSingularChain n
         (LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain X.triangulation.K ℤ) h y) := by
   subst h
-  rw [HomologicalComplex.XIsoOfEq_rfl]
-  -- `LinearEquiv.cast rfl` is the identity by definition, and Mathlib states no lemma for it.
-  rfl
+  rw [HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, ModuleCat.hom_id, LinearMap.id_apply,
+    LinearEquiv.cast_refl_apply]
 
 variable (X) in
 /-- The **fundamental singular chain** of a stratum `s` of a cell `X`: the singular chain of `X`,
