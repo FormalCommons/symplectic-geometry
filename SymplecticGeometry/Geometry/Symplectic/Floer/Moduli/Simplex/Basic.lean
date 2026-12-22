@@ -459,8 +459,6 @@ theorem exists_abs_fderivWithin_extend_H_eq_iSup [CompactSpace M] [Nonempty M]
         ⨆ (x : orderPolytope (Fin n)) (t : ℝ) (y : M),
           |fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z t y) 0)
             (orderPolytope (Fin n)) x (Pi.single j 1)| := by
-  have : Nonempty (orderPolytope (Fin n)) :=
-    interior_orderPolytope_nonempty.mono interior_subset |>.to_subtype
   obtain ⟨_, ⟨⟨x, t, y⟩, rfl⟩, hmax⟩ :=
     (σ.isCompact_range_abs_fderivWithin_extend_H j).exists_isGreatest (range_nonempty _)
   refine ⟨x, t, y, le_antisymm (σ.abs_fderivWithin_extend_H_le_iSup j x t y) ?_⟩
