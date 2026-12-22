@@ -20,11 +20,14 @@ strong rank condition, the product of the `M i` over `t \ s` has dimension
   ∑ i ∈ t, dim M i`.
 * `Module.finrank_prod_pi_eq_add_finrank_pi_sdiff_add_sum`: `dim (X × Π i : t, M i) =
   dim X + dim (Π i : t \ s, M i) + ∑ i ∈ s, dim M i`.
+* `Module.finrank_pi_finset_eq_add_sdiff`: `dim (Π i : t, M i) =
+  dim (Π i : s, M i) + dim (Π i : t \ s, M i)`.
 
-Both are the count of dimensions in the proof of Tau Ceti's `private` lemma
+The first two are the count of dimensions in the proof of Tau Ceti's `private` lemma
 `TauCeti.ImplicitAtlas.ThickeningData.finrank_ker_eq`, stated on its own: the first combines
 Mathlib's `Module.finrank_pi_fintype` with `Finset.sum_sdiff`, and the second adds
-`Module.finrank_prod` for a first factor `X`.
+`Module.finrank_prod` for a first factor `X`. The third rewrites the first with
+`Module.finrank_pi_fintype` for the products over `s` and over `t`.
 -/
 
 public section
@@ -49,6 +52,15 @@ theorem finrank_prod_pi_eq_add_finrank_pi_sdiff_add_sum {X : Type*} [AddCommMono
     finrank R (X × ((i : ↥t) → M i)) =
       finrank R X + finrank R ((i : ↥(t \ s)) → M i) + ∑ i ∈ s, finrank R (M i) := by
   rw [finrank_prod, add_assoc, finrank_pi_sdiff_add_sum h, finrank_pi_fintype,
+    Finset.sum_coe_sort t fun i ↦ finrank R (M i)]
+
+/-- For finite sets `s ⊆ t`, the dimension of the product of the `M i` over `t` is the sum of the
+dimensions of the products over `s` and over `t \ s`. -/
+theorem finrank_pi_finset_eq_add_sdiff {s t : Finset ι} (h : s ⊆ t) :
+    finrank R ((i : ↥t) → M i) =
+      finrank R ((i : ↥s) → M i) + finrank R ((i : ↥(t \ s)) → M i) := by
+  rw [add_comm, finrank_pi_fintype R (ι := s), Finset.sum_coe_sort s fun i ↦ finrank R (M i),
+    finrank_pi_sdiff_add_sum h, finrank_pi_fintype R,
     Finset.sum_coe_sort t fun i ↦ finrank R (M i)]
 
 end Module

@@ -16,6 +16,7 @@ import TauCeti.LinearAlgebra.TensorProduct.Basic
 import SymplecticGeometry.LinearAlgebra.TensorProduct.SMulOfUnit
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
 import SymplecticGeometry.RepresentationTheory.Pi.External
+import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
 
 /-!
 # Splitting the orientation line of `E_J` along `I ⊆ J`
@@ -263,10 +264,11 @@ theorem orientationSplittingKoszul_assoc (hIJ : I ⊆ J) (hJK : J ⊆ K) :
   simp only [LinearEquiv.smulOfUnit_apply, map_smul]
   rw [← hL, hR, smul_smul, smul_smul]
   congr 1
-  rw [Module.finrank_pi_finset_eq_add_sdiff ℝ E (Finset.sdiff_subset_sdiff hJK subset_rfl),
+  rw [Module.finrank_pi_finset_eq_add_sdiff (R := ℝ) (M := E)
+      (Finset.sdiff_subset_sdiff hJK subset_rfl),
     (LinearEquiv.piFinsetCongr ℝ E (sdiff_sdiff_sdiff_cancel_right hIJ)).finrank_eq,
-    Module.finrank_pi_finset_eq_add_sdiff ℝ E hIJ, ← Units.val_mul, ← Units.val_mul, ← pow_add,
-    ← pow_add]
+    Module.finrank_pi_finset_eq_add_sdiff (R := ℝ) (M := E) hIJ, ← Units.val_mul, ← Units.val_mul,
+    ← pow_add, ← pow_add]
   congr 2
   ring
 

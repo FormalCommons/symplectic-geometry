@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Data.Finset.Pi
-public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.LinearAlgebra.Pi
 
 /-!
@@ -27,10 +26,6 @@ The lemmas `LinearEquiv.piFinsetSdiff_symm_apply_of_mem` and
 `J ∖ I` without a `dite`, as Tau Ceti's `Representation.externalPiExtend_apply_of_mem` and
 `Representation.externalPiExtend_apply_of_notMem` do. They are not `@[simp]`, since `simp`
 proves them from `LinearEquiv.piFinsetSdiff_symm_apply`.
-
-For modules that are free and finite over a ring with the strong rank condition,
-`Module.finrank_pi_finset_eq_add_sdiff` adds up the dimensions of the products over `I` and over
-`J ∖ I` to that over `J`.
 -/
 
 public section
@@ -113,20 +108,5 @@ theorem piFinsetSdiff_symm_apply_of_notMem (h : I ⊆ J)
   simp [hj]
 
 end LinearEquiv
-
-namespace Module
-
-variable (R : Type*) [Ring R] [StrongRankCondition R] {ι : Type*} [DecidableEq ι] (M : ι → Type*)
-  [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)] [∀ i, Module.Free R (M i)]
-  [∀ i, Module.Finite R (M i)] {I J : Finset ι}
-
-/-- For finite sets `I ⊆ J`, the dimension of the product over `J` is the sum of the dimensions
-of the products over `I` and over `J ∖ I`. -/
-theorem finrank_pi_finset_eq_add_sdiff (h : I ⊆ J) :
-    finrank R (∀ i : J, M i) =
-      finrank R (∀ i : I, M i) + finrank R (∀ i : (J \ I : Finset ι), M i) := by
-  rw [(LinearEquiv.piFinsetSdiff R M h).finrank_eq, Module.finrank_prod]
-
-end Module
 
 end
