@@ -962,8 +962,7 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTreeNec
   refine ⟨J₀, hJ₀z, ?_⟩
   -- The tree at `z` is rooted at `0 + 1 • z = z`, inside the open set `U`.
   exact hTz.isBubbleTreeNeck_of_parametric (p := p ∘ (ψ ∘ φ)) (J := fun n ↦ J (p ((ψ ∘ φ) n)))
-    (c₀ := z)
-    hηδ (IsConvergentRoot.zero_one z) hpφ hω
+    (c₀ := z) hηδ (IsConvergentRoot.zero_one z) hpφ hω
     (continuous_iff_continuousAt.2 fun x ↦ (he x).continuousAt) he_inj
     (hFz.isOpen.mem_nhds (hFz.prod_subset ⟨mem_of_mem_nhds hC, rfl⟩))
     (fun x ↦ (hFz.contDiffOn_hamiltonianVectorField_s x).continuousOn)
