@@ -6,14 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree
-import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
-import SymplecticGeometry.MeasureTheory.Integral.Bochner.Set
+import SymplecticGeometry.MeasureTheory.Integral.ConcentrationAnnulus
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
 import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip
-import TauCeti.MeasureTheory.Integral.EnergyConcentration
-import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
-import TauCeti.Topology.Algebra.Order.Field
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
@@ -34,49 +30,41 @@ collars `R ε'ₖ / 2 ≤ |w - s'ₖ| ≤ 3 R ε'ₖ / 2` for large `R`.
 
 ## Main results
 
-* `MeasureTheory.eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball`: for real
-  functions `gₖ`, eventually integrable and almost everywhere nonnegative on small balls about
-  `z`, whose integrals over the balls `B_r(z)` converge to `m` plus the integral of a function
-  `f`, integrable near `z`, over `B_r(z) \ {z}`, and for centres `sₖ → z`: for every `η > 0` and
-  small `r > 0`, the integral of `gₖ` over the annulus `r / 2 ≤ |w - sₖ| ≤ 3 r / 2` is
-  eventually less than `η`;
-* `MeasureTheory.eventually_setIntegral_annulus_lt_of_setIntegral_ball_eq`: for such functions,
-  radii `εₖ → 0` such that the integral of `gₖ` over `B_{εₖ}(sₖ)` is eventually `a`, and
-  `m ≤ a + η` with `η < δ`: for small `ρ > 0`, the integral of `gₖ` over the annulus
-  `2 εₖ ≤ |w - sₖ| ≤ 2 ρ` is eventually less than `δ`;
-* in the namespace `SymplecticGeometry.Floer.Trajectory`,
-  `eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap`: under the hypotheses of
+In the namespace `SymplecticGeometry.Floer.Trajectory`:
+
+* `eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap`: for trajectories, a limit
+  and masses as in
   `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylinderMap`, along any
   subsequence and for any level at `z ∈ Z` of the rescalings at centres `0` and scales `1`, the
   three bounds above on the outer collars, the annulus and the inner collars;
-* `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_and_cylinderMap`: the trees
-  of `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylinderMap`, along the
+* `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_and_annulus_cylinderMap`:
+  the trees of
+  `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylinderMap`, along the
   same subsequence, together with these three bounds at every level of the rescalings at centres
   `0` and scales `1` at each point of `Z`, such as the root level of the tree there.
 
 ## Proof
 
-The first two results adapt the proofs of
-`TauCeti.SmoothTwoForm.IsBubbleLevel.eventually_setIntegral_annulus_lt_of_tendsto` and
-`TauCeti.SmoothTwoForm.IsBubbleLevel.eventually_setIntegral_annulus_lt_of_isBubbleLevel`
-(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck.lean`) to the
-identity rescaling, with the concentration of the mass `m` at `z` in place of the parent level.
-The integral of `f` over small punctured balls about `z` tends to `0`
-(`TauCeti.tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero`); the outer collar lies in
-`B_{2r}(z) \ B_{r/8}(z)` once `|sₖ - z| < r / 8`, and the annulus lies in `B_{3ρ}(z)` minus
-`B_{εₖ}(sₖ)` once `|sₖ - z| < ρ` and `εₖ < ρ`.
+The outer collars and the annulus are bounded by
+`MeasureTheory.eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball` and
+`MeasureTheory.eventually_setIntegral_annulus_lt_of_setIntegral_ball_eq`
+(`SymplecticGeometry/MeasureTheory/Integral/ConcentrationAnnulus.lean`), for the energy densities
+of the `uₖ` and of `v`. The masses are a hypothesis of the theorem on the trees; the energy density
+of `v` has period one in `t` and is integrable over the strip, so it is integrable near `z`; and
+the energy densities of the `uₖ` are continuous and nonnegative, as those of solutions of the Floer
+equation for the data of `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData`.
 
-For the cylinder maps, the masses and the integrability of the limit density near `z` are the
-hypotheses of the theorem on the trees; the energy densities of the `uₖ` are continuous and
-nonnegative, as solutions of the Floer equation for the data of
-`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData`. The inner collars come
-from `TauCeti.SmoothTwoForm.IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop`, which needs the
-energy densities of the rescaled maps to converge off the bubbling points of the level. The data
-of the `uₖ` are `σ.cylinderKt φ rₖ` at parameters `rₖ` in a compact set, which need not converge
-along the given subsequence. Every subsequence has a further one along which they do, and then
+The inner collars come from
+`TauCeti.SmoothTwoForm.IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop`,
+which needs the energy densities of the rescaled maps to converge off the bubbling points of the
+level. The data of the `uₖ` are `σ.cylinderKt φ rₖ` at parameters `rₖ` in a compact set, which
+need not converge along the given subsequence. Every subsequence has a further one along which
+they do, and along it
 `TauCeti.SmoothTwoForm.IsBubbleLevel.tendstoLocallyUniformlyOn_floerEnergyDensity_of_tendsto`
-gives the convergence of the densities along it; Tau Ceti's subsequence principle
-`TauCeti.tendstoLocallyUniformlyOn_of_forall_exists_subseq` gives it along the whole subsequence.
+gives the convergence of the densities, since the centres of the level converge to `z` and its
+scales tend to `0`. Tau Ceti's subsequence principle
+`TauCeti.tendstoLocallyUniformlyOn_of_forall_exists_subseq` then gives it along the whole
+subsequence.
 
 ## References
 
@@ -92,104 +80,7 @@ public section
 open Filter Function MeasureTheory Metric Set Topology TauCeti
 open scoped Manifold
 
-open Complex (equivRealProdCLM preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset
-  setIntegral_preimage_equivRealProdCLM_symm)
-
-namespace MeasureTheory
-
-variable {g : ℕ → ℝ × ℝ → ℝ} {f : ℝ × ℝ → ℝ} {z : ℝ × ℝ} {m : ℝ}
-
-/-- **Small energy on the outer collars about converging centres.** Let `gₖ` be real functions
-on `ℝ × ℝ` that, for small `r > 0`, are eventually integrable and almost everywhere nonnegative on
-`B_r(z)`, and whose integrals over `B_r(z)` converge, for small `r > 0`, to `m` plus the integral
-over `B_r(z) \ {z}` of a function `f` that is integrable near `z`. Let `sₖ → z`. Then for every
-`η > 0` and small `r > 0`, the integral of `gₖ` over the annulus `r / 2 ≤ |w - sₖ| ≤ 3 r / 2` of
-`ℂ` is eventually less than `η`. -/
-theorem eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball
-    (hf : IntegrableAtFilter f (𝓝 z))
-    (hm : ∀ᶠ r in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z r, g k y) atTop
-      (𝓝 (m + ∫ y in ball z r \ {z}, f y)))
-    (hloc : ∀ᶠ r in 𝓝[>] 0, ∀ᶠ k in atTop,
-      IntegrableOn (g k) (ball z r) ∧ 0 ≤ᵐ[volume.restrict (ball z r)] g k)
-    {s : ℕ → ℝ × ℝ} (hs : Tendsto s atTop (𝓝 z)) :
-    ∀ η > 0, ∀ᶠ r in 𝓝[>] 0, ∀ᶠ k in atTop,
-      ∫ w in {w : ℂ | r / 2 ≤ ‖w - equivRealProdCLM.symm (s k)‖ ∧
-          ‖w - equivRealProdCLM.symm (s k)‖ ≤ 3 * r / 2}, g k (equivRealProdCLM w) < η := by
-  intro η hη
-  obtain ⟨t, ht, hft⟩ := hf
-  obtain ⟨r₀, hr₀, hsub⟩ := Metric.mem_nhds_iff.1 ht
-  -- The integral of `f` over small punctured balls about `z` is small, and the integrals of
-  -- the `gₖ` over the balls of radii `2 r` and `r / 8` about `z` converge.
-  have hL := tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero hr₀
-    (hft.mono_set (sdiff_subset.trans hsub))
-  have h2 := tendsto_const_mul_nhdsGT_zero (two_pos : (0 : ℝ) < 2)
-  have h8 := tendsto_const_mul_nhdsGT_zero (by norm_num : (0 : ℝ) < 8⁻¹)
-  filter_upwards [self_mem_nhdsWithin, h2.eventually hm, h8.eventually hm, h2.eventually hloc,
-    (hL.comp h2).eventually (Iio_mem_nhds (half_pos hη)),
-    (hL.comp h8).eventually (Ioi_mem_nhds (neg_lt_zero.2 (half_pos hη)))]
-    with r (hr : 0 < r) hm2 hm8 hloc2 (hL2 : _ < η / 2) (hL8 : -(η / 2) < _)
-  simp only [comp_apply] at hL2 hL8
-  have hlt : (m + ∫ y in ball z (2 * r) \ {z}, f y) - (m + ∫ y in ball z (8⁻¹ * r) \ {z}, f y) <
-      η := by
-    linarith
-  filter_upwards [hs (ball_mem_nhds z (by positivity : 0 < r / 8)), hloc2,
-    (hm2.sub hm8).eventually (gt_mem_nhds hlt)] with k (hsk : dist _ _ < _) ⟨hint, hnn⟩ hEk
-  -- The annulus about `sₖ` lies in `B_{2r}(z) \ B_{r/8}(z)`, since `|sₖ - z| < r / 8`.
-  have hsz : ‖s k - z‖ < r / 8 := by rwa [← dist_eq_norm]
-  rw [← setIntegral_preimage_equivRealProdCLM_symm]
-  refine (setIntegral_le_sub_of_subset_sdiff hint hnn measurableSet_ball.nullMeasurableSet
-    (ball_subset_ball (by linarith))
-    ((preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset hsz).trans
-      (sdiff_le_sdiff (ball_subset_ball (by linarith)) (ball_subset_ball' ?_)))).trans_lt hEk
-  rw [dist_comm, dist_eq_norm]
-  linarith
-
-/-- **Energy below a threshold on the annulus about a unit disc.** Let `gₖ`, `f`, `m` and
-`sₖ → z` be as in `MeasureTheory.eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball`,
-and let `εₖ → 0` be radii such that the integral of `gₖ` over `B_{εₖ}(sₖ)` is eventually `a`. If
-`m ≤ a + η` and `η < δ`, then for small `ρ > 0` the integral of `gₖ` over the annulus
-`2 εₖ ≤ |w - sₖ| ≤ 2 ρ` of `ℂ` is eventually less than `δ`.
-
-The inner radius is twice `εₖ`, since the ball `B_{εₖ}(sₖ)` of `ℝ × ℝ` for its sup norm is a
-square, which an annulus of `ℂ` of inner radius `εₖ` would meet. -/
-theorem eventually_setIntegral_annulus_lt_of_setIntegral_ball_eq
-    (hf : IntegrableAtFilter f (𝓝 z))
-    (hm : ∀ᶠ r in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z r, g k y) atTop
-      (𝓝 (m + ∫ y in ball z r \ {z}, f y)))
-    (hloc : ∀ᶠ r in 𝓝[>] 0, ∀ᶠ k in atTop,
-      IntegrableOn (g k) (ball z r) ∧ 0 ≤ᵐ[volume.restrict (ball z r)] g k)
-    {s : ℕ → ℝ × ℝ} (hs : Tendsto s atTop (𝓝 z)) {ε : ℕ → ℝ} (hε : Tendsto ε atTop (𝓝 0))
-    {a : ℝ} (ha : ∀ᶠ k in atTop, ∫ y in ball (s k) (ε k), g k y = a) {η δ : ℝ}
-    (hmη : m ≤ a + η) (hηδ : η < δ) :
-    ∀ᶠ ρ in 𝓝[>] 0, ∀ᶠ k in atTop,
-      ∫ w in {w : ℂ | 2 * ε k ≤ ‖w - equivRealProdCLM.symm (s k)‖ ∧
-          ‖w - equivRealProdCLM.symm (s k)‖ ≤ 2 * ρ}, g k (equivRealProdCLM w) < δ := by
-  obtain ⟨t, ht, hft⟩ := hf
-  obtain ⟨r₀, hr₀, hsub⟩ := Metric.mem_nhds_iff.1 ht
-  -- The integrals of the `gₖ` over the balls of radius `3 ρ` about `z` converge to `m` plus an
-  -- integral of `f` that is small for small `ρ`.
-  have hL := tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero hr₀
-    (hft.mono_set (sdiff_subset.trans hsub))
-  have h3 := tendsto_const_mul_nhdsGT_zero (three_pos : (0 : ℝ) < 3)
-  filter_upwards [self_mem_nhdsWithin, h3.eventually hm, h3.eventually hloc,
-    (hL.comp h3).eventually (Iio_mem_nhds (sub_pos.2 hηδ))]
-    with ρ (hρ : 0 < ρ) hm3 hloc3 (hL3 : _ < δ - η)
-  simp only [comp_apply] at hL3
-  have hlt : m + ∫ y in ball z (3 * ρ) \ {z}, f y < a + δ := by linarith
-  filter_upwards [hs (ball_mem_nhds z hρ), hε.eventually (gt_mem_nhds hρ), ha, hloc3,
-    hm3.eventually (gt_mem_nhds hlt)] with k (hsk : dist _ _ < _) hεk hak ⟨hint, hnn⟩ hEk
-  -- The annulus about `sₖ` lies in `B_{3ρ}(z)` minus `B_{εₖ}(sₖ)`, since `|sₖ - z| < ρ`.
-  have hsz : ‖s k - z‖ < ρ := by rwa [← dist_eq_norm]
-  rw [← setIntegral_preimage_equivRealProdCLM_symm]
-  refine (setIntegral_le_sub_of_subset_sdiff hint hnn measurableSet_ball.nullMeasurableSet
-    (B' := ball (s k) (ε k)) (ball_subset_ball' ?_)
-    ((preimage_equivRealProdCLM_symm_setOf_le_norm_sub_le_subset hsz).trans
-      (sdiff_le_sdiff (ball_subset_ball (by linarith))
-        (ball_subset_ball (by linarith))))).trans_lt (by rw [hak]; linarith)
-  rw [dist_eq_norm]
-  linarith
-
-end MeasureTheory
+open Complex (equivRealProdCLM)
 
 namespace SymplecticGeometry.Floer.Trajectory
 
@@ -200,8 +91,11 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {p : DiscCappedOrbit ω (σ.vertexH 0)} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   {e : M → F}
 
-/-- **The neck between the limit and a root level, for shifted cylinders.** Under the hypotheses
-of `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylinderMap`, write
+omit [NormedSpace ℝ F] in
+/-- **The neck between the limit and a root level, for shifted cylinders.** Let `e : M → F` be
+continuous and injective, and let the trajectories `x_k`, the map `v`, the finite set `Z` and the
+masses `m` be as in `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylinderMap`
+(neither the convergence of the starting points nor the positivity of the masses is needed). Write
 `u_k (s, t) = x_k.cylinderMap i_k (c_k + s, t)`. Let `χ` be a subsequence, `z ∈ Z`, and let a
 level of the rescalings `w ↦ u_{χ k}(0 + 1 • w)` at `z` have scales `ε'ₖ`, centres `s'ₖ` and
 unit-disc energy `a`, for the energies of the data `0`, `K_{χ k} dt` and a structure `J₀`. Then,
@@ -217,7 +111,7 @@ for annuli of `ℂ` about `s'ₖ`, read through `Complex.equivRealProdCLM`:
 These are the bounds of `TauCeti.SmoothTwoForm.IsBubbleTreeNeck` for the pair formed by the
 identity rescaling, as the outer level, and the given level. -/
 theorem eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap
-    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
+    (he : Continuous e) (he_inj : Injective e)
     {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : (k : ℕ) → Trajectory σ p (q k)}
     {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}
     {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
@@ -330,7 +224,7 @@ theorem eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap
     (fun α _ ↦ (ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero α (n := 0)).continuousOn)
     (fun α _ ↦ (σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt (k := 0)
       (hφ.of_le (by simp)) α).continuousOn)
-    he.continuous.continuousOn he_inj.injOn univ_mem
+    he.continuousOn he_inj.injOn univ_mem
     (fun k ↦ ((hu (χ (ψ (ψ' k)))).mdifferentiable (by simp)).mdifferentiableOn)
     (fun _ ↦ mapsTo_univ _ _) (mapsTo_univ _ _)
   simpa only [comp_apply, hKt, zero_add, one_smul, one_mul, mul_zero] using this
@@ -346,7 +240,7 @@ energy `a`, satisfies the bounds of
 `eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap` on the outer collars, the
 annulus when `m z ≤ a + η`, and the inner collars, about `s'ₖ`. The root level of the tree at `z`
 is such a level, and its unit condition is `m z ≤ a + η`. -/
-theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_and_cylinderMap
+theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_and_annulus_cylinderMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : (k : ℕ) → Trajectory σ p (q k)}
     {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}
@@ -406,8 +300,8 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_and_c
   obtain ⟨χ, hχ, hT⟩ := htree hη hηη₁ hηδ
   refine ⟨χ, hχ, fun z hz ↦ ⟨hT z hz, fun ε' s' Z' v' q' m' a hc ↦ ?_⟩⟩
   obtain ⟨houter, hannulus, hinner⟩ :=
-    eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap he he_inj hZ hvper hvint hm hχ
-      hz hc
+    eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap he.continuous he_inj hZ hvper
+      hvint hm hχ hz hc
   exact ⟨houter, fun hmη ↦ hannulus hmη hηδ, hinner⟩
 
 end SymplecticGeometry.Floer.Trajectory
