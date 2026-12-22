@@ -202,15 +202,14 @@ domain. -/
 @[simp]
 theorem marking_reindex_inl :
     x.marking.reindex .inl = x.domain.marking :=
-  Marking.ext fun l ↦ by rw [Marking.point_reindex, Function.Embedding.inl_apply,
-    x.marking_point_inl]
+  Marking.reindex_eq_iff.2 x.marking_point_inl
 
 /-- **Forgetting the extra marks** of the marked domain, without contracting, gives back the
 domain of the trajectory. -/
 @[simp]
 theorem reindex_inl_markedDomain :
-    x.markedDomain.reindex .inl = x.domain.toTreeCurve := by
-  rw [TreeCurve.reindex, marking_markedDomain, marking_reindex_inl]
+    x.markedDomain.reindex .inl = x.domain.toTreeCurve :=
+  TreeCurve.reindex_withMarking_of_point_eq _ x.marking_point_inl
 
 /-- A marked trajectory has at least three marks, its two ends and its extra marks: its marked
 domain is a stable tree of spheres. -/
