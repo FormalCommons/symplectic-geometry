@@ -121,6 +121,7 @@ theorem isIso_sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf
         have h := exists_isIso_relativeConeHomologyZeroSheaf_map_inf_interiorOpens
           (ModuleCat.of k k) hN hx W hxW
         rw [← hI] at h
+        -- `I.interiorOpens M` is reducibly the open `⟨I.interior M, _⟩` of the unit lemma
         exact h
   have : IsIso (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
       Opens (TopCat.of M)).sheafRestrict.map
