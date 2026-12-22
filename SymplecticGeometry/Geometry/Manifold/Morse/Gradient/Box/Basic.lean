@@ -77,6 +77,11 @@ The construction has two steps.
   equivalence `(B.stable × B.unstable) ≃L[ℝ] E` (`NegGradientBoxChart.coe_addLEquiv`), whose
   inverse sends `v` to `P v` and `v - P v`, read in the stable and unstable subspaces
   (`NegGradientBoxChart.addLEquiv_symm_apply`).
+* `SymplecticGeometry.NegGradientBoxChart.rangeProdKerEquiv`: the model space `E` split as
+  `range P × ker P`, a continuous linear equivalence built from
+  `Submodule.prodEquivOfIsTopCompl`; its inverse sends the sum `B.addL x` to the images of `x.1`
+  and `x.2` in the range and the kernel of `P`
+  (`NegGradientBoxChart.rangeProdKerEquiv_symm_addL`).
 * `SymplecticGeometry.NegGradientBoxChart.readStable`: the stable coordinate of a point of `M`,
   `P (B.q x)` read back in `B.stable`; it recovers the stable part of a point read by the chart
   (`NegGradientBoxChart.readStable_read`), vanishes at the critical point
@@ -647,6 +652,70 @@ theorem coe_addLEquiv_symm_apply_snd (v : E) :
     ((B.addLEquiv.symm v).2 : TangentSpace 𝓘(ℝ, E) c) =
       (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (v - B.P v) := by
   simp [addLEquiv_symm_apply]
+
+/-- The model space `E` of a box chart, split as the product of the range and the kernel of the
+projection `P`: the continuous linear equivalence that sends `(x, y)` to `x + y`, whose inverse
+sends `v` to `(P v, v - P v)` (`NegGradientBoxChart.rangeProdKerEquiv_symm_apply`). -/
+noncomputable def rangeProdKerEquiv :
+    (LinearMap.range (B.P : E →ₗ[ℝ] E) × LinearMap.ker (B.P : E →ₗ[ℝ] E)) ≃L[ℝ] E :=
+  Submodule.prodEquivOfIsTopCompl _ _
+    (ContinuousLinearMap.IsIdempotentElem.isTopCompl B.isIdempotentElem_P)
+
+@[simp]
+theorem rangeProdKerEquiv_apply
+    (x : LinearMap.range (B.P : E →ₗ[ℝ] E) × LinearMap.ker (B.P : E →ₗ[ℝ] E)) :
+    B.rangeProdKerEquiv x = (x.1 : E) + x.2 :=
+  Submodule.prodEquivOfIsTopCompl_apply _ _
+
+/-- As a map, the splitting `B.rangeProdKerEquiv` is the linear equivalence
+`Submodule.prodEquivOfIsCompl` of the range and the kernel of `P`. -/
+theorem coe_rangeProdKerEquiv :
+    ⇑B.rangeProdKerEquiv = Submodule.prodEquivOfIsCompl _ _
+      (ContinuousLinearMap.IsIdempotentElem.isTopCompl B.isIdempotentElem_P).isCompl :=
+  Submodule.coe_prodEquivOfIsTopCompl _
+
+/-- As a map, the inverse of the splitting `B.rangeProdKerEquiv` is the inverse of the linear
+equivalence `Submodule.prodEquivOfIsCompl` of the range and the kernel of `P`. -/
+theorem coe_rangeProdKerEquiv_symm :
+    ⇑B.rangeProdKerEquiv.symm = (Submodule.prodEquivOfIsCompl _ _
+      (ContinuousLinearMap.IsIdempotentElem.isTopCompl B.isIdempotentElem_P).isCompl).symm :=
+  Submodule.coe_symm_prodEquivOfIsTopCompl _
+
+/-- The inverse of the splitting `B.rangeProdKerEquiv` sends `v` to its projection `P v` onto the
+range of `P` and to `v - P v` in the kernel of `P`. -/
+theorem rangeProdKerEquiv_symm_apply (v : E) :
+    B.rangeProdKerEquiv.symm v =
+      (⟨B.P v, LinearMap.mem_range_self _ _⟩, ⟨v - B.P v, by
+          rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, map_sub,
+            ← mul_apply_eq_comp, B.isIdempotentElem_P.eq, sub_self]⟩) := by
+  rw [ContinuousLinearEquiv.symm_apply_eq, rangeProdKerEquiv_apply, add_sub_cancel]
+
+/-- The inverse of the splitting `B.rangeProdKerEquiv` sends a vector of the range of `P` to that
+vector paired with `0`. -/
+@[simp]
+theorem rangeProdKerEquiv_symm_apply_range (v : LinearMap.range (B.P : E →ₗ[ℝ] E)) :
+    B.rangeProdKerEquiv.symm v = (v, 0) := by
+  rw [ContinuousLinearEquiv.symm_apply_eq, rangeProdKerEquiv_apply, Submodule.coe_zero, add_zero]
+
+/-- The inverse of the splitting `B.rangeProdKerEquiv` sends a vector of the kernel of `P` to `0`
+paired with that vector. -/
+@[simp]
+theorem rangeProdKerEquiv_symm_apply_ker (v : LinearMap.ker (B.P : E →ₗ[ℝ] E)) :
+    B.rangeProdKerEquiv.symm v = (0, v) := by
+  rw [ContinuousLinearEquiv.symm_apply_eq, rangeProdKerEquiv_apply, Submodule.coe_zero, zero_add]
+
+/-- The splitting `B.rangeProdKerEquiv` reads the images in the range and the kernel of `P` of a
+stable and an unstable vector at the critical point as their sum `B.addL x`. -/
+theorem rangeProdKerEquiv_stableEquivRange_unstableEquivKer (x : B.stable × B.unstable) :
+    B.rangeProdKerEquiv (B.stableEquivRange x.1, B.unstableEquivKer x.2) = B.addL x := by
+  rw [rangeProdKerEquiv_apply, addL_apply_eq_add]
+
+/-- The inverse of the splitting `B.rangeProdKerEquiv` sends the sum `B.addL x` of a stable and an
+unstable vector at the critical point to their images in the range and the kernel of `P`. -/
+@[simp]
+theorem rangeProdKerEquiv_symm_addL (x : B.stable × B.unstable) :
+    B.rangeProdKerEquiv.symm (B.addL x) = (B.stableEquivRange x.1, B.unstableEquivKer x.2) := by
+  rw [ContinuousLinearEquiv.symm_apply_eq, rangeProdKerEquiv_stableEquivRange_unstableEquivKer]
 
 /-- **The stable coordinate inverts the reading of a box chart**: the point `B.read y` has stable
 coordinate `y.1`, for every `y` whose sum `B.addL y` lies in the target of the chart `B.q`. -/
