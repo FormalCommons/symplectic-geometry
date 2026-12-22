@@ -596,6 +596,13 @@ These conventions serve parts 67–75.
   action functional and the way the differential runs are taken from the
   plan's definition of trajectories (`D7YBY`). *Floer trajectories* compares them with Tau
   Ceti's Floer files before it uses them.
+- **Classes of loops.** A free homotopy class of loops in $M$ is a point
+  of `ZerothHomotopy C(AddCircle (1 : ℝ), M)`; Tau Ceti states its free
+  loop results for `C(Circle, M)`, and Mathlib's `AddCircle.homeomorphCircle`
+  carries them over. The classes of cylinders between loops and the
+  groups $\Gamma_c$ (`torusClasses c`) are those of *Floer trajectories*
+  (`AlgebraicTopology/Singular/CylinderClass.lean`), and *Hamiltonian
+  Floer cohomology* states its results for each class $c$ with them.
 
 ## Shared definitions
 
@@ -4365,12 +4372,19 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   structures and Hamiltonians, and the broken flow lines on a simplex),
   `Orbit.lean` (capped periodic orbits $\mathcal P_H$ with their action
   and grading, and the free action of the spherical classes $\pi$),
+  `ReferenceLoop.lean` (a reference loop with a symplectic frame for each
+  free homotopy class of loops), `LoopCappedOrbit.lean` (the periodic
+  solutions of a class $c$ capped by classes of cylinders, $\mathcal
+  P^c_H$, with the action of $\Gamma_c$),
   `Trajectory/` (stable trajectories over a simplex), `Thickening/`
   (their thickenings and thickening data), `GromovTopology.lean` (the topology through marked
   trajectories and Hausdorff distance of graphs), `Hausdorff.lean` (the
   topology is Hausdorff with a countable base, also for thickenings) and
   `Compactness.lean` (the energy bound, compactness, and the finiteness of
   orbits and strata).
+  Outside that folder it owns
+  `AlgebraicTopology/Singular/CylinderClass.lean` (classes of cylinders
+  between loops and the groups $\Gamma_c$ of torus classes).
 - **Builds on:** *Stable curves* (only the genus-zero spaces); *Flow
   category diagrams* (only `Module.lean`, the files under `Stratum/` and
   `Basic.lean`, for the strata in
@@ -4412,12 +4426,15 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
 
 - **Files:** under `Geometry/Symplectic/Floer/Cohomology/`: `Basic.lean`
   (the flow category diagram of stable trajectories over $\mathcal{JH}$,
-  its implicit atlas and coherent orientations, and $HF^\bullet(M)$ with
-  its invariance), `SmallHamiltonian.lean` (for a small multiple of a
-  Morse–Smale function: the generators, the circle action on the
+  its implicit atlas and coherent orientations, and $HF^\bullet_c(M)$ with
+  its invariance, for each free homotopy class $c$ of loops),
+  `SmallHamiltonian.lean` (for a small multiple of a
+  Morse–Smale function: the generators of each class, the circle action on the
   trajectories over the degenerate simplices, its fixed points, and the
-  equivariant atlas) and `Calculation.lean` ($HF^\bullet(M)$ as
-  $H^\bullet(M;\mathbb Z)\otimes\mathbb Q[[\pi]]$); `Geometry/Symplectic/Floer/Arnold.lean`
+  equivariant atlas) and `Calculation.lean` ($HF^\bullet_c(M)$ as
+  $H^\bullet(M_0;\mathbb Z)\otimes\mathbb Q[[\Gamma_c]]$ for the class of
+  constant loops of a component $M_0$, and zero for the other classes);
+  `Geometry/Symplectic/Floer/Arnold.lean`
   (the Arnold conjecture for nondegenerate Hamiltonians); and
   `LinearAlgebra/Dimension/HomologyRank.lean` (the rank of the homology
   of a free module with a differential).
@@ -4915,15 +4932,15 @@ written, and its Mathlib.
 | *Circle-equivariant implicit atlas* (`JD0AN`, `C5AZ4@1`) | *Circle actions on implicit atlases* (`Circle/Basic.lean`, `Circle/Chains/Basic.lean`, `Circle/VirtualComplex.lean`). |
 | *Circle actions and the virtual fundamental class* (`3AW8M`, `7D8SJ@1`) | *Circle actions on implicit atlases* (`Circle/Localization.lean`). |
 | *Circle actions and homology groups* (`320JQ`, `649FC@1`) | *Circle actions on implicit atlases* (`FlowCategory/Circle.lean`). |
-| *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`) | *Floer trajectories* (`Simplex/`, `Orbit.lean`, `Trajectory/`, `Thickening/`). |
+| *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`) | Released again at `D7YBY@5`: see *Items of #23446*. |
 | *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM@2`) | *Floer trajectories* (`GromovTopology.lean`). |
 | *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`) | *Floer trajectories* (`Hausdorff.lean`). |
 | *Compactness of the space of Floer trajectories* (`P9E7N`, `C2S2Q@1`) | *Floer trajectories* (`Compactness.lean`). Existing inputs: Tau Ceti's `Geometry/Symplectic/Floer/Compactness/` and `Floer/Breaking/`. |
 | *Thickened moduli spaces of stable maps* (`Q40JG`, `KS994@1`) | *Gromov–Witten atlas* (`Basic.lean`, `Thickening.lean`). |
 | *Implicit atlas on the space of stable maps* (`3Q19D`, `ACZV4@1`) | *Gromov–Witten atlas* (`ImplicitAtlas.lean`). |
-| *Hamiltonian Floer cohomology for closed symplectic manifolds* (`PW3VE`, `6XYWZ@1`) | *Hamiltonian Floer cohomology* (`Cohomology/Basic.lean`). |
-| *The circle action for small Hamiltonian functions* (`WYMZB`, `EZVVT@2`) | *Hamiltonian Floer cohomology* (`Cohomology/SmallHamiltonian.lean`). |
-| *Calculation of Hamiltonian Floer cohomology* (`YK817`, `ZZGDX@1`) | *Hamiltonian Floer cohomology* (`Cohomology/Calculation.lean`). |
+| *Hamiltonian Floer cohomology for closed symplectic manifolds* (`PW3VE`, `6XYWZ@1`) | Released again at `6XYWZ@2`: see *Items of #23446*. |
+| *The circle action for small Hamiltonian functions* (`WYMZB`, `EZVVT@2`) | Released again at `EZVVT@3`: see *Items of #23446*. |
+| *Calculation of Hamiltonian Floer cohomology* (`YK817`, `ZZGDX@1`) | Released again at `ZZGDX@2`: see *Items of #23446*. |
 | *The Arnold conjecture for nondegenerate Hamiltonian functions* (`DJ9XR`, `JBC45@1`) | *Hamiltonian Floer cohomology* (`Floer/Arnold.lean`). Tau Ceti records the degenerate form only as a statement, `TauCeti.SmoothTwoForm.DegenerateArnoldCriticalNumberStatement`. |
 | *Rank of the homology of a free module with a differential* (`V8GAY`, `T3M1K@1`) | *Hamiltonian Floer cohomology* (`HomologyRank.lean`, the second statement). Existing in part: the first statement is Mathlib's `le_of_fin_injective`, through the instance `commRing_strongRankCondition`. |
 
@@ -4935,6 +4952,23 @@ file says how its part proves or replaces them; where a milestone would
 take one as a hypothesis, that is an entry of kind `error` or `difference`
 in `ERRATA.md`, as `AGENTS.md` says, made in the pull request that states
 the milestone.
+
+### Items of #23446: Floer cohomology for every class of loops
+
+Four items of #17329, released again at new revisions. These state the
+theory for each free homotopy class $c$ of loops, with cappings by classes
+of cylinders from a reference loop and the group $\Gamma_c$ of torus
+classes; the earlier revisions are the class of constant loops of a
+connected $M$. They follow Pardon [Pardon2016] and, for the reference
+loops, cappings by cylinders and trivializations, Ginzburg–Gürel
+[GinzburgGurel2016]. None exists in full in Tau Ceti or Mathlib.
+
+| Item | Where |
+|---|---|
+| *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`) | *Floer trajectories* (`Simplex/`, `ReferenceLoop.lean`, `LoopCappedOrbit.lean`, `Trajectory/`, `Thickening/`, and `AlgebraicTopology/Singular/CylinderClass.lean` for the classes of cylinders and $\Gamma_c$). Existing inputs: the free homotopy classes of loops, `ZerothHomotopy C(Circle, X)` in Tau Ceti's `AlgebraicTopology/FundamentalGroup/FreeLoop.lean`, and the torus class `TauCeti.addCircleProdFundamentalClass`. |
+| *Hamiltonian Floer cohomology for closed symplectic manifolds* (`PW3VE`, `6XYWZ@2`) | *Hamiltonian Floer cohomology* (`Cohomology/Basic.lean`). |
+| *The circle action for small Hamiltonian functions* (`WYMZB`, `EZVVT@3`) | *Hamiltonian Floer cohomology* (`Cohomology/SmallHamiltonian.lean`). |
+| *Calculation of Hamiltonian Floer cohomology* (`YK817`, `ZZGDX@2`) | *Hamiltonian Floer cohomology* (`Cohomology/Calculation.lean`). |
 
 ### Items of #21354: Morse cochains of a Morse–Smale metric
 

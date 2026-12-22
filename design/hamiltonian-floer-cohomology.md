@@ -6,9 +6,9 @@ owns:
 
 | Item | Statement | Main declaration | File |
 |---|---|---|---|
-| *Hamiltonian Floer cohomology for closed symplectic manifolds* (`PW3VE`) | `6XYWZ@1` | `Floer.floerCohomology`, with `Floer.trajectoryAtlas`, `Floer.exists_coherentOrientation`, `Floer.free_floerModule`, `Floer.finrank_floerModule`, `Floer.floerCohomologyIso` | `Cohomology/Basic.lean` |
-| *The circle action for small Hamiltonian functions* (`WYMZB`) | `EZVVT@2` | `Floer.SmallHamiltonian.exists_pos` (and the four theorems it collects) | `Cohomology/SmallHamiltonian.lean` |
-| *Calculation of Hamiltonian Floer cohomology* (`YK817`) | `ZZGDX@1` | `Floer.nonempty_floerCohomologyEquiv`, `Floer.free_floerCohomology`, `Floer.finrank_floerCohomology` | `Cohomology/Calculation.lean` |
+| *Hamiltonian Floer cohomology for closed symplectic manifolds* (`PW3VE`) | `6XYWZ@2` (#17329 took `6XYWZ@1`) | `Floer.floerCohomology`, with `Floer.trajectoryAtlas`, `Floer.exists_coherentOrientation`, `Floer.free_floerModule`, `Floer.finrank_floerModule`, `Floer.floerCohomologyIso` | `Cohomology/Basic.lean` |
+| *The circle action for small Hamiltonian functions* (`WYMZB`) | `EZVVT@3` (#17329 took `EZVVT@2`) | `Floer.SmallHamiltonian.exists_pos` (and the four theorems it collects) | `Cohomology/SmallHamiltonian.lean` |
+| *Calculation of Hamiltonian Floer cohomology* (`YK817`) | `ZZGDX@2` (#17329 took `ZZGDX@1`) | `Floer.nonempty_floerCohomologyEquiv`, `Floer.free_floerCohomology`, `Floer.finrank_floerCohomology`, `Floer.subsingleton_floerCohomology` | `Cohomology/Calculation.lean` |
 | *The Arnold conjecture for nondegenerate Hamiltonian functions* (`DJ9XR`) | `JBC45@1` | `TauCeti.SmoothTwoForm.IsSymplectic.sum_bettiNumber_le_ncard_contractibleFixedPoints` | `Floer/Arnold.lean` |
 | *Rank of the homology of a free module with a differential* (`V8GAY`) | `T3M1K@1` | Mathlib's `le_of_fin_injective` (first statement); `LinearMap.finrank_homology_le` (second) | `LinearAlgebra/Dimension/HomologyRank.lean` |
 
@@ -28,6 +28,81 @@ atlases*, *Floer trajectories*) have no merged design file yet: what is
 used from them is named below by the file `DESIGN.md` gives and by what it
 provides, and the building issue that uses it takes the Lean name from that
 part's design file once it is merged.
+
+## Classes of loops (the revisions of #23446)
+
+#23446 releases `6XYWZ@2`, `EZVVT@3` and `ZZGDX@2`, which replace the
+revisions in the table above. They are stated for each free homotopy class
+`c : ZerothHomotopy C(AddCircle (1 : ℝ), M)` of loops, with the group
+$\Gamma_c$ = `torusClasses c` and the capped orbits
+`Floer.LoopCappedOrbit R H c` for reference loops `R` that *Floer
+trajectories* adds (its section *Classes of loops and of cylinders*). What
+this part states changes as follows; the sections below on the other
+files keep their content, with `Floer.orbitGenerators R c` in place of
+`Floer.orbitGenerators`, $\Gamma_c$ in place of $\pi$ and
+$\mathbb Q[[\Gamma_c]]$ in place of $\mathbb Q[[\pi]]$.
+
+- **`Cohomology/Diagram.lean`, `Atlas.lean`, `Orientation.lean`,
+  `Degenerate.lean`.** `Floer.trajectoryDiagram ω R c`, the
+  $\Gamma_c$-equivariant flow category diagram $\overline{\mathcal M}_c$
+  over $\mathcal{JH}$ on the generators `Floer.orbitGenerators R c`, with
+  its $\Gamma_c$-equivariant atlas and $\Gamma_c$-invariant coherent
+  orientations. The flow spaces are the capped spaces of *Floer
+  trajectories*, which depend only on $(\sigma,x,y,\beta)$, so the
+  equivariance is `Floer.trajectoryModuli_vadd`.
+- **`Cohomology/Basic.lean`.** `Floer.floerComplex ω R c`,
+  `Floer.floerModule ω R c z`, free over $\mathbb Q[[\Gamma_c]]$ of rank
+  the number of solutions in `TauCeti.periodicSolutions X 1` whose loop lies
+  in `c` (`Floer.free_floerModule`, `Floer.finrank_floerModule`), and
+  `Floer.floerCohomology ω R c`, the plan's $HF^\bullet_c(M)$, with its
+  invariance. Two further statements give the closing remarks of
+  `6XYWZ@2`: `Floer.floerCohomologyChangeReference`, an isomorphism between
+  the cohomologies for two choices `R`, `R'` that shifts degrees by an even
+  integer, from `LoopCappedOrbit.changeReference`; and, for a path connected
+  `M` and the class of constant loops, `torusClasses_const` with
+  `LoopCappedOrbit.toDiscCappedOrbit`, which identify the group with $\pi$
+  and the generators with the contractible solutions capped by discs. The
+  milestone line of `PW3VE` names `6XYWZ@2`.
+- **`SmallHamiltonian/`.** `SmallHamiltonian/Generators.lean`: for small
+  $\varepsilon$, `LoopCappedOrbit R H c` is empty when `c` contains no
+  constant loop, and for the class of the constant loops of a component
+  $M_0$ it is $\operatorname{Crit}(H|_{M_0})\times\Gamma_c$, with the
+  grading of $(x,h)$ the Morse index plus $2\langle c_1,h\rangle$.
+  `Circle.lean`, `Regular.lean`, `Thickening.lean`, `Atlas.lean`: the
+  circle action, its fixed points (empty between different classes of
+  $\Gamma_c$) and the $\Gamma_c$- and $S^1$-equivariant atlas, for the
+  classes of constant loops only. `Floer.SmallHamiltonian.exists_pos`
+  collects them, and its milestone line names `EZVVT@3`.
+- **`Cohomology/Calculation.lean`.** For a component $M_0$ of $M$, given
+  as a point `m` with $M_0$ its path component, and $c$ the class of the
+  constant loop at `m`: `Floer.nonempty_floerCohomologyEquiv`, an
+  isomorphism of graded $\mathbb Q[[\Gamma_c]]$-modules of degree zero
+  from $HF^\bullet_c(M)$ to $H^\bullet(M_0;\mathbb Z)\otimes\mathbb
+  Q[[\Gamma_c]]$, with $H^\bullet(M_0)$ the singular cohomology of the
+  subtype `pathComponent m`; `Floer.free_floerCohomology` and
+  `Floer.finrank_floerCohomology`, of rank $\sum_i\dim H^i(M_0;\mathbb Q)$.
+  The proof is that of the section below, run on the fixed sub-diagram of
+  the class $c$, whose generators lie over $M_0$; the Morse complex is that
+  of $H_0$ restricted to the open and closed $M_0$. New:
+  `Floer.subsingleton_floerCohomology`: $HF^\bullet_c(M)=0$ when `c`
+  contains no constant loop, since by `SmallHamiltonian/Generators.lean`
+  the module of a small Hamiltonian has no generators, and by invariance.
+  The corollary for a connected `M`, $HF^\bullet(M)\cong
+  H^\bullet(M;\mathbb Z)\otimes\mathbb Q[[\pi]]$, follows with
+  `torusClasses_const`. The milestone line of `YK817` names `ZZGDX@2` and
+  is on `Floer.nonempty_floerCohomologyEquiv`,
+  `Floer.finrank_floerCohomology` and `Floer.subsingleton_floerCohomology`.
+- **`Floer/Arnold.lean`.** `JBC45@1` is unchanged. Its proof applies the
+  calculation to the class of constant loops of each component and sums
+  over the finitely many components; the contractible solutions of $H$ are
+  the generators of these classes.
+
+Pardon's §10 [Pardon2016], read in the TeX source of arXiv:1309.2370,
+treats only the null-homotopic loops of a connected $M$, the case above
+that the revisions contain. The vanishing for the other classes is the
+continuation argument that Ginzburg–Gürel [GinzburgGurel2016], §3.2, read
+in the TeX source of arXiv:1503.07145v2, give: a small autonomous
+Hamiltonian has only contractible one-periodic orbits.
 
 ## Setting and notation
 
@@ -1230,9 +1305,9 @@ simplices of a vertex.
   of a chosen vertex, with `Floer.floerCohomologyIso ω z`: its
   isomorphism with the cohomology at any vertex `z`.
 - `Floer.hamiltonianFloerCohomology_spec` (or a name that its statements
-  read better under): the three statements of `6XYWZ@1` collected.
+  read better under): the three statements of `6XYWZ@2` collected.
   Milestone: *Hamiltonian Floer cohomology for closed symplectic
-  manifolds* (`PW3VE`, `6XYWZ@1`).
+  manifolds* (`PW3VE`, `6XYWZ@2`).
 
 ### `Geometry/Symplectic/Floer/Cohomology/SmallHamiltonian/`
 
@@ -1296,9 +1371,9 @@ $H=\varepsilon H_0$:
 ### `Geometry/Symplectic/Floer/Cohomology/SmallHamiltonian.lean`
 
 `Floer.SmallHamiltonian.exists_pos`: there is $\varepsilon_0>0$ such that
-for $0<\varepsilon\le\varepsilon_0$ the four statements of `EZVVT@2` hold,
+for $0<\varepsilon\le\varepsilon_0$ the four statements of `EZVVT@3` hold,
 as one conjunction of the theorems of the folder. Milestone: *The circle
-action for small Hamiltonian functions* (`WYMZB`, `EZVVT@2`).
+action for small Hamiltonian functions* (`WYMZB`, `EZVVT@3`).
 
 ### `Geometry/Symplectic/Floer/Cohomology/Calculation.lean`
 
@@ -1329,8 +1404,9 @@ action for small Hamiltonian functions* (`WYMZB`, `EZVVT@2`).
   over the field $\mathbb Q$.
 
 The milestone line, *Calculation of Hamiltonian Floer cohomology*
-(`YK817`, `ZZGDX@1`), is on `Floer.nonempty_floerCohomologyEquiv`, and on
-`Floer.finrank_floerCohomology` for the second sentence. As Pardon remarks
+(`YK817`, `ZZGDX@2`), is on `Floer.nonempty_floerCohomologyEquiv`, on
+`Floer.finrank_floerCohomology` for the second sentence, and on
+`Floer.subsingleton_floerCohomology` for the vanishing. As Pardon remarks
 after Theorem 10.7.1, the isomorphism is not shown to be canonical; the
 statement is an existence (`Nonempty`).
 
@@ -1434,3 +1510,6 @@ the ones most likely to need a further split.
   Chapter 4.
 * [K. Wehrheim, *Smooth structures on Morse trajectory spaces, featuring
   finite ends and associative gluing*][Wehrheim2012].
+* [V. L. Ginzburg, B. Z. Gürel, *Non-contractible periodic orbits in
+  Hamiltonian dynamics on closed symplectic manifolds*][GinzburgGurel2016],
+  §3.2.
