@@ -80,10 +80,10 @@ nodes, `TreeCurve.withMarking C m`, keeps them, and its projections are computed
 of `m` and the flag points of `C`.
 
 The special points of a tree of spheres are indexed by `C.Flag × Bool ⊕ L`, the branches of its
-nodes and its labels, through `TauCeti.NodalGluing.Marking.specialPoint C.marking`. Since every
-component is the same sphere, the special points of a component are the positions of the indices
-on it (`TreeCurve.specialPoints_eq_image`), and two indices on one component at the same position
-are equal (`TreeCurve.eq_of_specialPoint_snd_eq`).
+nodes and its labels, through `TauCeti.NodalGluing.Marking.specialPoint C.marking`. Each
+component carries as special points the positions of the indices that lie on it
+(`TreeCurve.specialPoints_eq_image`), and two indices on one component at the same position are
+equal (`TreeCurve.eq_of_specialPoint_snd_eq`).
 
 The cross ratio `TreeCurve.crossRatios C q` of a quadruple `q` of distinct labels is the extended
 cross ratio `OnePoint.crossRatioExtend` of the four projections onto a component on which at least
