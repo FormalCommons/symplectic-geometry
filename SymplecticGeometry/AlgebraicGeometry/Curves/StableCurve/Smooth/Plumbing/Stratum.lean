@@ -262,9 +262,8 @@ def stratumChart (v : C.V) : PSL(2, ℂ) :=
 /-- The coordinate of a component sends none of its special points to `∞`. -/
 theorem stratumChart_smul_ne_infty (p : C.Flag × Bool ⊕ L) :
     C.stratumChart (C.marking.specialPoint p).1 • (C.marking.specialPoint p).2 ≠ ∞ :=
-  (exists_psl_smul_ne_infty _).choose_spec _ <| by
-    rw [Finite.mem_toFinset, Marking.specialPoints_eq_image]
-    exact ⟨p, rfl, rfl⟩
+  (exists_psl_smul_ne_infty _).choose_spec _ <|
+    (Finite.mem_toFinset _).2 (C.marking.specialPoint_snd_mem_specialPoints p)
 
 /-- The position of the special point `p` in the coordinate `stratumChart` of its component. -/
 def stratumCoord (p : C.Flag × Bool ⊕ L) : ℂ :=
