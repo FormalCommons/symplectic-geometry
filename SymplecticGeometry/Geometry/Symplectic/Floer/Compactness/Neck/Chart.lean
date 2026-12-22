@@ -38,6 +38,10 @@ every parameter within `r` of a given one `p₀`:
 * `IsNondegenerate.exists_pos_forall_exists_pos_forall_norm_sub_lt_annulus_inChartAt_parametric`,
   in the same namespace: the small image of the whole neck.
 
+The structures need to tame `ω` only at the given point `(p₀, z₀, y₀)`: taming is open
+(`IsNondegenerate.isOpen_inter_setOf_tames_inChartAt`), so the proofs shrink the open set of
+triples to one on which it holds.
+
 The proofs adapt those of Tau Ceti's
 `IsNondegenerate.exists_pos_exists_pos_exists_forall_setIntegral_annulus_le_inChartAt`, of
 `IsNondegenerate.exists_pos_forall_exists_pos_forall_norm_sub_lt_annulus_inChartAt`, and of
