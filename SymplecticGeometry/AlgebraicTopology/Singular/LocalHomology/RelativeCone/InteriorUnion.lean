@@ -241,7 +241,7 @@ lemma interiorUnionOrientationSheaf_empty
     (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) :
     interiorUnionOrientationSheaf n (∅ : Set M) I k = interiorOrientationSheaf k M I := by
   rw [interiorUnionOrientationSheaf_def, interiorOrientationSheaf_def,
-    ModelWithCorners.interiorUnionInteriorOpens_empty, hI]
+    ModelWithCorners.interiorUnionInteriorOpens_empty, ← hI, ModelWithCorners.interiorOpens_def]
 
 variable (n) (I) (N) in
 /-- The counit `j_! j^* 𝔬 ⟶ 𝔬` of the adjunction between extension by zero and restriction along
