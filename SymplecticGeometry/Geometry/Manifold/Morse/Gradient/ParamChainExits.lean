@@ -1002,8 +1002,8 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
             (∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'),
               ∀ x ∈ S ×ˢ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
               ∀ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
-                P' (τ', x, v') ∈ ({ D with ρ₀ := Function.update D.ρ₀ (k + 1) ρ₂ } :
-                    BoxChainData g hf).paramChains Γ I (k + 2) ∧ (P' (τ', x, v')).2.1 = τ') ∧
+                P' (τ', x, v') ∈ (D.updateρ₀ (k + 1) ρ₂).paramChains Γ I (k + 2) ∧
+                  (P' (τ', x, v')).2.1 = τ') ∧
             ContinuousOn (fun q : (Fin (k + 2) → ℝ) × Y × V.comap (LinearMap.inl ℝ _ _) ↦
                 (q.1 (Fin.last k).castSucc, m (Fin.init q.1, q.2.1), q.2.2))
               ((univ.pi fun _ ↦ Icc 0 a') ×ˢ (S ×ˢ closedBall 0 δ₁')) ∧
@@ -1021,8 +1021,7 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
               InjOn P' ((univ.pi fun _ ↦ Icc 0 a') ×ˢ
                 ((S ×ˢ closedBall 0 δ₁') ×ˢ closedBall 0 (D.r (k + 1))))) ∧
             ∀ τ' ∈ univ.pi (fun _ : Fin (k + 2) ↦ Icc 0 a'), ∀ y ∈ S, ∀ v ∈ closedBall z ε',
-              ∀ x ∈ ({ D with ρ₀ := Function.update D.ρ₀ (k + 1) ρ₂ } :
-                BoxChainData g hf).paramChains Γ I (k + 2), x.2.1 = τ' →
+              ∀ x ∈ (D.updateρ₀ (k + 1) ρ₂).paramChains Γ I (k + 2), x.2.1 = τ' →
               P (Fin.init τ', y, v) = (x.1, Fin.init τ', Fin.init x.2.2) →
               ∃ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ₁',
                 ∃ v' ∈ closedBall (0 : (D.B (k + 1)).unstable) (D.r (k + 1)),
@@ -1045,15 +1044,13 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
   refine ⟨min τ₁ τ₃, ⟨lt_min hτ₁.1 hτ₃.1, min_le_left _ _⟩, ε', hε',
     fun {S₁} hLS hΦs {κ ε L} hΦ₁ hκ {μ} hμ hμS hS ↦ ?_⟩
   -- Box `k + 1` gets the entrance radius `ρ₂`, which the chains through `k + 1` boxes do not see.
-  have hD : ({ D with ρ₀ := Function.update D.ρ₀ (k + 1) ρ₂ } : BoxChainData g hf).ρ₀ (k + 1) =
-      ρ₂ := Function.update_self _ _ _
+  have hD : (D.updateρ₀ (k + 1) ρ₂).ρ₀ (k + 1) = ρ₂ := D.ρ₀_updateρ₀_self _ _
   obtain ⟨hγL, hγr, hγc⟩ := hball _ (le_min_iff.1 hρ₂.2).1
   rw [← hD] at hγL hγr hγc
   -- The pieces of box `k + 1` along these discs, with free exit.
   obtain ⟨T₁, hT₁, F₁, h₁, w₁, hF₁c, hw₁c, hF₁, -, -, -, hh₁⟩ :=
-    ({ D with ρ₀ := Function.update D.ρ₀ (k + 1) ρ₂ } :
-      BoxChainData g hf).exists_continuousOn_mem_boxPieces_univ (j := k + 1) hread' hΦ' hΦc' hΦs
-      hΦ₁ hκ hμ hμS hS (hρ₂.1.trans_eq hD.symm) (hD.le.trans (le_min_iff.1 hρ₂.2).2)
+    (D.updateρ₀ (k + 1) ρ₂).exists_continuousOn_mem_boxPieces_univ (j := k + 1) hread' hΦ' hΦc'
+      hΦs hΦ₁ hκ hμ hμS hS (hρ₂.1.trans_eq hD.symm) (hD.le.trans (le_min_iff.1 hρ₂.2).2)
       (A := Icc 0 τ₁ ×ˢ A ×ˢ closedBall 0 δ₁') (γ' := fun q ↦ Γ' q.1 q.2.1 q.2.2)
       (fun q hq ↦ (hγL q hq).weaken hLS) (fun q hq ↦ (hγr q hq).mono_right
         (sdiff_subset.trans ball_subset_closedBall))
@@ -1065,9 +1062,8 @@ theorem exists_continuousOn_mem_paramChains_succ (hMS : IsMorseSmaleGradient g f
     closedBall_subset_closedBall ((le_min_iff.1 hρ₂.2).1.trans hδ₂'.2)
   -- The step with the data at the new box given; the slice of a disc point is its projection
   -- onto the slice space along `C`.
-  exact ({ D with ρ₀ := Function.update D.ρ₀ (k + 1) ρ₂ } :
-    BoxChainData g hf).exists_continuousOn_mem_paramChains_succ_aux
-    ((readsFlow_def _).2 ((readsFlow_def D).1 hΦ)) ha hI (hτ₃'.trans (min_le_left _ _)) hτ₁.2 hT₁
+  exact (D.updateρ₀ (k + 1) ρ₂).exists_continuousOn_mem_paramChains_succ_aux
+    ((readsFlow_update_ρ₀ D _ _).2 hΦ) ha hI (hτ₃'.trans (min_le_left _ _)) hτ₁.2 hT₁
     he hδ₁'.2 (le_min_iff.1 hρ₂.2).2 hread' hPc (by rwa [paramChains_update_ρ₀ D ρ₂ le_rfl]) hmc
     hm hPh (hνc.mono (prod_mono subset_rfl (prod_mono subset_rfl hρδ)))
     (fun τ hτ p hp s hs u hu ↦ hν τ hτ p hp s hs u (hρδ hu)) hF₁c hw₁c hF₁
