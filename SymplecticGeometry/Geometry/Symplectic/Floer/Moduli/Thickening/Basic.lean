@@ -130,6 +130,12 @@ theorem faceMap_def {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) (z : x.domain.pu
     x.faceMap e z = (x.u z, (x.map z).2.1, simplexFaceRetract e ((x.map z).2.2 : Fin n → ℝ)) :=
   (rfl)
 
+/-- The map of a pre-trajectory read through a face takes the same value at two points where the
+map `w` does: it is `w` with its simplex coordinate read in the face. -/
+theorem faceMap_eq_of_map_eq {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) {z z' : x.domain.punctured}
+    (h : x.map z = x.map z') : x.faceMap e z = x.faceMap e z' := by
+  rw [faceMap_def, faceMap_def, ← fst_map, ← fst_map, h]
+
 @[simp]
 theorem fst_faceMap {k : ℕ} (e : Fin (k + 1) → Fin (n + 1)) (z : x.domain.punctured) :
     (x.faceMap e z).1 = x.u z :=
