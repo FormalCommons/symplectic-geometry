@@ -705,22 +705,18 @@ theorem mdifferentiableAt_prodMk_inCharts (x : ThickenedMap Jfam β A)
   (x.mdifferentiableAt_fibreCoordinates hz hzσ).prodMk_space (x.mdifferentiableAt_uInChart hu)
 
 /-- **The coordinates of the curve in fibre charts are smooth** where the charts have unfoldings:
-with `σ` and `z` as in `ThickenedMap.mdifferentiableAt_fibreCoordinates`, the `σ γ` over the base,
-and an unfolding of the chart of every datum `γ` at `x.b γ`, the map `x.fibreCoordinates σ` is
-smooth at `z`. -/
+with `σ` and `z` as in `ThickenedMap.mdifferentiableAt_fibreCoordinates`, and an unfolding of the
+chart of every datum `γ` at `x.b γ`, the map `x.fibreCoordinates σ` is smooth at `z`. -/
 theorem contMDiffAt_fibreCoordinates (x : ThickenedMap Jfam β A)
     (w : ∀ γ : A, γ.val.chart.Unfolding (x.b γ))
     {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
-    (hσ : ∀ γ : A, ∀ q ∈ (σ γ).source,
-      γ.val.chart.family.proj (γ.val.chart.family.incl (σ γ q)) = q.1)
     {z : Σ i, x.curve.X i}
     (hz : ∀ γ, x.φ γ z ∉ flagPointSet (γ.val.chart.fibre (x.b γ)).data)
     (hzσ : ∀ γ, γ.val.chart.normalizationLift (x.b γ) (x.φ γ z) ∈ (σ γ).target) :
     ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, A → ℂ) ∞ (x.fibreCoordinates σ) z :=
   contMDiffAt_pi_module_iff.2 fun γ ↦
-    ((w γ).isLocalDiffeomorphAt_snd_symm_normalizationLift_comp (hσ γ) (x.φ γ) (hz γ)
-      (hzσ γ)).contMDiffAt
+    (w γ).contMDiffAt_snd_symm_normalizationLift_comp (hz γ) (hzσ γ)
 
 /-- **A thickened map read in a chart of `M` is smooth.** If `x.u z` lies in the source of the
 extended chart at `y₀`, then `x.uInChart y₀` is smooth at `z`. -/
@@ -1021,7 +1017,7 @@ theorem thickened.contDiffAt_graphCoordInCharts (x : ThickenedMap Jfam β A)
     (hzσ α)
   have hH : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, (A → ℂ) × F) ∞
       (fun z' ↦ (x.fibreCoordinates σ z', x.uInChart y₀ z')) z :=
-    (x.contMDiffAt_fibreCoordinates w hσ hz hzσ).prodMk_space (x.contMDiffAt_uInChart hu)
+    (x.contMDiffAt_fibreCoordinates w hz hzσ).prodMk_space (x.contMDiffAt_uInChart hu)
   rw [← hψ.localInverse_left_inv hψ.localInverse_mem_target] at hH
   rw [← contMDiffAt_iff_contDiffAt,
     (thickened.graphCoordInCharts_eventuallyEq_comp_localInverse x hx α (hσ α) hR y₀ hz hzσ
