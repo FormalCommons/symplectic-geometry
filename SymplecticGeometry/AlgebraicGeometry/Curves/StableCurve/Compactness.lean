@@ -272,8 +272,7 @@ theorem apply_eq_coe_mul {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ moduli
       ∀ᶠ n in atTop, u n = (φ (u n) : OnePoint ℂ) := by
     filter_upwards [hu.eventually_ne (coe_ne_infty z)] with n hn
     obtain ⟨y, hy⟩ := ne_infty_iff_exists.1 hn
-    rw [← hy]
-    rfl
+    simp [φ, ← hy]
   have hx' := hx ▸ hlim q₁
   have hy' := hy ▸ hlim q₂
   refine tendsto_nhds_unique (hlim q) <| ((continuous_coe.tendsto _).comp
