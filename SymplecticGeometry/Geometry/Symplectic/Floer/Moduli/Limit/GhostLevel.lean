@@ -38,16 +38,18 @@ In the namespace `TauCeti.SmoothTwoForm`:
 * `IsBubbleLevel.two_le_card_of_forall_eq`: a ghost level of positive mass whose bubbling points
   carry masses at most the mass minus `η > 0`, and with no energy lost on the neck below it, has at
   least two bubbling points.
+* `BubbleTreeLevels.IsBalanced.two_le_card_of_forall_eq`: in a family of levels of positive mass
+  that is balanced for a mass gap `η > 0`, each ghost level has at least two bubbling points.
 * `IsBubbleTree.exists_two_le_card_of_tendsto`: under the hypotheses of
   `IsBubbleTree.exists_eq_sum_integral_of_tendsto`, for a tree of positive mass with mass gap
   `η > 0`, the family of levels that that theorem gives, closed under taking the child at each
   bubbling point, has at least two bubbling points at each ghost level.
 * `IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric`: the same for
   trees of solutions for Floer data at parameters in a compact window, about a point `c₀`, with a
-  mass gap below a threshold that depends only on the data, with the levels extended to a
-  `BubbleTreeSpheres` by `BubbleTreeLevels.exists_bubbleTreeSpheres`; it asks only for the
-  hypotheses at the root, the level hypotheses being
-  `IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`.
+  mass gap below a threshold that depends only on the data, for the balanced `BubbleTreeSpheres`
+  of `IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric`, from
+  which it follows when the mass and the mass gap are positive; like that theorem, it asks only
+  for the hypotheses at the root.
 
 ## References
 
@@ -121,6 +123,22 @@ theorem IsBubbleLevel.two_le_card_of_forall_eq
     (h.eq_integral_add_sum_of_tendsto hε hg hconc hloc hneck hdens) hm₀
     fun z hz ↦ by linarith [hmass z hz]
 
+/-- **The ghost levels of a balanced family of levels are stable.** In a `BubbleTreeLevels` `L`
+of mass `m > 0` that is `BubbleTreeLevels.IsBalanced` for some `η > 0`, each level whose map is
+constant has at least two bubbling points. Every level has positive mass: the root has mass `m`,
+and every other level has the mass of a bubbling point of its parent, which is at least `η`. -/
+theorem BubbleTreeLevels.IsBalanced.two_le_card_of_forall_eq
+    {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {η m : ℝ}
+    {L : BubbleTreeLevels ω Ks Kt J₀ e u P s ε w₀ m} (hL : L.IsBalanced η) (hη : 0 < η)
+    (hm₀ : 0 < m) (i : L.ι) (hv : ∀ y y', L.v i y = L.v i y') : 2 ≤ (L.Z i).card := by
+  have hpos : 0 < L.mass i := by
+    by_cases hi : i = L.root
+    · simpa [hi] using hm₀
+    · obtain ⟨j, hj, -, -, hmj⟩ := L.exists_parent i hi
+      exact hmj ▸ hη.trans_le (hL.gap j _ hj).1
+  exact two_le_card_of_forall_eq_of_eq_integral_add_sum ω hv (hL.mass_eq i) hpos
+    fun z hz ↦ by linarith [(hL.gap i z hz).2]
+
 /-- **The ghost levels of a bubble tree are stable.** Under the hypotheses of
 `IsBubbleTree.exists_eq_sum_integral_of_tendsto`, for a bubble tree of mass `m > 0` with mass gap
 `η > 0`, the conclusion of that theorem holds together with a bound at the ghost levels. That is,
@@ -149,15 +167,7 @@ theorem IsBubbleTree.exists_two_le_card_of_tendsto {η m : ℝ}
       (m = ∑ i, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (L.v i) y) ∧
       ∀ i, (∀ y y', L.v i y = L.v i y') → 2 ≤ (L.Z i).card := by
   obtain ⟨L, hL, hsum⟩ := h.exists_eq_sum_integral_of_tendsto hP hPr hg hconc hloc₀ hneck₀
-  -- Every listed level has positive mass: the root has mass `m`, and every other level has the
-  -- mass of a bubbling point of its parent, which is at least `η`.
-  have hpos (i : L.ι) : 0 < L.mass i := by
-    by_cases hi : i = L.root
-    · simpa [hi] using hm₀
-    · obtain ⟨j, hj, -, -, hmj⟩ := L.exists_parent i hi
-      exact hmj ▸ hη.trans_le (hL.gap j _ hj).1
-  exact ⟨L, hL, hsum, fun i hv ↦ two_le_card_of_forall_eq_of_eq_integral_add_sum ω hv
-    (hL.mass_eq i) (hpos i) fun z hz ↦ by linarith [(hL.gap i z hz).2]⟩
+  exact ⟨L, hL, hsum, fun i hv ↦ hL.two_le_card_of_forall_eq hη hm₀ i hv⟩
 
 end Tree
 
@@ -189,7 +199,12 @@ tends to `c₀`), the root `(s, ε, w₀)` and the mass `m`, such that:
 So there are finitely many levels of the data, each with such a root and a mass, with their
 places in the tree and the child at each bubbling point recorded, and with the sphere of each
 level; the energies of these spheres sum to `m` (`BubbleTreeSpheres.eq_sum_energy`), and the
-energy of the sphere of each level is the area of its map (`BubbleTreeSpheres.energy_sphere`). -/
+energy of the sphere of each level is the area of its map (`BubbleTreeSpheres.energy_sphere`).
+
+The threshold `δ₀` and the family `T` are those of
+`IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric`; the bound at
+the ghost levels is `BubbleTreeLevels.IsBalanced.two_le_card_of_forall_eq`, which needs `0 < η` and
+`0 < m`. -/
 theorem IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
     (he_inj : Function.Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)}
@@ -212,19 +227,12 @@ theorem IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_par
       ∃ T : BubbleTreeSpheres ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u
           (IsConvergentRoot c₀) s ε w₀ m, T.IsBalanced η ∧
         ∀ i, (∀ y y', T.v i y = T.v i y') → 2 ≤ (T.Z i).card := by
-  obtain ⟨δ₀, hδ₀, hP⟩ := hω.exists_pos_forall_isNeckRootProperty_parametric he he_inj hC hD hF
+  obtain ⟨δ₀, hδ₀, hT⟩ :=
+    hω.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric he he_inj hC hD hF
   refine ⟨δ₀, hδ₀, fun J₀ p p₀ u Ω s ε w₀ η m c₀ g h hη₀ hη hm₀ hp hpC hΩ hΩD hc₀ hu hfl hint
     hr hg hconc hneck₀ ↦ ?_⟩
-  have ⟨_, ⟨_, hε₀⟩, hsw⟩ := hr
-  -- At the root, the concentration squares of small radius eventually lie in `Ω`, where the
-  -- energy densities are integrable and nonnegative.
-  have hloc₀ := eventually_eventually_integrableOn_floerEnergyDensity_ball_mul_and_ae_nonneg
-    (Ks := fun n ↦ Ks (p n)) (Kt := fun n ↦ Kt (p n)) hω (hΩ.mem_nhds hc₀)
-    (hpC.mono fun n hn y hy x ↦ hF.tames _ hn y (hΩD hy) x) hfl hint hsw hε₀
-  obtain ⟨L, hL, hsum, hghost⟩ := h.exists_two_le_card_of_tendsto
-    (hP hη hp hpC hΩ hΩD hc₀ hu hfl hint) hr hη₀ hm₀ hg hconc hloc₀ hneck₀
-  obtain ⟨T, rfl⟩ := L.exists_bubbleTreeSpheres hsum
-  exact ⟨T, hL, hghost⟩
+  obtain ⟨T, hTb⟩ := hT h hη hp hpC hΩ hΩD hc₀ hu hfl hint hr hg hconc hneck₀
+  exact ⟨T, hTb, hTb.two_le_card_of_forall_eq hη₀ hm₀⟩
 
 end Parametric
 

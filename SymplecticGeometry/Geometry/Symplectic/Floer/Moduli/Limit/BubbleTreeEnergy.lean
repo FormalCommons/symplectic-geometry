@@ -64,8 +64,8 @@ In the namespace `TauCeti.SmoothTwoForm`:
   of the spheres of its levels, as a `BubbleTreeSpheres`.
 * `IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric`: the same
   for trees of solutions for Floer data at parameters in a compact window, about a point `c₀`,
-  with a mass gap below a threshold that depends only on the data; it asks only for the
-  hypotheses at the root.
+  with a mass gap below a threshold that depends only on the data, and with the family
+  `BubbleTreeLevels.IsBalanced` for the mass gap; it asks only for the hypotheses at the root.
 * `IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`: the level hypotheses
   `IsNeckRootProperty` for such data and a mass gap below that threshold, for the roots that are
   `IsConvergentRoot c₀`: eventually positive converging scales and centres tending to `c₀`; the
@@ -597,7 +597,10 @@ its mass, its place in the tree and the child at each of its bubbling points, to
 
 The theorems `IsBubbleTree.exists_eq_sum_energy_of_tendsto` and
 `IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric` give such a
-family for a bubble tree of mass `m`. -/
+family for a bubble tree of mass `m`, and
+`IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric` (in
+`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/GhostLevel.lean`) gives one with at
+least two bubbling points at each ghost level. -/
 structure BubbleTreeSpheres (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ → M → ℝ)
     (J₀ : SmoothAlmostComplexStructure I M) (e : M → F) (u : ℕ → ℝ × ℝ → M)
     (P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop) (s₀ : ℕ → ℝ × ℝ) (ε₀ : ℕ → ℝ) (w₀ : ℝ × ℝ)
@@ -833,7 +836,10 @@ positive converging scales, and centres whose point at the root tends to `c₀`.
 a `BubbleTreeSpheres` for that property, the root `(s, ε, w₀)` and the mass `m`: finitely many
 levels of the data, each with such a root and with its place in the tree and the child at each of
 its bubbling points recorded, whose spheres have energies `TauCeti.SmoothTwoForm.energy` summing
-to `m`.
+to `m`. As in `IsBubbleTree.exists_eq_sum_integral_of_tendsto`, this family is
+`BubbleTreeLevels.IsBalanced` for `η`: the masses of the bubbling points of each level lie between
+`η` and the mass of the level minus `η`, and the mass of each level is the area of its map plus
+the masses of its bubbling points.
 
 The level hypotheses `IsNeckRootProperty` of `IsBubbleTree.exists_eq_sum_energy_of_tendsto` for
 that property are `IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`. Of the
@@ -862,8 +868,8 @@ theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_p
       (∀ᶠ r in 𝓝[>] 0, Tendsto (fun n ↦ ∫ y in ball (s n + ε n • w₀) (ε n * r),
         ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) y) atTop (𝓝 (m + g r))) →
       IsNegligibleNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m →
-      Nonempty (BubbleTreeSpheres ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u
-        (IsConvergentRoot c₀) s ε w₀ m) := by
+      ∃ T : BubbleTreeSpheres ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u
+        (IsConvergentRoot c₀) s ε w₀ m, T.IsBalanced η := by
   obtain ⟨δ₀, hδ₀, hP⟩ := hω.exists_pos_forall_isNeckRootProperty_parametric he he_inj hC hD hF
   refine ⟨δ₀, hδ₀, fun J₀ p p₀ u Ω s ε w₀ η m c₀ g h hη hp hpC hΩ hΩD hc₀ hu hfl hint hr hg hconc
     hneck₀ ↦ ?_⟩
@@ -873,8 +879,10 @@ theorem IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_p
   have hloc₀ := eventually_eventually_integrableOn_floerEnergyDensity_ball_mul_and_ae_nonneg
     (Ks := fun n ↦ Ks (p n)) (Kt := fun n ↦ Kt (p n)) hω (hΩ.mem_nhds hc₀)
     (hpC.mono fun n hn y hy x ↦ hF.tames _ hn y (hΩD hy) x) hfl hint hsw hε₀
-  exact h.exists_eq_sum_energy_of_tendsto (hP hη hp hpC hΩ hΩD hc₀ hu hfl hint)
-    hr hg hconc hloc₀ hneck₀
+  obtain ⟨L, hL, hm⟩ := h.exists_eq_sum_integral_of_tendsto
+    (hP hη hp hpC hΩ hΩD hc₀ hu hfl hint) hr hg hconc hloc₀ hneck₀
+  obtain ⟨T, rfl⟩ := L.exists_bubbleTreeSpheres hm
+  exact ⟨T, hL⟩
 
 end Parametric
 
