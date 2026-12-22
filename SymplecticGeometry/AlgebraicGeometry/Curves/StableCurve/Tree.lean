@@ -1112,6 +1112,19 @@ theorem pointToward_eq_flagPointToward_of_pointToward_ne {a x : C.V} {i : L} (hx
   rw [flagPointToward_eq_flagPoint hfs hf]
   exact (pointToward_eq_flagPoint_or he hes hf hfs i).resolve_left hi
 
+/-- **A mark lies on one side of a node.** Its projections onto the two ends of a node `f` are
+not both the point of `f`. -/
+theorem not_pointToward_fst_eq_and_pointToward_snd_eq (f : C.Flag) (i : L) :
+    ¬(C.pointToward (C.data.fst f) i = C.flagPointToward (C.data.fst f) (C.data.snd f) ∧
+      C.pointToward (C.data.snd f) i = C.flagPointToward (C.data.snd f) (C.data.fst f)) := by
+  rintro ⟨h₁, h₂⟩
+  rw [flagPointToward_data_fst_data_snd, ← flagPoint_false,
+    pointToward_eq_flagPoint_iff (serreGraph_src_false f)] at h₁
+  rw [flagPointToward_data_snd_data_fst, ← flagPoint_true,
+    pointToward_eq_flagPoint_iff (serreGraph_src_true f)] at h₂
+  exact h₁.not_crosses_right ((SerreGraph.crosses_rev (Γ := serreGraph C.data)
+    (a := (C.marking.point i).1) (b := C.data.snd f) (e := (f, false))).1 h₂)
+
 /-- **The part of the tree beyond a branch has a leaf.** For components `u ≠ v`, consider the
 components `u' ≠ v` whose flag point on `v` is the flag point on `v` toward `u`. One of them, `u'`,
 has a single node: the flag point on `u'` toward every other component is its flag point toward
