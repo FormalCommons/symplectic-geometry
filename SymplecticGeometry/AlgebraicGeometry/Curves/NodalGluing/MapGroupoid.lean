@@ -19,6 +19,11 @@ of Tau Ceti, which is `φ` on `i` and the identity elsewhere, lies in Tau Ceti's
 `NodalGluing.AuxiliaryAut.isotropy` of `u` exactly when `φ` preserves the restriction of `u` to
 the component `i`. Tau Ceti proves the case of a map constant on `i`
 (`TauCeti.NodalGluing.AuxiliaryAut.ofComponent_mem_isotropy`); the proof here follows that one.
+Since `ofComponent i` is injective, infinitely many such `φ` make the isotropy group of `u`
+infinite (`TauCeti.NodalGluing.AuxiliaryAut.infinite_isotropy_of_infinite_setOf_ofComponent_mem`),
+which generalizes Tau Ceti's
+`TauCeti.NodalGluing.AuxiliaryAut.infinite_isotropy_of_infinite_fixingSubgroup` from maps
+constant on `i` to any map.
 
 Let `u` be a map out of the normalization of a marked nodal curve whose components are compact
 connected Hausdorff Riemann surfaces, with finitely many flag pairs and labels. If only finitely
@@ -76,6 +81,18 @@ theorem ofComponent_mem_isotropy_iff {i : ι}
     rw [ofComponent_apply_mk_self]
     exact h x
   · rw [ofComponent_apply_mk_of_ne hj]
+
+/-- **Infinitely many automorphisms supported on one component.** If infinitely many
+diffeomorphisms `φ` of the component `i` fixing its special points, extended by the identity on
+the other components, intertwine `u`, the isotropy group of `u` is infinite. Tau Ceti's
+`TauCeti.NodalGluing.AuxiliaryAut.infinite_isotropy_of_infinite_fixingSubgroup` is the case of a
+map constant on `i`, which every such `φ` intertwines. -/
+theorem infinite_isotropy_of_infinite_setOf_ofComponent_mem {i : ι}
+    (h : {φ : Diffeomorph.fixingSubgroup (I := I) (n := n) (m.specialPoints i) |
+      (ofComponent i φ : AuxiliaryAut I n m) ∈ isotropy I n m u}.Infinite) :
+    Infinite (isotropy I n m u) :=
+  Set.infinite_coe_iff.2 fun hfin ↦
+    h (hfin.preimage (Subtype.val_injective.comp (ofComponent_injective i)).injOn)
 
 end OfComponent
 
