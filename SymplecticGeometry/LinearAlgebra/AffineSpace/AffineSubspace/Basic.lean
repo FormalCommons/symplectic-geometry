@@ -18,7 +18,7 @@ subspace of `s`. This file shows that pushing it forward again gives `s ⊓ t`, 
 of Mathlib's `Submodule.map_comap_subtype`, and that it has the dimension of `s ⊓ t`.
 
 It also proves the exchange property of affine spans, the affine analogue of Mathlib's
-`Submodule.mem_span_insert_exchange`.
+`mem_span_insert_exchange`.
 
 ## Main results
 
