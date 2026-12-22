@@ -109,11 +109,7 @@ theorem singularChainMap_f_eqToHom_apply {n : ℕ} (y : OrderedSimplicialChain s
       (((singularChains R).map (TopCat.ofHom s.e.toContinuousMap)).f n).hom
         (affineSingularChainLinearMap s.K R n y) := by
   rw [← ModuleCat.comp_apply, eqToHom_comp_singularChainMap_f]
-  -- The sides agree by definition: the left one applies the identity `eqToHom` of
-  -- `TauCeti.singularChains_obj`, which `eqToHom_refl` does not remove since the two sides of that
-  -- equality agree only after unfolding, and `dsimp%` states the right one through
-  -- `SSet.chainComplexMap`, whose source is not syntactically that of `ModuleCat.comp_apply`.
-  rfl
+  simp
 
 -- `simp` uses the lemma above.
 example {n : ℕ} (y : OrderedSimplicialChain s.K R n) :
