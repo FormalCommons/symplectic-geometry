@@ -1392,11 +1392,17 @@ statements take. Nothing is asked of `Jfam` or `P`.
      (`HasStrictFDerivAt.toPartialHomeomorph`, read in a chart of the
      component) gives a smooth local inverse `ζ⁻¹`. With the
      trivialization of `TM` at `u z₀` (`trivializationAt`) and a
-     `SmoothBumpFunction` `ψ` at `u z₀` equal to `1` on `u '' W`, put
-     `η (y, q) v := ψ q • τ_q (s (ζ⁻¹ w) ((dζ)⁻¹ (pr₂ (dσ⁻¹ v))))`,
+     `SmoothBumpFunction` `ψ` at `u z₀` equal to `1` on `u '' W`, and a
+     smooth function `χ` on the base with compact support in the base
+     factor `V` of `σ.source = V ×ˢ D` and equal to `1` near `b`, put
+     `η (y, q) v := χ (σ.symm y).1 • ψ q •
+     τ_q (s (ζ⁻¹ w) ((dζ)⁻¹ (pr₂ (dσ⁻¹ v))))`,
      with `w := (σ.symm y).2`, `τ_q` the map from `T_{u (ζ⁻¹ w)} M` to
      `T_q M` through the trivialization, and `η` zero off the image of
-     `σ`. It is the restriction of a smooth section of `Hom(TY, TM)`
+     `σ`. Since `χ` has compact support in `V` and `s` in `W`, the
+     support of `η` is a compact subset of the image of `σ`, so `η` is
+     smooth across the boundary of that image; on the fibre over `b`,
+     `χ = 1`. It is the restriction of a smooth section of `Hom(TY, TM)`
      near every point (`smoothRelativeForms`), vanishes near the nodes
      and the marks, and its pullback along `φ` is `s`, by
      `CurveChart.pullback_apply`. Statement:
@@ -1799,8 +1805,8 @@ In order; each names what it waits for.
     first part). Waits for 3.
 9g. `DeligneMumford.lean`: `IsUnfoldingCover.exists_auxiliaryIso`
     (step 2); `Stabilization.lean`: the regularity of step 7 and
-    `exists_datum_mem_footprint` (step 1). Waits for 8, 9, 9a, 9b, 9d,
-    9e and 9f.
+    `exists_datum_mem_footprint` (step 1). Waits for 9, 9a, 9b, 9d, 9e
+    and 9f.
 10. `ImplicitAtlas.lean`: `virtualDim`, `atlas` and `atlasWithBoundary`
     over `UnfoldableDatum 𝒰`, local
     orientability, `GluingOrientation` and the trivialization. Waits for
