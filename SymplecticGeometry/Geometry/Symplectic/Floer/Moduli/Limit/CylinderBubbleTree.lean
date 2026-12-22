@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
@@ -56,7 +56,7 @@ simplex from a compact set `C`
 `φ r_ν = ℓ_{i_ν}(c_ν)` (`Floer.Trajectory.exists_mem_cylinderKt_eq`); along a subsequence `r_ν`
 converges to some `r₀ ∈ C`, and then `φ r₀ = ℓ 0`. The parametric theorem with one small gap and
 small neck energy, in the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`
-(`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck`),
+(`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic`),
 `exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTreeNeck_parametric`,
 applies to this family on a bounded open set about `Z` of height two in `t`, on which the energy
 densities are integrable: those of the `u_ν` because they are continuous, and that of the limit
