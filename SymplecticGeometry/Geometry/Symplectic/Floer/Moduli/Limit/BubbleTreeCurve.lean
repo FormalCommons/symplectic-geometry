@@ -27,8 +27,9 @@ a bubble tree hang together in a limit of pseudoholomorphic curves: each child l
 at its point at infinity to its bubbling point on its parent.
 
 Its Serre graph is a tree: it is connected, since every level is joined to the root by the chain
-of its ancestors (`TauCeti.exists_isAncestor_parent_eq_none`), and it has one node fewer than
-components, so `TauCeti.NodalGluing.isTree_serreGraph_of_natCard_add_one` applies.
+of its ancestors (`TauCeti.exists_isAncestor_parent_eq_none`,
+`TauCeti.IsAncestor.nonempty_path`), and it has one node fewer than components, so
+`TauCeti.NodalGluing.isTree_serreGraph_of_natCard_add_one` applies.
 
 The library's families of levels `TauCeti.SmoothTwoForm.BubbleTreeLevels` give such data, so
 each has its tree of spheres, `TauCeti.SmoothTwoForm.BubbleTreeLevels.treeCurve`, with one sphere
@@ -45,7 +46,7 @@ for each level.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.bubbleTreeData_fst_eq_of_parent_eq_some`,
+* `SymplecticGeometry.Floer.bubbleTreeData_fst_eq_iff`,
   `SymplecticGeometry.Floer.bubbleTreeData_fstPt`, `SymplecticGeometry.Floer.bubbleTreeData_snd`,
   `SymplecticGeometry.Floer.bubbleTreeData_sndPt`: the node of a level `i` with parent `j`
   joins the point `w i` of the sphere of `j` to the point `∞` of the sphere of `i`.
@@ -96,16 +97,12 @@ def bubbleTreeData (hw : ∀ j, InjOn w {i | parent i = some j}) :
 
 variable {root parent w hroot} {hw : ∀ j, InjOn w {i | parent i = some j}}
 
-/-- The first component of the node of a level is its parent. -/
-theorem bubbleTreeData_fst_eq_of_parent_eq_some {f : {i // i ≠ root}} {j : ι}
-    (h : parent f.val = some j) : (bubbleTreeData root parent w hroot hw).fst f = j := by
-  rw [← Option.some_inj, ← h]
-  exact Option.some_get _
-
-/-- The parent of the level of a node is the first component of the node. -/
-theorem parent_eq_some_bubbleTreeData_fst (f : {i // i ≠ root}) :
-    parent f.val = some ((bubbleTreeData root parent w hroot hw).fst f) :=
-  (Option.some_get _).symm
+/-- The first component of the node of a level is `j` exactly when `j` is the parent of that
+level. -/
+theorem bubbleTreeData_fst_eq_iff {f : {i // i ≠ root}} {j : ι} :
+    (bubbleTreeData root parent w hroot hw).fst f = j ↔ parent f.val = some j := by
+  rw [← Option.some_inj]
+  exact Eq.congr_left (Option.some_get _)
 
 /-- The second component of the node of a level is that level. -/
 @[simp]
@@ -146,18 +143,14 @@ theorem isTree_serreGraph_bubbleTreeData [Finite ι]
   -- Every level is reached from the root along the darts from a parent to a child.
   have hpath (i : ι) : Nonempty ((serreGraph d).Path root i) := by
     obtain ⟨r, hr, hri⟩ := exists_isAncestor_parent_eq_none hwf i
-    rw [(hroot r).1 hr, isAncestor_def] at hri
-    induction hri with
-    | refl => exact ⟨.nil⟩
-    | @tail b c _ hbc ih =>
-      obtain ⟨P⟩ := ih
-      have hc : c ≠ root := fun h ↦ by simp [h, (hroot root).2 rfl] at hbc
-      have Q : Nonempty ((serreGraph d).Path (d.fst ⟨c, hc⟩) (d.snd ⟨c, hc⟩)) := by
-        have Q := ((serreGraph d).dart (⟨c, hc⟩, false)).toPath
-        rw [serreGraph_src_false, serreGraph_tgt_false] at Q
-        exact ⟨Q⟩
-      rw [bubbleTreeData_fst_eq_of_parent_eq_some hbc, bubbleTreeData_snd] at Q
-      exact ⟨P.comp Q.some⟩
+    rw [(hroot r).1 hr] at hri
+    refine hri.nonempty_path fun a b hab ↦ ?_
+    have hb : b ≠ root := fun h ↦ by simp [h, (hroot root).2 rfl] at hab
+    refine ⟨⟨(⟨b, hb⟩, false), ?_, ?_⟩⟩
+    · rw [serreGraph_src_false]
+      exact bubbleTreeData_fst_eq_iff.2 hab
+    · rw [serreGraph_tgt_false]
+      exact bubbleTreeData_snd _
   have hconn : (serreGraph d).Connected :=
     (serreGraph d).connected_iff.2
       ⟨⟨root⟩, (serreGraph d).preconnected_of_forall_nonempty_path root hpath⟩
