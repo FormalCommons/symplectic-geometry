@@ -19,7 +19,8 @@ For a commutative ring `R` and `R`-modules `M`, `N`, `P`, the internal hom funct
 evaluates sums, negations, differences and scalar multiples of elements of `(ihom M).obj N`, and
 the zero element, at a point, and says what the currying isomorphism
 `MonoidalClosed.ihomCurryIso M N P : (ihom (M ⊗ N)).obj P ≅ (ihom N).obj ((ihom M).obj P)` does
-on elements. All of these are `@[simp]` lemmas on elements.
+on elements. Every `@[simp]` lemma of the file is stated on elements; the equalities of linear
+maps `ModuleCat.ihom_map_hom` and `ModuleCat.pre_app_hom` are for `rw`.
 
 The statements fix the domain of each linear map, such as `M` for `g : (ihom M).obj N`. Elaborated
 without it, that domain is `Opposite.unop (Opposite.op M)`, which `simp` reduces to `M` in the
