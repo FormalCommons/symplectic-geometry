@@ -11,9 +11,7 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
-import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
 import TauCeti.Geometry.Symplectic.Floer.Compactness.RemovableSingularity.Discrete
-import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic.OnePoint
 
 /-!
 # The sphere limit extends over the bubbling points
@@ -45,14 +43,9 @@ In each chart, Tau Ceti's removal of finitely many finite-energy punctures,
 that is smooth and `J₀`-holomorphic on the whole disc. The two filled readings are compatible
 on the annulus where both charts read the disc of radius `2`: off finitely many points both
 compute `W`, and both are continuous, so they agree there (`M` is Hausdorff, since `e` is
-injective and continuous). Gluing them gives the sphere. Its smoothness and pseudoholomorphy are
-tested in the two charts with `TauCeti.contMDiff_onePoint_iff` and
-`TauCeti.isPseudoholomorphic_onePoint_iff`. A point of the
-plane outside the disc of the affine chart is read through the inversion `z ↦ z⁻¹` in the chart at
-`∞`. The test in each chart follows the end of the proof of Tau Ceti's
-`TauCeti.SmoothTwoForm.IsNondegenerate.exists_tendsto_cocompact_and_contMDiff_onePoint`, as
-`TauCeti.SmoothTwoForm.exists_contMDiff_isPseudoholomorphic_onePoint_of_contMDiffAt_inv`
-(`Floer/Compactness/Sphere.lean`) does.
+injective and continuous). They then glue to the sphere by
+`TauCeti.SmoothTwoForm.exists_contMDiff_isPseudoholomorphic_onePoint_of_eq_inv`
+(`Floer/Compactness/Sphere.lean`), which needs no removal of singularities.
 
 ## References
 
@@ -140,16 +133,12 @@ theorem IsNondegenerate.exists_contMDiff_isPseudoholomorphic_onePoint_eq_off_fin
         (f := fun p : ℂ ↦ R p⁻¹) hi
     set S : Set ℂ := R.symm '' ↑Z ∪ (fun y ↦ (R.symm y)⁻¹) '' ↑Z'
     have hS : S.Finite := (Z.finite_toSet.image _).union (Z'.finite_toSet.image _)
-    have hev : ∀ᶠ p in 𝓝[≠] z, u (R p) = u' (R p⁻¹) := by
-      have h1 : ∀ᶠ p in 𝓝[≠] z, p ∉ S := by
-        filter_upwards [nhdsWithin_le_nhds ((hS.sdiff (t := {z})).isClosed.compl_mem_nhds
-          fun h ↦ h.2 rfl), self_mem_nhdsWithin] with p hp hpz
-        exact fun hpS ↦ hp ⟨hpS, hpz⟩
-      have h2 : ∀ᶠ p in 𝓝[≠] z, ‖p‖ < 2 ∧ p ≠ 0 ∧ ‖p⁻¹‖ < 2 :=
-        nhdsWithin_le_nhds ((continuous_norm.continuousAt.eventually_lt continuousAt_const hz).and
-          ((eventually_ne_nhds hz0).and
-            ((continuousAt_inv₀ hz0).norm.eventually_lt continuousAt_const hz')))
-      filter_upwards [h1, h2] with p hpS ⟨hp, hp0, hp'⟩
+    have hU : {p : ℂ | ‖p‖ < 2 ∧ p ≠ 0 ∧ ‖p⁻¹‖ < 2} ∈ 𝓝[≠] z :=
+      nhdsWithin_le_nhds ((continuous_norm.continuousAt.eventually_lt continuousAt_const hz).and
+        ((eventually_ne_nhds hz0).and
+          ((continuousAt_inv₀ hz0).norm.eventually_lt continuousAt_const hz')))
+    have hev : (fun p ↦ u (R p)) =ᶠ[𝓝[≠] z] fun p ↦ u' (R p⁻¹) := by
+      filter_upwards [nhdsNE_of_nhdsNE_sdiff_finite hU hS.to_subtype] with p ⟨⟨hp, hp0, hp'⟩, hpS⟩
       have hpZ : R p ∈ D \ ↑Z :=
         ⟨(hmemD p).2 hp, fun h ↦ hpS (Or.inl ⟨R p, h, R.symm_apply_apply p⟩)⟩
       have hpZ' : R p⁻¹ ∈ D \ ↑Z' := ⟨(hmemD _).2 hp', fun h ↦
@@ -157,69 +146,15 @@ theorem IsNondegenerate.exists_contMDiff_isPseudoholomorphic_onePoint_eq_off_fin
       rw [(hu _ hpZ).eq_of_nhds, (hu' _ hpZ').eq_of_nhds, ← hW _ hpZ, ← hW' _ hpZ',
         R.symm_apply_apply, R.symm_apply_apply, invChart_symm_of_ne_zero (inv_ne_zero hp0),
         inv_inv]
-    exact tendsto_nhds_unique ((hA.tendsto.mono_left nhdsWithin_le_nhds).congr' hev)
-      (hB.tendsto.mono_left nhdsWithin_le_nhds)
-  -- The glued sphere.
-  set w : OnePoint ℂ → M := fun x ↦ x.elim (u' 0) fun z ↦ if ‖z‖ < 2 then u (R z) else u' (R z⁻¹)
-  have hw (z : ℂ) (hz : ‖z‖ < 2) : w z = u (R z) := by simp [w, hz]
-  have hw' (ζ : ℂ) (hζ : ‖ζ‖ < 2) : w (invChart.symm ζ) = u' (R ζ) := by
-    rcases eq_or_ne ζ 0 with rfl | hζ0
-    · simp [w, invChart_symm_zero]
-    · rw [invChart_symm_of_ne_zero hζ0]
-      by_cases h : ‖ζ⁻¹‖ < 2
-      · rw [hw _ h, hcompat _ (inv_ne_zero hζ0) h (by rwa [inv_inv]), inv_inv]
-      · simp only [w, elim_some, h, ↓reduceIte, inv_inv]
-  have hwinv (p : ℂ) (hp : p ≠ 0) : w p = (w ∘ invChart.symm) p⁻¹ := by
-    simp [invChart_symm_of_ne_zero (inv_ne_zero hp)]
-  -- A map of the plane which near `z` is a filled reading is smooth and holomorphic at `z`.
-  have hRe := isPseudoholomorphic_iff.1 isPseudoholomorphic_equivRealProdCLM
-  have hRs : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℝ × ℝ) (⊤ : ℕ∞) R := R.contDiff.contMDiff
-  have hloc {g : ℂ → M} {q : ℝ × ℝ → M} (hqC : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) q D)
-      (hqhol : ∀ y ∈ D, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
-        (J₀.almostComplexStructureAt (q y))
-        (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun _ _ ↦ 0) q y).toLinearMap)
-      (hgq : ∀ z, ‖z‖ < 2 → g z = q (R z)) (z : ℂ) (hz : ‖z‖ < 2) :
-      ContMDiffAt 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) g z ∧
-        IsPseudoholomorphicAt (SmoothAlmostComplexStructure.ofComplexManifold ℂ ℂ) J₀ g z := by
-    have hev : g =ᶠ[𝓝 z] q ∘ R :=
-      ((isOpen_lt continuous_norm continuous_const).eventually_mem hz).mono fun p hp ↦ hgq p hp
-    have hqz : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) q (R z) :=
-      hqC.contMDiffAt (hD.mem_nhds ((hmemD z).2 hz))
-    refine ⟨(hqz.comp z (hRs z)).congr_of_eventuallyEq hev, ?_⟩
-    exact ((ω.isPseudoholomorphicAt_iff_isComplexLinearMap_perturbedMFDeriv_zero.2
-      ⟨hqz.mdifferentiableAt (by simp), hqhol _ ((hmemD z).2 hz)⟩).comp
-        (hRe z)).congr_of_eventuallyEq hev
-  have hA := hloc huC huhol hw
-  have hB := hloc huC' huhol' hw'
-  -- Off the disc of the affine chart, a point of the plane is read in the chart at `∞`.
-  have hplane (z : ℂ) : ContMDiffAt 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (fun z : ℂ ↦ w z) z ∧
-      IsPseudoholomorphicAt (SmoothAlmostComplexStructure.ofComplexManifold ℂ ℂ) J₀
-        (fun z : ℂ ↦ w z) z := by
-    by_cases hz : ‖z‖ < 2
-    · exact hA z hz
-    have hz0 : z ≠ 0 := by rintro rfl; norm_num at hz
-    have hzi : ‖z⁻¹‖ < 2 := by
-      rw [norm_inv]
-      exact (inv_anti₀ (by norm_num) (not_lt.1 hz)).trans_lt (by norm_num)
-    have hev : (fun z : ℂ ↦ w z) =ᶠ[𝓝 z] (w ∘ invChart.symm) ∘ (·⁻¹) :=
-      (eventually_ne_nhds hz0).mono fun p hp ↦ hwinv p hp
-    have hinv : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (⊤ : ℕ∞) (·⁻¹ : ℂ → ℂ) z :=
-      (contDiffAt_inv ℝ hz0).contMDiffAt
-    have hinvh : IsPseudoholomorphicAt (SmoothAlmostComplexStructure.ofComplexManifold ℂ ℂ)
-        (SmoothAlmostComplexStructure.ofComplexManifold ℂ ℂ) (·⁻¹ : ℂ → ℂ) z :=
-      isPseudoholomorphicAt_ofComplexManifold_iff.2
-        (differentiableAt_inv hz0).mdifferentiableAt
-    exact ⟨((hB _ hzi).1.comp z hinv).congr_of_eventuallyEq hev,
-      ((hB _ hzi).2.comp hinvh).congr_of_eventuallyEq hev⟩
-  refine ⟨w, contMDiff_onePoint_iff.2 ⟨fun z ↦ (hplane z).1, (hB 0 (by simp)).1⟩,
-    isPseudoholomorphic_onePoint_iff.2
-      ⟨isPseudoholomorphic_iff.2 fun z ↦ (hplane z).2, (hB 0 (by simp)).2⟩,
-    fun y hy ↦ ?_, fun y hy ↦ ?_⟩
-  · have hy2 : ‖R.symm y‖ < 2 := mem_ball_zero_iff.1 hy.1
-    rw [hw _ hy2, R.apply_symm_apply]
+    exact ((hA.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE hB).1 hev).eq_of_nhds
+  -- Glue the two fillings into a sphere.
+  obtain ⟨w, hwC, hwhol, hw, hw'⟩ :=
+    exists_contMDiff_isPseudoholomorphic_onePoint_of_eq_inv one_lt_two huC huhol huC' huhol'
+      hcompat
+  refine ⟨w, hwC, hwhol, fun y hy ↦ ?_, fun y hy ↦ ?_⟩
+  · rw [hw _ (mem_ball_zero_iff.1 hy.1), R.apply_symm_apply]
     exact (hu y hy).eq_of_nhds
-  · have hy2 : ‖R.symm y‖ < 2 := mem_ball_zero_iff.1 hy.1
-    rw [hw' _ hy2, R.apply_symm_apply]
+  · rw [hw' _ (mem_ball_zero_iff.1 hy.1), R.apply_symm_apply]
     exact (hu' y hy).eq_of_nhds
 
 end TauCeti.SmoothTwoForm
@@ -227,7 +162,7 @@ end TauCeti.SmoothTwoForm
 namespace SymplecticGeometry.Floer.JHSimplex
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type}
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type*}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M]
   {ω : SmoothTwoForm I M} {n : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
