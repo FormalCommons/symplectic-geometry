@@ -816,8 +816,8 @@ theorem coordQuad_node (f : C.Flag) :
 @[simp]
 theorem coe_coordQuad_node (f : C.Flag) :
     ⇑(l.coordQuad (.node l f)) = ![l.quad f 2, l.quad f 1, l.quad f 0, l.quad f 3] := by
-  ext k
-  fin_cases k <;> simp [coordQuad_node, Equiv.swap_apply_of_ne_of_ne]
+  rw [coordQuad_node, Function.Embedding.coe_trans, Equiv.coe_toEmbedding,
+    Fin.comp_swap_zero_two]
 
 /-- The quadruple of a stratum coordinate `i` is the triple of labels of its component followed
 by `i.label`. -/
