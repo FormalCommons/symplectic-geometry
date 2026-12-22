@@ -129,149 +129,17 @@ theorem t2Space_thickened [T2Space P] [T2Space M] (hA : A ≠ ∅) :
     T2Space (thickened Jfam g n β A) :=
   (isEmbedding_graph hA).t2Space
 
-/-- **The thickened space of no data is homeomorphic to the moduli space**, with the Gromov
-topology, through `thickenedEmptyEquiv`. -/
-def thickenedEmptyHomeomorph (Jfam : P → SmoothAlmostComplexStructure I M) (g n : ℕ)
-    (β : secondHomology M) : thickened Jfam g n β ∅ ≃ₜ moduli Jfam g n β :=
-  (thickenedEmptyEquiv Jfam g n β).toHomeomorphOfIsInducing ⟨topologicalSpace_thickened_empty⟩
+/-- The image in the charts, the second coordinate of the graph map, depends continuously on the
+point of the thickened space of a set of data that is not empty. -/
+theorem continuous_fst_snd_graph (hA : A ≠ ∅) :
+    Continuous fun c : thickened Jfam g n β A ↦ (graph Jfam β A c).2.1 :=
+  (continuous_fst.comp continuous_snd).comp (isEmbedding_graph hA).continuous
 
-@[simp]
-theorem toEquiv_thickenedEmptyHomeomorph :
-    (thickenedEmptyHomeomorph Jfam g n β).toEquiv = thickenedEmptyEquiv Jfam g n β :=
-  (rfl)
-
-@[simp]
-theorem coe_thickenedEmptyHomeomorph :
-    ⇑(thickenedEmptyHomeomorph Jfam g n β) = thickenedEmptyEquiv Jfam g n β :=
-  (rfl)
-
-@[simp]
-theorem coe_thickenedEmptyHomeomorph_symm :
-    ⇑(thickenedEmptyHomeomorph Jfam g n β).symm = (thickenedEmptyEquiv Jfam g n β).symm :=
-  (rfl)
-
-/-- The topology of the zero set of the footprint map from the thickened space of one datum is
-induced by the graph map. -/
-private theorem topologicalSpace_kuranishiZeroSet_singleton (α : Datum I M g n) :
-    (inferInstance : TopologicalSpace
-        (kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ {α})) =
-      .induced Subtype.val (.induced (graph Jfam β {α}) inferInstance) :=
-  congrArg (TopologicalSpace.induced Subtype.val)
-    (topologicalSpace_thickened_eq_induced_graph (Finset.singleton_nonempty α).ne_empty)
-
-/-- **The universal property of the Gromov topology**: a map from the moduli space is continuous
-exactly when, for every datum `α`, its composite with the footprint map from the zero set of the
-thickened space of `{α}` to the thickened space of no data, followed by `thickenedEmptyEquiv`,
-is. -/
-theorem continuous_moduli_iff {Y : Type*} [TopologicalSpace Y] {f : moduli Jfam g n β → Y} :
-    Continuous f ↔ ∀ α : Datum I M g n,
-      Continuous fun z ↦ f (thickenedEmptyEquiv Jfam g n β (footprintMap
-        (Finset.empty_subset {α}) z)) := by
-  refine continuous_iSup_dom.trans (forall_congr' fun α ↦ ?_)
-  rw [continuous_coinduced_dom, ← topologicalSpace_kuranishiZeroSet_singleton]
-  rfl
-
-/-- The footprint map from the zero set of the thickened space of one datum to the thickened
-space of no data is continuous, into the moduli space. -/
-theorem continuous_thickenedEmptyEquiv_footprintMap (α : Datum I M g n) :
-    Continuous fun z ↦ thickenedEmptyEquiv Jfam g n β (footprintMap
-      (Finset.empty_subset {α}) z) :=
-  continuous_moduli_iff.mp continuous_id α
-
-/-- The footprint map of `A ⊆ B` is continuous when `A` is not empty: through the graph maps, it
-forgets the charts and the vectors of the data of `B \ A` (`graph_footprintMap`). -/
-private theorem continuous_footprintMap_of_ne_empty {B : Finset (Datum I M g n)} (hA : A ≠ ∅)
-    (h : A ⊆ B) : Continuous (footprintMap (Jfam := Jfam) (β := β) h) := by
-  have hg := (isEmbedding_graph (Jfam := Jfam) (β := β)
-    ((Finset.ne_empty_iff_nonempty.mp hA).mono h).ne_empty).continuous.comp
-      (continuous_subtypeVal (p := (· ∈ kuranishiZeroSet
-        (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B)))
-  refine (isEmbedding_graph hA).continuous_iff.mpr ?_
-  simp only [Function.comp_def, graph_footprintMap]
-  exact (continuous_fst.comp hg).prodMk
-    (((continuous_id.prodMap (Finset.continuous_restrict₂ h)).compacts_map.comp
-      (continuous_fst.comp (continuous_snd.comp hg))).prodMk
-      ((Finset.continuous_restrict₂ h).comp (continuous_snd.comp (continuous_snd.comp hg))))
-
-/-- **The footprint maps are continuous**: for finite sets `A ⊆ B` of data, the footprint map from
-the zero set of the Kuranishi maps of the data of `B \ A`, with the topology of a subspace of the
-thickened space of `B`, to the thickened space of `A`, is continuous. This is the form of the
-field `TauCeti.ImplicitAtlas.Core.continuous_footprintMap`. -/
-@[fun_prop]
-theorem continuous_footprintMap {B : Finset (Datum I M g n)} (h : A ⊆ B) :
-    Continuous (footprintMap (Jfam := Jfam) (β := β) h) := by
-  by_cases hA : A = ∅
-  · subst hA
-    by_cases hB : B = ∅
-    · subst hB
-      refine continuous_subtypeVal.congr fun c ↦ ?_
-      exact (footprintMap_self ∅ c.val).symm
-    obtain ⟨α, hα⟩ := Finset.ne_empty_iff_nonempty.mp hB
-    have hαB : {α} ⊆ B := Finset.singleton_subset_iff.mpr hα
-    -- The footprint map of `∅ ⊆ B` factors through that of `{α} ⊆ B`
-    -- (`footprintMap_footprintMap`).
-    have hc (c : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ B) :
-        c.val ∈ kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) {α} B :=
-      kuranishiZeroSet_mono _ (Finset.empty_subset _) B c.property
-    have hc' (c : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ B) :
-        footprintMap hαB ⟨c.val, hc c⟩ ∈
-          kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ {α} :=
-      mem_kuranishiZeroSet.mpr fun γ _ ↦ by
-        rw [kuranishi_footprintMap]
-        exact mem_kuranishiZeroSet.mp c.property _ (Finset.notMem_empty _)
-    have hcont : Continuous fun c : kuranishiZeroSet
-        (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ B ↦
-        (⟨footprintMap hαB ⟨c.val, hc c⟩, hc' c⟩ : kuranishiZeroSet
-          (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ {α}) :=
-      ((continuous_footprintMap_of_ne_empty (Finset.singleton_nonempty α).ne_empty hαB).comp
-        (continuous_subtypeVal.subtype_mk hc)).subtype_mk hc'
-    refine (((thickenedEmptyHomeomorph Jfam g n β).symm.continuous.comp
-      (continuous_thickenedEmptyEquiv_footprintMap α)).comp hcont).congr fun c ↦ ?_
-    rw [Function.comp_apply, Function.comp_apply, coe_thickenedEmptyHomeomorph_symm,
-      Equiv.symm_apply_apply]
-    exact footprintMap_footprintMap _ hαB _ (hc' c) c.property
-  · exact continuous_footprintMap_of_ne_empty hA h
-
-/-- **The Kuranishi maps are continuous.** This is the form of the field
-`TauCeti.ImplicitAtlas.Core.continuous_kuranishi`. -/
-@[fun_prop]
-theorem continuous_kuranishi (α : A) : Continuous (kuranishi (Jfam := Jfam) (β := β) A α) := by
-  have h : kuranishi A α = (fun q ↦ q.2.2 α) ∘ graph Jfam β A := by
-    funext c
-    induction c with | h x hx => simp
-  rw [h]
-  exact ((continuous_apply α).comp (continuous_snd.comp continuous_snd)).comp
-    (isEmbedding_graph (Finset.ne_empty_of_mem α.property)).continuous
-
-/-- **The groups of the data act by homeomorphisms** on the thickened spaces. -/
-instance thickened.instContinuousConstSMul :
-    ContinuousConstSMul ((α : A) → α.val.Γ) (thickened Jfam g n β A) where
-  continuous_const_smul γ := by
-    by_cases hA : A = ∅
-    · subst hA
-      refine continuous_id.congr fun c ↦ ?_
-      rw [Subsingleton.elim γ 1, one_smul, id]
-    have hg := (isEmbedding_graph (Jfam := Jfam) (β := β) hA).continuous
-    refine (isEmbedding_graph hA).continuous_iff.mpr ?_
-    simp only [Function.comp_def, graph_smul]
-    have hρ :=
-      ((Representation.externalPi fun α : A ↦ α.val.ρ).toContinuousLinearEquiv γ).continuous
-    fun_prop
-
-variable (Jfam β A) in
-/-- **The action of the groups of the data** on the thickened space of `A`, as a homomorphism to
-its group of homeomorphisms: `act A γ c = γ • c`. This is the form of the datum `act` of
-`TauCeti.ImplicitAtlas.Core`. -/
-def act : ((α : A) → α.val.Γ) →* (thickened Jfam g n β A ≃ₜ thickened Jfam g n β A) :=
-  Homeomorph.smulHom _ _
-
-theorem act_def : act Jfam β A = Homeomorph.smulHom _ _ :=
-  (rfl)
-
-@[simp]
-theorem act_apply (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
-    act Jfam β A γ c = γ • c := by
-  rw [act_def, Homeomorph.smulHom_apply, Homeomorph.smul_apply]
+/-- The vectors of the data, the third coordinate of the graph map, depend continuously on the
+point of the thickened space of a set of data that is not empty. -/
+theorem continuous_snd_snd_graph (hA : A ≠ ∅) :
+    Continuous fun c : thickened Jfam g n β A ↦ (graph Jfam β A c).2.2 :=
+  (continuous_snd.comp continuous_snd).comp (isEmbedding_graph hA).continuous
 
 /-! ### The parameter of a point of a thickened space -/
 
@@ -325,11 +193,6 @@ theorem moduli.param_thickenedEmptyEquiv (c : thickened Jfam g n β ∅) :
 
 end
 
-/-- **The action keeps the parameter.** -/
-theorem thickened.param_act (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
-    thickened.param A (act Jfam β A γ c) = thickened.param A c := by
-  rw [act_apply, thickened.param_smul]
-
 /-- The parameter is continuous on the thickened space of a set of data that is not empty, as the
 first coordinate of the graph map. -/
 theorem thickened.continuous_param_of_ne_empty (hA : A ≠ ∅) :
@@ -337,11 +200,153 @@ theorem thickened.continuous_param_of_ne_empty (hA : A ≠ ∅) :
   simpa only [Function.comp_def, fst_graph] using
     continuous_fst.comp (isEmbedding_graph (Jfam := Jfam) (β := β) hA).continuous
 
-/-- The image in the charts, the second coordinate of the graph map, depends continuously on the
-point of the thickened space of a set of data that is not empty. -/
-theorem continuous_fst_snd_graph (hA : A ≠ ∅) :
-    Continuous fun c : thickened Jfam g n β A ↦ (graph Jfam β A c).2.1 :=
-  (continuous_fst.comp continuous_snd).comp (isEmbedding_graph hA).continuous
+/-! ### The thickened space of no data, the footprint maps and the action -/
+
+/-- **The thickened space of no data is homeomorphic to the moduli space**, with the Gromov
+topology, through `thickenedEmptyEquiv`. -/
+def thickenedEmptyHomeomorph (Jfam : P → SmoothAlmostComplexStructure I M) (g n : ℕ)
+    (β : secondHomology M) : thickened Jfam g n β ∅ ≃ₜ moduli Jfam g n β :=
+  (thickenedEmptyEquiv Jfam g n β).toHomeomorphOfIsInducing ⟨topologicalSpace_thickened_empty⟩
+
+@[simp]
+theorem toEquiv_thickenedEmptyHomeomorph :
+    (thickenedEmptyHomeomorph Jfam g n β).toEquiv = thickenedEmptyEquiv Jfam g n β :=
+  (rfl)
+
+@[simp]
+theorem coe_thickenedEmptyHomeomorph :
+    ⇑(thickenedEmptyHomeomorph Jfam g n β) = thickenedEmptyEquiv Jfam g n β :=
+  (rfl)
+
+@[simp]
+theorem coe_thickenedEmptyHomeomorph_symm :
+    ⇑(thickenedEmptyHomeomorph Jfam g n β).symm = (thickenedEmptyEquiv Jfam g n β).symm :=
+  (rfl)
+
+/-- The topology of the zero set of the footprint map from the thickened space of one datum is
+induced by the graph map. -/
+private theorem topologicalSpace_kuranishiZeroSet_singleton (α : Datum I M g n) :
+    (inferInstance : TopologicalSpace
+        (kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ {α})) =
+      .induced Subtype.val (.induced (graph Jfam β {α}) inferInstance) :=
+  congrArg (TopologicalSpace.induced Subtype.val)
+    (topologicalSpace_thickened_eq_induced_graph (Finset.singleton_nonempty α).ne_empty)
+
+/-- **The universal property of the Gromov topology**: a map from the moduli space is continuous
+exactly when, for every datum `α`, its composite with the footprint map from the zero set of the
+thickened space of `{α}` to the thickened space of no data, followed by `thickenedEmptyEquiv`,
+is. -/
+theorem continuous_moduli_iff {Y : Type*} [TopologicalSpace Y] {f : moduli Jfam g n β → Y} :
+    Continuous f ↔ ∀ α : Datum I M g n,
+      Continuous fun z ↦ f (thickenedEmptyEquiv Jfam g n β (footprintMap
+        (Finset.empty_subset {α}) z)) := by
+  refine continuous_iSup_dom.trans (forall_congr' fun α ↦ ?_)
+  rw [continuous_coinduced_dom, ← topologicalSpace_kuranishiZeroSet_singleton]
+  rfl
+
+/-- The footprint map from the zero set of the thickened space of one datum to the thickened
+space of no data is continuous, into the moduli space. -/
+theorem continuous_thickenedEmptyEquiv_footprintMap (α : Datum I M g n) :
+    Continuous fun z ↦ thickenedEmptyEquiv Jfam g n β (footprintMap
+      (Finset.empty_subset {α}) z) :=
+  continuous_moduli_iff.mp continuous_id α
+
+/-- The footprint map of `A ⊆ B` is continuous when `A` is not empty: through the graph maps, it
+forgets the charts and the vectors of the data of `B \ A` (`graph_footprintMap`). -/
+private theorem continuous_footprintMap_of_ne_empty {B : Finset (Datum I M g n)} (hA : A ≠ ∅)
+    (h : A ⊆ B) : Continuous (footprintMap (Jfam := Jfam) (β := β) h) := by
+  have hB : B ≠ ∅ := ((Finset.ne_empty_iff_nonempty.mp hA).mono h).ne_empty
+  refine (isEmbedding_graph hA).continuous_iff.mpr ?_
+  simp only [Function.comp_def, graph_footprintMap, fst_graph]
+  exact ((thickened.continuous_param_of_ne_empty hB).comp continuous_subtypeVal).prodMk
+    (((continuous_id.prodMap (Finset.continuous_restrict₂ h)).compacts_map.comp
+      ((continuous_fst_snd_graph hB).comp continuous_subtypeVal)).prodMk
+      ((Finset.continuous_restrict₂ h).comp ((continuous_snd_snd_graph hB).comp
+        continuous_subtypeVal)))
+
+/-- **The footprint maps are continuous**: for finite sets `A ⊆ B` of data, the footprint map from
+the zero set of the Kuranishi maps of the data of `B \ A`, with the topology of a subspace of the
+thickened space of `B`, to the thickened space of `A`, is continuous. This is the form of the
+field `TauCeti.ImplicitAtlas.Core.continuous_footprintMap`. -/
+@[fun_prop]
+theorem continuous_footprintMap {B : Finset (Datum I M g n)} (h : A ⊆ B) :
+    Continuous (footprintMap (Jfam := Jfam) (β := β) h) := by
+  by_cases hA : A = ∅
+  · subst hA
+    by_cases hB : B = ∅
+    · subst hB
+      refine continuous_subtypeVal.congr fun c ↦ ?_
+      exact (footprintMap_self ∅ c.val).symm
+    obtain ⟨α, hα⟩ := Finset.ne_empty_iff_nonempty.mp hB
+    have hαB : {α} ⊆ B := Finset.singleton_subset_iff.mpr hα
+    -- The footprint map of `∅ ⊆ B` factors through that of `{α} ⊆ B`
+    -- (`footprintMap_footprintMap`).
+    have hc (c : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ B) :
+        c.val ∈ kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) {α} B :=
+      kuranishiZeroSet_mono _ (Finset.empty_subset _) B c.property
+    have hc' (c : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ B) :
+        footprintMap hαB ⟨c.val, hc c⟩ ∈
+          kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ {α} :=
+      mem_kuranishiZeroSet.mpr fun γ _ ↦ by
+        rw [kuranishi_footprintMap]
+        exact mem_kuranishiZeroSet.mp c.property _ (Finset.notMem_empty _)
+    have hcont : Continuous fun c : kuranishiZeroSet
+        (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ B ↦
+        (⟨footprintMap hαB ⟨c.val, hc c⟩, hc' c⟩ : kuranishiZeroSet
+          (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ {α}) :=
+      ((continuous_footprintMap_of_ne_empty (Finset.singleton_nonempty α).ne_empty hαB).comp
+        (continuous_subtypeVal.subtype_mk hc)).subtype_mk hc'
+    refine (((thickenedEmptyHomeomorph Jfam g n β).symm.continuous.comp
+      (continuous_thickenedEmptyEquiv_footprintMap α)).comp hcont).congr fun c ↦ ?_
+    rw [Function.comp_apply, Function.comp_apply, coe_thickenedEmptyHomeomorph_symm,
+      Equiv.symm_apply_apply]
+    exact footprintMap_footprintMap _ hαB _ (hc' c) c.property
+  · exact continuous_footprintMap_of_ne_empty hA h
+
+/-- **The Kuranishi maps are continuous.** This is the form of the field
+`TauCeti.ImplicitAtlas.Core.continuous_kuranishi`. -/
+@[fun_prop]
+theorem continuous_kuranishi (α : A) : Continuous (kuranishi (Jfam := Jfam) (β := β) A α) := by
+  have h : kuranishi A α = (fun q ↦ q.2.2 α) ∘ graph Jfam β A := by
+    funext c
+    induction c with | h x hx => simp
+  rw [h]
+  exact (continuous_apply α).comp (continuous_snd_snd_graph (Finset.ne_empty_of_mem α.property))
+
+/-- **The groups of the data act by homeomorphisms** on the thickened spaces. -/
+instance thickened.instContinuousConstSMul :
+    ContinuousConstSMul ((α : A) → α.val.Γ) (thickened Jfam g n β A) where
+  continuous_const_smul γ := by
+    by_cases hA : A = ∅
+    · subst hA
+      refine continuous_id.congr fun c ↦ ?_
+      rw [Subsingleton.elim γ 1, one_smul, id]
+    have hg := (isEmbedding_graph (Jfam := Jfam) (β := β) hA).continuous
+    refine (isEmbedding_graph hA).continuous_iff.mpr ?_
+    simp only [Function.comp_def, graph_smul]
+    have hρ :=
+      ((Representation.externalPi fun α : A ↦ α.val.ρ).toContinuousLinearEquiv γ).continuous
+    fun_prop
+
+variable (Jfam β A) in
+/-- **The action of the groups of the data** on the thickened space of `A`, as a homomorphism to
+its group of homeomorphisms: `act A γ c = γ • c`. This is the form of the datum `act` of
+`TauCeti.ImplicitAtlas.Core`. -/
+def act : ((α : A) → α.val.Γ) →* (thickened Jfam g n β A ≃ₜ thickened Jfam g n β A) :=
+  Homeomorph.smulHom _ _
+
+theorem act_def : act Jfam β A = Homeomorph.smulHom _ _ :=
+  (rfl)
+
+@[simp]
+theorem act_apply (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
+    act Jfam β A γ c = γ • c := by
+  rw [act_def, Homeomorph.smulHom_apply, Homeomorph.smul_apply]
+
+/-- **The action keeps the parameter.** -/
+theorem thickened.param_act (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
+    thickened.param A (act Jfam β A γ c) = thickened.param A c := by
+  rw [act_apply, thickened.param_smul]
 
 /-- **The parameter is continuous on the moduli space**, with the Gromov topology. -/
 @[fun_prop]
