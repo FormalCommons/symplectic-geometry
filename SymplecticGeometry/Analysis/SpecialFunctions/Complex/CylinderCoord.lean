@@ -5,8 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.Topology.Compactification.OnePoint.Basic
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Cylindrical coordinates of the punctured plane
@@ -36,6 +39,9 @@ of Floer trajectories.
 * `OnePoint.cylinderCoord_coe_mul`: on the Riemann sphere, the dilation by `a ≠ 0` adds
   `Complex.cylinderCoord a` to the cylindrical coordinates, translating `s` by `log ‖a‖ / (2π)`
   and rotating `t` by the class of `arg a / (2π)`.
+* `Complex.hasFDerivAt_cylinderExp_mk`, `Complex.contDiff_cylinderExp_mk`: the map
+  `(s, t) ↦ Complex.cylinderExp (s, [t])` from `ℝ × ℝ` to `ℂ` is `C^n` for every `n`, with
+  derivative `2π e^{2π(s + i t)}` times the identification `ℝ × ℝ ≃ ℂ`.
 * `Complex.continuousOn_cylinderCoord`, `OnePoint.continuousOn_cylinderCoord`: continuity away
   from `0`, and away from `0` and `∞`.
 * `Complex.tendsto_cylinderCoord_fst_nhdsNE_zero`, `Complex.tendsto_cylinderCoord_fst_cocompact`,
@@ -125,6 +131,31 @@ theorem cylinderExp_add (p q : ℝ × AddCircle (1 : ℝ)) :
 theorem continuous_cylinderExp : Continuous cylinderExp := by
   rw [show cylinderExp = _ from funext cylinderExp_def]
   fun_prop
+
+/-- The map `(s, t) ↦ e^{2π(s + i t)}` from `ℝ × ℝ` to `ℂ` has derivative
+`(a, b) ↦ 2π e^{2π(s + i t)} (a + i b)` at `(s, t)`. -/
+theorem hasFDerivAt_cylinderExp_mk (q : ℝ × ℝ) :
+    HasFDerivAt (fun p : ℝ × ℝ ↦ cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))))
+      ((2 * π * cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ)))) •
+        (equivRealProdCLM.symm : (ℝ × ℝ) →L[ℝ] ℂ)) q := by
+  have h : HasFDerivAt (fun p : ℝ × ℝ ↦ 2 * π * (equivRealProdCLM.symm p : ℂ))
+      ((2 * π : ℂ) • (equivRealProdCLM.symm : (ℝ × ℝ) →L[ℝ] ℂ)) q :=
+    (equivRealProdCLM.symm : (ℝ × ℝ) →L[ℝ] ℂ).hasFDerivAt.const_mul _
+  convert h.cexp using 1
+  · ext p
+    rw [cylinderExp_mk, equivRealProdCLM_symm_apply]
+  · rw [smul_smul, cylinderExp_mk, equivRealProdCLM_symm_apply, mul_comm]
+
+/-- The map `(s, t) ↦ e^{2π(s + i t)}` from `ℝ × ℝ` to `ℂ` is `C^n` for every `n`, including
+real-analytic. -/
+theorem contDiff_cylinderExp_mk {n : WithTop ℕ∞} :
+    ContDiff ℝ n (fun p : ℝ × ℝ ↦ cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ)))) := by
+  have h : (fun p : ℝ × ℝ ↦ cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ)))) =
+      fun p ↦ exp (2 * π * (equivRealProdCLM.symm p : ℂ)) := by
+    ext p
+    rw [cylinderExp_mk, equivRealProdCLM_symm_apply]
+  rw [h]
+  exact (contDiff_const.mul (equivRealProdCLM.symm : (ℝ × ℝ) →L[ℝ] ℂ).contDiff).cexp
 
 @[simp]
 theorem cylinderExp_cylinderCoord {z : ℂ} (hz : z ≠ 0) : cylinderExp (cylinderCoord z) = z := by
