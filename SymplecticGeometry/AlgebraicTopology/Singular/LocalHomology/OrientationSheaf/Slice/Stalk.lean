@@ -226,7 +226,7 @@ variable [T1Space T]
 /-- Excision onto an open neighbourhood `U ⊆ W` of `(0, x)` in the source `W` of the product chart,
 followed by the change of degree and by `localHomologyProductChartIso`, is the map of local
 homology of the product chart restricted to `U`. -/
-private theorem localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom_of_le
+theorem localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_hom_of_le
     (x : C) (hx : (x : T) ∈ e.source) (hxT : (x : T) ∈ I.interior T) {U : Set (F × C)}
     (hU : IsOpen U) (hxU : ((0 : F), x) ∈ U)
     (hUs : haveI : Nonempty C := ⟨x⟩; U ⊆ he.productChart.source)
