@@ -318,10 +318,8 @@ theorem exists_norm_fderiv_comp_negGradientFlow_comp_symm_sub_exp_smul_le
     rw [ContinuousLinearMap.mul_def]
     exact (hasDerivAt_fderiv_comp_negGradientFlow_comp_symm g hf hq hzq
       (hzt u hu).1).hasDerivWithinAt
-  have hD0 : D 0 = 1 := by
-    have h : q ∘ q.symm =ᶠ[𝓝 z] id := q.eventually_right_inverse hzq
-    simp only [D, φ, Flow.map_zero, id_comp]
-    rw [h.fderiv_eq, fderiv_id, ContinuousLinearMap.one_def]
+  have hD0 : D 0 = 1 :=
+    (φ.fderiv_comp_zero_comp_symm hzq).trans ContinuousLinearMap.one_def.symm
   have hB : ∀ u ∈ Icc (-1 : ℝ) 1, ‖fderiv ℝ W ((q ∘ φ u ∘ q.symm) z) - A‖ ≤ δ :=
     fun u hu ↦ ((hzt u hu).2).1
   have hle := norm_sub_exp_smul_le_of_hasDerivWithinAt ⟨by norm_num, by norm_num⟩ hD hD0 hB hs
