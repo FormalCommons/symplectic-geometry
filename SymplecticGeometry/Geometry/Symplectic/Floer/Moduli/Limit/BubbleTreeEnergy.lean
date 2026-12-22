@@ -39,8 +39,11 @@ levels, and so of the energies `TauCeti.SmoothTwoForm.energy` of their spheres.
 In the namespace `TauCeti.SmoothTwoForm`:
 
 * `IsBubbleLevel.eq_integral_add_sum_of_tendsto`: that identity.
-* `BubbleTreeLevels`: a finite family of levels of the data, each with its mass and its place in
-  a tree, with the child at each bubbling point of a level among them.
+* `BubbleTreeLevels`: a finite family of levels of the data, each with its mass and its parent
+  in a tree, with exactly one child at each bubbling point of a level, so that each node of the
+  tree is listed once.
+* `BubbleTreeLevels.exists_parent`, `BubbleTreeLevels.exists_child`: the parent of each level
+  other than the root, and the child at each bubbling point.
 * `IsBubbleTree.exists_eq_sum_integral_of_tendsto`: the mass of a tree is the sum of the areas
   of the maps of its levels, listed as a `BubbleTreeLevels`; the identity holds at each listed
   level.
@@ -264,12 +267,16 @@ with the energies of the data `Ks`, `Kt`, the almost complex structure `J₀` an
   `s i`, `ε i`, `w i`, `ε' i`, `s' i`, `Z i`, `v i`, `q i`, `m' i`, `a i` of a level
   `IsBubbleLevel … u (s i) (ε i) (w i) …` whose root `(s i, ε i, w i)` has `P`, and a mass
   `mass i`;
-* the level `root` is at the root `(s₀, ε₀, w₀)` and has mass `m`, and every other level `i` is a
-  child of another level `j`: its point `w i` is a bubbling point of `j`, its rescaling has the
-  composed centres `s j + ε j • s' j` and scales `ε j * ε' j` of `j`, and its mass is the mass
-  `m' j (w i)` of that bubbling point;
-* every bubbling point `z ∈ Z j` of a level has a child in the family: a level `i ≠ root` with
-  `w i = z`, the composed centres and scales of `j`, and the mass `m' j z`.
+* the level `root` is at the root `(s₀, ε₀, w₀)` and has mass `m`;
+* a parent map `parent : ι → Option ι`, which is `none` exactly at `root`: a level `i` with
+  `parent i = some j` is a child of `j`, its rescaling has the composed centres
+  `s j + ε j • s' j` and scales `ε j * ε' j` of `j`, and its mass is `m' j (w i)`;
+* the map `w` is a bijection from the children of each level `j` onto its bubbling points
+  `Z j`, and no level is its own ancestor, so that every level of the tree is listed exactly
+  once.
+
+`BubbleTreeLevels.exists_parent` and `BubbleTreeLevels.exists_child` restate this as the parent of
+each level other than `root` and the child at each bubbling point.
 
 The theorem `IsBubbleTree.exists_eq_sum_integral_of_tendsto` gives such a family for a bubble
 tree of mass `m`, and `BubbleTreeSpheres` adds the spheres of the levels. -/
@@ -317,20 +324,59 @@ structure BubbleTreeLevels (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ 
   w_root : w root = w₀
   /-- The level `root` has the mass of the tree. -/
   mass_root : mass root = m
-  /-- Every level other than `root` is the child of a level at one of its bubbling points, with
-  the mass of that bubbling point. -/
-  exists_parent (i : ι) : i ≠ root → ∃ j, w i ∈ Z j ∧
-    s i = (fun n ↦ s j n + ε j n • s' j n) ∧ ε i = (fun n ↦ ε j n * ε' j n) ∧
-    mass i = m' j (w i)
-  /-- Every bubbling point of a level has a child among the levels: a level other than `root`
-  found at that point, in the composed rescaling of the parent, with the mass of that point. -/
-  exists_child (j : ι) : ∀ z ∈ Z j, ∃ i ≠ root, w i = z ∧
-    s i = (fun n ↦ s j n + ε j n • s' j n) ∧ ε i = (fun n ↦ ε j n * ε' j n) ∧ mass i = m' j z
+  /-- The parent of a level: `none` for `root`, and otherwise the level at one of whose bubbling
+  points it is found. -/
+  parent : ι → Option ι
+  /-- The level `root` is the only one without a parent. -/
+  parent_eq_none_iff (i : ι) : parent i = none ↔ i = root
+  /-- The children of a level are its bubbling points, each once: `w` maps the levels whose
+  parent is `j` bijectively onto `Z j`. -/
+  bijOn_w (j : ι) : BijOn w {i | parent i = Option.some j} (Z j)
+  /-- A child has the composed centres of its parent. -/
+  s_eq_of_parent_eq_some {i j : ι} : parent i = Option.some j →
+    s i = fun n ↦ s j n + ε j n • s' j n
+  /-- A child has the composed scales of its parent. -/
+  ε_eq_of_parent_eq_some {i j : ι} : parent i = Option.some j → ε i = fun n ↦ ε j n * ε' j n
+  /-- A child has the mass of the bubbling point of its parent at which it is found. -/
+  mass_eq_of_parent_eq_some {i j : ι} : parent i = Option.some j → mass i = m' j (w i)
+  /-- No level is its own ancestor: the relation "`i` is a child of `j`" is well founded. -/
+  wellFounded_parent : WellFounded fun i j ↦ parent i = Option.some j
 
 attribute [instance] BubbleTreeLevels.fintype
 
 attribute [simp] BubbleTreeLevels.s_root BubbleTreeLevels.ε_root BubbleTreeLevels.w_root
   BubbleTreeLevels.mass_root
+
+namespace BubbleTreeLevels
+
+variable {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ}
+  (L : BubbleTreeLevels ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
+
+/-- The level `root` has no parent. -/
+@[simp]
+theorem parent_root : L.parent L.root = none :=
+  (L.parent_eq_none_iff _).2 rfl
+
+/-- Every level other than `root` is the child of a level at one of its bubbling points, in the
+composed rescaling of that level and with the mass of that bubbling point. -/
+theorem exists_parent (i : L.ι) (hi : i ≠ L.root) : ∃ j, L.w i ∈ L.Z j ∧
+    L.s i = (fun n ↦ L.s j n + L.ε j n • L.s' j n) ∧ L.ε i = (fun n ↦ L.ε j n * L.ε' j n) ∧
+    L.mass i = L.m' j (L.w i) := by
+  obtain ⟨j, hj⟩ := Option.ne_none_iff_exists'.1 (mt (L.parent_eq_none_iff i).1 hi)
+  exact ⟨j, (L.bijOn_w j).mapsTo hj, L.s_eq_of_parent_eq_some hj, L.ε_eq_of_parent_eq_some hj,
+    L.mass_eq_of_parent_eq_some hj⟩
+
+/-- Every bubbling point of a level has a child among the levels: a level other than `root`
+found at that point, in the composed rescaling of the parent, with the mass of that point. -/
+theorem exists_child (j : L.ι) (z : ℝ × ℝ) (hz : z ∈ L.Z j) : ∃ i ≠ L.root, L.w i = z ∧
+    L.s i = (fun n ↦ L.s j n + L.ε j n • L.s' j n) ∧ L.ε i = (fun n ↦ L.ε j n * L.ε' j n) ∧
+    L.mass i = L.m' j z := by
+  obtain ⟨i, hi, rfl⟩ := (L.bijOn_w j).surjOn hz
+  refine ⟨i, fun h ↦ ?_, rfl, L.s_eq_of_parent_eq_some hi, L.ε_eq_of_parent_eq_some hi,
+    L.mass_eq_of_parent_eq_some hi⟩
+  simp [h] at hi
+
+end BubbleTreeLevels
 
 /-- **No energy is lost on the necks of a bubble tree.** Let `P` be a property of the roots
 `(sₙ, εₙ, w₀)` of rescalings `w ↦ uₙ(sₙ + εₙ w)` at `w₀` with the level hypotheses `hP` of
@@ -348,9 +394,9 @@ energy, as in `IsBubbleLevel.eq_integral_add_sum_of_tendsto` (`hneck₀`).
 
 Then there is a `BubbleTreeLevels` `L` for `P`, the root `(s, ε, w₀)` and the mass `m`:
 finitely many levels of the data, each with a root that has `P`, a mass `L.mass i` and its place
-in the tree, the level `L.root` at the root `(s, ε, w₀)` with mass `m` and every other level a
-child of another at one of its bubbling points, with the mass of that point, and every bubbling
-point `z ∈ L.Z j` of a level has such a child `i ≠ L.root` with `L.w i = z` among the levels.
+in the tree, the level `L.root` at the root `(s, ε, w₀)` with mass `m`, every other level `i`
+a child of the level `j` with `L.parent i = some j` at one of its bubbling points, with the mass
+of that point, and exactly one child listed at each bubbling point of each level.
 Moreover, `m` is the sum of the areas of the maps of the levels; the masses `L.m' i z` of the
 bubbling points of each level lie between `η` and `L.mass i - η`; and the mass of each level is
 the area of its map plus the masses of its bubbling points.
@@ -418,27 +464,92 @@ theorem IsBubbleTree.exists_eq_sum_integral_of_tendsto {η m : ℝ}
         ε_root := rfl
         w_root := rfl
         mass_root := rfl
-        exists_parent := ?_
-        exists_child := ?_ }, ?_, ?_, ?_⟩
+        parent := fun i ↦ i.elim none fun j ↦
+          Option.some (((L j.1).parent j.2).map (Sigma.mk j.1))
+        parent_eq_none_iff := by rintro (_ | ⟨z, j⟩) <;> simp
+        bijOn_w := ?_
+        s_eq_of_parent_eq_some := ?_
+        ε_eq_of_parent_eq_some := ?_
+        mass_eq_of_parent_eq_some := ?_
+        wellFounded_parent := ?_ }, ?_, ?_, ?_⟩
+    · -- The children of the top level are the top levels of the child trees, one at each
+      -- bubbling point, and the children of a level of a child tree are its children there.
+      rintro (_ | ⟨z, k⟩)
+      · refine ⟨?_, ?_, fun z hz ↦ ⟨Option.some ⟨⟨z, hz⟩, (L ⟨z, hz⟩).root⟩, by simp, by simp⟩⟩
+        · rintro (_ | ⟨z, j⟩) hj <;>
+          simp only [mem_ofPred_eq, Option.elim_none, Option.elim_some, reduceCtorEq,
+            Option.some.injEq, Option.map_eq_none_iff, BubbleTreeLevels.parent_eq_none_iff] at hj
+          subst hj
+          simp
+        · rintro (_ | ⟨z, j⟩) hj (_ | ⟨z', j'⟩) hj' hw <;>
+          simp only [mem_ofPred_eq, Option.elim_none, Option.elim_some, reduceCtorEq,
+            Option.some.injEq, Option.map_eq_none_iff,
+            BubbleTreeLevels.parent_eq_none_iff] at hj hj'
+          subst hj hj'
+          obtain rfl : z = z' := Subtype.ext (by simpa using hw)
+          rfl
+      · refine ⟨?_, ?_, ?_⟩
+        · rintro (_ | ⟨z', j⟩) hj <;>
+          simp only [mem_ofPred_eq, Option.elim_none, Option.elim_some, reduceCtorEq,
+            Option.some.injEq, Option.map_eq_some_iff, Sigma.mk.injEq] at hj
+          obtain ⟨k', hk', rfl, rfl⟩ := hj
+          exact ((L _).bijOn_w _).mapsTo hk'
+        · rintro (_ | ⟨z₁, j⟩) hj (_ | ⟨z₂, j'⟩) hj' hw <;>
+          simp only [mem_ofPred_eq, Option.elim_none, Option.elim_some, reduceCtorEq,
+            Option.some.injEq, Option.map_eq_some_iff, Sigma.mk.injEq] at hj hj'
+          obtain ⟨k₁, hk₁, rfl, rfl⟩ := hj
+          obtain ⟨k₂, hk₂, rfl, rfl⟩ := hj'
+          rw [((L _).bijOn_w _).injOn hk₁ hk₂ hw]
+        · intro z' hz'
+          obtain ⟨i, hi, rfl⟩ := ((L z).bijOn_w k).surjOn hz'
+          exact ⟨Option.some ⟨z, i⟩, by simpa using hi, rfl⟩
     · -- The parent of the top level of a child tree is the top level, and the parent of another
       -- level of a child tree is its parent in that child tree.
-      rintro (_ | ⟨z, j⟩) hj
-      · exact absurd rfl hj
-      by_cases hj₀ : j = (L z).root
-      · subst hj₀
-        refine ⟨none, ?_⟩
-        simpa only [Option.elim_none, Option.elim_some, BubbleTreeLevels.s_root,
-          BubbleTreeLevels.ε_root, BubbleTreeLevels.w_root, BubbleTreeLevels.mass_root,
-          and_true] using z.prop
-      · obtain ⟨k, hk⟩ := (L z).exists_parent j hj₀
-        exact ⟨Option.some ⟨z, k⟩, by simpa only [Option.elim_some] using hk⟩
-    · -- The child at a bubbling point of the top level is the top level of the child tree there,
-      -- and the child at a bubbling point of a level of a child tree is its child there.
-      rintro (_ | ⟨z, j⟩) z' hz' <;> simp only [Option.elim_none, Option.elim_some] at hz' ⊢
-      · exact ⟨Option.some ⟨⟨z', hz'⟩, (L ⟨z', hz'⟩).root⟩, Option.some_ne_none _, by
-          simp⟩
-      · obtain ⟨i, -, hi⟩ := (L z).exists_child j z' hz'
-        exact ⟨Option.some ⟨z, i⟩, Option.some_ne_none _, by simpa only [Option.elim_some] using hi⟩
+      rintro (_ | ⟨z, j⟩) (_ | ⟨z', k⟩) h <;>
+        simp only [Option.elim_none, Option.elim_some, reduceCtorEq, Option.some.injEq,
+          Option.map_eq_none_iff, Option.map_eq_some_iff, Sigma.mk.injEq,
+          BubbleTreeLevels.parent_eq_none_iff] at h
+      · subst h
+        simp
+      · obtain ⟨k', hk', rfl, rfl⟩ := h
+        simpa using (L _).s_eq_of_parent_eq_some hk'
+    · rintro (_ | ⟨z, j⟩) (_ | ⟨z', k⟩) h <;>
+      simp only [Option.elim_none, Option.elim_some, reduceCtorEq, Option.some.injEq,
+        Option.map_eq_none_iff, Option.map_eq_some_iff, Sigma.mk.injEq,
+        BubbleTreeLevels.parent_eq_none_iff] at h
+      · subst h
+        simp
+      · obtain ⟨k', hk', rfl, rfl⟩ := h
+        simpa using (L _).ε_eq_of_parent_eq_some hk'
+    · rintro (_ | ⟨z, j⟩) (_ | ⟨z', k⟩) h <;>
+      simp only [Option.elim_none, Option.elim_some, reduceCtorEq, Option.some.injEq,
+        Option.map_eq_none_iff, Option.map_eq_some_iff, Sigma.mk.injEq,
+        BubbleTreeLevels.parent_eq_none_iff] at h
+      · subst h
+        simp
+      · obtain ⟨k', hk', rfl, rfl⟩ := h
+        simpa using (L _).mass_eq_of_parent_eq_some hk'
+    · -- Each level of a child tree is accessible, by induction in that tree, and so is the top
+      -- level, whose children are levels of the child trees.
+      have hacc (z : Z) (j : (L z).ι) : Acc (fun a b : Option (Σ z : Z, (L z).ι) ↦
+          a.elim none (fun i ↦ Option.some (((L i.1).parent i.2).map (Sigma.mk i.1))) =
+            Option.some b)
+          (Option.some ⟨z, j⟩) := by
+        induction j using (L z).wellFounded_parent.induction with
+        | _ j ih =>
+          refine ⟨_, ?_⟩
+          rintro (_ | ⟨z', i⟩) h <;>
+            simp only [Option.elim_none, Option.elim_some, reduceCtorEq, Option.some.injEq,
+              Option.map_eq_some_iff, Sigma.mk.injEq] at h
+          obtain ⟨k, hk, rfl, rfl⟩ := h
+          exact ih _ hk
+      refine ⟨?_⟩
+      rintro (_ | ⟨z, j⟩)
+      · refine ⟨_, fun i h ↦ ?_⟩
+        rcases i with _ | ⟨z, j⟩
+        · simp at h
+        · exact hacc z j
+      · exact hacc z j
     · rintro (_ | ⟨z, j⟩) <;> simp only [Option.elim_none, Option.elim_some]
       · exact hmass
       · exact hgap z j
