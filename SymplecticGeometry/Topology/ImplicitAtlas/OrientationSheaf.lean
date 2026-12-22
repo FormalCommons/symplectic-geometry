@@ -113,7 +113,8 @@ steps (`SymplecticGeometry.IsNormalCoordinate.stalkFunctor_map_sliceOrientationS
 At such a point, the stalk map of `regZeroSetSliceOrientationIso`, with germs of the twists read
 as linear maps on the orientation lines, sends `f` to the map whose value at `l ∈ k ⊗ o(E_I)` is
 the stalk map of `regZeroSetSliceNormalOrientationIso`, as above, applied to
-`m ↦ f (e⁻¹ (m ⊗ l))`, where `e` is the signed splitting:
+`m ↦ f (e⁻¹ (m ⊗ l))`, where `e` is the signed splitting
+`Representation.orientationSplittingKoszul`:
 `stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceOrientationIso_hom_apply`, from the stalk
 lemmas of the currying
 (`TopCat.Presheaf.stalkFunctor_map_sheafComposeIhomTensorIso_hom_app_hom_comp`), of the
@@ -900,8 +901,8 @@ the stalk of `𝓕_J` at `w y`, through the inverse of `TopCat.Sheaf.stalkPullba
 `y` of `regZeroSetSliceOrientationIso` in the same way along `ψ = regZeroSetSliceFootprint h`, as
 a linear map from `k ⊗ o(E_I)` to the stalk of `𝓕_I` at `ψ y`, and follow it by the inverse of
 `stalkPullbackIso` along `Z_I → X_I^reg`. Write `e` for the signed splitting
-`k ⊗ o(E_J) ≃ (k ⊗ o(E_(J∖I))) ⊗ (k ⊗ o(E_I))` of the definition: `orientationSplitting`, then
-`TensorProduct.comm`, then the Koszul sign `(-1)^(dim E_I · dim E_(J∖I))`.
+`Representation.orientationSplittingKoszul : k ⊗ o(E_J) ≃ (k ⊗ o(E_(J∖I))) ⊗ (k ⊗ o(E_I))` of
+the definition.
 
 Then the value of that linear map at `l ∈ k ⊗ o(E_I)` is the image, under the stalk map of
 `regZeroSetSliceNormalOrientationIso` as
@@ -975,10 +976,7 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceOrientationIso_hom_
               eqToHom (congrArg (orientationSheaf k (𝒜.regLocus J)
                 (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))).presheaf.stalk
                 (𝒜.coe_regZeroSetSliceInclusion_apply h y).symm)).hom ∘ₗ
-              ((Representation.orientationSplitting ρ k h).toLinearEquiv ≪≫ₗ
-                TensorProduct.comm k _ _ ≪≫ₗ
-                LinearEquiv.smulOfUnit ((-1 : kˣ) ^ (Module.finrank ℝ ((α : I) → E α) *
-                  Module.finrank ℝ ((α : (J \ I : Finset A)) → E α)))).symm.toLinearMap ∘ₗ
+              (Representation.orientationSplittingKoszul ρ k h).toLinearEquiv.symm.toLinearMap ∘ₗ
               (TensorProduct.mk k _ _).flip l)))) := by
   let := 𝒜.regLocusChartedSpace J
   let := 𝒜.regLocusChartedSpace I
@@ -995,8 +993,12 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceOrientationIso_hom_
       ConcreteCategory.comp_apply]
   rw [regZeroSetSliceOrientationIso_def]
   simp only [Iso.trans_hom, Iso.app_hom]
+  -- `erw` here and below: the sheaves of the steps agree with those of the lemmas only up to
+  -- unfolding `Functor.comp_obj`, `sheafCompose_obj_obj` and `regZeroSetOrientationSheaf`
   erw [key]
+  -- the last step, the twist by `k ⊗ o(E_I)` moved back past the pullback along `ψ`, drops out
   erw [Sheaf.stalkCompIso_ihom_stalkPullbackIso_inv_pullbackSheafComposeIso_inv_apply]
+  -- inside the twist by `k ⊗ o(E_I)`, the slice comparison, read by its stalk lemma
   erw [stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceNormalOrientationIso_hom 𝒜 k h y hy]
   refine congrArg _ (congrArg _ (congrArg _ (congrArg _ ?_)))
   refine LinearMap.ext fun m ↦ ?_
@@ -1008,6 +1010,7 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceOrientationIso_hom_
       eqToHom (congrArg (orientationSheaf k (𝒜.regLocus J)
         (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))).presheaf.stalk
         (𝒜.coe_regZeroSetSliceInclusion_apply h y).symm))) ?_
+  -- the currying, read on stalks
   have hB := fun z ↦ ConcreteCategory.congr_hom
     (Presheaf.stalkFunctor_map_sheafComposeIhomTensorIso_hom_app_hom_comp
       (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
@@ -1022,7 +1025,9 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceOrientationIso_hom_
     (hB _)).trans ?_
   simp only [MonoidalClosed.ihomCurryIso_hom, ModuleCat.ihomCurry_hom_apply_hom_apply]
   rw [Iso.app_hom, sheafComposeMapIso_hom]
+  -- the precomposition with `e⁻¹`, read on stalks
   erw [Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply]
+  -- the first step, the twist by `k ⊗ o(E_J)` moved past the pullback along `w`, drops out
   have hP := fun z ↦ ConcreteCategory.congr_hom
     (Sheaf.stalkFunctor_map_pullbackSheafComposeIso_hom_app_hom_comp_stalkCompIso_hom
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
