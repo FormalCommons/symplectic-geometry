@@ -12,7 +12,7 @@ import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Analysis.Calculus.ProjectionGraph
 import SymplecticGeometry.LinearAlgebra.Prod
-import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
+public import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Dynamics.Flow.Reverse
@@ -66,7 +66,7 @@ The construction has two steps.
   (`NegGradientBoxChart.isCompl_stable_unstable`); and `NegGradientBoxChart.read`, the point
   of `M` that the chart reads as a pair `(x, y)` of `B.stable × B.unstable`, the image of `x + y`
   (`NegGradientBoxChart.addL`) under the inverse of the chart. Since the two subspaces are
-  complements, `B.addL` is a linear equivalence onto `E` (`NegGradientBoxChart.addEquiv`).
+  complements, `B.addL` is a linear equivalence onto `E` (`NegGradientBoxChart.addLEquiv`).
 * `SymplecticGeometry.NegGradientBoxChart.stableEquivRange` and
   `SymplecticGeometry.NegGradientBoxChart.unstableEquivKer`: the stable and unstable subspaces
   at `c` identified with the range and the kernel of `P` in the model space; through them,
@@ -416,29 +416,6 @@ theorem addL_injective :
   Submodule.injective_coprod_subtype_of_disjoint B.isCompl_stable_unstable.disjoint
     ((tangentSpaceCastModel 𝓘(ℝ, E) c).injective (by simpa [addL_apply] using hxy))
 
-/-- The map `B.addL` as a continuous linear equivalence from `B.stable × B.unstable` onto the
-model space `E`: the sum of complementary subspaces of the tangent space at `c`, read in `E`. -/
-noncomputable def addEquiv : (B.stable × B.unstable) ≃L[ℝ] E :=
-  (Submodule.prodEquivOfIsCompl _ _ B.isCompl_stable_unstable).toContinuousLinearEquiv.trans
-    (tangentSpaceCastModel 𝓘(ℝ, E) c)
-
-@[simp]
-theorem coe_addEquiv : (B.addEquiv : B.stable × B.unstable →L[ℝ] E) = B.addL := by
-  refine ContinuousLinearMap.ext fun x ↦ ?_
-  simp [addEquiv, addL_apply]
-
-@[simp]
-theorem addEquiv_apply (x : B.stable × B.unstable) : B.addEquiv x = B.addL x :=
-  congr($(B.coe_addEquiv) x)
-
-@[simp]
-theorem addL_addEquiv_symm_apply (v : E) : B.addL (B.addEquiv.symm v) = v := by
-  rw [← addEquiv_apply, ContinuousLinearEquiv.apply_symm_apply]
-
-@[simp]
-theorem addEquiv_symm_addL_apply (x : B.stable × B.unstable) : B.addEquiv.symm (B.addL x) = x := by
-  rw [← addEquiv_apply, ContinuousLinearEquiv.symm_apply_apply]
-
 /-- The point of `M` that the box chart `B` reads as `y ∈ B.stable × B.unstable`: the image of
 `B.addL y` under the inverse of the chart `B.q`. -/
 noncomputable def read (y : B.stable × B.unstable) : M :=
@@ -637,9 +614,8 @@ in the unstable subspace. -/
 theorem addLEquiv_symm_apply (v : E) :
     B.addLEquiv.symm v =
       (B.stableEquivRange.symm ⟨B.P v, LinearMap.mem_range_self _ _⟩,
-        B.unstableEquivKer.symm ⟨v - B.P v, by
-          rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, map_sub,
-            ← mul_apply_eq_comp, B.isIdempotentElem_P.eq, sub_self]⟩) := by
+        B.unstableEquivKer.symm ⟨v - B.P v,
+          ContinuousLinearMap.IsIdempotentElem.sub_apply_mem_ker B.isIdempotentElem_P v⟩) := by
   rw [ContinuousLinearEquiv.symm_apply_eq, addLEquiv_apply, addL_apply_eq_add]
   simp
 
@@ -691,9 +667,8 @@ theorem coe_rangeProdKerEquiv_symm :
 range of `P` and to `v - P v` in the kernel of `P`. -/
 theorem rangeProdKerEquiv_symm_apply (v : E) :
     B.rangeProdKerEquiv.symm v =
-      (⟨B.P v, LinearMap.mem_range_self _ _⟩, ⟨v - B.P v, by
-          rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, map_sub,
-            ← mul_apply_eq_comp, B.isIdempotentElem_P.eq, sub_self]⟩) := by
+      (⟨B.P v, LinearMap.mem_range_self _ _⟩, ⟨v - B.P v,
+        ContinuousLinearMap.IsIdempotentElem.sub_apply_mem_ker B.isIdempotentElem_P v⟩) := by
   rw [ContinuousLinearEquiv.symm_apply_eq, rangeProdKerEquiv_apply, add_sub_cancel]
 
 /-- The inverse of the splitting `B.rangeProdKerEquiv` sends a vector of the range of `P` to that

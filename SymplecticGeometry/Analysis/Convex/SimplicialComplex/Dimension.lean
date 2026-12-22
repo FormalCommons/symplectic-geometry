@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Dimension
 public import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Pure
-import TauCeti.Analysis.Convex.OpenSimplex
+import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
 import TauCeti.Analysis.Convex.SimplicialComplex.Carrier
 
 /-!
@@ -116,11 +116,9 @@ vertices as some maximal face of `L`. -/
 theorem IsSubdivision.exists_maximal_card_le (h : L.IsSubdivision K)
     (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (ht : t ∈ K.faces) :
     ∃ u, Maximal (· ∈ L.faces) u ∧ t.card ≤ u.card := by
-  have := (K.nonempty_of_mem_faces ht).coe_sort
-  set x := Finset.univ.centroid ℝ ((↑) : t → E)
-  have hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (t : Set E)) := by
-    have h0 := (K.indep ht).centroid_mem_intrinsicInterior_convexHull
-    rwa [Subtype.range_coe_subtype, Finset.setOfPred_mem] at h0
+  set x := t.centroid ℝ id
+  have hx : x ∈ intrinsicInterior ℝ (convexHull ℝ (t : Set E)) :=
+    K.centroid_mem_intrinsicInterior_convexHull ht
   have hxL : x ∈ L.space :=
     h.space_eq ▸ mem_iUnion₂.2 ⟨t, ht, intrinsicInterior_subset hx⟩
   obtain ⟨u, hu, hxu⟩ := exists_maximal_mem_convexHull hL hxL

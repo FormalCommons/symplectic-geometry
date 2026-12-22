@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Convex.SimplicialComplex.Basic
+public import SymplecticGeometry.Analysis.Convex.OpenSimplex
 
 /-!
 # Basic facts about geometric simplicial complexes
@@ -16,11 +17,17 @@ Facts about Mathlib's `Geometry.SimplicialComplex` that Mathlib and Tau Ceti do 
 
 * `Geometry.SimplicialComplex.finite_vertices`: a complex with finitely many simplices has
   finitely many vertices.
+* `Geometry.SimplicialComplex.centroid_mem_intrinsicInterior_convexHull`: the centroid of a face
+  lies in the intrinsic interior of the face's convex hull. This is
+  `Finset.centroid_mem_intrinsicInterior_convexHull`, which rests on Tau Ceti's
+  `AffineIndependent.centroid_mem_intrinsicInterior_convexHull`, read for a face of a complex.
 -/
 
 public section
 
 namespace Geometry.SimplicialComplex
+
+section Ring
 
 variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
   {K : SimplicialComplex 𝕜 E}
@@ -29,5 +36,20 @@ variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Modu
 theorem finite_vertices (hK : K.faces.Finite) : K.vertices.Finite := by
   rw [vertices_eq]
   exact hK.biUnion fun t _ => t.finite_toSet
+
+end Ring
+
+section Real
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K : SimplicialComplex ℝ E}
+  {s : Finset E}
+
+/-- The centroid of a face of a geometric simplicial complex lies in the intrinsic interior of the
+face's convex hull. -/
+theorem centroid_mem_intrinsicInterior_convexHull (hs : s ∈ K.faces) :
+    s.centroid ℝ id ∈ intrinsicInterior ℝ (convexHull ℝ (s : Set E)) :=
+  Finset.centroid_mem_intrinsicInterior_convexHull (K.nonempty_of_mem_faces hs) (K.indep hs)
+
+end Real
 
 end Geometry.SimplicialComplex

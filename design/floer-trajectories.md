@@ -544,7 +544,7 @@ chart to be global and to
 have the symmetric group: an isomorphism of its group with
 `Equiv.Perm (Fin r)` through which `fibreIso γ b` permutes the auxiliary
 marks, and a surjective `CurveChart.classify`. Then, by
-`isIsomorphic_fibre_iff` and `bijective_fibreIso`, each stable curve with
+`nonempty_hom_fibre_iff` and `bijective_fibreIso`, each stable curve with
 its `2 + r` marks in order is the fibre over exactly one point of the
 base, so the chart is a smooth model of
 $\overline{\mathcal C}_{0,2+r}\to\overline{\mathcal M}_{0,2+r}$ with its
@@ -635,7 +635,7 @@ stable-map datum `α` pulls back `α.perturbation e` with it.
     `perm_φ_eq_one : (φ α).perm = 1`, so that `φ α` keeps the label of
     each mark.
     Then `b α` and `φ α` are determined by the marked segment, by
-    `surjective_classify`, `perm_fibreIso`, `isIsomorphic_fibre_iff`,
+    `surjective_classify`, `perm_fibreIso`, `nonempty_hom_fibre_iff`,
     `bijective_fibreIso` and the injectivity of `permEquiv`. Without
     `perm_φ_eq_one`, the pairs `(b α, φ α)` and
     `(γ • b α, φ α ≫ fibreIso γ (b α))` would give about `r α!`
