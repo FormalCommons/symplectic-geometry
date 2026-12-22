@@ -10,7 +10,7 @@ public import TauCeti.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Ries
 import SymplecticGeometry.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Riesz.Basic
 import SymplecticGeometry.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Riesz.SpectrumBall
 import SymplecticGeometry.Topology.VectorBundle.Core.Basic
-import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 
 /-!
 # The Riesz projection of an endomorphism of a finite-rank core
