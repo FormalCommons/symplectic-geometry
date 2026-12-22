@@ -90,7 +90,7 @@ theorem ofStableMap_toStableMap :
 /-- **The class of the thickened map of a stable map is in the zero set** of every `A' ⊆ A`:
 the Kuranishi maps of the data of `A` vanish at it. -/
 theorem ofStableMap_mem_kuranishiZeroSet (A' : Finset (Datum I M g n)) :
-    thickened.mk (ofStableMap x A hT m' hm₁ hm₂ b φ)
+    ObjectProperty.IsoClasses.mk (ofStableMap x A hT m' hm₁ hm₂ b φ)
         (finite_aut_ofStableMap x A hT m' hm₁ hm₂ b φ) ∈
       kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A' A :=
   mk_mem_kuranishiZeroSet_iff.mpr fun α _ ↦ ofStableMap_e x A hT m' hm₁ hm₂ b φ α
@@ -100,9 +100,9 @@ map of `∅ ⊆ A` sends the class of `ofStableMap x …` to the point of the th
 data that `thickenedEmptyEquiv` identifies with the class of `x` in the moduli set. -/
 theorem thickenedEmptyEquiv_footprintMap_ofStableMap :
     thickenedEmptyEquiv Jfam g n β (footprintMap (Finset.empty_subset A)
-        ⟨thickened.mk _ (finite_aut_ofStableMap x A hT m' hm₁ hm₂ b φ),
+        ⟨ObjectProperty.IsoClasses.mk _ (finite_aut_ofStableMap x A hT m' hm₁ hm₂ b φ),
           ofStableMap_mem_kuranishiZeroSet x A hT m' hm₁ hm₂ b φ ∅⟩) =
-      moduli.mk x := by
+      Groupoid.IsoClasses.mk x := by
   rw [footprintMap_mk, thickenedEmptyEquiv_mk, ofStableMap_toStableMap]
 
 end ThickenedMap
