@@ -779,9 +779,12 @@ left to the design of `Regular/Sobolev/` (issue 9 below).
     chosen.
 
   The smoothness in `(τ, s)` of `(SimplexFlowLine.through (c τ i) _).curve s`
-  on the set where `c τ i` keeps its vertices, from `contDiffOn_simplexFlow`,
-  the decay of its derivative in `τ` as `s → ±∞`, and the same for
-  `σ.J` and `σ.flowLineHamiltonian` along it, are in
+  is `contDiffOn_simplexFlow_comp`, and that of `σ.J` and
+  `σ.flowLineHamiltonian` along it is
+  `JHSimplex.contDiffOn_almostComplexInChartAt_uncurry_cylinderJ` and
+  `JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt`.
+  The decay of its derivative in `τ` as `s → ±∞`, and the constancy of
+  `σ.J` and `σ.flowLineHamiltonian` along it for `|s|` large, are in
   `Simplex/FlowLineVariation.lean`.
 - **The linearized operator.** For unfoldings
   `w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)` and a variation `v`
@@ -931,7 +934,7 @@ Issues of the regular locus, in build order:
    `ThickenedMap.markDisplacement` for a point of `M`; every use
    updated.
 2. `Simplex/FlowLineVariation.lean`: families of flow lines with fixed
-   vertices, their smoothness and the decay of their derivative, and the
+   vertices, the decay of their derivative, and the
    Floer data along them. Needs nothing new.
 3. `Regular/Variation.lean`: `Variation`, the variation `ξ`, its decay,
    and the constant variation. Waits for 2.
