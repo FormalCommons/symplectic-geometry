@@ -71,6 +71,9 @@ written as it is rather than as one along `TopCat.ofHom f ≫ TopCat.ofHom g`.
   the isomorphism `(g ∘ f)^* F ≅ f^* g^* F ≅ f^* G ≅ H` on stalks.
 * `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app`: the
   isomorphism `(𝟙 Y)^* F ≅ F` on stalks, read through `TopCat.Sheaf.stalkPullbackIso`.
+* `TopCat.Sheaf.stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward`: likewise, the
+  inverse of `TopCat.Sheaf.pushforwardId` at `F` on stalks, read through
+  `TopCat.Presheaf.stalkPushforward` for `𝟙 Y`, is the identity.
 -/
 
 public section
@@ -328,6 +331,26 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app (F : Y.
       (Category.comp_id _).symm
   rw [pushforwardId_inv_app_hom_app_comp_pushforwardObjObjIso_hom] at h
   refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h).trans ?_)
+  exact (F.presheaf.germ_res (eqToHom (Opens.map_id_obj U).symm) y hU).trans
+    (Category.comp_id _).symm
+
+omit [HasLimits A] in
+/-- On stalks, the inverse `F ≅ (𝟙 Y)_* F` of `TopCat.Sheaf.pushforwardId` at `F` is the identity:
+followed by the comparison map `TopCat.Presheaf.stalkPushforward` for `𝟙 Y` from the stalk of
+`(𝟙 Y)_* F` at `y` to that of `F`, its map on stalks at `y` is the identity. -/
+@[reassoc]
+theorem stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward (F : Y.Sheaf A) (y : Y) :
+    (Presheaf.stalkFunctor A y).map ((pushforwardId A).inv.app F).hom ≫
+        F.presheaf.stalkPushforward A (𝟙 Y) y = 𝟙 _ := by
+  refine Presheaf.stalk_hom_ext _ fun U hU ↦ ?_
+  -- on sections over `U`, the inverse is the restriction along `(𝟙 Y)⁻¹ U = U`
+  have h := pushforwardId_inv_app_hom_app_comp_pushforwardObjObjIso_hom F U
+  rw [pushforwardObjObjIso_hom_def] at h
+  -- the stalks and sections of `(𝟙 Y)_* F` are those of `F` only by unfolding, so the steps
+  -- below are applied by `refine`
+  refine (Presheaf.stalkFunctor_map_germ_assoc _ _ _ _ _).trans ?_
+  refine (whisker_eq _ (Presheaf.stalkPushforward_germ A (𝟙 Y) F.presheaf U y hU)).trans ?_
+  refine (eq_whisker ((Category.comp_id _).symm.trans h) _).trans ?_
   exact (F.presheaf.germ_res (eqToHom (Opens.map_id_obj U).symm) y hU).trans
     (Category.comp_id _).symm
 

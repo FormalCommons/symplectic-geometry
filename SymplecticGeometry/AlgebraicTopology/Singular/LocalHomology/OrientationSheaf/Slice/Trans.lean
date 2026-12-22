@@ -22,7 +22,11 @@ one of the second slice `C₂ ⊆ C₁`
 (`SymplecticGeometry.IsNormalCoordinate.isNormalCoordinate_sndSlice`),
 and `φ : C₂ ≃ₜ C` is `SymplecticGeometry.IsNormalCoordinate.sndSliceHomeomorph`. Write
 `L₁ = k ⊗ o_F₁`, `L₂ = k ⊗ o_F₂`, `L = k ⊗ o_(F₁ × F₂)`, `ψ = φ⁻¹ : C → C₂`, and `i : C → T`,
-`i₁ : C₁ → T`, `i₂ : C₂ → C₁` for the inclusions, so that `i = i₁ ∘ i₂ ∘ ψ`.
+`i₁ : C₁ → T`, `i₂ : C₂ → C₁` for the inclusions, so that `i = i₁ ∘ i₂ ∘ ψ`
+(`SymplecticGeometry.IsNormalCoordinate.ofHom_sndSliceHomeomorph_symm_comp_subtypeVal`). The first
+slice is charted by `isNormalCoordinate_fstSlice`, and the second by `isNormalCoordinate_sndSlice`
+on the charted first slice, which is `IsNormalCoordinate.sndSliceChartedSpace` by
+`IsNormalCoordinate.sndSliceChartedSpace_def`.
 
 This file builds, from the slice isomorphisms of the two steps, an isomorphism of sheaves of
 `k`-modules on `C`
@@ -33,9 +37,10 @@ This file builds, from the slice isomorphisms of the two steps, an isomorphism o
 `twoStepSliceOrientationSheafIso_def` and `twoStepSliceOrientationSheafIso_hom`). It is the
 composite of the following steps, each with the lemma that reads it on stalks.
 
-* The twist by Tau Ceti's `TauCeti.baseChangeOrientationModuleCrossEquiv k F₁ F₂ : L₁ ⊗ L₂ ≃ L`,
-  the image of its inverse under Mathlib's `CategoryTheory.MonoidalClosed.internalHom`, whose
-  `hom` is `MonoidalClosed.pre`
+* The twist `Hom(L, -) ≅ Hom(L₁ ⊗ L₂, -)` by Tau Ceti's
+  `TauCeti.baseChangeOrientationModuleCrossEquiv k F₁ F₂ : L₁ ⊗ L₂ ≃ L`: `sheafComposeMapIso` of
+  the image of the isomorphism under Mathlib's `CategoryTheory.MonoidalClosed.internalHom`,
+  whose `hom` is `sheafCompose_map` of `MonoidalClosed.pre` (`sheafComposeMapIso_hom`)
   (`TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply`).
 * The currying `Hom(L₁ ⊗ L₂, -) ≅ Hom(L₂, Hom(L₁, -))`,
   `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`
@@ -52,9 +57,11 @@ composite of the following steps, each with the lemma that reads it on stalks.
   second step
   (`SymplecticGeometry.IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom`,
   with `TopCat.Sheaf.stalkPullbackIso_hom_naturality` for the pullbacks).
-* The pullback along `ψ` identified with the pushforward along `φ`: `ψ^* ≅ ψ^* 𝟙_*` by
-  `TopCat.Sheaf.pushforwardId`, the base change isomorphism `ψ^* 𝟙_* ≅ φ_* 𝟙^*` of the square
-  `φ ≫ ψ = 𝟙 ≫ 𝟙`, `TopCat.Sheaf.pullbackPushforwardBaseChangeIso`
+* The pullback along `ψ` identified with the pushforward along `φ`: `ψ^* ≅ ψ^* 𝟙_*` by the
+  inverse of `TopCat.Sheaf.pushforwardId`
+  (`TopCat.Sheaf.stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward`), the base change
+  isomorphism `ψ^* 𝟙_* ≅ φ_* 𝟙^*` of the square `𝟙 ≫ 𝟙 = φ ≫ ψ`,
+  `TopCat.Sheaf.pullbackPushforwardBaseChangeIso`
   (`TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app`), and `φ_* 𝟙^* ≅ φ_*` by Tau
   Ceti's `TopCat.Sheaf.pullbackIdIso`
   (`TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app`).
