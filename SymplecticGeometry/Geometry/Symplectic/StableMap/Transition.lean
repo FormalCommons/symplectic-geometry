@@ -191,14 +191,14 @@ theorem incl_normalizationLift_mem_markSet_iff {z : Σ i, (c.fibre b).X i}
 
 variable {b}
 
-/-- **Lifting positions of the auxiliary marks is continuous** where the lift of the
+/-- **Lifting positions of the auxiliary marks is continuous**, since the lift of the
 normalization is continuous off the flag points. -/
-theorem continuousOn_normalizationLift_comp
-    (hl : ContinuousOn (c.normalizationLift b) (flagPointSet (c.fibre b).data)ᶜ) :
+theorem continuousOn_normalizationLift_comp :
     ContinuousOn (fun x : Fin r' → Σ i, (c.fibre b).X i ↦ c.normalizationLift b ∘ x)
       (c.fibre b).marking.auxiliaryPositions :=
-  continuousOn_pi.2 fun j ↦ hl.comp (continuous_apply j).continuousOn fun _ hx ↦
-    (Marking.mem_auxiliaryPositions_iff.1 hx |>.2 j).1
+  continuousOn_pi.2 fun j ↦
+    (c.continuousOn_normalizationLift b).comp (continuous_apply j).continuousOn fun _ hx ↦
+      (Marking.mem_auxiliaryPositions_iff.1 hx |>.2 j).1
 
 /-- **Lifting positions of the auxiliary marks is smooth** where the lift of the normalization is
 smooth off the flag points. -/

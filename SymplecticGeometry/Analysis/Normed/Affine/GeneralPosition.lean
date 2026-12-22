@@ -10,7 +10,7 @@ public import Mathlib.Analysis.Normed.Group.AddTorsor
 public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Analysis.Convex.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import SymplecticGeometry.LinearAlgebra.AffineSpace.AffineSubspace.Basic
 import TauCeti.Analysis.Normed.Affine.Generic
 
 /-!
@@ -76,17 +76,9 @@ theorem exists_disjoint_segment_of_finrank_inf_add_two_le (P : AffineSubspace �
   let J := {i // ((Q i ⊓ P : AffineSubspace ℝ E) : Set E).Nonempty}
   let S : J → AffineSubspace ℝ P := fun j ↦ (Q j).comap P.subtype
   have hS (j : J) : Module.finrank ℝ (S j).direction + 1 < Module.finrank ℝ P.direction := by
-    have hle : (S j).map P.subtype ≤ Q j ⊓ P := by
-      refine le_inf (map_comap_le _ _) fun y hy ↦ ?_
-      obtain ⟨x, -, rfl⟩ := mem_map.1 hy
-      exact x.property
-    have : FiniteDimensional ℝ (Q j ⊓ P).direction :=
-      Submodule.finiteDimensional_of_le ((direction_inf _ _).trans inf_le_right)
-    have hrank : Module.finrank ℝ (S j).direction ≤ Module.finrank ℝ (Q j ⊓ P).direction := by
-      rw [(Submodule.equivMapOfInjective _ P.direction.injective_subtype _).finrank_eq,
-        ← P.subtype_linear, ← map_direction]
-      exact Submodule.finrank_mono (direction_le hle)
     have := hQ j j.property
+    rw [inf_comm, ← finrank_direction_comap_subtype] at this
+    simp only [S]
     omega
   have hStop (j : J) : S j ≠ ⊤ := fun h ↦ by
     have := hS j
