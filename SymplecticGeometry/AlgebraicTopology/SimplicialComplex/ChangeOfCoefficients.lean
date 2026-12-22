@@ -7,6 +7,9 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeChain
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.Algebra.Homology.Additive
+import SymplecticGeometry.Algebra.Category.ModuleCat.RestrictScalars
 
 /-!
 # Change of coefficients of ordered simplicial chains
@@ -22,9 +25,17 @@ a pseudomanifold (`PreAbstractSimplicialComplex.mapRange_mem_relativeTopCycles_i
 isomorphism identifies the relative top cycles with coefficients in the two rings
 (`PreAbstractSimplicialComplex.relativeTopCyclesAddEquiv`); with the ring isomorphism from `ℤ` to
 `ULift ℤ`, this moves integral relative top cycles to a coefficient ring in a larger universe.
+The change of coefficients is also a chain map from the ordered simplicial chain complex with
+coefficients in `R` to the restriction of scalars along `f` of the one with coefficients in `S`
+(`TauCeti.orderedSimplicialChainComplexCoeffMap`). Its construction follows Tau Ceti's
+`signedMorseCochainComplexCoeffMap` (`TauCeti/Geometry/Manifold/Morse/Boundary/Bockstein.lean`),
+the change of coefficients of the signed Morse cochain complex, which also lands in a restriction
+of scalars and is built with `ModuleCat.semilinearMapAddEquiv`.
 
 ## Main definitions
 
+* `TauCeti.orderedSimplicialChainComplexCoeffMap`: the chain map of ordered simplicial chain
+  complexes that applies a ring homomorphism to each coefficient.
 * `PreAbstractSimplicialComplex.relativeTopCyclesAddEquiv`: the relative top cycles with
   coefficients in isomorphic rings are isomorphic, coefficientwise.
 
@@ -34,6 +45,8 @@ isomorphism identifies the relative top cycles with coefficients in the two ring
   boundary.
 * `TauCeti.OrderedSimplicialChain.map_mapRange`: a change of coefficients commutes with the chain
   map of a simplicial map.
+* `TauCeti.orderedSimplicialChainComplexCoeffMap_f_apply`: read on ordered chains, the chain map
+  of a change of coefficients applies the ring homomorphism to each coefficient.
 * `TauCeti.OrderedSimplicialChain.mapRange_cast`: a change of coefficients commutes with moving a
   chain to an equal degree.
 * `PreAbstractSimplicialComplex.mapRange_mem_relativeTopCycles_iff`: an injective change of
@@ -110,6 +123,99 @@ theorem mapRange_mem_supportedOn_iff {f : R →+* S} (hf : Function.Injective f)
   simp only [mem_supportedOn_iff, Finsupp.support_mapRange_of_injective f.map_zero _ hf]
 
 end TauCeti.OrderedSimplicialChain
+
+namespace TauCeti
+
+open CategoryTheory
+
+variable {ι : Type u} [LinearOrder ι] {K : _root_.AbstractSimplicialComplex ι}
+  {R : Type v} {S : Type (max u v)} [Ring R] [Ring S]
+
+variable (K) in
+/-- The chain map of ordered simplicial chain complexes given by applying a ring homomorphism
+`f : R →+* S` to each coefficient. Its target is the ordered simplicial chain complex with
+coefficients in `S`, seen as a complex of `R`-modules by restriction of scalars along `f`.
+
+The two complexes must be complexes in the same category of modules, so `S` lives in the universe
+of the chains with coefficients in `R`; this allows `R = ℤ` and `S = ULift ℤ`. -/
+def orderedSimplicialChainComplexCoeffMap (f : R →+* S) :
+    orderedSimplicialChainComplex K R ⟶
+      ((ModuleCat.restrictScalars f).mapHomologicalComplex _).obj
+        (orderedSimplicialChainComplex K S) where
+  f n := eqToHom (orderedSimplicialChainComplex_X R n) ≫
+    ModuleCat.semilinearMapAddEquiv f _ (ModuleCat.of S (OrderedSimplicialChain K S n))
+      (Finsupp.mapRange.linearMap f.toSemilinearMap) ≫
+    (ModuleCat.restrictScalars f).map (eqToHom (orderedSimplicialChainComplex_X S n).symm)
+  comm' i j hij := by
+    obtain rfl : i = j + 1 := hij.symm
+    rw [Functor.mapHomologicalComplex_obj_d, orderedSimplicialChainComplex_d,
+      orderedSimplicialChainComplex_d]
+    simp only [Functor.map_comp, eqToHom_map, Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
+      Category.id_comp]
+    congr 1
+    simp only [← Category.assoc]
+    congr 1
+    refine ModuleCat.hom_ext (LinearMap.ext fun c ↦ ?_)
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.restrictScalars.map_apply,
+      ModuleCat.hom_ofHom]
+    rw [ModuleCat.hom_semilinearMapAddEquiv_apply, ModuleCat.hom_semilinearMapAddEquiv_apply]
+    simp only [Finsupp.mapRange.linearMap_apply, RingHom.coe_toSemilinearMap]
+    -- The two sides are equal as elements of the restriction of scalars, whose carrier is that of
+    -- the chains with coefficients in `S`.
+    exact OrderedSimplicialChain.boundary_mapRange f j c
+
+/-- In degree `n`, through the identifications `orderedSimplicialChainComplex_X` of the objects
+with the modules of ordered chains, the change of coefficients along `f` is the `f`-semilinear
+map `Finsupp.mapRange.linearMap f.toSemilinearMap`, which applies `f` to each coefficient. -/
+theorem orderedSimplicialChainComplexCoeffMap_f (f : R →+* S) (n : ℕ) :
+    (orderedSimplicialChainComplexCoeffMap K f).f n =
+      eqToHom (orderedSimplicialChainComplex_X R n) ≫
+        ModuleCat.semilinearMapAddEquiv f _ (ModuleCat.of S (OrderedSimplicialChain K S n))
+          (Finsupp.mapRange.linearMap f.toSemilinearMap) ≫
+        (ModuleCat.restrictScalars f).map (eqToHom (orderedSimplicialChainComplex_X S n).symm) :=
+  (rfl)
+
+/-- Through the identifications `orderedSimplicialChainComplex_X` of the objects with the modules
+of ordered chains, the change of coefficients along `f` in degree `n` is the morphism given by the
+`f`-semilinear map `Finsupp.mapRange.linearMap f.toSemilinearMap`. -/
+@[reassoc (attr := simp)]
+theorem eqToHom_comp_orderedSimplicialChainComplexCoeffMap_f_comp (f : R →+* S) (n : ℕ) :
+    eqToHom (orderedSimplicialChainComplex_X R n).symm ≫
+        (orderedSimplicialChainComplexCoeffMap K f).f n ≫
+          (ModuleCat.restrictScalars f).map (eqToHom (orderedSimplicialChainComplex_X S n)) =
+      ModuleCat.semilinearMapAddEquiv f _ (ModuleCat.of S (OrderedSimplicialChain K S n))
+        (Finsupp.mapRange.linearMap f.toSemilinearMap) := by
+  rw [orderedSimplicialChainComplexCoeffMap_f, Category.assoc, Category.assoc,
+    ← Functor.map_comp, eqToHom_trans, eqToHom_refl, CategoryTheory.Functor.map_id,
+    Category.comp_id, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+
+/-- Read on ordered chains, the change of coefficients along `f` in degree `n` sends a chain `c`
+to `Finsupp.mapRange f f.map_zero c`, which applies `f` to each coefficient. -/
+@[simp]
+theorem orderedSimplicialChainComplexCoeffMap_f_apply (f : R →+* S) (n : ℕ)
+    (c : OrderedSimplicialChain K R n) :
+    dsimp% ((ModuleCat.restrictScalars f).map (eqToHom (orderedSimplicialChainComplex_X S n))).hom
+        (((orderedSimplicialChainComplexCoeffMap K f).f n).hom
+          ((eqToHom (orderedSimplicialChainComplex_X R n).symm).hom c)) =
+      Finsupp.mapRange f f.map_zero c := by
+  have hc := congrArg (fun g ↦ g.hom c)
+    (eqToHom_comp_orderedSimplicialChainComplexCoeffMap_f_comp (K := K) f n)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hc
+  rw [ModuleCat.hom_semilinearMapAddEquiv_apply] at hc
+  simp only [Finsupp.mapRange.linearMap_apply, RingHom.coe_toSemilinearMap] at hc
+  -- `hc` is the claim, read in the restriction of scalars, whose carrier and elements are those of
+  -- the chains with coefficients in `S`.
+  exact hc
+
+-- `simp` uses the lemma above.
+example (f : R →+* S) (n : ℕ) (c : OrderedSimplicialChain K R n) :
+    (eqToHom (orderedSimplicialChainComplex_X S n)).hom
+        (((orderedSimplicialChainComplexCoeffMap K f).f n).hom
+          ((eqToHom (orderedSimplicialChainComplex_X R n).symm).hom c)) =
+      Finsupp.mapRange f f.map_zero c := by
+  simp
+
+end TauCeti
 
 namespace PreAbstractSimplicialComplex
 

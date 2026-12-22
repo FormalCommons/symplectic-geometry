@@ -147,6 +147,49 @@ theorem markSection_inj {k k' : Fin n ⊕ Fin r} :
   exact (c.fibre b).marking.point_injective <|
     c.eq_of_fibreHomeomorph_mk_eq ((c.fibre b).marking.point_notMem_flagPointSet _) this
 
+
+/-- **The lift of the normalization is injective off the flag points**: there the glued curve
+identifies no points, and the fibre homeomorphism and the inclusion of the smooth locus are
+injective. -/
+theorem injOn_normalizationLift :
+    Set.InjOn (c.normalizationLift b) (flagPointSet (c.fibre b).data)ᶜ :=
+  fun z hz z' hz' h ↦ c.eq_of_fibreHomeomorph_mk_eq hz <| by
+    rw [← (c.normalizationLift_spec b hz).1, h, (c.normalizationLift_spec b hz').1]
+
+/-- **The lift of the normalization sends the marks to the mark sections.** -/
+theorem normalizationLift_point (k : Fin n ⊕ Fin r) :
+    c.normalizationLift b ((c.fibre b).marking.point k) = c.markSection k b := by
+  rw [← c.fibrePoint_markSection b k, normalizationLift_fibrePoint]
+
+/-- The lift of the normalization sends the auxiliary marks over `b` to the values at `b` of the
+sections of the auxiliary marks. -/
+theorem normalizationLift_comp_point_comp_inr :
+    c.normalizationLift b ∘ (c.fibre b).marking.point ∘ Sum.inr =
+      fun j ↦ c.markSection (.inr j) b :=
+  funext fun j ↦ c.normalizationLift_point b (.inr j)
+
+variable {b}
+
+/-- **Lifting positions of the auxiliary marks is continuous** where the lift of the
+normalization is continuous off the flag points. -/
+theorem continuousOn_normalizationLift_comp
+    (hl : ContinuousOn (c.normalizationLift b) (flagPointSet (c.fibre b).data)ᶜ) :
+    ContinuousOn (fun x : Fin r' → Σ i, (c.fibre b).X i ↦ c.normalizationLift b ∘ x)
+      (c.fibre b).marking.auxiliaryPositions :=
+  continuousOn_pi.2 fun j ↦ hl.comp (continuous_apply j).continuousOn fun _ hx ↦
+    (Marking.mem_auxiliaryPositions_iff.1 hx |>.2 j).1
+
+/-- **Lifting positions of the auxiliary marks is smooth** where the lift of the normalization is
+smooth off the flag points. -/
+theorem contMDiffOn_normalizationLift_comp
+    (hl : ContMDiffOn 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
+      (c.normalizationLift b) (flagPointSet (c.fibre b).data)ᶜ) :
+    ContMDiffOn (ModelWithCorners.pi fun _ : Fin r' ↦ 𝓘(ℝ, ℂ))
+      (ModelWithCorners.pi fun _ : Fin r' ↦ 𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
+      (fun x : Fin r' → Σ i, (c.fibre b).X i ↦ c.normalizationLift b ∘ x)
+      (c.fibre b).marking.auxiliaryPositions :=
+  contMDiffOn_pi_iff.2 fun j ↦ hl.comp contMDiffOn_apply fun _ hx ↦
+    (Marking.mem_auxiliaryPositions_iff.1 hx |>.2 j).1
 end FibrePoint
 
 /-! ### New marks on a fibre -/
@@ -172,6 +215,19 @@ theorem markSection_inr_mem_newMarkPositions (b : c.B) :
   refine ⟨fun j ↦ c.proj_incl_markSection _ b, fun j j' h ↦ ?_, fun j a h ↦ ?_⟩
   · exact Sum.inr_injective ((c.markSection_inj b).mp h)
   · exact Sum.inr_ne_inl ((c.markSection_inj b).mp h)
+
+/-- **A position of new marks in the normalization, lifted to the smooth locus, is a position of
+new marks.** -/
+theorem mk_normalizationLift_comp_mem_newMarkPositions {b : c.B}
+    {x : Fin r' → Σ i, (c.fibre b).X i} (hx : x ∈ (c.fibre b).marking.auxiliaryPositions) :
+    (b, c.normalizationLift b ∘ x) ∈ c.newMarkPositions r' := by
+  rw [Marking.mem_auxiliaryPositions_iff] at hx
+  refine ⟨fun j ↦ c.proj_incl_normalizationLift b (hx.2 j).1,
+    fun i i' h ↦ hx.1 (c.injOn_normalizationLift b (hx.2 i).1 (hx.2 i').1 h), fun j a h ↦
+    (hx.2 j).2 a ?_⟩
+  rw [← c.normalizationLift_point b (.inl a)] at h
+  exact c.injOn_normalizationLift b (hx.2 j).1
+    ((c.fibre b).marking.point_notMem_flagPointSet _) h
 
 variable {c} {b : c.B} {y : Fin r' → c.Y} (hy : (b, y) ∈ c.newMarkPositions r')
 
