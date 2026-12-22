@@ -11,6 +11,7 @@ public import Mathlib.Geometry.Manifold.ContMDiff.Constructions
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Pi
+import TauCeti.Topology.Constructions.Pi
 
 /-!
 # Arrows with no auxiliary labels, and arrows from the sets of auxiliary marks
@@ -39,7 +40,9 @@ merge.
   labels, as an arrow between markings with the same distinguished marks and no auxiliary label.
 * `TauCeti.NodalGluing.Marking.auxiliaryPositions`: the tuples of points that can replace the
   auxiliary marks of a marking: pairwise distinct, and neither flag points nor distinguished
-  marks. The tuples may be labelled by any type, not only by that of the auxiliary labels.
+  marks. The tuples may be labelled by any type, not only by that of the auxiliary labels. They
+  form an open set of tuples when the type of labels is finite
+  (`TauCeti.NodalGluing.Marking.isOpen_auxiliaryPositions`).
 * `TauCeti.NodalGluing.Marking.withAuxiliary`: the marking with the same distinguished marks and
   the auxiliary marks replaced by such a tuple, whose labels become the new auxiliary labels.
   Moving them to where they are gives the marking back
@@ -305,6 +308,22 @@ theorem auxiliaryPositions_withAuxiliary {R'' : Type*} :
     (m.withAuxiliary x hx).auxiliaryPositions (R' := R'') = m.auxiliaryPositions := by
   ext y
   simp [mem_auxiliaryPositions_iff]
+
+/-- **The positions of the auxiliary marks form an open set**: pairwise distinctness and avoiding
+the finitely many flag points and distinguished marks are open conditions on a finite tuple of
+points of a Hausdorff space. -/
+theorem isOpen_auxiliaryPositions [∀ i, TopologicalSpace (X i)] [∀ i, T2Space (X i)]
+    [Finite Flag] [Finite N] [Finite R'] (m : Marking d (N ⊕ R)) :
+    IsOpen (m.auxiliaryPositions (R' := R')) := by
+  have h : m.auxiliaryPositions (R' := R') = {x | Function.Injective x} ∩
+      ⋂ j, ((fun x : R' → Σ i, X i ↦ x j) ⁻¹' (flagPointSet d)ᶜ ∩
+        ⋂ a, (fun x : R' → Σ i, X i ↦ x j) ⁻¹' {m.point (.inl a)}ᶜ) := by
+    ext x
+    simp [mem_auxiliaryPositions_iff]
+  rw [h]
+  exact TauCeti.isOpen_setOf_injective.inter (isOpen_iInter_of_finite fun j ↦
+    ((flagPointSet_finite d).isClosed.isOpen_compl.preimage (continuous_apply j)).inter
+      (isOpen_iInter_of_finite fun _ ↦ isOpen_compl_singleton.preimage (continuous_apply j)))
 
 end TauCeti.NodalGluing.Marking
 

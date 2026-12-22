@@ -486,6 +486,26 @@ theorem read_eq_symm_add (x : B.stable × B.unstable) :
     B.read x = B.q.symm ((B.stableEquivRange x.1 : E) + B.unstableEquivKer x.2) := by
   rw [read_def, addL_apply_eq_add]
 
+/-- **The exit coordinate of a broken trajectory between two boxes.** Let the time-`T` map of the
+negative gradient flow carry the point of the unstable subspace of `B` with coordinate `z` to the
+point `z'` of the stable subspace of `B'`, and let `B.addL (0, z)` and `B.addL (0, v)` lie in the
+target of the chart of `B`. If the time-`T` map also carries the point that `B` reads as `(0, v)`
+to the point that `B'` reads as `(w₀, 0)`, where `w₀` is the stable vector with value `z'`, then
+`v = z`. -/
+theorem eq_of_negGradientFlow_read_eq {c' : M} (B' : NegGradientBoxChart g hf c') {T : ℝ}
+    {z v : B.unstable} (hz : B.addL (0, z) ∈ B.q.target) (hv : B.addL (0, v) ∈ B.q.target)
+    {z' : E} (hPz' : z' ∈ range B'.P)
+    (hT : negGradientFlow g hf T (B.q.symm (B.unstableEquivKer z)) = B'.q.symm z')
+    (hflow : negGradientFlow g hf T (B.read (0, v)) =
+      B'.read (B'.stableEquivRange.symm ⟨z', hPz'⟩, 0)) : v = z := by
+  have hs : MapsTo B.addL {(0, v), (0, z)} B.q.target := by
+    rintro _ (rfl | rfl) <;> assumption
+  refine (Prod.mk.inj (B.injOn_read hs (Or.inl rfl) (Or.inr rfl)
+    (((negGradientFlow g hf).toHomeomorph T).injective ?_))).2
+  rw [Flow.toHomeomorph_apply, Flow.toHomeomorph_apply, hflow, B'.read_eq_symm_add,
+    B.read_eq_symm_add]
+  simpa using hT.symm
+
 /-- The stable coordinate of a point `x` of `M` in a box chart: the vector of the stable subspace
 at the critical point whose reading in the model space is the projection `P (B.q x)` of the chart
 value of `x` onto the range of `P`. -/
