@@ -65,7 +65,7 @@ Ceti's `exists_pos_forall_exists_isBubbleTree_subseq_off_finset_translates_of_en
 namespace `TauCeti.SmoothTwoForm.IsNondegenerate`
 (`TauCeti.Geometry.Symplectic.Floer.Trajectory.Compactness.Tree`), which does the same for fixed
 data of period one in `t`. The trees with mass gap alone are those trees, for the threshold
-`δ = η + 1`, without their neck bounds (`TauCeti.SmoothTwoForm.IsBubbleTreeNeck.isBubbleTree`).
+`δ = η + 1`, without their neck bounds (`TauCeti.SmoothTwoForm.IsBubbleTreeWith.isBubbleTree`).
 
 ## References
 
@@ -152,14 +152,11 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylin
   -- The trees are built on a bounded open set `V` about `Z`, of height two in `t`.
   obtain ⟨S, hS⟩ := Z.finite_toSet.isBounded.subset_ball (0 : ℝ × ℝ)
   set V : Set (ℝ × ℝ) := ball 0 S ∩ univ ×ˢ Ioo (-1) 1
-  have hu (k : ℕ) : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞)
-      (fun w : ℝ × ℝ ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) :=
-    (x k).contMDiff_cylinderMap (i k) |>.comp
-      ((contDiff_const.add contDiff_fst).prodMk contDiff_snd).contMDiff
   -- The energy densities of the shifted cylinders are continuous, so integrable on `V`.
   have hint (k : ℕ) : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ (r k))
       (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2))) V :=
-    ((σ.continuous_floerEnergyDensity_cylinderKt φ (r k) ((hu k).of_le (by simp))
+    ((σ.continuous_floerEnergyDensity_cylinderKt φ (r k)
+      (((x k).contMDiff_cylinderMap_comp_add (i k) (c k)).of_le (by simp))
       ).continuousOn.integrableOn_compact (isCompact_closedBall 0 S)).mono_set
       (inter_subset_left.trans ball_subset_closedBall)
   -- The energy density of the limit has period one in `t`, so it is integrable on `V`.
@@ -183,7 +180,7 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylin
       (he := fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj
       (hU.mem_nhds (hCU hr₀C)) (isOpen_ball.inter (isOpen_univ.prod isOpen_Ioo))
       (fun D _ _ ↦ ⟨c', B, hFU.mono subset_rfl (subset_univ D)⟩)
-      hrψ (fun k ↦ (hu (ψ k)).contMDiffOn)
+      hrψ (fun k ↦ ((x (ψ k)).contMDiff_cylinderMap_comp_add (i (ψ k)) (c (ψ k))).contMDiffOn)
       (fun k z _ ↦ (x (ψ k)).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i (ψ k))
         (hr' (ψ k)) z)
       (fun k ↦ hint (ψ k))
