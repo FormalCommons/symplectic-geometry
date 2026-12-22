@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Cohomology.Excision
+public import SymplecticGeometry.Topology.ContinuousMap.Basic
 import SymplecticGeometry.Topology.Category.TopPair
 
 /-!
@@ -102,14 +103,14 @@ theorem injective_singularCohomologyMap_ofSubsetMap_subtypeVal_univ_comp {Y : Ty
     Function.Injective (ConcreteCategory.hom (TopPair.singularCohomologyMap (R := R) (k := k)
       (M := M) (ofSubsetMap (X := TopCat.of (univ : Set Y)) (Y := TopCat.of Y)
         (TopCat.ofHom (ContinuousMap.subtypeVal univ)) (B := {⟨y, mem_univ y⟩}ᶜ)
-        (B' := {y}ᶜ) (fun _ hw h ↦ hw (Subtype.ext (Set.mem_singleton_iff.1 h))) ≫
+        (B' := {y}ᶜ) (ContinuousMap.mapsTo_subtypeVal_compl_singleton _ _) ≫
         i.hom) n)) := by
   let j := ofSubsetIso (X := TopCat.of (univ : Set Y)) (Y := TopCat.of Y)
     (Homeomorph.Set.univ Y) (B := {⟨y, mem_univ y⟩}ᶜ) (B' := {y}ᶜ)
     (fun w ↦ by simp [Subtype.ext_iff]) ≪≫ i
   have hj : j.hom = ofSubsetMap (X := TopCat.of (univ : Set Y)) (Y := TopCat.of Y)
       (TopCat.ofHom (ContinuousMap.subtypeVal univ)) (B := {⟨y, mem_univ y⟩}ᶜ)
-      (B' := {y}ᶜ) (fun _ hw h ↦ hw (Subtype.ext (Set.mem_singleton_iff.1 h))) ≫ i.hom := by
+      (B' := {y}ᶜ) (ContinuousMap.mapsTo_subtypeVal_compl_singleton _ _) ≫ i.hom := by
     rw [Iso.trans_hom]
     congr 1
     refine hom_ext_of_fst _ (ConcreteCategory.hom_ext _ _ fun w ↦ ?_)
