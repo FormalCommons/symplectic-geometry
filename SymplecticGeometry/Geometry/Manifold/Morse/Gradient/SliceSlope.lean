@@ -426,12 +426,12 @@ theorem exists_forall_ge_lipschitzOnWith_read_image_exits_comp_negGradientFlow
   obtain ⟨σ, hσ, H⟩ :=
     exists_lipschitzOnWith_read_image_exits_comp_negGradientFlow g hMS hf hc hc' B B' hρq hU hρq'
       hS' hsmall hjoint hexit hzδ hzρ hz' hPz' hT hΨ rfl hC
-  -- Both `σ` and `σ'` have values in `C` and graph in `V_T`, so they agree, as `C` meets the slice
-  -- space only in `0`.
-  have hσσ : σ = σ' := by
-    refine ContinuousLinearMap.ext fun w ↦ sub_eq_zero.1 ?_
-    refine Submodule.disjoint_def.1 hC.disjoint _ ?_ (sub_mem (hσ w).1 (hσ' w).1)
-    simpa using sub_mem (hσ w).2 (hσ' w).2
+  -- Both `σ` and `σ'` have values in `C` and graph in `V_T`, which is transverse to the first
+  -- factor as it contains a graph, so they agree.
+  have hσσ : σ = σ' := ContinuousLinearMap.coe_injective <|
+    (Submodule.existsUnique_linearMap_mem_and_prodMk_mem
+      (Submodule.sup_range_inl_eq_top_of_forall_prodMk_mem fun w ↦ (hσ' w).2) hC).unique
+      hσ hσ'
   refine ⟨C, hC, H _ ?_⟩
   rw [hσσ]
   calc ‖eS‖₊ * ‖σ'‖₊ * ‖eU‖₊ ≤ ‖eS‖₊ * K * ‖eU‖₊ := by gcongr
