@@ -50,6 +50,13 @@ coordinates of `X`. When `r` is compatible, Tau Ceti's
 (`SymplecticGeometry.PLCell.IsCompatible.faceRetriangulation`), whose vertices are ordered as
 their extensions by zero are ordered in `r`, and which is compatible with the strata of the face.
 
+Conversely, compatible retriangulations of the codimension-one faces that agree where they meet,
+once carried into the coordinates of `X` by extension by zero, are induced by one compatible
+retriangulation of `X` (`SymplecticGeometry.PLCell.exists_isCompatible_faceComplex_eq`). It is
+obtained from `OrderedTriangulation.Retriangulation.exists_isSubdivision_forall_restrict_eq`
+applied to the trivial retriangulation; every stratum other than `⊤` lies below a
+codimension-one one, since there are finitely many strata.
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.stratumComplex`: the closed stratum of `s` as a subcomplex of the
@@ -78,6 +85,11 @@ their extensions by zero are ordered in `r`, and which is compatible with the st
   on a face is the set of simplices of the retriangulation lying in the closed stratum.
 * `SymplecticGeometry.PLCell.IsCompatible.isCompatible_faceRetriangulation`: the retriangulation
   induced on a face is compatible with the strata of the face.
+* `SymplecticGeometry.PLCell.map_extendByZero_face_stratumComplex`: extended by zero, the stratum
+  complexes of a face are those of the cell.
+* `SymplecticGeometry.PLCell.exists_isCompatible_faceComplex_eq`: compatible retriangulations of
+  the codimension-one faces that agree on their overlaps are induced by a compatible
+  retriangulation of the cell.
 * `SymplecticGeometry.PLCell.faceComplex_default` and
   `SymplecticGeometry.PLCell.map_extendByZero_faceComplex_top`: the trivial retriangulation
   induces the trivial ones, and at the greatest stratum the induced complex is that of `r`.
@@ -455,7 +467,115 @@ theorem isCompatible_default_faceRetriangulation_complex (s : X.Idx) :
       (default : (X.face s).triangulation.Retriangulation).complex := by
   simp
 
+/-- Extending by zero along the inclusion of the vertices of the face of `X` at `s` carries the
+stratum complex of a stratum `t` of the face to the stratum complex of `t` in `X`. -/
+theorem map_extendByZero_face_stratumComplex (t : (X.face s).Idx) :
+    ((X.face s).stratumComplex t).map
+        (Function.ExtendByZero.linearMap ℝ ℝ (X.faceVertexEmb s)).toAffineMap
+        (Function.ExtendByZero.linearMap_injective ℝ (M := ℝ)
+          (X.faceVertexEmb s).injective).injOn
+        (fun _ _ => ⟨_, eqOn_refl _ _⟩) =
+      X.stratumComplex t.val := by
+  rw [face_stratumComplex]
+  exact Geometry.SimplicialComplex.map_map_of_leftInvOn ((X.leftInvOn_extendByZero_funLeft s).mono
+    (Geometry.SimplicialComplex.space_mono (stratumComplex_mono t.property)))
+
+/-- Let `ρ` be a retriangulation of the face of `X` at `s` compatible with the strata of the face,
+carried into the coordinates of `X` by extension by zero. For a stratum `u` of the face, the
+simplices of `ρ` whose closed simplices lie in the closed stratum of `u` in `X` subdivide the
+stratum complex of `u` in `X`. -/
+theorem IsCompatible.map_extendByZero_restrictConvexHull_isSubdivision
+    {ρ : (X.face s).triangulation.Retriangulation} (hρ : (X.face s).IsCompatible ρ)
+    (u : (X.face s).Idx) :
+    ((ρ.complex.map (Function.ExtendByZero.linearMap ℝ ℝ (X.faceVertexEmb s)).toAffineMap
+        (Function.ExtendByZero.linearMap_injective ℝ (M := ℝ)
+          (X.faceVertexEmb s).injective).injOn
+        (fun _ _ => ⟨_, eqOn_refl _ _⟩)).restrictConvexHull
+      (X.stratumComplex u.val).space).IsSubdivision (X.stratumComplex u.val) := by
+  have hinj := Function.ExtendByZero.linearMap_injective ℝ (M := ℝ) (X.faceVertexEmb s).injective
+  have h := (hρ u).map (f := (Function.ExtendByZero.linearMap ℝ ℝ
+    (X.faceVertexEmb s)).toAffineMap) (hf := hinj.injOn) (haff := fun _ _ => ⟨_, eqOn_refl _ _⟩)
+  have hspace : (Function.ExtendByZero.linearMap ℝ ℝ (X.faceVertexEmb s)).toAffineMap ''
+      ((X.face s).stratumComplex u).space = (X.stratumComplex u.val).space := by
+    have := congrArg Geometry.SimplicialComplex.space (map_extendByZero_face_stratumComplex u)
+    exact Geometry.SimplicialComplex.space_map.symm.trans this
+  have e := Geometry.SimplicialComplex.restrictConvexHull_map (K := ρ.complex)
+    (B := ((X.face s).stratumComplex u).space)
+    (Function.ExtendByZero.linearMap ℝ ℝ (X.faceVertexEmb s)).toAffineMap hinj.injOn
+    fun _ _ => ⟨_, eqOn_refl _ _⟩
+  rw [hspace] at e
+  rw [map_extendByZero_face_stratumComplex] at h
+  exact (congrArg (fun K => K.IsSubdivision (X.stratumComplex u.val)) e).mpr h
+
 end FaceCoordinates
+
+/-! ### Extending compatible retriangulations of the faces -/
+
+/-- **Extension of compatible retriangulations of the boundary faces.** Suppose given, for each
+codimension-one stratum `t` of a cell `X` (one covered by `⊤`), a retriangulation `ρ t` of the
+face of `X` at `t` compatible with the strata of the face, such that any two agree on their
+overlap: carried into the coordinates of `X` by extension by zero, the simplices of `ρ t` with
+vertices in the closed stratum of `t'` are simplices of `ρ t'`. Then there is a retriangulation
+`r` of `X`, compatible with the strata, whose induced complex on the face at each such `t` is the
+complex of `ρ t`. -/
+theorem exists_isCompatible_faceComplex_eq
+    (ρ : ∀ t : {t : X.Idx // t ⋖ ⊤}, (X.face t.val).triangulation.Retriangulation)
+    (hρ : ∀ t, (X.face t.val).IsCompatible (ρ t))
+    (hρρ : ∀ t t', ((ρ t).complex.map
+        (Function.ExtendByZero.linearMap ℝ ℝ (X.faceVertexEmb t.val)).toAffineMap
+        (Function.ExtendByZero.linearMap_injective ℝ (M := ℝ)
+          (X.faceVertexEmb t.val).injective).injOn
+        (fun _ _ => ⟨_, eqOn_refl _ _⟩)).restrict (X.stratumComplex t'.val).space ≤
+      (ρ t').complex.map (Function.ExtendByZero.linearMap ℝ ℝ (X.faceVertexEmb t'.val)).toAffineMap
+        (Function.ExtendByZero.linearMap_injective ℝ (M := ℝ)
+          (X.faceVertexEmb t'.val).injective).injOn
+        (fun _ _ => ⟨_, eqOn_refl _ _⟩)) :
+    ∃ r : X.triangulation.Retriangulation,
+      X.IsCompatible r ∧ ∀ t, X.faceComplex r t.val = (ρ t).complex := by
+  have hinj : ∀ t : X.Idx, Function.Injective
+      (Function.ExtendByZero.linearMap ℝ ℝ (X.faceVertexEmb t)) := fun t =>
+    Function.ExtendByZero.linearMap_injective ℝ (M := ℝ) (X.faceVertexEmb t).injective
+  have hLA : ∀ t : {t : X.Idx // t ⋖ ⊤}, ((ρ t).complex.map
+      (Function.ExtendByZero.linearMap ℝ ℝ (X.faceVertexEmb t.val)).toAffineMap
+      (hinj t.val).injOn (fun _ _ => ⟨_, eqOn_refl _ _⟩)).IsSubdivision
+        (X.stratumComplex t.val) := fun t => by
+    have h := (ρ t).isSubdivision.map
+      (f := (Function.ExtendByZero.linearMap ℝ ℝ (X.faceVertexEmb t.val)).toAffineMap)
+      (hf := (hinj t.val).injOn) (haff := fun _ _ => ⟨_, eqOn_refl _ _⟩)
+    have hK : (X.face t.val).triangulation.K.coordComplex.map
+        (Function.ExtendByZero.linearMap ℝ ℝ (X.faceVertexEmb t.val)).toAffineMap
+        (hinj t.val).injOn (fun _ _ => ⟨_, eqOn_refl _ _⟩) = X.stratumComplex t.val := by
+      simpa only [stratumComplex_top, coe_top_face] using
+        map_extendByZero_face_stratumComplex (s := t.val) ⊤
+    rwa [hK] at h
+  obtain ⟨r, -, hr⟩ :=
+    (default : X.triangulation.Retriangulation).exists_isSubdivision_forall_restrict_eq
+      (fun t => by
+        rw [OrderedTriangulation.Retriangulation.default_complex]; exact stratumComplex_le _)
+      hLA (fun t => Geometry.SimplicialComplex.finite_faces_map_iff.2 (ρ t).finite_faces) hρρ
+  have hrc : ∀ t : {t : X.Idx // t ⋖ ⊤},
+      r.complex.restrictConvexHull (X.stratumComplex t.val).space = (ρ t).complex.map
+        (Function.ExtendByZero.linearMap ℝ ℝ (X.faceVertexEmb t.val)).toAffineMap
+        (hinj t.val).injOn (fun _ _ => ⟨_, eqOn_refl _ _⟩) := fun t => by
+    rw [← (hLA t).space_eq]
+    have hle := Geometry.SimplicialComplex.restrict_le (K := r.complex)
+      (B := (X.stratumComplex t.val).space)
+    rw [hr t] at hle
+    have := Fintype.ofFinite X.triangulation.ι
+    exact Geometry.SimplicialComplex.restrictConvexHull_space_of_le hle
+  refine ⟨r, fun u => ?_, fun t => ?_⟩
+  · rcases (le_top : u ≤ ⊤).eq_or_lt with rfl | hu
+    · rw [stratumComplex_top, Geometry.SimplicialComplex.restrictConvexHull_eq_self.2
+        r.space_complex.le]
+      exact r.isSubdivision
+    · obtain ⟨t, hut, ht⟩ := exists_le_covBy_of_lt hu
+      rw [← inter_eq_right.2 (Geometry.SimplicialComplex.space_mono (stratumComplex_mono hut)),
+        ← Geometry.SimplicialComplex.restrictConvexHull_restrictConvexHull, hrc ⟨t, ht⟩]
+      exact (hρ ⟨t, ht⟩).map_extendByZero_restrictConvexHull_isSubdivision
+        (⟨u, hut⟩ : (X.face t).Idx)
+  · simp only [faceComplex_def, hrc t]
+    exact Geometry.SimplicialComplex.map_map_of_leftInvOn fun y _ =>
+      Function.ExtendByZero.funLeft_linearMap ℝ (X.faceVertexEmb t.val).injective y
 
 end PLCell
 
