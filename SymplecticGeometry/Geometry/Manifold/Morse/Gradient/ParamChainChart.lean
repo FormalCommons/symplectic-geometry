@@ -692,13 +692,7 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
             (ContinuousLinearMap.IsIdempotentElem.isCompl (D.B k).isIdempotentElem_P) x)))
     {V : Submodule ℝ (LinearMap.range ((D.B (k + 1)).P : E →ₗ[ℝ] E) ×
       LinearMap.ker ((D.B (k + 1)).P : E →ₗ[ℝ] E))}
-    (hV : V = ((LinearMap.ker ((D.B k).P : E →ₗ[ℝ] E)).map
-        (fderiv ℝ ((D.B (k + 1)).q ∘ negGradientFlow g hf (D.T (k + 1)) ∘ (D.B k).q.symm)
-          ((D.B k).unstableEquivKer z) : E →ₗ[ℝ] E)).map
-        ((Submodule.prodEquivOfIsCompl _ _
-          (ContinuousLinearMap.IsIdempotentElem.isCompl (D.B (k + 1)).isIdempotentElem_P)).symm :
-          E →ₗ[ℝ] LinearMap.range ((D.B (k + 1)).P : E →ₗ[ℝ] E) ×
-            LinearMap.ker ((D.B (k + 1)).P : E →ₗ[ℝ] E)))
+    (hV : V = (D.B k).transportedTangent (D.B (k + 1)) (D.T (k + 1)) ((D.B k).unstableEquivKer z))
     {C : Submodule ℝ (LinearMap.range ((D.B (k + 1)).P : E →ₗ[ℝ] E))}
     (hC : IsCompl (V.comap (LinearMap.inl ℝ _ _)) C)
     {pr : (D.B (k + 1)).stable → V.comap (LinearMap.inl ℝ _ _)}
