@@ -142,7 +142,48 @@ theorem stalkFunctor_map_sliceOrientationSheafIso_hom
                 (orientationSheaf k T I)).presheaf).hom s ≫
           (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
             (TopCat.ofHom (ContinuousMap.subtypeVal C)) (orientationSheaf k T I) (y : C)).inv).hom) := by
+  let := h.chartedSpace
+  have := ChartedSpace.locallyCompactSpace E (I.interior T)
+  have := ChartedSpace.locallyCompactSpace E' (I'.interior C)
+  have hyT : (y : T) ∈ I.interior T := (h.mem_interior_iff _).1 y.property
+  -- the side of `T`: the base change isomorphism on stalks, read in the stalks of
+  -- `orientationSheaf k T I`
+  have hT : ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) (y : C)).map
+          (h.pullbackOrientationSheafIso k).hom.hom ≫
+        TopCat.Presheaf.stalkPushforward (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C)))
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
+            ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
+              (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))).presheaf y ≫
+        (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom h.interiorInclusion) _ y).inv) ≫
+        (orientationKSheafStalkIso k (I.interior T) (h.interiorInclusion y)).hom =
+      (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+        (TopCat.ofHom (ContinuousMap.subtypeVal C)) (orientationSheaf k T I) (y : C)).inv ≫
+        (orientationSheafInteriorStalkIso k T I (h.interiorInclusion y)).hom := by
+    have key : ∀ (G' : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of T)) (p : orientationSheaf k T I = G'),
+        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) (y : C)).map
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).map
+            (eqToHom p)).hom ≫
+          (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (ContinuousMap.subtypeVal C)) G' (y : C)).inv =
+        (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (ContinuousMap.subtypeVal C))
+          (orientationSheaf k T I) (y : C)).inv ≫
+          eqToHom (congrArg (fun G ↦ G.presheaf.stalk (y : T)) p) := by
+      rintro _ rfl
+      simp
+      exact (Category.comp_id _).symm
+    rw [h.stalkFunctor_map_pullbackOrientationSheafIso_hom (k := k) y, orientationSheafInteriorStalkIso_def]
+    simp only [Iso.trans_hom, eqToIso.hom, Category.assoc]
+    have e := key _ (orientationSheaf_def k T I) =≫
+      (TopCat.Presheaf.stalkPushforward (ModuleCat.{w} k)
+        (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior T)))
+        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
+          (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)).presheaf
+        (h.interiorInclusion y) ≫
+        (orientationKSheafStalkIso k (I.interior T) (h.interiorInclusion y)).hom)
+    erw [Iso.trans_hom, TopCat.Presheaf.stalkPushforwardIso_hom, Category.assoc]
+    exact e.trans (Category.assoc _ _ _)
   sorry
+
 
 
 end IsNormalCoordinate
