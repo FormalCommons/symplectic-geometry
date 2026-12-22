@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Sphere.Equator
 public import TauCeti.Analysis.InnerProductSpace.LinearIsometry
 public import TauCeti.Geometry.Sphere.LinearIsometry
+import SymplecticGeometry.Data.Set.Function
 
 /-!
 # The projection onto the equator along a linear isometry
@@ -48,7 +49,7 @@ lemma mapsTo_unitSphereMap_compl_singleton (f : E →ₗᵢ[R] F) {p : sphere (0
     {q : sphere (0 : F) 1} (hpq : f p = q) :
     Set.MapsTo f.unitSphereMap ({p}ᶜ : Set (sphere (0 : E) 1)) {q}ᶜ := by
   have hq : f.unitSphereMap p = q := Subtype.ext ((f.coe_unitSphereMap_apply p).trans hpq)
-  exact fun x hx h ↦ hx (f.isometry_unitSphereMap.injective (h.trans hq.symm))
+  exact hq ▸ f.isometry_unitSphereMap.injective.mapsTo_compl_singleton p
 
 /-- A linear isometry taking the unit vector `p` to the unit vector `q` maps the unit sphere minus
 `p` and `-p` to the unit sphere minus `q` and `-q`. -/
