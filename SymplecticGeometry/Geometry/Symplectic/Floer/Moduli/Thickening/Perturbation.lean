@@ -50,6 +50,11 @@ Each term agrees with the pullback along `segmentMap`
 `SymplecticGeometry.Floer.ThickeningDatum.spherePerturbation_of_mem`), vanishes off the segment
 and for `e = 0`, and a sum of terms over finitely many data is the sum over those whose segment
 contains the cylinder (`SymplecticGeometry.Floer.ThickeningDatum.sum_cylinderPerturbation`).
+The terms are invariant under the group of the chart: replacing `e` by
+`α.ρ (α.permEquiv γ) e` and `φ` by an isomorphism, from the segment with any marking, that acts as
+`φ` followed by `α.chart.fibreIso γ b₀` does not change them
+(`SymplecticGeometry.Floer.ThickeningDatum.cylinderPerturbation_eq_of_coe_eq_trans_fibreIso`,
+`SymplecticGeometry.Floer.ThickeningDatum.spherePerturbation_eq_of_coe_eq_trans_fibreIso`).
 
 ## References
 
@@ -210,6 +215,40 @@ theorem spherePerturbation_zero (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (�
   rw [spherePerturbation]
   split_ifs
   · rw [map_zero, ZeroMemClass.coe_zero, CurveChart.pullback_zero]
+  · rfl
+
+/-- **The perturbation term on a cylinder is invariant under the group of the chart**: for `γ` in
+the group of the chart and an isomorphism `ψ` from the segment, with any marking `m'`, to the
+fibre over `γ • b₀` that acts as `φ` followed by `α.chart.fibreIso γ b₀`, the term of
+`α.ρ (α.permEquiv γ) e` along `ψ` is the term of `e` along `φ`. -/
+theorem cylinderPerturbation_eq_of_coe_eq_trans_fibreIso
+    {m' : Marking (D.segment a b h).data (Fin 2 ⊕ Fin α.r)} (γ : α.chart.Γ) (e : α.E)
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking)
+    {ψ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m' (α.chart.fibre (γ • b₀)).marking}
+    (hψ : ⇑ψ = ⇑(φ.trans (α.chart.fibreIso γ b₀))) (u : D.punctured → M)
+    (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
+    α.cylinderPerturbation h m' (α.ρ (α.permEquiv γ) e) ψ u i p =
+      α.cylinderPerturbation h m e φ u i p := by
+  simp only [cylinderPerturbation]
+  split_ifs
+  · rw [CurveChart.pullback_congr _ _ hψ, pullback_perturbation_trans_fibreIso]
+  · rfl
+
+/-- **The perturbation term on a sphere is invariant under the group of the chart**: for `γ` in
+the group of the chart and an isomorphism `ψ` from the segment, with any marking `m'`, to the
+fibre over `γ • b₀` that acts as `φ` followed by `α.chart.fibreIso γ b₀`, the term of
+`α.ρ (α.permEquiv γ) e` along `ψ` is the term of `e` along `φ`. -/
+theorem spherePerturbation_eq_of_coe_eq_trans_fibreIso
+    {m' : Marking (D.segment a b h).data (Fin 2 ⊕ Fin α.r)} (γ : α.chart.Γ) (e : α.E)
+    (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (α.chart.fibre b₀).marking)
+    {ψ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m' (α.chart.fibre (γ • b₀)).marking}
+    (hψ : ⇑ψ = ⇑(φ.trans (α.chart.fibreIso γ b₀))) (u : D.punctured → M) {v : D.V}
+    (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) :
+    α.spherePerturbation h m' (α.ρ (α.permEquiv γ) e) ψ u hv z =
+      α.spherePerturbation h m e φ u hv z := by
+  simp only [spherePerturbation]
+  split_ifs
+  · rw [CurveChart.pullback_congr _ _ hψ, pullback_perturbation_trans_fibreIso]
   · rfl
 
 /-- **The sum of the perturbation terms on a cylinder.** For finitely many data `α j`, each

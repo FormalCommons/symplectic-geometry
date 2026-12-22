@@ -35,6 +35,8 @@ merge.
 * `TauCeti.NodalGluing.AuxiliaryIso.autCongr`: conjugation by an arrow, an isomorphism between
   the automorphism groups of its source and its target, as in Mathlib's `Equiv.permCongr` and
   `AlgEquiv.autCongr`, and Tau Ceti's `LinearEquiv.autCongr`.
+* `TauCeti.NodalGluing.AuxiliaryIso.reindexPerm`: the identity of a curve, as the arrow from a
+  marking to the same marking with its auxiliary labels permuted by `π`, whose permutation is `π`.
 * `TauCeti.NodalGluing.AuxiliaryIso.ofIsEmpty`: the arrow with an empty type of auxiliary labels
   given by an isomorphism of nodal curves that fixes every distinguished label.
 * `TauCeti.NodalGluing.AuxiliaryIso.forgetAuxiliary`: an arrow between markings with auxiliary
@@ -302,6 +304,45 @@ theorem coe_forgetAuxiliary : ⇑(forgetAuxiliary (m := m) (m' := m') e hm hm') 
 theorem perm_forgetAuxiliary :
     (forgetAuxiliary (m := m) (m' := m') e hm hm').perm = Equiv.refl R :=
   perm_ofIsEmpty ..
+
+end AuxiliaryIso
+
+/-! ### Relabelling the auxiliary marks -/
+
+namespace AuxiliaryIso
+
+variable {N R : Type*}
+
+variable (I n) in
+/-- **The arrow that relabels the auxiliary marks** by a permutation `π`: the identity of the
+curve, as an arrow from `m` to `m` relabelled along `Sum.map id π.symm`, in which the auxiliary
+mark `j` of `m` has the label `π j`; its permutation is `π`. -/
+noncomputable def reindexPerm (m : Marking d (N ⊕ R)) (π : Equiv.Perm R) :
+    AuxiliaryIso I n m (m.reindex (Equiv.sumCongr (Equiv.refl N) π.symm).toEmbedding) where
+  toIso := Iso.refl I n d
+  perm := π
+  apply_inl' _ := by simp
+  apply_inr' _ := by simp
+
+variable (m : Marking d (N ⊕ R)) (π : Equiv.Perm R)
+
+@[simp]
+theorem toIso_reindexPerm : (reindexPerm I n m π).toIso = Iso.refl I n d :=
+  (rfl)
+
+/-- The arrow that relabels the auxiliary marks acts as the identity. -/
+@[simp]
+theorem reindexPerm_apply (x : Σ i, X i) : reindexPerm I n m π x = x :=
+  Iso.refl_apply x
+
+/-- The inverse of the arrow that relabels the auxiliary marks acts as the identity. -/
+@[simp]
+theorem reindexPerm_symm_apply (x : Σ i, X i) : (reindexPerm I n m π).symm x = x :=
+  (congrArg _ (reindexPerm_apply m π x).symm).trans (symm_apply_apply _ x)
+
+@[simp]
+theorem perm_reindexPerm : (reindexPerm I n m π).perm = π :=
+  (rfl)
 
 end AuxiliaryIso
 
