@@ -333,7 +333,7 @@ def forgetStabilize (hr : 2 < 2 * g + n) : curveModuli g n r → curveModuli g n
       have := hC'.isPrestableDomain.finite_ι
       obtain ⟨f⟩ := hC.isPrestableDomain.nonempty_stabilize_hom_stabilize (R' := Fin 0)
         hC'.isPrestableDomain (by simpa using hr) e
-      exact ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ f
+      exact ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ f
 
 /-- **The class of a curve after forgetting its auxiliary marks and stabilizing** is the class of
 its stabilization. -/
@@ -359,7 +359,7 @@ theorem forgetStabilize_mk_eq_mk (hr : 2 < 2 * g + n)
   have := hC.isPrestableDomain.finite_ι
   obtain ⟨f⟩ := hC.isPrestableDomain.nonempty_hom_stabilize (by simpa using hr) hD hD'
   rw [forgetStabilize_mk]
-  exact (ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ f).symm
+  exact (ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ f).symm
 
 end curveModuli
 

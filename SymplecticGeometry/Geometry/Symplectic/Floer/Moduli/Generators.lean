@@ -42,7 +42,8 @@ a capped orbit `p` of the Hamiltonian at the vertex `0` and a capped orbit `q` o
 * `Floer.trajectoryTriple hω harea hc σ p q h`: the triple with simplex `σ` and ends `p` and `q`.
   The vertex `i` of `σ` as a simplex of `jh ω` carries the Hamiltonian `σ.vertexH i`
   (`Floer.vertexH_jhObjEquiv_vertex`, from `Floer.JHSimplex.vertexH_pullback`), along which `p`
-  and `q` are carried to generators over the first and the last vertex.
+  and `q` are carried to generators over the first and the last vertex. Its hypothesis `h` is
+  `Floer.TrajectoryActionLT hω harea σ p q`: when `σ` is a vertex, `p` has less action than `q`.
 * `Floer.orbitGeneratorsEquiv hω harea hc σ p q h v`: the generators over the vertex `v` of the
   simplex of that triple are the capped orbits of `σ.vertexH v`, with the same action and
   grading (`Floer.action_orbitGeneratorsEquiv`, `Floer.grading_orbitGeneratorsEquiv`); it reads
@@ -194,6 +195,31 @@ theorem a_orbitGenerators_eq_of_heq {z : (SSet.toSemiSSet.obj (jh ω)).obj (op �
 
 variable (hω harea hc)
 
+/-- The **action condition** on the ends of a trajectory of type `(σ, p, q)`: when `σ` is a
+vertex (`n = 0`), the capped orbit `p` has less action than `q`, for the closed form `ω` and
+the area `area` of spherical classes (`harea`). It is the hypothesis `h` of `trajectoryTriple`. -/
+def TrajectoryActionLT (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
+    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) : Prop :=
+  n = 0 →
+    DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
+      (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+      harea p <
+    DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
+      (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+      harea q
+
+theorem trajectoryActionLT_def (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
+    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) :
+    TrajectoryActionLT hω harea σ p q ↔
+      (n = 0 →
+        DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
+          (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+          harea p <
+        DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
+          (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
+          harea q) :=
+  (Iff.rfl)
+
 /-- The **triple of a trajectory** of type `(σ, p, q)`: the triple of `orbitGenerators` with
 simplex `σ`, a family of Floer data over the `n`-simplex, and ends the capped orbit `p` of the
 Hamiltonian at the vertex `0` and the capped orbit `q` of that at the vertex `n`, carried to
@@ -201,13 +227,7 @@ generators over the first and the last vertex of `σ` along `vertexH_jhObjEquiv_
 is a vertex, the action of `p` is less than that of `q` (`h`). -/
 @[expose] noncomputable def trajectoryTriple (σ : JHSimplex ω n)
     (p : DiscCappedOrbit ω (σ.vertexH 0)) (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n)))
-    (h : n = 0 →
-      DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
-        (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
-        harea p <
-      DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
-        (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
-        harea q) :
+    (h : TrajectoryActionLT hω harea σ p q) :
     Triple (orbitGenerators hω harea hc) where
   n := n
   σ := (jhObjEquiv ω n).symm σ
@@ -215,18 +235,12 @@ is a vertex, the action of `p` is less than that of `q` (`h`). -/
   q := cast (congrArg (DiscCappedOrbit ω) (vertexH_jhObjEquiv_vertex σ (Fin.last n)).symm) q
   lt hn :=
     (a_orbitGenerators_eq_of_heq (vertexH_jhObjEquiv_vertex σ 0) _ (cast_heq _ p)).trans_lt
-      ((h hn).trans_eq (a_orbitGenerators_eq_of_heq
+      (((trajectoryActionLT_def hω harea σ p q).1 h hn).trans_eq (a_orbitGenerators_eq_of_heq
         (vertexH_jhObjEquiv_vertex σ (Fin.last n)) _ (cast_heq _ q)).symm)
 
 variable {hω harea hc} (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
   (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n)))
-  (h : n = 0 →
-    DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0)
-      (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
-      harea p <
-    DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n))
-      (SmoothForm.isSmoothForm_of_leInfty ω 1) ((SmoothForm.isClosed_def ω).1 hω.isClosed)
-      harea q)
+  (h : TrajectoryActionLT hω harea σ p q)
 
 @[simp]
 theorem n_trajectoryTriple : (trajectoryTriple hω harea hc σ p q h).n = n :=
