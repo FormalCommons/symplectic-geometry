@@ -11,6 +11,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
+import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreIso
 
 /-!
 # Unfoldings of charts of stable curves, and the Deligne–Mumford hypothesis
@@ -388,19 +389,6 @@ theorem exists_smul_ne_of_ne_one (b : c.B) {δ : c.Γ} (hδ : δ ≠ 1) :
     intro z
     simpa [AuxiliaryAut.one_def] using hfix _ (c.fibreHomeomorph b z).property
   exact hδ (congrArg Subtype.val ((c.bijective_stabilizerToAut b).1 h₁))
-
-/-- **An arrow between two curves of a chart that fixes the total space is an identity**: if an
-arrow `f` from the curve over `b` to the curve over `b'` sends each point of the fibre over `b` to
-itself in the total space, then `b = b'` and `f` is the identity, read through `eqToHom`. -/
-theorem exists_eq_eqToHom_of_fibreHomeomorph {b b' : c.B} (f : c.fibre b ⟶ c.fibre b')
-    (hf : ∀ z, (c.fibreHomeomorph b' (f.toIso.gluedCurveHomeomorph z) : c.X) =
-      c.fibreHomeomorph b z) :
-    ∃ h : b = b', f = eqToHom (congrArg c.fibre h) := by
-  obtain rfl : b' = b := c.eq_of_fibreHomeomorph (fun z ↦ f.toIso z) fun z ↦ by
-    simpa [Iso.gluedCurveHomeomorph_mk] using hf (Quotient.mk _ z)
-  refine ⟨rfl, ?_⟩
-  rw [eqToHom_refl, AuxiliaryMarkedCurve.id_def]
-  exact c.aut_ext (e := f) (e' := AuxiliaryIso.refl ..) fun z ↦ by simpa using hf z
 
 namespace Unfolding
 
