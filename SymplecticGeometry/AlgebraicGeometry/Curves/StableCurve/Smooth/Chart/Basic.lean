@@ -710,30 +710,26 @@ noncomputable def coordIndexEquiv [Fintype L] : l.CoordIndex ≃ Fin (Fintype.ca
 /-- The branch `(f, false)`, from the first end of the node `f` to its second end, lies on the
 path in the tree from the first end to the mark of the third label of `f`. -/
 theorem crosses_fst_quad_two (f : C.Flag) :
-    (serreGraph C.data).Crosses (C.data.fst f) (C.marking.point (l.quad f 2)).1 (f, false) := by
-  rw [← pointToward_eq_flagPoint_iff (serreGraph_src_false f), l.pointToward_fst_quad_two,
-    flagPointToward_data_fst_data_snd, flagPoint_false]
+    (serreGraph C.data).Crosses (C.data.fst f) (C.marking.point (l.quad f 2)).1 (f, false) :=
+  (pointToward_data_fst_eq_flagPointToward_iff f _).1 (l.pointToward_fst_quad_two f)
 
 /-- The branch `(f, false)`, from the first end of the node `f` to its second end, lies on the
 path in the tree from the first end to the mark of the fourth label of `f`. -/
 theorem crosses_fst_quad_three (f : C.Flag) :
-    (serreGraph C.data).Crosses (C.data.fst f) (C.marking.point (l.quad f 3)).1 (f, false) := by
-  rw [← pointToward_eq_flagPoint_iff (serreGraph_src_false f), l.pointToward_fst_quad_three,
-    flagPointToward_data_fst_data_snd, flagPoint_false]
+    (serreGraph C.data).Crosses (C.data.fst f) (C.marking.point (l.quad f 3)).1 (f, false) :=
+  (pointToward_data_fst_eq_flagPointToward_iff f _).1 (l.pointToward_fst_quad_three f)
 
 /-- The branch `(f, true)`, from the second end of the node `f` to its first end, lies on the
 path in the tree from the second end to the mark of the first label of `f`. -/
 theorem crosses_snd_quad_zero (f : C.Flag) :
-    (serreGraph C.data).Crosses (C.data.snd f) (C.marking.point (l.quad f 0)).1 (f, true) := by
-  rw [← pointToward_eq_flagPoint_iff (serreGraph_src_true f), l.pointToward_snd_quad_zero,
-    flagPointToward_data_snd_data_fst, flagPoint_true]
+    (serreGraph C.data).Crosses (C.data.snd f) (C.marking.point (l.quad f 0)).1 (f, true) :=
+  (pointToward_data_snd_eq_flagPointToward_iff f _).1 (l.pointToward_snd_quad_zero f)
 
 /-- The branch `(f, true)`, from the second end of the node `f` to its first end, lies on the
 path in the tree from the second end to the mark of the second label of `f`. -/
 theorem crosses_snd_quad_one (f : C.Flag) :
-    (serreGraph C.data).Crosses (C.data.snd f) (C.marking.point (l.quad f 1)).1 (f, true) := by
-  rw [← pointToward_eq_flagPoint_iff (serreGraph_src_true f), l.pointToward_snd_quad_one,
-    flagPointToward_data_snd_data_fst, flagPoint_true]
+    (serreGraph C.data).Crosses (C.data.snd f) (C.marking.point (l.quad f 1)).1 (f, true) :=
+  (pointToward_data_snd_eq_flagPointToward_iff f _).1 (l.pointToward_snd_quad_one f)
 
 /-- **Every component lies on one side of a node.** For each component `w`, either the branch
 `(f, false)` lies on the paths in the tree from `w` to the marks of the last two labels of `f`,

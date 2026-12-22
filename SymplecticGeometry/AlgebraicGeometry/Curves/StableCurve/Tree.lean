@@ -930,6 +930,26 @@ theorem pointToward_eq_flagPoint_iff {v : C.V} {i : L} {e : (serreGraph C.data).
     exact Sigma.ext (hi.trans (hv.symm.trans (serreGraph_src e))) (heq_of_eq h)
   rw [pointToward_of_fst_ne hi, flagPointToward_eq_flagPoint_iff (Ne.symm hi) hv]
 
+/-- **The mark of `i` lies beyond a node, seen from its first end.** The projection of the mark of
+`i` onto the first end of the node `f` is the point of `f` there exactly when the branch
+`(f, false)`, from the first end to the second, lies on the path in the tree from the first end to
+the component of the mark. -/
+theorem pointToward_data_fst_eq_flagPointToward_iff (f : C.Flag) (i : L) :
+    C.pointToward (C.data.fst f) i = C.flagPointToward (C.data.fst f) (C.data.snd f) ↔
+      (serreGraph C.data).Crosses (C.data.fst f) (C.marking.point i).1 (f, false) := by
+  rw [flagPointToward_data_fst_data_snd, ← flagPoint_false,
+    pointToward_eq_flagPoint_iff (serreGraph_src_false f)]
+
+/-- **The mark of `i` lies beyond a node, seen from its second end.** The projection of the mark
+of `i` onto the second end of the node `f` is the point of `f` there exactly when the branch
+`(f, true)`, from the second end to the first, lies on the path in the tree from the second end to
+the component of the mark. -/
+theorem pointToward_data_snd_eq_flagPointToward_iff (f : C.Flag) (i : L) :
+    C.pointToward (C.data.snd f) i = C.flagPointToward (C.data.snd f) (C.data.fst f) ↔
+      (serreGraph C.data).Crosses (C.data.snd f) (C.marking.point i).1 (f, true) := by
+  rw [flagPointToward_data_snd_data_fst, ← flagPoint_true,
+    pointToward_eq_flagPoint_iff (serreGraph_src_true f)]
+
 /-- If the branch `e` lies on the path in the tree from its source to the component of the mark of
 `i`, then the projection of the mark onto the target of `e` is not the flag point of the reverse
 branch: the path from the target to the mark does not go back along `e`. -/
@@ -1118,8 +1138,7 @@ theorem not_pointToward_fst_eq_and_pointToward_snd_eq (f : C.Flag) (i : L) :
     ¬(C.pointToward (C.data.fst f) i = C.flagPointToward (C.data.fst f) (C.data.snd f) ∧
       C.pointToward (C.data.snd f) i = C.flagPointToward (C.data.snd f) (C.data.fst f)) := by
   rintro ⟨h₁, h₂⟩
-  rw [flagPointToward_data_fst_data_snd, ← flagPoint_false,
-    pointToward_eq_flagPoint_iff (serreGraph_src_false f)] at h₁
+  rw [pointToward_data_fst_eq_flagPointToward_iff] at h₁
   rw [flagPointToward_data_snd_data_fst, ← flagPoint_true] at h₂
   exact pointToward_tgt_ne_flagPoint_rev (e := (f, false)) (by rwa [serreGraph_src_false])
     (by rwa [serreGraph_tgt_false, serreGraph_rev])

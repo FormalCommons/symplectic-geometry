@@ -1253,8 +1253,8 @@ private theorem toModuli_bubbleNode_mem_nodeLocus (hC : C.IsStable) (f : C.Flag)
     rw [serreGraph_src_true] at hi hj
     have hmem {k : L} (hk : (serreGraph C.data).Crosses (C.data.snd f) (C.marking.point k).1
         (f, true)) : k ∈ A := by
-      have h := (pointToward_eq_flagPoint_iff (serreGraph_src_true f)).2 hk
-      rwa [flagPoint_true] at h
+      have h := (pointToward_data_snd_eq_flagPointToward_iff f k).2 hk
+      rwa [flagPointToward_data_snd_data_fst] at h
     exact ⟨i, hmem hi, j, hmem hj, hij⟩
   · -- Two marks lie beyond the branch `(f, false)`, on the side of `C.data.snd f`.
     obtain ⟨i, j, hij, hi, hj⟩ := exists_ne_crosses hC (f, false)
