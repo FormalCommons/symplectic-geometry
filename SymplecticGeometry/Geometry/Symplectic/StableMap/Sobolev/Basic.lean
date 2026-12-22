@@ -60,6 +60,12 @@ Write `f i` for the restriction of `u₀` to the component `C i`, as a smooth ma
   and from `SymplecticGeometry.StableMap.Perturbation.sectionDeriv_eq_toFun_deriv_of_eq_zero`: at
   the parameter `0` the derivative of the perturbation term along a family is `η u₀ · (∂_t e t)`,
   whatever the variation of the map.
+  `LinearizationSplitting.ofDelbarEqZero_K_apply_eq_iff`: `K i (_, ė)` is a smooth form `σ`
+  exactly when `σ`, read in `TM`, is `η u₀ · ė`; `K i` vanishes where `ė = 0`
+  (`LinearizationSplitting.ofDelbarEqZero_K_apply_of_snd_eq_zero`), and everywhere for the zero
+  perturbation (`LinearizationSplitting.ofDelbarEqZero_zero_K`). For the zero perturbation the
+  hypothesis `hη` is `SymplecticGeometry.StableMap.Perturbation.contMDiff_zero_toFun_comp`, in
+  `SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization`.
 
 The operators `D i` collect the derivative of `∂bar_J` and the dependence of `η` on the value
 `u z`, and the `K i` its dependence on the parameter and, through finitely many moving points, on
@@ -448,6 +454,42 @@ theorem fiberEquiv_ofDelbarEqZero_K_apply (i : ι)
         ((ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).K i p y v) =
       η.toFun u₀ ⟨i, y⟩ p.2 v :=
   ((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).apply_symm_apply _
+
+/-- The part of finite rank of `ofDelbarEqZero` at `(_, ė)` is the smooth form `σ` exactly when
+`σ`, read in `TM` through `fiberEquiv`, is the perturbation term `η u₀ · ė` on `C i`. -/
+theorem ofDelbarEqZero_K_apply_eq_iff (i : ι)
+    (p : (∀ x : (ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).point, TangentSpace I (u₀ x)) × E)
+    (σ : Cₛ^∞⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : C i ↦
+      TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y⟯) :
+    (ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).K i p = σ ↔
+      ∀ y v, (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y (σ y v) =
+        η.toFun u₀ ⟨i, y⟩ p.2 v := by
+  refine ⟨fun hσ y v ↦ by rw [← hσ, fiberEquiv_ofDelbarEqZero_K_apply], fun hσ ↦ ?_⟩
+  refine ContMDiffSection.ext fun y ↦ ContinuousLinearMap.ext fun v ↦
+    ((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).injective ?_
+  rw [fiberEquiv_ofDelbarEqZero_K_apply, hσ]
+
+/-- The part of finite rank of `ofDelbarEqZero` vanishes at a pair whose parameter variation is
+`0`. -/
+theorem ofDelbarEqZero_K_apply_of_snd_eq_zero (i : ι)
+    {p : (∀ x : (ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).point, TangentSpace I (u₀ x)) × E}
+    (hp : p.2 = 0) :
+    (ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).K i p = 0 := by
+  -- `K i` is a linear map of the parameter, composed with the second projection.
+  obtain ⟨x, e⟩ := p
+  obtain rfl : e = 0 := hp
+  exact (LinearMap.comp_apply _ (LinearMap.snd ℝ _ E) (x, 0)).trans (map_zero _)
+
+/-- For the zero perturbation, the part of finite rank of `ofDelbarEqZero` vanishes. -/
+@[simp]
+theorem ofDelbarEqZero_zero_K
+    {hη : ∀ i (e : E), ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞
+      fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
+        (⟨u₀ ⟨i, v.proj⟩, (0 : Perturbation C E J).toFun u₀ ⟨i, v.proj⟩ e v.snd⟩ :
+          TangentBundle I M)} (i : ι) :
+    (ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).K i = 0 :=
+  -- At each point, `K i p` is the inverse of `fiberEquiv` composed with the zero term.
+  LinearMap.ext fun _ ↦ ContMDiffSection.ext fun _ ↦ ContinuousLinearMap.comp_zero _
 
 end OfDelbarEqZero
 

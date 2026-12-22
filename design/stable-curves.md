@@ -412,9 +412,10 @@ are rational in them.
    special points of each component, and each node `e` with `t_e ≠ 0` is
    smoothed by the identification `z_e w_e = t_e` of discs around its two
    flag points, while a node with `t_e = 0` stays. This extends
-   `Smoothing.lean`, which smooths every node with one common parameter
-   for a limit argument. The cross ratios of the plumbed curve are
-   rational functions of the parameters near `0`, with the values that
+   `Smoothing.lean`, which smooths every node with a nonzero parameter
+   of its own, all tending to `0` for a limit argument. The cross
+   ratios of the plumbed curve are rational functions of the parameters
+   near `0`, with the values that
    `TreeCurve.crossRatios` gives at `t_e = 0`; this formula gives both
    that a chart is a homeomorphism of a neighbourhood of `C.toModuli` onto
    an open set of `ℂ^(card L - 3)` and that the transition maps of two
