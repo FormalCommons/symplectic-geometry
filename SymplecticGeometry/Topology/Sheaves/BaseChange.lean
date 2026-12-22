@@ -92,6 +92,11 @@ along the inverse and the pushforward. On stalks it is the identity, by the desc
 change morphism at the points `i' x'` and the same statement for the two identifications
 (`TopCat.Sheaf.stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward`,
 `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app`).
+It is the isomorphism that Tau Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` gives for the
+adjunction `Opens.map H.hom ⊣ Opens.map H.inv` of the equivalence `Opens.mapMapIso H`: both are
+left adjoints of `H.inv_*` compared through the adjunctions, so it is enough that ours carries
+the unit of `H.inv^* ⊣ H.inv_*` to that of `H.hom_* ⊣ H.inv_*`, which reduces, on sections, to
+two restrictions of the sheaf between the same opens.
 
 For two commutative squares pasted along `i`, `f' ≫ i = i' ≫ f` and `g' ≫ k = i ≫ g`, the base
 change morphism of the outer square `(f' ≫ g') ≫ k = i' ≫ (f ≫ g)` is that of the lower square,
@@ -159,7 +164,8 @@ so is the base change isomorphism, for local homeomorphisms `f` and `g`.
   natural isomorphism `H.inv^* ≅ H.hom_*`, with `TopCat.Sheaf.pullbackInvIsoPushforwardHom_hom_app`
   for its morphism and
   `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app`
-  for its action on stalks.
+  for its action on stalks; `TopCat.Sheaf.pullbackInvIsoPushforwardHom_eq_sheafPullbackIso`
+  identifies it with Tau Ceti's `CategoryTheory.Adjunction.sheafPullbackIso`.
 * `TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app`: the base change morphism of two pasted
   commutative squares is the composite of theirs.
 * `TopologicalSpace.Opens.pullbackPushforwardBaseChange_comp_app`: the same for the main case of
@@ -444,7 +450,10 @@ naturally isomorphic to the pushforward along `H.hom : X ⟶ Y`. It is the inver
 `TopCat.Sheaf.pushforwardId`, then the base change isomorphism
 `H.inv^* (𝟙 X)_* ≅ H.hom_* (𝟙 X)^*` of the square `𝟙 X ≫ 𝟙 X = H.hom ≫ H.inv`
 (`TopCat.Sheaf.pullbackPushforwardBaseChangeIso`), then `TopCat.Sheaf.pullbackIdIso`. This is the
-sheaf version of Mathlib's `TopCat.Presheaf.pullbackInvIsoPushforwardHom`. -/
+sheaf version of Mathlib's `TopCat.Presheaf.pullbackInvIsoPushforwardHom`. It equals Tau Ceti's
+`CategoryTheory.Adjunction.sheafPullbackIso` for the adjunction of opens of `Opens.mapMapIso H`
+(`TopCat.Sheaf.pullbackInvIsoPushforwardHom_eq_sheafPullbackIso`); the construction here is the
+one that gives the description on stalks below. -/
 noncomputable def pullbackInvIsoPushforwardHom :
     pullback A H.inv ≅ pushforward A H.hom :=
   (Functor.leftUnitor _).symm ≪≫ Functor.isoWhiskerRight (pushforwardId A).symm _ ≪≫
@@ -478,6 +487,54 @@ theorem pullbackInvIsoPushforwardHom_hom_app (F : X.Sheaf A) :
   rw [pullbackPushforwardBaseChangeIso_hom]
   simp
 
+/-- The isomorphism `H.inv^* ≅ H.hom_*` of `TopCat.Sheaf.pullbackInvIsoPushforwardHom` is Tau
+Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` for the adjunction
+`Opens.map H.hom ⊣ Opens.map H.inv` of the equivalence `Opens.mapMapIso H` of the categories of
+opens. -/
+theorem pullbackInvIsoPushforwardHom_eq_sheafPullbackIso :
+    pullbackInvIsoPushforwardHom A H =
+      Adjunction.sheafPullbackIso (F := Opens.map H.hom) (G := Opens.map H.inv)
+        (Opens.mapMapIso H).toAdjunction A _ _ := by
+  -- names for the two adjunctions at the types `Opens.map` and `pushforward`: the terms of
+  -- `Opens.mapMapIso H` have them only up to unfolding, which `rw` does not do
+  let adj : Opens.map H.hom ⊣ Opens.map H.inv := (Opens.mapMapIso H).toAdjunction
+  let adj₂ : pushforward A H.hom ⊣ pushforward A H.inv := adj.sheafPushforwardContinuous _ _
+  -- `change`: the right side, with `adj` in place of the term of the statement
+  change _ = adj.sheafPullbackIso A _ _
+  rw [Adjunction.sheafPullbackIso_eq_leftAdjointUniq]
+  -- both are left adjoints of `H.inv_*`: compare their adjoint transposes
+  refine Iso.ext (NatTrans.ext (funext fun F ↦ ?_))
+  apply ((pullbackPushforwardAdjunction A H.inv).homEquiv _ _).injective
+  refine Eq.trans ?_ (Adjunction.homEquiv_leftAdjointUniq_hom_app
+    (pullbackPushforwardAdjunction A H.inv) adj₂ F).symm
+  rw [pullbackInvIsoPushforwardHom_hom_app, Adjunction.homEquiv_naturality_left,
+    Adjunction.homEquiv_naturality_right]
+  -- `erw`: the target is `((𝟙 X)^* ⋙ H.hom_*).obj F`, not `H.hom_* ((𝟙 X)^* F)`
+  erw [homEquiv_pullbackPushforwardBaseChange_app]
+  rw [pullbackPushforwardAdjunction_id_unit_app, Functor.map_comp, Category.assoc, Category.assoc,
+    ← Functor.comp_map, (pushforwardCompPushforwardIso A _).hom.naturality_assoc, Functor.comp_map,
+    ← Functor.map_comp, ← Functor.map_comp, Iso.inv_hom_id_app]
+  -- `erw`: the identity is that of `(𝟭 _).obj F`
+  erw [CategoryTheory.Functor.map_id, Category.comp_id]
+  -- on sections over `U`, both sides are restrictions of `F` between the same opens
+  ext ⟨U⟩ : 3
+  rw [← cancel_mono ((pushforwardObjObjIso H.inv ((pushforward A H.hom).obj F) U).hom ≫
+    (pushforwardObjObjIso H.hom F ((Opens.map H.inv).obj U)).hom)]
+  rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app, NatTrans.comp_app, Category.assoc, Category.assoc,
+    pushforwardCompPushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom,
+    pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc,
+    pushforwardId_inv_app_hom_app_comp_pushforwardObjObjIso_hom_assoc]
+  -- the object is `(𝟭 _).obj F`, which `rw` does not match with `F`
+  refine (pushforwardId_inv_app_hom_app_comp_pushforwardObjObjIso_hom_assoc F U _).trans ?_
+  have hu : (adj₂.unit.app F).hom.app (op U) ≫
+      (pushforwardObjObjIso H.inv ((pushforward A H.hom).obj F) U).hom ≫
+        (pushforwardObjObjIso H.hom F ((Opens.map H.inv).obj U)).hom =
+      F.obj.map (adj.op.unit.app (op U)) := by
+    simp [adj₂, pushforwardObjObjIso_hom_def]
+  rw [hu, ← F.obj.map_comp, ← F.obj.map_comp]
+  exact congrArg F.obj.map (Subsingleton.elim _ _)
+
 /-- On stalks, the isomorphism `H.inv^* F ≅ H.hom_* F` of
 `TopCat.Sheaf.pullbackInvIsoPushforwardHom` is the identity: at a point `x` of `X`, read through
 `TopCat.Sheaf.stalkPullbackIso` for `H.inv` at `H.hom x` and Mathlib's comparison map
@@ -498,6 +555,8 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_
   have h3 := Presheaf.stalkPushforward_naturality (C := A) H.hom
     ((pullbackIdIso A X).hom.app F).hom x
   have h4 := stalkPullbackIso_hom_naturality H.inv ((pushforwardId A).inv.app F) (H.hom x)
+  -- the steps go through `whisker_eq`: `rw` and `erw` with these equations give motives that
+  -- are not type-correct
   rw [pullbackInvIsoPushforwardHom_hom_app, ObjectProperty.FullSubcategory.comp_hom,
     ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Functor.map_comp]
   refine (whisker_eq _ ((Category.assoc _ _ _).trans
