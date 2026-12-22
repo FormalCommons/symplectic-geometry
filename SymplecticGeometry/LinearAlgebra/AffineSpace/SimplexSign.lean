@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.AffineSpace.Matrix
 public import Mathlib.Analysis.Convex.Side
 import Mathlib.LinearAlgebra.Matrix.Permutation
+import TauCeti.Data.Fin.Tuple.Basic
 import TauCeti.LinearAlgebra.AffineSpace.Matrix
 import TauCeti.LinearAlgebra.AffineSpace.Independent
 import SymplecticGeometry.Analysis.Convex.Side
@@ -54,8 +55,9 @@ some `q i` lies outside the affine span of `p`.
   vertices listed in increasing order, where removing the `i`-th and the `j`-th vertex gives the
   facets: the signs then differ by `(-1) ^ i` and `(-1) ^ j`, the coefficients of the facets in
   the ordered boundaries.
-* `SymplecticGeometry.simplexSign_cons_removeNth_left`: moving the vertex `i` of a simplex to the
-  front multiplies the sign by `(-1) ^ i`.
+* `SymplecticGeometry.simplexSign_cons_removeNth_left`,
+  `SymplecticGeometry.simplexSign_cons_removeNth_right`: moving the vertex `i` of either simplex to
+  the front multiplies the sign by `(-1) ^ i`.
 * `SymplecticGeometry.neg_one_pow_mul_simplexSign_eq_neg_of_sOppSide` and
   `SymplecticGeometry.neg_one_pow_mul_simplexSign_orderEmbOfFin_eq_neg_of_sOppSide`: if two
   simplices share a facet, which they leave by removing their vertices `i` and `i'`, and these
@@ -364,6 +366,24 @@ theorem simplexSign_cons_cons_of_sSameSide {t t' : Fin (n + 1) → P} {a a' : P}
     simplexSign_cons_cons_of_affineSpan_eq ha htt',
     (simplexSign_cons_cons_eq_one_iff hat' ha' hspan₂).2 hside', mul_one]
 
+/-- Moving the vertex `p i` of a simplex to the front, and keeping the others in their order,
+multiplies its sign against a simplex `q` with the same affine span by `(-1) ^ i`. -/
+theorem simplexSign_cons_removeNth_left {p q : Fin (n + 1) → P} (hp : AffineIndependent k p)
+    (hq : AffineIndependent k q) (hpq : affineSpan k (range p) = affineSpan k (range q))
+    (i : Fin (n + 1)) :
+    simplexSign k (Fin.cons (p i) (i.removeNth p)) q = (-1) ^ (i : ℕ) * simplexSign k p q := by
+  rw [Fin.cons_removeNth_eq_comp_cycleRange_symm, simplexSign_comp_perm_left hp hq hpq,
+    Equiv.Perm.sign_symm, Fin.sign_cycleRange]
+
+/-- Moving the vertex `q i` of the second simplex to the front, and keeping the others in their
+order, multiplies the sign of a simplex `p` with the same affine span against it by `(-1) ^ i`. -/
+theorem simplexSign_cons_removeNth_right {p q : Fin (n + 1) → P} (hp : AffineIndependent k p)
+    (hq : AffineIndependent k q) (hpq : affineSpan k (range p) = affineSpan k (range q))
+    (i : Fin (n + 1)) :
+    simplexSign k p (Fin.cons (q i) (i.removeNth q)) = (-1) ^ (i : ℕ) * simplexSign k p q := by
+  rw [Fin.cons_removeNth_eq_comp_cycleRange_symm, simplexSign_comp_perm_right hp hq hpq,
+    Equiv.Perm.sign_symm, Fin.sign_cycleRange, mul_comm]
+
 open Finset in
 /-- **Restriction to a facet, for finite sets of vertices.** Let `t` and `σ` be finite sets of
 `n + 2` vertices, in linearly ordered types, placed in `P` by `v` and `w`, and listed in increasing
@@ -383,50 +403,43 @@ theorem neg_one_pow_mul_simplexSign_orderEmbOfFin_eq {α β : Type*} [LinearOrde
       (-1) ^ (j : ℕ) * simplexSign k
         (v ∘ (t.erase (t.orderEmbOfFin ht i)).orderEmbOfFin (card_erase_orderEmbOfFin ht i))
         (w ∘ (σ.erase (σ.orderEmbOfFin hσ j)).orderEmbOfFin (card_erase_orderEmbOfFin hσ j)) := by
-  set τ := t.erase (t.orderEmbOfFin ht i)
-  set ρ := σ.erase (σ.orderEmbOfFin hσ j)
-  have hτ : #τ = n + 1 := card_erase_orderEmbOfFin ht i
-  have hρ : #ρ = n + 1 := card_erase_orderEmbOfFin hσ j
+  have hτ : #(t.erase (t.orderEmbOfFin ht i)) = n + 1 := card_erase_orderEmbOfFin ht i
+  have hρ : #(σ.erase (σ.orderEmbOfFin hσ j)) = n + 1 := card_erase_orderEmbOfFin hσ j
   set p := v ∘ t.orderEmbOfFin ht
   set q := w ∘ σ.orderEmbOfFin hσ
-  set π := i.cycleRange.symm
-  set π' := j.cycleRange.symm
-  have hrt : p ∘ π = Fin.cons (v (t.orderEmbOfFin ht i)) (v ∘ τ.orderEmbOfFin hτ) := by
-    rw [Function.comp_assoc, orderEmbOfFin_comp_cycleRange_symm ht i hτ, Fin.comp_cons]
-  have hrσ : q ∘ π' = Fin.cons (w (σ.orderEmbOfFin hσ j)) (w ∘ ρ.orderEmbOfFin hρ) := by
-    rw [Function.comp_assoc, orderEmbOfFin_comp_cycleRange_symm hσ j hρ, Fin.comp_cons]
-  have hpπ : range (p ∘ π) = range p := π.surjective.range_comp p
-  have hqπ : range (q ∘ π') = range q := π'.surjective.range_comp q
+  -- the facets, listed in increasing order, are what remains of the two listings
+  have hp : i.removeNth p = v ∘ (t.erase (t.orderEmbOfFin ht i)).orderEmbOfFin hτ := by
+    rw [← removeNth_orderEmbOfFin ht i hτ]
+    exact Fin.removeNth_comp v i _
+  have hq : j.removeNth q = w ∘ (σ.erase (σ.orderEmbOfFin hσ j)).orderEmbOfFin hρ := by
+    rw [← removeNth_orderEmbOfFin hσ j hρ]
+    exact Fin.removeNth_comp w j _
+  have hra : range (Fin.cons (p i) (i.removeNth p) : Fin (n + 2) → P) = range p := by
+    rw [Fin.cons_removeNth_eq_comp_cycleRange_symm, EquivLike.range_comp]
+  have hrb : range (Fin.cons (q j) (j.removeNth q) : Fin (n + 2) → P) = range q := by
+    rw [Fin.cons_removeNth_eq_comp_cycleRange_symm, EquivLike.range_comp]
   -- the two simplices span the same affine subspace, since their removed vertices lie on the same
   -- side of the common span of their facets
+  have hpi : p i = v (t.orderEmbOfFin ht i) := Function.comp_apply
+  have hqj : q j = w (σ.orderEmbOfFin hσ j) := Function.comp_apply
   have hpq : affineSpan k (range p) = affineSpan k (range q) := by
-    rw [← hpπ, ← hqπ, hrt, hrσ, Fin.range_cons, Fin.range_cons, range_comp, range_comp,
+    rw [← hra, ← hrb, Fin.range_cons, Fin.range_cons, hpi, hqj, hp, hq, range_comp, range_comp,
       range_orderEmbOfFin, range_orderEmbOfFin, ← affineSpan_insert_affineSpan,
       hside.affineSpan_insert_eq, hfacet, affineSpan_insert_affineSpan]
   have hσi : AffineIndependent k q := hti.of_affineSpan_range_eq hpq
-  have hpi' : AffineIndependent k (p ∘ π) := hti.comp_embedding π.toEmbedding
-  have key : simplexSign k (p ∘ π) (q ∘ π') = simplexSign k
-      (v ∘ τ.orderEmbOfFin hτ) (w ∘ ρ.orderEmbOfFin hρ) := by
-    rw [hrt] at hpi' ⊢
-    rw [hrσ]
-    exact simplexSign_cons_cons_of_sSameSide hpi'
-      (by simp only [range_comp, range_orderEmbOfFin, hfacet])
-      (by simpa only [range_comp, range_orderEmbOfFin] using hside)
-  have hqi' : AffineIndependent k (q ∘ π') := hσi.comp_embedding π'.toEmbedding
-  rw [simplexSign_comp_perm_left hti hqi' (by rw [hqπ, hpq]),
-    simplexSign_comp_perm_right hti hσi hpq, Equiv.Perm.sign_symm, Equiv.Perm.sign_symm,
-    Fin.sign_cycleRange, Fin.sign_cycleRange] at key
-  rw [← key, mul_comm (simplexSign k p q), mul_left_comm,
-    ← mul_assoc ((-1 : ℤˣ) ^ (j : ℕ)) ((-1) ^ (j : ℕ)), Int.units_mul_self, one_mul]
-
-/-- Moving the vertex `p i` of a simplex to the front, and keeping the others in their order,
-multiplies its sign against a simplex `q` with the same affine span by `(-1) ^ i`. -/
-theorem simplexSign_cons_removeNth_left {p q : Fin (n + 1) → P} (hp : AffineIndependent k p)
-    (hq : AffineIndependent k q) (hpq : affineSpan k (range p) = affineSpan k (range q))
-    (i : Fin (n + 1)) :
-    simplexSign k (Fin.cons (p i) (i.removeNth p)) q = (-1) ^ (i : ℕ) * simplexSign k p q := by
-  rw [Fin.cons_removeNth_eq_comp_cycleRange_symm, simplexSign_comp_perm_left hp hq hpq,
-    Equiv.Perm.sign_symm, Fin.sign_cycleRange]
+  -- the two listings with their removed vertices moved to the front
+  have ha : AffineIndependent k (Fin.cons (p i) (i.removeNth p) : Fin (n + 2) → P) := by
+    rw [Fin.cons_removeNth_eq_comp_cycleRange_symm]
+    exact hti.comp_embedding i.cycleRange.symm.toEmbedding
+  have hb : AffineIndependent k (Fin.cons (q j) (j.removeNth q) : Fin (n + 2) → P) := by
+    rw [Fin.cons_removeNth_eq_comp_cycleRange_symm]
+    exact hσi.comp_embedding j.cycleRange.symm.toEmbedding
+  have key := simplexSign_cons_cons_of_sSameSide (t' := j.removeNth q) (a' := q j) ha
+    (by simp only [hp, hq, range_comp, range_orderEmbOfFin, hfacet])
+    (by simpa only [hp, p, q, Function.comp_apply, range_comp, range_orderEmbOfFin] using hside)
+  rw [simplexSign_cons_removeNth_left hti hb (by rw [hrb, hpq]) i,
+    simplexSign_cons_removeNth_right hti hσi hpq j, hp, hq] at key
+  rw [← key, mul_left_comm ((-1 : ℤˣ) ^ (i : ℕ)), ← mul_assoc, Int.units_mul_self, one_mul]
 
 /-- **Cancellation across a common facet.** Let `p` and `p'` be simplices with the same affine
 span as a simplex `q`, such that removing the vertex `i` of `p` and the vertex `i'` of `p'` leaves
