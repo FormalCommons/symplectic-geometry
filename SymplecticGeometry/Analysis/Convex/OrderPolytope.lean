@@ -21,7 +21,8 @@ Tau Ceti's `TauCeti.orderPolytope P` is the set of monotone functions `P → ℝ
 `[0, 1]`. It is first written as `Icc 0 1 ∩ {f | Monotone f}` in the pointwise order
 (`TauCeti.orderPolytope_eq_Icc_inter`), the form that Tau Ceti's
 `TauCeti.volume_Icc_inter_setOf_monotone` uses, and each coordinate of one of its points lies in
-`[0, 1]` (`TauCeti.apply_mem_Icc_of_mem_orderPolytope`). From the first form, this file shows
+`[0, 1]` (`TauCeti.apply_mem_Icc_of_mem_orderPolytope`), and each of its points is a monotone
+function (`TauCeti.monotone_of_mem_orderPolytope`). From the first form, this file shows
 that it is convex (`TauCeti.convex_orderPolytope`), closed and compact in the product topology
 (`TauCeti.isClosed_orderPolytope`, `TauCeti.isCompact_orderPolytope`, and the
 `CompactSpace` instance on it), that it contains each constant function with value in `[0, 1]`
@@ -64,6 +65,10 @@ theorem apply_mem_Icc_of_mem_orderPolytope {x : P → ℝ} (hx : x ∈ orderPoly
     x p ∈ Icc 0 1 :=
   (mem_orderPolytope.1 hx).1 p
 
+/-- A point of the order polytope is a monotone function. -/
+theorem monotone_of_mem_orderPolytope {x : P → ℝ} (hx : x ∈ orderPolytope P) : Monotone x :=
+  (mem_orderPolytope.1 hx).2
+
 theorem convex_orderPolytope : Convex ℝ (orderPolytope P) := by
   rw [orderPolytope_eq_Icc_inter]
   exact (convex_Icc 0 1).inter fun f hf g hg a b ha hb _ ↦
@@ -98,12 +103,13 @@ instance : Nonempty (orderPolytope P) :=
 /-- The coordinates equal to `1` of a point of the order polytope form an upper set. -/
 theorem isUpperSet_setOfPred_apply_eq_one {x : P → ℝ} (hx : x ∈ orderPolytope P) :
     IsUpperSet {p | x p = 1} := fun _ q hpq hp ↦
-  le_antisymm (apply_mem_Icc_of_mem_orderPolytope hx q).2 (hp ▸ (mem_orderPolytope.1 hx).2 hpq)
+  le_antisymm (apply_mem_Icc_of_mem_orderPolytope hx q).2
+    (hp ▸ monotone_of_mem_orderPolytope hx hpq)
 
 /-- The positive coordinates of a point of the order polytope form an upper set. -/
 theorem isUpperSet_setOfPred_apply_pos {x : P → ℝ} (hx : x ∈ orderPolytope P) :
     IsUpperSet {p | 0 < x p} := fun _ _ hpq hp ↦
-  hp.trans_le ((mem_orderPolytope.1 hx).2 hpq)
+  hp.trans_le (monotone_of_mem_orderPolytope hx hpq)
 
 /-- The order polytope of a finite partial order has nonempty interior in `P → ℝ`: it contains
 the open set of the functions with values in `(0, 1)` that are strictly monotone. -/
