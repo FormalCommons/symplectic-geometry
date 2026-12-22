@@ -145,6 +145,17 @@ theorem productChartInteriorSlice_zeroSectionInteriorSlice (y : h.interiorSliceS
       (coe_zeroSectionInteriorSlice_apply h he y)).trans
     (he.productChart_apply_zero ((h.mem_interiorSliceSource_iff _).1 y.property))))
 
+/-- On `V_e`, the point `(0, y)` of `W'` is the only one that the product chart sends to
+`i° y`. -/
+theorem preimage_productChartInteriorSlice_subset (y : h.interiorSliceSource e) :
+    letI := h.chartedSpace
+    TopCat.ofHom (productChartInteriorSlice h he) ⁻¹' {TopCat.ofHom h.interiorInclusion y} ⊆
+      {zeroSectionInteriorSlice h he y} := by
+  let := h.chartedSpace
+  exact fun _ hp ↦ (productChartInteriorSlice_preimage_singleton h he y.val
+    ((h.mem_interiorSliceSource_iff y.val).1 y.property) _ hp).trans
+      (Subtype.ext (coe_zeroSectionInteriorSlice_apply h he y).symm)
+
 /-- On `V_e`, the inclusion `W' → F × C°` sends the point `(0, y)` of `W'` to `(0, y)`. -/
 theorem inclusion'_zeroSectionInteriorSlice (y : h.interiorSliceSource e) :
     letI := h.chartedSpace
@@ -561,9 +572,7 @@ theorem localHomologyMap_comp_stalkFunctor_map_sliceRestrictPullbackIso_hom
       (productChartInteriorSource h he).isOpen.locallyCompactSpace
     localHomologyMap (ModuleCat.of k k) (productChartInteriorSlice h he)
         (S := {zeroSectionInteriorSlice h he y}) (T := {TopCat.ofHom h.interiorInclusion y})
-        (fun _ hx ↦ (isOpenEmbedding_productChartInteriorSlice h he).injective
-          ((mem_singleton_iff.1 hx).trans
-            (productChartInteriorSlice_zeroSectionInteriorSlice h he y).symm))
+        (preimage_productChartInteriorSlice_subset h he y)
         (finrank ℝ F + finrank ℝ E') ≫
       eqToHom (by rw [orientationKSheaf_obj, h.finrank_eq_add]; rfl) ≫
       ((h.interiorSliceSource e).sheafRestrictStalkIso
@@ -785,9 +794,7 @@ private theorem sliceRestrictPullbackIso_stalk_apply (y : h.interiorSliceSource 
           (finrank ℝ E))
         (localHomologyMap (ModuleCat.of k k) (productChartInteriorSlice h he)
           (S := {zeroSectionInteriorSlice h he y}) (T := {TopCat.ofHom h.interiorInclusion y})
-          (fun _ hx ↦ (isOpenEmbedding_productChartInteriorSlice h he).injective
-            ((mem_singleton_iff.1 hx).trans
-              (productChartInteriorSlice_zeroSectionInteriorSlice h he y).symm))
+          (preimage_productChartInteriorSlice_subset h he y)
           (finrank ℝ F + finrank ℝ E')
           ((localHomologyIsoOfIsOpenEmbeddingOfPreimage (ModuleCat.of k k)
             (Opens.isOpenEmbedding (X := TopCat.of _) (productChartInteriorSource h he))
@@ -837,9 +844,7 @@ private theorem sliceRestrictPullbackIso_stalk_apply (y : h.interiorSliceSource 
     (productChartInteriorSlice h he)
     (isOpenEmbedding_productChartInteriorSlice h he)
     (productChartInteriorSlice_zeroSectionInteriorSlice h he y)
-    (fun _ hx ↦ (isOpenEmbedding_productChartInteriorSlice h he).injective
-      ((mem_singleton_iff.1 hx).trans
-        (productChartInteriorSlice_zeroSectionInteriorSlice h he y).symm))
+    (preimage_productChartInteriorSlice_subset h he y)
     (finrank ℝ F + finrank ℝ E')
   rw [orientationKSheafStalkIso_def]
   exact @key _ _ _ _ _ _ _ _ _ this
@@ -910,9 +915,7 @@ theorem twistedSliceIso_stalk_apply (y : h.interiorSliceSource e)
           (finrank ℝ E))
         (localHomologyMap (ModuleCat.of k k) (productChartInteriorSlice h he)
           (S := {zeroSectionInteriorSlice h he y}) (T := {TopCat.ofHom h.interiorInclusion y})
-          (fun _ hx ↦ (isOpenEmbedding_productChartInteriorSlice h he).injective
-            ((mem_singleton_iff.1 hx).trans
-              (productChartInteriorSlice_zeroSectionInteriorSlice h he y).symm))
+          (preimage_productChartInteriorSlice_subset h he y)
           (finrank ℝ F + finrank ℝ E')
           ((localHomologyIsoOfIsOpenEmbeddingOfPreimage (ModuleCat.of k k)
             (Opens.isOpenEmbedding (X := TopCat.of _) (productChartInteriorSource h he))

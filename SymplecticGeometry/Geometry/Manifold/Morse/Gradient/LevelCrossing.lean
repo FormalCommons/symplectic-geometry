@@ -45,6 +45,10 @@ for an unbroken trajectory it is the transit time of
   (`SymplecticGeometry.NegGradientBoxChart.addL_apply_eq_prodEquivOfIsCompl`), so a point read in
   `B.stable × B.unstable` or in `range P × ker P` is the same point of `M`
   (`SymplecticGeometry.NegGradientBoxChart.read_eq_symm_add`).
+* `SymplecticGeometry.NegGradientBoxChart.readStable`: the stable coordinate of a point of `M`,
+  `P (B.q x)` read back in `B.stable`; it recovers the stable part of a point read by the chart
+  (`SymplecticGeometry.NegGradientBoxChart.readStable_read`) and is continuous on the source of
+  the chart (`SymplecticGeometry.NegGradientBoxChart.continuousOn_readStable`).
 * `SymplecticGeometry.NegGradientBoxChart.exists_lipschitzOnWith_comp_symm`: a map from `M` to a
   normed space that is `C¹` at a point of the target of a box chart is Lipschitz near it when read
   in that chart on `B.stable × B.unstable`, by `ContMDiffAt.exists_lipschitzOnWith_comp_symm`.
@@ -187,6 +191,57 @@ theorem read_eq_symm_add [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ,
     (x : B.stable × B.unstable) :
     B.read x = B.q.symm ((B.stableEquivRange x.1 : E) + B.unstableEquivKer x.2) := by
   rw [read_def, addL_apply_eq_add]
+
+/-- The stable coordinate of a point `x` of `M` in a box chart: the vector of the stable subspace
+at the critical point whose reading in the model space is the projection `P (B.q x)` of the chart
+value of `x` onto the range of `P`. -/
+noncomputable def readStable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] (x : M) :
+    B.stable :=
+  B.stableEquivRange.symm ⟨B.P (B.q x), LinearMap.mem_range_self _ _⟩
+
+theorem readStable_def [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] (x : M) :
+    B.readStable x = B.stableEquivRange.symm ⟨B.P (B.q x), LinearMap.mem_range_self _ _⟩ := (rfl)
+
+/-- The stable coordinate of `x` in a box chart, as a vector of the tangent space at the critical
+point, is the projection `P (B.q x)` read in that tangent space. -/
+@[simp]
+theorem coe_readStable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] (x : M) :
+    (B.readStable x : TangentSpace 𝓘(ℝ, E) c) =
+      (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (B.P (B.q x)) := by
+  rw [readStable_def, coe_stableEquivRange_symm_apply]
+
+/-- The image of the stable coordinate of `x` in the range of `P` is the projection `P (B.q x)` of
+the chart value of `x`. -/
+@[simp]
+theorem stableEquivRange_readStable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (x : M) :
+    B.stableEquivRange (B.readStable x) = ⟨B.P (B.q x), LinearMap.mem_range_self _ _⟩ := by
+  rw [readStable_def, ContinuousLinearEquiv.apply_symm_apply]
+
+/-- The projection `P` of a box chart sends the sum `B.addL x` of a stable and an unstable vector
+to the image of the stable vector `x.1` in the range of `P`. -/
+theorem P_addL [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (x : B.stable × B.unstable) : B.P (B.addL x) = B.stableEquivRange x.1 := by
+  have h1 : B.P (B.stableEquivRange x.1 : E) = B.stableEquivRange x.1 :=
+    (LinearMap.IsIdempotentElem.mem_range_iff
+      (ContinuousLinearMap.IsIdempotentElem.toLinearMap B.isIdempotentElem_P)).1
+      (B.stableEquivRange x.1).property
+  have h2 : B.P (B.unstableEquivKer x.2 : E) = 0 := (B.unstableEquivKer x.2).property
+  rw [addL_apply_eq_add, map_add, h1, h2, add_zero]
+
+/-- **The stable coordinate inverts the reading of a box chart**: the point `B.read y` has stable
+coordinate `y.1`, for every `y` whose sum `B.addL y` lies in the target of the chart `B.q`. -/
+theorem readStable_read [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) : B.readStable (B.read y) = y.1 := by
+  rw [readStable_def, ContinuousLinearEquiv.symm_apply_eq, read_def, B.q.right_inv hy]
+  exact Subtype.ext (B.P_addL y)
+
+/-- The stable coordinate of a box chart is continuous on the source of the chart `B.q`. -/
+theorem continuousOn_readStable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] :
+    ContinuousOn B.readStable B.q.source :=
+  (B.stableEquivRange.symm.continuous.comp (B.P.continuous.subtype_mk
+    fun _ ↦ LinearMap.mem_range_self _ _)).comp_continuousOn
+    B.q.continuousOn
 
 /-- **Small boxes lie in the target of a box chart**: for every small `δ > 0`, the point
 `x.1 + x.2` of every `x` in the box `‖x.1‖, ‖x.2‖ ≤ δ` of `B.stable × B.unstable` lies in the
