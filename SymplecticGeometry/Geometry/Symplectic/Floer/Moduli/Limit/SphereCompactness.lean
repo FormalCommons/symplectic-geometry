@@ -28,8 +28,9 @@ Let `σ` be a family of Floer data over the `n`-simplex on a closed manifold `M`
 `w_ν : OnePoint ℂ → M` be smooth spheres, pseudoholomorphic for the structures `σ.J b_ν` at points
 `b_ν` of the simplex, with energies `TauCeti.SmoothTwoForm.energy` at most `E₀`. This file proves
 that, with a threshold `δ > 0` chosen before the sequence, along a subsequence the `b_ν` converge
-to some `b₀`, and the spheres converge off finitely many bubbling points to a map `W` that is
-`σ.J b₀`-holomorphic there, with the accounting of the energy at the bubbling points
+to some `b₀`, and the spheres converge off finitely many bubbling points to a map `W` whose
+readings `v`, `v'` in the two charts are `C¹` and `σ.J b₀`-holomorphic there, with integrable
+energy densities, and with the accounting of the energy at the bubbling points
 (`Floer.JHSimplex.exists_pos_forall_tendsto_onePoint_subseq_off_finset`).
 
 The sphere is read in its two charts, the affine chart `ℂ → OnePoint ℂ` and the chart
@@ -58,7 +59,10 @@ overlap on the sphere, add up to at most the energy of `w_ν`
 (`SmoothTwoForm.Tames.setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv_le_energy`),
 and Tau Ceti's accounting of the energy of finitely many sequences, in the namespace `TauCeti`,
 `exists_strictMono_forall_tendsto_setIntegral_ball_and_sum_setIntegral_add_sum_le_of_concentration`
-gives the masses and the bound. The limit `W` on the sphere is the pointwise limit, which both
+gives the masses and the bound. This accounting over the two charts adapts the proof of Tau
+Ceti's `exists_pos_forall_tendsto_setIntegral_and_setIntegral_add_sum_le_plumbedPerturbation`, in
+the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`, with the two charts in place of the two
+pieces of the plumbed sphere. The limit `W` on the sphere is the pointwise limit, which both
 readings of the limit compute.
 
 ## References
@@ -84,6 +88,63 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {e : M → F}
 
 open scoped Classical in
+/-- The accounting of the energy over two open sets `U ⊆ Ω` and `U' ⊆ Ω'`, a step of
+`exists_pos_forall_tendsto_onePoint_subseq_off_finset`, where `U` and `U'` are the discs
+`|z| < r` and `|z| < r⁻¹` of the two charts. Let `f k ≥ 0` and `g k ≥ 0` be integrable on `Ω`
+and `Ω'`, with energies on `U` and `U'` together at most `E₀`, converging locally uniformly to
+`F` off `Z` and to `G` off `Z'`, and concentrating energy at least `δ` at the points of `Z` and
+`Z'`. Along a subsequence, each point of `Z` in `U` and of `Z'` in `U'` carries a mass at least
+`δ`, and the energies of `F` on `U \ Z` and of `G` on `U' \ Z'` and these masses together are at
+most `E₀`. -/
+private theorem exists_strictMono_tendsto_setIntegral_ball_of_two {δ E₀ : ℝ}
+    {Ω Ω' U U' : Set (ℝ × ℝ)} {f g : ℕ → ℝ × ℝ → ℝ} {F G : ℝ × ℝ → ℝ} {Z Z' : Finset (ℝ × ℝ)}
+    (hU : IsOpen U) (hU' : IsOpen U') (hUΩ : U ⊆ Ω) (hU'Ω' : U' ⊆ Ω')
+    (hf : ∀ k, IntegrableOn (f k) Ω) (hg : ∀ k, IntegrableOn (g k) Ω')
+    (hf0 : ∀ k, ∀ y ∈ Ω, 0 ≤ f k y) (hg0 : ∀ k, ∀ y ∈ Ω', 0 ≤ g k y)
+    (hE : ∀ k, (∫ y in U, f k y) + ∫ y in U', g k y ≤ E₀)
+    (hF : TendstoLocallyUniformlyOn f F atTop (Ω \ ↑Z))
+    (hG : TendstoLocallyUniformlyOn g G atTop (Ω' \ ↑Z'))
+    (hcf : ∀ z ∈ Z, ∀ ε > 0, ∀ᶠ k in atTop, δ ≤ ∫ y in ball z ε ∩ Ω, f k y)
+    (hcg : ∀ z ∈ Z', ∀ ε > 0, ∀ᶠ k in atTop, δ ≤ ∫ y in ball z ε ∩ Ω', g k y) :
+    ∃ (ψ : ℕ → ℕ) (m m' : ℝ × ℝ → ℝ), StrictMono ψ ∧
+      (∀ z ∈ Z, z ∈ U → δ ≤ m z ∧ ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε, f (ψ k) y)
+        atTop (𝓝 (m z + ∫ y in ball z ε \ {z}, F y))) ∧
+      (∀ z ∈ Z', z ∈ U' → δ ≤ m' z ∧ ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε, g (ψ k) y)
+        atTop (𝓝 (m' z + ∫ y in ball z ε \ {z}, G y))) ∧
+      (∫ y in U \ ↑Z, F y) + (∑ z ∈ Z with z ∈ U, m z) +
+        ((∫ y in U' \ ↑Z', G y) + ∑ z ∈ Z' with z ∈ U', m' z) ≤ E₀ := by
+  obtain ⟨ψ, m, hψ, -, -, hδm, hmass, hsum⟩ := (
+  exists_strictMono_forall_tendsto_setIntegral_ball_and_sum_setIntegral_add_sum_le_of_concentration
+      (ι := Bool) (μ := volume) (δ := δ) (E := E₀) (W := fun i ↦ cond i U U')
+      (e := fun i ↦ cond i f g) (f := fun i ↦ cond i F G)
+      (Z := fun i ↦ cond i (Z.filter (· ∈ U)) (Z'.filter (· ∈ U')))
+      (by rintro (_ | _) <;> assumption)
+      (by rintro (_ | _) z hz <;> exact (Finset.mem_filter.1 hz).2)
+      (by rintro (_ | _) k y hy; exacts [hg0 k y (hU'Ω' hy), hf0 k y (hUΩ hy)])
+      (by rintro (_ | _) k; exacts [(hg k).mono_set hU'Ω', (hf k).mono_set hUΩ])
+      (fun k ↦ by rw [Fintype.sum_bool]; exact hE k)
+      (by
+        rintro (_ | _)
+        · exact hG.mono fun y hy ↦ ⟨hU'Ω' hy.1, fun h ↦ hy.2 (Finset.mem_filter.2 ⟨h, hy.1⟩)⟩
+        · exact hF.mono fun y hy ↦ ⟨hUΩ hy.1, fun h ↦ hy.2 (Finset.mem_filter.2 ⟨h, hy.1⟩)⟩)
+      (by
+        rintro (_ | _) z hz ε hε <;> obtain ⟨hzZ, hzU⟩ := Finset.mem_filter.1 hz
+        · exact forall_eventually_le_setIntegral_ball_inter_of_subset hU' hzU hU'Ω' hg hg0
+            (hcg z hzZ) ε hε
+        · exact forall_eventually_le_setIntegral_ball_inter_of_subset hU hzU hUΩ hf hf0
+            (hcf z hzZ) ε hε))
+  have hset (S : Set (ℝ × ℝ)) (Z₀ : Finset (ℝ × ℝ)) : S \ ↑(Z₀.filter (· ∈ S)) = S \ ↑Z₀ := by
+    rw [Finset.coe_filter]
+    exact sdiff_inter_self_eq_sdiff
+  rw [Fintype.sum_bool] at hsum
+  simp only [Bool.cond_true, Bool.cond_false, hset] at hsum
+  exact ⟨ψ, m true, m false, hψ,
+    fun z hz hzU ↦ ⟨hδm true z (Finset.mem_filter.2 ⟨hz, hzU⟩),
+      hmass true z (Finset.mem_filter.2 ⟨hz, hzU⟩)⟩,
+    fun z hz hzU ↦ ⟨hδm false z (Finset.mem_filter.2 ⟨hz, hzU⟩),
+      hmass false z (Finset.mem_filter.2 ⟨hz, hzU⟩)⟩, hsum⟩
+
+open scoped Classical in
 /-- **Compactness off finitely many bubbling points for pseudoholomorphic spheres over the
 simplex.** Let `ω` be a two-form on a compact boundaryless manifold `M`, `σ` a family of Floer
 data over the `n`-simplex, and `e : M → F` an injective `C¹` map into a normed space. There is a
@@ -99,7 +160,8 @@ readings and a map `W` of the sphere such that, along the subsequence,
 
 * off `Z`, the affine readings converge to `v` pointwise, locally uniformly after `e`, and with the
   derivatives of their expressions in every chart of `M`; `v` is `C¹` there and holomorphic for
-  `σ.J b₀`; and likewise for the readings at `∞`, `v'` and `Z'`;
+  `σ.J b₀`; its energy density is integrable there, and is the locally uniform limit of the
+  energy densities of the affine readings; and likewise for the readings at `∞`, `v'` and `Z'`;
 * `W` is `v` in the affine chart off `Z`, and `v'` in the chart at `∞` off `Z'`;
 * every point of `Z` in `D_r` carries a mass `m z ≥ δ`: for small `ε > 0`, the energies of the
   affine readings over the square `ball z ε` converge to `m z` plus the energy of `v` over the
@@ -139,6 +201,13 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
           IsComplexLinearMap (AlmostComplexStructure.product ℝ)
             ((σ.J b₀).almostComplexStructureAt (v y))
             (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y).toLinearMap) ∧
+        IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v)
+          (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
+        TendstoLocallyUniformlyOn
+          (fun k ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+            (fun y ↦ w (ψ k) (equivRealProdCLM.symm y)))
+          (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) atTop
+          (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) ∧
         -- The chart at `∞`.
         ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v' (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∧
         (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z',
@@ -156,6 +225,13 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
           IsComplexLinearMap (AlmostComplexStructure.product ℝ)
             ((σ.J b₀).almostComplexStructureAt (v' y))
             (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun _ _ ↦ 0) v' y).toLinearMap) ∧
+        IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v')
+          (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∧
+        TendstoLocallyUniformlyOn
+          (fun k ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+            (fun y ↦ w (ψ k) (invChart.symm (equivRealProdCLM.symm y))))
+          (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v') atTop
+          (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z') ∧
         -- The limit on the sphere.
         (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z,
           W (equivRealProdCLM.symm y) = v y) ∧
@@ -191,11 +267,10 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
       (fun x ↦ he.mdifferentiable (by norm_num) x) he_inj hC (isCompact_closedBall (0 : ℝ × ℝ) 2)
       (hF.mono hCU (subset_univ _)))
   refine ⟨δ, hδ, fun b w E₀ hw hhol hE ↦ ?_⟩
-  set D : ℝ → Set (ℝ × ℝ) := fun s ↦ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) s with hD_def
+  set D : ℝ → Set (ℝ × ℝ) := fun s ↦ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) s
   have hDo (s : ℝ) : IsOpen (D s) := isOpen_ball.preimage equivRealProdCLM.symm.continuous
-  have hD2D : D 2 ⊆ closedBall 0 2 := fun y hy ↦ ball_subset_closedBall <| by
-    simpa using mapsTo_equivRealProdCLM_ball 0 2
-      (show equivRealProdCLM.symm y ∈ ball (equivRealProdCLM.symm 0) 2 by rw [map_zero]; exact hy)
+  have hD2D : D 2 ⊆ closedBall 0 2 := fun _ hy ↦
+    setOf_norm_equivRealProdCLM_symm_le_subset_closedBall 2 (mem_ball_zero_iff.1 hy).le
   -- The two readings of the spheres.
   set u : ℕ → ℝ × ℝ → M := fun k y ↦ w k (equivRealProdCLM.symm y) with hu_def
   set u' : ℕ → ℝ × ℝ → M := fun k y ↦ w k (invChart.symm (equivRealProdCLM.symm y))
@@ -233,11 +308,11 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
     ((σ.tames (b k)).setIntegral_floerEnergyDensity_zero_le_energy_of_forall_invChart_symm_eq
       (hw k) (hhol k) (hwu' k) _).trans (hE k)
   -- Compactness in the affine chart, then in the chart at `∞`.
-  obtain ⟨φ₁, Z, v, -, hφ₁, hZ, -, hconc, hvC1, hconv, hpt, hdconv, hveq, -, hdens, -, -, -⟩ :=
+  obtain ⟨φ₁, Z, v, -, hφ₁, hZ, -, hconc, hvC1, hconv, hpt, hdconv, hveq, hvint, hdens, -, -, -⟩ :=
     hpar (Ω := D 2) (p := fun k ↦ p (ψ₀ k)) (p₀ := p₀) (u := fun k ↦ u (ψ₀ k)) (A := E₀)
       (hDo 2) hD2D (fun k ↦ hpC _) hp₀ (fun k ↦ (hus _).contMDiffOn) (fun k y _ ↦ hfl _ y)
       (fun k ↦ (hint _).integrableOn) (fun k ↦ hA _)
-  obtain ⟨φ₂, Z', v', -, hφ₂, hZ', -, hc', hvC1', hconv', hpt', hd', hveq', -, hρ', -, -, -⟩ :=
+  obtain ⟨φ₂, Z', v', -, hφ₂, hZ', -, hc', hvC1', hconv', hpt', hd', hveq', hvint', hρ', -, -, -⟩ :=
     hpar (Ω := D 2) (p := fun k ↦ p (ψ₀ (φ₁ k))) (p₀ := p₀) (u := fun k ↦ u' (ψ₀ (φ₁ k)))
       (A := E₀) (hDo 2) hD2D (fun k ↦ hpC _) (hp₀.comp hφ₁.tendsto_atTop)
       (fun k ↦ (hus' _).contMDiffOn) (fun k y _ ↦ hfl' _ y) (fun k ↦ (hint' _).integrableOn)
@@ -254,71 +329,34 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
   have hDr' : D r⁻¹ ⊆ D 2 := preimage_mono (ball_subset_ball (by
     rw [inv_le_comm₀ hr0 (by norm_num)]; linarith))
   -- The accounting of the energy on the two discs.
-  obtain ⟨ψ, mm, hψ, -, -, hδm, hmass, hsum⟩ := (
-  exists_strictMono_forall_tendsto_setIntegral_ball_and_sum_setIntegral_add_sum_le_of_concentration
-      (ι := Bool) (μ := volume) (δ := δ) (E := E₀) (W := fun i ↦ cond i (D r) (D r⁻¹))
-      (e := fun i k ↦ cond i
-        (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u (ψ₀ (φ₁ (φ₂ k)))))
-        (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u' (ψ₀ (φ₁ (φ₂ k))))))
-      (f := fun i ↦ cond i (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v)
-        (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v'))
-      (Z := fun i ↦ cond i (Z.filter (· ∈ D r)) (Z'.filter (· ∈ D r⁻¹)))
-      (by rintro (_ | _) <;> exact hDo _)
-      (by rintro (_ | _) z hz <;> exact (Finset.mem_filter.1 hz).2)
-      (by rintro (_ | _) k y _ <;> simp only [Bool.cond_true, Bool.cond_false] <;> apply_assumption)
-      (by rintro (_ | _) k <;> simp only [Bool.cond_true, Bool.cond_false] <;>
-        exact Integrable.integrableOn (by apply_assumption))
-      (fun k ↦ by
-        rw [Fintype.sum_bool]
-        refine (hE (ψ₀ (φ₁ (φ₂ k)))).trans' ?_
-        open SmoothTwoForm.Tames in
-        exact setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv_le_energy
-          (σ.tames _) (hw _) (hhol _) (hwu _) (hwu' _) r)
-      (by
-        rintro (_ | _)
-        · exact ((hρ'.mono (sdiff_subset_sdiff_left hDr')).congr_right fun _ _ ↦ rfl).mono
-            fun y hy ↦ ⟨hy.1, fun h ↦ hy.2 (Finset.mem_filter.2 ⟨h, hy.1⟩)⟩
-        · exact ((hdens.comp_tendsto hφ₂.tendsto_atTop).mono fun y hy ↦
-            ⟨hDr hy.1, fun h ↦ hy.2 (Finset.mem_filter.2 ⟨h, hy.1⟩)⟩))
-      (by
-        rintro (_ | _) z hz ε hε <;> obtain ⟨hzZ, hzD⟩ := Finset.mem_filter.1 hz
-        · exact forall_eventually_le_setIntegral_ball_inter_of_subset (hDo _) hzD hDr'
-            (fun k ↦ (hint' _).integrableOn) (fun k y _ ↦ hnn' _ y) (hc' z hzZ) ε hε
-        · exact forall_eventually_le_setIntegral_ball_inter_of_subset (hDo _) hzD hDr
-            (fun k ↦ (hint _).integrableOn) (fun k y _ ↦ hnn _ y)
-            (fun ε hε ↦ hφ₂.tendsto_atTop.eventually (hconc z hzZ ε hε)) ε hε))
+  obtain ⟨ψ, m, m', hψ, hm, hm', hsum⟩ := exists_strictMono_tendsto_setIntegral_ball_of_two
+    (f := fun k ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u (ψ₀ (φ₁ (φ₂ k)))))
+    (g := fun k ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u' (ψ₀ (φ₁ (φ₂ k)))))
+    (hDo r) (hDo r⁻¹) hDr hDr' (fun k ↦ (hint _).integrableOn) (fun k ↦ (hint' _).integrableOn)
+    (fun k y _ ↦ hnn _ y) (fun k y _ ↦ hnn' _ y)
+    (fun k ↦ (hE (ψ₀ (φ₁ (φ₂ k)))).trans' <|
+      (σ.tames _).setIntegral_floerEnergyDensity_zero_ball_add_setIntegral_ball_inv_le_energy
+        (hw _) (hhol _) (hwu _) (hwu' _) r)
+    (hdens.comp_tendsto hφ₂.tendsto_atTop) hρ'
+    (fun z hz ε hε ↦ hφ₂.tendsto_atTop.eventually (hconc z hz ε hε)) hc'
   -- Assemble the conclusions along the final subsequence.
   have hχ : StrictMono (φ₂ ∘ ψ) := hφ₂.comp hψ
   have : T2Space M := .of_injective_continuous he_inj he.continuous
   have : Nonempty M := ⟨w 0 ∞⟩
-  have hpt₀ (y : ℝ × ℝ) (hy : y ∈ D 2 \ ↑Z) :
-      Tendsto (fun k ↦ w (ψ₀ (φ₁ (φ₂ (ψ k)))) (equivRealProdCLM.symm y)) atTop (𝓝 (v y)) :=
-    (hpt y hy).comp hχ.tendsto_atTop
-  have hpt₁ (y : ℝ × ℝ) (hy : y ∈ D 2 \ ↑Z') :
-      Tendsto (fun k ↦ w (ψ₀ (φ₁ (φ₂ (ψ k)))) (invChart.symm (equivRealProdCLM.symm y))) atTop
-        (𝓝 (v' y)) :=
-    (hpt' y hy).comp hψ.tendsto_atTop
   have hb : Tendsto (fun k ↦ b (ψ₀ (φ₁ (φ₂ (ψ k))))) atTop (𝓝 (φ p₀)) := by
     simp only [← hφp]
     exact tendsto_subtype_rng.2 <|
       (hφ.continuousOn.continuousAt (hU.mem_nhds (hCU hp₀C))).tendsto.comp
         (hp₀.comp (hφ₁.comp hχ).tendsto_atTop)
-  have hset (S : Set (ℝ × ℝ)) (Z₀ : Finset (ℝ × ℝ)) : S \ ↑(Z₀.filter (· ∈ S)) = S \ ↑Z₀ := by
-    rw [Finset.coe_filter]
-    exact sdiff_inter_self_eq_sdiff
-  rw [Fintype.sum_bool] at hsum
-  simp only [Bool.cond_true, Bool.cond_false, hset] at hsum
-  refine ⟨ψ₀ ∘ φ₁ ∘ φ₂ ∘ ψ, φ p₀, r, Z, Z', v, v', mm true, mm false,
+  exact ⟨ψ₀ ∘ φ₁ ∘ φ₂ ∘ ψ, φ p₀, r, Z, Z', v, v', m, m',
     fun x ↦ limUnder atTop fun k ↦ w (ψ₀ (φ₁ (φ₂ (ψ k)))) x, hψ₀.comp (hφ₁.comp hχ), hb, hr1,
-    hr2, hZ, hZ', hrZ₀, hrZ₁, hvC1, hpt₀, hconv.comp_tendsto hχ.tendsto_atTop,
-    fun α ↦ (hdconv α).comp_tendsto hχ.tendsto_atTop, hveq, hvC1', hpt₁,
-    hconv'.comp_tendsto hψ.tendsto_atTop, fun α ↦ (hd' α).comp_tendsto hψ.tendsto_atTop, hveq',
-    fun y hy ↦ (hpt₀ y hy).limUnder_eq, fun y hy ↦ (hpt₁ y hy).limUnder_eq,
-    fun z hz hzr ↦ ⟨hδm true z (Finset.mem_filter.2 ⟨hz, hzr⟩),
-      hmass true z (Finset.mem_filter.2 ⟨hz, hzr⟩)⟩,
-    fun z hz hzr ↦ ⟨hδm false z (Finset.mem_filter.2 ⟨hz, hzr⟩),
-      hmass false z (Finset.mem_filter.2 ⟨hz, hzr⟩)⟩, ?_⟩
-  linarith
+    hr2, hZ, hZ', hrZ₀, hrZ₁, hvC1, fun y hy ↦ (hpt y hy).comp hχ.tendsto_atTop,
+    hconv.comp_tendsto hχ.tendsto_atTop, fun α ↦ (hdconv α).comp_tendsto hχ.tendsto_atTop, hveq,
+    hvint, hdens.comp_tendsto hχ.tendsto_atTop, hvC1',
+    fun y hy ↦ (hpt' y hy).comp hψ.tendsto_atTop, hconv'.comp_tendsto hψ.tendsto_atTop,
+    fun α ↦ (hd' α).comp_tendsto hψ.tendsto_atTop, hveq', hvint', hρ'.comp_tendsto hψ.tendsto_atTop,
+    fun y hy ↦ ((hpt y hy).comp hχ.tendsto_atTop).limUnder_eq,
+    fun y hy ↦ ((hpt' y hy).comp hψ.tendsto_atTop).limUnder_eq, hm, hm', hsum⟩
 
 end SymplecticGeometry.Floer.JHSimplex
 
