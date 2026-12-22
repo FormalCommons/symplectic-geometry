@@ -65,10 +65,8 @@ library's
 
 public section
 
-open Filter Function MeasureTheory Metric OnePoint Set Topology TauCeti
+open Filter Function MeasureTheory Metric Set Topology TauCeti
 open scoped Manifold TauCeti.ComplexManifold
-
-open Complex (equivRealProdCLM)
 
 namespace SymplecticGeometry.Floer.Trajectory
 
@@ -79,14 +77,14 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {p : DiscCappedOrbit ω (σ.vertexH 0)} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   {e : M → F}
 
-attribute [local instance] Complex.finrank_real_complex_fact in
 /-- **No energy is lost on the necks of the bubble trees of shifted cylinders.** Under the
 hypotheses of `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_cylinderMap`, write
 `u_k (s, t) = x_k.cylinderMap i_k (c_k + s, t)` and
 `K_k (s, t) = σ.flowLineHamiltonian ℓ_k (c_k + s, t)`. There is `η₁ > 0` such that for every gap
 `η` with `0 < η ≤ η₁` there is one subsequence `χ` along which every `z ∈ Z` carries a bubble
 tree of mass `m z` with mass gap `η`, for the rescalings `w ↦ u_{χ k}(0 + 1 • w)`, the energies of
-the data `0`, `K_{χ k} dt`, and the structure `σ.J (ℓ (z.1))`, and:
+the data `0`, `K_{χ k} dt`, and the structure `σ.J (ℓ (z.1))`, and these rescalings have a
+`TauCeti.SmoothTwoForm.BubbleTreeSpheres` for that root and that mass:
 
 * there are finitely many levels of these rescalings, indexed by a finite type `ι`, each with
   eventually positive converging scales and with centres whose point at the root tends to `z`;
@@ -124,29 +122,13 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_su
         (σ.J (ℓ.curve z.1)) e η
         (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)) (fun _ ↦ 0)
         (fun _ ↦ 1) z (m z) ∧
-      ∃ (ι : Type) (_ : Fintype ι) (i₀ : ι) (sᵢ : ι → ℕ → ℝ × ℝ) (εᵢ : ι → ℕ → ℝ)
-        (wᵢ : ι → ℝ × ℝ) (εᵢ' : ι → ℕ → ℝ) (sᵢ' : ι → ℕ → ℝ × ℝ) (Zᵢ : ι → Finset (ℝ × ℝ))
-        (vᵢ : ι → ℝ × ℝ → M) (qᵢ : ι → M) (mᵢ' : ι → ℝ × ℝ → ℝ) (aᵢ : ι → ℝ)
-        (Vᵢ : ι → OnePoint ℂ → M),
-        (∀ j, SmoothTwoForm.IsBubbleLevel ω (fun _ _ _ ↦ 0)
-            (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
-            (σ.J (ℓ.curve z.1)) e
-            (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)) (sᵢ j) (εᵢ j) (wᵢ j)
-            (εᵢ' j) (sᵢ' j) (Zᵢ j) (vᵢ j) (qᵢ j) (mᵢ' j) (aᵢ j) ∧
-          ((∀ᶠ k in atTop, 0 < εᵢ j k) ∧ (∃ ε₀, Tendsto (εᵢ j) atTop (𝓝 ε₀)) ∧
-            Tendsto (fun k ↦ sᵢ j k + εᵢ j k • wᵢ j) atTop (𝓝 z))) ∧
-        (sᵢ i₀ = (fun _ ↦ 0) ∧ εᵢ i₀ = (fun _ ↦ 1) ∧ wᵢ i₀ = z) ∧
-        (∀ j ≠ i₀, ∃ j', wᵢ j ∈ Zᵢ j' ∧ sᵢ j = (fun k ↦ sᵢ j' k + εᵢ j' k • sᵢ' j' k) ∧
-          εᵢ j = fun k ↦ εᵢ j' k * εᵢ' j' k) ∧
-        (∀ j, (∀ w : ℂ, Vᵢ j w = vᵢ j (equivRealProdCLM w)) ∧ Vᵢ j ∞ = qᵢ j ∧
-          ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (Vᵢ j) ∧
-          IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-            (σ.J (ℓ.curve z.1)) (Vᵢ j)) ∧
-        m z = ∑ j, ω.energy (σ.J (ℓ.curve z.1))
-            (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
-            ((complexManifoldOrientation ℂ (OnePoint ℂ)).reindex
-              (finCongr ((finrank_real_of_complex ℂ).symm.trans
-                Complex.finrank_real_complex))) (Vᵢ j) := by
+      Nonempty (SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
+        (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
+        (σ.J (ℓ.curve z.1)) e
+        (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
+        (fun s ε w ↦ (∀ᶠ k in atTop, 0 < ε k) ∧ (∃ ε₀, Tendsto ε atTop (𝓝 ε₀)) ∧
+          Tendsto (fun k ↦ s k + ε k • w) atTop (𝓝 z))
+        (fun _ ↦ 0) (fun _ ↦ 1) z (m z)) := by
   -- A parametrization of the simplex, parameters of the shifted cylinders in a compact set `C`,
   -- and data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`.
   obtain ⟨C, φ, r, S, _, _, _, hC, hrC, hr', hKt, hS, hF⟩ :=
