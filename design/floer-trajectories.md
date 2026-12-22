@@ -525,14 +525,17 @@ the divisors of `Trajectory/Divisor.lean`.
 `FloerTrajectory.lean` is past 1000 lines without the thickenings, so they
 get a folder of their own, `Moduli/Thickening/`: `Datum.lean` for the
 thickening data, `Basic.lean` for the thickened trajectories and
-`thickenedModuli`, and `Atlas.lean` for the atlas data and the regular
-locus. The part of a domain that a datum sees is cut out in
+`thickenedModuli`, `Atlas.lean` for the atlas data, and `Regular/` for
+the regular locus (*The regular locus*, below). The part of a domain that
+a datum sees is cut out in
 `Trajectory/Segment.lean`. `Thickening/` imports `Trajectory/`,
 `FloerTrajectory.lean`, `Stratum/AtlasIndex.lean` of *Flow category
 diagrams* (for the index sets $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$),
 and not its `ImplicitAtlas.lean`, and the curve charts of *Gromov–Witten
 atlas* (`StableMap/DomainCurve.lean`, `StableMap/Thickening/Datum.lean`),
-which are merged; it uses nothing else of that part.
+which are merged; apart from `Regular/`, which also uses the unfoldings
+of `StableMap/DeligneMumford.lean` and `StableMap.sectionDeriv`, it uses
+nothing else of that part.
 
 **Where the perturbations live.** The universal curve of *Stable curves*,
 `StableCurve.Moduli (Option (Fin 2 ⊕ Fin r))` (`UniversalCurve.lean`), is a
@@ -699,26 +702,240 @@ stable-map datum `α` pulls back `α.perturbation e` with it.
   topology is there), the Kuranishi maps `Floer.thickenedModuli.kuranishi I α` (the
   vector `e α`), the footprint maps `Floer.thickenedModuli.footprintMap`
   (forgetting the data of `J \ I`) on the zero sets
-  `TauCeti.kuranishiZeroSet`, and the regular locus
-  `Floer.thickenedModuli.regLocus` (trivial automorphisms and a surjective
-  linearization in `u`, `ℓ` and the vectors `e α`, in Sobolev completions
-  $W^{k,p}$ as in `KS994`). With `trajectoryModuli`, these are `4CBV7`.
+  `TauCeti.kuranishiZeroSet`. With `trajectoryModuli` and the regular
+  locus `Floer.thickenedModuli.regLocus` of `Regular/`, these are `4CBV7`.
   The axioms of `ImplicitAtlas.Core` are not part of `4CBV7`; *Hamiltonian
   Floer cohomology* proves them.
-
-The regular locus needs a linearized operator. Tau Ceti has the
-linearization of the Floer operator on cylinders and its Fredholm theory
-(`Floer/Linearization/`, `Floer/SemiFredholm/`, `Floer/Sobolev/`); the
-issue of `regLocus` defines it through those and, where they treat only
-single cylinders, as the operator on the product of the components with
-matching conditions at the nodes.
 
 Issues: two refactors first, one taking `CurveChart.pullback` out of
 `StableMap.Datum.pullback` and one taking `PreTrajectory` out of
 `Trajectory`; one for `TrajectoryDomain.segment`; one for
 `ThickeningDatum`; one for `ThickenedTrajectory`, its isomorphisms and
-`thickenedModuli`, which waits for the other four; one for the atlas data
-and the regular locus.
+`thickenedModuli`, which waits for the other four; one for the atlas data.
+The regular locus has the issues of *The regular locus*, below.
+
+#### The regular locus (`Thickening/Regular/`)
+
+In [Pardon2016] (the paragraph on regular loci after Definition 10.3.2,
+and in Appendix C the subsection on the regular locus of the setup for
+gluing) a thickened trajectory is regular when it has no automorphism
+but the identity and the linearized thickened operator is onto, the
+curve $C$ being fixed while $u$, $\ell$ and the $e_\alpha$ vary. His maps
+are of class $W^{k,2}$ with an exponential weight $e^{\delta|s|}$ on the
+ends of the cylinders, $\delta>0$ below the spectral gaps of the
+asymptotic operators at the orbits. The design follows *Regular locus*
+and *Moving marks* of `design/gromov-witten-atlas.md`, and differs from
+it where the Floer case does: the cylinders are not compact; `ℓ` varies;
+and the structure $J_{\ell(s)}$ and the Hamiltonian move with `ℓ`, on the
+cylinders and, through the point of attachment, on the spheres.
+
+At Tau Ceti `9417c6f`, the version pinned on 2026-12-22, the Sobolev and
+Fredholm theory of the Floer operator (`Floer/Sobolev/`) is for maps into
+a symplectic vector space, but the linearization along a map into `M` is
+there (`Floer/CovariantLinearization.lean`):
+`TauCeti.SmoothTwoForm.floerLinearization` for a torsion-free connection,
+which at a zero of `TauCeti.SmoothTwoForm.floerOperator` does not depend
+on the connection (`floerLinearization_eq_of_floerOperator_eq_zero`) and
+is the derivative of the operator along a family of maps, read in the
+trivialization of the tangent bundle at the point
+(`floerLinearization_eq_deriv_sectionCoord_of_floerOperator_eq_zero`,
+with Tau Ceti's `sectionCoord`). The regular locus uses the second form,
+so that no connection is chosen.
+
+- **Variations.** `Floer.ThickenedTrajectory.Variation x`
+  (`Regular/Variation.lean`), a structure for a smooth family through `x`
+  with the curve fixed:
+  - `u : ℝ → x.domain.punctured → M` with `u 0 = x.u`, jointly smooth
+    in `(τ, z)` on each cylinder through `cylinderPoint i` and on each
+    sphere through `spherePoint hv`. As `u τ` is a map on the glued
+    punctured curve, it agrees at the nodes between spheres and at
+    those between a sphere and a cylinder with no further condition. The
+    breaking punctures and the marks $x^\pm$ are not in `punctured`;
+    nothing is matched there, since the orbits at the ends stay fixed.
+  - `e : ℝ → ∀ α : A, α.val.2.E`, smooth, with `e 0 = x.e`.
+  - `c : ℝ → Fin (x.domain.length + 1) → Fin n → ℝ`, smooth, with
+    `c 0 i` the point at time `0` of `x.flowLine i`
+    (`SimplexFlowLine.equivOrderPolytope`) and each `c τ i` a point of
+    the simplex with the same start and end vertex; the flow lines of
+    the family are `SimplexFlowLine.through (c τ i) _`. A line is its
+    point at time `0`, and the points with given vertices are those
+    whose coordinates equal to `0` and to `1` are the same, so `c τ i`
+    moves in an open subset of a face, and the breaking and the orbits
+    stay. A constant line, and every line for `n = 0`, does not move.
+  - Decay: on each cylinder the variation of `u`,
+    `ξ i z := curveVelocity (fun τ ↦ u τ (x.domain.cylinderPoint i z)) 0`,
+    tends to the zero section at both ends: `⟨_, ξ i z⟩` in
+    `TangentBundle I M` tends to the set of zero vectors, a compact set
+    since `M` is, along `Filter.comap (fun z ↦ |z.1|) atTop`. No metric is
+    chosen.
+
+  The smoothness in `(τ, s)` of `(SimplexFlowLine.through (c τ i) _).curve s`
+  on the set where `c τ i` keeps its vertices, from `contDiffOn_simplexFlow`,
+  the decay of its derivative in `τ` as `s → ±∞`, and the same for
+  `σ.J` and `σ.flowLineHamiltonian` along it, are in
+  `Simplex/FlowLineVariation.lean`.
+- **The linearized operator.** For unfoldings
+  `w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)` and a variation `v`
+  (`Regular/Linearization.lean`):
+  - `x.cylinderLinearization w v i z`, a vector at
+    `x.u (x.domain.cylinderPoint i z)`: the derivative at `τ = 0`, read
+    through Tau Ceti's `sectionCoord` at that point, of the left side of
+    `floerOperator_add_cylinder` for the map `u τ`, the flow line
+    `SimplexFlowLine.through (c τ i) _` and the vectors `e τ`, with the
+    terms `x.regCylinderTerm w α` of *Moving marks* below in place of
+    `cylinderPerturbation`;
+  - `x.sphereLinearization w v hv z`, the derivative
+    (`StableMap.sectionDeriv`, for the sphere components with
+    `C := fun _ ↦ OnePoint ℂ`) of the left side of
+    `cauchyRiemannSection_add_sphere`, whose structure is that of the
+    flow line `SimplexFlowLine.through (c τ (attachedIndex v)) _` at the
+    attachment point and so moves with `τ`, with the terms
+    `x.regSphereTerm w α` in place of `spherePerturbation`.
+
+  `StableMap.IsRegularAt`, `StableMap.linearization` and
+  `StableMap.Perturbation` are not used: they are stated for compact
+  components and one structure, with the parameter fixed, while here `ℓ`
+  varies, as Pardon asks. What is shared is `StableMap.sectionDeriv` on
+  the spheres and the curve charts below.
+- **Regularity.** `Floer.ThickenedTrajectory.IsRegularAt x w : Prop`
+  (`Regular/Linearization.lean`): for every family `η i z` of vectors at
+  `x.u (x.domain.cylinderPoint i z)`, smooth as a map into
+  `TangentBundle I M`, of period one in `t` and zero for `|s|` large, and
+  every smooth section on the spheres whose values are antilinear (as in
+  `StableMap.IsRegularAt`), there is a variation whose cylinder and
+  sphere linearizations are these. On a cylinder the equation is the
+  value of a $(0,1)$-form on $\partial_s$, a vector, so no antilinearity
+  is asked there. The targets have compact support in `s` and the
+  variations only decay: near a nondegenerate orbit the operator is
+  close to $\partial_s+A$ with $A$ invertible, whose preimages of
+  compactly supported sections decay exponentially but are not
+  compactly supported, so variations of compact support would not be
+  enough.
+- **Moving marks.** The marks `(marking α).point (.inr k)` are where
+  `(u, t, ℓ)` meets the divisor of `α`, so they move with `u` and with
+  `ℓ`, the divisor lying in $M\times S^1\times\Delta^n$; the coordinate
+  `t` of a point of the fixed curve does not move. As for stable maps,
+  the regular locus uses a term that depends on `(u, c)` only through
+  finitely many values and has the first-order behaviour of Pardon's
+  term (`Regular/MarkTerm.lean`):
+  - `Floer.IsTransverseAt.normalEquiv` (`Trajectory/Transverse.lean`):
+    at a point of a surface where the map meets the divisor
+    transversally, the normal coordinates of a chart after the
+    derivative of the map are a linear map from a space of dimension two
+    onto `ℝ × ℝ`, so an isomorphism. The correction below does not depend
+    on the chart, since all charts have the same kernel of normal
+    coordinates (`DivisorChart.ker_normalDeriv_eq`).
+  - `x.markCorrection α k`: the displacement at the `k`-th mark of the
+    point of `M` (read in the extended chart at `x.u` of the mark and
+    cut off by a `SmoothBumpFunction`, as `ThickenedMap.markDisplacement`
+    does) and of the point of the flow line at the coordinate `s` of the
+    mark (linear in `c`), sent to the tangent space of the curve at the
+    mark by minus the inverse of `normalEquiv` after the normal
+    coordinates, so that the moved mark stays on the divisor to first
+    order.
+  - `x.regCylinderTerm w α` and `x.regSphereTerm w α`: the terms
+    `cylinderPerturbation` and `spherePerturbation` at the fixed `φ α`
+    (the frozen term) plus the derivative of the pullback along the
+    unfolding `w α` in the marks, `CurveChart.pullbackIsoDeriv`, in the
+    direction of the corrections carried to the fibre by the differential
+    of `φ α`; since `(φ α).perm = 1`, the `k`-th correction moves the
+    `k`-th auxiliary mark, and no reindexing as in `ThickenedMap.markTerm`
+    is needed. At `(x.u, c 0, x.e)` they are the frozen terms, so the
+    thickened equation holds for them.
+  - `x.movingPullback w α` (`Regular/MovingPullback.lean`), Pardon's
+    term: the pullback along `iso y` after `φ α`, `y` the points near the
+    marks where `(u τ, t, ℓ τ)` meets the divisor, carried to the fibre;
+    and `x.deriv_movingPullback_eq`: along every variation its derivative
+    at `τ = 0` is that of the regular term, the marks being followed by
+    the implicit function theorem, as in
+    `ThickenedMap.exists_contMDiffAt_followedMarks_eq_markCorrection`.
+    So the regular locus is Pardon's on smooth variations.
+
+  Shared with *Gromov–Witten atlas*: `CurveChart.Unfolding`,
+  `CurveChart.HasUnfoldings`, `CurveChart.unfolding_eventuallyEq`,
+  `CurveChart.pullback` with its API, and `pullbackIsoDeriv`, which
+  uses only the chart and a relative form and is moved from
+  `StableMap.Datum` to `CurveChart` by a refactor first. A step of
+  `StableMap/Thickening/Regular/MarkTerm/` that is stated on
+  `ThickenedMap` but uses only a point of `M`, such as the cut-off
+  displacement, is stated once for a point of `M` and used for both, by
+  the same refactor.
+- **Function spaces.** Smooth variations that decay, onto smooth
+  sections of compact support in `s`, rather than Pardon's weighted
+  Sobolev spaces. The two conditions agree: a weighted preimage of a
+  smooth section of compact support is smooth by elliptic regularity and
+  decays; conversely, a variation that tends to zero and whose image
+  decays exponentially (the directions `ė` and `ċ` give such images,
+  since the flow lines and `∂ₜu - X_H(u)` converge exponentially) is in
+  the weighted space, so the weighted range, which is closed, contains a
+  dense subspace. The proof needs Tau Ceti's theory read along `u` in
+  frames (`CovariantLinearization/Chart.lean`, `Sobolev/UnitaryFrame.lean`,
+  `floerWeightedSobolevOperator`,
+  `isFredholm_floerWeightedSobolevOperator_of_cylindrical_of_compatible`,
+  `Sobolev/Regularity.lean`, `ExponentialDecay/`), so this comparison,
+  `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolev`, is in
+  `Regular/Sobolev/` and gets a design issue of its own, as `Sobolev/`
+  did for stable maps. The atlas does not need it, but the covering
+  axiom of *Hamiltonian Floer cohomology* does (its obstruction spaces
+  cover the cokernel of a Fredholm operator), and so does
+  `SmallHamiltonian/Regular.lean` there. `ERRATA.md` records the
+  difference (*Regular loci of thickened Floer trajectories ask for
+  smooth decaying variations*).
+- **The definition** (`Regular/RegLocus.lean`):
+  `Floer.thickenedModuli.regLocus σ p q h 𝔰 A : Set (thickenedModuli σ p q h 𝔰 A)`,
+  of the type of the field `regLocus` of `TauCeti.ImplicitAtlas.Core` at
+  `A`: the classes of the `x` with `Subsingleton (Aut x)` and
+  `∃ w, x.IsRegularAt w`, through `ObjectProperty.IsoClasses.lift`, as
+  `StableMap.regLocus`. Its docstring carries the milestone line of
+  `4CBV7` for the part that it is. API:
+  - `ThickenedTrajectory.exists_isRegularAt_iff_of_hom`
+    (`Regular/Invariance.lean`), which makes it well defined: an
+    isomorphism keeps `b α`, so the same unfoldings serve both ends; it
+    is a translation on each cylinder, with the flow line translated
+    (`PreTrajectory.Iso.cylinderShift_vadd_flowLine`, and
+    `simplexFlow` for the point `c τ i`), and a Möbius map on each
+    sphere, so composing with it carries variations to variations, the
+    decay included, and the two linearizations to each other;
+  - `mk_mem_regLocus_iff`, and `mem_regLocus_iff_forall`: when every
+    chart of `A` has unfoldings, a regular point is regular for every
+    family of unfoldings, by `CurveChart.unfolding_eventuallyEq`;
+  - `act_mem_regLocus`, the field of `ImplicitAtlas.Core`: `γ • x` has
+    `b α` moved by `permEquiv.symm (γ α)` and `φ α` composed with
+    `fibreIso`, so its unfoldings are those of `x` composed with
+    `fibreIso`, as in `StableMap.act_mem_regLocus`.
+
+  *Hamiltonian Floer cohomology* takes `regLocus` and `act_mem_regLocus`
+  for its atlas; `isOpen_regLocus` and `mem_regLocus_of_footprintMap_mem`
+  are its gluing clause (Decisions 2 and 11), stated for this
+  `regLocus`, and its covering axiom uses the comparison of
+  `Regular/Sobolev/`.
+
+Issues of the regular locus, in build order:
+
+1. A refactor of *Gromov–Witten atlas*: `CurveChart.pullbackIsoDeriv`,
+   with `pullbackIsoDerivₗ` and their smoothness lemmas, out of
+   `StableMap.Datum`, and the cut-off displacement of
+   `ThickenedMap.markDisplacement` for a point of `M`; every use
+   updated.
+2. `Simplex/FlowLineVariation.lean`: families of flow lines with fixed
+   vertices, their smoothness and the decay of their derivative, and the
+   Floer data along them. Needs nothing new.
+3. `Regular/Variation.lean`: `Variation`, the variation `ξ`, its decay,
+   and the constant variation. Waits for 2.
+4. `Trajectory/Transverse.lean` and `Regular/MarkTerm.lean`:
+   `normalEquiv`, `markCorrection`, `regCylinderTerm`, `regSphereTerm`
+   and their values at `x`. Waits for 1 and 3.
+5. `Regular/Linearization.lean`: the two linearizations and
+   `IsRegularAt`. Waits for 4.
+6. `Regular/MovingPullback.lean`: Pardon's term and
+   `deriv_movingPullback_eq`. Waits for 5; split again if it is large.
+7. `Regular/Invariance.lean`: `exists_isRegularAt_iff_of_hom`. Waits
+   for 5.
+8. `Regular/RegLocus.lean`: `regLocus`, `mk_mem_regLocus_iff`,
+   `mem_regLocus_iff_forall`, `act_mem_regLocus`. Waits for 7.
+9. A design issue for `Regular/Sobolev/`, the comparison with Pardon's
+   weighted Sobolev spaces, after a survey of the Tau Ceti files above.
+   Waits for 5.
 
 ### `GromovTopology.lean`: the Gromov topology
 
@@ -876,8 +1093,11 @@ curves*; `Thickening/` follows it and also waits for
 `Thickening/`; `Limit/Energy.lean` needs only `Trajectory/`, and
 `Limit/Bubbling.lean` and `Limit/Breaking.lean` follow it; `Compactness.lean` comes last and also
 needs `Module.lean`, the files under `Stratum/` and `Basic.lean` of *Flow
-category diagrams*. Of *Gromov–Witten atlas* the part uses only the merged
-curve charts that `Thickening/` takes.
+category diagrams*. `Thickening/Regular/` follows `Thickening/` and the
+refactor of *Gromov–Witten atlas* that its first issue makes. Of
+*Gromov–Witten atlas* the part uses only the merged curve charts that
+`Thickening/` takes, and the unfoldings and `StableMap.sectionDeriv` that
+`Regular/` takes.
 
 ## References
 
