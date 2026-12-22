@@ -263,6 +263,17 @@ theorem cylinderCoord_cylinderPoint (i : Fin (D.length + 1)) (p : ℝ × ℝ) :
     D.cylinderCoord (D.cylinderPoint i p) = (p.1, (p.2 : AddCircle (1 : ℝ))) := by
   rw [coe_cylinderPoint, cylinderCoord_mk_cylinders, Complex.cylinderCoord_cylinderExp]
 
+/-- **Every point of the punctured domain on a cylinder has coordinates.** A point `z` of the
+cylinder `i` whose class lies in the punctured domain is `cylinderPoint i (s, t)` for some
+`(s, t)`. -/
+theorem exists_cylinderPoint_eq {i : Fin (D.length + 1)} {z : OnePoint ℂ}
+    (hz : Quotient.mk (gluedRelSetoid D.data) ⟨D.cylinders i, z⟩ ∈ D.punctured) :
+    ∃ p, D.cylinderPoint i p = ⟨_, hz⟩ := by
+  have h := D.mk_mem_punctured_iff.1 hz i
+  obtain ⟨t, ht⟩ := OnePoint.exists_eq_coe_cylinderExp (fun h0 ↦ h.1 (congrArg _ h0))
+    (fun h0 ↦ h.2 (congrArg _ h0))
+  exact ⟨((OnePoint.cylinderCoord z).1, t), Subtype.ext (by rw [coe_cylinderPoint, ← ht])⟩
+
 /-- **The point `z` of a component `v` that is not a cylinder**, a point of the punctured domain
 (`mk_mem_punctured_of_notMem_range`). -/
 def spherePoint {v : D.V} (hv : v ∉ range D.cylinders) (z : OnePoint ℂ) : D.punctured :=
