@@ -273,9 +273,6 @@ private theorem simplexSign_mul_boundaryCell_eq
       ((s.map (Function.Embedding.subtype (· ∈ V)) : Finset E) : Set E) =
         Subtype.val '' (s : Set V) :=
     fun s => by rw [Finset.coe_map, Function.Embedding.coe_subtype]
-  have hspan := affineSpan_eq_of_convexHull_subset (map_subtype_mem_faces_of_realizationCell t)
-    (map_subtype_mem_faces_of_realizationCell σ)
-    (by rw [Finset.card_map, Finset.card_map, t.property, σ.property]) htσ
   have hfacet := affineSpan_eq_of_convexHull_subset
     (map_subtype_mem_faces_of_realizationCell (t.face i))
     (map_subtype_mem_faces_of_realizationCell (σ.face j))
@@ -310,10 +307,6 @@ private theorem simplexSign_mul_boundaryCell_eq
     (by have := affineIndependent_vertexEmbedding_of_realizationCell t
         rw [coe_vertexEmbedding] at this
         exact this)
-    (by have := affineIndependent_vertexEmbedding_of_realizationCell σ
-        rw [coe_vertexEmbedding] at this
-        exact this)
-    (by rw [← hpts, ← hpts]; exact hspan)
     (by rw [← coe_vertexEmbedding t, ← coe_vertexEmbedding σ, ← face_val,
       ← face_val, ← hpts, ← hpts]; exact hfacet)
     (by rw [← coe_vertexEmbedding t, ← coe_vertexEmbedding σ, ← face_val, ← hpts,
