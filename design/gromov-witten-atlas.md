@@ -1372,7 +1372,8 @@ statements take. Nothing is asked of `Jfam` or `P`.
 
    ```
    theorem CurveChart.exists_mem_perturbationForms_pullback_eq
-       (c : CurveChart g n r) (hc : c.HasUnfoldings) {b : c.B}
+       [Finite ι] [∀ i, CompactSpace (X i)] [∀ i, T2Space (X i)]
+       [∀ i, IsManifold 𝓘(ℝ, ℂ) ∞ (X i)] (c : CurveChart g n r) (hc : c.HasUnfoldings) {b : c.B}
        {m : Marking d (Fin n ⊕ Fin r)} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
        {u : (Σ i, X i) → M} (hu : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I ∞ fun y : X i ↦ u ⟨i, y⟩)
        (s : ∀ z : Σ i, X i, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u z))
@@ -1380,10 +1381,10 @@ statements take. Nothing is asked of `Jfam` or `P`.
          fun v : TangentBundle 𝓘(ℝ, ℂ) (X i) ↦
            (⟨u ⟨i, v.proj⟩, s ⟨i, v.proj⟩ v.snd⟩ : TangentBundle I M))
        (hZ : ∀ᶠ z in 𝓝ˢ (flagPointSet d ∪ range m.point), s z = 0) :
-       ∃ η ∈ c.perturbationForms I M, ∀ z, (c.pullback η φ u z : _ →ₗ[ℝ] _) = s z
+       ∃ η ∈ c.perturbationForms I M, ∀ z, c.pullback η φ u z = (s z : _ →ₗ[ℝ] _)
    ```
 
-   for a nodal curve `d` with finitely many compact components, as in
+   for a nodal curve `d` with finitely many compact Hausdorff components, as in
    `CurveChart.pullback`. The pullback is `s` itself, not only its
    antilinear part, so for a `(0,1)`-form `s` the antilinear part is `s`
    too. The proof has two parts, each a building issue.
