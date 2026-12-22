@@ -20,6 +20,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import TauCeti.Geometry.Manifold.VectorBundle.Submersion
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Order.Filter.Cofinite.Basic
+import TauCeti.Topology.OpenPartialHomeomorph.Composition
 
 /-!
 # Differentials read in a chart
@@ -100,6 +101,11 @@ and `TangentBundle.mem_chart_source_iff`.
   target, has as derivative the composite of the differentials of the inverse of the first chart,
   of the map and of the second chart: the chain rule for `mfderiv`, turned into a Fréchet
   derivative by Mathlib's `HasMFDerivAt.hasFDerivAt`.
+* `OpenPartialHomeomorph.hasFDerivAt_comp_comp_comp_symm`: the chain rule through three charts.
+  The derivative of `G ∘ F` read from `q₀` to `q₂` is that of `G` read from `q₁` to `q₂` composed
+  with that of `F` read from `q₀` to `q₁`, as soon as `F` is continuous and both readings are
+  differentiable. Near `q₀ x` the two maps agree by Tau Ceti's
+  `OpenPartialHomeomorph.eventuallyEq_comp_symm_comp`.
 * `SymplecticGeometry.mvfderiv_modelWithCornersSelf_eq_zero_iff_fderiv_comp_symm_eq_zero`: on a
   manifold modelled on `E` itself, the differential of a map into a normed space vanishes at a
   point exactly when the derivative of its expression in a chart `e`, on `e` itself, vanishes.
@@ -393,6 +399,32 @@ theorem MDifferentiableAt.hasFDerivAt_comp_comp_symm_of_mem_maximalAtlas {g : N 
     exact (mdifferentiableAt_of_mem_maximalAtlas hq' hgx).hasMFDerivAt.comp x hg.hasMFDerivAt
   exact (h.comp (q x)
     (mdifferentiableAt_symm_of_mem_maximalAtlas hq (q.map_source hx)).hasMFDerivAt).hasFDerivAt
+
+/-- **The chain rule through three charts.** Let `F : X → Y` be continuous at `x` and `G : Y → Z`,
+and let `q₀`, `q₁` be charts of `X` and `Y` with `x` in the source of `q₀` and `F x` in the source
+of `q₁`. If `F` read from `q₀` to `q₁` is differentiable at `q₀ x` and `G` read from `q₁` to a map
+`q₂ : Z → E''` is differentiable at `q₁ (F x)`, then `G ∘ F` read from `q₀` to `q₂` has, at `q₀ x`,
+the composite of these two derivatives as derivative. -/
+theorem OpenPartialHomeomorph.hasFDerivAt_comp_comp_comp_symm {E'' : Type*}
+    [NormedAddCommGroup E''] [NormedSpace 𝕜 E''] {X Y Z : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] {F : X → Y} {G : Y → Z} {q₀ : OpenPartialHomeomorph X E}
+    {q₁ : OpenPartialHomeomorph Y E'} {q₂ : Z → E''} {x : X} (hx : x ∈ q₀.source)
+    (hF : ContinuousAt F x) (hFx : F x ∈ q₁.source)
+    (hG : DifferentiableAt 𝕜 (q₂ ∘ G ∘ q₁.symm) (q₁ (F x)))
+    (hF' : DifferentiableAt 𝕜 (q₁ ∘ F ∘ q₀.symm) (q₀ x)) :
+    HasFDerivAt (q₂ ∘ (G ∘ F) ∘ q₀.symm)
+      ((fderiv 𝕜 (q₂ ∘ G ∘ q₁.symm) (q₁ (F x))).comp (fderiv 𝕜 (q₁ ∘ F ∘ q₀.symm) (q₀ x)))
+      (q₀ x) := by
+  have hG' : HasFDerivAt (q₂ ∘ G ∘ q₁.symm) (fderiv 𝕜 (q₂ ∘ G ∘ q₁.symm) (q₁ (F x)))
+      ((q₁ ∘ F ∘ q₀.symm) (q₀ x)) := by
+    simpa [q₀.left_inv hx] using hG.hasFDerivAt
+  -- Near `q₀ x`, `F ∘ q₀.symm` stays near `F x`, where `G` is `(G ∘ q₁.symm) ∘ q₁`.
+  have h := (q₁.eventuallyEq_comp_symm_comp (f := G) hFx).comp_tendsto
+    (hF.tendsto.comp (q₀.tendsto_symm hx))
+  refine (hG'.comp (q₀ x) hF'.hasFDerivAt).congr_of_eventuallyEq ?_
+  filter_upwards [h] with z hz
+  simp only [Function.comp_apply] at hz ⊢
+  rw [hz]
 
 end CompSymm
 

@@ -41,6 +41,11 @@ hypotheses, so that any chart with them can be used.
   `TauCeti.isInvertible_mfderiv_chart_symm`, that of `φ t` because it is a diffeomorphism
   (`Flow.toDiffeomorph`, `Diffeomorph.isInvertible_mfderiv`). So the map is strictly
   differentiable at `q x`, with a linear equivalence as derivative.
+* Through three charts `q₀`, `q₁`, `q₂` of the maximal `C¹` atlas, the derivative of the
+  time-`(a + b)` map read from `q₀` to `q₂` is that of the time-`a` map read from `q₁` to `q₂`
+  composed with that of the time-`b` map read from `q₀` to `q₁`. Since `φ (a + b) = φ a ∘ φ b`,
+  this is `OpenPartialHomeomorph.hasFDerivAt_comp_comp_comp_symm`, the chain rule through three
+  charts for any maps, applied to the two time maps.
 * It fixes `q c`, and when the derivative of `q` at `c`, read in the extended chart at `c`, is the
   identity, its derivative at `q c` is `exp (t • A)`, where `A` is the chart derivative of `-∇f` at
   `c`. This follows from `SymplecticGeometry.hasFDerivAt_extChartAt_comp_negGradientFlow_comp_symm`
@@ -68,6 +73,9 @@ hypotheses, so that any chart with them can be used.
   of the maximal `C^n` atlas to another are `C^n`.
 * `SymplecticGeometry.fderiv_comp_negGradientFlow_comp_symm`: their derivative is the composite of
   the differentials of the two charts and of the time map.
+* `SymplecticGeometry.hasFDerivAt_comp_negGradientFlow_add_comp_symm`,
+  `SymplecticGeometry.fderiv_comp_negGradientFlow_add_comp_symm`: the chain rule for these
+  derivatives through three charts.
 * `SymplecticGeometry.exists_hasStrictFDerivAt_comp_negGradientFlow_comp_symm`: they are strictly
   differentiable, with derivative a linear equivalence.
 * `SymplecticGeometry.hasFDerivAt_comp_negGradientFlow_comp_symm`: in one chart, the derivative of
@@ -129,6 +137,44 @@ theorem fderiv_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘(ℝ, E) 𝓘(
   HasFDerivAt.fderiv <|
     ((contMDiff_negGradientFlow_apply g hf le_rfl hf t x).mdifferentiableAt
       one_ne_zero).hasFDerivAt_comp_comp_symm_of_mem_maximalAtlas hq hq' hx htx
+
+/-- **The chain rule for the time maps of the negative gradient flow through three charts.** Let
+`f` be `C²`, `φ` its negative gradient flow and `q₀`, `q₁`, `q₂` charts of the maximal `C¹` atlas.
+If `x` lies in the source of `q₀`, `φ b x` in the source of `q₁` and `φ (a + b) x` in the source
+of `q₂`, then at `q₀ x` the time-`(a + b)` map read from `q₀` to `q₂` has as derivative the
+derivative at `q₁ (φ b x)` of the time-`a` map read from `q₁` to `q₂`, composed with the derivative
+at `q₀ x` of the time-`b` map read from `q₀` to `q₁`. -/
+theorem hasFDerivAt_comp_negGradientFlow_add_comp_symm (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {q₀ q₁ q₂ : OpenPartialHomeomorph M E} (hq₀ : q₀ ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hq₁ : q₁ ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hq₂ : q₂ ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) (a b : ℝ) {x : M} (hx : x ∈ q₀.source)
+    (hbx : negGradientFlow g hf b x ∈ q₁.source)
+    (habx : negGradientFlow g hf (a + b) x ∈ q₂.source) :
+    HasFDerivAt (q₂ ∘ negGradientFlow g hf (a + b) ∘ q₀.symm)
+      ((fderiv ℝ (q₂ ∘ negGradientFlow g hf a ∘ q₁.symm) (q₁ (negGradientFlow g hf b x))).comp
+        (fderiv ℝ (q₁ ∘ negGradientFlow g hf b ∘ q₀.symm) (q₀ x))) (q₀ x) := by
+  set φ := negGradientFlow g hf
+  have hax : φ a (φ b x) ∈ q₂.source := by rwa [← Flow.map_add]
+  rw [show φ (a + b) = φ a ∘ φ b from funext (Flow.map_add φ a b)]
+  exact q₀.hasFDerivAt_comp_comp_comp_symm hx (φ.continuous_toFun b).continuousAt hbx
+    ((contDiffAt_comp_negGradientFlow_comp_symm g hf le_rfl hf hq₁ hq₂ a hbx hax).differentiableAt
+      one_ne_zero)
+    ((contDiffAt_comp_negGradientFlow_comp_symm g hf le_rfl hf hq₀ hq₁ b hx hbx).differentiableAt
+      one_ne_zero)
+
+/-- **The chain rule for the time maps of the negative gradient flow through three charts**, as an
+equality of derivatives: see `SymplecticGeometry.hasFDerivAt_comp_negGradientFlow_add_comp_symm`.
+-/
+theorem fderiv_comp_negGradientFlow_add_comp_symm (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {q₀ q₁ q₂ : OpenPartialHomeomorph M E} (hq₀ : q₀ ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hq₁ : q₁ ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hq₂ : q₂ ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) (a b : ℝ) {x : M} (hx : x ∈ q₀.source)
+    (hbx : negGradientFlow g hf b x ∈ q₁.source)
+    (habx : negGradientFlow g hf (a + b) x ∈ q₂.source) :
+    fderiv ℝ (q₂ ∘ negGradientFlow g hf (a + b) ∘ q₀.symm) (q₀ x) =
+      (fderiv ℝ (q₂ ∘ negGradientFlow g hf a ∘ q₁.symm) (q₁ (negGradientFlow g hf b x))).comp
+        (fderiv ℝ (q₁ ∘ negGradientFlow g hf b ∘ q₀.symm) (q₀ x)) :=
+  (hasFDerivAt_comp_negGradientFlow_add_comp_symm g hf hq₀ hq₁ hq₂ a b hx hbx habx).fderiv
 
 /-- **The transition of the negative gradient flow between two charts.** Let `f` be `C²` and `q`,
 `q'` charts of the maximal `C¹` atlas. If `x` lies in the source of `q` and its image under the

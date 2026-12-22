@@ -156,8 +156,6 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
       (D.B 0).addL (y, u) ∈ (D.B 0).q.target :=
     fun y hy u hu ↦ hread ⟨hSr hy, closedBall_subset_closedBall hρ₀r hu⟩
   have hinj := (D.B 0).injOn_read hread
-  have hback : ∀ x, negGradientFlow g hf (D.T 0) (negGradientFlow g hf (-D.T 0) x) = x :=
-    fun x ↦ by rw [← Flow.map_add, add_neg_cancel, Flow.map_zero_apply]
   have hτ0 : ∀ τ ∈ univ.pi (fun _ : Fin 1 ↦ Icc 0 a), τ 0 ∈ Icc 0 a :=
     fun τ hτ ↦ hτ 0 (mem_univ _)
   set P : (Fin 1 → ℝ) × (D.B 0).stable × (D.B 0).unstable → Chains M 1 :=
@@ -177,8 +175,9 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
     refine D.mem_pieceChains_succ.2 ⟨D.mem_pieceChains_zero _, hI, ?_, ?_⟩
     swap
     · rw [chainEnd_zero]
-      exact (hback _).symm
-    rw [hΓ, D.baseDisc_eq_of_negGradientFlow_eq_read (hrd y hy _ hw) (by rw [hback, h1])]
+      exact (Flow.map_apply_map_neg _ _ _).symm
+    rw [hΓ, D.baseDisc_eq_of_negGradientFlow_eq_read (hrd y hy _ hw)
+      (by rw [Flow.map_apply_map_neg, h1])]
     exact hpiece
   refine ⟨T, hT, P, h, ⟨hSc, Real.exp_pos _, ?_, ?_, ?_, fun _ _ ↦ rfl, ?_, ?_⟩,
     ⟨hSc, hT, hh, continuousOn_snd, fun q hq ↦ hq.2,
@@ -242,7 +241,7 @@ theorem exists_isParamChart_zero (hΦ : D.ReadsFlow)
       refine Prod.ext ?_ (Prod.ext rfl hp)
       rw [hP]
       dsimp only
-      rw [← hpv0, hentr0, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
+      rw [← hpv0, hentr0, Flow.map_neg_apply_map]
   · -- The faces.
     intro τ hτ y hy v hv j
     obtain rfl : j = 0 := Fin.eq_zero j
