@@ -440,7 +440,7 @@ theorem sub_mul_norm_le_norm_apply_of_complexLinearPartContinuousLinearMap {J : 
     (c - b) * ‖v‖ ≤ ‖F v‖ := by
   simpa only [
     complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply]
-    using ContinuousLinearMap.sub_mul_norm_le_norm_add_apply hc hb v
+    using ContinuousLinearMap.sub_mul_norm_le_norm_add_apply (hc v) hb
 
 /-- When `J` and `J'` do not increase norms, the continuous complex-linear part
 `TauCeti.complexLinearPartContinuousLinearMap J J' F` has operator norm at most `‖F‖`. -/
