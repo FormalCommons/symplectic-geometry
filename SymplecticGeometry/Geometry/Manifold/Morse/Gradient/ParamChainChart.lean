@@ -35,8 +35,6 @@ place of two and continuity in place of smoothness.
 
 ## Main definitions
 
-* `SymplecticGeometry.BoxChainData.Chains`: the type `M × (Fin n → ℝ) × (Fin n → M × M)` of
-  chains through `n` boxes with their box parameters.
 * `SymplecticGeometry.BoxChainData.succChains`: the chains through the first `k + 2` boxes,
   with box parameters in `(0, a]`, that continue a chain of `G` and enter box `k + 1` at a point
   whose slice coordinate has norm at most `δ`.
@@ -68,12 +66,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {f : M → ℝ}
 
 namespace BoxChainData
-
-variable (M) in
-/-- A chain through `n` boxes together with its box parameters: its first point `x₀`, the box
-parameters `τ j`, and the entrance and exit points of its pieces. The chains of
-`BoxChainData.paramChains` are sets of these. -/
-abbrev Chains (n : ℕ) : Type _ := M × (Fin n → ℝ) × (Fin n → M × M)
 
 variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (D : BoxChainData g hf)
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
