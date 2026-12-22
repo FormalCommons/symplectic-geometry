@@ -298,8 +298,7 @@ theorem IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel_parametric
   refine ⟨δ, hδ, fun p u Ω s ε w₀ ε' s' Z v q m' a z ε'' s'' Z'' v'' q'' m'' a'' ρ k hpar hch hε
     hρ hk hp hΩ hΩD hu hfl hAΩ hE hin hout ↦ ?_⟩
   -- The composed scales `κₙ = εₙ ε'ₙ` of the parent are eventually positive.
-  have hκ0 : ∀ᶠ n in atTop, 0 < ε n * ε' n :=
-    (hε.and (hpar.tendsto_scale self_mem_nhdsWithin)).mono fun n h ↦ mul_pos h.1 h.2
+  have hκ0 := hpar.eventually_mul_pos hε
   -- Near `z`, the points of the plane other than `z` are not bubbling points of the parent.
   have hZ : ∀ᶠ y in 𝓝[≠] z, y ∉ (Z : Set (ℝ × ℝ)) := by
     have h₁ : ∀ᶠ y in 𝓝 z, y ∉ ((Z.erase z : Finset (ℝ × ℝ)) : Set (ℝ × ℝ)) :=
