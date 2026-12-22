@@ -88,3 +88,20 @@ theorem exists_subset_posTangentConeAt_finrank_eq [Fintype ι]
     Submodule.coe_subset_posTangentConeAt fun z hz ↦
       hs z fun i hi ↦ LinearMap.mem_ker_funLeft.1 hz ⟨i, hi⟩, ?_⟩
   rw [LinearMap.finrank_ker_funLeft_of_injective Subtype.val_injective, Fintype.card_coe]
+
+/-- Let `s` contain every vector whose coordinates in `T` vanish, and let the coordinates in `T'`
+be nonnegative on `s'`. If an injective linear map carries the positive tangent cone of `s` at `0`
+into that of `s'`, then `#T' ≤ #T`. -/
+theorem card_le_of_mapsTo_posTangentConeAt [Finite ι] {s' : Set (ι → ℝ)} {T' : Finset ι}
+    (hs : ∀ z : ι → ℝ, (∀ i ∈ T, z i = 0) → z ∈ s) (hs' : ∀ z ∈ s', ∀ i ∈ T', 0 ≤ z i)
+    {L : (ι → ℝ) →ₗ[ℝ] (ι → ℝ)} (hL : Function.Injective L)
+    (h : MapsTo L (posTangentConeAt s 0) (posTangentConeAt s' 0)) : T'.card ≤ T.card := by
+  have := Fintype.ofFinite ι
+  obtain ⟨V, hV, hVd⟩ := exists_subset_posTangentConeAt_finrank_eq hs
+  have hW := finrank_le_of_subset_posTangentConeAt hs' (V := V.map L) <| by
+    rintro _ ⟨v, hv, rfl⟩
+    exact h (hV hv)
+  rw [← (Submodule.equivMapOfInjective L hL V).finrank_eq, hVd] at hW
+  have := T.card_le_univ
+  have := T'.card_le_univ
+  omega
