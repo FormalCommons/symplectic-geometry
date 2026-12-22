@@ -93,7 +93,11 @@ the isotropy group of its map
 for no data with finite automorphism group are the stable maps
 (`SymplecticGeometry.StableMap.ThickenedMap.toStableMap`,
 `SymplecticGeometry.StableMap.toThickenedMap`), and the thickened space of no data is the moduli
-set (`SymplecticGeometry.StableMap.thickenedEmptyEquiv`).
+set (`SymplecticGeometry.StableMap.thickenedEmptyEquiv`). More generally, a stable map with a
+marking, a point of the base and an isomorphism to a fibre for each datum of a set `A` whose
+divisors it meets transversally gives the `A`-thickened map
+`SymplecticGeometry.StableMap.ThickenedMap.ofStableMap`, with vanishing vectors; `toThickenedMap`
+is its case `A = ∅` (`ThickenedMap.ofStableMap_empty`).
 
 The perturbations take values in all real linear maps from the tangent spaces of the fibres to
 `TM`, not only in the antilinear ones. So a datum does not depend on an almost complex structure
