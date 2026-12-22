@@ -487,7 +487,7 @@ theorem orientationSheafPushforwardIso_hom_comp {P : Type w} [TopologicalSpace P
   -- `erw`: `TopCat.ofHom (g.comp f)` is `TopCat.ofHom f ≫ TopCat.ofHom g` by definition
   erw [TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_comp_assoc (TopCat.ofHom f)
     hf.isProperMap (TopCat.ofHom g) hg.isProperMap]
-  refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
+  refine whisker_eq _ ?_
   exact ((TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso _ hg.isProperMap).hom.naturality_assoc
     _ _).symm
 
