@@ -288,7 +288,7 @@ theorem exists_pos_forall_tendsto_onePoint_subseq_off_finset (σ : JHSimplex ω 
   have hnn (k : ℕ) (y : ℝ × ℝ) :
       0 ≤ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k) y :=
     (σ.tames (b k)).floerEnergyDensity_nonneg_of_exists_forall_eq_smul (hhol k)
-      ⟨1, fun z ↦ (one_smul _ _).symm⟩ y
+      exists_forall_coe_eq_smul y
   have hnn' (k : ℕ) (y : ℝ × ℝ) :
       0 ≤ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u' k) y :=
     (σ.tames (b k)).floerEnergyDensity_nonneg_of_exists_forall_eq_smul (hhol k)

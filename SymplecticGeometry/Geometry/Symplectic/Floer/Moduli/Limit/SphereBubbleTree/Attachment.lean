@@ -283,7 +283,7 @@ theorem exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_onePoint
   obtain ⟨χ, hχ, hT, hT'⟩ := htree hη (hηη₁.trans (min_le_left _ _))
     ((hηη₁.trans (min_le_right _ _)).trans_lt (half_lt_self hδ₀))
   exact ⟨χ, hχ,
-    fun z hz hzV ↦ hatt (c := fun z : ℂ ↦ (z : OnePoint ℂ)) ⟨1, fun z ↦ (one_smul _ _).symm⟩
+    fun z hz hzV ↦ hatt (c := fun z : ℂ ↦ (z : OnePoint ℂ)) exists_forall_coe_eq_smul
       (Finset.mem_union_left _ hz) (hT z hz hzV) le_rfl,
     fun z hz hzV ↦ hatt ⟨_, invChart_symm_eq_smul⟩ (Finset.mem_union_right _ hz)
       (hT' z hz hzV) le_rfl⟩
@@ -356,7 +356,7 @@ theorem exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_and_eq_onePo
           m' z ≤ a + η → w₀ (invChart.symm (equivRealProdCLM.symm z)) = q') := by
   -- The thresholds for the attachment of a level to the limit, in each chart.
   have hc : ∃ g : GL (Fin 2) ℂ, ∀ z : ℂ, (z : OnePoint ℂ) = g • (z : OnePoint ℂ) :=
-    ⟨1, fun z ↦ (one_smul _ _).symm⟩
+    exists_forall_coe_eq_smul
   obtain ⟨δr, hδr, hroot⟩ := σ.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint he
     he_inj hw hhol hc hV hvint hm hv
   obtain ⟨δr', hδr', hroot'⟩ := σ.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint he

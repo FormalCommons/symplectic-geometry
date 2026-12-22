@@ -259,7 +259,7 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTree_and_eq_sum_energy_on
     hV hV' hvint hvint' hmψ hmψ' hm₀ hm₀'
   obtain ⟨δ, hδ, hsph⟩ := exists_pos_forall_exists_bubbleTreeSpheres_of_reading σ he he_inj hU
     hCU hC hφ (p := p ∘ ψ₀) (fun k ↦ hpC _) hp₀ (w := fun k ↦ w (ψ₀ k)) (fun k ↦ hw _) hhol'
-    (c := fun z : ℂ ↦ (z : OnePoint ℂ)) ⟨1, fun z ↦ (one_smul _ _).symm⟩ hV hvint hmψ hm₀
+    (c := fun z : ℂ ↦ (z : OnePoint ℂ)) exists_forall_coe_eq_smul hV hvint hmψ hm₀
   obtain ⟨δ', hδ', hsph'⟩ := exists_pos_forall_exists_bubbleTreeSpheres_of_reading σ he he_inj hU
     hCU hC hφ (p := p ∘ ψ₀) (fun k ↦ hpC _) hp₀ (w := fun k ↦ w (ψ₀ k)) (fun k ↦ hw _) hhol'
     ⟨_, invChart_symm_eq_smul⟩ hV' hvint' hmψ' hm₀'

@@ -292,7 +292,7 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTreeNeck_and_annulus_oneP
     fun z hz hzV ↦ ⟨hT' z hz hzV, fun J₀ ε' s' Z'' v'' q'' m'' a hl ↦ ?_⟩⟩
   · obtain ⟨houter, hannulus, hinner⟩ :=
       σ.eventually_setIntegral_annulus_lt_of_isBubbleLevel_onePoint he.continuous he_inj hw hhol
-        (c := fun z : ℂ ↦ (z : OnePoint ℂ)) ⟨1, fun z ↦ (one_smul _ _).symm⟩ hV hvint hm hχ hz
+        (c := fun z : ℂ ↦ (z : OnePoint ℂ)) exists_forall_coe_eq_smul hV hvint hm hχ hz
         hzV hl
     exact ⟨houter, fun hmη ↦ hannulus hmη hηδ, hinner⟩
   · obtain ⟨houter, hannulus, hinner⟩ :=
