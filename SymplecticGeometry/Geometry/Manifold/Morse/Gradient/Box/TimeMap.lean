@@ -43,9 +43,9 @@ hypotheses, so that any chart with them can be used.
   differentiable at `q x`, with a linear equivalence as derivative.
 * Through three charts `q₀`, `q₁`, `q₂` of the maximal `C¹` atlas, the derivative of the
   time-`(a + b)` map read from `q₀` to `q₂` is that of the time-`a` map read from `q₁` to `q₂`
-  composed with that of the time-`b` map read from `q₀` to `q₁`: near `q₀ x` the first map is the
-  composite of the other two, since `φ (a + b) = φ a ∘ φ b` and `q₁.symm ∘ q₁` is the identity on
-  the source of `q₁`.
+  composed with that of the time-`b` map read from `q₀` to `q₁`. Since `φ (a + b) = φ a ∘ φ b`,
+  this is `OpenPartialHomeomorph.hasFDerivAt_comp_comp_comp_symm`, the chain rule through three
+  charts for any maps, applied to the two time maps.
 * It fixes `q c`, and when the derivative of `q` at `c`, read in the extended chart at `c`, is the
   identity, its derivative at `q c` is `exp (t • A)`, where `A` is the chart derivative of `-∇f` at
   `c`. This follows from `SymplecticGeometry.hasFDerivAt_extChartAt_comp_negGradientFlow_comp_symm`
@@ -155,25 +155,12 @@ theorem hasFDerivAt_comp_negGradientFlow_add_comp_symm (hf : ContMDiff 𝓘(ℝ,
         (fderiv ℝ (q₁ ∘ negGradientFlow g hf b ∘ q₀.symm) (q₀ x))) (q₀ x) := by
   set φ := negGradientFlow g hf
   have hax : φ a (φ b x) ∈ q₂.source := by rwa [← Flow.map_add]
-  have hG := contDiffAt_comp_negGradientFlow_comp_symm g hf le_rfl hf hq₁ hq₂ a hbx hax
-  have hF := contDiffAt_comp_negGradientFlow_comp_symm g hf le_rfl hf hq₀ hq₁ b hx hbx
-  have hFx : (q₁ ∘ φ b ∘ q₀.symm) (q₀ x) = q₁ (φ b x) := by simp [q₀.left_inv hx]
-  have hG' : HasFDerivAt (q₂ ∘ φ a ∘ q₁.symm) (fderiv ℝ (q₂ ∘ φ a ∘ q₁.symm) (q₁ (φ b x)))
-      ((q₁ ∘ φ b ∘ q₀.symm) (q₀ x)) := by
-    rw [hFx]
-    exact (hG.differentiableAt one_ne_zero).hasFDerivAt
-  have hcomp := hG'.comp (q₀ x) (hF.differentiableAt one_ne_zero).hasFDerivAt
-  -- Near `q₀ x`, the time-`b` map carries `q₀.symm z` into the source of `q₁`, where
-  -- `q₁.symm ∘ q₁` is the identity.
-  have hcont : ContinuousAt (φ b ∘ q₀.symm) (q₀ x) :=
-    (φ.continuous_toFun b).continuousAt.comp (q₀.continuousAt_symm (q₀.map_source hx))
-  have hmem : φ b (q₀.symm (q₀ x)) ∈ q₁.source := by rwa [q₀.left_inv hx]
-  have hev : (q₂ ∘ φ a ∘ q₁.symm) ∘ (q₁ ∘ φ b ∘ q₀.symm) =ᶠ[𝓝 (q₀ x)]
-      q₂ ∘ φ (a + b) ∘ q₀.symm := by
-    filter_upwards [hcont.preimage_mem_nhds (q₁.open_source.mem_nhds hmem)] with z hz
-    have hz' : φ b (q₀.symm z) ∈ q₁.source := hz
-    simp only [comp_apply, Flow.map_add, q₁.left_inv hz']
-  exact hcomp.congr_of_eventuallyEq hev.symm
+  rw [show φ (a + b) = φ a ∘ φ b from funext (Flow.map_add φ a b)]
+  exact q₀.hasFDerivAt_comp_comp_comp_symm hx (φ.continuous_toFun b).continuousAt hbx
+    ((contDiffAt_comp_negGradientFlow_comp_symm g hf le_rfl hf hq₁ hq₂ a hbx hax).differentiableAt
+      one_ne_zero)
+    ((contDiffAt_comp_negGradientFlow_comp_symm g hf le_rfl hf hq₀ hq₁ b hx hbx).differentiableAt
+      one_ne_zero)
 
 /-- **The chain rule for the time maps of the negative gradient flow through three charts**, as an
 equality of derivatives: see `SymplecticGeometry.hasFDerivAt_comp_negGradientFlow_add_comp_symm`.
