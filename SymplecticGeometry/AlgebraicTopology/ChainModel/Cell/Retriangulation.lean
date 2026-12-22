@@ -44,6 +44,8 @@ retriangulation and any other have a compatible common refinement
 * `SymplecticGeometry.PLCell.coe_e_symm_mem_space_stratumComplex_iff`: a point of the cell lies
   in the closed stratum of `s` exactly when its barycentric coordinate vector lies in the stratum
   complex of `s`.
+* `SymplecticGeometry.PLCell.space_stratumComplex_eq_image_preimage_Iic`: the underlying space of
+  the stratum complex of `s` is the closed stratum of `s` in barycentric coordinates.
 * `SymplecticGeometry.PLCell.isCompatible_default`: the trivial retriangulation is compatible.
 * `SymplecticGeometry.PLCell.IsCompatible.of_isSubdivision`: a subdivision of a compatible
   retriangulation is compatible.
@@ -84,7 +86,7 @@ variable (X : PLCell.{u})
 /-- The **stratum complex** of a cell `X` at a stratum `s`: the subcomplex of the coordinate
 complex of `X.triangulation.K`, in `X.triangulation.ι → ℝ`, spanned by the faces of the
 subcomplex of `s`. Its underlying space is the closed stratum of `s` in barycentric coordinates
-(`PLCell.coe_e_symm_mem_space_stratumComplex_iff`). -/
+(`PLCell.space_stratumComplex_eq_image_preimage_Iic`). -/
 noncomputable def stratumComplex (s : X.Idx) :
     Geometry.SimplicialComplex ℝ (X.triangulation.ι → ℝ) :=
   X.triangulation.K.coordSubcomplex (X.subcomplex s)
@@ -97,6 +99,7 @@ theorem stratumComplex_def (s : X.Idx) :
 
 /-- The simplices of the stratum complex of `s` are the images of the faces of the subcomplex of
 `s` under `v ↦ Pi.single v 1`. -/
+@[simp]
 theorem mem_stratumComplex_faces {s : X.Idx} {t : Finset (X.triangulation.ι → ℝ)} :
     t ∈ (X.stratumComplex s).faces ↔
       ∃ σ ∈ X.subcomplex s, (fun v => Pi.single v (1 : ℝ)) '' (σ : Set X.triangulation.ι) = t := by
@@ -119,19 +122,27 @@ theorem stratumComplex_top : X.stratumComplex ⊤ = X.triangulation.K.coordCompl
   AbstractSimplicialComplex.coordSubcomplex_eq_coordComplex X.subcomplex_top.ge
 
 /-- The underlying space of the stratum complex of `s` is the set of barycentric coordinate
-vectors supported on a face of the subcomplex of `s`. -/
+vectors of the polyhedron of the subcomplex of `s`. -/
 theorem space_stratumComplex (s : X.Idx) :
     (X.stratumComplex s).space =
       (fun y : AbstractSimplicialComplex.Realization X.triangulation.K =>
-        (y.val : X.triangulation.ι → ℝ)) '' {y | y.val.support ∈ X.subcomplex s} :=
+        (y.val : X.triangulation.ι → ℝ)) ''
+        X.triangulation.K.realizationPolyhedron (X.subcomplex s) :=
   AbstractSimplicialComplex.space_coordSubcomplex _
 
 /-- A point of a cell lies in the closed stratum of `s` exactly when its barycentric coordinate
 vector lies in the stratum complex of `s`. -/
 theorem coe_e_symm_mem_space_stratumComplex_iff (x : X) (s : X.Idx) :
     ⇑(X.triangulation.e.symm x).val ∈ (X.stratumComplex s).space ↔ X.stratum x ≤ s :=
-  (AbstractSimplicialComplex.coe_mem_space_coordSubcomplex_iff _).trans
-    (X.stratum_le_iff_support_mem x s).symm
+  (AbstractSimplicialComplex.coe_mem_space_coordSubcomplex_iff _).trans (X.stratum_le_iff x s).symm
+
+/-- The underlying space of the stratum complex of `s` is the closed stratum of `s` in barycentric
+coordinates. -/
+theorem space_stratumComplex_eq_image_preimage_Iic (s : X.Idx) :
+    (X.stratumComplex s).space =
+      (fun x => ⇑(X.triangulation.e.symm x).val) '' (X.stratum ⁻¹' Iic s) := by
+  rw [space_stratumComplex, preimage_Iic, image_image]
+  simp only [Homeomorph.symm_apply_apply]
 
 /-! ### Compatible retriangulations -/
 
