@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalCoordinate
 public import SymplecticGeometry.Geometry.Manifold.ModelDimension
+public import Mathlib.Topology.Sets.OpenCover
 import Mathlib.Topology.LocalAtTarget
 import TauCeti.Geometry.Manifold.Boundary.Invariance
 import TauCeti.Topology.Constructions.Basic
@@ -48,7 +49,9 @@ of `T` near an interior point of the slice that the chart sees.
   (`SymplecticGeometry.IsNormalSliceChart.productChartInterior_preimage_singleton`).
 * For the charts `SymplecticGeometry.IsNormalCoordinate.chartedSpace` of the slice, with manifold
   interior `C°`, the points of `C°` in the source of `e` form an open set `V_e`
-  (`SymplecticGeometry.IsNormalCoordinate.interiorSliceSource`), and the points `(u, y)` of
+  (`SymplecticGeometry.IsNormalCoordinate.interiorSliceSource`); the sets `V_e` of the charts
+  `SymplecticGeometry.IsNormalCoordinate.chart` at the points of `C°` cover `C°`
+  (`SymplecticGeometry.IsNormalCoordinate.isOpenCover_interiorSliceSource`). The points `(u, y)` of
   `F × C°` with `(u, y)` in the source of the product chart form an open set `W'`
   (`SymplecticGeometry.IsNormalSliceChart.productChartInteriorSource`). On `W'` the product chart
   is an open embedding into the manifold interior of `T`
@@ -239,6 +242,15 @@ theorem mem_interiorSliceSource_iff
     (y : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace) :
     y ∈ h.interiorSliceSource e ↔ ((y : C) : T) ∈ e.source :=
   Iff.rfl
+
+/-- The open sets `V_e` of the normal slice charts `IsNormalCoordinate.chart` at the points of
+the manifold interior `C°` of the slice cover `C°`. -/
+theorem isOpenCover_interiorSliceSource :
+    letI := h.chartedSpace
+    IsOpenCover fun y : I'.interior C ↦ h.interiorSliceSource (h.chart (y : C)) :=
+  letI := h.chartedSpace
+  IsOpenCover.mk <| eq_top_iff.2 fun y _ ↦ Opens.mem_iSup.2
+    ⟨y, (h.mem_interiorSliceSource_iff y).2 (h.mem_chart_source (y : C))⟩
 
 end IsNormalCoordinate
 

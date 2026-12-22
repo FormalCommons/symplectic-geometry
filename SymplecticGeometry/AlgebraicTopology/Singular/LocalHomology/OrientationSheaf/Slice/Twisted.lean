@@ -73,8 +73,9 @@ map `φ : L → Hₙ(T°, T° ∖ {i° y})`, and its image, read as a class `u` 
 `Hₙ(W', W' ∖ {(0, y)})` that excision along the inclusion `W' → F × C°` sends to the cross
 product `orientationLineCross` of `l` and `u`.
 
-Finally, `orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk` compares the stalk map
-with the stalk isomorphism `IsNormalSliceChart.orientationSheafStalkEquiv` of `e` at `y`,
+Finally, `orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk` compares the stalk map,
+read on the stalks over `C°` (`TopologicalSpace.Opens.sheafRestrictStalkMap`), with the stalk
+isomorphism `IsNormalSliceChart.orientationSheafStalkEquiv` of `e` at `y`,
 `(orientationSheaf k T I)_y ≃ L ⊗ (orientationSheaf k C I')_y`. Read the germ `t` as a linear
 map `L → (orientationSheaf k T I)_y`, and its image in `(orientationSheaf k C I')_y`, through
 `orientationSheafInteriorStalkIso`. Since `L` is invertible, a linear map `L → P` with
@@ -82,7 +83,10 @@ map `L → (orientationSheaf k T I)_y`, and its image in `(orientationSheaf k C 
 the image of `t` is the element that the map of `t` gives. The proof puts
 `twistedSliceIso_stalk_apply` together with
 `IsNormalSliceChart.orientationSheafStalkEquiv_productChartInteriorSlice`, which reads the stalk
-isomorphism through the same product chart on `W'`.
+isomorphism through the same product chart on `W'`. Since that stalk isomorphism does not depend
+on the chart (`IsNormalSliceChart.orientationSheafStalkEquiv_eq`), neither do the stalk maps of
+`twistedSliceIso` at a point of `C°` in the sources of two charts
+(`sheafRestrictStalkMap_twistedSliceIso_eq`).
 
 ## References
 
@@ -957,39 +961,32 @@ theorem twistedSliceIso_stalk_apply (y : h.interiorSliceSource e)
   exact sliceRestrictPullbackIso_stalk_apply h he k y _
 
 /-- **The stalks of `twistedSliceIso`, compared with the stalk isomorphism of the chart.** Let `y`
-be a point of `V_e`. Read a germ `t` at `y` of the source of `twistedSliceIso` as a linear map
-`φ : L → (orientationSheaf k T I)_y`: through `TopologicalSpace.Opens.sheafRestrictStalkIso` and
-`TopCat.Presheaf.stalkCompIso` as a map into the stalk at `y` of `i°^* G`, then through the
-inverse of `TopCat.Sheaf.stalkPullbackIso` along `i°`, `orientationKSheafStalkIso` for `T°` and
-the inverse of `orientationSheafInteriorStalkIso` for `T`. Read the image of `t` in the stalk at
-`y` of `orientationSheaf k C I'`, through `sheafRestrictStalkIso`, `orientationKSheafStalkIso`
-for `C°` and the inverse of `orientationSheafInteriorStalkIso` for `C`. Then that image is the
-element that `Module.Invertible.linearMapEquivOfEquivTensor` attaches to `φ` through the stalk
-isomorphism `IsNormalSliceChart.orientationSheafStalkEquiv` of `e` at `y`: the stalk map of
+be a point of `V_e`. Read a germ `s` at `y` of `Hom_k(L, i°^* G)` as a linear map
+`φ : L → (orientationSheaf k T I)_y`, through `TopCat.Presheaf.stalkCompIso`, the inverse of
+`TopCat.Sheaf.stalkPullbackIso` along `i°`, `orientationKSheafStalkIso` for `T°` and the inverse
+of `orientationSheafInteriorStalkIso` for `T`. Read its image under the stalk map of
+`twistedSliceIso` at `y` (`TopologicalSpace.Opens.sheafRestrictStalkMap`) in the stalk at `y` of
+`orientationSheaf k C I'`, through `orientationKSheafStalkIso` for `C°` and the inverse of
+`orientationSheafInteriorStalkIso` for `C`. Then that image is the element that
+`Module.Invertible.linearMapEquivOfEquivTensor` attaches to `φ` through the stalk isomorphism
+`IsNormalSliceChart.orientationSheafStalkEquiv` of `e` at `y`: the stalk map of
 `twistedSliceIso` is that stalk isomorphism with the invertible factor `L` cancelled. -/
 theorem orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk (y : h.interiorSliceSource e)
-    (t : letI := h.chartedSpace
+    (s : letI := h.chartedSpace
       haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
-      haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
-      ↑((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k)
-        (X := TopCat.of (h.interiorSliceSource e)) y).obj
-        ((Opens.sheafRestrict (X := TopCat.of _) (h.interiorSliceSource e)).obj
-          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
-            ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
-              ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
-                (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))))).obj)) :
+      ↑(TopCat.Presheaf.stalk (X := TopCat.of (I'.interior C))
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
+            ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
+              (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)))).obj
+        (y : I'.interior C))) :
     letI := h.chartedSpace
     haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
     haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
     (orientationSheafInteriorStalkIso k C I' (y : I'.interior C)).inv
         ((orientationKSheafStalkIso k (I'.interior C) (y : I'.interior C)).hom
-          (((h.interiorSliceSource e).sheafRestrictStalkIso
-            ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
-              (TopCat.of (I'.interior C))).inverse.obj
-              (orientationKSheaf (ModuleCat.of k k) (I'.interior C) E')) y).hom
-            ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k)
-              (X := TopCat.of (h.interiorSliceSource e)) y).map
-              (twistedSliceIso h he k).hom.hom t))) =
+          (Opens.sheafRestrictStalkMap (X := TopCat.of (I'.interior C)) (h.interiorSliceSource e)
+            (twistedSliceIso h he k).hom y s)) =
       Module.Invertible.linearMapEquivOfEquivTensor
         (he.orientationSheafStalkEquiv k ((y : I'.interior C) : C)
           ((h.mem_interiorSliceSource_iff (y : I'.interior C)).1 y.property)
@@ -998,13 +995,7 @@ theorem orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk (y : h.interi
             (y : I'.interior C)
             ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
               ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
-                (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))).presheaf).hom
-            (((h.interiorSliceSource e).sheafRestrictStalkIso
-              ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
-                ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
-                  ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
-                    (TopCat.of (I.interior T))).inverse.obj
-                    (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)))) y).hom t) ≫
+                (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))).presheaf).hom s ≫
           (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
               (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)) y).inv ≫
@@ -1015,6 +1006,15 @@ theorem orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk (y : h.interi
   let := h.chartedSpace
   have := ChartedSpace.locallyCompactSpace E (I.interior T)
   have := ChartedSpace.locallyCompactSpace E' (I'.interior C)
+  -- read `s` as the image of the germ `t` of the restriction to `V_e`
+  obtain ⟨t, rfl⟩ : ∃ t, ((h.interiorSliceSource e).sheafRestrictStalkIso
+      ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
+          ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
+            (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)))) y).hom t = s :=
+    ⟨_, Iso.inv_hom_id_apply _ s⟩
+  rw [Opens.sheafRestrictStalkMap_def, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+    Iso.hom_inv_id_apply]
   rw [← LinearEquiv.symm_apply_eq]
   refine LinearMap.ext fun l ↦ ?_
   rw [Module.Invertible.linearMapEquivOfEquivTensor_symm_apply, LinearEquiv.symm_apply_eq]
@@ -1043,6 +1043,32 @@ theorem orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk (y : h.interi
       (finrank ℝ F + finrank ℝ E'))
   simp only [ConcreteCategory.comp_apply] at hA
   exact congrArg _ (hT.trans (congrArg _ (hA _))).symm
+
+/-- **The stalk maps of `twistedSliceIso` do not depend on the normal slice chart.** For two
+normal slice charts `e` and `e₂` of `(ν, C)` and a point `y` of `C°` in both sources, the stalk
+maps at `y` of the isomorphisms `twistedSliceIso` of `e` and of `e₂`, read on the stalks over `C°`
+(`TopologicalSpace.Opens.sheafRestrictStalkMap`), are equal. -/
+theorem sheafRestrictStalkMap_twistedSliceIso_eq
+    {e₂ : OpenPartialHomeomorph T (F × H')} (he₂ : IsNormalSliceChart I I' ν C e₂)
+    (y : @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace)
+    (hy : y ∈ h.interiorSliceSource e) (hy₂ : y ∈ h.interiorSliceSource e₂) :
+    letI := h.chartedSpace
+    haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
+    haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
+    Opens.sheafRestrictStalkMap (X := TopCat.of (I'.interior C)) (h.interiorSliceSource e)
+        (twistedSliceIso h he k).hom ⟨y, hy⟩ =
+      Opens.sheafRestrictStalkMap (X := TopCat.of (I'.interior C)) (h.interiorSliceSource e₂)
+        (twistedSliceIso h he₂ k).hom ⟨y, hy₂⟩ := by
+  let := h.chartedSpace
+  have := ChartedSpace.locallyCompactSpace E (I.interior T)
+  have := ChartedSpace.locallyCompactSpace E' (I'.interior C)
+  refine ConcreteCategory.hom_ext _ _ fun s ↦ ?_
+  have h₁ := orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk h he k ⟨y, hy⟩ s
+  have h₂ := orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk h he₂ k ⟨y, hy₂⟩ s
+  rw [he.orientationSheafStalkEquiv_eq k he₂ _ _ ((h.mem_interiorSliceSource_iff y).1 hy₂)] at h₁
+  have h₃ := congrArg (orientationKSheafStalkIso k (I'.interior C) y).inv
+    (congrArg (orientationSheafInteriorStalkIso k C I' y).hom (h₁.trans h₂.symm))
+  simpa only [Iso.inv_hom_id_apply, Iso.hom_inv_id_apply] using h₃
 
 end Sheaves
 
