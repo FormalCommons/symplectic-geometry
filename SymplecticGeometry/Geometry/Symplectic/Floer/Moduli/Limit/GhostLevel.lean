@@ -42,6 +42,11 @@ In the namespace `TauCeti.SmoothTwoForm`:
   `IsBubbleTree.exists_eq_sum_integral_of_tendsto`, for a tree of positive mass with mass gap
   `η > 0`, the family of levels that that theorem gives, closed under taking the child at each
   bubbling point, has at least two bubbling points at each ghost level.
+* `IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric`: the same for
+  trees of solutions for Floer data at parameters in a compact window, about a point `c₀`, with a
+  mass gap below a threshold that depends only on the data; it asks only for the hypotheses at the
+  root, the level hypotheses being
+  `IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`.
 
 ## References
 
@@ -56,6 +61,8 @@ open scoped Manifold
 open Complex (equivRealProdCLM)
 
 namespace TauCeti.SmoothTwoForm
+
+section Tree
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
@@ -166,6 +173,84 @@ theorem IsBubbleTree.exists_two_le_card_of_tendsto {η m : ℝ}
     hclos, hgap, hid, hsum, fun i hv ↦ ?_⟩
   exact two_le_card_of_forall_eq_of_eq_integral_add_sum ω hv (hid i) (hpos i)
     fun z hz ↦ by linarith [(hgap i z hz).2]
+
+end Tree
+
+section Parametric
+
+variable {E H M F P : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
+  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M] [NormedAddCommGroup F]
+  [NormedSpace ℝ F] [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ P]
+  {ω : SmoothTwoForm I M} {Ks Kt : P → ℝ × ℝ → M → ℝ}
+  {J : P → ℝ × ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)}
+
+/-- **The ghost levels of a bubble tree of solutions for data at parameters in a compact window
+are stable.** Let the Floer data `J_p`, `K_{s,p}`, `K_{t,p}` be uniformly tame over a window
+`C × D` of parameters and domain points, with `C` and `D` compact
+(`IsNondegenerate.IsUniformFloerData`). Then there is `δ₀ > 0`, depending only on the data, such
+that, under the hypotheses of
+`IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric` for a bubble
+tree of mass `m > 0` with mass gap `0 < η < δ₀`, the conclusion of
+`IsBubbleTree.exists_two_le_card_of_tendsto` holds for the property of the roots of
+`IsNondegenerate.exists_pos_forall_isNeckRootProperty_parametric`: eventually positive converging
+scales, and centres whose point at the root tends to `c₀`.
+
+That is, there are finitely many levels of the data, each with such a root and a mass, with their
+places in the tree and the child at each bubbling point recorded, whose bubbling points carry
+masses between `η` and the mass of their level minus `η`, such that the mass of each level is the
+area of its map plus the masses of its bubbling points, `m` is the sum of the areas of their
+maps, and each level whose map is constant has at least two bubbling points. -/
+theorem IsNondegenerate.exists_pos_forall_exists_two_le_card_of_isBubbleTree_parametric
+    (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
+    (he_inj : Function.Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)}
+    (hC : IsCompact C) (hD : IsCompact D) {c B : ℝ}
+    (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
+    ∃ δ₀ > 0, ∀ ⦃J₀ : SmoothAlmostComplexStructure I M⦄ ⦃p : ℕ → P⦄ ⦃p₀ : P⦄
+      ⦃u : ℕ → ℝ × ℝ → M⦄ ⦃Ω : Set (ℝ × ℝ)⦄ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w₀ : ℝ × ℝ⦄
+      ⦃η m ε₀ : ℝ⦄ ⦃c₀ : ℝ × ℝ⦄ ⦃g : ℝ → ℝ⦄,
+      IsBubbleTree ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m → 0 < η →
+      η < δ₀ → 0 < m →
+      Tendsto p atTop (𝓝 p₀) → (∀ᶠ n in atTop, p n ∈ C) → IsOpen Ω → Ω ⊆ D → c₀ ∈ Ω →
+      (∀ᶠ n in atTop, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 (u n) Ω) →
+      (∀ᶠ n in atTop, ∀ y ∈ Ω, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+        (J (p n) y (u n y)) (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap) →
+      (∀ᶠ n in atTop, IntegrableOn (ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n)) Ω) →
+      (∀ᶠ n in atTop, 0 < ε n) → Tendsto ε atTop (𝓝 ε₀) →
+      Tendsto (fun n ↦ s n + ε n • w₀) atTop (𝓝 c₀) →
+      Tendsto g (𝓝[>] 0) (𝓝 0) →
+      (∀ᶠ r in 𝓝[>] 0, Tendsto (fun n ↦ ∫ y in ball (s n + ε n • w₀) (ε n * r),
+        ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) y) atTop (𝓝 (m + g r))) →
+      IsNegligibleNeck ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m →
+      ∃ (ι : Type) (_ : Fintype ι) (i₀ : ι) (sᵢ : ι → ℕ → ℝ × ℝ) (εᵢ : ι → ℕ → ℝ)
+        (wᵢ : ι → ℝ × ℝ) (εᵢ' : ι → ℕ → ℝ) (sᵢ' : ι → ℕ → ℝ × ℝ) (Zᵢ : ι → Finset (ℝ × ℝ))
+        (vᵢ : ι → ℝ × ℝ → M) (qᵢ : ι → M) (mᵢ' : ι → ℝ × ℝ → ℝ) (aᵢ : ι → ℝ) (mᵢ : ι → ℝ),
+        (∀ i, IsBubbleLevel ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e u (sᵢ i) (εᵢ i) (wᵢ i)
+            (εᵢ' i) (sᵢ' i) (Zᵢ i) (vᵢ i) (qᵢ i) (mᵢ' i) (aᵢ i) ∧
+          ((∀ᶠ n in atTop, 0 < εᵢ i n) ∧ (∃ ε₀, Tendsto (εᵢ i) atTop (𝓝 ε₀)) ∧
+            Tendsto (fun n ↦ sᵢ i n + εᵢ i n • wᵢ i) atTop (𝓝 c₀))) ∧
+        (sᵢ i₀ = s ∧ εᵢ i₀ = ε ∧ wᵢ i₀ = w₀ ∧ mᵢ i₀ = m) ∧
+        (∀ i ≠ i₀, ∃ j, wᵢ i ∈ Zᵢ j ∧ sᵢ i = (fun n ↦ sᵢ j n + εᵢ j n • sᵢ' j n) ∧
+          εᵢ i = (fun n ↦ εᵢ j n * εᵢ' j n) ∧ mᵢ i = mᵢ' j (wᵢ i)) ∧
+        (∀ j, ∀ z ∈ Zᵢ j, ∃ i ≠ i₀, wᵢ i = z ∧ sᵢ i = (fun n ↦ sᵢ j n + εᵢ j n • sᵢ' j n) ∧
+          εᵢ i = (fun n ↦ εᵢ j n * εᵢ' j n) ∧ mᵢ i = mᵢ' j z) ∧
+        (∀ i, ∀ z ∈ Zᵢ i, η ≤ mᵢ' i z ∧ mᵢ' i z + η ≤ mᵢ i) ∧
+        (∀ i, mᵢ i =
+          (∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (vᵢ i) y) + ∑ z ∈ Zᵢ i, mᵢ' i z) ∧
+        (m = ∑ i, ∫ y, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (vᵢ i) y) ∧
+        ∀ i, (∀ y y', vᵢ i y = vᵢ i y') → 2 ≤ (Zᵢ i).card := by
+  obtain ⟨δ₀, hδ₀, hP⟩ := hω.exists_pos_forall_isNeckRootProperty_parametric he he_inj hC hD hF
+  refine ⟨δ₀, hδ₀, fun J₀ p p₀ u Ω s ε w₀ η m ε₀ c₀ g h hη₀ hη hm₀ hp hpC hΩ hΩD hc₀ hu hfl hint
+    hε hε₀ hsw hg hconc hneck₀ ↦ ?_⟩
+  -- At the root, the concentration squares of small radius eventually lie in `Ω`, where the
+  -- energy densities are integrable and nonnegative.
+  have hloc₀ := eventually_eventually_integrableOn_floerEnergyDensity_ball_mul_and_ae_nonneg
+    (Ks := fun n ↦ Ks (p n)) (Kt := fun n ↦ Kt (p n)) hω (hΩ.mem_nhds hc₀)
+    (hpC.mono fun n hn y hy x ↦ hF.tames _ hn y (hΩD hy) x) hfl hint hsw hε₀
+  exact h.exists_two_le_card_of_tendsto (hP hη hp hpC hΩ hΩD hc₀ hu hfl hint)
+    ⟨hε, ⟨ε₀, hε₀⟩, hsw⟩ hη₀ hm₀ hg hconc hloc₀ hneck₀
+
+end Parametric
 
 end TauCeti.SmoothTwoForm
 
