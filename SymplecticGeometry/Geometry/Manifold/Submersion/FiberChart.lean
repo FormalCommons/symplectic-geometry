@@ -10,6 +10,7 @@ public import Mathlib.Geometry.Manifold.Submersion
 import Mathlib.Geometry.Manifold.ContMDiff.Atlas
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.Submersion.Basic
 
 /-!
@@ -20,7 +21,9 @@ of `M`, and with `M` modelled without boundary. In the charts of the submersion 
 first projection `E ≃ E'' × F → E''`, so the inverse of the domain chart, applied to the chart of
 `N` in the first factor and to the identity of `F` in the second, is a fiber chart: a partial
 diffeomorphism `σ` from a box `V ×ˢ D` of `N × F` onto an open neighbourhood of `x` in `M`, with
-`f (σ (b, v)) = b` (`Manifold.IsSubmersionAtOfComplement.exists_fiberChart`). Its inverse is
+`f (σ (b, v)) = b` (`Manifold.IsSubmersionAtOfComplement.exists_fiberChart`). Restricting it
+to a box inside a neighbourhood of `x` gives one whose image lies in that neighbourhood
+(`Manifold.IsSubmersionAtOfComplement.exists_fiberChart_subset`). Its inverse is
 `y ↦ (f y, v)`, with `v` the second coordinate of the domain chart at `y`, so it is smooth, and
 `σ` is a diffeomorphism onto its image, not only a smooth open embedding. The maps are those
 of the proof of Tau Ceti's
@@ -149,6 +152,39 @@ theorem exists_fiberChart [I.Boundaryless] (h : IsSubmersionAtOfComplement F I J
   exists_fiberChart_of_charts h.domChart_mem_maximalAtlas h.codChart_mem_maximalAtlas
     h.mem_domChart_source h.mapsto_domChart_source_codChart_source h.contMDiffOn
     fun _ hy ↦ by rw [h.codChart_extend_apply hy, projection_apply]
+
+/-- **Fiber charts of a submersion inside a neighbourhood.** If `f : M → N` is a `C^n` submersion
+at `x` with complement `F`, and `M` is modelled without boundary, then for every neighbourhood
+`O` of `x` there are open sets `V ∋ f x` of `N` and `D` of `F` and a partial diffeomorphism `σ`
+from `V ×ˢ D` onto an open neighbourhood of `x` contained in `O`, with `f (σ q) = q.1` for every
+`q ∈ V ×ˢ D`. -/
+theorem exists_fiberChart_subset [I.Boundaryless] (h : IsSubmersionAtOfComplement F I J n f x)
+    {O : Set M} (hO : O ∈ 𝓝 x) :
+    ∃ (V : Set N) (D : Set F) (σ : PartialDiffeomorph (J.prod 𝓘(𝕜, F)) I (N × F) M n),
+      IsOpen V ∧ f x ∈ V ∧ IsOpen D ∧ σ.source = V ×ˢ D ∧ x ∈ σ.target ∧ σ.target ⊆ O ∧
+      ∀ q ∈ σ.source, f (σ q) = q.1 := by
+  obtain ⟨V, D, σ, -, -, -, -, hx, hσ⟩ := h.exists_fiberChart
+  obtain ⟨q₀, hq₀, rfl⟩ : ∃ q ∈ σ.source, σ q = x := ⟨_, σ.map_target hx, σ.right_inv hx⟩
+  -- The points of the source that `σ` maps into the interior of `O` form an open set around
+  -- `q₀`; restrict `σ` to a box around `q₀` inside it.
+  have hU : IsOpen (σ.source ∩ σ ⁻¹' interior O) :=
+    σ.contMDiffOn.continuousOn.isOpen_inter_preimage σ.open_source isOpen_interior
+  obtain ⟨V', D', hV', hD', hxV', hxD', hVD⟩ :=
+    isOpen_prod_iff.1 hU q₀.1 q₀.2 ⟨hq₀, mem_interior_iff_mem_nhds.2 hO⟩
+  refine ⟨V', D', σ.restrOpen _ (hV'.prod hD'), hV', ?_, hD', ?_, ?_, ?_, fun q hq ↦ ?_⟩
+  · rw [hσ q₀ hq₀]
+    exact hxV'
+  · rw [σ.restrOpen_source, inter_eq_right.2 (hVD.trans inter_subset_left)]
+  · rw [σ.restrOpen_target]
+    refine ⟨σ.map_source hq₀, ?_⟩
+    rw [mem_preimage, σ.left_inv hq₀]
+    exact ⟨hxV', hxD'⟩
+  · intro y hy
+    rw [σ.restrOpen_target] at hy
+    rw [← σ.right_inv hy.1]
+    exact interior_subset (hVD hy.2).2
+  · rw [σ.restrOpen_source] at hq
+    simpa using hσ q hq.1
 
 end Manifold.IsSubmersionAtOfComplement
 
