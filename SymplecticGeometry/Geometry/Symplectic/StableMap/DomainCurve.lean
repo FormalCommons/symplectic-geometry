@@ -10,13 +10,10 @@ public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PrestableDomain
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.NodalCurveFamily
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
-public import Mathlib.Geometry.Manifold.Submersion
 public import Mathlib.Geometry.Manifold.VectorBundle.Hom
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.CategoryTheory.EqToHom
-public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Symplectic.AlmostComplex
-public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
@@ -34,8 +31,7 @@ The domain of a stable map of type `(g, n)` is a marked nodal curve in Tau Ceti'
 flag pairs: finitely many compact connected Riemann surfaces, finitely many flag pairs glued to
 nodes, and pairwise distinct marks, `n` of them ordered and `r` auxiliary, bundled as an object of
 `TauCeti.NodalGluing.AuxiliaryMarkedCurve 𝓘(ℂ) ∞ (Fin n) (Fin r)`. This file defines the set of
-stable such curves up to isomorphism, families of nodal curves over a manifold, and the charts of
-stable curves built on them.
+stable such curves up to isomorphism, and the charts of stable curves.
 
 A curve is *stable of genus `g`* (`SymplecticGeometry.IsStableDomainCurve g C`) when it is a
 prestable domain of genus `g` (`SymplecticGeometry.IsPrestableDomain g C`: finitely many
