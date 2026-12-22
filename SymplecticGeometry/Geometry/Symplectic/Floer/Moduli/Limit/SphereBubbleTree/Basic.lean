@@ -8,12 +8,11 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
+import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereData
 import SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.Gap
-import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
-import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
 
 /-!
 # Bubble trees at the bubbling points of a sequence of spheres over the simplex
@@ -68,7 +67,10 @@ and gives a threshold that serves every subsequence. So the trees of the affine 
 along a subsequence, those of the reading at `∞` along a further one, and the former stay trees
 along it (`TauCeti.SmoothTwoForm.IsBubbleTree.comp_strictMono`). The trees then have neck energy
 below `δ` by `TauCeti.SmoothTwoForm.IsBubbleTree.isBubbleTreeNeck_of_parametric`
-(`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic`).
+(`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic`), by one
+argument for both charts: on the plane, the chart at `∞` is a Möbius transformation
+(`OnePoint.invChart_symm_eq_smul`), so the reading there is the affine reading of the sphere
+after that transformation, which is again smooth and pseudoholomorphic.
 
 This follows the proof of
 `Floer.Trajectory.exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylinderMap`
@@ -95,23 +97,6 @@ public section
 
 open Complex Filter Function MeasureTheory Metric OnePoint Set Topology TauCeti
 open scoped Manifold TauCeti.ComplexManifold
-
-namespace TauCeti.SmoothTwoForm
-
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M}
-
-/-- If two maps `u`, `v` of the plane agree on an open set `O` and the Floer energy density of `u`
-is integrable on `O`, so is that of `v`, for the same Hamiltonians: the two densities agree on
-`O`, since there they only depend on the germs of the maps. -/
-theorem integrableOn_floerEnergyDensity_of_eqOn {Ks Kt : ℝ × ℝ → M → ℝ} {u v : ℝ × ℝ → M}
-    {O : Set (ℝ × ℝ)} (hO : IsOpen O) (hu : IntegrableOn (ω.floerEnergyDensity Ks Kt u) O)
-    (huv : EqOn u v O) : IntegrableOn (ω.floerEnergyDensity Ks Kt v) O :=
-  hu.congr_fun (fun _ hy ↦ floerEnergyDensity_congr_of_eventuallyEq ω Ks Kt
-    (eventually_of_mem (hO.mem_nhds hy) huv)) hO.measurableSet
-
-end TauCeti.SmoothTwoForm
 
 namespace SymplecticGeometry.Floer.JHSimplex
 
@@ -175,30 +160,47 @@ private theorem exists_pos_forall_le_forall_strictMono_exists_isBubbleTree_of_re
   exact hTz
 
 /-- A bubble tree with zero Hamiltonians, rooted at `z` with root scales `1` and root centres `0`,
-of smooth maps `u k` of the plane that are holomorphic for the structures `σ.J (b k)`, with
-integrable energy densities, has neck energy below every threshold `δ > η`: the case of
+of the readings `y ↦ w_k (c y)` in real coordinates of smooth spheres `w_k`, holomorphic for the
+complex structure of the Riemann sphere and the structures `σ.J (b k)`, in a map
+`c : ℂ → OnePoint ℂ` that is the restriction to `ℂ` of a Möbius transformation `g • ·`, such as
+the affine chart or the chart `invChart.symm` at `∞`, has neck energy below every threshold
+`δ > η`: the case of
 `TauCeti.SmoothTwoForm.IsBubbleTree.isBubbleTreeNeck_of_parametric` with no parameters. -/
 private theorem isBubbleTreeNeck_of_isBubbleTree (σ : JHSimplex ω n)
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) {b : ℕ → orderPolytope (Fin n)}
-    {u : ℕ → ℝ × ℝ → M} (hu : ∀ k, ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) (u k))
-    (hfl : ∀ k y, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
-      ((σ.J (b k)).almostComplexStructureAt (u k y))
-      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k) y).toLinearMap)
-    (hint : ∀ k, Integrable (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (u k)))
+    {w : ℕ → OnePoint ℂ → M} (hw : ∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k))
+    (hhol : ∀ k, IsPseudoholomorphic
+      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k)) (w k))
+    {c : ℂ → OnePoint ℂ} (hc : ∃ g : GL (Fin 2) ℂ, ∀ z, c z = g • (z : OnePoint ℂ))
     {J₀ : SmoothAlmostComplexStructure I M} {η δ m : ℝ} {z : ℝ × ℝ} (hηδ : η < δ)
-    (h : SmoothTwoForm.IsBubbleTree ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e η u (fun _ ↦ 0)
-      (fun _ ↦ 1) z m) :
-    SmoothTwoForm.IsBubbleTreeNeck ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e η δ u (fun _ ↦ 0)
-      (fun _ ↦ 1) z m :=
-  h.isBubbleTreeNeck_of_parametric (Ks := fun (_ : ℝ) _ _ ↦ 0) (Kt := fun (_ : ℝ) _ _ ↦ 0)
+    (h : SmoothTwoForm.IsBubbleTree ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e η
+      (fun k y ↦ w k (c (equivRealProdCLM.symm y))) (fun _ ↦ 0) (fun _ ↦ 1) z m) :
+    SmoothTwoForm.IsBubbleTreeNeck ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e η δ
+      (fun k y ↦ w k (c (equivRealProdCLM.symm y))) (fun _ ↦ 0) (fun _ ↦ 1) z m := by
+  -- In the chart `c`, the reading of `w_k` is the affine reading of `w_k ∘ (g • ·)`.
+  obtain ⟨g, hg⟩ := hc
+  have hwu (k : ℕ) (z : ℂ) : (fun x ↦ w k (g • x)) z =
+      (fun y ↦ w k (c (equivRealProdCLM.symm y))) (equivRealProdCLM z) := by
+    simp only [ContinuousLinearEquiv.symm_apply_apply, hg]
+  have hw' (k : ℕ) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (fun x ↦ w k (g • x)) :=
+    (hw k).comp (contMDiff_const_smul (M := OnePoint ℂ) g)
+  have hhol' (k : ℕ) : IsPseudoholomorphic
+      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (σ.J (b k))
+      (fun x ↦ w k (g • x)) :=
+    (hhol k).comp (isPseudoholomorphic_const_smul (M := OnePoint ℂ) g)
+  exact h.isBubbleTreeNeck_of_parametric (Ks := fun (_ : ℝ) _ _ ↦ 0) (Kt := fun (_ : ℝ) _ _ ↦ 0)
     (J := fun k _ x ↦ (σ.J (b k)).almostComplexStructureAt x) (p := fun _ ↦ 0) (p₀ := 0)
     hηδ (IsConvergentRoot.zero_one z) tendsto_const_nhds σ.isNondegenerate
     he.continuous he_inj univ_mem
     (fun x ↦ (ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero x (n := 0)).continuousOn)
     (fun x ↦ (ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero x (n := 0)).continuousOn)
     univ_mem (.of_forall fun k _ _ x ↦ σ.tames_symplecticFormAt_J (b k) x)
-    (.of_forall fun k ↦ ((hu k).mdifferentiable (by simp)).mdifferentiableOn)
-    (.of_forall fun k y _ ↦ hfl k y) (.of_forall fun k ↦ (hint k).integrableOn)
+    (.of_forall fun k ↦ ((contMDiff_of_onePoint_of_forall_eq (hw' k) (hwu k)).mdifferentiable
+      (by simp)).mdifferentiableOn)
+    (.of_forall fun k y _ ↦ SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_eq ω
+      (hhol' k) (hwu k) y)
+    (.of_forall fun k ↦
+      (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_forall_eq (hw' k) (hwu k)).integrableOn)
 
 /-- **Bubble trees at the bubbling points of a sequence of spheres over the simplex.** Let `σ` be
 a family of Floer data over the `n`-simplex on a compact boundaryless manifold `M`, and
@@ -217,8 +219,9 @@ along which every point `z` of `Z` in `V` carries a bubble tree of mass `m z` wi
 for the rescalings `y ↦ u_{χ k}(0 + 1 • y)`, and every point `z` of `Z'` in `V'` one of mass
 `m' z` for the `u'_{χ k}`, for the zero Hamiltonians and the limit structure `σ.J b₀`.
 
-These are the convergence `b_k → b₀` and the masses, on the discs `|z| < r` and `|z| < r⁻¹`, that
-`exists_pos_forall_tendsto_onePoint_subseq_off_finset` gives along its subsequence. -/
+These are the convergence `b_k → b₀` and the masses that
+`exists_pos_forall_tendsto_onePoint_subseq_off_finset` gives along its subsequence, with `V` and
+`V'` the discs `|z| < r` and `|z| < r⁻¹` for the radius `r` that it also gives. -/
 theorem exists_pos_forall_le_exists_strictMono_isBubbleTree_onePoint (σ : JHSimplex ω n)
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) {b : ℕ → orderPolytope (Fin n)}
     {b₀ : orderPolytope (Fin n)} (hb : Tendsto b atTop (𝓝 b₀)) {w : ℕ → OnePoint ℂ → M}
@@ -333,25 +336,13 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTreeNeck_onePoint (σ : J
     he_inj hb hw hhol hV hV' hvint hvint' hm hm' hm₀ hm₀'
   refine ⟨η₁, hη₁, fun δ η hη hηη₁ hηδ ↦ ?_⟩
   obtain ⟨χ, hχ, hT, hT'⟩ := htree hη hηη₁
-  have hwu (k : ℕ) (z : ℂ) : w k z = (fun y ↦ w k (equivRealProdCLM.symm y))
-      (equivRealProdCLM z) := by
-    simp only [ContinuousLinearEquiv.symm_apply_apply]
-  have hwu' (k : ℕ) (z : ℂ) : w k (invChart.symm z) =
-      (fun y ↦ w k (invChart.symm (equivRealProdCLM.symm y))) (equivRealProdCLM z) := by
-    simp only [ContinuousLinearEquiv.symm_apply_apply]
-  refine ⟨χ, hχ, fun z hz hzV ↦ ?_, fun z hz hzV ↦ ?_⟩
-  · exact isBubbleTreeNeck_of_isBubbleTree σ he he_inj (b := b ∘ χ)
-      (fun k ↦ contMDiff_of_onePoint_of_forall_eq (hw _) (hwu _))
-      (fun k ↦ SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_eq ω (hhol _)
-        (hwu _))
-      (fun k ↦ SmoothTwoForm.integrable_floerEnergyDensity_zero_of_forall_eq (hw _) (hwu _)) hηδ
-      (hT z hz hzV)
-  · exact isBubbleTreeNeck_of_isBubbleTree σ he he_inj (b := b ∘ χ)
-      (fun k ↦ contMDiff_of_onePoint_of_forall_invChart_symm_eq (hw _) (hwu' _))
-      (fun k ↦ SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_zero_of_forall_invChart_symm_eq
-        ω (hhol _) (hwu' _))
-      (fun k ↦ SmoothTwoForm.integrable_floerEnergyDensity_zero_of_forall_invChart_symm_eq (hw _)
-        (hwu' _)) hηδ (hT' z hz hzV)
+  exact ⟨χ, hχ,
+    fun z hz hzV ↦ isBubbleTreeNeck_of_isBubbleTree σ he he_inj (b := b ∘ χ)
+      (w := fun k ↦ w (χ k)) (fun k ↦ hw _) (fun k ↦ hhol _) (c := fun z : ℂ ↦ (z : OnePoint ℂ))
+      ⟨1, fun z ↦ (one_smul _ _).symm⟩ hηδ (hT z hz hzV),
+    fun z hz hzV ↦ isBubbleTreeNeck_of_isBubbleTree σ he he_inj (b := b ∘ χ)
+      (w := fun k ↦ w (χ k)) (fun k ↦ hw _) (fun k ↦ hhol _) ⟨_, invChart_symm_eq_smul⟩ hηδ
+      (hT' z hz hzV)⟩
 
 end SymplecticGeometry.Floer.JHSimplex
 
@@ -363,19 +354,69 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {ω : SmoothTwoForm I M} {n : ℕ} {σ : JHSimplex ω n} {F : Type*} [NormedAddCommGroup F]
   [NormedSpace ℝ F] {e : M → F}
 
+omit [I.Boundaryless] [CompactSpace M] in
+/-- The hypotheses of `JHSimplex.exists_pos_forall_le_exists_strictMono_isBubbleTree_onePoint`
+for the spheres `x_k.sphereMap hv_k ∘ g_k`, the Euclidean discs `D_r` and `D_{r⁻¹}` (`D_s` being
+`|z| < s` in the real coordinates `Complex.equivRealProdCLM`), and the readings `v₀`, `v₀'` off
+`Z`, `Z'` on `D_2` of a smooth sphere `w₀`: the spheres are smooth and pseudoholomorphic for the
+structures `σ.J` at the points of the simplex that the flow lines of the `x_k` reach at the
+attachment points of the `v_k`, the discs are open, and the energy densities of `v₀` and `v₀'` are
+integrable on `D_r \ Z` and `D_{r⁻¹} \ Z'`. -/
+private theorem contMDiff_isPseudoholomorphic_integrableOn_sphereMap_comp
+    {p : ℕ → DiscCappedOrbit ω (σ.vertexH 0)} {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+    {x : ∀ k, Trajectory σ (p k) (q k)} {v : ∀ k, (x k).domain.V}
+    (hv : ∀ k, v k ∉ range (x k).domain.cylinders)
+    {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
+    (hg : ∀ k, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) (g k))
+    {r : ℝ} (hr1 : 1 < r) (hr2 : r < 2) {Z Z' : Finset (ℝ × ℝ)} {v₀ v₀' : ℝ × ℝ → M}
+    {w₀ : OnePoint ℂ → M} (hw₀ : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w₀)
+    (hw₀v : ∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z,
+      w₀ (equivRealProdCLM.symm y) = v₀ y)
+    (hw₀v' : ∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z',
+      w₀ (invChart.symm (equivRealProdCLM.symm y)) = v₀' y) :
+    (∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) ((x k).sphereMap (hv k) ∘ g k)) ∧
+    (∀ k, IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ))
+      (σ.J (((x k).flowLine ((x k).domain.attachedIndex (v k))).curve
+        (OnePoint.cylinderCoord ((x k).domain.attachmentPoint (v k))).1))
+      ((x k).sphereMap (hv k) ∘ g k)) ∧
+    IsOpen (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r) ∧
+    IsOpen (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹) ∧
+    IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀)
+      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r \ ↑Z) ∧
+    IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v₀')
+      (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) r⁻¹ \ ↑Z') := by
+  have hDo (s : ℝ) : IsOpen (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) s) :=
+    isOpen_ball.preimage equivRealProdCLM.symm.continuous
+  have hr' : r⁻¹ ≤ 2 := by
+    rw [inv_le_comm₀ (by linarith) two_pos]
+    linarith
+  refine ⟨fun k ↦ ((x k).contMDiff_sphereMap (hv k)).comp (g k).contMDiff,
+    fun k ↦ ((x k).isPseudoholomorphic_sphereMap (hv k)).comp (hg k), hDo r, hDo r⁻¹, ?_, ?_⟩
+  · exact SmoothTwoForm.integrableOn_floerEnergyDensity_of_eqOn
+      ((hDo r).sdiff Z.finite_toSet.isClosed)
+      (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_forall_eq hw₀ fun _ ↦ by
+        simp only [ContinuousLinearEquiv.symm_apply_apply]).integrableOn
+      fun y hy ↦ hw₀v y ⟨preimage_mono (ball_subset_ball hr2.le) hy.1, hy.2⟩
+  · exact SmoothTwoForm.integrableOn_floerEnergyDensity_of_eqOn
+      ((hDo r⁻¹).sdiff Z'.finite_toSet.isClosed)
+      (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_forall_invChart_symm_eq hw₀ fun _ ↦ by
+        simp only [ContinuousLinearEquiv.symm_apply_apply]).integrableOn
+      fun y hy ↦ hw₀v' y ⟨preimage_mono (ball_subset_ball hr') hy.1, hy.2⟩
+
 /-- **Bubble trees at the bubbling points of the sphere components of trajectories.** Let `M` be a
 compact boundaryless manifold, `σ` a family of Floer data over the `n`-simplex, and `e : M → F`
 an injective `C¹` map into a normed space. Let `x_k` be trajectories of types `(σ, p_k, q_k)`,
 `v_k` components of their domains that are not cylinders, and `g_k` diffeomorphisms of the
 Riemann sphere that are pseudoholomorphic for its complex structure, and write
 `w_k = x_k.sphereMap hv_k ∘ g_k`. Write `D_s` for the Euclidean disc `|z| < s` in the real
-coordinates `Complex.equivRealProdCLM`. Let the structures of `σ` at the points of attachment of
-the `v_k` converge to `σ.J b₀`, let `1 < r < 2`, and let `w₀` be a smooth sphere whose readings in
-the affine chart and in the chart `invChart.symm` at `∞` are `v₀` off a finite set `Z` and `v₀'`
-off a finite set `Z'`, on `D_2`. Let every point `z` of `Z` in `D_r` carry a mass `m z > 0`: for
-small `ε > 0`, the energies of the affine readings of the `w_k` over `ball z ε` converge to `m z`
-plus the energy of `v₀` over the punctured ball; and likewise every point of `Z'` in `D_{r⁻¹}`, with
-`m'`, the readings at `∞` and `v₀'`.
+coordinates `Complex.equivRealProdCLM`. Let the points of the simplex that the flow lines of
+the `x_k` reach at the attachment points of the `v_k` converge to `b₀`, let `1 < r < 2`, and let
+`w₀` be a smooth sphere whose readings in the affine chart and in the chart `invChart.symm` at `∞`
+are `v₀` off a finite set `Z` and `v₀'` off a finite set `Z'`, on `D_2`. Let every point `z` of
+`Z` in `D_r` carry a mass `m z > 0`: for small `ε > 0`, the energies of the affine readings of the
+`w_k` over `ball z ε` converge to `m z` plus the energy of `v₀` over the punctured ball; and
+likewise every point of `Z'` in `D_{r⁻¹}`, with `m'`, the readings at `∞` and `v₀'`.
 
 Then there is `η₁ > 0` such that for every `η` with `0 < η ≤ η₁` there is one subsequence `χ`
 along which every point `z` of `Z` in `D_r` carries a bubble tree of mass `m z` with mass gap `η`
@@ -426,24 +467,10 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTree_sphereMap
           (fun k y ↦ (x (χ k)).sphereMap (hv (χ k))
             (g (χ k) (invChart.symm (equivRealProdCLM.symm y))))
           (fun _ ↦ 0) (fun _ ↦ 1) z (m' z)) := by
-  have hDo (s : ℝ) : IsOpen (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) s) :=
-    isOpen_ball.preimage equivRealProdCLM.symm.continuous
-  have hr' : r⁻¹ ≤ 2 := by
-    rw [inv_le_comm₀ (by linarith) two_pos]
-    linarith
-  exact σ.exists_pos_forall_le_exists_strictMono_isBubbleTree_onePoint he he_inj hb
-    (fun k ↦ ((x k).contMDiff_sphereMap (hv k)).comp (g k).contMDiff)
-    (fun k ↦ ((x k).isPseudoholomorphic_sphereMap (hv k)).comp (hg k)) (hDo r) (hDo r⁻¹)
-    (SmoothTwoForm.integrableOn_floerEnergyDensity_of_eqOn ((hDo r).sdiff Z.finite_toSet.isClosed)
-      (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_forall_eq hw₀ fun _ ↦ by
-        simp only [ContinuousLinearEquiv.symm_apply_apply]).integrableOn
-      fun y hy ↦ hw₀v y ⟨preimage_mono (ball_subset_ball hr2.le) hy.1, hy.2⟩)
-    (SmoothTwoForm.integrableOn_floerEnergyDensity_of_eqOn
-      ((hDo r⁻¹).sdiff Z'.finite_toSet.isClosed)
-      (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_forall_invChart_symm_eq hw₀ fun _ ↦ by
-        simp only [ContinuousLinearEquiv.symm_apply_apply]).integrableOn
-      fun y hy ↦ hw₀v' y ⟨preimage_mono (ball_subset_ball hr') hy.1, hy.2⟩)
-    hm hm' hm₀ hm₀'
+  obtain ⟨hw, hhol, hD, hD', hvint, hvint'⟩ :=
+    contMDiff_isPseudoholomorphic_integrableOn_sphereMap_comp hv hg hr1 hr2 hw₀ hw₀v hw₀v'
+  exact σ.exists_pos_forall_le_exists_strictMono_isBubbleTree_onePoint he he_inj hb hw hhol hD hD'
+    hvint hvint' hm hm' hm₀ hm₀'
 
 /-- **Bubble trees with small neck energy at the bubbling points of the sphere components of
 trajectories.** Under the hypotheses of
@@ -495,24 +522,10 @@ theorem exists_pos_forall_le_exists_strictMono_isBubbleTreeNeck_sphereMap
           (fun k y ↦ (x (χ k)).sphereMap (hv (χ k))
             (g (χ k) (invChart.symm (equivRealProdCLM.symm y))))
           (fun _ ↦ 0) (fun _ ↦ 1) z (m' z)) := by
-  have hDo (s : ℝ) : IsOpen (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) s) :=
-    isOpen_ball.preimage equivRealProdCLM.symm.continuous
-  have hr' : r⁻¹ ≤ 2 := by
-    rw [inv_le_comm₀ (by linarith) two_pos]
-    linarith
-  exact σ.exists_pos_forall_le_exists_strictMono_isBubbleTreeNeck_onePoint he he_inj hb
-    (fun k ↦ ((x k).contMDiff_sphereMap (hv k)).comp (g k).contMDiff)
-    (fun k ↦ ((x k).isPseudoholomorphic_sphereMap (hv k)).comp (hg k)) (hDo r) (hDo r⁻¹)
-    (SmoothTwoForm.integrableOn_floerEnergyDensity_of_eqOn ((hDo r).sdiff Z.finite_toSet.isClosed)
-      (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_forall_eq hw₀ fun _ ↦ by
-        simp only [ContinuousLinearEquiv.symm_apply_apply]).integrableOn
-      fun y hy ↦ hw₀v y ⟨preimage_mono (ball_subset_ball hr2.le) hy.1, hy.2⟩)
-    (SmoothTwoForm.integrableOn_floerEnergyDensity_of_eqOn
-      ((hDo r⁻¹).sdiff Z'.finite_toSet.isClosed)
-      (SmoothTwoForm.integrable_floerEnergyDensity_zero_of_forall_invChart_symm_eq hw₀ fun _ ↦ by
-        simp only [ContinuousLinearEquiv.symm_apply_apply]).integrableOn
-      fun y hy ↦ hw₀v' y ⟨preimage_mono (ball_subset_ball hr') hy.1, hy.2⟩)
-    hm hm' hm₀ hm₀'
+  obtain ⟨hw, hhol, hD, hD', hvint, hvint'⟩ :=
+    contMDiff_isPseudoholomorphic_integrableOn_sphereMap_comp hv hg hr1 hr2 hw₀ hw₀v hw₀v'
+  exact σ.exists_pos_forall_le_exists_strictMono_isBubbleTreeNeck_onePoint he he_inj hb hw hhol hD
+    hD' hvint hvint' hm hm' hm₀ hm₀'
 
 end SymplecticGeometry.Floer.Trajectory
 

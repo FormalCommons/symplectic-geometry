@@ -79,7 +79,9 @@ In the affine chart the density is the area density of `w`, which is nonnegative
 the energy of `w` (`TauCeti.SmoothTwoForm.energy_eq_integral_eval₂_of_forall_eq`). On the plane,
 the chart at `∞` is the Möbius transformation `z ↦ 1 / z` (`OnePoint.invChart_symm_eq_smul`), so
 the reading of `w` there is the reading in the affine chart of `w` after that transformation,
-which has the same energy (`TauCeti.SmoothTwoForm.energy_comp_smul`).
+which has the same energy (`TauCeti.SmoothTwoForm.energy_comp_smul`). A map of the plane that
+agrees with such a reading on an open set has there an integrable density too
+(`TauCeti.SmoothTwoForm.integrableOn_floerEnergyDensity_of_eqOn`).
 
 The two readings are related by the inversion `ζ ↦ ζ⁻¹` of the plane, in real coordinates. The
 energy density with zero data is the area density, which changes by the Jacobian of a change of
@@ -357,6 +359,16 @@ theorem integrable_floerEnergyDensity_zero_of_forall_invChart_symm_eq
     ⟨_, invChart_symm_eq_smul⟩
   exact integrable_floerEnergyDensity_zero_of_forall_eq (w := fun x ↦ w (g • x))
     (hw.comp (contMDiff_const_smul g)) fun z ↦ by rw [← hg, hwv]
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] in
+/-- If two maps `u`, `v` of the plane agree on an open set `O` and the Floer energy density of `u`
+is integrable on `O`, so is that of `v`, for the same Hamiltonians: the two densities agree on
+`O`, since there they only depend on the germs of the maps. -/
+theorem integrableOn_floerEnergyDensity_of_eqOn {Ks Kt : ℝ × ℝ → M → ℝ} {u v : ℝ × ℝ → M}
+    {O : Set (ℝ × ℝ)} (hO : IsOpen O) (hu : IntegrableOn (ω.floerEnergyDensity Ks Kt u) O)
+    (huv : Set.EqOn u v O) : IntegrableOn (ω.floerEnergyDensity Ks Kt v) O :=
+  hu.congr_fun (fun _ hy ↦ floerEnergyDensity_congr_of_eventuallyEq ω Ks Kt
+    (Filter.eventually_of_mem (hO.mem_nhds hy) huv)) hO.measurableSet
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] in
 /-- **The energy of a pseudoholomorphic sphere bounds that of its plane chart.** Let `ω` tame
