@@ -14,9 +14,9 @@ import TauCeti.Topology.UniformSpace.UniformConvergence.Comp
 /-!
 # Uniform convergence of derivatives of compositions with moving inner maps
 
-Let `u k → u₀` and `ε k → ε₀`, where the derivatives of the outer maps `u k` converge uniformly on
-a compact set `L`, and the inner maps `ε k` and their derivatives converge uniformly on a compact
-set `Q` that they eventually map into `L`. If the limit derivatives are continuous, then by the
+Let the derivatives of outer maps `u k` converge uniformly to that of `u₀` on a compact set `L`,
+and let inner maps `ε k` and their derivatives converge uniformly to `ε₀` and its derivative on a
+compact set `Q` that `ε₀` and eventually every `ε k` map into `L`. If the limit derivatives are continuous, then by the
 chain rule the derivatives of `u k ∘ ε k` converge uniformly on `Q` to that of `u₀ ∘ ε₀`
 (`TendstoUniformlyOn.fderiv_comp_of_tendstoUniformlyOn`).
 
