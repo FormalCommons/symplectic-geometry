@@ -564,12 +564,16 @@ theorem orientationSheafPullbackRestrictIso_hom_app_kRestrict_singleton (f : C(M
   -- the restriction to `U` of the pullback along `f` is the pullback along `U → N`
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (Category.assoc _ _ _).symm.trans ?_
+  -- the unit lemma reads the sections of the pullback over the image of the open as sections of
+  -- the restriction by the `eqToHom` of `sheafRestrict_obj_obj_obj'`, which
+  -- `eqToHom_sheafRestrict_obj_obj_obj'_comp` removes
   refine (eq_whisker ((Category.assoc _ _ _).trans
-    (Opens.pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app
-      (C := ModuleCat.{w} k) (f := TopCat.ofHom f) (U := U)
-      (g := TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M)))) rfl
-      ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)).inverse.obj
-        (TauCeti.orientationKSheaf (ModuleCat.of k k) N E)) V)) _).trans ?_
+    ((whisker_eq _ (whisker_eq _ (U.eqToHom_sheafRestrict_obj_obj_obj'_comp _ _ _).symm)).trans
+      (Opens.pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app
+        (C := ModuleCat.{w} k) (f := TopCat.ofHom f) (U := U)
+        (g := TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M)))) rfl
+        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)).inverse.obj
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) N E)) V))) _).trans ?_
   -- the side of `N`: the pullback along `U → N` and excision on `{x}`
   -- the germ lemma, read on components on points
   have hN := pullbackPushforwardUnit_app_comp_orientationKSheafPullbackIso_germ k (X := U)
