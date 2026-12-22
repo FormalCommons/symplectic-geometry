@@ -53,7 +53,8 @@ derivatives applied to the two velocities
 
 For a map `g : N → M × F'` into the product of a manifold and a normed space, differentiable at
 `x`, the derivative of its second component `Prod.snd ∘ g`, as a function into `F'`, is the
-second component of the differential of `g` (`MDifferentiableAt.mvfderiv_snd_comp`).
+second component of the differential of `g` (`MDifferentiableAt.mvfderiv_snd_comp`). It is Tau
+Ceti's `MDifferentiableAt.mfderiv_snd_apply`, stated as an equality of maps.
 
 Both slice inclusions are immersions in the sense of differentials, Mathlib's
 `IsDiffImmersionAt`, since their differentials are `ContinuousLinearMap.inr` and
