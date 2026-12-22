@@ -1097,6 +1097,23 @@ theorem thickened.continuousOn_chartParameter [TopologicalSpace P] (hA : A ≠ �
   exact (continuousOn_extChartAt (b₀ γ)).comp (thickened.continuous_chartBase γ).continuousOn
     fun _ hc ↦ hc γ
 
+/-- **Every coordinate of the graph coordinates lies in a fibre chart.** If `(b, w)` lies in the
+source of `σ α`, with `b = thickened.chartBase A α c`, and `σ α (b, w)` lies over `b`, then the
+`α`-coordinate of the graph coordinates of `c` at `w` lies in the image of the target of `σ α`;
+so if every other `γ`-coordinate lies in the image of the target of `σ γ`, all of them do. -/
+theorem thickened.snd_graphCoord_mem_image_target {c : thickened Jfam g n β A} {α : A}
+    {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
+    {w : ℂ} (hw : (thickened.chartBase A α c, w) ∈ (σ α).source)
+    (hσ : α.val.chart.family.proj (α.val.chart.family.incl (σ α (thickened.chartBase A α c, w))) =
+      thickened.chartBase A α c)
+    (hγ : ∀ γ, γ ≠ α → (thickened.graphCoord A α (σ α) c w).2 γ ∈
+      γ.val.chart.family.incl '' (σ γ).target) (γ : A) :
+    (thickened.graphCoord A α (σ α) c w).2 γ ∈ γ.val.chart.family.incl '' (σ γ).target := by
+  rcases eq_or_ne γ α with rfl | h
+  · exact ⟨_, (σ γ).map_source hw, (thickened.snd_graphCoord_self γ hσ).symm⟩
+  · exact hγ γ h
+
 /-- **A point of the fibre chart is the fibre coordinate of a point of the curve.** Let `x` be a
 thickened map of the class `c`, `α` a datum, `σ γ` partial diffeomorphisms from `B × ℂ` to the
 smooth loci of the chart families of the data `γ`, with `σ α` over the base, `y₀` a point of `M`,
@@ -1128,11 +1145,12 @@ theorem thickened.exists_eq_snd_symm_normalizationLift {c : thickened Jfam g n �
     hσ _ hw
   have hmem := thickened.graphCoord_mem α hy
   have hα := thickened.snd_graphCoord_self α hy
+  have hγ' := thickened.snd_graphCoord_mem_image_target hw hy hγ
   rw [graph_mk] at hmem
   obtain ⟨z, hz⟩ := x.mem_chartImage_iff.mp hmem
-  rw [← hz] at hα hγ hu
+  rw [← hz] at hα hγ' hu
   rw [thickened.chartBase_mk] at hα hw
-  dsimp only at hα hγ hu
+  dsimp only at hα hγ' hu
   -- `z` is not a flag point, since its point in the chart of `α` is not a node.
   have hzf : z ∉ flagPointSet x.curve.data :=
     (x.chartPoint_mem_smoothLocus_iff α z).mp
@@ -1146,11 +1164,8 @@ theorem thickened.exists_eq_snd_symm_normalizationLift {c : thickened Jfam g n �
   have hLα : α.val.chart.normalizationLift (x.b α) (x.φ α z) = σ α (x.b α, w) :=
     α.val.chart.family.isOpenEmbedding_incl.injective ((hL α).trans hα)
   refine ⟨z, hzγ, fun γ ↦ ?_, hu, ?_⟩
-  · obtain rfl | hγα := eq_or_ne γ α
-    · rw [hLα]
-      exact (σ γ).map_source hw
-    · obtain ⟨y, hy, hyz⟩ := hγ γ hγα
-      rwa [γ.val.chart.family.isOpenEmbedding_incl.injective ((hL γ).trans hyz.symm)]
+  · obtain ⟨y, hyt, hyz⟩ := hγ' γ
+    rwa [γ.val.chart.family.isOpenEmbedding_incl.injective ((hL γ).trans hyz.symm)]
   · rw [hLα]
     exact congrArg Prod.snd ((σ α).left_inv hw)
 
@@ -1196,23 +1211,6 @@ theorem thickened.eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInC
   rw [thickened.chartParameter_mk]
   exact thickened.eventually_contDiffAt_and_isComplexLinear_fderiv_graphCoordInCharts_mk x hx
     (fun γ ↦ thickened.chartBase_mk γ x hx ▸ hA γ) hσ hR hz hzσ hb hzu
-
-/-- **Every coordinate of the graph coordinates lies in a fibre chart.** If `(b, w)` lies in the
-source of `σ α`, with `b = thickened.chartBase A α c`, and `σ α (b, w)` lies over `b`, then the
-`α`-coordinate of the graph coordinates of `c` at `w` lies in the image of the target of `σ α`;
-so if every other `γ`-coordinate lies in the image of the target of `σ γ`, all of them do. -/
-theorem thickened.snd_graphCoord_mem_image_target {c : thickened Jfam g n β A} {α : A}
-    {σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
-      (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞}
-    {w : ℂ} (hw : (thickened.chartBase A α c, w) ∈ (σ α).source)
-    (hσ : α.val.chart.family.proj (α.val.chart.family.incl (σ α (thickened.chartBase A α c, w))) =
-      thickened.chartBase A α c)
-    (hγ : ∀ γ, γ ≠ α → (thickened.graphCoord A α (σ α) c w).2 γ ∈
-      γ.val.chart.family.incl '' (σ γ).target) (γ : A) :
-    (thickened.graphCoord A α (σ α) c w).2 γ ∈ γ.val.chart.family.incl '' (σ γ).target := by
-  rcases eq_or_ne γ α with rfl | h
-  · exact ⟨_, (σ γ).map_source hw, (thickened.snd_graphCoord_self γ hσ).symm⟩
-  · exact hγ γ h
 
 /-- **The graph coordinates in charts lie where the skew structure is read in charts.** With `c`,
 `α`, `σ`, `R`, `b₀`, `y₀` and `w` as in
