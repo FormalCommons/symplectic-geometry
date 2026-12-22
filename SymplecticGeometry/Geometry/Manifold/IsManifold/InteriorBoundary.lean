@@ -153,6 +153,11 @@ type, it is `I.interior M`. -/
 @[expose] def interiorOpens : Opens M :=
   ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩
 
+variable (I M) in
+theorem interiorOpens_def :
+    I.interiorOpens M = ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩ :=
+  (rfl)
+
 @[simp]
 theorem coe_interiorOpens : (I.interiorOpens M : Set M) = I.interior M :=
   (rfl)
