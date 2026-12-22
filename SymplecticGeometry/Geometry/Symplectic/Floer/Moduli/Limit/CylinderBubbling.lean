@@ -202,7 +202,7 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMa
   open JHSimplex in
   obtain ⟨δ, hδ, h⟩ :=
     exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinder_subseq_off_finset
-      σ.isNondegenerate σ he he_inj hU hCU hC hφ hφC
+      σ he he_inj hU hCU hC hφ hφC
   refine ⟨δ, hδ, fun q x i c E₀ hE ↦ ?_⟩
   -- The parameters of the shifted cylinders.
   choose r hrC hr' hKt using fun k ↦ (x k).exists_mem_cylinderKt_eq hφC (i k) (c k)

@@ -98,17 +98,10 @@ theorem pullback_segmentMap_eq
   -- The point `z` is a node or a mark of the segment, so `φ z` is a node or a mark of the fibre.
   have h0 : ∀ u', α.chart.pullback (α.perturbation e).val φ u' z = 0 := by
     refine α.chart.pullback_eq_zero_of_mem_relativeFormsVanishingNear
-      (α.chart.perturbationForms_le_relativeFormsVanishingNear (α.perturbation e).property) φ ?_
-    obtain hn | ⟨l, hl⟩ :=
-      (D.segment a b h).mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured hz'
-    · refine Or.inl ((α.chart.fibreHomeomorph_mem_nodes_iff b₀ _).2 ?_)
-      rw [← AuxiliaryIso.coe_toIso, ← Iso.gluedCurveHomeomorph_mk,
-        Iso.gluedCurveHomeomorph_mem_nodeSet_iff]
-      exact hn
-    · refine Or.inr ?_
-      rw [(Marking.mk_eq_mk_point_iff _ _ _).1 hl, ← hm, AuxiliaryIso.apply_inl,
-        ← α.chart.incl_markSection]
-      exact α.chart.incl_markSection_mem_markSet _ _
+      (α.chart.perturbationForms_le_relativeFormsVanishingNear (α.perturbation e).property) φ
+      (α.chart.fibreHomeomorph_mk_mem_nodes_union_markSet φ ?_)
+    exact ((D.segment a b h).mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured hz').imp_right
+      fun ⟨l, hl⟩ ↦ ⟨l, by rw [hl, hm]⟩
   rw [h0, h0]
   -- The two zeros live in the tangent spaces at the two values of the maps at `z`, which are
   -- both `F`; `rfl` sees through this, the syntactic check of `rw` does not.
