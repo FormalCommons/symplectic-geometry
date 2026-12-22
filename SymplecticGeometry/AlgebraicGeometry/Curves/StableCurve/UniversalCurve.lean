@@ -388,12 +388,8 @@ theorem crossRatios_addMark_snoc (x : GluedCurve C.data) {v : C.V} {t : Fin 3 �
         (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some) =
       OnePoint.crossRatio (C.pointToward v (t 0)) (C.pointToward v (t 1)) (C.pointToward v (t 2))
         (C.pointTowardPoint v x) := by
-  have hq : ⇑(Fin.Embedding.snoc (t.trans Function.Embedding.some)
-      t.none_notMem_range_trans_some) = ![some (t 0), some (t 1), some (t 2), none] := by
-    ext m : 1
-    fin_cases m
-    exacts [Fin.Embedding.snoc_castSucc (i := 0), Fin.Embedding.snoc_castSucc (i := 1),
-      Fin.Embedding.snoc_castSucc (i := 2), Fin.Embedding.snoc_last]
+  have hq := Fin.Embedding.coe_snoc_three (t.trans Function.Embedding.some)
+    t.none_notMem_range_trans_some
   have ht' := Fin.injective_three_iff.1 ht
   have hinj : InjOn (fun m ↦ (Fin.Embedding.snoc (t.trans Function.Embedding.some)
       t.none_notMem_range_trans_some m).elim (C.pointTowardPoint v x) (C.pointToward v))
@@ -1231,7 +1227,7 @@ theorem isClosed_nodeLocus : IsClosed (nodeLocus L) := by
   simp only [ofPred_and, ofPred_forall]
   refine isClosed_const.inter (isClosed_const.inter ?_)
   repeat refine isClosed_iInter fun _ ↦ ?_
-  exact isClosed_eq ((continuous_apply _).comp continuous_subtypeVal) continuous_const
+  exact isClosed_eq (Moduli.continuous_coe_apply _) continuous_const
 
 end NodeLocus
 
