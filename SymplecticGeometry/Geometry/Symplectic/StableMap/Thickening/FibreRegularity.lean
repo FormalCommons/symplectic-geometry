@@ -183,6 +183,12 @@ when the charts of all the data have unfoldings everywhere:
   `thickened.tendstoUniformlyOn_graphCoord` for the reading in charts, which is continuous on the
   open set where the hypotheses hold
   (`SymplecticGeometry.NodalCurveFamily.continuousOn_image_target_of_forall_eq_snd_symm`).
+* `SymplecticGeometry.StableMap.thickened.exists_fibreCharts_graphCoordInCharts`: the charts
+  that this needs at `(c₀, w₀)` exist for any fibre chart `σα` of the family of `α` whose source
+  holds `(thickened.chartBase A α c₀, w₀)`: a fibre chart (`NodalCurveFamily.exists_fibreChart`)
+  around each `γ`-coordinate of `W_{c₀} w₀`, which lies in the smooth locus, with `σα` at `α`;
+  its fibre coordinate extended from the smooth locus (`Function.extend`) as `R γ`; and the
+  charts at `thickened.chartBase A γ c₀` and at the first coordinate.
 
 ## References
 
@@ -1377,6 +1383,62 @@ theorem thickened.exists_isOpen_eventually_forall_graphCoordInCharts [Topologica
       (fun w hw ↦ (hr (Metric.ball_subset_closedBall (hKU hw))).2) hO
       (fun p hp ↦ ⟨fun γ ↦ Set.mem_iInter.1 hp.1 γ, hp.2⟩)
       fun w hw ↦ (hr (Metric.ball_subset_closedBall (hKU hw))).1
+
+/-- **Charts for the graph coordinates in charts at a point.** Let `σα` be a partial
+diffeomorphism from `B × ℂ` to the smooth locus of the family of the chart of `α`, over the base,
+such as a fibre chart of `NodalCurveFamily.exists_fibreChart`, and let
+`(thickened.chartBase A α c₀, w₀)` lie in its source. Then there are partial diffeomorphisms
+`σ γ` over the base for all data `γ`, with `σ α = σα`, maps `R γ` that read the fibre coordinate
+of `σ γ` on the image of its target, points `b₀ γ` of the bases and a point `y₀` of `M` such
+that, at `(c₀, w₀)`, the `γ`-coordinate of the graph coordinates lies in the image of the target
+of `σ γ` for `γ ≠ α`, each `thickened.chartBase A γ c₀` lies in the chart at `b₀ γ`, and the
+first coordinate lies in the chart at `y₀`: the hypotheses of
+`thickened.exists_isOpen_eventually_forall_graphCoordInCharts` at `(c₀, w₀)`. -/
+theorem thickened.exists_fibreCharts_graphCoordInCharts (α : A) (c₀ : thickened Jfam g n β A)
+    (σα : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ)) (α.val.chart.B × ℂ) α.val.chart.Y ∞)
+    (hσα : ∀ q ∈ σα.source, α.val.chart.family.proj (α.val.chart.family.incl (σα q)) = q.1)
+    {w₀ : ℂ} (hw : (thickened.chartBase A α c₀, w₀) ∈ σα.source) :
+    ∃ (σ : (γ : A) → PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
+        (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞)
+      (R : (γ : A) → γ.val.chart.X → ℂ) (b₀ : (γ : A) → γ.val.chart.B) (y₀ : M),
+      σ α = σα ∧
+      (∀ γ : A, ∀ q ∈ (σ γ).source,
+        γ.val.chart.family.proj (γ.val.chart.family.incl (σ γ q)) = q.1) ∧
+      (∀ γ : A, ∀ y ∈ (σ γ).target, R γ (γ.val.chart.family.incl y) = ((σ γ).symm y).2) ∧
+      (∀ γ, γ ≠ α → (thickened.graphCoord A α σα c₀ w₀).2 γ ∈
+        γ.val.chart.family.incl '' (σ γ).target) ∧
+      (∀ γ, thickened.chartBase A γ c₀ ∈
+        (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).source) ∧
+      (thickened.graphCoord A α σα c₀ w₀).1 ∈ (extChartAt I y₀).source := by
+  classical
+  -- Every coordinate of the graph coordinates at `(c₀, w₀)` has a fibre chart around it.
+  have hτ : ∀ γ : A, ∃ τ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n γ.val.r).prod 𝓘(ℝ, ℂ)) (γ.val.chart.B × ℂ) γ.val.chart.Y ∞,
+      (∀ q ∈ τ.source, γ.val.chart.family.proj (γ.val.chart.family.incl (τ q)) = q.1) ∧
+      (thickened.graphCoord A α σα c₀ w₀).2 γ ∈ γ.val.chart.family.incl '' τ.target := by
+    intro γ
+    obtain ⟨y, hy⟩ := γ.val.chart.family.mem_smoothLocus_iff.mp
+      (thickened.snd_graphCoord_mem_smoothLocus α (hσα _ hw) γ)
+    obtain ⟨-, -, τ, -, -, -, -, hyτ, hτ⟩ := γ.val.chart.family.exists_fibreChart y
+    exact ⟨τ, hτ, y, hyτ, hy⟩
+  choose τ hτσ hτγ using hτ
+  -- Put `σα` in at `α`.
+  have hσ_ne : ∀ γ, γ ≠ α → Function.update τ α σα γ = τ γ :=
+    fun γ h ↦ Function.update_of_ne h σα τ
+  refine ⟨Function.update τ α σα,
+    fun γ ↦ Function.extend γ.val.chart.family.incl
+      (fun y ↦ ((Function.update τ α σα γ).symm y).2) 0,
+    fun γ ↦ thickened.chartBase A γ c₀, (thickened.graphCoord A α σα c₀ w₀).1,
+    Function.update_self α σα τ, fun γ ↦ ?_, fun γ y _ ↦
+      γ.val.chart.family.isOpenEmbedding_incl.injective.extend_apply _ _ y,
+    fun γ h ↦ hσ_ne γ h ▸ hτγ γ, fun γ ↦ mem_extChartAt_source _, mem_extChartAt_source _⟩
+  by_cases h : γ = α
+  · subst h
+    rw [Function.update_self]
+    exact hσα
+  · rw [hσ_ne γ h]
+    exact hτσ γ
 
 end GraphCoordInCharts
 
