@@ -106,6 +106,14 @@ theorem eqToHom_pushforward_obj_obj_obj_comp (f : X ⟶ Y) (F : X.Sheaf C) (U : 
     eqToHom (pushforward_obj_obj_obj f F U) ≫ g = g :=
   (eq_whisker (eqToHom_refl _ _) g).trans (Category.id_comp g)
 
+/-- The `eqToHom` of `pushforward_obj_obj_obj`, read from the sections of `F` over `f⁻¹ U` to those
+of `f_* F` over `U`, is an identity: after a morphism `g` into the sections of `F` over `f⁻¹ U`, it
+gives `g`, now read as a morphism into the sections of `f_* F` over `U`. -/
+theorem comp_eqToHom_pushforward_obj_obj_obj_symm (f : X ⟶ Y) (F : X.Sheaf C) (U : Opens Y)
+    {Z : C} (g : Z ⟶ F.obj.obj (op ((Opens.map f).obj U))) :
+    g ≫ eqToHom (pushforward_obj_obj_obj f F U).symm = g :=
+  (whisker_eq g (eqToHom_refl _ _)).trans (Category.comp_id g)
+
 /-- The underlying presheaf of the pushforward `f_* F` of a sheaf is the pushforward of the
 underlying presheaf of `F`. The two are equal by definition; the isomorphism names the
 identification, so that a morphism into the sheaf `f_* F` can be composed into a morphism of
