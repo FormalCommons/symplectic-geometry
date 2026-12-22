@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
@@ -235,12 +236,13 @@ theorem contMDiffAt_verticalStructureInChart [IsManifold I ∞ B]
     with ⟨b, w⟩ h1 h2
   rw [verticalStructureInChart_eq hσ h1 (J (σ (b, w))) (hJV _ h2)]
   have hy : σ (b, w) ∈ σ.target := σ.map_source h1
-  have e1 : mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) (σ ∘ fun w ↦ (b, w)) w =
+  have e1 : mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) (fun w ↦ σ (b, w)) w =
       mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ (b, w) ∘L ContinuousLinearMap.inr ℝ E ℂ := by
     have hg : ContMDiff 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) ∞ fun w : ℂ ↦ (b, w) :=
       contMDiff_const.prodMk contMDiff_id
-    rw [mfderiv_comp w (σ.mdifferentiableAt (by simp) h1) (hg.mdifferentiableAt (by simp)),
-      mfderiv_prod_right]
+    refine (mfderiv_comp w (σ.mdifferentiableAt (by simp) h1)
+      (hg.mdifferentiableAt (by simp))).trans ?_
+    rw [mfderiv_prod_right]
     -- The tangent spaces of `B` and `ℂ` are `E` and `ℂ` by definition.
     rfl
   have e2 : mvfderiv (I.prod 𝓘(ℝ, ℂ)) (Prod.snd ∘ σ.symm) (σ (b, w)) =
@@ -254,9 +256,7 @@ theorem contMDiffAt_verticalStructureInChart [IsManifold I ∞ B]
     -- tangent space of `B × ℂ` only by definition, so `ContinuousLinearMap.comp_apply` does not
     -- rewrite it.
     rfl
-  -- `fun w ↦ σ (b, w)` is `σ ∘ fun w ↦ (b, w)` by definition of composition.
-  change _ = (mvfderiv (I.prod 𝓘(ℝ, ℂ)) (Prod.snd ∘ σ.symm) (σ (b, w))).comp
-    ((J (σ (b, w))).comp (mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) (σ ∘ fun w ↦ (b, w)) w))
+  dsimp only
   rw [e1, e2]
   exact (ContinuousLinearMap.comp_assoc _ _ _).symm
 
@@ -290,16 +290,8 @@ theorem contDiffOn_verticalStructureInChart_extChartAt_symm [IsManifold I ∞ B]
     (hσ : ∀ q ∈ σ.source, F.proj (F.incl (σ q)) = q.1) (b₀ : B) :
     ContDiffOn ℝ ∞
       (fun p : E × ℂ ↦ F.verticalStructureInChart σ ((extChartAt I b₀).symm p.1) p.2)
-      {p | p.1 ∈ (extChartAt I b₀).target ∧ ((extChartAt I b₀).symm p.1, p.2) ∈ σ.source} := by
-  set s := {p : E × ℂ | p.1 ∈ (extChartAt I b₀).target ∧
-    ((extChartAt I b₀).symm p.1, p.2) ∈ σ.source}
-  have h1 : ContMDiffOn 𝓘(ℝ, E × ℂ) I ∞ (fun p : E × ℂ ↦ (extChartAt I b₀).symm p.1) s :=
-    (contMDiffOn_extChartAt_symm b₀).comp contDiff_fst.contMDiff.contMDiffOn fun _ h ↦ h.1
-  have h2 : ContMDiffOn 𝓘(ℝ, E × ℂ) 𝓘(ℝ, ℂ) ∞ (fun p : E × ℂ ↦ p.2) s :=
-    contDiff_snd.contMDiff.contMDiffOn
-  have h := (contMDiffOn_verticalStructureInChart hσ).comp (h1.prodMk h2) fun _ h ↦ h.2
-  simp only [Function.comp_def] at h
-  exact contMDiffOn_iff_contDiffOn.1 h
+      {p | p.1 ∈ (extChartAt I b₀).target ∧ ((extChartAt I b₀).symm p.1, p.2) ∈ σ.source} :=
+  (contMDiffOn_verticalStructureInChart hσ).contDiffOn_comp_extChartAt_symm_prodMap b₀
 
 end InChart
 
