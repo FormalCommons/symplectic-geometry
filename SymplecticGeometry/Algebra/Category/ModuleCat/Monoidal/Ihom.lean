@@ -14,7 +14,11 @@ For a commutative ring `R` and `R`-modules `M`, `N`, `P`, the internal hom funct
 `ModuleCat R` sends `f : N ⟶ P` to postcomposition with `f`. Mathlib states this as
 `ModuleCat.ihom_map_apply`, with the element typed as a term of `ModuleCat.of R (M ⟶ N)`, so that
 `rw` finds it only where that element is given. This file states it for a term of
-`(ihom M).obj N`, applied to an element of `M`, in the form that `rw` matches.
+`(ihom M).obj N`, applied to an element of `M`, as a `@[simp]` lemma.
+
+The statement fixes the domain of both linear maps to `M`. Elaborated without it, that domain is
+`Opposite.unop (Opposite.op M)`, which `simp` reduces to `M` in the goal before it looks up its
+lemmas, so a lemma stated that way never matches the terms that `simp` sees.
 
 It needs only Mathlib's closed monoidal structure on `ModuleCat R`, and not the filtered colimits
 of `SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed`.
@@ -37,8 +41,9 @@ variable {R : Type u} [CommRing R]
 /-- The internal hom functor `ihom M` maps `f : N ⟶ P` to postcomposition with `f`: the image of
 `g : M ⟶ N` sends `x` to `f (g x)`. This is `ModuleCat.ihom_map_apply` applied to `x`, with `g`
 an element of `(ihom M).obj N`. -/
+@[simp]
 theorem ihom_map_hom_apply {M N P : ModuleCat.{u} R} (f : N ⟶ P) (g : (ihom M).obj N) (x : M) :
-    ((ihom M).map f g).hom x = f (g.hom x) :=
+    Hom.hom (A := M) ((ihom M).map f g) x = f (Hom.hom (A := M) g x) :=
   (rfl)
 
 end ModuleCat

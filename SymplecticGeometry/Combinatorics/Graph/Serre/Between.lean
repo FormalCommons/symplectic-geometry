@@ -55,6 +55,8 @@ dart `e` is.
 * `TauCeti.SerreGraph.IsAcyclic.exists_crosses_of_dist_eq_succ`: in an acyclic graph, vertices
   between `a` and `b` at consecutive distances from `a` are joined by a dart crossed from `a` to
   `b`.
+* `TauCeti.SerreGraph.IsAcyclic.isConvex_setOf_isBetween_left`: in an acyclic graph, the vertices
+  `x` such that `b` lies between `a` and `x` form a convex set.
 * `TauCeti.SerreGraph.IsConvex.isBetween_induce_iff`,
   `TauCeti.SerreGraph.IsConvex.crosses_induce_iff`: the subgraph induced on a convex set has the
   betweenness and the crossings of the ambient graph.
@@ -174,6 +176,32 @@ theorem IsAcyclic.crosses_iff_forall_mem_darts (h : Γ.IsAcyclic) (hab : Nonempt
     exact (h.darts_sublist (Path.isReduced_reduce Γ p) p).subset
       ((h.crosses_iff_mem_darts (Path.isReduced_reduce Γ p)).1 he)
   · exact (h.crosses_iff_mem_darts (Path.isReduced_reduce Γ hab.some)).2 (he _)
+
+/-- **The vertices beyond a vertex form a convex set.** In an acyclic graph, the vertices `x` such
+that `b` lies between `a` and `x` form a convex set: for `b ≠ a`, they are the vertices whose path
+from `b` does not start along the dart out of `b` toward `a`. -/
+theorem IsAcyclic.isConvex_setOf_isBetween_left (h : Γ.IsAcyclic) (a b : Γ.V) :
+    Γ.IsConvex {x | Γ.IsBetween a b x} := by
+  refine h.isConvex_iff_forall_isBetween.2 fun u (hu : Γ.IsBetween a b u) w
+    (hw : Γ.IsBetween a b w) x hx ↦ ?_
+  have hbu := hu.nonempty_path_right
+  have hbx : Nonempty (Γ.Path b x) := ⟨hbu.some.comp hx.nonempty_path_left.some⟩
+  rcases eq_or_ne b a with rfl | hba
+  · exact isBetween_left hbx
+  obtain ⟨e, he, hs⟩ :=
+    exists_crosses_of_isBetween (isBetween_left ⟨hu.nonempty_path_left.some.reverse⟩) hba
+  have hu' := (h.isBetween_iff_not_crosses hs he hbu).1 hu
+  have hw' := (h.isBetween_iff_not_crosses hs he hw.nonempty_path_right).1 hw
+  refine (h.isBetween_iff_not_crosses hs he hbx).2 fun hex ↦ ?_
+  -- Otherwise the path from `u` to `w` crosses `e`, which leaves `b`, so the path from `b` to `u`
+  -- or to `w` crosses it too.
+  rcases h.crosses_or_crosses hex hbu with h₁ | h₁
+  · exact hu' h₁
+  rcases h.crosses_or_crosses (hx.crosses_of_crosses_left h₁) ⟨hbu.some.reverse⟩ with h₂ | h₂
+  · have h₃ := h₂.crosses_src
+    rw [hs] at h₃
+    exact not_crosses_self _ e h₃
+  · exact hw' h₂
 
 /-- In an acyclic graph, the only dart crossed from the source of a dart `d` to its target is
 `d`. -/

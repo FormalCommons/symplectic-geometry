@@ -6,24 +6,23 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Function
-public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalNormalForm
 import Mathlib.Geometry.Manifold.Metrizable
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
-import SymplecticGeometry.Analysis.Calculus.Lojasiewicz.Polynomial
 import SymplecticGeometry.Geometry.Lie.Adjoint.Differential
+import SymplecticGeometry.Geometry.Lie.Adjoint.InvariantForm
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Geometry.Lie.LeftTrivializedCurve.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Lojasiewicz
-import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.PartialDiffeomorph
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ContMDiff
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nonneg
 import SymplecticGeometry.MeasureTheory.Integral.IntegralEqImproper
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
-import TauCeti.Analysis.Calculus.Gradient
+import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.NormSq.Lojasiewicz
 import TauCeti.Geometry.Manifold.Flow.TimeDependent
 import TauCeti.Geometry.Manifold.Morse.ExponentialConvergence
 import TauCeti.Geometry.Manifold.IntegralCurve.Regularity
 import TauCeti.Geometry.Manifold.Riemannian.Basic
+import TauCeti.LinearAlgebra.Dual.PosDef
 import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
@@ -48,41 +47,30 @@ the endomorphism `J x`, which represents `σ` through the metric
 and no nondegeneracy of `σ` are used. With the norm square normalized as `½ ‖μ‖²` instead, the
 gradient is `-J X_{μ♯ x}(x)`.
 
-## The Łojasiewicz inequality
-
-Then let a compact Hausdorff Lie group `G` act smoothly on a manifold `M` without boundary, with
-a closed nondegenerate `G`-invariant two-form `σ` and a coadjoint-equivariant moment map `μ`, and
-let `B` be `Ad`-invariant. For any continuous Riemannian metric on `M`, `f` satisfies
-Łojasiewicz's gradient inequality near every point `p`
-(`SymplecticGeometry.exists_lojasiewicz_momentNormSq`): there are `θ ∈ [1/2, 1)` and `c > 0` with
-`c * |f y - f p| ^ θ ≤ ‖grad f y‖` for `y` near `p`. This is the hypothesis of the convergence
-theorem `TauCeti.tendsto_maximalIntegralCurve_neg_mgradient_of_mapClusterPt` for the
-negative gradient flow of `f`. No complex structure is involved.
-
-The proof is Lerman's. By the local normal form
-(`SymplecticGeometry.exists_partialDiffeomorph_momentNormSq_eq_eval`), `f` is a real polynomial
-`P` in the coordinates of a smooth partial diffeomorphism `e` from `M` to a Euclidean space, with
-`p` in its source. The polynomial satisfies the inequality near `e p`
-(`MvPolynomial.exists_lojasiewicz_gradient`), and it passes to `f` through `e`
-(`PartialDiffeomorph.exists_mul_abs_sub_rpow_le_norm_mgradient`).
-
-Since `momentNormSq` does not change when `μ` is replaced by `-μ`
-(`SymplecticGeometry.momentNormSq_neg`), the inequality holds for either sign convention of the
-moment map.
-
 ## Convergence of the gradient flow
 
-On a compact `M`, with a `C¹` Riemannian metric, the negative gradient flow of `f` from any point
-exists for all positive time and converges to a critical point of `f`, with a bound on the
-distance to the limit (`SymplecticGeometry.tendsto_maximalIntegralCurve_momentNormSq`). The
-forward trajectory stays in the compact space `M`, where the inequality above holds near every
-point, so Tau Ceti's convergence theorem for trapped trajectories
-(`TauCeti.exists_tendsto_maximalIntegralCurve_neg_mgradient_of_lojasiewicz`) applies with
-`K = M`, and Tau Ceti's
-`TauCeti.eventually_riemannianEDist_maximalIntegralCurve_neg_mgradient_le_rpow` gives the bound,
-with the exponent `θ ∈ [1/2, 1)` of the inequality at the limit. This is
-Lerman's argument; no particular metric is needed, so it applies to the metric `σ(·, J ·)` of a
+Then let a compact Lie group `G` act smoothly on a compact boundaryless manifold `M` that
+carries a closed nondegenerate `G`-invariant two-form `σ` and a coadjoint-equivariant moment map
+`μ`, let `B` be symmetric and `Ad`-invariant with `x ↦ B x x` positive definite, and
+give `M` a `C¹` Riemannian metric. Then the negative gradient flow of `f` from any point exists
+for all positive time and converges to a critical point of `f`, with a bound on the distance to
+the limit (`SymplecticGeometry.tendsto_maximalIntegralCurve_momentNormSq`). No complex structure
+is involved, and no particular metric is needed, so this applies to the metric `σ(·, J ·)` of a
 compatible almost complex structure.
+
+Everything here is Tau Ceti's, for `K = (B.toDual hB).symm`, which is symmetric and positive
+definite (`LinearMap.BilinForm.leftInverse_and_symm_and_posDef_of_rightInverse`) and
+`Ad`-equivariant (`Representation.IsInvariantForm.toDual_symm_coadjointRepresentation_apply`):
+Łojasiewicz's inequality for `f` with
+exponent `3 / 4`
+(`TauCeti.SmoothTwoForm.IsEquivariantMomentMap.exists_mul_abs_sub_rpow_le_norm_mgradient`), the
+convergence of the flow
+(`TauCeti.SmoothTwoForm.IsEquivariantMomentMap.exists_tendsto_maximalIntegralCurve_neg_mgradient`),
+and the bound on the distance,
+`TauCeti.eventually_riemannianEDist_maximalIntegralCurve_neg_mgradient_le_rpow` with `θ = 3 / 4`.
+This is Lerman's argument, with Kirwan's reduction to a maximal torus for the inequality.
+Since `momentNormSq` does not change when `μ` is replaced by `-μ`
+(`SymplecticGeometry.momentNormSq_neg`), this holds for either sign convention of the moment map.
 
 ## The flow stays in the complex orbit
 
@@ -168,10 +156,10 @@ distance in `Gc ⧸ G`.
 
 If the flow from `p` converges to a point `x` with `μ x = 0`, then `‖μ‖²` is integrable along it
 on `(0, ∞)` (`SymplecticGeometry.integrableOn_Ioi_momentNormSq_maximalIntegralCurve`). This is
-`SymplecticGeometry.integrableOn_Ioi_sub_comp_maximalIntegralCurve_of_lojasiewicz`, with the
-Łojasiewicz inequality at `x` and `‖μ x‖² = 0`: for `θ > 1 / 2` it uses the finite length of the
-trajectory, not only its finite energy. Since `Φ_p` has derivative `-2 ‖μ‖²` along a flow curve
-`g`, the fundamental theorem of calculus bounds `Φ_p (g t)` below by
+`SymplecticGeometry.integrableOn_Ioi_sub_comp_maximalIntegralCurve_of_lojasiewicz`, with Tau
+Ceti's inequality at `x` and `‖μ x‖² = 0`: as its exponent `3 / 4` exceeds `1 / 2`, this uses
+the finite length of the trajectory, not only its finite energy. Since `Φ_p` has derivative
+`-2 ‖μ‖²` along a flow curve `g`, the fundamental theorem of calculus bounds `Φ_p (g t)` below by
 `Φ_p (g 0) - ∫₀^∞ 2 ‖μ‖²` for all `t ≥ 0`
 (`SymplecticGeometry.bddBelow_kempfNessFunction_image_Ici`, by
 `MeasureTheory.bddBelow_image_Ici_of_hasDerivAt_of_integrableOn_Ioi`).
@@ -183,8 +171,6 @@ trajectory, not only its finite energy. Since `Φ_p` has derivative `-2 ‖μ‖
   to `μ x` under `B`.
 * `SymplecticGeometry.mgradient_momentNormSq_eq_fundamentalVectorField`: for a complexified
   action, that gradient is the fundamental vector field of `-2 i μ♯ x` for the action of `Gc`.
-* `SymplecticGeometry.exists_lojasiewicz_momentNormSq`: the Łojasiewicz gradient inequality for
-  the norm square of a moment map.
 * `SymplecticGeometry.tendsto_maximalIntegralCurve_momentNormSq`: on a compact manifold, the
   negative gradient flow of the norm square of a moment map converges to a critical point.
 * `SymplecticGeometry.exists_mem_orbit_maximalIntegralCurve`: for a complexified action, that
@@ -217,6 +203,8 @@ trajectory, not only its finite energy. Since `Φ_p` has derivative `-2 ‖μ‖
   1281–1329.
 * E. Lerman, *Gradient flow of the norm squared of a moment map*, Enseign. Math. 51 (2005),
   117–127, proof of Theorem 1.1.
+* F. C. Kirwan, *Cohomology of Quotients in Symplectic and Algebraic Geometry*, Mathematical
+  Notes 31, Princeton University Press, 1984, Sections 3 and 4.
 -/
 
 public section
@@ -305,49 +293,22 @@ section Lojasiewicz
 open Filter Set Topology TauCeti.Lie TauCeti.Manifold
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
-  {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
-  [CompactSpace G] [T2Space G]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G] [CompactSpace G]
   {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
   [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'} [I'.Boundaryless]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H' M] [IsManifold I' ∞ M] [T2Space M]
   [MulAction G M] [ContMDiffSMul I I' ∞ G M]
   {σ : SmoothTwoForm I' M} {μ : M → Module.Dual ℝ (GroupLieAlgebra I G)}
 
-open scoped GroupLieAlgebra in
-/-- **The Łojasiewicz gradient inequality for the norm square of a moment map.** Let a compact
-Hausdorff Lie group `G` act smoothly on a manifold `M` without boundary, let `σ` be a closed
-nondegenerate `G`-invariant two-form on `M` with coadjoint-equivariant moment map `μ`, let `B` be
-a nondegenerate `Ad`-invariant bilinear form on `𝔤`, and give `M` a continuous Riemannian metric.
-Then near every point `p : M` the norm square `f = momentNormSq μ (B.toDual hB).symm` satisfies
-`c * |f y - f p| ^ θ ≤ ‖grad f y‖` for some `θ ∈ [1/2, 1)` and `c > 0`. -/
-theorem exists_lojasiewicz_momentNormSq [RiemannianBundle (fun x : M ↦ TangentSpace I' x)]
-    [IsContinuousRiemannianBundle E' (fun x : M ↦ TangentSpace I' x)] (hσc : σ.IsClosed)
-    (hσ : σ.IsNondegenerate)
-    (hσG : ∀ g : G, SmoothForm.mpullback (fun y : M ↦ g • y)
-      (ContMDiffSMul.contMDiff_const_smul (I := I) (I' := I') g) σ = σ)
-    (hμ : σ.IsEquivariantMomentMap μ) {B : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)}
-    (hB : B.Nondegenerate)
-    (hBG : Representation.IsInvariantForm (adjointRepresentation ℝ I G) B) (p : M) :
-    ∃ θ ∈ Ico (1 / 2 : ℝ) 1, ∃ c > 0, ∀ᶠ y in 𝓝 p,
-      c * |momentNormSq μ (B.toDual hB).symm y - momentNormSq μ (B.toDual hB).symm p| ^ θ ≤
-        ‖mgradient I' (momentNormSq μ (B.toDual hB).symm) y‖ := by
-  obtain ⟨d, e, P, hp, hP⟩ :=
-    exists_partialDiffeomorph_momentNormSq_eq_eval hσc hσ hσG hμ hB hBG p
-  obtain ⟨θ, hθ, c, hc, hL⟩ := P.exists_lojasiewicz_gradient (e p)
-  refine ⟨θ, hθ, e.exists_mul_abs_sub_rpow_le_norm_mgradient (by simp) hp
-    (g := fun z ↦ MvPolynomial.eval z P) hP hc ?_⟩
-  simpa only [TauCeti.norm_gradient_eq_norm_fderiv] using hL
-
 /-- **Convergence of the negative gradient flow of the norm square of a moment map.** Let a
-compact Hausdorff Lie group `G` act smoothly on a compact manifold `M` without boundary, let `σ`
+compact Lie group `G` act smoothly on a compact manifold `M` without boundary, let `σ`
 be a closed nondegenerate `G`-invariant two-form on `M` with coadjoint-equivariant moment map `μ`,
-let `B` be a nondegenerate `Ad`-invariant bilinear form on `𝔤`, and give `M` a `C¹` Riemannian
-metric. Then the maximal integral curve `γ` of `-grad f` through any `x`, for
-`f = momentNormSq μ (B.toDual hB).symm`, is defined for all `t ≥ 0` and converges as `t → ∞` to a
-point `p` at which `grad f` vanishes. Moreover, for some `θ ∈ [1/2, 1)` and `c > 0` and all large
-`t`, the Riemannian distance from `γ t` to `p` is at most
-`(f (γ t) - f p) ^ (1 - θ) / (c * (1 - θ))`. -/
+let `B` be a symmetric `Ad`-invariant bilinear form on `𝔤` with `x ↦ B x x` positive definite,
+and give `M` a `C¹` Riemannian metric. Then the maximal integral curve `γ` of `-grad f` through
+any `x`, for `f = momentNormSq μ (B.toDual hB).symm`, is defined for all `t ≥ 0` and converges as
+`t → ∞` to a point `p` at which `grad f` vanishes. Moreover, for some `c > 0` and all large `t`,
+the Riemannian distance from `γ t` to `p` is at most `(f (γ t) - f p) ^ (1 / 4) / (c / 4)`. -/
 theorem tendsto_maximalIntegralCurve_momentNormSq [CompactSpace M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I' x)]
     [IsContMDiffRiemannianBundle I' 1 E' (fun x : M ↦ TangentSpace I' x)] (hσc : σ.IsClosed)
@@ -355,34 +316,36 @@ theorem tendsto_maximalIntegralCurve_momentNormSq [CompactSpace M]
     (hσG : ∀ g : G, SmoothForm.mpullback (fun y : M ↦ g • y)
       (ContMDiffSMul.contMDiff_const_smul (I := I) (I' := I') g) σ = σ)
     (hμ : σ.IsEquivariantMomentMap μ) {B : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)}
-    (hB : B.Nondegenerate)
+    (hB : B.Nondegenerate) (hBs : B.IsSymm) (hBp : B.toQuadraticMap.PosDef)
     (hBG : Representation.IsInvariantForm (adjointRepresentation ℝ I G) B) (x : M) :
     Ici 0 ⊆ maximalIntegralCurveInterval (-mgradient I' (momentNormSq μ (B.toDual hB).symm)) x ∧
       ∃ p, mgradient I' (momentNormSq μ (B.toDual hB).symm) p = 0 ∧
         Tendsto (maximalIntegralCurve (-mgradient I' (momentNormSq μ (B.toDual hB).symm)) x) atTop
             (𝓝 p) ∧
-        ∃ θ ∈ Ico (1 / 2 : ℝ) 1, ∃ c > 0, ∀ᶠ t in atTop,
+        ∃ c > 0, ∀ᶠ t in atTop,
           riemannianEDist I'
               (maximalIntegralCurve (-mgradient I' (momentNormSq μ (B.toDual hB).symm)) x t) p ≤
             ENNReal.ofReal ((momentNormSq μ (B.toDual hB).symm
               (maximalIntegralCurve (-mgradient I' (momentNormSq μ (B.toDual hB).symm)) x t) -
-                momentNormSq μ (B.toDual hB).symm p) ^ (1 - θ) / (c * (1 - θ))) := by
+                momentNormSq μ (B.toDual hB).symm p) ^ (1 / 4 : ℝ) / (c / 4)) := by
   have : IsContinuousRiemannianBundle E' (fun x : M ↦ TangentSpace I' x) :=
     IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   have hf : ContMDiff I' 𝓘(ℝ) 2 (momentNormSq μ (B.toDual hB).symm) :=
     hμ.toIsMomentMap.contMDiff_momentNormSq.of_le (by norm_cast)
-  have hL (q : M) := exists_lojasiewicz_momentNormSq hσc hσ hσG hμ hB hBG q
-  -- The forward trajectory stays in the compact space `M`.
+  -- `K = B⁻¹` is symmetric, positive definite and `Ad`-equivariant.
+  obtain ⟨-, hKs, hKpos⟩ := B.leftInverse_and_symm_and_posDef_of_rightInverse hBs hBp
+    fun ν ↦ LinearMap.ext (B.apply_toDual_symm_apply (hB := hB) ν)
+  have hKG := hBG.toDual_symm_coadjointRepresentation_apply hB
   obtain ⟨p, hpc, hconv⟩ :=
-    exists_tendsto_maximalIntegralCurve_neg_mgradient_of_lojasiewicz hf isCompact_univ
-      (mapsTo_univ _ _) fun q _ ↦ by
-        obtain ⟨θ, hθ, c, hc, h⟩ := hL q
-        exact ⟨θ, hθ.2, c, hc, h⟩
-  obtain ⟨θ, hθ, c, hc, hLp⟩ := hL p
-  exact ⟨Ici_subset_maximalIntegralCurveInterval_neg_mgradient isCompact_univ (mapsTo_univ _ _)
-      hf, p, mgradient_eq_zero_iff.mpr (mem_criticalPoints.mp hpc.1), hconv, θ, hθ, c, hc,
-    eventually_riemannianEDist_maximalIntegralCurve_neg_mgradient_le_rpow hf hpc.1 hθ.2 hc hLp
-      hconv⟩
+    hμ.exists_tendsto_maximalIntegralCurve_neg_mgradient ⟨hσc, hσ⟩ hσG hKs hKpos hKG x
+  obtain ⟨c, hc, hLp⟩ :=
+    hμ.exists_mul_abs_sub_rpow_le_norm_mgradient ⟨hσc, hσ⟩ hσG hKs hKpos hKG p
+  refine ⟨Ici_subset_maximalIntegralCurveInterval_neg_mgradient isCompact_univ (mapsTo_univ _ _)
+      hf, p, mgradient_eq_zero_iff.mpr (mem_criticalPoints.mp hpc), hconv, c, hc, ?_⟩
+  have h34 : (1 - 3 / 4 : ℝ) = 1 / 4 := by norm_num
+  simpa only [h34, mul_one_div] using
+    eventually_riemannianEDist_maximalIntegralCurve_neg_mgradient_le_rpow hf hpc
+      (by norm_num) hc hLp hconv
 
 /-- **The norm square of a moment map is integrable along a flow converging to a zero of `μ`.**
 In the setting of `tendsto_maximalIntegralCurve_momentNormSq`, if the negative gradient flow of
@@ -395,7 +358,7 @@ theorem integrableOn_Ioi_momentNormSq_maximalIntegralCurve [CompactSpace M]
     (hσG : ∀ g : G, SmoothForm.mpullback (fun y : M ↦ g • y)
       (ContMDiffSMul.contMDiff_const_smul (I := I) (I' := I') g) σ = σ)
     (hμ : σ.IsEquivariantMomentMap μ) {B : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)}
-    (hB : B.Nondegenerate)
+    (hB : B.Nondegenerate) (hBs : B.IsSymm) (hBp : B.toQuadraticMap.PosDef)
     (hBG : Representation.IsInvariantForm (adjointRepresentation ℝ I G) B) {p x : M}
     (hx : Tendsto (maximalIntegralCurve (-mgradient I' (momentNormSq μ (B.toDual hB).symm)) p)
         atTop (𝓝 x))
@@ -406,11 +369,15 @@ theorem integrableOn_Ioi_momentNormSq_maximalIntegralCurve [CompactSpace M]
     IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   have hf : ContMDiff I' 𝓘(ℝ) 2 (momentNormSq μ (B.toDual hB).symm) :=
     hμ.toIsMomentMap.contMDiff_momentNormSq.of_le (by norm_cast)
-  obtain ⟨hI, -⟩ := tendsto_maximalIntegralCurve_momentNormSq hσc hσ hσG hμ hB hBG p
-  obtain ⟨θ, hθ, c, hc, hL⟩ := exists_lojasiewicz_momentNormSq hσc hσ hσG hμ hB hBG x
+  obtain ⟨hI, -⟩ := tendsto_maximalIntegralCurve_momentNormSq hσc hσ hσG hμ hB hBs hBp hBG p
+  obtain ⟨-, hKs, hKpos⟩ := B.leftInverse_and_symm_and_posDef_of_rightInverse hBs hBp
+    fun ν ↦ LinearMap.ext (B.apply_toDual_symm_apply (hB := hB) ν)
+  obtain ⟨c, hc, hL⟩ := hμ.exists_mul_abs_sub_rpow_le_norm_mgradient ⟨hσc, hσ⟩ hσG hKs hKpos
+    (hBG.toDual_symm_coadjointRepresentation_apply hB) x
   have hfx : momentNormSq μ (B.toDual hB).symm x = 0 := by simp [momentNormSq_apply, hx0]
   simpa only [hfx, sub_zero] using
-    integrableOn_Ioi_sub_comp_maximalIntegralCurve_of_lojasiewicz hf hI hx.mapClusterPt hc hθ.2 hL
+    integrableOn_Ioi_sub_comp_maximalIntegralCurve_of_lojasiewicz hf hI hx.mapClusterPt hc
+      (by norm_num) hL
 
 end Lojasiewicz
 
@@ -854,7 +821,7 @@ section MomentLimit
 open Filter Set Topology TauCeti.Manifold
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
   [CompactSpace G] [T2Space G]
   {EC : Type*} [NormedAddCommGroup EC] [NormedSpace ℝ EC] [CompleteSpace EC]
@@ -900,7 +867,7 @@ theorem exists_smul_limit_eq_of_mem_orbit (h : IsComplexifiedAction C J) (hσc :
           atTop (𝓝 z)) :
       mgradient I' (momentNormSq μ (B.toDual hB).symm) z = 0 := by
     obtain ⟨-, z', hz', hconv, -⟩ :=
-      tendsto_maximalIntegralCurve_momentNormSq hσc hσ hσG hμ hB hBG q
+      tendsto_maximalIntegralCurve_momentNormSq hσc hσ hσG hμ hB hBs hBp hBG q
     rw [momentNormSq_neg'] at hz' hconv
     rwa [tendsto_nhds_unique hz hconv]
   -- The flow curves `g` from `p` and `g'` from `g₀ • p`, and the flow curve `g₁ = g₀⁻¹ * g'`
@@ -976,7 +943,7 @@ theorem momentNormSq_limit_eq_iInf (h : IsComplexifiedAction C J) (hσc : σ.IsC
   refine le_antisymm (le_ciInf fun g₀ ↦ ?_) ?_
   · -- The flow from `g₀ • p` converges to some `y`, defined for all `t ≥ 0`.
     obtain ⟨hI, y, -, hy, -⟩ :=
-      tendsto_maximalIntegralCurve_momentNormSq hσc hσ hσG hμ hB hBG (g₀ • p)
+      tendsto_maximalIntegralCurve_momentNormSq hσc hσ hσG hμ hB hBs hBp hBG (g₀ • p)
     rw [momentNormSq_neg'] at hI hy
     obtain ⟨u, rfl⟩ :=
       exists_smul_limit_eq_of_mem_orbit h hσc hσ hσG hμ hgm hBs hBp hBG g₀ hx hy
@@ -995,18 +962,19 @@ theorem momentNormSq_limit_eq_iInf (h : IsComplexifiedAction C J) (hσc : σ.IsC
     simp only [Function.comp_apply, hgx]
     exact ciInf_le hbdd _
 
-omit [ContMDiffSMul IC I' ∞ Gc M] in
+omit [T2Space G] [ContMDiffSMul IC I' ∞ Gc M] in
 /-- **The Kempf–Ness function is bounded below along a flow converging to a zero of `μ`.** Let
 `σ` be closed, nondegenerate and `G`-invariant, `-μ` an equivariant moment map for it, and `B`
-nondegenerate and `Ad`-invariant. Let the negative gradient flow of `‖μ‖²` from `p` converge to a
-point `x` with `μ x = 0`, and let `g : ℝ → Gc` be any curve such that `(g t)⁻¹ • p` is the flow at
-time `t` and `t ↦ Φ_p (g t)` has derivative `-2 ‖μ ((g t)⁻¹ • p)‖²`; for a complexified action,
-`exists_mem_orbit_maximalIntegralCurve` gives such a curve. Then `Φ_p ∘ g` is bounded below on
-`[0, ∞)`. -/
+symmetric and `Ad`-invariant with `x ↦ B x x` positive definite. Let the negative gradient flow of
+`‖μ‖²` from `p` converge to a point `x` with `μ x = 0`, and let `g : ℝ → Gc` be any curve such
+that `(g t)⁻¹ • p` is the flow at time `t` and `t ↦ Φ_p (g t)` has derivative
+`-2 ‖μ ((g t)⁻¹ • p)‖²`; for a complexified action, `exists_mem_orbit_maximalIntegralCurve` gives
+such a curve. Then `Φ_p ∘ g` is bounded below on `[0, ∞)`. -/
 theorem bddBelow_kempfNessFunction_image_Ici (hσc : σ.IsClosed) (hσ : σ.IsNondegenerate)
     (hσG : ∀ g : G, SmoothForm.mpullback (fun y : M ↦ g • y)
       (ContMDiffSMul.contMDiff_const_smul (I := I) (I' := I') g) σ = σ)
-    (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x)
+    (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x) (hBs : B.IsSymm)
+    (hBp : B.toQuadraticMap.PosDef)
     (hBG : Representation.IsInvariantForm (Lie.adjointRepresentation ℝ I G) B)
     {p x : M}
     (hx : Tendsto (maximalIntegralCurve (-mgradient I' (momentNormSq μ (B.toDual hB).symm)) p)
@@ -1020,7 +988,7 @@ theorem bddBelow_kempfNessFunction_image_Ici (hσc : σ.IsClosed) (hσ : σ.IsNo
   -- The derivative `t ↦ -2 ‖μ ((g t)⁻¹ • p)‖²` is integrable on `(0, ∞)`.
   have hint : MeasureTheory.IntegrableOn
       (fun t ↦ -2 * momentNormSq μ (B.toDual hB).symm ((g t)⁻¹ • p)) (Ioi 0) := by
-    have := integrableOn_Ioi_momentNormSq_maximalIntegralCurve hσc hσ hσG hμ hB hBG
+    have := integrableOn_Ioi_momentNormSq_maximalIntegralCurve hσc hσ hσG hμ hB hBs hBp hBG
       (by rwa [momentNormSq_neg']) (by simp [hx0])
     simp only [momentNormSq_neg', hgx] at this
     exact this.const_mul (-2)

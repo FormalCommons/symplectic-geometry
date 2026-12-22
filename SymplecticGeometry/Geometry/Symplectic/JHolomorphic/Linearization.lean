@@ -59,6 +59,13 @@ antilinear for `j` and `J y`, then at a solution it is complex antilinear for `j
 the complex linear parts of the term from the derivative of `J(u x)` and of the derivative of
 `ν x` cancel.
 
+`ContDiffAt.contDiffAt_normalizedCauchyRiemannDeriv` and
+`ContDiffAt.contDiffAt_inhomogeneousCauchyRiemannDeriv` give their regularity, with that of the
+defect, `ContDiffAt.contDiffAt_cauchyRiemannOperator`: `Cⁿ` where the
+data are `Cⁿ⁺¹`. The first adapts Tau Ceti's
+`ContDiffAt.contDiffAt_normalizedCauchyRiemannLinearization`, which it uses, with the regularity
+of the term from the derivative of `J(u x)` added.
+
 The proof of `SymplecticGeometry.normalizedCauchyRiemannDeriv_comp_apply` is adapted from Tau
 Ceti's `TauCeti.cauchyRiemannLinearization_comp_apply`: it differentiates the intertwining
 identity of `dΦ` in the same way, here applied to the defect, and then uses that lemma itself and
@@ -488,6 +495,55 @@ theorem inhomogeneousCauchyRiemannDeriv_comp_right (j' : U' →L[ℝ] U') (j : U
     Function.comp_apply, hc, add_comp, comp_apply, flip_apply, compL_apply]
 
 end Source
+
+section Regularity
+
+/-- **Regularity of the Cauchy–Riemann defect.** If the map `u` is `Cⁿ⁺¹` at `x` and the field
+`J` is `Cⁿ` at `u x`, then Tau Ceti's `TauCeti.cauchyRiemannOperator j J u` is `Cⁿ` at `x`. -/
+theorem _root_.ContDiffAt.contDiffAt_cauchyRiemannOperator {n : WithTop ℕ∞} {j : U →L[ℝ] U}
+    {J : V → V →L[ℝ] V} {u : U → V} {x : U} (hu : ContDiffAt ℝ (n + 1) u x)
+    (hJ : ContDiffAt ℝ n J (u x)) :
+    ContDiffAt ℝ n (cauchyRiemannOperator j J u) x := by
+  have hdu := hu.fderiv_right le_rfl
+  refine ((hdu.clm_comp (contDiffAt_const (c := j))).sub
+    ((hJ.comp x (hu.of_le le_self_add)).clm_comp hdu)).congr_of_eventuallyEq
+    (Eventually.of_forall fun y ↦ ?_)
+  ext v
+  simp [cauchyRiemannOperator_apply]
+
+/-- **Regularity of `normalizedCauchyRiemannDeriv`.** If the map `u` and the direction `ξ` are
+`Cⁿ⁺¹` at `x`, and the field `J` is `Cⁿ⁺¹` at `u x`, then `normalizedCauchyRiemannDeriv j J u ξ`
+is `Cⁿ` at `x`. -/
+theorem _root_.ContDiffAt.contDiffAt_normalizedCauchyRiemannDeriv {n : WithTop ℕ∞}
+    {j : U →L[ℝ] U} {J : V → V →L[ℝ] V} {u ξ : U → V} {x : U}
+    (hu : ContDiffAt ℝ (n + 1) u x) (hξ : ContDiffAt ℝ (n + 1) ξ x)
+    (hJ : ContDiffAt ℝ (n + 1) J (u x)) :
+    ContDiffAt ℝ n (normalizedCauchyRiemannDeriv j J u ξ) x := by
+  have hn : n ≤ n + 1 := le_self_add
+  have hdJ := (hJ.fderiv_right le_rfl).comp x (hu.of_le hn)
+  have hCR : ContDiffAt ℝ n (cauchyRiemannOperator j J u) x :=
+    hu.contDiffAt_cauchyRiemannOperator (hJ.of_le hn)
+  refine ((hu.contDiffAt_normalizedCauchyRiemannLinearization (j := j) hξ hJ).add
+    (((hdJ.clm_apply (hξ.of_le hn)).clm_comp hCR).const_smul (2⁻¹ : ℝ))).congr_of_eventuallyEq
+    (Eventually.of_forall fun y ↦ ?_)
+  exact normalizedCauchyRiemannDeriv_eq_normalizedCauchyRiemannLinearization_add j J u ξ y
+
+/-- **Regularity of `inhomogeneousCauchyRiemannDeriv`.** If the map `u` and the direction `ξ`
+are `Cⁿ⁺¹` at `x`, the field `J` is `Cⁿ⁺¹` at `u x`, and the inhomogeneous term `ν` is jointly
+`Cⁿ⁺¹` at `(x, u x)`, then `inhomogeneousCauchyRiemannDeriv j J ν u ξ` is `Cⁿ` at `x`. -/
+theorem _root_.ContDiffAt.contDiffAt_inhomogeneousCauchyRiemannDeriv {n : WithTop ℕ∞}
+    {j : U →L[ℝ] U} {J : V → V →L[ℝ] V} {ν : U → V → U →L[ℝ] V} {u ξ : U → V} {x : U}
+    (hu : ContDiffAt ℝ (n + 1) u x) (hξ : ContDiffAt ℝ (n + 1) ξ x)
+    (hJ : ContDiffAt ℝ (n + 1) J (u x))
+    (hν : ContDiffAt ℝ (n + 1) (Function.uncurry ν) (x, u x)) :
+    ContDiffAt ℝ n (inhomogeneousCauchyRiemannDeriv j J ν u ξ) x := by
+  have hn : n ≤ n + 1 := le_self_add
+  have hdν : ContDiffAt ℝ n (fun y ↦ fderiv ℝ (ν y) (u y)) x := hν.fderiv (hu.of_le hn) le_rfl
+  refine ((hu.contDiffAt_normalizedCauchyRiemannDeriv (j := j) hξ hJ).add
+    (hdν.clm_apply (hξ.of_le hn))).congr_of_eventuallyEq (Eventually.of_forall fun y ↦ ?_)
+  exact inhomogeneousCauchyRiemannDeriv_def j J ν u ξ y
+
+end Regularity
 
 end SymplecticGeometry
 
