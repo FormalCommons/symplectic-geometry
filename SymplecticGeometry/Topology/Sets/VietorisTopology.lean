@@ -32,6 +32,10 @@ their base points and their images under a continuous `f : X → Y` converge, if
 on the fibre of the limit (`TopologicalSpace.NonemptyCompacts.tendsto_of_tendsto_map_of_injOn`):
 by the tube lemma, a closed set that the limit fibre meets only away from the preimage of a
 compact set stays away from it over a neighbourhood of the base point.
+
+The space of compact subsets of a metrizable space, with the Vietoris topology, is metrizable
+(`TopologicalSpace.Compacts.metrizableSpace`), by Mathlib's Hausdorff edistance on `Compacts`
+(`TopologicalSpace.Compacts.instEMetricSpace`), whose topology is the Vietoris topology.
 -/
 
 public section
@@ -151,5 +155,17 @@ theorem tendsto_of_tendsto_map_of_injOn {f : X → Y} (hf : Continuous f) {p : X
 end Fibres
 
 end TopologicalSpace.NonemptyCompacts
+
+namespace TopologicalSpace.Compacts
+
+/-- **The compact subsets of a metrizable space form a metrizable space** for the Vietoris
+topology: for any metric inducing the topology of `α`, the Hausdorff edistance induces the
+Vietoris topology of `Compacts α`. -/
+instance metrizableSpace {α : Type*} [TopologicalSpace α] [MetrizableSpace α] :
+    MetrizableSpace (Compacts α) :=
+  letI := metrizableSpaceMetric α
+  inferInstance
+
+end TopologicalSpace.Compacts
 
 end

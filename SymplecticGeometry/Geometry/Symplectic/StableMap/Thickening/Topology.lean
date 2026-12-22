@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintMap
 public import Mathlib.Topology.Sets.VietorisTopology
 public import SymplecticGeometry.Topology.Homeomorph.SMul
+public import Mathlib.Topology.Metrizable.Basic
+import SymplecticGeometry.Topology.Sets.VietorisTopology
 
 /-!
 # The topologies of the thickened spaces and the Gromov topology
@@ -22,7 +24,10 @@ of thickening data ([Pardon2016], Definition 9.2.4 and its footnote).
   `P × TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) × ((α : A) → α.val.E)`, the
   space of compact sets carrying Mathlib's Vietoris topology. So the graph map is an embedding
   (`SymplecticGeometry.StableMap.isEmbedding_graph`), and the thickened space is Hausdorff when
-  `P` and `M` are (`SymplecticGeometry.StableMap.t2Space_thickened`). On a compact metric space
+  `P` and `M` are (`SymplecticGeometry.StableMap.t2Space_thickened`). It is pseudo-metrizable,
+  hence first countable, when `P` is pseudo-metrizable and `M` and the total spaces of the charts
+  are metrizable (`SymplecticGeometry.StableMap.pseudoMetrizableSpace_thickened`,
+  `SymplecticGeometry.StableMap.firstCountableTopology_thickened`). On a compact metric space
   the Vietoris topology of the compact sets is that of the Hausdorff distance, so this is
   Pardon's topology without a choice of metric, with the parameter as a further coordinate.
 * The Gromov topology of `SymplecticGeometry.StableMap.moduli Jfam g n β` is the final topology
@@ -128,6 +133,27 @@ parameters and the manifold are. -/
 theorem t2Space_thickened [T2Space P] [T2Space M] (hA : A ≠ ∅) :
     T2Space (thickened Jfam g n β A) :=
   (isEmbedding_graph hA).t2Space
+
+/-- **The thickened spaces are pseudo-metrizable** for a set `A` of data that is not empty, when
+the space of parameters is pseudo-metrizable and the manifold and the total spaces of the charts
+of the data are metrizable: the graph map embeds the thickened space into a product of
+pseudo-metrizable spaces, the compact subsets of a metrizable space with the Vietoris topology
+being metrizable (`TopologicalSpace.Compacts.metrizableSpace`). -/
+theorem pseudoMetrizableSpace_thickened [TopologicalSpace.PseudoMetrizableSpace P]
+    [TopologicalSpace.MetrizableSpace M]
+    [∀ α : A, TopologicalSpace.MetrizableSpace α.val.chart.X] (hA : A ≠ ∅) :
+    TopologicalSpace.PseudoMetrizableSpace (thickened Jfam g n β A) :=
+  (isEmbedding_graph hA).isInducing.pseudoMetrizableSpace
+
+/-- **The thickened spaces are first countable** for a set `A` of data that is not empty, under
+the hypotheses of `pseudoMetrizableSpace_thickened`, so that continuity at a point of a
+thickened space can be checked along sequences. -/
+theorem firstCountableTopology_thickened [TopologicalSpace.PseudoMetrizableSpace P]
+    [TopologicalSpace.MetrizableSpace M]
+    [∀ α : A, TopologicalSpace.MetrizableSpace α.val.chart.X] (hA : A ≠ ∅) :
+    FirstCountableTopology (thickened Jfam g n β A) :=
+  have := pseudoMetrizableSpace_thickened (Jfam := Jfam) (g := g) (n := n) (β := β) hA
+  inferInstance
 
 /-- The image in the charts, the second coordinate of the graph map, depends continuously on the
 point of the thickened space of a set of data that is not empty. -/
