@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.Category.TopCat.Monoidal
+import SymplecticGeometry.Data.Set.Function
 
 /-!
 # Fibre retractions of a product with a discrete factor in `TopCat`
@@ -218,7 +219,7 @@ theorem mapsTo_prodAssoc_compl_singleton {X Y Z : Type w} [TopologicalSpace X]
     Set.MapsTo (TopCat.ofHom (Homeomorph.prodAssoc X Y Z).toContinuousMap)
       ({((x, y), z)}ᶜ : Set (TopCat.of ((X × Y) × Z)))
       ({(x, (y, z))}ᶜ : Set (TopCat.of (X × (Y × Z)))) :=
-  fun _ h h' ↦ h ((Homeomorph.prodAssoc X Y Z).injective h')
+  (Homeomorph.prodAssoc X Y Z).injective.mapsTo_compl_singleton _
 
 /-- The isomorphisms `TopCat.tensorObjIsoProd` are compatible with the associators: the
 associator of `TopCat` corresponds to the homeomorphism `(X × Y) × Z ≃ₜ X × (Y × Z)`. -/
