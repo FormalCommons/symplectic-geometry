@@ -104,15 +104,11 @@ theorem orientationSheafStalkEquiv_eq_fstSlice_sndSlice (x : C)
               ((h.isNormalCoordinate_fstSlice.mem_interior_iff _).2 hxT)
               ((h.mem_interior_sndSlice_iff _).2 hxT) ≪≫ₗ
             TensorProduct.congr (LinearEquiv.refl k _)
-              -- `@`: the type of `φ` is `Subtype.val ⁻¹' C`, which carries the charts of the
-              -- second slice only through `IsNormalCoordinate.sndSlice`
-              (@orientationSheafStalkIsoOfIsHomeomorph k _ h.sndSlice C _ _ E₂ _ _ H₂ _ I₂
-                  h.sndSliceChartedSpace H₂ _ I₂ h.chartedSpace _ _ _
-                  (Homeomorph.Set.preimageVal h.subset_fstSlice).toContinuousMap
-                  (Homeomorph.Set.preimageVal h.subset_fstSlice).isHomeomorph
+              (orientationSheafStalkIsoOfIsHomeomorph k I₂ I₂
+                  h.sndSliceHomeomorph.toContinuousMap h.sndSliceHomeomorph.isHomeomorph
                   ⟨⟨x, h.subset_fstSlice x.property⟩, h.mem_sndSlice_iff.2 x.property⟩ ≪≫
                 eqToIso (congrArg (orientationSheaf k C I₂).presheaf.stalk
-                  (Homeomorph.Set.preimageVal_apply h.subset_fstSlice _))).toLinearEquiv) ≪≫ₗ
+                  (h.sndSliceHomeomorph_apply _))).toLinearEquiv) ≪≫ₗ
         (TensorProduct.assoc k _ _ _).symm ≪≫ₗ
         TensorProduct.congr (baseChangeOrientationModuleCrossEquiv k F₁ F₂)
           (LinearEquiv.refl k _) := by
@@ -194,11 +190,9 @@ theorem orientationSheafStalkEquiv_eq_fstSlice_sndSlice (x : C)
       ConcreteCategory.comp_apply]
   -- the homeomorphism `φ` of the second slice onto `C`, on stalks and on local homology
   have hφ :=
-    @orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
-      k _ h.sndSlice C _ _ E₂ _ _ H₂ _ I₂ h.sndSliceChartedSpace H₂ _ I₂ h.chartedSpace _ _ _
-      (Homeomorph.Set.preimageVal h.subset_fstSlice).toContinuousMap
-      (Homeomorph.Set.preimageVal h.subset_fstSlice).isHomeomorph ⟨x₂, hx₂C⟩ x
-      (Homeomorph.Set.preimageVal_apply h.subset_fstSlice _) hxC
+    orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
+      k I₂ I₂ h.sndSliceHomeomorph.toContinuousMap h.sndSliceHomeomorph.isHomeomorph ⟨x₂, hx₂C⟩ x
+      (h.sndSliceHomeomorph_apply _) hxC
   replace hφ := ConcreteCategory.congr_hom hφ w
   simp only [ConcreteCategory.comp_apply] at hφ
   rw [Iso.toLinearEquiv_apply, Iso.trans_hom, eqToIso.hom, ConcreteCategory.comp_apply, hφ]
@@ -211,18 +205,18 @@ theorem orientationSheafStalkEquiv_eq_fstSlice_sndSlice (x : C)
       localHomologyMap (ModuleCat.of k k)
         (ContinuousMap.subtypeVal ((𝓘(ℝ, F₂).prod I₂).interior h.fstSlice)) _ _))
     (eqToHom_localHomologyMap_prodMap_orientationLineCross k F₂
-      (Homeomorph.Set.preimageVal h.subset_fstSlice).symm.toContinuousMap
-      (fun _ hp ↦ (Homeomorph.Set.preimageVal h.subset_fstSlice).symm.injective
-        (hp.trans (Homeomorph.Set.preimageVal_symm_apply h.subset_fstSlice x).symm))
+      h.sndSliceHomeomorph.symm.toContinuousMap
+      (fun _ hp ↦ h.sndSliceHomeomorph.symm.injective
+        (hp.trans (h.sndSliceHomeomorph_symm_apply x).symm))
       (finrank ℝ E₂) _ finrank_prod.symm u₂ _)).trans ?_
   -- `φ⁻¹` undoes `φ` on local homology
   have hβ := (ConcreteCategory.comp_apply _ _ β).symm.trans <|
     (ConcreteCategory.congr_hom (localHomologyMap_comp_localHomologyMap_symm
-      (ModuleCat.of k k) (Homeomorph.Set.preimageVal h.subset_fstSlice) (S := {x₂}) (T := {x})
-      (fun _ hp ↦ (Homeomorph.Set.preimageVal h.subset_fstSlice).injective
-        (hp.trans (Homeomorph.Set.preimageVal_apply h.subset_fstSlice x₂).symm))
-      (fun _ hp ↦ (Homeomorph.Set.preimageVal h.subset_fstSlice).symm.injective
-        (hp.trans (Homeomorph.Set.preimageVal_symm_apply h.subset_fstSlice x).symm))
+      (ModuleCat.of k k) h.sndSliceHomeomorph (S := {x₂}) (T := {x})
+      (fun _ hp ↦ h.sndSliceHomeomorph.injective
+        (hp.trans (h.sndSliceHomeomorph_apply x₂).symm))
+      (fun _ hp ↦ h.sndSliceHomeomorph.symm.injective
+        (hp.trans (h.sndSliceHomeomorph_symm_apply x).symm))
       (finrank ℝ E₂)) β).trans (ConcreteCategory.id_apply β)
   refine (congrArg (fun z ↦ ConcreteCategory.hom
       ((he₂.localHomologyProductChartIso k x₂ hx₂ hx₁T).hom ≫ localHomologyMap (ModuleCat.of k k)
