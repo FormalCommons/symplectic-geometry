@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Attachment
 import TauCeti.Analysis.Complex.EquivRealProd
 import TauCeti.Analysis.Normed.Module.Ball.Rescale
@@ -39,9 +39,9 @@ In the namespace `TauCeti.SmoothTwoForm`:
   forgets the attachment;
 * `IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric`: a
   bubble tree with neck energy below a threshold `δ' ≤ δ` (`IsBubbleTreeNeck`,
-  `SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck.lean`) of solutions
-  for the data at parameters in `C` on an open neighbourhood in `D` of the limit of its root is an
-  `IsAttachedBubbleTree`.
+  `SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`) of
+  solutions for the data at parameters in `C` on an open neighbourhood in `D` of the limit of its
+  root is an `IsAttachedBubbleTree`.
 
 ## Proof
 
