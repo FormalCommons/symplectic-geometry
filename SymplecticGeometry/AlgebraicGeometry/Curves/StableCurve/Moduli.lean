@@ -178,6 +178,13 @@ theorem normalizedCoords_of_notMem (w : (Fin 4 ↪ L) → OnePoint ℂ) {t : Fin
     (h : i ∉ range t) : normalizedCoords w t i = w (Fin.Embedding.snoc t h) := by
   rw [normalizedCoords_def, dite_eq_right h]
 
+/-- The normalized coordinate of the last label of a quadruple `q`, with respect to its first
+three labels, is the value of `w` at `q`. -/
+theorem normalizedCoords_init_last (w : (Fin 4 ↪ L) → OnePoint ℂ) (q : Fin 4 ↪ L) :
+    normalizedCoords w (Fin.Embedding.init q) (q 3) = w q :=
+  (normalizedCoords_of_notMem w (Fin.Embedding.last_notMem_range_init q)).trans
+    (congrArg w (Fin.Embedding.snoc_init_self q))
+
 /-- The normalized coordinates depend continuously on the vector of cross ratios. -/
 @[fun_prop]
 theorem continuous_normalizedCoords (t : Fin 3 ↪ L) :
