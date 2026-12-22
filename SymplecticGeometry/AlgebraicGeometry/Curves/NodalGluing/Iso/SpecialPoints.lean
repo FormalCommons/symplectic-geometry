@@ -70,6 +70,7 @@ theorem encard_specialPoints_vertexEquiv (e : AuxiliaryIso I n m m') (i : ι) :
   congr 1
   ext y
   obtain ⟨z, rfl⟩ := (e.toIso.componentDiffeomorph i).surjective y
+  rw [Diffeomorph.coe_toEquiv]
   exact (e.componentDiffeomorph_mem_specialPoints_iff i).trans
     (e.toIso.componentDiffeomorph i).injective.mem_set_image.symm
 

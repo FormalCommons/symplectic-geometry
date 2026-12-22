@@ -96,7 +96,7 @@ open scoped ContDiff
 its nodes and the marks of `marking α`: the identification `φ α` carries it onto a component of
 a fibre of the chart of `α`, with as many special points
 (`AuxiliaryIso.encard_specialPoints_vertexEquiv`), and that fibre is a stable curve
-(`CurveChart.isStableDomainCurve_fibre`) whose components are spheres, like those of the
+(`CurveChart.isStableDomainCurve_fibre`) whose components have genus zero, like the spheres of the
 segment (`NodalGluing.Iso.surfaceGenus_vertexEquiv`). -/
 theorem two_lt_encard_specialPoints_marking (α : A)
     (v : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V) :
