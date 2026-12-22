@@ -234,12 +234,8 @@ theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict
       F.obj.kRestrict (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)
         (L.map _ continuous_subtypeVal) (Set.image_mono hL) ≫ φ.hom.app (op L) := by
   rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc,
+    sheafEquivKSheaf_inverse_map_hom_app_comp_kRestrict,
     eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
-  -- past this point the goal is well typed only up to unfolding the inverse of
-  -- `sheafEquivKSheaf`, which `rw` does not do, so the last steps are chained by hand
-  refine (whisker_eq _ ((congrArg (fun ψ ↦ ψ.app (op V) ≫ G.obj.kRestrict V L hL)
-    (sheafEquivKSheaf_inverse_map_hom C _ φ)).trans
-    (KPresheaf.toPresheafFunctorMap_app_kRestrict φ.hom V L hL))).trans ?_
   exact KPresheaf.toPresheafPullbackIso_hom_app_kRestrict_assoc _ _ _ _ _ _
 
 -- The source of the composite above is the sheaf restricted to `V`, which agrees with the source
