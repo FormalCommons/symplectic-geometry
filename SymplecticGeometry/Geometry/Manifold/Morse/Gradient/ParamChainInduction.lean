@@ -160,10 +160,11 @@ projection, as the vector `z₀`, and, for the tangent space `V` that `T` gives
 (`NegGradientBoxChart.transportedTangent`) and the slice space `W = V.comap inl`, there are a
 complement `C` of `W` and the slice coordinate `pr`, the projection of `w - z₀` onto `W` along
 `C`; a complement `H` in `W` of the line spanned by the velocity at time `0` of `pr` along the
-orbit through `φ T x₀`; and `δ₁' > 0`, `τ₁ > 0`, `a' ∈ (0, a]`, `T₁` with `a' ≤ e ^ (-T₁)`,
-discs `Γ'`, exit graphs `h₁`, a map `P'`, `ε' > 0` and an exit coordinate `ν` such that, for
-`D' = D.updateBox (k + 1) ρ₂ r' T`, the discs `Γ₁ = Γ` updated at `k + 1` by
-`D'.succDisc μ Γ' pr` and the compact set `S' = S × (closedBall 0 δ₁' ∩ H)` of parameters:
+orbit through `φ T x₀`; and `δ₁' > 0`, `τ₁ > 0`, `a' ∈ (0, a]` with `a' ≤ τ₁`,
+`T₁` with `a' ≤ e ^ (-T₁)`, discs `Γ'`, exit graphs `h₁`, a map `P'`, `ε' > 0` and an exit
+coordinate `ν` such that, for `D' = D.updateBox (k + 1) ρ₂ r' T`, the discs `Γ₁ = Γ`
+updated at `k + 1` by `D'.succDisc μ Γ' pr` and the compact set
+`S' = S × (closedBall 0 δ₁' ∩ H)` of parameters:
 * `P'` parametrizes along `Γ₁` the image of the positive part of its cube over `S'`;
 * it has the exit graphs `h₁` of box `k + 1` along it over `S'`, with the member maps of
   `BoxChainData.IsParamChart.exists_succ`;
@@ -259,7 +260,7 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
     ∃ ν : ℝ → X → (((D.B k).transportedTangent (D.B (k + 1)) T
         ((D.B k).unstableEquivKer z)).comap (LinearMap.inl ℝ _ _)) → (D.B (k + 1)).unstable →
       (D.B k).unstable,
-      ρ₂ ∈ Ioc 0 r' ∧ 0 < r' ∧ r' ≤ D.r (k + 1) ∧ a' ≤ Real.exp (-T₁) ∧
+      ρ₂ ∈ Ioc 0 r' ∧ 0 < r' ∧ r' ≤ D.r (k + 1) ∧ a' ≤ Real.exp (-T₁) ∧ a' ≤ τ₁ ∧
       (D.updateBox (k + 1) ρ₂ r' T).IsParamChart
         (Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr)) (k + 1)
         a' (S ×ˢ (closedBall 0 δ₁' ∩ H))
@@ -317,15 +318,15 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
     (fun y hy ↦ hSs y (hy.trans hr'.2)) (fun y hy ↦ hUu y (hy.trans hr'.2)) hR
   -- The entrance radius `ρ₂`.
   set ρ₂ := min δ₂' r'
-  obtain ⟨τ₁, hτ₁, a', ha', T₁, Γ', h₁, P', ε', hε', ν, haT₁, hP', hE', hbroken, hν, hcov,
-    hreach⟩ :=
+  obtain ⟨τ₁, hτ₁, a', ha', T₁, Γ', h₁, P', ε', hε', ν, haT₁, haτ₁, hP', hE', hbroken, hν,
+    hcov, hreach⟩ :=
     Hs ρ₂ ⟨lt_min hδ₂' hr'.1, le_rfl⟩ hLS hΦs hΦ₁ hκ hθ hθS hS
   -- The complement `H` of the line of the velocity of the slice coordinate; the cut to `H` is
   -- by `IsParamChart.mono` and `HasChainExitGraphs.mono`.
   obtain ⟨H, hH⟩ := Submodule.exists_isCompl (ℝ ∙ deriv (fun t ↦ pr ((D.B (k + 1)).readStable
     (negGradientFlow g hf t (negGradientFlow g hf T x₀)))) 0)
   refine ⟨ρ₂, r', T, C, hC, pr, ⟨hPT, hpr⟩, H, hH, δ₁', hδ₁', τ₁, hτ₁, a', ha', T₁, Γ', h₁, P',
-    ε', hε', ν, ⟨lt_min hδ₂' hr'.1, min_le_right _ _⟩, hr'.1, hr'.2, haT₁,
+    ε', hε', ν, ⟨lt_min hδ₂' hr'.1, min_le_right _ _⟩, hr'.1, hr'.2, haT₁, haτ₁,
     hP'.mono (hP.isCompact.prod ((isCompact_closedBall _ _).inter_right
       H.isClosed_of_finiteDimensional)) (prod_mono subset_rfl inter_subset_left),
     hE'.mono (prod_mono subset_rfl inter_subset_left), hbroken, hν, hcov, hreach⟩
@@ -452,7 +453,7 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
         (hpos k (by omega))
     -- The step at box `k + 1`, applied to the data with the boxes `1, …, k` already changed.
     obtain ⟨ρ₂, r'', T, C, hC, pr, -, H, -, δ₁', hδ₁', τ₁, -, a', ha', T₁, Γ', h₁, P', ε', -, -,
-      hρ₂, hr''0, hr''le, -, hP', hE', hbroken, -, -, -⟩ :=
+      hρ₂, hr''0, hr''le, -, -, hP', hE', hbroken, -, -, -⟩ :=
       IsParamChart.exists_succ_of_brokenChain (D := { D with ρ₀ := ρ₀k, r := rk, T := Tk }) hMS
         (hc k (by omega)) (hc (k + 1) le_rfl) (hnd k (by omega)) (hind k (by omega))
         (hind' k (by omega)) (hρ' k (by omega)) (hρq k (by omega)) (hU k (by omega))

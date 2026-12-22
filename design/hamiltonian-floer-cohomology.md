@@ -870,7 +870,8 @@ those of `exists_continuousOn_mem_paramChains_succ`, and
    rest: there are `δ₁' > 0` and `δ₂' > 0` such that for every
    `ρ₂ ∈ Ioc 0 (min δ₂' r')` and every box estimate at box
    `k + 1` of radius `r'` with slope bound at least `L'`, there are `τ₁ > 0`,
-   `a' ∈ Ioc 0 a`, `Γ'`, `P'`, `h₁`, `T₁` with `a' ≤ Real.exp (-T₁)`,
+   `a' ∈ Ioc 0 a` with `a' ≤ τ₁`, `Γ'`, `P'`, `h₁`, `T₁` with
+   `a' ≤ Real.exp (-T₁)`,
    `ε' > 0` and `ν` such that, for `D' = D.updateBox (k + 1) ρ₂ r' T` and
    `Γ₁ = Function.update Γ (k + 1) (D'.succDisc μ Γ' pr)`:
    `D'.IsParamChart Γ₁ (k + 1) a' S' (D'.succChains G Γ₁ a' δ₁' pr) P'`;

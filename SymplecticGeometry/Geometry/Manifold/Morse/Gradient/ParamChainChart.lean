@@ -890,8 +890,9 @@ the chart of box `k + 1` reads its box, `Φ (k + 1)` is a continuous box semiflo
 radius `r'`, there are `δ₁', δ₂' > 0` such that, for every entrance radius
 `ρ₂ ∈ (0, min δ₂' r']` and all box estimates at box `k + 1` of radius `r'` with slope bound at
 least `L'`, there are `τ₁ > 0`,
-`a' ∈ (0, a]`, `T₁` with `a' ≤ e ^ (-T₁)`, discs `Γ'`, exit graphs `h₁`, a map `P'`, `ε' > 0`
-and an exit coordinate `ν` with the following properties, where `D'` is `D` with entrance
+`a' ∈ (0, a]` with `a' ≤ τ₁`, `T₁` with `a' ≤ e ^ (-T₁)`, discs `Γ'`, exit graphs `h₁`, a map
+`P'`, `ε' > 0` and an exit coordinate `ν` with the following properties, where `D'` is `D`
+with entrance
 radius `ρ₂`, radius `r'` and transition time `T` at box `k + 1` (`BoxChainData.updateBox`) and
 `Γ₁` is `Γ` with disc
 `D'.succDisc μ Γ' pr` at box `k + 1`:
@@ -998,6 +999,7 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
       ∃ ε' > (0 : ℝ),
       ∃ ν : ℝ → X → V.comap (LinearMap.inl ℝ _ _) → (D.B (k + 1)).unstable → (D.B k).unstable,
         a' ≤ Real.exp (-T₁) ∧
+        a' ≤ τ₁ ∧
         (D.updateBox (k + 1) ρ₂ r' T).IsParamChart
           (Function.update Γ (k + 1) ((D.updateBox (k + 1) ρ₂ r' T).succDisc μ Γ' pr)) (k + 1)
           a' (S ×ˢ closedBall 0 δ₁')
@@ -1109,7 +1111,7 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
           hE₁.read_exit hE₁.apply_eq hm (fun q hq u hu ↦ (hνA q hq u hu).1)
           (fun q hq ↦ (hΓr q hq).mono_right sdiff_subset) (fun q hq u hu ↦ (hνA q hq u hu).2)
           (Function.update_self _ _ _))
-  refine ⟨τ₁, hτ₁.1, a', ⟨ha', haa⟩, T₁, Γ', h₁, P', ε', hε', ν, haT₁, ?_⟩
+  refine ⟨τ₁, hτ₁.1, a', ⟨ha', haa⟩, T₁, Γ', h₁, P', ε', hε', ν, haT₁, ha3.trans hτ₃.2, ?_⟩
   -- The radii of the new data, in the hypotheses and the goal.
   simp only [← hr] at hP'c hP'mem hP'h hP'e ⊢
   simp only [← hr, ← hrk] at hσm hinj
