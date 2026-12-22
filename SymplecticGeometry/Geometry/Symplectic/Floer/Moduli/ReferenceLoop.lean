@@ -37,8 +37,8 @@ A free homotopy class of loops is a path component
 * when `c` contains a constant loop, the loop and the frame are both constant.
 
 `SymplecticGeometry.Floer.ReferenceLoops.nonempty` shows that such a choice exists for a
-fiberwise nondegenerate two-form on a Hausdorff σ-compact manifold without boundary: a smooth loop
-in each class comes from Tau Ceti's Whitney approximation
+fiberwise nondegenerate two-form `ω` when `M` is Hausdorff, σ-compact and boundaryless: a smooth
+loop in each class comes from Tau Ceti's Whitney approximation
 `ContinuousMap.exists_contMDiff_homotopic_of_isCompact_closure_range`, which applies since the
 circle is compact, and a periodic frame along it from Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.exists_isSymplecticFrame_loop`, which takes a periodic
