@@ -851,9 +851,9 @@ manifold interior of `T`, read a germ of `Hom_k(k ⊗ o_(F₁ × F₂), i^* (ori
 `TopCat.Presheaf.stalkCompIso` and the inverse of `TopCat.Sheaf.stalkPullbackIso`. Then
 `twoStepSliceOrientationSheafIso` sends it to the element of `(orientationSheaf k C I₂)_y` that
 `Module.Invertible.linearMapEquivOfEquivTensor` attaches to that map through the stalk
-isomorphism `IsNormalCoordinate.orientationSheafStalkEquiv` of `ν` at `y`. So on stalks it agrees
-with the slice isomorphism `IsNormalCoordinate.sliceOrientationSheafIso` of `ν` in one step
-(`IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom`). -/
+isomorphism `IsNormalCoordinate.orientationSheafStalkEquiv` of `ν` at `y`, as
+`IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom` says of the slice isomorphism
+`IsNormalCoordinate.sliceOrientationSheafIso` of `ν` in one step. -/
 theorem stalkFunctor_map_twoStepSliceOrientationSheafIso_hom (y : C)
     (hy : (y : T) ∈ I.interior T)
     (s : letI := h.chartedSpace
