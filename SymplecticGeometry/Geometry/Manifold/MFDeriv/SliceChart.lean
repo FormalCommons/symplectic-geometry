@@ -39,6 +39,8 @@ A map `g : X → M` is the case of a family over a one-point parameter space.
 
 ## Main results
 
+* `SymplecticGeometry.continuousAt_comp_prodMk_extChartAt_symm_iff`: a map on `P × X` is
+  continuous at `(p₀, z₀)` if and only if its reading in the extended chart at `z₀` is.
 * `SymplecticGeometry.eventually_hasFDerivAt_extChartAt_slice`: the derivatives of the slices of a
   family read in charts.
 * `SymplecticGeometry.continuousAt_inTangentCoordinates_slice_extChartAt_symm`: their continuity.
@@ -77,6 +79,23 @@ theorem continuousAt_prodMk_extChartAt_symm (p₀ : P) (z₀ : X) :
     ContinuousAt (fun q : P × E ↦ (q.1, (extChartAt I z₀).symm q.2)) (p₀, extChartAt I z₀ z₀) :=
   continuousAt_fst.prodMk
     ((continuousAt_extChartAt_symm z₀).comp (x := (p₀, extChartAt I z₀ z₀)) continuousAt_snd)
+
+omit [IsManifold I 1 X] [IsManifold J 1 M] in
+/-- A map `g : P × X → Y` is continuous at `(p₀, z₀)` if and only if its reading
+`(p, u) ↦ g (p, (extChartAt I z₀).symm u)` in the extended chart at `z₀` is continuous at
+`(p₀, extChartAt I z₀ z₀)`. -/
+theorem continuousAt_comp_prodMk_extChartAt_symm_iff {Y : Type*} [TopologicalSpace Y]
+    {g : P × X → Y} {p₀ : P} {z₀ : X} :
+    ContinuousAt (fun q : P × E ↦ g (q.1, (extChartAt I z₀).symm q.2))
+      (p₀, extChartAt I z₀ z₀) ↔ ContinuousAt g (p₀, z₀) := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h.comp_of_eq (continuousAt_prodMk_extChartAt_symm p₀ z₀)
+    (by rw [extChartAt_to_inv])⟩
+  have hΨ : ContinuousAt (fun q : P × X ↦ (q.1, extChartAt I z₀ q.2)) (p₀, z₀) :=
+    continuousAt_id.prodMap (continuousAt_extChartAt z₀)
+  refine (h.comp (f := fun q : P × X ↦ (q.1, extChartAt I z₀ q.2)) hΨ).congr ?_
+  filter_upwards [continuousAt_snd.eventually_mem (extChartAt_source_mem_nhds (I := I) z₀)]
+    with q hq
+  simp only [Function.comp_apply, (extChartAt I z₀).left_inv hq]
 
 /-- Let `f : P × X → M` be continuous at `(p₀, z₀)`, with `z₀` an interior point of `X`, and let
 the slices `f (p, ·)` be differentiable at `z` for `(p, z)` near `(p₀, z₀)`. Read `f` in the
@@ -134,18 +153,9 @@ theorem continuousAt_inTangentCoordinates_slice_of_continuousAt_fderiv
       (fun u ↦ extChartAt J (f (p₀, z₀)) (f (q.1, (extChartAt I z₀).symm u))) q.2)
       (p₀, extChartAt I z₀ z₀)) :
     ContinuousAt (fun q ↦ inTangentCoordinates I J Prod.snd f
-      (fun q ↦ mfderiv I J (fun z ↦ f (q.1, z)) q.2) (p₀, z₀) q) (p₀, z₀) := by
-  have h₁ : ContinuousAt (fun q : P × E ↦ inTangentCoordinates I J Prod.snd f
-      (fun q ↦ mfderiv I J (fun z ↦ f (q.1, z)) q.2) (p₀, z₀)
-        (q.1, (extChartAt I z₀).symm q.2)) (p₀, extChartAt I z₀ z₀) :=
-    hF.congr ((eventually_hasFDerivAt_extChartAt_slice hf hd hz₀).mono fun _ h ↦ h.fderiv)
-  have hΨ : ContinuousAt (fun q : P × X ↦ (q.1, extChartAt I z₀ q.2)) (p₀, z₀) :=
-    continuousAt_fst.prodMk
-      ((continuousAt_extChartAt (I := I) z₀).comp (x := (p₀, z₀)) continuousAt_snd)
-  refine (h₁.comp (f := fun q : P × X ↦ (q.1, extChartAt I z₀ q.2)) hΨ).congr ?_
-  filter_upwards [continuousAt_snd.eventually_mem (extChartAt_source_mem_nhds (I := I) z₀)]
-    with q hq
-  simp only [Function.comp_apply, (extChartAt I z₀).left_inv hq]
+      (fun q ↦ mfderiv I J (fun z ↦ f (q.1, z)) q.2) (p₀, z₀) q) (p₀, z₀) :=
+  continuousAt_comp_prodMk_extChartAt_symm_iff.1
+    (hF.congr ((eventually_hasFDerivAt_extChartAt_slice hf hd hz₀).mono fun _ h ↦ h.fderiv))
 
 omit [IsManifold I 1 X] [IsManifold J 1 M] in
 /-- Let `f : P × X → M` be continuous at `(p₀, z₀)`, and continuous in `p` at `(p, z)` for
