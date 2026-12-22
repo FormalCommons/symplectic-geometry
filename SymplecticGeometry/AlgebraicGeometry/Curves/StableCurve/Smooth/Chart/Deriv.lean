@@ -112,9 +112,9 @@ theorem plumbComponent_coordQuad_node (f : C.Flag) :
     (Fin.injective_three_iff.2 ⟨h02, h01, h12.symm⟩)
     (Fin.injective_three_iff.2 ⟨?_, ?_, l.pointToward_fst_quad_zero_ne_one f⟩)
   · simpa [l.pointToward_fst_quad_two] using
-      (l.pointToward_fst_quad_zero_ne_flagPointToward f).symm
+      (l.pointToward_fst_quad_zero_ne_fstPoint f).symm
   · simpa [l.pointToward_fst_quad_two] using
-      (l.pointToward_fst_quad_one_ne_flagPointToward f).symm
+      (l.pointToward_fst_quad_one_ne_fstPoint f).symm
 
 end ChartLabels
 
@@ -154,12 +154,10 @@ private theorem exists_eval_plumbNum_coordQuad_node (l : C.ChartLabels) (f : C.F
   have htgt : (serreGraph C.data).tgt e₀ = (serreGraph C.data).src e₁ := by
     rw [hsnd, he₀]
     exact serreGraph_tgt_false f
-  have hfp₀ : (flagPoint C.data e₀).2 = C.flagPointToward (C.data.fst f) (C.data.snd f) := by
-    rw [he₀, flagPointToward_data_fst_data_snd]
-    exact congrArg Sigma.snd (flagPoint_false C.data f)
-  have hfp₁ : (flagPoint C.data e₁).2 = C.flagPointToward (C.data.snd f) (C.data.fst f) := by
-    rw [he₁, flagPointToward_data_snd_data_fst]
-    exact congrArg Sigma.snd (flagPoint_true C.data f)
+  have hfp₀ : (flagPoint C.data e₀).2 = (fstPoint C.data f).2 := by
+    rw [he₀, flagPoint_false]
+  have hfp₁ : (flagPoint C.data e₁).2 = (sndPoint C.data f).2 := by
+    rw [he₁, flagPoint_true]
   have hA := C.det_markVector_stratumCoord_zero_ne_zero (v := (serreGraph C.data).src e₀)
     (i := l.quad f 0) (j := l.quad f 1) (by rw [hsrc]; exact l.pointToward_fst_quad_zero_ne_one f)
   have hB := C.det_markVector_stratumCoord_zero_ne_zero (v := (serreGraph C.data).src e₁)
@@ -168,23 +166,21 @@ private theorem exists_eval_plumbNum_coordQuad_node (l : C.ChartLabels) (f : C.F
   rw [plumbNum_def, map_mul, eval_det_plumbVector, eval_det_plumbVector,
     l.plumbComponent_coordQuad_node, ← hsrc]
   simp only [ChartLabels.coe_coordQuad_node, Matrix.cons_val, Pi.zero_apply, add_zero]
-  have hne {k : Fin 4} (h : C.pointToward (C.data.fst f) (l.quad f k) ≠
-      C.flagPointToward (C.data.fst f) (C.data.snd f)) :
+  have hne {k : Fin 4} (h : C.pointToward (C.data.fst f) (l.quad f k) ≠ (fstPoint C.data f).2) :
       C.pointToward ((serreGraph C.data).src e₀) (l.quad f k) ≠ (flagPoint C.data e₀).2 := by
     rwa [hsrc, hfp₀]
-  have hne' {k : Fin 4} (h : C.pointToward (C.data.snd f) (l.quad f k) ≠
-      C.flagPointToward (C.data.snd f) (C.data.fst f)) :
+  have hne' {k : Fin 4} (h : C.pointToward (C.data.snd f) (l.quad f k) ≠ (sndPoint C.data f).2) :
       C.pointToward ((serreGraph C.data).src e₁) (l.quad f k) ≠ (flagPoint C.data e₁).2 := by
     rwa [hsnd, hfp₁]
-  rw [markVector_single_eq hf₀ (hne (l.pointToward_fst_quad_zero_ne_flagPointToward f)),
-    markVector_single_eq hf₀ (hne (l.pointToward_fst_quad_one_ne_flagPointToward f)),
+  rw [markVector_single_eq hf₀ (hne (l.pointToward_fst_quad_zero_ne_fstPoint f)),
+    markVector_single_eq hf₀ (hne (l.pointToward_fst_quad_one_ne_fstPoint f)),
     C.markVector_eq_mulVec_of_crosses _ _ (i := l.quad f 2) (e := e₀)
       (by rw [hsrc, he₀]; exact l.crosses_fst_quad_two f),
     C.markVector_eq_mulVec_of_crosses _ _ (i := l.quad f 3) (e := e₀)
       (by rw [hsrc, he₀]; exact l.crosses_fst_quad_three f),
     Matrix.det_of_mulVec_mulVec, det_plumbingMatrix, hf₀, Pi.single_eq_same, htgt,
-    markVector_single_eq hf₁ (hne' (l.pointToward_snd_quad_two_ne_flagPointToward f)),
-    markVector_single_eq hf₁ (hne' (l.pointToward_snd_quad_three_ne_flagPointToward f))]
+    markVector_single_eq hf₁ (hne' (l.pointToward_snd_quad_two_ne_sndPoint f)),
+    markVector_single_eq hf₁ (hne' (l.pointToward_snd_quad_three_ne_sndPoint f))]
   ring
 
 variable (hC) in
