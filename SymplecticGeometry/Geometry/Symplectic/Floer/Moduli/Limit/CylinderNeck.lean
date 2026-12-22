@@ -49,7 +49,11 @@ parameters along the whole sequence. They are, however, the members of the famil
 (`JHSimplex.rescaledKt_eq_mul_cylinderKt`), and the last two components lie in the compact set
 `orderPolytope (Fin n) × [0, 1]`. So every subsequence has a further subsequence along which
 these parameters converge, to a parameter of scale `0`, at which the family vanishes
-(`JHSimplex.rescaledKt_eq_zero`). Along it, Tau Ceti's
+(`JHSimplex.rescaledKt_eq_zero`). Along it,
+`IsBubbleLevel.tendstoLocallyUniformlyOn_floerEnergyDensity_rescale_of_parametric` (in the
+namespace `TauCeti.SmoothTwoForm`) of
+`SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck`, an application of
+Tau Ceti's
 `TauCeti.SmoothTwoForm.tendstoLocallyUniformlyOn_floerEnergyDensity_of_mapsTo_parametric`, with
 the whole of `M` as the compact set, turns the `C¹` convergence of the level into the convergence
 of the energy densities; its hypothesis on the Hamiltonian vector fields is
@@ -120,22 +124,21 @@ theorem tendstoLocallyUniformlyOn_floerEnergyDensity_rescale_of_isBubbleLevel
   have hp : Tendsto (fun k ↦ (ε (ψ (ψ' k)) * ε' (ψ (ψ' k)), b (ψ (ψ' k)))) atTop
       (𝓝 ((0 : ℝ), b₀)) :=
     (hκ.comp hψψ'.tendsto_atTop).prodMk_nhds hb
-  have hdens := SmoothTwoForm.tendstoLocallyUniformlyOn_floerEnergyDensity_of_mapsTo_parametric
-    (Ks := fun _ _ _ ↦ (0 : ℝ)) (Kt := σ.rescaledKt) (W := univ) isCompact_univ
+  have hdens := hl.tendstoLocallyUniformlyOn_floerEnergyDensity_rescale_of_parametric
+    (Ks' := fun _ _ _ ↦ (0 : ℝ)) (Kt' := σ.rescaledKt) (W := univ) hp
+    (fun _ ↦ by simp only [comp_apply, mul_zero])
+    (fun _ ↦ by simp only [comp_apply, hb_def, rescaledKt_eq_mul_cylinderKt]) rfl
+    (σ.rescaledKt_eq_zero rfl) isCompact_univ
     (fun α _ ↦ continuousOn_const.congr fun _ _ ↦ by
       rw [ω.hamiltonianVectorFieldInChartAt_uncurry, ω.hamiltonianVectorFieldInChartAt_zero,
         Pi.zero_apply])
     (fun α _ ↦ σ.continuousOn_hamiltonianVectorFieldInChartAt_uncurry_rescaledKt α)
-    he.continuousOn he_inj.injOn hZ hp (fun _ _ ↦ univ_mem)
-    (u := fun k w ↦ u (ψ (ψ' k)) (s (ψ (ψ' k)) + ε (ψ (ψ' k)) • s' (ψ (ψ' k)) +
-      (ε (ψ (ψ' k)) * ε' (ψ (ψ' k))) • w))
+    (fun _ _ ↦ univ_mem) he.continuousOn he_inj.injOn
     (fun k ↦ ((hu _).comp ((ContDiff.contMDiff (n := 1) (by fun_prop)).mdifferentiable
       one_ne_zero)).mdifferentiableOn)
-    (fun _ ↦ mapsTo_univ _ _) h.contMDiff.contMDiffOn (mapsTo_univ _ _)
-    hl.tendstoLocallyUniformlyOn fun α _ ↦ hl.tendstoLocallyUniformlyOn_fderiv α
-  rw [σ.rescaledKt_eq_zero rfl] at hdens
+    (fun _ ↦ mapsTo_univ _ _) (mapsTo_univ _ _)
   refine hdens.congr fun k w _ ↦ ?_
-  simp only [hb_def, rescaledKt_eq_mul_cylinderKt]
+  simp only [comp_apply, mul_zero]
 
 /-- **The inner collars of a bubble level of the trajectory cylinders.** Let
 `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` be a level for the data `Ks = 0` and
