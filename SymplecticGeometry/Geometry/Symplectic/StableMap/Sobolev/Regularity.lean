@@ -284,16 +284,11 @@ theorem isRegularAt_of_surjective_sobolevL [I.Boundaryless] [T2Space M] [SigmaCo
     (h : Function.Surjective (S.sobolevL A p k hkp)) : IsRegularAt d η u₀ e₀ := by
   refine isRegularAt_iff.2 ⟨hu₀, h0, fun s hsm hsa ↦ ?_⟩
   -- Read `s` on each component as a smooth `(0,1)`-form with values in `V i`.
-  let σ (i : ι) : Cₛ^∞⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : C i ↦
-      TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y⟯ :=
-    ⟨_, (J.contMDiff_hom_pullback_fiberEquiv_symm_comp_iff G (componentMap hu₀ i).contMDiff
-      fun y ↦ s ⟨i, y⟩).2 ((hsm i).congr fun v ↦ by rw [componentMap_apply])⟩
-  have hσs (i : ι) (y : C i) (v : TangentSpace 𝓘(ℝ, ℂ) y) :
-      (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y (σ i y v) = s ⟨i, y⟩ v :=
-    ContinuousLinearEquiv.apply_symm_apply _ _
+  let σ (i : ι) := J.pullbackFormSection G (componentMap hu₀ i) (fun y ↦ s ⟨i, y⟩)
+    ((hsm i).congr fun v ↦ by rw [componentMap_apply])
   have hσ (i : ι) (y : C i) :
       (SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)).IsZeroOneForm (σ i y) :=
-    (J.isZeroOneForm_pullback_fiberEquiv_symm_comp_iff _ (componentMap hu₀ i) _).2
+    (SmoothAlmostComplexStructure.isZeroOneForm_pullbackFormSection_iff _ y).2
       (componentMap_apply hu₀ i y ▸ hsa ⟨i, y⟩)
   -- A preimage under `sobolevL` of the Sobolev forms of the `σ i` gives the family.
   obtain ⟨x, hx⟩ := h fun i ↦
@@ -303,7 +298,7 @@ theorem isRegularAt_of_surjective_sobolevL [I.Boundaryless] [T2Space M] [SigmaCo
   obtain ⟨u, e, hu0, he0, hu, he, hnu, hlin⟩ := S.exists_linearization_eq_of_sobolevL_eq A p k hp
     hkp hn σ x fun i ↦ congrArg (fun F ↦ (F i : SobolevSection (A i).tangentHom volume p k)) hx
   exact ⟨u, e, hu0, he0, hu, he, hnu, fun ⟨i, y⟩ ↦ ContinuousLinearMap.ext fun v ↦
-    (hlin i y v).trans (hσs i y v)⟩
+    (hlin i y v).trans (SmoothAlmostComplexStructure.fiberEquiv_pullbackFormSection_apply y v)⟩
 
 /-- **Regularity is the surjectivity of the Sobolev realization.** On a σ-compact Hausdorff
 boundaryless manifold `M` modelled on a finite-dimensional space, let `(u₀, e₀)` be a zero of the
