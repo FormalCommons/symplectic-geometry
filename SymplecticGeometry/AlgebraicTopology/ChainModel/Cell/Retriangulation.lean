@@ -318,6 +318,7 @@ theorem faceComplex_def (r : X.triangulation.Retriangulation) (s : X.Idx) :
 
 /-- The simplices of the complex induced by `r` on the face of `X` at `s` are the restrictions of
 coordinates of the simplices of `r` whose closed simplices lie in the closed stratum of `s`. -/
+@[simp]
 theorem mem_faceComplex_faces {r : X.triangulation.Retriangulation}
     {t : Finset ((X.face s).triangulation.ι → ℝ)} :
     t ∈ (X.faceComplex r s).faces ↔ ∃ u ∈ r.complex.faces,
