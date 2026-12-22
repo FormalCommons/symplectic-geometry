@@ -269,12 +269,13 @@ end Regularity
 /-! ### Tameness and uniform constants -/
 
 /-- The structures along the shifted cylinders are tamed, at every point `x` of `M`, by the linear
-symplectic form of a nondegenerate `ω` at `x`, for every parameter `p` and domain point `z`. -/
-theorem tames_symplecticFormAt_cylinderJ (hω : ω.IsNondegenerate) (σ : JHSimplex ω n)
+symplectic form of `ω` at `x`, for every parameter `p` and domain point `z`; here `ω` is
+nondegenerate by `JHSimplex.isNondegenerate`. -/
+theorem tames_symplecticFormAt_cylinderJ (σ : JHSimplex ω n)
     (φ : P → orderPolytope (Fin n)) (p : P) (z : ℝ × ℝ) (x : M) :
-    (hω.symplecticFormAt x).Tames (σ.cylinderJ φ p z x) := by
+    (σ.isNondegenerate.symplecticFormAt x).Tames (σ.cylinderJ φ p z x) := by
   rw [cylinderJ_apply]
-  exact σ.tames_symplecticFormAt_J hω _ x
+  exact σ.tames_symplecticFormAt_J σ.isNondegenerate _ x
 
 /-- The energy density of a map `u` that solves the Floer equation at `z` for the structure
 `σ.cylinderJ φ p z`, with any perturbation, is nonnegative at `z`. -/
@@ -284,7 +285,7 @@ theorem floerEnergyDensity_nonneg_of_isComplexLinearMap_cylinderJ (σ : JHSimple
       (σ.cylinderJ φ p z (u z)) (ω.perturbedMFDeriv Ks Kt u z).toLinearMap) :
     0 ≤ ω.floerEnergyDensity Ks Kt u z :=
   SmoothTwoForm.floerEnergyDensity_nonneg σ.isNondegenerate
-    (σ.tames_symplecticFormAt_cylinderJ σ.isNondegenerate φ p z (u z)) h
+    (σ.tames_symplecticFormAt_cylinderJ φ p z (u z)) h
 
 /-- For a `C¹` map `u`, the energy density of `u` with the perturbation `σ.cylinderKt φ p dt` is
 continuous. -/
@@ -296,18 +297,18 @@ theorem continuous_floerEnergyDensity_cylinderKt (σ : JHSimplex ω n)
   exact σ.isNondegenerate.continuous_floerEnergyDensity_zero_left
     ((σ.contMDiff_flowLineHamiltonian _).of_le (by simp)) hu
 
-/-- **Uniform tameness along the shifted cylinders.** On a compact manifold `M`, for a
-nondegenerate `ω` and a `C¹` map `e : M → F` into a normed space, there is `c > 0` with
-`c ‖d e v‖² ≤ ω(v, J v)` for the structure `J = σ.cylinderJ φ p z x` at every parameter `p`, every
-domain point `z` and every tangent vector `v` at every point `x` of `M`. This is the hypothesis on
-the structures of the parametric compactness theorem of
-`SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Parametric`. -/
+/-- **Uniform tameness along the shifted cylinders.** On a compact manifold `M`, for a `C¹` map
+`e : M → F` into a normed space, there is `c > 0` with `c ‖d e v‖² ≤ ω(v, J v)` for the structure
+`J = σ.cylinderJ φ p z x` at every parameter `p`, every domain point `z` and every tangent vector
+`v` at every point `x` of `M`. This is the hypothesis on the structures of the parametric
+compactness theorem of `SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Parametric`. -/
 theorem exists_pos_forall_mul_norm_mvfderiv_sq_le_cylinderJ [CompactSpace M]
-    (hω : ω.IsNondegenerate) (σ : JHSimplex ω n) (φ : P → orderPolytope (Fin n)) {F : Type*}
+    (σ : JHSimplex ω n) (φ : P → orderPolytope (Fin n)) {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) :
     ∃ c > 0, ∀ (p : P) (z : ℝ × ℝ) (x : M) (v : TangentSpace I x),
-      c * ‖mvfderiv I e x v‖ ^ 2 ≤ hω.symplecticFormAt x v (σ.cylinderJ φ p z x v) := by
-  obtain ⟨c, hc, h⟩ := σ.exists_pos_forall_mul_norm_mvfderiv_sq_le hω he
+      c * ‖mvfderiv I e x v‖ ^ 2 ≤
+        σ.isNondegenerate.symplecticFormAt x v (σ.cylinderJ φ p z x v) := by
+  obtain ⟨c, hc, h⟩ := σ.exists_pos_forall_mul_norm_mvfderiv_sq_le σ.isNondegenerate he
   exact ⟨c, hc, fun p z x v ↦ by rw [cylinderJ_apply]; exact h _ x v⟩
 
 /-- **Uniform bound on the Hamiltonian vector fields along the shifted cylinders.** On a compact
@@ -340,7 +341,7 @@ theorem exists_isUniformFloerData_cylinderJ_cylinderKt [CompactSpace M] [NormedA
     ∃ c B, σ.isNondegenerate.IsUniformFloerData e (σ.cylinderJ φ) (fun _ _ _ ↦ 0)
       (σ.cylinderKt φ) (U ×ˢ univ) U univ c B := by
   obtain ⟨c, hc, hJc⟩ :=
-    σ.exists_pos_forall_mul_norm_mvfderiv_sq_le_cylinderJ σ.isNondegenerate φ he
+    σ.exists_pos_forall_mul_norm_mvfderiv_sq_le_cylinderJ φ he
   obtain ⟨B, hB₀, hB⟩ := σ.exists_forall_norm_mvfderiv_hamiltonianVectorField_cylinderKt_le φ he
   exact ⟨c, B,
     { isOpen := hU.prod isOpen_univ
@@ -350,7 +351,7 @@ theorem exists_isUniformFloerData_cylinderJ_cylinderKt [CompactSpace M] [NormedA
         ω.contDiffOn_hamiltonianVectorFieldInChartAt_zero α
       contDiffOn_hamiltonianVectorField_t :=
         σ.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt hφ
-      tames p _ z _ := σ.tames_symplecticFormAt_cylinderJ σ.isNondegenerate φ p z
+      tames p _ z _ := σ.tames_symplecticFormAt_cylinderJ φ p z
       pos := hc
       mul_norm_sq_le p _ z _ := hJc p z
       norm_le_s _ _ _ _ x :=
