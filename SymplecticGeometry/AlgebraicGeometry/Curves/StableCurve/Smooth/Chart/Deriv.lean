@@ -254,11 +254,8 @@ theorem exists_fderiv_plumbChart_node (f : C.Flag) :
   set w₀ : Fin (Fintype.card L - 3) → ℂ := Pi.single x 1
   -- On the line through `w₀`, only the gluing parameter of `f` moves.
   have hP (τ : ℂ) : P (τ • w₀) = (0, Pi.single f τ) := by
-    refine Prod.ext (funext fun p ↦ ?_) (funext fun g ↦ ?_)
-    · by_cases hp : (C.chartLabels hC).IsTriplePoint p
-      · simp [P, hp]
-      · simp [P, (C.chartLabels hC).plumbParams_fst_of_not_isTriplePoint _ hp, w₀, hx]
-    · simp [P, w₀, hx, Pi.single_apply]
+    rw [show τ • w₀ = Pi.single x τ by simp [w₀, ← Pi.single_smul']]
+    exact (C.chartLabels hC).plumbParams_single_node f τ
   have hw₀ : D w₀ x = c := by
     refine (C.hasDerivAt_plumbChart_smul hC w₀ x).unique ?_
     simpa only [plumbChart_def, ← hP_def, hP] using hder
