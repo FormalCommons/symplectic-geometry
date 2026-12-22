@@ -391,10 +391,13 @@ need `Stratum/AtlasIndex.lean` of *Flow category diagrams*, are in
   (finiteness of Tau Ceti's isotropy group `AuxiliaryAut.isotropy` of $w$),
   and `Floer.Trajectory.isStable_iff_forall_trivial` (stability holds iff
   each component on which the data are trivial carries three or more
-  special points), which the plan proves in `4YYDM`. Its proof is Tau
-  Ceti's assembly: `AuxiliaryAut.finite_isotropy_of_forall_finite_setOf`
-  for one direction, `finite_fixingSubgroup_of_finite_isotropy` and
-  `two_lt_encard_specialPoints_of_finite_isotropy` for the other. On a
+  special points), which the plan proves in `4YYDM`. One direction is Tau
+  Ceti's `AuxiliaryAut.finite_isotropy_of_forall_finite_setOf`; the
+  necessary direction comes from
+  `PreTrajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`,
+  which on a trivial sphere, where $w$ is constant, is Tau Ceti's
+  `Diffeomorph.infinite_fixingSubgroup_of_encard_le_two`, and on a trivial
+  cylinder uses the dilations. On a
   sphere where $u$ is not constant the componentwise input is Tau Ceti's
   `finite_setOf_comp_eq_of_isPseudoholomorphic`; on a cylinder it is
   proved here: the only translations commuting with $w$ are the
