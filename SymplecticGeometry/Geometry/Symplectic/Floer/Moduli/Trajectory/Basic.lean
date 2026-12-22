@@ -76,6 +76,8 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   representatives.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mem_nodeSet_or_eq_mk_marking_point_of_notMem_punctured`
   says that the points outside the punctured domain are nodes or the marks `x⁻` and `x⁺`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.normalizationMap`: a map on the punctured domain,
+  read on the normalization, with a given value at the points outside the punctured domain.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_of_notMem_range` and
   `SymplecticGeometry.Floer.TrajectoryDomain.mk_coe_mem_punctured`: the components that are not
   cylinders, and the points of `ℂ \ {0}` of every component, lie in the punctured domain.
@@ -481,6 +483,48 @@ theorem mk_coe_mem_punctured (v : D.V) {z : ℂ} (hz : z ≠ 0) :
   D.mk_mem_punctured_iff.2 fun _ ↦
     ⟨fun h ↦ hz (OnePoint.coe_injective (eq_of_heq (Sigma.mk.inj h).2)),
       fun h ↦ OnePoint.coe_ne_infty z (eq_of_heq (Sigma.mk.inj h).2)⟩
+
+section normalizationMap
+
+variable {Y : Type*}
+
+open Classical in
+/-- **A map on the punctured domain, on the normalization.** The map `u` on the punctured domain,
+read at the points of the normalization whose classes lie in the punctured domain, and taking the
+value `c` at the other points: the points `0` and `∞` of the cylinders. -/
+def normalizationMap (u : D.punctured → Y) (c : Y) : (Σ _ : D.V, OnePoint ℂ) → Y := fun z ↦
+  if h : Quotient.mk (gluedRelSetoid D.data) z ∈ D.punctured then u ⟨_, h⟩ else c
+
+theorem normalizationMap_def (u : D.punctured → Y) (c : Y) :
+    D.normalizationMap u c = fun z ↦
+      open Classical in
+      if h : Quotient.mk (gluedRelSetoid D.data) z ∈ D.punctured then u ⟨_, h⟩ else c :=
+  (rfl)
+
+/-- At a point whose class lies in the punctured domain, `normalizationMap u c` is `u` at that
+class. -/
+@[simp]
+theorem normalizationMap_of_mem (u : D.punctured → Y) (c : Y) {z : Σ _ : D.V, OnePoint ℂ}
+    (hz : Quotient.mk (gluedRelSetoid D.data) z ∈ D.punctured) :
+    D.normalizationMap u c z = u ⟨_, hz⟩ := by
+  simp [normalizationMap_def, hz]
+
+/-- At a point whose class is not in the punctured domain, `normalizationMap u c` is `c`. -/
+@[simp]
+theorem normalizationMap_of_notMem (u : D.punctured → Y) (c : Y) {z : Σ _ : D.V, OnePoint ℂ}
+    (hz : Quotient.mk (gluedRelSetoid D.data) z ∉ D.punctured) :
+    D.normalizationMap u c z = c := by
+  simp [normalizationMap_def, hz]
+
+/-- At a point whose class is the point `p` of the punctured domain, `normalizationMap u c` is
+`u p`. -/
+theorem normalizationMap_eq_of_mk_eq (u : D.punctured → Y) (c : Y) {z : Σ _ : D.V, OnePoint ℂ}
+    {p : D.punctured} (hp : Quotient.mk (gluedRelSetoid D.data) z = (p : GluedCurve D.data)) :
+    D.normalizationMap u c z = u p := by
+  rw [D.normalizationMap_of_mem u c (hp ▸ p.property)]
+  exact congrArg u (Subtype.ext hp)
+
+end normalizationMap
 
 /-! ### The cylinder and the point to which a component is attached -/
 

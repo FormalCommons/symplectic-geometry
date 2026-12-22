@@ -1,0 +1,334 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Divisor
+public import Mathlib.Geometry.Manifold.MFDeriv.Defs
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Arith
+import TauCeti.Analysis.Calculus.TangentCone.Basic
+
+/-!
+# Transversality of a map to a divisor with corners at a point
+
+A thickening datum of a Floer trajectory carries a divisor `D ⊆ M × S¹ × Δⁿ` with a chart of
+`Trajectory/Divisor.lean` at each of its points, and a thickened trajectory meets `D`
+transversally. This file states that condition at a point, for a map `f` from any manifold `S`
+into `X = M × S¹ × ℝⁿ`: at a point `z` with `f z ∈ D`, and through a chart `c` of `D` whose source
+contains `f z`, the two normal coordinates `normal₁`, `normal₂` of the model of `c`, composed with
+the derivatives of `c.chart` at `f z` and of `f` at `z`, give a linear map onto `ℝ × ℝ`.
+
+The condition does not depend on the chart. On the divisor set of a model, the positive tangent
+cone at `0` spans exactly the kernel of the two normal coordinates
+(`DivisorModel.span_posTangentConeAt_divisorSet_zero`). Recentring both charts at the
+point (`DivisorChart.recenter`) changes neither the normal coordinates nor the derivative of the
+chart there, and the derivative at `0` of the transition between two charts at one point carries
+the positive tangent cone of one divisor set into that of the other
+(`DivisorChart.mapsTo_fderiv_transition`). So the two charts have the same kernel of normal
+coordinates in the tangent space of `X` (`DivisorChart.ker_normalDeriv_eq`), and a linear map
+composed with either is onto exactly when its range and that kernel span the tangent space
+(`LinearMap.map_eq_top_iff`).
+
+## Main definitions
+
+* `SymplecticGeometry.Floer.DivisorModel.normalMap`: the two normal coordinates of a model.
+* `SymplecticGeometry.Floer.DivisorChart.normalDeriv`: the normal coordinates of a chart composed
+  with its derivative at a point.
+* `SymplecticGeometry.Floer.IsTransverseAt I_S I D f z`: `f` is transverse to `D` at `z`.
+* `SymplecticGeometry.Floer.IsTransverse I_S I D f`: `f` is transverse to `D` at every point.
+
+## Main results
+
+* `SymplecticGeometry.Floer.DivisorChart.ker_normalDeriv_eq`: two charts of `D` whose sources
+  contain a point of `D` have the same kernel of normal coordinates there.
+* `SymplecticGeometry.Floer.isTransverseAt_iff`: transversality at a point can be checked through
+  any one chart whose source contains the image of the point.
+* `SymplecticGeometry.Floer.isTransverseAt_of_notMem` and
+  `SymplecticGeometry.Floer.isTransverse_of_forall_notMem`: a map that misses `D` is transverse
+  to it.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Definition 10.3.2, the transversality of a thickened
+  Floer trajectory to the divisor of a thickening datum. Pardon asks that the derivative of the
+  map be onto the quotient of the tangent space of `X` by that of `D`; here `D` is seen only
+  through its charts, whose normal coordinates identify that quotient with `ℝ × ℝ`, since the
+  span of the positive tangent cone at `0` of the divisor set of a model is their kernel
+  (`DivisorModel.span_posTangentConeAt_divisorSet_zero`). The other conditions of that item
+  (no node or mark is sent into `D`, and the closure of the image misses the essential boundary)
+  are not part of the predicate.
+-/
+
+public section
+
+open Set Module Function
+open scoped Manifold Topology
+
+namespace SymplecticGeometry.Floer
+
+/-! ### The normal coordinates of a model -/
+
+namespace DivisorModel
+
+variable {N : ℕ} (m : DivisorModel N)
+
+/-- The two normal coordinates `normal₁`, `normal₂` of a model, as a continuous linear map
+`ℝ^N → ℝ × ℝ`. -/
+noncomputable def normalMap : (Fin N → ℝ) →L[ℝ] ℝ × ℝ :=
+  (ContinuousLinearMap.proj m.normal₁).prod (ContinuousLinearMap.proj m.normal₂)
+
+@[simp]
+theorem normalMap_apply (y : Fin N → ℝ) : m.normalMap y = (y m.normal₁, y m.normal₂) :=
+  (rfl)
+
+theorem mem_ker_normalMap_iff {y : Fin N → ℝ} :
+    y ∈ m.normalMap.ker ↔ y m.normal₁ = 0 ∧ y m.normal₂ = 0 := by
+  simp [Prod.ext_iff]
+
+/-- The normal coordinates of a model take every value. -/
+theorem surjective_normalMap : Surjective m.normalMap := fun x ↦
+  ⟨Pi.single m.normal₁ x.1 + Pi.single m.normal₂ x.2, by
+    simp [m.normal₁_ne_normal₂, m.normal₁_ne_normal₂.symm]⟩
+
+/-- Recentring a model keeps its normal coordinates. -/
+@[simp]
+theorem normalMap_recenter (z : Fin N → ℝ) : (m.recenter z).normalMap = m.normalMap := by
+  ext1 y
+  simp
+
+/-- The divisor set lies in the kernel of the normal coordinates. -/
+theorem divisorSet_subset_ker_normalMap :
+    m.divisorSet ⊆ (m.normalMap.ker : Set (Fin N → ℝ)) := fun _ hy ↦ by
+  obtain ⟨-, h₁, h₂, -⟩ := mem_divisorSet_iff.1 hy
+  exact m.mem_ker_normalMap_iff.2 ⟨h₁, h₂⟩
+
+/-- The positive tangent cone of the divisor set at any of its points lies in the kernel of the
+normal coordinates. -/
+theorem posTangentConeAt_divisorSet_subset_ker_normalMap {z : Fin N → ℝ} (hz : z ∈ m.divisorSet) :
+    posTangentConeAt m.divisorSet z ⊆ (m.normalMap.ker : Set (Fin N → ℝ)) := by
+  refine tangentConeAt_mono_field.trans ((tangentConeAt_mono (𝕜 := ℝ)
+    m.divisorSet_subset_ker_normalMap).trans ?_)
+  rw [Submodule.tangentConeAt_eq _ m.normalMap.isClosed_ker (m.divisorSet_subset_ker_normalMap hz)]
+
+/-- The kernel of the normal coordinates is spanned by the positive tangent cone at `0` of the
+divisor set: a vector `v` there is the difference of the two points `v + w` and `w` of the
+divisor set, where `w` has the absolute values of the coordinates of `v` off the normal ones. -/
+theorem ker_normalMap_le_span_posTangentConeAt :
+    m.normalMap.ker ≤ Submodule.span ℝ (posTangentConeAt m.divisorSet 0) := by
+  intro v hv
+  rw [mem_ker_normalMap_iff] at hv
+  set w : Fin N → ℝ := fun i ↦ if i = m.normal₁ ∨ i = m.normal₂ then 0 else |v i| with hw
+  have hmem : ∀ i, i ≠ m.normal₁ → i ≠ m.normal₂ → ∀ y : Fin N → ℝ, y i = v i + w i ∨ y i = w i →
+      0 ≤ y i := by
+    intro i h₁ h₂ y hy
+    have : w i = |v i| := by simp [hw, h₁, h₂]
+    rcases hy with hy | hy <;> rw [hy, this]
+    · linarith [neg_abs_le (v i)]
+    · exact abs_nonneg _
+  have hcone : ∀ y ∈ m.divisorSet, y ∈ posTangentConeAt m.divisorSet 0 := fun y hy ↦
+    mem_posTangentConeAt_of_segment_subset (by
+      simpa using m.convex_divisorSet.segment_subset m.zero_mem_divisorSet hy)
+  have hw₁ : w m.normal₁ = 0 := by simp [hw]
+  have hw₂ : w m.normal₂ = 0 := by simp [hw]
+  have hD : ∀ y : Fin N → ℝ, (∀ i, y i = v i + w i) ∨ (∀ i, y i = w i) → y ∈ m.divisorSet := by
+    intro y hy
+    have hy' : ∀ i, y i = v i + w i ∨ y i = w i := fun i ↦ hy.imp (· i) (· i)
+    refine mem_divisorSet_iff.2 ⟨mem_ambientSet_iff.2 fun i hi ↦
+      hmem i (fun h ↦ m.normal₁_notMem_corners (h ▸ hi))
+        (fun h ↦ m.normal₂_notMem_corners (h ▸ hi)) y (hy' i),
+      ?_, ?_, fun c hc ↦ hmem c (m.extra_ne_normal₁ c hc) (m.extra_ne_normal₂ c hc) y (hy' c)⟩
+    · rcases hy' m.normal₁ with h | h <;> simp [h, hv.1, hw₁]
+    · rcases hy' m.normal₂ with h | h <;> simp [h, hv.2, hw₂]
+  have h₁ := hcone (v + w) (hD _ (.inl fun _ ↦ rfl))
+  have h₂ := hcone w (hD _ (.inr fun _ ↦ rfl))
+  simpa using Submodule.sub_mem _ (Submodule.subset_span h₁) (Submodule.subset_span h₂)
+
+/-- The positive tangent cone at `0` of the divisor set spans the kernel of the normal
+coordinates. -/
+theorem span_posTangentConeAt_divisorSet_zero :
+    Submodule.span ℝ (posTangentConeAt m.divisorSet 0) = m.normalMap.ker :=
+  le_antisymm (Submodule.span_le.2
+      (m.posTangentConeAt_divisorSet_subset_ker_normalMap m.zero_mem_divisorSet))
+    m.ker_normalMap_le_span_posTangentConeAt
+
+end DivisorModel
+
+/-! ### The normal coordinates of a chart in the tangent space -/
+
+section Charts
+
+variable {E_S H_S : Type*} [NormedAddCommGroup E_S] [NormedSpace ℝ E_S] [TopologicalSpace H_S]
+  (I_S : ModelWithCorners ℝ E_S H_S) {S : Type*} [TopologicalSpace S] [ChartedSpace H_S S]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {I : ModelWithCorners ℝ E E}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] {n : ℕ}
+  {D : Set (M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n))}
+  {p p' q : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)}
+
+namespace DivisorChart
+
+/-- The normal coordinates of a chart `c` composed with the derivative of `c.chart` at a point
+`x` of `X = M × S¹ × ℝⁿ`: a linear map from the tangent space of `X` at `x` to `ℝ × ℝ`. -/
+noncomputable def normalDeriv (c : DivisorChart I D p) (x : M × AddCircle (1 : ℝ) × (Fin n → ℝ)) :
+    TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) x →L[ℝ] ℝ × ℝ :=
+  c.model.normalMap.comp
+    (mfderiv (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) 𝓘(ℝ, Fin (finrank ℝ E + 1 + n) → ℝ) c.chart x)
+
+theorem normalDeriv_def (c : DivisorChart I D p) (x : M × AddCircle (1 : ℝ) × (Fin n → ℝ)) :
+    c.normalDeriv x = c.model.normalMap.comp
+      (mfderiv (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) 𝓘(ℝ, Fin (finrank ℝ E + 1 + n) → ℝ)
+        c.chart x) :=
+  (rfl)
+
+/-- On the source of a chart, its normal coordinates in the tangent space take every value. -/
+theorem surjective_normalDeriv (c : DivisorChart I D p) {x : M × AddCircle (1 : ℝ) × (Fin n → ℝ)}
+    (hx : x ∈ c.chart.source) : Surjective (c.normalDeriv x) :=
+  c.model.surjective_normalMap.comp (c.mdifferentiable.mfderiv_surjective hx)
+
+/-- Recentring a chart changes neither its normal coordinates nor its derivative. -/
+@[simp]
+theorem normalDeriv_recenter (c : DivisorChart I D p) (hq : q ∈ D)
+    (h : simplexIncl M n q ∈ c.chart.source) (x : M × AddCircle (1 : ℝ) × (Fin n → ℝ)) :
+    (c.recenter hq h).normalDeriv x = c.normalDeriv x := by
+  have hc : ⇑(c.recenter hq h).chart = fun y ↦ c.chart y - c.chart (simplexIncl M n q) :=
+    funext (recenter_chart_apply c hq h)
+  rw [normalDeriv_def, normalDeriv_def, hc, mfderiv_sub_const, recenter_model,
+    DivisorModel.normalMap_recenter]
+
+/-- For two charts at the same point `p`, the kernel of the normal coordinates of the first at
+`p` lies in that of the second: the derivative at `0` of the transition carries the span of the
+positive tangent cone of the first divisor set, which contains that kernel, into the span of that
+of the second, which lies in its kernel. -/
+theorem ker_normalDeriv_le (c c' : DivisorChart I D p) :
+    (c.normalDeriv (simplexIncl M n p)).ker ≤
+      (c'.normalDeriv (simplexIncl M n p)).ker := by
+  set τ := c.chart.symm ≫ₕ c'.chart
+  have hτ : (c'.chart : _ → _) =ᶠ[𝓝 (simplexIncl M n p)] τ ∘ c.chart := by
+    filter_upwards [c.chart.open_source.mem_nhds c.mem_source] with y hy
+    rw [Function.comp_apply, OpenPartialHomeomorph.coe_trans, Function.comp_apply,
+      c.chart.left_inv hy]
+  have hτ0 : HasMFDerivAt 𝓘(ℝ, Fin (finrank ℝ E + 1 + n) → ℝ)
+      𝓘(ℝ, Fin (finrank ℝ E + 1 + n) → ℝ) τ (c.chart (simplexIncl M n p)) (fderiv ℝ τ 0) := by
+    rw [c.chart_apply]
+    exact (hasFDerivAt_transition c c').hasMFDerivAt
+  have hd : mfderiv (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) 𝓘(ℝ, Fin (finrank ℝ E + 1 + n) → ℝ)
+      c'.chart (simplexIncl M n p) = (fderiv ℝ τ 0).comp
+        (mfderiv (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) 𝓘(ℝ, Fin (finrank ℝ E + 1 + n) → ℝ)
+          c.chart (simplexIncl M n p)) :=
+    HasMFDerivAt.mfderiv <| HasMFDerivAt.congr_of_eventuallyEq_abuse
+      (hτ0.comp _ (c.mdifferentiable.mdifferentiableAt c.mem_source).hasMFDerivAt) hτ
+  have hspan : Submodule.span ℝ (posTangentConeAt c.model.divisorSet 0) ≤
+      c'.model.normalMap.ker.comap (fderiv ℝ τ 0 : _ →ₗ[ℝ] _) :=
+    Submodule.span_le.2 fun v hv ↦ c'.model.posTangentConeAt_divisorSet_subset_ker_normalMap
+      c'.model.zero_mem_divisorSet
+      (mapsTo_fderiv_transition c c' c.image_source_inter_image c'.image_source_inter_image hv)
+  intro v hv
+  rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, normalDeriv_def] at hv ⊢
+  rw [hd]
+  exact LinearMap.mem_ker.1 (Submodule.mem_comap.1
+    (hspan (c.model.ker_normalMap_le_span_posTangentConeAt (LinearMap.mem_ker.2 hv))))
+
+/-- **The normal coordinates of two charts have the same kernel.** Two charts of `D`, at any
+points, whose sources contain a point `x` of `D`, have the same kernel of normal coordinates in the
+tangent space of `X` at `x`: recentring both at `x` reduces this to two charts at one point
+(`ker_normalDeriv_le`). -/
+theorem ker_normalDeriv_eq (c : DivisorChart I D p) (c' : DivisorChart I D p')
+    {x : M × AddCircle (1 : ℝ) × (Fin n → ℝ)} (hx : x ∈ simplexIncl M n '' D)
+    (h : x ∈ c.chart.source) (h' : x ∈ c'.chart.source) :
+    (c.normalDeriv x).ker = (c'.normalDeriv x).ker := by
+  obtain ⟨q, hq, rfl⟩ := hx
+  rw [← normalDeriv_recenter c hq h, ← normalDeriv_recenter c' hq h']
+  exact le_antisymm (ker_normalDeriv_le _ _) (ker_normalDeriv_le _ _)
+
+/-- Composed with a linear map `L` into the tangent space at a point `x` of `D`, the normal
+coordinates of one chart whose source contains `x` are onto exactly when those of another are. -/
+theorem surjective_normalDeriv_comp_iff {F : Type*} [AddCommGroup F] [Module ℝ F]
+    [TopologicalSpace F] (c : DivisorChart I D p) (c' : DivisorChart I D p')
+    {x : M × AddCircle (1 : ℝ) × (Fin n → ℝ)} (hx : x ∈ simplexIncl M n '' D)
+    (h : x ∈ c.chart.source) (h' : x ∈ c'.chart.source)
+    (L : F →L[ℝ] TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) x) :
+    Surjective ((c.normalDeriv x).comp L) ↔ Surjective ((c'.normalDeriv x).comp L) := by
+  have key : ∀ A : TangentSpace (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) x →L[ℝ] ℝ × ℝ,
+      Surjective A → (Surjective (A.comp L) ↔ LinearMap.range (L : F →ₗ[ℝ] _) ⊔ A.ker = ⊤) :=
+    fun A hA ↦ by
+      rw [← ContinuousLinearMap.coe_coe, ← LinearMap.range_eq_top,
+        ContinuousLinearMap.toLinearMap_comp, LinearMap.range_comp,
+        LinearMap.map_eq_top_iff (LinearMap.range_eq_top.2 hA)]
+  rw [key _ (c.surjective_normalDeriv h), key _ (c'.surjective_normalDeriv h'),
+    ker_normalDeriv_eq c c' hx h h']
+
+end DivisorChart
+
+/-! ### Transversality at a point -/
+
+variable (I D) in
+/-- **Transversality to a divisor at a point.** A map `f : S → M × S¹ × ℝⁿ` is transverse to
+`D ⊆ M × S¹ × Δⁿ` at `z` if, when `f z` lies in `D`, for every chart `c` of `D` whose source
+contains `f z`, the normal coordinates of `c` composed with the derivatives of `c.chart` at `f z`
+and of `f` at `z` are onto `ℝ × ℝ`. By `isTransverseAt_iff`, one such chart is enough.
+The predicate does not ask that `D` have a chart at `f z`; at a point of `D` that no chart covers
+it holds vacuously, so it is meant for divisors with `IsDivisorModel I D`. -/
+def IsTransverseAt (f : S → M × AddCircle (1 : ℝ) × (Fin n → ℝ)) (z : S) : Prop :=
+  f z ∈ simplexIncl M n '' D → ∀ (p : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n))
+    (c : DivisorChart I D p), f z ∈ c.chart.source →
+      Surjective ((c.normalDeriv (f z)).comp
+        (mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z))
+
+variable (I D) in
+/-- A map `f : S → M × S¹ × ℝⁿ` is transverse to `D` if it is transverse to `D` at every point. -/
+def IsTransverse (f : S → M × AddCircle (1 : ℝ) × (Fin n → ℝ)) : Prop :=
+  ∀ z, IsTransverseAt I_S I D f z
+
+variable {I_S} {f : S → M × AddCircle (1 : ℝ) × (Fin n → ℝ)} {z : S}
+
+theorem isTransverseAt_def :
+    IsTransverseAt I_S I D f z ↔ (f z ∈ simplexIncl M n '' D →
+      ∀ (p : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)) (c : DivisorChart I D p),
+        f z ∈ c.chart.source →
+          Surjective ((c.normalDeriv (f z)).comp
+            (mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z))) :=
+  Iff.rfl
+
+theorem isTransverse_iff : IsTransverse I_S I D f ↔ ∀ z, IsTransverseAt I_S I D f z :=
+  Iff.rfl
+
+/-- A map transverse to `D` is transverse to `D` at each point. -/
+theorem IsTransverse.isTransverseAt (h : IsTransverse I_S I D f) (z : S) :
+    IsTransverseAt I_S I D f z :=
+  isTransverse_iff.1 h z
+
+/-- **Transversality can be checked through one chart.** At a point `z` with `f z ∈ D`, for any
+chart `c` of `D` whose source contains `f z`, `f` is transverse to `D` at `z` exactly when the
+normal coordinates of `c` composed with the derivatives of `c.chart` and of `f` are onto. -/
+theorem isTransverseAt_iff (hz : f z ∈ simplexIncl M n '' D) (c : DivisorChart I D p)
+    (hc : f z ∈ c.chart.source) :
+    IsTransverseAt I_S I D f z ↔
+      Surjective ((c.normalDeriv (f z)).comp
+        (mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z)) := by
+  rw [isTransverseAt_def]
+  exact ⟨fun h ↦ h hz p c hc,
+    fun h _ _ c' hc' ↦ (c.surjective_normalDeriv_comp_iff c' hz hc hc' _).1 h⟩
+
+/-- A map is transverse to `D` at a point that it does not send into `D`. -/
+theorem isTransverseAt_of_notMem (h : f z ∉ simplexIncl M n '' D) :
+    IsTransverseAt I_S I D f z :=
+  isTransverseAt_def.2 fun h' ↦ (h h').elim
+
+/-- **A map that misses a divisor is transverse to it.** -/
+theorem isTransverse_of_forall_notMem (h : ∀ z, f z ∉ simplexIncl M n '' D) :
+    IsTransverse I_S I D f :=
+  isTransverse_iff.2 fun z ↦ isTransverseAt_of_notMem (h z)
+
+/-- **Every map is transverse to the empty divisor.** -/
+@[simp]
+theorem isTransverse_empty : IsTransverse I_S I (∅ : Set (M × AddCircle (1 : ℝ) ×
+    TauCeti.orderPolytope (Fin n))) f :=
+  isTransverse_of_forall_notMem fun _ ↦ by simp
+
+end Charts
+
+end SymplecticGeometry.Floer
