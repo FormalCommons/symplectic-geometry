@@ -249,7 +249,7 @@ contains.
   `ContinuousMap.singularHomologyMap ℤ 2 f (addCircleProdFundamentalClass 1 1)`
   of the parameter torus along that map `f`
   (`AlgebraicTopology/Homotopy/LoopSpace/ParameterTorus.lean`).
-- Mathlib and Tau Ceti: a cylinder from `x` to `y` is a
+- Mathlib and Tau Ceti: Mathlib models cylinders joining `x` and `y` as
   `ContinuousMap.Homotopy x y`, with `Homotopy.refl`, `.trans`, `.symm`,
   `apply_zero` and `apply_one`; `ContinuousMap.homotopic_iff_joined`
   (Tau Ceti, `Topology/Homotopy/Homotopic/With.lean`) says that two maps are
