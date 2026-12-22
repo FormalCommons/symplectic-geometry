@@ -576,6 +576,12 @@ theorem mem_unfoldableCharts_iff {g n r : ℕ} {𝒰 : ∀ r, Set (CurveChart g 
     {c : CurveChart g n r} : c ∈ unfoldableCharts 𝒰 r ↔ c ∈ 𝒰 r ∧ c.HasUnfoldings :=
   Iff.rfl
 
+/-- The charts with unfoldings of a family of charts are among those of any larger family. -/
+theorem unfoldableCharts_mono {g n : ℕ} {𝒰 𝒱 : ∀ r, Set (CurveChart g n r)}
+    (h : ∀ r, 𝒰 r ⊆ 𝒱 r) (r : ℕ) : unfoldableCharts 𝒰 r ⊆ unfoldableCharts 𝒱 r := fun _ hc ↦
+  mem_unfoldableCharts_iff.2
+    ⟨h r (mem_unfoldableCharts_iff.1 hc).1, (mem_unfoldableCharts_iff.1 hc).2⟩
+
 /-- A family `𝒰` of charts of stable curves, given for each number `r` of auxiliary marks, covers
 the stable curves by charts with unfoldings: for every `r`, every stable curve with `r` auxiliary
 marks is the class of a point of the base of a chart of `𝒰 r` that has unfoldings. -/
@@ -591,8 +597,7 @@ theorem isUnfoldingCover_iff {g n : ℕ} {𝒰 : ∀ r, Set (CurveChart g n r)} 
 theorem IsUnfoldingCover.mono {g n : ℕ} {𝒰 𝒱 : ∀ r, Set (CurveChart g n r)}
     (h𝒰 : IsUnfoldingCover 𝒰) (h : ∀ r, 𝒰 r ⊆ 𝒱 r) : IsUnfoldingCover 𝒱 := fun r x ↦
   let ⟨c, hc, hx⟩ := h𝒰 r x
-  ⟨c, mem_unfoldableCharts_iff.2 ⟨h r (mem_unfoldableCharts_iff.1 hc).1,
-    (mem_unfoldableCharts_iff.1 hc).2⟩, hx⟩
+  ⟨c, unfoldableCharts_mono h r hc, hx⟩
 
 end StableMap
 
