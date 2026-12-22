@@ -29,7 +29,7 @@ representation `V ⊗ k[G]` with `σ` (`Representation.isIntertwiningMap_funLeft
 lift of `L` through the representation induced from the trivial subgroup. Mathlib's
 `Representation.freeLift` is the same sum on the free representation `α →₀ G →₀ k`, which needs
 `V` to be free on `α`; here `V` is any module and the domain is the functions `G → V`. The proof
-of `Representation.funLeftLift_funLeft`, by the change of variable `g ↦ γ⁻¹ * g`, follows a step of
+of `Representation.funLeftLift_funLeft`, by the change of variable `h ↦ g⁻¹ * h`, follows a step of
 the proof of Tau Ceti's `Representation.id_mem_range_norm_linHom_of_ker_norm_le`, which defines
 the same sum there for a submodule `W` of `V` and keeps it local to that proof.
 -/
