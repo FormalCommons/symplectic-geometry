@@ -30,8 +30,11 @@ coordinate of a transition map is a cross ratio of the inverse of a chart, finit
 overlap: the transition maps are smooth, even complex analytic.
 
 The charted space structure and the manifold structure are scoped instances, in the namespace
-`SymplecticGeometry.StableCurve.Moduli`: a global instance on every `Moduli L` would also chart
-`Moduli (Option L)`, the total space of the universal curve, which is only charted off its nodes.
+`SymplecticGeometry.StableCurve.Moduli`, so that they are opt-in: `Moduli (Option L)` is also the
+total space of the universal curve over `Moduli L`, which is charted only off its nodes. Once the
+scope is opened, the instances chart every `Moduli L'` with `L'` finite, `Moduli (Option L)`
+included, so a file that charts the universal curve should not rely on instance search for its
+total space.
 
 ## Main definitions
 
@@ -176,7 +179,8 @@ variable (L) in
 `TreeCurve.moduliChart C hC` at the classes of stable trees `C`, and the chart at a point `w` is
 the chart at a stable tree whose class is `w` (`TreeCurve.exists_toModuli_eq`).
 
-It is a scoped instance: `Moduli (Option L)` is not charted as a whole. -/
+It is a scoped instance, so that it is opt-in; once the scope is opened it charts every
+`Moduli L'` with `L'` finite, `Moduli (Option L)` included. -/
 noncomputable scoped instance chartedSpace :
     ChartedSpace (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (Moduli L) where
   atlas := {e | ∃ (C : TreeCurve L) (hC : C.IsStable), e = C.moduliChart hC}
