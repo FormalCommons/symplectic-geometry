@@ -35,14 +35,15 @@ finite-dimensionality is assumed.
   `{z | ‖f₁ (P z)‖ ≤ r, ‖f₂ ((1 - P) z)‖ ≤ r}` of small radius.
 * `ContinuousLinearEquiv.mul_norm_le_norm_of_norm_sub_apply_le`: from `m + δ ≤ ‖B⁻¹‖⁻¹` and
   `‖w - B y‖ ≤ δ * ‖y‖`, `m * ‖y‖ ≤ ‖w‖`.
-* `ContinuousLinearMap.sub_mul_norm_le_norm_add_apply`: from `c * ‖v‖ ≤ ‖A v‖` for all `v` and
-  `‖B‖ ≤ b`, `(c - b) * ‖v‖ ≤ ‖(A + B) v‖`.
+* `ContinuousLinearMap.sub_mul_norm_le_norm_add_apply`: for semilinear maps, from
+  `c * ‖v‖ ≤ ‖A v‖` and `‖B‖ ≤ b`, `(c - b) * ‖v‖ ≤ ‖(A + B) v‖`.
 
 ## Implementation notes
 
 `ContinuousLinearMap.norm_le_two_mul_mul_norm_apply_of_mul_norm_sub_le` states on its own the
 perturbation step that Tau Ceti's `IsCompact.exists_forall_norm_le_mul_norm_apply` proves inside
-its proof, and its proof follows that step.
+its proof. Here it is derived from `ContinuousLinearMap.sub_mul_norm_le_norm_add_apply`, with the
+lower bound `C⁻¹` and the perturbation bound `(2 * C)⁻¹`.
 
 The dual bound at `x₀` comes from the open mapping theorem
 (`ContinuousLinearMap.exists_preimage_norm_le`). It passes to nearby `x` by
@@ -56,17 +57,19 @@ open scoped NNReal Topology
 
 section Seminormed
 
-variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [SeminormedAddCommGroup E]
-  [NormedSpace 𝕜 E] [SeminormedAddCommGroup F] [NormedSpace 𝕜 F]
+variable {𝕜 𝕜₂ E F : Type*} [NontriviallyNormedField 𝕜] [NontriviallyNormedField 𝕜₂]
+  {σ₁₂ : 𝕜 →+* 𝕜₂} [RingHomIsometric σ₁₂] [SeminormedAddCommGroup E] [NormedSpace 𝕜 E]
+  [SeminormedAddCommGroup F] [NormedSpace 𝕜₂ F]
 
-/-- If `A` is bounded below by `c`, so that `c * ‖v‖ ≤ ‖A v‖` for all `v`, and `‖B‖ ≤ b`, then
-`A + B` is bounded below by `c - b`. -/
-theorem ContinuousLinearMap.sub_mul_norm_le_norm_add_apply {A B : E →L[𝕜] F} {c b : ℝ}
-    (hA : ∀ v, c * ‖v‖ ≤ ‖A v‖) (hB : ‖B‖ ≤ b) (v : E) : (c - b) * ‖v‖ ≤ ‖(A + B) v‖ := by
+/-- If `c * ‖v‖ ≤ ‖A v‖` at a vector `v` and `‖B‖ ≤ b`, then `(c - b) * ‖v‖ ≤ ‖(A + B) v‖`. So
+adding an operator of norm at most `b` to one bounded below by `c` gives one bounded below by
+`c - b`. -/
+theorem ContinuousLinearMap.sub_mul_norm_le_norm_add_apply {A B : E →SL[σ₁₂] F} {c b : ℝ}
+    {v : E} (hA : c * ‖v‖ ≤ ‖A v‖) (hB : ‖B‖ ≤ b) : (c - b) * ‖v‖ ≤ ‖(A + B) v‖ := by
   have hBv := B.le_of_opNorm_le hB v
   have := norm_sub_le_norm_add (A v) (B v)
   rw [add_apply]
-  linarith [hA v]
+  linarith
 
 end Seminormed
 
@@ -83,12 +86,17 @@ theorem ContinuousLinearMap.norm_le_two_mul_mul_norm_apply_of_mul_norm_sub_le
     have hv : v = 0 := norm_le_zero_iff.1 <| (hC v).trans <|
       mul_nonpos_of_nonpos_of_nonneg hC0 (norm_nonneg _)
     simp [hv]
-  have h₁ : ‖T v‖ ≤ ‖S v‖ + ‖S - T‖ * ‖v‖ :=
-    calc ‖T v‖ = ‖S v - (S - T) v‖ := by simp
-      _ ≤ ‖S v‖ + ‖(S - T) v‖ := norm_sub_le _ _
-      _ ≤ ‖S v‖ + ‖S - T‖ * ‖v‖ := by gcongr; exact (S - T).le_opNorm v
-  nlinarith [hC v, mul_le_mul_of_nonneg_left h₁ hC0.le, norm_nonneg v,
-    mul_le_mul_of_nonneg_left hST (norm_nonneg v)]
+  -- `T` is bounded below by `C⁻¹` and `‖S - T‖ ≤ (2 * C)⁻¹`, so `S = T + (S - T)` is bounded
+  -- below by `C⁻¹ - (2 * C)⁻¹ = (2 * C)⁻¹`.
+  have hT : C⁻¹ * ‖v‖ ≤ ‖T v‖ := by
+    rw [inv_mul_le_iff₀ hC0]
+    exact hC v
+  have hST' : ‖S - T‖ ≤ (2 * C)⁻¹ := by
+    rw [← one_div, le_div_iff₀ (by positivity)]
+    linarith
+  have h := sub_mul_norm_le_norm_add_apply hT hST'
+  rwa [add_sub_cancel, show C⁻¹ - (2 * C)⁻¹ = (2 * C)⁻¹ by field_simp; ring,
+    inv_mul_le_iff₀ (by positivity)] at h
 
 /-- **A lower bound survives small perturbations, along a filter.** If `L : X → E →L[𝕜] F` tends
 to `T` along a filter `l` in operator norm and `‖v‖ ≤ C * ‖T v‖` for every `v`, then, eventually

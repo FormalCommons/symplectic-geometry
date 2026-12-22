@@ -184,7 +184,7 @@ theorem exists_sub_mul_norm_le_norm_fderiv_delReading_change
           3 / 2 * n * (C' * (k : ℝ) ^ (-1 / 2 : ℝ)) := by ring
     rw [this]
     exact hΔ.trans (add_le_add h₁ h₂)
-  have h := ContinuousLinearMap.sub_mul_norm_le_norm_add_apply hlow hΔ' v
+  have h := ContinuousLinearMap.sub_mul_norm_le_norm_add_apply (hlow v) hΔ'
   rwa [add_sub_cancel] at h
 
 omit [T2Space M] [I.Boundaryless] [RiemannianBundle fun x : M ↦ TangentSpace I x] in
