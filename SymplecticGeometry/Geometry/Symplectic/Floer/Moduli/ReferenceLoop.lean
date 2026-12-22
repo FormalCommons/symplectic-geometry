@@ -9,6 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder
+public import TauCeti.Topology.PathComponent
 import TauCeti.Geometry.Manifold.SmoothApprox.Basic
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Chern
 import TauCeti.Topology.Homotopy.Homotopic.With
@@ -22,21 +23,24 @@ symplectic trivialization of `TM` along it. This file packages such a choice for
 
 A free homotopy class of loops is a path component
 `c : ZerothHomotopy C(AddCircle (1 : ℝ), M)` of the free loop space.
-`SymplecticGeometry.Floer.ReferenceLoops I ω` chooses, for every such `c`,
+`SymplecticGeometry.Floer.ReferenceLoops I ω` extends Tau Ceti's
+`TauCeti.PathComponentBasepoints` of the free loop space, and chooses, for every such `c`,
 
-* a smooth loop `loop c : C(AddCircle 1, M)` in `c`;
-* a symplectic frame `frame c t : G ≃L[ℝ] T_(loop c t) M` along it, for `t ∈ [0, 1]`, with model
-  `G = EuclideanSpace ℂ (Fin (finrank ℝ E / 2))` and its form `Im ⟪·, ·⟫_ℂ`, taking the same value
-  at `t = 0` and `t = 1`. This is the model of Tau Ceti's `IsSmoothBasedCap.conleyZehnderIndex`,
-  and the frame is of the kind that Tau Ceti's `TauCeti.IsSmoothCylinder.conleyZehnderIndex` and
-  `TauCeti.SmoothTwoForm.frameConleyZehnderIndex` read: a frame along the periodic extension
-  `s ↦ loop c s` of the loop, on the unit interval, with `φ₀ 0 v = φ₀ 1 v`;
+* a smooth loop `point c : C(AddCircle 1, M)` in `c`, the basepoint of `c`;
+* a symplectic frame `frame c t : G ≃L[ℝ] T_(point c t) M` along it, for `t ∈ [0, 1]`, with
+  model `G = EuclideanSpace ℂ (Fin (finrank ℝ E / 2))` and its form `Im ⟪·, ·⟫_ℂ`, taking the same
+  value at `t = 0` and `t = 1`. This is the model of Tau Ceti's
+  `IsSmoothBasedCap.conleyZehnderIndex`, and the frame is of the kind that Tau Ceti's
+  `TauCeti.IsSmoothCylinder.conleyZehnderIndex` and `TauCeti.SmoothTwoForm.frameConleyZehnderIndex`
+  read: a frame along the periodic extension `s ↦ point c s` of the loop, on the unit interval,
+  with `φ₀ 0 v = φ₀ 1 v`;
 * when `c` contains a constant loop, the loop and the frame are both constant.
 
 `SymplecticGeometry.Floer.ReferenceLoops.nonempty` shows that such a choice exists for a
-fiberwise nondegenerate two-form on a compact manifold without boundary: a smooth loop in each
-class comes from Tau Ceti's Whitney approximation `ContinuousMap.exists_contMDiff_homotopic`, and
-a periodic frame along it from Tau Ceti's
+fiberwise nondegenerate two-form on a Hausdorff σ-compact manifold without boundary: a smooth loop
+in each class comes from Tau Ceti's Whitney approximation
+`ContinuousMap.exists_contMDiff_homotopic_of_isCompact_closure_range`, which applies since the
+circle is compact, and a periodic frame along it from Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.exists_isSymplecticFrame_loop`, which takes a periodic
 unitary frame for a compatible almost complex structure.
 
@@ -48,10 +52,10 @@ unitary frame for a compatible almost complex structure.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.ReferenceLoops.nonempty`: reference loops exist on a compact manifold
-  without boundary with a fiberwise nondegenerate two-form.
-* `SymplecticGeometry.Floer.ReferenceLoops.contMDiff_loop_coe`: the periodic extension
-  `s ↦ loop c s` of a reference loop to `ℝ` is smooth.
+* `SymplecticGeometry.Floer.ReferenceLoops.nonempty`: reference loops exist on a Hausdorff
+  σ-compact manifold without boundary with a fiberwise nondegenerate two-form.
+* `SymplecticGeometry.Floer.ReferenceLoops.contMDiff_point_coe`: the periodic extension
+  `s ↦ point c s` of a reference loop to `ℝ` is smooth.
 
 ## References
 
@@ -73,32 +77,30 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   (I : ModelWithCorners ℝ E H) [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ((⊤ : ℕ∞) : WithTop ℕ∞) M]
 
-/-- **Reference loops with symplectic frames** for a smooth two-form `ω` on `M`: to each path
-component `c` of the free loop space of `M`, a smooth loop `loop c` in `c` and a symplectic frame
-`frame c t : G ≃L[ℝ] T_(loop c t) M` along it, for `t` in the unit interval, with model
-`G = ℂⁿ`, `n = finrank ℝ E / 2`, and its form `Im ⟪·, ·⟫_ℂ`, taking the same value at the two
-ends. When `c` contains a constant loop, `loop c` and `frame c` are constant. -/
-structure ReferenceLoops (ω : SmoothTwoForm I M) where
-  /-- The reference loop of a free homotopy class of loops. -/
-  loop : ZerothHomotopy C(AddCircle (1 : ℝ), M) → C(AddCircle (1 : ℝ), M)
-  /-- The reference loop of `c` lies in `c`. -/
-  mk_loop (c : ZerothHomotopy C(AddCircle (1 : ℝ), M)) : ZerothHomotopy.mk (loop c) = c
+/-- **Reference loops with symplectic frames** for a smooth two-form `ω` on `M`: a choice of a
+basepoint `point c` in each path component `c` of the free loop space of `M`, smooth, with a
+symplectic frame `frame c t : G ≃L[ℝ] T_(point c t) M` along it, for `t` in the unit interval,
+with model `G = ℂⁿ`, `n = finrank ℝ E / 2`, and its form `Im ⟪·, ·⟫_ℂ`, taking the same value at
+the two ends. When `c` contains a constant loop, `point c` and `frame c` are constant. -/
+@[ext]
+structure ReferenceLoops (ω : SmoothTwoForm I M)
+    extends PathComponentBasepoints C(AddCircle (1 : ℝ), M) where
   /-- The reference loops are smooth. -/
-  contMDiff_loop (c : ZerothHomotopy C(AddCircle (1 : ℝ), M)) :
-    ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) (loop c)
+  contMDiff_point (c : ZerothHomotopy C(AddCircle (1 : ℝ), M)) :
+    ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) (point c)
   /-- The frame along the reference loop of `c`, on the unit interval. -/
   frame (c : ZerothHomotopy C(AddCircle (1 : ℝ), M)) (t : unitInterval) :
-    EuclideanSpace ℂ (Fin (finrank ℝ E / 2)) ≃L[ℝ] TangentSpace I (loop c (t : ℝ))
+    EuclideanSpace ℂ (Fin (finrank ℝ E / 2)) ≃L[ℝ] TangentSpace I (point c (t : ℝ))
   /-- The frame along a reference loop is a symplectic frame with model `Im ⟪·, ·⟫_ℂ`. -/
   isSymplecticFrame (c : ZerothHomotopy C(AddCircle (1 : ℝ), M)) :
     IsSymplecticFrame ω (imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2))))
-      (fun t : unitInterval ↦ loop c (t : ℝ)) (frame c)
+      (fun t : unitInterval ↦ point c (t : ℝ)) (frame c)
   /-- The frame along a reference loop is periodic. -/
   frame_zero (c : ZerothHomotopy C(AddCircle (1 : ℝ), M)) (v) : frame c 0 v = frame c 1 v
   /-- On a class that contains a constant loop, the reference loop is constant. -/
-  loop_apply_eq_of_const (c : ZerothHomotopy C(AddCircle (1 : ℝ), M))
+  point_apply_eq_of_const (c : ZerothHomotopy C(AddCircle (1 : ℝ), M))
     (hc : ∃ m : M, ZerothHomotopy.mk (ContinuousMap.const _ m) = c) (t : AddCircle (1 : ℝ)) :
-    loop c t = loop c 0
+    point c t = point c 0
   /-- On a class that contains a constant loop, the frame along the reference loop is
   constant. -/
   frame_apply_eq_of_const (c : ZerothHomotopy C(AddCircle (1 : ℝ), M))
@@ -109,12 +111,13 @@ namespace ReferenceLoops
 
 variable {I} {ω : SmoothTwoForm I M}
 
-/-- The periodic extension `s ↦ loop c s` of a reference loop to the real line is smooth. -/
-theorem contMDiff_loop_coe (R : ReferenceLoops I ω) (c : ZerothHomotopy C(AddCircle (1 : ℝ), M)) :
-    ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) fun s : ℝ ↦ R.loop c s :=
-  (R.contMDiff_loop c).comp (AddCircle.contMDiff_coe 1 _)
+/-- The periodic extension `s ↦ point c s` of a reference loop to the real line is smooth. -/
+theorem contMDiff_point_coe (R : ReferenceLoops I ω)
+    (c : ZerothHomotopy C(AddCircle (1 : ℝ), M)) :
+    ContMDiff 𝓘(ℝ) I ((⊤ : ℕ∞) : WithTop ℕ∞) fun s : ℝ ↦ R.point c s :=
+  (R.contMDiff_point c).comp (AddCircle.contMDiff_coe 1 _)
 
-variable [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space M] [CompactSpace M]
+variable [FiniteDimensional ℝ E] [BoundarylessManifold I M] [T2Space M] [SigmaCompactSpace M]
 
 /-- A reference loop and a frame for one free homotopy class `c`: a smooth loop in `c`, constant
 if `c` contains a constant loop, with a periodic symplectic frame along it, constant if the loop
@@ -140,12 +143,14 @@ private theorem exists_loop_frame (hω : ω.IsNondegenerate)
       (ω₀ := imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))) hW
       (f := fun _ : unitInterval ↦ m) continuous_const rfl
     exact ⟨ContinuousMap.const _ m, fun _ ↦ φ 0, hm, contMDiff_const,
-      ⟨hφ.continuous.comp (continuous_const.prodMk continuous_snd), fun _ ↦ hφ.apply_apply 0⟩,
+      hφ.comp (g := fun _ : unitInterval ↦ (0 : unitInterval)) continuous_const,
       fun _ ↦ rfl, fun _ ↦ ⟨fun _ ↦ rfl, fun _ _ ↦ rfl⟩⟩
   · -- A smooth loop homotopic to `f`, with a periodic frame.
-    obtain ⟨g, hg, hfg⟩ := ContinuousMap.exists_contMDiff_homotopic (I := 𝓘(ℝ)) (J := I) ⊤ f
+    obtain ⟨g, hg, hfg⟩ :=
+      ContinuousMap.exists_contMDiff_homotopic_of_isCompact_closure_range (I := 𝓘(ℝ)) (J := I) ⊤
+        f (isCompact_range f.continuous).closure
     have hgf : ZerothHomotopy.mk g = ZerothHomotopy.mk f :=
-      ZerothHomotopy.sound (ContinuousMap.homotopic_iff_joined.1 hfg).symm.somePath
+      ZerothHomotopy.mk_eq_mk_iff.2 (ContinuousMap.homotopic_iff_joined.1 hfg).symm
     obtain ⟨φ, hφ, hφ₀₁⟩ := hω.exists_isSymplecticFrame_loop
       (ω₀ := imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))) hW
       (f := fun t : unitInterval ↦ g (t : ℝ))
@@ -153,11 +158,11 @@ private theorem exists_loop_frame (hω : ω.IsNondegenerate)
       (by simp [AddCircle.coe_period])
     exact ⟨g, φ, hgf, hg, hφ, hφ₀₁, fun h ↦ (hc h).elim⟩
 
-/-- **Reference loops exist** when `ω` is fiberwise nondegenerate and `M` is compact, Hausdorff
-and boundaryless, with a finite-dimensional model space. -/
+/-- **Reference loops exist** when `ω` is fiberwise nondegenerate and `M` is a Hausdorff
+σ-compact manifold without boundary, with a finite-dimensional model space. -/
 theorem nonempty (hω : ω.IsNondegenerate) : Nonempty (ReferenceLoops I ω) := by
   choose γ φ hγ hγω hφ hφ₀₁ hconst using exists_loop_frame (I := I) hω
-  exact ⟨⟨γ, hγ, hγω, φ, hφ, hφ₀₁, fun c hc ↦ (hconst c hc).1, fun c hc ↦ (hconst c hc).2⟩⟩
+  exact ⟨⟨⟨γ, hγ⟩, hγω, φ, hφ, hφ₀₁, fun c hc ↦ (hconst c hc).1, fun c hc ↦ (hconst c hc).2⟩⟩
 
 end ReferenceLoops
 
