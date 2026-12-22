@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Datum
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.RepresentationTheory.FunLeft
 import all SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Comp
 
@@ -47,10 +47,13 @@ forms `η (y, x) : T_y^v → T_x M` on the vertical tangent spaces, by transport
   which commutes with real scalars
   (`SymplecticGeometry.CurveChart.instSMulCommClassRelativeForms`), so that it is a
   representation (`Representation.ofDistribMulAction`);
-* `SymplecticGeometry.CurveChart.isInvariantPair_iff`: `γ` carries `η` to `η'` in the sense of
-  `SymplecticGeometry.CurveChart.IsInvariantPair` exactly when `η' = γ • η`, and
-  `SymplecticGeometry.CurveChart.isEquivariant_iff_isIntertwiningMap`: an equivariant
-  perturbation is an intertwining map into that representation;
+* `SymplecticGeometry.CurveChart.smul_relativeForms_apply_smul`: at `(γ • y, x)`, the form
+  `γ • η` takes on the image of a vertical vector `v` at `y` the value of `η` at `(y, x)` on `v`;
+* `SymplecticGeometry.CurveChart.perturbationForms`: the smooth relative forms
+  (`SymplecticGeometry.NodalCurveFamily.smoothRelativeForms`) that vanish near the nodes and
+  the marks (`SymplecticGeometry.CurveChart.markSet`) of the fibres
+  (`SymplecticGeometry.NodalCurveFamily.relativeFormsVanishingNear`), where the perturbations
+  of a thickening datum take their values;
 * `SymplecticGeometry.CurveChart.smul_mem_smoothRelativeForms`,
   `SymplecticGeometry.CurveChart.smul_mem_relativeFormsVanishingNear`,
   `SymplecticGeometry.CurveChart.smul_mem_perturbationForms`: the action preserves smoothness,
@@ -60,10 +63,10 @@ forms `η (y, x) : T_y^v → T_x M` on the vertical tangent spaces, by transport
 For a linear map `L` from a real vector space `V` to the perturbation forms, the equivariant
 extension `SymplecticGeometry.CurveChart.equivariantExtension L`, `f ↦ ∑ γ, γ • L (f γ)`, is a
 linear map from `c.Γ → V` that extends `L` along `v ↦ Pi.single 1 v`
-(`SymplecticGeometry.CurveChart.equivariantExtension_single_one`) and is an equivariant
-perturbation for the representation `V ⊗ ℝ[c.Γ]` on `c.Γ → V`, Tau Ceti's
-`(Representation.trivial ℝ c.Γ V).funLeft c.Γ`
-(`SymplecticGeometry.CurveChart.isEquivariant_equivariantExtension`). This is the obstruction
+(`SymplecticGeometry.CurveChart.equivariantExtension_single_one`) and intertwines the
+representation `V ⊗ ℝ[c.Γ]` on `c.Γ → V`, Tau Ceti's
+`(Representation.trivial ℝ c.Γ V).funLeft c.Γ`, with the action on the perturbation forms
+(`SymplecticGeometry.CurveChart.isIntertwiningMap_equivariantExtension`). This is the obstruction
 space `V ⊗ ℝ[Γ]` of [Pardon2016], Lemma 9.2.9. It is the chart's case of
 `Representation.funLeftLift`. Mathlib's `Representation.freeLift` is the same sum on the free
 representation `α →₀ G →₀ k`; it is not used here, since `V` need not come with a basis and the
@@ -80,7 +83,7 @@ Ceti's `TauCeti.InhomogeneousTerm.compField`, of which the library has a public 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Lemma 9.2.9.
+  pseudo-holomorphic curves*][Pardon2016], Definition 9.2.1 and Lemma 9.2.9.
 -/
 
 public noncomputable section
@@ -308,43 +311,58 @@ theorem smul_mem_relativeFormsVanishingNear (γ : c.Γ) {S : Set c.X}
   rw [smul_relativeForms_apply, hx (γ⁻¹ • q.1, q.2) (by rw [incl_smul_Y, hq]),
     LinearMap.zero_apply, LinearMap.zero_apply]
 
-/-- **A pair of relative forms related by `γ` is a form and its image under `γ`**: `γ` carries
-`η` to `η'` in the sense of `CurveChart.IsInvariantPair` exactly when `η' = γ • η`. -/
-theorem isInvariantPair_iff {γ : c.Γ} {η η' : c.family.RelativeForms I M} :
-    c.IsInvariantPair γ η η' ↔ η' = γ • η := by
-  constructor
-  · intro h
-    funext q
-    refine LinearMap.ext fun w ↦ ?_
-    rw [smul_relativeForms_apply, ← isInvariantPair_def.mp h (γ • ·) (c.incl_smul_Y γ)
-      (γ⁻¹ • q.1) q.2 (c.verticalMFDeriv γ⁻¹ q.1 w)
-      (c.verticalMFDeriv γ (γ⁻¹ • q.1) (c.verticalMFDeriv γ⁻¹ q.1 w))
-      (coe_verticalMFDeriv_apply ..)]
-    refine NodalCurveFamily.relativeForms_apply_congr η' (smul_inv_smul γ q.1).symm q.2 ?_
-    rw [coe_verticalMFDeriv_verticalMFDeriv, mul_inv_cancel]
-    exact (c.coe_verticalMFDeriv_one q.1 w).symm
-  · rintro rfl
-    refine isInvariantPair_def.mpr fun f hf y x v w hw ↦ ?_
-    obtain rfl : f = (γ • ·) :=
-      funext fun y ↦
-        c.family.isOpenEmbedding_incl.injective ((hf y).trans (c.incl_smul_Y γ y).symm)
-    rw [smul_relativeForms_apply]
-    refine NodalCurveFamily.relativeForms_apply_congr η (inv_smul_smul γ y) x ?_
-    rw [coe_verticalMFDeriv_apply, hw, ← coe_verticalMFDeriv_apply,
-      ← coe_verticalMFDeriv_apply, coe_verticalMFDeriv_verticalMFDeriv, inv_mul_cancel]
-    exact c.coe_verticalMFDeriv_one y v
-
-/-- **Equivariance of a perturbation is intertwining**: a linear map from a representation of the
-group of a chart into its relative forms is equivariant (`CurveChart.IsEquivariant`) exactly when
-it intertwines the representation with the action of the group on the relative forms. -/
-theorem isEquivariant_iff_isIntertwiningMap {V : Type*} [AddCommGroup V] [Module ℝ V]
-    (ρ : Representation ℝ c.Γ V) (L : V →ₗ[ℝ] c.family.RelativeForms I M) :
-    c.IsEquivariant ρ L ↔
-      ρ.IsIntertwiningMap (Representation.ofDistribMulAction ℝ c.Γ _) L :=
-  ⟨fun h ↦ ⟨fun γ e ↦ isInvariantPair_iff.mp (isEquivariant_def.mp h γ e)⟩,
-    fun h ↦ isEquivariant_def.mpr fun γ e ↦ isInvariantPair_iff.mpr (h.isIntertwining γ e)⟩
+/-- **The action of the group of a chart on its relative forms**, at an image point: on a
+vertical vector `w` at `γ • y` that is the image of a vertical vector `v` at `y` under the
+differential of `γ`, the form `γ • η` takes at `(γ • y, x)` the value of `η` at `(y, x)` on `v`. -/
+theorem smul_relativeForms_apply_smul (γ : c.Γ) (η : c.family.RelativeForms I M) (y : c.Y)
+    (x : M) (v : c.family.verticalSpace y) (w : c.family.verticalSpace (γ • y))
+    (hw : (w : TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (γ • y)) =
+      mfderiv (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+        (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (γ • · : c.Y → c.Y) y v) :
+    (γ • η) (γ • y, x) w = η (y, x) v := by
+  rw [smul_relativeForms_apply]
+  refine NodalCurveFamily.relativeForms_apply_congr η (inv_smul_smul γ y) x ?_
+  rw [coe_verticalMFDeriv_apply, hw, ← coe_verticalMFDeriv_apply,
+    ← coe_verticalMFDeriv_apply, coe_verticalMFDeriv_verticalMFDeriv, inv_mul_cancel]
+  exact c.coe_verticalMFDeriv_one y v
 
 variable [IsManifold I ∞ M]
+
+variable (c I M) in
+/-- **The perturbation forms** of a chart: the smooth relative forms with values in `TM` that
+vanish near the nodes and the marks of the fibres. These are the values of the perturbations of
+a thickening datum, Pardon's smooth sections over `C̄_α × M` supported away from the nodes and
+marks, with values in all real linear maps from the tangent spaces of the fibres to `TM`. -/
+def perturbationForms : Submodule ℝ (c.family.RelativeForms I M) :=
+  c.family.smoothRelativeForms I M ⊓
+    c.family.relativeFormsVanishingNear I M (c.family.nodes ∪ c.markSet)
+
+variable (c I M) in
+theorem perturbationForms_def :
+    c.perturbationForms I M = c.family.smoothRelativeForms I M ⊓
+      c.family.relativeFormsVanishingNear I M (c.family.nodes ∪ c.markSet) :=
+  (rfl)
+
+@[simp]
+theorem mem_perturbationForms_iff {η : c.family.RelativeForms I M} :
+    η ∈ c.perturbationForms I M ↔ η ∈ c.family.smoothRelativeForms I M ∧
+      η ∈ c.family.relativeFormsVanishingNear I M (c.family.nodes ∪ c.markSet) := by
+  rw [perturbationForms_def, Submodule.mem_inf]
+
+variable (c) in
+/-- The perturbation forms of a chart are smooth. -/
+theorem perturbationForms_le_smoothRelativeForms :
+    c.perturbationForms I M ≤ c.family.smoothRelativeForms I M := by
+  rw [perturbationForms_def]
+  exact inf_le_left
+
+variable (c) in
+/-- The perturbation forms of a chart vanish near the nodes and the marks of the fibres. -/
+theorem perturbationForms_le_relativeFormsVanishingNear :
+    c.perturbationForms I M ≤
+      c.family.relativeFormsVanishingNear I M (c.family.nodes ∪ c.markSet) := by
+  rw [perturbationForms_def]
+  exact inf_le_right
 
 /-- **The smooth relative forms are invariant under the group of the chart**: each element of the
 group carries a smooth relative form to a smooth relative form. -/
@@ -448,15 +466,15 @@ theorem equivariantExtension_funLeft (L : V →ₗ[ℝ] c.perturbationForms I M)
   rw [equivariantExtension_def, Representation.funLeftLift_funLeft,
     Representation.ofDistribMulAction_apply_apply]
 
-/-- **The equivariant extension is equivariant**: with values in the relative forms, the
-equivariant extension of `L` is an equivariant perturbation for the representation `V ⊗ ℝ[c.Γ]`
-on `c.Γ → V`. -/
-theorem isEquivariant_equivariantExtension (L : V →ₗ[ℝ] c.perturbationForms I M) :
-    c.IsEquivariant ((Representation.trivial ℝ c.Γ V).funLeft c.Γ)
-      ((c.perturbationForms I M).subtype ∘ₗ equivariantExtension L) :=
-  (isEquivariant_iff_isIntertwiningMap _ _).mpr ⟨fun γ f ↦ by
-    simp only [LinearMap.comp_apply, Submodule.subtype_apply, equivariantExtension_funLeft,
-      coe_smul_perturbationForms, Representation.ofDistribMulAction_apply_apply]⟩
+/-- **The equivariant extension is an intertwining map**: the equivariant extension of `L`
+intertwines the representation `V ⊗ ℝ[c.Γ]` on `c.Γ → V` with the action of the group on the
+perturbation forms. -/
+theorem isIntertwiningMap_equivariantExtension (L : V →ₗ[ℝ] c.perturbationForms I M) :
+    ((Representation.trivial ℝ c.Γ V).funLeft c.Γ).IsIntertwiningMap
+      (Representation.ofDistribMulAction ℝ c.Γ (c.perturbationForms I M))
+      (equivariantExtension L) := by
+  rw [equivariantExtension_def]
+  exact Representation.isIntertwiningMap_funLeftLift _ L
 
 end EquivariantExtension
 

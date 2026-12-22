@@ -13,33 +13,48 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Pre
 # Pre-trajectories broken at least as a stratum
 
 A stratum `𝔰` of the triple `Floer.trajectoryTriple hω harea hc σ p q h` of a trajectory of type
-`(σ, p, q)` cuts it at pairs of a vertex `v` of `σ` and a generator over `v`, its cut pairs
-`Stratum.cuts`. Through `Floer.orbitGeneratorsSigmaEquiv`, such a pair is a pair of a vertex `v`
-and a capped orbit of `σ.vertexH v`, the type of the orbits `PreTrajectory.orbit j` at the
-punctures of a pre-trajectory. A pre-trajectory `x` is broken at least as `𝔰` when each cut pair
-of `𝔰`, read in this way, is the orbit of `x` at some puncture.
+`(σ, p, q)` keeps some vertices of `σ`, `Stratum.vertices`, and cuts the triple at pairs of a
+vertex `v` and a generator over `v`, its cut pairs `Stratum.cuts`. Through
+`Floer.orbitGeneratorsSigmaEquiv`, such a pair is a pair of a vertex `v` and a capped orbit of
+`σ.vertexH v`, the type of the orbits `PreTrajectory.orbit j` at the punctures of a
+pre-trajectory. A pre-trajectory `x` is broken at least as `𝔰` when
 
-This is only the breaking half of the condition that the stratum of `x` lies below `𝔰`, which
-cuts out the thickened trajectories over a stratum [Pardon2016, §10.3]. A stratum is given by its
-kept vertices and its cut pairs (`Stratum.ext_of_vertices_cuts`), and `IsBrokenAtLeast` looks only
-at the cut pairs: it ignores `𝔰.vertices`, so it does not ask the flow line to lie in the faces
-of `σ` that `𝔰` keeps. Two strata with the same cut pairs and different vertices, such as the top
-stratum and, for `n ≥ 2`, the stratum with vertices `{0, n}` and one factor, give the same
-condition.
+* every flow line `x.flowLine i` lies in the face of the simplex spanned by `𝔰.vertices`: the
+  barycentric coordinates (`simplexCoordsToBary`) of its points vanish at the other vertices;
+* each cut pair of `𝔰`, read as above, is the orbit of `x` at some puncture.
 
-The condition also does not ask for the cut pairs in order. The cut pairs of a stratum run from
-`p` at the first vertex to `q` at the last one, while the orbits of a pre-trajectory run from `q`
-(`PreTrajectory.orbit_zero`) to `p` (`PreTrajectory.orbit_last`); the condition asks only that
-each cut pair be an orbit, at any puncture.
+The two conditions follow the two halves of the order on strata, `Stratum.le_iff`, which
+compares the vertices and the cut pairs: a trajectory is stratified by the faces that contain its
+flow lines and by its breaking, and the trajectories whose stratum lies below `𝔰` are those over
+which the thickened trajectories of `𝔰` are cut out [Pardon2016, §10.3]. The face half matters
+for strata with the same cut pairs and different vertices. For `n ≥ 2`, the stratum with
+vertices `{0, n}` and a single factor has the cut pairs of the top stratum, but a pre-trajectory
+broken at least as it has all its flow lines on the edge from the vertex `n` to the vertex `0`,
+and so all its orbits at these two vertices
+(`Floer.PreTrajectory.IsBrokenAtLeast.fst_orbit_mem_vertices`): a pre-trajectory with an orbit
+at a vertex `0 < v < n`, or with a flow line through the interior of the simplex, is not broken
+at least as this stratum.
+
+The condition does not ask for the cut pairs at punctures in their order. The cut pairs of a
+stratum increase strictly in the lexicographic order of vertex and action
+(`Stratum.strictMono_toLex_cut`), while the orbits of a pre-trajectory run from `q` at the vertex
+`n` (`PreTrajectory.orbit_zero`) to `p` at the vertex `0` (`PreTrajectory.orbit_last`), and their
+vertices decrease (`PreTrajectory.antitone_fst_orbit`). So two cut pairs at different vertices
+can only be orbits at punctures in the reverse order of the pairs. Two cut pairs at the same
+vertex differ in action, and a pre-trajectory, which solves no equation, has no monotone action
+that would order the punctures where they occur; an order of punctures, such as the fields
+`start α < stop α` of a thickened trajectory, has to be asked for separately.
 
 ## Main definitions and results
 
 * `Floer.PreTrajectory.IsBrokenAtLeast x 𝔰`: the pre-trajectory `x` is broken at least as `𝔰`,
   with `Floer.PreTrajectory.isBrokenAtLeast_iff` in terms of the cut points `Stratum.cut i`.
 * `Floer.PreTrajectory.isBrokenAtLeast_top`: every pre-trajectory is broken at least as the top
-  stratum, whose cut pairs are the two ends.
-* `Floer.PreTrajectory.IsBrokenAtLeast.mono`: going up in the order on strata, which removes cut
-  pairs (`Stratum.cuts_subset_of_le`), keeps the condition.
+  stratum, which keeps every vertex and whose cut pairs are the two ends.
+* `Floer.PreTrajectory.IsBrokenAtLeast.mono`: going up in the order on strata, which adds
+  vertices and removes cut pairs (`Stratum.le_iff`), keeps the condition.
+* `Floer.PreTrajectory.IsBrokenAtLeast.fst_orbit_mem_vertices`: the orbits of a pre-trajectory
+  broken at least as `𝔰` lie over vertices of `𝔰`.
 * `Floer.PreTrajectory.IsBrokenAtLeast.exists_orbit_eq_place_start` and
   `Floer.PreTrajectory.IsBrokenAtLeast.exists_orbit_eq_place_stop`: for an index
   `a : Stratum.atlasIndex Abar 𝔰`, the two ends of its place `Stratum.atlasIndex.place a`, read as
@@ -84,30 +99,36 @@ variable {E H : Type*} {M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [Fi
 namespace PreTrajectory
 
 /-- A pre-trajectory `x` of type `(σ, p, q)` is **broken at least as** a stratum `𝔰` of the triple
-of the trajectory when every cut pair of `𝔰`, read through `orbitGeneratorsSigmaEquiv` as a vertex
-`v` of `σ` with a capped orbit of `σ.vertexH v`, is the orbit `x.orbit j` at some puncture `j`.
+of the trajectory when its flow lines lie in the face of the simplex spanned by the vertices of
+`𝔰`, and every cut pair of `𝔰`, read through `orbitGeneratorsSigmaEquiv` as a vertex `v` of `σ`
+with a capped orbit of `σ.vertexH v`, is the orbit `x.orbit j` at some puncture `j`.
 
-This looks only at the cut pairs `𝔰.cuts`, not at the kept vertices `𝔰.vertices`, so it is only
-the breaking half of lying below `𝔰`: it does not ask `x` to lie in the faces of `σ` that `𝔰`
-keeps. Nor does it ask for the cut pairs at punctures in their order. -/
-def IsBrokenAtLeast (x : PreTrajectory σ p q)
-    (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)) : Prop :=
-  orbitGeneratorsSigmaEquiv hω harea hc σ p q h '' 𝔰.cuts ⊆ Set.range x.orbit
+It does not ask for the cut pairs at punctures in their order: on different vertices the order
+is forced by `antitone_fst_orbit`, on one vertex it is not. -/
+structure IsBrokenAtLeast (x : PreTrajectory σ p q)
+    (𝔰 : Stratum (trajectoryTriple hω harea hc σ p q h)) : Prop where
+  /-- Every point of every flow line has barycentric coordinate `0` at each vertex that `𝔰` does
+  not keep. -/
+  simplexCoordsToBary_flowLine_eq_zero :
+    ∀ i s v, v ∉ 𝔰.vertices → simplexCoordsToBary n (x.flowLine i s) v = 0
+  /-- Every cut pair of `𝔰`, read as a vertex with a capped orbit, is an orbit of `x`. -/
+  image_cuts_subset : orbitGeneratorsSigmaEquiv hω harea hc σ p q h '' 𝔰.cuts ⊆ Set.range x.orbit
 
 variable {x : PreTrajectory σ p q} {𝔰 𝔰' : Stratum (trajectoryTriple hω harea hc σ p q h)}
 
-lemma isBrokenAtLeast_def :
-    x.IsBrokenAtLeast 𝔰 ↔
-      orbitGeneratorsSigmaEquiv hω harea hc σ p q h '' 𝔰.cuts ⊆ Set.range x.orbit :=
-  Iff.rfl
-
-/-- A pre-trajectory is broken at least as `𝔰` when the cut pair at each cut point of `𝔰` is an
-orbit of it. -/
+/-- A pre-trajectory is broken at least as `𝔰` when its flow lines lie in the face spanned by the
+vertices of `𝔰` and the cut pair at each cut point of `𝔰` is an orbit of it. -/
 lemma isBrokenAtLeast_iff :
     x.IsBrokenAtLeast 𝔰 ↔
+      (∀ i s v, v ∉ 𝔰.vertices → simplexCoordsToBary n (x.flowLine i s) v = 0) ∧
+        ∀ i, ∃ j, x.orbit j = orbitGeneratorsSigmaEquiv hω harea hc σ p q h (𝔰.cut i) := by
+  have : orbitGeneratorsSigmaEquiv hω harea hc σ p q h '' 𝔰.cuts ⊆ Set.range x.orbit ↔
       ∀ i, ∃ j, x.orbit j = orbitGeneratorsSigmaEquiv hω harea hc σ p q h (𝔰.cut i) := by
-  simp only [isBrokenAtLeast_def, Stratum.cuts_def, ← Set.range_comp, Set.range_subset_iff,
-    Set.mem_range, Function.comp_apply]
+    simp only [Stratum.cuts_def, ← Set.range_comp, Set.range_subset_iff, Set.mem_range,
+      Function.comp_apply]
+  rw [← this]
+  exact ⟨fun hx ↦ ⟨hx.simplexCoordsToBary_flowLine_eq_zero, hx.image_cuts_subset⟩,
+    fun hx ↦ ⟨hx.1, hx.2⟩⟩
 
 /-- A pre-trajectory broken at least as `𝔰` has each cut pair of `𝔰` as an orbit. -/
 lemma IsBrokenAtLeast.exists_orbit_eq (hx : x.IsBrokenAtLeast 𝔰)
@@ -115,23 +136,38 @@ lemma IsBrokenAtLeast.exists_orbit_eq (hx : x.IsBrokenAtLeast 𝔰)
       (orbitGenerators hω harea hc).P (vertex (trajectoryTriple hω harea hc σ p q h).σ v)}
     (hmem : c ∈ 𝔰.cuts) :
     ∃ j, x.orbit j = orbitGeneratorsSigmaEquiv hω harea hc σ p q h c :=
-  hx ⟨c, hmem, rfl⟩
+  hx.image_cuts_subset ⟨c, hmem, rfl⟩
+
+/-- The orbits of a pre-trajectory broken at least as `𝔰` lie over vertices that `𝔰` keeps: each
+of them is at the start vertex of a flow line, which lies in the face spanned by these vertices,
+or is `p` at the vertex `0`. -/
+theorem IsBrokenAtLeast.fst_orbit_mem_vertices (hx : x.IsBrokenAtLeast 𝔰)
+    (j : Fin (x.domain.length + 2)) : (x.orbit j).1 ∈ 𝔰.vertices := by
+  obtain ⟨i, rfl⟩ | rfl := Fin.eq_castSucc_or_eq_last j
+  · rw [x.fst_orbit_castSucc]
+    exact (x.flowLine i).startVertex_mem_of_simplexCoordsToBary_eq_zero 0
+      (hx.simplexCoordsToBary_flowLine_eq_zero i 0)
+  · rw [x.orbit_last]
+    exact 𝔰.zero_mem_vertices
 
 variable (x) in
-/-- Every pre-trajectory is broken at least as the top stratum: its cut pairs are `p` at the first
-vertex, the orbit of `x` at the last puncture, and `q` at the last vertex, its orbit at the
-puncture `0`. -/
+/-- Every pre-trajectory is broken at least as the top stratum: it keeps every vertex, and its cut
+pairs are `p` at the first vertex, the orbit of `x` at the last puncture, and `q` at the last
+vertex, its orbit at the puncture `0`. -/
 theorem isBrokenAtLeast_top :
-    x.IsBrokenAtLeast (Stratum.top (trajectoryTriple hω harea hc σ p q h)) := by
-  rw [isBrokenAtLeast_def, Stratum.cuts_top, Set.image_pair, Set.pair_subset_iff]
-  exact ⟨⟨Fin.last _, x.orbit_last.trans (orbitGeneratorsSigmaEquiv_mk_p σ p q h).symm⟩,
-    ⟨0, x.orbit_zero.trans (orbitGeneratorsSigmaEquiv_mk_q σ p q h).symm⟩⟩
+    x.IsBrokenAtLeast (Stratum.top (trajectoryTriple hω harea hc σ p q h)) where
+  simplexCoordsToBary_flowLine_eq_zero _ _ _ hv := (hv (by rw [Stratum.vertices_top]; trivial)).elim
+  image_cuts_subset := by
+    rw [Stratum.cuts_top, Set.image_pair, Set.pair_subset_iff]
+    exact ⟨⟨Fin.last _, x.orbit_last.trans (orbitGeneratorsSigmaEquiv_mk_p σ p q h).symm⟩,
+      ⟨0, x.orbit_zero.trans (orbitGeneratorsSigmaEquiv_mk_q σ p q h).symm⟩⟩
 
 /-- Going up in the order on strata keeps a pre-trajectory broken at least as the stratum: a
-larger stratum has fewer cut pairs. -/
-theorem IsBrokenAtLeast.mono (hx : x.IsBrokenAtLeast 𝔰) (h𝔰 : 𝔰 ≤ 𝔰') : x.IsBrokenAtLeast 𝔰' :=
-  (Set.image_mono (Stratum.cuts_subset_of_le h𝔰)).trans hx
-
+larger stratum keeps more vertices and has fewer cut pairs. -/
+theorem IsBrokenAtLeast.mono (hx : x.IsBrokenAtLeast 𝔰) (h𝔰 : 𝔰 ≤ 𝔰') : x.IsBrokenAtLeast 𝔰' where
+  simplexCoordsToBary_flowLine_eq_zero i s v hv :=
+    hx.simplexCoordsToBary_flowLine_eq_zero i s v fun h ↦ hv (Stratum.vertices_subset_of_le h𝔰 h)
+  image_cuts_subset := (Set.image_mono (Stratum.cuts_subset_of_le h𝔰)).trans hx.image_cuts_subset
 /-- A pre-trajectory broken at least as `𝔰` has as an orbit the first end of the place of each
 index of `Stratum.atlasIndex Abar 𝔰`, its first vertex with the generator there, read as a capped
 orbit. -/
