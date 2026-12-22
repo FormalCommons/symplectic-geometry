@@ -440,8 +440,13 @@ theorem orientationSheafPushforwardIso_hom_app_kRestrict (f : C(M, N)) (hf : IsH
   refine (Category.assoc _ _ _).trans ?_
   erw [TopCat.sheafEquivKSheaf_inverse_map_hom,
     TopCat.KPresheaf.toPresheafFunctorMap_app, TopCat.KPresheaf.toPresheafFunctorMap_app_kRestrict]
-  refine (Category.assoc _ _ _).symm.trans ?_
-  erw [TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict]
+  -- the component on `K` of the sheaf of the pushforward K-sheaf is read through the `eqToHom` of
+  -- `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`, as the comparison of pushforwards states it
+  refine (whisker_eq _ (TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp
+    ((TopCat.KSheaf.pushforward (TopCat.ofHom f) hf.isProperMap).obj
+      (TauCeti.orientationKSheaf (ModuleCat.of k k) M E)) U _)).symm.trans ?_
+  rw [TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict_assoc,
+    TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
   rw [← TopCat.KPresheaf.kRestrict_map _ _
     (homOfLE (show Compacts.properPreimage hf.isProperMap K ≤ L from hKL)).op hL]
   refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
@@ -625,7 +630,12 @@ theorem orientationSheafRestrictIso_hom_app_kRestrict (V : Opens U) (L : Compact
           (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E))) := by
   have := ChartedSpace.locallyCompactSpace E M
   have := ChartedSpace.locallyCompactSpace E U
-  rw [orientationSheafRestrictIso_def, Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom,
+  -- the statement has no `eqToHom` of `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj` before the
+  -- component on `L`, the lemma below has one: it is put in first
+  rw [← TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp
+      (TauCeti.orientationKSheaf (ModuleCat.of k k) U E) V
+      ((TauCeti.orientationKSheaf (ModuleCat.of k k) U E).obj.kRestrict V L hL),
+    orientationSheafRestrictIso_def, Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Category.assoc,
     TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict_assoc]
   -- the composite of the K-sheaf isomorphism with the map of local homology ends the goal, so it
   -- is rewritten with the lemma itself, behind the map before it
@@ -1253,8 +1263,6 @@ theorem orientationSheafInteriorRestrictIsoOf_hom_app_kRestrict
       eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
         (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E) V) ≫
       (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E).obj.kRestrict V L hL) key
-  -- the `eqToHom` of `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj` is the identity by definition,
-  -- and the lemma below is stated without it
   exact h.trans
     (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict U V L hL
       φ.hom)

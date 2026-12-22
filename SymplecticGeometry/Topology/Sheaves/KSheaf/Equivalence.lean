@@ -19,7 +19,8 @@ open set `U`: the sections of that sheaf over `U` are `F.obj.toPresheafObj U`
 The equation holds by definition, but not at instance transparency. A section of the sheaf of `F`
 over `U` that is followed by `TopCat.KPresheaf.kRestrict`, whose source is `F.obj.toPresheafObj U`,
 gives a composite that `rw` can reassociate only once the `eqToHom` of this equation is put
-between the two factors.
+between the two factors. That `eqToHom` is an identity, and
+`TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp` removes it again in a proof.
 
 ## References
 
@@ -49,5 +50,13 @@ attached to a K-sheaf `F` are `F.obj.toPresheafObj U`, the source of the compone
 theorem sheafEquivKSheaf_inverse_obj_obj_obj (F : KSheaf C X) (U : Opens X) :
     ((sheafEquivKSheaf C X).inverse.obj F).obj.obj (op U) = F.obj.toPresheafObj U :=
   (rfl)
+
+/-- The `eqToHom` of `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj` is an identity: followed by a
+morphism `g` out of `F.obj.toPresheafObj U`, such as a component `F.obj.kRestrict U K h`, it
+gives `g`, now read as a morphism out of the sections over `U` of the sheaf of `F`. -/
+theorem eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp (F : KSheaf C X) (U : Opens X) {Z : C}
+    (g : F.obj.toPresheafObj U ⟶ Z) :
+    eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C X F U) ≫ g = g :=
+  (eq_whisker (eqToHom_refl _ _) g).trans (Category.id_comp g)
 
 end TopCat

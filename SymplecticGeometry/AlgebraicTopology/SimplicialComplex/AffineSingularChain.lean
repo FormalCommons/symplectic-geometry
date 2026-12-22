@@ -12,6 +12,7 @@ public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Basic
 public import TauCeti.AlgebraicTopology.Singular.Relative
 public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
 public import TauCeti.Topology.ContinuousMap.CodRestrict
+public import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.SSetChainComplex
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.PairHomology
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeChain
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
@@ -75,7 +76,9 @@ realization with the closed simplex of the cell (`realizationTopHomeomorphFace`)
   affine singular simplex of `c.face j`.
 * `TauCeti.affineSingularChainMap`: the chain map from ordered simplicial chains to singular
   chains of the realization, with its value on a multiple of a single cell
-  (`TauCeti.affineSingularChainMap_f_single`).
+  (`TauCeti.affineSingularChainMap_f_single`). Its target is the chain complex of the singular
+  simplicial set of `|K|`, which is `singularChains` by `TauCeti.singularChains_obj` (in
+  `SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.SSetChainComplex`).
 * `AbstractSimplicialComplex.RealizationCell.affineSingularSimplexOn`: the affine singular simplex
   of a cell in a subspace `S` of `|K|` that contains its closed simplex, with its face formula
   `AbstractSimplicialComplex.RealizationCell.δ_affineSingularSimplexOn` and its images under the
