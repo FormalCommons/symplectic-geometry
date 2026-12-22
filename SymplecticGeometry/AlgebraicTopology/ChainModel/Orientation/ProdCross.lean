@@ -139,15 +139,13 @@ theorem singularHomologyCrossRelPair_realizationPolyhedronPairIso (s : X.Idx) (t
   have hfX : MapsTo (TopPair.Hom.fst (X.realizationPolyhedronPairIso s).hom)
       (Subtype.val ⁻¹' AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
         ((X.subcomplex s).pseudomanifoldBoundary (X.dim s)))
-      (Subtype.val ⁻¹' (X.stratum ⁻¹' Iio s)) := by
-    simpa only [TopPair.range_ofInclusion_map] using
-      TopPair.mapsTo_range_map (X.realizationPolyhedronPairIso s).hom
+      (Subtype.val ⁻¹' (X.stratum ⁻¹' Iio s)) :=
+    TopPair.mapsTo_fst_of_hom_ofInclusion (X.realizationPolyhedronPairIso s).hom
   have hfY : MapsTo (TopPair.Hom.fst (Y.realizationPolyhedronPairIso t).hom)
       (Subtype.val ⁻¹' AbstractSimplicialComplex.realizationPolyhedron Y.triangulation.K
         ((Y.subcomplex t).pseudomanifoldBoundary (Y.dim t)))
-      (Subtype.val ⁻¹' (Y.stratum ⁻¹' Iio t)) := by
-    simpa only [TopPair.range_ofInclusion_map] using
-      TopPair.mapsTo_range_map (Y.realizationPolyhedronPairIso t).hom
+      (Subtype.val ⁻¹' (Y.stratum ⁻¹' Iio t)) :=
+    TopPair.mapsTo_fst_of_hom_ofInclusion (Y.realizationPolyhedronPairIso t).hom
   have nat := TopCat.singularHomologyCrossRelPair_naturality
     (X' := TopCat.of ↥(X.stratum ⁻¹' Iic s)) (Y' := TopCat.of ↥(Y.stratum ⁻¹' Iic t))
     (TopCat.of (AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
