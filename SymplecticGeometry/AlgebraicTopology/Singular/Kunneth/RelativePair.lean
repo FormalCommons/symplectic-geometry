@@ -419,10 +419,8 @@ theorem singularHomologyCrossRelPair_ofInclusion_naturality
           (mapsTo_tensorHom_preimage_union _ _ (TopPair.mapsTo_fst_of_hom_ofInclusion φ)
             (TopPair.mapsTo_fst_of_hom_ofInclusion ψ))) (R ⊗ S) n := by
   rw [← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp,
-    ← TopPair.ofSubsetPreimageValIso_inv_comp_ofSubsetMap hab hab' φ
-      (TopPair.mapsTo_fst_of_hom_ofInclusion φ),
-    ← TopPair.ofSubsetPreimageValIso_inv_comp_ofSubsetMap hcd hcd' ψ
-      (TopPair.mapsTo_fst_of_hom_ofInclusion ψ),
+    ← TopPair.ofSubsetPreimageValIso_inv_comp_ofSubsetMap hab hab' φ,
+    ← TopPair.ofSubsetPreimageValIso_inv_comp_ofSubsetMap hcd hcd' ψ,
     TopPair.singularHomologyMap_comp, TopPair.singularHomologyMap_comp, ← tensorHom_comp_tensorHom,
     Category.assoc]
   exact congrArg (_ ≫ ·) (singularHomologyCrossRelPair_naturality _ _ _ _ R S p q n h _ _ _ _)
