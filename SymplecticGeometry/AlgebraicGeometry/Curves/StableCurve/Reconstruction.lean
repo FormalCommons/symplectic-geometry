@@ -118,9 +118,8 @@ points.
   tree lie two marks.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_embedding_injective_pointToward`: every
   component of a stable tree is seen by three labels.
-* `SymplecticGeometry.StableCurve.TreeCurve.exists_pointToward_ne_ne_flagPointToward`: on a
-  component of a stable tree, two marks project to distinct points other than the flag point
-  toward a given other component.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_pointToward_ne_ne`: on a component of a
+  stable tree, two marks project to distinct points other than a given point.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_iff_forall_exists_injective_pointToward`: a
   tree is stable exactly when every component is seen by three labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.eq_of_injective_pointToward`: three labels see at most
@@ -319,23 +318,22 @@ theorem exists_embedding_injective_pointToward [Fintype L] (hC : C.IsStable) (v 
   have hinj : Injective fun k ↦ C.pointToward v (q k) := by simpa only [hq] using hpinj
   exact ⟨⟨q, hinj.of_comp⟩, hinj⟩
 
-/-- **Two marks beyond the other branches of a component.** On a component `u` of a stable tree
-and for a component `w ≠ u`, there are two labels whose marks project onto `u` at distinct points,
-neither of which is the flag point on `u` toward `w`. -/
-theorem exists_pointToward_ne_ne_flagPointToward [Fintype L] (hC : C.IsStable) {u w : C.V}
-    (huw : u ≠ w) : ∃ i j : L, C.pointToward u i ≠ C.pointToward u j ∧
-      C.pointToward u i ≠ C.flagPointToward u w ∧ C.pointToward u j ≠ C.flagPointToward u w := by
+/-- **Two marks away from a point of a component.** On a component `u` of a stable tree and for
+any point `x` of the sphere, there are two labels whose marks project onto `u` at distinct points,
+neither of which is `x`. -/
+theorem exists_pointToward_ne_ne [Fintype L] (hC : C.IsStable) (u : C.V) (x : OnePoint ℂ) :
+    ∃ i j : L, C.pointToward u i ≠ C.pointToward u j ∧ C.pointToward u i ≠ x ∧
+      C.pointToward u j ≠ x := by
   set s := C.marking.specialPoints u
-  have hmem : C.flagPointToward u w ∈ s := flagPointToward_mem_specialPoints huw.symm
   have h3 : 2 < s.encard := C.isStable_iff_forall_two_lt_encard.1 hC u
-  have h2 : 1 < (s \ {C.flagPointToward u w}).encard := by
-    rw [← Set.encard_sdiff_singleton_add_one hmem] at h3
-    by_contra h
-    exact absurd h3 (not_lt.2 ((add_le_add_left (not_lt.1 h) 1).trans_eq one_add_one_eq_two))
-  obtain ⟨x, y, hx, hy, hxy⟩ := Set.one_lt_encard_iff.1 h2
-  obtain ⟨i, hi⟩ := exists_pointToward_eq hC hx.1
-  obtain ⟨j, hj⟩ := exists_pointToward_eq hC hy.1
-  exact ⟨i, j, hi ▸ hj ▸ hxy, hi ▸ hx.2, hj ▸ hy.2⟩
+  have h2 : 1 < (s \ {x}).encard := by
+    have := h3.trans_le (Set.encard_le_encard_sdiff_add_encard s {x})
+    rw [Set.encard_singleton, ← one_add_one_eq_two] at this
+    exact (ENat.add_lt_add_iff_right ENat.one_ne_top).1 this
+  obtain ⟨y, z, hy, hz, hyz⟩ := Set.one_lt_encard_iff.1 h2
+  obtain ⟨i, hi⟩ := exists_pointToward_eq hC hy.1
+  obtain ⟨j, hj⟩ := exists_pointToward_eq hC hz.1
+  exact ⟨i, j, hi ▸ hj ▸ hyz, hi ▸ hy.2, hj ▸ hz.2⟩
 
 /-- **A tree is stable exactly when every component is seen by three labels.** A tree of spheres
 is stable exactly when, for each component `v`, the marks of three distinct labels project onto

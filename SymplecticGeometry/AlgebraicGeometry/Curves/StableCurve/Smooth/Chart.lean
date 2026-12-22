@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 
 /-!
 # The labels of the cross-ratio chart at a stable tree
@@ -74,22 +75,22 @@ structure ChartLabels where
     C.pointToward (C.data.fst f) (quad f 0) ≠ C.pointToward (C.data.fst f) (quad f 1)
   /-- The mark of the first label of `f` does not project onto the first end at the flag point
   of `f`. -/
-  pointToward_fst_quad_zero_ne (f : C.Flag) :
+  pointToward_fst_quad_zero_ne_flagPointToward (f : C.Flag) :
     C.pointToward (C.data.fst f) (quad f 0) ≠ C.flagPointToward (C.data.fst f) (C.data.snd f)
   /-- The mark of the second label of `f` does not project onto the first end at the flag point
   of `f`. -/
-  pointToward_fst_quad_one_ne (f : C.Flag) :
+  pointToward_fst_quad_one_ne_flagPointToward (f : C.Flag) :
     C.pointToward (C.data.fst f) (quad f 1) ≠ C.flagPointToward (C.data.fst f) (C.data.snd f)
   /-- The marks of the last two labels of `f` project to distinct points of the second end. -/
   pointToward_snd_quad_two_ne_three (f : C.Flag) :
     C.pointToward (C.data.snd f) (quad f 2) ≠ C.pointToward (C.data.snd f) (quad f 3)
   /-- The mark of the third label of `f` does not project onto the second end at the flag point
   of `f`. -/
-  pointToward_snd_quad_two_ne (f : C.Flag) :
+  pointToward_snd_quad_two_ne_flagPointToward (f : C.Flag) :
     C.pointToward (C.data.snd f) (quad f 2) ≠ C.flagPointToward (C.data.snd f) (C.data.fst f)
   /-- The mark of the fourth label of `f` does not project onto the second end at the flag point
   of `f`. -/
-  pointToward_snd_quad_three_ne (f : C.Flag) :
+  pointToward_snd_quad_three_ne_flagPointToward (f : C.Flag) :
     C.pointToward (C.data.snd f) (quad f 3) ≠ C.flagPointToward (C.data.snd f) (C.data.fst f)
 
 namespace ChartLabels
@@ -102,7 +103,7 @@ theorem pointToward_fst_quad_two :
     C.pointToward (C.data.fst f) (l.quad f 2) =
       C.flagPointToward (C.data.fst f) (C.data.snd f) :=
   pointToward_eq_flagPointToward_of_pointToward_ne (data_fst_ne_data_snd f).symm
-    (l.pointToward_snd_quad_two_ne f)
+    (l.pointToward_snd_quad_two_ne_flagPointToward f)
 
 /-- The mark of the fourth label of a node projects onto the first end at the flag point of the
 node. -/
@@ -110,7 +111,7 @@ theorem pointToward_fst_quad_three :
     C.pointToward (C.data.fst f) (l.quad f 3) =
       C.flagPointToward (C.data.fst f) (C.data.snd f) :=
   pointToward_eq_flagPointToward_of_pointToward_ne (data_fst_ne_data_snd f).symm
-    (l.pointToward_snd_quad_three_ne f)
+    (l.pointToward_snd_quad_three_ne_flagPointToward f)
 
 /-- The mark of the first label of a node projects onto the second end at the flag point of the
 node. -/
@@ -118,7 +119,7 @@ theorem pointToward_snd_quad_zero :
     C.pointToward (C.data.snd f) (l.quad f 0) =
       C.flagPointToward (C.data.snd f) (C.data.fst f) :=
   pointToward_eq_flagPointToward_of_pointToward_ne (data_fst_ne_data_snd f)
-    (l.pointToward_fst_quad_zero_ne f)
+    (l.pointToward_fst_quad_zero_ne_flagPointToward f)
 
 /-- The mark of the second label of a node projects onto the second end at the flag point of the
 node. -/
@@ -126,20 +127,20 @@ theorem pointToward_snd_quad_one :
     C.pointToward (C.data.snd f) (l.quad f 1) =
       C.flagPointToward (C.data.snd f) (C.data.fst f) :=
   pointToward_eq_flagPointToward_of_pointToward_ne (data_fst_ne_data_snd f)
-    (l.pointToward_fst_quad_one_ne f)
+    (l.pointToward_fst_quad_one_ne_flagPointToward f)
 
 end ChartLabels
 
 /-- **A stable tree has chart labels.** Each component of a stable tree is seen by three labels
 (`exists_embedding_injective_pointToward`), and each end of a node has two special points other
 than the point of the node, each the projection of a mark
-(`exists_pointToward_ne_ne_flagPointToward`). -/
+(`exists_pointToward_ne_ne`). -/
 theorem nonempty_chartLabels [Fintype L] (hC : C.IsStable) : Nonempty C.ChartLabels := by
   choose t ht using exists_embedding_injective_pointToward hC
   choose a b hab ha hb using fun f : C.Flag ↦
-    exists_pointToward_ne_ne_flagPointToward hC (data_fst_ne_data_snd f)
+    exists_pointToward_ne_ne hC (C.data.fst f) (C.flagPointToward _ (C.data.snd f))
   choose c d hcd hc hd using fun f : C.Flag ↦
-    exists_pointToward_ne_ne_flagPointToward hC (data_fst_ne_data_snd f).symm
+    exists_pointToward_ne_ne hC (C.data.snd f) (C.flagPointToward _ (C.data.fst f))
   -- A label whose mark projects onto the second end away from the node projects onto the first
   -- end at the flag point of the node, so it differs from `a f` and `b f`.
   have hc' f := pointToward_eq_flagPointToward_of_pointToward_ne (data_fst_ne_data_snd f).symm
@@ -148,13 +149,12 @@ theorem nonempty_chartLabels [Fintype L] (hC : C.IsStable) : Nonempty C.ChartLab
     (hd f)
   have hq f : Injective ![a f, b f, c f, d f] := by
     have hab' : a f ≠ b f := fun h ↦ hab f (h ▸ rfl)
-    have hcd' : c f ≠ d f := fun h ↦ hcd f (h ▸ rfl)
     have hac : a f ≠ c f := fun h ↦ ha f (h ▸ hc' f)
     have had : a f ≠ d f := fun h ↦ ha f (h ▸ hd' f)
     have hbc : b f ≠ c f := fun h ↦ hb f (h ▸ hc' f)
     have hbd : b f ≠ d f := fun h ↦ hb f (h ▸ hd' f)
-    intro m n hmn
-    fin_cases m <;> fin_cases n <;> simp_all
+    have hcd' : c f ≠ d f := fun h ↦ hcd f (h ▸ rfl)
+    exact Fin.injective_four_iff.2 (by simp [hab', hac, had, hbc, hbd, hcd'])
   exact ⟨⟨t, ht, fun f ↦ ⟨_, hq f⟩, hab, ha, hb, hcd, hc, hd⟩⟩
 
 variable (C) in
