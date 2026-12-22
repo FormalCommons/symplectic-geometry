@@ -7,8 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEnergy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRootNeck
-import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
-import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip
 import TauCeti.MeasureTheory.Integral.EnergyConcentration
 
 /-!
@@ -27,10 +25,10 @@ the tree nor between the limit cylinder and the root.
 
 In the namespace `SymplecticGeometry.Floer.Trajectory`:
 
-* `exists_pos_forall_le_exists_strictMono_forall_mem_exists_eq_sum_energy_cylinderMap`: there is
-  `η₁ > 0` such that for every gap `0 < η ≤ η₁` there is one subsequence along which every
-  `z ∈ Z` carries a bubble tree of mass `m z` with gap `η`, whose finitely many levels, each with
-  its place in the tree, have spheres whose energies sum to `m z`.
+* `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_sum_energy_cylinderMap`:
+  there is `η₁ > 0` such that for every gap `0 < η ≤ η₁` there is one subsequence along which
+  every `z ∈ Z` carries a bubble tree of mass `m z` with gap `η`, whose finitely many levels, each
+  with its place in the tree, have spheres whose energies sum to `m z`.
 
 ## Proof
 
@@ -106,7 +104,7 @@ is taken: between two levels they are derived as in
 `IsNondegenerate.exists_pos_forall_exists_eq_sum_energy_of_isBubbleTree_parametric`, and between
 the limit cylinder and the root as in
 `exists_pos_forall_eventually_setIntegral_neck_lt_of_isBubbleLevel_cylinderMap`. -/
-theorem exists_pos_forall_le_exists_strictMono_forall_mem_exists_eq_sum_energy_cylinderMap
+theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_and_eq_sum_energy_cylinderMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {q : ℕ → DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : (k : ℕ) → Trajectory σ p (q k)}
     {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}
@@ -175,26 +173,21 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_exists_eq_sum_energy_c
   have hTz := (hT z hz).comp_strictMono hψ
   simp only [comp_def] at hTz
   refine ⟨hTz, ?_⟩
-  -- The energy densities of the shifted cylinders are continuous and nonnegative.
-  have hcont (k : ℕ) : Continuous (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ (r k))
-      (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2))) :=
-    σ.continuous_floerEnergyDensity_cylinderKt φ (r k)
-      (((x k).contMDiff_cylinderMap_comp_add (i k) (c k)).of_le (by simp))
+  -- The energy densities of the shifted cylinders are continuous, so integrable on balls.
   have hint (k : ℕ) (y : ℝ × ℝ) (R : ℝ) : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0)
       (σ.cylinderKt φ (r k)) (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2))) (ball y R) :=
-    ((hcont k).continuousOn.integrableOn_compact (isCompact_closedBall y R)).mono_set
+    (((x k).continuous_floerEnergyDensity_cylinderKt_cylinderMap φ (r k) (i k) (c k)
+      ).continuousOn.integrableOn_compact (isCompact_closedBall y R)).mono_set
       ball_subset_closedBall
   -- The energy density of the limit has period one in `t`, so it is integrable near `z`, and its
   -- energy over the punctured balls about `z` tends to `0`.
   obtain ⟨ρ, hρ, hρsub⟩ := Metric.mem_nhds_iff.1 (prod_mem_nhds univ_mem
     (Ioo_mem_nhds (by linarith [(hZ hz).2.1]) (hZ hz).2.2) : univ ×ˢ Ioo (-1 : ℝ) 1 ∈ 𝓝 z)
   have hg : Tendsto (fun r ↦ ∫ y in ball z r \ {z},
-      ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y) (𝓝[>] 0) (𝓝 0) := by
-    refine tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero hρ ?_
-    refine (integrableOn_prod_Ico_sub_add_of_periodic (μ := volume) (s := univ) (a := 0)
-      (ω.floerEnergyDensity_add_one_of_periodic (fun _ _ ↦ rfl)
-        (σ.flowLineHamiltonian_add_one ℓ) hvper) (by rwa [zero_add])).mono_set ?_
-    exact fun y hy ↦ ⟨mem_univ _, by simpa using Ioo_subset_Ico_self (hρsub hy.1).2⟩
+      ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y) (𝓝[>] 0) (𝓝 0) :=
+    tendsto_setIntegral_ball_sdiff_singleton_nhdsGT_zero hρ
+      ((σ.integrableOn_univ_prod_Ioo_floerEnergyDensity_flowLineHamiltonian ℓ hvper
+        hvint).mono_set (sdiff_subset.trans hρsub))
   -- The Hamiltonians of the shifted cylinders are those of the data at the parameters.
   have hK : (fun k ↦ σ.cylinderKt φ (r (χ₀ (ψ k)))) = fun k w ↦
       σ.flowLineHamiltonian ((x (χ₀ (ψ k))).flowLine (i (χ₀ (ψ k)))) (c (χ₀ (ψ k)) + w.1, w.2) :=
