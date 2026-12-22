@@ -29,7 +29,7 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   (`ContinuousMap.d_circuitChain`).
 * `ContinuousMap.Homotopy.cylinderSquare w`: the singular square `(s, t) ↦ w (s, [t])` of a
   cylinder, the homotopy parameter first and the loop coordinate second, which is the
-  push-forward along `w` of the standard square `ContinuousMap.Homotopy.stdCylinderSquare` of
+  push-forward along `w` of the standard square `SymplecticGeometry.stdCylinderSquare` of
   `I × AddCircle 1`, and
   `ContinuousMap.Homotopy.cylinderChain w`, its ordered triangulation
   `TauCeti.SingularCube.orderedChain` with integral coefficients. Its boundary is
@@ -54,8 +54,8 @@ difference of their chains is zero in `H₂(X; ℤ)`. The quotient is `CylinderC
   to their ends have one class (`CylinderClass.mk_eq_of_homotopicRel`).
 
 The proof of that last fact sweeps the standard square along the homotopy into the singular
-`3`-cube `TauCeti.SingularCube.prism F.toHomotopy stdCylinderSquare`, whose two faces in the
-homotopy parameter are the squares of the cylinders, as Tau Ceti's
+`3`-cube `TauCeti.SingularCube.prism F.toHomotopy SymplecticGeometry.stdCylinderSquare`, whose
+two faces in the homotopy parameter are the squares of the cylinders, as Tau Ceti's
 `GenLoop.cubicalHurewicz_eq_of_homotopic` does for generalized loops. The faces at the ends of
 the cylinder are degenerate cycles, so their triangulations are boundaries
 (`TauCeti.orderedTriangulationNatTrans_app_f_eq_d_of_isDegenerate`).
@@ -79,6 +79,34 @@ open scoped unitInterval
 variable {X : Type} [TopologicalSpace X] {x y : C(AddCircle (1 : ℝ), X)}
 
 /-! ### The chains of a loop and of a cylinder -/
+
+namespace SymplecticGeometry
+
+/-- The standard square of the cylinder `I × AddCircle 1`: `(s, t) ↦ (s, [t])`, the singular
+square of which the squares of all cylinders are push-forwards. -/
+def stdCylinderSquare : SingularCube (I × AddCircle (1 : ℝ)) 2 :=
+  ⟨fun v ↦ (v 0, AddCircle.ofUnitInterval 1 (v 1)), by fun_prop⟩
+
+@[simp]
+theorem stdCylinderSquare_apply (v : Fin 2 → I) :
+    stdCylinderSquare v = (v 0, AddCircle.ofUnitInterval 1 (v 1)) :=
+  (rfl)
+
+/-- The two faces of the standard square across the seam `t = 0`, `t = 1` agree. -/
+theorem face_one_one_stdCylinderSquare :
+    SingularCube.face 1 1 stdCylinderSquare = SingularCube.face 1 0 stdCylinderSquare := by
+  ext v
+  · simp [Fin.insertNth_apply_below]
+  · simp [AddCircle.coe_period, Fin.insertNth_apply_below]
+
+/-- The faces of the standard square at the ends `s = 0`, `s = 1` lie in the end circles. -/
+theorem face_zero_stdCylinderSquare_apply (t : I) (v : Fin 1 → I) :
+    SingularCube.face 0 t stdCylinderSquare v = (t, AddCircle.ofUnitInterval 1 (v 0)) := by
+  simp [Fin.insertNth_zero']
+
+end SymplecticGeometry
+
+open SymplecticGeometry
 
 namespace ContinuousMap
 
@@ -110,28 +138,6 @@ theorem d_circuitChain (x : C(AddCircle (1 : ℝ), X)) :
   simp [AddCircle.coe_period]
 
 namespace Homotopy
-
-/-- The standard square of the cylinder `I × AddCircle 1`: `(s, t) ↦ (s, [t])`, the singular
-square of which the squares of all cylinders are push-forwards. -/
-def stdCylinderSquare : SingularCube (I × AddCircle (1 : ℝ)) 2 :=
-  ⟨fun v ↦ (v 0, AddCircle.ofUnitInterval 1 (v 1)), by fun_prop⟩
-
-@[simp]
-theorem stdCylinderSquare_apply (v : Fin 2 → I) :
-    stdCylinderSquare v = (v 0, AddCircle.ofUnitInterval 1 (v 1)) :=
-  (rfl)
-
-/-- The two faces of the standard square across the seam `t = 0`, `t = 1` agree. -/
-theorem face_one_one_stdCylinderSquare :
-    SingularCube.face 1 1 stdCylinderSquare = SingularCube.face 1 0 stdCylinderSquare := by
-  ext v
-  · simp [Fin.insertNth_apply_below]
-  · simp [AddCircle.coe_period, Fin.insertNth_apply_below]
-
-/-- The faces of the standard square at the ends `s = 0`, `s = 1` lie in the end circles. -/
-theorem face_zero_stdCylinderSquare_apply (t : I) (v : Fin 1 → I) :
-    SingularCube.face 0 t stdCylinderSquare v = (t, AddCircle.ofUnitInterval 1 (v 0)) := by
-  simp [Fin.insertNth_zero']
 
 /-- The singular square of a cylinder `w` from `x` to `y`: `(s, t) ↦ w (s, [t])`, with the
 homotopy parameter `s` as first coordinate and the loop coordinate `t` as second; the
