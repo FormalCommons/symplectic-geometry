@@ -13,12 +13,12 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Surface
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
+import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereCompactness
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
 import SymplecticGeometry.MeasureTheory.Integral.ConcentrationLimit
 import SymplecticGeometry.MeasureTheory.Measure.Prod
 import TauCeti.Geometry.Symplectic.Floer.Compactness.RemovableSingularity.Discrete
-import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
 
 /-!
 # The sphere limit over the bubbling points, and the energy

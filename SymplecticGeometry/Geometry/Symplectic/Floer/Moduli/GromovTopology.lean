@@ -76,9 +76,6 @@ topologies that they coinduce: a set is open when its preimage under each `forge
 
 ## Main results
 
-* `SymplecticGeometry.Floer.MarkedTrajectory.Iso.toCurve_gluedCurveHomeomorph`: `toCurve` is
-  compatible with isomorphisms, from
-  `StableCurve.TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph`.
 * `SymplecticGeometry.Floer.MarkedTrajectory.Iso.instSubsingleton`: there is at most one
   isomorphism between two marked trajectories, since a stable tree of spheres has no
   automorphism but the identity (`StableCurve.TreeCurve.Iso.subsingleton_of_isStable`); hence
@@ -272,35 +269,6 @@ instance instSubsingletonHom : Subsingleton (x ⟶ y) :=
   inferInstanceAs (Subsingleton (x.Iso y))
 
 end Groupoid
-namespace Iso
-
-variable {x} {y z : MarkedTrajectory σ p q r}
-
-/-- **`toCurve` is compatible with isomorphisms.** For an isomorphism `e : x ⟶ y` of marked
-trajectories, `toCurve` of `y` at the image of a point `z` of the glued curve of `x` under the
-isomorphism of domains is `toCurve` of `x` at `z`. -/
-@[simp]
-theorem toCurve_gluedCurveHomeomorph (e : x ⟶ y) (w : GluedCurve x.domain.data) :
-    y.toCurve ((PreTrajectory.Iso.domainIso e.val.hom.hom).toIso.gluedCurveHomeomorph w) =
-      x.toCurve w := by
-  rw [← MarkedPreTrajectory.KeepsExtraMarks.toIso_markedDomainIso (keepsExtraMarks e)]
-  exact MarkedPreTrajectory.toCurve_gluedCurveHomeomorph_of_iso (x := x.toMarkedPreTrajectory)
-    (y := y.toMarkedPreTrajectory) _ w
-
-/-- Isomorphic marked trajectories have marked domains with the same point in the space of
-stable curves. -/
-theorem toModuli_markedDomain_eq (e : x ⟶ y) :
-    x.markedDomain.toModuli x.isStable_markedDomain =
-      y.markedDomain.toModuli y.isStable_markedDomain :=
-  TreeCurve.toModuli_eq_of_iso _ (keepsExtraMarks e).markedDomainIso _ _
-
-/-- Isomorphic marked trajectories have the same range of `toCurve`, the fibre of the universal
-curve over the common point of their marked domains. -/
-theorem range_toCurve_eq (e : x ⟶ y) : range x.toCurve = range y.toCurve := by
-  rw [MarkedPreTrajectory.range_toCurve, MarkedPreTrajectory.range_toCurve,
-    toModuli_markedDomain_eq e]
-
-end Iso
 
 end MarkedTrajectory
 
@@ -333,18 +301,6 @@ namespace MarkedTrajectory
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ} {x y : MarkedTrajectory σ p q r}
 
-/-- **Isomorphic marked trajectories have the same graph.** -/
-theorem Iso.graph_eq [CompactSpace M] (e : x ⟶ y) : x.graph = y.graph := by
-  -- The isomorphism carries the punctured domain of `x` onto that of `y`
-  -- (`TrajectoryDomain.puncturedHomeomorph`), compatibly with `toCurve` and with the maps `w`.
-  refine TopologicalSpace.NonemptyCompacts.ext ?_
-  rw [MarkedPreTrajectory.coe_graph, MarkedPreTrajectory.coe_graph,
-    ← (TrajectoryDomain.puncturedHomeomorph
-      (PreTrajectory.Iso.domainIso e.val.hom.hom)).surjective.range_comp]
-  refine congrArg (closure ∘ range) (funext fun z ↦ ?_)
-  rw [Function.comp_apply, TrajectoryDomain.coe_puncturedHomeomorph_apply,
-    toCurve_gluedCurveHomeomorph, PreTrajectory.Iso.map_puncturedHomeomorph]
-
 /-- **Marked trajectories with the same graph are isomorphic**, for compact Hausdorff `M`: the
 isomorphism of marked domains of `MarkedPreTrajectory.exists_markedDomainIso_of_graph_eq`
 intertwines the maps `w`, so it is an isomorphism of marked trajectories. -/
@@ -364,11 +320,11 @@ open Groupoid.IsoClasses
 
 /-- **The graph of a class** of marked trajectories, for compact `M`: the graph of any of its
 marked trajectories (`graph_mk`), which does not depend on the choice
-(`MarkedTrajectory.Iso.graph_eq`). -/
+(`MarkedPreTrajectory.KeepsExtraMarks.graph_eq`). -/
 def graph : markedModuli σ p q r → TopologicalSpace.NonemptyCompacts
     (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r)) ×
       (M × AddCircle (1 : ℝ) × orderPolytope (Fin n))) :=
-  lift (fun x ↦ x.graph) fun _ _ e ↦ MarkedTrajectory.Iso.graph_eq e
+  lift (fun x ↦ x.graph) fun _ _ e ↦ (MarkedTrajectory.Iso.keepsExtraMarks e).graph_eq
 
 /-- The graph of the class of a marked trajectory is its graph. -/
 @[simp]
