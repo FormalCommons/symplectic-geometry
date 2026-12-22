@@ -83,18 +83,18 @@ theorem IsSubdivision.dimension_le (h : L.IsSubdivision K) :
 
 end Field
 
-section Real
+section LocallyFinite
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E}
-  {t : Finset E} {x : E}
+variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
+  [TopologicalSpace E] {L : SimplicialComplex 𝕜 E} {x : E}
 
 /-- In a locally finite geometric complex `L`, every point of the space of `L` lies in the convex
 hull of a maximal face of `L`. -/
 theorem exists_maximal_mem_convexHull
-    (hL : LocallyFinite fun f : L.faces => convexHull ℝ (f : Set E)) (hx : x ∈ L.space) :
-    ∃ u, Maximal (· ∈ L.faces) u ∧ x ∈ convexHull ℝ (u : Set E) := by
+    (hL : LocallyFinite fun f : L.faces => convexHull 𝕜 (f : Set E)) (hx : x ∈ L.space) :
+    ∃ u, Maximal (· ∈ L.faces) u ∧ x ∈ convexHull 𝕜 (u : Set E) := by
   -- The faces of `L` whose convex hull contains `x` form a finite nonempty family.
-  set S := {s | s ∈ L.faces ∧ x ∈ convexHull ℝ (s : Set E)}
+  set S := {s | s ∈ L.faces ∧ x ∈ convexHull 𝕜 (s : Set E)}
   have hSfin : S.Finite := by
     refine ((hL.point_finite x).image Subtype.val).subset fun s ⟨hs, hxs⟩ => ?_
     exact ⟨⟨s, hs⟩, hxs, rfl⟩
@@ -103,6 +103,13 @@ theorem exists_maximal_mem_convexHull
   -- A maximal member of that family is a maximal face of `L`.
   exact ⟨u, ⟨hu.prop.1, fun f hf huf =>
     hu.2 ⟨hf, convexHull_mono (Finset.coe_subset.2 huf) hu.prop.2⟩ huf⟩, hu.prop.2⟩
+
+end LocallyFinite
+
+section Real
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K L : SimplicialComplex ℝ E}
+  {t : Finset E}
 
 /-- In a locally finite subdivision `L` of `K`, every face `t` of `K` has at most as many
 vertices as some maximal face of `L`. -/
