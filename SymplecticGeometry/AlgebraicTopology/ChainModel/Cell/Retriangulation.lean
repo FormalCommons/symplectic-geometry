@@ -51,13 +51,12 @@ Tau Ceti's `Geometry.SimplicialComplex.IsSubdivision.map` makes it a retriangula
 their extensions by zero are ordered in `r`, and which is compatible with the strata of the face.
 
 Conversely, take compatible retriangulations of the codimension-one faces, carried into the
-coordinates of `X` by extension by zero, such that the simplices of each whose vertices lie in the
-closed stratum of another are simplices of that other. Their complexes are the complexes induced
-by one compatible retriangulation of `X`
+coordinates of `X` by extension by zero, that agree on their overlaps: the simplices of each whose
+closed simplices lie in the closed stratum of another are simplices of that other. Their complexes
+are the complexes induced by one compatible retriangulation of `X`
 (`SymplecticGeometry.PLCell.exists_isCompatible_faceComplex_eq`); their vertex orders need not be
-those it induces. Since the condition restricts by vertices, it is stronger than agreement on the
-overlaps when a stratum complex is not a full subcomplex. The retriangulation is
-obtained from `OrderedTriangulation.Retriangulation.exists_isSubdivision_forall_restrict_eq`
+those it induces. The retriangulation is obtained from
+`OrderedTriangulation.Retriangulation.exists_isSubdivision_forall_restrictConvexHull_eq`
 applied to the trivial retriangulation; every stratum other than `⊤` lies below a
 codimension-one one, since there are finitely many strata.
 
@@ -101,8 +100,8 @@ codimension-one one, since there are finitely many strata.
   compatible retriangulation of a face, extended by zero, restricts on the closed stratum of each
   stratum of the face to a subdivision of its stratum complex in the cell.
 * `SymplecticGeometry.PLCell.exists_isCompatible_faceComplex_eq`: compatible retriangulations of
-  the codimension-one faces satisfying an overlap condition stated by vertices have as complexes
-  those induced by one compatible retriangulation of the cell.
+  the codimension-one faces that agree on their overlaps have as complexes those induced by one
+  compatible retriangulation of the cell.
 * `SymplecticGeometry.PLCell.faceComplex_default` and
   `SymplecticGeometry.PLCell.mapExtendByZero_faceComplex_top`: the trivial retriangulation
   induces the trivial ones, and at the greatest stratum the induced complex is that of `r`.
@@ -591,35 +590,25 @@ end FaceCoordinates
 /-- **Extension of compatible retriangulations of the boundary faces.** Suppose given, for each
 codimension-one stratum `t` of a cell `X` (one covered by `⊤`), a retriangulation `ρ t` of the
 face of `X` at `t` compatible with the strata of the face. Suppose that, carried into the
-coordinates of `X` by extension by zero, the simplices of `ρ t` whose vertices lie in the closed
-stratum of `t'` are simplices of `ρ t'`. This condition restricts by vertices: when the stratum
-complex of `t'` is not a full subcomplex, it is stronger than asking that `ρ t` and `ρ t'` agree on
-their overlap. Then there is a retriangulation `r` of `X`, compatible with the strata, whose
-induced complex on the face at each such `t` is the complex of `ρ t`. Only the complexes are
-recovered, not the vertex orders of the `ρ t`. -/
+coordinates of `X` by extension by zero, the `ρ t` agree on their overlaps: the simplices of
+`ρ t` whose closed simplices lie in the closed stratum of `t'` are simplices of `ρ t'`. Then there
+is a retriangulation `r` of `X`, compatible with the strata, whose induced complex on the face at
+each such `t` is the complex of `ρ t`. Only the complexes are recovered, not the vertex orders of
+the `ρ t`. -/
 theorem exists_isCompatible_faceComplex_eq
     (ρ : ∀ t : {t : X.Idx // t ⋖ ⊤}, (X.face t.val).triangulation.Retriangulation)
     (hρ : ∀ t, (X.face t.val).IsCompatible (ρ t))
-    (hρρ : ∀ t t', (X.mapExtendByZero t.val (ρ t).complex).restrict
+    (hρρ : ∀ t t', (X.mapExtendByZero t.val (ρ t).complex).restrictConvexHull
         (X.stratumComplex t'.val).space ≤
       X.mapExtendByZero t'.val (ρ t').complex) :
     ∃ r : X.triangulation.Retriangulation,
       X.IsCompatible r ∧ ∀ t, X.faceComplex r t.val = (ρ t).complex := by
   have hLA := fun t : {t : X.Idx // t ⋖ ⊤} => mapExtendByZero_isSubdivision (ρ t)
-  obtain ⟨r, -, hr⟩ :=
-    (default : X.triangulation.Retriangulation).exists_isSubdivision_forall_restrict_eq
+  obtain ⟨r, -, hrc⟩ :=
+    (default : X.triangulation.Retriangulation).exists_isSubdivision_forall_restrictConvexHull_eq
       (fun t => by
         rw [OrderedTriangulation.Retriangulation.default_complex]; exact stratumComplex_le _)
       hLA (fun t => finite_faces_mapExtendByZero_iff.2 (ρ t).finite_faces) hρρ
-  have hrc : ∀ t : {t : X.Idx // t ⋖ ⊤},
-      r.complex.restrictConvexHull (X.stratumComplex t.val).space =
-        X.mapExtendByZero t.val (ρ t).complex := fun t => by
-    rw [← (hLA t).space_eq]
-    have hle := Geometry.SimplicialComplex.restrict_le (K := r.complex)
-      (B := (X.stratumComplex t.val).space)
-    rw [hr t] at hle
-    have := Fintype.ofFinite X.triangulation.ι
-    exact Geometry.SimplicialComplex.restrictConvexHull_space_of_le hle
   refine ⟨r, fun u => ?_, fun t => ?_⟩
   · rcases (le_top : u ≤ ⊤).eq_or_lt with rfl | hu
     · rw [stratumComplex_top, Geometry.SimplicialComplex.restrictConvexHull_eq_self.2
