@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Floer.Compactness.Closed
+import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Annulus.Closed
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Chart
 import TauCeti.Analysis.Real.Sqrt
@@ -20,10 +21,10 @@ import TauCeti.Topology.MetricSpace.Lebesgue
 Let `ω` be a nondegenerate two-form on a closed manifold `M`, and let the Floer data `J_p(z, x)`,
 `K_{s,p}`, `K_{t,p}` depend on a parameter `p` of a finite-dimensional real normed space `P`,
 jointly `C²` in the parameter, the domain point and the chart coordinate on `W × (chart target)`
-for an open set `W ⊆ P × (ℝ × ℝ)` on which the structures are tamed by `ω`. Let `C` be a compact
-window of parameters and `D` a compact window of the domain with `C × D ⊆ W`, over which the
-structures are uniformly tame with respect to an injective differentiable map `e : M → F` and the
-Hamiltonian vector fields are bounded through `e`. Tau Ceti proves the two neck estimates below
+for an open set `W ⊆ P × (ℝ × ℝ)`. Let `C` be a compact window of parameters and `D` a compact
+window of the domain with `C × D ⊆ W`, over which the structures are tamed by `ω` and uniformly
+tame with respect to an injective differentiable map `e : M → F` and the Hamiltonian vector
+fields are bounded through `e`. Tau Ceti proves the two neck estimates below
 for data without a parameter; this file proves them with thresholds that serve every parameter of
 `C`, for solutions of the Floer equation for `J_p`, `K_{s,p}`, `K_{t,p}` with `p ∈ C`:
 
@@ -32,12 +33,11 @@ for data without a parameter; this file proves them with thresholds that serve e
   energy, with `b²` small, has image of small diameter through `e`;
 * `IsNondegenerate.exists_pos_exists_forall_setIntegral_annulus_le_add_sq_parametric`, in the same
   namespace: under the same hypotheses and `0 < a ≤ b`, the energy of the neck `a ≤ |w - w₀| ≤ b`
-  is at most `C (E_a + E_b + b²)`, for the energies `E_a`, `E_b` of its two collars.
+  is at most `C' (E_a + E_b + b²)`, for the energies `E_a`, `E_b` of its two collars.
 
-Both come from one statement along a sequence of annuli whose energies and outer radii tend to
-`0`, at parameters in `C`, `IsNondegenerate.exists_strictMono_annulus_of_lt_one_div_parametric`:
-along a subsequence the images shrink, and the neck energies are eventually controlled by the
-collars with one constant.
+Both proofs go by contradiction, through one private step along a sequence of annuli at parameters
+in `C` whose energies and outer radii tend to `0`: along a subsequence the images shrink, and the
+neck energies are eventually controlled by the collars with one constant.
 
 The proofs adapt those of Tau Ceti's
 `IsNondegenerate.exists_pos_forall_dist_lt_annulus_of_sq_lt` and
@@ -52,8 +52,11 @@ parameters `pₙ ∈ C`, of which a subsequence converges to some `p₀ ∈ C`, 
 chart are those for nearby parameters,
 `IsNondegenerate.exists_pos_forall_exists_pos_forall_norm_sub_lt_annulus_inChartAt_parametric` and
 `IsNondegenerate.exists_pos_exists_pos_exists_forall_setIntegral_annulus_le_inChartAt_parametric`,
-at `p₀`. The scaled energy density and the circles are controlled by Tau Ceti's estimates over a
-parameter window, `IsNondegenerate.exists_pos_forall_sq_mul_floerEnergyDensity_lt_annulus` and
+at `p₀`. They are applied on the open set where the structures tame `ω`, which contains the
+point at `p₀` since taming is open
+(`TauCeti.SmoothTwoForm.IsNondegenerate.isOpen_inter_setOf_tames_inChartAt`). The scaled energy
+density and the circles are controlled by Tau Ceti's estimates over a parameter window,
+`IsNondegenerate.exists_pos_forall_sq_mul_floerEnergyDensity_lt_annulus` and
 `IsNondegenerate.exists_pos_forall_dist_lt_circle_of_annulus`. The step that Tau Ceti's proofs use
 as it stands, `exists_strictMono_tendsto_of_shrinking_annuli`, is copied from Tau Ceti in
 `SymplecticGeometry/Geometry/Symplectic/Floer/Compactness/Annulus/Closed.lean`.
@@ -81,10 +84,10 @@ variable {E H M F P : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteD
 
 omit [CompactSpace M] in
 /-- **The estimates in a chart with a common radius, for nearby parameters.** Let `q ∈ M` and
-`(p₀, z₁) ∈ W`. There is `r > 0`, with the closed ball of radius `r` about `φ q` in the target of
-the chart `φ` at `q`, for which both the small-image estimate and the collar control in the chart
-hold for every parameter within `r` of `p₀`, for annuli within `r` of `z₁` mapped into the chart
-within `r` of `φ q`. -/
+`(p₀, z₁) ∈ W`, with `J_{p₀}(z₁, q)` tamed by `ω`. There is `r > 0`, with the closed ball of
+radius `r` about `φ q` in the target of the chart `φ` at `q`, for which both the small-image
+estimate and the collar control in the chart hold for every parameter within `r` of `p₀`, for
+annuli within `r` of `z₁` mapped into the chart within `r` of `φ q`. -/
 private theorem IsNondegenerate.exists_pos_estimates_inChartAt_parametric
     (hω : ω.IsNondegenerate) {W : Set (P × (ℝ × ℝ))} (hW : IsOpen W)
     (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α (uncurry J))
@@ -93,8 +96,8 @@ private theorem IsNondegenerate.exists_pos_estimates_inChartAt_parametric
       (W ×ˢ (extChartAt I α).target))
     (hXt : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt))
       (W ×ˢ (extChartAt I α).target))
-    (hJt : ∀ y ∈ W, ∀ x, (hω.symplecticFormAt x).Tames (J y.1 y.2 x)) (q : M) {p₀ : P}
-    {z₁ : ℝ × ℝ} (hz₁ : (p₀, z₁) ∈ W) :
+    (q : M) {p₀ : P} {z₁ : ℝ × ℝ} (hz₁ : (p₀, z₁) ∈ W)
+    (hJt : (hω.symplecticFormAt q).Tames (J p₀ z₁ q)) :
     ∃ r > 0, closedBall (extChartAt I q q) r ⊆ (extChartAt I q).target ∧
       (∀ ε > 0, ∃ δ > 0, ∀ p ∈ closedBall p₀ r, ∀ ⦃u : ℝ × ℝ → M⦄ ⦃U : Set (ℝ × ℝ)⦄ ⦃w₀ : ℂ⦄
         ⦃a b : ℝ⦄, 0 < a → IsOpen U → ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 3 u U →
@@ -135,18 +138,23 @@ private theorem IsNondegenerate.exists_pos_estimates_inChartAt_parametric
           ω.floerEnergyDensity (Ks p) (Kt p) u (equivRealProdCLM w)) +
           (∫ w in {w : ℂ | b / 2 ≤ ‖w - w₀‖ ∧ ‖w - w₀‖ ≤ 3 * b / 2},
             ω.floerEnergyDensity (Ks p) (Kt p) u (equivRealProdCLM w)) + b ^ 2) := by
-  have hWo : IsOpen (W ×ˢ (extChartAt I q).target) := hW.prod (isOpen_extChartAt_target q)
-  have hq₀ : ((p₀, z₁), extChartAt I q q) ∈ W ×ˢ (extChartAt I q).target :=
-    ⟨hz₁, mem_extChartAt_target q⟩
-  have hJt' : ∀ y ∈ W ×ˢ (extChartAt I q).target, (hω.symplecticFormAt
-      ((extChartAt I q).symm y.2)).Tames (J y.1.1 y.1.2 ((extChartAt I q).symm y.2)) :=
-    fun y hy ↦ hJt y.1 hy.1 _
+  -- The chart estimates are applied on the open set where the structures tame `ω`.
+  set W' := W ×ˢ (extChartAt I q).target ∩ {y | (hω.symplecticFormAt
+    ((extChartAt I q).symm y.2)).Tames (J y.1.1 y.1.2 ((extChartAt I q).symm y.2))}
+  have hW'W : W' ⊆ W ×ˢ (extChartAt I q).target := inter_subset_left
+  have hWo : IsOpen W' := hω.isOpen_inter_setOf_tames_inChartAt
+    (hW.prod (isOpen_extChartAt_target q)) (fun y hy ↦ hy.2) (hJ q).continuousOn
+  have hq₀ : ((p₀, z₁), extChartAt I q q) ∈ W' :=
+    ⟨⟨hz₁, mem_extChartAt_target q⟩, by
+      rwa [mem_ofPred_eq, (extChartAt I q).left_inv (mem_extChartAt_source q)]⟩
   obtain ⟨r₁, hr₁, hdiam⟩ :=
-    hω.exists_pos_forall_exists_pos_forall_norm_sub_lt_annulus_inChartAt_parametric q hWo (hJ q)
-      (hXs q) (hXt q) hJt' hq₀ (mem_extChartAt_target q)
+    hω.exists_pos_forall_exists_pos_forall_norm_sub_lt_annulus_inChartAt_parametric q hWo
+      ((hJ q).mono hW'W) ((hXs q).mono hW'W) ((hXt q).mono hW'W) (fun y hy ↦ hy.2) hq₀
+      (mem_extChartAt_target q)
   obtain ⟨r₂, hr₂, δ, hδ, K, hcol⟩ :=
     hω.exists_pos_exists_pos_exists_forall_setIntegral_annulus_le_inChartAt_parametric q hWo
-      (hJ q) (hXs q) (hXt q) hJt' hq₀ (mem_extChartAt_target q)
+      ((hJ q).mono hW'W) ((hXs q).mono hW'W) ((hXt q).mono hW'W) (fun y hy ↦ hy.2) hq₀
+      (mem_extChartAt_target q)
   obtain ⟨r₃, hr₃, hr₃t⟩ := Metric.nhds_basis_closedBall.mem_iff.1
     ((isOpen_extChartAt_target (I := I) q).mem_nhds (mem_extChartAt_target (I := I) q))
   -- Both estimates remain true for the smaller radius `r`.
@@ -186,7 +194,7 @@ private theorem IsNondegenerate.exists_pos_forall_mapsTo_and_norm_sub_lt_annulus
       (W ×ˢ (extChartAt I α).target))
     (hXt : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt))
       (W ×ˢ (extChartAt I α).target))
-    (hJt : ∀ y ∈ W, ∀ x, (hω.symplecticFormAt x).Tames (J y.1 y.2 x)) {c B : ℝ} (hc : 0 < c)
+    (hJt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, (hω.symplecticFormAt x).Tames (J p z x)) {c B : ℝ} (hc : 0 < c)
     (hJc : ∀ p ∈ C, ∀ z ∈ D, ∀ x v, c * ‖mvfderiv I e x v‖ ^ 2 ≤
       hω.symplecticFormAt x v (J p z x v))
     (hBs : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Ks p z) x)‖ ≤ B)
@@ -238,12 +246,10 @@ private theorem IsNondegenerate.exists_pos_forall_mapsTo_and_norm_sub_lt_annulus
     fun x hx ↦ ⟨hx.1, closedBall_subset_ball (by linarith) hx.2⟩
   -- One diameter bound both keeps the image in the chart and gives the requested precision.
   obtain ⟨δ₁, hδ₁, hdiam⟩ := hchart (min (r / 4) ε) (lt_min (by positivity) hε)
-  have hJtC : ∀ p ∈ C, ∀ z ∈ D, ∀ x, (hω.symplecticFormAt x).Tames (J p z x) :=
-    fun p hp z hz x ↦ hJt (p, z) (hCDW ⟨hp, hz⟩) x
   obtain ⟨δ₂, hδ₂, hsq⟩ := hω.exists_pos_forall_sq_mul_floerEnergyDensity_lt_annulus he he_inj hW
-    hC hD hCDW hJ hXs hXt hJtC hc hJc hBs hBt hδ₁
+    hC hD hCDW hJ hXs hXt hJt hc hJc hBs hBt hδ₁
   obtain ⟨δ₃, hδ₃, hcirc⟩ := hω.exists_pos_forall_dist_lt_circle_of_annulus he he_inj hW hC hD
-    hCDW hJ hXs hXt hJtC hc hJc hBs hBt hm
+    hCDW hJ hXs hXt hJt hc hJc hBs hBt hm
   refine ⟨min (δ₁ / 2) (min (min δ₂ δ₃) 1), by positivity, fun p hpC hp u Ω w₀ a b ha hΩ hΩD hu
     hfl hAΩ hpS hE hb ↦ ?_⟩
   rcases lt_or_ge (3 * b) a with hab | hab
@@ -266,7 +272,7 @@ private theorem IsNondegenerate.exists_pos_forall_mapsTo_and_norm_sub_lt_annulus
   have key (t : ℝ) (ht : t ≤ 3 * b / 2) (hS : MapsTo (fun w ↦ u (equivRealProdCLM w)) (A t)
       (φ.source ∩ φ ⁻¹' closedBall (φ q) r)) := by
     have hle := hω.setIntegral_annulus_le_setIntegral_annulus hfl
-      (fun y hy ↦ hJtC p hpC y (hΩD hy) _) hAU hi (hsub ht)
+      (fun y hy ↦ hJt p hpC y (hΩD hy) _) hAU hi (hsub ht)
     exact hdiam p hp (half_pos ha) hΩ hu hfl (fun w hw ↦ hAΩ w (hsub ht hw)) hS
       (hi.mono_set (hsub ht)) (hle.trans_lt (by linarith [hE.1])) (by linarith [hb.1])
       (fun w hw ↦ hsq' w ⟨hw.1, hw.2.trans ht⟩)
@@ -296,7 +302,7 @@ times the sum of the energies of its collars `aₙ / 2 ≤ |w - w₀ₙ| ≤ 3a�
 The subsequence is chosen so that the parameters converge to some `p₀ ∈ C`, the points
 `w₀ₙ + aₙ / 2` converge in the domain to some `z₁ ∈ D`, and their images converge to some `q ∈ M`;
 the estimates in the chart at `q` for parameters near `p₀` then apply eventually. -/
-theorem IsNondegenerate.exists_strictMono_annulus_of_lt_one_div_parametric
+private theorem IsNondegenerate.exists_strictMono_annulus_of_lt_one_div_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
     (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hW : IsOpen W)
     (hC : IsCompact C) (hD : IsCompact D) (hCDW : C ×ˢ D ⊆ W)
@@ -306,7 +312,7 @@ theorem IsNondegenerate.exists_strictMono_annulus_of_lt_one_div_parametric
       (W ×ˢ (extChartAt I α).target))
     (hXt : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt))
       (W ×ˢ (extChartAt I α).target))
-    (hJt : ∀ y ∈ W, ∀ x, (hω.symplecticFormAt x).Tames (J y.1 y.2 x)) {c B : ℝ} (hc : 0 < c)
+    (hJt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, (hω.symplecticFormAt x).Tames (J p z x)) {c B : ℝ} (hc : 0 < c)
     (hJc : ∀ p ∈ C, ∀ z ∈ D, ∀ x v, c * ‖mvfderiv I e x v‖ ^ 2 ≤
       hω.symplecticFormAt x v (J p z x v))
     (hBs : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Ks p z) x)‖ ≤ B)
@@ -341,7 +347,7 @@ theorem IsNondegenerate.exists_strictMono_annulus_of_lt_one_div_parametric
   have : FirstCountableTopology M :=
     (hecont.isClosedEmbedding he_inj).isInducing.firstCountableTopology
   have hJtC (n : ℕ) : ∀ y ∈ Ω n, (hω.symplecticFormAt (u n y)).Tames (J (p n) y (u n y)) :=
-    fun y hy ↦ hJt (p n, y) (hCDW ⟨hp n, hΩD n hy⟩) _
+    fun y hy ↦ hJt (p n) (hp n) y (hΩD n hy) _
   -- The energies and the outer radii tend to `0`.
   have hE₀ : Tendsto (fun n ↦ ∫ w in {w : ℂ | a n / 4 ≤ ‖w - w₀ n‖ ∧ ‖w - w₀ n‖ ≤ 2 * b n},
       ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (L' w)) atTop (𝓝 0) :=
@@ -363,7 +369,8 @@ theorem IsNondegenerate.exists_strictMono_annulus_of_lt_one_div_parametric
   have hbσ : Tendsto (fun k ↦ b (σ k)) atTop (𝓝 0) := hb₀.comp hσ.tendsto_atTop
   have hb2 : Tendsto (fun k ↦ b (σ k) ^ 2) atTop (𝓝 0) := by simpa using hbσ.pow 2
   obtain ⟨r, hr, hrt, hchart, δ₂, hδ₂, C₂, hcol⟩ :=
-    hω.exists_pos_estimates_inChartAt_parametric hW hJ hXs hXt hJt q (hCDW ⟨hp₀, hz₁⟩)
+    hω.exists_pos_estimates_inChartAt_parametric hW hJ hXs hXt q (hCDW ⟨hp₀, hz₁⟩)
+      (hJt p₀ hp₀ z₁ hz₁ q)
   have hpr : ∀ᶠ k in atTop, p (σ k) ∈ closedBall p₀ r :=
     hpσ.eventually (closedBall_mem_nhds p₀ hr)
   -- **Localization.** Eventually the annuli are mapped into the chart, with small image there.
@@ -412,16 +419,15 @@ boundaryless manifold `M`, and let `e : M → F` be an injective differentiable 
 space, such as a Whitney embedding. Let the structures `J_p(z, x)` and the Hamiltonian vector
 fields of `K_{s,p}` and `K_{t,p}`, read in every chart, be jointly `C²` on
 `W × (chart target)` for an open set `W ⊆ P × (ℝ × ℝ)` of parameters and domain points, with `P` a
-finite-dimensional real normed space and `J_p(z, x)` tamed by `ω` for `(p, z) ∈ W`. Let `C ⊆ P`
-and `D ⊆ ℝ × ℝ` be compact with `C × D ⊆ W`, and over `C × D` let the structures be uniformly tame
-with respect to `e`, `c ‖d e v‖² ≤ ω(v, J_p v)` with `c > 0`, with
-`‖d e (X_{K_{s,p}})‖, ‖d e (X_{K_{t,p}})‖ ≤ B`. For every `ε > 0` there is `δ > 0` with the
-following property, for every parameter `p ∈ C`. Suppose that a `C³` map `u` solves the Floer
-equation `(du - X_{K_p})^{0,1} = 0` for `J_p(z, u)` on an open set `Ω ⊆ D` containing the annulus
-`a / 4 ≤ |w - w₀| ≤ 2b`, `a > 0`, read in the complex coordinate `w` of `ℝ × ℝ`. If the energy of
-this annulus is less than `δ` and `b² < δ`, then any two points of the annulus
-`a / 2 ≤ |w - w₀| ≤ 3b / 2` have images within `ε` of each other through `e`. The threshold does
-not depend on the parameter nor on the modulus `b / a`.
+finite-dimensional real normed space. Let `C ⊆ P` and `D ⊆ ℝ × ℝ` be compact with `C × D ⊆ W`,
+and over `C × D` let the structures be tamed by `ω` and uniformly tame with respect to `e`,
+`c ‖d e v‖² ≤ ω(v, J_p v)` with `c > 0`, with `‖d e (X_{K_{s,p}})‖, ‖d e (X_{K_{t,p}})‖ ≤ B`.
+For every `ε > 0` there is `δ > 0` with the following property, for every parameter `p ∈ C`.
+Suppose that a `C³` map `u` solves the Floer equation `(du - X_{K_p})^{0,1} = 0` for `J_p(z, u)`
+on an open set `Ω ⊆ D` containing the annulus `a / 4 ≤ |w - w₀| ≤ 2b`, `a > 0`, read in the
+complex coordinate `w` of `ℝ × ℝ`. If the energy of this annulus is less than `δ` and `b² < δ`,
+then any two points of the annulus `a / 2 ≤ |w - w₀| ≤ 3b / 2` have images within `ε` of each
+other through `e`. The threshold does not depend on the parameter nor on the modulus `b / a`.
 
 This is Tau Ceti's `IsNondegenerate.exists_pos_forall_dist_lt_annulus_of_sq_lt` for data that
 depend on a parameter. -/
@@ -435,7 +441,7 @@ theorem IsNondegenerate.exists_pos_forall_dist_lt_annulus_of_sq_lt_parametric
       (W ×ˢ (extChartAt I α).target))
     (hXt : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt))
       (W ×ˢ (extChartAt I α).target))
-    (hJt : ∀ y ∈ W, ∀ x, (hω.symplecticFormAt x).Tames (J y.1 y.2 x)) {c B : ℝ} (hc : 0 < c)
+    (hJt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, (hω.symplecticFormAt x).Tames (J p z x)) {c B : ℝ} (hc : 0 < c)
     (hJc : ∀ p ∈ C, ∀ z ∈ D, ∀ x v, c * ‖mvfderiv I e x v‖ ^ 2 ≤
       hω.symplecticFormAt x v (J p z x v))
     (hBs : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Ks p z) x)‖ ≤ B)
@@ -485,7 +491,7 @@ theorem IsNondegenerate.exists_pos_exists_forall_setIntegral_annulus_le_add_sq_p
       (W ×ˢ (extChartAt I α).target))
     (hXt : ∀ α, ContDiffOn ℝ 2 (ω.hamiltonianVectorFieldInChartAt α (uncurry Kt))
       (W ×ˢ (extChartAt I α).target))
-    (hJt : ∀ y ∈ W, ∀ x, (hω.symplecticFormAt x).Tames (J y.1 y.2 x)) {c B : ℝ} (hc : 0 < c)
+    (hJt : ∀ p ∈ C, ∀ z ∈ D, ∀ x, (hω.symplecticFormAt x).Tames (J p z x)) {c B : ℝ} (hc : 0 < c)
     (hJc : ∀ p ∈ C, ∀ z ∈ D, ∀ x v, c * ‖mvfderiv I e x v‖ ^ 2 ≤
       hω.symplecticFormAt x v (J p z x v))
     (hBs : ∀ p ∈ C, ∀ z ∈ D, ∀ x, ‖mvfderiv I e x (ω.hamiltonianVectorField (Ks p z) x)‖ ≤ B)
@@ -512,7 +518,7 @@ theorem IsNondegenerate.exists_pos_exists_forall_setIntegral_annulus_le_add_sq_p
       0 ≤ ∫ w in {w : ℂ | r₁ ≤ ‖w - w₀ n‖ ∧ ‖w - w₀ n‖ ≤ r₂},
         ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) (equivRealProdCLM w) :=
     setIntegral_nonneg_of_ae_restrict (hω.ae_nonneg_floerEnergyDensity_annulus (hfl n)
-      (fun y hy ↦ hJt (p n, y) (hCDW ⟨hp n, hΩD n hy⟩) _)
+      (fun y hy ↦ hJt (p n) (hp n) y (hΩD n hy) _)
       fun w hw ↦ hAΩ n w ⟨h₁.trans hw.1, hw.2.trans h₂⟩)
   obtain ⟨σ, hσ, -, K, hK⟩ := hω.exists_strictMono_annulus_of_lt_one_div_parametric he he_inj hW
     hC hD hCDW hJ hXs hXt hJt hc hJc hBs hBt hp ha
