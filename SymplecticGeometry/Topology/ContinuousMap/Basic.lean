@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.Sets.Opens
 public import TauCeti.Topology.ContinuousMap.CodRestrict
+import SymplecticGeometry.Data.Set.Function
 import TauCeti.Data.Set.Image
 
 /-!
@@ -118,8 +119,8 @@ theorem preimage_subtypeVal_singleton (s : Set α) (y : s) :
 /-- For `y : s`, the inclusion `s → α` sends every point of `s` other than `y` to a point of `α`
 other than `y`. -/
 theorem mapsTo_subtypeVal_compl_singleton (s : Set α) (y : s) :
-    Set.MapsTo (subtypeVal s) {y}ᶜ {(y : α)}ᶜ := fun _ hz h ↦
-  hz ((preimage_subtypeVal_singleton s y).subset h)
+    Set.MapsTo (subtypeVal s) {y}ᶜ {(y : α)}ᶜ :=
+  Subtype.val_injective.mapsTo_compl_singleton y
 
 /-- For `y : s`, the map `id × Subtype.val : γ × s → γ × α` sends no point other than `(a, y)` to
 `(a, y)`. -/
