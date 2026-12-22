@@ -64,7 +64,10 @@ displacement has the identity as derivative at the mark
 (`ThickenedMap.hasMFDerivAt_markDisplacement`), so along `u` it has the derivative of
 `t ↦ u t x_k` (`ThickenedMap.hasMFDerivAt_markDisplacement_comp`). The derivative of
 `markDirection` along `u`, with its entries reindexed, is entrywise `markDirectionL` after the
-derivative of the displacement (`ThickenedMap.hasMFDerivAt_markDirection_comp`). Carried to the
+derivative of the displacement (`ThickenedMap.hasMFDerivAt_markDirection_comp`); given
+`u 0 = x.u`, its value on the unit vector is the tuple whose `j`-th entry is `markDirectionL` at
+`σ j` applied to the variation of `u` (`SymplecticGeometry.StableMap.variation`) at the extra mark
+`x_(σ j)` (`ThickenedMap.mfderiv_markDirection_comp_apply_one`). Carried to the
 fibre by `x.φ α`, the tuple of followed marks is then smooth near `t = 0` as a position of the
 auxiliary marks of the fibre, and its derivative at `0` is that of `markDirection` at the values
 of `u t` at the extra marks, with the entries reindexed by the permutation of `x.φ α`, since
@@ -481,6 +484,29 @@ theorem hasMFDerivAt_markDirection_comp (hu : IsSmoothFamily I u)
     ((x.markDirectionL α (σ j)).hasFDerivAt.comp (0 : ℝ)
       (hD (σ j)).hasFDerivAt).congr_of_eventuallyEq
         (.of_forall fun t ↦ x.markDirection_apply_eq_markDirectionL α _ (σ j)))
+
+/-- **The velocity of the motion of the marks is linear in the variation at the extra marks.** Let
+`u` be a smooth family of maps from the normalization (`StableMap.IsSmoothFamily`) with
+`u 0 = x.u`, and `σ` a map of the indices of the extra marks of `α`. The derivative at `t = 0`,
+on the unit vector, of the motion of the marks (`ThickenedMap.markDirection`) of the values of
+`u t` at the extra marks, reindexed by `σ`, is the tuple whose `j`-th entry is
+`ThickenedMap.markDirectionL α (σ j)` applied to the variation of `u` (`StableMap.variation`) at
+the extra mark `x_(σ j)`. -/
+theorem mfderiv_markDirection_comp_apply_one (hu : IsSmoothFamily I u) (h0 : u 0 = x.u)
+    (σ : Fin α.val.r → Fin α.val.r) :
+    mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.r → ℂ)
+        (fun t ↦ x.markDirection α (fun k ↦ u t ((x.marking α).point (.inr k))) ∘ σ) 0 1 =
+      fun j ↦ x.markDirectionL α (σ j) (variation I u ((x.marking α).point (.inr (σ j)))) := by
+  rw [(hasMFDerivAt_markDirection_comp hu σ).mfderiv]
+  funext j
+  have h := (hasMFDerivAt_markDisplacement_comp hu h0 (σ j)).mfderiv
+  rw [mfderiv_eq_fderiv] at h
+  rw [variation_apply, Manifold.curveVelocity_apply, ← h]
+  -- The vector `1` lies in `TangentSpace 𝓘(ℝ) 0`, which is `ℝ` only up to unfolding, so
+  -- `ContinuousLinearMap.pi_apply` and `ContinuousLinearMap.comp_apply` do not rewrite the left
+  -- side, and `NormedSpace.fromTangentSpace` is the identity of `ℝ` and of `F` by definition: the
+  -- two sides agree up to these unfoldings.
+  rfl
 
 /-- **The followed marks move smoothly, with their derivative given by the mark correction.** Let
 `u` be a smooth family of maps from the normalization (`StableMap.IsSmoothFamily`) with
