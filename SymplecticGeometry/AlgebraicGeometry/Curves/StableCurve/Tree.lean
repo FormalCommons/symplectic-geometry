@@ -1070,7 +1070,7 @@ the components of these three marks in the tree is one. This is the form that
 `crossRatios_eq_crossRatioExtend` takes. -/
 theorem exists_injOn_compl_pointToward (q : Fin 4 ↪ L) :
     ∃ v, Set.InjOn (fun k ↦ C.pointToward v (q k)) {3}ᶜ := by
-  obtain ⟨v, hv⟩ := exists_injective_pointToward (C := C) (Fin.castSuccEmb.trans q)
+  obtain ⟨v, hv⟩ := exists_injective_pointToward (C := C) (Fin.Embedding.init q)
   exact ⟨v, Fin.injOn_compl_singleton_three_iff.2 (by simpa using Fin.injective_three_iff.1 hv)⟩
 
 /-- For four distinct labels, there is a component onto which the projections of the first three
