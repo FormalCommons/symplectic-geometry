@@ -34,8 +34,9 @@ data ([Pardon2016], Definitions 9.2.4 and 9.2.5).
 * `SymplecticGeometry.StableMap.ThickenedMap.smul_markDirection_apply`: each entry of the motion
   of the extra marks of `γ • x` is the corresponding entry for `x` moved by the real derivative of
   `ε` at the image of the mark under `x.φ α`. The mark correction and the displacement of `γ • x`
-  are those of `x` (`ThickenedMap.smul_markCorrection`, `ThickenedMap.smul_markDisplacement`),
-  since they depend only on the map, the markings and the data; the rest is
+  are those of `x` (`ThickenedMap.smul_markCorrection`, and `smul_u` and `smul_marking` for the
+  displacement, `SymplecticGeometry.chartDisplacement` at the image of the mark), since they
+  depend only on the map, the markings and the data; the rest is
   `ThickenedMap.mfderiv_smul_φ`.
 * `SymplecticGeometry.StableMap.ThickenedMap.mfderiv_mapPosition_inv_fibreIso_smul_markDirection`:
   the differential of `AuxiliaryIso.mapPosition` for `ε⁻¹` at the present position of the marks
@@ -107,13 +108,6 @@ theorem mfderiv_smul_φ (z : Σ i, x.curve.X i) :
 
 variable [FiniteDimensional ℝ F]
 
-/-- The displacements from the extra marks of `γ • x` are those of `x`, since the action keeps
-the map and the markings. -/
-@[simp]
-theorem smul_markDisplacement (k : Fin α.val.r) :
-    (γ • x).markDisplacement α k = x.markDisplacement α k :=
-  markDisplacement_eq_of_u_eq (by rw [smul_u, smul_marking])
-
 /-- **The motion of the extra marks under the action of the groups of the data.** For a family
 `γ` of elements of the groups of the data, the `k`-th entry of the motion of the extra marks of
 `γ • x` for a datum `α` is the `k`-th entry of that of `x` moved by the real derivative of
@@ -124,7 +118,7 @@ theorem smul_markDirection_apply (ys : Fin α.val.r → M) (k : Fin α.val.r) :
         (x.φ α ((x.marking α).point (.inr k))) (x.markDirection α ys k) := by
   -- The mark correction and the displacement of `γ • x` are those of `x`: they depend only on
   -- the map, the markings and the data, which the action keeps.
-  rw [markDirection_apply, markDirection_apply, smul_markCorrection, smul_markDisplacement]
+  rw [markDirection_apply, markDirection_apply, smul_markCorrection, smul_u]
   -- The marks of `γ • x` are those of `x` (`smul_marking`), which `exact` sees by unfolding:
   -- the point of the derivative cannot be rewritten, since the vector is typed through it.
   exact DFunLike.congr_fun (mfderiv_smul_φ γ x α _) _
