@@ -14,6 +14,7 @@ public import TauCeti.Geometry.Symplectic.Floer.Chart
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Family
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Normed.Operator.Prod
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TameFamily
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.PerturbationInChart
 import TauCeti.Analysis.Calculus.IteratedFDeriv.SliceLimit
@@ -310,6 +311,18 @@ theorem perturbationInCharts_def (q : ChartParameter A P) (p : (A → ℂ) × F)
         ContinuousLinearMap.proj γ :=
   (rfl)
 
+@[simp]
+theorem perturbationInCharts_apply (q : ChartParameter A P) (p : (A → ℂ) × F) (v : A → ℂ) :
+    perturbationInCharts σ b₀ y₀ q p v =
+      ∑ γ : A, (trivializationAt F (TangentSpace I) y₀).continuousLinearMapAt ℝ
+        ((extChartAt I y₀).symm p.2)
+        (γ.val.chart.family.relativeFormInChart I M (σ γ)
+          ((extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).symm (q.1 γ), p.1 γ)
+          ((extChartAt I y₀).symm p.2) (γ.val.perturbation (q.2.1 γ)) (v γ)) := by
+  simp only [perturbationInCharts_def, sum_apply,
+    ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply,
+    LinearMap.coe_toContinuousLinearMap']
+
 theorem mem_chartsSource_iff {r : ChartParameter A P × ((A → ℂ) × F)} :
     r ∈ chartsSource P σ b₀ y₀ ↔
       (∀ γ, r.1.1 γ ∈ (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).target ∧
@@ -380,18 +393,6 @@ variable [NormedAddCommGroup P]
 /-- **The set where the skew structure of the data is read in charts is open**, for a target
 modelled without boundary. -/
 theorem isOpen_chartsSource [I.Boundaryless] : IsOpen (chartsSource P σ b₀ y₀) := by
-  have hS : ∀ γ : A, IsOpen {p : CurveChartModel g n γ.val.r × ℂ |
-      p.1 ∈ (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).target ∧
-        ((extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).symm p.1, p.2) ∈
-          (σ γ).source} := fun γ ↦ by
-    have h := ((continuousOn_extChartAt_symm (I := 𝓘(ℝ, CurveChartModel g n γ.val.r))
-      (b₀ γ)).prodMap continuousOn_id).isOpen_inter_preimage
-      ((isOpen_extChartAt_target (I := 𝓘(ℝ, CurveChartModel g n γ.val.r)) (b₀ γ)).prod
-        isOpen_univ) (σ γ).open_source
-    convert h using 1
-    ext p
-    simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_prod, Set.mem_univ, and_true,
-      Set.mem_preimage, Prod.map_apply', id_eq]
   have : chartsSource P σ b₀ y₀ = (⋂ γ : A, (fun r : ChartParameter A P × ((A → ℂ) × F) ↦
       (r.1.1 γ, r.2.1 γ)) ⁻¹' {p : CurveChartModel g n γ.val.r × ℂ |
         p.1 ∈ (extChartAt 𝓘(ℝ, CurveChartModel g n γ.val.r) (b₀ γ)).target ∧
@@ -401,7 +402,9 @@ theorem isOpen_chartsSource [I.Boundaryless] : IsOpen (chartsSource P σ b₀ y�
     simp only [mem_chartsSource_iff, Set.mem_inter_iff, Set.mem_iInter, Set.mem_preimage,
       Set.mem_ofPred_eq]
   rw [this]
-  exact (isOpen_iInter_of_finite fun γ ↦ (hS γ).preimage (by fun_prop)).inter
+  exact (isOpen_iInter_of_finite fun γ ↦
+    (isOpen_setOf_extChartAt_symm_prodMk_mem (σ γ).open_source (b₀ γ)).preimage
+      (by fun_prop)).inter
     ((isOpen_extChartAt_target y₀).preimage (by fun_prop))
 
 variable [NormedSpace ℝ P]
