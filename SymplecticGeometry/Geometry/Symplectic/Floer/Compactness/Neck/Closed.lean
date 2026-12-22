@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Floer.Compactness.Closed
-import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Annulus.Closed
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Chart
 import TauCeti.Analysis.Real.Sqrt
@@ -52,9 +51,7 @@ parameters `pₙ ∈ C`, of which a subsequence converges to some `p₀ ∈ C`, 
 chart are those for nearby parameters,
 `IsNondegenerate.exists_pos_forall_exists_pos_forall_norm_sub_lt_annulus_inChartAt_parametric` and
 `IsNondegenerate.exists_pos_exists_pos_exists_forall_setIntegral_annulus_le_inChartAt_parametric`,
-at `p₀`. They are applied on the open set where the structures tame `ω`, which contains the
-point at `p₀` since taming is open
-(`TauCeti.SmoothTwoForm.IsNondegenerate.isOpen_inter_setOf_tames_inChartAt`). The scaled energy
+at `p₀`, which need taming only at the centre of the chart. The scaled energy
 density and the circles are controlled by Tau Ceti's estimates over a parameter window,
 `IsNondegenerate.exists_pos_forall_sq_mul_floerEnergyDensity_lt_annulus` and
 `IsNondegenerate.exists_pos_forall_dist_lt_circle_of_annulus`. The step that Tau Ceti's proofs use
@@ -138,23 +135,16 @@ private theorem IsNondegenerate.exists_pos_estimates_inChartAt_parametric
           ω.floerEnergyDensity (Ks p) (Kt p) u (equivRealProdCLM w)) +
           (∫ w in {w : ℂ | b / 2 ≤ ‖w - w₀‖ ∧ ‖w - w₀‖ ≤ 3 * b / 2},
             ω.floerEnergyDensity (Ks p) (Kt p) u (equivRealProdCLM w)) + b ^ 2) := by
-  -- The chart estimates are applied on the open set where the structures tame `ω`.
-  set W' := W ×ˢ (extChartAt I q).target ∩ {y | (hω.symplecticFormAt
-    ((extChartAt I q).symm y.2)).Tames (J y.1.1 y.1.2 ((extChartAt I q).symm y.2))}
-  have hW'W : W' ⊆ W ×ˢ (extChartAt I q).target := inter_subset_left
-  have hWo : IsOpen W' := hω.isOpen_inter_setOf_tames_inChartAt
-    (hW.prod (isOpen_extChartAt_target q)) (fun y hy ↦ hy.2) (hJ q).continuousOn
-  have hq₀ : ((p₀, z₁), extChartAt I q q) ∈ W' :=
-    ⟨⟨hz₁, mem_extChartAt_target q⟩, by
-      rwa [mem_ofPred_eq, (extChartAt I q).left_inv (mem_extChartAt_source q)]⟩
+  have hWo : IsOpen (W ×ˢ (extChartAt I q).target) := hW.prod (isOpen_extChartAt_target q)
+  have hq₀ : ((p₀, z₁), extChartAt I q q) ∈ W ×ˢ (extChartAt I q).target :=
+    ⟨hz₁, mem_extChartAt_target q⟩
+  rw [← (extChartAt I q).left_inv (mem_extChartAt_source q)] at hJt
   obtain ⟨r₁, hr₁, hdiam⟩ :=
     hω.exists_pos_forall_exists_pos_forall_norm_sub_lt_annulus_inChartAt_parametric q hWo
-      ((hJ q).mono hW'W) ((hXs q).mono hW'W) ((hXt q).mono hW'W) (fun y hy ↦ hy.2) hq₀
-      (mem_extChartAt_target q)
+      (hJ q) (hXs q) (hXt q) hq₀ (mem_extChartAt_target q) hJt
   obtain ⟨r₂, hr₂, δ, hδ, K, hcol⟩ :=
     hω.exists_pos_exists_pos_exists_forall_setIntegral_annulus_le_inChartAt_parametric q hWo
-      ((hJ q).mono hW'W) ((hXs q).mono hW'W) ((hXt q).mono hW'W) (fun y hy ↦ hy.2) hq₀
-      (mem_extChartAt_target q)
+      (hJ q) (hXs q) (hXt q) hq₀ (mem_extChartAt_target q) hJt
   obtain ⟨r₃, hr₃, hr₃t⟩ := Metric.nhds_basis_closedBall.mem_iff.1
     ((isOpen_extChartAt_target (I := I) q).mem_nhds (mem_extChartAt_target (I := I) q))
   -- Both estimates remain true for the smaller radius `r`.
