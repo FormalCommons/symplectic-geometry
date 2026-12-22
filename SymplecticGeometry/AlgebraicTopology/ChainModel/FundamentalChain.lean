@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.AffineSingularChain
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.ChangeOfCoefficients
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopHomology
 
 /-!
@@ -28,22 +29,24 @@ of the images of `z` under the incidence maps `SymplecticGeometry.PLCell.inciden
 the boundary is the face operator `TauCeti.IntervalDiagram.flagFaceSum`, the incidence map from
 `s` to `t` is the part of `∂z` on the faces of `t`, and every face of `∂z` lies on exactly one
 stratum of codimension one in `s`
-(`SymplecticGeometry.PLCell.sum_filter_flagFaceSum_toFinsetFinsupp`). A cell of dimension `0` has
-no such boundary formula to state: the boundary goes from degree `n + 1` to degree `n`, and the
-chains of degree `0` are cycles.
+(`SymplecticGeometry.PLCell.sum_filter_flagFaceSum_toFinsetFinsupp`). For a stratum of dimension
+`0` there is nothing to state: the boundary goes from degree `n + 1` to degree `n`, and chains of
+degree `0` are cycles.
 
 The **fundamental singular chain** `SymplecticGeometry.PLCell.fundamentalSingularChain X s z` is
 the singular chain of `X`, with coefficients in `ULift ℤ`, given by the affine singular simplices
 of the cells of the fundamental chain (`TauCeti.affineSingularChainLinearMap`), moved from the
-realization of `X.triangulation.K` to `X` along the triangulation homeomorphism. These are the
-coefficients of `SymplecticGeometry.PLCell.orientationEquivSingularHomology`, the integers in the
-universe of `X`. It satisfies the same boundary formula
-(`SymplecticGeometry.PLCell.d_fundamentalSingularChain`), since the affine singular chains
-and the maps of singular chains commute with the boundaries.
+realization of `X.triangulation.K` to `X` along the triangulation homeomorphism. `ULift ℤ`, the
+integers in the universe of `X`, are the coefficients that
+`SymplecticGeometry.PLCell.orientationEquivSingularHomology` uses. It satisfies the same boundary
+formula (`SymplecticGeometry.PLCell.d_fundamentalSingularChain`), since the affine singular
+chains and the maps of singular chains commute with the boundaries.
 
-The fundamental chains of a stratum `t` are stated directly in `X`: they are supported on the
-closed stratum of `t`, the underlying space of the face `X.face t`, whose orientation module of
-the top stratum is identified with that of `t` by `SymplecticGeometry.PLCell.faceOrientationEquiv`.
+The fundamental chains of the strata `t` in these formulas are taken in `X` itself, not in the
+face `X.face t`. The cells of the fundamental chain of `t` lie in the subcomplex of `t`
+(`SymplecticGeometry.PLCell.fundamentalChain_mem_supportedOn`), which triangulates the closed
+stratum of `t`, the underlying space of `X.face t`; the orientation module of the top stratum of
+`X.face t` is identified with that of `t` by `SymplecticGeometry.PLCell.faceOrientationEquiv`.
 
 These are the chains of cells that the comparison of the chain models with singular chains uses.
 Nothing here is specific to circle actions; it is part of the general chain-model infrastructure.
@@ -79,7 +82,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory Finset PreAbstractSimplicialComplex TauCeti TauCeti.OrderedSimplicialChain
+open Finset PreAbstractSimplicialComplex TauCeti TauCeti.OrderedSimplicialChain
   AbstractSimplicialComplex
 
 namespace SymplecticGeometry
@@ -125,8 +128,9 @@ theorem toFinsetFinsupp_fundamentalChain (s : X.Idx) (z : X.orientation s) :
 
 /-- The fundamental chain is injective. -/
 theorem fundamentalChain_injective (s : X.Idx) : Function.Injective (X.fundamentalChain s) :=
-  fun z w h => Subtype.ext (toFinsetFinsupp_injective (by
-    rw [← toFinsetFinsupp_fundamentalChain, h, toFinsetFinsupp_fundamentalChain]))
+  (OrderedSimplicialChain.map_injective_of_injective ℤ (X.dim s) fun _ _ h => by
+    simpa only [SimplicialMap.coe_inclusion, id] using h).comp
+    Subtype.val_injective
 
 /-- The fundamental chain of a stratum is supported on the subcomplex of the stratum. -/
 theorem fundamentalChain_mem_supportedOn (s : X.Idx) (z : X.orientation s) :
@@ -214,6 +218,7 @@ private theorem XIsoOfEq_toSingularChain {k n : ℕ} (h : k = n)
         (LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain X.triangulation.K ℤ) h y) := by
   subst h
   rw [HomologicalComplex.XIsoOfEq_rfl]
+  -- `LinearEquiv.cast rfl` is the identity by definition, and Mathlib states no lemma for it.
   rfl
 
 variable (X) in

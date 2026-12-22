@@ -72,6 +72,9 @@ and of their chains without fixing a sign.
   `SymplecticGeometry.PLCell.incidence_apply`: the incidence map is the restricted boundary.
 * `SymplecticGeometry.PLCell.simplex_incidence`: for faces `V ⊂ W` of the standard simplex with
   `W = insert v V`, it sends the cell of `W` to `(-1) ^ #{j ∈ W | j < v}` times the cell of `V`.
+* `SymplecticGeometry.PLCell.sum_filter_flagFaceSum_toFinsetFinsupp`: for a family of strata
+  below `s`, the parts of `∂z` on their subcomplexes add up to its part on their union, since
+  each face of `∂z` lies on exactly one stratum of codimension one in `s`.
 * `SymplecticGeometry.PLCell.incidence_comp_incidence`: the composites of incidence maps through
   the strata between two strata whose dimensions differ by two add up to zero, and
   `SymplecticGeometry.PLCell.incidence_comp_incidence_eq_neg`: where exactly two strata lie
