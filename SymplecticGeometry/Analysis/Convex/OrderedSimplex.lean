@@ -80,8 +80,10 @@ than `0`, and so passes to Tau Ceti's corner coordinates: it sends vertex `i` to
 `TauCeti.fullSimplex n` (`simplexCoordsToCorner_simplexVertex`) and conjugates
 `simplexCoordsMap f` to `TauCeti.simplexMapAmbient f`, for the same `f`
 (`simplexCoordsToCorner_simplexCoordsMap`).
-For an injective map of vertices `e`, the affine map `simplexFaceRetract e` goes the other way:
-it keeps the barycentric coordinates of the vertices `e l` and drops the others. It is a left
+For a map of vertices `e`, the affine map `simplexFaceRetract e` goes the other way: it keeps
+the barycentric coordinates of `x` at the vertices `e l` for `l ≠ 0`, drops the others, and puts
+what remains of the total one at vertex `0`. So its barycentric coordinates are those of `x` at
+the vertices `e l` when these sum to one. For an injective `e` it is a left
 inverse of `simplexCoordsMap e` on the whole space (`simplexFaceRetract_simplexCoordsMap`), sends
 the `n`-simplex into the `m`-simplex, and is the inverse of `simplexCoordsMap e` between the face
 `simplexCoordsMap e '' orderPolytope (Fin m)` and the `m`-simplex
@@ -677,10 +679,12 @@ section FaceRetract
 
 variable {m n : ℕ}
 
-/-- The affine map `(Fin n → ℝ) →ᵃ[ℝ] (Fin m → ℝ)` that keeps the barycentric coordinates of the
-vertices `e l` and forgets the others: in barycentric coordinates it is
-`LinearMap.funLeft ℝ ℝ e`. For an injective `e` it is a left inverse of `simplexCoordsMap e`
-(`simplexFaceRetract_simplexCoordsMap`), it maps the `n`-simplex into the `m`-simplex
+/-- The affine map `(Fin n → ℝ) →ᵃ[ℝ] (Fin m → ℝ)` that keeps the barycentric coordinates of `x`
+at the vertices `e l` for `l ≠ 0`, forgets the others, and puts at vertex `0` what remains of
+the total one. Its barycentric coordinates are thus those of `x` at the vertices `e l` when
+these sum to one (`simplexCoordsToBary_simplexFaceRetract`). For an injective `e` it is a
+left inverse of `simplexCoordsMap e` (`simplexFaceRetract_simplexCoordsMap`), it maps
+the `n`-simplex into the `m`-simplex
 (`mapsTo_simplexFaceRetract`), and it inverts `simplexCoordsMap e` on the points whose
 barycentric coordinates vanish off the range of `e`
 (`simplexCoordsMap_simplexFaceRetract`), such as the face `simplexCoordsMap e '' orderPolytope
@@ -714,15 +718,12 @@ theorem mapsTo_simplexFaceRetract {e : Fin (m + 1) → Fin (n + 1)} (he : Functi
     exact (sum_map univ ⟨e, he⟩ _).symm.trans_le
       (sum_le_univ_sum_of_nonneg (simplexCoordsToBary_nonneg hx))
 
-/-- If the barycentric coordinates of `x` vanish off the range of an injective `e`, those of
-`simplexFaceRetract e x` are the ones of `x` at the vertices `e l`. -/
-theorem simplexCoordsToBary_simplexFaceRetract {e : Fin (m + 1) → Fin (n + 1)}
-    (he : Function.Injective e) {x : Fin n → ℝ}
-    (hx : ∀ i ∉ Set.range e, simplexCoordsToBary n x i = 0) (l : Fin (m + 1)) :
+/-- If the barycentric coordinates of `x` at the vertices `e l` sum to one, they are the
+barycentric coordinates of `simplexFaceRetract e x`. -/
+theorem simplexCoordsToBary_simplexFaceRetract {e : Fin (m + 1) → Fin (n + 1)} {x : Fin n → ℝ}
+    (hx : ∑ l, simplexCoordsToBary n x (e l) = 1) (l : Fin (m + 1)) :
     simplexCoordsToBary m (simplexFaceRetract e x) l = simplexCoordsToBary n x (e l) := by
-  have h := Fintype.sum_of_injective e he _ _ hx fun _ ↦ rfl
-  rw [sum_simplexCoordsToBary] at h
-  rw [simplexFaceRetract_apply, simplexCoordsToBary_baryToSimplexCoords h]
+  rw [simplexFaceRetract_apply, simplexCoordsToBary_baryToSimplexCoords hx]
 
 /-- A point whose barycentric coordinates vanish off the range of an injective `e` is the image
 under `simplexCoordsMap e` of its retraction `simplexFaceRetract e x`. -/
@@ -730,12 +731,14 @@ theorem simplexCoordsMap_simplexFaceRetract {e : Fin (m + 1) → Fin (n + 1)}
     (he : Function.Injective e) {x : Fin n → ℝ}
     (hx : ∀ i ∉ Set.range e, simplexCoordsToBary n x i = 0) :
     simplexCoordsMap e (simplexFaceRetract e x) = x := by
+  have h := Fintype.sum_of_injective e he _ _ hx fun _ ↦ rfl
+  rw [sum_simplexCoordsToBary] at h
   refine simplexCoordsToBary_injective _ (funext fun i ↦ ?_)
   rw [simplexCoordsToBary_simplexCoordsMap]
   by_cases hi : i ∈ Set.range e
   · obtain ⟨l, rfl⟩ := hi
     rw [FunOnFinite.linearMap_apply_of_injective he,
-      simplexCoordsToBary_simplexFaceRetract he hx]
+      simplexCoordsToBary_simplexFaceRetract h]
   · rw [hx i hi]
     exact FunOnFinite.linearMap_apply_eq_zero fun l hl ↦ absurd ⟨l, hl⟩ hi
 
@@ -764,9 +767,10 @@ theorem invOn_simplexFaceRetract_simplexCoordsMap {e : Fin (m + 1) → Fin (n + 
     (he : Function.Injective e) :
     InvOn (simplexFaceRetract e) (simplexCoordsMap e) (orderPolytope (Fin m))
       (simplexCoordsMap e '' orderPolytope (Fin m)) :=
-  ⟨fun y _ ↦ simplexFaceRetract_simplexCoordsMap he y, by
-    rintro _ ⟨y, -, rfl⟩
-    rw [simplexFaceRetract_simplexCoordsMap he]⟩
+  have h := Function.LeftInverse.leftInvOn
+    (simplexFaceRetract_simplexCoordsMap he :
+      Function.LeftInverse (simplexFaceRetract e) (simplexCoordsMap e)) (orderPolytope (Fin m))
+  ⟨h, h.rightInvOn_image⟩
 
 /-- For an injective `e`, reading `simplexCoordsRestrict e y` through `simplexFaceRetract e`
 gives back `y`. -/
