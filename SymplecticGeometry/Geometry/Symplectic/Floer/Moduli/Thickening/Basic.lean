@@ -321,6 +321,16 @@ abbrev markedSegment (α : A) : StableCurve.TreeCurve (Fin 2 ⊕ Fin α.val.2.r)
 theorem marking_markedSegment (α : A) : (x.markedSegment α).marking = x.marking α :=
   (rfl)
 
+/-- **The marked segment of a datum has the flag points of the domain**: the flag point on a
+component `u` of the segment toward another component `v` is the flag point on `u` toward `v` in
+the domain (`StableCurve.TreeCurve.flagPointToward_restrict`). -/
+theorem flagPointToward_markedSegment (α : A)
+    (u v : x.domain.segmentSet (x.start α) (x.stop α)) :
+    (x.markedSegment α).flagPointToward u v = x.domain.flagPointToward u v :=
+  StableCurve.TreeCurve.flagPointToward_restrict (C := x.domain.toTreeCurve)
+    (x.domain.isConvex_segmentSet (x.start_lt_stop α))
+    ⟨_, x.domain.cylinders_castPred_mem_segmentSet (x.start_lt_stop α)⟩ (x.marking α) u v
+
 /-- Forgetting the extra marks of the marking of a datum gives the marking of its segment. -/
 @[simp]
 theorem marking_reindex_inl (α : A) :
