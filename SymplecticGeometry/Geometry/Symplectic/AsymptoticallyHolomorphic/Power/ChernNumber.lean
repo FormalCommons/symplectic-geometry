@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Associated.Circle.Power
 public import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
 
 /-!
@@ -16,8 +16,8 @@ For a complex line bundle `V` with a smooth Hermitian metric over a compact orie
 of `Topology/VectorBundle/Associated/Circle/Power.lean` has first Chern number `k` times that of
 `V` (`SymplecticGeometry.PowerBundle.chernNumber_power`). This follows from the identity of Euler
 classes `SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric` of
-`Power/Basic.lean`, since the first
-Chern class of a line bundle is its Euler class
+`Geometry/Manifold/VectorBundle/Associated/Circle/Power.lean`, since the first Chern class of a
+line bundle is its Euler class
 (`SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass`).
 
 ## Main results
