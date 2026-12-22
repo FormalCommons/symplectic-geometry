@@ -6,10 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
+public import SymplecticGeometry.RepresentationTheory.FunLeft
 import all SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Comp
 
 /-!
-# The action of the group of a chart on its smooth locus and its relative forms
+# The action of the group of a chart on its smooth locus and relative forms; equivariant extension
 
 For a chart `c : SymplecticGeometry.CurveChart g n r` of stable curves, the finite group `c.Γ`
 acts on the total space `c.X` of the family and maps the smooth locus `c.Y` to itself, by a
@@ -58,6 +59,18 @@ forms `η (y, x) : T_y^v → T_x M` on the vertical tangent spaces, by transport
   `SymplecticGeometry.CurveChart.smul_mem_perturbationForms`: the action preserves smoothness,
   moves the set near which a form vanishes, and so preserves the perturbation forms, which carry
   the restricted action (`SymplecticGeometry.CurveChart.instDistribMulActionPerturbationForms`).
+
+For a linear map `L` from a real vector space `V` to the perturbation forms, the equivariant
+extension `SymplecticGeometry.CurveChart.equivariantExtension L`, `f ↦ ∑ γ, γ • L (f γ)`, is a
+linear map from `c.Γ → V` that extends `L` along `v ↦ Pi.single 1 v`
+(`SymplecticGeometry.CurveChart.equivariantExtension_single_one`) and intertwines the
+representation `V ⊗ ℝ[c.Γ]` on `c.Γ → V`, Tau Ceti's
+`(Representation.trivial ℝ c.Γ V).funLeft c.Γ`, with the action on the perturbation forms
+(`SymplecticGeometry.CurveChart.isIntertwiningMap_equivariantExtension`). This is the obstruction
+space `V ⊗ ℝ[Γ]` of [Pardon2016], Lemma 9.2.9. It is the chart's case of
+`Representation.funLeftLift`. Mathlib's `Representation.freeLift` is the same sum on the free
+representation `α →₀ G →₀ k`; it is not used here, since `V` need not come with a basis and the
+later steps work with the functions `c.Γ → V`.
 
 The value of a relative form of any nodal curve family depends only on the base point and on
 the vertical vector read in the tangent space
@@ -406,6 +419,64 @@ instance instSMulCommClassPerturbationForms : SMulCommClass c.Γ ℝ (c.perturba
   smul_comm γ t η := Subtype.ext <| by
     rw [Submodule.coe_smul, coe_smul_perturbationForms, coe_smul_perturbationForms,
       Submodule.coe_smul, smul_comm]
+
+section EquivariantExtension
+
+variable {V : Type*} [AddCommGroup V] [Module ℝ V]
+
+/-- **The equivariant extension of a perturbation over the group of a chart**: for a linear map
+`L : V → c.perturbationForms I M`, the linear map on `c.Γ → V` that sends `f` to
+`∑ γ, γ • L (f γ)` (`Representation.funLeftLift` for the action of the group on the perturbation
+forms). It intertwines the representation `V ⊗ ℝ[c.Γ]` on `c.Γ → V`,
+`(Representation.trivial ℝ c.Γ V).funLeft c.Γ`, with the action of the group on the perturbation
+forms (`CurveChart.equivariantExtension_funLeft`), and it extends `L` along `v ↦ Pi.single 1 v`
+(`CurveChart.equivariantExtension_single_one`). -/
+def equivariantExtension (L : V →ₗ[ℝ] c.perturbationForms I M) :
+    (c.Γ → V) →ₗ[ℝ] c.perturbationForms I M :=
+  (Representation.ofDistribMulAction ℝ c.Γ (c.perturbationForms I M)).funLeftLift L
+
+theorem equivariantExtension_def (L : V →ₗ[ℝ] c.perturbationForms I M) :
+    equivariantExtension L =
+      (Representation.ofDistribMulAction ℝ c.Γ (c.perturbationForms I M)).funLeftLift L :=
+  (rfl)
+
+theorem equivariantExtension_apply (L : V →ₗ[ℝ] c.perturbationForms I M) (f : c.Γ → V) :
+    equivariantExtension L f = ∑ᶠ γ, γ • L (f γ) := by
+  rw [equivariantExtension_def, Representation.funLeftLift_apply]
+  simp only [Representation.ofDistribMulAction_apply_apply]
+
+/-- The equivariant extension of `L`, as a sum over the elements of the group. -/
+theorem equivariantExtension_apply_eq_sum [Fintype c.Γ] (L : V →ₗ[ℝ] c.perturbationForms I M)
+    (f : c.Γ → V) : equivariantExtension L f = ∑ γ, γ • L (f γ) := by
+  rw [equivariantExtension_apply, finsum_eq_sum_of_fintype]
+
+/-- **The equivariant extension extends the perturbation**: on the function supported at the
+identity of the group with value `v`, the equivariant extension of `L` is `L v`. -/
+@[simp]
+theorem equivariantExtension_single_one [DecidableEq c.Γ] (L : V →ₗ[ℝ] c.perturbationForms I M)
+    (v : V) : equivariantExtension L (Pi.single 1 v) = L v := by
+  rw [equivariantExtension_def, Representation.funLeftLift_single_one]
+
+/-- **The equivariant extension intertwines**: the equivariant extension of `L` carries the
+translation `γ • f = f (γ⁻¹ * ·)` to the action of `γ` on the perturbation forms. -/
+theorem equivariantExtension_funLeft (L : V →ₗ[ℝ] c.perturbationForms I M) (γ : c.Γ)
+    (f : c.Γ → V) :
+    equivariantExtension L ((Representation.trivial ℝ c.Γ V).funLeft c.Γ γ f) =
+      γ • equivariantExtension L f := by
+  rw [equivariantExtension_def, Representation.funLeftLift_funLeft,
+    Representation.ofDistribMulAction_apply_apply]
+
+/-- **The equivariant extension is an intertwining map**: the equivariant extension of `L`
+intertwines the representation `V ⊗ ℝ[c.Γ]` on `c.Γ → V` with the action of the group on the
+perturbation forms. -/
+theorem isIntertwiningMap_equivariantExtension (L : V →ₗ[ℝ] c.perturbationForms I M) :
+    ((Representation.trivial ℝ c.Γ V).funLeft c.Γ).IsIntertwiningMap
+      (Representation.ofDistribMulAction ℝ c.Γ (c.perturbationForms I M))
+      (equivariantExtension L) := by
+  rw [equivariantExtension_def]
+  exact Representation.isIntertwiningMap_funLeftLift _ L
+
+end EquivariantExtension
 
 end CurveChart
 

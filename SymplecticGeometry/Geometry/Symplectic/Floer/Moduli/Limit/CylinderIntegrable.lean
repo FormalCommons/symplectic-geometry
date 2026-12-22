@@ -78,7 +78,7 @@ theorem eventually_integrableOn_floerEnergyDensity_Ici_prod_Icc (hω : ω.IsClos
     (J := fun _ ↦ (σ.vertexJ v).almostComplexStructureAt)
     (fun y ↦ (Floer.contDiffOn_almostComplexInChartAt_const (σ.vertexJ v) y (n := 0)
       ).continuousOn.mono (prod_mono (subset_univ _) subset_rfl))
-    (fun _ _ ↦ σ.tames_symplecticFormAt_vertexJ hσ.isNondegenerate v)
+    (fun _ _ ↦ σ.tames_symplecticFormAt_vertexJ v)
     ((x.contMDiff_cylinderMap i).of_le (by simp)) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
     (fun s hs t _ ↦ (ha s (hs₀.trans hs)).1 t) (x.orbit i.succ).2.1
     (x.tendsto_cylinderLoops_atTop i)).congr_fun
@@ -107,7 +107,7 @@ theorem eventually_integrableOn_floerEnergyDensity_Iic_prod_Icc (hω : ω.IsClos
     (J := fun _ ↦ (σ.vertexJ v).almostComplexStructureAt)
     (fun y ↦ (Floer.contDiffOn_almostComplexInChartAt_const (σ.vertexJ v) y (n := 0)
       ).continuousOn.mono (prod_mono (subset_univ _) subset_rfl))
-    (fun _ _ ↦ σ.tames_symplecticFormAt_vertexJ hσ.isNondegenerate v)
+    (fun _ _ ↦ σ.tames_symplecticFormAt_vertexJ v)
     ((x.contMDiff_cylinderMap i).of_le (by simp)) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
     (fun s hs t _ ↦ (ha s (hs.trans hs₀)).1 t) (x.orbit i.castSucc).2.1
     (x.tendsto_cylinderLoops_atBot i)).congr_fun

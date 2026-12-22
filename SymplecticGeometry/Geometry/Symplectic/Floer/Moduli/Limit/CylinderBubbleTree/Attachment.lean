@@ -163,10 +163,6 @@ theorem
   obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
   replace hφ : ContDiffOn ℝ 2 (fun r ↦ (φ r : Fin n → ℝ)) U := hφ.of_le (by simp)
   choose r hrC hr' hKt using fun k ↦ (x k).exists_mem_cylinderKt_eq hφC (i k) (c k)
-  have hu (k : ℕ) : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞)
-      (fun w : ℝ × ℝ ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) :=
-    (x k).contMDiff_cylinderMap (i k) |>.comp
-      ((contDiff_const.add contDiff_fst).prodMk contDiff_snd).contMDiff
   obtain ⟨S, hS⟩ := Z.finite_toSet.isBounded.subset_ball (0 : ℝ × ℝ)
   obtain ⟨c', B, hFU⟩ := σ.exists_isUniformFloerData_cylinderJ_cylinderKt hU hφ he
   have hF := hFU.mono hCU (subset_univ (closedBall (0 : ℝ × ℝ) S))
@@ -194,7 +190,8 @@ theorem
   rw [← hK] at htz ⊢
   exact hatt z (p := r ∘ χ) htz (hδδ₀.trans (hδ₀z z hz).le) (.of_forall fun k ↦ hrC (χ k))
     isOpen_ball ball_subset_closedBall (hS hz)
-    (.of_forall fun k ↦ ((hu (χ k)).of_le (by simp)).contMDiffOn)
+    (.of_forall fun k ↦
+      (((x (χ k)).contMDiff_cylinderMap_comp_add (i (χ k)) (c (χ k))).of_le (by simp)).contMDiffOn)
     (.of_forall fun k y _ ↦
       (x (χ k)).isComplexLinearMap_cylinderJ_perturbedMFDeriv_cylinderKt φ (i (χ k)) (hr' (χ k)) y)
     (.of_forall fun _ ↦ one_pos) tendsto_const_nhds (by simp)
