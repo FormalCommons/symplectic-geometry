@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.AffineSingu
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.ChangeOfCoefficients
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopHomology
+import SymplecticGeometry.Topology.PL.Triangulation.SingularChain
 
 /-!
 # The fundamental chains of the strata of a cell
@@ -34,13 +35,15 @@ stratum of codimension one in `s`
 degree `0` are cycles.
 
 The **fundamental singular chain** `SymplecticGeometry.PLCell.fundamentalSingularChain X s z` is
-the singular chain of `X`, with coefficients in `ULift ℤ`, given by the affine singular simplices
-of the cells of the fundamental chain (`TauCeti.affineSingularChainLinearMap`), moved from the
-realization of `X.triangulation.K` to `X` along the triangulation homeomorphism. `ULift ℤ`, the
+the image of the fundamental chain, with coefficients moved to `ULift ℤ`, under the singular
+chain map of the triangulation of `X`
+(`SymplecticGeometry.OrderedTriangulation.singularChainMap`): each cell goes to its affine
+singular simplex in the realization of `X.triangulation.K` (`TauCeti.affineSingularChainLinearMap`),
+moved to `X` along the triangulation homeomorphism. `ULift ℤ`, the
 integers in the universe of `X`, are the coefficients that
 `SymplecticGeometry.PLCell.orientationEquivSingularHomology` uses. It satisfies the same boundary
-formula (`SymplecticGeometry.PLCell.d_fundamentalSingularChain`), since the affine singular
-chains and the maps of singular chains commute with the boundaries.
+formula (`SymplecticGeometry.PLCell.d_fundamentalSingularChain`), since the singular chain map is a
+map of chain complexes.
 
 The fundamental chains of the strata `t` in these formulas are taken in `X` itself, not in the
 face `X.face t`. The cells of the fundamental chain of `t` lie in the subcomplex of `t`
@@ -82,7 +85,7 @@ public section
 
 noncomputable section
 
-open Finset PreAbstractSimplicialComplex TauCeti TauCeti.OrderedSimplicialChain
+open CategoryTheory Finset PreAbstractSimplicialComplex TauCeti TauCeti.OrderedSimplicialChain
   AbstractSimplicialComplex
 
 namespace SymplecticGeometry
@@ -128,9 +131,8 @@ theorem toFinsetFinsupp_fundamentalChain (s : X.Idx) (z : X.orientation s) :
 
 /-- The fundamental chain is injective. -/
 theorem fundamentalChain_injective (s : X.Idx) : Function.Injective (X.fundamentalChain s) :=
-  (OrderedSimplicialChain.map_injective_of_injective ℤ (X.dim s) fun _ _ h => by
-    simpa only [SimplicialMap.coe_inclusion, id] using h).comp
-    Subtype.val_injective
+  (OrderedSimplicialChain.map_injective_of_injective ℤ (X.dim s)
+    (SimplicialMap.inclusion_injective _)).comp Subtype.val_injective
 
 /-- The fundamental chain of a stratum is supported on the subcomplex of the stratum. -/
 theorem fundamentalChain_mem_supportedOn (s : X.Idx) (z : X.orientation s) :
@@ -169,25 +171,23 @@ theorem boundary_fundamentalChain {s : X.Idx} {n : ℕ} (hn : X.dim s = n + 1)
 /-! ### The fundamental singular chain -/
 
 /-- The singular chains of `X` with coefficients in `ULift ℤ` given by the ordered simplicial
-chains of its triangulating complex: the coefficients are moved to `ULift ℤ`, each cell goes to
-its affine singular simplex in the realization, and the result is moved to `X` along the
-triangulation homeomorphism. -/
+chains of its triangulating complex: the coefficients are moved to `ULift ℤ`, and the result goes
+through the singular chain map of the triangulation
+(`SymplecticGeometry.OrderedTriangulation.singularChainMap`). -/
 private def toSingularChain (k : ℕ) :
     OrderedSimplicialChain X.triangulation.K ℤ k →+
       ((singularChains (ULift.{u} ℤ)).obj (TopCat.of X)).X k :=
-  ((((singularChains (ULift.{u} ℤ)).map
-      (TopCat.ofHom X.triangulation.e.toContinuousMap)).f k).hom.toAddMonoidHom.comp
-    ((affineSingularChainLinearMap X.triangulation.K (ULift.{u} ℤ) k).toAddMonoidHom.comp
-      (Finsupp.mapRange.addMonoidHom
-        (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom.toAddMonoidHom)))
+  (eqToHom (orderedSimplicialChainComplex_X (ULift.{u} ℤ) k).symm ≫
+      (X.triangulation.singularChainMap (ULift.{u} ℤ)).f k).hom.toAddMonoidHom.comp
+    (Finsupp.mapRange.addMonoidHom
+      (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom.toAddMonoidHom)
 
 private theorem toSingularChain_apply (k : ℕ) (y : OrderedSimplicialChain X.triangulation.K ℤ k) :
     toSingularChain k y =
-      (((singularChains (ULift.{u} ℤ)).map
-          (TopCat.ofHom X.triangulation.e.toContinuousMap)).f k).hom
-        (affineSingularChainLinearMap X.triangulation.K (ULift.{u} ℤ) k
-          (Finsupp.mapRange (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom
-            (map_zero _) y)) :=
+      (eqToHom (orderedSimplicialChainComplex_X (ULift.{u} ℤ) k).symm ≫
+          (X.triangulation.singularChainMap (ULift.{u} ℤ)).f k).hom
+        (Finsupp.mapRange (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom
+          (map_zero _) y) :=
   (rfl)
 
 /-- The singular chains of the ordered chains commute with the boundaries. -/
@@ -197,16 +197,14 @@ private theorem d_toSingularChain {k n : ℕ} (h : k = n + 1)
       toSingularChain n (boundary ℤ n
         (LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain X.triangulation.K ℤ) h y)) := by
   subst h
-  -- The two sides are chained by `Eq.trans`: the singular chains of the realization are the
-  -- target of `affineSingularChainLinearMap` only up to unfolding `singularChains`, so `rw`
-  -- cannot rewrite there.
-  refine (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-    (((singularChains (ULift.{u} ℤ)).map (TopCat.ofHom X.triangulation.e.toContinuousMap)).comm
-      (n + 1) n)) _).trans (congrArg (((singularChains (ULift.{u} ℤ)).map
-        (TopCat.ofHom X.triangulation.e.toContinuousMap)).f n).hom ?_)
-  exact (LinearMap.congr_fun (d_comp_affineSingularChainLinearMap X.triangulation.K
-    (ULift.{u} ℤ) n) _).trans (congrArg (affineSingularChainLinearMap X.triangulation.K
-      (ULift.{u} ℤ) n) (boundary_mapRange _ n y))
+  rw [toSingularChain_apply, toSingularChain_apply, ← ModuleCat.comp_apply, Category.assoc,
+    HomologicalComplex.Hom.comm, orderedSimplicialChainComplex_d, Category.assoc, Category.assoc,
+    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, ModuleCat.comp_apply,
+    ModuleCat.ofHom_apply, ← boundary_mapRange]
+  -- The sides differ by `LinearEquiv.cast rfl`, the identity by definition, for which Mathlib
+  -- states no lemma, and by `ConcreteCategory.hom` against `ModuleCat.Hom.hom`, equal by
+  -- definition.
+  rfl
 
 /-- Moving the singular chain of an ordered chain to an equal degree is moving the ordered
 chain. -/
@@ -223,12 +221,17 @@ private theorem XIsoOfEq_toSingularChain {k n : ℕ} (h : k = n)
 
 variable (X) in
 /-- The **fundamental singular chain** of a stratum `s` of a cell `X`: the singular chain of `X`,
-with coefficients in `ULift ℤ`, of the fundamental chain of `z`. Each cell of the fundamental
-chain goes to its affine singular simplex in the realization of the triangulating complex
-(`TauCeti.affineSingularChainLinearMap`), followed by the triangulation homeomorphism. -/
+with coefficients in `ULift ℤ`, of the fundamental chain of `z`: its image under the singular chain
+map of the triangulation (`SymplecticGeometry.OrderedTriangulation.singularChainMap`), which sends
+each cell to its affine singular simplex in the realization of the triangulating complex, followed
+by the triangulation homeomorphism. -/
 def fundamentalSingularChain (s : X.Idx) :
     X.orientation s →ₗ[ℤ] ((singularChains (ULift.{u} ℤ)).obj (TopCat.of X)).X (X.dim s) :=
   ((toSingularChain (X.dim s)).comp (X.fundamentalChain s).toAddMonoidHom).toIntLinearMap
+
+private theorem fundamentalSingularChain_eq_toSingularChain (s : X.Idx) (z : X.orientation s) :
+    X.fundamentalSingularChain s z = toSingularChain (X.dim s) (X.fundamentalChain s z) :=
+  (rfl)
 
 /-- The fundamental singular chain of `z` is the image, under the map of singular chains of the
 triangulation homeomorphism, of the affine singular chain of the fundamental chain of `z`, with
@@ -239,12 +242,9 @@ theorem fundamentalSingularChain_apply (s : X.Idx) (z : X.orientation s) :
           (TopCat.ofHom X.triangulation.e.toContinuousMap)).f (X.dim s)).hom
         (affineSingularChainLinearMap X.triangulation.K (ULift.{u} ℤ) (X.dim s)
           (Finsupp.mapRange (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom
-            (map_zero _) (X.fundamentalChain s z))) :=
-  (rfl)
-
-private theorem fundamentalSingularChain_eq_toSingularChain (s : X.Idx) (z : X.orientation s) :
-    X.fundamentalSingularChain s z = toSingularChain (X.dim s) (X.fundamentalChain s z) :=
-  (rfl)
+            (map_zero _) (X.fundamentalChain s z))) := by
+  rw [fundamentalSingularChain_eq_toSingularChain, toSingularChain_apply, ModuleCat.comp_apply,
+    OrderedTriangulation.singularChainMap_f_eqToHom_apply]
 
 /-- The **boundary formula** of the fundamental singular chain: for a stratum `s` of dimension
 `n + 1`, the singular boundary of the fundamental singular chain of `z` is the sum, over the
