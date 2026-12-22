@@ -1005,20 +1005,6 @@ private theorem exists_eval_plumbNum_coordQuad_node (l : C.ChartLabels) (f : C.F
     markVector_single_eq hf₁ (hne' (l.pointToward_snd_quad_three_ne_flagPointToward f))]
   ring
 
-/-- **The denominator of the cross ratio of a node does not vanish at `0`**: there the marks of
-the labels of the quadruple of `f` that it pairs project to distinct points of the first end. -/
-private theorem eval_plumbDen_coordQuad_node_ne_zero (l : C.ChartLabels) (f : C.Flag) :
-    eval (Sum.elim 0 (Pi.single f 0)) (C.plumbDen (l.coordQuad hC (.node l f))) ≠ 0 := by
-  rw [Pi.single_zero, plumbDen_def, map_mul, eval_det_plumbVector, eval_det_plumbVector,
-    l.plumbComponent_coordQuad_node]
-  simp only [ChartLabels.coe_coordQuad_node, Matrix.cons_val, Pi.zero_apply, add_zero]
-  refine mul_ne_zero (C.det_markVector_stratumCoord_zero_ne_zero ?_)
-    (C.det_markVector_stratumCoord_zero_ne_zero ?_)
-  · rw [l.pointToward_fst_quad_two]
-    exact (l.pointToward_fst_quad_one_ne_flagPointToward f).symm
-  · rw [l.pointToward_fst_quad_three]
-    exact l.pointToward_fst_quad_zero_ne_flagPointToward f
-
 variable (hC) in
 /-- **The derivative of a node coordinate in its gluing parameter.** Along the line of the
 plumbing of a stable tree `C` where only the gluing parameter `τ` of the node `f` moves, the
@@ -1034,7 +1020,11 @@ theorem exists_hasDerivAt_crossRatioChart_plumb_node (f : C.Flag) :
     cases x with
     | inl p => exact continuous_const
     | inr g => exact (continuous_apply g).comp (continuous_single (A := fun _ : C.Flag ↦ ℂ) f)
-  have hD0 := eval_plumbDen_coordQuad_node_ne_zero (hC := hC) (C.chartLabels hC) f
+  -- At `0` the denominator does not vanish, since the cross ratio of `C` at `q` is finite.
+  have hD0 : eval (Sum.elim 0 (Pi.single f 0)) (C.plumbDen q) ≠ 0 := by
+    have h := (C.eventually_eval_plumbDen_ne_zero
+      ((C.chartLabels hC).crossRatios_coordQuad_ne_infty hC (.node _ f))).self_of_nhds
+    rwa [Prod.fst_zero, Prod.snd_zero, ← Pi.single_zero f] at h
   have hγ : Tendsto (fun τ : ℂ ↦ ((0 : C.Flag × Bool ⊕ L → ℂ), (Pi.single f τ : C.Flag → ℂ)))
       (𝓝 0) (𝓝 0) := by
     have h := (continuous_const (y := (0 : C.Flag × Bool ⊕ L → ℂ))).prodMk
