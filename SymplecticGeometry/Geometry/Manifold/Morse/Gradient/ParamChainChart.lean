@@ -634,34 +634,9 @@ private theorem isParamChart_succ_aux (hΦ : D.ReadsFlow) {X Y W : Type*} [Topol
       rw [h1, h2, h3, hσ, hinit0]
       simpa only [Pi.zero_apply] using this
     have hu0 : u = 0 := D.eq_zero_of_mem_paramChains_of_nonpos hmem
-      (by rw [hpar, Pi.zero_apply]) hread' hρ₀ hρr (hdisc ▸ hΓr' _ hq) hu (hdisc ▸ hentr)
+      (by rw [hpar, Pi.zero_apply]) hread' hρr (hdisc ▸ hΓr' _ hq) hu (hdisc ▸ hentr)
     rw [hσ, hu0, hνz _ (hE.mapsTo ⟨fun _ _ ↦ ⟨le_rfl, hP.pos.le⟩, hy⟩), hinit0] at h1 h3
     exact ⟨h1, h3⟩
-
-/-- **The exit coordinate of the broken trajectory between boxes `k` and `k + 1`.** Let the
-transition `negGradientFlow g hf (T (k + 1))` carry the point of the unstable subspace of box `k`
-with coordinate `z` to the point `z'` of the stable subspace of box `k + 1`, and let box `k` read
-its box of radius `r k` inside its chart. If the transition also carries the point that box `k`
-reads as `(0, v)`, with `‖v‖ ≤ r k`, to the point that box `k + 1` reads as `(w₀, 0)`, where `w₀`
-is the stable vector with value `z'`, then `v = z`. -/
-theorem eq_of_negGradientFlow_read_eq {k : ℕ}
-    (hread : MapsTo (D.B k).addL
-      (closedBall (0 : (D.B k).stable) (D.r k) ×ˢ closedBall (0 : (D.B k).unstable) (D.r k))
-      (D.B k).q.target)
-    {z v : (D.B k).unstable} (hz : z ∈ closedBall (0 : (D.B k).unstable) (D.r k))
-    (hv : v ∈ closedBall (0 : (D.B k).unstable) (D.r k)) {z' : E}
-    (hPz' : z' ∈ range (D.B (k + 1)).P)
-    (hT : negGradientFlow g hf (D.T (k + 1)) ((D.B k).q.symm ((D.B k).unstableEquivKer z)) =
-      (D.B (k + 1)).q.symm z')
-    (hflow : negGradientFlow g hf (D.T (k + 1)) ((D.B k).read (0, v)) =
-      (D.B (k + 1)).read ((D.B (k + 1)).stableEquivRange.symm ⟨z', hPz'⟩, 0)) : v = z := by
-  refine (Prod.mk.inj ((D.B k).injOn_read hread
-    ⟨mem_closedBall_self (nonneg_of_mem_closedBall hz), hv⟩
-    ⟨mem_closedBall_self (nonneg_of_mem_closedBall hz), hz⟩
-    (((negGradientFlow g hf).toHomeomorph (D.T (k + 1))).injective ?_))).2
-  rw [Flow.toHomeomorph_apply, Flow.toHomeomorph_apply, hflow, (D.B (k + 1)).read_eq_symm_add,
-    (D.B k).read_eq_symm_add]
-  simpa using hT.symm
 
 /-- **The step of the gluing through one more box, as a parametrization of the next chains.**
 Let `P` parametrize a set `G` of chains through the first `k + 1` boxes by the cube
@@ -840,8 +815,8 @@ theorem IsParamChart.exists_succ (hMS : IsMorseSmaleGradient g f) {k : ℕ}
     obtain ⟨hνr, hflow⟩ := hν 0 ⟨le_rfl, hτ₀.le⟩ p hp 0 (mem_closedBall_self hδ₁.le) 0
       (mem_closedBall_self hδ₂.le)
     rw [hE.isBoxExitGraphs.apply_zero hp hνr, hΓ00 p hp] at hflow
-    exact D.eq_of_negGradientFlow_read_eq hread (mem_closedBall_zero_iff.2 hzδ.le) hνr hPz' hT
-      hflow
+    exact (D.B k).eq_of_negGradientFlow_read_eq (D.B (k + 1)) hread
+      (mem_closedBall_zero_iff.2 hzδ.le) hνr hPz' hT hflow
   have hD : ({ D with ρ₀ := Function.update D.ρ₀ (k + 1) ρ₂ } : BoxChainData g hf).ρ₀ (k + 1) =
       ρ₂ := Function.update_self _ _ _
   have hDk : ({ D with ρ₀ := Function.update D.ρ₀ (k + 1) ρ₂ } : BoxChainData g hf).ρ₀ k =
