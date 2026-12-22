@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Topology
 
 /-!
 # Reading a point of a thickened space in the chart of a datum
@@ -30,6 +30,18 @@ space, as a first step towards the continuity of the footprint maps' inverses in
 Reading through the image in the charts, which isomorphic thickened maps share, makes
 `chartRead` well defined on the thickened space without a choice of representative.
 
+For the topology of the thickened space, induced by the graph map:
+
+* `SymplecticGeometry.StableMap.thickened.continuous_chartBase`: `chartBase A α` is continuous,
+  since the image in the charts of `c`, projected to the base of the chart of `α`, is the single
+  point `chartBase A α c`, and `Continuous.compacts_map` with
+  `TopologicalSpace.Compacts.isEmbedding_singleton` gives continuity.
+* `SymplecticGeometry.StableMap.thickened.eventually_preimage_subset`: if the points of the image
+  in the charts of `c₀` whose `M`-coordinate lies in a closed set `S` have their `α`-coordinates
+  in an open set `W`, the same holds near `c₀`, by
+  `TopologicalSpace.Compacts.isOpen_subsets_of_isOpen` for the complement of
+  `S ×ˢ (the preimage of Wᶜ)`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -38,7 +50,7 @@ Reading through the image in the charts, which isomorphic thickened maps share, 
 
 public noncomputable section
 
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff Topology
 open TauCeti
 
 namespace SymplecticGeometry
@@ -126,6 +138,65 @@ theorem thickened.chartRead_eq_of_mem (α : A) {c : thickened Jfam g n β A}
   rw [graph_mk] at hq
   obtain ⟨w, rfl⟩ := x.mem_chartImage_iff.mp hq
   exact thickened.chartRead_mk α x hx h
+
+section Continuity
+
+/-! ### Continuity in the thickened space -/
+
+variable [TopologicalSpace P]
+
+/-- **The point of the base of the chart depends continuously on the point of the thickened
+space.** The image in the charts of `c`, projected to the base of the chart of `α` through the
+`α`-coordinate, is the single point `thickened.chartBase A α c`, and the image of a compact set
+under a continuous map depends continuously on it in the Vietoris topology. -/
+@[fun_prop]
+theorem thickened.continuous_chartBase (α : A) :
+    Continuous (thickened.chartBase (Jfam := Jfam) (β := β) A α) := by
+  have hπ : Continuous fun q : M × ((γ : A) → γ.val.chart.X) ↦ α.val.chart.family.proj (q.2 α) :=
+    α.val.chart.family.continuous_proj.comp ((continuous_apply α).comp continuous_snd)
+  refine TopologicalSpace.Compacts.isEmbedding_singleton.continuous_iff.mpr ?_
+  have h : (fun b ↦ ({b} : TopologicalSpace.Compacts _)) ∘ thickened.chartBase A α =
+      TopologicalSpace.Compacts.map _ hπ ∘ (fun G ↦ G.2.1) ∘ graph Jfam β A := by
+    funext c
+    rw [Function.comp_apply]
+    induction c with | h x hx => ?_
+    obtain ⟨q⟩ := (inferInstance : Nonempty (TauCeti.NodalGluing.GluedCurve x.curve.data))
+    obtain ⟨w, -⟩ := Quotient.exists_rep q
+    have : Nonempty (Σ i, x.curve.X i) := ⟨w⟩
+    refine TopologicalSpace.Compacts.ext ?_
+    rw [Function.comp_apply, Function.comp_apply, graph_mk, TopologicalSpace.Compacts.coe_map,
+      ThickenedMap.coe_chartImage, ← Set.range_comp, TopologicalSpace.Compacts.coe_singleton,
+      chartBase_mk]
+    simp only [Function.comp_def, ThickenedMap.proj_chartPoint, Set.range_const]
+  rw [h]
+  exact hπ.compacts_map.comp ((continuous_fst.comp continuous_snd).comp
+    (isEmbedding_graph (Finset.ne_empty_of_mem α.property)).continuous)
+
+/-- **The image in the charts over a closed set stays in an open set nearby.** Let `S` be a
+closed subset of `M` and `W` an open subset of the total space of the chart of `α`. If every
+point of the image of `c₀` in the charts with `M`-coordinate in `S` has its `α`-coordinate in `W`,
+then the same holds for the image of every `c` in a neighbourhood of `c₀`. -/
+theorem thickened.eventually_preimage_subset (α : A) {c₀ : thickened Jfam g n β A} {S : Set M}
+    (hS : IsClosed S) {W : Set α.val.chart.X} (hW : IsOpen W)
+    (h : ((graph Jfam β A c₀).2.1 : Set (M × ((γ : A) → γ.val.chart.X))) ∩ Prod.fst ⁻¹' S ⊆
+      (fun q ↦ q.2 α) ⁻¹' W) :
+    ∀ᶠ c in 𝓝 c₀, ((graph Jfam β A c).2.1 : Set (M × ((γ : A) → γ.val.chart.X))) ∩
+      Prod.fst ⁻¹' S ⊆ (fun q ↦ q.2 α) ⁻¹' W := by
+  have hU : IsOpen (S ×ˢ ((fun q : (γ : A) → γ.val.chart.X ↦ q α) ⁻¹' W)ᶜ)ᶜ :=
+    (hS.prod (hW.preimage (continuous_apply α)).isClosed_compl).isOpen_compl
+  have hsub {K : Set (M × ((γ : A) → γ.val.chart.X))} :
+      K ⊆ (S ×ˢ ((fun q : (γ : A) → γ.val.chart.X ↦ q α) ⁻¹' W)ᶜ)ᶜ ↔
+        K ∩ Prod.fst ⁻¹' S ⊆ (fun q ↦ q.2 α) ⁻¹' W := by
+    simp only [Set.subset_def, Set.mem_compl_iff, Set.mem_prod, Set.mem_inter_iff,
+      Set.mem_preimage, not_and, not_not, and_imp]
+  have hg : Continuous fun c : thickened Jfam g n β A ↦ (graph Jfam β A c).2.1 :=
+    (continuous_fst.comp continuous_snd).comp
+      (isEmbedding_graph (Finset.ne_empty_of_mem α.property)).continuous
+  filter_upwards [hg.continuousAt.preimage_mem_nhds
+    ((TopologicalSpace.Compacts.isOpen_subsets_of_isOpen hU).mem_nhds (hsub.mpr h))] with c hc
+  exact hsub.mp hc
+
+end Continuity
 
 end StableMap
 
