@@ -56,7 +56,9 @@ At a point `z` the pullback depends on the map only through its value there
 where the form vanishes near the image in the total space
 (`SymplecticGeometry.CurveChart.eventually_pullback_eq_zero`), and so at the points sent into a
 set near which the form vanishes
-(`SymplecticGeometry.CurveChart.pullback_eq_zero_of_mem_relativeFormsVanishingNear`); and for
+(`SymplecticGeometry.CurveChart.pullback_eq_zero_of_mem_relativeFormsVanishingNear`), such as
+the nodes and the marks of the chart, into which `φ` sends the nodes and the marks of the curve
+(`SymplecticGeometry.CurveChart.fibreHomeomorph_mk_mem_nodes_union_markSet`); and for
 a smooth form, with `z` fixed, it is smooth in that value, read in a trivialization of `TM`;
 so is its antilinear part for an almost complex structure of `M`
 (`SymplecticGeometry.CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback`,
@@ -255,8 +257,26 @@ theorem pullback_eq_zero_of_mem_relativeFormsVanishingNear {S : Set c.X}
     {m : Marking d (Fin n ⊕ Fin r)} {b : c.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
     {z : Σ i, X i} (hz : (c.fibreHomeomorph b (Quotient.mk _ (φ z)) : c.X) ∈ S)
     (u : (Σ i, X i) → M) : c.pullback η φ u z = 0 :=
-  (eventually_pullback_eq_zero ((NodalCurveFamily.mem_relativeFormsVanishingNear_iff.mp
-    hη).filter_mono (nhds_le_nhdsSet hz))).self_of_nhds u
+  (eventually_pullback_eq_zero
+    (NodalCurveFamily.eventually_nhds_of_mem_relativeFormsVanishingNear hη hz)).self_of_nhds u
+
+/-- **An isomorphism to a fibre sends nodes and marks to nodes and marks.** For `φ` from a curve
+with marks `m` to the fibre of the chart over `b`, a point `z` of the normalization whose image in
+the glued curve is a node, or is the image of a mark `inl l` of `m`, is sent by `φ`, followed by
+the identification of the fibre over `b` with the fibre of the family, to a node or a mark of the
+chart. -/
+theorem fibreHomeomorph_mk_mem_nodes_union_markSet {m : Marking d (Fin n ⊕ Fin r)} {b : c.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) {z : Σ i, X i}
+    (hz : Quotient.mk (gluedRelSetoid d) z ∈ nodeSet d ∨
+      ∃ l, Quotient.mk (gluedRelSetoid d) z = Quotient.mk _ (m.point (.inl l))) :
+    (c.fibreHomeomorph b (Quotient.mk _ (φ z)) : c.X) ∈ c.family.nodes ∪ c.markSet := by
+  obtain hn | ⟨l, hl⟩ := hz
+  · refine Or.inl ((c.fibreHomeomorph_mem_nodes_iff b _).2 ?_)
+    rw [← AuxiliaryIso.coe_toIso, ← Iso.gluedCurveHomeomorph_mk,
+      Iso.gluedCurveHomeomorph_mem_nodeSet_iff]
+    exact hn
+  · rw [(Marking.mk_eq_mk_point_iff _ _ _).1 hl, AuxiliaryIso.apply_inl, ← c.incl_markSection]
+    exact Or.inr (c.incl_markSection_mem_markSet _ _)
 
 /-- **The pullback through the differential of the lift along `φ`**: off the points that `φ`
 sends to flag points, the pullback of `η` at `z` sends `v` to the value of `η` at `(y, u z)`, `y`
