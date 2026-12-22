@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
-import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
 
 /-!
 # The exit and entrance vectors of an orbit in a box chart
@@ -128,42 +127,32 @@ theorem exists_unstableEquivKer_tendsto_negGradientFlow {ρ : ℝ} (hρ : 0 < ρ
   rw [hzx, ← Flow.mem_stableSet, Flow.apply_mem_stableSet_iff]
   exact Flow.mem_stableSet.2 hx'
 
-/-- **The entrance vector of an orbit.** Let `c` be a critical point of `f`, `ρ > 0` a radius
-such that every point `w` of the closed ball of radius `ρ` with `B.q.symm w` in the stable set of
-`c` lies in the range of `P`, and let the forward orbit of `x ≠ c` tend to `c`. Then for every
-`r > 0`, from some time `T` on, the chart value `B.q (φ T x)` lies in the range of `P`, and
-read as a stable vector it is nonzero, of norm less than `r`. -/
-theorem eventually_stableEquivRange_symm_mem_ball_diff
-    (hc : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f c = 0) {ρ : ℝ} (hρ : 0 < ρ)
+/-- **The entrance vector of an orbit.** Let `ρ > 0` be a radius such that every point `w` of the
+closed ball of radius `ρ` with `B.q.symm w` in the stable set of `c` lies in the range of `P`, and
+let the forward orbit of `x ≠ c` tend to `c`. Then for every `r > 0`, from some time `T` on, the
+chart value `B.q (φ T x)` lies in the range of `P`, and read as a stable vector it is nonzero, of
+norm less than `r`. -/
+theorem eventually_stableEquivRange_symm_mem_ball_diff {ρ : ℝ} (hρ : 0 < ρ)
     (hS : ∀ w ∈ closedBall (0 : E) ρ,
       B.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c → w ∈ range B.P)
     {x : M} (hx : Tendsto (fun t ↦ negGradientFlow g hf t x) atTop (𝓝 c)) (hxc : x ≠ c)
     {r : ℝ} (hr : 0 < r) :
     ∀ᶠ T in atTop, ∃ hP : B.q (negGradientFlow g hf T x) ∈ range B.P,
       B.stableEquivRange.symm ⟨B.q (negGradientFlow g hf T x), hP⟩ ∈ ball 0 r \ {0} := by
-  set φ := negGradientFlow g hf
   filter_upwards [B.eventually_negGradientFlow_mem_box_of_tendsto hρ hS hx hr]
     with T hT
-  obtain ⟨hTs, -, hTP, hTr, -⟩ := hT
-  -- On the range of `P`, the stable vector read from the chart value is the stable coordinate.
-  have hread : B.stableEquivRange.symm ⟨B.q (φ T x), hTP⟩ = B.readStable (φ T x) := by
-    rw [readStable_def]
-    congr 2
-    exact (ContinuousLinearMap.IsIdempotentElem.apply_coe_range B.isIdempotentElem_P
-      ⟨_, hTP⟩).symm
+  obtain ⟨-, -, hTP, hTr, hTread⟩ := hT
   refine ⟨hTP, ?_, ?_⟩
-  · rw [hread, mem_ball_zero_iff]
+  · rw [B.stableEquivRange_symm_mk_eq_readStable hTP, mem_ball_zero_iff]
     exact hTr
-  · -- A zero stable coordinate would put `φ T x` at `c`, and then `x` would be the rest point.
-    rw [hread, mem_singleton_iff]
+  · -- A zero stable coordinate would put `φ T x` at `c`, and then `x` would be the rest point,
+    -- since `c`, the limit of an orbit, is fixed by the flow.
+    rw [B.stableEquivRange_symm_mk_eq_readStable hTP, mem_singleton_iff]
     intro h0
-    have hq : B.q (φ T x) = B.q c := by
-      rw [← B.addL_readStable_zero hTP, h0, B.apply_self, Prod.mk_zero_zero, map_zero]
-    have hTc : φ T x = c := B.q.injOn hTs B.mem_source hq
-    have hcrit : c ∈ criticalPoints 𝓘(ℝ, E) f := mem_criticalPoints_iff_mfderiv_eq_zero.2 hc
+    rw [h0, Prod.mk_zero_zero, read_zero] at hTread
     refine hxc ?_
-    rw [← negGradientFlow_eq_self g hf hcrit (-T), ← hTc, ← Flow.map_add, neg_add_cancel,
-      Flow.map_zero_apply]
+    rw [← Flow.fixed_of_mem_stableSet (Flow.mem_stableSet.2 hx) (-T), hTread, ← Flow.map_add,
+      neg_add_cancel, Flow.map_zero_apply]
 
 end NegGradientBoxChart
 
