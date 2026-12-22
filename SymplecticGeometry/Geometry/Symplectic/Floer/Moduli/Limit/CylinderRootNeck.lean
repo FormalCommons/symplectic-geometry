@@ -202,9 +202,11 @@ theorem eventually_setIntegral_annulus_lt_of_isBubbleLevel_cylinderMap
   -- simplified.
   have h1 : ∀ᶠ _k : ℕ in atTop, (0 : ℝ) < 1 := .of_forall fun _ ↦ one_pos
   have hout := fun (g : ℕ → ℝ × ℝ → ℝ) (f : ℝ × ℝ → ℝ) z m ↦
-    @eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball g f z m (fun _ ↦ 0) (fun _ ↦ 1)
+    eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball (g := g) (f := f) (z := z)
+      (m := m) (c := fun _ ↦ 0) (κ := fun _ ↦ 1)
   have hann := fun (g : ℕ → ℝ × ℝ → ℝ) (f : ℝ × ℝ → ℝ) z m ↦
-    @eventually_setIntegral_annulus_lt_of_setIntegral_ball_eq g f z m (fun _ ↦ 0) (fun _ ↦ 1)
+    eventually_setIntegral_annulus_lt_of_setIntegral_ball_eq (g := g) (f := f) (z := z)
+      (m := m) (c := fun _ ↦ 0) (κ := fun _ ↦ 1)
   simp only [zero_add, one_smul, one_mul, mul_one] at hout hann
   refine ⟨hout _ _ _ _ h1 hf hmz hloc hcen,
     fun η δ hmη hηδ ↦ hann _ _ _ _ h1 hf hmz hloc hcen hscale
