@@ -178,6 +178,19 @@ variable {m}
 theorem mem_ambientSet_iff {z : Fin N → ℝ} : z ∈ m.ambientSet ↔ ∀ i ∈ m.corners, 0 ≤ z i :=
   (Iff.rfl)
 
+/-- The ambient set is a neighbourhood of `0` if and only if the model has no corner
+coordinates. -/
+theorem ambientSet_mem_nhds_zero_iff : m.ambientSet ∈ 𝓝 0 ↔ m.corners = ∅ := by
+  have he : m.ambientSet = (m.corners : Set (Fin N)).pi fun _ ↦ Ici 0 := by
+    ext; simp [mem_ambientSet_iff]
+  constructor
+  · intro h
+    rw [← mem_interior_iff_mem_nhds, he, interior_pi_set m.corners.finite_toSet] at h
+    exact Finset.eq_empty_of_forall_notMem fun i hi ↦ by simpa using h i hi
+  · intro h
+    rw [he, h]
+    simp
+
 @[simp]
 theorem mem_divisorSet_iff {z : Fin N → ℝ} :
     z ∈ m.divisorSet ↔
@@ -462,7 +475,14 @@ variable (M) in
 theorem range_simplexIncl_zero : range (simplexIncl M 0) = univ := by
   rw [range_simplexIncl, TauCeti.orderPolytope_eq_univ, univ_prod_univ, univ_prod_univ]
 
-variable [TopologicalSpace M] [ChartedSpace E M]
+variable [TopologicalSpace M]
+
+variable (M n) in
+/-- `M × S¹ × Δⁿ` carries the topology induced from `M × S¹ × ℝⁿ`. -/
+theorem isEmbedding_simplexIncl : Topology.IsEmbedding (simplexIncl M n) :=
+  Topology.IsEmbedding.id.prodMap (Topology.IsEmbedding.id.prodMap .subtypeVal)
+
+variable [ChartedSpace E M]
 
 /-- A chart of a divisor `D ⊆ M × S¹ × Δⁿ` at a point `p`, where `M` is modelled on `E` through
 `I`: a model `model` in `ℝ^N`, `N = dim E + 1 + n`, and a homeomorphism `chart` from an open

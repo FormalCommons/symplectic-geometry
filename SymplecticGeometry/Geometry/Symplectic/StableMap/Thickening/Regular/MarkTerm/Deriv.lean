@@ -32,6 +32,11 @@ the motion of the marks (`ThickenedMap.markTerm_def`):
 * `SymplecticGeometry.StableMap.ThickenedMap.hasDerivAt_sectionInChart_markTerm`: the first, read
   in the chart at `u 0 z`, as a derivative that exists; this is what shows that the readings of
   the mark terms of the data are differentiable, as the sum needs.
+* `SymplecticGeometry.StableMap.ThickenedMap.sectionDeriv_markPerturbation_eq_sum_variation`: the
+  derivative of the mark term with the directions `D` computed through the variation of the family
+  (`SymplecticGeometry.StableMap.variation`) at the extra marks
+  (`ThickenedMap.mfderiv_markDirection_comp_apply_one`), which shows that it is linear in the
+  values of the variation at the extra marks.
 
 For a fixed vector `f`, the mark term is `G (ys t) (u t z)`, with `ys t` the values of `u t` at
 the extra marks and `G` smooth in both (`ThickenedMap.isMultipointTerm_markTerm`), so its
@@ -233,6 +238,23 @@ theorem sectionDeriv_markPerturbation (hu : IsSmoothFamily I u) (h0 : u 0 = x.u)
   rw [sectionDeriv_sum _ (hu.continuous z).continuousAt fun α _ ↦
     (hasDerivAt_sectionInChart_markTerm hu h0 (he' α) z).differentiableAt]
   exact Finset.sum_congr rfl fun α _ ↦ sectionDeriv_markTerm hu h0 (he' α) z
+
+/-- **The derivative of the mark term along a smooth family, through the variation.** Let `u` be
+a smooth family of maps from the normalization (`StableMap.IsSmoothFamily`) with `u 0 = x.u`, and
+`e` a family of parameters continuous at `0`. Then at every point `z`, the derivative at `t = 0`
+of the mark term `ThickenedMap.markPerturbation x w` at `u t` and `e t` is the sum over the data
+`α` of the mark terms of `e 0 α` at `z` and `u 0 z` (`ThickenedMap.markTermIn`) in the direction
+whose `j`-th entry is `ThickenedMap.markDirectionL α ((x.φ α).perm.symm j)` applied to the
+variation of `u` (`StableMap.variation`) at the extra mark `x_((x.φ α).perm.symm j)`. So the
+derivative is linear in the values of the variation at the extra marks. This is
+`ThickenedMap.sectionDeriv_markPerturbation` with its directions computed by
+`ThickenedMap.mfderiv_markDirection_comp_apply_one`. -/
+theorem sectionDeriv_markPerturbation_eq_sum_variation (hu : IsSmoothFamily I u) (h0 : u 0 = x.u)
+    {e : ℝ → (α : A) → α.val.E} (he : ContinuousAt e 0) (z : Σ i, x.curve.X i) :
+    sectionDeriv u (fun t z ↦ (x.markPerturbation w).toFun (u t) z (e t)) z =
+      ∑ α : A, x.markTermIn w α z (u 0 z) (fun j ↦ x.markDirectionL α ((x.φ α).perm.symm j)
+        (variation I u ((x.marking α).point (.inr ((x.φ α).perm.symm j))))) (e 0 α) := by
+  simp only [sectionDeriv_markPerturbation hu h0 he z, mfderiv_markDirection_comp_apply_one hu h0]
 
 end ThickenedMap
 
