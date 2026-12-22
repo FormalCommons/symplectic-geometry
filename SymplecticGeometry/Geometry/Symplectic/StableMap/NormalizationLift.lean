@@ -242,10 +242,7 @@ theorem coe_verticalDeriv_eq_verticalDerivInChart (hz : z ∉ flagPointSet (c.fi
           TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
             (σ (b, (σ.symm (c.normalizationLift b z)).2))) := by
     rintro _ rfl u
-    rw [NodalCurveFamily.verticalDerivInChart_apply hσ hq]
-    exact (σ.mfderiv_mk_zero_snd_mfderiv_symm hσ (by simp) hq
-      (c.family.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp))
-      ((NodalCurveFamily.mem_verticalSpace_iff _).1 u.property)).symm
+    rw [NodalCurveFamily.verticalDerivInChart_snd_mfderiv_symm hσ hq]
   have hv := LinearMap.congr_fun (mfderiv_snd_symm_normalizationLift hz hzσ) v
   simp only [ContinuousLinearMap.coe_coe] at hv
   rw [hv]
