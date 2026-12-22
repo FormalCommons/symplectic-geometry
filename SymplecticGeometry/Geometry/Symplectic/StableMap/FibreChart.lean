@@ -472,13 +472,9 @@ theorem exists_isothermal_charts_verticalStructureInChart_tendstoUniformlyOn [I.
   -- The set on which the field read through the chart of the base is smooth and squares to `-1`
   -- is a neighbourhood of `(φ b₀, w₀)`.
   set U := {p : E × ℂ | p.1 ∈ φ.target ∧ (φ.symm p.1, p.2) ∈ σ.source}
-  have hU : U ∈ 𝓝 (φ b₀, w₀) := by
-    have hc : ContinuousAt (fun p : E × ℂ ↦ (φ.symm p.1, p.2)) (φ b₀, w₀) :=
-      ((continuousAt_extChartAt_symm (I := I) b₀).comp (f := Prod.fst) (x := (φ b₀, w₀))
-        continuousAt_fst).prodMk continuousAt_snd
-    have h1 : (φ.symm (φ b₀), w₀) ∈ σ.source := by rwa [extChartAt_to_inv]
-    exact Filter.inter_mem (continuousAt_fst.preimage_mem_nhds (extChartAt_target_mem_nhds b₀))
-      (hc.preimage_mem_nhds (σ.open_source.mem_nhds h1))
+  have hU : U ∈ 𝓝 (φ b₀, w₀) :=
+    (isOpen_setOf_extChartAt_symm_prodMk_mem σ.open_source b₀).mem_nhds
+      ⟨mem_extChartAt_target b₀, by rwa [extChartAt_to_inv]⟩
   have hj := (contDiffOn_verticalStructureInChart_extChartAt_symm hσ b₀).contDiffAt hU
   have hj2 : ∀ᶠ p in 𝓝 (φ b₀, w₀), F.verticalStructureInChart σ (φ.symm p.1) p.2 *
       F.verticalStructureInChart σ (φ.symm p.1) p.2 = -1 := by
