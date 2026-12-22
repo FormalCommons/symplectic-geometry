@@ -30,10 +30,24 @@ simplices of `r` in the closed stratum of `s`, and it satisfies the boundary for
 transport commutes with the incidence maps
 (`SymplecticGeometry.PLCell.Iso.orientationEquiv_incidence`).
 
+The affine singular chain of the fundamental chain of `z` for `r`, moved to the closed stratum of
+`s` by the triangulation homeomorphism of `r`, is
+`SymplecticGeometry.PLCell.IsCompatible.fundamentalSingularChainOn hr s z`. It is the fundamental
+singular chain in the closed stratum of `hr.toPLCell`, so it is a relative cycle of
+`X.closedStratumPair s` whose class is the orientation class of its transport in `hr.toPLCell`
+(`SymplecticGeometry.PLCell.homologyπ_fundamentalSingularChainOn`). The map of pairs of closed
+strata of `hr.isoToPLCell` is the identity, so the naturality of the orientation classes under
+isomorphisms of cells
+(`SymplecticGeometry.PLCell.Iso.orientationEquivSingularHomology_orientationEquiv`) shows that
+this class is `X.orientationEquivSingularHomology s z`, the class of the fundamental singular
+chain of `z` in `X`: the two chains are homologous relative to the strata below `s`.
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.IsCompatible.fundamentalChain`: the fundamental chain of a stratum
   for a compatible retriangulation.
+* `SymplecticGeometry.PLCell.IsCompatible.fundamentalSingularChainOn`: its affine singular chain,
+  as a singular chain of the closed stratum.
 
 ## Main results
 
@@ -43,6 +57,12 @@ transport commutes with the incidence maps
 * `SymplecticGeometry.PLCell.IsCompatible.boundary_fundamentalChain`: its boundary is the sum of
   the fundamental chains for `r` of the images of `z` under the incidence maps of `X` to the
   strata of codimension one.
+* `SymplecticGeometry.PLCell.IsCompatible.d_singularChainComplexπ_fundamentalSingularChainOn`,
+  `SymplecticGeometry.PLCell.IsCompatible.homologyπ_fundamentalSingularChainOn`: that singular
+  chain is a relative cycle of `X.closedStratumPair s`, whose class is
+  `X.orientationEquivSingularHomology s z`.
+* `IsCompatible.homologyπ_fundamentalSingularChainOn_eq_homologyπ_fundamentalSingularChainOn`:
+  it is homologous, relative to the strata below `s`, to the fundamental singular chain of `z`.
 
 ## References
 
@@ -55,7 +75,7 @@ public section
 
 noncomputable section
 
-open TauCeti TauCeti.OrderedSimplicialChain
+open CategoryTheory TauCeti TauCeti.OrderedSimplicialChain
 
 namespace SymplecticGeometry
 
@@ -117,6 +137,112 @@ theorem boundary_fundamentalChain {s : X.Idx} {n : ℕ} (hn : X.dim s = n + 1)
   rw [fundamentalChain_apply, PLCell.boundary_fundamentalChain (X := hr.toPLCell) hn]
   refine finsum_congr fun t => ?_
   rw [fundamentalChain_apply, Iso.orientationEquiv_incidence]
+
+/-! ### The singular class of the fundamental chain for a compatible retriangulation -/
+
+/-- The map of pairs of closed strata induced by the isomorphism from `X` to the cell triangulated
+by a compatible retriangulation is the identity. -/
+@[simp]
+theorem closedStratumPairHom_isoToPLCell (s : X.Idx) (h : hr.isoToPLCell.idxIso s = s) :
+    hr.isoToPLCell.closedStratumPairHom h = 𝟙 (X.closedStratumPair s) := by
+  refine TopPair.hom_ext_of_fst _ (ConcreteCategory.hom_ext _ _ fun x ↦ Subtype.ext ?_)
+  rw [Iso.closedStratumPairHom_fst_apply, isoToPLCell_apply, TopPair.Hom.fst_id, TopCat.id_app]
+
+/-- The **fundamental singular chain of `s` for `r` in its closed stratum**: the singular chain
+of the closed stratum `X.stratum ⁻¹' Iic s`, with coefficients in `ULift ℤ`, whose singular
+simplices are the affine singular simplices of the cells of the fundamental chain of `z` for `r`
+(`SymplecticGeometry.PLCell.IsCompatible.fundamentalChain`), moved to the closed stratum by the
+triangulation homeomorphism of `r`. It is the fundamental singular chain in its closed stratum of
+the cell triangulated by `r`, after the transport of orientation modules along
+`hr.isoToPLCell`. -/
+def fundamentalSingularChainOn (s : X.Idx) :
+    X.orientation s →ₗ[ℤ] ((TopCat.toSSet.obj (X.closedStratumPair s).fst).chainComplex
+      (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).X (X.dim s) :=
+  hr.toPLCell.fundamentalSingularChainOn s ∘ₗ
+    (hr.isoToPLCell.orientationEquiv (t := s) (by simp)).toLinearMap
+
+theorem fundamentalSingularChainOn_def (s : X.Idx) :
+    hr.fundamentalSingularChainOn s =
+      hr.toPLCell.fundamentalSingularChainOn s ∘ₗ
+        (hr.isoToPLCell.orientationEquiv (t := s) (by simp)).toLinearMap :=
+  (rfl)
+
+theorem fundamentalSingularChainOn_apply (s : X.Idx) (z : X.orientation s) :
+    hr.fundamentalSingularChainOn s z =
+      hr.toPLCell.fundamentalSingularChainOn s
+        (hr.isoToPLCell.orientationEquiv (t := s) (by simp) z) :=
+  (rfl)
+
+/-- The fundamental singular chain of `s` for `r` in its closed stratum is the image, under the
+map of singular chains of the triangulation homeomorphism of `r` from the polyhedron of the
+stratum subcomplex of `r` at `s` to the closed stratum, of the affine singular chain of the
+fundamental chain of `z` for `r`, with its coefficients moved from `ℤ` to `ULift ℤ`. -/
+theorem fundamentalSingularChainOn_eq (s : X.Idx) (z : X.orientation s) :
+    hr.fundamentalSingularChainOn s z =
+      (((singularChains (ULift.{u} ℤ)).map
+        (TopPair.Hom.fst (hr.toPLCell.realizationPolyhedronPairIso s).hom)).f (X.dim s)).hom
+        (((affineSingularChainMapOn hr.toPLCell.triangulation.K (ULift.{u} ℤ)
+          (stratumSubcomplex r s)).f (X.dim s)).hom
+          ⟨Finsupp.mapRange (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom (map_zero _)
+              (hr.fundamentalChain s z),
+            (mapRange_mem_supportedOn_iff
+              (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).injective).mpr
+              (hr.fundamentalChain_mem_supportedOn s z)⟩) :=
+  PLCell.fundamentalSingularChainOn_apply (X := hr.toPLCell) s _
+
+/-- The fundamental singular chain of `s` for `r` in its closed stratum is a **relative cycle** of
+`X.closedStratumPair s`. -/
+theorem d_singularChainComplexπ_fundamentalSingularChainOn (s : X.Idx) (z : X.orientation s)
+    (j : ℕ) :
+    (((X.closedStratumPair s).singularChainComplex
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).d (X.dim s) j).hom
+      ((((X.closedStratumPair s).singularChainComplexπ
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).f (X.dim s)).hom
+        (hr.fundamentalSingularChainOn s z)) = 0 :=
+  PLCell.d_singularChainComplexπ_fundamentalSingularChainOn (X := hr.toPLCell) s _ j
+
+/-- **The fundamental chain for a compatible retriangulation represents the orientation class.**
+The class in the singular homology of `X.closedStratumPair s` of the relative cycle given by the
+fundamental singular chain of `z` for `r` in the closed stratum of `s` is the image of `z` under
+`SymplecticGeometry.PLCell.orientationEquivSingularHomology`. -/
+theorem homologyπ_fundamentalSingularChainOn (s : X.Idx) (z : X.orientation s) :
+    (((X.closedStratumPair s).singularChainComplex
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).homologyπ (X.dim s)).hom
+      (HomologicalComplex.moduleCatCyclesMk _
+        ((((X.closedStratumPair s).singularChainComplexπ
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).f (X.dim s)).hom
+          (hr.fundamentalSingularChainOn s z)) _ rfl
+        (hr.d_singularChainComplexπ_fundamentalSingularChainOn s z _)) =
+      X.orientationEquivSingularHomology s z := by
+  have h := PLCell.homologyπ_fundamentalSingularChainOn (X := hr.toPLCell) s
+    (hr.isoToPLCell.orientationEquiv (t := s) (by simp) z)
+  have h' := Iso.orientationEquivSingularHomology_orientationEquiv hr.isoToPLCell (t := s)
+    (by simp) rfl rfl z
+  rw [closedStratumPairHom_isoToPLCell, TopPair.singularHomologyMap_id] at h'
+  simp only [TopPair.singularHomologyCongrDegreeIso_hom, TopPair.singularHomologyCongrDegreeIso_inv,
+    eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply] at h'
+  exact h.trans h'
+
+/-- The fundamental singular chain of `s` for `r` and the fundamental singular chain of `s`, both
+in the closed stratum of `s`, are **homologous relative to the strata below `s`**: as relative
+cycles of `X.closedStratumPair s`, they have the same class in singular homology. -/
+theorem homologyπ_fundamentalSingularChainOn_eq_homologyπ_fundamentalSingularChainOn (s : X.Idx)
+    (z : X.orientation s) :
+    (((X.closedStratumPair s).singularChainComplex
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).homologyπ (X.dim s)).hom
+      (HomologicalComplex.moduleCatCyclesMk _
+        ((((X.closedStratumPair s).singularChainComplexπ
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).f (X.dim s)).hom
+          (hr.fundamentalSingularChainOn s z)) _ rfl
+        (hr.d_singularChainComplexπ_fundamentalSingularChainOn s z _)) =
+    (((X.closedStratumPair s).singularChainComplex
+        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).homologyπ (X.dim s)).hom
+      (HomologicalComplex.moduleCatCyclesMk _
+        ((((X.closedStratumPair s).singularChainComplexπ
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).f (X.dim s)).hom
+          (X.fundamentalSingularChainOn s z)) _ rfl
+        (PLCell.d_singularChainComplexπ_fundamentalSingularChainOn s z _)) := by
+  rw [homologyπ_fundamentalSingularChainOn, PLCell.homologyπ_fundamentalSingularChainOn]
 
 end IsCompatible
 
