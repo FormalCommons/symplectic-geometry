@@ -5,9 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
-public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+public import TauCeti.Topology.Compactification.OnePoint.ProjectiveLine
+import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
+import TauCeti.Topology.Constructions.Pi
 
 /-!
 # Plumbing a tree of spheres: the deformations along the stratum
@@ -18,11 +20,10 @@ special points of each component, keeping the combinatorics of the tree, and one
 parameter for each node. This file builds the first kind.
 
 The special points of `C` are indexed by `C.Flag × Bool ⊕ L`, the branches of its nodes and its
-labels; `TreeCurve.specialPoint C p` is the point of the disjoint union of the components that
-`p` names. Distinct indices name distinct points (`TreeCurve.specialPoint_injective`), and the
-special points of a component, in the sense of Tau Ceti's
-`TauCeti.NodalGluing.Marking.specialPoints`, are the points named by the indices on it
-(`TreeCurve.specialPoints_eq_image`).
+labels, through `TauCeti.NodalGluing.Marking.specialPoint C.marking`. Since every component is
+the same sphere, each component carries as special points the positions of the indices on it
+(`TreeCurve.specialPoints_eq_image`), and two indices on one component at the same position are
+equal (`TreeCurve.eq_of_specialPoint_snd_eq`).
 
 Moving every special point within its component to new positions that stay pairwise distinct on
 each component gives a tree of spheres `TreeCurve.moveSpecialPoints C x hx` with the same
@@ -44,8 +45,6 @@ and use the positions of the others as coordinates along the stratum.
 
 ## Main definitions
 
-* `SymplecticGeometry.StableCurve.TreeCurve.specialPoint`: the special points of a tree of
-  spheres, indexed by branches and labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.moveSpecialPoints`: the tree of spheres with the
   special points moved to given distinct positions.
 * `SymplecticGeometry.StableCurve.TreeCurve.stratumParams`: the parameters along the stratum.
@@ -82,41 +81,20 @@ variable {L : Type u} (C : TreeCurve L)
 
 /-! ### The special points of a tree of spheres -/
 
-/-- The special points of a tree of spheres, as points of the disjoint union of its components:
-the index `.inl e` names the flag point of the branch `e`, and `.inr l` the mark of `l`. -/
-def specialPoint : C.Flag × Bool ⊕ L → Σ _ : C.V, OnePoint ℂ :=
-  Sum.elim (flagPoint C.data) C.marking.point
-
-/-- The special point of a branch is its flag point. -/
-@[simp]
-theorem specialPoint_inl (e : C.Flag × Bool) : C.specialPoint (.inl e) = flagPoint C.data e :=
-  (rfl)
-
-/-- The special point of a label is its mark. -/
-@[simp]
-theorem specialPoint_inr (l : L) : C.specialPoint (.inr l) = C.marking.point l :=
-  (rfl)
-
-/-- Distinct branches and labels name distinct special points. -/
-theorem specialPoint_injective : Function.Injective C.specialPoint :=
-  (flagPoint_injective C.data).sumElim C.marking.point_injective fun e l ↦
-    (C.marking.point_ne_flagPoint l e).symm
-
 /-- Two indices of special points on the same component that name the same point are equal. -/
 theorem eq_of_specialPoint_snd_eq {p q : C.Flag × Bool ⊕ L}
-    (h₁ : (C.specialPoint p).1 = (C.specialPoint q).1)
-    (h₂ : (C.specialPoint p).2 = (C.specialPoint q).2) : p = q :=
-  C.specialPoint_injective (Sigma.ext h₁ (heq_of_eq h₂))
+    (h₁ : (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1)
+    (h₂ : (C.marking.specialPoint p).2 = (C.marking.specialPoint q).2) : p = q :=
+  C.marking.specialPoint_injective (Sigma.ext h₁ (heq_of_eq h₂))
 
-/-- On each component, the special points are those named by the indices lying on it. -/
+/-- On each component, the special points are the positions of the indices lying on it. -/
 theorem specialPoints_eq_image (v : C.V) :
     C.marking.specialPoints v =
-      (fun p ↦ (C.specialPoint p).2) '' {p | (C.specialPoint p).1 = v} := by
+      (fun p ↦ (C.marking.specialPoint p).2) '' {p | (C.marking.specialPoint p).1 = v} := by
   ext z
-  simp only [Marking.mem_specialPoints_iff, flagPointSet_eq_range, mem_range, mem_image,
-    mem_ofPred_eq, Sum.exists, specialPoint_inl, specialPoint_inr]
-  refine or_congr ?_ ?_ <;> refine exists_congr fun a ↦ ⟨fun h ↦ by simp [h], fun h ↦ ?_⟩ <;>
-    exact Sigma.ext h.1 (heq_of_eq h.2)
+  rw [Marking.specialPoints_eq_preimage_range]
+  refine ⟨fun ⟨p, hp⟩ ↦ ⟨p, congrArg Sigma.fst hp, by simp [hp]⟩, fun ⟨p, hp, hz⟩ ↦ ⟨p, ?_⟩⟩
+  exact Sigma.ext hp (heq_of_eq hz)
 
 /-! ### Moving the special points -/
 
@@ -133,7 +111,8 @@ component.
 Its body is exposed, so that other files see that its components and nodes are those of `C`. -/
 @[expose]
 def moveSpecialPoints
-    (hx : ∀ p q, (C.specialPoint p).1 = (C.specialPoint q).1 → x p = x q → p = q) :
+    (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      x p = x q → p = q) :
     TreeCurve L where
   V := C.V
   Flag := C.Flag
@@ -145,7 +124,7 @@ def moveSpecialPoints
       flagPointOf_injective' p q h := by
         have key (p : C.Flag × Bool) : flagPointOf C.data.fst C.data.snd
             (fun f ↦ x (.inl (f, false))) (fun f ↦ x (.inl (f, true))) p =
-            (⟨(C.specialPoint (.inl p)).1, x (.inl p)⟩ : Σ _ : C.V, OnePoint ℂ) := by
+            (⟨(C.marking.specialPoint (.inl p)).1, x (.inl p)⟩ : Σ _ : C.V, OnePoint ℂ) := by
           obtain ⟨f, _ | _⟩ := p <;> simp [fstPoint_def, sndPoint_def]
         rw [key, key] at h
         exact Sum.inl_injective (hx _ _ (Sigma.ext_iff.1 h).1 (eq_of_heq (Sigma.ext_iff.1 h).2)) }
@@ -153,7 +132,7 @@ def moveSpecialPoints
     { point l := ⟨(C.marking.point l).1, x (.inr l)⟩
       point_injective l l' h := by
         refine Sum.inr_injective (hx _ _ ?_ (eq_of_heq (Sigma.ext_iff.1 h).2))
-        simpa only [specialPoint_inr] using congrArg Sigma.fst h
+        simpa only [Marking.specialPoint_inr] using congrArg Sigma.fst h
       point_notMem_flagPointSet l h := by
         rw [flagPointSet_eq_range] at h
         obtain ⟨⟨f, b⟩, hp⟩ := h
@@ -168,7 +147,8 @@ def moveSpecialPoints
     funext p
     obtain ⟨f, _ | _⟩ := p <;> simp [fstPoint_def, sndPoint_def]
 
-variable (hx : ∀ p q, (C.specialPoint p).1 = (C.specialPoint q).1 → x p = x q → p = q)
+variable (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+  x p = x q → p = q)
 
 /-- The flag points of the tree with moved special points. -/
 @[simp]
@@ -184,21 +164,24 @@ theorem marking_point_moveSpecialPoints (l : L) :
 
 /-- **The special points of the tree with moved special points**: each lies on the same
 component as before, at its new position. -/
+@[simp]
 theorem specialPoint_moveSpecialPoints (p : C.Flag × Bool ⊕ L) :
-    (C.moveSpecialPoints x hx).specialPoint p = ⟨(C.specialPoint p).1, x p⟩ := by
-  cases p
-  · exact (specialPoint_inl _ _).trans (flagPoint_data_moveSpecialPoints hx _)
-  · exact specialPoint_inr _ _
+    (C.moveSpecialPoints x hx).marking.specialPoint p = ⟨(C.marking.specialPoint p).1, x p⟩ := by
+  cases p with
+  | inl e => exact (Marking.specialPoint_inl _ e).trans <|
+      (flagPoint_data_moveSpecialPoints hx e).trans (by rw [Marking.specialPoint_inl])
+  | inr l => exact (Marking.specialPoint_inr _ l).trans <|
+      (marking_point_moveSpecialPoints hx l).trans (by rw [Marking.specialPoint_inr])
 
 /-- Leaving every special point in place gives the tree back. -/
 theorem moveSpecialPoints_self :
-    C.moveSpecialPoints (fun p ↦ (C.specialPoint p).2) (fun _ _ ↦ C.eq_of_specialPoint_snd_eq) =
-      C := by
+    C.moveSpecialPoints (fun p ↦ (C.marking.specialPoint p).2)
+      (fun _ _ ↦ C.eq_of_specialPoint_snd_eq) = C := by
   have hd : (C.moveSpecialPoints _ fun _ _ ↦ C.eq_of_specialPoint_snd_eq).data = C.data :=
     FlagPairData.ext fun e ↦
       (flagPoint_data_moveSpecialPoints (C := C) (fun _ _ ↦ C.eq_of_specialPoint_snd_eq) e).trans
         (congrArg (Sigma.mk _) (congrArg (fun z : Σ _ : C.V, OnePoint ℂ ↦ z.2)
-          (C.specialPoint_inl e)))
+          (C.marking.specialPoint_inl e)))
   have hm {d d' : FlagPairData C.V C.Flag fun _ ↦ OnePoint ℂ} (hd : d = d') (m : Marking d L)
       (m' : Marking d' L) (h : ∀ l, m.point l = m'.point l) : m ≍ m' := by
     subst hd
@@ -206,13 +189,14 @@ theorem moveSpecialPoints_self :
   cases C
   dsimp only [moveSpecialPoints] at hd hm ⊢
   congr 1
-  · exact hm hd _ _ fun l ↦ rfl
+  · exact hm hd _ _ fun l ↦ by simp
   · exact proof_irrel_heq _ _
 
 /-- The special points of a component of the tree with moved special points are the new
 positions of the special points on it. -/
 theorem specialPoints_moveSpecialPoints (v : C.V) :
-    (C.moveSpecialPoints x hx).marking.specialPoints v = x '' {p | (C.specialPoint p).1 = v} := by
+    (C.moveSpecialPoints x hx).marking.specialPoints v =
+      x '' {p | (C.marking.specialPoint p).1 = v} := by
   rw [specialPoints_eq_image (C.moveSpecialPoints x hx) v]
   ext z
   simp only [mem_image, mem_ofPred_eq]
@@ -246,7 +230,7 @@ def stratumChart (v : C.V) : PSL(2, ℂ) :=
 
 /-- The coordinate of a component sends none of its special points to `∞`. -/
 theorem stratumChart_smul_ne_infty (p : C.Flag × Bool ⊕ L) :
-    C.stratumChart (C.specialPoint p).1 • (C.specialPoint p).2 ≠ ∞ :=
+    C.stratumChart (C.marking.specialPoint p).1 • (C.marking.specialPoint p).2 ≠ ∞ :=
   (exists_psl_smul_ne_infty _).choose_spec _ <| by
     rw [Finite.mem_toFinset, specialPoints_eq_image]
     exact ⟨p, rfl, rfl⟩
@@ -257,55 +241,57 @@ def stratumCoord (p : C.Flag × Bool ⊕ L) : ℂ :=
 
 /-- The position of a special point is its image under the coordinate of its component. -/
 theorem coe_stratumCoord (p : C.Flag × Bool ⊕ L) :
-    (C.stratumCoord p : OnePoint ℂ) = C.stratumChart (C.specialPoint p).1 • (C.specialPoint p).2 :=
+    (C.stratumCoord p : OnePoint ℂ) =
+      C.stratumChart (C.marking.specialPoint p).1 • (C.marking.specialPoint p).2 :=
   (ne_infty_iff_exists.1 (C.stratumChart_smul_ne_infty p)).choose_spec
 
 /-- **The moved special points.** For `s : C.Flag × Bool ⊕ L → ℂ`, the point of the component of
 the special point `p` at position `stratumCoord C p + s p` in the coordinate `stratumChart` of
 that component. -/
 def stratumPoint (s : C.Flag × Bool ⊕ L → ℂ) (p : C.Flag × Bool ⊕ L) : OnePoint ℂ :=
-  (C.stratumChart (C.specialPoint p).1)⁻¹ • ((C.stratumCoord p + s p : ℂ) : OnePoint ℂ)
+  (C.stratumChart (C.marking.specialPoint p).1)⁻¹ • ((C.stratumCoord p + s p : ℂ) : OnePoint ℂ)
 
 /-- The definition of the moved special points. -/
 theorem stratumPoint_def (s : C.Flag × Bool ⊕ L → ℂ) (p : C.Flag × Bool ⊕ L) :
-    C.stratumPoint s p =
-      (C.stratumChart (C.specialPoint p).1)⁻¹ • ((C.stratumCoord p + s p : ℂ) : OnePoint ℂ) :=
+    C.stratumPoint s p = (C.stratumChart (C.marking.specialPoint p).1)⁻¹ •
+      ((C.stratumCoord p + s p : ℂ) : OnePoint ℂ) :=
   (rfl)
 
 /-- **The positions of the moved special points are affine in the parameters**: in the
 coordinate of its component, the moved special point `p` is at `stratumCoord C p + s p`. -/
 theorem stratumChart_smul_stratumPoint (s : C.Flag × Bool ⊕ L → ℂ) (p : C.Flag × Bool ⊕ L) :
-    C.stratumChart (C.specialPoint p).1 • C.stratumPoint s p =
+    C.stratumChart (C.marking.specialPoint p).1 • C.stratumPoint s p =
       ((C.stratumCoord p + s p : ℂ) : OnePoint ℂ) := by
   rw [stratumPoint_def, smul_inv_smul]
 
 /-- A special point whose parameter vanishes stays in place. -/
 theorem stratumPoint_of_eq_zero {s : C.Flag × Bool ⊕ L → ℂ} {p : C.Flag × Bool ⊕ L}
-    (hp : s p = 0) : C.stratumPoint s p = (C.specialPoint p).2 := by
+    (hp : s p = 0) : C.stratumPoint s p = (C.marking.specialPoint p).2 := by
   rw [stratumPoint_def, hp, add_zero, coe_stratumCoord, inv_smul_smul]
 
 /-- At the parameter `0` no special point moves. -/
 @[simp]
-theorem stratumPoint_zero (p : C.Flag × Bool ⊕ L) : C.stratumPoint 0 p = (C.specialPoint p).2 :=
+theorem stratumPoint_zero (p : C.Flag × Bool ⊕ L) :
+    C.stratumPoint 0 p = (C.marking.specialPoint p).2 :=
   C.stratumPoint_of_eq_zero (Pi.zero_apply p)
 
 /-- **The parameters along the stratum**: those `s` for which the moved special points
 `stratumCoord C p + s p` of each component are pairwise distinct. -/
 def stratumParams : Set (C.Flag × Bool ⊕ L → ℂ) :=
-  {s | ∀ p q, (C.specialPoint p).1 = (C.specialPoint q).1 →
+  {s | ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
     C.stratumCoord p + s p = C.stratumCoord q + s q → p = q}
 
 /-- A parameter lies along the stratum when the moved positions on each component are
 pairwise distinct. -/
 theorem mem_stratumParams_iff {s : C.Flag × Bool ⊕ L → ℂ} :
-    s ∈ C.stratumParams ↔ ∀ p q, (C.specialPoint p).1 = (C.specialPoint q).1 →
+    s ∈ C.stratumParams ↔ ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
       C.stratumCoord p + s p = C.stratumCoord q + s q → p = q :=
   Iff.rfl
 
 /-- On the parameters along the stratum, the moved special points of each component are
 pairwise distinct. -/
 theorem eq_of_stratumPoint_eq {s : C.Flag × Bool ⊕ L → ℂ} (hs : s ∈ C.stratumParams)
-    {p q : C.Flag × Bool ⊕ L} (h₁ : (C.specialPoint p).1 = (C.specialPoint q).1)
+    {p q : C.Flag × Bool ⊕ L} (h₁ : (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1)
     (h₂ : C.stratumPoint s p = C.stratumPoint s q) : p = q := by
   refine hs p q h₁ (OnePoint.coe_injective ?_)
   rw [← stratumChart_smul_stratumPoint, ← stratumChart_smul_stratumPoint, h₁, h₂]
@@ -314,23 +300,25 @@ theorem eq_of_stratumPoint_eq {s : C.Flag × Bool ⊕ L → ℂ} (hs : s ∈ C.s
 theorem zero_mem_stratumParams : 0 ∈ C.stratumParams := fun p q h₁ h₂ ↦ by
   refine C.eq_of_specialPoint_snd_eq h₁ ?_
   rw [Pi.zero_apply, Pi.zero_apply, add_zero, add_zero] at h₂
-  have h := congrArg (fun z : ℂ ↦ (C.stratumChart (C.specialPoint p).1)⁻¹ • (z : OnePoint ℂ)) h₂
+  have h := congrArg
+    (fun z : ℂ ↦ (C.stratumChart (C.marking.specialPoint p).1)⁻¹ • (z : OnePoint ℂ)) h₂
   simpa only [coe_stratumCoord, h₁, inv_smul_smul] using h
+
+/-- The parameters along the stratum are those for which, on each component `v`, the moved
+positions of the special points on `v` form an injective family. -/
+theorem stratumParams_eq_iInter_preimage :
+    C.stratumParams = ⋂ v : C.V,
+      (fun s (p : {p // (C.marking.specialPoint p).1 = v}) ↦ C.stratumCoord p + s p) ⁻¹'
+        {t | Function.Injective t} := by
+  ext s
+  simp only [mem_stratumParams_iff, mem_iInter, mem_preimage, mem_ofPred_eq, Function.Injective,
+    Subtype.forall, Subtype.mk.injEq]
+  exact ⟨fun h _ p hp q hq ↦ h p q (hp.trans hq.symm), fun h p q hpq ↦ h _ p rfl q hpq.symm⟩
 
 /-- The parameters along the stratum form an open set. -/
 theorem isOpen_stratumParams : IsOpen C.stratumParams := by
-  have : C.stratumParams = ⋂ p, ⋂ q, {s | (C.specialPoint p).1 = (C.specialPoint q).1 →
-      C.stratumCoord p + s p = C.stratumCoord q + s q → p = q} := by
-    ext s
-    simp [mem_stratumParams_iff]
-  rw [this]
-  refine isOpen_iInter_of_finite fun p ↦ isOpen_iInter_of_finite fun q ↦ ?_
-  by_cases h : (C.specialPoint p).1 = (C.specialPoint q).1 ∧ p ≠ q
-  · simpa [h.1, h.2] using
-      isOpen_ne_fun (f := fun s : C.Flag × Bool ⊕ L → ℂ ↦ C.stratumCoord p + s p)
-        (g := fun s ↦ C.stratumCoord q + s q) (by fun_prop) (by fun_prop)
-  · rw [not_and_or, not_not] at h
-    rcases h with h | h <;> simp [h]
+  rw [stratumParams_eq_iInter_preimage]
+  exact isOpen_iInter_of_finite fun _ ↦ isOpen_setOf_injective.preimage (by fun_prop)
 
 /-- **The parameters along the stratum form a neighbourhood of `0`**: for small parameters the
 moved special points of each component stay pairwise distinct. -/
@@ -355,25 +343,42 @@ theorem stratumDeform_def (s : C.Flag × Bool ⊕ L → ℂ) (hs : s ∈ C.strat
       (fun _ _ h₁ h₂ ↦ C.eq_of_stratumPoint_eq hs h₁ h₂) :=
   (rfl)
 
+/- The next lemmas are those of `moveSpecialPoints`, applied through `stratumDeform_def` by
+unification: rewriting with `stratumDeform_def` fails, since their statements use an index or a
+component of `C` as one of the deformed tree. -/
+
 /-- **The special points of the deformation along the stratum**: the special point `p` lies on
 the same component as before, at `stratumPoint C s p`. -/
+@[simp]
 theorem specialPoint_stratumDeform (s : C.Flag × Bool ⊕ L → ℂ) (hs : s ∈ C.stratumParams)
     (p : C.Flag × Bool ⊕ L) :
-    (C.stratumDeform s hs).specialPoint p = ⟨(C.specialPoint p).1, C.stratumPoint s p⟩ :=
+    (C.stratumDeform s hs).marking.specialPoint p =
+      ⟨(C.marking.specialPoint p).1, C.stratumPoint s p⟩ :=
   specialPoint_moveSpecialPoints _ p
 
 /-- The flag points of the deformation along the stratum. -/
+@[simp]
 theorem flagPoint_data_stratumDeform (s : C.Flag × Bool ⊕ L → ℂ) (hs : s ∈ C.stratumParams)
     (e : C.Flag × Bool) :
-    flagPoint (C.stratumDeform s hs).data e = ⟨(flagPoint C.data e).1, C.stratumPoint s (.inl e)⟩ :=
+    flagPoint (C.stratumDeform s hs).data e =
+      ⟨(flagPoint C.data e).1, C.stratumPoint s (.inl e)⟩ :=
   flagPoint_data_moveSpecialPoints _ e
 
 /-- The marks of the deformation along the stratum. -/
+@[simp]
 theorem marking_point_stratumDeform (s : C.Flag × Bool ⊕ L → ℂ) (hs : s ∈ C.stratumParams)
     (l : L) :
     (C.stratumDeform s hs).marking.point l =
       ⟨(C.marking.point l).1, C.stratumPoint s (.inr l)⟩ :=
-  (rfl)
+  marking_point_moveSpecialPoints _ l
+
+/-- The special points of a component of the deformation along the stratum are the moved
+positions of the special points on it. -/
+theorem specialPoints_stratumDeform (s : C.Flag × Bool ⊕ L → ℂ) (hs : s ∈ C.stratumParams)
+    (v : C.V) :
+    (C.stratumDeform s hs).marking.specialPoints v =
+      C.stratumPoint s '' {p | (C.marking.specialPoint p).1 = v} :=
+  specialPoints_moveSpecialPoints _ v
 
 variable (C) in
 /-- **The deformation along the stratum at `0` is the tree itself.** -/
@@ -385,8 +390,8 @@ theorem stratumDeform_zero : C.stratumDeform 0 C.zero_mem_stratumParams = C := b
 /-- **The deformation along the stratum keeps stability**: it is stable exactly when the tree
 is. -/
 theorem isStable_stratumDeform_iff [Fintype L] (s : C.Flag × Bool ⊕ L → ℂ)
-    (hs : s ∈ C.stratumParams) : (C.stratumDeform s hs).IsStable ↔ C.IsStable :=
-  isStable_moveSpecialPoints_iff _
+    (hs : s ∈ C.stratumParams) : (C.stratumDeform s hs).IsStable ↔ C.IsStable := by
+  rw [stratumDeform_def, isStable_moveSpecialPoints_iff]
 
 end Stratum
 

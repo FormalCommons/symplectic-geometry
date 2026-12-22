@@ -22,6 +22,10 @@ nodes and labels (`TauCeti.NodalGluing.Marking.finite_specialPoints`), and its i
 relabelling of the marks by a bijection (`TauCeti.NodalGluing.Marking.specialPoints_reindex`),
 and more generally under a relabelling along an embedding that forgets only marks lying off the
 component (`TauCeti.NodalGluing.Marking.specialPoints_reindex_of_forall_notMem_range`).
+The special points are indexed by the branches of the nodes and the labels
+(`TauCeti.NodalGluing.Marking.specialPoint`): distinct indices name distinct points
+(`TauCeti.NodalGluing.Marking.specialPoint_injective`), and the special points of a component are
+those named by some index (`TauCeti.NodalGluing.Marking.specialPoints_eq_preimage_range`).
 A point of the glued curve is a node, a mark, or the image of a point that is not special
 (`TauCeti.NodalGluing.Marking.exists_eq_nodeOfFlag_or`); in the last case its chosen lift is not
 special (`TauCeti.NodalGluing.Marking.out_snd_notMem_specialPoints`).
@@ -227,6 +231,32 @@ theorem finite_specialPoints [Finite Flag] [Finite L] (m : Marking d L) (i : ι)
     (m.specialPoints i).Finite := by
   rw [specialPoints_def]
   exact ((flagPointSet_finite d).union (finite_range _)).preimage sigma_mk_injective.injOn
+
+/-- The special points of a marked nodal curve, indexed by its branches and its labels: the index
+`.inl p` names the flag point of the branch `p`, and `.inr l` the mark of `l`. -/
+def specialPoint (m : Marking d L) : Flag × Bool ⊕ L → Σ i, X i :=
+  Sum.elim (flagPoint d) m.point
+
+/-- The special point of a branch is its flag point. -/
+@[simp]
+theorem specialPoint_inl (m : Marking d L) (p : Flag × Bool) :
+    m.specialPoint (.inl p) = flagPoint d p :=
+  (rfl)
+
+/-- The special point of a label is its mark. -/
+@[simp]
+theorem specialPoint_inr (m : Marking d L) (l : L) : m.specialPoint (.inr l) = m.point l :=
+  (rfl)
+
+/-- Distinct branches and labels name distinct special points. -/
+theorem specialPoint_injective (m : Marking d L) : Function.Injective m.specialPoint :=
+  (flagPoint_injective d).sumElim m.point_injective fun p l ↦ (m.point_ne_flagPoint l p).symm
+
+/-- The special points of the component `i` are the points of `X i` named by a branch or a
+label. -/
+theorem specialPoints_eq_preimage_range (m : Marking d L) (i : ι) :
+    m.specialPoints i = Sigma.mk i ⁻¹' range m.specialPoint := by
+  rw [specialPoints_def, specialPoint, Sum.elim_range, flagPointSet_eq_range]
 
 /-- Relabelling the marks along an embedding of labels does not change the special points of a
 component `i` on which no forgotten mark lies: every label outside the range of `e` has its mark
