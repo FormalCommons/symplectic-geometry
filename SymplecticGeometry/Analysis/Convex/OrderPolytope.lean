@@ -23,7 +23,8 @@ Tau Ceti's `TauCeti.orderPolytope P` is the set of monotone functions `P → ℝ
 `TauCeti.volume_Icc_inter_setOf_monotone` uses; from it, this file shows that it is convex
 (`TauCeti.convex_orderPolytope`), closed and compact in the product topology
 (`TauCeti.isClosed_orderPolytope`, `TauCeti.isCompact_orderPolytope`, and the
-`CompactSpace` instance on it),
+`CompactSpace` instance on it), that it is nonempty, since it contains `0`
+(`TauCeti.zero_mem_orderPolytope`, and the `Nonempty` instance on it),
 and, for a finite partial order, that it has nonempty interior
 (`TauCeti.interior_orderPolytope_nonempty`). For `P = Fin n` it is the `n`-simplex in ordered
 coordinates, `0 ≤ x 0 ≤ ⋯ ≤ x (n - 1) ≤ 1`. For an empty `P` it is all of `P → ℝ`
@@ -73,6 +74,14 @@ theorem isCompact_orderPolytope : IsCompact (orderPolytope P) := by
 compact space. -/
 instance : CompactSpace (orderPolytope P) :=
   isCompact_iff_compactSpace.1 isCompact_orderPolytope
+
+/-- The zero function lies in the order polytope. -/
+theorem zero_mem_orderPolytope : (0 : P → ℝ) ∈ orderPolytope P :=
+  mem_orderPolytope.2 ⟨fun _ ↦ ⟨le_rfl, zero_le_one⟩, monotone_const⟩
+
+/-- The order polytope is nonempty: it contains the zero function. -/
+instance : Nonempty (orderPolytope P) :=
+  ⟨⟨0, zero_mem_orderPolytope⟩⟩
 
 /-- The coordinates equal to `1` of a point of the order polytope form an upper set. -/
 theorem isUpperSet_setOfPred_apply_eq_one {x : P → ℝ} (hx : x ∈ orderPolytope P) :
