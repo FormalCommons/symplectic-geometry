@@ -23,10 +23,6 @@ by the restriction exactly when they are glued in `d`, as their images are in `d
 restriction of the identity is the identity, and the restriction of an inverse or of a composite
 is the inverse or the composite of the restrictions.
 
-The construction and the first lemmas follow those of `TauCeti.NodalGluing.Iso.deleteComponent`
-(`SymplecticGeometry/AlgebraicGeometry/Curves/NodalGluing/ContractionStep.lean`), with a set of
-components carried onto a set of components in place of the complement of one component.
-
 ## Main definitions
 
 * `TauCeti.NodalGluing.Iso.restrict`: the restriction of an isomorphism to a set of components
