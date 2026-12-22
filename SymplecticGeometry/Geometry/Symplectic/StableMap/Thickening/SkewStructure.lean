@@ -586,24 +586,17 @@ theorem exists_contDiff_cutoff_skewStructureInCharts [I.Boundaryless]
   have hKU' : {q₀} ×ˢ K ⊆ chartsSource P σ b₀ y₀ := by
     rintro ⟨a, p⟩ ⟨rfl, hp⟩
     exact hKU p hp
-  obtain ⟨W, hW, hKW, J₀, J, hJ₀, hJi, hJ₀W, hJiW, hconv⟩ :=
+  obtain ⟨W, hW, hKW, hWU, J₀, J, hJ₀, hJi, hJ₀W, hJiW, hconv⟩ :=
     ContDiffOn.exists_contDiff_cutoff_slice (n := ⊤) (contDiffOn_skewStructureInCharts hσ hJ)
       isOpen_chartsSource hK hKU' hq
-  -- Shrink `W` into the slice of the charts' source over every parameter near `q₀`.
-  obtain ⟨N, V, hN, hV, hq₀N, hKV, hNV⟩ :=
-    generalized_tube_lemma isCompact_singleton hK isOpen_chartsSource hKU'
-  have hmem {a : ChartParameter A P} (ha : a ∈ N) {p : (A → ℂ) × F} (hp : p ∈ W ∩ V) :
-      (a, (p.1, p.2)) ∈ chartsSource P σ b₀ y₀ :=
-    hNV (mk_mem_prod ha hp.2)
-  refine ⟨W ∩ V, hW.inter hV, subset_inter hKW hKV, J₀, J, hJ₀, hJi,
-    hJ₀W.mono inter_subset_left, fun p hp ↦ ?_, ?_, fun k ↦ hconv k (by exact_mod_cast le_top),
-    fun k ↦ ?_⟩
-  · rw [hJ₀W hp.1]
-    exact skewStructureInCharts_mul_self hσ Jfam (hmem (hq₀N rfl) hp)
-  · filter_upwards [hJiW, hq (hN.mem_nhds (hq₀N rfl))] with i hi hiN
-    refine ⟨hi.mono inter_subset_left, fun p hp ↦ ?_⟩
-    rw [hi hp.1]
-    exact skewStructureInCharts_mul_self hσ Jfam (hmem hiN hp)
+  refine ⟨W, hW, hKW, J₀, J, hJ₀, hJi, hJ₀W, fun p hp ↦ ?_, ?_,
+    fun k ↦ hconv k (by exact_mod_cast le_top), fun k ↦ ?_⟩
+  · rw [hJ₀W hp]
+    exact skewStructureInCharts_mul_self hσ Jfam (hWU.self_of_nhds p hp)
+  · filter_upwards [hJiW, hq.eventually hWU] with i hi hiU
+    refine ⟨hi, fun p hp ↦ ?_⟩
+    rw [hi hp]
+    exact skewStructureInCharts_mul_self hσ Jfam (hiU p hp)
   exact TauCeti.tendstoLocallyUniformly_iteratedFDeriv_comp (n := ⊤) isOpen_univ
     (fun i ↦ (hJi i).contDiffOn) hJ₀.contDiffOn contDiff_snd (mapsTo_univ _ _)
     (fun k _ ↦ tendstoLocallyUniformlyOn_univ.2
