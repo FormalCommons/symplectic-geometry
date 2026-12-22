@@ -30,7 +30,7 @@ of the atlas:
   the thickened space of `A` through their restriction to `A`;
 * `footprintMap_eq_footprintMap_iff`: two points of the zero set have the same image exactly when
   a family of elements of the groups of the data of `B`, trivial on `A`, carries one to the
-  other (`ThickenedMap.exists_isIsomorphic_smul_of_isIsomorphic_restrict`).
+  other (`ThickenedMap.exists_nonempty_hom_smul_of_hom_restrict`).
 
 `range_footprintMap` describes the image of the footprint map of `A ⊆ B`: the classes of the
 restrictions of the `B`-thickened maps with finite automorphism group whose vectors vanish at
@@ -86,9 +86,7 @@ private def restrictOption (h : A ⊆ B) :
       by_cases hz : ∀ α : B, α.val ∉ A → x.e α = 0
       · have hz' : ∀ α : B, α.val ∉ A → y.e α = 0 := he ▸ hz
         rw [dite_eq_left_of_eq_true (eq_true hz), dite_eq_left_of_eq_true (eq_true hz'),
-          (ObjectProperty.IsoClasses.mk_eq_mk_iff _ _).mpr
-            (Groupoid.isIsomorphic_iff_nonempty_hom.mp (ThickenedMap.isIsomorphic_restrict
-              (Groupoid.isIsomorphic_iff_nonempty_hom.mpr ⟨f⟩)))]
+          ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ (ThickenedMap.restrictHom h hz hz' f)]
       · have hz' : ¬∀ α : B, α.val ∉ A → y.e α = 0 := he ▸ hz
         rw [dite_eq_right_of_eq_false (eq_false hz), dite_eq_right_of_eq_false (eq_false hz')]
 
@@ -201,12 +199,10 @@ theorem footprintMap_eq_footprintMap_iff (h : A ⊆ B)
     obtain ⟨c', hc'⟩ := c'
     induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
     induction c' using ObjectProperty.IsoClasses.ind with | h y hy => ?_
-    rw [footprintMap_mk, footprintMap_mk, ObjectProperty.IsoClasses.mk_eq_mk_iff,
-      ← Groupoid.isIsomorphic_iff_nonempty_hom] at hcc'
-    obtain ⟨γ, hγ, hxy⟩ := ThickenedMap.exists_isIsomorphic_smul_of_isIsomorphic_restrict _ _ hcc'
-    exact ⟨γ, hγ, by
-      rwa [thickened.smul_mk, ObjectProperty.IsoClasses.mk_eq_mk_iff,
-        ← Groupoid.isIsomorphic_iff_nonempty_hom]⟩
+    rw [footprintMap_mk, footprintMap_mk, ObjectProperty.IsoClasses.mk_eq_mk_iff] at hcc'
+    obtain ⟨f⟩ := hcc'
+    obtain ⟨γ, hγ, hxy⟩ := ThickenedMap.exists_nonempty_hom_smul_of_hom_restrict _ _ f
+    exact ⟨γ, hγ, by rwa [thickened.smul_mk, ObjectProperty.IsoClasses.mk_eq_mk_iff]⟩
   · have := footprintMap_act h γ c (hcc' ▸ c'.property)
     rw [hγ, one_smul] at this
     rw [← this]
@@ -231,15 +227,14 @@ theorem range_footprintMap (h : A ⊆ B) :
 
 /-- **The class of an `A`-thickened map is in the image of the footprint map** of `A ⊆ B` exactly
 when the map extends, with vanishing vectors at the data of `B \ A`, to a `B`-thickened map with
-finite automorphism group: one whose restriction to `A` is isomorphic to it. -/
+finite automorphism group: one whose restriction to `A` has an arrow to it. -/
 theorem mk_mem_range_footprintMap_iff (h : A ⊆ B) {x : ThickenedMap Jfam β A}
     {hx : Finite (Aut x)} :
     ObjectProperty.IsoClasses.mk x hx ∈ range (footprintMap h) ↔
       ∃ (y : ThickenedMap Jfam β B) (_ : Finite (Aut y))
         (hz : ∀ α : B, α.val ∉ A → y.e α = 0),
-        IsIsomorphic (y.restrict h hz) x := by
-  simp only [range_footprintMap, mem_ofPred_eq, ObjectProperty.IsoClasses.mk_eq_mk_iff,
-    ← Groupoid.isIsomorphic_iff_nonempty_hom]
+        Nonempty (y.restrict h hz ⟶ x) := by
+  simp only [range_footprintMap, mem_ofPred_eq, ObjectProperty.IsoClasses.mk_eq_mk_iff]
 
 end StableMap
 
