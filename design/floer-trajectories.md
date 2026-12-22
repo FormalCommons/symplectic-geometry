@@ -1,10 +1,11 @@
 # Floer trajectories
 
 The detailed design of part 73 of `DESIGN.md`, *Floer trajectories*. It
-covers four items of #17329:
+covers four items of #17329, the first at the revision that #23446
+releases:
 
-- *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), a
-  definition;
+- *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@5`;
+  #17329 took `D7YBY@4`), a definition;
 - *Gromov topology on the space of Floer trajectories* (`96N76`,
   `4YYDM@2`), a definition;
 - *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`);
@@ -184,6 +185,188 @@ has the broken limit only for weakly exact $\omega$, and its bubble tree
 does not record ghost levels, the absence of energy in the necks between
 levels, or the attachment of each level, nor does it assemble the tree
 into a nodal domain or follow data that vary along a broken flow line.
+
+## Classes of loops and of cylinders (`D7YBY@5`)
+
+#23446 releases `D7YBY@5`, which replaces `D7YBY@4`. The earlier revision
+took only contractible solutions, capped by disc classes, with the image
+$\pi$ of $\pi_2(M)$ acting. The new one defines trajectories between any two
+periodic solutions, without cappings, each carrying a class of cylinders
+from one loop to the other. It caps the solutions of each free homotopy
+class $c$ of loops by classes of cylinders from a chosen reference loop
+$z_c$, with a symplectic trivialization along $z_c$, and lets the group
+$\Gamma_c\subset H_2(M;\mathbb Z)$ of the classes of tori over $c$ act. The
+old setting is the class of constant loops of a connected $M$. This section
+gives what that adds to the part and what it changes; the file sections
+below still describe the merged files as built for `D7YBY@4`, and the
+refactor named at the end brings them to this section.
+
+The cappings by cylinders, the reference loops and their trivializations
+follow Ginzburg–Gürel [GinzburgGurel2016], §2.1 and §3.2, read in the TeX
+source of arXiv:1503.07145v2. They take two cappings to be equivalent when
+$c_1$, and so $\omega$ under their monotonicity assumption, vanishes on the
+glued torus; the plan asks that the torus be zero in $H_2(M;\mathbb Z)$, a
+finer relation that needs no assumption on $M$, and the design follows the
+plan. Pardon [Pardon2016], §10.1, read in the TeX source of
+arXiv:1309.2370, works only with null-homotopic loops and disc classes:
+the case of the constant class of a connected $M$, which `D7YBY@5`
+contains.
+
+### What exists
+
+- Tau Ceti: the free homotopy classes of loops are the path components
+  `ZerothHomotopy C(Circle, X)` of the free loop space (the library reads
+  them on `AddCircle (1 : ℝ)` through `AddCircle.homeomorphCircle`), with
+  `TauCeti.freeLoopComponentBase` (the component of $M$ that a class lies
+  over) and `TauCeti.freeLoopComponentsEquivSigma`
+  (`AlgebraicTopology/FundamentalGroup/FreeLoop.lean`); the fundamental class
+  of the parameter torus, `TauCeti.addCircleProdFundamentalClass`, with the
+  signs of its reflections and of the swap of its factors
+  (`AlgebraicTopology/Singular/AddCircle.lean`); all periodic solutions,
+  `TauCeti.periodicSolutions X 1`, and their finiteness,
+  `TauCeti.finite_periodicSolutions` and
+  `IsNondegenerate.finite_periodicSolutions_hamiltonianVectorField`; the area
+  of a cylinder swept by a smooth map of period one, with the lift of caps
+  along a free homotopy of loops (`Floer/Cap/FreeHomotopy.lean`,
+  `Floer/Cap/Transport.lean`); and the Conley–Zehnder index of the
+  linearized flow read in a symplectic frame along a loop,
+  `TauCeti.SmoothTwoForm.frameConleyZehnderIndex`
+  (`Geometry/Symplectic/Manifold/ConleyZehnder.lean`,
+  `Floer/Cap/TrivializedLoop.lean`).
+- Tau Ceti: the torus swept by a loop of free loops. For `γ : C(Circle, X)`,
+  `TauCeti.freeLoopTorusClassHom X γ : Additive (HomotopyGroup (Fin 1)
+  C(Circle, X) γ) →+ H₂(X; ℤ)` sends a loop of free loops at `γ` to the
+  class of the torus it sweeps; its range is the plan's $\Gamma_c$ for the
+  class `c` of `γ`. `TauCeti.range_freeLoopTorusClassHom_const` says that at
+  a constant loop that range is the range of `TauCeti.hurewiczIntHom X x 1`,
+  and `TauCeti.freeLoopTorusClassHom_const_mem_sphericalClasses` that it is
+  spherical (`AlgebraicTopology/Homotopy/LoopSpace/TorusClass.lean`).
+  `TauCeti.freeLoopTorusMap ℓ` is the torus swept by a circle `ℓ` of free
+  loops, with the loop coordinate first and the parameter second, and
+  `TauCeti.freeLoopTorusClassHom_ofMul_mk_eq_singularHomologyMap` and
+  `TauCeti.exists_freeLoopTorusClassHom_eq_singularHomologyMap` identify the
+  torus class with the push-forward
+  `ContinuousMap.singularHomologyMap ℤ 2 f (addCircleProdFundamentalClass 1 1)`
+  of the parameter torus along that map `f`
+  (`AlgebraicTopology/Homotopy/LoopSpace/ParameterTorus.lean`).
+- Mathlib and Tau Ceti: Mathlib models cylinders joining `x` and `y` as
+  `ContinuousMap.Homotopy x y`, with `Homotopy.refl`, `.trans`, `.symm`,
+  `apply_zero` and `apply_one`; `ContinuousMap.homotopic_iff_joined`
+  (Tau Ceti, `Topology/Homotopy/Homotopic/With.lean`) says that two maps are
+  homotopic iff they are joined in the mapping space. Tau Ceti's ordered
+  triangulation of a singular cube, `TauCeti.SingularCube.orderedChain` with
+  `TauCeti.SingularCube.orderedChain_two` for a square cut into two
+  simplices (`AlgebraicTopology/Singular/Cubical/Triangulation/Chains.lean`,
+  `Square.lean`), gives the singular `2`-chain of a cylinder.
+- Tau Ceti's cylinder classes of `Floer/Cap/Cylinder.lean` are differences
+  of caps of contractible orbits in its period group, not classes of
+  cylinders between two arbitrary loops, and its caps
+  (`RawCap`, `SphericalCapClass`) need contractible loops. Neither Tau Ceti,
+  Mathlib nor the library has classes of cylinders between loops in the
+  plan's sense, or reference loops.
+
+### New files
+
+- `SymplecticGeometry/AlgebraicTopology/Singular/CylinderClass.lean`, in the
+  namespace `SymplecticGeometry`: pure topology, for any topological space
+  `X` and loops `x y : C(AddCircle (1 : ℝ), X)`.
+  - `CylinderClass x y`: the quotient of `ContinuousMap.Homotopy x y` by
+    `w ~ w'` iff the cycle of `w` minus that of `w'` is zero in
+    $H_2(X;\mathbb Z)$, the chain of a homotopy being the ordered
+    triangulation `TauCeti.SingularCube.orderedChain` of its square, whose
+    boundary is the circuit chain of `y` minus that of `x`; so transitivity
+    is the additivity of homology. `CylinderClass.homologyClass_chain_sub` shows
+    that this class is the push-forward of
+    `TauCeti.addCircleProdFundamentalClass 1 1` along the torus glued from
+    `w` and the reversed `w'`, so that the relation is the plan's. API:
+    `mk`, `CylinderClass.trans` (written `+`, the plan's concatenation) with
+    associativity and `refl` as unit, and `CylinderClass.nonempty_iff`, from
+    `ContinuousMap.homotopic_iff_joined`: there is a cylinder from `x` to
+    `y` iff the two loops lie in the same class of
+    `ZerothHomotopy C(AddCircle 1, X)`. So a trajectory between solutions in
+    different classes has no class to carry, and there is none, as the plan
+    says.
+  - `torusClasses c`, for `c : ZerothHomotopy C(AddCircle 1, X)`: the
+    plan's $\Gamma_c$, defined as `(TauCeti.freeLoopTorusClassHom X γ).range`
+    for a representative of `c` read on `Circle` through
+    `AddCircle.homeomorphCircle`, so a subgroup with no further proof; the
+    one new lemma says that it does not depend on the representative. The
+    glued torus of a cylinder has the homotopy parameter first and the loop
+    coordinate second, while Tau Ceti's torus has the loop coordinate
+    first; the swap of the factors only changes the sign of the class, so
+    the subgroup is the same, and the torsor below uses the order of the
+    cylinders.
+    API: for loops `x y` in `c`, the equivalence
+    `CylinderClass.equivTorusClasses : CylinderClass x x ≃ torusClasses c`
+    (independence of `x` included), and the `AddTorsor (torusClasses c)
+    (CylinderClass x y)` with the plan's translation $\beta\mapsto\beta+h$;
+    `torusClasses_const`: for the class of the constant loop at `m`, the
+    group is the range of `TauCeti.hurewiczIntHom X m 1`, from
+    `TauCeti.range_freeLoopTorusClassHom_const`, and `sphericalClasses X 1`
+    when `X` is path connected (`TauCeti.sphericalClasses_eq_range`);
+    `range_hurewiczIntHom_le_torusClasses`: that range lies in $\Gamma_c$
+    for every class `c` over the component of `m`; and the plan's example
+    on `AddCircle 1 × AddCircle 1`: $\Gamma_c=0$ for the constant loops
+    and $\Gamma_c=H_2$ for the class of $t\mapsto(t,0)$.
+- `Moduli/ReferenceLoop.lean`: `Floer.ReferenceLoops M`, a choice for every
+  class `c` of a loop `loop c` in `c` and a symplectic frame along it, of
+  the kind that `TauCeti.SmoothTwoForm.frameConleyZehnderIndex` reads,
+  constant (loop and frame) when `c` contains a constant loop; and
+  `Floer.ReferenceLoops.nonempty`.
+- `Moduli/LoopCappedOrbit.lean`: for `R : Floer.ReferenceLoops M` and a
+  class `c`, `Floer.LoopCappedOrbit R H c`, the plan's $\mathcal P^c_H$:
+  pairs of a solution in `TauCeti.periodicSolutions X 1` whose loop lies in
+  `c` and a capping in `CylinderClass (R.loop c) x`. API:
+  - the action of `torusClasses c` by $h\cdot(x,\bar x)=(x,\bar x-h)$
+    (`vadd_fst`, `vadd_snd`), free, whose orbits are the solutions in `c`,
+    and `Floer.LoopCappedOrbit.finite_quotient` for nondegenerate $H$;
+  - `action`, $\int_0^1H_t(x(t))\,dt-\int\bar x^*\omega$ on smooth
+    representatives, with `action_vadd` (adds the area of $h$). It takes,
+    as `DiscCappedOrbit.action` does on spheres, an area homomorphism on
+    $H_2(M;\mathbb Z)$ that integrates $\omega$ over smooth tori, and uses
+    Tau Ceti's area of a swept cylinder;
+  - `grading`, from the Conley–Zehnder index of the linearized flow read
+    in the frame of `R` carried over a cylinder of class $\bar x$, with the
+    same normalization as `DiscCappedOrbit.grading`, `grading_vadd` (adds
+    $2\langle c_1,h\rangle$, for a Chern homomorphism that gives the first
+    Chern number of the pulled back bundle over smooth tori), and the
+    normalization for a $C^2$-small Morse function on the constant classes;
+  - `Floer.LoopCappedOrbit.changeReference`: for two choices `R`, `R'`, a
+    bijection that commutes with `torusClasses c`, adds a constant to the
+    action and an even constant to the grading;
+  - for the class `c` of the constant loops of a component, the comparison
+    `Floer.LoopCappedOrbit.toDiscCappedOrbit` with the merged
+    `DiscCappedOrbit` of `Orbit.lean`: injective, equivariant along
+    `torusClasses c ≤ sphericalClasses M 1`, preserving action and grading,
+    and bijective when `M` is path connected. The normalization and the
+    old constant-orbit results are read through it.
+
+How the frame is carried over a cylinder, and which Chern number of a
+bundle over a torus `grading_vadd` uses, is left to the design issue of
+these files.
+
+### What changes
+
+- `Generators.lean`: `Floer.orbitGenerators R c`, one diagram of
+  generators for each class, with fibres `LoopCappedOrbit R (z.vertexH 0) c`
+  and the free action of `torusClasses c`; `Floer.trajectoryTriple` takes
+  its ends there.
+- `Trajectory/` and `FloerTrajectory.lean`: `PreTrajectory` and
+  `Trajectory` are indexed by $(\sigma,x,y,\beta)$, with periodic solutions
+  `x`, `y` of the vertex Hamiltonians, of any class, and
+  `β : CylinderClass y x`; the intermediate limits $\gamma_i$ are periodic
+  solutions without cappings, and the classes $\beta_i$ of the cylinders,
+  with their trees of spheres, add up to $\beta$. For capped `p`, `q` in
+  `LoopCappedOrbit R _ c`, `Floer.trajectoryModuli σ p q` is the space of
+  type $(\sigma,x,y,\beta)$ with $\bar y+\beta=\bar x$, and
+  `Floer.trajectoryModuli_vadd` says that it does not change when `h`
+  acts on both ends. The milestone line of `4CBV7` names `D7YBY@5`.
+- `Thickening/`, `GromovTopology.lean`, `Hausdorff.lean`, `Limit/` and
+  `Compactness.lean` take the new index: their statements are about the
+  spaces of type $(\sigma,x,y,\beta)$, and the capped spaces inherit them.
+  Compactness bounds the energy by the action difference, which depends
+  only on $(x,y,\beta)$.
+- `Orbit.lean` stays: its `DiscCappedOrbit` is the comparison target above.
 
 ## Files
 
@@ -779,9 +962,12 @@ left to the design of `Regular/Sobolev/` (issue 9 below).
     chosen.
 
   The smoothness in `(τ, s)` of `(SimplexFlowLine.through (c τ i) _).curve s`
-  on the set where `c τ i` keeps its vertices, from `contDiffOn_simplexFlow`,
-  the decay of its derivative in `τ` as `s → ±∞`, and the same for
-  `σ.J` and `σ.flowLineHamiltonian` along it, are in
+  is `contDiffOn_simplexFlow_comp`, and that of `σ.J` and
+  `σ.flowLineHamiltonian` along it is
+  `JHSimplex.contDiffOn_almostComplexInChartAt_uncurry_cylinderJ` and
+  `JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_uncurry_cylinderKt`.
+  The decay of its derivative in `τ` as `s → ±∞`, and the constancy of
+  `σ.J` and `σ.flowLineHamiltonian` along it for `|s|` large, are in
   `Simplex/FlowLineVariation.lean`.
 - **The linearized operator.** For unfoldings
   `w : ∀ α : A, α.val.2.chart.Unfolding (x.b α)` and a variation `v`
@@ -931,7 +1117,7 @@ Issues of the regular locus, in build order:
    `ThickenedMap.markDisplacement` for a point of `M`; every use
    updated.
 2. `Simplex/FlowLineVariation.lean`: families of flow lines with fixed
-   vertices, their smoothness and the decay of their derivative, and the
+   vertices, the decay of their derivative, and the
    Floer data along them. Needs nothing new.
 3. `Regular/Variation.lean`: `Variation`, the variation `ξ`, its decay,
    and the constant variation. Waits for 2.
@@ -1113,6 +1299,11 @@ refactor of *Gromov–Witten atlas* that its first issue makes. Of
 `Thickening/` takes, and the unfoldings and `StableMap.sectionDeriv` that
 `Regular/` takes.
 
+The files of *Classes of loops and of cylinders*: `CylinderClass.lean` can
+start at once; `ReferenceLoop.lean` follows it, and `LoopCappedOrbit.lean`
+follows both and `Orbit.lean`. The refactor of the merged files to the new
+index waits for `LoopCappedOrbit.lean`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli
@@ -1123,3 +1314,6 @@ refactor of *Gromov–Witten atlas* that its first issue makes. Of
 * [F. Bourgeois, Y. Eliashberg, H. Hofer, K. Wysocki, E. Zehnder,
   *Compactness results in symplectic field theory*][BourgeoisEliashbergHoferWysockiZehnder2003],
   Geom. Topol. 7 (2003).
+* [V. L. Ginzburg, B. Z. Gürel, *Non-contractible periodic orbits in
+  Hamiltonian dynamics on closed symplectic manifolds*][GinzburgGurel2016],
+  Compos. Math. 152 (2016), §2.1 and §3.2.

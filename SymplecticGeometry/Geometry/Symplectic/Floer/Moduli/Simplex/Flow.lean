@@ -31,7 +31,10 @@ explicit flow agrees on the simplex with Tau Ceti's maximal flow `TauCeti.flowOf
 (`Floer.contDiffOn_simplexFlow`), and so its joint continuity (`Floer.continuousOn_simplexFlow`).
 As the time goes to `∞` each coordinate below `1` tends to `0`, and as it goes to `-∞` each
 coordinate above `0` tends to `1` (`Floer.tendsto_simplexFlowCoord_atTop`,
-`Floer.tendsto_simplexFlowCoord_atBot`).
+`Floer.tendsto_simplexFlowCoord_atBot`). On `(-1, 1)` the flow is differentiable in the initial
+value (`Floer.hasDerivAt_simplexFlowCoord_right`); this derivative tends to `0` as the time goes to
+`∞`, and also as it goes to `-∞` for an initial value in `(0, 1)`
+(`Floer.tendsto_deriv_simplexFlowCoord_atTop`, `Floer.tendsto_deriv_simplexFlowCoord_atBot`).
 
 ## Main definitions
 
@@ -295,6 +298,68 @@ theorem tendsto_simplexFlowCoord_atBot {y : ℝ} (hy : y ∈ Ioc (0 : ℝ) 1) :
     (tendsto_exp_atTop.comp (tendsto_id.const_mul_atBot_of_neg (by nlinarith))).atTop_mul_const hT
   have h := (tendsto_nhds_of_tendsto_nhdsWithin (tendsto_arctan_atTop.comp hexp)).const_mul (2 / π)
   rwa [div_mul_div_comm, mul_comm 2 π, div_self (by positivity)] at h
+
+/-! #### The derivative of the flow in the initial value -/
+
+/-- The derivative of the flow on a coordinate, `simplexFlowCoord s`, at an initial value
+`y ∈ (-1, 1)`: it is `e / (cos² (π y / 2) + e² sin² (π y / 2))` for `e = exp (-π² s)`. -/
+theorem hasDerivAt_simplexFlowCoord_right (s : ℝ) {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) :
+    HasDerivAt (simplexFlowCoord s)
+      (exp (-π ^ 2 * s) / (cos (π * y / 2) ^ 2 + exp (-π ^ 2 * s) ^ 2 * sin (π * y / 2) ^ 2))
+      y := by
+  have hc : cos (π * y / 2) ≠ 0 := (cos_pos_of_mem_Ioo (pi_mul_div_two_mem_Ioo_of_mem_Ioo hy)).ne'
+  have ht := (hasDerivAt_tan hc).comp y (((hasDerivAt_id y).const_mul π).div_const 2)
+  have hd := ((ht.const_mul (exp (-π ^ 2 * s))).arctan).const_mul (2 / π)
+  -- on the open set `(-1, 1)` the flow is given by the formula for initial values other than `1`
+  have heq : simplexFlowCoord s =ᶠ[𝓝 y]
+      fun y ↦ 2 / π * arctan (exp (-π ^ 2 * s) * tan (π * y / 2)) := by
+    filter_upwards [isOpen_Ioo.mem_nhds hy] with z hz
+    exact simplexFlowCoord_of_ne_one s hz.2.ne
+  refine (hd.congr_of_eventuallyEq heq).congr_deriv ?_
+  simp only [Function.comp_def, id, tan_eq_sin_div_cos]
+  have := pi_pos.ne'
+  field_simp
+
+theorem deriv_simplexFlowCoord_right (s : ℝ) {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) :
+    deriv (simplexFlowCoord s) y =
+      exp (-π ^ 2 * s) / (cos (π * y / 2) ^ 2 + exp (-π ^ 2 * s) ^ 2 * sin (π * y / 2) ^ 2) :=
+  (hasDerivAt_simplexFlowCoord_right s hy).deriv
+
+/-- As the time goes to `∞`, the derivative of the flow on a coordinate at an initial value in
+`(-1, 1)` tends to `0`. -/
+theorem tendsto_deriv_simplexFlowCoord_atTop {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) :
+    Tendsto (fun s ↦ deriv (simplexFlowCoord s) y) atTop (𝓝 0) := by
+  have hc : 0 < cos (π * y / 2) := cos_pos_of_mem_Ioo (pi_mul_div_two_mem_Ioo_of_mem_Ioo hy)
+  have hexp : Tendsto (fun s : ℝ ↦ exp (-π ^ 2 * s)) atTop (𝓝 0) :=
+    tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (by nlinarith [pi_pos]))
+  have h := hexp.div (((hexp.pow 2).mul_const (sin (π * y / 2) ^ 2)).const_add
+    (cos (π * y / 2) ^ 2)) (by positivity)
+  simp only [zero_div] at h
+  exact h.congr fun s ↦ (deriv_simplexFlowCoord_right s hy).symm
+
+/-- As the time goes to `-∞`, the derivative of the flow on a coordinate at an initial value in
+`(0, 1)` tends to `0`. At the initial value `0` it is `exp (-π² s)`, which does not. -/
+theorem tendsto_deriv_simplexFlowCoord_atBot {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
+    Tendsto (fun s ↦ deriv (simplexFlowCoord s) y) atBot (𝓝 0) := by
+  have hy' : y ∈ Ioo (-1 : ℝ) 1 := ⟨neg_one_lt_zero.trans hy.1, hy.2⟩
+  have hS : 0 < sin (π * y / 2) ^ 2 := by
+    have := hy.1
+    have : 0 < sin (π * y / 2) := sin_pos_of_pos_of_lt_pi (by positivity)
+      ((pi_mul_div_two_mem_Ioo_of_mem_Ioo hy').2.trans (by linarith [pi_pos]))
+    positivity
+  have hexp : Tendsto (fun s : ℝ ↦ exp (-π ^ 2 * s)) atBot atTop :=
+    tendsto_exp_atTop.comp (tendsto_id.const_mul_atBot_of_neg (by nlinarith [pi_pos]))
+  have hup : Tendsto (fun s : ℝ ↦ (exp (-π ^ 2 * s) * sin (π * y / 2) ^ 2)⁻¹) atBot (𝓝 0) :=
+    tendsto_inv_atTop_zero.comp (hexp.atTop_mul_const hS)
+  -- the derivative lies between `0` and `(e sin² (π y / 2))⁻¹`
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hup (fun s ↦ ?_)
+    fun s ↦ ?_
+  · rw [deriv_simplexFlowCoord_right s hy']
+    positivity
+  · rw [deriv_simplexFlowCoord_right s hy']
+    have := exp_pos (-π ^ 2 * s)
+    rw [div_le_iff₀ (by positivity), inv_mul_eq_div, le_div_iff₀ (by positivity)]
+    nlinarith [sq_nonneg (cos (π * y / 2))]
 
 /-! #### The flow on the simplex as a maximal flow -/
 

@@ -83,8 +83,9 @@ the chart at `∞` is the Möbius transformation `z ↦ 1 / z` (`OnePoint.invCha
 the reading of `w` there is the reading in the affine chart of `w` after that transformation,
 which has the same energy (`TauCeti.SmoothTwoForm.energy_comp_smul`). The same argument serves for
 the reading after any Möbius transformation `g • ·`, so each fact for the chart at `∞` is the case
-of one for `g • ·` (the lemmas `…_of_forall_smul_eq`). A map of the plane that
-agrees with such a reading on an open set has there an integrable density too
+of one for `g • ·` (the lemmas `…_of_forall_smul_eq`). Two maps of the plane that agree on an open
+set have there the same density (`TauCeti.SmoothTwoForm.eqOn_floerEnergyDensity_of_eqOn`), so a map
+that agrees with such a reading on an open set has there an integrable density too
 (`TauCeti.SmoothTwoForm.integrableOn_floerEnergyDensity_of_eqOn`).
 
 The two readings are related by the inversion `ζ ↦ ζ⁻¹` of the plane, in real coordinates. The
@@ -385,14 +386,21 @@ theorem integrable_floerEnergyDensity_zero_of_forall_invChart_symm_eq
     fun z ↦ by rw [← invChart_symm_eq_smul, hwv]
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] in
+/-- If two maps `u`, `v` of the plane agree on an open set `O`, their Floer energy densities agree
+on `O`, for the same Hamiltonians, since there they only depend on the germs of the maps. -/
+theorem eqOn_floerEnergyDensity_of_eqOn {Ks Kt : ℝ × ℝ → M → ℝ} {u v : ℝ × ℝ → M}
+    {O : Set (ℝ × ℝ)} (hO : IsOpen O) (huv : Set.EqOn u v O) :
+    Set.EqOn (ω.floerEnergyDensity Ks Kt u) (ω.floerEnergyDensity Ks Kt v) O := fun _ hy ↦
+  floerEnergyDensity_congr_of_eventuallyEq ω Ks Kt (Filter.eventually_of_mem (hO.mem_nhds hy) huv)
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] in
 /-- If two maps `u`, `v` of the plane agree on an open set `O` and the Floer energy density of `u`
 is integrable on `O`, so is that of `v`, for the same Hamiltonians: the two densities agree on
 `O`, since there they only depend on the germs of the maps. -/
 theorem integrableOn_floerEnergyDensity_of_eqOn {Ks Kt : ℝ × ℝ → M → ℝ} {u v : ℝ × ℝ → M}
     {O : Set (ℝ × ℝ)} (hO : IsOpen O) (hu : IntegrableOn (ω.floerEnergyDensity Ks Kt u) O)
     (huv : Set.EqOn u v O) : IntegrableOn (ω.floerEnergyDensity Ks Kt v) O :=
-  hu.congr_fun (fun _ hy ↦ floerEnergyDensity_congr_of_eventuallyEq ω Ks Kt
-    (Filter.eventually_of_mem (hO.mem_nhds hy) huv)) hO.measurableSet
+  hu.congr_fun (eqOn_floerEnergyDensity_of_eqOn hO huv) hO.measurableSet
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] in
 /-- **The energy of a pseudoholomorphic sphere bounds that of its plane chart.** Let `ω` tame
@@ -485,8 +493,7 @@ theorem setIntegral_floerEnergyDensity_zero_eq_setIntegral_image_realChart_inv
   have hdens (y : ℝ × ℝ) (hy : y ≠ 0) :
       ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v' y =
         ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) (v ∘ ι) y :=
-    ω.floerEnergyDensity_congr_of_eventuallyEq _ _ <| by
-      filter_upwards [isOpen_compl_singleton.mem_nhds hy] with y' hy' using hv'v y' hy'
+    eqOn_floerEnergyDensity_of_eqOn isOpen_compl_singleton (fun y' hy' ↦ hv'v y' hy') hy
   -- The puncture `0` is a null set; change variables along `ι` on the rest.
   have hS₀ : MeasurableSet (S \ {0}) := hS.diff (measurableSet_singleton 0)
   rw [← setIntegral_congr_set (sdiff_null_ae_eq_self (s := S) (measure_singleton 0)),
