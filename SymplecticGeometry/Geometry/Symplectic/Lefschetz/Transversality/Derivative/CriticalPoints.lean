@@ -980,10 +980,10 @@ theorem IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_fderiv_quot
       D hg hη hη' hκ hs₀ hs₁ ht, Real.eventually_mul_rpow_neg_half_lt C (half_pos hη')]
     with k hCk hAk hsmall y hy hy₁ hd
   -- The complex-linear part is bounded below by `η'`, the antilinear part by `η' / 2` in norm.
-  have h := sub_mul_norm_le_norm_apply_of_complexLinearPartContinuousLinearMap (hAk y hy hy₁ hd)
-    ((hCk y (by linarith) hy₁).trans hsmall.le)
   intro v
-  linarith [h v]
+  have h := sub_mul_norm_le_norm_apply_of_complexLinearPartContinuousLinearMap
+    (hAk y hy hy₁ hd v) ((hCk y (by linarith) hy₁).trans hsmall.le)
+  linarith
 
 /-- **A unique zero of `∂` of the pencil quotient in the chart centred at a point where `∂̄`
 dominates.** Let `M` be a Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)`

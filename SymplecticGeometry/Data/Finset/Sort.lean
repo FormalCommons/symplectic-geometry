@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.Finset.Preimage
 public import Mathlib.Data.Finset.Sort
+public import Mathlib.GroupTheory.Perm.Fin
 import TauCeti.Data.Finset.Sort
 import SymplecticGeometry.Data.Finset.Card
 import SymplecticGeometry.Data.Finset.Preimage
@@ -30,6 +31,8 @@ of `t`.
 * `Finset.orderEmbOfFin_erase_orderEmbOfFin`: removing the `i`-th smallest element of `s` leaves
   the elements of `s` at the positions `i.succAbove l`. It specializes Tau Ceti's
   `Finset.removeNth_orderEmbOfFin_symm_eq` to an element given by its index.
+* `Finset.orderEmbOfFin_comp_cycleRange_symm`: reordered by the cycle `i.cycleRange.symm`, the
+  increasing enumeration of `s` starts with its `i`-th element and goes on with that of the rest.
 * `Finset.map_preimage_orderEmbOfFin`: a subset of `t` is the image of the positions of its
   elements.
 * `Finset.map_compl_orderEmbOfFin`: the image of the complement of a set of positions is the
@@ -65,6 +68,19 @@ theorem orderEmbOfFin_erase_orderEmbOfFin {α : Type*} [LinearOrder α] {s : Fin
     (s.erase (s.orderEmbOfFin h i)).orderEmbOfFin h' l = s.orderEmbOfFin h (i.succAbove l) := by
   rw [← removeNth_orderEmbOfFin_symm_eq _ s (s.orderEmbOfFin_mem h i) h h']
   simp [Fin.removeNth, ← coe_orderIsoOfFin_apply]
+
+/-- Moving the `i`-th smallest element of a finite set of a linear order to the front: composed
+with the cycle `i.cycleRange.symm`, of sign `(-1) ^ i` (`Fin.sign_cycleRange`), the increasing
+enumeration of `s` lists `s.orderEmbOfFin h i` first, followed by the increasing enumeration of
+the remaining elements. -/
+theorem orderEmbOfFin_comp_cycleRange_symm {α : Type*} [LinearOrder α] {s : Finset α} {m : ℕ}
+    (h : #s = m + 1) (i : Fin (m + 1)) (h' : #(s.erase (s.orderEmbOfFin h i)) = m) :
+    ⇑(s.orderEmbOfFin h) ∘ i.cycleRange.symm =
+      Fin.cons (s.orderEmbOfFin h i) ⇑((s.erase (s.orderEmbOfFin h i)).orderEmbOfFin h') := by
+  rw [← Fin.cons_removeNth_eq_comp_cycleRange_symm]
+  congr 1
+  ext l
+  rw [Fin.removeNth_apply, orderEmbOfFin_erase_orderEmbOfFin]
 
 /-- The image of a set of positions under the increasing enumeration of `t` is contained in
 `t`. -/
