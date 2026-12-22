@@ -6,12 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
-import SymplecticGeometry.MeasureTheory.Integral.Bochner.UniformLimit
+import SymplecticGeometry.MeasureTheory.Integral.ConcentrationLimit
 import TauCeti.Analysis.Normed.Module.Ball.Rescale
 import TauCeti.Geometry.Symplectic.Floer.Rescaling.Manifold
-import TauCeti.MeasureTheory.Integral.Bochner.Set
 import TauCeti.MeasureTheory.Integral.DominatedConvergence
-import TauCeti.Topology.MetricSpace.SeparatedBalls
 
 /-!
 # Energy of a bubble level over large discs
@@ -43,22 +41,15 @@ of `v`: the hypothesis `hlocR` of `IsBubbleTree.isBubbleTreeNeck_of_imp` and the
 
 By the change of variables `TauCeti.SmoothTwoForm.setIntegral_floerEnergyDensity_rescale_ball`,
 the energy of `uₙ` over `ball cₙ (κₙ R)` is that of the rescaled map `w ↦ uₙ(cₙ + κₙ w)` over
-`ball 0 R`. Choose `r > 0` so small that the balls `ball z r`, `z ∈ Z`, are disjoint, lie in
-`ball 0 R`, and carry the mass of `z` (Tau Ceti's
-`TauCeti.eventually_closedBall_subset_and_lt_dist` and the field `tendsto_setIntegral_ball` of the
-level). Split `ball 0 R` into these balls and the rest `D`, with Tau Ceti's
-`MeasureTheory.setIntegral_eq_setIntegral_sdiff_iUnion_add_sum`. On each `ball z r` the rescaled
-energies tend to `m' z` plus the area of `v` over `ball z r`. The set `D` lies in the compact set
-`closedBall 0 R \ ⋃ z ∈ Z, ball z r`, which avoids `Z`, so there the rescaled densities converge
-uniformly and their integrals converge to the area of `v` over `D`
-(`TendstoLocallyUniformlyOn.tendsto_setIntegral_of_subset_isCompact`).
-Adding up, the radius `r` drops out. Finally the area of `v` outside `ball 0 R` tends to `0` as
-`R → ∞` (`TauCeti.tendsto_setIntegral_compl_ball`), since the area density of `v` is integrable.
-
-The proof follows that of `IsBubbleLevel.eventually_setIntegral_annulus_lt_atTop` in
-`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`, which
-treats an annulus of the level in the same way, with the union of the small balls about the
-bubbling points added.
+`ball 0 R`, and the same change of variables turns the masses of the level, in the punctured form
+of Tau Ceti's `TauCeti.SmoothTwoForm.IsBubbleLevel.tendsto_setIntegral_ball_sdiff`, into masses
+of the rescaled densities at the points of `Z`. The general concentration-limit lemma
+`MeasureTheory.tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset`, applied on
+`ball 0 R`, whose closure is compact and contains no point of `Z` on its boundary, then gives the
+limit: the area of `v` over `ball 0 R \ Z` plus the masses. Since `Z` is finite, it is a null set,
+and the area over `ball 0 R \ Z` is the area over `ball 0 R`. Finally the area of `v` outside
+`ball 0 R` tends to `0` as `R → ∞` (`TauCeti.tendsto_setIntegral_compl_ball`), since the area
+density of `v` is integrable.
 
 ## References
 
@@ -102,55 +93,32 @@ theorem IsBubbleLevel.tendsto_setIntegral_ball_mul
         ω.floerEnergyDensity (Ks n) (Kt n) (u n) y) atTop
       (𝓝 ((∫ y in ball 0 R, ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v y) +
         ∑ z ∈ Z, m' z)) := by
-  set f := ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v
-  set g : ℕ → ℝ × ℝ → ℝ := fun n ↦ ω.floerEnergyDensity
-    (fun w x ↦ (ε n * ε' n) * Ks n (s n + ε n • s' n + (ε n * ε' n) • w) x)
-    (fun w x ↦ (ε n * ε' n) * Kt n (s n + ε n • s' n + (ε n * ε' n) • w) x)
-    (fun w ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w)) with hg
+  classical
+  -- Instance search does not see `volume` on `ℝ × ℝ` as a product measure.
+  have : NullSingletonClass (volume : Measure (ℝ × ℝ)) := Measure.prod.instNullSingletonClass_fst
   -- The rescaled densities are eventually integrable on `ball 0 R`.
-  have hgint : ∀ᶠ n in atTop, IntegrableOn (g n) (ball 0 R) := by
+  have hgint : ∀ᶠ n in atTop, IntegrableOn (fun w ↦ ω.floerEnergyDensity
+      (fun w x ↦ (ε n * ε' n) * Ks n (s n + ε n • s' n + (ε n * ε' n) • w) x)
+      (fun w x ↦ (ε n * ε' n) * Kt n (s n + ε n • s' n + (ε n * ε' n) • w) x)
+      (fun w ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w)) w) (ball 0 R) := by
     filter_upwards [hκ, hint] with n hκn hn
     refine integrableOn_floerEnergyDensity_rescale ω ?_
     rwa [image_add_smul_ball hκn, smul_zero, add_zero]
-  -- A radius `r` for which the balls about the bubbling points are disjoint, lie in `ball 0 R`
-  -- and carry the masses.
-  obtain ⟨r, hr0, ⟨hrR, hsep⟩, hmass⟩ := (eventually_mem_nhdsWithin.and
-    (((eventually_closedBall_subset_and_lt_dist Z.finite_toSet (U := fun _ ↦ ball 0 R)
-      fun z hz ↦ isOpen_ball.mem_nhds (hZ hz)).filter_mono nhdsWithin_le_nhds).and
-    ((eventually_all_finset Z).2 fun z hz ↦ h.tendsto_setIntegral_ball z hz))).exists
-  set B := ⋃ z : Z, ball (z : ℝ × ℝ) r
-  -- Integrals over `ball 0 R` split into the rest `ball 0 R \ B` and the balls about `Z`.
-  have hsplit (φ : ℝ × ℝ → ℝ) (hφ : IntegrableOn φ (ball 0 R)) :
-      ∫ y in ball 0 R, φ y = (∫ y in ball 0 R \ B, φ y) + ∑ z : Z, ∫ y in ball (z : ℝ × ℝ) r, φ y :=
-    setIntegral_eq_setIntegral_sdiff_iUnion_add_sum (A := fun z : Z ↦ ball (z : ℝ × ℝ) r)
-      (fun _ ↦ measurableSet_ball)
-      (pairwise_disjoint_ball_of_two_mul_le_dist fun z z' hzz ↦
-        (hsep z z.property z' z'.property (Subtype.coe_injective.ne hzz)).le)
-      (fun z ↦ ball_subset_closedBall.trans (hrR z z.property)) hφ
-  -- On the rest, which lies in a compact set off `Z`, the integrals of the rescaled densities
-  -- converge.
-  have hK : IsCompact (closedBall (0 : ℝ × ℝ) R \ B) :=
-    (isCompact_closedBall _ _).diff (isOpen_iUnion fun _ ↦ isOpen_ball)
-  have hKZ : closedBall (0 : ℝ × ℝ) R \ B ⊆ (↑Z)ᶜ := fun y hy hyZ ↦
-    hy.2 (mem_iUnion.2 ⟨⟨y, hyZ⟩, mem_ball_self hr0⟩)
-  have hlimD := hdens.tendsto_setIntegral_of_subset_isCompact hKZ hK
-    (sdiff_subset_sdiff_left ball_subset_closedBall)
-    ((measure_mono sdiff_subset).trans_lt measure_ball_lt_top).ne
-    h.integrable.integrableOn.aestronglyMeasurable (hgint.mono fun _ hn ↦ hn.mono_set sdiff_subset)
-  -- On each ball about a bubbling point, the rescaled energies converge to the mass plus the area.
-  have hball (z : Z) : Tendsto (fun n ↦ ∫ y in ball (z : ℝ × ℝ) r, g n y) atTop
-      (𝓝 (m' z + ∫ y in ball (z : ℝ × ℝ) r, f y)) :=
-    (hmass z z.property).congr' (hκ.mono fun n hκn ↦
-      (setIntegral_floerEnergyDensity_rescale_ball ω hκn z r).symm)
-  have hlim := hlimD.add (tendsto_finsetSum Finset.univ fun z _ ↦ hball z)
-  have hL : (∫ y in ball 0 R \ B, f y) + ∑ z : Z, (m' z + ∫ y in ball (z : ℝ × ℝ) r, f y) =
-      (∫ y in ball 0 R, f y) + ∑ z ∈ Z, m' z := by
-    rw [hsplit f h.integrable.integrableOn, Finset.sum_add_distrib, Finset.sum_coe_sort Z m']
-    ring
-  rw [hL] at hlim
-  refine hlim.congr' ?_
-  filter_upwards [hκ, hgint] with n hκn hn
-  rw [← hsplit _ hn, hg, setIntegral_floerEnergyDensity_rescale_ball ω hκn, smul_zero, add_zero]
+  -- The concentration-limit lemma for the rescaled densities on `ball 0 R`, whose masses are
+  -- those of the level, read through the change of variables.
+  have hlim := tendsto_setIntegral_of_tendstoLocallyUniformlyOn_sdiff_finset (μ := volume)
+    isOpen_ball ((isCompact_closedBall 0 R).of_isClosed_subset isClosed_closure
+      closure_ball_subset_closedBall) (fun z hz _ ↦ hZ hz) hgint h.integrable.integrableOn
+    (hdens.mono fun _ hy ↦ hy.2) fun z hz _ ↦ by
+      filter_upwards [h.tendsto_setIntegral_ball_sdiff hz] with r hr
+      exact hr.congr' (hκ.mono fun n hκn ↦
+        (setIntegral_floerEnergyDensity_rescale_ball ω hκn z r).symm)
+  -- The bubbling points all lie in `ball 0 R`, and they are a null set.
+  rw [Finset.filter_true_of_mem fun z hz ↦ hZ hz,
+    setIntegral_congr_set (sdiff_null_ae_eq_self (Z.finite_toSet.countable.measure_zero _))]
+    at hlim
+  refine hlim.congr' (hκ.mono fun n hκn ↦ ?_)
+  rw [setIntegral_floerEnergyDensity_rescale_ball ω hκn, smul_zero, add_zero]
 
 /-- **The energy of a level over large discs is the area plus the masses.** Let
 `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` be a level with eventually positive composed scales
