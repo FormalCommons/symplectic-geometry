@@ -33,6 +33,10 @@ linearization on smooth sections, with the surjectivity of `S.sobolevL`.
 * `SymplecticGeometry.StableMap.LinearizationSplitting.range_sobolevL_ofDelbarEqZero_zero_eq`: the
   range of the realization of `ofDelbarEqZero` for the zero perturbation is the same for every
   finite-dimensional parameter space, so a cokernel found for one parameter space serves for any.
+* `SymplecticGeometry.StableMap.LinearizationSplitting.isRegularAt_of_codisjoint`: at such a
+  zero `u₀` whose values agree at the nodes, on `M` σ-compact, Hausdorff and boundaryless, if
+  `η u₀` reaches finitely many smooth `(0,1)`-forms that span a cokernel of the realization for
+  the zero perturbation over some parameter space, then `(u₀, 0)` is a regular point of `η`.
 
 It first reads the variation of a smooth family through `u₀` in the bundles
 `V i = (f i)^*(TM, J)` on the components, as `sobolevL` reads sections:
@@ -426,6 +430,45 @@ theorem surjective_sobolevL_ofDelbarEqZero (h : ∀ z, delbar J u₀ z = 0)
       coe_smoothZeroOneSectionsToSobolev, ContMDiffSection.ofLE_eq_mk]
   exact codisjoint_self.1 (hs.mono h₀ hσ)
 
+/-- **Regularity from forms reached by the perturbation.** On a σ-compact Hausdorff boundaryless
+manifold `M` modelled on a finite-dimensional space, let `u₀` be pseudoholomorphic,
+`∂bar_J u₀ = 0`, take equal values at the two points of each node, and let the perturbation term
+`η u₀ · e` be smooth on each component; let `2 < p`. Let `s` be a finite set of families of smooth
+`(0,1)`-forms, one on each component, whose Sobolev forms together with the range of the Sobolev
+realization `W^{1,p} → L^p` of the splitting `ofDelbarEqZero` of the zero perturbation, over some
+finite-dimensional parameter space `E₀`, span all Sobolev `(0,1)`-forms of order `0`. If each
+family of `s`, read in `TM` through `fiberEquiv`, is the perturbation term `η u₀ · e` for some
+parameter `e`, then `(u₀, 0)` is a regular point of `η`.
+
+The range for the zero perturbation does not depend on its parameter space
+(`range_sobolevL_ofDelbarEqZero_zero_eq`), so the Sobolev realization of the splitting
+`ofDelbarEqZero` of `η` is onto (`surjective_sobolevL_ofDelbarEqZero`), which gives regularity
+(`isRegularAt_of_surjective_sobolevL`). This is the surjectivity of the linearization in Pardon's
+proof of Lemma 9.2.9, which works with `W^{1,p}`, `p > 2`, the case of order `0` here. -/
+theorem isRegularAt_of_codisjoint [T2Space M] [SigmaCompactSpace M] {E₀ : Type*}
+    [NormedAddCommGroup E₀] [NormedSpace ℝ E₀] [FiniteDimensional ℝ E₀]
+    (h : ∀ z, delbar J u₀ z = 0)
+    (hη : ∀ i (e : E), ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞
+      fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
+        (⟨u₀ ⟨i, v.proj⟩, η.toFun u₀ ⟨i, v.proj⟩ e v.snd⟩ : TangentBundle I M))
+    (hn : ∀ f, u₀ (NodalGluing.fstPoint d f) = u₀ (NodalGluing.sndPoint d f)) (hp : 2 < p)
+    (s : Finset (∀ i,
+      smoothZeroOneSections G (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber))
+    (hs : Codisjoint ((ofDelbarEqZero G (d := d) h fun i ↦
+        Perturbation.contMDiff_zero_toFun_comp (J := J) (E := E₀) (hu₀ i)).sobolevL A p 0
+          (by simpa using hp)).range
+      (Submodule.span ℝ ((fun σ i ↦ smoothZeroOneSectionsToSobolev (A i) p (σ i)) ''
+        (s : Set (∀ i,
+          smoothZeroOneSections G (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber)))))
+    (hK : ∀ σ ∈ s, ∃ e : E, ∀ i y v,
+      (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y ((σ i).val y v) =
+        η.toFun u₀ ⟨i, y⟩ e v) :
+    IsRegularAt d η u₀ 0 := by
+  have hkp : 2 < ((0 + 1 : ℕ) : ℝ≥0∞) * p := by simpa using hp
+  refine (ofDelbarEqZero G h hη).isRegularAt_of_surjective_sobolevL A p 0
+    (ENNReal.one_lt_two.trans hp) hkp (fun z ↦ by simp [h]) hn ?_
+  exact surjective_sobolevL_ofDelbarEqZero A p h hη hkp s
+    (by rwa [range_sobolevL_ofDelbarEqZero_zero_eq (E₀ := E₀) A p 0 h hkp]) hK
 end OfDelbarEqZero
 
 end LinearizationSplitting
