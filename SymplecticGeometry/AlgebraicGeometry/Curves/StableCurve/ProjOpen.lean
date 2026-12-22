@@ -126,10 +126,9 @@ theorem image_proj_mem_nhds (h : 3 ≤ Fintype.card L) {w : Moduli (Option L)}
   -- Three labels whose marks project onto `v` at distinct points, and the coordinate they give.
   obtain ⟨t, ht⟩ := TreeCurve.exists_embedding_injective_pointToward hC v
   set q := Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some
-  have hφ : Continuous fun w' : Moduli (Option L) ↦ (w' : (Fin 4 ↪ Option L) → OnePoint ℂ) q :=
-    (continuous_apply q).comp continuous_subtypeVal
   refine (continuous_proj h).isClosedMap.image_mem_nhds_of_isClosed
-    ((isClosed_singleton (x := (w : _ → OnePoint ℂ) q)).preimage hφ) (fun w' _ ↦ ?_) ?_ hU
+    ((isClosed_singleton (x := (w : _ → OnePoint ℂ) q)).preimage
+      (Moduli.continuous_coe_apply q)) (fun w' _ ↦ ?_) ?_ hU
   · obtain ⟨w'', hw'', hc⟩ := exists_proj_eq_apply_snoc_eq h t w' ((w : _ → OnePoint ℂ) q)
     exact ⟨w'', hc, hw''⟩
   · intro w' hq' hw'
