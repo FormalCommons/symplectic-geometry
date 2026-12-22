@@ -16,7 +16,9 @@ with constant `2 * C`, after a perturbation `S` with `C * ‖S - T‖ ≤ 1 / 2`
 family tending to `T` in operator norm is eventually bounded below in this way. Dually, the
 transposes of onto maps between Banach spaces are locally uniformly bounded below. Bounds of
 this kind on the ranges of a linear map `P` and of `1 - P` make small boxes around `0`, measured
-by the two components, shrink into any neighbourhood of `0`. No finite-dimensionality is assumed.
+by the two components, shrink into any neighbourhood of `0`. If `B` is invertible and `w` lies
+within `δ * ‖y‖` of `B y`, then `‖w‖` is at least `(‖B⁻¹‖⁻¹ - δ) * ‖y‖`. No
+finite-dimensionality is assumed.
 
 ## Main results
 
@@ -30,6 +32,8 @@ by the two components, shrink into any neighbourhood of `0`. No finite-dimension
 * `LinearMap.exists_pos_forall_mem_of_norm_apply_le`: from `‖P v‖ ≤ C₁ * ‖f₁ (P v)‖` and
   `‖(1 - P) v‖ ≤ C₂ * ‖f₂ ((1 - P) v)‖`, every neighbourhood of `0` contains the boxes
   `{z | ‖f₁ (P z)‖ ≤ r, ‖f₂ ((1 - P) z)‖ ≤ r}` of small radius.
+* `ContinuousLinearEquiv.mul_norm_le_norm_of_norm_sub_apply_le`: from `m + δ ≤ ‖B⁻¹‖⁻¹` and
+  `‖w - B y‖ ≤ δ * ‖y‖`, `m * ‖y‖ ≤ ‖w‖`.
 
 ## Implementation notes
 
@@ -45,7 +49,7 @@ maps on the dual.
 
 public section
 
-open scoped Topology
+open scoped NNReal Topology
 
 variable {𝕜 E F X : Type*} [NontriviallyNormedField 𝕜]
   [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
@@ -77,6 +81,21 @@ theorem Filter.Tendsto.eventually_norm_le_mul_norm_apply {L : X → E →L[𝕜]
     simpa using (tendsto_iff_norm_sub_tendsto_zero.1 hL).const_mul C
   filter_upwards [hlim.eventually (ge_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2))] with x hx
   exact ContinuousLinearMap.norm_le_two_mul_mul_norm_apply_of_mul_norm_sub_le hC hx
+
+/-- **A small perturbation of an invertible map is bounded below.** An invertible continuous
+linear map `B` multiplies norms by at least `‖B⁻¹‖⁻¹`, so a vector `w` within `δ ‖y‖` of `B y` has
+norm at least `m ‖y‖` when `m + δ ≤ ‖B⁻¹‖⁻¹`. -/
+theorem ContinuousLinearEquiv.mul_norm_le_norm_of_norm_sub_apply_le (B : E ≃L[𝕜] F)
+    {m δ : ℝ≥0} (hmδ : m + δ ≤ ‖(B.symm : F →L[𝕜] E)‖₊⁻¹) {y : E} {w : F}
+    (h : ‖w - B y‖ ≤ δ * ‖y‖) : m * ‖y‖ ≤ ‖w‖ := by
+  set c : ℝ := (‖(B.symm : F →L[𝕜] E)‖₊ : ℝ)⁻¹
+  have hmδ' : (m : ℝ) + δ ≤ c := by exact_mod_cast hmδ
+  -- `B` multiplies norms by at least `‖B⁻¹‖⁻¹`.
+  have hB : c * ‖y‖ ≤ ‖B y‖ := by
+    simpa [c, dist_eq_norm] using B.antilipschitzWith.mul_le_dist y 0
+  have hsub := (norm_sub_norm_le (B y) w).trans_eq (norm_sub_rev _ _)
+  calc (m : ℝ) * ‖y‖ ≤ (c - δ) * ‖y‖ := by gcongr; linarith
+    _ ≤ ‖w‖ := by linarith
 
 /-- **Surjective maps near a point have uniformly bounded duals.** Let `L : X → E →L[𝕜] F` be a
 family of continuous linear maps between Banach spaces, continuous within `s` at `x₀` in operator
