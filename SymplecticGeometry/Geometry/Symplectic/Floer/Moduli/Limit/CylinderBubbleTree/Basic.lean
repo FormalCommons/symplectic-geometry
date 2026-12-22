@@ -225,13 +225,13 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylin
       (fun z hz ↦ (hm z hz).mono fun _ h ↦ by
         simpa only [comp_def, hKt, hK₀] using h.comp hψ.tendsto_atTop) hm₀
   refine ⟨η₁, hη₁, fun δ η hη hηη₁ hηδ ↦ ?_⟩
-  obtain ⟨χ, hχ, htree⟩ := htree hη hηη₁ hηδ
+  obtain ⟨χ, hχ, htree⟩ := htree hη hηη₁ hηδ id strictMono_id
   refine ⟨ψ ∘ χ, hψ.comp hχ, fun z hz ↦ ?_⟩
   obtain ⟨J₀, hJ₀z, hT⟩ := htree z hz
   have hJ : J₀ = σ.J (ℓ.curve z.1) :=
     SmoothAlmostComplexStructure.ext fun y w ↦ ((hJ₀z y w).symm.trans (hJ₀ z y w))
   subst hJ
-  simpa only [comp_def, hKt] using hT
+  simpa only [comp_def, id_eq, hKt] using hT
 
 /-- **Bubble trees at the bubbling points of the shifted cylinders of trajectories.** Under the
 hypotheses of `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_cylinderMap`,

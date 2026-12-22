@@ -90,8 +90,9 @@ All in the namespace `TauCeti.SmoothTwoForm`:
 * in the namespace `IsNondegenerate`,
   `exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTreeNeck_parametric`:
   under the hypotheses of that theorem, there is `η₁ > 0` such that, for every threshold `δ` and
-  every gap `η` with `0 < η ≤ η₁` and `η < δ`, one subsequence carries, at every point of the
-  finite set `Z` of bubbling points, a bubble tree with mass gap `η` and neck energy below `δ`.
+  every gap `η` with `0 < η ≤ η₁` and `η < δ`, every subsequence has a further subsequence that
+  carries, at every point of the finite set `Z` of bubbling points, a bubble tree with mass gap `η`
+  and neck energy below `δ`.
 
 The first two bounds are the scaled bounds
 `MeasureTheory.eventually_setIntegral_annulus_lt_of_tendsto_setIntegral_ball` and
@@ -751,26 +752,24 @@ theorem IsBubbleTree.isBubbleTreeNeck_of_tendsto {η δ m : ℝ} {c₀ : ℝ × 
           (fun w ↦ u n (s n + ε n • s' n + (ε n * ε' n) • w)))
         (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0) v) atTop (↑Z)ᶜ) :
     IsBubbleTreeNeck ω Ks Kt J₀ e η δ u s ε w₀ m := by
-  -- At a level whose root is an `IsConvergentRoot` for `c₀`, the composed scales tend to `0⁺`
-  -- and the composed centres tend to `c₀`.
-  have hlev := fun ⦃s ε w₀ ε' s' Z v q m' a⦄
-      (hl : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a)
-      (hP : IsConvergentRoot c₀ s ε w₀) ↦
-    hl.tendsto_mul_scale_and_tendsto_add_smul hP
-  -- The level hypotheses: the hypotheses `hloc` and `hdens` apply at every level whose
-  -- root is an `IsConvergentRoot` for `c₀`.
+  -- The level hypotheses: the hypotheses `hloc` and `hdens` apply at every level whose root is an
+  -- `IsConvergentRoot` for `c₀`, since there the composed scales tend to `0⁺` and the composed
+  -- centres tend to `c₀`.
   have hP : IsBubbleRootProperty ω Ks Kt J₀ e u (IsConvergentRoot c₀) :=
     { pos := fun _ _ _ hP ↦ hP.eventually_pos
       child := fun _ _ _ _ _ _ _ _ _ _ hl hP z _ ↦ hl.isConvergentRoot hP z
       loc := fun _ _ _ _ _ _ _ _ _ _ hl hP ↦
-        hloc hl ((hlev hl hP).1.eventually self_mem_nhdsWithin) (hlev hl hP).2
-          (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1)
+        have hκc := hl.tendsto_mul_scale_and_tendsto_add_smul hP
+        hloc hl (hκc.1.eventually self_mem_nhdsWithin) hκc.2
+          (tendsto_nhds_of_tendsto_nhdsWithin hκc.1)
       dens := fun _ _ _ _ _ _ _ _ _ _ hl hP ↦
-        hdens hl ((hlev hl hP).1.eventually self_mem_nhdsWithin) (hlev hl hP).2
-          (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1) }
-  exact h.isBubbleTreeNeck_of_imp hP hηδ hr
-    fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ hlocR hl ((hlev hl hP).1.eventually self_mem_nhdsWithin)
-      (hlev hl hP).2 (tendsto_nhds_of_tendsto_nhdsWithin (hlev hl hP).1)
+        have hκc := hl.tendsto_mul_scale_and_tendsto_add_smul hP
+        hdens hl (hκc.1.eventually self_mem_nhdsWithin) hκc.2
+          (tendsto_nhds_of_tendsto_nhdsWithin hκc.1) }
+  exact h.isBubbleTreeNeck_of_imp hP hηδ hr fun _ _ _ _ _ _ _ _ _ _ hl hP ↦
+    have hκc := hl.tendsto_mul_scale_and_tendsto_add_smul hP
+    hlocR hl (hκc.1.eventually self_mem_nhdsWithin) hκc.2
+      (tendsto_nhds_of_tendsto_nhdsWithin hκc.1)
 
 /-- **The energy densities on sets inside a neighbourhood.** Let the maps `uₙ` eventually solve
 the Floer equation for data `K_{s,n}`, `K_{t,n}` and structures `Jₙ` on a set `U`, with
@@ -918,10 +917,11 @@ variable {E H M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDim
 data.** Under the hypotheses of
 `IsNondegenerate.exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_parametric`,
 there is `η₁ > 0` such that for every threshold `δ` and every gap `η` with `0 < η ≤ η₁` and
-`η < δ` there is one subsequence `φ` along which every point `z` of the finite set `Z` of bubbling
-points carries a bubble tree of mass `m z` with mass gap `η` and neck energy below `δ`
-(`TauCeti.SmoothTwoForm.IsBubbleTreeNeck`), for the structure `J₀ = J_{p₀}(z, ·)` frozen at `z`
-and the energies of the data at the parameters `p_{φ n}`. The underlying bubble trees are given by
+`η < δ`, and every subsequence `ψ`, there is one further subsequence `ψ ∘ φ` along which every
+point `z` of the finite set `Z` of bubbling points carries a bubble tree of mass `m z` with mass
+gap `η` and neck energy below `δ` (`TauCeti.SmoothTwoForm.IsBubbleTreeNeck`), for the structure
+`J₀ = J_{p₀}(z, ·)` frozen at `z` and the energies of the data at the parameters `p_{ψ (φ n)}`.
+The threshold `η₁` does not depend on `ψ`. The underlying bubble trees are given by
 `IsBubbleTreeWith.isBubbleTree`. -/
 theorem exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTreeNeck_parametric
     (hω : ω.IsNondegenerate)
@@ -940,26 +940,27 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTreeNec
       ω.floerEnergyDensity (Ks (p n)) (Kt (p n)) (u n) y) atTop
       (𝓝 (m z + ∫ y in ball z r \ {z}, f y)))
     (hm₀ : ∀ z ∈ Z, 0 < m z) :
-    ∃ η₁ > 0, ∀ ⦃δ η : ℝ⦄, 0 < η → η ≤ η₁ → η < δ → ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ z ∈ Z,
+    ∃ η₁ > 0, ∀ ⦃δ η : ℝ⦄, 0 < η → η ≤ η₁ → η < δ → ∀ ψ : ℕ → ℕ, StrictMono ψ →
+      ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ z ∈ Z,
       ∃ J₀ : SmoothAlmostComplexStructure I M, (∀ x v, J p₀ z x v = J₀ x v) ∧
-        IsBubbleTreeNeck ω (fun n ↦ Ks (p (φ n))) (fun n ↦ Kt (p (φ n))) J₀ e η δ (u ∘ φ)
-          (fun _ ↦ 0) (fun _ ↦ 1) z (m z) := by
+        IsBubbleTreeNeck ω (fun n ↦ Ks (p ((ψ ∘ φ) n))) (fun n ↦ Kt (p ((ψ ∘ φ) n))) J₀ e η δ
+          (u ∘ (ψ ∘ φ)) (fun _ ↦ 0) (fun _ ↦ 1) z (m z) := by
   obtain ⟨η₁, hη₁, htree⟩ :=
     hω.exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTree_parametric he he_inj
       hC hU hF hp hu hfl hint hZU hJ₀ hf hm hm₀
   -- The conditions over a single point of `U` give the regularity on `W` and the taming there.
   have hFpt (y : ℝ × ℝ) (hy : y ∈ U) : ∃ c B, hω.IsUniformFloerData e J Ks Kt W C {y} c B :=
     hF {y} isCompact_singleton (singleton_subset_iff.2 hy)
-  refine ⟨η₁, hη₁, fun δ η hη hηη₁ hηδ ↦ ?_⟩
-  obtain ⟨φ, hφ, hT⟩ := htree hη hηη₁
-  have hpφ : Tendsto (p ∘ φ) atTop (𝓝 p₀) := hp.comp hφ.tendsto_atTop
+  refine ⟨η₁, hη₁, fun δ η hη hηη₁ hηδ ψ hψ ↦ ?_⟩
+  obtain ⟨φ, hφ, hT⟩ := htree hη hηη₁ ψ hψ
+  have hpφ : Tendsto (p ∘ (ψ ∘ φ)) atTop (𝓝 p₀) := hp.comp (hψ.comp hφ).tendsto_atTop
   refine ⟨φ, hφ, fun z hz ↦ ?_⟩
   obtain ⟨J₀, hJ₀z, hTz⟩ := hT z hz
   obtain ⟨_, _, hFz⟩ := hFpt z (hZU hz)
   refine ⟨J₀, hJ₀z, ?_⟩
   -- The tree at `z` is rooted at `0 + 1 • z = z`, inside the open set `U`.
-  exact hTz.isBubbleTreeNeck_of_parametric (p := p ∘ φ) (J := fun n ↦ J (p (φ n))) (c₀ := z)
-    hηδ (IsConvergentRoot.zero_one z) hpφ hω
+  exact hTz.isBubbleTreeNeck_of_parametric (p := p ∘ (ψ ∘ φ)) (J := fun n ↦ J (p ((ψ ∘ φ) n)))
+    (c₀ := z) hηδ (IsConvergentRoot.zero_one z) hpφ hω
     (continuous_iff_continuousAt.2 fun x ↦ (he x).continuousAt) he_inj
     (hFz.isOpen.mem_nhds (hFz.prod_subset ⟨mem_of_mem_nhds hC, rfl⟩))
     (fun x ↦ (hFz.contDiffOn_hamiltonianVectorField_s x).continuousOn)
@@ -967,8 +968,8 @@ theorem exists_pos_forall_le_exists_strictMono_forall_mem_exists_isBubbleTreeNec
     ((hpφ.eventually hC).mono fun n hn y hy x ↦ by
       obtain ⟨_, _, hFy⟩ := hFpt y hy
       exact hFy.tames _ hn y rfl x)
-    (.of_forall fun n ↦ (hu (φ n)).mdifferentiableOn (by simp)) (.of_forall fun n ↦ hfl (φ n))
-    (.of_forall fun n ↦ hint (φ n))
+    (.of_forall fun n ↦ (hu (ψ (φ n))).mdifferentiableOn (by simp))
+    (.of_forall fun n ↦ hfl (ψ (φ n))) (.of_forall fun n ↦ hint (ψ (φ n)))
 
 end TauCeti.SmoothTwoForm.IsNondegenerate
 
