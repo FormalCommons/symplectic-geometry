@@ -15,8 +15,8 @@ Complements to Mathlib's `Mathlib/LinearAlgebra/AffineSpace/Matrix.lean`.
 ## Main results
 
 * `AffineBasis.toMatrix_mul_toMatrix_eq_toMatrix`: the matrix of barycentric coordinates of a
-  family with respect to one affine basis, times the matrix of a second affine basis with respect
-  to the first, is the matrix of the family with respect to the second.
+  family with respect to an affine basis `b₂`, times the matrix of `b₂` with respect to another
+  affine basis `b`, is the matrix of the family with respect to `b`.
 -/
 
 public section
