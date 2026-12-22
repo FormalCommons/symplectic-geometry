@@ -112,18 +112,20 @@ theorem exists_unstableEquivKer_eq_negGradientFlow {ρ : ℝ} (hρ : 0 < ρ)
 /-- **The exit vector of an orbit, with its end.** Let `ρ > 0` be a radius such that every point
 `w` of the closed ball of radius `ρ` with `B.q.symm w` in the unstable set of `c` has
 `B.P w = 0`, and let `x` lie in the unstable set of `c` with forward orbit tending to `c'`. Then
-for every `ε > 0` there is an unstable vector `z` with `‖z‖ < ε`, whose image `v` in the kernel
-of `P` has `‖v‖ < ρ`, such that the forward orbit of `B.q.symm v` tends to `c'`. -/
+for every `ε > 0` there are an unstable vector `z` with `‖z‖ < ε`, whose image `v` in the kernel
+of `P` has `‖v‖ < ρ`, and a time `t` with `B.q.symm v = φ t x`, and the forward orbit of
+`B.q.symm v` tends to `c'`. -/
 theorem exists_unstableEquivKer_tendsto_negGradientFlow {ρ : ℝ} (hρ : 0 < ρ)
     (hU : ∀ w ∈ closedBall (0 : E) ρ,
       B.q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) c → B.P w = 0)
     {x : M} (hx : x ∈ Flow.unstableSet (negGradientFlow g hf) c) {c' : M}
     (hx' : Tendsto (fun t ↦ negGradientFlow g hf t x) atTop (𝓝 c')) {ε : ℝ} (hε : 0 < ε) :
-    ∃ z : B.unstable, ‖z‖ < ε ∧ ‖(B.unstableEquivKer z : E)‖ < ρ ∧
+    ∃ z : B.unstable, ∃ t : ℝ, ‖z‖ < ε ∧ ‖(B.unstableEquivKer z : E)‖ < ρ ∧
+      B.q.symm (B.unstableEquivKer z) = negGradientFlow g hf t x ∧
       Tendsto (fun t ↦ negGradientFlow g hf t (B.q.symm (B.unstableEquivKer z))) atTop
         (𝓝 c') := by
   obtain ⟨z, t, hz, hzρ, hzx⟩ := B.exists_unstableEquivKer_eq_negGradientFlow hρ hU hx hε
-  refine ⟨z, hz, hzρ, ?_⟩
+  refine ⟨z, t, hz, hzρ, hzx, ?_⟩
   rw [hzx, ← Flow.mem_stableSet, Flow.apply_mem_stableSet_iff]
   exact Flow.mem_stableSet.2 hx'
 

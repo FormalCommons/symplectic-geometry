@@ -426,13 +426,10 @@ theorem exists_isParamChart_of_brokenChain (hMS : IsMorseSmaleGradient g f) (n :
         (fun j hj ↦ hx j (by omega)) (fun j hj ↦ hx' j (by omega))
     have hk1 : rk (k + 1) = D.r (k + 1) := (hagree (k + 1) (Or.inr (by omega))).2.1
     -- The exit vector `z` of box `k` on the orbit through `x k`, reached from `x k` at time `t₀`.
-    obtain ⟨z, t₀, hzr, hzρ, hzx⟩ := (D.B k).exists_unstableEquivKer_eq_negGradientFlow
-      (hρ k (by omega)) (fun w hw ↦ (hU k (by omega) w hw).1) (hx k (by omega))
-      (hpos k (by omega))
-    have hz : Tendsto (fun t ↦ negGradientFlow g hf t
-        ((D.B k).q.symm ((D.B k).unstableEquivKer z))) atTop (𝓝 (D.c (k + 1 + 1))) := by
-      rw [hzx, ← Flow.mem_stableSet, Flow.apply_mem_stableSet_iff]
-      exact Flow.mem_stableSet.2 (hx' k (by omega))
+    obtain ⟨z, t₀, hzr, hzρ, hzx, hz⟩ :=
+      (D.B k).exists_unstableEquivKer_tendsto_negGradientFlow (hρ k (by omega))
+        (fun w hw ↦ (hU k (by omega) w hw).1) (hx k (by omega)) (hx' k (by omega))
+        (hpos k (by omega))
     -- The step at box `k + 1`, applied to the data with the boxes `1, …, k` already changed.
     obtain ⟨ρ₂, r'', T, C, hC, pr, -, H, -, δ₁', hδ₁', τ₁, -, a', ha', T₁, Γ', h₁, P', ε', -,
       hρ₂, hr''0, hr''le, -, hP', hE', hbroken, -⟩ :=
