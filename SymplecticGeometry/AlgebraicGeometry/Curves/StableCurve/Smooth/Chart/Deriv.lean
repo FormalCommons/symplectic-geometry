@@ -14,6 +14,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Analysis.Calculus.Deriv.Slope
 import SymplecticGeometry.Data.Fin.Tuple.Injective
+import TauCeti.Analysis.Calculus.InverseFunctionTheorem
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
 /-!
@@ -68,6 +69,9 @@ of an open neighbourhood of `0` onto an open neighbourhood of its value at `0`
 * `SymplecticGeometry.StableCurve.TreeCurve.zero_mem_plumbChartOpenPartialHomeomorph_source`,
   `SymplecticGeometry.StableCurve.TreeCurve.coe_plumbChartOpenPartialHomeomorph`: the chart of
   the plumbing is a homeomorphism of a neighbourhood of `0` onto an open set.
+* `SymplecticGeometry.StableCurve.TreeCurve.contDiffAt_plumbChartOpenPartialHomeomorph_symm`: its
+  inverse is `C^n` wherever the chart of the plumbing is, by Tau Ceti's
+  `HasStrictFDerivAt.contDiffAt_toOpenPartialHomeomorph_symm`.
 
 ## References
 
@@ -365,6 +369,15 @@ theorem zero_mem_plumbChartOpenPartialHomeomorph_source :
 theorem plumbChart_zero_mem_plumbChartOpenPartialHomeomorph_target :
     C.plumbChart hC 0 ∈ (C.plumbChartOpenPartialHomeomorph hC).target :=
   (C.hasStrictFDerivAt_plumbChart hC).image_mem_toOpenPartialHomeomorph_target
+
+/-- **The inverse of the chart of the plumbing is smooth where the chart is.** At a point `y` of
+the target of the chart of the plumbing as a local homeomorphism, its inverse is `C^n` if the
+chart of the plumbing is `C^n` at the image of `y` under the inverse. -/
+theorem contDiffAt_plumbChartOpenPartialHomeomorph_symm {n : WithTop ℕ∞}
+    {y : Fin (Fintype.card L - 3) → ℂ} (hy : y ∈ (C.plumbChartOpenPartialHomeomorph hC).target)
+    (hcont : ContDiffAt ℂ n (C.plumbChart hC) ((C.plumbChartOpenPartialHomeomorph hC).symm y)) :
+    ContDiffAt ℂ n (C.plumbChartOpenPartialHomeomorph hC).symm y :=
+  (C.hasStrictFDerivAt_plumbChart hC).contDiffAt_toOpenPartialHomeomorph_symm hy hcont
 
 /-- The value of the cross-ratio chart at the class of `C` lies in the target of the chart of the
 plumbing. -/
