@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
-import Mathlib.LinearAlgebra.Projection
+import SymplecticGeometry.LinearAlgebra.Projection
 
 /-!
 # Complements given by an idempotent continuous linear map
@@ -41,10 +41,11 @@ theorem isCompl {R M : Type*} [Ring R] [AddCommGroup M] [Module R M] [Topologica
   LinearMap.IsIdempotentElem.isCompl (toLinearMap hP)
 
 /-- An idempotent continuous linear map `P` kills `v - P v`: this vector is the component of `v`
-in the kernel of `P`. -/
+in the kernel of `P`: this is `LinearMap.IsIdempotentElem.sub_apply_mem_ker` for the underlying
+linear map. -/
 theorem sub_apply_mem_ker {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
-    [TopologicalSpace M] {P : M →L[R] M} (hP : IsIdempotentElem P) (v : M) : v - P v ∈ P.ker := by
-  rw [LinearMap.mem_ker, coe_coe, map_sub, ← mul_apply_eq_comp, hP.eq, sub_self]
+    [TopologicalSpace M] {P : M →L[R] M} (hP : IsIdempotentElem P) (v : M) : v - P v ∈ P.ker :=
+  LinearMap.IsIdempotentElem.sub_apply_mem_ker (toLinearMap hP) v
 
 section OneSub
 
