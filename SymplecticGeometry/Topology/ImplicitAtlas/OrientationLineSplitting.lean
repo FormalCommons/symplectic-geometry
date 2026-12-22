@@ -217,7 +217,7 @@ theorem orientationSplittingKoszul_toLinearEquiv (h : I ⊆ J) :
 /-- **Associativity of the Koszul-signed splitting of orientation lines** for `I ⊆ J ⊆ K`.
 Splitting `k ⊗ o(E_K)` along `I ⊆ K` and then the first factor along `J ∖ I ⊆ K ∖ I`, and
 reassociating the tensor product, agrees with splitting along `J ⊆ K` and then the second factor
-along `I ⊆ J`; both land in `k ⊗ o(E_(K∖J)) ⊗ (k ⊗ o(E_(J∖I)) ⊗ k ⊗ o(E_I))`. As in
+along `I ⊆ J`; both land in `(k ⊗ o(E_(K∖J))) ⊗ ((k ⊗ o(E_(J∖I))) ⊗ (k ⊗ o(E_I)))`. As in
 `orientationSplitting_assoc`, the factor `k ⊗ o(E_((K∖I)∖(J∖I)))` of the first way is identified
 with `k ⊗ o(E_(K∖J))` along `LinearEquiv.piFinsetCongr`. No sign appears: with `a`, `b`, `c` the
 dimensions of `E_I`, `E_(J∖I)`, `E_(K∖J)`, both ways carry the sign `(-1)^(a b + a c + b c)`. -/
