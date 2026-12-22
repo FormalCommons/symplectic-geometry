@@ -142,6 +142,22 @@ theorem exists_mem_vertexScheme_card_eq_iff :
 
 end VertexScheme
 
+section Ring
+
+variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
+  {K : SimplicialComplex 𝕜 E} {t : Finset E} {k : ℕ}
+
+/-- The faces of `K` inside the convex hull of a face `t` with `k + 1` vertices form a pure
+complex of dimension `k`: each of them is a subset of `t`. -/
+theorem isPure_restrictConvexHull_convexHull (ht : t ∈ K.faces) (htk : t.card = k + 1) :
+    (K.restrictConvexHull (convexHull 𝕜 (t : Set E))).IsPure k :=
+  PreAbstractSimplicialComplex.isPure_iff.2 fun _ hs =>
+    have hs := mem_restrictConvexHull_faces.1 hs
+    ⟨t, mem_restrictConvexHull_faces.2 ⟨ht, subset_rfl⟩,
+      (K.face_subset_face_iff hs.1 ht).1 hs.2, htk⟩
+
+end Ring
+
 section Field
 
 variable {𝕜 E : Type*} [Field 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
@@ -268,17 +284,6 @@ theorem IsSubdivision.exists_mem_faces_card_eq (h : L.IsSubdivision K)
   obtain ⟨s, hs, -⟩ := mem_iUnion₂.1 hxL
   obtain ⟨u, hu, -, hcard⟩ := (h.isPure hL hK).exists_coface hs
   exact ⟨u, hu, hcard⟩
-
-/-- The faces of `K` inside the convex hull of a face `t` with `k + 1` vertices form a pure
-complex of dimension `k`: each of them is a subset of `t`. -/
-theorem isPure_restrictConvexHull_convexHull (ht : t ∈ K.faces) (htk : t.card = k + 1) :
-    (K.restrictConvexHull (convexHull ℝ (t : Set E))).IsPure k := by
-  refine PreAbstractSimplicialComplex.isPure_iff.2 fun s hs => ?_
-  obtain ⟨hs, hst⟩ := mem_restrictConvexHull_faces.1 hs
-  have hc := K.centroid_mem_intrinsicInterior_convexHull hs
-  exact ⟨t, mem_restrictConvexHull_faces.2 ⟨ht, subset_rfl⟩,
-    subset_of_mem_intrinsicInterior_of_mem_convexHull hs ht hc (hst (intrinsicInterior_subset hc)),
-    htk⟩
 
 end Real
 

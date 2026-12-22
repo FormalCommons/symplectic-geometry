@@ -9,7 +9,6 @@ public import Mathlib.Analysis.Convex.SimplicialComplex.Basic
 public import Mathlib.Topology.LocallyFinite
 public import SymplecticGeometry.Analysis.Convex.OpenSimplex
 import TauCeti.Analysis.Convex.Extreme
-import TauCeti.Analysis.Convex.SimplicialComplex.Carrier
 
 /-!
 # Basic facts about geometric simplicial complexes
@@ -71,16 +70,12 @@ does. -/
 theorem subset_convexHull_of_mem_intrinsicInterior (hσ : σ ∈ K.faces)
     (hCσ : C ⊆ convexHull ℝ (σ : Set E)) (ht : t ∈ K.faces) (hx : x ∈ intrinsicInterior ℝ C)
     (hxt : x ∈ convexHull ℝ (t : Set E)) : C ⊆ convexHull ℝ (t : Set E) := by
-  -- `x` lies in the open simplex of a face `σ'` of `σ`, and `σ' ⊆ t`.
-  obtain ⟨σ', hσ', hσ'σ, hxσ'⟩ :=
-    exists_mem_faces_subset_mem_intrinsicInterior hσ (hCσ (intrinsicInterior_subset hx))
-  have hσ't := subset_of_mem_intrinsicInterior_of_mem_convexHull hσ' ht hxσ' hxt
-  -- The convex hull of `σ'` is an extreme subset of that of `σ` containing `x`.
-  have hF : IsExtreme ℝ (convexHull ℝ (σ : Set E)) (convexHull ℝ (σ' : Set E)) := by
-    simpa [Set.inter_eq_right.2 (Finset.coe_subset.2 hσ'σ)] using
-      AffineIndependent.isExtreme_convexHull_inter (K.indep hσ) (σ' : Set E)
-  exact (hF.subset_of_mem_intrinsicInterior hCσ (intrinsicInterior_subset hxσ') hx).trans
-    (convexHull_mono (Finset.coe_subset.2 hσ't))
+  -- `x` lies in the convex hull of `σ ∩ t`, an extreme subset of the convex hull of `σ`.
+  have hxσt : x ∈ convexHull ℝ ((σ : Set E) ∩ t) := by
+    rw [← K.convexHull_inter_convexHull hσ ht]
+    exact ⟨hCσ (intrinsicInterior_subset hx), hxt⟩
+  exact ((K.indep hσ).isExtreme_convexHull_inter (t : Set E)).subset_of_mem_intrinsicInterior hCσ
+    hxσt hx |>.trans (convexHull_mono Set.inter_subset_right)
 
 end Real
 
