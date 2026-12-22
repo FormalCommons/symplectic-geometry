@@ -13,6 +13,7 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
+import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import TauCeti.Analysis.Calculus.FDeriv.Submodule
 
 /-!
