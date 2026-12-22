@@ -80,7 +80,7 @@ The charts of the Deligne–Mumford spaces are families of such curves over mani
   element of a stabilizer, as a homomorphism of groups; `CurveChart.stabilizerEquiv` is the
   resulting isomorphism of the stabilizer with the automorphism group.
 * `SymplecticGeometry.CurveChart.markSet`: the marks of the fibres of a chart, as a set of points
-  of its total space.
+  of its total space, closed since that space is Hausdorff (`CurveChart.isClosed_markSet`).
 * `SymplecticGeometry.CurveChart.normalizationLift`: a chosen lift of the normalization of a
   fibre to the smooth locus, as in the field `exists_normalizationLift`; its differential is
   vertical off the flag points (`CurveChart.mfderiv_normalizationLift_mem_verticalSpace`), and
@@ -761,6 +761,15 @@ theorem mem_markSet_iff {x : c.X} :
 theorem incl_markSection_mem_markSet (k : Fin n ⊕ Fin r) (b : c.B) :
     c.family.incl (c.markSection k b) ∈ c.markSet :=
   c.mem_markSet_iff.mpr ⟨k, b, rfl⟩
+
+/-- The marks of the fibres of a chart form a closed subset of its total space: each section
+`incl ∘ markSection k` has the continuous left inverse `proj`, so its image is closed since the
+total space is Hausdorff. -/
+theorem isClosed_markSet : IsClosed c.markSet := by
+  rw [markSet_def]
+  exact isClosed_iUnion_of_finite fun k ↦
+    Function.LeftInverse.isClosed_range (c.proj_incl_markSection k) c.family.continuous_proj
+      (c.family.isOpenEmbedding_incl.continuous.comp (c.contMDiff_markSection k).continuous)
 
 section NormalizationLift
 
