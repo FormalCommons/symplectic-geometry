@@ -59,9 +59,11 @@ equation of a datum `α` pulls back `α.perturbation e`.
 At a point `z` the pullback depends on the map only through its value there
 (`SymplecticGeometry.CurveChart.pullback_eq_pullback_const`); it vanishes near the points
 where the form vanishes near the image in the total space
-(`SymplecticGeometry.CurveChart.eventually_pullback_eq_zero`); and for a smooth form, with `z`
-fixed, it is smooth in that value, read in a trivialization of `TM`; so is its antilinear part
-for an almost complex structure of `M`
+(`SymplecticGeometry.CurveChart.eventually_pullback_eq_zero`), and so at the points sent into a
+set near which the form vanishes
+(`SymplecticGeometry.CurveChart.pullback_eq_zero_of_mem_relativeFormsVanishingNear`); and for
+a smooth form, with `z` fixed, it is smooth in that value, read in a trivialization of `TM`;
+so is its antilinear part for an almost complex structure of `M`
 (`SymplecticGeometry.CurveChart.contMDiffOn_continuousLinearMapAt_comp_pullback`,
 `CurveChart.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullback`).
 Along a composite of isomorphisms it is the pullback along the second one composed with the
@@ -327,6 +329,19 @@ theorem eventually_pullback_eq_zero {η : c.family.RelativeForms I M}
   ext v
   exact (pullback_apply ..).trans (LinearMap.congr_fun
     (hz (c.normalizationLift b (φ z), u z) (c.normalizationLift_spec b hφz).1) _)
+
+variable {c} in
+/-- **The pullback vanishes where the form vanishes nearby.** If `η` vanishes near a set `S` of
+the total space of the chart, then its pullback along `φ` vanishes, for every map `u`, at every
+point that `φ` followed by the identification of the fibre over `b` with the fibre of the family
+sends into `S`. -/
+theorem pullback_eq_zero_of_mem_relativeFormsVanishingNear {S : Set c.X}
+    {η : c.family.RelativeForms I M} (hη : η ∈ c.family.relativeFormsVanishingNear I M S)
+    {m : Marking d (Fin n ⊕ Fin r)} {b : c.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
+    {z : Σ i, X i} (hz : (c.fibreHomeomorph b (Quotient.mk _ (φ z)) : c.X) ∈ S)
+    (u : (Σ i, X i) → M) : c.pullback η φ u z = 0 :=
+  (eventually_pullback_eq_zero ((NodalCurveFamily.mem_relativeFormsVanishingNear_iff.mp
+    hη).filter_mono (nhds_le_nhdsSet hz))).self_of_nhds u
 
 /-- **The pullback through the differential of the lift along `φ`**: off the points that `φ`
 sends to flag points, the pullback of `η` at `z` sends `v` to the value of `η` at `(y, u z)`, `y`

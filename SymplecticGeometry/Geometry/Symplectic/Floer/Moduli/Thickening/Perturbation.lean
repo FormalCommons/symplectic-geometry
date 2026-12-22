@@ -24,9 +24,10 @@ by `Fin 2 ⊕ Fin α.r`, a vector `e` of the obstruction space, a point `b₀` o
 and an isomorphism `φ` from the segment marked by `m` to the fibre of the chart over `b₀`, and a
 map `u` on the punctured domain of `D`.
 
-* `SymplecticGeometry.Floer.TrajectoryDomain.segmentMap`: the map `u` read on the normalization
-  of the segment, through `SymplecticGeometry.Floer.TrajectoryDomain.segmentIncl`, with a given
-  value `c` at the points outside the punctured domain of `D`.
+Write `D.segmentMap a b h u c` (`SymplecticGeometry.Floer.TrajectoryDomain.segmentMap`) for the map
+`u` read on the normalization of the segment, with the value `c` at the points outside the
+punctured domain of `D`.
+
 * `SymplecticGeometry.Floer.ThickeningDatum.pullback_segmentMap_eq`: the pullback
   `α.chart.pullback (α.perturbation e) φ (D.segmentMap a b h u c)` does not depend on `c`, if the
   marks `inl` of `m` are those of the segment. The points outside the punctured domain are nodes
@@ -63,91 +64,7 @@ open scoped Manifold
 
 namespace SymplecticGeometry
 
-/-! ### Pullbacks at the nodes and the marks -/
-
-namespace CurveChart
-
-variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M] {g n r : ℕ}
-  (c : CurveChart g n r) {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
-  [∀ i, ChartedSpace ℂ (X i)] {d : FlagPairData ι Flag X}
-
-variable {c} in
-/-- **The pullback vanishes where the form vanishes nearby.** If `η` vanishes near a set `S` of
-the total space of the chart, then its pullback along `φ` vanishes, for every map `u`, at every
-point that `φ` followed by the identification of the fibre over `b` with the fibre of the family
-sends into `S`. -/
-theorem pullback_eq_zero_of_mem_relativeFormsVanishingNear {S : Set c.X}
-    {η : c.family.RelativeForms I M} (hη : η ∈ c.family.relativeFormsVanishingNear I M S)
-    {m : Marking d (Fin n ⊕ Fin r)} {b : c.B} (φ : AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) m (c.fibre b).marking)
-    {z : Σ i, X i} (hz : (c.fibreHomeomorph b (Quotient.mk _ (φ z)) : c.X) ∈ S)
-    (u : (Σ i, X i) → M) : c.pullback η φ u z = 0 :=
-  (eventually_pullback_eq_zero ((NodalCurveFamily.mem_relativeFormsVanishingNear_iff.mp
-    hη).filter_mono (nhds_le_nhdsSet hz))).self_of_nhds u
-
-end CurveChart
-
 namespace Floer
-
-/-! ### The map on the normalization of a segment -/
-
-namespace TrajectoryDomain
-
-variable {D : TrajectoryDomain} {a b : Fin (D.length + 2)}
-
-variable {M : Type*}
-
-variable (D a b) in
-open scoped Classical in
-/-- **The map `u` on the normalization of the segment** between `a` and `b`: at a point whose
-image under `segmentIncl` lies in the punctured domain of `D`, the value of `u` there, and `c`
-at the other points, which are the points `0` and `∞` of the cylinders of the segment. -/
-def segmentMap (h : a < b) (u : D.punctured → M) (c : M) :
-    (Σ _ : (D.segment a b h).V, OnePoint ℂ) → M := fun z ↦
-  if hz : Quotient.mk _ (D.segmentIncl a b h z) ∈ D.punctured then u ⟨_, hz⟩ else c
-
-/-- At a point whose image under `segmentIncl` lies in the punctured domain, the map on the
-normalization of the segment takes the value of `u` there. -/
-theorem segmentMap_of_mem (h : a < b) (u : D.punctured → M) (c : M)
-    {z : Σ _ : (D.segment a b h).V, OnePoint ℂ}
-    (hz : Quotient.mk _ (D.segmentIncl a b h z) ∈ D.punctured) :
-    D.segmentMap a b h u c z = u ⟨_, hz⟩ := by
-  simp [segmentMap, hz]
-
-/-- At a point whose image under `segmentIncl` lies outside the punctured domain, the map on the
-normalization of the segment takes the value `c`. -/
-theorem segmentMap_of_notMem (h : a < b) (u : D.punctured → M) (c : M)
-    {z : Σ _ : (D.segment a b h).V, OnePoint ℂ}
-    (hz : Quotient.mk _ (D.segmentIncl a b h z) ∉ D.punctured) :
-    D.segmentMap a b h u c z = c := by
-  simp [segmentMap, hz]
-
-/-- At a point whose image under `segmentIncl` is the point `p` of the punctured domain of `D`,
-the map on the normalization of the segment takes the value `u p`. -/
-theorem segmentMap_eq_of_mk_eq (h : a < b) (u : D.punctured → M) (c : M)
-    {z : Σ _ : (D.segment a b h).V, OnePoint ℂ} {p : D.punctured}
-    (hp : Quotient.mk _ (D.segmentIncl a b h z) = (p : GluedCurve D.data)) :
-    D.segmentMap a b h u c z = u p := by
-  rw [segmentMap_of_mem h u c (hp ▸ p.property)]
-  exact congrArg u (Subtype.ext hp)
-
-/-- On the cylinder `i` of `D`, for `a ≤ i < b`, the map on the normalization of the segment at
-the point `Complex.cylinderExp (s, t)` is `u` at the point with coordinates `(s, t)`. -/
-theorem segmentMap_cylinders (h : a < b) (u : D.punctured → M) (c : M) {i : Fin (D.length + 1)}
-    (hi : D.cylinders i ∈ D.segmentSet a b) (p : ℝ × ℝ) :
-    D.segmentMap a b h u c ⟨⟨D.cylinders i, hi⟩,
-        ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ =
-      u (D.cylinderPoint i p) :=
-  segmentMap_eq_of_mk_eq h u c (by rw [segmentIncl_mk, coe_cylinderPoint])
-
-/-- On a component `v` of the segment that is not a cylinder, the map on the normalization of the
-segment at `z` is `u` at the point `z` of `v`. -/
-theorem segmentMap_of_notMem_range (h : a < b) (u : D.punctured → M) (c : M)
-    {v : D.segmentSet a b} (hv : v.val ∉ range D.cylinders) (z : OnePoint ℂ) :
-    D.segmentMap a b h u c ⟨v, z⟩ = u (D.spherePoint hv z) :=
-  segmentMap_eq_of_mk_eq h u c (by rw [segmentIncl_mk, coe_spherePoint])
-
-end TrajectoryDomain
 
 /-! ### The perturbation terms of a datum -/
 
