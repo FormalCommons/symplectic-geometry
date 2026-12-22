@@ -84,6 +84,15 @@ morphism. In the main case with `f = 𝟙 X`, the preimage of `V` is `V` by defi
 description holds for the base change morphism of that case and for the base change isomorphism
 of the local homeomorphism `𝟙 X`.
 
+For an isomorphism `H : X ≅ Y` of spaces, such as `TopCat.isoOfHomeo e` for a homeomorphism
+`e`, the base change isomorphism of the square `𝟙 X ≫ 𝟙 X = H.hom ≫ H.inv`, composed with the
+identifications `(𝟙 X)_* ≅ 𝟭` and `(𝟙 X)^* ≅ 𝟭` (`TopCat.Sheaf.pushforwardId`,
+`TopCat.Sheaf.pullbackIdIso`), is a natural isomorphism `H.inv^* ≅ H.hom_*` between the pullback
+along the inverse and the pushforward. On stalks it is the identity, by the description of the base
+change morphism at the points `i' x'` and the same statement for the two identifications
+(`TopCat.Sheaf.stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward`,
+`TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app`).
+
 For two commutative squares pasted along `i`, `f' ≫ i = i' ≫ f` and `g' ≫ k = i ≫ g`, the base
 change morphism of the outer square `(f' ≫ g') ≫ k = i' ≫ (f ≫ g)` is that of the lower square,
 pulled back along `f`, followed by that of the upper square, up to the isomorphisms
@@ -146,6 +155,11 @@ so is the base change isomorphism, for local homeomorphisms `f` and `g`.
   `TopologicalSpace.Opens.pullbackPushforwardBaseChange_id` and
   `TopologicalSpace.Opens.pullbackPushforwardBaseChangeIso_id` are the main case with
   `f = 𝟙 X`.
+* `TopCat.Sheaf.pullbackInvIsoPushforwardHom`: for an isomorphism `H : X ≅ Y` of spaces, the
+  natural isomorphism `H.inv^* ≅ H.hom_*`, with `TopCat.Sheaf.pullbackInvIsoPushforwardHom_hom_app`
+  for its morphism and
+  `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app`
+  for its action on stalks.
 * `TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app`: the base change morphism of two pasted
   commutative squares is the composite of theirs.
 * `TopologicalSpace.Opens.pullbackPushforwardBaseChange_comp_app`: the same for the main case of
@@ -419,6 +433,85 @@ theorem pullbackPushforwardBaseChange_id {i : Y' ⟶ Y} (h : 𝟙 Y' ≫ i = i �
   -- the two sides differ only by `(𝟭 _).obj G` in place of `G`, equal by `Functor.id_obj`, which
   -- `rw` cannot rewrite here since the morphisms depend on it
   rfl
+
+section Iso
+
+variable (H : X ≅ Y)
+
+/-- For an isomorphism `H : X ≅ Y` of topological spaces, that is a homeomorphism (such as
+`TopCat.isoOfHomeo e` for `e : X ≃ₜ Y`), the pullback of sheaves along `H.inv : Y ⟶ X` is
+naturally isomorphic to the pushforward along `H.hom : X ⟶ Y`. It is the inverse of
+`TopCat.Sheaf.pushforwardId`, then the base change isomorphism
+`H.inv^* (𝟙 X)_* ≅ H.hom_* (𝟙 X)^*` of the square `𝟙 X ≫ 𝟙 X = H.hom ≫ H.inv`
+(`TopCat.Sheaf.pullbackPushforwardBaseChangeIso`), then `TopCat.Sheaf.pullbackIdIso`. This is the
+sheaf version of Mathlib's `TopCat.Presheaf.pullbackInvIsoPushforwardHom`. -/
+noncomputable def pullbackInvIsoPushforwardHom :
+    pullback A H.inv ≅ pushforward A H.hom :=
+  (Functor.leftUnitor _).symm ≪≫ Functor.isoWhiskerRight (pushforwardId A).symm _ ≪≫
+    pullbackPushforwardBaseChangeIso A ((Category.comp_id _).trans H.hom_inv_id.symm)
+      ((isIso_iff_isHomeomorph (𝟙 X)).1 inferInstance).isInducing
+      ((isIso_iff_isHomeomorph H.hom).1 inferInstance).isInducing
+      ((isIso_iff_isHomeomorph H.hom).1 inferInstance).surjective ≪≫
+    Functor.isoWhiskerRight (pullbackIdIso A X) _ ≪≫ Functor.leftUnitor _
+
+theorem pullbackInvIsoPushforwardHom_def :
+    pullbackInvIsoPushforwardHom A H =
+      (Functor.leftUnitor _).symm ≪≫ Functor.isoWhiskerRight (pushforwardId A).symm _ ≪≫
+        pullbackPushforwardBaseChangeIso A ((Category.comp_id _).trans H.hom_inv_id.symm)
+          ((isIso_iff_isHomeomorph (𝟙 X)).1 inferInstance).isInducing
+          ((isIso_iff_isHomeomorph H.hom).1 inferInstance).isInducing
+          ((isIso_iff_isHomeomorph H.hom).1 inferInstance).surjective ≪≫
+        Functor.isoWhiskerRight (pullbackIdIso A X) _ ≪≫ Functor.leftUnitor _ :=
+  (rfl)
+
+/-- At a sheaf `F` on `X`, the morphism `H.inv^* F ⟶ H.hom_* F` of
+`TopCat.Sheaf.pullbackInvIsoPushforwardHom` is the pullback along `H.inv` of the inverse of
+`TopCat.Sheaf.pushforwardId` at `F`, followed by the base change morphism of the square
+`𝟙 X ≫ 𝟙 X = H.hom ≫ H.inv` at `F` and by the pushforward along `H.hom` of
+`TopCat.Sheaf.pullbackIdIso` at `F`. -/
+theorem pullbackInvIsoPushforwardHom_hom_app (F : X.Sheaf A) :
+    (pullbackInvIsoPushforwardHom A H).hom.app F =
+      (pullback A H.inv).map ((pushforwardId A).inv.app F) ≫
+        (pullbackPushforwardBaseChange A ((Category.comp_id _).trans H.hom_inv_id.symm)).app F ≫
+        (pushforward A H.hom).map ((pullbackIdIso A X).hom.app F) := by
+  simp only [pullbackInvIsoPushforwardHom_def, Iso.trans_hom, NatTrans.comp_app]
+  rw [pullbackPushforwardBaseChangeIso_hom]
+  simp
+
+/-- On stalks, the isomorphism `H.inv^* F ≅ H.hom_* F` of
+`TopCat.Sheaf.pullbackInvIsoPushforwardHom` is the identity: at a point `x` of `X`, read through
+`TopCat.Sheaf.stalkPullbackIso` for `H.inv` at `H.hom x` and Mathlib's comparison map
+`TopCat.Presheaf.stalkPushforward` for `H.hom` at `x`, its map on the stalks at `H.hom x` is the
+identification `TopCat.Presheaf.stalkSpecializes` of the stalks of `F` at the equal points
+`H.inv (H.hom x)` and `x`. -/
+@[reassoc]
+theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app
+    (F : X.Sheaf A) (x : X) :
+    (stalkPullbackIso _ H.inv F (H.hom x)).hom ≫
+        (Presheaf.stalkFunctor A (H.hom x)).map ((pullbackInvIsoPushforwardHom A H).hom.app F).hom ≫
+        F.presheaf.stalkPushforward A H.hom x =
+      F.presheaf.stalkSpecializes (specializes_of_eq (by simp)) := by
+  have h1 := stalkFunctor_map_pullbackPushforwardBaseChange_app A
+    ((Category.comp_id _).trans H.hom_inv_id.symm) F x
+  have h2 := (Iso.hom_comp_eq_id _).1
+    (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app F x)
+  have h3 := Presheaf.stalkPushforward_naturality (C := A) H.hom
+    ((pullbackIdIso A X).hom.app F).hom x
+  have h4 := stalkPullbackIso_hom_naturality H.inv ((pushforwardId A).inv.app F) (H.hom x)
+  rw [pullbackInvIsoPushforwardHom_hom_app, ObjectProperty.FullSubcategory.comp_hom,
+    ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Functor.map_comp]
+  refine (whisker_eq _ ((Category.assoc _ _ _).trans
+    (whisker_eq _ (Category.assoc _ _ _)))).trans ?_
+  refine (whisker_eq _ (whisker_eq _ (whisker_eq _ h3))).trans ?_
+  refine (whisker_eq _ (whisker_eq _ ((whisker_eq _ (whisker_eq _ h2)).trans h1))).trans ?_
+  refine (Category.assoc _ _ _).symm.trans ((eq_whisker h4.symm _).trans ?_)
+  refine (Category.assoc _ _ _).trans ((whisker_eq _ (Iso.hom_inv_id_assoc _ _)).trans ?_)
+  refine (Category.assoc _ _ _).symm.trans
+    ((eq_whisker (Presheaf.stalkSpecializes_stalkFunctor_map _ _).symm _).trans ?_)
+  exact (Category.assoc _ _ _).trans ((whisker_eq _
+    (stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward F x)).trans (Category.comp_id _))
+
+end Iso
 
 variable {Z Z' : TopCat.{v}} {g' : Y' ⟶ Z'} {k : Z' ⟶ Z} {g : Y ⟶ Z}
 
