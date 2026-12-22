@@ -23,7 +23,8 @@ Tau Ceti's `TauCeti.orderPolytope P` is the set of monotone functions `P → ℝ
 `TauCeti.volume_Icc_inter_setOf_monotone` uses; from it, this file shows that it is convex
 (`TauCeti.convex_orderPolytope`), closed and compact in the product topology
 (`TauCeti.isClosed_orderPolytope`, `TauCeti.isCompact_orderPolytope`, and the
-`CompactSpace` instance on it), that it is nonempty, since it contains `0`
+`CompactSpace` instance on it), that it contains each constant function with value in `[0, 1]`
+(`TauCeti.const_mem_orderPolytope`), so that it is nonempty, since it contains `0`
 (`TauCeti.zero_mem_orderPolytope`, and the `Nonempty` instance on it),
 and, for a finite partial order, that it has nonempty interior
 (`TauCeti.interior_orderPolytope_nonempty`). For `P = Fin n` it is the `n`-simplex in ordered
@@ -75,9 +76,14 @@ compact space. -/
 instance : CompactSpace (orderPolytope P) :=
   isCompact_iff_compactSpace.1 isCompact_orderPolytope
 
+/-- A constant function with value in `[0, 1]` lies in the order polytope. -/
+theorem const_mem_orderPolytope {c : ℝ} (hc : c ∈ Icc 0 1) :
+    (fun _ ↦ c : P → ℝ) ∈ orderPolytope P :=
+  mem_orderPolytope.2 ⟨fun _ ↦ hc, monotone_const⟩
+
 /-- The zero function lies in the order polytope. -/
 theorem zero_mem_orderPolytope : (0 : P → ℝ) ∈ orderPolytope P :=
-  mem_orderPolytope.2 ⟨fun _ ↦ ⟨le_rfl, zero_le_one⟩, monotone_const⟩
+  const_mem_orderPolytope (left_mem_Icc.2 zero_le_one)
 
 /-- The order polytope is nonempty: it contains the zero function. -/
 instance : Nonempty (orderPolytope P) :=
