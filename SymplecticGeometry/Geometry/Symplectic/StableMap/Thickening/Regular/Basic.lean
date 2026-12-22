@@ -10,16 +10,15 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.InhomogeneousPert
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
 
 /-!
-# The regular locus of the thickened spaces: the frozen term and the pullback along an unfolding
+# The regular locus of the thickened spaces: the pullback perturbation term and the frozen term
 
 This file begins the regular locus of the thickened spaces of stable maps ([Pardon2016],
-Definition 9.2.5). It studies the pullback along an unfolding of a chart: how it changes under a
-homeomorphism of fibres, which the moving term (`Thickening/Regular/MovingPullback/Basic.lean`)
-uses. Its derivative in the marks, which serves the mark term
+Definition 9.2.5). It builds the perturbation term of a thickening datum along an isomorphism to a
+fibre of its chart, and from these the frozen perturbation term of a thickened map. The
+derivative in the marks of the pullback along an unfolding, which serves the mark term
 (`Thickening/Regular/MarkTerm/Basic.lean`) and the derivative of the moving term
 (`Thickening/Regular/MovingPullback/Deriv.lean`), is stated for any relative form of a chart in
-`Thickening/PullbackIsoDeriv.lean` (`SymplecticGeometry.CurveChart.pullbackIsoDeriv`). It ends
-with the frozen perturbation term of a thickened map.
+`Thickening/PullbackIsoDeriv.lean` (`SymplecticGeometry.CurveChart.pullbackIsoDeriv`).
 
 * `SymplecticGeometry.StableMap.Datum.pullbackPerturbation J α φ`: for a thickening datum `α`
   and an isomorphism `φ` from a marked curve to a fibre of its chart, the perturbation term with
@@ -31,6 +30,10 @@ with the frozen perturbation term of a thickened map.
   (`SymplecticGeometry.StableMap.Datum.isPointwiseTerm_complexAntilinearPart_pullback`); since
   these terms are linear in `e`, it is
   `SymplecticGeometry.StableMap.Perturbation.ofPointwiseLinear` of them.
+* `SymplecticGeometry.StableMap.Datum.pullback_trans_eq_of_fibreHomeomorph`: the pullback of
+  the perturbation along an isomorphism followed by an arrow between fibres of the chart that is
+  the identity on its total space is the pullback along the isomorphism alone. The moving term
+  (`Thickening/Regular/MovingPullback/Basic.lean`) uses it.
 * `SymplecticGeometry.StableMap.ThickenedMap.frozenPerturbation x`: for a thickened map `x`, the
   sum over the data `α` of the terms of `α` along the fixed isomorphisms `x.φ α`, each read on
   the `α`-th factor of the parameters `(α : A) → α.val.E`, for the structure `Jfam x.p`. It is

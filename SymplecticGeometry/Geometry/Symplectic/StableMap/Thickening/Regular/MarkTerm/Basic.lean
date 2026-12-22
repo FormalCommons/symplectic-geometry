@@ -311,8 +311,6 @@ theorem isMultipointTerm_markTerm (e : α.val.E) :
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)).contMDiff.comp_contMDiffOn
         (((α.val.chart.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv (w α)
           (α.val.chart.perturbationForms_le_smoothRelativeForms (α.val.perturbation e).property)
-          (α.val.chart.perturbationForms_le_relativeFormsVanishingNear_nodes
-            (α.val.perturbation e).property)
           (x.φ α z) y₀).comp contMDiffOn_fst
             (Set.mapsTo_fst_prod (t := (Set.univ : Set (Fin α.val.r → M))))).clm_apply
             ((x.contMDiff_markDirection_comp α (x.φ α).perm.symm).comp
