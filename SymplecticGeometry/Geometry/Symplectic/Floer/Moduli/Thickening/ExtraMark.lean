@@ -33,9 +33,9 @@ The component that carries the mark is therefore not trivial in the sense of
   through the face depends only on `t`, so its derivative has rank at most one
   at each `cylinderPoint`, which every point of the punctured cylinder is
   (`Floer.TrajectoryDomain.exists_cylinderPoint_eq`; Tau Ceti's `TauCeti.mfderiv_comp_snd`,
-  `Floer.ThickenedTrajectory.not_trivial_cylinder_of_marking_inr`).
+  `Floer.ThickenedTrajectory.not_isTrivialComponent_cylinders_of_marking_inr`).
 
-`Floer.ThickenedTrajectory.not_trivial_component_marking_inr` puts the two cases together.
+`Floer.ThickenedTrajectory.not_isTrivialComponent_marking_inr` puts the two cases together.
 
 ## References
 
@@ -124,18 +124,17 @@ theorem not_forall_sphereMap_eq_of_marking_inr (α : A) (k : Fin α.val.2.r) {v 
   rw [hfc, mfderiv_const, ContinuousLinearMap.toLinearMap_zero, LinearMap.rank_zero]
   exact zero_le_one
 
-/-- **No extra mark lies on a cylinder where the flow line is constant and the map does not depend
-on `s`.** If the extra mark `k` of a datum `α` lies on the cylinder `i`, then the flow line of the
-cylinder is not constant or its map depends on `s`: otherwise the map read through the face would
+/-- **No extra mark lies on a trivial cylinder.** If the extra mark `k` of a datum `α` lies on the
+cylinder `i`, then that cylinder is not trivial (`PreTrajectory.IsTrivialComponent`): its flow
+line is not constant or its map depends on `s`. Otherwise the map read through the face would
 depend only on `t` on the cylinder, so that its derivative would have rank at most one, and it
 could not be transverse to the divisor at the mark. -/
-theorem not_trivial_cylinder_of_marking_inr (α : A) (k : Fin α.val.2.r)
+theorem not_isTrivialComponent_cylinders_of_marking_inr (α : A) (k : Fin α.val.2.r)
     {i : Fin (x.domain.length + 1)}
     (hk : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
       ((x.marking α).point (.inr k))).1 = x.domain.cylinders i) :
-    ¬((∀ s s', x.flowLine i s = x.flowLine i s') ∧
-      ∀ s s' t, x.cylinderMap i (s, t) = x.cylinderMap i (s', t)) := by
-  rintro ⟨hℓ, hu⟩
+    ¬x.IsTrivialComponent (x.domain.cylinders i) := by
+  intro h
   have hp := x.mk_segmentIncl_marking_point_inr_mem_punctured α k
   set P := x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
     ((x.marking α).point (.inr k))
@@ -145,11 +144,7 @@ theorem not_trivial_cylinder_of_marking_inr (α : A) (k : Fin α.val.2.r)
     hy.trans (Subtype.ext (congrArg (Quotient.mk _) hPeq.symm))
   set f := fun z ↦ x.faceMap α.val.fst.val.e (x.domain.cylinderPoint i z)
   have hfs : f = (fun t ↦ f (0, t)) ∘ Prod.snd := funext fun z ↦
-    x.faceMap_eq_of_map_eq _ <| by
-      rw [PreTrajectory.map_cylinderPoint, PreTrajectory.map_cylinderPoint,
-        ← PreTrajectory.cylinderMap_apply, ← PreTrajectory.cylinderMap_apply, hu z.1 0 z.2]
-      exact congrArg _ (congrArg _ (Subtype.ext (by
-        rw [SimplexFlowLine.coe_curve_apply, SimplexFlowLine.coe_curve_apply, hℓ z.1 0])))
+    x.faceMap_eq_of_map_eq _ <| by simpa using h.map_cylinderPoint_add z.1 0 z.2
   have hs := TrajectoryDomain.fst_segmentIncl_mem_segmentSet (x.start_lt_stop α)
     ((x.marking α).point (.inr k))
   have hz : f y ∈ simplexIncl M _ '' α.val.2.divisor := by
@@ -166,18 +161,18 @@ theorem not_trivial_cylinder_of_marking_inr (α : A) (k : Fin α.val.2.r)
 /-- **No extra mark lies on a trivial component.** The component of the domain that carries the
 extra mark `k` of a datum `α` is not trivial (`PreTrajectory.IsTrivialComponent`): it is not
 a cylinder whose flow line is constant and whose map does not depend on `s`
-(`not_trivial_cylinder_of_marking_inr`), nor a sphere where `u` is constant
+(`not_isTrivialComponent_cylinders_of_marking_inr`), nor a sphere where `u` is constant
 (`not_forall_sphereMap_eq_of_marking_inr`). -/
-theorem not_trivial_component_marking_inr (α : A) (k : Fin α.val.2.r) :
+theorem not_isTrivialComponent_marking_inr (α : A) (k : Fin α.val.2.r) :
     ¬x.IsTrivialComponent (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
       ((x.marking α).point (.inr k))).1 := by
-  rw [PreTrajectory.isTrivialComponent_def]
-  rintro ⟨hcyl, hsph⟩
+  intro h
   by_cases hv : (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
       ((x.marking α).point (.inr k))).1 ∈ range x.domain.cylinders
   · obtain ⟨i, hi⟩ := hv
-    exact x.not_trivial_cylinder_of_marking_inr α k hi.symm (hcyl i hi)
-  · exact x.not_forall_sphereMap_eq_of_marking_inr α k hv rfl (hsph hv)
+    exact x.not_isTrivialComponent_cylinders_of_marking_inr α k hi.symm (hi ▸ h)
+  · exact x.not_forall_sphereMap_eq_of_marking_inr α k hv rfl
+      ((x.isTrivialComponent_iff_of_notMem_range hv).1 h)
 
 end ThickenedTrajectory
 

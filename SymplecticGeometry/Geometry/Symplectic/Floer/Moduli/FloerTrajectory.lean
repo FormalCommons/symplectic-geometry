@@ -85,9 +85,9 @@ trivial components (`SymplecticGeometry.Floer.PreTrajectory.IsTrivialComponent`)
 * `SymplecticGeometry.Floer.Trajectory.IsStable.two_lt_encard_specialPoints`: on a stable
   trajectory every trivial component carries more than two special points. On a trivial cylinder
   the dilations `z ↦ e^{2πc} z` preserve `w`
-  (`SymplecticGeometry.Floer.Trajectory.IsTrivialComponent.normalizationMap_exp_mul`), so with
+  (`SymplecticGeometry.Floer.PreTrajectory.IsTrivialComponent.normalizationMap_exp_mul`), so with
   only the special points `0` and `∞` they would give infinitely many symmetries
-  (`IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`).
+  (`PreTrajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`).
 * `SymplecticGeometry.Floer.Trajectory.isStable_iff_forall_trivial`: the stability criterion, a
   trajectory is stable exactly when each of its trivial components carries three or more special
   points. The converse of the previous result is
@@ -103,7 +103,7 @@ moduli space of stable maps is (`SymplecticGeometry.StableMap`), and conjugation
 along an isomorphism is Mathlib's `CategoryTheory.Iso.conjAut`. The proof of
 `SymplecticGeometry.Floer.Trajectory.autMulEquivIsotropy` follows that of Tau Ceti's
 `TauCeti.NodalGluing.AuxiliaryMarkedCurve.autMulEquivIsotropy`. The proof of
-`Trajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`
+`PreTrajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`
 adapts that of Tau Ceti's `Diffeomorph.infinite_fixingSubgroup_of_encard_le_two` to the dilations
 fixing `0` and `∞`, and its injectivity step adapts Tau Ceti's private
 `TauCeti.NodalGluing.AuxiliaryAut.injective_ofComponent_isotropy`, which proves
@@ -501,11 +501,21 @@ theorem normalizationMap_spherePoint (y₀ : M × AddCircle (1 : ℝ) × orderPo
   rw [x.normalizationMap_of_mem y₀ (x.domain.mk_mem_punctured_of_notMem_range hv z)]
   exact congrArg x.map (Subtype.ext (x.domain.coe_spherePoint hv z).symm)
 
-variable {x} in
+end Trajectory
+
+namespace PreTrajectory.IsTrivialComponent
+
+open Trajectory
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {x : Trajectory σ p q}
+
+open scoped ContDiff
+
 /-- **On a trivial cylinder, the dilations preserve `w`.** If the cylinder `i` is trivial, the
 dilation `z ↦ e^{2πc} z` of its component, the translation by `c` in `s`, preserves the map `w`
 extended to the normalization by any value `y₀`. -/
-theorem IsTrivialComponent.normalizationMap_exp_mul {i : Fin (x.domain.length + 1)}
+theorem normalizationMap_exp_mul {i : Fin (x.domain.length + 1)}
     (h : x.IsTrivialComponent (x.domain.cylinders i))
     (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) (c : ℝ) (z : ℂ) :
     x.normalizationMap y₀
@@ -526,13 +536,12 @@ theorem IsTrivialComponent.normalizationMap_exp_mul {i : Fin (x.domain.length + 
   rw [hmul, hzst, normalizationMap_cylinderExp, normalizationMap_cylinderExp,
     h.map_cylinderPoint_add]
 
-variable {x} in
 /-- **A trivial cylinder with two special points has infinitely many symmetries.** If the cylinder
 `i` is trivial and carries at most two special points, so that they are `0` and `∞`, the isotropy
 group of its map `w`, extended to the normalization by any value `y₀`, is infinite: it contains
 the dilations `z ↦ e^{2πc} z` of the cylinder, extended by the identity on the other components
 (Tau Ceti's `NodalGluing.AuxiliaryAut.ofComponent`), one for each real `c`. -/
-theorem IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two
+theorem infinite_isotropy_of_encard_specialPoints_le_two
     {i : Fin (x.domain.length + 1)}
     (h : x.IsTrivialComponent (x.domain.cylinders i))
     (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
@@ -563,7 +572,7 @@ theorem IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two
     | infty => simp [φ]
     | coe z =>
       simp only [φ, a, Subgroup.coe_inclusion, OnePoint.dilationFixingZeroInfty_apply_coe,
-        Units.val_mk0, IsTrivialComponent.normalizationMap_exp_mul h]
+        Units.val_mk0, h.normalizationMap_exp_mul]
   refine Infinite.of_injective (fun c ↦ ⟨_, hmem c⟩) fun c c' hcc' ↦ ?_
   have := OnePoint.dilationFixingZeroInfty_injective (Subgroup.inclusion_injective _
     (NodalGluing.AuxiliaryAut.ofComponent_injective _ (Subtype.ext (Subtype.mk.inj hcc'))))
@@ -571,13 +580,22 @@ theorem IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two
   have hπ : (2 * Real.pi) ≠ 0 := by positivity
   simpa [mul_assoc, hπ] using this
 
+end PreTrajectory.IsTrivialComponent
+
+namespace Trajectory
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} (x : Trajectory σ p q)
+
+open scoped ContDiff
+
 /-- **On a stable trajectory, every trivial component carries three or more special points.** If
 the trajectory is stable, each component of its domain on which its data are trivial
 (`IsTrivialComponent`), sphere or cylinder, has more than two special points. On a sphere, `w` is
 constant, and this is Tau Ceti's
 `NodalGluing.AuxiliaryAut.two_lt_encard_specialPoints_of_finite_isotropy`; on a cylinder, the
 dilations would otherwise give infinitely many symmetries
-(`IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`). -/
+(`PreTrajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`). -/
 theorem IsStable.two_lt_encard_specialPoints (hx : x.IsStable) {v : x.domain.V}
     (hv : x.IsTrivialComponent v) :
     2 < (x.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard := by
@@ -588,7 +606,7 @@ theorem IsStable.two_lt_encard_specialPoints (hx : x.IsStable) {v : x.domain.V}
   · obtain ⟨i, rfl⟩ := hcyl
     exact lt_of_not_ge fun hs ↦
       not_finite_iff_infinite.2
-        (IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two hv y₀ hs) this
+        (hv.infinite_isotropy_of_encard_specialPoints_le_two y₀ hs) this
   · refine NodalGluing.AuxiliaryAut.two_lt_encard_specialPoints_of_finite_isotropy
       (u := x.normalizationMap y₀) (fun z z' ↦ ?_) (Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞)
     simp [normalizationMap_spherePoint x y₀ hcyl, ← PreTrajectory.sphereMap_apply,
