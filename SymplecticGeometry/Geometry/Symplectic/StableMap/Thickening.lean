@@ -454,8 +454,7 @@ theorem chartPoint_map_hom_apply (f : x ⟶ y) (α : A) (w : Σ i, x.curve.X i) 
 
 /-- An arrow of thickened maps preserves the points of the bases of the charts. -/
 theorem b_eq_of_hom (f : x ⟶ y) (α : A) : x.b α = y.b α := by
-  obtain ⟨q⟩ := (inferInstance : Nonempty (GluedCurve x.curve.data))
-  obtain ⟨w, -⟩ := Quotient.exists_rep q
+  obtain ⟨w⟩ : Nonempty (Σ i, x.curve.X i) := inferInstance
   rw [← x.proj_chartPoint α w, ← chartPoint_map_hom_apply f α w, proj_chartPoint]
 
 /-- **Arrows of thickened maps** from an arrow of the map groupoid between thickened maps with
@@ -555,8 +554,7 @@ theorem isIsomorphic_of_chartImage_le (hA : A.Nonempty) (hp : x.p = y.p) (he : x
     obtain ⟨w', hw'⟩ := y.mem_chartImage_iff.mp (h (x.mk_mem_chartImage w))
     exact ⟨w', congrArg Prod.fst hw', fun γ ↦ congrFun (congrArg Prod.snd hw') γ⟩
   have hb : x.b α = y.b α := by
-    obtain ⟨q⟩ := (inferInstance : Nonempty (GluedCurve x.curve.data))
-    obtain ⟨w, -⟩ := Quotient.exists_rep q
+    obtain ⟨w⟩ : Nonempty (Σ i, x.curve.X i) := inferInstance
     obtain ⟨w', -, hw'⟩ := hw w
     rw [← x.proj_chartPoint α w, ← hw' α, proj_chartPoint]
   -- Compose `φ α` of `x` with the inverse of `φ α` of `y`, over a common point of the base.
