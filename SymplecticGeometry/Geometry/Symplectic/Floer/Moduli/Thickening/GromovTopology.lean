@@ -52,11 +52,11 @@ The construction follows that of `Floer.MarkedTrajectory`, `Floer.MarkedTrajecto
 `Floer.MarkedTrajectory.Iso.instSubsingleton`, `Floer.markedModuli` and `Floer.forgetMarks` in
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GromovTopology`, with the groupoid of
 thickened trajectories in place of that of trajectories. The graphs and the topologies follow
-`Floer.MarkedTrajectory.Iso.graph_eq`, `Floer.markedModuli.graph`, `Floer.markedModuli.graph_mk`,
-`Floer.markedModuli.isInducing_graph`, `Floer.markedModuli.continuous_graph`,
-`Floer.trajectoryModuli.instTopologicalSpace`, `Floer.isOpen_trajectoryModuli_iff`,
-`Floer.continuous_trajectoryModuli_iff` and `Floer.continuous_forgetMarks` in the same file, with
-the labels `pos` added to the graph of a class.
+`Floer.markedModuli.graph`, `Floer.markedModuli.graph_mk`, `Floer.markedModuli.isInducing_graph`,
+`Floer.markedModuli.continuous_graph`, `Floer.trajectoryModuli.instTopologicalSpace`,
+`Floer.isOpen_trajectoryModuli_iff`, `Floer.continuous_trajectoryModuli_iff` and
+`Floer.continuous_forgetMarks` in the same file, with the labels `pos` added to the graph of a
+class.
 
 ## Main definitions
 
@@ -97,6 +97,8 @@ the labels `pos` added to the graph of a class.
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], Definitions 10.2.3 and 10.3.2, and the
   description after Definition 9.1.3, for the Gromov topology.
+* [J. Pardon, *Contact homology and virtual fundamental cycles*][Pardon2019], Definition 2.23,
+  for the analogous Gromov topology in that setting.
 -/
 
 public noncomputable section
@@ -345,12 +347,8 @@ obstruction spaces of the data, a nonempty compact subset of the product of the 
 `M × S¹ × Δⁿ` and that product (`coe_graph`, `mem_graph_iff`). It does not see `pos`. -/
 def graph : TopologicalSpace.NonemptyCompacts
     (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
-      (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E)) where
-  carrier := (fun c : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
-      (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) ↦ (c.1, c.2, x.e)) ''
-        x.toMarkedPreTrajectory.graph
-  isCompact' := x.toMarkedPreTrajectory.graph.isCompact.image (by fun_prop)
-  nonempty' := x.toMarkedPreTrajectory.graph.nonempty.image _
+      (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) × ((α : A) → α.val.2.E)) :=
+  x.toMarkedPreTrajectory.graph.map (fun c ↦ (c.1, c.2, x.e)) (by fun_prop)
 
 /-- The graph of a marked thickened trajectory, as a set, is the image of the graph of its marked
 pre-trajectory under `(c, y) ↦ (c, y, e)`. -/
@@ -360,10 +358,11 @@ theorem coe_graph :
       (fun c : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r')) ×
         (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) ↦ (c.1, c.2, x.e)) ''
           x.toMarkedPreTrajectory.graph :=
-  (rfl)
+  TopologicalSpace.NonemptyCompacts.coe_map _ _
 
 /-- **The points of the graph.** A point `(c, y, v)` lies in the graph of a marked thickened
 trajectory exactly when `(c, y)` lies in the graph of its marked pre-trajectory and `v = e`. -/
+@[simp]
 theorem mem_graph_iff {c : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r'))}
     {y : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)} {v : (α : A) → α.val.2.E} :
     (c, y, v) ∈ x.graph ↔ (c, y) ∈ x.toMarkedPreTrajectory.graph ∧ v = x.e := by

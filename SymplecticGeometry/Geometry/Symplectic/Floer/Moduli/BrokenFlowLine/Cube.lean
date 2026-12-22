@@ -67,13 +67,13 @@ theorem apply_mem_cubeCurve (ℓ : SimplexFlowLine n) {x : Fin (n - 1) → ℝ}
     (hr : ∀ j : Fin (n - 1), n ≤ (ℓ.startVertex : ℕ) + j → (j : ℕ) + 2 + ℓ.endVertex ≤ n →
       ℓ.ratio j = x j) (s : ℝ) : ℓ s ∈ cubeCurve x := by
   refine mem_cubeCurve_iff.2 ⟨ℓ.apply_mem_orderPolytope s, fun j ↦ ?_⟩
-  have hb := TauCeti.mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope s)
   have hpos (k : Fin n) := ℓ.apply_pos_iff_le_startVertex_add s k
   have hone (k : Fin n) := ℓ.apply_eq_one_iff_le_endVertex_add s k
   have hj := j.isLt
   -- a coordinate that is `0` along the line, and one that is `1`
   have zero (k : Fin n) (hk : ¬n ≤ (ℓ.startVertex : ℕ) + k) : sin (π * ℓ s k / 2) = 0 := by
-    rw [le_antisymm (not_lt.1 (mt (hpos k).1 hk)) (hb.1 k).1, mul_zero, zero_div, sin_zero]
+    rw [le_antisymm (not_lt.1 (mt (hpos k).1 hk)) (ℓ.apply_mem_Icc s k).1, mul_zero, zero_div,
+      sin_zero]
   have one (k : Fin n) (hk : n ≤ (ℓ.endVertex : ℕ) + k) : cos (π * ℓ s k / 2) = 0 := by
     rw [(hone k).2 hk, mul_one, cos_pi_div_two]
   by_cases h0 : n ≤ (ℓ.startVertex : ℕ) + j

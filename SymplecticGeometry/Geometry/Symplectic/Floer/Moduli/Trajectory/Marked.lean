@@ -79,7 +79,11 @@ isomorphism that intertwines their maps `w`
   loop over it.
 * `SymplecticGeometry.Floer.MarkedPreTrajectory.toCurve_gluedCurveHomeomorph_of_iso`: `toCurve`
   is compatible with isomorphisms of marked domains, from
-  `StableCurve.TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph`.
+  `StableCurve.TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph`, and so with arrows that
+  keep the extra marks (`MarkedPreTrajectory.KeepsExtraMarks.toCurve_gluedCurveHomeomorph`).
+* `SymplecticGeometry.Floer.MarkedPreTrajectory.KeepsExtraMarks.graph_eq`: for compact `M`, an
+  arrow of pre-trajectories that keeps the extra marks preserves the graph, and the point of the
+  marked domain (`MarkedPreTrajectory.KeepsExtraMarks.toModuli_markedDomain_eq`).
 * `SymplecticGeometry.Floer.MarkedPreTrajectory.hom_ext_of_keepsExtraMarks`: there is at most one
   arrow of pre-trajectories that keeps the extra marks, since a stable tree of spheres has no
   automorphism but the identity (`StableCurve.TreeCurve.Iso.subsingleton_of_isStable`).
@@ -564,23 +568,37 @@ theorem toCurve_gluedCurveHomeomorph_of_iso {x y : MarkedPreTrajectory σ p q r}
   rw [toCurve_def, toCurve_def]
   exact TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph f _ _ w
 
+namespace KeepsExtraMarks
+
+variable {x} {y : MarkedPreTrajectory σ p q r} {f : x.toPreTrajectory ⟶ y.toPreTrajectory}
+
 /-- **`toCurve` is compatible with arrows that keep the extra marks.** For an arrow `f` of
 pre-trajectories from `x` to `y` that keeps the extra marks, `toCurve` of `y` at the image of a
 point `w` of the glued curve of `x` under the isomorphism of domains of `f` is `toCurve` of `x`
 at `w`. -/
-theorem KeepsExtraMarks.toCurve_gluedCurveHomeomorph {x y : MarkedPreTrajectory σ p q r}
-    {f : x.toPreTrajectory ⟶ y.toPreTrajectory} (hf : KeepsExtraMarks x y f)
+theorem toCurve_gluedCurveHomeomorph (hf : KeepsExtraMarks x y f)
     (w : GluedCurve x.domain.data) :
     y.toCurve ((PreTrajectory.Iso.domainIso f).toIso.gluedCurveHomeomorph w) = x.toCurve w := by
   rw [← hf.toIso_markedDomainIso]
-  exact toCurve_gluedCurveHomeomorph_of_iso _ w
+  exact toCurve_gluedCurveHomeomorph_of_iso hf.markedDomainIso w
 
-/-- **Arrows that keep the extra marks keep the graph.** For compact `M`, if an arrow of
-pre-trajectories from `x` to `y` keeps the extra marks, then `x` and `y` have the same graph. -/
-theorem KeepsExtraMarks.graph_eq [CompactSpace M] {x y : MarkedPreTrajectory σ p q r}
-    {f : x.toPreTrajectory ⟶ y.toPreTrajectory} (hf : KeepsExtraMarks x y f) :
-    x.graph = y.graph := by
-  -- The isomorphism carries the punctured domain of `x` onto that of `y`
+/-- If an arrow of pre-trajectories from `x` to `y` keeps the extra marks, the marked domains of
+`x` and `y` have the same point in the space of stable curves. -/
+theorem toModuli_markedDomain_eq (hf : KeepsExtraMarks x y f) :
+    x.markedDomain.toModuli x.isStable_markedDomain =
+      y.markedDomain.toModuli y.isStable_markedDomain :=
+  TreeCurve.toModuli_eq_of_iso _ hf.markedDomainIso _ _
+
+/-- If an arrow of pre-trajectories from `x` to `y` keeps the extra marks, `toCurve` of `x` and
+of `y` have the same range: the fibre of the universal curve over the common point of their marked
+domains. -/
+theorem range_toCurve_eq (hf : KeepsExtraMarks x y f) : range x.toCurve = range y.toCurve := by
+  rw [range_toCurve, range_toCurve, hf.toModuli_markedDomain_eq]
+
+/-- **Marked pre-trajectories related by an arrow that keeps the extra marks have the same
+graph**, for compact `M`. -/
+theorem graph_eq [CompactSpace M] (hf : KeepsExtraMarks x y f) : x.graph = y.graph := by
+  -- The isomorphism of domains carries the punctured domain of `x` onto that of `y`
   -- (`TrajectoryDomain.puncturedHomeomorph`), compatibly with `toCurve` and with the maps `w`.
   refine TopologicalSpace.NonemptyCompacts.ext ?_
   rw [coe_graph, coe_graph, ← (TrajectoryDomain.puncturedHomeomorph
@@ -588,6 +606,8 @@ theorem KeepsExtraMarks.graph_eq [CompactSpace M] {x y : MarkedPreTrajectory σ 
   refine congrArg (closure ∘ range) (funext fun z ↦ ?_)
   rw [Function.comp_apply, TrajectoryDomain.coe_puncturedHomeomorph_apply,
     hf.toCurve_gluedCurveHomeomorph, PreTrajectory.Iso.map_puncturedHomeomorph]
+
+end KeepsExtraMarks
 
 /-- **The projection of the graph** to the universal curve is the range of `toCurve`, for compact
 Hausdorff `M`. -/
