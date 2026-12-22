@@ -15,6 +15,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Tra
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.CategoryTheory.Conj
+import SymplecticGeometry.CategoryTheory.Endomorphism
 import SymplecticGeometry.CategoryTheory.InducedCategory
 import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreIso
 
@@ -60,6 +61,8 @@ vanish off the segment of `α`.
   `Floer.ThickenedTrajectory.isoSubgroupoid` of the groupoid of pre-trajectories of the
   isomorphisms that keep the thickening data (`Floer.ThickenedTrajectory.KeepsThickening`): those
   that keep `start`, `stop` and `e`, and carry each extra mark to the extra mark of the same label.
+* `Floer.ThickenedTrajectory.toPreTrajectoryAut x`: the injective homomorphism from the
+  automorphisms of a thickened trajectory to those of its pre-trajectory.
 * `Floer.ThickenedTrajectory.Iso.markingIso e α` and `Floer.ThickenedTrajectory.Iso.markedSegmentIso
   e α`: the restriction of an isomorphism to the segment of `α`, as an isomorphism of the curves
   marked by `marking α` and as an isomorphism of the marked segments; forgetting the extra marks
@@ -564,7 +567,40 @@ composites and inverses of the isomorphisms of domains (`PreTrajectory.domainIso
 instance : Groupoid.{0} (ThickenedTrajectory σ p q h 𝔰 A) :=
   InducedWideGroupoid.groupoid isoSubgroupoid isWide_isoSubgroupoid
 
+/-- An arrow of thickened trajectories preserves the vectors of the obstruction spaces. -/
+theorem e_eq_of_hom (f : x ⟶ y) : x.e = y.e :=
+  funext fun α ↦ ((Iso.keepsThickening f).e_eq α).symm
+
 end Groupoid
+
+/-! #### The automorphisms of the underlying pre-trajectory -/
+
+section ToPreTrajectoryAut
+
+variable (x : ThickenedTrajectory σ p q h 𝔰 A)
+
+/-- **The automorphism of the underlying pre-trajectory** of an automorphism of a thickened
+trajectory, as a group homomorphism: the action on automorphisms of the inclusion of the groupoid
+of thickened trajectories in that of pre-trajectories. It is injective
+(`toPreTrajectoryAut_injective`), since an isomorphism of thickened trajectories is an isomorphism
+of pre-trajectories with a property. -/
+def toPreTrajectoryAut : Aut x →* Aut x.toPreTrajectory :=
+  (InducedWideGroupoid.inclusion isoSubgroupoid isWide_isoSubgroupoid ⋙
+    inducedFunctor toPreTrajectory).mapAut x
+
+/-- The automorphism of the underlying pre-trajectory of an automorphism of a thickened trajectory
+is its isomorphism of pre-trajectories. -/
+@[simp]
+theorem toPreTrajectoryAut_apply_asIso_hom (g : Aut x) :
+    (x.toPreTrajectoryAut g).asIso.hom = (g.asIso.hom : x.Iso x).val.hom :=
+  (rfl)
+
+/-- Distinct automorphisms of a thickened trajectory have distinct automorphisms of the underlying
+pre-trajectory. -/
+theorem toPreTrajectoryAut_injective : Function.Injective x.toPreTrajectoryAut :=
+  Functor.mapAut_injective _ x
+
+end ToPreTrajectoryAut
 
 /-! #### The restriction of an isomorphism to the marked segments -/
 

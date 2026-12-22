@@ -22,6 +22,8 @@ Both come with the same API, stated with the arrows `x ⟶ y` of the groupoid: t
 object, the criterion `mk_eq_mk_iff` for two classes to agree, the induction principle `ind`,
 the surjectivity of `mk`, the instances saying when there are no classes or some class, and the
 functions `lift` on classes defined by functions on objects that are constant along arrows.
+For a property `P`, `liftSubtype` defines in the same way a function on a set `S` of classes,
+from a function on the objects whose class lies in `S` that may use that membership.
 
 The criterion for the full quotient is Tau Ceti's `TauCeti.isomorphismClassesMk_eq_iff`.
 -/
@@ -148,6 +150,23 @@ def lift {β : Sort w} (f : ∀ x, P x → β) (hf : ∀ x y hx hy, (x ⟶ y) �
 @[simp]
 theorem lift_mk {β : Sort w} (f : ∀ x, P x → β) (hf : ∀ x y hx hy, (x ⟶ y) → f x hx = f y hy)
     (x : C) (hx : P x) : lift f hf (mk x hx) = f x hx :=
+  (rfl)
+
+/-- **Functions on a set of classes**: for a set `S` of classes, the function on `S` defined by a
+function `f x hx hS` on the objects whose class lies in `S`, which may depend on the proof `hS`
+of that membership and takes the same value at the source and the target of each arrow. -/
+def liftSubtype {S : Set P.IsoClasses} {β : Sort w} (f : ∀ x hx, mk x hx ∈ S → β)
+    (hf : ∀ x y hx hy hS hS', (x ⟶ y) → f x hx hS = f y hy hS') : S → β :=
+  fun c ↦ Quotient.hrecOn (motive := fun c ↦ c ∈ S → β) c.val (fun x ↦ f x.val x.property)
+    (fun x y ⟨e⟩ ↦ Function.hfunext
+      (congrArg (· ∈ S) (mk_eq_mk_of_hom x.property y.property e.hom))
+      fun hS hS' _ ↦ heq_of_eq (hf _ _ _ _ hS hS' e.hom)) c.property
+
+/-- The function `liftSubtype f hf` takes the value `f x hx hS` at the class of `x`. -/
+@[simp]
+theorem liftSubtype_mk {S : Set P.IsoClasses} {β : Sort w} (f : ∀ x hx, mk x hx ∈ S → β)
+    (hf : ∀ x y hx hy hS hS', (x ⟶ y) → f x hx hS = f y hy hS') (x : C) (hx : P x)
+    (hS : mk x hx ∈ S) : liftSubtype f hf ⟨mk x hx, hS⟩ = f x hx hS :=
   (rfl)
 
 end IsoClasses
