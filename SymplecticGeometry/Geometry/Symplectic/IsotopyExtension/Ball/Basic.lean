@@ -362,7 +362,7 @@ theorem _root_.PartialDiffeomorph.isSymplecticBallEmbedding_symm {r : ℝ}
       σ.eval₂ y v w = stdForm (Fin n) (mvfderiv I χ y v) (mvfderiv I χ y w))
     (hr : closedBall 0 r ⊆ χ.target) : IsSymplecticBallEmbedding σ r χ.symm :=
   ⟨⟨χ.target, χ.open_target, hr, χ.symm.contMDiffOn⟩, χ.symm.injOn.mono hr, fun _ hz ↦
-    SmoothTwoForm.mpullback_symm_apply_eq_constSmooth hχ (hr (ball_subset_closedBall hz))⟩
+    SmoothTwoForm.mpullback_symm_apply_eq_constSmooth ⟨hχ⟩ (hr (ball_subset_closedBall hz))⟩
 
 /-- The constant family at a symplectic embedding of `B(r)`. -/
 theorem isSymplecticBallFamily_const {r : ℝ} {j : StdSpace (Fin n) → M}

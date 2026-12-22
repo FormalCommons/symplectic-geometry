@@ -9,9 +9,9 @@ transversality of sections of rank greater than one, and Gompf–Stipsicz,
 *4-Manifolds and Kirby Calculus*, AMS (1999), §8.2, for the Euler
 characteristic of a Lefschetz fibration.
 
-All statements about Tau Ceti and Mathlib below were checked against the
-Tau Ceti `0651fdbae946` pinned when this file was written, and the Mathlib
-it pins. Tau Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`,
+All statements about Tau Ceti and Mathlib below were checked, when they
+were written, against the versions then pinned: at first Tau Ceti
+`0651fdbae946` and the Mathlib it pins. Tau Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`,
 and paths of new files are under `SymplecticGeometry/`.
 
 ## Setting and conventions

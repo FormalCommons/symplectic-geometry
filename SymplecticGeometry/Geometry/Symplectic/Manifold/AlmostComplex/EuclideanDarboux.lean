@@ -95,7 +95,7 @@ theorem IsSymplectic.exists_compatible_metric_eq_inner_darbouxChart_of_isInterio
   have hψc (x : S) : ⇑(ψ x) = χ₁ x := (χ₁ x).coe_restrOpen _
   have hψ (x : S) : ∀ y ∈ (ψ x).source, ∀ u v : TangentSpace I y,
       σ.eval₂ y u v = form₀ x (mvfderiv I (ψ x) y u) (mvfderiv I (ψ x) y v) :=
-    restrOpen_darbouxChart (hU x).2 fun y hy ↦ hχ₁ x y hy.1
+    (restrOpen_darbouxChart (hU x).2 ⟨fun y hy ↦ hχ₁ x y hy.1⟩).eval₂_eq
   have hxψ (x : S) : (x : M) ∈ (ψ x).source := by rw [hψs]; exact ⟨hx₁ x, (hU x).1⟩
   have h0ψ (x : S) : ψ x x = 0 := by rw [hψc]; exact h0₁ x
   -- A closed ball around `0` inside the target of each restricted chart.
@@ -120,8 +120,8 @@ theorem IsSymplectic.exists_compatible_metric_eq_inner_darbouxChart_of_isInterio
     ((ψ x).contMDiffOn.continuousOn.isOpen_inter_preimage (ψ x).open_source
       Metric.isOpen_ball).mem_nhds
       ⟨hxψ x, by simp [show ψ x x₀ = 0 from h0ψ x, hr0 x]⟩
-  obtain ⟨χ, hxχ, hχs, hχc, hχ⟩ := exists_darbouxChart_source_subset (hψ x) (hxψ x) hs
-  refine ⟨χ, form₀ x, hxχ, by rw [hχc]; exact h0ψ x, hχ, fun y hy u v ↦ ?_⟩
+  obtain ⟨χ, hxχ, hχs, hχc, hχ⟩ := exists_darbouxChart_source_subset ⟨hψ x⟩ (hxψ x) hs
+  refine ⟨χ, form₀ x, hxχ, by rw [hχc]; exact h0ψ x, hχ.eval₂_eq, fun y hy u v ↦ ?_⟩
   obtain ⟨hyψ, hyr⟩ := hχs hy
   have hJv : mvfderiv I (ψ x) y (J y v) = J₀ x (mvfderiv I (ψ x) y v) := by
     rw [← J.chartPushforward_apply_mvfderiv (ψ x) hyψ v]

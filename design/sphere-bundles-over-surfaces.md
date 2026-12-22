@@ -17,8 +17,8 @@ not followed here.
 All names below are in the namespace `SymplecticGeometry` unless they are
 written with another one. Paths of new files are under `SymplecticGeometry/`.
 Tau Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`. Every
-merged declaration named below was checked against the library and Tau
-Ceti `0aaa80fd07b7`; names from parts 46, 48 and 50 are those of their
+merged declaration named below was checked, when it was added here, against
+the library and Tau Ceti of that time: at first Tau Ceti `0aaa80fd07b7`; names from parts 46, 48 and 50 are those of their
 design files (`design/sphere-diffeomorphisms.md`,
 `design/symplectic-fibrations.md`) or of `DESIGN.md`.
 

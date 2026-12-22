@@ -5,9 +5,9 @@ proves the milestone *Linear complex structures are standard* of
 `atlas/linear-symplectic-geometry.md`, following McDuff–Salamon
 [McDuffSalamon2017], Propositions 2.5.1 and 2.5.2.
 
-All declarations of Tau Ceti and Mathlib named below were checked against
-Tau Ceti `v4.37.0-rc1` and its Mathlib, the versions pinned when this file
-was written. Paths of Tau Ceti files are relative to
+All declarations of Tau Ceti and Mathlib named below were checked, when
+they were added here, against the versions then pinned: at first Tau Ceti
+`v4.37.0-rc1` (commit `e0e414ce5752`) and its Mathlib. Paths of Tau Ceti files are relative to
 `.lake/packages/TauCeti/TauCeti/`.
 
 ## What there is, and what is missing

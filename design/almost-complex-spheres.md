@@ -12,8 +12,9 @@ zero complex structure), so it is stated for $n\ne0$, besides $n\ne1,3$.
 All names below are in the namespace `SymplecticGeometry` unless they are
 written with another one. Paths of new files are under `SymplecticGeometry/`.
 Tau Ceti paths are relative to `.lake/packages/TauCeti/TauCeti/`. Every
-merged declaration named below was checked against the library at
-`dc5de482` and Tau Ceti `0651fdbae946`.
+merged declaration named below was checked, when it was added here, against
+the library and Tau Ceti of that time: at first the library at
+`dc5de482b873` and Tau Ceti `0651fdbae946`.
 
 ## Setting and notation
 
