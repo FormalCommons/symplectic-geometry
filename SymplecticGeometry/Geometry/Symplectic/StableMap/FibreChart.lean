@@ -61,7 +61,11 @@ isothermal chart of the plane for that field over one point of the base, from Ta
 `TauCeti.Beltrami.exists_isothermal_chart_finite_order`, gives holomorphic coordinates along that
 fibre (`NodalCurveFamily.exists_fibreCoordinate`): a map to `ℂ`, differentiable near the point,
 injective on the fibre there, whose differential on the vertical spaces of the fibre is injective
-and complex linear for multiplication by `i`.
+and complex linear for multiplication by `i`. The construction is adapted from Tau Ceti's
+`TauCeti.ContMDiffAlmostComplexStructure.exists_isothermal_chart`, which composes a chart of a
+surface with an isothermal chart for the structure read in it and gets complex linearity by the
+chain rule. Here the chart is a fibre chart from `B × ℂ` instead, the isothermal chart is taken
+for the field over a single point of the base, and only vertical vectors are considered.
 
 ## References
 
@@ -279,14 +283,9 @@ theorem isComplexLinear_snd_mfderiv_symm (hσ : ∀ q ∈ σ.source, F.proj (F.i
     Subtype.ext <| σ.mfderiv_mk_zero_snd_mfderiv_symm hσ (by simp) hq
       (F.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp))
       ((mem_verticalSpace_iff F).1 u.property)
-  have hJ := mfderiv_verticalStructureInChart hσ hq v
-  rw [hu] at hJ
-  -- `ContinuousLinearMap.snd` is composed with a map into the tangent space of `B × ℂ`, which is
-  -- `E × ℂ` only by definition, so `ContinuousLinearMap.comp_apply` does not rewrite it.
-  change (mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w))
-      (F.verticalStructure (σ (b, w)) u)).2 = F.verticalStructureInChart σ b w v
-  rw [← hJ]
-  exact congrArg Prod.snd (σ.mfderiv_symm_apply_mfderiv_apply (by simp) hq _)
+  have h := verticalStructureInChart_apply hσ hq v
+  rw [hu] at h
+  exact h.symm
 
 /-- **The fibre coordinate of a chart is injective on vertical vectors.** Along a partial
 diffeomorphism `σ` over the base, at a point `(b, w)` of its source, the differential of the
@@ -298,8 +297,8 @@ theorem injective_snd_mfderiv_symm (hσ : ∀ q ∈ σ.source, F.proj (F.incl (�
           mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w))).toLinearMap ∘ₗ
         (F.verticalSpace (σ (b, w))).subtype) := by
   refine (injective_iff_map_eq_zero _).2 fun u hu ↦ Subtype.ext ?_
-  -- As in `isComplexLinear_snd_mfderiv_symm`, `ContinuousLinearMap.comp_apply` does not rewrite
-  -- the composite with `ContinuousLinearMap.snd`.
+  -- `ContinuousLinearMap.snd` is composed with a map into the tangent space of `B × ℂ`, which is
+  -- `E × ℂ` only by definition, so `ContinuousLinearMap.comp_apply` does not rewrite it.
   change (mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ.symm (σ (b, w)) u).2 = 0 at hu
   exact σ.eq_zero_of_snd_mfderiv_symm_eq_zero hσ (by simp) hq
     (F.isSubmersion_proj_comp_incl.contMDiff.mdifferentiableAt (by simp))
@@ -315,7 +314,8 @@ space, injective and complex linear from the vertical structure to multiplicatio
 
 The map is `e ∘ Prod.snd ∘ σ.symm` for a fibre chart `σ` (`exists_fibreChart`) and an isothermal
 chart `e` of the plane (Tau Ceti's `TauCeti.Beltrami.exists_isothermal_chart_finite_order`) for
-the fibre structure read in `σ` over the base point of `y₀`. -/
+the fibre structure read in `σ` over the base point of `y₀`, as in Tau Ceti's
+`TauCeti.ContMDiffAlmostComplexStructure.exists_isothermal_chart` for a chart of a surface. -/
 theorem exists_fibreCoordinate [I.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ B]
     (F : NodalCurveFamily I B X Y) (y₀ : Y) :
     ∃ (U : Set Y) (ψ : Y → ℂ), IsOpen U ∧ y₀ ∈ U ∧
