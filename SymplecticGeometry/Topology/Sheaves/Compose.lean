@@ -54,9 +54,11 @@ morphism `f^* (G ∘ F) ⟶ G ∘ f^* F`, natural in `F`, is the mate, in the se
 `CategoryTheory.mateEquiv`, of the isomorphism `G ∘ f_* ≅ f_* ∘ G` above, through the
 adjunctions `f^* ⊣ f_*` for both categories of values. On stalks at `x`, read through Tau Ceti's
 `TopCat.Sheaf.stalkPullbackIso` and `stalkCompIso`, both sides are `G(F_(f x))` and the
-comparison is the identity there; so it is an isomorphism when `G` preserves filtered colimits,
-by Mathlib's `TopCat.Presheaf.isIso_iff_stalkFunctor_map_iso`. For the twist by a finitely
-presented module `L`, the pullback of `Hom(L, F)` is thus `Hom(L, f^* F)`.
+comparison is the identity there; so it is an isomorphism when `G` preserves the colimits that
+define the stalks at every point of `X` and of `Y`, by Mathlib's
+`TopCat.Presheaf.isIso_iff_stalkFunctor_map_iso`. This holds when `G` preserves filtered
+colimits; so for the twist by a finitely presented module `L`, the pullback of `Hom(L, F)` is
+`Hom(L, f^* F)`.
 
 ## Main declarations
 
@@ -81,7 +83,8 @@ presented module `L`, the pullback of `Hom(L, F)` is thus `Hom(L, f^* F)`.
   and on stalks
   (`Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackSheafComposeComparison_app_hom`).
 * `TopCat.Sheaf.pullbackSheafComposeIso`: the comparison as an isomorphism, for a functor `G`
-  that preserves filtered colimits.
+  that preserves the colimits defining the stalks at every point of `X` and of `Y`, for instance
+  one that preserves filtered colimits.
 -/
 
 public section
@@ -373,41 +376,45 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackSheafComposeCompariso
   rw [← G.map_comp, ← germ_stalkPullbackIso_hom, G.map_comp]
   exact (Presheaf.germ_stalkCompIso_hom_assoc G (f x) F.presheaf U hx _).symm
 
-/-- For a functor `G` that preserves filtered colimits, such as the twist `ihom L` by a finitely
-presented module `L` (`ModuleCat.preservesFilteredColimits_ihom`), the comparison morphism
-`f^* (G ∘ F) ⟶ G ∘ f^* F` is an isomorphism: by
+/-- For a functor `G` that preserves the colimits of shape `(OpenNhds x)ᵒᵖ` that define the
+stalks at every point `x` of `X` and of `Y`, the comparison morphism `f^* (G ∘ F) ⟶ G ∘ f^* F` is
+an isomorphism: by
 `stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackSheafComposeComparison_app_hom`, it is one on
-every stalk. -/
-instance isIso_pullbackSheafComposeComparison_app [PreservesFilteredColimits G] (F : Y.Sheaf A) :
+every stalk. The main example is a functor that preserves filtered colimits, such as the twist
+`ihom L` by a finitely presented module `L` (`ModuleCat.preservesFilteredColimits_ihom`). -/
+instance isIso_pullbackSheafComposeComparison_app
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G] (F : Y.Sheaf A) :
     IsIso ((pullbackSheafComposeComparison G f).app F) := by
   refine (Presheaf.isIso_iff_stalkFunctor_map_iso _).2 fun x ↦ ?_
   have h :=
     stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackSheafComposeComparison_app_hom G f F x
-  have : IsIso ((stalkPullbackIso B f ((sheafCompose _ G).obj F) x).hom ≫
-      (Presheaf.stalkFunctor B x).map ((pullbackSheafComposeComparison G f).app F).hom ≫
-        (Presheaf.stalkCompIso G x ((pullback A f).obj F).presheaf).hom) := by
-    rw [h]
-    infer_instance
-  have := IsIso.of_isIso_comp_left (stalkPullbackIso B f ((sheafCompose _ G).obj F) x).hom
-    ((Presheaf.stalkFunctor B x).map ((pullbackSheafComposeComparison G f).app F).hom ≫
-      (Presheaf.stalkCompIso G x ((pullback A f).obj F).presheaf).hom)
-  exact IsIso.of_isIso_comp_right _ (Presheaf.stalkCompIso G x ((pullback A f).obj F).presheaf).hom
+  rw [← isIso_comp_left_iff (stalkPullbackIso B f _ x).hom, ← isIso_comp_right_iff _
+    (Presheaf.stalkCompIso G x ((pullback A f).obj F).presheaf).hom, Category.assoc, h]
+  infer_instance
 
-instance isIso_pullbackSheafComposeComparison [PreservesFilteredColimits G] :
+instance isIso_pullbackSheafComposeComparison
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G] :
     IsIso (pullbackSheafComposeComparison G f) :=
   NatIso.isIso_of_isIso_app _
 
-/-- For a functor `G` that preserves filtered colimits, the isomorphism `f^* (G ∘ F) ≅ G ∘ f^* F`,
-natural in the sheaf `F`, given by the comparison morphism `pullbackSheafComposeComparison`. Its
-main example is the twist `Hom(L, -) = ihom L` of sheaves of modules by a finitely presented
-module `L`: the pullback of `Hom(L, F)` is `Hom(L, f^* F)`. -/
-noncomputable def pullbackSheafComposeIso [PreservesFilteredColimits G] :
+/-- For a functor `G` that preserves the colimits that define the stalks at every point of `X`
+and of `Y`, the isomorphism `f^* (G ∘ F) ≅ G ∘ f^* F`, natural in the sheaf `F`, given by the
+comparison morphism `pullbackSheafComposeComparison`. Its main example is the twist
+`Hom(L, -) = ihom L` of sheaves of modules by a finitely presented module `L`, which preserves
+filtered colimits: the pullback of `Hom(L, F)` is `Hom(L, f^* F)`. -/
+noncomputable def pullbackSheafComposeIso
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G] :
     sheafCompose (Opens.grothendieckTopology Y) G ⋙ pullback B f ≅
       pullback A f ⋙ sheafCompose (Opens.grothendieckTopology X) G :=
   asIso (pullbackSheafComposeComparison G f)
 
 @[simp]
-theorem pullbackSheafComposeIso_hom [PreservesFilteredColimits G] :
+theorem pullbackSheafComposeIso_hom
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G] :
     (pullbackSheafComposeIso G f).hom = pullbackSheafComposeComparison G f :=
   (rfl)
 
