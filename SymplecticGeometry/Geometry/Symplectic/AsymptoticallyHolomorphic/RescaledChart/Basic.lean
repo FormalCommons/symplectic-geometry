@@ -168,7 +168,8 @@ theorem exists_transAffine_darbouxCharts_of_isCompact {σ : SmoothTwoForm I M}
     exact h₁.symm
   refine ⟨hA, h₄, by rwa [ContinuousLinearEquiv.symm_symm], by simpa using hKφ hx, by simp,
     hball x hx, fun y hy v w ↦
-      SmoothTwoForm.transAffine_darbouxChart hφ (φ x) hA y (by simpa using hy) v w, fun w ↦ ?_⟩
+      (SmoothTwoForm.transAffine_darbouxChart ⟨hφ⟩ (φ x) hA).eval₂_eq y (by simpa using hy) v w,
+    fun w ↦ ?_⟩
   rw [J.chartPushforward_transAffine φ _ _ (hball x hx (mem_ball_self hρ))]
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
     ContinuousLinearEquiv.symm_symm, map_zero, zero_add, ← h₂,
@@ -220,7 +221,7 @@ theorem exists_centeredDarbouxCharts_source_subset [FiniteDimensional ℝ E] [Co
       (finrank_stdSpace.trans hE.symm) ⟨hσ, hJ.isNondegenerate⟩ (stdForm ι) (hU p)
   choose K hK hpK hKφ using fun p ↦ exists_compact_subset (φ p).open_source (hpφ p)
   choose A C₀ ρ hρ hA hC using fun p ↦
-    exists_transAffine_darbouxCharts_of_isCompact hJ (φ p) (hφ p) (hK p) (hKφ p)
+    exists_transAffine_darbouxCharts_of_isCompact hJ (φ p) (hφ p).eval₂_eq (hK p) (hKφ p)
   choose C hC using hC
   -- Finitely many of the `K p` cover `M`.
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun p ↦ interior (K p))

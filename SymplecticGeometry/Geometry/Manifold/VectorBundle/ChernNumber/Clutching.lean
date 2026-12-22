@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Basi
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.UnitFrame
 public import TauCeti.Topology.VectorBundle.Complex.Clutching
 public import TauCeti.Analysis.Matrix.SymplecticGroup.Maslov
+public import TauCeti.Topology.VectorBundle.Orientation.SectionIndex
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ArgumentPrinciple
 import SymplecticGeometry.Analysis.Matrix.SymplecticGroup.Maslov
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.UnitaryFrame
