@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary
+public import SymplecticGeometry.Topology.Category.TopCat.Proper
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 import SymplecticGeometry.Topology.Sheaves.KSheaf.ToPresheaf
@@ -99,10 +100,10 @@ theorem relativeConeSupportOf_coeOrderHom_functor_op_comp_localHomologyFunctor (
     (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M))).monotone.functor.op ⋙
         localHomologyFunctor R N k =
       (TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal N))
-        hN.isProperMap_subtypeVal).obj (localHomologyKPresheaf R N k) := by
+        hN.isProperMap_ofHom_subtypeVal).obj (localHomologyKPresheaf R N k) := by
   have h : relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)) =
-      ⟨fun K ↦ (Compacts.properPreimage hN.isProperMap_subtypeVal K : Set N),
-        fun _ _ h ↦ Compacts.properPreimage_mono hN.isProperMap_subtypeVal h⟩ := by
+      ⟨fun K ↦ (Compacts.properPreimage hN.isProperMap_ofHom_subtypeVal K : Set N),
+        fun _ _ h ↦ Compacts.properPreimage_mono hN.isProperMap_ofHom_subtypeVal h⟩ := by
     ext K : 2
     rw [relativeConeSupportOf_apply, Compacts.coeOrderHom_apply]
     -- both sides are the preimage of `K` under the inclusion, written as `Subtype.val` and as the
@@ -131,7 +132,7 @@ def relativeConeHomologyZeroKSheafBoundaryMap (hN : IsTameBoundarySubset n N)
     haveI := ChartedSpace.locallyCompactSpace E N
     relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN ⟶
       (TopCat.KSheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal N))
-        hN.isClosed.isProperMap_subtypeVal).obj
+        hN.isClosed.isProperMap_ofHom_subtypeVal).obj
         (orientationKSheaf (ModuleCat.of k k) N E) :=
   ObjectProperty.homMk (eqToHom (relativeConeHomologyZeroKSheaf_obj _ hN) ≫
     relativeConeHomologyZeroδ (ModuleCat.of k k) N (Compacts.coeOrderHom (TopCat.of M)) n ≫
@@ -188,7 +189,7 @@ def relativeConeHomologyZeroSheafBoundaryMap (hN : IsTameBoundarySubset n N)
   (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).inverse.map
       (relativeConeHomologyZeroKSheafBoundaryMap k hN hE) ≫
     ((TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso _
-      hN.isClosed.isProperMap_subtypeVal).app
+      hN.isClosed.isProperMap_ofHom_subtypeVal).app
         (orientationKSheaf (ModuleCat.of k k) N E)).inv ≫
     (TopCat.Sheaf.pushforward (ModuleCat.{w} k) _).map (orientationSheafIso k N).inv
 
@@ -204,7 +205,7 @@ lemma relativeConeHomologyZeroSheafBoundaryMap_def (hN : IsTameBoundarySubset n 
       (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).inverse.map
           (relativeConeHomologyZeroKSheafBoundaryMap k hN hE) ≫
         ((TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso _
-          hN.isClosed.isProperMap_subtypeVal).app
+          hN.isClosed.isProperMap_ofHom_subtypeVal).app
             (orientationKSheaf (ModuleCat.of k k) N E)).inv ≫
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k) _).map (orientationSheafIso k N).inv :=
   (rfl)
@@ -225,7 +226,8 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict
         (orientationSheafIso k N).hom.hom.app
           (op ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal N))).obj U)) ≫
         (orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict _
-          (Compacts.properPreimage hN.isClosed.isProperMap_subtypeVal K) (Set.preimage_mono hKU) =
+          (Compacts.properPreimage hN.isClosed.isProperMap_ofHom_subtypeVal K)
+          (Set.preimage_mono hKU) =
       eqToHom (congrArg (fun P ↦ P.obj (op U))
           (relativeConeHomologyZeroSheaf_presheaf (ModuleCat.of k k) hN)) ≫
         (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN).obj.kRestrict U K hKU ≫
@@ -247,15 +249,14 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict
     ((eq_whisker hι _).trans (Category.id_comp _)))))).trans ?_
   -- the comparison of the two pushforwards matches the components on `K` and on `i⁻¹ K`, both read
   -- through the `eqToHom` of `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`; the lemma also has
-  -- the identity `eqToHom` of `TopCat.Sheaf.pushforward_obj_obj_obj`, which the goal does not,
-  -- and `rw` does not find the lemma's left side in the goal even with it put in, so the lemma is
-  -- applied by hand
-  refine (whisker_eq _ (whisker_eq _ ((whisker_eq _
-    (TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp
-      (orientationKSheaf (ModuleCat.of k k) N E) ((Opens.map i).obj U) _).symm).trans
-    (TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_inv_app_app_kRestrict
-      (C := ModuleCat.{w} k) i hN.isClosed.isProperMap_subtypeVal
-      (orientationKSheaf (ModuleCat.of k k) N E) U K hKU)))).trans ?_
+  -- that of `TopCat.Sheaf.pushforward_obj_obj_obj`, so the two identity `eqToHom`s of its left
+  -- side are put in first
+  rw [← TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp _ _
+      ((orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict _
+        (Compacts.properPreimage hN.isClosed.isProperMap_ofHom_subtypeVal K)
+        (Set.preimage_mono hKU)),
+    ← TopCat.Sheaf.eqToHom_pushforward_obj_obj_obj_comp _ _ _ (eqToHom _ ≫ _),
+    TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_inv_app_app_kRestrict]
   rw [TopCat.sheafEquivKSheaf_inverse_map_hom_app_comp_kRestrict, ObjectProperty.eqToHom_hom,
     eqToHom_app, eqToHom_trans_assoc]
 
@@ -285,8 +286,9 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton
     rw [Compacts.coe_singleton]
     exact singleton_subset_iff.2 hpU
   -- the preimage of `{p}` under the inclusion is `{⟨p, hp⟩}`
-  have hK : Compacts.properPreimage hN.isClosed.isProperMap_subtypeVal ({p} : Compacts M) =
-      {(⟨p, hp⟩ : N)} := by
+  have hK :
+      Compacts.properPreimage hN.isClosed.isProperMap_ofHom_subtypeVal ({p} : Compacts M) =
+        {(⟨p, hp⟩ : N)} := by
     ext x
     simp [Compacts.properPreimage, Subtype.ext_iff]
   rw [← TopCat.KPresheaf.kRestrict_comp_eqToHom _
@@ -339,7 +341,7 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_of_mem
               Compacts.coeOrderHom_apply]; exact hpK) n := by
   have := ChartedSpace.locallyCompactSpace E N
   have hpK' : ({(⟨p, hp⟩ : N)} : Compacts N) ≤
-      Compacts.properPreimage hN.isClosed.isProperMap_subtypeVal K := by
+      Compacts.properPreimage hN.isClosed.isProperMap_ofHom_subtypeVal K := by
     rw [← SetLike.coe_subset_coe, Compacts.coe_singleton, singleton_subset_iff]
     exact hpK
   -- the component on `{⟨p, hp⟩}` is the component on `K ∩ N` followed by the restriction
@@ -360,7 +362,7 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_of_mem
   -- the restriction map of the orientation K-sheaf of `N` is that of local homology, read on
   -- `K ∩ N`, which is the support of `K`, and on `{⟨p, hp⟩}`
   have hS : relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)) K =
-      Compacts.properPreimage hN.isClosed.isProperMap_subtypeVal K := by
+      Compacts.properPreimage hN.isClosed.isProperMap_ofHom_subtypeVal K := by
     ext x
     rw [relativeConeSupportOf_apply, mem_preimage, Compacts.coeOrderHom_apply]
     simp [Compacts.properPreimage]
@@ -377,7 +379,7 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_of_mem
       (_ : G = localHomologyKPresheaf (ModuleCat.of k k) N (Module.finrank ℝ E))
       (e : localHomology (ModuleCat.of k k)
           (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)) K) (Module.finrank ℝ E) =
-        G.obj (op (Compacts.properPreimage hN.isClosed.isProperMap_subtypeVal K)))
+        G.obj (op (Compacts.properPreimage hN.isClosed.isProperMap_ofHom_subtypeVal K)))
       (e' : G.obj (op ({⟨p, hp⟩} : Compacts N)) =
         localHomology (ModuleCat.of k k) {(⟨p, hp⟩ : N)} (Module.finrank ℝ E))
       (h : {(⟨p, hp⟩ : N)} ⊆ relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)) K),

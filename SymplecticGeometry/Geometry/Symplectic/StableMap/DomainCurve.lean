@@ -5,8 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.IsomorphismClasses
-public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+public import SymplecticGeometry.CategoryTheory.IsoClasses
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PrestableDomain
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.NodalCurveFamily
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
@@ -72,8 +71,8 @@ The charts of the Deligne–Mumford spaces are families of such curves over mani
 * `SymplecticGeometry.IsStableDomainCurve g C`: the curve `C` is a stable domain curve of
   arithmetic genus `g`.
 * `SymplecticGeometry.curveModuli g n r`: the stable curves of genus `g` with `n` ordered and `r`
-  auxiliary marks, up to isomorphism.
-* `SymplecticGeometry.curveModuli.mk`: the class of a stable curve.
+  auxiliary marks, up to isomorphism: an abbreviation for
+  `CategoryTheory.ObjectProperty.IsoClasses` of `IsStableDomainCurve g`, whose API it uses.
 * `SymplecticGeometry.CurveChart g n r`: a chart of stable curves, a family of stable curves of
   type `(g, n + r)` over a manifold of dimension `6g - 6 + 2(n + r)` with a finite group action.
 * `SymplecticGeometry.CurveChart.classify`: the map from the base of a chart to `curveModuli`.
@@ -100,11 +99,6 @@ The charts of the Deligne–Mumford spaces are families of such curves over mani
 
 ## Main results
 
-* `SymplecticGeometry.curveModuli.mk_eq_mk_iff`: two stable curves have the same class exactly
-  when they are isomorphic in the groupoid.
-* `SymplecticGeometry.curveModuli.mk_eq_mk_of_hom`: an arrow of the groupoid does not change the
-  class.
-* `SymplecticGeometry.curveModuli.ind`: induction on the classes.
 * `SymplecticGeometry.IsStableDomainCurve.isPrestableDomain`: a stable domain curve of genus `g`
   is a prestable domain of genus `g`.
 * `SymplecticGeometry.isStableDomainCurve_iff_isStable_dualGraph`: stability of a curve is the
@@ -297,55 +291,13 @@ end IsPrestableDomain
 
 end IsStableDomainCurve
 
-/-- The stable domain curves of genus `g` with `n` ordered and `r` auxiliary marks, as a full
-subcategory of the groupoid `unorderedAuxiliaryIsomorphismGroupoid`. -/
-abbrev StableDomainCurve (g n r : ℕ) : Type 1 :=
-  (ObjectProperty.FullSubcategory
-    (IsStableDomainCurve (n := n) (r := r) g : ObjectProperty
-      (AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r))))
-
 /-- **The stable domain curves up to isomorphism.** The stable domain curves of arithmetic genus
 `g` with `n` ordered and `r` auxiliary marks, modulo the isomorphisms of
 `unorderedAuxiliaryIsomorphismGroupoid`, which fix the ordered marks and may permute the
 auxiliary ones. As a set, this is `\bar M_{g,n+r} / S_r`, and `\bar M_{g,n}` for `r = 0`. -/
-def curveModuli (g n r : ℕ) : Type 1 :=
-  Quotient (isIsomorphicSetoid (StableDomainCurve g n r))
-
-namespace curveModuli
-
-variable {g n r : ℕ} {C C' : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)}
-
-/-- The class of a stable domain curve in `curveModuli g n r`. -/
-def mk (C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r))
-    (hC : IsStableDomainCurve g C) : curveModuli g n r :=
-  Quotient.mk _ ⟨C, hC⟩
-
-/-- **Induction on the classes**: a property of the classes that holds for the class of every
-stable domain curve holds for all of them. -/
-@[elab_as_elim]
-theorem ind {motive : curveModuli g n r → Prop} (h : ∀ C hC, motive (mk C hC))
-    (x : curveModuli g n r) : motive x :=
-  Quotient.ind (fun C ↦ h C.obj C.property) x
-
-/-- Every class is the class of a stable domain curve. -/
-theorem exists_mk_eq (x : curveModuli g n r) :
-    ∃ C hC, mk (g := g) C hC = x :=
-  ind (fun C hC ↦ ⟨C, hC, rfl⟩) x
-
-/-- **The classes of two stable domain curves agree exactly when the curves are isomorphic** in
-the groupoid `unorderedAuxiliaryIsomorphismGroupoid`. -/
-theorem mk_eq_mk_iff {hC : IsStableDomainCurve g C} {hC' : IsStableDomainCurve g C'} :
-    mk C hC = mk C' hC' ↔ IsIsomorphic C C' := by
-  refine Quotient.eq.trans ⟨fun ⟨e⟩ ↦ ⟨(ObjectProperty.ι _).mapIso e⟩, fun ⟨e⟩ ↦ ?_⟩
-  exact ⟨(ObjectProperty.fullyFaithfulι _).preimageIso e⟩
-
-/-- **An arrow of the groupoid does not change the class**: an isomorphism of marked nodal curves
-which fixes the ordered marks and permutes the auxiliary ones identifies their classes. -/
-theorem mk_eq_mk_of_hom (hC : IsStableDomainCurve g C) (hC' : IsStableDomainCurve g C')
-    (e : C ⟶ C') : mk C hC = mk C' hC' :=
-  mk_eq_mk_iff.mpr ⟨asIso e⟩
-
-end curveModuli
+abbrev curveModuli (g n r : ℕ) : Type 1 :=
+  ObjectProperty.IsoClasses (C := AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r))
+    (IsStableDomainCurve g)
 
 section Stabilization
 
@@ -371,25 +323,27 @@ a stable curve without auxiliary marks when `2 < 2g + n`. It is well defined sin
 curves have isomorphic stabilizations
 (`IsPrestableDomain.nonempty_stabilize_hom_stabilize`). -/
 def forgetStabilize (hr : 2 < 2 * g + n) : curveModuli g n r → curveModuli g n 0 :=
-  Quotient.lift
-    (fun C : StableDomainCurve g n r ↦
-      haveI := C.property.isPrestableDomain.finite_ι
-      mk (C.obj.stabilize (Fin 0)) (C.property.isPrestableDomain.isStableDomainCurve_stabilize hr))
-    fun C C' ⟨e⟩ ↦ by
-      have := C.property.isPrestableDomain.finite_ι
-      have := C'.property.isPrestableDomain.finite_ι
-      obtain ⟨f⟩ := C.property.isPrestableDomain.nonempty_stabilize_hom_stabilize (R' := Fin 0)
-        C'.property.isPrestableDomain (by simpa using hr) ((ObjectProperty.ι _).map e.hom)
-      exact mk_eq_mk_of_hom _ _ f
+  ObjectProperty.IsoClasses.lift
+    (fun C hC ↦
+      haveI := hC.isPrestableDomain.finite_ι
+      ObjectProperty.IsoClasses.mk (C.stabilize (Fin 0))
+        (hC.isPrestableDomain.isStableDomainCurve_stabilize hr))
+    fun C C' hC hC' e ↦ by
+      have := hC.isPrestableDomain.finite_ι
+      have := hC'.isPrestableDomain.finite_ι
+      obtain ⟨f⟩ := hC.isPrestableDomain.nonempty_stabilize_hom_stabilize (R' := Fin 0)
+        hC'.isPrestableDomain (by simpa using hr) e
+      exact ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ f
 
 /-- **The class of a curve after forgetting its auxiliary marks and stabilizing** is the class of
 its stabilization. -/
 theorem forgetStabilize_mk (hr : 2 < 2 * g + n)
     {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)} (hC : IsStableDomainCurve g C)
     [Finite C.ι] :
-    forgetStabilize hr (mk C hC) =
-      mk (C.stabilize (Fin 0)) (hC.isPrestableDomain.isStableDomainCurve_stabilize hr) :=
-  (rfl)
+    forgetStabilize hr (ObjectProperty.IsoClasses.mk C hC) =
+      ObjectProperty.IsoClasses.mk (C.stabilize (Fin 0))
+        (hC.isPrestableDomain.isStableDomainCurve_stabilize hr) :=
+  ObjectProperty.IsoClasses.lift_mk _ _ C hC
 
 /-- **The class after forgetting the auxiliary marks and stabilizing, by any order of the
 contractions**: if `D` is reached from the stable curve `C`, with its auxiliary marks forgotten,
@@ -400,11 +354,12 @@ theorem forgetStabilize_mk_eq_mk (hr : 2 < 2 * g + n)
     {D : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin 0)} (hDs : IsStableDomainCurve g D)
     (hD : Relation.ReflTransGen AuxiliaryMarkedCurve.ContractionStep (C.forgetAuxiliary (Fin 0)) D)
     (hD' : ∀ D', ¬ AuxiliaryMarkedCurve.ContractionStep D D') :
-    forgetStabilize hr (mk C hC) = mk D hDs := by
+    forgetStabilize hr (ObjectProperty.IsoClasses.mk C hC) =
+      ObjectProperty.IsoClasses.mk D hDs := by
   have := hC.isPrestableDomain.finite_ι
   obtain ⟨f⟩ := hC.isPrestableDomain.nonempty_hom_stabilize (by simpa using hr) hD hD'
   rw [forgetStabilize_mk]
-  exact (mk_eq_mk_of_hom _ _ f).symm
+  exact (ObjectProperty.IsoClasses.mk_eq_mk_of_iso _ _ f).symm
 
 end curveModuli
 
@@ -604,16 +559,17 @@ instance isManifold_real_fibre (b : c.B) (i : (c.fibre b).ι) (m : WithTop ℕ�
 /-- **The classifying map** of a chart: a point of the base goes to the class of the curve over
 it. -/
 def classify (b : c.B) : curveModuli g n r :=
-  curveModuli.mk (c.fibre b) (c.isStableDomainCurve_fibre b)
+  ObjectProperty.IsoClasses.mk (c.fibre b) (c.isStableDomainCurve_fibre b)
 
 theorem classify_def (b : c.B) :
-    c.classify b = curveModuli.mk (c.fibre b) (c.isStableDomainCurve_fibre b) :=
+    c.classify b = ObjectProperty.IsoClasses.mk (c.fibre b) (c.isStableDomainCurve_fibre b) :=
   (rfl)
 
 /-- **Two points of the base have the same class exactly when they lie in one orbit** of the
 group of the chart. -/
 theorem classify_eq_iff {b b' : c.B} : c.classify b = c.classify b' ↔ ∃ γ : c.Γ, γ • b = b' :=
-  curveModuli.mk_eq_mk_iff.trans (c.isIsomorphic_fibre_iff b b')
+  (ObjectProperty.IsoClasses.mk_eq_mk_iff _ _).trans
+    (Groupoid.isIsomorphic_iff_nonempty_hom.symm.trans (c.isIsomorphic_fibre_iff b b'))
 
 /-- The classifying map is constant on the orbits of the group of the chart. -/
 @[simp]

@@ -30,6 +30,8 @@ This file draws the same conclusion for differentiability and for the derivative
   `X`. The tangent bundle of `Σ j, M' j` is used only as a type. Since `g` may send `X` into
   several components, the proof reads `g` near each point of `X` as a map into one component
   `M' j`, and applies Mathlib's `ContMDiffAt.contMDiffAt_tangentMap` to that reading.
+  `TauCeti.contMDiffOn_comp_mfderiv_into_sigma` is the same for `g` smooth on an open set, over
+  that set.
 
 The proofs of the first two follow that of Tau Ceti's `TauCeti.contMDiffAt_sigma_iff`.
 -/
@@ -101,38 +103,39 @@ variable {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I 1 X]
   [∀ j, ChartedSpace G (M' j)] [∀ j, IsManifold J 1 (M' j)]
   {m n : WithTop ℕ∞}
 
-/-- Let `g : X → Σ j, M' j` be a `C^n` map into a disjoint union, and let `Φ` be a map out of the
-tangent bundle of `Σ j, M' j` whose restriction to the tangent bundle of each component `M' j`,
-`w ↦ Φ (⟨j, w.proj⟩, w.snd)`, is `C^m`, where `m + 1 ≤ n`. Then the map `v ↦ Φ (g v.proj, dg v)`
-on the tangent bundle of `X` is `C^m`. -/
-theorem contMDiff_comp_mfderiv_into_sigma
-    {g : X → Σ j, M' j} (hg : ContMDiff I J n g) {Φ : TangentBundle J (Σ j, M' j) → N}
+/-- Let `V` be an open subset of `X`, let `g : X → Σ j, M' j` be a map into a disjoint union that
+is `C^n` on `V`, and let `Φ` be a map out of the tangent bundle of `Σ j, M' j` whose restriction
+to the tangent bundle of each component `M' j`, `w ↦ Φ (⟨j, w.proj⟩, w.snd)`, is `C^m`, where
+`m + 1 ≤ n`. Then the map `v ↦ Φ (g v.proj, dg v)` on the tangent bundle of `X` is `C^m` on the
+part of the tangent bundle over `V`. -/
+theorem contMDiffOn_comp_mfderiv_into_sigma {V : Set X} (hV : IsOpen V)
+    {g : X → Σ j, M' j} (hg : ContMDiffOn I J n g V) {Φ : TangentBundle J (Σ j, M' j) → N}
     (hΦ : ∀ j, ContMDiff J.tangent I' m fun w : TangentBundle J (M' j) ↦
       Φ ⟨⟨j, w.proj⟩, w.snd⟩) (hmn : m + 1 ≤ n) :
-    ContMDiff I.tangent I' m fun v : TangentBundle I X ↦
-      Φ ⟨g v.proj, mfderiv I J g v.proj v.snd⟩ := by
+    ContMDiffOn I.tangent I' m (fun v : TangentBundle I X ↦
+      Φ ⟨g v.proj, mfderiv I J g v.proj v.snd⟩) (Bundle.TotalSpace.proj ⁻¹' V) := by
   have hn : n ≠ 0 := by
     rintro rfl
     exact absurd hmn (by simp)
-  intro p
+  intro p hp
+  refine ContMDiffAt.contMDiffWithinAt ?_
   -- Near `p.proj`, `g` lands in the component `M' j` of `g p.proj`, and is read there as the
   -- map `f : X → M' j`.
   set j := (g p.proj).1
   have : Nonempty (M' j) := ⟨(g p.proj).2⟩
   set f : X → M' j := fun x ↦ Function.invFun (Sigma.mk j) (g x)
-  have hU : IsOpen {x : X | g x ∈ Set.range (Sigma.mk j)} :=
-    isOpen_range_sigmaMk.preimage hg.continuous
-  have hfU : ∀ x ∈ {x : X | g x ∈ Set.range (Sigma.mk j)}, Sigma.mk j (f x) = g x :=
-    fun x hx ↦ Function.invFun_eq hx
-  have hmem : p.proj ∈ {x : X | g x ∈ Set.range (Sigma.mk j)} := ⟨_, rfl⟩
+  set W := V ∩ g ⁻¹' Set.range (Sigma.mk j)
+  have hU : IsOpen W := hg.continuousOn.isOpen_inter_preimage hV isOpen_range_sigmaMk
+  have hfU : ∀ x ∈ W, Sigma.mk j (f x) = g x := fun x hx ↦ Function.invFun_eq hx.2
+  have hmem : p.proj ∈ W := ⟨hp, _, rfl⟩
   -- On that open set, `Sigma.mk j ∘ f` is `g`, so `f` is smooth there with the same derivative.
-  have hfx : ∀ x ∈ {x : X | g x ∈ Set.range (Sigma.mk j)}, ContMDiffAt I J n f x ∧
+  have hfx : ∀ x ∈ W, ContMDiffAt I J n f x ∧
       (mfderiv I J g x : E →L[𝕜] F) = mfderiv I J f x := by
     intro x hx
     have hev : g =ᶠ[nhds x] Sigma.mk j ∘ f :=
       Filter.eventually_of_mem (hU.mem_nhds hx) fun y hy ↦ (hfU y hy).symm
-    have hc : ContMDiffAt I J n f x :=
-      contMDiffAt_sigmaMk_iff.1 ((hg x).congr_of_eventuallyEq hev.symm)
+    have hc : ContMDiffAt I J n f x := contMDiffAt_sigmaMk_iff.1
+      ((hg.contMDiffAt (hV.mem_nhds hx.1)).congr_of_eventuallyEq hev.symm)
     refine ⟨hc, ?_⟩
     rw [hev.mfderiv_eq, mfderiv_comp x
       ((contMDiff_sigmaMk (n := 1) j).mdifferentiableAt one_ne_zero) (hc.mdifferentiableAt hn),
@@ -149,5 +152,18 @@ theorem contMDiff_comp_mfderiv_into_sigma
   generalize g q.proj = w at h1 ⊢
   subst h1
   rfl
+
+/-- Let `g : X → Σ j, M' j` be a `C^n` map into a disjoint union, and let `Φ` be a map out of the
+tangent bundle of `Σ j, M' j` whose restriction to the tangent bundle of each component `M' j`,
+`w ↦ Φ (⟨j, w.proj⟩, w.snd)`, is `C^m`, where `m + 1 ≤ n`. Then the map `v ↦ Φ (g v.proj, dg v)`
+on the tangent bundle of `X` is `C^m`. -/
+theorem contMDiff_comp_mfderiv_into_sigma
+    {g : X → Σ j, M' j} (hg : ContMDiff I J n g) {Φ : TangentBundle J (Σ j, M' j) → N}
+    (hΦ : ∀ j, ContMDiff J.tangent I' m fun w : TangentBundle J (M' j) ↦
+      Φ ⟨⟨j, w.proj⟩, w.snd⟩) (hmn : m + 1 ≤ n) :
+    ContMDiff I.tangent I' m fun v : TangentBundle I X ↦
+      Φ ⟨g v.proj, mfderiv I J g v.proj v.snd⟩ := by
+  rw [← contMDiffOn_univ]
+  exact contMDiffOn_comp_mfderiv_into_sigma isOpen_univ hg.contMDiffOn hΦ hmn
 
 end TauCeti

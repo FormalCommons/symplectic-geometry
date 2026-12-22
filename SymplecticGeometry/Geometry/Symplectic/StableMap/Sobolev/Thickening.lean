@@ -337,7 +337,8 @@ theorem mk_mem_regLocus_iff_surjective_sobolevL [SigmaCompactSpace M] (x : Thick
       ((Jfam x.p).pullbackComplexStructure (componentMap x.contMDiff i)).Fiber)
     (p : ℝ≥0∞) [Fact (1 ≤ p)] (k : ℕ) (hp : 1 < p) (hp_top : p ≠ ⊤)
     (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) :
-    thickened.mk x hx ∈ regLocus Jfam β A ↔ Subsingleton (CategoryTheory.Aut x) ∧
+    CategoryTheory.ObjectProperty.IsoClasses.mk x hx ∈ regLocus Jfam β A ↔
+      Subsingleton (CategoryTheory.Aut x) ∧
       ∃ w : ∀ α : A, α.val.chart.Unfolding (x.b α),
         Function.Surjective ((x.linearizationSplitting G w).sobolevL 𝒜 p k hkp) := by
   rw [mk_mem_regLocus_iff]
