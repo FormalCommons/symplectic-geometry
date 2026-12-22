@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.CrossRatio
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Clutch

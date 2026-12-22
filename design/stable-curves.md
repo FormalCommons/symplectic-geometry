@@ -358,7 +358,7 @@ curves*. Sizes are estimates.
 |---|---|---|---|---|
 | 1 | The space $\overline{\mathcal M}_{0,L}$, forgetful maps, the universal curve and its sections | `Moduli.lean` | — | 350 |
 | 2 | Stable trees of spheres, their isomorphisms and cross ratios | `Tree.lean` | 1 | 400 |
-| 3 | Smoothing: the cross ratios of a stable tree lie in the space | `Smooth/Plumbing.lean` | 2 | 350 |
+| 3 | Smoothing: the cross ratios of a stable tree lie in the space | `Smooth/Plumbing/CrossRatio.lean` | 2 | 350 |
 | 4 | Reconstruction of a stable tree from its cross ratios | `Reconstruction.lean` | 2 | 450 |
 | 5 | Every point of the space comes from a stable tree | `Compactness.lean` | 3, 4 | 450 |
 | 6 | Forgetting marks on trees and the contraction map | `Forget/Basic.lean` | 2, 3 | 300 |
@@ -586,7 +586,7 @@ New files under `AlgebraicGeometry/Curves/StableCurve/Smooth/`, unless
 another path is given, in the namespace `SymplecticGeometry.StableCurve`,
 except `GluingChart.lean`.
 
-- `Smooth/Plumbing.lean`: `TreeCurve.plumb C hC s t`, the plumbing of
+- `Smooth/Plumbing/CrossRatio.lean`: `TreeCurve.plumb C hC s t`, the plumbing of
   decision 9 with stratum parameters `s` and gluing parameters
   `t : C.Flag → ℂ` (one per node, `C.Flag` being the type of nodes) of a
   stable tree `C` (`hC : C.IsStable`), and `TreeCurve.crossRatios_plumb`: its
@@ -644,7 +644,7 @@ In this order, as sub-issues of #22569. Sizes are estimates.
 
 | # | Issue | Files | Blocked by | Size |
 |---|---|---|---|---|
-| 9 | Plumbing of a stable tree with independent gluing parameters | `Smooth/Plumbing.lean` | — | 450 |
+| 9 | Plumbing of a stable tree with independent gluing parameters | `Smooth/Plumbing/CrossRatio.lean` | — | 450 |
 | 10 | Cross-ratio charts and their inverses | `Smooth/Chart.lean` | 9 | 450 |
 | 11 | The smooth structure of `Moduli L` and smooth relabelling | `Smooth/Moduli.lean` | 10 | 350 |
 | 12 | The smooth locus of the universal curve, the projection, the sections and the fibre structure | `Smooth/UniversalCurve.lean` | 11 | 450 |
