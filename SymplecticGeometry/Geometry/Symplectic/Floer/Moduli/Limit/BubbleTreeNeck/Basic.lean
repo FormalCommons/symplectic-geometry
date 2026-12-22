@@ -20,7 +20,7 @@ import TauCeti.Topology.Algebra.Order.Field
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.Gap
-import SymplecticGeometry.MeasureTheory.Integral.Bochner.LocallyUniformLimit
+import SymplecticGeometry.MeasureTheory.Integral.Bochner.UniformLimit
 import SymplecticGeometry.MeasureTheory.Integral.Bochner.Set
 
 /-!

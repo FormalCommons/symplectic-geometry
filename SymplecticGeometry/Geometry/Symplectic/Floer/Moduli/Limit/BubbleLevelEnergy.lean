@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
-import SymplecticGeometry.MeasureTheory.Integral.Bochner.LocallyUniformLimit
+import SymplecticGeometry.MeasureTheory.Integral.Bochner.UniformLimit
 import TauCeti.Analysis.Normed.Module.Ball.Rescale
 import TauCeti.Geometry.Symplectic.Floer.Rescaling.Manifold
 import TauCeti.MeasureTheory.Integral.Bochner.Set
