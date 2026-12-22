@@ -426,13 +426,14 @@ theorem neg_one_pow_mul_simplexSign_orderEmbOfFin_eq_neg_of_sOppSide {α : Type*
   -- the facet, listed in increasing order, is what remains of either listing
   have hrem : i.removeNth (v ∘ t.orderEmbOfFin ht) =
       v ∘ (t.erase (t.orderEmbOfFin ht i)).orderEmbOfFin hτ := by
+    rw [← Finset.removeNth_orderEmbOfFin ht i hτ]
     ext l
-    simp [Fin.removeNth_apply, Finset.orderEmbOfFin_erase_orderEmbOfFin ht i hτ]
+    simp [Fin.removeNth_apply]
   have hrem' : i'.removeNth (v ∘ t'.orderEmbOfFin ht') =
       v ∘ (t.erase (t.orderEmbOfFin ht i)).orderEmbOfFin hτ := by
+    simp only [hface, ← Finset.removeNth_orderEmbOfFin ht' i' hτ']
     ext l
-    simp only [hface]
-    simp [Fin.removeNth_apply, Finset.orderEmbOfFin_erase_orderEmbOfFin ht' i' hτ']
+    simp [Fin.removeNth_apply]
   refine neg_one_pow_mul_simplexSign_eq_neg_of_sOppSide hp hp' hq hpq hp'q
     (hrem.trans hrem'.symm) ?_
   rwa [hrem, range_comp, Finset.range_orderEmbOfFin]

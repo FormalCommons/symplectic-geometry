@@ -30,6 +30,8 @@ of `t`.
 * `Finset.orderEmbOfFin_erase_orderEmbOfFin`: removing the `i`-th smallest element of `s` leaves
   the elements of `s` at the positions `i.succAbove l`. It specializes Tau Ceti's
   `Finset.removeNth_orderEmbOfFin_symm_eq` to an element given by its index.
+* `Finset.removeNth_orderEmbOfFin`: dropping the `i`-th entry of the increasing enumeration of `s`
+  gives the increasing enumeration of `s` with its `i`-th smallest element removed.
 * `Finset.map_preimage_orderEmbOfFin`: a subset of `t` is the image of the positions of its
   elements.
 * `Finset.map_compl_orderEmbOfFin`: the image of the complement of a set of positions is the
@@ -65,6 +67,14 @@ theorem orderEmbOfFin_erase_orderEmbOfFin {α : Type*} [LinearOrder α] {s : Fin
     (s.erase (s.orderEmbOfFin h i)).orderEmbOfFin h' l = s.orderEmbOfFin h (i.succAbove l) := by
   rw [← removeNth_orderEmbOfFin_symm_eq _ s (s.orderEmbOfFin_mem h i) h h']
   simp [Fin.removeNth, ← coe_orderIsoOfFin_apply]
+
+/-- Removing the `i`-th entry from the increasing enumeration of a finite set of a linear order
+gives the increasing enumeration of the set with its `i`-th smallest element removed. -/
+theorem removeNth_orderEmbOfFin {α : Type*} [LinearOrder α] {s : Finset α} {m : ℕ}
+    (h : #s = m + 1) (i : Fin (m + 1)) (h' : #(s.erase (s.orderEmbOfFin h i)) = m) :
+    i.removeNth (s.orderEmbOfFin h) = (s.erase (s.orderEmbOfFin h i)).orderEmbOfFin h' := by
+  ext l
+  simp [Fin.removeNth_apply, orderEmbOfFin_erase_orderEmbOfFin h i h']
 
 /-- The image of a set of positions under the increasing enumeration of `t` is contained in
 `t`. -/
