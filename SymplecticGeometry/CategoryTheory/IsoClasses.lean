@@ -1,0 +1,155 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.CategoryTheory.IsomorphismClasses
+public import Mathlib.CategoryTheory.ObjectProperty.Basic
+import TauCeti.Topology.CategoryTheory.IsomorphismClasses
+
+/-!
+# Isomorphism classes of the objects of a groupoid
+
+For a groupoid `C`, `CategoryTheory.Groupoid.IsoClasses C` is the set of isomorphism classes of
+its objects, the quotient of `C` by `CategoryTheory.isIsomorphicSetoid`. For a property `P` of
+the objects of `C`, `CategoryTheory.ObjectProperty.IsoClasses P` is the set of isomorphism
+classes of the objects that satisfy `P`: the quotient of the subtype `{x // P x}` by the
+restriction of `isIsomorphicSetoid C`.
+
+Both come with the same API, stated with the arrows `x ⟶ y` of the groupoid: the class `mk` of an
+object, the criterion `mk_eq_mk_iff` for two classes to agree, the induction principle `ind`,
+the surjectivity of `mk`, the instances saying when there are no classes or some class, and the
+functions `lift` on classes defined by functions on objects that are constant along arrows.
+
+The criterion for the full quotient is Tau Ceti's `TauCeti.isomorphismClassesMk_eq_iff`.
+-/
+
+public section
+
+namespace CategoryTheory
+
+universe w v u
+
+variable {C : Type u} [Groupoid.{v} C]
+
+namespace Groupoid
+
+variable (C) in
+/-- The isomorphism classes of the objects of a groupoid `C`: the quotient of its objects by
+`isIsomorphicSetoid C`. -/
+def IsoClasses : Type u :=
+  Quotient (isIsomorphicSetoid C)
+
+namespace IsoClasses
+
+/-- The isomorphism class of an object of the groupoid. -/
+def mk (x : C) : IsoClasses C :=
+  Quotient.mk _ x
+
+/-- Two objects have the same class exactly when there is an arrow from one to the other. -/
+theorem mk_eq_mk_iff {x y : C} : mk x = mk y ↔ Nonempty (x ⟶ y) :=
+  TauCeti.isomorphismClassesMk_eq_iff
+
+/-- Objects joined by an arrow have the same class. -/
+theorem mk_eq_mk_of_iso {x y : C} (e : x ⟶ y) : mk x = mk y :=
+  mk_eq_mk_iff.2 ⟨e⟩
+
+/-- **Induction on classes**: a property of the classes that holds for the class of every object
+holds for every class. -/
+@[elab_as_elim, induction_eliminator]
+theorem ind {motive : IsoClasses C → Prop} (h : ∀ x, motive (mk x)) (c : IsoClasses C) :
+    motive c :=
+  Quotient.ind h c
+
+/-- Every class is the class of an object. -/
+theorem mk_surjective : Function.Surjective (mk : C → IsoClasses C) :=
+  Quotient.mk_surjective
+
+/-- A groupoid without objects has no classes. -/
+instance [IsEmpty C] : IsEmpty (IsoClasses C) :=
+  ⟨fun c ↦ c.ind isEmptyElim⟩
+
+/-- A groupoid with an object has a class. -/
+instance [Nonempty C] : Nonempty (IsoClasses C) :=
+  Nonempty.map mk ‹_›
+
+/-- **Functions on classes**, from functions on the objects that take the same value at the
+source and the target of each arrow. -/
+def lift {β : Sort w} (f : C → β) (hf : ∀ x y, (x ⟶ y) → f x = f y) : IsoClasses C → β :=
+  Quotient.lift f fun x y ⟨e⟩ ↦ hf x y e.hom
+
+/-- The function `lift f hf` takes the value `f x` at the class of `x`. -/
+@[simp]
+theorem lift_mk {β : Sort w} (f : C → β) (hf : ∀ x y, (x ⟶ y) → f x = f y) (x : C) :
+    lift f hf (mk x) = f x :=
+  (rfl)
+
+end IsoClasses
+
+end Groupoid
+
+namespace ObjectProperty
+
+/-- The isomorphism classes of the objects of a groupoid `C` that satisfy the property `P`: the
+quotient of the subtype `{x // P x}` by the restriction of `isIsomorphicSetoid C`. -/
+def IsoClasses (P : ObjectProperty C) : Type u :=
+  Quotient ((isIsomorphicSetoid C).comap (Subtype.val : {x // P x} → C))
+
+namespace IsoClasses
+
+variable {P : ObjectProperty C}
+
+/-- The isomorphism class of an object that satisfies `P`. -/
+def mk (x : C) (hx : P x) : P.IsoClasses :=
+  Quotient.mk _ ⟨x, hx⟩
+
+/-- Two objects that satisfy `P` have the same class exactly when there is an arrow from one to
+the other. -/
+theorem mk_eq_mk_iff {x y : C} (hx : P x) (hy : P y) : mk x hx = mk y hy ↔ Nonempty (x ⟶ y) :=
+  Quotient.eq.trans ((Setoid.comap_rel _ _ _ _).trans Groupoid.isIsomorphic_iff_nonempty_hom)
+
+/-- Objects that satisfy `P` and are joined by an arrow have the same class. -/
+theorem mk_eq_mk_of_iso {x y : C} (hx : P x) (hy : P y) (e : x ⟶ y) : mk x hx = mk y hy :=
+  (mk_eq_mk_iff hx hy).2 ⟨e⟩
+
+/-- **Induction on classes**: a property of the classes that holds for the class of every object
+satisfying `P` holds for every class. -/
+@[elab_as_elim, induction_eliminator]
+theorem ind {motive : P.IsoClasses → Prop} (h : ∀ x hx, motive (mk x hx)) (c : P.IsoClasses) :
+    motive c :=
+  Quotient.ind (fun x ↦ h x.val x.property) c
+
+/-- Every class is the class of an object that satisfies `P`. -/
+theorem exists_mk_eq (c : P.IsoClasses) : ∃ x hx, mk x hx = c :=
+  ind (fun x hx ↦ ⟨x, hx, rfl⟩) c
+
+/-- If no object satisfies `P`, there are no classes. -/
+instance [IsEmpty {x // P x}] : IsEmpty P.IsoClasses :=
+  ⟨fun c ↦ c.ind fun x hx ↦ isEmptyElim (⟨x, hx⟩ : {x // P x})⟩
+
+/-- If some object satisfies `P`, there is a class. -/
+instance [Nonempty {x // P x}] : Nonempty P.IsoClasses :=
+  Nonempty.map (fun x : {x // P x} ↦ mk x.val x.property) ‹_›
+
+/-- **Functions on classes**, from functions on the objects satisfying `P` that take the same
+value at the source and the target of each arrow. -/
+def lift {β : Sort w} (f : ∀ x, P x → β) (hf : ∀ x y hx hy, (x ⟶ y) → f x hx = f y hy) :
+    P.IsoClasses → β :=
+  Quotient.lift (fun x ↦ f x.val x.property) fun x y ⟨e⟩ ↦
+    hf x.val y.val x.property y.property e.hom
+
+/-- The function `lift f hf` takes the value `f x hx` at the class of `x`. -/
+@[simp]
+theorem lift_mk {β : Sort w} (f : ∀ x, P x → β) (hf : ∀ x y hx hy, (x ⟶ y) → f x hx = f y hy)
+    (x : C) (hx : P x) : lift f hf (mk x hx) = f x hx :=
+  (rfl)
+
+end IsoClasses
+
+end ObjectProperty
+
+end CategoryTheory
+
+end

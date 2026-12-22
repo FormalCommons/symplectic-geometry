@@ -246,9 +246,10 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict
   refine (whisker_eq _ (whisker_eq _ (whisker_eq _ ((Category.assoc _ _ _).symm.trans
     ((eq_whisker hι _).trans (Category.id_comp _)))))).trans ?_
   -- the comparison of the two pushforwards matches the components on `K` and on `i⁻¹ K`, both read
-  -- through the `eqToHom` of `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`; the objects of the
-  -- composite agree with those of the lemma only up to unfolding the pushforward, so it is applied
-  -- by hand
+  -- through the `eqToHom` of `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`; the lemma also has
+  -- the identity `eqToHom` of `TopCat.Sheaf.pushforward_obj_obj_obj`, which the goal does not,
+  -- and `rw` does not find the lemma's left side in the goal even with it put in, so the lemma is
+  -- applied by hand
   refine (whisker_eq _ (whisker_eq _ ((whisker_eq _
     (TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp
       (orientationKSheaf (ModuleCat.of k k) N E) ((Opens.map i).obj U) _).symm).trans

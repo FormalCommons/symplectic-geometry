@@ -7,9 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeAttachment
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRootNeck
+import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Topology.Algebra.Order.Floor
-import TauCeti.Analysis.Complex.EquivRealProd
 
 /-!
 # Attached bubble trees at the bubbling points of the cylinders of a sequence of trajectories
@@ -305,17 +305,15 @@ theorem
   -- Near `z`, the points other than `z` do not lie over `Z`, since `Z` is finite.
   have hZz := eventually_nhdsNE_fract_snd_notMem Z z
   -- The neck radius `ρ`, so small that the necks eventually lie in the ball `ball 0 S`.
-  obtain ⟨R₀, hR₀, hR₀S⟩ := Metric.isOpen_iff.1 isOpen_ball z (hS hz)
-  obtain ⟨ρ, hρE, hρ⟩ := ((hann hmη).and (Ioo_mem_nhdsGT (div_pos hR₀ three_pos))).exists
+  obtain ⟨ρ, hρE, hρ, hρS⟩ := ((hann hmη).and (eventually_mem_nhdsWithin.and
+    (eventually_nhdsGT_zero_mul_left two_pos
+      (Complex.eventually_nhdsGT_eventually_forall_norm_sub_le_mem hlev.tendsto_center
+        (isOpen_ball.mem_nhds (hS hz)))))).exists
+  replace hρ : 0 < ρ := mem_Ioi.1 hρ
   have hAΩ : ∀ᶠ k in atTop, ∀ w ∈ {w : ℂ | 8 * ε' k / 4 ≤ ‖w - equivRealProdCLM.symm (s' k)‖ ∧
       ‖w - equivRealProdCLM.symm (s' k)‖ ≤ 2 * ρ}, equivRealProdCLM w ∈ ball (0 : ℝ × ℝ) S := by
-    filter_upwards [hlev.tendsto_center (ball_mem_nhds z (div_pos hR₀ three_pos))] with k hk w hw
-    refine hR₀S ?_
-    rw [mem_preimage, mem_ball] at hk
-    rw [mem_ball]
-    have h1 := (norm_equivRealProdCLM_sub_le w (s' k)).trans hw.2
-    rw [← dist_eq_norm] at h1
-    linarith [dist_triangle (equivRealProdCLM w) (s' k) z, hρ.2]
+    filter_upwards [hρS] with k hk w hw
+    exact hk w hw.2
   have h8 : ∀ R x : ℝ, R * (8 * x) = 8 * R * x := fun _ _ ↦ by ring
   -- The Hamiltonians of the shifted cylinders are those of the data at the parameters `r_{χ k}`.
   have hK : (fun k ↦ σ.cylinderKt φ (r (χ k))) = fun k w ↦
@@ -326,7 +324,7 @@ theorem
   -- The root is attached to the identity rescaling, of centres `0` and scales `1`, whose limit off
   -- `z` is `v`, for the bubble scale `8 ε'ₖ`.
   refine hroot (p := fun k ↦ r (χ k)) (Ω := fun _ ↦ ball 0 S) (k := 8) hlev'
-    (.of_forall fun _ ↦ one_pos) hρ.1 (by norm_num) (.of_forall fun k ↦ hrC (χ k))
+    (.of_forall fun _ ↦ one_pos) hρ (by norm_num) (.of_forall fun k ↦ hrC (χ k))
     (.of_forall fun _ ↦ isOpen_ball) (.of_forall fun _ ↦ ball_subset_closedBall)
     (.of_forall fun k ↦ ((hu (χ k)).of_le (by simp)).contMDiffOn)
     (.of_forall fun k y _ ↦
