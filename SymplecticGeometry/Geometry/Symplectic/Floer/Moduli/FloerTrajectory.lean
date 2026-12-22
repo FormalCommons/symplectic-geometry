@@ -345,28 +345,17 @@ theorem IsStable.two_lt_encard_specialPoints (hx : x.IsStable) {v : x.domain.V}
 /-- **A trajectory whose trivial components carry three or more special points is stable.** If
 every component of the domain on which the data of the trajectory are trivial
 (`IsTrivialComponent`) has more than two special points, the isotropy group of `w` is finite. On
-each component only finitely many diffeomorphisms fixing the special points preserve `w`: on a
-trivial component, sphere or cylinder, all of them form a finite group (Tau Ceti's
-`Diffeomorph.finite_fixingSubgroup_iff_two_lt_encard`); on a sphere where `u` is not constant,
-`PreTrajectory.finite_setOf_normalizationMap_eq_of_not_isTrivialComponent`, since the map of the
-sphere is pseudoholomorphic (`isPseudoholomorphic_sphereMap`); on a cylinder that is not trivial,
-only the identity (`PreTrajectory.eq_one_of_normalizationMap_eq`). Tau Ceti's
+each component only finitely many diffeomorphisms fixing the special points preserve `w`
+(`PreTrajectory.finite_setOf_normalizationMap_eq`, since the map of each sphere is
+pseudoholomorphic by `isPseudoholomorphic_sphereMap`), and Tau Ceti's
 `NodalGluing.AuxiliaryAut.finite_isotropy_of_forall_finite_setOf` assembles them. -/
 theorem isStable_of_forall_two_lt_encard_specialPoints [I.Boundaryless]
     (h : ∀ v, x.IsTrivialComponent v →
       2 < (x.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard) :
-    x.IsStable := fun y₀ ↦ by
-  refine NodalGluing.AuxiliaryAut.finite_isotropy_of_forall_finite_setOf fun v ↦ ?_
-  by_cases hvt : x.IsTrivialComponent v
-  · have := (Diffeomorph.finite_fixingSubgroup_iff_two_lt_encard
-      (Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞) (by simp)).2 (h v hvt)
-    exact Set.toFinite _
-  by_cases hcyl : v ∈ range x.domain.cylinders
-  · obtain ⟨i, rfl⟩ := hcyl
-    exact (Set.finite_singleton 1).subset fun φ hφ ↦
-      x.toPreTrajectory.eq_one_of_normalizationMap_eq y₀ hvt φ hφ
-  · exact x.toPreTrajectory.finite_setOf_normalizationMap_eq_of_not_isTrivialComponent y₀ hcyl
-      (x.isPseudoholomorphic_sphereMap hcyl) hvt
+    x.IsStable := fun y₀ ↦
+  NodalGluing.AuxiliaryAut.finite_isotropy_of_forall_finite_setOf fun v ↦
+    x.toPreTrajectory.finite_setOf_normalizationMap_eq y₀ (h v) fun hv ↦
+      ⟨_, x.isPseudoholomorphic_sphereMap hv⟩
 
 /-- **The stability criterion for Floer trajectories.** A trajectory is stable exactly when every
 component of its domain on which its data are trivial (`IsTrivialComponent`: a sphere on which

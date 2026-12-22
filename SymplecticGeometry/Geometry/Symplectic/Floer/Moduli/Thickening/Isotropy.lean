@@ -29,12 +29,9 @@ it follows. On a component in the segment of a datum, only the identity fixes th
 and the extra marks of the datum
 (`SymplecticGeometry.Floer.ThickenedTrajectory.finite_setOf_forall_marking_point_inr`). On a
 component in no segment the perturbation terms vanish, so the map solves the unperturbed equations
-there, and the cases of the trajectory criterion apply: a trivial component by the hypothesis
-(Tau Ceti's `Diffeomorph.finite_fixingSubgroup_iff_two_lt_encard`), a cylinder that is not
-trivial by `SymplecticGeometry.Floer.PreTrajectory.eq_one_of_normalizationMap_eq`, and a sphere
-that is not trivial by
-`PreTrajectory.finite_setOf_normalizationMap_eq_of_not_isTrivialComponent`, since that sphere is
-pseudoholomorphic
+there, and the analysis of one component shared with the trajectory criterion applies
+(`SymplecticGeometry.Floer.PreTrajectory.finite_setOf_normalizationMap_eq`), since a sphere in no
+segment is pseudoholomorphic
 (`SymplecticGeometry.Floer.ThickenedTrajectory.isPseudoholomorphic_sphere_of_forall_notMem`).
 
 ## Main results
@@ -150,18 +147,11 @@ theorem isStable_of_forall_two_lt_encard_specialPoints
   · obtain ⟨α, hα⟩ := hseg
     exact (x.finite_setOf_forall_marking_point_inr α hα).subset fun φ hφ ↦ hφ.2 α
   push Not at hseg
-  by_cases hvt : x.IsTrivialComponent v
-  · have := (Diffeomorph.finite_fixingSubgroup_iff_two_lt_encard
-      (Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞) (by simp)).2 (hx v hseg hvt)
-    exact Set.toFinite _
-  by_cases hcyl : v ∈ range x.domain.cylinders
-  · obtain ⟨i, rfl⟩ := hcyl
-    exact (Set.finite_singleton 1).subset fun φ hφ ↦
-      x.toPreTrajectory.eq_one_of_normalizationMap_eq _ hvt φ hφ.1
-  · have hJ := x.isPseudoholomorphic_sphere_of_forall_notMem hcyl hseg
-    simp only [← PreTrajectory.sphereMap_apply] at hJ
-    exact (x.toPreTrajectory.finite_setOf_normalizationMap_eq_of_not_isTrivialComponent _ hcyl
-      hJ hvt).subset fun φ hφ ↦ hφ.1
+  refine (x.toPreTrajectory.finite_setOf_normalizationMap_eq _ (hx v hseg) fun hcyl ↦ ?_).subset
+    fun φ hφ ↦ hφ.1
+  have hJ := x.isPseudoholomorphic_sphere_of_forall_notMem hcyl hseg
+  simp only [← PreTrajectory.sphereMap_apply] at hJ
+  exact ⟨_, hJ⟩
 
 end ThickenedTrajectory
 

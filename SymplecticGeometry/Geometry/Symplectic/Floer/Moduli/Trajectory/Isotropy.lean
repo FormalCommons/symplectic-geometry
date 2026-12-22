@@ -47,7 +47,10 @@ trajectories alike.
   identity unless the cylinder is trivial.
 * `PreTrajectory.finite_setOf_normalizationMap_eq_of_not_isTrivialComponent`:
   on a sphere whose map is pseudoholomorphic and not constant, only finitely many diffeomorphisms
-  fixing the special points preserve `w`. Each of these lemmas assumes nothing of the components
+  fixing the special points preserve `w`.
+* `PreTrajectory.finite_setOf_normalizationMap_eq`: these cases together, for a component that
+  carries more than two special points if it is trivial and whose map is pseudoholomorphic if it
+  is a sphere. Each of these lemmas assumes nothing of the components
   other than the one it concerns, so that it applies to Floer trajectories, through their
   equations, and to thickened trajectories, on their components where the unperturbed equation
   holds.
@@ -374,6 +377,35 @@ theorem finite_setOf_normalizationMap_eq_of_not_isTrivialComponent [I.Boundaryle
   · refine funext fun z ↦ ?_
     have := congrArg Prod.fst (hφ z)
     simpa [x.normalizationMap_spherePoint y₀ hv] using this
+
+/-- **On each component, finitely many symmetries preserve `w`.** Let `v` be a component of the
+domain that carries more than two special points if the data are trivial on it
+(`IsTrivialComponent`), and whose map is pseudoholomorphic for some almost complex structure on
+`M` if it is not a cylinder. Then only finitely many diffeomorphisms fixing the special points of
+`v` preserve the map `w`, extended to the normalization by any value `y₀`. On a trivial component
+all of them form a finite group (Tau Ceti's `Diffeomorph.finite_fixingSubgroup_iff_two_lt_encard`);
+on a cylinder that is not trivial only the identity does (`eq_one_of_normalizationMap_eq`); on a
+sphere that is not trivial this is `finite_setOf_normalizationMap_eq_of_not_isTrivialComponent`. -/
+theorem finite_setOf_normalizationMap_eq [I.Boundaryless]
+    (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) {v : x.domain.V}
+    (htriv : x.IsTrivialComponent v →
+      2 < (x.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard)
+    (hJ : ∀ hv : v ∉ range x.domain.cylinders, ∃ J : SmoothAlmostComplexStructure I M,
+      IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (OnePoint ℂ)) J
+        (x.sphereMap hv)) :
+    {φ : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞)
+        (x.domain.toTreeCurve.markingSumEmpty.specialPoints v) |
+      ∀ z, x.normalizationMap y₀ ⟨v, (φ : OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ) z⟩ =
+        x.normalizationMap y₀ ⟨v, z⟩}.Finite := by
+  by_cases hvt : x.IsTrivialComponent v
+  · have := (Diffeomorph.finite_fixingSubgroup_iff_two_lt_encard
+      (Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞) (by simp)).2 (htriv hvt)
+    exact Set.toFinite _
+  by_cases hcyl : v ∈ range x.domain.cylinders
+  · obtain ⟨i, rfl⟩ := hcyl
+    exact (Set.finite_singleton 1).subset fun φ hφ ↦ x.eq_one_of_normalizationMap_eq y₀ hvt φ hφ
+  · obtain ⟨J, hJ⟩ := hJ hcyl
+    exact x.finite_setOf_normalizationMap_eq_of_not_isTrivialComponent y₀ hcyl hJ hvt
 
 end PreTrajectory
 
