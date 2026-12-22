@@ -593,8 +593,8 @@ theorem negGradientFlow_mem_source_and_eq_read (hΦ : D.ReadsFlow) {j : ℕ}
   intro u hu
   have hflow := hΦ j u y hu.1 fun u' hu' ↦ hseg u' ⟨hu'.1, hu'.2.trans hu.2⟩
   refine ⟨?_, hflow⟩
-  rw [hflow, NegGradientBoxChart.read_def]
-  exact (D.B j).q.map_target (hread (hseg u hu))
+  rw [hflow]
+  exact (D.B j).read_mem_source (hread (hseg u hu))
 
 /-- If each `Φ j` reads the negative gradient flow forward in box `j` (`BoxChainData.ReadsFlow`)
 and the chart of box `j` is defined on the box of radius `r j`, then along a piece of box `j` of
