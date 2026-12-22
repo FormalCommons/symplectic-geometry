@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
-import SymplecticGeometry.Topology.Maps.Closed
 import TauCeti.Topology.Maps.DomRestrict
 
 /-!
@@ -26,17 +25,15 @@ homeomorphism from an open set of `Moduli (Option L)` onto an open set of `Modul
 The open set is `uniqueCoordLocus t` (`ProjOpen.lean`), the points at which at most one label
 has the coordinate of the new mark, cut down to the points where the coordinate is finite. On
 `uniqueCoordLocus t` a point is the only point of its fibre with its coordinate
-(`eq_of_proj_eq_of_apply_snoc_eq`), which gives injectivity. Openness follows the proof of
-`image_proj_mem_nhds` for `proj` alone: the map `y ↦ (proj h y, y q)` into
-`Moduli L × OnePoint ℂ` is continuous from a compact space to a Hausdorff one, hence closed, it is
-onto, since every fibre has a point with any given coordinate (`exists_proj_eq_apply_snoc_eq`),
-and its fibre through a point of `uniqueCoordLocus t` is that point, so it sends neighbourhoods
-of such a point to neighbourhoods (`IsClosedMap.image_mem_nhds_of_isClosed`).
+(`eq_of_proj_eq_of_apply_snoc_eq`), which gives injectivity, and there the map
+`y ↦ (proj h y, y q)` into `Moduli L × OnePoint ℂ` sends neighbourhoods to neighbourhoods
+(`image_prodMk_proj_apply_snoc_mem_nhds`), which gives openness.
 
-Every point off the node locus is in the source of the chart for a suitable triple: write it as
+Every point off the node locus is in the source of the chart for a suitable triple. It lies in
+`uniqueCoordLocus t` for some `t` (`exists_mem_uniqueCoordLocus_of_notMem_nodeLocus`), so it is
 a stable tree `C` with the new mark at a point `z` of a component `v` that is not a flag point,
-and take three labels whose marks project onto `v` at distinct points, ordered so that the one
-sent to `∞` does not project to `z`.
+where the marks of `t` project onto `v` at distinct points; reorder `t` so that the label sent to
+`∞` does not project to `z`.
 
 ## Main definitions
 
@@ -71,33 +68,12 @@ open TauCeti NodalGluing
 
 variable {L : Type*} [Fintype L]
 
-/-- **The base point and the fibre coordinate send neighbourhoods to neighbourhoods on the
-locus where the new mark has the coordinate of at most one mark.** For `w` in
-`uniqueCoordLocus t`, the map `y ↦ (proj h y, y q)`, where `q` is the quadruple
-`some (t 0), some (t 1), some (t 2), none`, sends every neighbourhood of `w` to a neighbourhood
-of the image of `w`. -/
-theorem image_prodMk_proj_apply_snoc_mem_nhds (h : 3 ≤ Fintype.card L) (t : Fin 3 ↪ L)
-    {w : Moduli (Option L)} (hw : w ∈ uniqueCoordLocus t) {U : Set (Moduli (Option L))}
-    (hU : U ∈ 𝓝 w) :
-    (fun y : Moduli (Option L) ↦ (proj h y, (y : (Fin 4 ↪ Option L) → OnePoint ℂ)
-        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some)))
-        '' U ∈
-      𝓝 (proj h w, (w : (Fin 4 ↪ Option L) → OnePoint ℂ)
-        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some)) :=
-  ((continuous_proj h).prodMk (Moduli.continuous_coe_apply _)).isClosedMap
-    |>.image_mem_nhds_of_isClosed isClosed_univ
-      (fun p _ ↦ let ⟨w', hp, hq⟩ := exists_proj_eq_apply_snoc_eq h t p.1 p.2
-        ⟨w', trivial, Prod.ext hp hq⟩)
-      (fun _ _ hy ↦ eq_of_proj_eq_of_apply_snoc_eq t h hw (congrArg Prod.fst hy)
-        (congrArg Prod.snd hy)) hU
-
 /-- The map `y ↦ (proj h y, y q)` as an open partial homeomorphism with source
 `uniqueCoordLocus t`, before the coordinate is read in `ℂ`. -/
 private noncomputable def projCoordOpenPartialHomeomorph (h : 3 ≤ Fintype.card L) (t : Fin 3 ↪ L) :
     OpenPartialHomeomorph (Moduli (Option L)) (Moduli L × OnePoint ℂ) :=
-  haveI : Nonempty (Moduli (Option L)) := (ne_empty_iff_nonempty.1 fun he ↦ by
-    rw [moduliSet_eq_empty_iff, Fintype.card_option] at he
-    omega).to_subtype
+  haveI : Nonempty (Moduli (Option L)) :=
+    Moduli.nonempty_iff.2 (by rw [Fintype.card_option]; omega)
   .ofContinuousOpenRestrict
     (InjOn.toPartialEquiv
       (fun y : Moduli (Option L) ↦ (proj h y, (y : (Fin 4 ↪ Option L) → OnePoint ℂ)
@@ -106,7 +82,7 @@ private noncomputable def projCoordOpenPartialHomeomorph (h : 3 ≤ Fintype.card
       fun _ hw _ _ hy ↦ (eq_of_proj_eq_of_apply_snoc_eq t h hw (congrArg Prod.fst hy).symm
         (congrArg Prod.snd hy).symm).symm)
     ((continuous_proj h).prodMk (Moduli.continuous_coe_apply _)).continuousOn
-    (TauCeti.isOpenMap_domRestrict_iff.2 fun _ hw _ hU ↦ image_prodMk_proj_apply_snoc_mem_nhds h t
+    (TauCeti.isOpenMap_domRestrict_iff.2 fun _ hw _ hU ↦ image_prodMk_proj_apply_snoc_mem_nhds t h
       hw (inter_mem hU ((isOpen_uniqueCoordLocus t).mem_nhds hw)))
     (isOpen_uniqueCoordLocus t)
 
@@ -227,13 +203,11 @@ in the source of `fibreCoordChart h t`. -/
 theorem exists_mem_fibreCoordChart_source {w : Moduli (Option L)} (hw : w ∉ nodeLocus L) :
     ∃ t : Fin 3 ↪ L, w ∈ (fibreCoordChart h t).source := by
   classical
+  -- A triple for which `w` lies in `uniqueCoordLocus`, read on a stable tree for `w`.
+  obtain ⟨t, htw⟩ := exists_mem_uniqueCoordLocus_of_notMem_nodeLocus h hw
   obtain ⟨C, hC, hCw⟩ := TreeCurve.exists_toModuli_eq (proj h w)
   obtain ⟨x, rfl⟩ := TreeCurve.exists_toModuli_addMark_eq hC hCw.symm
-  have hxn : x ∉ nodeSet C.data := (TreeCurve.toModuli_addMark_mem_nodeLocus_iff hC x).not.1 hw
-  obtain ⟨⟨v, z⟩, rfl⟩ := Quotient.exists_rep x
-  have hz : (⟨v, z⟩ : Σ _ : C.V, OnePoint ℂ) ∉ flagPointSet C.data := by
-    rwa [← preimage_nodeSet]
-  obtain ⟨t, ht⟩ := TreeCurve.exists_embedding_injective_pointToward hC v
+  obtain ⟨v, z, ht, hz, rfl⟩ := (TreeCurve.toModuli_addMark_mem_uniqueCoordLocus_iff t hC x).1 htw
   -- Reorder `t` so that the label sent to `∞` does not project to `z`.
   obtain ⟨t', ht', h2⟩ : ∃ t' : Fin 3 ↪ L, (Function.Injective fun k ↦ C.pointToward v (t' k)) ∧
       C.pointToward v (t' 2) ≠ z := by
