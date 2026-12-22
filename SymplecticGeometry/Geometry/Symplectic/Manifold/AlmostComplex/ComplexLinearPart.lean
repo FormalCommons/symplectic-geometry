@@ -198,7 +198,7 @@ theorem contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart {V : Type*}
 open scoped TauCeti.ComplexManifold in
 /-- On a disjoint union of complex manifolds, the complex structure at a point `z` is that of the
 component of `z` at `z.2`: both are multiplication by `i` on `G`. -/
-theorem almostComplexStructureAt_ofComplexManifold_sigma [FiniteDimensional ℂ G] {ι : Type*}
+theorem almostComplexStructureAt_ofComplexManifold_sigma {ι : Type*}
     {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace G (X i)]
     [∀ i, IsManifold 𝓘(ℂ, G) ∞ (X i)] (z : Σ i, X i) :
     ((ofComplexManifold G (Σ i, X i)).almostComplexStructureAt z).toLinearMap =
