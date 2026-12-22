@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Convex.Intrinsic
 public import Mathlib.Analysis.Convex.Side
 public import Mathlib.Analysis.Normed.Module.Basic
+import TauCeti.Analysis.Convex.Extreme
 import TauCeti.Analysis.Convex.Intrinsic
 import TauCeti.Analysis.Convex.OpenSimplex
 
@@ -23,11 +24,17 @@ finite set `s`, in the `Finset` form, which complement Tau Ceti's
 * `Finset.sum_smul_mem_intrinsicInterior_convexHull`: a combination of an affinely independent
   finite set with positive weights of sum one lies in the open simplex that it spans. This reads
   Tau Ceti's `AffineIndependent.mem_intrinsicInterior_convexHull_iff` for a finset.
+* `Finset.centroid_mem_intrinsicInterior_convexHull`: the centroid of a nonempty affinely
+  independent finite set lies in the open simplex that it spans. This reads Tau Ceti's
+  `AffineIndependent.centroid_mem_intrinsicInterior_convexHull` for a finset.
 * `Finset.lineMap_centroid_mem_intrinsicInterior_convexHull_insert`: the points strictly between
   the centroid of `τ` and a further vertex `a` lie in the open simplex of `insert a τ`.
 * `Finset.nonempty_intrinsicInterior_convexHull_insert_inter_of_sSameSide`: if `b` lies strictly
   on the side of `a` with respect to `affineSpan ℝ τ`, the open simplex of `insert a τ` meets the
   closed simplex of `insert b τ`.
+* `Finset.mem_intrinsicInterior_convexHull_of_forall_not_subset_erase`: a point of the intrinsic
+  interior of a subset `C` of the closed simplex of `s` lies in the open simplex of `s` when `C`
+  lies in no facet of it.
 
 ## References
 
@@ -52,6 +59,15 @@ theorem Finset.sum_smul_mem_intrinsicInterior_convexHull {s : Finset E}
   refine ⟨fun y => w y, fun y => hw₀ _ y.property, hw₁', ?_⟩
   rw [Finset.affineCombination_eq_linear_combination _ _ _ hw₁']
   exact Finset.sum_coe_sort s fun y => w y • y
+
+/-- The centroid of a nonempty affinely independent finite set lies in the open simplex that the
+set spans. -/
+theorem Finset.centroid_mem_intrinsicInterior_convexHull {s : Finset E} (hne : s.Nonempty)
+    (hs : AffineIndependent ℝ ((↑) : s → E)) :
+    s.centroid ℝ id ∈ intrinsicInterior ℝ (convexHull ℝ (s : Set E)) := by
+  have : Nonempty s := hne.coe_sort
+  rw [← Finset.centroid_univ, ← Finset.setOfPred_mem, ← Subtype.range_coe_subtype]
+  exact hs.centroid_mem_intrinsicInterior_convexHull
 
 /-- Moving from the centroid of a nonempty finite set `τ` towards a point `a ∉ τ`, a positive
 distance less than the whole way, lands in the open simplex spanned by `insert a τ`, when that set
@@ -109,13 +125,8 @@ theorem Finset.nonempty_intrinsicInterior_convexHull_insert_inter_of_sSameSide [
   -- Moving from the centroid `c` of `τ` inside the affine span of `τ` keeps us in the simplex of
   -- `τ` for a while.
   set c : E := τ.centroid ℝ id
-  have : Nonempty τ := hτ.to_subtype
-  have hc : c ∈ intrinsicInterior ℝ (convexHull ℝ (τ : Set E)) := by
-    have hτi : AffineIndependent ℝ ((↑) : τ → E) := hs.mono (by exact_mod_cast subset_insert a τ)
-    have h : univ.centroid ℝ ((↑) : τ → E) ∈
-        intrinsicInterior ℝ (convexHull ℝ (Set.range ((↑) : τ → E))) :=
-      hτi.centroid_mem_intrinsicInterior_convexHull
-    rwa [centroid_univ, Subtype.range_coe_subtype, setOfPred_mem] at h
+  have hc : c ∈ intrinsicInterior ℝ (convexHull ℝ (τ : Set E)) :=
+    centroid_mem_intrinsicInterior_convexHull hτ (hs.mono (by exact_mod_cast subset_insert a τ))
   have hcA : c ∈ A := by
     have h := TauCeti.intrinsicInterior_subset_affineSpan hc
     rwa [affineSpan_convexHull] at h
@@ -149,5 +160,32 @@ theorem Finset.nonempty_intrinsicInterior_convexHull_insert_inter_of_sSameSide [
   simp only [AffineMap.lineMap_apply_module, v, smul_add, smul_sub, smul_smul]
   field_simp
   module
+
+/-- Let `C` be a subset of the closed simplex of an affinely independent finite set `s` and `x` a
+point of the intrinsic interior of `C`. If `C` lies in no facet `convexHull ℝ (s.erase v)`,
+`v ∈ s`, then `x` lies in the open simplex of `s`. -/
+theorem Finset.mem_intrinsicInterior_convexHull_of_forall_not_subset_erase [DecidableEq E]
+    {s : Finset E} (hs : AffineIndependent ℝ ((↑) : s → E)) {C : Set E}
+    (hCs : C ⊆ convexHull ℝ (s : Set E)) {x : E} (hx : x ∈ intrinsicInterior ℝ C)
+    (hC : ∀ v ∈ s, ¬C ⊆ convexHull ℝ (s.erase v : Set E)) :
+    x ∈ intrinsicInterior ℝ (convexHull ℝ (s : Set E)) := by
+  obtain ⟨w, hw₀, hw₁, hwx⟩ := mem_convexHull'.1 (hCs (intrinsicInterior_subset hx))
+  by_cases hpos : ∀ y ∈ s, 0 < w y
+  · exact hwx ▸ sum_smul_mem_intrinsicInterior_convexHull hs hpos hw₁
+  push Not at hpos
+  obtain ⟨v, hv, hwv⟩ := hpos
+  have hwv0 : w v = 0 := le_antisymm hwv (hw₀ v hv)
+  refine absurd ?_ (hC v hv)
+  -- The closed simplex of `s.erase v` is a face of that of `s`, and it contains `x`.
+  have hF : IsExtreme ℝ (convexHull ℝ (s : Set E)) (convexHull ℝ (s.erase v : Set E)) := by
+    have h := hs.isExtreme_convexHull_inter (s := (s : Set E)) (s.erase v : Set E)
+    rwa [Set.inter_eq_right.2 (coe_subset.2 (erase_subset v s))] at h
+  have hxF : x ∈ convexHull ℝ (s.erase v : Set E) := by
+    refine mem_convexHull'.2 ⟨w, fun y hy => hw₀ y (mem_of_mem_erase hy), ?_, ?_⟩
+    · rw [sum_erase s hwv0, hw₁]
+    · rw [sum_erase s (by rw [hwv0, zero_smul]), hwx]
+  intro y hy
+  obtain ⟨z, hz, hseg⟩ := TauCeti.exists_mem_and_mem_openSegment_of_mem_intrinsicInterior hx hy
+  exact hF.left_mem_of_mem_openSegment (hCs hy) (hCs hz) hxF hseg
 
 end

@@ -503,23 +503,29 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomo
     ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).symm.trans
       ((eq_whisker g2 _).trans ((Category.assoc _ _ _).trans (whisker_eq _ hloc)))))))
 
-/-- At a point `p` of the interior `M°` whose image `f p` lies in the interior `N°`, the stalk
-isomorphism `orientationSheafStalkIsoOfIsHomeomorph` of a homeomorphism `f : M → N`, read in
-`Hₙ(M, M ∖ {p})` and `Hₙ(N, N ∖ {f p})` through `orientationSheafStalkIsoOfMemInterior`, is the map
-of local homology that `f` induces, `n = dim E`. -/
+/-- At a point `p` of the interior `M°`, and a point `q` of the interior `N°` equal to `f p`, the
+stalk isomorphism `orientationSheafStalkIsoOfIsHomeomorph` of a homeomorphism `f : M → N` at `p`,
+followed by the identification of the stalks at `f p` and `q`, and read in `Hₙ(M, M ∖ {p})` and
+`Hₙ(N, N ∖ {q})` through `orientationSheafStalkIsoOfMemInterior`, is the map of local homology
+that `f` induces, `n = dim E`. -/
 @[reassoc]
 theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
-    (f : C(M, N)) (hf : IsHomeomorph f) (p : I.interior M) (hp : f p ∈ I'.interior N) :
+    (f : C(M, N)) (hf : IsHomeomorph f) (p : I.interior M) (q : N) (hq : f p = q)
+    (hqI : q ∈ I'.interior N) :
     (orientationSheafStalkIsoOfIsHomeomorph k I I' f hf p).hom ≫
-        (orientationSheafStalkIsoOfMemInterior k N I' ⟨f p, hp⟩).hom =
+        eqToHom (congrArg (orientationSheaf k N I').presheaf.stalk hq) ≫
+        (orientationSheafStalkIsoOfMemInterior k N I' ⟨q, hqI⟩).hom =
       (orientationSheafStalkIsoOfMemInterior k M I p).hom ≫
-        TauCeti.localHomologyMap (ModuleCat.of k k) f (S := {p.val}) (T := {f p})
-          (fun _ hx ↦ hf.injective (Set.mem_singleton_iff.1 hx)) (Module.finrank ℝ E) := by
+        TauCeti.localHomologyMap (ModuleCat.of k k) f (S := {p.val}) (T := {q})
+          (fun _ hx ↦ hf.injective ((Set.mem_singleton_iff.1 hx).trans hq.symm))
+          (Module.finrank ℝ E) := by
+  subst hq
+  rw [eqToHom_refl, Category.id_comp]
   refine TopCat.Presheaf.stalk_hom_ext_of_isInducing (f := TopCat.ofHom f) hf.isInducing _
     fun V hx ↦ ?_
   rw [germ_orientationSheafStalkIsoOfIsHomeomorph_hom_assoc]
   exact orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap k I I' f
-    hf V p hx (f p) rfl hx hp
+    hf V p hx (f p) rfl hx hqI
 
 section Boundaryless
 
