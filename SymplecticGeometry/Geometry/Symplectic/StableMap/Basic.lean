@@ -299,6 +299,16 @@ namespace StableMap
 
 variable {Jfam : P → SmoothAlmostComplexStructure I M} {g n : ℕ} {β : secondHomology M}
 
+/-- Two stable maps with the same map and the same parameter are equal. -/
+@[ext]
+theorem ext {x y : StableMap Jfam g n β} (h : x.toSmoothNodalMap = y.toSmoothNodalMap)
+    (hp : x.p = y.p) : x = y := by
+  cases x
+  cases y
+  cases h
+  cases hp
+  rfl
+
 /-- **The map of a stable map is a prestable map** for `Jfam p`: smooth and `Jfam p`-holomorphic
 on every component, with equal values at the two points of each node. -/
 theorem isPrestableMap (x : StableMap Jfam g n β) : IsPrestableMap (Jfam x.p) x.curve.data x.u :=

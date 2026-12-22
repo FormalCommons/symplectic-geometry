@@ -9,6 +9,7 @@ public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.Submersion
 import Mathlib.Geometry.Manifold.ContMDiff.Atlas
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.Submersion.Basic
 
 /-!
@@ -35,6 +36,11 @@ For such a `σ` and a point `b`, the fiber transport `PartialDiffeomorph.fiberTr
 of `σ` the transports are inverse bijections (`PartialDiffeomorph.bijOn_fiberTransport`,
 `PartialDiffeomorph.invOn_fiberTransport`), restrictions of the jointly smooth map.
 
+When `σ` lies over `N` for a map `f` differentiable at `σ q`, the differential of `f` sends
+`dσ v` to the component of `v` in `N` (`PartialDiffeomorph.mfderiv_mfderiv_apply_eq_fst`), so
+`dσ` sends the vectors tangent to `{b} × F` into the kernel of `df`; conversely, each vector in
+that kernel is `dσ (0, (dσ⁻¹ u).2)` (`PartialDiffeomorph.mfderiv_mk_zero_snd_mfderiv_symm`).
+
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic curves and symplectic topology*][McDuffSalamon2012]
@@ -43,7 +49,7 @@ of `σ` the transports are inverse bijections (`PartialDiffeomorph.bijOn_fiberTr
 public section
 
 open Set
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff Topology
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H]
@@ -242,6 +248,44 @@ theorem bijOn_fiberTransport {f : M → N} (hσ : ∀ q ∈ σ.source, f (σ q) 
   refine (invOn_fiberTransport hσ hs hb₀ hb).bijOn
     (fun y hy ↦ ⟨fiberTransport_mem_target hs hb hy.1, apply_fiberTransport hσ hs hb hy.1⟩)
     fun y hy ↦ ⟨fiberTransport_mem_target hs hb₀ hy.1, apply_fiberTransport hσ hs hb₀ hy.1⟩
+
+section MFDeriv
+
+variable {f : M → N} {q : N × F}
+
+/-- **The differential of a partial diffeomorphism over `N`.** If `σ` lies over `N` for a map
+`f : M → N` that is differentiable at `σ q`, then the differential of `f` sends `dσ v` to the
+component `v.1` of `v` in `N`. -/
+theorem mfderiv_mfderiv_apply_eq_fst (hσ : ∀ q ∈ σ.source, f (σ q) = q.1) (hn : n ≠ 0)
+    (hq : q ∈ σ.source) (hf : MDifferentiableAt I J f (σ q))
+    (v : TangentSpace (J.prod 𝓘(𝕜, F)) q) :
+    mfderiv I J f (σ q) (mfderiv (J.prod 𝓘(𝕜, F)) I σ q v) = v.1 := by
+  have hev : f ∘ σ =ᶠ[𝓝 q] Prod.fst :=
+    Filter.eventually_of_mem (σ.open_source.mem_nhds hq) fun q' hq' ↦ hσ q' hq'
+  have hcomp := mfderiv_comp q hf (σ.mdifferentiableAt hn hq)
+  rw [hev.mfderiv_eq, mfderiv_fst] at hcomp
+  exact (congrArg (fun L ↦ L v) hcomp).symm
+
+/-- **Vertical vectors come from the fiber factor.** If `σ` lies over `N` for a map `f : M → N`
+that is differentiable at `σ q`, then each vector `u` at `σ q` in the kernel of the differential
+of `f` is the image under `dσ` of `(0, (dσ⁻¹ u).2)`. -/
+theorem mfderiv_mk_zero_snd_mfderiv_symm (hσ : ∀ q ∈ σ.source, f (σ q) = q.1) (hn : n ≠ 0)
+    (hq : q ∈ σ.source) (hf : MDifferentiableAt I J f (σ q)) {u : TangentSpace I (σ q)}
+    (hu : mfderiv I J f (σ q) u = 0) :
+    mfderiv (J.prod 𝓘(𝕜, F)) I σ q (0, (mfderiv I (J.prod 𝓘(𝕜, F)) σ.symm (σ q) u).2) = u := by
+  have hinv : mfderiv (J.prod 𝓘(𝕜, F)) I σ q (mfderiv I (J.prod 𝓘(𝕜, F)) σ.symm (σ q) u) = u :=
+    σ.symm.mfderiv_symm_apply_mfderiv_apply_of_mem_target hn hq u
+  have hfst : (mfderiv I (J.prod 𝓘(𝕜, F)) σ.symm (σ q) u).1 = 0 := by
+    have h := mfderiv_mfderiv_apply_eq_fst hσ hn hq hf
+      (mfderiv I (J.prod 𝓘(𝕜, F)) σ.symm (σ q) u)
+    rw [hinv] at h
+    exact h.symm.trans hu
+  have he : ((0 : E''), (mfderiv I (J.prod 𝓘(𝕜, F)) σ.symm (σ q) u).2) =
+      mfderiv I (J.prod 𝓘(𝕜, F)) σ.symm (σ q) u :=
+    Prod.ext hfst.symm rfl
+  exact (congrArg (mfderiv (J.prod 𝓘(𝕜, F)) I σ q) he).trans hinv
+
+end MFDeriv
 
 end PartialDiffeomorph
 
