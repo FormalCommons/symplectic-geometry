@@ -23,9 +23,8 @@ contains `f z`, the two normal coordinates `normal₁`, `normal₂` of the model
 the derivatives of `c.chart` at `f z` and of `f` at `z`, give a linear map onto `ℝ × ℝ`.
 
 The condition does not depend on the chart. On the divisor set of a model, the positive tangent
-cone at a point spans the kernel of the two normal coordinates
-(`DivisorModel.ker_normalMap_le_span_posTangentConeAt`), and lies in it
-(`DivisorModel.posTangentConeAt_divisorSet_subset_ker_normalMap`). Recentring both charts at the
+cone at `0` spans exactly the kernel of the two normal coordinates
+(`DivisorModel.span_posTangentConeAt_divisorSet_zero`). Recentring both charts at the
 point (`DivisorChart.recenter`) changes neither the normal coordinates nor the derivative of the
 chart there, and the derivative at `0` of the transition between two charts at one point carries
 the positive tangent cone of one divisor set into that of the other
@@ -59,9 +58,10 @@ composed with either is onto exactly when its range and that kernel span the tan
   Floer trajectory to the divisor of a thickening datum. Pardon asks that the derivative of the
   map be onto the quotient of the tangent space of `X` by that of `D`; here `D` is seen only
   through its charts, whose normal coordinates identify that quotient with `ℝ × ℝ`, since the
-  span of the tangent cone of `D` is their kernel. The other conditions of that item (no node or
-  mark is sent into `D`, and the closure of the image misses the essential boundary) are not part
-  of the predicate.
+  span of the positive tangent cone at `0` of the divisor set of a model is their kernel
+  (`DivisorModel.span_posTangentConeAt_divisorSet_zero`). The other conditions of that item
+  (no node or mark is sent into `D`, and the closure of the image misses the essential boundary)
+  are not part of the predicate.
 -/
 
 public section
@@ -147,6 +147,14 @@ theorem ker_normalMap_le_span_posTangentConeAt :
   have h₁ := hcone (v + w) (hD _ (.inl fun _ ↦ rfl))
   have h₂ := hcone w (hD _ (.inr fun _ ↦ rfl))
   simpa using Submodule.sub_mem _ (Submodule.subset_span h₁) (Submodule.subset_span h₂)
+
+/-- The positive tangent cone at `0` of the divisor set spans the kernel of the normal
+coordinates. -/
+theorem span_posTangentConeAt_divisorSet_zero :
+    Submodule.span ℝ (posTangentConeAt m.divisorSet 0) = m.normalMap.ker :=
+  le_antisymm (Submodule.span_le.2
+      (m.posTangentConeAt_divisorSet_subset_ker_normalMap m.zero_mem_divisorSet))
+    m.ker_normalMap_le_span_posTangentConeAt
 
 end DivisorModel
 
@@ -261,7 +269,9 @@ variable (I D) in
 /-- **Transversality to a divisor at a point.** A map `f : S → M × S¹ × ℝⁿ` is transverse to
 `D ⊆ M × S¹ × Δⁿ` at `z` if, when `f z` lies in `D`, for every chart `c` of `D` whose source
 contains `f z`, the normal coordinates of `c` composed with the derivatives of `c.chart` at `f z`
-and of `f` at `z` are onto `ℝ × ℝ`. By `isTransverseAt_iff`, one such chart is enough. -/
+and of `f` at `z` are onto `ℝ × ℝ`. By `isTransverseAt_iff`, one such chart is enough.
+The predicate does not ask that `D` have a chart at `f z`; at a point of `D` that no chart covers
+it holds vacuously, so it is meant for divisors with `IsDivisorModel I D`. -/
 def IsTransverseAt (f : S → M × AddCircle (1 : ℝ) × (Fin n → ℝ)) (z : S) : Prop :=
   f z ∈ simplexIncl M n '' D → ∀ (p : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n))
     (c : DivisorChart I D p), f z ∈ c.chart.source →
@@ -275,6 +285,22 @@ def IsTransverse (f : S → M × AddCircle (1 : ℝ) × (Fin n → ℝ)) : Prop 
 
 variable {I_S} {f : S → M × AddCircle (1 : ℝ) × (Fin n → ℝ)} {z : S}
 
+theorem isTransverseAt_def :
+    IsTransverseAt I_S I D f z ↔ (f z ∈ simplexIncl M n '' D →
+      ∀ (p : M × AddCircle (1 : ℝ) × TauCeti.orderPolytope (Fin n)) (c : DivisorChart I D p),
+        f z ∈ c.chart.source →
+          Surjective ((c.normalDeriv (f z)).comp
+            (mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z))) :=
+  Iff.rfl
+
+theorem isTransverse_iff : IsTransverse I_S I D f ↔ ∀ z, IsTransverseAt I_S I D f z :=
+  Iff.rfl
+
+/-- A map transverse to `D` is transverse to `D` at each point. -/
+theorem IsTransverse.isTransverseAt (h : IsTransverse I_S I D f) (z : S) :
+    IsTransverseAt I_S I D f z :=
+  isTransverse_iff.1 h z
+
 /-- **Transversality can be checked through one chart.** At a point `z` with `f z ∈ D`, for any
 chart `c` of `D` whose source contains `f z`, `f` is transverse to `D` at `z` exactly when the
 normal coordinates of `c` composed with the derivatives of `c.chart` and of `f` are onto. -/
@@ -283,18 +309,19 @@ theorem isTransverseAt_iff (hz : f z ∈ simplexIncl M n '' D) (c : DivisorChart
     IsTransverseAt I_S I D f z ↔
       Surjective ((c.normalDeriv (f z)).comp
         (mfderiv I_S (I.prod (𝓘(ℝ).prod 𝓘(ℝ, Fin n → ℝ))) f z)) := by
+  rw [isTransverseAt_def]
   exact ⟨fun h ↦ h hz p c hc,
     fun h _ _ c' hc' ↦ (c.surjective_normalDeriv_comp_iff c' hz hc hc' _).1 h⟩
 
 /-- A map is transverse to `D` at a point that it does not send into `D`. -/
 theorem isTransverseAt_of_notMem (h : f z ∉ simplexIncl M n '' D) :
     IsTransverseAt I_S I D f z :=
-  fun h' ↦ (h h').elim
+  isTransverseAt_def.2 fun h' ↦ (h h').elim
 
 /-- **A map that misses a divisor is transverse to it.** -/
 theorem isTransverse_of_forall_notMem (h : ∀ z, f z ∉ simplexIncl M n '' D) :
     IsTransverse I_S I D f :=
-  fun z ↦ isTransverseAt_of_notMem (h z)
+  isTransverse_iff.2 fun z ↦ isTransverseAt_of_notMem (h z)
 
 /-- **Every map is transverse to the empty divisor.** -/
 @[simp]
