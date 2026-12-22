@@ -369,13 +369,33 @@ def fundamentalSingularChainOn (s : X.Idx) :
     ((((affineSingularChainMapOn X.triangulation.K (ULift.{u} ℤ) (X.subcomplex s)).f
         (X.dim s)).hom.toAddMonoidHom.comp (supportedChain s)))).toIntLinearMap
 
-private theorem fundamentalSingularChainOn_apply (s : X.Idx) (z : X.orientation s) :
+private theorem fundamentalSingularChainOn_eq_supportedChain (s : X.Idx)
+    (z : X.orientation s) :
     X.fundamentalSingularChainOn s z =
       (((singularChains (ULift.{u} ℤ)).map
         (TopPair.Hom.fst (X.realizationPolyhedronPairIso s).hom)).f (X.dim s)).hom
         (((affineSingularChainMapOn X.triangulation.K (ULift.{u} ℤ) (X.subcomplex s)).f
           (X.dim s)).hom (supportedChain s z)) :=
   (rfl)
+
+/-- The fundamental singular chain of `s` in its closed stratum is the image, under the map of
+singular chains of the triangulation homeomorphism from the polyhedron of the subcomplex of `s`
+to the closed stratum, of the affine singular chain of the fundamental chain of `z`, with its
+coefficients moved from `ℤ` to `ULift ℤ`, as a chain supported on the subcomplex of `s`. -/
+theorem fundamentalSingularChainOn_apply (s : X.Idx) (z : X.orientation s) :
+    X.fundamentalSingularChainOn s z =
+      (((singularChains (ULift.{u} ℤ)).map
+        (TopPair.Hom.fst (X.realizationPolyhedronPairIso s).hom)).f (X.dim s)).hom
+        (((affineSingularChainMapOn X.triangulation.K (ULift.{u} ℤ) (X.subcomplex s)).f
+          (X.dim s)).hom
+          ⟨Finsupp.mapRange (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).toRingHom (map_zero _)
+              (X.fundamentalChain s z),
+            (mapRange_mem_supportedOn_iff
+              (ULift.ringEquiv.symm : ℤ ≃+* ULift.{u} ℤ).injective).mpr
+              (X.fundamentalChain_mem_supportedOn s z)⟩) := by
+  rw [fundamentalSingularChainOn_eq_supportedChain]
+  congr 3
+  exact Subtype.ext (coe_supportedChain s z)
 
 /-- The fundamental singular chain of `s` in its closed stratum, read in `X` by the inclusion of
 the closed stratum, is the fundamental singular chain of `s`. -/
@@ -390,7 +410,7 @@ theorem map_fundamentalSingularChainOn (s : X.Idx) (z : X.orientation s) :
           TopCat.ofHom X.triangulation.e.toContinuousMap := by
     ext x
     exact realizationPolyhedronPairIso_hom_fst_apply X s x
-  rw [fundamentalSingularChainOn_apply]
+  rw [fundamentalSingularChainOn_eq_supportedChain]
   -- `erw`: the affine singular chain map lands in the singular chains of the polyhedron of the
   -- subcomplex of `s`, which is the ambient space of the pair of polyhedra only up to unfolding
   -- `AbstractSimplicialComplex.realizationPolyhedronPair`.
