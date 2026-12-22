@@ -346,7 +346,9 @@ theorem pullbackPushforwardUnit_app_comp_orientationKSheafPullbackIso_kRestrict
   rw [← TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp
       (TauCeti.orientationKSheaf (ModuleCat.of k k) X E) ((Opens.map (TopCat.ofHom j)).obj V)
       ((TauCeti.orientationKSheaf (ModuleCat.of k k) X E).obj.kRestrict _ L hL), Category.assoc,
-    TopCat.Sheaf.sheafEquivKSheafInversePullbackIso_hom_app_comp_map_app_kRestrict_assoc]
+    TopCat.Sheaf.sheafEquivKSheafInversePullbackIso_hom_app_comp_map_app_kRestrict_assoc,
+    TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
+    TopCat.KSheaf.eqToHom_pullback_obj_obj_obj_symm_comp]
   refine (whisker_eq _ (TauCeti.orientationKSheafPullbackIso_hom_hom_app_comp_localHomologyMap
     (M := X) (N := N) (ModuleCat.of k k) E (j := j) hj (Opposite.op L))).trans ?_
   -- both sides are `eqToHom`s between the same objects, up to `TopCat.KSheaf.pullback_obj_obj`
@@ -563,10 +565,10 @@ theorem orientationSheafPullbackRestrictIso_hom_app_kRestrict_singleton (f : C(M
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (Category.assoc _ _ _).symm.trans ?_
   -- the unit lemma reads the sections of the pullback over the image of the open as sections of
-  -- the restriction by the `eqToHom` of `sheafRestrict_obj_obj_obj'`, the identity by definition,
-  -- which `Category.id_comp` absorbs
+  -- the restriction by the `eqToHom` of `sheafRestrict_obj_obj_obj'`, which
+  -- `eqToHom_sheafRestrict_obj_obj_obj'_comp` removes
   refine (eq_whisker ((Category.assoc _ _ _).trans
-    ((whisker_eq _ (whisker_eq _ (Category.id_comp _).symm)).trans
+    ((whisker_eq _ (whisker_eq _ (U.eqToHom_sheafRestrict_obj_obj_obj'_comp _ _ _).symm)).trans
       (Opens.pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app
         (C := ModuleCat.{w} k) (f := TopCat.ofHom f) (U := U)
         (g := TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set M)))) rfl

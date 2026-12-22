@@ -35,7 +35,8 @@ In the namespace `TauCeti.SmoothTwoForm`:
 
 Both take the integrability of the energy densities of the `uₙ` on the discs `ball cₙ (κₙ R)`
 and the locally uniform convergence off `Z` of the rescaled energy densities to the area density
-of `v`: the hypotheses `hlocR` and `hdens` of `IsBubbleTree.isBubbleTreeNeck_of_imp`
+of `v`: the hypothesis `hlocR` of `IsBubbleTree.isBubbleTreeNeck_of_imp` and the field `dens` of
+`IsBubbleRootProperty`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`).
 
 ## Proof

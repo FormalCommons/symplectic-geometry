@@ -292,6 +292,15 @@ lemma sheafRestrict_obj_obj_obj' (F : Sheaf (Opens.grothendieckTopology X) A) (V
       F.obj.obj (op (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)) :=
   (rfl)
 
+/-- The `eqToHom` of `Opens.sheafRestrict_obj_obj_obj'` is an identity: followed by a morphism `g`
+out of the sections of `F` over the image of `V`, it gives `g`, now read as a morphism out of the
+sections of the restriction of `F` over `V`. -/
+lemma eqToHom_sheafRestrict_obj_obj_obj'_comp (F : Sheaf (Opens.grothendieckTopology X) A)
+    (V : Opens U) {Z : A}
+    (g : F.obj.obj (op (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)) ⟶ Z) :
+    eqToHom (U.sheafRestrict_obj_obj_obj' F V) ≫ g = g :=
+  (eq_whisker (eqToHom_refl _ _) g).trans (Category.id_comp g)
+
 end SheafRestrict
 
 variable {X : TopCat.{u}} (U : Opens X) (A : Type v) [Category.{w} A]
@@ -988,11 +997,11 @@ theorem stalkPullbackIso_hom_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_ma
   erw [germ_sheafRestrictStalkIso_inv_assoc, TopCat.Presheaf.stalkFunctor_map_germ]
   -- the germ lemma reads the sections of `F` over the image of the open as sections of the
   -- restriction of `F` by definition; the unit lemma does so by the `eqToHom` of
-  -- `sheafRestrict_obj_obj_obj'`, the identity by definition
+  -- `sheafRestrict_obj_obj_obj'`, which `eqToHom_sheafRestrict_obj_obj_obj'_comp` removes
   refine Eq.trans ?_ (pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app_assoc
     (TopCat.ofHom f) U (g := TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (U : Set X)))) hg F V
     (TopCat.Presheaf.germ (X := TopCat.of U) _ _ x hxV))
-  exact whisker_eq _ (whisker_eq _ (Category.id_comp _).symm)
+  exact whisker_eq _ (whisker_eq _ (U.eqToHom_sheafRestrict_obj_obj_obj'_comp _ _ _).symm)
 
 /-- `pullbackCompSheafRestrictIso` on stalks, for the composite `g : U → X → Y` of the inclusion
 of an open `U ⊆ X` with a continuous map `f : X → Y`. At a point `x` of `U`, read the stalk of
