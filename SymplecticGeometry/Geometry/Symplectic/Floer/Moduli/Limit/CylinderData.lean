@@ -67,7 +67,7 @@ one family of parameters then carries the data of every cylinder of every trajec
   on `ℝ` times the simplex (`Floer.contDiffOn_simplexFlow`), so the data are the smooth extensions
   of `σ.J` and `σ.H` composed with a `Cᵏ` map into the simplex, as in
   `Floer.JHSimplex.exists_pos_forall_le_energy`. The structures then follow from
-  `TauCeti.Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn`, and the vector fields
+  `Floer.JHSimplex.contDiffOn_almostComplexInChartAt_J_comp`, and the vector fields
   from `TauCeti.SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_comp_of_contDiffOn`,
   applied to the extended Hamiltonians (`Floer.JHSimplex.contMDiffOn_extend_H`) through
   `contDiffOn_hamiltonianVectorFieldInChartAt_of_contMDiffOn`, in the namespace
@@ -219,18 +219,13 @@ theorem contDiffOn_almostComplexInChartAt_uncurry_cylinderJ (σ : JHSimplex ω n
     (hφ : ContDiffOn ℝ k (fun p ↦ (φ p : Fin n → ℝ)) U) (α : M) :
     ContDiffOn ℝ k (Floer.almostComplexInChartAt I α (uncurry (σ.cylinderJ φ)))
       ((U ×ˢ univ) ×ˢ (extChartAt I α).target) := by
-  obtain ⟨J', hJ'σ, hJ'⟩ := σ.exists_contDiffOn_J
-  have hg : ContDiffOn ℝ k (fun q : P × (ℝ × ℝ) ↦ simplexFlow n q.2.1 (φ q.1)) (U ×ˢ univ) :=
-    contDiffOn_simplexFlow_comp contDiff_snd.fst.contDiffOn
+  convert σ.contDiffOn_almostComplexInChartAt_J_comp
+    (g := fun q : P × (ℝ × ℝ) ↦
+      ⟨simplexFlow n q.2.1 (φ q.1), simplexFlow_mem_orderPolytope _ (φ q.1).property⟩)
+    (contDiffOn_simplexFlow_comp contDiff_snd.fst.contDiffOn
       (hφ.comp contDiff_fst.contDiffOn fun _ (hq : _ ∈ U ×ˢ univ) ↦ hq.1)
-      fun q _ ↦ (φ q.1).property
-  have hJ : uncurry (σ.cylinderJ (I := I) φ) =
-      fun q ↦ (J' (simplexFlow n q.2.1 (φ q.1))).almostComplexStructureAt :=
-    funext fun q ↦ by rw [uncurry_apply_pair, cylinderJ_apply, ← hJ'σ]
-  rw [hJ]
-  exact Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn
-    (J := fun y ↦ (J' y).almostComplexStructureAt) ((hJ' α).of_le (by exact_mod_cast le_top)) hg
-    (fun _ hq ↦ hq.1) fun q hq ↦ ⟨simplexFlow_mem_orderPolytope _ (φ q.1.1).property, hq.2⟩
+      fun q _ ↦ (φ q.1).property) α using 3 with q
+  rw [uncurry_apply_pair, cylinderJ_apply]
 
 /-- **Joint regularity of the Hamiltonian vector fields along the shifted cylinders.** If `φ` is
 `Cᵏ` on a set `U` of parameters, then the Hamiltonian vector fields of the Hamiltonians

@@ -24,10 +24,11 @@ conditions `TauCeti.SmoothTwoForm.IsNondegenerate.IsUniformFloerData` of the par
 compactness theorem on `U × ℝ²`.
 
 This is the analogue, without the flow along `s` and without a Hamiltonian, of the data of the
-shifted cylinders in `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData`, and
-its proofs follow those of `Floer.JHSimplex.contDiffOn_almostComplexInChartAt_uncurry_cylinderJ`
-and `Floer.JHSimplex.exists_isUniformFloerData_cylinderJ_cylinderKt`, with `φ` in place of its
-composition with the flow.
+shifted cylinders in `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData`.
+The regularity of the structures is `Floer.JHSimplex.contDiffOn_almostComplexInChartAt_J_comp`
+for the map `(p, z) ↦ φ p`, as that of the cylinders is for `φ` composed with the flow, and the
+proof of the uniform bounds follows that of
+`Floer.JHSimplex.exists_isUniformFloerData_cylinderJ_cylinderKt`.
 
 ## Main results
 
@@ -66,16 +67,9 @@ theorem contDiffOn_almostComplexInChartAt_uncurry_J_comp (σ : JHSimplex ω n)
     (hφ : ContDiffOn ℝ k (fun p ↦ (φ p : Fin n → ℝ)) U) (α : M) :
     ContDiffOn ℝ k (Floer.almostComplexInChartAt I α
       (uncurry fun p (_ : ℝ × ℝ) x ↦ (σ.J (φ p)).almostComplexStructureAt x))
-      ((U ×ˢ univ) ×ˢ (extChartAt I α).target) := by
-  obtain ⟨J', hJ'σ, hJ'⟩ := σ.exists_contDiffOn_J
-  have hJ : (uncurry fun p (_ : ℝ × ℝ) x ↦ (σ.J (φ p)).almostComplexStructureAt x) =
-      fun q : P × (ℝ × ℝ) ↦ (J' (φ q.1)).almostComplexStructureAt :=
-    funext fun q ↦ by rw [uncurry_apply_pair, ← hJ'σ]
-  rw [hJ]
-  exact Floer.contDiffOn_almostComplexInChartAt_comp_of_contDiffOn
-    (J := fun y ↦ (J' y).almostComplexStructureAt) ((hJ' α).of_le (by exact_mod_cast le_top))
-    (hφ.comp contDiff_fst.contDiffOn fun _ (hq : _ ∈ U ×ˢ univ) ↦ hq.1)
-    (fun _ hq ↦ hq.1) fun q hq ↦ ⟨(φ q.1.1).property, hq.2⟩
+      ((U ×ˢ univ) ×ˢ (extChartAt I α).target) :=
+  σ.contDiffOn_almostComplexInChartAt_J_comp (g := fun q : P × (ℝ × ℝ) ↦ φ q.1)
+    (hφ.comp contDiff_fst.contDiffOn fun _ (hq : _ ∈ U ×ˢ univ) ↦ hq.1) α
 
 /-- **The data of the sphere components are uniformly tame and bounded.** On a compact manifold
 `M`, for a `C¹` map `e : M → F` into a normed space and a map `φ` that is `C²` on an open set `U`
