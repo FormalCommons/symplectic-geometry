@@ -513,19 +513,22 @@ are rational in them.
     already has node charts `z w = t(b)` (`NodalCurveFamily.exists_nodeChart`):
     - *Remarking.* For every `b₀ : c.B`, a remarking at `b₀`
       (`CurveChart.Remarking c b₀`, a structure): an open set `U` of
-      tuples `Fin r → c.Y`, containing the auxiliary marks over `b₀`,
-      whose tuples in one fibre, pairwise distinct and off the ordered
-      marks (`CurveChart.auxiliaryTuples c`; points of `Y` are off the
-      nodes, so the marks are in the smooth locus), carry a base point
-      `base y : c.B` and a map `move y : c.X → c.X` from the fibre of the
-      tuple to the fibre over `base y`. On that set, `base` is smooth
-      (`ContMDiffOn` for the product manifold `Fin r → c.Y`); `move y`
-      restricted to the fibre is the homeomorphism of an arrow of curves,
+      pairs `(b, y)` of a base point and a tuple `y : Fin r → c.Y`,
+      containing `b₀` with the auxiliary marks over `b₀`, whose pairs
+      with `y` in the fibre over `b`, pairwise distinct and off the
+      ordered marks (`CurveChart.auxiliaryTuples c`, a set of pairs, since
+      for `r = 0` the tuple does not give the fibre; points of `Y` are off
+      the nodes, so the marks are in the smooth locus), carry a base point
+      `base (b, y) : c.B` and a map `move (b, y) : c.X → c.X` from the
+      fibre over `b` to the fibre over `base (b, y)`. On that set, `base`
+      is smooth (`ContMDiffOn` for the product manifold
+      `c.B × (Fin r → c.Y)`); `move (b, y)` restricted to the fibre is the
+      homeomorphism of an arrow of curves,
       from the curve with its auxiliary marks moved to `y` to
-      `c.fibre (base y)`, read through `fibreHomeomorph`; `move y x`,
-      lifted to `Y`, is smooth in `(y, x)` off the nodes, and continuous
-      in `(y, x)` through the nodes; and at the marks over `b₀`, `base`
-      is `b₀` and `move` the identity.
+      `c.fibre (base (b, y))`, read through `fibreHomeomorph`;
+      `move (b, y) x`, lifted to `Y` (`moveLift`), is smooth in
+      `((b, y), x)` off the nodes, and continuous through the nodes; and
+      at `b₀` with its marks, `base` is `b₀` and `move` the identity.
     - *Gluing coordinates.* For every `b₀ : c.B`, with the nodes
       `x₁, …, x_k` of its fibre, there are node charts at them, in the
       form of `NodalCurveFamily.exists_nodeChart`, with functions `t_j`,

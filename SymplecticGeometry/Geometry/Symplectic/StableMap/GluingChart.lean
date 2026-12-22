@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.ThreePointedSphere
-import TauCeti.Topology.Constructions.Pi
 
 /-!
 # The gluing condition on charts of stable curves
@@ -69,52 +68,6 @@ noncomputable section
 
 open CategoryTheory TauCeti TauCeti.NodalGluing
 open scoped Manifold ContDiff Topology
-
-namespace TauCeti.NodalGluing.Marking
-
-variable {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i, T2Space (X i)]
-  [Finite Flag] {d : FlagPairData ι Flag X} {N R R' : Type*} [Finite N] [Finite R']
-
-/-- **The positions of the auxiliary marks form an open set**: pairwise distinctness and avoiding
-the finitely many flag points and distinguished marks are open conditions on a finite tuple of
-points of a Hausdorff space. -/
-theorem isOpen_auxiliaryPositions (m : Marking d (N ⊕ R)) :
-    IsOpen (m.auxiliaryPositions (R' := R')) := by
-  have h : m.auxiliaryPositions (R' := R') = {x | Function.Injective x} ∩
-      ⋂ j, ((fun x : R' → Σ i, X i ↦ x j) ⁻¹' (flagPointSet d)ᶜ ∩
-        ⋂ a, (fun x : R' → Σ i, X i ↦ x j) ⁻¹' {m.point (.inl a)}ᶜ) := by
-    ext x
-    simp [mem_auxiliaryPositions_iff]
-  rw [h]
-  exact TauCeti.isOpen_setOf_injective.inter (isOpen_iInter_of_finite fun j ↦
-    ((flagPointSet_finite d).isClosed.isOpen_compl.preimage (continuous_apply j)).inter
-      (isOpen_iInter_of_finite fun _ ↦ isOpen_compl_singleton.preimage (continuous_apply j)))
-
-end TauCeti.NodalGluing.Marking
-
-namespace TauCeti.NodalGluing.AuxiliaryMarkedCurve
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
-  [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {n : ℕ∞ω}
-  {N R : Type*}
-
-/-- **Without auxiliary marks, moving them changes nothing**: the identity of the nodal curve is an
-arrow from the curve with its auxiliary marks moved, which are none, to the curve. -/
-def withAuxiliaryHomOfIsEmpty [IsEmpty R] (C : AuxiliaryMarkedCurve I n N R)
-    (x : R → Σ i, C.X i) (hx : x ∈ C.marking.auxiliaryPositions) : C.withAuxiliary x hx ⟶ C :=
-  (⟨Iso.refl I n C.data, Equiv.refl R, fun a ↦ by
-      exact (Iso.refl_apply (I := I) (n := n) (d := C.data) _).trans
-        (Marking.point_withAuxiliary_inl C.marking x hx a),
-    fun j ↦ isEmptyElim j⟩ : AuxiliaryIso I n (C.withAuxiliary x hx).marking C.marking)
-
-/-- The arrow `withAuxiliaryHomOfIsEmpty` is the identity on points. -/
-@[simp]
-theorem toIso_withAuxiliaryHomOfIsEmpty_apply [IsEmpty R] (C : AuxiliaryMarkedCurve I n N R)
-    (x : R → Σ i, C.X i) (hx : x ∈ C.marking.auxiliaryPositions) (z : Σ i, C.X i) :
-    (C.withAuxiliaryHomOfIsEmpty x hx).toIso z = z :=
-  Iso.refl_apply (I := I) (n := n) (d := C.data) z
-
-end TauCeti.NodalGluing.AuxiliaryMarkedCurve
 
 namespace SymplecticGeometry
 
@@ -184,15 +137,20 @@ def auxiliaryTuples : Set (c.B × (Fin r → c.Y)) :=
   {p | Function.Injective p.2 ∧
     ∀ j, c.family.proj (c.family.incl (p.2 j)) = p.1 ∧ ∀ a, p.2 j ≠ c.markSection (.inl a) p.1}
 
+/-- A pair is in `auxiliaryTuples` when its tuple is injective, in the fibre over its base point
+and off the ordered marks there. -/
 theorem mem_auxiliaryTuples_iff {p : c.B × (Fin r → c.Y)} :
     p ∈ c.auxiliaryTuples ↔ Function.Injective p.2 ∧
       ∀ j, c.family.proj (c.family.incl (p.2 j)) = p.1 ∧ ∀ a, p.2 j ≠ c.markSection (.inl a) p.1 :=
   Iff.rfl
 
-/-- The auxiliary marks over `b` are the values at `b` of the sections `markSection (.inr j)`. -/
+/-- **The auxiliary marks over `b`**, as a tuple of points of the smooth locus: the values at `b`
+of the sections `markSection (.inr j)`. -/
 def auxiliaryMarks (b : c.B) : Fin r → c.Y :=
   fun j ↦ c.markSection (.inr j) b
 
+/-- The auxiliary mark `j` over `b` is the value at `b` of its section. -/
+@[simp]
 theorem auxiliaryMarks_apply (b : c.B) (j : Fin r) :
     c.auxiliaryMarks b j = c.markSection (.inr j) b :=
   (rfl)
@@ -471,10 +429,12 @@ def remarkingOfIsEmpty {c : CurveChart g n 0} (b₀ : c.B) : c.Remarking b₀ wh
   moveLift _ := id
   incl_moveLift _ _ _ _ := rfl
   contMDiffOn_moveLift := contMDiff_snd.contMDiffOn
-  iso x hx _ := (c.fibre _).withAuxiliaryHomOfIsEmpty x hx
+  iso x hx _ := AuxiliaryIso.ofIsEmpty (Iso.refl 𝓘(ℂ) ∞ (c.fibre _).data) fun a ↦
+    (Iso.refl_apply (d := (c.fibre _).data) _).trans (Marking.point_withAuxiliary_inl _ x hx a)
   fibreHomeomorph_iso x hx _ z := by
-    rw [AuxiliaryMarkedCurve.toIso_withAuxiliaryHomOfIsEmpty_apply]
-    rfl
+    exact congrArg (fun w ↦ (c.fibreHomeomorph _ (Quotient.mk _ w) : c.X))
+      ((DFunLike.congr_fun (AuxiliaryIso.toIso_ofIsEmpty _ _) z).trans
+        (Iso.refl_apply (d := (c.fibre _).data) z))
   base_center := rfl
   move_center _ _ := rfl
 
