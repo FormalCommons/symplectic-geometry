@@ -7,11 +7,15 @@ module
 
 public import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.GroupWithZero.Action
+import Mathlib.GroupTheory.Perm.Fin
 import TauCeti.Data.Fin.Basic
 import TauCeti.Data.Fin.SuccAbove
 
 /-!
-# Removing an entry of a concatenated tuple
+# Removing an entry of a tuple
+
+Moving the entry `i` of a tuple `x : Fin (n + 1) → α` to the front, as
+`Fin.cons (x i) (i.removeNth x)`, keeps the set of its entries (`Fin.range_cons_removeNth`).
 
 For tuples `a : Fin k → α` and `c : Fin l → α`, the entries of `Fin.append a c` are those of `a`
 followed by those of `c`. Removing one entry of the concatenation removes it from the block it
@@ -38,6 +42,12 @@ public section
 namespace Fin
 
 variable {α : Type*}
+
+/-- Moving the entry `i` of a tuple to the front, keeping the other entries in their order,
+leaves the set of entries unchanged. -/
+theorem range_cons_removeNth {n : ℕ} (x : Fin (n + 1) → α) (i : Fin (n + 1)) :
+    Set.range (cons (x i) (i.removeNth x)) = Set.range x := by
+  rw [cons_removeNth_eq_comp_cycleRange_symm, EquivLike.range_comp]
 
 /-- Removing the entry `i` of the first block of `Fin.append a c` (an entry of `a`) gives the
 concatenation of `Fin.removeNth i a` with `c`. -/

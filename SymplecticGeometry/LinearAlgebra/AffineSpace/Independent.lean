@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+import Mathlib.GroupTheory.Perm.Fin
 
 /-!
 # Affinely independent finite sets
@@ -21,6 +22,8 @@ Complements to Mathlib's `Mathlib/LinearAlgebra/AffineSpace/Independent.lean`.
   its cardinality spans that subspace.
 * `AffineIndependent.of_affineSpan_range_eq`: a finite family with the same affine span as an
   affinely independent family indexed by the same type is affinely independent.
+* `AffineIndependent.cons_removeNth`: moving one point of an affinely independent tuple to the
+  front keeps it affinely independent.
 * `AffineIndependent.affineBasisOf`: an affinely independent family that spans an affine
   subspace `S` is an affine basis of `S`.
 -/
@@ -68,6 +71,13 @@ theorem AffineIndependent.of_affineSpan_range_eq {k V P ι : Type*} [Ring k] [No
 namespace AffineIndependent
 
 variable {k V P ι : Type*} [Ring k] [AddCommGroup V] [Module k V] [AddTorsor V P]
+
+/-- Moving the point `p i` of an affinely independent tuple `p` to the front, keeping the other
+points in their order, gives an affinely independent tuple. -/
+theorem cons_removeNth {n : ℕ} {p : Fin (n + 1) → P} (hp : AffineIndependent k p)
+    (i : Fin (n + 1)) : AffineIndependent k (Fin.cons (p i) (i.removeNth p)) := by
+  rw [Fin.cons_removeNth_eq_comp_cycleRange_symm]
+  exact hp.comp_embedding i.cycleRange.symm.toEmbedding
 
 /-- An affinely independent family `p` of points of an affine subspace `S` that spans `S` is an
 affine basis of `S`. -/
