@@ -191,6 +191,42 @@ theorem sheafPushforwardContinuousCompSheafComposeIso_inv_comp_map_pushforwardOb
 
 end Pushforward
 
+section PushforwardStalk
+
+variable {A : Type v} {B : Type w} [Category.{u} A] [Category.{u} B] [HasColimits A]
+  [HasColimits B] (G : A ⥤ B) {X Y : TopCat.{u}} (f : X ⟶ Y)
+  [(Opens.grothendieckTopology X).HasSheafCompose G]
+  [(Opens.grothendieckTopology Y).HasSheafCompose G]
+
+/-- On stalks, read through the comparison maps `TopCat.Presheaf.stalkPushforward` of `f` and the
+identifications `TopCat.Presheaf.stalkCompIso`, the isomorphism `G ∘ f_* F ≅ f_* (G ∘ F)`, which
+is `Functor.sheafPushforwardContinuousCompSheafComposeIso` for the functor `Opens.map f`, is `G`
+applied to the comparison map of `F`: both sides go from the stalk of `G ∘ f_* F` at `f x` to
+`G(F_x)`. -/
+@[reassoc]
+theorem stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_comp
+    (F : X.Sheaf A) (x : X)
+    [PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G] [PreservesColimitsOfShape (OpenNhds (f x))ᵒᵖ G] :
+    (TopCat.Presheaf.stalkFunctor B (f x)).map
+        (((Opens.map f).sheafPushforwardContinuousCompSheafComposeIso G
+          (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).hom.app F).hom ≫
+        TopCat.Presheaf.stalkPushforward B f
+          ((sheafCompose (Opens.grothendieckTopology X) G).obj F).obj x ≫
+          (TopCat.Presheaf.stalkCompIso G x F.presheaf).hom =
+      (TopCat.Presheaf.stalkCompIso G (f x) ((pushforward A f).obj F).presheaf).hom ≫
+        G.map (TopCat.Presheaf.stalkPushforward A f F.presheaf x) := by
+  refine TopCat.Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
+  rw [TopCat.Presheaf.stalkFunctor_map_germ_assoc,
+    Functor.sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_app_comp]
+  refine ((TopCat.Presheaf.stalkPushforward_germ_assoc B f _ U x hx _).trans
+    (TopCat.Presheaf.germ_stalkCompIso_hom G x F.presheaf _ _)).trans ?_
+  refine (congrArg G.map (TopCat.Presheaf.stalkPushforward_germ A f F.presheaf U x hx)).symm.trans ?_
+  rw [G.map_comp]
+  exact (TopCat.Presheaf.germ_stalkCompIso_hom_assoc G (f x) ((pushforward A f).obj F).presheaf U hx
+    _).symm
+
+end PushforwardStalk
+
 end Sheaf
 
 end TopCat
