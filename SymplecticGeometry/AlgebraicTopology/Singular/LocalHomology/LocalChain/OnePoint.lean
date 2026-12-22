@@ -25,6 +25,12 @@ cohomology in degree `0` a K-sheaf and a sheaf on `OnePoint X`, and shows that t
 sheaf at the point at infinity vanishes and that its pullback to `X` is that of the sheaf of
 Tau Ceti's orientation K-sheaf `TauCeti.orientationKSheaf` on `M`.
 
+The file also turns purity into vanishing above the dimension. For any weakly locally compact
+`X ⊆ M`, if the local chains along `X` on `OnePoint X` are pure, then `Hₘ(M, M ∖ X)`, which is
+the cohomology of their global sections in degree `n - m`, vanishes for `m > n`, since a pure
+K-presheaf is exact in negative degrees (`TopCat.KPresheaf.IsPure.exactAt_of_neg`). With the
+purity above, this gives the vanishing for closed `X` in a manifold without boundary.
+
 The vanishing at infinity is `TopCat.KPresheaf.IsPure.isZero_stalk_homologyZeroSheaf_of_isZero`.
 The comparison of the pulled-back K-sheaves is the generic
 `TopCat.KPresheaf.IsPure.homologyZeroKSheafPullbackIso`, which identifies the pullback to `X`
@@ -76,8 +82,8 @@ sheaf, in the proof of [Pardon2016, Lemma A.6.4 (Lemma A.6.3 in arXiv:1309.2370v
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Definition A.5.1 and Lemmas A.6.3 and A.6.4 (Lemmas
-  A.6.2 and A.6.3 in arXiv:1309.2370v4).
+  pseudo-holomorphic curves*][Pardon2016], Definition A.5.1 and Lemmas A.5.3, A.6.3 and A.6.4
+  (Lemmas A.6.2 and A.6.3 in arXiv:1309.2370v4).
 -/
 
 public section
