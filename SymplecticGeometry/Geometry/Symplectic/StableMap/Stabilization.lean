@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.ChartSphereDivisor
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.RiemannSurface
@@ -14,8 +15,7 @@ import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.RiemannSurface
 # Stabilizing divisors for stable maps
 
 This file is about the divisors that stabilize the domain of a stable map
-([Pardon2016], Lemmas 9.2.7–9.2.9). For now it holds Lemma 9.2.7 and the points of
-the domain where Lemma 9.2.8 can place new marks.
+([Pardon2016], Lemmas 9.2.7–9.2.9). For now it holds Lemmas 9.2.7 and 9.2.8.
 
 Let `u` be a `C¹` map from the normalization `Σ i, X i` of a marked nodal curve, with countably
 many second countable components, countably many flag points and countably many marks, to a
@@ -56,6 +56,17 @@ differential at all but finitely many points of it
 the stable map at a point of `X i` is that of its restriction to `X i`
 (`SymplecticGeometry.StableMap.finite_setOf_not_injective_mfderiv`).
 
+The divisor of Lemma 9.2.8 (`SymplecticGeometry.StableMap.exists_divisor_stabilizes`) is built
+one small divisor at a time. Given a divisor `D` without boundary transverse to the map and an
+unstable component, take a point of that component where the differential is injective and that
+the map does not send into `D`; Lemma 9.2.7 gives a divisor in the complement of `D` that the
+map meets on that component, and its union with `D` (`SymplecticGeometry.StableMap.Divisor.union`)
+is again transverse. Three rounds over the unstable components give each of them at least three
+points sent into the divisor. Those points, numbered, are added as auxiliary marks
+(`TauCeti.NodalGluing.Marking.sumElim`); a component that was stable stays so, since its special
+points only grow, and an unstable one, of genus at most one, now has at least three special
+points.
+
 ## Main results
 
 * `SymplecticGeometry.StableMap.exists_divisor_isTransverse_of_injective_mfderiv`: near a point
@@ -67,6 +78,9 @@ the stable map at a point of `X i` is that of its restriction to `X i`
   `finite_setOf_not_injective_mfderiv_of_not_two_mul_surfaceGenus_sub_two_add_ncard_pos`:
   on a component where it is not constant, in particular on one that fails the stability
   condition, the differential of a stable map is injective off a finite set.
+* `SymplecticGeometry.StableMap.exists_divisor_stabilizes`: a stable map has a divisor without
+  boundary transverse to it whose preimage, made into auxiliary marks, makes the domain a stable
+  curve.
 
 ## References
 
@@ -197,6 +211,150 @@ theorem finite_setOf_not_injective_mfderiv_of_not_two_mul_surfaceGenus_sub_two_a
     (x.exists_apply_ne_of_not_two_mul_surfaceGenus_sub_two_add_ncard_pos hi)
 
 end UnstableComponent
+
+/-! ### A divisor that stabilizes the domain of a stable map -/
+
+section Stabilizes
+
+variable [T2Space M] {P : Type} {Jfam : P → SmoothAlmostComplexStructure I M} {g n : ℕ}
+  {β : secondHomology M}
+
+/-- **One more point in the divisor.** If a stable map is not constant on the component `X i`,
+every divisor `D` without boundary transverse to it lies in a larger one, also without boundary
+and transverse to the map, that the map meets at a point of `X i` which it does not send into
+`D`. -/
+private theorem exists_divisor_superset (x : StableMap Jfam g n β) {i : x.curve.ι}
+    (hne : ∃ z w : x.curve.X i, x.u ⟨i, z⟩ ≠ x.u ⟨i, w⟩) {D : Divisor I M}
+    (hD : IsTransverse x.curve.marking x.u D) (hb : D.boundary = ∅) :
+    ∃ D' : Divisor I M, IsTransverse x.curve.marking x.u D' ∧ D'.boundary = ∅ ∧
+      D.carrier ⊆ D'.carrier ∧
+        ∃ z : x.curve.X i, x.u ⟨i, z⟩ ∈ D'.carrier ∧ x.u ⟨i, z⟩ ∉ D.carrier := by
+  have : Nontrivial (x.curve.X i) := by
+    obtain ⟨z, w, h⟩ := hne
+    exact ⟨z, w, fun hzw ↦ h (hzw ▸ rfl)⟩
+  have : ∀ j, IsManifold 𝓘(ℝ, ℂ) 1 (x.curve.X j) := fun j ↦
+    IsManifold.restrictScalars_of_ne_zero 1 (m := ∞) (by simp) inferInstance
+  have : ∀ j, SecondCountableTopology (x.curve.X j) := fun j ↦
+    ChartedSpace.secondCountable_of_sigmaCompact ℂ (x.curve.X j)
+  have hu : ContMDiff 𝓘(ℝ, ℂ) I 1 x.u :=
+    contMDiff_sigma_iff.2 fun j ↦ (x.contMDiff j).of_le (by simp)
+  -- A point of `X i` where the differential is injective and that is not sent into `D`.
+  obtain ⟨z₀, -, hz₀⟩ := (dense_univ.sdiff_finite ((x.finite_setOf_not_injective_mfderiv hne).union
+    ((finite_transversePoints hD x.continuous_u).preimage sigma_mk_injective.injOn))).nonempty
+  simp only [mem_union, mem_ofPred_eq, mem_preimage, mem_transversePoints, not_or, not_not] at hz₀
+  obtain ⟨D₁, hD₁, hW, hb₁, z, hz, hzD₁⟩ := exists_divisor_isTransverse_of_injective_mfderiv
+    x.curve.marking hu hz₀.1 (D.isCompact_carrier.isClosed.compl_mem_nhds hz₀.2)
+    ((isOpen_sigma_fst_preimage {i}).mem_nhds rfl)
+  have hd : Disjoint D.carrier D₁.carrier := disjoint_compl_right.mono_right hW
+  obtain ⟨j, z⟩ := z
+  obtain rfl : j = i := hz
+  exact ⟨D.union D₁ hb hb₁ hd, hD.union hD₁, Divisor.boundary_union,
+    by rw [Divisor.carrier_union]; exact subset_union_left, z,
+    by rw [Divisor.carrier_union]; exact Or.inr hzD₁, fun h ↦ hd.notMem_of_mem_left h hzD₁⟩
+
+/-- Every component of the domain of a stable map that fails the stability condition can be
+given, for any `k`, at least `k` points sent into a common divisor without boundary transverse to
+the map. -/
+private theorem exists_divisor_le_ncard (x : StableMap Jfam g n β) (k : ℕ) :
+    ∃ D : Divisor I M, IsTransverse x.curve.marking x.u D ∧ D.boundary = ∅ ∧
+      ∀ i, ¬ 0 < 2 * (surfaceGenus (x.curve.X i) : ℤ) - 2 +
+        (x.curve.marking.specialPoints i).ncard →
+          k ≤ (Sigma.mk i ⁻¹' transversePoints x.u D).ncard := by
+  induction k with
+  | zero => exact ⟨∅, isTransverse_empty, Divisor.boundary_empty, fun _ _ ↦ Nat.zero_le _⟩
+  | succ k ih =>
+    obtain ⟨D, hD, hb, hk⟩ := ih
+    -- Enlarge `D` once on each unstable component, one component after another.
+    have key (s : Finset x.curve.ι) : ∃ D' : Divisor I M, IsTransverse x.curve.marking x.u D' ∧
+        D'.boundary = ∅ ∧ D.carrier ⊆ D'.carrier ∧ ∀ i ∈ s,
+          ¬ 0 < 2 * (surfaceGenus (x.curve.X i) : ℤ) - 2 +
+            (x.curve.marking.specialPoints i).ncard →
+              ∃ z : x.curve.X i, x.u ⟨i, z⟩ ∈ D'.carrier ∧ x.u ⟨i, z⟩ ∉ D.carrier := by
+      classical
+      induction s using Finset.induction_on with
+      | empty => exact ⟨D, hD, hb, subset_rfl, by simp⟩
+      | insert a s _ ih =>
+        obtain ⟨D', hD', hb', hsub, hs⟩ := ih
+        by_cases ha : 0 < 2 * (surfaceGenus (x.curve.X a) : ℤ) - 2 +
+            (x.curve.marking.specialPoints a).ncard
+        · refine ⟨D', hD', hb', hsub, fun i hi hi' ↦ ?_⟩
+          obtain rfl | hi := Finset.mem_insert.1 hi
+          · exact (hi' ha).elim
+          · exact hs i hi hi'
+        obtain ⟨D'', hD'', hb'', hsub', z, hz, hzD'⟩ := x.exists_divisor_superset
+          (x.exists_apply_ne_of_not_two_mul_surfaceGenus_sub_two_add_ncard_pos ha) hD' hb'
+        refine ⟨D'', hD'', hb'', hsub.trans hsub', fun i hi hi' ↦ ?_⟩
+        obtain rfl | hi := Finset.mem_insert.1 hi
+        · exact ⟨z, hz, fun h ↦ hzD' (hsub h)⟩
+        · obtain ⟨w, hw, hwD⟩ := hs i hi hi'
+          exact ⟨w, hsub' hw, hwD⟩
+    obtain ⟨D', hD', hb', hsub, hs⟩ := key Finset.univ
+    refine ⟨D', hD', hb', fun i hi ↦ (hk i hi).trans_lt ?_⟩
+    obtain ⟨z, hz, hzD⟩ := hs i (Finset.mem_univ i) hi
+    exact ncard_lt_ncard ⟨fun w hw ↦ mem_transversePoints.2 (hsub (mem_transversePoints.1 hw)),
+      fun h ↦ hzD (mem_transversePoints.1 (h (mem_transversePoints.2 hz)))⟩
+      ((finite_transversePoints hD' x.continuous_u).preimage sigma_mk_injective.injOn)
+
+/-- **A divisor that stabilizes the domain of a stable map.** For a stable map `x` to a Hausdorff
+manifold without boundary with a finite-dimensional model, there are a divisor `D` without
+boundary with `x.u ⋔ D`, a number `r`, and a marking `m'` of the domain of `x` by `n` ordered and
+`r` auxiliary labels, whose ordered marks are those of `x` and whose auxiliary marks are exactly
+the points that `x.u` sends into `D`, such that the domain marked by `m'` is a stable domain
+curve of genus `g`.
+
+This is [Pardon2016], Lemma 9.2.8, with the preimage of the divisor made into marks as the
+thickened maps of `SymplecticGeometry.StableMap.ThickenedMap` take them; here the divisor also
+has no boundary. -/
+theorem exists_divisor_stabilizes (x : StableMap Jfam g n β) :
+    ∃ D : Divisor I M, IsTransverse x.curve.marking x.u D ∧ D.boundary = ∅ ∧
+      ∃ (r : ℕ) (m' : Marking x.curve.data (Fin n ⊕ Fin r)),
+        (∀ a, m'.point (.inl a) = x.curve.marking.point (.inl a)) ∧
+        range (fun k ↦ m'.point (.inr k)) = transversePoints x.u D ∧
+        IsStableDomainCurve g { x.curve with marking := m' } := by
+  obtain ⟨D, hD, hb, h3⟩ := x.exists_divisor_le_ncard 3
+  have hfin := finite_transversePoints hD x.continuous_u
+  have := hfin.fintype
+  -- The points sent into `D`, numbered, become the auxiliary marks.
+  set e := Fintype.equivFin (transversePoints x.u D)
+  set y : Fin (Fintype.card (transversePoints x.u D)) → Σ i, x.curve.X i :=
+    fun k ↦ (e.symm k).val
+  have hy : range y = transversePoints x.u D :=
+    (e.symm.surjective.range_comp Subtype.val).trans Subtype.range_coe
+  have hs (k) : y k ∉ flagPointSet x.curve.data ∧
+      ∀ a, y k ≠ (x.curve.marking.reindex .inl).point a := by
+    have h := hD.notMem_flagPointSet_union_range (y k) (mem_transversePoints.1 (e.symm k).property)
+    simp only [mem_union, mem_range, not_or, not_exists] at h
+    exact ⟨h.1, fun a ha ↦ h.2 (.inl a)
+      (by rw [ha, Marking.point_reindex, Function.Embedding.inl_apply])⟩
+  set m' := (x.curve.marking.reindex .inl).sumElim y
+    (Subtype.val_injective.comp e.symm.injective) hs
+  have hsp (i : x.curve.ι) : m'.specialPoints i =
+      x.curve.marking.specialPoints i ∪ Sigma.mk i ⁻¹' transversePoints x.u D := by
+    rw [Marking.specialPoints_sumElim, hy, Marking.specialPoints_reindex_of_forall_notMem_range]
+    rintro (a | a) ha
+    exacts [(ha ⟨a, rfl⟩).elim, a.elim]
+  refine ⟨D, hD, hb, _, m', fun a ↦ by simp [m'], by simpa [m'] using hy, ?_⟩
+  refine isStableDomainCurve_iff.2 ⟨.mk ?_, fun i ↦ ?_⟩
+  · -- Forgetting the auxiliary marks gives back the marking of `x`.
+    have hm : m'.reindex ((Function.Embedding.refl (Fin n)).sumMap Function.Embedding.ofIsEmpty) =
+        x.curve.marking := Marking.ext fun
+      | .inl a => by simp [m']
+      | .inr a => a.elim
+    -- `change`: the curve built with `m'` has the components of `x.curve` and the marks `m'`
+    change (dualGraph (fun i ↦ surfaceGenus (x.curve.X i)) m').arithmeticGenus = g
+    rw [← DualGraph.arithmeticGenus_reindex (e := (Function.Embedding.refl (Fin n)).sumMap
+      (Function.Embedding.ofIsEmpty (α := Empty))), ← dualGraph_reindex, hm, x.genus_eq]
+  · -- `change`: as above, the curve built with `m'` has the components of `x.curve`
+    change 0 < 2 * (surfaceGenus (x.curve.X i) : ℤ) - 2 + (m'.specialPoints i).ncard
+    have hf : (m'.specialPoints i).Finite := Marking.finite_specialPoints _ _
+    by_cases hi : 0 < 2 * (surfaceGenus (x.curve.X i) : ℤ) - 2 +
+        (x.curve.marking.specialPoints i).ncard
+    · have := ncard_le_ncard (hsp i ▸ subset_union_left) hf
+      omega
+    · have := (h3 i hi).trans (ncard_le_ncard (hsp i ▸ subset_union_right) hf)
+      omega
+
+end Stabilizes
 
 end StableMap
 
